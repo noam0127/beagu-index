@@ -74,12 +74,15 @@ module.exports=async function honorHallBrowser(browser){
    await schoolCards.nth(6).click();
    check(await school.locator('.hex-detail').last().locator('li').count()===3,'official trophy school list');
    check(await school.locator('.hex-detail').last().locator('details.hex-fold').evaluate(n=>!n.open),'trophy list starts folded');
+   await school.locator('.hex-detail').last().locator('details.hex-fold summary').click();
+   check(await school.locator('.hex-detail').last().locator('li').nth(1).isVisible(),'trophy list expands');
    check((await school.locator('.hex-detail').last().locator('li').nth(1).innerText()).includes('2위'),'national rank preserved');
    for(const kind of ['province','office','national']){
     const box=page.locator('#honor-collective-'+kind);await box.locator('.region-honor-overview-card').first().waitFor();
     check(await box.locator('.region-honor-overview-card').count()===5,'collective medal tiers '+kind);
     check(await box.locator('.region-honor-overview-card').first().locator('.region-honor-stack > *').count()===(kind==='national'?3:2),'collective artwork '+kind);
-    check(await box.locator('details.region-honor-fold').evaluate(n=>!n.open),'collective ten-place list starts folded '+kind);
+    const nonempty=box.locator('.region-honor-overview-card').filter({hasNotText:'0곳'}).first();
+    if(await nonempty.count()){await nonempty.click();check(await box.locator('details.region-honor-fold').evaluate(n=>!n.open),'collective ten-place list starts folded '+kind);}
    }
    const input=page.locator('#honor-search-panel input');
    await input.fill('동명초등학교');const matches=page.locator('#hex-results .hex-suggestion');
