@@ -46,6 +46,9 @@ function explain(target,text){
  target.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(currentTip===target&&pinned)closeTip();else showTip(target,true);});
 }
 doc.addEventListener('pointerdown',event=>{if(currentTip&&!currentTip.contains(event.target)&&!tooltip?.contains(event.target))closeTip();});
+// Tabbing away must close a pinned explanation even when a feed re-render
+// replaces the focused control before its blur handler can run.
+doc.addEventListener('focusin',event=>{if(currentTip&&event.target!==currentTip&&!tooltip?.contains(event.target))closeTip();});
 doc.addEventListener('keydown',event=>{if(event.key==='Escape')closeTip();});
 root.addEventListener('scroll',closeTip,{capture:true,passive:true});root.addEventListener('resize',closeTip);root.addEventListener('pagehide',closeTip);
 const formatted=(value,unit,max)=>valid(value,max)?value.toLocaleString('ko-KR',{maximumFractionDigits:unit==='%'?1:Number.isInteger(value)?0:1})+unit:'—';
