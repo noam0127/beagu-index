@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {createReviewCore} from './core.mjs';
+const c=createReviewCore(),f={fact_id:'F1',key:'school_name',value:'가상초등학교',source_id:'fixture',reference_date:'2026-12-12',min_level:0,approved_for_ai:true,approved_for_lv2:true};
+const s={school_id:'A000001',facts:[f,{...f,fact_id:'F2',key:'raw_response'},{...f,fact_id:'F3',approved_for_lv2:false},{...f,fact_id:'F4',key:'comparable_trend',value:'상승'}]};
+const l=c.createLedger(),x={text:'가상의 이름에도 학교의 첫 기록이 담긴다.',fact_ids:['F1']};
+assert.equal(c.normalizePacket(s).facts.length,1);
+assert.equal(c.makeRequest(s).status,'ready_for_generation');
+assert.equal(c.validateCandidate(s,x,l).status,'draft_requires_grounding_review');
+assert.equal(c.validateCandidate(s,{...x,fact_ids:['F2']},l).status,'rewrite');
+assert.equal(l.add(x.text),null);
+assert.ok(c.validateCandidate(s,x,l).errors.includes('duplicate'));
+assert.deepEqual(c.buildQueue([s,{school_id:'A000002'}],[{school_id:'A000001',status:'approved',source_current:true}]).pending,['A000002']);
+assert.equal(c.makeRequest({school_id:'A000003',facts:[]}).status,'insufficient_verified_facts');
+console.log('8 generation-policy fixtures passed');
