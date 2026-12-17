@@ -291,7 +291,7 @@ async function checkSingleMenuDrawer(page,width){
         assert(m.scroll<=m.client+2,JSON.stringify(m));
       }
       for(const m of reading.cards){assert(m.href&&m.title&&m.description&&m.height>=44,JSON.stringify(m));}
-      const destinations=['search.html','statistics.html','games.html','challenge.html','about.html','school-culture.html','teacher-transfer.html','teacher-transfer.html','work-environment.html','democratic-culture.html','research.html','methodology.html','faq.html','ai-guide.html'];
+      const destinations=['search.html','statistics.html','games.html','challenge.html','about.html','school-culture.html','teacher-transfer.html','teacher-transfer.html','work-environment.html','democratic-culture.html','research.html','methodology.html','faq.html','ai-guide.html','guide.html'];
       assert.deepEqual(reading.cards.filter(c=>!c.href.startsWith('https://')).map(c=>c.href).sort(),destinations.sort());
       const keyboardCard=page.locator('.beagu-explain-card[href="about.html"]');
       await keyboardCard.focus();
