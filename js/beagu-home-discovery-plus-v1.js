@@ -24,7 +24,7 @@ const MENU_NOTES={
 const GAMES=[
  {kind:'게임',title:'선생님배구 1.0',description:'대표할 학교를 고르고, 상대보다 먼저 25점을 내 보세요.',
   href:'teacher-volleyball-duel.html',meta:'스포츠 · Lv.0 이상 · 다른 사람과 대결 가능',
-  recordHref:'arcade-history.html?game=volleyball_25',recordLabel:'명예의 전당'},
+  recordHref:'arcade-history.html?game=volleyball_25',recordLabel:'명예의전당',recordSuffix:'(게임)'},
  {kind:'게임',title:'험난한 교직생활',description:'24세에 임용된 선생님이 62세 정년까지 달릴 수 있도록 장애물을 피하세요.',
   href:'teacher-run.html',meta:'액션 · Lv.1 이상 · 인증 필요',
   recordHref:'arcade-history.html?game=teacher_run_retirement',recordLabel:'기록 보기'}
@@ -102,7 +102,7 @@ function explorationItems(menus){
   const guide=GAME_GUIDES[g.title]||[g.title+' 해 볼까요?',g.title+' 시작하기'];
   return {id:'game-'+g.href,group:'game',kind:'배구지수 · 게임 탐색',
    title:guide[0],description:g.description+' '+g.meta,href:g.href,cta:guide[1],
-   recordHref:g.recordHref,recordLabel:g.recordLabel};
+   recordHref:g.recordHref,recordLabel:g.recordLabel,recordSuffix:g.recordSuffix};
  });
  return [...menu,...games];
 }
@@ -180,6 +180,8 @@ function explorationCard(item){
  article.append(kind,title,body,link);
  if(item.recordHref){
   const record=element('a','discovery-plus-record',item.recordLabel);
+  if(item.recordSuffix){const suffix=element('small','',item.recordSuffix);
+   suffix.style.fontSize='.75em';record.append(suffix);}
   record.href=item.recordHref;
   article.append(record);
  }

@@ -98,3 +98,15 @@ html:not([data-unified-mode="all"]) #beaguUnifiedCards > .discovery-plus-editori
  body.beagu-page-home :is(.discovery-plus-card,.discovery-plus-editorial){transition:none}
  body.beagu-page-home :is(.discovery-plus-card,.discovery-plus-editorial):is(:hover,:active){transform:none}
 }
+
+/* Whole-card link: the underlined CTA stretches over the editorial card;
+   the separate record link stays clickable above it. Keyboard focus on
+   the CTA outlines the whole card. Report cards are already whole-card
+   anchors (.discovery-plus-card). */
+.discovery-plus-editorial{position:relative}
+.discovery-plus-editorial .beagu-editorial-link::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;
+}
+.discovery-plus-editorial .discovery-plus-record{position:relative;z-index:1}
+.discovery-plus-editorial:focus-within{outline:3px solid #2563eb;outline-offset:2px}
+body.beagu-page-home .discovery-plus-card:focus-visible{outline:3px solid #2563eb;outline-offset:2px}

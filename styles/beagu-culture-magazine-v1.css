@@ -115,3 +115,15 @@ body.culture-magazine{background:#f5f8fc;color:#19344f;font-family:system-ui,-ap
  .culture-magazine :is(.culture-item,.culture-archive-item){transition:none}
  .culture-magazine :is(.culture-item,.culture-archive-item):is(:hover,:active){transform:none}
 }
+
+/* Whole-card link: the report title stretches over its card; heart,
+   share and lounge actions stay clickable above it. Keyboard focus on
+   the title outlines the whole card. */
+.culture-magazine :is(.culture-item,.culture-archive-item){position:relative}
+.culture-magazine :is(.culture-item,.culture-archive-item) .culture-item-title::after{
+ content:"";position:absolute;inset:0;
+}
+.culture-magazine .culture-item .culture-actions{position:relative;z-index:1}
+.culture-magazine :is(.culture-item,.culture-archive-item):focus-within{
+ outline:3px solid #0a6db3;outline-offset:2px;
+}
