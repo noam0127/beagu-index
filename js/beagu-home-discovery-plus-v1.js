@@ -1,7 +1,9 @@
-/* Home discovery plus: the report shelf stays above the school feed, while
- * menu and game recommendations are mixed into the feed itself at a random
- * slot -- one exploration-form card each on mobile, one horizontal row among
- * the desktop topic rows. A distinct menu/article group still serves
+/* Home discovery plus: menu, game and report recommendations are all
+ * mixed into the feed itself at a random slot -- one exploration-form card
+ * each (menu, game, report) between feed cards on mobile, horizontal rows
+ * among the desktop topic rows. Nothing is fixed at the top. A distinct
+ * menu/article
+ * group still serves
  * confirmed searches only. Reports come solely from the public
  * publications/human/index.json list; nothing here reads protected data or
  * personal records. */
@@ -43,13 +45,23 @@ function publicHref(url,base){
   return (u.pathname.replace(/^\//,'')||'index.html')+u.search+u.hash;
  }catch{return null;}
 }
-function reportItems(payload,base){
+// Card title/link come from the public index (the same title and canonical
+// URL as the article itself); the description is the article's own teaser
+// from the magazine data, and ordering follows the report list: newest
+// first, featured reports ahead of the rest on the same date.
+function reportItems(payload,base,magazine){
  const items=Array.isArray(payload?.items)?payload.items:[];
+ const teasers=(magazine&&typeof magazine.teasers==='object'&&magazine.teasers)||{};
+ const featured=Array.isArray(magazine?.featured)?magazine.featured:[];
+ const rank=slug=>{const n=featured.indexOf(slug);return n<0?999:n;};
  return items.filter(i=>i&&i.category==='report'&&typeof i.title==='string'&&i.title.trim())
-  .map(i=>({kind:'교직문화 리포트',title:i.title.trim(),href:publicHref(i.url,base),
+  .map(i=>({kind:'교직문화 리포트',slug:typeof i.slug==='string'?i.slug:'',
+   title:i.title.trim(),href:publicHref(i.url,base),
+   description:typeof teasers[i.slug]==='string'?teasers[i.slug].trim():'',
    meta:typeof i.published_at==='string'?i.published_at.slice(0,10):''}))
   .filter(i=>i.href)
-  .sort((a,b)=>b.meta.localeCompare(a.meta)||a.title.localeCompare(b.title,'ko'));
+  .sort((a,b)=>b.meta.localeCompare(a.meta)||rank(a.slug)-rank(b.slug)||
+   b.slug.localeCompare(a.slug,'en'));
 }
 function menuItems(links){
  return links.filter(l=>l&&typeof l.title==='string'&&l.title.trim()&&typeof l.href==='string'&&l.href)
@@ -61,7 +73,8 @@ function searchMatches(query,menus,reports){
  const term=normalize(query);
  if(!term)return [];
  const pool=[...menus,...GAMES.map(g=>({kind:g.kind,title:g.title,href:g.href,description:g.description})),
-  ...reports.map(r=>({kind:r.kind,title:r.title,href:r.href,description:r.meta?r.meta+' 발행':''}))];
+  ...reports.map(r=>({kind:r.kind,title:r.title,href:r.href,
+   description:r.description||(r.meta?r.meta+' 발행':'')}))];
  const kindOrder={'메뉴':0,'게임':1,'교직문화 리포트':2};
  return pool.map(item=>{
    const title=normalize(item.title);
@@ -122,13 +135,16 @@ function shuffled(items,random=Math.random){
  }
  return list;
 }
-// Random feed slots, never the very top: mobile cards sit after the
-// 3rd-7th and then a further 4-8 feed cards; the desktop row sits after
-// the 1st-3rd topic row.
+// Random feed slots, never the very top: mobile menu/game cards sit after
+// the 3rd-7th and then a further 4-8 feed cards, the report row a further
+// 4-8 cards on; the desktop menu/game row sits after the 1st-3rd topic row
+// and the report row 1-3 topic rows after that.
 function placementSlots(random=Math.random){
  const menuAfter=3+Math.floor(random()*5);
- return {menuAfter,gameAfter:menuAfter+4+Math.floor(random()*5),
-  rowAfter:1+Math.floor(random()*3)};
+ const gameAfter=menuAfter+4+Math.floor(random()*5);
+ const rowAfter=1+Math.floor(random()*3);
+ return {menuAfter,gameAfter,reportAfter:gameAfter+4+Math.floor(random()*5),
+  rowAfter,reportRowAfter:rowAfter+1+Math.floor(random()*3)};
 }
 const api={normalize,publicHref,reportItems,menuItems,searchMatches,games:GAMES,
  explorationItems,shuffled,placementSlots};
@@ -165,13 +181,11 @@ const menus=menuItems(nav?[...nav.querySelectorAll('a')].map(a=>({
  title:a.textContent,href:a.getAttribute('href')||'',current:a.getAttribute('aria-current')==='page'})):[]);
 // A안: 허브 guide.html 카드 1장만 데스크톱 피드 후보에도 남긴다(개별 가이드는 허브·03 보드에서만 노출).
 if(!menus.some(m=>m.href==='guide.html'))menus.push({kind:'메뉴',title:'가이드',href:'guide.html',current:false,description:MENU_NOTES['guide.html']});
-const section=element('section','discovery-plus');
-section.id='beaguDiscoveryPlus';
-section.setAttribute('aria-label','교직문화 리포트');
 const reportRow=row('reports','교직문화 리포트','공개된 리포트 중 최근 글을 모았어요.',[]);
+reportRow.classList.add('discovery-plus-mixed-row');
+reportRow.id='beaguDiscoveryPlus';
+reportRow.setAttribute('aria-label','교직문화 리포트');
 reportRow.hidden=true;
-section.append(reportRow);
-grid.before(section);
 // Menu/game recommendations mixed into the feed at a random slot, in the
 // school-exploration editorial form. Mobile gets one menu card and one game
 // card between feed cards; desktop keeps one horizontal row, placed after a
@@ -201,6 +215,10 @@ const mobileCards=[
  {item:recommendations.find(i=>i.group==='menu'),after:slots.menuAfter},
  {item:recommendations.find(i=>i.group==='game'),after:slots.gameAfter}
 ].filter(x=>x.item).map(x=>({node:explorationCard(x.item),after:x.after}));
+// Mobile report placement mirrors menu/game: one exploration-form card
+// (article title, its own teaser, underlined CTA) between feed cards.
+// It is built once the public report list arrives.
+let mobileReportCard=null;
 const desktopRow=element('section','discovery-plus-row discovery-plus-mixed-row');
 desktopRow.dataset.discoveryPlusRow='menu-games';
 const desktopHeader=element('header','discovery-plus-header');
@@ -231,19 +249,31 @@ function placeRecommendations(){
   if(hidden||!mobileQuery.matches){
    for(const {node}of mobileCards)if(node.parentNode===grid)node.remove();
   }
-  if(hidden)return;
+  if(hidden){
+   if(reportRow.parentNode===grid)reportRow.remove();
+   if(mobileReportCard&&mobileReportCard.parentNode===grid)mobileReportCard.remove();
+   return;
+  }
   if(mobileQuery.matches){
+   if(reportRow.parentNode===grid)reportRow.remove();
    const entities=[...grid.children].filter(n=>!n.hidden&&
     ['school','region'].includes(n.dataset?.unifiedSource));
    for(const {node,after}of mobileCards)placeAfter(node,entities[after-1]);
+   if(mobileReportCard)placeAfter(mobileReportCard,entities[slots.reportAfter-1]);
   }else{
+   if(mobileReportCard&&mobileReportCard.parentNode===grid)mobileReportCard.remove();
    const rows=[...grid.children].filter(n=>n.classList?.contains('home-topic-row'));
-   if(rows.length)placeAfter(desktopRow,rows[Math.min(slots.rowAfter,rows.length)-1]);
-   else{
-    // Topic rows not ready yet: keep the row in the card feed, not on top.
+   if(rows.length){
+    placeAfter(desktopRow,rows[Math.min(slots.rowAfter,rows.length)-1]);
+    if(!reportRow.hidden)
+     placeAfter(reportRow,rows[Math.min(slots.reportRowAfter,rows.length)-1]);
+   }else{
+    // Topic rows not ready yet: keep the rows in the card feed, not on top.
     const entities=[...grid.children].filter(n=>!n.hidden&&
      ['school','region'].includes(n.dataset?.unifiedSource));
     placeAfter(desktopRow,entities[Math.min(8,entities.length)-1]);
+    if(!reportRow.hidden)
+     placeAfter(reportRow,entities[Math.min(16,entities.length)-1]);
    }
   }
  }finally{
@@ -272,13 +302,26 @@ group.hidden=true;
 grid.before(group);
 let reports=[],reportsPromise=null,confirmedQ='',restoring=false;
 function loadReports(){
- if(!reportsPromise)reportsPromise=root.fetch('publications/human/index.json',{cache:'default'})
-  .then(r=>{if(!r.ok)throw Error('PUBLIC_INDEX_UNAVAILABLE');return r.json();})
-  .then(payload=>{
-   reports=reportItems(payload,root.location.href);
+ if(!reportsPromise)reportsPromise=Promise.allSettled([
+   root.fetch('publications/human/index.json',{cache:'default'})
+    .then(r=>{if(!r.ok)throw Error('PUBLIC_INDEX_UNAVAILABLE');return r.json();}),
+   root.fetch('data/culture-magazine-v1.json',{cache:'default'})
+    .then(r=>{if(!r.ok)throw Error('MAGAZINE_UNAVAILABLE');return r.json();})
+  ]).then(([indexResult,magazineResult])=>{
+   if(indexResult.status!=='fulfilled')throw Error('PUBLIC_INDEX_UNAVAILABLE');
+   reports=reportItems(indexResult.value,root.location.href,
+    magazineResult.status==='fulfilled'?magazineResult.value:null);
    const track=reportRow.querySelector('.discovery-plus-track');
-   track.replaceChildren(...reports.slice(0,10).map(r=>card({...r,description:r.meta?r.meta+' 발행':''})));
+   track.replaceChildren(...reports.slice(0,10).map(r=>card(r)));
    reportRow.hidden=reports.length===0;
+   if(reports.length&&!mobileReportCard){
+    const pick=shuffled(reports.slice(0,10))[0];
+    mobileReportCard=explorationCard({group:'report',
+     kind:'배구지수 · 교직문화 리포트',title:pick.title,
+     description:pick.description||(pick.meta?pick.meta+' 발행':''),
+     href:pick.href,cta:'리포트 읽어보기'});
+   }
+   schedulePlacement();
    if(confirmedQ)renderGroup(confirmedQ);
    return reports;
   }).catch(()=>{reportsPromise=null;return reports;});
@@ -297,7 +340,6 @@ function renderGroup(q){
 }
 function clearGroup(){confirmedQ='';group.hidden=true;group.replaceChildren();}
 function syncVisibility(){
- section.hidden=!!confirmedQ||html.dataset.unifiedQuery==='1';
  schedulePlacement();
 }
 function confirm(q,push){
