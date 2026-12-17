@@ -1,0 +1,47 @@
+name: Pages incident read-only evidence (P0 785)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages-785-readonly-evidence.yml'
+permissions:
+  contents: read
+  actions: read
+  pages: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Observe current public directory and approved admin shell (read only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node <<'NODE'
+          const crypto=require('node:crypto'),repo='noam0127/beagu-index';
+          const api='https://api.github.com/repos/'+repo,site='https://baeguindex.com/';
+          const prod='b73cf32f0a9845dd62524a76e209c73d6e271578',main='1964d05dd9cf9d1b35415b79e8c3d8b156ef9194',oldBlob='d2cd2f8b3666d43d5084c12c8e20ea3bf6f026a3',newBlob='a6e90821c3b0145cf205eeebfa1519edf79340ec';
+          const path='data/public-compare-school-directory-v1.json';
+          const hash=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+          async function read(url,github=false){
+            const r=await fetch(url,{method:'GET',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000),headers:github?{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'}:{'Cache-Control':'no-cache','Accept-Encoding':'identity'}});
+            if(r.status!==200)throw Error('read HTTP '+r.status);
+            const b=Buffer.from(await r.arrayBuffer());if(b.length>16000000)throw Error('body exceeds bound');return b;
+          }
+          function pub(p){return read(site+p+'?directory_check='+crypto.randomUUID());}
+          function git(p,ref){return read(api+'/contents/'+p+'?ref='+ref,true);}
+          function markers(b){
+            const s=b.toString('utf8');
+            return Object.fromEntries(['adminSiteHeading','adminSchoolRanking','adminPasswordChangeForm','adminReview2026','adminReview2026List','adminTelemetryHealthPanel','adminTelemetryAsOf','adminTelemetryHourlyStatus'].map(k=>[k,s.includes('id="'+k+'"')]));
+          }
+          (async()=>{
+            const [approvedAdmin,mainAdmin,approvedBlob,pendingBlob]=await Promise.all([git('admin.html',prod),git('admin.html',main),git(path,prod),git(path,main)]);
+            console.log('DIRECTORY_EXPECTED '+JSON.stringify({prod,main,oldBlob,newBlob,approvedGitHash:hash(approvedBlob),pendingGitHash:hash(pendingBlob),approvedAdminMarkers:markers(approvedAdmin),mainAdminMarkers:markers(mainAdmin)}));
+            for(let i=0;i<2;i++){
+              const [meta,dir,admin]=await Promise.all([pub('release-info.json'),pub(path),pub('admin.html')]);
+              const m=JSON.parse(meta),h=hash(dir);
+              console.log('DIRECTORY_LIVE '+JSON.stringify({attempt:i+1,version:m.version,commit:m.commit,environment:m.environment,publicBlob:h,oldExact:h===oldBlob,newExact:h===newBlob,adminMatchesApproved:admin.equals(approvedAdmin),adminMatchesMain:admin.equals(mainAdmin),adminMarkers:markers(admin)}));
+            }
+            console.log('READ ONLY: no auth login, no publish, no job or ledger changes');
+          })().catch(e=>{console.error(e.message);process.exitCode=1});
+          NODE
