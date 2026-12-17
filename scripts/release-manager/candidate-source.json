@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "v2.00.36",
-  "name": "깨끗한 검색 코트",
-  "summary": "깨끗한 검색 코트 · 모바일·데스크톱에서 두 글자 자동완성이 발견·학교·지역 버튼 뒤에 가려지던 문제를 고치고, 검색창을 누르면 아래 피드를 비워 자동완성만 보이게 하며 취소·삭제 시 원래 홈으로 돌아옵니다.",
-  "branch": "dev/search-clean2-v20036-20261217",
+  "version": "v2.00.37",
+  "name": "단정한 검색 코트",
+  "summary": "단정한 검색 코트 · 검색창 안 취소 버튼을 없애 검색 화면을 더 단정하게 다듬었습니다. 자동완성과 검색창을 누르면 아래 피드를 비우는 동작, 삭제·Escape 시 원래 홈으로 돌아오는 동작은 그대로 유지합니다.",
+  "branch": "dev/search-no-cancel-v20037-20261217",
   "baseline": {
-    "version": "v2.00.35",
-    "sha": "bce6fc40d4a72b4e54bfc7860aa5f060e5a9e8d1"
+    "version": "v2.00.36",
+    "sha": "9d58b1a97ad820af1b79994c9e5701cb3821ca14"
   },
   "scope_type": "home-search",
   "tests": [

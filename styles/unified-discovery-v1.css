@@ -311,4 +311,3 @@ body.beagu-minimal-home .beagu-home-school-search #beaguUnifiedSuggestions{z-ind
 /* Focusing search clears everything below the search box (YouTube-style). */
 html[data-beagu-search-focus="1"] #beaguUnifiedToolbar,
 html[data-beagu-search-focus="1"] #beaguUnifiedDiscovery{display:none!important}
-.beagu-home-search-row:has(.beagu-search-cancel:not([hidden])){grid-template-columns:minmax(0,1fr) auto auto}

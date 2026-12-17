@@ -56,12 +56,8 @@ input.setAttribute('aria-expanded','false');
 suggest.setAttribute('role','listbox');
 // Clean search mode (YouTube-style): focusing the search box clears the feed
 // below so suggestions are never covered by the mode toolbar or cards.
-const searchRow=form.querySelector('.beagu-home-search-row');
-const cancelBtn=doc.createElement('button');cancelBtn.type='button';cancelBtn.className='beagu-search-cancel';cancelBtn.textContent='취소';cancelBtn.hidden=true;
-searchRow?.append(cancelBtn);
-function setSearchFocus(on){html.dataset.beaguSearchFocus=on?'1':'0';cancelBtn.hidden=!on;for(const id of ['beaguUnifiedToolbar','beaguUnifiedDiscovery']){const el=doc.getElementById(id);if(el)el.style.setProperty('display',on?'none':'',on?'important':'');}if(!on)requestAnimationFrame(()=>root.dispatchEvent(new Event('resize')));}
+function setSearchFocus(on){html.dataset.beaguSearchFocus=on?'1':'0';for(const id of ['beaguUnifiedToolbar','beaguUnifiedDiscovery']){const el=doc.getElementById(id);if(el)el.style.setProperty('display',on?'none':'',on?'important':'');}if(!on)requestAnimationFrame(()=>root.dispatchEvent(new Event('resize')));}
 function exitSearch(){setSearchFocus(false);close();input.blur();if(input.value){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));}close();}
-cancelBtn.addEventListener('click',exitSearch);
 const lanes=Object.fromEntries(['school','region','search'].map(s=>[s,lane(grid,s)]));
 let directoryPromise=null,publicDirectory=null,publicSnapshot=null;
 function directory(){

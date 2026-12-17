@@ -6253,6 +6253,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 279,
+      "version": "v2.00.37",
+      "name": "단정한 검색 코트",
+      "scope": "단정한 검색 코트 · 검색창 안 취소 버튼을 없애 검색 화면을 더 단정하게 다듬었습니다. 자동완성과 검색창을 누르면 아래 피드를 비우는 동작, 삭제·Escape 시 원래 홈으로 돌아오는 동작은 그대로 유지합니다.",
+      "scope_type": "home-search",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/search-no-cancel-v20037-20261217",
+      "baseline_sha": "9d58b1a97ad820af1b79994c9e5701cb3821ca14",
+      "dependencies": [
+        "v2.00.36"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
