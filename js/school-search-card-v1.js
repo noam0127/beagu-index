@@ -96,6 +96,28 @@
  // toggle in-card details. All three tiers have identical visual structure.
  // The chosen sort metric is the first school fact in every search card.
  // Authorization is server-side; this presentation also denies cross-tier fields.
+ // Classification is optional server metadata; never infer from a displayed page.
+ const careerLabels=Object.freeze({upper:'경력교사 기피학교 추정',lower:'경력교사 선호학교 추정'});
+ function appendCareerMarker(host,valueNode,band){
+  const label=Object.prototype.hasOwnProperty.call(careerLabels,band)?careerLabels[band]:null;
+  if(!label)return false;
+  valueNode.classList.add('beagu-career-highlight');
+  const hint=el('small','beagu-career-note',label);
+  hint.title='시도 내 확인자료 기준 상·하위 10% (경계 동점 포함). 2급 정교사 자격 구성은 실제 교직 경력이나 전보 선호를 직접 측정하지 않습니다.';
+  hint.setAttribute('aria-label',label+' · '+hint.title);
+  host.append(hint);
+  return true;
+ }
+ function validCareerRatio(v){return v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=100;}
+ function addJuniorRatio(card,school,sortBy,level){
+  if(level<1||String(sortBy||'').replace(/_(?:asc|desc)$/,'')==='junior_teacher_ratio'||
+     !validCareerRatio(school.junior_teacher_ratio))return;
+  const row=el('div','school-career-ratio');
+  const value=el('strong','school-career-ratio-value',Number(school.junior_teacher_ratio).toLocaleString('ko-KR',{maximumFractionDigits:2})+'%');
+  row.append(el('span','school-career-ratio-label','2급 정교사 비율'),value);
+  appendCareerMarker(row,value,school.junior_teacher_career_band);
+  card.append(row);
+ }
  function addSortPrimary(card,school,sortBy,level){
   const key=String(sortBy||'school_name').replace(/_(?:asc|desc)$/,'');
   if(key==='school_name'||(level===0&&key!=='address')||
@@ -126,8 +148,10 @@
   }
   const primary=el('div','school-sort-primary');
   primary.dataset.sortKey=key;
-  primary.append(el('span','school-sort-primary-label',label),
-                 el('strong','school-sort-primary-value',value));
+  const valueNode=el('strong','school-sort-primary-value',value);
+  primary.append(el('span','school-sort-primary-label',label),valueNode);
+  if(level>=1&&key==='junior_teacher_ratio'&&validCareerRatio(school.junior_teacher_ratio))
+   appendCareerMarker(primary,valueNode,school.junior_teacher_career_band);
   card.querySelector('.school-name').after(primary);
  }
  function createCard(school,{level=0,percentile,sortBy='school_name'}={}){
@@ -138,6 +162,7 @@
   card.dataset.accessLevel=String(level);
   addHeader(card,school);
   addSortPrimary(card,school,sortBy,level);
+  addJuniorRatio(card,school,sortBy,level);
   if(!percentile||!percentile.classList?.contains('percentile-panel'))throw Error('INVALID_PERCENTILE_PANEL');
   card.append(percentile);
   const actions=el('div','school-actions');
@@ -165,5 +190,5 @@
   if(detail)card.append(detail);
   return {card,open,detail};
  }
- window.BeaguSchoolSearchCard=Object.freeze({addHeader,percentiles,createCard,STATES});
+ window.BeaguSchoolSearchCard=Object.freeze({addHeader,percentiles,createCard,appendCareerMarker,STATES});
 })();

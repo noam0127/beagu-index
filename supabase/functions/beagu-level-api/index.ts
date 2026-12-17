@@ -11,6 +11,30 @@ const hash=async(s:string)=>hex(new Uint8Array(await crypto.subtle.digest('SHA-2
 const token=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
 const cors=(origin:string)=>({'Access-Control-Allow-Origin':allowed.has(origin)?origin:'https://baeguindex.com','Access-Control-Allow-Headers':'content-type, x-beagu-session, apikey, authorization','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Max-Age':'86400','Vary':'Origin'});
 const send=(body:unknown,status:number,origin:string)=>new Response(JSON.stringify(body),{status,headers:{...cors(origin),'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+// Supplemental rank is never required for loading the established school data.
+type CareerBand = 'upper' | 'lower';
+type CareerRow = {school_id:string; ratio:number|string; source_year:number; band:CareerBand};
+async function regionalCareerBands(ids:string[]):Promise<Map<string,CareerRow>>{
+ const result=new Map<string,CareerRow>();
+ if(!ids.length)return result;
+ try{
+   const {data,error}=await admin.from('beagu_regional_junior_teacher_deciles_v1')
+     .select('school_id,ratio,source_year,band').in('school_id',ids).limit(ids.length);
+   if(error)return result;
+   for(const row of data||[]){
+     if(row.ratio===null||row.ratio===undefined||row.ratio===''||
+       !Number.isFinite(Number(row.ratio))||Number(row.ratio)<0||Number(row.ratio)>100||
+       Number(row.source_year)!==2024||!['upper','lower'].includes(row.band))continue;
+     result.set(String(row.school_id),row as CareerRow);
+   }
+ }catch(_){/* An absent/unavailable optional view must not break the school page. */}
+ return result;
+}
+function matchedCareerBand(row:CareerRow|undefined,ratio:unknown,sourceYear=2024):CareerBand|undefined{
+ if(!row||sourceYear!==2024||ratio===null||ratio===undefined||ratio===''||
+    !Number.isFinite(Number(ratio))||Number(ratio)!==Number(row.ratio))return undefined;
+ return row.band;
+}
 async function check(req:Request){
  const v=(req.headers.get('X-Beagu-Session')||'').trim();
  if(!/^[a-f0-9]{64}$/.test(v))return null;
@@ -202,7 +226,10 @@ Deno.serve(async(req:Request)=>{
      ({data,count,error}=await rankedQuery('beagu_lv1_school_sort_index'));
    }
    if(error)return send({error:'RANKED_SEARCH_UNAVAILABLE'},503,origin);
-   return send({schools:data||[],total:count||0,page:pagination,sort,direction,nulls:'last'},200,origin);
+   const schools=data||[];
+   const bands=await regionalCareerBands(schools.filter((s:any)=>s.junior_teacher_ratio!==null&&s.junior_teacher_ratio!==undefined).map((s:any)=>String(s.school_id)));
+   return send({schools:schools.map((s:any)=>({...s,junior_teacher_career_band:
+     matchedCareerBand(bands.get(String(s.school_id)),s.junior_teacher_ratio)})),total:count||0,page:pagination,sort,direction,nulls:'last'},200,origin);
   }
 
   const id=String(body.schoolId||'');
@@ -237,13 +264,14 @@ Deno.serve(async(req:Request)=>{
     .filter((m:any)=>m.year!==2026||tierPublished2026);
   // School facts are independently reviewed, not teacher survey observations.
   // Return only per-tier, per-year allowlisted facts from the server after validating session.
-  const [officialNumbers, officialCategories]=await Promise.all([
+  const [officialNumbers, officialCategories, careerBands]=await Promise.all([
     admin.from('beagu_school_report_official_facts')
       .select('survey_year,fact_key,label,fact_value,unit,source_year')
       .eq('school_id',id).eq('review_status','APPROVED').limit(100),
     admin.from('beagu_school_report_official_categories')
       .select('survey_year,fact_key,label,fact_value,reference_year')
-      .eq('school_id',id).eq('review_status','APPROVED').limit(30)
+      .eq('school_id',id).eq('review_status','APPROVED').limit(30),
+    regionalCareerBands([id])
   ]);
   if(officialNumbers.error||officialCategories.error)return send({error:'DATA_UNAVAILABLE'},503,origin);
 
@@ -312,7 +340,7 @@ Deno.serve(async(req:Request)=>{
     meal_place:new Set(['식당','교실','식당+교실']),
     milk_lunch:new Set(['O','X'])
   };
-  const facts:Array<{year:number;access_level:number;summary:{metrics:Array<{label:string;value:string;group:string;factKey:string;schoolOnly:boolean;nationalAverage?:string|null;regionalAverage?:string|null;comparisonKind?:string;referenceYear?:number}>}}>= [];
+  const facts:Array<{year:number;access_level:number;summary:{metrics:Array<{label:string;value:string;group:string;factKey:string;schoolOnly:boolean;nationalAverage?:string|null;regionalAverage?:string|null;comparisonKind?:string;referenceYear?:number;juniorTeacherCareerBand?:CareerBand}>}}>= [];
   const addFact=(year:number,fact_key:string,label:string,value:string,sourceYear:number,unit:string,category:boolean)=>{
     if(![2024,2025].includes(year)||!/^.{1,60}$/.test(label)||!/^.{1,60}$/.test(value)||/[<>\r\n]/.test(label+value))return;
     // Unified Lv.1: approved official school facts only, never raw teacher surveys.
@@ -327,7 +355,9 @@ Deno.serve(async(req:Request)=>{
     bucket.summary.metrics.push({
       label,value,group:'편집본 공식 학교정보',factKey:fact_key,schoolOnly,
       nationalAverage:schoolOnly?null:fmt(compare.national),regionalAverage:schoolOnly?null:fmt(compare.regional),
-      comparisonKind:schoolOnly?undefined:(category?'mode':'average'),referenceYear:sourceYear
+      comparisonKind:schoolOnly?undefined:(category?'mode':'average'),referenceYear:sourceYear,
+      juniorTeacherCareerBand:fact_key==='junior_teacher_ratio'&&!category&&year===2025&&unit==='%'?
+        matchedCareerBand(careerBands.get(id),Number(value.replace(/[,\s%]/g,'')),sourceYear):undefined
     });
   };
   for(const fact of officialNumbers.data||[]){
