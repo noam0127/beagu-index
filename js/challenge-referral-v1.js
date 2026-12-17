@@ -27,6 +27,9 @@
   const sessionKey = 'beagu-level-session-v1';
   const deviceKey = 'beagu-referral-device-secret-v1';
   let active = false;
+  let activeToken = '';
+  const sessionToken = () => { try { return sessionStorage.getItem(sessionKey) || ''; } catch (_) { return ''; } };
+  const isCurrent = (seq, token) => active && seq === generation && !!token && token === activeToken && token === sessionToken();
   let generation = 0;
   let currentLink = '';
   let lastIdentity = null;
@@ -41,8 +44,8 @@
     const premiumVisual=upgraded || verifiedLoginLevel>=2;
     identityPanel.classList.toggle('is-lv2', premiumVisual);
     identityPanel.dataset.referralState = upgraded ? 'earned' : 'pending';
-    identityTitle.textContent = upgraded ? 'Lv.2 참여코드' :
-      premiumVisual ? 'Lv.2 인증 회원 · 참여코드' : 'Lv.2 참여코드(비활성)';
+    identityTitle.textContent = upgraded ? '회원증 · Lv.2' :
+      premiumVisual ? '회원증 · Lv.2 인증 회원' : '회원증 · Lv.2 참여코드(비활성)';
     identityTag.textContent = upgraded ? '✓ Lv.2 인증 완료' :
       premiumVisual ? '✓ Lv.2 로그인 완료' : '승급 대기';
     // Captured tier follows a verified Lv.2 session or credited referral;
@@ -106,8 +109,8 @@
   async function load(detail) {
     if (!active) return;
     const seq = ++generation;
-    const token = sessionStorage.getItem(sessionKey) || '';
-    if (!/^[a-f0-9]{64}$/.test(token)) return;
+    const token = sessionToken();
+    if (!/^[a-f0-9]{64}$/.test(token) || !isCurrent(seq, token)) return;
     if (!detail || typeof detail.visitor !== 'string' ||
         typeof detail.code !== 'string') return;
     lastIdentity = {visitor: detail.visitor, code: detail.code};
@@ -121,8 +124,9 @@
           deviceSecret: deviceSecret()
         })
       });
-      if (!active || seq !== generation) return;
+      if (!isCurrent(seq, token)) return;
       const payload = await response.json().catch(() => ({}));
+      if (!isCurrent(seq, token)) return;
       if (response.status === 503 && payload.error === 'REFERRAL_NOT_READY') {
         if (!upgraded) status.textContent = '설문 연결을 확인 중이에요.';
         return;
@@ -163,7 +167,8 @@
           ? 'Lv.2 로그인은 확인됐습니다. 개인 참여코드는 추천 1건 확인 후 별도로 활성화됩니다.'
           : '동료에게 링크를 보내세요. 설문 참여가 확인되면 추천이 누적됩니다.';
     } catch (error) {
-      if (!active || seq !== generation) return;
+      if (!isCurrent(seq, token)) return;
+      if(error?.status===401 || error?.status===403) reset();
       if(retry)retry.hidden=false;
       if(error?.status===403)status.textContent='소유자 확인에 실패했습니다. 처음 코드를 발급받은 브라우저에서 확인하거나 저장 설정을 확인해 주세요.';
       else if(error?.status===401)status.textContent='인증이 만료되었습니다. 다시 인증한 뒤 링크를 확인해 주세요.';
@@ -172,22 +177,28 @@
   }
   retry?.addEventListener('click',()=>{if(active&&lastIdentity)void load(lastIdentity)});
   copyButton.addEventListener('click', async () => {
-    if (!currentLink) return;
+    const seq = generation, token = activeToken;
+    if (!currentLink || !isCurrent(seq, token)) return;
     try {
       await navigator.clipboard.writeText(currentLink);
+      if (!isCurrent(seq, token)) return;
       status.textContent = '전용 조사 링크를 복사했습니다.';
     } catch (_) {
+      if (!isCurrent(seq, token)) return;
       linkField.focus();
       linkField.select();
       status.textContent = '링크를 선택했습니다. 직접 복사해 주세요.';
     }
   });
   window.addEventListener('beagu:challenge-access-granted', () => {
-    active = true;
+    const token = sessionToken();
+    if (!token || token !== activeToken) { lastIdentity = null; reset(); }
+    activeToken = token;
+    active = !!token;
     renderState(upgraded,lastReferrals);
   });
   window.addEventListener('beagu:challenge-access-revoked', () => {
-    active = false; lastIdentity = null; reset();
+    active = false; activeToken = ''; lastIdentity = null; reset();
   });
   window.addEventListener('beagu:identity-ready', e => {void load(e.detail);});
   window.addEventListener('focus', () => {
