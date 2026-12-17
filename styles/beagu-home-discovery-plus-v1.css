@@ -62,8 +62,7 @@ body.beagu-page-home .discovery-plus-search{
  margin:0 0 10px;padding:3px 10px;border-radius:999px;background:#1d4ed8;color:#fff;
 }
 .discovery-plus-search-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
-@media(min-width:769px){.discovery-plus-search-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1280px){.discovery-plus-search-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:769px){.discovery-plus-search-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:12px}}
 body.beagu-page-home .discovery-plus-search .discovery-plus-card{min-height:0}
 .discovery-plus-track:focus-visible,
 body.beagu-page-home .discovery-plus :is(a,button):focus-visible,

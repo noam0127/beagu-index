@@ -31,8 +31,8 @@ function restoreUnifiedHome(h){
   if(h.includes(key)){assert.equal(h.split(key).length,2,'single search-clean reference '+asset);h=h.replace(key,asset+'?v='+prior+'"');}
  }
  // v2.00.35 feed-mix: reverse only its two cache revisions.
- for(const asset of ['styles/beagu-home-discovery-plus-v1.css','js/beagu-home-discovery-plus-v1.js']){
-  const key=asset+'?v=20261216-feed-mix-r1"';
+ for(const [asset,rev] of [['styles/beagu-home-discovery-plus-v1.css','20261217-search-clean-r2'],['js/beagu-home-discovery-plus-v1.js','20261216-feed-mix-r1']]){
+  const key=asset+'?v='+rev+'"';
   if(h.includes(key)){assert.equal(h.split(key).length,2,'single feed-mix reference '+asset);h=h.replace(key,asset+'?v=20261216-discovery-plus-r1"');}
  }
  // v2.00.34 subscription-signal: reverse only its two cache revisions.
