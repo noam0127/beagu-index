@@ -25,6 +25,13 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.00.38 p0-quick: reverse only its three cache revisions.
+ for(const [asset,prior] of [['styles/beagu-home-discovery-plus-v1.css','20261217-search-clean-r2'],
+  ['js/beagu-home-discovery-plus-v1.js','20261216-feed-mix-r1'],
+  ['js/beagu-home-topic-rows-v1.js','20261216-subscription-signal-r1']]){
+  const key=asset+'?v=20261217-p0quick-r2"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single p0-quick reference '+asset);h=h.replace(key,asset+'?v='+prior+'"');}
+ }
  // v2.00.37 search-clean: reverse only its two cache revisions.
  for(const [asset,prior] of [['styles/unified-discovery-v1.css','20261215-season-r1'],['js/unified-discovery-v1.js','20261216-home-fixes-r1']]){
   const key=asset+'?v=20261217-search-clean-r2"';
