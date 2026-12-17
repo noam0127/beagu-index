@@ -107,7 +107,12 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
         assert.deepEqual(await page.locator('[data-my-section]').evaluateAll(
           els => els.map(el => el.dataset.mySection)), ['recent', 'liked', 'subscribed'],
           '최근 본 학교 → 좋아요 학교 → 구독 학교 order');
+        assert.deepEqual(await page.locator('[data-my-tab]').evaluateAll(
+          els => els.map(el => el.dataset.myTab)), ['recent', 'liked', 'subscribed'],
+          'tab order matches section order');
+        await page.locator('[data-my-tab="liked"]').click();
         await page.locator('[data-liked-empty-title]').getByText('아직 좋아요한 학교가 없습니다.').waitFor();
+        await page.locator('[data-my-tab="subscribed"]').click();
         await page.locator('[data-subscribed-empty-title]')
           .getByText('구독 학교는 개인 회원만 볼 수 있어요.').waitFor();
         assert.match(await page.locator('[data-subscribed-empty-message]').innerText(), /공통비밀번호나 Lv\.0/);
@@ -118,7 +123,9 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
           localStorage.setItem('beagu-liked-schools-v1', JSON.stringify(['B123456']));
           window.dispatchEvent(new StorageEvent('storage', { key: 'beagu-liked-schools-v1' }));
         });
+        await page.locator('[data-my-tab="liked"]').click();
         await page.locator('[data-liked-list] .beagu-feed-card[data-school-id="B123456"]').waitFor();
+        await page.locator('[data-my-tab="recent"]').click();
         assert.match(await page.locator('[data-liked-list]').innerText(), /두번째초/);
         assert.match(await page.locator('[data-liked-list]').innerText(), /이 기기에서 하트함/);
         assert.equal(await page.locator('html').getAttribute('data-beagu-theme'), 'light');
@@ -211,6 +218,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
           localStorage.setItem('beagu-level-session-v1', 'a'.repeat(64));
           window.dispatchEvent(new Event('beagu:level-state-change'));
         });
+        await page.locator('[data-my-tab="subscribed"]').click();
         await page.locator('[data-subscribed-list] .beagu-feed-card[data-school-id="A123456"]').waitFor();
         assert.equal(await page.locator('[data-subscribed-list] .my-records-subscribe').innerText(), '구독 중');
         assert.equal(await page.evaluate(() => localStorage.getItem('beagu-school-subscription-change')), null,

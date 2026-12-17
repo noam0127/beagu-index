@@ -18,13 +18,13 @@ const MENU_NOTES={
  'about.html':'배구지수 소개와 이용 안내예요.',
  'ai-guide.html':'AI로 배구지수 자료를 활용하는 방법이에요.',
  'survey.html':'2026년 조사에 참여하세요.',
- 'methodology.html':'지표를 읽는 방법과 한계를 안내해요.',
+ 'methodology.html':'백분위·참여 연도·2급 정교사 비율 3개만 보세요.',
  'release-policy.html':'자료 공개 기준과 정책이에요.'
 };
 const GAMES=[
  {kind:'게임',title:'선생님배구 1.0',description:'대표할 학교를 고르고, 상대보다 먼저 25점을 내 보세요.',
   href:'teacher-volleyball-duel.html',meta:'스포츠 · Lv.0 이상 · 다른 사람과 대결 가능',
-  recordHref:'arcade-history.html?game=volleyball_25',recordLabel:'명예의 전당'},
+  recordHref:'arcade-history.html?game=volleyball_25',recordLabel:'명예의전당',recordSuffix:'(게임)'},
  {kind:'게임',title:'험난한 교직생활',description:'24세에 임용된 선생님이 62세 정년까지 달릴 수 있도록 장애물을 피하세요.',
   href:'teacher-run.html',meta:'액션 · Lv.1 이상 · 인증 필요',
   recordHref:'arcade-history.html?game=teacher_run_retirement',recordLabel:'기록 보기'}
@@ -82,7 +82,7 @@ const MENU_GUIDES={
  'about.html':['안내','배구지수가 궁금하신가요?','안내 보기'],
  'ai-guide.html':['자료 활용','AI로 배구지수 자료를 활용해 볼까요?','AI 활용 방법 보기'],
  'survey.html':['함께하기','2026년 조사에 참여해 볼까요?','조사 참여하기'],
- 'methodology.html':['자료 해석','배구지수는 어떻게 읽을까요?','자료 해석 읽기'],
+ 'methodology.html':['자료 해석','이 숫자, 어떻게 읽어야 할까요?','자료 해석 읽기'],
  'release-policy.html':['안내','자료 공개 기준이 궁금하신가요?','공개 정책 보기']
 };
 const GAME_GUIDES={
@@ -102,7 +102,7 @@ function explorationItems(menus){
   const guide=GAME_GUIDES[g.title]||[g.title+' 해 볼까요?',g.title+' 시작하기'];
   return {id:'game-'+g.href,group:'game',kind:'배구지수 · 게임 탐색',
    title:guide[0],description:g.description+' '+g.meta,href:g.href,cta:guide[1],
-   recordHref:g.recordHref,recordLabel:g.recordLabel};
+   recordHref:g.recordHref,recordLabel:g.recordLabel,recordSuffix:g.recordSuffix};
  });
  return [...menu,...games];
 }
@@ -157,12 +157,7 @@ const menus=menuItems(nav?[...nav.querySelectorAll('a')].map(a=>({
  title:a.textContent,href:a.getAttribute('href')||'',current:a.getAttribute('aria-current')==='page'})):[]);
 const section=element('section','discovery-plus');
 section.id='beaguDiscoveryPlus';
-section.setAttribute('aria-labelledby','beaguDiscoveryPlusTitle');
-const head=element('div','discovery-plus-head');
-const heading=element('h2','discovery-plus-heading','새로운 학교 발견');
-heading.id='beaguDiscoveryPlusTitle';
-head.append(heading,element('p','discovery-plus-note','공개된 교직문화 리포트를 모아 봤어요. 메뉴와 게임은 피드 속에서 만나요.'));
-section.append(head);
+section.setAttribute('aria-label','교직문화 리포트');
 const reportRow=row('reports','교직문화 리포트','공개된 리포트 중 최근 글을 모았어요.',[]);
 reportRow.hidden=true;
 section.append(reportRow);
@@ -185,6 +180,8 @@ function explorationCard(item){
  article.append(kind,title,body,link);
  if(item.recordHref){
   const record=element('a','discovery-plus-record',item.recordLabel);
+  if(item.recordSuffix){const suffix=element('small','',item.recordSuffix);
+   suffix.style.fontSize='.75em';record.append(suffix);}
   record.href=item.recordHref;
   article.append(record);
  }

@@ -124,7 +124,7 @@ async function run(){
        },[selector,pressed,n],{timeout:6500});
       }
      }
-     await page.locator('[data-row-topic="school-heart-similar"]').waitFor({timeout:10000});await ready(page);await settle(page);
+     await ready(page);await settle(page);assert.equal(await page.locator('[data-row-topic="school-heart-similar"],[data-row-topic="school-views"]').count(),0,'heart-similar and views shelves are not shown');
     }
     if(tier===1){
      await page.evaluate(()=>{scrollTo(0,0);document.activeElement?.blur();});await capture(page,'02-compact-desktop.png');

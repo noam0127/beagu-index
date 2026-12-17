@@ -439,11 +439,17 @@ async function init(){
  const route=cmsRoute(new URLSearchParams(location.search));
  if(route){try{await cmsRender(route);}catch(error){cmsError(error);}return;}
  try{
-  const [index,catalog]=await Promise.all([fetchJson('publications/human/index.json'),fetchJson('data/culture-magazine-v1.json')]);
-  if(index.audience!=='human'||!Array.isArray(index.items)||catalog.visibility!=='human-public-only'||!Array.isArray(catalog.studies))throw Error('invalid');
-  state.teasers=catalog.teasers||{};state.featured=catalog.featured||[];
-  state.report=index.items.filter(i=>i.audience==='human'&&i.category==='report'&&/^r\d{3}$/.test(i.slug)).map(i=>({id:i.slug,kind:'report',title:i.title,teaser:state.teasers[i.slug]||'선생님들의 하루에 남은 기록을 함께 읽어 봅니다.',posted_at:i.published_at}));
-  state.study=catalog.studies.filter(i=>safeId(i.id)&&/^https:\/\//.test(i.source_url)).map(i=>({...i,kind:'study'}));
+  // Load each public source independently: one missing file must not blank
+  // the other list (publications/human was once excluded from the archive).
+  const [indexResult,catalogResult]=await Promise.allSettled([fetchJson('publications/human/index.json'),fetchJson('data/culture-magazine-v1.json')]);
+  const index=indexResult.status==='fulfilled'&&indexResult.value?.audience==='human'&&Array.isArray(indexResult.value.items)?indexResult.value:null;
+  const catalog=catalogResult.status==='fulfilled'&&catalogResult.value?.visibility==='human-public-only'&&Array.isArray(catalogResult.value.studies)?catalogResult.value:null;
+  if(!index&&!catalog)throw Error('invalid');
+  state.teasers=catalog?.teasers||{};state.featured=catalog?.featured||[];
+  state.report=(index?.items||[]).filter(i=>i.audience==='human'&&i.category==='report'&&/^r\d{3}$/.test(i.slug)).map(i=>({id:i.slug,kind:'report',title:i.title,teaser:state.teasers[i.slug]||'선생님들의 하루에 남은 기록을 함께 읽어 봅니다.',posted_at:i.published_at}));
+  state.study=(catalog?.studies||[]).filter(i=>safeId(i.id)&&/^https:\/\//.test(i.source_url)).map(i=>({...i,kind:'study'}));
+  if(!index)safeStatus('교직문화 리포트 목록을 불러오지 못했습니다. 함께 읽는 연구는 계속 볼 수 있습니다.');
+  if(!catalog)safeStatus('함께 읽는 연구 목록을 불러오지 못했습니다. 교직문화 리포트는 계속 볼 수 있습니다.');
   render();
   const params=new URLSearchParams(location.search),article=params.get('article'),source=params.get('source');
   if(article===null&&source===null)void addCmsHeadlines();

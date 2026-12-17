@@ -12,13 +12,13 @@
   <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
   <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
   <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
-  <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261216-together-r2">
+  <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261217-p0quick-r1">
   <link rel="stylesheet" href="styles/school-likes-v1.css?v=20261215-season-r1">
-  <link rel="stylesheet" href="styles/beagu-home-feed-card-v1.css?v=cards-v20029">
-  <link rel="stylesheet" href="styles/beagu-recent-views-v1.css?v=20261216-my-records-r1">
+  <link rel="stylesheet" href="styles/beagu-home-feed-card-v1.css?v=20261217-p0quick-r1">
+  <link rel="stylesheet" href="styles/beagu-recent-views-v1.css?v=20261217-p0quick-r1">
   <script defer src="js/beagu-level-state-v1.js?v=member20261216login"></script>
   <script defer src="js/beagu-communication-court-v11406.js?v=20261216-together-r2"></script>
-  <script defer src="js/beagu-pocket-court-v2.js?v=20261216-together-r2"></script>
+  <script defer src="js/beagu-pocket-court-v2.js?v=20261217-p0quick-r1"></script>
   <script defer src="js/beagu-participation-auth-v2.js?v=member20261216login"></script>
   <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312-r7-trophy-plus1">
   <link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=20261215-season-r1">
@@ -76,7 +76,13 @@
       </div>
       <p data-recent-status role="status" aria-live="polite"></p>
 
-      <section class="my-records-section" data-my-section="recent" aria-labelledby="myRecordsRecentTitle">
+      <div class="my-records-tabs" role="tablist" aria-label="나의 기록 목록">
+        <button type="button" role="tab" id="myRecordsTabRecent" data-my-tab="recent" aria-controls="myRecordsPanelRecent" aria-selected="true">최근 본 학교</button>
+        <button type="button" role="tab" id="myRecordsTabLiked" data-my-tab="liked" aria-controls="myRecordsPanelLiked" aria-selected="false" tabindex="-1">좋아요 학교</button>
+        <button type="button" role="tab" id="myRecordsTabSubscribed" data-my-tab="subscribed" aria-controls="myRecordsPanelSubscribed" aria-selected="false" tabindex="-1">구독 학교</button>
+      </div>
+
+      <section class="my-records-section" data-my-section="recent" id="myRecordsPanelRecent" role="tabpanel" aria-labelledby="myRecordsTabRecent">
         <header class="my-records-section-head">
           <h2 id="myRecordsRecentTitle">최근 본 학교</h2>
           <p class="my-records-note">최근 30일 · 최대 100곳 · 이 브라우저에만 저장 · 학교와 지역을 함께 표시합니다.</p>
@@ -90,7 +96,7 @@
         <div data-recent-list class="my-records-grid"></div>
       </section>
 
-      <section class="my-records-section" data-my-section="liked" aria-labelledby="myRecordsLikedTitle">
+      <section class="my-records-section" data-my-section="liked" id="myRecordsPanelLiked" role="tabpanel" aria-labelledby="myRecordsTabLiked" hidden>
         <header class="my-records-section-head">
           <h2 id="myRecordsLikedTitle">좋아요 학교</h2>
           <p class="my-records-note">이 기기에서 하트한 학교부터 표시해요. 이 기기 저장은 이번 업데이트부터 시작돼서, 그 전에 하트한 학교는 오늘 하트 상태가 다시 확인되는 경우에만 함께 표시될 수 있어요.</p>
@@ -103,7 +109,7 @@
         <div data-liked-list class="my-records-grid"></div>
       </section>
 
-      <section class="my-records-section" data-my-section="subscribed" aria-labelledby="myRecordsSubscribedTitle">
+      <section class="my-records-section" data-my-section="subscribed" id="myRecordsPanelSubscribed" role="tabpanel" aria-labelledby="myRecordsTabSubscribed" hidden>
         <header class="my-records-section-head">
           <h2 id="myRecordsSubscribedTitle">구독 학교</h2>
           <p class="my-records-note">개인 Lv.1·2 계정의 구독 목록만 표시하며, 이 기기에 저장하지 않아요.</p>
@@ -136,6 +142,6 @@
   <script src="js/school-game-points-v1.js?v=111181-court1"></script>
   <script src="js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1"></script>
   <script src="js/beagu-home-feed-card-v1.js?v=20261215-uniform-r1"></script>
-  <script defer src="js/beagu-recent-views-ui-v1.js?v=20261216-my-records-r1"></script>
+  <script defer src="js/beagu-recent-views-ui-v1.js?v=20261217-p0quick-r1"></script>
 </body>
 </html>

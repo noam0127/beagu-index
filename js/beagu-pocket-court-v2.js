@@ -11,8 +11,8 @@ let teardown=null;
 function mount(){
 const t=d.getElementById('beagu-nav-toggle');if(!t)return null;
 const abort=new AbortController(),on=(target,event,handler,options={})=>target.addEventListener(event,handler,{...options,signal:abort.signal});
-const dialog=elem('dialog');dialog.id='beaguPocketDrawer';dialog.setAttribute('aria-labelledby','beaguPocketTitle');
-const panel=elem('div','beagu-pocket-panel'),title=elem('h2','','배구지수');title.id='beaguPocketTitle';panel.append(title);
+const dialog=elem('dialog');dialog.id='beaguPocketDrawer';dialog.setAttribute('aria-label','배구지수 메뉴');
+const panel=elem('div','beagu-pocket-panel');
 const nav=elem('nav');nav.setAttribute('aria-label','배구지수 메뉴');
 for(const [label,items] of groups){
  const g=elem('section');

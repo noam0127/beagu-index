@@ -21,7 +21,8 @@ with tempfile.TemporaryDirectory() as temp:
     assert (worker.OUTPUT / "index.html").exists()
     assert not (worker.OUTPUT / "_preview").exists()
     if (worker.OUTPUT / "index.html").read_text(encoding="utf8").find("beagu-minimal-home") >= 0:
-        assert not (worker.OUTPUT / "publications/human").exists(), "human manuscripts excluded from website archive"
+        assert (worker.OUTPUT / "publications/human/index.json").is_file(), "human magazine index retained in website archive"
+        assert not (worker.OUTPUT / "publications/human/guide-sources").exists(), "guide sources excluded from website archive"
         assert (worker.OUTPUT / "agents/editorials/index.json").is_file(), "agent publications retained"
     if (root / '.gitattributes').exists() and '/docs export-ignore' in (root / '.gitattributes').read_text():
         from html.parser import HTMLParser
@@ -48,7 +49,7 @@ with tempfile.TemporaryDirectory() as temp:
                 path=unquote(parts.path)
                 resolved=posixpath.normpath(path.lstrip('/') if path.startswith('/') or parts.netloc else str(page.relative_to(worker.OUTPUT).parent / path))
                 assert resolved.split('/')[0] not in blocked, 'public dependency excluded: '+str(page.relative_to(worker.OUTPUT))
-                assert not resolved.startswith('publications/human/'), 'human manuscript link: '+str(page.relative_to(worker.OUTPUT))
+                assert not resolved.startswith('publications/human/guide-sources/'), 'guide source link: '+str(page.relative_to(worker.OUTPUT))
         assert (worker.OUTPUT / 'agents/index.json').is_file(), 'AI discovery retained'
         version=json.loads((worker.OUTPUT/'release-info.json').read_text())['version']
         retired=tuple(map(int,version.lstrip('v').split('.')[:3])) >= (1,21,0)

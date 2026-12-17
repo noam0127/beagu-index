@@ -286,7 +286,7 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=20261215-season-r1">
 <script defer src="js/beagu-communication-court-v11406.js?v=subscriptions-20261216-r1"></script>
-<script defer src="js/beagu-pocket-court-v2.js?v=20261216-together-r2"></script>
+<script defer src="js/beagu-pocket-court-v2.js?v=20261217-p0quick-r1"></script>
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261216-together-r5">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
 <link rel="stylesheet" href="styles/beagu-understanding-court-v11511.css?v=20261215-season-r1">
@@ -339,6 +339,9 @@ body.beagu-page-report #mainContent #reportSchoolBasics .hero-top{display:grid!i
 body.beagu-page-report #mainContent #reportSchoolBasics .hero-top>div:first-child{display:flex!important;flex-direction:column;align-items:flex-start;gap:0!important;min-width:0}
 body.beagu-page-report #mainContent #reportSchoolBasics .compact-region-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;min-width:0;line-height:1.25}
 body.beagu-page-report #mainContent #reportSchoolBasics .compact-region-row :is(.region,.icon-fact){font-size:11px!important;margin:0!important;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+body.beagu-page-report #mainContent #reportSchoolBasics .beagu-region-badge-link{color:inherit;text-decoration:underline;text-decoration-color:#b9c9e2;text-underline-offset:3px;cursor:pointer}
+body.beagu-page-report #mainContent #reportSchoolBasics .beagu-region-badge-link:hover{color:#235cbb}
+body.beagu-page-report #mainContent #reportSchoolBasics .beagu-region-badge-link:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:4px}
 body.beagu-page-report #mainContent #reportSchoolBasics .compact-region-row .icon-fact::before{content:"·";margin-inline-end:4px;color:inherit}
 body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-name-row{margin:0!important;gap:4px!important}
 body.beagu-page-report #mainContent #reportSchoolBasics #schoolName{font-size:clamp(18px,4.6vw,24px)!important;line-height:1.2!important;margin:0!important}
@@ -401,7 +404,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <link rel="stylesheet" href="styles/beagu-wide-workspaces-v1.css?v=20261214-detail-bottom-r1">
 <link rel="stylesheet" href="styles/beagu-report-identity-facts-v1.css?v=20261210-unified2">
 <link rel="stylesheet" href="styles/school-glory-v1.css?v=20261215-season-r1">
-<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261216-together-r2">
+<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261217-p0quick-r1">
 <link rel="stylesheet" href="styles/beagu-card-edge-v1.css?v=20261216-together-r3">
 <link rel="stylesheet" href="styles/beagu-report-action-dock-v1.css?v=20261216-together-r2">
 <link rel="stylesheet" href="styles/beagu-first-participation-v1.css?v=20261215-season-r1">
@@ -1523,7 +1526,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <script src="js/public-metric-compare-v1.js?v=20261216-together-r1"></script>
 <script src="js/public-school-basics-2026-v1.js?v=20261214-home-integration-r1"></script>
 <link rel="stylesheet" href="styles/school-discovery-v1.css?v=detail-v20028">
-<link rel="stylesheet" href="styles/beagu-home-feed-card-v1.css?v=cards-v20029">
+<link rel="stylesheet" href="styles/beagu-home-feed-card-v1.css?v=20261217-p0quick-r1">
 <script src="js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1"></script>
 <script src="js/beagu-home-feed-card-v1.js?v=20261215-uniform-r1"></script>
 <script src="js/school-discovery-v1.js?v=detail-v20028"></script>
@@ -2703,11 +2706,25 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     recordInvite.hidden=!showRecordInvite;
     recordInvite.style.display=showRecordInvite?'':'none';
     $('schoolRecordInviteTitle').textContent=showRecordInvite?String(s.school_name)+'의 이야기를 함께 기록해 주세요.':'우리 학교의 이야기를 함께 기록해 주세요.';
-    $('regionText').textContent=(s.sido_standard||s.sido||'지역 정보 없음')+(state.demo?' · 가상 자료 미리보기':'');
+    // Region/office badges link to the matching region card. The target is
+    // derived from this school_id record's own sido/support_office fields,
+    // never from the school name; establishment (공립 등) has no card yet.
+    const badgeRegion=canonicalRegion(s.sido_standard||s.sido);
+    const badgeOfficeRaw=String(s.support_office||'').trim();
+    const badgeOffice=['창원교육지원청(마산센터)','창원교육지원청(진해센터)'].includes(badgeOfficeRaw)?'창원교육지원청':badgeOfficeRaw;
+    const badgeLink=(label,officeValue,aria)=>{
+      const a=document.createElement('a');a.className='beagu-region-badge-link';a.textContent=label;
+      a.href='search.html#region-detail='+encodeURIComponent(badgeRegion+'\u001f'+officeValue);
+      a.setAttribute('aria-label',aria);return a;
+    };
+    const regionLabel=(s.sido_standard||s.sido||'지역 정보 없음')+(state.demo?' · 가상 자료 미리보기':'');
+    if(!state.demo&&badgeRegion&&badgeRegion!=='재외한국학교')$('regionText').replaceChildren(badgeLink(regionLabel,'',badgeRegion+' 지역 카드로 이동'));
+    else $('regionText').textContent=regionLabel;
     $('schoolAddress').textContent=s.address||'주소 정보 없음';
-    const office=String(s.support_office||'').trim();
+    const office=badgeOfficeRaw;
     const shortOffice=office.replace(/^(서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|세종특별자치시|경기도|강원특별자치도|강원도|충청북도|충청남도|전북특별자치도|전라북도|전라남도|경상북도|경상남도|제주특별자치도)\s*/,'').replace(/교육지원청$/,'').trim();
-    $('schoolOffice').textContent=shortOffice||office||'지원청 정보 없음';
+    if(!state.demo&&badgeRegion&&badgeRegion!=='재외한국학교'&&badgeOffice.endsWith('교육지원청'))$('schoolOffice').replaceChildren(badgeLink(shortOffice||office,badgeOffice,badgeOffice+' 카드로 이동'));
+    else $('schoolOffice').textContent=shortOffice||office||'지원청 정보 없음';
     $('schoolOffice').title=office;
     $('schoolType').textContent=s.establishment||'설립구분 정보 없음';
     tierUI();

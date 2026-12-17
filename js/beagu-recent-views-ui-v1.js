@@ -62,6 +62,32 @@
     subscribedSection = section('subscribed');
   if (!recentSection || !likedSection || !subscribedSection) return;
 
+  // Tabs keep the existing section order (recent, liked, subscribed) and
+  // only switch which panel is visible; subscription privacy is unchanged.
+  const tabButtons = [...host.querySelectorAll('[data-my-tab]')];
+  const tabSections = { recent: recentSection, liked: likedSection, subscribed: subscribedSection };
+  function selectTab(name, focus) {
+    if (!tabSections[name]) name = 'recent';
+    for (const btn of tabButtons) {
+      const on = btn.dataset.myTab === name;
+      btn.setAttribute('aria-selected', String(on));
+      btn.tabIndex = on ? 0 : -1;
+      if (on && focus) btn.focus();
+    }
+    for (const [key, el] of Object.entries(tabSections)) el.hidden = key !== name;
+  }
+  tabButtons.forEach((btn, i) => {
+    btn.addEventListener('click', () => selectTab(btn.dataset.myTab, false));
+    btn.addEventListener('keydown', e => {
+      const delta = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!delta) return;
+      e.preventDefault();
+      const next = tabButtons[(i + delta + tabButtons.length) % tabButtons.length];
+      selectTab(next.dataset.myTab, true);
+    });
+  });
+  selectTab('recent', false);
+
   const statusEl = host.querySelector('[data-recent-status]');
   const queryEl = host.querySelector('[data-recent-query]');
   const pauseBtn = host.querySelector('[data-recent-pause]');

@@ -1,6 +1,6 @@
-# Source manuscripts remain in repository history; omit human edition from website archives.
-/publications/human export-ignore
-/publications/human/** export-ignore
+# Human edition JSON is served by the culture magazine; keep only guide sources out of website archives.
+/publications/human/guide-sources export-ignore
+/publications/human/guide-sources/** export-ignore
 
 # Exclude internal development records from the immutable Pages archive.
 /.github export-ignore
