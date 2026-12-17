@@ -101,3 +101,17 @@ body.culture-magazine{background:#f5f8fc;color:#19344f;font-family:system-ui,-ap
 .culture-page-current{font-size:.83rem;color:#546c80}
 .culture-magazine .culture-source{background:#f6f8fc;border:1px solid #dce6ef;border-radius:12px;padding:14px 16px;box-shadow:none}
 @media(max-width:740px){.culture-archive-list{grid-template-columns:minmax(0,1fr)}.culture-archive-item{padding:15px}.culture-magazine .culture-main{padding-top:16px}.culture-filter{flex:1 1 auto}.culture-search-label{flex-basis:100%}.culture-archive-controls .culture-sort-label{margin-left:auto}}
+
+/* Card lift: report list cards rise slightly on hover or touch. */
+@media(hover:hover) and (pointer:fine){
+ .culture-magazine :is(.culture-item,.culture-archive-item){transition:transform .18s ease,box-shadow .18s ease}
+ .culture-magazine :is(.culture-item,.culture-archive-item):hover{transform:translateY(-3px);box-shadow:0 8px 20px #203d6718}
+}
+@media(hover:none){
+ .culture-magazine :is(.culture-item,.culture-archive-item){transition:transform .15s ease}
+ .culture-magazine :is(.culture-item,.culture-archive-item):active{transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .culture-magazine :is(.culture-item,.culture-archive-item){transition:none}
+ .culture-magazine :is(.culture-item,.culture-archive-item):is(:hover,:active){transform:none}
+}

@@ -98,4 +98,7 @@ for (const file of ['js/beagu-communication-court-v11406.js', 'js/beagu-pocket-c
   assert.doesNotMatch(read(file), /기록보기|최근 본 학교/, file + ' has no stale menu label');
 }
 
-console.log('PASS: 나의 기록 model, section order, liked/subscription privacy, menu labels');
+const recentHtml=fs.readFileSync(path.join(__dirname,'..','recent-schools.html'),'utf8');
+assert.deepEqual([...recentHtml.matchAll(/data-my-tab="(recent|liked|subscribed)"/g)].map(x=>x[1]),['recent','liked','subscribed'],'tab order matches section order');
+assert.match(recentHtml,/role="tablist" aria-label="나의 기록 목록"/);
+console.log('PASS: 나의 기록 model, section order, tabs, liked/subscription privacy, menu labels');

@@ -92,3 +92,17 @@ html body.beagu-ui-page #beaguRegionDetailTabContent .discovery-card-grid>.beagu
  content-visibility:auto;contain-intrinsic-block-size:auto 192px
 }
 #beaguRegionPersonalFeed .region-feed-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+
+/* Card lift: feed cards rise slightly on hover or touch. */
+@media(hover:hover) and (pointer:fine){
+ html body.beagu-ui-page :is(#beaguUnifiedCards,#reportSimilarSchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .beagu-feed-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+ html body.beagu-ui-page :is(#beaguUnifiedCards,#reportSimilarSchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .beagu-feed-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px #203d6718!important}
+}
+@media(hover:none){
+ html body.beagu-ui-page :is(#beaguUnifiedCards,#reportSimilarSchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .beagu-feed-card{transition:transform .15s ease}
+ html body.beagu-ui-page :is(#beaguUnifiedCards,#reportSimilarSchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .beagu-feed-card:active{transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+ html body.beagu-ui-page :is(#beaguUnifiedCards,#reportSimilarSchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .beagu-feed-card{transition:none}
+ html body.beagu-ui-page :is(#beaguUnifiedCards,#reportSimilarSchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .beagu-feed-card:is(:hover,:active){transform:none}
+}

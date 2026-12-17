@@ -18,7 +18,7 @@ const MENU_NOTES={
  'about.html':'배구지수 소개와 이용 안내예요.',
  'ai-guide.html':'AI로 배구지수 자료를 활용하는 방법이에요.',
  'survey.html':'2026년 조사에 참여하세요.',
- 'methodology.html':'지표를 읽는 방법과 한계를 안내해요.',
+ 'methodology.html':'백분위·참여 연도·2급 정교사 비율 3개만 보세요.',
  'release-policy.html':'자료 공개 기준과 정책이에요.'
 };
 const GAMES=[
@@ -82,7 +82,7 @@ const MENU_GUIDES={
  'about.html':['안내','배구지수가 궁금하신가요?','안내 보기'],
  'ai-guide.html':['자료 활용','AI로 배구지수 자료를 활용해 볼까요?','AI 활용 방법 보기'],
  'survey.html':['함께하기','2026년 조사에 참여해 볼까요?','조사 참여하기'],
- 'methodology.html':['자료 해석','배구지수는 어떻게 읽을까요?','자료 해석 읽기'],
+ 'methodology.html':['자료 해석','이 숫자, 어떻게 읽어야 할까요?','자료 해석 읽기'],
  'release-policy.html':['안내','자료 공개 기준이 궁금하신가요?','공개 정책 보기']
 };
 const GAME_GUIDES={
@@ -157,12 +157,7 @@ const menus=menuItems(nav?[...nav.querySelectorAll('a')].map(a=>({
  title:a.textContent,href:a.getAttribute('href')||'',current:a.getAttribute('aria-current')==='page'})):[]);
 const section=element('section','discovery-plus');
 section.id='beaguDiscoveryPlus';
-section.setAttribute('aria-labelledby','beaguDiscoveryPlusTitle');
-const head=element('div','discovery-plus-head');
-const heading=element('h2','discovery-plus-heading','새로운 학교 발견');
-heading.id='beaguDiscoveryPlusTitle';
-head.append(heading,element('p','discovery-plus-note','공개된 교직문화 리포트를 모아 봤어요. 메뉴와 게임은 피드 속에서 만나요.'));
-section.append(head);
+section.setAttribute('aria-label','교직문화 리포트');
 const reportRow=row('reports','교직문화 리포트','공개된 리포트 중 최근 글을 모았어요.',[]);
 reportRow.hidden=true;
 section.append(reportRow);

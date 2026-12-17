@@ -10,8 +10,7 @@ html[data-pocket-shell="1"] body:is(.beagu-minimal-home,:has(>.beagu-unified-hea
 #beaguPocketDrawer:not([open]){display:none}
 #beaguPocketDrawer[open]{display:flex}
 #beaguPocketDrawer::backdrop{background:#10243d59}
-#beaguPocketDrawer .beagu-pocket-panel{box-sizing:border-box;flex:0 0 var(--pocket-width);width:var(--pocket-width);height:100%;padding:max(24px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#f7f8f9;overflow-y:auto;overscroll-behavior:contain;box-shadow:10px 0 36px #18283b20;font-family:system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;animation:pocket-enter .22s ease-out both}
-#beaguPocketTitle{font-size:25px;font-weight:800;letter-spacing:-.04em;margin:0 12px 24px;color:#172b49}
+#beaguPocketDrawer .beagu-pocket-panel{position:sticky;left:0;top:0;box-sizing:border-box;flex:0 0 var(--pocket-width);width:var(--pocket-width);height:100%;padding:max(24px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#f7f8f9;overflow-y:auto;overscroll-behavior:contain;box-shadow:10px 0 36px #18283b20;font-family:system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;animation:pocket-enter .22s ease-out both}
 #beaguPocketDrawer nav{display:grid;gap:18px}
 #beaguPocketDrawer nav section{display:grid;gap:3px}
 #beaguPocketDrawer nav h3{font:700 14px/1.5 system-ui,sans-serif;color:#274568;margin:0 12px 3px}

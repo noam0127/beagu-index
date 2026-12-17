@@ -361,3 +361,13 @@ body.recent-page > main.recent-shell {
   .recent-page .my-records-grid { grid-template-columns: minmax(0, 1fr); }
   .recent-page .my-records-section { margin-top: 28px; }
 }
+
+/* 나의 기록 tabs: recent / liked / subscribed, existing order kept. */
+.my-records-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.my-records-tabs [role="tab"]{min-height:44px;padding:9px 16px;border:1px solid #d9e2ef;border-radius:999px;background:#fff;color:#345276;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:transform .15s ease,background .15s ease,color .15s ease}
+.my-records-tabs [role="tab"][aria-selected="true"]{background:#2458bf;border-color:#2458bf;color:#fff}
+.my-records-tabs [role="tab"]:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){.my-records-tabs [role="tab"]:hover{transform:translateY(-2px)}}
+@media(hover:none){.my-records-tabs [role="tab"]:active{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.my-records-tabs [role="tab"]{transition:none}.my-records-tabs [role="tab"]:is(:hover,:active){transform:none}}
+.my-records-section[hidden]{display:none!important}

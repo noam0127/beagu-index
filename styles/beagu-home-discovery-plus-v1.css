@@ -8,9 +8,6 @@ body.beagu-page-home .discovery-plus-search{
 body.beagu-page-home .discovery-plus[hidden],
 body.beagu-page-home .discovery-plus-search[hidden],
 body.beagu-page-home .discovery-plus-row[hidden]{display:none!important}
-.discovery-plus-head{margin:0 0 6px}
-.discovery-plus-heading{font-size:22px;line-height:1.35;font-weight:800;letter-spacing:-.025em;margin:0 0 4px}
-.discovery-plus-note{font-size:13px;line-height:1.5;color:#52657a;margin:0}
 .discovery-plus-row{margin:18px 0 0;min-width:0}
 .discovery-plus-header{margin:0 0 10px;min-width:0}
 .discovery-plus-row-title{font-size:20px;line-height:1.35;font-weight:800;letter-spacing:-.025em;margin:0 0 4px;overflow-wrap:anywhere;word-break:keep-all}
@@ -30,7 +27,6 @@ body.beagu-page-home .discovery-plus-row[hidden]{display:none!important}
 }
 @media(max-width:768px){
  .discovery-plus-track{grid-auto-columns:minmax(220px,78%)}
- .discovery-plus-heading{font-size:20px}
  .discovery-plus-row-title{font-size:18px}
 }
 body.beagu-page-home .discovery-plus-card{
@@ -88,3 +84,17 @@ body.beagu-page-home .discovery-plus-search :is(a,button):focus-visible{
 /* Recommendations also appear in school/region modes; confirmed search
    still hides them (the query rule in the mixed-feed sheet wins). */
 html:not([data-unified-mode="all"]) #beaguUnifiedCards > .discovery-plus-editorial{display:flex!important}
+
+/* Card lift: menu/report/editorial cards rise slightly on hover or touch. */
+@media(hover:hover) and (pointer:fine){
+ body.beagu-page-home :is(.discovery-plus-card,.discovery-plus-editorial){transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+ body.beagu-page-home :is(.discovery-plus-card,.discovery-plus-editorial):hover{transform:translateY(-3px);box-shadow:0 8px 20px #203d6718}
+}
+@media(hover:none){
+ body.beagu-page-home :is(.discovery-plus-card,.discovery-plus-editorial){transition:transform .15s ease}
+ body.beagu-page-home :is(.discovery-plus-card,.discovery-plus-editorial):active{transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+ body.beagu-page-home :is(.discovery-plus-card,.discovery-plus-editorial){transition:none}
+ body.beagu-page-home :is(.discovery-plus-card,.discovery-plus-editorial):is(:hover,:active){transform:none}
+}
