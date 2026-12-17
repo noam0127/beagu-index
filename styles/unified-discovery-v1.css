@@ -311,4 +311,8 @@ body.beagu-minimal-home .beagu-home-school-search #beaguUnifiedSuggestions{z-ind
 /* Focusing search clears everything below the search box (YouTube-style). */
 html[data-beagu-search-focus="1"] #beaguUnifiedToolbar,
 html[data-beagu-search-focus="1"] #beaguUnifiedDiscovery{display:none!important}
-.beagu-home-search-row:has(.beagu-search-cancel:not([hidden])){grid-template-columns:minmax(0,1fr) auto auto}
+
+@media(min-width:769px){
+ html[data-unified-query="1"] body.beagu-minimal-home #beaguUnifiedCards{grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr))!important;gap:12px!important}
+ html[data-unified-query="1"] body.beagu-minimal-home #beaguUnifiedCards > [data-unified-source=search]{box-sizing:border-box;min-height:192px;height:auto;padding:13px 14px 11px!important;border:1px solid #d9e2ef!important;border-left:4px solid #477ce7!important;border-radius:14px!important;background:#fff!important;box-shadow:0 2px 7px #1e3a5b06!important}
+}
