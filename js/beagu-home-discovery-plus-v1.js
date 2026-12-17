@@ -8,21 +8,25 @@
 (function(root){
 'use strict';
 const MENU_NOTES={
- 'index.html':'학교와 지역을 찾아보세요.',
- 'search.html':'교육지원청·교육청 단위로 살펴보세요.',
- 'statistics.html':'학교를 나란히 놓고 비교해 보세요.',
- 'culture-reports.html':'조사로 읽는 교직문화 이야기예요.',
- 'faq.html':'자주 묻는 질문과 답변이에요.',
- 'challenge.html':'참여 기록과 도전 과제를 확인하세요.',
- 'games.html':'선생님배구와 험난한 교직생활을 만나세요.',
- 'about.html':'배구지수 소개와 이용 안내예요.',
- 'ai-guide.html':'AI로 배구지수 자료를 활용하는 방법이에요.',
- 'survey.html':'2026년 조사에 참여하세요.',
+ 'index.html':'교육지원청·교육청·대한민국 카드로 지역 학교를 한눈에 봐요.',
+ 'search.html':'2급 정교사 비율·남교사 비율·학생 수 등으로 정렬해요.',
+ 'statistics.html':'학교와 연도를 최대 5쌍까지 비교하고 링크로 보내요.',
+ 'culture-reports.html':'편지·연구·실전 가이드 세 갈래로 모았어요.',
+ 'faq.html':'자주 묻는 질문 14가지로 바로 확인해요.',
+ 'challenge.html':'회원증을 만들고 전용 조사 링크를 받아요.',
+ 'games.html':'선생님배구는 컴퓨터와도, 사람과도 대전해요.',
+ 'about.html':'무엇을 할 수 있는지 6가지로 정리했어요.',
+ 'ai-guide.html':'Lv.2 상담사로 복사→붙여넣기→번호 선택.',
+ 'survey.html':'참여하면 Lv.1, 역대자료와 하트가 열려요.',
  'methodology.html':'백분위·참여 연도·2급 정교사 비율 3개만 보세요.',
- 'release-policy.html':'자료 공개 기준과 정책이에요.'
+ 'release-policy.html':'레벨·회원증·구독·공개 범위를 한 표로 봐요.',
+ 'honor-hall.html':'참여 연도 훈장과 학교별 명예 기록을 모았어요.',
+ 'school-mbti.html':'16유형 카드와 네 가지 축으로 학교문화를 읽어요.',
+ 'recent-schools.html':'최근 살펴본 학교와 챌린지를 모았어요.',
+ 'guide.html':'9편으로 정리한 실전 사용 가이드예요.'
 };
 const GAMES=[
- {kind:'게임',title:'선생님배구 1.0',description:'대표할 학교를 고르고, 상대보다 먼저 25점을 내 보세요.',
+ {kind:'게임',title:'선생님배구 1.0',description:'컴퓨터와도, 전국 선생님과도 25점 선취 대결을 해요.',
   href:'teacher-volleyball-duel.html',meta:'스포츠 · Lv.0 이상 · 다른 사람과 대결 가능',
   recordHref:'arcade-history.html?game=volleyball_25',recordLabel:'명예의전당',recordSuffix:'(게임)'},
  {kind:'게임',title:'험난한 교직생활',description:'24세에 임용된 선생님이 62세 정년까지 달릴 수 있도록 장애물을 피하세요.',
@@ -72,21 +76,25 @@ function searchMatches(query,menus,reports){
 // (small category, question title, description, underlined CTA), never the
 // school/office/province/national feed-card form.
 const MENU_GUIDES={
- 'index.html':['학교 탐색','학교와 지역을 찾아볼까요?','학교와 지역 검색하기'],
- 'search.html':['지역 탐색','교육지원청·교육청 단위로 살펴볼까요?','지역 살펴보기'],
- 'statistics.html':['학교 탐색','관심 있는 학교를 비교해 볼까요?','학교 비교하기'],
- 'culture-reports.html':['교직문화','교직문화 이야기를 읽어 볼까요?','리포트 읽어보기'],
- 'faq.html':['안내','궁금한 점이 있으신가요?','Q&A 보기'],
- 'challenge.html':['함께하기','오늘의 도전 과제를 확인해 볼까요?','챌린지 보기'],
- 'games.html':['함께하기','잠깐 쉬며 놀아 볼까요?','플레이 둘러보기'],
- 'about.html':['안내','배구지수가 궁금하신가요?','안내 보기'],
- 'ai-guide.html':['자료 활용','AI로 배구지수 자료를 활용해 볼까요?','AI 활용 방법 보기'],
- 'survey.html':['함께하기','2026년 조사에 참여해 볼까요?','조사 참여하기'],
+ 'index.html':['학교 탐색','오늘 볼 학교, 지역에서 찾아볼까요?','학교 찾기'],
+ 'search.html':['지역 탐색','우리 지역 학교를 기준별로 줄 세워 볼까요?','지역 살펴보기'],
+ 'statistics.html':['학교 탐색','두 학교를 나란히 놓고 볼까요?','학교 비교하기'],
+ 'culture-reports.html':['교직문화','숫자 뒤의 이야기를 읽어 볼까요?','리포트 읽어보기'],
+ 'faq.html':['안내','레벨·회원증·훈장이 궁금하신가요?','Q&A 보기'],
+ 'challenge.html':['함께하기','동료 한 명이면 Lv.2, 해볼까요?','챌린지 보기'],
+ 'games.html':['함께하기','전국 선생님과 한 판 어떠세요?','플레이 둘러보기'],
+ 'about.html':['안내','배구지수 3분이면 충분할까요?','3분 안내 보기'],
+ 'ai-guide.html':['자료 활용','AI에게 우리 학교를 물어볼까요?','AI 활용 방법 보기'],
+ 'survey.html':['함께하기','2026 조사에 참여해 볼까요?','조사 참여하기'],
  'methodology.html':['자료 해석','이 숫자, 어떻게 읽어야 할까요?','자료 해석 읽기'],
- 'release-policy.html':['안내','자료 공개 기준이 궁금하신가요?','공개 정책 보기']
+ 'release-policy.html':['안내','Lv.0에서 Lv.2까지 무엇이 열릴까요?','공개 기준 보기'],
+ 'honor-hall.html':['명예','우리 학교 훈장, 명예의 전당에서 찾아볼까요?','명예의 전당 보기'],
+ 'school-mbti.html':['학교 유형','우리 학교는 어떤 유형일까요?','학교 MBTI 보기'],
+ 'recent-schools.html':['나의 기록','최근 본 학교를 다시 볼까요?','나의 기록 보기'],
+ 'guide.html':['가이드','배구지수, 어디부터 눌러야 할까요?','가이드 모아 보기']
 };
 const GAME_GUIDES={
- '선생님배구 1.0':['선생님배구 한 판 어떠세요?','선생님배구 시작하기'],
+ '선생님배구 1.0':['오늘은 사람과 붙어 볼까요?','선생님배구 시작하기'],
  '험난한 교직생활':['정년까지 달려 볼까요?','험난한 교직생활 시작하기']
 };
 function explorationItems(menus){
@@ -155,6 +163,8 @@ function row(id,title,description,items){
 }
 const menus=menuItems(nav?[...nav.querySelectorAll('a')].map(a=>({
  title:a.textContent,href:a.getAttribute('href')||'',current:a.getAttribute('aria-current')==='page'})):[]);
+// A안: 허브 guide.html 카드 1장만 데스크톱 피드 후보에도 남긴다(개별 가이드는 허브·03 보드에서만 노출).
+if(!menus.some(m=>m.href==='guide.html'))menus.push({kind:'메뉴',title:'가이드',href:'guide.html',current:false,description:MENU_NOTES['guide.html']});
 const section=element('section','discovery-plus');
 section.id='beaguDiscoveryPlus';
 section.setAttribute('aria-label','교직문화 리포트');

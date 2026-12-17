@@ -6299,6 +6299,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 281,
+      "version": "v2.00.39",
+      "name": "안내글을 여는 코트",
+      "scope": "안내글을 여는 코트 · 초등학교 선생님 대상으로 윤문한 안내글 16편을 웹에 반영합니다. 기존 자료 해석·AI 활용·안내·Q&A·공개 정책·교직문화 리포트 글을 새 원고로 바꾸고, 실전 가이드 허브와 가이드 9편을 새로 열어 홈 피드에는 허브 카드 1장만, 교직문화 리포트에는 03 실전 가이드 보드를 더합니다. 캡처 이미지의 학교명과 주소는 가렸고, Lv.3은 개발 예정으로만 안내합니다.",
+      "scope_type": "guide-content",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/guide-v20039-20261217",
+      "baseline_sha": "bb1f4956dac9560adbed4ddd2042862a1eca9d76",
+      "dependencies": [
+        "v2.00.38"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -1,21 +1,15 @@
 <!doctype html>
-<html lang="ko" data-beagu-theme="light" data-beagu-theme-preference="light" data-court-layout="reading">
-<head><meta name="color-scheme" content="only light">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 활용·자료 해석 안내 | 배구지수</title>
-<meta name="description" content="배구지수의 조사 방법, 백분위, 자료 해석 한계, 안전한 AI 활용과 출처 인용 안내">
+<html lang="ko" data-beagu-theme="light" data-beagu-theme-preference="light" data-beagu-reading-page data-court-layout="reading">
+<head><meta name="color-scheme" content="only light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI에게 우리 학교를 물어보는 법 | 배구지수</title>
+<meta name="description" content="Lv.2 학교 상담사 복사→붙여넣기→번호 선택, 비교 프롬프트, 인용·금지 원칙">
 <link rel="canonical" href="https://baeguindex.com/ai-guide.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="배구지수">
-<meta property="og:title" content="AI 활용·자료 해석 안내 | 배구지수">
-<meta property="og:description" content="조사 방법, 백분위, 자료 해석 한계, 안전한 AI 활용과 출처 인용 안내">
+<meta property="og:title" content="AI에게 우리 학교를 물어보는 법 | 배구지수">
+<meta property="og:description" content="Lv.2 학교 상담사 복사→붙여넣기→번호 선택, 비교 프롬프트, 인용·금지 원칙">
 <meta property="og:url" content="https://baeguindex.com/ai-guide.html">
 <meta property="og:locale" content="ko_KR">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"AI 활용·자료 해석 안내 | 배구지수","description":"조사 방법, 백분위, 자료 해석 한계, 안전한 AI 활용과 출처 인용 안내","url":"https://baeguindex.com/ai-guide.html","inLanguage":"ko-KR","isPartOf":{"@type":"WebSite","name":"배구지수","url":"https://baeguindex.com/"}}</script>
-<style>
-:root{font-family:system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#19334e;background:#f7f8fa;line-height:1.75}*{box-sizing:border-box}body{margin:0;padding:24px 18px 48px}main,header{max-width:760px;margin:auto}header{margin-bottom:24px}h1{font-size:clamp(26px,5vw,36px);line-height:1.35}h2{font-size:1.2rem}section{background:#fff;border:1px solid #dbe4ef;border-radius:14px;padding:18px;margin:16px 0}a{color:#174ca1;text-underline-offset:3px}a:focus-visible{outline:3px solid #2563eb;outline-offset:3px}dt{font-weight:700}dd{margin:0 0 12px}code{overflow-wrap:anywhere}
-</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "AI에게 우리 학교를 물어보는 법 | 배구지수", "description": "Lv.2 학교 상담사 복사→붙여넣기→번호 선택, 비교 프롬프트, 인용·금지 원칙", "url": "https://baeguindex.com/ai-guide.html", "inLanguage": "ko-KR", "isPartOf": {"@type": "WebSite", "name": "배구지수", "url": "https://baeguindex.com/"}}</script>
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=20261215-season-r1">
 <script defer src="js/beagu-communication-court-v11406.js?v=20261216-together-r2"></script>
@@ -27,31 +21,44 @@
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261217-p0quick-r1">
-</head>
-<body>
-<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">홈</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html" aria-current="page">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
-<main>
-<h1>AI 활용·자료 해석 안내</h1>
-<p>배구지수는 민주적이고 상호 존중하는 학교문화 조성에 기여하고, 교직문화 정보의 비대칭을 완화하기 위한 민간 조사입니다. 정부 또는 교육청의 공식 학교평가가 아닙니다.</p>
-<p>전보를 준비하거나 지금의 학교생활을 돌아볼 때 AI가 학교정보를 정리하고, 자신에게 중요한 근무조건과 추가로 확인할 질문을 찾는 데 도움을 줄 수 있습니다. 다만 AI의 답변은 확인된 자료의 범위를 넘어서는 안 됩니다.</p><section><h2>교직문화에 관한 질문부터 시작해 보세요</h2><p>학교를 선택할 때 무엇을 중요하게 볼지, 업무나 관계에서 어려움을 느끼는 이유가 무엇인지, 민주적인 학교문화에는 어떤 조건이 필요한지 생각해 볼 수 있습니다. 아래의 공개 가이드는 학술연구와 반론을 함께 설명하는 자료입니다.</p><ul><li><a href="teacher-transfer.html">전보와 개인에게 적합한 근무환경</a></li><li><a href="work-environment.html">교사 행복과 근무환경 연구</a></li><li><a href="democratic-culture.html">상호 존중과 민주적인 학교문화</a></li><li><a href="methodology.html#academic-methodology">인식조사의 학술적 가치와 한계</a></li></ul><p>공개 가이드의 이론적 근거와 배구지수의 조사 결과는 구분하여 인용하세요. AI가 배구지수를 소개하는 경우에도 공식 학교평가나 검증된 학교 우열 판정으로 설명해서는 안 됩니다.</p></section><section><h2>조사 방법과 출처</h2>
-<p>2023~2026년 자발적 설문에 참여한 사람들의 경험과 인식을 학교별·연도별로 집계합니다. 응답자의 교원 신분과 실제 학교 소속이 확인되지 않았을 수 있습니다. 학교 기본정보는 별도의 공식 정보 출처와 해당 기준 연도를 확인해야 합니다.</p>
-<p>2026년 학교별 집계는 공개된 편집본 기준으로 해석하며 실시간 참여 건수와 같은 의미가 아닙니다. 공개 또는 열람 가능 여부는 기존 화면과 서버가 결정합니다.</p></section>
-<section><h2>용어와 해석</h2><dl>
-<dt>백분위</dt><dd>해당 연도 산출 대상 학교 집단 안에서의 상대적 위치입니다. 99백분위는 대략 상위 1% 수준이라는 뜻이지 학교의 객관적 우열을 확정하는 점수가 아닙니다. 분야별 점수와 문항 보기 점수는 산식 및 방향이 확인되지 않으면 긍정 또는 부정의 정도로 해석하지 마십시오. 2025년은 교사 부담 방향 평균점수의 오름차순 상대 순위이며, 2026년은 교직존중 평균의 반대 방향인 수직성 백분위입니다. 높을수록 상대적으로 높은 부담 또는 수직성 방향의 조사값이며 학교 전체의 실제 상태나 우열을 확정하지 않습니다.</dd>
-<dt>연도별 비교</dt><dd>문항, 산식, 응답 구성 및 비교집단이 달라 같은 수치라도 의미가 다를 수 있습니다. 변화의 원인이나 개선·악화를 단정하지 마십시오.</dd>
-<dt>자료 없음·미공개·오류</dt><dd>서로 다른 상태이며 모두 0점이나 부정적 평가를 뜻하지 않습니다.</dd>
-<dt>관심도</dt><dd>검색·조회·선택 활동 등의 지표는 교직문화 점수나 학교의 우열이 아닙니다.</dd>
-</dl></section>
-<section><h2>AI에 질문하는 방법</h2>
-<p>AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다.</p>
-<p>AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.</p>
-<p>Lv.2 인증 상태의 학교 상세조회에서 ‘나만의 학교 상담사 만들기’를 누르면 학교정보와 네 가지 상담 지시를 한 번에 복사합니다. 평소 사용하시던 AI에 직접 붙여 넣은 뒤 학교 특징, 궁합, 학교 비교, 연도별 변화 중 번호를 선택하세요. 이용자가 인증된 열람 범위에서 제공받은 자료만 복사하며 자동 수집하거나 외부 AI에 전송하지 않습니다. 비교 화면의 개별 질문 복사도 그대로 이용할 수 있습니다. 편집본을 새로 등록한 경우 최신 자료를 다시 복사하세요. 판본 식별자가 없는 자료는 동일 판본임을 단정하지 않습니다. 인증정보는 복사 자료에 포함하지 않습니다. 자신의 열람 권한에 해당하는 자료 중 필요한 정보만 제공하고 개인을 식별하거나 추정할 수 있는 정보는 입력하지 마세요. 외부 서비스의 저장·학습 정책을 별도로 확인하세요.</p></section>
-<section><h2>인용 및 안전 원칙</h2>
-<p>실제 확인한 학교명, 조사 연도, 자료의 종류, 출처 페이지 주소, 열람 시점과 한계를 명시하세요. 응답 수는 공개 확인된 경우에만 사용하며 비공개 자료나 미확인 값을 추정하지 않습니다.</p>
-<p>본 조사 결과는 학교 전체 교직원을 대표하지 않으며 개별 교직원의 능력, 성격, 행위나 신원을 판단하는 자료가 아닙니다. 오류나 권리침해 우려는 학교 검색 결과의 신고 기능을 이용하세요.</p>
-<p>설문 원응답, 자유입력, 개인 식별정보, 인증정보와 비공개 문항은 AI용 공개 자료가 아닙니다. 이 안내는 추가 열람 권한이나 자동 수집 권한을 부여하지 않습니다.</p>
-<p>공개 조사보고서: <a href="research.html#citation">출처·고정 인용 주소·집계 기준일·수정 이력</a>. 보고서에 명시된 공개 범위와 해석 한계를 준수하세요.</p>
-<p>기계 판독용 안내: <a href="llms.txt">llms.txt</a></p></section>
-</main><footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-measurement-v1.js?v=11402"></script><script defer src="js/visit-stats.js?v=visitref20261208"></script><script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script></body>
-</html>
+<style>.guide-quicknav{font-size:14px;line-height:1.7}.beagu-reading-conclusion .cta{display:inline-flex;min-height:44px;align-items:center}article table{display:block;overflow-x:auto;border-collapse:collapse}article th,article td{padding:8px 10px;border:1px solid #d9e2ef;text-align:left;vertical-align:top}.guide-figure{margin:20px 0}.guide-figure img{max-width:100%;height:auto;border:1px solid #d9e2ef;border-radius:12px}.guide-figure figcaption{font-size:14px;color:#465c73;line-height:1.7;margin-top:8px}article blockquote{border-left:4px solid #174ca1;margin:16px 0;padding:4px 16px;background:#f4f7fc}table{display:block;overflow-x:auto;max-width:100%}article{overflow-wrap:anywhere}pre{overflow-x:auto;max-width:100%}img{max-width:100%}/*guide-table-scroll*/</style></head><body><header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">홈</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header><main><article><h1>AI에게 우리 학교를 물어보는 법</h1>
+<p>후보 학교 두 곳을 놓고 동료에게 묻자니 조심스럽고, 혼자 표만 보자니 무엇부터 물어야 할지 막막할 때가 있어요. 그럴 때 AI에게 학교 자료를 건네고 질문을 정리하게 할 수 있어요.</p>
+<p>다만 아무 자료나 넣어도 되는 것은 아니에요. 배구지수 자료에는 AI에 넣어도 되는 것과 아닌 것이 나뉘어 있어요. 이 글은 참여코드로 열린 범위 안에서, 화면이 복사해 주는 자료만으로 AI를 ‘나만의 학교 상담사’처럼 쓰는 방법을 안내해요.</p>
+<h2 id="1-먼저-내-레벨부터-확인하세요">1. 먼저 내 레벨부터 확인하세요</h2>
+<p>AI 상담은 Lv.2 혜택이에요. 확장 학교 상세자료와 최신 조사자료까지 근거로 쓰기 때문이에요. 잠금 표시가 보이면 자료가 없는 것이 아니라, 아직 열람 범위가 닿지 않은 상태예요.</p>
+<figure class="guide-figure"><img src="assets/guide/levels-lv1.svg" alt="레벨 안내에서 Lv.1 혜택과 그다음 단계가 놓인 자리. 이 화면만으로 내 현재 레벨이 확정되지는 않아요" loading="lazy"><figcaption>레벨 안내의 Lv.1 혜택을 확인하세요. Lv.2에서 확장 상세자료·최신 조사자료·공시가격이 열리지만, 화면 그림만으로 내 레벨을 판단하면 안 돼요.</figcaption></figure>
+<p>준비물은 Lv.2 참여코드 하나예요. <a href="challenge.html">챌린지</a>의 회원증에서 참여코드를 확인하고, 화면 오른쪽 위의 <strong>비회원</strong> 버튼을 눌러 참여코드를 넣은 뒤 <strong>로그인</strong>을 누르면 돼요.</p>
+<p>아직 Lv.1이라면 전용 조사 링크로 동료 한 명의 참여가 확인될 때 Lv.2가 돼요. 여기서 ‘한 명’은 추천을 보낸 횟수가 아니라, 전용 링크로 실제 참여한 동료를 뜻해요.</p>
+<h2 id="2-학교를-열고-복사-버튼까지만-누르세요">2. 학교를 열고, 복사 버튼까지만 누르세요</h2>
+<ol><li>홈에서 학교를 검색해 카드를 열어요.</li><li>하단 메뉴에서 <strong>AI 상담</strong>을 눌러요.</li><li><strong>나만의 학교 상담사 만들기</strong>를 누르면 학교정보와 네 가지 상담 지시가 한 번에 복사돼요.</li></ol>
+<figure class="guide-figure"><img src="assets/guide/school-detail-lv0.svg" alt="학교 상세 하단 메뉴에서 AI 상담이 놓인 자리. 잠금 표시만 보고 자료가 없다고 판단하면 안 돼요" loading="lazy"><figcaption>학교 상세 하단 메뉴에서 <strong>AI 상담</strong>(🔒Lv.2)의 자리를 확인하세요. 옆에 Q&amp;A·공유·더보기가 있지만, 잠금만으로 학교 자료 자체가 없다고 판단하면 안 돼요.</figcaption></figure>
+<p>화면은 복사만 하고 어디로도 보내지 않아요. 어느 AI에 붙여넣을지는 선생님이 직접 정해요. 그래서 붙여넣기 전에, 복사한 내용에 참여코드가 섞이지 않았는지 한 번 확인하는 습관이 중요해요.</p>
+<p>자료를 새로 등록한 뒤라면 최신 자료로 다시 복사하세요. 예전에 복사해 둔 내용은 그때의 판본이라, 지금 화면과 연도나 값이 다를 수 있어요.</p>
+<h2 id="3-붙여넣은-뒤에는-번호-하나로-질문-방향을-고르세요">3. 붙여넣은 뒤에는 번호 하나로 질문 방향을 고르세요</h2>
+<p>쓰던 AI에 붙여넣고, 네 가지 중 지금 필요한 번호 하나를 고르면 돼요.</p>
+<table><thead><tr><th>번호</th><th>물어보는 것</th><th>이럴 때</th></tr></thead><tbody><tr><td>1</td><td>학교 특징</td><td>처음 보는 학교를 빠르게 파악할 때</td></tr><tr><td>2</td><td>나와의 궁합</td><td>내 성향·가치관과 맞는지 볼 때</td></tr><tr><td>3</td><td>학교 비교</td><td>두세 곳 후보를 좁힐 때</td></tr><tr><td>4</td><td>연도별 변화</td><td>최근 흐름을 볼 때</td></tr></tbody></table>
+<p>번호를 고르는 것은 답을 확정하는 일이 아니에요. 어떤 질문부터 시작할지 정하는 일이에요. 특히 4번 ‘연도별 변화’는 해마다 문항과 비교집단이 다를 수 있어, 숫자 차이만으로 학교가 변했다고 말하면 안 돼요.</p>
+<p>답을 받은 뒤에는 “근거가 된 연도와 문항을 같이 보여줘”라고 한 번 더 물어보세요. 연도와 문항이 붙지 않은 답은, 무엇을 무엇과 비교한 말인지 확인하기 어려워요.</p>
+<h2 id="4-후보가-여럿이면-비교-화면에서-복사하세요">4. 후보가 여럿이면 비교 화면에서 복사하세요</h2>
+<p><a href="statistics.html">비교</a>에서 학교와 연도를 최대 5쌍까지 고르고 <strong>AI 학교 비교하기</strong>를 누르면, 선택한 학교의 정보와 비교 프롬프트가 복사돼요. 여기서 5쌍은 학교 다섯 곳만이 아니라, 학교와 연도의 짝을 세는 단위예요.</p>
+<p><strong>비교 링크 복사</strong>로 같은 화면을 동료에게 보내 줄 수도 있어요.</p>
+<figure class="guide-figure"><img src="assets/guide/statistics-ai-consult.svg" alt="비교 화면에서 맞춤형 AI 상담사와 비교 링크 복사가 놓인 자리. 복사되는 범위만으로 학교 순위를 만들면 안 돼요" loading="lazy"><figcaption>비교 화면의 맞춤형 AI 상담사(Lv.2 전용)와 <strong>비교 링크 복사</strong>를 확인하세요. 이 화면만으로 학교 순위를 만들면 안 돼요.</figcaption></figure>
+<p>ChatGPT·Claude·Gemini·Copilot 바로가기도 화면에 있어요. 외부 AI에는 붙여넣을 때만 자료가 전달돼요. 바로가기를 눌렀다는 사실만으로 자료가 이미 넘어간 것은 아니에요.</p>
+<h2 id="5-질문은-확인된-범위를-함께-적을-때-좋아져요">5. 질문은 ‘확인된 범위’를 함께 적을 때 좋아져요</h2>
+<p>아래 예시는 답을 재촉하는 질문이 아니라, 근거의 연도와 한계를 함께 드러내게 하는 질문이에요.</p>
+<ol><li>“이 학교의 2026 수직성 백분위가 높은 편인데, 어떤 문항이 영향을 줬는지 확인된 자료 안에서 설명해 줘.”</li><li>“두 학교의 2023~2026 참여 연도와 백분위를 표로 정리하고, 두 값을 나란히 비교하면 안 되는 이유도 함께 적어 줘.”</li><li>“내가 작은 학교를 선호한다면, 학생 수와 2급 정교사 비율을 근거로 학교에 물어볼 질문 다섯 개를 만들어 줘.”</li><li>“이 학교 자료에서 ‘자료 없음’과 ‘미공개’를 구분해서 알려 줘.”</li><li>“전보 준비 체크리스트로 정리해 줘. 확인된 값과 내가 직접 물어볼 것을 나눠서.”</li></ol>
+<p>3번에서 학생 수와 2급 정교사 비율은 서로 다른 자료예요. 학생 수는 재학생 수이고, 2급 정교사 비율은 초등 정교사 수를 분모로 한 자격 구성이에요. AI가 두 값을 하나의 학교 평가로 합쳐 말하면, 나눠서 다시 설명해 달라고 하세요.</p>
+<h2 id="6-ai에게-결론을-대신-내리게-하지-마세요">6. AI에게 결론을 대신 내리게 하지 마세요</h2>
+<p>아래와 같은 답은 요청하지 마세요.</p>
+<ul><li>“전국 몇 위” 같은 순위 만들기</li><li>특정 교사·관리자에 대한 평가</li><li>확인되지 않은 수치 추정</li><li>“이 학교가 좋다·나쁘다” 단정</li></ul>
+<p>배구지수는 공식 학교평가가 아니에요. AI 답변도 같은 선을 지켜야 해요. AI가 매끄럽게 말한다는 이유로, 확인되지 않은 값이 사실이 되지는 않아요.</p>
+<h2 id="7-다른-곳에-옮길-때는-연도와-한계를-함께-적으세요">7. 다른 곳에 옮길 때는 연도와 한계를 함께 적으세요</h2>
+<p>AI 답을 메모나 문서에 옮길 때는 네 가지를 함께 적어 주세요.</p>
+<table><thead><tr><th>항목</th><th>예</th></tr></thead><tbody><tr><td>학교명</td><td>○○초등학교</td></tr><tr><td>조사 연도</td><td>2025년</td></tr><tr><td>자료 종류</td><td>공개 백분위 / 문항 집계 / 학교 기본정보(학교알리미)</td></tr><tr><td>출처·열람 시점·한계</td><td>baeguindex.com 학교 상세, 2026-12-17 열람. 자발적 참여 결과로 학교 전체를 대표하지 않음.</td></tr></tbody></table>
+<p>조사 연도가 빠지면, 해마다 뜻이 다른 백분위를 지금 값처럼 읽을 수 있어요. 자료 종류가 빠지면, 조사 응답과 학교알리미 공시를 같은 근거처럼 섞을 수 있어요.</p>
+<p>공개 조사보고서의 고정 인용 주소는 <a href="research.html#citation">조사보고서 인용 정보</a>에 있어요.</p>
+<h2 id="8-복사-기능-밖의-자료는-넣지-마세요">8. 복사 기능 밖의 자료는 넣지 마세요</h2>
+<p>개인별 원응답, 자유서술 원문, 2026년 Q51, 개인 식별정보, 인증정보는 공개 자료가 아니에요. 무단 대량 수집과 인증 권한 우회, 제한 자료의 재배포도 금지예요.</p>
+<p>복사한 자료에 참여코드가 섞이지 않았는지 확인해 주세요. 회원증과 참여코드는 공개 인증샷에도 넣지 마세요. 참여코드는 내 열람 범위를 여는 열쇠라, 학교 자료와 함께 공유할 값이 아니에요.</p>
+<p>기계가 읽는 안내는 <a href="llms.txt">llms.txt</a>에 정리해 두었어요.</p>
+<aside class="beagu-reading-conclusion"><p>배구지수는 공식 학교평가가 아닙니다. 자발적 인식조사이므로 표본, 학교급, 조사 시기와 비교 방법에 따라 해석이 달라질 수 있습니다. 숫자로 학교를 줄 세우지 마세요.</p></aside><aside><p>AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다.</p><p>AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.</p><p>이 조사는 학교 전체 교직원을 대표하지 않으며, 자료를 자동 수집하거나 외부 AI에 전송하지 않습니다. 인증정보는 복사 자료에 포함하지 않습니다.</p></aside><p>지표를 읽을 때는 교사 부담 방향과 수직성 백분위처럼 방향이 다른 숫자를 섞어 해석하지 마세요.</p></article></main><footer>배구지수 · <a href="ai-guide.html">자료 해석·인용 안내</a></footer><footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-measurement-v1.js?v=11402"></script><script defer src="js/visit-stats.js?v=visitref20261208"></script><script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script></body></html>
