@@ -62,7 +62,32 @@ for(const random of [()=>0,()=>0.999999]){
  assert.ok(slots.rowAfter>=1&&slots.rowAfter<=3,JSON.stringify(slots));
  assert.ok(slots.reportAfter>slots.gameAfter&&slots.reportAfter<=23,JSON.stringify(slots));
  assert.ok(slots.reportRowAfter>slots.rowAfter&&slots.reportRowAfter<=6,JSON.stringify(slots));
+ assert.ok(slots.responseAfter>slots.reportAfter&&slots.responseAfter<=31,JSON.stringify(slots));
+ assert.ok(slots.responseRowAfter>slots.reportRowAfter&&slots.responseRowAfter<=9,JSON.stringify(slots));
 }
 const guideCard=plus.explorationItems([{title:'가이드',href:'guide.html',description:'9편으로 정리한 실전 사용 가이드예요.'}])[0];
 assert.deepEqual([guideCard.kind,guideCard.title,guideCard.cta],['배구지수 · 가이드','배구지수, 어디부터 눌러야 할까요?','가이드 모아 보기']);
+// Survey-response regional features: the reviewed public aggregate only --
+// 74 survey stories across 17 regions plus the one Daegu volleyball past
+// aggregate. School-profile stories never enter, every card carries its
+// evidence and the missing-region note, and links land on the region story.
+const regional=JSON.parse(fs.readFileSync('data/regional-culture-stories-v1.json','utf8'));
+const responses=plus.responseItems(regional);
+assert.equal(responses.length,75,'74 survey stories + Daegu volleyball aggregate');
+assert.equal(new Set(responses.map(i=>i.region)).size,17,'all 17 regions');
+assert.ok(responses.every(i=>i.group==='response'&&i.kind==='배구지수 · 응답으로 본 '+i.region&&
+ i.title&&i.description&&i.evidence.includes('다른 지역')&&i.evidence.includes('유효')&&
+ i.evidence.includes('개교')&&i.years.length>=1&&
+ i.note.startsWith('여기에 없는 지역이 낮다는 뜻은 아니다')&&
+ i.href==='survey.html?region='+encodeURIComponent(i.region)+'#tc-region-stories'&&i.cta));
+const volleyball=responses.find(i=>i.id==='response-대구-historical_workload_volleyball_2023_daegu');
+assert.ok(volleyball,'Daegu volleyball aggregate included');
+assert.match(volleyball.evidence,/2023 대구 90\.2% · 다른 지역 71\.6% · 유효 학교: 대구 128개교 · 다른 지역 2,599개교/);
+assert.deepEqual(volleyball.years,[2023]);
+assert.ok(!responses.some(i=>i.id.includes('profile')),'school-profile stories stay out');
+assert.ok(!responses.some(i=>i.id.includes('school_events')||i.id.includes('documents_2024_jeju')),
+ 'other historical workload items stay out of this feed');
+assert.deepEqual(plus.responseItems(null),[]);
+assert.deepEqual(plus.responseItems({...regional,regions:regional.regions.slice(0,16)}),[],
+ 'incomplete regional aggregate is refused, never read as low or zero');
 console.log('HOME DISCOVERY PLUS MODEL PASS: public reports only, menu notes, confirmed-search title matching, exploration-form menu/game recommendations and report row with random feed slots, none fixed at the top');

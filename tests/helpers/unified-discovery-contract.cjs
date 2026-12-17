@@ -25,6 +25,9 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.00.41 response-feed: reverse only its two cache revisions.
+ h=h.replace('js/beagu-home-discovery-plus-v1.js?v=20261217-response-feed-r1"','js/beagu-home-discovery-plus-v1.js?v=20261217-report-mix-r1"');
+ h=h.replace('styles/beagu-home-discovery-plus-v1.css?v=20261217-response-feed-r1"','styles/beagu-home-discovery-plus-v1.css?v=20261217-p0quick-r2"');
  // v2.00.39 guide: reverse only its cache revision and guide nav link.
  h=h.replace('js/beagu-home-discovery-plus-v1.js?v=20261217-report-mix-r1"','js/beagu-home-discovery-plus-v1.js?v=20261217-guide-r1"');
     h=h.replace('js/beagu-home-discovery-plus-v1.js?v=20261217-guide-r1"','js/beagu-home-discovery-plus-v1.js?v=20261217-p0quick-r2"');
