@@ -435,7 +435,23 @@ async function addCmsHeadlines(){
  }catch{safeStatus('최근 발행 목록을 불러오지 못했습니다. 기존 글은 계속 읽을 수 있습니다.');}
 }
 
+async function renderGuideBoard(){
+ const host=$('culture-list-guide');if(!host)return;
+ try{
+  const data=await fetchJson('data/guide-index-v1.json');
+  const items=(Array.isArray(data?.items)?data.items:[]).filter(i=>i&&/^guide-[a-z-]+\.html$/.test(i.url||'')).sort((a,b)=>(a.order||0)-(b.order||0));
+  if(!items.length)throw Error('empty');
+  host.replaceChildren(...items.map(i=>{
+   const card=el('article',undefined,'culture-card');
+   const head=link(i.title,i.url,'culture-card-title');
+   card.append(el('p',i.kind||'배구지수 · 가이드','culture-card-kind'),head,el('p',i.description||'','culture-card-teaser'),link(i.cta||'읽어보기',i.url,'culture-card-link'));
+   return card;
+  }));
+ }catch{host.replaceChildren(el('p','가이드 목록을 불러오지 못했습니다. 다시 방문해 주세요.','culture-state'));}
+}
+
 async function init(){
+ void renderGuideBoard();
  const route=cmsRoute(new URLSearchParams(location.search));
  if(route){try{await cmsRender(route);}catch(error){cmsError(error);}return;}
  try{

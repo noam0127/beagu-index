@@ -1,0 +1,86 @@
+{
+  "schema": "beagu.guide-index.v1",
+  "items": [
+    {
+      "slug": "guide-start",
+      "url": "guide-start.html",
+      "kind": "배구지수 · 시작하기",
+      "title": "처음 오셨다면 여기부터 볼까요?",
+      "description": "검색 → 카드 → 상세 → 비교까지 3분 동선을 그대로 따라 해 보세요.",
+      "cta": "3분 시작하기",
+      "order": 1
+    },
+    {
+      "slug": "guide-school-card",
+      "url": "guide-school-card.html",
+      "kind": "배구지수 · 학교 읽기",
+      "title": "학교 카드에서 시설과 관행을 한눈에 본다면?",
+      "description": "편의시설·비공식 관행·교사 구성을 한 화면에서 비교해 보세요.",
+      "cta": "학교 카드 읽기",
+      "order": 2
+    },
+    {
+      "slug": "guide-region-sort",
+      "url": "guide-region-sort.html",
+      "kind": "배구지수 · 지역 탐색",
+      "title": "우리 지역 학교를 기준별로 줄 세워 볼까요?",
+      "description": "2급 정교사 비율·남교사 비율·학생 수 등 13가지 정렬 기준을 알려드려요.",
+      "cta": "정렬 기준 보기",
+      "order": 3
+    },
+    {
+      "slug": "guide-junior-teacher",
+      "url": "guide-junior-teacher.html",
+      "kind": "배구지수 · 지표 읽기",
+      "title": "2급 정교사 비율이 높으면 어떤 학교일까요?",
+      "description": "젊은 학교를 가늠하는 대리 지표로 읽는 법과 오해를 정리했어요.",
+      "cta": "2급 비율 읽기",
+      "order": 4
+    },
+    {
+      "slug": "guide-mbti",
+      "url": "guide-mbti.html",
+      "kind": "배구지수 · 학교 유형",
+      "title": "우리 학교는 어떤 색깔일까요?",
+      "description": "16유형의 네 축과 ‘나와 잘 맞을까?’를 재미와 한계 사이에서 읽어요.",
+      "cta": "16유형 보기",
+      "order": 5
+    },
+    {
+      "slug": "guide-levels",
+      "url": "guide-levels.html",
+      "kind": "배구지수 · 회원 안내",
+      "title": "Lv.0에서 Lv.2까지, 무엇이 열릴까요?",
+      "description": "회원증 만들기, 전용 조사 링크, 학교 구독까지 한 번에 정리했어요.",
+      "cta": "레벨 안내 보기",
+      "order": 6
+    },
+    {
+      "slug": "guide-honor",
+      "url": "guide-honor.html",
+      "kind": "배구지수 · 명예",
+      "title": "우리 학교 훈장, 모자이크하고 자랑할까요?",
+      "description": "참여 연도 훈장 5단계와 학교명을 가린 인증샷 만드는 법이에요.",
+      "cta": "훈장 확인하기",
+      "order": 7
+    },
+    {
+      "slug": "guide-invite",
+      "url": "guide-invite.html",
+      "kind": "배구지수 · 함께하기",
+      "title": "동료 한 명이면 Lv.2, 어떻게 초대할까요?",
+      "description": "전용 조사 링크 발급·공유와 개인 훈장, 커뮤니티 이용까지예요.",
+      "cta": "초대 방법 보기",
+      "order": 8
+    },
+    {
+      "slug": "guide-game",
+      "url": "guide-game.html",
+      "kind": "배구지수 · 게임",
+      "title": "전국 선생님과 한 판, 어떻게 시작할까요?",
+      "description": "컴퓨터 대결과 랜덤 매칭, 25점 선취 규칙을 알려드려요.",
+      "cta": "대전 시작하기",
+      "order": 9
+    }
+  ]
+}

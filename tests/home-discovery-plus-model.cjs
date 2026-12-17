@@ -26,7 +26,7 @@ const menus=plus.menuItems([
  {title:'',href:'about.html'}
 ]);
 assert.equal(menus.length,3);
-assert.match(menus[1].description,/교직문화/);
+assert.match(menus[1].description,/실전 가이드/);
 // Confirmed-search matching covers menu, game and report titles only.
 assert.deepEqual(plus.searchMatches('교직문화 리포트',menus,reports).map(m=>m.title),
  ['교직문화 리포트'],'exact menu title ranks first');
@@ -43,7 +43,7 @@ assert.equal(exploration.filter(i=>i.group==='game').length,2);
 assert.ok(exploration.every(i=>i.kind.startsWith('배구지수 · ')&&i.title.endsWith('?')&&i.cta&&i.description));
 const compare=plus.explorationItems([{title:'학교비교',href:'statistics.html',description:'학교를 나란히 놓고 비교해 보세요.'}])[0];
 assert.deepEqual([compare.kind,compare.title,compare.cta],
- ['배구지수 · 학교 탐색','관심 있는 학교를 비교해 볼까요?','학교 비교하기']);
+ ['배구지수 · 학교 탐색','두 학교를 나란히 놓고 볼까요?','학교 비교하기']);
 assert.deepEqual(plus.shuffled([1,2,3,4],()=>0),[2,3,4,1],'deterministic shuffle');
 assert.deepEqual([...plus.shuffled([1,2,3,4])].sort(),[1,2,3,4],'shuffle keeps every item');
 for(const random of [()=>0,()=>0.999999]){
@@ -52,4 +52,6 @@ for(const random of [()=>0,()=>0.999999]){
  assert.ok(slots.gameAfter>slots.menuAfter&&slots.gameAfter<=15,JSON.stringify(slots));
  assert.ok(slots.rowAfter>=1&&slots.rowAfter<=3,JSON.stringify(slots));
 }
+const guideCard=plus.explorationItems([{title:'가이드',href:'guide.html',description:'9편으로 정리한 실전 사용 가이드예요.'}])[0];
+assert.deepEqual([guideCard.kind,guideCard.title,guideCard.cta],['배구지수 · 가이드','배구지수, 어디부터 눌러야 할까요?','가이드 모아 보기']);
 console.log('HOME DISCOVERY PLUS MODEL PASS: public reports only, menu notes, confirmed-search title matching, exploration-form menu/game recommendations with random feed slots');
