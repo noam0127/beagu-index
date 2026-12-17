@@ -901,10 +901,12 @@
     const firstAvailable=[2026,2025,2024,2023].find(year=>
       reviewedYears.has(year)||
       (Array.isArray(rows)?rows:[]).some(row=>
-        Number(row.year)===year&&Number(row.access_level)<=level&&
+        Number(row.year)===year&&Number(row.access_level)<=Number(viewerTier)&&
         (Array.isArray(row.summary?.metrics)?row.summary.metrics:[]).length>0));
-    // Lv.2 opens newest reviewed data. Never bypass the signed publication gate.
-    choose(Number(viewerTier)>=2?2026:(firstAvailable||2025));
+    // Every tier opens its newest actually released year (including reviewed modes).
+    // A missing 2026 release must not conceal existing 2024/2025 school records.
+    // Never bypass the signed publication gate.
+    choose(firstAvailable||(Number(viewerTier)>=2?2026:2025));
   }
 
   function render(list, total, sortValue='school_name_asc') {

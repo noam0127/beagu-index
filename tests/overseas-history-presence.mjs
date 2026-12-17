@@ -39,4 +39,12 @@ assert.ok(markup.includes('school-participation'));
 assert.match(api,/OWNER_AUTHORIZED_CLOSED_CHOICE/);
 assert.match(api,/schoolQuestionModes=\[\.\.\.modeIndex\.values\(\)\]/);
 assert.match(api,/\.eq\('school_id',id\)\.eq\('review_status','OWNER_AUTHORIZED_CLOSED_CHOICE'\)/);
+// Regression: keep Lv.2 on its latest available reviewed historical year.
+const report=read('school-report.html');
+assert.match(report,/function preferredSurveyYear\(id,years\)/);
+assert.match(report,/state\.publicParticipationByYear\[String\(y\)\]\?\.has\(String\(id\)\)/);
+assert.ok(report.includes('state.selected=preferredSurveyYear(school.school_id,years)'));
+assert.match(lv1,/choose\(firstAvailable\|\|\(Number\(viewerTier\)>=2\?2026:2025\)\)/);
+assert.match(lv1,/Number\(row\.access_level\)<=Number\(viewerTier\)/);
+assert.ok(!lv1.includes('choose(Number(viewerTier)>=2?2026:(firstAvailable||2025))'));
 console.log('PASS: overseas 2024 (17) and 2025 (4) history is visible in Lv0/Lv1 without changing percentiles or raw survey disclosures');
