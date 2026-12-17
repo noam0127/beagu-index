@@ -451,7 +451,14 @@ async function renderGuideBoard(){
 }
 
 async function init(){
+ // Only the polished guide articles are exposed on this board; the
+ // unpolished report/study lists and CMS headlines stay hidden.
+ if(toolbar)toolbar.hidden=true;
+ if(grid)grid.hidden=true;
  void renderGuideBoard();
+ const params0=new URLSearchParams(location.search);
+ if(params0.get('article')===null&&params0.get('source')===null&&
+  params0.get('issue')===null&&params0.get('archive')===null)return;
  const route=cmsRoute(new URLSearchParams(location.search));
  if(route){try{await cmsRender(route);}catch(error){cmsError(error);}return;}
  try{

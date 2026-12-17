@@ -131,8 +131,7 @@ async function checkSingleMenuDrawer(page,width){
         const first=await cards.first().boundingBox(),bar=await toolbar.boundingBox();
         assert.equal(fold.toolbarParent,'beaguUnifiedDiscovery');
         assert.ok(fold.feed>=fold.search&&fold.title<=bar.y&&fold.search<=bar.y,JSON.stringify(fold));
-        const plus=await page.locator('#beaguDiscoveryPlus').boundingBox();
-        assert.deepEqual(await page.locator('#beaguDiscoveryPlus [data-discovery-plus-row]').evaluateAll(es=>es.map(e=>e.dataset.discoveryPlusRow)),['reports'],'only the report shelf stays above the school grid; menu/game recommendations mix into the feed');
+        assert.equal(await page.locator('#beaguUnifiedDiscovery > #beaguDiscoveryPlus, #beaguUnifiedCards > #beaguDiscoveryPlus').count(),width<=768?0:1,'report row is not fixed above the grid; desktop keeps it as a mixed row, mobile uses an editorial card');
         await page.locator('#beaguUnifiedCards .discovery-plus-editorial').first().waitFor({state:'attached',timeout:10000});
         const mixed=await page.evaluate(()=>{
          const grid=document.getElementById('beaguUnifiedCards');
@@ -152,7 +151,9 @@ async function checkSingleMenuDrawer(page,width){
         if(topicRows)assert.ok(mixed.rowAfterTopicRows>=1&&!mixed.rowIsFirst,'desktop menu/game row sits among topic rows, not fixed on top '+JSON.stringify(mixed));
         else if(width<=768)assert.ok(mixed.directIndex>=3,'mobile menu/game card sits mid-feed, not on top '+JSON.stringify(mixed));
         else assert.ok(!mixed.rowIsFirst&&mixed.rowAfterTopicRows>=0,'desktop menu/game row is in the feed, not fixed on top '+JSON.stringify(mixed));
-        assert.ok(first.y>=bar.y+bar.height-1&&first.y>=plus.y+plus.height-1,'first school below filters and discovery shelves '+JSON.stringify({first,bar,plus}));
+        assert.ok(first.y>=bar.y+bar.height-1,'first school below filters '+JSON.stringify({first,bar}));
+        assert.equal(await page.locator('#beaguUnifiedCards a[href*="culture-reports.html?article="]').count(),0,'unpolished reports stay hidden in the home feed');
+        if(width>768)assert.ok(await page.locator('#beaguUnifiedCards [data-discovery-plus-row="reports"] a[href^="guide-"]').count()>=1,'desktop report row shows polished guides only');
        }else assert.match(fold.toolbarParent,/beagu-landing-hero/);
        assert.deepEqual(await toolbar.locator('button').allTextContents(),[singleMenu?'발견':'전체','학교','지역']);
        if(singleMenu){assert.equal(await toolbar.evaluate(e=>getComputedStyle(e).display),'grid');assert.equal(await toolbar.getAttribute('data-detail-rail'),null);}
