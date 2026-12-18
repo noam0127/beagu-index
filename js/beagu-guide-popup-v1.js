@@ -1,4 +1,4 @@
-/* Guide popup (v2.00.46): body comes only from the published "popup" notice.
+/* Guide popup (v2.00.47): body comes only from the published "popup" notice.
    No session is sent; the endpoint returns published bodies only, and this
    script reads nothing but the popup entry. Unpublished or failed reads
    show nothing. */
@@ -7,11 +7,15 @@
   if (window.self !== window.top) return;
   const dialog = document.getElementById('beaguGuidePopup');
   if (!dialog || typeof dialog.showModal !== 'function') return;
+  const num = document.getElementById('beaguGuidePopupNum');
+  const sub = document.getElementById('beaguGuidePopupSub');
+  const title = document.getElementById('beaguGuidePopupTitle');
   const body = document.getElementById('beaguGuidePopupBody');
+  const foot = document.getElementById('beaguGuidePopupFoot');
   const go = document.getElementById('beaguGuidePopupGo');
   const dismissDay = document.getElementById('beaguGuidePopupDismissDay');
   const close = document.getElementById('beaguGuidePopupClose');
-  if (!body || !go || !dismissDay || !close) return;
+  if (!num || !sub || !title || !body || !foot || !go || !dismissDay || !close) return;
   const endpoint = SUPABASE_URL + '/functions/v1/beagu-notice-audience-v1';
   const dismissKey = 'beagu-guide-popup-dismissed-v1';
   const today = () => {
@@ -49,7 +53,23 @@
       if (!popup || !Number.isSafeInteger(popup.revision)) return;
       revision = popup.revision;
       if (dismissedToday(revision)) return;
-      body.textContent = popup.body;
+      const lines = popup.body.split('\n').map(line => line.trim()).filter(Boolean);
+      if (lines.length >= 7) {
+        const splitAt = lines[0].lastIndexOf(' ');
+        num.textContent = splitAt > 0 ? lines[0].slice(0, splitAt) : lines[0];
+        if (splitAt > 0) {
+          const tail = document.createElement('span');
+          tail.textContent = lines[0].slice(splitAt);
+          num.appendChild(tail);
+        }
+        sub.textContent = lines[1];
+        title.textContent = lines[2];
+        body.textContent = lines.slice(3, 5).join('\n');
+        foot.textContent = lines.slice(5).join('\n');
+      } else {
+        title.textContent = '안내';
+        body.textContent = popup.body;
+      }
       if (!dialog.open) dialog.showModal();
     } catch { /* 안내 팝업은 실패 시 조용히 표시하지 않는다. */ }
   })();

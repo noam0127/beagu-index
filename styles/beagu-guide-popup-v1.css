@@ -1,9 +1,19 @@
-/* Guide popup (v2.00.46) */
-#beaguGuidePopup{border:1px solid #d5e3f3;border-radius:18px;padding:24px;max-width:min(420px,calc(100vw - 32px));color:#173858;background:#fff;box-shadow:0 18px 48px rgba(22,53,88,.22)}
-#beaguGuidePopup::backdrop{background:rgba(16,34,61,.45)}
-#beaguGuidePopup h2{margin:0 0 10px;font-size:18px;font-weight:850;line-height:1.4;letter-spacing:-.035em}
-#beaguGuidePopupBody{margin:0 0 18px;font-size:15px;line-height:1.7;color:#425d7a;word-break:keep-all;white-space:pre-line}
-.beagu-guide-popup-actions{display:flex;flex-wrap:wrap;gap:8px}
-.beagu-guide-popup-actions a,.beagu-guide-popup-actions button{font:inherit;font-size:14px;font-weight:750;border-radius:10px;padding:9px 14px;cursor:pointer;text-decoration:none}
-#beaguGuidePopupGo{background:#18499b;color:#fff;border:1px solid #18499b}
-#beaguGuidePopupDismissDay,#beaguGuidePopupClose{background:#f1f6fd;color:#173858;border:1px solid #d5e3f3}
+/* Guide popup (v2.00.47): approved preview layout.
+   Brand, one big number, short lines, one round primary action. */
+#beaguGuidePopup{border:0;border-radius:28px;padding:40px 30px 26px;width:min(390px,calc(100vw - 48px));max-width:calc(100vw - 48px);color:#173858;background:#fff;box-shadow:0 28px 64px rgba(13,30,55,.34);text-align:center}
+#beaguGuidePopup::backdrop{background:rgba(13,30,55,.42)}
+.beagu-guide-popup-brand{margin:0 0 22px;font-size:17px;font-weight:900;letter-spacing:.02em;color:#173858}
+.beagu-guide-popup-brand b{color:#2f6fd0}
+.beagu-guide-popup-num{margin:0;font-size:44px;font-weight:900;letter-spacing:-.045em;line-height:1.1;color:#123a6e;word-break:keep-all}
+.beagu-guide-popup-num span{font-size:24px;font-weight:850;letter-spacing:-.03em;color:#2f6fd0}
+.beagu-guide-popup-sub{margin:12px 0 0;font-size:13px;color:#8aa3bd}
+.beagu-guide-popup-rule{width:36px;height:3px;border-radius:99px;background:#dbe9fb;margin:28px auto}
+#beaguGuidePopup h2{margin:0;font-size:23px;font-weight:850;line-height:1.45;letter-spacing:-.035em;word-break:keep-all}
+#beaguGuidePopupBody{margin:14px 0 18px;font-size:15px;line-height:1.7;color:#5b7694;word-break:keep-all;white-space:pre-line}
+.beagu-guide-popup-foot{margin:0 0 24px;font-size:13px;line-height:1.65;color:#8aa3bd;word-break:keep-all;white-space:pre-line}
+.beagu-guide-popup-actions{display:flex;flex-direction:column}
+#beaguGuidePopupGo{display:block;text-align:center;background:#18499b;color:#fff;font:inherit;font-size:16px;font-weight:800;border-radius:999px;padding:17px;text-decoration:none;box-shadow:0 12px 26px rgba(24,73,155,.28)}
+#beaguGuidePopupGo:hover,#beaguGuidePopupGo:focus-visible{background:#123a7d}
+.beagu-guide-popup-dismiss{display:flex;justify-content:center;gap:22px;margin-top:18px}
+.beagu-guide-popup-dismiss button{font:inherit;font-size:13px;font-weight:600;background:none;border:0;color:#9db2c8;padding:6px 2px;cursor:pointer}
+.beagu-guide-popup-dismiss button:hover,.beagu-guide-popup-dismiss button:focus-visible{color:#425d7a}

@@ -25,8 +25,8 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
- // v2.00.46 guide-popup: remove only its exact home insertions.
- for(const exact of ['<link rel="stylesheet" href="styles/beagu-guide-popup-v1.css?v=20261218-guide-popup-v46">\n','<dialog id="beaguGuidePopup" aria-labelledby="beaguGuidePopupTitle">\n  <h2 id="beaguGuidePopupTitle">안내</h2>\n  <p id="beaguGuidePopupBody"></p>\n  <div class="beagu-guide-popup-actions">\n    <a id="beaguGuidePopupGo" href="challenge.html#challengeReferralPanel">추천하러 가기</a>\n    <button id="beaguGuidePopupDismissDay" type="button">오늘 하루 닫기</button>\n    <button id="beaguGuidePopupClose" type="button">닫기</button>\n  </div>\n</dialog>\n<script defer src="js/beagu-guide-popup-v1.js?v=20261218-guide-popup-v46"></script>\n']){
+ // v2.00.47 guide-popup: remove only its exact home insertions.
+ for(const exact of ['<link rel="stylesheet" href="styles/beagu-guide-popup-v1.css?v=20261218-guide-popup-v47">\n','<dialog id="beaguGuidePopup" aria-labelledby="beaguGuidePopupTitle">\n  <p class="beagu-guide-popup-brand">BAEGU<b>INDEX</b></p>\n  <p class="beagu-guide-popup-num" id="beaguGuidePopupNum"></p>\n  <p class="beagu-guide-popup-sub" id="beaguGuidePopupSub"></p>\n  <div class="beagu-guide-popup-rule" aria-hidden="true"></div>\n  <h2 id="beaguGuidePopupTitle"></h2>\n  <p id="beaguGuidePopupBody"></p>\n  <p class="beagu-guide-popup-foot" id="beaguGuidePopupFoot"></p>\n  <div class="beagu-guide-popup-actions">\n    <a id="beaguGuidePopupGo" href="challenge.html#challengeReferralPanel">동료 선생님께 추천하기</a>\n    <div class="beagu-guide-popup-dismiss">\n      <button id="beaguGuidePopupDismissDay" type="button">오늘 하루 닫기</button>\n      <button id="beaguGuidePopupClose" type="button">닫기</button>\n    </div>\n  </div>\n</dialog>\n<script defer src="js/beagu-guide-popup-v1.js?v=20261218-guide-popup-v47"></script>\n']){
   if(h.includes(exact)){assert.equal(h.split(exact).length,2,'single guide-popup home insertion');h=h.replace(exact,'');}
  }
  // v2.00.41 tooltip-focus: reverse only its cache revision.
