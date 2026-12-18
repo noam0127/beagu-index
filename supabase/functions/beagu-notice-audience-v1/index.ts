@@ -12,7 +12,7 @@ function claimsOf(token: string): TokenClaims | null {
     return JSON.parse(atob(base.padEnd(Math.ceil(base.length / 4) * 4, "=")));
   } catch { return null; }
 }
-async function verifyAdmin(token: string): Promise<{ userId?: string; status: number; error?: string }> {
+async function verifyAdmin(token: string): Promise<{ userId?: string; role?: string; status: number; error?: string }> {
   // Never authorize from decoded claims alone: getUser validates the JWT first.
   const { data: userData, error: userError } = await db.auth.getUser(token);
   const userId = userData?.user?.id || "";
@@ -33,7 +33,7 @@ async function verifyAdmin(token: string): Promise<{ userId?: string; status: nu
   );
   if (sessionError) return { status: 503, error: "authorization_unavailable" };
   if (active !== true) return { status: 401, error: "session_expired" };
-  return { userId, status: 200 };
+  return { userId, role: account.role, status: 200 };
 }
 
 async function verifyLevel(token:string):Promise<number|null>{
