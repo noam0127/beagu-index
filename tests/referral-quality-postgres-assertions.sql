@@ -1,3 +1,4 @@
+\i supabase/migrations/20261218010000_referral_valid_count_accumulate_backfill.sql
 do $test$
 declare
  a uuid:='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
