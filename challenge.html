@@ -315,9 +315,10 @@ body.beagu-page-challenge .beagu-home-notice{display:flex;align-items:center;fle
     <p id="challengeAccessFeedback" class="challenge-access-feedback beagu-auth-message" role="status" aria-live="polite">인증 상태 확인 중…</p>
     <p class="challenge-access-help beagu-auth-help"><a class="together-survey" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 배구지수 조사 참여하기</a><span>기존 참여코드로도 인증할 수 있습니다.</span></p>
   </section>
-  <section id="memberEnrollment" class="challenge-account-details" data-html2canvas-ignore="true" aria-labelledby="memberEnrollmentTitle">
+  <section id="memberEnrollment" class="challenge-account-details" data-html2canvas-ignore="true" aria-labelledby="memberEnrollmentTitle" hidden>
     <h2 id="memberEnrollmentTitle">회원 만들기</h2>
     <p id="memberGuestNotice">아직 비회원입니다. 참여코드를 만들면 Lv.0 회원증을 받을 수 있습니다. 열람 권한은 비회원과 같습니다.</p>
+    <p id="memberCurrentLevel" role="status" hidden></p>
     <button id="createMemberCode" class="action" type="button" disabled>참여코드 생성</button>
     <div id="memberBotCheck"></div>
     <section id="lv0MemberCard" class="challenge-identity challenge-code-card" hidden data-referral-secret aria-label="나의 Lv.0 회원증">
@@ -481,7 +482,7 @@ body.beagu-page-challenge .beagu-home-notice{display:flex;align-items:center;fle
 <script src="js/challenge-clean-court-v12303.js?v=12603-r7"></script>
 <script src="js/beagu-challenge-shot-v1.js?v=20261210-dev0663"></script>
 <script src="js/challenge.js?v=20261215-member-stage1"></script>
-<script src="js/beagu-member-stage1-v1.js?v=member20261216login"></script>
+<script src="js/beagu-member-stage1-v1.js?v=20261218-member-box-v45"></script>
 <script src="js/challenge-referral-v1.js?v=20261215-season-r1"></script>
 <script src="js/challenge-access-v1.js?v=member20261216login"></script>
 </body>
