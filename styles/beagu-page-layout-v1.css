@@ -206,18 +206,3 @@ body :where(a[href],button,summary,select,input[type="button"],input[type="submi
 }
 /* END beagu-click-affordance-v1 */
 
-/* v2.00.43 desktop reading typography; mobile unchanged. */
-@media (min-width:769px){
- [data-court-layout] main :is(h1,h2,h3,h4,p,li,dd,td,th){word-break:keep-all;overflow-wrap:anywhere}
- [data-court-layout] main :is(h1,h2,h3){text-wrap:balance}
- [data-court-layout="reading"] main h1{font-size:2rem;line-height:1.32}
- [data-court-layout] main h2{font-size:1.5625rem;line-height:1.42}
- [data-court-layout] main h3{font-size:1.375rem;line-height:1.48}
- [data-court-layout] main :is(p,li,dd){font-size:1.0625rem;line-height:1.75}
- [data-court-layout] main :is(small,[class*="meta"],[class*="note"],[class*="caption"]){font-size:.90625rem;line-height:1.6}
- [data-court-layout] main :is(button,a.cta,.guide-actions a){font-size:1.0625rem;line-height:1.5;word-break:keep-all}
- [data-court-layout] main :is(input,select,textarea){font-size:1.0625rem;line-height:1.5}
- [data-court-layout] main table{max-width:100%}
- [data-court-layout] main :is(th,td){font-size:1rem;line-height:1.62}
- [data-court-layout] main :is([class*="card"],[class*="item"],article,section){min-width:0}
-}
