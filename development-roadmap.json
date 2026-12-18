@@ -6483,6 +6483,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 289,
+      "version": "v2.00.47",
+      "name": "함께 알리는 코트",
+      "scope": "함께 알리는 코트 · 안내 팝업을 승인된 미리보기 그대로 다듬습니다. 최상단 BAEGUINDEX 아래 응답 2만건 돌파와 2023~2026 누적을 크게 보여주고, 감사합니다. 그러나 아직 부족합니다. 동료선생님께 알려주세요. 데이터가 모일수록 학교와 지역이 더 선명해집니다. 문구를 여백 있게 배치합니다. 동료 선생님께 추천하기는 둥근 주 버튼 하나로, 오늘 하루 닫기와 닫기는 약한 텍스트로 낮춥니다. 관리자 콘텐츠·게임 바로가기에 안내 팝업을 더해 공지 섹션을 펼치고 팝업 대상을 바로 선택합니다. 팝업 본문은 미리보기 문구로 저장하되 미게시로 유지하며 재게시는 웹 적용 후 별도 승인으로 진행합니다.",
+      "scope_type": "guide-popup",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/guide-popup-v20047-20261218",
+      "baseline_sha": "f176da9063a8a3f1d6e0f0c4f03a48324690ebb7",
+      "dependencies": [
+        "v2.00.46"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
