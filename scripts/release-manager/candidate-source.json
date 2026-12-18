@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.00.42",
-  "name": "추천이 쌓이는 코트",
-  "summary": "추천이 쌓이는 코트 · 챌린지 유효 추천 횟수가 첫 추천에서 1건으로 고정되던 오류를 고쳐, 서로 다른 동료의 설문 제출이 인정될 때마다 누적되고 2명·5명·10명 등 동료 훈장 단계에 도달할 수 있게 합니다. 기존 기록은 품질 통과·본인 기기 아님·중복 응답자 아님을 다시 검증한 유효분만 소급 반영하며, Lv.2 승급은 첫 인정 때만 이뤄집니다. 운영 DB 적용 전 백업·검증·롤백 절차를 함께 준비합니다.",
-  "branch": "dev/referral-v20042-20261218",
+  "version": "v2.00.43",
+  "name": "크게 읽는 코트",
+  "summary": "크게 읽는 코트 · 데스크톱(768px 초과)에서 본문·카드 설명·메타·배지·버튼·표 글씨를 위계 비율에 맞춰 키우고 줄간격과 단어 단위 줄바꿈을 함께 조정해, 제목은 균형 있게 접히고 카드·표가 넘치지 않게 합니다. 모바일 글씨와 배치는 바꾸지 않습니다.",
+  "branch": "dev/desktop-typography-v20043-20261218",
   "baseline": {
-    "version": "v2.00.41",
-    "sha": "12725367871a6f18ba21c84899ade629b5679500"
+    "version": "v2.00.42",
+    "sha": "fb22ed8651149c69e6cda82edd5f92fc69f3bd19"
   },
-  "scope_type": "challenge-referral-db",
+  "scope_type": "desktop-typography",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
