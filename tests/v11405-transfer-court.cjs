@@ -127,7 +127,18 @@ if(releaseContract.compare(version,'v2.00.44')>=0){
  assert.equal(crypto.createHash('sha256').update(read(ap)).digest('hex'),'6ab38ce86180afeea4dcd39c3adf166625a0741e60fbcc65957e410d79fdd2bc',ap+' must retain the reviewed level aggregate implementation');
  reviewedAdminLevelFiles.add(ap);
 }
-assert.ok(backend.every(p=>reviewedReferralFiles.has(p)||reviewedAdminLevelFiles.has(p)||memberStage2Files.has(p)||memberStage1Files.has(p)||p===dailyHearts.sql||reviewedHomeMeanFiles.has(p)||cmsServerFiles.has(p)||cultureBackendHashes.has(p)||openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.schoolDiscoveryServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');
+const reviewedNoticePopupFiles=new Set();
+if(releaseContract.compare(version,'v2.00.46')>=0){
+ for(const [path,digest] of [
+  ['supabase/functions/beagu-notice-audience-v1/handler.mjs','8c23337d3abbd3e48beb2fc30d48fded3058f746c850c43554b9ce5ca9f92f90'],
+  ['supabase/functions/beagu-notice-audience-v1/index.ts','3f72bba900b3eb5d2cf245f973746c43112521ad28bc57e37a9c8373c1083626'],
+  ['supabase/migrations/20261218160000_notice_popup_audience.sql','e0c5bdf23d139e2df662d9f680d8b3c4649bae651625e3a99ec601a9c4b8a4bc']
+ ]){
+  assert.equal(createHash('sha256').update(read(path)).digest('hex'),digest,path+' must retain the reviewed guide-popup implementation');
+  reviewedNoticePopupFiles.add(path);
+ }
+}
+assert.ok(backend.every(p=>reviewedReferralFiles.has(p)||reviewedAdminLevelFiles.has(p)||reviewedNoticePopupFiles.has(p)||memberStage2Files.has(p)||memberStage1Files.has(p)||p===dailyHearts.sql||reviewedHomeMeanFiles.has(p)||cmsServerFiles.has(p)||cultureBackendHashes.has(p)||openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.schoolDiscoveryServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');
 if(releaseContract.hasFeature('schoolDiscoveryFeed',version)){
  assert.equal(releaseContract.schoolDiscoveryServerSource('supabase/functions/beagu-school-culture-v1/index.ts','v1.34.11'),false);
  assert.equal(releaseContract.schoolDiscoveryServerSource('supabase/functions/unrelated/index.ts',version),false);
