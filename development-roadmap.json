@@ -6414,6 +6414,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 286,
+      "version": "v2.00.44",
+      "name": "레벨이 보이는 코트",
+      "scope": "레벨이 보이는 코트 · 관리자 화면에서 Lv.0·Lv.1·Lv.2 회원 수와 현재 유효 세션 수를 집계만으로 구분해 보여줍니다. 방문 기록에는 레벨이 기록되지 않아 레벨별 방문 수는 만들지 않고, 개인 식별 정보는 노출하지 않습니다. 운영 DB 집계 함수 적용은 별도 승인 후 진행합니다.",
+      "scope_type": "admin-level-aggregates",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/admin-level-counts-v20044-20261218",
+      "baseline_sha": "7ec4c7c557ddeb105a240d8c704b46807f93a8ac",
+      "dependencies": [
+        "v2.00.43"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
