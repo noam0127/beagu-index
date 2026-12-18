@@ -2,13 +2,24 @@
   'use strict';
   const byId=id=>document.getElementById(id),panel=byId('memberEnrollment');
   if(!panel)return;
-  const create=byId('createMemberCode'),feedback=byId('memberEnrollmentFeedback'),card=byId('lv0MemberCard');
+  const create=byId('createMemberCode'),feedback=byId('memberEnrollmentFeedback'),card=byId('lv0MemberCard'),currentLevel=byId('memberCurrentLevel');
   const key='beagu-member-card-credential-v1',levelKey='beagu-level-session-v1',memberKey='beagu-member-login-session-v2';
   const endpoint=SUPABASE_URL+'/functions/v1/beagu-member-v1';
-  let state=null,config=null,busy=false,generation=0,widget=null,scriptLoad=null;
+  let state=null,config=null,busy=false,generation=0,widget=null,scriptLoad=null,existingMember=false,verifiedLevel=null;
   const get=name=>{try{return localStorage.getItem(name)||'';}catch{return '';}};
   const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
   const clear=()=>{state=null;card.hidden=true;byId('lv0MemberCode').textContent='';};
+  const hasLocalCredential=()=>!!(get(key)||get(levelKey)||get(memberKey));
+  // The box stays hidden until the server status answer is painted (v2.00.45).
+  const hidePanel=()=>{panel.hidden=true;};
+  function paintCurrentLevel(){
+    if(!currentLevel)return;
+    currentLevel.hidden=!existingMember;
+    if(!existingMember){currentLevel.textContent='';return;}
+    currentLevel.textContent=verifiedLevel===null||verifiedLevel===0
+      ?'이미 회원입니다. 현재 레벨을 확인하고 있습니다.'
+      :'이미 회원입니다. 현재 Lv.'+verifiedLevel+'입니다.';
+  }
   const message=error=>({MEMBER_AUTH_EXPIRED:'회원증 인증 기간이 끝났거나 해제되었습니다. 저장한 참여코드로 다시 로그인해 주세요.',
     AUTH_REQUIRED:'기존 참여코드 인증을 다시 확인해 주세요.',OWNERSHIP_CONFLICT:'서로 다른 회원의 인증 정보가 있습니다. 기존 개인 참여코드로 다시 인증해 주세요.',
     RATE_LIMITED:'현재 발급 요청이 많습니다. 잠시 후 다시 시도해 주세요.',STORAGE_UNAVAILABLE:'회원증을 다시 확인하려면 브라우저 저장 공간을 허용해 주세요.',
@@ -23,7 +34,7 @@
   }
   function paint(data){
     if(data.shortCode!==undefined)data={...data,code:data.shortCode};
-    clear();panel.hidden=data.existing===true;
+    clear();existingMember=data.existing===true;panel.hidden=false;
     if(data.available===true){
       if(data.level!==0||!/^(?:M0-[A-F0-9]{32}|[A-HJ-NP-Z2-9]{10})$/.test(data.code||'')||!/^[-a-f0-9]{36}$/.test(data.memberId||''))throw Error('INVALID_CARD');
       if(data.loginCompatible&&!get(levelKey)&&!get(memberKey)&&get(key)){
@@ -31,14 +42,18 @@
       }
       state={...data,credential:get(levelKey)||get(memberKey)||get(key)};card.hidden=false;byId('lv0MemberCode').textContent=data.code;
     }
-    byId('memberGuestNotice').hidden=!!state;create.hidden=!!state||data.existing===true;
+    byId('memberGuestNotice').hidden=!!state||existingMember;create.hidden=!!state||existingMember;paintCurrentLevel();
     create.disabled=busy||!config?.creationReady||!navigator.locks;
-    feedback.textContent=state?'회원증을 확인했습니다. 참여코드를 복사하거나 회원증을 저장해 주세요.':config?.creationReady?'':'참여코드 생성 기능을 준비하고 있습니다.';
+    feedback.textContent=state?'Lv.0 회원증을 확인했습니다. 참여코드를 복사하거나 회원증을 저장해 주세요. 열람 권한은 비회원과 같습니다.':existingMember?'':config?.creationReady?'':'참여코드 생성 기능을 준비하고 있습니다.';
   }
   async function refresh(){
-    if(busy)return;const mine=++generation;clear();create.disabled=true;
+    if(busy)return;const mine=++generation;clear();existingMember=false;hidePanel();create.disabled=true;
     try{const data=await request('status');if(mine!==generation)return;config=data;paint(data);}
-    catch(error){if(mine===generation){clear();feedback.textContent=message(error.message);}}
+    catch(error){if(mine===generation){clear();existingMember=false;paintCurrentLevel();
+      // A stored credential means this browser is (or was) a member: never
+      // flash the guest create flow on a transient status error.
+      feedback.textContent=message(error.message);if(hasLocalCredential()){hidePanel();}
+      else{panel.hidden=false;byId('memberGuestNotice').hidden=false;create.hidden=false;}}}
   }
   async function challenge(credential){
     if(!scriptLoad)scriptLoad=window.turnstile?Promise.resolve():new Promise((resolve,reject)=>{
@@ -91,14 +106,19 @@
     }catch{if(valid(current))feedback.textContent='회원증을 저장하지 못했습니다. 다시 시도해 주세요.';}
     finally{byId('saveLv0MemberCard').disabled=false;}
   });
-  for(const type of ['beagu:participation-authenticated','beagu:challenge-access-granted'])window.addEventListener(type,()=>{generation++;clear();void refresh();});
+  for(const type of ['beagu:participation-authenticated','beagu:challenge-access-granted'])window.addEventListener(type,()=>{generation++;clear();hidePanel();void refresh();});
+  window.addEventListener('beagu:level-state-updated',event=>{
+    const level=event.detail?.accountLevel;
+    verifiedLevel=Number.isInteger(level)&&level>=0&&level<=3?level:null;
+    if(existingMember&&!panel.hidden)paintCurrentLevel();
+  });
   window.addEventListener('beagu:participation-logged-out',()=>{
-    generation++;clear();create.disabled=true;
+    generation++;clear();existingMember=false;hidePanel();create.disabled=true;
     // Keep the revoked capability as a tombstone: logout must not silently issue another member.
     if(get(key))void request('logout').catch(()=>{feedback.textContent='로그아웃을 다시 시도해 주세요.';}).finally(refresh);else void refresh();
   });
-  window.addEventListener('storage',event=>{if([key,levelKey,memberKey].includes(event.key)){generation++;clear();void refresh();}});
-  window.addEventListener('pagehide',()=>{generation++;clear();});
+  window.addEventListener('storage',event=>{if([key,levelKey,memberKey].includes(event.key)){generation++;clear();hidePanel();void refresh();}});
+  window.addEventListener('pagehide',()=>{generation++;clear();hidePanel();});
   window.addEventListener('pageshow',refresh);
-  void refresh();
+  hidePanel();void refresh();
 })();
