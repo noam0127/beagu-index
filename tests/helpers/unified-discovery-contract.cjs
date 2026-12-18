@@ -25,6 +25,10 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.00.46 guide-popup: remove only its exact home insertions.
+ for(const exact of ['<link rel="stylesheet" href="styles/beagu-guide-popup-v1.css?v=20261218-guide-popup-v46">\n','<dialog id="beaguGuidePopup" aria-labelledby="beaguGuidePopupTitle">\n  <h2 id="beaguGuidePopupTitle">안내</h2>\n  <p id="beaguGuidePopupBody"></p>\n  <div class="beagu-guide-popup-actions">\n    <a id="beaguGuidePopupGo" href="challenge.html#challengeReferralPanel">추천하러 가기</a>\n    <button id="beaguGuidePopupDismissDay" type="button">오늘 하루 닫기</button>\n    <button id="beaguGuidePopupClose" type="button">닫기</button>\n  </div>\n</dialog>\n<script defer src="js/beagu-guide-popup-v1.js?v=20261218-guide-popup-v46"></script>\n']){
+  if(h.includes(exact)){assert.equal(h.split(exact).length,2,'single guide-popup home insertion');h=h.replace(exact,'');}
+ }
  // v2.00.41 tooltip-focus: reverse only its cache revision.
  h=h.replace('js/beagu-home-feed-card-v1.js?v=20261217-tooltip-focus-r1"','js/beagu-home-feed-card-v1.js?v=20261215-uniform-r1"');
  // v2.00.41 response-feed: reverse only its two cache revisions.
