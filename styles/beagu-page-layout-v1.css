@@ -205,3 +205,4 @@ body :where(a[href],button,summary,select,input[type="button"],input[type="submi
  body :is(a[href],button,summary,[role="button"],[role="link"],[role="tab"],[role="menuitem"]):not(:disabled,[aria-disabled="true"],[inert]):is(:hover,:focus-visible){outline-color:Highlight!important}
 }
 /* END beagu-click-affordance-v1 */
+

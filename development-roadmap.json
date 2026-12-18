@@ -6391,6 +6391,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 285,
+      "version": "v2.00.43",
+      "name": "크게 읽는 코트",
+      "scope": "크게 읽는 코트 · 데스크톱(768px 초과)에서 본문·카드 설명·메타·배지·버튼·표 글씨를 위계 비율에 맞춰 키우고 줄간격과 단어 단위 줄바꿈을 함께 조정해, 제목은 균형 있게 접히고 카드·표가 넘치지 않게 합니다. 모바일 글씨와 배치는 바꾸지 않습니다.",
+      "scope_type": "desktop-typography",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/desktop-typography-v20043-20261218",
+      "baseline_sha": "fb22ed8651149c69e6cda82edd5f92fc69f3bd19",
+      "dependencies": [
+        "v2.00.42"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
