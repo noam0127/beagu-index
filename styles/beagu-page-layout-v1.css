@@ -210,8 +210,8 @@ body :where(a[href],button,summary,select,input[type="button"],input[type="submi
 @media (min-width:769px){
  [data-court-layout] main :is(h1,h2,h3,h4,p,li,dd,td,th){word-break:keep-all;overflow-wrap:anywhere}
  [data-court-layout] main :is(h1,h2,h3){text-wrap:balance}
- [data-court-layout="reading"] main h1{font-size:clamp(2.25rem,4.6vw,3.25rem);line-height:1.3}
- [data-court-layout] main h2{font-size:1.75rem;line-height:1.42}
+ [data-court-layout="reading"] main h1{font-size:2rem;line-height:1.32}
+ [data-court-layout] main h2{font-size:1.625rem;line-height:1.42}
  [data-court-layout] main h3{font-size:1.375rem;line-height:1.48}
  [data-court-layout] main :is(p,li,dd){font-size:1.125rem!important;line-height:1.8!important}
  [data-court-layout] main :is([class*="card"],[class*="item"]) :is(p,li,dd){font-size:1rem!important;line-height:1.68!important}
