@@ -6437,6 +6437,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 287,
+      "version": "v2.00.45",
+      "name": "비회원에게 여는 코트",
+      "scope": "비회원에게 여는 코트 · 회원증 상자는 서버 상태 확인이 끝난 뒤에만 표시하고, 이미 회원이면 생성 버튼 대신 현재 Lv.N을 알립니다. 비회원 생성 흐름은 그대로 유지하며 생성 결과는 Lv.0으로 열람 권한은 비회원과 같습니다. 상태 확인 오류 때 로컬 자격이 있으면 상자를 숨겨 회원에게 비회원 흐름이 번쩍이지 않게 합니다.",
+      "scope_type": "member-box",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/member-box-v20045-20261218",
+      "baseline_sha": "e3ee9fa39009ff41eef6e5c7c595f9abd1f8cbc1",
+      "dependencies": [
+        "v2.00.44"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
