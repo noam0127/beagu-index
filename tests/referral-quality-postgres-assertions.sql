@@ -24,5 +24,19 @@ begin
  if r->>'credited' is distinct from 'false' then raise exception 'duplicate event credited: %',r; end if;
  r:=public.beagu_referral_credit_quality_gate(repeat('4',64),repeat('b',64),repeat('d',64),d,true,'{}');
  if r->>'credited' is distinct from 'false' or public.beagu_has_earned_challenge_visitor(b) then raise exception 'duplicate respondent promoted: %',r; end if;
+ r:=public.beagu_referral_credit_quality_gate(repeat('5',64),repeat('a',64),repeat('e',64),'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',true,'{}');
+ if r->>'credited' is distinct from 'true' then raise exception 'second distinct referral not credited: %',r; end if;
+ if (select valid_referrals from beagu_private.challenge_referral_profiles where visitor_id=a)<>2 then raise exception 'valid referrals did not accumulate to 2'; end if;
+ insert into beagu_private.challenge_referral_quality_reviews(event_sha256,respondent_visitor_id,quality_status,signals,form_quality_attested)
+ values(repeat('6',64),'ffffffff-ffff-4fff-8fff-ffffffffffff','AUTO_PASS','{}',true),
+       (repeat('7',64),'ffffffff-ffff-4fff-8fff-ffffffffffff','REVIEW_REQUIRED',array['REUSED_RESPONDENT_IDENTITY'],true);
+ insert into beagu_private.challenge_referral_events(event_sha256,campaign,referral_token_sha256,respondent_sha256,referrer_visitor_id,decision)
+ values(repeat('6',64),'2026',repeat('a',64),repeat('f',64),a,'already_upgraded'),
+       (repeat('7',64),'2026',repeat('a',64),repeat('9',64),a,'already_upgraded');
+ r:=public.beagu_referral_backfill_v20042();
+ if (r->>'promoted_events')::integer<>1 then raise exception 'backfill promoted wrong count: %',r; end if;
+ if (select valid_referrals from beagu_private.challenge_referral_profiles where visitor_id=a)<>3 then raise exception 'backfill did not accumulate to 3'; end if;
+ r:=public.beagu_referral_backfill_v20042();
+ if (r->>'promoted_events')::integer<>0 then raise exception 'backfill not idempotent: %',r; end if;
  raise notice 'PASS: actual repository SQL quality gate, self referral, pending quality, verified credit, duplicate event/respondent and earned entitlement';
 end $test$;
