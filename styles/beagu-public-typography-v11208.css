@@ -75,26 +75,25 @@ body.beagu-ui-page.beagu-page-levels .beagu-level-guide-action{font-size:1.125re
 /* v2.00.43 desktop typography: larger hierarchy, balanced wrapping; mobile unchanged. */
 @media(min-width:769px){
  body.beagu-ui-page:is(.beagu-page-home,.beagu-page-search,.beagu-page-lv1,.beagu-page-compare,.beagu-page-report,.beagu-page-challenge,.beagu-page-playground,.beagu-page-levels){
-  --beagu-public-title:clamp(2.125rem,4.4vw,3.5rem);
   --beagu-public-section:clamp(1.625rem,2.8vw,2.125rem);
   --beagu-public-body:1.25rem;
   --beagu-public-note:1.0625rem;
   --beagu-public-action:1.1875rem;
   font-size:var(--beagu-public-body);line-height:1.72;letter-spacing:-.01em;
  }
- body.beagu-ui-page .beagu-unified-nav.beagu-core-nav>a{font-size:1.03125rem!important;line-height:1.45}
+ body.beagu-ui-page .beagu-unified-nav.beagu-core-nav>a{font-size:1.03125rem;line-height:1.45}
  body.beagu-ui-page main :is(h1,h2,h3,h4,p,li,dd,td,th){word-break:keep-all;overflow-wrap:anywhere}
  body.beagu-ui-page main :is(h1,h2,h3){text-wrap:balance}
  body.beagu-ui-page main h3{font-size:1.375rem;line-height:1.45}
  body.beagu-ui-page main h4{font-size:1.1875rem;line-height:1.5}
- body.beagu-ui-page main :is(p,li,dd){font-size:1.03125rem!important;line-height:1.72!important}
- body.beagu-ui-page main :is([class*="card"],[class*="item"],[class*="row"]) :is(p,li,dd){font-size:.96875rem!important;line-height:1.65!important}
- body.beagu-ui-page main :is([class*="desc"],[class*="description"],[class*="summary"]){font-size:.9375rem!important;line-height:1.62!important;word-break:keep-all;overflow-wrap:anywhere}
- body.beagu-ui-page main :is(small,[class*="meta"],[class*="note"],[class*="caption"],[class*="badge"],[class*="chip"],[class*="tag"],[class*="hint"],[class*="sub"]){font-size:.84375rem!important;line-height:1.55!important;word-break:keep-all;overflow-wrap:anywhere}
- body.beagu-ui-page main :is([class*="card"],[class*="item"]) :is(h2,h3,h4){font-size:1.1875rem;line-height:1.42;text-wrap:balance}
- body.beagu-ui-page main :is([class*="button"],[class*="btn"]){font-size:.96875rem!important;line-height:1.45!important;min-height:44px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
- body.beagu-ui-page main :is(input,select,textarea){font-size:1.0625rem!important;line-height:1.5}
+ body.beagu-ui-page main :is(p,li,dd){font-size:1.03125rem;line-height:1.72}
+ body.beagu-ui-page main :is(.home-topic-description,.beagu-feed-details,.personal-reason,.region-feed-reason,.region-feed-note){font-size:.9375rem!important;line-height:1.62!important}
+ body.beagu-ui-page main :is(.beagu-feed-affiliation,.beagu-feed-metric-label,.beagu-feed-mean-label,.glory-fact-label,.home-topic-status){font-size:.84375rem!important;line-height:1.55!important}
+ body.beagu-ui-page main :is(.beagu-feed-metric-value,.beagu-feed-mean-value,.glory-fact-value){font-size:.9375rem!important;line-height:1.5!important}
+ body.beagu-ui-page main :is(.beagu-feed-name,.home-topic-title){font-size:1.25rem;line-height:1.42;text-wrap:balance}
+ body.beagu-ui-page:is(.beagu-page-search,.beagu-page-lv1) .school-card .school-name{font-size:1.4375rem}
+ body.beagu-ui-page main :is(input,select,textarea){font-size:1.0625rem;line-height:1.5}
  body.beagu-ui-page main table{max-width:100%}
- body.beagu-ui-page main :is(th,td){font-size:1rem!important;line-height:1.62!important}
- body.beagu-ui-page main :is([class*="card"],[class*="item"],[class*="row"],article,section){min-width:0}
+ body.beagu-ui-page main :is(th,td){font-size:1rem;line-height:1.62}
+ body.beagu-ui-page main :is([class*="card"],[class*="item"],article,section){min-width:0}
 }
