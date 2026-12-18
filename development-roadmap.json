@@ -6460,6 +6460,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 288,
+      "version": "v2.00.46",
+      "name": "알려주는 코트",
+      "scope": "알려주는 코트 · 기존 공지 시스템에 안내 팝업 대상을 추가해 owner가 2단계 인증 후 게시 여부와 내용을 조절합니다. 비관리자에게는 게시된 팝업 본문만 공개되며, 기본 문구는 다른 선생님께 배구지수를 알려 달라는 안내입니다. 버튼은 추천하러 가기·오늘 하루 닫기·닫기입니다. 운영 DB 제약 변경·팝업 행 생성·함수 배포는 별도 승인 후 진행합니다.",
+      "scope_type": "guide-popup",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/guide-popup-v20046-20261218",
+      "baseline_sha": "03bb768b94a524d2469c6550c3ef62dff2e1b364",
+      "dependencies": [
+        "v2.00.45"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
