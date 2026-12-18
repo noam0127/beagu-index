@@ -4,6 +4,9 @@
 -- already_upgraded events instead of trusting that legacy decision.
 begin;
 
+alter table beagu_private.challenge_referral_profiles drop constraint if exists challenge_referral_profiles_valid_referrals_check;
+alter table beagu_private.challenge_referral_profiles add constraint challenge_referral_profiles_valid_referrals_check check (valid_referrals>=0);
+
 create table if not exists beagu_private.challenge_referral_backfill_v20042_events_backup
   (like beagu_private.challenge_referral_events including defaults including constraints);
 create table if not exists beagu_private.challenge_referral_backfill_v20042_profiles_backup
