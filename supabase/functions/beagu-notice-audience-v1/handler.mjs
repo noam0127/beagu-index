@@ -1,5 +1,5 @@
 // Audience is derived from the verified session, never from a public request field.
-const table="beagu_notice_audience_v1",scopes=["all","0","1","2"],origins=new Set(["https://baeguindex.com","https://www.baeguindex.com"]);
+const table="beagu_notice_audience_v1",scopes=["all","0","1","2","popup"],origins=new Set(["https://baeguindex.com","https://www.baeguindex.com"]);
 const fields="audience,body,published,revision,updated_at";
 const cors=origin=>({"Access-Control-Allow-Origin":origins.has(origin)?origin:"https://baeguindex.com","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"apikey, authorization, content-type, x-beagu-session","Cache-Control":"no-store, private, max-age=0","Vary":"Origin, X-Beagu-Session, Authorization","X-Content-Type-Options":"nosniff"});
 const reply=(o,status,origin)=>new Response(JSON.stringify(o),{status,headers:{...cors(origin),"Content-Type":"application/json; charset=utf-8"}});
@@ -21,9 +21,9 @@ export function makeNoticeHandler({db,verifyAdmin,verifyLevel}){
     const token=(req.headers.get("X-Beagu-Session")||"").trim();
     const level=token?await verifyLevel(token):0;
     if(![0,1,2].includes(level))return reply({error:"invalid_session"},401,origin);
-    const {data,error}=await db.from(table).select(fields).in("audience",["all",String(level)]).eq("published",true);
+    const {data,error}=await db.from(table).select(fields).in("audience",["all",String(level),"popup"]).eq("published",true);
     if(error)return reply({error:"notice_unavailable"},503,origin);
-    const notices=(data||[]).filter(n=>n.published===true&&["all",String(level)].includes(n.audience)).map(n=>({audience:n.audience,body:n.body,revision:n.revision}));
+    const notices=(data||[]).filter(n=>n.published===true&&["all",String(level),"popup"].includes(n.audience)).map(n=>({audience:n.audience,body:n.body,revision:n.revision}));
     return reply({level,notices},200,origin);
    }
    if(!["admin_read","admin_save","admin_hide"].includes(input.action))return reply({error:"invalid_action"},400,origin);
@@ -31,6 +31,7 @@ export function makeNoticeHandler({db,verifyAdmin,verifyLevel}){
    if(!match)return reply({error:"authentication_required"},401,origin);
    const permitted=await verifyAdmin(match[1]);if(!permitted.userId)return reply({error:permitted.error||"access_denied"},permitted.status,origin);
    if(!scopes.includes(input.audience))return reply({error:"invalid_audience"},400,origin);
+   if(input.audience==="popup"&&permitted.role!=="owner")return reply({error:"access_denied"},403,origin);
    if(input.action==="admin_read"){
     const {data,error}=await db.from(table).select(fields).eq("audience",input.audience).maybeSingle();
     return error||!data?reply({error:"notice_unavailable"},503,origin):reply(data,200,origin);
