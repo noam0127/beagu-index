@@ -117,7 +117,7 @@ const reviewedReferralFiles=new Set();
 if(releaseContract.compare(version,'v2.00.42')>=0){
  const p='supabase/migrations/20261218010000_referral_valid_count_accumulate_backfill.sql';
  const crypto=require('node:crypto');
- assert.equal(crypto.createHash('sha256').update(read(p)).digest('hex'),'f882a59a091523840a40bb378f5f257c3f32b330c83dae7931508395031d93da',p+' must retain the reviewed referral accumulation and backfill implementation');
+ assert.equal(crypto.createHash('sha256').update(read(p)).digest('hex'),'ed364e2126a96966c8196faaac8af2e9e14fee64026d10fd94eab317247e0c14',p+' must retain the reviewed referral accumulation and backfill implementation');
  reviewedReferralFiles.add(p);
 }
 assert.ok(backend.every(p=>reviewedReferralFiles.has(p)||memberStage2Files.has(p)||memberStage1Files.has(p)||p===dailyHearts.sql||reviewedHomeMeanFiles.has(p)||cmsServerFiles.has(p)||cultureBackendHashes.has(p)||openCourtFiles.has(p)||releaseContract.boundedSchoolReadServerSource(p,version)||releaseContract.editionGeographySource(p,version)||releaseContract.schoolTrophyServerSource(p,version)||releaseContract.schoolRankServerSource(p,version)||releaseContract.schoolDiscoveryServerSource(p,version)||releaseContract.registeredMbtiServerSource(p,version)||releaseContract.surveyDetailServerSource(p,version)||releaseContract.participationHonorServerSource(p,version)||(retired?/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p):version!=='v1.14.05'&&['supabase/functions/beagu-culture-board-v1/index.ts','supabase/functions/beagu-culture-board-v1/handler.mjs'].includes(p))),'Only approved feature-specific server sources are allowed');

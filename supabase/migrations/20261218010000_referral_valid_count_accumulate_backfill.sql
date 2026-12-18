@@ -5,9 +5,9 @@
 begin;
 
 create table if not exists beagu_private.challenge_referral_backfill_v20042_events_backup
-  (like beagu_private.challenge_referral_events including all);
+  (like beagu_private.challenge_referral_events including defaults including constraints);
 create table if not exists beagu_private.challenge_referral_backfill_v20042_profiles_backup
-  (like beagu_private.challenge_referral_profiles including all);
+  (like beagu_private.challenge_referral_profiles including defaults including constraints);
 alter table beagu_private.challenge_referral_backfill_v20042_events_backup enable row level security;
 alter table beagu_private.challenge_referral_backfill_v20042_profiles_backup enable row level security;
 revoke all on beagu_private.challenge_referral_backfill_v20042_events_backup from public,anon,authenticated;
