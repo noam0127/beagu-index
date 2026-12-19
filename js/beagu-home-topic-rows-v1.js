@@ -205,11 +205,19 @@ function sourceDescriptors(source){const p=providers.get(source);return p?p.topi
 function descriptors(){return topicSources(activeMode).flatMap(sourceDescriptors).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));}
 function belongs(item){return active&&topicSources(activeMode).includes(item.source)&&item.section.isConnected&&items.get(item.id)===item&&item.provider===providers.get(item.source);}
 function controls(item){
+ const maximum=Math.max(0,item.track.scrollWidth-item.track.clientWidth),left=item.track.scrollLeft;
+ // Edge fade follows scrollability; the right fade also stays while
+ // unloaded cards remain, even at the end of the loaded rail.
+ const canLeft=left>2?'1':'0',canRight=left<maximum-2||item.remaining>0?'1':'0';
+ if(item.track.dataset.canScrollLeft!==canLeft)item.track.dataset.canScrollLeft=canLeft;
+ if(item.track.dataset.canScrollRight!==canRight)item.track.dataset.canScrollRight=canRight;
  if(!item.provider){item.prev.disabled=item.next.disabled=true;return;}
- const maximum=Math.max(0,item.track.scrollWidth-item.track.clientWidth);
- item.prev.disabled=item.track.scrollLeft<=2;
- item.next.disabled=item.busy||item.remaining===0&&item.track.scrollLeft>=maximum-2;
- item.status.textContent=item.busy?'자료를 불러오고 있어요…':item.remaining===0?(item.track.childElementCount?'이 주제의 학교·지역을 모두 살펴봤어요.':'다른 주제에서 소개된 곳을 제외하면 추가 자료가 없어요.') :'';
+ const prevOff=left<=2,nextOff=item.busy||item.remaining===0&&left>=maximum-2;
+ if(prevOff&&doc.activeElement===item.prev)(nextOff?item.track:item.next).focus({preventScroll:true});
+ if(nextOff&&doc.activeElement===item.next)(prevOff?item.track:item.prev).focus({preventScroll:true});
+ item.prev.disabled=prevOff;item.next.disabled=nextOff;
+ const status=item.busy?'자료를 불러오고 있어요…':item.remaining===0?(item.track.childElementCount?'이 주제의 학교·지역을 모두 살펴봤어요.':'다른 주제에서 소개된 곳을 제외하면 추가 자료가 없어요.') :'';
+ if(item.status.textContent!==status)item.status.textContent=status;
 }
 function load(item,count=4){
  if(!belongs(item)||!item.provider)return;
@@ -235,14 +243,29 @@ function makeRow(d){
  track.dataset.topicViewport='';track.tabIndex=0;track.setAttribute('role','group');track.setAttribute('aria-label',d.title+' 카드 가로 목록');
  status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  copy.append(title,description);nav.append(prev,next);header.append(copy,nav);section.append(header,track,status);
- const item={id:d.id,source:d.source,provider:d.provider,section,track,prev,next,status,remaining:d.total,busy:false,pending:0};
+ const item={id:d.id,source:d.source,provider:d.provider,section,track,prev,next,status,remaining:d.total,busy:false,pending:0,scrollFrame:0};
  prev.addEventListener('click',()=>move(item,-1));next.addEventListener('click',()=>move(item,1));
  track.addEventListener('scroll',()=>{
-  if(!belongs(item))return;
-  if(!item.busy&&track.scrollWidth>track.clientWidth+2&&track.scrollWidth-track.clientWidth-track.scrollLeft<=track.clientWidth/2)load(item,4);
-  controls(item);
+  // Coalesce scroll bursts into one controls()/load check per frame.
+  if(item.scrollFrame)return;
+  item.scrollFrame=root.requestAnimationFrame(()=>{
+   item.scrollFrame=0;
+   if(!belongs(item))return;
+   if(!item.busy&&track.scrollWidth>track.clientWidth+2&&track.scrollWidth-track.clientWidth-track.scrollLeft<=track.clientWidth/2)load(item,4);
+   controls(item);
+  });
  },{passive:true});
- track.addEventListener('keydown',e=>{if(e.target!==track||!['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(e.key))return;e.preventDefault();move(item,['ArrowLeft','PageUp'].includes(e.key)?-1:1);});
+ track.addEventListener('keydown',e=>{
+  if(e.target!==track||!['ArrowLeft','ArrowRight','PageUp','PageDown','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  if(e.key==='Home'||e.key==='End'){
+   const behavior=root.matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth';
+   track.scrollTo({left:e.key==='Home'?0:track.scrollWidth,behavior});
+   controls(item);
+   return;
+  }
+  move(item,['ArrowLeft','PageUp'].includes(e.key)?-1:1);
+ });
  if(!d.provider){status.textContent='';track.hidden=true;prev.disabled=next.disabled=true;}
  return item;
 }

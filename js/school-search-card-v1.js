@@ -280,7 +280,7 @@
  }
  function addFacts(card,school,level){
   const facts=el('div','glory-facts');
-  for(const [label,key,suffix] of [['학생 수','student_count','명'],['교원 수','teacher_total','명'],['2급 정교사 비율','junior_teacher_ratio','%'],['남교사 비율','male_teacher_ratio','%']]){
+  for(const [label,key,suffix] of [['학생 수','student_count',''],['교원 수','teacher_total',''],['2급 정교사 비율','junior_teacher_ratio','%'],['남교사 비율','male_teacher_ratio','%']]){
    const item=el('div','glory-fact');
    const n=school[key];
    const allowed=level>=1&&n!==null&&n!==undefined&&n!==''&&Number.isFinite(Number(n))&&Number(n)>=0&&(suffix!=='%'||Number(n)<=100);
@@ -335,7 +335,7 @@
    case 'student_count':
     label='학생 수'+(Number.isInteger(Number(school.student_reference_year))&&
       Number(school.student_reference_year)>2000?' ('+school.student_reference_year+'년 기준)':'');
-    value=numeric(school.student_count,'명');break;
+    value=numeric(school.student_count,'');break;
    case 'beagu_percentile_2025':
     label='2025 배구지수';value=numeric(school.beagu_percentile_2025,'%',{maximumFractionDigits:2});break;
    // This legacy sort key belongs to the 2023–25 ranking only.

@@ -71,7 +71,7 @@ function updateMean(card,value){
  trigger.dataset.meanYears=state==='ready'?value.years.join(','):'';
  if(currentTip===trigger){tooltip.textContent=trigger.dataset.feedExplanation;positionTip();}
 }
-function create({id,name,kind='school',region='',office='',facts={},counts={},level=0,onOpen,likes}={}){
+function create({id,name,kind='school',region='',office='',facts={},counts={},level=0,onOpen,likes,regionPoints=false}={}){
  const school=kind==='school',card=element('article','school-card school-glory-card beagu-feed-card');
  card.dataset.feedCompact='1';card.dataset.feedKind=kind;card.dataset.accessLevel=String(level);
  if(school){card.dataset.schoolId=id;card.dataset.feedCard='school';}else{card.dataset.regionId=id;card.dataset.regionFeedCard='1';card.dataset.regionScope=kind;}
@@ -81,7 +81,7 @@ function create({id,name,kind='school',region='',office='',facts={},counts={},le
  open.title=name;open.setAttribute('aria-label',name+' 상세 보기');
  if(school)open.href='school-report.html?school_id='+encodeURIComponent(id);else{open.type='button';open.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();onOpen?.();});}
  const trophies=element('span','beagu-feed-trophies');heading.append(open,trophies);
- const affiliation=element('span','beagu-feed-affiliation',school?[region,shortOffice(office,region)].filter(Boolean).join(' · '):kind==='national'?'전국 · 학교당 평균':region+' · 학교당 평균');
+ const affiliation=element('span','beagu-feed-affiliation',school?[region,shortOffice(office,region)].filter(Boolean).join(' · '):kind==='national'?'전국':region);
  affiliation.title=school?[region,office].filter(Boolean).join(' · '):name+' 소속 학교의 평균입니다.';
  header.append(heading,affiliation);card.append(header);
  const metrics=element('div','beagu-feed-metrics');
@@ -104,10 +104,19 @@ function create({id,name,kind='school',region='',office='',facts={},counts={},le
   view.title='검색 및 상세조회 합계 · 유형별 하루 중복 제외';view.setAttribute('aria-label','검색 및 상세조회 합계 확인 중');
   const eye=element('span','school-view-eye');eye.setAttribute('aria-hidden','true');view.append(eye,element('strong','school-view-number','—'));
   engagement.append(view);heading.append(engagement);
-  const points=element('span','feed-game-points','게임포인트');
+  const points=element('span','feed-game-points','🏆 게임포인트');points.title='학교 게임에서 쌓은 포인트예요';
   const total=element('strong','','—');total.dataset.schoolGamePoints=id;
   points.append(total);footer.append(points);
- }else if(likes){likes.classList.add('beagu-feed-likes');heading.append(likes);}
+ }else{
+  if(likes){likes.classList.add('beagu-feed-likes');heading.append(likes);}
+  // Opt-in only: the region feed owns the directory scope and paints the
+  // affiliated-school total; other region-card surfaces keep no dead slot.
+  if(regionPoints){
+   const points=element('span','feed-game-points','🏆 게임포인트');points.title='소속학교 게임포인트 총합이에요';
+   const total=element('strong','','—');total.dataset.regionGamePoints=id;
+   points.append(total);footer.append(points);
+  }
+ }
  card.append(footer);updateMean(card,null);
  card.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.target.closest('a,button,input,select,summary,details,[role="button"]')||root.getSelection?.()?.toString())return;

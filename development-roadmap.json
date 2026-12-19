@@ -6598,6 +6598,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 294,
+      "version": "v2.00.52",
+      "name": "이어 보는 코트",
+      "scope": "이어 보는 코트 · 교육지원청 상세를 지역청과 같은 방식으로 통일합니다. 전국·지역청·교육지원청 소속학교 목록이 같은 정렬 선택기와 정식 학교카드를 쓰고, 지역청 상세에 소속 교육지원청 탭을 더하며, 상세 상단에 대한민국부터 이어지는 상위 경로 링크를 놓습니다. 지역·교육지원청 카드 우하단의 역대참여율은 소속학교 게임포인트 총점으로 바꾸고 홈피드카드에도 같은 총점을 표시합니다. 학교카드 학생·교원 수의 '명' 단위는 빼고, 지역·교육지원청 소속학교 화면 상단의 학교당 평균 학생 수·교원 수 카드는 데스크탑·모바일 모두 제거합니다(지역분석의 비교 평균은 유지). 데스크탑 홈피드 주제 행 가로 스크롤은 양끝 페이드, 얇고 둥근 스크롤바, 화살표 hover·포커스 유지로 다듬습니다. 게임포인트 라벨·설명 통일, 상위 경로 터치 영역 44px, theme-color 통일을 함께 넣습니다.",
+      "scope_type": "office-detail-scroll",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/office-detail-scroll-v20052-20261220",
+      "baseline_sha": "9583b4484ae6996223747ffd61a10f8d37a8bb09",
+      "dependencies": [
+        "v2.00.51"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

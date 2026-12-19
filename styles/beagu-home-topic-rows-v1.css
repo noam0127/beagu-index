@@ -22,18 +22,55 @@
   display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;
   padding:0;border:1px solid #cbd5e1;border-radius:50%;background:#fff;color:#24354b;
   font:700 28px/1 system-ui,sans-serif;cursor:pointer;box-shadow:none;
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease;
  }
- body.beagu-page-home .home-topic-arrow:disabled{opacity:.35;cursor:default}
+ @media(hover:hover) and (pointer:fine){
+  body.beagu-page-home .home-topic-arrow:not(:disabled):hover{
+   border-color:#6798df;background:#eff6ff;color:#1d4ed8;
+   box-shadow:0 4px 12px rgba(37,99,235,.14);transform:translateY(-1px);
+  }
+ }
+ body.beagu-page-home .home-topic-arrow:not(:disabled):active{transform:translateY(0) scale(.96);box-shadow:none}
+ body.beagu-page-home .home-topic-arrow:disabled{border-color:#e2e8f0;background:#f7f8fa;color:#a8b6c6;cursor:default}
+ body.beagu-page-home .home-topic-arrow:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
  .home-topic-track{
   --topic-columns:3;
   box-sizing:border-box;display:grid;grid-auto-flow:column;
   grid-template-columns:none!important;grid-auto-columns:calc((100% - (var(--topic-columns) - 1)*12px)/var(--topic-columns));
   grid-template-rows:auto;align-items:stretch;gap:12px;
-  min-width:0;width:100%;max-width:100%;margin:0;padding:0 0 6px;
+  min-width:0;width:100%;max-width:100%;margin:0;padding:0 0 10px;
   overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
-  scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#a5b4c7 transparent;
+  scroll-snap-type:x proximity;scroll-padding-inline:2px;
+  scrollbar-width:thin;scrollbar-color:#b9c9dc transparent;
  }
  .home-topic-track[hidden]{display:none!important}
+ /* Slim rounded scrollbar: position cue that stays draggable.
+    Firefox uses scrollbar-width/color above; WebKit/Blink rules follow. */
+ .home-topic-track::-webkit-scrollbar{height:6px}
+ .home-topic-track::-webkit-scrollbar-track{background:transparent}
+ .home-topic-track::-webkit-scrollbar-thumb{background:#b9c9dc;border-radius:999px}
+ .home-topic-track::-webkit-scrollbar-thumb:hover{background:#7ea6d8}
+ .home-topic-track::-webkit-scrollbar-thumb:active{background:#2563eb}
+ .home-topic-track::-webkit-scrollbar-button{display:none;width:0;height:0}
+ /* Edge fade only on sides that can still scroll (JS sets the data
+    attributes in controls()). A mask fades the cards themselves, so it
+    matches any page background and needs no wrapper element. */
+ .home-topic-track[data-can-scroll-left="1"][data-can-scroll-right="1"]{
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);
+ }
+ .home-topic-track[data-can-scroll-left="0"][data-can-scroll-right="1"]{
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);
+  mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);
+ }
+ .home-topic-track[data-can-scroll-left="1"][data-can-scroll-right="0"]{
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);
+  mask-image:linear-gradient(90deg,transparent,#000 36px);
+ }
+ /* Keyboard focus inside the rail must never sit under the fade. */
+ .home-topic-track:is([data-can-scroll-left="1"],[data-can-scroll-right="1"]):focus-within{
+  -webkit-mask-image:none;mask-image:none;
+ }
  html[data-home-topic-rows="1"] body.beagu-page-home #beaguUnifiedCards .home-topic-track > .school-card.school-glory-card{
   box-sizing:border-box;display:flex!important;flex-direction:column;align-self:stretch;
   grid-column:auto!important;min-width:0;width:100%;max-width:100%;margin:0!important;
@@ -84,4 +121,4 @@
  .home-topic-track:focus-visible,.home-topic-row :is(button,a,summary):focus-visible,.home-topics-more:focus-visible{outline:3px solid #2563eb;outline-offset:-3px}
 }
 @media(min-width:1024px){.home-topic-track{--topic-columns:4}}
-@media(prefers-reduced-motion:reduce){.home-topic-track{scroll-behavior:auto;scroll-snap-type:none}}
+@media(prefers-reduced-motion:reduce){.home-topic-track{scroll-behavior:auto;scroll-snap-type:none}body.beagu-page-home .home-topic-arrow{transition:none}}
