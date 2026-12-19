@@ -34,7 +34,7 @@ export function mountDuelPage({doc,win,picker,ranking,requestLobby,enabled=false
  const legacyInvite=inviteFromHash(win.location.hash);
  const dialog=doc.getElementById("invite-guide"),schoolNode=doc.getElementById("arcade-school-picker"),schoolHome=doc.getElementById("school-picker-home"),schoolModal=doc.getElementById("school-picker-modal");
  function closeSchoolGuide(){if(dialog?.open)dialog.close();}
- function openSchoolGuide(){if(!dialog?.showModal||!schoolNode||!schoolModal||dialog.open)return;const title=doc.getElementById("invite-guide-title"),copy=doc.getElementById("school-guide-copy");schoolModal.append(schoolNode);dialog.showModal();schoolNode.querySelector?.("input")?.focus?.();}
+ function openSchoolGuide(){if(!dialog?.showModal||!schoolNode||!schoolModal||dialog.open)return;schoolModal.append(schoolNode);dialog.showModal();schoolNode.querySelector?.("input")?.focus?.({preventScroll:true});}
  dialog?.addEventListener?.("close",()=>{schoolHome?.append?.(schoolNode);});
  core=$compose({enabled,picker,ranking,requestLobby,storage,makePC:()=>new win.RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]}),makeTransport:$transport,makeController:$controller,makeOfficial:$official,makeStats:$stats,makeMatch:o=>throttleSettle($match({...o,makeEngine:$engine,makeBridge:$bridge,render:draw,impact:e=>renderer.impact(e)})),onState:update,onResult:e=>result.accept(e),onNotice:e=>{if(e.roomId&&e.roomId!==roomId)return;mount?.setPhase?.(e.phase);status.textContent=({handshake:"매칭되었습니다! 게임 시작까지 잠시 기다려 주세요.",playing:"경기 중",finished:"경기 종료 · 공식 기록 확인 중",connection_lost:"연결이 끊겼습니다",record_start_failed:"공식 기록 준비 실패 · 다시 참가해 주세요",school_selection_failed:"학교 확인 실패"})[e.phase]||e.phase;},confirmChange});
  mount=$mount({root,controller:core.controller,copy:async text=>{if(win.navigator.clipboard?.writeText){try{await win.navigator.clipboard.writeText(text);return;}catch{}}const field=doc.createElement("textarea");field.value=text;field.readOnly=true;field.setAttribute("aria-label","직접 복사할 게임 초대 문구");status.textContent="자동 복사가 제한되었습니다. 아래 문구를 복사해 주세요.";status.append(field);field.focus();field.select();try{if(doc.execCommand?.("copy")){field.remove();status.textContent="초대 문구 복사 완료";return;}}catch{}throw Error("manual_copy");},onSolo:()=>{const id=picker.get()?.school_id,url=$solo(win.location.origin);win.location.assign(/^[A-Z0-9]{7}$/.test(id||"")?url+"?school_id="+encodeURIComponent(id):url);}});
@@ -47,7 +47,6 @@ export function mountDuelPage({doc,win,picker,ranking,requestLobby,enabled=false
  stop.addEventListener("click",cancel);doc.addEventListener("visibilitychange",visible);win.addEventListener("pagehide",dispose);
  draw($engine().capture());poll.start();raf=win.requestAnimationFrame(frame);
  if(legacyInvite)win.history.replaceState(null,"",win.location.pathname+win.location.search);
- queueMicrotask(()=>{if(!core.controller.state().selectedSchool)openSchoolGuide();});
  const selected=picker.get();if(selected)void core.choose(selected);
  return {dispose,controller:core.controller};
 }

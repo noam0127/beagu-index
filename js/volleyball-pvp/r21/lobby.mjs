@@ -30,7 +30,7 @@ export function mountLobby({root,controller,copy=async()=>{throw Error('clipboar
   notice.textContent=errors[s.error]||s.error||"";
   for(const b of [solo,random,cancel])b.disabled=!!s.busy;
   const locked=!!r&&["waiting","queued","paired"].includes(r.status);
-  solo.hidden=random.hidden=locked;random.disabled=!!s.busy||!s.school;cancel.hidden=!active;
+  solo.hidden=random.hidden=locked;solo.disabled=random.disabled=!!s.busy||!s.school;cancel.hidden=!active;
   const waiting=r?.mode==="random"&&["waiting","queued"].includes(r.status);
   counts.hidden=recruit.hidden=!waiting;
   const v=s.lobbyCounts;counts.textContent=Number.isSafeInteger(v?.activeGames)&&v.activeGames>=0&&v.activeGames<=10&&Number.isSafeInteger(v?.waitingPlayers)&&v.waitingPlayers>=0&&v.waitingPlayers<=80?"진행 중 "+v.activeGames+"경기 / 10경기 · 대기자 "+v.waitingPlayers+"명":"현재 경기·대기자 수 확인 불가";

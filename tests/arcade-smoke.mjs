@@ -320,10 +320,11 @@ assert.doesNotMatch(html,/<details class="teacher-game-details"|게임 펼치기
 assert.match(hub,/<h3>선생님배구 1\.0<\/h3>/,"outer game name remains");
 assert.match(hub,/<h3>험난한 교직생활<\/h3>/,"outer run name remains");
 assert.match(runner,/id="teacher-run-lv1-gate"/,"standalone LV1 game gate is preserved");
-assert.match(picker,/this\.guide=make\("p","arcade-school-brief-note","학교를 선택해주세요\. 배구지수 자료가 없는 학교는 2026 조사에 참여해야 진행이 가능합니다\."/);
-assert.match(picker,/this\.mount\.append\(heading,this\.input,this\.guide,this\.changeButton/,"small help directly follows the school input");
-assert.match(picker,/aria-describedby/,"school search is accessible");
-console.log("PASS: school selection first, note under input, blue-struck duplicate labels removed");
+assert.doesNotMatch(picker,/arcade-school-brief-note|학교를 선택해주세요/,"entry copy is heading plus search only");
+assert.match(picker,/make\("div","arcade-school-heading","학교를 선택하세요"\)/);
+assert.match(picker,/this\.mount\.append\(heading,this\.input,this\.changeButton/,"search directly follows the heading");
+assert.match(picker,/placeholder="학교명 검색"|placeholder.*학교명 검색/,"school search is labelled");
+console.log("PASS: school selection first, heading plus search entry, duplicate labels removed");
 
 
 // Independent new game rules preserve the retired score contracts for old sessions.
@@ -347,7 +348,7 @@ assert.match(runner,/id="run-health-progress"|id="run-lives"/);
 assert.match(volley,/state\.phase!=="playing"\|\|!special\.arm\(\)/);
 assert.doesNotMatch(volley,/specialCooldownFrames|specialChargeFrames|lastTapAt/);
 assert.match(runner,/tapGesture\.up\(e\)&&state==="playing"\)activateSpecial\(\)/);
-assert.match(picker,/🏫 학교 선택/);
+assert.match(picker,/학교를 선택하세요/);
 assert.match(backend,/function validatedSurvivalSeconds/);
 assert.match(backend,/invalid_time_bonus/);
 const scoring=backend.slice(backend.indexOf("function validatedSurvivalSeconds"),backend.indexOf("function publicGameResult("))+
@@ -927,7 +928,8 @@ assert.doesNotMatch(volley,/schoolPicker\.mount\.appendChild\(schoolChooseButton
 assert.match(volley,/schoolChooseButton\.addEventListener\("click",/);
 assert.match(volley,/schoolPicker\.resetForChange\(\)/,"choosing a new school clears the old selection");
 assert.match(volley,/schoolPicker\.focus\(\)/,"button focuses school-name search");
-assert.match(volley,/scrollIntoView\?\.\(\{behavior:"smooth",block:"start"\}\)/,"button scrolls to top picker");
+assert.match(volley,/pickerEl\.scrollIntoView\(\{block:"start"\}\)/,"button scrolls to top picker before focusing search");
+assert.doesNotMatch(volley,/scrollIntoView\?\.\(\{behavior:"smooth"/,"no smooth-scroll and focus race");
 
 // Retirement age displays in two lines instead of overflowing the first narrow HUD tile.
 assert.match(runner,/<strong id="dayLabel" class="career-age-display">/);
