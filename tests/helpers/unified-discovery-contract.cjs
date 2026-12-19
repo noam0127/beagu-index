@@ -25,6 +25,18 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.00.52 office-detail/topic-scroll: reverse only its theme-color meta
+ // and cache revisions (school-search-card keeps the subscriptions key).
+ h=h.replace('  <meta name="theme-color" content="#f7f8fa">\n','');
+ for(const [asset,prior] of [['styles/region-personal-feed-v1.css','20261216-together-r3'],
+  ['styles/beagu-home-topic-rows-v1.css','20261216-together-r2'],
+  ['js/beagu-home-topic-rows-v1.js','20261219-theme-shelves-r1'],
+  ['js/beagu-home-feed-card-v1.js','20261217-tooltip-focus-r1'],
+  ['js/region-personal-feed-v1.js','20261216-together-r3']]){
+  const rev=asset.includes('topic-rows')?'20261220-topic-scroll-r1':'20261220-office-detail-r3';
+  const key=asset+'?v='+rev+'"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single office-detail reference '+asset);h=h.replace(key,asset+'?v='+prior+'"');}
+ }
  // v2.00.51 theme-shelves: reverse only its cache revision.
  h=h.replace('js/beagu-home-topic-rows-v1.js?v=20261219-theme-shelves-r1"','js/beagu-home-topic-rows-v1.js?v=20261219-topic-shelves-r1"');
  // v2.00.48 topic-shelves: reverse only its two cache revisions.
@@ -385,7 +397,7 @@ function checkSources(){
  }
  const school=read('js/school-search-card-v1.js'),feed=read('js/personal-discovery-ui-v1.js'),regionJs=read('js/region-personal-feed-v1.js'),basics=read('js/public-school-basics-2026-v1.js'),rails=read('js/beagu-detail-rails-v1.js');
  assert.match(school,/행정동 공시가격/);assert.match(school,/compactFacts\?'학교 MBTI'/);assert.match(feed,/price\.after\(slot\)/);assert.match(basics,/price\.after\(compactSlot\)/);assert.match(regionJs,/a\.append\(facts\);appendRegionNotes\(a,r,interactive\)/);
- assert.match(regionJs,/details\.append\(.*score\(r,compact\.card\)\);\s*paintParticipation\(participation,r\.count\);\s*appendRegionNotes\(details,r,true\)/);
+ assert.match(regionJs,/details\.append\(.*score\(r,compact\.card\)\);\s*appendRegionNotes\(details,r,true\)/);
  assert.match(rails,/desktopSchoolTags/);assert.match(css,/align-items:stretch!important/);
  assert.match(feed,/lv===2\?\{housingSchoolIds:ids,includeSeptemberParticipation2023:true\}:\{\}/);assert.match(feed,/function paintReferenceFacts/);assert.match(css,/\.glory-mbti-slot\{order:6!important\}/);
  assert.deepEqual(r.cardContent('province'),{slogan:true,analysis:true});
