@@ -1,0 +1,4 @@
+{
+  "imports": { "@supabase/auth-js": "npm:@supabase/auth-js@2.72.0" },
+  "nodeModulesDir": "none"
+}

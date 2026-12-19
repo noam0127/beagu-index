@@ -1,0 +1,66 @@
+name: Build standalone owner recovery client
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/owner-recovery/**'
+      - '.github/workflows/owner-recovery-client.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: >-
+      github.repository == 'noam0127/beagu-index' &&
+      ((github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'incident/owner-recovery-client-20261214') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/owner-recovery
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed
+        with:
+          deno-version: v2.5.6
+          cache: false
+      - name: Test without a network, operator, tokens or production API calls
+        run: |
+          deno install --frozen --entrypoint npm:@supabase/auth-js@2.72.0
+          deno fmt --check *.js deno.json
+          deno lint
+          deno test --frozen --cached-only --no-prompt --no-check --allow-read=../../data/public-compare-school-directory-v1.json recovery_test.js
+      - name: Compile desktop clients with network restricted to approved hosts
+        run: |
+          bash build.sh x86_64-pc-windows-msvc aarch64-apple-darwin x86_64-apple-darwin x86_64-unknown-linux-gnu
+          (cd dist && sha256sum Baegu-Owner-* | tee -a "$GITHUB_STEP_SUMMARY")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Baegu-Owner-Windows
+          path: tools/owner-recovery/dist/Baegu-Owner-Windows.exe
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Baegu-Owner-Mac-Apple
+          path: tools/owner-recovery/dist/Baegu-Owner-Mac-Apple
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Baegu-Owner-Mac-Intel
+          path: tools/owner-recovery/dist/Baegu-Owner-Mac-Intel
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Baegu-Owner-Linux
+          path: tools/owner-recovery/dist/Baegu-Owner-Linux
+          if-no-files-found: error
+          retention-days: 7

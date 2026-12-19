@@ -1,0 +1,13 @@
+{
+  "url": "https://snvzwrexuqavnfvzgxqj.supabase.co",
+  "apikey": "sb_publishable_WbByHRhd0RmNiRrYHaINXQ_u5dfegL2",
+  "manifest": {
+    "schema": 1,
+    "action": "prod_apply",
+    "base": "cc1c83bda830c5e782bc47da54b43c54349da63b",
+    "candidate": "5563b0bcff63843b8fccee98ab6f6bcffd48d9ef",
+    "version": "v2.00.16.1",
+    "blob": "d2cd2f8b3666d43d5084c12c8e20ea3bf6f026a3"
+  },
+  "summary": "다시 찾는 학교 · 학교 검색과 인증 조회 지연 시 공개 명부 검색 및 학교 상세 링크 제공 · 지역 검색 초기화 오류와 관리자 화면 로딩 실패 안내 개선"
+}
