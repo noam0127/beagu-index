@@ -46,8 +46,23 @@
     const q = normalizeText(query).trim();
     return !q || normalizeText(text).includes(q);
   }
+  // Resolved rows carry kind school|national|province|office; everything
+  // that is not a school counts as region for the filter chips.
+  function filterRecent(rows, filter) {
+    const f = ['all', 'school', 'region'].includes(filter) ? filter : 'all';
+    if (f === 'all') return rows.slice();
+    return rows.filter(r => (r.kind === 'school' ? 'school' : 'region') === f);
+  }
+  function filterCounts(rows) {
+    return {
+      all: rows.length,
+      school: rows.filter(r => r.kind === 'school').length,
+      region: rows.filter(r => r.kind !== 'school').length
+    };
+  }
   const model = Object.freeze({
-    LIKED_KEY, parseLikedIds, mergeLikedIds, syncLikedIds, subscriptionView, matchesQuery
+    LIKED_KEY, parseLikedIds, mergeLikedIds, syncLikedIds, subscriptionView, matchesQuery,
+    filterRecent, filterCounts
   });
   if (typeof module === 'object' && module.exports) module.exports = model;
   if (!root || !root.document) return;
@@ -87,6 +102,18 @@
     });
   });
   selectTab('recent', false);
+
+  // Kind filter chips (전체/학교/지역·지원청) only narrow the recent list;
+  // stored history and the other tabs are untouched.
+  let recentKind = 'all';
+  host.querySelectorAll('[data-recent-kind]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      recentKind = btn.dataset.recentKind;
+      host.querySelectorAll('[data-recent-kind]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b === btn)));
+      render();
+    });
+  });
 
   const statusEl = host.querySelector('[data-recent-status]');
   const queryEl = host.querySelector('[data-recent-query]');
@@ -268,7 +295,7 @@
 
     // ---- 최근 본 학교 ----
     {
-      const sig = JSON.stringify(['recent', assetState, query, lv, history.paused, recentAvailable,
+      const sig = JSON.stringify(['recent', assetState, query, lv, history.paused, recentAvailable, recentKind,
         history.rows.map(r => r.kind + '|' + r.id + '|' + r.at)]);
       const grid = recentSection.querySelector('[data-recent-list]');
       if (signatures.get('recent') !== sig) {
@@ -289,7 +316,14 @@
             '저장된 기록은 보존됩니다. 연결을 확인한 뒤 다시 열어 주세요.', false);
         } else {
           const resolved = resolveRecent(history.rows);
-          const rows = resolved.filter(r => matchesQuery(r.name + ' ' + r.sub, query));
+          const rows = filterRecent(resolved, recentKind)
+            .filter(r => matchesQuery(r.name + ' ' + r.sub, query));
+          // Chip labels carry live counts: 전체 N · 학교 N · 지역·지원청 N
+          const fc = filterCounts(resolved);
+          host.querySelectorAll('[data-recent-kind]').forEach(b => {
+            b.textContent = { all: '전체', school: '학교', region: '지역·지원청' }[b.dataset.recentKind]
+              + ' ' + fc[b.dataset.recentKind];
+          });
           counts.recent = rows.length;
           if (!rows.length) {
             setEmpty(recentSection, 'recent',

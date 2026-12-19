@@ -6552,6 +6552,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 292,
+      "version": "v2.00.50",
+      "name": "골라 읽는 코트",
+      "scope": "골라 읽는 코트 · 나의 기록과 교직문화 리포트 목록을 다듬습니다. 나의 기록 첫 탭을 「최근 본 학교·지역」으로 바꾸고 전체·학교·지역·지원청 필터 칩을 더해, 학교와 교육청·교육지원청·대한민국 기록을 구분해 볼 수 있게 하며 칩마다 개수를 함께 표시합니다. 교직문화 리포트 소개 문구는 지금 보이는 실전 가이드 9편 전용으로 맞추고, 가이드 카드에 01부터 09까지 순서 번호를 표시합니다. 숨긴 리포트·연구 목록과 직접 주소 상세는 그대로 두며 서버·DB 변경은 없습니다.",
+      "scope_type": "my-records-report",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/my-records-report-v20050-20261219",
+      "baseline_sha": "9f6cbd85a62a09c3e5ee68ec1391459ace47fbf4",
+      "dependencies": [
+        "v2.00.49"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

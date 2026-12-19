@@ -54,9 +54,9 @@ assert.match(html, /<h1 id="myRecordsTitle">나의 기록<\/h1>/);
 const order = ['data-my-section="recent"', 'data-my-section="liked"', 'data-my-section="subscribed"']
   .map(marker => html.indexOf(marker));
 assert.ok(order.every(i => i >= 0) && order[0] < order[1] && order[1] < order[2],
-  '최근 본 학교 → 좋아요 학교 → 구독 학교 order');
-for (const heading of ['최근 본 학교', '좋아요 학교', '구독 학교']) {
-  assert.ok(html.includes('<h2 id="myRecords' + (heading === '최근 본 학교' ? 'Recent' :
+  '최근 본 학교·지역 → 좋아요 학교 → 구독 학교 order');
+for (const heading of ['최근 본 학교·지역', '좋아요 학교', '구독 학교']) {
+  assert.ok(html.includes('<h2 id="myRecords' + (heading === '최근 본 학교·지역' ? 'Recent' :
     heading === '좋아요 학교' ? 'Liked' : 'Subscribed') + 'Title">' + heading + '</h2>'), heading);
 }
 assert.match(html, /이 기기에서 하트한 학교부터 표시/);
@@ -101,4 +101,14 @@ for (const file of ['js/beagu-communication-court-v11406.js', 'js/beagu-pocket-c
 const recentHtml=fs.readFileSync(path.join(__dirname,'..','recent-schools.html'),'utf8');
 assert.deepEqual([...recentHtml.matchAll(/data-my-tab="(recent|liked|subscribed)"/g)].map(x=>x[1]),['recent','liked','subscribed'],'tab order matches section order');
 assert.match(recentHtml,/role="tablist" aria-label="나의 기록 목록"/);
-console.log('PASS: 나의 기록 model, section order, tabs, liked/subscription privacy, menu labels');
+// Kind filter: school vs region(교육청·교육지원청·대한민국) chips with counts.
+const rows = [{ kind: 'school' }, { kind: 'office' }, { kind: 'province' }, { kind: 'national' }, { kind: 'school' }];
+assert.deepEqual(model.filterCounts(rows), { all: 5, school: 2, region: 3 });
+assert.equal(model.filterRecent(rows, 'all').length, 5);
+assert.equal(model.filterRecent(rows, 'school').length, 2);
+assert.equal(model.filterRecent(rows, 'region').length, 3);
+assert.equal(model.filterRecent(rows, 'bogus').length, 5, 'unknown filter falls back to all');
+assert.deepEqual([...html.matchAll(/data-recent-kind="(all|school|region)"/g)].map(x => x[1]),
+  ['all', 'school', 'region'], 'kind filter chips in order');
+assert.match(html, /data-my-tab="recent"[^>]*>최근 본 학교·지역<\/button>/, 'recent tab label');
+console.log('PASS: 나의 기록 model, section order, tabs, kind filter, liked/subscription privacy, menu labels');
