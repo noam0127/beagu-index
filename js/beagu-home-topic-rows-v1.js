@@ -83,15 +83,61 @@ function schoolTopics(args,core){
  addRanked('school-male-low',54,'남교사 비율 하위 학교','2026년 학교알리미 공시 기준 남교사 비율이 낮은 학교예요. 분모는 전체 교원 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),-1));
  addRanked('school-second-high',56,'2급 정교사 비율 상위 학교','2026년 학교알리미 공시 기준 2급 정교사 비율이 높은 학교예요. 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',ranked(ratioOf('second_grade_teacher_ratio'),1));
  addRanked('school-second-low',58,'2급 정교사 비율 하위 학교','2026년 학교알리미 공시 기준 2급 정교사 비율이 낮은 학교예요. 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',ranked(ratioOf('second_grade_teacher_ratio'),-1));
- const countOf=fn=>typeof fn==='function'?id=>fn(id):null;
- const byCount=fn=>fn?ordered.map(r=>({r,v:fn(r.id)}))
-  .filter(x=>Number.isSafeInteger(x.v)&&x.v>=0).sort((a,b)=>b.v-a.v).map(x=>x.r):[];
- addRanked('school-likes',60,'좋아요 많은 학교','좋아요 수가 확인된 학교 중 많은 순서예요. 아직 확인되지 않은 학교는 제외했어요.',
-  byCount(countOf(typeof args.likeCount==='function'?args.likeCount:root?.BeaguSchoolLikes?.count)));
+ // Likes shelf. Preferred source is the server national ranking
+ // (args.likeRanking: [{id,likes}], public like_count desc, page 0), because
+ // the card-count cache only knows schools already rendered on this device:
+ // on first load it is empty, so a cache-only shelf silently disappears or
+ // is biased toward previously seen cards. A confirmed empty ranking ([])
+ // means "no school with likes yet" and must not fall back to stale cache;
+ // only a missing ranking (null/undefined, fetch failed) may use the cache.
+ // Zero-like schools are excluded either way: this is a "many likes" shelf,
+ // not a directory listing. View counts deliberately have no shelf here:
+ // the views topic was removed by user instruction in v2.00.38 and must not
+ // return under another name without a new explicit instruction.
+ const likeEntries=(()=>{
+  const byId=new Map(ordered.map(r=>[r.id,r]));
+  if(Array.isArray(args.likeRanking)){
+   const seen=new Set(),ranked=[];
+   for(const item of args.likeRanking){
+    const id=item?.id,likes=item?.likes;
+    if(typeof id!=='string'||seen.has(id)||!byId.has(id))continue;
+    if(!Number.isSafeInteger(likes)||likes<=0)continue;
+    seen.add(id);ranked.push({r:byId.get(id),v:likes});
+   }
+   // Defensive re-sort: never trust payload order blindly.
+   ranked.sort((a,b)=>b.v-a.v||a.r.id.localeCompare(b.r.id));
+   return ranked.map(x=>x.r);
+  }
+  const countOf=typeof args.likeCount==='function'?args.likeCount:root?.BeaguSchoolLikes?.count;
+  if(typeof countOf!=='function')return [];
+  return ordered.map(r=>({r,v:countOf(r.id)}))
+   .filter(x=>Number.isSafeInteger(x.v)&&x.v>0)
+   .sort((a,b)=>b.v-a.v||a.r.id.localeCompare(b.r.id)).map(x=>x.r);
+ })();
+ addRanked('school-likes',60,'좋아요 많은 학교','전국 학교 중 좋아요 수가 많은 순서예요. 좋아요가 아직 없는 학교와 확인되지 않은 학교는 제외했어요. 좋아요 수는 학교의 좋고 나쁨을 뜻하지 않아요.',likeEntries);
  if(args.honors?.byId instanceof Map){
   const sprouts=ordered.filter(r=>{const p=args.honors.byId.get(r.id);return p?.count===0&&p?.complete===true;});
   addRanked('school-sprout',64,'새싹 학교','공개 확인된 조사 참여 기록이 아직 없는 새싹 학교예요. 우리 학교의 이야기를 시작해 보세요.',sprouts);
  }
+ // Establishment shelves (설립유형 카드). Directory rows already carry
+ // establishment (public-compare-school-directory-v1.json row[4], parsed by
+ // personal-discovery directoryIndex; unknown/null becomes ''). 공립 is the
+ // overwhelming majority of the directory, so a 공립 shelf would duplicate
+ // every other row; instead the 사립·국립 shelves carry the full
+ // 공립·사립·국립 composition in their description, counted from the whole
+ // directory (not from the visited-excluded recommendation pool). Unknown
+ // establishment (재외한국학교 등) is excluded, never guessed. Counts are
+ // computed at plan time so copy cannot drift from the shipped directory.
+ const establishmentCounts={공립:0,사립:0,국립:0};
+ for(const s of directory.values())if(s.establishment in establishmentCounts)establishmentCounts[s.establishment]++;
+ const directoryTotal=directory.size;
+ const establishmentNote='설립유형은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않으며, 설립구분이 확인되지 않은 학교는 제외했어요.';
+ addRanked('school-private',66,'사립 초등학교 둘러보기',
+  '공개 학교명부 '+directoryTotal.toLocaleString('ko-KR')+'개교 중 사립은 '+establishmentCounts.사립.toLocaleString('ko-KR')+'개교예요(공립 '+establishmentCounts.공립.toLocaleString('ko-KR')+'개교·국립 '+establishmentCounts.국립.toLocaleString('ko-KR')+'개교). '+establishmentNote,
+  ordered.filter(r=>r.establishment==='사립'));
+ addRanked('school-national',68,'국립 초등학교 둘러보기',
+  '공개 학교명부 '+directoryTotal.toLocaleString('ko-KR')+'개교 중 국립은 '+establishmentCounts.국립.toLocaleString('ko-KR')+'개교로, 주로 대학 부설 초등학교예요(공립 '+establishmentCounts.공립.toLocaleString('ko-KR')+'개교·사립 '+establishmentCounts.사립.toLocaleString('ko-KR')+'개교). '+establishmentNote,
+  ordered.filter(r=>r.establishment==='국립'));
  if(args.honors&&root?.BeaguHonorCore)topics.push(...root.BeaguHonorCore.honorTopics(ordered,args.honors,core.hash(seed)));
  SCHOOL_PROVINCES.forEach((region,i)=>topics.push({id:'school-province-'+i,order:140+i*10,title:region+'의 학교 둘러보기',description:region+'의 공개 학교명부에서 새로운 학교를 이어서 살펴보세요.',entries:ordered.filter(r=>r.region===region)}));
  return topics.filter(t=>t.order<=40||t.entries.length);

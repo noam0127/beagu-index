@@ -97,8 +97,33 @@ assert.match(topic('school-male-high').description,/구성을 확인/);
 assert.match(topic('school-second-high').description,/기피학교 분류가 아니며/);
 assert.match(topic('school-second-high').description,/전보 선호를 측정한 값이 아니/);
 assert.deepEqual(topic('school-likes').entries.map(r=>r.id),
- [records[5][0],records[3][0],records[7][0]],'likes shelf keeps only known counts, descending');
-assert.ok(!t34.some(t=>t.id==='school-views'),'views shelf is removed; likes shelf stays');
+ [records[5][0],records[3][0]],'likes shelf keeps only known positive counts, descending; zero excluded');
+assert.ok(!t34.some(t=>t.id==='school-views'),'views shelf stays removed (v2.00.38) even when viewCount is supplied');
+// Server national ranking wins over the partial card-count cache, is
+// defensively re-sorted, and a confirmed empty ranking does not fall back.
+const ranked=topics34(1,history,{likeRanking:[{id:records[3][0],likes:4},{id:records[5][0],likes:40},{id:records[7][0],likes:0},{id:records[3][0],likes:99},{id:'ZZZZZZZ',likes:50}]});
+assert.deepEqual(byId(ranked,'school-likes').entries.map(r=>r.id),
+ [records[5][0],records[3][0]],'server like ranking order, dedupe, zero and unknown ids excluded');
+assert.match(byId(ranked,'school-likes').description,/전국 학교 중 좋아요 수가 많은 순서/);
+assert.ok(!topics34(1,history,{likeRanking:[]}).some(t=>t.id==='school-likes'),
+ 'confirmed empty like ranking yields no shelf and no stale-cache fallback');
+// Establishment shelves: 사립·국립 only (공립 would duplicate every row),
+// unknown establishment excluded, composition counted from the directory.
+assert.ok(!t34.some(t=>t.id==='school-private'||t.id==='school-national'),
+ 'no establishment shelf when the directory has none of that type');
+const estRecords=records.map((r,i)=>[...r.slice(0,4),i<3?'사립':i<5?'국립':i===5?null:'공립']);
+const estDirectory=core.directoryIndex({schema_version:2,source:'public.schools',generated_at:'2026-12-14T00:00:00Z',count:estRecords.length,rows:estRecords});
+const estArgs={directory:estDirectory,basics:basics2,historyIndex:history2,history,level:0,seed};
+const estTopics=schoolTopics({...estArgs,rows:core.rankSchools(estArgs)},core);
+const privateShelf=byId(estTopics,'school-private'),nationalShelf=byId(estTopics,'school-national');
+assert.deepEqual(privateShelf.entries.map(r=>r.id).sort(),[records[1][0],records[2][0]].sort(),
+ 'private shelf lists 사립 schools except the visited one');
+assert.deepEqual(nationalShelf.entries.map(r=>r.id).sort(),[records[3][0],records[4][0]].sort(),
+ 'national shelf lists 국립 schools; unknown establishment excluded');
+assert.ok(!estTopics.some(t=>t.id==='school-public'),'no 공립 shelf');
+assert.match(privateShelf.description,/64개교 중 사립은 3개교예요\(공립 58개교·국립 2개교\)/);
+assert.match(nationalShelf.description,/주로 대학 부설/);
+assert.match(privateShelf.description,/좋고 나쁨이나 전보 선호를 뜻하지 않으며/);
 assert.deepEqual(topic('school-sprout').entries.map(r=>r.id).sort(),
  [records[8][0],records[11][0]].sort(),'sprout shelf requires count 0 and a complete record');
 const hearted=topics34(1,history,{likedIds:[records[1][0]]});
