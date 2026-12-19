@@ -1,4 +1,5 @@
 'use strict';
+// Fixture directory is 576 schools / 72 offices so refresh unseen-pool assertions have enough regions.
 // Real home producers, compact renderer, public-mean reader and like controls.
 // All data and API traffic is intercepted with explicit synthetic fixtures.
 const assert=require('node:assert/strict');
