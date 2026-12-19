@@ -152,6 +152,14 @@ module.exports=async function regionFeedBrowser(browser){
    await query.press('ArrowDown');await query.press('Enter');assert.equal(await query.inputValue(),'강원');assert.equal(await feed.locator('[data-region-suggestions]').isVisible(),false);
    await query.fill('강원');assert.equal(await chips.nth(1).getAttribute('aria-pressed'),'true');assert.deepEqual(await grid.locator('.region-feed-card-title').allTextContents(),['강원 전체']);
    await grid.locator('.region-feed-card-title').click();
+   // v2.00.52: province detail gains the affiliated-offices tab and a
+   // breadcrumb; its schools use the same aggregate list as national.
+   assert.deepEqual(await page.locator('.region-detail-tabs [role="tab"]').allTextContents(),['소속학교','소속 교육지원청','지역분석']);
+   assert.match(await page.locator('.region-detail-breadcrumb').innerText(),/대한민국[\s\S]*강원교육청/);
+   assert.match(await page.locator('.region-detail-aggregate').innerText(),/전체 6개교/,'province affiliated schools are scoped to the province');
+   await page.locator('[data-region-tab="offices"]').click();
+   assert.equal(await page.locator('.region-detail-office-card').count(),1);
+   assert.match(await page.locator('.region-detail-office-card').innerText(),/강원특별자치도강릉교육지원청[\s\S]*소속 6개교/);
    await page.locator('[data-region-tab="analysis"]').click();
    await checkHistory();
    await page.goBack();await grid.locator('.region-feed-card').first().waitFor({state:'visible'});
@@ -169,12 +177,18 @@ module.exports=async function regionFeedBrowser(browser){
    assert.equal(await page.locator('.region-detail-header .region-feed-motto').count(),0,'office detail has analysis but no provincial slogan');
    assert.equal(await page.locator('#regionPanel #beaguEducationMotto:visible').count(),0,'no duplicate lower motto');
    assert.doesNotMatch(await page.locator('.region-detail-header').innerText(),/2026 평균 배구지수|집계 준비 중/);
-   try{await page.waitForFunction(()=>document.getElementById('results').textContent.includes('강릉교육지원청'));}catch(error){
-     const diagnostic=await page.evaluate(()=>({hash:location.hash,view:document.documentElement.dataset.regionFeedView,region:document.getElementById('regionSelect').value,office:document.getElementById('officeSelect').value,officeDisabled:document.getElementById('officeSelect').disabled,results:document.getElementById('results').textContent,events:window.fixtureRegionEvents.slice(-12)}));
+   // v2.00.52: office detail no longer drives the legacy #results list
+   // through selectRegion; affiliated schools render in the aggregate
+   // list with the shared sort controls, scoped to this office.
+   try{await page.waitForFunction(()=>document.querySelectorAll('.region-detail-aggregate .region-detail-school-list > *').length===6);}catch(error){
+     const diagnostic=await page.evaluate(()=>({hash:location.hash,view:document.documentElement.dataset.regionFeedView,tab:document.documentElement.dataset.regionDetailTab,aggregate:document.querySelector('.region-detail-aggregate')?.textContent,results:document.getElementById('results').textContent,events:window.fixtureRegionEvents.slice(-12)}));
      throw new Error('region detail school fixture failed width='+width+' tier='+tier+' '+JSON.stringify(diagnostic)+' pageErrors='+JSON.stringify(errors),{cause:error});
     }
-    assert.equal(await page.locator('#regionSelect').inputValue(),'강원');
-    assert.equal(await page.locator('#officeSelect').inputValue(),officeNames[1]);
+    assert.match(await page.locator('.region-detail-aggregate').innerText(),/전체 6개교/,'office affiliated schools are scoped to the office');
+    assert.match(await page.locator('.region-detail-breadcrumb').innerText(),/대한민국[\s\S]*강원교육청[\s\S]*강원특별자치도강릉교육지원청/,'breadcrumb links national and province above the office');
+    assert.equal(await page.locator('#results').isVisible(),false,'legacy external school list stays hidden in office detail');
+    assert.equal(await page.locator('#regionSelect').inputValue(),'','legacy region select is not driven by office detail');
+    assert.equal(await page.locator('#officeSelect').inputValue(),'','legacy office select is not driven by office detail');
     const detailKey='강원'+String.fromCharCode(31)+officeNames[1];
     const recentIds=await page.evaluate(()=>BeaguRecentViews.read().rows.map(x=>x.id));assert.equal(recentIds.length,3);assert.ok(recentIds.includes('강원'+String.fromCharCode(31)));assert.ok(recentIds.includes(detailKey),'actual education office detail recorded');
    const tabs=page.locator('.region-detail-tabs [role="tab"]');
@@ -183,10 +197,10 @@ module.exports=async function regionFeedBrowser(browser){
    assert.deepEqual(await tabs.allTextContents(),['소속학교','지역분석']);
    assert.equal(await tabs.first().getAttribute('aria-selected'),'true');
    assert.equal(await page.locator('.region-detail-tail').isVisible(),true,'recommendations follow the school list');
-   assert.equal(await page.locator('#results').isVisible(),true);
+   assert.equal(await page.locator('.region-detail-aggregate').isVisible(),true,'affiliated-school aggregate list is the schools tab');
    assert.equal(await page.locator('.region-detail-header .region-feed-strength-text').innerText(),require('../js/region-strengths-177-v1.js').lookup('강원','강릉').text);
    assert.equal(await page.locator('#regionPanel .field-group').first().isVisible(),false);
-   await tabs.nth(1).click();assert.equal(await page.locator('#results').isVisible(),false);assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');
+   await tabs.nth(1).click();assert.equal(await page.locator('.region-detail-aggregate').isVisible(),false);assert.equal(await page.locator('#results').isVisible(),false);assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');
    assert.ok(await stableDetail(),'analysis switch leaves card, rail and motto mounted');
    await checkHistory();
    const analysis=page.locator('.region-analysis-grid');
@@ -200,7 +214,7 @@ module.exports=async function regionFeedBrowser(browser){
     assert.ok(await analysis.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
    }
    assert.ok(await page.locator('.region-detail-tail').evaluate(el=>el.lastElementChild.classList.contains('region-detail-similar-content')),'recommendation cards follow analysis');
-   await tabs.nth(1).press('Home');assert.equal(await tabs.first().getAttribute('aria-selected'),'true');assert.equal(await page.locator('#results').isVisible(),true);assert.equal(await page.locator('.region-detail-tail').isVisible(),true);
+   await tabs.nth(1).press('Home');assert.equal(await tabs.first().getAttribute('aria-selected'),'true');assert.equal(await page.locator('.region-detail-aggregate').isVisible(),true);assert.equal(await page.locator('.region-detail-tail').isVisible(),true);
    assert.ok(await stableDetail(),'school tab restore leaves card mounted');
    assert.ok(await stableDetail(),'bottom recommendations leave card mounted');assert.equal(await analysis.count(),0);assert.equal(await page.locator('.region-detail-similar-button').count(),0);
    if(tier){
@@ -212,9 +226,9 @@ module.exports=async function regionFeedBrowser(browser){
      const ids=[...el.children].map(c=>c.dataset.regionId);return new Set(ids).size===ids.length&&!ids.includes(new URLSearchParams(location.hash.slice(1)).get('region-detail'));
     }),'no duplicate or self region in the feed');
     await page.evaluate(key=>BeaguRecentViews.remove('region',key),detailKey);
-    const immediateDetail=await page.evaluate(()=>{window.fixtureTier=0;window.fixtureExpiry='2000-01-01T00:00:00Z';localStorage.removeItem('beagu-level-session-v1');window.dispatchEvent(new Event('beagu:participation-logged-out'));return {view:document.documentElement.dataset.regionFeedView,schoolsVisible:!!document.getElementById('results').getClientRects().length,header:document.querySelector('.region-detail-header').textContent,tail:document.querySelector('.region-detail-tail').textContent};});
+    const immediateDetail=await page.evaluate(()=>{window.fixtureTier=0;window.fixtureExpiry='2000-01-01T00:00:00Z';localStorage.removeItem('beagu-level-session-v1');window.dispatchEvent(new Event('beagu:participation-logged-out'));return {view:document.documentElement.dataset.regionFeedView,schoolsVisible:!!document.querySelector('.region-detail-aggregate').getClientRects().length,header:document.querySelector('.region-detail-header').textContent,tail:document.querySelector('.region-detail-tail').textContent};});
     assert.equal(immediateDetail.view,'loading','detail invalidation sets loading before async refresh');
-    assert.equal(immediateDetail.schoolsVisible,false,'old external school list hidden immediately');
+    assert.equal(immediateDetail.schoolsVisible,false,'old affiliated-school list hidden immediately');
     assert.doesNotMatch(immediateDetail.header+immediateDetail.tail,/(?:40|42)(?:\.0)?%/,'old protected score removed immediately');
     await page.locator('.region-detail-tail').getByText('Lv.1부터 닮은 지역 추천을 볼 수 있어요.').waitFor({state:'visible'});
     assert.equal(await page.locator('.region-detail-similar-grid').count(),0);assert.equal(await page.locator('.region-analysis-grid').count(),0,'analysis removed after logout');assert.match(await page.locator('.region-detail-header').innerText(),/Lv\.1부터/);

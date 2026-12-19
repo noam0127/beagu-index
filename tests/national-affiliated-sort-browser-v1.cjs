@@ -175,12 +175,17 @@ module.exports=async function nationalAffiliatedSortBrowser(browser){
     await page.evaluate(()=>{fixtureHold=false;});await page.locator('[data-region-tab="schools"]').click();await waitFirst(page,id(44));
     assert.equal(await tail.locator('.region-detail-similar-content').isVisible(),true);
 
-    // Navigation to an ordinary office must retain its existing bottom feed.
+    // Navigation to an ordinary office must retain its existing bottom
+    // feed. v2.00.52: the office schools tab uses the same aggregate
+    // list, scoped to the office, instead of hiding it for #results.
     const routePending=await deferSort(page,'view_count');
     await navigateRegion(page,target);await page.locator('.region-detail-similar-grid .region-feed-card').first().waitFor({state:'visible'});
     const routedText=await aggregate.textContent(),peerIds=await page.locator('.region-detail-similar-grid .region-feed-card').evaluateAll(es=>es.map(e=>e.dataset.regionId));
     assert.equal(peerIds.length,5);assert.equal(new Set(peerIds).size,5);assert.ok(!peerIds.includes(target));
-    await resolvePending(page,routePending);assert.equal(await aggregate.textContent(),routedText);assert.equal(await aggregate.isVisible(),false);
+    assert.equal(await aggregate.isVisible(),true,'office affiliated-school list is visible');
+    assert.match(routedText,/전체 8개교/,'office list is scoped to its eight schools');
+    assert.deepEqual(await schools(page),Array.from({length:8},(_,i)=>id(i)),'office list contains only its schools in name order');
+    await resolvePending(page,routePending);assert.equal(await aggregate.textContent(),routedText);assert.equal(await aggregate.isVisible(),true);
     assert.deepEqual(await page.locator('.region-detail-similar-grid .region-feed-card').evaluateAll(es=>es.map(e=>e.dataset.regionId)),peerIds,'national delayed response leaves region recommendations intact');
     await page.evaluate(()=>{fixtureHold=false;});await navigateRegion(page,'national');await waitFirst(page,id(0));
     assert.equal(await select.inputValue(),'school_name','entering a different detail resets its ranking');
