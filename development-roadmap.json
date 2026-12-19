@@ -6506,6 +6506,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 290,
+      "version": "v2.00.48",
+      "name": "나눠 보는 코트",
+      "scope": "나눠 보는 코트 · 홈 주제 행을 다듬습니다. 「좋아요 많은 학교」는 이 기기에서 이미 본 카드의 좋아요 캐시만으로 정렬해 첫 로드에서는 조용히 사라지던 문제를 고쳐, 공개 전국 좋아요 순위 상위 학교를 많은 순서로 보여주고 좋아요가 아직 없는 학교와 확인되지 않은 학교는 제외합니다. 조회수 주제는 v2.00.38 삭제 지시대로 되살리지 않습니다. 「사립 초등학교 둘러보기」와 「국립 초등학교 둘러보기」 주제 행을 더해 공개 학교명부의 공립·사립·국립 구성을 설명에 함께 적고, 설립구분이 확인되지 않은 학교는 제외합니다. 설립유형과 좋아요 수는 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않습니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "topic-shelves",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/topic-shelves-v20048-20261219",
+      "baseline_sha": "e1f7b9b612ce56f24cf3777f4d34dd3757e61362",
+      "dependencies": [
+        "v2.00.47"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

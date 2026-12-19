@@ -24,6 +24,29 @@ function recommendationOrder(rows){
  }
  return discovery?.orderRecommendations?.('school',out)||out;
 }
+// Server national like ranking for the desktop '좋아요 많은 학교' shelf.
+ // Public aggregate (like_count is tier 0), so no session is sent. Bounded by
+ // a short timeout and a 5-minute cache; any failure resolves null so the
+ // planner may fall back to already-confirmed card counts and the feed is
+ // never blocked by this shelf. No view-count ranking is fetched: the views
+ // topic was removed in v2.00.38 (see beagu-home-topic-rows-v1.js).
+function fetchLikeRanking(){
+ if(likeRankingCache&&Date.now()-likeRankingAt<300000)return Promise.resolve(likeRankingCache);
+ if(likeRankingFlight)return likeRankingFlight;
+ const search=root.BeaguSchoolLikes?.search;
+ if(typeof search!=='function')return Promise.resolve(null);
+ likeRankingFlight=(async()=>{try{
+  const response=await Promise.race([
+   Promise.resolve(search({scope:'national',sort:'like_count',direction:'desc',page:0,summary:false})),
+   new Promise((_,reject)=>setTimeout(()=>reject(Error('LIKE_RANK_TIMEOUT')),2500))]);
+  if(!response||response.scope!=='national'||response.sort!=='like_count'||response.direction!=='desc'||response.page!==0||!Array.isArray(response.schools)||response.schools.length>20)throw Error('INVALID_LIKE_RANK');
+  const ranking=response.schools.map(x=>({id:x?.id,likes:x?.value}));
+  if(ranking.some(x=>typeof x.id!=='string'||!/^[A-Z0-9]{7}$/.test(x.id)||!Number.isSafeInteger(x.likes)||x.likes<0))throw Error('INVALID_LIKE_RANK');
+  likeRankingCache=ranking;likeRankingAt=Date.now();
+  return ranking;
+ }catch{return null;}finally{likeRankingFlight=null;}})();
+ return likeRankingFlight;
+}
 const finite=(n,max=100)=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=max;
 const node=(tag,cls,value)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=String(value);return n;};
 const fmt=(n,max=100000)=>finite(n,max)?n.toLocaleString('ko-KR',{maximumFractionDigits:1}):'자료 없음';
@@ -31,6 +54,7 @@ const visible=()=>!doc.hidden&&doc.documentElement.dataset.unifiedSchoolFeed!=='
 const token=()=>{try{const t=localStorage.getItem('beagu-level-session-v1');return /^[a-f0-9]{64}$/.test(t||'')?t:'';}catch{return '';}};
 let serial=0,rows=[],filtered=[],cursor=0,filter='all',level=0,activeToken='',observedToken='',busy=false,assetPromise=null,controller=null,seen=new Set(),currentInput=null,io=null,observeFrame=null,lastBadge=null;
 let paintSerial=0,batchController=null,batchTail=Promise.resolve(),queued=0,activeEdition=null,publicHistoryRead=null,publicHistory=null,protectedNotice='';
+let likeRankingCache=null,likeRankingAt=0,likeRankingFlight=null;
 const json=async url=>{const r=await fetch(url,{cache:'default'});if(!r.ok)throw Error('DATA');return r.json();};
 function assets(){if(!assetPromise)assetPromise=Promise.all([(root.BeaguUnifiedDiscovery?root.BeaguUnifiedDiscovery.directory().then(x=>x.directory):json('data/public-compare-school-directory-v1.json?v=20261122-directory1').then(core.directoryIndex)),root.BeaguPublicSchoolBasics2026.index().catch(()=>new Map()),json('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(d=>root.BeaguPublic.buildIndex(d)).catch(()=>new Map())]).catch(e=>{assetPromise=null;throw e;});return assetPromise;}
 function selectedRows(){return filter==='all'?rows:rows.filter(r=>filter==='explore'?r.reason==='다른 학교·지역도 둘러보기'||r.score===0:filter==='region'?r.reason==='관심 지역의 학교':filter==='size'?r.reason.includes('규모'):filter==='culture'?r.reason.includes('배구지수')||r.reason.includes('응답 유형')||r.reason.includes('현재 지수')||r.reason.includes('응답 경향'):r.reason.includes('이름'));}
@@ -235,7 +259,9 @@ function publishTopicRows(){
    for(const row of plan.entries.slice(0,4))reserved.set(row.id,plan.id);
   else plan.entries=[];
  }
- const pools=new Map(plans.map(p=>[p.id,{entries:recommendationOrder(p.entries).filter(r=>!reserved.has(r.id)||reserved.get(r.id)===p.id),cursor:0}]));
+ // The likes shelf is an explicit ranking: recommendationOrder's quiet
+ // like tie-break must not permute it (its cache may be stale or partial).
+ const pools=new Map(plans.map(p=>[p.id,{entries:(p.id==='school-likes'?p.entries:recommendationOrder(p.entries)).filter(r=>!reserved.has(r.id)||reserved.get(r.id)===p.id),cursor:0}]));
  const generation=serial,painting=paintSerial,signed=activeToken;
  const remaining=p=>p.entries.slice(p.cursor).filter(r=>!seen.has(r.id)).length;
  shelves.publish('school',{
@@ -306,7 +332,7 @@ async function protectedMatches(h,directory,basics,historyIndex,t,signal){
 }
 async function refresh(){clearProtected();const seq=serial;host.hidden=!visible();if(host.hidden)return;const ctl=new AbortController();controller=ctl;busy=true;status.textContent='추천을 준비하고 있어요…';const deadline=setTimeout(()=>{if(seq===serial&&busy){ctl.abort();busy=false;status.textContent='추천 조회 시간이 길어졌어요. 다시 시도해 주세요.';more.hidden=false;more.textContent='다시 불러오기';root.BeaguHomeTopicRows?.fail('school',status.textContent,()=>void refresh());}},20000);
  try{
-  const h=history.read(),t=token();observedToken=t;const [directory,basics,historyIndex]=await assets();if(seq!==serial||ctl.signal.aborted||!visible())return;
+  const h=history.read(),t=token();observedToken=t;const likeRankingPromise=fetchLikeRanking();const [directory,basics,historyIndex]=await assets();if(seq!==serial||ctl.signal.aborted||!visible())return;
   const honors=root.BeaguHonorUI?.recommendationIndex?.(directory).catch(()=>null);
   let lv=await verified(t,ctl.signal);if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
   let protectedRows=lv===2?await protectedMatches(h,directory,basics,historyIndex,t,ctl.signal):{matches:new Map(),edition:null};if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
@@ -316,7 +342,8 @@ async function refresh(){clearProtected();const seq=serial;host.hidden=!visible(
   const awardIndex=await honors;
   if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
   level=lv;activeToken=lv?t:'';activeEdition=lv===2?protectedRows.edition:null;
-  currentInput={directory,basics,historyIndex,honors:awardIndex};const args={directory,basics,historyIndex,history:h,level,seed:recommendationSeed(),protectedMatches:protectedRows.matches};
+  const likeRanking=await likeRankingPromise;if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
+  currentInput={directory,basics,historyIndex,honors:awardIndex,likeRanking};const args={directory,basics,historyIndex,history:h,level,seed:recommendationSeed(),protectedMatches:protectedRows.matches};
   rows=core.rankSchools(args);
   intro.textContent=h.paused?'개인화를 중지했어요.':h.schools.length||h.regions.length?'최근에 둘러본 곳과 닮은 곳을 추천해요.':'학교나 지역을 둘러보면 추천이 더 가까워져요.';
   pause.textContent=h.paused?'개인화 시작':'개인화 중지';setFilters();busy=false;resetCards();return true;

@@ -1,4 +1,5 @@
 'use strict';
+// Fixture directory is 576 schools / 72 offices so refresh unseen-pool assertions have enough regions.
 // Real home producers, compact renderer, public-mean reader and like controls.
 // All data and API traffic is intercepted with explicit synthetic fixtures.
 const assert=require('node:assert/strict');
@@ -11,11 +12,11 @@ const output=process.env.BEAGU_COMPACT_CAPTURE_DIR||path.join(root,'artifacts/co
 const scripts=['js/beagu-communication-court-v11406.js','js/personal-discovery-v1.js','js/school-search-card-v1.js','js/school-likes-v1.js','js/school-view-counts-v1.js','js/unified-discovery-v1.js','js/beagu-pocket-court-v2.js','js/beagu-home-navigation-v1.js','js/beagu-home-topic-rows-v1.js','js/beagu-mixed-home-feed-v1.js','js/home-feed-percentile-mean-v1.js','js/beagu-home-feed-card-v1.js','js/personal-discovery-ui-v1.js','js/region-personal-feed-v1.js'];
 const provinces=['부산','강원','충북','경북','경기','전남'],prefixes=['부산광역시','강원특별자치도','충청북도','경상북도','경기도','전라남도'];
 const schoolNames=['해솔','가온','늘봄','푸른','한빛','다솜','누리','새봄','솔빛','별숲','맑은','다온'],officeNames=['동부','서부','남부','북부','중앙','해솔'];
-const rows=Array.from({length:288},(_,i)=>{const office=Math.floor(i/8),province=Math.floor(office/6);return [String(7100000+i),'예시'+schoolNames[i%schoolNames.length]+(Math.floor(i/12)+1)+'초등학교',provinces[province],prefixes[province]+'예시'+officeNames[office%6]+'교육지원청','공립'];});
+const rows=Array.from({length:576},(_,i)=>{const office=Math.floor(i/8),province=Math.floor(office/6)%6;return [String(7100000+i),'예시'+schoolNames[i%schoolNames.length]+(Math.floor(i/12)+1)+'초등학교',provinces[province],prefixes[province]+'예시'+officeNames[office%6]+(Math.floor(office/36)+1)+'교육지원청','공립'];});
 const directory={schema_version:2,source:'public.schools',generated_at:'2026-12-15T00:00:00Z',count:rows.length,rows};
 const historyData={updated:'2026-12-15',rows:rows.map((r,i)=>({school_id:r[0],percentiles:[(i*19)%101,(i*19)%101,(i*19)%101]}))};
 const numberOf=id=>[...id].reduce((n,c)=>(n*31+c.charCodeAt(0))%10000,0);
-function meanRow(id,school){return id==='7999999'?{id,mean:null,years:[],schoolCount:0,status:'missing'}:{id,mean:id==='7999998'?0:Math.round((35+numberOf(id)%600/10)*10)/10,years:[2023,2024,2025,2026],schoolCount:school?1:id==='national'?288:id.endsWith('\u001f')?48:8,status:'ready'};}
+function meanRow(id,school){return id==='7999999'?{id,mean:null,years:[],schoolCount:0,status:'missing'}:{id,mean:id==='7999998'?0:Math.round((35+numberOf(id)%600/10)*10)/10,years:[2023,2024,2025,2026],schoolCount:school?1:id==='national'?576:id.endsWith('\u001f')?48:8,status:'ready'};}
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const identities=page=>page.evaluate(()=>Object.fromEntries(['school','region'].map(source=>[source,[...document.querySelectorAll('#beaguUnifiedCards [data-unified-source="'+source+'"]')].map(c=>source==='school'?c.dataset.schoolId:c.dataset.regionId)])));
 const means=page=>page.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#beaguUnifiedCards [data-feed-compact="1"]')].map(c=>[c.dataset.feedKind+':'+(c.dataset.schoolId||c.dataset.regionId),{value:c.querySelector('.beagu-feed-mean-value').textContent,years:c.querySelector('[data-feed-mean]').dataset.meanYears}])));
@@ -48,6 +49,7 @@ async function fixture(browser,{tier=1,width=1440,height=1100,meanFailure=false}
    if(body.action==='public_home_feed_means')return meanFailure?route.fulfill({status:503,json:{error:'HOME_FEED_MEANS_UNAVAILABLE'}}):route.fulfill({json:{schema:1,period:[2023,2026],method:'available-year-mean-then-school-mean',schools:body.schoolIds.map(id=>meanRow(id,true)),regions:body.regionIds.map(id=>meanRow(id,false))}});
    if(body.action==='school_like_state'||body.action==='school_like_set'){if(body.action==='school_like_set')likedSchools[body.liked?'add':'delete'](body.schoolId);const ids=body.schoolIds||[body.schoolId];return route.fulfill({json:{day:'2026-12-15',canLike:tier>=1,schools:ids.map(id=>({school_id:id,likes:12+numberOf(id)%87+(likedSchools.has(id)?1:0),liked:likedSchools.has(id)}))}});}
    if(body.action==='region_engagement_state'||body.action==='region_heart_set'){if(body.action==='region_heart_set')likedRegions[body.liked?'add':'delete'](body.regionId);const ids=body.regionIds||[body.regionId];return route.fulfill({json:{day:'2026-12-15',canLike:tier>=1,regions:ids.map(id=>({region_id:id,likes:8+numberOf(id)%80+(likedRegions.has(id)?1:0),views:100+numberOf(id),liked:likedRegions.has(id)}))}});}
+   if(body.action==='public_school_like_search')return route.fulfill({json:{scope:'national',sort:'like_count',direction:'desc',page:0,total:20,valid:20,schools:rows.slice(1,21).map((r,i)=>({id:r[0],name:r[1],region:r[2],office:r[3],value:100-i}))}});
    if(body.action==='similar-pattern')return route.fulfill({json:{status:'ready',level:2,year:2026,schoolId:body.schoolId,scope:'bounded_shortlist',matches:[]}});
    unexpected.push(body.action);return route.fulfill({status:500,json:{error:'unexpected'}});
   }
@@ -163,6 +165,10 @@ async function run(){
      }
     }
     assert.equal(f.requests.filter(r=>r.asset==='directory').length,1);assert.deepEqual(f.errors,[]);assert.deepEqual(f.unexpected,[]);
+    const likeSearch=f.requests.filter(r=>r.body?.action==='public_school_like_search');
+    assert.equal(likeSearch.length,1,'national like ranking is fetched once and cached across refreshes');
+    assert.deepEqual({scope:likeSearch[0].body.scope,sort:likeSearch[0].body.sort,direction:likeSearch[0].body.direction,page:likeSearch[0].body.page,summary:likeSearch[0].body.summary},{scope:'national',sort:'like_count',direction:'desc',page:0,summary:false});
+    assert.equal(likeSearch[0].headers['x-beagu-session'],undefined,'like ranking is a public aggregate without a session');
    }catch(e){await capture(page,'compact-failure-lv'+tier+'.png');throw e;}finally{await f.context.close();}
   }
   let shared=0;for(const key of Object.keys(levelResults[0]))if(levelResults.every(r=>r[key])){shared++;assert.deepEqual(levelResults[0][key],levelResults[1][key]);assert.deepEqual(levelResults[0][key],levelResults[2][key]);}assert.ok(shared>=8,'enough identical school/region identities compared at Lv.0/1/2');
