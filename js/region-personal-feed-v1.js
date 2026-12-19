@@ -785,6 +785,10 @@ function schoolCardEntry(school,value,def){
  }
  const a=node('a','region-detail-school',school.name);a.href='school-report.html?school_id='+encodeURIComponent(school.id);
  const entry=node('div','');entry.dataset.schoolId=school.id;entry.append(a,node('small','',school.region+(school.office?' · '+school.office:'')));
+ // Degraded fallback (canonical card script absent) keeps the sort value
+ // visible, matching the badge on the canonical card.
+ if(def[0]==='address')entry.append(node('small','',value??'주소 미확인'));
+ else if(def[4]!==null)entry.append(node('strong','region-aggregate-rank-value',value===null||value===undefined?'자료 없음':def[0]==='promotion_designation'?'가산점 확인':def[0]==='housing_price_won'&&canonical?.formatHousingPrice?canonical.formatHousingPrice(value):fmt(value,def[4])+def[3]));
  return entry;
 }
 function addSchoolHearts(items){

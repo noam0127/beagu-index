@@ -52,7 +52,7 @@ if(mergedDiscovery){
 }else check(ui.includes('배구지수가 발견한 지역의 특징')&&ui.includes('BeaguRegionStrengths177?.lookup')&&!ui.includes('BeaguRegionalStories?.headline'),'vetted office-only strength connected without legacy province headlines');
 check(ui.includes(mergedDiscovery?"['office','교육지원청'],['province','교육청'],['national',NATIONAL_NAME]":"['office','교육지원청'],['province','교육청'],['national','전국']"),'only three scope tags');
 if(mergedDiscovery){check(q.profiles.get(M.NATIONAL).name==='대한민국','national identity renamed without changing key');for(const alias of ['전국','전국 평균','대한민국','대한민국 평균'])check(M.filtered(q.ordered,'national',alias).length===1&&M.queryScope(alias,'office')==='national','national alias '+alias);}
-check(ui.includes("node('h2','region-detail-schools-label','소속 학교')")&&ui.includes("sim.setAttribute('aria-label','연관 학교·지역')")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
+check(ui.includes("node('h2','region-detail-schools-label',detailTab==='offices'?'소속 교육지원청':'소속 학교')")&&ui.includes("sim.setAttribute('aria-label','연관 학교·지역')")&&ui.includes("section('지역분석',2)"),'ordered tiered detail');
 check(ui.includes("const peers=similar(data.profiles,r,level,data.profiles.size)")&&ui.includes('analysisRows(data.profiles,r,level)'),'all comparable regions and real analysis');
 check(M.analysisRows(q.profiles,anchor,0).length===0&&M.analysisRows(q.profiles,anchor,1).length===0,'Lv0/1 analysis locked');
 check(M.analysisRows(q.profiles,anchor,2).find(x=>x.key==='history').selected===null,'a ranking value cannot substitute for the cumulative score');
@@ -154,7 +154,7 @@ console.log('PASS synchronous detail invalidation: '+n+' total assertions');
 check(!/similarOpen|region-detail-similar-button|과 비슷한 곳/.test(ui),'no duplicate similar toggle');
 const directSimilar=ui.slice(ui.indexOf('function renderSimilarFeed('),ui.indexOf('function detailRail('));
 check(directSimilar.includes('list.append(card(p.region))')&&!directSimilar.includes('p.reason'),'bottom recommendations reuse normal cards without repeated explanations');
-check(ui.includes("const detailTabs=[['schools','소속학교'],['analysis','지역분석']]")&&!ui.includes("detailTab==='similar'"),'similar recommendations are always below detail, not a separate tab');
+check(ui.includes("?[['schools','소속학교'],['offices','소속 교육지원청'],['analysis','지역분석']]")&&ui.includes(":[['schools','소속학교'],['analysis','지역분석']]")&&ui.includes('const detailTabs=detailTabsFor(r);')&&!ui.includes("detailTab==='similar'"),'province detail adds affiliated offices tab; similar recommendations are always below detail, not a separate tab');
 for(const file of ['search.html','search-lv1.html']){const html=read(file);check(html.includes('data-region-removed-survey hidden')&&html.includes('data-region-compact-heading')&&!html.includes('우리 지역의 학교를 살펴보고'),'crossed-out top blocks removed from visual flow '+file);}
 check(css.includes('[data-region-removed-survey]{display:none!important}')&&css.includes('clip-path:inset(50%)!important'),'old top blocks have no visible space');
 console.log('PASS compact regional search and direct similar cards: '+n+' total assertions');

@@ -109,7 +109,7 @@ module.exports=async function nationalAffiliatedSortBrowser(browser){
     await select.focus();await select.selectOption('student_count');await waitFirst(page,id(44));
     assert.match(await page.locator('.region-detail-page').textContent(),/1\s*\/\s*3/,'criterion changes restart at page one');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'beaguAggregateSort','criterion change retains keyboard focus');
-    assert.equal(await page.locator('.region-aggregate-rank-value').first().textContent(),'999명','maximum outside the original first page is globally first');
+    assert.equal(await page.locator('.region-aggregate-rank-value').first().textContent(),'999','maximum outside the original first page is globally first');
     assert.match(await count.textContent(),/44개교/,'null is not counted as an observed value');
     const descending=await sortedPages(page);
     assert.equal(descending.length,45);assert.equal(new Set(descending).size,45,'pagination contains every domestic school exactly once');
@@ -118,7 +118,7 @@ module.exports=async function nationalAffiliatedSortBrowser(browser){
     assert.ok(descending.indexOf(id(17))<descending.indexOf(id(18)),'tied values and school names have stable school-code order');
     await direction.focus();await direction.press('Enter');await waitFirst(page,id(41));
     assert.match(await page.locator('.region-detail-page').textContent(),/1\s*\/\s*3/,'direction change restarts at page one');
-    assert.equal(await page.locator('.region-aggregate-rank-value').first().textContent(),'0명');
+    assert.equal(await page.locator('.region-aggregate-rank-value').first().textContent(),'0');
     assert.equal(await page.evaluate(()=>document.activeElement.classList.contains('region-aggregate-direction')),true,'direction button retains keyboard focus');
     const ascending=await sortedPages(page);
     assert.equal(ascending.at(-1),id(3),'missing value is also last in ascending order');

@@ -64,9 +64,11 @@ module.exports=async function regionFeedBrowser(browser){
    await grid.locator('.region-honor-badge[data-state="ready"]').first().waitFor({state:'visible'});
    assert.equal(await grid.locator('.region-honor-badge[data-state="ready"]').count(),6,'all office cards have verified medals');
    assert.ok((await grid.locator('.region-honor-badge').evaluateAll(es=>es.every(e=>e.getAttribute('aria-label').includes('동메달')&&new URL(e.href).searchParams.get('scope')==='office'))),'50% fixture bronze and correct scope links');
-   const coverage=grid.locator('[data-region-coverage-id] .glory-fact-value');
-   await coverage.filter({hasText:/^50\.0%$/}).first().waitFor({state:'visible'});
-   assert.deepEqual(await coverage.allTextContents(),Array(6).fill('50.0%'),'all office cards use the same public participation records as their medals');
+   assert.equal(await grid.locator('[data-region-coverage-id]').count(),0,'cumulative participation slot is replaced by affiliated-school game points');
+   const gamePoints=grid.locator('[data-region-game-points] .glory-fact-value');
+   await gamePoints.filter({hasText:/^불러오기 실패$/}).first().waitFor({state:'visible'});
+   assert.deepEqual(await gamePoints.allTextContents(),Array(6).fill('불러오기 실패'),'office cards show the game-point total slot (unavailable without the RPC fixture)');
+   assert.ok((await grid.locator('[data-region-game-points] .glory-fact-label').allTextContents()).every(x=>x==='🏆 게임포인트'),'game-point label is unified on office cards');
    assert.equal(await page.evaluate(()=>fixtureHonorReads),1,'one shared public honor read for all cards');
    assert.equal(await page.evaluate(()=>BeaguRecentViews.read().rows.length),0,'browsing is not a detail visit');
    assert.equal(await feed.locator('.region-search-wordmark').innerText(),'BAEGUINDEX');
