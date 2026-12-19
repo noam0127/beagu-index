@@ -48,6 +48,7 @@ async function fixture(browser,{tier=1,width=1440,height=1100,meanFailure=false}
    if(body.action==='public_home_feed_means')return meanFailure?route.fulfill({status:503,json:{error:'HOME_FEED_MEANS_UNAVAILABLE'}}):route.fulfill({json:{schema:1,period:[2023,2026],method:'available-year-mean-then-school-mean',schools:body.schoolIds.map(id=>meanRow(id,true)),regions:body.regionIds.map(id=>meanRow(id,false))}});
    if(body.action==='school_like_state'||body.action==='school_like_set'){if(body.action==='school_like_set')likedSchools[body.liked?'add':'delete'](body.schoolId);const ids=body.schoolIds||[body.schoolId];return route.fulfill({json:{day:'2026-12-15',canLike:tier>=1,schools:ids.map(id=>({school_id:id,likes:12+numberOf(id)%87+(likedSchools.has(id)?1:0),liked:likedSchools.has(id)}))}});}
    if(body.action==='region_engagement_state'||body.action==='region_heart_set'){if(body.action==='region_heart_set')likedRegions[body.liked?'add':'delete'](body.regionId);const ids=body.regionIds||[body.regionId];return route.fulfill({json:{day:'2026-12-15',canLike:tier>=1,regions:ids.map(id=>({region_id:id,likes:8+numberOf(id)%80+(likedRegions.has(id)?1:0),views:100+numberOf(id),liked:likedRegions.has(id)}))}});}
+   if(body.action==='public_school_like_search')return route.fulfill({json:{scope:'national',sort:'like_count',direction:'desc',page:0,total:20,valid:20,schools:rows.slice(1,21).map((r,i)=>({id:r[0],name:r[1],region:r[2],office:r[3],value:100-i}))}});
    if(body.action==='similar-pattern')return route.fulfill({json:{status:'ready',level:2,year:2026,schoolId:body.schoolId,scope:'bounded_shortlist',matches:[]}});
    unexpected.push(body.action);return route.fulfill({status:500,json:{error:'unexpected'}});
   }
@@ -163,6 +164,10 @@ async function run(){
      }
     }
     assert.equal(f.requests.filter(r=>r.asset==='directory').length,1);assert.deepEqual(f.errors,[]);assert.deepEqual(f.unexpected,[]);
+    const likeSearch=f.requests.filter(r=>r.body?.action==='public_school_like_search');
+    assert.equal(likeSearch.length,1,'national like ranking is fetched once and cached across refreshes');
+    assert.deepEqual({scope:likeSearch[0].body.scope,sort:likeSearch[0].body.sort,direction:likeSearch[0].body.direction,page:likeSearch[0].body.page,summary:likeSearch[0].body.summary},{scope:'national',sort:'like_count',direction:'desc',page:0,summary:false});
+    assert.equal(likeSearch[0].headers['x-beagu-session'],undefined,'like ranking is a public aggregate without a session');
    }catch(e){await capture(page,'compact-failure-lv'+tier+'.png');throw e;}finally{await f.context.close();}
   }
   let shared=0;for(const key of Object.keys(levelResults[0]))if(levelResults.every(r=>r[key])){shared++;assert.deepEqual(levelResults[0][key],levelResults[1][key]);assert.deepEqual(levelResults[0][key],levelResults[2][key]);}assert.ok(shared>=8,'enough identical school/region identities compared at Lv.0/1/2');

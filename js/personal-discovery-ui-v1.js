@@ -30,11 +30,12 @@ function recommendationOrder(rows){
  // planner may fall back to already-confirmed card counts and the feed is
  // never blocked by this shelf. No view-count ranking is fetched: the views
  // topic was removed in v2.00.38 (see beagu-home-topic-rows-v1.js).
-async function fetchLikeRanking(){
- if(likeRankingCache&&Date.now()-likeRankingAt<300000)return likeRankingCache;
+function fetchLikeRanking(){
+ if(likeRankingCache&&Date.now()-likeRankingAt<300000)return Promise.resolve(likeRankingCache);
+ if(likeRankingFlight)return likeRankingFlight;
  const search=root.BeaguSchoolLikes?.search;
- if(typeof search!=='function')return null;
- try{
+ if(typeof search!=='function')return Promise.resolve(null);
+ likeRankingFlight=(async()=>{try{
   const response=await Promise.race([
    Promise.resolve(search({scope:'national',sort:'like_count',direction:'desc',page:0,summary:false})),
    new Promise((_,reject)=>setTimeout(()=>reject(Error('LIKE_RANK_TIMEOUT')),2500))]);
@@ -43,7 +44,8 @@ async function fetchLikeRanking(){
   if(ranking.some(x=>typeof x.id!=='string'||!/^[A-Z0-9]{7}$/.test(x.id)||!Number.isSafeInteger(x.likes)||x.likes<0))throw Error('INVALID_LIKE_RANK');
   likeRankingCache=ranking;likeRankingAt=Date.now();
   return ranking;
- }catch{return null;}
+ }catch{return null;}finally{likeRankingFlight=null;}})();
+ return likeRankingFlight;
 }
 const finite=(n,max=100)=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=max;
 const node=(tag,cls,value)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=String(value);return n;};
@@ -52,7 +54,7 @@ const visible=()=>!doc.hidden&&doc.documentElement.dataset.unifiedSchoolFeed!=='
 const token=()=>{try{const t=localStorage.getItem('beagu-level-session-v1');return /^[a-f0-9]{64}$/.test(t||'')?t:'';}catch{return '';}};
 let serial=0,rows=[],filtered=[],cursor=0,filter='all',level=0,activeToken='',observedToken='',busy=false,assetPromise=null,controller=null,seen=new Set(),currentInput=null,io=null,observeFrame=null,lastBadge=null;
 let paintSerial=0,batchController=null,batchTail=Promise.resolve(),queued=0,activeEdition=null,publicHistoryRead=null,publicHistory=null,protectedNotice='';
-let likeRankingCache=null,likeRankingAt=0;
+let likeRankingCache=null,likeRankingAt=0,likeRankingFlight=null;
 const json=async url=>{const r=await fetch(url,{cache:'default'});if(!r.ok)throw Error('DATA');return r.json();};
 function assets(){if(!assetPromise)assetPromise=Promise.all([(root.BeaguUnifiedDiscovery?root.BeaguUnifiedDiscovery.directory().then(x=>x.directory):json('data/public-compare-school-directory-v1.json?v=20261122-directory1').then(core.directoryIndex)),root.BeaguPublicSchoolBasics2026.index().catch(()=>new Map()),json('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(d=>root.BeaguPublic.buildIndex(d)).catch(()=>new Map())]).catch(e=>{assetPromise=null;throw e;});return assetPromise;}
 function selectedRows(){return filter==='all'?rows:rows.filter(r=>filter==='explore'?r.reason==='다른 학교·지역도 둘러보기'||r.score===0:filter==='region'?r.reason==='관심 지역의 학교':filter==='size'?r.reason.includes('규모'):filter==='culture'?r.reason.includes('배구지수')||r.reason.includes('응답 유형')||r.reason.includes('현재 지수')||r.reason.includes('응답 경향'):r.reason.includes('이름'));}
