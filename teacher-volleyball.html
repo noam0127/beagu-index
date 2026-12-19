@@ -145,7 +145,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
 <link rel="stylesheet" href="styles/arcade-cabinet-v1.css?v=11115-outcome">
 <link rel="stylesheet" href="styles/arcade-fullscreen-v1.css?v=11116-contain">
 <link rel="stylesheet" href="styles/arcade-scroll-rail-v1.css?v=20261120-rightscroll1">
-<link rel="stylesheet" href="styles/arcade-school-picker-v1.css?v=11115-recommend">
+<link rel="stylesheet" href="styles/arcade-school-picker-v1.css?v=20261218-entry1">
 <link rel="stylesheet" href="styles/beagu-ui-refresh-v2.css?v=20261118-compare5">
 <script>if(window.self!==window.top)document.documentElement.classList.add("beagu-embedded");</script>
 <link rel="stylesheet" href="styles/beagu-site-header-v1.css?v=11210-open-court">
@@ -245,7 +245,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
 <script defer src="js/beagu-presence-games-v1.js?v=12300-load2"></script>
 <script src="js/arcade-leaderboard-v1.js?v=11115-outcome"></script>
 <script src="js/volley-match-bonus-v1.js?v=11115-deuce"></script>
-<script src="js/arcade-school-picker-v1.js?v=11116-recommend-fix-11122-clarity"></script>
+<script src="js/arcade-school-picker-v1.js?v=20261218-entry1"></script>
 <script src="js/arcade-fullscreen-v1.js?v=11112-wide"></script>
 <script src="js/arcade-scroll-rail-v1.js?v=140"></script>
 <script src="js/arcade-play-lock-v1.js?v=140"></script>
@@ -853,9 +853,15 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   schoolChooseButton.addEventListener("click",()=>{
     if(state.phase!=="ready")return;
     if(schoolPicker.get()?.eligible===true){void startMatch();return;}
-    if(schoolPicker.get())schoolPicker.resetForChange();
+    // Instant scroll, then focus: a smooth scroll racing focus() either
+    // jumps twice or leaves focus off-screen (and ignores reduced motion).
+    const pickerEl=document.getElementById("arcade-school-picker");
+    if(pickerEl.scrollIntoView){
+      pickerEl.scrollIntoView({block:"start"});
+      if(schoolPicker.get())schoolPicker.resetForChange();
+      else schoolPicker.focus("none");
+    }else if(schoolPicker.get())schoolPicker.resetForChange();
     else schoolPicker.focus();
-    document.getElementById("arcade-school-picker").scrollIntoView?.({behavior:"smooth",block:"start"});
   });
   let pausedPhase="playing";
   function pause(){
