@@ -99,6 +99,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  }
  if(a==='school_subscription_list')return route.fulfill({status:403,headers:cors,body:JSON.stringify({error:'PERSONAL_LEVEL_REQUIRED'})});
  if(a==='school_like_state')return route.fulfill({status:200,headers:cors,body:JSON.stringify({canLike:false,schools:route.request().postDataJSON().schoolIds.map(school_id=>({school_id,likes:0,liked:false}))})});
+ if(a==='public_school_like_search'){assert.equal(token,undefined,'national like ranking is sessionless');return route.fulfill({status:200,headers:cors,body:JSON.stringify({scope:'national',sort:'like_count',direction:'desc',page:0,total:fixture.length,valid:fixture.length,schools:fixture.slice(0,20).map((v,i)=>({id:v.school_id,name:v.school_name,region:v.region,office:v.support_office,value:100-i}))})});}
  if(a==='public_school_basics_2026')return route.fulfill({status:200,headers:cors,body:JSON.stringify({official2026:{}})});
  if(a==='login')return route.fulfill({status:200,headers:cors,body:JSON.stringify({level:tier,token:'b'.repeat(64)})});
  if(a==='verify')data={level:tier,provisional:false,expires_at:'2027-01-01T00:00:00Z'};
