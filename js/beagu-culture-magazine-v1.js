@@ -441,10 +441,10 @@ async function renderGuideBoard(){
   const data=await fetchJson('data/guide-index-v1.json');
   const items=(Array.isArray(data?.items)?data.items:[]).filter(i=>i&&/^guide-[a-z-]+\.html$/.test(i.url||'')).sort((a,b)=>(a.order||0)-(b.order||0));
   if(!items.length)throw Error('empty');
-  host.replaceChildren(...items.map(i=>{
+  host.replaceChildren(...items.map((i,idx)=>{
    const card=el('article',undefined,'culture-card');
    const head=link(i.title,i.url,'culture-card-title');
-   card.append(el('p',i.kind||'배구지수 · 가이드','culture-card-kind'),head,el('p',i.description||'','culture-card-teaser'),link(i.cta||'읽어보기',i.url,'culture-card-link'));
+   card.append(el('p',String(idx+1).padStart(2,'0')+' · '+(i.kind||'배구지수 · 가이드'),'culture-card-kind'),head,el('p',i.description||'','culture-card-teaser'),link(i.cta||'읽어보기',i.url,'culture-card-link'));
    return card;
   }));
  }catch{host.replaceChildren(el('p','가이드 목록을 불러오지 못했습니다. 다시 방문해 주세요.','culture-state'));}

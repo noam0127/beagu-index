@@ -106,7 +106,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
         assert.equal(await page.locator('h1').innerText(), '나의 기록');
         assert.deepEqual(await page.locator('[data-my-section]').evaluateAll(
           els => els.map(el => el.dataset.mySection)), ['recent', 'liked', 'subscribed'],
-          '최근 본 학교 → 좋아요 학교 → 구독 학교 order');
+          '최근 본 학교·지역 → 좋아요 학교 → 구독 학교 order');
         assert.deepEqual(await page.locator('[data-my-tab]').evaluateAll(
           els => els.map(el => el.dataset.myTab)), ['recent', 'liked', 'subscribed'],
           'tab order matches section order');

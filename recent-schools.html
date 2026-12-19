@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261217-p0quick-r1">
   <link rel="stylesheet" href="styles/school-likes-v1.css?v=20261215-season-r1">
   <link rel="stylesheet" href="styles/beagu-home-feed-card-v1.css?v=20261217-p0quick-r1">
-  <link rel="stylesheet" href="styles/beagu-recent-views-v1.css?v=20261217-p0quick-r1">
+  <link rel="stylesheet" href="styles/beagu-recent-views-v1.css?v=20261219-my-records-r1">
   <script defer src="js/beagu-level-state-v1.js?v=member20261216login"></script>
   <script defer src="js/beagu-communication-court-v11406.js?v=20261216-together-r2"></script>
   <script defer src="js/beagu-pocket-court-v2.js?v=20261217-p0quick-r1"></script>
@@ -77,15 +77,20 @@
       <p data-recent-status role="status" aria-live="polite"></p>
 
       <div class="my-records-tabs" role="tablist" aria-label="나의 기록 목록">
-        <button type="button" role="tab" id="myRecordsTabRecent" data-my-tab="recent" aria-controls="myRecordsPanelRecent" aria-selected="true">최근 본 학교</button>
+        <button type="button" role="tab" id="myRecordsTabRecent" data-my-tab="recent" aria-controls="myRecordsPanelRecent" aria-selected="true">최근 본 학교·지역</button>
         <button type="button" role="tab" id="myRecordsTabLiked" data-my-tab="liked" aria-controls="myRecordsPanelLiked" aria-selected="false" tabindex="-1">좋아요 학교</button>
         <button type="button" role="tab" id="myRecordsTabSubscribed" data-my-tab="subscribed" aria-controls="myRecordsPanelSubscribed" aria-selected="false" tabindex="-1">구독 학교</button>
       </div>
 
       <section class="my-records-section" data-my-section="recent" id="myRecordsPanelRecent" role="tabpanel" aria-labelledby="myRecordsTabRecent">
         <header class="my-records-section-head">
-          <h2 id="myRecordsRecentTitle">최근 본 학교</h2>
+          <h2 id="myRecordsRecentTitle">최근 본 학교·지역</h2>
           <p class="my-records-note">최근 30일 · 최대 100곳 · 이 브라우저에만 저장 · 학교와 지역을 함께 표시합니다.</p>
+          <div class="my-records-kind-filter" role="group" aria-label="최근 본 기록 구분">
+            <button type="button" data-recent-kind="all" aria-pressed="true">전체</button>
+            <button type="button" data-recent-kind="school" aria-pressed="false">학교</button>
+            <button type="button" data-recent-kind="region" aria-pressed="false">지역·지원청</button>
+          </div>
         </header>
         <div data-recent-empty class="recent-empty" hidden>
           <svg class="recent-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5M12 7v5l4 2"></path></svg>
@@ -142,6 +147,6 @@
   <script src="js/school-game-points-v1.js?v=111181-court1"></script>
   <script src="js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1"></script>
   <script src="js/beagu-home-feed-card-v1.js?v=20261215-uniform-r1"></script>
-  <script defer src="js/beagu-recent-views-ui-v1.js?v=20261217-p0quick-r1"></script>
+  <script defer src="js/beagu-recent-views-ui-v1.js?v=20261219-my-records-r1"></script>
 </body>
 </html>

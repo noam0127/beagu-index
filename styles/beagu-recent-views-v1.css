@@ -371,3 +371,12 @@ body.recent-page > main.recent-shell {
 @media(hover:none){.my-records-tabs [role="tab"]:active{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.my-records-tabs [role="tab"]{transition:none}.my-records-tabs [role="tab"]:is(:hover,:active){transform:none}}
 .my-records-section[hidden]{display:none!important}
+
+/* 나의 기록 kind filter chips: 전체/학교/지역·지원청 with live counts. */
+.my-records-kind-filter{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.my-records-kind-filter [data-recent-kind]{min-height:40px;padding:7px 14px;border:1px solid #d9e2ef;border-radius:999px;background:#fff;color:#345276;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:transform .15s ease,background .15s ease,color .15s ease}
+.my-records-kind-filter [data-recent-kind][aria-pressed="true"]{background:#2458bf;border-color:#2458bf;color:#fff}
+.my-records-kind-filter [data-recent-kind]:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){.my-records-kind-filter [data-recent-kind]:hover{transform:translateY(-2px)}}
+@media(hover:none){.my-records-kind-filter [data-recent-kind]:active{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.my-records-kind-filter [data-recent-kind]{transition:none}.my-records-kind-filter [data-recent-kind]:is(:hover,:active){transform:none}}
