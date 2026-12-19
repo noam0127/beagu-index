@@ -138,6 +138,35 @@ function schoolTopics(args,core){
  addRanked('school-national',68,'국립 초등학교 둘러보기',
   '공개 학교명부 '+directoryTotal.toLocaleString('ko-KR')+'개교 중 국립은 '+establishmentCounts.국립.toLocaleString('ko-KR')+'개교로, 주로 대학 부설 초등학교예요(공립 '+establishmentCounts.공립.toLocaleString('ko-KR')+'개교·사립 '+establishmentCounts.사립.toLocaleString('ko-KR')+'개교). '+establishmentNote,
   ordered.filter(r=>r.establishment==='국립'));
+// Theme shelves (이름이 예쁜 학교·첩첩산중·망망대해). All three are
+// transparent, published selections over the public directory only; no
+// survey data, no ranking, no quality or transfer-preference claim.
+// Counts are computed at plan time from the shipped directory, so copy
+// cannot drift. Orders 69/72/74 are free in this file (known orders:
+// 10,20,25,35,50,52,54,56,58,60,64,66,68,70,90,110,140+province rows);
+// honorTopics orders verified 45/65/85 (beagu-honor-core-v12310.js),
+// so 69/72/74 do not collide.
+const PRETTY_NAME_WORDS=['무지개','은하수','별빛','달빛','솔빛','한빛','새빛','온빛','해솔','청솔','하늘숲','숲속','숲노을','구름산','노을','윤슬','물향기','글꽃','누리','마루','아람','다솜','라온','하람','도담','가온','나래','미르','아라','한울','다온','이음','모아','한마음','푸른','고운','새봄','새론','새솔','한들','버들'];
+addRanked('school-pretty-name',69,'이름이 예쁜 학교',
+ '무지개·윤슬·다솜·라온처럼 순우리말과 자연 어휘가 들어간 교명을 모았어요. 공개 학교명부에서 이름만 보고 골랐고, 학교의 좋고 나쁨과는 관계없어요.',
+ ordered.filter(r=>PRETTY_NAME_WORDS.some(w=>r.name.includes(w))));
+// Mountain/sea shelves select by 교육지원청 jurisdiction (region|office,
+// exact directory office string), not by school-name words: 바다·파도·등대
+// name matches were ~0 and single syllables (봉·곡·포) are place markers.
+// Region prefix disambiguates 동명 offices (강원 고성 vs 경남 고성).
+// '경남|창원교육지원청(진해센터)' must stay the raw directory string:
+// canonicalOffice merging (region feed only) would pull in all of 창원.
+// If an office is renamed in a regenerated directory, that office drops
+// out silently -- integration count check (496/826 on 2026-11-22
+// directory) is the guard; see integration-checklist.md.
+const MOUNTAIN_OFFICES=new Set(['강원|강원특별자치도양구교육지원청','강원|강원특별자치도영월교육지원청','강원|강원특별자치도인제교육지원청','강원|강원특별자치도정선교육지원청','강원|강원특별자치도태백교육지원청','강원|강원특별자치도평창교육지원청','강원|강원특별자치도홍천교육지원청','강원|강원특별자치도화천교육지원청','강원|강원특별자치도횡성교육지원청','경기|경기도가평교육지원청','경기|경기도양평교육지원청','경기|경기도연천교육지원청','경기|경기도포천교육지원청','경남|거창교육지원청','경남|산청교육지원청','경남|함양교육지원청','경남|합천교육지원청','경북|경상북도문경교육지원청','경북|경상북도봉화교육지원청','경북|경상북도영양교육지원청','경북|경상북도청송교육지원청','대구|대구광역시군위교육지원청','전남|전남광주통합특별시곡성교육지원청','전남|전남광주통합특별시구례교육지원청','전북|전북특별자치도무주교육지원청','전북|전북특별자치도순창교육지원청','전북|전북특별자치도임실교육지원청','전북|전북특별자치도장수교육지원청','전북|전북특별자치도진안교육지원청','충남|충청남도금산교육지원청','충남|충청남도청양교육지원청','충북|충청북도괴산증평교육지원청','충북|충청북도단양교육지원청','충북|충청북도보은교육지원청','충북|충청북도영동교육지원청']);
+addRanked('school-mountain',72,'첩첩산중',
+ '산이 겹겹이 이어지는 내륙 지역의 학교를 모았어요. 교육지원청 관할로 골랐고, 학교마다 실제 풍경은 다를 수 있어요.',
+ ordered.filter(r=>MOUNTAIN_OFFICES.has(r.region+'|'+r.office)));
+const SEA_OFFICES=new Set(['강원|강원특별자치도강릉교육지원청','강원|강원특별자치도고성교육지원청','강원|강원특별자치도동해교육지원청','강원|강원특별자치도삼척교육지원청','강원|강원특별자치도속초양양교육지원청','경남|거제교육지원청','경남|고성교육지원청','경남|남해교육지원청','경남|사천교육지원청','경남|창원교육지원청(진해센터)','경남|통영교육지원청','경남|하동교육지원청','경북|경상북도영덕교육지원청','경북|경상북도울릉교육지원청','경북|경상북도울진교육지원청','인천|인천광역시강화교육지원청','전남|전남광주통합특별시강진교육지원청','전남|전남광주통합특별시고흥교육지원청','전남|전남광주통합특별시목포교육지원청','전남|전남광주통합특별시보성교육지원청','전남|전남광주통합특별시신안교육지원청','전남|전남광주통합특별시여수교육지원청','전남|전남광주통합특별시영광교육지원청','전남|전남광주통합특별시완도교육지원청','전남|전남광주통합특별시장흥교육지원청','전남|전남광주통합특별시진도교육지원청','전남|전남광주통합특별시해남교육지원청','전북|전북특별자치도고창교육지원청','전북|전북특별자치도군산교육지원청','전북|전북특별자치도부안교육지원청','제주|서귀포시교육지원청','제주|제주시교육지원청','충남|충청남도보령교육지원청','충남|충청남도서천교육지원청','충남|충청남도태안교육지원청']);
+addRanked('school-sea',74,'망망대해',
+ '바다와 섬이 가까운 해안 지역의 학교를 모았어요. 교육지원청 관할로 골랐고, 학교마다 바다와의 거리는 다를 수 있어요.',
+ ordered.filter(r=>SEA_OFFICES.has(r.region+'|'+r.office)));
  if(args.honors&&root?.BeaguHonorCore)topics.push(...root.BeaguHonorCore.honorTopics(ordered,args.honors,core.hash(seed)));
  SCHOOL_PROVINCES.forEach((region,i)=>topics.push({id:'school-province-'+i,order:140+i*10,title:region+'의 학교 둘러보기',description:region+'의 공개 학교명부에서 새로운 학교를 이어서 살펴보세요.',entries:ordered.filter(r=>r.region===region)}));
  return topics.filter(t=>t.order<=40||t.entries.length);

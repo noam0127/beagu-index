@@ -150,4 +150,24 @@ const both=topics34(1,history,{likedIds:[records[9][0]],subscribedIds:[records[1
 assert.ok(!both.some(t=>/닮은 발견/.test(t.title)),'combined anchors still reveal no shelf');
 assert.equal(byId(both,'school-interest').entries[0].office,directory.get(records[1][0]).office,
  'subscribed anchor outweighs heart anchor at the same office tier');
+// v2.00.51 theme shelves (pretty name / mountain / sea).
+assert.ok(!normal.some(t=>['school-pretty-name','school-mountain','school-sea'].includes(t.id)),
+ 'theme shelves absent when directory has no matching school/office');
+const themeRecords=[
+ ['7101001','무지개초등학교','경남','창원교육지원청','공립'],
+ ['7101002','윤슬초등학교','인천','인천광역시강화교육지원청','공립'],
+ ['7101003','검증초등학교','강원','강원특별자치도정선교육지원청','공립'],
+ ['7101004','검증초등학교','경남','창원교육지원청(진해센터)','공립'],
+ ['7101005','검증초등학교','경남','창원교육지원청','공립']];
+const themeDirectory=core.directoryIndex({schema_version:2,source:'public.schools',generated_at:'2026-12-19T00:00:00Z',count:themeRecords.length,rows:themeRecords});
+const themeBasics=new Map(themeRecords.map(r=>[r[0],{student_count:300,teacher_total:20,male_teacher_ratio:10,second_grade_teacher_ratio:20}]));
+const themeArgs={directory:themeDirectory,basics:themeBasics,historyIndex:new Map(),history:{schema:1,paused:true,schools:[],regions:[]},level:0,seed};
+const themeTopics=schoolTopics({...themeArgs,rows:core.rankSchools(themeArgs)},core);
+assert.deepEqual(byId(themeTopics,'school-pretty-name').entries.map(r=>r.id).sort(),['7101001','7101002'],'pretty-name word match');
+assert.deepEqual(byId(themeTopics,'school-mountain').entries.map(r=>r.id),['7101003'],'mountain office match');
+assert.deepEqual(byId(themeTopics,'school-sea').entries.map(r=>r.id).sort(),['7101002','7101004'],'sea offices incl. 진해센터 raw, 창원 본청 excluded');
+assert.match(byId(themeTopics,'school-mountain').description,/교육지원청 관할로 골랐고/);
+assert.match(byId(themeTopics,'school-sea').description,/바다와의 거리는 다를 수 있어요/);
+assert.match(byId(themeTopics,'school-pretty-name').description,/좋고 나쁨과는 관계없어요/);
+assert.deepEqual(themeTopics.filter(t=>t.id.startsWith('school-')&&[69,72,74].includes(t.order)).length,3,'theme orders');
 console.log('DESKTOP TOPIC MODEL PASS: selected sources, genuine dimension ordering, same-unit peers, missing data, seed exclusion, cold start, paused/locked personalization, ranked/likes/sprout shelves without views, silent heart and subscription ordering');
