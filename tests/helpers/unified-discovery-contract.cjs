@@ -25,6 +25,14 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.00.53 search-back/region-topics: reverse only its cache revisions.
+ for(const [asset,prior] of [['js/unified-discovery-v1.js','20261217-search-clean-r2'],
+  ['js/beagu-home-school-search-v1.js','20261211-dev0721-r1'],
+  ['js/beagu-home-topic-rows-v1.js','20261220-topic-scroll-r1']]){
+  const rev=asset.includes('topic-rows')?'20261220-region-topics-r1':'20261220-search-back-r1';
+  const key=asset+'?v='+rev+'"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single search-back reference '+asset);h=h.replace(key,asset+'?v='+prior+'"');}
+ }
  // v2.00.52 office-detail/topic-scroll: reverse only its theme-color meta
  // and cache revisions (school-search-card keeps the subscriptions key).
  h=h.replace('  <meta name="theme-color" content="#f7f8fa">\n','');

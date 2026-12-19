@@ -180,13 +180,46 @@ function regionTopics(args,core,similar){
  const pool=all.filter(r=>r.kind===kind&&r.id!==anchor?.id);
  const interested=[...pool];if(anchor)interested.sort((a,b)=>Number(b.region===anchor.region)-Number(a.region===anchor.region));
  const peers=anchor&&level>=1?similar(profiles,anchor,level,profiles.size).map(x=>x.region):[];
- return [
+ // Region characteristic shelves (학교 규모·교원 구성). Public 2026 basics
+ // only, already aggregated into profiles.facts by makeRegions (school
+ // averages with valid-school counts); no survey data, no new plumbing,
+ // available at Lv.0 like the school male/second-grade shelves. Office
+ // unit only (same-unit comparison like region-similar); 세종 has no
+ // office profile and stays in region-provinces. Small offices are
+ // excluded from these two rows only: valid schools >=10 and coverage
+ // >=80% of the office directory count (missing is never zero or low).
+ // Ordering is distance from the national school-average (valid-school
+ // weighted mean of office facts), so both extremes surface first and
+ // neither direction is presented as better; the direction itself is
+ // readable on the region card facts. Deterministic tie-break by id.
+ const characteristic=(key,max)=>{
+  const offices=all.filter(r=>r.kind==='office'),fact=r=>r.facts?.[key];
+  const reference=offices.reduce((a,r)=>{const f=fact(r);
+   return valid(f?.value,max)&&Number.isInteger(f.n)&&f.n>0?{sum:a.sum+f.value*f.n,n:a.n+f.n}:a;},{sum:0,n:0});
+  if(!reference.n)return null;
+  const mean=reference.sum/reference.n;
+  const entries=offices.filter(r=>{const f=fact(r);
+   return valid(f?.value,max)&&Number.isInteger(f.n)&&f.n>=10&&Number.isInteger(r.count)&&r.count>0&&f.n/r.count>=.8;})
+   .sort((a,b)=>Math.abs(fact(b).value-mean)-Math.abs(fact(a).value-mean)||a.id.localeCompare(b.id));
+  return entries.length>=4?{mean,entries}:null;
+ };
+ const sizeMix=characteristic('student_count',100000);
+ const teacherMix=characteristic('second_grade_teacher_ratio',100);
+ const eligibility='유효 학교 10개교 이상이고 관할 학교의 80% 이상 자료가 있는 교육지원청만 비교했어요.';
+ const rows=[
   {id:'region-interest',order:30,title:anchor?'눈여겨볼 지역':'교육지원청 둘러보기',description:anchor?'최근 살펴본 시도의 '+(kind==='office'?'교육지원청':'지역')+'부터 이어서 살펴보세요.':'전국의 교육지원청과 관할 학교를 살펴보세요.',entries:interested},
   {id:'region-similar',order:40,title:peers.length?'닮은 지역 둘러보기':'지역의 특징 살펴보기',description:level<1?'규모·배구지수로 닮은 지역 추천은 Lv.1 인증 후 제공돼요.':peers.length?'같은 지역 단위의 비교 가능한 공개 자료를 바탕으로 닮은 곳을 모았어요.':anchor?'비교 가능한 자료가 충분하지 않아 같은 단위의 지역을 보여드려요.':'지역을 둘러보면 같은 단위의 닮은 지역을 추천해요.',entries:peers.length?peers:pool},
   {id:'region-provinces',order:60,title:'시도교육청 한눈에 보기',description:'17개 시도교육청의 공개 정보를 이어서 살펴보세요.',entries:all.filter(r=>r.kind==='province')},
   {id:'region-offices',order:80,title:'다른 교육지원청도 궁금하신가요?',description:'앞에서 만나지 않은 교육지원청을 계속 둘러보세요.',entries:all.filter(r=>r.kind==='office')},
   {id:'region-national',order:100,title:'대한민국 전체 살펴보기',description:'전국의 공개 자료를 함께 살펴보세요.',entries:all.filter(r=>r.kind==='national')}
  ];
+ if(sizeMix)rows.splice(2,0,{id:'region-size-mix',order:47,title:'학교 규모가 다른 지역',
+  description:'2026년 학교알리미 공시 기준 학교당 평균 학생 수가 전국 학교평균('+Math.round(sizeMix.mean).toLocaleString('ko-KR')+'명)과 차이가 큰 교육지원청부터 모았어요. '+eligibility+' 규모는 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.',
+  entries:sizeMix.entries});
+ if(teacherMix)rows.splice(sizeMix?3:2,0,{id:'region-teacher-mix',order:57,title:'교원 구성이 다른 지역',
+  description:'2026년 학교알리미 공시 기준 2급 정교사 비율의 학교평균이 전국 학교평균('+(Math.round(teacherMix.mean*10)/10).toLocaleString('ko-KR')+'%)과 차이가 큰 교육지원청부터 모았어요. 각 학교 비율의 분모는 전체 교원 수이고, 학교평균이라 전체 교원을 합산한 비율과는 달라요. '+eligibility+' 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',
+  entries:teacherMix.entries});
+ return rows;
 }
 function topicSources(mode){return mode==='all'?['school','region']:mode==='school'||mode==='region'?[mode]:[];}
 const planners={schoolTopics,regionTopics,topicSources,likedStorageKey:LIKED_KEY,storedLikedIds};

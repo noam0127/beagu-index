@@ -6,9 +6,10 @@
 const form=document.querySelector('.beagu-home-school-search'),input=document.getElementById('homeSchoolSearch'),section=document.getElementById('homeSchoolResults'),cards=(window.BeaguUnifiedDiscovery?.lane('search')||document.getElementById('homeSchoolCards')),status=document.getElementById('homeSchoolResultCount'),pager=document.getElementById('homeSchoolPager'),prev=document.getElementById('homeSchoolPrev'),next=document.getElementById('homeSchoolNext'),pageText=document.getElementById('homeSchoolPage');
 if(!form||!input||!section||!cards||!status||!pager||!prev||!next||!pageText)return;
 const frame=document.getElementById('homeSchoolProtected');if(!frame)return;
+const honorReturn=window.BeaguHonorReturn;
 const pageSizeForViewport=()=>matchMedia("(min-width: 1600px)").matches?25:matchMedia("(min-width: 1280px)").matches?16:20;
 let PAGE_SIZE=pageSizeForViewport();const ID=/^[A-Z0-9]{7}$/;
-let serial=0,page=0,keyword='',activeCards=[],dataPromise=null,shownTier=0;
+let serial=0,page=0,keyword='',activeCards=[],dataPromise=null,shownTier=0,returnState=null;
 let directoryPromise=null;
 const searchInFlight=new Map();
 const allowed=()=>document.documentElement.dataset.unifiedSchoolSearch!=='0';
@@ -94,11 +95,10 @@ input.addEventListener('input',clearSearch);
 window.addEventListener('beagu:unified-state',()=>{if(!allowed())clearSearch();});
 window.addEventListener('beagu:participation-logged-out',()=>{clearSearch();if(allowed()&&input.value.trim())void search(true,false,true,false);});
 window.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-level-session-v1'){clearSearch();if(allowed()&&input.value.trim())void search(true,false,true,false);}});
-window.addEventListener('pagehide',clearSearch);
-window.addEventListener('pageshow',e=>{if(e.persisted&&allowed()&&input.value.trim())void search(true,false,false,false);});
+window.addEventListener('pagehide',()=>{returnState=keyword?{q:keyword,page,scrollY:window.scrollY}:null;if(keyword)honorReturn?.remember();clearSearch();});
+window.addEventListener('pageshow',e=>{if(!e.persisted||!allowed())return;if(returnState?.q){const back=returnState;returnState=null;input.value=keyword=back.q;page=back.page;void search(false).then(()=>honorReturn?.restoreScroll(back));}else if(input.value.trim())void search(true,false,false,false);});
 prev.addEventListener('click',()=>{if(page>0){page--;void search(false);}});next.addEventListener('click',()=>{if(!next.disabled){page++;void search(false);}});
-const honorReturn=window.BeaguHonorReturn;
-honorReturn?.bind(()=>({surface:'home',mode:'school',q:keyword||input.value,page}));
+honorReturn?.bind(()=>({surface:'home',mode:'school',q:keyword||input.value,page:keyword&&input.value.trim()===keyword?page:0}));
 const back=honorReturn?.consume('home');
 const initial=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);
 if(back?.q){input.value=keyword=back.q;page=back.page;window.dispatchEvent(new Event('beagu:unified-search-restored'));void search(false).then(()=>honorReturn.restoreScroll(back));}
