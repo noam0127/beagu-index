@@ -65,6 +65,12 @@ for(const random of [()=>0,()=>0.999999]){
  assert.ok(slots.responseAfter>slots.reportAfter&&slots.responseAfter<=31,JSON.stringify(slots));
  assert.ok(slots.responseRowAfter>slots.reportRowAfter&&slots.responseRowAfter<=9,JSON.stringify(slots));
 }
+const communityCard=plus.explorationItems(plus.menuItems([{title:'커뮤니티 · 카리브해매너티 · YouTube (새 탭)',href:'https://www.youtube.com/@CaribeManatee/community'}]))[0];
+assert.deepEqual([communityCard.kind,communityCard.title,communityCard.description,communityCard.cta],
+ ['배구지수 · 커뮤니티','카리브해매너티와 이야기 나눠 볼까요?','배구지수 소식과 선생님들의 이야기예요.','YouTube 커뮤니티 열기']);
+const volleyballCard=exploration.find(i=>i.href==='teacher-volleyball-duel.html');
+assert.deepEqual([volleyballCard.kind,volleyballCard.title,volleyballCard.description,volleyballCard.cta],
+ ['배구지수 · 게임','선생님배구, 한 판 해 볼까요?','컴퓨터 또는 전국 선생님과 25점 대결이에요. Lv.0부터','선생님배구 시작하기']);
 const guideCard=plus.explorationItems([{title:'가이드',href:'guide.html',description:'9편으로 정리한 실전 사용 가이드예요.'}])[0];
 assert.deepEqual([guideCard.kind,guideCard.title,guideCard.cta],['배구지수 · 가이드','배구지수, 어디부터 눌러야 할까요?','가이드 모아 보기']);
 // Survey-response regional features: the reviewed public aggregate only --

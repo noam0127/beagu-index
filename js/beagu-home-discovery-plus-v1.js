@@ -28,11 +28,12 @@ const MENU_NOTES={
  'honor-hall.html':'참여 연도 훈장과 학교별 명예 기록을 모았어요.',
  'school-mbti.html':'16유형 카드와 네 가지 축으로 학교문화를 읽어요.',
  'recent-schools.html':'최근 살펴본 학교와 챌린지를 모았어요.',
- 'guide.html':'9편으로 정리한 실전 사용 가이드예요.'
+ 'guide.html':'9편으로 정리한 실전 사용 가이드예요.',
+ 'community':'배구지수 소식과 선생님들의 이야기예요.'
 };
 const GAMES=[
- {kind:'게임',title:'선생님배구 1.0',description:'컴퓨터와도, 전국 선생님과도 25점 선취 대결을 해요.',
-  href:'teacher-volleyball-duel.html',meta:'스포츠 · Lv.0 이상 · 다른 사람과 대결 가능',
+ {kind:'게임',title:'선생님배구 1.0',description:'컴퓨터 또는 전국 선생님과 25점 대결이에요.',
+  href:'teacher-volleyball-duel.html',meta:'Lv.0부터',
   recordHref:'arcade-history.html?game=volleyball_25',recordLabel:'명예의 전당'},
  {kind:'게임',title:'험난한 교직생활',description:'24세에 임용된 선생님이 62세 정년까지 달릴 수 있도록 장애물을 피하세요.',
   href:'teacher-run.html',meta:'액션 · Lv.1 이상 · 인증 필요',
@@ -113,7 +114,7 @@ function responseItems(payload){
 }
 function menuItems(links){
  return links.filter(l=>l&&typeof l.title==='string'&&l.title.trim()&&typeof l.href==='string'&&l.href)
-  .map(l=>({kind:'메뉴',title:l.title.trim(),href:l.href,current:l.current===true,
+  .map(l=>({kind:'메뉴',title:/youtube\.com\/@CaribeManatee\/community/.test(l.href)?'커뮤니티':l.title.trim(),href:l.href,current:l.current===true,
    description:MENU_NOTES[l.href.split(/[?#]/)[0].split('/').pop()]||'배구지수 메뉴로 이동해요.'}));
 }
 // Confirmed-search matches: menu, game and report titles only.
@@ -152,10 +153,11 @@ const MENU_GUIDES={
  'honor-hall.html':['명예','우리 학교 훈장, 명예의 전당에서 찾아볼까요?','명예의 전당 보기'],
  'school-mbti.html':['학교 유형','우리 학교는 어떤 유형일까요?','학교 MBTI 보기'],
  'recent-schools.html':['나의 기록','최근 본 학교를 다시 볼까요?','나의 기록 보기'],
- 'guide.html':['가이드','배구지수, 어디부터 눌러야 할까요?','가이드 모아 보기']
+ 'guide.html':['가이드','배구지수, 어디부터 눌러야 할까요?','가이드 모아 보기'],
+ 'community':['커뮤니티','카리브해매너티와 이야기 나눠 볼까요?','YouTube 커뮤니티 열기']
 };
 const GAME_GUIDES={
- '선생님배구 1.0':['오늘은 사람과 붙어 볼까요?','선생님배구 시작하기'],
+ '선생님배구 1.0':['선생님배구, 한 판 해 볼까요?','선생님배구 시작하기'],
  '험난한 교직생활':['정년까지 달려 볼까요?','험난한 교직생활 시작하기']
 };
 function explorationItems(menus){
@@ -169,7 +171,7 @@ function explorationItems(menus){
  });
  const games=GAMES.map(g=>{
   const guide=GAME_GUIDES[g.title]||[g.title+' 해 볼까요?',g.title+' 시작하기'];
-  return {id:'game-'+g.href,group:'game',kind:'배구지수 · 게임 탐색',
+  return {id:'game-'+g.href,group:'game',kind:'배구지수 · 게임',
    title:guide[0],description:g.description+' '+g.meta,href:g.href,cta:guide[1],
    recordHref:g.recordHref,recordLabel:g.recordLabel};
  });
