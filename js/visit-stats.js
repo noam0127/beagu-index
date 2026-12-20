@@ -11,6 +11,27 @@
   }
   if(location.pathname.endsWith('/release-policy.html'))return;
 
+  // Owner-device exclusion: a local-only flag the operator sets once per
+  // browser by opening any page with ?owner-device=on (off removes it).
+  // The flag is never sent to the server and identifies nobody; it only
+  // suppresses this browser's own visit/view recording, so no new personal
+  // data is collected and nobody can inflate counts with it. The parameter
+  // is stripped from the address bar so it is not shared or bookmarked.
+  const ownerKey='beagu-owner-device-v1';
+  try{
+    const params=new URLSearchParams(location.search);
+    const toggle=params.get('owner-device');
+    if(toggle==='on'||toggle==='off'){
+      if(toggle==='on')localStorage.setItem(ownerKey,'1');
+      else localStorage.removeItem(ownerKey);
+      params.delete('owner-device');
+      const query=params.toString();
+      history.replaceState(null,'',location.pathname+(query?'?'+query:'')+location.hash);
+    }
+  }catch(_){}
+  const ownerExcluded=()=>{try{return localStorage.getItem(ownerKey)==='1';}catch(_){return false;}};
+  window.BeaguOwnerDevice=Object.freeze({excluded:ownerExcluded});
+
   // Use a stable anonymous visitor token; fall back to session storage when
   // persistent browser storage is blocked. Never invent aggregate figures.
   let visitor = null;
@@ -30,6 +51,13 @@
     return;
   }
   window.beaguVisitor = visitor;
+
+  // Owner device: record no visit and no presence from this browser.
+  // beaguVisitReady still settles so consumers never wait on it.
+  if(ownerExcluded()){
+    window.beaguVisitReady=Promise.resolve(null);
+    return;
+  }
 
   const event = crypto.randomUUID();
   const dimensions=window.BeaguMeasurement?.current()||{};

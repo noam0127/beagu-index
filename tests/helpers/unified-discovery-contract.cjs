@@ -25,6 +25,24 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.01.02 searchfast/owner-device: reverse only its cache revisions
+ // before older contracts run.
+ for(const asset of ['js/unified-discovery-v1.js',
+  'js/beagu-home-school-search-v1.js']){
+  const key=asset+'?v=20261220-searchfast-r1"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single searchfast reference '+asset);h=h.replace(key,asset+'?v=20261220-quickwins-r1"');}
+ }
+ for(const [asset,prior] of [['js/school-view-counts-v1.js','20261216-discovery-plus-r1'],
+  ['js/visit-stats.js','visitref20261208'],
+  ['js/search-telemetry-v1.js','20261210-feed1']]){
+  const key=asset+'?v=20261220-owner1"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single owner-device reference '+asset);h=h.replace(key,asset+'?v='+prior+'"');}
+ }
+ // v2.01.02 menu-copy: reverse only its cache revision.
+ for(const [asset,rev,prior] of [['js/beagu-home-discovery-plus-v1.js','20261220-menu-copy-r1','20261220-two-cards-r1']]){
+  const key=asset+'?v='+rev+'"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single menu-copy reference '+asset);h=h.replace(key,asset+'?v='+prior+'"');}
+ }
  // v2.00.56 two-cards/median: reverse only its three cache revisions
  // before older contracts run.
  for(const [asset,rev,prior] of [['js/beagu-home-discovery-plus-v1.js','20261220-two-cards-r1','20261217-response-feed-r1'],
