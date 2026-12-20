@@ -6644,6 +6644,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 296,
+      "version": "v2.00.54",
+      "name": "검수를 기다리는 물길",
+      "scope": "검수를 기다리는 물길 · 관리자가 검수를 마친 비공개 후보의 건수와 이월 건수를 확인하고 보관할 수 있습니다. 정기 수집과 연결하려면 서버 및 Apps Script 설정 승인이 필요합니다. 자동 공개는 꺼져 있으며 기존 공개판을 유지합니다.",
+      "scope_type": "waterway-private-501",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/waterway-private-501-v20054-20261220",
+      "baseline_sha": "637cdbdaac2344daf97a13fd9a79295576e1f820",
+      "dependencies": [
+        "v2.00.53"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -37,6 +37,37 @@ function openCourtStatusPanel(g){
  panel.append(summary,metrics,warning,sources,notes,reload);
  const num=v=>Number.isSafeInteger(v)&&v>=0?v.toLocaleString("ko-KR"):"미확인";
  const date=v=>typeof v==="string"&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false}):"미확인";
+ const lookup=el('button','비공개 후보 확인'),stage=el('button','검토본 비공개 보관');
+ const receipt=el('p','검수를 마친 후보만 보관할 수 있습니다. 공개판은 바뀌지 않습니다.');
+ lookup.type=stage.type='button';lookup.className=stage.className='secondary';
+ receipt.setAttribute('role','status');stage.hidden=true;
+ panel.append(el('h4','물길 · 승인 대기'),receipt,lookup,stage);
+ let current=null;
+ async function privateCandidate(save){
+  if(!owner||g!==generation||lookup.disabled||(save&&!current))return;
+  const item=current;current=null;lookup.disabled=true;stage.hidden=true;
+  receipt.textContent=save?'비공개 보관 중입니다.':'후보를 확인하고 있습니다.';
+  try{
+   const {data}=await supabaseClient.auth.getSession(),token=data?.session?.access_token;
+   if(!token||!owner||g!==generation)throw Error();
+   const action=save?{action:'waterway_501_stage',revision:item.revision,digest:item.digest}:{action:'waterway_501_status'};
+   const response=await fetch(SUPABASE_URL+'/functions/v1/beagu-2026-review-admin',{
+    method:'POST',cache:'no-store',redirect:'error',headers:{'content-type':'application/json',
+     authorization:'Bearer '+token,apikey:typeof SUPABASE_PUBLISHABLE_KEY==='string'?SUPABASE_PUBLISHABLE_KEY:''},body:JSON.stringify(action)});
+   const r=await response.json();
+   if(!response.ok||r.publicationAuthorized!==false)throw Error();
+   if(!owner||g!==generation)return;
+   if(r.status==='HOLD'){receipt.textContent='보관할 수 있는 검수 완료 후보가 없습니다.';return;}
+   if(r.ok!==true||!['AWAITING_501','STAGED'].includes(r.status)||!Number.isSafeInteger(r.target)||
+      r.target<2000||r.target%1000||!Number.isSafeInteger(r.revision)||!Number.isSafeInteger(r.carry)||
+      r.carry<0||!/^[a-f0-9]{64}$/.test(r.digest)||(save&&(r.status!=='STAGED'||r.digest!==item.digest||r.revision!==item.revision)))throw Error();
+   receipt.textContent=num(r.target)+'건 · 다음 회차 이월 '+num(r.carry)+'건 · '+(r.status==='STAGED'?'비공개 보관 완료':'검토 대기')+' · 공개 꺼짐';
+   if(r.status==='AWAITING_501'){current=r;stage.hidden=false;}
+  }catch(_){if(owner&&g===generation)receipt.textContent='후보 상태를 확인할 수 없습니다. 관리자 인증과 서버 연결을 확인해 주세요.';}
+  finally{if(owner&&g===generation)lookup.disabled=false;}
+ }
+ lookup.onclick=()=>void privateCandidate(false);
+ stage.onclick=()=>void privateCandidate(true);
  async function refresh(){
   if(!owner||g!==generation||reload.disabled)return;
   reload.disabled=true;summary.textContent="현재 운영 기록을 조회합니다.";metrics.replaceChildren();details.replaceChildren();warningList.replaceChildren();warning.hidden=true;

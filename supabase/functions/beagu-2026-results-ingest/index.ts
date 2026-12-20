@@ -1,3 +1,4 @@
+import {routePrivate501} from '../_shared/waterway-private-501.mjs';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.58.0';
 import {validateSnapshot} from '../_shared/results-2026.mjs';
 import {validateVI13Push} from '../_shared/vi13-sheet-sync.mjs';
@@ -22,6 +23,12 @@ Deno.serve(async(req:Request)=>{
       raw+=decoder.decode(part.value,{stream:true});}
     const parsed=JSON.parse(raw+decoder.decode());
     const admin=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}});
+    if(parsed?.kind==='WATERWAY_PRIVATE_501_V1'){
+      try {
+        const result=await routePrivate501(parsed,admin,certifiedBasics);
+        return send(200,result);
+      } catch {return send(409,{error:'PRIVATE_501_HELD',publicationAuthorized:false});}
+    }
     // Keep the currently deployed v14 private VI13 transport.
     if(parsed?.kind==='VI13_SHEET_PUSH_V1'){
       if(bytes>4*1024*1024)return send(413,{error:'VI13_PAYLOAD_TOO_LARGE'});

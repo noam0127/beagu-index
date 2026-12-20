@@ -45,7 +45,8 @@ function inspectBeagu2026Sync(){
   managedTriggerCounts:counts,triggerLayoutOK:hourly===1&&legacy===0,
   publishableKeyConfigured:!!String(props.getProperty('SUPABASE_PUBLISHABLE_KEY')||'').trim(),
   ingestTokenConfigured:String(props.getProperty('BEAGU_2026_INGEST_TOKEN')||'').trim().length>=32,
-  localAutoPublishEnabled:props.getProperty('BEAGU_OPEN_COURT_AUTO_ENABLED')==='1',
+  manual501Configured:props.getProperty("BEAGU26_PRIVATE_501")==="REVIEW_ONLY",
+  localAutoPublishEnabled:false, legacyAutoFlagSet:props.getProperty('BEAGU_OPEN_COURT_AUTO_ENABLED')==='1',
   schoolCultureInstalled:typeof refreshBeagu2026SchoolCulture==='function',
   serverConfiguration:'NOT_CHECKED',actualPublication:'NOT_CHECKED'};
  Logger.log('BEAGU26_INSTALLATION_CHECK '+JSON.stringify(result));
@@ -143,11 +144,10 @@ function refreshBeagu2026AllPrivateStats(batch=false) {
       runStage(1,()=>{
         const result=refreshBeagu2026QuestionResults(snapshot);
         if(Number.isSafeInteger(result?.basicReviewRows))report.basic_review_rows=result.basicReviewRows;
-        // A successful private ingest does not prove public publication.
-        if(result?.publicationStatus&&!["PUBLISHED","UNCHANGED","ACKNOWLEDGED_UNCHANGED"].includes(result.publicationStatus)){
-          throw Error(result.publicationStatus==="AUTO_DISABLED"?"OPEN_COURT 설정 필요":
-            /^HTTP_\d{3}$/.test(result.publicationStatus)?"OPEN_COURT HTTP "+result.publicationStatus.slice(5):
-            "OPEN_COURT partial sync "+result.publicationStatus);
+        // The existing four-stage heartbeat reports private question storage only.
+        // Publication has its own allowlisted status log; never infer it from this stage.
+        if(!["STORED","ACKNOWLEDGED_UNCHANGED"].includes(result?.privateStatus)){
+          throw Error("QUESTION_RESULTS partial sync missing private ACK");
         }
       });
       runStage(2,()=>{
@@ -162,6 +162,13 @@ function refreshBeagu2026AllPrivateStats(batch=false) {
       if(typeof refreshBeagu2026SchoolCulture==="function"){
         runStage(3,()=>refreshBeagu2026SchoolCulture(snapshot));
       }else Logger.log("Q14~Q17 학교문화 자동 집계 미설치: MBTI 스크립트 파일을 추가하세요.");
+    }
+    // Only a successful, scheduled, private run may propose an edition.
+    // Candidate failures must not turn a good private ACK into AUTH_CONFIG.
+    if(batch===true && snapshot && !failures.length &&
+       report.stages.every(x=>x.status==="SUCCESS")){
+      try {Logger.log("BEAGU26_PRIVATE_501 "+beagu26Queue501_(snapshot));}
+      catch(_){Logger.log("BEAGU26_PRIVATE_501 HOLD");}
     }
     if(failures.length)throw failures[0];
   }finally{
@@ -899,6 +906,54 @@ function beagu26SendQuestionSnapshot(payload,secret,force=false) {
   props.setProperty(key,JSON.stringify({hash:fingerprint,at:Date.now()}));
   return true;
 }
+// Preserve private review sheets while skipping redundant million-cell writes.
+// A missing/mismatched sheet or a partial write always forces a full reconciliation.
+// At least once every 24 hours, rewrite even unchanged data to repair manual edits.
+function beagu26WritePrivateQuestionReviewSheets(master,payload,reviewRows,force=false){
+  const columns=['학교ID','문항','하위문항번호','선택응답수','검증불가수','보기별빈도_JSON','시각합계_분','학교매칭','공개상태'];
+  const reviewHeaders=['원본행번호','학교ID','문항','하위문항번호','검수유형','집계상태'];
+  const props=PropertiesService.getScriptProperties();
+  const key='BEAGU_2026_REVIEW_SHEETS_ACK_V1';
+  // Private QA signals must contribute to the fingerprint even when the
+  // published school aggregates themselves have not changed.
+  const fingerprint=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
+    JSON.stringify([payload.schools,reviewRows]),Utilities.Charset.UTF_8)
+    .map(b=>(b&255).toString(16).padStart(2,'0')).join('');
+  const now=Date.now(),totalQuestions=payload.schools.reduce((n,s)=>n+s.questions.length,0);
+  const tabName='2026_문항별_검수대기',reviewName='2026_전문항_기타_검수대기';
+  const existing=master.getSheetByName(tabName),existingReview=master.getSheetByName(reviewName);
+  const ready=(sheet,headers,count)=>{
+    if(!sheet||sheet.getLastRow()!==count+1)return false;
+    const actual=sheet.getRange(1,1,1,headers.length).getDisplayValues()[0];
+    return headers.every((name,i)=>actual[i]===name);
+  };
+  let ack=null;try{ack=JSON.parse(props.getProperty(key)||'null');}catch(_){}
+  if(!force&&ack&&ack.hash===fingerprint&&Number.isSafeInteger(ack.at)&&
+    ack.at<=now&&now-ack.at<24*3600000&&
+    ready(existing,columns,totalQuestions)&&ready(existingReview,reviewHeaders,reviewRows.length)){
+    Logger.log('BEAGU26_PRIVATE_REVIEW_UNCHANGED');
+    return false;
+  }
+  // Sheets writes are not transactional. Keep the marker cleared until BOTH
+  // sheets are written; any partial failure is retried by the next run.
+  props.deleteProperty(key);
+  const tab=existing||master.insertSheet(tabName);
+  tab.getRange(1,1,1,columns.length).setValues([columns]);
+  const rows=[];
+  payload.schools.forEach(s=>s.questions.forEach(q=>rows.push([
+    s.school_id,q.id,q.row,q.valid,q.invalid,JSON.stringify(q.counts),
+    q.minutes_sum,s.school_match_status,'WITHHELD'])));
+  replaceBody(tab,rows,columns.length);
+  const review=existingReview||master.insertSheet(reviewName);
+  review.getRange(1,1,1,reviewHeaders.length).setValues([reviewHeaders]);
+  replaceBody(review,reviewRows,reviewHeaders.length);
+  // GAS can buffer writes. Do not acknowledge until pending changes are applied.
+  SpreadsheetApp.flush();
+  props.setProperty(key,JSON.stringify({hash:fingerprint,at:Date.now()}));
+  Logger.log('BEAGU26_PRIVATE_REVIEW_REFRESHED');
+  return true;
+}
+
 function refreshBeagu2026QuestionResults(snapshot) {
   const lock=snapshot?null:LockService.getScriptLock();
   if(lock&&!lock.tryLock(30000))throw Error('질문별 집계 실행 중');
@@ -907,29 +962,24 @@ function refreshBeagu2026QuestionResults(snapshot) {
     const {reviewRows, ...payload}=beagu26BuildResults(values,schools,BEAGU26_QUESTION_CATALOG);
     payload.snapshot_at=startedAt;
     const master=SpreadsheetApp.openById(BEAGU26.destinationId);
-    const tab=master.getSheetByName('2026_문항별_검수대기')||master.insertSheet('2026_문항별_검수대기');
-    const columns=['학교ID','문항','하위문항번호','선택응답수','검증불가수','보기별빈도_JSON','시각합계_분','학교매칭','공개상태'];
-    tab.getRange(1,1,1,columns.length).setValues([columns]);
-    const rows=[];
-    payload.schools.forEach(s=>s.questions.forEach(q=>rows.push([s.school_id,q.id,q.row,q.valid,q.invalid,JSON.stringify(q.counts),q.minutes_sum,s.school_match_status,'WITHHELD'])));
-    replaceBody(tab,rows,columns.length);
-    const review=master.getSheetByName('2026_전문항_기타_검수대기')||master.insertSheet('2026_전문항_기타_검수대기');
-    const reviewHeaders=['원본행번호','학교ID','문항','하위문항번호','검수유형','집계상태'];
-    review.getRange(1,1,1,reviewHeaders.length).setValues([reviewHeaders]);
-    replaceBody(review,reviewRows,reviewHeaders.length);
+    // A direct manual question refresh retains its full-repair behavior.
+    beagu26WritePrivateQuestionReviewSheets(master,payload,reviewRows,!snapshot);
     const secret=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN')||'';
     if(secret.length<32)throw Error('BEAGU_2026_INGEST_TOKEN 설정 필요');
-    // R4 automatic edition candidate is independent of the legacy snapshot acceptance.
-    // A legacy approval/storage failure must not suppress this new route.
+    // Reuse the private-first ordering from #615, without its publication policy.
+    // A failed private ingest must not reach the optional publication path.
+    const sent=beagu26SendQuestionSnapshot(payload,secret,!snapshot);
+    if(typeof sent!=='boolean')throw Error('QUESTION_RESULTS partial sync invalid private ACK');
+    const privateStatus=sent?'STORED':'ACKNOWLEDGED_UNCHANGED';
+    Logger.log('BEAGU26_QUESTION_PRIVATE_ACK '+privateStatus);
     let publicationStatus=null;
     if(snapshot){
-      try{publicationStatus=beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret);}
+      try{publicationStatus=beagu26MaybePushOpenCourt();}
       catch(_){publicationStatus='SOURCE_FAILED';Logger.log('OPEN_COURT_SOURCE_FAILED');}
       Logger.log('OPEN_COURT_PUBLICATION '+publicationStatus);
     }
-    const sent=beagu26SendQuestionSnapshot(payload,secret,!snapshot);
     Logger.log(sent?'비공개 문항 집계 저장: 학교 '+payload.schools.length+'개. 공개 승인은 별도입니다.':'비공개 문항 집계 변경 없음: 서버 전송 생략');
-    return {basicReviewRows:new Set(reviewRows.map(r=>r[0])).size,publicationStatus};
+    return {basicReviewRows:new Set(reviewRows.map(r=>r[0])).size,privateStatus,publicationStatus};
   } finally {if(lock)lock.releaseLock();}
 }
 
@@ -962,38 +1012,138 @@ function beagu26BuildOpenCourtEnvelope(snapshot,questionPayload,reviewRows){
  const vi=beagu26VI13ForSnapshot(snapshot);
  return {kind:'OPEN_COURT_HOURLY_V2',questionSnapshot:questionPayload,vi13:{generatedAt:startedAt,rows:vi.schools},mbtiComplete:[...ids.values()],qaCounts:[...qa.values()].map(g=>({school_id:g.school_id,typeConflict:g.conflict.size,unknown:g.unknown,duplicateSuspect:g.duplicate.size,mandatoryMissing:g.missing.size}))};
 }
-function beagu26MaybePushOpenCourt(snapshot,payload,reviewRows,secret){
- const props=PropertiesService.getScriptProperties();
- if(props.getProperty('BEAGU_OPEN_COURT_AUTO_ENABLED')!=='1')return 'AUTO_DISABLED';
- const now=Date.now(),last=Number(props.getProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT')||0);
- 
- const envelope=beagu26BuildOpenCourtEnvelope(snapshot,payload,reviewRows);
- const {snapshot_at,...qContent}=envelope.questionSnapshot;
- const fingerprint=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
-  JSON.stringify([qContent,envelope.vi13.rows,envelope.mbtiComplete,envelope.qaCounts]),
-  Utilities.Charset.UTF_8).map(b=>(b&255).toString(16).padStart(2,'0')).join('');
- let ack=null;try{ack=JSON.parse(props.getProperty('BEAGU_OPEN_COURT_ACK')||'null');}catch(_){}
- if(ack&&ack.hash===fingerprint&&Number.isSafeInteger(ack.at)&&now>=ack.at&&now-ack.at<24*3600000)return 'ACKNOWLEDGED_UNCHANGED';
- if(last>0&&now>=last&&now-last<3600000)return 'ATTEMPT_DEFERRED';
- // Existing ingest authentication and batch lock; no new trigger or new sheet.
- // Do not log raw answer rows, aggregates, or token.
- props.setProperty('BEAGU_OPEN_COURT_LAST_ATTEMPT',String(now));
- props.deleteProperty('BEAGU_OPEN_COURT_ACK');
- const response=UrlFetchApp.fetch(BEAGU26.supabaseUrl+'/functions/v1/beagu-2026-results-ingest',{
-  method:'post',contentType:'application/json',headers:{'X-Beagu-Ingest-Token':secret},payload:JSON.stringify(envelope),muteHttpExceptions:true
- });
- if(response.getResponseCode()!==200){Logger.log('OPEN_COURT_HTTP_'+response.getResponseCode());return 'HTTP_'+response.getResponseCode();}
- const result=JSON.parse(response.getContentText());
- let status=result?.ok===true&&['PUBLISHED','UNCHANGED','AUTO_DISABLED','SCOPE_UNCONFIRMED','VI13_STALE','QUESTION_SOURCE_STALE','SKIPPED_HOURLY','PUBLISHED_SCHOOL_SOURCE_MISSING'].includes(result.status)?result.status:'UNCONFIRMED';
- // The installed publisher returns the registered edition and its exact school count.
- // A bare PUBLISHED string is not sufficient evidence. UNCHANGED is not a new edition.
- if(status==='PUBLISHED'){
-  const count=envelope.questionSnapshot.schools.length;
-  if(!Number.isSafeInteger(result.schools)||count<1||result.schools!==count||
-   typeof result.edition!=='string'||!/^2026:[1-9]\d*:[1-9]\d*$/.test(result.edition)||
-   Number(result.edition.split(':')[2])!==count)status='UNCONFIRMED';
+// The hourly handler owns private storage only. An old flag must never start
+// a second publisher alongside the signed, separately controlled release path.
+function beagu26MaybePushOpenCourt(){
+ return PropertiesService.getScriptProperties().getProperty('BEAGU_OPEN_COURT_AUTO_ENABLED')==='1'
+   ?'LEGACY_PUBLISH_HELD':'AUTO_DISABLED';
+}
+
+// Owner-only, in-memory cross-check. Never log or persist input, digests,
+// per-row verdicts or the envelope. No network, trigger or approval side effects.
+function beagu26WaterwayInputHash_(snapshot){
+ const {values,schools,startedAt}=snapshot;
+ const last=values[0].findIndex(v=>/^Q50\./.test(String(v)));
+ if(last<0||last+1!==values[0].length||values.some(r=>r.length!==last+1))throw Error('INPUT_BOUNDARY');
+ return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
+   JSON.stringify([startedAt,values,schools.map(s=>[s.school_id,s.school_name,s.sido_standard,
+     s.support_office,s.establishment,s.status])]),Utilities.Charset.UTF_8)
+   .map(b=>(b&255).toString(16).padStart(2,'0')).join('');
+}
+
+// Independent review must supply one disposition per source position, sealed
+// against the exact input and the same control revision as the live exclusions.
+// This comparison does not verify signatures or constitute permission to post.
+function beagu26WaterwayEligiblePreview_(snapshot,review,readControl){
+ const held=reason=>({status:'HOLD',reason});
+ const state=readControl();
+ if(!state||state.paused!==false||state.pending!==false||state.reconciled!==true||
+    state.correctionsVerified!==true||!Number.isSafeInteger(state.revision)||state.revision<1||
+    !Array.isArray(state.stoppedSchools)||!Array.isArray(state.approvedSchools))return held('CONTROL');
+ const controlAtStart=JSON.stringify(state);
+ const previous=state.highWater;
+ if(!Number.isSafeInteger(previous)||previous<1000||previous%1000!==0||
+    state.approvedEdition!==(previous===1000?1056:previous))return held('CHECKPOINT');
+ const {values,schools,startedAt}=snapshot;
+ if(!review||review.revision!==state.revision||!Array.isArray(review.rows)||
+    review.rows.length!==values.length-1||review.hash!==beagu26WaterwayInputHash_(snapshot))return held('REVIEW');
+ const original=beagu26BuildResults(values,schools,BEAGU26_QUESTION_CATALOG);
+ const blocked=new Set(original.reviewRows.map(r=>r[0]));
+ const stopped=new Set(state.stoppedSchools),allowed=new Set(state.approvedSchools);
+ const columns=questionColumns(values[0]),target=previous+1000;
+ // The stage-7 domestic edition kept overseas classifications separate.
+ // Preserve the source and the verified private match. Never remap overseas
+ // answers into the domestic percentile population to reach a milestone.
+ const subset=[values[0]];
+ let eligible=0;
+ for(let i=1;i<values.length;i++){
+   const decision=review.rows[i-1];
+   if(decision?.sheetRow!==i+1||!['ELIGIBLE','HOLD','INVALID','WITHDRAWN','UNMATCHED','OUTSIDE'].includes(decision.status))
+     return held('INCOMPLETE_REVIEW');
+   const row=values[i],day=getSubmittedDay(row[0]);
+   if(decision.status!=='ELIGIBLE'||blocked.has(i+1)||!day||
+      day<BEAGU26.firstOfficialResponseDay||day>BEAGU26.lastOfficialResponseDay)continue;
+   const match=resolveSchool(row,columns,schools);
+   if(!match.school||match.typeConflict||match.school.status!=='운영')continue;
+   const id=String(match.school.school_id);
+   if(id!==decision.schoolId)return held('MAPPING_CHANGED');
+   if(stopped.has(id)||!allowed.has(id)||match.region==='재외한국학교')continue;
+   if(++eligible<=target)subset.push(row);
  }
- Logger.log('OPEN_COURT_STATUS '+status);
- if(status==='PUBLISHED')props.setProperty('BEAGU_OPEN_COURT_ACK',JSON.stringify({hash:fingerprint,at:Date.now()}));
- return status;
+ if(eligible<target)return {...held('BELOW_THRESHOLD'),eligible,target};
+ // Recompute every component on the selected prefix, including cached VI13.
+ const frozen={startedAt,schools,values:subset};
+ const {reviewRows,...payload}=beagu26BuildResults(subset,schools,BEAGU26_QUESTION_CATALOG);
+ if(reviewRows.length||payload.totals.official_rows!==target||payload.totals.unmatched_rows||
+    payload.schools.reduce((sum,s)=>sum+s.school_response_rows,0)!==target)return held('RECOUNT');
+ payload.snapshot_at=startedAt;
+ const envelope=beagu26BuildOpenCourtEnvelope(frozen,payload,reviewRows);
+ // A valid response need not qualify for a percentile. Keep these cohorts
+ // distinct while requiring the full selected set to be accounted for.
+ const vi=beagu26VI13ForSnapshot(frozen);
+ const sizes=new Map(payload.schools.map(s=>[s.school_id,s.school_response_rows]));
+ if(vi.unmatched||vi.excluded||vi.suspect||
+    vi.schools.some(g=>!sizes.has(g.school_id)||g.flags>0||g.observations>sizes.get(g.school_id))||
+    vi.schools.reduce((sum,g)=>sum+g.observations,vi.invalid)!==target)return held('VI13_REVIEW');
+ if(JSON.stringify(readControl())!==controlAtStart||review.hash!==beagu26WaterwayInputHash_(snapshot))
+   return held('CHANGED');
+ return {status:'PRIVATE_PREVIEW',eligible,target,carry:eligible-target,envelope};
+}
+
+// One private receipt. No owner credentials, row decisions or answers leave this project.
+function beagu26Private501Request_(op,revision,payload){
+ const secret=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN');
+ if(!secret||secret.length<32)throw Error('HOLD');
+ const response=UrlFetchApp.fetch(BEAGU26.supabaseUrl+'/functions/v1/beagu-2026-results-ingest',{
+  method:'post',contentType:'application/json',muteHttpExceptions:true,followRedirects:false,
+  headers:{'X-Beagu-Ingest-Token':secret},
+  payload:JSON.stringify({kind:'WATERWAY_PRIVATE_501_V1',op,revision,payload})
+ });
+ if(response.getResponseCode()!==200)throw Error('HOLD');
+ const result=JSON.parse(response.getContentText());
+ if(result?.ok!==true||result.publicationAuthorized!==false)throw Error('HOLD');
+ return result;
+}
+// This commitment is set independently in the reviewed, private server control.
+// Exclude polling time. An edit, reordering or changed decision invalidates the pin.
+function beagu26ReviewPin501_(snapshot,revision,decisions){
+ return beagu26WaterwayInputHash_({startedAt:JSON.stringify(['private501',revision,decisions]),
+   schools:snapshot.schools,values:snapshot.values.slice(0,decisions.length+1)});
+}
+function beagu26Queue501_(snapshot){
+ if(PropertiesService.getScriptProperties().getProperty('BEAGU26_PRIVATE_501')!=='REVIEW_ONLY')return 'OFF';
+ const request=beagu26Private501Request_;
+ const read=()=>request('control',0,{}).control;
+ const state=read(),rev=state?.revision;
+ if(!Number.isSafeInteger(rev)||rev<1)return 'HOLD';
+ const hold=()=>{request('hold',rev,{});return 'HOLD';};
+ try{
+  const master=SpreadsheetApp.openById(BEAGU26.destinationId);
+  const tab=master.getSheetByName('물길_501_검수');
+  const n=tab?tab.getLastRow()-1:0;
+  if(n<1||n>=snapshot.values.length||n>BEAGU26.maxResponses)return hold();
+  const range=tab.getRange(2,1,n,3);
+  if(range.getFormulas().some(r=>r.some(Boolean)))return hold();
+  const decisions=range.getValues();
+  if(decisions.some(([i,s,id],j)=>i!==j+2||typeof s!=='string'||typeof id!=='string'||
+       (s==='ELIGIBLE'&&!/^[A-Z0-9]{7}$/.test(id))))return hold();
+  if(beagu26ReviewPin501_(snapshot,rev,decisions)!==state.reviewHash)return hold();
+  // Unreviewed tail rows never become eligible by default.
+  const rows=snapshot.values.slice(1).map((_,j)=>({sheetRow:j+2,
+    status:decisions[j]?.[1]??'HOLD',schoolId:decisions[j]?.[2]??''}));
+  const result=beagu26WaterwayEligiblePreview_(snapshot,
+     {revision:rev,hash:beagu26WaterwayInputHash_(snapshot),rows},read);
+  if(result.status!=='PRIVATE_PREVIEW')return hold();
+  if(JSON.stringify(range.getValues())!==JSON.stringify(decisions)||
+     tab.getLastRow()!==n+1||range.getFormulas().some(r=>r.some(Boolean)))return hold();
+  const {envelope,target,eligible,carry}=result;
+  // Never send the old publication discriminator, even if the server is older.
+  const {questionSnapshot,vi13,mbtiComplete,qaCounts}=envelope;
+  const reply=request('put',rev,{target,eligible,carry,reviewHash:state.reviewHash,
+      questionSnapshot,vi13,mbtiComplete,qaCounts});
+  return ['AWAITING_501','EXISTING','STAGED'].includes(reply.status)&&reply.target===target?reply.status:'HOLD';
+ }catch(_){
+  // A committed-but-unacknowledged write is safe to repeat using the same revision.
+  return 'HOLD';
+ }
 }

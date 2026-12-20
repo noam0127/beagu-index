@@ -50,7 +50,7 @@ Deno.serve(async(request:Request)=>{
   input=JSON.parse(text);if(input?.action!=="edited_2026_publish_snapshot"&&text.length>4096)throw Error();
  }catch{return send(origin,400,{error:"invalid_request"});}
  if(!input||typeof input!=="object"||Array.isArray(input))return send(origin,400,{error:"invalid_request"});
- if(!["open_court_status","queue","pipeline","level_decision","bulk_verified","hold","basis_review","finalize","referral_quality_queue","referral_quality_resolve","percentile_v13_scope","percentile_v13_review","percentile_v13_preview","percentile_v13_decide","percentile_v13_candidates","percentile_v13_bulk","edited_2026_publish_snapshot","edited_2026_validate_link","edited_2026_stage_link","edited_2026_history","edited_2026_restore_private"].includes(String(input.action||"")))return send(origin,400,{error:"invalid_action"});
+ if(!["waterway_501_status","waterway_501_stage","open_court_status","queue","pipeline","level_decision","bulk_verified","hold","basis_review","finalize","referral_quality_queue","referral_quality_resolve","percentile_v13_scope","percentile_v13_review","percentile_v13_preview","percentile_v13_decide","percentile_v13_candidates","percentile_v13_bulk","edited_2026_publish_snapshot","edited_2026_validate_link","edited_2026_stage_link","edited_2026_history","edited_2026_restore_private"].includes(String(input.action||"")))return send(origin,400,{error:"invalid_action"});
  try{
   const {data:account,error:accountError}=await db.from("beagu_admin_accounts")
    .select("role,enabled").eq("user_id",actor).maybeSingle();
@@ -61,6 +61,19 @@ Deno.serve(async(request:Request)=>{
    {p_user:actor,p_session:claims.session_id});
   if(sessionError||active!==true)return send(origin,401,{error:"active_mfa_session_required"});
 
+  // Only the existing owner + verified AAL2 session may archive a held edition.
+  if(input.action==="waterway_501_status"||input.action==="waterway_501_stage"){
+   if(account.role!=="owner")return send(origin,403,{error:"owner_required"});
+   const stage=input.action==="waterway_501_stage";
+   if(Object.keys(input).sort().join(",")!==(stage?"action,digest,revision":"action") ||
+      (stage&&(!Number.isSafeInteger(input.revision)||input.revision<1||
+        typeof input.digest!=="string"||!/^[a-f0-9]{64}$/.test(input.digest))))return send(origin,400,{error:"invalid_request"});
+   const {data,error}=await db.rpc("beagu_2026_private_501_v1",{
+     p_op:stage?"stage":"status",p_revision:stage?input.revision:0,
+     p_payload:{actor,session:claims.session_id,...(stage?{digest:input.digest}:{})}});
+   if(error||data?.publicationAuthorized!==false)return send(origin,409,{error:"private_501_held"});
+   return send(origin,200,data);
+  }
   if(input.action==="open_court_status"){
    if(account.role!=="owner")return send(origin,403,{error:"owner_required"});
    if(Object.keys(input).some(k=>k!=="action"))return send(origin,400,{error:"invalid_request"});
