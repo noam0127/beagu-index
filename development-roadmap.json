@@ -6736,6 +6736,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 300,
+      "version": "v2.01.03",
+      "name": "2025년 분야별 지수",
+      "scope": "2025년 분야별 지수 · 학교 상세의 2025년 Lv.1 추가 분석에서 공개가 승인된 분야별 점수만 한 번씩 보여줍니다. 승인되지 않았거나 값이 서로 다른 항목은 일반 카드에도 표시하지 않습니다. 인증이 끝나면 열린 연도별 상자의 차트도 지웁니다. 기존 학교 자료, 문항별 보기와 전국·지역 비교는 유지합니다.",
+      "scope_type": "approved-domain-2025",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/approved-domains-2025-v20103",
+      "baseline_sha": "c1c14ab8bb03d36022d5687e5bb7ea53cd7834c5",
+      "dependencies": [
+        "v2.01.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
