@@ -1,5 +1,16 @@
 (()=>{"use strict";
 const root=document.getElementById("adminAuto2026");if(!root)return;
+// Read and discard the private fragment before loading third-party scripts.
+// No storage, fetching, OAuth or publishing until the existing owner controls run.
+function takeHandoff(){
+ const h=window.location?.hash||"";
+ if(!h.startsWith("#adminReview2026Section/ww500/"))return null;
+ window.history.replaceState(null,"","#adminReview2026Section");
+ const m=/^#adminReview2026Section\/ww500\/([1-9][0-9]{3,4})\/([A-Za-z0-9_-]{20,160})\/([a-f0-9]{64})$/.exec(h);
+ if(!m||+m[1]<2000||+m[1]>50000||+m[1]%500)return null;
+ return {n:+m[1],id:m[2],pin:m[3]};
+}
+let handoff=takeHandoff();
 let owner=false,generation=0;
 const el=(t,s)=>{const n=document.createElement(t);if(s!==undefined)n.textContent=s;return n;};
 const clientKey="beagu.edited.google.webClientId";
@@ -97,6 +108,7 @@ function previewCounts(matrix,metadata){
  ];
 }
 function mount(role){
+ const target=handoff;handoff=null;
  owner=role==="owner";const g=++generation;root.hidden=!owner;root.replaceChildren();if(!owner)return;
  const publication=openCourtStatusPanel(g);root.append(publication.panel);void publication.refresh();
  const link=el("input");link.type="url";link.placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0";link.setAttribute("aria-label","2026 최종 스프레드시트 링크");
@@ -111,11 +123,28 @@ function mount(role){
  const preview=el("button","편집본 집계 미리보기");preview.type="button";preview.className="secondary";preview.disabled=true;
  const totals=el("ul");totals.setAttribute("aria-label","편집본 응답 집계");totals.hidden=true;
  const manual=el("details");manual.className="ranking-card";manual.append(el("summary","비상 복구용 수동 편집본 등록"),el("p","미리보기는 두 등록 탭의 응답 수만 대조합니다. 등록 및 공개를 누르면 편집본 전체가 교체됩니다. 기존 공개중단 및 접근권한은 유지됩니다."),link,preview,totals,status,review,button,syncStatus,config);root.append(manual);
+ if(target){
+  link.value="https://docs.google.com/spreadsheets/d/"+target.id+"/edit";
+  link.readOnly=true;
+  manual.open=true;
+  for(const id of ["adminManagementDetails","admin2026Box"]){
+   const details=document.getElementById(id);if(details)details.open=true;
+  }
+  manual.prepend(el("p","공식 "+target.n.toLocaleString("ko-KR")+"건 편집본입니다. 등록 및 공개를 누르기 전까지는 공개되지 않습니다."));
+  manual.scrollIntoView({block:"center"});
+ }
+ function verifyTarget(ref,matrix,metadata){
+  if(!target)return;
+  previewCounts(matrix,metadata);
+  const meta=new Map(metadata);
+  if(ref.id!==target.id||meta.get("official")!==target.n||meta.get("manifest_sha256")!==target.pin)
+   throw Error("선택한 편집본의 경계 또는 등록정보가 달라 공개를 중단했습니다.");
+ }
  function clearPreview(){totals.replaceChildren();totals.hidden=true;}
  function busy(value){button.disabled=preview.disabled=link.disabled=cid.disabled=reviewBox.disabled=value;}
  function invalidate(){if(!totals.hidden){clearPreview();status.textContent="편집본을 다시 확인하세요.";}}
  link.oninput=cid.oninput=invalidate;
- window.BeaguEditedSheet.prepare().then(()=>{if(owner&&g===generation){busy(false);status.textContent="최종 편집본 링크를 입력하세요.";}}).catch(e=>{if(owner&&g===generation)status.textContent=e.message;});
+ window.BeaguEditedSheet.prepare().then(()=>{if(owner&&g===generation){busy(false);status.textContent=target?"비공개 편집본 링크가 준비됐습니다.":"최종 편집본 링크를 입력하세요.";}}).catch(e=>{if(owner&&g===generation)status.textContent=e.message;});
  preview.onclick=async()=>{
   if(!owner||g!==generation||preview.disabled)return;
   busy(true);clearPreview();
@@ -127,6 +156,7 @@ function mount(role){
    if(!owner||g!==generation)return;
    const [matrix,metadata]=await window.BeaguEditedSheet.read(ref,token,false);
    if(!owner||g!==generation)return;
+   verifyTarget(ref,matrix,metadata);
    const lines=previewCounts(matrix,metadata);
    totals.replaceChildren(...lines.map(line=>el("li",line)));totals.hidden=false;
    status.textContent="응답 합계만 확인했습니다. 등록·공개하지 않았습니다. 공개 시 원본을 다시 읽습니다.";
@@ -148,6 +178,7 @@ function mount(role){
    const includeComparisons=reviewBox.checked;
    const [matrix,metadata,national,regional]=await window.BeaguEditedSheet.read(ref,googleToken,includeComparisons);
    if(!owner||g!==generation)return;
+   verifyTarget(ref,matrix,metadata);
    if(matrix.length<2)throw Error("자료 행이 없습니다.");
    const {data}=await supabaseClient.auth.getSession();const token=data?.session?.access_token;if(!token||!owner||g!==generation)throw Error("관리자 인증 필요");
    const body=JSON.stringify({action:"edited_2026_publish_snapshot",matrix,metadata,...(includeComparisons?{national,regional,comparisonReview:"CONFIRM_REVIEWED_COMPARISONS"}:{})});
@@ -158,5 +189,5 @@ function mount(role){
   }catch(e){if(owner&&g===generation)status.textContent=String(e.message||"반영 실패");}finally{if(owner&&g===generation)busy(false);}
  };
 }
-window.Beagu2026ReviewAdmin={mount,reset(){owner=false;generation++;root.hidden=true;root.replaceChildren();}};
+window.Beagu2026ReviewAdmin={mount,reset(){handoff=null;owner=false;generation++;root.hidden=true;root.replaceChildren();}};
 })();
