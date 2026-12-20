@@ -25,6 +25,14 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.00.56 two-cards/median: reverse only its three cache revisions
+ // before older contracts run.
+ for(const [asset,rev,prior] of [['js/beagu-home-discovery-plus-v1.js','20261220-two-cards-r1','20261217-response-feed-r1'],
+  ['js/beagu-home-topic-rows-v1.js','20261220-median-r1','20261220-region-topics2-r1'],
+  ['js/region-personal-feed-v1.js','20261220-median-r1','20261220-quickwins-r1']]){
+  const key=asset+'?v='+rev+'"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single two-cards/median reference '+asset);h=h.replace(key,asset+'?v='+prior+'"');}
+ }
  // v2.00.55 region-topics2/quickwins: reverse only its cache revisions
  // and exact home markup insertions before older contracts run.
  for(const [asset,prior] of [['styles/region-personal-feed-v1.css','20261220-office-detail-r3'],

@@ -262,12 +262,23 @@ function regionTopics(args,core,similar){
    if(perOffice.length>=4)participation={total,continuingTotal,sproutTotal,perOffice};
   }
  }
- // Student/teacher ratio shelf. Per-school basics are not passed to this
- // planner (BeaguPublicSchoolBasics2026.index() is async and has no sync
- // accessor), so a median of school ratios cannot be computed here; the
- // shelf uses the ratio of the two school averages already aggregated in
- // profiles.facts and says so in its copy. Both facts must independently
- // meet the v53 eligibility rule; missing values are excluded, never zero.
+ // Student/teacher ratio shelf (v2.00.56 prep). When the caller passes the
+ // already-loaded per-school 2026 basics Map (args.basics), the shelf value
+ // is the median of per-school ratios (student_count / teacher_total) in
+ // each office; the national reference is the median over domestic schools
+ // with basics. Missing basics are excluded, never zero; an office needs
+ // >=10 valid schools covering >=80% of its directory count (v53 rule).
+ // Without basics the shelf falls back to the v2.00.55 ratio of the two
+ // school averages in profiles.facts, with copy that says so.
+ const medianOf=values=>{if(!values.length)return null;const v=[...values].sort((a,b)=>a-b),m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2;};
+ const schoolRatio=id=>{const b=args.basics instanceof Map?args.basics.get(id):null;
+  return b&&valid(b.student_count)&&valid(b.teacher_total,10000)&&b.teacher_total>0?b.student_count/b.teacher_total:null;};
+ const nationalMedian=medianOf(domestic.map(s=>schoolRatio(s.id)).filter(v=>v!==null));
+ const medianEntries=nationalMedian===null?[]:grouped.map(g=>{
+   const values=g.schools.map(s=>schoolRatio(s.id)).filter(v=>v!==null);
+   return values.length>=10&&values.length/g.schools.length>=.8?{r:g.profile,v:medianOf(values),n:values.length}:null;
+  }).filter(Boolean)
+  .sort((a,b)=>Math.abs(b.v-nationalMedian)-Math.abs(a.v-nationalMedian)||a.r.id.localeCompare(b.r.id));
  const ratioOf=r=>{
   const students=r.facts?.student_count,teachers=r.facts?.teacher_total;
   const ok=f=>valid(f?.value,100000)&&Number.isInteger(f.n)&&f.n>=10&&Number.isInteger(r.count)&&r.count>0&&f.n/r.count>=.8;
@@ -281,7 +292,8 @@ function regionTopics(args,core,similar){
  },{studentSum:0,studentN:0,teacherSum:0,teacherN:0});
  const ratioMean=ratioReference.studentN&&ratioReference.teacherN
   ?(ratioReference.studentSum/ratioReference.studentN)/(ratioReference.teacherSum/ratioReference.teacherN):null;
- const ratioEntries=ratioMean===null?[]:offices
+ const useMedian=medianEntries.length>=4;
+ const ratioEntries=useMedian?medianEntries.map(x=>x.r):ratioMean===null?[]:offices
   .map(r=>({r,v:ratioOf(r)})).filter(x=>x.v!==null)
   .sort((a,b)=>Math.abs(b.v-ratioMean)-Math.abs(a.v-ratioMean)||a.r.id.localeCompare(b.r.id))
   .map(x=>x.r);
@@ -342,7 +354,9 @@ function regionTopics(args,core,similar){
   description:'2026년 학교알리미 공시 기준 학교당 평균 학생 수가 전국 학교평균('+Math.round(sizeMix.mean).toLocaleString('ko-KR')+'명)과 차이가 큰 교육지원청부터 모았어요. '+eligibility+' 규모는 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.',
   entries:sizeMix.entries});
  if(ratioEntries.length>=4)rows.push({id:'region-student-teacher-ratio',order:48,title:'학생·교원 비율로 보는 지역',
-  description:'2026년 학교알리미 공시 기준 학교당 평균 학생 수를 학교당 평균 교원 수로 나눈 값이 전국 학교평균 기준('+pct(ratioMean)+'명)과 차이가 큰 교육지원청부터 모았어요. 분모는 교원 수이며, 학급당 학생 수나 학교별 비율의 중앙값이 아니에요. '+eligibility+' 비율은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.',
+  description:useMedian
+   ?'2026년 학교알리미 공시 기준 학교별 학생 수÷교원 수 비율의 중앙값이 전국 학교 중앙값('+pct(nationalMedian)+'명)과 차이가 큰 교육지원청부터 모았어요. 분모는 각 학교의 교원 수이고, 학교마다 같은 비중으로 반영한 중앙값이라 전체 학생·교원을 합산한 비율이나 학급당 학생 수가 아니에요. '+eligibility+' 비율은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.'
+   :'2026년 학교알리미 공시 기준 학교당 평균 학생 수를 학교당 평균 교원 수로 나눈 값이 전국 학교평균 기준('+pct(ratioMean)+'명)과 차이가 큰 교육지원청부터 모았어요. 분모는 교원 수이며, 학급당 학생 수나 학교별 비율의 중앙값이 아니에요. '+eligibility+' 비율은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.',
   entries:ratioEntries});
  if(teacherMix)rows.push({id:'region-teacher-mix',order:57,title:'교원 구성이 다른 지역',
   description:'2026년 학교알리미 공시 기준 2급 정교사 비율의 학교평균이 전국 학교평균('+(Math.round(teacherMix.mean*10)/10).toLocaleString('ko-KR')+'%)과 차이가 큰 교육지원청부터 모았어요. 각 학교 비율의 분모는 전체 교원 수이고, 학교평균이라 전체 교원을 합산한 비율과는 달라요. '+eligibility+' 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',

@@ -655,7 +655,7 @@ function publishTopicRows(){
  const shelves=root.BeaguHomeTopicRows;
  if(!home||!shelves?.isActive()||!input||!data)return false;
  stop();more.hidden=true;status.textContent='';
- const plans=shelves.regionTopics({profiles:data.profiles,directory:data.directory,history:h.read(),level,seed:root.BeaguUnifiedDiscovery?.recommendationSeed?.(h.seed())||h.seed()},similar);
+ const plans=shelves.regionTopics({profiles:data.profiles,directory:data.directory,basics:input.basics,history:h.read(),level,seed:root.BeaguUnifiedDiscovery?.recommendationSeed?.(h.seed())||h.seed()},similar);
  const pools=new Map(plans.map(p=>[p.id,{entries:root.BeaguUnifiedDiscovery?.orderRecommendations?.('region',p.entries)||p.entries,cursor:0}]));
  const generation=seq,snapshot=data,signed=activeToken;
  shelves.publish('region',{

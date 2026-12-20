@@ -192,10 +192,11 @@ function placementSlots(random=Math.random){
  const menuAfter=3+Math.floor(random()*5);
  const gameAfter=menuAfter+4+Math.floor(random()*5);
  const reportAfter=gameAfter+4+Math.floor(random()*5);
+ const responseAfter=reportAfter+4+Math.floor(random()*5);
  const rowAfter=1+Math.floor(random()*3);
  const reportRowAfter=rowAfter+1+Math.floor(random()*3);
- return {menuAfter,gameAfter,reportAfter,
-  responseAfter:reportAfter+4+Math.floor(random()*5),
+ return {menuAfter,gameAfter,reportAfter,responseAfter,
+  responseAfter2:responseAfter+6+Math.floor(random()*5),
   rowAfter,reportRowAfter,
   responseRowAfter:reportRowAfter+1+Math.floor(random()*3)};
 }
@@ -279,9 +280,10 @@ const mobileCards=[
 // (article title, its own teaser, underlined CTA) between feed cards.
 // It is built once the public report list arrives.
 let mobileReportCard=null;
-// Mobile response placement mirrors menu/game/report: one exploration-form
-// card with its evidence and missing-region note between feed cards.
-let mobileResponseCard=null;
+// Mobile response placement mirrors menu/game/report: two exploration-form
+// cards from different regions, each with its evidence and missing-region
+// note, spaced 6-10 feed cards apart between feed cards.
+let mobileResponseCards=[];
 const desktopRow=element('section','discovery-plus-row discovery-plus-mixed-row');
 desktopRow.dataset.discoveryPlusRow='menu-games';
 const desktopHeader=element('header','discovery-plus-header');
@@ -316,7 +318,7 @@ function placeRecommendations(){
    if(reportRow.parentNode===grid)reportRow.remove();
    if(mobileReportCard&&mobileReportCard.parentNode===grid)mobileReportCard.remove();
    if(responseRow.parentNode===grid)responseRow.remove();
-   if(mobileResponseCard&&mobileResponseCard.parentNode===grid)mobileResponseCard.remove();
+   for(const node of mobileResponseCards)if(node.parentNode===grid)node.remove();
    return;
   }
   if(mobileQuery.matches){
@@ -326,10 +328,11 @@ function placeRecommendations(){
     ['school','region'].includes(n.dataset?.unifiedSource));
    for(const {node,after}of mobileCards)placeAfter(node,entities[after-1]);
    if(mobileReportCard)placeAfter(mobileReportCard,entities[slots.reportAfter-1]);
-   if(mobileResponseCard)placeAfter(mobileResponseCard,entities[slots.responseAfter-1]);
+   if(mobileResponseCards[0])placeAfter(mobileResponseCards[0],entities[slots.responseAfter-1]);
+   if(mobileResponseCards[1])placeAfter(mobileResponseCards[1],entities[slots.responseAfter2-1]);
   }else{
    if(mobileReportCard&&mobileReportCard.parentNode===grid)mobileReportCard.remove();
-   if(mobileResponseCard&&mobileResponseCard.parentNode===grid)mobileResponseCard.remove();
+   for(const node of mobileResponseCards)if(node.parentNode===grid)node.remove();
    const rows=[...grid.children].filter(n=>n.classList?.contains('home-topic-row'));
    if(rows.length){
     placeAfter(desktopRow,rows[Math.min(slots.rowAfter,rows.length)-1]);
@@ -403,8 +406,11 @@ function loadResponses(){
    const track=responseRow.querySelector('.discovery-plus-track');
    track.replaceChildren(...picks.slice(0,12).map(i=>explorationCard(i)));
    responseRow.hidden=responses.length===0;
-   if(responses.length&&!mobileResponseCard)
-    mobileResponseCard=explorationCard(picks[0]);
+   if(responses.length&&!mobileResponseCards.length){
+    mobileResponseCards=[explorationCard(picks[0])];
+    const second=picks.find(i=>i.region!==picks[0].region);
+    if(second)mobileResponseCards.push(explorationCard(second));
+   }
    schedulePlacement();
    return responses;
   }).catch(()=>{responsesPromise=null;return responses;});
