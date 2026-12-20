@@ -1,0 +1,79 @@
+'use strict';
+// Offline only. Exercise the real report readers and the scoped summary renderer.
+const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require('playwright');
+const html=fs.readFileSync('school-report.html','utf8');
+const section=(a,b)=>{
+ const start=html.indexOf(a),end=html.indexOf(b,start+1);
+ assert.ok(start>=0&&end>start,a);return html.slice(start,end);
+};
+const js=[
+ section('  let yearScope=null;','  const state = '),
+ section('  const schoolOverviewLabels=','  function clearTierItems('),
+ section('  function projectRegistered2026(','  async function protectedHistory('),
+ section('  async function protectedReport(','  async function loadJSON('),
+ section('  function reportAnalysisContext(','  function renderReportHistoryChart('),
+ section('  function withinYear(','  function refreshYear(')
+].join('\n');
+const box=html.match(/<section class="approved-summary" id="approvedSummary".*?<\/section>/s)[0];
+const id='Z000001';
+const years=[2023,2024,2025,2026];
+const group={year:2026,school_id:id,access_level:2,status:'APPROVED',formula:'2026-DOMAIN-REFERENCE-01',
+  items:[{key:'D26R1_01',value:37.2},{key:'D26R1_05',value:0},{key:'D26R1_08',value:100},{key:'D26R1_04',value:96}]};
+const latest={scope:'latest',level:2,school_id:id,edited2026:true,editedPercentile:53,schoolQuestionResults2026:[],domains26:group};
+const historyData={scope:'history',level:2,school_id:id,historyStatus:'OK',schoolQuestionModes:[],
+ rows:[{year:2025,access_level:1,summary:{metrics:[{group:'2025년 조사 영역별 점수 · 응답 표본 참고',
+ label:'체험학습 관행',value:'45.4점',referenceYear:2025,comparisonKind:'average'}]}}],
+};
+(async()=>{
+ const browser=await chromium.launch(fs.existsSync('/usr/bin/chromium')?{executablePath:'/usr/bin/chromium'}:{});
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:844}});
+  await page.route('**/*',r=>r.abort());
+  await page.setContent('<body class="beagu-page-report"><div id="reportHistorySummary"></div><div id="tierError"></div><div id="tierCodePanel"></div>'+
+   years.map(y=>box.replace('id="approvedSummary"','id="approvedSummary-'+y+'"')).join('')+'</body>');
+  await page.addStyleTag({path:'styles/beagu-report-year-plot-v1.css'});
+  for(const path of ['js/beagu-card-report-analysis-v1.js','js/2026-approved-question-results.js'])await page.addScriptTag({path});
+  await page.addScriptTag({content:js+`
+   const id='Z000001',buildYears=()=>Object.fromEntries([2023,2024,2025,2026].map(y=>[y,{items:{}}]));
+   const state={school:{school_id:id},authLevel:2,authToken:'fixture',demo:false,years:buildYears(),approvedSummary:{},reportSerial:1};
+   const geographyComparisonCache={},canonicalRegion=v=>v,clearHonorMembership=()=>{},remembered=()=>'fixture';
+   for(const year of [2023,2024,2025,2026])yearPanels.set(year,{year,nodes:new Map([['approvedSummary',$('approvedSummary-'+year)]])});
+   const render=()=>yearPanels.forEach(p=>withinYear(p,summaryUI));
+   let latest;const tierCall=async()=>latest;
+   window.paint=async({h,r,tier})=>{
+    state.tier=tier;latest={...r,level:tier};
+    await protectedReport(id,true);
+    applyReportHistory({...h,level:tier},tier,id);render();
+   };`});
+  const draw=async(tier,r=latest,h=historyData)=>{
+   await page.evaluate(input=>window.paint(input),{h,r,tier});
+   return page.locator('.approved-summary').evaluateAll(boxes=>boxes.map(b=>b.querySelector('[role=meter]')?.getAttribute('aria-valuenow')??null));
+  };
+  const panel=page.locator('#approvedSummary-2026');
+  for(const width of [390,1280]){
+   await page.setViewportSize({width,height:844});
+   assert.deepEqual(await draw(2),[null,null,'45.4','37.2']);
+   assert.equal(await panel.locator('h4').innerText(),'Lv.1 추가 분석');
+   assert.equal(await panel.locator('[role=meter]').count(),3);
+   assert.equal(await panel.locator('[aria-valuenow="0"],[aria-valuenow="100"]').count(),2);
+   assert.equal(await page.locator('[data-domain26]').count(),1);
+   assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth+1));
+   assert.equal(await page.evaluate(()=>state.years['2026'].percentile),53);
+  }
+  for(const patch of [{year:2025},{status:'PENDING'},{school_id:'Z000002'},{access_level:1},
+    {formula:'other'},{items:[group.items[0],group.items[0]]},{items:[{key:'D26R1_01',value:110}]}]){
+   assert.deepEqual(await draw(2,{...latest,domains26:{...group,...patch}}),[null,null,'45.4',null]);
+  }
+  assert.deepEqual(await draw(1),[null,null,'45.4',null]);
+  assert.deepEqual(await draw(2,{...latest,editedPercentile:null}),[null,null,'45.4',null]);
+  assert.deepEqual(await draw(2,{...latest,domains26:null}),[null,null,'45.4',null]);
+  assert.match(await panel.innerText(),/추가로 승인된 학교별 수치가 없습니다/);
+  await draw(2);
+  await page.evaluate(()=>clearReportEnhancements());
+  assert.equal(await panel.locator('[data-domain26]').count(),0);
+  await draw(2);
+  await page.evaluate(()=>{state.authToken='expired';render()});
+  assert.equal(await panel.locator('[data-domain26]').count(),0);
+  console.log('PASS domain26 scoped summary, desktop/mobile, Lv2, withdrawal, incomplete, old scores');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.01.04",
-  "name": "물길 편집본 링크 연결",
-  "summary": "물길 편집본 링크 연결 · 소유자가 전용 링크를 열고 인증하면 2026년 등록 화면에 편집본 주소를 채웁니다. 공개 버튼을 누른 경우에만 기존 승인 절차에 따라 대상과 공식 응답 수, 등록정보 지문을 대조합니다. 링크를 여는 것만으로 등록하거나 공개하지 않습니다. 수집 일정과 통계 공개 범위는 그대로입니다.",
-  "branch": "dev/waterway-owner500-v20104",
+  "version": "v2.01.06",
+  "name": "2026년 학교별 분야 분석 표시",
+  "summary": "2026년 학교별 분야 분석 표시 · 학교 상세의 2026년 추가 분석에 분야별 참고지표를 표시할 수 있도록 준비합니다. Lv.2 인증과 학교별 공개 조건을 충족하고 서버가 승인한 항목만 표시합니다. 이번 화면 업데이트에는 새 점수나 설문 자료가 포함되지 않으며, 해당 자료가 없으면 기존 화면을 유지합니다.",
+  "branch": "dev/domain26-ui-v20106",
   "baseline": {
-    "version": "v2.01.01",
-    "sha": "c1c14ab8bb03d36022d5687e5bb7ea53cd7834c5"
+    "version": "v2.01.04",
+    "sha": "5077effb082b3b7749d5dccde2029385cbb43c03"
   },
-  "scope_type": "waterway-owner-link",
+  "scope_type": "school-domain26-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

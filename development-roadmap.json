@@ -6759,6 +6759,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 301,
+      "version": "v2.01.06",
+      "name": "2026년 학교별 분야 분석 표시",
+      "scope": "2026년 학교별 분야 분석 표시 · 학교 상세의 2026년 추가 분석에 분야별 참고지표를 표시할 수 있도록 준비합니다. Lv.2 인증과 학교별 공개 조건을 충족하고 서버가 승인한 항목만 표시합니다. 이번 화면 업데이트에는 새 점수나 설문 자료가 포함되지 않으며, 해당 자료가 없으면 기존 화면을 유지합니다.",
+      "scope_type": "school-domain26-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/domain26-ui-v20106",
+      "baseline_sha": "5077effb082b3b7749d5dccde2029385cbb43c03",
+      "dependencies": [
+        "v2.01.04"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
