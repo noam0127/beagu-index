@@ -16,6 +16,18 @@ const isNonAnswerFallback=v=>/잘\s*모르|판단.{0,8}어렵|해당\s*없|담�
 const allowedLabel=(v,isNonAnswer)=>typeof v==='string'&&v.length>0&&v.length<=200&&v!=='기타'&&!/^기타(?:\s|[:(])/.test(v)&&!isNonAnswer(v)&&!/[<>\r\n]/.test(v);
 const noneLabels=new Set(['하나도 없음','위 업무 중 교사가 담당하는 업무가 없다','위 항목에 해당하는 행사·활동이 없다','교직원 스포츠활동을 운영하지 않는다','이용 가능한 비품·통신시설 없음']);
 const metricKey=(id,row)=>id==='Q49'?`Q49_${row+1}`:id;
+// Count both suppression conditions in one pass. Carry the group sum into
+// the rest in original school order to preserve the exact rounding of mean([...aa,...bb]).
+function choiceStats(indices,values,sum=0){
+ let positive=0,belowOne=0;
+ for(const i of indices){
+  const value=values[i];
+  if(value>0)positive++;
+  if(value<1)belowOne++;
+  sum+=value;
+ }
+ return {positive,belowOne,sum};
+}
 export function buildEditedMbti({matrix,metadata,catalog,basics,projectEditedSnapshot,isNonAnswer2026=isNonAnswerFallback,asOf,edition,eligibleSchoolIds,policy}={}){
  invariant(typeof projectEditedSnapshot==='function'&&typeof isNonAnswer2026==='function','VALIDATOR_REQUIRED');
  invariant(safeDate(asOf)&&safeEdition(edition),'VERSION');
@@ -27,6 +39,16 @@ export function buildEditedMbti({matrix,metadata,catalog,basics,projectEditedSna
  const sourceIds=new Set(rows.map(r=>r.school_id));invariant(sourceIds.size===rows.length&&[...sourceIds].every(idOk),'IDS');
  invariant(Array.isArray(eligibleSchoolIds)&&new Set(eligibleSchoolIds).size===eligibleSchoolIds.length&&eligibleSchoolIds.every(id=>sourceIds.has(id)),'SCOPE');
  const scope=new Set(eligibleSchoolIds),p=policyOf(policy),schools=Object.create(null),records=[];let count=0;
+ // Per registration only. The projector has already validated every cell.
+ const definitions=[];
+ for(let i=1;i<=49;i++){
+  const q='Q'+String(i).padStart(2,'0');if(banned.has(q))continue;
+  const c=catalog[q];if(!c||c.kind==='time')continue;
+  const options=c.kind==='grid'?c.columns:c.options;if(!Array.isArray(options))continue;
+  const multi=c.kind==='multi'||q==='Q45';
+  const valid=options.map((v,k)=>({v,k})).filter(o=>allowedLabel(o.v,isNonAnswer2026)&&!(multi&&noneLabels.has(o.v)));
+  definitions.push({i,q,c,options,multi,valid,cells:new Map()});
+ }
  for(const r of matrix.slice(1)){
   const sid=r[0],type=r[15];invariant(sourceIds.has(sid)&&!Object.hasOwn(schools,sid),'DUPLICATE');
   // Trust only the exact validated MBTI cell. Never classify from survey modes or private research.
@@ -40,22 +62,24 @@ export function buildEditedMbti({matrix,metadata,catalog,basics,projectEditedSna
   }
   if(!scope.has(sid))continue;
   const scores=Object.create(null),choices=Object.create(null);
-  for(let i=1;i<=49;i++){
-   const q='Q'+String(i).padStart(2,'0');if(banned.has(q))continue;
-   const c=catalog[q];if(!c||c.kind==='time')continue;
-   const options=c.kind==='grid'?c.columns:c.options;if(!Array.isArray(options))continue;
-   const groups=JSON.parse(r[26+i]);
+  for(const {i,q,c,options,multi,valid,cells} of definitions){
+   const raw=r[26+i],cached=cells.get(raw);
+   if(cached){Object.assign(scores,cached.scores);Object.assign(choices,cached.choices);continue;}
+   const groups=JSON.parse(raw);
+   const cell={scores:Object.create(null),choices:Object.create(null)};
    groups.forEach((g,j)=>{
     if(!g.n||!Array.isArray(g.c)||g.c.length!==options.length)return;
-    const key=q+':'+(c.kind==='grid'?j:-1),multi=c.kind==='multi'||q==='Q45';
+    const key=q+':'+(c.kind==='grid'?j:-1);
     // Counts are private. For multi, marginals cannot resolve simultaneous none/positive; omit absence and no-answer options, use registered row denominator.
-    const valid=options.map((v,k)=>({v,k,n:g.c[k]})).filter(o=>allowedLabel(o.v,isNonAnswer2026)&&!(multi&&noneLabels.has(o.v)));
-    const denom=multi?g.n:valid.reduce((s,o)=>s+o.n,0);if(!denom)return;
-    choices[key]={questionId:q,row:c.kind==='grid'?j:-1,multi,values:Object.fromEntries(valid.map(o=>[o.v,o.n/denom]))};
+    const denom=multi?g.n:valid.reduce((s,o)=>s+g.c[o.k],0);if(!denom)return;
+    cell.choices[key]={questionId:q,row:c.kind==='grid'?j:-1,multi,values:Object.fromEntries(valid.map(o=>[o.v,g.c[o.k]/denom]))};
     const m=metricKey(q,j);if(core.has(m)&&options.length>=5&&valid.slice(0,5).length===5&&valid.slice(0,5).every((o,k)=>o.k===k)){
-     const n=g.c.slice(0,5).reduce((s,v)=>s+v,0);if(n)scores[m]=g.c.slice(0,5).reduce((s,v,k)=>s+v*(reverse.has(q)?5-k:k+1),0)/n;
+     const n=g.c.slice(0,5).reduce((s,v)=>s+v,0);if(n)cell.scores[m]=g.c.slice(0,5).reduce((s,v,k)=>s+v*(reverse.has(q)?5-k:k+1),0)/n;
     }
    });
+   // Bound retained cells per question. Their derived values are only read below.
+   if(cells.size<128)cells.set(raw,cell);
+   Object.assign(scores,cell.scores);Object.assign(choices,cell.choices);
   }
   records.push({type:schools[sid].type??null,scores,choices});
  }
@@ -66,22 +90,33 @@ export function buildEditedMbti({matrix,metadata,catalog,basics,projectEditedSna
  // Complementary suppression when only one small nonzero type could be inferred from total.
  const smallNonzero=TYPES.filter(t=>counts[t]>0&&counts[t]<p.minSchools);
  if(smallNonzero.length===1){const extra=TYPES.filter(t=>counts[t]>=p.minSchools).sort((a,b)=>counts[a]-counts[b])[0];if(extra)suppressed.add(extra)}
- const aggregates=Object.create(null);
+ const aggregates=Object.create(null),series=new Map();
  if(p.aggregateEnabled)for(const type of TYPES){
   if(suppressed.has(type))continue;
   const group=records.filter(x=>x.type===type),rest=records.filter(x=>x.type!==type);
   const metrics=Object.create(null),questions=[];
   for(const key of core){const a=group.map(x=>x.scores[key]).filter(Number.isFinite),b=rest.map(x=>x.scores[key]).filter(Number.isFinite);if(a.length>=p.minSchools&&b.length>=p.minSchools&&new Set(a).size>1&&new Set(b).size>1)metrics[key]={schools:a.length,mean:round(mean(a)),overall:round(mean([...a,...b]))};}
   const keys=new Set(group.flatMap(r=>Object.keys(r.choices)));
-  for(const key of keys){const a=group.map(r=>r.choices[key]).filter(Boolean),b=rest.map(r=>r.choices[key]).filter(Boolean);if(a.length<p.minSchools||b.length<p.minSchools)continue;
-   const labels=Object.keys(a[0].values);if(!labels.length||[...a,...b].some(x=>labels.some(v=>!Object.hasOwn(x.values,v))))continue;
-   const choices=[];let unsafe=false;
-   for(const label of labels){const aa=a.map(x=>x.values[label]),bb=b.map(x=>x.values[label]);
-    // No exact zero/universal/rare cells; suppress whole row to avoid residual inference.
-    if([aa,bb].some(v=>v.filter(x=>x>0).length<p.minCell||v.filter(x=>x<1).length<p.minCell)){unsafe=true;break;}
-    choices.push({label,mean:round(mean(aa)*100),overall:round(mean([...aa,...bb])*100)});
+  for(const key of keys){
+   // A question/row has one fixed set of labels. Read all schools once per
+   // key, including unclassified schools, then partition in the same order.
+   if(!series.has(key)){
+    const active=records.filter(r=>r.choices[key]),cells=active.map(r=>r.choices[key]);
+    const first=cells[0],labels=Object.keys(first.values);
+    if(!labels.length||cells.some(x=>labels.some(v=>!Object.hasOwn(x.values,v)))){series.set(key,null);continue;}
+    series.set(key,{first,types:active.map(r=>r.type),columns:labels.map(label=>({label,values:cells.map(x=>x.values[label])}))});
    }
-   if(!unsafe)questions.push({questionId:a[0].questionId,row:a[0].row,kind:a[0].multi?'school_weighted_selection_rate':'school_weighted_choice_rate',schools:a.length,choices});
+   const columnSet=series.get(key);if(!columnSet)continue;
+   const {first,types,columns}=columnSet,a=[],b=[];
+   for(let i=0;i<types.length;i++)(types[i]===type?a:b).push(i);
+   if(a.length<p.minSchools||b.length<p.minSchools)continue;
+   const choices=[];let unsafe=false;
+   for(const {label,values} of columns){const aa=choiceStats(a,values),bb=choiceStats(b,values,aa.sum);
+    // No exact zero/universal/rare cells; suppress whole row to avoid residual inference.
+    if([aa,bb].some(v=>v.positive<p.minCell||v.belowOne<p.minCell)){unsafe=true;break;}
+    choices.push({label,mean:round(aa.sum/a.length*100),overall:round(bb.sum/(a.length+b.length)*100)});
+   }
+   if(!unsafe)questions.push({questionId:first.questionId,row:first.row,kind:first.multi?'school_weighted_selection_rate':'school_weighted_choice_rate',schools:a.length,choices});
   }
   aggregates[type]={status:'published',year:2026,edition,asOf,type,schools:group.length,classifiedSchools,metrics,questions};
  }
