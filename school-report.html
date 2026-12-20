@@ -1790,9 +1790,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
         'Lv.1 인증 후에는 학교별 최다 선택값과 전국·지역 비교를 확인할 수 있습니다. 보기별 응답 분포와 비율은 공개하지 않습니다.</p>';return;
     }
     const singleSchoolFacts=new Set(['설립구분','설립유형','교감수','급식장소']);
-    const unique=[...new Map(list.filter(x=>x&&typeof x.label==='string'&&x.label.length<=80&&
+    // Domain scores must never fall back to generic cards after a failed check.
+    const unique=[...new Map(list.filter(x=>x&&!x.domainCertified&&typeof x.label==='string'&&x.label.length<=80&&
         typeof x.value==='string'&&x.value.length<=90&&!isSchoolOverviewRepeat(x)&&!window.BeaguSchoolFacilities?.isVicePrincipalFact(x))
-      .map(x=>[(x.group||'승인된 설문 영역 요약')+':'+x.label,x])).values()].filter(x=>!analysis?.matchesDomain(x,domains));
+      .map(x=>[(x.group||'승인된 설문 영역 요약')+':'+x.label,x])).values()];
     if(!unique.length&&!domains.length){
       if(state.selected!==2026&&state.historyStatus!=='ready'){
         box.innerHTML='<h4>Lv.1 추가 분석</h4><p class="approved-empty">'+(['error','partial'].includes(state.historyStatus)?'과거 자료 조회 실패 · 다시 조회해 주세요.':'과거 자료 확인 중…')+'</p>';return;
@@ -1805,7 +1806,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     const benchmarkFor=x=>x.group==='편집본 공식 학교정보'&&!singleSchoolFacts.has(normalizedOverviewLabel(x.label))?schoolBenchmark(x):'';
     box.innerHTML='<h4>Lv.1 추가 분석</h4>'+
       (state.selected===2025&&(domains.length||unique.some(x=>x.group==='승인된 설문 영역 요약'))
-        ?'<p class="approved-empty">2025년 영역별 점수는 응답 1건인 학교도 포함한 참여 응답의 요약값입니다. 학교 전체 교사 의견을 대표하는 평균으로 해석하지 마세요. 개인별 응답 목록·자유서술은 포함하지 않습니다.</p>':'')+
+        ?'<p class="approved-empty">2025년 분야별 지수는 공개가 승인된 항목만 표시합니다. 응답이 1건인 학교도 포함한 참여 응답의 요약값입니다. 학교 전체 교사 의견을 대표하는 평균으로 해석하지 마세요. 개인별 응답 목록·자유서술은 포함하지 않습니다.</p>':'')+
       (state.selected===2023?'<p class="approved-empty">2023년은 당시 조사 문항과 산식에 따른 기록입니다. 다른 연도의 백분위 및 문항 점수와 직접 비교하지 않도록 주의해 주세요.</p>':'')+
       (analysis?.domainMarkup(domains)||'')+
       groups.map(g=>{
@@ -2039,6 +2040,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
           state.years[String(year)].items[metric.key]={display:String(metric.value)+label,serverApproved:true};
         }else if(typeof metric.label==='string'&&metric.label.length<=70&&
            (typeof metric.value==='string'||typeof metric.value==='number')&&String(metric.value).length<=90){
+          if(metric.group==='2025년 조사 영역별 점수 · 응답 표본 참고'&&
+             (year!==2025||row.access_level!==1||metric.referenceYear!==2025||!window.BeaguCardReportAnalysis))continue;
+          if(['교직관행','교직원 문화','복무관행','업무부하','조직운영','체험학습 관행','현장체험학습 관행','학교환경','학생·학부모 문화'].includes(metric.label)&&
+             (year!==2025||!window.BeaguCardReportAnalysis||metric.group!==window.BeaguCardReportAnalysis.DOMAIN_GROUP))continue;
           if(!state.approvedSummary[String(year)])state.approvedSummary[String(year)]=[];
           state.approvedSummary[String(year)].push({label:metric.label,value:String(metric.value),factKey:typeof metric.factKey==='string'?metric.factKey:null,
             group:metric.group==='편집본 공식 학교정보'?'편집본 공식 학교정보':'승인된 설문 영역 요약',
@@ -2097,9 +2102,8 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
                 K:'학생식당 수',L:'교원지원공간 수',M:'교원지원공간 비율',
                 N:'급식 장소',O:'우유급식',P:'학생 수',R:'교감 수',S:'수석교사 수',
                 T:'교원 수',U:'2급 정교사 비율',V:'남교사 비율',
-                AC:'학교 만족도',AE:'학생·학부모 문화',AI:'교직원 문화',
-                AM:'조직운영',AQ:'업무부하',AU:'교직관행',
-                AY:'현장체험학습 관행',BC:'복무관행',BG:'학교환경'
+                // Area scores come exclusively from the approved history response.
+                AC:'학교 만족도'
               }
             };
             for(const record of Array.isArray(edited.rows)?edited.rows:[]){
@@ -2110,7 +2114,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
                 const v=record.values[key];
                 if((typeof v==='number'&&Number.isFinite(v))||
                    (typeof v==='string'&&v.length<=80&&!/[<>\r\n]/.test(v))){
-                  const group=year===2025&&['AC','AE','AI','AM','AQ','AU','AY','BC','BG'].includes(key)?'승인된 설문 영역 요약':'편집본 공식 학교정보';
+                  const group=year===2025&&key==='AC'?'승인된 설문 영역 요약':'편집본 공식 학교정보';
                   list.push({label,value:String(v),group});
                 }
               }
@@ -2788,7 +2792,10 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
     return {tier:state.tier,authLevel:state.authLevel,sessionMatches:!!state.authToken&&state.authToken===remembered(),hidden:document.hidden,demo:state.demo,pendingSchool:!!state.selectingReportSchool,authProblem:!!state.reportAuthProblem};
   }
   function clearReportEnhancements(){
-    for(const panel of yearPanels.values())panel.nodes.get('reportOutcomes')?.replaceChildren();
+    for(const panel of yearPanels.values()){
+      panel.nodes.get('reportOutcomes')?.replaceChildren();
+      panel.nodes.get('approvedSummary')?.querySelector('.beagu-report-domain-chart')?.remove();
+    }
     $('reportHistorySummary').hidden=true;
     $('reportHistorySummary').textContent='';
     for(const id of ['beaguYearGraph','reportOutcomes']){
@@ -2831,7 +2838,11 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
   window.addEventListener('beagu:participation-logged-out',clearReportEnhancements);
   window.addEventListener('pagehide',clearReportEnhancements);
   window.addEventListener('storage',event=>{if(event.key===TIER_SESSION_KEY||event.key===null)clearReportEnhancements();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearReportEnhancements();});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){clearReportEnhancements();return;}
+    const panel=yearPanels.get(2025);
+    if(panel?.body&&window.BeaguCardReportAnalysis?.allowed(reportAnalysisContext(),1))withinYear(panel,summaryUI);
+  });
   // Scope the synchronous, permission-aware renderer to one accordion.
   function withinYear(panel,paint){
     if(!panel||yearPanels.get(panel.year)!==panel||state.tier<1)return;
