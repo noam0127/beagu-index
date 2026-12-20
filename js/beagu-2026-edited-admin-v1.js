@@ -63,6 +63,39 @@ function openCourtStatusPanel(g){
  reload.onclick=()=>void refresh();
  return {panel,refresh};
 }
+// Only reconcile edition counts here. The server still validates every field on publication.
+function previewCounts(matrix,metadata){
+ const check=ok=>{if(!ok)throw Error("등록검증과 등록정보의 형식 또는 합계가 맞지 않습니다. 원본 편집본을 확인하세요.");};
+ const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=50000;
+ const [header,...rows]=matrix;
+ check(header?.length===79&&header[0]==="school_id"&&header[10]==="matched_response_count"&&rows.length>0);
+ check(metadata[0]?.[0]==="key"&&metadata[0][1]==="value");
+ const meta=new Map();
+ for(const [key,value] of metadata.slice(1)){
+  check(typeof key==="string"&&!meta.has(key));meta.set(key,value);
+ }
+ check(meta.get("schema_version")==="BEAGU_2026_EDITED_V1"&&meta.get("survey_year")===2026&&
+  meta.get("vi13_method")==="VERTICAL_EXACT_VI13_MIN9_A4_P2_R1_V1"&&
+  meta.get("status")==="PRIVATE_VALIDATION_ONLY"&&meta.get("publication")==="NOT_REGISTERED");
+ const schools=new Set();let matched=0,single=0;
+ for(const row of rows){
+  const id=row[0],n=row[10];
+  check(row.length===79&&typeof id==="string"&&/^[A-Z0-9]{7}$/.test(id)&&!schools.has(id)&&count(n)&&n>0);
+  schools.add(id);matched+=n;if(n===1)single++;
+ }
+ const submitted=meta.get("submitted"),official=meta.get("official"),pre=meta.get("pre"),unmatched=meta.get("unmatched");
+ check([submitted,official,pre,unmatched].every(count)&&submitted===official+pre&&meta.get("source_end_row")===submitted+1);
+ check(official===matched+unmatched&&matched===meta.get("matched")&&schools.size===meta.get("schools"));
+ const boundary=official-official%500,next=boundary+500;
+ const fmt=n=>n.toLocaleString("ko-KR");
+ const milestone=boundary?fmt(boundary)+"건 경계 도달":"첫 500건 미만";
+ return [
+  "공식 응답 "+fmt(official)+"건 (전체 "+fmt(submitted)+"건 중 사전 응답 "+fmt(pre)+"건 제외)",
+  milestone+" · 다음 "+fmt(next)+"건까지 "+fmt(next-official)+"건",
+  "학교 매칭 "+fmt(matched)+"건 · 미배정 "+fmt(unmatched)+"건",
+  "편집본 "+fmt(schools.size)+"개교 · 이 중 응답 1건인 학교 "+fmt(single)+"개교"
+ ];
+}
 function mount(role){
  owner=role==="owner";const g=++generation;root.hidden=!owner;root.replaceChildren();if(!owner)return;
  const publication=openCourtStatusPanel(g);root.append(publication.panel);void publication.refresh();
@@ -75,11 +108,34 @@ function mount(role){
  const syncStatus=el("p","");syncStatus.setAttribute("role","status");
  const review=el("label"),reviewBox=el("input");reviewBox.type="checkbox";review.append(reviewBox,document.createTextNode(" 전국·지역 비교 통계 공개 검토 완료 (소표본 보류는 유지)"));
  const button=el("button","2026 편집본 등록 및 공개");button.type="button";button.className="secondary";button.disabled=true;
- const manual=el("details");manual.className="ranking-card";manual.append(el("summary","비상 복구용 수동 편집본 등록"),el("p","자동 발행과 별개인 비상 복구 경로입니다. 기존 공개중단 및 접근권한을 유지합니다."),link,review,button,status,syncStatus,config);root.append(manual);
- window.BeaguEditedSheet.prepare().then(()=>{if(owner&&g===generation){button.disabled=false;status.textContent="최종 편집본 링크를 입력하세요.";}}).catch(e=>{if(owner&&g===generation)status.textContent=e.message;});
+ const preview=el("button","편집본 집계 미리보기");preview.type="button";preview.className="secondary";preview.disabled=true;
+ const totals=el("ul");totals.setAttribute("aria-label","편집본 응답 집계");totals.hidden=true;
+ const manual=el("details");manual.className="ranking-card";manual.append(el("summary","비상 복구용 수동 편집본 등록"),el("p","미리보기는 두 등록 탭의 응답 수만 대조합니다. 등록 및 공개를 누르면 편집본 전체가 교체됩니다. 기존 공개중단 및 접근권한은 유지됩니다."),link,preview,totals,status,review,button,syncStatus,config);root.append(manual);
+ function clearPreview(){totals.replaceChildren();totals.hidden=true;}
+ function busy(value){button.disabled=preview.disabled=link.disabled=cid.disabled=reviewBox.disabled=value;}
+ function invalidate(){if(!totals.hidden){clearPreview();status.textContent="편집본을 다시 확인하세요.";}}
+ link.oninput=cid.oninput=invalidate;
+ window.BeaguEditedSheet.prepare().then(()=>{if(owner&&g===generation){busy(false);status.textContent="최종 편집본 링크를 입력하세요.";}}).catch(e=>{if(owner&&g===generation)status.textContent=e.message;});
+ preview.onclick=async()=>{
+  if(!owner||g!==generation||preview.disabled)return;
+  busy(true);clearPreview();
+  try{
+   const ref=window.BeaguEditedSheet.source(link.value),client=cid.value.trim();
+   if(!window.BeaguEditedSheet.validClientId(client)){config.open=true;throw Error("Google 웹 OAuth 클라이언트 ID를 설정하세요.");}
+   status.textContent="등록검증과 등록정보의 응답 수를 대조합니다.";
+   const token=await window.BeaguEditedSheet.authorize(client);
+   if(!owner||g!==generation)return;
+   const [matrix,metadata]=await window.BeaguEditedSheet.read(ref,token,false);
+   if(!owner||g!==generation)return;
+   const lines=previewCounts(matrix,metadata);
+   totals.replaceChildren(...lines.map(line=>el("li",line)));totals.hidden=false;
+   status.textContent="응답 합계만 확인했습니다. 등록·공개하지 않았습니다. 공개 시 원본을 다시 읽습니다.";
+  }catch(e){if(owner&&g===generation)status.textContent=String(e.message||"집계 확인 실패");}
+  finally{if(owner&&g===generation)busy(false);}
+ };
  button.onclick=async()=>{
   if(!owner||g!==generation||button.disabled)return;
-  button.disabled=true;syncStatus.textContent="";
+  busy(true);clearPreview();syncStatus.textContent="";
   try{
    const ref=window.BeaguEditedSheet.source(link.value);
    const client=cid.value.trim();if(!window.BeaguEditedSheet.validClientId(client)){config.open=true;throw Error("Google 웹 OAuth 클라이언트 ID를 설정하세요.");}
@@ -99,7 +155,7 @@ function mount(role){
    const r=await fetch(SUPABASE_URL+"/functions/v1/beagu-2026-review-admin",{method:"POST",cache:"no-store",headers:{"content-type":"application/json","authorization":"Bearer "+token,"apikey":typeof SUPABASE_PUBLISHABLE_KEY==="string"?SUPABASE_PUBLISHABLE_KEY:""},body});
    const result=await r.json().catch(()=>({}));if(!r.ok||result.ok!==true)throw Error("편집본 검사 또는 저장 실패: "+String(result.error||r.status));
    if(owner&&g===generation){const receipt=r8AdminReceipt(result);if(!receipt)throw Error("등록 응답 미확인 · 재등록 전 관리자 확인 필요");status.textContent=receipt.registration;syncStatus.textContent=receipt.sync;void publication.refresh();}
-  }catch(e){if(owner&&g===generation)status.textContent=String(e.message||"반영 실패");}finally{if(owner&&g===generation)button.disabled=false;}
+  }catch(e){if(owner&&g===generation)status.textContent=String(e.message||"반영 실패");}finally{if(owner&&g===generation)busy(false);}
  };
 }
 window.Beagu2026ReviewAdmin={mount,reset(){owner=false;generation++;root.hidden=true;root.replaceChildren();}};

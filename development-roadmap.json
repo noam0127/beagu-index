@@ -6713,6 +6713,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 299,
+      "version": "v2.01.01",
+      "name": "물길 편집본 미리보기",
+      "scope": "물길 편집본 미리보기 · 관리자가 2026 편집본을 공개하기 전에 등록검증과 등록정보의 합계를 대조합니다. 사전 응답을 제외한 공식 응답 수로 최근 500건 경계와 다음 경계까지 남은 건수를 계산하고, 학교 매칭·미배정 건수와 1건 응답 학교 수를 구분합니다. 미리보기는 브라우저에서만 계산하며 학교별 결과를 등록하거나 공개하지 않습니다. 기존 공개판, 열람 권한, 서버와 수집 일정은 그대로 유지합니다.",
+      "scope_type": "waterway-edited-preview",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/waterway-500-preview-v20101-20261220",
+      "baseline_sha": "89cbededa823a71008306a78140af543fb222106",
+      "dependencies": [
+        "v2.00.56"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
