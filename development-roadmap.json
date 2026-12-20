@@ -6736,6 +6736,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 300,
+      "version": "v2.01.04",
+      "name": "물길 편집본 링크 연결",
+      "scope": "물길 편집본 링크 연결 · 소유자가 전용 링크를 열고 인증하면 2026년 등록 화면에 편집본 주소를 채웁니다. 공개 버튼을 누른 경우에만 기존 승인 절차에 따라 대상과 공식 응답 수, 등록정보 지문을 대조합니다. 링크를 여는 것만으로 등록하거나 공개하지 않습니다. 수집 일정과 통계 공개 범위는 그대로입니다.",
+      "scope_type": "waterway-owner-link",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/waterway-owner500-v20104",
+      "baseline_sha": "c1c14ab8bb03d36022d5687e5bb7ea53cd7834c5",
+      "dependencies": [
+        "v2.01.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
