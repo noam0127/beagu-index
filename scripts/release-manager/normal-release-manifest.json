@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "action": "prod_apply",
-  "base": "637cdbdaac2344daf97a13fd9a79295576e1f820",
-  "candidate": "c47e298f6c424dc9d469ad28cf42b59fd9d330cf",
-  "version": "v2.00.54",
+  "base": "c47e298f6c424dc9d469ad28cf42b59fd9d330cf",
+  "candidate": "2461405c22c2f151c18357407473dae49ac2daff",
+  "version": "v2.00.55",
   "blob": "e5a72fc785ddf3ce66f0f6066a85be5ba7e629d7"
 }
