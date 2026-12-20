@@ -63,10 +63,13 @@ function beforeAuthCache(path,html){
   const tag=['<script src="js/beagu-school-subscription-v1.js?v=subscriptions-20261216-r1"></script>\n','<script src="js/beagu-school-subscription-v1.js?v=20261216-home-fixes-r1"></script>\n','<script src="js/beagu-school-subscription-v1.js?v=20261216-subscription-signal-r1"></script>\n'].find(x=>html.includes(x));
   assert.ok(tag,path+' reviewed subscription loader');
   assert.equal(html.split(tag).length,2,path+' reviewed subscription loader');
-  assert.ok(html.includes(tag+'<script src="js/school-search-card-v1.js?v=subscriptions-20261216-r1"></script>'));
+  // v2.00.55 quickwins bumped only the school-search-card cache key on
+  // index/search/search-lv1; school-report keeps the subscriptions key.
+  const cardRev=['subscriptions-20261216-r1','20261220-quickwins-r1'].find(x=>html.includes(tag+'<script src="js/school-search-card-v1.js?v='+x+'"></script>'));
+  assert.ok(cardRev,path+' reviewed school-search-card loader');
   html=html.replace(tag,'');
-  for(const [asset,rev] of [['beagu-communication-court-v11406','r2'],['school-search-card-v1','r4']]){
-   const key='js/'+asset+'.js?v=subscriptions-20261216-r1"';
+  for(const [asset,rev,from] of [['beagu-communication-court-v11406','r2','subscriptions-20261216-r1'],['school-search-card-v1','r4',cardRev]]){
+   const key='js/'+asset+'.js?v='+from+'"';
    assert.equal(html.split(key).length,2,path+' subscription cache revision');
    html=html.replace(key,'js/'+asset+'.js?v=20261216-together-'+rev+'"');
   }
