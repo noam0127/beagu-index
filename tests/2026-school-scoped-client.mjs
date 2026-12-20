@@ -4,7 +4,12 @@ import vm from 'node:vm';
 
 const html=readFileSync(new URL('../school-report.html',import.meta.url),'utf8');
 const yearSelectionSource=html.slice(html.indexOf('  function yearData('),html.indexOf('  function client('));
+// Include the real domain renderer and reset in each partial school-report VM.
+const start26=html.indexOf('  function domainChart26(){'),end26=html.indexOf('  function summaryUI(){',start26);
+assert.ok(start26>=0&&end26>start26);
+const domainHelpers=html.slice(start26,end26);
 const source=[
+  domainHelpers,
   html.slice(html.indexOf('  function currentReportAuthProblem('),html.indexOf('  function tierUI(')),
   html.slice(html.indexOf('  const reportAuthLoadingTasks='),html.indexOf('  let restoreAttempt=')),
   html.slice(html.indexOf('  function projectRegistered2026('),html.indexOf('  async function loadJSON('))
@@ -19,7 +24,7 @@ function fixture(tier=1){
   state.years['2025'].percentile=51;
   let token=state.authToken;
   const calls=[],renders=[],nodes=new Map();
-  const context=vm.createContext({state,console:{warn(){}},Object,Array,Number,String,Error,Promise,
+  const context=vm.createContext({state,yearPanels:new Map(),console:{warn(){}},Object,Array,Number,String,Error,Promise,
     window:{Beagu2026ApprovedResults:{filterResults:rows=>rows,summary:rows=>Object.fromEntries(rows.map(x=>[x.questionId,x.display]))},BeaguHistoricalClosedChoice:(_y,_q,v)=>v},
     geographyComparisonCache:{},canonicalRegion:x=>x,remembered:()=>token,saveToken:t=>{token=t;},
     clearHonorMembership(){},resetHistory(){},clearTierItems(){for(const year of Object.values(state.years))year.items={};},tierUI(){},
@@ -34,7 +39,9 @@ function fixture(tier=1){
 
 for(const tier of [1,2]){
   const f=fixture(tier);
+  f.state.domains26={stale:true};
   await f.context.protectedReport(id,true);
+  assert.equal(f.state.domains26,null,'latest read drops earlier domain evidence');
   assert.equal(f.calls.length,1);assert.equal(f.calls[0].scope,'latest');
   assert.equal(f.state.years['2026'].percentile,72);
   assert.equal(f.state.years['2025'].items.Q02.display,'검증된 과거 보기');
@@ -161,7 +168,7 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   assert.ok(facilityStart>=0&&facilityEnd>facilityStart);
   const clearStart=html.indexOf('  function clearReportEnhancements(){'),clearEnd=html.indexOf('  function renderReportHistoryChart(){',clearStart);
   assert.ok(clearStart>=0&&clearEnd>clearStart);
-  const part=[yearSelectionSource,html.slice(clearStart,clearEnd),html.slice(html.indexOf('  let schoolSelection=0;'),html.indexOf('  function clearHonorMembership(){')),html.slice(facilityStart,facilityEnd)].join('\n');
+  const part=[yearSelectionSource,domainHelpers,html.slice(clearStart,clearEnd),html.slice(html.indexOf('  let schoolSelection=0;'),html.indexOf('  function clearHonorMembership(){')),html.slice(facilityStart,facilityEnd)].join('\n');
   const held=deferred(),nodes=new Map(),profiles=[],state={reportSerial:0,demo:false,publicParticipationByYear:{}};
   const node=(tag='div')=>({tag,dataset:{},children:[],attrs:{},replaceChildren(...children){this.children=children;},append(...children){this.children.push(...children);},setAttribute(k,v){this.attrs[k]=v;},addEventListener(){},querySelector:()=>({remove(){},textContent:''})});
   const dockSchools=[];
@@ -235,7 +242,7 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
    const viceStart=facilities.indexOf('const viceLabel='),viceEnd=facilities.indexOf('function viceValue(',viceStart);
    assert.ok(viceStart>=0&&viceEnd>viceStart,'use actual school scale fact classifier');
    vm.runInContext(facilities.slice(viceStart,viceEnd)+';window.BeaguSchoolFacilities={isVicePrincipalFact};',ctx);
-  vm.runInContext(html.slice(html.indexOf('  function summaryUI(){'),html.indexOf('  function clearTierItems(){')),ctx);ctx.summaryUI();
+  vm.runInContext(domainHelpers+html.slice(end26,html.indexOf('  function clearTierItems(){')),ctx);ctx.summaryUI();
   assert.ok(box.innerHTML.includes('조회 실패'));assert.ok(!box.innerHTML.includes('비교 자료 없음'),'comparison failure is never relabeled as no data');
    state.approvedSummary[2025].push({group:'편집본 공식 학교정보',label:'교감 수(2025)',factKey:'vice_principals',value:'2명'});
    ctx.summaryUI();assert.ok(!box.innerHTML.includes('교감 수(2025)'),'vice principal fact moved out of yearly summary');
