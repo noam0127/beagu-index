@@ -9,7 +9,11 @@
 --   1) public.qa_daily_usage          — 계정별 일일 질문 카운터
 --   2) public.qa_consume_daily_usage  — 원자 증가(한도 강제) 함수
 --   3) public.qa_get_daily_usage      — 남은 횟수 조회 함수 (차감 없음)
---   4) public.qa_public_aggregate     — 공개 집계 RPC 자리 (스텁, 아래 참조)
+--   4) public.qa_refund_daily_usage   — 제공자 장애·집계 실패 시 한도 환불
+--   5) public.qa_burst_usage          — 계정별 분당 버스트 카운터
+--   6) public.qa_consume_burst        — 버스트 원자 증가 함수
+--   7) public.qa_public_school_rows   — 공개 집계 학교 단위 행 RPC 자리
+--      (스텁, 아래 참조). 다수결·소표본 등 계산은 Edge의 core가 한다.
 --
 -- 절대 규칙
 --   * 비공개 원응답(설문 원자료 행, 자유서술 원문, 계정·학생 정보)에
@@ -179,78 +183,199 @@ grant execute on function public.qa_get_daily_usage(uuid, integer)
   to service_role;
 
 -- ---------------------------------------------------------------------
--- 4) 공개 집계 뷰/RPC 자리 — 비공개 원응답 접근 금지
+-- 4) 한도 환불 — AI 제공자 전멸·집계 실패 시 차감 1회를 되돌린다.
+--    오늘(KST) 행만, 0 아래로 내려가지 않는다. 환불 남용 방지를 위해
+--    Edge가 "답변을 만들지 못한 경우"에만 호출한다 (service_role 전용).
+-- ---------------------------------------------------------------------
+create or replace function public.qa_refund_daily_usage(
+  p_account_id uuid,
+  p_limit      integer
+)
+returns table (
+  allowed        boolean,
+  used_count     integer,
+  remaining      integer,
+  usage_date_kst date,
+  resets_at      timestamptz
+)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_today_kst date := (now() at time zone 'Asia/Seoul')::date;
+  v_used      integer;
+begin
+  if p_account_id is null then
+    raise exception 'p_account_id is required' using errcode = '22004';
+  end if;
+  if p_limit is null or p_limit < 1 or p_limit > 1000 then
+    raise exception 'p_limit out of range' using errcode = '22023';
+  end if;
+
+  update public.qa_daily_usage as u
+     set used_count = greatest(u.used_count - 1, 0),
+         updated_at = now()
+   where u.account_id = p_account_id
+     and u.usage_date_kst = v_today_kst
+  returning u.used_count into v_used;
+
+  v_used := coalesce(v_used, 0);
+  return query select
+    v_used < p_limit,
+    v_used,
+    greatest(p_limit - v_used, 0),
+    v_today_kst,
+    ((v_today_kst + 1)::timestamp at time zone 'Asia/Seoul');
+end;
+$$;
+
+comment on function public.qa_refund_daily_usage(uuid, integer) is
+  'Q&A 일일 한도 환불 1회 (제공자 장애·집계 실패 시). service_role 전용.';
+
+revoke all on function public.qa_refund_daily_usage(uuid, integer)
+  from public, anon, authenticated;
+grant execute on function public.qa_refund_daily_usage(uuid, integer)
+  to service_role;
+
+-- ---------------------------------------------------------------------
+-- 5) 분당 버스트 카운터 — 계정별 1분 버킷. 규칙 질의에도 적용한다.
+-- ---------------------------------------------------------------------
+create table if not exists public.qa_burst_usage (
+  account_id    uuid        not null references auth.users (id) on delete cascade,
+  minute_bucket timestamptz not null,
+  used_count    integer     not null default 0 check (used_count >= 0),
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  primary key (account_id, minute_bucket)
+);
+
+comment on table public.qa_burst_usage is
+  '자연어 학교정보 Q&A 계정별 분당 버스트 카운터. service_role 전용.';
+
+alter table public.qa_burst_usage enable row level security;
+revoke all on table public.qa_burst_usage from public, anon, authenticated;
+grant select, insert, update, delete on table public.qa_burst_usage to service_role;
+
+-- TODO(retention): 지난 분 버킷 행 정리 방식은 일일 카운터와 함께 결정한다.
+
+create or replace function public.qa_consume_burst(
+  p_account_id uuid,
+  p_limit      integer
+)
+returns table (
+  allowed             boolean,
+  used_count          integer,
+  retry_after_seconds integer
+)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_bucket timestamptz := date_trunc('minute', now());
+  v_used   integer;
+begin
+  if p_account_id is null then
+    raise exception 'p_account_id is required' using errcode = '22004';
+  end if;
+  if p_limit is null or p_limit < 1 or p_limit > 60 then
+    raise exception 'p_limit out of range' using errcode = '22023';
+  end if;
+
+  insert into public.qa_burst_usage as u (account_id, minute_bucket, used_count)
+  values (p_account_id, v_bucket, 1)
+  on conflict (account_id, minute_bucket) do update
+    set used_count = u.used_count + 1,
+        updated_at = now()
+    where u.used_count < p_limit
+  returning u.used_count into v_used;
+
+  if v_used is null then
+    select u.used_count into v_used
+    from public.qa_burst_usage as u
+    where u.account_id = p_account_id
+      and u.minute_bucket = v_bucket;
+    return query select
+      false,
+      coalesce(v_used, p_limit),
+      greatest(ceil(extract(epoch from (v_bucket + interval '1 minute' - now())))::integer, 1);
+    return;
+  end if;
+
+  return query select true, v_used, 0;
+end;
+$$;
+
+comment on function public.qa_consume_burst(uuid, integer) is
+  'Q&A 분당 버스트 원자 증가. service_role 전용.';
+
+revoke all on function public.qa_consume_burst(uuid, integer)
+  from public, anon, authenticated;
+grant execute on function public.qa_consume_burst(uuid, integer)
+  to service_role;
+
+-- ---------------------------------------------------------------------
+-- 6) 공개 집계 학교 단위 행 RPC 자리 — 비공개 원응답 접근 금지
 --
---    아래 스텁은 일부러 예외를 던진다. 승인된 공개 집계 소스가
---    연결되기 전에는 집계 질문이 닫힌 실패(503)로 끝나며, 가짜
---    숫자가 만들어지지 않는다.
+--    아래 스텁은 일부러 예외를 던진다. 승인된 공개 소스가 연결되기
+--    전에는 집계 질문이 닫힌 실패(503)로 끝나며, 가짜 숫자가 만들어지지
+--    않는다. Edge는 이 실패 시 AI 차감을 환불한다.
 --
 --    연결 시 지켜야 할 계약 (명세 v2):
---    * 소스는 승인·공개된 집계뿐이다. 설문 원응답 행·자유서술 원문·
---      교사 계정 정보·학생 식별자료를 읽는 뷰/함수 금지.
---      2026년은 공개 승인된 집계 스냅샷만 읽는다.
---    * 동일 학교·연도·문항의 복수 응답은 최빈값 다수결로 학교 단위
---      값을 정하고, 동률 학교는 분자·유효 응답 학교 수에서 제외하며
---      excluded_tie_schools로 제외 학교 수만 표기한다.
---      (이 계산은 공개 집계 생산 단계에서 끝나 있어야 하며, Q&A
---       경로가 원응답을 다시 집계하는 구조로 만들지 않는다.)
---    * 비율의 주 분모는 유효 응답 학교 수(denominator_schools)이고,
---      지역 전체 초등학교 수(region_total_schools)와 응답률
---      (response_rate_percent)을 함께 돌려준다.
---    * 유효 응답 학교가 3개교 미만이면 status='private'로 하고
---      모든 숫자 필드를 null로 돌려준다 (목록·비율·분모 비노출).
---    * 선택지별 득표 분포·소수 선택지·동률 상대는 반환하지 않는다
---      (참여자 유추 정보 금지).
---
---    뷰로 구현할 경우의 자리 (주석 — 실제 소스 확정 전 실행 금지):
---
---    -- create view public.qa_public_aggregate_v as
---    -- select
---    --   year, region, item_id, status, value_label,
---    --   numerator_schools, denominator_schools,
---    --   excluded_tie_schools, region_total_schools,
---    --   response_rate_percent
---    -- from <승인된_공개_집계_소스>;   -- 원응답 테이블 금지
---    -- revoke all on public.qa_public_aggregate_v
---    --   from public, anon, authenticated;
+--    * 소스는 승인·공개된 자료뿐이다 (2023~2025 공개 기록, 2026은 공개
+--      승인된 집계 스냅샷). 설문 원응답 행·자유서술 원문·교사 계정
+--      정보·학생 식별자료를 읽는 뷰/함수 금지.
+--    * 반환은 학교 단위 행(school_id, 공개 허용된 경우만 school_name,
+--      선택값 배열 responses, region_total_schools)까지다. 다수결·동률
+--      보류 제외·분모 병기·3개교 미만 비공개 계산은 Edge의 core
+--      aggregateSchools가 수행한다 (계산 경로 단일화).
+--    * p_item_id는 공개 문항 카탈로그의 연도별 실제 Q id다
+--      (data/public-statistics-question-catalog-v1.json).
+--    * 선택지별 득표 분포·소수 선택지·동률 상대는 응답에 싣지 않는다
+--      (참여자 유추 정보 금지). 학교 단위 행 자체도 클라이언트로
+--      내려가지 않는다 (service_role 전용, Edge 내부에서만 사용).
 -- ---------------------------------------------------------------------
-create or replace function public.qa_public_aggregate(
+create or replace function public.qa_public_school_rows(
   p_year    integer,
-  p_region  text,
+  p_sido    text,
+  p_sigungu text,
   p_item_id text
 )
 returns table (
-  status                text,
-  value_label           text,
-  numerator_schools     integer,
-  denominator_schools   integer,
-  excluded_tie_schools  integer,
-  region_total_schools  integer,
-  response_rate_percent numeric
+  school_id            text,
+  school_name          text,
+  responses            text[],
+  region_total_schools integer
 )
 language plpgsql
 security definer
 set search_path = ''
 as $$
 begin
-  -- TODO(aggregate): 승인된 공개 집계 소스 연결 후 본체를 교체한다.
+  -- TODO(aggregate): 승인된 공개 소스 연결 후 본체를 교체한다.
   -- 그전까지는 어떤 숫자도 돌려주지 않는다 (fail-closed).
-  raise exception 'qa_public_aggregate is not connected to an approved public aggregate source'
+  raise exception 'qa_public_school_rows is not connected to an approved public source'
     using errcode = '0A000';
 end;
 $$;
 
-comment on function public.qa_public_aggregate(integer, text, text) is
-  'Q&A 공개 집계 RPC 자리. 승인된 공개 집계만 읽어야 하며 비공개 원응답 접근 금지. 현재 스텁(예외).';
+comment on function public.qa_public_school_rows(integer, text, text, text) is
+  'Q&A 공개 집계 학교 단위 행 RPC 자리. 승인된 공개 소스만 읽어야 하며 비공개 원응답 접근 금지. 현재 스텁(예외).';
 
-revoke all on function public.qa_public_aggregate(integer, text, text)
+revoke all on function public.qa_public_school_rows(integer, text, text, text)
   from public, anon, authenticated;
-grant execute on function public.qa_public_aggregate(integer, text, text)
+grant execute on function public.qa_public_school_rows(integer, text, text, text)
   to service_role;
 
 -- ---------------------------------------------------------------------
 -- 롤백 (필요 시 수동 실행 — 자동 실행 아님)
---   drop function if exists public.qa_public_aggregate(integer, text, text);
+--   drop function if exists public.qa_public_school_rows(integer, text, text, text);
+--   drop function if exists public.qa_consume_burst(uuid, integer);
+--   drop table if exists public.qa_burst_usage;
+--   drop function if exists public.qa_refund_daily_usage(uuid, integer);
 --   drop function if exists public.qa_get_daily_usage(uuid, integer);
 --   drop function if exists public.qa_consume_daily_usage(uuid, integer);
 --   drop table if exists public.qa_daily_usage;

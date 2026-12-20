@@ -326,7 +326,11 @@ async function submitQuestion(rawText) {
       chatView.classList.add("hidden");
       lockedView.classList.remove("hidden");
       lockedMessage.textContent =
-        "관리자 권한이 확인되지 않아 입장할 수 없습니다.";
+        (data && data.message) || "관리자 권한이 확인되지 않아 입장할 수 없습니다.";
+      return;
+    }
+    if (data && data.status === "burst_limited") {
+      addMessage("bot", data.message || "질문이 너무 빠릅니다. 잠시 뒤에 다시 시도해 주세요.");
       return;
     }
     if (status === 429 || (data && data.status === "limit_exceeded")) {
@@ -400,6 +404,7 @@ async function init() {
       return;
     }
     lockedMessage.textContent =
+      (data && data.message) ||
       "관리자 권한이 확인되지 않아 입장할 수 없습니다. " +
       "관리자 계정으로 로그인한 뒤 다시 열어 주세요.";
   } catch (_) {

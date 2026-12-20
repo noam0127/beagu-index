@@ -14,10 +14,15 @@
 - `tests/school-qa-core.test.mjs` — 합성자료 테스트 9건 + Edge 정적 계약 7건
   (`node --test tests/*.test.mjs`, 2026-12-21 재실행 16/16).
 - `supabase/functions/beagu-school-qa-v1/index.ts` — 인증·관리자 확인
-  (fail-closed), 한도 원자 증가, 규칙 매칭 → Workers AI/Groq/Gemini
-  폴백(키 없으면 clarify), 공개 집계 RPC 조회.
+  (기존 사이트 방식: `beagu_admin_accounts` 허용목록 + MFA aal2 +
+  활성 세션 RPC, fail-closed), 분당 버스트·일일 한도 원자 증가,
+  제공자 장애·집계 실패 시 한도 환불, core(`./core.mjs` 사본, 원본과
+  동기화 테스트로 고정) 규칙 매칭·AI 검증·다수결 집계, 공개 집계
+  학교 단위 행 RPC 조회. 문항 id는 공개 카탈로그
+  (`data/public-statistics-question-catalog-v1.json`)의 연도별 실제 Q id.
 - `supabase/migrations/20261221000000_beagu_school_qa_v1.sql` —
-  `qa_daily_usage` 카운터·원자 증가 함수·공개 집계 RPC 자리.
+  `qa_daily_usage`·환불 함수, `qa_burst_usage` 분당 카운터,
+  `qa_public_school_rows` RPC 자리(스텁).
   **적용 전 격리 DB 검증과 별도 승인이 필요하다.**
 - `docs/wrangler-ai-binding-patch-proposal.md` — Workers AI 바인딩 제안
   (기존 `wrangler.jsonc`는 이 PR에서 바꾸지 않는다).
@@ -39,9 +44,12 @@
 
 ## 활성화 전 체크리스트
 
-- [ ] 로그인 세션·관리자 판정을 기존 사이트 방식과 정합
-- [ ] 문항 카탈로그 id를 실제 공개 집계 식별자로 교체
-- [ ] 공개 집계 RPC 본체를 승인된 공개 소스에 연결
+- [x] 관리자 판정을 기존 사이트 방식과 정합 (허용목록+MFA+활성 세션)
+- [ ] 로그인 세션 토큰을 화면(`getAccessToken`)에 연결
+- [x] 문항 카탈로그 id를 실제 공개 카탈로그 Q id로 교체 (연도별 매핑)
+- [ ] 공개 집계 RPC(`qa_public_school_rows`) 본체를 승인된 공개 소스에 연결
+- [x] core 모듈을 Edge에 연결 (규칙·검증·집계·한도 안내)
+- [x] 제공자 장애 시 한도 환불, 분당 버스트 제한
 - [ ] 마이그레이션 격리 DB 검증·백업·적용 승인
 - [ ] AI 제공자 로그 보존·학습 정책 확인 후 키 연결
 - [ ] `wrangler.jsonc` AI 바인딩 채택 여부 결정
