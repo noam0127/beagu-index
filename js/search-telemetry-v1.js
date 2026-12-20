@@ -12,11 +12,19 @@
  const recent=new Map(),viewed=new Set();
  const uuid=()=>typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'?crypto.randomUUID():null;
  const now=()=>Date.now();
+ // Owner-device exclusion (set in visit-stats.js via ?owner-device=on):
+ // a local-only flag, never sent anywhere. Checked here directly so the
+ // exclusion holds even if visit-stats.js failed to load. Local personal
+ // feed history still records; only server telemetry/view counts are skipped.
+ function ownerExcluded(){
+  try{return localStorage.getItem('beagu-owner-device-v1')==='1';}catch(_){return false;}
+ }
  function valid(id,type,level,page){
   return ID.test(String(id))&&TYPES.has(type)&&Object.prototype.hasOwnProperty.call(PAGES,page)&&PAGES[page]===level;
  }
  function send(id,type,level,page,actionId){
   const schoolId=String(id);
+  if(ownerExcluded())return false;
   if(!valid(schoolId,type,level,page)||!actionId)return false;
   // The existing visitor UUID is used ONLY for server-side hourly rate limiting;
   // the RPC stores a rotating salted hash in a private table, not the identifier.

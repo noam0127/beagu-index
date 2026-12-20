@@ -139,7 +139,7 @@ assert.doesNotMatch(read('index.html'),/class="data-access-link" href="challenge
 
 for(const page of ['search.html','search-lv1.html','school-report.html']){
  const html=read(page);
- assert.match(html,releaseContract.hasFeature('personalSchoolFeed',JSON.parse(read('release-info.json')).version)?/js\/search-telemetry-v1\.js\?v=20261210-feed1(?=")/:/js\/search-telemetry-v1\.js\?v=(?:11117-combined1(?:-clean1)?|12300-load2)(?=")/);
+ assert.match(html,releaseContract.hasFeature('personalSchoolFeed',JSON.parse(read('release-info.json')).version)?/js\/search-telemetry-v1\.js\?v=(?:20261210-feed1|20261220-owner1)(?=")/:/js\/search-telemetry-v1\.js\?v=(?:11117-combined1(?:-clean1)?|12300-load2)(?=")/);
 }
 const publicSearch=read('search.html');
 const lv1=read('js/level-search.js'),lv2=read('js/lv2-edited-search.js');

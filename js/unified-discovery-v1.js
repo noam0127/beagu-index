@@ -19,21 +19,53 @@ function lane(grid,source){
  });
 }
 const prefixes={서울:'서울특별시',부산:'부산광역시',대구:'대구광역시',인천:'인천광역시',광주:'전남광주통합특별시광주',대전:'대전광역시',울산:'울산광역시',경기:'경기도',강원:'강원특별자치도',충북:'충청북도',충남:'충청남도',전북:'전북특별자치도',전남:'전남광주통합특별시',경북:'경상북도',경남:'경상남도',제주:'제주특별자치도',세종:'세종특별자치시'};
-function candidatesFromDirectory(directory,q,mode='all'){
- const term=normalize(q);if(!term)return [];
- const regions=new Map(),schools=new Map(),nameCounts=new Map();
+// Candidate lookup runs on every keystroke, so the directory is prepared
+// once (normalized names, label order, duplicate-name counts) and each
+// query only scans those strings into exact/prefix/contains buckets of
+// six. The previous form re-normalized every school name per keystroke
+// and sorted every match with a normalizing comparator, which froze
+// typing on broad terms such as 초등학교. Bucket order
+// preserves the old ranking exactly: exact label, then label prefix,
+// then label order (stable by directory position on ties).
+const preparedDirectories=new WeakMap();
+const labelCompare=typeof Intl!=='undefined'&&Intl.Collator?new Intl.Collator('ko').compare:(a,b)=>a.localeCompare(b,'ko');
+function preparedDirectory(directory){
+ const cached=preparedDirectories.get(directory);
+ if(cached&&cached.size===directory.size)return cached;
+ const regions=new Map(),schools=[],nameCounts=new Map(),seenSchoolIds=new Set();
  for(const s of directory.values()){
-  if(mode!=='school'&&PROVINCES.includes(s.region)){
+  if(PROVINCES.includes(s.region)){
    regions.set(s.region,{type:'region',scope:'province',region:s.region,label:s.region,value:s.region,needle:s.region+'전체교육청 '+fullProvinceNames[s.region]+'교육청'});
    let o=String(s.office||'');if(['창원교육지원청(마산센터)','창원교육지원청(진해센터)'].includes(o))o='창원교육지원청';
    if(o.endsWith('교육지원청')){const short=o.startsWith(prefixes[s.region])?o.slice(prefixes[s.region].length):o;const label=s.region+' '+short.replace(/교육지원청$/,'');regions.set(s.region+'|'+o,{type:'region',scope:'office',region:s.region,office:o,label,value:label,needle:label+' '+o});}
   }
-  if(mode!=='region'&&normalize(s.name).includes(term)&&!schools.has(s.id)){schools.set(s.id,{type:'school',label:s.name,value:s.name,needle:s.name,schoolId:s.id,region:s.region,office:s.office});nameCounts.set(s.name,(nameCounts.get(s.name)||0)+1);}
+  if(!seenSchoolIds.has(s.id)){seenSchoolIds.add(s.id);
+   schools.push({type:'school',label:s.name,value:s.name,needle:s.name,schoolId:s.id,region:s.region,office:s.office});
+   nameCounts.set(s.name,(nameCounts.get(s.name)||0)+1);}
  }
- if(mode!=='school')regions.set('national',{type:'region',scope:'national',label:'대한민국',value:'대한민국',needle:'전국 전국 평균 대한민국 대한민국 평균'});
- const sort=(a,b)=>Number(normalize(b.label)===term)-Number(normalize(a.label)===term)||Number(normalize(b.label).startsWith(term))-Number(normalize(a.label).startsWith(term))||a.label.localeCompare(b.label,'ko');
- const r=[...regions.values()].filter(x=>normalize(x.needle).includes(term)).sort(sort),s=[...schools.values()].map(row=>({...row,ambiguous:(nameCounts.get(row.label)||0)>1})).sort(sort);
- return [...r.slice(0,6),...s.slice(0,6)].slice(0,8);
+ regions.set('national',{type:'region',scope:'national',label:'대한민국',value:'대한민국',needle:'전국 전국 평균 대한민국 대한민국 평균'});
+ const prepare=rows=>rows.map((row,index)=>({row,index,normLabel:normalize(row.label),normNeedle:normalize(row.needle)}))
+  .sort((a,b)=>labelCompare(a.row.label,b.row.label)||a.index-b.index);
+ const prepared={size:directory.size,regions:prepare([...regions.values()]),schools:prepare(schools),nameCounts};
+ preparedDirectories.set(directory,prepared);
+ return prepared;
+}
+function topCandidates(preparedRows,term,decorate){
+ const exact=[],prefix=[],contains=[];
+ for(const item of preparedRows){
+  if(!item.normNeedle.includes(term))continue;
+  const bucket=item.normLabel===term?exact:item.normLabel.startsWith(term)?prefix:contains;
+  if(bucket.length<6)bucket.push(decorate?decorate(item.row):item.row);
+ }
+ return [...exact,...prefix,...contains].slice(0,6);
+}
+function candidatesFromDirectory(directory,q,mode='all'){
+ const term=normalize(q);if(!term)return [];
+ const prepared=preparedDirectory(directory);
+ const regions=mode==='school'?[]:topCandidates(prepared.regions,term);
+ const schools=mode==='region'?[]:topCandidates(prepared.schools,term,
+  row=>({...row,ambiguous:(prepared.nameCounts.get(row.label)||0)>1}));
+ return [...regions,...schools].slice(0,8);
 }
 // Keep the recommendation ranking within each group. A manual refresh moves
 // the previous cards behind new candidates without discarding a small pool.
@@ -64,7 +96,7 @@ function directory(){
  if(!directoryPromise)directoryPromise=root.fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',{cache:'default',signal:root.AbortSignal?.timeout?.(18000)})
   .then(r=>{if(!r.ok)throw Error('DIRECTORY');return r.json();})
   .then(raw=>{
-   publicDirectory=root.BeaguPersonalFeedCore.directoryIndex(raw);
+   publicDirectory=root.BeaguPersonalFeedCore.directoryIndex(raw);preparedDirectory(publicDirectory);
    publicSnapshot=raw;
    return {directory:publicDirectory,asOf:raw.generated_at};
   }).catch(e=>{directoryPromise=null;throw e;});
@@ -205,7 +237,7 @@ root.addEventListener('beagu:unified-search-restored',()=>submit(input.value));
 input.addEventListener('input',()=>{submitted='';queryRegion('');paint();if(!input.value.trim())setSearchFocus(false);else setSearchFocus(true);candidates();});
 input.addEventListener('focus',()=>{setSearchFocus(true);candidates();});
 form.addEventListener('focusout',e=>{if(!form.contains(e.relatedTarget)&&doc.activeElement!==input)setSearchFocus(false);});
-input.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){exitSearch();return;}if(e.key==='ArrowDown'&&!suggest.hidden){e.preventDefault();suggest.querySelector('button')?.focus();}});
+input.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){exitSearch();return;}if(e.key==='ArrowDown'&&!suggest.hidden){e.preventDefault();suggest.querySelector('button')?.focus();}if(e.key==='ArrowUp'&&!suggest.hidden){e.preventDefault();const options=suggest.querySelectorAll('button');options[options.length-1]?.focus();}});
 suggest.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Home','End','Escape'].includes(e.key))return;e.preventDefault();const buttons=[...suggest.querySelectorAll('button')],i=buttons.indexOf(doc.activeElement);if(e.key==='Escape'){exitSearch();}else if(e.key==='ArrowUp'&&i<=0){input.focus();close();}else if(e.key==='Home')buttons[0]?.focus();else if(e.key==='End')buttons[buttons.length-1]?.focus();else buttons[Math.max(0,Math.min(buttons.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();});
 doc.addEventListener('pointerdown',e=>{if(!form.contains(e.target))close();});
 form.addEventListener('focusout',e=>{if(e.relatedTarget&&!form.contains(e.relatedTarget))close();});

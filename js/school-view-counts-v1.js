@@ -42,6 +42,8 @@
     return fetchCounts([String(id)]);
   }
   async function record(id,actionId,visitor){
+    // Owner-device exclusion: local-only flag, never sent anywhere.
+    try{if(localStorage.getItem('beagu-owner-device-v1')==='1')return;}catch(_){}
     if(!ID.test(String(id))||!actionId||!visitor||!client())return;
     try{
       const {data,error}=await client().rpc('beagu_record_school_view',{
