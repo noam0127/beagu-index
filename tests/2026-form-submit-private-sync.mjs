@@ -198,7 +198,7 @@ scope.LockService={getScriptLock:()=>({
   releaseLock:()=>{assert.equal(locked,true);locked=false;}
 })};
 scope.readBeagu2026SourceSnapshot=()=>{assert.equal(locked,true);invoked.push('read');return snapshot;};
-scope.refreshBeagu2026QuestionResults=input=>{assert.equal(input,snapshot);invoked.push('questions');};
+scope.refreshBeagu2026QuestionResults=input=>{assert.equal(input,snapshot);invoked.push('questions');return {privateStatus:'STORED'};};
 scope.refreshBeagu2026Stats=input=>{assert.equal(input,snapshot);invoked.push('core');};
 scope.refreshBeagu2026VI13Private=()=>{assert.equal(locked,true);};
 scope.refreshBeagu2026SchoolCulture=input=>{assert.equal(input,snapshot);invoked.push('culture');};
@@ -218,7 +218,7 @@ assert.throws(()=>scope.refreshBeagu2026AllPrivateStats(),/ingest failed/);
 assert.deepEqual(invoked.slice(-4),['read','questions-failed','core','culture'],
   'A failed question ingest must not block core or culture processing');
 assert.equal(locked,false,'A failed sync must release the lock for the next trigger');
-scope.refreshBeagu2026QuestionResults=input=>{assert.equal(input,snapshot);invoked.push('questions');};
+scope.refreshBeagu2026QuestionResults=input=>{assert.equal(input,snapshot);invoked.push('questions');return {privateStatus:'STORED'};};
 scope.refreshBeagu2026Stats=input=>{assert.equal(input,snapshot);invoked.push('partial-core');return {privateQaStatus:'PRIVATE_QA_ERROR',publishStatus:'PUBLISHED'};};
 assert.throws(()=>scope.refreshBeagu2026AllPrivateStats(),/partial sync failed/);
 assert.deepEqual(invoked.slice(-4),['read','questions','partial-core','culture']);

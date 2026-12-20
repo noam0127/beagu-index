@@ -45,7 +45,7 @@ function inspectBeagu2026Sync(){
   managedTriggerCounts:counts,triggerLayoutOK:hourly===1&&legacy===0,
   publishableKeyConfigured:!!String(props.getProperty('SUPABASE_PUBLISHABLE_KEY')||'').trim(),
   ingestTokenConfigured:String(props.getProperty('BEAGU_2026_INGEST_TOKEN')||'').trim().length>=32,
-  manual501Configured:props.getProperty("BEAGU26_PRIVATE_501")==="REVIEW_ONLY",
+  reviewedInputConfigured:!!props.getProperty("BEAGU_2026_REVIEW_V1"),
   localAutoPublishEnabled:false, legacyAutoFlagSet:props.getProperty('BEAGU_OPEN_COURT_AUTO_ENABLED')==='1',
   schoolCultureInstalled:typeof refreshBeagu2026SchoolCulture==='function',
   serverConfiguration:'NOT_CHECKED',actualPublication:'NOT_CHECKED'};
@@ -167,7 +167,7 @@ function refreshBeagu2026AllPrivateStats(batch=false) {
     // Candidate failures must not turn a good private ACK into AUTH_CONFIG.
     if(batch===true && snapshot && !failures.length &&
        report.stages.every(x=>x.status==="SUCCESS")){
-      try {Logger.log("BEAGU26_PRIVATE_501 "+beagu26Queue501_(snapshot));}
+      try {Logger.log("BEAGU26_PRIVATE_501 "+beagu26PinReviewedAggregate_(snapshot));}
       catch(_){Logger.log("BEAGU26_PRIVATE_501 HOLD");}
     }
     if(failures.length)throw failures[0];
@@ -1090,60 +1090,64 @@ function beagu26WaterwayEligiblePreview_(snapshot,review,readControl){
  return {status:'PRIVATE_PREVIEW',eligible,target,carry:eligible-target,envelope};
 }
 
-// One private receipt. No owner credentials, row decisions or answers leave this project.
-function beagu26Private501Request_(op,revision,payload){
- const secret=PropertiesService.getScriptProperties().getProperty('BEAGU_2026_INGEST_TOKEN');
- if(!secret||secret.length<32)throw Error('HOLD');
- const response=UrlFetchApp.fetch(BEAGU26.supabaseUrl+'/functions/v1/beagu-2026-results-ingest',{
-  method:'post',contentType:'application/json',muteHttpExceptions:true,followRedirects:false,
-  headers:{'X-Beagu-Ingest-Token':secret},
-  payload:JSON.stringify({kind:'WATERWAY_PRIVATE_501_V1',op,revision,payload})
- });
- if(response.getResponseCode()!==200)throw Error('HOLD');
- const result=JSON.parse(response.getContentText());
- if(result?.ok!==true||result.publicationAuthorized!==false)throw Error('HOLD');
- return result;
-}
-// This commitment is set independently in the reviewed, private server control.
-// Exclude polling time. An edit, reordering or changed decision invalidates the pin.
-function beagu26ReviewPin501_(snapshot,revision,decisions){
- return beagu26WaterwayInputHash_({startedAt:JSON.stringify(['private501',revision,decisions]),
-   schools:snapshot.schools,values:snapshot.values.slice(0,decisions.length+1)});
-}
-function beagu26Queue501_(snapshot){
- if(PropertiesService.getScriptProperties().getProperty('BEAGU26_PRIVATE_501')!=='REVIEW_ONLY')return 'OFF';
- const request=beagu26Private501Request_;
- const read=()=>request('control',0,{}).control;
- const state=read(),rev=state?.revision;
- if(!Number.isSafeInteger(rev)||rev<1)return 'HOLD';
- const hold=()=>{request('hold',rev,{});return 'HOLD';};
- try{
-  const master=SpreadsheetApp.openById(BEAGU26.destinationId);
-  const tab=master.getSheetByName('물길_501_검수');
-  const n=tab?tab.getLastRow()-1:0;
-  if(n<1||n>=snapshot.values.length||n>BEAGU26.maxResponses)return hold();
-  const range=tab.getRange(2,1,n,3);
-  if(range.getFormulas().some(r=>r.some(Boolean)))return hold();
-  const decisions=range.getValues();
-  if(decisions.some(([i,s,id],j)=>i!==j+2||typeof s!=='string'||typeof id!=='string'||
-       (s==='ELIGIBLE'&&!/^[A-Z0-9]{7}$/.test(id))))return hold();
-  if(beagu26ReviewPin501_(snapshot,rev,decisions)!==state.reviewHash)return hold();
-  // Unreviewed tail rows never become eligible by default.
-  const rows=snapshot.values.slice(1).map((_,j)=>({sheetRow:j+2,
-    status:decisions[j]?.[1]??'HOLD',schoolId:decisions[j]?.[2]??''}));
-  const result=beagu26WaterwayEligiblePreview_(snapshot,
-     {revision:rev,hash:beagu26WaterwayInputHash_(snapshot),rows},read);
-  if(result.status!=='PRIVATE_PREVIEW')return hold();
-  if(JSON.stringify(range.getValues())!==JSON.stringify(decisions)||
-     tab.getLastRow()!==n+1||range.getFormulas().some(r=>r.some(Boolean)))return hold();
-  const {envelope,target,eligible,carry}=result;
-  // Never send the old publication discriminator, even if the server is older.
-  const {questionSnapshot,vi13,mbtiComplete,qaCounts}=envelope;
-  const reply=request('put',rev,{target,eligible,carry,reviewHash:state.reviewHash,
-      questionSnapshot,vi13,mbtiComplete,qaCounts});
-  return ['AWAITING_501','EXISTING','STAGED'].includes(reply.status)&&reply.target===target?reply.status:'HOLD';
- }catch(_){
-  // A committed-but-unacknowledged write is safe to repeat using the same revision.
+// The private snapshot acknowledgement is the only receipt. No second queue,
+// school results or release permission. Pin only a reviewed prefix. The optional
+// owner control commits to its full ordered contents, decisions and directory.
+// Missing or changed review, corrections or withdrawals leave no usable pin.
+function beagu26PinReviewedAggregate_(snapshot){
+ const props=PropertiesService.getScriptProperties(),key='BEAGU_2026_QUESTION_SNAPSHOT_ACK_V1';
+ const raw=props.getProperty(key),ack=JSON.parse(raw||'null');
+ if(!ack||!/^[0-9a-f]{64}$/.test(ack.hash)||!Number.isSafeInteger(ack.at)||
+    ack.at>Date.now()||Date.now()-ack.at>=86400000)return 'HOLD';
+ const controlKey='BEAGU_2026_REVIEW_V1';
+ const policy=props.getProperty(controlKey);
+ function hold(){
+  if(ack.milestone && props.getProperty(key)===raw){
+   delete ack.milestone;props.setProperty(key,JSON.stringify(ack));
+  }
   return 'HOLD';
  }
+ try{
+  const c=JSON.parse(policy||'null');
+  if(!c||!Number.isSafeInteger(c.reviewedRows)||c.reviewedRows<1||
+     c.reviewedRows>=snapshot.values.length||!Array.isArray(c.stoppedSchools)||
+     !Array.isArray(c.exceptions)||!/^[a-f0-9]{64}$/.test(c.pin))return hold();
+  const rows=snapshot.values.slice(0,c.reviewedRows+1);
+  const {pin,...rules}=c;
+  // No volatile collection time in the independent owner's source commitment.
+  if(beagu26WaterwayInputHash_({...snapshot,values:rows,startedAt:JSON.stringify(rules)})!==pin)return hold();
+  const excluded=new Map();
+  for(const [row,status] of c.exceptions){
+   if(!Number.isSafeInteger(row)||row<2||row>rows.length||excluded.has(row)||
+      !['INVALID','WITHDRAWN','UNMATCHED','HOLD','OUTSIDE'].includes(status))return hold();
+   excluded.set(row,status);
+  }
+  const columns=questionColumns(rows[0]),ids=new Set();
+  const decisions=snapshot.values.slice(1).map((r,i)=>{
+   const sheetRow=i+2,blocked=excluded.get(sheetRow);
+   if(i>=c.reviewedRows||blocked)return {sheetRow,status:blocked||'HOLD'};
+   const match=resolveSchool(r,columns,snapshot.schools);
+   if(!match.school||match.typeConflict)return {sheetRow,status:'UNMATCHED'};
+   const schoolId=String(match.school.school_id);
+   ids.add(schoolId);
+   return {sheetRow,status:'ELIGIBLE',schoolId};
+  });
+  const state={...c,approvedSchools:[...ids]};
+  const read=()=>props.getProperty(controlKey)===policy?state:null;
+  const result=beagu26WaterwayEligiblePreview_(snapshot,{
+   revision:c.revision,hash:beagu26WaterwayInputHash_(snapshot),rows:decisions},read);
+  if(result.status!=='PRIVATE_PREVIEW'||!read())return hold();
+  const {questionSnapshot,vi13,mbtiComplete,qaCounts}=result.envelope;
+  const {snapshot_at,...content}=questionSnapshot;
+  const digest=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
+    JSON.stringify([result.target,content,vi13.rows,mbtiComplete,qaCounts]),Utilities.Charset.UTF_8)
+    .map(b=>(b&255).toString(16).padStart(2,'0')).join('');
+  const receipt={revision:c.revision,target:result.target,carry:result.carry,digest,publicationAuthorized:false};
+  if(!read()||props.getProperty(key)!==raw)return hold();
+  if(ack.milestone?.revision===c.revision&&ack.milestone.target===receipt.target){
+   return JSON.stringify(ack.milestone)===JSON.stringify(receipt)?'UNCHANGED':hold();
+  }
+  props.setProperty(key,JSON.stringify({...ack,milestone:receipt}));
+  return 'PRIVATE_PREVIEW';
+ }catch(_){return hold();}
 }
