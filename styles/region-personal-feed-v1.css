@@ -46,7 +46,7 @@ html[data-region-feed-view="detail"] #regionPanel>.field-group,html[data-region-
 html[data-region-feed-view="legacy"] .region-feed-filters,html[data-region-feed-view="legacy"] .region-feed-grid,html[data-region-feed-view="legacy"] .region-feed-status,html[data-region-feed-view="legacy"] .region-feed-more,html[data-region-feed-view="legacy"] .region-feed-search{display:none!important}
 .region-feed-search{display:grid;gap:5px;margin:0 0 4px;min-width:0}
 .region-feed-search input{box-sizing:border-box;width:100%;min-width:0;min-height:46px;border:1px solid #b4c2d3;border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;color:#18253a}
-.region-feed-search small{font-size:12px;color:#52657a}.region-feed-legacy{border:0;background:transparent;text-decoration:underline;color:#315d91;font:inherit;font-size:12px;min-height:36px;padding:0;cursor:pointer}
+.region-feed-search small{font-size:12px;color:#52657a}.region-feed-legacy{border:0;background:transparent;text-decoration:underline;color:#315d91;font:inherit;font-size:12px;min-height:44px;padding:0 4px;cursor:pointer}
 .region-feed-filters{display:flex;justify-content:flex-start;flex-wrap:nowrap;align-items:center;gap:5px;margin:0 0 7px;overflow-x:auto;scrollbar-width:none;padding:0}
 .region-feed-filters .region-scope-chip,.region-feed-filters .region-scope-chip[aria-pressed="true"]{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0;border:0;background:transparent;color:#52657a;font-size:11px;flex:0 0 auto}
 .region-scope-chip span{box-sizing:border-box;display:inline-flex;align-items:center;min-height:22px;padding:2px 7px;border:1px solid #d7e1ee;border-radius:999px;background:#fff;line-height:1.25;white-space:nowrap}
@@ -62,7 +62,7 @@ html[data-region-feed-view="legacy"] .region-feed-filters,html[data-region-feed-
 .region-detail-section{display:grid;gap:10px;border-top:1px solid #dbe4ee;padding:16px 0 4px;min-width:0}
 .region-detail-section-title{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .region-detail-section h2{font-size:1.04rem;margin:0}.region-detail-level{font-size:.75rem;color:#52657a;font-weight:700}.region-detail-note{margin:0;color:#52657a;font-size:.83rem;line-height:1.55}
-.region-detail-upgrade{color:#2458d3;font-size:.85rem;min-height:44px}
+.region-detail-upgrade{color:#2458d3;font-size:.85rem;min-height:44px;display:inline-flex;align-items:center;padding-inline:4px}
 .region-detail-similar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
 .region-detail-similar-grid>.region-feed-card{min-width:0;cursor:pointer}
 .region-detail-similar-sentinel{height:1px;width:100%;pointer-events:none}
@@ -166,7 +166,7 @@ html body:is(.beagu-page-search,.beagu-page-lv1) #main-content>[data-region-comp
 .region-feed-motto{display:grid;gap:3px;min-width:0;padding:9px 10px;background:#fff7f7;border:1px solid #f0d7da;border-radius:9px;overflow-wrap:anywhere;word-break:normal}
 .region-feed-motto-label,.region-feed-motto-source{font-size:11px;color:#9b3944;line-height:1.4}
 .region-feed-motto-text{font-size:13px;font-weight:700;color:#78313a;line-height:1.5;margin:0;overflow-wrap:anywhere}
-.region-feed-motto-source{justify-self:start;min-height:24px;display:inline-flex;align-items:center;text-decoration:underline}
+.region-feed-motto-source{justify-self:start;min-height:44px;padding-inline:4px;display:inline-flex;align-items:center;text-decoration:underline}
 .region-feed-strength[hidden]{display:none!important}
 
 /* Four card identities are independent of score, ranking, and access level. */
@@ -297,3 +297,6 @@ html[data-region-feed-view=detail] body .region-detail-layout #regionPanel .beag
 @media(max-width:768px){.region-detail-office-list{grid-template-columns:minmax(0,1fr)}}
 
 .region-detail-breadcrumb-link:focus-visible{outline:2px solid #2458d3;outline-offset:2px}
+
+/* v2.00.55 quick wins: respect reduced-motion for card transitions. */
+@media(prefers-reduced-motion:reduce){.region-feed-grid .region-feed-card{transition:none}}

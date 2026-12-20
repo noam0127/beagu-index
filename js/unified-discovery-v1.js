@@ -76,10 +76,12 @@ const tabs=[...toolbar.querySelectorAll('[data-discovery-mode]')];
 const refreshers=new Map(),previousCards=new Map();
 let refreshRound=0,refreshBusy=false,mode='all',submitted='',lastState='';
 // Gate both producers before they compute rankings, hydrate cards or verify a feed session.
-const prompt=doc.createElement('section'),promptTitle=doc.createElement('strong'),promptText=doc.createElement('p'),retry=doc.createElement('button');
-prompt.id='beaguFeedStart';prompt.setAttribute('role','status');prompt.hidden=true;
+const prompt=doc.createElement('section'),promptLive=doc.createElement('div'),promptTitle=doc.createElement('strong'),promptText=doc.createElement('p'),retry=doc.createElement('button');
+prompt.id='beaguFeedStart';prompt.hidden=true;
+promptLive.className='beagu-feed-start-live';promptLive.setAttribute('role','status');promptLive.setAttribute('aria-live','polite');promptLive.setAttribute('aria-atomic','true');
+promptLive.append(promptTitle,promptText);
 retry.type='button';retry.textContent='다시 불러오기';retry.addEventListener('click',syncHistory);
-prompt.append(promptTitle,promptText,retry);grid.before(prompt);
+prompt.append(promptLive,retry);grid.before(prompt);
 let readiness='empty',historyRevision=0;
 function showStart(query){
  prompt.hidden=query||readiness==='ready';
@@ -188,8 +190,9 @@ function candidates(){
   return;
  }
  const rows=candidatesFromDirectory(publicDirectory,q,mode);
- for(const row of rows){const b=doc.createElement('button');b.type='button';b.setAttribute('role','option');b.dataset.kind=row.type;if(row.scope)b.dataset.scope=row.scope;const kind=row.scope==='national'?'전국':row.scope==='province'?'교육청':row.scope==='office'?'교육지원청':'학교';const name=doc.createElement('span');name.className='unified-suggestion-name';name.textContent=row.label;if(row.ambiguous){const context=doc.createElement('small');context.className='unified-suggestion-context';context.textContent=[row.region,row.office].filter(Boolean).join(' · ')||row.schoolId;name.append(context);}const type=doc.createElement('span');type.className='unified-suggestion-type';type.textContent=kind;b.setAttribute('aria-label',kind+' · '+row.label+(row.ambiguous?' · '+[row.region,row.office,row.schoolId].filter(Boolean).join(' · '):''));b.append(name);preview(b,row);b.append(type);b.addEventListener('click',()=>{if(row.type==='school'&&row.ambiguous&&/^[A-Z0-9]{7}$/.test(row.schoolId)){root.BeaguHonorReturn?.remember();root.location.assign('school-report.html?school_id='+encodeURIComponent(row.schoolId));return;}input.value=row.value;input.dispatchEvent(new Event('input',{bubbles:true}));close();form.requestSubmit();if(root.BeaguMobileLayout?.matches||root.matchMedia?.('(max-width:768px)').matches)input.blur();else input.focus({preventScroll:true});close();});suggest.append(b);}
- suggest.hidden=!rows.length;input.setAttribute('aria-expanded',String(rows.length>0));
+ for(const row of rows){const b=doc.createElement('button');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected','false');b.id='beagu-unified-option-'+suggest.childElementCount;b.dataset.kind=row.type;if(row.scope)b.dataset.scope=row.scope;const kind=row.scope==='national'?'전국':row.scope==='province'?'교육청':row.scope==='office'?'교육지원청':'학교';const name=doc.createElement('span');name.className='unified-suggestion-name';name.textContent=row.label;if(row.ambiguous){const context=doc.createElement('small');context.className='unified-suggestion-context';context.textContent=[row.region,row.office].filter(Boolean).join(' · ')||row.schoolId;name.append(context);}const type=doc.createElement('span');type.className='unified-suggestion-type';type.textContent=kind;b.setAttribute('aria-label',kind+' · '+row.label+(row.ambiguous?' · '+[row.region,row.office,row.schoolId].filter(Boolean).join(' · '):''));b.append(name);preview(b,row);b.append(type);b.addEventListener('focus',()=>{for(const o of suggest.querySelectorAll('[role="option"]'))o.setAttribute('aria-selected',String(o===b));});b.addEventListener('click',()=>{if(row.type==='school'&&row.ambiguous&&/^[A-Z0-9]{7}$/.test(row.schoolId)){root.BeaguHonorReturn?.remember();root.location.assign('school-report.html?school_id='+encodeURIComponent(row.schoolId));return;}input.value=row.value;input.dispatchEvent(new Event('input',{bubbles:true}));close();form.requestSubmit();if(root.BeaguMobileLayout?.matches||root.matchMedia?.('(max-width:768px)').matches)input.blur();else input.focus({preventScroll:true});close();});suggest.append(b);}
+ if(!rows.length){const empty=doc.createElement('div');empty.className='unified-suggestion-empty';empty.setAttribute('role','option');empty.setAttribute('aria-selected','false');empty.setAttribute('aria-disabled','true');empty.textContent='검색 후보가 없습니다. 학교명이나 지역명을 다시 확인해 주세요.';suggest.append(empty);}
+ suggest.hidden=false;input.setAttribute('aria-expanded','true');
 }
 function setMode(next){if(!['all','school','region'].includes(next)||mode===next)return;const before=policy(mode,submitted);mode=next;const after=paint();close();if(submitted&&after.schoolSearch&&!before.schoolSearch)form.requestSubmit();else if(submitted)queryRegion(submitted);}
 for(const b of tabs)b.addEventListener('click',()=>{
@@ -203,11 +206,11 @@ input.addEventListener('input',()=>{submitted='';queryRegion('');paint();if(!inp
 input.addEventListener('focus',()=>{setSearchFocus(true);candidates();});
 form.addEventListener('focusout',e=>{if(!form.contains(e.relatedTarget)&&doc.activeElement!==input)setSearchFocus(false);});
 input.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){exitSearch();return;}if(e.key==='ArrowDown'&&!suggest.hidden){e.preventDefault();suggest.querySelector('button')?.focus();}});
-suggest.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Escape'].includes(e.key))return;e.preventDefault();const buttons=[...suggest.querySelectorAll('button')],i=buttons.indexOf(doc.activeElement);if(e.key==='Escape'){exitSearch();}else if(e.key==='ArrowUp'&&i<=0){input.focus();close();}else buttons[Math.max(0,Math.min(buttons.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();});
+suggest.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Home','End','Escape'].includes(e.key))return;e.preventDefault();const buttons=[...suggest.querySelectorAll('button')],i=buttons.indexOf(doc.activeElement);if(e.key==='Escape'){exitSearch();}else if(e.key==='ArrowUp'&&i<=0){input.focus();close();}else if(e.key==='Home')buttons[0]?.focus();else if(e.key==='End')buttons[buttons.length-1]?.focus();else buttons[Math.max(0,Math.min(buttons.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();});
 doc.addEventListener('pointerdown',e=>{if(!form.contains(e.target))close();});
 form.addEventListener('focusout',e=>{if(e.relatedTarget&&!form.contains(e.relatedTarget))close();});
 const h=root.BeaguPersonalFeedHistory,pause=settings.querySelector('[data-unified-pause]'),clear=settings.querySelector('[data-unified-clear]');
-function syncSettings(){if(h&&pause)pause.textContent=h.read().paused?'개인화 시작':'개인화 중지';}
+function syncSettings(){if(h&&pause){const paused=h.read().paused;pause.textContent=paused?'개인화 시작':'개인화 중지';pause.setAttribute('aria-pressed',String(paused));}}
 pause?.addEventListener('click',()=>{if(h)h.setPaused(!h.read().paused);});
 clear?.addEventListener('click',()=>{if(h&&root.confirm('이 브라우저의 학교·지역 추천 기록을 삭제할까요?'))h.clear();});
 root.addEventListener('beagu:personal-feed-history',syncHistory);

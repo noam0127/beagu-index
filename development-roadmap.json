@@ -6667,6 +6667,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 297,
+      "version": "v2.00.55",
+      "name": "이어 넓히는 코트",
+      "scope": "이어 넓히는 코트 · 지역 피드에 공개자료만으로 만든 주제 다섯 줄을 더합니다. 「참여가 이어지는 지역」과 「새싹 학교가 많은 지역」은 2023~2026 공개 참여 기록에서 두 개 연도 이상 기록이 있는 학교와 아직 기록이 없는 학교의 비중을 교육지원청별로 보여주며, 고유 응답자 수가 아니고 참여 비중이 지역의 좋고 나쁨이나 전보 선호를 뜻하지 않음을 밝힙니다. 「학생·교원 비율로 보는 지역」은 2026년 학교알리미 공개자료의 학교당 평균 학생 수를 평균 교원 수로 나눈 값으로 학급당 학생 수가 아니며 전국 기준과 차이가 큰 교육지원청부터 보여줍니다. 「설립유형이 섞인 지역」은 공립과 사립·국립이 함께 있는 교육지원청의 구성을, 「이름이 예쁜 학교가 모인 지역」은 순우리말·자연 어휘 교명이 모인 교육지원청을 보여주며 시도 편중을 설명에 공개합니다. 관할 학교 10개교 이상인 교육지원청만 비교하고 분모와 기준을 함께 표기합니다. 홈 학교 검색은 실패 시 다시 검색 버튼과 결과 없음 안내를 더하고, 검색 후보·피드 카드·학교 카드·지역 화면의 키보드 이동과 화면읽기 라벨, 터치 영역을 다듬으며 지역 조회수가 확인 중에 멈추던 표시를 고칩니다. 응답문항 학교 단위 집계는 기준 결정이 필요해 이번 후보에 넣지 않았고 서버·DB 변경은 없습니다.",
+      "scope_type": "region-topics2-quickwins",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/region-topics2-quickwins-v20055-20261220",
+      "baseline_sha": "c47e298f6c424dc9d469ad28cf42b59fd9d330cf",
+      "dependencies": [
+        "v2.00.54"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

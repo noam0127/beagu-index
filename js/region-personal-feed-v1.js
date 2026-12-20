@@ -387,7 +387,7 @@ function paintEngagement(rows,day){
   const b=n.querySelector('button'),eye=n.querySelector('.school-view-number');
   if(!b)continue;
   const views=Math.max(Number(n.dataset.confirmedViews)||0,row.views);
-  n.dataset.confirmedViews=String(views);if(eye)eye.textContent=views.toLocaleString('ko-KR');
+  n.dataset.confirmedViews=String(views);if(eye){eye.textContent=views.toLocaleString('ko-KR');eye.closest('.school-view-count')?.setAttribute('aria-label','지역 상세조회 '+views.toLocaleString('ko-KR')+'회 · 방문자당 하루 1회');}
   const allowed=!!session()&&row.canLike&&/^\d{4}-\d\d-\d\d$/.test(day);
   b.dataset.likeDay=allowed?day:'';
   root.BeaguSchoolLikes?.paintButton?.(b,row.likes,allowed&&row.liked,allowed,engagementPending.has(row.id),'지역');
@@ -441,7 +441,7 @@ function regionEngagement(r){
  const glyph=node('span','school-like-glyph','♡');glyph.setAttribute('aria-hidden','true');
  heart.append(glyph,node('strong','school-like-count','—'));
  const view=node('span','school-view-count');view.title='지역 상세조회 · 방문자당 하루 1회';
- view.setAttribute('aria-label','지역 상세조회 수 확인 중');
+ view.setAttribute('role','img');view.setAttribute('aria-label','지역 상세조회 수 확인 중');
  const eye=node('span','school-view-eye');eye.setAttribute('aria-hidden','true');view.append(eye,node('strong','school-view-number','—'));
  const message=node('span','region-like-feedback');message.setAttribute('role','status');message.hidden=true;
  heart.addEventListener('click',async e=>{
@@ -491,7 +491,9 @@ function paintRegionGamePoints(host,r){
  const ids=[...new Set(scopedSchools(data.directory,r).map(s=>s.id))];
  const paint=(text,title)=>{
   value.textContent=text;
-  if(title){host.title=title;host.setAttribute('aria-label','🏆 게임포인트 '+text+' · '+title);}
+  host.setAttribute('role','img');
+  host.setAttribute('aria-label','게임포인트 '+text+(title?' · '+title:''));
+  if(title)host.title=title;
  };
  if(!ids.length){paint('자료 없음',REGION_POINTS_BASIS);return;}
  if(ids.some(id=>!/^[A-Z0-9]{7}$/.test(id))){paint('불러오기 실패');return;}
@@ -647,7 +649,7 @@ function append(count=PAGE){
  if(level>0&&(!activeToken||activeToken!==session())){clearState();queue();return;}
  const drawn=[];let added=0;while(cursor<view.length&&added<count){const r=view[cursor++];if(seen.has(r.id))continue;seen.add(r.id);const entry=card(r);grid.append(entry);drawn.push(entry);added++;}
  const generation=seq;if(home)root.BeaguHomeFeedCard?.hydrate(drawn,'region',()=>generation===seq&&visible());
- more.textContent='더 많은 지역 둘러보기';more.hidden=cursor>=view.length;status.textContent=!view.length?'검색된 지역이 없습니다. 지역명을 다시 확인해 주세요.':'';arm();
+ more.textContent='더 많은 지역 둘러보기';more.hidden=cursor>=view.length;status.textContent=!view.length?'검색된 지역이 없습니다. 지역명을 다시 확인해 주세요.':more.hidden&&cursor>PAGE?'지역 '+view.length.toLocaleString('ko-KR')+'곳을 모두 살펴봤어요.':'';arm();
 }
 function publishTopicRows(){
  const shelves=root.BeaguHomeTopicRows;
@@ -824,8 +826,8 @@ function renderOffices(r){
 function breadcrumb(r){
  const nav=node('nav','region-detail-breadcrumb');nav.setAttribute('aria-label','상위 지역');
  breadcrumbParts(r).forEach((part,i)=>{
-  if(i)nav.append(node('span','region-detail-breadcrumb-sep','›'));
-  if(part.id===r.id)nav.append(node('strong','region-detail-breadcrumb-current',part.label));
+  if(i){const sep=node('span','region-detail-breadcrumb-sep','›');sep.setAttribute('aria-hidden','true');nav.append(sep);}
+  if(part.id===r.id){const current=node('strong','region-detail-breadcrumb-current',part.label);current.setAttribute('aria-current','page');nav.append(current);}
   else{
    const a=node('a','region-detail-breadcrumb-link',part.label);
    a.href='#region-detail='+encodeURIComponent(part.id);
@@ -906,7 +908,7 @@ function renderSimilarFeed(r,sim){
  }
  // Region-only rendering also works when the school renderer is unavailable.
  if(level<1){lock(sim,'Lv.1부터 닮은 지역 추천을 볼 수 있어요.');return;}
- if(!peers.length){sim.append(btn('region-feed-return','지역 둘러보기',goBack));return;}
+ if(!peers.length){sim.append(node('p','region-detail-note','닮은 지역을 찾지 못했어요. 다른 지역을 둘러보세요.'),btn('region-feed-return','지역 둘러보기',goBack));return;}
  const list=node('div','region-feed-grid region-detail-similar-grid'),state=node('p','region-feed-status'),sentinel=node('div','region-detail-similar-sentinel');
  list.setAttribute('aria-label','닮은 지역 기본카드');state.setAttribute('role','status');sentinel.setAttribute('aria-hidden','true');
  const more=btn('region-feed-more','더 많은 지역 둘러보기',()=>appendPeers());
@@ -957,10 +959,12 @@ function detailRail(r,schools){
   if(level>0&&(!activeToken||activeToken!==session())){clearState();queue();return;}
   detailTab=k;
   for(const tab of rail.querySelectorAll('[role="tab"]')){const on=tab.dataset.regionTab===k;tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;}
+  aggregate.setAttribute('aria-labelledby','beagu-region-tab-'+k);tail.setAttribute('aria-labelledby','beagu-region-tab-'+k);
   renderDetailContent(r,schools);
   rail.querySelector('[data-region-tab="'+k+'"]')?.focus({preventScroll:true});
  }
- for(const [key,label] of detailTabs){const b=btn('region-detail-tab',label,()=>activate(key));b.dataset.regionTab=key;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(key===detailTab));b.setAttribute('aria-controls',key==='analysis'?tail.id:aggregate.id);b.tabIndex=key===detailTab?0:-1;
+ aggregate.setAttribute('role','tabpanel');tail.setAttribute('role','tabpanel');aggregate.setAttribute('aria-labelledby','beagu-region-tab-'+detailTab);tail.setAttribute('aria-labelledby','beagu-region-tab-'+detailTab);
+ for(const [key,label] of detailTabs){const b=btn('region-detail-tab',label,()=>activate(key));b.id='beagu-region-tab-'+key;b.dataset.regionTab=key;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(key===detailTab));b.setAttribute('aria-controls',key==='analysis'?tail.id:aggregate.id);b.tabIndex=key===detailTab?0:-1;
  b.addEventListener('keydown',e=>{const i=detailTabs.findIndex(x=>x[0]===key),length=detailTabs.length;let k;if(e.key==='ArrowRight')k=(i+1)%length;else if(e.key==='ArrowLeft')k=(i+length-1)%length;else if(e.key==='Home')k=0;else if(e.key==='End')k=length-1;else return;e.preventDefault();activate(detailTabs[k][0]);});rail.append(b);}
  return rail;
 }

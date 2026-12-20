@@ -3,7 +3,7 @@
  */
 (()=>{
 'use strict';
-const form=document.querySelector('.beagu-home-school-search'),input=document.getElementById('homeSchoolSearch'),section=document.getElementById('homeSchoolResults'),cards=(window.BeaguUnifiedDiscovery?.lane('search')||document.getElementById('homeSchoolCards')),status=document.getElementById('homeSchoolResultCount'),pager=document.getElementById('homeSchoolPager'),prev=document.getElementById('homeSchoolPrev'),next=document.getElementById('homeSchoolNext'),pageText=document.getElementById('homeSchoolPage');
+const form=document.querySelector('.beagu-home-school-search'),input=document.getElementById('homeSchoolSearch'),section=document.getElementById('homeSchoolResults'),cards=(window.BeaguUnifiedDiscovery?.lane('search')||document.getElementById('homeSchoolCards')),status=document.getElementById('homeSchoolResultCount'),pager=document.getElementById('homeSchoolPager'),prev=document.getElementById('homeSchoolPrev'),next=document.getElementById('homeSchoolNext'),pageText=document.getElementById('homeSchoolPage'),retry=document.getElementById('homeSchoolRetry');
 if(!form||!input||!section||!cards||!status||!pager||!prev||!next||!pageText)return;
 const frame=document.getElementById('homeSchoolProtected');if(!frame)return;
 const honorReturn=window.BeaguHonorReturn;
@@ -13,10 +13,10 @@ let serial=0,page=0,keyword='',activeCards=[],dataPromise=null,shownTier=0,retur
 let directoryPromise=null;
 const searchInFlight=new Map();
 const allowed=()=>document.documentElement.dataset.unifiedSchoolSearch!=='0';
-function clearSearch(){++serial;activeCards=[];cards.replaceChildren();clearFrame();pager.hidden=true;section.hidden=true;status.textContent='';keyword='';}
+function clearSearch(){++serial;activeCards=[];cards.replaceChildren();clearFrame();pager.hidden=true;section.hidden=true;section.removeAttribute('aria-busy');if(retry)retry.hidden=true;status.textContent='';keyword='';}
 function clearFrame(){frame.hidden=true;frame.removeAttribute('src');frame.style.height='';}
-function protectedResults(q,explicit){++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;status.textContent='인증된 학교 자료를 불러오는 중…';const u=new URL('search-lv1.html',location.href);u.searchParams.set('q',q);u.searchParams.set('home_embed','1');if(explicit)u.searchParams.set('confirm','1');frame.hidden=false;frame.src=u.href;}
-window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||frame.hidden)return;const v=e.data;if(!v||typeof v!=='object')return;if(v.type==='beagu-home-search-size'&&Number.isFinite(v.height)){frame.style.height=Math.max(240,Math.min(100000,Math.ceil(v.height)))+'px';status.textContent='';}else if(v.type==='beagu-home-search-unavailable'){clearFrame();shownTier=0;void search(true,false,true,false);}});
+function protectedResults(q,explicit){++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;if(retry)retry.hidden=true;section.setAttribute('aria-busy','true');status.textContent='인증된 학교 자료를 불러오는 중…';const u=new URL('search-lv1.html',location.href);u.searchParams.set('q',q);u.searchParams.set('home_embed','1');if(explicit)u.searchParams.set('confirm','1');frame.hidden=false;frame.src=u.href;}
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||frame.hidden)return;const v=e.data;if(!v||typeof v!=='object')return;if(v.type==='beagu-home-search-size'&&Number.isFinite(v.height)){frame.style.height=Math.max(240,Math.min(100000,Math.ceil(v.height)))+'px';status.textContent='';section.removeAttribute('aria-busy');}else if(v.type==='beagu-home-search-unavailable'){clearFrame();shownTier=0;void search(true,false,true,false);}});
 const read=async path=>{const response=await fetch(path,{cache:'default'});if(!response.ok)throw Error('PUBLIC_DATA_UNAVAILABLE');return response.json();};
 function data(retry){if(!dataPromise)dataPromise=read('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(x=>BeaguPublic.buildIndex(x));return Promise.allSettled([dataPromise,window.BeaguHonorUI.readPublicHistory(retry).then(x=>x.schoolIdsByYear)]);}
 const tier=()=>{const v=Number(document.getElementById('beaguLevelState')?.dataset.level);return [1,2].includes(v)?v:0;};
@@ -81,14 +81,14 @@ async function search(reset,explicit=false,forcePublic=false,retryPublicHistory=
  if(reset){PAGE_SIZE=pageSizeForViewport();page=0;keyword=input.value.trim().slice(0,80);}
  const gen=++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;clearFrame();shownTier=forcePublic?0:tier();
  if(!keyword){section.hidden=true;return;}
- section.hidden=false;if(shownTier>=1){protectedResults(keyword,explicit);return;}status.textContent='학교를 찾는 중…';
- try{const size=PAGE_SIZE;const result=await find(keyword,page,size);if(gen!==serial)return;const {rows,total,fallback}=result;status.textContent='검색 결과 '+total.toLocaleString('ko-KR')+'개'+(fallback?' · 공개 학교 목록 기준':'');if(!total){status.textContent+=' · 검색 결과가 없습니다.';return;}
+ section.hidden=false;if(shownTier>=1){protectedResults(keyword,explicit);return;}if(retry)retry.hidden=true;section.setAttribute('aria-busy','true');status.textContent='학교를 찾는 중…';
+ try{const size=PAGE_SIZE;const result=await find(keyword,page,size);if(gen!==serial)return;const {rows,total,fallback}=result;status.textContent='검색 결과 '+total.toLocaleString('ko-KR')+'개'+(fallback?' · 공개 학교 목록 기준':'');if(!total){section.removeAttribute('aria-busy');status.textContent='검색 결과가 없습니다. 학교명 일부만 입력하거나 띄어쓰기를 바꿔 다시 검색해 보세요.';return;}
  if(explicit&&total===1&&rows.length===1&&ID.test(String(rows[0].school_id))){window.BeaguPersonalFeedHistory?.recordSchool(String(rows[0].school_id));if(!fallback)window.BeaguSearchTelemetry?.searchConfirmed(String(rows[0].school_id),0,'search');}
  const publicData=data(retryPublicHistory);
  render(rows,new Map(),null,false);
- const pages=Math.ceil(total/size);pager.hidden=pages<=1;prev.disabled=page===0;next.disabled=page+1>=pages;pageText.textContent=(page+1)+' / '+pages+' 페이지';
+ const pages=Math.ceil(total/size);pager.hidden=pages<=1;prev.disabled=page===0;next.disabled=page+1>=pages;pageText.textContent=(page+1)+' / '+pages+' 페이지';prev.setAttribute('aria-label',page===0?'이전 페이지 없음':'이전 페이지 · '+page+' / '+pages+' 페이지로 이동');next.setAttribute('aria-label',page+1>=pages?'다음 페이지 없음':'다음 페이지 · '+(page+2)+' / '+pages+' 페이지로 이동');if(document.activeElement?.disabled)pageText.focus({preventScroll:true});section.removeAttribute('aria-busy');
  const [pct,rec]=await publicData;if(gen!==serial)return;updatePublicPanels(pct.status==='fulfilled'?pct.value:new Map(),rec.status==='fulfilled'?rec.value:null,pct.status!=='fulfilled');
- }catch{if(gen===serial){status.textContent='학교 검색에 실패했습니다. 다시 검색해 주세요.';cards.replaceChildren();}}
+ }catch{if(gen===serial){section.removeAttribute('aria-busy');status.textContent='학교 검색에 실패했습니다. 연결을 확인한 뒤 다시 검색해 주세요.';cards.replaceChildren();pager.hidden=true;if(retry)retry.hidden=false;}}
 }
 form.addEventListener('submit',event=>{event.preventDefault();void search(true,event.isTrusted);});
 input.addEventListener('input',clearSearch);
@@ -97,7 +97,7 @@ window.addEventListener('beagu:participation-logged-out',()=>{clearSearch();if(a
 window.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-level-session-v1'){clearSearch();if(allowed()&&input.value.trim())void search(true,false,true,false);}});
 window.addEventListener('pagehide',()=>{returnState=keyword?{q:keyword,page,scrollY:window.scrollY}:null;if(keyword)honorReturn?.remember();clearSearch();});
 window.addEventListener('pageshow',e=>{if(!e.persisted||!allowed())return;if(returnState?.q){const back=returnState;returnState=null;input.value=keyword=back.q;page=back.page;void search(false).then(()=>honorReturn?.restoreScroll(back));}else if(input.value.trim())void search(true,false,false,false);});
-prev.addEventListener('click',()=>{if(page>0){page--;void search(false);}});next.addEventListener('click',()=>{if(!next.disabled){page++;void search(false);}});
+prev.addEventListener('click',()=>{if(page>0){page--;void search(false);}});next.addEventListener('click',()=>{if(!next.disabled){page++;void search(false);}});retry?.addEventListener('click',()=>{if(keyword||input.value.trim()){if(!keyword)keyword=input.value.trim().slice(0,80);void search(false);}});
 honorReturn?.bind(()=>({surface:'home',mode:'school',q:keyword||input.value,page:keyword&&input.value.trim()===keyword?page:0}));
 const back=honorReturn?.consume('home');
 const initial=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);

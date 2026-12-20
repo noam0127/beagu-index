@@ -25,7 +25,7 @@ class El{
  }
  closest(sel){let n=this;while(n){if(n.matches&&n.matches(sel))return n;n=n.parent;}return null;}
 }
-const doc={createElement:t=>new El(t),addEventListener(){},body:new El('body')};
+const doc={createElement:t=>new El(t),createTextNode:t=>{const e=new El('#text');e._text=String(t);return e;},addEventListener(){},body:new El('body')};
 const root={document:doc,addEventListener(){},clearTimeout,setTimeout};
 const code=fs.readFileSync(path.join(__dirname,'..','js','beagu-home-feed-card-v1.js'),'utf8');
 new Function('window',code)(root);

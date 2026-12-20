@@ -25,6 +25,23 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.00.55 region-topics2/quickwins: reverse only its cache revisions
+ // and exact home markup insertions before older contracts run.
+ for(const [asset,prior] of [['styles/region-personal-feed-v1.css','20261220-office-detail-r3'],
+  ['js/school-search-card-v1.js','subscriptions-20261216-r1'],
+  ['js/unified-discovery-v1.js','20261220-search-back-r1'],
+  ['js/beagu-home-topic-rows-v1.js','20261220-region-topics-r1'],
+  ['js/beagu-home-school-search-v1.js','20261220-search-back-r1'],
+  ['js/beagu-home-feed-card-v1.js','20261220-office-detail-r3'],
+  ['js/region-personal-feed-v1.js','20261220-office-detail-r3']]){
+  const rev=asset.includes('topic-rows')?'20261220-region-topics2-r1':'20261220-quickwins-r1';
+  const key=asset+'?v='+rev+'"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single quickwins reference '+asset);h=h.replace(key,asset+'?v='+prior+'"');}
+ }
+ h=h.replace('<main class="container" id="main-content" tabindex="-1">','<main class="container" id="main-content">');
+ h=h.replace(' autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="homeSchoolSearchHint" required><p id="homeSchoolSearchHint" class="beagu-sr-only">학교명이나 지역명 일부를 입력하면 검색 후보가 나타납니다.</p>',' autocomplete="off" enterkeyhint="search" required>');
+ h=h.replace('<p id="homeSchoolResultCount" role="status" aria-live="polite" aria-atomic="true"></p><button type="button" id="homeSchoolRetry" hidden>다시 검색</button>','<p id="homeSchoolResultCount" role="status" aria-live="polite"></p>');
+ h=h.replace('<div id="homeSchoolPager" class="pager" role="navigation" aria-label="학교 검색 결과 페이지" hidden><button type="button" id="homeSchoolPrev" aria-label="이전 페이지" aria-controls="homeSchoolCards">이전</button><span id="homeSchoolPage" tabindex="-1"></span><button type="button" id="homeSchoolNext" aria-label="다음 페이지" aria-controls="homeSchoolCards">다음</button></div>','<div id="homeSchoolPager" class="pager" hidden><button type="button" id="homeSchoolPrev">이전</button><span id="homeSchoolPage"></span><button type="button" id="homeSchoolNext">다음</button></div>');
  // v2.00.53 search-back/region-topics: reverse only its cache revisions.
  for(const [asset,prior] of [['js/unified-discovery-v1.js','20261217-search-clean-r2'],
   ['js/beagu-home-school-search-v1.js','20261211-dev0721-r1'],

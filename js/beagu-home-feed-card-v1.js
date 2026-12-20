@@ -6,7 +6,8 @@ const doc=root.document,activations=new WeakMap(),paintJobs=new WeakMap();
 const valid=(value,max=100)=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=max;
 const element=(tag,cls,text)=>{const node=doc.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=String(text);return node;};
 const shortSchool=name=>String(name||'학교').replace(/초등학교(?=\s|$)/g,'초').replace(/초등학교(?=\()/g,'초');
-const shortOffice=(office,region)=>String(office||'').replace(/^(?:서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|세종특별자치시|경기도|강원특별자치도|충청북도|충청남도|전북특별자치도|전라북도|전라남도|경상북도|경상남도|제주특별자치도)/,'').replace(/교육지원청$/,'').replace(new RegExp('^'+(region||'(?!)')),'');
+const escapeRegExp=s=>String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const shortOffice=(office,region)=>String(office||'').replace(/^(?:서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|세종특별자치시|경기도|강원특별자치도|충청북도|충청남도|전북특별자치도|전라북도|전라남도|경상북도|경상남도|제주특별자치도)/,'').replace(/교육지원청$/,'').replace(region?new RegExp('^'+escapeRegExp(region)):/^$/,'');
 const metricSpecs=Object.freeze([
  {key:'student_count',label:'학생',full:'학생 수',unit:'명',max:100000,description:'2026 학교알리미 공시 기준의 학생 수입니다.'},
  {key:'teacher_total',label:'교원',full:'교원 수',unit:'명',max:10000,description:'2026 학교알리미 공시의 초등 정교사 수입니다.'},
@@ -38,7 +39,7 @@ function showTip(target,pin=false){
  target.setAttribute('aria-describedby',tooltip.id);target.setAttribute('aria-expanded','true');positionTip();
 }
 function explain(target,text){
- target.dataset.feedExplanation=text;target.setAttribute('aria-expanded','false');
+ target.dataset.feedExplanation=text;target.setAttribute('aria-expanded','false');target.setAttribute('aria-controls','beaguHomeFeedTooltip');
  target.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')showTip(target);});
  target.addEventListener('pointerleave',()=>{if(!pinned)hideTimer=root.setTimeout(closeTip,100);});
  target.addEventListener('focus',()=>{if(target.matches(':focus-visible'))showTip(target);});
@@ -101,10 +102,10 @@ function create({id,name,kind='school',region='',office='',facts={},counts={},le
  if(school){
   const engagement=element('div','beagu-feed-likes');if(likes)engagement.append(likes);
   const view=element('span','school-view-count');view.dataset.schoolViewCount='';view.dataset.schoolId=id;
-  view.title='검색 및 상세조회 합계 · 유형별 하루 중복 제외';view.setAttribute('aria-label','검색 및 상세조회 합계 확인 중');
+  view.title='검색 및 상세조회 합계 · 유형별 하루 중복 제외';view.setAttribute('role','img');view.setAttribute('aria-label','검색 및 상세조회 합계 확인 중');
   const eye=element('span','school-view-eye');eye.setAttribute('aria-hidden','true');view.append(eye,element('strong','school-view-number','—'));
   engagement.append(view);heading.append(engagement);
-  const points=element('span','feed-game-points','🏆 게임포인트');points.title='학교 게임에서 쌓은 포인트예요';
+  const points=element('span','feed-game-points');const trophy=element('span','','🏆');trophy.setAttribute('aria-hidden','true');points.append(trophy,doc.createTextNode(' 게임포인트'));points.title='학교 게임에서 쌓은 포인트예요';
   const total=element('strong','','—');total.dataset.schoolGamePoints=id;
   points.append(total);footer.append(points);
  }else{
@@ -112,7 +113,7 @@ function create({id,name,kind='school',region='',office='',facts={},counts={},le
   // Opt-in only: the region feed owns the directory scope and paints the
   // affiliated-school total; other region-card surfaces keep no dead slot.
   if(regionPoints){
-   const points=element('span','feed-game-points','🏆 게임포인트');points.title='소속학교 게임포인트 총합이에요';
+   const points=element('span','feed-game-points');const trophy=element('span','','🏆');trophy.setAttribute('aria-hidden','true');points.append(trophy,doc.createTextNode(' 게임포인트'));points.title='소속학교 게임포인트 총합이에요';
    const total=element('strong','','—');total.dataset.regionGamePoints=id;
    points.append(total);footer.append(points);
   }
@@ -135,7 +136,7 @@ function addDetails(card,label){
  return details;
 }
 function setScopedMean(card,text,ready,explanation){
- const mean=card.querySelector('[data-feed-mean]');
+ const mean=card?.querySelector?.('[data-feed-mean]');if(!mean)return;
  mean.dataset.meanState=ready?'ready':'status';
  mean.querySelector('.beagu-feed-mean-value').textContent=text;
  mean.dataset.feedExplanation=explanation;
@@ -149,7 +150,7 @@ async function hydrate(cards,kind,still=()=>true){
  try{
   const reader=kind==='school'?root.BeaguHomeFeedMeans?.loadSchools:root.BeaguHomeFeedMeans?.loadRegions;
   if(!reader)throw Error('FEED_MEAN_UNAVAILABLE');
-  const values=await reader([...new Set(nodes.map(idOf))]);
+  const values=await reader([...new Set(nodes.map(idOf))]);if(!(values instanceof Map))throw Error('FEED_MEAN_UNAVAILABLE');
   for(const card of nodes)if(still()&&card.isConnected&&paintJobs.get(card)===job)updateMean(card,values.get(idOf(card))||{status:'error'});
  }catch{for(const card of nodes)if(still()&&card.isConnected&&paintJobs.get(card)===job)updateMean(card,{status:'error'});}
 }

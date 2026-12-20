@@ -4,6 +4,9 @@
 'use strict';
 const SCHOOL_PROVINCES='서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' ');
 const valid=(v,max=100000)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=max;
+// Shared by the school pretty-name shelf and the region pretty-name shelf
+// so both selections always use the identical published word list.
+const PRETTY_NAME_WORDS=['무지개','은하수','별빛','달빛','솔빛','한빛','새빛','온빛','해솔','청솔','하늘숲','숲속','숲노을','구름산','노을','윤슬','물향기','글꽃','누리','마루','아람','다솜','라온','하람','도담','가온','나래','미르','아라','한울','다온','이음','모아','한마음','푸른','고운','새봄','새론','새솔','한들','버들'];
 const LIKED_KEY='beagu-liked-schools-v1';
 // Personal heart ids live only in this browser; they are never sent to a
 // server or linked to a survey response through this module.
@@ -146,7 +149,6 @@ function schoolTopics(args,core){
 // 10,20,25,35,50,52,54,56,58,60,64,66,68,70,90,110,140+province rows);
 // honorTopics orders verified 45/65/85 (beagu-honor-core-v12310.js),
 // so 69/72/74 do not collide.
-const PRETTY_NAME_WORDS=['무지개','은하수','별빛','달빛','솔빛','한빛','새빛','온빛','해솔','청솔','하늘숲','숲속','숲노을','구름산','노을','윤슬','물향기','글꽃','누리','마루','아람','다솜','라온','하람','도담','가온','나래','미르','아라','한울','다온','이음','모아','한마음','푸른','고운','새봄','새론','새솔','한들','버들'];
 addRanked('school-pretty-name',69,'이름이 예쁜 학교',
  '무지개·윤슬·다솜·라온처럼 순우리말과 자연 어휘가 들어간 교명을 모았어요. 공개 학교명부에서 이름만 보고 골랐고, 학교의 좋고 나쁨과는 관계없어요.',
  ordered.filter(r=>PRETTY_NAME_WORDS.some(w=>r.name.includes(w))));
@@ -206,6 +208,115 @@ function regionTopics(args,core,similar){
  const sizeMix=characteristic('student_count',100000);
  const teacherMix=characteristic('second_grade_teacher_ratio',100);
  const eligibility='유효 학교 10개교 이상이고 관할 학교의 80% 이상 자료가 있는 교육지원청만 비교했어요.';
+ const pct=v=>(Math.round(v*10)/10).toLocaleString('ko-KR');
+ const offices=all.filter(r=>r.kind==='office');
+ // Directory schools grouped by office profile. The region caller passes
+ // the canonicalOffice-merged directory that profiles were built from, so
+ // (region,office) groups align with office profile ids. Schools without
+ // an office profile (세종, 재외한국학교 등) join no office shelf and are
+ // never guessed into one.
+ const byOffice=new Map();
+ if(directory instanceof Map)for(const s of directory.values()){
+  if(!s||!SCHOOL_PROVINCES.includes(s.region)||!s.office)continue;
+  const profile=profiles.get(core.regionKey(s.region,s.office));
+  if(!profile||profile.kind!=='office')continue;
+  if(!byOffice.has(profile.id))byOffice.set(profile.id,{profile,schools:[]});
+  byOffice.get(profile.id).schools.push(s);
+ }
+ const grouped=[...byOffice.values()].filter(g=>g.schools.length>=10);
+ // Participation shelves (참여가 이어지는 지역·새싹 학교가 많은 지역).
+ // Public participation presence only, from the same complete projection
+ // the school sprout shelf uses: args.honors.byId when the caller passes
+ // it, else the already-loaded BeaguHonorUI.publicParticipation accessor
+ // (index.html loads the honor scripts before this module plans). The
+ // projection must be complete for every grouped school -- an incomplete
+ // or malformed record omits both shelves entirely (fail-closed, same
+ // rule as cumulativeCoverage in region-personal-feed), because excluding
+ // unknown schools would silently change the denominator. Denominator is
+ // the office's current public directory count; per-year rosters are not
+ // loaded, so no per-year rate is shown. Shares are school counts, never
+ // unique respondents, and neither direction is a regional evaluation.
+ const participationOf=typeof args.participation==='function'?args.participation
+  :args.honors?.byId instanceof Map?id=>args.honors.byId.get(id)
+  :typeof root?.BeaguHonorUI?.publicParticipation==='function'?id=>root.BeaguHonorUI.publicParticipation(id)
+  :null;
+ let participation=null;
+ const domestic=directory instanceof Map
+  ?[...directory.values()].filter(s=>s&&SCHOOL_PROVINCES.includes(s.region)):[];
+ if(participationOf&&grouped.length&&domestic.length){
+  let total=0,continuingTotal=0,sproutTotal=0,complete=true;
+  const yearsById=new Map();
+  for(const s of domestic){
+   const p=participationOf(s.id);
+   if(!p||p.complete!==true||!Array.isArray(p.years)||new Set(p.years).size!==p.years.length
+     ||p.years.some(y=>!Number.isInteger(y)||y<2023||y>2026)
+     ||(p.count!==undefined&&p.count!==p.years.length)){complete=false;break;}
+   yearsById.set(s.id,p.years.length);total++;
+   if(p.years.length>=2)continuingTotal++;
+   if(p.years.length===0)sproutTotal++;
+  }
+  if(complete&&total>0){
+   const perOffice=grouped.map(g=>({profile:g.profile,n:g.schools.length,
+    continuing:g.schools.filter(s=>yearsById.get(s.id)>=2).length,
+    sprout:g.schools.filter(s=>yearsById.get(s.id)===0).length}));
+   if(perOffice.length>=4)participation={total,continuingTotal,sproutTotal,perOffice};
+  }
+ }
+ // Student/teacher ratio shelf. Per-school basics are not passed to this
+ // planner (BeaguPublicSchoolBasics2026.index() is async and has no sync
+ // accessor), so a median of school ratios cannot be computed here; the
+ // shelf uses the ratio of the two school averages already aggregated in
+ // profiles.facts and says so in its copy. Both facts must independently
+ // meet the v53 eligibility rule; missing values are excluded, never zero.
+ const ratioOf=r=>{
+  const students=r.facts?.student_count,teachers=r.facts?.teacher_total;
+  const ok=f=>valid(f?.value,100000)&&Number.isInteger(f.n)&&f.n>=10&&Number.isInteger(r.count)&&r.count>0&&f.n/r.count>=.8;
+  return ok(students)&&ok(teachers)&&teachers.value>0?students.value/teachers.value:null;
+ };
+ const ratioReference=offices.reduce((a,r)=>{
+  const students=r.facts?.student_count,teachers=r.facts?.teacher_total;
+  if(valid(students?.value,100000)&&Number.isInteger(students.n)&&students.n>0){a.studentSum+=students.value*students.n;a.studentN+=students.n;}
+  if(valid(teachers?.value,10000)&&Number.isInteger(teachers.n)&&teachers.n>0){a.teacherSum+=teachers.value*teachers.n;a.teacherN+=teachers.n;}
+  return a;
+ },{studentSum:0,studentN:0,teacherSum:0,teacherN:0});
+ const ratioMean=ratioReference.studentN&&ratioReference.teacherN
+  ?(ratioReference.studentSum/ratioReference.studentN)/(ratioReference.teacherSum/ratioReference.teacherN):null;
+ const ratioEntries=ratioMean===null?[]:offices
+  .map(r=>({r,v:ratioOf(r)})).filter(x=>x.v!==null)
+  .sort((a,b)=>Math.abs(b.v-ratioMean)-Math.abs(a.v-ratioMean)||a.r.id.localeCompare(b.r.id))
+  .map(x=>x.r);
+ // Establishment-mix shelf (설립유형이 섞인 지역) and pretty-name region
+ // shelf (이름이 예쁜 학교가 모인 지역): public directory only, counted
+ // at plan time from the grouped schools so copy cannot drift. Unknown
+ // establishment is excluded from the denominator, never guessed.
+ const establishment={공립:0,사립:0,국립:0};
+ let prettyTotal=0;
+ const prettyByProvince=new Map(),mixEntries=[],prettyEntries=[];
+ for(const s of domestic){
+  if(s.establishment in establishment)establishment[s.establishment]++;
+  if(typeof s.name==='string'&&PRETTY_NAME_WORDS.some(w=>s.name.includes(w))){
+   prettyTotal++;prettyByProvince.set(s.region,(prettyByProvince.get(s.region)||0)+1);
+  }
+ }
+ for(const g of grouped){
+  const counts={공립:0,사립:0,국립:0};let pretty=0;
+  for(const s of g.schools){
+   if(s.establishment in counts)counts[s.establishment]++;
+   if(typeof s.name==='string'&&PRETTY_NAME_WORDS.some(w=>s.name.includes(w)))pretty++;
+  }
+  const known=counts.공립+counts.사립+counts.국립,nonPublic=counts.사립+counts.국립;
+  if(known>=10&&counts.공립>=1&&nonPublic>=1)
+   mixEntries.push({profile:g.profile,share:nonPublic/known*100,nonPublic});
+  if(pretty>=1)prettyEntries.push({profile:g.profile,pretty,share:pretty/g.schools.length*100});
+ }
+ mixEntries.sort((a,b)=>b.share-a.share||b.nonPublic-a.nonPublic||a.profile.id.localeCompare(b.profile.id));
+ prettyEntries.sort((a,b)=>b.pretty-a.pretty||b.share-a.share||a.profile.id.localeCompare(b.profile.id));
+ // "모인" means at least two pretty-name schools; if fewer than four
+ // offices qualify, fall back to one or more so the shelf does not
+ // silently vanish on a directory regeneration.
+ const prettyClustered=prettyEntries.filter(x=>x.pretty>=2);
+ const prettyShown=prettyClustered.length>=4?prettyClustered:prettyEntries;
+ const prettyTopProvince=[...prettyByProvince].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko'))[0];
  const rows=[
   {id:'region-interest',order:30,title:anchor?'눈여겨볼 지역':'교육지원청 둘러보기',description:anchor?'최근 살펴본 시도의 '+(kind==='office'?'교육지원청':'지역')+'부터 이어서 살펴보세요.':'전국의 교육지원청과 관할 학교를 살펴보세요.',entries:interested},
   {id:'region-similar',order:40,title:peers.length?'닮은 지역 둘러보기':'지역의 특징 살펴보기',description:level<1?'규모·배구지수로 닮은 지역 추천은 Lv.1 인증 후 제공돼요.':peers.length?'같은 지역 단위의 비교 가능한 공개 자료를 바탕으로 닮은 곳을 모았어요.':anchor?'비교 가능한 자료가 충분하지 않아 같은 단위의 지역을 보여드려요.':'지역을 둘러보면 같은 단위의 닮은 지역을 추천해요.',entries:peers.length?peers:pool},
@@ -213,13 +324,36 @@ function regionTopics(args,core,similar){
   {id:'region-offices',order:80,title:'다른 교육지원청도 궁금하신가요?',description:'앞에서 만나지 않은 교육지원청을 계속 둘러보세요.',entries:all.filter(r=>r.kind==='office')},
   {id:'region-national',order:100,title:'대한민국 전체 살펴보기',description:'전국의 공개 자료를 함께 살펴보세요.',entries:all.filter(r=>r.kind==='national')}
  ];
- if(sizeMix)rows.splice(2,0,{id:'region-size-mix',order:47,title:'학교 규모가 다른 지역',
+ // New shelf orders avoid every known school/honor order in 'all' mode
+ // (school 10,20,25,35,50,52,54,56,58,60,64,66,68,69,70,72,74,90,110,
+ // 140+; honor 45,65,85; region 30,40,47,57,60,80,100): 42,44,48,62,76.
+ if(participation){
+  const byShare=key=>[...participation.perOffice]
+   .sort((a,b)=>b[key]/b.n-a[key]/a.n||b[key]-a[key]||a.profile.id.localeCompare(b.profile.id))
+   .map(x=>x.profile);
+  rows.push({id:'region-participation-continuing',order:42,title:'참여가 이어지는 지역',
+   description:'2023~2026년 공개 확인된 참여 기록에서 2개 연도 이상 기록이 있는 학교의 비중이 높은 교육지원청부터 모았어요. 전국 비중은 '+pct(participation.continuingTotal/participation.total*100)+'%이고, 분모는 각 교육지원청의 현재 공개 학교명부 학교 수예요(관할 10개교 이상만 비교). 고유 응답자 수가 아니며, 자발적 참여 기록이라 지역의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.',
+   entries:byShare('continuing')});
+  rows.push({id:'region-sprout',order:44,title:'새싹 학교가 많은 지역',
+   description:'공개 확인된 참여 기록이 아직 없는 새싹 학교의 비중이 높은 교육지원청부터 모았어요. 전국 비중은 '+pct(participation.sproutTotal/participation.total*100)+'%이고, 분모는 각 교육지원청의 현재 공개 학교명부 학교 수예요(관할 10개교 이상만 비교). 우리 학교의 이야기를 시작할 곳을 찾는 안내이며, 기록이 없다는 것이 지역의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.',
+   entries:byShare('sprout')});
+ }
+ if(sizeMix)rows.push({id:'region-size-mix',order:47,title:'학교 규모가 다른 지역',
   description:'2026년 학교알리미 공시 기준 학교당 평균 학생 수가 전국 학교평균('+Math.round(sizeMix.mean).toLocaleString('ko-KR')+'명)과 차이가 큰 교육지원청부터 모았어요. '+eligibility+' 규모는 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.',
   entries:sizeMix.entries});
- if(teacherMix)rows.splice(sizeMix?3:2,0,{id:'region-teacher-mix',order:57,title:'교원 구성이 다른 지역',
+ if(ratioEntries.length>=4)rows.push({id:'region-student-teacher-ratio',order:48,title:'학생·교원 비율로 보는 지역',
+  description:'2026년 학교알리미 공시 기준 학교당 평균 학생 수를 학교당 평균 교원 수로 나눈 값이 전국 학교평균 기준('+pct(ratioMean)+'명)과 차이가 큰 교육지원청부터 모았어요. 분모는 교원 수이며, 학급당 학생 수나 학교별 비율의 중앙값이 아니에요. '+eligibility+' 비율은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.',
+  entries:ratioEntries});
+ if(teacherMix)rows.push({id:'region-teacher-mix',order:57,title:'교원 구성이 다른 지역',
   description:'2026년 학교알리미 공시 기준 2급 정교사 비율의 학교평균이 전국 학교평균('+(Math.round(teacherMix.mean*10)/10).toLocaleString('ko-KR')+'%)과 차이가 큰 교육지원청부터 모았어요. 각 학교 비율의 분모는 전체 교원 수이고, 학교평균이라 전체 교원을 합산한 비율과는 달라요. '+eligibility+' 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',
   entries:teacherMix.entries});
- return rows;
+ if(mixEntries.length>=4)rows.push({id:'region-establishment-mix',order:62,title:'설립유형이 섞인 지역',
+  description:'공개 학교명부에서 공립과 사립·국립 학교가 함께 있는 교육지원청을 사립·국립 비중이 높은 순서로 모았어요. 분모는 설립구분이 확인된 학교 수이고(관할 10개교 이상만 비교), 전국 구성은 공립 '+establishment.공립.toLocaleString('ko-KR')+'개교·사립 '+establishment.사립.toLocaleString('ko-KR')+'개교·국립 '+establishment.국립.toLocaleString('ko-KR')+'개교예요. 설립유형은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않으며, 설립구분이 확인되지 않은 학교는 제외했어요.',
+  entries:mixEntries.map(x=>x.profile)});
+ if(prettyShown.length>=4&&prettyTotal>0)rows.push({id:'region-pretty-name',order:76,title:'이름이 예쁜 학교가 모인 지역',
+  description:'무지개·윤슬·다솜·라온처럼 순우리말과 자연 어휘가 들어간 교명이 '+(prettyClustered.length>=4?'2개교 이상 있는':'있는')+' 교육지원청을 많은 순서로 모았어요. 국내 공개 학교명부에서 이름만 보고 고른 학교는 '+prettyTotal.toLocaleString('ko-KR')+'개교이고, 그중 '+prettyTopProvince[0]+'에 '+prettyTopProvince[1].toLocaleString('ko-KR')+'개교가 있어요. 분모는 각 교육지원청의 관할 학교 수이고(관할 10개교 이상만 비교), 이름 기준이라 학교의 좋고 나쁨이나 전보 선호와는 관계없어요.',
+  entries:prettyShown.map(x=>x.profile)});
+ return rows.sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
 }
 function topicSources(mode){return mode==='all'?['school','region']:mode==='school'||mode==='region'?[mode]:[];}
 const planners={schoolTopics,regionTopics,topicSources,likedStorageKey:LIKED_KEY,storedLikedIds};

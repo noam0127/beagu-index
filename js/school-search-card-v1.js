@@ -73,6 +73,7 @@
   views.dataset.schoolViewCount='';
   views.dataset.schoolId=String(school.school_id);
   views.title='검색 + 상세조회 · 각각 하루 1회';
+  views.setAttribute('role','img');
   views.setAttribute('aria-label','검색 및 상세조회 합계 확인 중');
   const eye=el('span','school-view-eye');
   eye.setAttribute('aria-hidden','true');
@@ -101,6 +102,16 @@
   if(status==='NO_PUBLISHED_VALUE')return STATES.MISSING;
   if(status==='VERIFIED_LEGACY_RESTORATION'||status==='EXISTING_PUBLIC_VALUE_PRESERVED')return STATES.MISSING;
   return failed?STATES.ERROR:STATES.MISSING;
+ }
+ // Keep the lock glyph visual-only: assistive tech hears the tier, not "lock".
+ function lockedValue(cls,text,label){
+  const n=el('strong',cls,text);
+  n.setAttribute('role','img');n.setAttribute('aria-label',label);
+  return n;
+ }
+ function labelScore(score){
+  if(score.textContent.startsWith('🔒')){score.setAttribute('role','img');score.setAttribute('aria-label',score.textContent.replace('🔒','잠금 ·'));}
+  return score;
  }
  function labelFor(state,is2026=false){
   if(is2026&&state===STATES.REVIEW)return '자료 미반영';
@@ -155,12 +166,12 @@
   const heading=el('h3','percentile-heading',title);
   heading.title='2023~2026년 중 백분위가 있는 연도만 평균합니다. 0%도 포함합니다.';
   host.append(heading);
-  const score=el('strong','glory-score',value===null?(blocked?labelFor(state):hasRecords?'백분위 없음':'자료 없음'):value.toFixed(1)+'%');
+  const score=labelScore(el('strong','glory-score',value===null?(blocked?labelFor(state):hasRecords?'백분위 없음':'자료 없음'):value.toFixed(1)+'%'));
   score.dataset.cardScoreState=value===null?'status':'value';score.dataset.cardScoreKind='average';row.append(score);
   const track=el('div','glory-track');
   if(value!==null){
    const fill=el('span','glory-fill');track.setAttribute('role','progressbar');track.setAttribute('aria-label',title);
-   track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(value));
+   track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(value));track.setAttribute('aria-valuetext',value.toFixed(1)+'%');
    fill.style.width=value+'%';track.append(fill);
   }else{track.classList.add('glory-track-missing');track.setAttribute('aria-hidden','true');}
   row.append(track);host.append(row);
@@ -182,7 +193,7 @@
  }
  function percentiles({schoolId='',publicValues=[],statuses=[],publicError=false,publicLoading=false,value2026=null,
    status2026='unpublished',locked=false,viewerTier=null,recordedYears=[],meanOnly=false}={}){
-  const section=el('section','percentile-panel glory-percentile');
+  const section=el('section','percentile-panel glory-percentile');section.setAttribute('role','group');
   const recorded=new Set((Array.isArray(recordedYears)?recordedYears:[]).map(String).filter(y=>/^(2023|2024|2025)$/.test(y)));
   const historicalLabel=(year,index)=>publicError?labelFor(STATES.ERROR):publicLoading?labelFor(STATES.LOADING):recorded.has(String(year))?'조사 기록 있음':labelFor(publicState(statuses[index],false));
   const authorized=!locked&&[1,2].includes(viewerTier);
@@ -211,7 +222,7 @@
       fill.style.width=value+'%';
       track.setAttribute('role','progressbar');
       track.setAttribute('aria-label',year+'년 배구지수 백분위');
-      track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(value));
+      track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(value));track.setAttribute('aria-valuetext',value.toFixed(1)+'%');
       track.append(fill);
      }else{track.classList.add('glory-track-missing');track.setAttribute('aria-hidden','true');}
      row.append(track);
@@ -232,13 +243,13 @@
   section.setAttribute('aria-label',year+' 배구지수 백분위');
   section.append(el('h3','percentile-heading',year+' 배구지수'));
   const row=el('div','glory-score-row');
-  const score=el('strong','glory-score',value===null?historicalLabel(year,fallback):value.toFixed(1)+'%');
+  const score=labelScore(el('strong','glory-score',value===null?historicalLabel(year,fallback):value.toFixed(1)+'%'));
   score.dataset.cardScoreState=value===null?'status':'value';score.dataset.cardScoreKind='current';row.append(score);
   if(value!==null){
    const track=el('div','glory-track'),fill=el('span','glory-fill');
    track.setAttribute('role','progressbar');track.setAttribute('aria-label','배구지수 백분위');
    track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');
-   track.setAttribute('aria-valuenow',String(value));fill.style.width=value+'%';
+   track.setAttribute('aria-valuenow',String(value));track.setAttribute('aria-valuetext',value.toFixed(1)+'%');fill.style.width=value+'%';
    track.append(fill);row.append(track);
   }
   section.append(row);
@@ -294,19 +305,19 @@
  function prependSchoolContext(facts,school,level){
   const price=el('div',level===2?'glory-fact':'glory-fact glory-price-locked');
   if(level===2)price.dataset.factKey='housing_price_won';
-  price.append(el('span','glory-fact-label','행정동 공시가격'),el('strong','glory-fact-value',level===2?formatHousingPrice(school.housing_price_won):'🔒 Lv.2+'));
+  price.append(el('span','glory-fact-label','행정동 공시가격'),level===2?el('strong','glory-fact-value',formatHousingPrice(school.housing_price_won)):lockedValue('glory-fact-value','🔒 Lv.2+','행정동 공시가격 · 레벨 2 인증 후 열람'));
   const section=addSchoolContext(level);
   facts.append(price,section);
  }
  function addSchoolContext(level){
-  const section=el('section','glory-context');section.setAttribute('aria-label','승진 가산점 및 2023년 조사 참고');
+  const section=el('section','glory-context');section.setAttribute('role','group');section.setAttribute('aria-label','승진 가산점 및 2023년 조사 참고');
   const promotion=el('div','glory-fact glory-context-row beagu-promotion-meta');
   promotion.append(el('span','glory-fact-label glory-context-label','승진 가산점'));
   const participation=el('div','glory-fact glory-context-row');participation.dataset.beaguSeptemberParticipation='1';
   participation.append(el('span','glory-fact-label glory-context-label','0904 참여율'));
   if(level!==2){
-   promotion.append(el('strong','glory-fact-value glory-context-value','🔒 Lv.2+'));
-   participation.append(el('strong','glory-fact-value glory-context-value','🔒 Lv.2+'));
+   promotion.append(lockedValue('glory-fact-value glory-context-value','🔒 Lv.2+','승진 가산점 · 레벨 2 인증 후 열람'));
+   participation.append(lockedValue('glory-fact-value glory-context-value','🔒 Lv.2+','0904 참여율 · 레벨 2 인증 후 열람'));
   }else{
    const tags=el('div','glory-context-tags');
    promotion.append(tags);
@@ -376,7 +387,7 @@
   const mbti=el('div',compactFacts?'glory-fact glory-mbti-slot':'glory-mbti-slot');
   const badge=el('div','beagu-mbti-badge');
   badge.append(el('span','beagu-mbti-label',compactFacts?'학교 MBTI':'학교 MBTI(응답 유형)'));
-  const mbtiValue=el(level===2||compactFacts?'strong':'button','beagu-mbti-text',level===2?'확인 중':'🔒 Lv.2');
+  const mbtiValue=level!==2&&compactFacts?lockedValue('beagu-mbti-text','🔒 Lv.2','학교 MBTI · 레벨 2 인증 후 열람'):el(level===2||compactFacts?'strong':'button','beagu-mbti-text',level===2?'확인 중':'🔒 Lv.2');
   if(level!==2&&!compactFacts){mbtiValue.type='button';mbtiValue.setAttribute('aria-label','학교 MBTI · Lv.2 인증 후 열람');mbtiValue.addEventListener('click',event=>{event.stopPropagation();window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:2}}));});}
   badge.append(mbtiValue);
   mbti.append(badge);
@@ -391,7 +402,7 @@
    open.classList.add('glory-detail-trigger');
    open.setAttribute('aria-expanded','false');
    open.setAttribute('aria-label','Lv.'+level+' 연도별 상세 기록 보기');
-   detail=el('section','school-detail');
+   detail=el('section','school-detail');detail.setAttribute('role','group');
    detail.id='beagu-school-detail-'+level+'-'+String(school.school_id);
    detail.hidden=true;
    detail.setAttribute('aria-label',String(school.school_name||'학교')+' 상세정보');
@@ -421,7 +432,7 @@
   const known=Number.isSafeInteger(school.game_points)&&school.game_points>=0;
   const amount=el('strong','glory-points-value',known?school.game_points.toLocaleString('ko-KR')+' P':ranked?'자료 없음':'—');
   if(!ranked)amount.dataset.schoolGamePoints=String(school.school_id);
-  points.append(el('span','glory-points-label','🏆 게임포인트'),amount,experience);
+  const pointsLabel=el('span','glory-points-label');const trophy=el('span','','🏆');trophy.setAttribute('aria-hidden','true');pointsLabel.append(trophy,document.createTextNode(' 게임포인트'));points.append(pointsLabel,amount,experience);
   card.append(points);
   updateRecordedYears(card,[]);
   if(detail)card.append(detail);
