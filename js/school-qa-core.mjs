@@ -35,6 +35,9 @@ export const ALLOWED_INTENTS = Object.freeze(["list", "ratio"]);
 // 개별 학교 질문 — school_item(설문 문항 대표값, Lv.1+) · school_info(공개 기본정보, 전 레벨).
 // 두 의도는 지역 집계(aggregateSchools)가 아니라 Edge의 학교 이름 조회 경로로 간다.
 export const SCHOOL_INTENTS = Object.freeze(["school_item", "school_info"]);
+// 지역 초등학교 명부 질문 — 공개 명부(public.schools)의 운영 중인 초등학교 수와
+// 예시 학교명을 돌려준다. 설문 통계가 아니라 이미 공개된 학교 기본 명부라 전 레벨에 열린다.
+export const REGION_SCHOOLS_INTENT = "region_schools";
 export const SCHOOL_PUBLIC_COLUMNS =
   "school_id,school_name,sido_standard,support_office,education_office,address,establishment";
 export const SCHOOL_LOOKUP_FILTERS = Object.freeze({ status: "운영", schoolKind: "초등학교" });
@@ -110,6 +113,14 @@ export const DEFAULT_QUESTION_CATALOG = Object.freeze([
 const RATIO_KEYWORDS = ["비율", "퍼센트", "비중", "%", "몇 %", "몇%"];
 const LIST_KEYWORDS = ["목록", "리스트", "명단", "어느 학교", "어떤 학교", "학교 알려", "학교들 알려"];
 
+// 문항 키워드 없이 지역의 초등학교 자체를 묻는 질문("강원도의 학교들",
+// "부산 연제구 초등학교 알려줘", "서울 초등학교 몇 개야?")을 지역 명부 의도로 잡는다.
+export const REGION_SCHOOL_KEYWORDS = Object.freeze([
+  "학교들", "초등학교", "초교", "학교 목록", "학교목록", "학교 리스트", "학교 명단", "학교명단",
+  "학교 알려", "학교를 알려", "학교 좀", "학교 수", "학교 개수", "학교 몇", "학교가 몇",
+  "어떤 학교", "어느 학교", "학교 소개", "학교 정보", "학교 있", "학교가 있",
+]);
+
 // ---------------------------------------------------------------------------
 // 공통 유틸
 // ---------------------------------------------------------------------------
@@ -171,13 +182,13 @@ export function sidoStandardFromName(name) {
 }
 
 // -------------------------------------------------------------------------------
-// 1-a. 개별 학교 이름 추출 — "명주초", "명주초등학교", "강원 명주초"
+// 1-a. 개별 학교 이름 추출 — "해강초", "해강초등학교", "강원 해강초"
 // -------------------------------------------------------------------------------
 //
 // 학교 이름은 "…초" 또는 "…초등학교"로 끝나고, 뒤에는 공백·구두점·조사가
 // 온다. "초등학교"·"초등"·"초교" 같은 일반 명사와 한 글자 "초"(예: "매초")는
 // 학교 이름으로 보지 않는다. 왼쪽에 한글·숫자가 붙어 있으면 다른 낱말의
-// 일부로 보고 건너뛴다(예: "부산명주초").
+// 일부로 보고 건너뛴다(예: "부산해강초").
 const SCHOOL_NAME_RE = /([가-힣0-9]{1,15}(?:초등학교|초))(?=\s|에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|,|\.|\?|!|$)/gu;
 const GENERIC_SCHOOL_WORDS = new Set(["초등학교", "초등", "초교", "초"]);
 
@@ -220,7 +231,7 @@ export const SCHOOL_INFO_KEYWORDS = Object.freeze([
   "지역", "찾아", "대해", "뭐야", "무엇",
 ]);
 
-// 학교 이름 말고는 묻는 것이 없을 때("명주초", "명주초에") 기본정보 질문으로 보고,
+// 학교 이름 말고는 묻는 것이 없을 때("해강초", "해강초에") 기본정보 질문으로 보고,
 // 키워드가 하나라도 있으면 기본정보 질문으로 본다.
 function hasSchoolInfoIntent(haystack, schoolQuery) {
   if (SCHOOL_INFO_KEYWORDS.some((k) => haystack.includes(normalizeText(k)))) return true;
@@ -278,7 +289,7 @@ export function matchRuleQuery(text, options = {}) {
   const sido = matchedSido[0] ?? null;
 
   // 개별 학교 이름이 있으면 학교 질문을 먼저 본다. 학교 이름만으로 학교를 찾으므로
-  // 시도는 없어도 된다("명주초 친목회 있어?", "명주초 어디 있어?").
+  // 시도는 없어도 된다("해강초 친목회 있어?", "해강초 어디 있어?").
   const school = extractSchoolQuery(raw);
   if (school.reason === "school_ambiguous") return { ok: false, reason: "school_ambiguous" };
   if (school.ok) {
@@ -368,7 +379,25 @@ export function matchRuleQuery(text, options = {}) {
   const matchedQuestions = catalog.filter((q) =>
     (q.keywords ?? []).some((k) => haystack.includes(normalizeText(k))),
   );
-  if (matchedQuestions.length === 0) return { ok: false, reason: "question_missing" };
+  if (matchedQuestions.length === 0) {
+    // 문항 키워드가 없어도 지역의 초등학교 명부를 묻는 질문이면 규칙으로 답한다.
+    // (문항 키워드가 하나라도 잡힌 집계 질문은 가로채지 않는다.)
+    if (REGION_SCHOOL_KEYWORDS.some((k) => haystack.includes(normalizeText(k)))) {
+      return {
+        ok: true,
+        source: "rule",
+        query: {
+          intent: REGION_SCHOOLS_INTENT,
+          sido: sido.name,
+          sigungu,
+          questionKey: null,
+          year: null,
+          value: null,
+        },
+      };
+    }
+    return { ok: false, reason: "question_missing" };
+  }
   if (matchedQuestions.length > 1) return { ok: false, reason: "question_ambiguous" };
   const question = matchedQuestions[0];
 
@@ -539,6 +568,39 @@ export function validateAiQuery(input, options = {}) {
         value: null,
         schoolQuery: normalizedSchoolQuery,
       },
+    };
+  }
+
+  // 지역 초등학교 명부 질문 — 시도(또는 시군구) 중 하나는 있어야 한다.
+  // 문항·연도·값·개별 학교 이름은 붙이지 않는다(명부는 통계 문항 질의가 아니다).
+  if (intent === REGION_SCHOOLS_INTENT) {
+    const sidoNames = new Set(regions.map((r) => r.name));
+    let regionSido = null;
+    if (sido !== null) {
+      if (typeof sido !== "string" || !sidoNames.has(sido)) return clarify("sido_not_allowed");
+      regionSido = sido;
+    }
+    if (sigungu !== null) {
+      if (typeof sigungu !== "string" || !/^[가-힣]{1,10}(시|군|구)$/u.test(sigungu)) {
+        return clarify("sigungu_invalid");
+      }
+      if (regionSido !== null) {
+        const region = regions.find((r) => r.name === regionSido);
+        if (region && Array.isArray(region.sigungu) && region.sigungu.length > 0 &&
+            !region.sigungu.some((sg) => sg.name === sigungu)) {
+          return clarify("sigungu_not_in_sido");
+        }
+      }
+    }
+    if (regionSido === null && sigungu === null) return clarify("region_missing");
+    if (questionKey !== null) return clarify("unexpected_key");
+    if (value !== null) return clarify("value_invalid");
+    if (year !== null) return clarify("unexpected_key");
+    if (schoolQuery !== null) return clarify("unexpected_key");
+    return {
+      ok: true,
+      source: "ai",
+      query: { intent, sido: regionSido, sigungu, questionKey: null, year: null, value: null },
     };
   }
 

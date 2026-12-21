@@ -181,7 +181,18 @@ type QaSchoolQuery = {
   schoolQuery: string;
 };
 
-type QaAnyQuery = QaQuery | QaSchoolQuery;
+type QaAnyQuery = QaQuery | QaSchoolQuery | QaRegionSchoolsQuery;
+
+// 지역 초등학교 명부 질문 — "강원도의 학교들", "부산 연제구 초등학교 알려줘".
+// 공개 명부(public.schools)의 운영 초등학교 수와 예시만 돌려준다(전 레벨).
+type QaRegionSchoolsQuery = {
+  intent: "region_schools";
+  sido: string | null;
+  sigungu: string | null;
+  questionKey: null;
+  year: null;
+  value: null;
+};
 
 /* ------------------------------------------------------------------ *
  * 응답 도우미
@@ -369,6 +380,35 @@ async function verifyAdmin(req: Request): Promise<AdminCheck> {
   }
 
   return { ok: true, user: { id: userId, token }, role: account.role };
+}
+
+/**
+ * 로그인한 Supabase Auth 회원 확인 — 관리자 여부와 별개다.
+ * Authorization: Bearer <access_token>이 있으면 Supabase Auth /auth/v1/user로
+ * 사용자를 확인하고 { id, token }을 돌려준다. 로그인하지 않았거나 토큰이
+ * 유효하지 않으면 null.
+ *
+ * 관리자 판정(verifyAdmin: 허용목록 + MFA + 활성 세션)과 분리되어 있어
+ * 로그인한 회원이면 누구나 자기 대화 기록을 쓰고, 질문 답변(ask)의
+ * 대화 저장에도 같은 확인을 쓴다. 로그인 확인 실패는 답변 자체를 막지 않는다.
+ */
+async function verifyAuthUser(req: Request): Promise<AuthUser | null> {
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const match = /^Bearer ([A-Za-z0-9._-]+)$/.exec(authHeader);
+  if (!match || !SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": authHeader },
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    const user = await res.json();
+    const id = typeof user?.id === "string" ? user.id : "";
+    if (!id) return null;
+    return { id, token: match[1] };
+  } catch {
+    return null;
+  }
 }
 
 /* ------------------------------------------------------------------ *
@@ -740,10 +780,12 @@ function buildInterpretationPrompt(question: string, catalog: CatalogItem[] = QU
   const system = [
     "너는 학교정보 Q&A의 질문 해석기다. 질문에 직접 답하지 마라.",
     "아래 카탈로그·지역·연도 중에서만 골라 JSON 객체 하나만 출력하라.",
-    '형식: {"intent":"list"|"ratio"|"school_item"|"school_info","sido":"시도 정식명 또는 null","sigungu":null,"questionKey":"카탈로그 key 또는 null","year":숫자 또는 null,"value":null,"schoolQuery":null}',
+    '형식: {"intent":"list"|"ratio"|"school_item"|"school_info"|"region_schools","sido":"시도 정식명 또는 null","sigungu":null,"questionKey":"카탈로그 key 또는 null","year":숫자 또는 null,"value":null,"schoolQuery":null}',
     "지역 전체의 비율·목록·분포를 묻는 질문(예: 「부산 초등학교들은 토요일에 출근해?」)은 학교 이름이 없으므로 intent를 \"ratio\"(비율) 또는 \"list\"(목록)로 두고 schoolQuery는 null로 적는다.",
-    "질문에 개별 초등학교 이름이 있을 때만 schoolQuery에 그 학교 이름을 그대로 적는다(예: \"명주초\"). 설문 문항을 물으면 intent는 school_item, 위치·주소·교육지원청 같은 기본정보를 물으면 school_info다. 이때 지역이 있으면 sido에 시도 정식명을, 없으면 null을 적는다.",
+    "질문에 개별 초등학교 이름이 있을 때만 schoolQuery에 그 학교 이름을 그대로 적는다(예: \"해강초\"). 설문 문항을 물으면 intent는 school_item, 위치·주소·교육지원청 같은 기본정보를 물으면 school_info다. 이때 지역이 있으면 sido에 시도 정식명을, 없으면 null을 적는다.",
     "학교 이름이 없으면 school_item·school_info를 쓰지 마라. school_item·school_info에서는 schoolQuery를 비워 두지 마라.",
+    "특정 지역의 초등학교 목록·개수·이름을 묻고(예: 「강원도의 학교들」, 「부산 연제구 초등학교 알려줘」) 설문 문항은 묻지 않으면 intent를 \"region_schools\"로 하고 sido에 시도 정식명(알 수 없으면 null), sigungu에 구·군·시(없으면 null)를 적는다. questionKey·year·value·schoolQuery는 null로 둔다.",
+    "「배구지수 순위」「몇 위」「점수」처럼 배구지수가 제공하지 않는 평가·순위·점수를 물으면 지어내지 말고 빈 객체 {}만 출력하라.",
     `오늘은 ${todayKst}(한국시간)이다. 「작년」은 ${lastYear}년, 「재작년」은 ${lastYear - 1}년으로 적는다. 「올해」를 가리키거나 연도 언급이 없으면 year는 null로 둔다.`,
     "문항이나 지역을 특정할 수 없으면 빈 객체 {}만 출력하라. 되묻는 문장은 서버가 고정 문구로 낸다.",
     "숫자·비율·질문에 없는 학교명을 지어내지 마라. 카탈로그에 없는 questionKey를 만들지 마라.",
@@ -791,7 +833,7 @@ async function callWorkersAi(system: string, user: string): Promise<AiProviderRe
   }
 }
 
-async function callGroq(system: string, user: string): Promise<AiProviderResult> {
+async function callGroq(system: string, user: string, json = true): Promise<AiProviderResult> {
   const apiKey = Deno.env.get("GROQ_API_KEY");
   const model = Deno.env.get("GROQ_MODEL");
   if (!apiKey || !model) return { ok: false, code: "not_configured" };
@@ -809,7 +851,7 @@ async function callGroq(system: string, user: string): Promise<AiProviderResult>
           { role: "user", content: user },
         ],
         temperature: 0,
-        response_format: { type: "json_object" },
+        ...(json ? { response_format: { type: "json_object" } } : {}),
       }),
       signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     });
@@ -823,7 +865,7 @@ async function callGroq(system: string, user: string): Promise<AiProviderResult>
   }
 }
 
-async function callGemini(system: string, user: string): Promise<AiProviderResult> {
+async function callGemini(system: string, user: string, json = true): Promise<AiProviderResult> {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   const model = Deno.env.get("GEMINI_MODEL");
   if (!apiKey || !model) return { ok: false, code: "not_configured" };
@@ -840,13 +882,18 @@ async function callGemini(system: string, user: string): Promise<AiProviderResul
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: "user", parts: [{ text: user }] }],
-          generationConfig: {
-            // 질문 해석은 짧은 JSON 객체 하나다. 현재 모델(gemini-3.5-flash-lite)은
-            // 기본 thinking 수준이 MINIMAL이라 별도 thinking 설정 없이 빠르게 답한다.
-            // Gemini 3.x는 temperature와 2.5식 thinkingBudget을 deprecated로 보며,
-            // thinkingBudget은 400 INVALID_ARGUMENT를 낼 수 있어 보내지 않는다.
-            responseMimeType: "application/json",
-          },
+          generationConfig: json
+            ? {
+              // 질문 해석은 짧은 JSON 객체 하나다. 현재 모델(gemini-3.5-flash-lite)은
+              // 기본 thinking 수준이 MINIMAL이라 별도 thinking 설정 없이 빠르게 답한다.
+              // Gemini 3.x는 temperature와 2.5식 thinkingBudget을 deprecated로 보며,
+              // thinkingBudget은 400 INVALID_ARGUMENT를 낼 수 있어 보내지 않는다.
+              responseMimeType: "application/json",
+            }
+            : {
+              // 자연어 안내 문장(assistant_reply)은 JSON 모드 없이 일반 텍스트로 받는다.
+              maxOutputTokens: 512,
+            },
         }),
         signal: AbortSignal.timeout(AI_TIMEOUT_MS),
       },
@@ -874,7 +921,7 @@ async function callGemini(system: string, user: string): Promise<AiProviderResul
 
 const AI_PROVIDERS: Record<
   string,
-  (system: string, user: string) => Promise<AiProviderResult>
+  (system: string, user: string, json?: boolean) => Promise<AiProviderResult>
 > = {
   workers: callWorkersAi,
   groq: callGroq,
@@ -916,6 +963,147 @@ async function interpretWithAi(question: string, catalog: CatalogItem[] = QUESTI
 }
 
 /* ------------------------------------------------------------------ *
+ * 자연어 안내(assistant_reply) — AI가 통계 질의로 해석하지 못했거나
+ * (문항 없음·2026년 미승인·순위/점수처럼 제공하지 않는 질문), 연도·문항이
+ * 맞지 않을 때 고정 문구 대신 친절한 한국어 안내를 AI로 만든다.
+ *
+ * 진실성 경계: 안내 AI는 데이터베이스 값을 받지 않는다. 숫자·비율·순위를
+ * 절대 지어내지 말고, 지금 답할 수 있는 것(2023~2025 공개 승인 문항)과
+ * 질문 예시만 안내하게 한다. 통계값(answer·result)은 여전히 DB/core 계산값만 쓴다.
+ * ------------------------------------------------------------------ */
+
+type AssistantReplyResult =
+  | { ok: true; text: string; provider: string }
+  | { ok: false; failures: string[] };
+
+type AssistantReplyContext = {
+  sido?: string | null;
+  year?: number | null;
+  requestedItem?: string | null;
+  availableYears?: number[];
+};
+
+function buildAssistantPrompt(
+  question: string,
+  catalog: CatalogItem[],
+  context: AssistantReplyContext = {},
+): { system: string; user: string } {
+  const todayKst = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+  const allowedYears = ALLOWED_YEARS.filter((y) => y !== 2026);
+  const labels = catalog.map((item) => item.label);
+  const system = [
+    "너는 배구지수 학교정보 Q&A의 친절한 안내 도우미다. 한국어로 자연스럽고 짧게(2~4문장) 답하라.",
+    "반드시 지킬 규칙:",
+    "- 너는 데이터베이스 값을 받지 않았다. 숫자·비율·순위·점수·통계값을 절대 지어내지 마라.",
+    "- 배구지수는 학교를 점수나 순위로 줄 세우는 서비스가 아니다. 순위·점수·등급을 물으면 제공하지 않는다고 분명히 말하라.",
+    `- 지금 공개 승인되어 답할 수 있는 통계 연도는 ${allowedYears.join(", ")}년뿐이다. 2026년 자료는 아직 공개 승인 전이라 답할 수 없다고 안내하라.`,
+    `- 지금 답할 수 있는 조사 항목은 ${labels.join(", ")}이다.`,
+    "- 질문에 지역이 있으면 그 지역의 공식 시도 이름을 함께 언급하고, 그 지역으로 바로 물어볼 수 있는 질문 예를 1~2개 제안하라.",
+    "- 특정 지역의 초등학교 목록·개수는 「강원 초등학교 알려줘」처럼 물어볼 수 있다고 안내하라.",
+    "- 확실하지 않은 것은 모른다고 말하고, 가능한 질문 예를 2~3개 제시하라.",
+    "- 마크다운 제목·코드블록 없이 평문으로만 답하라.",
+  ].join("\n");
+  const user = JSON.stringify({
+    question,
+    today: todayKst,
+    sido: context.sido ?? null,
+    year: context.year ?? null,
+    requestedItem: context.requestedItem ?? null,
+    availableYears: context.availableYears ?? [],
+    allowedYears,
+    items: labels,
+  });
+  return { system, user };
+}
+
+// JSON 모드가 아닌 텍스트 응답에서 코드 펜스·과한 공백을 거둔다.
+function sanitizeAssistantReply(text: string): string {
+  let out = String(text ?? "").trim();
+  if (out.startsWith("```")) out = out.replace(/^```[a-zA-Z]*\s*/, "").replace(/\s*```$/, "").trim();
+  out = out.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n");
+  return Array.from(out).slice(0, 1000).join("").trim();
+}
+
+async function generateAssistantReply(
+  question: string,
+  catalog: CatalogItem[],
+  context: AssistantReplyContext = {},
+): Promise<AssistantReplyResult> {
+  const order = (Deno.env.get("QA_AI_PROVIDER_ORDER") ?? "workers,groq,gemini")
+    .split(",").map((s) => s.trim()).filter((s) => s in AI_PROVIDERS);
+  const { system, user } = buildAssistantPrompt(question, catalog, context);
+  const failures: string[] = [];
+  for (const name of order) {
+    const result = await AI_PROVIDERS[name](system, user, false);
+    if (!result.ok) {
+      if (result.code !== "not_configured") failures.push(`${name}:${result.code}`);
+      continue;
+    }
+    const text = sanitizeAssistantReply(result.text);
+    if (text) return { ok: true, text, provider: name };
+    failures.push(`${name}:empty_reply`);
+  }
+  return { ok: false, failures };
+}
+
+// 질문 문자열에서 시도 정식명을 경계 검사로 찾는다(안내 문구용, 추측 아님).
+const REGION_BOUNDARY_SUFFIXES = [
+  "에서는", "에서", "으로", "광역시", "특별시", "특별자치시", "특별자치도", "의", "에", "은", "는", "이", "가", "을", "를", "도", "만", "로", "시",
+];
+
+function containsRegionName(text: string, name: string): boolean {
+  const needle = name.toLowerCase();
+  if (!needle) return false;
+  let from = 0;
+  for (;;) {
+    const idx = text.indexOf(needle, from);
+    if (idx === -1) return false;
+    const before = idx === 0 ? "" : text[idx - 1];
+    const after = text.slice(idx + needle.length);
+    const beforeOk = before === "" || !/[가-힣a-z0-9]/u.test(before);
+    const afterOk = after === "" || /^[\s,.?!·/]/u.test(after) ||
+      REGION_BOUNDARY_SUFFIXES.some((s) => after.startsWith(s));
+    if (beforeOk && afterOk) return true;
+    from = idx + 1;
+  }
+}
+
+function detectSidoName(text: string): string | null {
+  const haystack = text.trim().replace(/\s+/g, " ").toLowerCase();
+  for (const region of DEFAULT_SIDO) {
+    const names = [region.name, ...((region as { aliases?: string[] }).aliases ?? [])];
+    if (names.some((n) => containsRegionName(haystack, n))) return region.name;
+  }
+  return null;
+}
+
+// 시도 정식명의 짧은 표기(예: 강원특별자치도 → 강원).
+function regionShortName(sidoName: string | null): string | null {
+  if (!sidoName) return null;
+  const region = DEFAULT_SIDO.find((r) =>
+    r.name === sidoName || ((r as { aliases?: string[] }).aliases ?? []).includes(sidoName)
+  );
+  if (!region) return null;
+  const aliases = [region.name, ...((region as { aliases?: string[] }).aliases ?? [])];
+  return aliases.reduce((shortest, name) => (name.length < shortest.length ? name : shortest), region.name);
+}
+
+// 고정 문구(MESSAGE) 대신 누를 수 있는 다음 질문 예시(지역이 있으면 그 지역으로).
+function suggestedQuestions(sidoName: string | null): string[] {
+  const short = regionShortName(sidoName) ?? "부산";
+  return [
+    `${DEFAULT_YEAR}년 ${short} 토요근무 비율 알려줘`,
+    `${DEFAULT_YEAR}년 ${short} 친목회 비율 알려줘`,
+    `${DEFAULT_YEAR}년 ${short} 수업시수 비율 알려줘`,
+    `${short} 초등학교 알려줘`,
+  ];
+}
+
+const ASSISTANT_CLARIFY_FALLBACK =
+  "지금은 AI가 질문을 이해하지 못했어요. 배구지수는 2023~2025년 공개 승인된 조사 결과를 지역별 비율·목록으로 안내하고 있어요. 아래 예시 질문을 눌러 보세요.";
+
+
+/* ------------------------------------------------------------------ *
  * 공개 집계 조회 + core 집계.
  * RPC(qa_public_school_rows)는 승인된 공개 소스의 학교 단위 행만 돌려준다.
  * 다수결·동률 보류·분모 병기·소표본 차단은 core aggregateSchools가 한다.
@@ -955,29 +1143,9 @@ async function fetchAndAggregate(query: QaQuery, year: number, itemId: string) {
   });
 }
 
-function clarifyResponse(
-  usageFields: Record<string, unknown>,
-  message?: string,
-  catalog: CatalogItem[] = QUESTION_CATALOG,
-  adminDiag = "",
-): Response {
-  logEvent("clarify");
-  return jsonResponse(200, {
-    status: "clarify",
-    // 고정 문구만 낸다. AI 자유 문장은 통과시키지 않는다.
-    // adminDiag는 관리자 호출에만 붙는 실패 이유 코드·모델 출력 요약이다.
-    clarify_question: message ??
-      "어떤 지역·연도의 어떤 항목이 궁금하신가요? 예: 「2025년 부산 토요근무 비율 알려줘」" + adminDiag,
-    clarify_options: catalog.map(
-      (item) => `${DEFAULT_YEAR}년 부산 ${item.label} 비율 알려줘`,
-    ),
-    ...usageFields,
-  });
-}
-
 /* ------------------------------------------------------------------ *
- * 개별 학교 질문 — "명주초 친목회 있어?"(school_item, Lv.1+),
- * "명주초 어디 있어?"(school_info, 전 레벨).
+ * 개별 학교 질문 — "해강초 친목회 있어?"(school_item, Lv.1+),
+ * "해강초 어디 있어?"(school_info, 전 레벨).
  *
  * 학교 이름은 public.schools의 공개 기본 컬럼(SCHOOL_PUBLIC_COLUMNS)으로만
  * 찾는다. 위치·주소·교육지원청·설립구분은 이미 공개된 기본정보이고,
@@ -1132,6 +1300,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     if (!item || !(ALLOWED_YEARS as readonly number[]).includes(year) || !yearItem) {
       const availableYears = item ? ALLOWED_YEARS.filter((y) => item.yearIds[y]) : [];
       await recordQuestion({ ...logBase, year, outcome: "clarify" });
+      await refundIfCharged(input.caller, input.dailyLimit, input.charged, input.usageFields);
       return schoolClarify(
         input,
         availableYears.length > 0
@@ -1164,6 +1333,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
   }
   if (lookup.kind === "none") {
     await recordQuestion({ ...logBase, year: isItem ? year : null, outcome: "clarify" });
+    await refundIfCharged(input.caller, input.dailyLimit, input.charged, input.usageFields);
     return schoolClarify(
       input,
       "해당 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.",
@@ -1177,6 +1347,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
       [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
     );
     await recordQuestion({ ...logBase, year: isItem ? year : null, outcome: "clarify" });
+    await refundIfCharged(input.caller, input.dailyLimit, input.charged, input.usageFields);
     return schoolClarify(
       input,
       "같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: " + list,
@@ -1294,6 +1465,494 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
 }
 
 /* ------------------------------------------------------------------ *
+ * 자연어 안내 응답 — 하드코딩된 되묻기 대신 AI가 만든 친절한 안내.
+ * clarify(답을 못 준 경우)에는 차감한 일일 한도를 환불한다.
+ * ------------------------------------------------------------------ */
+
+async function refundIfCharged(
+  caller: Caller,
+  dailyLimit: number,
+  charged: boolean,
+  usageFields: UsageFields,
+): Promise<void> {
+  if (!charged) return;
+  const refunded = await refundDailyUsage(caller, dailyLimit);
+  if (refunded) {
+    usageFields.remaining = refunded.remaining;
+    usageFields.resets_at = refunded.resets_at;
+  }
+}
+
+type AssistantClarify = {
+  reply: string;
+  options: string[];
+  reply_source: "ai" | "fallback";
+  failures: string[];
+};
+
+async function buildAssistantClarify(input: {
+  question: string;
+  catalog: CatalogItem[];
+  sido: string | null;
+  year?: number | null;
+  requestedItem?: string | null;
+  availableYears?: number[];
+}): Promise<AssistantClarify> {
+  const options = suggestedQuestions(input.sido);
+  const generated = await generateAssistantReply(input.question, input.catalog, {
+    sido: input.sido,
+    year: input.year ?? null,
+    requestedItem: input.requestedItem ?? null,
+    availableYears: input.availableYears ?? [],
+  });
+  if (generated.ok) {
+    return { reply: generated.text, options, reply_source: "ai", failures: [] };
+  }
+  logEvent("assistant_reply_failed");
+  return { reply: ASSISTANT_CLARIFY_FALLBACK, options, reply_source: "fallback", failures: generated.failures };
+}
+
+async function naturalClarifyResponse(input: {
+  question: string;
+  catalog: CatalogItem[];
+  sido: string | null;
+  year?: number | null;
+  requestedItem?: string | null;
+  availableYears?: number[];
+  basePayload: Record<string, unknown>;
+  aiLevel?: string | null;
+  usageFields: UsageFields;
+  adminDiag?: string;
+  isAdmin?: boolean;
+}): Promise<Response> {
+  logEvent("clarify");
+  const clarify = await buildAssistantClarify({
+    question: input.question,
+    catalog: input.catalog,
+    sido: input.sido,
+    year: input.year ?? null,
+    requestedItem: input.requestedItem ?? null,
+    availableYears: input.availableYears ?? [],
+  });
+  const diag = input.adminDiag ?? "";
+  const text = clarify.reply + diag;
+  return jsonResponse(200, {
+    status: "clarify",
+    // 고정 문구 대신 AI가 만든 안내 문장(assistant_reply)을 돌려준다.
+    // 화면은 clarify_question(기존 필드)만 읽어도 안내를 그대로 보여 준다.
+    clarify_question: text,
+    assistant_reply: text,
+    clarify_options: clarify.options,
+    reply_source: clarify.reply_source,
+    ...input.basePayload,
+    ...(input.aiLevel ? { ai_level: input.aiLevel } : {}),
+    ...input.usageFields,
+    ...(input.isAdmin && clarify.failures.length > 0
+      ? { ai_provider_error: clarify.failures }
+      : {}),
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * 지역 초등학교 명부 — "강원도의 학교들", "부산 연제구 초등학교 알려줘".
+ * 공개 명부(public.schools)의 운영 초등학교 수와 최대 15곳의 예시만 읽는다.
+ * 이미 공개된 학교 기본 명부이므로 Lv.0을 포함한 전 레벨에 바로 답한다.
+ * 설문 응답·개인정보 컬럼은 select에 넣지 않는다(SCHOOL_PUBLIC_COLUMNS).
+ * ------------------------------------------------------------------ */
+
+const REGION_SCHOOLS_SAMPLE_LIMIT = 15;
+
+type RegionSchoolList =
+  | { ok: true; total: number; schools: SchoolPublicRow[] }
+  | { ok: false };
+
+async function listRegionSchools(query: QaRegionSchoolsQuery): Promise<RegionSchoolList> {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return { ok: false };
+  const params = new URLSearchParams();
+  params.set("select", SCHOOL_PUBLIC_COLUMNS);
+  params.set("status", `eq.${SCHOOL_LOOKUP_FILTERS.status}`);
+  params.set("school_kind", `eq.${SCHOOL_LOOKUP_FILTERS.schoolKind}`);
+  const sidoStandard = query.sido ? sidoStandardFromName(query.sido) : null;
+  if (sidoStandard) params.set("sido_standard", `eq.${sidoStandard}`);
+  if (query.sigungu) params.set("address", `ilike.*${query.sigungu}*`);
+  params.set("order", "school_name.asc");
+  params.set("limit", String(REGION_SCHOOLS_SAMPLE_LIMIT));
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/schools?${params.toString()}`, {
+      headers: {
+        "apikey": SUPABASE_SERVICE_ROLE_KEY,
+        "Authorization": `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+        // 전체 학교 수는 Content-Range("/전체")로만 받고 목록은 15곳으로 제한한다.
+        "Prefer": "count=exact",
+      },
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+    });
+    if (!res.ok) return { ok: false };
+    const data = await res.json();
+    const totalMatch = /\/(\d+)\s*$/.exec(res.headers.get("content-range") ?? "");
+    const schools = (Array.isArray(data) ? data : []).filter((row) =>
+      row && typeof row.school_id === "string" && typeof row.school_name === "string"
+    ) as SchoolPublicRow[];
+    const total = totalMatch ? Number(totalMatch[1]) : schools.length;
+    return { ok: true, total: Number.isFinite(total) ? total : schools.length, schools };
+  } catch {
+    return { ok: false };
+  }
+}
+
+type RegionSchoolsInput = {
+  question: string;
+  query: QaRegionSchoolsQuery;
+  caller: Caller;
+  matchedBy: "rule" | "ai";
+  aiLevel: string;
+  charged: boolean;
+  dailyLimit: number;
+  usageFields: UsageFields;
+  basePayload: Record<string, unknown>;
+};
+
+async function answerRegionSchools(input: RegionSchoolsInput): Promise<Response> {
+  const { question, query, matchedBy, aiLevel, basePayload, usageFields } = input;
+  const found = await listRegionSchools(query);
+  if (!found.ok) {
+    logEvent("region_schools_unavailable");
+    await recordQuestion({ question, outcome: "region_schools_unavailable", matchedBy, aiLevel });
+    await refundIfCharged(input.caller, input.dailyLimit, input.charged, usageFields);
+    return jsonResponse(503, {
+      status: "error",
+      ...basePayload,
+      message: input.charged
+        ? "학교 명부를 불러오지 못해 질문 횟수를 차감하지 않았습니다. 잠시 후 다시 시도해 주세요."
+        : "학교 명부를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      ...usageFields,
+    });
+  }
+
+  const regionLabel = [query.sido ?? "", query.sigungu ?? ""].filter(Boolean).join(" ");
+  const sample = found.schools.slice(0, REGION_SCHOOLS_SAMPLE_LIMIT);
+  const links = { school_report: "school-report.html", home: "/" };
+
+  if (found.total === 0) {
+    await recordQuestion({ question, outcome: "clarify", matchedBy, aiLevel });
+    await refundIfCharged(input.caller, input.dailyLimit, input.charged, usageFields);
+    const message = `${regionLabel || "해당 지역"}에서 운영 중인 초등학교를 찾지 못했어요. 지역 이름을 확인해 주세요.`;
+    return jsonResponse(200, {
+      status: "clarify",
+      intent: "region_schools",
+      ...basePayload,
+      ai_level: aiLevel,
+      sido: query.sido,
+      sigungu: query.sigungu,
+      region: regionLabel,
+      total_schools: 0,
+      sample_schools: [],
+      links,
+      clarify_question: message,
+      assistant_reply: message,
+      ...usageFields,
+    });
+  }
+
+  const names = sample.map((s) => s.school_name);
+  const more = found.total > names.length ? " 등" : "";
+  const message =
+    `${regionLabel}의 운영 중인 초등학교는 모두 ${found.total}개교입니다.` +
+    (names.length > 0 ? ` 예: ${names.join(", ")}${more}` : "");
+  logEvent("answered_region_schools");
+  await recordQuestion({ question, outcome: "answered", matchedBy, aiLevel });
+  return jsonResponse(200, {
+    status: "answered",
+    intent: "region_schools",
+    ...basePayload,
+    ai_level: aiLevel,
+    sido: query.sido,
+    sigungu: query.sigungu,
+    region: regionLabel,
+    total_schools: found.total,
+    sample_schools: sample.map((s) => ({
+      school_id: s.school_id,
+      school_name: s.school_name,
+      address: s.address ?? null,
+      support_office: s.support_office ?? null,
+      school_url: schoolReportUrl(s.school_id),
+    })),
+    sample_limit: REGION_SCHOOLS_SAMPLE_LIMIT,
+    links,
+    message,
+    ...usageFields,
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * 로그인 회원 대화 기록 — qa_chat_threads · qa_chat_messages (service_role 전용).
+ * Supabase Auth로 로그인한 회원이면 누구나(관리자 여부와 별개) 자기 대화만
+ * 목록·조회·삭제한다. 모든 조회·삭제는 user_id = authUser.id로 좁힌다.
+ * ------------------------------------------------------------------ */
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CHAT_THREAD_LIST_LIMIT = 30;
+const CHAT_THREAD_MESSAGES_LIMIT = 500;
+const CHAT_TITLE_MAX_LENGTH = 48;
+
+function parseThreadId(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim().toLowerCase();
+  return UUID_PATTERN.test(trimmed) ? trimmed : null;
+}
+
+function chatThreadTitle(question: string): string {
+  const normalized = question.replace(/\s+/g, " ").trim();
+  return Array.from(normalized).slice(0, CHAT_TITLE_MAX_LENGTH).join("");
+}
+
+type ServiceResult<T> = { ok: true; data: T } | { ok: false };
+
+/** service_role PostgREST 요청(읽기·쓰기·삭제). 실패하면 ok:false. */
+async function serviceRequest<T>(
+  path: string,
+  init: { method?: string; body?: unknown; prefer?: string } = {},
+): Promise<ServiceResult<T>> {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return { ok: false };
+  try {
+    const headers: Record<string, string> = {
+      "apikey": SUPABASE_SERVICE_ROLE_KEY,
+      "Authorization": `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+    };
+    if (init.body !== undefined) headers["Content-Type"] = "application/json";
+    if (init.prefer) headers["Prefer"] = init.prefer;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      method: init.method ?? "GET",
+      headers,
+      ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+    });
+    if (!res.ok) return { ok: false };
+    const text = await res.text();
+    return { ok: true, data: (text ? JSON.parse(text) : null) as T };
+  } catch {
+    return { ok: false };
+  }
+}
+
+type ChatThreadRow = {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+};
+
+type ChatMessageRow = {
+  id: number;
+  role: string;
+  content: string;
+  payload: unknown;
+  ai_level: string | null;
+  created_at: string;
+};
+
+const CHAT_HISTORY_UNAVAILABLE_MESSAGE =
+  "대화 기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+
+async function handleChatHistoryAction(
+  action: string,
+  body: Record<string, unknown>,
+  authUser: AuthUser,
+): Promise<Response> {
+  const userId = encodeURIComponent(authUser.id);
+
+  if (action === "list_threads") {
+    const listed = await serviceRequest<ChatThreadRow[]>(
+      `qa_chat_threads?select=id,title,created_at,updated_at&user_id=eq.${userId}` +
+        `&order=updated_at.desc&limit=${CHAT_THREAD_LIST_LIMIT}`,
+    );
+    if (!listed.ok) {
+      logEvent("chat_history_unavailable");
+      return jsonResponse(503, { status: "error", message: CHAT_HISTORY_UNAVAILABLE_MESSAGE });
+    }
+    return jsonResponse(200, {
+      status: "ok",
+      threads: Array.isArray(listed.data) ? listed.data : [],
+    });
+  }
+
+  const threadId = parseThreadId(body["thread_id"]);
+  if (!threadId) {
+    return jsonResponse(400, {
+      status: "error",
+      error: "invalid_thread_id",
+      message: "대화 ID가 올바르지 않습니다.",
+    });
+  }
+
+  if (action === "get_thread") {
+    const thread = await serviceRequest<ChatThreadRow[]>(
+      `qa_chat_threads?select=id,title,created_at,updated_at&id=eq.${threadId}` +
+        `&user_id=eq.${userId}&limit=1`,
+    );
+    if (!thread.ok) {
+      logEvent("chat_history_unavailable");
+      return jsonResponse(503, { status: "error", message: CHAT_HISTORY_UNAVAILABLE_MESSAGE });
+    }
+    const row = Array.isArray(thread.data) ? thread.data[0] : null;
+    // 내 스레드가 아니거나 없으면 같은 404로 답한다(다른 회원 대화 존재 여부 비노출).
+    if (!row) {
+      return jsonResponse(404, { status: "not_found", message: "대화를 찾을 수 없습니다." });
+    }
+    const messages = await serviceRequest<ChatMessageRow[]>(
+      `qa_chat_messages?select=id,role,content,payload,ai_level,created_at&thread_id=eq.${threadId}` +
+        `&user_id=eq.${userId}&order=id.asc&limit=${CHAT_THREAD_MESSAGES_LIMIT}`,
+    );
+    if (!messages.ok) {
+      logEvent("chat_history_unavailable");
+      return jsonResponse(503, { status: "error", message: CHAT_HISTORY_UNAVAILABLE_MESSAGE });
+    }
+    logEvent("chat_thread_viewed");
+    return jsonResponse(200, {
+      status: "ok",
+      thread: row,
+      messages: Array.isArray(messages.data) ? messages.data : [],
+    });
+  }
+
+  if (action === "delete_thread") {
+    // user_id로 좁혀 지운다: 다른 회원의 스레드는 절대 지우지 못한다.
+    const deleted = await serviceRequest<ChatThreadRow[]>(
+      `qa_chat_threads?id=eq.${threadId}&user_id=eq.${userId}`,
+      { method: "DELETE", prefer: "return=representation" },
+    );
+    if (!deleted.ok) {
+      logEvent("chat_history_unavailable");
+      return jsonResponse(503, { status: "error", message: CHAT_HISTORY_UNAVAILABLE_MESSAGE });
+    }
+    logEvent("chat_thread_deleted");
+    return jsonResponse(200, { status: "ok" });
+  }
+
+  return jsonResponse(400, { status: "error", message: "알 수 없는 요청입니다." });
+}
+
+// 도우미 응답 메시지 내용 — 응답 JSON에서 사람이 읽을 문장을 꺼낸다.
+function chatAssistantContent(payload: Record<string, unknown>): string {
+  if (typeof payload["message"] === "string" && payload["message"].trim() !== "") {
+    return payload["message"];
+  }
+  const result = payload["result"] as Record<string, unknown> | undefined;
+  if (result && typeof result["message"] === "string" && result["message"].trim() !== "") {
+    return result["message"];
+  }
+  if (typeof payload["clarify_question"] === "string" && payload["clarify_question"].trim() !== "") {
+    return payload["clarify_question"];
+  }
+  if (payload["status"] === "service_answer") {
+    const title = typeof payload["title"] === "string" ? payload["title"] : "";
+    const answer = typeof payload["answer"] === "string" ? payload["answer"] : "";
+    return [title, answer].filter((s) => s.trim() !== "").join("\n\n");
+  }
+  return typeof payload["status"] === "string" ? payload["status"] : "답변";
+}
+
+/**
+ * ask의 질문·응답 한 쌍을 로그인 회원의 스레드에 저장한다.
+ * body.thread_id가 본인 스레드면 이어 쓰고, 아니면 제목 = 질문(48자)으로 새로 만든다.
+ * 저장 실패는 답변을 막지 않는다(recordQuestion처럼 실패 코드만 로그).
+ */
+async function saveChatExchange(
+  authUser: AuthUser,
+  requestedThreadId: unknown,
+  question: string,
+  content: string,
+  payload: Record<string, unknown>,
+  aiLevel: string | null,
+): Promise<string | null> {
+  try {
+    const userId = encodeURIComponent(authUser.id);
+    let threadId = parseThreadId(requestedThreadId);
+    let createdThread = false;
+
+    if (threadId) {
+      // 본인 소유의 thread_id일 때만 이어 쓴다. 아니면 새 스레드를 만든다.
+      const owned = await serviceRequest<Array<{ id: string }>>(
+        `qa_chat_threads?select=id&id=eq.${threadId}&user_id=eq.${userId}&limit=1`,
+      );
+      if (!owned.ok || !Array.isArray(owned.data) || owned.data.length === 0) threadId = null;
+    }
+    if (!threadId) {
+      const created = await serviceRequest<Array<{ id: string }>>("qa_chat_threads", {
+        method: "POST",
+        prefer: "return=representation",
+        body: { user_id: authUser.id, title: chatThreadTitle(question) },
+      });
+      const newId = created.ok && Array.isArray(created.data) ? created.data[0]?.id : null;
+      if (typeof newId !== "string" || !UUID_PATTERN.test(newId)) {
+        logEvent("chat_history_failed");
+        return null;
+      }
+      threadId = newId.toLowerCase();
+      createdThread = true;
+    }
+
+    const inserted = await serviceRequest<null>("qa_chat_messages", {
+      method: "POST",
+      prefer: "return=minimal",
+      body: [
+        { thread_id: threadId, user_id: authUser.id, role: "user", content: question, payload: null, ai_level: aiLevel },
+        { thread_id: threadId, user_id: authUser.id, role: "assistant", content, payload, ai_level: aiLevel },
+      ],
+    });
+    if (!inserted.ok) {
+      if (createdThread) {
+        // 메시지를 못 넣으면 빈 스레드가 목록에 남지 않게 정리한다(실패하면 로그만).
+        await serviceRequest<null>(`qa_chat_threads?id=eq.${threadId}&user_id=eq.${userId}`, { method: "DELETE" });
+      }
+      logEvent("chat_history_failed");
+      return null;
+    }
+    if (!createdThread) {
+      const touched = await serviceRequest<null>(
+        `qa_chat_threads?id=eq.${threadId}&user_id=eq.${userId}`,
+        { method: "PATCH", prefer: "return=minimal", body: { updated_at: new Date().toISOString() } },
+      );
+      if (!touched.ok) logEvent("chat_history_touch_failed");
+    }
+    return threadId;
+  } catch (_) {
+    logEvent("chat_history_failed");
+    return null;
+  }
+}
+
+/**
+ * ask 응답에 대화 기록 저장을 붙인다.
+ * 로그인 회원(authUser)이고 body.save_history !== false일 때만, 말이 되는 응답
+ * (200 답변·clarify·level_locked·service_answer, 403 level_required)을 저장하고
+ * 응답 JSON에 thread_id를 싣는다. 저장 실패는 답변을 막지 않는다.
+ */
+async function attachChatHistory(
+  response: Response,
+  body: Record<string, unknown>,
+  authUser: AuthUser | null,
+): Promise<Response> {
+  if (!authUser || body["save_history"] === false) return response;
+  if (response.status !== 200 && response.status !== 403) return response;
+  let payload: Record<string, unknown>;
+  try {
+    payload = (await response.json()) as Record<string, unknown>;
+  } catch (_) {
+    return response;
+  }
+  const persistable = response.status === 200 || payload["status"] === "level_required";
+  if (!persistable) return jsonResponse(response.status, payload);
+  const question = typeof body["question"] === "string" ? body["question"].trim() : "";
+  if (!question) return jsonResponse(response.status, payload);
+  const aiLevel = typeof payload["ai_level"] === "string" ? payload["ai_level"] : null;
+  const content = chatAssistantContent(payload);
+  const threadId = await saveChatExchange(authUser, body["thread_id"], question, content, payload, aiLevel);
+  if (threadId) payload["thread_id"] = threadId;
+  return jsonResponse(response.status, payload);
+}
+
+/* ------------------------------------------------------------------ *
  * 메인 핸들러
  * ------------------------------------------------------------------ */
 
@@ -1320,6 +1979,26 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return jsonResponse(400, { status: "error", message: "요청 형식이 올바르지 않습니다." });
   }
 
+  const action = body["action"];
+
+  // 0) 로그인 회원 대화 기록 — 관리자 여부와 무관한 Supabase Auth 로그인 사용자.
+  //    Authorization: Bearer <access_token>이 없거나 유효하지 않으면 401 auth_required.
+  const authUser = await verifyAuthUser(req);
+  if (action === "list_threads" || action === "get_thread" || action === "delete_thread") {
+    if (!authUser) {
+      logEvent("auth_required");
+      return jsonResponse(401, { status: "auth_required", message: "로그인이 필요합니다." });
+    }
+    return await handleChatHistoryAction(action, body, authUser);
+  }
+
+  const response = await runQaAction(req, body);
+  if (action !== "ask") return response;
+  // 로그인 회원의 ask는 질문·응답을 대화 기록에 남기고 응답에 thread_id를 싣는다.
+  return await attachChatHistory(response, body, authUser);
+});
+
+async function runQaAction(req: Request, body: Record<string, unknown>): Promise<Response> {
   // 1) 인증 — 관리자 Bearer 토큰(기존) 또는 참여코드 세션(X-Beagu-Session).
   //    공개 Lv.0은 QA_ALLOW_PUBLIC_LV0=true 일 때만 허용한다(fail-closed).
   const resolved = await resolveCaller(req);
@@ -1509,17 +2188,46 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
     if (interpreted.kind === "clarify") {
       await recordQuestion({ question, outcome: "clarify", matchedBy, aiLevel });
+      // 답을 못 준 clarify에는 차감한 일일 한도를 환불한다(사용자 한도 낭비 방지).
+      await refundIfCharged(caller, dailyLimit, charged, usageFields);
       // 운영 진단: 관리자 미리보기 호출에만 AI 검증 거절 사유와 출력 요약을 보여 준다.
       const adminDiag = caller.kind === "admin" && interpreted.rejections.length > 0
         ? ` [진단: ${interpreted.rejections.join(", ")} · 출력: ${interpreted.outputs.join(" | ")}]`
         : "";
-      return clarifyResponse({ ...basePayload, ...usageFields }, undefined, catalog, adminDiag);
+      // 고정 문구 대신 AI가 만든 친절한 안내(assistant_reply)로 답한다.
+      return await naturalClarifyResponse({
+        question,
+        catalog,
+        sido: detectSidoName(question),
+        basePayload,
+        aiLevel,
+        usageFields,
+        adminDiag,
+        isAdmin: caller.kind === "admin",
+      });
     }
     query = interpreted.query;
   }
 
-  // 5-b) 개별 학교 질문 — "명주초 친목회 있어?"(school_item, Lv.1+),
-  //      "명주초 어디 있어?"(school_info, 전 레벨). 규칙으로 찾은 질의는
+  // 5-a) 지역 초등학교 명부 — "강원도의 학교들", "부산 연제구 초등학교 알려줘".
+  //      공개 명부(public.schools)의 운영 초등학교 수·예시만 전 레벨에 답한다.
+  //      규칙으로 찾은 질의는 한도를 차감하지 않는다.
+  if (query.intent === "region_schools") {
+    return await answerRegionSchools({
+      question,
+      query: query as QaRegionSchoolsQuery,
+      caller,
+      matchedBy,
+      aiLevel,
+      charged,
+      dailyLimit,
+      usageFields,
+      basePayload,
+    });
+  }
+
+  // 5-b) 개별 학교 질문 — "해강초 친목회 있어?"(school_item, Lv.1+),
+  //      "해강초 어디 있어?"(school_info, 전 레벨). 규칙으로 찾은 질의는
   //      한도를 차감하지 않는다(이 시점의 charged는 AI 해석 때만 true).
   if (query.intent === "school_item" || query.intent === "school_info") {
     return await answerSchoolQuery({
@@ -1576,13 +2284,21 @@ Deno.serve(async (req: Request): Promise<Response> => {
       sigungu: query.sigungu,
       aiLevel,
     });
-    return clarifyResponse(
-      { ...basePayload, ...usageFields },
-      availableYears.length > 0
-        ? `${year}년에는 「${item?.label}」 문항이 없습니다. ${availableYears.join("·")}년 중 하나로 다시 물어봐 주세요.`
-        : undefined,
+    // 예: 2026년은 아직 공개 승인 전, 2023년 토요근무는 문항 없음 → 고정 문구 대신
+    // AI가 지금 답할 수 있는 것과 지역 맞춤 질문 예를 자연스럽게 안내한다.
+    await refundIfCharged(caller, dailyLimit, charged, usageFields);
+    return await naturalClarifyResponse({
+      question,
       catalog,
-    );
+      sido: query.sido,
+      year,
+      requestedItem: item?.label ?? null,
+      availableYears,
+      basePayload,
+      aiLevel,
+      usageFields,
+      isAdmin: caller.kind === "admin",
+    });
   }
 
   // 7) 공개 집계 행 조회 → core 집계 → 레벨 투영.
@@ -1675,4 +2391,4 @@ Deno.serve(async (req: Request): Promise<Response> => {
     },
     ...usageFields,
   });
-});
+}
