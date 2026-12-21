@@ -635,3 +635,169 @@ export function checkDailyLimit(input = {}) {
     notice: null,
   };
 }
+
+// ---------------------------------------------------------------------------
+// 배구지수 자체 안내 FAQ — "배구지수가 뭐예요?"처럼 서비스 자체를 묻는 질문은
+// 공개 집계를 조회하지 않고, 기존 안내(FAQ·guide-*) 문구를 요약한 답과
+// 원문 링크로 답한다. 답변 문구는 faq.html·guide-*.html의 기존 텍스트에서 뽑았다.
+// ---------------------------------------------------------------------------
+
+export const SERVICE_FAQ = Object.freeze([
+  Object.freeze({
+    id: "about",
+    title: "배구지수는 어떤 서비스인가요?",
+    url: "guide-start.html",
+    urlLabel: "3분 시작하기",
+    keywords: ["배구지수란", "배구지수가 뭐", "배구지수 뭐", "배구지수 소개", "공식 평가", "공식 학교평가", "학교평가"],
+    answer: "배구지수는 선생님들의 자발적인 설문 응답으로 학교의 교직문화와 근무 환경을 보여 주는 지표예요. 공식 학교평가는 아니고, 표본과 조사 시기, 비교 방법에 따라 해석이 달라질 수 있어요. 숫자로 학교를 줄 세우지 마세요.",
+  }),
+  Object.freeze({
+    id: "start",
+    title: "처음인데 어떻게 둘러보나요?",
+    url: "guide-start.html",
+    urlLabel: "3분 시작하기",
+    keywords: ["처음", "사용법", "어떻게 사용", "어떻게 둘러", "시작하", "3분"],
+    answer: "회원가입 없이도 지역 카드에서 학교를 찾고, 카드를 열고, 두 곳을 비교하는 데까지 볼 수 있어요. 홈 위쪽 탭에서 지역 → 교육지원청·교육청·대한민국 가운데 하나를 고르고, 학교 카드를 눌러 상세로 들어가 보세요.",
+  }),
+  Object.freeze({
+    id: "percentile",
+    title: "백분위는 무엇을 뜻하나요?",
+    url: "faq.html",
+    urlLabel: "자주 묻는 질문",
+    keywords: ["백분위", "퍼센타일", "지수 읽", "배구지수 읽"],
+    answer: "그해 조사에서 학교 응답을 집계한 값이 비교 대상 학교들 사이에서 어디쯤인지 보여 주는 값이에요. 만점이 아니라 그해 비교한 학교들이 분모이고, 점수나 등급이 아니에요. 2025년의 높은 백분위는 교사 부담이 상대적으로 크다는 뜻이고 2026년은 반대 방향인 수직성 백분위라, 연도를 확인하지 않으면 뜻이 뒤집힐 수 있어요.",
+  }),
+  Object.freeze({
+    id: "junior-teacher-ratio",
+    title: "2급 정교사 비율은 무슨 뜻인가요?",
+    url: "guide-junior-teacher.html",
+    urlLabel: "지표 읽기",
+    keywords: ["2급정교사", "2급 정교사"],
+    answer: "2026년 학교알리미 공시 기준으로 2급 정교사 인원을 초등 정교사 수로 나눈 비율이에요. 비율이 높으면 신규·저경력 선생님이 많을 가능성이 크지만 실제 경력을 측정한 값은 아니에요. 배구지수는 이 값을 기피학교 분류나 전보 선호의 측정값으로 쓰지 않아요.",
+  }),
+  Object.freeze({
+    id: "locked-data",
+    title: "자료가 안 보이거나 잠겨 있는 이유는요?",
+    url: "faq.html",
+    urlLabel: "자주 묻는 질문",
+    keywords: ["잠겨", "잠금", "자료 없음", "안 보여", "안보여", "미공개", "검수 중"],
+    answer: "자료가 보이지 않는 이유는 서로 달라요. 조사에 참여하지 않았거나, 지표를 계산할 수 없거나, 공개가 승인되지 않았을 때 수치가 표시되지 않아요. '자료 없음·검수 중·미공개'는 서로 다른 상태이고 0점이나 부정적 평가가 아니에요. 🔒 잠금은 열람 레벨을 뜻하지, 자료가 없다는 뜻이 아니에요.",
+  }),
+  Object.freeze({
+    id: "history",
+    title: "예전 연도 자료는 어디서 보나요?",
+    url: "guide-school-card.html",
+    urlLabel: "학교 카드 읽기",
+    keywords: ["역대자료", "이전 연도", "예전 자료", "과거 자료"],
+    answer: "학교 상세 하단의 역대자료를 누르고 원하는 연도를 펼치면 돼요. 여러 해를 함께 볼 수 있고 Lv.1부터 열려요. 해마다 문항과 산식, 비교집단이 달라 숫자 차이만으로 학교가 좋아졌거나 나빠졌다고 말할 수 없어요.",
+  }),
+  Object.freeze({
+    id: "compare-ai",
+    title: "학교 비교와 AI 상담은 어떻게 쓰나요?",
+    url: "ai-guide.html",
+    urlLabel: "AI 활용 안내",
+    keywords: ["학교 비교", "AI 상담", "AI상담", "AI 활용", "비교하"],
+    answer: "비교에서 지표와 연도를 골라 지역 평균을 확인하고, 학교와 연도를 최대 5쌍까지 나란히 놓을 수 있어요. Lv.2에서는 AI 상담에서 질문과 학교정보를 복사해 쓰던 AI에 그대로 붙여넣으면 돼요. 붙여넣기 전에 참여코드가 섞이지 않았는지 확인하세요.",
+  }),
+  Object.freeze({
+    id: "member-pass",
+    title: "회원증과 참여코드는 무엇인가요?",
+    url: "guide-levels.html",
+    urlLabel: "레벨 안내",
+    keywords: ["회원증", "참여코드"],
+    answer: "챌린지에서 참여코드 생성을 누르면 Lv.0 회원증과 개인 참여코드가 발급돼요. 회원증은 PNG로 저장할 수 있고, 참여코드는 내 열람 범위를 여는 열쇠라 본인만 보관해야 해요. 공개 인증샷이나 게시글에 넣지 마세요.",
+  }),
+  Object.freeze({
+    id: "levels",
+    title: "레벨은 어떻게 올리나요?",
+    url: "guide-levels.html",
+    urlLabel: "레벨 안내",
+    keywords: ["레벨", "lv.", "lv0", "lv1", "lv2", "등급 올리", "레벨 올리", "레벨 올려"],
+    answer: "Lv.0은 누구나예요. 2026 조사에 참여해 참여코드로 인증하면 Lv.1, 전용 조사 링크로 동료 한 명이 실제로 참여하면 Lv.2가 돼요. '한 명'은 링크를 보낸 횟수가 아니라 참여가 확인된 동료를 뜻하고, Lv.3은 개발 예정이에요.",
+  }),
+  Object.freeze({
+    id: "subscribe",
+    title: "학교 구독은 어떻게 하나요?",
+    url: "guide-levels.html",
+    urlLabel: "레벨 안내",
+    keywords: ["구독"],
+    answer: "Lv.1 이상 개인 참여코드로 로그인한 뒤 학교 카드나 상세에서 + 구독을 누르면 최대 100개 학교까지 모을 수 있어요. 공통비밀번호나 Lv.0 코드로는 구독할 수 없어요.",
+  }),
+  Object.freeze({
+    id: "honor",
+    title: "훈장은 어떻게 받나요?",
+    url: "guide-honor.html",
+    urlLabel: "훈장 안내",
+    keywords: ["훈장", "메달", "명예의 전당"],
+    answer: "역대참여율훈장은 참여 연도 수로 정해져요. 1개년 상장, 2개년 동메달, 3개년 은메달, 4개년 금메달이고 참여 0개년은 새싹이에요. 첫참여훈장과 게임기록훈장도 있고, 훈장은 학교를 평가하는 등급이 아니라 참여와 기록의 표시예요.",
+  }),
+  Object.freeze({
+    id: "certificate-shot",
+    title: "이름 가린 인증샷은 어떻게 만드나요?",
+    url: "guide-honor.html",
+    urlLabel: "훈장 안내",
+    keywords: ["인증샷", "모자이크"],
+    answer: "명예의 전당에서 학교를 고르면 📷 인증샷 버튼이 있어요. 누르면 학교명이 자동으로 모자이크 처리된 이미지가 만들어지고 PNG로 저장하거나 공유할 수 있어요. 공유하기 전에 회원증과 참여코드가 이미지에 섞이지 않았는지도 확인하세요.",
+  }),
+  Object.freeze({
+    id: "school-mbti",
+    title: "학교 MBTI는 어디서 보나요?",
+    url: "guide-mbti.html",
+    urlLabel: "학교 MBTI 안내",
+    keywords: ["mbti", "학교 유형", "학교유형"],
+    answer: "메뉴의 학교 MBTI에서 16유형을 볼 수 있어요. 유형마다 네 가지 축 설명과 '나와 잘 맞을까?' 참고 추천이 있고, 우리 학교 유형과 2026 통계는 Lv.2에서 열려요. 개인 MBTI와 같은 검사가 아니고 어느 유형에도 우열은 없어요.",
+  }),
+  Object.freeze({
+    id: "teacher-volleyball",
+    title: "선생님배구는 어떻게 하나요?",
+    url: "guide-game.html",
+    urlLabel: "게임 안내",
+    keywords: ["선생님배구", "사람과 대결", "컴퓨터와 대결", "배구 게임"],
+    answer: "플레이 → 선생님배구 1.0에서 학교를 고르면 컴퓨터와 대결, 사람과 대결(전국 선생님 랜덤 매칭) 중에 고를 수 있어요. 25점을 먼저 내면 이기고 승자는 포인트를 2배로 받아요. 게임 결과는 학교 조사 결과와 따로 쌓여요.",
+  }),
+  Object.freeze({
+    id: "survey-qr",
+    title: "조사 QR코드는 어떻게 쓰나요?",
+    url: "faq.html",
+    urlLabel: "자주 묻는 질문",
+    keywords: ["qr", "큐알", "조사 참여", "설문 참여", "참여 방법"],
+    answer: "학교 상세의 공유 또는 더보기 → 조사 QR코드를 누르면 QR 이미지가 나와요. 조사 기간에 QR을 누르거나 카메라로 스캔하면 설문이 열려요. 참여 전에 지역·교육지원청·학교명이 맞는지 확인해 주세요.",
+  }),
+  Object.freeze({
+    id: "game-point",
+    title: "게임포인트가 배구지수에 영향을 주나요?",
+    url: "faq.html",
+    urlLabel: "자주 묻는 질문",
+    keywords: ["게임포인트", "트로피"],
+    answer: "아니요. 게임포인트는 학교별 게임 기록을 모은 수치이고 배구지수는 교직문화 조사 응답으로 계산해요. 게임포인트와 트로피는 배구지수에 영향을 주지 않아요.",
+  }),
+]);
+
+function compactForMatch(value) {
+  return normalizeText(value).replace(/\s+/g, "");
+}
+
+// 서비스 자체 질문이면 FAQ 항목 하나를 돌려준다. 아니면 ok:false.
+export function matchServiceFaq(text, options = {}) {
+  const faq = Array.isArray(options.faq) && options.faq.length ? options.faq : SERVICE_FAQ;
+  const q = compactForMatch(text);
+  if (!q) return { ok: false };
+  let best = null;
+  let bestScore = 0;
+  for (const item of faq) {
+    const seen = new Set();
+    let score = 0;
+    for (const keyword of item.keywords ?? []) {
+      const k = compactForMatch(keyword);
+      if (k.length < 2 || seen.has(k)) continue;
+      seen.add(k);
+      if (q.includes(k)) score += k.length;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = item;
+    }
+  }
+  if (!best) return { ok: false };
+  return { ok: true, item: best, score: bestScore };
+}
