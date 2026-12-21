@@ -853,7 +853,8 @@ const AI_PROVIDERS: Record<
 
 type InterpretResult =
   | { kind: "query"; query: QaAnyQuery }
-  | { kind: "clarify" }        // AI가 답했지만 질의로 확정 불가 (차감 유지)
+  // AI가 답했지만 질의로 확정 불가 (차감 유지). rejections·outputs는 관리자 진단용.
+  | { kind: "clarify"; rejections: string[]; outputs: string[] }
   | { kind: "provider_down"; failures: string[] }; // 제공자 전멸/형식 붕괴 (차감 환불 대상)
 
 async function interpretWithAi(question: string, catalog: CatalogItem[] = QUESTION_CATALOG): Promise<InterpretResult> {
@@ -863,6 +864,8 @@ async function interpretWithAi(question: string, catalog: CatalogItem[] = QUESTI
 
   let sawResponse = false;
   const failures: string[] = [];
+  const rejections: string[] = [];
+  const outputs: string[] = [];
   for (const name of order) {
     const result = await AI_PROVIDERS[name](system, user);
     if (!result.ok) {
@@ -875,9 +878,11 @@ async function interpretWithAi(question: string, catalog: CatalogItem[] = QUESTI
     const validated = validateAiQuery(result.text, { catalog });
     if (validated.ok) return { kind: "query", query: validated.query as QaAnyQuery };
     // 빈 객체·허용 밖 값은 "해석 불가"로 보고 다음 제공자를 시도한다.
+    rejections.push(`${name}:${String(validated.reason ?? "rejected")}`);
+    outputs.push(result.text.replace(/\s+/g, " ").trim().slice(0, 200));
   }
   // 응답을 하나라도 받았으면 해석 불가(clarify), 전부 무응답이면 제공자 장애.
-  return sawResponse ? { kind: "clarify" } : { kind: "provider_down", failures };
+  return sawResponse ? { kind: "clarify", rejections, outputs } : { kind: "provider_down", failures };
 }
 
 /* ------------------------------------------------------------------ *
@@ -924,13 +929,15 @@ function clarifyResponse(
   usageFields: Record<string, unknown>,
   message?: string,
   catalog: CatalogItem[] = QUESTION_CATALOG,
+  adminDiag = "",
 ): Response {
   logEvent("clarify");
   return jsonResponse(200, {
     status: "clarify",
     // 고정 문구만 낸다. AI 자유 문장은 통과시키지 않는다.
+    // adminDiag는 관리자 호출에만 붙는 실패 이유 코드·모델 출력 요약이다.
     clarify_question: message ??
-      "어떤 지역·연도의 어떤 항목이 궁금하신가요? 예: 「2025년 부산 토요근무 비율 알려줘」",
+      "어떤 지역·연도의 어떤 항목이 궁금하신가요? 예: 「2025년 부산 토요근무 비율 알려줘」" + adminDiag,
     clarify_options: catalog.map(
       (item) => `${DEFAULT_YEAR}년 부산 ${item.label} 비율 알려줘`,
     ),
@@ -1519,7 +1526,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
     if (interpreted.kind === "clarify") {
       await recordQuestion({ question, outcome: "clarify", matchedBy, aiLevel });
-      return clarifyResponse({ ...basePayload, ...usageFields }, undefined, catalog);
+      // 운영 진단: 관리자 미리보기 호출에만 AI 검증 거절 사유와 출력 요약을 보여 준다.
+      const adminDiag = caller.kind === "admin" && interpreted.rejections.length > 0
+        ? ` [진단: ${interpreted.rejections.join(", ")} · 출력: ${interpreted.outputs.join(" | ")}]`
+        : "";
+      return clarifyResponse({ ...basePayload, ...usageFields }, undefined, catalog, adminDiag);
     }
     query = interpreted.query;
   }

@@ -457,8 +457,13 @@ test("AI 제공자 실패는 상태·이유 코드로 남기고 관리자 진단
   // 응답 실패와 시간 초과·네트워크 오류를 구분한다
   assert.match(src, /name === "TimeoutError" \|\| name === "AbortError" \? "timeout" : "network_error"/);
   // 제공자 전멸 시 실패 코드를 모아 관리자에게만 돌려준다
-  assert.match(src, /return sawResponse \? \{ kind: "clarify" \} : \{ kind: "provider_down", failures \}/);
+  assert.match(src, /return sawResponse \? \{ kind: "clarify", rejections, outputs \} : \{ kind: "provider_down", failures \}/);
   assert.match(src, /if \(result\.code !== "not_configured"\) failures\.push\(`\$\{name\}:\$\{result\.code\}`\)/);
   assert.match(src, /caller\.kind === "admin" && interpreted\.failures\.length > 0/);
   assert.match(src, /ai_provider_error: interpreted\.failures/);
+  // AI 검증 거절도 관리자 미리보기에만 사유·출력 요약을 보여 준다
+  assert.match(src, /rejections\.push\(`\$\{name\}:\$\{String\(validated\.reason \?\? "rejected"\)\}`\)/);
+  assert.match(src, /caller\.kind === "admin" && interpreted\.rejections\.length > 0/);
+  assert.match(src, /clarifyResponse\(\{ \.\.\.basePayload, \.\.\.usageFields \}, undefined, catalog, adminDiag\)/);
+  assert.match(src, /clarify_question: message \?\?/);
 });
