@@ -166,3 +166,16 @@ test("질문 수집은 결과 상태별로 기록되고 계정 식별자를 남�
     assert.ok(!block.includes(banned), banned);
   }
 });
+
+test("배구지수 자체 질문은 규칙 다음·AI 해석 전에 서비스 FAQ로 답하고 한도를 차감하지 않는다", () => {
+  const ruleAt = src.indexOf("const rule = matchRuleQuery(question");
+  const faqAt = src.indexOf("matchServiceFaq(question)");
+  const aiAt = src.indexOf("interpretWithAi(question)");
+  assert.ok(ruleAt > 0 && faqAt > ruleAt && aiAt > faqAt);
+  assert.match(src, /status: "service_answer"/);
+  assert.match(src, /outcome: "service_answer"/);
+  const afterFaq = src.indexOf("if (rule.ok) {", faqAt);
+  const seg = src.slice(faqAt, afterFaq);
+  assert.ok(!seg.includes("consumeUsage("));
+  assert.match(src, /url_label: serviceFaq\.item\.urlLabel/);
+});

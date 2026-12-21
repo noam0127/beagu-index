@@ -8,9 +8,11 @@ import {
   checkDailyLimit,
   kstDateKey,
   matchRuleQuery,
+  matchServiceFaq,
   representativeValue,
   validateAiQuery,
   DEFAULT_DAILY_LIMIT,
+  SERVICE_FAQ,
 } from "../js/school-qa-core.mjs";
 
 // 테스트용 카탈로그: 허용 선택지까지 주입한 형태
@@ -338,4 +340,35 @@ test("체크박스 다중선택은 선택 항목 전부에 기여한다", () => 
   assert.equal(result.denominator.validSchoolCount, 3);
   const byValue = Object.fromEntries(result.breakdown.map((b) => [b.value, b.count]));
   assert.deepEqual(byValue, { "운동회": 2, "축제": 2 });
+});
+
+test("배구지수 자체 질문은 기존 안내·FAQ 문구로 답하고, 집계 질문은 가로채지 않는다", () => {
+  const about = matchServiceFaq("배구지수가 뭐예요?");
+  assert.equal(about.ok, true);
+  assert.equal(about.item.id, "about");
+  assert.match(about.item.answer, /공식 학교평가/);
+  assert.equal(about.item.url, "guide-start.html");
+
+  const level = matchServiceFaq("레벨 어떻게 올려?");
+  assert.equal(level.ok, true);
+  assert.equal(level.item.id, "levels");
+  assert.match(level.item.answer, /Lv\.1/);
+
+  const ratio = matchServiceFaq("2급 정교사 비율이 뭐야");
+  assert.equal(ratio.ok, true);
+  assert.equal(ratio.item.id, "junior-teacher-ratio");
+
+  // 통계 질문은 서비스 FAQ가 가로채지 않는다 (호출 순서: 규칙 매칭 → 서비스 FAQ).
+  assert.equal(matchServiceFaq("2025년 부산 토요근무 비율 알려줘").ok, false);
+  assert.equal(matchServiceFaq("안녕").ok, false);
+});
+
+test("서비스 FAQ 항목은 모두 제목·답·링크를 갖고, 답은 기존 안내 문구를 요약한다", () => {
+  assert.ok(SERVICE_FAQ.length >= 10);
+  for (const item of SERVICE_FAQ) {
+    assert.ok(item.id && item.title && item.answer && item.url && item.urlLabel, item.id);
+    assert.ok(!/TODO|placeholder/i.test(item.answer), item.id);
+  }
+  const ids = SERVICE_FAQ.map((i) => i.id);
+  assert.equal(new Set(ids).size, ids.length);
 });

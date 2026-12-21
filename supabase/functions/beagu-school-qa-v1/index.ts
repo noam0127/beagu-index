@@ -31,6 +31,7 @@ import {
   DEFAULT_SIDO,
   limitExceededNotice,
   matchRuleQuery,
+  matchServiceFaq,
   validateAiQuery,
   // @ts-ignore
 } from "./core.mjs";
@@ -739,6 +740,27 @@ Deno.serve(async (req: Request): Promise<Response> => {
     limit: number;
     resets_at: string | null;
   };
+
+  // 3-1) 배구지수 서비스 자체를 묻는 질문은 공개 집계 대신 기존 안내·FAQ
+  //      문구(SERVICE_FAQ)로 답한다. 규칙 매칭 다음, AI 해석 전이며 한도는 차감하지 않는다.
+  if (!rule.ok) {
+    const serviceFaq = matchServiceFaq(question);
+    if (serviceFaq.ok) {
+      const usage = await getUsage(user.id);
+      logEvent("service_answer");
+      await recordQuestion({ question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+      return jsonResponse(200, {
+        status: "service_answer",
+        title: serviceFaq.item.title,
+        answer: serviceFaq.item.answer,
+        url: serviceFaq.item.url,
+        url_label: serviceFaq.item.urlLabel,
+        remaining: usage?.remaining ?? null,
+        limit: DAILY_LIMIT,
+        resets_at: usage?.resets_at ?? null,
+      });
+    }
+  }
 
   if (rule.ok) {
     const usage = await getUsage(user.id);
