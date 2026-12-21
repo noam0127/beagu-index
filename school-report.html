@@ -463,7 +463,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 
 <main class="layout" id="main-content">
   <section class="page-heading"><div><h1>학교별 조사 기록</h1></div></section>
-  <section class="search-surface" aria-label="학교 검색"><div class="search-heading"><label for="schoolInput"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg> 학교 검색</label></div><div class="input-wrap"><input id="schoolInput" type="search" autocomplete="off" placeholder="예: 서울개원초등학교, 강릉초등학교" aria-autocomplete="list" aria-controls="suggestions"><button id="clearSearch" type="button" aria-label="검색어 지우기">×</button></div><div class="suggestions" id="suggestions" role="listbox" hidden></div><div class="search-help" id="searchHelp" aria-live="polite"></div></section>
+  <section class="search-surface" aria-label="학교 검색"><div class="search-heading"><label for="schoolInput"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg> 학교 검색</label></div><div class="input-wrap"><input id="schoolInput" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="예: 서울개원초등학교, 강릉초등학교" aria-autocomplete="list" aria-controls="suggestions"><button id="clearSearch" type="button" aria-label="검색어 지우기">×</button></div><div class="suggestions" id="suggestions" role="listbox" hidden></div><div class="search-help" id="searchHelp" aria-live="polite"></div></section>
   <div class="school-detail-layout">
   <div class="main-content" id="mainContent" hidden>
     <section class="tier-panel court-compact-access" id="tierPanel" aria-label="열람 레벨과 참여"><span class="beagu-detail-access-label">열람 레벨</span><div class="tier-selector" id="tierSelector" data-detail-access="compact"><button class="tier-button" id="tier0" type="button" aria-pressed="true" data-locked="false"><strong>Lv.0</strong></button><button class="tier-button" id="tier1" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.1</strong></button><button class="tier-button" id="tier2" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.2</strong></button></div><a id="reportParticipationCta" class="beagu-detail-participation-cta" href="/go/survey/" target="_blank" rel="noopener noreferrer">설문 참여 ↗</a><div class="tier-code-panel" id="tierCodePanel" hidden><p class="tier-error" id="tierError" aria-live="polite"></p></div></section>
@@ -530,7 +530,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       <section class="approved-summary" id="officialSummary" aria-live="polite"><h4>공식 학교정보</h4><p class="approved-empty">해당 연도에 확인된 학교정보를 불러오는 중입니다.</p></section>
       <section class="approved-summary" id="reportOutcomes" aria-label="학교 종합평가" hidden></section>
       <section class="approved-summary" id="approvedSummary" aria-live="polite"><h4>등급별 승인 집계</h4><p class="approved-empty">Lv.1로 인증하면 검수된 추가 통계가 나타납니다.</p></section>
-      <div class="controls-bar"><div class="filter-right"><label for="questionSearch" class="sr-only">조사 문항 검색</label><input id="questionSearch" type="search" placeholder="문항 찾기" autocomplete="off"></div></div>
+      <div class="controls-bar"><div class="filter-right"><label for="questionSearch" class="sr-only">조사 문항 검색</label><input id="questionSearch" type="search" placeholder="문항 찾기" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div></div>
       <nav id="categoryNav" class="category-nav" aria-label="영역 바로가기"></nav>
       <div id="sections" class="report-sections"></div>
       <div id="emptyQuestions" class="empty-questions" hidden>입력한 검색어와 일치하는 문항이 없습니다.</div>
@@ -641,7 +641,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/beagu-game-rank-ui-v12304.js?v=12312-r6"></script>
 <script src="js/beagu-first-participation-v1.js?v=20261215-season-r1"></script>
 <script src="js/beagu-region-honor-v1.js?v=20261215-season-r1"></script>
-<script src="js/beagu-school-subscription-v1.js?v=subscriptions-20261216-r1"></script>
+<script src="js/beagu-school-subscription-v1.js?v=20261220-impact-r1"></script>
 <script src="js/school-search-card-v1.js?v=subscriptions-20261216-r1"></script>
 <script src="js/school-view-counts-v1.js?v=20261220-owner1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
@@ -2367,7 +2367,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     if(!link||link.hidden||!keys[link.hash]||(link.hash==='#reportHistory'&&state.tier===0))return;
     $('mainContent').dataset.reportPanel=keys[link.hash];
     const history=link.hash==='#reportHistory';
-    if(history&&!$('mainContent').dataset.historyOpen){$('mainContent').dataset.historyOpen='true';renderYearGrid();}
+    if(history&&!$('mainContent').dataset.historyOpen){$('mainContent').dataset.historyOpen='true';try{renderYearGrid();}catch(e){console.warn('역대자료 연도 목록 표시 실패',e);}}
     for(const [id,key] of [['Basic','basics'],['History','history'],['AI','ai']])
       $('reportDock'+id).setAttribute('aria-pressed',String(keys[link.hash]===key));
     renderReportHistoryChart();
@@ -2590,6 +2590,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     }catch(e){if(selection!==schoolSelection)return;console.warn(e);$('searchHelp').textContent='학교 정보를 조회하지 못했습니다.'}
     } finally {
       if(state.selectingReportSchool===selecting)state.selectingReportSchool=null;
+      if(state.school&&$('mainContent')?.dataset.historyOpen)renderReportHistoryChart();
       reportActionDock?.sync();
       window.BeaguLoading?.finish(beaguLoadingTask);
     }
@@ -2879,7 +2880,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     }
     if($('mainContent').dataset.reportPanel==='history')$('mainContent').dataset.historyOpen='true';
     if($('mainContent').dataset.historyOpen){
-      renderYearGrid();
+      try{renderYearGrid();}catch(e){console.warn('역대자료 연도 목록 표시 실패',e);}
       renderReportHistoryChart();
     }
   }
@@ -2903,6 +2904,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     if(!graph)return;
     graph.replaceChildren();graph.hidden=true;graph.setAttribute('aria-hidden','true');
     if(!state.school||!analysis?.allowed(reportAnalysisContext(),2)||!$('mainContent').dataset.historyOpen)return;
+    try{
     const history=recordedReportYears();
     const entries=[2023,2024,2025,2026].map(year=>{
       const entry=yearData(year),p=num(entry.percentile);
@@ -2918,6 +2920,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     summary.hidden=false;
     const markup=analysis.historyMarkup(entries);
     if(markup){graph.innerHTML=markup;graph.hidden=false;graph.removeAttribute('aria-hidden');}
+    }catch(e){console.warn('역대 백분위 그래프 표시 실패',e);graph.replaceChildren();graph.hidden=true;graph.setAttribute('aria-hidden','true');}
   }
   function renderReportOutcomes(){
     const host=$('reportOutcomes'),analysis=window.BeaguCardReportAnalysis;
@@ -2931,7 +2934,10 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
   window.addEventListener('beagu:participation-logged-out',clearReportEnhancements);
   window.addEventListener('pagehide',clearReportEnhancements);
   window.addEventListener('storage',event=>{if(event.key===TIER_SESSION_KEY||event.key===null)clearReportEnhancements();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearReportEnhancements();});
+  // Hiding clears protected enhancements; returning must repaint them (self-gating),
+  // otherwise the chart stays gone until an unrelated render. Auth-event clears are not restored here.
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearReportEnhancements();else if(state.school&&$('mainContent')?.dataset.historyOpen){renderReportHistoryChart();renderReportOutcomes();}});
+  window.addEventListener('pageshow',()=>{if(!document.hidden&&state.school&&$('mainContent')?.dataset.historyOpen){renderReportHistoryChart();renderReportOutcomes();}});
   // Scope the synchronous, permission-aware renderer to one accordion.
   function withinYear(panel,paint){
     if(!panel||yearPanels.get(panel.year)!==panel||state.tier<1)return;

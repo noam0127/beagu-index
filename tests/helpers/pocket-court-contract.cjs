@@ -76,8 +76,9 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
  await require('./desktop-menu-contract.cjs').checkSubscriptionMenu(page,drawer.locator('nav .beagu-subscription-section'));
  assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['구독','나의 페이지']);
- assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),ROUTES);
- assert.deepEqual(await drawer.locator('nav a').allTextContents(),LABELS);
+ // v2.01.17: exclude the subscription section's level-guide link from route links.
+ assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.getAttribute('href'))),ROUTES);
+ assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.textContent)),LABELS);
  assert.ok(await drawer.locator('[aria-current="page"]').count()<=1);
  if(active)assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),active);
  assert.equal(await drawer.locator('nav a svg').count(),ROUTES.length);
