@@ -59,6 +59,12 @@
   .msg.user { align-self: flex-end; background: #2f54eb; color: #fff; border-bottom-right-radius: 4px; }
   .msg.bot { align-self: flex-start; background: #f0f2f6; border-bottom-left-radius: 4px; }
   .msg .denominator { display: block; margin-top: 8px; font-size: 13px; color: #5b6577; }
+  .privacy-note { margin: 8px 0 12px; font-size: 13px; color: #5b6577; }
+  .privacy-note summary { cursor: pointer; font-weight: 600; color: #1c2333; }
+  .privacy-note ul { margin: 8px 0 0; padding-left: 18px; }
+  .privacy-note li { margin: 4px 0; }
+  .privacy-note p { margin: 8px 0 0; }
+  .msg.bot a.service-link { display: inline-block; margin-top: 8px; font-size: 13px; color: #2f54eb; font-weight: 600; text-decoration: none; }
   .examples { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
   .examples button, .clarify-options button {
     border: 1px solid #c7d2fe; background: #fff; border-radius: 999px;
@@ -116,8 +122,8 @@
 </head>
 <body>
 
-<!-- 상단 고정 안내문구 (명세 v2 확정 문구 — 임의로 바꾸지 않는다) -->
-<div class="notice-bar">공개 통계 기준이며 설문 원자료·계정·학생정보는 AI로 전송되지 않습니다. 실명·개인정보 입력을 피해 주세요.</div>
+<!-- 상단 고정 안내문구 (2026-12-21 질문 수집 안내 한 줄 추가 — ChatGPT·Pickle 고지 방식 반영) -->
+<div class="notice-bar">공개 통계 기준이며 설문 원자료·계정·학생정보는 AI로 전송되지 않습니다. 입력한 질문은 답변·안내 개선을 위해 저장되며, 실명·개인정보 입력을 피해 주세요.</div>
 
 <main>
   <!-- 비관리자 잠금 안내: 서버 세션 확인이 끝나기 전 기본 상태 -->
@@ -144,12 +150,24 @@
       서버가 계산한 값이며, AI는 질문을 해석하는 데만 쓰입니다.
     </p>
 
+    <details class="privacy-note" id="question-privacy-note">
+      <summary>질문 수집 안내</summary>
+      <ul>
+        <li><strong>저장하는 것</strong> — 입력한 질문 원문(이메일·전화번호·주민등록번호처럼 보이는 부분은 [이메일] 등으로 가려 저장), 결과 상태, 해석된 지역·연도·문항, 고른 AI 수준.</li>
+        <li><strong>쓰는 곳</strong> — 답변과 안내 문구·조사 문항을 개선하고, 어떤 질문이 많은지 살펴보는 데 씁니다.</li>
+        <li><strong>보관</strong> — 질문 원문은 1년 뒤 지우고, 그 뒤에는 개인을 특정할 수 없는 통계만 남깁니다.</li>
+        <li><strong>저장하지 않는 것</strong> — 계정 식별자, 로그인 토큰, IP 주소. 설문 원자료와 학생 정보는 AI로 보내지 않습니다.</li>
+      </ul>
+      <p>질문 내용은 보통 개인을 특정하지 않지만, 실수로 실명·나이·주소 같은 개인정보를 적지 않도록 주의해 주세요.</p>
+    </details>
+
     <div id="messages" aria-live="polite"></div>
 
     <div class="examples" id="examples">
       <button type="button">2026년 부산 토요근무 현황 알려줘</button>
       <button type="button">전국 친목회 현황은?</button>
       <button type="button">강원 수업시수 분포 알려줘</button>
+      <button type="button">배구지수 레벨은 어떻게 올려?</button>
     </div>
 
     <!-- 한도 초과 안내 -->
@@ -437,6 +455,18 @@ function renderClarify(data) {
   }
 }
 
+function renderServiceAnswer(data) {
+  // 배구지수 자체 질문의 답 — 기존 안내·FAQ 문구를 요약한 서버 문장과 링크.
+  const el = addMessage("bot", data.answer || "안내를 찾았어요.");
+  if (data.url) {
+    const link = document.createElement("a");
+    link.className = "service-link";
+    link.href = data.url;
+    link.textContent = (data.url_label || "안내 보기") + " →";
+    el.appendChild(link);
+  }
+}
+
 /* ------------------------------------------------------------------ *
  * 질문 전송
  * ------------------------------------------------------------------ */
@@ -478,6 +508,8 @@ async function submitQuestion(rawText) {
     if (data.status === "answered" || data.status === "tie_hold" ||
         data.status === "private") {
       renderResult(data.result);
+    } else if (data.status === "service_answer") {
+      renderServiceAnswer(data);
     } else if (data.status === "clarify") {
       renderClarify(data);
     } else {
