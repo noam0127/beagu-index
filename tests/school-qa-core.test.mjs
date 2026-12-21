@@ -12,8 +12,9 @@ import {
   representativeValue,
   validateAiQuery,
   DEFAULT_DAILY_LIMIT,
+  DEFAULT_DAILY_LIMITS,
   SERVICE_FAQ,
-  AI_LEVEL_MIN_LEVEL,
+  AI_LEVELS,
   SCHOOL_INTENTS,
   SCHOOL_PUBLIC_COLUMNS,
   catalogForLevel,
@@ -21,7 +22,6 @@ import {
   isValidSchoolQuery,
   normalizeLevel,
   projectAggregateForLevel,
-  requiredLevelForAiLevel,
   resolveAiLevel,
   sidoStandardFromName,
 } from "../js/school-qa-core.mjs";
@@ -183,23 +183,24 @@ test("다수결·동률: 최빈값이 대표값, 동률 학교는 제외하고 �
 });
 
 // 5. 일일 한도
-test("한도: 기본 20회, 규칙 질의 미차감, KST 자정 초기화, 초과 안내+링크", () => {
-  assert.equal(DEFAULT_DAILY_LIMIT, 20);
+test("한도: 레벨별 기본값 5·15·40·100, 규칙 질의 미차감, KST 자정 초기화, 초과 안내+링크", () => {
+  assert.deepEqual({ ...DEFAULT_DAILY_LIMITS }, { lv0: 5, lv1: 15, lv2: 40, admin: 100 });
+  assert.equal(DEFAULT_DAILY_LIMIT, 15);
 
   // 규칙 질의는 한도를 다 써도 허용되고 차감되지 않는다
-  const rule = checkDailyLimit({ used: 20, source: "rule", now: new Date("2026-12-21T03:00:00Z") });
+  const rule = checkDailyLimit({ used: 15, source: "rule", now: new Date("2026-12-21T03:00:00Z") });
   assert.equal(rule.allowed, true);
   assert.equal(rule.charged, false);
   assert.equal(rule.remaining, 0);
 
   // AI 질의는 남은 횟수를 알려준다
-  const ai = checkDailyLimit({ used: 19, source: "ai", now: new Date("2026-12-21T03:00:00Z") });
+  const ai = checkDailyLimit({ used: 14, source: "ai", now: new Date("2026-12-21T03:00:00Z") });
   assert.equal(ai.allowed, true);
   assert.equal(ai.charged, true);
   assert.equal(ai.remaining, 0);
 
   // 한도 초과: 무료 웹 한계 안내와 검색/통계 링크
-  const over = checkDailyLimit({ used: 20, source: "ai", now: new Date("2026-12-21T03:00:00Z") });
+  const over = checkDailyLimit({ used: 15, source: "ai", now: new Date("2026-12-21T03:00:00Z") });
   assert.equal(over.allowed, false);
   assert.equal(over.charged, false);
   assert.match(over.notice.message, /무료 웹/);
@@ -221,7 +222,7 @@ test("한도: 기본 20회, 규칙 질의 미차감, KST 자정 초기화, 초�
   });
   assert.equal(reset.allowed, true);
   assert.equal(reset.used, 0);
-  assert.equal(reset.remaining, 19);
+  assert.equal(reset.remaining, 14);
 });
 
 // 6. 보안: AI 출력 화이트리스트 검증
@@ -388,35 +389,22 @@ test("서비스 FAQ 항목은 모두 제목·답·링크를 갖고, 답은 기�
 // 레벨별 차등 공개 (docs/school-qa-level-policy-proposal.md)
 // ---------------------------------------------------------------------------
 
-test("AI 수준 서버 강제: basic(0)·smart(1)·deep(2), 레벨을 넘으면 level_required", () => {
-  assert.deepEqual({ ...AI_LEVEL_MIN_LEVEL }, { basic: 0, smart: 1, deep: 2 });
-  assert.equal(requiredLevelForAiLevel("basic"), 0);
-  assert.equal(requiredLevelForAiLevel("smart"), 1);
-  assert.equal(requiredLevelForAiLevel("deep"), 2);
-  assert.equal(requiredLevelForAiLevel("ultra"), null);
+test("AI 수준은 전 레벨 개방: basic·smart·deep 모두 레벨 게이트 없이 허용한다", () => {
+  assert.deepEqual([...AI_LEVELS], ["basic", "smart", "deep"]);
 
-  // Lv.0은 basic만: smart·deep은 403 level_required와 required_level
-  assert.deepEqual(resolveAiLevel("basic", 0), {
-    ok: true,
-    ai_level: "basic",
-    required_level: 0,
-    user_level: 0,
-  });
-  const lv0Smart = resolveAiLevel("smart", 0);
-  assert.equal(lv0Smart.ok, false);
-  assert.equal(lv0Smart.reason, "level_required");
-  assert.equal(lv0Smart.required_level, 1);
-  assert.equal(lv0Smart.user_level, 0);
-  assert.equal(resolveAiLevel("deep", 0).required_level, 2);
+  // Lv.0도 basic·smart·deep 모두 허용 (403 level_required 없음)
+  for (const aiLevel of AI_LEVELS) {
+    const lv0 = resolveAiLevel(aiLevel, 0);
+    assert.equal(lv0.ok, true, aiLevel);
+    assert.equal(lv0.ai_level, aiLevel);
+    assert.equal(lv0.user_level, 0);
+    assert.equal(lv0.required_level, undefined);
+    assert.equal(lv0.reason, undefined);
 
-  // Lv.1은 smart까지, deep은 잠금
-  assert.equal(resolveAiLevel("smart", 1).ok, true);
-  const lv1Deep = resolveAiLevel("deep", 1);
-  assert.equal(lv1Deep.reason, "level_required");
-  assert.equal(lv1Deep.required_level, 2);
-
-  // Lv.2·관리자(2)는 세 수준 모두 허용
-  assert.equal(resolveAiLevel("deep", 2).ok, true);
+    // Lv.1·Lv.2도 동일하게 모든 수준을 쓴다
+    assert.equal(resolveAiLevel(aiLevel, 1).ok, true, aiLevel);
+    assert.equal(resolveAiLevel(aiLevel, 2).ok, true, aiLevel);
+  }
 
   // 생략 시 기본값: Lv.0은 basic, Lv.1 이상은 smart
   assert.equal(resolveAiLevel(null, 0).ai_level, "basic");
@@ -434,7 +422,9 @@ test("AI 수준 서버 강제: basic(0)·smart(1)·deep(2), 레벨을 넘으면 
   assert.equal(normalizeLevel("1"), 0);
   assert.equal(normalizeLevel(1), 1);
   assert.equal(normalizeLevel(2), 2);
-  assert.equal(resolveAiLevel("smart", 9).reason, "level_required");
+  // 범위 밖 레벨도 Lv.0으로 정규화된 뒤 AI 수준은 막지 않는다
+  assert.equal(resolveAiLevel("smart", 9).ok, true);
+  assert.equal(resolveAiLevel("smart", 9).user_level, 0);
 });
 
 test("레벨별 문항 카탈로그: 확장 상세 문항(minLevel 2)은 Lv.2에만 보인다", () => {

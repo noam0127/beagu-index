@@ -12,9 +12,10 @@
 - `js/school-qa-core.mjs` — 순수 로직: 규칙 매칭, AI 출력 화이트리스트
   검증, 다수결·동률 보류, 분모 병기, 3개교 미만 비공개, 일일 한도 판정.
 - `tests/school-qa-core.test.mjs` — 합성자료·Edge 정적 계약 테스트
-  (`node --test tests/*.test.mjs`, 2026-12-21 레벨 공개·개별 학교 질문 반영 후
-  두 파일 53/53 통과). 레벨 투영·`ai_level` 강제·세션 검증·시군구 보정·
-  학교 이름 추출·`school_item`/`school_info` 계약 포함.
+  (`node --test tests/school-qa-core.test.mjs tests/school-qa-edge-contract.test.mjs`,
+  2026-12-21 전 레벨 AI 개방·레벨별 한도 차등 반영 후 두 파일 56/56 통과).
+  레벨 투영·AI 수준 개방·세션 검증·시군구 보정·학교 이름 추출·
+  `school_item`/`school_info` 계약 포함.
 - `supabase/functions/beagu-school-qa-v1/index.ts` — 인증·관리자 확인
   (기존 사이트 방식: `beagu_admin_accounts` 허용목록 + MFA aal2 +
   활성 세션 RPC, fail-closed), 분당 버스트·일일 한도 원자 증가,
@@ -43,52 +44,71 @@
   응답률 병기.
 - 소표본: 유효 응답 3개교 미만이면 목록·비율·분모를 숨기고
   소표본 보호 안내만 반환.
-- 한도: 계정별 일일 AI 질문 기본 20회(KST 자정 초기화), 규칙 매칭
+- 한도: 사용자 레벨별 일일 AI 질문 한도 — 공개 Lv.0 5회 · Lv.1 15회 ·
+  Lv.2 40회 · 관리자 100회(KST 자정 초기화). 규칙 매칭·서비스 FAQ
   질의는 미차감. 초과 시 429 + 무료 웹 한계 안내 + 검색/통계 버튼.
 - 보안: 설문 원응답·자유서술·계정 정보·학생 식별자료는 외부 AI로
   보내지 않는다. AI 입력은 질문·문항 카탈로그·지역 목록뿐이며,
   출력은 허용 JSON만 통과한다(SQL 생성 금지).
 - 2026년 자료는 공개 집계 전용 뷰/RPC만 조회한다.
 
-## 레벨별 차등 공개와 AI 수준 서버 강제 (2026-12-21 구현)
+## 레벨별 차등 공개와 AI 수준 전 레벨 개방 (2026-12-21 구현·개정)
 
-설계 출처: `docs/school-qa-level-policy-proposal.md`. `QA_ENABLED` 기본 OFF와
+설계 출처: `docs/school-qa-level-policy-proposal.md`(개정판). `QA_ENABLED` 기본 OFF와
 공개 범위 확대 승인은 그대로다. 클라이언트가 보낸 레벨은 어디에서도 믿지 않는다.
+
+2026-12-21 개정: **AI 수준(`basic`·`smart`·`deep`)은 모든 사용자 레벨에 열고**,
+잠그는 대신 **사용자 레벨별 일일 한도**로 차등한다. 「빠른 답변(basic)」을
+규칙 전용으로 두지 않는다 — 규칙 매칭·서비스 FAQ가 먼저 즉시 답하고, 걸리지
+않은 자연어 질문은 `basic`·`smart`·`deep` 모두 같은 AI 해석 경로로 보낸다.
 
 ### 인증 경로 (매 요청 Edge가 확인, fail-closed)
 
 - **관리자 Bearer 토큰** — 기존 방식 그대로(`beagu_admin_accounts` 허용목록 +
   role owner/admin + MFA `aal2` + `beagu_admin_active_mfa_session`). 성공하면
-  레벨 2 관리자로 보고 일일 한도는 20회다.
+  레벨 2 관리자로 보고 일일 한도는 100회다.
 - **참여코드 세션 `X-Beagu-Session`** — 64자리 hex 토큰의 SHA-256 해시를
   `beagu_level_sessions.token_sha256`과 대조하고 만료를 확인한다(`access_level`은
   1·2만 인정). Lv.2는 매 요청 `beagu_has_earned_challenge_visitor`로 획득 자격을
-  재확인한다. 토큰 원문은 저장·로그·AI 전송 금지. 일일 한도는 Lv.1 20회,
-  Lv.2 40회(`QA_DAILY_LIMIT_LV2`, 제안값).
-- **공개 Lv.0** — 비로그인 규칙 질의만. `QA_ALLOW_PUBLIC_LV0=true`일 때만 열리고
-  기본은 401 `auth_required`(fail-closed). 세션이 확인되지 않은 요청을 유효한
-  Lv.0 세션으로 강등하지 않는다(응답에 `session_invalid: true`만 남김).
-- 한도 카운터 키는 계정에서 세션 주체로 나뉜다. 세션은 토큰 해시의 해시
+  재확인한다. 토큰 원문은 저장·로그·AI 전송 금지. 일일 한도는 Lv.1 15회,
+  Lv.2 40회(`QA_DAILY_LIMIT_LV1`·`QA_DAILY_LIMIT_LV2`).
+- **공개 Lv.0** — 비로그인도 AI 질문 하루 5회까지 쓸 수 있다.
+  `QA_ALLOW_PUBLIC_LV0=true`일 때만 열리고 기본은 401 `auth_required`(fail-closed).
+  세션이 확인되지 않은 요청을 유효한 Lv.0 세션으로 강등하지 않는다(응답에
+  `session_invalid: true`만 남김). 데이터는 시도 단위 집계·학교 기본정보만 열리고
+  학교 목록·시군구 단위·개별 학교 조사값(`school_item`)은 Lv.1 이상에서 열린다.
+- 한도 카운터 키는 계정과 세션 주체로 나뉜다. 관리자는 `accountId`로
+  `qa_daily_usage`·`qa_burst_usage`를, 세션은 토큰 해시의 해시
   `sha256("qa-subject-v1:" + token_sha256)`인 비가역 `subject_key`로
-  `qa_subject_daily_usage`·`qa_subject_burst_usage` 카운터를 쓴다. 원문 토큰·토큰
-  해시는 카운터 키에 들어가지 않는다.
+  `qa_subject_daily_usage`·`qa_subject_burst_usage`를 쓴다. 원문 토큰·토큰 해시는
+  카운터 키에 들어가지 않는다. 공개 Lv.0은 세션 토큰이 없으므로 클라이언트 IP
+  (`cf-connecting-ip` → `x-real-ip` → `x-forwarded-for`)를 서버 비밀값
+  (`SUPABASE_SERVICE_ROLE_KEY`)으로 감싼 SHA-256 해시의 해시를 `subject_key`로
+  쓴다. IP 원문은 저장·로그·응답에 남기지 않으며 키에서 IP를 되돌릴 수 없다.
+- 일일 한도 기본값의 단일 출처는 `core.mjs`의 `DEFAULT_DAILY_LIMITS`
+  (`lv0: 5, lv1: 15, lv2: 40, admin: 100`)이고, Edge가 환경변수
+  `QA_DAILY_LIMIT_LV0`·`QA_DAILY_LIMIT_LV1`·`QA_DAILY_LIMIT_LV2`·
+  `QA_DAILY_LIMIT_ADMIN`으로 덮어쓸 수 있다. DB 함수 `qa_*_daily_usage`는
+  한도를 저장하지 않고 호출 시 받은 `p_limit`으로 판정한다(별도 SQL 마이그레이션 없음).
 
-### `ai_level` 서버 강제
+### `ai_level` — 전 레벨 개방, 레벨별 일일 한도로 차등
 
 | 요청 `ai_level` | 최소 레벨 | 처리 |
 |---|---|---|
-| `basic` | 0 | 규칙 매칭 → 서비스 FAQ만. AI 호출 없음·한도 미차감. 못 찾으면 되묻기 |
-| `smart` | 1 | 규칙·FAQ 다음 AI 해석. AI 질의는 일일 한도 차감 |
-| `deep` | 2 | smart와 같은 경로 + 승인된 확장 상세 문항(`minLevel: 2`) 열람 |
+| `basic` | 없음(0 포함) | 규칙 매칭 → 서비스 FAQ. 걸리지 않으면 AI 해석(한도 차감) |
+| `smart` | 없음(0 포함) | 규칙·FAQ 다음 AI 해석(한도 차감) |
+| `deep` | 없음(0 포함) | smart와 같은 경로. 승인된 확장 상세 문항(`minLevel: 2`)은 여전히 Lv.2 이상만 |
 
-- 요청 `ai_level`이 확인된 레벨을 넘으면 `403` +
-  `{ error: "level_required", required_level, ai_level, user_level }`을 돌려주고
-  `qa_questions`에 `outcome:"level_required"`로 남긴다. 허용 밖 문자열은
-  `400 invalid_ai_level`. 생략하면 Lv.0은 `basic`, Lv.1 이상은 `smart`다.
+- `basic`·`smart`·`deep` 모두 확인된 레벨과 무관하게 같은 AI 해석 경로를 쓴다.
+  `403 level_required`로 AI 수준을 막지 않는다. 허용 밖 문자열만 `400 invalid_ai_level`.
+  생략하면 Lv.0은 `basic`, Lv.1 이상은 `smart`다.
+- AI 해석이 필요한 질문(규칙 매칭·서비스 FAQ 실패)에만 일일 한도를 원자적으로
+  차감한다. 제공자 장애·집계 실패 시 환불한다. 분당 버스트 제한(기본 5회)은
+  관리자·세션·공개 Lv.0 모두에게 일일 차감 전에 적용한다.
 - 문항 카탈로그는 확인된 레벨에 맞는 문항만 남긴다(`catalogForLevel`): 규칙 매칭·
   AI 입력·되묻기 선택지 모두. 문항에 `minLevel`이 없으면 0(기본 문항)이다.
 - 세션·`init` 응답에는 화면이 `setUserLevel(data.user_level)`에 쓰는
-  `user_level`·`level`·`auth_kind`가 포함된다.
+  `user_level`·`level`·`auth_kind`와 `limit`(그 레벨의 일일 한도)·`remaining`이 포함된다.
 
 ### 응답 투영(projection) — Edge에서만, SQL에 레벨을 넘기지 않는다
 
@@ -99,7 +119,8 @@
 | 학교 목록·학교명 | × (`status:"level_locked"`, `required_level:1`) | ○ | ○ |
 | 학교별 대표값 | × | ○ | ○ |
 | 승인된 확장 상세 문항 (`minLevel:2`) | × | × | ○ |
-| 일일 AI 질문 한도 | 규칙 질의만 | 20회 | 40회 (제안) / 관리자 20회 |
+| AI 해석 (`basic`·`smart`·`deep`) | ○ | ○ | ○ |
+| 일일 AI 질문 한도 | 5회 | 15회 | 40회 / 관리자 100회 |
 
 - Lv.0에 시군구 질의가 오면 Edge가 `sigungu` 없이 시도 단위로 다시 조회하고
   `sigungu_demoted:true`·`requested_sigungu`·`required_level:1`·`level_message`를
