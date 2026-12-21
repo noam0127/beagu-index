@@ -639,6 +639,10 @@ test("ask는 로그인 회원이면 스레드에 질문·응답(content+payload)
 test("region_schools: 공개 명부에서 운영 초등학교 수와 예시 15곳, 링크를 전 레벨에 답한다", () => {
   assert.match(coreSource, /export const REGION_SCHOOLS_INTENT = "region_schools";/);
   assert.match(coreSource, /export const REGION_SCHOOL_KEYWORDS = Object\.freeze\(\[/);
+  assert.match(coreSource, /export const REGION_SCHOOL_TOPIC_WORDS = Object\.freeze\(\[/);
+  assert.match(coreSource, /const wantsSchoolList = REGION_SCHOOL_KEYWORDS\.some/);
+  assert.match(coreSource, /const hasTopicWord = REGION_SCHOOL_TOPIC_WORDS\.some/);
+  assert.match(coreSource, /if \(wantsSchoolList && !hasTopicWord\) \{/);
   assert.match(src, /const REGION_SCHOOLS_SAMPLE_LIMIT = 15;/);
   assert.match(src, /params\.set\("status", `eq\.\$\{SCHOOL_LOOKUP_FILTERS\.status\}`\);/);
   assert.match(src, /params\.set\("school_kind", `eq\.\$\{SCHOOL_LOOKUP_FILTERS\.schoolKind\}`\);/);
@@ -666,6 +670,8 @@ test("region_schools는 AI 해석 화이트리스트와 프롬프트에도 있�
   assert.match(coreSource, /if \(regionSido === null && sigungu === null\) return clarify\("region_missing"\);/);
   assert.match(src, /"intent":"list"\|"ratio"\|"school_item"\|"school_info"\|"region_schools"/);
   assert.match(src, /intent를 \\"region_schools\\"로 하고 sido에 시도 정식명/);
+  // 설문 주제 질문을 region_schools로 해석하지 않도록 프롬프트에 금지 문장을 둔다
+  assert.match(src, /출근·근무·비율·통계를 함께 물으면 region_schools를 쓰지 말고 ratio 또는 list로 해석하라/);
 });
 
 test("natural clarify: 고정 문구 대신 assistant_reply·clarify_options로 답하고 clarify는 한도를 환불한다", () => {
