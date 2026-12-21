@@ -42,14 +42,14 @@ store.delete(key);win.dispatchEvent(new Event('beagu:participation-logged-out'))
 assert.deepEqual([...win.BeaguSchoolSubscription.ids()],[],'signed-out state yields no signal ids');
 assert.deepEqual(subEvents.at(-1),[],'logout reset emits empty ids');
 assert.equal(button.attrs['aria-pressed'],'false');
-assert.match(sidebar.children[0].textContent,/개인 참여코드/);
+assert.match(sidebar.children[0].textContent,/개인참여코드/);
 // My-records entry point: load()/state() expose no ids for locked accounts
 // (common password / Lv.0), and the list is still never persisted.
 store.set(key,'c'.repeat(64));win.dispatchEvent(new Event('beagu:level-state-change'));
 await win.BeaguSchoolSubscription.load();await tick();
 assert.equal(win.BeaguSchoolSubscription.state(),'locked');
 assert.deepEqual([...win.BeaguSchoolSubscription.ids()],[],'locked account yields no ids');
-assert.match(sidebar.children[0].textContent,/개인 참여코드/);
+assert.match(sidebar.children[0].textContent,/개인참여코드/);
 assert.ok(![...store.values()].some(v=>String(v).includes(fixture.id)),'locked list never persisted');
 store.set(key,token);await win.BeaguSchoolSubscription.load(true);await tick();
 assert.equal(win.BeaguSchoolSubscription.state(),'ok','personal account reloads via load()');
