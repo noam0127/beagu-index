@@ -12,13 +12,24 @@
 // - 비율의 주 분모는 유효 응답 학교 수이고, 지역 전체 초등학교 수와
 //   유효 응답률을 병기한다.
 // - 유효 응답 학교가 3개교 미만이면 목록·비율·분모를 모두 숨긴다.
-// - 계정별 일일 AI 질문 한도는 기본 20회, KST 자정에 초기화한다.
-//   규칙 매칭으로 처리된 질의는 한도를 차감하지 않는다.
+// - 일일 AI 질문 한도는 사용자 레벨별로 다르다(Lv.0 5 · Lv.1 15 · Lv.2 40 ·
+//   관리자 100), KST 자정에 초기화한다. 규칙 매칭·서비스 FAQ로 처리된 질의는
+//   한도를 차감하지 않는다.
 //
 // 주의: 이 모듈은 판정만 한다. 한도 카운터의 원자적 증가, 관리자 게이트,
 // 개별 학교 이름 공개 기준 같은 서버 강제는 호출자 책임이다.
 
-export const DEFAULT_DAILY_LIMIT = 20;
+// 레벨별 일일 AI 질문 한도 기본값. Edge Function이 환경변수
+// (QA_DAILY_LIMIT_LV0/LV1/LV2/ADMIN)로 덮어쓸 수 있고, 덮어쓰지 않으면 이 값을 쓴다.
+// 모든 사용자 레벨이 basic·smart·deep AI 해석을 쓸 수 있고, 잠그는 대신 한도로
+// 차등한다.
+export const DEFAULT_DAILY_LIMITS = Object.freeze({
+  lv0: 5,
+  lv1: 15,
+  lv2: 40,
+  admin: 100,
+});
+export const DEFAULT_DAILY_LIMIT = DEFAULT_DAILY_LIMITS.lv1;
 export const MIN_VALID_SCHOOLS = 3;
 export const ALLOWED_INTENTS = Object.freeze(["list", "ratio"]);
 // 개별 학교 질문 — school_item(설문 문항 대표값, Lv.1+) · school_info(공개 기본정보, 전 레벨).
@@ -794,7 +805,7 @@ export function aggregateSchools(input = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// 5. 일일 한도 판정 (KST 날짜, 기본 20회, 규칙 질의 미차감)
+// 5. 일일 한도 판정 (KST 날짜, 레벨별 기본 한도, 규칙 질의 미차감)
 // ---------------------------------------------------------------------------
 
 // KST는 고정 UTC+9 (서머타임 없음). 서버 시계 기준으로 날짜 키를 만든다.
@@ -810,7 +821,7 @@ export function limitExceededNotice(options = {}) {
   return {
     message:
       "오늘의 AI 질문 한도를 모두 사용했습니다. 배구지수는 무료 웹으로 운영되어 " +
-      "계정별 일일 질문 수를 제한하고 있습니다. 한도는 자정(한국 시간)에 초기화되며, " +
+      "레벨별 일일 질문 수를 제한하고 있습니다. 한도는 자정(한국 시간)에 초기화되며, " +
       "그전에는 학교 검색과 통계에서 바로 확인할 수 있습니다.",
     links: [
       { label: "학교 검색", href: search },
@@ -1048,26 +1059,22 @@ export function matchServiceFaq(text, options = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// 6. 레벨별 차등 공개 — AI 수준 최소 레벨과 응답 투영(projection)
+// 6. 레벨별 차등 공개 — AI 수준 개방과 응답 투영(projection)
 // ---------------------------------------------------------------------------
 //
-// 정책 출처: docs/school-qa-level-policy-proposal.md
+// 정책 출처: docs/school-qa-v1.md (docs/school-qa-level-policy-proposal.md 개정)
 //   - 레벨은 회원 계정이 아니라 참여코드 세션 기준(Lv.0·Lv.1·Lv.2)이고,
 //     관리자는 레벨 2로 본다. 클라이언트가 주장하는 레벨은 받지 않는다.
-//   - AI 수준(ai_level) 최소 레벨: basic=0, smart=1, deep=2.
-//   - Lv.0은 시도 단위 집계만 본다. 학교 목록·학교명·시군구 단위 결과는
-//     레벨이 필요하며, 이 투영 단계에서만 잠금/제거한다. SQL에 레벨을 넘기지
-//     않는다(우회 경로 방지).
+//   - AI 수준(ai_level)은 basic·smart·deep 모두 전 레벨에 열려 있다(레벨 게이트
+//     없음). 잠그는 대신 사용자 레벨별 일일 한도(DEFAULT_DAILY_LIMITS)로 차등한다.
+//   - 데이터 공개 범위는 레벨로 나눈다. Lv.0은 시도 단위 집계만 보고, 학교 목록·
+//     학교명·시군구 단위 결과·개별 학교 조사값(school_item)은 레벨이 필요하며,
+//     이 투영 단계에서만 잠금/제거한다. SQL에 레벨을 넘기지 않는다(우회 경로 방지).
 //   - 소표본 비공개(유효 응답 3개교 미만)는 레벨과 무관하게 항상 유지한다.
 //     관리자도 예외가 아니다. 투영은 정보를 더하지 않는다.
 
 export const MAX_LEVEL = 2;
-export const AI_LEVEL_MIN_LEVEL = Object.freeze({ basic: 0, smart: 1, deep: 2 });
-
-export function requiredLevelForAiLevel(aiLevel) {
-  if (typeof aiLevel !== "string" || !Object.hasOwn(AI_LEVEL_MIN_LEVEL, aiLevel)) return null;
-  return AI_LEVEL_MIN_LEVEL[aiLevel];
-}
+export const AI_LEVELS = Object.freeze(["basic", "smart", "deep"]);
 
 // 서버가 확인한 숫자 레벨만 받는다. 범위 밖 값·숫자가 아닌 값은 Lv.0으로 본다(fail-closed).
 export function normalizeLevel(level) {
@@ -1080,32 +1087,21 @@ export function defaultAiLevelForLevel(level) {
   return normalizeLevel(level) >= 1 ? "smart" : "basic";
 }
 
-// 요청의 ai_level을 확인된 레벨과 대조한다. 레벨이 모자라면 level_required.
+// 요청의 ai_level을 검증한다. basic·smart·deep 모두 전 레벨에 열려 있어 레벨로
+// 거절하지 않는다(레벨 게이트 없음). 허용 밖 값만 invalid_ai_level이다.
 export function resolveAiLevel(requested, level) {
   const verified = normalizeLevel(level);
   const aiLevel = requested === null || requested === undefined || requested === ""
     ? defaultAiLevelForLevel(verified)
     : requested;
-  if (typeof aiLevel !== "string" || !Object.hasOwn(AI_LEVEL_MIN_LEVEL, aiLevel)) {
+  if (typeof aiLevel !== "string" || !AI_LEVELS.includes(aiLevel)) {
     return {
       ok: false,
       reason: "invalid_ai_level",
       message: "AI 수준은 basic·smart·deep 중 하나여야 합니다.",
     };
   }
-  const required = AI_LEVEL_MIN_LEVEL[aiLevel];
-  if (required > verified) {
-    const label = aiLevel === "smart" ? "자세한 답변" : aiLevel === "deep" ? "깊은 답변" : "빠른 답변";
-    return {
-      ok: false,
-      reason: "level_required",
-      required_level: required,
-      ai_level: aiLevel,
-      user_level: verified,
-      message: `「${label}」은 Lv.${required} 이상 회원만 사용할 수 있습니다.`,
-    };
-  }
-  return { ok: true, ai_level: aiLevel, required_level: required, user_level: verified };
+  return { ok: true, ai_level: aiLevel, user_level: verified };
 }
 
 // 레벨이 낮은 호출자에게는 문항 카탈로그에서 레벨이 필요한 문항을 숨긴다.

@@ -29,6 +29,7 @@
 import {
   aggregateSchools,
   catalogForLevel,
+  DEFAULT_DAILY_LIMITS,
   DEFAULT_SIDO,
   isValidSchoolQuery,
   limitExceededNotice,
@@ -57,24 +58,22 @@ const QA_ENABLED = Deno.env.get("QA_ENABLED") === "true";
 const QA_ALLOWED_ORIGIN =
   Deno.env.get("QA_ALLOWED_ORIGIN") ?? "https://baeguindex.com";
 
-// 계정별 일일 AI 질문 한도. 기본 권장 20회, KST 자정 초기화 (DB 함수 담당).
-const DAILY_LIMIT = (() => {
-  const parsed = Number.parseInt(Deno.env.get("QA_DAILY_LIMIT") ?? "20", 10);
-  return Number.isFinite(parsed) && parsed >= 1 && parsed <= 1000
-    ? parsed
-    : 20;
-})();
+// 사용자 레벨별 일일 AI 질문 한도. KST 자정 초기화(DB 함수 담당).
+// 모든 레벨이 AI 해석을 쓸 수 있고, 잠그는 대신 하루 한도로 차등한다.
+// 기본값은 core DEFAULT_DAILY_LIMITS(Lv.0 5 · Lv.1 15 · Lv.2 40 · 관리자 100).
+function envDailyLimit(name: string, fallback: number): number {
+  const parsed = Number.parseInt(Deno.env.get(name) ?? String(fallback), 10);
+  return Number.isFinite(parsed) && parsed >= 1 && parsed <= 1000 ? parsed : fallback;
+}
+const DAILY_LIMIT_LV0 = envDailyLimit("QA_DAILY_LIMIT_LV0", DEFAULT_DAILY_LIMITS.lv0);
+const DAILY_LIMIT_LV1 = envDailyLimit("QA_DAILY_LIMIT_LV1", DEFAULT_DAILY_LIMITS.lv1);
+const DAILY_LIMIT_LV2 = envDailyLimit("QA_DAILY_LIMIT_LV2", DEFAULT_DAILY_LIMITS.lv2);
+const DAILY_LIMIT_ADMIN = envDailyLimit("QA_DAILY_LIMIT_ADMIN", DEFAULT_DAILY_LIMITS.admin);
 
-// Lv.2 일일 AI 질문 한도(정책 제안값 40). 관리자·Lv.1은 기본 20회를 쓴다.
-const DAILY_LIMIT_LV2 = (() => {
-  const parsed = Number.parseInt(Deno.env.get("QA_DAILY_LIMIT_LV2") ?? "40", 10);
-  return Number.isFinite(parsed) && parsed >= 1 && parsed <= 1000 ? parsed : 40;
-})();
-
-// 공개 Lv.0(비로그인, 규칙 질의만)은 별도 승인 때만 연다. 기본은 fail-closed.
+// 공개 Lv.0(AI 질문 포함)은 별도 승인 때만 연다. 기본은 fail-closed.
 const QA_ALLOW_PUBLIC_LV0 = Deno.env.get("QA_ALLOW_PUBLIC_LV0") === "true";
 
-// 계정별 분당 버스트 제한. 규칙 질의에도 적용한다(남용 방지).
+// 호출자별 분당 버스트 제한. 규칙 질의에도 적용한다(남용 방지).
 const BURST_LIMIT = (() => {
   const parsed = Number.parseInt(
     Deno.env.get("QA_BURST_LIMIT_PER_MINUTE") ?? "5",
@@ -393,6 +392,26 @@ async function sha256Hex(value: string): Promise<string> {
   return toHex(new Uint8Array(digest));
 }
 
+/** 요청한 클라이언트 IP — Supabase Edge가 붙이는 헤더만 본다. */
+function clientIpOf(req: Request): string {
+  const raw = req.headers.get("cf-connecting-ip")
+    ?? req.headers.get("x-real-ip")
+    ?? req.headers.get("x-forwarded-for")?.split(",")[0]
+    ?? "";
+  return raw.trim().toLowerCase().slice(0, 100);
+}
+
+/**
+ * 공개 Lv.0의 일일 한도 카운터 키. 세션 토큰이 없으므로 클라이언트 IP를
+ * 서버 비밀값(service_role key)으로 한 번 더 감싼 SHA-256 해시의 해시를 쓴다.
+ * IP 원문은 저장·로그·응답 어디에도 남기지 않고, 키에서 IP를 되돌릴 수 없다.
+ */
+async function publicSubjectKey(req: Request): Promise<string> {
+  const ip = clientIpOf(req) || "unknown";
+  const keyed = await sha256Hex(`${SUPABASE_SERVICE_ROLE_KEY}:qa-public-v1:${ip}`);
+  return sha256Hex(`qa-subject-v1:${keyed}`);
+}
+
 /** service_role PostgREST 조회 — 통신 실패와 "행 없음"을 구분한다. */
 async function serviceGetChecked<T>(
   path: string,
@@ -477,6 +496,7 @@ type Caller = {
   kind: "admin" | "session" | "public";
   level: 0 | 1 | 2;
   accountId: string | null;
+  // 관리자는 accountId, 세션·공개는 비가역 subject_key로 한도 카운터를 구분한다.
   subjectKey: string | null;
   sessionInvalid?: boolean;
 };
@@ -514,11 +534,13 @@ async function resolveCaller(req: Request): Promise<CallerResolution> {
 
   // 3) 공개 Lv.0은 별도 승인(QA_ALLOW_PUBLIC_LV0=true) 때만 연다. 기본은 fail-closed.
   //    세션이 확인되지 않았으면 유효한 Lv.0 세션으로 강등하지 않고 공개 Lv.0으로만 본다.
+  //    공개 Lv.0도 AI 질문 하루 5회 한도를 적용하므로 IP 기반 비가역 subject_key를 쓴다.
   if (QA_ALLOW_PUBLIC_LV0) {
+    const subjectKey = await publicSubjectKey(req);
     return {
       ok: true,
       caller: {
-        kind: "public", level: 0, accountId: null, subjectKey: null,
+        kind: "public", level: 0, accountId: null, subjectKey,
         ...(sessionFailure ? { sessionInvalid: true } : {}),
       },
     };
@@ -567,23 +589,24 @@ type UsageRow = {
   resets_at: string;
 };
 
-// 호출자별 일일 한도 — 관리자 20회, Lv.1 20회, Lv.2 40회(제안),
-// 공개 Lv.0은 규칙·FAQ 질의만 허용하므로 카운터를 쓰지 않는다(한도 0).
+// 호출자별 일일 한도 — 관리자 100회, Lv.2 40회, Lv.1 15회, 공개 Lv.0 5회.
+// 모든 레벨이 AI 해석을 쓸 수 있고, 한도로 차등한다.
 function dailyLimitFor(caller: Caller): number {
-  if (caller.kind === "admin") return DAILY_LIMIT;
-  if (caller.kind === "session") return caller.level >= 2 ? DAILY_LIMIT_LV2 : DAILY_LIMIT;
-  return 0;
+  if (caller.kind === "admin") return DAILY_LIMIT_ADMIN;
+  if (caller.level >= 2) return DAILY_LIMIT_LV2;
+  if (caller.level >= 1) return DAILY_LIMIT_LV1;
+  return DAILY_LIMIT_LV0;
 }
 
 async function getDailyUsage(caller: Caller, limit: number): Promise<UsageRow | null> {
-  if (caller.kind === "admin" && caller.accountId) {
+  if (caller.accountId) {
     const rows = await callRpc<UsageRow[]>("qa_get_daily_usage", {
       p_account_id: caller.accountId,
       p_limit: limit,
     });
     return rows && rows.length > 0 ? rows[0] : null;
   }
-  if (caller.kind === "session" && caller.subjectKey) {
+  if (caller.subjectKey) {
     const rows = await callRpc<UsageRow[]>("qa_get_subject_daily_usage", {
       p_subject_key: caller.subjectKey,
       p_limit: limit,
@@ -598,14 +621,14 @@ async function getDailyUsage(caller: Caller, limit: number): Promise<UsageRow | 
  * RPC 실패 시 null → AI를 호출하지 않는다.
  */
 async function consumeDailyUsage(caller: Caller, limit: number): Promise<UsageRow | null> {
-  if (caller.kind === "admin" && caller.accountId) {
+  if (caller.accountId) {
     const rows = await callRpc<UsageRow[]>("qa_consume_daily_usage", {
       p_account_id: caller.accountId,
       p_limit: limit,
     });
     return rows && rows.length > 0 ? rows[0] : null;
   }
-  if (caller.kind === "session" && caller.subjectKey) {
+  if (caller.subjectKey) {
     const rows = await callRpc<UsageRow[]>("qa_consume_subject_daily_usage", {
       p_subject_key: caller.subjectKey,
       p_limit: limit,
@@ -622,13 +645,13 @@ async function consumeDailyUsage(caller: Caller, limit: number): Promise<UsageRo
  */
 async function refundDailyUsage(caller: Caller, limit: number): Promise<UsageRow | null> {
   let row: UsageRow | null = null;
-  if (caller.kind === "admin" && caller.accountId) {
+  if (caller.accountId) {
     const rows = await callRpc<UsageRow[]>("qa_refund_daily_usage", {
       p_account_id: caller.accountId,
       p_limit: limit,
     });
     row = rows && rows.length > 0 ? rows[0] : null;
-  } else if (caller.kind === "session" && caller.subjectKey) {
+  } else if (caller.subjectKey) {
     const rows = await callRpc<UsageRow[]>("qa_refund_subject_daily_usage", {
       p_subject_key: caller.subjectKey,
       p_limit: limit,
@@ -647,14 +670,14 @@ type BurstRow = {
 
 /** 분당 버스트 원자 증가. RPC 실패 시 null → 질문을 받지 않는다. */
 async function consumeBurst(caller: Caller, limit: number): Promise<BurstRow | null> {
-  if (caller.kind === "admin" && caller.accountId) {
+  if (caller.accountId) {
     const rows = await callRpc<BurstRow[]>("qa_consume_burst", {
       p_account_id: caller.accountId,
       p_limit: limit,
     });
     return rows && rows.length > 0 ? rows[0] : null;
   }
-  if (caller.kind === "session" && caller.subjectKey) {
+  if (caller.subjectKey) {
     const rows = await callRpc<BurstRow[]>("qa_consume_subject_burst", {
       p_subject_key: caller.subjectKey,
       p_limit: limit,
@@ -1349,27 +1372,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     });
   }
 
-  // 2) AI 수준 서버 강제 — basic(0) · smart(1) · deep(2).
-  //    클라이언트가 고른 ai_level이 확인된 레벨을 넘으면 403 level_required.
+  // 2) AI 수준 검증 — basic · smart · deep 모두 전 레벨에 열려 있다.
+  //    레벨로 거절(403 level_required)하지 않고, 허용 밖 값만 400 invalid_ai_level.
   const resolvedAi = resolveAiLevel(body["ai_level"], userLevel);
   if (!resolvedAi.ok) {
-    if (resolvedAi.reason === "level_required") {
-      logEvent("level_required");
-      await recordQuestion({
-        question,
-        outcome: "level_required",
-        matchedBy: null,
-        aiLevel: (resolvedAi.ai_level as string | null) ?? null,
-      });
-      return jsonResponse(403, {
-        status: "level_required",
-        error: "level_required",
-        required_level: resolvedAi.required_level,
-        ai_level: resolvedAi.ai_level,
-        ...basePayload,
-        message: resolvedAi.message,
-      });
-    }
     return jsonResponse(400, {
       status: "error",
       error: "invalid_ai_level",
@@ -1384,7 +1390,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     resets_at: string | null;
   } = { remaining: null, limit: dailyLimit, resets_at: null };
 
-  // 3) 분당 버스트 제한 — 한도 카운터가 있는 호출자(관리자·세션)에 일일 차감 전에 강제한다.
+  // 3) 분당 버스트 제한 — 관리자·세션·공개 Lv.0 모두 일일 차감 전에 강제한다.
   if (dailyLimit > 0) {
     const burst = await consumeBurst(caller, BURST_LIMIT);
     if (!burst) {
@@ -1437,29 +1443,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
   }
 
-  // 4-2) 「빠른 답변(basic)」은 규칙·FAQ로 찾을 수 있는 질문만 답한다.
-  //      AI를 호출하지 않고 한도도 차감하지 않는다(Lv.0은 이 경로만 쓴다).
-  if (aiLevel === "basic") {
-    if (rule.ok) {
-      const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
-      usageFields = {
-        remaining: usage?.remaining ?? null,
-        limit: dailyLimit,
-        resets_at: usage?.resets_at ?? null,
-      };
-      query = rule.query as QaAnyQuery;
-    } else {
-      logEvent("basic_clarify");
-      await recordQuestion({ question, outcome: "clarify", matchedBy: "rule", aiLevel });
-      return clarifyResponse(
-        { ...basePayload, ...usageFields },
-        userLevel >= 1
-          ? "빠른 답변은 규칙으로 찾을 수 있는 질문만 답합니다. AI가 질문을 해석하도록 「자세한 답변」을 골라 다시 물어봐 주세요."
-          : "빠른 답변은 규칙으로 찾을 수 있는 질문만 답합니다. 예: 「2025년 부산 토요근무 비율 알려줘」",
-        catalog,
-      );
-    }
-  } else if (rule.ok) {
+  // 4-2) 규칙 매칭에 걸리면 한도를 차감하지 않고 그 질의로 바로 답한다.
+  //      규칙·서비스 FAQ에 걸리지 않은 자연어 질문은 basic·smart·deep 어느 수준이든
+  //      같은 AI 해석 경로로 보낸다(레벨·AI 수준에 따른 잠금 없음).
+  if (rule.ok) {
     const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
     usageFields = {
       remaining: usage?.remaining ?? null,
@@ -1468,18 +1455,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     };
     query = rule.query as QaAnyQuery;
   } else {
-    // 5) AI 해석(스마트·깊은 답변)이 필요한 경우에만 한도를 원자적으로 차감한다.
-    if (caller.kind === "public" || dailyLimit <= 0) {
-      // 공개 Lv.0은 basic만 허용되므로 여기에 닿지 않는다(심층 방어).
-      return jsonResponse(403, {
-        status: "level_required",
-        error: "level_required",
-        required_level: 1,
-        ai_level: aiLevel,
-        ...basePayload,
-        message: "AI 해석은 Lv.1 이상 회원만 사용할 수 있습니다.",
-      });
-    }
+    // 5) AI 해석이 필요한 경우에만 한도를 원자적으로 차감한다.
     const usage = await consumeDailyUsage(caller, dailyLimit);
     if (!usage) {
       logEvent("usage_consume_failed");

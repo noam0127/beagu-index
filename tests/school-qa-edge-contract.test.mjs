@@ -196,8 +196,9 @@ test("배구지수 자체 질문은 규칙 다음·AI 해석 전에 서비스 FA
   assert.ok(ruleAt > 0 && faqAt > ruleAt && aiAt > faqAt);
   assert.match(src, /status: "service_answer"/);
   assert.match(src, /outcome: "service_answer"/);
-  const afterFaq = src.indexOf('if (aiLevel === "basic")', faqAt);
+  const afterFaq = src.indexOf("if (rule.ok) {", faqAt);
   const seg = src.slice(faqAt, afterFaq);
+  assert.ok(afterFaq > faqAt);
   assert.ok(!seg.includes("consumeDailyUsage("));
   assert.match(src, /url_label: serviceFaq\.item\.urlLabel/);
 });
@@ -231,22 +232,29 @@ test("관리자 Bearer 경로는 유지하고 공개 Lv.0은 승인 때만 연�
   assert.match(src, /sessionInvalid: true/);
 });
 
-test("ai_level 서버 강제: 넘는 수준은 403 level_required와 required_level을 돌려준다", () => {
+test("ai_level 은 전 레벨 개방: 403 level_required 게이트 없이 basic·smart·deep 모두 AI 해석 경로로 보낸다", () => {
   assert.match(src, /const resolvedAi = resolveAiLevel\(body\["ai_level"\], userLevel\)/);
-  assert.match(src, /error: "level_required"/);
-  assert.match(src, /required_level: resolvedAi\.required_level/);
-  assert.match(src, /status: 403/);
-  const level403 = src.indexOf('error: "level_required"');
+  assert.match(src, /error: "invalid_ai_level"/);
+  // 레벨 비교로 거절하는 분기(403 level_required)는 제거됐다
+  assert.equal(src.includes("resolvedAi.reason"), false);
+  assert.equal(src.includes("required_level: resolvedAi.required_level"), false);
+  // basic 전용 규칙-only 분기 제거: 규칙·FAQ에 걸리지 않으면 어느 수준이든 AI 해석
+  assert.equal(src.includes('if (aiLevel === "basic")'), false);
+  assert.equal(src.includes("basic_clarify"), false);
+  // 공개 Lv.0을 AI 경로에서 막던 심층 방어 분기도 제거(이제 일일 한도로 차등)
+  assert.equal(src.includes('if (caller.kind === "public" || dailyLimit <= 0)'), false);
+  // 순서: ai_level 검증 → 규칙 매칭 → (규칙 실패 시) 한도 차감 → AI 해석
+  const resolvedAt = src.indexOf("const resolvedAi = resolveAiLevel");
   const ruleAt = src.indexOf("const rule = matchRuleQuery(question");
-  assert.ok(level403 > 0 && level403 < ruleAt); // 레벨 확인이 질의·차감보다 먼저
-  // basic은 규칙·FAQ만 답하고 AI 호출 전에 끝난다(Lv.0은 규칙 질의만)
-  assert.match(src, /if \(aiLevel === "basic"\) \{/);
-  const basicAt = src.indexOf('if (aiLevel === "basic")');
-  const aiAt = src.indexOf("await interpretWithAi(question, catalog)", basicAt);
-  assert.ok(basicAt > 0 && aiAt > basicAt);
-  assert.match(src, /logEvent\("basic_clarify"\)/);
-  // 공개 Lv.0은 AI 경로에 닿지 않는다(심층 방어)
-  assert.match(src, /if \(caller\.kind === "public" \|\| dailyLimit <= 0\)/);
+  const consumeAt = src.indexOf("const usage = await consumeDailyUsage(caller, dailyLimit)");
+  const aiAt = src.indexOf("await interpretWithAi(question, catalog)");
+  assert.ok(resolvedAt > 0 && ruleAt > resolvedAt);
+  assert.ok(consumeAt > ruleAt && aiAt > consumeAt);
+  assert.match(src, /const matchedBy: "rule" \| "ai" = rule\.ok \? "rule" : "ai"/);
+  // 규칙 매칭이 차감 분기보다 먼저이고, 차감은 규칙 실패(else) 분기에만 있다
+  const between = src.slice(ruleAt, consumeAt);
+  assert.match(between, /if \(rule\.ok\) \{/);
+  assert.match(between, /\} else \{/);
 });
 
 test("레벨 투영은 Edge에서만 하고 응답에 user_level을 싣는다", () => {
@@ -263,11 +271,23 @@ test("레벨 투영은 Edge에서만 하고 응답에 user_level을 싣는다", 
   assert.doesNotMatch(levelMigration, /p_level/);
 });
 
-test("일일 한도: 관리자 20 · Lv.1 20 · Lv.2 40, 세션은 subject_key 카운터를 쓴다", () => {
-  assert.match(src, /QA_DAILY_LIMIT_LV2"\) \?\? "40"/);
-  assert.match(src, /if \(caller\.kind === "admin"\) return DAILY_LIMIT;/);
-  assert.match(src, /caller\.level >= 2 \? DAILY_LIMIT_LV2 : DAILY_LIMIT/);
-  assert.match(src, /return 0;[\s\S]{0,40}\}\n\nasync function getDailyUsage/);
+test("일일 한도: 공개 Lv.0 5 · Lv.1 15 · Lv.2 40 · 관리자 100, 레벨별 카운터를 쓴다", () => {
+  assert.match(src, /envDailyLimit\("QA_DAILY_LIMIT_LV0", DEFAULT_DAILY_LIMITS\.lv0\)/);
+  assert.match(src, /envDailyLimit\("QA_DAILY_LIMIT_LV1", DEFAULT_DAILY_LIMITS\.lv1\)/);
+  assert.match(src, /envDailyLimit\("QA_DAILY_LIMIT_LV2", DEFAULT_DAILY_LIMITS\.lv2\)/);
+  assert.match(src, /envDailyLimit\("QA_DAILY_LIMIT_ADMIN", DEFAULT_DAILY_LIMITS\.admin\)/);
+  assert.match(src, /if \(caller\.kind === "admin"\) return DAILY_LIMIT_ADMIN;/);
+  assert.match(src, /if \(caller\.level >= 2\) return DAILY_LIMIT_LV2;/);
+  assert.match(src, /if \(caller\.level >= 1\) return DAILY_LIMIT_LV1;/);
+  assert.match(src, /return DAILY_LIMIT_LV0;/);
+  // 기본값 단일 출처는 core DEFAULT_DAILY_LIMITS
+  assert.match(coreSource, /lv0: 5,/);
+  assert.match(coreSource, /lv1: 15,/);
+  assert.match(coreSource, /lv2: 40,/);
+  assert.match(coreSource, /admin: 100,/);
+  // 카운터 키: 관리자는 accountId, 세션·공개는 subject_key
+  assert.match(src, /if \(caller\.accountId\) \{\s*\n\s*const rows = await callRpc<UsageRow\[]>\("qa_get_daily_usage"/);
+  assert.match(src, /if \(caller\.subjectKey\) \{\s*\n\s*const rows = await callRpc<UsageRow\[]>\("qa_get_subject_daily_usage"/);
   for (const fn of [
     "qa_get_subject_daily_usage",
     "qa_consume_subject_daily_usage",
@@ -286,6 +306,18 @@ test("일일 한도: 관리자 20 · Lv.1 20 · Lv.2 40, 세션은 subject_key �
   assert.match(levelMigration, /create or replace function public\.qa_get_subject_daily_usage/);
   assert.match(levelMigration, /create or replace function public\.qa_refund_subject_daily_usage/);
   assert.doesNotMatch(levelMigration, /^\s*create (or replace )?view/im);
+});
+
+test("공개 Lv.0도 IP 기반 비가역 subject_key로 일일 한도·버스트를 센다", () => {
+  assert.match(src, /req\.headers\.get\("cf-connecting-ip"\)/);
+  assert.match(src, /req\.headers\.get\("x-forwarded-for"\)\?\.split\(","\)\[0\]/);
+  assert.match(src, /async function publicSubjectKey\(req: Request\): Promise<string>/);
+  assert.match(src, /sha256Hex\(`\$\{SUPABASE_SERVICE_ROLE_KEY\}:qa-public-v1:\$\{ip\}`\)/);
+  assert.match(src, /const subjectKey = await publicSubjectKey\(req\);/);
+  assert.match(src, /kind: "public", level: 0, accountId: null, subjectKey/);
+  // 공개 Lv.0도 규칙 질의가 아니면 한도(5회)를 차감하고 버스트 제한을 받는다
+  assert.match(src, /const usage = await consumeDailyUsage\(caller, dailyLimit\);/);
+  assert.match(src, /if \(dailyLimit > 0\) \{\s*\n\s*const burst = await consumeBurst\(caller, BURST_LIMIT\)/);
 });
 
 test("qa_public_school_rows는 시 아래 구 주소를 세 번째 토큰으로도 찾는다", () => {
