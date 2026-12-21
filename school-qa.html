@@ -2,10 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>배구지수 학교정보 Q&amp;A (관리자 미리보기)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbfbfd">
+<title>배구지수 학교정보 Q&amp;A</title>
 <!--
-  배구지수 자연어 학교정보 Q&A — 프론트 골격 (PR 후보, 미배포)
+  배구지수 자연어 학교정보 Q&A — 프론트 (v2.01.17 후보: Pickle형 채팅 UI)
 
   전제와 경계
   - 관리자만 입장하는 초기 단계 전용 화면이다.
@@ -24,117 +25,460 @@
     읽는다(admin-updates.html과 같은 supabaseClient). 함께 참여코드 레벨
     세션(beagu-level-session-v1 / beagu-member-login-session-v2)이 있으면
     X-Beagu-Session 헤더로 보낸다. apikey는 공개(publishable) 키다.
-  - 서버가 확인한 레벨(user_level)로 화면의 AI 수준 잠금을 맞춘다. 이 잠금
-    표시는 안내일 뿐이고 실제 권한·ai_level 검증은 서버가 매 요청마다 한다.
   - 홈 피드/메뉴 진입점은 index.html의 기본채팅 beta 카드다.
-  - 개별 학교 답변(v2.01.16 후보): intent school_info(위치·주소·교육지원청·
+  - 개별 학교 답변(v2.01.16): intent school_info(위치·주소·교육지원청·
     기본정보, 전 레벨)는 바로 답하고 학교 상세 링크를, intent school_item
     (개별 학교 설문 문항, Lv.1+)은 대표값 또는 없음 안내와 학교 상세 링크를
     렌더링한다. Lv.0의 school_item은 서버가 status level_locked(200)로 닫으며
     화면은 서버 문구만 보여 준다.
+  - AI 수준 선택(v2.01.17 후보): 입력창의 ChatGPT식 게이지(시계 모양) 아이콘
+    버튼(#ai-level-button)을 누르면 #ai-level-menu가 위로 열린다. 빠른·자세한·
+    깊은 답변 세 가지는 모두 AI가 질문을 해석하며, 회원 레벨과 관계없이 어느
+    수준이든 고를 수 있다(클라이언트 잠금 없음). 등급 차이는 서버가 강제하는
+    하루 질문 한도(Lv.0 5회 · Lv.1 15회 · Lv.2 40회)로 둔다. 기본값은
+    「🧠 자세한 답변(smart)」. 서버가 확인한 레벨(user_level)과 남은 횟수는
+    상단 레벨 칩·남은 횟수 배지에 서버 응답 값만 표시한다.
+  - 레이아웃(v2.01.17 후보): Pickle형 전체 높이 채팅(100dvh, 메시지 목록만
+    스크롤, overscroll-behavior: contain, safe-area inset). 반투명 유리 상단바
+    (← 홈 · 학교정보 Q&A 레벨 칩 · 안내 시트)와 하단 둥근 입력창(자동 확대
+    textarea · 게이지 버튼 · 검은 원형 ↑ 전송 버튼). 모바일·데스크톱(>720px)
+    모두 같은 디자인을 쓰고 본문 열은 max-width 760px로 가운데 정렬한다.
 -->
 <style>
-  :root { color-scheme: light; }
+  :root {
+    color-scheme: light;
+    --ink: #111827;
+    --muted: #6b7280;
+    --soft: #9ca3af;
+    --line: rgba(15, 23, 42, .1);
+    --blue: #2563eb;
+    --bg: #fbfbfd;
+    --user-bubble: #f2f2f7;
+    --top-h: calc(env(safe-area-inset-top, 0px) + 78px);
+    --dock-h: calc(env(safe-area-inset-bottom, 0px) + 200px);
+    --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", system-ui, "Segoe UI", sans-serif;
+  }
   * { box-sizing: border-box; }
+  html, body { height: 100%; }
   body {
-    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    background: #f6f7f9; color: #1c2333; line-height: 1.55;
-  }
-  .notice-bar {
-    position: sticky; top: 0; z-index: 10;
-    background: #1c2333; color: #fff;
-    padding: 10px 16px; font-size: 14px; text-align: center;
-  }
-  main { max-width: 760px; margin: 0 auto; padding: 16px; }
-  .card {
-    background: #fff; border: 1px solid #dde2ea; border-radius: 14px;
-    padding: 20px; margin-bottom: 16px;
+    margin: 0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    overflow: hidden;
   }
   .hidden { display: none !important; }
-  .lock-icon { font-size: 28px; }
-  .muted { color: #5b6577; font-size: 14px; }
-  .toolbar {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+  .sr-only {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
   }
-  .remaining {
-    background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 999px;
-    padding: 4px 12px; font-size: 14px; font-weight: 600;
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible {
+    outline: 2px solid rgba(37, 99, 235, .55);
+    outline-offset: 2px;
   }
-  #messages { display: flex; flex-direction: column; gap: 10px; min-height: 240px; }
-  .msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; word-break: break-word; }
-  .msg.user { align-self: flex-end; background: #2f54eb; color: #fff; border-bottom-right-radius: 4px; }
-  .msg.bot { align-self: flex-start; background: #f0f2f6; border-bottom-left-radius: 4px; }
-  .msg .denominator { display: block; margin-top: 8px; font-size: 13px; color: #5b6577; }
-  .privacy-note { margin: 8px 0 12px; font-size: 13px; color: #5b6577; }
-  .privacy-note summary { cursor: pointer; font-weight: 600; color: #1c2333; }
-  .privacy-note ul { margin: 8px 0 0; padding-left: 18px; }
-  .privacy-note li { margin: 4px 0; }
-  .privacy-note p { margin: 8px 0 0; }
-  .msg.bot a.service-link { display: inline-block; margin-top: 8px; font-size: 13px; color: #2f54eb; font-weight: 600; text-decoration: none; }
-  .examples { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-  .examples button, .clarify-options button {
-    border: 1px solid #c7d2fe; background: #fff; border-radius: 999px;
-    padding: 6px 12px; cursor: pointer; font-size: 14px;
+
+  .app {
+    position: relative;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 60% at 50% -10%, #eef4ff 0%, rgba(238, 244, 255, 0) 60%),
+      linear-gradient(180deg, #ffffff 0%, #f8f9fc 100%);
   }
-  .clarify-options { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-  form.composer { display: flex; gap: 8px; margin-top: 12px; }
-  form.composer textarea {
-    flex: 1; resize: vertical; min-height: 44px; max-height: 140px;
-    border: 1px solid #cbd3e1; border-radius: 10px; padding: 10px 12px;
-    font: inherit;
+
+  /* ---------- 반투명 유리 상단바 (Pickle 스타일) ---------- */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 18px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, .96) 0%, rgba(255, 255, 255, .8) 58%, rgba(255, 255, 255, 0) 100%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+    pointer-events: none;
   }
-  form.composer button[type="submit"] {
-    border: 0; border-radius: 10px; padding: 0 20px;
-    background: #2f54eb; color: #fff; font-weight: 700; cursor: pointer;
+  .topbar-inner {
+    pointer-events: auto;
+    max-width: 760px; margin: 0 auto;
+    display: flex; align-items: center; gap: 10px;
   }
-  form.composer button[disabled], form.composer textarea[disabled] { opacity: .55; cursor: not-allowed; }
+  .glass-icon, .glass-pill, .title-pill {
+    background: rgba(255, 255, 255, .74);
+    border: 1px solid rgba(15, 23, 42, .08);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, .08), 0 1px 0 rgba(255, 255, 255, .9) inset;
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+  .glass-icon {
+    flex: none; width: 44px; height: 44px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    text-decoration: none; color: var(--ink); font-size: 19px; font-weight: 700;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .glass-icon:active { transform: scale(.95); background: rgba(255, 255, 255, .94); }
+  .title-pill {
+    flex: 0 1 auto; margin: 0 auto; min-width: 0;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 13px 7px 8px; border-radius: 999px;
+  }
+  .title-dot {
+    flex: none; width: 26px; height: 26px; border-radius: 999px;
+    background: radial-gradient(circle at 32% 30%, #8ef0c4 0%, #34d399 46%, #059669 100%);
+    box-shadow: 0 2px 8px rgba(5, 150, 105, .35);
+  }
+  .title-text { font-size: 14px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+  .level-chip {
+    flex: none; font-size: 11px; font-weight: 700; line-height: 1.5;
+    color: #1d4ed8; background: rgba(37, 99, 235, .1);
+    border-radius: 999px; padding: 1px 8px; white-space: nowrap;
+  }
+  .level-chip.admin { color: #047857; background: rgba(5, 150, 105, .13); }
+  .level-chip.public { color: #4b5563; background: rgba(107, 114, 128, .13); }
+  .glass-pill {
+    flex: none; height: 44px; padding: 0 16px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer;
+    transition: transform .15s ease, background .15s ease, color .15s ease;
+  }
+  .glass-pill:active { transform: scale(.96); }
+  .glass-pill[aria-expanded="true"] { background: #111827; color: #fff; border-color: #111827; }
+
+  /* ---------- 비관리자 잠금 안내 ---------- */
+  #locked-view {
+    margin: auto;
+    width: min(440px, calc(100vw - 32px));
+    padding: 28px 22px;
+    text-align: center;
+    background: rgba(255, 255, 255, .92);
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 24px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, .08);
+  }
+  #locked-view h1 { margin: 4px 0 10px; font-size: 19px; letter-spacing: -.01em; }
+  #locked-view p { margin: 8px 0 0; }
+  .lock-icon { font-size: 30px; line-height: 1.2; }
+  .muted { color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+
+  /* ---------- 채팅 화면 ---------- */
+  #chat-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .stream {
+    flex: 1; min-height: 0;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: var(--top-h) 0 calc(var(--dock-h) + 20px);
+    scroll-padding-top: var(--top-h);
+    scroll-padding-bottom: calc(var(--dock-h) + 14px);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(15, 23, 42, .16) transparent;
+  }
+  .stream::-webkit-scrollbar { width: 6px; }
+  .stream::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, .16); border-radius: 999px; }
+  .stream-inner {
+    max-width: 760px; margin: 0 auto;
+    padding: 0 16px 8px;
+    display: flex; flex-direction: column;
+  }
+
+  /* 시작 화면 */
+  .welcome {
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; padding: 22px 4px 6px;
+  }
+  .welcome-mark {
+    width: 54px; height: 54px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; margin-bottom: 14px;
+    background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 100%);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, .12);
+  }
+  .welcome-title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .welcome-sub {
+    margin: 8px auto 0; max-width: 430px;
+    font-size: 14px; color: var(--muted); line-height: 1.6;
+  }
+  .examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0 4px; }
+  .examples button {
+    border: 1px solid rgba(15, 23, 42, .09);
+    background: rgba(255, 255, 255, .88);
+    color: var(--ink); border-radius: 999px; padding: 9px 14px;
+    cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 500; line-height: 1.35;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+    transition: transform .12s ease, background .12s ease, border-color .12s ease;
+  }
+  .examples button:hover { background: #fff; border-color: rgba(37, 99, 235, .28); }
+  .examples button:active { transform: scale(.97); }
+  .chat.has-messages .welcome { display: none; }
+
+  /* 메시지 목록 */
+  #messages { display: flex; flex-direction: column; gap: 12px; }
+  .msg {
+    white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+    font-size: 15.5px; line-height: 1.6;
+    animation: rise .18s ease-out both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .msg.user {
+    align-self: flex-end; max-width: 84%;
+    background: var(--user-bubble); color: var(--ink);
+    padding: 10px 15px; font-weight: 500;
+    border-radius: 22px; border-bottom-right-radius: 8px;
+  }
+  .msg.bot { align-self: stretch; max-width: 100%; padding: 2px; color: var(--ink); }
+  .msg.bot.pending { color: var(--muted); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+  .msg .denominator {
+    display: block; margin-top: 6px;
+    font-size: 12.5px; color: var(--muted); line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  .msg.bot a.service-link {
+    display: inline-flex; align-items: center; margin-top: 10px;
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; color: var(--blue);
+    background: rgba(37, 99, 235, .09); text-decoration: none;
+  }
+  .msg.bot a.service-link:hover { background: rgba(37, 99, 235, .15); }
+  .clarify-options { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .clarify-options button {
+    border: 1px solid rgba(37, 99, 235, .24); background: #fff; color: var(--blue);
+    border-radius: 999px; padding: 7px 12px; cursor: pointer;
+    font: inherit; font-size: 13.5px; font-weight: 600;
+  }
+  .clarify-options button:active { transform: scale(.97); }
+
+  /* 한도 초과 안내 */
+  .limit-card {
+    margin-top: 16px; background: #fff;
+    border: 1px solid rgba(15, 23, 42, .08); border-radius: 22px;
+    padding: 18px; box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
+  }
+  .limit-card h2 { margin: 0 0 8px; font-size: 17px; letter-spacing: -.01em; }
+  .limit-card p { margin: 0; font-size: 14px; color: var(--muted); }
   .limit-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
   .limit-actions a {
-    display: inline-block; padding: 10px 16px; border-radius: 10px;
-    background: #1c2333; color: #fff; text-decoration: none; font-weight: 600;
+    display: inline-flex; align-items: center; padding: 10px 16px;
+    border-radius: 999px; background: #111827; color: #fff;
+    text-decoration: none; font-weight: 700; font-size: 14px;
   }
-  .limit-actions a.secondary { background: #fff; color: #1c2333; border: 1px solid #cbd3e1; }
-  .level-picker { position: relative; display: flex; }
-  .level-button {
+  .limit-actions a.secondary { background: #fff; color: var(--ink); border: 1px solid rgba(15, 23, 42, .14); }
+
+  /* ---------- 하단 둥근 입력창 독 (Pickle + ChatGPT 스타일) ---------- */
+  .dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+    padding: 16px 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
+    background: linear-gradient(to top, rgba(251, 251, 253, .98) 0%, rgba(251, 251, 253, .9) 62%, rgba(251, 251, 253, 0) 100%);
+    pointer-events: none;
+  }
+  .dock-inner {
+    pointer-events: auto;
+    max-width: 760px; margin: 0 auto;
+    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+  }
+  .remaining-pill {
+    align-self: center; max-width: 100%;
     display: inline-flex; align-items: center; gap: 6px;
-    border: 1px solid #cbd3e1; background: #fff; color: #1c2333;
-    border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px;
-    font-weight: 600; cursor: pointer; white-space: nowrap;
+    padding: 5px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; color: #374151; line-height: 1.5;
+    background: rgba(255, 255, 255, .86);
+    border: 1px solid rgba(15, 23, 42, .07);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .06);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .level-button:hover { background: #f4f6fb; }
-  .level-button[disabled] { opacity: .55; cursor: not-allowed; }
-  .level-button .level-caret { color: #5b6577; font-size: 12px; }
+
+  form.composer {
+    display: flex; flex-direction: column; gap: 6px;
+    background: rgba(255, 255, 255, .95);
+    border: 1px solid rgba(15, 23, 42, .1);
+    border-radius: 24px;
+    padding: 12px 10px 10px 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .1), 0 1px 2px rgba(15, 23, 42, .05);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  form.composer:focus-within {
+    border-color: rgba(15, 23, 42, .22);
+    box-shadow: 0 14px 36px rgba(15, 23, 42, .13), 0 0 0 3px rgba(37, 99, 235, .08);
+  }
+  form.composer textarea {
+    width: 100%; border: 0; outline: none; background: transparent; resize: none;
+    font: inherit; font-size: 16px; line-height: 1.5; color: var(--ink);
+    padding: 0 6px 0 0; margin: 0; min-height: 24px; max-height: 132px;
+    overflow-y: auto;
+  }
+  form.composer textarea::placeholder { color: var(--soft); }
+  form.composer textarea[disabled] { opacity: .55; cursor: not-allowed; }
+  .composer-row { display: flex; align-items: center; gap: 8px; }
+  .composer-spacer { flex: 1; }
+
+  /* ChatGPT식 게이지(시계 모양) AI 수준 버튼 */
+  .level-picker { position: relative; display: inline-flex; align-items: center; }
+  .gauge-button {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 38px; padding: 0 12px 0 8px; border-radius: 999px;
+    border: 0; background: transparent; color: var(--ink); cursor: pointer;
+    font: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: -.01em;
+    white-space: nowrap;
+    transition: background .15s ease, transform .12s ease, color .15s ease;
+  }
+  .gauge-button:hover { background: rgba(15, 23, 42, .06); }
+  .gauge-button:active { transform: scale(.96); }
+  .gauge-button[aria-expanded="true"] { background: rgba(37, 99, 235, .1); color: var(--blue); }
+  .gauge-button[disabled] { opacity: .45; cursor: not-allowed; }
+  .gauge-svg { width: 22px; height: 22px; display: block; overflow: visible; flex: none; }
+  .gauge-arc { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; opacity: .92; }
+  .gauge-hub { fill: currentColor; }
+  .gauge-needle {
+    stroke: currentColor; stroke-width: 1.9; stroke-linecap: round;
+    transform-box: view-box; transform-origin: 12px 12.4px;
+    transition: transform .28s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .gauge-button[data-level="basic"] .gauge-needle { transform: rotate(-52deg); }
+  .gauge-button[data-level="smart"] .gauge-needle { transform: rotate(0deg); }
+  .gauge-button[data-level="deep"] .gauge-needle { transform: rotate(52deg); }
+  .gauge-label { line-height: 1; }
+
   .level-menu {
-    position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 20;
-    width: min(320px, 82vw); padding: 6px; display: flex; flex-direction: column; gap: 2px;
-    background: #fff; border: 1px solid #dde2ea; border-radius: 14px;
-    box-shadow: 0 10px 28px rgba(28, 35, 51, .16);
+    position: absolute; left: 0; right: auto; bottom: calc(100% + 16px); z-index: 60;
+    width: min(320px, calc(100vw - 44px));
+    padding: 8px; display: flex; flex-direction: column; gap: 2px;
+    background: rgba(255, 255, 255, .98);
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 20px;
+    box-shadow: 0 18px 50px rgba(15, 23, 42, .18), 0 2px 8px rgba(15, 23, 42, .06);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+    transform-origin: bottom left;
+    animation: pop .16s ease-out both;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+  .level-menu-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px 6px; font-size: 12px; font-weight: 700; color: var(--muted);
+  }
+  .level-menu-me {
+    font-weight: 700; color: #1d4ed8; background: rgba(37, 99, 235, .1);
+    padding: 1px 8px; border-radius: 999px;
   }
   .level-option {
     display: flex; align-items: center; gap: 10px; width: 100%;
-    padding: 10px; border: 0; border-radius: 10px; background: transparent;
-    text-align: left; font: inherit; color: inherit; cursor: pointer;
+    padding: 10px; border: 0; border-radius: 14px; background: transparent;
+    text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+    transition: background .12s ease;
   }
-  .level-option:hover:not([aria-disabled="true"]) { background: #f4f6fb; }
-  .level-option[aria-selected="true"] { background: #eef2ff; }
-  .level-option[aria-disabled="true"] { cursor: not-allowed; color: #8a93a3; }
-  .level-option-icon { font-size: 20px; }
-  .level-option-text { flex: 1; display: flex; flex-direction: column; }
-  .level-option-text strong { font-size: 15px; }
-  .level-option-text small { font-size: 12px; color: #5b6577; }
-  .level-option-tag { font-size: 12px; font-weight: 600; color: #5b6577; white-space: nowrap; }
-  .level-option[aria-disabled="true"] .level-option-tag { color: #9a6a00; }
+  .level-option:hover { background: rgba(15, 23, 42, .045); }
+  .level-option[aria-selected="true"] { background: rgba(37, 99, 235, .08); }
+  .level-option-icon {
+    width: 34px; height: 34px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 999px; background: rgba(15, 23, 42, .05);
+    font-size: 18px; line-height: 1;
+  }
+  .level-option[aria-selected="true"] .level-option-icon { background: rgba(37, 99, 235, .14); }
+  .level-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .level-option-text strong { font-size: 14.5px; font-weight: 700; line-height: 1.4; }
+  .level-option-text small { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .level-option-tag { flex: none; font-size: 12px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+  .level-menu-foot {
+    padding: 8px 10px 6px; margin-top: 4px;
+    border-top: 1px solid rgba(15, 23, 42, .06);
+    font-size: 11.5px; line-height: 1.5; color: var(--muted);
+  }
+
+  /* 원형 검은 ↑ 전송 버튼 */
+  #send-button {
+    flex: none; width: 38px; height: 38px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; background: #111827; color: #fff; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(17, 24, 39, .28);
+    transition: transform .12s ease, opacity .15s ease, background .15s ease;
+  }
+  #send-button:active { transform: scale(.94); }
+  #send-button[disabled] { opacity: .35; cursor: not-allowed; box-shadow: none; }
+  #send-button svg { width: 20px; height: 20px; display: block; }
+
+  .notice-bar {
+    text-align: center;
+    font-size: 11px; line-height: 1.45; color: var(--soft);
+    padding: 0 6px;
+  }
+
+  /* ---------- 질문 수집 안내 시트 ---------- */
+  .sheet-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 55;
+    background: rgba(15, 23, 42, .18);
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  }
+  body.sheet-open .sheet-backdrop { display: block; }
+  .privacy-note {
+    display: none; position: fixed; z-index: 60;
+    top: calc(env(safe-area-inset-top, 0px) + 64px);
+    left: 50%; transform: translateX(-50%);
+    width: min(420px, calc(100vw - 24px));
+  }
+  .privacy-note[open] { display: block; }
+  .privacy-note > summary {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  .privacy-sheet {
+    background: rgba(255, 255, 255, .98);
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 22px;
+    box-shadow: 0 22px 60px rgba(15, 23, 42, .22);
+    padding: 16px 18px 18px;
+    max-height: min(70dvh, 560px); overflow-y: auto;
+    font-size: 13px; line-height: 1.6; color: #374151;
+    animation: pop .16s ease-out both;
+  }
+  .privacy-sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .privacy-sheet-head strong { font-size: 15px; color: var(--ink); }
+  .privacy-close {
+    width: 30px; height: 30px; border-radius: 999px; border: 0;
+    background: rgba(15, 23, 42, .06); color: var(--ink); font-size: 13px; cursor: pointer;
+  }
+  .privacy-sheet ul { margin: 0; padding-left: 18px; }
+  .privacy-sheet li { margin: 5px 0; }
+  .privacy-sheet li strong { color: var(--ink); }
+  .privacy-sheet p { margin: 10px 0 0; }
+  .privacy-full-notice { color: var(--muted); font-size: 12px; }
+
+  @media (min-width: 721px) {
+    .topbar { padding-left: 24px; padding-right: 24px; }
+    .dock { padding-left: 24px; padding-right: 24px; }
+    .stream-inner { padding-left: 24px; padding-right: 24px; }
+    .welcome { padding-top: 36px; }
+  }
 </style>
 </head>
 <body>
 
-<!-- 상단 고정 안내문구 (2026-12-21 질문 수집 안내 한 줄 추가 — ChatGPT·Pickle 고지 방식 반영) -->
-<div class="notice-bar">공개 통계 기준이며 설문 원자료·계정·학생정보는 AI로 전송되지 않습니다. 입력한 질문은 답변·안내 개선을 위해 저장되며, 실명·개인정보 입력을 피해 주세요.</div>
+<main class="app">
 
-<main>
+  <!-- 반투명 유리 상단바: ← 홈 · 제목/레벨 칩 · 안내 시트 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="glass-icon" href="/" aria-label="배구지수 홈으로 돌아가기" title="홈으로">←</a>
+      <div class="title-pill">
+        <span class="title-dot" aria-hidden="true"></span>
+        <span class="title-text">학교정보 Q&amp;A</span>
+        <span id="user-level-chip" class="level-chip" title="서버가 확인한 내 회원 레벨">Lv.0</span>
+      </div>
+      <button type="button" class="glass-pill" id="privacy-toggle"
+        aria-expanded="false" aria-controls="question-privacy-note">안내</button>
+    </div>
+  </header>
+
   <!-- 비관리자 잠금 안내: 서버 세션 확인이 끝나기 전 기본 상태 -->
-  <section id="locked-view" class="card" aria-live="polite">
+  <section id="locked-view" aria-live="polite">
     <div class="lock-icon" aria-hidden="true">🔒</div>
     <h1>관리자만 입장할 수 있습니다</h1>
     <p id="locked-message">입장 권한을 확인하는 중입니다…</p>
@@ -147,67 +491,106 @@
   </section>
 
   <!-- 채팅 화면: 서버가 관리자 세션을 확인한 뒤에만 표시 -->
-  <section id="chat-view" class="card hidden">
-    <div class="toolbar">
-      <h1 style="margin:0;font-size:20px;">학교정보 Q&amp;A</h1>
-      <span id="remaining-badge" class="remaining">오늘 남은 질문 확인 중…</span>
-    </div>
-    <p class="muted" style="margin-top:0;">
-      지역·연도·문항을 넣어 물어보세요. 답변의 숫자는 공개 집계에서
-      서버가 계산한 값이며, AI는 질문을 해석하는 데만 쓰입니다.
-    </p>
+  <section id="chat-view" class="chat hidden">
+    <div class="stream" id="stream">
+      <div class="stream-inner">
 
-    <details class="privacy-note" id="question-privacy-note">
-      <summary>질문 수집 안내</summary>
-      <ul>
-        <li><strong>저장하는 것</strong> — 입력한 질문 원문(이메일·전화번호·주민등록번호처럼 보이는 부분은 [이메일] 등으로 가려 저장), 결과 상태, 해석된 지역·연도·문항, 고른 AI 수준.</li>
-        <li><strong>쓰는 곳</strong> — 답변과 안내 문구·조사 문항을 개선하고, 어떤 질문이 많은지 살펴보는 데 씁니다.</li>
-        <li><strong>보관</strong> — 질문 원문은 1년 뒤 지우고, 그 뒤에는 개인을 특정할 수 없는 통계만 남깁니다.</li>
-        <li><strong>저장하지 않는 것</strong> — 계정 식별자, 로그인 토큰, IP 주소. 설문 원자료와 학생 정보는 AI로 보내지 않습니다.</li>
-      </ul>
-      <p>질문 내용은 보통 개인을 특정하지 않지만, 실수로 실명·나이·주소 같은 개인정보를 적지 않도록 주의해 주세요.</p>
-    </details>
+        <!-- 시작 화면: 인사 + 예시 질문 칩 -->
+        <div class="welcome" id="welcome">
+          <div class="welcome-mark" aria-hidden="true">🏫</div>
+          <h1 class="welcome-title">학교정보 Q&amp;A</h1>
+          <p class="welcome-sub">
+            지역·연도·문항을 넣어 물어보세요. 답변의 숫자는 공개 집계에서
+            서버가 계산한 값이며, AI는 질문을 해석하는 데 쓰입니다.
+          </p>
+          <div class="examples" id="examples">
+            <button type="button">2025년 부산 토요근무 비율 알려줘</button>
+            <button type="button">2025년 강원 수업시수 비율 알려줘</button>
+            <button type="button">2025년 부산 친목회 비율 알려줘</button>
+            <button type="button">명주초 어디 있어?</button>
+            <button type="button">배구지수 레벨은 어떻게 올려?</button>
+          </div>
+        </div>
 
-    <div id="messages" aria-live="polite"></div>
+        <div id="messages" aria-live="polite"></div>
 
-    <div class="examples" id="examples">
-      <button type="button">2025년 부산 토요근무 비율 알려줘</button>
-      <button type="button">2025년 강원 수업시수 비율 알려줘</button>
-      <button type="button">2025년 부산 친목회 비율 알려줘</button>
-      <button type="button">명주초 어디 있어?</button>
-      <button type="button">배구지수 레벨은 어떻게 올려?</button>
-    </div>
+        <!-- 한도 초과 안내 -->
+        <div id="limit-view" class="limit-card hidden">
+          <h2>오늘 질문 한도를 모두 사용했습니다</h2>
+          <p>
+            이 Q&amp;A는 무료 웹 서비스의 한계 안에서 운영되어, 계정별
+            하루 질문 횟수에 제한이 있습니다. 한도는 한국 시간 자정에
+            초기화됩니다. 그전까지는 아래 검색과 통계에서 공개 자료를
+            직접 확인해 주세요.
+          </p>
+          <div class="limit-actions">
+            <a href="search.html">학교 검색으로 가기</a>
+            <a class="secondary" href="statistics.html">통계 보러 가기</a>
+          </div>
+        </div>
 
-    <!-- 한도 초과 안내 -->
-    <div id="limit-view" class="hidden">
-      <h2 style="font-size:17px;">오늘 질문 한도를 모두 사용했습니다</h2>
-      <p>
-        이 Q&amp;A는 무료 웹 서비스의 한계 안에서 운영되어, 계정별
-        하루 질문 횟수에 제한이 있습니다. 한도는 한국 시간 자정에
-        초기화됩니다. 그전까지는 아래 검색과 통계에서 공개 자료를
-        직접 확인해 주세요.
-      </p>
-      <div class="limit-actions">
-        <a href="search.html">학교 검색으로 가기</a>
-        <a class="secondary" href="statistics.html">통계 보러 가기</a>
       </div>
     </div>
 
-    <form class="composer" id="composer">
-      <label class="hidden" for="question">질문 입력</label>
-      <textarea id="question" maxlength="500" rows="2"
-        placeholder="예: 2025년 부산 토요근무 비율 알려줘 (Enter 전송, Shift+Enter 줄바꿈)"></textarea>
-      <div class="level-picker" id="level-picker">
-        <button type="button" id="ai-level-button" class="level-button"
-          aria-haspopup="listbox" aria-expanded="false" aria-controls="ai-level-menu">
-          <span id="ai-level-button-label">⚡ 빠른 답변</span><span class="level-caret" aria-hidden="true">▾</span>
-        </button>
-        <div id="ai-level-menu" class="level-menu hidden" role="listbox" aria-label="AI 수준"></div>
+    <!-- 하단 둥근 입력창 독 -->
+    <div class="dock" id="dock">
+      <div class="dock-inner">
+        <span id="remaining-badge" class="remaining-pill" role="status">오늘 남은 질문 확인 중…</span>
+
+        <form class="composer" id="composer">
+          <label class="hidden" for="question">질문 입력</label>
+          <textarea id="question" maxlength="500" rows="1" enterkeyhint="send" autocomplete="off"
+            placeholder="예: 2025년 부산 토요근무 비율 알려줘"></textarea>
+          <div class="composer-row">
+            <div class="level-picker" id="level-picker">
+              <button type="button" id="ai-level-button" class="gauge-button" data-level="smart"
+                aria-haspopup="listbox" aria-expanded="false" aria-controls="ai-level-menu"
+                aria-label="AI 수준: 자세한 답변 · 눌러서 바꾸기" title="🧠 자세한 답변">
+                <svg class="gauge-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="gauge-arc" d="M6.13 18.27 A 8.3 8.3 0 1 1 17.87 18.27"/>
+                  <line class="gauge-needle" x1="12" y1="12.4" x2="12" y2="6.6"/>
+                  <circle class="gauge-hub" cx="12" cy="12.4" r="1.6"/>
+                </svg>
+                <span id="ai-level-button-label" class="gauge-label">자세한 답변</span>
+              </button>
+              <div id="ai-level-menu" class="level-menu hidden" role="listbox" aria-label="AI 수준"></div>
+            </div>
+            <span class="composer-spacer"></span>
+            <button type="submit" id="send-button" aria-label="질문 보내기" title="보내기">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor"
+                  stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+
+        <div class="notice-bar" id="notice-bar">공개 통계 기준 · 설문 원자료·계정·학생정보는 AI로 전송되지 않아요 · 질문은 개선을 위해 저장돼요</div>
       </div>
-      <button type="submit" id="send-button">전송</button>
-    </form>
+    </div>
   </section>
+
 </main>
+
+<!-- 질문 수집 안내 시트(상단바 「안내」 버튼으로 열고 닫는다) -->
+<div id="sheet-backdrop" class="sheet-backdrop" aria-hidden="true"></div>
+<details class="privacy-note" id="question-privacy-note">
+  <summary>질문 수집 안내</summary>
+  <div class="privacy-sheet" role="dialog" aria-label="질문 수집 안내">
+    <div class="privacy-sheet-head">
+      <strong>질문 수집 안내</strong>
+      <button type="button" class="privacy-close" id="privacy-close" aria-label="질문 수집 안내 닫기">✕</button>
+    </div>
+    <ul>
+      <li><strong>저장하는 것</strong> — 입력한 질문 원문(이메일·전화번호·주민등록번호처럼 보이는 부분은 [이메일] 등으로 가려 저장), 결과 상태, 해석된 지역·연도·문항, 고른 AI 수준.</li>
+      <li><strong>쓰는 곳</strong> — 답변과 안내 문구·조사 문항을 개선하고, 어떤 질문이 많은지 살펴보는 데 씁니다.</li>
+      <li><strong>보관</strong> — 질문 원문은 1년 뒤 지우고, 그 뒤에는 개인을 특정할 수 없는 통계만 남깁니다.</li>
+      <li><strong>저장하지 않는 것</strong> — 계정 식별자, 로그인 토큰, IP 주소. 설문 원자료와 학생 정보는 AI로 보내지 않습니다.</li>
+    </ul>
+    <p>질문 내용은 보통 개인을 특정하지 않지만, 실수로 실명·나이·주소 같은 개인정보를 적지 않도록 주의해 주세요.</p>
+    <p class="privacy-full-notice">공개 통계 기준이며 설문 원자료·계정·학생정보는 AI로 전송되지 않습니다. 입력한 질문은 답변·안내 개선을 위해 저장되며, 실명·개인정보 입력을 피해 주세요.</p>
+  </div>
+</details>
 
 <!-- 기존 사이트 로그인(Supabase Auth) 세션과 공개 키 설정. admin-updates.html과 같은 로더. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
@@ -259,41 +642,80 @@ const levelPicker = document.getElementById("level-picker");
 const levelButton = document.getElementById("ai-level-button");
 const levelButtonLabel = document.getElementById("ai-level-button-label");
 const levelMenu = document.getElementById("ai-level-menu");
+const levelNeedle = levelButton.querySelector(".gauge-needle");
+const userLevelChip = document.getElementById("user-level-chip");
+const privacyToggle = document.getElementById("privacy-toggle");
+const privacyNote = document.getElementById("question-privacy-note");
+const privacyClose = document.getElementById("privacy-close");
+const sheetBackdrop = document.getElementById("sheet-backdrop");
+const dock = document.getElementById("dock");
+const topbar = document.querySelector(".topbar");
 
 let sending = false;
 
 /* ------------------------------------------------------------------ *
- * AI 수준 선택 — 입력칸 오른쪽에서 ChatGPT처럼 고른다.
- * 잠금 표시는 안내일 뿐이고, 실제 제한은 서버가 세션을 검증해 강제한다.
- *   ⚡ 빠른 답변  Lv.0부터 (규칙으로 찾을 수 있는 질문)
- *   🧠 자세한 답변 Lv.1부터 (AI가 질문을 해석)
- *   🔬 깊은 답변  Lv.2부터 (분포·확장 문항)
+ * AI 수준 선택 — 입력창 왼쪽의 ChatGPT식 게이지(시계 모양) 버튼.
+ * 세 가지 수준 모두 AI가 질문을 해석한다. 회원 레벨과 관계없이 어느 수준이든
+ * 고를 수 있고(클라이언트 잠금 없음), 등급 차이는 서버가 강제하는 하루 질문
+ * 한도(Lv.0 5회 · Lv.1 15회 · Lv.2 40회)로 둔다. 기본값은 자세한 답변(smart).
+ * 게이지 바늘은 왼쪽(빠른) · 가운데(자세한) · 오른쪽(깊은)으로 기울어진다.
  * ------------------------------------------------------------------ */
 const AI_LEVELS = [
-  { id: "basic", icon: "⚡", name: "빠른 답변", minLevel: 0, desc: "규칙으로 찾을 수 있는 질문에 빠르게 답해요." },
-  { id: "smart", icon: "🧠", name: "자세한 답변", minLevel: 1, desc: "AI가 질문을 해석해 더 많은 질문에 답해요." },
-  { id: "deep", icon: "🔬", name: "깊은 답변", minLevel: 2, desc: "분포와 확장 문항까지 깊이 살펴봐요." },
+  { id: "basic", icon: "⚡", name: "빠른 답변", desc: "AI가 질문을 빠르게 해석해 바로 답해요." },
+  { id: "smart", icon: "🧠", name: "자세한 답변", desc: "AI가 질문을 꼼꼼히 해석해 자세히 답해요." },
+  { id: "deep", icon: "🔬", name: "깊은 답변", desc: "분포와 확장 문항까지 깊이 살펴봐요." },
 ];
-let userLevel = 0;              // 서버 확인 전에는 기본 단계만 열린다
-let selectedAiLevel = "basic";
+const NEEDLE_DEG = { basic: -52, smart: 0, deep: 52 };
+const LEVEL_MENU_NOTE = "세 가지 수준 모두 AI가 질문을 해석해요. 회원 레벨과 관계없이 어느 수준이든 고를 수 있고, 하루 질문 한도는 Lv.0 5회 · Lv.1 15회 · Lv.2 40회예요.";
+
+let userLevel = 0;              // 서버가 확인한 레벨(표시용). AI 수준 선택은 막지 않는다
+let authKind = "";              // 서버가 알려준 호출자 종류(admin/session/public)
+let selectedAiLevel = "smart";  // 기본값: AI가 해석하는 자세한 답변
 
 function levelById(id) {
-  return AI_LEVELS.find((level) => level.id === id) || AI_LEVELS[0];
+  return AI_LEVELS.find((level) => level.id === id) || AI_LEVELS[1];
 }
-function isLevelUnlocked(level) {
-  return userLevel >= level.minLevel;
+function levelChipText() {
+  if (authKind === "admin") return "관리자";
+  return "Lv." + userLevel;
+}
+function renderUserChip() {
+  if (!userLevelChip) return;
+  userLevelChip.textContent = levelChipText();
+  userLevelChip.classList.toggle("admin", authKind === "admin");
+  userLevelChip.classList.toggle("public", authKind === "public");
+}
+function updateLevelButton() {
+  const current = levelById(selectedAiLevel);
+  levelButtonLabel.textContent = current.name;
+  levelButton.dataset.level = current.id;
+  if (levelNeedle) {
+    levelNeedle.style.transform = "rotate(" + (NEEDLE_DEG[current.id] || 0) + "deg)";
+  }
+  levelButton.setAttribute("aria-label", "AI 수준: " + current.name + " · 눌러서 바꾸기");
+  levelButton.title = current.icon + " " + current.name;
 }
 function renderLevelMenu() {
   levelMenu.textContent = "";
+
+  const head = document.createElement("div");
+  head.className = "level-menu-head";
+  const headTitle = document.createElement("span");
+  headTitle.textContent = "AI 답변 수준";
+  const headMe = document.createElement("span");
+  headMe.className = "level-menu-me";
+  headMe.textContent = levelChipText();
+  head.append(headTitle, headMe);
+  levelMenu.appendChild(head);
+
   for (const level of AI_LEVELS) {
-    const unlocked = isLevelUnlocked(level);
     const selected = level.id === selectedAiLevel;
     const option = document.createElement("button");
     option.type = "button";
     option.className = "level-option";
+    option.dataset.level = level.id;
     option.setAttribute("role", "option");
     option.setAttribute("aria-selected", selected ? "true" : "false");
-    if (!unlocked) option.setAttribute("aria-disabled", "true");
     const icon = document.createElement("span");
     icon.className = "level-option-icon";
     icon.setAttribute("aria-hidden", "true");
@@ -307,12 +729,16 @@ function renderLevelMenu() {
     text.append(name, desc);
     const tag = document.createElement("span");
     tag.className = "level-option-tag";
-    if (!unlocked) tag.textContent = "🔒 Lv." + level.minLevel + " 이상";
-    else if (selected) tag.textContent = "✓ 선택됨";
+    tag.textContent = selected ? "✓ 선택됨" : "";
     option.append(icon, text, tag);
     option.addEventListener("click", () => chooseAiLevel(level.id));
     levelMenu.appendChild(option);
   }
+
+  const foot = document.createElement("div");
+  foot.className = "level-menu-foot";
+  foot.textContent = LEVEL_MENU_NOTE;
+  levelMenu.appendChild(foot);
 }
 function openLevelMenu() {
   renderLevelMenu();
@@ -324,22 +750,15 @@ function closeLevelMenu() {
   levelButton.setAttribute("aria-expanded", "false");
 }
 function chooseAiLevel(id) {
-  const level = levelById(id);
-  if (!isLevelUnlocked(level)) {
-    addMessage("bot", level.name + "은 Lv." + level.minLevel + " 이상 회원부터 열려요. 레벨 안내는 levels.html에서 볼 수 있습니다.");
-    closeLevelMenu();
-    return;
-  }
-  selectedAiLevel = level.id;
-  levelButtonLabel.textContent = level.icon + " " + level.name;
+  selectedAiLevel = levelById(id).id;
+  updateLevelButton();
+  renderLevelMenu();
   closeLevelMenu();
   questionEl.focus();
 }
 function setUserLevel(level) {
   userLevel = Math.max(0, Math.min(2, Number(level) || 0));
-  if (!isLevelUnlocked(levelById(selectedAiLevel))) selectedAiLevel = "basic";
-  const current = levelById(selectedAiLevel);
-  levelButtonLabel.textContent = current.icon + " " + current.name;
+  renderUserChip();
   renderLevelMenu();
 }
 levelButton.addEventListener("click", () => {
@@ -351,6 +770,48 @@ document.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeLevelMenu();
 });
+
+/* ------------------------------------------------------------------ *
+ * 질문 수집 안내 시트 — 상단바 「안내」 버튼으로 details.privacy-note를
+ * 열고 닫는다. 모바일 화면을 차지하지 않도록 닫혀 있을 때는 숨긴다.
+ * ------------------------------------------------------------------ */
+function syncPrivacyState() {
+  const open = privacyNote.hasAttribute("open");
+  privacyToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  document.body.classList.toggle("sheet-open", open);
+}
+function openPrivacy() { privacyNote.setAttribute("open", ""); syncPrivacyState(); }
+function closePrivacy() { privacyNote.removeAttribute("open"); syncPrivacyState(); }
+privacyToggle.addEventListener("click", () => {
+  if (privacyNote.hasAttribute("open")) closePrivacy(); else openPrivacy();
+});
+privacyClose.addEventListener("click", closePrivacy);
+sheetBackdrop.addEventListener("click", closePrivacy);
+privacyNote.addEventListener("toggle", syncPrivacyState);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && privacyNote.hasAttribute("open")) closePrivacy();
+});
+
+/* ------------------------------------------------------------------ *
+ * 레이아웃 보정 — 상단바·하단 독 높이를 CSS 변수에 반영해 스트림의
+ * 위/아래 여백과 scrollIntoView 위치가 겹치지 않게 한다.
+ * ------------------------------------------------------------------ */
+function syncChromeHeights() {
+  if (topbar) {
+    const topH = topbar.offsetHeight;
+    if (topH > 0) document.documentElement.style.setProperty("--top-h", (topH + 6) + "px");
+  }
+  if (dock) {
+    const dockH = dock.offsetHeight;
+    if (dockH > 0) document.documentElement.style.setProperty("--dock-h", (dockH + 6) + "px");
+  }
+}
+window.addEventListener("resize", syncChromeHeights);
+if (typeof ResizeObserver !== "undefined") {
+  const chromeObserver = new ResizeObserver(syncChromeHeights);
+  if (topbar) chromeObserver.observe(topbar);
+  if (dock) chromeObserver.observe(dock);
+}
 
 /* ------------------------------------------------------------------ *
  * 서버 호출 — 질문 텍스트와 세션 토큰만 보낸다.
@@ -376,11 +837,14 @@ async function callQa(payload) {
   return { status: res.status, data };
 }
 
-// 서버가 확인한 레벨(user_level)로 화면의 AI 수준 잠금을 맞춘다.
+// 서버가 확인한 레벨(user_level)·호출자 종류(auth_kind)를 화면 표시에만 반영한다.
 // 클라이언트가 레벨을 주장하지 않는다: 서버 응답 값만 반영한다.
 function syncUserLevel(data) {
+  if (data && typeof data.auth_kind === "string" && data.auth_kind) authKind = data.auth_kind;
   if (data && typeof data.user_level === "number" && Number.isFinite(data.user_level)) {
     setUserLevel(data.user_level);
+  } else if (authKind) {
+    renderUserChip();
   }
 }
 
@@ -392,6 +856,7 @@ function addMessage(kind, text) {
   const el = document.createElement("div");
   el.className = "msg " + kind;
   el.textContent = text;
+  if (kind === "user") chatView.classList.add("has-messages");
   messagesEl.appendChild(el);
   el.scrollIntoView({ block: "end" });
   return el;
@@ -400,14 +865,14 @@ function addMessage(kind, text) {
 function renderRemaining(data) {
   if (!data) return;
   if (typeof data.remaining !== "number") {
-    // 공개 Lv.0: 규칙·FAQ 질문만 가능(한도 카운터 없음)
-    if (data.limit === 0) remainingBadge.textContent = "규칙 질문만 가능 · Lv.1부터 AI 질문";
+    // 한도 카운터가 없는 호출자(서버 limit 0): 남은 횟수를 주장하지 않는다.
+    if (data.limit === 0) remainingBadge.textContent = "오늘 남은 질문 확인 중";
     return;
   }
   const limit = typeof data.limit === "number" ? data.limit : null;
   remainingBadge.textContent = limit !== null
-    ? `오늘 남은 질문 ${data.remaining}회 / ${limit}회 (자정 KST 초기화)`
-    : `오늘 남은 질문 ${data.remaining}회 (자정 KST 초기화)`;
+    ? `오늘 남은 질문 ${data.remaining}회 / ${limit}회 · 자정 KST 초기화`
+    : `오늘 남은 질문 ${data.remaining}회 · 자정 KST 초기화`;
 }
 
 function setComposerEnabled(enabled) {
@@ -553,6 +1018,16 @@ function renderSchoolItem(data) {
 }
 
 /* ------------------------------------------------------------------ *
+ * 입력칸 자동 확대 — textarea가 내용에 맞게 1줄~132px 사이로 자란다.
+ * ------------------------------------------------------------------ */
+function autoResizeQuestion() {
+  questionEl.style.height = "auto";
+  const next = Math.min(Math.max(questionEl.scrollHeight, 24), 132);
+  questionEl.style.height = next + "px";
+}
+questionEl.addEventListener("input", autoResizeQuestion);
+
+/* ------------------------------------------------------------------ *
  * 질문 전송
  * ------------------------------------------------------------------ */
 async function submitQuestion(rawText) {
@@ -562,6 +1037,7 @@ async function submitQuestion(rawText) {
   setComposerEnabled(false);
   addMessage("user", question);
   const pending = addMessage("bot", "답변을 준비하고 있습니다…");
+  pending.classList.add("pending");
 
   try {
     const { status, data } = await callQa({ action: "ask", question, ai_level: selectedAiLevel });
@@ -569,7 +1045,7 @@ async function submitQuestion(rawText) {
     syncUserLevel(data);
 
     if (status === 403 && data && data.error === "level_required") {
-      // 확인된 레벨보다 높은 AI 수준: 채팅은 닫지 않고 안내만 한다.
+      // 서버가 아직 특정 AI 수준을 닫아 둔 경우: 채팅은 닫지 않고 안내만 한다.
       addMessage("bot", data.message ||
         `이 AI 수준은 Lv.${data.required_level} 이상에서 열려요.`);
       return;
@@ -626,6 +1102,7 @@ async function submitQuestion(rawText) {
     sending = false;
     if (limitView.classList.contains("hidden")) setComposerEnabled(true);
     questionEl.value = "";
+    autoResizeQuestion();
     questionEl.focus();
   }
 }
@@ -653,15 +1130,19 @@ document.getElementById("examples").addEventListener("click", (event) => {
  * 이 확인은 한도를 차감하지 않는다 (action: "session").
  * ------------------------------------------------------------------ */
 async function init() {
+  updateLevelButton();
+  renderUserChip();
+  syncChromeHeights();
   try {
     const { status, data } = await callQa({ action: "session" });
     if (status === 200 && data && data.status === "ok") {
       lockedView.classList.add("hidden");
       chatView.classList.remove("hidden");
-      // 서버가 확인한 레벨(관리자 2, 참여코드 세션 Lv.1·Lv.2, 공개 Lv.0)로
-      // AI 수준 잠금을 맞춘다. 클라이언트가 레벨을 주장하지 않는다.
+      // 서버가 확인한 레벨·호출자 종류(관리자, 참여코드 세션 Lv.1·Lv.2, 공개 Lv.0)를
+      // 상단 레벨 칩에 표시한다. AI 수준 선택은 모든 레벨에서 열려 있다.
       syncUserLevel(data);
       renderRemaining(data);
+      syncChromeHeights();
       if (typeof data.remaining === "number" && data.remaining <= 0) {
         showLimitExceeded(data);
       } else {
