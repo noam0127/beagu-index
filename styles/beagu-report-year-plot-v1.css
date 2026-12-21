@@ -160,3 +160,6 @@ body.beagu-page-report .db-layout .db-ref b:is([data-rank="0"],[data-rank="4"]){
  body.beagu-page-report .db-layout .db-number{gap:1px 3px}
  body.beagu-page-report .db-layout .db-number>b{font-size:17px}
 }
+
+/* Locked 2026 domain chart for non-members and Lv.0: the label is the only line shown. */
+body.beagu-page-report .beagu-report-domain-chart .d50-locked{margin:2px 0 0;font-size:15px;font-weight:700;color:#3155c7}

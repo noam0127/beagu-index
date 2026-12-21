@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.01.19",
-  "name": "고른 코트",
-  "summary": "고른 코트 · v2.01.18 이어지는 코트의 후속 화면 보정입니다. 학교정보 Q&A의 전 채팅 패널이 화면 좌우 중앙에 오도록 고쳐 좁은 모바일 화면에서도 잘리지 않게 했고, 상단바 간격과 제목 말줄임을 다듬었습니다. 그 밖의 v2.01.18 변경(💬 기본 채팅 beta·🧭 둘러보기 목록 개편, region_schools 렌더링, 전 채팅 보기)은 그대로입니다. 서버·DB 변경은 없습니다.",
-  "branch": "dev/school-qa-history-nav-v20119-20261221",
+  "version": "v2.01.21",
+  "name": "부담이 보이는 코트",
+  "summary": "부담이 보이는 코트 · 2026년 분야별 지수(24문항·8분야)를 개인회원 Lv.1·2 학교 상세에 표시하고, 비회원·Lv.0에는 같은 자리에 '🔒 Lv.1'만 보여줍니다. 2026년 분야별 점수에만 승인 후 24시간 대기 조건을 빼고 기존 승인·검토·철회·소재 조건은 그대로 둡니다. 서버 변경은 reviewed-domain26.mjs 한 파일이며 다른 열람 규칙은 그대로입니다.",
+  "branch": "dev/r4-v20121-20261222",
   "baseline": {
-    "version": "v2.01.18",
-    "sha": "28a092577742451d8c5d732c7d0c81089d685079"
+    "version": "v2.01.19",
+    "sha": "3edcba923af5377a91a3e8229b801b8db516786f"
   },
-  "scope_type": "school-qa-history-nav",
+  "scope_type": "r4-domain-lv1-lock",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

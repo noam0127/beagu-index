@@ -1,5 +1,6 @@
 // Narrow projection for the authenticated school detail route only.
-import {approved2026ReleaseIsOldEnough} from './release-policy.mjs';
+// R4 values are approved by the owner after review; the school detail shows them
+// without the 24-hour post-approval delay (same direction as #940).
 const formula='2026-DOMAIN-Q50-BURDEN-R4';
 const version='2026:3847:1188';
 const up=[0,25,50,75,100,null],down=[100,75,50,25,0,null];
@@ -18,7 +19,7 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 
 function approvedItem(row){
  if(!keys.includes(row?.key)||row.access_level!==1||row.status!=='APPROVED'||
-    !approved2026ReleaseIsOldEnough(row.approved_at)||typeof row.value!=='string'||
+    typeof row.value!=='string'||
     !/^(100[.]0|[0-9]{1,2}[.][0-9])$/.test(row.value))return false;
  const [label,meaning,topic,items,scale]=definitions[row.key],s=row.scoring;
  return row.label===label&&row.meaning===meaning&&row.topic===topic&&

@@ -7081,6 +7081,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 315,
+      "version": "v2.01.21",
+      "name": "부담이 보이는 코트",
+      "scope": "부담이 보이는 코트 · 2026년 분야별 지수(24문항·8분야)를 개인회원 Lv.1·2 학교 상세에 표시하고, 비회원·Lv.0에는 같은 자리에 '🔒 Lv.1'만 보여줍니다. 2026년 분야별 점수에만 승인 후 24시간 대기 조건을 빼고 기존 승인·검토·철회·소재 조건은 그대로 둡니다. 서버 변경은 reviewed-domain26.mjs 한 파일이며 다른 열람 규칙은 그대로입니다.",
+      "scope_type": "r4-domain-lv1-lock",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/r4-v20121-20261222",
+      "baseline_sha": "3edcba923af5377a91a3e8229b801b8db516786f",
+      "dependencies": [
+        "v2.01.19"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

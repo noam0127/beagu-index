@@ -420,7 +420,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 }
 </style>
 <link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary2">
-<link rel="stylesheet" href="styles/beagu-report-year-plot-v1.css?v=domain-rank-3">
+<link rel="stylesheet" href="styles/beagu-report-year-plot-v1.css?v=20261222-r4lock">
 <script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary3"></script>
 <link rel="stylesheet" href="styles/beagu-detail-rails-v1.css?v=20261214-detail-bottom-r1">
 <script defer src="js/beagu-detail-rails-v1.js?v=20261215-uniform-r1"></script>
@@ -1859,6 +1859,17 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       '<h5>2026년 분야별 지수</h5><p class="d50-intro">점수가 높을수록 교사 부담이 큽니다. 분야를 눌러 해석을 확인하세요.</p>'+
       cols.heading+body+cols.sizeNote+ui.rankNote()+'</section>':'';
   }
+  // Non-members and Lv.0 see only the Level 1 lock for the 2026 domain chart.
+  function lockedDomain26(host){
+    if(!host||state.demo||host.querySelector('[data-domain26-locked]'))return;
+    const section=document.createElement('section');
+    section.className='beagu-report-domain-chart d50 db-layout';
+    section.dataset.domain26='';section.dataset.domain26Locked='';
+    section.setAttribute('aria-label','2026년 분야별 지수');
+    const heading=document.createElement('h5');heading.textContent='2026년 분야별 지수';
+    const lock=document.createElement('p');lock.className='d50-locked';lock.textContent='🔒 Lv.1';
+    section.append(heading,lock);host.append(section);
+  }
   function clearDomains26(){
     state.domains26=null;
     yearPanels.get(2026)?.nodes.get('approvedSummary')?.querySelector('[data-domain26]')?.remove();
@@ -2875,6 +2886,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       resetHistory();
       clearReportEnhancements();
       $('historyYears').replaceChildren();window.BeaguRotary?.clearButtons($('historyYears'));$('beaguYearGraph').replaceChildren();$('sections').replaceChildren();$('categoryNav').replaceChildren();$('approvedSummary').replaceChildren();$('schoolSurveySnapshot').replaceChildren();$('metricRow').replaceChildren();
+      lockedDomain26($('reportBasicCard'));
       return;
     }
     if($('mainContent').dataset.reportPanel==='history')$('mainContent').dataset.historyOpen='true';
