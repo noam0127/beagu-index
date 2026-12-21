@@ -13,6 +13,12 @@ import {
   validateAiQuery,
   DEFAULT_DAILY_LIMIT,
   SERVICE_FAQ,
+  AI_LEVEL_MIN_LEVEL,
+  catalogForLevel,
+  normalizeLevel,
+  projectAggregateForLevel,
+  requiredLevelForAiLevel,
+  resolveAiLevel,
 } from "../js/school-qa-core.mjs";
 
 // 테스트용 카탈로그: 허용 선택지까지 주입한 형태
@@ -372,3 +378,164 @@ test("서비스 FAQ 항목은 모두 제목·답·링크를 갖고, 답은 기�
   const ids = SERVICE_FAQ.map((i) => i.id);
   assert.equal(new Set(ids).size, ids.length);
 });
+
+// ---------------------------------------------------------------------------
+// 레벨별 차등 공개 (docs/school-qa-level-policy-proposal.md)
+// ---------------------------------------------------------------------------
+
+test("AI 수준 서버 강제: basic(0)·smart(1)·deep(2), 레벨을 넘으면 level_required", () => {
+  assert.deepEqual({ ...AI_LEVEL_MIN_LEVEL }, { basic: 0, smart: 1, deep: 2 });
+  assert.equal(requiredLevelForAiLevel("basic"), 0);
+  assert.equal(requiredLevelForAiLevel("smart"), 1);
+  assert.equal(requiredLevelForAiLevel("deep"), 2);
+  assert.equal(requiredLevelForAiLevel("ultra"), null);
+
+  // Lv.0은 basic만: smart·deep은 403 level_required와 required_level
+  assert.deepEqual(resolveAiLevel("basic", 0), {
+    ok: true,
+    ai_level: "basic",
+    required_level: 0,
+    user_level: 0,
+  });
+  const lv0Smart = resolveAiLevel("smart", 0);
+  assert.equal(lv0Smart.ok, false);
+  assert.equal(lv0Smart.reason, "level_required");
+  assert.equal(lv0Smart.required_level, 1);
+  assert.equal(lv0Smart.user_level, 0);
+  assert.equal(resolveAiLevel("deep", 0).required_level, 2);
+
+  // Lv.1은 smart까지, deep은 잠금
+  assert.equal(resolveAiLevel("smart", 1).ok, true);
+  const lv1Deep = resolveAiLevel("deep", 1);
+  assert.equal(lv1Deep.reason, "level_required");
+  assert.equal(lv1Deep.required_level, 2);
+
+  // Lv.2·관리자(2)는 세 수준 모두 허용
+  assert.equal(resolveAiLevel("deep", 2).ok, true);
+
+  // 생략 시 기본값: Lv.0은 basic, Lv.1 이상은 smart
+  assert.equal(resolveAiLevel(null, 0).ai_level, "basic");
+  assert.equal(resolveAiLevel(undefined, 0).ai_level, "basic");
+  assert.equal(resolveAiLevel(null, 1).ai_level, "smart");
+  assert.equal(resolveAiLevel("", 2).ai_level, "smart");
+
+  // 허용 밖 값은 400 invalid_ai_level
+  assert.equal(resolveAiLevel("ultra", 2).reason, "invalid_ai_level");
+  assert.equal(resolveAiLevel(1, 2).reason, "invalid_ai_level");
+
+  // 범위 밖 레벨은 Lv.0으로 닫힌다 (클라이언트 주장 레벨을 받지 않는다)
+  assert.equal(normalizeLevel(-1), 0);
+  assert.equal(normalizeLevel(9), 0);
+  assert.equal(normalizeLevel("1"), 0);
+  assert.equal(normalizeLevel(1), 1);
+  assert.equal(normalizeLevel(2), 2);
+  assert.equal(resolveAiLevel("smart", 9).reason, "level_required");
+});
+
+test("레벨별 문항 카탈로그: 확장 상세 문항(minLevel 2)은 Lv.2에만 보인다", () => {
+  const cat = [
+    { key: "base", label: "기본", minLevel: 0 },
+    { key: "plain", label: "일반" },
+    { key: "extended", label: "확장 상세", minLevel: 2 },
+  ];
+  assert.deepEqual(catalogForLevel(cat, 0).map((c) => c.key), ["base", "plain"]);
+  assert.deepEqual(catalogForLevel(cat, 1).map((c) => c.key), ["base", "plain"]);
+  assert.deepEqual(catalogForLevel(cat, 2).map((c) => c.key), ["base", "plain", "extended"]);
+  assert.deepEqual(catalogForLevel(cat, -1).map((c) => c.key), ["base", "plain"]);
+});
+
+test("레벨 투영: Lv.0은 시도 집계만 보고 학교 목록·학교명은 잠근다", () => {
+  const listAggregate = aggregateSchools({
+    schools: syntheticSchools,
+    regionTotalSchools: 10,
+    intent: "list",
+    value: "있다",
+  });
+  assert.equal(listAggregate.status, "answered");
+  assert.equal(listAggregate.schools.length, 3);
+
+  const lv0 = projectAggregateForLevel(listAggregate, { level: 0 });
+  assert.equal(lv0.status, "level_locked");
+  assert.equal(lv0.level, 0);
+  assert.equal(lv0.schools, null);
+  assert.equal(lv0.required_level, 1);
+  assert.equal(lv0.level_locked, "school_list");
+  // 시도 단위 집계(개수·분모)는 남는다
+  assert.equal(lv0.numerator, 3);
+  assert.equal(lv0.denominator.validSchoolCount, 4);
+  assert.doesNotMatch(JSON.stringify(lv0), /가온초등학교|나래초등학교|다솜초등학교/);
+  assert.match(lv0.message, /Lv\.1 이상/);
+
+  const lv1 = projectAggregateForLevel(listAggregate, { level: 1 });
+  assert.equal(lv1.status, "answered");
+  assert.equal(lv1.schools.length, 3);
+  assert.equal(lv1.level, 1);
+  assert.equal(lv1.required_level, undefined);
+
+  const lv2 = projectAggregateForLevel(listAggregate, { level: 2 });
+  assert.equal(lv2.schools.length, 3);
+  assert.equal(lv2.required_level, undefined);
+});
+
+test("레벨 투영: Lv.0 시군구 질의는 시도 단위로 안내하고 학교명을 싣지 않는다", () => {
+  const ratioAggregate = aggregateSchools({
+    schools: syntheticSchools,
+    regionTotalSchools: 10,
+    intent: "ratio",
+    value: "있다",
+  });
+  const lv0 = projectAggregateForLevel(ratioAggregate, {
+    level: 0,
+    requestedSigungu: "해운대구",
+    demotedFromSigungu: true,
+  });
+  assert.equal(lv0.status, "answered");
+  assert.equal(lv0.level, 0);
+  assert.equal(lv0.schools, null);
+  assert.equal(lv0.sigungu_demoted, true);
+  assert.equal(lv0.requested_sigungu, "해운대구");
+  assert.equal(lv0.required_level, 1);
+  assert.equal(lv0.percent, 75); // 시도 단위 비율은 Lv.0에 허용
+  assert.match(lv0.level_message, /해운대구/);
+  assert.match(lv0.level_message, /Lv\.1 이상/);
+
+  // Lv.1은 시군구 결과 그대로 받는다
+  const lv1 = projectAggregateForLevel(ratioAggregate, { level: 1 });
+  assert.equal(lv1.sigungu_demoted, undefined);
+  assert.equal(lv1.percent, 75);
+  assert.equal(lv1.level, 1);
+});
+
+test("소표본 비공개는 관리자(Lv.2)라도 풀리지 않는다", () => {
+  const privateAggregate = aggregateSchools({
+    schools: syntheticSchools.slice(0, 2),
+    regionTotalSchools: 10,
+    intent: "ratio",
+    value: "있다",
+  });
+  assert.equal(privateAggregate.status, "private");
+  for (const level of [0, 1, 2]) {
+    const projected = projectAggregateForLevel(privateAggregate, { level });
+    assert.equal(projected.status, "private");
+    assert.equal(projected.level, level);
+    assert.equal(projected.schools, null);
+    assert.equal(projected.breakdown, null);
+    assert.equal(projected.numerator, null);
+    assert.equal(projected.ratio, null);
+    assert.equal(projected.percent, null);
+    assert.equal(projected.denominator, null);
+    assert.equal(projected.tieExcludedCount, null);
+    assert.doesNotMatch(projected.message, /\d/);
+  }
+  // 시군구 강등 표시가 붙어도 숫자는 그대로 비공개다
+  const demotedPrivate = projectAggregateForLevel(privateAggregate, {
+    level: 0,
+    requestedSigungu: "해운대구",
+    demotedFromSigungu: true,
+  });
+  assert.equal(demotedPrivate.status, "private");
+  assert.equal(demotedPrivate.percent, null);
+  assert.equal(demotedPrivate.schools, null);
+  assert.equal(demotedPrivate.sigungu_demoted, true);
+});
+

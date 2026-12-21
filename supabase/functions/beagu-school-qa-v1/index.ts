@@ -28,10 +28,13 @@
 // @ts-ignore Deno는 상대 경로 ESM 사본을 그대로 번들한다.
 import {
   aggregateSchools,
+  catalogForLevel,
   DEFAULT_SIDO,
   limitExceededNotice,
   matchRuleQuery,
   matchServiceFaq,
+  projectAggregateForLevel,
+  resolveAiLevel,
   validateAiQuery,
   // @ts-ignore
 } from "./core.mjs";
@@ -57,6 +60,15 @@ const DAILY_LIMIT = (() => {
     ? parsed
     : 20;
 })();
+
+// Lv.2 일일 AI 질문 한도(정책 제안값 40). 관리자·Lv.1은 기본 20회를 쓴다.
+const DAILY_LIMIT_LV2 = (() => {
+  const parsed = Number.parseInt(Deno.env.get("QA_DAILY_LIMIT_LV2") ?? "40", 10);
+  return Number.isFinite(parsed) && parsed >= 1 && parsed <= 1000 ? parsed : 40;
+})();
+
+// 공개 Lv.0(비로그인, 규칙 질의만)은 별도 승인 때만 연다. 기본은 fail-closed.
+const QA_ALLOW_PUBLIC_LV0 = Deno.env.get("QA_ALLOW_PUBLIC_LV0") === "true";
 
 // 계정별 분당 버스트 제한. 규칙 질의에도 적용한다(남용 방지).
 const BURST_LIMIT = (() => {
@@ -89,6 +101,8 @@ type CatalogItem = {
   keywords: string[];
   values: string[];
   yearIds: Record<number, { id: string; label: string } | null>;
+  // 승인된 확장 상세 문항만 2(Lv.2). 없으면 0(기본 문항).
+  minLevel?: number;
 };
 
 const QUESTION_CATALOG: CatalogItem[] = [
@@ -159,7 +173,7 @@ type QaQuery = {
 function corsHeaders(): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": QA_ALLOWED_ORIGIN,
-    "Access-Control-Allow-Headers": "authorization, content-type",
+    "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-beagu-session",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
   };
@@ -341,6 +355,166 @@ async function verifyAdmin(req: Request): Promise<AdminCheck> {
 }
 
 /* ------------------------------------------------------------------ *
+ * 참여코드 레벨 세션 확인 — beagu-level-api의 check()와 같은 규칙, fail-closed.
+ *   1) X-Beagu-Session 토큰은 64자리 hex (원문은 저장·로그·AI 전송 금지)
+ *   2) SHA-256 해시를 beagu_level_sessions.token_sha256과 대조
+ *   3) 만료 확인 (access_level은 1 또는 2만 인정)
+ *   4) Lv.2는 매 요청 beagu_has_earned_challenge_visitor로 획득 자격 재확인
+ *   5) 세션 없음·실패는 유효한 Lv.0으로 강등하지 않는다. 공개 Lv.0은
+ *      QA_ALLOW_PUBLIC_LV0=true 일 때만 허용하고 기본은 401로 닫는다.
+ * ------------------------------------------------------------------ */
+
+const textEncoder = new TextEncoder();
+
+function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", textEncoder.encode(value));
+  return toHex(new Uint8Array(digest));
+}
+
+/** service_role PostgREST 조회 — 통신 실패와 "행 없음"을 구분한다. */
+async function serviceGetChecked<T>(
+  path: string,
+): Promise<{ ok: true; data: T } | { ok: false }> {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return { ok: false };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      headers: {
+        "apikey": SUPABASE_SERVICE_ROLE_KEY,
+        "Authorization": `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+      },
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+    });
+    if (!res.ok) return { ok: false };
+    return { ok: true, data: (await res.json()) as T };
+  } catch {
+    return { ok: false };
+  }
+}
+
+type LevelSessionRow = {
+  access_level: number | string;
+  expires_at: string;
+  identity_visitor_id: string | null;
+  identity_campaign: string | null;
+};
+
+type LevelSessionCheck =
+  | { ok: true; level: 1 | 2; tokenSha256: string }
+  | { ok: false; status: number; code: string; message: string };
+
+async function verifyLevelSession(req: Request): Promise<LevelSessionCheck> {
+  const token = (req.headers.get("X-Beagu-Session") ?? "").trim();
+  if (!/^[a-f0-9]{64}$/.test(token)) {
+    return {
+      ok: false, status: 401, code: "auth_required",
+      message: "참여코드 세션이 유효하지 않습니다. 다시 로그인해 주세요.",
+    };
+  }
+  const digest = await sha256Hex(token);
+  const found = await serviceGetChecked<LevelSessionRow[]>(
+    `beagu_level_sessions?select=access_level,expires_at,identity_visitor_id,identity_campaign` +
+      `&token_sha256=eq.${digest}&limit=1`,
+  );
+  if (!found.ok) {
+    return {
+      ok: false, status: 503, code: "authorization_unavailable",
+      message: "권한 확인 서버에 연결하지 못했습니다.",
+    };
+  }
+  const row = Array.isArray(found.data) ? found.data[0] : null;
+  const expiresAt = row ? Date.parse(row.expires_at) : Number.NaN;
+  const level = row ? Number(row.access_level) : 0;
+  if (!row || !Number.isFinite(expiresAt) || expiresAt <= Date.now() || (level !== 1 && level !== 2)) {
+    return {
+      ok: false, status: 401, code: "auth_required",
+      message: "참여코드 세션이 만료되었거나 확인할 수 없습니다. 다시 로그인해 주세요.",
+    };
+  }
+  // Lv.2는 매 요청 획득 자격을 재확인한다(추천 프로필 비활성화 시 즉시 회수).
+  if (level >= 2 && row.identity_campaign === "2026" && row.identity_visitor_id) {
+    const earned = await callRpc<boolean>("beagu_has_earned_challenge_visitor", {
+      p_visitor: row.identity_visitor_id,
+    });
+    if (earned === null) {
+      return {
+        ok: false, status: 503, code: "authorization_unavailable",
+        message: "권한 확인 서버에 연결하지 못했습니다.",
+      };
+    }
+    if (earned !== true) {
+      return {
+        ok: false, status: 401, code: "auth_required",
+        message: "Lv.2 자격이 확인되지 않아 참여코드 세션을 다시 인증해 주세요.",
+      };
+    }
+  }
+  return { ok: true, level: level as 1 | 2, tokenSha256: digest };
+}
+
+type Caller = {
+  kind: "admin" | "session" | "public";
+  level: 0 | 1 | 2;
+  accountId: string | null;
+  subjectKey: string | null;
+  sessionInvalid?: boolean;
+};
+
+type CallerResolution =
+  | { ok: true; caller: Caller }
+  | { ok: false; status: number; code: string; message: string };
+
+async function resolveCaller(req: Request): Promise<CallerResolution> {
+  const authHeader = req.headers.get("Authorization") ?? "";
+  let adminFailure: { status: number; code: string; message: string } | null = null;
+
+  // 1) 관리자 Bearer 경로(기존 유지). 성공하면 레벨 2 관리자로 본다.
+  if (/^Bearer [A-Za-z0-9._-]+$/.test(authHeader)) {
+    const admin = await verifyAdmin(req);
+    if (admin.ok) {
+      return { ok: true, caller: { kind: "admin", level: 2, accountId: admin.user.id, subjectKey: null } };
+    }
+    if (admin.status === 503) return { ok: false, status: admin.status, code: admin.code, message: admin.message };
+    adminFailure = { status: admin.status, code: admin.code, message: admin.message };
+  }
+
+  // 2) 참여코드 세션 경로(X-Beagu-Session).
+  let sessionFailure: { status: number; code: string; message: string } | null = null;
+  if ((req.headers.get("X-Beagu-Session") ?? "").trim()) {
+    const session = await verifyLevelSession(req);
+    if (session.ok) {
+      // 토큰 원문·해시를 카운터 키로 쓰지 않는다. 해시의 해시인 비가역 키만 만든다.
+      const subjectKey = await sha256Hex(`qa-subject-v1:${session.tokenSha256}`);
+      return { ok: true, caller: { kind: "session", level: session.level, accountId: null, subjectKey } };
+    }
+    if (session.status === 503) return { ok: false, status: session.status, code: session.code, message: session.message };
+    sessionFailure = { status: session.status, code: session.code, message: session.message };
+  }
+
+  // 3) 공개 Lv.0은 별도 승인(QA_ALLOW_PUBLIC_LV0=true) 때만 연다. 기본은 fail-closed.
+  //    세션이 확인되지 않았으면 유효한 Lv.0 세션으로 강등하지 않고 공개 Lv.0으로만 본다.
+  if (QA_ALLOW_PUBLIC_LV0) {
+    return {
+      ok: true,
+      caller: {
+        kind: "public", level: 0, accountId: null, subjectKey: null,
+        ...(sessionFailure ? { sessionInvalid: true } : {}),
+      },
+    };
+  }
+
+  if (adminFailure) return { ok: false, ...adminFailure };
+  if (sessionFailure) return { ok: false, ...sessionFailure };
+  return {
+    ok: false, status: 401, code: "auth_required",
+    message: "참여코드로 로그인하거나 관리자 계정으로 입장해 주세요.",
+  };
+}
+
+/* ------------------------------------------------------------------ *
  * DB RPC 호출 (service_role, 서버 전용)
  * ------------------------------------------------------------------ */
 
@@ -375,24 +549,52 @@ type UsageRow = {
   resets_at: string;
 };
 
-async function getUsage(accountId: string): Promise<UsageRow | null> {
-  const rows = await callRpc<UsageRow[]>("qa_get_daily_usage", {
-    p_account_id: accountId,
-    p_limit: DAILY_LIMIT,
-  });
-  return rows && rows.length > 0 ? rows[0] : null;
+// 호출자별 일일 한도 — 관리자 20회, Lv.1 20회, Lv.2 40회(제안),
+// 공개 Lv.0은 규칙·FAQ 질의만 허용하므로 카운터를 쓰지 않는다(한도 0).
+function dailyLimitFor(caller: Caller): number {
+  if (caller.kind === "admin") return DAILY_LIMIT;
+  if (caller.kind === "session") return caller.level >= 2 ? DAILY_LIMIT_LV2 : DAILY_LIMIT;
+  return 0;
+}
+
+async function getDailyUsage(caller: Caller, limit: number): Promise<UsageRow | null> {
+  if (caller.kind === "admin" && caller.accountId) {
+    const rows = await callRpc<UsageRow[]>("qa_get_daily_usage", {
+      p_account_id: caller.accountId,
+      p_limit: limit,
+    });
+    return rows && rows.length > 0 ? rows[0] : null;
+  }
+  if (caller.kind === "session" && caller.subjectKey) {
+    const rows = await callRpc<UsageRow[]>("qa_get_subject_daily_usage", {
+      p_subject_key: caller.subjectKey,
+      p_limit: limit,
+    });
+    return rows && rows.length > 0 ? rows[0] : null;
+  }
+  return null;
 }
 
 /**
- * 한도 원자 증가 지점. 동시 요청 경합은 DB 함수 qa_consume_daily_usage의
- * 조건부 원자 증가가 막는다. RPC 실패 시 null → AI를 호출하지 않는다.
+ * 한도 원자 증가 지점. 동시 요청 경합은 DB 함수의 조건부 원자 증가가 막는다.
+ * RPC 실패 시 null → AI를 호출하지 않는다.
  */
-async function consumeUsage(accountId: string): Promise<UsageRow | null> {
-  const rows = await callRpc<UsageRow[]>("qa_consume_daily_usage", {
-    p_account_id: accountId,
-    p_limit: DAILY_LIMIT,
-  });
-  return rows && rows.length > 0 ? rows[0] : null;
+async function consumeDailyUsage(caller: Caller, limit: number): Promise<UsageRow | null> {
+  if (caller.kind === "admin" && caller.accountId) {
+    const rows = await callRpc<UsageRow[]>("qa_consume_daily_usage", {
+      p_account_id: caller.accountId,
+      p_limit: limit,
+    });
+    return rows && rows.length > 0 ? rows[0] : null;
+  }
+  if (caller.kind === "session" && caller.subjectKey) {
+    const rows = await callRpc<UsageRow[]>("qa_consume_subject_daily_usage", {
+      p_subject_key: caller.subjectKey,
+      p_limit: limit,
+    });
+    return rows && rows.length > 0 ? rows[0] : null;
+  }
+  return null;
 }
 
 /**
@@ -400,12 +602,21 @@ async function consumeUsage(accountId: string): Promise<UsageRow | null> {
  * 차감 1회를 되돌린다. 환불 자체가 실패하면 로그만 남기고 원래 오류를
  * 그대로 돌려준다(환불 실패를 성공으로 위장하지 않는다).
  */
-async function refundUsage(accountId: string): Promise<UsageRow | null> {
-  const rows = await callRpc<UsageRow[]>("qa_refund_daily_usage", {
-    p_account_id: accountId,
-    p_limit: DAILY_LIMIT,
-  });
-  const row = rows && rows.length > 0 ? rows[0] : null;
+async function refundDailyUsage(caller: Caller, limit: number): Promise<UsageRow | null> {
+  let row: UsageRow | null = null;
+  if (caller.kind === "admin" && caller.accountId) {
+    const rows = await callRpc<UsageRow[]>("qa_refund_daily_usage", {
+      p_account_id: caller.accountId,
+      p_limit: limit,
+    });
+    row = rows && rows.length > 0 ? rows[0] : null;
+  } else if (caller.kind === "session" && caller.subjectKey) {
+    const rows = await callRpc<UsageRow[]>("qa_refund_subject_daily_usage", {
+      p_subject_key: caller.subjectKey,
+      p_limit: limit,
+    });
+    row = rows && rows.length > 0 ? rows[0] : null;
+  }
   logEvent(row ? "usage_refunded" : "usage_refund_failed");
   return row;
 }
@@ -417,12 +628,22 @@ type BurstRow = {
 };
 
 /** 분당 버스트 원자 증가. RPC 실패 시 null → 질문을 받지 않는다. */
-async function consumeBurst(accountId: string): Promise<BurstRow | null> {
-  const rows = await callRpc<BurstRow[]>("qa_consume_burst", {
-    p_account_id: accountId,
-    p_limit: BURST_LIMIT,
-  });
-  return rows && rows.length > 0 ? rows[0] : null;
+async function consumeBurst(caller: Caller, limit: number): Promise<BurstRow | null> {
+  if (caller.kind === "admin" && caller.accountId) {
+    const rows = await callRpc<BurstRow[]>("qa_consume_burst", {
+      p_account_id: caller.accountId,
+      p_limit: limit,
+    });
+    return rows && rows.length > 0 ? rows[0] : null;
+  }
+  if (caller.kind === "session" && caller.subjectKey) {
+    const rows = await callRpc<BurstRow[]>("qa_consume_subject_burst", {
+      p_subject_key: caller.subjectKey,
+      p_limit: limit,
+    });
+    return rows && rows.length > 0 ? rows[0] : null;
+  }
+  return null;
 }
 
 /* ------------------------------------------------------------------ *
@@ -431,7 +652,7 @@ async function consumeBurst(accountId: string): Promise<BurstRow | null> {
  * 제공자 순서: Workers AI → Groq → Gemini (QA_AI_PROVIDER_ORDER로 조정).
  * ------------------------------------------------------------------ */
 
-function buildInterpretationPrompt(question: string): {
+function buildInterpretationPrompt(question: string, catalog: CatalogItem[] = QUESTION_CATALOG): {
   system: string;
   user: string;
 } {
@@ -444,7 +665,7 @@ function buildInterpretationPrompt(question: string): {
   ].join("\n");
   const user = JSON.stringify({
     question,
-    catalog: QUESTION_CATALOG.map(({ key, label }) => ({ key, label })),
+    catalog: catalog.map(({ key, label }) => ({ key, label })),
     regions: DEFAULT_SIDO.map((r: { name: string }) => r.name),
     years: ALLOWED_YEARS,
   });
@@ -560,10 +781,10 @@ type InterpretResult =
   | { kind: "clarify" }        // AI가 답했지만 질의로 확정 불가 (차감 유지)
   | { kind: "provider_down" }; // 제공자 전멸/형식 붕괴 (차감 환불 대상)
 
-async function interpretWithAi(question: string): Promise<InterpretResult> {
+async function interpretWithAi(question: string, catalog: CatalogItem[] = QUESTION_CATALOG): Promise<InterpretResult> {
   const order = (Deno.env.get("QA_AI_PROVIDER_ORDER") ?? "workers,groq,gemini")
     .split(",").map((s) => s.trim()).filter((s) => s in AI_PROVIDERS);
-  const { system, user } = buildInterpretationPrompt(question);
+  const { system, user } = buildInterpretationPrompt(question, catalog);
 
   let sawResponse = false;
   for (const name of order) {
@@ -571,7 +792,7 @@ async function interpretWithAi(question: string): Promise<InterpretResult> {
     if (raw === null) continue; // 키 없음/장애 → 다음 제공자
     sawResponse = true;
     // 검증은 core가 한다. 허용 밖 키·값·인젝션은 전부 clarify로 떨어진다.
-    const validated = validateAiQuery(raw, { catalog: QUESTION_CATALOG });
+    const validated = validateAiQuery(raw, { catalog });
     if (validated.ok) return { kind: "query", query: validated.query as QaQuery };
     // 빈 객체·허용 밖 값은 "해석 불가"로 보고 다음 제공자를 시도한다.
   }
@@ -622,6 +843,7 @@ async function fetchAndAggregate(query: QaQuery, year: number, itemId: string) {
 function clarifyResponse(
   usageFields: Record<string, unknown>,
   message?: string,
+  catalog: CatalogItem[] = QUESTION_CATALOG,
 ): Response {
   logEvent("clarify");
   return jsonResponse(200, {
@@ -629,7 +851,7 @@ function clarifyResponse(
     // 고정 문구만 낸다. AI 자유 문장은 통과시키지 않는다.
     clarify_question: message ??
       "어떤 지역·연도의 어떤 항목이 궁금하신가요? 예: 「2025년 부산 토요근무 비율 알려줘」",
-    clarify_options: QUESTION_CATALOG.map(
+    clarify_options: catalog.map(
       (item) => `${DEFAULT_YEAR}년 부산 ${item.label} 비율 알려줘`,
     ),
     ...usageFields,
@@ -663,20 +885,29 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return jsonResponse(400, { status: "error", message: "요청 형식이 올바르지 않습니다." });
   }
 
-  // 1) 인증·관리자 확인 (기존 사이트 방식). 실패하면 데이터 없이 닫는다.
-  const admin = await verifyAdmin(req);
-  if (!admin.ok) {
-    logEvent(admin.code);
-    return jsonResponse(admin.status, { status: admin.code, message: admin.message });
+  // 1) 인증 — 관리자 Bearer 토큰(기존) 또는 참여코드 세션(X-Beagu-Session).
+  //    공개 Lv.0은 QA_ALLOW_PUBLIC_LV0=true 일 때만 허용한다(fail-closed).
+  const resolved = await resolveCaller(req);
+  if (!resolved.ok) {
+    logEvent(resolved.code);
+    return jsonResponse(resolved.status, { status: resolved.code, message: resolved.message });
   }
-  const user = admin.user;
+  const caller = resolved.caller;
+  const userLevel = caller.level;
+  const dailyLimit = dailyLimitFor(caller);
+  const basePayload = {
+    user_level: userLevel,
+    level: userLevel,
+    auth_kind: caller.kind,
+    ...(caller.sessionInvalid ? { session_invalid: true } : {}),
+  };
 
   const action = body["action"];
 
-  // 세션 확인: 한도를 차감하지 않고 남은 횟수만 돌려준다.
-  if (action === "session") {
-    const usage = await getUsage(user.id);
-    if (!usage) {
+  // 세션 확인(init): 한도를 차감하지 않고 남은 횟수와 확인된 레벨을 돌려준다.
+  if (action === "session" || action === "init") {
+    const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+    if (dailyLimit > 0 && !usage) {
       logEvent("usage_lookup_failed");
       return jsonResponse(503, {
         status: "error",
@@ -685,9 +916,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
     return jsonResponse(200, {
       status: "ok",
-      remaining: usage.remaining,
-      limit: DAILY_LIMIT,
-      resets_at: usage.resets_at,
+      ...basePayload,
+      remaining: usage?.remaining ?? null,
+      limit: dailyLimit,
+      resets_at: usage?.resets_at ?? null,
     });
   }
 
@@ -705,48 +937,78 @@ Deno.serve(async (req: Request): Promise<Response> => {
     });
   }
 
-  // 질문 수집에 남길 AI 수준(선택값). 클라이언트가 보낸 값은 화이트리스트만.
-  const aiLevel = typeof body["ai_level"] === "string" &&
-      ["basic", "smart", "deep"].includes(body["ai_level"])
-    ? body["ai_level"]
-    : null;
-
-  // 2) 분당 버스트 제한 — 규칙 질의 포함, 일일 차감 전에 강제한다.
-  const burst = await consumeBurst(user.id);
-  if (!burst) {
-    logEvent("burst_check_failed");
-    return jsonResponse(503, {
+  // 2) AI 수준 서버 강제 — basic(0) · smart(1) · deep(2).
+  //    클라이언트가 고른 ai_level이 확인된 레벨을 넘으면 403 level_required.
+  const resolvedAi = resolveAiLevel(body["ai_level"], userLevel);
+  if (!resolvedAi.ok) {
+    if (resolvedAi.reason === "level_required") {
+      logEvent("level_required");
+      await recordQuestion({
+        question,
+        outcome: "level_required",
+        matchedBy: null,
+        aiLevel: (resolvedAi.ai_level as string | null) ?? null,
+      });
+      return jsonResponse(403, {
+        status: "level_required",
+        error: "level_required",
+        required_level: resolvedAi.required_level,
+        ai_level: resolvedAi.ai_level,
+        ...basePayload,
+        message: resolvedAi.message,
+      });
+    }
+    return jsonResponse(400, {
       status: "error",
-      message: "요청 제한 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      error: "invalid_ai_level",
+      ...basePayload,
+      message: resolvedAi.message,
     });
   }
-  if (!burst.allowed) {
-    logEvent("burst_limited");
-    await recordQuestion({ question, outcome: "burst_limited", aiLevel });
-    return jsonResponse(429, {
-      status: "burst_limited",
-      retry_after_seconds: burst.retry_after_seconds,
-      message: `질문이 너무 빠릅니다. ${burst.retry_after_seconds}초 뒤에 다시 시도해 주세요.`,
-    });
+  const aiLevel = resolvedAi.ai_level as "basic" | "smart" | "deep";
+  let usageFields: {
+    remaining: number | null;
+    limit: number | null;
+    resets_at: string | null;
+  } = { remaining: null, limit: dailyLimit, resets_at: null };
+
+  // 3) 분당 버스트 제한 — 한도 카운터가 있는 호출자(관리자·세션)에 일일 차감 전에 강제한다.
+  if (dailyLimit > 0) {
+    const burst = await consumeBurst(caller, BURST_LIMIT);
+    if (!burst) {
+      logEvent("burst_check_failed");
+      return jsonResponse(503, {
+        status: "error",
+        message: "요청 제한 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      });
+    }
+    if (!burst.allowed) {
+      logEvent("burst_limited");
+      await recordQuestion({ question, outcome: "burst_limited", aiLevel });
+      return jsonResponse(429, {
+        status: "burst_limited",
+        retry_after_seconds: burst.retry_after_seconds,
+        ...basePayload,
+        message: `질문이 너무 빠릅니다. ${burst.retry_after_seconds}초 뒤에 다시 시도해 주세요.`,
+      });
+    }
   }
 
-  // 3) 규칙 매칭 먼저(core) — 규칙 질의는 일일 한도를 차감하지 않는다.
-  const rule = matchRuleQuery(question, { catalog: QUESTION_CATALOG });
+  // 확인된 레벨이 볼 수 있는 문항만 남긴다(확장 상세 문항은 Lv.2에만 노출).
+  const catalog = catalogForLevel(QUESTION_CATALOG, userLevel);
+
+  // 4) 규칙 매칭 먼저(core) — 규칙 질의는 일일 한도를 차감하지 않는다.
+  const rule = matchRuleQuery(question, { catalog });
   const matchedBy: "rule" | "ai" = rule.ok ? "rule" : "ai";
   let query: QaQuery;
   let charged = false;
-  let usageFields: {
-    remaining: number | null;
-    limit: number;
-    resets_at: string | null;
-  };
 
-  // 3-1) 배구지수 서비스 자체를 묻는 질문은 공개 집계 대신 기존 안내·FAQ
+  // 4-1) 배구지수 서비스 자체를 묻는 질문은 공개 집계 대신 기존 안내·FAQ
   //      문구(SERVICE_FAQ)로 답한다. 규칙 매칭 다음, AI 해석 전이며 한도는 차감하지 않는다.
   if (!rule.ok) {
     const serviceFaq = matchServiceFaq(question);
     if (serviceFaq.ok) {
-      const usage = await getUsage(user.id);
+      const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
       logEvent("service_answer");
       await recordQuestion({ question, outcome: "service_answer", matchedBy: "rule", aiLevel });
       return jsonResponse(200, {
@@ -755,24 +1017,58 @@ Deno.serve(async (req: Request): Promise<Response> => {
         answer: serviceFaq.item.answer,
         url: serviceFaq.item.url,
         url_label: serviceFaq.item.urlLabel,
+        ...basePayload,
         remaining: usage?.remaining ?? null,
-        limit: DAILY_LIMIT,
+        limit: dailyLimit,
         resets_at: usage?.resets_at ?? null,
       });
     }
   }
 
-  if (rule.ok) {
-    const usage = await getUsage(user.id);
+  // 4-2) 「빠른 답변(basic)」은 규칙·FAQ로 찾을 수 있는 질문만 답한다.
+  //      AI를 호출하지 않고 한도도 차감하지 않는다(Lv.0은 이 경로만 쓴다).
+  if (aiLevel === "basic") {
+    if (rule.ok) {
+      const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+      usageFields = {
+        remaining: usage?.remaining ?? null,
+        limit: dailyLimit,
+        resets_at: usage?.resets_at ?? null,
+      };
+      query = rule.query as QaQuery;
+    } else {
+      logEvent("basic_clarify");
+      await recordQuestion({ question, outcome: "clarify", matchedBy: "rule", aiLevel });
+      return clarifyResponse(
+        { ...basePayload, ...usageFields },
+        userLevel >= 1
+          ? "빠른 답변은 규칙으로 찾을 수 있는 질문만 답합니다. AI가 질문을 해석하도록 「자세한 답변」을 골라 다시 물어봐 주세요."
+          : "빠른 답변은 규칙으로 찾을 수 있는 질문만 답합니다. 예: 「2025년 부산 토요근무 비율 알려줘」",
+        catalog,
+      );
+    }
+  } else if (rule.ok) {
+    const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
     usageFields = {
       remaining: usage?.remaining ?? null,
-      limit: DAILY_LIMIT,
+      limit: dailyLimit,
       resets_at: usage?.resets_at ?? null,
     };
     query = rule.query as QaQuery;
   } else {
-    // 4) AI 해석이 필요한 경우에만 한도를 원자적으로 차감한다.
-    const usage = await consumeUsage(user.id);
+    // 5) AI 해석(스마트·깊은 답변)이 필요한 경우에만 한도를 원자적으로 차감한다.
+    if (caller.kind === "public" || dailyLimit <= 0) {
+      // 공개 Lv.0은 basic만 허용되므로 여기에 닿지 않는다(심층 방어).
+      return jsonResponse(403, {
+        status: "level_required",
+        error: "level_required",
+        required_level: 1,
+        ai_level: aiLevel,
+        ...basePayload,
+        message: "AI 해석은 Lv.1 이상 회원만 사용할 수 있습니다.",
+      });
+    }
+    const usage = await consumeDailyUsage(caller, dailyLimit);
     if (!usage) {
       logEvent("usage_consume_failed");
       return jsonResponse(503, {
@@ -786,8 +1082,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
       const notice = limitExceededNotice();
       return jsonResponse(429, {
         status: "limit_exceeded",
+        ...basePayload,
         remaining: 0,
-        limit: DAILY_LIMIT,
+        limit: dailyLimit,
         resets_at: usage.resets_at,
         message: notice.message,
         links: notice.links,
@@ -796,34 +1093,57 @@ Deno.serve(async (req: Request): Promise<Response> => {
     charged = true;
     usageFields = {
       remaining: usage.remaining,
-      limit: DAILY_LIMIT,
+      limit: dailyLimit,
       resets_at: usage.resets_at,
     };
 
-    const interpreted = await interpretWithAi(question);
+    const interpreted = await interpretWithAi(question, catalog);
     if (interpreted.kind === "provider_down") {
       // 제공자 장애로 답변을 만들지 못했으므로 차감을 환불한다.
       await recordQuestion({ question, outcome: "provider_unavailable", matchedBy, aiLevel });
-      const refunded = await refundUsage(user.id);
+      const refunded = await refundDailyUsage(caller, dailyLimit);
       logEvent("provider_down_refunded");
       return jsonResponse(503, {
         status: "provider_unavailable",
+        ...basePayload,
         message: "AI 해석 서버가 응답하지 않아 질문 횟수를 차감하지 않았습니다. 잠시 후 다시 시도해 주세요.",
         remaining: refunded?.remaining ?? usageFields.remaining,
-        limit: DAILY_LIMIT,
+        limit: dailyLimit,
         resets_at: refunded?.resets_at ?? usageFields.resets_at,
       });
     }
     if (interpreted.kind === "clarify") {
       await recordQuestion({ question, outcome: "clarify", matchedBy, aiLevel });
-      return clarifyResponse(usageFields);
+      return clarifyResponse({ ...basePayload, ...usageFields }, undefined, catalog);
     }
     query = interpreted.query;
   }
 
-  // 5) 연도·문항 확정. 해당 연도에 문항이 없으면 숫자를 만들지 않는다.
+  // 6) 연도·문항 확정. 해당 연도에 문항이 없으면 숫자를 만들지 않는다.
   const year = query.year ?? DEFAULT_YEAR;
   const item = QUESTION_CATALOG.find((c) => c.key === query.questionKey);
+  // 확인된 레벨보다 높은 문항은 숫자를 만들지 않고 레벨 잠금으로 닫는다(심층 방어).
+  if (item && (Number(item.minLevel) || 0) > userLevel) {
+    logEvent("level_required");
+    await recordQuestion({
+      question,
+      outcome: "level_required",
+      matchedBy,
+      questionKey: query.questionKey,
+      year,
+      sido: query.sido,
+      sigungu: query.sigungu,
+      aiLevel,
+    });
+    return jsonResponse(403, {
+      status: "level_required",
+      error: "level_required",
+      required_level: Number(item.minLevel) || 0,
+      ai_level: aiLevel,
+      ...basePayload,
+      message: `「${item.label}」 문항은 Lv.${Number(item.minLevel) || 0} 이상에서 볼 수 있습니다.`,
+    });
+  }
   const yearItem = item?.yearIds[year] ?? null;
   if (!item || !(ALLOWED_YEARS as readonly number[]).includes(year) || !yearItem) {
     const availableYears = item
@@ -840,16 +1160,20 @@ Deno.serve(async (req: Request): Promise<Response> => {
       aiLevel,
     });
     return clarifyResponse(
-      usageFields,
+      { ...basePayload, ...usageFields },
       availableYears.length > 0
         ? `${year}년에는 「${item?.label}」 문항이 없습니다. ${availableYears.join("·")}년 중 하나로 다시 물어봐 주세요.`
         : undefined,
+      catalog,
     );
   }
 
-  // 6) 공개 집계 행 조회 → core 집계. 실패하면 가짜 숫자 없이 닫고,
-  //    AI 차감이 있었다면 환불한다.
-  const aggregate = await fetchAndAggregate(query, year, yearItem.id);
+  // 7) 공개 집계 행 조회 → core 집계 → 레벨 투영.
+  //    집계 RPC는 레벨을 모른다. Lv.0의 시군구 질의는 여기서 시도 단위로 강등해
+  //    다시 조회한다(SQL에 레벨 파라미터를 넣지 않는다).
+  const demotedFromSigungu = userLevel < 1 && !!query.sigungu;
+  const effectiveQuery: QaQuery = demotedFromSigungu ? { ...query, sigungu: null } : query;
+  const aggregate = await fetchAndAggregate(effectiveQuery, year, yearItem.id);
   if (!aggregate) {
     logEvent("aggregate_unavailable");
     await recordQuestion({
@@ -864,17 +1188,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
       aiLevel,
     });
     if (charged) {
-      const refunded = await refundUsage(user.id);
+      const refunded = await refundDailyUsage(caller, dailyLimit);
       if (refunded) {
         usageFields = {
           remaining: refunded.remaining,
-          limit: DAILY_LIMIT,
+          limit: dailyLimit,
           resets_at: refunded.resets_at,
         };
       }
     }
     return jsonResponse(503, {
       status: "error",
+      ...basePayload,
       message: charged
         ? "공개 집계를 불러오지 못해 질문 횟수를 차감하지 않았습니다. 잠시 후 다시 시도해 주세요."
         : "공개 집계를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
@@ -882,11 +1207,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
     });
   }
 
-  const top = aggregate.breakdown?.[0] ?? null;
-  logEvent(`answered_${aggregate.status}`);
+  const projected = projectAggregateForLevel(aggregate, {
+    level: userLevel,
+    requestedSigungu: query.sigungu,
+    demotedFromSigungu,
+  });
+  const top = projected.breakdown?.[0] ?? null;
+  logEvent(`answered_${projected.status}`);
   await recordQuestion({
     question,
-    outcome: aggregate.status,
+    outcome: projected.status,
     matchedBy,
     questionKey: query.questionKey,
     year,
@@ -896,26 +1226,35 @@ Deno.serve(async (req: Request): Promise<Response> => {
     aiLevel,
   });
   return jsonResponse(200, {
-    status: aggregate.status,
+    status: projected.status,
+    ...basePayload,
+    ai_level: aiLevel,
     result: {
-      status: aggregate.status,
+      status: projected.status,
       year,
-      region: query.sigungu ? `${query.sido} ${query.sigungu}` : query.sido,
+      region: effectiveQuery.sigungu ? `${effectiveQuery.sido} ${effectiveQuery.sigungu}` : effectiveQuery.sido,
       item_label: yearItem.label,
       item_id: yearItem.id,
       // 화면 계약 유지용 필드. 숫자는 전부 core 계산값이다.
       value_label: query.value ?? top?.value ?? null,
-      numerator_schools: aggregate.numerator ?? top?.count ?? null,
-      denominator_schools: aggregate.denominator?.validSchoolCount ?? null,
-      excluded_tie_schools: aggregate.tieExcludedCount,
-      tie_excluded_available: aggregate.tieExcludedCount !== null,
-      region_total_schools: aggregate.denominator?.regionTotalSchools ?? null,
-      response_rate_percent: aggregate.denominator?.responseRate != null
-        ? Math.round(aggregate.denominator.responseRate * 1000) / 10
+      numerator_schools: projected.numerator ?? top?.count ?? null,
+      denominator_schools: projected.denominator?.validSchoolCount ?? null,
+      excluded_tie_schools: projected.tieExcludedCount,
+      tie_excluded_available: projected.tieExcludedCount !== null,
+      region_total_schools: projected.denominator?.regionTotalSchools ?? null,
+      response_rate_percent: projected.denominator?.responseRate != null
+        ? Math.round(projected.denominator.responseRate * 1000) / 10
         : null,
-      breakdown: aggregate.breakdown,
-      schools: aggregate.schools,
-      message: aggregate.message,
+      breakdown: projected.breakdown,
+      schools: projected.schools,
+      message: projected.message,
+      level: projected.level,
+      ...(projected.required_level !== undefined ? { required_level: projected.required_level } : {}),
+      ...(projected.level_locked ? { level_locked: projected.level_locked } : {}),
+      ...(projected.sigungu_demoted
+        ? { sigungu_demoted: true, requested_sigungu: projected.requested_sigungu }
+        : {}),
+      ...(projected.level_message ? { level_message: projected.level_message } : {}),
     },
     ...usageFields,
   });
