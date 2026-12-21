@@ -183,7 +183,9 @@
       body.beagu-page-home main.container > .beagu-home-notice { padding: 19px 18px; }
     }
     /* 홈 하단 기본채팅 beta 진입 카드 */
-    body.beagu-page-home main.container > .beagu-home-chat-beta { grid-column: 1 / -1; width: 100%; min-width: 0; margin: 22px 0 30px; }
+    body.beagu-page-home > .beagu-home-chat-beta { max-width: 1152px; margin: 0 auto; padding: 0 30px 70px; box-sizing: border-box; }
+    @media (max-width: 1050px) { body.beagu-page-home > .beagu-home-chat-beta { padding: 0 24px 50px; } }
+    @media (max-width: 760px) { body.beagu-page-home > .beagu-home-chat-beta { padding: 0 17px 45px; } }
     .beagu-home-chat-beta a {
       display: flex; align-items: center; gap: 14px;
       padding: 18px 20px; border: 1px solid #c7d2fe; border-radius: 18px;
