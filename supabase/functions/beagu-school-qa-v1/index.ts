@@ -710,11 +710,18 @@ function buildInterpretationPrompt(question: string, catalog: CatalogItem[] = QU
   system: string;
   user: string;
 } {
+  // 상대 연도(「작년」 등)를 계산할 수 있도록 한국시간 오늘 날짜를 알려 준다.
+  const todayKst = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+  const thisYear = Number(todayKst.slice(0, 4));
+  const lastYear = thisYear - 1;
   const system = [
     "너는 학교정보 Q&A의 질문 해석기다. 질문에 직접 답하지 마라.",
     "아래 카탈로그·지역·연도 중에서만 골라 JSON 객체 하나만 출력하라.",
     '형식: {"intent":"list"|"ratio"|"school_item"|"school_info","sido":"시도 정식명 또는 null","sigungu":null,"questionKey":"카탈로그 key 또는 null","year":숫자 또는 null,"value":null,"schoolQuery":null}',
-    "질문에 개별 초등학교 이름이 있으면 schoolQuery에 질문에 나온 학교 이름을 그대로 적는다(예: \"명주초\"). 설문 문항을 물으면 intent는 school_item, 위치·주소·교육지원청 같은 기본정보를 물으면 school_info다. 이때 지역이 있으면 sido에 시도 정식명을, 없으면 null을 적는다.",
+    "지역 전체의 비율·목록·분포를 묻는 질문(예: 「부산 초등학교들은 토요일에 출근해?」)은 학교 이름이 없으므로 intent를 \"ratio\"(비율) 또는 \"list\"(목록)로 두고 schoolQuery는 null로 적는다.",
+    "질문에 개별 초등학교 이름이 있을 때만 schoolQuery에 그 학교 이름을 그대로 적는다(예: \"명주초\"). 설문 문항을 물으면 intent는 school_item, 위치·주소·교육지원청 같은 기본정보를 물으면 school_info다. 이때 지역이 있으면 sido에 시도 정식명을, 없으면 null을 적는다.",
+    "학교 이름이 없으면 school_item·school_info를 쓰지 마라. school_item·school_info에서는 schoolQuery를 비워 두지 마라.",
+    `오늘은 ${todayKst}(한국시간)이다. 「작년」은 ${lastYear}년, 「재작년」은 ${lastYear - 1}년으로 적는다. 「올해」를 가리키거나 연도 언급이 없으면 year는 null로 둔다.`,
     "문항이나 지역을 특정할 수 없으면 빈 객체 {}만 출력하라. 되묻는 문장은 서버가 고정 문구로 낸다.",
     "숫자·비율·질문에 없는 학교명을 지어내지 마라. 카탈로그에 없는 questionKey를 만들지 마라.",
   ].join("\n");
