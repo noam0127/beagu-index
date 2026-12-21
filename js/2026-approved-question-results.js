@@ -1,5 +1,5 @@
 /* Values are released by the signed API after exact-snapshot review.
- * Lv1 continues to require 24 hours; verified Lv2 may see approved snapshots immediately.
+ * The server enforces the approved snapshot and access level without a further waiting period.
  * Never query the private staging table from the browser. */
 (function(){
   const nonAnswer2026=new Set(["잘 모르겠다","판단하기 어렵다","해당하지 않거나 판단하기 어렵다","잘 모르거나 당시 참여하지 않았다","담임교사가 아니다","동료교사들의 사용 현황을 잘 모르겠다","경험이 없거나 판단하기 어렵다","대상 학생이 없다","자동차로 출근하지 않는다","미정·잘 모르겠다","해당 없음"]);

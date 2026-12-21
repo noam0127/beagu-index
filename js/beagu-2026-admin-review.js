@@ -508,7 +508,7 @@
   });
   const batchApply=button("심사 완료 학교 백분위 일괄 승인",async()=>{
    const snapshot=batch;if(!snapshot||ver()!==snapshot.v||batchLevel.value!==snapshot.levels.join(","))throw Error("stale batch");
-   if(!window.confirm(snapshot.data.eligible_schools+"개교 / "+snapshot.data.eligible_pairs+"건의 레벨별 백분위만 일괄 승인하시겠습니까? Lv.1은 24시간 후, Lv.2는 즉시 공개됩니다. 문항 및 미심사 학교는 공개하지 않습니다."))return;
+   if(!window.confirm(snapshot.data.eligible_schools+"개교 / "+snapshot.data.eligible_pairs+"건의 레벨별 백분위만 일괄 승인하시겠습니까? 각 레벨에 승인된 백분위는 별도 대기 없이 공개됩니다. 문항 및 미심사 학교는 공개하지 않습니다."))return;
    invalidateBatch();
    const result=await call({action:"percentile_v13_bulk",source_version:snapshot.v,levels:snapshot.levels,preview:false,token:snapshot.data.token,confirmation:"APPROVE_REVIEWED_PERCENTILES_ONLY"});
    if(result.ok!==true||result.preview!==false)throw Error("batch rejected");
@@ -518,7 +518,7 @@
   const batchPanel=build("div","ranking-card");batchPanel.append(build("strong","","백분위 전용 일괄 심사·승인"),build("p","subtle","자동 검사는 구조·공식자료·위험 분류만 확인합니다. 기존 안내, 중복, 개인정보, 재식별 등 실제 심사 기록은 별도로 필요합니다. 기존 승인·철회는 일괄 대상에서 제외합니다."),label("승인 범위",batchLevel),batchPreview,batchApply,batchStatus);
   const reload=button("후보 및 심사 상태 조회",()=>load(ver(),0));
   const prev=button("이전",()=>load(ver(),Math.max(0,offset-20))),next=button("다음",()=>load(ver(),offset+20));prev.disabled=next.disabled=true;
-  root.append(build("p","subtle","백분위 전용 승인입니다. Lv.1은 24시간 경과 후, Lv.2는 승인 후 표시됩니다. Lv.0과 설문 문항은 변경하지 않습니다."),label("자료 버전",version),label("기존 응답 안내와 호환됨",noticeCheck),label("익명 공개범위를 확인함",anonCheck),note,scope,reject,batchPanel,reload,status,list,prev,next);
+  root.append(build("p","subtle","백분위 전용 승인입니다. Lv.1과 Lv.2 각각 승인한 백분위만 별도 대기 없이 표시됩니다. Lv.0과 설문 문항은 변경하지 않습니다."),label("자료 버전",version),label("기존 응답 안내와 호환됨",noticeCheck),label("익명 공개범위를 확인함",anonCheck),note,scope,reject,batchPanel,reload,status,list,prev,next);
  }
 
  function mount(adminRole){
