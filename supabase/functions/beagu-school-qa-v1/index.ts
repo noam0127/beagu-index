@@ -811,11 +811,11 @@ async function callGemini(system: string, user: string): Promise<AiProviderResul
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: "user", parts: [{ text: user }] }],
           generationConfig: {
-            temperature: 0,
+            // 질문 해석은 짧은 JSON 객체 하나다. 현재 모델(gemini-3.5-flash-lite)은
+            // 기본 thinking 수준이 MINIMAL이라 별도 thinking 설정 없이 빠르게 답한다.
+            // Gemini 3.x는 temperature와 2.5식 thinkingBudget을 deprecated로 보며,
+            // thinkingBudget은 400 INVALID_ARGUMENT를 낼 수 있어 보내지 않는다.
             responseMimeType: "application/json",
-            // 질문 해석은 짧은 JSON 객체 하나다. gemini-2.5-flash 기본 thinking이
-            // 8초 제한(AI_TIMEOUT_MS)을 넘기지 않도록 thinking을 끈다(0 허용).
-            thinkingConfig: { thinkingBudget: 0 },
           },
         }),
         signal: AbortSignal.timeout(AI_TIMEOUT_MS),

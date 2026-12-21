@@ -447,8 +447,11 @@ test("AI 제공자 실패는 상태·이유 코드로 남기고 관리자 진단
   for (const banned of ["apiKey", "x-goog-api-key", "question"]) {
     assert.ok(!diagBlock.includes(banned), banned);
   }
-  // gemini-2.5-flash 기본 thinking이 8초 제한을 넘지 않도록 thinking을 끈다(0 허용)
-  assert.match(src, /thinkingConfig: \{ thinkingBudget: 0 \}/);
+  // Gemini 3.x는 thinkingBudget을 400 INVALID_ARGUMENT로 닫을 수 있다 — 보내지 않고
+  // responseMimeType JSON만 요청한다(gemini-3.5-flash-lite 기본 thinking 수준은 MINIMAL).
+  assert.match(src, /responseMimeType: "application\/json",/);
+  assert.doesNotMatch(src, /thinkingConfig:/);
+  assert.doesNotMatch(src, /thinkingBudget:/);
   // thought 파트가 앞에 와도 최종 답변 파트만 읽는다
   assert.match(src, /p\.thought !== true/);
   // 응답 실패와 시간 초과·네트워크 오류를 구분한다
