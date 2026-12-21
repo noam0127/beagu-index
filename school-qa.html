@@ -27,6 +27,11 @@
   - 서버가 확인한 레벨(user_level)로 화면의 AI 수준 잠금을 맞춘다. 이 잠금
     표시는 안내일 뿐이고 실제 권한·ai_level 검증은 서버가 매 요청마다 한다.
   - 홈 피드/메뉴 진입점은 index.html의 기본채팅 beta 카드다.
+  - 개별 학교 답변(v2.01.16 후보): intent school_info(위치·주소·교육지원청·
+    기본정보, 전 레벨)는 바로 답하고 학교 상세 링크를, intent school_item
+    (개별 학교 설문 문항, Lv.1+)은 대표값 또는 없음 안내와 학교 상세 링크를
+    렌더링한다. Lv.0의 school_item은 서버가 status level_locked(200)로 닫으며
+    화면은 서버 문구만 보여 준다.
 -->
 <style>
   :root { color-scheme: light; }
@@ -169,6 +174,7 @@
       <button type="button">2025년 부산 토요근무 비율 알려줘</button>
       <button type="button">2025년 강원 수업시수 비율 알려줘</button>
       <button type="button">2025년 부산 친목회 비율 알려줘</button>
+      <button type="button">명주초 어디 있어?</button>
       <button type="button">배구지수 레벨은 어떻게 올려?</button>
     </div>
 
@@ -520,6 +526,32 @@ function renderServiceAnswer(data) {
   }
 }
 
+// 개별 학교 답변의 학교 상세 링크 — 서버가 만든 school-report.html?school_id=… 주소만 허용한다.
+function appendSchoolLink(el, data) {
+  if (typeof data.school_url !== "string" ||
+      !/^school-report\.html\?school_id=[0-9A-Za-z%._-]+$/.test(data.school_url)) return;
+  const link = document.createElement("a");
+  link.className = "service-link";
+  link.href = data.school_url;
+  link.textContent = "학교 상세 보기 →";
+  el.appendChild(link);
+}
+
+// school_info — 위치·주소·교육지원청·설립구분 같은 이미 공개된 학교 기본정보(전 레벨).
+function renderSchoolInfo(data) {
+  const el = addMessage("bot", data.message || `${data.school_name || "학교"} 기본정보입니다.`);
+  appendSchoolLink(el, data);
+}
+
+// school_item — 개별 학교 설문 문항의 공개 승인 대표값(Lv.1+) 또는 대표값 없음.
+function renderSchoolItem(data) {
+  const el = addMessage("bot", data.message ||
+    (data.value_label
+      ? `${data.year || ""}년 ${data.school_name || "학교"}의 「${data.item_label || "문항"}」 대표값은 「${data.value_label}」입니다.`
+      : `아직 공개 승인된 대표값이 없습니다.`));
+  appendSchoolLink(el, data);
+}
+
 /* ------------------------------------------------------------------ *
  * 질문 전송
  * ------------------------------------------------------------------ */
@@ -565,7 +597,15 @@ async function submitQuestion(rawText) {
     }
 
     renderRemaining(data);
-    if (data.status === "answered" || data.status === "tie_hold" ||
+    if (data.status === "level_locked" && !data.result) {
+      // 개별 학교 문항(school_item)은 Lv.1 이상만 — 서버가 닫은 문구만 보여 준다.
+      addMessage("bot", data.message ||
+        "개별 학교의 상세 조사 결과는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
+    } else if (data.status === "answered" && data.intent === "school_info") {
+      renderSchoolInfo(data);
+    } else if (data.status === "answered" && data.intent === "school_item") {
+      renderSchoolItem(data);
+    } else if (data.status === "answered" || data.status === "tie_hold" ||
         data.status === "private" || data.status === "level_locked") {
       renderResult(data.result);
     } else if (data.status === "service_answer") {
