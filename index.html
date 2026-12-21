@@ -182,6 +182,38 @@
     @media (max-width: 600px) {
       body.beagu-page-home main.container > .beagu-home-notice { padding: 19px 18px; }
     }
+    /* 홈 하단 기본채팅 beta 진입 카드 */
+    body.beagu-page-home > .beagu-home-chat-beta { max-width: 1152px; margin: 0 auto; padding: 0 30px 70px; box-sizing: border-box; }
+    @media (max-width: 1050px) { body.beagu-page-home > .beagu-home-chat-beta { padding: 0 24px 50px; } }
+    @media (max-width: 760px) { body.beagu-page-home > .beagu-home-chat-beta { padding: 0 17px 45px; } }
+    .beagu-home-chat-beta a {
+      display: flex; align-items: center; gap: 14px;
+      padding: 18px 20px; border: 1px solid #c7d2fe; border-radius: 18px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 55%, #ecfeff 100%);
+      color: #1e2a55; text-decoration: none;
+      box-shadow: 0 3px 14px rgba(30, 42, 85, .06);
+      transition: border-color .15s, box-shadow .15s, transform .15s;
+    }
+    .beagu-home-chat-beta a:hover { border-color: #8b9cf7; box-shadow: 0 6px 20px rgba(48, 66, 160, .14); transform: translateY(-1px); }
+    .beagu-home-chat-beta a:focus-visible { outline: 3px solid #2f54eb; outline-offset: 3px; }
+    .beagu-home-chat-beta .chat-emoji {
+      flex: none; width: 46px; height: 46px; border-radius: 14px;
+      display: grid; place-items: center; font-size: 24px;
+      background: #fff; border: 1px solid #dbe3ff;
+      box-shadow: 0 2px 6px rgba(48, 66, 160, .10);
+    }
+    .beagu-home-chat-beta .chat-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .beagu-home-chat-beta .chat-title { font-size: 17px; font-weight: 850; letter-spacing: -.03em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .beagu-home-chat-beta .chat-beta {
+      font-size: 11px; font-weight: 800; letter-spacing: .02em;
+      padding: 2px 7px; border-radius: 999px; background: #2f54eb; color: #fff;
+    }
+    .beagu-home-chat-beta .chat-desc { font-size: 13px; color: #51608a; line-height: 1.55; word-break: keep-all; }
+    .beagu-home-chat-beta .chat-arrow { margin-left: auto; flex: none; font-size: 18px; color: #2f54eb; }
+    @media (max-width: 600px) {
+      .beagu-home-chat-beta a { padding: 16px 16px; gap: 12px; }
+      .beagu-home-chat-beta .chat-title { font-size: 16px; }
+    }
     .teacher-game-header { padding: 23px 22px 0; }
     .teacher-game-header h2 { margin: 0 0 8px; font-size: 23px; letter-spacing: -.6px; }
     .teacher-game-header p { margin: 0; line-height: 1.55; font-size: 14px; color: #d3e3f5; }
@@ -414,6 +446,17 @@ body.beagu-page-home .beagu-knowledge-v11401>p{font-size:1rem;line-height:1.8;ma
 </section>
 </div>
 </main>
+    <section class="beagu-home-chat-beta" aria-labelledby="homeChatBetaTitle">
+      <a href="school-qa.html">
+        <span class="chat-emoji" aria-hidden="true">💬</span>
+        <span class="chat-copy">
+          <strong class="chat-title" id="homeChatBetaTitle">기본채팅 <span class="chat-beta">beta</span></strong>
+          <span class="chat-desc">학교에 대해 궁금한 걸 자연어로 물어보세요. AI가 질문을 해석하고 숫자는 서버가 계산합니다.</span>
+        </span>
+        <span class="chat-arrow" aria-hidden="true">→</span>
+      </a>
+    </section>
+
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
