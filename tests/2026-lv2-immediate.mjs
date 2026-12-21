@@ -11,8 +11,8 @@ const row={school_id:'A123456',survey_year:2026,question_id:'Q20',access_level:2
 const catalog=[{survey_year:2026,question_id:'Q20',access_level:2,verified:true,
   label:'Approved test metric',value_type:'number',minimum:0,maximum:100,unit:'점',
   meaning:'approved metric',interpretation:'approved metric',direction:'higher',spatial_scope:'school'}];
-assert.equal(releaseMetrics([row],catalog,2).length,0,'default delay remains');
-assert.equal(releaseMetrics([row],catalog,2,true).length,1,'approved Lv2 may skip time only');
+assert.equal(releaseMetrics([row],catalog,2).length,1,'reviewed Lv2 needs no extra wait');
+assert.equal(releaseMetrics([row],catalog,2,true).length,1,'old Lv2 callers still require an effective approval');
 assert.equal(releaseMetrics([row],catalog,1,true).length,0,'Lv1 cannot see Lv2 metric even with flag');
 assert.equal(releaseMetrics([{...row,privacy_status:'REVIEW_PENDING'}],catalog,2,true).length,0,'privacy gate unchanged');
 assert.equal(releaseMetrics([{...row,approval_status:'WITHHELD'}],catalog,2,true).length,0,'approval gate unchanged');
@@ -43,4 +43,4 @@ assert.ok(api.includes("if(tier>=2)"));
 assert.ok(api.includes("tier>verifiedTier"));
 assert.ok(api.includes("beagu_2026_edited_read_v1"));
 }
-console.log('PASS 2026 Lv2 immediate approval / Lv1 cooldown / privacy regression');
+console.log('PASS 2026 Lv2 immediate approval / Lv1 scope / privacy regression');

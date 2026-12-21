@@ -63,8 +63,8 @@ if(manual){
 assert.ok(api.includes("admin.rpc('beagu_2026_lv2_released_question_results'"), 'Lv2 exact snapshot review gate must be server-only');
 }
 assert.match(api,/rows\.push\(\{year,access_level:year===2026\?1:2/);
-assert.match(policy,/approved2026ReleaseIsOldEnough\(r\.approved_at\)/);
-assert.match(policy,/RELEASE_DELAY_MS=24\*60\*60\*1000/);
+assert.match(policy,/isEffective2026Approval\(r\.approved_at\)/);
+assert.match(policy,/Number\.isFinite\(time\)&&time<=nowMs;/);
 assert.doesNotMatch(search,/beagu_2026_school_coverage|beagu_school_question_aggregates_v2|forms\/d\/e\//,
   'Client refresh must not fetch private form or raw school responses');
 const publicSearch=read('search.html');
