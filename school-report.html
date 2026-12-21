@@ -1826,9 +1826,9 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
   }
   function domainChart26(){
     const row=state.domains26;
-    if(state.selected!==2026||state.tier!==2||state.latestLoading||state.yearLookupError||
-       !window.BeaguCardReportAnalysis?.allowed(reportAnalysisContext(),2)||
-       row?.year!==2026||row.school_id!==state.school?.school_id||row.access_level!==2||
+    if(state.selected!==2026||![1,2].includes(state.tier)||state.latestLoading||state.yearLookupError||
+       !window.BeaguCardReportAnalysis?.allowed(reportAnalysisContext(),1)||
+       row?.year!==2026||row.school_id!==state.school?.school_id||row.access_level!==1||
        row.formula!=='2026-DOMAIN-Q50-BURDEN-R4'||row.status!=='APPROVED'||!Array.isArray(row.items))return '';
     // Never substitute the older grouping, a representative answer or a missing score.
     const topics=[
@@ -2245,7 +2245,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     if(latestOnly&&state.editionParticipation2026)clearReportReferenceFacts();
     for(const key of Object.keys(geographyComparisonCache))if(key.endsWith('|2026'))delete geographyComparisonCache[key];
     try{
-      const r=await tierCall('school',{schoolId:id,viewLevel:requested,scope:'latest',...(requested===2?{domainFormula:'2026-DOMAIN-Q50-BURDEN-R4'}:{})});
+      const r=await tierCall('school',{schoolId:id,viewLevel:requested,scope:'latest',...([1,2].includes(requested)?{domainFormula:'2026-DOMAIN-Q50-BURDEN-R4'}:{})});
       if(read!==latestReportRead||serial!==state.reportSerial||String(state.school?.school_id)!==id||state.tier!==requested||state.authToken!==requestToken)return;
       const projection=projectRegistered2026(r,requested,id);
       // R10: badges use the complete public participation index only.
@@ -2255,8 +2255,8 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       state.years['2026'].commonPercentile=null;
       state.years['2026'].items={};
       state.approvedSummary['2026']=[];
-      if(requested===2&&r.level===2&&r.scope==='latest'&&projection.status==='ready'&&
-         window.BeaguCardReportAnalysis?.allowed(reportAnalysisContext(),2))state.domains26=r.domains26||null;
+      if([1,2].includes(requested)&&r.level===requested&&r.scope==='latest'&&projection.status==='ready'&&
+         window.BeaguCardReportAnalysis?.allowed(reportAnalysisContext(),1))state.domains26=r.domains26||null;
       state.facilityResults=projection.questions;
       const area=canonicalRegion(state.school?.sido_standard||state.school?.sido),geo=r.schoolGeography2026;
       if(requested===2&&state.authToken===requestToken&&requestToken===remembered()&&geo?.year===2026&&geo.region===area&&geo.items&&typeof geo.items==='object'&&!Array.isArray(geo.items))geographyComparisonCache[area+'|2026']=geo;

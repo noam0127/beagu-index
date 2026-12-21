@@ -10,6 +10,7 @@ import {createOfficeDirectoryInflight} from '../_shared/office-directory-infligh
 import {selectSearchHousingIds,readSearchHousingPrices} from '../_shared/search-housing-batch-v12602.mjs';
 import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
 import {validPatternScope,patternMatches} from '../_shared/discovery-pattern-v1.mjs';
+import {readDomains26} from '../_shared/reviewed-domain26.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
 import {projectOfficialProfiles2026,projectPublicSchoolBasics2026} from '../_shared/official-school-profile-2026.mjs';
 import {projectRemoteSchoolDesignations2026,approvedRemoteSchoolIds2026} from '../_shared/remote-school-designations-2026.mjs';
@@ -811,6 +812,11 @@ Deno.serve(async(req:Request)=>{
   const finalRow=edited.data.active===true?edited.data.schools?.[id]:null;
   const schoolQuestionResults2026=filterEdited2026Results(finalRow?.questions).filter(q=>!['Q31','Q50','Q51'].includes(q.questionId));
   const schoolGeography2026=level===2&&geographyRegions2026.includes(edited.data.geographyRegion)&&Array.isArray(edited.data.geography)?{year:2026,region:edited.data.geographyRegion,items:safeGeography2026(edited.data.geography,edited.data.geographyRegion)}:null;
+  if(scope==='latest'&&body.domainFormula==='2026-DOMAIN-Q50-BURDEN-R4'&&presentedDigest&&finalRow&&
+     (schoolQuestionResults2026.length>0||Number.isFinite(finalRow.percentile))){
+   const domains26=await readDomains26(admin,id,level,presentedDigest).catch(()=>null);
+   if(domains26)history.domains26=domains26;
+  }
   // An authorization revoked while the registered edition is in flight cannot
   // publish its response, even when the earlier session check succeeded.
   const finalSession=await check(req);

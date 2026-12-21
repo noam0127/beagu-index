@@ -14,7 +14,7 @@ export function sourceIndex(template,scope,catalog){
   [source_sha256,matrix_sha256,scope.editionPin].every(isPin)&&source_sha256===scope.source,'R4 scope changed');
  const fields=new Map();
  for(const d of catalog){
-  assert.ok(d.survey_year===2026&&d.access_level===2&&d.source_ref===formula&&d.scoring.matrix_sha256===matrix_sha256&&
+  assert.ok(d.survey_year===2026&&d.access_level===1&&d.source_ref===formula&&d.scoring.matrix_sha256===matrix_sha256&&
    d.scoring.release_version===edition&&/^D26R4_0[1-8]$/.test(d.question_id)&&!fields.has(d.question_id),'Definition mismatch');
   fields.set(d.question_id,{key:d.question_id,label:d.label,source_payload_sha256:[]});
  }
@@ -28,7 +28,7 @@ export function sourceIndex(template,scope,catalog){
   group.source_payload_sha256.push(id);
  }
  assert.ok(seen.size>0&&seen.size===Object.keys(scope.denominators).length,'Incomplete scope');
- const basis={formula,edition,matrix_sha256,source_sha256,editionPin:scope.editionPin,access_level:2};
+ const basis={formula,edition,matrix_sha256,source_sha256,editionPin:scope.editionPin,access_level:1};
  const groups=[...fields.values()].map(({key,label,source_payload_sha256:ids})=>{
   ids.sort();
   return {key,label,count:ids.length,set_sha256:sha([basis,key,ids]),source_payload_sha256:ids};

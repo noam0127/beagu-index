@@ -17,7 +17,7 @@ const js=[
 const box=html.match(/<section class="approved-summary" id="approvedSummary".*?<\/section>/s)[0];
 const id='Z000001';
 const years=[2023,2024,2025,2026];
-const group={year:2026,school_id:id,access_level:2,status:'APPROVED',formula:'2026-DOMAIN-Q50-BURDEN-R4',
+const group={year:2026,school_id:id,access_level:1,status:'APPROVED',formula:'2026-DOMAIN-Q50-BURDEN-R4',
   items:[{key:'D26R4_02',value:37.2},{key:'D26R4_05',value:0},{key:'D26R4_08',value:100},{key:'D26R4_09',value:96}].map(item=>({...item,status:'APPROVED'})).concat([{key:'D26R4_03',status:'PENDING',value:99}])};
 const latest={scope:'latest',level:2,school_id:id,edited2026:true,editedPercentile:53,schoolQuestionResults2026:[],domains26:group};
 const historyData={scope:'history',level:2,school_id:id,historyStatus:'OK',schoolQuestionModes:[],
@@ -41,7 +41,7 @@ const historyData={scope:'history',level:2,school_id:id,historyStatus:'OK',schoo
    const render=()=>yearPanels.forEach(p=>withinYear(p,summaryUI));
    let latest;const tierCall=async()=>latest;
    window.paint=async({h,r,tier})=>{
-    state.tier=tier;latest={...r,level:tier};
+    state.tier=state.authLevel=tier;latest={...r,level:tier};
     await protectedReport(id,true);
     applyReportHistory({...h,level:tier},tier,id);render();
    };`});
@@ -52,6 +52,7 @@ const historyData={scope:'history',level:2,school_id:id,historyStatus:'OK',schoo
   const panel=page.locator('#approvedSummary-2026');
   for(const width of [320,390,1280]){
    await page.setViewportSize({width,height:844});
+   assert.deepEqual(await draw(1),[null,null,'45.4','37.2']);
    assert.deepEqual(await draw(2),[null,null,'45.4','37.2']);
    assert.equal(await panel.locator('h4').innerText(),'Lv.1 추가 분석');
    assert.equal(await panel.locator('[role=meter]').count(),3);
@@ -77,11 +78,11 @@ const historyData={scope:'history',level:2,school_id:id,historyStatus:'OK',schoo
    assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth+1));
    assert.equal(await page.evaluate(()=>state.years['2026'].percentile),53);
   }
-  for(const patch of [{year:2025},{status:'PENDING'},{school_id:'Z000002'},{access_level:1},
+  for(const patch of [{year:2025},{status:'PENDING'},{school_id:'Z000002'},{access_level:2},
     {formula:'2026-DOMAIN-REFERENCE-01'},{formula:'2026-DOMAIN-Q50-R2'},{items:[{key:'D26R2_02',value:72,status:'APPROVED'}]},{items:[{key:'D26R1_01',value:72,status:'APPROVED'}]},{items:[{key:'D26R4_01',value:72}]},{items:[{key:'D26R4_01',status:'APPROVED',value:null}]},{formula:'other'},{items:[group.items[0],group.items[0]]},{items:[{key:'D26R4_02',status:'APPROVED',value:110}]}]){
    assert.deepEqual(await draw(2,{...latest,domains26:{...group,...patch}}),[null,null,'45.4',null]);
   }
-  assert.deepEqual(await draw(1),[null,null,'45.4',null]);
+  assert.deepEqual(await draw(1,{...latest,domains26:null}),[null,null,'45.4',null]);
   assert.deepEqual(await draw(2,{...latest,editedPercentile:null}),[null,null,'45.4',null]);
   assert.deepEqual(await draw(2,{...latest,domains26:null}),[null,null,'45.4',null]);
   assert.match(await panel.innerText(),/추가로 승인된 학교별 수치가 없습니다/);
@@ -91,6 +92,6 @@ const historyData={scope:'history',level:2,school_id:id,historyStatus:'OK',schoo
   await draw(2);
   await page.evaluate(()=>{state.authToken='expired';render()});
   assert.equal(await panel.locator('[data-domain26]').count(),0);
-  console.log('PASS domain26 scoped summary, desktop/mobile, Lv2, withdrawal, incomplete, old scores');
+  console.log('PASS domain26 scoped summary, desktop/mobile, Lv1/2, withdrawal, incomplete, old scores');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

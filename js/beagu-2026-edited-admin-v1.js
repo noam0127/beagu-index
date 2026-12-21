@@ -114,7 +114,7 @@ function domainReviewPanel(g){
  const stamp=el("code");stamp.style.overflowWrap="anywhere";
  const preview=el("button","검토본 확인"),apply=el("button","승인 대기로 등록"),undo=el("button","대기 등록 철회");
  for(const b of [preview,apply,undo]){b.type="button";b.className="secondary";}
- const note=el("p","2026년 24문항 · 8개 분야 · Lv.2. 품질 검토와 유효 범위가 확인된 점수만 등록합니다. 공개 심사와 소표본 보호는 별도로 유지됩니다.");
+ const note=el("p","2026년 24문항 · 8개 분야 · 개인회원 Lv.1 이상 대상. 품질 검토와 유효 범위가 확인된 점수만 등록합니다. 공개 심사와 소표본 보호는 별도로 유지됩니다.");
  note.className="subtle";
  panel.append(el("summary","2026 분야별 지수 일괄 검토 · R4"),note,preview,status,stamp,apply,undo);
  let batch=null,busy=false;

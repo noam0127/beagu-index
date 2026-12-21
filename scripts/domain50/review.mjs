@@ -21,7 +21,7 @@ export function prepare(catalog,records,receipts){
   const k=row.question_id,uid=row.school_id+':'+k;
   assert.ok(!seen.has(uid)&&/^[0-9A-Z]{7}$/.test(row.school_id)&&Object.hasOwn(topics,k),'Scope or duplicate error at row '+i);
   assert.ok(quality_status===null&&digest(row)===payload_sha256&&row.source_ref===formula+':'+matrix&&
-   row.survey_year===2026&&row.release_version===edition&&row.access_level===2&&
+   row.survey_year===2026&&row.release_version===edition&&row.access_level===1&&
    row.label===catalog.find(d=>d.question_id===k)?.label&&row.privacy_status==='NEEDS_REVIEW'&&
    row.approval_status==='PENDING'&&checks.every(c=>row[c]===false)&&
    ['approved_by','approved_at','approval_evidence'].every(c=>row[c]===null)&&

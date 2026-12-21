@@ -15,7 +15,7 @@ export function packet(catalog,rows,receipts,scope){
   return {school:r.school_id,key:r.question_id,topic:r.topic,value:r.value,n:r.n_valid,teachers:r.teacher_count,
    available:base.available,sha:r.payload_sha256,quality:hash(a.quality_evidence_ref),scope:hash(a.active_scope_ref)};
  });
- const body=JSON.stringify({edition:pin.edition,editionPin:scope.editionPin,formula:pin.formula,matrix:pin.matrix_sha256,
+ const body=JSON.stringify({access_level:1,edition:pin.edition,editionPin:scope.editionPin,formula:pin.formula,matrix:pin.matrix_sha256,
   source:pin.source_sha256,definitions:ready.beagu_metric_catalog,metrics});
  return {body,digest:hash(body)};
 }

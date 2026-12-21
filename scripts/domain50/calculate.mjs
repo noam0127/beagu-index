@@ -75,6 +75,6 @@ export function catalogRows(matrix,version){
   direction:'높을수록 해당 항목의 교사 부담 증가',unit:'점',spatial_scope:'학교',source_ref:formula,
   scoring:{formula,items:g.scored.map(id),weights:'equal_block',blocks:blocks[index+1]||g.scored.map(i=>[i]),require_all:true,scale:g.scored.map(i=>weights[i]),
     q22_rows:g.scored.includes(22)?[2,3]:[],release_version:version,matrix_sha256:matrix},
-  value_type:'number',minimum:0,maximum:100,access_level:2,verified:false,verification_evidence:null
+  value_type:'number',minimum:0,maximum:100,access_level:1,verified:false,verification_evidence:null
  }));
 }

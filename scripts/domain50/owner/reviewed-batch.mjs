@@ -11,7 +11,7 @@ const sha=obj=>createHash('sha256').update(JSON.stringify(obj)).digest('hex');
 export function reviewedBatch({catalog,rows,index,scope,receipts}){
  const {formula,edition,matrix_sha256,source_sha256,editionPin,access_level}=index;
  const basis={formula,edition,matrix_sha256,source_sha256,editionPin,access_level};
- assert.ok(index.purpose==='REVIEW_INDEX_ONLY'&&access_level===2&&index.groups.length===8&&
+ assert.ok(index.purpose==='REVIEW_INDEX_ONLY'&&access_level===1&&index.groups.length===8&&
   editionPin===scope.editionPin&&source_sha256===scope.source,'Stale scope');
  const members=new Set();
  for(const [i,g] of index.groups.entries()){
