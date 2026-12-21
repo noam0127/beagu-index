@@ -1,14 +1,14 @@
 // Server-only. Never derive a score from responses or accept a browser-supplied metric.
 import {releaseMetrics} from './release-policy.mjs';
-const formula='2026-DOMAIN-Q50-R2';
+const formula='2026-DOMAIN-Q50-BURDEN-R3';
 const version='2026:3847:1188';
 const up=[0,25,50,75,100,null],down=[100,75,50,25,0,null];
 const definitions={
- D26R2_01:['교직관행','전문적 판단의 자율성','교육활동',['Q05'],[down]],
- D26R2_02:['교직원 문화','참여 선택과 의견 존중','조직문화',['Q01','Q04','Q13'],[up,down,[100,100,25,0,null,null]]],
- D26R2_03:['복무관행','휴가와 근무 배정의 자율성','복무',['Q02','Q03','Q12','Q22'],[down,down,[100,100,50,0,null,null],up]],
- D26R2_05:['조직운영','업무 배정의 공정성과 재검토','조직문화',['Q06','Q07','Q08','Q09'],[up,up,down,up]],
- D26R2_08:['학생·학부모 문화','민원·학생지도 공동 대응','교육활동',['Q10','Q11'],[up,up]]
+ D26R3_01:['교직관행','기존 관행을 따르라는 압력','교육활동',['Q05'],[up]],
+ D26R3_02:['교직원 문화','참여·발언·비공식 업무 압력','조직문화',['Q01','Q04','Q13'],[down,up,[0,0,75,100,null,null]]],
+ D26R3_03:['복무관행','휴가 사용과 근무 배정의 제약','복무',['Q02','Q03','Q12','Q22'],[up,up,[0,0,50,100,null,null],down]],
+ D26R3_05:['조직운영','업무 배정의 불공정과 이의 제기 제약','조직문화',['Q06','Q07','Q08','Q09'],[down,down,up,down]],
+ D26R3_08:['학생·학부모 문화','민원·학생지도 시 공동 지원 부족','교육활동',['Q10','Q11'],[down,down]]
 };
 const keys=Object.keys(definitions);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -18,9 +18,9 @@ function definitionOK(d){
  const [label,focus,,items,scale]=definitions[k];
  return d.survey_year===2026&&d.verified===true&&!!d.verification_evidence?.trim()&&
   d.unit==='점'&&d.minimum===0&&d.maximum===100&&d.label===label&&d.meaning===focus&&
-  d.direction==='높을수록 '+focus+'에 긍정적'&&s.weights==='equal_item'&&s.require_all===true&&
+  d.direction==='높을수록 해당 항목의 교사 부담 증가'&&s.weights==='equal_item'&&s.require_all===true&&
   s.release_version===version&&/^[0-9a-f]{64}$/.test(s.matrix_sha256)&&
-  same(s.items,items)&&same(s.scale,scale)&&same(s.q22_rows,k==='D26R2_03'?[2,3]:[]);
+  same(s.items,items)&&same(s.scale,scale)&&same(s.q22_rows,k==='D26R3_03'?[2,3]:[]);
 }
 export function approved26(records,catalog,id){
  const verified=catalog.filter(definitionOK);

@@ -1805,21 +1805,21 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     if(state.selected!==2026||state.tier!==2||state.latestLoading||state.yearLookupError||
        !window.BeaguCardReportAnalysis?.allowed(reportAnalysisContext(),2)||
        row?.year!==2026||row.school_id!==state.school?.school_id||row.access_level!==2||
-       row.formula!=='2026-DOMAIN-Q50-R2'||row.status!=='APPROVED'||!Array.isArray(row.items))return '';
+       row.formula!=='2026-DOMAIN-Q50-BURDEN-R3'||row.status!=='APPROVED'||!Array.isArray(row.items))return '';
     // Never substitute the older grouping, a representative answer or a missing score.
     const topics=[
-      ['교직관행',4,'전문적 판단의 자율성','Q05 한 문항만 반영합니다. 수업 운영 방식과 통지 횟수 등은 따로 봅니다.'],
-      ['교직원 문화',6,'참여 선택과 의견 존중','Q01·04·13의 평균입니다. 모임과 스포츠 종류는 점수에 넣지 않습니다.'],
-      ['복무관행',7,'휴가와 근무 배정의 자율성','Q02·03·12와 Q22의 평균입니다. Q22는 신청 자율성과 승인 두 행을 먼저 평균합니다.'],
+      ['교직관행',4,'기존 관행을 따르라는 압력','Q05 한 문항만 반영합니다. 수업 운영 방식과 통지 횟수 등은 따로 봅니다.'],
+      ['교직원 문화',6,'참여·발언·비공식 업무 압력','Q01·04·13의 평균입니다. 모임과 스포츠 종류는 점수에 넣지 않습니다.'],
+      ['복무관행',7,'휴가 사용과 근무 배정의 제약','Q02·03·12와 Q22의 평균입니다. Q22는 신청 자율성과 승인 두 행을 먼저 평균합니다.'],
       ['업무부하',5,'업무 연락 · 수업 시수 · 공문 · 휴식','시간과 건수, 개인과 학교의 업무는 단위가 달라 따로 봅니다.'],
-      ['조직운영',10,'업무 배정의 공정성과 재검토','Q06·07·08·09의 평균입니다. 의사결정 성향과 다음 학년도 계획은 제외합니다.'],
+      ['조직운영',10,'업무 배정의 불공정과 이의 제기 제약','Q06·07·08·09의 평균입니다. 의사결정 성향과 다음 학년도 계획은 제외합니다.'],
       ['체험학습 관행',1,'교외 활동 횟수와 유형','Q34에서 횟수를 확인합니다. Q35의 관련 보기 5개는 활동 유형만 설명하며 문항 수에 더하지 않습니다.'],
       ['학교환경',7,'시설과 업무 장비의 이용 여건','제공 방식과 실제 이용 가능 여부를 따로 봅니다. 기기 수로 학교를 평가하지 않습니다.'],
-      ['학생·학부모 문화',8,'민원·학생지도 공동 대응','Q10·11의 평균입니다. 학교의 공동 대응을 살피며 학생·학부모의 태도를 평가하지 않습니다.']
+      ['학생·학부모 문화',8,'민원·학생지도 시 공동 지원 부족','Q10·11의 평균입니다. 학교의 공동 대응을 살피며 학생·학부모의 태도를 평가하지 않습니다.']
     ];
     const valid=new Map();
     for(const index of [0,1,2,4,7]){
-      const values=row.items.filter(m=>m?.key==='D26R2_0'+(index+1));
+      const values=row.items.filter(m=>m?.key==='D26R3_0'+(index+1));
       if(values.length>1)return '';
       const v=values[0]?.value;
       if(values[0]?.status==='APPROVED'&&Number.isFinite(v)&&v>=0&&v<=100)valid.set(index,v);
@@ -1837,11 +1837,11 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     };
     const composites=[1,2,4,7].filter(i=>valid.has(i)).map(line).join('');
     return '<section class="beagu-report-domain-chart d50" data-domain26 aria-label="2026년 분야별 지수">'+
-      '<h5>2026년 분야별 지수</h5><p class="d50-intro">8개 분야 48문항과 별도 종합평가 2문항으로 구성됩니다. 분야를 눌러 산출 기준을 확인하세요.</p>'+
+      '<h5>2026년 분야별 지수</h5><p class="d50-intro">높을수록 교사 부담이 큽니다. 8개 분야 48문항과 별도 종합평가 2문항으로 구성됩니다. 분야를 눌러 산출 기준을 확인하세요.</p>'+
       (composites?'<h6>분야별 점수 <span>Lv.2 · 100점 기준</span></h6>'+composites:'')+
       (valid.has(0)?'<h6>한 문항으로 보는 참고값</h6>'+line(0):'')+
       '<h6>점수 없이 보는 현황</h6>'+[3,5,6].map(line).join('')+
-      '<p class="d50-end">높은 점수는 해당 항목에서 자율성·공정성 또는 공동 대응을 더 긍정적으로 평가했다는 뜻입니다. 다른 해와 직접 비교할 수 없습니다.</p></section>';
+      '<p class="d50-end">점수가 높을수록 해당 항목에서 교사 부담이 큽니다. 다른 해와 직접 비교할 수 없습니다.</p></section>';
   }
   function clearDomains26(){
     state.domains26=null;

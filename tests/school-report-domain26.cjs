@@ -17,8 +17,8 @@ const js=[
 const box=html.match(/<section class="approved-summary" id="approvedSummary".*?<\/section>/s)[0];
 const id='Z000001';
 const years=[2023,2024,2025,2026];
-const group={year:2026,school_id:id,access_level:2,status:'APPROVED',formula:'2026-DOMAIN-Q50-R2',
-  items:[{key:'D26R2_02',value:37.2},{key:'D26R2_05',value:0},{key:'D26R2_08',value:100},{key:'D26R2_04',value:96}].map(item=>({...item,status:'APPROVED'})).concat([{key:'D26R2_03',status:'PENDING',value:99}])};
+const group={year:2026,school_id:id,access_level:2,status:'APPROVED',formula:'2026-DOMAIN-Q50-BURDEN-R3',
+  items:[{key:'D26R3_02',value:37.2},{key:'D26R3_05',value:0},{key:'D26R3_08',value:100},{key:'D26R3_04',value:96}].map(item=>({...item,status:'APPROVED'})).concat([{key:'D26R3_03',status:'PENDING',value:99}])};
 const latest={scope:'latest',level:2,school_id:id,edited2026:true,editedPercentile:53,schoolQuestionResults2026:[],domains26:group};
 const historyData={scope:'history',level:2,school_id:id,historyStatus:'OK',schoolQuestionModes:[],
  rows:[{year:2025,access_level:1,summary:{metrics:[{group:'2025년 조사 영역별 점수 · 응답 표본 참고',
@@ -57,12 +57,13 @@ const historyData={scope:'history',level:2,school_id:id,historyStatus:'OK',schoo
    assert.equal(await panel.locator('[role=meter]').count(),3);
    assert.equal(await panel.locator('[aria-valuenow="0"],[aria-valuenow="100"]').count(),2);
    assert.equal(await page.locator('[data-domain26]').count(),1);
+   assert.match(await panel.innerText(),/높을수록 교사 부담/);
    assert.doesNotMatch(await panel.innerText(),/복무관행|교직관행/);
    assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth+1));
    assert.equal(await page.evaluate(()=>state.years['2026'].percentile),53);
   }
   for(const patch of [{year:2025},{status:'PENDING'},{school_id:'Z000002'},{access_level:1},
-    {formula:'2026-DOMAIN-REFERENCE-01'},{items:[{key:'D26R1_01',value:72,status:'APPROVED'}]},{items:[{key:'D26R2_01',value:72}]},{items:[{key:'D26R2_01',status:'APPROVED',value:null}]},{formula:'other'},{items:[group.items[0],group.items[0]]},{items:[{key:'D26R2_02',status:'APPROVED',value:110}]}]){
+    {formula:'2026-DOMAIN-REFERENCE-01'},{formula:'2026-DOMAIN-Q50-R2'},{items:[{key:'D26R2_02',value:72,status:'APPROVED'}]},{items:[{key:'D26R1_01',value:72,status:'APPROVED'}]},{items:[{key:'D26R3_01',value:72}]},{items:[{key:'D26R3_01',status:'APPROVED',value:null}]},{formula:'other'},{items:[group.items[0],group.items[0]]},{items:[{key:'D26R3_02',status:'APPROVED',value:110}]}]){
    assert.deepEqual(await draw(2,{...latest,domains26:{...group,...patch}}),[null,null,'45.4',null]);
   }
   assert.deepEqual(await draw(1),[null,null,'45.4',null]);

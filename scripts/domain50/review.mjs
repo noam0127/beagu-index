@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {catalogRows} from './calculate.mjs';
 import {formula} from './catalog.mjs';
 const digest=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex');
-const topics={D26R2_01:'교육활동',D26R2_02:'조직문화',D26R2_03:'복무',D26R2_05:'조직문화',D26R2_08:'교육활동'};
+const topics={D26R3_01:'교육활동',D26R3_02:'조직문화',D26R3_03:'복무',D26R3_05:'조직문화',D26R3_08:'교육활동'};
 const edition='2026:3847:1188';
 const checks=['identity_reviewed','question_reviewed','small_cell_reviewed','differencing_reviewed'];
 export function prepare(catalog,records,receipts){
