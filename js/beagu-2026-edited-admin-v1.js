@@ -107,45 +107,10 @@ function previewCounts(matrix,metadata){
   "편집본 "+fmt(schools.size)+"개교 · 이 중 응답 1건인 학교 "+fmt(single)+"개교"
  ];
 }
-function domain50Panel(g){
- const panel=el('details'),message=el('p','학교명과 개별 점수는 표시하지 않습니다. 등록 후에도 공개 심사가 필요합니다.');
- panel.className='ranking-card';message.setAttribute('role','status');
- const preview=el('button','검토 요약 확인'),apply=el('button','비공개 등록'),cancel=el('button','대기 등록 철회');
- for(const x of [preview,apply,cancel]){x.type='button';x.className='secondary';}
- apply.hidden=cancel.hidden=true;
- let pin=null,busy=false;
- const alive=()=>owner&&generation===g;
- async function run(step){
-  if(!alive()||busy)return;
-  const expected=pin;
-  if(step!=='preview'&&(!expected||!window.confirm(step==='register'?'확인한 판을 비공개 심사 대기로 등록합니다. 계속할까요?':'이 판의 대기 항목만 철회합니다. 계속할까요?')))return;
-  busy=true;pin=null;preview.disabled=true;apply.hidden=cancel.hidden=true;
-  try{
-   const {data}=await supabaseClient.auth.getSession(),token=data?.session?.access_token;
-   if(!alive()||!token)throw Error();
-   const result=await fetch(SUPABASE_URL+'/functions/v1/beagu-2026-review-admin',{method:'POST',cache:'no-store',
-     headers:{'content-type':'application/json',authorization:'Bearer '+token,apikey:typeof SUPABASE_PUBLISHABLE_KEY==='string'?SUPABASE_PUBLISHABLE_KEY:''},
-     body:JSON.stringify({action:'domain50_owner',step,...(step==='preview'?{}:{digest:expected})})});
-   if(!result.ok)throw Error();
-   const r=await result.json();if(!alive())return;
-   if(r.state==='EMPTY'){message.textContent='품질 검토를 마친 등록본이 없습니다.';return;}
-   const states={READY:'검토 완료 · 비공개 등록 가능',PENDING:'비공개 심사 대기',RETRACTED:'대기 등록 철회 완료'};
-   if(!Object.hasOwn(states,r.state)||!Number.isInteger(r.schools)||!Number.isInteger(r.items)||r.items<1||
-      r.schools<1||r.schools>1188||r.items>r.schools*8||!/^[a-f0-9]{64}$/.test(r.digest)||
-      (step!=='preview'&&r.digest!==expected))throw Error();
-   pin=r.digest;message.textContent='2026년 · 교사 부담 R4 · Lv.2 · '+r.schools+'개교 · '+r.items+'항목 · '+states[r.state]+' · 웹 공개 없음';
-   apply.hidden=r.state!=='READY';cancel.hidden=r.state!=='PENDING';
-  }catch{if(alive())message.textContent='처리 결과를 확인할 수 없습니다. 다시 등록하기 전 검토 요약을 확인하세요.';}
-  finally{busy=false;if(alive())preview.disabled=false;}
- }
- preview.onclick=()=>run('preview');apply.onclick=()=>run('register');cancel.onclick=()=>run('retract');
- panel.append(el('summary','2026 분야별 지수 · 소유자 검토'),message,preview,apply,cancel);
- return panel;
-}
 function mount(role){
  const target=handoff;handoff=null;
  owner=role==="owner";const g=++generation;root.hidden=!owner;root.replaceChildren();if(!owner)return;
- const publication=openCourtStatusPanel(g);root.append(publication.panel,domain50Panel(g));void publication.refresh();
+ const publication=openCourtStatusPanel(g);root.append(publication.panel);void publication.refresh();
  const link=el("input");link.type="url";link.placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0";link.setAttribute("aria-label","2026 최종 스프레드시트 링크");
  const config=el("details"),cid=el("input");cid.type="text";cid.autocomplete="off";cid.setAttribute("aria-label","Google 웹 OAuth 클라이언트 ID");cid.placeholder="…apps.googleusercontent.com";
  let saved="";try{saved=localStorage.getItem(clientKey)||"";}catch{}

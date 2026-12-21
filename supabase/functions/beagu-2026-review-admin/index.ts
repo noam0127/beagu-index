@@ -50,7 +50,7 @@ Deno.serve(async(request:Request)=>{
   input=JSON.parse(text);if(input?.action!=="edited_2026_publish_snapshot"&&text.length>4096)throw Error();
  }catch{return send(origin,400,{error:"invalid_request"});}
  if(!input||typeof input!=="object"||Array.isArray(input))return send(origin,400,{error:"invalid_request"});
- if(!["domain50_owner","open_court_status","queue","pipeline","level_decision","bulk_verified","hold","basis_review","finalize","referral_quality_queue","referral_quality_resolve","percentile_v13_scope","percentile_v13_review","percentile_v13_preview","percentile_v13_decide","percentile_v13_candidates","percentile_v13_bulk","edited_2026_publish_snapshot","edited_2026_validate_link","edited_2026_stage_link","edited_2026_history","edited_2026_restore_private"].includes(String(input.action||"")))return send(origin,400,{error:"invalid_action"});
+ if(!["open_court_status","queue","pipeline","level_decision","bulk_verified","hold","basis_review","finalize","referral_quality_queue","referral_quality_resolve","percentile_v13_scope","percentile_v13_review","percentile_v13_preview","percentile_v13_decide","percentile_v13_candidates","percentile_v13_bulk","edited_2026_publish_snapshot","edited_2026_validate_link","edited_2026_stage_link","edited_2026_history","edited_2026_restore_private"].includes(String(input.action||"")))return send(origin,400,{error:"invalid_action"});
  try{
   const {data:account,error:accountError}=await db.from("beagu_admin_accounts")
    .select("role,enabled").eq("user_id",actor).maybeSingle();
@@ -109,20 +109,6 @@ Deno.serve(async(request:Request)=>{
   }
   // Review decisions may only be made by the owner, never a viewer or editor.
   if(account.role!=="owner")return send(origin,403,{error:"owner_required"});
-  if(input.action==="domain50_owner"){
-    const step=input.step;
-    if(!["preview","register","retract"].includes(String(step))||typeof step!=="string"||
-       Object.keys(input).some(k=>!["action","step","digest"].includes(k))||
-       (step==="preview"?input.digest!==undefined:typeof input.digest!=="string"||!/^[0-9a-f]{64}$/.test(input.digest)))
-      return send(origin,400,{error:"invalid_request"});
-    const {data,error}=await db.rpc("beagu_domain50_owner",{p_actor:actor,p_session:claims.session_id,
-      p_action:step,p_digest:step==="preview"?null:input.digest});
-    if(error||!data)return send(origin,409,{error:"domain_review_unavailable"});
-    if(data.state==="EMPTY")return send(origin,200,{state:"EMPTY"});
-    if(!["READY","PENDING","RETRACTED"].includes(data.state)||!Number.isSafeInteger(data.items)||
-      !Number.isSafeInteger(data.schools)||!/^[a-f0-9]{64}$/.test(data.digest))return send(origin,409,{error:"invalid_receipt"});
-    return send(origin,200,{state:data.state,items:data.items,schools:data.schools,digest:data.digest});
-  }
   if(input.action==="edited_2026_history"){
    const offset=input.offset??0;
    if(typeof offset!=="number"||!Number.isSafeInteger(offset)||offset<0||offset>10000||Object.keys(input).some(k=>!["action","offset"].includes(k)))return send(origin,400,{error:"invalid_page"});
