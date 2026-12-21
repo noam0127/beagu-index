@@ -7012,6 +7012,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 312,
+      "version": "v2.01.17",
+      "name": "돌아오는 코트",
+      "scope": "돌아오는 코트 · Lv.1 검색에서 학교를 보고 뒤로 가면 보던 페이지로 돌아오고, 페이지 이동 시 결과 상단으로 맞춥니다. 나의 기록 명부 불러오기가 늦거나 실패하면 다시 시도할 수 있고, 구독 빈 상태와 게임 화면 접근성, 검색 입력 키보드 힌트를 다듬습니다. 학교 상세 역대 백분위 그래프는 다른 탭에 다녀와도 다시 표시됩니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "search-pagekeep-quickwins-percentile",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/s1-return-court-v20117-20261221",
+      "baseline_sha": "15ce4f5215ac0d4a7041507ac8b8d30076e6a312",
+      "dependencies": [
+        "v2.01.16"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
