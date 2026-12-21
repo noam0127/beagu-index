@@ -6946,15 +6946,38 @@
     },
     {
       "order": 309,
+      "version": "v2.01.14",
+      "name": "이어 묻는 코트",
+      "scope": "이어 묻는 코트 · 학교정보 Q&A 대화창(school-qa.html)에 Supabase 함수 엔드포인트·로그인 토큰·apikey·참여코드 세션 헤더를 연결하고, 서버가 확인한 레벨(user_level)로 AI 수준 잠금을 맞춥니다. 빠른 답변은 규칙으로 찾을 수 있는 질문 예시로 다듬습니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "school-qa-frontend-wire",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/qa-wire-v20114-20261221",
+      "baseline_sha": "5e8bda34b526e390c4835d5cc52c758b893e7b38",
+      "dependencies": [
+        "v2.01.12"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
+    },
+    {
+      "order": 310,
       "version": "v2.01.15",
       "name": "부담을 읽는 코트",
       "scope": "부담을 읽는 코트 · 개인회원 Lv.1·2의 학교 상세 추가 분석에서 공개 심사를 마친 2026년 분야별 점수만 표시합니다. 철회되거나 검토가 끝나지 않은 점수는 표시하지 않습니다.",
       "scope_type": "school-domain26-r4-member-read",
       "status": "CANDIDATE_CI_PENDING",
       "branch": "dev/domain26-r4-members-20115-5e8bda3",
-      "baseline_sha": "5e8bda34b526e390c4835d5cc52c758b893e7b38",
+      "baseline_sha": "8a79cf45155842b1e0396569d69eb927737ff942",
       "dependencies": [
-        "v2.01.12"
+        "v2.01.14"
       ],
       "admin_registration": "NOT_REGISTERED",
       "production": "NOT_APPROVED",

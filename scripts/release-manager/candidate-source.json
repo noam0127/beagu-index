@@ -5,8 +5,8 @@
   "summary": "부담을 읽는 코트 · 개인회원 Lv.1·2의 학교 상세 추가 분석에서 공개 심사를 마친 2026년 분야별 점수만 표시합니다. 철회되거나 검토가 끝나지 않은 점수는 표시하지 않습니다.",
   "branch": "dev/domain26-r4-members-20115-5e8bda3",
   "baseline": {
-    "version": "v2.01.12",
-    "sha": "5e8bda34b526e390c4835d5cc52c758b893e7b38"
+    "version": "v2.01.14",
+    "sha": "8a79cf45155842b1e0396569d69eb927737ff942"
   },
   "scope_type": "school-domain26-r4-member-read",
   "tests": [

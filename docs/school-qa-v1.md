@@ -9,6 +9,13 @@
 - `school-qa.html` — 기본 채팅 UI. 비관리자는 잠금 안내만 본다.
   상단 고정 안내, 남은 AI 질문 횟수, 한도 초과 시 무료 웹 한계 안내와
   학교 검색·통계 바로가기를 표시한다. 숫자는 서버 JSON을 직접 렌더링한다.
+  (v2.01.14 후보) `QA_ENDPOINT`를 배구지수 Supabase 함수 URL로 연결하고,
+  `admin-updates.html`과 같은 `supabaseClient.auth.getSession()`의
+  `access_token`을 Bearer로, 참여코드 레벨 세션
+  (`beagu-level-session-v1`·`beagu-member-login-session-v2`)이 있으면
+  `X-Beagu-Session`으로 보낸다. `apikey`는 공개(publishable) 키다.
+  `session`/`init` 응답의 `user_level`로 `setUserLevel(data.user_level)`을
+  동기화하고, `403 level_required`는 채팅을 닫지 않고 안내만 한다.
 - `js/school-qa-core.mjs` — 순수 로직: 규칙 매칭, AI 출력 화이트리스트
   검증, 다수결·동률 보류, 분모 병기, 3개교 미만 비공개, 일일 한도 판정.
 - `tests/school-qa-core.test.mjs` — 합성자료·Edge 정적 계약 테스트
@@ -45,7 +52,9 @@
 ## 활성화 전 체크리스트
 
 - [x] 관리자 판정을 기존 사이트 방식과 정합 (허용목록+MFA+활성 세션)
-- [ ] 로그인 세션 토큰을 화면(`getAccessToken`)에 연결
+- [x] 로그인 세션 토큰을 화면(`getAccessToken`)에 연결
+  — v2.01.14 후보: 엔드포인트·`supabase.auth.getSession()` 토큰·`apikey`·
+  `X-Beagu-Session`·`user_level` 동기화 연결. 서버(`QA_ENABLED`)는 여전히 기본 꺼짐.
 - [x] 문항 카탈로그 id를 실제 공개 카탈로그 Q id로 교체 (연도별 매핑)
 - [x] 공개 집계 RPC(`qa_public_school_rows`) 본체를 승인된 공개 소스에 연결 (코드만, 마이그레이션 미적용)
 - [ ] 레벨별 차등 공개 설계 채택 여부 (`docs/school-qa-level-policy-proposal.md`, 별도 후보)

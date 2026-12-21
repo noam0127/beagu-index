@@ -18,13 +18,15 @@
   - 남은 횟수·한도는 서버 값만 표시한다. 클라이언트가 날짜·등급·횟수를
     주장하지 않는다.
 
-  미완료 (PR 병합 전 연결 필요)
-  - TODO(auth): 기존 사이트 로그인 세션에서 액세스 토큰을 가져오는
-    getAccessToken() 구현. 현재는 null을 돌려주므로 화면은 잠금 상태로
-    열리는 것이 정상이다(fail-closed).
-  - TODO(endpoint): QA_ENDPOINT를 실제 Supabase 프로젝트의 함수 URL로 교체.
-  - TODO(nav): 홈 피드/메뉴에서 이 화면으로 들어오는 진입점 연결은
-    별도 후보에서 다룬다. 이 파일 단독으로는 어디에서도 링크하지 않는다.
+  연결 (2026-12-21 후보)
+  - QA_ENDPOINT는 Supabase 프로젝트의 beagu-school-qa-v1 함수 URL이다.
+  - 액세스 토큰은 기존 사이트 로그인(Supabase Auth) 세션의 access_token을
+    읽는다(admin-updates.html과 같은 supabaseClient). 함께 참여코드 레벨
+    세션(beagu-level-session-v1 / beagu-member-login-session-v2)이 있으면
+    X-Beagu-Session 헤더로 보낸다. apikey는 공개(publishable) 키다.
+  - 서버가 확인한 레벨(user_level)로 화면의 AI 수준 잠금을 맞춘다. 이 잠금
+    표시는 안내일 뿐이고 실제 권한·ai_level 검증은 서버가 매 요청마다 한다.
+  - 홈 피드/메뉴 진입점은 index.html의 기본채팅 beta 카드다.
 -->
 <style>
   :root { color-scheme: light; }
@@ -164,9 +166,9 @@
     <div id="messages" aria-live="polite"></div>
 
     <div class="examples" id="examples">
-      <button type="button">2026년 부산 토요근무 현황 알려줘</button>
-      <button type="button">전국 친목회 현황은?</button>
-      <button type="button">강원 수업시수 분포 알려줘</button>
+      <button type="button">2025년 부산 토요근무 비율 알려줘</button>
+      <button type="button">2025년 강원 수업시수 비율 알려줘</button>
+      <button type="button">2025년 부산 친목회 비율 알려줘</button>
       <button type="button">배구지수 레벨은 어떻게 올려?</button>
     </div>
 
@@ -188,7 +190,7 @@
     <form class="composer" id="composer">
       <label class="hidden" for="question">질문 입력</label>
       <textarea id="question" maxlength="500" rows="2"
-        placeholder="예: 2026년 부산 토요근무 현황 알려줘 (Enter 전송, Shift+Enter 줄바꿈)"></textarea>
+        placeholder="예: 2025년 부산 토요근무 비율 알려줘 (Enter 전송, Shift+Enter 줄바꿈)"></textarea>
       <div class="level-picker" id="level-picker">
         <button type="button" id="ai-level-button" class="level-button"
           aria-haspopup="listbox" aria-expanded="false" aria-controls="ai-level-menu">
@@ -201,20 +203,38 @@
   </section>
 </main>
 
+<!-- 기존 사이트 로그인(Supabase Auth) 세션과 공개 키 설정. admin-updates.html과 같은 로더. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="js/supabase-config.js"></script>
 <script>
 "use strict";
 
 /* ------------------------------------------------------------------ *
- * 설정 (PR 병합 전 교체 지점)
+ * 설정
  * ------------------------------------------------------------------ */
-// TODO(endpoint): 실제 Supabase 프로젝트 함수 URL로 교체한다.
-// 예: "https://<project-ref>.supabase.co/functions/v1/beagu-school-qa-v1"
-const QA_ENDPOINT = "REPLACE_WITH_SUPABASE_FUNCTION_URL/beagu-school-qa-v1";
+const QA_ENDPOINT = "https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-school-qa-v1";
 
-// TODO(auth): 기존 사이트 로그인 세션에서 액세스 토큰을 반환하도록 연결한다.
-// 연결 전까지는 null → 서버가 401을 돌려주고 화면은 잠금 상태로 남는다.
+// 기존 사이트 로그인(Supabase Auth) 세션의 access_token을 돌려준다.
+// 세션이 없으면 null → 서버가 401을 돌려주고, 참여코드 세션(X-Beagu-Session)이
+// 있으면 그 세션만으로도 열린다.
 async function getAccessToken() {
+  try {
+    if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.auth) {
+      const { data } = await supabaseClient.auth.getSession();
+      const token = data && data.session && data.session.access_token;
+      if (typeof token === "string" && token) return token;
+    }
+  } catch (_) { /* 세션 확인 실패 → 토큰 없이 진행(서버가 판단) */ }
   return null;
+}
+
+// 참여코드 레벨 세션(beagu-level-state-v1.js와 같은 저장 키).
+// 서버가 SHA-256 해시로 beagu_level_sessions와 대조한다. 이 화면은 토큰을 저장·로그하지 않는다.
+function getLevelSessionToken() {
+  try {
+    return localStorage.getItem("beagu-level-session-v1") ||
+      localStorage.getItem("beagu-member-login-session-v2") || "";
+  } catch (_) { return ""; }
 }
 
 /* ------------------------------------------------------------------ *
@@ -333,15 +353,29 @@ document.addEventListener("keydown", (event) => {
 async function callQa(payload) {
   const token = await getAccessToken();
   const headers = { "Content-Type": "application/json" };
+  if (typeof SUPABASE_PUBLISHABLE_KEY === "string" && SUPABASE_PUBLISHABLE_KEY) {
+    headers["apikey"] = SUPABASE_PUBLISHABLE_KEY;
+  }
   if (token) headers["Authorization"] = "Bearer " + token;
+  const levelSession = getLevelSessionToken();
+  if (levelSession) headers["X-Beagu-Session"] = levelSession;
   const res = await fetch(QA_ENDPOINT, {
     method: "POST",
+    cache: "no-store",
     headers,
     body: JSON.stringify(payload),
   });
   let data = null;
   try { data = await res.json(); } catch (_) { /* 본문 없는 응답 허용 */ }
   return { status: res.status, data };
+}
+
+// 서버가 확인한 레벨(user_level)로 화면의 AI 수준 잠금을 맞춘다.
+// 클라이언트가 레벨을 주장하지 않는다: 서버 응답 값만 반영한다.
+function syncUserLevel(data) {
+  if (data && typeof data.user_level === "number" && Number.isFinite(data.user_level)) {
+    setUserLevel(data.user_level);
+  }
 }
 
 /* ------------------------------------------------------------------ *
@@ -358,7 +392,12 @@ function addMessage(kind, text) {
 }
 
 function renderRemaining(data) {
-  if (!data || typeof data.remaining !== "number") return;
+  if (!data) return;
+  if (typeof data.remaining !== "number") {
+    // 공개 Lv.0: 규칙·FAQ 질문만 가능(한도 카운터 없음)
+    if (data.limit === 0) remainingBadge.textContent = "규칙 질문만 가능 · Lv.1부터 AI 질문";
+    return;
+  }
   const limit = typeof data.limit === "number" ? data.limit : null;
   remainingBadge.textContent = limit !== null
     ? `오늘 남은 질문 ${data.remaining}회 / ${limit}회 (자정 KST 초기화)`
@@ -388,9 +427,44 @@ function showLimitExceeded(data) {
  *   response_rate_percent — 응답률(%) = denominator / region_total
  * private이면 서버가 숫자를 아예 보내지 않으며, 화면도 숫자를 만들지 않는다.
  */
+function appendDenominator(el, result) {
+  // 분모 병기: 유효 응답 학교 수 + 지역 전체 학교 수 + 응답률 + 동률 제외 수
+  const parts = [];
+  if (typeof result.denominator_schools === "number") {
+    parts.push(`유효 응답 학교 ${result.denominator_schools}개교`);
+  }
+  if (typeof result.region_total_schools === "number") {
+    parts.push(`지역 전체 ${result.region_total_schools}개교`);
+  }
+  if (typeof result.response_rate_percent === "number") {
+    parts.push(`응답률 ${result.response_rate_percent}%`);
+  }
+  if (typeof result.excluded_tie_schools === "number" &&
+      result.excluded_tie_schools > 0) {
+    parts.push(`동률로 판단 보류해 제외한 학교 ${result.excluded_tie_schools}개교`);
+  }
+  if (parts.length > 0) {
+    const denom = document.createElement("span");
+    denom.className = "denominator";
+    denom.textContent = parts.join(" · ");
+    el.appendChild(denom);
+  }
+  // 레벨 안내(예: Lv.0 시군구→시도 강등, 목록 잠금)가 있으면 서버 문구를 그대로 덧붙인다.
+  if (typeof result.level_message === "string" && result.level_message) {
+    const note = document.createElement("span");
+    note.className = "denominator";
+    note.textContent = result.level_message;
+    el.appendChild(note);
+  }
+}
+
 function renderResult(result) {
-  if (!result || result.status === "private") {
-    addMessage("bot", "대상 학교가 적어 답변을 공개할 수 없습니다.");
+  if (!result || result.status === "private" || result.status === "level_locked") {
+    // 소표본 비공개·레벨 잠금은 서버 문구만 보여 준다(숫자를 만들지 않는다).
+    const el = addMessage("bot",
+      (result && (result.message || result.level_message)) ||
+      "대상 학교가 적어 답변을 공개할 수 없습니다.");
+    if (result && result.status === "level_locked") appendDenominator(el, result);
     return;
   }
 
@@ -413,28 +487,7 @@ function renderResult(result) {
   }
 
   const el = addMessage("bot", headline);
-
-  // 분모 병기: 유효 응답 학교 수 + 지역 전체 학교 수 + 응답률 + 동률 제외 수
-  const parts = [];
-  if (typeof result.denominator_schools === "number") {
-    parts.push(`유효 응답 학교 ${result.denominator_schools}개교`);
-  }
-  if (typeof result.region_total_schools === "number") {
-    parts.push(`지역 전체 ${result.region_total_schools}개교`);
-  }
-  if (typeof result.response_rate_percent === "number") {
-    parts.push(`응답률 ${result.response_rate_percent}%`);
-  }
-  if (typeof result.excluded_tie_schools === "number" &&
-      result.excluded_tie_schools > 0) {
-    parts.push(`동률로 판단 보류해 제외한 학교 ${result.excluded_tie_schools}개교`);
-  }
-  if (parts.length > 0) {
-    const denom = document.createElement("span");
-    denom.className = "denominator";
-    denom.textContent = parts.join(" · ");
-    el.appendChild(denom);
-  }
+  appendDenominator(el, result);
 }
 
 function renderClarify(data) {
@@ -481,7 +534,14 @@ async function submitQuestion(rawText) {
   try {
     const { status, data } = await callQa({ action: "ask", question, ai_level: selectedAiLevel });
     pending.remove();
+    syncUserLevel(data);
 
+    if (status === 403 && data && data.error === "level_required") {
+      // 확인된 레벨보다 높은 AI 수준: 채팅은 닫지 않고 안내만 한다.
+      addMessage("bot", data.message ||
+        `이 AI 수준은 Lv.${data.required_level} 이상에서 열려요.`);
+      return;
+    }
     if (status === 401 || status === 403) {
       // 세션 만료·권한 회수: 채팅을 닫고 잠금 안내로 되돌린다.
       chatView.classList.add("hidden");
@@ -506,7 +566,7 @@ async function submitQuestion(rawText) {
 
     renderRemaining(data);
     if (data.status === "answered" || data.status === "tie_hold" ||
-        data.status === "private") {
+        data.status === "private" || data.status === "level_locked") {
       renderResult(data.result);
     } else if (data.status === "service_answer") {
       renderServiceAnswer(data);
@@ -558,9 +618,9 @@ async function init() {
     if (status === 200 && data && data.status === "ok") {
       lockedView.classList.add("hidden");
       chatView.classList.remove("hidden");
-      // 관리자 미리보기: 서버가 관리자 세션을 확인했으므로 세 단계를 모두 연다.
-      // 일반 공개 전환 시에는 참여코드 레벨 세션(beagu-level-api verify)의 level로 채운다.
-      setUserLevel(2);
+      // 서버가 확인한 레벨(관리자 2, 참여코드 세션 Lv.1·Lv.2, 공개 Lv.0)로
+      // AI 수준 잠금을 맞춘다. 클라이언트가 레벨을 주장하지 않는다.
+      syncUserLevel(data);
       renderRemaining(data);
       if (typeof data.remaining === "number" && data.remaining <= 0) {
         showLimitExceeded(data);
