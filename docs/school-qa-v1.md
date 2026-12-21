@@ -12,8 +12,9 @@
 - `js/school-qa-core.mjs` — 순수 로직: 규칙 매칭, AI 출력 화이트리스트
   검증, 다수결·동률 보류, 분모 병기, 3개교 미만 비공개, 일일 한도 판정.
 - `tests/school-qa-core.test.mjs` — 합성자료·Edge 정적 계약 테스트
-  (`node --test tests/*.test.mjs`, 2026-12-21 레벨 공개 반영 후 41/41 통과,
-  전체 280/280 통과). 레벨 투영·`ai_level` 강제·세션 검증·시군구 보정 계약 포함.
+  (`node --test tests/*.test.mjs`, 2026-12-21 레벨 공개·개별 학교 질문 반영 후
+  두 파일 53/53 통과). 레벨 투영·`ai_level` 강제·세션 검증·시군구 보정·
+  학교 이름 추출·`school_item`/`school_info` 계약 포함.
 - `supabase/functions/beagu-school-qa-v1/index.ts` — 인증·관리자 확인
   (기존 사이트 방식: `beagu_admin_accounts` 허용목록 + MFA aal2 +
   활성 세션 RPC, fail-closed), 분당 버스트·일일 한도 원자 증가,
@@ -145,6 +146,84 @@
 - 응답: `{status:"service_answer", title, answer, url, url_label, remaining,
   limit, resets_at}` — 화면은 답과 링크를 그대로 렌더링한다.
   질문 수집에는 `outcome:"service_answer"`로 남는다.
+
+## 개별 학교 질문 — `school_item` · `school_info` (2026-12-21 구현)
+
+"명주초에 친목회가 있어?", "명주초 어디 있어?"처럼 학교 하나를 콕 집어 묻는
+질문을 지원한다. 새 SQL 마이그레이션은 필요 없다. 이미 배포된
+`qa_public_school_rows`와 공개 명부 `public.schools`의 공개 기본 컬럼만 쓴다.
+
+### 규칙 매칭 (`matchRuleQuery` / `extractSchoolQuery`)
+
+- 학교 이름은 `…초` 또는 `…초등학교`로 끝나고 뒤에 공백·구두점·조사가 오는
+  토큰만 잡는다(한글·숫자 1~15자 + "초"/"초등학교"). "초등학교"·"초교" 같은
+  일반 명사, 한 글자 "초"(예: "매초")는 학교 이름이 아니다. 왼쪽에 한글·숫자가
+  붙은 토큰도 건너뛰고, 두 학교 이름이 함께 나오면 `school_ambiguous`로 추측하지
+  않는다. `명주초 명주초등학교`처럼 같은 학교 줄기는 하나로 센다.
+- **문항 키워드가 있으면 `intent: "school_item"`** — `{ intent:"school_item",
+  sido, sigungu, questionKey, year, value, schoolQuery }`. 예: "명주초에 친목회가
+  있어?" → `schoolQuery:"명주초", questionKey:"social_club"`. 시도·연도를 함께
+  적으면 같이 싣는다("강원 명주초 2024년 토요일 근무"). 시도가 있을 때만 시군구를
+  보수적으로 잡는다("부산 해운대구 송정초" → `sigungu:"해운대구"`).
+- **문항 키워드가 없고 위치·주소·교육지원청·기본정보·어디·알려줘 같은 기본정보
+  키워드가 있으면 `intent: "school_info"`** — `questionKey:null`. 학교 이름만 적은
+  "명주초"·"명주초에"도 기본정보 질문으로 본다.
+- 시도는 없어도 된다(학교 이름만으로 `public.schools`를 찾는다).
+
+### AI 출력 화이트리스트 (`validateAiQuery`)
+
+- 허용 키에 `schoolQuery`를 더한다. `intent`가 `school_item`·`school_info`이면
+  `schoolQuery`가 필수다.
+- `isValidSchoolQuery`: 한글·숫자·공백만 2~30자, 줄기(초/초등학교 앞)에 한글 포함,
+  `초`/`초등학교`로 끝나야 하며 인젝션 패턴(`;`, `--`, `select`, `OR 1=1`,
+  `<script>`, `${`, 백틱 등)을 막는다.
+- `school_item`은 카탈로그 문항이 있어야 하고 `value`는 카탈로그 허용 선택지만
+  받는다. `school_info`에는 `questionKey`·`value`가 붙으면 거부한다. 두 의도 모두
+  `sido`는 없어도 되고, 있으면 시도 정식명 화이트리스트를 통과해야 한다.
+- AI 해석 프롬프트가 `schoolQuery`·`school_item`·`school_info`를 안내한다.
+  AI로 보내는 값은 여전히 질문·카탈로그·지역·연도뿐이다.
+
+### 서버 처리 (`index.ts` · `answerSchoolQuery`)
+
+| 질문 | 레벨 | 처리 |
+|---|---|---|
+| `school_info` (위치·주소·교육지원청·기본정보) | **Lv.0 포함 전 레벨** | `public.schools` 공개 기본 컬럼 조회 → 바로 답변 |
+| `school_item` (개별 학교 설문 문항 대표값) | **Lv.1 이상** | `qa_public_school_rows` → 그 학교 행만 → 대표값 |
+| `school_item`을 Lv.0이 물으면 | Lv.0 | `200 { status:"level_locked", required_level:1 }` — 학교 명부 조회 전에 닫고 `outcome:"level_locked"` 기록 |
+
+- 규칙으로 찾은 두 의도는 한도를 차감하지 않는다(기존 규칙 질의와 같다).
+  AI 해석으로 `school_item`이 된 경우에만 한도가 차감되고, 명부 조회·집계 RPC가
+  실패하면 503과 함께 환불한다.
+- **학교 조회** — `public.schools`에 PostgREST로
+  `select=school_id,school_name,sido_standard,support_office,education_office,address,establishment`
+  (`SCHOOL_PUBLIC_COLUMNS`) · `status=eq.운영` · `school_kind=eq.초등학교` ·
+  `school_name=ilike.*<학교 이름>*` · (시도가 있으면) `sido_standard=eq.<시도 표기>` ·
+  (시군구가 있으면) `address=ilike.*<시군구>*` · `limit=10`.
+- 0건: `status:"clarify"`, "해당 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을
+  확인해 주세요."
+- 2건 이상(동명이교): `status:"clarify"`, "같은 이름의 학교가 여러 곳입니다. 지역명을
+  함께 적어 다시 물어봐 주세요: …" + 최대 5곳 목록 + `clarify_options`(학교마다
+  `시도 시군구 학교명`, 주소에서 뽑은 시군구 포함 — 눌러서 다시 물으면 한 곳으로 찾힌다).
+- 1건(`school_info`): `{ status:"answered", intent:"school_info", school_id,
+  school_name, region, support_office, education_office, address, establishment,
+  school_url:"school-report.html?school_id=<school_id>", message }` — 이미 공개된
+  학교 기본정보이므로 Lv.0에도 그대로 답한다.
+- 1건(`school_item`): `qa_public_school_rows(year, school.sido_standard, null, item.id)`
+  를 호출해 `school_id`가 같은 행만 꺼낸다(지역 집계·다른 학교 정보 없음).
+  - 값 있음: `{ status:"answered", intent:"school_item", school_id, school_name,
+    region, support_office, address, year, item_label, item_id, value_label,
+    school_url, message:"YYYY년 학교명(시도)의 「문항」 공개 승인 대표값은 「값」입니다." }`
+  - 행 없음·응답 없음: `status:"answered"`, `value_label:null`, message
+    "YYYY년 학교명(시도)의 「문항」 문항은 아직 공개 승인된 대표값이 없습니다."
+  - `item_label`·`item_id`는 그 연도의 실제 공개 문항 이름·id(`yearIds[year]`)다.
+- `school_item`의 `minLevel`(Lv.2 확장 문항)은 일반 질의와 같이 403
+  `level_required`로 닫는다. 해당 연도에 문항이 없으면 숫자를 만들지 않고 clarify로 안내한다.
+- 질문 수집(`qa_questions`): 두 의도 모두 `outcome:"answered"|"clarify"|
+  "level_locked"|"level_required"|"aggregate_unavailable"|"school_lookup_unavailable"`로
+  남기고 `question_key`·`question_year`·`sido`는 확인된 학교 기준으로 기록한다.
+- 화면(`school-qa.html`): `intent:"school_info"`는 위치·주소·교육지원청·설립구분과
+  학교 상세 링크를, `intent:"school_item"`은 대표값(또는 없음) 안내와 학교 상세
+  링크를 렌더링한다. `status:"level_locked"`는 서버 문구만 보여 준다.
 
 ## 활성화 전 체크리스트
 

@@ -14,11 +14,16 @@ import {
   DEFAULT_DAILY_LIMIT,
   SERVICE_FAQ,
   AI_LEVEL_MIN_LEVEL,
+  SCHOOL_INTENTS,
+  SCHOOL_PUBLIC_COLUMNS,
   catalogForLevel,
+  extractSchoolQuery,
+  isValidSchoolQuery,
   normalizeLevel,
   projectAggregateForLevel,
   requiredLevelForAiLevel,
   resolveAiLevel,
+  sidoStandardFromName,
 } from "../js/school-qa-core.mjs";
 
 // 테스트용 카탈로그: 허용 선택지까지 주입한 형태
@@ -537,5 +542,166 @@ test("소표본 비공개는 관리자(Lv.2)라도 풀리지 않는다", () => {
   assert.equal(demotedPrivate.percent, null);
   assert.equal(demotedPrivate.schools, null);
   assert.equal(demotedPrivate.sigungu_demoted, true);
+});
+
+// ---------------------------------------------------------------------------
+// 개별 학교 질문 — school_item(설문 문항, Lv.1+) · school_info(기본정보, 전 레벨)
+// ---------------------------------------------------------------------------
+
+test("개별 학교 문항 질문: 학교 이름 + 문항 키워드는 school_item 규칙 질의가 된다", () => {
+  assert.deepEqual(SCHOOL_INTENTS, ["school_item", "school_info"]);
+
+  const mj = matchRuleQuery("명주초에 친목회가 있어?", { catalog });
+  assert.equal(mj.ok, true);
+  assert.equal(mj.source, "rule");
+  assert.deepEqual(mj.query, {
+    intent: "school_item",
+    sido: null,
+    sigungu: null,
+    questionKey: "social_club",
+    year: null,
+    value: null,
+    schoolQuery: "명주초",
+  });
+
+  // 시도·연도를 함께 적으면 함께 싣는다
+  const withRegion = matchRuleQuery("강원 명주초 2024년 토요일 근무 알려줘", { catalog });
+  assert.equal(withRegion.ok, true);
+  assert.equal(withRegion.query.intent, "school_item");
+  assert.equal(withRegion.query.schoolQuery, "명주초");
+  assert.equal(withRegion.query.sido, "강원특별자치도");
+  assert.equal(withRegion.query.year, 2024);
+  assert.equal(withRegion.query.questionKey, "saturday_work");
+
+  // "초등학교"까지 적은 이름도 그대로 잡는다
+  const full = matchRuleQuery("명주초등학교 친목회", { catalog });
+  assert.equal(full.ok, true);
+  assert.equal(full.query.schoolQuery, "명주초등학교");
+
+  // 시도가 있으면 시군구도 보수적으로 잡는다("부산 해운대구 송정초")
+  const busan = matchRuleQuery("부산 해운대구 송정초 친목회 알려줘", { catalog });
+  assert.equal(busan.ok, true);
+  assert.equal(busan.query.intent, "school_item");
+  assert.equal(busan.query.sido, "부산광역시");
+  assert.equal(busan.query.sigungu, "해운대구");
+  assert.equal(busan.query.schoolQuery, "송정초");
+
+  // 두 학교 이름이 함께 나오면 추측하지 않는다
+  assert.equal(
+    matchRuleQuery("명주초 유천초 친목회", { catalog }).reason,
+    "school_ambiguous",
+  );
+});
+
+test("개별 학교 기본정보 질문: 위치·주소·교육지원청·정보는 school_info 규칙 질의다", () => {
+  for (const q of [
+    "명주초 어디 있어?",
+    "명주초 주소 알려줘",
+    "명주초 교육지원청이 어디야?",
+    "명주초 정보 알려줘",
+    "명주초는 어디에 있나요",
+    "명주초",
+  ]) {
+    const matched = matchRuleQuery(q, { catalog });
+    assert.equal(matched.ok, true, q);
+    assert.equal(matched.query.intent, "school_info", q);
+    assert.equal(matched.query.schoolQuery, "명주초", q);
+    assert.equal(matched.query.questionKey, null, q);
+    assert.equal(matched.query.sido, null, q);
+  }
+  // 문항 키워드가 있으면 기본정보보다 school_item이 먼저다
+  const item = matchRuleQuery("명주초 어디 있고 친목회는?", { catalog });
+  assert.equal(item.query.intent, "school_item");
+});
+
+test("일반 명사 '초등학교'는 학교 이름이 아니다 — 지역 집계 규칙은 그대로 동작한다", () => {
+  assert.equal(extractSchoolQuery("초등학교").ok, false);
+  assert.equal(extractSchoolQuery("초교").ok, false);
+  assert.equal(extractSchoolQuery("매초").ok, false);
+  assert.equal(extractSchoolQuery("초등학교 친목회").ok, false);
+  assert.deepEqual(extractSchoolQuery("명주초등학교에서"), { ok: true, schoolQuery: "명주초등학교" });
+  assert.equal(extractSchoolQuery("명주초 명주초등학교").schoolQuery, "명주초등학교");
+
+  const list = matchRuleQuery("부산 해운대구 초등학교 친목회 목록 알려줘", { catalog });
+  assert.equal(list.ok, true);
+  assert.equal(list.query.intent, "list");
+  assert.equal("schoolQuery" in list.query, false);
+  assert.equal(matchRuleQuery("초등학교 친목회", { catalog }).reason, "region_missing");
+  // 학교 이름과 문항도 없으면 기존처럼 AI 경로로
+  assert.equal(matchRuleQuery("명주초 알지?", { catalog }).reason, "question_missing");
+});
+
+test("AI 화이트리스트: school_item·school_info는 엄격한 schoolQuery가 있어야 통과한다", () => {
+  const item = validateAiQuery(
+    { intent: "school_item", sido: null, schoolQuery: "명주초", questionKey: "social_club" },
+    { catalog },
+  );
+  assert.equal(item.ok, true);
+  assert.equal(item.query.intent, "school_item");
+  assert.equal(item.query.schoolQuery, "명주초");
+  assert.equal(item.query.sido, null);
+
+  const info = validateAiQuery(
+    { intent: "school_info", schoolQuery: "명주 초등학교", sido: "부산광역시" },
+    { catalog },
+  );
+  assert.equal(info.ok, true);
+  assert.equal(info.query.intent, "school_info");
+  assert.equal(info.query.schoolQuery, "명주 초등학교");
+  assert.equal(info.query.questionKey, null);
+  assert.equal(info.query.sido, "부산광역시");
+
+  const rejected = [
+    // schoolQuery 없음·형식 밖
+    { intent: "school_item", questionKey: "social_club" },
+    { intent: "school_info" },
+    { intent: "school_info", schoolQuery: "" },
+    { intent: "school_info", schoolQuery: "초등학교" },
+    { intent: "school_info", schoolQuery: "명주초; DROP TABLE schools" },
+    { intent: "school_info", schoolQuery: "<script>alert(1)</script>" },
+    { intent: "school_info", schoolQuery: "명주초' OR 1=1 --" },
+    { intent: "school_info", schoolQuery: "2025초" },
+    { intent: "school_info", schoolQuery: "가나다라마바사아자차카타파하가나다라마바사아자차카타파하가나초" },
+    { intent: "school_info", schoolQuery: "명주" },
+    // school_item에 카탈로그 밖 문항·허용 밖 값
+    { intent: "school_item", schoolQuery: "명주초", questionKey: "raw_responses" },
+    { intent: "school_item", schoolQuery: "명주초" },
+    { intent: "school_item", schoolQuery: "명주초", questionKey: "social_club", value: "아마도" },
+    // school_info에 문항·값이 붙음
+    { intent: "school_info", schoolQuery: "명주초", questionKey: "social_club" },
+    { intent: "school_info", schoolQuery: "명주초", value: "있다" },
+    // 허용 밖 키·시도
+    { intent: "school_info", schoolQuery: "명주초", sql: "select 1" },
+    { intent: "school_info", schoolQuery: "명주초", sido: "없는광역시" },
+  ];
+  for (const input of rejected) {
+    const result = validateAiQuery(input, { catalog });
+    assert.equal(result.ok, false, JSON.stringify(input));
+    assert.equal(result.action, "clarify", JSON.stringify(input));
+  }
+});
+
+test("학교 이름 검증과 공개 명부 컬럼: 한글·숫자만, 공개 기본 컬럼만 읽는다", () => {
+  assert.equal(isValidSchoolQuery("명주초"), true);
+  assert.equal(isValidSchoolQuery("명주초등학교"), true);
+  assert.equal(isValidSchoolQuery("명주 초"), true);
+  assert.equal(isValidSchoolQuery("1학년초"), true);
+  assert.equal(isValidSchoolQuery("명주초' OR 1=1"), false);
+  assert.equal(isValidSchoolQuery("명주초%25"), false);
+  assert.equal(isValidSchoolQuery("명주"), false);
+  assert.equal(isValidSchoolQuery("초등학교"), false);
+  assert.equal(isValidSchoolQuery(null), false);
+
+  // public.schools에서 읽는 컬럼은 공개 기본정보만 — 설문 응답·개인정보 없음
+  for (const column of ["school_id", "school_name", "sido_standard", "support_office", "address", "establishment"]) {
+    assert.ok(SCHOOL_PUBLIC_COLUMNS.split(",").includes(column), column);
+  }
+  for (const banned of ["responses", "password", "token", "email", "phone"]) {
+    assert.ok(!SCHOOL_PUBLIC_COLUMNS.includes(banned), banned);
+  }
+  assert.equal(sidoStandardFromName("부산광역시"), "부산");
+  assert.equal(sidoStandardFromName("강원특별자치도"), "강원");
+  assert.equal(sidoStandardFromName("제주도"), "제주");
+  assert.equal(sidoStandardFromName("없는곳"), null);
 });
 
