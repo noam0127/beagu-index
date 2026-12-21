@@ -19,6 +19,7 @@ import {
   SCHOOL_PUBLIC_COLUMNS,
   REGION_SCHOOLS_INTENT,
   REGION_SCHOOL_KEYWORDS,
+  REGION_SCHOOL_TOPIC_WORDS,
   catalogForLevel,
   extractSchoolQuery,
   isValidSchoolQuery,
@@ -705,6 +706,7 @@ test("학교 이름 검증과 공개 명부 컬럼: 한글·숫자만, 공개 �
 test("지역 초등학교 명부 규칙: 문항 키워드 없이 지역+학교 명부 질문이면 region_schools가 된다", () => {
   assert.equal(REGION_SCHOOLS_INTENT, "region_schools");
   assert.ok(Array.isArray(REGION_SCHOOL_KEYWORDS) && REGION_SCHOOL_KEYWORDS.includes("초등학교"));
+  assert.ok(Array.isArray(REGION_SCHOOL_TOPIC_WORDS) && REGION_SCHOOL_TOPIC_WORDS.includes("출근"));
 
   const schools = matchRuleQuery("강원도의 학교들", { catalog });
   assert.equal(schools.ok, true);
@@ -734,6 +736,14 @@ test("지역 초등학교 명부 규칙: 문항 키워드 없이 지역+학교 �
 
   // 지역이 없으면 추측하지 않고 region_missing
   assert.equal(matchRuleQuery("초등학교 목록 알려줘", { catalog }).reason, "region_missing");
+
+  // 설문 주제어(출근·근무·비율 등)가 섞인 질문은 region_schools로 가로채지 않고 AI 해석에 맡긴다
+  assert.equal(
+    matchRuleQuery("작년에 부산 초등학교들은 토요일에 출근하는 편이었어?", { catalog }).reason,
+    "question_missing",
+  );
+  assert.equal(matchRuleQuery("부산 초등학교 토요일 근무 어때?", { catalog }).ok, false);
+  assert.equal(matchRuleQuery("서울 초등학교 비율", { catalog }).ok, false);
 });
 
 test("AI 화이트리스트: region_schools는 시도/시군구만 받고 문항·연도·값·학교 이름을 거부한다", () => {

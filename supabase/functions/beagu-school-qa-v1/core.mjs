@@ -118,7 +118,16 @@ const LIST_KEYWORDS = ["목록", "리스트", "명단", "어느 학교", "어떤
 export const REGION_SCHOOL_KEYWORDS = Object.freeze([
   "학교들", "초등학교", "초교", "학교 목록", "학교목록", "학교 리스트", "학교 명단", "학교명단",
   "학교 알려", "학교를 알려", "학교 좀", "학교 수", "학교 개수", "학교 몇", "학교가 몇",
-  "어떤 학교", "어느 학교", "학교 소개", "학교 정보", "학교 있", "학교가 있",
+  "어떤 학교", "어느 학교", "학교 소개", "학교 정보", "학교에 대해", "학교 있", "학교가 있",
+]);
+
+// 설문 항목·통계·학교 구성원 이야기가 섞인 질문은 학교 명부가 아니라 집계·일반
+// 질문일 수 있으므로 규칙으로 단정하지 않고 AI 해석에 맡긴다(예: "작년에 부산
+// 초등학교들은 토요일에 출근하는 편이었어?" → region_schools가 아니라 토요근무 집계).
+export const REGION_SCHOOL_TOPIC_WORDS = Object.freeze([
+  "출근", "근무", "비율", "퍼센트", "비중", "%", "친목", "휴식", "휴게", "수업", "시수",
+  "조사", "설문", "응답", "통계", "결과", "점수", "순위", "몇 위", "몇위", "어때", "어떻",
+  "선생님", "교사", "학생", "학급", "교원", "급식", "방과후", "학부모", "성적", "시험",
 ]);
 
 // ---------------------------------------------------------------------------
@@ -381,8 +390,10 @@ export function matchRuleQuery(text, options = {}) {
   );
   if (matchedQuestions.length === 0) {
     // 문항 키워드가 없어도 지역의 초등학교 명부를 묻는 질문이면 규칙으로 답한다.
-    // (문항 키워드가 하나라도 잡힌 집계 질문은 가로채지 않는다.)
-    if (REGION_SCHOOL_KEYWORDS.some((k) => haystack.includes(normalizeText(k)))) {
+    // (문항 키워드나 설문 주제어가 하나라도 잡힌 질문은 가로채지 않고 AI 해석에 맡긴다.)
+    const wantsSchoolList = REGION_SCHOOL_KEYWORDS.some((k) => haystack.includes(normalizeText(k)));
+    const hasTopicWord = REGION_SCHOOL_TOPIC_WORDS.some((k) => haystack.includes(normalizeText(k)));
+    if (wantsSchoolList && !hasTopicWord) {
       return {
         ok: true,
         source: "rule",

@@ -316,8 +316,13 @@
 
 - 규칙 매칭(`matchRuleQuery`, core): 시도가 잡히고 카탈로그 문항 키워드가 하나도
   없을 때 `REGION_SCHOOL_KEYWORDS`(학교들·초등학교·초교·학교 목록·학교 알려·
-  학교 수 등)가 있으면 `{ intent:"region_schools", sido, sigungu, questionKey:null,
-  year:null, value:null }`. 문항 키워드가 있으면 기존 집계(`list`/`ratio`)가 우선이다.
+  학교 수 등)가 있고 `REGION_SCHOOL_TOPIC_WORDS`(출근·근무·비율·퍼센트·친목·
+  휴식·수업·시수·조사·통계·순위 등)가 **없으면** `{ intent:"region_schools", sido,
+  sigungu, questionKey:null, year:null, value:null }`. 문항 키워드나 설문 주제어가
+  있으면 기존 집계(`list`/`ratio`)·AI 해석에 맡긴다 — 예:「작년에 부산 초등학교들은
+  토요일에 출근하는 편이었어?」는 region_schools가 아니라 토요근무 집계 질문이다.
+  AI 해석 프롬프트에도 같은 구분(출근·근무·비율·통계를 함께 물으면 region_schools
+  금지, ratio/list로 해석)을 넣는다.
 - AI 화이트리스트(`validateAiQuery`): `intent:"region_schools"`는 `sido`(시도 정식명
   또는 null)와 `sigungu`(구·군·시 패턴, 선택)만 받고 둘 다 없으면 거절한다.
   `questionKey`·`year`·`value`·`schoolQuery`가 붙으면 거절한다.

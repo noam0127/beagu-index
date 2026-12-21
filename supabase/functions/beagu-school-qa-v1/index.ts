@@ -785,6 +785,7 @@ function buildInterpretationPrompt(question: string, catalog: CatalogItem[] = QU
     "질문에 개별 초등학교 이름이 있을 때만 schoolQuery에 그 학교 이름을 그대로 적는다(예: \"해강초\"). 설문 문항을 물으면 intent는 school_item, 위치·주소·교육지원청 같은 기본정보를 물으면 school_info다. 이때 지역이 있으면 sido에 시도 정식명을, 없으면 null을 적는다.",
     "학교 이름이 없으면 school_item·school_info를 쓰지 마라. school_item·school_info에서는 schoolQuery를 비워 두지 마라.",
     "특정 지역의 초등학교 목록·개수·이름을 묻고(예: 「강원도의 학교들」, 「부산 연제구 초등학교 알려줘」) 설문 문항은 묻지 않으면 intent를 \"region_schools\"로 하고 sido에 시도 정식명(알 수 없으면 null), sigungu에 구·군·시(없으면 null)를 적는다. questionKey·year·value·schoolQuery는 null로 둔다.",
+    "설문 항목(토요근무·친목회·휴식·수업시수)이나 출근·근무·비율·통계를 함께 물으면 region_schools를 쓰지 말고 ratio 또는 list로 해석하라(예: 「작년에 부산 초등학교들은 토요일에 출근하는 편이었어?」 → ratio·saturday_work).",
     "「배구지수 순위」「몇 위」「점수」처럼 배구지수가 제공하지 않는 평가·순위·점수를 물으면 지어내지 말고 빈 객체 {}만 출력하라.",
     `오늘은 ${todayKst}(한국시간)이다. 「작년」은 ${lastYear}년, 「재작년」은 ${lastYear - 1}년으로 적는다. 「올해」를 가리키거나 연도 언급이 없으면 year는 null로 둔다.`,
     "문항이나 지역을 특정할 수 없으면 빈 객체 {}만 출력하라. 되묻는 문장은 서버가 고정 문구로 낸다.",
