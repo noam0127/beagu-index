@@ -645,6 +645,8 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/school-search-card-v1.js?v=subscriptions-20261216-r1"></script>
 <script src="js/school-view-counts-v1.js?v=20261220-owner1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
+<link rel="stylesheet" href="styles/beagu-q49-detail-v1.css?v=20120">
+<script src="js/beagu-q49-detail-v1.js?v=20120"></script>
 <script src="js/beagu-card-report-analysis-v1.js?v=domain-rank-3"></script>
 <script src="js/beagu-report-action-dock-v1.js?v=20261216-together-r2"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
@@ -1864,6 +1866,11 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     yearPanels.get(2026)?.nodes.get('approvedSummary')?.querySelector('[data-domain26]')?.remove();
     $('approvedSummary')?.querySelector('[data-domain26]')?.remove();
   }
+  function clearQ49(){
+    state.q49School=null;
+    const panel=yearPanels.get(2026)?.nodes.get('reportOutcomes');
+    if(panel?.querySelector('[data-q49-analysis]')){panel.replaceChildren();panel.hidden=true;}
+  }
   function summaryUI(){
     const box=$('approvedSummary');if(!box)return;
     const list=state.approvedSummary[String(state.selected)]||[];
@@ -2240,6 +2247,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     if(!/^[A-Z0-9]{7}$/.test(id)||state.tier===0||!state.authToken)return;
     const serial=state.reportSerial,requested=state.tier,requestToken=state.authToken,read=++latestReportRead;
     clearDomains26();
+    clearQ49();
     state.latestLoading=true;
     // A fresh edition check must not retain evidence from a previous edition.
     if(latestOnly&&state.editionParticipation2026)clearReportReferenceFacts();
@@ -2257,6 +2265,8 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       state.approvedSummary['2026']=[];
       if([1,2].includes(requested)&&r.level===requested&&r.scope==='latest'&&projection.status==='ready'&&
          window.BeaguCardReportAnalysis?.allowed(reportAnalysisContext(),1))state.domains26=r.domains26||null;
+      if(requested===2&&projection.status==='ready'&&window.BeaguCardReportAnalysis?.allowed(reportAnalysisContext(),2))
+        state.q49School=window.BeaguQ49Detail?.project(r,id)||null;
       state.facilityResults=projection.questions;
       const area=canonicalRegion(state.school?.sido_standard||state.school?.sido),geo=r.schoolGeography2026;
       if(requested===2&&state.authToken===requestToken&&requestToken===remembered()&&geo?.year===2026&&geo.region===area&&geo.items&&typeof geo.items==='object'&&!Array.isArray(geo.items))geographyComparisonCache[area+'|2026']=geo;
@@ -2887,6 +2897,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     return {tier:state.tier,authLevel:state.authLevel,sessionMatches:!!state.authToken&&state.authToken===remembered(),hidden:document.hidden,demo:state.demo,pendingSchool:!!state.selectingReportSchool,authProblem:!!state.reportAuthProblem};
   }
   function clearReportEnhancements(){
+    clearQ49();
     clearDomains26();
     for(const panel of yearPanels.values())panel.nodes.get('reportOutcomes')?.replaceChildren();
     $('reportHistorySummary').hidden=true;
@@ -2924,8 +2935,11 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     if(!host)return;host.replaceChildren();host.hidden=true;
     if(state.selected!==2026||state.latestLoading||state.yearLookupError||!analysis?.allowed(reportAnalysisContext(),1))return;
     const rows=analysis.outcomes(state.facilityResults,window.Beagu2026Questionnaire?.Q49);
-    if(!rows.some(r=>r.value!==null))return;
-    const markup=analysis.outcomesMarkup(rows);if(markup){host.innerHTML=markup;host.hidden=false;}
+    if(rows.some(r=>r.value!==null)){
+      const markup=analysis.outcomesMarkup(rows);if(markup){host.innerHTML=markup;host.hidden=false;}
+    }
+    if(state.q49School&&analysis.allowed(reportAnalysisContext(),2))
+      window.BeaguQ49Detail?.append(host,state.q49School,state.school?.school_id);
   }
   window.addEventListener('beagu:level-state-change',clearReportEnhancements);
   window.addEventListener('beagu:participation-logged-out',clearReportEnhancements);

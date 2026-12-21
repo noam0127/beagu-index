@@ -7081,6 +7081,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 315,
+      "version": "v2.01.20",
+      "name": "별빛 코트",
+      "scope": "별빛 코트 · 2026년 학교 상세 종합평가에 승인된 만족도와 근무지속의향 평균을 반 별 단위로 표시하는 기능을 준비했습니다. 두 평균과 총점이 모두 허용될 때 별점총점을 표시합니다. 승인된 별점이 없는 학교는 기존 대표 보기를 유지합니다. 이번 업데이트는 화면 기능에 한정되며 서버와 조사 자료를 변경하지 않습니다.",
+      "scope_type": "q49-school-detail",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/q49-school-only-v20120-20261222",
+      "baseline_sha": "3edcba923af5377a91a3e8229b801b8db516786f",
+      "dependencies": [
+        "v2.01.19"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

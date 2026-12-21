@@ -1,0 +1,35 @@
+[data-q49-analysis] {
+  color:#183153; font:500 14px/1.45 system-ui,sans-serif; text-align:left;
+  max-width:min(100%,360px); min-width:0;
+}
+[data-q49-analysis] .q49-line {
+  display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between;
+  gap:3px 10px; padding:6px 0; min-width:0;
+}
+[data-q49-analysis] .q49-line:has([data-metric="total"]) {
+  border-top:1px solid #dfe6f1; margin-top:5px; padding:11px 0 1px; font-weight:750;
+}
+[data-q49-analysis] .q49-badge {
+  display:inline-flex; align-items:center; gap:6px; white-space:nowrap; margin-left:auto;
+  color:#73531f; font:700 13px/18px Arial,sans-serif;
+  letter-spacing:0; font-variant-numeric:tabular-nums;
+}
+[data-q49-analysis] .q49-badge > svg {
+  display:block; height:15px; width:78px; max-width:none; flex:none;
+}
+[data-q49-analysis] .q49-badge > b {font:inherit; color:inherit; text-align:end; min-width:20px}
+
+[data-q49-analysis] {
+  container-type:inline-size;
+  border-top:1px solid #dfe6f1;
+  margin-top:9px;
+  padding-top:5px;
+}
+[data-q49-analysis] .q49-line > span:first-child {white-space:nowrap}
+[data-q49-analysis] .q49-badge > svg {height:auto;width:clamp(52px,36cqi,78px)}
+@container (max-width:178px) {
+  [data-q49-analysis] .q49-badge > svg {display:none}
+}
+@container (max-width:125px) {
+  [data-q49-analysis] .q49-line {display:none}
+}
