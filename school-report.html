@@ -1866,6 +1866,11 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     yearPanels.get(2026)?.nodes.get('approvedSummary')?.querySelector('[data-domain26]')?.remove();
     $('approvedSummary')?.querySelector('[data-domain26]')?.remove();
   }
+  function clearQ49(){
+    state.q49School=null;
+    const panel=yearPanels.get(2026)?.nodes.get('reportOutcomes');
+    if(panel?.querySelector('[data-q49-analysis]')){panel.replaceChildren();panel.hidden=true;}
+  }
   function summaryUI(){
     const box=$('approvedSummary');if(!box)return;
     const list=state.approvedSummary[String(state.selected)]||[];
@@ -2890,11 +2895,6 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
   }
   function reportAnalysisContext(){
     return {tier:state.tier,authLevel:state.authLevel,sessionMatches:!!state.authToken&&state.authToken===remembered(),hidden:document.hidden,demo:state.demo,pendingSchool:!!state.selectingReportSchool,authProblem:!!state.reportAuthProblem};
-  }
-  function clearQ49(){
-    state.q49School=null;
-    const panel=yearPanels.get(2026)?.nodes.get('reportOutcomes');
-    if(panel?.querySelector('[data-q49-analysis]')){panel.replaceChildren();panel.hidden=true;}
   }
   function clearReportEnhancements(){
     clearQ49();
