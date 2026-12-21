@@ -18,10 +18,10 @@ async function checkSingleMenuDrawer(page,width){
  await toggle.click();await drawer.waitFor({state:'visible'});
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
  assert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
- assert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),['index.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'recent-schools.html', 'challenge.html']);
+ assert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),['school-qa.html', 'index.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'recent-schools.html', 'challenge.html']);
  assert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'나의 기록');
  assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
- assert.equal(await drawer.locator('nav a svg').count(),8);
+ assert.equal(await drawer.locator('nav a svg').count(),9);
  assert.equal(await drawer.locator('#beaguUnifiedSettings summary').isVisible(),true,'mobile keeps recommendation controls');
  await drawer.locator('.beagu-pocket-panel').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
  assert.ok(await page.evaluate(({x,mainWidth})=>{
@@ -333,7 +333,7 @@ async function checkSingleMenuDrawer(page,width){
     else if(rising&&width<=768)await page.locator('#beagu-nav-toggle').click();
     const target=unified?'index.html':'search.html';
     const cta=schoolSearch?activeMenu.locator('a[href="'+target+'"]'):hero.locator('a.beagu-landing-primary');assert.equal(await cta.getAttribute('href'),target);
-    if(unified){assert.equal(await cta.innerText(),pocket||singleMenu?'홈':'검색');assert.equal(await page.locator('#beagu-primary-nav a[href="search.html"]').isVisible(),false);if(pocket)assert.equal(await activeMenu.locator('a[href="search.html"]').count(),0);}
+    if(unified){assert.equal(await cta.innerText(),'둘러보기');assert.equal(await page.locator('#beagu-primary-nav a[href="search.html"]').isVisible(),false);if(pocket)assert.equal(await activeMenu.locator('a[href="search.html"]').count(),0);}
     // Keep the real pointer click and navigation assertion; menu was opened after the screenshot.
     await cta.scrollIntoViewIfNeeded();await cta.waitFor({state:'visible'});
     if(minimal){assert.equal(await navToggle.getAttribute('aria-expanded'),'true');await cta.evaluate(el=>{el.addEventListener('click',()=>console.log('landing menu link activated: '+el.getAttribute('href')),{once:true});});}

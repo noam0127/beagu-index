@@ -9,28 +9,15 @@
 - `school-qa.html` — 기본 채팅 UI. 비관리자는 잠금 안내만 본다.
   상단 고정 안내, 남은 AI 질문 횟수, 한도 초과 시 무료 웹 한계 안내와
   학교 검색·통계 바로가기를 표시한다. 숫자는 서버 JSON을 직접 렌더링한다.
-  (v2.01.14 후보) `QA_ENDPOINT`를 배구지수 Supabase 함수 URL로 연결하고,
-  `admin-updates.html`과 같은 `supabaseClient.auth.getSession()`의
-  `access_token`을 Bearer로, 참여코드 레벨 세션
-  (`beagu-level-session-v1`·`beagu-member-login-session-v2`)이 있으면
-  `X-Beagu-Session`으로 보낸다. `apikey`는 공개(publishable) 키다.
-  `session`/`init` 응답의 `user_level`로 `setUserLevel(data.user_level)`을
-  동기화하고, `403 level_required`는 채팅을 닫지 않고 안내만 한다.
-  (v2.01.16 후보) 개별 학교 답변을 렌더링한다: `intent:"school_info"`
-  (위치·주소·교육지원청·설립구분 같은 공개 기본정보, 전 레벨)는 서버 문장과
-  학교 상세 링크(`school_url: school-report.html?school_id=…`)를, `intent:"school_item"`
-  (개별 학교 설문 문항 대표값, Lv.1+)은 대표값(또는 아직 공개 승인 대표값 없음)
-  안내와 학교 상세 링크를 보여 준다. Lv.0의 `school_item`은 서버가 200
-  `status:"level_locked"`로 닫고 화면은 서버 문구만 보여 준다. 예시 질문에
-  "명주초 어디 있어?"를 더한다.
 - `js/school-qa-core.mjs` — 순수 로직: 규칙 매칭, AI 출력 화이트리스트
   검증, 다수결·동률 보류, 분모 병기, 3개교 미만 비공개, 일일 한도 판정.
-  (v2.01.16 후보) `extractSchoolQuery`·`isValidSchoolQuery`·`sidoStandardFromName`·
-  `SCHOOL_PUBLIC_COLUMNS`·`SCHOOL_LOOKUP_FILTERS`·`SCHOOL_INTENTS`를 더해
-  `matchRuleQuery`가 `school_item`·`school_info` 질의를 만들고 `validateAiQuery`가
-  `schoolQuery`를 검증한다.
 - `tests/school-qa-core.test.mjs` — 합성자료·Edge 정적 계약 테스트
-  (`node --test tests/*.test.mjs`, 2026-12-21 재실행 24/24).
+  (`node --test tests/school-qa-core.test.mjs tests/school-qa-edge-contract.test.mjs`,
+  2026-12-21 전 레벨 AI 개방·레벨별 한도 차등 반영 후 두 파일 56/56 통과).
+  대화 기록·`region_schools`·자연어 안내(`assistant_reply`)·clarify 한도 환불
+  계약을 더해 두 파일 65/65 통과).
+  레벨 투영·AI 수준 개방·세션 검증·시군구 보정·학교 이름 추출·
+  `school_item`/`school_info` 계약 포함.
 - `supabase/functions/beagu-school-qa-v1/index.ts` — 인증·관리자 확인
   (기존 사이트 방식: `beagu_admin_accounts` 허용목록 + MFA aal2 +
   활성 세션 RPC, fail-closed), 분당 버스트·일일 한도 원자 증가,
@@ -42,6 +29,18 @@
   `qa_daily_usage`·환불 함수, `qa_burst_usage` 분당 카운터,
   `qa_public_school_rows` RPC(기존 공개 승인 소스 위 SQL 함수, 2026 제외).
   **적용 전 격리 DB 검증과 별도 승인이 필요하다.**
+- `supabase/migrations/20261221020000_beagu_school_qa_questions_v1.sql` —
+  `qa_questions` 질문 수집 테이블 초안(미적용, service_role 전용).
+- `supabase/migrations/20261221040000_beagu_school_qa_level_usage_v1.sql` —
+  레벨 공개용 세션 주체(`subject_key`) 일일·분당 카운터와 함수 4종,
+  `qa_public_school_rows` 시군구 보정판(시 아래 `구` 주소를 세 번째 토큰으로도
+  검색). 미적용 초안.
+- `supabase/migrations/20261221050000_beagu_school_qa_history_v1.sql` —
+  로그인 회원 대화 기록 `qa_chat_threads`(제목·`created_at`·`updated_at`)·
+  `qa_chat_messages`(역할 `user`/`assistant`·본문·`payload jsonb`·`ai_level`).
+  `(user_id, updated_at desc)`·`(thread_id, id asc)` 인덱스, RLS 켬,
+  `revoke all` from `public, anon, authenticated`, service_role에
+  select·insert·delete(+스레드 update)·시퀀스 권한.
 - `docs/wrangler-ai-binding-patch-proposal.md` — Workers AI 바인딩 제안
   (기존 `wrangler.jsonc`는 이 PR에서 바꾸지 않는다).
 
@@ -53,76 +52,348 @@
   응답률 병기.
 - 소표본: 유효 응답 3개교 미만이면 목록·비율·분모를 숨기고
   소표본 보호 안내만 반환.
-- 한도: 계정별 일일 AI 질문 기본 20회(KST 자정 초기화), 규칙 매칭
+- 한도: 사용자 레벨별 일일 AI 질문 한도 — 공개 Lv.0 5회 · Lv.1 15회 ·
+  Lv.2 40회 · 관리자 100회(KST 자정 초기화). 규칙 매칭·서비스 FAQ
   질의는 미차감. 초과 시 429 + 무료 웹 한계 안내 + 검색/통계 버튼.
 - 보안: 설문 원응답·자유서술·계정 정보·학생 식별자료는 외부 AI로
   보내지 않는다. AI 입력은 질문·문항 카탈로그·지역 목록뿐이며,
   출력은 허용 JSON만 통과한다(SQL 생성 금지).
 - 2026년 자료는 공개 집계 전용 뷰/RPC만 조회한다.
 
-## 개별 학교 질문 — `school_item` · `school_info` (v2.01.16 후보)
+## 레벨별 차등 공개와 AI 수준 전 레벨 개방 (2026-12-21 구현·개정)
 
-"명주초에 친목회가 있어?", "명주초 어디 있어?"처럼 학교 하나를 콕 집어 묻는
-질문을 지원한다. 새 SQL 마이그레이션은 없다. 이미 배포된 `qa_public_school_rows`와
-`public.schools` 공개 기본 컬럼만 쓴다. 서버 처리(`index.ts`·`answerSchoolQuery`)는
-`main`의 `beagu-school-qa-v1` 변경과 같은 계약이다.
+설계 출처: `docs/school-qa-level-policy-proposal.md`(개정판). `QA_ENABLED` 기본 OFF와
+공개 범위 확대 승인은 그대로다. 클라이언트가 보낸 레벨은 어디에서도 믿지 않는다.
 
-- 규칙 매칭: 학교 이름(`…초`/`…초등학교`, 한글·숫자 1~15자, 일반 명사 "초등학교"·"초교"와
-  한 글자 "초" 제외)이 있으면 문항 키워드가 있을 때 `intent:"school_item"`, 없고
-  위치·주소·교육지원청·기본정보·어디·알려줘 같은 키워드(학교 이름만 적은 "명주초"도 포함)가
-  있으면 `intent:"school_info"`로 본다. 시도·시군구·연도는 있으면 함께 싣는다.
-- `school_info`(전 레벨): `public.schools`의 공개 기본 컬럼(`school_id, school_name,
-  sido_standard, support_office, education_office, address, establishment`)만 조회해
-  바로 답한다. `{ status:"answered", intent:"school_info", school_id, school_name, region,
-  support_office, education_office, address, establishment, school_url, message }`.
-- `school_item`(Lv.1 이상): `qa_public_school_rows(year, school.sido_standard, null, item.id)`
-  에서 `school_id`가 같은 행만 꺼내 `value_label`을 답한다(값이 없으면 `value_label:null`과
-  "아직 공개 승인된 대표값이 없습니다" 문구). Lv.0에는 학교 명부를 조회하기 전에 200
-  `{ status:"level_locked", required_level:1 }`만 돌려준다(존재·자료 유무 비공개).
-- 0건: `clarify`("해당 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.")
-  2건 이상(동명이교): `clarify` + 최대 5곳 목록 + `clarify_options`(`시도 시군구 학교명`).
-- AI 화이트리스트: `schoolQuery`(한글·숫자·공백 2~30자, `초`/`초등학교`로 끝, 줄기에 한글,
-  인젝션 차단)가 있어야 `school_item`·`school_info`가 통과한다. `sido`는 없어도 된다.
-- 화면(`school-qa.html`): `renderSchoolInfo`·`renderSchoolItem`이 서버 `message`와
-  `school_url`(`school-report.html?school_id=…`, 형식 검증 후 링크)을 렌더링한다.
-  서버 문장만 쓰고 숫자를 만들지 않는다.
+2026-12-21 개정: **AI 수준(`basic`·`smart`·`deep`)은 모든 사용자 레벨에 열고**,
+잠그는 대신 **사용자 레벨별 일일 한도**로 차등한다. 「빠른 답변(basic)」을
+규칙 전용으로 두지 않는다 — 규칙 매칭·서비스 FAQ가 먼저 즉시 답하고, 걸리지
+않은 자연어 질문은 `basic`·`smart`·`deep` 모두 같은 AI 해석 경로로 보낸다.
+
+### 인증 경로 (매 요청 Edge가 확인, fail-closed)
+
+- **관리자 Bearer 토큰** — 기존 방식 그대로(`beagu_admin_accounts` 허용목록 +
+  role owner/admin + MFA `aal2` + `beagu_admin_active_mfa_session`). 성공하면
+  레벨 2 관리자로 보고 일일 한도는 100회다.
+- **참여코드 세션 `X-Beagu-Session`** — 64자리 hex 토큰의 SHA-256 해시를
+  `beagu_level_sessions.token_sha256`과 대조하고 만료를 확인한다(`access_level`은
+  1·2만 인정). Lv.2는 매 요청 `beagu_has_earned_challenge_visitor`로 획득 자격을
+  재확인한다. 토큰 원문은 저장·로그·AI 전송 금지. 일일 한도는 Lv.1 15회,
+  Lv.2 40회(`QA_DAILY_LIMIT_LV1`·`QA_DAILY_LIMIT_LV2`).
+- **공개 Lv.0** — 비로그인도 AI 질문 하루 5회까지 쓸 수 있다.
+  `QA_ALLOW_PUBLIC_LV0=true`일 때만 열리고 기본은 401 `auth_required`(fail-closed).
+  세션이 확인되지 않은 요청을 유효한 Lv.0 세션으로 강등하지 않는다(응답에
+  `session_invalid: true`만 남김). 데이터는 시도 단위 집계·학교 기본정보만 열리고
+  학교 목록·시군구 단위·개별 학교 조사값(`school_item`)은 Lv.1 이상에서 열린다.
+- 한도 카운터 키는 계정과 세션 주체로 나뉜다. 관리자는 `accountId`로
+  `qa_daily_usage`·`qa_burst_usage`를, 세션은 토큰 해시의 해시
+  `sha256("qa-subject-v1:" + token_sha256)`인 비가역 `subject_key`로
+  `qa_subject_daily_usage`·`qa_subject_burst_usage`를 쓴다. 원문 토큰·토큰 해시는
+  카운터 키에 들어가지 않는다. 공개 Lv.0은 세션 토큰이 없으므로 클라이언트 IP
+  (`cf-connecting-ip` → `x-real-ip` → `x-forwarded-for`)를 서버 비밀값
+  (`SUPABASE_SERVICE_ROLE_KEY`)으로 감싼 SHA-256 해시의 해시를 `subject_key`로
+  쓴다. IP 원문은 저장·로그·응답에 남기지 않으며 키에서 IP를 되돌릴 수 없다.
+- 일일 한도 기본값의 단일 출처는 `core.mjs`의 `DEFAULT_DAILY_LIMITS`
+  (`lv0: 5, lv1: 15, lv2: 40, admin: 100`)이고, Edge가 환경변수
+  `QA_DAILY_LIMIT_LV0`·`QA_DAILY_LIMIT_LV1`·`QA_DAILY_LIMIT_LV2`·
+  `QA_DAILY_LIMIT_ADMIN`으로 덮어쓸 수 있다. DB 함수 `qa_*_daily_usage`는
+  한도를 저장하지 않고 호출 시 받은 `p_limit`으로 판정한다(별도 SQL 마이그레이션 없음).
+
+### `ai_level` — 전 레벨 개방, 레벨별 일일 한도로 차등
+
+| 요청 `ai_level` | 최소 레벨 | 처리 |
+|---|---|---|
+| `basic` | 없음(0 포함) | 규칙 매칭 → 서비스 FAQ. 걸리지 않으면 AI 해석(한도 차감) |
+| `smart` | 없음(0 포함) | 규칙·FAQ 다음 AI 해석(한도 차감) |
+| `deep` | 없음(0 포함) | smart와 같은 경로. 승인된 확장 상세 문항(`minLevel: 2`)은 여전히 Lv.2 이상만 |
+
+- `basic`·`smart`·`deep` 모두 확인된 레벨과 무관하게 같은 AI 해석 경로를 쓴다.
+  `403 level_required`로 AI 수준을 막지 않는다. 허용 밖 문자열만 `400 invalid_ai_level`.
+  생략하면 Lv.0은 `basic`, Lv.1 이상은 `smart`다.
+- AI 해석이 필요한 질문(규칙 매칭·서비스 FAQ 실패)에만 일일 한도를 원자적으로
+  차감한다. 제공자 장애·집계 실패 시 환불한다. 분당 버스트 제한(기본 5회)은
+  관리자·세션·공개 Lv.0 모두에게 일일 차감 전에 적용한다.
+- 문항 카탈로그는 확인된 레벨에 맞는 문항만 남긴다(`catalogForLevel`): 규칙 매칭·
+  AI 입력·되묻기 선택지 모두. 문항에 `minLevel`이 없으면 0(기본 문항)이다.
+- 세션·`init` 응답에는 화면이 `setUserLevel(data.user_level)`에 쓰는
+  `user_level`·`level`·`auth_kind`와 `limit`(그 레벨의 일일 한도)·`remaining`이 포함된다.
+
+### 응답 투영(projection) — Edge에서만, SQL에 레벨을 넘기지 않는다
+
+| 요소 | Lv.0 | Lv.1 | Lv.2 · 관리자 |
+|---|---|---|---|
+| 시도 단위 비율·분포 | ○ | ○ | ○ |
+| 시군구 단위 비율·분포 | × (시도로 강등·안내) | ○ | ○ |
+| 학교 목록·학교명 | × (`status:"level_locked"`, `required_level:1`) | ○ | ○ |
+| 학교별 대표값 | × | ○ | ○ |
+| 승인된 확장 상세 문항 (`minLevel:2`) | × | × | ○ |
+| AI 해석 (`basic`·`smart`·`deep`) | ○ | ○ | ○ |
+| 일일 AI 질문 한도 | 5회 | 15회 | 40회 / 관리자 100회 |
+
+- Lv.0에 시군구 질의가 오면 Edge가 `sigungu` 없이 시도 단위로 다시 조회하고
+  `sigungu_demoted:true`·`requested_sigungu`·`required_level:1`·`level_message`를
+  붙인다. `qa_public_school_rows`에는 레벨 파라미터가 없다.
+- 소표본 비공개(유효 응답 3개교 미만)는 레벨과 무관하게 항상 유지한다.
+  관리자도 예외가 아니며, 투영은 어느 레벨에서도 비공개를 풀거나 필드를 더하지 않는다.
+- `qa_public_school_rows` 시군구 보정: 경기·충남 등 `시` 아래 `구`가 있는 주소는
+  세 번째 토큰(`○○구`, 예: 성남시 분당구 → 분당구)으로도 찾는다. `성남시`로 물으면
+  시 전체가 대상이다.
+
+## 질문 수집 (qa_questions, 초안)
+
+선생님들이 Q&A에 실제로 입력한 질문을 별도 테이블 `qa_questions`에 쌓는다
+(또 하나의 질문 수요 데이터베이스). 마이그레이션
+`20261221020000_beagu_school_qa_questions_v1.sql` 초안은 미적용이다.
+
+- 저장 항목: 질문 원문(이메일·전화번호·주민등록번호 패턴을 가린 뒤),
+  결과 상태(`answered`·`tie_hold`·`private`·`clarify`·`limit_exceeded`·
+  `provider_unavailable`·`aggregate_unavailable`·`burst_limited`),
+  규칙/AI 매칭(`matched_by`), 해석된 `question_key`·`question_year`·
+  `sido`·`sigungu`·`value_label`, 요청의 `ai_level`.
+- 계정 식별자·세션 토큰·IP는 저장하지 않는다. `service_role` 전용
+  (RLS 켬, 정책 없음, select·insert만 grant).
+- 저장이 실패해도 답변 응답은 막지 않는다(`question_log_failed` 코드만 남김).
+- 고지(2026-12-21, ChatGPT·Pickle 고지 방식 참고):
+  - 상단 고정 안내에 "입력한 질문은 답변·안내 개선을 위해 저장되며" 한 줄을 넣는다.
+  - 화면에 접어서 보는 `질문 수집 안내`(저장 항목·쓰는 곳·보관 1년·
+    저장하지 않는 것)를 둔다.
+  - 질문 자체는 개인을 특정하지 않으므로 별도 동의 절차는 두지 않는다.
+    이메일·전화번호·주민등록번호 꼴 패턴 가림은 실수 입력 대비 안전망이다.
+  - 보관(제안값): 질문 원문은 1년 뒤 삭제하고, 이후에는 개인을 특정할 수
+    없는 통계만 남긴다.
+
+## 배구지수 자체 질문 (서비스 FAQ)
+
+"배구지수가 뭐예요?", "레벨 어떻게 올려?"처럼 배구지수 서비스 자체를 묻는
+질문은 공개 집계를 조회하지 않고, 기존 안내(FAQ `faq.html`·`guide-*.html`·
+`ai-guide.html`) 문구를 요약한 답과 원문 링크로 답한다.
+
+- `js/school-qa-core.mjs`(와 Edge 사본 `core.mjs`)에 `SERVICE_FAQ`(16항목)와
+  `matchServiceFaq(text)`를 둔다.
+- 호출 순서: 규칙 매칭(`matchRuleQuery`) → 서비스 FAQ → AI 해석. 통계 질문은
+  서비스 FAQ가 가로채지 않는다. 서비스 FAQ 응답은 일일 한도를 차감하지 않는다.
+- 응답: `{status:"service_answer", title, answer, url, url_label, remaining,
+  limit, resets_at}` — 화면은 답과 링크를 그대로 렌더링한다.
+  질문 수집에는 `outcome:"service_answer"`로 남는다.
+
+## 개별 학교 질문 — `school_item` · `school_info` (2026-12-21 구현)
+
+"해강초에 친목회가 있어?", "해강초 어디 있어?"처럼 학교 하나를 콕 집어 묻는
+질문을 지원한다. 새 SQL 마이그레이션은 필요 없다. 이미 배포된
+`qa_public_school_rows`와 공개 명부 `public.schools`의 공개 기본 컬럼만 쓴다.
+
+### 규칙 매칭 (`matchRuleQuery` / `extractSchoolQuery`)
+
+- 학교 이름은 `…초` 또는 `…초등학교`로 끝나고 뒤에 공백·구두점·조사가 오는
+  토큰만 잡는다(한글·숫자 1~15자 + "초"/"초등학교"). "초등학교"·"초교" 같은
+  일반 명사, 한 글자 "초"(예: "매초")는 학교 이름이 아니다. 왼쪽에 한글·숫자가
+  붙은 토큰도 건너뛰고, 두 학교 이름이 함께 나오면 `school_ambiguous`로 추측하지
+  않는다. `해강초 해강초등학교`처럼 같은 학교 줄기는 하나로 센다.
+- **문항 키워드가 있으면 `intent: "school_item"`** — `{ intent:"school_item",
+  sido, sigungu, questionKey, year, value, schoolQuery }`. 예: "해강초에 친목회가
+  있어?" → `schoolQuery:"해강초", questionKey:"social_club"`. 시도·연도를 함께
+  적으면 같이 싣는다("강원 해강초 2024년 토요일 근무"). 시도가 있을 때만 시군구를
+  보수적으로 잡는다("부산 해운대구 송정초" → `sigungu:"해운대구"`).
+- **문항 키워드가 없고 위치·주소·교육지원청·기본정보·어디·알려줘 같은 기본정보
+  키워드가 있으면 `intent: "school_info"`** — `questionKey:null`. 학교 이름만 적은
+  "해강초"·"해강초에"도 기본정보 질문으로 본다.
+- 시도는 없어도 된다(학교 이름만으로 `public.schools`를 찾는다).
+
+### AI 출력 화이트리스트 (`validateAiQuery`)
+
+- 허용 키에 `schoolQuery`를 더한다. `intent`가 `school_item`·`school_info`이면
+  `schoolQuery`가 필수다.
+- `isValidSchoolQuery`: 한글·숫자·공백만 2~30자, 줄기(초/초등학교 앞)에 한글 포함,
+  `초`/`초등학교`로 끝나야 하며 인젝션 패턴(`;`, `--`, `select`, `OR 1=1`,
+  `<script>`, `${`, 백틱 등)을 막는다.
+- `school_item`은 카탈로그 문항이 있어야 하고 `value`는 카탈로그 허용 선택지만
+  받는다. `school_info`에는 `questionKey`·`value`가 붙으면 거부한다. 두 의도 모두
+  `sido`는 없어도 되고, 있으면 시도 정식명 화이트리스트를 통과해야 한다.
+- AI 해석 프롬프트가 `schoolQuery`·`school_item`·`school_info`를 안내한다.
+  AI로 보내는 값은 여전히 질문·카탈로그·지역·연도뿐이다.
+
+### 서버 처리 (`index.ts` · `answerSchoolQuery`)
+
+| 질문 | 레벨 | 처리 |
+|---|---|---|
+| `school_info` (위치·주소·교육지원청·기본정보) | **Lv.0 포함 전 레벨** | `public.schools` 공개 기본 컬럼 조회 → 바로 답변 |
+| `school_item` (개별 학교 설문 문항 대표값) | **Lv.1 이상** | `qa_public_school_rows` → 그 학교 행만 → 대표값 |
+| `school_item`을 Lv.0이 물으면 | Lv.0 | `200 { status:"level_locked", required_level:1 }` — 학교 명부 조회 전에 닫고 `outcome:"level_locked"` 기록 |
+
+- 규칙으로 찾은 두 의도는 한도를 차감하지 않는다(기존 규칙 질의와 같다).
+  AI 해석으로 `school_item`이 된 경우에만 한도가 차감되고, 명부 조회·집계 RPC가
+  실패하면 503과 함께 환불한다.
+- **학교 조회** — `public.schools`에 PostgREST로
+  `select=school_id,school_name,sido_standard,support_office,education_office,address,establishment`
+  (`SCHOOL_PUBLIC_COLUMNS`) · `status=eq.운영` · `school_kind=eq.초등학교` ·
+  `school_name=ilike.*<학교 이름>*` · (시도가 있으면) `sido_standard=eq.<시도 표기>` ·
+  (시군구가 있으면) `address=ilike.*<시군구>*` · `limit=10`.
+- 0건: `status:"clarify"`, "해당 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을
+  확인해 주세요."
+- 2건 이상(동명이교): `status:"clarify"`, "같은 이름의 학교가 여러 곳입니다. 지역명을
+  함께 적어 다시 물어봐 주세요: …" + 최대 5곳 목록 + `clarify_options`(학교마다
+  `시도 시군구 학교명`, 주소에서 뽑은 시군구 포함 — 눌러서 다시 물으면 한 곳으로 찾힌다).
+- 1건(`school_info`): `{ status:"answered", intent:"school_info", school_id,
+  school_name, region, support_office, education_office, address, establishment,
+  school_url:"school-report.html?school_id=<school_id>", message }` — 이미 공개된
+  학교 기본정보이므로 Lv.0에도 그대로 답한다.
+- 1건(`school_item`): `qa_public_school_rows(year, school.sido_standard, null, item.id)`
+  를 호출해 `school_id`가 같은 행만 꺼낸다(지역 집계·다른 학교 정보 없음).
+  - 값 있음: `{ status:"answered", intent:"school_item", school_id, school_name,
+    region, support_office, address, year, item_label, item_id, value_label,
+    school_url, message:"YYYY년 학교명(시도)의 「문항」 공개 승인 대표값은 「값」입니다." }`
+  - 행 없음·응답 없음: `status:"answered"`, `value_label:null`, message
+    "YYYY년 학교명(시도)의 「문항」 문항은 아직 공개 승인된 대표값이 없습니다."
+  - `item_label`·`item_id`는 그 연도의 실제 공개 문항 이름·id(`yearIds[year]`)다.
+- `school_item`의 `minLevel`(Lv.2 확장 문항)은 일반 질의와 같이 403
+  `level_required`로 닫는다. 해당 연도에 문항이 없으면 숫자를 만들지 않고 clarify로 안내한다.
+- 질문 수집(`qa_questions`): 두 의도 모두 `outcome:"answered"|"clarify"|
+  "level_locked"|"level_required"|"aggregate_unavailable"|"school_lookup_unavailable"`로
+  남기고 `question_key`·`question_year`·`sido`는 확인된 학교 기준으로 기록한다.
+- 화면(`school-qa.html`): `intent:"school_info"`는 위치·주소·교육지원청·설립구분과
+  학교 상세 링크를, `intent:"school_item"`은 대표값(또는 없음) 안내와 학교 상세
+  링크를 렌더링한다. `status:"level_locked"`는 서버 문구만 보여 준다.
+
+## 로그인 회원 대화 기록 — `list_threads` · `get_thread` · `delete_thread` (2026-12-21)
+
+로그인한 회원(Supabase Auth)이 자기 질문·답변을 다시 열어 볼 수 있게
+`qa_chat_threads`·`qa_chat_messages`에 대화를 저장한다. 마이그레이션
+`20261221050000_beagu_school_qa_history_v1.sql`, Edge `beagu-school-qa-v1`.
+
+### 인증 — 관리자 판정과 분리
+
+- `verifyAuthUser(req)`가 `Authorization: Bearer <access_token>`이 있을 때
+  Supabase Auth `/auth/v1/user`로 회원을 확인한다(`authUser = { id, token }`).
+  로그인하지 않았거나 토큰이 유효하지 않으면 `null`. **관리자 판정
+  (`verifyAdmin`: 허용목록+ MFA `aal2` + 활성 세션)과 별개**라서, 관리자가
+  아닌 로그인 회원도 자기 대화 기록을 쓴다.
+- 세 가지 기록 action은 `authUser`가 없으면
+  `401 { status:"auth_required", message:"로그인이 필요합니다." }`로 닫힌다.
+- 모든 조회·삭제는 `user_id = authUser.id`로 좁힌다(다른 회원 대화·스레드 접근·삭제 불가).
+  `thread_id`는 UUID 형식만 받고(아니면 `400 invalid_thread_id`), 남의 스레드는
+  내 스레드가 없을 때와 같은 응답을 준다.
+
+### 요청·응답 계약 (`POST`, `Content-Type: application/json`)
+
+| `action` | 본문 | 응답 |
+|---|---|---|
+| `list_threads` | — | `200 { status:"ok", threads:[{ id, title, created_at, updated_at }] }` — 내 스레드 최신 **30개**, `updated_at desc` |
+| `get_thread` | `thread_id` | `200 { status:"ok", thread:{ id, title, created_at, updated_at }, messages:[{ id, role, content, payload, ai_level, created_at }] }` — 메시지는 `id asc`, 최대 500행 |
+| `delete_thread` | `thread_id` | `200 { status:"ok" }` — 내 스레드만 삭제(메시지는 `on delete cascade`), 없거나 남의 스레드면 삭제 0행 후 같은 `{ status:"ok" }`(멱등, 존재 여부 비노출) |
+
+- 거절: 로그인 없음 `401 auth_required`, UUID 아님 `400 invalid_thread_id`,
+  내 스레드 없음 `404 not_found`, DB 실패 `503 error`(문구는 "대화 기록을 불러오지 못했습니다…").
+- 로그에 남기는 코드는 `chat_history_unavailable`·`chat_thread_viewed`·
+  `chat_thread_deleted`뿐이고 질문 원문·토큰·계정 id는 남기지 않는다.
+
+### `ask`의 대화 저장
+
+- `authUser`가 있고 본문 `save_history !== false`이면 `ask`의 질문과 응답을
+  스레드에 저장하고 응답 JSON에 `thread_id`를 붙인다.
+- 본문 `thread_id`가 **내 소유 스레드**이면 이어 쓰고 `updated_at`을
+  갱신한다(PATCH). 없거나 남의 스레드·형식 밖 값이면 새 스레드를 만든다 —
+  제목 `title`은 질문의 연속 공백을 정리해 **48자까지** 자른 값.
+- 저장 내용: `user` 메시지(`content`: 질문 원문, `payload`: null) + `assistant`
+  메시지(`content`: 응답 문장, `payload`: 응답 JSON 전체, `ai_level`: 응답의
+  `ai_level`). `content`는 응답의 `message` → `result.message` →
+  `clarify_question` → 서비스 FAQ 제목·답 → `status` 순으로 고른다.
+- 저장하는 응답: `200`(answered·clarify·level_locked·service_answer)과
+  `403 level_required`. `400`·`429`(한도·버스트)·`503` 오류와 남의 스레드
+  거절(`403 forbidden` 등)은 저장하지 않는다.
+- 저장 실패는 답변을 막지 않는다(`recordQuestion`처럼 시도하고 실패 코드
+  `chat_history_failed`·`chat_history_touch_failed`만 로그). 새 스레드에
+  메시지를 못 넣으면 빈 스레드를 정리(삭제)한다. 저장 실패 시 응답에
+  `thread_id`가 붙지 않는다.
+- 화면 후속 작업(v2.01.18/19): `school-qa.html`이 로그인 토큰(`getAccessToken`)을
+  보내고, 대화 목록·`get_thread` 이력 렌더링, 새 질문에 받은 `thread_id`를
+  다음 `ask`에 돌려주면 된다. 이번 변경은 서버(Edge)·DB·문서·테스트만이다.
+
+## 지역 초등학교 명부 — `region_schools` (2026-12-21)
+
+"강원도의 학교들", "부산 연제구 초등학교 알려줘"처럼 **지역의 초등학교 명부**를
+묻는 질문에 공개 명부 `public.schools`의 운영 초등학교 수와 예시 학교명을 답한다.
+설문 통계가 아니라 이미 공개된 학교 기본 명부라 **Lv.0을 포함한 전 레벨**에 연다.
+
+- 규칙 매칭(`matchRuleQuery`, core): 시도가 잡히고 카탈로그 문항 키워드가 하나도
+  없을 때 `REGION_SCHOOL_KEYWORDS`(학교들·초등학교·초교·학교 목록·학교 알려·
+  학교 수 등)가 있고 `REGION_SCHOOL_TOPIC_WORDS`(출근·근무·비율·퍼센트·친목·
+  휴식·수업·시수·조사·통계·순위 등)가 **없으면** `{ intent:"region_schools", sido,
+  sigungu, questionKey:null, year:null, value:null }`. 문항 키워드나 설문 주제어가
+  있으면 기존 집계(`list`/`ratio`)·AI 해석에 맡긴다 — 예:「작년에 부산 초등학교들은
+  토요일에 출근하는 편이었어?」는 region_schools가 아니라 토요근무 집계 질문이다.
+  AI 해석 프롬프트에도 같은 구분(출근·근무·비율·통계를 함께 물으면 region_schools
+  금지, ratio/list로 해석)을 넣는다.
+- AI 화이트리스트(`validateAiQuery`): `intent:"region_schools"`는 `sido`(시도 정식명
+  또는 null)와 `sigungu`(구·군·시 패턴, 선택)만 받고 둘 다 없으면 거절한다.
+  `questionKey`·`year`·`value`·`schoolQuery`가 붙으면 거절한다.
+- 조회: `public.schools`에 `select=SCHOOL_PUBLIC_COLUMNS` · `status=eq.운영` ·
+  `school_kind=eq.초등학교` · (시도) `sido_standard=eq.<표기>` · (시군구)
+  `address=ilike.*<시군구>*` · `order=school_name.asc` · `limit=15`,
+  헤더 `Prefer: count=exact`로 `Content-Range`의 전체 수를 읽는다(service_role).
+- 규칙 매칭 질의는 한도를 차감하지 않는다. AI 해석으로 `region_schools`가 된
+  경우는 AI 해석 한도만 차감하고, 명부 조회 실패 시 환불한다.
+- 응답(200):
+  `{ status:"answered", intent:"region_schools", region:"강원특별자치도"|"부산광역시 연제구",
+  sido, sigungu, total_schools, sample_schools:[{ school_id, school_name, address,
+  support_office, school_url:"school-report.html?school_id=<id>" }] ( 최대 15 ),
+  sample_limit:15, links:{ school_report:"school-report.html", home:"/" }, message }`
+  — `message` 예: "강원특별자치도의 운영 중인 초등학교는 모두 512개교입니다. 예: … 등".
+- 0개교면 `200 { status:"clarify", intent:"region_schools", total_schools:0, … }`
+  (`clarify_question`·`assistant_reply`에 지역 이름 확인 안내, 차감분 환불).
+- 질문 수집(`qa_questions`): `outcome:"answered"| "clarify"| "region_schools_unavailable"`.
+
+## 자연어 안내 — `assistant_reply` 와 clarify 한도 환불 (2026-12-21)
+
+고정된 되묻기 문구("어떤 지역·연도의 어떤 항목이 궁금하신가요? …")를
+없애고, AI가 통계 질의로 해석하지 못한 경우(문항 없음·2026년 미승인·순위/점수 같은
+제공하지 않는 질문)와 연도·문항이 맞지 않는 경우에 **짧고 친절한 한국어 안내**를
+AI로 만들어 돌려준다.
+
+- 실행 경로: ① AI 해석 결과가 검증을 못 넘어 `clarify`일 때 ② 해석된 질의의
+  연도(예: 2026)나 문항(`yearIds`)이 공개 범위 밖일 때. `buildAssistantPrompt`는
+  질문·오늘(KST)·시도·연도·문항 이름과 **지금 답할 수 있는 것**(공개 연도
+  2023~2025, 카탈로그 항목 이름)만 넣는다. DB 값·계정 정보·토큰은 보내지 않는다.
+- 진실성 규칙(프롬프트 고정): 숫자·비율·순위·점수·통계값을 절대 지어내지 말 것,
+  배구지수는 점수·순위로 줄 세우는 서비스가 아니라고 말할 것, 2026년 자료는 아직
+  공개 승인 전이라 답할 수 없다고 안내할 것, 지역이 있으면 공식 시도명과 그 지역
+  질문 예를 제시할 것. 통계값(`result`·`value_label`)은 계속 DB/core 계산값만 쓴다.
+- 응답(200): `{ status:"clarify", clarify_question:<안내 문장>, assistant_reply:<같은 문장>,
+  clarify_options:[지역 맞춤 질문 예 4개], reply_source:"ai"|"fallback", ai_level, …usageFields }`
+  — 기존 화면은 `clarify_question`·`clarify_options`를 그대로 그린다.
+- `clarify_options`: 질문에 시도가 있으면 그 지역으로(`2025년 강원 토요근무 비율 알려줘`,
+  `2025년 강원 친목회 비율 알려줘`, `2025년 강원 수업시수 비율 알려줘`, `강원 초등학교 알려줘`),
+  없으면 `부산` 기본값. 시도 이름은 경계 검사(`detectSidoName`)로만 찾는다.
+- 안내 AI 호출은 JSON 모드가 아닌 일반 텍스트(`callGemini(..., json=false)`·
+  `maxOutputTokens:512`)로 받고, 실패하면 고정 대체 문구(`ASSISTANT_CLARIFY_FALLBACK`)와
+  `reply_source:"fallback"`으로 내려간다. 관리자에게만 실패 코드(`ai_provider_error`)를 싣는다.
+- **한도 환불**: `outcome`이 `clarify`면 무료로 답을 못 준 것이므로 AI 해석으로
+  차감한 일일 한도를 `qa_refund_*_daily_usage`로 환불한다(규칙 질의는 애초에
+  차감하지 않는다). 학과 조회에서 학교를 못 찾거나 여럿이거나 연도·문항이 맞지
+  않아 `clarify`가 된 경우도 같다. `answered` 응답은 종전대로 차감한다.
+
+예시 학교 이름은 공개 문자열·프롬프트·문서·테스트에서 개인과 연관된 학교 이름 대신
+중립적인 이름(해강초·경인초·한라초)만 쓴다. **다음 `school-qa.html` 업데이트**에서는
+예시 칩의 개인 소속 학교 예시를 중립적 학교 예시(해강초·경인초·한라초 등)로 바꾸고
+`intent:"region_schools"`와 `assistant_reply` 응답 렌더링을 추가해야 한다.
 
 ## 활성화 전 체크리스트
 
 - [x] 관리자 판정을 기존 사이트 방식과 정합 (허용목록+MFA+활성 세션)
-- [x] 로그인 세션 토큰을 화면(`getAccessToken`)에 연결
-  — v2.01.14 후보: 엔드포인트·`supabase.auth.getSession()` 토큰·`apikey`·
-  `X-Beagu-Session`·`user_level` 동기화 연결. 서버(`QA_ENABLED`)는 여전히 기본 꺼짐.
+- [ ] 로그인 세션 토큰을 화면(`getAccessToken`)에 연결
 - [x] 문항 카탈로그 id를 실제 공개 카탈로그 Q id로 교체 (연도별 매핑)
 - [x] 공개 집계 RPC(`qa_public_school_rows`) 본체를 승인된 공개 소스에 연결 (코드만, 마이그레이션 미적용)
-- [ ] 레벨별 차등 공개 설계 채택 여부 (`docs/school-qa-level-policy-proposal.md`, 별도 후보)
+- [x] 레벨별 차등 공개 설계 채택 여부 (`docs/school-qa-level-policy-proposal.md`, 별도 후보)
+  — 2026-12-21 서버 레벨 검증(`X-Beagu-Session`·Lv.2 재확인)·`ai_level` 강제·
+  응답 투영 구현. 공개 Lv.0은 `QA_ALLOW_PUBLIC_LV0` 기본 닫힘(별도 승인 사항)
 - [x] core 모듈을 Edge에 연결 (규칙·검증·집계·한도 안내)
 - [x] 제공자 장애 시 한도 환불, 분당 버스트 제한
 - [ ] 마이그레이션 격리 DB 검증·백업·적용 승인
 - [ ] AI 제공자 로그 보존·학습 정책 확인 후 키 연결
 - [ ] `wrangler.jsonc` AI 바인딩 채택 여부 결정
 - [ ] 홈 피드 진입 링크는 별도 후보에서 결정
-
-## 화면 개편 — Pickle형 채팅 UI·게이지 아이콘 (v2.01.17 후보)
-
-`school-qa.html`의 화면(CSS·레이아웃)만 개편한다. 서버·DB·`js/school-qa-core.mjs` 계약은 바꾸지 않는다.
-
-- 레이아웃: `height: 100dvh`, `overflow: hidden`인 앱형 채팅으로 메시지 목록(`.stream`)만 스크롤한다
-  (`overscroll-behavior: contain`, `env(safe-area-inset-top/bottom)`). 모바일과 데스크톱(>720px) 모두
-  같은 디자인을 쓰고 본문 열은 `max-width: 760px`로 가운데 정렬한다.
-- 상단바: 반투명 유리(`backdrop-filter: blur(18px)`) 고정 바. 왼쪽 원형 `←` 홈 링크(`/`), 가운데
-  「학교정보 Q&A」 알약 + 서버가 확인한 레벨 칩(`관리자` / `Lv.0`~`Lv.2`), 오른쪽 「안내」 알약 버튼.
-  「안내」는 `details.privacy-note#question-privacy-note`를 시트로 열고 닫으며(배경 탭·Esc·✕ 닫기),
-  닫혀 있을 때는 화면을 차지하지 않는다.
-- 채팅 스트림: 사용자 말풍선은 `#f2f2f7` 오른쪽 정렬, 답변은 왼쪽 정렬 본문 타이포그래피(줄 간격 1.6),
-  분모·출처는 작은 회색 줄, 링크는 둥근 파란 칩(`a.service-link`). 시작 화면에는 인사와 기존 예시 질문
-  칩(`#examples`)을 두고 첫 질문 뒤에는 숨긴다.
-- 하단 입력창: 둥근 24px 흰 카드(자동 확대 `textarea`, 최대 132px)와 검은 원형 `↑` 전송 버튼(`#send-button`).
-  입력창 위에는 남은 질문 배지(`#remaining-badge`, 서버 값만 표시)를 띄운다.
-- AI 수준 선택: 텍스트 버튼 대신 ChatGPT식 게이지(시계 모양) SVG 아이콘 버튼 `#ai-level-button`을 두고,
-  바늘 각도(왼쪽·가운데·오른쪽)와 라벨로 선택을 보여 준다. 누르면 `#ai-level-menu`가 입력창 위로 열린다.
-- AI 수준 정책(클라이언트): 세 가지 수준(⚡ 빠른 답변 · 🧠 자세한 답변 · 🔬 깊은 답변)을 회원 레벨과
-  관계없이 모두 고를 수 있다(클라이언트 🔒 잠금 없음). 기본값은 「🧠 자세한 답변(smart)」.
-  등급 차이는 서버가 강제하는 하루 질문 한도(Lv.0 5회 · Lv.1 15회 · Lv.2 40회, 관리자 100회)로 두며,
-  화면은 `user_level`·`remaining`·`limit` 서버 응답 값만 표시한다. 서버가 아직 `level_required`(403)를
-  돌려주면 기존처럼 서버 문구만 안내한다.
+- [x] 질문 수집 고지 문구·「질문 수집 안내」 화면 반영(보관 1년 제안)
+- [x] 배구지수 자체 질문은 기존 안내·FAQ 문구로 답 (`SERVICE_FAQ` 16항목)
+- [ ] 질문 수집(qa_questions) 마이그레이션 적용
+- [ ] 로그인 회원 대화 기록(qa_chat_threads·qa_chat_messages) 마이그레이션 적용 — `20261221050000_beagu_school_qa_history_v1.sql`
+- [ ] 화면(v2.01.18/19): 대화 목록·이력 렌더링, `thread_id` 이어 쓰기, 예시 칩 중립 학교명 교체
+- [x] 지역 초등학교 명부(`region_schools`)·자연어 안내(`assistant_reply`)·clarify 한도 환불 구현
