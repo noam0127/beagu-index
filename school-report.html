@@ -397,7 +397,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 }
 </style>
 <link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary2">
-<link rel="stylesheet" href="styles/beagu-report-year-plot-v1.css?v=detail-v20028">
+<link rel="stylesheet" href="styles/beagu-report-year-plot-v1.css?v=domain-rank-1">
 <script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary3"></script>
 <link rel="stylesheet" href="styles/beagu-detail-rails-v1.css?v=20261214-detail-bottom-r1">
 <script defer src="js/beagu-detail-rails-v1.js?v=20261215-uniform-r1"></script>
@@ -622,7 +622,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/school-search-card-v1.js?v=subscriptions-20261216-r1"></script>
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
-<script src="js/beagu-card-report-analysis-v1.js?v=20261216-together-r1"></script>
+<script src="js/beagu-card-report-analysis-v1.js?v=domain-rank-1"></script>
 <script src="js/beagu-report-action-dock-v1.js?v=20261216-together-r2"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
 <script type="application/json" id="embeddedCatalog">{
@@ -1805,43 +1805,32 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     if(state.selected!==2026||state.tier!==2||state.latestLoading||state.yearLookupError||
        !window.BeaguCardReportAnalysis?.allowed(reportAnalysisContext(),2)||
        row?.year!==2026||row.school_id!==state.school?.school_id||row.access_level!==2||
-       row.formula!=='2026-DOMAIN-Q50-BURDEN-R3'||row.status!=='APPROVED'||!Array.isArray(row.items))return '';
+       row.formula!=='2026-DOMAIN-Q50-BURDEN-R4'||row.status!=='APPROVED'||!Array.isArray(row.items))return '';
     // Never substitute the older grouping, a representative answer or a missing score.
     const topics=[
-      ['교직관행',4,'기존 관행을 따르라는 압력','Q05 한 문항만 반영합니다. 수업 운영 방식과 통지 횟수 등은 따로 봅니다.'],
-      ['교직원 문화',6,'참여·발언·비공식 업무 압력','Q01·04·13의 평균입니다. 모임과 스포츠 종류는 점수에 넣지 않습니다.'],
-      ['복무관행',7,'휴가 사용과 근무 배정의 제약','Q02·03·12와 Q22의 평균입니다. Q22는 신청 자율성과 승인 두 행을 먼저 평균합니다.'],
-      ['업무부하',5,'업무 연락 · 수업 시수 · 공문 · 휴식','시간과 건수, 개인과 학교의 업무는 단위가 달라 따로 봅니다.'],
-      ['조직운영',10,'업무 배정의 불공정과 이의 제기 제약','Q06·07·08·09의 평균입니다. 의사결정 성향과 다음 학년도 계획은 제외합니다.'],
-      ['체험학습 관행',1,'교외 활동 횟수와 유형','Q34에서 횟수를 확인합니다. Q35의 관련 보기 5개는 활동 유형만 설명하며 문항 수에 더하지 않습니다.'],
-      ['학교환경',7,'시설과 업무 장비의 이용 여건','제공 방식과 실제 이용 가능 여부를 따로 봅니다. 기기 수로 학교를 평가하지 않습니다.'],
-      ['학생·학부모 문화',8,'민원·학생지도 시 공동 지원 부족','Q10·11의 평균입니다. 학교의 공동 대응을 살피며 학생·학부모의 태도를 평가하지 않습니다.']
+      ['교직관행','Q05 · 한 문항 참고값','전문적 판단보다 기존 관행을 요구받을수록 높습니다.'],
+      ['교직원 문화','참여·발언·비공식 업무','불참이나 거절이 어렵고 다른 의견을 내기 힘들수록 높습니다.'],
+      ['복무관행','휴가와 근무 배정','대면 보고와 추가 허락을 요구하고 휴가 신청·승인이 어려울수록 높습니다.'],
+      ['업무부하','연락·수업·공문·휴식','근무 외 연락, 담임 수업 시수와 공문 건수, 업무로 인한 휴식 제약을 반영합니다.'],
+      ['조직운영','업무 배정과 이의 제기','배정이 불공정하거나 교사 의견을 반영한 재검토가 어려울수록 높습니다.'],
+      ['체험학습 관행','수학여행·숙박체험·수련활동','횟수와 활동 유형을 나눠 봅니다. 당일 현장체험, 수학여행·기타 숙박체험, 당일 및 숙박 수련활동, 교외 생존수영을 포함합니다. 수학여행 단독 여부나 교사 동의 여부는 알 수 없습니다.'],
+      ['학교환경','시설·장비와 급식 부담','시설 이용과 주차가 어렵고 장비가 부족할수록 높습니다. 우유급식과 교실급식은 각각 부담을 높이는 요인입니다.'],
+      ['학생·학부모 문화','민원·학생지도 공동 지원','학교 차원의 공동 지원이 적을수록 높습니다. 학생·학부모의 태도를 평가하지 않습니다.']
     ];
-    const valid=new Map();
-    for(const index of [0,1,2,4,7]){
-      const values=row.items.filter(m=>m?.key==='D26R3_0'+(index+1));
-      if(values.length>1)return '';
-      const v=values[0]?.value;
-      if(values[0]?.status==='APPROVED'&&Number.isFinite(v)&&v>=0&&v<=100)valid.set(index,v);
+    const ui=window.BeaguCardReportAnalysis;
+    if(typeof ui.scoreLine!=='function')return '';
+    let body='';
+    for(const [index,[label,meaning,help]] of topics.entries()){
+      const matches=row.items.filter(m=>m?.key==='D26R4_0'+(index+1));
+      if(matches.length>1)return '';
+      const m=matches[0];
+      if(m?.status!=='APPROVED'||!Number.isFinite(m.value)||m.value<0||m.value>100)continue;
+      const score=ui.scoreLine({label,value:m.value,school:row.school_id,comparison:m.comparison},2026);
+      body+='<details class="d50-row db-topic"><summary><b>'+label+'</b><span class="d50-meaning">'+meaning+'</span>'+score+'</summary><p>'+help+'</p></details>';
     }
-    if(!valid.size)return '';
-    const line=i=>{
-      const [label,count,meaning,help]=topics[i],v=valid.get(i),scored=valid.has(i);
-      const tag=scored?v.toFixed(1)+'점':'현황';
-      const tally=scored?['1','3','4',null,'4',null,null,'2'][i]+' / '+count+'문항 반영':count+'문항';
-      return '<details class="d50-row"><summary><span class="d50-line"><b>'+label+'</b><small>'+tally+'</small>'+
-        '<strong class="'+(scored?'d50-score':'d50-note')+'">'+tag+'</strong></span>'+
-        '<span class="d50-meaning">'+meaning+(i===0?' · 단일 문항':'')+'</span>'+
-        (scored?'<span class="beagu-domain-track" role="meter" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+v+'"><span style="width:'+v+'%"></span></span>':'')+
-        '</summary><p>'+help+'</p></details>';
-    };
-    const composites=[1,2,4,7].filter(i=>valid.has(i)).map(line).join('');
-    return '<section class="beagu-report-domain-chart d50" data-domain26 aria-label="2026년 분야별 지수">'+
-      '<h5>2026년 분야별 지수</h5><p class="d50-intro">높을수록 교사 부담이 큽니다. 8개 분야 48문항과 별도 종합평가 2문항으로 구성됩니다. 분야를 눌러 산출 기준을 확인하세요.</p>'+
-      (composites?'<h6>분야별 점수 <span>Lv.2 · 100점 기준</span></h6>'+composites:'')+
-      (valid.has(0)?'<h6>한 문항으로 보는 참고값</h6>'+line(0):'')+
-      '<h6>점수 없이 보는 현황</h6>'+[3,5,6].map(line).join('')+
-      '<p class="d50-end">점수가 높을수록 해당 항목에서 교사 부담이 큽니다. 다른 해와 직접 비교할 수 없습니다.</p></section>';
+    return body?'<section class="beagu-report-domain-chart d50 db-layout" data-domain26 aria-label="2026년 분야별 지수">'+
+      '<h5>2026년 분야별 지수</h5><p class="d50-intro">점수가 높을수록 교사 부담이 큽니다. 분야를 눌러 해석을 확인하세요.</p>'+
+      body+ui.rankNote()+'</section>':'';
   }
   function clearDomains26(){
     state.domains26=null;
@@ -1852,7 +1841,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     const box=$('approvedSummary');if(!box)return;
     const list=state.approvedSummary[String(state.selected)]||[];
     const analysis=window.BeaguCardReportAnalysis;
-    const domains=analysis?.allowed(reportAnalysisContext(),1)?analysis.domainRows(list,state.selected):[];
+    const domains=analysis?.allowed(reportAnalysisContext(),1)?analysis.domainRows(list,state.selected,state.school?.school_id):[];
     box.classList.toggle('beagu-detail-level-note',!state.demo&&state.tier===0);
     if(state.demo){box.innerHTML='<h4>미리보기 안내</h4><p class="approved-empty">실제 학교의 보호 통계는 포함되지 않습니다.</p>';return}
     if(state.tier===0){
@@ -2114,6 +2103,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
           if(!state.approvedSummary[String(year)])state.approvedSummary[String(year)]=[];
           state.approvedSummary[String(year)].push({label:metric.label,value:String(metric.value),factKey:typeof metric.factKey==='string'?metric.factKey:null,
             group:metric.group==='편집본 공식 학교정보'?'편집본 공식 학교정보':'승인된 설문 영역 요약',
+            comparison:year===2025?metric.comparison:null,
             domainCertified:year===2025&&metric.group===window.BeaguCardReportAnalysis?.DOMAIN_GROUP,
             nationalAverage:typeof metric.nationalAverage==='string'?metric.nationalAverage:null,
             regionalAverage:typeof metric.regionalAverage==='string'?metric.regionalAverage:null,

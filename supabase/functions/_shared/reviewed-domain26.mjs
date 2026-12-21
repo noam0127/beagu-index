@@ -1,14 +1,17 @@
 // Server-only. Never derive a score from responses or accept a browser-supplied metric.
 import {releaseMetrics} from './release-policy.mjs';
-const formula='2026-DOMAIN-Q50-BURDEN-R3';
+const formula='2026-DOMAIN-Q50-BURDEN-R4';
 const version='2026:3847:1188';
 const up=[0,25,50,75,100,null],down=[100,75,50,25,0,null];
 const definitions={
- D26R3_01:['교직관행','기존 관행을 따르라는 압력','교육활동',['Q05'],[up]],
- D26R3_02:['교직원 문화','참여·발언·비공식 업무 압력','조직문화',['Q01','Q04','Q13'],[down,up,[0,0,75,100,null,null]]],
- D26R3_03:['복무관행','휴가 사용과 근무 배정의 제약','복무',['Q02','Q03','Q12','Q22'],[up,up,[0,0,50,100,null,null],down]],
- D26R3_05:['조직운영','업무 배정의 불공정과 이의 제기 제약','조직문화',['Q06','Q07','Q08','Q09'],[down,down,up,down]],
- D26R3_08:['학생·학부모 문화','민원·학생지도 시 공동 지원 부족','교육활동',['Q10','Q11'],[down,down]]
+ D26R4_01:['교직관행','기존 관행을 따르라는 압력','교육활동',['Q05'],[up]],
+ D26R4_02:['교직원 문화','참여·발언·비공식 업무 압력','조직문화',['Q01','Q04','Q13'],[down,up,[0,0,75,100,null,null]]],
+ D26R4_03:['복무관행','휴가 사용과 근무 배정의 제약','복무',['Q02','Q03','Q12','Q22'],[up,up,[0,0,50,100,null,null],down]],
+ D26R4_04:['업무부하','근무 외 연락·담임 업무·휴식 제약','업무',['Q21','Q23','Q24','Q38'],[up,[0,100/3,200/3,100,null,null],[0,100/3,200/3,100,null,null],[0,100,0,100,null,null]]],
+ D26R4_05:['조직운영','업무 배정의 불공정과 이의 제기 제약','조직문화',['Q06','Q07','Q08','Q09'],[down,down,up,down]],
+ D26R4_06:['체험학습 관행','횟수·숙박체험·수련활동 부담','교육활동',['Q34','Q35'],[[0,100/3,200/3,100,null,null],[7,8,9,10,11]]],
+ D26R4_07:['학교환경','시설 부족과 급식 부담','시설',['Q39','Q40','Q41','Q42'],[[0,50,100,100,null,null],[100,0,null],[0,0,100,null],[0,0,100,100,null]]],
+ D26R4_08:['학생·학부모 문화','민원·학생지도 시 공동 지원 부족','교육활동',['Q10','Q11'],[down,down]]
 };
 const keys=Object.keys(definitions);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -18,9 +21,9 @@ function definitionOK(d){
  const [label,focus,,items,scale]=definitions[k];
  return d.survey_year===2026&&d.verified===true&&!!d.verification_evidence?.trim()&&
   d.unit==='점'&&d.minimum===0&&d.maximum===100&&d.label===label&&d.meaning===focus&&
-  d.direction==='높을수록 해당 항목의 교사 부담 증가'&&s.weights==='equal_item'&&s.require_all===true&&
+  d.direction==='높을수록 해당 항목의 교사 부담 증가'&&s.weights==='equal_block'&&same(s.blocks,k==='D26R4_04'?[[21],[23,24],[38]]:items.map(i=>[Number(i.slice(1))]))&&s.require_all===true&&
   s.release_version===version&&/^[0-9a-f]{64}$/.test(s.matrix_sha256)&&
-  same(s.items,items)&&same(s.scale,scale)&&same(s.q22_rows,k==='D26R3_03'?[2,3]:[]);
+  same(s.items,items)&&same(s.scale,scale)&&same(s.q22_rows,k==='D26R4_03'?[2,3]:[]);
 }
 export function approved26(records,catalog,id){
  const verified=catalog.filter(definitionOK);

@@ -59,7 +59,7 @@ function domainNumber(value){
  if(typeof value!=='string'||!/^(?:100(?:\.0)?|[1-9]?\d(?:\.\d)?|0(?:\.0)?)점$/.test(value))return null;
  const n=Number(value.slice(0,-1));return valid(n)?n:null;
 }
-function domainRows(metrics,year){
+function domainRows(metrics,year,school){
  if(year!==2025||!Array.isArray(metrics))return [];
  const rows=new Map(),conflict=new Set();
  for(const m of metrics){
@@ -69,16 +69,41 @@ function domainRows(metrics,year){
   if(rows.has(m.label)&&rows.get(m.label)!==value)conflict.add(m.label);
   rows.set(m.label,value);
  }
- return DOMAIN_LABELS.filter(label=>rows.has(label)&&!conflict.has(label)).map(label=>({label,value:rows.get(label)}));
+ return DOMAIN_LABELS.filter(label=>rows.has(label)&&!conflict.has(label)).map(label=>{
+  const candidates=metrics.filter(m=>m?.domainCertified===true&&m.label===label&&m.referenceYear===year&&m.comparisonKind==='average');
+  return {label,value:rows.get(label),school,comparison:candidates.length===1?candidates[0].comparison:null};
+ });
 }
 function matchesDomain(row,domains){
  if(row?.group!=='승인된 설문 영역 요약')return false;
  return domains.some(d=>d.label===row.label&&domainNumber(row.value)===d.value);
 }
+const regions=new Set('서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' '));
+const bands=new Set(['60명 이하','61~299명','300~599명','600명 이상']);
+const grades=['낮음','중간','높음'];
+function scoreLine(r,year){
+ if(![2025,2026].includes(year)||!DOMAIN_LABELS.includes(r.label)||!valid(r.value))return '';
+ const c=r.comparison;
+ const show=c?.status==='APPROVED'&&c.schema==='BURDEN-RANK-1'&&c.year===year&&c.label===r.label&&
+  typeof r.school==='string'&&c.school===r.school&&c.value===r.value&&c.level===(year===2025?1:2)&&
+  c.edition===(year===2025?'2025-CURATED':'2026-DOMAIN-Q50-BURDEN-R4');
+ const national=show&&valid(c.national?.p)&&grades.includes(c.national.label)?c.national:null;
+ const regional=show&&regions.has(c.region)&&grades.includes(c.regional);
+ const size=show&&bands.has(c.size)&&c.sizeYear===(year===2025?2024:2026)&&grades.includes(c.similar);
+ const row=(title,grade)=>'<span class="db-ref"><span>'+esc(title)+'</span><b data-rank="'+grades.indexOf(grade)+'">'+esc(grade||'—')+'</b></span>';
+ return '<span class="db-score"><span class="db-number"><b>'+r.value.toFixed(1)+'<small>점</small></b>'+
+  '<span class="db-percentile">전국 '+(national?national.p.toFixed(1):'—')+'백분위</span>'+
+  '<span class="beagu-domain-track" role="meter" aria-label="'+esc(r.label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+r.value+'"><span style="width:'+r.value+'%"></span></span></span>'+
+  '<span class="db-refs">'+row('전국 대비',national?.label)+row(regional?'지역('+c.region+') 대비':'지역 대비',regional?c.regional:null)+
+  row('학교규모 대비',size?c.similar:null)+(size?'<small>'+c.sizeYear+'년 학생 '+esc(c.size)+'</small>':'')+'</span></span>';
+}
+function rankNote(){
+ return '<p class="beagu-analysis-note">같은 연도·분야에서 교사 부담이 큰 쪽이 높은 백분위입니다. 각 비교 집단을 세 구간으로 나누고 동점은 같은 순위를 적용합니다. — 는 비교 자료가 없거나 공개되지 않은 경우입니다.</p>';
+}
 function domainMarkup(rows){
  if(!Array.isArray(rows)||!rows.length)return '';
- return '<section class="beagu-report-domain-chart" aria-label="2025년 교직문화 영역별 진단"><h5>2025년 교직문화 영역별 진단</h5><p class="beagu-analysis-note">서버 승인 0~100점 · 점수가 높을수록 교사 부담 증가 · 참여 응답 요약이며 학교 전체 의견을 대표하지 않습니다. 유효 응답 수는 공개되지 않았습니다.</p>'+
- rows.filter(r=>DOMAIN_LABELS.includes(r?.label)&&valid(r.value)).map(r=>'<div class="beagu-domain-bar"><div><span>'+esc(r.label)+'</span><strong>'+r.value.toFixed(1)+'점</strong></div><div class="beagu-domain-track" role="meter" aria-label="'+esc(r.label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+r.value+'"><span style="width:'+r.value+'%"></span></div></div>').join('')+'</section>';
+ return '<section class="beagu-report-domain-chart db-layout" aria-label="2025년 교직문화 영역별 진단"><h5>2025년 분야별 지수</h5><p class="beagu-analysis-note">100점 기준 · 점수가 높을수록 교사 부담이 큽니다.</p>'+
+ rows.filter(r=>DOMAIN_LABELS.includes(r?.label)&&valid(r.value)).map(r=>'<div class="db-topic"><b>'+esc(r.label)+'</b>'+scoreLine(r,2025)+'</div>').join('')+rankNote()+'</section>';
 }
 const outcomeRows=Object.freeze(['전반적으로 현재 학교에서 근무하는 데 만족한다','개인적인 이동 사정을 제외하면 현재 학교에서 계속 근무하고 싶다']);
 const outcomeOptions=Object.freeze(['전혀 그렇지 않다','그렇지 않다','보통이다','그렇다','매우 그렇다','판단하기 어렵다']);
@@ -95,6 +120,6 @@ function outcomesMarkup(rows){
  if(!Array.isArray(rows)||rows.length!==2)return '';
  return '<h4>2026년 학교에 대한 종합평가</h4><div class="beagu-report-outcomes-grid">'+rows.map(r=>'<div><span>'+esc(r.label)+'</span><strong>'+esc(r.value||'자료 없음')+'</strong></div>').join('')+'</div><p class="beagu-analysis-note">Q49 독립 문항 · 공개 승인 대표 보기 · 응답 수·응답 비율·평균은 제공되지 않습니다. 두 문항을 합산하지 않습니다.</p>';
 }
-const api=Object.freeze({allowed,historyModel,historyMarkup,domainRows,domainMarkup,matchesDomain,outcomes,outcomesMarkup,DOMAIN_GROUP});
+const api=Object.freeze({allowed,historyModel,historyMarkup,domainRows,domainMarkup,scoreLine,rankNote,matchesDomain,outcomes,outcomesMarkup,DOMAIN_GROUP});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.BeaguCardReportAnalysis=api;
 })(typeof window==='object'?window:globalThis);

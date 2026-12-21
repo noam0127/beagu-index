@@ -6,19 +6,20 @@ const source=readFileSync(new URL('../../js/2026-questionnaire-options-v1.2.js',
 export const digest=createHash('sha256').update(source).digest('hex');
 assert.equal(digest,'cf1c9a71bf5f4e2ca4cdc11aa80e0d89d8658f523e1015115847756c7d0a64d4');
 const catalog=JSON.parse(source.slice(source.indexOf('Object.freeze(')+14,source.lastIndexOf(')')));
-export const formula='2026-DOMAIN-Q50-BURDEN-R3';
+export const formula='2026-DOMAIN-Q50-BURDEN-R4';
 export const id=n=>'Q'+String(n).padStart(2,'0');
 export const groups=[
- ['교직관행',[5,17,25,27],[5],'기존 관행을 따르라는 압력','Q05 한 문항의 부담 점수만 제시한다. 공동 운영·통지 횟수·관행 유무는 분리한다.'],
- ['교직원 문화',[1,4,13,14,36,37],[1,4,13],'참여·발언·비공식 업무 압력','Q01·04·13 평균. 친교 성향과 행사·운동의 종류는 참여 압력을 의미하지 않는다.'],
+ ['교직관행',[5,25,27],[5],'기존 관행을 따르라는 압력','Q05 한 문항의 부담 점수만 제시한다. 공동 운영·통지 횟수·관행 유무는 분리한다.'],
+ ['교직원 문화',[1,4,13,36,37],[1,4,13],'참여·발언·비공식 업무 압력','Q01·04·13 평균. 친교 성향과 행사·운동의 종류는 참여 압력을 의미하지 않는다.'],
  ['복무관행',[2,3,12,18,19,20,22],[2,3,12,22],'휴가 사용과 근무 배정의 제약','Q02·03·12·22 평균. Q22는 신청 자율성과 승인 두 행의 평균을 한 문항으로 반영한다.'],
- ['업무부하',[21,23,24,26,38],[],'연락·수업·공문·휴식 여건','Q23 수업 시수와 Q24 기안 건수는 담임의 유효 구간을 따로 집계한다. 기간·단위·대상이 달라 통합하지 않는다.'],
- ['조직운영',[6,7,8,9,15,16,32,46,47,48],[6,7,8,9],'업무 배정의 불공정과 이의 제기 제약','Q06·07·08·09 평균. 결정 방식, 조직 유무, 다음 학년도 계획은 현재의 배정 공정성과 구분한다.'],
- ['체험학습 관행',[34],[],'교외 체험 횟수와 활동 유형','Q34는 담임의 유효 횟수 구간을 집계한다. Q35 보기 7~11은 유형만 참조한다. 횟수와 행사 종류를 합산하지 않는다.'],
- ['학교환경',[39,40,41,42,43,44,45],[],'시설·장비의 제공과 이용','Q41의 제공 형태와 Q42의 실제 이용 가능 여부를 행별로 집계한다. 개인·공동 제공의 우열이나 시설별 가중치는 두지 않는다.'],
- ['학생·학부모 문화',[10,11,28,29,30,31,33,35],[10,11],'민원·학생지도 시 공동 지원 부족','Q10·11 평균. 학교의 공동 대응만 측정한다. 학생·학부모의 태도나 사건 발생률로 해석하지 않는다.'],
+ ['업무부하',[21,23,24,26,38],[21,23,24,38],'근무 외 연락·담임 업무·휴식 제약','Q21, 담임 Q23·24 평균, Q38 업무상 휴식 제약을 같은 비중으로 반영한다. 비담임을 0점으로 처리하지 않는다.'],
+ ['조직운영',[6,7,8,9,32,46,47,48],[6,7,8,9],'업무 배정의 불공정과 이의 제기 제약','Q06·07·08·09 평균. 결정 방식, 조직 유무, 다음 학년도 계획은 현재의 배정 공정성과 구분한다.'],
+ ['체험학습 관행',[34,35],[34,35],'횟수·숙박체험·수련활동 부담','Q34 빈도와 Q35의 7~11번 활동별 운영 비율 평균을 각 절반 반영한다. 수학여행과 기타 숙박체험은 한 보기이며 횟수에 다시 더하지 않는다.'],
+ ['학교환경',[39,40,41,42,43,44,45],[39,40,41,42],'시설 부족과 급식 부담','주차 제약, 우유·교실급식, 장비 미제공, 공간 이용 곤란을 각각 한 묶음으로 평균한다. 공란을 시설 부족으로 간주하지 않는다.'],
+ ['학생·학부모 문화',[10,11,28,29,30,31,33],[10,11],'민원·학생지도 시 공동 지원 부족','Q10·11 평균. 학교의 공동 대응만 측정한다. 학생·학부모의 태도나 사건 발생률로 해석하지 않는다.'],
+ ['MBTI 별도',[14,15,16,17],[],'관계·의사결정·도입·수업 운영 성향','네 문항 모두 분야별 분자·분모와 백분위에서 제외한다.'],
  ['종합평가',[49,50],[],'만족도·근무 지속 의향과 중요도','8개 분야 밖에서 관리한다. Q49 두 응답은 별점 체계에 맡기고 Q50은 학교별 비공개로 유지한다.']
-].map(([name,all,scored,focus,reason],i)=>({name,all,scored,focus,reason,key:'D26R3_0'+(i+1),type:i===8?'별도 평가':scored.length>1?'복합 지표':scored.length?'단일 참고값':'현황 설명'}));
+].map(([name,all,scored,focus,reason],i)=>({name,all,scored,focus,reason,key:'D26R4_0'+(i+1),type:i>=8?'별도 평가':scored.length>1?'복합 지표':scored.length?'단일 참고값':'현황 설명'}));
 const owners=new Map(),inputs=new Set();
 for(const g of groups){
  for(const n of g.all){assert(!owners.has(n));owners.set(n,g)}
@@ -28,7 +29,11 @@ assert.deepEqual([...owners.keys()].sort((a,b)=>a-b),Array.from({length:50},(_,i
 assert.deepEqual(Object.keys(catalog),Array.from({length:50},(_,i)=>id(i+1)));
 const positive=[0,25,50,75,100,null],negative=[100,75,50,25,0,null];
 // Burden scores only. Never use these weights for the independent VI13 calculation.
-export const weights={1:negative,2:positive,3:positive,4:positive,5:positive,6:negative,7:negative,8:positive,9:negative,10:negative,11:negative,12:[0,0,50,100,null,null],13:[0,0,75,100,null,null],22:negative};
+export const weights={1:negative,2:positive,3:positive,4:positive,5:positive,6:negative,7:negative,8:positive,9:negative,10:negative,11:negative,12:[0,0,50,100,null,null],13:[0,0,75,100,null,null],22:negative,
+ 21:positive,23:[0,100/3,200/3,100,null,null],24:[0,100/3,200/3,100,null,null],
+ 38:[0,100,0,100,null,null],34:[0,100/3,200/3,100,null,null],35:[7,8,9,10,11],
+ 39:[0,50,100,100,null,null],40:[100,0,null],41:[0,0,100,null],42:[0,0,100,100,null]};
+export const blocks={4:[[21],[23,24],[38]],6:[[34],[35]],7:[[39],[40],[41],[42]]};
 const lines=[
  '불참을 자연스럽게 받아들일수록 참여 부담이 작다. 활동이 없거나 판단하기 어렵다면 제외한다.',
  '연가·조퇴 시 관리자 대면 보고 의무가 강할수록 부담이 크다.',
@@ -50,10 +55,10 @@ const lines=[
  '지정 출근일의 범주다. 자율 출근은 빼고 반일도 1일로 본다. 참석하지 않은 경우는 구분한다.',
  '출근 시각은 기존 승인 표시만 유지한다. 오전 표기를 따르며 원시 시각 복원·통근 추정을 하지 않는다.',
  '퇴근 시각은 기존 승인 표시만 유지한다. 오후 표기를 따르며 두 시각의 차로 근무 시간을 만들지 않는다.',
- '퇴근 후·휴일 연락 일수다. 같은 날 중복 연락은 1일이며 관찰기간이 달라 업무 총량으로 환산하지 않는다.',
+ '퇴근 후 또는 휴일 연락 일수가 많은 구간일수록 부담을 높인다.',
  '신청과 승인이 자유로울수록 부담이 작다. 두 행이 모두 필요하며 사용 사례는 자격·신청 기회에 따라 달라 제외한다.',
- '담임의 정규 수업 시수 구간만 집계한다. 보결·방과후와 비담임·모름은 제외한다. 개방 구간의 중간값을 추정하지 않는다.',
- '담임의 월평균 기안 건수 구간만 집계한다. 열람·결재와 비담임·모름은 제외한다. 시수와 더하지 않는다.',
+ '담임 수업 시수 구간을 환산한다. 비담임과 모름은 제외한다.',
+ '담임 월평균 기안 건수 구간을 환산한다. 비담임과 모름은 제외한다.',
  '정기 통지 횟수다. 수시 상담과 시험지 반환을 제외하고 횟수에 우열을 부여하지 않는다.',
  '학교에서 누군가 맡는 행정업무 유형이다. 한 개인의 업무량이나 시간으로 합산하지 않는다.',
  '서로 다른 관행이며 일부 행은 앞선 행에 종속된다. 있다·없다를 일괄 채점하지 않는다.',
@@ -63,15 +68,15 @@ const lines=[
  '학교별 비공개 대상이다. 공개·점수·예시 모두에서 제외한다.',
  '조직·인력·사업의 존재 여부다. 체계의 효과나 공정성은 별개다.',
  '지원 체계의 유무와 대상 학생이 없는 경우를 구분한다. 학생의 특성을 추정하지 않는다.',
- '담임의 교외 활동 횟수 구간이다. 연속 일정은 1회이고 0회도 유효하다. 비담임·모름은 제외한다.',
- '운영 활동 종류를 설명한다. 7~11번 보기만 체험학습에서 참조하고 Q35는 한 번만 센다.',
+ '수학여행·숙박체험을 포함하며 연속 일정은 1회다. 0회도 유효하고 비담임·모름은 제외한다.',
+ '당일 현장체험, 수학여행·기타 숙박체험, 당일·숙박 수련, 교외 생존수영의 운영 비율을 평균한다. 나머지 활동은 채점하지 않는다.',
  '모임과 행사 유무다. 참여 자유나 압력으로 해석하지 않는다.',
  '운영한 스포츠 종목이다. 선택 종목 수와 참여 강요는 별개다.',
- '휴식 가능 여부는 업무와 공간의 영향을 함께 받는다. 업무부하에 한 번만 두며 수직성에는 넣지 않는다.',
- '자동차 출근자의 상황만 본다. 비운전자와 미확인은 별도이며 주차 금지와 공간 부족을 구분한다.',
- '급식과 지원, 부담, 관행은 각각 다르다. 별도 급식지수나 단일 복지점수를 만들지 않는다.',
- '학교 제공 물품의 개인·공동·미제공을 구분한다. 공동 제공은 감점하지 않는다.',
- '전용·공용 이용과 이용 곤란·공간 없음은 행별로 구분한다. 전용이라는 이유로 가점을 주지 않는다.',
+ '업무로 쉬기 어려운 경우만 100점이다. 공간만 부족하면 업무 제약은 0점, 기타·판단 불가는 제외한다.',
+ '주차 제약이 클수록 높다. 비운전자와 모름은 제외한다.',
+ '우유급식과 교실급식을 각각 있다 100점, 없다 0점으로 계산해 두 행을 평균한다. 다른 행과 모름은 제외한다.',
+ '개인·공동 제공은 모두 0점, 미제공은 100점이다. 확인된 장비 행을 평균한다.',
+ '전용·공용 이용 가능은 0점, 이용 곤란·공간 없음은 100점이다. 확인된 공간 행을 평균한다.',
  '교실 기기 목록이다. 개인 장비는 제외하고 빈칸은 미확인으로 남긴다.',
  '실제 사용 가능한 항목만 설명한다. 미선택·빈칸을 사용 불가로 단정하지 않는다.',
  '한 행에서 여러 위치를 고를 수 있다. 선택 수를 시설 수나 품질로 바꾸지 않는다.',
@@ -105,9 +110,9 @@ const meaning={
 const kinds={choice:'단일 선택',time:'시각',grid:'행별 선택',multi:'복수 선택'};
 export const questions=Object.entries(catalog).map(([key,q],i)=>{
  const n=i+1,group=owners.get(n),sub=q.kind==='multi'?q.options:q.rows,scored=inputs.has(n);
- const status=[31,50].includes(n)?'비공개':[19,20].includes(n)?'치환 유지':n===49?'별점 별도':n===22?'2·3행 반영':n===5?'단일 참고값':scored?'산식 반영':n>=46?'예정 정보':'현황 설명';
- const direction=!scored?'산식 제외':n===12||n===13?'보기별 배점':weights[n]===positive?'동의할수록 높음':'동의할수록 낮음';
- const points=scored?weights[n].map(x=>x===null?'제외':String(x)).join(' / '):'—';
+ const status=n>=14&&n<=17?'MBTI 별도':n===35?'7~11번 반영':n===40?'1·2행 반영':[31,50].includes(n)?'비공개':[19,20].includes(n)?'치환 유지':n===49?'별점 별도':n===22?'2·3행 반영':n===5?'단일 참고값':scored?'산식 반영':n>=46?'예정 정보':'현황 설명';
+ const direction=!scored?'산식 제외':n===12||n===13||n>=23?'보기별 배점':weights[n]===positive?'동의할수록 높음':'동의할수록 낮음';
+ const points=n===35?'유형별 운영 비율의 평균':scored?weights[n].map(x=>x===null?'제외':Number(x.toFixed(2)).toString()).join(' / '):'—';
  const type=n===45?'행별 복수 선택':kinds[q.kind];
  assert.equal(sub.length,meaning[n]?.length||0);
  const parts=sub.map((label,j)=>{
@@ -118,7 +123,10 @@ export const questions=Object.entries(catalog).map(([key,q],i)=>{
    if(n===27&&index===2)rule='1행이 있다일 때만 해석 · 비채점';
    if(n===43||n===44)rule='공란·미선택 미확인 · 비채점';
    if(n===45)rule='위치 복수 · 없음과 모름은 각각 단독 · 비채점';
-   return {key:key+(option?'.O':'.R')+String(index).padStart(2,'0'),parent:key,group:group.name,index,label,mode:option?'보기':'행',meaning:meaning[n][j],rule,ref:matter?'체험학습 관행':'',columns:q.columns};
+   if(n===35&&index<24)rule=matter?'유형별 비율 · 한 묶음':'점수 제외';
+   if(n===40&&index<=2)rule='있다 100 · 없다 0 · 모름 제외';
+   if(n===41||n===42)rule='미제공·이용 곤란 100 · 모름 제외';
+   return {key:key+(option?'.O':'.R')+String(index).padStart(2,'0'),parent:key,group:group.name,index,label,mode:option?'보기':'행',meaning:meaning[n][j],rule,ref:matter?'Q35에 한 번 반영':'',columns:q.columns};
  });
  return {key,n,primary:group.name,question:q.question,description:q.description,type,status,direction,points,why:lines[i],options:q.kind==='grid'?q.columns:q.options,parts,scored};
 });
@@ -127,4 +135,4 @@ assert.equal(parts.filter(p=>p.mode==='행').length,71);
 assert.equal(parts.filter(p=>p.mode==='보기').length,79);
 assert.equal(new Set(parts.map(x=>x.key)).size,150);
 assert.deepEqual(parts.filter(x=>x.ref).map(x=>x.key),['Q35.O07','Q35.O08','Q35.O09','Q35.O10','Q35.O11']);
-assert.deepEqual(questions.filter(q=>q.scored).map(q=>q.n),[1,2,3,4,5,6,7,8,9,10,11,12,13,22]);
+assert.deepEqual(questions.filter(q=>q.scored).map(q=>q.n),[1,2,3,4,5,6,7,8,9,10,11,12,13,21,22,23,24,34,35,38,39,40,41,42]);
