@@ -25,7 +25,22 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
- // v2.01.02 searchfast/owner-device: reverse only its cache revisions
+ // v2.01.06 home chat beta: reverse only its exact reviewed home insertion.
+ if(h.includes('beagu-home-chat-beta')){
+  const chatStart='\n    <section class="beagu-home-chat-beta" aria-labelledby="homeChatBetaTitle">';
+  assert.equal(h.split(chatStart).length,2,'single home chat beta section');
+  const at=h.indexOf(chatStart),chatEnd='    </section>\n';
+  const chatAt=h.indexOf(chatEnd,at);
+  assert.ok(chatAt>at,'home chat beta section end');
+  h=h.slice(0,at)+h.slice(chatAt+chatEnd.length);
+  const cssStart='    /* 홈 하단 기본채팅 beta 진입 카드 */\n';
+  assert.equal(h.split(cssStart).length,2,'single home chat beta style block');
+  const ci=h.indexOf(cssStart),cssEnd='    .teacher-game-header { padding: 23px 22px 0; }';
+  const cj=h.indexOf(cssEnd,ci);
+  assert.ok(cj>ci,'home chat beta style end');
+  h=h.slice(0,ci)+h.slice(cj);
+ }
+  // v2.01.02 searchfast/owner-device: reverse only its cache revisions
  // before older contracts run.
  for(const asset of ['js/unified-discovery-v1.js',
   'js/beagu-home-school-search-v1.js']){
