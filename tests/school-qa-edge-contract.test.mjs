@@ -22,16 +22,22 @@ const questionsMigration = readFileSync(
   new URL("../supabase/migrations/20261221020000_beagu_school_qa_questions_v1.sql", import.meta.url),
   "utf8",
 );
+const levelMigration = readFileSync(
+  new URL("../supabase/migrations/20261221040000_beagu_school_qa_level_usage_v1.sql", import.meta.url),
+  "utf8",
+);
 
-test("킬스위치 기본 OFF·관리자 fail-closed", () => {
+test("킬스위치 기본 OFF·인증 fail-closed", () => {
   assert.match(src, /QA_ENABLED = Deno\.env\.get\("QA_ENABLED"\) === "true"/);
-  assert.ok(src.indexOf("if (!QA_ENABLED)") < src.indexOf("await verifyAdmin(req)"));
-  assert.match(src, /const admin = await verifyAdmin\(req\)/);
+  assert.ok(src.indexOf("if (!QA_ENABLED)") < src.indexOf("await resolveCaller(req)"));
+  assert.match(src, /const resolved = await resolveCaller\(req\)/);
+  // 공개 Lv.0은 별도 승인 환경변수(true) 때만 열린다. 기본은 닫힘.
+  assert.match(src, /QA_ALLOW_PUBLIC_LV0 = Deno\.env\.get\("QA_ALLOW_PUBLIC_LV0"\) === "true"/);
 });
 
 test("규칙 질의는 한도를 차감하지 않는다 (규칙 매칭이 차감보다 먼저)", () => {
   const ruleAt = src.indexOf("const rule = matchRuleQuery(question");
-  const consumeAt = src.indexOf("const usage = await consumeUsage(user.id)");
+  const consumeAt = src.indexOf("const usage = await consumeDailyUsage(caller, dailyLimit)");
   assert.ok(ruleAt > 0 && consumeAt > ruleAt);
   // 차감은 규칙 실패 분기 안에만 있다
   assert.match(src.slice(ruleAt, consumeAt), /if \(rule\.ok\)/);
@@ -73,7 +79,15 @@ test("화면은 비관리자 잠금이 기본 상태다", () => {
 test("core 모듈이 Edge에 연결돼 있고 사본이 원본과 동일하다", () => {
   assert.equal(coreCopy, coreSource);
   assert.match(src, /from "\.\/core\.mjs"/);
-  for (const fn of ["matchRuleQuery", "validateAiQuery", "aggregateSchools", "limitExceededNotice"]) {
+  for (const fn of [
+    "matchRuleQuery",
+    "validateAiQuery",
+    "aggregateSchools",
+    "limitExceededNotice",
+    "resolveAiLevel",
+    "catalogForLevel",
+    "projectAggregateForLevel",
+  ]) {
     assert.ok(src.includes(fn + "("), fn);
   }
   // 집계는 학교 단위 행 RPC + core 계산 경로만 쓴다 (구 집계 RPC 제거).
@@ -102,17 +116,18 @@ test("제공자 장애·집계 실패 시 한도를 환불한다", () => {
   assert.match(src, /qa_refund_daily_usage/);
   assert.match(migration, /create or replace function public\.qa_refund_daily_usage/);
   const downAt = src.indexOf('interpreted.kind === "provider_down"');
-  assert.ok(downAt > 0 && src.indexOf("refundUsage(user.id)", downAt) > downAt);
+  assert.ok(downAt > 0 && src.indexOf("refundDailyUsage(caller, dailyLimit)", downAt) > downAt);
   const aggAt = src.indexOf("if (!aggregate)");
-  assert.ok(aggAt > 0 && src.indexOf("refundUsage(user.id)", aggAt) > aggAt);
+  assert.ok(aggAt > 0 && src.indexOf("refundDailyUsage(caller, dailyLimit)", aggAt) > aggAt);
 });
 
 test("분당 버스트 제한이 일일 차감보다 먼저 강제된다", () => {
-  const burstAt = src.indexOf("const burst = await consumeBurst(user.id)");
+  const burstAt = src.indexOf("const burst = await consumeBurst(caller, BURST_LIMIT)");
   const ruleAt = src.indexOf("const rule = matchRuleQuery(question");
   assert.ok(burstAt > 0 && ruleAt > burstAt);
   assert.match(src, /status: "burst_limited"/);
   assert.match(migration, /create or replace function public\.qa_consume_burst/);
+  assert.match(levelMigration, /create or replace function public\.qa_consume_subject_burst/);
   assert.match(migration, /enable row level security/i);
 });
 
@@ -156,8 +171,15 @@ test("질문 수집 테이블은 service_role 전용이고 질문 원문의 개�
 });
 
 test("질문 수집은 결과 상태별로 기록되고 계정 식별자를 남기지 않는다", () => {
-  assert.match(src, /outcome: aggregate\.status/);
-  for (const outcome of ["clarify", "limit_exceeded", "provider_unavailable", "aggregate_unavailable", "burst_limited"]) {
+  assert.match(src, /outcome: projected\.status/);
+  for (const outcome of [
+    "clarify",
+    "limit_exceeded",
+    "provider_unavailable",
+    "aggregate_unavailable",
+    "burst_limited",
+    "level_required",
+  ]) {
     assert.ok(src.includes(`outcome: "${outcome}"`), outcome);
   }
   assert.ok((src.match(/await recordQuestion\(/g) || []).length >= 6);
@@ -170,12 +192,114 @@ test("질문 수집은 결과 상태별로 기록되고 계정 식별자를 남�
 test("배구지수 자체 질문은 규칙 다음·AI 해석 전에 서비스 FAQ로 답하고 한도를 차감하지 않는다", () => {
   const ruleAt = src.indexOf("const rule = matchRuleQuery(question");
   const faqAt = src.indexOf("matchServiceFaq(question)");
-  const aiAt = src.indexOf("interpretWithAi(question)");
+  const aiAt = src.indexOf("await interpretWithAi(question, catalog)");
   assert.ok(ruleAt > 0 && faqAt > ruleAt && aiAt > faqAt);
   assert.match(src, /status: "service_answer"/);
   assert.match(src, /outcome: "service_answer"/);
-  const afterFaq = src.indexOf("if (rule.ok) {", faqAt);
+  const afterFaq = src.indexOf('if (aiLevel === "basic")', faqAt);
   const seg = src.slice(faqAt, afterFaq);
-  assert.ok(!seg.includes("consumeUsage("));
+  assert.ok(!seg.includes("consumeDailyUsage("));
   assert.match(src, /url_label: serviceFaq\.item\.urlLabel/);
+});
+
+/* ------------------------------------------------------------------ *
+ * 레벨별 차등 공개 · AI 수준 서버 강제 (docs/school-qa-level-policy-proposal.md)
+ * ------------------------------------------------------------------ */
+
+test("참여코드 세션은 X-Beagu-Session 해시를 beagu_level_sessions와 대조하고 Lv.2 자격을 재확인한다", () => {
+  assert.match(src, /X-Beagu-Session/);
+  assert.match(src, /\/\^\[a-f0-9\]\{64\}\$\//); // 토큰 형식 검사
+  assert.match(src, /crypto\.subtle\.digest\("SHA-256"/);
+  assert.match(src, /beagu_level_sessions\?select=access_level,expires_at,identity_visitor_id,identity_campaign/);
+  assert.match(src, /token_sha256=eq\.\$\{digest\}&limit=1/);
+  assert.match(src, /expiresAt <= Date\.now\(\)/);
+  assert.match(src, /level !== 1 && level !== 2/);
+  assert.match(src, /identity_campaign === "2026"/);
+  assert.match(src, /beagu_has_earned_challenge_visitor/);
+  // 토큰 해시의 해시(비가역 subject_key)만 한도 카운터 키로 쓴다
+  assert.match(src, /sha256Hex\(`qa-subject-v1:\$\{session\.tokenSha256\}`\)/);
+  assert.match(src, /subjectKey = await sha256Hex/);
+});
+
+test("관리자 Bearer 경로는 유지하고 공개 Lv.0은 승인 때만 연다", () => {
+  assert.match(src, /const admin = await verifyAdmin\(req\)/);
+  assert.match(src, /kind: "admin", level: 2, accountId: admin\.user\.id/);
+  assert.match(src, /kind: "session", level: session\.level, accountId: null, subjectKey/);
+  assert.match(src, /if \(QA_ALLOW_PUBLIC_LV0\) \{[\s\S]{0,200}kind: "public", level: 0/);
+  assert.match(src, /status: 401, code: "auth_required"/);
+  // 세션이 확인되지 않았으면 유효한 Lv.0 세션으로 강등하지 않는다
+  assert.match(src, /sessionInvalid: true/);
+});
+
+test("ai_level 서버 강제: 넘는 수준은 403 level_required와 required_level을 돌려준다", () => {
+  assert.match(src, /const resolvedAi = resolveAiLevel\(body\["ai_level"\], userLevel\)/);
+  assert.match(src, /error: "level_required"/);
+  assert.match(src, /required_level: resolvedAi\.required_level/);
+  assert.match(src, /status: 403/);
+  const level403 = src.indexOf('error: "level_required"');
+  const ruleAt = src.indexOf("const rule = matchRuleQuery(question");
+  assert.ok(level403 > 0 && level403 < ruleAt); // 레벨 확인이 질의·차감보다 먼저
+  // basic은 규칙·FAQ만 답하고 AI 호출 전에 끝난다(Lv.0은 규칙 질의만)
+  assert.match(src, /if \(aiLevel === "basic"\) \{/);
+  const basicAt = src.indexOf('if (aiLevel === "basic")');
+  const aiAt = src.indexOf("await interpretWithAi(question, catalog)", basicAt);
+  assert.ok(basicAt > 0 && aiAt > basicAt);
+  assert.match(src, /logEvent\("basic_clarify"\)/);
+  // 공개 Lv.0은 AI 경로에 닿지 않는다(심층 방어)
+  assert.match(src, /if \(caller\.kind === "public" \|\| dailyLimit <= 0\)/);
+});
+
+test("레벨 투영은 Edge에서만 하고 응답에 user_level을 싣는다", () => {
+  assert.match(src, /projectAggregateForLevel\(aggregate, \{/);
+  assert.match(src, /level: userLevel,/);
+  assert.match(src, /const catalog = catalogForLevel\(QUESTION_CATALOG, userLevel\)/);
+  assert.match(src, /user_level: userLevel,/);
+  assert.match(src, /action === "session" \|\| action === "init"/);
+  // Lv.0 시군구 질의는 RPC 호출 전에 시도 단위로 강등한다
+  assert.match(src, /const demotedFromSigungu = userLevel < 1 && !!query\.sigungu/);
+  assert.match(src, /const effectiveQuery: QaQuery = demotedFromSigungu \? \{ \.\.\.query, sigungu: null \} : query/);
+  // SQL/RPC에는 레벨을 넘기지 않는다(우회 경로 금지)
+  assert.doesNotMatch(src, /callRpc<[^>]*>\("qa_public_school_rows",[\s\S]{0,220}p_level/);
+  assert.doesNotMatch(levelMigration, /p_level/);
+});
+
+test("일일 한도: 관리자 20 · Lv.1 20 · Lv.2 40, 세션은 subject_key 카운터를 쓴다", () => {
+  assert.match(src, /QA_DAILY_LIMIT_LV2"\) \?\? "40"/);
+  assert.match(src, /if \(caller\.kind === "admin"\) return DAILY_LIMIT;/);
+  assert.match(src, /caller\.level >= 2 \? DAILY_LIMIT_LV2 : DAILY_LIMIT/);
+  assert.match(src, /return 0;[\s\S]{0,40}\}\n\nasync function getDailyUsage/);
+  for (const fn of [
+    "qa_get_subject_daily_usage",
+    "qa_consume_subject_daily_usage",
+    "qa_refund_subject_daily_usage",
+    "qa_consume_subject_burst",
+  ]) {
+    assert.ok(src.includes(fn), fn);
+    assert.ok(levelMigration.includes(fn), fn);
+  }
+  assert.match(levelMigration, /enable row level security/i);
+  assert.match(levelMigration, /revoke all on table public\.qa_subject_daily_usage from public, anon, authenticated/i);
+  assert.match(levelMigration, /grant select, insert, update on table public\.qa_subject_daily_usage to service_role/i);
+  assert.match(levelMigration, /grant select, insert, update, delete on table public\.qa_subject_burst_usage to service_role/i);
+  assert.match(levelMigration, /subject_key ~ '\^\[a-f0-9\]\{64\}\$'/);
+  assert.match(levelMigration, /create or replace function public\.qa_consume_subject_daily_usage/);
+  assert.match(levelMigration, /create or replace function public\.qa_get_subject_daily_usage/);
+  assert.match(levelMigration, /create or replace function public\.qa_refund_subject_daily_usage/);
+  assert.doesNotMatch(levelMigration, /^\s*create (or replace )?view/im);
+});
+
+test("qa_public_school_rows는 시 아래 구 주소를 세 번째 토큰으로도 찾는다", () => {
+  assert.match(levelMigration, /create or replace function public\.qa_public_school_rows/);
+  assert.match(levelMigration, /split_part\(s\.address, ' ', 2\) = btrim\(p_sigungu\)/);
+  assert.match(levelMigration, /btrim\(p_sigungu\) ~ '\^\[가-힣\]\{1,4\}구\$'/);
+  assert.match(levelMigration, /split_part\(s\.address, ' ', 3\) = btrim\(p_sigungu\)/);
+  assert.match(levelMigration, /p_year not in \(2023, 2024, 2025\)/);
+  assert.match(levelMigration, /null::integer/);
+});
+
+test("CORS는 apikey와 X-Beagu-Session 헤더를 허용한다", () => {
+  assert.match(
+    src,
+    /"Access-Control-Allow-Headers": "authorization, content-type, apikey, x-beagu-session"/,
+  );
 });

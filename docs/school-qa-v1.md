@@ -12,7 +12,8 @@
 - `js/school-qa-core.mjs` — 순수 로직: 규칙 매칭, AI 출력 화이트리스트
   검증, 다수결·동률 보류, 분모 병기, 3개교 미만 비공개, 일일 한도 판정.
 - `tests/school-qa-core.test.mjs` — 합성자료·Edge 정적 계약 테스트
-  (`node --test tests/*.test.mjs`, 2026-12-21 재실행 29/29).
+  (`node --test tests/*.test.mjs`, 2026-12-21 레벨 공개 반영 후 41/41 통과,
+  전체 280/280 통과). 레벨 투영·`ai_level` 강제·세션 검증·시군구 보정 계약 포함.
 - `supabase/functions/beagu-school-qa-v1/index.ts` — 인증·관리자 확인
   (기존 사이트 방식: `beagu_admin_accounts` 허용목록 + MFA aal2 +
   활성 세션 RPC, fail-closed), 분당 버스트·일일 한도 원자 증가,
@@ -26,6 +27,10 @@
   **적용 전 격리 DB 검증과 별도 승인이 필요하다.**
 - `supabase/migrations/20261221020000_beagu_school_qa_questions_v1.sql` —
   `qa_questions` 질문 수집 테이블 초안(미적용, service_role 전용).
+- `supabase/migrations/20261221040000_beagu_school_qa_level_usage_v1.sql` —
+  레벨 공개용 세션 주체(`subject_key`) 일일·분당 카운터와 함수 4종,
+  `qa_public_school_rows` 시군구 보정판(시 아래 `구` 주소를 세 번째 토큰으로도
+  검색). 미적용 초안.
 - `docs/wrangler-ai-binding-patch-proposal.md` — Workers AI 바인딩 제안
   (기존 `wrangler.jsonc`는 이 PR에서 바꾸지 않는다).
 
@@ -43,6 +48,66 @@
   보내지 않는다. AI 입력은 질문·문항 카탈로그·지역 목록뿐이며,
   출력은 허용 JSON만 통과한다(SQL 생성 금지).
 - 2026년 자료는 공개 집계 전용 뷰/RPC만 조회한다.
+
+## 레벨별 차등 공개와 AI 수준 서버 강제 (2026-12-21 구현)
+
+설계 출처: `docs/school-qa-level-policy-proposal.md`. `QA_ENABLED` 기본 OFF와
+공개 범위 확대 승인은 그대로다. 클라이언트가 보낸 레벨은 어디에서도 믿지 않는다.
+
+### 인증 경로 (매 요청 Edge가 확인, fail-closed)
+
+- **관리자 Bearer 토큰** — 기존 방식 그대로(`beagu_admin_accounts` 허용목록 +
+  role owner/admin + MFA `aal2` + `beagu_admin_active_mfa_session`). 성공하면
+  레벨 2 관리자로 보고 일일 한도는 20회다.
+- **참여코드 세션 `X-Beagu-Session`** — 64자리 hex 토큰의 SHA-256 해시를
+  `beagu_level_sessions.token_sha256`과 대조하고 만료를 확인한다(`access_level`은
+  1·2만 인정). Lv.2는 매 요청 `beagu_has_earned_challenge_visitor`로 획득 자격을
+  재확인한다. 토큰 원문은 저장·로그·AI 전송 금지. 일일 한도는 Lv.1 20회,
+  Lv.2 40회(`QA_DAILY_LIMIT_LV2`, 제안값).
+- **공개 Lv.0** — 비로그인 규칙 질의만. `QA_ALLOW_PUBLIC_LV0=true`일 때만 열리고
+  기본은 401 `auth_required`(fail-closed). 세션이 확인되지 않은 요청을 유효한
+  Lv.0 세션으로 강등하지 않는다(응답에 `session_invalid: true`만 남김).
+- 한도 카운터 키는 계정에서 세션 주체로 나뉜다. 세션은 토큰 해시의 해시
+  `sha256("qa-subject-v1:" + token_sha256)`인 비가역 `subject_key`로
+  `qa_subject_daily_usage`·`qa_subject_burst_usage` 카운터를 쓴다. 원문 토큰·토큰
+  해시는 카운터 키에 들어가지 않는다.
+
+### `ai_level` 서버 강제
+
+| 요청 `ai_level` | 최소 레벨 | 처리 |
+|---|---|---|
+| `basic` | 0 | 규칙 매칭 → 서비스 FAQ만. AI 호출 없음·한도 미차감. 못 찾으면 되묻기 |
+| `smart` | 1 | 규칙·FAQ 다음 AI 해석. AI 질의는 일일 한도 차감 |
+| `deep` | 2 | smart와 같은 경로 + 승인된 확장 상세 문항(`minLevel: 2`) 열람 |
+
+- 요청 `ai_level`이 확인된 레벨을 넘으면 `403` +
+  `{ error: "level_required", required_level, ai_level, user_level }`을 돌려주고
+  `qa_questions`에 `outcome:"level_required"`로 남긴다. 허용 밖 문자열은
+  `400 invalid_ai_level`. 생략하면 Lv.0은 `basic`, Lv.1 이상은 `smart`다.
+- 문항 카탈로그는 확인된 레벨에 맞는 문항만 남긴다(`catalogForLevel`): 규칙 매칭·
+  AI 입력·되묻기 선택지 모두. 문항에 `minLevel`이 없으면 0(기본 문항)이다.
+- 세션·`init` 응답에는 화면이 `setUserLevel(data.user_level)`에 쓰는
+  `user_level`·`level`·`auth_kind`가 포함된다.
+
+### 응답 투영(projection) — Edge에서만, SQL에 레벨을 넘기지 않는다
+
+| 요소 | Lv.0 | Lv.1 | Lv.2 · 관리자 |
+|---|---|---|---|
+| 시도 단위 비율·분포 | ○ | ○ | ○ |
+| 시군구 단위 비율·분포 | × (시도로 강등·안내) | ○ | ○ |
+| 학교 목록·학교명 | × (`status:"level_locked"`, `required_level:1`) | ○ | ○ |
+| 학교별 대표값 | × | ○ | ○ |
+| 승인된 확장 상세 문항 (`minLevel:2`) | × | × | ○ |
+| 일일 AI 질문 한도 | 규칙 질의만 | 20회 | 40회 (제안) / 관리자 20회 |
+
+- Lv.0에 시군구 질의가 오면 Edge가 `sigungu` 없이 시도 단위로 다시 조회하고
+  `sigungu_demoted:true`·`requested_sigungu`·`required_level:1`·`level_message`를
+  붙인다. `qa_public_school_rows`에는 레벨 파라미터가 없다.
+- 소표본 비공개(유효 응답 3개교 미만)는 레벨과 무관하게 항상 유지한다.
+  관리자도 예외가 아니며, 투영은 어느 레벨에서도 비공개를 풀거나 필드를 더하지 않는다.
+- `qa_public_school_rows` 시군구 보정: 경기·충남 등 `시` 아래 `구`가 있는 주소는
+  세 번째 토큰(`○○구`, 예: 성남시 분당구 → 분당구)으로도 찾는다. `성남시`로 물으면
+  시 전체가 대상이다.
 
 ## 질문 수집 (qa_questions, 초안)
 
@@ -87,7 +152,9 @@
 - [ ] 로그인 세션 토큰을 화면(`getAccessToken`)에 연결
 - [x] 문항 카탈로그 id를 실제 공개 카탈로그 Q id로 교체 (연도별 매핑)
 - [x] 공개 집계 RPC(`qa_public_school_rows`) 본체를 승인된 공개 소스에 연결 (코드만, 마이그레이션 미적용)
-- [ ] 레벨별 차등 공개 설계 채택 여부 (`docs/school-qa-level-policy-proposal.md`, 별도 후보)
+- [x] 레벨별 차등 공개 설계 채택 여부 (`docs/school-qa-level-policy-proposal.md`, 별도 후보)
+  — 2026-12-21 서버 레벨 검증(`X-Beagu-Session`·Lv.2 재확인)·`ai_level` 강제·
+  응답 투영 구현. 공개 Lv.0은 `QA_ALLOW_PUBLIC_LV0` 기본 닫힘(별도 승인 사항)
 - [x] core 모듈을 Edge에 연결 (규칙·검증·집계·한도 안내)
 - [x] 제공자 장애 시 한도 환불, 분당 버스트 제한
 - [ ] 마이그레이션 격리 DB 검증·백업·적용 승인

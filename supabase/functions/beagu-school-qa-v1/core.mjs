@@ -801,3 +801,124 @@ export function matchServiceFaq(text, options = {}) {
   if (!best) return { ok: false };
   return { ok: true, item: best, score: bestScore };
 }
+
+// ---------------------------------------------------------------------------
+// 6. 레벨별 차등 공개 — AI 수준 최소 레벨과 응답 투영(projection)
+// ---------------------------------------------------------------------------
+//
+// 정책 출처: docs/school-qa-level-policy-proposal.md
+//   - 레벨은 회원 계정이 아니라 참여코드 세션 기준(Lv.0·Lv.1·Lv.2)이고,
+//     관리자는 레벨 2로 본다. 클라이언트가 주장하는 레벨은 받지 않는다.
+//   - AI 수준(ai_level) 최소 레벨: basic=0, smart=1, deep=2.
+//   - Lv.0은 시도 단위 집계만 본다. 학교 목록·학교명·시군구 단위 결과는
+//     레벨이 필요하며, 이 투영 단계에서만 잠금/제거한다. SQL에 레벨을 넘기지
+//     않는다(우회 경로 방지).
+//   - 소표본 비공개(유효 응답 3개교 미만)는 레벨과 무관하게 항상 유지한다.
+//     관리자도 예외가 아니다. 투영은 정보를 더하지 않는다.
+
+export const MAX_LEVEL = 2;
+export const AI_LEVEL_MIN_LEVEL = Object.freeze({ basic: 0, smart: 1, deep: 2 });
+
+export function requiredLevelForAiLevel(aiLevel) {
+  if (typeof aiLevel !== "string" || !Object.hasOwn(AI_LEVEL_MIN_LEVEL, aiLevel)) return null;
+  return AI_LEVEL_MIN_LEVEL[aiLevel];
+}
+
+// 서버가 확인한 숫자 레벨만 받는다. 범위 밖 값·숫자가 아닌 값은 Lv.0으로 본다(fail-closed).
+export function normalizeLevel(level) {
+  if (typeof level !== "number" || !Number.isInteger(level) || level < 0 || level > MAX_LEVEL) return 0;
+  return level;
+}
+
+// ai_level을 보내지 않은 호출자는 Lv.1 이상이면 smart, Lv.0이면 basic으로 본다.
+export function defaultAiLevelForLevel(level) {
+  return normalizeLevel(level) >= 1 ? "smart" : "basic";
+}
+
+// 요청의 ai_level을 확인된 레벨과 대조한다. 레벨이 모자라면 level_required.
+export function resolveAiLevel(requested, level) {
+  const verified = normalizeLevel(level);
+  const aiLevel = requested === null || requested === undefined || requested === ""
+    ? defaultAiLevelForLevel(verified)
+    : requested;
+  if (typeof aiLevel !== "string" || !Object.hasOwn(AI_LEVEL_MIN_LEVEL, aiLevel)) {
+    return {
+      ok: false,
+      reason: "invalid_ai_level",
+      message: "AI 수준은 basic·smart·deep 중 하나여야 합니다.",
+    };
+  }
+  const required = AI_LEVEL_MIN_LEVEL[aiLevel];
+  if (required > verified) {
+    const label = aiLevel === "smart" ? "자세한 답변" : aiLevel === "deep" ? "깊은 답변" : "빠른 답변";
+    return {
+      ok: false,
+      reason: "level_required",
+      required_level: required,
+      ai_level: aiLevel,
+      user_level: verified,
+      message: `「${label}」은 Lv.${required} 이상 회원만 사용할 수 있습니다.`,
+    };
+  }
+  return { ok: true, ai_level: aiLevel, required_level: required, user_level: verified };
+}
+
+// 레벨이 낮은 호출자에게는 문항 카탈로그에서 레벨이 필요한 문항을 숨긴다.
+// item.minLevel이 없으면 0(누구나 볼 수 있는 기본 문항)이다. 승인된 확장 상세
+// 문항은 2로 표시하며, 문항별 승인 상태가 레벨보다 먼저다.
+export function catalogForLevel(catalog, level) {
+  const verified = normalizeLevel(level);
+  return (catalog ?? []).filter((item) => (Number(item?.minLevel) || 0) <= verified);
+}
+
+// 응답 투영 — aggregateSchools 결과에서 확인된 레벨이 볼 수 있는 요소만 남긴다.
+// options: { level, requestedSigungu?, demotedFromSigungu? }
+//   시군구→시도 강등 재집계는 호출자(Edge)가 sigungu 없이 미리 다시 조회해 둔다.
+//   투영은 어느 레벨에서도 소표본 비공개를 풀지 않고, 필드를 더하지도 않는다.
+export function projectAggregateForLevel(aggregate, options = {}) {
+  if (!aggregate || typeof aggregate !== "object") {
+    throw new TypeError("aggregate는 객체여야 합니다.");
+  }
+  const level = normalizeLevel(options.level);
+  const requestedSigungu = typeof options.requestedSigungu === "string" && options.requestedSigungu.trim()
+    ? options.requestedSigungu.trim()
+    : null;
+  const demotedFromSigungu = options.demotedFromSigungu === true && requestedSigungu !== null;
+
+  // 소표본 비공개는 레벨과 무관하게 항상 유지한다. 어떤 레벨도 숫자를 복원하지 않는다.
+  if (aggregate.status === "private") {
+    const kept = { ...aggregate, level };
+    if (demotedFromSigungu) {
+      kept.sigungu_demoted = true;
+      kept.requested_sigungu = requestedSigungu;
+      kept.required_level = 1;
+      kept.level_message = `시군구(${requestedSigungu}) 단위 결과는 Lv.1 이상에서 볼 수 있어, 시도 전체 기준으로 안내했습니다.`;
+    }
+    return kept;
+  }
+
+  // Lv.1 이상: 시군구·학교 목록·학교별 대표값을 그대로 쓴다(확장 문항은 문항 단계에서 막힌다).
+  if (level >= 1) return { ...aggregate, level };
+
+  // Lv.0: 시도 단위 집계만. 학교 목록·학교명·학교별 대표값은 내보내지 않는다.
+  const out = { ...aggregate, level, schools: null };
+  const notes = [];
+  if (demotedFromSigungu) {
+    out.sigungu_demoted = true;
+    out.requested_sigungu = requestedSigungu;
+    out.required_level = 1;
+    notes.push(`시군구(${requestedSigungu}) 단위 결과는 Lv.1 이상에서 볼 수 있어, 시도 전체 기준으로 안내합니다.`);
+  }
+  if (aggregate.intent === "list") {
+    // 학교 목록 요소만 잠금 안내로 바꾼다. 시도 전체의 개수·비율 집계는 그대로 둔다.
+    out.status = "level_locked";
+    out.level_locked = "school_list";
+    out.required_level = 1;
+    notes.push("학교 목록과 학교별 대표값은 Lv.1 이상 회원만 볼 수 있습니다.");
+  }
+  if (notes.length > 0) {
+    out.level_message = notes.join(" ");
+    out.message = `${aggregate.message ?? ""} ${out.level_message}`.trim();
+  }
+  return out;
+}
