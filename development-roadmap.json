@@ -6828,6 +6828,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 304,
+      "version": "v2.01.08",
+      "name": "이야기하는 코트",
+      "scope": "이야기하는 코트 · 홈 하단 기본채팅 beta 진입 카드의 💬 이모지가 말풍선 상자 안에서 왼쪽으로 치우치던 문제를 고쳐 가운데에 놓습니다. 화면 구조와 서버·DB 변경은 없습니다.",
+      "scope_type": "homechat-emoji-center",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/chatemoji-v20108-20261221",
+      "baseline_sha": "3298680d082a6d142a53bfb139607d5a5832b8f9",
+      "dependencies": [
+        "v2.01.07"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
