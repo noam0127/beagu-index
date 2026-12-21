@@ -83,7 +83,7 @@ async function checkHomeServiceMenu(page,width){
   const drawer=page.locator('#beaguPocketDrawer');
   await nav.waitFor({state:'hidden'});await drawer.waitFor({state:'hidden'});await toggle.click();await drawer.waitFor({state:'visible'});
   strictAssert.equal(await toggle.getAttribute('aria-expanded'),'true');strictAssert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
-  strictAssert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),homeServiceRoutes);
+  strictAssert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.filter(a=>!a.closest('.beagu-subscription-section')).map(a=>a.getAttribute('href'))),homeServiceRoutes);
   strictAssert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'나의 기록');
   strictAssert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
   strictAssert.equal(await drawer.locator('nav a svg').count(),homeServiceRoutes.length);

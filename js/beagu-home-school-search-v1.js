@@ -24,8 +24,25 @@ const compactQuery=q=>String(q||'').normalize('NFKC').replace(/[\s·・]/g,'');
 const likePattern=q=>'%'+compactQuery(q).replace(/[%_\\]/g,'\\$&')+'%';
 function clearSearch(){++serial;activeCards=[];cards.replaceChildren();clearFrame();pager.hidden=true;section.hidden=true;section.removeAttribute('aria-busy');if(retry)retry.hidden=true;status.textContent='';keyword='';}
 function clearFrame(){frame.hidden=true;frame.removeAttribute('src');frame.style.height='';}
-function protectedResults(q,explicit){++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;if(retry)retry.hidden=true;section.setAttribute('aria-busy','true');status.textContent='인증된 학교 자료를 불러오는 중…';const u=new URL('search-lv1.html',location.href);u.searchParams.set('q',compactQuery(q));u.searchParams.set('home_embed','1');if(explicit)u.searchParams.set('confirm','1');frame.hidden=false;frame.src=u.href;}
-window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||frame.hidden)return;const v=e.data;if(!v||typeof v!=='object')return;if(v.type==='beagu-home-search-size'&&Number.isFinite(v.height)){frame.style.height=Math.max(240,Math.min(100000,Math.ceil(v.height)))+'px';status.textContent='';section.removeAttribute('aria-busy');}else if(v.type==='beagu-home-search-unavailable'){clearFrame();shownTier=0;void search(true,false,true,false);}});
+function protectedResults(q,explicit){++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;if(retry)retry.hidden=true;section.setAttribute('aria-busy','true');status.textContent='인증된 학교 자료를 불러오는 중…';const u=new URL('search-lv1.html',location.href);u.searchParams.set('q',compactQuery(q));u.searchParams.set('home_embed','1');if(explicit)u.searchParams.set('confirm','1');
+// Carry the restored page into the protected frame: without it, coming
+// back from a school opened on page 3+ silently restarted at page 1,
+// because only the query crossed the frame boundary. A fresh search has
+// already reset page to 0, so this only fires on return/restore.
+if(Number.isSafeInteger(page)&&page>0&&page<=500)u.searchParams.set('page',String(page));
+frame.hidden=false;frame.src=u.href;}
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||frame.hidden)return;const v=e.data;if(!v||typeof v!=='object')return;if(v.type==='beagu-home-search-size'&&Number.isFinite(v.height)){frame.style.height=Math.max(240,Math.min(100000,Math.ceil(v.height)))+'px';status.textContent='';section.removeAttribute('aria-busy');}else if(v.type==='beagu-home-search-unavailable'){clearFrame();shownTier=0;void search(true,false,true,false);}
+else if(v.type==='beagu-home-search-page'&&Number.isSafeInteger(v.page)&&v.page>=0&&v.page<=500){
+// The frame owns paging while it is shown; mirror its page here so the
+// pagehide/honor return state (which only this document can save)
+// points at the page the user actually left from. scroll is set only
+// for pager clicks: the pager sits below the cards, so without moving
+// to the result top the new page renders above the viewport and the
+// click looks like nothing happened. Restores must not scroll here;
+// their saved scroll position is applied separately.
+page=v.page;
+if(v.scroll===true)section.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}});
 const read=async path=>{const response=await fetch(path,{cache:'default'});if(!response.ok)throw Error('PUBLIC_DATA_UNAVAILABLE');return response.json();};
 function data(retry){if(!dataPromise)dataPromise=read('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(x=>BeaguPublic.buildIndex(x));return Promise.allSettled([dataPromise,window.BeaguHonorUI.readPublicHistory(retry).then(x=>x.schoolIdsByYear)]);}
 const tier=()=>{const v=Number(document.getElementById('beaguLevelState')?.dataset.level);return [1,2].includes(v)?v:0;};

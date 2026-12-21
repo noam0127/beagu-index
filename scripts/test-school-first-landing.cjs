@@ -18,7 +18,7 @@ async function checkSingleMenuDrawer(page,width){
  await toggle.click();await drawer.waitFor({state:'visible'});
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
  assert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
- assert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),['index.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'recent-schools.html', 'challenge.html']);
+ assert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.filter(a=>!a.closest('.beagu-subscription-section')).map(a=>a.getAttribute('href'))),['index.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'recent-schools.html', 'challenge.html']);
  assert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'나의 기록');
  assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
  assert.equal(await drawer.locator('nav a svg').count(),8);
