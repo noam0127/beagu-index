@@ -86,7 +86,8 @@ assert.doesNotMatch(report,/id="latestYearMessage"/);
 assert.match(report,/function renderYearGrid\(\)\{\s*const host=\$\('historyYears'\);\s*if\(!state\.school\|\|state\.tier<1\)return;/);
 assert.match(report,/const isFreeText=state\.selected===2026&&\['Q31','Q50','Q51'\]\.includes\(item\.id\)/);
 assert.match(report,/const itemApproved=!isFreeText && \(state\.demo \|\| \(!locked&&\(state\.selected===2026\?state\.tier>=1&&data\?\.serverApproved===true/);
-assert.match(report,/const displayed=itemApproved&&data&&typeof data\.display==='string'/);
+assert.match(report,/const displayedRaw=itemApproved&&data&&typeof data\.display==='string'/);
+assert.match(report,/const displayed=displayedRaw&&!window\.BeaguHistoryQuestion\?\.isNonContentOption\(displayedRaw\)&&!window\.BeaguHistoryQuestion\?\.isDisagreementLabel\(displayedRaw\)\?displayedRaw:null/);
 if(manual){
  assert.match(report,/if\(!\[1,2\]\.includes\(tier\)\)return \{status:'locked',percentile:null,questions:\[\],items:\{\}\}/);
  assert.match(report,/if\(response\.edited2026!==true\)throw Error\('EDITION_UNAVAILABLE'\)/);
