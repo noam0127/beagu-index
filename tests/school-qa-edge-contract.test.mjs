@@ -26,6 +26,10 @@ const levelMigration = readFileSync(
   new URL("../supabase/migrations/20261221040000_beagu_school_qa_level_usage_v1.sql", import.meta.url),
   "utf8",
 );
+const historyMigration = readFileSync(
+  new URL("../supabase/migrations/20261221050000_beagu_school_qa_history_v1.sql", import.meta.url),
+  "utf8",
+);
 
 test("킬스위치 기본 OFF·인증 fail-closed", () => {
   assert.match(src, /QA_ENABLED = Deno\.env\.get\("QA_ENABLED"\) === "true"/);
@@ -43,11 +47,20 @@ test("규칙 질의는 한도를 차감하지 않는다 (규칙 매칭이 차감
   assert.match(src.slice(ruleAt, consumeAt), /if \(rule\.ok\)/);
 });
 
-test("AI 자유 문장은 사용자에게 통과시키지 않는다", () => {
+test("AI 자유 문장은 안내(assistant_reply)에만 쓰고 통계값은 DB·core만 쓴다", () => {
+  // 통계 답(result·value_label·message)은 core 계산값만 쓴다.
   assert.doesNotMatch(src, /clarifyQuestion/);
   assert.doesNotMatch(src, /clarify_question.*parsed|parsed.*clarify_question/);
-  assert.match(src, /clarify_question: message \?\?/s);
-  assert.match(src, /어떤 지역·연도의 어떤 항목이 궁금하신가요/);
+  // 하드코딩된 되묻기 문구는 없어졌고, AI가 만든 안내 문장을 clarify_question·assistant_reply로 돌려준다.
+  assert.doesNotMatch(src, /어떤 지역·연도의 어떤 항목이 궁금하신가요/);
+  assert.match(src, /clarify_question: text,/);
+  assert.match(src, /assistant_reply: text,/);
+  assert.match(src, /clarify_options: clarify\.options,/);
+  assert.match(src, /reply_source: clarify\.reply_source,/);
+  // 안내 AI에는 숫자·순위를 지어내지 말라는 규칙을 고정한다.
+  assert.match(src, /숫자·비율·순위·점수·통계값을 절대 지어내지 마라/);
+  assert.match(src, /배구지수는 학교를 점수나 순위로 줄 세우는 서비스가 아니다/);
+  assert.match(src, /2026년 자료는 아직 공개 승인 전이라 답할 수 없다고 안내하라/);
 });
 
 test("AI로 보내는 값은 질문·카탈로그·지역·연도뿐이다", () => {
@@ -496,8 +509,9 @@ test("AI 제공자 실패는 상태·이유 코드로 남기고 관리자 진단
   // AI 검증 거절도 관리자 미리보기에만 사유·출력 요약을 보여 준다
   assert.match(src, /rejections\.push\(`\$\{name\}:\$\{String\(validated\.reason \?\? "rejected"\)\}`\)/);
   assert.match(src, /caller\.kind === "admin" && interpreted\.rejections\.length > 0/);
-  assert.match(src, /clarifyResponse\(\{ \.\.\.basePayload, \.\.\.usageFields \}, undefined, catalog, adminDiag\)/);
-  assert.match(src, /clarify_question: message \?\?/);
+  assert.match(src, /return await naturalClarifyResponse\(\{/);
+  assert.match(src, /adminDiag,\s*\n\s*isAdmin: caller\.kind === "admin",/);
+  assert.match(src, /clarify_question: text,/);
 });
 
 test("AI 해석 프롬프트는 지역 집계와 개별 학교 질문을 가르고 상대 연도를 계산한다", () => {
@@ -514,4 +528,179 @@ test("AI 해석 프롬프트는 지역 집계와 개별 학교 질문을 가르�
   assert.match(prompt, /const lastYear = thisYear - 1;/);
   assert.match(prompt, /「작년」은 \$\{lastYear\}년/);
   assert.match(prompt, /「올해」를 가리키거나 연도 언급이 없으면 year는 null로 둔다/);
+});
+
+/* ------------------------------------------------------------------ *
+ * 로그인 회원 대화 기록 — qa_chat_threads · qa_chat_messages
+ * ------------------------------------------------------------------ */
+
+test("대화 기록 마이그레이션: 스레드·메시지 테이블, 인덱스, RLS, service_role 전용 권한", () => {
+  assert.match(historyMigration, /create table if not exists public\.qa_chat_threads/i);
+  assert.match(historyMigration, /id\s+uuid\s+primary key default gen_random_uuid\(\)/i);
+  assert.match(historyMigration, /user_id\s+uuid\s+not null/i);
+  assert.match(historyMigration, /title\s+text\s+not null/i);
+  assert.match(historyMigration, /create table if not exists public\.qa_chat_messages/i);
+  assert.match(historyMigration, /id\s+bigint\s+generated always as identity primary key/i);
+  assert.match(historyMigration, /thread_id\s+uuid\s+not null references public\.qa_chat_threads\(id\) on delete cascade/i);
+  assert.match(historyMigration, /role\s+text\s+not null check \(role in \('user', 'assistant'\)\)/i);
+  assert.match(historyMigration, /content\s+text\s+not null/i);
+  assert.match(historyMigration, /payload\s+jsonb/i);
+  assert.match(historyMigration, /ai_level\s+text/i);
+  assert.match(historyMigration, /on public\.qa_chat_threads \(user_id, updated_at desc\)/i);
+  assert.match(historyMigration, /on public\.qa_chat_messages \(thread_id, id asc\)/i);
+  assert.match(historyMigration, /alter table public\.qa_chat_threads enable row level security/i);
+  assert.match(historyMigration, /alter table public\.qa_chat_messages enable row level security/i);
+  assert.match(historyMigration, /revoke all on table public\.qa_chat_threads from public, anon, authenticated/i);
+  assert.match(historyMigration, /revoke all on table public\.qa_chat_messages from public, anon, authenticated/i);
+  assert.match(historyMigration, /grant select, insert, delete on table public\.qa_chat_threads, public\.qa_chat_messages to service_role/i);
+  assert.match(historyMigration, /grant update on table public\.qa_chat_threads to service_role/i);
+  assert.match(historyMigration, /grant usage, select on sequence public\.qa_chat_messages_id_seq to service_role/i);
+  assert.doesNotMatch(historyMigration, /^\s*create (or replace )?view/im);
+  // anon/authenticated에 열어 주는 정책은 없다
+  assert.doesNotMatch(historyMigration, /to anon|to authenticated/i);
+});
+
+test("로그인 회원 확인(verifyAuthUser)은 관리자 판정과 분리돼 /auth/v1/user로 한다", () => {
+  assert.match(src, /async function verifyAuthUser\(req: Request\): Promise<AuthUser \| null>/);
+  assert.match(src, /const authUser = await verifyAuthUser\(req\);/);
+  const block = src.slice(
+    src.indexOf("async function verifyAuthUser"),
+    src.indexOf("/* ------------------------------------------------------------------ *\n * 참여코드 레벨 세션 확인"),
+  );
+  assert.ok(block.length > 0);
+  assert.match(block, /\/auth\/v1\/user/);
+  assert.match(block, /\^Bearer \(\[A-Za-z0-9\._-\]\+\)\$/);
+  // 관리자 허용목록·MFA·활성 세션은 verifyAuthUser가 아니라 verifyAdmin 쪽에만 있다
+  for (const adminOnly of ["beagu_admin_accounts", "aal2", "beagu_admin_active_mfa_session"]) {
+    assert.ok(!block.includes(adminOnly), adminOnly);
+  }
+  assert.match(block, /return \{ id, token: match\[1\] \};/);
+});
+
+test("대화 기록 actions는 authUser가 필요하고 401 auth_required로 닫힌다", () => {
+  for (const action of ["list_threads", "get_thread", "delete_thread"]) {
+    assert.ok(src.includes(`action === "${action}"`), action);
+  }
+  assert.match(
+    src,
+    /if \(!authUser\) \{\s*\n\s*logEvent\("auth_required"\);\s*\n\s*return jsonResponse\(401, \{ status: "auth_required", message: "로그인이 필요합니다\." \}\);/,
+  );
+  assert.match(src, /return await handleChatHistoryAction\(action, body, authUser\)/);
+  // 목록: 최신 30개, updated_at desc, user_id로 좁힘
+  assert.match(
+    src,
+    /qa_chat_threads\?select=id,title,created_at,updated_at&user_id=eq\.\$\{userId\}` \+\s*\n\s*`&order=updated_at\.desc&limit=\$\{CHAT_THREAD_LIST_LIMIT\}/,
+  );
+  assert.match(src, /const CHAT_THREAD_LIST_LIMIT = 30;/);
+  // 조회: id + user_id 소유 확인, 메시지 id asc
+  assert.match(
+    src,
+    /qa_chat_threads\?select=id,title,created_at,updated_at&id=eq\.\$\{threadId\}` \+\s*\n\s*`&user_id=eq\.\$\{userId\}&limit=1/,
+  );
+  assert.match(
+    src,
+    /qa_chat_messages\?select=id,role,content,payload,ai_level,created_at&thread_id=eq\.\$\{threadId\}` \+\s*\n\s*`&user_id=eq\.\$\{userId\}&order=id\.asc&limit=\$\{CHAT_THREAD_MESSAGES_LIMIT\}/,
+  );
+  assert.match(
+    src,
+    /return jsonResponse\(200, \{\s*\n\s*status: "ok",\s*\n\s*thread: row,\s*\n\s*messages: Array\.isArray\(messages\.data\) \? messages\.data : \[\],\s*\n\s*\}\);/,
+  );
+  // 삭제: user_id로 좁혀 지우고 { status: "ok" }
+  assert.match(
+    src,
+    /qa_chat_threads\?id=eq\.\$\{threadId\}&user_id=eq\.\$\{userId\}`,\s*\n\s*\{ method: "DELETE", prefer: "return=representation" \}/,
+  );
+  assert.match(src, /logEvent\("chat_thread_deleted"\);\s*\n\s*return jsonResponse\(200, \{ status: "ok" \}\);/);
+});
+
+test("ask는 로그인 회원이면 스레드에 질문·응답(content+payload)을 저장하고 thread_id를 싣는다", () => {
+  assert.match(src, /if \(!authUser \|\| body\["save_history"\] === false\) return response;/);
+  assert.match(src, /const threadId = await saveChatExchange\(authUser, body\["thread_id"\], question, content, payload, aiLevel\);/);
+  assert.match(src, /if \(threadId\) payload\["thread_id"\] = threadId;/);
+  // 저장 실패는 답변을 막지 않는다(실패 코드만 로그)
+  assert.match(src, /logEvent\("chat_history_failed"\)/);
+  assert.match(src, /logEvent\("chat_history_touch_failed"\)/);
+  // 새 스레드 제목 = 질문 정리 후 48자까지
+  assert.match(src, /const CHAT_TITLE_MAX_LENGTH = 48;/);
+  assert.match(src, /Array\.from\(normalized\)\.slice\(0, CHAT_TITLE_MAX_LENGTH\)\.join\(""\)/);
+  // thread_id가 본인 소유일 때만 이어 쓰고 아니면 새로 만든다
+  assert.match(src, /qa_chat_threads\?select=id&id=eq\.\$\{threadId\}&user_id=eq\.\$\{userId\}&limit=1/);
+  // 사용자 질문 + 도우미 응답 두 행을 한 번에 저장(payload JSON 포함)
+  assert.match(src, /role: "user", content: question, payload: null, ai_level: aiLevel/);
+  assert.match(src, /role: "assistant", content, payload, ai_level: aiLevel/);
+  // 이어 쓰면 updated_at을 갱신한다
+  assert.match(src, /method: "PATCH", prefer: "return=minimal", body: \{ updated_at: new Date\(\)\.toISOString\(\) \}/);
+});
+
+/* ------------------------------------------------------------------ *
+ * 지역 초등학교 명부(region_schools) · 자연어 안내(assistant_reply) · clarify 한도 환불
+ * ------------------------------------------------------------------ */
+
+test("region_schools: 공개 명부에서 운영 초등학교 수와 예시 15곳, 링크를 전 레벨에 답한다", () => {
+  assert.match(coreSource, /export const REGION_SCHOOLS_INTENT = "region_schools";/);
+  assert.match(coreSource, /export const REGION_SCHOOL_KEYWORDS = Object\.freeze\(\[/);
+  assert.match(src, /const REGION_SCHOOLS_SAMPLE_LIMIT = 15;/);
+  assert.match(src, /params\.set\("status", `eq\.\$\{SCHOOL_LOOKUP_FILTERS\.status\}`\);/);
+  assert.match(src, /params\.set\("school_kind", `eq\.\$\{SCHOOL_LOOKUP_FILTERS\.schoolKind\}`\);/);
+  assert.match(src, /if \(sidoStandard\) params\.set\("sido_standard", `eq\.\$\{sidoStandard\}`\);/);
+  assert.match(src, /if \(query\.sigungu\) params\.set\("address", `ilike\.\*?\$\{query\.sigungu\}\*?`\);/);
+  assert.match(src, /"Prefer": "count=exact"/);
+  assert.match(src, /const links = \{ school_report: "school-report\.html", home: "\/" \};/);
+  assert.match(src, /total_schools: found\.total,/);
+  assert.match(src, /sample_schools: sample\.map\(\(s\) => \(\{/);
+  assert.match(src, /if \(query\.intent === "region_schools"\) \{\s*\n\s*return await answerRegionSchools\(\{/);
+  // 전 레벨 공개: region_schools 경로에는 레벨 게이트가 없다
+  const hAt = src.indexOf("async function answerRegionSchools(");
+  const block = src.slice(hAt, src.indexOf("로그인 회원 대화 기록"));
+  assert.ok(block.length > 0);
+  assert.ok(!block.includes("userLevel < 1"));
+  assert.ok(!block.includes("level_locked"));
+  // 예시 문자열에 개인 소속 학교(명주초·유천초)를 쓰지 않는다
+  assert.doesNotMatch(src, /명주초|유천초/);
+  assert.doesNotMatch(coreSource, /명주초|유천초/);
+  assert.doesNotMatch(html, /명주초|유천초/);
+});
+
+test("region_schools는 AI 해석 화이트리스트와 프롬프트에도 있다", () => {
+  assert.match(coreSource, /if \(intent === REGION_SCHOOLS_INTENT\) \{/);
+  assert.match(coreSource, /if \(regionSido === null && sigungu === null\) return clarify\("region_missing"\);/);
+  assert.match(src, /"intent":"list"\|"ratio"\|"school_item"\|"school_info"\|"region_schools"/);
+  assert.match(src, /intent를 \\"region_schools\\"로 하고 sido에 시도 정식명/);
+});
+
+test("natural clarify: 고정 문구 대신 assistant_reply·clarify_options로 답하고 clarify는 한도를 환불한다", () => {
+  // AI 해석 실패(clarify) → 친절한 안내 + 환불
+  const clarifyAt = src.indexOf('if (interpreted.kind === "clarify")');
+  const block = src.slice(clarifyAt, src.indexOf("query = interpreted.query;", clarifyAt));
+  assert.match(block, /await refundIfCharged\(caller, dailyLimit, charged, usageFields\);/);
+  assert.match(block, /return await naturalClarifyResponse\(\{/);
+  assert.match(block, /sido: detectSidoName\(question\),/);
+  // 연도·문항 불일치(2026 미승인 등) → 환불 + 자연어 안내
+  const yearAt = src.indexOf("if (!item || !(ALLOWED_YEARS as readonly number[]).includes(year) || !yearItem) {");
+  const yearBlock = src.slice(yearAt, src.indexOf("// 7) 공개 집계 행 조회", yearAt));
+  assert.match(yearBlock, /await refundIfCharged\(caller, dailyLimit, charged, usageFields\);/);
+  assert.match(yearBlock, /requestedItem: item\?\.label \?\? null,/);
+  assert.match(yearBlock, /return await naturalClarifyResponse\(\{/);
+  // 학교 이름 조회가 안 되거나 여럿이면 clarify → 환불
+  const schoolAt = src.indexOf("async function answerSchoolQuery(");
+  const schoolBlock = src.slice(schoolAt, src.indexOf("자연어 안내 응답", schoolAt));
+  assert.ok(
+    (schoolBlock.match(/await refundIfCharged\(input\.caller, input\.dailyLimit, input\.charged, input\.usageFields\);/g) || []).length >= 3,
+  );
+  // 안내 AI는 텍스트 응답(JSON 모드 아님)으로 받고, 실패하면 고정 대체 문구
+  assert.match(src, /const result = await AI_PROVIDERS\[name\]\(system, user, false\);/);
+  assert.match(src, /generationConfig: json\s*\n\s*\? \{/);
+  assert.match(src, /maxOutputTokens: 512,/);
+  assert.match(src, /reply_source: "ai" \| "fallback"/);
+  assert.match(src, /const ASSISTANT_CLARIFY_FALLBACK =/);
+  assert.match(src, /function suggestedQuestions\(sidoName: string \| null\): string\[\]/);
+  assert.match(src, /\$\{DEFAULT_YEAR\}년 \$\{short\} 토요근무 비율 알려줘/);
+  // 안내 AI 프롬프트에는 숫자·순위 금지와 2026 미승인 고지가 고정된다
+  const promptAt = src.indexOf("function buildAssistantPrompt(");
+  const prompt = src.slice(promptAt, src.indexOf("function sanitizeAssistantReply"));
+  assert.match(prompt, /숫자·비율·순위·점수·통계값을 절대 지어내지 마라/);
+  assert.match(prompt, /2026년 자료는 아직 공개 승인 전이라 답할 수 없다고 안내하라/);
+  for (const banned of ["user.id", "accountId", "token", "responses", "schoolName"]) {
+    assert.ok(!prompt.includes(banned), banned);
+  }
 });
