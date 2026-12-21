@@ -467,3 +467,19 @@ test("AI 제공자 실패는 상태·이유 코드로 남기고 관리자 진단
   assert.match(src, /clarifyResponse\(\{ \.\.\.basePayload, \.\.\.usageFields \}, undefined, catalog, adminDiag\)/);
   assert.match(src, /clarify_question: message \?\?/);
 });
+
+test("AI 해석 프롬프트는 지역 집계와 개별 학교 질문을 가르고 상대 연도를 계산한다", () => {
+  const prompt = src.slice(
+    src.indexOf("function buildInterpretationPrompt"),
+    src.indexOf("async function callWorkersAi"),
+  );
+  // 학교 이름이 없는 지역 집계 질문은 ratio/list로 두고 school_item·school_info를 쓰지 않는다
+  assert.match(prompt, /지역 전체의 비율·목록·분포를 묻는 질문/);
+  assert.match(prompt, /학교 이름이 없으면 school_item·school_info를 쓰지 마라/);
+  assert.match(prompt, /school_item·school_info에서는 schoolQuery를 비워 두지 마라/);
+  // 「작년」은 한국시간 오늘 날짜 기준으로 계산한다
+  assert.match(prompt, /Intl\.DateTimeFormat\("en-CA", \{ timeZone: "Asia\/Seoul" \}\)/);
+  assert.match(prompt, /const lastYear = thisYear - 1;/);
+  assert.match(prompt, /「작년」은 \$\{lastYear\}년/);
+  assert.match(prompt, /「올해」를 가리키거나 연도 언급이 없으면 year는 null로 둔다/);
+});
