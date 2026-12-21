@@ -6897,6 +6897,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 307,
+      "version": "v2.01.11",
+      "name": "검토하는 코트",
+      "scope": "검토하는 코트 · 소유자가 2026년 분야별 지수 검토본의 학교 수와 건수, 지문을 확인한 뒤 승인 대기로 등록하거나 철회할 수 있습니다. 등록만으로 점수가 공개되지는 않습니다.",
+      "scope_type": "domain26-owner-pending-registration",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/domain26-r4-owner-bulk-a47c8ef",
+      "baseline_sha": "a47c8ef19fe2df66ac7e8e1bbd807514b0dc1d60",
+      "dependencies": [
+        "v2.01.10"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

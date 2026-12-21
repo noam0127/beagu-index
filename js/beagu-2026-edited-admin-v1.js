@@ -107,10 +107,76 @@ function previewCounts(matrix,metadata){
   "편집본 "+fmt(schools.size)+"개교 · 이 중 응답 1건인 학교 "+fmt(single)+"개교"
  ];
 }
+// The selected packet stays on the server. Only the owner can preview its receipt.
+function domainReviewPanel(g){
+ const panel=el("details");panel.className="ranking-card";panel.id="adminDomainReview2026";
+ const status=el("p","검토를 마친 자료를 불러오세요.");status.setAttribute("role","status");
+ const stamp=el("code");stamp.style.overflowWrap="anywhere";
+ const preview=el("button","검토본 확인"),apply=el("button","승인 대기로 등록"),undo=el("button","대기 등록 철회");
+ for(const b of [preview,apply,undo]){b.type="button";b.className="secondary";}
+ const note=el("p","2026년 24문항 · 8개 분야 · Lv.2. 품질 검토와 유효 범위가 확인된 점수만 등록합니다. 공개 심사와 소표본 보호는 별도로 유지됩니다.");
+ note.className="subtle";
+ panel.append(el("summary","2026 분야별 지수 일괄 검토 · R4"),note,preview,status,stamp,apply,undo);
+ let batch=null,busy=false;
+ const current=()=>owner&&g===generation&&panel.isConnected;
+ function controls(){
+  preview.disabled=busy;
+  apply.hidden=apply.disabled=busy||batch?.state!=="READY";
+  undo.hidden=undo.disabled=busy||batch?.state!=="PENDING";
+ }
+ async function call(step,pin){
+  const {data}=await supabaseClient.auth.getSession(),token=data?.session?.access_token;
+  if(!current()||!token)throw Error();
+  const res=await fetch(SUPABASE_URL+"/functions/v1/beagu-2026-review-admin",{
+   method:"POST",cache:"no-store",redirect:"error",headers:{"content-type":"application/json",
+    authorization:"Bearer "+token,apikey:typeof SUPABASE_PUBLISHABLE_KEY==="string"?SUPABASE_PUBLISHABLE_KEY:""},
+   body:JSON.stringify({action:"domain50_owner",step,...(pin?{digest:pin}:{})})});
+  if(!res.ok)throw Error();
+  const r=await res.json();
+  if(step==="preview"&&r?.state==="EMPTY")return null;
+  if(!["READY","PENDING","RETRACTED"].includes(r?.state)||typeof r.digest!=="string"||
+     !/^[a-f0-9]{64}$/.test(r.digest)||!Number.isSafeInteger(r.schools)||r.schools<1||r.schools>1188||
+     !Number.isSafeInteger(r.items)||r.items<r.schools||r.items>8*r.schools)throw Error();
+  return {state:r.state,digest:r.digest,schools:r.schools,items:r.items};
+ }
+ function match(a,b,state){
+  if(!a||a.state!==state||a.digest!==b.digest||a.items!==b.items||a.schools!==b.schools)throw Error();
+ }
+ async function run(step){
+  if(!current()||busy)return;
+  const prior=batch,write=step!=="preview",reg=step==="register";
+  if(write){
+   if(prior?.state!==(reg?"READY":"PENDING"))return;
+   if(!window.confirm(prior.schools+"개교 · "+prior.items+"건 · 지문 "+prior.digest+"\n"+
+    (reg?"검토 기록과 지문이 일치하는 이 묶음을 승인 대기로 등록할까요? 등록해도 공개되지 않습니다.":"이 묶음의 대기 등록만 철회할까요?")))return;
+  }
+  batch=null;busy=true;controls();stamp.textContent="";status.textContent="서버 기록을 확인하고 있습니다.";
+  try{
+   let r=await call(step,write?prior.digest:null);
+   if(write){
+    const state=reg?"PENDING":"RETRACTED";
+    match(r,prior,state);
+    r=await call("preview",null);match(r,prior,state);
+   }
+   if(!current())return;
+   if(!r){status.textContent="등록할 검토본이 없습니다.";return;}
+   batch=r;
+   const state={READY:"검토본 확인",PENDING:"승인 대기 · 미공개",RETRACTED:"대기 등록 철회 완료"};
+   status.textContent=state[r.state]+" · "+r.schools+"개교 · "+r.items+"건";
+   stamp.textContent="검토본 지문 "+r.digest;
+  }catch{
+   if(current())status.textContent=write?"처리 결과 미확인. 다시 등록하기 전에 검토본을 조회하세요.":"검토본 조회 실패. 소유자 인증과 서버 검토 상태를 확인하세요.";
+  }finally{busy=false;if(current())controls();}
+ }
+ controls();
+ preview.onclick=()=>run("preview");apply.onclick=()=>run("register");undo.onclick=()=>run("retract");
+ return panel;
+}
 function mount(role){
  const target=handoff;handoff=null;
  owner=role==="owner";const g=++generation;root.hidden=!owner;root.replaceChildren();if(!owner)return;
  const publication=openCourtStatusPanel(g);root.append(publication.panel);void publication.refresh();
+ root.append(domainReviewPanel(g));
  const link=el("input");link.type="url";link.placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0";link.setAttribute("aria-label","2026 최종 스프레드시트 링크");
  const config=el("details"),cid=el("input");cid.type="text";cid.autocomplete="off";cid.setAttribute("aria-label","Google 웹 OAuth 클라이언트 ID");cid.placeholder="…apps.googleusercontent.com";
  let saved="";try{saved=localStorage.getItem(clientKey)||"";}catch{}
