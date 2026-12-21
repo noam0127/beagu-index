@@ -13,9 +13,18 @@ let serial=0,page=0,keyword='',activeCards=[],dataPromise=null,shownTier=0,retur
 let directoryPromise=null;
 const searchInFlight=new Map();
 const allowed=()=>document.documentElement.dataset.unifiedSchoolSearch!=='0';
+// Suggestions already ignore spacing and middle dots, so the confirmed
+// search must too: "동래 초등학교" showed a candidate but returned zero
+// rows because the raw spaced text was matched against spaceless names.
+// The typed text stays in the box and in return state; only the query
+// sent to the database, the public fallback and the protected frame is
+// compacted. LIKE wildcards in the query are escaped, never patterns:
+// "%" must not list every school.
+const compactQuery=q=>String(q||'').normalize('NFKC').replace(/[\s·・]/g,'');
+const likePattern=q=>'%'+compactQuery(q).replace(/[%_\\]/g,'\\$&')+'%';
 function clearSearch(){++serial;activeCards=[];cards.replaceChildren();clearFrame();pager.hidden=true;section.hidden=true;section.removeAttribute('aria-busy');if(retry)retry.hidden=true;status.textContent='';keyword='';}
 function clearFrame(){frame.hidden=true;frame.removeAttribute('src');frame.style.height='';}
-function protectedResults(q,explicit){++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;if(retry)retry.hidden=true;section.setAttribute('aria-busy','true');status.textContent='인증된 학교 자료를 불러오는 중…';const u=new URL('search-lv1.html',location.href);u.searchParams.set('q',q);u.searchParams.set('home_embed','1');if(explicit)u.searchParams.set('confirm','1');frame.hidden=false;frame.src=u.href;}
+function protectedResults(q,explicit){++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;if(retry)retry.hidden=true;section.setAttribute('aria-busy','true');status.textContent='인증된 학교 자료를 불러오는 중…';const u=new URL('search-lv1.html',location.href);u.searchParams.set('q',compactQuery(q));u.searchParams.set('home_embed','1');if(explicit)u.searchParams.set('confirm','1');frame.hidden=false;frame.src=u.href;}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||frame.hidden)return;const v=e.data;if(!v||typeof v!=='object')return;if(v.type==='beagu-home-search-size'&&Number.isFinite(v.height)){frame.style.height=Math.max(240,Math.min(100000,Math.ceil(v.height)))+'px';status.textContent='';section.removeAttribute('aria-busy');}else if(v.type==='beagu-home-search-unavailable'){clearFrame();shownTier=0;void search(true,false,true,false);}});
 const read=async path=>{const response=await fetch(path,{cache:'default'});if(!response.ok)throw Error('PUBLIC_DATA_UNAVAILABLE');return response.json();};
 function data(retry){if(!dataPromise)dataPromise=read('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(x=>BeaguPublic.buildIndex(x));return Promise.allSettled([dataPromise,window.BeaguHonorUI.readPublicHistory(retry).then(x=>x.schoolIdsByYear)]);}
@@ -27,7 +36,7 @@ window.addEventListener('beagu:level-state-updated',levelChanged);window.addEven
 function directory(){
  if(!directoryPromise)directoryPromise=(window.BeaguUnifiedDiscovery?window.BeaguUnifiedDiscovery.directory().then(d=>({rows:[...d.directory.values()].map(s=>[s.id,s.name,s.region,s.office,s.establishment])})):read('data/public-compare-school-directory-v1.json?v=20261122-directory1')).then(d=>{
   if(!Array.isArray(d.rows))throw Error('DIRECTORY_UNAVAILABLE');
-  return d.rows.filter(x=>Array.isArray(x)&&ID.test(x[0])&&typeof x[1]==='string').sort((a,b)=>a[1].localeCompare(b[1],'ko')||a[0].localeCompare(b[0])).map(row=>({row,needle:row[1].toLocaleLowerCase('ko')}));
+  return d.rows.filter(x=>Array.isArray(x)&&ID.test(x[0])&&typeof x[1]==='string').sort((a,b)=>a[1].localeCompare(b[1],'ko')||a[0].localeCompare(b[0])).map(row=>({row,needle:compactQuery(row[1]).toLocaleLowerCase('ko')}));
  }).catch(e=>{directoryPromise=null;throw e});
  return directoryPromise;
 }
@@ -46,9 +55,9 @@ function find(q,p,size){
 }
 async function findFresh(q,p,size){
  try{const client=typeof supabaseClient!=='undefined'?supabaseClient:null;if(!client)throw Error('OFFLINE');
- const {data:rows,count,error}=await client.from('schools').select('school_id,school_name,sido,sido_standard,support_office,address,establishment,status',{count:'exact'}).eq('status','운영').ilike('school_name','%'+q+'%').order('school_name',{ascending:true,nullsFirst:false}).order('school_id',{ascending:true}).range(p*size,(p+1)*size-1);
+ const {data:rows,count,error}=await client.from('schools').select('school_id,school_name,sido,sido_standard,support_office,address,establishment,status',{count:'exact'}).eq('status','운영').ilike('school_name',likePattern(q)).order('school_name',{ascending:true,nullsFirst:false}).order('school_id',{ascending:true}).range(p*size,(p+1)*size-1);
  if(error||!Array.isArray(rows)||!Number.isSafeInteger(count))throw Error('SEARCH_UNAVAILABLE');return {rows,total:count,fallback:false};}
- catch{const source=await directory();const needle=q.toLocaleLowerCase('ko');const all=source.filter(x=>x.needle.includes(needle));return {rows:all.slice(p*size,(p+1)*size).map(({row:[school_id,school_name,sido_standard,support_office,establishment]})=>({school_id,school_name,sido_standard,support_office,establishment})),total:all.length,fallback:true};}
+ catch{const source=await directory();const needle=compactQuery(q).toLocaleLowerCase('ko');const all=source.filter(x=>x.needle.includes(needle));return {rows:all.slice(p*size,(p+1)*size).map(({row:[school_id,school_name,sido_standard,support_office,establishment]})=>({school_id,school_name,sido_standard,support_office,establishment})),total:all.length,fallback:true};}
 }
 function render(list,index,records,failed){
  cards.replaceChildren();activeCards=[];
@@ -76,17 +85,27 @@ function updatePublicPanels(index,records,failed){
   card.querySelector('.beagu-survey-meta')?.remove();
  }
 }
-async function search(reset,explicit=false,forcePublic=false,retryPublicHistory=true){
+async function search(reset,explicit=false,forcePublic=false,retryPublicHistory=true,fromPager=false){
  if(!allowed()){clearSearch();return;}
  if(reset){PAGE_SIZE=pageSizeForViewport();page=0;keyword=input.value.trim().slice(0,80);}
  const gen=++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;clearFrame();shownTier=forcePublic?0:tier();
- if(!keyword){section.hidden=true;return;}
+ if(!compactQuery(keyword)){section.hidden=true;return;}
  section.hidden=false;if(shownTier>=1){protectedResults(keyword,explicit);return;}if(retry)retry.hidden=true;section.setAttribute('aria-busy','true');status.textContent='학교를 찾는 중…';
- try{const size=PAGE_SIZE;const result=await find(keyword,page,size);if(gen!==serial)return;const {rows,total,fallback}=result;status.textContent='검색 결과 '+total.toLocaleString('ko-KR')+'개'+(fallback?' · 공개 학교 목록 기준':'');if(!total){section.removeAttribute('aria-busy');status.textContent='검색 결과가 없습니다. 학교명 일부만 입력하거나 띄어쓰기를 바꿔 다시 검색해 보세요.';return;}
+ try{const size=PAGE_SIZE;const result=await find(keyword,page,size);if(gen!==serial)return;const {rows,total,fallback}=result;
+ // A restored page can fall outside the current result range (viewport
+ // page size changed, schools closed): land on the last page instead of
+ // an empty list with a pager claiming a page that does not exist.
+ if(total>0&&page>=Math.ceil(total/size)){page=Math.ceil(total/size)-1;return search(false,explicit,forcePublic,retryPublicHistory,fromPager);}
+ const pages0=Math.ceil(total/size);
+ status.textContent='검색 결과 '+total.toLocaleString('ko-KR')+'개'+(pages0>1?' · '+(page+1)+' / '+pages0+' 페이지':'')+(fallback?' · 공개 학교 목록 기준':'');if(!total){section.removeAttribute('aria-busy');status.textContent='검색 결과가 없습니다. 학교명 일부만 입력하거나 띄어쓰기를 바꿔 다시 검색해 보세요.';return;}
  if(explicit&&total===1&&rows.length===1&&ID.test(String(rows[0].school_id))){window.BeaguPersonalFeedHistory?.recordSchool(String(rows[0].school_id));if(!fallback)window.BeaguSearchTelemetry?.searchConfirmed(String(rows[0].school_id),0,'search');}
  const publicData=data(retryPublicHistory);
  render(rows,new Map(),null,false);
- const pages=Math.ceil(total/size);pager.hidden=pages<=1;prev.disabled=page===0;next.disabled=page+1>=pages;pageText.textContent=(page+1)+' / '+pages+' 페이지';prev.setAttribute('aria-label',page===0?'이전 페이지 없음':'이전 페이지 · '+page+' / '+pages+' 페이지로 이동');next.setAttribute('aria-label',page+1>=pages?'다음 페이지 없음':'다음 페이지 · '+(page+2)+' / '+pages+' 페이지로 이동');if(document.activeElement?.disabled)pageText.focus({preventScroll:true});section.removeAttribute('aria-busy');
+ const pages=Math.ceil(total/size);pager.hidden=pages<=1;prev.disabled=page===0;next.disabled=page+1>=pages;pageText.textContent=(page+1)+' / '+pages+' 페이지';prev.setAttribute('aria-label',page===0?'이전 페이지 없음':'이전 페이지 · '+page+' / '+pages+' 페이지로 이동');next.setAttribute('aria-label',page+1>=pages?'다음 페이지 없음':'다음 페이지 · '+(page+2)+' / '+pages+' 페이지로 이동');if(document.activeElement?.disabled||fromPager)pageText.focus({preventScroll:true});
+ // Pager sits below the cards; without this the new page renders above
+ // the viewport and the click looks like nothing happened.
+ if(fromPager)section.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ section.removeAttribute('aria-busy');
  const [pct,rec]=await publicData;if(gen!==serial)return;updatePublicPanels(pct.status==='fulfilled'?pct.value:new Map(),rec.status==='fulfilled'?rec.value:null,pct.status!=='fulfilled');
  }catch{if(gen===serial){section.removeAttribute('aria-busy');status.textContent='학교 검색에 실패했습니다. 연결을 확인한 뒤 다시 검색해 주세요.';cards.replaceChildren();pager.hidden=true;if(retry)retry.hidden=false;}}
 }
@@ -97,7 +116,7 @@ window.addEventListener('beagu:participation-logged-out',()=>{clearSearch();if(a
 window.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-level-session-v1'){clearSearch();if(allowed()&&input.value.trim())void search(true,false,true,false);}});
 window.addEventListener('pagehide',()=>{returnState=keyword?{q:keyword,page,scrollY:window.scrollY}:null;if(keyword)honorReturn?.remember();clearSearch();});
 window.addEventListener('pageshow',e=>{if(!e.persisted||!allowed())return;if(returnState?.q){const back=returnState;returnState=null;input.value=keyword=back.q;page=back.page;void search(false).then(()=>honorReturn?.restoreScroll(back));}else if(input.value.trim())void search(true,false,false,false);});
-prev.addEventListener('click',()=>{if(page>0){page--;void search(false);}});next.addEventListener('click',()=>{if(!next.disabled){page++;void search(false);}});retry?.addEventListener('click',()=>{if(keyword||input.value.trim()){if(!keyword)keyword=input.value.trim().slice(0,80);void search(false);}});
+prev.addEventListener('click',()=>{if(page>0){page--;void search(false,false,false,true,true);}});next.addEventListener('click',()=>{if(!next.disabled){page++;void search(false,false,false,true,true);}});retry?.addEventListener('click',()=>{if(keyword||input.value.trim()){if(!keyword)keyword=input.value.trim().slice(0,80);void search(false);}});
 honorReturn?.bind(()=>({surface:'home',mode:'school',q:keyword||input.value,page:keyword&&input.value.trim()===keyword?page:0}));
 const back=honorReturn?.consume('home');
 const initial=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);

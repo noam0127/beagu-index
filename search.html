@@ -261,7 +261,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   <script src="js/school-game-points-v1.js?v=111181-court1"></script>
   <link rel="stylesheet" href="styles/school-likes-v1.css?v=20261215-season-r1">
 <script src="js/school-likes-v1.js?v=20261215-season-r1"></script>
-<script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
+<script src="js/school-view-counts-v1.js?v=20261220-owner1"></script>
 <script>
   const searchInput = document.getElementById('searchInput');
   const homeSearchQuery=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);
@@ -505,7 +505,10 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 
   async function loadSchools(resetPage=true,explicitEnter=false,retryPublicHistory=true) {
     if(resetPage||!Number.isSafeInteger(page)||page<0||page>500)page=0;
-    const keyword=mode==='school' ? searchInput.value.trim() : '';
+    // Same compacting as home search: suggestions ignore spacing and
+    // middle dots, and school names have neither, so a spaced query must
+    // still match. Typed text stays in the box.
+    const keyword=mode==='school' ? searchInput.value.trim().normalize('NFKC').replace(/[\s·・]/g,'') : '';
     const region=mode==='region' ? regionSelect.value : '';
     const office=mode==='region' ? officeSelect.value : '';
     const token=++searchSerial;
@@ -529,7 +532,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
       const readPage=async requestedPage=>{
         // Build a fresh request for each range, including a corrected last page.
         let q=supabaseClient.from('schools').select('school_id,school_name,sido,sido_standard,support_office,address,establishment,status',{count:'exact'}).eq('status','운영');
-        if(keyword)q=q.ilike('school_name',`%${keyword.replace(/[%_\\]/g,'')}%`);
+        if(keyword)q=q.ilike('school_name',`%${keyword.replace(/[%_\\]/g,'\\$&')}%`);
         if(region)q=q.eq('sido_standard',region);
         if(office)q=q.eq('support_office',office);
         const from=requestedPage*PAGE_SIZE;
@@ -720,10 +723,10 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     }
   })();
 </script>
-<script src="js/visit-stats.js?v=visitref20261208"></script>
+<script src="js/visit-stats.js?v=20261220-owner1"></script>
 <script src="js/personal-discovery-v1.js?v=20261210-feed3"></script>
 <script src="js/beagu-recent-views-v1.js?v=20261213-r2"></script>
-<script src="js/search-telemetry-v1.js?v=20261210-feed1"></script>
+<script src="js/search-telemetry-v1.js?v=20261220-owner1"></script>
 <script>(()=>{const ref=new URLSearchParams(location.search).get('ref');if(/^(?:[a-f0-9]{64}|[A-Za-z0-9_-]{8})$/.test(ref||''))document.getElementById('lightTouchSurveyLink').href='survey.html?ref='+encodeURIComponent(ref);})();</script>
 
 <script defer src="js/beagu-ranking-snapshot-v12302.js?v=20261209-kst-daily"></script>
