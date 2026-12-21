@@ -187,7 +187,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <section id="schoolPanel" role="tabpanel" aria-labelledby="schoolTab" hidden>
   <h2 class="beagu-search-card-title">학교별 찾기</h2>
   <label class="field-label" for="searchInput">학교명 검색</label>
-  <div class="beagu-school-input-wrap"><input id="searchInput" class="search-box" type="search" placeholder="예: 개원초, 서울개원초등학교" autocomplete="off"></div>
+  <div class="beagu-school-input-wrap"><input id="searchInput" class="search-box" type="search" placeholder="예: 개원초, 서울개원초등학교" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
   
 
 </section>
@@ -223,7 +223,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   
 
 <section id="beaguRegionPersonalFeed" class="beagu-region-feed" aria-labelledby="beaguRegionFeedTitle" hidden>
-  <div class="region-search-hero"><div class="region-search-wordmark" aria-hidden="true">BAEGU<span>INDEX</span></div><form class="region-feed-search" data-region-search-form role="search" aria-label="지역검색"><label for="beaguRegionQuery">지역검색</label><div class="region-search-row"><input id="beaguRegionQuery" data-region-query type="search" autocomplete="off" enterkeyhint="search" placeholder="지역명을 입력하세요" aria-describedby="beaguRegionQueryExamples" role="combobox" aria-autocomplete="list" aria-controls="beaguRegionSuggestions" aria-expanded="false"><button type="submit">검색</button></div><div id="beaguRegionSuggestions" class="region-query-suggestions" data-region-suggestions role="listbox" aria-label="지역 검색 후보" hidden></div><small id="beaguRegionQueryExamples">예: 강릉, 부산 동래, 강원 전체, 대한민국</small></form></div>
+  <div class="region-search-hero"><div class="region-search-wordmark" aria-hidden="true">BAEGU<span>INDEX</span></div><form class="region-feed-search" data-region-search-form role="search" aria-label="지역검색"><label for="beaguRegionQuery">지역검색</label><div class="region-search-row"><input id="beaguRegionQuery" data-region-query type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="지역명을 입력하세요" aria-describedby="beaguRegionQueryExamples" role="combobox" aria-autocomplete="list" aria-controls="beaguRegionSuggestions" aria-expanded="false"><button type="submit">검색</button></div><div id="beaguRegionSuggestions" class="region-query-suggestions" data-region-suggestions role="listbox" aria-label="지역 검색 후보" hidden></div><small id="beaguRegionQueryExamples">예: 강릉, 부산 동래, 강원 전체, 대한민국</small></form></div>
   <header class="region-feed-header"><h2 id="beaguRegionFeedTitle">나에게 다가오는 지역</h2><details class="region-feed-settings"><summary>추천 설정</summary><p>최근 30일의 이 브라우저 탐색 기록을 사용합니다. 공용 기기에서는 개인화를 중지하거나 기록을 삭제할 수 있어요.</p><p data-region-feed-disclaimer>지역 추천은 최근 탐색 기록과 공개 자료에 기반한 참고 정보이며, 지역별 교직문화의 우열을 뜻하지 않습니다.</p><button type="button" data-region-feed-pause>개인화 중지</button><button type="button" data-region-feed-clear>추천 기록 삭제</button><button class="region-feed-legacy" type="button" data-region-legacy>기타 지역 · 재외한국학교</button></details></header>
   <div class="region-feed-filters" role="group" aria-label="지역 단위" data-region-feed-filters></div>
   <div class="region-feed-grid" data-region-feed-grid></div><p class="region-feed-status" data-region-feed-status role="status" aria-live="polite"></p><button type="button" class="region-feed-more" data-region-feed-more hidden>더 많은 지역 둘러보기</button><div data-region-feed-sentinel aria-hidden="true"></div>
@@ -252,7 +252,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
 <script src="js/beagu-game-medal-placement-v12304.js?v=20261216-together-r4"></script>
 <script src="js/beagu-game-rank-ui-v12304.js?v=12312-r6"></script>
 <script src="js/beagu-first-participation-v1.js?v=20261215-season-r1"></script>
-<script src="js/beagu-school-subscription-v1.js?v=subscriptions-20261216-r1"></script>
+<script src="js/beagu-school-subscription-v1.js?v=20261220-impact-r1"></script>
 <script src="js/school-search-card-v1.js?v=20261220-quickwins-r1"></script>
   <link rel="stylesheet" href="styles/public-metric-compare-v1.css?v=20261216-together-r1">
 <script src="js/public-metric-drilldown-v1.js?v=596-address-only-20261211"></script>
@@ -291,6 +291,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   let mode = homeSearchQuery ? 'school' : 'region';
   schoolPanel.hidden=mode!=='school';regionPanel.hidden=mode!=='region';results.dataset.searchMode=mode;schoolTab.setAttribute('aria-selected',String(mode==='school'));regionTab.setAttribute('aria-selected',String(mode==='region'));
   let page = 0;
+  let pagerScrollPending=false;
   let searchTimer = null;
   let searchSerial = 0;
 
@@ -471,6 +472,12 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     pageInfo.textContent=`${page+1} / ${pages} 페이지`;
     prevPage.disabled=page===0;
     nextPage.disabled=page+1>=pages;
+    prevPage.setAttribute('aria-label',page===0?'이전 페이지 없음':`이전 페이지 · ${page} / ${pages} 페이지로 이동`);
+    nextPage.setAttribute('aria-label',page+1>=pages?'다음 페이지 없음':`다음 페이지 · ${page+2} / ${pages} 페이지로 이동`);
+    // Pager sits below the cards; after a pager click the new page
+    // would otherwise render above the viewport. Scroll only on the
+    // successful render that follows a pager click, never on restore.
+    if(pagerScrollPending){pagerScrollPending=false;resultCount.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
     if (!schools.length) {
       window.BeaguRegionExplore.empty(results,mode,()=>{officeSelect.value='';void loadSchools(true);});
       return;
@@ -504,7 +511,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
   }
 
   async function loadSchools(resetPage=true,explicitEnter=false,retryPublicHistory=true) {
-    if(resetPage||!Number.isSafeInteger(page)||page<0||page>500)page=0;
+    if(resetPage||!Number.isSafeInteger(page)||page<0||page>500){page=0;pagerScrollPending=false;}
     // Same compacting as home search: suggestions ignore spacing and
     // middle dots, and school names have neither, so a spaced query must
     // still match. Typed text stays in the box.
@@ -579,6 +586,7 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
         renderSchools(list,count||0);
       })().catch(error=>console.warn('검색 카드 보조 자료 업데이트 실패',error));
     } catch (error) {
+      pagerScrollPending=false;
       if (token!==searchSerial) return;
       console.error('학교 검색 오류:',error);
       resultCount.textContent='';pager.hidden=true;
@@ -620,8 +628,8 @@ body.beagu-page-search .beagu-public-sort-help a:focus-visible{
     if(event.key!=='Enter'||event.isComposing||!searchInput.value.trim())return;
     event.preventDefault();clearTimeout(searchTimer);void loadSchools(true,true);
   });
-  prevPage.addEventListener('click',()=>{if(!pager.hidden&&!prevPage.disabled&&page>0){page-=1;void loadSchools(false);}});
-  nextPage.addEventListener('click',()=>{if(pager.hidden||nextPage.disabled)return;page+=1;void loadSchools(false);});
+  prevPage.addEventListener('click',()=>{if(!pager.hidden&&!prevPage.disabled&&page>0){page-=1;pagerScrollPending=true;void loadSchools(false);}});
+  nextPage.addEventListener('click',()=>{if(pager.hidden||nextPage.disabled)return;page+=1;pagerScrollPending=true;void loadSchools(false);});
   const honorReturn=window.BeaguHonorReturn;
   honorReturn?.bind(()=>({surface:'search',mode,q:searchInput.value,region:regionSelect.value,office:officeSelect.value,sort:publicSort.value,direction:sortDirection,page}));
   const back=honorReturn?.consume('search');

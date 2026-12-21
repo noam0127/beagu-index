@@ -85,7 +85,7 @@ async function checkHomeServiceMenu(page,width){
   const drawer=page.locator('#beaguPocketDrawer');
   await nav.waitFor({state:'hidden'});await drawer.waitFor({state:'hidden'});await toggle.click();await drawer.waitFor({state:'visible'});
   strictAssert.equal(await toggle.getAttribute('aria-expanded'),'true');strictAssert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
-  strictAssert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),homeServiceRoutes);
+  strictAssert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.filter(a=>!a.closest('.beagu-subscription-section')).map(a=>a.getAttribute('href'))),homeServiceRoutes);
   strictAssert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'나의 기록');
   strictAssert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
   strictAssert.equal(await drawer.locator('nav a svg').count(),homeServiceRoutes.length);
@@ -321,9 +321,9 @@ const server=http.createServer((req,res)=>{
    assert.ok(brandBounds.left>=-1&&brandBounds.right<=width+1&&Math.round(brandBounds.height*100)/100>=44&&brandBounds.textLeft>=brandBounds.left-1&&brandBounds.textRight<=brandBounds.right+1,file+' readable wordmark '+JSON.stringify(brandBounds));
    const desktopMenu=!robot&&width>768;
    if(desktopMenu){
-    assert.deepEqual(await nav.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),homeServiceRoutes,file+' desktop routes');
-    assert.deepEqual(await nav.locator('a').allTextContents(),homeServiceLabels,file+' desktop labels');
-    assert.ok(await nav.locator('a').evaluateAll(as=>as.every(a=>a.getAttribute('aria-label')?.trim()&&a.title)),file+' service icon labels');
+    assert.deepEqual(await nav.locator('a:not(.beagu-subscription-section a)').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),homeServiceRoutes,file+' desktop routes');
+    assert.deepEqual(await nav.locator('a:not(.beagu-subscription-section a)').allTextContents(),homeServiceLabels,file+' desktop labels');
+    assert.ok(await nav.locator('a:not(.beagu-subscription-section a)').evaluateAll(as=>as.every(a=>a.getAttribute('aria-label')?.trim()&&a.title)),file+' service icon labels');
    }else if(singleMenu){
     assert.deepEqual(await nav.locator('.beagu-home-service-link').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[...homeServiceRoutes,'search.html','faq.html','about.html','ai-guide.html','methodology.html','release-policy.html','guide.html',links[9]],'home services retain all prior destinations');
     assert.ok(await nav.locator('.beagu-home-service-link').evaluateAll(as=>as.every(a=>a.getAttribute('aria-label')?.trim()&&a.title)),'every service icon has an accessible label');

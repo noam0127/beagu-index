@@ -115,7 +115,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
         await page.locator('[data-my-tab="subscribed"]').click();
         await page.locator('[data-subscribed-empty-title]')
           .getByText('구독 학교는 개인 회원만 볼 수 있어요.').waitFor();
-        assert.match(await page.locator('[data-subscribed-empty-message]').innerText(), /공통비밀번호나 Lv\.0/);
+        assert.match(await page.locator('[data-subscribed-empty-message]').innerText(), /공통참여코드나 Lv\.0/);
         assert.equal(await page.locator('[data-subscribed-list] .beagu-feed-card').count(), 0,
           'signed-out visitor sees guidance, never a subscription list');
         // Device-local liked ids (stored from this candidate on) render as feed cards.

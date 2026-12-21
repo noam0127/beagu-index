@@ -15,8 +15,13 @@ async function checkSubscriptionMenu(page, section) {
     assert.ok(await button.isVisible());
     assert.equal(await section.locator('p,a').count(), 0);
   } else {
-    assert.equal(await section.locator('p').innerText(), '구독은 Lv.1 이상 개인 참여코드로 로그인한 회원만 이용할 수 있어요. 공통비밀번호나 Lv.0 코드로는 구독할 수 없으니, 개인 참여코드로 다시 로그인해 주세요.');
-    assert.equal(await section.locator('button,a').count(), 0);
+    assert.equal(await section.locator('p').innerText(), '구독은 Lv.1 이상 개인참여코드로 로그인한 회원만 이용할 수 있어요. 공통참여코드나 Lv.0 코드로는 구독할 수 없으니, 개인참여코드로 다시 로그인해 주세요.');
+    // v2.01.17 quickwins: locked/idle subscription state links to the level guide.
+    assert.equal(await section.locator('button').count(), 0);
+    const guide = section.locator('a');
+    assert.equal(await guide.count(), 1);
+    assert.equal(await guide.innerText(), '레벨 안내 보기');
+    assert.equal(await guide.getAttribute('href'), 'levels.html');
   }
 }
 async function checkDesktopMenu(page) {
@@ -29,7 +34,8 @@ async function checkDesktopMenu(page) {
   const target = await toggle.boundingBox();
   assert.ok(target.x >= 0 && target.width >= 44 && target.height >= 44, file + ' sidebar toggle target');
   assert.equal(await toggle.locator('svg:visible').count(), 1);
-  assert.equal(await nav.locator('a').count(), routes.length);
+  // v2.01.17: the subscription section may add its level-guide link inside nav.
+  assert.equal(await nav.locator('a').evaluateAll(as => as.filter(a => !a.closest('.beagu-subscription-section')).length), routes.length);
   assert.equal(await nav.locator('summary:visible, #beaguUnifiedSettings:visible').count(), 0);
   const links = nav.locator(':scope > a[data-home-service]:visible');
   assert.deepEqual(await links.evaluateAll(as => as.map(a => a.getAttribute('href'))), routes, file);

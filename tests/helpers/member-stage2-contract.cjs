@@ -67,7 +67,7 @@ function beforeUnified(read){
 }
 function beforeAuthCache(path,html){
  if(['index.html','search.html','search-lv1.html','school-report.html'].includes(path)){
-  const tag=['<script src="js/beagu-school-subscription-v1.js?v=subscriptions-20261216-r1"></script>\n','<script src="js/beagu-school-subscription-v1.js?v=20261216-home-fixes-r1"></script>\n','<script src="js/beagu-school-subscription-v1.js?v=20261216-subscription-signal-r1"></script>\n'].find(x=>html.includes(x));
+  const tag=['<script src="js/beagu-school-subscription-v1.js?v=subscriptions-20261216-r1"></script>\n','<script src="js/beagu-school-subscription-v1.js?v=20261216-home-fixes-r1"></script>\n','<script src="js/beagu-school-subscription-v1.js?v=20261216-subscription-signal-r1"></script>\n','<script src="js/beagu-school-subscription-v1.js?v=20261220-impact-r1"></script>\n'].find(x=>html.includes(x));
   assert.ok(tag,path+' reviewed subscription loader');
   assert.equal(html.split(tag).length,2,path+' reviewed subscription loader');
   // v2.00.55 quickwins bumped only the school-search-card cache key on

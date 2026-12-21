@@ -18,7 +18,7 @@ async function checkSingleMenuDrawer(page,width){
  await toggle.click();await drawer.waitFor({state:'visible'});
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
  assert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
- assert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),['school-qa.html', 'index.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'recent-schools.html', 'challenge.html']);
+ assert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.filter(a=>!a.closest('.beagu-subscription-section')).map(a=>a.getAttribute('href'))),['school-qa.html', 'index.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'recent-schools.html', 'challenge.html']);
  assert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'나의 기록');
  assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
  assert.equal(await drawer.locator('nav a svg').count(),9);
@@ -234,7 +234,7 @@ async function checkSingleMenuDrawer(page,width){
       const nav=page.locator('#beagu-primary-nav');
       if(singleMenu&&width>=769){
        const {routes}=require('../tests/helpers/desktop-menu-contract.cjs');
-       assert.deepEqual(await nav.locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),routes);
+       assert.deepEqual(await nav.locator('a').evaluateAll(as=>as.filter(a=>!a.closest('.beagu-subscription-section')).map(a=>a.getAttribute('href'))),routes);
       }else for(const href of ['search.html','statistics.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);
       if(singleMenu){
        assert.equal(await page.locator('.beagu-home-report-link,main a[href="culture-reports.html"],#beaguRecentViews').count(),0);

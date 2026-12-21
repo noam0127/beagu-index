@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="styles/beagu-first-participation-v1.css?v=20261215-season-r1">
 </head>
 <body class="beagu-ui-page beagu-page-recent recent-page">
+<a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a><style>.beagu-skip-link{position:fixed;top:-70px;left:14px;z-index:2147483600;display:inline-block;padding:12px 17px;background:#102b50;color:#fff;border-radius:12px;text-decoration:none;font-size:14px;font-weight:800}.beagu-skip-link:focus{top:14px}</style>
   <header class="beagu-unified-header">
     <div class="beagu-unified-inner">
       <a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a>
@@ -59,7 +60,7 @@
           <label for="recentQuery">기록 검색</label>
           <div class="recent-search-field">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
-            <input id="recentQuery" data-recent-query type="search" maxlength="80" autocomplete="off" placeholder="학교 또는 지역명" aria-describedby="recentStorageNote">
+            <input id="recentQuery" data-recent-query type="search" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="학교 또는 지역명" aria-describedby="recentStorageNote">
           </div>
         </div>
         <div class="recent-controls" aria-label="최근 본 기록 관리">
@@ -97,6 +98,7 @@
           <h3 data-recent-empty-title>아직 본 학교와 지역이 없습니다.</h3>
           <p data-recent-empty-message>관심 있는 학교나 지역을 둘러보면 여기에 모아 볼 수 있어요.</p>
           <a class="recent-explore" data-recent-empty-link href="index.html">홈에서 학교 찾기 <span aria-hidden="true">→</span></a>
+          <button type="button" class="recent-explore" data-recent-assets-retry hidden>다시 불러오기</button>
         </div>
         <div data-recent-list class="my-records-grid"></div>
       </section>
@@ -110,6 +112,7 @@
           <h3 data-liked-empty-title>아직 좋아요한 학교가 없습니다.</h3>
           <p data-liked-empty-message>학교 카드의 하트를 누르면 이 기기에 저장돼 여기에 표시돼요. 하트는 Lv.1부터 이용할 수 있어요.</p>
           <a class="recent-explore" data-liked-empty-link href="index.html">홈에서 학교 찾기 <span aria-hidden="true">→</span></a>
+          <button type="button" class="recent-explore" data-liked-assets-retry hidden>다시 불러오기</button>
         </div>
         <div data-liked-list class="my-records-grid"></div>
       </section>
@@ -122,7 +125,9 @@
         <div data-subscribed-empty class="recent-empty" hidden>
           <h3 data-subscribed-empty-title>구독 학교를 확인하고 있어요.</h3>
           <p data-subscribed-empty-message>구독 확인 중…</p>
+          <a class="recent-explore" data-subscribed-empty-link href="index.html" hidden>홈에서 학교 찾기 <span aria-hidden="true">→</span></a>
           <button type="button" class="recent-explore" data-subscribed-retry hidden>다시 불러오기</button>
+          <button type="button" class="recent-explore" data-subscribed-assets-retry hidden>다시 불러오기</button>
         </div>
         <div data-subscribed-list class="my-records-grid"></div>
       </section>
@@ -141,12 +146,12 @@
   <script defer src="js/beagu-first-participation-v1.js?v=20261215-season-r1"></script>
   <script defer src="js/beagu-region-honor-v1.js?v=20261215-season-r1"></script>
   <script src="js/public-school-basics-2026-v1.js?v=20261214-home-integration-r1"></script>
-  <script src="js/beagu-school-subscription-v1.js?v=20261216-subscription-signal-r1"></script>
+  <script src="js/beagu-school-subscription-v1.js?v=20261220-impact-r1"></script>
   <script src="js/school-likes-v1.js?v=20261216-discovery-plus-r1"></script>
   <script src="js/school-view-counts-v1.js?v=20261220-owner1"></script>
   <script src="js/school-game-points-v1.js?v=111181-court1"></script>
   <script src="js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1"></script>
   <script src="js/beagu-home-feed-card-v1.js?v=20261215-uniform-r1"></script>
-  <script defer src="js/beagu-recent-views-ui-v1.js?v=20261219-my-records-r1"></script>
+  <script defer src="js/beagu-recent-views-ui-v1.js?v=20261220-impact-r1"></script>
 </body>
 </html>

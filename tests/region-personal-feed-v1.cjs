@@ -145,7 +145,7 @@ check(!railSource.includes('renderDetail(r)')&&!railSource.includes('replaceChil
 check(ui.includes('regionFeedDetail:true')&&!ui.includes('onSelected:()=>root.requestAnimationFrame'),'detail office loading cannot schedule a late header scroll');
 check(read('search.html').includes("!event.detail?.regionFeedDetail)results.scrollIntoView"),'legacy public ranking scroll retained, detail scroll suppressed');
 check(read('js/level-search.js').includes("if(!regionFeedDetail)$('results').scrollIntoView")&&read('js/level-search.js').includes('event.detail?.regionFeedDetail===true'),'authenticated ranking scroll retained, detail scroll suppressed');
-check(read('search-lv1.html').includes('js/level-search.js?v=20261215-uniform-r1'),'authenticated national-sort script cache updated');
+check(read('search-lv1.html').includes('js/level-search.js?v=20261220-pagekeep-r1'),'authenticated national-sort script cache updated');
 console.log('PASS in-place region tabs and scroll contracts: '+n+' total assertions');
 
 check(ui.includes("if(route()&&visible())setView('loading');"),'detail invalidation hides external result list synchronously');

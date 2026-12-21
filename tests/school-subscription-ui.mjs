@@ -21,7 +21,10 @@ await tick();
 assert.equal(calls.filter(x=>x==='school_subscription_list').length,1);
 assert.equal(button.attrs['aria-pressed'],'false');
 assert.deepEqual([...win.BeaguSchoolSubscription.ids()],[],'empty personal list yields no signal ids');
-assert.deepEqual(subEvents.at(-1),[],'list load emits current ids');
+// Empty-to-empty is suppressed by the shipped v2.00.34 signal deduplication.
+assert.equal(subEvents.length,0,'initial empty list does not trigger duplicate feed rendering');
+assert.equal(sidebar.children[1].href,'index.html');
+assert.equal(sidebar.children[1].textContent,'학교 찾기');
 assert.equal(await win.BeaguSchoolSubscription.toggle(fixture.id),'학교를 구독했어요.');
 assert.equal(button.attrs['aria-pressed'],'true');
 assert.equal(sidebar.children[0].children[0].children[0].textContent,fixture.name);
@@ -42,14 +45,18 @@ store.delete(key);win.dispatchEvent(new Event('beagu:participation-logged-out'))
 assert.deepEqual([...win.BeaguSchoolSubscription.ids()],[],'signed-out state yields no signal ids');
 assert.deepEqual(subEvents.at(-1),[],'logout reset emits empty ids');
 assert.equal(button.attrs['aria-pressed'],'false');
-assert.match(sidebar.children[0].textContent,/개인 참여코드/);
+assert.match(sidebar.children[0].textContent,/개인참여코드/);
+assert.equal(sidebar.children[1].href,'levels.html');
+assert.equal(sidebar.children[1].textContent,'레벨 안내 보기');
 // My-records entry point: load()/state() expose no ids for locked accounts
 // (common password / Lv.0), and the list is still never persisted.
 store.set(key,'c'.repeat(64));win.dispatchEvent(new Event('beagu:level-state-change'));
 await win.BeaguSchoolSubscription.load();await tick();
 assert.equal(win.BeaguSchoolSubscription.state(),'locked');
 assert.deepEqual([...win.BeaguSchoolSubscription.ids()],[],'locked account yields no ids');
-assert.match(sidebar.children[0].textContent,/개인 참여코드/);
+assert.match(sidebar.children[0].textContent,/개인참여코드/);
+assert.equal(sidebar.children[1].href,'levels.html');
+assert.equal(sidebar.children[1].textContent,'레벨 안내 보기');
 assert.ok(![...store.values()].some(v=>String(v).includes(fixture.id)),'locked list never persisted');
 store.set(key,token);await win.BeaguSchoolSubscription.load(true);await tick();
 assert.equal(win.BeaguSchoolSubscription.state(),'ok','personal account reloads via load()');
