@@ -40,16 +40,23 @@ function beforeSubscriptions(s){
  }
  return s;
 }
+// Extend the #857 chain with three mandatory R4 pins; retain all #857 and #855 pins.
+function verifyChain(read){
+ const entry='supabase/functions/beagu-level-api/index.ts';
+ const r4=require('./domain26-member-source.cjs').verify(read);
+ for(const [p,h] of subscriptionFiles)assert.equal(createHash('sha256').update((p===entry?r4.prior:read(p)).replace(/\r\n/g,'\n')).digest('hex'),h,p+' reviewed subscription source');
+ for(const [p,h] of sources)assert.equal(createHash('sha256').update((p===entry?beforeSubscriptions(r4.prior):read(p)).replace(/\r\n/g,'\n')).digest('hex'),h,p+' exact reviewed stage-2 source');
+ return r4;
+}
 function approved(read){
- for(const [p,h] of subscriptionFiles)assert.equal(createHash('sha256').update(read(p).replace(/\r\n/g,'\n')).digest('hex'),h,p+' reviewed subscription source');
- for(const [p,h] of sources)assert.equal(createHash('sha256').update((p==='supabase/functions/beagu-level-api/index.ts'?beforeSubscriptions(read(p)):read(p)).replace(/\r\n/g,'\n')).digest('hex'),h,p+' exact reviewed stage-2 source');
- return new Set([...sources.keys(),...subscriptionFiles.keys()]);
+ const r4=verifyChain(read);
+ return new Set([...sources.keys(),...subscriptionFiles.keys(),...r4.paths]);
 }
 function beforeUnified(read){
- approved(read);
+ const r4=verifyChain(read);
  const entry='supabase/functions/beagu-level-api/index.ts';
  const before=execFileSync('git',['show','e1db5e479ce636942db922b931979eaaed5370aa:'+entry],{encoding:'utf8',maxBuffer:4*1024*1024});
- let current=beforeSubscriptions(read(entry)).replace(/\r\n/g,'\n');
+ let current=beforeSubscriptions(r4.prior).replace(/\r\n/g,'\n');
  for(const added of ["import {createParticipationAuth} from '../_shared/participation-auth-v2.mjs';\n",'// Lv3 personal codes are exercised only by isolated tests, never enabled here.\nconst participationAuth=createParticipationAuth({admin,allowLevel3:false});\n']){
   assert.equal(current.split(added).length,2);current=current.replace(added,'');
  }
