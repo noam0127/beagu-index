@@ -15,7 +15,7 @@ async function checkSubscriptionMenu(page, section) {
     assert.ok(await button.isVisible());
     assert.equal(await section.locator('p,a').count(), 0);
   } else {
-    assert.equal(await section.locator('p').innerText(), '구독은 Lv.1 이상 개인 참여코드로 로그인한 회원만 이용할 수 있어요. 공통비밀번호나 Lv.0 코드로는 구독할 수 없으니, 개인 참여코드로 다시 로그인해 주세요.');
+    assert.equal(await section.locator('p').innerText(), '구독은 Lv.1 이상 개인참여코드로 로그인한 회원만 이용할 수 있어요. 공통참여코드나 Lv.0 코드로는 구독할 수 없으니, 개인참여코드로 다시 로그인해 주세요.');
     assert.equal(await section.locator('button,a').count(), 0);
   }
 }
