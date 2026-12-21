@@ -202,6 +202,7 @@
       background: #fff; border: 1px solid #dbe3ff;
       box-shadow: 0 2px 6px rgba(48, 66, 160, .10);
     }
+    .beagu-home-chat-beta .chat-emoji-glyph { display: inline-block; line-height: 1; transform: translateX(var(--chat-emoji-dx, 0px)); }
     .beagu-home-chat-beta .chat-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
     .beagu-home-chat-beta .chat-title { font-size: 17px; font-weight: 850; letter-spacing: -.03em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .beagu-home-chat-beta .chat-beta {
@@ -448,13 +449,29 @@ body.beagu-page-home .beagu-knowledge-v11401>p{font-size:1rem;line-height:1.8;ma
 </main>
     <section class="beagu-home-chat-beta" aria-labelledby="homeChatBetaTitle">
       <a href="school-qa.html">
-        <span class="chat-emoji" aria-hidden="true">💬</span>
+        <span class="chat-emoji" aria-hidden="true"><span class="chat-emoji-glyph">💬</span></span>
         <span class="chat-copy">
           <strong class="chat-title" id="homeChatBetaTitle">기본채팅 <span class="chat-beta">beta</span></strong>
           <span class="chat-desc">학교에 대해 궁금한 걸 자연어로 물어보세요. AI가 질문을 해석하고 숫자는 서버가 계산합니다.</span>
         </span>
         <span class="chat-arrow" aria-hidden="true">→</span>
       </a>
+      <script>
+      (function(){
+        var g=document.querySelector('.beagu-home-chat-beta .chat-emoji-glyph');
+        if(!g||!document.createRange)return;
+        try{
+          var cs=getComputedStyle(g),c=document.createElement('canvas').getContext('2d'),fs=parseFloat(cs.fontSize);
+          c.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+          var m=c.measureText(g.textContent);
+          if(typeof m.actualBoundingBoxRight!=='number'||!isFinite(m.actualBoundingBoxRight)||!(m.width>fs*0.8))return;
+          var left=-m.actualBoundingBoxLeft,right=m.actualBoundingBoxRight;
+          if(!(right>left))return;
+          var dx=(m.width-(left+right))/2;
+          if(Math.abs(dx)>=0.5)g.style.setProperty('--chat-emoji-dx',dx.toFixed(1)+'px');
+        }catch(e){}
+      })();
+      </script>
     </section>
 
 
