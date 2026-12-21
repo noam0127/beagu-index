@@ -303,3 +303,129 @@ test("CORS는 apikey와 X-Beagu-Session 헤더를 허용한다", () => {
     /"Access-Control-Allow-Headers": "authorization, content-type, apikey, x-beagu-session"/,
   );
 });
+
+/* ------------------------------------------------------------------ *
+ * 개별 학교 질문 — school_item(설문 문항, Lv.1+) · school_info(공개 기본정보, 전 레벨)
+ * ------------------------------------------------------------------ */
+
+test("개별 학교 질문은 규칙 질의로 처리되고 연도·문항 확정 전에 분기된다", () => {
+  assert.match(src, /if \(query\.intent === "school_item" \|\| query\.intent === "school_info"\) \{/);
+  const routeAt = src.indexOf('if (query.intent === "school_item" || query.intent === "school_info")');
+  const ruleAt = src.indexOf("const rule = matchRuleQuery(question");
+  const yearAt = src.indexOf("// 6) 연도·문항 확정");
+  assert.ok(ruleAt > 0 && routeAt > ruleAt && yearAt > routeAt);
+  // 각 의도는 answerSchoolQuery 하나로 모이고, 그 안에서 레벨·연도·학교 조회를 가른다
+  assert.match(src, /return await answerSchoolQuery\(\{/);
+  assert.match(src, /const isItem = query\.intent === "school_item";/);
+  // 선언된 school_item·school_info는 core의 SCHOOL_INTENTS와 같다
+  assert.match(coreSource, /export const SCHOOL_INTENTS = Object\.freeze\(\["school_item", "school_info"\]\)/);
+});
+
+test("school_item은 Lv.1 미만을 학교 조회 전에 닫고(200 level_locked) 아무것도 흘리지 않는다", () => {
+  const gateAt = src.indexOf("if (isItem && userLevel < 1)");
+  const lookupAt = src.indexOf("await findSchools(query.schoolQuery");
+  assert.ok(gateAt > 0 && lookupAt > gateAt);
+  // 게이트 구간에는 학교 명부 조회·집계 RPC가 없다 (존재·자료 유무 비공개)
+  const gateBlock = src.slice(gateAt, lookupAt);
+  assert.ok(!gateBlock.includes("findSchools") && !gateBlock.includes("qa_public_school_rows"));
+  assert.match(gateBlock, /status: "level_locked"/);
+  assert.match(gateBlock, /required_level: 1/);
+  assert.match(gateBlock, /outcome: "level_locked"/);
+  assert.match(gateBlock, /return jsonResponse\(200, \{/);
+  assert.match(
+    src,
+    /SCHOOL_ITEM_LEVEL_MESSAGE =\s*"개별 학교의 상세 조사 결과는 Lv\.1\(참여코드 인증\) 이상 회원만 볼 수 있습니다\."/,
+  );
+});
+
+test("학교 조회는 public.schools 공개 기본 컬럼만 읽고 운영·초등학교만 찾는다", () => {
+  assert.match(coreSource, /export const SCHOOL_PUBLIC_COLUMNS =\s*"school_id,school_name,sido_standard,support_office,education_office,address,establishment"/);
+  assert.match(coreSource, /export const SCHOOL_LOOKUP_FILTERS = Object\.freeze\(\{ status: "운영", schoolKind: "초등학교" \}\)/);
+  const fnAt = src.indexOf("async function findSchools(");
+  assert.ok(fnAt > 0);
+  const block = src.slice(fnAt, src.indexOf("type UsageFields"));
+  assert.match(block, /params\.set\("select", SCHOOL_PUBLIC_COLUMNS\)/);
+  assert.match(block, /params\.set\("status", `eq\.\$\{SCHOOL_LOOKUP_FILTERS\.status\}`\)/);
+  assert.match(block, /params\.set\("school_kind", `eq\.\$\{SCHOOL_LOOKUP_FILTERS\.schoolKind\}`\)/);
+  assert.match(block, /params\.set\("school_name", `ilike\.\*\$\{schoolQuery\}\*`\)/);
+  assert.match(block, /sidoStandardFromName\(sidoName\)/);
+  assert.match(block, /params\.set\("sido_standard", `eq\.\$\{sidoStandard\}`\)/);
+  assert.match(block, /params\.set\("address", `ilike\.\*\$\{sigungu\}\*`\)/);
+  assert.match(block, /params\.set\("limit", "10"\)/);
+  assert.match(block, /serviceGetChecked<SchoolPublicRow\[]>\(`schools\?\$\{params\.toString\(\)\}`\)/);
+  assert.match(block, /if \(!isValidSchoolQuery\(schoolQuery\)\) return \{ kind: "none" \};/);
+  // 공개 기본정보 외의 컬럼(응답·개인정보)은 select에 넣지 않는다
+  for (const banned of ["responses", "password", "token", "email"]) {
+    assert.ok(!coreSource.slice(coreSource.indexOf("SCHOOL_PUBLIC_COLUMNS"), coreSource.indexOf("SCHOOL_LOOKUP_FILTERS")).includes(banned), banned);
+  }
+});
+
+test("school_item은 그 학교 행의 공개 승인 대표값만 읽고 없으면 없다고 말한다", () => {
+  assert.match(src, /qa_public_school_rows/);
+  const hAt = src.indexOf("async function answerSchoolQuery(");
+  const block = src.slice(hAt);
+  assert.match(block, /p_year: year,/);
+  assert.match(block, /p_sido: school\.sido_standard,/);
+  assert.match(block, /p_sigungu: null,/);
+  assert.match(block, /p_item_id: yearItem\.id,/);
+  // RPC에는 레벨을 넘기지 않는다(우회 경로 방지)
+  assert.doesNotMatch(block, /qa_public_school_rows[\s\S]{0,220}p_level/);
+  // 지역 집계가 아니라 그 학교 행만 꺼낸다
+  assert.match(block, /rows\.find\(\(r\) => r && r\.school_id === school\.school_id\)/);
+  assert.match(block, /valueLabel = responses\.length > 0 \? responses\.join\(", "\) : null/);
+  assert.match(block, /status: "answered",\s*\n\s*intent: "school_item",/);
+  assert.match(block, /문항은 아직 공개 승인된 대표값이 없습니다\./);
+  assert.match(block, /공개 승인 대표값은 「\$\{valueLabel\}」입니다\./);
+  assert.match(block, /item_label: yearItem\.label,/);
+  assert.match(block, /item_id: yearItem\.id,/);
+  // 집계 RPC 실패 시 503 + (AI 차감이 있었다면) 환불
+  assert.match(block, /outcome: "aggregate_unavailable"/);
+  assert.match(block, /refundDailyUsage\(input\.caller, input\.dailyLimit\)/);
+});
+
+test("school_info는 전 레벨에 공개 기본정보를 바로 답하고 학교 상세 링크를 준다", () => {
+  assert.match(src, /function schoolReportUrl\(schoolId: string\): string \{\s*\n\s*return "school-report\.html\?school_id=" \+ encodeURIComponent\(schoolId\);/);
+  const hAt = src.indexOf("async function answerSchoolQuery(");
+  const block = src.slice(hAt);
+  const infoAt = block.indexOf("if (!isItem) {");
+  const rpcAt = block.indexOf('callRpc<Array<{ school_id: string; responses: string[] | null }>>(');
+  assert.ok(infoAt > 0 && rpcAt > infoAt);
+  const infoBlock = block.slice(infoAt, rpcAt);
+  assert.match(infoBlock, /status: "answered",\s*\n\s*intent: "school_info",/);
+  for (const field of ["school_id: school.school_id", "school_name: school.school_name", "region: school.sido_standard", "support_office: school.support_office ?? null", "education_office: school.education_office ?? null", "address: school.address ?? null", "establishment: school.establishment ?? null", "school_url: schoolReportUrl(school.school_id)"]) {
+    assert.ok(infoBlock.includes(field), field);
+  }
+  // 레벨 게이트는 school_item에만 걸려 있다
+  assert.match(block.slice(0, block.indexOf("let year")), /if \(isItem && userLevel < 1\)/);
+  assert.ok(!infoBlock.includes("userLevel < 1"));
+  // 로그에는 문항·선택지가 없다
+  assert.match(infoBlock, /outcome: "answered"/);
+});
+
+test("학교 이름을 못 찾거나 여럿이면 clarify로 되묻고, 지역명이 담긴 선택지를 준다", () => {
+  const hAt = src.indexOf("async function answerSchoolQuery(");
+  const block = src.slice(hAt);
+  assert.match(block, /해당 이름의 초등학교를 찾지 못했습니다\. 학교 전체 이름을 확인해 주세요\./);
+  assert.match(block, /"같은 이름의 학교가 여러 곳입니다\. 지역명을 함께 적어 다시 물어봐 주세요: " \+ list/);
+  assert.match(block, /schoolClarify\(/);
+  const clarifyFn = src.slice(src.indexOf("function schoolClarify("), src.indexOf("async function answerSchoolQuery("));
+  assert.match(clarifyFn, /status: "clarify",\s*\n\s*message,\s*\n\s*clarify_question: message,/);
+  assert.match(block, /sigunguFromAddress\(s\.address\)/);
+  assert.match(src, /return \{ kind: "multiple", schools: rows\.slice\(0, 5\) \};/);
+  assert.match(block, /outcome: "clarify"/);
+  assert.match(block, /outcome: "school_lookup_unavailable"/);
+});
+
+test("AI 해석 프롬프트와 화이트리스트가 schoolQuery·school_item·school_info를 안다", () => {
+  assert.match(src, /"intent":"list"\|"ratio"\|"school_item"\|"school_info"/);
+  assert.match(src, /schoolQuery/);
+  assert.match(coreSource, /if \(SCHOOL_INTENTS\.includes\(intent\)\) \{/);
+  assert.match(coreSource, /if \(!isValidSchoolQuery\(schoolQuery\)\) return clarify\("school_query_invalid"\);/);
+  assert.match(coreSource, /const AI_ALLOWED_KEYS = new Set\(\["intent", "sido", "sigungu", "questionKey", "year", "value", "schoolQuery"\]\);/);
+  assert.match(src, /query: validated\.query as QaAnyQuery/);
+  // AI 입력에는 여전히 질문·카탈로그·지역·연도만 보낸다
+  const prompt = src.slice(src.indexOf("buildInterpretationPrompt"), src.indexOf("async function callWorkersAi"));
+  for (const banned of ["user.id", "accountId", "token", "responses", "schoolName"]) {
+    assert.ok(!prompt.includes(banned), banned);
+  }
+});

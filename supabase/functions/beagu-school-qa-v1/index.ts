@@ -30,11 +30,15 @@ import {
   aggregateSchools,
   catalogForLevel,
   DEFAULT_SIDO,
+  isValidSchoolQuery,
   limitExceededNotice,
   matchRuleQuery,
   matchServiceFaq,
   projectAggregateForLevel,
   resolveAiLevel,
+  SCHOOL_LOOKUP_FILTERS,
+  SCHOOL_PUBLIC_COLUMNS,
+  sidoStandardFromName,
   validateAiQuery,
   // @ts-ignore
 } from "./core.mjs";
@@ -165,6 +169,20 @@ type QaQuery = {
   year: number | null;
   value: string | null;
 };
+
+// 개별 학교 질문 — school_item(설문 문항 대표값, Lv.1+) · school_info(공개 기본정보, 전 레벨).
+// 학교 이름만으로 public.schools를 찾으므로 sido·sigungu는 없어도 된다.
+type QaSchoolQuery = {
+  intent: "school_item" | "school_info";
+  sido: string | null;
+  sigungu: string | null;
+  questionKey: string | null;
+  year: number | null;
+  value: string | null;
+  schoolQuery: string;
+};
+
+type QaAnyQuery = QaQuery | QaSchoolQuery;
 
 /* ------------------------------------------------------------------ *
  * 응답 도우미
@@ -659,9 +677,10 @@ function buildInterpretationPrompt(question: string, catalog: CatalogItem[] = QU
   const system = [
     "너는 학교정보 Q&A의 질문 해석기다. 질문에 직접 답하지 마라.",
     "아래 카탈로그·지역·연도 중에서만 골라 JSON 객체 하나만 출력하라.",
-    '형식: {"intent":"list"|"ratio","sido":"시도 정식명","sigungu":null,"questionKey":"카탈로그 key","year":숫자,"value":null}',
+    '형식: {"intent":"list"|"ratio"|"school_item"|"school_info","sido":"시도 정식명 또는 null","sigungu":null,"questionKey":"카탈로그 key 또는 null","year":숫자 또는 null,"value":null,"schoolQuery":null}',
+    "질문에 개별 초등학교 이름이 있으면 schoolQuery에 질문에 나온 학교 이름을 그대로 적는다(예: \"명주초\"). 설문 문항을 물으면 intent는 school_item, 위치·주소·교육지원청 같은 기본정보를 물으면 school_info다. 이때 지역이 있으면 sido에 시도 정식명을, 없으면 null을 적는다.",
     "문항이나 지역을 특정할 수 없으면 빈 객체 {}만 출력하라. 되묻는 문장은 서버가 고정 문구로 낸다.",
-    "숫자·비율·학교명을 지어내지 마라. 카탈로그에 없는 questionKey를 만들지 마라.",
+    "숫자·비율·질문에 없는 학교명을 지어내지 마라. 카탈로그에 없는 questionKey를 만들지 마라.",
   ].join("\n");
   const user = JSON.stringify({
     question,
@@ -777,7 +796,7 @@ const AI_PROVIDERS: Record<
 };
 
 type InterpretResult =
-  | { kind: "query"; query: QaQuery }
+  | { kind: "query"; query: QaAnyQuery }
   | { kind: "clarify" }        // AI가 답했지만 질의로 확정 불가 (차감 유지)
   | { kind: "provider_down" }; // 제공자 전멸/형식 붕괴 (차감 환불 대상)
 
@@ -793,7 +812,7 @@ async function interpretWithAi(question: string, catalog: CatalogItem[] = QUESTI
     sawResponse = true;
     // 검증은 core가 한다. 허용 밖 키·값·인젝션은 전부 clarify로 떨어진다.
     const validated = validateAiQuery(raw, { catalog });
-    if (validated.ok) return { kind: "query", query: validated.query as QaQuery };
+    if (validated.ok) return { kind: "query", query: validated.query as QaAnyQuery };
     // 빈 객체·허용 밖 값은 "해석 불가"로 보고 다음 제공자를 시도한다.
   }
   // 응답을 하나라도 받았으면 해석 불가(clarify), 전부 무응답이면 제공자 장애.
@@ -854,6 +873,324 @@ function clarifyResponse(
     clarify_options: catalog.map(
       (item) => `${DEFAULT_YEAR}년 부산 ${item.label} 비율 알려줘`,
     ),
+    ...usageFields,
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * 개별 학교 질문 — "명주초 친목회 있어?"(school_item, Lv.1+),
+ * "명주초 어디 있어?"(school_info, 전 레벨).
+ *
+ * 학교 이름은 public.schools의 공개 기본 컬럼(SCHOOL_PUBLIC_COLUMNS)으로만
+ * 찾는다. 위치·주소·교육지원청·설립구분은 이미 공개된 기본정보이고,
+ * 설문 응답·개인정보 컬럼은 select에 넣지 않는다.
+ * ------------------------------------------------------------------ */
+
+type SchoolPublicRow = {
+  school_id: string;
+  school_name: string;
+  sido_standard: string;
+  support_office: string | null;
+  education_office: string | null;
+  address: string | null;
+  establishment: string | null;
+};
+
+type SchoolLookup =
+  | { kind: "found"; school: SchoolPublicRow }
+  | { kind: "none" }
+  | { kind: "multiple"; schools: SchoolPublicRow[] }
+  | { kind: "error" };
+
+const SCHOOL_ITEM_LEVEL_MESSAGE =
+  "개별 학교의 상세 조사 결과는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.";
+
+// 기존 학교 상세 화면의 주소는 school-report.html?school_id=<id>다.
+function schoolReportUrl(schoolId: string): string {
+  return "school-report.html?school_id=" + encodeURIComponent(schoolId);
+}
+
+// 주소에서 시군구 토큰(예: 해운대구, 분당구)을 꺼낸다. 되묻기 선택지에 쓴다.
+function sigunguFromAddress(address: string | null): string | null {
+  if (!address) return null;
+  const tokens = address.trim().split(/\s+/);
+  if (tokens.length >= 2 && /^[가-힣]{1,4}(구|군)$/.test(tokens[1])) return tokens[1];
+  if (tokens.length >= 3 && /^[가-힣]{1,4}구$/.test(tokens[2])) return tokens[2];
+  return null;
+}
+
+function schoolOfficeLabel(school: SchoolPublicRow): string {
+  return [school.sido_standard, school.support_office].filter(Boolean).join(" ");
+}
+
+async function findSchools(
+  schoolQuery: string,
+  sidoName: string | null,
+  sigungu: string | null,
+): Promise<SchoolLookup> {
+  if (!isValidSchoolQuery(schoolQuery)) return { kind: "none" };
+  const params = new URLSearchParams();
+  params.set("select", SCHOOL_PUBLIC_COLUMNS);
+  params.set("status", `eq.${SCHOOL_LOOKUP_FILTERS.status}`);
+  params.set("school_kind", `eq.${SCHOOL_LOOKUP_FILTERS.schoolKind}`);
+  params.set("school_name", `ilike.*${schoolQuery}*`);
+  const sidoStandard = sidoName ? sidoStandardFromName(sidoName) : null;
+  if (sidoStandard) params.set("sido_standard", `eq.${sidoStandard}`);
+  if (sigungu) params.set("address", `ilike.*${sigungu}*`);
+  params.set("limit", "10");
+  const found = await serviceGetChecked<SchoolPublicRow[]>(`schools?${params.toString()}`);
+  if (!found.ok) return { kind: "error" };
+  const rows = (Array.isArray(found.data) ? found.data : []).filter((row) =>
+    row && typeof row.school_id === "string" && typeof row.school_name === "string"
+  );
+  if (rows.length === 0) return { kind: "none" };
+  if (rows.length === 1) return { kind: "found", school: rows[0] };
+  // 같은 이름이 여러 곳이면 지역을 함께 적으라고 되묻는다(최대 5곳).
+  return { kind: "multiple", schools: rows.slice(0, 5) };
+}
+
+type UsageFields = {
+  remaining: number | null;
+  limit: number | null;
+  resets_at: string | null;
+};
+
+type SchoolAnswerInput = {
+  question: string;
+  query: QaSchoolQuery;
+  caller: Caller;
+  userLevel: 0 | 1 | 2;
+  matchedBy: "rule" | "ai";
+  aiLevel: "basic" | "smart" | "deep";
+  charged: boolean;
+  dailyLimit: number;
+  usageFields: UsageFields;
+  basePayload: Record<string, unknown>;
+};
+
+function schoolClarify(
+  input: SchoolAnswerInput,
+  message: string,
+  options: string[] = [],
+): Response {
+  logEvent("clarify");
+  return jsonResponse(200, {
+    status: "clarify",
+    message,
+    clarify_question: message,
+    ...(options.length > 0 ? { clarify_options: options } : {}),
+    ...input.basePayload,
+    ...input.usageFields,
+  });
+}
+
+async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
+  const { question, query, userLevel, matchedBy, aiLevel, basePayload, usageFields } = input;
+  const isItem = query.intent === "school_item";
+  const logBase = {
+    question,
+    matchedBy,
+    questionKey: query.questionKey,
+    year: query.year,
+    sido: query.sido,
+    sigungu: query.sigungu,
+    aiLevel,
+  };
+
+  // 1) school_item은 Lv.1 이상만. Lv.0에는 학교 존재 여부·자료 유무를
+  //    어떤 것도 알려 주지 않고, 학교 명부를 조회하기 전에 닫는다.
+  if (isItem && userLevel < 1) {
+    logEvent("level_locked");
+    await recordQuestion({ ...logBase, outcome: "level_locked" });
+    return jsonResponse(200, {
+      status: "level_locked",
+      intent: "school_item",
+      ...basePayload,
+      required_level: 1,
+      message: SCHOOL_ITEM_LEVEL_MESSAGE,
+      ...usageFields,
+    });
+  }
+
+  // 2) 연도·문항 확정 — school_item은 그 연도에 문항이 있어야 숫자를 만든다.
+  let year = query.year ?? DEFAULT_YEAR;
+  let item: CatalogItem | undefined;
+  let yearItem: { id: string; label: string } | null = null;
+  if (isItem) {
+    item = QUESTION_CATALOG.find((c) => c.key === query.questionKey);
+    if (item && (Number(item.minLevel) || 0) > userLevel) {
+      logEvent("level_required");
+      await recordQuestion({ ...logBase, year, outcome: "level_required" });
+      return jsonResponse(403, {
+        status: "level_required",
+        error: "level_required",
+        required_level: Number(item.minLevel) || 0,
+        ai_level: aiLevel,
+        ...basePayload,
+        message: `「${item.label}」 문항은 Lv.${Number(item.minLevel) || 0} 이상에서 볼 수 있습니다.`,
+      });
+    }
+    yearItem = item?.yearIds[year] ?? null;
+    if (!item || !(ALLOWED_YEARS as readonly number[]).includes(year) || !yearItem) {
+      const availableYears = item ? ALLOWED_YEARS.filter((y) => item.yearIds[y]) : [];
+      await recordQuestion({ ...logBase, year, outcome: "clarify" });
+      return schoolClarify(
+        input,
+        availableYears.length > 0
+          ? `${year}년에는 「${item?.label}」 문항이 없습니다. ${availableYears.join("·")}년 중 하나로 다시 물어봐 주세요.`
+          : "질문을 정확히 이해하지 못했습니다. 지역과 궁금한 항목을 나눠서 다시 적어 주세요.",
+      );
+    }
+  }
+
+  // 3) 학교 이름으로 public.schools 공개 기본 컬럼 조회.
+  const lookup = await findSchools(query.schoolQuery, query.sido, query.sigungu);
+  if (lookup.kind === "error") {
+    logEvent("school_lookup_unavailable");
+    await recordQuestion({ ...logBase, year: isItem ? year : null, outcome: "school_lookup_unavailable" });
+    if (input.charged) {
+      const refunded = await refundDailyUsage(input.caller, input.dailyLimit);
+      if (refunded) {
+        usageFields.remaining = refunded.remaining;
+        usageFields.resets_at = refunded.resets_at;
+      }
+    }
+    return jsonResponse(503, {
+      status: "error",
+      ...basePayload,
+      message: input.charged
+        ? "학교 정보를 불러오지 못해 질문 횟수를 차감하지 않았습니다. 잠시 후 다시 시도해 주세요."
+        : "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      ...usageFields,
+    });
+  }
+  if (lookup.kind === "none") {
+    await recordQuestion({ ...logBase, year: isItem ? year : null, outcome: "clarify" });
+    return schoolClarify(
+      input,
+      "해당 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.",
+    );
+  }
+  if (lookup.kind === "multiple") {
+    const list = lookup.schools
+      .map((s) => `${s.school_name}(${schoolOfficeLabel(s)})`)
+      .join(", ");
+    const options = lookup.schools.map((s) =>
+      [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
+    );
+    await recordQuestion({ ...logBase, year: isItem ? year : null, outcome: "clarify" });
+    return schoolClarify(
+      input,
+      "같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: " + list,
+      options,
+    );
+  }
+
+  const school = lookup.school;
+
+  // 4) school_info — 이미 공개된 학교 기본정보를 전 레벨에 바로 답한다.
+  if (!isItem) {
+    logEvent("answered_school_info");
+    await recordQuestion({
+      ...logBase,
+      sido: school.sido_standard,
+      outcome: "answered",
+    });
+    const lastCode = school.school_name.charCodeAt(school.school_name.length - 1);
+    const particle = lastCode >= 0xac00 && lastCode <= 0xd7a3 && (lastCode - 0xac00) % 28 !== 0
+      ? "은"
+      : "는";
+    const office = school.support_office || school.sido_standard;
+    const establishment = school.establishment ? `${school.establishment} ` : "";
+    const addressText = school.address ? ` 주소는 ${school.address}입니다.` : "";
+    const message =
+      `${school.school_name}${particle} ${office} 관할 ${establishment}초등학교입니다.${addressText}`;
+    return jsonResponse(200, {
+      status: "answered",
+      intent: "school_info",
+      ...basePayload,
+      ai_level: aiLevel,
+      school_id: school.school_id,
+      school_name: school.school_name,
+      region: school.sido_standard,
+      support_office: school.support_office ?? null,
+      education_office: school.education_office ?? null,
+      address: school.address ?? null,
+      establishment: school.establishment ?? null,
+      school_url: schoolReportUrl(school.school_id),
+      message,
+      ...usageFields,
+    });
+  }
+
+  // 5) school_item — 해당 연도·문항의 공개 승인 대표값을 그 학교 행에서만 읽는다.
+  const rows = await callRpc<Array<{ school_id: string; responses: string[] | null }>>(
+    "qa_public_school_rows",
+    {
+      p_year: year,
+      p_sido: school.sido_standard,
+      p_sigungu: null,
+      p_item_id: yearItem.id,
+    },
+  );
+  if (rows === null) {
+    logEvent("aggregate_unavailable");
+    await recordQuestion({
+      ...logBase,
+      year,
+      sido: school.sido_standard,
+      sigungu: null,
+      outcome: "aggregate_unavailable",
+    });
+    if (input.charged) {
+      const refunded = await refundDailyUsage(input.caller, input.dailyLimit);
+      if (refunded) {
+        usageFields.remaining = refunded.remaining;
+        usageFields.resets_at = refunded.resets_at;
+      }
+    }
+    return jsonResponse(503, {
+      status: "error",
+      ...basePayload,
+      message: input.charged
+        ? "공개 집계를 불러오지 못해 질문 횟수를 차감하지 않았습니다. 잠시 후 다시 시도해 주세요."
+        : "공개 집계를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      ...usageFields,
+    });
+  }
+  const row = rows.find((r) => r && r.school_id === school.school_id) ?? null;
+  const responses = Array.isArray(row?.responses)
+    ? row!.responses.filter((v) => typeof v === "string" && v.trim() !== "")
+    : [];
+  const valueLabel = responses.length > 0 ? responses.join(", ") : null;
+  const message = valueLabel
+    ? `${year}년 ${school.school_name}(${school.sido_standard})의 「${yearItem.label}」 공개 승인 대표값은 「${valueLabel}」입니다.`
+    : `${year}년 ${school.school_name}(${school.sido_standard})의 「${yearItem.label}」 문항은 아직 공개 승인된 대표값이 없습니다.`;
+  logEvent("answered_school_item");
+  await recordQuestion({
+    ...logBase,
+    year,
+    sido: school.sido_standard,
+    sigungu: null,
+    valueLabel,
+    outcome: "answered",
+  });
+  return jsonResponse(200, {
+    status: "answered",
+    intent: "school_item",
+    ...basePayload,
+    ai_level: aiLevel,
+    school_id: school.school_id,
+    school_name: school.school_name,
+    region: school.sido_standard,
+    support_office: school.support_office ?? null,
+    address: school.address ?? null,
+    year,
+    item_label: yearItem.label,
+    item_id: yearItem.id,
+    value_label: valueLabel,
+    school_url: schoolReportUrl(school.school_id),
+    message,
     ...usageFields,
   });
 }
@@ -1000,7 +1337,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // 4) 규칙 매칭 먼저(core) — 규칙 질의는 일일 한도를 차감하지 않는다.
   const rule = matchRuleQuery(question, { catalog });
   const matchedBy: "rule" | "ai" = rule.ok ? "rule" : "ai";
-  let query: QaQuery;
+  let query: QaAnyQuery;
   let charged = false;
 
   // 4-1) 배구지수 서비스 자체를 묻는 질문은 공개 집계 대신 기존 안내·FAQ
@@ -1035,7 +1372,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         limit: dailyLimit,
         resets_at: usage?.resets_at ?? null,
       };
-      query = rule.query as QaQuery;
+      query = rule.query as QaAnyQuery;
     } else {
       logEvent("basic_clarify");
       await recordQuestion({ question, outcome: "clarify", matchedBy: "rule", aiLevel });
@@ -1054,7 +1391,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       limit: dailyLimit,
       resets_at: usage?.resets_at ?? null,
     };
-    query = rule.query as QaQuery;
+    query = rule.query as QaAnyQuery;
   } else {
     // 5) AI 해석(스마트·깊은 답변)이 필요한 경우에만 한도를 원자적으로 차감한다.
     if (caller.kind === "public" || dailyLimit <= 0) {
@@ -1117,6 +1454,24 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return clarifyResponse({ ...basePayload, ...usageFields }, undefined, catalog);
     }
     query = interpreted.query;
+  }
+
+  // 5-b) 개별 학교 질문 — "명주초 친목회 있어?"(school_item, Lv.1+),
+  //      "명주초 어디 있어?"(school_info, 전 레벨). 규칙으로 찾은 질의는
+  //      한도를 차감하지 않는다(이 시점의 charged는 AI 해석 때만 true).
+  if (query.intent === "school_item" || query.intent === "school_info") {
+    return await answerSchoolQuery({
+      question,
+      query: query as QaSchoolQuery,
+      caller,
+      userLevel,
+      matchedBy,
+      aiLevel,
+      charged,
+      dailyLimit,
+      usageFields,
+      basePayload,
+    });
   }
 
   // 6) 연도·문항 확정. 해당 연도에 문항이 없으면 숫자를 만들지 않는다.

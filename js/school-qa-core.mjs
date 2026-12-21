@@ -21,6 +21,13 @@
 export const DEFAULT_DAILY_LIMIT = 20;
 export const MIN_VALID_SCHOOLS = 3;
 export const ALLOWED_INTENTS = Object.freeze(["list", "ratio"]);
+// 개별 학교 질문 — school_item(설문 문항 대표값, Lv.1+) · school_info(공개 기본정보, 전 레벨).
+// 두 의도는 지역 집계(aggregateSchools)가 아니라 Edge의 학교 이름 조회 경로로 간다.
+export const SCHOOL_INTENTS = Object.freeze(["school_item", "school_info"]);
+export const SCHOOL_PUBLIC_COLUMNS =
+  "school_id,school_name,sido_standard,support_office,education_office,address,establishment";
+export const SCHOOL_LOOKUP_FILTERS = Object.freeze({ status: "운영", schoolKind: "초등학교" });
+export const MAX_SCHOOL_QUERY_LENGTH = 30;
 
 // 한도 초과 시 안내할 바로가기. 실제 라우트가 바뀌면 호출자가 교체한다.
 export const DEFAULT_LINKS = Object.freeze({
@@ -134,6 +141,104 @@ function catalogValues(question) {
   );
 }
 
+// 시도 정식명·약칭 → public.schools.sido_standard 표기(명부·RPC와 같은 표).
+const SIDO_STANDARD = Object.freeze({
+  서울특별시: "서울", 서울: "서울", 부산광역시: "부산", 부산: "부산",
+  대구광역시: "대구", 대구: "대구", 인천광역시: "인천", 인천: "인천",
+  광주광역시: "광주", 광주: "광주", 대전광역시: "대전", 대전: "대전",
+  울산광역시: "울산", 울산: "울산", 세종특별자치시: "세종", 세종: "세종",
+  경기도: "경기", 경기: "경기", 강원특별자치도: "강원", 강원도: "강원", 강원: "강원",
+  충청북도: "충북", 충북: "충북", 충청남도: "충남", 충남: "충남",
+  전북특별자치도: "전북", 전라북도: "전북", 전북: "전북", 전라남도: "전남", 전남: "전남",
+  경상북도: "경북", 경북: "경북", 경상남도: "경남", 경남: "경남",
+  제주특별자치도: "제주", 제주도: "제주", 제주: "제주",
+});
+
+export function sidoStandardFromName(name) {
+  const key = String(name ?? "").trim();
+  return Object.hasOwn(SIDO_STANDARD, key) ? SIDO_STANDARD[key] : null;
+}
+
+// -------------------------------------------------------------------------------
+// 1-a. 개별 학교 이름 추출 — "명주초", "명주초등학교", "강원 명주초"
+// -------------------------------------------------------------------------------
+//
+// 학교 이름은 "…초" 또는 "…초등학교"로 끝나고, 뒤에는 공백·구두점·조사가
+// 온다. "초등학교"·"초등"·"초교" 같은 일반 명사와 한 글자 "초"(예: "매초")는
+// 학교 이름으로 보지 않는다. 왼쪽에 한글·숫자가 붙어 있으면 다른 낱말의
+// 일부로 보고 건너뛴다(예: "부산명주초").
+const SCHOOL_NAME_RE = /([가-힣0-9]{1,15}(?:초등학교|초))(?=\s|에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|,|\.|\?|!|$)/gu;
+const GENERIC_SCHOOL_WORDS = new Set(["초등학교", "초등", "초교", "초"]);
+
+export function extractSchoolQuery(text) {
+  const raw = String(text ?? "");
+  const found = new Map(); // 줄기(초/초등학교 제거) -> 표기가 더 긴 이름
+  const re = new RegExp(SCHOOL_NAME_RE.source, "gu");
+  let m;
+  while ((m = re.exec(raw)) !== null) {
+    const name = m[1];
+    const start = m.index;
+    const before = start === 0 ? "" : raw[start - 1];
+    if (before && /[가-힣0-9]/u.test(before)) {
+      re.lastIndex = start + 1;
+      continue;
+    }
+    const stem = name.replace(/(?:초등학교|초)$/u, "");
+    if (!stem || GENERIC_SCHOOL_WORDS.has(name) || GENERIC_SCHOOL_WORDS.has(stem)) {
+      re.lastIndex = start + 1;
+      continue;
+    }
+    // 줄임 "○○초"는 앞 이름이 두 글자 이상이어야 학교 이름꼴이다.
+    if (!name.endsWith("초등학교") && stem.length < 2) {
+      re.lastIndex = start + 1;
+      continue;
+    }
+    const prev = found.get(stem);
+    if (!prev || name.length > prev.length) found.set(stem, name);
+  }
+  const names = [...found.values()];
+  if (names.length === 0) return { ok: false };
+  if (names.length > 1) return { ok: false, reason: "school_ambiguous" };
+  return { ok: true, schoolQuery: names[0] };
+}
+
+// 학교 이름 + 위치·주소·교육지원청·기본정보 같은 기본정보 키워드.
+export const SCHOOL_INFO_KEYWORDS = Object.freeze([
+  "어디", "주소", "위치", "소재", "교육지원청", "교육청", "관할", "기본정보", "기본 정보",
+  "정보", "알려", "소개", "어떤 학교", "어느 지역", "설립", "공립", "사립", "국립",
+  "지역", "찾아", "대해", "뭐야", "무엇",
+]);
+
+// 학교 이름 말고는 묻는 것이 없을 때("명주초", "명주초에") 기본정보 질문으로 보고,
+// 키워드가 하나라도 있으면 기본정보 질문으로 본다.
+function hasSchoolInfoIntent(haystack, schoolQuery) {
+  if (SCHOOL_INFO_KEYWORDS.some((k) => haystack.includes(normalizeText(k)))) return true;
+  const remainder = haystack
+    .replace(normalizeText(schoolQuery), "")
+    .replace(/(에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|좀|요)/gu, "")
+    .replace(/[\s,.?!·~]/gu, "");
+  return remainder === "";
+}
+
+const SCHOOL_QUERY_RE = /^[가-힣0-9 ]{2,30}$/u;
+const SCHOOL_QUERY_SUFFIX_RE = /(?:초등학교|초)$/u;
+
+// AI가 돌려준 schoolQuery·규칙이 뽑은 학교 이름의 화이트리스트 검증.
+// 한글·숫자·공백만, 2~30자, "초"/"초등학교"로 끝나야 하고 인젝션 패턴을 막는다.
+export function isValidSchoolQuery(value) {
+  if (typeof value !== "string") return false;
+  const normalized = value.trim().replace(/\s+/g, " ");
+  if (normalized.length < 2 || normalized.length > MAX_SCHOOL_QUERY_LENGTH) return false;
+  if (!SCHOOL_QUERY_RE.test(normalized)) return false;
+  if (!SCHOOL_QUERY_SUFFIX_RE.test(normalized)) return false;
+  if (INJECTION_PATTERNS.some((p) => p.test(normalized))) return false;
+  const stem = normalized.replace(/(?:초등학교|초)$/u, "").trim();
+  if (!stem || GENERIC_SCHOOL_WORDS.has(stem)) return false;
+  // 줄기(초/초등학교 앞)에 한글이 있어야 학교 이름꼴이다("2025초"·"123초" 불가).
+  if (!/[가-힣]/u.test(stem)) return false;
+  return true;
+}
+
 // ---------------------------------------------------------------------------
 // 1. 규칙 매칭: 시도/시군구 + 문항 키워드 (+ 의도)
 // ---------------------------------------------------------------------------
@@ -158,9 +263,82 @@ export function matchRuleQuery(text, options = {}) {
       matchedSido.push(region);
     }
   }
-  if (matchedSido.length === 0) return { ok: false, reason: "region_missing" };
   if (matchedSido.length > 1) return { ok: false, reason: "region_ambiguous" };
-  const sido = matchedSido[0];
+  const sido = matchedSido[0] ?? null;
+
+  // 개별 학교 이름이 있으면 학교 질문을 먼저 본다. 학교 이름만으로 학교를 찾으므로
+  // 시도는 없어도 된다("명주초 친목회 있어?", "명주초 어디 있어?").
+  const school = extractSchoolQuery(raw);
+  if (school.reason === "school_ambiguous") return { ok: false, reason: "school_ambiguous" };
+  if (school.ok) {
+    const matchedQuestions = catalog.filter((q) =>
+      (q.keywords ?? []).some((k) => haystack.includes(normalizeText(k))),
+    );
+    if (matchedQuestions.length > 1) return { ok: false, reason: "question_ambiguous" };
+
+    // 시군구는 시도가 함께 있을 때만 보수적으로 잡는다("부산 해운대구 송정초").
+    let schoolSigungu = null;
+    if (sido) {
+      const sigunguList = sido.sigungu ?? [];
+      if (sigunguList.length > 0) {
+        const hits = sigunguList.filter((sg) =>
+          [sg.name, ...(sg.aliases ?? [])].some((n) => containsRegionName(haystack, n)),
+        );
+        if (hits.length > 1) return { ok: false, reason: "sigungu_ambiguous" };
+        if (hits.length === 1) schoolSigungu = hits[0].name;
+      } else {
+        schoolSigungu = detectSigunguToken(raw, sido);
+      }
+    }
+
+    const schoolYearMatch = raw.match(/(20\d{2})\s*년/);
+    const schoolYear = schoolYearMatch ? Number(schoolYearMatch[1]) : null;
+
+    if (matchedQuestions.length === 1) {
+      const question = matchedQuestions[0];
+      let value = null;
+      const allowedValues = catalogValues(question);
+      if (allowedValues.length > 0) {
+        const hits = allowedValues.filter((v) =>
+          v.keywords.some((k) => haystack.includes(normalizeText(k))),
+        );
+        if (hits.length > 1) return { ok: false, reason: "value_ambiguous" };
+        if (hits.length === 1) value = hits[0].value;
+      }
+      return {
+        ok: true,
+        source: "rule",
+        query: {
+          intent: "school_item",
+          sido: sido ? sido.name : null,
+          sigungu: schoolSigungu,
+          questionKey: question.key,
+          year: schoolYear,
+          value,
+          schoolQuery: school.schoolQuery,
+        },
+      };
+    }
+
+    if (hasSchoolInfoIntent(haystack, school.schoolQuery)) {
+      return {
+        ok: true,
+        source: "rule",
+        query: {
+          intent: "school_info",
+          sido: sido ? sido.name : null,
+          sigungu: schoolSigungu,
+          questionKey: null,
+          year: schoolYear,
+          value: null,
+          schoolQuery: school.schoolQuery,
+        },
+      };
+    }
+    return { ok: false, reason: "question_missing" };
+  }
+
+  if (!sido) return { ok: false, reason: "region_missing" };
 
   // 시군구 매칭: 주입된 명부가 있으면 그것으로, 없으면 토큰 패턴으로만.
   let sigungu = null;
@@ -231,11 +409,11 @@ function detectSigunguToken(raw, sido) {
 // 2. AI 출력 JSON 화이트리스트 검증
 // ---------------------------------------------------------------------------
 //
-// 허용 키: intent, sido, sigungu, questionKey, year, value — 그 밖의 키가
+// 허용 키: intent, sido, sigungu, questionKey, year, value, schoolQuery — 그 밖의 키가
 // 하나라도 있으면 거부한다. SQL/인젝션 패턴이 보이면 이유를 자세히 알리지
 // 않고 clarify로 돌린다(우회 학습 방지). 검증 실패는 예외가 아니라
 // { ok:false, action:"clarify" } 결과로 표현한다.
-const AI_ALLOWED_KEYS = new Set(["intent", "sido", "sigungu", "questionKey", "year", "value"]);
+const AI_ALLOWED_KEYS = new Set(["intent", "sido", "sigungu", "questionKey", "year", "value", "schoolQuery"]);
 
 const INJECTION_PATTERNS = [
   /\b(select|insert|update|delete|drop|union|alter|truncate|create|grant|exec|execute)\b/i,
@@ -277,13 +455,80 @@ export function validateAiQuery(input, options = {}) {
     if (!AI_ALLOWED_KEYS.has(key)) return clarify("unexpected_key");
   }
 
-  const { intent, sido, sigungu = null, questionKey, year = null, value = null } = parsed;
+  const { intent, sido = null, sigungu = null, questionKey = null, year = null, value = null, schoolQuery = null } = parsed;
 
   // 문자열 필드 인젝션 검사 (화이트리스트와 별개의 심층 방어)
-  for (const v of [intent, sido, sigungu, questionKey, value]) {
+  for (const v of [intent, sido, sigungu, questionKey, value, schoolQuery]) {
     if (typeof v === "string" && INJECTION_PATTERNS.some((p) => p.test(v))) {
       return clarify("injection_suspected");
     }
+  }
+
+  // 개별 학교 질문 — schoolQuery가 있어야 하고, sido는 없어도(null) 된다.
+  // school_item은 카탈로그 문항이 있어야 하고, school_info는 문항·값이 없다.
+  if (SCHOOL_INTENTS.includes(intent)) {
+    if (!isValidSchoolQuery(schoolQuery)) return clarify("school_query_invalid");
+    const normalizedSchoolQuery = schoolQuery.trim().replace(/\s+/g, " ");
+    const sidoNames = new Set(regions.map((r) => r.name));
+    let schoolSido = null;
+    if (sido !== null) {
+      if (typeof sido !== "string" || !sidoNames.has(sido)) return clarify("sido_not_allowed");
+      schoolSido = sido;
+    }
+    if (sigungu !== null) {
+      if (typeof sigungu !== "string" || !/^[가-힣]{1,10}(시|군|구)$/u.test(sigungu)) {
+        return clarify("sigungu_invalid");
+      }
+      if (schoolSido !== null) {
+        const region = regions.find((r) => r.name === schoolSido);
+        if (region && Array.isArray(region.sigungu) && region.sigungu.length > 0 &&
+            !region.sigungu.some((sg) => sg.name === sigungu)) {
+          return clarify("sigungu_not_in_sido");
+        }
+      }
+    }
+    if (year !== null) {
+      if (!Number.isInteger(year) || year < 2000 || year > 2100) return clarify("year_invalid");
+    }
+    if (intent === "school_item") {
+      const question = catalog.find((q) => q.key === questionKey);
+      if (!question) return clarify("question_not_allowed");
+      if (value !== null) {
+        if (typeof value !== "string" || value.trim() === "" || value.length > 50) {
+          return clarify("value_invalid");
+        }
+        const allowedValues = catalogValues(question).map((v) => v.value);
+        if (!allowedValues.includes(value)) return clarify("value_not_allowed");
+      }
+      return {
+        ok: true,
+        source: "ai",
+        query: {
+          intent,
+          sido: schoolSido,
+          sigungu,
+          questionKey,
+          year,
+          value,
+          schoolQuery: normalizedSchoolQuery,
+        },
+      };
+    }
+    if (questionKey !== null) return clarify("unexpected_key");
+    if (value !== null) return clarify("value_invalid");
+    return {
+      ok: true,
+      source: "ai",
+      query: {
+        intent,
+        sido: schoolSido,
+        sigungu,
+        questionKey: null,
+        year,
+        value: null,
+        schoolQuery: normalizedSchoolQuery,
+      },
+    };
   }
 
   if (!ALLOWED_INTENTS.includes(intent)) return clarify("intent_not_allowed");
