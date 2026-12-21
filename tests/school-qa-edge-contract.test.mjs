@@ -429,3 +429,33 @@ test("AI 해석 프롬프트와 화이트리스트가 schoolQuery·school_item·
     assert.ok(!prompt.includes(banned), banned);
   }
 });
+
+/* ------------------------------------------------------------------ *
+ * AI 제공자 진단 — 실패 상태·이유 코드와 gemini-2.5-flash thinking 설정
+ * ------------------------------------------------------------------ */
+
+test("AI 제공자 실패는 상태·이유 코드로 남기고 관리자 진단에만 싣는다", () => {
+  // 제공자 응답 실패를 삼키지 않고 HTTP 상태와 Google 오류 이유를 짧은 코드로 만든다
+  assert.match(src, /function providerFailureCode\(provider: string, res: Response\): Promise<string>/);
+  assert.match(src, /const code = `http_\$\{res\.status\}\$\{reason \? ":" \+ reason : ""\}`;/);
+  assert.match(src, /console\.error\(JSON\.stringify\(\{ fn: "beagu-school-qa-v1", provider, code \}\)\)/);
+  // 진단 코드·로그에는 키·질문 원문을 넣지 않는다
+  const diagBlock = src.slice(
+    src.indexOf("async function providerFailureCode"),
+    src.indexOf("function buildInterpretationPrompt"),
+  );
+  for (const banned of ["apiKey", "x-goog-api-key", "question"]) {
+    assert.ok(!diagBlock.includes(banned), banned);
+  }
+  // gemini-2.5-flash 기본 thinking이 8초 제한을 넘지 않도록 thinking을 끈다(0 허용)
+  assert.match(src, /thinkingConfig: \{ thinkingBudget: 0 \}/);
+  // thought 파트가 앞에 와도 최종 답변 파트만 읽는다
+  assert.match(src, /p\.thought !== true/);
+  // 응답 실패와 시간 초과·네트워크 오류를 구분한다
+  assert.match(src, /name === "TimeoutError" \|\| name === "AbortError" \? "timeout" : "network_error"/);
+  // 제공자 전멸 시 실패 코드를 모아 관리자에게만 돌려준다
+  assert.match(src, /return sawResponse \? \{ kind: "clarify" \} : \{ kind: "provider_down", failures \}/);
+  assert.match(src, /if \(result\.code !== "not_configured"\) failures\.push\(`\$\{name\}:\$\{result\.code\}`\)/);
+  assert.match(src, /caller\.kind === "admin" && interpreted\.failures\.length > 0/);
+  assert.match(src, /ai_provider_error: interpreted\.failures/);
+});
