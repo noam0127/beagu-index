@@ -18,6 +18,10 @@ const migration = readFileSync(
   new URL("../supabase/migrations/20261221000000_beagu_school_qa_v1.sql", import.meta.url),
   "utf8",
 );
+const questionsMigration = readFileSync(
+  new URL("../supabase/migrations/20261221020000_beagu_school_qa_questions_v1.sql", import.meta.url),
+  "utf8",
+);
 
 test("킬스위치 기본 OFF·관리자 fail-closed", () => {
   assert.match(src, /QA_ENABLED = Deno\.env\.get\("QA_ENABLED"\) === "true"/);
@@ -135,4 +139,30 @@ test("집계 RPC는 기존 공개 승인 소스만 읽고 2026을 제외한다",
   assert.doesNotMatch(migration, /rounded_distribution/);
   assert.match(src, /tieExcludedCount: rows\[0\]\?\.tie_excluded_count \?\? null/);
   assert.match(src, /multi_selection/);
+});
+
+test("질문 수집 테이블은 service_role 전용이고 질문 원문의 개인정보 패턴만 가린다", () => {
+  assert.match(questionsMigration, /create table if not exists public\.qa_questions/i);
+  assert.match(questionsMigration, /enable row level security/i);
+  assert.match(questionsMigration, /revoke all on table public\.qa_questions from public, anon, authenticated/i);
+  assert.match(questionsMigration, /grant select, insert on table public\.qa_questions to service_role/i);
+  assert.doesNotMatch(questionsMigration, /^\s*create (or replace )?view/im);
+  assert.match(src, /function maskQuestionPii\(/);
+  assert.match(src, /\[이메일\]/);
+  assert.match(src, /\[전화번호\]/);
+  assert.match(src, /\[주민등록번호\]/);
+  assert.match(src, /rest\/v1\/qa_questions/);
+  assert.match(src, /question_log_failed/);
+});
+
+test("질문 수집은 결과 상태별로 기록되고 계정 식별자를 남기지 않는다", () => {
+  assert.match(src, /outcome: aggregate\.status/);
+  for (const outcome of ["clarify", "limit_exceeded", "provider_unavailable", "aggregate_unavailable", "burst_limited"]) {
+    assert.ok(src.includes(`outcome: "${outcome}"`), outcome);
+  }
+  assert.ok((src.match(/await recordQuestion\(/g) || []).length >= 6);
+  const block = src.slice(src.indexOf("function maskQuestionPii"), src.indexOf("* 인증·관리자 확인"));
+  for (const banned of ["user.id", "accountId", "token"]) {
+    assert.ok(!block.includes(banned), banned);
+  }
 });
