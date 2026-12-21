@@ -12,7 +12,7 @@
 - `js/school-qa-core.mjs` — 순수 로직: 규칙 매칭, AI 출력 화이트리스트
   검증, 다수결·동률 보류, 분모 병기, 3개교 미만 비공개, 일일 한도 판정.
 - `tests/school-qa-core.test.mjs` — 합성자료·Edge 정적 계약 테스트
-  (`node --test tests/*.test.mjs`, 2026-12-21 재실행 24/24).
+  (`node --test tests/*.test.mjs`, 2026-12-21 재실행 26/26).
 - `supabase/functions/beagu-school-qa-v1/index.ts` — 인증·관리자 확인
   (기존 사이트 방식: `beagu_admin_accounts` 허용목록 + MFA aal2 +
   활성 세션 RPC, fail-closed), 분당 버스트·일일 한도 원자 증가,
@@ -24,6 +24,8 @@
   `qa_daily_usage`·환불 함수, `qa_burst_usage` 분당 카운터,
   `qa_public_school_rows` RPC(기존 공개 승인 소스 위 SQL 함수, 2026 제외).
   **적용 전 격리 DB 검증과 별도 승인이 필요하다.**
+- `supabase/migrations/20261221020000_beagu_school_qa_questions_v1.sql` —
+  `qa_questions` 질문 수집 테이블 초안(미적용, service_role 전용).
 - `docs/wrangler-ai-binding-patch-proposal.md` — Workers AI 바인딩 제안
   (기존 `wrangler.jsonc`는 이 PR에서 바꾸지 않는다).
 
@@ -42,6 +44,22 @@
   출력은 허용 JSON만 통과한다(SQL 생성 금지).
 - 2026년 자료는 공개 집계 전용 뷰/RPC만 조회한다.
 
+## 질문 수집 (qa_questions, 초안)
+
+선생님들이 Q&A에 실제로 입력한 질문을 별도 테이블 `qa_questions`에 쌓는다
+(또 하나의 질문 수요 데이터베이스). 마이그레이션
+`20261221020000_beagu_school_qa_questions_v1.sql` 초안은 미적용이다.
+
+- 저장 항목: 질문 원문(이메일·전화번호·주민등록번호 패턴을 가린 뒤),
+  결과 상태(`answered`·`tie_hold`·`private`·`clarify`·`limit_exceeded`·
+  `provider_unavailable`·`aggregate_unavailable`·`burst_limited`),
+  규칙/AI 매칭(`matched_by`), 해석된 `question_key`·`question_year`·
+  `sido`·`sigungu`·`value_label`, 요청의 `ai_level`.
+- 계정 식별자·세션 토큰·IP는 저장하지 않는다. `service_role` 전용
+  (RLS 켬, 정책 없음, select·insert만 grant).
+- 저장이 실패해도 답변 응답은 막지 않는다(`question_log_failed` 코드만 남김).
+- 결정 필요: 상단 안내 문구에 질문 저장 사실을 한 줄 안내할지, 보존 기간.
+
 ## 활성화 전 체크리스트
 
 - [x] 관리자 판정을 기존 사이트 방식과 정합 (허용목록+MFA+활성 세션)
@@ -55,3 +73,4 @@
 - [ ] AI 제공자 로그 보존·학습 정책 확인 후 키 연결
 - [ ] `wrangler.jsonc` AI 바인딩 채택 여부 결정
 - [ ] 홈 피드 진입 링크는 별도 후보에서 결정
+- [ ] 질문 수집(qa_questions) 안내 문구·보존 기간 확정 및 마이그레이션 적용

@@ -177,6 +177,62 @@ function logEvent(code: string): void {
 }
 
 /* ------------------------------------------------------------------ *
+ * 질문 수집 — 선생님들이 실제로 입력한 질문을 별도 데이터베이스
+ * (public.qa_questions)에 쌓는다. 원문은 이메일·전화번호·주민등록번호
+ * 패턴만 가린 뒤 저장하고, 계정 식별자·세션 토큰은 넣지 않는다.
+ * 저장이 실패해도 답변 응답은 막지 않는다(question_log_failed 코드만 남김).
+ * ------------------------------------------------------------------ */
+
+function maskQuestionPii(text: string): string {
+  return text
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[이메일]")
+    .replace(/\b0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}\b/g, "[전화번호]")
+    .replace(/\b\d{6}\s?-?\s?\d{7}\b/g, "[주민등록번호]");
+}
+
+type QuestionLogEntry = {
+  question: string;
+  outcome: string;
+  matchedBy?: "rule" | "ai" | null;
+  questionKey?: string | null;
+  year?: number | null;
+  sido?: string | null;
+  sigungu?: string | null;
+  valueLabel?: string | null;
+  aiLevel?: string | null;
+};
+
+async function recordQuestion(entry: QuestionLogEntry): Promise<void> {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/qa_questions`, {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_SERVICE_ROLE_KEY,
+        "Authorization": `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal",
+      },
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+      body: JSON.stringify({
+        question_text: maskQuestionPii(entry.question),
+        outcome: entry.outcome,
+        matched_by: entry.matchedBy ?? null,
+        question_key: entry.questionKey ?? null,
+        question_year: entry.year ?? null,
+        sido: entry.sido ?? null,
+        sigungu: entry.sigungu ?? null,
+        value_label: entry.valueLabel ?? null,
+        ai_level: entry.aiLevel ?? null,
+      }),
+    });
+    if (!res.ok) logEvent("question_log_failed");
+  } catch (_) {
+    logEvent("question_log_failed");
+  }
+}
+
+/* ------------------------------------------------------------------ *
  * 인증·관리자 확인 — 기존 사이트 방식과 동일, fail-closed.
  * beagu-notice-audience-v1 / beagu-admin-access와 같은 판정:
  *   1) Supabase Auth로 JWT 검증 (클레임만으로 인가하지 않는다)
@@ -648,6 +704,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
     });
   }
 
+  // 질문 수집에 남길 AI 수준(선택값). 클라이언트가 보낸 값은 화이트리스트만.
+  const aiLevel = typeof body["ai_level"] === "string" &&
+      ["basic", "smart", "deep"].includes(body["ai_level"])
+    ? body["ai_level"]
+    : null;
+
   // 2) 분당 버스트 제한 — 규칙 질의 포함, 일일 차감 전에 강제한다.
   const burst = await consumeBurst(user.id);
   if (!burst) {
@@ -659,6 +721,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
   if (!burst.allowed) {
     logEvent("burst_limited");
+    await recordQuestion({ question, outcome: "burst_limited", aiLevel });
     return jsonResponse(429, {
       status: "burst_limited",
       retry_after_seconds: burst.retry_after_seconds,
@@ -668,6 +731,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   // 3) 규칙 매칭 먼저(core) — 규칙 질의는 일일 한도를 차감하지 않는다.
   const rule = matchRuleQuery(question, { catalog: QUESTION_CATALOG });
+  const matchedBy: "rule" | "ai" = rule.ok ? "rule" : "ai";
   let query: QaQuery;
   let charged = false;
   let usageFields: {
@@ -696,6 +760,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
     if (!usage.allowed) {
       logEvent("limit_exceeded");
+      await recordQuestion({ question, outcome: "limit_exceeded", matchedBy, aiLevel });
       const notice = limitExceededNotice();
       return jsonResponse(429, {
         status: "limit_exceeded",
@@ -716,6 +781,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const interpreted = await interpretWithAi(question);
     if (interpreted.kind === "provider_down") {
       // 제공자 장애로 답변을 만들지 못했으므로 차감을 환불한다.
+      await recordQuestion({ question, outcome: "provider_unavailable", matchedBy, aiLevel });
       const refunded = await refundUsage(user.id);
       logEvent("provider_down_refunded");
       return jsonResponse(503, {
@@ -727,6 +793,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       });
     }
     if (interpreted.kind === "clarify") {
+      await recordQuestion({ question, outcome: "clarify", matchedBy, aiLevel });
       return clarifyResponse(usageFields);
     }
     query = interpreted.query;
@@ -740,6 +807,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const availableYears = item
       ? ALLOWED_YEARS.filter((y) => item.yearIds[y])
       : [];
+    await recordQuestion({
+      question,
+      outcome: "clarify",
+      matchedBy,
+      questionKey: query.questionKey,
+      year,
+      sido: query.sido,
+      sigungu: query.sigungu,
+      aiLevel,
+    });
     return clarifyResponse(
       usageFields,
       availableYears.length > 0
@@ -753,6 +830,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const aggregate = await fetchAndAggregate(query, year, yearItem.id);
   if (!aggregate) {
     logEvent("aggregate_unavailable");
+    await recordQuestion({
+      question,
+      outcome: "aggregate_unavailable",
+      matchedBy,
+      questionKey: query.questionKey,
+      year,
+      sido: query.sido,
+      sigungu: query.sigungu,
+      valueLabel: query.value ?? null,
+      aiLevel,
+    });
     if (charged) {
       const refunded = await refundUsage(user.id);
       if (refunded) {
@@ -774,6 +862,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const top = aggregate.breakdown?.[0] ?? null;
   logEvent(`answered_${aggregate.status}`);
+  await recordQuestion({
+    question,
+    outcome: aggregate.status,
+    matchedBy,
+    questionKey: query.questionKey,
+    year,
+    sido: query.sido,
+    sigungu: query.sigungu,
+    valueLabel: query.value ?? null,
+    aiLevel,
+  });
   return jsonResponse(200, {
     status: aggregate.status,
     result: {
