@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.01.14",
-  "name": "이어 묻는 코트",
-  "summary": "이어 묻는 코트 · 학교정보 Q&A 대화창(school-qa.html)에 Supabase 함수 엔드포인트·로그인 토큰·apikey·참여코드 세션 헤더를 연결하고, 서버가 확인한 레벨(user_level)로 AI 수준 잠금을 맞춥니다. 빠른 답변은 규칙으로 찾을 수 있는 질문 예시로 다듬습니다. 서버·DB 변경은 없습니다.",
-  "branch": "dev/qa-wire-v20114-20261221",
+  "version": "v2.01.16",
+  "name": "돌아오는 코트",
+  "summary": "돌아오는 코트 · Lv.1 검색에서 학교를 보고 뒤로 가면 보던 페이지로 돌아오고, 페이지 이동 시 결과 상단으로 맞춥니다. 나의 기록 명부 불러오기가 늦거나 실패하면 다시 시도할 수 있고, 구독 빈 상태와 게임 화면 접근성, 검색 입력 키보드 힌트를 다듬습니다. 학교 상세 역대 백분위 그래프는 다른 탭에 다녀와도 다시 표시됩니다. 서버·DB 변경은 없습니다.",
+  "branch": "dev/s1-return-court-v20116-20261221",
   "baseline": {
-    "version": "v2.01.12",
-    "sha": "5e8bda34b526e390c4835d5cc52c758b893e7b38"
+    "version": "v2.01.14",
+    "sha": "8a79cf45155842b1e0396569d69eb927737ff942"
   },
-  "scope_type": "school-qa-frontend-wire",
+  "scope_type": "search-pagekeep-quickwins-percentile",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -122,8 +122,8 @@
   const timeFormat = new Intl.DateTimeFormat('ko-KR', {
     timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit'
   });
-  const LOCKED_GUIDE = '구독은 Lv.1 이상 개인 참여코드로 로그인한 회원만 이용할 수 있어요. ' +
-    '공통비밀번호나 Lv.0 코드로는 구독할 수 없으니, 개인 참여코드로 다시 로그인해 주세요.';
+  const LOCKED_GUIDE = '구독은 Lv.1 이상 개인참여코드로 로그인한 회원만 이용할 수 있어요. ' +
+    '공통참여코드나 Lv.0 코드로는 구독할 수 없으니, 개인참여코드로 다시 로그인해 주세요.';
 
   const node = (tag, cls, text) => {
     const el = doc.createElement(tag);
@@ -169,10 +169,12 @@
     const messageEl = empty.querySelector('[data-' + prefix + '-empty-message]');
     const linkEl = empty.querySelector('[data-' + prefix + '-empty-link]');
     const retryEl = empty.querySelector('[data-' + prefix + '-retry]');
+    const assetsRetryEl = empty.querySelector('[data-' + prefix + '-assets-retry]');
     if (titleEl) titleEl.textContent = title || '';
     if (messageEl) messageEl.textContent = message || '';
     if (linkEl) linkEl.hidden = !explore;
-    if (retryEl) retryEl.hidden = !retry;
+    if (retryEl) retryEl.hidden = retry !== true;
+    if (assetsRetryEl) assetsRetryEl.hidden = retry !== 'assets';
   }
 
   function fallbackCard(name, sub, href) {
@@ -313,7 +315,7 @@
           setEmpty(recentSection, 'recent', '기록 확인 중…', '학교 명부를 불러오고 있어요.', false);
         } else if (assetState === 'error') {
           setEmpty(recentSection, 'recent', '명부를 확인하지 못했습니다.',
-            '저장된 기록은 보존됩니다. 연결을 확인한 뒤 다시 열어 주세요.', false);
+            '저장된 기록은 보존됩니다. 연결을 확인한 뒤 다시 불러와 주세요.', false, 'assets');
         } else {
           const resolved = resolveRecent(history.rows);
           const rows = filterRecent(resolved, recentKind)
@@ -372,7 +374,7 @@
           setEmpty(likedSection, 'liked', '기록 확인 중…', '학교 명부를 불러오고 있어요.', false);
         } else if (assetState === 'error') {
           setEmpty(likedSection, 'liked', '명부를 확인하지 못했습니다.',
-            '이 기기에 저장된 좋아요 기록은 보존됩니다. 연결을 확인한 뒤 다시 열어 주세요.', false);
+            '이 기기에 저장된 좋아요 기록은 보존됩니다. 연결을 확인한 뒤 다시 불러와 주세요.', false, 'assets');
         } else {
           const rows = likedMerged
             .map(x => ({ ...x, school: directory.get(x.id) }))
@@ -416,12 +418,12 @@
             '구독 목록을 불러오지 못했습니다.', '연결을 확인한 뒤 다시 불러와 주세요.', false, true);
         } else if (subView.kind === 'empty') {
           setEmpty(subscribedSection, 'subscribed', '구독한 학교가 없습니다.',
-            '학교 검색 카드나 상세 화면에서 구독하면 여기에 표시돼요.', false);
+            '학교 검색 카드나 상세 화면에서 구독하면 여기에 표시돼요.', true);
         } else if (assetState === 'loading') {
           setEmpty(subscribedSection, 'subscribed', '기록 확인 중…', '학교 명부를 불러오고 있어요.', false);
         } else if (assetState === 'error') {
           setEmpty(subscribedSection, 'subscribed', '명부를 확인하지 못했습니다.',
-            '구독 목록은 개인 계정에 그대로 있습니다. 연결을 확인한 뒤 다시 열어 주세요.', false);
+            '구독 목록은 개인 계정에 그대로 있습니다. 연결을 확인한 뒤 다시 불러와 주세요.', false, 'assets');
         } else {
           const rows = subView.ids.map(id => directory.get(id)).filter(Boolean)
             .filter(school => matchesQuery(
@@ -487,14 +489,24 @@
     if (!sub?.load) { scheduleRender(); return; }
     void Promise.resolve(sub.load(force)).catch(() => {}).then(scheduleRender);
   }
+  let assetsLoading=false;
   async function loadAssets() {
+    if(assetsLoading)return;
+    assetsLoading=true;
     try {
       if (!core) throw Error('CORE');
+      // Basics only enrich the cards (error already falls back to an empty
+      // map), so a hung basics request must not hold the whole page in
+      // 'loading': race it against the same 12s bound as the directory.
       const basicsPromise = root.BeaguPublicSchoolBasics2026
-        ? root.BeaguPublicSchoolBasics2026.index().catch(() => new Map())
+        ? Promise.race([
+            root.BeaguPublicSchoolBasics2026.index().catch(() => new Map()),
+            new Promise(resolve => root.setTimeout(() => resolve(new Map()), 12000))
+          ])
         : Promise.resolve(new Map());
       const [data, basicsIndex] = await Promise.all([
-        fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1', { cache: 'default' })
+        fetch('data/public-compare-school-directory-v1.json?v=20261122-directory1',
+          { cache: 'default', signal: root.AbortSignal?.timeout?.(12000) })
           .then(response => {
             if (!response.ok) throw Error('directory');
             return response.json();
@@ -507,8 +519,17 @@
       assetState = 'ready';
     } catch {
       assetState = 'error';
+    } finally {
+      assetsLoading=false;
     }
     render();
+  }
+  // Directory-load failures get a real retry instead of "다시 열어 주세요":
+  // reload the assets in place; stored history/likes/subscriptions are kept.
+  function retryAssets(){assetState='loading';render();void loadAssets();}
+  for(const prefix of ['recent','liked','subscribed']){
+    host.querySelector('[data-'+prefix+'-assets-retry]')
+      ?.addEventListener('click',retryAssets);
   }
 
   queryEl?.addEventListener('input', render);

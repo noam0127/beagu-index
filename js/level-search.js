@@ -12,6 +12,11 @@
   const homeEmbed=window.parent!==window&&document.documentElement.dataset.homeSearchEmbed==='1';
   const arcadeTargetId = new URLSearchParams(window.location.search).get('school_id');
   const homeSearchQuery=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);
+  // Home embed only: the parent passes the page to restore after a
+  // back-navigation. Standalone visits keep starting at page 1 (their
+  // restore path is the honor-return state), and an out-of-range page
+  // is clamped to the last page by searchFresh once the total is known.
+  const homeSearchPage=homeEmbed?Math.min(500,Math.max(0,Number.parseInt(new URLSearchParams(location.search).get('page'),10)||0)):0;
   if(homeSearchQuery)$('searchInput').value=homeSearchQuery;
   const arcadeTargetValid = typeof arcadeTargetId==='string'&&/^[A-Z0-9]{7}$/.test(arcadeTargetId);
   let arcadeTargetOpened = false;
@@ -41,7 +46,8 @@
     const hint=$('beaguLv2SortHelp'),all=$('beaguAllSorts');if(hint)hint.hidden=isLv2;if(all)all.hidden=!isLv2;
     syncSortMenu();
   }
-  let mode = (homeSearchQuery||arcadeTargetValid)?'school':'region', page = 0, timer, serial = 0;
+  let mode = (homeSearchQuery||arcadeTargetValid)?'school':'region', page = homeSearchPage, timer, serial = 0;
+  let pagerScrollPending=false;
   $('schoolPanel').hidden=mode!=='school';$('regionPanel').hidden=mode!=='region';$('schoolTab').setAttribute('aria-selected',String(mode==='school'));$('regionTab').setAttribute('aria-selected',String(mode==='region'));
   const LIMIT = 20;
   const YEARS = [2023, 2024, 2025, 2026];
@@ -239,7 +245,7 @@
     showUpgrade();
     if(restoreHonorSearch())return;
     if(arcadeTargetValid)void openArcadeTarget();
-    else if(homeSearchQuery && $('searchInput').value.trim())void search(true,homeEmbed&&new URLSearchParams(location.search).get('confirm')==='1',false);
+    else if(homeSearchQuery && $('searchInput').value.trim())void search(page===0,homeEmbed&&new URLSearchParams(location.search).get('confirm')==='1',false);
     else if(restoreQuery&&($('searchInput').value.trim()||$('regionSelect').value))void search(true,false,false);
   }
   function restoreHonorSearch(){
@@ -572,8 +578,8 @@
     if(event.key!=='Enter'||event.isComposing||!$('searchInput').value.trim())return;
     event.preventDefault();clearTimeout(timer);void search(true,true);
   });
-  $('prevPage').addEventListener('click', () => {if($('pager').hidden||$('prevPage').disabled||page<=0)return;page--;void search(false);});
-  $('nextPage').addEventListener('click', () => {if($('pager').hidden||$('nextPage').disabled)return;page++;void search(false);});
+  $('prevPage').addEventListener('click', () => {if($('pager').hidden||$('prevPage').disabled||page<=0)return;page--;pagerScrollPending=true;void search(false);});
+  $('nextPage').addEventListener('click', () => {if($('pager').hidden||$('nextPage').disabled)return;page++;pagerScrollPending=true;void search(false);});
 
   function addRow(host,label,value,comparison=null){
     const div=make('div','data-row');
@@ -1428,9 +1434,19 @@
       $('resultCount').append(make('div','beagu-mean-sort-note','2023~2025년 평균으로 정렬합니다. 카드의 역대 평균에는 2026년 백분위도 반영합니다.'));
     }
     $('pager').hidden = pages <= 1;
-    $('pageInfo').textContent = `${page + 1} / ${pages || 1}`;
+    $('pageInfo').textContent = `${page + 1} / ${pages || 1} 페이지`;
     $('prevPage').disabled = page === 0;
     $('nextPage').disabled = page + 1 >= pages;
+    $('prevPage').setAttribute('aria-label',page===0?'이전 페이지 없음':`이전 페이지 · ${page} / ${pages} 페이지로 이동`);
+    $('nextPage').setAttribute('aria-label',page+1>=pages?'다음 페이지 없음':`다음 페이지 · ${page+2} / ${pages} 페이지로 이동`);
+    // Report the settled page (after any last-page clamp) to the home
+    // parent so its return state matches what is on screen. Only a
+    // pager click asks the parent to scroll; the initial restore and
+    // detail repaints must not move the page. Standalone, scroll the
+    // results top into view for the same reason.
+    if(homeEmbed)parent.postMessage({type:'beagu-home-search-page',page,scroll:pagerScrollPending},location.origin);
+    else if(pagerScrollPending)$('resultCount').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    pagerScrollPending=false;
     if (!list.length) { if(window.BeaguRegionExplore)window.BeaguRegionExplore.empty(host,mode,()=>{$('officeSelect').value='';void search(true);});else host.append(make('div','empty','검색 결과가 없습니다.')); return; }
     for (const school of list) {
       const {card,open:button,detail,experience}=BeaguSchoolSearchCard.createCard(school,{
@@ -1635,7 +1651,7 @@
   // A completed protected result is never reused; a fresh search rechecks release state.
   let activeSearch=null;
   function search(reset,explicitEnter=false,retryPublicHistory=true){
-    if (reset||!Number.isSafeInteger(page)||page<0||page>500)page=0;
+    if (reset||!Number.isSafeInteger(page)||page<0||page>500){page=0;pagerScrollPending=false;}
     const searchKey=JSON.stringify([authGeneration,viewerTier,mode,page,
       mode==='school'?$('searchInput').value.trim():$('regionSelect').value,
       mode==='region'?$('officeSelect').value:'',
@@ -1709,6 +1725,7 @@
         console.warn('레벨1 공개 보조자료 표시 실패',error);
       });
     } catch (error) {
+      pagerScrollPending=false;
       if (request !== serial || error.stale) return;
       if(error.unauthorized){loggedOut('인증이 만료되었습니다. 참여코드로 다시 로그인해주세요.');return;}
       console.error(error);
