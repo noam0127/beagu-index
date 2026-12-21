@@ -15,9 +15,9 @@ for(const engine of [chromium,webkit]){
  await page.addScriptTag({content:read('js/beagu-history-question-v1.js')});
  await page.addScriptTag({content:visual+'\nwindow.visual=questionComparisonVisual;'});
  await page.evaluate(()=>{document.querySelector('#fixture').append(visual({nation:'그렇다',regional:'보통이다',school:'매우 그렇다',options:['전혀 그렇지 않다','그렇지 않다','보통이다','그렇다','매우 그렇다'],year:2026,area:'부산'}));});
- assert.match(await page.locator('.hq-head').innerText(),/문항\/우리학교/);
- assert.match(await page.locator('.hq-values').innerText(),/매우 그렇다/);
- assert.match(await page.locator('.hq-values').innerText(),/자료 없음/);
+ assert.match(await page.locator('.hq-head').textContent(),/문항\/우리학교/);
+ assert.match(await page.locator('.hq-values').textContent(),/매우 그렇다/);
+ assert.match(await page.locator('.hq-values').textContent(),/자료 없음/);
  for(const width of [390,1280]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
  await page.evaluate(()=>{window.SUPABASE_URL='https://fixture.invalid';window.supabaseClient={auth:{getSession:async()=>({data:{session:{access_token:'synthetic-admin'}}})}};window.payloads=[];window.calls=[];window.BeaguEditedSheet={validClientId:()=>true,prepare:async()=>{},source:()=>({id:'fixture'}),authorize:async()=> 'synthetic-google',read:async(ref,token,include)=>{calls.push(include);return [[['header'],['row']],[['key','value']],[['national']],[['regional']]];}};window.fetch=async(url,o)=>{payloads.push(JSON.parse(o.body));return Response.json({ok:true,schools:1})};});
  await page.addScriptTag({content:read('js/beagu-2026-edited-admin-v1.js')});
