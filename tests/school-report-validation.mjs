@@ -85,7 +85,7 @@ assert.ok(src.includes('groupItems.forEach(item=>wrap.append(renderItem(item)))'
 assert.ok(!src.includes("const groups=['전체 영역'"),'Remove the redundant all-category pill');
 assert.ok(src.includes("state.category=state.category===g?'전체 영역':g"),'Tapping an active category resets to all questions');
 assert.ok(!html.includes('선택지에 순서가 없어 가로 위치는 표시하지 않습니다.'),'No empty-axis explanation box');
-assert.ok(src.includes("root.className='question-visual hq-table'"),'Comparison values remain visible without an ordinal axis');
+assert.ok(src.includes("root.className='question-visual question-visual--values-only hq-table'"),'Comparison values remain visible without an ordinal axis');
 assert.ok(src.includes("displayQuestionLabel("),'Repeated grouped-question instruction must be shortened');
 assert.ok(html.includes('.hq-cell{'),'Removed notices leave no excess gap');
 
