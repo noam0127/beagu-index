@@ -6851,6 +6851,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 305,
+      "version": "v2.01.09",
+      "name": "2026년 학교별 조사 결과 공개 시점",
+      "scope": "2026년 학교별 조사 결과 공개 시점 · 2026년 학교별 검수와 개인정보 보호 심사를 거쳐 승인한 자료에 별도 대기를 두지 않는 정책을 공개 안내와 백분위 승인 문구에 반영합니다. 학교별 승인, 열람 레벨과 철회 기준은 그대로입니다. 서버 정책을 적용한 뒤 안내를 게시합니다.",
+      "scope_type": "school-2026-approval-guidance",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/school-2026-approval-timing-v20109",
+      "baseline_sha": "229e210a5811712e004d1fb5c3996d21c24f7fb7",
+      "dependencies": [
+        "v2.01.08"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
