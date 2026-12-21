@@ -16,8 +16,19 @@
   `X-Beagu-Session`으로 보낸다. `apikey`는 공개(publishable) 키다.
   `session`/`init` 응답의 `user_level`로 `setUserLevel(data.user_level)`을
   동기화하고, `403 level_required`는 채팅을 닫지 않고 안내만 한다.
+  (v2.01.16 후보) 개별 학교 답변을 렌더링한다: `intent:"school_info"`
+  (위치·주소·교육지원청·설립구분 같은 공개 기본정보, 전 레벨)는 서버 문장과
+  학교 상세 링크(`school_url: school-report.html?school_id=…`)를, `intent:"school_item"`
+  (개별 학교 설문 문항 대표값, Lv.1+)은 대표값(또는 아직 공개 승인 대표값 없음)
+  안내와 학교 상세 링크를 보여 준다. Lv.0의 `school_item`은 서버가 200
+  `status:"level_locked"`로 닫고 화면은 서버 문구만 보여 준다. 예시 질문에
+  "명주초 어디 있어?"를 더한다.
 - `js/school-qa-core.mjs` — 순수 로직: 규칙 매칭, AI 출력 화이트리스트
   검증, 다수결·동률 보류, 분모 병기, 3개교 미만 비공개, 일일 한도 판정.
+  (v2.01.16 후보) `extractSchoolQuery`·`isValidSchoolQuery`·`sidoStandardFromName`·
+  `SCHOOL_PUBLIC_COLUMNS`·`SCHOOL_LOOKUP_FILTERS`·`SCHOOL_INTENTS`를 더해
+  `matchRuleQuery`가 `school_item`·`school_info` 질의를 만들고 `validateAiQuery`가
+  `schoolQuery`를 검증한다.
 - `tests/school-qa-core.test.mjs` — 합성자료·Edge 정적 계약 테스트
   (`node --test tests/*.test.mjs`, 2026-12-21 재실행 24/24).
 - `supabase/functions/beagu-school-qa-v1/index.ts` — 인증·관리자 확인
@@ -48,6 +59,33 @@
   보내지 않는다. AI 입력은 질문·문항 카탈로그·지역 목록뿐이며,
   출력은 허용 JSON만 통과한다(SQL 생성 금지).
 - 2026년 자료는 공개 집계 전용 뷰/RPC만 조회한다.
+
+## 개별 학교 질문 — `school_item` · `school_info` (v2.01.16 후보)
+
+"명주초에 친목회가 있어?", "명주초 어디 있어?"처럼 학교 하나를 콕 집어 묻는
+질문을 지원한다. 새 SQL 마이그레이션은 없다. 이미 배포된 `qa_public_school_rows`와
+`public.schools` 공개 기본 컬럼만 쓴다. 서버 처리(`index.ts`·`answerSchoolQuery`)는
+`main`의 `beagu-school-qa-v1` 변경과 같은 계약이다.
+
+- 규칙 매칭: 학교 이름(`…초`/`…초등학교`, 한글·숫자 1~15자, 일반 명사 "초등학교"·"초교"와
+  한 글자 "초" 제외)이 있으면 문항 키워드가 있을 때 `intent:"school_item"`, 없고
+  위치·주소·교육지원청·기본정보·어디·알려줘 같은 키워드(학교 이름만 적은 "명주초"도 포함)가
+  있으면 `intent:"school_info"`로 본다. 시도·시군구·연도는 있으면 함께 싣는다.
+- `school_info`(전 레벨): `public.schools`의 공개 기본 컬럼(`school_id, school_name,
+  sido_standard, support_office, education_office, address, establishment`)만 조회해
+  바로 답한다. `{ status:"answered", intent:"school_info", school_id, school_name, region,
+  support_office, education_office, address, establishment, school_url, message }`.
+- `school_item`(Lv.1 이상): `qa_public_school_rows(year, school.sido_standard, null, item.id)`
+  에서 `school_id`가 같은 행만 꺼내 `value_label`을 답한다(값이 없으면 `value_label:null`과
+  "아직 공개 승인된 대표값이 없습니다" 문구). Lv.0에는 학교 명부를 조회하기 전에 200
+  `{ status:"level_locked", required_level:1 }`만 돌려준다(존재·자료 유무 비공개).
+- 0건: `clarify`("해당 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.")
+  2건 이상(동명이교): `clarify` + 최대 5곳 목록 + `clarify_options`(`시도 시군구 학교명`).
+- AI 화이트리스트: `schoolQuery`(한글·숫자·공백 2~30자, `초`/`초등학교`로 끝, 줄기에 한글,
+  인젝션 차단)가 있어야 `school_item`·`school_info`가 통과한다. `sido`는 없어도 된다.
+- 화면(`school-qa.html`): `renderSchoolInfo`·`renderSchoolItem`이 서버 `message`와
+  `school_url`(`school-report.html?school_id=…`, 형식 검증 후 링크)을 렌더링한다.
+  서버 문장만 쓰고 숫자를 만들지 않는다.
 
 ## 활성화 전 체크리스트
 
