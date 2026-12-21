@@ -6851,6 +6851,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 305,
+      "version": "v2.01.09",
+      "name": "골라 묻는 코트",
+      "scope": "골라 묻는 코트 · 기본채팅 대화창 입력칸 오른쪽에 AI 수준 선택기를 더합니다. ⚡ 빠른 답변(Lv.0) · 🧠 자세한 답변(Lv.1) · 🔬 깊은 답변(Lv.2) 세 단계이며, 회원 레벨보다 높은 수준은 🔒로 잠깁니다. 지금은 관리자 미리보기라 서버 세션이 확인된 관리자에게 세 단계가 열리고, 실제 제한은 서버가 검증해 강제합니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "school-qa-ai-level",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/qa-level-v20109-20261221",
+      "baseline_sha": "229e210a5811712e004d1fb5c3996d21c24f7fb7",
+      "dependencies": [
+        "v2.01.08"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

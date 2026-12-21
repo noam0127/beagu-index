@@ -82,6 +82,36 @@
     background: #1c2333; color: #fff; text-decoration: none; font-weight: 600;
   }
   .limit-actions a.secondary { background: #fff; color: #1c2333; border: 1px solid #cbd3e1; }
+  .level-picker { position: relative; display: flex; }
+  .level-button {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid #cbd3e1; background: #fff; color: #1c2333;
+    border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px;
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .level-button:hover { background: #f4f6fb; }
+  .level-button[disabled] { opacity: .55; cursor: not-allowed; }
+  .level-button .level-caret { color: #5b6577; font-size: 12px; }
+  .level-menu {
+    position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 20;
+    width: min(320px, 82vw); padding: 6px; display: flex; flex-direction: column; gap: 2px;
+    background: #fff; border: 1px solid #dde2ea; border-radius: 14px;
+    box-shadow: 0 10px 28px rgba(28, 35, 51, .16);
+  }
+  .level-option {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 10px; border: 0; border-radius: 10px; background: transparent;
+    text-align: left; font: inherit; color: inherit; cursor: pointer;
+  }
+  .level-option:hover:not([aria-disabled="true"]) { background: #f4f6fb; }
+  .level-option[aria-selected="true"] { background: #eef2ff; }
+  .level-option[aria-disabled="true"] { cursor: not-allowed; color: #8a93a3; }
+  .level-option-icon { font-size: 20px; }
+  .level-option-text { flex: 1; display: flex; flex-direction: column; }
+  .level-option-text strong { font-size: 15px; }
+  .level-option-text small { font-size: 12px; color: #5b6577; }
+  .level-option-tag { font-size: 12px; font-weight: 600; color: #5b6577; white-space: nowrap; }
+  .level-option[aria-disabled="true"] .level-option-tag { color: #9a6a00; }
 </style>
 </head>
 <body>
@@ -141,6 +171,13 @@
       <label class="hidden" for="question">질문 입력</label>
       <textarea id="question" maxlength="500" rows="2"
         placeholder="예: 2026년 부산 토요근무 현황 알려줘 (Enter 전송, Shift+Enter 줄바꿈)"></textarea>
+      <div class="level-picker" id="level-picker">
+        <button type="button" id="ai-level-button" class="level-button"
+          aria-haspopup="listbox" aria-expanded="false" aria-controls="ai-level-menu">
+          <span id="ai-level-button-label">⚡ 빠른 답변</span><span class="level-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="ai-level-menu" class="level-menu hidden" role="listbox" aria-label="AI 수준"></div>
+      </div>
       <button type="submit" id="send-button">전송</button>
     </form>
   </section>
@@ -174,8 +211,102 @@ const limitView = document.getElementById("limit-view");
 const composer = document.getElementById("composer");
 const questionEl = document.getElementById("question");
 const sendButton = document.getElementById("send-button");
+const levelPicker = document.getElementById("level-picker");
+const levelButton = document.getElementById("ai-level-button");
+const levelButtonLabel = document.getElementById("ai-level-button-label");
+const levelMenu = document.getElementById("ai-level-menu");
 
 let sending = false;
+
+/* ------------------------------------------------------------------ *
+ * AI 수준 선택 — 입력칸 오른쪽에서 ChatGPT처럼 고른다.
+ * 잠금 표시는 안내일 뿐이고, 실제 제한은 서버가 세션을 검증해 강제한다.
+ *   ⚡ 빠른 답변  Lv.0부터 (규칙으로 찾을 수 있는 질문)
+ *   🧠 자세한 답변 Lv.1부터 (AI가 질문을 해석)
+ *   🔬 깊은 답변  Lv.2부터 (분포·확장 문항)
+ * ------------------------------------------------------------------ */
+const AI_LEVELS = [
+  { id: "basic", icon: "⚡", name: "빠른 답변", minLevel: 0, desc: "규칙으로 찾을 수 있는 질문에 빠르게 답해요." },
+  { id: "smart", icon: "🧠", name: "자세한 답변", minLevel: 1, desc: "AI가 질문을 해석해 더 많은 질문에 답해요." },
+  { id: "deep", icon: "🔬", name: "깊은 답변", minLevel: 2, desc: "분포와 확장 문항까지 깊이 살펴봐요." },
+];
+let userLevel = 0;              // 서버 확인 전에는 기본 단계만 열린다
+let selectedAiLevel = "basic";
+
+function levelById(id) {
+  return AI_LEVELS.find((level) => level.id === id) || AI_LEVELS[0];
+}
+function isLevelUnlocked(level) {
+  return userLevel >= level.minLevel;
+}
+function renderLevelMenu() {
+  levelMenu.textContent = "";
+  for (const level of AI_LEVELS) {
+    const unlocked = isLevelUnlocked(level);
+    const selected = level.id === selectedAiLevel;
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "level-option";
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", selected ? "true" : "false");
+    if (!unlocked) option.setAttribute("aria-disabled", "true");
+    const icon = document.createElement("span");
+    icon.className = "level-option-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = level.icon;
+    const text = document.createElement("span");
+    text.className = "level-option-text";
+    const name = document.createElement("strong");
+    name.textContent = level.name;
+    const desc = document.createElement("small");
+    desc.textContent = level.desc;
+    text.append(name, desc);
+    const tag = document.createElement("span");
+    tag.className = "level-option-tag";
+    if (!unlocked) tag.textContent = "🔒 Lv." + level.minLevel + " 이상";
+    else if (selected) tag.textContent = "✓ 선택됨";
+    option.append(icon, text, tag);
+    option.addEventListener("click", () => chooseAiLevel(level.id));
+    levelMenu.appendChild(option);
+  }
+}
+function openLevelMenu() {
+  renderLevelMenu();
+  levelMenu.classList.remove("hidden");
+  levelButton.setAttribute("aria-expanded", "true");
+}
+function closeLevelMenu() {
+  levelMenu.classList.add("hidden");
+  levelButton.setAttribute("aria-expanded", "false");
+}
+function chooseAiLevel(id) {
+  const level = levelById(id);
+  if (!isLevelUnlocked(level)) {
+    addMessage("bot", level.name + "은 Lv." + level.minLevel + " 이상 회원부터 열려요. 레벨 안내는 levels.html에서 볼 수 있습니다.");
+    closeLevelMenu();
+    return;
+  }
+  selectedAiLevel = level.id;
+  levelButtonLabel.textContent = level.icon + " " + level.name;
+  closeLevelMenu();
+  questionEl.focus();
+}
+function setUserLevel(level) {
+  userLevel = Math.max(0, Math.min(2, Number(level) || 0));
+  if (!isLevelUnlocked(levelById(selectedAiLevel))) selectedAiLevel = "basic";
+  const current = levelById(selectedAiLevel);
+  levelButtonLabel.textContent = current.icon + " " + current.name;
+  renderLevelMenu();
+}
+levelButton.addEventListener("click", () => {
+  if (levelMenu.classList.contains("hidden")) openLevelMenu(); else closeLevelMenu();
+});
+document.addEventListener("click", (event) => {
+  if (!levelPicker.contains(event.target)) closeLevelMenu();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeLevelMenu();
+});
 
 /* ------------------------------------------------------------------ *
  * 서버 호출 — 질문 텍스트와 세션 토큰만 보낸다.
@@ -318,7 +449,7 @@ async function submitQuestion(rawText) {
   const pending = addMessage("bot", "답변을 준비하고 있습니다…");
 
   try {
-    const { status, data } = await callQa({ action: "ask", question });
+    const { status, data } = await callQa({ action: "ask", question, ai_level: selectedAiLevel });
     pending.remove();
 
     if (status === 401 || status === 403) {
@@ -395,6 +526,9 @@ async function init() {
     if (status === 200 && data && data.status === "ok") {
       lockedView.classList.add("hidden");
       chatView.classList.remove("hidden");
+      // 관리자 미리보기: 서버가 관리자 세션을 확인했으므로 세 단계를 모두 연다.
+      // 일반 공개 전환 시에는 참여코드 레벨 세션(beagu-level-api verify)의 level로 채운다.
+      setUserLevel(2);
       renderRemaining(data);
       if (typeof data.remaining === "number" && data.remaining <= 0) {
         showLimitExceeded(data);
