@@ -670,6 +670,42 @@ async function consumeBurst(caller: Caller, limit: number): Promise<BurstRow | n
  * 제공자 순서: Workers AI → Groq → Gemini (QA_AI_PROVIDER_ORDER로 조정).
  * ------------------------------------------------------------------ */
 
+type AiProviderResult =
+  | { ok: true; text: string }
+  | { ok: false; code: string };
+
+// 제공자 HTTP 실패를 짧은 진단 코드로 바꾼다(상태 코드·오류 이유만, 키·원문 없음).
+async function providerFailureCode(provider: string, res: Response): Promise<string> {
+  let reason = "";
+  try {
+    const body = await res.json();
+    const err = body?.error;
+    if (err && typeof err === "object") {
+      const detail = Array.isArray(err.details)
+        ? err.details.find((d: { reason?: unknown }) =>
+          d && typeof d.reason === "string" && d.reason !== ""
+        )
+        : null;
+      reason = [err.status, detail?.reason]
+        .filter((s: unknown) => typeof s === "string" && s !== "")
+        .map((s: string) => s.replace(/[^A-Za-z0-9_]/g, "_"))
+        .join("/");
+    }
+  } catch {
+    // 본문이 JSON이 아니면 상태 코드만 남긴다.
+  }
+  const code = `http_${res.status}${reason ? ":" + reason : ""}`;
+  console.error(JSON.stringify({ fn: "beagu-school-qa-v1", provider, code }));
+  return code;
+}
+
+function providerExceptionCode(provider: string, err: unknown): string {
+  const name = (err as { name?: unknown })?.name;
+  const code = name === "TimeoutError" || name === "AbortError" ? "timeout" : "network_error";
+  console.error(JSON.stringify({ fn: "beagu-school-qa-v1", provider, code }));
+  return code;
+}
+
 function buildInterpretationPrompt(question: string, catalog: CatalogItem[] = QUESTION_CATALOG): {
   system: string;
   user: string;
@@ -691,11 +727,11 @@ function buildInterpretationPrompt(question: string, catalog: CatalogItem[] = QU
   return { system, user };
 }
 
-async function callWorkersAi(system: string, user: string): Promise<string | null> {
+async function callWorkersAi(system: string, user: string): Promise<AiProviderResult> {
   const accountId = Deno.env.get("WORKERS_AI_ACCOUNT_ID");
   const apiToken = Deno.env.get("WORKERS_AI_API_TOKEN");
   const model = Deno.env.get("WORKERS_AI_MODEL");
-  if (!accountId || !apiToken || !model) return null;
+  if (!accountId || !apiToken || !model) return { ok: false, code: "not_configured" };
   try {
     const res = await fetch(
       `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`,
@@ -715,19 +751,20 @@ async function callWorkersAi(system: string, user: string): Promise<string | nul
         signal: AbortSignal.timeout(AI_TIMEOUT_MS),
       },
     );
-    if (!res.ok) return null;
+    if (!res.ok) return { ok: false, code: await providerFailureCode("workers", res) };
     const data = await res.json();
     const text = data?.result?.response;
-    return typeof text === "string" ? text : null;
-  } catch {
-    return null;
+    if (typeof text !== "string" || text.trim() === "") return { ok: false, code: "empty" };
+    return { ok: true, text };
+  } catch (err) {
+    return { ok: false, code: providerExceptionCode("workers", err) };
   }
 }
 
-async function callGroq(system: string, user: string): Promise<string | null> {
+async function callGroq(system: string, user: string): Promise<AiProviderResult> {
   const apiKey = Deno.env.get("GROQ_API_KEY");
   const model = Deno.env.get("GROQ_MODEL");
-  if (!apiKey || !model) return null;
+  if (!apiKey || !model) return { ok: false, code: "not_configured" };
   try {
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
@@ -746,19 +783,20 @@ async function callGroq(system: string, user: string): Promise<string | null> {
       }),
       signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     });
-    if (!res.ok) return null;
+    if (!res.ok) return { ok: false, code: await providerFailureCode("groq", res) };
     const data = await res.json();
     const text = data?.choices?.[0]?.message?.content;
-    return typeof text === "string" ? text : null;
-  } catch {
-    return null;
+    if (typeof text !== "string" || text.trim() === "") return { ok: false, code: "empty" };
+    return { ok: true, text };
+  } catch (err) {
+    return { ok: false, code: providerExceptionCode("groq", err) };
   }
 }
 
-async function callGemini(system: string, user: string): Promise<string | null> {
+async function callGemini(system: string, user: string): Promise<AiProviderResult> {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   const model = Deno.env.get("GEMINI_MODEL");
-  if (!apiKey || !model) return null;
+  if (!apiKey || !model) return { ok: false, code: "not_configured" };
   try {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -772,23 +810,41 @@ async function callGemini(system: string, user: string): Promise<string | null> 
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: "user", parts: [{ text: user }] }],
-          generationConfig: { temperature: 0, responseMimeType: "application/json" },
+          generationConfig: {
+            temperature: 0,
+            responseMimeType: "application/json",
+            // 질문 해석은 짧은 JSON 객체 하나다. gemini-2.5-flash 기본 thinking이
+            // 8초 제한(AI_TIMEOUT_MS)을 넘기지 않도록 thinking을 끈다(0 허용).
+            thinkingConfig: { thinkingBudget: 0 },
+          },
         }),
         signal: AbortSignal.timeout(AI_TIMEOUT_MS),
       },
     );
-    if (!res.ok) return null;
+    if (!res.ok) return { ok: false, code: await providerFailureCode("gemini", res) };
     const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    return typeof text === "string" ? text : null;
-  } catch {
-    return null;
+    const parts = Array.isArray(data?.candidates?.[0]?.content?.parts)
+      ? data.candidates[0].content.parts
+      : [];
+    // thinking 파트(thought:true)가 앞에 와도 최종 답변 파트만 꺼낸다.
+    const text = parts.find((p: { thought?: boolean; text?: unknown }) =>
+      p && p.thought !== true && typeof p.text === "string" && p.text.trim() !== ""
+    )?.text;
+    if (typeof text !== "string") {
+      const finish = data?.candidates?.[0]?.finishReason ?? data?.promptFeedback?.blockReason ?? "none";
+      const code = `empty:${String(finish).replace(/[^A-Za-z0-9_]/g, "_")}`;
+      console.error(JSON.stringify({ fn: "beagu-school-qa-v1", provider: "gemini", code }));
+      return { ok: false, code };
+    }
+    return { ok: true, text };
+  } catch (err) {
+    return { ok: false, code: providerExceptionCode("gemini", err) };
   }
 }
 
 const AI_PROVIDERS: Record<
   string,
-  (system: string, user: string) => Promise<string | null>
+  (system: string, user: string) => Promise<AiProviderResult>
 > = {
   workers: callWorkersAi,
   groq: callGroq,
@@ -798,7 +854,7 @@ const AI_PROVIDERS: Record<
 type InterpretResult =
   | { kind: "query"; query: QaAnyQuery }
   | { kind: "clarify" }        // AI가 답했지만 질의로 확정 불가 (차감 유지)
-  | { kind: "provider_down" }; // 제공자 전멸/형식 붕괴 (차감 환불 대상)
+  | { kind: "provider_down"; failures: string[] }; // 제공자 전멸/형식 붕괴 (차감 환불 대상)
 
 async function interpretWithAi(question: string, catalog: CatalogItem[] = QUESTION_CATALOG): Promise<InterpretResult> {
   const order = (Deno.env.get("QA_AI_PROVIDER_ORDER") ?? "workers,groq,gemini")
@@ -806,17 +862,22 @@ async function interpretWithAi(question: string, catalog: CatalogItem[] = QUESTI
   const { system, user } = buildInterpretationPrompt(question, catalog);
 
   let sawResponse = false;
+  const failures: string[] = [];
   for (const name of order) {
-    const raw = await AI_PROVIDERS[name](system, user);
-    if (raw === null) continue; // 키 없음/장애 → 다음 제공자
+    const result = await AI_PROVIDERS[name](system, user);
+    if (!result.ok) {
+      // 키가 없는 제공자는 장애가 아니므로 진단 코드에 넣지 않는다.
+      if (result.code !== "not_configured") failures.push(`${name}:${result.code}`);
+      continue; // 키 없음/장애 → 다음 제공자
+    }
     sawResponse = true;
     // 검증은 core가 한다. 허용 밖 키·값·인젝션은 전부 clarify로 떨어진다.
-    const validated = validateAiQuery(raw, { catalog });
+    const validated = validateAiQuery(result.text, { catalog });
     if (validated.ok) return { kind: "query", query: validated.query as QaAnyQuery };
     // 빈 객체·허용 밖 값은 "해석 불가"로 보고 다음 제공자를 시도한다.
   }
   // 응답을 하나라도 받았으면 해석 불가(clarify), 전부 무응답이면 제공자 장애.
-  return sawResponse ? { kind: "clarify" } : { kind: "provider_down" };
+  return sawResponse ? { kind: "clarify" } : { kind: "provider_down", failures };
 }
 
 /* ------------------------------------------------------------------ *
@@ -1440,10 +1501,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
       await recordQuestion({ question, outcome: "provider_unavailable", matchedBy, aiLevel });
       const refunded = await refundDailyUsage(caller, dailyLimit);
       logEvent("provider_down_refunded");
+      // 운영 진단: 관리자 미리보기 호출에만 제공자별 실패 코드를 돌려준다(키·질문 원문 없음).
+      const adminDiag = caller.kind === "admin" && interpreted.failures.length > 0
+        ? ` [진단: ${interpreted.failures.join(", ")}]`
+        : "";
       return jsonResponse(503, {
         status: "provider_unavailable",
         ...basePayload,
-        message: "AI 해석 서버가 응답하지 않아 질문 횟수를 차감하지 않았습니다. 잠시 후 다시 시도해 주세요.",
+        message: "AI 해석 서버가 응답하지 않아 질문 횟수를 차감하지 않았습니다. 잠시 후 다시 시도해 주세요." + adminDiag,
+        ...(caller.kind === "admin" && interpreted.failures.length > 0
+          ? { ai_provider_error: interpreted.failures }
+          : {}),
         remaining: refunded?.remaining ?? usageFields.remaining,
         limit: dailyLimit,
         resets_at: refunded?.resets_at ?? usageFields.resets_at,
