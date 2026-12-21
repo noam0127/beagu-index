@@ -379,6 +379,11 @@ export function aggregateSchools(input = {}) {
     intent = "ratio",
     value = null,
     nonContentValues,
+    // 승인 공개 소스가 학교별 최빈값만 줄 때 동률 제외 건수는 알 수 없다.
+    // null이면 0으로 위장하지 않고 "제공 불가"로 표기한다.
+    tieExcludedCount: tieExcludedOverride,
+    // 체크박스 문항: 학교가 선택한 항목 전부에 기여한다(합계>분모 가능).
+    multiSelect = false,
   } = input;
   if (!ALLOWED_INTENTS.includes(intent)) {
     throw new TypeError(`intent는 ${ALLOWED_INTENTS.join("|")} 중 하나여야 합니다.`);
@@ -412,15 +417,37 @@ export function aggregateSchools(input = {}) {
   }
 
   const valid = []; // 대표값이 정해진 학교
-  let tieExcludedCount = 0;
+  let computedTieExcludedCount = 0;
+  const nonContent = new Set(
+    (nonContentValues ?? DEFAULT_NON_CONTENT_VALUES).map(normalizeText),
+  );
   for (const school of bySchool.values()) {
+    if (multiSelect) {
+      const picked = [...new Map(
+        school.responses
+          .map((r) => String(r ?? "").trim().replace(/\s+/g, " "))
+          .filter((r) => r !== "" && !nonContent.has(normalizeText(r)))
+          .map((r) => [normalizeText(r), r]),
+      ).values()];
+      if (picked.length > 0) {
+        valid.push({
+          schoolId: school.schoolId,
+          schoolName: school.schoolName,
+          value: picked.join(", "),
+          values: picked,
+        });
+      }
+      continue;
+    }
     const rep = representativeValue(school.responses, { nonContentValues });
     if (rep.status === "answered") {
-      valid.push({ schoolId: school.schoolId, schoolName: school.schoolName, value: rep.value });
+      valid.push({ schoolId: school.schoolId, schoolName: school.schoolName, value: rep.value, values: [rep.value] });
     } else if (rep.status === "tie_hold") {
-      tieExcludedCount += 1;
+      computedTieExcludedCount += 1;
     }
   }
+  const tieExcludedCount =
+    tieExcludedOverride === undefined ? computedTieExcludedCount : tieExcludedOverride;
 
   const validSchoolCount = valid.length;
 
@@ -454,10 +481,15 @@ export function aggregateSchools(input = {}) {
       ? `유효 응답 ${validSchoolCount}개교 / 지역 전체 ${regionTotalSchools}개교` +
         (responseRate !== null ? ` (유효 응답률 ${round1(responseRate * 100)}%)` : "")
       : `유효 응답 ${validSchoolCount}개교`;
-  const tieText = `동률로 판단이 보류된 학교 ${tieExcludedCount}개교는 분자와 유효 응답 학교 수에서 제외했습니다.`;
+  const tieText = tieExcludedCount === null
+    ? "동률·상충으로 제외된 학교 수는 승인된 공개 소스에서 제공되지 않아 표시할 수 없습니다. " +
+      "표시된 학교는 공개 승인된 대표값이 있는 학교만입니다."
+    : `동률로 판단이 보류된 학교 ${tieExcludedCount}개교는 분자와 유효 응답 학교 수에서 제외했습니다.`;
 
   const matched =
-    value === null ? valid : valid.filter((s) => normalizeText(s.value) === normalizeText(value));
+    value === null
+      ? valid
+      : valid.filter((s) => s.values.some((v) => normalizeText(v) === normalizeText(value)));
   const numerator = matched.length;
   const ratio = numerator / validSchoolCount;
 
@@ -485,7 +517,9 @@ export function aggregateSchools(input = {}) {
   let breakdown = null;
   if (value === null) {
     const counts = new Map();
-    for (const s of valid) counts.set(s.value, (counts.get(s.value) ?? 0) + 1);
+    for (const s of valid) {
+      for (const v of s.values) counts.set(v, (counts.get(v) ?? 0) + 1);
+    }
     breakdown = [...counts.entries()]
       .map(([v, count]) => ({
         value: v,

@@ -111,3 +111,28 @@ test("분당 버스트 제한이 일일 차감보다 먼저 강제된다", () =>
   assert.match(migration, /create or replace function public\.qa_consume_burst/);
   assert.match(migration, /enable row level security/i);
 });
+
+test("집계 RPC는 기존 공개 승인 소스만 읽고 2026을 제외한다", () => {
+  for (const table of [
+    "beagu_school_question_aggregates_v2",
+    "beagu_verified_school_question_distributions_v1",
+    "beagu_school_question_modes_supplement_v1",
+    "beagu_school_checkbox_choices_v1",
+    "public.schools",
+  ]) {
+    assert.ok(migration.includes(table), table);
+  }
+  for (const status of [
+    "OWNER_AUTHORIZED_CLOSED_CHOICE",
+    "APPROVED_AGGREGATE_ONLY",
+    "SOURCE_VERIFIED_UNIQUE_MODE",
+    "SOURCE_VERIFIED_MULTI_SELECTION",
+  ]) {
+    assert.ok(migration.includes(status), status);
+  }
+  assert.match(migration, /p_year not in \(2023, 2024, 2025\)/);
+  assert.match(migration, /null::integer/); // 동률 제외 건수 제공 불가
+  assert.doesNotMatch(migration, /rounded_distribution/);
+  assert.match(src, /tieExcludedCount: rows\[0\]\?\.tie_excluded_count \?\? null/);
+  assert.match(src, /multi_selection/);
+});

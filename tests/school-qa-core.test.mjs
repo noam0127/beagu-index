@@ -303,3 +303,39 @@ test("유추 방지 보강: 비내용만 있는 학교 수는 반환값에 싣�
   assert.equal("noValidCount" in result, false);
   assert.doesNotMatch(result.message, /모름|담임|비내용/);
 });
+
+test("동률 제외 건수 제공 불가(null)는 0으로 위장하지 않는다", () => {
+  const result = aggregateSchools({
+    schools: [
+      { schoolId: "A", schoolName: "가학교", responses: ["있다"] },
+      { schoolId: "B", schoolName: "나학교", responses: ["있다"] },
+      { schoolId: "C", schoolName: "다학교", responses: ["없다"] },
+      { schoolId: "D", schoolName: "라학교", responses: ["없다"] },
+    ],
+    regionTotalSchools: 10,
+    intent: "ratio",
+    tieExcludedCount: null,
+  });
+  assert.equal(result.status, "answered");
+  assert.equal(result.tieExcludedCount, null);
+  assert.match(result.message, /제공되지 않아 표시할 수 없습니다/);
+  assert.doesNotMatch(result.message, /보류된 학교 0개교/);
+});
+
+test("체크박스 다중선택은 선택 항목 전부에 기여한다", () => {
+  const result = aggregateSchools({
+    schools: [
+      { schoolId: "A", schoolName: "가학교", responses: ["운동회", "축제"] },
+      { schoolId: "B", schoolName: "나학교", responses: ["운동회"] },
+      { schoolId: "C", schoolName: "다학교", responses: ["축제", "모름"] },
+      { schoolId: "D", schoolName: "라학교", responses: ["모름"] },
+    ],
+    regionTotalSchools: 10,
+    intent: "ratio",
+    multiSelect: true,
+    tieExcludedCount: null,
+  });
+  assert.equal(result.denominator.validSchoolCount, 3);
+  const byValue = Object.fromEntries(result.breakdown.map((b) => [b.value, b.count]));
+  assert.deepEqual(byValue, { "운동회": 2, "축제": 2 });
+});

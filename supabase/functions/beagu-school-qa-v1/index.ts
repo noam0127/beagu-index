@@ -533,6 +533,9 @@ type SchoolRow = {
   school_name: string | null;
   responses: string[];
   region_total_schools: number | null;
+  // 승인 소스는 학교별 최빈값만 공개하므로 동률 제외 건수는 null(제공 불가).
+  tie_excluded_count: number | null;
+  response_kind: "single_mode" | "multi_selection";
 };
 
 async function fetchAndAggregate(query: QaQuery, year: number, itemId: string) {
@@ -554,6 +557,8 @@ async function fetchAndAggregate(query: QaQuery, year: number, itemId: string) {
     regionTotalSchools: regionTotal,
     intent: query.intent,
     value: query.value,
+    tieExcludedCount: rows[0]?.tie_excluded_count ?? null,
+    multiSelect: rows.some((r) => r.response_kind === "multi_selection"),
   });
 }
 
@@ -782,6 +787,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       numerator_schools: aggregate.numerator ?? top?.count ?? null,
       denominator_schools: aggregate.denominator?.validSchoolCount ?? null,
       excluded_tie_schools: aggregate.tieExcludedCount,
+      tie_excluded_available: aggregate.tieExcludedCount !== null,
       region_total_schools: aggregate.denominator?.regionTotalSchools ?? null,
       response_rate_percent: aggregate.denominator?.responseRate != null
         ? Math.round(aggregate.denominator.responseRate * 1000) / 10
