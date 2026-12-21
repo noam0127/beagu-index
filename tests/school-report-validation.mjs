@@ -69,14 +69,14 @@ assert.ok(!html.includes('SCHOOL REPORT · 2023—2026'),'Redundant English UI l
 // Every 2023–2026 question starts with the reference comparison when available.
 assert.ok(src.includes('function questionComparisonVisual('),'Question comparison widget must be shared across selected years');
 assert.ok(src.includes('row.prepend(chart)'),'Comparison must appear before the question and answer options');
-assert.ok(html.includes('.question-visual-axis:before'),'Comparison must be drawn as a horizontal line');
-assert.ok(src.includes("kindNation==='ordinal_mean'&&kindRegion==='ordinal_mean'"),'Do not impose an order on categorical modes');
-assert.ok(src.includes("if(!isFreeText){"),'Private free-text responses must not be charted');
+assert.ok(html.includes('.hq-head,.hq-values{display:grid'),'Comparison is a uniform four-column table');
+assert.ok(src.includes('leaders.length===1?leaders[0]:null'),'Tied modes stay undisclosed');
+assert.ok(src.includes("if(!isFreeText&&!(state.selected===2026"),'Private free-text responses must not be charted');
 assert.ok(src.includes('const chart=questionComparisonVisual({'),'All four year templates must invoke the comparison chart');
 assert.ok(src.includes('canonicalRegion(state.school.sido_standard||state.school.sido)'),'Use consistent approved region matching');
 assert.ok(src.includes("return '광주'")&&src.includes("return '전남'"),'Preserve Gwangju and Jeonnam separate region references');
-assert.ok(src.includes("nation:state.tier>=1?national:null"),'Level 0 must not expose authenticated comparison data');
-assert.ok(src.includes("school:itemApproved?majority:null"),'Do not render unpublished school mode');
+assert.ok(src.includes('nation:canCompare?national:null'),'Level 0 must not expose authenticated comparison data');
+assert.ok(src.includes('school:itemApproved?contentOnly(majority):null'),'Do not render unpublished school mode');
 
 // Crossed-out controls are removed from every school and year report.
 assert.ok(!html.includes('id="essentialBtn"')&&!html.includes('id="allBtn"'),'No two-mode switch');
@@ -85,9 +85,9 @@ assert.ok(src.includes('groupItems.forEach(item=>wrap.append(renderItem(item)))'
 assert.ok(!src.includes("const groups=['전체 영역'"),'Remove the redundant all-category pill');
 assert.ok(src.includes("state.category=state.category===g?'전체 영역':g"),'Tapping an active category resets to all questions');
 assert.ok(!html.includes('선택지에 순서가 없어 가로 위치는 표시하지 않습니다.'),'No empty-axis explanation box');
-assert.ok(src.includes("root.classList.add('question-visual--values-only')"),'Comparison values remain visible without an ordinal axis');
+assert.ok(src.includes("root.className='question-visual hq-table'"),'Comparison values remain visible without an ordinal axis');
 assert.ok(src.includes("displayQuestionLabel("),'Repeated grouped-question instruction must be shortened');
-assert.ok(html.includes('question-visual--values-only .question-visual-values'),'Removed notices leave no excess gap');
+assert.ok(html.includes('.hq-cell{'),'Removed notices leave no excess gap');
 
 // UI readability: move the actual question to the beginning of its own chart.
 assert.ok(src.includes('chart.prepend(questionLine)'),'Question prompt must appear at the top of comparison card');
@@ -142,7 +142,7 @@ assert.ok(src.includes('const year=state.selected,entry=yearData(year),p=num(ent
 assert.ok(src.includes('value.textContent=p.toFixed(1)'),'Show actual vetted percentile without inventing a question mean');
 assert.ok(src.includes("year===2025") && src.includes('조사 비교집단 1,458개 학교'),'2025 sample interpretation must be explicit');
 assert.ok(src.includes('renderSchoolSurveySnapshot();'),'School results must render on year switch and async data refresh');
-assert.ok(src.includes("role==='school'?'학교별 문항 결과 미공개'"),'Distinguish missing detailed approval from no survey response');
+assert.ok(src.includes("missing='자료 없음'"),'Missing values use one uniform label');
 assert.ok(src.includes('학교별 종합 백분위와 구분'),'Do not misrepresent a published percentile as a question answer');
 assert.ok(src.includes('우리 학교 종합지표 공개 · 문항별 별도 검증'),'Show proper annual status when only the percentile is public');
 assert.ok(src.includes('if(![2023,2024,2025].includes(year)'),'Allow approved historical school-question distributions across 2023–2025');
