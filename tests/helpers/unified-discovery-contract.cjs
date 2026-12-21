@@ -40,6 +40,10 @@ function restoreUnifiedHome(h){
   assert.ok(cj>ci,'home chat beta style end');
   h=h.slice(0,ci)+h.slice(cj);
  }
+ // v2.01.13 pagekeep: reverse only its home-search cache
+ // revision before the v2.01.02 block below restores the earlier key.
+ {const key='js/beagu-home-school-search-v1.js?v=20261220-pagekeep-r1"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single pagekeep reference');h=h.replace(key,'js/beagu-home-school-search-v1.js?v=20261220-searchfast-r1"');}}
   // v2.01.02 searchfast/owner-device: reverse only its cache revisions
  // before older contracts run.
  for(const asset of ['js/unified-discovery-v1.js',
