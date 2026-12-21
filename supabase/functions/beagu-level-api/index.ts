@@ -10,6 +10,7 @@ import {createOfficeDirectoryInflight} from '../_shared/office-directory-infligh
 import {selectSearchHousingIds,readSearchHousingPrices} from '../_shared/search-housing-batch-v12602.mjs';
 import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
 import {validPatternScope,patternMatches} from '../_shared/discovery-pattern-v1.mjs';
+import {reviewedComparison} from '../_shared/reviewed-domain-rank.mjs';
 import {readDomains26} from '../_shared/reviewed-domain26.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
 import {projectOfficialProfiles2026,projectPublicSchoolBasics2026} from '../_shared/official-school-profile-2026.mjs';
@@ -759,7 +760,8 @@ Deno.serve(async(req:Request)=>{
       if(!Number.isFinite(numeric)||numeric<0||numeric>100)continue;
       emitted.add(label);
       const compare=domainIndex.get(label)||{};
-      metrics.push({label,value,group:'2025년 조사 영역별 점수 · 응답 표본 참고',
+      const comparison=reviewedComparison(source.comparison,2025,id,label,numeric);
+      metrics.push({label,value,group:'2025년 조사 영역별 점수 · 응답 표본 참고',...(comparison?{comparison}:{}),
         regionalAverage:compare.regional||null,nationalAverage:compare.national||null,
         comparisonKind:'average',referenceYear:2025});
     }
@@ -812,9 +814,11 @@ Deno.serve(async(req:Request)=>{
   const finalRow=edited.data.active===true?edited.data.schools?.[id]:null;
   const schoolQuestionResults2026=filterEdited2026Results(finalRow?.questions).filter(q=>!['Q31','Q50','Q51'].includes(q.questionId));
   const schoolGeography2026=level===2&&geographyRegions2026.includes(edited.data.geographyRegion)&&Array.isArray(edited.data.geography)?{year:2026,region:edited.data.geographyRegion,items:safeGeography2026(edited.data.geography,edited.data.geographyRegion)}:null;
-  const domains26=await readDomains26(admin,id,level,scope,finalRow,
-    schoolQuestionResults2026.length>0||Number.isFinite(finalRow?.percentile)).catch(()=>null);
-  if(domains26)history.domains26=domains26;
+  if(scope==='latest'&&level===2&&body.domainFormula==='2026-DOMAIN-Q50-BURDEN-R4'){
+   const domains26=await readDomains26(admin,id,level,scope,finalRow,
+     schoolQuestionResults2026.length>0||Number.isFinite(finalRow?.percentile)).catch(()=>null);
+   if(domains26)history.domains26=domains26;
+  }
   // An authorization revoked while the registered edition is in flight cannot
   // publish its response, even when the earlier session check succeeded.
   const finalSession=await check(req);

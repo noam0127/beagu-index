@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 export const provinces='서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' ');
 export const sizes=['60명 이하','61~299명','300~599명','600명 이상'];
 export const sizeOf=n=>!Number.isSafeInteger(n)||n<1||n>100000?null:n<=60?0:n<=299?1:n<=599?2:3;
-export function compare(rows,year){
+const grades=['매우 낮음','낮음','중간','높음','매우 높음'];
+export const rankGrade=p=>Number.isFinite(p)&&p>=0&&p<=100?grades[Math.min(4,Math.floor(p/20))]:null;
+export function compare(rows,year,{review=false}={}){
  assert.ok([2025,2026].includes(year));
  const found=new Set(),buckets=new Map(),out=[];
  rows.forEach(r=>{
@@ -31,9 +33,9 @@ export function compare(rows,year){
   for(let i=0,j;i<n;i=j){
    for(j=i+1;j<n&&list[j].value===list[i].value;j++);
    const rank=(i+j-1)/(2*(n-1));
-   const label=rank<1/3?'낮음':rank>2/3?'높음':'중간';
    const p=Math.round(1000*rank)/10;
-   for(let k=i;k<j;k++)list[k][scope]=scope==='national'?{p,label}:label;
+   const label=rankGrade(p);
+   for(let k=i;k<j;k++)list[k][scope]=review?{p,schools:n}:scope==='national'?{p,label}:label;
   }
  }
  return out;

@@ -397,7 +397,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 }
 </style>
 <link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary2">
-<link rel="stylesheet" href="styles/beagu-report-year-plot-v1.css?v=domain-rank-2">
+<link rel="stylesheet" href="styles/beagu-report-year-plot-v1.css?v=domain-rank-3">
 <script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary3"></script>
 <link rel="stylesheet" href="styles/beagu-detail-rails-v1.css?v=20261214-detail-bottom-r1">
 <script defer src="js/beagu-detail-rails-v1.js?v=20261215-uniform-r1"></script>
@@ -622,7 +622,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/school-search-card-v1.js?v=subscriptions-20261216-r1"></script>
 <script src="js/school-view-counts-v1.js?v=11117-combined1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
-<script src="js/beagu-card-report-analysis-v1.js?v=domain-rank-2"></script>
+<script src="js/beagu-card-report-analysis-v1.js?v=domain-rank-3"></script>
 <script src="js/beagu-report-action-dock-v1.js?v=20261216-together-r2"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
 <script type="application/json" id="embeddedCatalog">{
@@ -1818,17 +1818,18 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       ['학생·학부모 문화','민원·학생지도 공동 지원','학교 차원의 공동 지원이 적을수록 높습니다. 학생·학부모의 태도를 평가하지 않습니다.']
     ];
     const ui=window.BeaguCardReportAnalysis;
-    if(typeof ui.scoreLine!=='function'||typeof ui.comparisonColumns!=='function')return '';
+    if(typeof ui.domainTitle!=='function'||typeof ui.scoreLine!=='function'||typeof ui.comparisonColumns!=='function')return '';
     const visible=[];
     for(const [index,[label,meaning,help]] of topics.entries()){
       const matches=row.items.filter(m=>m?.key==='D26R4_0'+(index+1));
       if(matches.length>1)return '';
       const m=matches[0];
-      if(m?.status!=='APPROVED'||!Number.isFinite(m.value)||m.value<0||m.value>100)continue;
-      visible.push({label,meaning,help,value:m.value,school:row.school_id,comparison:m.comparison});
+      const ok=m?.status==='APPROVED'&&Number.isFinite(m.value)&&m.value>=0&&m.value<=100;
+      visible.push(ok?{label,meaning,help,value:m.value,school:row.school_id,comparison:m.comparison}:{label,meaning,help});
     }
+    if(!visible.some(r=>Number.isFinite(r.value)))return '';
     const cols=ui.comparisonColumns(visible,2026);
-    const body=visible.map(r=>'<details class="d50-row db-topic"><summary><b>'+r.label+'</b>'+
+    const body=visible.map(r=>'<details class="d50-row db-topic"><summary>'+ui.domainTitle(r.label)+
       '<span class="d50-meaning">'+r.meaning+'</span>'+ui.scoreLine(r,2026,cols)+'</summary><p>'+r.help+'</p></details>').join('');
     return body?'<section class="beagu-report-domain-chart d50 db-layout" data-domain26 aria-label="2026년 분야별 지수">'+
       '<h5>2026년 분야별 지수</h5><p class="d50-intro">점수가 높을수록 교사 부담이 큽니다. 분야를 눌러 해석을 확인하세요.</p>'+
@@ -2220,7 +2221,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     if(latestOnly&&state.editionParticipation2026)clearReportReferenceFacts();
     for(const key of Object.keys(geographyComparisonCache))if(key.endsWith('|2026'))delete geographyComparisonCache[key];
     try{
-      const r=await tierCall('school',{schoolId:id,viewLevel:requested,scope:'latest'});
+      const r=await tierCall('school',{schoolId:id,viewLevel:requested,scope:'latest',...(requested===2?{domainFormula:'2026-DOMAIN-Q50-BURDEN-R4'}:{})});
       if(read!==latestReportRead||serial!==state.reportSerial||String(state.school?.school_id)!==id||state.tier!==requested||state.authToken!==requestToken)return;
       const projection=projectRegistered2026(r,requested,id);
       // R10: badges use the complete public participation index only.

@@ -138,13 +138,25 @@ body.beagu-page-report .db-layout .db-score{margin-top:7px}
 body.beagu-page-report .db-layout .db-number{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 5px;min-width:0}
 body.beagu-page-report .db-layout .db-number>b{font-size:19px;color:#1c365c;letter-spacing:-.5px}
 body.beagu-page-report .db-layout .db-percentile,body.beagu-page-report .db-layout .db-number small{font-size:12px;font-weight:600;color:#254fb4;white-space:nowrap}
-body.beagu-page-report .db-layout .db-refs{display:grid;grid-template-columns:1fr 1fr 1.25fr;align-items:center;min-width:0;text-align:center}
+body.beagu-page-report .db-layout .db-refs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;min-width:0;text-align:center}
 body.beagu-page-report .db-layout .db-refs>span{min-width:0;white-space:nowrap}
 body.beagu-page-report .db-layout .db-header .db-refs>span:nth-child(2){text-overflow:ellipsis;overflow:hidden}
 body.beagu-page-report .db-layout .db-ref b{box-sizing:border-box;display:inline-block;border:1px solid #d3dce9;border-radius:6px;background:#f4f7fc;font-size:12px;line-height:21px;font-weight:600;min-width:34px;text-align:center;color:#405574;white-space:nowrap}
-body.beagu-page-report .db-layout .db-ref b[data-rank="0"]{background:#ebf8f3;border-color:#bce5d7;color:#135a4d}
-body.beagu-page-report .db-layout .db-ref b[data-rank="2"]{background:#fff2eb;border-color:#f6d6c4;color:#8e3e18}
+body.beagu-page-report .db-layout .db-ref b[data-rank="1"]{background:#ebf8f3;border-color:#bce5d7;color:#135a4d}
+body.beagu-page-report .db-layout .db-ref b[data-rank="3"]{background:#fff2eb;border-color:#f6d6c4;color:#8e3e18}
 body.beagu-page-report .db-layout .db-ref b[data-rank="-1"]{border-color:transparent;color:#687894;background:none}
 body.beagu-page-report .db-layout .db-number .beagu-domain-track{height:4px;display:block;flex:0 0 100%;margin:4px 0 0}
 body.beagu-page-report .db-layout .db-number .beagu-domain-track>span{height:100%;display:block;background:#3659ba}
 body.beagu-page-report .db-layout .db-size-note{font-size:12px;line-height:1.4;text-align:right;margin:7px 0;color:#536887}
+
+body.beagu-page-report .db-layout .db-name svg{vertical-align:-2px;margin-right:5px;color:#697e99;display:inline-block}
+body.beagu-page-report .db-layout .db-ref b[data-rank="0"]{background:#d6f1e8;border-color:#97ceba;color:#095441}
+body.beagu-page-report .db-layout .db-ref b[data-rank="4"]{background:#ffe0cf;border-color:#f1b494;color:#812f10}
+body.beagu-page-report .db-layout .db-legend{word-break:keep-all;line-height:1.6}
+body.beagu-page-report .db-layout .db-ref{container-type:inline-size}
+body.beagu-page-report .db-layout .db-ref b:is([data-rank="0"],[data-rank="4"]){font-size:clamp(10px,20cqi,12px);letter-spacing:-.4px;padding:0 1px}
+@media(max-width:350px){
+ body.beagu-page-report .db-layout .db-name svg{width:12px;height:12px;margin-right:3px}
+ body.beagu-page-report .db-layout .db-number{gap:1px 3px}
+ body.beagu-page-report .db-layout .db-number>b{font-size:17px}
+}

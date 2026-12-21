@@ -1,4 +1,5 @@
 // Server-only. Never derive a score from responses or accept a browser-supplied metric.
+import {reviewedComparison} from './reviewed-domain-rank.mjs';
 import {releaseMetrics} from './release-policy.mjs';
 const formula='2026-DOMAIN-Q50-BURDEN-R4';
 const version='2026:3847:1188';
@@ -58,5 +59,11 @@ export async function readDomains26(admin,id,level,scope,finalRow,visible){
  if(!items.length)return null;
  const current=await admin.rpc('beagu_2026_edited_read_v1',{p_ids:[id],p_level:2});
  if(current.error||current.data?.active!==true||JSON.stringify(current.data.schools?.[id])!==JSON.stringify(finalRow))return null;
+ // The live protected snapshot must include its own review for each comparison.
+ // When only the approved absolute score exists, the other columns remain blank.
+ for(const item of items){
+  const c=reviewedComparison(finalRow.domainComparisons?.[item.key],2026,id,definitions[item.key][0],item.value);
+  if(c)item.comparison=c;
+ }
  return {year:2026,school_id:id,access_level:2,formula,status:'APPROVED',items};
 }

@@ -14,6 +14,8 @@ import {createOfficeDirectoryInflight} from '../supabase/functions/_shared/offic
 import {createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION} from '../supabase/functions/_shared/home-feed-percentile-mean-v1.mjs';
 import {selectSearchHousingIds,readSearchHousingPrices} from '../supabase/functions/_shared/search-housing-batch-v12602.mjs';
 import {historicalChoice,filterEdited2026Results} from '../supabase/functions/_shared/closed-choice-privacy.mjs';
+import {readDomains26} from '../supabase/functions/_shared/reviewed-domain26.mjs';
+import {reviewedComparison} from '../supabase/functions/_shared/reviewed-domain-rank.mjs';
 import {releaseMetrics,legacyRows} from '../supabase/functions/_shared/release-policy.mjs';
 import {catalog} from '../supabase/functions/_shared/questionnaire-2026.mjs';
 
@@ -75,7 +77,7 @@ function fixture(options={}){
    createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createActorOccupancy,
    createReferenceInflight,createOfficeDirectoryInflight,selectSearchHousingIds,readSearchHousingPrices,
    createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION,
-   historicalChoice,filterEdited2026Results,releaseMetrics,legacyRows,
+   historicalChoice,filterEdited2026Results,releaseMetrics,legacyRows,readDomains26,reviewedComparison,
    Deno:{env:{get:key=>key==='BEAGU_LEVEL3_ENABLED'?'false':'fixture-only'},serve:fn=>{handler=fn}},
    createClient:()=>client,fetch:()=>{throw Error('Network prohibited');},
    Request,Response,Headers,TextEncoder,TextDecoder,AbortSignal,URL,crypto:webcrypto,atob,btoa,
@@ -104,6 +106,19 @@ for(const level of [1,2])await test('latest Lv'+level+' completes with historica
  for(const field of historicalFields)assert.equal(Object.hasOwn(result.body,field),false);
  assert.ok(f.calls.filter(x=>x.table).every(x=>x.table==='beagu_level_sessions'));
  assert.equal(f.calls.filter(x=>x.rpc?.startsWith('beagu_2026_')).length,1);
+});
+await test('only explicit latest Lv2 R4 school reads may request the matching approved metrics',async()=>{
+ const domainFormula='2026-DOMAIN-Q50-BURDEN-R4';
+ for(const [level,formula,allowed] of [[1,domainFormula,false],[2,'2026-DOMAIN-REFERENCE-01',false],[2,domainFormula,true]]){
+  const f=fixture({level}),r=await f.read({scope:'latest',domainFormula:formula});
+  expectLatest(r);
+  const calls=f.calls.filter(c=>c.table==='beagu_release_metrics_v2');
+  assert.equal(calls.length,allowed?1:0);
+  assert.ok(!('domains26' in r.body));
+  if(allowed)for(const [k,v] of [['school_id',school],['approval_status','APPROVED'],['access_level',2],['survey_year',2026]]){
+   assert.ok(calls[0].filters.some(([method,key,value])=>method==='eq'&&key===k&&value===v));
+  }
+ }
 });
 for(const table of comparisonTables)for(const failure of ['error','timeout','throw'])await test('isolates '+table+' '+failure,async()=>{
  const latest=fixture({failTable:table,failure});expectLatest(await latest.read({scope:'latest'}));

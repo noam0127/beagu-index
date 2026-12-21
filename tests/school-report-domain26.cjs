@@ -50,7 +50,7 @@ const historyData={scope:'history',level:2,school_id:id,historyStatus:'OK',schoo
    return page.locator('.approved-summary').evaluateAll(boxes=>boxes.map(b=>b.querySelector('[role=meter]')?.getAttribute('aria-valuenow')??null));
   };
   const panel=page.locator('#approvedSummary-2026');
-  for(const width of [390,1280]){
+  for(const width of [320,390,1280]){
    await page.setViewportSize({width,height:844});
    assert.deepEqual(await draw(2),[null,null,'45.4','37.2']);
    assert.equal(await panel.locator('h4').innerText(),'Lv.1 추가 분석');
@@ -58,7 +58,22 @@ const historyData={scope:'history',level:2,school_id:id,historyStatus:'OK',schoo
    assert.equal(await panel.locator('[aria-valuenow="0"],[aria-valuenow="100"]').count(),2);
    assert.equal(await page.locator('[data-domain26]').count(),1);
    assert.match(await panel.innerText(),/높을수록 교사 부담/);
-   assert.doesNotMatch(await panel.innerText(),/복무관행|교직관행/);
+   const fields=['교직관행','교직원 문화','복무관행','업무부하','조직운영','체험학습 관행','학교환경','학생·학부모 문화'];
+   const prior=page.locator('#approvedSummary-2025');
+   for(const card of [panel,prior]){
+    assert.deepEqual(await card.locator('.db-name').allTextContents(),fields);
+    assert.equal(await card.locator('.db-name svg[aria-hidden="true"]').count(),8);
+    assert.equal(await card.locator('.db-ref').count(),24);
+    assert.equal(await card.locator('.db-legend').count(),1);
+    assert.match(await card.innerText(),/연도별 문항과 산식/);
+   }
+   const icons=card=>card.locator('.db-name svg path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d')));
+   assert.deepEqual(await icons(panel),await icons(prior));
+   for(const card of [panel,prior]){
+    assert.deepEqual(await card.locator('.db-topic').nth(2).locator('.db-number,.db-ref b').allTextContents(),['—','—','—','—']);
+    assert.equal(await card.locator('.db-topic').nth(2).locator('[role=meter]').count(),0);
+   }
+   assert.doesNotMatch(await panel.innerText(),/99[.]0점/);
    assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth+1));
    assert.equal(await page.evaluate(()=>state.years['2026'].percentile),53);
   }
