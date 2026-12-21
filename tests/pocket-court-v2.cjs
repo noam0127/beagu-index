@@ -11,7 +11,7 @@ assert.equal(policy('region','강릉').schoolSearch,false);
 assert.equal(policy('all','유천초').schoolFeed,false);
 const js=read('js/beagu-pocket-court-v2.js'),css=read('styles/beagu-pocket-court-v2.css'),home=read('index.html');
 new vm.Script(js);
-assert.deepEqual([...js.matchAll(/\['(home|recent|compare|stats|honor|mbti|play|challenge)','([^']+)'/g)].map(x=>x[2]),['홈','비교','참여통계','명예의 전당','학교 MBTI','플레이','나의 기록','챌린지']);
+assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge)','([^']+)'/g)].map(x=>x[2]),['기본 채팅 beta','둘러보기','비교','참여통계','명예의 전당','학교 MBTI','플레이','나의 기록','챌린지']);
 assert.ok(!js.includes('view=search'));
 assert.ok(!js.includes('beaguPocketTitle'),'drawer list has no 배구지수 title text');
 assert.match(css,/\.beagu-pocket-panel\{position:sticky;left:0;top:0;/);

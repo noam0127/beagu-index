@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fbfbfd">
 <title>배구지수 학교정보 Q&amp;A</title>
 <!--
-  배구지수 자연어 학교정보 Q&A — 프론트 (v2.01.17 후보: Pickle형 채팅 UI)
+  배구지수 자연어 학교정보 Q&A — 프론트 (v2.01.18 후보: Pickle형 채팅 UI · 지역 학교 명부 · 전 채팅 보기)
 
   전제와 경계
   - 관리자만 입장하는 초기 단계 전용 화면이다.
@@ -43,6 +43,18 @@
     (← 홈 · 학교정보 Q&A 레벨 칩 · 안내 시트)와 하단 둥근 입력창(자동 확대
     textarea · 게이지 버튼 · 검은 원형 ↑ 전송 버튼). 모바일·데스크톱(>720px)
     모두 같은 디자인을 쓰고 본문 열은 max-width 760px로 가운데 정렬한다.
+  - 지역 학교 명부(v2.01.18 후보): status answered · intent region_schools 응답은
+    data.message, total_schools 배지, clickable sample_schools[] 목록(학교명·
+    교육지원청·주소, school_url 링크)과 links.school_report / links.home 칩을
+    렌더링한다. 이미 공개된 학교 명부라 전 레벨에 열린다.
+  - 전 채팅 보기(v2.01.18 후보): Supabase Auth 로그인 토큰(getAccessToken)이
+    있을 때만 상단바 왼쪽 기록(☰) 버튼이 보인다. 이 버튼은 전 채팅 패널을
+    열어 list_threads · get_thread · delete_thread를 QA_ENDPOINT에
+    Authorization: Bearer <token>으로 호출한다. 질문을 보낼 때 currentThreadId가
+    있으면 thread_id로 함께 보내 같은 대화를 이어 쓰고, 응답에 실려 오는
+    thread_id를 저장한다. ＋ 새 대화는 currentThreadId를 비우고 메시지를 지워
+    시작 화면으로 돌아간다. 로그인하지 않았으면 대화를 저장하지 않는 화면만
+    보여 주고, 로그인하면 지난 대화를 볼 수 있다는 안내만 조용히 덧붙인다.
 -->
 <style>
   :root {
@@ -107,7 +119,7 @@
   .topbar-inner {
     pointer-events: auto;
     max-width: 760px; margin: 0 auto;
-    display: flex; align-items: center; gap: 10px;
+    display: flex; align-items: center; gap: 8px;
   }
   .glass-icon, .glass-pill, .title-pill {
     background: rgba(255, 255, 255, .74);
@@ -133,7 +145,10 @@
     background: radial-gradient(circle at 32% 30%, #8ef0c4 0%, #34d399 46%, #059669 100%);
     box-shadow: 0 2px 8px rgba(5, 150, 105, .35);
   }
-  .title-text { font-size: 14px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+  .title-text {
+    font-size: 14px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap;
+    min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  }
   .level-chip {
     flex: none; font-size: 11px; font-weight: 700; line-height: 1.5;
     color: #1d4ed8; background: rgba(37, 99, 235, .1);
@@ -245,6 +260,40 @@
     background: rgba(37, 99, 235, .09); text-decoration: none;
   }
   .msg.bot a.service-link:hover { background: rgba(37, 99, 235, .15); }
+  /* 지역 초등학교 명부(region_schools) */
+  .msg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .msg.bot .msg-links a.service-link { margin-top: 0; }
+  .region-count-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: 8px; padding: 4px 11px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 800; line-height: 1.5; letter-spacing: -.01em;
+    color: #1d4ed8; background: rgba(37, 99, 235, .1);
+  }
+  .region-school-list {
+    list-style: none; margin: 10px 0 0; padding: 0;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .region-school-item {
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 11px 13px; border-radius: 15px;
+    border: 1px solid rgba(15, 23, 42, .08);
+    background: rgba(255, 255, 255, .88); color: var(--ink);
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+    transition: border-color .12s ease, background .12s ease, transform .12s ease;
+  }
+  a.region-school-item:hover { border-color: rgba(37, 99, 235, .3); background: #fff; }
+  a.region-school-item:active { transform: scale(.99); }
+  .region-school-name {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 14.5px; font-weight: 750; letter-spacing: -.01em; line-height: 1.45;
+  }
+  .region-school-go { flex: none; font-size: 12px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+  .region-school-meta {
+    font-size: 12.5px; color: var(--muted); line-height: 1.5;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .region-school-note { margin: 2px 2px 0; font-size: 11.5px; color: var(--soft); line-height: 1.5; }
   .clarify-options { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .clarify-options button {
     border: 1px solid rgba(37, 99, 235, .24); background: #fff; color: var(--blue);
@@ -294,6 +343,7 @@
   }
 
   form.composer {
+    position: relative;
     display: flex; flex-direction: column; gap: 6px;
     background: rgba(255, 255, 255, .95);
     border: 1px solid rgba(15, 23, 42, .1);
@@ -320,7 +370,7 @@
   .composer-spacer { flex: 1; }
 
   /* ChatGPT식 게이지(시계 모양) AI 수준 버튼 */
-  .level-picker { position: relative; display: inline-flex; align-items: center; }
+  .level-picker { position: static; display: inline-flex; align-items: center; }
   .gauge-button {
     display: inline-flex; align-items: center; gap: 6px;
     height: 38px; padding: 0 12px 0 8px; border-radius: 999px;
@@ -347,7 +397,7 @@
   .gauge-label { line-height: 1; }
 
   .level-menu {
-    position: absolute; left: 0; right: auto; bottom: calc(100% + 16px); z-index: 60;
+    position: absolute; left: 8px; right: auto; bottom: calc(100% + 46px); z-index: 60;
     width: min(320px, calc(100vw - 44px));
     padding: 8px; display: flex; flex-direction: column; gap: 2px;
     background: rgba(255, 255, 255, .98);
@@ -385,7 +435,7 @@
   .level-option[aria-selected="true"] .level-option-icon { background: rgba(37, 99, 235, .14); }
   .level-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .level-option-text strong { font-size: 14.5px; font-weight: 700; line-height: 1.4; }
-  .level-option-text small { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .level-option-text small { font-size: 12px; color: var(--muted); line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
   .level-option-tag { flex: none; font-size: 12px; font-weight: 700; color: var(--blue); white-space: nowrap; }
   .level-menu-foot {
     padding: 8px 10px 6px; margin-top: 4px;
@@ -451,6 +501,71 @@
   .privacy-sheet p { margin: 10px 0 0; }
   .privacy-full-notice { color: var(--muted); font-size: 12px; }
 
+  /* ---------- 전 채팅 보기(로그인 회원) ---------- */
+  .login-hint {
+    margin: 12px auto 0; max-width: 400px;
+    font-size: 12.5px; color: var(--soft); line-height: 1.55;
+  }
+  .history-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 65;
+    background: rgba(15, 23, 42, .22);
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  }
+  body.history-open .history-backdrop { display: block; }
+  .history-panel {
+    position: fixed; z-index: 70;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+    left: 0; right: 0; margin: 0 auto;
+    width: min(420px, calc(100vw - 20px));
+    display: flex; flex-direction: column; overflow: hidden;
+    background: rgba(255, 255, 255, .985);
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 24px;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, .25), 0 2px 8px rgba(15, 23, 42, .06);
+    animation: pop .16s ease-out both;
+  }
+  .history-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 14px 10px 18px;
+  }
+  .history-head strong { font-size: 16px; letter-spacing: -.01em; white-space: nowrap; }
+  .history-me { font-size: 11.5px; font-weight: 700; color: #1d4ed8; background: rgba(37, 99, 235, .1); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+  .history-head-spacer { flex: 1; }
+  .history-new {
+    height: 36px; padding: 0 13px; border-radius: 999px; border: 0;
+    background: #111827; color: #fff; font: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .history-new:active { transform: scale(.96); }
+  .history-close {
+    width: 34px; height: 34px; border-radius: 999px; border: 0;
+    background: rgba(15, 23, 42, .06); color: var(--ink); font-size: 13px; cursor: pointer;
+  }
+  .history-status { padding: 0 18px 8px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .history-status:empty { display: none; }
+  .history-list {
+    flex: 1; min-height: 0; overflow-y: auto;
+    padding: 2px 10px 14px; display: flex; flex-direction: column; gap: 3px;
+    overscroll-behavior: contain;
+  }
+  .history-empty { margin: 0; padding: 26px 14px; text-align: center; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .history-item { display: flex; align-items: center; gap: 4px; border-radius: 14px; }
+  .history-item[data-current="true"] { background: rgba(37, 99, 235, .08); }
+  .history-open-btn {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+    padding: 11px 12px; border: 0; border-radius: 14px; background: transparent;
+    text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  }
+  .history-open-btn:hover { background: rgba(15, 23, 42, .045); }
+  .history-title { font-size: 14px; font-weight: 650; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-date { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .history-delete {
+    flex: none; width: 38px; height: 38px; border-radius: 999px; border: 0;
+    background: transparent; color: var(--soft); font-size: 15px; cursor: pointer;
+  }
+  .history-delete:hover { background: rgba(220, 38, 38, .08); color: #dc2626; }
+
   @media (min-width: 721px) {
     .topbar { padding-left: 24px; padding-right: 24px; }
     .dock { padding-left: 24px; padding-right: 24px; }
@@ -467,6 +582,13 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="glass-icon" href="/" aria-label="배구지수 홈으로 돌아가기" title="홈으로">←</a>
+      <button type="button" class="glass-icon hidden" id="history-toggle"
+        aria-label="전 채팅 보기" title="전 채팅 보기" aria-controls="history-panel" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h10"/>
+        </svg>
+      </button>
       <div class="title-pill">
         <span class="title-dot" aria-hidden="true"></span>
         <span class="title-text">학교정보 Q&amp;A</span>
@@ -503,11 +625,13 @@
             지역·연도·문항을 넣어 물어보세요. 답변의 숫자는 공개 집계에서
             서버가 계산한 값이며, AI는 질문을 해석하는 데 쓰입니다.
           </p>
+          <p class="login-hint hidden" id="login-hint">로그인하면 대화가 저장되어 지난 채팅을 다시 볼 수 있어요.</p>
           <div class="examples" id="examples">
             <button type="button">2025년 부산 토요근무 비율 알려줘</button>
-            <button type="button">2025년 강원 수업시수 비율 알려줘</button>
-            <button type="button">2025년 부산 친목회 비율 알려줘</button>
-            <button type="button">명주초 어디 있어?</button>
+            <button type="button">부산 해강초 어디 있어?</button>
+            <button type="button">강원도의 학교들</button>
+            <button type="button">제주 한라초에 친목회가 있어?</button>
+            <button type="button">2025년 서울 수업시수 비율 알려줘</button>
             <button type="button">배구지수 레벨은 어떻게 올려?</button>
           </div>
         </div>
@@ -592,6 +716,20 @@
   </div>
 </details>
 
+<!-- 전 채팅 보기 패널(로그인 회원에게만 상단바 기록 버튼이 보인다) -->
+<div id="history-backdrop" class="history-backdrop" aria-hidden="true"></div>
+<section class="history-panel hidden" id="history-panel" role="dialog" aria-modal="true" aria-label="전 채팅">
+  <div class="history-head">
+    <strong>전 채팅</strong>
+    <span class="history-me" id="history-me"></span>
+    <span class="history-head-spacer"></span>
+    <button type="button" class="history-new" id="history-new">＋ 새 대화</button>
+    <button type="button" class="history-close" id="history-close" aria-label="전 채팅 닫기">✕</button>
+  </div>
+  <div class="history-status" id="history-status" role="status" aria-live="polite"></div>
+  <div class="history-list" id="history-list"></div>
+</section>
+
 <!-- 기존 사이트 로그인(Supabase Auth) 세션과 공개 키 설정. admin-updates.html과 같은 로더. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
@@ -650,8 +788,22 @@ const privacyClose = document.getElementById("privacy-close");
 const sheetBackdrop = document.getElementById("sheet-backdrop");
 const dock = document.getElementById("dock");
 const topbar = document.querySelector(".topbar");
+const streamEl = document.getElementById("stream");
+const historyToggle = document.getElementById("history-toggle");
+const historyPanel = document.getElementById("history-panel");
+const historyBackdrop = document.getElementById("history-backdrop");
+const historyList = document.getElementById("history-list");
+const historyStatus = document.getElementById("history-status");
+const historyNew = document.getElementById("history-new");
+const historyClose = document.getElementById("history-close");
+const historyMe = document.getElementById("history-me");
+const loginHint = document.getElementById("login-hint");
 
 let sending = false;
+let currentThreadId = null;   // 로그인 회원 대화 이어쓰기용 스레드 ID
+let loggedIn = false;         // Supabase Auth 토큰 보유 여부(전 채팅 패널 표시)
+let limitReached = false;     // 오늘 질문 한도 소진 여부
+let threadsCache = [];        // list_threads 결과
 
 /* ------------------------------------------------------------------ *
  * AI 수준 선택 — 입력창 왼쪽의 ChatGPT식 게이지(시계 모양) 버튼.
@@ -661,9 +813,9 @@ let sending = false;
  * 게이지 바늘은 왼쪽(빠른) · 가운데(자세한) · 오른쪽(깊은)으로 기울어진다.
  * ------------------------------------------------------------------ */
 const AI_LEVELS = [
-  { id: "basic", icon: "⚡", name: "빠른 답변", desc: "AI가 질문을 빠르게 해석해 바로 답해요." },
-  { id: "smart", icon: "🧠", name: "자세한 답변", desc: "AI가 질문을 꼼꼼히 해석해 자세히 답해요." },
-  { id: "deep", icon: "🔬", name: "깊은 답변", desc: "분포와 확장 문항까지 깊이 살펴봐요." },
+  { id: "basic", icon: "⚡", name: "빠른 답변", desc: "빠르게 해석해 바로 답해요" },
+  { id: "smart", icon: "🧠", name: "자세한 답변", desc: "꼼꼼히 해석해 자세히 답해요" },
+  { id: "deep", icon: "🔬", name: "깊은 답변", desc: "분포·확장 문항까지 깊이 봐요" },
 ];
 const NEEDLE_DEG = { basic: -52, smart: 0, deep: 52 };
 const LEVEL_MENU_NOTE = "세 가지 수준 모두 AI가 질문을 해석해요. 회원 레벨과 관계없이 어느 수준이든 고를 수 있고, 하루 질문 한도는 Lv.0 5회 · Lv.1 15회 · Lv.2 40회예요.";
@@ -726,7 +878,9 @@ function renderLevelMenu() {
     name.textContent = level.name;
     const desc = document.createElement("small");
     desc.textContent = level.desc;
+    desc.title = level.desc;
     text.append(name, desc);
+    option.title = level.icon + " " + level.name + " · " + level.desc;
     const tag = document.createElement("span");
     tag.className = "level-option-tag";
     tag.textContent = selected ? "✓ 선택됨" : "";
@@ -881,6 +1035,7 @@ function setComposerEnabled(enabled) {
 }
 
 function showLimitExceeded(data) {
+  limitReached = true;
   renderRemaining(data);
   limitView.classList.remove("hidden");
   setComposerEnabled(false);
@@ -1018,6 +1173,364 @@ function renderSchoolItem(data) {
 }
 
 /* ------------------------------------------------------------------ *
+ * 지역 초등학교 명부(region_schools) — 서버가 공개 명부(public.schools)에서
+ * 센 운영 중 초등학교 수와 예시 학교를 그대로 렌더링한다. 숫자는 서버 값을
+ * 쓰고 화면에서 추측하거나 더하지 않는다. 주소·링크도 서버가 만든 허용
+ * 형식만 사용한다.
+ * ------------------------------------------------------------------ */
+function safeInternalHref(value) {
+  if (typeof value !== "string") return null;
+  const href = value.trim();
+  if (/^school-report\.html\?school_id=[0-9A-Za-z%._-]+$/.test(href)) return href;
+  if (href === "school-report.html" || href === "/" || href === "index.html" || href === "/index.html") return href;
+  return null;
+}
+
+function appendLinkChips(el, links) {
+  if (!links || typeof links !== "object") return;
+  const items = [];
+  const report = safeInternalHref(links.school_report);
+  if (report) items.push([report, "학교별 리포트 보기 →"]);
+  const home = safeInternalHref(links.home);
+  if (home) items.push([home, "둘러보기 →"]);
+  if (!items.length) return;
+  const wrap = document.createElement("div");
+  wrap.className = "msg-links";
+  for (const [href, label] of items) {
+    const a = document.createElement("a");
+    a.className = "service-link";
+    a.href = href;
+    a.textContent = label;
+    wrap.appendChild(a);
+  }
+  el.appendChild(wrap);
+}
+
+function renderRegionSchools(data) {
+  const total = typeof data.total_schools === "number" && Number.isFinite(data.total_schools)
+    ? data.total_schools : 0;
+  const message = data.message || data.clarify_question ||
+    (data.region
+      ? `${data.region}의 운영 중인 초등학교는 모두 ${total}개교입니다.`
+      : "지역 초등학교 명부를 찾았어요.");
+  const el = addMessage("bot", message);
+  chatView.classList.add("has-messages");
+
+  if (total > 0) {
+    const badge = document.createElement("span");
+    badge.className = "region-count-badge";
+    badge.textContent = "🏫 총 " + total.toLocaleString("ko-KR") + "개교";
+    el.appendChild(badge);
+
+    const schools = Array.isArray(data.sample_schools) ? data.sample_schools : [];
+    const list = document.createElement("ul");
+    list.className = "region-school-list";
+    for (const school of schools) {
+      if (!school || typeof school.school_name !== "string" || !school.school_name.trim()) continue;
+      const li = document.createElement("li");
+      const href = safeInternalHref(school.school_url);
+      const item = document.createElement(href ? "a" : "div");
+      item.className = "region-school-item";
+      if (href) item.href = href;
+      const nameRow = document.createElement("span");
+      nameRow.className = "region-school-name";
+      const name = document.createElement("span");
+      name.textContent = school.school_name;
+      nameRow.appendChild(name);
+      if (href) {
+        const go = document.createElement("span");
+        go.className = "region-school-go";
+        go.textContent = "학교 상세 →";
+        nameRow.appendChild(go);
+      }
+      item.appendChild(nameRow);
+      const metaParts = [];
+      if (typeof school.support_office === "string" && school.support_office.trim()) {
+        metaParts.push(school.support_office.trim());
+      }
+      if (typeof school.address === "string" && school.address.trim()) {
+        metaParts.push(school.address.trim());
+      }
+      if (metaParts.length) {
+        const meta = document.createElement("span");
+        meta.className = "region-school-meta";
+        meta.textContent = metaParts.join(" · ");
+        item.appendChild(meta);
+      }
+      li.appendChild(item);
+      list.appendChild(li);
+    }
+    if (list.children.length) {
+      el.appendChild(list);
+      if (total > list.children.length) {
+        const note = document.createElement("p");
+        note.className = "region-school-note";
+        note.textContent = `전체 ${total.toLocaleString("ko-KR")}개교 중 예시 ${list.children.length}곳을 보여 줬어요.`;
+        el.appendChild(note);
+      }
+    }
+  }
+  appendLinkChips(el, data.links);
+  return el;
+}
+
+/* ------------------------------------------------------------------ *
+ * 서버 응답 렌더링 — 방금 받은 응답과 저장된 지난 대화의 payload가 같은
+ * 함수를 쓴다. 모든 텍스트는 textContent로만 넣는다.
+ * ------------------------------------------------------------------ */
+function renderAssistantPayload(data) {
+  if (!data || typeof data !== "object") return;
+  if (data.status === "level_locked" && !data.result) {
+    // 개별 학교 문항(school_item)은 Lv.1 이상만 — 서버가 닫은 문구만 보여 준다.
+    addMessage("bot", data.message ||
+      "개별 학교의 상세 조사 결과는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
+  } else if (data.status === "level_required") {
+    addMessage("bot", data.message ||
+      `이 AI 수준은 Lv.${data.required_level || ""} 이상에서 열려요.`);
+  } else if (data.status === "answered" && data.intent === "region_schools") {
+    renderRegionSchools(data);
+  } else if (data.status === "clarify" && data.intent === "region_schools") {
+    renderRegionSchools(data);
+  } else if (data.status === "answered" && data.intent === "school_info") {
+    renderSchoolInfo(data);
+  } else if (data.status === "answered" && data.intent === "school_item") {
+    renderSchoolItem(data);
+  } else if (data.status === "answered" || data.status === "tie_hold" ||
+      data.status === "private" || data.status === "level_locked") {
+    renderResult(data.result);
+  } else if (data.status === "service_answer") {
+    renderServiceAnswer(data);
+  } else if (data.status === "clarify") {
+    renderClarify(data);
+  } else {
+    addMessage("bot",
+      data.message || "지금은 답변할 수 없습니다. 잠시 후 다시 시도해 주세요.");
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * 전 채팅 보기 — Supabase Auth 로그인 회원의 대화 기록(qa_chat_threads ·
+ * qa_chat_messages). Authorization: Bearer <access_token>으로 QA_ENDPOINT의
+ * list_threads · get_thread · delete_thread를 부른다. 토큰이 없으면 기능을
+ * 숨기고 아무 요청도 보내지 않는다.
+ * ------------------------------------------------------------------ */
+function setHistoryStatus(text) {
+  if (historyStatus) historyStatus.textContent = text || "";
+}
+
+function formatThreadDate(value) {
+  if (typeof value !== "string" || !value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  try {
+    return new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul", month: "long", day: "numeric",
+      hour: "2-digit", minute: "2-digit",
+    }).format(date);
+  } catch (_) {
+    return "";
+  }
+}
+
+async function historyRequest(action, extra) {
+  const token = await getAccessToken();
+  if (!token) return { status: 401, data: null };
+  const headers = { "Content-Type": "application/json", "Authorization": "Bearer " + token };
+  if (typeof SUPABASE_PUBLISHABLE_KEY === "string" && SUPABASE_PUBLISHABLE_KEY) {
+    headers["apikey"] = SUPABASE_PUBLISHABLE_KEY;
+  }
+  const res = await fetch(QA_ENDPOINT, {
+    method: "POST",
+    cache: "no-store",
+    headers,
+    body: JSON.stringify(Object.assign({ action }, extra || {})),
+  });
+  let data = null;
+  try { data = await res.json(); } catch (_) { /* 본문 없는 응답 허용 */ }
+  return { status: res.status, data };
+}
+
+function setLoggedIn(value) {
+  loggedIn = !!value;
+  if (historyToggle) historyToggle.classList.toggle("hidden", !loggedIn);
+  if (loginHint) loginHint.classList.toggle("hidden", loggedIn);
+  if (loggedIn && historyMe) {
+    historyMe.textContent = "로그인됨 · 자동 저장";
+    historyMe.classList.remove("hidden");
+  } else if (historyMe) {
+    historyMe.textContent = "";
+    historyMe.classList.add("hidden");
+  }
+  if (!loggedIn) {
+    threadsCache = [];
+    if (!historyPanel.classList.contains("hidden")) closeHistory(false);
+  }
+}
+
+function renderThreads() {
+  historyList.textContent = "";
+  if (!threadsCache.length) {
+    const empty = document.createElement("p");
+    empty.className = "history-empty";
+    empty.textContent = "아직 저장된 대화가 없어요. 질문을 보내면 여기에 대화가 쌓여요.";
+    historyList.appendChild(empty);
+    return;
+  }
+  for (const thread of threadsCache) {
+    if (!thread || typeof thread.id !== "string") continue;
+    const row = document.createElement("div");
+    row.className = "history-item";
+    row.dataset.threadId = thread.id;
+    if (thread.id === currentThreadId) row.dataset.current = "true";
+
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "history-open-btn";
+    const title = document.createElement("span");
+    title.className = "history-title";
+    title.textContent = typeof thread.title === "string" && thread.title.trim()
+      ? thread.title : "대화";
+    const date = document.createElement("span");
+    date.className = "history-date";
+    date.textContent = formatThreadDate(thread.updated_at || thread.created_at);
+    openBtn.append(title, date);
+    openBtn.addEventListener("click", () => { void openThread(thread.id); });
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "history-delete";
+    del.setAttribute("aria-label", "이 대화 삭제");
+    del.title = "대화 삭제";
+    del.textContent = "🗑";
+    del.addEventListener("click", () => { void deleteThread(thread.id); });
+
+    row.append(openBtn, del);
+    historyList.appendChild(row);
+  }
+}
+
+async function refreshThreads(showError) {
+  try {
+    const { status, data } = await historyRequest("list_threads");
+    if (status === 401) { setLoggedIn(false); return false; }
+    if (status !== 200 || !data || data.status !== "ok" || !Array.isArray(data.threads)) {
+      if (showError) setHistoryStatus("대화 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
+      return false;
+    }
+    threadsCache = data.threads;
+    renderThreads();
+    if (showError) setHistoryStatus("");
+    return true;
+  } catch (_) {
+    if (showError) setHistoryStatus("대화 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
+    return false;
+  }
+}
+
+function clearConversation() {
+  messagesEl.textContent = "";
+  chatView.classList.remove("has-messages");
+}
+
+function scrollStreamToEnd() {
+  if (streamEl) streamEl.scrollTop = streamEl.scrollHeight;
+}
+
+async function openThread(threadId) {
+  setHistoryStatus("대화를 불러오는 중…");
+  try {
+    const { status, data } = await historyRequest("get_thread", { thread_id: threadId });
+    if (status === 401) { setLoggedIn(false); return; }
+    if (status !== 200 || !data || data.status !== "ok" || !Array.isArray(data.messages)) {
+      setHistoryStatus((data && data.message) || "대화를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
+      return;
+    }
+    currentThreadId = data.thread && typeof data.thread.id === "string" ? data.thread.id : threadId;
+    clearConversation();
+    for (const message of data.messages) {
+      if (!message) continue;
+      if (message.role === "user") {
+        addMessage("user", String(message.content || ""));
+      } else if (message.payload && typeof message.payload === "object") {
+        renderAssistantPayload(message.payload);
+      } else {
+        addMessage("bot", String(message.content || "답변"));
+      }
+    }
+    if (data.messages.length) chatView.classList.add("has-messages");
+    closeHistory(false);
+    renderThreads();
+    scrollStreamToEnd();
+  } catch (_) {
+    setHistoryStatus("대화를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
+  }
+}
+
+async function deleteThread(threadId) {
+  let confirmed = true;
+  try {
+    confirmed = window.confirm("이 대화를 삭제할까요? 삭제한 대화는 되돌릴 수 없어요.");
+  } catch (_) { confirmed = true; }
+  if (!confirmed) return;
+  try {
+    const { status, data } = await historyRequest("delete_thread", { thread_id: threadId });
+    if (status === 401) { setLoggedIn(false); return; }
+    if (status !== 200 || !data || data.status !== "ok") {
+      setHistoryStatus((data && data.message) || "대화를 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.");
+      return;
+    }
+    if (threadId === currentThreadId) {
+      currentThreadId = null;
+      clearConversation();
+    }
+    threadsCache = threadsCache.filter((thread) => thread && thread.id !== threadId);
+    renderThreads();
+    setHistoryStatus("대화를 삭제했어요.");
+  } catch (_) {
+    setHistoryStatus("대화를 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.");
+  }
+}
+
+function openHistory() {
+  historyPanel.classList.remove("hidden");
+  document.body.classList.add("history-open");
+  historyToggle.setAttribute("aria-expanded", "true");
+  setHistoryStatus("");
+  renderThreads();
+  historyClose.focus();
+  void refreshThreads(true);
+}
+
+function closeHistory(restoreFocus = true) {
+  if (historyPanel.classList.contains("hidden")) return;
+  const hadFocus = historyPanel.contains(document.activeElement);
+  historyPanel.classList.add("hidden");
+  document.body.classList.remove("history-open");
+  historyToggle.setAttribute("aria-expanded", "false");
+  if (restoreFocus && hadFocus && !historyToggle.classList.contains("hidden")) historyToggle.focus();
+}
+
+function startNewConversation() {
+  currentThreadId = null;
+  clearConversation();
+  closeHistory(false);
+  renderThreads();
+  questionEl.value = "";
+  autoResizeQuestion();
+  if (!limitReached) questionEl.focus();
+}
+
+historyToggle.addEventListener("click", () => {
+  if (historyPanel.classList.contains("hidden")) openHistory(); else closeHistory();
+});
+historyClose.addEventListener("click", () => closeHistory());
+historyBackdrop.addEventListener("click", () => closeHistory());
+historyNew.addEventListener("click", startNewConversation);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !historyPanel.classList.contains("hidden")) closeHistory();
+});
+
+/* ------------------------------------------------------------------ *
  * 입력칸 자동 확대 — textarea가 내용에 맞게 1줄~132px 사이로 자란다.
  * ------------------------------------------------------------------ */
 function autoResizeQuestion() {
@@ -1040,9 +1553,16 @@ async function submitQuestion(rawText) {
   pending.classList.add("pending");
 
   try {
-    const { status, data } = await callQa({ action: "ask", question, ai_level: selectedAiLevel });
+    const askPayload = { action: "ask", question, ai_level: selectedAiLevel };
+    if (currentThreadId) askPayload.thread_id = currentThreadId;
+    const { status, data } = await callQa(askPayload);
     pending.remove();
     syncUserLevel(data);
+    if (data && typeof data.thread_id === "string" && data.thread_id) {
+      // 로그인 회원이면 서버가 질문·답변을 대화 기록에 저장하고 thread_id를 싣는다.
+      currentThreadId = data.thread_id;
+      if (loggedIn) void refreshThreads(false);
+    }
 
     if (status === 403 && data && data.error === "level_required") {
       // 서버가 아직 특정 AI 수준을 닫아 둔 경우: 채팅은 닫지 않고 안내만 한다.
@@ -1073,25 +1593,7 @@ async function submitQuestion(rawText) {
     }
 
     renderRemaining(data);
-    if (data.status === "level_locked" && !data.result) {
-      // 개별 학교 문항(school_item)은 Lv.1 이상만 — 서버가 닫은 문구만 보여 준다.
-      addMessage("bot", data.message ||
-        "개별 학교의 상세 조사 결과는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
-    } else if (data.status === "answered" && data.intent === "school_info") {
-      renderSchoolInfo(data);
-    } else if (data.status === "answered" && data.intent === "school_item") {
-      renderSchoolItem(data);
-    } else if (data.status === "answered" || data.status === "tie_hold" ||
-        data.status === "private" || data.status === "level_locked") {
-      renderResult(data.result);
-    } else if (data.status === "service_answer") {
-      renderServiceAnswer(data);
-    } else if (data.status === "clarify") {
-      renderClarify(data);
-    } else {
-      addMessage("bot",
-        data.message || "지금은 답변할 수 없습니다. 잠시 후 다시 시도해 주세요.");
-    }
+    renderAssistantPayload(data);
     if (typeof data.remaining === "number" && data.remaining <= 0) {
       showLimitExceeded(data);
     }
@@ -1132,6 +1634,7 @@ document.getElementById("examples").addEventListener("click", (event) => {
 async function init() {
   updateLevelButton();
   renderUserChip();
+  setLoggedIn(false);
   syncChromeHeights();
   try {
     const { status, data } = await callQa({ action: "session" });
@@ -1143,6 +1646,11 @@ async function init() {
       syncUserLevel(data);
       renderRemaining(data);
       syncChromeHeights();
+      // Supabase Auth 로그인 토큰이 있으면 전 채팅 보기 버튼을 보여 준다.
+      let token = null;
+      try { token = await getAccessToken(); } catch (_) { token = null; }
+      setLoggedIn(!!token);
+      if (token) void refreshThreads(false);
       if (typeof data.remaining === "number" && data.remaining <= 0) {
         showLimitExceeded(data);
       } else {

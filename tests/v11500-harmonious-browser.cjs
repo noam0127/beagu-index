@@ -54,7 +54,9 @@ const personalSchoolFeed=require('./helpers/release-contract.cjs').hasFeature('p
 const trusting=require('./helpers/release-contract.cjs').hasFeature('trustAndPrivateVisitCache',JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version);
 const pages=['index.html','search.html','statistics.html','games.html','challenge.html','school-report.html','faq.html','culture-reports.html','search-lv1.html','levels.html','survey.html','release-policy.html','about.html','ai-guide.html','research.html','methodology.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','arcade-history.html'];
 const links=['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
-const labels=['홈','지역검색','학교비교','교직문화 리포트','Q&A','챌린지','플레이','안내','AI 활용','커뮤니티'];
+const labels=['둘러보기','지역검색','학교비교','교직문화 리포트','Q&A','챌린지','플레이','안내','AI 활용','커뮤니티'];
+const staticMenuLabels=['💬 기본 채팅 beta','🧭 둘러보기',...labels.slice(1)];
+const staticLinks=['school-qa.html',...links];
 // v1.18.00 approved human navigation; robots retain the original static routes and labels.
 const uiHotfix=require('./helpers/release-contract.cjs').compare(JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version,'v1.18.00')>=0;
 const mobileIntegrated=require('./helpers/release-contract.cjs').compare(JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version,'v1.20.10')>=0;
@@ -62,11 +64,11 @@ const unifiedMenu=require('./helpers/release-contract.cjs').compare(require('../
 const unifiedLauncher=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.31.01')>=0;
 const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
 const surveyMenuLabel=require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
-const mobileVisible=[links[0],'recent-schools.html',...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'survey.html',links[9]];
-const mobileLabels=[...(mergedDiscovery?['검색','나의 기록']:['학교검색','나의 기록','지역검색']),'비교','게임','챌린지',surveyMenuLabel,'커뮤니티카리브해매너티 · YouTube'];
+const mobileVisible=['school-qa.html',links[0],'recent-schools.html',...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'survey.html',links[9]];
+const mobileLabels=[...(mergedDiscovery?['기본 채팅 beta','둘러보기','나의 기록']:['기본 채팅 beta','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지',surveyMenuLabel,'커뮤니티카리브해매너티 · YouTube'];
 const mobileHidden=minimal=>[...(mergedDiscovery?[links[1]]:[]),links[3],links[4],links[7],links[8],...(minimal?['methodology.html','release-policy.html','guide.html']:[])];
 const mobileHiddenLabels=minimal=>[...(mergedDiscovery?[labels[1]]:[]),labels[3],labels[4],labels[7],labels[8],...(minimal?['자료 해석','공개 정책','가이드']:[])];
-const staticLabels=file=>mergedDiscovery&&file==='index.html'?['검색',...labels.slice(1)]:labels;
+const staticLabels=file=>staticMenuLabels;
 const humanLinks=[links[0],links[2],links[6],links[5],links[9],links[1],links[3],links[4],links[7],links[8]];
 const humanLabels=compact=>['검색','비교',compact?'게임':'플레이','챌린지','커뮤니티카리브해매너티 · YouTube','지역검색','교직문화 리포트','Q&A','안내','AI 활용'];
 const expectedMenu=minimal=>[...humanLinks,...(minimal?['survey.html','methodology.html','release-policy.html']:[])];
@@ -326,7 +328,7 @@ const server=http.createServer((req,res)=>{
     assert.deepEqual(await nav.locator('.beagu-home-service-link').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[...homeServiceRoutes,'search.html','faq.html','about.html','ai-guide.html','methodology.html','release-policy.html','guide.html',links[9]],'home services retain all prior destinations');
     assert.ok(await nav.locator('.beagu-home-service-link').evaluateAll(as=>as.every(a=>a.getAttribute('aria-label')?.trim()&&a.title)),'every service icon has an accessible label');
    }else{
-    assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),mobileIntegrated&&!robot&&(width<=768||unifiedMenu)?[...mobileHidden(minimal),...mobileVisible]:uiHotfix&&!robot?expectedMenu(minimal):minimal?[...links,'survey.html','methodology.html','release-policy.html','guide.html']:links,file+' preserved navigation routes');
+    assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),mobileIntegrated&&!robot&&(width<=768||unifiedMenu)?[...mobileHidden(minimal),...mobileVisible]:uiHotfix&&!robot?expectedMenu(minimal):minimal?[...staticLinks,'survey.html','methodology.html','release-policy.html','guide.html']:staticLinks,file+' preserved navigation routes');
     assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.textContent.trim())),mobileIntegrated&&!robot&&(width<=768||unifiedMenu)?[...mobileHiddenLabels(minimal),...mobileLabels]:uiHotfix&&!robot?[...humanLabels(minimal||width<=768),...(minimal?[surveyMenuLabel,'자료 해석','공개 정책']:[])]:minimal?[...staticLabels(file),'조사 참여','자료 해석','공개 정책','가이드']:staticLabels(file),file+' labels match');
    }
    assert.ok(await nav.locator('[aria-current="page"]').count()<=1,file+' current page');

@@ -12,18 +12,32 @@
 // - 비율의 주 분모는 유효 응답 학교 수이고, 지역 전체 초등학교 수와
 //   유효 응답률을 병기한다.
 // - 유효 응답 학교가 3개교 미만이면 목록·비율·분모를 모두 숨긴다.
-// - 계정별 일일 AI 질문 한도는 기본 20회, KST 자정에 초기화한다.
-//   규칙 매칭으로 처리된 질의는 한도를 차감하지 않는다.
+// - 일일 AI 질문 한도는 사용자 레벨별로 다르다(Lv.0 5 · Lv.1 15 · Lv.2 40 ·
+//   관리자 100), KST 자정에 초기화한다. 규칙 매칭·서비스 FAQ로 처리된 질의는
+//   한도를 차감하지 않는다.
 //
 // 주의: 이 모듈은 판정만 한다. 한도 카운터의 원자적 증가, 관리자 게이트,
 // 개별 학교 이름 공개 기준 같은 서버 강제는 호출자 책임이다.
 
-export const DEFAULT_DAILY_LIMIT = 20;
+// 레벨별 일일 AI 질문 한도 기본값. Edge Function이 환경변수
+// (QA_DAILY_LIMIT_LV0/LV1/LV2/ADMIN)로 덮어쓸 수 있고, 덮어쓰지 않으면 이 값을 쓴다.
+// 모든 사용자 레벨이 basic·smart·deep AI 해석을 쓸 수 있고, 잠그는 대신 한도로
+// 차등한다.
+export const DEFAULT_DAILY_LIMITS = Object.freeze({
+  lv0: 5,
+  lv1: 15,
+  lv2: 40,
+  admin: 100,
+});
+export const DEFAULT_DAILY_LIMIT = DEFAULT_DAILY_LIMITS.lv1;
 export const MIN_VALID_SCHOOLS = 3;
 export const ALLOWED_INTENTS = Object.freeze(["list", "ratio"]);
 // 개별 학교 질문 — school_item(설문 문항 대표값, Lv.1+) · school_info(공개 기본정보, 전 레벨).
 // 두 의도는 지역 집계(aggregateSchools)가 아니라 Edge의 학교 이름 조회 경로로 간다.
 export const SCHOOL_INTENTS = Object.freeze(["school_item", "school_info"]);
+// 지역 초등학교 명부 질문 — 공개 명부(public.schools)의 운영 중인 초등학교 수와
+// 예시 학교명을 돌려준다. 설문 통계가 아니라 이미 공개된 학교 기본 명부라 전 레벨에 열린다.
+export const REGION_SCHOOLS_INTENT = "region_schools";
 export const SCHOOL_PUBLIC_COLUMNS =
   "school_id,school_name,sido_standard,support_office,education_office,address,establishment";
 export const SCHOOL_LOOKUP_FILTERS = Object.freeze({ status: "운영", schoolKind: "초등학교" });
@@ -99,6 +113,23 @@ export const DEFAULT_QUESTION_CATALOG = Object.freeze([
 const RATIO_KEYWORDS = ["비율", "퍼센트", "비중", "%", "몇 %", "몇%"];
 const LIST_KEYWORDS = ["목록", "리스트", "명단", "어느 학교", "어떤 학교", "학교 알려", "학교들 알려"];
 
+// 문항 키워드 없이 지역의 초등학교 자체를 묻는 질문("강원도의 학교들",
+// "부산 연제구 초등학교 알려줘", "서울 초등학교 몇 개야?")을 지역 명부 의도로 잡는다.
+export const REGION_SCHOOL_KEYWORDS = Object.freeze([
+  "학교들", "초등학교", "초교", "학교 목록", "학교목록", "학교 리스트", "학교 명단", "학교명단",
+  "학교 알려", "학교를 알려", "학교 좀", "학교 수", "학교 개수", "학교 몇", "학교가 몇",
+  "어떤 학교", "어느 학교", "학교 소개", "학교 정보", "학교에 대해", "학교 있", "학교가 있",
+]);
+
+// 설문 항목·통계·학교 구성원 이야기가 섞인 질문은 학교 명부가 아니라 집계·일반
+// 질문일 수 있으므로 규칙으로 단정하지 않고 AI 해석에 맡긴다(예: "작년에 부산
+// 초등학교들은 토요일에 출근하는 편이었어?" → region_schools가 아니라 토요근무 집계).
+export const REGION_SCHOOL_TOPIC_WORDS = Object.freeze([
+  "출근", "근무", "비율", "퍼센트", "비중", "%", "친목", "휴식", "휴게", "수업", "시수",
+  "조사", "설문", "응답", "통계", "결과", "점수", "순위", "몇 위", "몇위", "어때", "어떻",
+  "선생님", "교사", "학생", "학급", "교원", "급식", "방과후", "학부모", "성적", "시험",
+]);
+
 // ---------------------------------------------------------------------------
 // 공통 유틸
 // ---------------------------------------------------------------------------
@@ -160,13 +191,13 @@ export function sidoStandardFromName(name) {
 }
 
 // -------------------------------------------------------------------------------
-// 1-a. 개별 학교 이름 추출 — "명주초", "명주초등학교", "강원 명주초"
+// 1-a. 개별 학교 이름 추출 — "해강초", "해강초등학교", "강원 해강초"
 // -------------------------------------------------------------------------------
 //
 // 학교 이름은 "…초" 또는 "…초등학교"로 끝나고, 뒤에는 공백·구두점·조사가
 // 온다. "초등학교"·"초등"·"초교" 같은 일반 명사와 한 글자 "초"(예: "매초")는
 // 학교 이름으로 보지 않는다. 왼쪽에 한글·숫자가 붙어 있으면 다른 낱말의
-// 일부로 보고 건너뛴다(예: "부산명주초").
+// 일부로 보고 건너뛴다(예: "부산해강초").
 const SCHOOL_NAME_RE = /([가-힣0-9]{1,15}(?:초등학교|초))(?=\s|에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|,|\.|\?|!|$)/gu;
 const GENERIC_SCHOOL_WORDS = new Set(["초등학교", "초등", "초교", "초"]);
 
@@ -209,7 +240,7 @@ export const SCHOOL_INFO_KEYWORDS = Object.freeze([
   "지역", "찾아", "대해", "뭐야", "무엇",
 ]);
 
-// 학교 이름 말고는 묻는 것이 없을 때("명주초", "명주초에") 기본정보 질문으로 보고,
+// 학교 이름 말고는 묻는 것이 없을 때("해강초", "해강초에") 기본정보 질문으로 보고,
 // 키워드가 하나라도 있으면 기본정보 질문으로 본다.
 function hasSchoolInfoIntent(haystack, schoolQuery) {
   if (SCHOOL_INFO_KEYWORDS.some((k) => haystack.includes(normalizeText(k)))) return true;
@@ -267,7 +298,7 @@ export function matchRuleQuery(text, options = {}) {
   const sido = matchedSido[0] ?? null;
 
   // 개별 학교 이름이 있으면 학교 질문을 먼저 본다. 학교 이름만으로 학교를 찾으므로
-  // 시도는 없어도 된다("명주초 친목회 있어?", "명주초 어디 있어?").
+  // 시도는 없어도 된다("해강초 친목회 있어?", "해강초 어디 있어?").
   const school = extractSchoolQuery(raw);
   if (school.reason === "school_ambiguous") return { ok: false, reason: "school_ambiguous" };
   if (school.ok) {
@@ -357,7 +388,27 @@ export function matchRuleQuery(text, options = {}) {
   const matchedQuestions = catalog.filter((q) =>
     (q.keywords ?? []).some((k) => haystack.includes(normalizeText(k))),
   );
-  if (matchedQuestions.length === 0) return { ok: false, reason: "question_missing" };
+  if (matchedQuestions.length === 0) {
+    // 문항 키워드가 없어도 지역의 초등학교 명부를 묻는 질문이면 규칙으로 답한다.
+    // (문항 키워드나 설문 주제어가 하나라도 잡힌 질문은 가로채지 않고 AI 해석에 맡긴다.)
+    const wantsSchoolList = REGION_SCHOOL_KEYWORDS.some((k) => haystack.includes(normalizeText(k)));
+    const hasTopicWord = REGION_SCHOOL_TOPIC_WORDS.some((k) => haystack.includes(normalizeText(k)));
+    if (wantsSchoolList && !hasTopicWord) {
+      return {
+        ok: true,
+        source: "rule",
+        query: {
+          intent: REGION_SCHOOLS_INTENT,
+          sido: sido.name,
+          sigungu,
+          questionKey: null,
+          year: null,
+          value: null,
+        },
+      };
+    }
+    return { ok: false, reason: "question_missing" };
+  }
   if (matchedQuestions.length > 1) return { ok: false, reason: "question_ambiguous" };
   const question = matchedQuestions[0];
 
@@ -528,6 +579,39 @@ export function validateAiQuery(input, options = {}) {
         value: null,
         schoolQuery: normalizedSchoolQuery,
       },
+    };
+  }
+
+  // 지역 초등학교 명부 질문 — 시도(또는 시군구) 중 하나는 있어야 한다.
+  // 문항·연도·값·개별 학교 이름은 붙이지 않는다(명부는 통계 문항 질의가 아니다).
+  if (intent === REGION_SCHOOLS_INTENT) {
+    const sidoNames = new Set(regions.map((r) => r.name));
+    let regionSido = null;
+    if (sido !== null) {
+      if (typeof sido !== "string" || !sidoNames.has(sido)) return clarify("sido_not_allowed");
+      regionSido = sido;
+    }
+    if (sigungu !== null) {
+      if (typeof sigungu !== "string" || !/^[가-힣]{1,10}(시|군|구)$/u.test(sigungu)) {
+        return clarify("sigungu_invalid");
+      }
+      if (regionSido !== null) {
+        const region = regions.find((r) => r.name === regionSido);
+        if (region && Array.isArray(region.sigungu) && region.sigungu.length > 0 &&
+            !region.sigungu.some((sg) => sg.name === sigungu)) {
+          return clarify("sigungu_not_in_sido");
+        }
+      }
+    }
+    if (regionSido === null && sigungu === null) return clarify("region_missing");
+    if (questionKey !== null) return clarify("unexpected_key");
+    if (value !== null) return clarify("value_invalid");
+    if (year !== null) return clarify("unexpected_key");
+    if (schoolQuery !== null) return clarify("unexpected_key");
+    return {
+      ok: true,
+      source: "ai",
+      query: { intent, sido: regionSido, sigungu, questionKey: null, year: null, value: null },
     };
   }
 
@@ -794,7 +878,7 @@ export function aggregateSchools(input = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// 5. 일일 한도 판정 (KST 날짜, 기본 20회, 규칙 질의 미차감)
+// 5. 일일 한도 판정 (KST 날짜, 레벨별 기본 한도, 규칙 질의 미차감)
 // ---------------------------------------------------------------------------
 
 // KST는 고정 UTC+9 (서머타임 없음). 서버 시계 기준으로 날짜 키를 만든다.
@@ -810,7 +894,7 @@ export function limitExceededNotice(options = {}) {
   return {
     message:
       "오늘의 AI 질문 한도를 모두 사용했습니다. 배구지수는 무료 웹으로 운영되어 " +
-      "계정별 일일 질문 수를 제한하고 있습니다. 한도는 자정(한국 시간)에 초기화되며, " +
+      "레벨별 일일 질문 수를 제한하고 있습니다. 한도는 자정(한국 시간)에 초기화되며, " +
       "그전에는 학교 검색과 통계에서 바로 확인할 수 있습니다.",
     links: [
       { label: "학교 검색", href: search },
@@ -1048,26 +1132,22 @@ export function matchServiceFaq(text, options = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// 6. 레벨별 차등 공개 — AI 수준 최소 레벨과 응답 투영(projection)
+// 6. 레벨별 차등 공개 — AI 수준 개방과 응답 투영(projection)
 // ---------------------------------------------------------------------------
 //
-// 정책 출처: docs/school-qa-level-policy-proposal.md
+// 정책 출처: docs/school-qa-v1.md (docs/school-qa-level-policy-proposal.md 개정)
 //   - 레벨은 회원 계정이 아니라 참여코드 세션 기준(Lv.0·Lv.1·Lv.2)이고,
 //     관리자는 레벨 2로 본다. 클라이언트가 주장하는 레벨은 받지 않는다.
-//   - AI 수준(ai_level) 최소 레벨: basic=0, smart=1, deep=2.
-//   - Lv.0은 시도 단위 집계만 본다. 학교 목록·학교명·시군구 단위 결과는
-//     레벨이 필요하며, 이 투영 단계에서만 잠금/제거한다. SQL에 레벨을 넘기지
-//     않는다(우회 경로 방지).
+//   - AI 수준(ai_level)은 basic·smart·deep 모두 전 레벨에 열려 있다(레벨 게이트
+//     없음). 잠그는 대신 사용자 레벨별 일일 한도(DEFAULT_DAILY_LIMITS)로 차등한다.
+//   - 데이터 공개 범위는 레벨로 나눈다. Lv.0은 시도 단위 집계만 보고, 학교 목록·
+//     학교명·시군구 단위 결과·개별 학교 조사값(school_item)은 레벨이 필요하며,
+//     이 투영 단계에서만 잠금/제거한다. SQL에 레벨을 넘기지 않는다(우회 경로 방지).
 //   - 소표본 비공개(유효 응답 3개교 미만)는 레벨과 무관하게 항상 유지한다.
 //     관리자도 예외가 아니다. 투영은 정보를 더하지 않는다.
 
 export const MAX_LEVEL = 2;
-export const AI_LEVEL_MIN_LEVEL = Object.freeze({ basic: 0, smart: 1, deep: 2 });
-
-export function requiredLevelForAiLevel(aiLevel) {
-  if (typeof aiLevel !== "string" || !Object.hasOwn(AI_LEVEL_MIN_LEVEL, aiLevel)) return null;
-  return AI_LEVEL_MIN_LEVEL[aiLevel];
-}
+export const AI_LEVELS = Object.freeze(["basic", "smart", "deep"]);
 
 // 서버가 확인한 숫자 레벨만 받는다. 범위 밖 값·숫자가 아닌 값은 Lv.0으로 본다(fail-closed).
 export function normalizeLevel(level) {
@@ -1080,32 +1160,21 @@ export function defaultAiLevelForLevel(level) {
   return normalizeLevel(level) >= 1 ? "smart" : "basic";
 }
 
-// 요청의 ai_level을 확인된 레벨과 대조한다. 레벨이 모자라면 level_required.
+// 요청의 ai_level을 검증한다. basic·smart·deep 모두 전 레벨에 열려 있어 레벨로
+// 거절하지 않는다(레벨 게이트 없음). 허용 밖 값만 invalid_ai_level이다.
 export function resolveAiLevel(requested, level) {
   const verified = normalizeLevel(level);
   const aiLevel = requested === null || requested === undefined || requested === ""
     ? defaultAiLevelForLevel(verified)
     : requested;
-  if (typeof aiLevel !== "string" || !Object.hasOwn(AI_LEVEL_MIN_LEVEL, aiLevel)) {
+  if (typeof aiLevel !== "string" || !AI_LEVELS.includes(aiLevel)) {
     return {
       ok: false,
       reason: "invalid_ai_level",
       message: "AI 수준은 basic·smart·deep 중 하나여야 합니다.",
     };
   }
-  const required = AI_LEVEL_MIN_LEVEL[aiLevel];
-  if (required > verified) {
-    const label = aiLevel === "smart" ? "자세한 답변" : aiLevel === "deep" ? "깊은 답변" : "빠른 답변";
-    return {
-      ok: false,
-      reason: "level_required",
-      required_level: required,
-      ai_level: aiLevel,
-      user_level: verified,
-      message: `「${label}」은 Lv.${required} 이상 회원만 사용할 수 있습니다.`,
-    };
-  }
-  return { ok: true, ai_level: aiLevel, required_level: required, user_level: verified };
+  return { ok: true, ai_level: aiLevel, user_level: verified };
 }
 
 // 레벨이 낮은 호출자에게는 문항 카탈로그에서 레벨이 필요한 문항을 숨긴다.

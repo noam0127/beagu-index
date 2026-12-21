@@ -7,7 +7,11 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const origin='https://service-menu.invalid';
 const {routes:paths,labels}=require('./helpers/desktop-menu-contract.cjs');
-const pages=[...paths,'search.html?q=인천부현','school-report.html?school_id=7331195','search.html?from=unified#region-detail=national'];
+// school-qa.html has its own Pickle-style chat topbar (no site header), so the
+// shared site-menu cycle covers the remaining service pages while every menu
+// on those pages still lists all routes including school-qa.html.
+const menuPages=paths.filter(p=>p!=='school-qa.html'),homeRoute='index.html';
+const pages=[...menuPages,'search.html?q=인천부현','school-report.html?school_id=7331195','search.html?from=unified#region-detail=national'];
 const widths=[1920,1440,1280,1024,769,768,390];
 const school={school_id:'7331195',school_name:'인천부현초등학교',sido:'인천',sido_standard:'인천',support_office:'인천광역시북부교육지원청',establishment:'공립',status:'운영'};
 function offlineClient(school){
@@ -82,7 +86,7 @@ async function ready(page,file){
  if(file.startsWith('search.html?q='))await page.locator('#results .school-card[data-school-id="7331195"]').first().waitFor();
  if(file.startsWith('school-report'))await page.locator('#reportBasicCard').waitFor();
  if(file.endsWith('=national'))await page.locator('.region-detail-tabs').waitFor();
- if(file===paths[0]){
+ if(file===homeRoute){
   await page.locator('#beaguFeedStart, #beaguUnifiedCards .school-card').filter({visible:true}).first().waitFor();
   if(await page.locator('#beaguFeedStart').isVisible())assert.equal(await page.locator('#beaguUnifiedCards .school-card').count(),0);
  }
@@ -98,7 +102,7 @@ async function desktop(page,file,reference){
  assert.equal(await page.locator(nav).count(),1);
  assert.deepEqual(await links.allTextContents(),labels);
  assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),paths);
- assert.equal(await page.locator(nav+' a[aria-current="page"]:visible').getAttribute('href'),paths.includes(file)?file:paths[0]);
+ assert.equal(await page.locator(nav+' a[aria-current="page"]:visible').getAttribute('href'),paths.includes(file)?file:homeRoute);
  assert.equal(await page.locator(nav+' summary:visible,'+nav+' hr:visible,#beaguUnifiedSettings:visible').count(),0);
  const initial=await control.getAttribute('aria-expanded');
  async function size(expand){
@@ -148,7 +152,7 @@ async function mobile(page,file,save){
  assert.equal(await page.locator(nav+':visible,'+toggle+':visible,#beagu-nav-toggle:visible').count(),0);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow on mobile');
  const button=page.locator(pocket),sheet=page.locator(drawer);
- if(file===paths[0]){
+ if(file===homeRoute){
   const icon=button.locator('svg:visible');
   assert.equal(await icon.count(),1,'mobile home hamburger remains visible after resizing');
   assert.equal(await icon.locator('path').getAttribute('d'),'M4 6h16M4 12h16M4 18h16');
@@ -243,11 +247,11 @@ async function run(browser){
  try{
   for(const file of pages){
    console.log('CHECK',file);
-   if(!paths.includes(file)||file===paths[0])await page.goto(origin+'/'+file);
+   if(!paths.includes(file)||file===homeRoute)await page.goto(origin+'/'+file);
    assert.equal(page.url(),new URL(file,origin).href);
    await ready(page,file);
    // Allow asynchronous search/detail reads to finish before refreshing.
-   if(!paths.includes(file)||file===paths[0])await page.waitForLoadState('networkidle');
+   if(!paths.includes(file)||file===homeRoute)await page.waitForLoadState('networkidle');
    await checkLight(page);
    await page.reload();
    await ready(page,file);
@@ -258,9 +262,9 @@ async function run(browser){
      if(width>768){
       const style=await desktop(page,file,ref);
       if(!ref)ref=style;
-      if(width===1440&&[paths[0],paths[2],paths[5]].includes(file))await capture(page,file.replace('.html',''));
+      if(width===1440&&['index.html','survey.html','games.html'].includes(file))await capture(page,file.replace('.html',''));
      }else{
-      const save=file===paths[0]&&width===390;
+      const save=file===homeRoute&&width===390;
       if(save)await capture(page,'mobile');
       await mobile(page,file,save);
      }
@@ -291,11 +295,11 @@ async function run(browser){
    }
    await page.setViewportSize({width:1440,height:960});
    await settle(page);
-   if(paths.includes(file)){
-    const next=paths[(paths.indexOf(file)+1)%paths.length];
+   if(menuPages.includes(file)){
+    const next=menuPages[(menuPages.indexOf(file)+1)%menuPages.length];
     const link=page.locator(nav+' a[href="'+next+'"]:visible');
     await Promise.all([page.waitForURL(origin+'/'+next),link.click()]);
-    if(next===paths[0]){
+    if(next===homeRoute){
      // The last navigation mounts home. Let its dynamic feed finish before
      // replacing the document with the independent search scenario.
      await ready(page,next);
@@ -317,7 +321,7 @@ async function run(browser){
   }
   assert.equal(count,pages.length*widths.length);
   assert.deepEqual(errors,[]);
-  console.log('PASS',count,'service menu checks,',paths.length,'native link navigations, reload and viewport changes');
+  console.log('PASS',count,'service menu checks,',menuPages.length,'native link navigations, reload and viewport changes');
  }finally{await context.close();}
 }
 module.exports=run;

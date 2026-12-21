@@ -2,8 +2,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../..',p),'utf8');
 const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261217-p0quick-r1"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261217-p0quick-r1">';
-const ROUTES=['index.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','recent-schools.html','challenge.html'];
-const LABELS=['홈','비교','참여통계','명예의 전당','학교 MBTI','플레이','나의 기록','챌린지'];
+const ROUTES=['school-qa.html','index.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','recent-schools.html','challenge.html'];
+const LABELS=['기본 채팅 beta','둘러보기','비교','참여통계','명예의 전당','학교 MBTI','플레이','나의 기록','챌린지'];
 // Undo only the reviewed navigation cache revision before historical HTML checks.
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
@@ -35,7 +35,8 @@ function stripPocketAssets(html){
  assert.doesNotMatch(js,/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|localStorage|sessionStorage|sendBeacon|innerHTML|outerHTML|postMessage|supabase|eval)\b|document\.cookie|\bimport\s*\(/i,'presentation-only script has no data transport, storage or HTML injection');
  assert.match(js,/window\.self!==window\.top/);
  assert.match(js,/matchMedia\('\(max-width: 768px\)'\)/);
- assert.deepEqual([...js.matchAll(/\['(home|recent|compare|stats|honor|mbti|play|challenge)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES);
+ assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES);
+assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge)','([^']+)','([^']+)'/g)].map(x=>x[2]),LABELS);
  return html.replace('\n'+SCRIPT,'').replace(STYLE+'\n','');
 }
 async function checkPocketMenu(page,width,{resize=false,active}={}){
