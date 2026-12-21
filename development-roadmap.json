@@ -6874,6 +6874,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 306,
+      "version": "v2.01.10",
+      "name": "알리는 코트",
+      "scope": "알리는 코트 · 기본채팅 화면 상단 안내에 질문 내용이 답변·안내 개선을 위해 저장된다는 한 줄을 더하고, 접어서 보는 「질문 수집 안내」(저장 항목·쓰는 곳·보관 1년·저장하지 않는 것)를 넣습니다. 배구지수 자체를 묻는 질문에는 기존 FAQ·안내 문구로 답하는 서비스 FAQ(16항목)를 코어에 더합니다. 화면 구조와 서버·DB 변경은 없습니다.",
+      "scope_type": "school-qa-service-faq-notice",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/qa-service-notice-v20110-20261221",
+      "baseline_sha": "72676a30948fc5e69c51a4c3c08b5f1cfdb289f2",
+      "dependencies": [
+        "v2.01.09"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
