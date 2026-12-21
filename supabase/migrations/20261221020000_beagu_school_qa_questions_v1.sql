@@ -48,5 +48,6 @@ alter table public.qa_questions enable row level security;
 -- 접근은 service_role(Edge)만 한다.
 revoke all on table public.qa_questions from public, anon, authenticated;
 grant select, insert on table public.qa_questions to service_role;
+grant usage, select on sequence public.qa_questions_id_seq to service_role;
 
 -- TODO(retention): 보존 기간·비식별화 정책은 결정 후 별도 작업으로.
