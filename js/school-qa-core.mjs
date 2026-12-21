@@ -1,0 +1,637 @@
+// 배구지수 자연어 학교정보 Q&A — 핵심 로직 (순수 JS, ESM, 의존성 없음)
+//
+// 설계 원칙 (명세 v2):
+// - 데이터 검색·다수결 집계·비율 계산·소표본 차단은 이 프로그램 코드가 한다.
+// - AI는 질문을 허용 JSON으로 해석하는 데만 쓴다. AI 출력은 화이트리스트
+//   검증을 통과한 경우에만 질의로 인정하고, 그 외에는 전부 clarify로 돌린다.
+// - 설문 원응답 행·자유서술 원문·교사 계정 정보·학생 식별자료는 이 모듈의
+//   입력에도, 외부 AI로 보내는 값에도 포함하지 않는다. 호출자(서버)는
+//   학교 단위로 묶은 선택값 배열만 넘긴다.
+// - 동일 학교·연도·문항의 복수 응답은 최빈값(다수결)을 대표값으로 삼고,
+//   동률이면 판단 보류로 분자·유효 응답 학교 수에서 제외하며 제외 건수를 표기한다.
+// - 비율의 주 분모는 유효 응답 학교 수이고, 지역 전체 초등학교 수와
+//   유효 응답률을 병기한다.
+// - 유효 응답 학교가 3개교 미만이면 목록·비율·분모를 모두 숨긴다.
+// - 계정별 일일 AI 질문 한도는 기본 20회, KST 자정에 초기화한다.
+//   규칙 매칭으로 처리된 질의는 한도를 차감하지 않는다.
+//
+// 주의: 이 모듈은 판정만 한다. 한도 카운터의 원자적 증가, 관리자 게이트,
+// 개별 학교 이름 공개 기준 같은 서버 강제는 호출자 책임이다.
+
+export const DEFAULT_DAILY_LIMIT = 20;
+export const MIN_VALID_SCHOOLS = 3;
+export const ALLOWED_INTENTS = Object.freeze(["list", "ratio"]);
+
+// 한도 초과 시 안내할 바로가기. 실제 라우트가 바뀌면 호출자가 교체한다.
+export const DEFAULT_LINKS = Object.freeze({
+  search: "/search.html",
+  statistics: "/statistics.html",
+});
+
+// 비내용 선택지 기본값. 문항별 집합은 호출자가 교체할 수 있다.
+export const DEFAULT_NON_CONTENT_VALUES = Object.freeze([
+  "담임교사가 아님",
+  "모름",
+  "잘 모름",
+  "해당 없음",
+  "응답 없음",
+  "무응답",
+]);
+
+// 시도 기본 사전. 시군구는 전국 명부가 필요하므로 호출자가 regions 옵션으로
+// 주입하는 것을 원칙으로 하고, 없으면 "○○구/○○군/○○시" 토큰 패턴으로만 잡는다.
+export const DEFAULT_SIDO = Object.freeze([
+  { name: "서울특별시", aliases: ["서울"] },
+  { name: "부산광역시", aliases: ["부산"] },
+  { name: "대구광역시", aliases: ["대구"] },
+  { name: "인천광역시", aliases: ["인천"] },
+  { name: "광주광역시", aliases: ["광주"] },
+  { name: "대전광역시", aliases: ["대전"] },
+  { name: "울산광역시", aliases: ["울산"] },
+  { name: "세종특별자치시", aliases: ["세종"] },
+  { name: "경기도", aliases: ["경기"] },
+  { name: "강원특별자치도", aliases: ["강원도", "강원"] },
+  { name: "충청북도", aliases: ["충북"] },
+  { name: "충청남도", aliases: ["충남"] },
+  { name: "전북특별자치도", aliases: ["전라북도", "전북"] },
+  { name: "전라남도", aliases: ["전남"] },
+  { name: "경상북도", aliases: ["경북"] },
+  { name: "경상남도", aliases: ["경남"] },
+  { name: "제주특별자치도", aliases: ["제주도", "제주"] },
+]);
+
+// 문항 키워드 기본 카탈로그. 실제 문항 키·선택지(values)는 조사 명세에 맞춰
+// 호출자가 catalog 옵션으로 주입한다. values가 비어 있으면 값 필터를 받지 않는다.
+export const DEFAULT_QUESTION_CATALOG = Object.freeze([
+  {
+    key: "saturday_work",
+    label: "토요근무",
+    keywords: ["토요근무", "토요일 근무", "토요일근무"],
+    values: [],
+  },
+  {
+    key: "social_club",
+    label: "친목회",
+    keywords: ["친목회", "친목"],
+    values: [],
+  },
+  {
+    key: "rest",
+    label: "휴식",
+    keywords: ["휴식 시간", "휴게", "휴식"],
+    values: [],
+  },
+  {
+    key: "weekly_teaching_hours",
+    label: "수업시수",
+    keywords: ["수업시수", "수업 시수", "주당 수업"],
+    values: [],
+  },
+]);
+
+const RATIO_KEYWORDS = ["비율", "퍼센트", "비중", "%", "몇 %", "몇%"];
+const LIST_KEYWORDS = ["목록", "리스트", "명단", "어느 학교", "어떤 학교", "학교 알려", "학교들 알려"];
+
+// ---------------------------------------------------------------------------
+// 공통 유틸
+// ---------------------------------------------------------------------------
+
+export function normalizeText(value) {
+  if (value === null || value === undefined) return "";
+  return String(value).trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function round1(n) {
+  return Math.round(n * 10) / 10;
+}
+
+// 지역명 경계 검사: "해운대구" 속 "대구"를 대구광역시로 오인하지 않도록,
+// 이름 앞은 문장 시작/공백/구두점, 뒤는 공백/구두점/조사/행정 접미사여야 한다.
+const NAME_SUFFIXES = ["에서는", "에서", "으로", "광역시", "특별시", "특별자치시", "특별자치도", "의", "에", "은", "는", "이", "가", "을", "를", "도", "만", "로", "시"];
+function containsRegionName(haystack, name) {
+  const needle = normalizeText(name);
+  if (!needle) return false;
+  let from = 0;
+  for (;;) {
+    const idx = haystack.indexOf(needle, from);
+    if (idx === -1) return false;
+    const before = idx === 0 ? "" : haystack[idx - 1];
+    const after = haystack.slice(idx + needle.length);
+    const beforeOk = before === "" || !/[가-힣a-z0-9]/u.test(before);
+    const afterOk =
+      after === "" ||
+      /^[\s,.?!·/]/u.test(after) ||
+      NAME_SUFFIXES.some((s) => after.startsWith(s));
+    if (beforeOk && afterOk) return true;
+    from = idx + 1;
+  }
+}
+
+// 카탈로그 선택지 정규화: "있다" 또는 { value: "있다", keywords: ["있는"] }
+function catalogValues(question) {
+  return (question?.values ?? []).map((v) =>
+    typeof v === "string" ? { value: v, keywords: [v] } : { value: v.value, keywords: [v.value, ...(v.keywords ?? [])] },
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 1. 규칙 매칭: 시도/시군구 + 문항 키워드 (+ 의도)
+// ---------------------------------------------------------------------------
+//
+// 규칙으로 확정할 수 있을 때만 질의를 돌려준다. 지역이나 문항이 여럿 잡히거나
+// 의도(목록/비율)가 없으면 추측하지 않고 no_match로 돌려 AI 해석 경로로 넘긴다.
+//
+// options.regions: [{ name, aliases?, sigungu?: [{ name, aliases? }] }]
+// options.catalog: [{ key, label, keywords, values? }]
+export function matchRuleQuery(text, options = {}) {
+  const regions = options.regions ?? DEFAULT_SIDO;
+  const catalog = options.catalog ?? DEFAULT_QUESTION_CATALOG;
+  const raw = String(text ?? "");
+  const haystack = normalizeText(raw);
+  if (!haystack) return { ok: false, reason: "empty" };
+
+  // 시도 매칭 (긴 이름 우선, 중복 제거)
+  const matchedSido = [];
+  for (const region of regions) {
+    const names = [region.name, ...(region.aliases ?? [])].filter(Boolean);
+    if (names.some((n) => containsRegionName(haystack, n))) {
+      matchedSido.push(region);
+    }
+  }
+  if (matchedSido.length === 0) return { ok: false, reason: "region_missing" };
+  if (matchedSido.length > 1) return { ok: false, reason: "region_ambiguous" };
+  const sido = matchedSido[0];
+
+  // 시군구 매칭: 주입된 명부가 있으면 그것으로, 없으면 토큰 패턴으로만.
+  let sigungu = null;
+  const sigunguList = sido.sigungu ?? [];
+  if (sigunguList.length > 0) {
+    const hits = sigunguList.filter((sg) =>
+      [sg.name, ...(sg.aliases ?? [])].some((n) => containsRegionName(haystack, n)),
+    );
+    if (hits.length > 1) return { ok: false, reason: "sigungu_ambiguous" };
+    if (hits.length === 1) sigungu = hits[0].name;
+  } else {
+    sigungu = detectSigunguToken(raw, sido);
+  }
+
+  // 문항 키워드 매칭
+  const matchedQuestions = catalog.filter((q) =>
+    (q.keywords ?? []).some((k) => haystack.includes(normalizeText(k))),
+  );
+  if (matchedQuestions.length === 0) return { ok: false, reason: "question_missing" };
+  if (matchedQuestions.length > 1) return { ok: false, reason: "question_ambiguous" };
+  const question = matchedQuestions[0];
+
+  // 의도 매칭: 목록/비율이 둘 다 있거나 둘 다 없으면 규칙으로 확정하지 않는다.
+  const wantsRatio = RATIO_KEYWORDS.some((k) => haystack.includes(k));
+  const wantsList = LIST_KEYWORDS.some((k) => haystack.includes(k));
+  if (wantsRatio === wantsList) return { ok: false, reason: "intent_ambiguous" };
+  const intent = wantsRatio ? "ratio" : "list";
+
+  // 연도 (선택)
+  const yearMatch = raw.match(/(20\d{2})\s*년/);
+  const year = yearMatch ? Number(yearMatch[1]) : null;
+
+  // 값 필터: 카탈로그에 허용 선택지가 있을 때만, 정확히 하나 잡힐 때만.
+  let value = null;
+  const allowedValues = catalogValues(question);
+  if (allowedValues.length > 0) {
+    const hits = allowedValues.filter((v) =>
+      v.keywords.some((k) => haystack.includes(normalizeText(k))),
+    );
+    if (hits.length > 1) return { ok: false, reason: "value_ambiguous" };
+    if (hits.length === 1) value = hits[0].value;
+  }
+
+  return {
+    ok: true,
+    source: "rule",
+    query: { intent, sido: sido.name, sigungu, questionKey: question.key, year, value },
+  };
+}
+
+// 명부 없이 시군구를 잡는 보수적 패턴: 공백 토큰 중 구/군/시로 끝나고
+// 시도 이름 자체가 아닌 첫 토큰. 조사(에서/의/에 등)는 떼어 낸다.
+function detectSigunguToken(raw, sido) {
+  const sidoNames = new Set([sido.name, ...(sido.aliases ?? [])].map(normalizeText));
+  const tokens = raw.split(/[\s,·/]+/).filter(Boolean);
+  for (const token of tokens) {
+    const cleaned = token.replace(/(에서는|에서|으로|로|의|에|은|는|이|가|을|를)$/u, "");
+    if (!/^[가-힣]{1,10}(시|군|구)$/u.test(cleaned)) continue;
+    if (sidoNames.has(normalizeText(cleaned))) continue;
+    // "부산광역시"처럼 시도 정식 명칭의 일부인 토큰은 제외
+    if (normalizeText(sido.name).includes(normalizeText(cleaned))) continue;
+    return cleaned;
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// 2. AI 출력 JSON 화이트리스트 검증
+// ---------------------------------------------------------------------------
+//
+// 허용 키: intent, sido, sigungu, questionKey, year, value — 그 밖의 키가
+// 하나라도 있으면 거부한다. SQL/인젝션 패턴이 보이면 이유를 자세히 알리지
+// 않고 clarify로 돌린다(우회 학습 방지). 검증 실패는 예외가 아니라
+// { ok:false, action:"clarify" } 결과로 표현한다.
+const AI_ALLOWED_KEYS = new Set(["intent", "sido", "sigungu", "questionKey", "year", "value"]);
+
+const INJECTION_PATTERNS = [
+  /\b(select|insert|update|delete|drop|union|alter|truncate|create|grant|exec|execute)\b/i,
+  /--|\/\*|\*\/|;/,
+  /'\s*or\s*'?1'?\s*=\s*'?1/i,
+  /\bor\s+1\s*=\s*1\b/i,
+  /<script|javascript:|on\w+\s*=/i,
+  /\$\{|`|\{\{/,
+  /ignore\s+(all\s+)?(previous|prior|above)\s+instructions/i,
+  /system\s*prompt|시스템\s*프롬프트|이전\s*지시.*무시|지시를\s*무시/i,
+];
+
+const CLARIFY_MESSAGE =
+  "질문을 정확히 이해하지 못했습니다. 지역과 궁금한 항목을 나눠서 다시 적어 주세요. " +
+  "예: “부산 해운대구에서 토요근무가 있는 학교 목록을 알려줘”";
+
+function clarify(reason) {
+  return { ok: false, action: "clarify", reason, message: CLARIFY_MESSAGE };
+}
+
+export function validateAiQuery(input, options = {}) {
+  const regions = options.regions ?? DEFAULT_SIDO;
+  const catalog = options.catalog ?? DEFAULT_QUESTION_CATALOG;
+
+  let parsed = input;
+  if (typeof input === "string") {
+    if (INJECTION_PATTERNS.some((p) => p.test(input))) return clarify("injection_suspected");
+    try {
+      parsed = JSON.parse(input);
+    } catch {
+      return clarify("invalid_json");
+    }
+  }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return clarify("not_an_object");
+  }
+
+  for (const key of Object.keys(parsed)) {
+    if (!AI_ALLOWED_KEYS.has(key)) return clarify("unexpected_key");
+  }
+
+  const { intent, sido, sigungu = null, questionKey, year = null, value = null } = parsed;
+
+  // 문자열 필드 인젝션 검사 (화이트리스트와 별개의 심층 방어)
+  for (const v of [intent, sido, sigungu, questionKey, value]) {
+    if (typeof v === "string" && INJECTION_PATTERNS.some((p) => p.test(v))) {
+      return clarify("injection_suspected");
+    }
+  }
+
+  if (!ALLOWED_INTENTS.includes(intent)) return clarify("intent_not_allowed");
+
+  const sidoNames = new Set(regions.map((r) => r.name));
+  if (typeof sido !== "string" || !sidoNames.has(sido)) return clarify("sido_not_allowed");
+
+  if (sigungu !== null) {
+    if (typeof sigungu !== "string" || !/^[가-힣]{1,10}(시|군|구)$/u.test(sigungu)) {
+      return clarify("sigungu_invalid");
+    }
+    // 명부가 주입된 경우 그 시도 소속인지까지 확인한다.
+    const region = regions.find((r) => r.name === sido);
+    if (region && Array.isArray(region.sigungu) && region.sigungu.length > 0) {
+      if (!region.sigungu.some((sg) => sg.name === sigungu)) {
+        return clarify("sigungu_not_in_sido");
+      }
+    }
+  }
+
+  const question = catalog.find((q) => q.key === questionKey);
+  if (!question) return clarify("question_not_allowed");
+
+  if (year !== null) {
+    if (!Number.isInteger(year) || year < 2000 || year > 2100) return clarify("year_invalid");
+  }
+
+  if (value !== null) {
+    if (typeof value !== "string" || value.trim() === "" || value.length > 50) {
+      return clarify("value_invalid");
+    }
+    const allowedValues = catalogValues(question).map((v) => v.value);
+    // 카탈로그에 허용 선택지가 없으면 값 필터 자체를 받지 않는다.
+    // (빈 목록을 "전부 허용"으로 읽으면 AI 자유 문자열이 질의로 통과한다.)
+    if (!allowedValues.includes(value)) {
+      return clarify("value_not_allowed");
+    }
+  }
+
+  return {
+    ok: true,
+    source: "ai",
+    query: { intent, sido, sigungu, questionKey, year, value },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 3. 학교 대표값: 복수 응답의 최빈값(다수결), 동률이면 판단 보류
+// ---------------------------------------------------------------------------
+//
+// 선택지별 득표 분포는 반환하지 않는다(참여자 유추 방지). 동률인 경우에도
+// 어떤 값이 몇 표로 동률인지 알리지 않는다.
+export function representativeValue(values, options = {}) {
+  const nonContent = new Set(
+    (options.nonContentValues ?? DEFAULT_NON_CONTENT_VALUES).map(normalizeText),
+  );
+  const votes = new Map(); // 정규화 키 -> { display, count } (내부 전용)
+  let validResponseCount = 0;
+
+  for (const raw of values ?? []) {
+    const key = normalizeText(raw);
+    if (key === "" || nonContent.has(key)) continue;
+    validResponseCount += 1;
+    const entry = votes.get(key);
+    if (entry) entry.count += 1;
+    else votes.set(key, { display: String(raw).trim().replace(/\s+/g, " "), count: 1 });
+  }
+
+  if (validResponseCount === 0) {
+    return { status: "no_valid", value: null, validResponseCount: 0 };
+  }
+  const top = Math.max(...[...votes.values()].map((v) => v.count));
+  const winners = [...votes.values()].filter((v) => v.count === top);
+  if (winners.length > 1) {
+    return { status: "tie_hold", value: null, validResponseCount };
+  }
+  return { status: "answered", value: winners[0].display, validResponseCount };
+}
+
+// ---------------------------------------------------------------------------
+// 4. 지역 집계: 목록/비율 + 분모 병기 + 동률 제외 건수 + 소표본 비공개
+// ---------------------------------------------------------------------------
+//
+// schools: [{ schoolId, schoolName?, responses: [선택값, ...] }]
+//   같은 schoolId가 여러 번 오면 응답을 합쳐 한 학교로 센다.
+//   이름 공개가 허용된 학교만 호출자가 넘겨야 한다(이름 공개 기준은 서버 게이트).
+// regionTotalSchools: 지역 전체 초등학교 수 (분모 병기·응답률용). 없으면 null.
+// value: 특정 대표값으로 거를 때만 지정. 없으면 전체 분포/전체 목록.
+export function aggregateSchools(input = {}) {
+  const {
+    schools = [],
+    regionTotalSchools = null,
+    intent = "ratio",
+    value = null,
+    nonContentValues,
+    // 승인 공개 소스가 학교별 최빈값만 줄 때 동률 제외 건수는 알 수 없다.
+    // null이면 0으로 위장하지 않고 "제공 불가"로 표기한다.
+    tieExcludedCount: tieExcludedOverride,
+    // 체크박스 문항: 학교가 선택한 항목 전부에 기여한다(합계>분모 가능).
+    multiSelect = false,
+  } = input;
+  if (!ALLOWED_INTENTS.includes(intent)) {
+    throw new TypeError(`intent는 ${ALLOWED_INTENTS.join("|")} 중 하나여야 합니다.`);
+  }
+  if (
+    regionTotalSchools !== null &&
+    (!Number.isInteger(regionTotalSchools) || regionTotalSchools < 0)
+  ) {
+    throw new TypeError("regionTotalSchools는 0 이상의 정수이거나 null이어야 합니다.");
+  }
+
+  // 학교 단위로 묶기
+  const bySchool = new Map();
+  for (const school of schools) {
+    const id = String(school?.schoolId ?? "").trim();
+    if (!id) throw new TypeError("schoolId가 비어 있는 학교가 있습니다.");
+    const existing = bySchool.get(id);
+    const responses = Array.isArray(school.responses)
+      ? school.responses
+      : school.value !== undefined
+        ? [school.value]
+        : [];
+    if (existing) existing.responses.push(...responses);
+    else {
+      bySchool.set(id, {
+        schoolId: id,
+        schoolName: school.schoolName ?? null,
+        responses: [...responses],
+      });
+    }
+  }
+
+  const valid = []; // 대표값이 정해진 학교
+  let computedTieExcludedCount = 0;
+  const nonContent = new Set(
+    (nonContentValues ?? DEFAULT_NON_CONTENT_VALUES).map(normalizeText),
+  );
+  for (const school of bySchool.values()) {
+    if (multiSelect) {
+      const picked = [...new Map(
+        school.responses
+          .map((r) => String(r ?? "").trim().replace(/\s+/g, " "))
+          .filter((r) => r !== "" && !nonContent.has(normalizeText(r)))
+          .map((r) => [normalizeText(r), r]),
+      ).values()];
+      if (picked.length > 0) {
+        valid.push({
+          schoolId: school.schoolId,
+          schoolName: school.schoolName,
+          value: picked.join(", "),
+          values: picked,
+        });
+      }
+      continue;
+    }
+    const rep = representativeValue(school.responses, { nonContentValues });
+    if (rep.status === "answered") {
+      valid.push({ schoolId: school.schoolId, schoolName: school.schoolName, value: rep.value, values: [rep.value] });
+    } else if (rep.status === "tie_hold") {
+      computedTieExcludedCount += 1;
+    }
+  }
+  const tieExcludedCount =
+    tieExcludedOverride === undefined ? computedTieExcludedCount : tieExcludedOverride;
+
+  const validSchoolCount = valid.length;
+
+  // 소표본 비공개: 목록·비율·분모·제외 건수 모두 숨기고 숫자를 넣지 않는다.
+  if (validSchoolCount < MIN_VALID_SCHOOLS) {
+    return {
+      status: "private",
+      intent,
+      schools: null,
+      breakdown: null,
+      numerator: null,
+      ratio: null,
+      percent: null,
+      denominator: null,
+      tieExcludedCount: null,
+      message: "대상 학교가 적어 답변을 공개할 수 없습니다.",
+    };
+  }
+
+  if (regionTotalSchools !== null && regionTotalSchools < validSchoolCount) {
+    throw new RangeError("regionTotalSchools가 유효 응답 학교 수보다 작습니다.");
+  }
+  const responseRate =
+    regionTotalSchools !== null && regionTotalSchools > 0
+      ? validSchoolCount / regionTotalSchools
+      : null;
+  const denominator = { validSchoolCount, regionTotalSchools, responseRate };
+
+  const denominatorText =
+    regionTotalSchools !== null
+      ? `유효 응답 ${validSchoolCount}개교 / 지역 전체 ${regionTotalSchools}개교` +
+        (responseRate !== null ? ` (유효 응답률 ${round1(responseRate * 100)}%)` : "")
+      : `유효 응답 ${validSchoolCount}개교`;
+  const tieText = tieExcludedCount === null
+    ? "동률·상충으로 제외된 학교 수는 승인된 공개 소스에서 제공되지 않아 표시할 수 없습니다. " +
+      "표시된 학교는 공개 승인된 대표값이 있는 학교만입니다."
+    : `동률로 판단이 보류된 학교 ${tieExcludedCount}개교는 분자와 유효 응답 학교 수에서 제외했습니다.`;
+
+  const matched =
+    value === null
+      ? valid
+      : valid.filter((s) => s.values.some((v) => normalizeText(v) === normalizeText(value)));
+  const numerator = matched.length;
+  const ratio = numerator / validSchoolCount;
+
+  if (intent === "list") {
+    const list = [...matched].sort((a, b) =>
+      String(a.schoolName ?? a.schoolId).localeCompare(String(b.schoolName ?? b.schoolId), "ko"),
+    );
+    return {
+      status: "answered",
+      intent,
+      schools: list,
+      breakdown: null,
+      numerator,
+      ratio,
+      percent: round1(ratio * 100),
+      denominator,
+      tieExcludedCount,
+      message:
+        `${value === null ? "대표값이 정해진" : `“${value}”인`} 학교는 ${numerator}개교입니다. ` +
+        `(${denominatorText}) ${tieText}`,
+    };
+  }
+
+  // ratio: 값 필터가 있으면 그 값의 비율, 없으면 대표값별 분포
+  let breakdown = null;
+  if (value === null) {
+    const counts = new Map();
+    for (const s of valid) {
+      for (const v of s.values) counts.set(v, (counts.get(v) ?? 0) + 1);
+    }
+    breakdown = [...counts.entries()]
+      .map(([v, count]) => ({
+        value: v,
+        count,
+        ratio: count / validSchoolCount,
+        percent: round1((count / validSchoolCount) * 100),
+      }))
+      .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, "ko"));
+  }
+
+  return {
+    status: "answered",
+    intent,
+    schools: null,
+    breakdown,
+    numerator: value === null ? null : numerator,
+    ratio: value === null ? null : ratio,
+    percent: value === null ? null : round1(ratio * 100),
+    denominator,
+    tieExcludedCount,
+    message:
+      (value === null
+        ? `대표값별 비율을 계산했습니다. (${denominatorText}) `
+        : `“${value}”인 학교는 유효 응답 ${validSchoolCount}개교 중 ${numerator}개교` +
+          `(${round1(ratio * 100)}%)입니다. (${denominatorText}) `) + tieText,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 5. 일일 한도 판정 (KST 날짜, 기본 20회, 규칙 질의 미차감)
+// ---------------------------------------------------------------------------
+
+// KST는 고정 UTC+9 (서머타임 없음). 서버 시계 기준으로 날짜 키를 만든다.
+export function kstDateKey(now = new Date()) {
+  const t = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  if (Number.isNaN(t)) throw new TypeError("now가 유효한 시각이 아닙니다.");
+  return new Date(t + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+export function limitExceededNotice(options = {}) {
+  const search = options.searchUrl ?? DEFAULT_LINKS.search;
+  const statistics = options.statisticsUrl ?? DEFAULT_LINKS.statistics;
+  return {
+    message:
+      "오늘의 AI 질문 한도를 모두 사용했습니다. 배구지수는 무료 웹으로 운영되어 " +
+      "계정별 일일 질문 수를 제한하고 있습니다. 한도는 자정(한국 시간)에 초기화되며, " +
+      "그전에는 학교 검색과 통계에서 바로 확인할 수 있습니다.",
+    links: [
+      { label: "학교 검색", href: search },
+      { label: "통계 보기", href: statistics },
+    ],
+  };
+}
+
+// used: 오늘(KST) 이미 차감된 AI 질문 수. usageDateKey가 오늘과 다르면
+// 자정을 넘긴 것으로 보고 사용량을 0으로 초기화해 판정한다.
+// source "rule"은 한도와 무관하게 허용하고 차감하지 않는다.
+// 실제 카운터 증가는 서버가 원자적으로 수행해야 하며, 이 함수는 판정만 한다.
+export function checkDailyLimit(input = {}) {
+  const {
+    used = 0,
+    limit = DEFAULT_DAILY_LIMIT,
+    source,
+    now = new Date(),
+    usageDateKey = null,
+    links,
+  } = input;
+  if (source !== "rule" && source !== "ai") {
+    throw new TypeError('source는 "rule" 또는 "ai"여야 합니다.');
+  }
+  if (!Number.isInteger(limit) || limit < 0) {
+    throw new TypeError("limit는 0 이상의 정수여야 합니다.");
+  }
+  if (!Number.isInteger(used) || used < 0) {
+    throw new TypeError("used는 0 이상의 정수여야 합니다.");
+  }
+
+  const todayKey = kstDateKey(now);
+  const effectiveUsed = usageDateKey !== null && usageDateKey !== todayKey ? 0 : used;
+  const remaining = Math.max(limit - effectiveUsed, 0);
+
+  if (source === "rule") {
+    return {
+      allowed: true,
+      charged: false,
+      dateKey: todayKey,
+      limit,
+      used: effectiveUsed,
+      remaining,
+      notice: null,
+    };
+  }
+
+  if (effectiveUsed >= limit) {
+    return {
+      allowed: false,
+      charged: false,
+      dateKey: todayKey,
+      limit,
+      used: effectiveUsed,
+      remaining: 0,
+      notice: limitExceededNotice(links),
+    };
+  }
+
+  return {
+    allowed: true,
+    charged: true,
+    dateKey: todayKey,
+    limit,
+    used: effectiveUsed,
+    remaining: remaining - 1,
+    notice: null,
+  };
+}
