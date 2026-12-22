@@ -21,7 +21,23 @@ for(const engine of [chromium,webkit]){
  assert.match(await schoolHead.getAttribute('data-tip'),/^문항과 우리 학교에서/);
  assert.match(await page.locator('.hq-values').innerText(),/매우 그렇다/);
  assert.match(await page.locator('.hq-values').innerText(),/자료 없음/);
- for(const width of [390,1280]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
+ for(const width of [320,390,1024,1365,1440,1280]){
+  await page.setViewportSize({width,height:844});
+  assert.equal(await page.evaluate(()=>{
+   const head=[...document.querySelectorAll('.hq-head>*')],cells=[...document.querySelectorAll('.hq-values>*')];
+   return document.documentElement.scrollWidth<=innerWidth&&head.length===4&&cells.length===4&&head.every((node,i)=>{
+    const a=node.getBoundingClientRect(),b=cells[i].getBoundingClientRect();
+    return Math.abs(a.left-b.left)<1&&Math.abs(a.width-b.width)<1&&b.right<=innerWidth&&cells[i].scrollWidth<=cells[i].clientWidth+1;
+   });
+  }),true,'history column alignment at '+width);
+ }
+ await schoolHead.focus();
+ await page.keyboard.press('Enter');
+ const inlineHelp=page.locator('.hq-hint');
+ assert.equal(await inlineHelp.isVisible(),true);
+ assert.equal(await inlineHelp.evaluate(el=>el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom),true);
+ await page.keyboard.press('Escape');
+ assert.equal(await inlineHelp.isVisible(),false);
  await page.evaluate(()=>{window.SUPABASE_URL='https://fixture.invalid';window.supabaseClient={auth:{getSession:async()=>({data:{session:{access_token:'synthetic-admin'}}})}};window.payloads=[];window.calls=[];window.BeaguEditedSheet={validClientId:()=>true,prepare:async()=>{},source:()=>({id:'fixture'}),authorize:async()=> 'synthetic-google',read:async(ref,token,include)=>{calls.push(include);return [[['header'],['row']],[['key','value']],[['national']],[['regional']]];}};window.fetch=async(url,o)=>{payloads.push(JSON.parse(o.body));return Response.json({ok:true,schools:1})};});
  await page.addScriptTag({content:read('js/beagu-2026-edited-admin-v1.js')});
  await page.evaluate(()=>Beagu2026ReviewAdmin.mount('viewer'));assert.equal(await page.locator('#adminAuto2026').isVisible(),false);
