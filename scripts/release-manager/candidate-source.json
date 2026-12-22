@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.01.28",
-  "name": "관할을 잇는 코트",
-  "summary": "관할을 잇는 코트 · 교육청 상세에서 소속 교육지원청을 이름 또는 학교 수로 정렬하고 각 지원청의 학교 목록으로 이동할 수 있습니다.",
-  "branch": "dev/region-offices-v20128-20261222",
+  "version": "v2.01.29",
+  "name": "한눈에 읽는 코트",
+  "summary": "한눈에 읽는 코트 · 학교 상세의 문항별 비교 첫 열을 우리학교로 간결하게 표시하고 기존 문항 도움말을 유지했습니다.",
+  "branch": "dev/our-school-v20129-20261222",
   "baseline": {
-    "version": "v2.01.27",
-    "sha": "7ddfd746c6070fb9c058636a8d69349c2cef69ae"
+    "version": "v2.01.28",
+    "sha": "034f0637a6344f997e5e674b1ff84eaace7a7c4e"
   },
-  "scope_type": "region-office-directory",
+  "scope_type": "school-report-heading",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -7219,6 +7219,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 321,
+      "version": "v2.01.29",
+      "name": "한눈에 읽는 코트",
+      "scope": "한눈에 읽는 코트 · 학교 상세의 문항별 비교 첫 열을 우리학교로 간결하게 표시하고 기존 문항 도움말을 유지했습니다.",
+      "scope_type": "school-report-heading",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/our-school-v20129-20261222",
+      "baseline_sha": "034f0637a6344f997e5e674b1ff84eaace7a7c4e",
+      "dependencies": [
+        "v2.01.28"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

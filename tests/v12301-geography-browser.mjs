@@ -15,7 +15,10 @@ for(const engine of [chromium,webkit]){
  await page.addScriptTag({content:read('js/beagu-history-question-v1.js')});
  await page.addScriptTag({content:visual+'\nwindow.visual=questionComparisonVisual;'});
  await page.evaluate(()=>{document.querySelector('#fixture').append(visual({nation:'그렇다',regional:'보통이다',school:'매우 그렇다',options:['전혀 그렇지 않다','그렇지 않다','보통이다','그렇다','매우 그렇다'],year:2026,area:'부산'}));});
- assert.match(await page.locator('.hq-head').innerText(),/문항\/우리학교/);
+ const schoolHead=page.locator('.hq-head .hq-tip').first();
+ assert.equal(await schoolHead.textContent(),'우리학교');
+ assert.equal(await schoolHead.getAttribute('tabindex'),'0');
+ assert.match(await schoolHead.getAttribute('data-tip'),/^문항과 우리 학교에서/);
  assert.match(await page.locator('.hq-values').innerText(),/매우 그렇다/);
  assert.match(await page.locator('.hq-values').innerText(),/자료 없음/);
  for(const width of [390,1280]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
