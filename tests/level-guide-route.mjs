@@ -32,13 +32,15 @@ for(const path of pages){
  assert.match(html,/js\/beagu-participation-auth-v2\.js/,'Shared participation dialog on '+path);
  assert.match(html,/styles\/beagu-participation-auth-v2\.css/,'Shared responsive styles on '+path);
 }
-// Cache-bust both auth scripts together; old and new consumers must not be mixed.
-const cacheRev='member20261216login';
-for(const path of [...pages,'games.html','honor-hall.html','teacher-run-4-preview.html','school-mbti.html']){
+// Each route must load exactly one copy of each reviewed revision.
+const cacheRev='member20261216login',dialogRev='qa-personal-20261222';
+for(const path of [...pages,'games.html','honor-hall.html','recent-schools.html','region-honor-hall.html','teacher-run-4-preview.html','school-mbti.html']){
  const html=read(path);
  const levelRefs=[...html.matchAll(/js\/beagu-level-state-v1\.js(?:\?v=[^"'\s<>]+)?/g)].map(m=>m[0]);
  assert.deepEqual(levelRefs,['js/beagu-level-state-v1.js?v='+cacheRev],path+' uses the current common verification script');
  const dialogRefs=[...html.matchAll(/js\/beagu-participation-auth-v2\.js(?:\?v=[^"'\s<>]+)?/g)].map(m=>m[0]);
- assert.deepEqual(dialogRefs,path==='school-mbti.html'?[]:['js/beagu-participation-auth-v2.js?v='+cacheRev],path+' preserves the existing shared dialog route');
+ assert.deepEqual(dialogRefs,path==='school-mbti.html'?[]:['js/beagu-participation-auth-v2.js?v='+dialogRev],path+' preserves the existing shared dialog route');
 }
-console.log('PASS: 12 core routes and 16 cached auth consumer pages; earned Lv2 guide is active.');
+const qaDialog=[...read('school-qa.html').matchAll(/js\/beagu-participation-auth-v2\.js(?:\?v=[^"'\s<>]+)?/g)].map(m=>m[0]);
+assert.deepEqual(qaDialog,['js/beagu-participation-auth-v2.js?v='+dialogRev],'Q&A shares the same personal sign-in form');
+console.log('PASS: 12 core routes, 18 level badge pages and 18 dialog pages including Q&A; earned Lv2 guide is active.');

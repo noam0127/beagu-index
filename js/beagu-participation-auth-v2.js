@@ -481,7 +481,8 @@
   const switching=!!startToken&&startToken===verifiedToken&&verifiedKind==='shared';
   const requirePersonal=privateEntry||switching;
   const targetLevel=requestedLevel;
-  const rebinding=minimum===2&&(verifiedProvisional===true||(targetLevel===2&&verifiedProvisional!==false))&&verifiedAccount!==3&&verifiedToken===startToken;
+  // A normal shared-to-personal switch is separate from a challenge rebind.
+  const rebinding=(!requirePersonal||rebindRequested)&&minimum===2&&(verifiedProvisional===true||(targetLevel===2&&verifiedProvisional!==false))&&verifiedAccount!==3&&verifiedToken===startToken;
   if(!requirePersonal&&minimum>=2&&!rebinding){message.textContent='이미 Lv.2 이상으로 인증되었습니다.';return;}
   const value=code.value.trim();
   if(!/^[A-Za-z0-9-]{8,120}$/.test(value)){
@@ -509,7 +510,7 @@
    }
    if(targetLevel===2&&(level!==2||checked.provisional!==false)){message.textContent='Lv.2 참여코드가 확인되지 않았습니다. 기존 인증은 유지됩니다.';return;}
    if(targetLevel===1&&level<1){message.textContent='Lv.1 참여코드를 확인해 주세요.';return;}
-   if((!requirePersonal||rebindRequested)&&rebinding&&(level!==2||checked.provisional!==false)){message.textContent='개인 Lv.2 참여코드가 확인되지 않았습니다. 기존 인증은 유지됩니다.';return;}
+   if(rebinding&&(level!==2||checked.provisional!==false)){message.textContent='개인 Lv.2 참여코드가 확인되지 않았습니다. 기존 인증은 유지됩니다.';return;}
    if(!requirePersonal&&minimum===1&&level<2){
     message.textContent='Lv.2 권한이 확인되지 않았습니다. 기존 Lv.1 인증은 유지됩니다.';
     return;
