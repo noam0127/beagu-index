@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>함께 쌓는 코트 · 포인트 미리보기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#16232d;font:15px/1.5 system-ui,sans-serif}main{width:min(100% - 24px,720px);margin:24px auto;display:grid;gap:12px}section{background:white;border:1px solid #d7dfe5;border-radius:14px;padding:16px}h1,h2,p{margin:0 0 10px}h1{font-size:20px}h2{font-size:16px}.eyebrow{font-size:12px;color:#52616c}.balance{font-size:32px;font-weight:750;letter-spacing:-.02em;color:#126548}.head{display:flex;align-items:center;justify-content:space-between;gap:8px}.level{font-weight:700;color:#42586a;border:1px solid #d7dfe5;border-radius:100px;padding:3px 9px}.categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.category{border-radius:10px;background:#f4f6f8;padding:9px;overflow-wrap:anywhere}.category strong{display:block;font-size:18px}.goal{border-top:1px solid #d7dfe5;padding-top:12px}progress{width:100%;height:12px;accent-color:#126548}button,select{font:inherit;color:inherit;min-height:44px;border:1px solid #aebbc4;border-radius:9px;background:white;padding:8px 12px}button:focus-visible,select:focus-visible{outline:3px solid #2978bd;outline-offset:2px}button:not(:disabled){cursor:pointer}button:disabled{opacity:.5}.primary{background:#126548;color:white;border-color:#126548}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.muted{color:#52616c;font-size:13px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e6ebef}.row:last-child{border:0}.row span:first-child{overflow-wrap:anywhere}select{width:100%;margin:6px 0}ul{padding-left:0;list-style:none;margin:0}#result{min-height:24px;margin:10px 0 0}.price{white-space:nowrap}
+@media(max-width:360px){.category{padding:6px}.category strong{font-size:15px}.grid{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header><h1>함께 쌓는 코트</h1><p class="muted">독립 개발 시연 · 모든 잔액과 상품은 가상입니다. 실제 참여코드, 설문, 결제와 연결되지 않습니다.</p></header>
+<section aria-label="회원증 미리보기"><div class="head"><h2>배구지수 회원증</h2><span class="level" id="level">Lv1</span></div>
+<div class="eyebrow">보유 포인트</div><div class="balance" id="balance" aria-live="polite">0 P</div>
+<div class="categories"><div class="category">홍보 공헌<strong id="promotion">0P</strong></div><div class="category">참여 공헌<strong id="participation">0P</strong></div><div class="category">이용 공헌<strong id="usage">0P</strong></div></div>
+<p class="muted">누적 공헌점수 <strong id="lifetime">0P</strong> · 사용해도 유지</p>
+<div class="goal"><h2>아이템 교환 목표</h2><label for="goal">원하는 아이템 선택</label><select id="goal"><option value="">목표 선택하기</option></select><progress id="progress" max="100" value="0" aria-label="아이템 교환 목표 달성률"></progress><p class="muted" id="remaining">교환할 아이템을 선택해 보세요.</p><button type="button" id="exchange" class="primary" disabled>목표 아이템 교환 (시연)</button></div></section>
+<section><h2>공헌 활동 시뮬레이션</h2><p class="muted">인증을 마친 가상 이용자 1명만 사용합니다. 버튼은 실제 활동을 증명하지 않습니다.</p><div class="grid"><button id="annual">정규조사 +500P</button><button id="flash">기습설문 +30P</button><button id="referral">신규 참여자 +1,000P</button><button id="active">이용 +5P</button><button id="game">게임 +5P</button><button id="upgrade">Lv1 → Lv2 → Lv3</button></div><p id="result" role="status"></p></section>
+<section><h2>아이템 상점</h2><ul id="items"></ul><p class="muted">전자책을 포함한 실제 금전 가치 상품은 검토 중입니다.</p></section>
+<section><h2>적립·사용 내역</h2><ul id="history"></ul></section>
+<noscript>시연에는 JavaScript가 필요합니다.</noscript>
+</main>
+<script type="module">
+import {createPointSandbox} from "./policy.mjs";
+let level=1,serial=0;const evidence=new Map();
+const w=createPointSandbox({authorize:()=>({memberId:"demo",level,active:true,unique:true}),verifyEvent:id=>evidence.get(id),clock:()=>Date.parse("2026-12-12T01:00:00+09:00")});
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString("ko-KR")+"P";
+function earn(kind,extra={}){const id="event_"+(++serial);evidence.set(id,{memberId:"demo",verified:true,sourceId:id,kind,...extra});return w.award("demo",id)}
+function message(r){$("result").textContent=r.ok?r.duplicate?"이미 적립 또는 교환되었습니다.":r.points>0?fmt(r.points)+" 적립":r.points<0?fmt(-r.points)+" 사용":"목표가 변경되었습니다.":({"FLASH_DAILY_CAP":"오늘의 기습설문 적립 한도에 도달했습니다.","INSUFFICIENT_POINTS":"포인트가 부족합니다.","ALREADY_OWNED":"이미 보유한 아이템입니다."}[r.reason]||"지금은 처리할 수 없습니다.")}
+function render(){const a=w.snapshot("demo"),g=w.goal("demo");
+$("level").textContent="Lv"+level;$("balance").textContent=fmt(a.balance);$("promotion").textContent=fmt(a.byCategory["홍보"]);$("participation").textContent=fmt(a.byCategory["참여"]);$("usage").textContent=fmt(a.byCategory["이용"]);$("lifetime").textContent=fmt(a.lifetime);$("goal").value=g.sku||"";$("progress").value=g.progress??0;$("remaining").textContent=g.sku?g.name+" · "+g.progress+"% · "+fmt(g.remaining)+" 남음":"교환할 아이템을 선택해 보세요.";$("exchange").disabled=!g.sku||g.remaining!==0||a.items.includes(g.sku);
+const list=$("items");list.replaceChildren();for(const item of w.listItems()){const li=document.createElement("li");li.className="row";const name=document.createElement("span");name.textContent=item.name;const price=document.createElement("span");price.className="price";price.textContent=a.items.includes(item.sku)?"보유 중":item.enabled?fmt(item.price):"교환 비활성";li.append(name,price);list.append(li);}
+const history=$("history");history.replaceChildren();for(const entry of a.history.slice(-12).reverse()){const li=document.createElement("li");li.className="row";const name=document.createElement("span");name.textContent=entry.type==="earn"?entry.category+" 공헌 · "+entry.kind:"아이템 교환 · "+(w.listItems().find(x=>x.sku===entry.sku)?.name||entry.sku);const value=document.createElement("strong");value.textContent=(entry.points>0?"+":"")+fmt(entry.points);li.append(name,value);history.append(li);}}
+for(const item of w.listItems().filter(i=>i.enabled)){const o=document.createElement("option");o.value=item.sku;o.textContent=item.name+" ("+fmt(item.price)+")";$("goal").append(o)}
+function act(fn){const r=fn();message(r);render()}
+$("goal").addEventListener("change",()=>act(()=>w.setGoal("demo",$("goal").value||null)));
+$("exchange").addEventListener("click",()=>act(()=>w.spend("demo",w.goal("demo").sku,"purchase_"+(++serial))));
+$("annual").addEventListener("click",()=>act(()=>earn("annual_survey",{year:"2026"})));
+$("flash").addEventListener("click",()=>act(()=>earn("flash_survey",{questionId:"question_"+(serial+1),answer:"unknown"})));
+$("referral").addEventListener("click",()=>act(()=>{const subjectId="ref_"+(serial+1),extra={subjectId,newEligible:true};let total=0;for(const kind of ["referral_auth","referral_return","referral_survey"]){const r=earn(kind,extra);if(!r.ok)return r;total+=r.points;}return {ok:true,points:total}}));
+$("active").addEventListener("click",()=>act(()=>earn("active_day")));
+$("game").addEventListener("click",()=>act(()=>earn("game_complete")));
+$("upgrade").addEventListener("click",()=>{if(level<3){level++;if(level===3)message(earn("level3_first"));else $("result").textContent="Lv2 승급 · 잔액 유지";}else $("result").textContent="이미 Lv3입니다.";render()});render();
+</script></body></html>
