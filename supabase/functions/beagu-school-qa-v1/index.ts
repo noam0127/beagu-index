@@ -2738,6 +2738,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
       logEvent("auth_required");
       return jsonResponse(401, { status: "auth_required", message: "이전 대화는 개인참여코드로 인증한 뒤 볼 수 있어요." });
     }
+    // Older tabs omitted the participation header from history requests even
+    // when a shared session was active. Reject that legacy Auth-only request.
+    // This revision marker grants no rights. MFA and owner filters still apply.
+    if (caller.history.kind === "admin" && body["history_client"] !== "separate-sessions-v1") {
+      return jsonResponse(401, { status: "auth_required", message: "대화 보호를 위해 새로고침 후 다시 인증해 주세요." });
+    }
     return await handleChatHistoryAction(action, body, authUser);
   }
 
