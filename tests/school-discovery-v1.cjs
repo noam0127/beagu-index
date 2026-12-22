@@ -23,6 +23,13 @@ async function testDiscovery(source) {
     rows: ids.map((id, i) => [id, 'Fixture ' + i, 'Region', 'Office', 'unused'])
   };
   const directory = api.directoryIndex(data).map;
+  const home = { id:a, region:'서울', office:'가' };
+  const peers = new Map([home,{id:b,region:'경기'},{id:c,region:'서울'}, {id:d,region:'서울',office:'가'}, {id:e,region:'서울',office:'나'}].map(r=>[r.id,r]));
+  const area = {adminAvailable:true, school:id=>[a,e].includes(id)?{adminProvince:'서울특별시',district:'가구'}:null};
+  ok(api.nearbyRows(a,peers,area).map(x=>x.id).join() === [e,d,c,b].join(),'district, office, region and wider directory without anchor');
+  ok(api.nearbyRows(a,peers,null)[0].id===d,'no inferred district without snapshot');
+  const nearby=api.nearbyRows(a,directory,null);
+  ok(api.nearbyPage(nearby,228).length===12 && api.nearbyPage(nearby,240).length===0 && api.nearbyPage(nearby,240,true)[0]===nearby[240],'automatic limit and manual continuation');
   const index = new Map([
     [a, { percentiles: [20, 40, 60] }], [b, { percentiles: [null, 39, 41] }],
     [c, { percentiles: [null, null, null] }], [d, { percentiles: [0, 100, 20] }],

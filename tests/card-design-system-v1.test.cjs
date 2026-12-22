@@ -220,7 +220,7 @@ const truncated={...ix,list:args=>{const data=ix.list(args);return args.level===
 check(compare.comparisonOverview(truncated,ids[0],'student_count',2026)===null,'incomplete domestic province roster fail closed');
 const wrong={...ix,list:args=>({...ix.list(args),metric_source_year:2025})};
 check(compare.comparisonOverview(wrong,ids[0],'student_count',2026)===null,'source-year mismatch fail closed');
-check(report.includes('js/public-metric-compare-v1.js?v=20261216-together-r1'),'shared comparison renderer linked');
+check(report.includes('js/public-metric-compare-v1.js?v=nearby-904fda1a4b11'),'shared comparison renderer linked');
 }
 // Phase 6: real action-controller policy and delegated handlers, no network.
 {

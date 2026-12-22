@@ -263,5 +263,11 @@
   const text=host.textContent;if(!text)return false;
   const b=button(text,()=>open(id,metric,year,b),'beagu-metric-link');b.setAttribute('aria-label',labels[metric]+' '+text+' · 지역 및 학교별 비교');host.replaceChildren(b);return true;
  }
- root.BeaguPublicMetricCompare=Object.freeze({linkValue,open});
+ // Reuse the dated, validated public address groups only for the exact same directory.
+ async function directoryAreas(generatedAt){
+  const [directory]=await baseSources();
+  if(!generatedAt||directory.generated_at!==generatedAt)return null;
+  return adminIndex();
+ }
+ root.BeaguPublicMetricCompare=Object.freeze({linkValue,open,directoryAreas});
 })(typeof window==='undefined'?null:window);

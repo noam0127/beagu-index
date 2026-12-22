@@ -54,3 +54,13 @@ body.beagu-page-report #reportSimilarSchools .discovery-card-grid>.school-card.b
  }
  #reportSimilarSchools .discovery-card-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+#reportNearbySchools {display:none}
+@media(min-width:1024px){
+ .school-detail-layout:has(#mainContent:not([hidden])) #reportNearbySchools{display:block;margin:24px 0 16px;min-width:0}
+ #reportNearbySchools h3{margin:0;font-size:18px;color:#172b4d}
+ #reportNearbySchools .discovery-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #reportNearbySchools .discovery-more:not([hidden]){display:block;min-height:44px;margin:16px auto 0;padding:10px 18px;border:1px solid #c5d4e9;border-radius:10px;background:#f1f5f9;color:#244477;font:inherit;font-weight:700;cursor:pointer}
+ #reportNearbySchools .discovery-more:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+ body.beagu-page-report #reportNearbySchools #nearbyCards>.school-card.beagu-feed-card[data-feed-compact]{content-visibility:auto;contain-intrinsic-size:auto 220px}
+}

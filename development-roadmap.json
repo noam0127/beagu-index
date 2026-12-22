@@ -7150,6 +7150,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 318,
+      "version": "v2.01.26",
+      "name": "이웃을 만나는 코트",
+      "scope": "이웃을 만나는 코트 · PC 학교 상세 하단에서 같은 시군구와 교육지원청을 중심으로 주변학교를 12곳씩 둘러볼 수 있습니다.",
+      "scope_type": "school-detail-nearby",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/muse-nearby-v20126-20261222",
+      "baseline_sha": "95ceec4e11d8fcad9ebb0c7835a01b221ec3c199",
+      "dependencies": [
+        "v2.01.25"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
