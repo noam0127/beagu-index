@@ -9,7 +9,7 @@
  const survey='/go/survey/';
  const badge=document.getElementById('beaguLevelState');
  if(!badge||document.getElementById('beaguParticipationOverlay'))return;
- let personalOnly=false,cardSelected=false,cardRevision=0,dialogRevision=0;
+ let cardSelected=false,cardRevision=0,dialogRevision=0;
  let requestedLevel=0,rebindRequested=false,busy=false,lastFocus=null,lastLevel=0,verifiedToken='',verifiedLevel=null,verifiedProvisional=null,verifiedAccount=0;
  let authRevision=0,clearingRejectedSession=false,verifiedKind='guest';
  const el=(tag,cls,text)=>{
@@ -97,7 +97,7 @@
   badge.title=level===1?'Lv.2 참여코드 입력 또는 인증 해제':level?'인증 정보 확인 및 인증 해제':'참여코드 입력';
   if(shared||personal){
    badge.dataset.authKind=verifiedKind;
-   badge.title=shared?text+' · 개인참여코드로 전환':text+' · 인증 정보 확인 및 해제';
+   badge.title=shared?text+' · 개인참여코드 발급·전환':text+' · 인증 정보 확인 및 해제';
    badge.setAttribute('aria-label',badge.title);
   }
   badge.classList.toggle('beagu-participation-earned',level>=2);
@@ -125,16 +125,24 @@
    code.placeholder=label.textContent+'를 입력하세요';
    submit.textContent='로그인';
   }
-  // Switching a shared session is an identity change, not a level upgrade.
-  if(personalOnly||(shared&&!requestedLevel&&!rebindRequested)){
+  // One unified field accepts both the common code and a personal code.
+  // A shared session can switch or be issued a personal Lv.1 code here;
+  // a personal Lv.0 can be promoted by entering the common code.
+  if((shared||(personal&&level===0))&&!requestedLevel&&!rebindRequested){
    form.hidden=false;
-   heading.textContent='개인참여코드 인증';
+   heading.textContent='참여코드';
    description.hidden=false;
-   description.textContent=personalOnly?'본인의 개인참여코드를 입력해 주세요. 공통참여코드를 입력하면 이 기기에 저장된 개인참여코드가 있을 때 자동으로 개인으로 들어가고, 없으면 공통으로 들어가며 발급 안내를 보여드려요.':'개인참여코드를 입력하거나 회원증을 선택해 주세요. 공통참여코드를 입력하면 이 기기에 저장된 개인참여코드가 있을 때 자동으로 개인으로 전환됩니다.';
-   label.textContent='개인참여코드';
-   code.placeholder='개인참여코드를 입력하세요';
-   submit.textContent='인증하기';
-   modal.querySelector('#beaguParticipationGetLv1').hidden=false;
+   description.textContent=shared
+    ?'개인참여코드나 공통참여코드를 입력해 주세요. 공통참여코드를 입력하면 이 기기에 개인자격이 있을 때 자동으로 개인으로 들어가고, 없으면 Lv.1 개인참여코드를 발급해 드려요.'
+    :'공통참여코드를 입력하면 지금 쓰는 참여코드가 그대로 Lv.1로 승급해요. 개인참여코드를 입력해 다른 계정으로 바꿀 수도 있어요.';
+   label.textContent='참여코드';
+   code.placeholder='참여코드를 입력하세요';
+   submit.textContent='로그인';
+   modal.querySelector('#beaguParticipationGetLv1').hidden=shared?false:true;
+  }
+  if(personal&&level===1&&!requestedLevel&&!rebindRequested){
+   description.hidden=false;
+   description.textContent='이미 개인 Lv.1로 로그인돼 있어요. Lv.2로 승급한 개인참여코드가 있으면 입력해 주세요.';
   }
   if(level>=1||personal){
    tierText.textContent=text;
@@ -156,7 +164,7 @@
  }
  function close(){
   ++dialogRevision;resetCard();
-  personalOnly=false;rebindRequested=false;requestedLevel=0;
+  rebindRequested=false;requestedLevel=0;
   modal.hidden=true;
   document.body.classList.remove('beagu-participation-open');
   message.textContent='';
@@ -165,7 +173,7 @@
  }
  function open(event){
   ++dialogRevision;resetCard();code.value='';
-  personalOnly=event?.detail?.personalOnly===true;
+  // Legacy personalOnly dispatchers open this same unified field.
   rebindRequested=event?.detail?.rebind===true;
   requestedLevel=[1,2].includes(event?.detail?.targetLevel)?event.detail.targetLevel:0;
   lastFocus=document.activeElement;
@@ -180,8 +188,7 @@
    // Share a fresh check with the badge and protected-page recovery listeners.
    window.dispatchEvent(new Event('beagu:level-state-change'));
    void verifyCurrent();
-   if(form.hidden&&!personalOnly)logout.focus();
-   else if(form.hidden)closeButton.focus();
+   if(form.hidden)logout.focus();
    else code.focus();
   }else code.focus();
  }
@@ -240,7 +247,7 @@
    if(!Number.isInteger(level)||level<0||level>2||(level===0&&(result.authKind!=='personal'||!/^[-a-f0-9]{36}$/i.test(result.memberId||''))))throw Error('INVALID_LEVEL');
    verifiedKind=result.authKind||'legacy';verifiedToken=token;verifiedLevel=level;verifiedProvisional=typeof result.provisional==='boolean'?result.provisional:null;verifiedAccount=result.accountLevel===3?3:verifiedLevel;
    // The level-state module also rechecks on every route/focus.
-   if(!modal.hidden){message.textContent='';paint(level);if(personalOnly&&document.activeElement===closeButton)code.focus();}
+   if(!modal.hidden){message.textContent='';paint(level);}
    return 'verified';
   }catch(e){
    // A late error belongs only to the session that was checked.
@@ -375,6 +382,138 @@
    try{dialog.showModal();}catch(_){dialog.remove();resolve();return;}
    if(reduce)reveal();else{lockTimer=setTimeout(()=>{lock.textContent='🔓';},350);revealTimer=setTimeout(reveal,2000);}
   });
+ }
+
+ // Common-code entry issues (guest) or promotes (Lv.0) a personal Lv.1 code
+ // on the server. This dialog only displays the code the server returned;
+ // it never invents one, and the value is cleared when the dialog closes.
+ function showLevel1Issued(issuedCode,promoted){
+  if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return Promise.resolve();
+  const dialog=el('dialog','beagu-level1-issued');
+  dialog.setAttribute('aria-labelledby','beaguLevel1IssuedTitle');
+  dialog.innerHTML=`
+   <style>
+    .beagu-level1-issued{box-sizing:border-box;width:min(430px,calc(100% - 32px));max-height:90dvh;border:1px solid #d5e0f0;border-radius:20px;padding:0;background:white;color:#17304e;box-shadow:0 24px 64px #0c23445c;overflow:auto;font-family:inherit}
+    .beagu-level1-issued::backdrop{background:#132745a6}
+    .beagu-level1-issued [hidden]{display:none!important}
+    .beagu-level1-issued .bl1-celebration{position:relative;overflow:hidden;min-height:230px;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at center,#695126 0%,#20375b 47%,#142747 80%);color:#fff;padding:20px}
+    .beagu-level1-issued .bl1-glow{position:absolute;top:50%;left:50%;width:110px;height:110px;margin:-55px;border:2px solid #ffd978;border-radius:50%;animation:bl1-ring 1.1s .3s both;pointer-events:none}
+    .beagu-level1-issued .bl1-star{position:absolute;top:50%;left:50%;width:7px;height:7px;background:#ffe28b;border-radius:2px;animation:bl1-spark 1.15s .3s both;pointer-events:none}
+    .beagu-level1-issued .bl1-celebration strong{font-size:30px;line-height:1.2;color:#ffe49a;z-index:1;text-shadow:0 2px 8px #4f330d}
+    .beagu-level1-issued .bl1-celebration p{font-size:15px;color:white;z-index:1;margin:10px 0}
+    .beagu-level1-issued .bl1-lock{font-size:30px;z-index:1;animation:bl1-lock .8s both}
+    .beagu-level1-issued .bl1-guide{padding:22px 20px 20px}
+    .beagu-level1-issued .bl1-eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;color:#8a6d1f;margin:0 0 6px}
+    .beagu-level1-issued h2{font-size:21px;line-height:1.4;margin:0 0 7px;color:#17304e;letter-spacing:-.03em}
+    .beagu-level1-issued .bl1-guide>p{font-size:13.5px;line-height:1.6;color:#586d85;margin:0 0 16px;word-break:keep-all}
+    .beagu-level1-issued .bl1-codebox{display:flex;align-items:center;gap:10px;padding:14px 14px 14px 18px;border:1.5px dashed #c9a94e;border-radius:14px;background:#fffaf0}
+    .beagu-level1-issued .bl1-codebox code{flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;font-weight:700;letter-spacing:.12em;color:#17304e;word-break:break-all}
+    .beagu-level1-issued .bl1-copy{min-height:42px;padding:0 16px;border:0;border-radius:10px;background:#204b83;color:white;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+    .beagu-level1-issued .bl1-copied{font-size:12.5px;color:#1c7a3d;min-height:18px;margin:8px 2px 0}
+    .beagu-level1-issued .bl1-note{display:grid;gap:3px;padding:11px 13px;border-radius:10px;background:#f4f7fc;font-size:13.5px;line-height:1.55;word-break:keep-all;margin:6px 0 16px}
+    .beagu-level1-issued .bl1-note span{color:#53677e;font-size:12.5px}
+    .beagu-level1-issued .bl1-close{display:block;width:100%;min-height:48px;border:0;border-radius:11px;background:#285ed0;color:white;font-size:14.5px;font-weight:800;cursor:pointer}
+    .beagu-level1-issued .bl1-close:focus-visible,.beagu-level1-issued .bl1-copy:focus-visible,.beagu-level1-issued .bl1-skip:focus-visible{outline:3px solid #91b7ff;outline-offset:2px}
+    .beagu-level1-issued .bl1-skip{position:absolute;right:8px;top:8px;z-index:2;min-height:32px;padding:4px 10px;border:1px solid #a8b5c9;border-radius:8px;background:#20375b;color:white;font-size:12px;cursor:pointer}
+    @keyframes bl1-ring{0%{opacity:0;transform:scale(.3)}20%{opacity:.9}100%{opacity:0;transform:scale(2.3)}}
+    @keyframes bl1-spark{0%{opacity:0;transform:scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(90deg) scale(.2)}}
+    @keyframes bl1-lock{0%{transform:scale(.8)}45%{transform:scale(1.3)}100%{transform:scale(1)}}
+    @media(prefers-reduced-motion:reduce){.beagu-level1-issued *{animation:none!important}}
+   </style>
+   <section class="bl1-celebration" aria-label="Lv.1 레벨업 축하">
+    <button type="button" class="bl1-skip">건너뛰기</button>
+    <span class="bl1-glow" aria-hidden="true"></span><span class="bl1-lock" aria-hidden="true">🔒</span>
+    <strong>LEVEL UP!</strong><p></p>
+   </section>
+   <section class="bl1-guide" hidden>
+    <p class="bl1-eyebrow">BAEGU INDEX · LV.1</p>
+    <h2 id="beaguLevel1IssuedTitle" tabindex="-1"></h2>
+    <p class="bl1-intro"></p>
+    <div class="bl1-codebox"><code aria-label="발급된 Lv.1 개인참여코드"></code>
+     <button type="button" class="bl1-copy">코드 복사</button></div>
+    <p class="bl1-copied" role="status" aria-live="polite"></p>
+    <div class="bl1-note"><strong>앞으로는 이 개인참여코드로 로그인해 주세요.</strong>
+     <span>공통참여코드는 모두가 함께 쓰는 코드라 내 기록이 남지 않아요. 개인코드로 들어오면 구독·대화 저장 같은 개인 기능이 열리고, 다음에 또 발급받을 필요도 없어요. 코드는 개인적으로 보관해 주세요.</span></div>
+    <button type="button" class="bl1-close">개인코드로 시작하기</button>
+   </section>`;
+  dialog.querySelector('.bl1-celebration p').textContent=promoted?'Lv.0에서 Lv.1로 승급했어요.':'Lv.1 개인참여코드가 발급됐어요.';
+  dialog.querySelector('h2').textContent=promoted?'Lv.0에서 Lv.1로 승급했어요':'Lv.1 개인참여코드가 발급됐어요';
+  dialog.querySelector('.bl1-intro').textContent=promoted
+   ?'쓰시던 참여코드가 그대로 Lv.1 개인참여코드가 됐어요. 코드는 바뀌지 않았어요.'
+   :'공통참여코드로 들어오신 김에, 선생님만의 개인참여코드를 만들어 드렸어요.';
+  const codeEl=dialog.querySelector('.bl1-codebox code');
+  codeEl.textContent=issuedCode;
+  const celebration=dialog.querySelector('.bl1-celebration'),guide=dialog.querySelector('.bl1-guide'),lock=dialog.querySelector('.bl1-lock');
+  const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;
+  let revealTimer=0,lockTimer=0,shown=false;
+  const reveal=()=>{
+   if(shown)return;shown=true;clearTimeout(revealTimer);clearTimeout(lockTimer);
+   celebration.hidden=true;guide.hidden=false;dialog.querySelector('h2').focus();
+  };
+  if(!reduce)for(let i=0;i<12;i++){const star=el('i','bl1-star'),angle=i*Math.PI/6,d=65+(i%3)*15;star.setAttribute('aria-hidden','true');star.style.setProperty('--x',Math.round(Math.cos(angle)*d)+'px');star.style.setProperty('--y',Math.round(Math.sin(angle)*d)+'px');celebration.append(star);}
+  dialog.querySelector('.bl1-copy').addEventListener('click',async()=>{
+   const note=dialog.querySelector('.bl1-copied');
+   try{await navigator.clipboard.writeText(issuedCode);note.textContent='개인참여코드를 복사했어요. 개인적으로 보관해 주세요.';}
+   catch(_){
+    const range=document.createRange?.();const selection=window.getSelection?.();
+    if(range&&selection){range.selectNodeContents(codeEl);selection.removeAllRanges();selection.addRange(range);}
+    note.textContent='코드를 선택했어요. 직접 복사해 주세요.';
+   }
+  });
+  return new Promise(resolve=>{
+   dialog.addEventListener('close',()=>{clearTimeout(revealTimer);clearTimeout(lockTimer);codeEl.textContent='';dialog.remove();resolve();},{once:true});
+   dialog.querySelector('.bl1-skip').addEventListener('click',reveal);
+   dialog.querySelector('.bl1-close').addEventListener('click',()=>dialog.close());
+   dialog.addEventListener('cancel',event=>{if(!shown){event.preventDefault();reveal();}});
+   document.body.append(dialog);
+   try{dialog.showModal();}catch(_){codeEl.textContent='';dialog.remove();resolve();return;}
+   if(reduce)reveal();else{lockTimer=setTimeout(()=>{lock.textContent='🔓';},350);revealTimer=setTimeout(reveal,2000);}
+  });
+ }
+ // Ask the member server to issue (guest) or promote (Lv.0) using the
+ // just-verified shared Lv.1 session as proof of the common code, plus a
+ // device member credential. A fresh credential is stored first, exactly
+ // like Lv.0 creation, so a retry returns the same member instead of
+ // minting another one. No code value is stored or logged here.
+ async function issueLevel1(sharedToken,memberProof){
+  const get=name=>{try{return localStorage.getItem(name)||''}catch(_){return ''}};
+  let proof=memberProof||get('beagu-member-card-credential-v1');
+  const freshProof=()=>{
+   const value=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
+   try{localStorage.setItem('beagu-member-card-credential-v1',value);}catch(_){throw Error('STORAGE_UNAVAILABLE');}
+   if(get('beagu-member-card-credential-v1')!==value)throw Error('STORAGE_UNAVAILABLE');
+   return value;
+  };
+  if(!/^[a-f0-9]{64}$/.test(proof))proof=freshProof();
+  for(let attempt=0;attempt<2;attempt++){
+   const controller=new AbortController();
+   const timer=setTimeout(()=>controller.abort(),12000);
+   let res,data;
+   try{
+    res=await fetch('https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-member-v1',{
+     method:'POST',cache:'no-store',credentials:'omit',signal:controller.signal,
+     headers:{'Content-Type':'application/json','X-Beagu-Session':sharedToken,'X-Beagu-Member':proof},
+     body:JSON.stringify({action:'issue_lv1'})
+    });
+    data=await res.json().catch(()=>null);
+   }finally{clearTimeout(timer);}
+   if(res.ok&&data?.available===true&&data.level===1&&
+      /^[A-HJ-NP-Z2-9]{10}$/.test(data.code||'')&&
+      typeof data.token==='string'&&/^[a-f0-9]{64}$/.test(data.token)&&
+      /^[0-9a-f-]{36}$/i.test(data.memberId||'')){
+    const checked=await request('verify',{},data.token);
+    if(checked?.authKind==='personal'&&checked.level===1&&
+       /^[0-9a-f-]{36}$/i.test(checked.memberId||''))
+     return {token:data.token,checked,code:data.code,promoted:data.promoted===true};
+    try{await request('logout',{},data.token)}catch(_){}
+    return null;
+   }
+   // A revoked/expired device credential cannot be promoted; the common
+   // code the user just entered authorizes a fresh member instead.
+   if(data?.error==='MEMBER_AUTH_EXPIRED'&&!memberProof&&attempt===0){proof=freshProof();continue;}
+   return null;
+  }
+  return null;
  }
  // Read only the printed code on the original PNG made by challenge.js/memberPng.
  // No image, file name, recognized code or recognition result is persisted here.
@@ -521,7 +660,6 @@
  async function authenticate(code,submit,message){
   if(busy)return;
   const dialog=dialogRevision;
-  const privateEntry=personalOnly||cardSelected;
   ++cardRevision;
   const revision=authRevision;
   let startToken=stored();
@@ -534,12 +672,13 @@
   }
   if(dialog!==dialogRevision)return;
   const minimum=verifiedLevel??0;
-  const switching=!!startToken&&startToken===verifiedToken&&verifiedKind==='shared';
-  const requirePersonal=privateEntry||switching;
+  const startPersonal=!!startToken&&startToken===verifiedToken&&verifiedKind==='personal';
   const targetLevel=requestedLevel;
   // A normal shared-to-personal switch is separate from a challenge rebind.
-  const rebinding=(!requirePersonal||rebindRequested)&&minimum===2&&(verifiedProvisional===true||(targetLevel===2&&verifiedProvisional!==false))&&verifiedAccount!==3&&verifiedToken===startToken;
-  if(!requirePersonal&&minimum>=2&&!rebinding){message.textContent='이미 Lv.2 이상으로 인증되었습니다.';return;}
+  const rebinding=minimum===2&&(verifiedProvisional===true||(targetLevel===2&&verifiedProvisional!==false))&&verifiedAccount!==3&&verifiedToken===startToken;
+  // A shared Lv.2 session may still switch identity to a personal code;
+  // a personal Lv.2 session has nothing to switch to here.
+  if(minimum>=2&&!rebinding&&startPersonal){message.textContent='이미 Lv.2 이상으로 인증되었습니다.';return;}
   const value=code.value.trim();
   if(!/^[A-Za-z0-9-]{8,120}$/.test(value)){
    message.textContent='참여코드 형식을 확인해 주세요.';return;
@@ -553,58 +692,88 @@
     throw Error('INVALID_SESSION');
    issuedToken=result.token;
    let checked=await request('verify',{},result.token);
-   let sharedGuide=false;
+   let sharedGuide=false,issuedLv1=null;
    let level=checked?.level;
    if(!Number.isInteger(level)||level<0||level>2||(level===0&&(checked.authKind!=='personal'||!/^[-a-f0-9]{36}$/i.test(checked.memberId||''))))throw Error('INVALID_LEVEL');
    if(stored()!==startToken)return;
    if(revision!==authRevision)return;
-   if(requirePersonal&&checked.authKind!=='personal'){
-    if(dialog!==dialogRevision||modal.hidden)return;
-    if(checked.authKind==='shared'){
-     // Common code in the personal-code dialog: if this device already
-     // holds a personal credential, enter as that personal member instead.
-     // Otherwise enter with the common code and show how to get a personal
-     // code, rather than rejecting the entry outright.
-     message.textContent='이 기기에 저장된 개인참여코드가 있는지 확인하고 있어요.';
-     const personal=startToken&&verifiedKind==='personal'&&verifiedToken===startToken&&[0,1,2].includes(verifiedLevel)
-      ?{token:startToken,checked:{level:verifiedLevel,authKind:'personal',memberId:'00000000-0000-4000-8000-000000000000',accountLevel:verifiedAccount,provisional:verifiedProvisional===true}}
-      :await resolveDevicePersonal(result.token);
-     if(stored()!==startToken||revision!==authRevision){
-      if(personal&&personal.token!==result.token&&personal.token!==startToken)
-       try{await request('logout',{},personal.token)}catch(_){}
-      return;
-     }
-     if(personal){
-      supersededSharedToken=result.token;
-      result={token:personal.token};checked=personal.checked;issuedToken=personal.fromCredential||personal.token===startToken?'':personal.token;
-      level=checked.level;
-     }else sharedGuide=true;
-    }else{
-     message.textContent='개인참여코드가 확인되지 않았어요. 공통비밀번호 대신 본인의 개인참여코드를 입력해 주세요.';
-     return;
-    }
-   }
-   if(requirePersonal&&checked.authKind==='personal'&&!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i).test(checked.memberId||'')){
-    message.textContent='개인참여코드가 확인되지 않았어요. 공통비밀번호 대신 본인의 개인참여코드를 입력해 주세요.';
+   if(checked.authKind==='shared'&&startPersonal&&minimum>=1){
+    // A personal Lv.1+ member re-entering the common code keeps their
+    // session: guide them to their personal code and, at Lv.1, to the
+    // Lv.2 promotion path instead of issuing or downgrading anything.
+    paint(minimum);
+    message.textContent=minimum===1
+     ?'이미 개인 Lv.1로 로그인돼 있어요. 공통참여코드 대신 본인의 개인참여코드를 입력해 주세요. 아직 Lv.2로 승급하지 않은 개인코드라면 아래 챌린지에서 Lv.2 승급을 진행해 보세요.'
+     :'이미 개인 Lv.2로 로그인돼 있어요. 공통참여코드 대신 본인의 개인참여코드를 입력해 주세요.';
     return;
    }
-   if(targetLevel===2&&(level!==2||checked.provisional!==false)){message.textContent='Lv.2 참여코드가 확인되지 않았습니다. 기존 인증은 유지됩니다.';return;}
+   if(checked.authKind==='shared'&&minimum>=2&&!rebinding){
+    message.textContent='이미 Lv.2로 인증되었습니다. 개인참여코드를 입력하면 개인으로 바꿀 수 있어요.';
+    return;
+   }
+   if(checked.authKind==='shared'&&level===1&&targetLevel!==2&&!rebinding){
+    // Common Lv.1 code in the unified field. Device personal Lv.1+ enters
+    // as-is; a device Lv.0 is promoted with its existing code; a guest is
+    // issued a new personal Lv.1 code. Only a server-issued code is shown.
+    message.textContent='이 기기에 저장된 개인참여코드가 있는지 확인하고 있어요.';
+    let personal=null,memberProof='';
+    if(startPersonal&&minimum===0)memberProof=startToken;
+    else{
+     personal=await resolveDevicePersonal(result.token);
+     if(personal&&personal.checked.level===0){memberProof=personal.token;personal=null;}
+    }
+    if(stored()!==startToken||revision!==authRevision){
+     if(personal&&personal.token!==result.token&&personal.token!==startToken)
+      try{await request('logout',{},personal.token)}catch(_){}
+     return;
+    }
+    if(personal&&personal.checked.level>=1){
+     supersededSharedToken=result.token;
+     result={token:personal.token};checked=personal.checked;issuedToken=personal.fromCredential||personal.token===startToken?'':personal.token;
+     level=checked.level;
+    }else{
+     message.textContent=memberProof?'Lv.1로 승급하고 있어요.':'Lv.1 개인참여코드를 발급하고 있어요.';
+     issuedLv1=await issueLevel1(result.token,memberProof).catch(()=>null);
+     if(stored()!==startToken||revision!==authRevision){
+      if(issuedLv1)try{await request('logout',{},issuedLv1.token)}catch(_){}
+      return;
+     }
+     if(issuedLv1){
+      supersededSharedToken=result.token;
+      result={token:issuedLv1.token};checked=issuedLv1.checked;issuedToken=issuedLv1.token;
+      level=1;
+     }else sharedGuide=true;
+    }
+   }
+   if(checked.authKind==='personal'&&!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i).test(checked.memberId||'')){
+    message.textContent='개인참여코드가 확인되지 않았어요. 본인의 개인참여코드를 입력해 주세요.';
+    return;
+   }
+   if(targetLevel===2&&(level!==2||checked.provisional!==false)){
+    message.textContent=level===1&&checked.authKind==='personal'
+     ?'입력한 개인참여코드는 아직 Lv.2로 승급되지 않았어요. 기존 인증은 유지됩니다. 아래 챌린지에서 동료 추천 등 승급 조건을 달성하면 Lv.2로 올라갈 수 있어요.'
+     :'Lv.2 참여코드가 확인되지 않았습니다. 기존 인증은 유지됩니다.';
+    return;
+   }
    if(targetLevel===1&&level<1){message.textContent='Lv.1 참여코드를 확인해 주세요.';return;}
    if(rebinding&&(level!==2||checked.provisional!==false)){message.textContent='개인 Lv.2 참여코드가 확인되지 않았습니다. 기존 인증은 유지됩니다.';return;}
-   if(!requirePersonal&&minimum===1&&level<2){
-    message.textContent='Lv.2 권한이 확인되지 않았습니다. 기존 Lv.1 인증은 유지됩니다.';
+   if(startPersonal&&minimum===1&&level<2){
+    message.textContent=level===1&&checked.authKind==='personal'
+     ?'입력한 개인참여코드는 아직 Lv.2로 승급되지 않았어요. 기존 Lv.1 인증은 유지됩니다. 아래 챌린지에서 동료 추천 등 승급 조건을 달성하면 Lv.2로 올라갈 수 있어요.'
+     :'Lv.2 권한이 확인되지 않았습니다. 기존 Lv.1 인증은 유지됩니다.';
     return;
    }
    try{localStorage.setItem(level===0?MEMBER_KEY:KEY,result.token);localStorage.removeItem(level===0?KEY:MEMBER_KEY);}catch(_){throw Error('STORAGE_UNAVAILABLE')}
    if(stored()!==result.token)throw Error('STORAGE_UNAVAILABLE');
    accepted=true;
-   try{sessionStorage.setItem('beagu-login-code-mask-v1',JSON.stringify({token:result.token,level,mask:value.slice(0,2)+'*'.repeat(value.length-2)}))}catch(_){}
+   const maskSource=issuedLv1?issuedLv1.code:value;
+   try{sessionStorage.setItem('beagu-login-code-mask-v1',JSON.stringify({token:result.token,level,mask:maskSource.slice(0,2)+'*'.repeat(maskSource.length-2)}))}catch(_){}
    verifiedKind=checked.authKind||'legacy';verifiedToken=result.token;verifiedLevel=level;verifiedProvisional=typeof checked.provisional==='boolean'?checked.provisional:null;verifiedAccount=checked.accountLevel===3?3:level;
    message.textContent='';paint(level);
    if(sharedGuide){
     // Entered with the common code: keep the dialog open once to show how
     // to get a personal code. Closing it (건너뛰기) keeps the common entry.
-    message.textContent='공통참여코드로 들어왔어요. 이 기기에 저장된 개인참여코드가 없어요. 챌린지의 회원증에서 개인참여코드를 확인하거나, 설문에 참여해 개인참여코드를 발급받으세요. 개인코드가 있으면 이 창에 입력해 바로 바꿀 수 있어요.';
+    message.textContent='지금은 Lv.1 개인참여코드를 발급할 수 없어 공통참여코드로 들어왔어요. 개인참여코드가 있으면 이 창에 입력해 바로 바꿀 수 있고, 잠시 후 공통참여코드를 다시 입력하면 발급을 다시 시도해요.';
    }else if(!modal.hidden)close();
    if(supersededSharedToken&&supersededSharedToken!==result.token)
     void request('logout',{},supersededSharedToken).catch(()=>{});
@@ -631,6 +800,7 @@
      if(firstLevelUp)await showLevel2Welcome();
     }catch(_){/* Optional celebration never prevents successful authentication. */}
    }
+   if(issuedLv1&&stored()===result.token)await showLevel1Issued(issuedLv1.code,issuedLv1.promoted);
    if(stored()!==result.token)return;
    if(!sharedGuide&&level>=1&&document.body.classList.contains('beagu-page-search')){
     const target=new URL('search-lv1.html',location.href);const q=document.getElementById('searchInput')?.value.trim().slice(0,80);if(q)target.searchParams.set('q',q);window.location.assign(target.href);

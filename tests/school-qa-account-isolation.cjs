@@ -10,7 +10,10 @@ const authScript = fs.readFileSync(path.join(__dirname,'..','js','beagu-particip
 assert.match(html,/src="js\/beagu-participation-auth-v2.js\?/);
 assert.match(html,/href="levels.html#beaguLevelState"/);
 assert.match(html,/id="history-get-code"[^>]+href="\/go\/survey\/"/);
-const script = html.split('<script>')[1].split('</script>')[0];
+// The page also carries a small inline menu script; the QA app is the
+// inline script that wires the history toggle.
+const script = html.split('<script>').slice(1).map(part=>part.split('</script>')[0])
+  .find(part=>part.includes('historyToggle'));
 
 async function scenario(name, test, { query = '', code = '', user = 'A', contract = {}, blocked = false } = {}) {
   // Small DOM stub mirrored from tests/school-qa-render-v20127.cjs.
@@ -148,6 +151,11 @@ async function scenario(name, test, { query = '', code = '', user = 'A', contrac
       const id = (options.headers.Authorization || '').slice(7) || 'guest';
       const action = body.action;
       const x = options.headers['X-Beagu-Session'];
+      if (url.endsWith('/beagu-member-v1')) {
+        assert.equal(action,'issue_lv1');
+        return Response.json({available:true,level:1,code:'M4K7Q2X9T8',promoted:false,created:true,
+          token:'a'.repeat(64),memberId:'00000000-0000-4000-8000-000000000001'});
+      }
       if (url.endsWith('/beagu-level-api')) {
         mock.authRequests.push({ action, x });
         const who = action==='login' ? (body.code==='my-new-code' ? 'a'.repeat(64) : 'f'.repeat(64)) : x;
@@ -195,7 +203,7 @@ async function scenario(name, test, { query = '', code = '', user = 'A', contrac
   setup({code,user});
   const ctx = vm.createContext({
     window, document: documentStub, localStorage, PageTransitionEvent, URL, Intl, AbortController,
-    Event, CustomEvent, sessionStorage:{setItem(){},removeItem(){}},
+    Event, CustomEvent, crypto:require('node:crypto').webcrypto, sessionStorage:{setItem(){},removeItem(){}},
     setTimeout:(fn,n) => n>1000 ? setTimeout(fn,n).unref() : setTimeout(fn,n), clearTimeout, mock:window.mock, fetch:window.fetch, supabaseClient:window.supabaseClient
   });
   const run = (fn, value) => vm.runInContext('(' + fn.toString() + ')(' + JSON.stringify(value) + ')',ctx);
@@ -412,19 +420,30 @@ const lastAsk = p => p.evaluate(() => mock.calls.filter(call => call.action === 
       assert.deepEqual(await state(p),blank);
     });
 
-    for (const code of ['shared','shared2']) await scenario(code+' actual dialog rejects common password, accepts personal code, drops old chat', async p => {
+    await scenario('shared2 common Lv.2 session is guided to a personal code, then switches', async p => {
       await ask(p);
       await p.click('#history-toggle');
       await p.click('#history-auth');
       await p.waitForFunction(()=>document.querySelector('#beaguParticipationOverlay').hidden===false &&
         document.querySelector('#beaguParticipationForm').hidden===false);
-      assert.equal(await p.evaluate(()=>document.querySelector('#beaguParticipationTitle').textContent),'개인참여코드 인증');
       await p.fill('#beaguParticipationCode','another-common-code');
       await p.submit('#beaguParticipationForm');
+      await p.waitForFunction(()=>document.querySelector('#beaguParticipationMessage').textContent.length>0);
       assert.match(await p.evaluate(()=>document.querySelector('#beaguParticipationMessage').textContent),/개인참여코드/);
-      assert.equal(await p.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),code);
-      assert.equal(await isLocked(p),true);
+      assert.equal(await p.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),'shared2');
       await p.fill('#beaguParticipationCode','my-new-code');
+      await p.submit('#beaguParticipationForm');
+      await p.waitForFunction(()=>document.querySelector('#history-toggle').dataset.locked==='false');
+      assert.deepEqual(await state(p),blank);
+    },{code:'shared2'});
+    for (const code of ['shared']) await scenario(code+' unified dialog issues personal Lv.1 from common password, drops old chat', async p => {
+      await ask(p);
+      await p.click('#history-toggle');
+      await p.click('#history-auth');
+      await p.waitForFunction(()=>document.querySelector('#beaguParticipationOverlay').hidden===false &&
+        document.querySelector('#beaguParticipationForm').hidden===false);
+      assert.equal(await p.evaluate(()=>document.querySelector('#beaguParticipationTitle').textContent),'참여코드');
+      await p.fill('#beaguParticipationCode','another-common-code');
       await p.submit('#beaguParticipationForm');
       await p.waitForFunction(()=>document.querySelector('#history-toggle').dataset.locked==='false');
       assert.deepEqual(await state(p),blank);
@@ -436,7 +455,7 @@ const lastAsk = p => p.evaluate(() => mock.calls.filter(call => call.action === 
       await openList(p,'guest');
       const list=await p.evaluate(()=>mock.calls.at(-1));
       assert.equal(list.action,'list_threads'); assert.equal(list.id,'guest'); assert.equal(list.code,request.code);
-      assert.ok(await p.evaluate(()=>mock.calls.every(c => !JSON.stringify(c).includes('my-new-code'))));
+      assert.ok(await p.evaluate(()=>mock.calls.every(c => !JSON.stringify(c).includes('another-common-code'))));
     },{code});
     await scenario('guest sees a lock and authentication link, no history requests', async p => {
       await p.click('#history-toggle'); await p.click('#history-auth');

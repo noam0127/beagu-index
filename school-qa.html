@@ -66,11 +66,11 @@
     answer_text_source는 화면에 표시하지 않는다. textContent만 사용한다.
   - 서버에서 확인한 개인참여코드와 단독 인증 관리자만 대화를 저장하고 조회한다.
     공통비밀번호로는 현재 창에서만 대화를 이어 간다.
-  - 개인참여코드 입력 카드(첫 화면): 개인참여코드로 들어오지 않은 사람에게만
-    시작 화면에 입력 카드를 띄운다(공통참여코드는 전환 안내). 제출하면 기존
-    공통 인증 창(beagu-participation-auth-v2.js, personalOnly)을 열어 그
-    입력칸·폼으로 넘길 뿐, 새 인증·세션 저장을 만들지 않는다. 코드 값은
-    카드·인증 창 입력칸에서 제출 직후 지우며 어디에도 기록하지 않는다.
+  - 참여코드 안내 카드(첫 화면): 개인참여코드로 들어오지 않은 사람에게만
+    시작 화면에 안내 카드를 띄운다(공통참여코드는 전환 안내). 별도 입력란
+    없이 기존 참여코드 인증 창(beagu-participation-auth-v2.js)을 열어
+    공통코드·개인코드를 모두 받는다. 코드 값은 제출 직후 지우며 어디에도
+    기록하지 않는다.
     건너뛰면 같은 신분으로는 이 브라우저 세션에서 다시 띄우지 않는다.
 -->
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
@@ -1047,27 +1047,19 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
             <button type="button" data-kind="joke" data-question="볼리야, 농담해줘"><span class="chip-kind">농담</span>볼리야, 농담해줘</button>
           </div>
 
-          <!-- 개인참여코드 입력 카드: 미입력·공통참여코드일 때만 updateCodeCard가 연다.
-               제출은 기존 공통 인증 창(personalOnly)으로 넘기며, 코드 값은 저장하지 않는다. -->
+          <!-- 참여코드 안내 카드: 미입력·공통참여코드일 때만 updateCodeCard가 연다.
+               별도 입력란 없이 기존 참여코드 인증란을 열어 공통·개인코드를 모두 받는다. -->
           <section class="code-card hidden" id="code-card" aria-labelledby="code-card-title">
             <span class="code-card-eyebrow">개인회원으로 시작하기</span>
-            <h2 id="code-card-title">개인참여코드를 입력해 주세요</h2>
+            <h2 id="code-card-title">참여코드를 입력해 주세요</h2>
             <p class="code-card-copy" id="code-card-copy"></p>
-            <form class="code-card-form" id="code-card-form" autocomplete="off">
-              <label class="sr-only" for="code-card-input">개인참여코드</label>
-              <div class="code-card-field">
-                <input id="code-card-input" type="password" minlength="8" maxlength="120"
-                  placeholder="개인참여코드를 붙여넣어 주세요" autocomplete="off"
-                  autocapitalize="off" spellcheck="false">
-                <button type="button" class="code-card-toggle" id="code-card-toggle"
-                  aria-pressed="false">표시</button>
-              </div>
-              <button type="submit" class="code-card-submit" id="code-card-submit">입력하고 시작하기</button>
-            </form>
+            <div class="code-card-form">
+              <button type="button" class="code-card-submit" id="code-card-submit">참여코드 입력하기</button>
+            </div>
             <p class="code-card-message" id="code-card-message" role="status" aria-live="polite"></p>
             <div class="code-card-nocode hidden" id="code-card-nocode">
               <p>코드가 없거나 기억나지 않으면, 챌린지나 나의 기록의 회원증에서
-                개인참여코드를 복사해 와 여기에 붙여넣어 주세요.
+                개인참여코드를 복사해 와 참여코드 인증란에 붙여넣어 주세요.
                 아직 코드가 없으면 설문에 참여해 받을 수 있어요.</p>
               <div class="code-card-nocode-links">
                 <a href="challenge.html#challengeIdentityPanel" target="_blank" rel="noopener noreferrer">챌린지 회원증에서 복사하기 →</a>
@@ -1187,7 +1179,7 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
 
 <!-- 사이트 전체에서 사용하는 인증 창을 그대로 쓴다. 참여코드는 Q&A로 보내지 않는다. -->
 <span id="beaguLevelState" data-level="checking" hidden></span>
-<script defer src="js/beagu-participation-auth-v2.js?v=20261223-menu-unify-r1"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=20261223-lv1-issue-r1"></script>
 <!-- 기존 사이트 로그인(Supabase Auth) 세션과 공개 키 설정. admin-updates.html과 같은 로더. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
@@ -1338,9 +1330,6 @@ const noticeBar = document.getElementById("notice-bar");
 const codeCard = document.getElementById("code-card");
 const codeCardTitle = document.getElementById("code-card-title");
 const codeCardCopy = document.getElementById("code-card-copy");
-const codeCardForm = document.getElementById("code-card-form");
-const codeCardInput = document.getElementById("code-card-input");
-const codeCardToggle = document.getElementById("code-card-toggle");
 const codeCardSubmit = document.getElementById("code-card-submit");
 const codeCardMessage = document.getElementById("code-card-message");
 const codeCardNoCode = document.getElementById("code-card-nocode");
@@ -2246,13 +2235,14 @@ function historyRequest(action, extra, session) {
   return callQa({ action, ...extra, history_client: "separate-sessions-v1" }, session, true);
 }
 
-/* 개인참여코드 입력 카드 — 첫 화면 진입 유도(가입 유도)이지 강제 관문이 아니다.
+/* 참여코드 안내 카드 — 첫 화면 진입 유도(가입 유도)이지 강제 관문이 아니다.
  * - 이미 개인참여코드(personal)·관리자(admin)면 띄우지 않는다.
  * - 공통참여코드(shared)는 개인참여코드 전환 안내로, 그 밖(locked: 비회원·Lv.0)은
  *   입력 안내로 보여 준다. 신분 판정은 서버가 확인한 session.kind만 쓴다.
  * - 건너뛰면 같은 신분으로는 브라우저 세션 1회만 숨긴다(신분이 바뀌면 한 번 더).
  *   저장하는 것은 신분 이름뿐이며 코드 값은 어디에도 저장·기록하지 않는다.
- * - 제출은 기존 공통 인증 창을 personalOnly로 열어 그 입력칸·폼에 넘긴다.
+ * - 별도 입력란 없이 기존 참여코드 인증란을 연다. 공통코드·개인코드를 모두
+ *   받고, 공통코드를 넣으면 Lv.1 개인참여코드 발급/승급으로 이어진다.
  *   로그인·세션 저장·인증 이벤트는 기존 흐름(beagu-participation-auth-v2.js)이
  *   그대로 맡고, 인증되면 기존 restartSession이 개인화 상태로 다시 연다. */
 const CODE_CARD_SKIPPED_KEY = "beagu-qa-code-card-skipped-v1";
@@ -2295,45 +2285,29 @@ function updateCodeCard() {
     codeCardCopy.textContent =
       "지금은 공통참여코드로 들어오셨어요. 공통참여코드로는 대화가 저장되지 않고 " +
       "학교별 분석·개선책 같은 자세한 정보가 제한돼요. 개인회원 Lv.1이면 그 정보와 " +
-      "내 대화 저장이 열려요.";
-    codeCardSubmit.textContent = "개인참여코드로 바꾸기";
+      "내 대화 저장이 열려요. 인증란에 공통참여코드를 다시 입력하면 Lv.1 개인참여코드를 발급해 드려요.";
+    codeCardSubmit.textContent = "참여코드 입력하기";
   } else {
-    codeCardTitle.textContent = "개인참여코드를 입력해 주세요";
+    codeCardTitle.textContent = "참여코드를 입력해 주세요";
     codeCardCopy.textContent =
       "비회원·Lv.0으로는 공개 정보까지만 볼 수 있어요. 개인회원 Lv.1이면 학교별 " +
-      "분석·개선책 같은 더 자세하고 전문적인 정보와 내 대화 저장이 열려요.";
-    codeCardSubmit.textContent = "입력하고 시작하기";
+      "분석·개선책 같은 더 자세하고 전문적인 정보와 내 대화 저장이 열려요. " +
+      "공통참여코드를 입력하면 Lv.1 개인참여코드를 발급하거나 기존 코드를 승급해 드려요.";
+    codeCardSubmit.textContent = "참여코드 입력하기";
   }
 }
-if (codeCardToggle) codeCardToggle.addEventListener("click", () => {
-  const visible = codeCardInput.type === "password";
-  codeCardInput.type = visible ? "text" : "password";
-  codeCardToggle.textContent = visible ? "숨기기" : "표시";
-  codeCardToggle.setAttribute("aria-pressed", String(visible));
-  codeCardInput.focus();
-});
 if (codeCardNoCodeToggle) codeCardNoCodeToggle.addEventListener("click", () => {
   const open = codeCardNoCode.classList.toggle("hidden") === false;
   codeCardNoCodeToggle.setAttribute("aria-expanded", String(open));
-  codeCardNoCodeToggle.textContent = open ? "코드 입력으로 돌아가기" : "코드가 없어요";
-  if (!open) codeCardInput.focus();
+  codeCardNoCodeToggle.textContent = open ? "안내 접기" : "코드가 없어요";
 });
 if (codeCardSkip) codeCardSkip.addEventListener("click", () => {
   pendingPersonalWelcome = false;
-  codeCardInput.value = "";
   markCodeCardSkipped(activeSession?.kind || "locked");
   updateCodeCard();
   if (!limitReached) questionEl.focus();
 });
-if (codeCardForm) codeCardForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const value = codeCardInput.value.trim();
-  // 기존 인증 창의 형식 검사와 같은 기준만 쓴다. 값 자체는 기록하지 않는다.
-  if (!/^[A-Za-z0-9-]{8,120}$/.test(value)) {
-    codeCardMessage.textContent = "개인참여코드 형식을 확인해 주세요.";
-    codeCardInput.focus();
-    return;
-  }
+if (codeCardSubmit) codeCardSubmit.addEventListener("click", () => {
   if (!document.getElementById("beaguParticipationOverlay")) {
     // 공통 인증 창을 불러오지 못한 기기에서는 레벨 안내의 입력 링크로 보낸다.
     codeCardMessage.textContent = "인증 창을 불러오지 못했어요. 아래 링크에서 입력해 주세요.";
@@ -2342,27 +2316,8 @@ if (codeCardForm) codeCardForm.addEventListener("submit", (event) => {
   }
   codeCardMessage.textContent = "";
   pendingPersonalWelcome = true;
-  // 기존 인증 흐름 재사용: personalOnly로 열고 그 폼으로 제출한다.
-  window.dispatchEvent(new CustomEvent("beagu:participation-open",
-    { detail: { personalOnly: true } }));
-  setTimeout(() => {
-    const authInput = document.getElementById("beaguParticipationCode");
-    const authForm = document.getElementById("beaguParticipationForm");
-    if (!authInput || !authForm || authForm.hidden) {
-      pendingPersonalWelcome = false;
-      codeCardMessage.textContent =
-        "인증 창에서 입력칸을 열지 못했어요. 아래 링크에서 입력해 주세요.";
-      codeCardFallback.classList.remove("hidden");
-      return;
-    }
-    authInput.value = value;
-    codeCardInput.value = "";
-    codeCardInput.type = "password";
-    codeCardToggle.textContent = "표시";
-    codeCardToggle.setAttribute("aria-pressed", "false");
-    if (typeof authForm.requestSubmit === "function") authForm.requestSubmit();
-    else authForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-  }, 0);
+  // 기존 참여코드 인증란 하나로 통일: 공통코드·개인코드를 모두 받는다.
+  window.dispatchEvent(new CustomEvent("beagu:participation-open"));
 });
 
 function setHistoryAccess(value) {
@@ -2593,7 +2548,7 @@ historyAuth.addEventListener("click", event => {
   if (!document.getElementById("beaguParticipationOverlay")) return;
   event.preventDefault();
   closeHistory();
-  window.dispatchEvent(new CustomEvent("beagu:participation-open", { detail: { personalOnly: true } }));
+  window.dispatchEvent(new CustomEvent("beagu:participation-open"));
 });
 historyClose.addEventListener("click", () => closeHistory());
 historyBackdrop.addEventListener("click", () => closeHistory());

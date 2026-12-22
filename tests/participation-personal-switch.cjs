@@ -12,6 +12,8 @@ const authScript = source('beagu-participation-auth-v2.js');
 const key = 'beagu-level-session-v1', memberKey = 'beagu-member-login-session-v2';
 const shared = 'a'.repeat(64), issued = 'b'.repeat(64);
 const sharedIssued='c'.repeat(64), personalIssued='d'.repeat(64), credential='e'.repeat(64);
+const lv1Issued='9'.repeat(64), lv1Start='1'.repeat(64), lv0Start='2'.repeat(64);
+const issuedLv1Code='M4K7Q2X9T8';
 const commonCode='COMMONCODE1', identityCode='K7M9Q2X4T9';
 const personal = {level:1, accountLevel:1, provisional:false, authKind:'personal', memberId:'00000000-0000-4000-8000-000000000001'};
 const fixtureCode = 'K7M9Q2X4T8';
@@ -34,9 +36,14 @@ function element(){
 }
 async function openPage({oldLevel=1, next=personal, local=storage(), session=storage(), reload=false,
                          verifyStatus=200, loginStatus=200, beforeVerify, canvas,
-                         deviceProof=false, memberCredential=false, identityAvailable=true}={}){
+                         deviceProof=false, memberCredential=false, identityAvailable=true,
+                         start='shared', issueAvailable=true, promoted=false}={}){
   const requests=[], grants=[], nodes=new Map(), badge=element(), body=element(), win=element();
-  if(!reload)local.setItem(key,shared);
+  if(!reload){
+    if(start==='shared')local.setItem(key,shared);
+    else if(start==='personal1')local.setItem(key,lv1Start);
+    else if(start==='personal0')local.setItem(memberKey,lv0Start);
+  }
   if(deviceProof){local.setItem('beagu-visitor-v1','00000000-0000-4000-8000-000000000002');local.setItem('beagu-referral-device-secret-v1','f'.repeat(64));}
   if(memberCredential)local.setItem('beagu-member-card-credential-v1',credential);
   win.self=win.top=win;
@@ -59,7 +66,12 @@ async function openPage({oldLevel=1, next=personal, local=storage(), session=sto
   win.addEventListener('beagu:participation-authenticated',e=>grants.push(e.detail));
   win.fetch=async (url,{body,headers})=>{
     const parsed=JSON.parse(body),{action}=parsed,token=headers['X-Beagu-Session'];
-    requests.push({action,token,url,body});
+    requests.push({action,token,url,body,headers});
+    if(String(url).includes('beagu-member-v1')){
+      if(action!=='issue_lv1')throw Error('unexpected member operation');
+      return issueAvailable?Response.json({available:true,level:1,code:issuedLv1Code,promoted,created:!promoted,token:lv1Issued,memberId:personal.memberId})
+        :Response.json({error:'ISSUE_UNAVAILABLE'},{status:503});
+    }
     if(String(url).includes('beagu-challenge-identity')){
       if(action!=='issue')throw Error('unexpected identity operation');
       return identityAvailable?Response.json({participantNo:1,identityCode,visitorId:'00000000-0000-4000-8000-000000000002',personalCode:true,level:1,lv2Access:false})
@@ -76,11 +88,14 @@ async function openPage({oldLevel=1, next=personal, local=storage(), session=sto
     if(token===shared||token===sharedIssued)return Response.json({level:oldLevel,authKind:'shared',memberId:null,provisional:false});
     if(token===personalIssued)return Response.json(personal);
     if(token===credential)return Response.json({...personal,level:0,accountLevel:0});
+    if(token===lv1Issued||token===lv1Start)return Response.json(personal);
+    if(token===lv0Start)return Response.json({...personal,level:0,accountLevel:0});
     return Response.json(next,{status:verifyStatus});
   };
   if(canvas)win.createImageBitmap=async file=>canvas.loadImage(Buffer.from(await file.arrayBuffer()));
   const context=vm.createContext({window:win,document,localStorage:local,sessionStorage:session,
     location:win.location,fetch:win.fetch,createImageBitmap:win.createImageBitmap,AbortController,
+    crypto:require('node:crypto').webcrypto,
     setTimeout,clearTimeout,Event,CustomEvent,URL,Blob,File});
   badgeScript.runInContext(context);
   authScript.runInContext(context);
@@ -198,40 +213,112 @@ test('잘못된 회원증은 서버로 전송하지 않으며 직접 입력은 �
   await assertSwitched(page,personal);
 });
 
-test('개인코드 입력창에 공통코드 + 기기 개인 자격(챌린지 기기 증명) → 개인으로 자동 입장',async()=>{
+test('통일 인증란에 공통코드 + 기기 개인 자격(챌린지 기기 증명) → 개인으로 자동 입장, 발급 없음',async()=>{
   const page=await openPage({deviceProof:true});
-  await page.show({personalOnly:true});
+  await page.show({personalOnly:true}); // legacy dispatch opens the same unified field
+  assert.equal(page.node('CodeLabel').textContent,'참여코드');
   await page.submit(commonCode);
   assert.equal(page.local.getItem(key),personalIssued);
   assert.equal(page.badge.dataset.authKind,'personal');
   assert.equal(page.node('Overlay').hidden,true);
   assert.equal(page.grants.length,1);
   assert.equal(page.grants[0].authKind,'personal');
+  assert.ok(!page.requests.some(r=>r.action==='issue_lv1'));
   assert.deepEqual(page.requests.filter(r=>r.action==='logout').map(r=>r.token).sort(),[shared,sharedIssued].sort());
   assert.ok(![...page.local.values(),...page.session.values()].some(v=>v.includes(identityCode)||v.includes(commonCode)));
 });
-test('개인코드 입력창에 공통코드 + 저장된 Lv.0 회원 자격 → 개인으로 자동 입장',async()=>{
-  const page=await openPage({memberCredential:true,identityAvailable:false});
-  await page.show({personalOnly:true});
+test('공통코드 + 저장된 Lv.0 회원 자격 → 기존 코드 승급 발급, 개인 Lv.1 입장',async()=>{
+  const page=await openPage({memberCredential:true,identityAvailable:false,promoted:true});
+  await page.show();
   await page.submit(commonCode);
-  assert.equal(page.local.getItem(memberKey),credential);
+  assert.equal(page.local.getItem(key),lv1Issued);
+  assert.equal(page.local.getItem(memberKey),null);
+  assert.equal(page.badge.dataset.authKind,'personal');
+  assert.equal(page.badge.textContent,'Lv.1');
+  assert.equal(page.grants.length,1);
+  assert.equal(page.grants[0].level,1);
+  const issue=page.requests.find(r=>r.action==='issue_lv1');
+  assert.equal(issue.headers['X-Beagu-Session'],sharedIssued);
+  assert.equal(issue.headers['X-Beagu-Member'],credential);
+  assert.ok(!page.requests.some(r=>r.action==='logout'&&r.token===credential));
+  assert.ok(![...page.local.values(),...page.session.values()].some(v=>v.includes(commonCode)||v.includes(issuedLv1Code)));
+});
+test('Lv.0 로그인 상태 + 공통코드 → 승급 발급 (회원 증명은 현재 세션)',async()=>{
+  const page=await openPage({start:'personal0',promoted:true});
+  await page.show();
+  await page.submit(commonCode);
+  assert.equal(page.local.getItem(key),lv1Issued);
+  assert.equal(page.local.getItem(memberKey),null);
+  assert.equal(page.badge.textContent,'Lv.1');
+  const issue=page.requests.find(r=>r.action==='issue_lv1');
+  assert.equal(issue.headers['X-Beagu-Member'],lv0Start);
+  assert.ok(page.requests.some(r=>r.action==='logout'&&r.token===lv0Start));
+});
+test('비회원 + 공통코드 → 새 Lv.1 개인코드 발급, 기기 자격 저장으로 재시도 동일 회원',async()=>{
+  const page=await openPage({start:'guest'});
+  await page.show();
+  await page.submit(commonCode);
+  assert.equal(page.local.getItem(key),lv1Issued);
+  assert.equal(page.badge.dataset.authKind,'personal');
+  assert.equal(page.badge.textContent,'Lv.1');
+  assert.equal(page.grants[0].authKind,'personal');
+  const issue=page.requests.find(r=>r.action==='issue_lv1');
+  assert.match(issue.headers['X-Beagu-Member'],/^[a-f0-9]{64}$/);
+  assert.equal(page.local.getItem('beagu-member-card-credential-v1'),issue.headers['X-Beagu-Member']);
+  assert.ok(page.requests.some(r=>r.action==='logout'&&r.token===sharedIssued));
+  assert.ok(![...page.local.values(),...page.session.values()].some(v=>v.includes(commonCode)||v.includes(issuedLv1Code)));
+});
+test('공통 Lv.1 세션 + 공통코드 재입력 + 기기 자격 없음 → 발급으로 개인 전환',async()=>{
+  const page=await openPage();
+  await page.show();
+  await page.submit(commonCode);
+  assert.equal(page.local.getItem(key),lv1Issued);
   assert.equal(page.badge.dataset.authKind,'personal');
   assert.equal(page.grants.length,1);
-  assert.equal(page.grants[0].level,0);
-  assert.ok(!page.requests.some(r=>r.action==='logout'&&r.token===credential));
+  assert.equal(page.grants[0].authKind,'personal');
 });
-test('개인코드 입력창에 공통코드 + 기기 개인 자격 없음 → 공통 입장 + 개인코드 발급 안내',async()=>{
-  const page=await openPage();
-  await page.show({personalOnly:true});
+test('발급 서버 불가 시 가짜 코드 없이 공통 입장과 안내로 물러섬',async()=>{
+  const page=await openPage({start:'guest',issueAvailable:false});
+  await page.show();
   await page.submit(commonCode);
   assert.equal(page.local.getItem(key),sharedIssued);
   assert.equal(page.badge.dataset.authKind,'shared');
-  assert.equal(page.grants.length,1);
-  assert.equal(page.grants[0].authKind,'shared');
   assert.equal(page.node('Overlay').hidden,false,'guide stays visible until dismissed');
-  assert.match(page.node('Message').textContent,/공통참여코드로 들어왔어요/);
-  assert.match(page.node('Message').textContent,/개인참여코드를 발급/);
+  assert.match(page.node('Message').textContent,/발급할 수 없어 공통참여코드로 들어왔어요/);
+  assert.match(page.node('Message').textContent,/개인참여코드가 있으면 이 창에 입력/);
   assert.ok(![...page.local.values(),...page.session.values()].some(v=>v.includes(commonCode)));
+});
+test('개인 Lv.1 + 공통코드 재입력 → 세션 유지, 개인코드 입력과 Lv.2 승급 안내',async()=>{
+  const page=await openPage({start:'personal1'});
+  await page.show();
+  await page.submit(commonCode);
+  assert.equal(page.local.getItem(key),lv1Start);
+  assert.equal(page.badge.dataset.authKind,'personal');
+  assert.equal(page.grants.length,0);
+  assert.equal(page.node('Overlay').hidden,false);
+  assert.match(page.node('Message').textContent,/개인참여코드를 입력해 주세요/);
+  assert.match(page.node('Message').textContent,/Lv\.2 승급/);
+  assert.ok(!page.requests.some(r=>r.action==='issue_lv1'));
+  assert.ok(page.requests.some(r=>r.action==='logout'&&r.token===sharedIssued));
+});
+test('개인 Lv.1 + Lv.2 미승급 개인코드 → 세션 유지, Lv.2 승급 안내',async()=>{
+  const page=await openPage({start:'personal1'});
+  await page.show();
+  await page.submit(fixtureCode);
+  assert.equal(page.local.getItem(key),lv1Start);
+  assert.equal(page.grants.length,0);
+  assert.equal(page.node('Overlay').hidden,false);
+  assert.match(page.node('Message').textContent,/아직 Lv\.2로 승급되지 않았어요/);
+  assert.match(page.node('Message').textContent,/챌린지/);
+  assert.ok(page.requests.some(r=>r.action==='logout'&&r.token===issued));
+});
+test('Lv.2 잠금에서 Lv.2 미승급 개인코드 → 승급 안내, 기존 인증 유지',async()=>{
+  const page=await openPage({start:'guest'});
+  await page.show({targetLevel:2});
+  await page.submit(fixtureCode);
+  assert.equal(page.local.getItem(key),null);
+  assert.equal(page.grants.length,0);
+  assert.match(page.node('Message').textContent,/아직 Lv\.2로 승급되지 않았어요/);
 });
 
 // Optional local PNG round trip. Use the shipped card generator with synthetic data.

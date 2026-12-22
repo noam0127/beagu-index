@@ -4,9 +4,11 @@ const {createHash}=require('node:crypto');
 
 // Stage 1 is an explicit server change. Keep the historical unrelated-server
 // prohibition and permit only these exact, isolation-tested candidate sources.
+// The handler hash includes the reviewed issue_lv1 action (common-code
+// Lv.1 issuance/promotion, migration 20261223010000_member_lv1_issue_v1).
 const sources=new Map([
  ['supabase/migrations/20261215100730_member_stage1_v1.sql','d5bafd94061d852d76443e50ba5aef5c117489e17cf980af50a617ba4240e939'],
- ['supabase/functions/_shared/member-stage1-handler.mjs','61924453b7b51dda6a3192680040f437452f4f2a588b78665bec77059f8cfa05'],
+ ['supabase/functions/_shared/member-stage1-handler.mjs','812fff7dd1438895313e45e22ef7db293c2968602fe2892e7a40231bc1771d07'],
  ['supabase/functions/beagu-member-v1/index.ts','9dbabc90d81014eb336db3d9771e2c0a66bb6de8ce9aacc6b75e9c149b091bbe'],
  ['supabase/functions/beagu-challenge-identity/index.ts','39b378eb68c8f0ceb7d1b9805706c8e6929a3e01e97e01cdd501f09e7f89bcf4']
 ]);
