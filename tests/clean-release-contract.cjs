@@ -51,3 +51,5 @@ if(require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDeta
 }
 // v2.01.27: school-qa.html 새 AI 구조화 의도 응답 렌더링 계약(VM DOM 스텁)
 require('./school-qa-render-v20127.cjs');
+// v2.01.36: school-qa.html answer_links 링크 칩 렌더링 계약(VM DOM 스텁)
+require('./school-qa-render-v20136.cjs');

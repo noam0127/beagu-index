@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.01.35",
-  "name": "길잡이가 있는 코트",
-  "summary": "길잡이가 있는 코트 · 가이드 12편 상단에 핵심 요약과 관련 기능 바로가기를 추가했습니다. 레벨 안내에서 개인참여코드와 학교 구독 조건을 확인하고 챌린지에서 내 회원증을 열 수 있습니다.",
-  "branch": "dev/muse-guide-v20133-20261222",
+  "version": "v2.01.36",
+  "name": "길잡이를 잇는 코트",
+  "summary": "길잡이를 잇는 코트 · 학교정보 Q&A(school-qa.html)가 AI가 쓴 답변에 붙은 검증된 내부 링크(answer_links)를 답변 아래 링크 칩으로 보여 줍니다. 통계·검색·학교 리포트처럼 같은 사이트의 .html 주소만 허용하고 외부 도메인·javascript:·data: 링크는 거르며, 이미 답변에 같은 링크가 있으면 중복으로 붙이지 않습니다. answer_links가 없는 기존 응답은 그대로입니다. 서버·DB 변경은 없습니다.",
+  "branch": "dev/qaschool-answer-links-v20136-20261222",
   "baseline": {
-    "version": "v2.01.34",
-    "sha": "09aefe31b357d8f990a4954a52ba0891b00ac13f"
+    "version": "v2.01.35",
+    "sha": "da5593017c576713c0db8280d7c7620e47f87ec0"
   },
-  "scope_type": "guide-navigation",
+  "scope_type": "school-qa-answer-links",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

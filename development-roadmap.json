@@ -7357,6 +7357,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 327,
+      "version": "v2.01.36",
+      "name": "길잡이를 잇는 코트",
+      "scope": "길잡이를 잇는 코트 · 학교정보 Q&A(school-qa.html)가 AI가 쓴 답변에 붙은 검증된 내부 링크(answer_links)를 답변 아래 링크 칩으로 보여 줍니다. 통계·검색·학교 리포트처럼 같은 사이트의 .html 주소만 허용하고 외부 도메인·javascript:·data: 링크는 거르며, 이미 답변에 같은 링크가 있으면 중복으로 붙이지 않습니다. answer_links가 없는 기존 응답은 그대로입니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "school-qa-answer-links",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/qaschool-answer-links-v20136-20261222",
+      "baseline_sha": "da5593017c576713c0db8280d7c7620e47f87ec0",
+      "dependencies": [
+        "v2.01.35"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
