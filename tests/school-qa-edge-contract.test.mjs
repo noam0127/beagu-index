@@ -397,7 +397,12 @@ test("학교 조회는 public.schools 공개 기본 컬럼만 읽고 운영·초
   assert.match(block, /sidoStandardFromName\(sidoName\)/);
   assert.match(block, /params\.set\("sido_standard", `eq\.\$\{sidoStandard\}`\)/);
   assert.match(block, /params\.set\("address", `ilike\.\*\$\{sigungu\}\*`\)/);
-  assert.match(block, /params\.set\("limit", "10"\)/);
+  assert.match(block, /params\.set\("order", "sido_standard\.asc,school_name\.asc,support_office\.asc,address\.asc"\)/);
+  assert.match(block, /params\.set\("limit", String\(SCHOOL_LOOKUP_ROW_LIMIT\)\)/);
+  assert.match(block, /return \{ kind: "multiple", schools: sorted\.slice\(0, MAX_CLARIFY_SCHOOLS\) \};/);
+  // 전국 동명 학교(예: 「남산초」 전국 14곳)를 정렬한 뒤 최대 10곳만 되묻는다
+  assert.match(src, /const MAX_CLARIFY_SCHOOLS = 10;/);
+  assert.match(src, /const SCHOOL_LOOKUP_ROW_LIMIT = 30;/);
   assert.match(block, /serviceGetChecked<SchoolPublicRow\[]>\(`schools\?\$\{params\.toString\(\)\}`\)/);
   assert.match(block, /if \(!isValidSchoolQuery\(schoolQuery\)\) return \{ kind: "none" \};/);
   // 공개 기본정보 외의 컬럼(응답·개인정보)은 select에 넣지 않는다
@@ -452,12 +457,17 @@ test("학교 이름을 못 찾거나 여럿이면 clarify로 되묻고, 지역�
   const hAt = src.indexOf("async function answerSchoolQuery(");
   const block = src.slice(hAt);
   assert.match(block, /해당 이름의 초등학교를 찾지 못했습니다\. 학교 전체 이름을 확인해 주세요\./);
-  assert.match(block, /"같은 이름의 학교가 여러 곳입니다\. 지역명을 함께 적어 다시 물어봐 주세요: " \+ list/);
-  assert.match(block, /schoolClarify\(/);
+  // 동명 학교 되묻기 문구·선택지는 공용 헬퍼가 만든다(시도가 좁혀지면 지역을 앞에 둔다).
+  assert.match(block, /const \{ message, options \} = multipleSchoolClarify\(lookup\.schools, query\.sido\);/);
+  assert.match(block, /schoolClarify\(input, message, options\)/);
   const clarifyFn = src.slice(src.indexOf("function schoolClarify("), src.indexOf("async function answerSchoolQuery("));
   assert.match(clarifyFn, /status: "clarify",\s*\n\s*message,\s*\n\s*clarify_question: message,/);
-  assert.match(block, /sigunguFromAddress\(s\.address\)/);
-  assert.match(src, /return \{ kind: "multiple", schools: rows\.slice\(0, 5\) \};/);
+  const helperFn = src.slice(src.indexOf("function multipleSchoolClarify("), src.indexOf("async function findSchools("));
+  assert.match(helperFn, /같은 이름의 학교가 여러 곳입니다\. 지역명을 함께 적어 다시 물어봐 주세요: \$\{list\}/);
+  assert.match(helperFn, /buildSchoolClarifyOptions\(schools\)/);
+  assert.match(src, /sigunguFromAddress\(s\.address\)/);
+  // 선택지가 서로 같아지면 지원청·주소·코드를 덧붙인다
+  assert.match(src, /function buildSchoolClarifyOptions\(schools: SchoolPublicRow\[\]\): string\[\]/);
   assert.match(block, /outcome: "clarify"/);
   assert.match(block, /outcome: "school_lookup_unavailable"/);
 });

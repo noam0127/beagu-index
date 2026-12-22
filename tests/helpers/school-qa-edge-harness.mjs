@@ -31,6 +31,8 @@ const state = {
   answerTexts: new Map(),
   aiStatus: 200,
   answerTextStatus: 200,
+  // 안내 문장(assistant_reply) 모의 출력. null이면 기본 정상 문장, 문자열이면 그대로 돌려준다.
+  assistantReply: null,
   assistantPrompts: [],
   answerPrompts: [],
   calls: [],
@@ -161,7 +163,8 @@ async function mockFetch(url, init = {}) {
     // 안내 문장(assistant_reply) 요청은 카탈로그·허용 연도 목록을 담는다 — 고정 대체 문장을 돌려준다.
     if (userPayload && Array.isArray(userPayload.allowedYears)) {
       state.assistantPrompts.push(userPayload.question);
-      return jsonResponse({ candidates: [{ content: { parts: [{ text: "질문을 정확히 이해하지 못했어요. 지역과 궁금한 항목을 나눠 다시 적어 주세요." }] }, finishReason: "STOP" }] });
+      const reply = state.assistantReply ?? "질문을 정확히 이해하지 못했어요. 지역과 궁금한 항목을 나눠 다시 적어 주세요.";
+      return jsonResponse({ candidates: [{ content: { parts: [{ text: reply }] }, finishReason: "STOP" }] });
     }
     // 답변 문장 생성(answer text) 요청은 서버 템플릿(server_message)·검증 사실·링크 후보를 담는다.
     // 기본은 "{}" — 게이트가 거절해 기존 템플릿 message가 그대로 나간다(기존 시험 불변).
@@ -206,7 +209,9 @@ async function mockFetch(url, init = {}) {
       (!sido || s.sido_standard === sido) &&
       (!sigungu || String(s.address).includes(sigungu))
     );
-    return jsonResponse(rows.slice(0, 10).map((s) => ({
+    const limitParam = Number(q.searchParams.get("limit") || 10);
+    const limit = Number.isFinite(limitParam) && limitParam > 0 ? limitParam : 10;
+    return jsonResponse(rows.slice(0, limit).map((s) => ({
       school_id: s.school_id,
       school_name: s.school_name,
       sido_standard: s.sido_standard,
@@ -319,6 +324,7 @@ export function resetEdgeHarness() {
   state.answerTexts.clear();
   state.aiStatus = 200;
   state.answerTextStatus = 200;
+  state.assistantReply = null;
   state.assistantPrompts = [];
   state.answerPrompts = [];
   state.calls = [];
@@ -344,6 +350,10 @@ export function setAnswerText(question, text) {
 // 답변 문장 생성 요청만 실패시키는 제공자 장애 상태 코드(예: 503).
 export function setAnswerTextStatus(status) {
   state.answerTextStatus = status;
+}
+// 안내 문장(assistant_reply) 모의 출력을 지정한다(예: "안녕하세요").
+export function setAssistantReply(text) {
+  state.assistantReply = text;
 }
 // 질문 해석(plan) 요청을 실패시키는 제공자 장애 상태 코드(예: 503).
 export function setAiStatus(status) {

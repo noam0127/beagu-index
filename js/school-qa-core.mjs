@@ -360,10 +360,16 @@ export const SCHOOL_INFO_KEYWORDS = Object.freeze([
 
 // 학교 이름 말고는 묻는 것이 없을 때("해강초", "해강초에") 기본정보 질문으로 보고,
 // 키워드가 하나라도 있으면 기본정보 질문으로 본다.
-function hasSchoolInfoIntent(haystack, schoolQuery) {
+// removableTokens: 질문에 함께 적은 시도 이름·별칭과 시군구 토큰(예: 「강원 남산초등학교」의
+// 「강원」, 「강원 춘천시 남산초등학교」의 「춘천시」). 학교를 특정하는 지역 표시이므로 남은
+// 문자열에서 함께 지운다(긴 이름부터 지워 「강원특별자치도」가 「특별자치도」로 남지 않게 한다).
+function hasSchoolInfoIntent(haystack, schoolQuery, removableTokens = []) {
   if (SCHOOL_INFO_KEYWORDS.some((k) => haystack.includes(normalizeText(k)))) return true;
-  const remainder = haystack
-    .replace(normalizeText(schoolQuery), "")
+  let remainder = haystack.replace(normalizeText(schoolQuery), "");
+  const tokens = [...new Set(removableTokens.map((t) => normalizeText(t)).filter(Boolean))]
+    .sort((a, b) => b.length - a.length);
+  for (const token of tokens) remainder = remainder.split(token).join("");
+  remainder = remainder
     .replace(/(에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|좀|요)/gu, "")
     .replace(/[\s,.?!·~]/gu, "");
   return remainder === "";
@@ -428,16 +434,24 @@ export function matchRuleQuery(text, options = {}) {
 
     // 시군구는 시도가 함께 있을 때만 보수적으로 잡는다("부산 해운대구 송정초").
     let schoolSigungu = null;
+    const schoolRegionTokens = [];
     if (sido) {
+      schoolRegionTokens.push(...[sido.name, ...(sido.aliases ?? [])]
+        .filter((n) => containsRegionName(haystack, n)));
       const sigunguList = sido.sigungu ?? [];
       if (sigunguList.length > 0) {
         const hits = sigunguList.filter((sg) =>
           [sg.name, ...(sg.aliases ?? [])].some((n) => containsRegionName(haystack, n)),
         );
         if (hits.length > 1) return { ok: false, reason: "sigungu_ambiguous" };
-        if (hits.length === 1) schoolSigungu = hits[0].name;
+        if (hits.length === 1) {
+          schoolSigungu = hits[0].name;
+          schoolRegionTokens.push(...[hits[0].name, ...(hits[0].aliases ?? [])]
+            .filter((n) => containsRegionName(haystack, n)));
+        }
       } else {
         schoolSigungu = detectSigunguToken(raw, sido);
+        if (schoolSigungu) schoolRegionTokens.push(schoolSigungu);
       }
     }
 
@@ -470,7 +484,7 @@ export function matchRuleQuery(text, options = {}) {
       };
     }
 
-    if (hasSchoolInfoIntent(haystack, school.schoolQuery)) {
+    if (hasSchoolInfoIntent(haystack, school.schoolQuery, schoolRegionTokens)) {
       return {
         ok: true,
         source: "rule",
@@ -1628,6 +1642,11 @@ export function matchFullCatalogQuery(text, options = {}) {
   const qMatch = matchFullCatalogQuestions(hay, catalog);
 
   let sigungu = null;
+  // 질문에 실제로 적힌 시도 이름·별칭과 시군구 토큰 — 「강원 남산초등학교」처럼
+  // 시도·시군구만 덧붙인 학교 질문을 기본정보(school_info)로 판정할 때 지운다.
+  const regionTokens = sido
+    ? [sido.name, ...(sido.aliases ?? [])].filter((n) => containsRegionName(hay, n))
+    : [];
   if (sido) {
     const list = sido.sigungu ?? [];
     if (list.length > 0) {
@@ -1635,9 +1654,14 @@ export function matchFullCatalogQuery(text, options = {}) {
         [sg.name, ...(sg.aliases ?? [])].some((n) => containsRegionName(hay, n))
       );
       if (hits.length > 1) return { ok: false, reason: "sigungu_ambiguous" };
-      if (hits.length === 1) sigungu = hits[0].name;
+      if (hits.length === 1) {
+        sigungu = hits[0].name;
+        regionTokens.push(...[hits[0].name, ...(hits[0].aliases ?? [])]
+          .filter((n) => containsRegionName(hay, n)));
+      }
     } else {
       sigungu = detectSigunguToken(raw, sido);
+      if (sigungu) regionTokens.push(sigungu);
     }
   }
 
@@ -1680,7 +1704,7 @@ export function matchFullCatalogQuery(text, options = {}) {
         },
       };
     }
-    if (hasSchoolInfoIntent(hay, school.schoolQuery)) {
+    if (hasSchoolInfoIntent(hay, school.schoolQuery, regionTokens)) {
       return {
         ok: true,
         source: "rule",
