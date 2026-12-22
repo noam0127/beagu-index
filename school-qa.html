@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfbfd">
-<title>배구지수 학교정보 Q&amp;A</title>
+<title>볼리 — 배구지수 AI</title>
 <!--
   배구지수 자연어 학교정보 Q&A — 프론트 (v2.01.18 후보: Pickle형 채팅 UI · 지역 학교 명부 · 전 채팅 보기)
 
@@ -22,7 +22,7 @@
     읽는다(admin-updates.html과 같은 supabaseClient). 함께 참여코드 레벨
     세션(beagu-level-session-v1 / beagu-member-login-session-v2)이 있으면
     X-Beagu-Session 헤더로 보낸다. apikey는 공개(publishable) 키다.
-  - 홈 피드/메뉴 진입점은 index.html의 기본채팅 beta 카드다.
+  - 홈 피드/메뉴 진입점은 index.html의 볼리 카드다.
   - 개별 학교 답변(v2.01.16): intent school_info(위치·주소·교육지원청·
     기본정보, 전 레벨)는 바로 답하고 학교 상세 링크를, intent school_item
     (개별 학교 설문 문항, Lv.1+)은 대표값 또는 없음 안내와 학교 상세 링크를
@@ -224,17 +224,82 @@
     margin: 8px auto 0; max-width: 430px;
     font-size: 14px; color: var(--muted); line-height: 1.6;
   }
-  .examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0 4px; }
+  /* 재방문 진입 — 지난 대화 이어가기 (시작 화면에서 가장 먼저 눈에 띄게) */
+  .resume-card {
+    width: min(520px, 100%); margin: 18px 0 0; padding: 13px 14px 13px 16px;
+    display: flex; align-items: center; gap: 12px; text-align: left;
+    background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
+    border: 1px solid rgba(37, 99, 235, .22); border-radius: 18px;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, .1);
+    animation: rise .3s ease-out both;
+  }
+  .resume-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .resume-text strong { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .resume-text span { font-size: 12.5px; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+  .resume-button {
+    flex: none; border: 0; border-radius: 999px; padding: 10px 16px;
+    background: #111827; color: #fff; font: inherit; font-size: 13.5px; font-weight: 700;
+    cursor: pointer; box-shadow: 0 4px 14px rgba(17, 24, 39, .25);
+    transition: transform .12s ease, background .12s ease;
+  }
+  .resume-button:hover { background: #1f2937; }
+  .resume-button:active { transform: scale(.96); }
+  /* 오늘의 한 줄 — 날짜 기반 결정적 질문 카드 (서버 데이터 아님, 아래 JS 주석 참조) */
+  .today-card {
+    width: min(520px, 100%); margin: 12px 0 0; padding: 14px 16px 12px;
+    text-align: left; background: rgba(255, 255, 255, .92);
+    border: 1px solid rgba(15, 23, 42, .08); border-radius: 18px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .06);
+    animation: rise .3s .06s ease-out both;
+  }
+  .today-head { display: flex; align-items: center; gap: 8px; }
+  .today-badge {
+    font-size: 11px; font-weight: 800; letter-spacing: .02em; color: #92400e;
+    background: #fef3c7; border-radius: 999px; padding: 2px 9px;
+  }
+  .today-date { font-size: 11.5px; color: var(--soft); font-weight: 600; }
+  .today-line { margin: 8px 0 0; font-size: 16px; font-weight: 750; line-height: 1.5; letter-spacing: -.01em; word-break: keep-all; }
+  .today-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .today-ask {
+    border: 1px solid rgba(37, 99, 235, .35); border-radius: 999px; padding: 7px 13px;
+    background: rgba(37, 99, 235, .07); color: var(--blue);
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: transform .12s ease, background .12s ease;
+  }
+  .today-ask:hover { background: rgba(37, 99, 235, .14); }
+  .today-ask:active { transform: scale(.97); }
+  .today-note { font-size: 11px; color: var(--soft); line-height: 1.45; }
+  .examples-label { margin: 20px 0 0; font-size: 12px; font-weight: 700; color: var(--soft); letter-spacing: .02em; }
+  .examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0 4px; max-width: 560px; }
   .examples button {
+    display: inline-flex; align-items: center; gap: 7px;
     border: 1px solid rgba(15, 23, 42, .09);
     background: rgba(255, 255, 255, .88);
-    color: var(--ink); border-radius: 999px; padding: 9px 14px;
-    cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 500; line-height: 1.35;
+    color: var(--ink); border-radius: 999px; padding: 8px 13px 8px 9px;
+    cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 550; line-height: 1.35;
     box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
-    transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    transition: transform .12s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease;
+    animation: rise .3s ease-out both;
   }
-  .examples button:hover { background: #fff; border-color: rgba(37, 99, 235, .28); }
+  .examples button:nth-child(2) { animation-delay: .04s; }
+  .examples button:nth-child(3) { animation-delay: .08s; }
+  .examples button:nth-child(4) { animation-delay: .12s; }
+  .examples button:nth-child(5) { animation-delay: .16s; }
+  .examples button:nth-child(6) { animation-delay: .2s; }
+  .examples button:nth-child(7) { animation-delay: .24s; }
+  .examples button:nth-child(8) { animation-delay: .28s; }
+  .examples button:hover { background: #fff; border-color: rgba(37, 99, 235, .3); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 23, 42, .09); }
   .examples button:active { transform: scale(.97); }
+  .chip-kind {
+    flex: none; font-size: 10.5px; font-weight: 800; line-height: 1.5;
+    border-radius: 999px; padding: 1px 7px; color: #374151; background: rgba(107, 114, 128, .13);
+  }
+  .examples button[data-kind="daily"] .chip-kind { color: #9d174d; background: rgba(244, 114, 182, .16); }
+  .examples button[data-kind="school"] .chip-kind { color: #1d4ed8; background: rgba(37, 99, 235, .11); }
+  .examples button[data-kind="region"] .chip-kind { color: #047857; background: rgba(5, 150, 105, .13); }
+  .examples button[data-kind="value"] .chip-kind { color: #6d28d9; background: rgba(139, 92, 246, .14); }
+  .examples button[data-kind="joke"] { border-color: rgba(217, 119, 6, .35); background: #fffbeb; }
+  .examples button[data-kind="joke"] .chip-kind { color: #92400e; background: #fde68a; }
   .chat.has-messages .welcome { display: none; }
 
   /* 메시지 목록 */
@@ -252,8 +317,20 @@
     border-radius: 22px; border-bottom-right-radius: 8px;
   }
   .msg.bot { align-self: stretch; max-width: 100%; padding: 2px; color: var(--ink); }
-  .msg.bot.pending { color: var(--muted); animation: pulse 1.2s ease-in-out infinite; }
-  @keyframes pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+  .msg.bot.pending { color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .pending-stage { transition: opacity .25s ease; }
+  .pending-stage.is-swapping { opacity: 0; }
+  .pending-dots { display: inline-flex; gap: 4px; flex: none; }
+  .pending-dots i {
+    width: 6px; height: 6px; border-radius: 999px; background: #93c5fd; display: block;
+    animation: pending-dot 1.05s ease-in-out infinite;
+  }
+  .pending-dots i:nth-child(2) { animation-delay: .16s; }
+  .pending-dots i:nth-child(3) { animation-delay: .32s; }
+  @keyframes pending-dot {
+    0%, 100% { transform: translateY(0); opacity: .45; }
+    40% { transform: translateY(-4px); opacity: 1; }
+  }
   .msg .denominator {
     display: block; margin-top: 6px;
     font-size: 12.5px; color: var(--muted); line-height: 1.5;
@@ -269,6 +346,18 @@
   /* 지역 초등학교 명부(region_schools) */
   .msg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .msg.bot .msg-links a.service-link { margin-top: 0; }
+  /* 후속질문 칩 — 보고서·비교·변화로 이어지는 질문 버튼 */
+  .msg.bot button.follow-up-chip {
+    display: inline-flex; align-items: center; padding: 6px 12px;
+    border: 1px solid rgba(37, 99, 235, .35); border-radius: 999px;
+    font-size: 13px; font-weight: 700; color: var(--blue);
+    background: transparent; cursor: pointer; font-family: inherit;
+  }
+  .msg.bot button.follow-up-chip:hover { background: rgba(37, 99, 235, .12); }
+  .msg .follow-up-notice {
+    display: block; margin-top: 8px;
+    font-size: 12.5px; color: var(--muted); line-height: 1.5;
+  }
   .region-count-badge {
     display: inline-flex; align-items: center; gap: 5px;
     margin-top: 8px; padding: 4px 11px; border-radius: 999px;
@@ -617,6 +706,67 @@
   }
   .history-delete:hover { background: rgba(220, 38, 38, .08); color: #dc2626; }
 
+
+  /* ---------- 볼리 마스코트 헤더 (가운데 상단 응대) ---------- */
+  .bolly-center { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .bolly-avatar {
+    width: 76px; height: 76px; border-radius: 50%; padding: 0; cursor: pointer;
+    background: #fdf6e0; border: 3px solid #fff; font: inherit;
+    box-shadow: 0 6px 20px rgba(15,23,42,.13);
+    display: grid; place-items: center; overflow: hidden;
+    transform-origin: 50% 88%;
+    animation: bolly-idle 3.4s ease-in-out infinite;
+    transition: box-shadow .15s ease;
+  }
+  .bolly-avatar:hover { box-shadow: 0 8px 24px rgba(15,23,42,.18); }
+  .bolly-avatar:active { animation: none; transform: scale(.94); }
+  @keyframes bolly-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+  .bolly-avatar svg { width: 70px; height: 70px; }
+  .bolly-namepill {
+    margin-top: -15px; z-index: 1;
+    background: rgba(255,255,255,.92); border: 1px solid rgba(15,23,42,.08);
+    border-radius: 999px; padding: 3px 18px;
+    font-size: 15px; font-weight: 800; letter-spacing: -.01em;
+    box-shadow: 0 3px 12px rgba(15,23,42,.08);
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .bolly-role { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+  /* 생각 중: 공이 통통 튀듯 눌렸다 오르는 움직임 */
+  .topbar.bolly-thinking .bolly-avatar { animation: bolly-bounce .72s ease-in-out infinite; }
+  @keyframes bolly-bounce {
+    0%, 100% { transform: translateY(0) scale(1.04, .94); }
+    35% { transform: translateY(-7px) scale(.98, 1.03) rotate(-2deg); }
+    65% { transform: translateY(-2px) scale(1, 1) rotate(2deg); }
+  }
+  /* 웃을 때: 짧게 좌우로 흔들리며 한 번 통 튄다 */
+  .topbar.bolly-laughing .bolly-avatar { animation: bolly-laugh .46s ease-in-out 3; }
+  @keyframes bolly-laugh {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    30% { transform: translateY(-4px) rotate(-4deg); }
+    65% { transform: translateY(-1px) rotate(4deg); }
+  }
+  /* 생각 구름 방울이 차례로 떠오른다 (use로 복제된 원본에도 적용) */
+  .think-bubble { transform-box: fill-box; transform-origin: center; animation: think-bubble 1.4s ease-in-out infinite; }
+  .think-bubble.b2 { animation-delay: .35s; }
+  @keyframes think-bubble { 0%, 100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.12); } }
+  /* 대화 내역이 열려 있으면 상단 버튼에 점 표시 — 재방문 진입을 알아채기 쉽게 */
+  #history-toggle { position: relative; }
+  #history-toggle[data-locked="false"]::after {
+    content: ""; position: absolute; top: 7px; right: 7px;
+    width: 8px; height: 8px; border-radius: 999px;
+    background: #059669; border: 2px solid #fff;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bolly-avatar,
+    .topbar.bolly-thinking .bolly-avatar,
+    .topbar.bolly-laughing .bolly-avatar,
+    .think-bubble,
+    .msg, .resume-card, .today-card, .examples button,
+    .pending-dots i, .level-menu, .privacy-sheet { animation: none !important; }
+    .examples button:hover { transform: none; }
+    .pending-stage, .gauge-needle, .examples button,
+    .resume-button, .today-ask { transition: none; }
+  }
   @media (min-width: 721px) {
     .topbar { padding-left: 24px; padding-right: 24px; }
     .dock { padding-left: 24px; padding-right: 24px; }
@@ -628,8 +778,43 @@
 <body>
 
 <main class="app">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="bolly-body" cx="38%" cy="30%" r="80%">
+  <stop offset="0%" stop-color="#fffaf0"/><stop offset="55%" stop-color="#f7ecd9"/><stop offset="100%" stop-color="#ecdcc0"/>
+</radialGradient>
+<clipPath id="bolly-clip"><circle cx="60" cy="60" r="52"/></clipPath>
+<g id="bolly-ball">
+  <ellipse cx="60" cy="112" rx="34" ry="5" fill="#2f3a4a" opacity=".10"/>
+  <circle cx="60" cy="60" r="52" fill="url(#bolly-body)"/>
+  <g clip-path="url(#bolly-clip)" fill="none" stroke="#d9c8a6" stroke-width="2.4" stroke-linecap="round" opacity=".55">
+    <path d="M8 34 Q46 54 42 114"/><path d="M44 6 Q64 32 106 28"/>
+    <path d="M58 32 Q78 56 112 64"/><path d="M72 60 Q76 88 60 114"/>
+  </g>
+  <ellipse cx="40" cy="34" rx="17" ry="10" fill="#fff" opacity=".55" transform="rotate(-24 40 34)"/>
+  <circle cx="60" cy="60" r="52" fill="none" stroke="#e3d3b4" stroke-width="2"/>
+</g>
+<g id="face-hello">
+  <circle cx="47" cy="59" r="3.4" fill="#4a3f30"/><circle cx="73" cy="59" r="3.4" fill="#4a3f30"/>
+  <circle cx="48.2" cy="57.8" r="1.1" fill="#fff"/><circle cx="74.2" cy="57.8" r="1.1" fill="#fff"/>
+  <path d="M55 70 Q60 74.5 65 70" fill="none" stroke="#4a3f30" stroke-width="2.8" stroke-linecap="round"/>
+  <ellipse cx="37" cy="68" rx="6" ry="4" fill="#f4b8c4" opacity=".8"/><ellipse cx="83" cy="68" rx="6" ry="4" fill="#f4b8c4" opacity=".8"/>
+</g>
+<g id="face-think">
+  <circle cx="47" cy="57" r="3.4" fill="#4a3f30"/><circle cx="73" cy="57" r="3.4" fill="#4a3f30"/>
+  <circle cx="48.2" cy="55.8" r="1.1" fill="#fff"/><circle cx="74.2" cy="55.8" r="1.1" fill="#fff"/>
+  <circle cx="60" cy="72" r="2.6" fill="none" stroke="#4a3f30" stroke-width="2.4"/>
+  <ellipse cx="37" cy="66" rx="6" ry="4" fill="#f4b8c4" opacity=".65"/><ellipse cx="83" cy="66" rx="6" ry="4" fill="#f4b8c4" opacity=".65"/>
+  <circle class="think-bubble" cx="93" cy="30" r="2.6" fill="#b9d8cd"/><circle class="think-bubble b2" cx="101" cy="21" r="3.8" fill="#b9d8cd"/>
+</g>
+<g id="face-laugh">
+  <path d="M41 61 Q47 54 53 61" fill="none" stroke="#4a3f30" stroke-width="3" stroke-linecap="round"/>
+  <path d="M67 61 Q73 54 79 61" fill="none" stroke="#4a3f30" stroke-width="3" stroke-linecap="round"/>
+  <path d="M53 69 Q60 78 67 69 Q60 73 53 69Z" fill="#4a3f30"/>
+  <ellipse cx="36" cy="67" rx="6.4" ry="4.2" fill="#f4b8c4" opacity=".9"/><ellipse cx="84" cy="67" rx="6.4" ry="4.2" fill="#f4b8c4" opacity=".9"/>
+</g>
+</defs></svg>
 
-  <!-- 반투명 유리 상단바: ← 홈 · 제목/레벨 칩 · 안내 시트 -->
+  <!-- 볼리 헤더: ← 홈 · 대화 내역 · 가운데 볼리 마스코트/이름 알약 · 안내 시트 -->
   <header class="topbar">
     <div class="topbar-inner">
       <a class="glass-icon" href="/" aria-label="배구지수 홈으로 돌아가기" title="홈으로">←</a>
@@ -646,10 +831,12 @@
           <path d="M4 7h16M4 12h16M4 17h10"/>
         </svg>
       </button>
-      <div class="title-pill">
-        <span class="title-dot" aria-hidden="true"></span>
-        <span class="title-text">학교정보 Q&amp;A</span>
-        <span id="user-level-chip" class="level-chip" title="서버가 확인한 내 회원 레벨">Lv.0</span>
+      <div class="bolly-center">
+        <button type="button" class="bolly-avatar" id="bolly-avatar" aria-label="볼리에게 인사하기" title="볼리를 눌러보세요"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#bolly-ball"/><use id="bolly-face" href="#face-hello"/></svg></button>
+        <div class="bolly-namepill">볼리
+          <span id="user-level-chip" class="level-chip" title="서버가 확인한 내 회원 레벨">Lv.0</span>
+        </div>
+        <div class="bolly-role">배구지수 AI</div>
       </div>
       <button type="button" class="glass-pill" id="privacy-toggle"
         aria-expanded="false" aria-controls="question-privacy-note">안내</button>
@@ -658,7 +845,7 @@
 
   <section id="locked-view" aria-live="polite">
     <div class="lock-icon" aria-hidden="true">🔒</div>
-    <h1>학교정보 Q&amp;A</h1>
+    <h1>볼리</h1>
     <p id="locked-message">로그인 상태를 확인하는 중입니다…</p>
   </section>
 
@@ -668,20 +855,47 @@
 
         <!-- 시작 화면: 인사 + 예시 질문 칩 -->
         <div class="welcome" id="welcome">
-          <div class="welcome-mark" aria-hidden="true">🏫</div>
-          <h1 class="welcome-title">학교정보 Q&amp;A</h1>
+          
+          <h1 class="welcome-title">안녕하세요, 볼리예요</h1>
           <p class="welcome-sub">
-            지역·연도·문항을 넣어 물어보세요. 답변의 숫자는 공개 집계에서
-            서버가 계산한 값이며, AI는 질문을 해석하는 데 쓰입니다.
+            학교나 지역이 궁금하면 바로 물어봐 주세요.
+            조사결과와 수치는 정확히, 예상은 예상이라고 밝혀서 답할게요.
           </p>
           <p class="login-hint hidden" id="login-hint">대화를 저장하려면 개인참여코드로 인증해 주세요.</p>
+
+          <!-- 재방문 진입: 문구·표시는 setHistoryAccess가 서버 확인 결과에 맞춰 바꾼다 -->
+          <div class="resume-card hidden" id="resume-card">
+            <div class="resume-text">
+              <strong id="resume-title">지난 대화 이어가기</strong>
+              <span id="resume-sub">저장된 대화를 열어 이어서 물어볼 수 있어요.</span>
+            </div>
+            <button type="button" class="resume-button" id="resume-button">열기 →</button>
+          </div>
+
+          <!-- 오늘의 한 줄: 날짜로 정해지는 질문 카드. 학교·지역 수치나 특정 학교를
+               클라이언트가 만들지 않는다(서버 필요분은 아래 JS 주석 참조). -->
+          <div class="today-card" id="today-card">
+            <div class="today-head">
+              <span class="today-badge">오늘의 한 줄</span>
+              <span class="today-date" id="today-date"></span>
+            </div>
+            <p class="today-line" id="today-line"></p>
+            <div class="today-foot">
+              <button type="button" class="today-ask" id="today-ask">이 질문으로 시작하기 →</button>
+              <span class="today-note">날짜마다 바뀌는 질문이에요 · 누르면 질문 1회가 사용돼요</span>
+            </div>
+          </div>
+
+          <p class="examples-label">이렇게 물어봐도 좋아요</p>
           <div class="examples" id="examples">
-            <button type="button">2025년 부산 토요근무 비율 알려줘</button>
-            <button type="button">부산 해강초 어디 있어?</button>
-            <button type="button">강원도의 학교들</button>
-            <button type="button">제주 한라초에 친목회가 있어?</button>
-            <button type="button">2025년 서울 수업시수 비율 알려줘</button>
-            <button type="button">배구지수 레벨은 어떻게 올려?</button>
+            <button type="button" data-kind="daily" data-question="볼리야, 오늘 좀 피곤해. 응원 한마디 해줘"><span class="chip-kind">일상</span>오늘 좀 피곤해, 응원해줘</button>
+            <button type="button" data-kind="school" data-question="부산 거제초는 어떤 학교야?"><span class="chip-kind">학교</span>부산 거제초는 어떤 학교야?</button>
+            <button type="button" data-kind="region" data-question="부산 초등학교에서는 조퇴할 때 누구에게 말하는 편이야?"><span class="chip-kind">지역</span>부산에선 조퇴할 때 누구에게 말해?</button>
+            <button type="button" data-kind="value" data-question="좋은 학교란 선생님에게 어떤 학교일까?"><span class="chip-kind">가치관</span>좋은 학교란 어떤 학교일까?</button>
+            <button type="button" data-kind="region" data-question="강원과 부산은 교직문화가 어떻게 다른지 알려줘"><span class="chip-kind">지역</span>강원과 부산, 교직문화가 어떻게 달라?</button>
+            <button type="button" data-kind="school" data-question="전보 가기 전에 학교에 뭘 먼저 확인하면 좋을까?"><span class="chip-kind">학교</span>전보 전에 뭘 먼저 확인하면 좋을까?</button>
+            <button type="button" data-kind="value" data-question="배구점수가 높으면 어떤 성향이라고 볼 수 있어?"><span class="chip-kind">가치관</span>배구점수가 높으면 어떤 성향이야?</button>
+            <button type="button" data-kind="joke" data-question="볼리야, 농담해줘"><span class="chip-kind">농담</span>볼리야, 농담해줘</button>
           </div>
         </div>
 
@@ -691,7 +905,7 @@
         <div id="limit-view" class="limit-card hidden">
           <h2>오늘 질문 한도를 모두 사용했습니다</h2>
           <p>
-            이 Q&amp;A는 무료 웹 서비스의 한계 안에서 운영되어, 계정별
+            볼리는 무료 웹 서비스의 한계 안에서 운영되어, 계정별
             하루 질문 횟수에 제한이 있습니다. 한도는 한국 시간 자정에
             초기화됩니다. 그전까지는 아래 검색과 통계에서 공개 자료를
             직접 확인해 주세요.
@@ -713,7 +927,7 @@
         <form class="composer" id="composer">
           <label class="hidden" for="question">질문 입력</label>
           <textarea id="question" maxlength="500" rows="1" enterkeyhint="send" autocomplete="off"
-            placeholder="예: 2025년 부산 토요근무 비율 알려줘"></textarea>
+            placeholder="부산 거제초는 어떤 학교야?"></textarea>
           <div class="composer-row">
             <div class="level-picker" id="level-picker">
               <button type="button" id="ai-level-button" class="gauge-button" data-level="smart"
@@ -724,7 +938,7 @@
                   <line class="gauge-needle" x1="12" y1="12.4" x2="12" y2="6.6"/>
                   <circle class="gauge-hub" cx="12" cy="12.4" r="1.6"/>
                 </svg>
-                <span id="ai-level-button-label" class="gauge-label">자세한 답변</span>
+                <span id="ai-level-button-label" class="gauge-label">자세히</span>
               </button>
               <div id="ai-level-menu" class="level-menu hidden" role="listbox" aria-label="AI 수준"></div>
             </div>
@@ -923,6 +1137,13 @@ const historyNew = document.getElementById("history-new");
 const historyClose = document.getElementById("history-close");
 const historyMe = document.getElementById("history-me");
 const loginHint = document.getElementById("login-hint");
+const resumeCard = document.getElementById("resume-card");
+const resumeTitle = document.getElementById("resume-title");
+const resumeSub = document.getElementById("resume-sub");
+const resumeButton = document.getElementById("resume-button");
+const todayDateEl = document.getElementById("today-date");
+const todayLineEl = document.getElementById("today-line");
+const todayAskButton = document.getElementById("today-ask");
 const historyGate = document.getElementById("history-gate");
 const gateCopy = document.getElementById("history-gate-copy");
 const historyAuth = document.getElementById("history-auth");
@@ -1169,8 +1390,12 @@ function renderRemaining(data) {
   }
   const limit = typeof data.limit === "number" ? data.limit : null;
   remainingBadge.textContent = limit !== null
+    ? `오늘 ${data.remaining}/${limit}`
+    : `오늘 남은 질문 ${data.remaining}회`;
+  remainingBadge.title = limit !== null
     ? `오늘 남은 질문 ${data.remaining}회 / ${limit}회 · 자정 KST 초기화`
     : `오늘 남은 질문 ${data.remaining}회 · 자정 KST 초기화`;
+  remainingBadge.setAttribute("aria-label", remainingBadge.title);
 }
 
 function setComposerEnabled(enabled) {
@@ -1384,7 +1609,7 @@ function answerLinkKey(href) {
   try {
     const parsed = new URL(href.trim(), ANSWER_LINK_ORIGIN + "/");
     if (parsed.origin !== ANSWER_LINK_ORIGIN) return null;
-    return parsed.origin + parsed.pathname + parsed.search;
+    return parsed.origin + parsed.pathname + parsed.search + parsed.hash;
   } catch (_) {
     return null;
   }
@@ -1677,7 +1902,63 @@ function rememberPlanContext(data) {
     ? data.plan_context : null;
 }
 
-function renderAssistantPayload(data) {
+/* 신분 한계 안내 표시 기록 — 신분당 세션 1회만 보여 준다.
+ * 서버도 identity_notice_shown_kind를 받아 같은 신분 안내를 생략하지만,
+ * 표시 여부의 최종 보장은 여기서 한다(sessionStorage + 메모리 폴백).
+ * 신분이 바뀌면(예: 비회원→공통참여코드) 새 신분 안내를 한 번 더 보여 준다. */
+const IDENTITY_NOTICE_SHOWN_KEY = "beagu-qa-identity-notice-shown-v1";
+let identityNoticeShownKindMemory = null;
+function identityNoticeShownKind() {
+  if (identityNoticeShownKindMemory) return identityNoticeShownKindMemory;
+  try {
+    return sessionStorage.getItem(IDENTITY_NOTICE_SHOWN_KEY) || null;
+  } catch (_) {
+    return null;
+  }
+}
+function markIdentityNoticeShown(kind) {
+  if (typeof kind !== "string" || !kind) return;
+  identityNoticeShownKindMemory = kind;
+  try { sessionStorage.setItem(IDENTITY_NOTICE_SHOWN_KEY, kind); } catch (_) {}
+}
+
+/* 후속질문 칩 — 서버 follow_ups[{id,label,question}]를 답변 아래 버튼으로 그린다.
+ * 보고서 후속질문은 개인회원 Lv.1+에게만 서버가 내려준다. 권한이 없으면
+ * follow_up_notice(신분 한계 안내)를 세션 1회만 보여 준다.
+ * label·question은 textContent로만 넣는다. live=false(지난 대화 재생)면
+ * 저장된 그대로 보여 주고 표시 기록을 건드리지 않는다. */
+function appendFollowUps(el, data, live = false) {
+  if (!el || !data || typeof data !== "object") return;
+  const items = Array.isArray(data.follow_ups)
+    ? data.follow_ups.filter((f) => f && typeof f.label === "string" && f.label.trim()
+        && typeof f.question === "string" && f.question.trim()).slice(0, 4)
+    : [];
+  if (items.length) {
+    const wrap = document.createElement("div");
+    wrap.className = "msg-links follow-ups";
+    for (const item of items) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "follow-up-chip";
+      btn.textContent = item.label.trim().slice(0, 40);
+      btn.addEventListener("click", () => submitQuestion(item.question.trim().slice(0, 120)));
+      wrap.appendChild(btn);
+    }
+    el.appendChild(wrap);
+  } else if (typeof data.follow_up_notice === "string" && data.follow_up_notice.trim()
+      && data.follow_up_notice.trim() !== String(data.message || "").trim()) {
+    const kind = typeof data.identity_notice_kind === "string"
+      ? data.identity_notice_kind : null;
+    if (live && kind && identityNoticeShownKind() === kind) return;
+    const note = document.createElement("span");
+    note.className = "follow-up-notice";
+    note.textContent = data.follow_up_notice.trim().slice(0, 400);
+    el.appendChild(note);
+    if (live && kind) markIdentityNoticeShown(kind);
+  }
+}
+
+function renderAssistantPayload(data, live = false) {
   if (!data || typeof data !== "object") return;
   const beforeCount = messagesEl.children.length;
   if (data.status === "level_locked" && !data.result) {
@@ -1723,9 +2004,19 @@ function renderAssistantPayload(data) {
   } else {
     addMessage("bot", "지금은 답변할 수 없습니다. 잠시 후 다시 시도해 주세요.");
   }
-  // answered 응답에만 answer_links 칩을 붙인다(서버 계약: 그 밖의 상태에는 없음).
-  if (data.status === "answered" && messagesEl.children.length > beforeCount) {
+  // answered·service_answer 응답의 검증된 내부 링크 칩을 붙인다.
+  if ((data.status === "answered" || data.status === "service_answer") && messagesEl.children.length > beforeCount) {
     appendAnswerLinks(messagesEl.children[messagesEl.children.length - 1], data);
+  }
+  // 후속질문 칩(보고서·비교·변화) 또는 신분 한계 안내를 답변 아래에 붙인다.
+  if (messagesEl.children.length > beforeCount) {
+    appendFollowUps(messagesEl.children[messagesEl.children.length - 1], data, live);
+  }
+  // 잠금 응답은 message 자체가 신분 안내다 — 표시한 것으로 기록해
+  // 다음 질문부터 서버가 짧은 잠금 문구만 답하게 한다.
+  if (live && typeof data.identity_notice_kind === "string"
+      && !data.follow_up_notice) {
+    markIdentityNoticeShown(data.identity_notice_kind);
   }
 }
 
@@ -1778,7 +2069,27 @@ function setHistoryAccess(value) {
     "대화 내역 저장 꺼짐 · 질문은 서비스 개선에 사용될 수 있어요.";
   historyMe.textContent = historyAllowed ? "자동 저장" : "";
   historyMe.classList.toggle("hidden", !historyAllowed);
+  updateResumeCard(shared);
   if (!historyAllowed) closeHistory(false);
+}
+
+/* 시작 화면 「지난 대화 이어가기」 카드 — 표시만 바꾼다.
+ * 열 수 있는지는 기존과 같이 서버 확인(historyAllowed)이 정하고, 잠긴 상태에서는
+ * 같은 버튼이 개인참여코드 인증 안내(대화 내역 게이트)를 연다. 평가 모드에서는 숨긴다. */
+function updateResumeCard(shared) {
+  if (!resumeCard) return;
+  resumeCard.classList.toggle("hidden", evaluationMode);
+  if (historyAllowed) {
+    resumeTitle.textContent = "지난 대화 이어가기";
+    resumeSub.textContent = "저장된 대화를 열어, 하던 이야기를 이어서 물어볼 수 있어요.";
+    resumeButton.textContent = "열기 →";
+  } else {
+    resumeTitle.textContent = "지난 대화는 개인참여코드로 이어갈 수 있어요";
+    resumeSub.textContent = shared
+      ? "공통비밀번호로 나눈 대화는 저장되지 않아요."
+      : "인증하면 그때부터 내 대화가 저장돼요.";
+    resumeButton.textContent = "안내 보기 →";
+  }
 }
 
 function renderThreads() {
@@ -1983,6 +2294,75 @@ questionEl.addEventListener("input", autoResizeQuestion);
 /* ------------------------------------------------------------------ *
  * 질문 전송
  * ------------------------------------------------------------------ */
+
+/* 볼리 표정 상태 — 생각 중(통통 튀기) / 웃음(일상 대화) / 기본 */
+const bollyFace = document.getElementById("bolly-face");
+const bollyTopbar = document.querySelector(".topbar");
+let bollyFaceTimer = null;
+function setBollyFace(face, thinking) {
+  if (bollyFace) bollyFace.setAttribute("href", face);
+  if (bollyTopbar) {
+    bollyTopbar.classList.toggle("bolly-thinking", !!thinking);
+    if (thinking) bollyTopbar.classList.remove("bolly-laughing");
+  }
+}
+function bollyLaughBriefly() {
+  setBollyFace("#face-laugh", false);
+  if (bollyTopbar) {
+    bollyTopbar.classList.remove("bolly-laughing");
+    void bollyTopbar.offsetWidth; // 애니메이션 재시작
+    bollyTopbar.classList.add("bolly-laughing");
+  }
+  clearTimeout(bollyFaceTimer);
+  bollyFaceTimer = setTimeout(() => {
+    if (bollyTopbar) bollyTopbar.classList.remove("bolly-laughing");
+    setBollyFace("#face-hello", false);
+  }, 2600);
+}
+const bollyAvatarButton = document.getElementById("bolly-avatar");
+if (bollyAvatarButton) bollyAvatarButton.addEventListener("click", bollyLaughBriefly);
+
+const SMALLTALK_HINT = /(농담|웃긴|안녕|고마워|감사|심심|피곤|힘들|응원|잘\s?자|잘\s?가|바이|너\s?누구|볼리야)/;
+
+/* 로딩 단계 문구 — 기다리는 동안 지금 뭘 하는지 알려 속도 체감을 돕는다.
+ * 진행률·남은 시간을 지어내지 않고, 오래 걸리면 걸린다고 솔직히 말한다.
+ * 일상 대화에는 자료 검색 문구를 쓰지 않는다. 반환값은 타이머 정리 함수. */
+function startPendingStages(pending, question) {
+  const stages = SMALLTALK_HINT.test(question)
+    ? ["볼리가 듣고 있어요", "답을 고르고 있어요", "조금만 더 기다려 주세요"]
+    : ["질문을 읽고 있어요", "공개된 조사 자료에서 관련 항목을 찾고 있어요",
+       "사실과 예상을 나눠 정리하고 있어요", "조금 더 걸리고 있어요. 창을 닫지 말고 기다려 주세요"];
+  const delays = [0, 1500, 4200, 9000];
+  pending.textContent = "";
+  const srLabel = document.createElement("span");
+  srLabel.className = "sr-only";
+  srLabel.textContent = "볼리가 답변을 준비하고 있어요";
+  pending.appendChild(srLabel);
+  const label = document.createElement("span");
+  label.className = "pending-stage";
+  label.setAttribute("aria-hidden", "true");
+  label.textContent = stages[0];
+  const dots = document.createElement("span");
+  dots.className = "pending-dots";
+  dots.setAttribute("aria-hidden", "true");
+  dots.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+  pending.append(label, dots);
+  const timers = [];
+  const reducedMotion = typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  stages.slice(1).forEach((text, i) => {
+    timers.push(setTimeout(() => {
+      if (reducedMotion) { label.textContent = text; return; }
+      label.classList.add("is-swapping");
+      timers.push(setTimeout(() => {
+        label.textContent = text;
+        label.classList.remove("is-swapping");
+      }, 240));
+    }, delays[i + 1]));
+  });
+  return () => timers.forEach(clearTimeout);
+}
+
 async function submitQuestion(rawText) {
   const question = (rawText || "").trim();
   const session = activeSession;
@@ -1991,16 +2371,21 @@ async function submitQuestion(rawText) {
   sending = true;
   setComposerEnabled(false);
   addMessage("user", question);
-  const pending = addMessage("bot", "답변을 준비하고 있습니다…");
+  const pending = addMessage("bot", "볼리가 생각하는 중이에요…");
+  setBollyFace("#face-think", true);
   pending.classList.add("pending");
+  const stopPendingStages = startPendingStages(pending, question);
 
   try {
     const askPayload = { action: "ask", question, ai_level: selectedAiLevel };
     askPayload.save_history = historyAllowed;
+    const shownNoticeKind = identityNoticeShownKind();
+    if (shownNoticeKind) askPayload.identity_notice_shown_kind = shownNoticeKind;
     if (lastPlanContext) askPayload.context = lastPlanContext;
     if (historyAllowed && currentThreadId) askPayload.thread_id = currentThreadId;
     const { status, data } = await callQa(askPayload, session);
     if (session !== activeSession || revision !== conversationRevision) return;
+    stopPendingStages();
     pending.remove();
     if (askPayload.thread_id && (status === 404 || (status === 400 && data?.error === "invalid_thread_id"))) {
       startNewConversation();
@@ -2036,17 +2421,22 @@ async function submitQuestion(rawText) {
 
     if (!session.ambiguous) rememberPlanContext(data);
     renderRemaining(data);
-    renderAssistantPayload(data);
+    renderAssistantPayload(data, true);
+    if (data.status === "service_answer" && SMALLTALK_HINT.test(question)) bollyLaughBriefly();
+    else setBollyFace("#face-hello", false);
     if (typeof data.remaining === "number" && data.remaining <= 0) {
       showLimitExceeded(data);
     }
   } catch (_) {
     if (session !== activeSession || revision !== conversationRevision) return;
+    stopPendingStages();
     pending.remove();
     addMessage("bot", "연결에 실패했습니다. 네트워크를 확인하고 다시 시도해 주세요.");
   } finally {
+    stopPendingStages();
     if (session !== activeSession || revision !== conversationRevision) return;
     sending = false;
+    if (bollyTopbar && bollyTopbar.classList.contains("bolly-thinking")) setBollyFace("#face-hello", false);
     if (limitView.classList.contains("hidden")) setComposerEnabled(true);
     questionEl.value = "";
     autoResizeQuestion();
@@ -2067,9 +2457,61 @@ questionEl.addEventListener("keydown", (event) => {
 });
 
 document.getElementById("examples").addEventListener("click", (event) => {
-  if (event.target.tagName === "BUTTON") {
-    submitQuestion(event.target.textContent);
+  const button = event.target.closest("button");
+  if (button) submitQuestion(button.dataset.question || button.textContent);
+});
+
+if (resumeButton) resumeButton.addEventListener("click", () => {
+  if (historyPanel.classList.contains("hidden")) openHistory(); else closeHistory();
+});
+
+/* 오늘의 한 줄 — 서버 없이 가능한 범위만 구현한다.
+ * 한국 날짜(YYYYMMDD)를 씨앗으로 아래 질문 목록에서 결정적으로 하나를 고르므로
+ * 같은 날에는 누구에게나 같은 한 줄이 보이고, 날짜가 바뀌면 다음 한 줄로 넘어간다.
+ * 특정 학교·지역의 수치·순위·소개는 클라이언트가 만들지 않는다.
+ *
+ * [서버 필요 — 아직 구현하지 않음]
+ * - 실제 「오늘의 학교·지역」 소개(공개 승인된 학교/지역 데이터에서 하루 하나 선정,
+ *   노출 이력·중복 방지, 소표본·미공개 학교 제외, Lv.별 공개 범위)는 서버가
+ *   선정·검증해 내려줘야 한다.
+ * - 지난 대화 주제 기반 개인화 한 줄(예: 어제 보던 지역 이어 묻기)도 저장된
+ *   대화 조회 권한이 필요하므로 서버 응답으로 받아야 한다. */
+const TODAY_LINES = [
+  "부산 초등학교에서는 조퇴할 때 누구에게 말하는 편일까요?",
+  "친목회 회비는 지역마다 어떻게 다를까요?",
+  "토요근무가 있는 학교는 어떤 분위기일까요?",
+  "수업시수가 많은 학교에서는 하루가 어떻게 흘러갈까요?",
+  "좋은 학교란 선생님에게 어떤 학교일까요?",
+  "전보 가기 전에 꼭 확인하면 좋은 건 무엇일까요?",
+  "학교를 고를 때 점수 말고 무엇을 봐야 할까요?",
+  "우리 지역 학교들은 휴식 시간을 어떻게 쓰는 편일까요?",
+  "배구점수가 높다는 건 어떤 성향으로 읽을 수 있을까요?",
+  "교무실 분위기는 무엇으로 알 수 있을까요?",
+  "지역이 바뀌면 교직문화도 많이 달라질까요?",
+  "학교를 옮긴 선생님들은 무엇이 가장 달라졌다고 느낄까요?",
+];
+function renderTodayLine() {
+  if (!todayLineEl || !todayAskButton) return;
+  let year, month, day;
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+    }).formatToParts(new Date());
+    const byType = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    year = Number(byType.year); month = Number(byType.month); day = Number(byType.day);
+  } catch (_) {
+    const now = new Date();
+    year = now.getFullYear(); month = now.getMonth() + 1; day = now.getDate();
   }
+  const seed = year * 10000 + month * 100 + day;
+  const line = TODAY_LINES[seed % TODAY_LINES.length];
+  todayLineEl.textContent = line;
+  if (todayDateEl) todayDateEl.textContent = month + "월 " + day + "일";
+  todayAskButton.dataset.question = line;
+}
+renderTodayLine();
+if (todayAskButton) todayAskButton.addEventListener("click", () => {
+  submitQuestion(todayAskButton.dataset.question || "");
 });
 
 /* ------------------------------------------------------------------ *

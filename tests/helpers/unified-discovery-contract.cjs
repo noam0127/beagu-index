@@ -31,7 +31,7 @@ function restoreUnifiedHome(h){
  // v2.01.18 nav redesign: reverse the reviewed static nav additions (first
  // school-qa link and the index label) before older contracts run.
  {
-  const chat='<a href="school-qa.html">💬 기본 채팅 beta</a>';
+  const chat='<a href="school-qa.html">💬 볼리</a>';
   if(h.includes(chat)){assert.equal(h.split(chat).length,2,'single reviewed school-qa nav link');h=h.replace(chat,'');}
   h=h.replace('<a href="index.html" aria-current="page">🧭 둘러보기</a>','<a href="index.html" aria-current="page">검색</a>');
  }
@@ -43,7 +43,7 @@ function restoreUnifiedHome(h){
   const chatAt=h.indexOf(chatEnd,at);
   assert.ok(chatAt>at,'home chat beta section end');
   h=h.slice(0,at)+h.slice(chatAt+chatEnd.length);
-  const cssStart='    /* 홈 하단 기본채팅 beta 진입 카드 */\n';
+  const cssStart='    /* 홈 하단 볼리 진입 카드 */\n';
   assert.equal(h.split(cssStart).length,2,'single home chat beta style block');
   const ci=h.indexOf(cssStart),cssEnd='    .teacher-game-header { padding: 23px 22px 0; }';
   const cj=h.indexOf(cssEnd,ci);

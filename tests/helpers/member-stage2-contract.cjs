@@ -81,10 +81,10 @@ function beforeAuthCache(path,html){
   const cardRev=['subscriptions-20261216-r1','20261220-quickwins-r1'].find(x=>html.includes(tag+'<script src="js/school-search-card-v1.js?v='+x+'"></script>'));
   assert.ok(cardRev,path+' reviewed school-search-card loader');
   html=html.replace(tag,'');
-  for(const [asset,rev,from] of [['beagu-communication-court-v11406','r2','subscriptions-20261216-r1-menu-b7bd022f02'],['school-search-card-v1','r4',cardRev]]){
+  for(const [asset,rev,from] of [['beagu-communication-court-v11406','r2','subscriptions-20261222-bolly-r1-menu-b7bd022f02'],['school-search-card-v1','r4',cardRev]]){
    const key='js/'+asset+'.js?v='+from+'"';
    assert.equal(html.split(key).length,2,path+' subscription cache revision');
-   html=html.replace(key,'js/'+asset+'.js?v=20261216-together-'+rev+(asset==='beagu-communication-court-v11406'?'-menu-b7bd022f02':'')+'"');
+   html=html.replace(key,'js/'+asset+'.js?v='+(asset==='beagu-communication-court-v11406'?'20261222-bolly-r1-menu-b7bd022f02':'20261216-together-'+rev)+'"');
   }
  }
  if(!path.endsWith('.html')||!html.includes('member20261216login'))return html;

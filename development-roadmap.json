@@ -7449,6 +7449,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 331,
+      "version": "v2.01.44",
+      "name": "볼리가 반기는 코트",
+      "scope": "볼리가 반기는 코트 · 학교정보 Q&A가 배구지수 AI 「볼리」로 이름을 바꾸고, 가운데 상단에서 볼리 마스코트가 응대하는 채팅 화면이 됩니다. 일상 대화·농담 예시 칩과 신분 안내를 더하고, 좌측 세로 메뉴와 홈 진입 카드의 「기본 채팅 beta」도 「볼리」로 바꿉니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "bolly-chat-rename-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/bolly-v20144-20261222",
+      "baseline_sha": "a1e022c4d6d3b53e3b11337550d5daccf58647ee",
+      "dependencies": [
+        "v2.01.42"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

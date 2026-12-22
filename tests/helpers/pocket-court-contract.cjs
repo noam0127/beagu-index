@@ -1,13 +1,13 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../..',p),'utf8');
-const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261217-p0quick-r1-menu-13d4daf484"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261217-p0quick-r1">';
+const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261222-bolly-r1-menu-13d4daf484"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261217-p0quick-r1">';
 const ROUTES=['school-qa.html','index.html','recent-schools.html','challenge.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html'];
-const LABELS=['기본 채팅 beta','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이'];
+const LABELS=['볼리','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이'];
 // Undo only the reviewed navigation cache revision before historical HTML checks.
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
- const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261216-together-r2-menu-b7bd022f02"';
+ const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261222-bolly-r1-menu-b7bd022f02"';
  if(!html.includes(current))return html;
  assert.equal(html.split(asset+'?').length,2,'one reviewed communication loader');
  assert.equal(html.split(current).length,2,'one exact desktop menu cache revision');
