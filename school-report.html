@@ -1719,10 +1719,20 @@
       window.BeaguLoading?.finish(beaguLoadingTask);
     }
   }
+  // A verified historical survey record is not the same as a published score.
+  // When no score is published, open the latest recorded year instead of
+  // sending teachers to an empty 2026 tab (notably overseas Korean schools).
+  function preferredSurveyYear(id,years){
+    const published=[2026,2025,2024,2023].find(y=>
+      years[String(y)]?.approved||num(years[String(y)]?.percentile)!==null);
+    if(published)return published;
+    return [2025,2024,2023].find(y=>
+      state.publicParticipationByYear[String(y)]?.has(String(id)))||2026;
+  }
   function showSchool(school,years){
     const postit=document.getElementById('reportPostitLink');
     if(postit)postit.href='postit.html?school_id='+encodeURIComponent(String(school.school_id));
-    state.school=school;state.years=years;state.yearLookupError=false;state.tier=0;state.requestedTier=0;state.reportSerial++;state.approvedSummary={};state.participationYears=[];state.officialFacts=[];state.officialCategories=[];if(!state.demo)state.selected=[2026,2025,2024,2023].find(y=>years[String(y)]?.approved||num(years[String(y)]?.percentile)!==null)||2026;state.q='';state.category='전체 영역';$('questionSearch').value='';$('welcome').hidden=true;$('mainContent').hidden=false;tierUI();render();const badge=$('reportSchoolViews');if(badge){badge.hidden=!!state.demo;if(!state.demo){badge.dataset.schoolId=String(school.school_id);badge.querySelector('strong').textContent='—';void window.BeaguSchoolViewCounts?.refreshOne(badge,String(school.school_id));}}if(!state.demo){window.BeaguSearchTelemetry?.selectedFromReport(String(school.school_id));window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),0,'school-report')}}
+    state.school=school;state.years=years;state.yearLookupError=false;state.tier=0;state.requestedTier=0;state.reportSerial++;state.approvedSummary={};state.participationYears=[];state.officialFacts=[];state.officialCategories=[];if(!state.demo)state.selected=preferredSurveyYear(school.school_id,years);state.q='';state.category='전체 영역';$('questionSearch').value='';$('welcome').hidden=true;$('mainContent').hidden=false;tierUI();render();const badge=$('reportSchoolViews');if(badge){badge.hidden=!!state.demo;if(!state.demo){badge.dataset.schoolId=String(school.school_id);badge.querySelector('strong').textContent='—';void window.BeaguSchoolViewCounts?.refreshOne(badge,String(school.school_id));}}if(!state.demo){window.BeaguSearchTelemetry?.selectedFromReport(String(school.school_id));window.BeaguSearchTelemetry?.detailViewed(String(school.school_id),0,'school-report')}}
   function render(){if(!state.school)return;
     const s=state.school;
     $('schoolName').textContent=s.school_name||'학교명 미확인';
