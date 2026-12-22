@@ -20,7 +20,7 @@ async function startPreview(connectionString,{port=0,initializeDatabase=true}={}
    if(url.pathname==='/challenge.html'||url.pathname==='/'){
     let html=fs.readFileSync('challenge.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
     html=html.replace('<main id="main-content">','<main id="main-content"><p role="note">격리 개발 미리보기 · 합성자료 사용 · 운영 서버 연결 없음</p>');
-    html=html.replace('</body>',`<script>window.SUPABASE_URL=location.origin;document.getElementById('challengeAccessPanel').hidden=true;window.turnstile={render:(target,options)=>{queueMicrotask(()=>options.callback('fixture-'+options.cData));return 1;},remove:()=>{}};</script><script src="/js/challenge.js"></script><script src="/js/beagu-member-stage1-v1.js"></script></body>`);
+    html=html.replace('</body>',`<script>window.SUPABASE_URL=location.origin;document.getElementById('challengeAccessPanel').hidden=true;window.turnstile={render:(target,options)=>{queueMicrotask(()=>options.callback('fixture-'+options.cData));return 1;},remove:()=>{}};</script><script src="/js/beagu-level-state-v1.js"></script><script src="/js/challenge.js"></script><script src="/js/beagu-member-stage1-v1.js"></script></body>`);
     // The preview substitutes only the external bot service. Production handler,
     // RPC SQL and browser code are the candidate files.
     html=html.replace('<head>','<head><meta name="referrer" content="no-referrer">');

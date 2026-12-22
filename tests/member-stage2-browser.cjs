@@ -70,7 +70,7 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
    console.log('PASS personal login '+width+' shared to personal, code and member PNG, reload');
    await login(pages[2],'BG26-ABCDEF-GHJKLM',2);assert.equal(identities.at(-1).level,2);assert.ok(await pages[2].locator('#challengeProtected').isVisible());await logout(pages[2]);
    await login(pages[2],'ZZZZZZZZZ3',3);assert.ok(await pages[2].locator('#challengeProtected').isHidden(),'fixture Lv3 cannot activate existing protected services');await logout(pages[2]);
-   assert.ok(await pages[0].locator('#memberEnrollment').evaluate(e=>e.scrollWidth<=e.clientWidth+2&&e.getBoundingClientRect().right<=innerWidth+1));
+   assert.ok(await pages[0].locator('#lv0MemberCard').evaluate(e=>e.scrollWidth<=e.clientWidth+2&&e.getBoundingClientRect().right<=innerWidth+1));
    assert.deepEqual(errors,[]);for(const c of contexts)await c.close();
    console.log('PASS member stage2 browser '+width+': real UI/API/PostgreSQL; 10-char code; separate devices; same member; logout/relogin; invalid/shared/Lv1/Lv2/isolated Lv3; no level grant or URL leak');
   }

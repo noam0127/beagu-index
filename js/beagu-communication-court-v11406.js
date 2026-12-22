@@ -209,3 +209,59 @@ var count=document.getElementById('beagu-qna-count');
 function filter(){var q=input.value.trim().toLocaleLowerCase('ko');var n=0;Array.from(document.querySelectorAll('[data-beagu-qna]')).forEach(function(e){var match=!q||e.textContent.toLocaleLowerCase('ko').includes(q);e.hidden=!match;if(match)n++;});if(count)count.textContent=n+'개 질문';}
 input.addEventListener('input',filter);document.addEventListener('beagu-qna-updated',filter);filter();
 })();
+
+// The shared-code hint is presentation only. The existing badge opens the
+// existing dialog, which owns all sign-in, sign-out and focus handling.
+document.addEventListener('DOMContentLoaded', () => {
+  const badge = document.getElementById('beaguLevelState');
+  const detail = document.getElementById('beaguParticipationDetail');
+  if (!badge || !detail || document.getElementById('beaguSharedCodeGuide')) return;
+
+  const label = document.createElement('span');
+  label.id = 'beaguSharedCodeLabel';
+  label.hidden = true;
+  badge.after(label);
+  const guide = document.createElement('section');
+  guide.id = 'beaguSharedCodeGuide';
+  guide.hidden = true;
+  const title = document.createElement('h3');
+  title.textContent = 'Lv.2로 승급했는데 표시되지 않나요?';
+  const steps = document.createElement('ol');
+  const device = document.createElement('li');
+  device.textContent = '추천 링크를 발급한 기기에서 공통참여코드로 로그인하세요.';
+  const card = document.createElement('li');
+  const link = document.createElement('a');
+  link.href = 'challenge.html#togetherIdentityDetails';
+  link.textContent = '챌린지의 회원증';
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.setAttribute('aria-label', '챌린지의 회원증 열기 (새 탭)');
+  card.append(link, '에서 개인참여코드를 확인해 보관하세요.');
+  const login = document.createElement('li');
+  login.textContent = '이 창에서 개인참여코드를 입력하거나 회원증 PNG를 선택한 뒤 코드를 확인하고 로그인하세요.';
+  steps.append(device, card, login);
+  guide.append(title, steps);
+  detail.append(guide);
+
+  function clear() {
+    guide.hidden = true;
+    badge.removeAttribute('data-shared-hint');
+    if (badge.getAttribute('aria-labelledby') === label.id) badge.removeAttribute('aria-labelledby');
+  }
+  function render() {
+    const {level, accountLevel, authKind} = badge.dataset;
+    if (authKind !== 'shared' || !['1','2'].includes(level) || accountLevel !== level) {
+      clear();
+      return;
+    }
+    // Keep the badge's original text node intact for the shared level controller.
+    label.textContent = 'Lv.' + level + ' · 개인코드로 로그인';
+    badge.setAttribute('aria-labelledby', label.id);
+    badge.dataset.sharedHint = '· 개인코드로 로그인';
+    guide.hidden = false;
+  }
+  window.addEventListener('beagu:level-state-updated', render);
+  window.addEventListener('beagu:participation-logged-out', clear);
+  window.addEventListener('beagu:participation-authenticated', clear);
+  render();
+}, {once:true});

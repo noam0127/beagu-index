@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const byId=id=>document.getElementById(id),panel=byId('memberEnrollment');
+  const byId=id=>document.getElementById(id),panel=byId('memberStatusPanel')||byId('memberEnrollment');
   if(!panel)return;
   const create=byId('createMemberCode'),feedback=byId('memberEnrollmentFeedback'),card=byId('lv0MemberCard'),currentLevel=byId('memberCurrentLevel');
   const key='beagu-member-card-credential-v1',levelKey='beagu-level-session-v1',memberKey='beagu-member-login-session-v2';
@@ -10,8 +10,18 @@
   const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
   const clear=()=>{state=null;card.hidden=true;byId('lv0MemberCode').textContent='';};
   const hasLocalCredential=()=>!!(get(key)||get(levelKey)||get(memberKey));
-  // The box stays hidden until the server status answer is painted (v2.00.45).
-  const hidePanel=()=>{panel.hidden=true;};
+  // The enrollment form and the existing Lv.0 card are separate. Never
+  // infer a guest from level zero alone or while either status is pending.
+  const enrollment=byId('memberEnrollment');
+  let statusReady=false;
+  function syncEnrollment(){
+    if(!enrollment||panel===enrollment)return;
+    const badge=byId('beaguLevelState');
+    const guest=badge?.dataset.authKind==='guest'&&badge.dataset.level==='0';
+    enrollment.hidden=!statusReady||!guest||!!state||existingMember;
+    panel.hidden=!statusReady||(!state&&enrollment.hidden);
+  }
+  const hidePanel=()=>{statusReady=false;panel.hidden=true;if(enrollment)enrollment.hidden=true;};
   function paintCurrentLevel(){
     if(!currentLevel)return;
     currentLevel.hidden=!existingMember;
@@ -43,6 +53,7 @@
       state={...data,credential:get(levelKey)||get(memberKey)||get(key)};card.hidden=false;byId('lv0MemberCode').textContent=data.code;
     }
     byId('memberGuestNotice').hidden=!!state||existingMember;create.hidden=!!state||existingMember;paintCurrentLevel();
+    statusReady=true;syncEnrollment();
     create.disabled=busy||!config?.creationReady||!navigator.locks;
     feedback.textContent=state?'Lv.0 회원증을 확인했습니다. 참여코드를 복사하거나 회원증을 저장해 주세요. 열람 권한은 비회원과 같습니다.':existingMember?'':config?.creationReady?'':'참여코드 생성 기능을 준비하고 있습니다.';
   }
@@ -53,7 +64,7 @@
       // A stored credential means this browser is (or was) a member: never
       // flash the guest create flow on a transient status error.
       feedback.textContent=message(error.message);if(hasLocalCredential()){hidePanel();}
-      else{panel.hidden=false;byId('memberGuestNotice').hidden=false;create.hidden=false;}}}
+      else{panel.hidden=false;byId('memberGuestNotice').hidden=false;create.hidden=false;syncEnrollment();}}}
   }
   async function challenge(credential){
     if(!scriptLoad)scriptLoad=window.turnstile?Promise.resolve():new Promise((resolve,reject)=>{
@@ -110,6 +121,7 @@
   window.addEventListener('beagu:level-state-updated',event=>{
     const level=event.detail?.accountLevel;
     verifiedLevel=Number.isInteger(level)&&level>=0&&level<=3?level:null;
+    syncEnrollment();
     if(existingMember&&!panel.hidden)paintCurrentLevel();
   });
   window.addEventListener('beagu:participation-logged-out',()=>{

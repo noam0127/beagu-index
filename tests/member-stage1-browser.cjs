@@ -34,7 +34,7 @@ const {startPreview}=require('./helpers/member-stage1-preview.cjs');
     assert.ok(await page.locator('#challengeProtected').isHidden(),'Lv0 does not unlock challenge or school level access');
     assert.equal(await page.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),null);
     assert.ok(await page.evaluate(()=>!Object.values(localStorage).some(value=>/^M0-/.test(value))));
-    assert.ok(await page.locator('#memberEnrollment').evaluate(el=>el.scrollWidth<=el.clientWidth+2&&el.getBoundingClientRect().right<=innerWidth+1),'responsive card');
+    assert.ok(await page.locator('#lv0MemberCard').evaluate(el=>el.scrollWidth<=el.clientWidth+2&&el.getBoundingClientRect().right<=innerWidth+1),'responsive card');
    }
    await pages[0].locator('#copyLv0MemberCode').click();
    assert.equal(await pages[0].evaluate(()=>window.fixtureCopied),first);
@@ -45,7 +45,7 @@ const {startPreview}=require('./helpers/member-stage1-preview.cjs');
    assert.equal(await pages[0].locator('#lv0MemberCode').innerText(),first,'reload reuses same membership');
    if(process.env.BEAGU_MEMBER_SCREENSHOTS){
     fs.mkdirSync(process.env.BEAGU_MEMBER_SCREENSHOTS,{recursive:true});
-    await pages[0].locator('#memberEnrollment').screenshot({path:path.join(process.env.BEAGU_MEMBER_SCREENSHOTS,'member-'+width+'.png'),mask:[pages[0].locator('#lv0MemberCode')]});
+    await pages[0].locator('#lv0MemberCard').screenshot({path:path.join(process.env.BEAGU_MEMBER_SCREENSHOTS,'member-'+width+'.png'),mask:[pages[0].locator('#lv0MemberCode')]});
    }
    await pages[0].evaluate(()=>dispatchEvent(new Event('beagu:participation-logged-out')));
    await pages[0].waitForFunction(()=>document.getElementById('lv0MemberCard').hidden);

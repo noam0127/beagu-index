@@ -758,3 +758,17 @@ html body .beagu-common-footer .beagu-home-notice[data-notice-state] [hidden]{di
  html body .beagu-common-footer .beagu-home-notice[data-notice-state]:not([hidden]){grid-template-columns:minmax(0,1fr)!important;gap:6px!important;padding:12px 14px!important}
  html body .beagu-common-footer .beagu-home-notice[data-notice-state] :is(h2,#beaguHomeNoticeBody,#beaguTierNotice,#beaguNoticeError){grid-column:1;grid-row:auto}
 }
+
+/* Shared participation: keep the same account control and one dialog. */
+#beaguLevelState[data-shared-hint]::after {content:attr(data-shared-hint)}
+#beaguSharedCodeLabel[hidden], #beaguSharedCodeGuide[hidden] {display:none!important}
+#beaguSharedCodeGuide {min-width:0;text-align:left;color:#314c6e;font:500 13px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+#beaguSharedCodeGuide h3 {margin:4px 0 6px;color:#1a4a8f;font:700 14px/1.5 system-ui,sans-serif}
+#beaguSharedCodeGuide ol {margin:0;padding-left:1.5em;list-style:decimal}
+#beaguSharedCodeGuide li {margin:4px 0}
+#beaguSharedCodeGuide li::marker {font-weight:700;color:#2458b5}
+#beaguSharedCodeGuide a {color:#174ba4;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:480px){
+  html body .beagu-unified-header #beaguLevelState[data-shared-hint] {font-size:11px!important;gap:3px!important;letter-spacing:-.03em;padding-inline:7px!important}
+  #beaguLevelState[data-shared-hint]::before {display:none!important}
+}
