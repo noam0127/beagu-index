@@ -18,7 +18,7 @@ for(const page of pages){
  const source=read(page);
  const nav=[...source.matchAll(/<nav id="beagu-primary-nav"[^>]*>([\s\S]*?)<\/nav>/g)];
  assert.equal(nav.length,1,page+' single primary nav');
- assert.deepEqual([...nav[0][1].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(x=>x[1]),source.includes('beagu-minimal-home')?[expected[0],'home.html',...expected.slice(2),'survey.html','methodology.html','release-policy.html','guide.html']:expected,page+' static menu order');
+ assert.deepEqual([...nav[0][1].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(x=>x[1]),source.includes('beagu-minimal-home')?[...expected,'survey.html','methodology.html','release-policy.html','guide.html']:expected,page+' static menu order');
  assert.match(source,/styles\/beagu-harmonious-court-v11500\.css\?v=20261216-together-r5-badge-6ce04e1e65(?=")/);
  assert.match(source,/js\/beagu-communication-court-v11406\.js\?v=20261222-bolly-r2-first-b7bd022f02(?=")/);
  assert.doesNotMatch(nav[0][1],/<small>|beagu-drawer-section|BBAEGUINDEX/);
@@ -110,7 +110,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
  }
  reviewedHome=releaseContract.stripDiscoveryHome(reviewedHome,JSON.parse(read('release-info.json')).version);
  reviewedHome=releaseContract.stripTrophyHome(reviewedHome,JSON.parse(read('release-info.json')).version);
- reviewedHome=reviewedHome.replaceAll('https://baeguindex.com/home.html','https://baeguindex.com/').replace('<a href="home.html" aria-current="page">🧭 둘러보기</a>','<a href="index.html" aria-current="page">🧭 둘러보기</a>');
+ reviewedHome=reviewedHome.replaceAll('https://baeguindex.com/home.html','https://baeguindex.com/');
  assert.equal(normaliseCacheKeys(reviewedHome),normaliseCacheKeys(retired?withoutRetired(beforeHome):beforeHome),'minimal home source unchanged except reviewed ranking and asset cache keys');
  for(const p of [...pages,'result.html']){
   const h=read(p);assert.doesNotMatch(h,/data-stat="(?:today|month|total)"/,p);
