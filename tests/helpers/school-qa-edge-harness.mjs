@@ -164,6 +164,26 @@ async function mockFetch(url, init = {}) {
       .filter((s) => ids.includes(s.school_id))
       .map((s) => ({ school_id: s.school_id, school_name: s.school_name, beagu_percentile_2025: s.percentiles?.["2025"] ?? null })));
   }
+  // 공식 학교정보(학생·교원·학급 수, 2급 정교사·남교사 비율) — 합성 스냅샷의 official_facts를 APPROVED 행으로 돌려준다.
+  if (u.includes("/rest/v1/beagu_school_report_official_facts?")) {
+    const q = new URL(u);
+    const sid = (q.searchParams.get("school_id") || "").replace(/^eq\./, "");
+    const fk = (q.searchParams.get("fact_key") || "").replace(/^eq\./, "");
+    const review = (q.searchParams.get("review_status") || "").replace(/^eq\./, "");
+    if (review && review !== "APPROVED") return jsonResponse([]);
+    const school = state.snapshot.schools.find((s) => s.school_id === sid);
+    const facts = school?.official_facts ?? null;
+    if (!school || !facts || !(fk in facts)) return jsonResponse([]);
+    const labels = {
+      students: "학생 수", teachers: "교원 수", classes: "학급 수",
+      junior_teacher_ratio: "2급 정교사 비율", male_teacher_ratio: "남교사 비율",
+    };
+    const unit = fk === "junior_teacher_ratio" || fk === "male_teacher_ratio" ? "%" : fk === "classes" ? "학급" : "명";
+    return jsonResponse([{
+      survey_year: facts.reference_year, fact_key: fk, label: labels[fk] ?? fk,
+      fact_value: facts[fk], unit, source_year: facts.reference_year, review_status: "APPROVED",
+    }]);
+  }
   if (u.includes("/auth/v1/user")) {
     const auth = String(init.headers?.Authorization ?? init.headers?.authorization ?? "");
     if (!auth.startsWith("Bearer ")) return jsonResponse({ msg: "no auth" }, 401);
@@ -189,7 +209,8 @@ async function mockFetch(url, init = {}) {
     if (method === "POST") {
       const rows = JSON.parse(init.body || "[]");
       for (const row of Array.isArray(rows) ? rows : [rows]) {
-        state.threadMessages.push({ ...row, created_at: `2026-12-22T00:00:${String(state.messageSeq++).padStart(2, "0")}Z` });
+        const id = state.threadMessages.length + 1;
+        state.threadMessages.push({ ...row, id, created_at: `2026-12-22T00:00:${String(state.messageSeq++).padStart(2, "0")}Z` });
       }
       return new Response(null, { status: 201 });
     }
@@ -198,8 +219,8 @@ async function mockFetch(url, init = {}) {
     const userId = (q.searchParams.get("user_id") || "").replace(/^eq\./, "");
     const rows = state.threadMessages
       .filter((m) => (!threadId || m.thread_id === threadId) && (!userId || m.user_id === userId))
-      .sort((a, b) => (a.created_at < b.created_at ? 1 : -1)); // 최신순(desc)
-    return jsonResponse(rows.map((m) => ({ role: m.role, content: m.content, payload: m.payload, ai_level: m.ai_level, created_at: m.created_at })));
+      .sort((a, b) => b.id - a.id); // id 내림차순(최신순) — 실제 PostgREST order=id.desc와 같은 모양
+    return jsonResponse(rows.map((m) => ({ id: m.id, role: m.role, content: m.content, payload: m.payload, ai_level: m.ai_level, created_at: m.created_at })));
   }
   if (u.includes("/rest/v1/qa_chat_")) return jsonResponse([]);
   if (u.includes("beagu_admin_accounts")) return jsonResponse([]);
