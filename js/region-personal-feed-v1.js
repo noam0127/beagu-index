@@ -146,6 +146,19 @@ function periodValue(r,means){
     row.schoolCount<5||!Number.isInteger(r.count)||row.schoolCount>r.count)return null;
  return {value:row.mean,n:row.schoolCount};
 }
+// The public index supplies exactly three independently reviewed years.
+// Never populate a year from the multi-year mean or its union of years.
+function annualRegionEntries(profile,tier,historyFailed=false){
+ if(tier!==2||!['province','office'].includes(profile?.kind))return [];
+ return [2023,2024,2025,2026].map((year,i)=>{
+  if(year===2026)return {year,value:null,status:'자료 없음'};
+  if(historyFailed)return {year,value:null,status:'조회 실패'};
+  const point=profile.years?.[i];
+  if(!finite(point?.value)||!Number.isInteger(point.n)||point.n<5||
+     !Number.isInteger(profile.count)||point.n>profile.count)return {year,value:null,status:'자료 없음'};
+  return {year,value:point.value,n:point.n,status:'value'};
+ });
+}
 function analysisRows(profiles,anchor,lv,means){
  if(lv!==2||!(profiles instanceof Map)||!anchor||!profiles.has(anchor.id))return [];
  const own=profiles.get(anchor.id),national=profiles.get(NATIONAL);
@@ -285,7 +298,7 @@ function breadcrumbParts(r){
  if(r.kind==='office')parts.push({label:r.office,id:r.id});
  return parts;
 }
-const api={scopedSchools,officesOf,regionPointsTotal,detailTabsFor,breadcrumbParts,aggregateSortRows,AGGREGATE_SORTS,NATIONAL_REMOTE_SORTS,validateNationalRank,model,cumulativeCoverage,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,analysisRows,suggestions,provinceMatch,homeMatches,cardContent,engagementId,engagementBatches,engagementRows};
+const api={scopedSchools,officesOf,regionPointsTotal,detailTabsFor,breadcrumbParts,aggregateSortRows,AGGREGATE_SORTS,NATIONAL_REMOTE_SORTS,validateNationalRank,model,cumulativeCoverage,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,annualRegionEntries,analysisRows,suggestions,provinceMatch,homeMatches,cardContent,engagementId,engagementBatches,engagementRows};
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(!root?.document)return;
 const doc=root.document,host=doc.getElementById('beaguRegionPersonalFeed'),h=root.BeaguPersonalFeedHistory,panel=doc.getElementById('regionPanel'),region=doc.getElementById('regionSelect'),office=doc.getElementById('officeSelect'),searchPanel=doc.getElementById('searchPanel');
@@ -928,22 +941,40 @@ function renderAnalysis(r){
    });
    // Annual school means are separate from the multi-year mean above.
    // Keep unpublished years empty, even when the period includes 2026.
-   const entries=[2023,2024,2025,2026].map((year,i)=>{
+   const regional=r.kind==='province'||r.kind==='office';
+   const entries=regional?annualRegionEntries(r,level,input.historyFailed):[2023,2024,2025,2026].map((year,i)=>{
     const point=r.years?.[i];
     return point?.n>=5&&finite(point.value)
      ?{year,value:point.value,status:'value'}
      :{year,value:null,status:'자료 없음'};
    });
-   const markup=root.BeaguCardReportAnalysis?.historyMarkup(entries);
+   const markup=root.BeaguCardReportAnalysis?.historyMarkup(entries,{regionAnnual:regional});
    if(markup){
     const plot=node('div','region-history-plot');
     plot.innerHTML=markup;
+    if(regional)plot.append(node('p','region-detail-note','연도마다 조사 문항과 집계 학교가 달라 증감은 표시하지 않습니다. 2026년은 별도 연간 집계가 없어 비워 두었습니다.'));
     grid.append(plot);
    }
   }
   grid.append(node('h3','','2026년 자료'));
   for(const metric of rows)if(metric.key!=='history')grid.append(metricBox(metric,'자료 없음'));
   analysis.append(node('p','region-detail-note','공시 2026 학교알리미 기본정보 및 2023~2026 역대 지수 · 학교별 동일 가중 평균, 결측 제외. 전국은 국내 학교 기준이며 비교값은 해당 지역을 포함합니다. 역대 지수는 최소 5개 유효 학교의 공개 승인 자료에 한합니다.'),grid);
+  if(r.kind==='office'||r.kind==='province'){
+   const basics=root.BeaguRegionBasics?.render({
+    schools:scopedSchools(data.directory,r),basics:input.basics,total:r.count,level,asOf:input.asOf
+   });
+   if(basics)analysis.append(basics);
+   const jump=node('nav','region-analysis-nav');jump.setAttribute('aria-label','분석 항목 바로가기');
+   for(const [label,target] of [['기본사항',basics],['연도별 지수',grid.querySelector('.region-history-plot')]]){
+    if(!target)continue;
+    target.tabIndex=-1;target.setAttribute('aria-label',label);
+    const link=btn('region-analysis-jump',label,()=>{
+     target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
+    });
+    jump.append(link);
+   }
+   if(jump.childElementCount>1)analysis.querySelector('.region-detail-section-title').after(jump);
+  }
  }
  return analysis;
 }
@@ -1059,8 +1090,8 @@ async function refresh(){
  try{
   const t=session();observedToken=t;const base=await common();if(n!==seq||ctl.signal.aborted||!visible())return;
   const lv=await verify(t,ctl.signal);if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;
-  let past={index:new Map(),asOf:'미확인'};if(lv>=1){try{past=await historical();}catch{}if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;}
-  level=lv;activeToken=lv?t:'';input={...base,historyIndex:past.index,historyAsOf:past.asOf};const current=h.read();
+  let past={index:new Map(),asOf:'미확인'};if(lv>=1){try{past=await historical();}catch{past.failed=true;}if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;}
+  level=lv;activeToken=lv?t:'';input={...base,historyIndex:past.index,historyAsOf:past.asOf,historyFailed:past.failed===true};const current=h.read();
   data=model({...base,historyIndex:past.index,history:current,level:lv,seed:home?(root.BeaguUnifiedDiscovery?.recommendationSeed?.(h.seed())||h.seed()):h.seed()});rows=data.ordered;
   pause.textContent=current.paused?'개인화 시작':'개인화 중지';if(restore)scope=restore.scope;busy=false;renderRoute();loadPublicHistory(data);return true;
  }catch(e){if(n===seq&&!ctl.signal.aborted)fail('지역 자료를 불러오지 못했습니다.');}finally{root.clearTimeout(deadline);}

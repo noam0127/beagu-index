@@ -29,7 +29,7 @@ function historyModel(entries){
  return {records,segments,firstChange:points.length>=2?{from:first.year,to:last.year,value:diff(last.value,first.value)}:null,
   previousChange:current.value!==null&&prior.value!==null&&current.year===prior.year+1?{from:prior.year,to:current.year,value:diff(current.value,prior.value)}:null};
 }
-function historyMarkup(entries){
+function historyMarkup(entries,{regionAnnual=false}={}){
  const model=historyModel(entries);if(!model)return '';
  const {records}=model,slot=64,span=32+records.length*slot,y=value=>122-value;
  const desc=records.map(r=>r.year+'년 '+(r.value===null?r.status:r.value.toFixed(1)+'백분위')).join('; ');
@@ -51,6 +51,18 @@ function historyMarkup(entries){
   svg+='<text x="'+x+'" y="144" font-size="13">'+r.year+'</text></g>';
  });
  svg+='</svg>';
+ // The regional series is a mean of eligible schools in each year. It
+ // does not describe a matched sample and must never use school deltas.
+ if(regionAnnual){
+  const label='연도별 배구지수 백분위 평균';
+  const counts=records.map((r,i)=>{
+   const n=entries[i]?.n;
+   const note=r.value!==null&&Number.isInteger(n)&&n>=5?n.toLocaleString('ko-KR')+'개교':r.status;
+   return '<div><dt>'+r.year+'년</dt><dd>'+esc(note)+'</dd></div>';
+  }).join('');
+  return '<section class="beagu-card-history-chart" aria-label="'+label+'"><h4>'+label+'</h4>'+svg+
+   '<dl class="region-annual-counts" aria-label="연도별 집계 학교 수">'+counts+'</dl></section>';
+ }
  const change=(title,c)=>'<div><dt>'+title+'</dt><dd>'+(c?(c.value>0?'+':'')+c.value.toFixed(1)+'%p<small>'+c.from+' → '+c.to+'년</small>':'비교 자료 없음')+'</dd></div>';
  return '<section class="beagu-card-history-chart" aria-label="역대 배구지수"><h4>배구지수 백분위</h4>'+svg+
   '<dl class="beagu-chart-changes">'+change('최초 유효 조사 대비',model.firstChange)+change('최근 전년 대비',model.previousChange)+'</dl></section>';

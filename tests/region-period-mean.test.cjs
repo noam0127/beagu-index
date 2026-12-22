@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { analysisRows, aggregateSortRows, model } = require('../js/region-personal-feed-v1.js');
+const { analysisRows, aggregateSortRows, model, annualRegionEntries } = require('../js/region-personal-feed-v1.js');
 const { createHomeFeedMeanLoader } = require('../js/home-feed-percentile-mean-v1.js');
 
 const office = '강원\u001f강릉교육지원청', province = '강원\u001f';
@@ -53,4 +53,21 @@ test('national sorting remains explicitly identified by its earlier period', () 
   assert.match(result.def[1], /2023~2025/);
   assert.equal(result.valid, directory.size);
   assert.equal(result.rows[0].value, 85);
+});
+
+test('office and province graph use each eligible year, never the union of the period', () => {
+  for (const key of [office, province]) {
+    const current = profiles.get(key);
+    const annual = annualRegionEntries(current, 2);
+    assert.deepEqual(annual.map(row => row.value), [80, 90, null, null]);
+    assert.equal(annual[0].n, current.count);
+    assert.deepEqual(annualRegionEntries(current, 1), []);
+    assert.deepEqual(annualRegionEntries(current, 0), []);
+    assert.deepEqual(annualRegionEntries(current, 2, true).map(x => x.status),
+      ['조회 실패', '조회 실패', '조회 실패', '자료 없음']);
+  }
+  const inputs = [{value: 0, n: 5}, {value: 40, n: 4}, {value: 90, n: 7}];
+  const rows = annualRegionEntries({...anchor, years: inputs}, 2);
+  assert.deepEqual(rows.map(row => row.value), [0, null, null, null]);
+  assert.ok(rows.slice(1).every(row => !('n' in row)));
 });

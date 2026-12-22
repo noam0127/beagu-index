@@ -1,0 +1,37 @@
+.region-basics-distribution{
+ min-width:0;padding:14px;border:1px solid #dbe4ee;border-radius:12px;background:#fff;color:#243e5d;
+ font-size:.875rem;line-height:1.5;overflow-wrap:anywhere;container-type:inline-size
+}
+.region-basics-distribution .rbd-header,.region-basics-distribution .rbd-pager{
+ display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px
+}
+.region-basics-distribution h3{font-size:1rem;margin:0}
+.region-basics-distribution p{margin:0;color:#52657a;font-size:.81rem;word-break:keep-all}
+.region-basics-distribution :is(select,button){
+ box-sizing:border-box;width:auto;min-width:0;max-width:100%;min-height:44px;padding:6px 10px;
+ background:#fff;border:1px solid #bfcee0;border-radius:9px;color:#244c82;font:inherit;font-weight:650;cursor:pointer
+}
+.region-basics-distribution :is(select,button):focus-visible{outline:3px solid #3368ab;outline-offset:2px}
+.region-basics-distribution table{
+ width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0 0;font:inherit;font-variant-numeric:tabular-nums
+}
+.region-basics-distribution :is(th,td){padding:8px 4px;text-align:right;border:0;border-bottom:1px solid #e3e9f0}
+.region-basics-distribution th:first-child{width:34%;text-align:left;font-weight:600}
+.region-basics-distribution th:nth-child(2){width:37%}
+.region-basics-distribution thead th{background:#f2f6fa;color:#425b76;font-size:.8rem}
+.region-basics-distribution tbody td:last-child{color:#244c82;font-weight:700}
+.region-basics-distribution tfoot :is(th,td){color:#52657a;border-bottom:0}
+.region-basics-distribution meter{
+ display:block;width:100%;height:4px;margin-top:3px;border:0;background:#e5edf7;border-radius:8px;overflow:hidden;appearance:none
+}
+.region-basics-distribution meter::-webkit-meter-bar{border:0;background:#e5edf7}
+.region-basics-distribution meter::-webkit-meter-optimum-value{background:#447aba}
+.region-basics-distribution meter::-moz-meter-bar{background:#447aba}
+.region-basics-distribution .rbd-pager{margin:8px 0 0;font-variant-numeric:tabular-nums}
+.region-basics-distribution .rbd-pager[hidden]{display:none}
+.region-basics-distribution button:disabled{opacity:.55;cursor:default}
+@container (max-width:310px){
+ .region-basics-distribution :is(th,td){padding:7px 1px;font-size:.78rem}
+ .region-basics-distribution .rbd-header{gap:4px}
+ .region-basics-distribution select{padding:5px 6px}
+}

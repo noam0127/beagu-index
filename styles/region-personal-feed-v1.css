@@ -234,6 +234,11 @@ html[data-region-feed-view=detail] #regionPanel>.beagu-search-sort{order:1}
 .region-detail-layout #resultCount{margin:0;padding:10px 0;font-size:14px;color:#344c67}
 .region-detail-layout .region-detail-similar-content{align-content:start;gap:8px;position:static;height:auto;max-height:none;overflow:visible}
 .region-analysis-grid>:is(h3,.region-history-plot,.region-history-summary){grid-column:1/-1;margin:0}
+.region-annual-counts{margin:8px 0 0;display:grid;gap:5px 14px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px;line-height:1.6;font-variant-numeric:tabular-nums}
+.region-annual-counts>div{display:flex;justify-content:space-between;gap:4px;border-bottom:1px solid #e3e9f0}
+.region-annual-counts dt{color:#465b73}
+.region-annual-counts dd{margin:0;font-weight:700;color:#234361}
+@container (min-width:600px) or (max-width:305px){.region-annual-counts{grid-template-columns:minmax(0,1fr)}}
 .region-history-plot{min-width:0;container-type:inline-size}
 .region-detail-similar-content>.region-detail-note{font-size:13px;color:#344c67}
 .region-detail-similar-content>.region-detail-upgrade{font-size:13px;font-weight:650}
@@ -307,3 +312,9 @@ html[data-region-feed-view=detail] body .region-detail-layout #regionPanel .beag
 
 /* v2.00.55 quick wins: respect reduced-motion for card transitions. */
 @media(prefers-reduced-motion:reduce){.region-feed-grid .region-feed-card{transition:none}}
+
+.region-analysis-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-width:0;margin:8px 0 12px}
+.region-analysis-jump{font:inherit;font-size:clamp(12px,3vw,14px);font-weight:700;line-height:1.35;min-height:44px;padding:6px 2px;border-radius:10px;border:1px solid #c8daee;background:#f3f7fd;color:#204785;cursor:pointer;word-break:keep-all}
+.region-analysis-jump:hover{background:#e6f0fd}
+.region-analysis-jump:focus-visible,.region-detail-analysis [tabindex="-1"]:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.region-detail-analysis :is(.region-history-plot,.region-basics-distribution){scroll-margin-top:88px;margin-block:14px;min-width:0}

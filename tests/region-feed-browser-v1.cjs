@@ -50,6 +50,12 @@ module.exports=async function regionFeedBrowser(browser){
     if(tier!==2)return;
     assert.deepEqual(await chart.locator('[data-year-value]').evaluateAll(bars=>bars.map(b=>Number(b.getAttribute('height')))),[20,40,60]);
     assert.match(await chart.locator('svg').getAttribute('aria-label'),/2026년 자료 없음/);
+    if(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('region-detail')!=='national'){
+     assert.equal(await chart.locator('.beagu-chart-changes').count(),0);
+     const counts=await chart.locator('.region-annual-counts dd').allTextContents();
+     assert.deepEqual(counts,['6개교','6개교','6개교','자료 없음']);
+     assert.equal(await chart.locator('[data-year-value="2026"]').count(),0);
+    }
     assert.ok(await chart.evaluate(e=>e.previousElementSibling.getBoundingClientRect().bottom<=e.getBoundingClientRect().top&&e.getBoundingClientRect().bottom<=e.nextElementSibling.getBoundingClientRect().top&&e.nextElementSibling.textContent==='2026년 자료'));
    }
    await page.addScriptTag({content:read('js/home-feed-percentile-mean-v1.js')});
