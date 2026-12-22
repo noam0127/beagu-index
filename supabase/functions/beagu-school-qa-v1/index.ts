@@ -246,7 +246,11 @@ function corsHeaders(): Record<string, string> {
 function jsonResponse(status: number, body: Record<string, unknown>): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders() },
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "private, no-store",
+      ...corsHeaders(),
+    },
   });
 }
 
@@ -281,7 +285,10 @@ type QuestionLogEntry = {
   aiLevel?: string | null;
 };
 
-async function recordQuestion(entry: QuestionLogEntry): Promise<void> {
+async function recordQuestion(caller: Caller, entry: QuestionLogEntry): Promise<void> {
+  // 공통·혼합 인증은 별도의 질문 개선용 수집표에도 질문을 저장하지 않는다.
+  if (caller.history.kind !== "personal" && caller.history.kind !== "admin" &&
+      caller.collectGuestQuestion !== true) return;
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/qa_questions`, {
@@ -374,7 +381,7 @@ async function verifyAdmin(req: Request): Promise<AdminCheck> {
       return { ok: false, status: 401, code: "unauthenticated", message: "로그인이 필요합니다." };
     }
     const user = await res.json();
-    userId = typeof user?.id === "string" ? user.id : "";
+    userId = typeof user?.id === "string" && user.is_anonymous !== true ? user.id : "";
   } catch {
     return { ok: false, status: 503, code: "authorization_unavailable", message: "권한 확인 서버에 연결하지 못했습니다." };
   }
@@ -416,35 +423,6 @@ async function verifyAdmin(req: Request): Promise<AdminCheck> {
   }
 
   return { ok: true, user: { id: userId, token }, role: account.role };
-}
-
-/**
- * 로그인한 Supabase Auth 회원 확인 — 관리자 여부와 별개다.
- * Authorization: Bearer <access_token>이 있으면 Supabase Auth /auth/v1/user로
- * 사용자를 확인하고 { id, token }을 돌려준다. 로그인하지 않았거나 토큰이
- * 유효하지 않으면 null.
- *
- * 관리자 판정(verifyAdmin: 허용목록 + MFA + 활성 세션)과 분리되어 있어
- * 로그인한 회원이면 누구나 자기 대화 기록을 쓰고, 질문 답변(ask)의
- * 대화 저장에도 같은 확인을 쓴다. 로그인 확인 실패는 답변 자체를 막지 않는다.
- */
-async function verifyAuthUser(req: Request): Promise<AuthUser | null> {
-  const authHeader = req.headers.get("Authorization") ?? "";
-  const match = /^Bearer ([A-Za-z0-9._-]+)$/.exec(authHeader);
-  if (!match || !SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
-  try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-      headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": authHeader },
-      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
-    });
-    if (!res.ok) return null;
-    const user = await res.json();
-    const id = typeof user?.id === "string" ? user.id : "";
-    if (!id) return null;
-    return { id, token: match[1] };
-  } catch {
-    return null;
-  }
 }
 
 /* ------------------------------------------------------------------ *
@@ -574,60 +552,108 @@ type Caller = {
   accountId: string | null;
   // 관리자는 accountId, 세션·공개는 비가역 subject_key로 한도 카운터를 구분한다.
   subjectKey: string | null;
-  sessionInvalid?: boolean;
+  history: HistoryPolicy;
+  collectGuestQuestion?: true;
 };
 
 type CallerResolution =
   | { ok: true; caller: Caller }
   | { ok: false; status: number; code: string; message: string };
 
-async function resolveCaller(req: Request): Promise<CallerResolution> {
-  const authHeader = req.headers.get("Authorization") ?? "";
-  let adminFailure: { status: number; code: string; message: string } | null = null;
+type ChatOwner = { id: string };
+type HistoryPolicy =
+  | { kind: "personal"; owner: ChatOwner; expiresAt: string }
+  | { kind: "admin"; owner: ChatOwner }
+  | { kind: "shared" | "locked"; owner: null };
 
-  // 1) 관리자 Bearer 경로(기존 유지). 성공하면 레벨 2 관리자로 본다.
-  if (/^Bearer [A-Za-z0-9._-]+$/.test(authHeader)) {
+type ParticipationVerification = {
+  error?: unknown;
+  authKind?: unknown;
+  memberId?: unknown;
+  level?: unknown;
+  expires_at?: unknown;
+};
+
+// 기존 Auth UUID와 분리한 대화 전용 UUID. 기기·세션·레벨이 바뀌어도 회원별로 일정하다.
+// 원래 회원 번호, 참여코드, 설문 식별자나 브라우저 식별자를 대화 테이블에 쓰지 않는다.
+async function personalChatOwner(memberId: string): Promise<ChatOwner> {
+  const hex = await sha256Hex("beagu-qa-personal-v1:" + memberId.toLowerCase());
+  const id = [hex.slice(0, 8), hex.slice(8, 12), "8" + hex.slice(13, 16),
+    "a" + hex.slice(17, 20), hex.slice(20, 32)].join("-");
+  return { id };
+}
+
+async function resolveParticipation(req: Request): Promise<CallerResolution> {
+  const raw = (req.headers.get("X-Beagu-Session") ?? "").trim();
+  const denied = {
+    ok: false, status: 401, code: "auth_required",
+    message: "참여코드를 다시 인증해 주세요.",
+  } as const;
+  if (!/^[a-f0-9]{64}$/.test(raw)) return denied;
+  const tokenHash = await sha256Hex(raw);
+  // 로그인 화면과 같은 검증 경로. 권한 레벨만으로 공통과 개인을 구분하지 않는다.
+  const proof = await callRpc<ParticipationVerification>("beagu_participation_auth_v2", {
+    p_action: "verify", p_token_hash: tokenHash, p_code_hash: null,
+    p_personal_hash: null, p_allow_level3: false,
+  });
+  if (!proof) return { ok: false, status: 503, code: "authorization_unavailable",
+    message: "인증 상태를 확인할 수 없습니다. 잠시 후 다시 시도해 주세요." };
+  const level = proof.level;
+  if (proof.error || (level !== 0 && level !== 1 && level !== 2) ||
+      typeof proof.expires_at !== "string" || !(Date.parse(proof.expires_at) > Date.now())) return denied;
+
+  let history: HistoryPolicy;
+  if (proof.authKind === "shared" && proof.memberId === null && level !== 0) {
+    history = { kind: "shared", owner: null };
+  } else if (proof.authKind === "personal" && typeof proof.memberId === "string" &&
+             UUID_PATTERN.test(proof.memberId) && proof.memberId !== "00000000-0000-0000-0000-000000000000") {
+    // 함께 들어온 다른 로그인은 개인 대화 소유의 근거가 될 수 없다.
+    history = req.headers.get("Authorization")?.trim()
+      ? { kind: "locked", owner: null }
+      : { kind: "personal", owner: await personalChatOwner(proof.memberId), expiresAt: proof.expires_at };
+  } else {
+    return denied;
+  }
+
+  if (level === 0) {
+    if (!QA_ALLOW_PUBLIC_LV0) return denied;
+    return { ok: true, caller: {
+      kind: "public", level: 0, accountId: null, subjectKey: await publicSubjectKey(req), history,
+    } };
+  }
+  // 기존 Lv.1·2 세션과 Lv.2 취득 자격 및 이용량 집계 기준은 유지한다.
+  const session = await verifyLevelSession(req);
+  if (!session.ok) return session;
+  if (session.level !== level || session.tokenSha256 !== tokenHash) return denied;
+  const subjectKey = await sha256Hex(`qa-subject-v1:${session.tokenSha256}`);
+  return { ok: true, caller: {
+    kind: "session", level: session.level, accountId: null, subjectKey, history,
+  } };
+}
+
+async function resolveCaller(req: Request): Promise<CallerResolution> {
+  // 공통비밀번호로 진입한 브라우저에 별도 Auth 쿠키가 남아도 공통 세션이 우선한다.
+  // 만료·위조·조회 실패도 관리자나 비회원으로 재시도하지 않는다.
+  if (req.headers.has("X-Beagu-Session")) return await resolveParticipation(req);
+  const authHeader = req.headers.get("Authorization") ?? "";
+  if (authHeader) {
     const admin = await verifyAdmin(req);
     if (admin.ok) {
-      return { ok: true, caller: { kind: "admin", level: 2, accountId: admin.user.id, subjectKey: null } };
+      return { ok: true, caller: {
+        kind: "admin", level: 2, accountId: admin.user.id, subjectKey: null,
+        history: { kind: "admin", owner: { id: admin.user.id } },
+      } };
     }
-    if (admin.status === 503) return { ok: false, status: admin.status, code: admin.code, message: admin.message };
-    adminFailure = { status: admin.status, code: admin.code, message: admin.message };
+    if (admin.status === 503 || !QA_ALLOW_PUBLIC_LV0) return admin;
   }
-
-  // 2) 참여코드 세션 경로(X-Beagu-Session).
-  let sessionFailure: { status: number; code: string; message: string } | null = null;
-  if ((req.headers.get("X-Beagu-Session") ?? "").trim()) {
-    const session = await verifyLevelSession(req);
-    if (session.ok) {
-      // 토큰 원문·해시를 카운터 키로 쓰지 않는다. 해시의 해시인 비가역 키만 만든다.
-      const subjectKey = await sha256Hex(`qa-subject-v1:${session.tokenSha256}`);
-      return { ok: true, caller: { kind: "session", level: session.level, accountId: null, subjectKey } };
-    }
-    if (session.status === 503) return { ok: false, status: session.status, code: session.code, message: session.message };
-    sessionFailure = { status: session.status, code: session.code, message: session.message };
-  }
-
-  // 3) 공개 Lv.0은 별도 승인(QA_ALLOW_PUBLIC_LV0=true) 때만 연다. 기본은 fail-closed.
-  //    세션이 확인되지 않았으면 유효한 Lv.0 세션으로 강등하지 않고 공개 Lv.0으로만 본다.
-  //    공개 Lv.0도 AI 질문 하루 5회 한도를 적용하므로 IP 기반 비가역 subject_key를 쓴다.
   if (QA_ALLOW_PUBLIC_LV0) {
     const subjectKey = await publicSubjectKey(req);
-    return {
-      ok: true,
-      caller: {
-        kind: "public", level: 0, accountId: null, subjectKey,
-        ...(sessionFailure ? { sessionInvalid: true } : {}),
-      },
-    };
+    return { ok: true, caller: {
+      kind: "public", level: 0, accountId: null, subjectKey, history: { kind: "locked", owner: null },
+      ...(!authHeader ? { collectGuestQuestion: true as const } : {}),
+    } };
   }
-
-  if (adminFailure) return { ok: false, ...adminFailure };
-  if (sessionFailure) return { ok: false, ...sessionFailure };
-  return {
-    ok: false, status: 401, code: "auth_required",
-    message: "참여코드로 로그인하거나 관리자 계정으로 입장해 주세요.",
-  };
+  return { ok: false, status: 401, code: "auth_required", message: "참여코드로 인증해 주세요." };
 }
 
 /* ------------------------------------------------------------------ *
@@ -1475,7 +1501,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
   //    어떤 것도 알려 주지 않고, 학교 명부를 조회하기 전에 닫는다.
   if (isItem && userLevel < 1) {
     logEvent("level_locked");
-    await recordQuestion({ ...logBase, outcome: "level_locked" });
+    await recordQuestion(input.caller, { ...logBase, outcome: "level_locked" });
     return jsonResponse(200, {
       status: "level_locked",
       intent: "school_item",
@@ -1495,7 +1521,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     if (query.year === null && item) year = defaultYearForQuestion(item, DEFAULT_YEAR);
     if (item && (Number(item.minLevel) || 0) > userLevel) {
       logEvent("level_required");
-      await recordQuestion({ ...logBase, year, outcome: "level_required" });
+      await recordQuestion(input.caller, { ...logBase, year, outcome: "level_required" });
       return jsonResponse(403, {
         status: "level_required",
         error: "level_required",
@@ -1508,7 +1534,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     yearItem = item?.yearIds[year] ?? null;
     if (!item || !(ALLOWED_YEARS as readonly number[]).includes(year) || !yearItem) {
       const availableYears = item ? ALLOWED_YEARS.filter((y) => item.yearIds[y]?.publicationStatus === "approved_public") : [];
-      await recordQuestion({ ...logBase, year, outcome: "clarify" });
+      await recordQuestion(input.caller, { ...logBase, year, outcome: "clarify" });
       await refundIfCharged(input.caller, input.dailyLimit, input.charged, input.usageFields);
       return schoolClarify(
         input,
@@ -1519,7 +1545,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     }
     // 그 연도 문항이 있으나 공개 승인 전이면 숫자 없이 상태만 안내한다(예: 2026 문항, 2023 Q11~Q14).
     if (yearItem.publicationStatus && yearItem.publicationStatus !== "approved_public") {
-      await recordQuestion({ ...logBase, year, outcome: "clarify" });
+      await recordQuestion(input.caller, { ...logBase, year, outcome: "clarify" });
       await refundIfCharged(input.caller, input.dailyLimit, input.charged, input.usageFields);
       return schoolClarify(
         input,
@@ -1532,7 +1558,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
   const lookup = await findSchools(query.schoolQuery, query.sido, query.sigungu);
   if (lookup.kind === "error") {
     logEvent("school_lookup_unavailable");
-    await recordQuestion({ ...logBase, year: isItem ? year : null, outcome: "school_lookup_unavailable" });
+    await recordQuestion(input.caller, { ...logBase, year: isItem ? year : null, outcome: "school_lookup_unavailable" });
     if (input.charged) {
       const refunded = await refundDailyUsage(input.caller, input.dailyLimit);
       if (refunded) {
@@ -1550,7 +1576,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     });
   }
   if (lookup.kind === "none") {
-    await recordQuestion({ ...logBase, year: isItem ? year : null, outcome: "clarify" });
+    await recordQuestion(input.caller, { ...logBase, year: isItem ? year : null, outcome: "clarify" });
     await refundIfCharged(input.caller, input.dailyLimit, input.charged, input.usageFields);
     return schoolClarify(
       input,
@@ -1564,7 +1590,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     const options = lookup.schools.map((s) =>
       [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
     );
-    await recordQuestion({ ...logBase, year: isItem ? year : null, outcome: "clarify" });
+    await recordQuestion(input.caller, { ...logBase, year: isItem ? year : null, outcome: "clarify" });
     await refundIfCharged(input.caller, input.dailyLimit, input.charged, input.usageFields);
     return schoolClarify(
       input,
@@ -1578,7 +1604,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
   // 4) school_info — 이미 공개된 학교 기본정보를 전 레벨에 바로 답한다.
   if (!isItem) {
     logEvent("answered_school_info");
-    await recordQuestion({
+    await recordQuestion(input.caller, {
       ...logBase,
       sido: school.sido_standard,
       outcome: "answered",
@@ -1627,7 +1653,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
   );
   if (rows === null) {
     logEvent("aggregate_unavailable");
-    await recordQuestion({
+    await recordQuestion(input.caller, {
       ...logBase,
       year,
       sido: school.sido_standard,
@@ -1659,7 +1685,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     ? `${year}년 ${school.school_name}(${school.sido_standard})의 「${yearItem.label}」 공개 승인 대표값은 「${valueLabel}」입니다.`
     : `${year}년 ${school.school_name}(${school.sido_standard})의 「${yearItem.label}」 문항은 아직 공개 승인된 대표값이 없습니다.`;
   logEvent("answered_school_item");
-  await recordQuestion({
+  await recordQuestion(input.caller, {
     ...logBase,
     year,
     sido: school.sido_standard,
@@ -1850,7 +1876,7 @@ async function answerRegionSchools(input: RegionSchoolsInput): Promise<Response>
   const found = await listRegionSchools(query);
   if (!found.ok) {
     logEvent("region_schools_unavailable");
-    await recordQuestion({ question, outcome: "region_schools_unavailable", matchedBy, aiLevel });
+    await recordQuestion(input.caller, { question, outcome: "region_schools_unavailable", matchedBy, aiLevel });
     await refundIfCharged(input.caller, input.dailyLimit, input.charged, usageFields);
     return jsonResponse(503, {
       status: "error",
@@ -1867,7 +1893,7 @@ async function answerRegionSchools(input: RegionSchoolsInput): Promise<Response>
   const links = { school_report: "school-report.html", home: "/" };
 
   if (found.total === 0) {
-    await recordQuestion({ question, outcome: "clarify", matchedBy, aiLevel });
+    await recordQuestion(input.caller, { question, outcome: "clarify", matchedBy, aiLevel });
     await refundIfCharged(input.caller, input.dailyLimit, input.charged, usageFields);
     const message = `${regionLabel || "해당 지역"}에서 운영 중인 초등학교를 찾지 못했어요. 지역 이름을 확인해 주세요.`;
     return jsonResponse(200, {
@@ -1893,7 +1919,7 @@ async function answerRegionSchools(input: RegionSchoolsInput): Promise<Response>
     `${regionLabel}의 운영 중인 초등학교는 모두 ${found.total}개교입니다.` +
     (names.length > 0 ? ` 예: ${names.join(", ")}${more}` : "");
   logEvent("answered_region_schools");
-  await recordQuestion({ question, outcome: "answered", matchedBy, aiLevel });
+  await recordQuestion(input.caller, { question, outcome: "answered", matchedBy, aiLevel });
   return jsonResponse(200, {
     status: "answered",
     intent: "region_schools",
@@ -1920,24 +1946,30 @@ async function answerRegionSchools(input: RegionSchoolsInput): Promise<Response>
 
 /* ------------------------------------------------------------------ *
  * 로그인 회원 대화 기록 — qa_chat_threads · qa_chat_messages (service_role 전용).
- * Supabase Auth로 로그인한 회원이면 누구나(관리자 여부와 별개) 자기 대화만
+ * 검증된 개인참여코드 회원과 단독 MFA 관리자만 자기 대화를
  * 목록·조회·삭제한다. 모든 조회·삭제는 user_id = authUser.id로 좁힌다.
  * ------------------------------------------------------------------ */
 
-// 대화 스레드의 최근 답변에서 후속 질문 문맥(plan_context)을 읽는다 — 본인 스레드만.
-// 마지막 답변이 문맥 없는 service_answer·안내여도 한두 칸 거슬러 올라가 가장 최근의
-// plan_context가 있는 답변과 그 질문을 짝짓는다. 본인 소유가 아니거나 없으면 null.
+// 존재 여부만으로는 소유를 인정하지 않는다. 응답이 비정상이어도 다른 대화로 전환하지 않는다.
+async function checkOwnedThread(authUser: ChatOwner, threadId: string): Promise<boolean | null> {
+  const userId = encodeURIComponent(authUser.id);
+  const owned = await serviceRequest<Array<{ id: string }>>(
+    `qa_chat_threads?select=id&id=eq.${threadId}&user_id=eq.${userId}&limit=1`,
+  );
+  if (!owned.ok || !Array.isArray(owned.data)) return null;
+  return owned.data.length === 1 && owned.data[0]?.id === threadId;
+}
+
+// 대화 스레드의 직전 답변에서 후속 질문 문맥(plan_context)을 읽는다 — 본인 스레드만.
+// 본인 소유가 아니거나 문맥이 없으면 null(추측하지 않는다).
 async function loadThreadContext(
-  authUser: AuthUser,
+  authUser: ChatOwner,
   threadIdRaw: string,
 ): Promise<{ context: Record<string, unknown>; previousQuestion: string | null } | null> {
   const threadId = parseThreadId(threadIdRaw);
   if (!threadId) return null;
   const userId = encodeURIComponent(authUser.id);
-  const owned = await serviceRequest<Array<{ id: string }>>(
-    `qa_chat_threads?select=id&id=eq.${threadId}&user_id=eq.${userId}&limit=1`,
-  );
-  if (!owned.ok || !Array.isArray(owned.data) || owned.data.length === 0) return null;
+  if (!(await checkOwnedThread(authUser, threadId))) return null;
   const recent = await serviceRequest<Array<{ role: string; content: string | null; payload: Record<string, unknown> | null }>>(
     `qa_chat_messages?select=role,content,payload&thread_id=eq.${threadId}&user_id=eq.${userId}&order=id.desc&limit=10`,
   );
@@ -2032,7 +2064,7 @@ const CHAT_HISTORY_UNAVAILABLE_MESSAGE =
 async function handleChatHistoryAction(
   action: string,
   body: Record<string, unknown>,
-  authUser: AuthUser,
+  authUser: ChatOwner,
 ): Promise<Response> {
   const userId = encodeURIComponent(authUser.id);
 
@@ -2129,11 +2161,11 @@ function chatAssistantContent(payload: Record<string, unknown>): string {
 
 /**
  * ask의 질문·응답 한 쌍을 로그인 회원의 스레드에 저장한다.
- * body.thread_id가 본인 스레드면 이어 쓰고, 아니면 제목 = 질문(48자)으로 새로 만든다.
+ * thread_id를 보내지 않은 새 질문만 새 스레드를 만든다.
  * 저장 실패는 답변을 막지 않는다(recordQuestion처럼 실패 코드만 로그).
  */
 async function saveChatExchange(
-  authUser: AuthUser,
+  authUser: ChatOwner,
   requestedThreadId: unknown,
   question: string,
   content: string,
@@ -2145,12 +2177,9 @@ async function saveChatExchange(
     let threadId = parseThreadId(requestedThreadId);
     let createdThread = false;
 
-    if (threadId) {
-      // 본인 소유의 thread_id일 때만 이어 쓴다. 아니면 새 스레드를 만든다.
-      const owned = await serviceRequest<Array<{ id: string }>>(
-        `qa_chat_threads?select=id&id=eq.${threadId}&user_id=eq.${userId}&limit=1`,
-      );
-      if (!owned.ok || !Array.isArray(owned.data) || owned.data.length === 0) threadId = null;
+    if (requestedThreadId !== undefined) {
+      // 답변 도중 삭제되거나 소유권 확인에 실패한 대화도 다른 기록으로 저장하지 않는다.
+      if (!threadId || !(await checkOwnedThread(authUser, threadId))) return null;
     }
     if (!threadId) {
       const created = await serviceRequest<Array<{ id: string }>>("qa_chat_threads", {
@@ -2199,16 +2228,16 @@ async function saveChatExchange(
 
 /**
  * ask 응답에 대화 기록 저장을 붙인다.
- * 로그인 회원(authUser)이고 body.save_history !== false일 때만, 말이 되는 응답
+ * 로그인 회원(authUser)이고 body.save_history === true일 때만, 말이 되는 응답
  * (200 답변·clarify·level_locked·service_answer, 403 level_required)을 저장하고
  * 응답 JSON에 thread_id를 싣는다. 저장 실패는 답변을 막지 않는다.
  */
 async function attachChatHistory(
   response: Response,
   body: Record<string, unknown>,
-  authUser: AuthUser | null,
+  authUser: ChatOwner | null,
 ): Promise<Response> {
-  if (!authUser || body["save_history"] === false) return response;
+  if (!authUser || body["save_history"] !== true) return response;
   if (response.status !== 200 && response.status !== 403) return response;
   let payload: Record<string, unknown>;
   try {
@@ -2369,7 +2398,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
 
   const finishClarify = async (message: string, extra: Record<string, unknown> = {}): Promise<Response> => {
     logEvent("clarify");
-    await recordQuestion({
+    await recordQuestion(input.caller, {
       question, outcome: "clarify", matchedBy, questionKey: planQuestionKey, year: planYear,
       sido: planSido, sigungu: planSigungu, aiLevel,
     });
@@ -2390,14 +2419,14 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
 
   const finishError = async (code: string, message: string): Promise<Response> => {
     logEvent(code);
-    await recordQuestion({ question, outcome: code, matchedBy, questionKey: planQuestionKey, year: planYear, sido: planSido, aiLevel });
+    await recordQuestion(input.caller, { question, outcome: code, matchedBy, questionKey: planQuestionKey, year: planYear, sido: planSido, aiLevel });
     await refundIfCharged(input.caller, input.dailyLimit, input.charged, usageFields);
     return jsonResponse(503, { status: "error", ...basePayload, message, ...usageFields });
   };
 
   const finishLocked = async (message: string, requiredLevel = 1): Promise<Response> => {
     logEvent("level_locked");
-    await recordQuestion({ question, outcome: "level_locked", matchedBy, questionKey: planQuestionKey, year: planYear, sido: planSido, aiLevel });
+    await recordQuestion(input.caller, { question, outcome: "level_locked", matchedBy, questionKey: planQuestionKey, year: planYear, sido: planSido, aiLevel });
     return jsonResponse(200, {
       status: "level_locked", intent, ...basePayload, ai_level: aiLevel,
       required_level: requiredLevel, message, ...usageFields,
@@ -2409,7 +2438,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     logFields: { questionKey?: string | null; year?: number | null; sido?: string | null; valueLabel?: string | null } = {},
   ): Promise<Response> => {
     logEvent(`answered_${intent}`);
-    await recordQuestion({
+    await recordQuestion(input.caller, {
       question, outcome: "answered", matchedBy,
       questionKey: logFields.questionKey ?? planQuestionKey,
       year: logFields.year ?? planYear,
@@ -2523,7 +2552,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     if (fact === "male_teacher_ratio") note = " 공개된 성별 교원 통계는 비율이며 남교사 명수 자체는 공개되지 않습니다.";
     const message = `${referenceYear}년 공시 기준으로 ${school.school_name}의 ${factMeta.label}${koreanTopicParticle(factMeta.label)} ${value}${factMeta.unit}입니다.${note}`;
     logEvent("answered_official_fact");
-    await recordQuestion({
+    await recordQuestion(input.caller, {
       question, outcome: "answered", matchedBy,
       questionKey: `official_${fact}`, year: referenceYear, sido: school.sido_standard, sigungu: null,
       aiLevel,
@@ -2872,7 +2901,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     const poolSize = pool?.size ?? 0;
     if (poolSize < 3) {
       logEvent("private");
-      await recordQuestion({ question, outcome: "private", matchedBy, questionKey: planQuestionKey, year: planYear, sido, sigungu, aiLevel });
+      await recordQuestion(input.caller, { question, outcome: "private", matchedBy, questionKey: planQuestionKey, year: planYear, sido, sigungu, aiLevel });
       return jsonResponse(200, {
         status: "private", intent, ...basePayload, ai_level: aiLevel,
         message: "조건을 확인할 수 있는 유효 응답 학교가 적어 답변을 공개할 수 없습니다.",
@@ -2906,7 +2935,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     }
     if (matchedList.length < 3) {
       logEvent("private");
-      await recordQuestion({ question, outcome: "private", matchedBy, questionKey: planQuestionKey, year: planYear, sido, sigungu, aiLevel });
+      await recordQuestion(input.caller, { question, outcome: "private", matchedBy, questionKey: planQuestionKey, year: planYear, sido, sigungu, aiLevel });
       return jsonResponse(200, {
         status: "private", intent, ...basePayload, ai_level: aiLevel,
         message: "대상 학교가 적어 답변을 공개할 수 없습니다.",
@@ -2954,45 +2983,60 @@ Deno.serve(async (req: Request): Promise<Response> => {
   let body: Record<string, unknown>;
   try {
     body = await req.json();
+    if (!body || Array.isArray(body) || typeof body !== "object") throw new Error("invalid_request");
   } catch {
     return jsonResponse(400, { status: "error", message: "요청 형식이 올바르지 않습니다." });
   }
 
   const action = body["action"];
 
-  // 0) 로그인 회원 대화 기록 — 관리자 여부와 무관한 Supabase Auth 로그인 사용자.
-  //    Authorization: Bearer <access_token>이 없거나 유효하지 않으면 401 auth_required.
-  const authUser = await verifyAuthUser(req);
-  if (action === "list_threads" || action === "get_thread" || action === "delete_thread") {
-    if (!authUser) {
-      logEvent("auth_required");
-      return jsonResponse(401, { status: "auth_required", message: "로그인이 필요합니다." });
-    }
-    return await handleChatHistoryAction(action, body, authUser);
-  }
-
-  const response = await runQaAction(req, body, authUser);
-  if (action !== "ask") return response;
-  // 로그인 회원의 ask는 질문·응답을 대화 기록에 남기고 응답에 thread_id를 싣는다.
-  return await attachChatHistory(response, body, authUser);
-});
-
-async function runQaAction(req: Request, body: Record<string, unknown>, authUser: AuthUser | null = null): Promise<Response> {
-  // 1) 인증 — 관리자 Bearer 토큰(기존) 또는 참여코드 세션(X-Beagu-Session).
-  //    공개 Lv.0은 QA_ALLOW_PUBLIC_LV0=true 일 때만 허용한다(fail-closed).
   const resolved = await resolveCaller(req);
   if (!resolved.ok) {
     logEvent(resolved.code);
     return jsonResponse(resolved.status, { status: resolved.code, message: resolved.message });
   }
   const caller = resolved.caller;
+  const authUser = caller.history.owner;
+  if (action === "list_threads" || action === "get_thread" || action === "delete_thread") {
+    if (!authUser) {
+      logEvent("auth_required");
+      return jsonResponse(401, { status: "auth_required", message: "이전 대화는 개인참여코드로 인증한 뒤 볼 수 있어요." });
+    }
+    return await handleChatHistoryAction(action, body, authUser);
+  }
+
+  // 이전 탭 등에서 넘어온 다른 계정의 대화 ID는 한도 차감, 질문 기록, AI 호출 전에 거절한다.
+  // 본문에 context가 있어도 먼저 확인하고, 없는 대화와 타인 대화를 구별해 주지 않는다.
+  if (action === "ask" && body["thread_id"] !== undefined) {
+    if (!authUser) return jsonResponse(401, { status: "auth_required", message: "로그인이 필요합니다." });
+    const threadId = parseThreadId(body["thread_id"]);
+    if (!threadId) return jsonResponse(400, { status: "error", error: "invalid_thread_id", message: "대화 ID가 올바르지 않습니다." });
+    const owned = await checkOwnedThread(authUser, threadId);
+    if (owned === null) return jsonResponse(503, { status: "error", message: CHAT_HISTORY_UNAVAILABLE_MESSAGE });
+    if (!owned) return jsonResponse(404, { status: "not_found", message: "대화를 찾을 수 없습니다." });
+  }
+
+  const response = await runQaAction(body, caller);
+  if (action !== "ask" || !authUser || body["save_history"] !== true) return response;
+  // 답변 생성 도중 로그아웃·만료·대상 변경이 발생했다면 저장하지 않는다.
+  if (response.status === 200 || response.status === 403) {
+    const latest = await resolveCaller(req);
+    if (!latest.ok || latest.caller.history.kind !== caller.history.kind ||
+        latest.caller.history.owner?.id !== authUser.id || latest.caller.level !== caller.level) {
+      return jsonResponse(401, { status: "auth_required", message: "로그인 상태가 바뀌었어요. 다시 인증해 주세요." });
+    }
+  }
+  return await attachChatHistory(response, body, authUser);
+});
+
+async function runQaAction(body: Record<string, unknown>, caller: Caller): Promise<Response> {
+  const authUser = caller.history.owner;
   const userLevel = caller.level;
   const dailyLimit = dailyLimitFor(caller);
   const basePayload = {
     user_level: userLevel,
     level: userLevel,
     auth_kind: caller.kind,
-    ...(caller.sessionInvalid ? { session_invalid: true } : {}),
   };
 
   const action = body["action"];
@@ -3009,6 +3053,9 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
     }
     return jsonResponse(200, {
       status: "ok",
+      history_allowed: caller.history.owner !== null,
+      history_kind: caller.history.kind,
+      ...(caller.history.kind === "personal" ? { history_expires_at: caller.history.expiresAt } : {}),
       ...basePayload,
       remaining: usage?.remaining ?? null,
       limit: dailyLimit,
@@ -3060,7 +3107,7 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
     }
     if (!burst.allowed) {
       logEvent("burst_limited");
-      await recordQuestion({ question, outcome: "burst_limited", aiLevel });
+      await recordQuestion(caller, { question, outcome: "burst_limited", aiLevel });
       return jsonResponse(429, {
         status: "burst_limited",
         retry_after_seconds: burst.retry_after_seconds,
@@ -3113,7 +3160,7 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
     if (serviceFaq.ok) {
       const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
       logEvent("service_answer");
-      await recordQuestion({ question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+      await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
       return jsonResponse(200, {
         status: "service_answer",
         title: serviceFaq.item.title,
@@ -3151,7 +3198,7 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
     }
     if (!usage.allowed) {
       logEvent("limit_exceeded");
-      await recordQuestion({ question, outcome: "limit_exceeded", matchedBy, aiLevel });
+      await recordQuestion(caller, { question, outcome: "limit_exceeded", matchedBy, aiLevel });
       const notice = limitExceededNotice();
       return jsonResponse(429, {
         status: "limit_exceeded",
@@ -3173,7 +3220,7 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
     const interpreted = await interpretWithAi(question, catalog);
     if (interpreted.kind === "provider_down") {
       // 제공자 장애로 답변을 만들지 못했으므로 차감을 환불한다.
-      await recordQuestion({ question, outcome: "provider_unavailable", matchedBy, aiLevel });
+      await recordQuestion(caller, { question, outcome: "provider_unavailable", matchedBy, aiLevel });
       const refunded = await refundDailyUsage(caller, dailyLimit);
       logEvent("provider_down_refunded");
       // 운영 진단: 관리자 미리보기 호출에만 제공자별 실패 코드를 돌려준다(키·질문 원문 없음).
@@ -3193,7 +3240,7 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
       });
     }
     if (interpreted.kind === "clarify") {
-      await recordQuestion({ question, outcome: "clarify", matchedBy, aiLevel });
+      await recordQuestion(caller, { question, outcome: "clarify", matchedBy, aiLevel });
       // 답을 못 준 clarify에는 차감한 일일 한도를 환불한다(사용자 한도 낭비 방지).
       await refundIfCharged(caller, dailyLimit, charged, usageFields);
       // 운영 진단: 관리자 미리보기 호출에만 AI 검증 거절 사유와 출력 요약을 보여 준다.
@@ -3274,7 +3321,7 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
   // 확인된 레벨보다 높은 문항은 숫자를 만들지 않고 레벨 잠금으로 닫는다(심층 방어).
   if (item && (Number(item.minLevel) || 0) > userLevel) {
     logEvent("level_required");
-    await recordQuestion({
+    await recordQuestion(caller, {
       question,
       outcome: "level_required",
       matchedBy,
@@ -3298,7 +3345,7 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
     const availableYears = item
       ? ALLOWED_YEARS.filter((y) => item.yearIds[y])
       : [];
-    await recordQuestion({
+    await recordQuestion(caller, {
       question,
       outcome: "clarify",
       matchedBy,
@@ -3333,7 +3380,7 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
     const availableYears = item
       ? ALLOWED_YEARS.filter((y) => item.yearIds[y]?.publicationStatus === "approved_public")
       : [];
-    await recordQuestion({
+    await recordQuestion(caller, {
       question,
       outcome: "clarify",
       matchedBy,
@@ -3368,7 +3415,7 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
   const aggregate = await fetchAndAggregate(effectiveQuery, year, yearItem.id);
   if (!aggregate) {
     logEvent("aggregate_unavailable");
-    await recordQuestion({
+    await recordQuestion(caller, {
       question,
       outcome: "aggregate_unavailable",
       matchedBy,
@@ -3406,7 +3453,7 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
   });
   const top = projected.breakdown?.[0] ?? null;
   logEvent(`answered_${projected.status}`);
-  await recordQuestion({
+  await recordQuestion(caller, {
     question,
     outcome: projected.status,
     matchedBy,

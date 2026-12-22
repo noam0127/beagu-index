@@ -115,9 +115,9 @@ test("공시연도로 대조하고 같은 공시연도에 기록된 두 값이 �
 });
 
 test("미공개 문항 뒤에 연도만 바꿔 되묻는 로그인 대화를 이어간다", async () => {
-  const first = await ask("2026년 해강초 친목회 알려줘", {authUser:true});
+  const first = await ask("2026년 해강초 친목회 알려줘", {body:{save_history:true}});
   assert.equal(first.status, "clarify");
-  const second = await ask("그러면 2025년에는?", {authUser:true, body:{thread_id:first.thread_id}});
+  const second = await ask("그러면 2025년에는?", {body:{save_history:true, thread_id:first.thread_id}});
   assert.equal(second.status, "answered");
   assert.equal(second.school_name, "해강초등학교");
   assert.equal(second.item_id, "Q44");

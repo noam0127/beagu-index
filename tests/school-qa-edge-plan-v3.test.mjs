@@ -324,7 +324,7 @@ test("region_compare: 두 지역을 승인 문항으로 비교하는 질문이 �
 test("후속 문맥 091: 로그인 스레드의 '해강초는?'이 school_info 규칙이 아니라 직전 문항을 이어 답한다", async () => {
   setUsage(0, 15);
   // 1) 설정 질문 — 규칙 school_item 답변에 plan_context가 실리고 스레드에 저장된다
-  const r1 = await askEdge("2025년 해강초 토요근무 알려줘", { level: 1, authUser: true });
+  const r1 = await askEdge("2025년 해강초 토요근무 알려줘", { level: 1, body: { save_history: true } });
   assert.equal(r1.data.status, "answered");
   assert.equal(r1.data.intent, "school_item");
   assert.equal(r1.data.questionKey, undefined); // school_item 응답에는 questionKey 필드가 없다(plan_context로 확인)
@@ -335,7 +335,7 @@ test("후속 문맥 091: 로그인 스레드의 '해강초는?'이 school_info �
 
   // 2) "해강초는?" — 클라이언트 context 없이 thread_id만 보낸다
   setAiOutput("해강초는?", { intent: "school_item", schoolQuery: "해강초", questionKey: "saturday_work", year: 2025, value: null, sido: "부산광역시" });
-  const r2 = await askEdge("해강초는?", { level: 1, authUser: true, body: { thread_id: threadId } });
+  const r2 = await askEdge("해강초는?", { level: 1, body: { save_history: true, thread_id: threadId } });
   assert.equal(r2.data.status, "answered");
   assert.equal(r2.data.intent, "school_item"); // school_info가 아니다
   assert.equal(r2.data.school_name, "해강초등학교");
@@ -353,7 +353,7 @@ test("후속 문맥 091: 로그인 스레드의 '해강초는?'이 school_info �
 test("후속 문맥 092: 2026 미승인 clarify에도 plan_context를 남겨 '그럼 작년에는?'이 2025 답을 찾는다", async () => {
   setUsage(0, 15);
   // 1) "올해 해강초 친목회 알려줘" → 2026년은 공개 승인 자료 없음 clarify → plan_context(year 2026) 포함
-  const r1 = await askEdge("올해 해강초 친목회 알려줘", { level: 1, authUser: true });
+  const r1 = await askEdge("올해 해강초 친목회 알려줘", { level: 1, body: { save_history: true } });
   assert.equal(r1.data.status, "clarify");
   assert.deepEqual(r1.data.plan_context, { intent: "school_item", questionKey: "social_club", year: 2026, schoolQuery: "해강초" });
   assert.equal(typeof r1.data.thread_id, "string");
@@ -362,7 +362,7 @@ test("후속 문맥 092: 2026 미승인 clarify에도 plan_context를 남겨 '�
 
   // 2) "그럼 작년에는?" — 서버가 읽은 직전 문맥(2026)으로 AI가 2025 school_item 계획을 낸다
   setAiOutput("그럼 작년에는?", { intent: "school_item", schoolQuery: "해강초", questionKey: "social_club", year: 2025, sido: "부산광역시" });
-  const r2 = await askEdge("그럼 작년에는?", { level: 1, authUser: true, body: { thread_id: threadId } });
+  const r2 = await askEdge("그럼 작년에는?", { level: 1, body: { save_history: true, thread_id: threadId } });
   assert.equal(r2.data.status, "answered");
   assert.equal(r2.data.intent, "school_item");
   assert.equal(r2.data.item_id, "Q44");
@@ -380,16 +380,16 @@ test("후속 문맥 092: 2026 미승인 clarify에도 plan_context를 남겨 '�
 
 test("후속 문맥: 중간에 문맥 없는 service_answer가 저장돼도 서버가 최근 plan_context 답변을 찾는다", async () => {
   setUsage(0, 15);
-  const r1 = await askEdge("해강초 조퇴 구두보고 있어?", { level: 1, authUser: true });
+  const r1 = await askEdge("해강초 조퇴 구두보고 있어?", { level: 1, body: { save_history: true } });
   assert.equal(r1.data.status, "answered");
   const threadId = r1.data.thread_id;
   // 중간에 FAQ 답변(service_answer, plan_context 없음)이 저장된다
-  const mid = await askEdge("레벨 어떻게 올려?", { level: 1, authUser: true, body: { thread_id: threadId } });
+  const mid = await askEdge("레벨 어떻게 올려?", { level: 1, body: { save_history: true, thread_id: threadId } });
   assert.equal(mid.data.status, "service_answer");
   assert.equal(mid.data.plan_context, undefined);
 
   setAiOutput("그럼 작년에는?", { intent: "school_item", schoolQuery: "해강초", questionKey: "leave_verbal_report", year: 2024, sido: "부산광역시" });
-  const r3 = await askEdge("그럼 작년에는?", { level: 1, authUser: true, body: { thread_id: threadId } });
+  const r3 = await askEdge("그럼 작년에는?", { level: 1, body: { save_history: true, thread_id: threadId } });
   assert.equal(r3.data.status, "answered");
   assert.equal(r3.data.intent, "school_item");
   assert.equal(r3.data.year, 2024);
