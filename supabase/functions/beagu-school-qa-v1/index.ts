@@ -3154,7 +3154,8 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
       region: effectiveQuery.sigungu ? `${effectiveQuery.sido} ${effectiveQuery.sigungu}` : effectiveQuery.sido,
       item_label: yearItem.label,
       item_id: yearItem.id,
-      // 화면 계약 유지용 필드. 숫자는 전부 core 계산값이다.      value_label: query.value ?? top?.value ?? null,
+      // 화면 계약 유지용 필드. 숫자는 전부 core 계산값이다.
+      value_label: query.value ?? top?.value ?? null,
       numerator_schools: projected.numerator ?? top?.count ?? null,
       denominator_schools: projected.denominator?.validSchoolCount ?? null,
       excluded_tie_schools: projected.tieExcludedCount,
