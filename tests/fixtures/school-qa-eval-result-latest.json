@@ -1,6 +1,6 @@
 {
   "version": "20261222-school-qa-eval-result-v1",
-  "ran_at": "2026-12-22T00:53:32.246Z",
+  "ran_at": "2026-12-22T04:43:39.869Z",
   "engine": "tests/helpers/school-qa-local-engine.mjs (mock AI + synthetic snapshot; NOT real Gemini)",
   "totals": {
     "cases": 100,

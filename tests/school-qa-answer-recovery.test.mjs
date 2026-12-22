@@ -180,6 +180,22 @@ test("명부의 부분 일치 한 건으로 다른 학교의 공식 통계를 �
   assert.equal(getUsage().used, 0);
 });
 
+test("정식 이름 앞에 그 학교의 시도명이 붙은 학교는 짧은 이름으로도 답한다", async () => {
+  snapshotState().schools.find(s => s.school_name === "해강초등학교").school_name = "부산해강초등학교";
+  const d = await ask("해강초 학생 수 알려줘");
+  assert.equal(d.status, "answered");
+  assert.equal(d.school_name, "부산해강초등학교");
+  assert.equal(d.fact_key, "students");
+  assert.equal(factCalls().length, 1);
+});
+
+test("다른 시도의 이름이 앞에 붙은 학교는 여전히 되묻는다", async () => {
+  snapshotState().schools.find(s => s.school_name === "해강초등학교").school_name = "서울해강초등학교";
+  const d = await ask("해강초 학생 수 알려줘");
+  assert.equal(d.status, "clarify");
+  assert.equal(factCalls().length, 0);
+});
+
 test("제공자 장애를 빈 JSON과 구분하고 차감분을 돌려준다", async t => {
   const mock = globalThis.fetch;
   t.mock.method(globalThis, "fetch", async (url, init) =>
