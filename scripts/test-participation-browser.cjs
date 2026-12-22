@@ -254,7 +254,7 @@ async function referralRecovery(page){
     if(await page.locator('#beaguRegionPersonalFeed').count()){
      assert.equal(await page.locator('.beagu-home-notice,#beaguHomeNoticeBody,#beaguRegionInterest').count(),0,'regional notice and old ranking intentionally removed');
      const homeSource=await fs.readFile('home.html','utf8');
-     await view(page,homeSource.includes('id="beaguHomeNoticeBody"')?'index.html':'games.html');await headerState(page,0);
+     await view(page,homeSource.includes('id="beaguHomeNoticeBody"')?'home.html':'games.html');await headerState(page,0);
     }
    }
    const notice=page.locator('.beagu-home-notice[data-notice-state]');
@@ -283,7 +283,7 @@ async function referralRecovery(page){
    assert.equal(tracker.welcomeClaims,1);
    assert.ok(tracker.logoutTokens?.includes(TOKEN1),'Upgrade revokes the old token');
    assert.equal(tracker.token,TOKEN2,'Old-token logout must preserve the new session');
-   for(const route of ['index.html','search-lv1.html','statistics.html','games.html','challenge.html']){
+   for(const route of ['home.html','search-lv1.html','statistics.html','games.html','challenge.html']){
     await view(page,route);await headerState(page,2);await hiddenCards(page);
    }
    assert.equal(await page.locator('#challengeMemberOverlay').count(),0);
