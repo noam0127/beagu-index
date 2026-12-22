@@ -106,7 +106,7 @@ async function call(user, action, body = {}, extra = {}) {
   const headers = { 'Content-Type': 'application/json', ...extra };
   if (user) headers.Authorization = 'Bearer ' + token(user);
   const result = await handler(new Request(origin + '/qa', {
-    method:'POST', headers, body: JSON.stringify({ action, ...body })
+    method:'POST', headers, body: JSON.stringify({ action, history_client:"separate-sessions-v1", ...body })
   }));
   assert.match(result.headers.get('cache-control') || '', /\bno-store\b/i);
   return { code: result.status, body: await result.json() };
