@@ -9,7 +9,7 @@ import personalFeedContract from './helpers/personal-school-feed-contract.cjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-const pages=["index.html","search.html","statistics.html","games.html","challenge.html","school-report.html","faq.html","culture-reports.html","search-lv1.html","levels.html","survey.html","release-policy.html","about.html","ai-guide.html","research.html","methodology.html","school-culture.html","teacher-transfer.html","work-environment.html","democratic-culture.html","arcade-history.html"];
+const pages=["home.html","search.html","statistics.html","games.html","challenge.html","school-report.html","faq.html","culture-reports.html","search-lv1.html","levels.html","survey.html","release-policy.html","about.html","ai-guide.html","research.html","methodology.html","school-culture.html","teacher-transfer.html","work-environment.html","democratic-culture.html","arcade-history.html"];
 const expected=["school-qa.html","index.html","search.html","statistics.html","culture-reports.html","faq.html","challenge.html","games.html","about.html","ai-guide.html","https://www.youtube.com/@CaribeManatee/community"];
 const read=p=>memberStage2Contract.beforeAuthCache(p,readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const memberStage2Files=memberStage2Contract.approved(read);
@@ -18,7 +18,7 @@ for(const page of pages){
  const source=read(page);
  const nav=[...source.matchAll(/<nav id="beagu-primary-nav"[^>]*>([\s\S]*?)<\/nav>/g)];
  assert.equal(nav.length,1,page+' single primary nav');
- assert.deepEqual([...nav[0][1].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(x=>x[1]),source.includes('beagu-minimal-home')?[...expected,'survey.html','methodology.html','release-policy.html','guide.html']:expected,page+' static menu order');
+ assert.deepEqual([...nav[0][1].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(x=>x[1]),source.includes('beagu-minimal-home')?[expected[0],'home.html',...expected.slice(2),'survey.html','methodology.html','release-policy.html','guide.html']:expected,page+' static menu order');
  assert.match(source,/styles\/beagu-harmonious-court-v11500\.css\?v=20261216-together-r5-badge-6ce04e1e65(?=")/);
  assert.match(source,/js\/beagu-communication-court-v11406\.js\?v=20261222-bolly-r2-first-b7bd022f02(?=")/);
  assert.doesNotMatch(nav[0][1],/<small>|beagu-drawer-section|BBAEGUINDEX/);
@@ -58,9 +58,9 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
   const snapshotScript='<script defer src="js/beagu-ranking-snapshot-v12302.js?v='+ (dailyRank?'20261209-kst-daily':'12302-45m') +'"></script>\n';
   assert.equal(afterHome.split(snapshotScript).length,2,'exactly one reviewed snapshot reader');
   assert.ok(afterHome.indexOf(snapshotScript)<afterHome.indexOf('src="js/beagu-school-interest-v1.js?'),'snapshot reader precedes renderer');
-  for(const p of ['index.html','search.html','search-lv1.html']){
-   const html=p==='index.html'?afterHome:read(p),school=html.match(/<section\b[^>]*id="beaguInterest"[^>]*>[\s\S]*?<\/section>/)?.[0];
-   if(personalSchoolFeed&&p!=='index.html'){
+  for(const p of ['home.html','search.html','search-lv1.html']){
+   const html=p==='home.html'?afterHome:read(p),school=html.match(/<section\b[^>]*id="beaguInterest"[^>]*>[\s\S]*?<\/section>/)?.[0];
+   if(personalSchoolFeed&&p!=='home.html'){
     personalFeedContract.schoolSurface(html);
     if(assertRegionFeedPage(html,p))continue;
     assert.match(html.match(/<section\b[^>]*id="beaguRegionInterest"[^>]*>[\s\S]*?<\/section>/)?.[0]||'',/45분마다 갱신/);
@@ -74,14 +74,14 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
     assert.equal(html.split(expectedSchool).length,2,p+' exact daily school renderer revision');
     assert.equal(html.split(snapshotScript).length,2,p+' exact daily snapshot revision');
     assert.ok(html.indexOf(snapshotScript)<html.indexOf(expectedSchool),p+' snapshot precedes renderer');
-    if(p==='index.html')assert.match(school,/매일 자정 초기화 · 오늘 검색·선택 활동/);
-    if(p!=='index.html'&&!assertRegionFeedPage(html,p)){
+    if(p==='home.html')assert.match(school,/매일 자정 초기화 · 오늘 검색·선택 활동/);
+    if(p!=='home.html'&&!assertRegionFeedPage(html,p)){
      const expectedRegion='<script defer src="js/beagu-region-interest-v1.js?v=20261209-kst-daily"></script>';
      assert.equal(html.split(expectedRegion).length,2,p+' exact daily region renderer revision');
      assert.match(html.match(/<section\b[^>]*id="beaguRegionInterest"[^>]*>[\s\S]*?<\/section>/)?.[0]||'',/매일 자정 초기화 · 오늘 지역 선택 활동/);
     }
    }
-   if(p!=='index.html'&&!assertRegionFeedPage(html,p))assert.match(html.match(/<section\b[^>]*id="beaguRegionInterest"[^>]*>[\s\S]*?<\/section>/)?.[0]||'',/45분마다 갱신/,p+' region label retained');
+   if(p!=='home.html'&&!assertRegionFeedPage(html,p))assert.match(html.match(/<section\b[^>]*id="beaguRegionInterest"[^>]*>[\s\S]*?<\/section>/)?.[0]||'',/45분마다 갱신/,p+' region label retained');
   }
   reviewedHome=afterHome.replace(snapshotScript,'')
    .replace(dailyRank?'매일 자정 초기화 · 오늘 검색·선택 활동에 따른 관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.':'\u0000','최근 72시간 검색·선택 활동에 따른 관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다.')

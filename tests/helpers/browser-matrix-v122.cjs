@@ -3,14 +3,14 @@ const {execFileSync}=require('node:child_process');
 const fs=require('node:fs');
 const {isHeroColorPaths,reviewedColorOnly}=require('./hero-color-scope.cjs');
 const {PAGE,isIntroPaths,reviewedIntroOnly}=require('./intro-copy-scope.cjs');
-const main=['index.html','search.html','statistics.html','school-report.html','games.html','challenge.html','search-lv1.html'];
+const main=['home.html','search.html','statistics.html','school-report.html','games.html','challenge.html','search-lv1.html'];
 const compact=[
  {robot:false,width:1280,pages:main,interactive:true},
  {robot:false,width:390,pages:[...main,'release-policy.html'],interactive:true},
- {robot:false,width:320,pages:['index.html','search.html'],interactive:false},
- {robot:false,width:768,pages:['index.html','statistics.html'],interactive:false},
- {robot:true,width:1280,pages:['index.html','methodology.html','school-culture.html'],interactive:false},
- {robot:true,width:375,pages:['index.html','school-report.html'],interactive:false}
+ {robot:false,width:320,pages:['home.html','search.html'],interactive:false},
+ {robot:false,width:768,pages:['home.html','statistics.html'],interactive:false},
+ {robot:true,width:1280,pages:['home.html','methodology.html','school-culture.html'],interactive:false},
+ {robot:true,width:375,pages:['home.html','school-report.html'],interactive:false}
 ];
 const retired=require('./retired-test-paths-v122.json');
 const safe=new Set([...retired,'tests/site-release-packaging.py','tests/helpers/retired-test-paths-v122.json','tests/v122-retired-test-dependencies.cjs','scripts/test-school-first-landing.cjs','scripts/test-participation-browser.cjs','.github/workflows/v121-authorization-privacy.yml','release-info.json','release-candidate.json','development-roadmap.json','scripts/release-manager/candidate-source.json','tests/v11500-harmonious-browser.cjs','tests/helpers/browser-matrix-v122.cjs','tests/v122-browser-matrix.cjs','.github/workflows/v121-browser-ui.yml']);
