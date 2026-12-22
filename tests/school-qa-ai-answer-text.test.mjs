@@ -4,6 +4,7 @@
 // 실행: node --test tests/school-qa-ai-answer-text.test.mjs
 import { test, before, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { DEFAULT_DAILY_LIMITS } from "../js/school-qa-core.mjs";
 import {
   askEdge,
@@ -334,4 +335,15 @@ test("⑤ 레벨·한도 불변: 문장 생성은 한도 계산·차감을 바�
   assert.equal(r4.data.status, "level_locked");
   assert.equal(r4.data.required_level, 1);
   assert.equal(r4.data.message.includes("공개 승인 대표값"), false);
+});
+
+test("⑥ 문장 생성 타임아웃 상수: ANSWER_TEXT_TIMEOUT_MS=10초, 제공자 fetch는 AI_TIMEOUT_MS=8초 유지", () => {
+  const src = readFileSync(
+    new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url),
+    "utf8",
+  );
+  assert.equal((src.match(/const ANSWER_TEXT_TIMEOUT_MS = /g) ?? []).length, 1);
+  assert.match(src, /^const ANSWER_TEXT_TIMEOUT_MS = 10_000;$/m);
+  assert.match(src, /^const AI_TIMEOUT_MS = 8_000;$/m);
+  assert.match(src, /withAnswerTextTimeout\(AI_PROVIDERS\[name\]\(system, user, false\), ANSWER_TEXT_TIMEOUT_MS\)/);
 });

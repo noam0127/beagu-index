@@ -1290,7 +1290,7 @@ async function generateAssistantReply(
  * ------------------------------------------------------------------ */
 
 const ANSWER_TEXT_MAX_CHARS = 600;
-const ANSWER_TEXT_TIMEOUT_MS = 5_000;
+const ANSWER_TEXT_TIMEOUT_MS = 10_000;
 
 type AnswerTextLink = { label: string; href: string };
 
