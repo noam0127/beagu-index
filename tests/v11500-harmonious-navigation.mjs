@@ -157,7 +157,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
    assert.equal(read(file),old(file),file+' unchanged');
   }
  }
- assert.equal(read('robots.txt'),cmsContract.expectedDiscovery('robots.txt',old('robots.txt')));assert.equal(read('sitemap.xml'),cmsContract.expectedDiscovery('sitemap.xml',old('sitemap.xml').replace('</urlset>',['guide','guide-start','guide-school-card','guide-region-sort','guide-junior-teacher','guide-mbti','guide-levels','guide-honor','guide-invite','guide-game'].map(x=>'<url><loc>https://baeguindex.com/'+x+'.html</loc></url>').join('\n')+'\n</urlset>')));
+ assert.equal(read('robots.txt'),cmsContract.expectedDiscovery('robots.txt',old('robots.txt')));assert.equal(read('sitemap.xml'),cmsContract.expectedDiscovery('sitemap.xml',old('sitemap.xml').replace('</urlset>',['guide','guide-start','guide-school-card','guide-region-sort','guide-junior-teacher','guide-mbti','guide-levels','guide-honor','guide-invite','guide-game','home'].map(x=>'<url><loc>https://baeguindex.com/'+x+'.html</loc></url>').join('\n')+'\n</urlset>')));
  // The two source manuscripts carry the same notice asset as their rendered pages.
  // Permit only this reviewed cache token; every other source byte must still
  // match the historical baseline, including authentication and notice markup.

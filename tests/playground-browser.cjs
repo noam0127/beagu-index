@@ -55,9 +55,9 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
      else if(await checkPocketMenu(page,width,{active:'play',resize:width===390&&tier===0})){/* new mobile navigation exercised by the shared contract */}
      else if(await page.locator('#beagu-primary-nav').count()){
        const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
-       const links=['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
+       const links=['home.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
        const mobile=mobileIntegrated&&width<=768;
-       const mobileVisible=['school-qa.html',links[0],'recent-schools.html',...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'survey.html',links[9]];
+       const mobileVisible=['index.html',links[0],'recent-schools.html',...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'survey.html',links[9]];
        const menuNames=[...(mergedDiscovery?['볼리','둘러보기','나의 기록']:['볼리','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지',surveyMenuLabel];
        const hiddenLinks=[...(mergedDiscovery?[links[1]]:[]),links[3],links[4],links[7],links[8]];
        assert.deepEqual(await menu.locator('a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),(mobile||unifiedMenu)?[...hiddenLinks,...mobileVisible]:uiHotfix?[links[0],links[2],links[6],links[5],links[9],links[1],links[3],links[4],links[7],links[8]]:links);

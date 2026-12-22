@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://baeguindex.com/</loc></url>
-<url><loc>https://baeguindex.com/home.html</loc></url>
 <url><loc>https://baeguindex.com/ai-guide.html</loc></url>
 <url><loc>https://baeguindex.com/about.html</loc></url>
 <url><loc>https://baeguindex.com/school-culture.html</loc></url>
@@ -23,4 +22,5 @@
 <url><loc>https://baeguindex.com/guide-invite.html</loc></url>
 <url><loc>https://baeguindex.com/guide-game.html</loc></url>
 <url><loc>https://baeguindex.com/culture-reports.html?archive=1</loc></url>
+<url><loc>https://baeguindex.com/home.html</loc></url>
 </urlset>
