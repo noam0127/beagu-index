@@ -1,0 +1,33 @@
+import {auditSchoolinfoPartitions} from '../scripts/audit-schoolinfo-partition-coverage.mjs';
+function test(){
+ const a={sidoCode:"11",sggCode:"11110"},b={sidoCode:"26",sggCode:"26110"};
+ const scope={officialCodeTableVerified:true,completeCodeTable:true,scopeVerified:true,sourceUrl:"https://www.schoolinfo.go.kr/download/sido_sggCode.xlsx",sourceVersion:"SYNTHETIC",sourceHash:"a".repeat(64),expectedPartitions:2,partitions:[a,b],collectionEdition:"TEST"};
+ const rec={...a,apiType:"0",schulKndCode:"02",collectionEdition:"TEST",resultCode:"success",completeResponseVerified:true,geographyVerified:true,elementaryScopeVerified:true,responseHash:"b".repeat(64),rowCount:1,disclosureCodes:["S000000001"]};
+ const second={...rec,...b,rowCount:0,disclosureCodes:[]};
+ const go=(r=[],s=scope)=>auditSchoolinfoPartitions(s,r);
+ let n=0;const chk=(v,m)=>{if(!v)throw Error(m);n++};
+ chk(go().requests.length===2&&go().acceptedPartitions===0,"two planned");
+ chk(go().requests.every(x=>x.sggCode&&x.apiType==="0"&&x.schulKndCode==="02"&&!Object.hasOwn(x,"apiKey")),"mandatory region/no secret");
+ chk(go([rec]).acceptedPartitions===1&&go([rec]).requests[0].sggCode===b.sggCode,"resume");
+ chk(go([rec,second]).status==="partition-receipts-complete-only","verified empty valid");
+ chk(go([rec,second]).schoolCoverage===null&&!go([rec,second]).reportEligible,"not school coverage");
+ chk(go([rec,{...second,resultCode:"fail"}]).acceptedPartitions===1,"failed not complete");
+ chk(go([rec,{...second,completeResponseVerified:false}]).acceptedPartitions===1,"truncated not complete");
+ chk(go([rec,{...second,geographyVerified:false}]).acceptedPartitions===1,"geography not verified");
+ chk(go([rec,{...second,elementaryScopeVerified:false}]).acceptedPartitions===1,"level not verified");
+ chk(go([rec,{...second,rowCount:1}]).acceptedPartitions===1,"count mismatch");
+ chk(go([rec,{...second,responseHash:""}]).acceptedPartitions===1,"no hash");
+ chk(go([rec,rec]).status==="withheld","duplicate receipt");
+ chk(go([rec,{...second,rowCount:1,disclosureCodes:rec.disclosureCodes}]).status==="withheld","duplicate school across partitions");
+ chk(go([{...rec,disclosureCodes:["7000001"]}]).status==="withheld","namespace");
+ chk(go([{...rec,collectionEdition:"OLD"}]).status==="withheld","mixed editions");
+ chk(go([{...rec,schulKndCode:"03"}]).status==="withheld","wrong level");
+ chk(go([{...rec,sggCode:"99999"}]).status==="withheld","unknown geography");
+ chk(go([],{...scope,completeCodeTable:false}).status==="withheld","not full code table");
+ chk(go([],{...scope,partitions:[a,a]}).status==="withheld","duplicate partition");
+ chk(go([],{...scope,partitions:[a]}).status==="withheld","missing region");
+ chk(go([],{...scope,sourceHash:""}).status==="withheld","no source hash");
+ chk(go([],{...scope,sourceUrl:"https://example.org"}).status==="withheld","wrong source");
+ return n;
+}
+console.log('Schoolinfo partition coverage: '+test()+' cases passed');

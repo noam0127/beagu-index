@@ -1,0 +1,208 @@
+{
+  "schema": "beagu.education-statistics-lineage.v1",
+  "asOf": "2026-12-12",
+  "status": "development-only-hold",
+  "sources": {
+    "KEDI2026H1": {
+      "provider": "교육부·한국교육개발원",
+      "title": "2026년 상반기 유·초·중등 교육기본통계조사 지침서",
+      "edition": "CRM 2026-16",
+      "year": 2026,
+      "round": "상반기",
+      "url": "https://www.jne.go.kr/upload/open/na/bbs_297/ntt_5171896/doc_ed5d7069-1dd7-432f-aae1-988d3f5b7b031773a9082b29442.pdf",
+      "locator": "제5부 부록 V, 연계 개요·일치 항목·자료 비교 방법 (인쇄면 601~604 부근)",
+      "method": "공식 PDF 텍스트의 연계표·초등 적용 열 대조; 표 이미지 렌더링 실패",
+      "sample": "해당 없음(조사지침, 학교 관측자료 아님)",
+      "limit": "상반기 지침에서 확인한 연결 관계만 적용; 하반기 및 다른 연도 정의 미검증; 학교별 원자료와 정정 이력 미확보"
+    }
+  },
+  "linkedExclusionCodes": [
+    "common",
+    "3-가-1",
+    "3-가-2",
+    "3-가-3",
+    "3-나",
+    "5-가",
+    "5-나-1",
+    "5-나-2",
+    "6-가",
+    "6-나-1",
+    "6-나-2",
+    "13-나",
+    "13-다",
+    "15-다",
+    "15-바"
+  ],
+  "linkedBlankCodes": [
+    "2-나"
+  ],
+  "fields": [
+    {
+      "id": "class-count",
+      "code": "3-가-3",
+      "label": "학급 수",
+      "limit": "명세별 학급 범위 일치 필요",
+      "unit": "학급",
+      "sourceRefs": [
+        "KEDI2026H1"
+      ],
+      "scope": "domestic-elementary",
+      "year": 2026,
+      "round": "H1",
+      "status": "manual-mapping-candidate",
+      "observed": null
+    },
+    {
+      "id": "student-count",
+      "code": "3-가-3",
+      "label": "학생 수",
+      "limit": "학급·학생 모집단 일치 필요",
+      "unit": "명",
+      "sourceRefs": [
+        "KEDI2026H1"
+      ],
+      "scope": "domestic-elementary",
+      "year": 2026,
+      "round": "H1",
+      "status": "manual-mapping-candidate",
+      "observed": null
+    },
+    {
+      "id": "teacher-position",
+      "code": "6-가",
+      "label": "직위별 교원 수",
+      "limit": "직위 분류와 집계범위 일치 필요",
+      "unit": "명",
+      "sourceRefs": [
+        "KEDI2026H1"
+      ],
+      "scope": "domestic-elementary",
+      "year": 2026,
+      "round": "H1",
+      "status": "manual-mapping-candidate",
+      "observed": null
+    },
+    {
+      "id": "teacher-certification",
+      "code": "6-나-1",
+      "label": "자격별 교원 수",
+      "limit": "자격 분류 일치 필요",
+      "unit": "명",
+      "sourceRefs": [
+        "KEDI2026H1"
+      ],
+      "scope": "domestic-elementary",
+      "year": 2026,
+      "round": "H1",
+      "status": "manual-mapping-candidate",
+      "observed": null
+    },
+    {
+      "id": "homeroom-teacher",
+      "code": "6-나-2",
+      "label": "담임교사 수",
+      "limit": "초등학교 적용; 교과전담과 별개",
+      "unit": "명",
+      "sourceRefs": [
+        "KEDI2026H1"
+      ],
+      "scope": "domestic-elementary",
+      "year": 2026,
+      "round": "H1",
+      "status": "manual-mapping-candidate",
+      "observed": null
+    },
+    {
+      "id": "subject-specialist",
+      "code": "6-나-2",
+      "label": "교과전담교사 수",
+      "limit": "초등학교 적용; 담임과 별개",
+      "unit": "명",
+      "sourceRefs": [
+        "KEDI2026H1"
+      ],
+      "scope": "domestic-elementary",
+      "year": 2026,
+      "round": "H1",
+      "status": "manual-mapping-candidate",
+      "observed": null
+    },
+    {
+      "id": "weekly-instruction",
+      "code": "2-나",
+      "label": "주당 수업시수",
+      "limit": "시간 단위 및 산식 일치 필요",
+      "unit": "시수",
+      "sourceRefs": [
+        "KEDI2026H1"
+      ],
+      "scope": "domestic-elementary",
+      "year": 2026,
+      "round": "H1",
+      "status": "manual-mapping-candidate",
+      "observed": null
+    },
+    {
+      "id": "teacher-support-space",
+      "code": "5-나-1",
+      "label": "교원지원공간",
+      "limit": "실수/면적 등 실제 원본 단위 확인 전 보류",
+      "unit": null,
+      "sourceRefs": [
+        "KEDI2026H1"
+      ],
+      "scope": "domestic-elementary",
+      "year": 2026,
+      "round": "H1",
+      "status": "manual-mapping-candidate",
+      "observed": null
+    },
+    {
+      "id": "library-staff",
+      "code": "15-다",
+      "label": "도서관 교직원 수",
+      "limit": "사서교사와 사서직원 범위 구분",
+      "unit": "명",
+      "sourceRefs": [
+        "KEDI2026H1"
+      ],
+      "scope": "domestic-elementary",
+      "year": 2026,
+      "round": "H1",
+      "status": "manual-mapping-candidate",
+      "observed": null
+    },
+    {
+      "id": "general-staff",
+      "code": "15-바",
+      "label": "일반직 직원",
+      "limit": "전체 직원 수 아님",
+      "unit": "명",
+      "sourceRefs": [
+        "KEDI2026H1"
+      ],
+      "scope": "domestic-elementary",
+      "year": 2026,
+      "round": "H1",
+      "status": "manual-mapping-candidate",
+      "observed": null
+    },
+    {
+      "id": "indefinite-contract-staff",
+      "code": "15-바",
+      "label": "교육공무직 무기계약 직원",
+      "limit": "전체 교육공무직 수 아님",
+      "unit": "명",
+      "sourceRefs": [
+        "KEDI2026H1"
+      ],
+      "scope": "domestic-elementary",
+      "year": 2026,
+      "round": "H1",
+      "status": "manual-mapping-candidate",
+      "observed": null
+    }
+  ],
+  "rule": "연계 공시와 교육통계는 동일 원천의 파생일 수 있어 독립 관측·독립 검증으로 셈하지 않는다. 비교는 기준일·학교코드·필드 정의·공시판·정정 여부·공개 적격성을 확인한 뒤 수행. 누락은 0이 아님.",
+  "notCovered": "일치표 전체 필드 전수화 아님; 학교코드별 실제 관측 0; 원본 자료 및 후속 판 확인 전 보고서 반영 금지"
+}

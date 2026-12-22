@@ -1,0 +1,5 @@
+# #592 2026-12-10: pending fiscal evidence (development only)
+
+The three remaining comparison regions now distinguish reported committee review from verified official program documents. F31–F35 source metadata, no new fiscal amounts. Official council listing confirms only publication; attachment and final resolutions not acquired. Chungnam final plenary scheduled Dec 15, unified authority Dec 16; these dates are not decisions. Gwangju/Jeonnam share one legal provider. School pending paths remain within unlinked coverage, counted once by school code, not actual support. No allocation, expenditure or award estimate. Research register v2.86 contains unapproved labels; no new private result imported.
+
+Actual in-memory candidate fixture: total 6564, affected schools 1039 ({"충남":424,"광주":158,"전남":457}), upper 43, targeted JSON/HTML/source reference checks 1082, synthetic 2026 cert. No official CI, actual browser/PDF, production write or deployment. Existing generator and tests changed only on Draft branch. #501 HOLD unchanged.

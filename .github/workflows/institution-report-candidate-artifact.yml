@@ -1,0 +1,65 @@
+name: Institution reports candidate artifact (non-deploy)
+on:
+  push:
+    branches:
+      - feat/institution-culture-reports-20261208
+permissions:
+  contents: read
+concurrency:
+  group: institution-report-candidate-593
+  cancel-in-progress: true
+jobs:
+  stage:
+    if: github.repository == 'noam0127/beagu-index' && github.ref == 'refs/heads/feat/institution-culture-reports-20261208'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rehearse selective integration and prepare actual public files (no deployment)
+        shell: bash
+        run: |
+          set -euo pipefail
+          original=$(git rev-parse HEAD)
+          baseline=3626cb4ea951ea0d7b3df6e832f74b3a9b11b5f3
+          shared_ancestor=76d4044a330ef7c63dbbc6dea38224bf000f32d0
+          human=d93ed6a08758df93d2971b7481d9f31d1e1b668f
+          editorial=3626cb4ea951ea0d7b3df6e832f74b3a9b11b5f3
+          for commit in "$baseline" "$human" "$editorial"; do git cat-file -e "$commit^{commit}"; done
+          git merge-base --is-ancestor "$baseline" "$original"
+          git merge-base --is-ancestor "$shared_ancestor" "$human"
+          git merge-base --is-ancestor "$baseline" "$editorial"
+          human_paths=(agents/culture-reports.json agents/culture-reports.md culture-reports.html data/culture-magazine-v1.json js/beagu-culture-magazine-v1.js scripts/build-public-agent-guides.mjs styles/beagu-culture-magazine-v1.css)
+          editorial_paths=(agents/editorials/index.json agents/editorials/study-2026-actual-rest.json agents/editorials/study-2026-safe-voice.json agents/editorials/study-2026-satisfaction-staying.json)
+          # Never overwrite an independently changed file; use the central controller to resolve conflicts.
+          git diff --exit-code "$baseline" "$original" -- "${human_paths[@]}" "${editorial_paths[@]}"
+          git diff --exit-code "$shared_ancestor" "$human" -- "${editorial_paths[@]}"
+          git diff --exit-code "$baseline" "$editorial" -- "${human_paths[@]}"
+          git switch -c integration/institution-report-rehearsal-593
+          git restore --source="$human" --staged --worktree -- "${human_paths[@]}"
+          git diff --exit-code "$baseline" "$editorial" -- "${editorial_paths[@]}"
+          # Editorial publication is already on the live baseline: preserve it.
+          git -c user.name='Institution report rehearsal' -c user.email='rehearsal@users.noreply.github.com' commit -m 'Local-only rehearsal of reviewed public content paths'
+          integrated=$(git rev-parse HEAD)
+          output="$RUNNER_TEMP/institution-report-integration-rehearsal"
+          mkdir -p "$output"
+          node scripts/prepare-institution-report-release.mjs --root "$PWD" --expected-sha "$integrated" --as-of "$(TZ=Asia/Seoul date +%F)" > "$output/preparation-audit.json"
+          node --input-type=module -e 'import fs from "node:fs"; const a=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); if(a.status!=="prepared-for-review-not-committed-not-published"||a.reportCount!==6564) throw Error("INTEGRATION_REHEARSAL_INCOMPLETE"); console.log(JSON.stringify(a))' "$output/preparation-audit.json"
+          for item in agents/institution-reports culture-reports.html agents/index.json llms.txt sitemap.xml robots.txt; do
+            mkdir -p "$output/site/$(dirname "$item")"
+            cp -a "$item" "$output/site/$item"
+          done
+          printf 'Original candidate: %s\nBaseline: %s\nHuman source: %s\nEditorial source: %s\nLocal-only integrated source: %s\nNo push, approval or deployment.\n' "$original" "$baseline" "$human" "$editorial" "$integrated" > "$output/source-revisions.txt"
+      - name: Preserve integrated rehearsal files for central review
+        uses: actions/upload-artifact@v4
+        with:
+          name: institution-report-integration-rehearsal-${{ github.sha }}
+          path: ${{ runner.temp }}/institution-report-integration-rehearsal/
+          if-no-files-found: error
+          retention-days: 3

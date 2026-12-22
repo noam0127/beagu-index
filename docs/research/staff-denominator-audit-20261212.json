@@ -1,0 +1,63 @@
+{
+  "schema": "beagu.staff-denominator-audit.v1",
+  "asOf": "2026-12-12",
+  "status": "development-only-hold",
+  "source": {
+    "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/03/e76881ab-1309-4368-9c1a-c009e8ebd3f8.pdf",
+    "title": "2026 초·중등학교 정보공시 입력 지침서",
+    "locator": "6-가, 인쇄면 104~106; 6-나-1",
+    "method": "공식 검색 텍스트 대조; PDF 화면 확인 실패",
+    "limitations": "공공누리 출처표시·상업금지·변경금지 문서; 조사 정의 사실만 참고. 원자료와 실제 학교별 정정·근무상태 미확인."
+  },
+  "snapshot": {
+    "path": "data/public-school-basics-2026-v1.json",
+    "blob": "2a7547793e255e5d74b28d4bafa2bf99138d1213",
+    "version": "schoolinfo-2026-certified-v1",
+    "year": 2026,
+    "referenceDate": null,
+    "referenceDateStatus": "스냅샷 자체 미제공",
+    "method": "공개 스냅샷 고유 학교코드 및 정수·범위 검증; 개인/학교별 값 재전재 없음",
+    "result": {
+      "rows": 6277,
+      "uniqueSchoolCodes": 6277,
+      "allPositionTeacherCountsVerified": 0,
+      "activeStaffCountsVerified": 0,
+      "fteVerified": 0,
+      "officialStudentTeacherRatioVerified": 0
+    }
+  },
+  "definitions": [
+    {
+      "id": "certified-teacher-count",
+      "source": "기존 공개 스냅샷",
+      "meaning": "초등 정교사 1·2급 및 준교사 집계로 사용 중인 자격교원 수",
+      "limit": "실제 원본 집계 정의·기준일 미확인; 전체 교원 또는 실제 근무인원과 동일시 금지"
+    },
+    {
+      "id": "all-position-headcount",
+      "source": "6-가",
+      "meaning": "직위 기준 인원에는 휴직 상태와 계약제 인력이 포함될 수 있으며 원소속 기준 조사",
+      "limit": "현장에서 가용한 인력 및 FTE와 다름"
+    },
+    {
+      "id": "active-available-headcount",
+      "source": null,
+      "meaning": "실제 해당 기간 업무 수행 가능 인원",
+      "limit": "근무·파견·대체 등의 별도 공개 적격 집계 없이는 산출 금지"
+    },
+    {
+      "id": "fte",
+      "source": null,
+      "meaning": "근무시간을 표준 전일제 시간으로 환산",
+      "limit": "정수 인원으로 대체 금지"
+    },
+    {
+      "id": "official-student-teacher-ratio",
+      "source": null,
+      "meaning": "공식 통계의 학생 수 대비 교원 수",
+      "limit": "기존 자격교원 분모로 대체 금지"
+    }
+  ],
+  "schoolProposal": "업무별 가용 인원 및 대체 담당의 확인을 학교 자체 실행과제로 제시; 개인 근태·휴직 정보 수집 또는 공개 요구하지 않음. 지원청 집계는 검증된 비식별 학교별 지원 수요에 한정.",
+  "newObservations": 0
+}

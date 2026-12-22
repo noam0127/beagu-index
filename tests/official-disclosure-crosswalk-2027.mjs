@@ -1,0 +1,33 @@
+import {verifyOfficialCrosswalk,checkOfficialTrend} from '../scripts/audit-official-disclosure-crosswalk.mjs';
+import fs from 'node:fs';
+function checks(c,base){
+ let n=0;const check=(x,m)=>{if(!x)throw Error(m);n++};
+ const reject=(fn,m)=>{let rejected=false;try{fn()}catch{rejected=true}check(rejected,m)};
+ check(verifyOfficialCrosswalk(c,base).yearCounts[2023]===53,"2023");
+ check(verifyOfficialCrosswalk(c,base).yearCounts[2026]===51,"2026");
+ reject(()=>verifyOfficialCrosswalk({...c,rows:[...c.rows,c.rows[0]]},base),"duplicate");
+ reject(()=>verifyOfficialCrosswalk({...c,rows:c.rows.slice(0,-1)},base),"missing");
+ reject(()=>verifyOfficialCrosswalk({...c,rows:c.rows.map((x,i)=>i===0?{...x,definitionStatus:"verified"}:x)},base),"overclaim");
+ const safe={approval:"public-approved",withdrawn:false,publicationSafe:true,independentReview:true};
+ const a={...safe,schoolCode:"7000001",region:"경기",level:"elementary",officialCode:"3-가-1",applicable:true,year:2023,referenceDate:"2023-04-01",definitionId:"D1",unit:"명",basis:"school-total",denominatorDefinition:"전체 초등학생",indicatorId:"student-count",sourceRef:"S1",sourceVersion:"V1",value:100};
+ const b={...a,year:2026,referenceDate:"2026-04-01",sourceRef:"S2",sourceVersion:"V2",value:110};
+ const rev={...safe,definitionEquivalent:true,schoolIdentityVerified:true,periodComparable:true,applicabilityVerified:true,sourceRef:"GUIDE",sourceVersion:"REVIEW1",fromYear:2023,toYear:2026,officialCode:a.officialCode,schoolCode:a.schoolCode,fromDefinitionId:"D1",toDefinitionId:"D1",fromSourceVersion:"V1",toSourceVersion:"V2"};
+ const run=(x=a,y=b,r=rev,code="3-가-1")=>checkOfficialTrend(c,code,[x,y],r);
+ check(run().change===10,"verified change");
+ check(run({...a,value:0}).change===110,"real zero");
+ check(run(a,{...b,value:null}).change===null,"null");
+ check(run(a,{...b,schoolCode:"7000002"}).change===null,"identity");
+ check(run(a,{...b,withdrawn:true}).change===null,"withdrawal");
+ check(run(a,b,{...rev,definitionEquivalent:false}).change===null,"definition");
+ check(run(a,{...b,unit:"천명"}).change===null,"unit");
+ check(run(a,{...b,referenceDate:"2026-02-30"}).change===null,"date");
+ check(run(a,{...b,sourceVersion:"OTHER"}).change===null,"source revision");
+ check(run(a,{...b,denominatorDefinition:"일반학급만"}).change===null,"denominator");
+ check(run(a,{...b,year:2027,referenceDate:"2027-04-01"}).change===null,"future not catalogued");
+ check(run({...a,officialCode:"4-다"},{...b,officialCode:"4-다"},{...rev,officialCode:"4-다"},"4-다").change===null,"historical-only item");
+ check(run(a,b,{...rev,publicationSafe:false}).change===null,"output unsafe");
+ check(run(a,{...b,region:"재외한국학교"}).change===null,"overseas");
+ check(run(a,b,null).change===null,"no review");
+ return n;
+}
+const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));console.log('official crosswalk: '+checks(read('docs/research/official-disclosure-crosswalk-2023-2026.json'),read('docs/research/official-school-data-catalog-20261212.json'))+' cases passed');

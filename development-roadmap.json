@@ -4666,6 +4666,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 210,
+      "version": "v1.34.10",
+      "name": "내일을 여는 코트",
+      "scope": "내일을 여는 코트 · 2027학년도 전국 6,564편 교직문화 개선 보고서 후보 · 학교·교육지원청·지역별 공개 연결 · 직접 기록과 유사집단 참고 구분 · 운영 발행 및 관할 검증 별도",
+      "scope_type": "institution-culture-reports",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "feat/institution-culture-reports-20261208",
+      "baseline_sha": "3626cb4ea951ea0d7b3df6e832f74b3a9b11b5f3",
+      "dependencies": [
+        "v1.34.09"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

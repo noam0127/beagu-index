@@ -1,0 +1,106 @@
+{
+  "schema": "beagu.regional-staff-source-routes.v1",
+  "asOf": "2026-12-12",
+  "status": "development-only-hold",
+  "sources": [
+    {
+      "id": "SEOUL-6GA",
+      "region": "서울",
+      "indicator": "6-가",
+      "url": "https://data.seoul.go.kr/dataList/OA-22318/S/1/datasetView.do",
+      "title": "서울시 학교별 직위별 교원 현황",
+      "provider": "서울특별시교육청",
+      "origin": "학교알리미",
+      "metadata": "공개 2024-05-10; 열람판 데이터 갱신 2026-12-01, 메타 수정 2026-11-19; 별도 검색 캐시 2026-11-01 및 공공누리 1유형",
+      "limit": "서로 다른 페이지 판 표시; 최신 이용조건·실제 CSV·공시연도·학교코드 열 검증 필요. 화면에 파일 없음, 미리보기 최대 1000건."
+    },
+    {
+      "id": "SEOUL-15BA",
+      "region": "서울",
+      "indicator": "15-바",
+      "url": "https://data.seoul.go.kr/dataList/OA-22344/A/1/datasetView.do",
+      "title": "서울시 학교별 직원 현황",
+      "provider": "서울특별시교육청",
+      "origin": "학교알리미",
+      "metadata": "공개 2024-05-10; 검색판 갱신 2026-11-01, 메타 수정 2026-11-19",
+      "limit": "파일 목록 없음; 원자료와 코드 열 미확보. 화면 갱신일은 학교별 기준일 아님."
+    },
+    {
+      "id": "SEOUL-6NA2",
+      "region": "서울",
+      "indicator": "6-나-2",
+      "url": "https://data.seoul.go.kr/dataList/OA-22320/S/1/datasetView.do",
+      "title": "서울시 학교별 표시과목별 교원 현황",
+      "provider": "서울특별시교육청",
+      "origin": "학교알리미",
+      "metadata": "검색판 갱신 2026-11-01; 정보공시 학교코드·학교급코드·제외여부·공시연도 컬럼 확인",
+      "limit": "표시과목별 표 구조를 다른 항목에 그대로 적용 금지. 교과별 행 합산으로 전체 교원 수 추정 금지."
+    },
+    {
+      "id": "GG-15BA",
+      "region": "경기",
+      "indicator": "15-바",
+      "url": "https://www.data.go.kr/data/75070/linkedData.do",
+      "title": "경기도 학교별 직원 현황 연계자료",
+      "provider": "경기데이터드림 연계",
+      "origin": "학교알리미 계열 여부 원본 확인 필요",
+      "metadata": "등록 2026-03-31, 수정 2026-04-28; 일반직·별정직·기타직 인원 설명",
+      "limit": "전체 행수·학교코드·실제 조사 기준일 미확인. 전체 직원 합계 및 직종 포괄범위 추정 금지."
+    },
+    {
+      "id": "BUSAN-6GA",
+      "region": "부산",
+      "indicator": "6-가",
+      "url": "https://data.busan.go.kr/bdip/dataMap/dataMapDetail.do?idenF=15095154",
+      "title": "부산광역시교육청 학교별 학년별 학생수 및 직위별 자격종별 교원수",
+      "provider": "부산광역시교육청",
+      "origin": "학교알리미",
+      "metadata": "수정 2025-08-26; 설명상 2022~2025년 공시",
+      "limit": "전국 조회 경로를 안내하는 메타이며 2026 실측 및 부산 한정 원자료로 단정 금지."
+    },
+    {
+      "id": "SEOUL-EDSTAT-3070110",
+      "region": "서울",
+      "indicator": "education-statistics-school-profile",
+      "url": "https://www.data.go.kr/data/3070110/fileData.do",
+      "title": "서울특별시교육청 학교별 현황 정보",
+      "provider": "서울특별시교육청",
+      "origin": "교육통계조사 (메타데이터 수집방법 표기)",
+      "metadata": "자료명 기준 2025-04-01; 수정 2025-11-07; XLSX; 상·하반기 교육통계 게시판 안내",
+      "limit": "실제 파일·학교코드·자료판·표 셀 정의·개별 공시 항목과의 계통 및 독립성 미확인. 2026년 자료로 간주 금지. 학교알리미와 자동 병합 금지."
+    }
+  ],
+  "coverage": {
+    "directoryBlob": "81d8085124e53f90802e3b9ec9079f07869cc34c",
+    "certifiedSnapshotBlob": "2a7547793e255e5d74b28d4bafa2bf99138d1213",
+    "counts": {
+      "부산": {
+        "directory": 305,
+        "existingCertifiedSnapshot": 302,
+        "verifiedNewStaffRows": 0
+      },
+      "서울": {
+        "directory": 610,
+        "existingCertifiedSnapshot": 606,
+        "verifiedNewStaffRows": 0
+      },
+      "경기": {
+        "directory": 1386,
+        "existingCertifiedSnapshot": 1378,
+        "verifiedNewStaffRows": 0
+      }
+    },
+    "meaning": "기존 명부 및 자격교원 스냅샷의 연결 수; 신규 자료 확보율이나 실제 인력 수 아님."
+  },
+  "acquisition": {
+    "status": "blocked-dns",
+    "hosts": [
+      "data.seoul.go.kr",
+      "data.gg.go.kr",
+      "www.schoolinfo.go.kr"
+    ],
+    "originalRows": 0
+  },
+  "rules": "정보공시 코드와 배구지수 명부 코드 별도 검증. 동일 학교알리미 원천의 재배포는 독립 근거가 아님. 같은 원천/정의/기준일의 상충 값은 보류; 최신 정정판 확인 전 선택 금지. 학교명·행순서·코드 문자열 변환으로 결합 금지. 지역 미공시/0/자료 미확보 구별.",
+  "cellScopeRule": "공시번호만으로 셀을 식별하지 않는다. 합계/세부 직위·직종을 구분한 원표 셀 ID·정의 출처·검증 결과가 필수. 서로 다른 셀의 같은 값도 재배포 일치 근거가 아니다. 세부 셀 합산이나 차감으로 누락 합계 또는 개인 특성을 추정하지 않는다."
+}

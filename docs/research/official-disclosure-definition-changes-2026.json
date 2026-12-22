@@ -1,0 +1,57 @@
+{
+  "schema": "beagu.official-disclosure-definition-changes.v1",
+  "status": "development-only-hold",
+  "asOf": "2026-12-12",
+  "source": {
+    "provider": "교육부·한국교육학술정보원",
+    "title": "2026년 초·중등학교 정보공시 시스템 매뉴얼",
+    "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/03/e8ef6751-4ca8-4557-a6ad-081f84fa814c.pdf",
+    "edition": "2026년판",
+    "locator": "인쇄면 7, 15, 21~23, 86~87",
+    "method": "공개 PDF의 텍스트 확인; 스크린샷 요청 실패",
+    "sample": "해당 없음(업무 지침)",
+    "license": "공공누리 출처표시·상업금지·변경금지; 사실적 정의만 기록, 원문·표·이미지 재수록 금지",
+    "limit": "학교별 원자료·실제 학교 상태·정정판 미확보"
+  },
+  "rules": [
+    {
+      "id": "SCOPE",
+      "scope": "domestic",
+      "rule": "공시 기준일의 휴·폐교는 공시대상 제외. 미연결과 미공시를 구분.",
+      "observation": null
+    },
+    {
+      "id": "11-가-2-TEACHER",
+      "scope": "domestic-elementary",
+      "indicator": "교원 학교폭력 예방교육 참여 지표",
+      "disclosureYear": 2026,
+      "activityPeriod": "2025학년도 1·2학기",
+      "numerator": "회차별 참여인원 합계",
+      "denominator": "휴직자를 제외한 해당 범위 교원 수 × 교육 횟수",
+      "formula": "100 × numerator / denominator",
+      "previousEdition": "2025 공시판은 교육 횟수를 분모에 넣지 않아 직접 비교 불가",
+      "branchRule": "본교가 분교장 자료를 통합하면 교원 수의 포함 범위도 동일하게 처리",
+      "comparisonStatus": "withheld-definition-changed",
+      "value": null,
+      "actualNumerator": null,
+      "actualDenominator": null,
+      "limit": "참여 기회의 비율로 고유 참여자 비율 또는 학교문화·예방 효과 아님. 원자료 확보 및 소수셀 검증 전 산출 금지."
+    },
+    {
+      "id": "11-가-2-STUDENT",
+      "scope": "domestic-elementary",
+      "disclosureYear": 2026,
+      "activityPeriod": "2025학년도 1·2학기",
+      "rule": "일반학교 분모에서 특수·순회학급 제외; 본교 분교 통합 시 동일 범위 학급 수",
+      "value": null,
+      "limit": "개별 학생·학급 자료 공개 금지; 교육 효과 아님"
+    },
+    {
+      "id": "REVISION",
+      "scope": "domestic",
+      "rule": "마감 이후 정정 승인·공개 반영 이력이 존재하므로 다운로드 날짜만으로 최신값 확정 금지",
+      "value": null
+    }
+  ],
+  "newSchoolObservations": 0
+}
