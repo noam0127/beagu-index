@@ -49,3 +49,5 @@ if(require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDeta
  assert.ok(receiver.indexOf("if(detail)return await receiveSurveyDetail")>receiver.indexOf("return send(401,{error:'UNAUTHORIZED'})"),'New route retains existing authentication');
  console.log('v1.23.08 detail-disabled public-only source contract passed');
 }
+// v2.01.27: school-qa.html 새 AI 구조화 의도 응답 렌더링 계약(VM DOM 스텁)
+require('./school-qa-render-v20127.cjs');
