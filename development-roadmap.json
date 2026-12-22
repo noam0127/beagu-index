@@ -7288,6 +7288,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 324,
+      "version": "v2.01.32",
+      "name": "지역을 잇는 코트",
+      "scope": "지역을 잇는 코트 · 학교와 관할 교육청을 상세 화면 상단의 경로로 오갈 수 있습니다. 대한민국 상세에서 시·도교육청과 교육지원청을 이름이나 소속 학교 수로 정렬하고, 지역·교육지원청 분석에서 기본사항별 학교 수와 비율, 2023~2025년 지수와 유효 학교 수를 확인할 수 있습니다.",
+      "scope_type": "regional-analysis",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/muse-region-v20132-20261222",
+      "baseline_sha": "92c95f1327a7db93773b298824311aa670763919",
+      "dependencies": [
+        "v2.01.31"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

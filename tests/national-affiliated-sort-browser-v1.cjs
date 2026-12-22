@@ -96,7 +96,7 @@ module.exports=async function nationalAffiliatedSortBrowser(browser){
    const options=await select.locator('option').evaluateAll(es=>es.map(e=>({value:e.value,disabled:e.disabled})));
    assert.equal(options.length,13);assert.deepEqual(new Set(options.map(o=>o.value)),new Set(Object.keys(criteria)));
    for(const option of options)assert.equal(option.disabled,criteria[option.value]>tier,'level gate for '+option.value);
-   assert.deepEqual(await page.locator('.region-detail-tabs [role=tab]').allTextContents(),['소속학교','지역분석'],'current two-tab detail survives');
+   assert.deepEqual(await page.locator('.region-detail-tabs [role=tab]').allTextContents(),['소속학교','소속 시·도교육청','소속 교육지원청','지역분석'],'national school and authority lists stay separate from analysis');
    assert.equal(await tail.locator('.region-detail-similar-content').count(),1,'current bottom recommendation section survives');
    const recent=await page.evaluate(()=>BeaguRecentViews.read().rows);
    assert.equal(recent.length,1);assert.equal(recent[0].id,'national');
