@@ -7,7 +7,12 @@
 // - 실제 Gemini·운영 DB·운영 Edge에는 아무 요청도 보내지 않는다.
 // - 여기서는 검증하지 못한다: 실제 모델의 해석 품질(프롬프트 준수). 그건 실제 배포 뒤 실측 과제다.
 import { readFileSync } from "node:fs";
-import { FULL_QUESTION_CATALOG, sidoStandardFromName } from "../../js/school-qa-core.mjs";
+import {
+  DOMAIN_INDEX_2026,
+  DOMAIN_INDEX_2026_META,
+  FULL_QUESTION_CATALOG,
+  sidoStandardFromName,
+} from "../../js/school-qa-core.mjs";
 
 const SNAPSHOT_PATH = new URL("../fixtures/school-qa-synthetic-snapshot.json", import.meta.url);
 export const BASE_SNAPSHOT = JSON.parse(readFileSync(SNAPSHOT_PATH, "utf8"));
@@ -31,6 +36,12 @@ const state = {
   calls: [],
   lastPrompt: null,
   sessionLevel: 1,
+  // 참여코드 세션 종류: personal(개인 참여코드) | shared(공통참여코드)
+  sessionAuthKind: "personal",
+  // 2026 분야별 지수 RPC(beagu_domain50_member_read) 모의 상태: 200이 아니면 HTTP 오류
+  domainRpcStatus: 200,
+  domainMatrixSha256: "4a0631afddc3dfd796c5ddc1f6d3c1854177b1f1705978859f723a1b671cf693",
+  admin: false,
   usage: { used: 0, limit: 5 },
   burstAllowed: true,
   handler: null,
@@ -57,9 +68,39 @@ function usageRow(allowed = true, remainingDelta = 0) {
 
 function rpcResponse(name, args) {
   if (name === "beagu_participation_auth_v2" && args.p_action === "verify") {
-    return jsonResponse({ authKind: "personal", memberId: "00000000-0000-4000-8000-000000000010",
+    const authKind = state.sessionAuthKind === "shared" ? "shared" : "personal";
+    return jsonResponse({ authKind, memberId: authKind === "personal" ? "00000000-0000-4000-8000-000000000010" : null,
       level: state.sessionLevel, expires_at: "2099-01-01T00:00:00Z" });
   }
+  // 2026 분야별 지수 RPC — 개인 참여코드(personal) 세션의 Lv.1·2만 응답한다(실제 SQL 계약과 같은 게이트).
+  if (name === "beagu_domain50_member_read") {
+    if (state.domainRpcStatus !== 200) return jsonResponse({ message: "error" }, state.domainRpcStatus);
+    const { p_token_hash: tokenHash, p_school: sid, p_level: level } = args;
+    if (!/^[0-9a-f]{64}$/.test(String(tokenHash ?? "")) || ![1, 2].includes(level)) return jsonResponse(null);
+    if (state.sessionAuthKind !== "personal") return jsonResponse(null); // 공통참여코드 세션은 null
+    const values = state.snapshot.domain_index_2026?.[sid];
+    if (!values || typeof values !== "object") return jsonResponse(null);
+    const items = [];
+    for (const def of DOMAIN_INDEX_2026) {
+      const raw = values[def.key];
+      if (typeof raw !== "string" || !/^(100[.]0|[0-9]{1,2}[.][0-9])$/.test(raw)) continue;
+      items.push({
+        key: def.key, value: raw, label: def.label, meaning: def.meaning,
+        direction: DOMAIN_INDEX_2026_META.direction, topic: def.topic,
+        scoring: {
+          formula: DOMAIN_INDEX_2026_META.formula, release_version: DOMAIN_INDEX_2026_META.edition,
+          weights: "equal_block", require_all: true, matrix_sha256: state.domainMatrixSha256,
+        },
+        approved_at: "2026-12-21T16:11:33.785796+00:00", status: "APPROVED", access_level: 1,
+      });
+    }
+    if (items.length === 0) return jsonResponse(null);
+    return jsonResponse({
+      year: 2026, formula: DOMAIN_INDEX_2026_META.formula, edition: DOMAIN_INDEX_2026_META.edition,
+      school: sid, level, items,
+    });
+  }
+  if (name === "beagu_admin_active_mfa_session") return jsonResponse(state.admin === true);
   if (name.endsWith("_burst")) {
     return jsonResponse([{ allowed: state.burstAllowed, used_count: 1, retry_after_seconds: state.burstAllowed ? 0 : 30 }]);
   }
@@ -105,7 +146,11 @@ function rpcResponse(name, args) {
 
 async function mockFetch(url, init = {}) {
   const u = String(url);
-  state.calls.push({ url: u, method: init.method ?? "GET" });
+  state.calls.push({
+    url: u,
+    method: init.method ?? "GET",
+    body: typeof init.body === "string" ? init.body : null,
+  });
   if (u.includes("generativelanguage.googleapis.com")) {
     const body = JSON.parse(init.body);
     const promptText = body.contents?.[0]?.parts?.[0]?.text ?? "{}";
@@ -241,7 +286,9 @@ async function mockFetch(url, init = {}) {
     return jsonResponse(rows.map((m) => ({ id: m.id, role: m.role, content: m.content, payload: m.payload, ai_level: m.ai_level, created_at: m.created_at })));
   }
   if (u.includes("/rest/v1/qa_chat_")) return jsonResponse([]);
-  if (u.includes("beagu_admin_accounts")) return jsonResponse([]);
+  if (u.includes("beagu_admin_accounts")) {
+    return jsonResponse(state.admin ? [{ role: "owner", enabled: true }] : []);
+  }
   throw new Error("unmocked fetch in test harness: " + u);
 }
 
@@ -277,6 +324,9 @@ export function resetEdgeHarness() {
   state.calls = [];
   state.lastPrompt = null;
   state.sessionLevel = 1;
+  state.sessionAuthKind = "personal";
+  state.domainRpcStatus = 200;
+  state.admin = false;
   state.usage = { used: 0, limit: 5 };
   state.burstAllowed = true;
   state.threads = [];
@@ -306,13 +356,19 @@ export function getCalls() { return state.calls.slice(); }
 export function getUsage() { return { ...state.usage }; }
 export function setUsage(used, limit = 5) { state.usage = { used, limit }; }
 export function setSessionLevel(level) { state.sessionLevel = level; }
+export function setSessionAuthKind(kind) { state.sessionAuthKind = kind; }
+export function setDomainRpcStatus(status) { state.domainRpcStatus = status; }
+export function setAdminEnabled(enabled) { state.admin = enabled === true; }
 export function snapshotState() { return state.snapshot; }
 
 // level: 0(공개) · 1·2(참여코드 세션). 세션 헤더는 64자리 hex만 형식 검사를 통과한다.
 export async function askEdge(question, { level = 0, aiLevel = "smart", context = null, previousQuestion = null, authUser = null, body: extra = {} } = {}) {
   const headers = { "content-type": "application/json", Origin: "https://baeguindex.com", apikey: "sb_publishable_test" };
   if (level >= 1) headers["X-Beagu-Session"] = "a".repeat(64);
-  if (authUser) headers["Authorization"] = "Bearer aaa.bbb.ccc";
+  if (authUser) {
+    const payload = Buffer.from(JSON.stringify({ sub: state.authUser, session_id: "s-admin-1", aal: "aal2" })).toString("base64url");
+    headers["Authorization"] = `Bearer eyJhbGciOiJIUzI1NiJ9.${payload}.sig`;
+  }
   const payload = { action: "ask", question, ai_level: aiLevel };
   if (context) payload.context = context;
   if (previousQuestion) payload.previous_question = previousQuestion;

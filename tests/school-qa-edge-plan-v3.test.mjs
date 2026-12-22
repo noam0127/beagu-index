@@ -30,7 +30,7 @@ test("프롬프트: 확장 의도 선택 순서와 일상 표현 예시(official
   const p = getPrompt();
   assert.equal(p.user.question, q);
   assert.equal(p.user.catalog.length, 93);
-  assert.deepEqual(Object.keys(p.user).sort(), ["catalog", "previous", "question", "regions", "years"]);
+  assert.deepEqual(Object.keys(p.user).sort(), ["catalog", "domain_index_2026", "previous", "question", "regions", "years"]);
   assert.equal(p.user.previous, null);
   // 공식 학교정보 의도와 공개 범위 안내
   assert.match(p.system, /official_fact\(공식 학교정보/);
@@ -103,7 +103,7 @@ test("official_fact: 학생·교원·학급 수와 2급 정교사·남교사 비
     assert.equal(getUsage().used, 1, c.q); // AI 해석 경로 한도 1회 차감
     // 서비스 FAQ(2급 정교사 용어 설명)가 아니다
     assert.equal("title" in r.data, false, c.q);
-    assert.deepEqual(Object.keys(getPrompt().user).sort(), ["catalog", "previous", "question", "regions", "years"]);
+    assert.deepEqual(Object.keys(getPrompt().user).sort(), ["catalog", "domain_index_2026", "previous", "question", "regions", "years"]);
   }
 });
 
