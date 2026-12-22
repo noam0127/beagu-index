@@ -240,7 +240,7 @@ test("⑥ 후속 질문 문맥: 직전 응답의 plan_context를 보내면 AI가
   assert.equal(r1.data.status, "answered");
   assert.equal(r1.data.intent, "school_item");
   assert.equal(r1.data.year, 2025);
-  assert.equal(geminiCalls(), 0);
+  assert.equal(geminiCalls(), 1); // 해석은 규칙, 답변 문장 생성(answer text)만 AI 1회
   assert.deepEqual(r1.data.plan_context, {
     intent: "school_item", questionKey: "leave_verbal_report", year: 2025,
     sido: "부산", schoolQuery: "해강초등학교",
@@ -282,11 +282,11 @@ test("규칙보다 AI 계획을 우선하는 신호(비교·추세·추천)는 �
   assert.equal(geminiCalls() > 0, true);
   assert.equal(getUsage().used, 1);
 
-  // 단순 규칙 질문은 그대로 규칙(한도 미차감·AI 미호출)
+  // 단순 규칙 질문은 해석·한도는 규칙 그대로(한도 미차감·해석 AI 미호출), 답변 문장 생성만 AI 1회
   resetEdgeHarness();
   const r2 = await askEdge("2025년 부산 토요근무 비율 알려줘", { level: 0 });
   assert.equal(r2.data.status, "answered");
-  assert.equal(geminiCalls(), 0);
+  assert.equal(geminiCalls(), 1);
   assert.equal(getUsage().used, 0);
   assert.equal(r2.data.plan_context.intent, "ratio");
 });
@@ -377,7 +377,7 @@ test("선택지 라벨 정규화(Edge 실제 집계 경로): '1 …' 표기와 '
   // 최빈값(① 그런 일… 4개교)이 그대로 1위다
   assert.match(r.data.result.breakdown[0].value, /^① 그런 일이 존재한다는 게 믿을 수 없다$/);
   assert.equal(r.data.result.breakdown[0].count, 4);
-  assert.equal(geminiCalls(), 0); // 규칙 질의는 AI 없이 처리
+  assert.equal(geminiCalls(), 1); // 규칙 해석(한도 미차감) + 답변 문장 생성 1회
 });
 
 test("⑥ 후속 질문 문맥(로그인 스레드): context 없이 thread_id만 보내도 서버가 직전 답변의 plan_context를 읽는다", async () => {

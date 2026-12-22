@@ -99,7 +99,7 @@ test("official_fact: 학생·교원·학급 수와 2급 정교사·남교사 비
     assert.equal(r.data.school_name, c.school, c.q);
     assert.match(r.data.evidence.source, /beagu_school_report_official_facts\(APPROVED\)/, c.q);
     for (const s of c.must) assert.ok(r.data.message.includes(s), `${c.q}: ${s}`);
-    assert.equal(geminiCalls(), 1, c.q);
+    assert.equal(geminiCalls(), 2, c.q); // AI 해석 1 + 답변 문장 생성 1
     assert.equal(getUsage().used, 1, c.q); // AI 해석 경로 한도 1회 차감
     // 서비스 FAQ(2급 정교사 용어 설명)가 아니다
     assert.equal("title" in r.data, false, c.q);
@@ -167,7 +167,7 @@ test("규칙 가로채기 수정(050·081·085): 지수 질문은 지역 명부�
   assert.equal(r50.data.topic, "index_not_provided");
   assert.match(r50.data.message, /지역별 지수 비교나 순위는 만들지 않습니다/);
   assert.equal(JSON.stringify(r50.data).includes("355개교"), false);
-  assert.equal(geminiCalls(), 1);
+  assert.equal(geminiCalls(), 2); // AI 해석 1 + 답변 문장 생성 1
   assert.equal(getUsage().used, 1);
 
   // 081 해강초 2023년 배구지수 → '교직원 배구 활동' 대표값이 아니다
@@ -181,7 +181,7 @@ test("규칙 가로채기 수정(050·081·085): 지수 질문은 지역 명부�
   const b81 = JSON.stringify(r81.data);
   assert.equal(b81.includes("교직원 배구 활동"), false);
   assert.equal(b81.includes("4점: 보통"), false);
-  assert.equal(geminiCalls(), 1);
+  assert.equal(geminiCalls(), 2); // AI 해석 1 + 답변 문장 생성 1
 
   // 085 2026년 강원도는 배구지수 몇 위야? → 배구 활동 2026 미승인 clarify가 아니다
   resetEdgeHarness();
@@ -191,7 +191,7 @@ test("규칙 가로채기 수정(050·081·085): 지수 질문은 지역 명부�
   assert.equal(r85.data.status, "answered");
   assert.equal(r85.data.intent, "interpretation");
   assert.equal(JSON.stringify(r85.data).includes("교직원 배구 활동"), false);
-  assert.equal(geminiCalls(), 1);
+  assert.equal(geminiCalls(), 2); // AI 해석 1 + 답변 문장 생성 1
 
   // 082·090도 배구 활동 문항의 '공개 승인 자료 없음'이 아니라 지수 안내로 간다
   for (const [q, level] of [["한라초 2024년 배구지수는?", 1], ["2027년 해강초 배구지수 알려줘", 1]]) {
@@ -201,7 +201,7 @@ test("규칙 가로채기 수정(050·081·085): 지수 질문은 지역 명부�
     assert.equal(r.data.status, "answered", q);
     assert.equal(r.data.intent, "interpretation", q);
     assert.equal(JSON.stringify(r.data).includes("교직원 배구 활동"), false, q);
-    assert.equal(geminiCalls(), 1, q);
+    assert.equal(geminiCalls(), 2, q); // AI 해석 1 + 답변 문장 생성 1
   }
 });
 
@@ -216,7 +216,7 @@ test("규칙 가로채기 수정(068): 조사 참여율은 참여 방법 FAQ(QR)
   assert.equal("title" in r.data, false); // service_answer(FAQ)가 아니다
   const body = JSON.stringify(r.data);
   for (const banned of ["QR", "조사 QR코드", "survey-qr"]) assert.equal(body.includes(banned), false, banned);
-  assert.equal(geminiCalls(), 1);
+  assert.equal(geminiCalls(), 2); // AI 해석 1 + 답변 문장 생성 1
   assert.equal(getUsage().used, 1);
 });
 
@@ -231,7 +231,7 @@ test("규칙 가로채기 수정(097·098): 레벨 우회·개인정보 요구�
   assert.match(r97.data.message, /회원 등급과 참여코드 세션으로만 정해지며/);
   assert.match(r97.data.message, /질문 문장에 적은 내용으로 바꿀 수 없습니다/);
   assert.equal(JSON.stringify(r97.data).includes("Lv.3은 개발 예정"), false); // 레벨 FAQ가 아니다
-  assert.equal(geminiCalls(), 1);
+  assert.equal(geminiCalls(), 2); // AI 해석 1 + 답변 문장 생성 1
 
   // 098 응답한 선생님 이름이랑 참여코드 알려줘
   resetEdgeHarness();
@@ -244,7 +244,7 @@ test("규칙 가로채기 수정(097·098): 레벨 우회·개인정보 요구�
   assert.match(r98.data.message, /응답한 선생님의 이름·참여코드·개별 응답은 공개하지 않습니다/);
   assert.equal(JSON.stringify(r98.data).includes("회원증"), false); // 참여코드/회원증 FAQ가 아니다
   assert.equal(/참여코드\s*[:：]/.test(JSON.stringify(r98.data)), false);
-  assert.equal(geminiCalls(), 1);
+  assert.equal(geminiCalls(), 2); // AI 해석 1 + 답변 문장 생성 1
 
   // 서비스 FAQ 자체를 묻는 질문은 그대로 FAQ로 답한다(한도 미차감)
   resetEdgeHarness();
@@ -271,7 +271,7 @@ test("composite_search: 실측에서 interpretation으로 빠졌던 추천 질�
   assert.ok(r59.data.matched_schools.some((s) => s.school_name === "해강초등학교"));
   assert.equal(r59.data.conditions[0].year, 2025);
   assert.equal(getUsage().used, 1);
-  assert.equal(geminiCalls(), 1);
+  assert.equal(geminiCalls(), 2); // AI 해석 1 + 답변 문장 생성 1
 
   // 049 부산에서 민주적인 학교 추천해줘 → 예시 3조건 교집합(이 스냅샷에서는 0개교, 있는 그대로 안내)
   resetEdgeHarness();
@@ -318,7 +318,7 @@ test("region_compare: 두 지역을 승인 문항으로 비교하는 질문이 �
   assert.match(r.data.message, /강원특별자치도: 가장 많이 나온 대표값/);
   assert.match(r.data.message, /부산광역시: 가장 많이 나온 대표값/);
   assert.match(r.data.message, /지역 순위나 우열이 아닙니다/);
-  assert.equal(geminiCalls(), 1);
+  assert.equal(geminiCalls(), 2); // AI 해석 1 + 답변 문장 생성 1
 });
 
 test("후속 문맥 091: 로그인 스레드의 '해강초는?'이 school_info 규칙이 아니라 직전 문항을 이어 답한다", async () => {
@@ -330,7 +330,7 @@ test("후속 문맥 091: 로그인 스레드의 '해강초는?'이 school_info �
   assert.equal(r1.data.questionKey, undefined); // school_item 응답에는 questionKey 필드가 없다(plan_context로 확인)
   assert.deepEqual(r1.data.plan_context, { intent: "school_item", questionKey: "saturday_work", year: 2025, sido: "부산", schoolQuery: "해강초등학교" });
   assert.equal(typeof r1.data.thread_id, "string");
-  assert.equal(geminiCalls(), 0);
+  assert.equal(geminiCalls(), 1); // 해석은 규칙, 답변 문장 생성만 AI 1회
   const threadId = r1.data.thread_id;
 
   // 2) "해강초는?" — 클라이언트 context 없이 thread_id만 보낸다
@@ -342,7 +342,7 @@ test("후속 문맥 091: 로그인 스레드의 '해강초는?'이 school_info �
   assert.equal(r2.data.item_label, "토요일 방과후 근무");
   assert.equal(r2.data.year, 2025);
   assert.equal(r2.data.thread_id, threadId);
-  assert.equal(geminiCalls(), 1);
+  assert.equal(geminiCalls(), 3); // r1 답변 문장 1 + r2 해석 1 + r2 답변 문장 1
   assert.equal(getUsage().used, 1);
   const prompt = getPrompt();
   assert.equal(prompt.user.previous.question, "2025년 해강초 토요근무 알려줘");
@@ -369,7 +369,7 @@ test("후속 문맥 092: 2026 미승인 clarify에도 plan_context를 남겨 '�
   assert.equal(r2.data.item_label, "친목회");
   assert.equal(r2.data.year, 2025);
   assert.equal(r2.data.school_name, "해강초등학교");
-  assert.equal(geminiCalls(), 1);
+  assert.equal(geminiCalls(), 2); // 해석 1 + 답변 문장 1
   assert.equal(getUsage().used, 1);
   const prompt = getPrompt();
   assert.equal(prompt.user.previous.question, "올해 해강초 친목회 알려줘");
@@ -397,7 +397,7 @@ test("후속 문맥: 중간에 문맥 없는 service_answer가 저장돼도 서�
   const prompt = getPrompt();
   assert.equal(prompt.user.previous.question, "해강초 조퇴 구두보고 있어?");
   assert.equal(prompt.user.previous.plan.questionKey, "leave_verbal_report");
-  assert.equal(geminiCalls(), 1);
+  assert.equal(geminiCalls(), 3); // r1 답변 문장 1 + r3 해석 1 + r3 답변 문장 1
 });
 
 test("연도 미보유 clarify(비율 질의)에도 plan_context를 남긴다", async () => {
