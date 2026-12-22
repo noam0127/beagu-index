@@ -27,13 +27,15 @@
 ## 3. 동작 흐름
 
 1. 기존처럼 답변을 계산하고 `recordQuestion(...)`·한도 차감/환불까지 **먼저 끝낸다**(한도 로직 변경 없음).
-2. `finalizeAnswerText(...)`가 텍스트 모드 AI 호출(`AI_PROVIDERS[name](system, user, false)`,
+2. `finalizeAnswerText(...)`가 텍스트 모드 AI 호출(`AI_PROVIDERS[name](system, user, false, ANSWER_TEXT_TIMEOUT_MS)`,
    `QA_AI_PROVIDER_ORDER` 순서)을 1회 시도한다.
 3. 검증 게이트를 통과하면 `message`에 AI 문장, `answer_text_source: "ai"`, `answer_links: [...]`.
    거절·실패·타임아웃·빈 응답이면 `message`는 기존 템플릿 그대로, `answer_text_source: "template"`, `answer_links: []`.
 4. 응답 상태는 항상 `200 answered` 그대로다. 문장 생성 실패는 사용자에게 노출하지 않는다(로그 코드만 남김).
 
-타임아웃: 문장 생성은 `ANSWER_TEXT_TIMEOUT_MS = 10,000`으로 감싸고, 제공자별 fetch 자체의 `AI_TIMEOUT_MS`(8초)는 그대로다.
+타임아웃: 문장 생성은 `ANSWER_TEXT_TIMEOUT_MS = 10,000`으로 감싸고, 이 호출에 한해 제공자 fetch에도 같은 값을 `timeoutMs`로 넘긴다
+(`AbortSignal.timeout(timeoutMs ?? AI_TIMEOUT_MS)` → 답변 문장 호출은 10초). 의도 해석은 `AI_INTERPRET_TIMEOUT_MS = 15,000`,
+자연어 안내·DB·인증 fetch는 `AI_TIMEOUT_MS`(8초) 그대로다.
 제공자 `not_configured`/실패/타임아웃은 다음 제공자로 넘어가고, 게이트 거절(환각)은 재시도 없이 템플릿으로 폴백한다.
 
 ## 4. AI에 넘기는 것 (개인정보 없음)
