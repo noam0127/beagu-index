@@ -7403,6 +7403,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 329,
+      "version": "v2.01.38",
+      "name": "회원증을 챙기는 코트",
+      "scope": "회원증을 챙기는 코트 · 공통참여코드로 로그인한 경우 레벨 배지에 개인코드 로그인 안내가 표시됩니다. 배지를 열면 회원증 확인 방법과 개인참여코드 입력 방법을 볼 수 있습니다. 챌린지의 회원 만들기는 비회원으로 확인된 경우에만 표시합니다.",
+      "scope_type": "shared-code-badge-guest-enrollment",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/muse-members-v20138-20261222",
+      "baseline_sha": "7c8761d5f842b02ec445d4b61539e7a124dd18c5",
+      "dependencies": [
+        "v2.01.37"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
