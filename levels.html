@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f7fb">
 <title>레벨 안내 | 배구지수</title>
-<meta name="description" content="배구지수 레벨 0·1·2의 이용 범위와 인증·승급 방법을 알아보세요.">
+<meta name="description" content="배구지수 레벨 0·1·2의 이용 범위와 인증·승급 방법, 개발 중인 레벨3 예정 혜택을 알아보세요.">
 <link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
 <link rel="stylesheet" href="styles/beagu-loading-v1.css?v=20261118-rolling1">
 <link rel="stylesheet" href="styles/beagu-ui-refresh-v2.css?v=20261118-compare5">
 <link rel="stylesheet" href="styles/beagu-site-header-v1.css?v=20261120-marker-nav2">
 <link rel="stylesheet" href="styles/beagu-clarity-v1.css?v=20261118-simplify1">
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=20261121-logo-grid2">
-<link rel="stylesheet" href="styles/beagu-level-guide-v1.css?v=20261119-level2-pending1">
+<link rel="stylesheet" href="styles/beagu-level-guide-v1.css?v=20261212-lv3-preview1">
 <script defer src="js/beagu-level-state-v1.js?v=20261121-logo-grid2"></script>
 <script defer src="js/beagu-level-guide-v1.js?v=20261120-lv2-imsi2"></script>
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=20261121-lv1label2">
@@ -31,7 +31,7 @@
  <div class="beagu-level-guide-hero">
   <span class="beagu-level-guide-eyebrow">BAEGUINDEX LEVELS</span>
   <h1 aria-label="참여할수록 더 넓어지는 학교정보"><span class="beagu-level-guide-title-line">참여할수록 더</span><span class="beagu-level-guide-title-line">넓어지는 학교정보</span></h1>
-  <p>레벨에 따라 열람할 수 있는 정보가 달라집니다.</p>
+  <p>레벨에 따라 이용할 수 있는 정보와 혜택이 달라집니다.</p>
  </div>
  <div class="beagu-level-guide-status" role="status" aria-live="polite">
   <strong id="levelGuideCurrent" class="beagu-level-guide-current">인증 확인 중</strong>
@@ -72,6 +72,23 @@
    </ul>
    <a class="beagu-level-guide-action" href="challenge.html">Lv2 달성하기 — 챌린지</a>
   </article>
+  <article class="beagu-level-guide-card" data-tier="3" data-planned="true" aria-label="레벨 3 개발 예정 혜택">
+   <div class="beagu-level-guide-card-head"><span class="beagu-level-guide-tier">LEVEL 3</span><span class="beagu-level-guide-planned">개발 중</span></div>
+   <h2>나에게 맞는 배구지수</h2>
+   <p class="beagu-level-guide-sentence">함께 소통하고 참여하며 나만의 배구지수를 만들어 보세요.</p>
+   <ul class="beagu-level-guide-list">
+    <li>Lv.2의 모든 이용 혜택</li>
+    <li>관심 학교 유형에 맞춘 개인화 피드와 회원증</li>
+    <li>실시간 트윗·댓글, ‘이 학교가 궁금해요’</li>
+    <li>‘우리 학교만 그래요?’ 학교 관행 비교</li>
+    <li>3초 기습설문 (예 / 아니오 / 모름)</li>
+    <li>활동 포인트 적립 및 아이템 상점</li>
+    <li>고도화된 AI 학교 추천·비교</li>
+    <li>학급일지 등 Lv.3 전용 게임</li>
+   </ul>
+   <div class="beagu-level-guide-planned-action">현재 개발 중입니다</div>
+   <p class="beagu-level-guide-note">정식 출시 후 이용할 수 있습니다. 혜택과 출시 일정은 개발 과정에서 변경될 수 있습니다.</p>
+  </article>
  </section>
  <section class="beagu-level-guide-flow" aria-labelledby="levelGuideHowTitle" aria-label="레벨2 이용 안내">
   
@@ -82,6 +99,15 @@
    <div class="beagu-level-guide-step"><span class="beagu-level-guide-step-number">3</span><span><strong>달성한 참여코드로 Lv2 인증해요.</strong>별도의 회원가입이나 로그인이 필요하지 않아요.</span></div>
   </div>
   <p class="beagu-level-guide-disclaimer">서버에서 유효한 추천 참여가 확인된 코드에만 Lv2 권한이 부여됩니다. 기존 미달성 고유번호만으로는 Lv2가 열리지 않습니다.</p>
+ </section>
+ <section class="beagu-level-guide-flow" aria-labelledby="levelGuideLv3Title">
+  <h2 id="levelGuideLv3Title">레벨3 승급 안내 (개발 예정)</h2>
+  <div class="beagu-level-guide-steps">
+   <div class="beagu-level-guide-step"><span class="beagu-level-guide-step-number">1</span><span><strong>Lv.2 인증 후 2회 이상 방문해요.</strong>기존 참여코드를 그대로 사용해요.</span></div>
+   <div class="beagu-level-guide-step"><span class="beagu-level-guide-step-number">2</span><span><strong>회원증에서 관심 유형을 확인해요.</strong>지역·지원청·학교 규모·학교 MBTI·64유형·배구지수 등급을 확인하거나 직접 선택해요.</span></div>
+   <div class="beagu-level-guide-step"><span class="beagu-level-guide-step-number">3</span><span><strong>동의하고 Lv.3로 승급해요.</strong>별도 회원가입 없이 기존 참여코드로 승급하는 방식으로 개발 중이에요.</span></div>
+  </div>
+  <p class="beagu-level-guide-disclaimer">관심 유형은 맞춤 추천용이며 실제 근무학교를 나타내지 않습니다. 현재 Lv.3 승급 및 예정 혜택은 이용할 수 없습니다.</p>
  </section>
  <nav class="beagu-level-guide-footer" aria-label="레벨 안내 관련 메뉴">
   <a href="survey.html">2026 설문 참여</a>
