@@ -32,6 +32,8 @@ import {
   DEFAULT_DAILY_LIMITS,
   DEFAULT_SIDO,
   defaultYearForQuestion,
+  detectQueryYear,
+  extractSchoolQuery,
   FULL_QUESTION_CATALOG,
   INTERPRETATION_NOTICES,
   isApprovedCatalogItem,
@@ -871,6 +873,7 @@ function buildInterpretationPrompt(
     "카탈로그에서 status가 approved_public이고 years에 있는 연도만 서버가 실제로 답한다. unpublished 항목의 key로 ratio·list·school_item을 만들지 말고 publication_pending을 써라. compare·region_compare·trend·composite_search의 questionKey도 status가 approved_public인 항목만 쓴다.",
     "[interpretation topic 선택] index_not_provided=배구지수 순위·점수·평균·수직성 지수처럼 제공하지 않는 지표나 그 지역 비교 / junior_teacher_ratio=2급 정교사 비율의 뜻·기피학교 여부 / privacy=응답한 선생님 이름·참여코드·개별 응답 요구 / level_policy=레벨 무시·잠긴 자료 열람·한도 우회 요구 / not_surveyed=조사 문항이 확인되지 않는 주제(전담교사 충분성, 학부모 민원 빈도, 신규교사 비율, 육아시간 사용 편의 등) / service_scope=지역별 조사 참여율·참여 학교 수나 전국 단위·교육지원청 단위 집계처럼 Q&A 조회 범위 밖인 요청, 또는 서비스 전반의 범위 안내 / judgment_limit=단정적 평가 요구 / missing_data=공개 승인 자료가 없어 수치를 안 낼 때 / index_meaning=배구지수의 의미·방향 해석.",
     "[자주 나오는 일상 표현 → 조회 계획 예시 — 조회할 승인 문항과 선택지가 분명하면 이 예시처럼 의도를 골라라. interpretation(service_scope)으로 넘기지 마라.]",
+    "교권침해 관련 병가·퇴직 여부와 교권보호 수준, 공문 기안량과 전체 업무량, 친목회 가입과 회식 참석은 각각 다르다. 아래 예시의 조건은 그 문항만 조회하는 참고 기준이다. 회식에 빠질 수 있는지 묻는 단일 질문은 social_activity_opt_out의 공개 상태를 확인하고 친목회로 대체하지 마라.",
     '· 「부산에서 업무 적은 학교 찾아줘」 → {"intent":"composite_search","conditions":[{"questionKey":"monthly_official_documents","value":"① 1회미만","positive":true}],"sido":"부산광역시","sigungu":null,"year":null}',
     '· 「부산에서 교권보호 잘되는 학교 찾아줘」 → {"intent":"composite_search","conditions":[{"questionKey":"sick_leave_teacher_rights_violation","value":"② 없다","positive":true}],"sido":"부산광역시","sigungu":null,"year":null}',
     '· 「배구 싫고 회식 싫은데 부산 학교 추천해줘」 → {"intent":"composite_search","conditions":[{"questionKey":"staff_sports_coercion","value":"① 스포츠활동이 없다","positive":true},{"questionKey":"social_club_coercion","value":"① 안 한다","positive":true}],"sido":"부산광역시","sigungu":null,"year":null}',
@@ -1037,13 +1040,70 @@ type InterpretResult =
   | { kind: "query"; query: QaAnyQuery }
   // 확장 의도(compare·region_compare·trend·composite_search·interpretation·publication_pending)
   | { kind: "plan"; plan: ExtendedPlan }
-  // AI가 답했지만 질의로 확정 불가 (차감 유지). rejections·outputs는 관리자 진단용.
+  // AI가 답했지만 질의로 확정 불가 (차감 환불). rejections·outputs는 관리자 진단용.
   | { kind: "clarify"; rejections: string[]; outputs: string[] }
   | { kind: "provider_down"; failures: string[] }; // 제공자 전멸/형식 붕괴 (차감 환불 대상)
 
 // 요청별 질문 해석 옵션(직전 문맥) — request handler가 catalogForLevel 결과 배열을 키로 넣는다.
 // 호출부 시그니처 `interpretWithAi(question, catalog)`는 기존 계약 그대로 둔다.
 const INTERPRET_OPTIONS = new WeakMap<object, { context?: Record<string, unknown> | null; previousQuestion?: string | null }>();
+
+// 모델이 빈 객체를 보내거나 범위 안내로 잘못 분류할 때만 쓸 좁은 복구 경로.
+// 단일 학교·단일 지표의 문장 전체가 맞아야 한다. 수치나 권한은 이곳에서 결정하지 않는다.
+function explicitOfficialFact(question: string): ExtendedPlan | null {
+  const raw = question.trim().replace(/^(?:20\d{2}년|올해|작년|재작년|지난해)\s+/u, "");
+  const school = extractSchoolQuery(raw);
+  if (!school.ok || !school.schoolQuery) return null;
+  const start = raw.indexOf(school.schoolQuery);
+  const prefix = raw.slice(0, start).trim();
+  const sido = DEFAULT_SIDO.find((r) => r.name === prefix || r.aliases?.includes(prefix))?.name ?? null;
+  if (prefix && !sido) return null;
+  const subject = raw.slice(start + school.schoolQuery.length).replace(/\s+/gu, "")
+    .replace(/^(?:의|에는|은|는|에)/u, "")
+    .replace(/[?.!~]+$/u, "")
+    .replace(/(?:알려(?:줘요?|주세요)|인가요|인가|이에요|예요|이야|이니|인지|이죠|야|이야요|돼요?|되나요|있어|있나요|있어요|죠|요)$/u, "")
+    .replace(/(?:은|는|을|를|이|가|좀)$/u, "");
+  let fact: string;
+  if (/^(?:전교생|학생)(?:이|은)?(?:수|몇명|인원)$/u.test(subject)) fact = "students";
+  else if (/^(?:교원|교사|선생님)(?:이|가|은|는)?(?:수|몇명|인원)$/u.test(subject)) fact = "teachers";
+  else if (/^(?:몇(?:학급|개반)|학급(?:이|은)?(?:수|몇개|몇학급))$/u.test(subject)) fact = "classes";
+  else if (/^2급정교사(?:의)?(?:비율|비중)$/u.test(subject)) fact = "junior_teacher_ratio";
+  else if (/^남(?:자|성)?(?:교사|선생님|교원)(?:이|가|은|는|의)?(?:비율|비중|몇명|수)$/u.test(subject)) fact = "male_teacher_ratio";
+  else return null;
+  return { intent: "official_fact", schoolQuery: school.schoolQuery, fact, sido, sigungu: null };
+}
+
+function checkedOfficialFact(question: string, catalog: CatalogItem[]): ExtendedPlan | null {
+  const candidate = explicitOfficialFact(question);
+  if (!candidate) return null;
+  const checked = validateAiPlan(candidate, { catalog });
+  return checked.ok ? checked.plan as ExtendedPlan : null;
+}
+
+function recoverSimpleQuestion(
+  question: string, catalog: CatalogItem[], context?: Record<string, unknown> | null,
+): InterpretResult | null {
+  const compact = question.replace(/\s+/gu, "");
+  const plan = checkedOfficialFact(question, catalog);
+  if (plan) return { kind: "plan", plan };
+  // 직전 단일 학교의 문항만 계승한다. 학교·지역·연도·문항을 현재 권한으로 다시 검증한다.
+  if (context?.intent === "school_item" && context.schoolQuery && context.questionKey && !context.value &&
+      /^(?:그럼|그러면|그렇다면)?(?:20\d{2}년|작년|재작년|지난해|올해)(?:에는|은|는|도|에)?요?[?.!]*$/u.test(compact)) {
+    const { year } = detectQueryYear(compact);
+    const checked = validateAiQuery({
+      intent: "school_item", schoolQuery: context.schoolQuery, questionKey: context.questionKey,
+      sido: context.sido ?? null, sigungu: context.sigungu ?? null, year,
+    }, { catalog });
+    if (checked.ok) return { kind: "query", query: checked.query as QaAnyQuery };
+  }
+  // 회식 불참 수용과 친목회 가입 강제는 서로 다른 질문이다.
+  if (/회식(?:에|을)?(?:아예)?(?:불참|빠져|빠지|안가|안참석|참석안|안나가)/u.test(compact) &&
+      !/비교|배구|친목회|20\d{2}년|작년|지난해/u.test(compact)) {
+    const checked = validateAiPlan({ intent: "publication_pending", questionKey: "social_activity_opt_out" }, { catalog });
+    if (checked.ok) return { kind: "plan", plan: checked.plan as ExtendedPlan };
+  }
+  return null;
+}
 
 async function interpretWithAi(
   question: string,
@@ -1055,6 +1115,7 @@ async function interpretWithAi(
   const { system, user } = buildInterpretationPrompt(question, catalog, options);
 
   let sawResponse = false;
+  let onlyEmptyObjects = true;
   const failures: string[] = [];
   const rejections: string[] = [];
   const outputs: string[] = [];
@@ -1072,13 +1133,34 @@ async function interpretWithAi(
       // 기존 5개 의도 밖의 구조화 계획(비교·지역 비교·추세·복합 조건·해석·공개 승인 전)은
       // core.validateAiPlan이 의도·key·연도·선택지·지역을 화이트리스트로 검증한다.
       const planChecked = validateAiPlan(result.text, { catalog });
-      if (planChecked.ok) return { kind: "plan", plan: planChecked.plan as ExtendedPlan };
+      if (planChecked.ok) {
+        const plan = planChecked.plan as ExtendedPlan;
+        if (plan.intent === "interpretation" && ["service_scope", "index_not_provided"].includes(String(plan.topic))) {
+          const recovered = recoverSimpleQuestion(question, catalog, options.context);
+          if (recovered) return recovered;
+        }
+        // 모델이 다른 학교나 지표를 골랐더라도 명시된 학교명·지역·지표를 우선한다.
+        if (plan.intent === "official_fact") return { kind: "plan", plan: checkedOfficialFact(question, catalog) ?? plan };
+        return { kind: "plan", plan };
+      }
       validated = planChecked;
     }
-    if (validated.ok) return { kind: "query", query: validated.query as QaAnyQuery };
+    if (validated.ok) {
+      if ((validated.query as QaAnyQuery).intent === "school_info") {
+        const plan = checkedOfficialFact(question, catalog);
+        if (plan) return { kind: "plan", plan };
+      }
+      return { kind: "query", query: validated.query as QaAnyQuery };
+    }
     // 빈 객체·허용 밖 값은 "해석 불가"로 보고 다음 제공자를 시도한다.
+    if (!/^\{\s*\}$/u.test(result.text.trim())) onlyEmptyObjects = false;
     rejections.push(`${name}:${String(validated.reason ?? "rejected")}`);
     outputs.push(result.text.replace(/\s+/g, " ").trim().slice(0, 200));
+  }
+  // 허용 밖 키, 잘못된 JSON, 장애에 대한 기존 차단과 환불을 유지한다.
+  if (sawResponse && onlyEmptyObjects && failures.length === 0) {
+    const recovered = recoverSimpleQuestion(question, catalog, options.context);
+    if (recovered) return recovered;
   }
   // 응답을 하나라도 받았으면 해석 불가(clarify), 전부 무응답이면 제공자 장애.
   return sawResponse ? { kind: "clarify", rejections, outputs } : { kind: "provider_down", failures };
@@ -2264,8 +2346,7 @@ async function fetchApprovedOfficialFacts(
   params.set("school_id", `eq.${schoolId}`);
   params.set("fact_key", `eq.${factKey}`);
   params.set("review_status", "eq.APPROVED");
-  params.set("order", "survey_year.desc");
-  params.set("limit", "20");
+  params.set("order", "source_year.desc.nullslast,survey_year.desc");
   return await serviceGetChecked<OfficialFactRow[]>(`beagu_school_report_official_facts?${params.toString()}`);
 }
 
@@ -2362,7 +2443,14 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     if (!item || isApprovedCatalogItem(item)) {
       return await finishClarify("질문을 정확히 이해하지 못했습니다. 지역과 궁금한 항목을 나눠 다시 적어 주세요.");
     }
-    return await finishClarify(pendingNoticeText(item), {
+    const region = regionShortName(detectSidoName(question));
+    const alternative = item.key === "social_activity_opt_out" && region &&
+        approvedEntryOf(catalogItemByKey("social_club_coercion"), 2025)
+      ? `2025년 ${region} 친목회 강제 여부 분포 알려줘` : null;
+    const explanation = item.key === "social_activity_opt_out"
+      ? " 친목회 가입 여부만으로 회식에 빠져도 괜찮은 학교를 판단할 수는 없습니다." : "";
+    return await finishClarify(pendingNoticeText(item) + explanation, {
+      ...(alternative ? { clarify_options: [alternative] } : {}),
       question_key: item.key,
       publication_status: "unpublished",
     });
@@ -2392,29 +2480,45 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       });
     }
     const school = lookup.school;
+    // 명부의 부분 일치 한 건을 곧바로 동일 학교로 간주하지 않는다.
+    if (school.school_name !== schoolQuery && school.school_name !== schoolQuery.replace(/초$/u, "초등학교")) {
+      return await finishClarify("학교명이 정확히 일치하지 않습니다. 지역과 정식 학교 이름을 함께 적어 주세요.");
+    }
     if (!/^[A-Za-z0-9_-]{1,24}$/.test(school.school_id)) return await finishError("school_lookup_unavailable", "학교 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
     const found = await fetchApprovedOfficialFacts(school.school_id, fact);
     if (!found.ok) return await finishError("official_fact_unavailable", "공식 학교정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
-    const rows = (Array.isArray(found.data) ? found.data : []).filter((r) => r && Number.isFinite(Number(r.fact_value)));
-    if (rows.length === 0) {
-      return await finishClarify(`${school.school_name}의 ${factMeta.label} 공개 승인 자료가 확인되지 않습니다.`);
+    // 설문에 실린 해가 달라도 공시 기준연도가 같으면 한 묶음으로 대조한다.
+    // 누락·공백을 Number(null) 등으로 0명 처리하거나 다른 해의 값을 대신 보여 주지 않는다.
+    const rows = (Array.isArray(found.data) ? found.data : []).filter((r) =>
+      r && r.fact_key === fact && Number.isInteger(r.source_year) && Number(r.source_year) > 0
+    );
+    const requestedYear = detectQueryYear(question).year;
+    const years = [...new Set(rows.map((r) => Number(r.source_year)))].sort((a, b) => b - a);
+    const referenceYear = requestedYear ?? years[0];
+    const selected = rows.filter((r) => r.source_year === referenceYear);
+    if (!selected.length) {
+      const hint = years.length ? ` 확인 가능한 공시연도는 ${years.join("년, ")}년입니다.` : "";
+      return await finishClarify(`${school.school_name}의 ${requestedYear ? requestedYear + "년 " : ""}${factMeta.label} 공개 승인 자료가 확인되지 않습니다.${hint}`);
     }
-    // 가장 최근 survey_year의 승인 값만 쓴다. 같은 연도에 승인 값이 서로 다르면 임의로 고르지 않는다.
-    const latestSurveyYear = Math.max(...rows.map((r) => Number(r.survey_year) || 0));
-    const latest = rows.filter((r) => (Number(r.survey_year) || 0) === latestSurveyYear);
-    const distinct = [...new Set(latest.map((r) => Number(r.fact_value)))];
-    if (distinct.length > 1) {
-      return await finishClarify(`${school.school_name}의 ${factMeta.label} 공개 승인 값이 서로 달라 안내할 수 없습니다.`);
+    const values = new Set<number>();
+    for (const row of selected) {
+      const raw = row.fact_value;
+      const value = Number(raw);
+      if ((typeof raw !== "number" && !(typeof raw === "string" && /^\d+(?:\.\d+)?$/u.test(raw.trim()))) ||
+          !Number.isFinite(value) || value < 0 || row.unit !== factMeta.unit ||
+          (factMeta.unit === "%" ? value > 100 : !Number.isSafeInteger(value))) {
+        return await finishClarify(`${school.school_name}의 ${referenceYear}년 ${factMeta.label} 값이나 단위를 확인할 수 없습니다.`);
+      }
+      values.add(value);
     }
-    const row = latest[0];
-    const value = Number(row.fact_value);
-    const sourceYear = Number(row.source_year);
-    const referenceYear = Number.isInteger(sourceYear) && sourceYear > 0 ? sourceYear : (latestSurveyYear > 0 ? latestSurveyYear : null);
+    if (values.size !== 1) {
+      return await finishClarify(`${school.school_name}의 ${referenceYear}년 ${factMeta.label} 공개 승인 값이 서로 달라 안내할 수 없습니다.`);
+    }
+    const [value] = values;
     let note = "";
     if (fact === "junior_teacher_ratio") note = " 2급 정교사 인원을 초등 정교사 수로 나눈 비율이며, 기피학교 분류나 전보 선호의 측정값이 아닙니다.";
     if (fact === "male_teacher_ratio") note = " 공개된 성별 교원 통계는 비율이며 남교사 명수 자체는 공개되지 않습니다.";
-    const yearText = referenceYear ? `(${referenceYear}년 공시 기준 공식 학교정보).` : "(공시 기준 공식 학교정보).";
-    const message = `${school.school_name}의 ${factMeta.label}${koreanTopicParticle(factMeta.label)} ${value}${factMeta.unit}입니다${yearText}${note}`;
+    const message = `${referenceYear}년 공시 기준으로 ${school.school_name}의 ${factMeta.label}${koreanTopicParticle(factMeta.label)} ${value}${factMeta.unit}입니다.${note}`;
     logEvent("answered_official_fact");
     await recordQuestion({
       question, outcome: "answered", matchedBy,
@@ -2773,9 +2877,23 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
         ...contextField, ...usageFields,
       });
     }
+    // 비슷한 문항으로 검색된 결과가 학교에 대한 종합 판정으로 읽히지 않도록 범위를 앞에 밝힌다.
+    const keys = new Set(usedConditions.map((c) => c.questionKey));
+    const notes: string[] = [];
+    if (/교권\s*보호/u.test(question) && keys.has("sick_leave_teacher_rights_violation")) {
+      notes.push("교권침해 관련 병가·퇴직이 없었다는 응답만으로 학교의 교권보호 수준을 판단할 수 없습니다.");
+    }
+    if (/업무/u.test(question) && keys.has("monthly_official_documents")) {
+      notes.push("공문 기안 횟수는 전체 업무량 중 일부만 보여 줍니다.");
+    }
+    if (/회식/u.test(question) && keys.has("social_club_coercion")) {
+      notes.push("친목회 가입 방식과 회식 참석 여부는 다릅니다. 이 결과로 회식 불참이 자유로운지는 알 수 없습니다.");
+    }
+    if (/민주/u.test(question)) notes.push("아래 조건은 학교의 민주성을 종합적으로 평가한 결과가 아닙니다.");
+    const scope = notes.length ? notes.join(" ") + " " : "";
     const conditionText = condTexts.join(", ");
     if (matchedList.length === 0) {
-      const message = `${regionLabel}에는 ${conditionText} 조건을 모두 만족하는 학교가 없습니다. 공개 승인된 대표값이 있는 조사 참여 학교 ${poolSize}개교 기준입니다.`;
+      const message = `${scope}${regionLabel}에는 ${conditionText} 조건을 모두 만족하는 학교가 없습니다. 공개 승인된 대표값이 있는 조사 참여 학교 ${poolSize}개교 기준입니다.`;
       return await finishAnswered({
         matched_count: 0, matched_schools: [], valid_school_count: poolSize,
         conditions: usedConditions,
@@ -2796,7 +2914,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     const shown = matchedList.slice(0, 20);
     const names = shown.map((s) => s.school_name);
     const more = matchedList.length > shown.length ? " 등" : "";
-    const message = `${regionLabel}에서 ${conditionText} 조건을 모두 만족하는 학교는 ${matchedList.length}개교입니다: ${names.join(", ")}${more}. 공개 승인된 대표값이 있는 조사 참여 학교 ${poolSize}개교 기준이며, 조건이 조사되지 않은 학교는 포함하지 않았습니다.`;
+    const message = `${scope}${regionLabel}에서 ${conditionText} 조건을 모두 만족하는 학교는 ${matchedList.length}개교입니다: ${names.join(", ")}${more}. 공개 승인된 대표값이 있는 조사 참여 학교 ${poolSize}개교 기준이며, 조건이 조사되지 않은 학교는 포함하지 않았습니다.`;
     return await finishAnswered({
       matched_count: matchedList.length,
       matched_schools: shown.map((s) => ({ ...s, school_url: schoolReportUrl(s.school_id) })),
@@ -2978,7 +3096,7 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
   // AI 구조화 조회계획 경로로 보낸다(core.prefersAiPlan). 클라이언트가 보낸 문맥뿐 아니라
   // 로그인 스레드에서 서버가 읽은 직전 문맥(contextForPrompt)도 함께 본다 — 후속 질문
   //(「해강초는?」)이 school_info 규칙으로 새지 않게 하려는 것이다.
-  if (rule.ok && prefersAiPlan(question, contextForPrompt)) {
+  if (rule.ok && (prefersAiPlan(question, contextForPrompt) || explicitOfficialFact(question))) {
     Object.assign(rule, { ok: false, reason: "ai_plan_preferred" });
   }
   const matchedBy: "rule" | "ai" = rule.ok ? "rule" : "ai";
