@@ -53,3 +53,5 @@ if(require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDeta
 require('./school-qa-render-v20127.cjs');
 // v2.01.36: school-qa.html answer_links 링크 칩 렌더링 계약(VM DOM 스텁)
 require('./school-qa-render-v20136.cjs');
+// v2.01.40: school-qa.html 예시 질문·간결한 화면·로딩 패널·배구공 토스 계약(VM DOM 스텁)
+require('./qa-loading-game-v20140.cjs');
