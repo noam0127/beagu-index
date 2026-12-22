@@ -443,7 +443,7 @@ AI로 만들어 돌려준다.
   `2025년 강원 친목회 비율 알려줘`, `2025년 강원 수업시수 비율 알려줘`, `강원 초등학교 알려줘`),
   없으면 `부산` 기본값. 시도 이름은 경계 검사(`detectSidoName`)로만 찾는다.
 - 안내 AI 호출은 JSON 모드가 아닌 일반 텍스트(`callGemini(..., json=false)`·
-  `maxOutputTokens:512`)로 받고, 실패하면 고정 대체 문구(`ASSISTANT_CLARIFY_FALLBACK`)와
+  `maxOutputTokens:512`)로 받고, 실패하면 상황별 폴백 문구(`ASSISTANT_FALLBACK_POOLS`, Edge v32에서 도입)와
   `reply_source:"fallback"`으로 내려간다. 관리자에게만 실패 코드(`ai_provider_error`)를 싣는다.
 - **한도 환불**: `outcome`이 `clarify`면 무료로 답을 못 준 것이므로 AI 해석으로
   차감한 일일 한도를 `qa_refund_*_daily_usage`로 환불한다(규칙 질의는 애초에
@@ -483,10 +483,43 @@ AI로 만들어 돌려준다.
   `sanitizeAssistantReply` 뒤 15자 미만이거나 인사말·사과·맞장구만 있는 문장
   (「안녕하세요」, 「네」, 「죄송합니다」 등)은 거절한다. 거절 시
   `logEvent("assistant_reply_rejected")`·실패 코드 `<provider>:low_quality_reply`를 남기고
-  다음 제공자 또는 고정 대체 문구(`ASSISTANT_CLARIFY_FALLBACK`, `reply_source:"fallback"`)로
-  내려간다. `clarify_options`·시도 안내는 종전대로다.
+  다음 제공자 또는 폴백 문구(`reply_source:"fallback"`)로 내려간다(Edge v32에서 첫 거절 앞에
+  같은 제공자 재요청 1회와 상황별 폴백 풀을 넣었다 — 아래 v32 절 참고).
+  `clarify_options`·시도 안내는 종전대로다.
 - 회귀 테스트: `tests/school-qa-school-clarify-fixes.test.mjs` 10개. 합성 스냅샷에
   합성 남산초등학교 4곳(강원 춘천·강릉·홍천, 부산 금정)을 추가했다.
+
+## AI 안내문 재요청·상황별 폴백 (2026-12-22, Edge v32)
+
+실사용 지시: "고정문구를 바꾸지 말고 재요청을 해서 제대로 된 답을 받아야지" +
+"고정문구를 둘거면 한 사용자에게 같은 대답이 안 가도록 상황에 따라 여러 문구를 만들되,
+그때마다 AI를 통한 답이 더 효율적이다". 그래서 AI 안내문(`assistant_reply`)이 저품질일 때
+고정 문구로 바로 넘기지 않고 같은 제공자에 재요청하고, 폴백은 AI가 끝내 실패했을 때만 쓴다.
+(DB·시크릿·화면 변경 없음. 의도 해석 `interpretWithAi`·답변 문장 `finalizeAnswerText`는 그대로다.)
+
+- **같은 제공자 재요청 (`generateAssistantReply`)**: `sanitizeAssistantReply` 뒤
+  `isMeaningfulAssistantReply`를 통과하지 못한 응답(15자 미만 또는 인사말·사과·맞장구만)
+  이면 `logEvent("assistant_reply_retry")`를 남기고 같은 제공자에 한 번 더 요청한다.
+  총 2회 시도(`ASSISTANT_REPLY_MAX_ATTEMPTS = 2`)다. 재요청은 질문·사용자 프롬프트를
+  그대로 두고 시스템 프롬프트 끝에 짧은 보강 한 줄(`ASSISTANT_REPLY_RETRY_NOTE`: "이전 응답은
+  인사말뿐이거나 너무 짧았습니다. 질문에 맞는 안내 문장을 2~4문장으로 다시 써 주세요.")만
+  덧붙인다. 재요청에서 정상 응답이 오면 `{ ok:true, text, provider }`로 채택한다.
+- **두 번 다 저품질일 때만 다음 단계**: 두 번째 시도도 저품질이면
+  `logEvent("assistant_reply_rejected")`·실패 코드 `<provider>:low_quality_reply`를 남기고
+  다음 제공자로 넘어간다. 제공자 장애(`!result.ok`)·빈 응답(`empty_reply`)은 종전처럼
+  재요청 없이 다음 제공자로 간다. 모든 제공자·시도가 실패하면 그때만
+  `logEvent("assistant_reply_failed")`와 `reply_source:"fallback"`으로 내려간다.
+  재요청은 같은 제공자에 한 번뿐이라 제공자 호출은 최대 2회(의도 해석 호출 별도)다.
+- **상황별 폴백 풀 (`ASSISTANT_FALLBACK_POOLS`·`pickAssistantFallback`)**: 폴백은 단일 문장
+  대신 세 상황(`general` 해석 실패 6개, `item_year_unavailable` 요청 연도 미공개 5개,
+  `item_year_missing` 공개 승인 결과 없음 4개)의 문장 풀에서 고른다. 연도 미공개·문항 없음
+  문구에는 질문에서 해석된 문항 이름과 공개 연도(`availableYears`)를 넣는다. 선택 지수는
+  `질문 해시 + 10분 시간 구간 + 상황별 호출 순번`(모듈 상태)이라 같은 질문이 연달아 와도
+  풀 안에서 서로 다른 문구가 나오고, 풀을 다 돌 때까지는 같은 문구가 반복되지 않는다.
+  질문 원문·계정 식별자는 폴백 선택에도 로그에도 남기지 않는다.
+- 회귀 테스트: `tests/school-qa-school-clarify-fixes.test.mjs`에 첫 저품질→재요청 정상 채택,
+  두 번 다 저품질→폴백, 재요청 상한(제공자 호출 수), 폴백 비반복·상황별 문구 3건을 추가·갱신했다.
+  하네스 `setAssistantReply`는 배열을 받아 호출 순서별 모의 응답을 돌려준다.
 
 ## 활성화 전 체크리스트
 
