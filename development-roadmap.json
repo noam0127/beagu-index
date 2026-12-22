@@ -7127,6 +7127,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 317,
+      "version": "v2.01.24",
+      "name": "학교별 종합평가 별점",
+      "scope": "학교별 종합평가 별점 · 2026 학교 상세의 두 평균을 관리자 검토·승인·철회로 관리하고, 개인회원 Lv.2에 허용된 평균만 제공하는 서버 후보입니다. 실제 점수나 웹 게시를 포함하지 않습니다.",
+      "scope_type": "q49-owner-register-server",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/q49-mfa-school-20261222-c295a522",
+      "baseline_sha": "c295a5229ebf4a561ced1e3a2c4bba27714f6e7a",
+      "dependencies": [
+        "v2.01.22"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
