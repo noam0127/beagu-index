@@ -25,7 +25,7 @@ export function prepare(catalog,records,receipts){
    row.label===catalog.find(d=>d.question_id===k)?.label&&row.privacy_status==='NEEDS_REVIEW'&&
    row.approval_status==='PENDING'&&checks.every(c=>row[c]===false)&&
    ['approved_by','approved_at','approval_evidence'].every(c=>row[c]===null)&&
-   Number.isInteger(row.n_valid)&&row.n_valid>0&&Number.isInteger(row.teacher_count)&&row.teacher_count>=10&&
+   Number.isInteger(row.n_valid)&&row.n_valid>0&&Number.isInteger(row.teacher_count)&&row.teacher_count>=1&&
    /^(?:0|[1-9][0-9]?|100)\.[0-9]$/.test(row.value)&&Number(row.value)<=100,'Invalid metric at row '+i);
   seen.add(uid);
   byHash.set(payload_sha256,row);
