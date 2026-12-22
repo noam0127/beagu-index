@@ -1327,6 +1327,19 @@ function sanitizeAssistantReply(text: string): string {
   return Array.from(out).slice(0, 1000).join("").trim();
 }
 
+// 안내 문장 품질 검사 — 인사말·사과·맞장구만 있는 짧은 문장(예: 「안녕하세요」, 「네」,
+// 「죄송합니다」)이 그대로 사용자에게 나가지 않게 한다. 통과하지 못하면 다음 제공자나
+// 고정 대체 문구(ASSISTANT_CLARIFY_FALLBACK)로 넘긴다.
+const ASSISTANT_REPLY_MIN_CHARS = 15;
+const ASSISTANT_GREETING_ONLY_RE = /^(?:(?:안녕하세요|안녕하십니까|안녕|반갑습니다|반가워요|네|예|넵|응|죄송합니다|죄송해요|죄송|미안합니다|미안해요|감사합니다|감사해요|고맙습니다|고마워요|알겠습니다|알겠어요|그렇군요|그렇습니다)[\s.,!?~…·'"()\-]*)+$/u;
+
+function isMeaningfulAssistantReply(text: string): boolean {
+  const trimmed = String(text ?? "").trim();
+  if (Array.from(trimmed).length < ASSISTANT_REPLY_MIN_CHARS) return false;
+  if (!/[\p{L}\p{N}]/u.test(trimmed)) return false;
+  return !ASSISTANT_GREETING_ONLY_RE.test(trimmed);
+}
+
 async function generateAssistantReply(
   question: string,
   catalog: CatalogItem[],
@@ -1343,8 +1356,14 @@ async function generateAssistantReply(
       continue;
     }
     const text = sanitizeAssistantReply(result.text);
-    if (text) return { ok: true, text, provider: name };
-    failures.push(`${name}:empty_reply`);
+    if (text && isMeaningfulAssistantReply(text)) return { ok: true, text, provider: name };
+    if (text) {
+      // 비어 있지 않지만 안내로 쓸 수 없는 문장(너무 짧거나 인사말뿐) — 그대로 노출하지 않는다.
+      logEvent("assistant_reply_rejected");
+      failures.push(`${name}:low_quality_reply`);
+    } else {
+      failures.push(`${name}:empty_reply`);
+    }
   }
   return { ok: false, failures };
 }
@@ -1721,17 +1740,88 @@ function schoolReportUrl(schoolId: string): string {
   return "school-report.html?school_id=" + encodeURIComponent(schoolId);
 }
 
-// 주소에서 시군구 토큰(예: 해운대구, 분당구)을 꺼낸다. 되묻기 선택지에 쓴다.
+// 주소에서 시군구 토큰(예: 해운대구, 분당구, 춘천시)을 꺼낸다. 되묻기 선택지에 쓴다.
+// 「강원특별자치도 춘천시 …」처럼 시(市)가 시군구 표기인 주소도 잡고,
+// 「세종특별자치시 …」처럼 시도 이름 자체가 시로 끝나는 토큰은 시군구로 보지 않는다.
+const SIGUNGU_ADDRESS_TOKEN_RE = /^[가-힣]{1,5}(?:구|군|시)$/;
+const SIDO_LIKE_ADDRESS_TOKEN_RE = /(?:특별자치도|특별자치시|특별시|광역시|도)$/;
+
 function sigunguFromAddress(address: string | null): string | null {
   if (!address) return null;
   const tokens = address.trim().split(/\s+/);
-  if (tokens.length >= 2 && /^[가-힣]{1,4}(구|군)$/.test(tokens[1])) return tokens[1];
-  if (tokens.length >= 3 && /^[가-힣]{1,4}구$/.test(tokens[2])) return tokens[2];
+  for (const raw of [tokens[1], tokens[2]]) {
+    if (!raw) continue;
+    const token = raw.replace(/[,()]/g, "");
+    if (!SIGUNGU_ADDRESS_TOKEN_RE.test(token)) continue;
+    if (SIDO_LIKE_ADDRESS_TOKEN_RE.test(token)) continue;
+    return token;
+  }
   return null;
 }
 
 function schoolOfficeLabel(school: SchoolPublicRow): string {
   return [school.sido_standard, school.support_office].filter(Boolean).join(" ");
+}
+
+// 같은 이름이 여러 곳일 때 돌려주는 학교 수(선택지 길이 상한)와 조회 행 상한.
+// 전국 동명 학교(예: 「남산초」 전국 14곳)를 충분히 받아 정렬한 뒤 상한만큼만 자른다.
+const MAX_CLARIFY_SCHOOLS = 10;
+const SCHOOL_LOOKUP_ROW_LIMIT = 30;
+
+// 되묻기 선택지 순서를 고정한다(서버 order가 없어도 같은 순서): 시도·학교명·지원청·주소·코드.
+function sortSchoolsForClarify(rows: SchoolPublicRow[]): SchoolPublicRow[] {
+  const keyOf = (s: SchoolPublicRow) =>
+    [s.sido_standard ?? "", s.school_name ?? "", s.support_office ?? "", s.address ?? "", s.school_id ?? ""];
+  return rows.slice().sort((a, b) => {
+    const ka = keyOf(a);
+    const kb = keyOf(b);
+    for (let i = 0; i < ka.length; i += 1) {
+      if (ka[i] === kb[i]) continue;
+      return ka[i] < kb[i] ? -1 : 1;
+    }
+    return 0;
+  });
+}
+
+// 동명 학교 선택지 라벨 — 시도·시군구·학교 이름. 시군구가 없는 주소가 있거나
+// 같은 라벨이 남으면(예: 같은 시군구에 같은 이름) 지원청·주소·학교 코드를 덧붙여 겹치지 않게 한다.
+function buildSchoolClarifyOptions(schools: SchoolPublicRow[]): string[] {
+  const base = schools.map((s) =>
+    [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
+  );
+  const counts = new Map<string, number>();
+  for (const label of base) counts.set(label, (counts.get(label) ?? 0) + 1);
+  const duplicated = base
+    .map((label, i) => ((counts.get(label) ?? 0) > 1 ? i : -1))
+    .filter((i) => i >= 0);
+  if (duplicated.length === 0) return base;
+  const out = base.slice();
+  for (const pick of [
+    (s: SchoolPublicRow) => s.support_office,
+    (s: SchoolPublicRow) => s.address,
+    (s: SchoolPublicRow) => s.school_id,
+  ]) {
+    for (const i of duplicated) {
+      const extra = pick(schools[i]);
+      out[i] = extra ? `${base[i]} (${extra})` : base[i];
+    }
+    if (new Set(out).size === out.length) return out;
+  }
+  return out;
+}
+
+// 같은 이름의 학교가 여러 곳일 때의 되묻기 문구와 선택지.
+// 시도가 좁혀진 질문(「강원 남산초등학교」)이면 그 지역을 앞에 둔다.
+function multipleSchoolClarify(
+  schools: SchoolPublicRow[],
+  sidoName: string | null,
+): { message: string; options: string[] } {
+  const list = schools.map((s) => `${s.school_name}(${schoolOfficeLabel(s)})`).join(", ");
+  const where = sidoName ? `${regionShortName(sidoName) ?? sidoName} 지역에 ` : "";
+  return {
+    message: `${where}같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: ${list}`,
+    options: buildSchoolClarifyOptions(schools),
+  };
 }
 
 async function findSchools(
@@ -1748,7 +1838,8 @@ async function findSchools(
   const sidoStandard = sidoName ? sidoStandardFromName(sidoName) : null;
   if (sidoStandard) params.set("sido_standard", `eq.${sidoStandard}`);
   if (sigungu) params.set("address", `ilike.*${sigungu}*`);
-  params.set("limit", "10");
+  params.set("order", "sido_standard.asc,school_name.asc,support_office.asc,address.asc");
+  params.set("limit", String(SCHOOL_LOOKUP_ROW_LIMIT));
   const found = await serviceGetChecked<SchoolPublicRow[]>(`schools?${params.toString()}`);
   if (!found.ok) return { kind: "error" };
   const rows = (Array.isArray(found.data) ? found.data : []).filter((row) =>
@@ -1756,8 +1847,9 @@ async function findSchools(
   );
   if (rows.length === 0) return { kind: "none" };
   if (rows.length === 1) return { kind: "found", school: rows[0] };
-  // 같은 이름이 여러 곳이면 지역을 함께 적으라고 되묻는다(최대 5곳).
-  return { kind: "multiple", schools: rows.slice(0, 5) };
+  // 같은 이름이 여러 곳이면 정렬한 뒤 최대 10곳만 지역명과 함께 되묻는다.
+  const sorted = sortSchoolsForClarify(rows);
+  return { kind: "multiple", schools: sorted.slice(0, MAX_CLARIFY_SCHOOLS) };
 }
 
 type UsageFields = {
@@ -1904,19 +1996,10 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     );
   }
   if (lookup.kind === "multiple") {
-    const list = lookup.schools
-      .map((s) => `${s.school_name}(${schoolOfficeLabel(s)})`)
-      .join(", ");
-    const options = lookup.schools.map((s) =>
-      [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
-    );
+    const { message, options } = multipleSchoolClarify(lookup.schools, query.sido);
     await recordQuestion(input.caller, { ...logBase, year: isItem ? year : null, outcome: "clarify" });
     await refundIfCharged(input.caller, input.dailyLimit, input.charged, input.usageFields);
-    return schoolClarify(
-      input,
-      "같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: " + list,
-      options,
-    );
+    return schoolClarify(input, message, options);
   }
 
   const school = lookup.school;
@@ -2229,12 +2312,8 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
   if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
   if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
   if (lookup.kind === "multiple") {
-    const list = lookup.schools.map((s) => `${s.school_name}(${schoolOfficeLabel(s)})`).join(", ");
-    return await finishClarify("같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: " + list, {
-      clarify_options: lookup.schools.map((s) =>
-        [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
-      ),
-    });
+    const { message, options } = multipleSchoolClarify(lookup.schools, query.sido ?? null);
+    return await finishClarify(message, { clarify_options: options });
   }
   const school = lookup.school;
   if (!/^[A-Za-z0-9_-]{1,24}$/.test(school.school_id)) return await finishError("school_lookup_unavailable", "학교 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
@@ -3174,12 +3253,8 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
     if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
     if (lookup.kind === "multiple") {
-      const list = lookup.schools.map((s) => `${s.school_name}(${schoolOfficeLabel(s)})`).join(", ");
-      return await finishClarify("같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: " + list, {
-        clarify_options: lookup.schools.map((s) =>
-          [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
-        ),
-      });
+      const { message, options } = multipleSchoolClarify(lookup.schools, planSido);
+      return await finishClarify(message, { clarify_options: options });
     }
     const school = lookup.school;
     // 명부의 부분 일치 한 건을 곧바로 동일 학교로 간주하지 않는다.
@@ -3283,12 +3358,8 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       if (lookup.kind === "none") return await finishClarify(`「${name}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
       if (lookup.kind === "multiple") {
-        const list = lookup.schools.map((s) => `${s.school_name}(${schoolOfficeLabel(s)})`).join(", ");
-        return await finishClarify("같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: " + list, {
-          clarify_options: lookup.schools.map((s) =>
-            [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
-          ),
-        });
+        const { message, options } = multipleSchoolClarify(lookup.schools, null);
+        return await finishClarify(message, { clarify_options: options });
       }
       if (!/^[A-Za-z0-9_-]{1,24}$/.test(lookup.school.school_id)) return await finishError("school_lookup_unavailable", "학교 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
       schools.push(lookup.school);
@@ -3446,12 +3517,8 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
       if (lookup.kind === "multiple") {
-        const list = lookup.schools.map((s) => `${s.school_name}(${schoolOfficeLabel(s)})`).join(", ");
-        return await finishClarify("같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: " + list, {
-          clarify_options: lookup.schools.map((s) =>
-            [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
-          ),
-        });
+        const { message, options } = multipleSchoolClarify(lookup.schools, null);
+        return await finishClarify(message, { clarify_options: options });
       }
       const school = lookup.school;
       if (!/^[A-Za-z0-9_-]{1,24}$/.test(school.school_id)) return await finishError("school_lookup_unavailable", "학교 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
@@ -3493,12 +3560,8 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
       if (lookup.kind === "multiple") {
-        const list = lookup.schools.map((s) => `${s.school_name}(${schoolOfficeLabel(s)})`).join(", ");
-        return await finishClarify("같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: " + list, {
-          clarify_options: lookup.schools.map((s) =>
-            [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
-          ),
-        });
+        const { message, options } = multipleSchoolClarify(lookup.schools, null);
+        return await finishClarify(message, { clarify_options: options });
       }
       school = lookup.school;
     }

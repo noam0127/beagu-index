@@ -455,6 +455,39 @@ AI로 만들어 돌려준다.
 예시 칩의 개인 소속 학교 예시를 중립적 학교 예시(해강초·경인초·한라초 등)로 바꾸고
 `intent:"region_schools"`와 `assistant_reply` 응답 렌더링을 추가해야 한다.
 
+## 동명 학교 선택지·시도+학교명 규칙·AI 안내문 검증 (2026-12-22, Edge v31)
+
+실사용에서 나온 버그 3건을 고친다(DB·시크릿·화면 변경 없음).
+
+- **시군구 토큰에 「시」 포함 (`sigunguFromAddress`)**: 「강원특별자치도 춘천시 …」처럼
+  시(市)가 시군구 표기인 주소도 선택지 라벨에 넣는다. 「세종특별자치시 …」처럼 시도
+  이름 자체가 시로 끝나는 토큰은 시군구로 보지 않는다. 기존 「부산 금정구」·「대구 중구」·
+  「울산 남구」 라벨은 그대로다.
+- **시도+학교명 규칙 매칭 (`matchFullCatalogQuery`·`matchRuleQuery`)**:
+  `hasSchoolInfoIntent(haystack, schoolQuery, removableTokens)`가 질문에 함께 적은
+  시도 이름·별칭과 시군구 토큰(「강원」, 「춘천시」)을 남은 문자열에서 지운다.
+  「강원 남산초등학교」 → `school_info`(sido 강원특별자치도), 「강원 춘천시 남산초등학교」
+  → `school_info`(sido·sigungu 춘천시)로 매칭돼 규칙 경로(한도 미차감)로 답한다.
+  문항 키워드가 있으면 종전처럼 `school_item`이 먼저고, 다른 낱말이 남으면(`알지?`)
+  여전히 `question_missing`(AI 경로)이다. `js/school-qa-core.mjs` 사본도 바이트 동일.
+- **동명 학교 선택지·목록 다듬기 (`findSchools`·`multipleSchoolClarify`)**:
+  조회에 `order=sido_standard.asc,school_name.asc,support_office.asc,address.asc`와
+  `limit=30`을 보내고, 클라이언트에서도 시도·학교명·지원청·주소·코드 순으로 정렬한 뒤
+  최대 10곳(`MAX_CLARIFY_SCHOOLS`)만 되묻는다(종전 5곳). 선택지 라벨은
+  `시도 시군구 학교명`이고, 같은 라벨이 남으면 지원청 → 주소 → 학교 코드를 덧붙여
+  선택지가 서로 달라지게 한다(`buildSchoolClarifyOptions`). 시도가 좁혀진 질문
+  (「강원 남산초등학교」)은 문구 앞에 「강원 지역에」를 붙인다. 이 헬퍼를
+  `answerSchoolQuery`·`answerDomainIndex`·확장 계획의 모든 동명 학교 clarify에서
+  함께 쓴다.
+- **AI 안내문 검증 (`isMeaningfulAssistantReply`)**: `generateAssistantReply`가
+  `sanitizeAssistantReply` 뒤 15자 미만이거나 인사말·사과·맞장구만 있는 문장
+  (「안녕하세요」, 「네」, 「죄송합니다」 등)은 거절한다. 거절 시
+  `logEvent("assistant_reply_rejected")`·실패 코드 `<provider>:low_quality_reply`를 남기고
+  다음 제공자 또는 고정 대체 문구(`ASSISTANT_CLARIFY_FALLBACK`, `reply_source:"fallback"`)로
+  내려간다. `clarify_options`·시도 안내는 종전대로다.
+- 회귀 테스트: `tests/school-qa-school-clarify-fixes.test.mjs` 10개. 합성 스냅샷에
+  합성 남산초등학교 4곳(강원 춘천·강릉·홍천, 부산 금정)을 추가했다.
+
 ## 활성화 전 체크리스트
 
 - [x] 관리자 판정을 기존 사이트 방식과 정합 (허용목록+MFA+활성 세션)

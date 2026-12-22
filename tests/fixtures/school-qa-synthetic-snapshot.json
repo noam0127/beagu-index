@@ -665,6 +665,114 @@
         "2025": 46.3,
         "2026": null
       }
+    },
+    {
+      "school_id": "SYN-GW-06",
+      "school_name": "남산초등학교",
+      "sido_standard": "강원",
+      "sido_name": "강원특별자치도",
+      "sigungu": "춘천시",
+      "support_office": "춘천교육지원청",
+      "education_office": "강원특별자치도교육청",
+      "address": "강원특별자치도 춘천시 남산로 1",
+      "establishment": "공립",
+      "status": "운영",
+      "school_kind": "초등학교",
+      "official_facts": {
+        "reference_year": 2024,
+        "students": 420,
+        "teachers": 24,
+        "classes": 18,
+        "junior_teacher_ratio": 16.7,
+        "male_teacher_ratio": 8.3
+      },
+      "percentiles": {
+        "2023": null,
+        "2024": null,
+        "2025": null,
+        "2026": null
+      }
+    },
+    {
+      "school_id": "SYN-GW-07",
+      "school_name": "남산초등학교",
+      "sido_standard": "강원",
+      "sido_name": "강원특별자치도",
+      "sigungu": "강릉시",
+      "support_office": "강릉교육지원청",
+      "education_office": "강원특별자치도교육청",
+      "address": "강원특별자치도 강릉시 남산로 2",
+      "establishment": "공립",
+      "status": "운영",
+      "school_kind": "초등학교",
+      "official_facts": {
+        "reference_year": 2024,
+        "students": 420,
+        "teachers": 24,
+        "classes": 18,
+        "junior_teacher_ratio": 16.7,
+        "male_teacher_ratio": 8.3
+      },
+      "percentiles": {
+        "2023": null,
+        "2024": null,
+        "2025": null,
+        "2026": null
+      }
+    },
+    {
+      "school_id": "SYN-GW-08",
+      "school_name": "남산초등학교",
+      "sido_standard": "강원",
+      "sido_name": "강원특별자치도",
+      "sigungu": "홍천군",
+      "support_office": "홍천교육지원청",
+      "education_office": "강원특별자치도교육청",
+      "address": "강원특별자치도 홍천군 남산로 3",
+      "establishment": "공립",
+      "status": "운영",
+      "school_kind": "초등학교",
+      "official_facts": {
+        "reference_year": 2024,
+        "students": 420,
+        "teachers": 24,
+        "classes": 18,
+        "junior_teacher_ratio": 16.7,
+        "male_teacher_ratio": 8.3
+      },
+      "percentiles": {
+        "2023": null,
+        "2024": null,
+        "2025": null,
+        "2026": null
+      }
+    },
+    {
+      "school_id": "SYN-BS-08",
+      "school_name": "남산초등학교",
+      "sido_standard": "부산",
+      "sido_name": "부산광역시",
+      "sigungu": "금정구",
+      "support_office": "금정교육지원청",
+      "education_office": "부산광역시교육청",
+      "address": "부산광역시 금정구 남산로 4",
+      "establishment": "공립",
+      "status": "운영",
+      "school_kind": "초등학교",
+      "official_facts": {
+        "reference_year": 2024,
+        "students": 420,
+        "teachers": 24,
+        "classes": 18,
+        "junior_teacher_ratio": 16.7,
+        "male_teacher_ratio": 8.3
+      },
+      "percentiles": {
+        "2023": null,
+        "2024": null,
+        "2025": null,
+        "2026": null
+      }
     }
   ],
   "aggregates": {
