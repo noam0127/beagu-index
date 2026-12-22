@@ -349,7 +349,11 @@
         ['전국 '+kind,comparison?.nationalAverage||'비교 자료 없음','national']
       ]){
         const cell=make('div','compare-value '+role);
-        cell.append(make('span','compare-value-label',name),make('strong','compare-value-text',v));
+        const amount=make('strong','compare-value-text',v);
+        cell.append(make('span','compare-value-label',name),amount);
+        if(role==='school'&&official&&factKey==='junior_teacher_ratio'&&comparison?.referenceYear===2024&&
+           /^(?:\d+(?:\.\d+)?)%$/.test(String(v))&&['upper','lower'].includes(comparison?.juniorTeacherCareerBand))
+          window.BeaguSchoolSearchCard?.appendCareerMarker?.(cell,amount,comparison.juniorTeacherCareerBand);
         grid.append(cell);
       }
       div.append(grid);
@@ -682,7 +686,7 @@
           label:metric.label,value:metric.value,group:metric.group,
           nationalAverage:metric.nationalAverage,regionalAverage:metric.regionalAverage,
           comparisonKind:metric.comparisonKind,referenceYear:metric.referenceYear,
-          factKey:metric.factKey,schoolOnly:metric.schoolOnly
+          factKey:metric.factKey,schoolOnly:metric.schoolOnly,juniorTeacherCareerBand:metric.juniorTeacherCareerBand
         });
       }
     }

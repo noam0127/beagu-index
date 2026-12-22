@@ -35,3 +35,9 @@
  color:#193b69;overflow-wrap:anywhere}
 .school-card .school-sort-primary-label{font-size:12px;font-weight:650;color:#536783}
 .school-card .school-sort-primary-value{font-size:clamp(16px,3vw,20px);font-weight:800}
+
+/* #742: highlight only the school value, not the entire card or comparison. */
+.beagu-career-highlight{background:linear-gradient(transparent 20%,#fff176 20%,#fff176 92%,transparent 92%);color:#202020!important;padding-inline:2px;border-radius:1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.school-career-ratio{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:10px 0 2px;color:#334155;line-height:1.4}
+.school-career-ratio-label{font-size:12px;font-weight:600}.school-career-ratio-value{font-size:16px;font-weight:750}
+.beagu-career-note{display:block;flex-basis:100%;font-size:11px;line-height:1.4;color:#475569;font-weight:500;white-space:normal;overflow-wrap:anywhere}
