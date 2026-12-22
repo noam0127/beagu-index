@@ -7472,6 +7472,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 332,
+      "version": "v2.01.45",
+      "name": "메뉴가 한결같은 코트",
+      "scope": "메뉴가 한결같은 코트 · 전 페이지 메뉴 목록을 둘러보기 디자인(선 아이콘·그룹 제목·평면 목록)으로 통일하고 리포트·안내 항목을 모든 메뉴에 넣습니다. 기본카드·상세조회·MBTI 등 자물쇠를 누르면 참여코드 입력창이 뜨고, 개인코드 입력창에 공통참여코드를 넣으면 기기에 저장된 개인자격이 있을 때 자동으로 개인참여코드로 들어갑니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "menu-unify-lock-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/menu-lock-v20145-20261223",
+      "baseline_sha": "7dfb3399d941b792b5f10fa551dec1917527ded7",
+      "dependencies": [
+        "v2.01.44"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

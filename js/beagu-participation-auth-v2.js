@@ -130,7 +130,7 @@
    form.hidden=false;
    heading.textContent='개인참여코드 인증';
    description.hidden=false;
-   description.textContent=personalOnly?'본인의 개인참여코드를 입력해 주세요. 공통비밀번호로는 대화 내역을 열 수 없어요.':'개인참여코드를 입력하거나 회원증을 선택해 주세요. 인증하면 개인 회원의 레벨로 전환됩니다.';
+   description.textContent=personalOnly?'본인의 개인참여코드를 입력해 주세요. 공통참여코드를 입력하면 이 기기에 저장된 개인참여코드가 있을 때 자동으로 개인으로 들어가고, 없으면 공통으로 들어가며 발급 안내를 보여드려요.':'개인참여코드를 입력하거나 회원증을 선택해 주세요. 공통참여코드를 입력하면 이 기기에 저장된 개인참여코드가 있을 때 자동으로 개인으로 전환됩니다.';
    label.textContent='개인참여코드';
    code.placeholder='개인참여코드를 입력하세요';
    submit.textContent='인증하기';
@@ -274,6 +274,18 @@
   // Badge and page recovery share this concurrent verification, not a cached grant.
   window.dispatchEvent(new Event('beagu:level-state-change'));
   try{await verifyCurrent();}finally{retry.disabled=false;}
+ });
+ // Lock surfaces anywhere on the page open this same dialog at the tier
+ // they name. Interactive ancestors keep their own behavior (tier buttons,
+ // AI unlock, MBTI chip already dispatch beagu:participation-open).
+ document.addEventListener('click',event=>{
+  const target=event.target?.closest?.('[data-beagu-lock-level],.d50-locked,.tier-locked,.compare-price-callout,.report-reference-value');
+  if(!target||modal.contains(target))return;
+  if(target.closest('a,button,summary,select,label,[role="button"]')&&!target.hasAttribute('data-beagu-lock-level'))return;
+  const named=Number(target.dataset?.beaguLockLevel);
+  const level=[1,2].includes(named)?named:/Lv\.2/.test(target.textContent||'')?2:1;
+  if(target.classList?.contains('report-reference-value')&&!/🔒/.test(target.textContent||''))return;
+  open({detail:{targetLevel:level}});
  });
  badge.setAttribute('role','button');
  badge.addEventListener('click',e=>{e.preventDefault();open()});
@@ -462,6 +474,50 @@
    code.focus();
   }
  });
+ // A personal code itself is never stored on the device. What the device
+ // may hold is (a) the registered referral proof (visitor + device secret)
+ // that the challenge identity endpoint already accepts to show the member
+ // card code, or (b) the Lv.0 member-card credential. Reuse both, in that
+ // order, and never persist or log any code value.
+ async function resolveDevicePersonal(sharedToken){
+  const get=name=>{try{return localStorage.getItem(name)||''}catch(_){return ''}};
+  const visitor=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(window.beaguVisitor||'')?window.beaguVisitor:get('beagu-visitor-v1');
+  const device=get('beagu-referral-device-secret-v1');
+  if(/^[0-9a-f-]{36}$/i.test(visitor)&&/^[a-f0-9]{64}$/.test(device)&&/^[a-f0-9]{64}$/.test(sharedToken)){
+   try{
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),8000);
+    let data=null;
+    try{
+     const res=await fetch('https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-challenge-identity',{
+      method:'POST',cache:'no-store',signal:controller.signal,
+      headers:{'Content-Type':'application/json','X-Beagu-Session':sharedToken},
+      body:JSON.stringify({action:'issue',visitor,deviceSecret:device})
+     });
+     if(res.ok)data=await res.json().catch(()=>null);
+    }finally{clearTimeout(timer);}
+    const personalCode=typeof data?.identityCode==='string'?data.identityCode:'';
+    if(/^(?:BG26-(?:[A-F0-9]{4}-){4}[A-F0-9]{4}|BG26-[A-HJ-NP-Z2-9]{6}-[A-HJ-NP-Z2-9]{6}|[A-HJ-NP-Z2-9]{10})$/.test(personalCode)){
+     const issued=await request('login',{code:personalCode});
+     if(typeof issued.token==='string'&&/^[a-f0-9]{64}$/.test(issued.token)){
+      const checked=await request('verify',{},issued.token);
+      if(checked?.authKind==='personal'&&/^[0-9a-f-]{36}$/i.test(checked.memberId||''))
+       return {token:issued.token,checked};
+      try{await request('logout',{},issued.token)}catch(_){}
+     }
+    }
+   }catch(_){/* fall through to the stored member credential */}
+  }
+  const credential=get('beagu-member-card-credential-v1');
+  if(/^[a-f0-9]{64}$/.test(credential)&&credential!==sharedToken){
+   try{
+    const checked=await request('verify',{},credential);
+    if(checked?.authKind==='personal'&&/^[0-9a-f-]{36}$/i.test(checked.memberId||''))
+     return {token:credential,checked,fromCredential:true};
+   }catch(_){/* no usable stored personal credential */}
+  }
+  return null;
+ }
  async function authenticate(code,submit,message){
   if(busy)return;
   const dialog=dialogRevision;
@@ -489,24 +545,48 @@
    message.textContent='참여코드 형식을 확인해 주세요.';return;
   }
   busy=true;submit.disabled=true;message.textContent='참여코드를 확인하고 있습니다.';
-  let issuedToken='',accepted=false;
+  let issuedToken='',accepted=false,supersededSharedToken='';
   try{
    const welcomeCapable=typeof HTMLDialogElement!=='undefined'&&typeof HTMLDialogElement.prototype.showModal==='function';
-   const result=await request('login',{code:value});
+   let result=await request('login',{code:value});
    if(typeof result.token!=='string'||!/^[a-f0-9]{64}$/.test(result.token))
     throw Error('INVALID_SESSION');
    issuedToken=result.token;
-   const checked=await request('verify',{},result.token);
-   const level=checked?.level;
+   let checked=await request('verify',{},result.token);
+   let sharedGuide=false;
+   let level=checked?.level;
    if(!Number.isInteger(level)||level<0||level>2||(level===0&&(checked.authKind!=='personal'||!/^[-a-f0-9]{36}$/i.test(checked.memberId||''))))throw Error('INVALID_LEVEL');
    if(stored()!==startToken)return;
    if(revision!==authRevision)return;
-   if(requirePersonal){
+   if(requirePersonal&&checked.authKind!=='personal'){
     if(dialog!==dialogRevision||modal.hidden)return;
-    if(checked.authKind!=='personal'||!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i).test(checked.memberId||'')){
+    if(checked.authKind==='shared'){
+     // Common code in the personal-code dialog: if this device already
+     // holds a personal credential, enter as that personal member instead.
+     // Otherwise enter with the common code and show how to get a personal
+     // code, rather than rejecting the entry outright.
+     message.textContent='이 기기에 저장된 개인참여코드가 있는지 확인하고 있어요.';
+     const personal=startToken&&verifiedKind==='personal'&&verifiedToken===startToken&&[0,1,2].includes(verifiedLevel)
+      ?{token:startToken,checked:{level:verifiedLevel,authKind:'personal',memberId:'00000000-0000-4000-8000-000000000000',accountLevel:verifiedAccount,provisional:verifiedProvisional===true}}
+      :await resolveDevicePersonal(result.token);
+     if(stored()!==startToken||revision!==authRevision){
+      if(personal&&personal.token!==result.token&&personal.token!==startToken)
+       try{await request('logout',{},personal.token)}catch(_){}
+      return;
+     }
+     if(personal){
+      supersededSharedToken=result.token;
+      result={token:personal.token};checked=personal.checked;issuedToken=personal.fromCredential||personal.token===startToken?'':personal.token;
+      level=checked.level;
+     }else sharedGuide=true;
+    }else{
      message.textContent='개인참여코드가 확인되지 않았어요. 공통비밀번호 대신 본인의 개인참여코드를 입력해 주세요.';
      return;
     }
+   }
+   if(requirePersonal&&checked.authKind==='personal'&&!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i).test(checked.memberId||'')){
+    message.textContent='개인참여코드가 확인되지 않았어요. 공통비밀번호 대신 본인의 개인참여코드를 입력해 주세요.';
+    return;
    }
    if(targetLevel===2&&(level!==2||checked.provisional!==false)){message.textContent='Lv.2 참여코드가 확인되지 않았습니다. 기존 인증은 유지됩니다.';return;}
    if(targetLevel===1&&level<1){message.textContent='Lv.1 참여코드를 확인해 주세요.';return;}
@@ -521,7 +601,13 @@
    try{sessionStorage.setItem('beagu-login-code-mask-v1',JSON.stringify({token:result.token,level,mask:value.slice(0,2)+'*'.repeat(value.length-2)}))}catch(_){}
    verifiedKind=checked.authKind||'legacy';verifiedToken=result.token;verifiedLevel=level;verifiedProvisional=typeof checked.provisional==='boolean'?checked.provisional:null;verifiedAccount=checked.accountLevel===3?3:level;
    message.textContent='';paint(level);
-   if(!modal.hidden)close();
+   if(sharedGuide){
+    // Entered with the common code: keep the dialog open once to show how
+    // to get a personal code. Closing it (건너뛰기) keeps the common entry.
+    message.textContent='공통참여코드로 들어왔어요. 이 기기에 저장된 개인참여코드가 없어요. 챌린지의 회원증에서 개인참여코드를 확인하거나, 설문에 참여해 개인참여코드를 발급받으세요. 개인코드가 있으면 이 창에 입력해 바로 바꿀 수 있어요.';
+   }else if(!modal.hidden)close();
+   if(supersededSharedToken&&supersededSharedToken!==result.token)
+    void request('logout',{},supersededSharedToken).catch(()=>{});
    // Commit the server-verified identity to every page before optional cleanup or celebration.
    // Neither an old logout request nor a welcome dialog may hold a successful login hostage.
    window.dispatchEvent(new CustomEvent('beagu:participation-authenticated',{
@@ -546,7 +632,7 @@
     }catch(_){/* Optional celebration never prevents successful authentication. */}
    }
    if(stored()!==result.token)return;
-   if(level>=1&&document.body.classList.contains('beagu-page-search')){
+   if(!sharedGuide&&level>=1&&document.body.classList.contains('beagu-page-search')){
     const target=new URL('search-lv1.html',location.href);const q=document.getElementById('searchInput')?.value.trim().slice(0,80);if(q)target.searchParams.set('q',q);window.location.assign(target.href);
    }
   }catch(err){
@@ -556,6 +642,7 @@
     '인증할 수 없습니다. 연결 상태를 확인하고 다시 시도해 주세요.';
   }finally{
    if(issuedToken&&!accepted&&stored()!==issuedToken)try{await request('logout',{},issuedToken)}catch(_){}
+   if(supersededSharedToken&&!accepted&&stored()!==supersededSharedToken)try{await request('logout',{},supersededSharedToken)}catch(_){}
    busy=false;submit.disabled=false;code.value='';resetCard();
   }
  }

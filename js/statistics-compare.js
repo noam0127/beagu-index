@@ -599,8 +599,7 @@
   async function copyCompareAi(){
     if(!compareAiAllowed()){
       $('compareAiStatus').textContent='Lv.2 인증 후 이용할 수 있습니다. 챌린지에서 Lv.2에 도전하세요.';
-      if(state.authLevel===1&&!elements.lv2Upgrade.hidden)elements.lv2Upgrade.scrollIntoView({block:'center'});
-      else if(!elements.authCard.hidden)elements.authCard.scrollIntoView({block:'center'});
+      window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:2}}));
       return;
     }
     if(!compareAiReady()){

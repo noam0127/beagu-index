@@ -33,7 +33,7 @@ for(const path of pages){
  assert.match(html,/styles\/beagu-participation-auth-v2\.css/,'Shared responsive styles on '+path);
 }
 // Each route must load exactly one copy of each reviewed revision.
-const cacheRev='member20261216login',dialogRev='qa-personal-20261222';
+const cacheRev='member20261216login',dialogRev='20261223-menu-unify-r1';
 for(const path of [...pages,'games.html','honor-hall.html','recent-schools.html','region-honor-hall.html','teacher-run-4-preview.html','school-mbti.html']){
  const html=read(path);
  const levelRefs=[...html.matchAll(/js\/beagu-level-state-v1\.js(?:\?v=[^"'\s<>]+)?/g)].map(m=>m[0]);

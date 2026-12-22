@@ -67,10 +67,10 @@ function beforeUnified(read){
 }
 function beforeAuthCache(path,html){
  // The personal sign-in revision changes only this existing deferred loader.
- const revised='<script defer src="js/beagu-participation-auth-v2.js?v=qa-personal-20261222"></script>';
+ const revised='<script defer src="js/beagu-participation-auth-v2.js?v=20261223-menu-unify-r1"></script>';
  if(path.endsWith('.html')&&path!=='school-qa.html'&&html.includes(revised)){
   assert.equal(html.split('js/beagu-participation-auth-v2.js?').length,2,path+' unique participation dialog');
-  html=html.replace(revised,revised.replace('qa-personal-20261222','member20261216login'));
+  html=html.replace(revised,revised.replace('20261223-menu-unify-r1','member20261216login'));
  }
  if(['home.html','search.html','search-lv1.html','school-report.html'].includes(path)){
   const tag=['<script src="js/beagu-school-subscription-v1.js?v=subscriptions-20261216-r1"></script>\n','<script src="js/beagu-school-subscription-v1.js?v=20261216-home-fixes-r1"></script>\n','<script src="js/beagu-school-subscription-v1.js?v=20261216-subscription-signal-r1"></script>\n','<script src="js/beagu-school-subscription-v1.js?v=20261220-impact-r1"></script>\n'].find(x=>html.includes(x));
@@ -78,13 +78,13 @@ function beforeAuthCache(path,html){
   assert.equal(html.split(tag).length,2,path+' reviewed subscription loader');
   // v2.00.55 quickwins bumped only the school-search-card cache key on
   // index/search/search-lv1; school-report keeps the subscriptions key.
-  const cardRev=['subscriptions-20261216-r1','20261220-quickwins-r1'].find(x=>html.includes(tag+'<script src="js/school-search-card-v1.js?v='+x+'"></script>'));
+  const cardRev=['subscriptions-20261223-menu-unify-r1','20261223-menu-unify-r1'].find(x=>html.includes(tag+'<script src="js/school-search-card-v1.js?v='+x+'"></script>'));
   assert.ok(cardRev,path+' reviewed school-search-card loader');
   html=html.replace(tag,'');
-  for(const [asset,rev,from] of [['beagu-communication-court-v11406','r2','subscriptions-20261222-bolly-r2-first-b7bd022f02'],['school-search-card-v1','r4',cardRev]]){
+  for(const [asset,rev,from] of [['beagu-communication-court-v11406','r2','subscriptions-20261223-menu-unify-r1'],['school-search-card-v1','r4',cardRev]]){
    const key='js/'+asset+'.js?v='+from+'"';
    assert.equal(html.split(key).length,2,path+' subscription cache revision');
-   html=html.replace(key,'js/'+asset+'.js?v='+(asset==='beagu-communication-court-v11406'?'20261222-bolly-r2-first-b7bd022f02':'20261216-together-'+rev)+'"');
+   html=html.replace(key,'js/'+asset+'.js?v='+(asset==='beagu-communication-court-v11406'?'20261223-menu-unify-r1':'20261216-together-'+rev)+'"');
   }
  }
  if(!path.endsWith('.html')||!html.includes('member20261216login'))return html;

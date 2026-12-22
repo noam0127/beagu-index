@@ -1,0 +1,43 @@
+'use strict';
+// node tests/menu-unify-lock.cjs
+// Menu composition is identical on the mobile drawer (pocket), the desktop
+// sidebar (communication) and the Bolly side menu (index/school-qa), and
+// lock surfaces open the shared participation dialog.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const ROUTES=['index.html','home.html','recent-schools.html','challenge.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html'];
+const LABELS=['볼리','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
+
+const pocket=read('js/beagu-pocket-court-v2.js');
+assert.deepEqual([...pocket.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES,'pocket routes');
+assert.deepEqual([...pocket.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[2]),LABELS,'pocket labels');
+assert.match(read('styles/beagu-pocket-court-v2.css'),/#beaguPocketDrawer nav section\{padding:0;margin:0;background:transparent;border:0/,'drawer groups flat on reading pages');
+
+const comm=read('js/beagu-communication-court-v11406.js');
+const routesLine=comm.split('\n').find(l=>l.startsWith('const routes='));
+assert.deepEqual([...routesLine.matchAll(/\["([^"]+)", "([^"]+)",/g)].map(x=>x[1]),ROUTES,'desktop routes');
+assert.deepEqual([...routesLine.matchAll(/\["([^"]+)", "([^"]+)",/g)].map(x=>x[2]),LABELS,'desktop labels');
+assert.match(read('styles/beagu-harmonious-court-v11500.css'),/#beagu-primary-nav\.beagu-home-service-nav section\{padding:0;margin:0;background:transparent;border:0/,'sidebar groups flat on reading pages');
+
+for(const page of ['index.html','school-qa.html']){
+ const html=read(page);
+ const nav=html.match(/<nav class="bolly-side"[\s\S]*?<\/nav>/)?.[0];
+ assert.ok(nav,page+' bolly menu exists');
+ assert.deepEqual([...nav.matchAll(/<a class="item" href="([^"]+)"/g)].map(x=>x[1]),ROUTES,page+' bolly routes');
+ assert.deepEqual([...nav.matchAll(/<a class="item"[^>]*>(?:<svg[\s\S]*?<\/svg>)([^<]+)<\/a>/g)].map(x=>x[1]),LABELS,page+' bolly labels');
+ assert.ok(!/[💬🧭🕘☑]/.test(nav),page+' no emoji menu icons');
+ assert.match(nav,/<h3>나의 페이지<\/h3>/,page+' group title');
+ assert.match(nav,/<h3>구독<\/h3>/,page+' subscription group');
+ assert.equal((nav.match(/<svg /g)||[]).length,ROUTES.length,page+' line icons');
+}
+
+// Lock surfaces
+const card=read('js/school-search-card-v1.js');
+assert.match(card,/function lockedValue\(cls,text,label\)\{\s+const level=\/Lv\\\.2\/\.test\(label\)\?2:1;\s+const n=el\('button',cls,text\);/,'card locks are buttons');
+assert.match(card,/openParticipation\(level\)/,'card locks open the dialog');
+const auth=read('js/beagu-participation-auth-v2.js');
+assert.match(auth,/\[data-beagu-lock-level\],\.d50-locked,\.tier-locked,\.compare-price-callout,\.report-reference-value/,'delegated lock handler');
+assert.match(auth,/resolveDevicePersonal/,'common-to-personal resolver');
+assert.match(read('school-report.html'),/data-beagu-lock-level/,'report lock surfaces tagged');
+assert.match(read('js/statistics-compare.js'),/beagu:participation-open',\{detail:\{targetLevel:2\}\}/,'compare AI lock opens dialog');
+console.log('PASS: unified menu composition and lock-to-dialog surfaces');

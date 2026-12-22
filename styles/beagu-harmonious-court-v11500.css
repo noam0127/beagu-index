@@ -662,6 +662,8 @@ body :where(a[href],button,summary,select,input[type="button"],input[type="submi
  #beagu-primary-nav.beagu-home-service-nav h3{
   border-top:1px solid #ccd9eb;padding:12px 10px 4px;margin:8px 0 0;color:#274568;font-size:14px;
  }
+ /* Flat menu on every page: bare section card styles from reading pages must not box the subscription group. */
+ #beagu-primary-nav.beagu-home-service-nav section{padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none}
  #beagu-primary-nav.beagu-home-service-nav .beagu-subscription-section p{
   color:#284b73;font-size:13px;margin:0 10px 4px;
  }

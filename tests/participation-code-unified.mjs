@@ -28,7 +28,7 @@ assert.ok(ui.includes('beagu:participation-authenticated'));
 assert.ok(ui.includes('beagu:participation-logged-out'));
 assert.ok(ui.includes("action,payload={},token=''"));
 assert.match(ui,/localStorage\.setItem\(level===0\?MEMBER_KEY:KEY,result\.token\)/);
-assert.match(ui,/const checked=await request\('verify',\{\},result\.token\)/);
+assert.match(ui,/let checked=await request\('verify',\{\},result\.token\)/);
 assert.match(ui,/localStorage\.removeItem\(KEY\)/);
 assert.doesNotMatch(ui,/Lv3 활성화|Lv3 승급|회원가입 유도/,'No Lv3 prompts or account registration UI');
 assert.doesNotMatch(ui,/beaguParticipationExpiry|인증 만료:/);
