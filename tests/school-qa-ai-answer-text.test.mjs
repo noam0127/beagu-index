@@ -337,7 +337,7 @@ test("⑤ 레벨·한도 불변: 문장 생성은 한도 계산·차감을 바�
   assert.equal(r4.data.message.includes("공개 승인 대표값"), false);
 });
 
-test("⑥ 문장 생성 타임아웃 상수: ANSWER_TEXT_TIMEOUT_MS=10초, 제공자 fetch는 AI_TIMEOUT_MS=8초 유지", () => {
+test("⑥ 타임아웃 상수·제공자 인자: 해석 15초, 답변 문장 10초(fetch 포함), 다른 fetch 8초 유지", () => {
   const src = readFileSync(
     new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url),
     "utf8",
@@ -345,5 +345,42 @@ test("⑥ 문장 생성 타임아웃 상수: ANSWER_TEXT_TIMEOUT_MS=10초, 제�
   assert.equal((src.match(/const ANSWER_TEXT_TIMEOUT_MS = /g) ?? []).length, 1);
   assert.match(src, /^const ANSWER_TEXT_TIMEOUT_MS = 10_000;$/m);
   assert.match(src, /^const AI_TIMEOUT_MS = 8_000;$/m);
-  assert.match(src, /withAnswerTextTimeout\(AI_PROVIDERS\[name\]\(system, user, false\), ANSWER_TEXT_TIMEOUT_MS\)/);
+  assert.match(src, /^const AI_INTERPRET_TIMEOUT_MS = 15_000;$/m);
+  // 답변 문장 호출은 래퍼와 제공자 fetch 모두 10초를 넘긴다
+  assert.match(src, /withAnswerTextTimeout\(AI_PROVIDERS\[name\]\(system, user, false, ANSWER_TEXT_TIMEOUT_MS\), ANSWER_TEXT_TIMEOUT_MS\)/);
+  // 의도 해석 호출은 전용 15초 상수를 넘긴다
+  assert.match(src, /AI_PROVIDERS\[name\]\(system, user, true, AI_INTERPRET_TIMEOUT_MS\)/);
+  // 자연어 안내 호출은 종전 8초 기본값 그대로다
+  assert.match(src, /const result = await AI_PROVIDERS\[name\]\(system, user, false\);/);
+  // 제공자 함수 3개 모두 timeoutMs ?? AI_TIMEOUT_MS를 쓰고, 타입도 4번째 선택 인자를 갖는다
+  const providerAt = src.indexOf("async function callWorkersAi(");
+  const providerEnd = src.indexOf("const AI_PROVIDERS: Record<");
+  const providerBlock = src.slice(providerAt, providerEnd);
+  assert.equal((providerBlock.match(/AbortSignal\.timeout\(timeoutMs \?\? AI_TIMEOUT_MS\)/g) ?? []).length, 3);
+  assert.ok(!providerBlock.includes("AbortSignal.timeout(AI_TIMEOUT_MS)"));
+  for (const sig of ["callWorkersAi", "callGroq", "callGemini"]) {
+    assert.match(providerBlock, new RegExp(`${sig}\\(system: string, user: string, [^)]*timeoutMs\\?: number\\)`));
+  }
+  assert.match(src, /\(system: string, user: string, json\?: boolean, timeoutMs\?: number\) => Promise<AiProviderResult>/);
+});
+
+test("⑦ 하네스: 실제 호출도 의도 해석 15초·답변 문장 10초·DB 8초 타임아웃으로 나뉜다", async (t) => {
+  const seen = [];
+  const original = AbortSignal.timeout;
+  t.mock.method(AbortSignal, "timeout", (ms) => {
+    seen.push(ms);
+    return original.call(AbortSignal, ms);
+  });
+  const q = "해강초 교사 몇 명이야?";
+  setUsage(0, 15);
+  setAiOutput(q, { intent: "official_fact", schoolQuery: "해강초", fact: "teachers", sido: null, sigungu: null });
+  const r = await askEdge(q, { level: 1 });
+  assert.equal(r.data.status, "answered");
+  // 의도 해석(AI 1회)은 15초, 답변 문장 생성(AI 1회)은 10초
+  assert.equal(seen.filter((ms) => ms === 15_000).length, 1);
+  assert.equal(seen.filter((ms) => ms === 10_000).length, 1);
+  assert.ok(seen.indexOf(15_000) < seen.indexOf(10_000));
+  // DB fetch는 8초 그대로
+  assert.ok(seen.filter((ms) => ms === 8_000).length >= 1);
+  assert.deepEqual([...new Set(seen)].sort((a, b) => a - b), [8_000, 10_000, 15_000]);
 });

@@ -100,6 +100,10 @@ const BURST_LIMIT = (() => {
 
 const MAX_QUESTION_LENGTH = 500;
 const AI_TIMEOUT_MS = 8_000;
+// 질문 의도 해석(AI) 전용 제공자 호출 타임아웃. Gemini가 잠깐 느릴 때 8초에서 곧바로
+// provider_unavailable(503)로 실패하지 않도록 넉넉히 둔다(2026-12-22 실사용 관찰).
+// DB·인증 fetch와 자연어 안내·답변 문장 호출은 종전 값(AI_TIMEOUT_MS·ANSWER_TEXT_TIMEOUT_MS)을 쓴다.
+const AI_INTERPRET_TIMEOUT_MS = 15_000;
 // 공개 집계가 승인된 최신 연도. 2026은 공개 승인 집계 연결 전까지
 // 기본 연도로 쓰지 않는다(명시 질의 시에도 RPC 스텁이 닫는다).
 const DEFAULT_YEAR = 2025;
@@ -930,7 +934,7 @@ function buildInterpretationPrompt(
   return { system, user };
 }
 
-async function callWorkersAi(system: string, user: string): Promise<AiProviderResult> {
+async function callWorkersAi(system: string, user: string, _json = true, timeoutMs?: number): Promise<AiProviderResult> {
   const accountId = Deno.env.get("WORKERS_AI_ACCOUNT_ID");
   const apiToken = Deno.env.get("WORKERS_AI_API_TOKEN");
   const model = Deno.env.get("WORKERS_AI_MODEL");
@@ -951,7 +955,7 @@ async function callWorkersAi(system: string, user: string): Promise<AiProviderRe
           ],
           temperature: 0,
         }),
-        signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs ?? AI_TIMEOUT_MS),
       },
     );
     if (!res.ok) return { ok: false, code: await providerFailureCode("workers", res) };
@@ -964,7 +968,7 @@ async function callWorkersAi(system: string, user: string): Promise<AiProviderRe
   }
 }
 
-async function callGroq(system: string, user: string, json = true): Promise<AiProviderResult> {
+async function callGroq(system: string, user: string, json = true, timeoutMs?: number): Promise<AiProviderResult> {
   const apiKey = Deno.env.get("GROQ_API_KEY");
   const model = Deno.env.get("GROQ_MODEL");
   if (!apiKey || !model) return { ok: false, code: "not_configured" };
@@ -984,7 +988,7 @@ async function callGroq(system: string, user: string, json = true): Promise<AiPr
         temperature: 0,
         ...(json ? { response_format: { type: "json_object" } } : {}),
       }),
-      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs ?? AI_TIMEOUT_MS),
     });
     if (!res.ok) return { ok: false, code: await providerFailureCode("groq", res) };
     const data = await res.json();
@@ -996,7 +1000,7 @@ async function callGroq(system: string, user: string, json = true): Promise<AiPr
   }
 }
 
-async function callGemini(system: string, user: string, json = true): Promise<AiProviderResult> {
+async function callGemini(system: string, user: string, json = true, timeoutMs?: number): Promise<AiProviderResult> {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   const model = Deno.env.get("GEMINI_MODEL");
   if (!apiKey || !model) return { ok: false, code: "not_configured" };
@@ -1026,7 +1030,7 @@ async function callGemini(system: string, user: string, json = true): Promise<Ai
               maxOutputTokens: 512,
             },
         }),
-        signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs ?? AI_TIMEOUT_MS),
       },
     );
     if (!res.ok) return { ok: false, code: await providerFailureCode("gemini", res) };
@@ -1052,7 +1056,7 @@ async function callGemini(system: string, user: string, json = true): Promise<Ai
 
 const AI_PROVIDERS: Record<
   string,
-  (system: string, user: string, json?: boolean) => Promise<AiProviderResult>
+  (system: string, user: string, json?: boolean, timeoutMs?: number) => Promise<AiProviderResult>
 > = {
   workers: callWorkersAi,
   groq: callGroq,
@@ -1146,7 +1150,7 @@ async function interpretWithAi(
   const rejections: string[] = [];
   const outputs: string[] = [];
   for (const name of order) {
-    const result = await AI_PROVIDERS[name](system, user);
+    const result = await AI_PROVIDERS[name](system, user, true, AI_INTERPRET_TIMEOUT_MS);
     if (!result.ok) {
       // 키가 없는 제공자는 장애가 아니므로 진단 코드에 넣지 않는다.
       if (result.code !== "not_configured") failures.push(`${name}:${result.code}`);
@@ -1290,6 +1294,8 @@ async function generateAssistantReply(
  * ------------------------------------------------------------------ */
 
 const ANSWER_TEXT_MAX_CHARS = 600;
+// 답변 문장 생성은 외부 래퍼(withAnswerTextTimeout)와 제공자 fetch(AbortSignal.timeout) 모두
+// 이 예산을 쓴다. 의도 해석·자연어 안내·DB·인증 fetch는 AI_TIMEOUT_MS(8초) 그대로다.
 const ANSWER_TEXT_TIMEOUT_MS = 10_000;
 
 type AnswerTextLink = { label: string; href: string };
@@ -1460,7 +1466,7 @@ async function generateAnswerText(input: AnswerTextInput): Promise<AnswerTextGen
   for (const name of order) {
     let result: AiProviderResult;
     try {
-      result = await withAnswerTextTimeout(AI_PROVIDERS[name](system, user, false), ANSWER_TEXT_TIMEOUT_MS);
+      result = await withAnswerTextTimeout(AI_PROVIDERS[name](system, user, false, ANSWER_TEXT_TIMEOUT_MS), ANSWER_TEXT_TIMEOUT_MS);
     } catch (_) {
       failures.push(`${name}:timeout`);
       continue;
@@ -1742,6 +1748,8 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
   if (isItem && userLevel < 1) {
     logEvent("level_locked");
     await recordQuestion(input.caller, { ...logBase, outcome: "level_locked" });
+    // 레벨 잠금으로 닫은 응답은 답을 주지 못했으므로, 이번 요청에서 차감한 한도를 돌려준다.
+    await refundIfCharged(input.caller, input.dailyLimit, input.charged, input.usageFields);
     return jsonResponse(200, {
       status: "level_locked",
       intent: "school_item",
@@ -1762,12 +1770,15 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     if (item && (Number(item.minLevel) || 0) > userLevel) {
       logEvent("level_required");
       await recordQuestion(input.caller, { ...logBase, year, outcome: "level_required" });
+      // 레벨 잠금으로 닫은 응답은 답을 주지 못했으므로, 이번 요청에서 차감한 한도를 돌려준다.
+      await refundIfCharged(input.caller, input.dailyLimit, input.charged, input.usageFields);
       return jsonResponse(403, {
         status: "level_required",
         error: "level_required",
         required_level: Number(item.minLevel) || 0,
         ai_level: aiLevel,
         ...basePayload,
+        ...usageFields,
         message: `「${item.label}」 문항은 Lv.${Number(item.minLevel) || 0} 이상에서 볼 수 있습니다.`,
       });
     }
@@ -2712,6 +2723,8 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
   const finishLocked = async (message: string, requiredLevel = 1): Promise<Response> => {
     logEvent("level_locked");
     await recordQuestion(input.caller, { question, outcome: "level_locked", matchedBy, questionKey: planQuestionKey, year: planYear, sido: planSido, aiLevel });
+    // 레벨 잠금으로 닫은 응답은 답을 주지 못했으므로, 이번 요청에서 차감한 한도를 돌려준다.
+    await refundIfCharged(input.caller, input.dailyLimit, input.charged, usageFields);
     return jsonResponse(200, {
       status: "level_locked", intent, ...basePayload, ai_level: aiLevel,
       required_level: requiredLevel, message, ...usageFields,
@@ -3685,12 +3698,15 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       sigungu: query.sigungu,
       aiLevel,
     });
+    // 레벨 잠금으로 닫은 응답은 답을 주지 못했으므로, 이번 요청에서 차감한 한도를 돌려준다.
+    await refundIfCharged(caller, dailyLimit, charged, usageFields);
     return jsonResponse(403, {
       status: "level_required",
       error: "level_required",
       required_level: Number(item.minLevel) || 0,
       ai_level: aiLevel,
       ...basePayload,
+      ...usageFields,
       message: `「${item.label}」 문항은 Lv.${Number(item.minLevel) || 0} 이상에서 볼 수 있습니다.`,
     });
   }
@@ -3805,6 +3821,11 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     requestedSigungu: query.sigungu,
     demotedFromSigungu,
   });
+  // Lv.0의 학교 목록 질의처럼 집계 투영이 레벨 잠금(status:"level_locked")으로 닫히면
+  // 답을 주지 못한 것이므로, 이번 요청에서 차감한 한도를 돌려준다.
+  if (projected.status === "level_locked") {
+    await refundIfCharged(caller, dailyLimit, charged, usageFields);
+  }
   const top = projected.breakdown?.[0] ?? null;
   logEvent(`answered_${projected.status}`);
   await recordQuestion(caller, {

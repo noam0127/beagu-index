@@ -113,6 +113,13 @@
 - AI 해석이 필요한 질문(규칙 매칭·서비스 FAQ 실패)에만 일일 한도를 원자적으로
   차감한다. 제공자 장애·집계 실패 시 환불한다. 분당 버스트 제한(기본 5회)은
   관리자·세션·공개 Lv.0 모두에게 일일 차감 전에 적용한다.
+- 레벨 잠금(`level_locked`·`level_required`)으로 닫힌 응답도 답을 주지 못했으므로,
+  이번 요청에서 차감한 한도가 있으면 `refundIfCharged`로 돌려준다(규칙 경로는 차감이
+  없어 환불도 없다). 대상: `answerSchoolQuery`의 Lv.0 `school_item` 잠금·`minLevel` 403,
+  `answerExtendedPlan.finishLocked`(official_fact·compare·trend·composite_search 등),
+  최상위 ask 경로의 `minLevel` 403과 집계 투영의 `status:"level_locked"`(Lv.0 목록).
+- 제공자 fetch 타임아웃: 의도 해석은 `AI_INTERPRET_TIMEOUT_MS`(15초), 답변 문장 생성은
+  `ANSWER_TEXT_TIMEOUT_MS`(10초), 자연어 안내·DB·인증 fetch는 `AI_TIMEOUT_MS`(8초)다.
 - 문항 카탈로그는 확인된 레벨에 맞는 문항만 남긴다(`catalogForLevel`): 규칙 매칭·
   AI 입력·되묻기 선택지 모두. 문항에 `minLevel`이 없으면 0(기본 문항)이다.
 - 세션·`init` 응답에는 화면이 `setUserLevel(data.user_level)`에 쓰는
@@ -218,7 +225,7 @@
 |---|---|---|
 | `school_info` (위치·주소·교육지원청·기본정보) | **Lv.0 포함 전 레벨** | `public.schools` 공개 기본 컬럼 조회 → 바로 답변 |
 | `school_item` (개별 학교 설문 문항 대표값) | **Lv.1 이상** | `qa_public_school_rows` → 그 학교 행만 → 대표값 |
-| `school_item`을 Lv.0이 물으면 | Lv.0 | `200 { status:"level_locked", required_level:1 }` — 학교 명부 조회 전에 닫고 `outcome:"level_locked"` 기록 |
+| `school_item`을 Lv.0이 물으면 | Lv.0 | `200 { status:"level_locked", required_level:1 }` — 학교 명부 조회 전에 닫고 `outcome:"level_locked"` 기록, AI 해석 차감분은 환불 |
 
 - 규칙으로 찾은 두 의도는 한도를 차감하지 않는다(기존 규칙 질의와 같다).
   AI 해석으로 `school_item`이 된 경우에만 한도가 차감되고, 명부 조회·집계 RPC가
