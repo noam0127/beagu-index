@@ -114,7 +114,7 @@
   n.type='button';n.dataset.beaguLockLevel=String(level);
   n.setAttribute('aria-label',label+' · 눌러서 참여코드 입력');
   n.setAttribute('style','font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit');
-  n.addEventListener('click',event=>{event.stopPropagation();openParticipation(level);});
+  if(n.addEventListener)n.addEventListener('click',event=>{event.stopPropagation();openParticipation(level);});
   return n;
  }
  function labelScore(score){
