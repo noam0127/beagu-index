@@ -153,7 +153,26 @@ async function call(headers,action,body={}) {
   return {code:r.status, body:value};
 }
 const ask=(headers,body={})=>call(headers,'ask',{question:'배구지수란?',ai_level:'basic',...body});
-const list=headers=>call(headers,'list_threads');
+const list=headers=>call(headers,'list_threads',{history_client:'separate-sessions-v1'});
+test('Older tabs cannot use an Auth-only request for a shared browser history panel',async()=>{
+  const thread=await create(admin);
+  const snapshot=structuredClone(saved);
+  const before=audit.chats.length;
+  for(const action of ['list_threads','get_thread','delete_thread']){
+    for(const history_client of [undefined, true, 'v0']){
+      const r=await call(admin,action,{thread_id:thread,history_client});
+      assert.equal(r.code,401);
+      assert.ok(!JSON.stringify(r.body).includes(thread));
+    }
+    for(const headers of [shared.header, {...shared.header,...admin},ordinaryAuth]){
+      const r=await call(headers,action,{thread_id:thread,history_client:'separate-sessions-v1'});
+      assert.equal(r.code,401);
+    }
+  }
+  assert.equal(audit.chats.length,before);
+  assert.deepEqual(saved,snapshot);
+  assert.deepEqual((await list(admin)).body.threads.map(t=>t.id),[thread]);
+});
 const historyActions=['list_threads','get_thread','delete_thread','ask'];
 async function create(headers,question='배구지수란?') {
   const {code,body}=await ask(headers,{save_history:true,question});
