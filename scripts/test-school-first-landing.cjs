@@ -10,7 +10,7 @@ const personalSchoolFeed=require('../tests/helpers/release-contract.cjs').hasFea
 const selected=landingPlan(changed(require('node:path').resolve(__dirname,'..')),useWebKit);
 const artifactDir=useWebKit?'artifacts/landing-webkit':'artifacts/landing';
 const origin='http://127.0.0.1:8128';
-const originText='초등학교에서는 근무 중 직장 스포츠 활동으로 배구를 즐기고, 지역별 대회도 열리는 독특한 문화가 있습니다. 이러한 초등학교 교직문화의 특징을 상징하는 이름으로 배구지수를 선택했습니다.';
+const originText='초등학교에서는 근무 중에 배구를 즐기고 지역별 대회도 열리는 독특한 문화가 있어요. 그 문화를 닮은 이름으로 ‘배구지수’를 골랐어요.';
 async function checkSingleMenuDrawer(page,width){
  const toggle=page.locator('#beagu-pocket-toggle'),drawer=page.locator('#beaguPocketDrawer');
  const before=await page.evaluate(()=>({mainWidth:document.querySelector('main').getBoundingClientRect().width,x:document.querySelector('main').getBoundingClientRect().x,y:scrollY}));
