@@ -41,6 +41,7 @@ else if(v.type==='beagu-home-search-page'&&Number.isSafeInteger(v.page)&&v.page>
 // click looks like nothing happened. Restores must not scroll here;
 // their saved scroll position is applied separately.
 page=v.page;
+window.BeaguUnifiedDiscovery?.schoolSearchSettled?.(keyword);
 if(v.scroll===true)section.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }});
 const read=async path=>{const response=await fetch(path,{cache:'default'});if(!response.ok)throw Error('PUBLIC_DATA_UNAVAILABLE');return response.json();};
@@ -113,6 +114,7 @@ async function search(reset,explicit=false,forcePublic=false,retryPublicHistory=
  // page size changed, schools closed): land on the last page instead of
  // an empty list with a pager claiming a page that does not exist.
  if(total>0&&page>=Math.ceil(total/size)){page=Math.ceil(total/size)-1;return search(false,explicit,forcePublic,retryPublicHistory,fromPager);}
+ window.BeaguUnifiedDiscovery?.schoolSearchSettled?.(keyword);
  const pages0=Math.ceil(total/size);
  status.textContent='검색 결과 '+total.toLocaleString('ko-KR')+'개'+(pages0>1?' · '+(page+1)+' / '+pages0+' 페이지':'')+(fallback?' · 공개 학교 목록 기준':'');if(!total){section.removeAttribute('aria-busy');status.textContent='검색 결과가 없습니다. 학교명 일부만 입력하거나 띄어쓰기를 바꿔 다시 검색해 보세요.';return;}
  if(explicit&&total===1&&rows.length===1&&ID.test(String(rows[0].school_id))){window.BeaguPersonalFeedHistory?.recordSchool(String(rows[0].school_id));if(!fallback)window.BeaguSearchTelemetry?.searchConfirmed(String(rows[0].school_id),0,'search');}

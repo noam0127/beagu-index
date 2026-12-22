@@ -181,6 +181,7 @@ async function refreshRecommendations(){
  }finally{root.clearTimeout(deadline);refreshBusy=false;syncRefresh();}
 }
 root.BeaguUnifiedDiscovery=Object.freeze({lane:s=>lanes[s],directory,publicSchoolDirectory:()=>directory().then(()=>publicSnapshot),recommendationSeed,orderRecommendations,
+ schoolSearchSettled,
  noSchoolMatches(){if(!submitted&&mode!=='region')setReadiness('empty');},
  registerRefresh(source,provider){if(!['school','region'].includes(source)||typeof provider?.snapshot!=='function'||typeof provider?.refresh!=='function')return;refreshers.set(source,provider);syncRefresh();}
 });
@@ -214,15 +215,97 @@ function preview(button,row){
   if(pending.isConnected)attach();
  },{once:true});
 }
+// Distinct from visits, recommendation seeds and telemetry. Never attach an
+// account, visitor ID, result count or school record to a device-local term.
+const termsKey='beagu-home-search-terms-v1',termTTL=90*86400000,termLimit=30;
+let pendingTerm='';
+function safeTerm(q){
+ // Don't offer a pasted email, contact number, URL or code-like string.
+ return typeof q==='string'&&q.length<=80&&normalize(q)!==''&&
+  !/[\x00-\x1f\x7f@:/\\]|(?:\d[\s.-]*){7}|(?=[a-z0-9_-]{8})[a-z0-9_-]*\d|[a-z0-9_-]{16,}/i.test(q.normalize('NFKC'));
+}
+function readTerms(){
+ try{
+  const raw=root.localStorage.getItem(termsKey);
+  if(!raw)return [];
+  let entries;
+  try{entries=JSON.parse(raw);}catch{entries=[];}
+  const now=Date.now(),seen=new Set(),rows=[];
+  for(const item of Array.isArray(entries)?entries.slice(0,termLimit):[]){
+   if(!safeTerm(item?.q)||!Number.isSafeInteger(item.at)||item.at<=now-termTTL||item.at>now)continue;
+   const key=normalize(item.q);
+   if(seen.has(key))continue;
+   seen.add(key);rows.push({q:item.q,at:item.at});
+  }
+  if(!rows.length)root.localStorage.removeItem(termsKey);
+  else if(JSON.stringify(rows)!==raw)root.localStorage.setItem(termsKey,JSON.stringify(rows));
+  return rows;
+ }catch{return [];}
+}
+function rememberTerm(q){
+ if(!safeTerm(q)||h?.read().paused)return;
+ const key=normalize(q),rows=readTerms().filter(item=>normalize(item.q)!==key);
+ rows.unshift({q,at:Date.now()});
+ try{root.localStorage.setItem(termsKey,JSON.stringify(rows.slice(0,termLimit)));}catch{}
+}
+function schoolSearchSettled(q){
+ if(!pendingTerm||pendingTerm!==q||submitted!==q)return;
+ pendingTerm='';
+ rememberTerm(q);
+}
+function choose(row){
+ if(row.type==='school'&&row.ambiguous&&/^[A-Z0-9]{7}$/.test(row.schoolId)){
+  root.BeaguHonorReturn?.remember();
+  root.location.assign('school-report.html?school_id='+encodeURIComponent(row.schoolId));
+  return;
+ }
+ input.value=row.value;
+ input.dispatchEvent(new Event('input',{bubbles:true}));
+ // Focusing after submit used to put desktop back in clean-search mode,
+ // hiding the results. Let the normal submit handler be the final transition.
+ if(!(root.BeaguMobileLayout?.matches||root.matchMedia?.('(max-width:768px)').matches))input.focus({preventScroll:true});
+ form.requestSubmit(form.querySelector('button[type=submit]'));
+}
 function candidates(){
- close();const q=input.value.trim();if(!q||doc.activeElement!==input)return;
+ close();const q=input.value.trim(),term=normalize(q);
+ if(!term||doc.activeElement!==input)return;
+ const rows=publicDirectory?candidatesFromDirectory(publicDirectory,q,mode):[];
+ const known=new Set();
+ if(!h?.read().paused){
+  const offered=new Set(rows.map(row=>normalize(row.value)));
+  const matches=readTerms().filter(item=>normalize(item.q).includes(term));
+  for(const item of matches)known.add(normalize(item.q));
+  const recent=matches.filter(item=>!offered.has(normalize(item.q)))
+   .slice(0,2).map(item=>({type:'history',value:item.q,label:item.q}));
+  rows.unshift(...recent);
+  rows.splice(8);
+ }
  if(!publicDirectory){
   const revision=suggestionRevision;
   void directory().then(()=>{if(revision===suggestionRevision&&input.value.trim()===q)candidates();}).catch(()=>{});
-  return;
+  if(!rows.length)return;
  }
- const rows=candidatesFromDirectory(publicDirectory,q,mode);
- for(const row of rows){const b=doc.createElement('button');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected','false');b.id='beagu-unified-option-'+suggest.childElementCount;b.dataset.kind=row.type;if(row.scope)b.dataset.scope=row.scope;const kind=row.scope==='national'?'전국':row.scope==='province'?'교육청':row.scope==='office'?'교육지원청':'학교';const name=doc.createElement('span');name.className='unified-suggestion-name';name.textContent=row.label;if(row.ambiguous){const context=doc.createElement('small');context.className='unified-suggestion-context';context.textContent=[row.region,row.office].filter(Boolean).join(' · ')||row.schoolId;name.append(context);}const type=doc.createElement('span');type.className='unified-suggestion-type';type.textContent=kind;b.setAttribute('aria-label',kind+' · '+row.label+(row.ambiguous?' · '+[row.region,row.office,row.schoolId].filter(Boolean).join(' · '):''));b.append(name);preview(b,row);b.append(type);b.addEventListener('focus',()=>{for(const o of suggest.querySelectorAll('[role="option"]'))o.setAttribute('aria-selected',String(o===b));});b.addEventListener('click',()=>{if(row.type==='school'&&row.ambiguous&&/^[A-Z0-9]{7}$/.test(row.schoolId)){root.BeaguHonorReturn?.remember();root.location.assign('school-report.html?school_id='+encodeURIComponent(row.schoolId));return;}input.value=row.value;input.dispatchEvent(new Event('input',{bubbles:true}));close();form.requestSubmit();if(root.BeaguMobileLayout?.matches||root.matchMedia?.('(max-width:768px)').matches)input.blur();else input.focus({preventScroll:true});close();});suggest.append(b);}
+ for(const row of rows){
+  const b=doc.createElement('button');
+  b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected','false');
+  b.id='beagu-unified-option-'+suggest.childElementCount;b.dataset.kind=row.type;
+  if(row.scope)b.dataset.scope=row.scope;
+  const kind=row.type==='history'?'지난 검색어':row.scope==='national'?'전국':row.scope==='province'?'교육청':row.scope==='office'?'교육지원청':'학교';
+  const name=doc.createElement('span');name.className='unified-suggestion-name';name.textContent=row.label;
+  if(row.ambiguous){const context=doc.createElement('small');context.className='unified-suggestion-context';context.textContent=[row.region,row.office].filter(Boolean).join(' · ')||row.schoolId;name.append(context);}
+  const previous=row.type!=='history'&&!row.ambiguous&&known.has(normalize(row.value));
+  if(previous){
+   const marker=doc.createElement('small');marker.className='unified-suggestion-context';marker.textContent='지난 검색어';name.append(marker);
+  }
+  const type=doc.createElement('span');type.className='unified-suggestion-type';type.textContent=kind;
+  b.setAttribute('aria-label',(previous?'지난 검색어 · ':'')+kind+' · '+row.label+(row.ambiguous?' · '+[row.region,row.office,row.schoolId].filter(Boolean).join(' · '):''));
+  b.append(name);
+  if(row.type!=='history')preview(b,row);
+  b.append(type);
+  b.addEventListener('focus',()=>{for(const o of suggest.querySelectorAll('[role="option"]'))o.setAttribute('aria-selected',String(o===b));});
+  b.addEventListener('click',()=>choose(row));
+  suggest.append(b);
+ }
  if(!rows.length){const empty=doc.createElement('div');empty.className='unified-suggestion-empty';empty.setAttribute('role','option');empty.setAttribute('aria-selected','false');empty.setAttribute('aria-disabled','true');empty.textContent='검색 후보가 없습니다. 학교명이나 지역명을 다시 확인해 주세요.';suggest.append(empty);}
  suggest.hidden=false;input.setAttribute('aria-expanded','true');
 }
@@ -232,9 +315,22 @@ for(const b of tabs)b.addEventListener('click',()=>{
  setMode(b.dataset.discoveryMode);
 });
 function submit(q){submitted=String(q||'').trim();queryRegion(submitted);close();return paint();}
-form.addEventListener('submit',e=>{setSearchFocus(false);if(root.BeaguMobileLayout?.matches||root.matchMedia?.('(max-width:768px)').matches)input.blur();const p=submit(input.value);if(!p.schoolSearch){e.preventDefault();e.stopImmediatePropagation();}},true);
-root.addEventListener('beagu:unified-search-restored',()=>submit(input.value));
-input.addEventListener('input',()=>{submitted='';queryRegion('');paint();if(!input.value.trim())setSearchFocus(false);else setSearchFocus(true);candidates();});
+form.addEventListener('submit',e=>{
+ setSearchFocus(false);
+ if(root.BeaguMobileLayout?.matches||root.matchMedia?.('(max-width:768px)').matches)input.blur();
+ const p=submit(input.value);
+ // Restores and mode switches use requestSubmit() without a submitter.
+ // A school search is recorded only when the public or member result arrives,
+ // including a confirmed zero. Dedicated region mode filters locally.
+ const explicit=e.isTrusted&&e.submitter?.type==='submit';
+ pendingTerm=explicit&&p.schoolSearch?submitted:'';
+ if(!p.schoolSearch){
+  if(explicit)rememberTerm(submitted);
+  e.preventDefault();e.stopImmediatePropagation();
+ }
+},true);
+root.addEventListener('beagu:unified-search-restored',()=>{pendingTerm='';submit(input.value);});
+input.addEventListener('input',()=>{pendingTerm='';submitted='';queryRegion('');paint();if(!input.value.trim())setSearchFocus(false);else setSearchFocus(true);candidates();});
 input.addEventListener('focus',()=>{setSearchFocus(true);candidates();});
 form.addEventListener('focusout',e=>{if(!form.contains(e.relatedTarget)&&doc.activeElement!==input)setSearchFocus(false);});
 input.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Escape'){exitSearch();return;}if(e.key==='ArrowDown'&&!suggest.hidden){e.preventDefault();suggest.querySelector('button')?.focus();}if(e.key==='ArrowUp'&&!suggest.hidden){e.preventDefault();const options=suggest.querySelectorAll('button');options[options.length-1]?.focus();}});
@@ -244,7 +340,15 @@ form.addEventListener('focusout',e=>{if(e.relatedTarget&&!form.contains(e.relate
 const h=root.BeaguPersonalFeedHistory,pause=settings.querySelector('[data-unified-pause]'),clear=settings.querySelector('[data-unified-clear]');
 function syncSettings(){if(h&&pause){const paused=h.read().paused;pause.textContent=paused?'개인화 시작':'개인화 중지';pause.setAttribute('aria-pressed',String(paused));}}
 pause?.addEventListener('click',()=>{if(h)h.setPaused(!h.read().paused);});
-clear?.addEventListener('click',()=>{if(h&&root.confirm('이 브라우저의 학교·지역 추천 기록을 삭제할까요?'))h.clear();});
+readTerms(); // Purge expired entries even if the search box is never used.
+settings.querySelector('p')?.append(' 지난 검색어는 이 브라우저에 90일간 최대 30건 저장됩니다.');
+if(clear)clear.textContent='추천 기록과 지난 검색어 삭제';
+clear?.addEventListener('click',()=>{
+ if(!root.confirm('이 브라우저의 학교·지역 추천 기록과 지난 검색어를 삭제할까요?'))return;
+ pendingTerm='';
+ try{root.localStorage.removeItem(termsKey);}catch{}
+ h?.clear();
+});
 root.addEventListener('beagu:personal-feed-history',syncHistory);
 root.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-visitor-v1'||h?.ownsKey(e.key))void syncHistory();});
 root.addEventListener('pageshow',e=>{if(e.persisted)void syncHistory();});

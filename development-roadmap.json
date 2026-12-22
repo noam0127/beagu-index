@@ -7380,6 +7380,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 328,
+      "version": "v2.01.37",
+      "name": "다시 찾는 코트",
+      "scope": "다시 찾는 코트 · 홈에서 이전에 검색한 단어를 다시 선택할 수 있습니다. 자동완성에서 같은 이름의 학교를 고르면 선택한 학교의 상세로 이동합니다. 검색어는 이 브라우저에만 최대 30개까지 90일 동안 보관하며, 기록을 일시 중지하거나 지울 수 있습니다.",
+      "scope_type": "home-recent-terms-autocomplete",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/muse-recent-v20137-20261222",
+      "baseline_sha": "3109c7230910d1ce4f617473f34072cf1a1dadb3",
+      "dependencies": [
+        "v2.01.36"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

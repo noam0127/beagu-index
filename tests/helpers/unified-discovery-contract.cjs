@@ -47,6 +47,12 @@ function restoreUnifiedHome(h){
   assert.ok(cj>ci,'home chat beta style end');
   h=h.slice(0,ci)+h.slice(cj);
  }
+ // Home recent terms and suggestion submit share these two cache revisions.
+ for(const [asset,prior] of [['js/unified-discovery-v1.js','20261220-searchfast-r1'],
+  ['js/beagu-home-school-search-v1.js','20261220-pagekeep-r1']]){
+  const key=asset+'?v=20261222-recent-terms-r1"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single recent-terms reference '+asset);h=h.replace(key,asset+'?v='+prior+'"');}
+ }
  // v2.01.18 pagekeep: reverse only its home-search cache
  // revision before the v2.01.02 block below restores the earlier key.
  {const key='js/beagu-home-school-search-v1.js?v=20261220-pagekeep-r1"';
