@@ -33,6 +33,8 @@ assert.match(css,/\.beagu-nav-toggle\[hidden\]\{display:none!important\}/);
 assert.match(css,/search-tab\[aria-selected="true"\]/);
 console.log('v1.15.00 phase 1: static navigation contracts pass for '+pages.length+' pages');
 if(read('index.html').includes('beagu-pocket-court-v2.js'))await import('./pocket-court-v2.cjs');
+// v2.01.41: report menu entry, drawer parity, reading link chips and next-article cards.
+await import('./culture-reports-ui-v20141.cjs');
 
 // v1.15.14: retain the previous access and layout contracts while adding trust checks.
 import releaseContract from './helpers/release-contract.cjs';
