@@ -7426,6 +7426,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 330,
+      "version": "v2.01.40",
+      "name": "기다리는 코트",
+      "scope": "기다리는 코트 · 학교정보 Q&A(school-qa.html)의 시작 화면을 「무엇이 궁금하세요?」 한 줄과 실사용자 질문에서 다듬은 예시 질문 6개로 간결하게 정리하고, 안내 문구·남은 질문 배지(「오늘 5/5」, 전체 설명은 툴팁·화면읽기 라벨)·AI 수준 라벨·입력칸 안내를 짧게 줄였습니다. 답을 2초 넘게 기다리면 로딩 패널과 「배구공 토스」 미니게임(누른 횟수·브라우저에 저장하는 최고 기록)을 보여 주고 응답이 오면 바로 감춥니다. 요청·응답·대화 내역 처리와 서버·DB는 그대로입니다.",
+      "scope_type": "school-qa-compact-loading-toss",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/qa-loading-game-v20140-20261222",
+      "baseline_sha": "d2dae1e5c27fef62ef3cfaf2d7a9ac9376ad72bc",
+      "dependencies": [
+        "v2.01.38"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

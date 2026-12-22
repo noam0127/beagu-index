@@ -58,6 +58,11 @@
     말풍선에 같은 주소로 그려진 링크(학교 상세 버튼 · 지역 명부 칩 · 목록 링크)는
     중복으로 붙이지 않는다. answer_links가 없는 기존 응답은 그대로 둔다.
     answer_text_source는 화면에 표시하지 않는다. textContent만 사용한다.
+  - 기다리는 코트(v2.01.40 후보): 시작 화면 문구를 「무엇이 궁금하세요?」 한 줄로 줄이고,
+    예시 질문 6개를 실제 방문자 질문에서 다듬어 교체했으며, 안내·남은 질문 배지·입력칸
+    문구도 짧게 줄였다. 답을 2초 넘게 기다리면 채팅 영역에 작은 로딩 패널과 「배구공
+    토스」 미니게임(누른 횟수 · 이 브라우저에 저장하는 최고 기록)을 보여 주고, 응답이
+    오면 바로 감춘다. 요청·응답 처리와 대화 내역 로직은 그대로다.
   - 서버에서 확인한 개인참여코드와 단독 인증 관리자만 대화를 저장하고 조회한다.
     공통비밀번호로는 현재 창에서만 대화를 이어 간다.
 -->
@@ -72,8 +77,8 @@
     --blue: #2563eb;
     --bg: #fbfbfd;
     --user-bubble: #f2f2f7;
-    --top-h: calc(env(safe-area-inset-top, 0px) + 78px);
-    --dock-h: calc(env(safe-area-inset-bottom, 0px) + 200px);
+    --top-h: calc(env(safe-area-inset-top, 0px) + 70px);
+    --dock-h: calc(env(safe-area-inset-bottom, 0px) + 170px);
     --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", system-ui, "Segoe UI", sans-serif;
   }
   * { box-sizing: border-box; }
@@ -114,7 +119,7 @@
   /* ---------- 반투명 유리 상단바 (Pickle 스타일) ---------- */
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 40;
-    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 18px;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 14px 14px;
     background: linear-gradient(to bottom, rgba(255, 255, 255, .96) 0%, rgba(255, 255, 255, .8) 58%, rgba(255, 255, 255, 0) 100%);
     -webkit-backdrop-filter: blur(18px) saturate(150%);
     backdrop-filter: blur(18px) saturate(150%);
@@ -143,13 +148,8 @@
   .glass-icon:active { transform: scale(.95); background: rgba(255, 255, 255, .94); }
   .title-pill {
     flex: 0 1 auto; margin: 0 auto; min-width: 0;
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 7px 13px 7px 8px; border-radius: 999px;
-  }
-  .title-dot {
-    flex: none; width: 26px; height: 26px; border-radius: 999px;
-    background: radial-gradient(circle at 32% 30%, #8ef0c4 0%, #34d399 46%, #059669 100%);
-    box-shadow: 0 2px 8px rgba(5, 150, 105, .35);
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 12px; border-radius: 999px;
   }
   .title-text {
     font-size: 14px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap;
@@ -207,30 +207,26 @@
     display: flex; flex-direction: column;
   }
 
-  /* 시작 화면 */
+  /* 시작 화면 — 짧은 한 줄과 예시 질문 칩만 둔다 */
   .welcome {
     display: flex; flex-direction: column; align-items: center;
-    text-align: center; padding: 22px 4px 6px;
+    text-align: center; padding: 14px 2px 4px;
   }
-  .welcome-mark {
-    width: 54px; height: 54px; border-radius: 999px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 26px; margin-bottom: 14px;
-    background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 100%);
-    box-shadow: 0 8px 24px rgba(37, 99, 235, .12);
+  .welcome-line {
+    margin: 0 0 14px; font-size: 16px; font-weight: 700;
+    color: #374151; letter-spacing: -.02em; word-break: keep-all;
   }
-  .welcome-title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
-  .welcome-sub {
-    margin: 8px auto 0; max-width: 430px;
-    font-size: 14px; color: var(--muted); line-height: 1.6;
+  .examples {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 7px;
+    margin: 0 0 4px; max-width: 560px;
   }
-  .examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0 4px; }
   .examples button {
     border: 1px solid rgba(15, 23, 42, .09);
-    background: rgba(255, 255, 255, .88);
-    color: var(--ink); border-radius: 999px; padding: 9px 14px;
-    cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 500; line-height: 1.35;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+    background: rgba(255, 255, 255, .9);
+    color: var(--ink); border-radius: 999px; padding: 8px 13px;
+    cursor: pointer; font: inherit; font-size: 13px; font-weight: 500; line-height: 1.35;
+    word-break: keep-all;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .04);
     transition: transform .12s ease, background .12s ease, border-color .12s ease;
   }
   .examples button:hover { background: #fff; border-color: rgba(37, 99, 235, .28); }
@@ -323,6 +319,50 @@
   }
   .clarify-options button:active { transform: scale(.97); }
 
+  /* 답을 기다리는 동안: 로딩 패널 + 배구공 토스 미니게임 (v2.01.40) */
+  .loading-game {
+    margin-top: 12px; padding: 11px 11px 12px;
+    border: 1px solid rgba(15, 23, 42, .08); border-radius: 20px;
+    background: linear-gradient(180deg, #ffffff 0%, #f5f8ff 100%);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, .06);
+    animation: rise .18s ease-out both;
+  }
+  .loading-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 1px 4px 8px;
+  }
+  .loading-status {
+    font-size: 13.5px; font-weight: 700; color: #374151;
+    letter-spacing: -.01em; word-break: keep-all;
+  }
+  .loading-score {
+    flex: none; font-size: 12px; font-weight: 600; color: var(--muted);
+    white-space: nowrap;
+  }
+  .toss-stage {
+    position: relative; display: block; width: 100%; height: 176px;
+    margin: 0; padding: 0; border: 0; border-radius: 16px;
+    background:
+      radial-gradient(90% 70% at 50% 0%, rgba(191, 219, 254, .55) 0%, rgba(191, 219, 254, 0) 70%),
+      linear-gradient(180deg, #eff6ff 0%, #f8fbff 100%);
+    overflow: hidden; cursor: pointer; font: inherit;
+    touch-action: manipulation;
+    -webkit-user-select: none; user-select: none;
+    box-shadow: inset 0 0 0 1px rgba(37, 99, 235, .08);
+  }
+  .toss-stage:active { background-color: #eef6ff; }
+  .toss-ball {
+    position: absolute; left: 50%; bottom: 10px;
+    width: 44px; height: 44px; margin-left: -22px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px; line-height: 1; pointer-events: none;
+    filter: drop-shadow(0 4px 6px rgba(15, 23, 42, .18));
+    will-change: transform;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loading-game, .toss-ball { animation: none !important; transition: none !important; }
+  }
+
   /* 한도 초과 안내 */
   .limit-card {
     margin-top: 16px; background: #fff;
@@ -342,35 +382,35 @@
   /* ---------- 하단 둥근 입력창 독 (Pickle + ChatGPT 스타일) ---------- */
   .dock {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
-    padding: 16px 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
+    padding: 12px 12px calc(env(safe-area-inset-bottom, 0px) + 8px);
     background: linear-gradient(to top, rgba(251, 251, 253, .98) 0%, rgba(251, 251, 253, .9) 62%, rgba(251, 251, 253, 0) 100%);
     pointer-events: none;
   }
   .dock-inner {
     pointer-events: auto;
     max-width: 760px; margin: 0 auto;
-    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+    display: flex; flex-direction: column; align-items: stretch; gap: 6px;
   }
   .remaining-pill {
     align-self: center; max-width: 100%;
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 12px; border-radius: 999px;
-    font-size: 12px; font-weight: 600; color: #374151; line-height: 1.5;
-    background: rgba(255, 255, 255, .86);
-    border: 1px solid rgba(15, 23, 42, .07);
-    box-shadow: 0 4px 14px rgba(15, 23, 42, .06);
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600; color: #6b7280; line-height: 1.45;
+    background: rgba(255, 255, 255, .82);
+    border: 1px solid rgba(15, 23, 42, .06);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
   form.composer {
     position: relative;
-    display: flex; flex-direction: column; gap: 6px;
+    display: flex; flex-direction: column; gap: 4px;
     background: rgba(255, 255, 255, .95);
     border: 1px solid rgba(15, 23, 42, .1);
     border-radius: 24px;
-    padding: 12px 10px 10px 16px;
-    box-shadow: 0 10px 30px rgba(15, 23, 42, .1), 0 1px 2px rgba(15, 23, 42, .05);
+    padding: 11px 9px 9px 15px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .08), 0 1px 2px rgba(15, 23, 42, .04);
     -webkit-backdrop-filter: blur(20px) saturate(140%);
     backdrop-filter: blur(20px) saturate(140%);
     transition: border-color .15s ease, box-shadow .15s ease;
@@ -478,7 +518,7 @@
 
   .notice-bar {
     text-align: center;
-    font-size: 11px; line-height: 1.45; color: var(--soft);
+    font-size: 10.5px; line-height: 1.4; color: var(--soft);
     padding: 0 6px;
   }
 
@@ -543,19 +583,14 @@
   .history-get-code { display: inline-block; padding: 13px 6px 3px; font-size: 13px; color: #1d4ed8; }
   @media (max-width: 375px) {
     .topbar-inner { gap: 4px; }
-    .title-dot { display: none; }
-    .title-pill { padding: 6px; gap: 4px; }
-    .title-text { font-size: 12px; }
+    .title-pill { padding: 7px 10px; gap: 5px; }
+    .title-text { font-size: 12.5px; }
     .glass-pill { padding-inline: 10px; }
     .history-head { gap: 5px; padding-inline: 10px; }
     .history-new { padding-inline: 9px; }
     .history-me { font-size: 11px; padding-inline: 6px; }
   }
 
-  .login-hint {
-    margin: 12px auto 0; max-width: 400px;
-    font-size: 13px; color: #475569; line-height: 1.55; word-break: keep-all;
-  }
   .history-backdrop {
     display: none; position: fixed; inset: 0; z-index: 65;
     background: rgba(15, 23, 42, .22);
@@ -621,7 +656,7 @@
     .topbar { padding-left: 24px; padding-right: 24px; }
     .dock { padding-left: 24px; padding-right: 24px; }
     .stream-inner { padding-left: 24px; padding-right: 24px; }
-    .welcome { padding-top: 36px; }
+    .welcome { padding-top: 26px; }
   }
 </style>
 </head>
@@ -647,7 +682,6 @@
         </svg>
       </button>
       <div class="title-pill">
-        <span class="title-dot" aria-hidden="true"></span>
         <span class="title-text">학교정보 Q&amp;A</span>
         <span id="user-level-chip" class="level-chip" title="서버가 확인한 내 회원 레벨">Lv.0</span>
       </div>
@@ -666,26 +700,34 @@
     <div class="stream" id="stream">
       <div class="stream-inner">
 
-        <!-- 시작 화면: 인사 + 예시 질문 칩 -->
+        <!-- 시작 화면: 짧은 한 줄과 예시 질문 칩 (v2.01.40) -->
         <div class="welcome" id="welcome">
-          <div class="welcome-mark" aria-hidden="true">🏫</div>
-          <h1 class="welcome-title">학교정보 Q&amp;A</h1>
-          <p class="welcome-sub">
-            지역·연도·문항을 넣어 물어보세요. 답변의 숫자는 공개 집계에서
-            서버가 계산한 값이며, AI는 질문을 해석하는 데 쓰입니다.
-          </p>
-          <p class="login-hint hidden" id="login-hint">대화를 저장하려면 개인참여코드로 인증해 주세요.</p>
+          <h1 class="sr-only">학교정보 Q&amp;A</h1>
+          <p class="welcome-line">무엇이 궁금하세요?</p>
           <div class="examples" id="examples">
-            <button type="button">2025년 부산 토요근무 비율 알려줘</button>
-            <button type="button">부산 해강초 어디 있어?</button>
-            <button type="button">강원도의 학교들</button>
-            <button type="button">제주 한라초에 친목회가 있어?</button>
-            <button type="button">2025년 서울 수업시수 비율 알려줘</button>
-            <button type="button">배구지수 레벨은 어떻게 올려?</button>
+            <button type="button">부산 거제초는 어떤 학교야?</button>
+            <button type="button">2026년 강원도는 배구지수 몇 위야?</button>
+            <button type="button">부산 초등학교들은 조퇴할 때 교감에게 말해야 해?</button>
+            <button type="button">배구점수가 높으면 어떤 성향이야?</button>
+            <button type="button">서울에서 내게 맞는 학교 추천해줘</button>
+            <button type="button">2026년 문항은 아직이야?</button>
           </div>
         </div>
 
         <div id="messages" aria-live="polite"></div>
+
+        <!-- 답을 2초 넘게 기다리면 나타나는 로딩 패널 + 배구공 토스 (v2.01.40) -->
+        <section id="loading-game" class="loading-game hidden" aria-label="기다리는 동안 배구공 토스">
+          <div class="loading-head">
+            <span id="loading-status" class="loading-status" role="status" aria-live="polite">답을 생각하는 중…</span>
+            <span id="toss-score" class="loading-score">터치 0 · 최고 0</span>
+          </div>
+          <button type="button" id="toss-stage" class="toss-stage"
+            aria-label="배구공 튀기기 · 누르면 공이 위로 튀어요" aria-describedby="toss-hint">
+            <span class="toss-ball" id="toss-ball" aria-hidden="true">🏐</span>
+          </button>
+          <span class="sr-only" id="toss-hint">공을 떨어뜨리지 않게 계속 눌러 띄우는 미니게임입니다. 누른 횟수와 이 브라우저에 저장되는 최고 기록을 보여 줍니다.</span>
+        </section>
 
         <!-- 한도 초과 안내 -->
         <div id="limit-view" class="limit-card hidden">
@@ -708,12 +750,12 @@
     <!-- 하단 둥근 입력창 독 -->
     <div class="dock" id="dock">
       <div class="dock-inner">
-        <span id="remaining-badge" class="remaining-pill" role="status">오늘 남은 질문 확인 중…</span>
+        <span id="remaining-badge" class="remaining-pill" role="status" aria-label="오늘 남은 질문 확인 중" title="오늘 남은 질문 확인 중">확인 중…</span>
 
         <form class="composer" id="composer">
           <label class="hidden" for="question">질문 입력</label>
           <textarea id="question" maxlength="500" rows="1" enterkeyhint="send" autocomplete="off"
-            placeholder="예: 2025년 부산 토요근무 비율 알려줘"></textarea>
+            placeholder="부산 거제초는 어떤 학교야?"></textarea>
           <div class="composer-row">
             <div class="level-picker" id="level-picker">
               <button type="button" id="ai-level-button" class="gauge-button" data-level="smart"
@@ -724,7 +766,7 @@
                   <line class="gauge-needle" x1="12" y1="12.4" x2="12" y2="6.6"/>
                   <circle class="gauge-hub" cx="12" cy="12.4" r="1.6"/>
                 </svg>
-                <span id="ai-level-button-label" class="gauge-label">자세한 답변</span>
+                <span id="ai-level-button-label" class="gauge-label">자세히</span>
               </button>
               <div id="ai-level-menu" class="level-menu hidden" role="listbox" aria-label="AI 수준"></div>
             </div>
@@ -738,7 +780,7 @@
           </div>
         </form>
 
-        <div class="notice-bar" id="notice-bar">채팅 저장 여부는 상단 안내에서 확인할 수 있어요.</div>
+        <div class="notice-bar" id="notice-bar" title="질문 수집과 대화 저장 안내는 상단 안내에서 볼 수 있어요.">대화 저장 꺼짐 · 질문은 서비스 개선에 활용</div>
       </div>
     </div>
   </section>
@@ -761,6 +803,7 @@
       <li><strong>서비스 개선용 질문 수집</strong>은 공통비밀번호를 제외한 경우에 적용됩니다. 이메일·전화번호·주민등록번호로 보이는 부분을 가린 질문과 결과 상태, 지역, 연도, 문항, AI 수준을 기록합니다.</li>
     </ul>
     <p>실명이나 연락처처럼 개인을 알아볼 수 있는 내용은 입력하지 마세요.</p>
+    <p>질문 한도는 매일 한국 시간(KST) 자정에 초기화됩니다.</p>
     <p class="privacy-full-notice">공개 통계를 바탕으로 답변합니다. 설문 원자료와 계정·학생 정보는 AI로 보내지 않습니다.</p>
   </div>
 </details>
@@ -854,7 +897,9 @@ function clearSession(message) {
   clearConversation();
   limitReached = false;
   limitView.classList.add("hidden");
-  remainingBadge.textContent = "오늘 남은 질문 확인 중…";
+  remainingBadge.textContent = "확인 중…";
+  remainingBadge.setAttribute("aria-label", "오늘 남은 질문 확인 중");
+  remainingBadge.title = "오늘 남은 질문 확인 중";
   authKind = "";
   setUserLevel(0);
   closeLevelMenu();
@@ -922,12 +967,16 @@ const historyStatus = document.getElementById("history-status");
 const historyNew = document.getElementById("history-new");
 const historyClose = document.getElementById("history-close");
 const historyMe = document.getElementById("history-me");
-const loginHint = document.getElementById("login-hint");
 const historyGate = document.getElementById("history-gate");
 const gateCopy = document.getElementById("history-gate-copy");
 const historyAuth = document.getElementById("history-auth");
 const getCode = document.getElementById("history-get-code");
 const noticeBar = document.getElementById("notice-bar");
+const loadingGame = document.getElementById("loading-game");
+const loadingStatus = document.getElementById("loading-status");
+const tossScore = document.getElementById("toss-score");
+const tossStage = document.getElementById("toss-stage");
+const tossBall = document.getElementById("toss-ball");
 
 let sending = false;
 let currentThreadId = null;   // 로그인 회원 대화 이어쓰기용 스레드 ID
@@ -944,9 +993,9 @@ let lastPlanContext = null;   // 직전 응답의 plan_context — 같은 대화
  * 게이지 바늘은 왼쪽(빠른) · 가운데(자세한) · 오른쪽(깊은)으로 기울어진다.
  * ------------------------------------------------------------------ */
 const AI_LEVELS = [
-  { id: "basic", icon: "⚡", name: "빠른 답변", desc: "빠르게 해석해 바로 답해요" },
-  { id: "smart", icon: "🧠", name: "자세한 답변", desc: "꼼꼼히 해석해 자세히 답해요" },
-  { id: "deep", icon: "🔬", name: "깊은 답변", desc: "분포·확장 문항까지 깊이 봐요" },
+  { id: "basic", icon: "⚡", name: "빠른 답변", short: "빠르게", desc: "빠르게 해석해 바로 답해요" },
+  { id: "smart", icon: "🧠", name: "자세한 답변", short: "자세히", desc: "꼼꼼히 해석해 자세히 답해요" },
+  { id: "deep", icon: "🔬", name: "깊은 답변", short: "깊게", desc: "분포·확장 문항까지 깊이 봐요" },
 ];
 const NEEDLE_DEG = { basic: -52, smart: 0, deep: 52 };
 const LEVEL_MENU_NOTE = "세 가지 수준 모두 AI가 질문을 해석해요. 회원 레벨과 관계없이 어느 수준이든 고를 수 있고, 하루 질문 한도는 Lv.0 5회 · Lv.1 15회 · Lv.2 40회예요.";
@@ -970,7 +1019,7 @@ function renderUserChip() {
 }
 function updateLevelButton() {
   const current = levelById(selectedAiLevel);
-  levelButtonLabel.textContent = current.name;
+  levelButtonLabel.textContent = current.short;
   levelButton.dataset.level = current.id;
   if (levelNeedle) {
     levelNeedle.style.transform = "rotate(" + (NEEDLE_DEG[current.id] || 0) + "deg)";
@@ -1164,14 +1213,152 @@ function renderRemaining(data) {
   if (!data) return;
   if (typeof data.remaining !== "number") {
     // 한도 카운터가 없는 호출자(서버 limit 0): 남은 횟수를 주장하지 않는다.
-    if (data.limit === 0) remainingBadge.textContent = "오늘 남은 질문 확인 중";
+    if (data.limit === 0) {
+      remainingBadge.textContent = "확인 중…";
+      remainingBadge.setAttribute("aria-label", "오늘 남은 질문 확인 중");
+      remainingBadge.title = "오늘 남은 질문 확인 중";
+    }
     return;
   }
   const limit = typeof data.limit === "number" ? data.limit : null;
-  remainingBadge.textContent = limit !== null
+  const full = limit !== null
     ? `오늘 남은 질문 ${data.remaining}회 / ${limit}회 · 자정 KST 초기화`
     : `오늘 남은 질문 ${data.remaining}회 · 자정 KST 초기화`;
+  // 화면에는 짧게 「오늘 5/5」만 보이고, 전체 설명은 title·aria-label에 둔다.
+  remainingBadge.textContent = limit !== null
+    ? `오늘 ${data.remaining}/${limit}`
+    : `오늘 ${data.remaining}회 남음`;
+  remainingBadge.setAttribute("aria-label", full);
+  remainingBadge.title = full;
 }
+
+/* ------------------------------------------------------------------ *
+ * 기다리는 동안 — 답이 2초 넘게 걸릴 때만 로딩 패널과 「배구공 토스」를
+ * 보여 준다. 응답이 오면 바로 감추고 타이머·게임 상태를 정리한다.
+ * 표시와 상태만 다루며 요청·응답 처리(대화 내역 포함)는 바꾸지 않는다.
+ * ------------------------------------------------------------------ */
+const LOADING_GAME_DELAY_MS = 2000;
+const LOADING_SLOW_MS = 3500;
+const TOSS_BEST_KEY = "beagu-qa-toss-best-v1";
+const TOSS_GRAVITY = 1500;
+const TOSS_JUMP = 560;
+const TOSS_FALLBACK_HEIGHT = 176;
+const TOSS_SIZE = 44;
+
+let loadingTimer = null;
+let loadingSlowTimer = null;
+let loadingPendingEl = null;
+let loadingToken = 0;
+let tossTaps = 0;
+let tossBest = 0;
+let tossPos = 0;
+let tossVel = 0;
+let tossRaf = 0;
+let tossRunning = false;
+let tossLast = 0;
+
+function prefersReducedMotion() {
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function nextTossFrame(cb) {
+  if (typeof requestAnimationFrame === "function") return requestAnimationFrame(cb);
+  return setTimeout(() => cb(Date.now()), 16);
+}
+function cancelTossFrame(id) {
+  if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(id);
+  else clearTimeout(id);
+}
+function readTossBest() {
+  try {
+    const value = parseInt(localStorage.getItem(TOSS_BEST_KEY) || "0", 10);
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  } catch (_) { return 0; }
+}
+function saveTossBest() {
+  try { localStorage.setItem(TOSS_BEST_KEY, String(tossBest)); } catch (_) { /* 저장소를 못 쓰는 브라우저는 표시만 한다 */ }
+}
+function updateTossScore() {
+  if (!tossScore) return;
+  tossScore.textContent = "터치 " + tossTaps + " · 최고 " + tossBest;
+  tossScore.setAttribute("aria-label", "누른 횟수 " + tossTaps + "회 · 최고 기록 " + tossBest + "회");
+}
+function stopTossLoop() {
+  tossRunning = false;
+  if (tossRaf) { cancelTossFrame(tossRaf); tossRaf = 0; }
+}
+function resetToss() {
+  stopTossLoop();
+  tossTaps = 0; tossPos = 0; tossVel = 0; tossLast = 0;
+  const stored = readTossBest();
+  if (stored > tossBest) tossBest = stored;
+  updateTossScore();
+  if (tossBall) tossBall.style.transform = "translateY(0px)";
+}
+function tossMaxPos() {
+  const height = (tossStage && tossStage.clientHeight) || TOSS_FALLBACK_HEIGHT;
+  return Math.max(40, height - TOSS_SIZE - 10);
+}
+function tossFrame(ts) {
+  if (!tossRunning) return;
+  if (!tossLast) tossLast = ts;
+  const dt = Math.min(0.032, Math.max(0.001, (ts - tossLast) / 1000));
+  tossLast = ts;
+  tossVel -= TOSS_GRAVITY * dt;
+  tossPos += tossVel * dt;
+  if (tossPos <= 0) {
+    tossPos = 0; tossVel = 0;
+    if (tossTaps > 0) { tossTaps = 0; updateTossScore(); }
+    if (tossBall) tossBall.style.transform = "translateY(0px)";
+    stopTossLoop();
+    return;
+  }
+  const ceiling = tossMaxPos();
+  if (tossPos > ceiling) { tossPos = ceiling; if (tossVel > 0) tossVel = 0; }
+  if (tossBall) tossBall.style.transform = "translateY(-" + tossPos.toFixed(1) + "px)";
+  tossRaf = nextTossFrame(tossFrame);
+}
+function tossTap() {
+  if (!loadingGame || loadingGame.classList.contains("hidden")) return;
+  tossTaps += 1;
+  if (tossTaps > tossBest) { tossBest = tossTaps; saveTossBest(); }
+  updateTossScore();
+  if (prefersReducedMotion()) return;
+  tossVel = TOSS_JUMP;
+  if (!tossRunning) { tossRunning = true; tossLast = 0; tossRaf = nextTossFrame(tossFrame); }
+}
+function showLoadingGame(pending) {
+  if (pending) pending.classList.add("hidden");
+  loadingStatus.textContent = "답을 생각하는 중…";
+  resetToss();
+  loadingGame.classList.remove("hidden");
+  if (typeof loadingGame.scrollIntoView === "function") loadingGame.scrollIntoView({ block: "nearest" });
+  loadingSlowTimer = setTimeout(() => {
+    loadingSlowTimer = null;
+    if (!loadingGame.classList.contains("hidden")) loadingStatus.textContent = "좋은 대답을 위해 고민 중이에요…";
+  }, LOADING_SLOW_MS);
+}
+function beginLoadingGame(pending) {
+  endLoadingGame();
+  const token = loadingToken;
+  loadingPendingEl = pending || null;
+  loadingTimer = setTimeout(() => {
+    loadingTimer = null;
+    if (token !== loadingToken || !sending) return;
+    showLoadingGame(loadingPendingEl);
+  }, LOADING_GAME_DELAY_MS);
+}
+function endLoadingGame() {
+  ++loadingToken;
+  if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
+  if (loadingSlowTimer) { clearTimeout(loadingSlowTimer); loadingSlowTimer = null; }
+  stopTossLoop();
+  loadingPendingEl = null;
+  tossTaps = 0; tossPos = 0; tossVel = 0;
+  if (loadingGame) loadingGame.classList.add("hidden");
+}
+tossStage.addEventListener("click", tossTap);
+tossBest = readTossBest();
+updateTossScore();
 
 function setComposerEnabled(enabled) {
   questionEl.disabled = !enabled;
@@ -1767,15 +1954,13 @@ function setHistoryAccess(value) {
   historyPanel.classList.toggle("is-locked", !historyAllowed);
   historyAuth.classList.toggle("hidden", evaluationMode);
   getCode.classList.toggle("hidden", evaluationMode);
-  loginHint.classList.toggle("hidden", historyAllowed);
   const lockedReason = shared ? "공통비밀번호로 나눈 대화는 저장되지 않아요." : "지금은 대화 내역이 저장되지 않아요.";
-  loginHint.textContent = evaluationMode ? "평가 모드에서는 대화 내역이 저장되지 않아요." :
-    lockedReason + " 개인참여코드로 인증하면 내 대화를 다시 볼 수 있어요.";
   gateCopy.textContent = evaluationMode ? "평가 모드에서는 대화를 저장하거나 이전 대화를 열지 않아요." :
     lockedReason + " 개인참여코드로 인증하면 그때부터 내 대화를 저장하고 다시 볼 수 있어요. 인증하면 지금 화면의 대화는 사라져요.";
-  noticeBar.textContent = shared ? "공통비밀번호 사용 중 · 질문과 답변을 저장하지 않아요." :
-    historyAllowed ? "내 대화 자동 저장 중 · 개인정보는 입력하지 마세요." :
-    "대화 내역 저장 꺼짐 · 질문은 서비스 개선에 사용될 수 있어요.";
+  noticeBar.textContent = evaluationMode ? "평가 모드 · 대화 저장 꺼짐" :
+    shared ? "공통비밀번호 · 저장하지 않음" :
+    historyAllowed ? "대화 저장 중 · 개인정보 입력 금지" :
+    "대화 저장 꺼짐 · 질문은 서비스 개선에 활용";
   historyMe.textContent = historyAllowed ? "자동 저장" : "";
   historyMe.classList.toggle("hidden", !historyAllowed);
   if (!historyAllowed) closeHistory(false);
@@ -1848,6 +2033,7 @@ async function refreshThreads() {
 
 function clearConversation() {
   ++conversationRevision;
+  endLoadingGame();
   currentThreadId = null;
   messagesEl.textContent = "";
   chatView.classList.remove("has-messages");
@@ -1991,8 +2177,9 @@ async function submitQuestion(rawText) {
   sending = true;
   setComposerEnabled(false);
   addMessage("user", question);
-  const pending = addMessage("bot", "답변을 준비하고 있습니다…");
+  const pending = addMessage("bot", "답을 생각하는 중…");
   pending.classList.add("pending");
+  beginLoadingGame(pending);
 
   try {
     const askPayload = { action: "ask", question, ai_level: selectedAiLevel };
@@ -2045,6 +2232,7 @@ async function submitQuestion(rawText) {
     pending.remove();
     addMessage("bot", "연결에 실패했습니다. 네트워크를 확인하고 다시 시도해 주세요.");
   } finally {
+    endLoadingGame();
     if (session !== activeSession || revision !== conversationRevision) return;
     sending = false;
     if (limitView.classList.contains("hidden")) setComposerEnabled(true);
