@@ -242,7 +242,8 @@ test("관리자 Bearer 경로는 유지하고 공개 Lv.0은 승인 때만 연�
   assert.match(src, /if \(QA_ALLOW_PUBLIC_LV0\) \{[\s\S]{0,200}kind: "public", level: 0/);
   assert.match(src, /status: 401, code: "auth_required"/);
   // 세션이 확인되지 않았으면 유효한 Lv.0 세션으로 강등하지 않는다
-  assert.match(src, /sessionInvalid: true/);
+  assert.match(src, /if \(req\.headers\.has\("X-Beagu-Session"\)\) return await resolveParticipation\(req\);/);
+  assert.ok(src.indexOf('return await resolveParticipation(req)') < src.indexOf('const admin = await verifyAdmin(req)'));
 });
 
 test("ai_level 은 전 레벨 개방: 403 level_required 게이트 없이 basic·smart·deep 모두 AI 해석 경로로 보낸다", () => {
@@ -560,21 +561,18 @@ test("대화 기록 마이그레이션: 스레드·메시지 테이블, 인덱�
   assert.doesNotMatch(historyMigration, /to anon|to authenticated/i);
 });
 
-test("로그인 회원 확인(verifyAuthUser)은 관리자 판정과 분리돼 /auth/v1/user로 한다", () => {
-  assert.match(src, /async function verifyAuthUser\(req: Request\): Promise<AuthUser \| null>/);
-  assert.match(src, /const authUser = await verifyAuthUser\(req\);/);
-  const block = src.slice(
-    src.indexOf("async function verifyAuthUser"),
-    src.indexOf("/* ------------------------------------------------------------------ *\n * 참여코드 레벨 세션 확인"),
-  );
-  assert.ok(block.length > 0);
-  assert.match(block, /\/auth\/v1\/user/);
-  assert.match(block, /\^Bearer \(\[A-Za-z0-9\._-\]\+\)\$/);
-  // 관리자 허용목록·MFA·활성 세션은 verifyAuthUser가 아니라 verifyAdmin 쪽에만 있다
-  for (const adminOnly of ["beagu_admin_accounts", "aal2", "beagu_admin_active_mfa_session"]) {
-    assert.ok(!block.includes(adminOnly), adminOnly);
-  }
-  assert.match(block, /return \{ id, token: match\[1\] \};/);
+test("로그인 종류와 대화 열람 권한은 인증 서버가 결정한다", () => {
+  assert.match(src, /"beagu_participation_auth_v2"/);
+  assert.match(src, /p_action: "verify", p_token_hash: tokenHash/);
+  assert.match(src, /proof.authKind === "personal"/);
+  assert.match(src, /proof.authKind === "shared"/);
+  assert.match(src, /kind: "shared", owner: null/);
+  assert.match(src, /const authUser = caller.history.owner/);
+  assert.match(src, /history_allowed: caller.history.owner !== null/);
+  assert.match(src, /if \(caller.history.kind !== "personal" && caller.history.kind !== "admin" &&/);
+  assert.equal((src.match(/await recordQuestion\((?:input\.)?caller, /g)||[]).length,
+    (src.match(/await recordQuestion\(/g)||[]).length);
+  assert.doesNotMatch(src, /body\["(?:memberId|authKind|user_id|history_allowed|history_kind)"\]/);
 });
 
 test("대화 기록 actions는 authUser가 필요하고 401 auth_required로 닫힌다", () => {
@@ -583,7 +581,7 @@ test("대화 기록 actions는 authUser가 필요하고 401 auth_required로 닫
   }
   assert.match(
     src,
-    /if \(!authUser\) \{\s*\n\s*logEvent\("auth_required"\);\s*\n\s*return jsonResponse\(401, \{ status: "auth_required", message: "로그인이 필요합니다\." \}\);/,
+    /if \(!authUser\) \{\s*\n\s*logEvent\("auth_required"\);\s*\n\s*return jsonResponse\(401, \{ status: "auth_required", message: "이전 대화는 개인참여코드로 인증한 뒤 볼 수 있어요\." \}\);/,
   );
   assert.match(src, /return await handleChatHistoryAction\(action, body, authUser\)/);
   // 목록: 최신 30개, updated_at desc, user_id로 좁힘
@@ -613,8 +611,8 @@ test("대화 기록 actions는 authUser가 필요하고 401 auth_required로 닫
   assert.match(src, /logEvent\("chat_thread_deleted"\);\s*\n\s*return jsonResponse\(200, \{ status: "ok" \}\);/);
 });
 
-test("ask는 로그인 회원이면 스레드에 질문·응답(content+payload)을 저장하고 thread_id를 싣는다", () => {
-  assert.match(src, /if \(!authUser \|\| body\["save_history"\] === false\) return response;/);
+test("ask는 단일 로그인 회원이 저장을 명시하면 스레드에 질문·응답(content+payload)을 저장하고 thread_id를 싣는다", () => {
+  assert.match(src, /if \(!authUser \|\| body\["save_history"\] !== true\) return response;/);
   assert.match(src, /const threadId = await saveChatExchange\(authUser, body\["thread_id"\], question, content, payload, aiLevel\);/);
   assert.match(src, /if \(threadId\) payload\["thread_id"\] = threadId;/);
   // 저장 실패는 답변을 막지 않는다(실패 코드만 로그)
@@ -623,7 +621,7 @@ test("ask는 로그인 회원이면 스레드에 질문·응답(content+payload)
   // 새 스레드 제목 = 질문 정리 후 48자까지
   assert.match(src, /const CHAT_TITLE_MAX_LENGTH = 48;/);
   assert.match(src, /Array\.from\(normalized\)\.slice\(0, CHAT_TITLE_MAX_LENGTH\)\.join\(""\)/);
-  // thread_id가 본인 소유일 때만 이어 쓰고 아니면 새로 만든다
+  // thread_id를 지정한 경우 본인 소유일 때만 이어 쓴다
   assert.match(src, /qa_chat_threads\?select=id&id=eq\.\$\{threadId\}&user_id=eq\.\$\{userId\}&limit=1/);
   // 사용자 질문 + 도우미 응답 두 행을 한 번에 저장(payload JSON 포함)
   assert.match(src, /role: "user", content: question, payload: null, ai_level: aiLevel/);

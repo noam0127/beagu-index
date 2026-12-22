@@ -52,6 +52,10 @@ function usageRow(allowed = true, remainingDelta = 0) {
 }
 
 function rpcResponse(name, args) {
+  if (name === "beagu_participation_auth_v2" && args.p_action === "verify") {
+    return jsonResponse({ authKind: "personal", memberId: "00000000-0000-4000-8000-000000000010",
+      level: state.sessionLevel, expires_at: "2099-01-01T00:00:00Z" });
+  }
   if (name.endsWith("_burst")) {
     return jsonResponse([{ allowed: state.burstAllowed, used_count: 1, retry_after_seconds: state.burstAllowed ? 0 : 30 }]);
   }

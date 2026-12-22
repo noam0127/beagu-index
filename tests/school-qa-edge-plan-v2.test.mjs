@@ -382,7 +382,7 @@ test("선택지 라벨 정규화(Edge 실제 집계 경로): '1 …' 표기와 '
 
 test("⑥ 후속 질문 문맥(로그인 스레드): context 없이 thread_id만 보내도 서버가 직전 답변의 plan_context를 읽는다", async () => {
   // 1) 로그인 회원(스레드 저장) — 규칙 답변도 payload와 함께 qa_chat_messages에 저장된다
-  const r1 = await askEdge("해강초 조퇴 구두보고 있어?", { level: 1, authUser: true });
+  const r1 = await askEdge("해강초 조퇴 구두보고 있어?", { level: 1, body: { save_history: true } });
   assert.equal(r1.data.status, "answered");
   assert.equal(typeof r1.data.thread_id, "string");
   const threadId = r1.data.thread_id;
@@ -390,7 +390,7 @@ test("⑥ 후속 질문 문맥(로그인 스레드): context 없이 thread_id만
   // 2) 같은 스레드에 후속 질문 — 클라이언트 context 없이 thread_id만 보낸다
   setUsage(0, 15);
   setAiOutput("그럼 작년에는?", { intent: "school_item", schoolQuery: "해강초등학교", questionKey: "leave_verbal_report", year: 2024, sido: "부산광역시", sigungu: null, value: null });
-  const r2 = await askEdge("그럼 작년에는?", { level: 1, authUser: true, body: { thread_id: threadId } });
+  const r2 = await askEdge("그럼 작년에는?", { level: 1, body: { save_history: true, thread_id: threadId } });
   assert.equal(r2.data.status, "answered");
   assert.equal(r2.data.year, 2024);
   assert.equal(r2.data.thread_id, threadId);
@@ -399,4 +399,19 @@ test("⑥ 후속 질문 문맥(로그인 스레드): context 없이 thread_id만
   assert.equal(prompt.user.previous.plan.questionKey, "leave_verbal_report");
   assert.equal(prompt.user.previous.plan.schoolQuery, "해강초등학교");
   assert.equal(r2.data.remaining, 14); // Lv.1 15회 한도에서 1회 차감
+});
+
+test("⑥ 참여코드와 Auth가 함께 오면 Lv.1 답변과 한도를 유지하고 대화 기록은 사용하지 않는다", async () => {
+  const r1 = await askEdge("해강초 조퇴 구두보고 있어?", { level: 1, authUser: true, body: { save_history: true } });
+  assert.equal(r1.data.status, "answered");
+  assert.equal(r1.data.thread_id, undefined);
+  setUsage(0, 15);
+  setAiOutput("그럼 작년에는?", { intent: "school_item", schoolQuery: "해강초등학교", questionKey: "leave_verbal_report", year: 2024, sido: "부산광역시", sigungu: null, value: null });
+  const r2 = await askEdge("그럼 작년에는?", { level: 1, authUser: true, body: { save_history: true } });
+  assert.equal(r2.data.status, "answered");
+  assert.equal(r2.data.year, 2024);
+  assert.equal(r2.data.thread_id, undefined);
+  assert.equal(getPrompt().user.previous, null);
+  assert.equal(r2.data.remaining, 14);
+  assert.equal(getCalls().some(c => c.url.includes("/qa_chat_")), false);
 });
