@@ -55,7 +55,7 @@ async function fixture(browser,{tier=1,width=1440,height=1100,meanFailure=false}
   }
   if(p==='functions/v1/beagu-school-culture-v1'&&url.origin===origin){const body=req.postDataJSON();requests.push({body,headers:req.headers()});if(body.action==='similar'||body.action==='similar-current')return route.fulfill({json:{status:'ready',level:2,schoolId:body.schoolId,year:2026,target:60,type:'ESTJ',edition:'2026:1:1',matches:[]}});unexpected.push(body.action);return route.fulfill({status:500,json:{error:'unexpected'}});}
   if(url.origin!==origin){if(['script','fetch','xhr'].includes(req.resourceType()))unexpected.push(url.href);return route.abort();}
-  if(p==='index.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
+  if(p==='home.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
   if(scripts.includes(p))return route.fulfill({contentType:'application/javascript; charset=utf-8',body:read(p)});
   if(/^(styles|css)\/[a-zA-Z0-9._/-]+\.css$/.test(p)&&!p.includes('..')&&fs.existsSync(path.join(root,p)))return route.fulfill({contentType:'text/css; charset=utf-8',body:read(p)});
   if(p==='data/public-compare-school-directory-v1.json'){requests.push({asset:'directory'});return route.fulfill({json:directory});}

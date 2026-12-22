@@ -32,7 +32,7 @@ async function run(browser,width){
   await page.route('**/*',r=>{
    const u=new URL(r.request().url()),f=u.pathname.slice(1);
    if(u.origin===site){
-    if(f==='index.html')return r.fulfill({contentType:'text/html; charset=utf-8',body:html});
+    if(f==='home.html')return r.fulfill({contentType:'text/html; charset=utf-8',body:html});
     if(f==='data/public-compare-school-directory-v1.json')return r.fulfill({json:{
      schema_version:2,source:'public.schools',generated_at:'2026-12-20',count:rows.length,rows}});
     if(f==='data/public-lv0-percentiles-v1.2.json')return r.fulfill({json:{}});

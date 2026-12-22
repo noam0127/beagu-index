@@ -55,7 +55,7 @@ async function run(){
    await ctx.route('**/*',async route=>{
     const u=new URL(route.request().url()),p=u.pathname.slice(1);
     if(u.origin!==origins){if(['fetch','xhr','script'].includes(route.request().resourceType()))unexpected.push(u.origin+u.pathname);return route.abort();}
-    if(p==='index.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:mainHtml});
+    if(p==='home.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:mainHtml});
     if(p==='data/public-compare-school-directory-v1.json'){directoryReads++;await directoryReady;return route.fulfill({json:directory});}
     if(scripts.includes(p))return route.fulfill({contentType:'application/javascript; charset=utf-8',body:read(p)});
     if(/^(styles|css)\/[a-zA-Z0-9._/-]+\.css$/.test(p)&&!p.includes('..')&&exists(p))return route.fulfill({contentType:'text/css; charset=utf-8',body:read(p)});

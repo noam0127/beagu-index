@@ -27,7 +27,7 @@ trap 'rm -rf "$root"' EXIT
 claim(){ p -c "set role service_role; select public.beagu_claim_level2_welcome_v1(repeat('$1',64));"; }
 # Independent connections compete for the same stable earned identity.
 # One transaction holds the unique-key lock while the other attempts the insert.
-p -c "begin; set role service_role; select public.beagu_claim_level2_welcome_v1(repeat('a',64)); select pg_sleep(0.25); commit;" > "$root/a" & pa=$!
+p -c "begin; set role service_role; select public.beagu_claim_level2_welcome_v1(repeat('a',64)); select pg_sleep(1); commit;" > "$root/a" & pa=$!
 claim b > "$root/b" & pb=$!
 wait "$pa"; wait "$pb"
 [[ $(grep -hE '^[tf]$' "$root/a" "$root/b" | sort | paste -sd, -) == 'f,t' ]]

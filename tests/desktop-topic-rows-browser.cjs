@@ -145,7 +145,7 @@ async function fixture(browser,{tier=1,seed=true,holdPercentiles=false,denyPerce
  await context.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url()),p=url.pathname.slice(1);
   if(url.origin!==origin){if(['script','fetch','xhr'].includes(request.resourceType()))unexpected.push(url.href);return route.abort();}
-  if(p==='index.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
+  if(p==='home.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
   if(scripts.includes(p))return route.fulfill({contentType:'application/javascript; charset=utf-8',body:read(p)});
   if(/^(styles|css)\/[a-zA-Z0-9._/-]+\.css$/.test(p)&&!p.includes('..')&&fs.existsSync(path.join(root,p)))return route.fulfill({contentType:'text/css; charset=utf-8',body:read(p)});
   if(p==='data/public-compare-school-directory-v1.json'){requests.push({kind:'directory'});return route.fulfill({json:directory});}
