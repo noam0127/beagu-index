@@ -244,7 +244,7 @@ node --test tests/school-qa-eval-100.test.mjs tests/school-qa-item-coverage.test
 
 ## 13. 독립 개발 브랜치 및 변경 파일 목록
 
-- 브랜치: `dev/school-qa-full-catalog-20261222` (from `origin/main` `24a65480`)
+- 브랜치: `dev/school-qa-full-catalog-20261222` (from `origin/main` `24a65480`), 원격 `origin/dev/school-qa-full-catalog-20261222`에 push 완료. PR·병합·릴리스·배포는 하지 않음
 - 변경(수정 3):
   - `js/school-qa-core.mjs` — FULL_QUESTION_CATALOG(93키), 전수 규칙 매칭(`matchFullCatalogQuery`·`resolveAliases`), 구조화 계획(`planSchoolQaQuestion`), 연도·선택지 헬퍼, 시군구 오인 방지
   - `supabase/functions/beagu-school-qa-v1/core.mjs` — 위 파일 사본(동기화 테스트 통과)
