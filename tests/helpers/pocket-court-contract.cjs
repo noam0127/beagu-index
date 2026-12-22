@@ -7,7 +7,7 @@ const LABELS=['기본 채팅 beta','둘러보기','나의 기록','챌린지','�
 // Undo only the reviewed navigation cache revision before historical HTML checks.
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
- const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261216-together-r2-menu-d138efaa11"';
+ const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261216-together-r2-menu-9d9370f0ab"';
  if(!html.includes(current))return html;
  assert.equal(html.split(asset+'?').length,2,'one reviewed communication loader');
  assert.equal(html.split(current).length,2,'one exact desktop menu cache revision');
