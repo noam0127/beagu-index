@@ -1276,6 +1276,246 @@ async function generateAssistantReply(
   return { ok: false, failures };
 }
 
+/* ------------------------------------------------------------------ *
+ * 답변 문장 AI 생성(answer text) — 서버가 계산·검증을 마친 answered 응답의
+ * `message`를 AI가 자연스러운 2~4문장으로 다시 쓴다.
+ *
+ * 진실성 경계:
+ * - AI에는 질문·intent·서버 템플릿 message·payload의 검증된 수치·라벨·허용 링크
+ *   후보만 넘긴다(개인정보·설문 원응답·계정 식별자 없음).
+ * - 검증 게이트: 서버 사실에 없는 숫자(\d+(?:\.\d+)?)가 하나라도 있으면 거절,
+ *   허용 목록 밖 링크·마크다운·JSON·길이 초과(600자)도 거절 → 템플릿 message 폴백.
+ * - 제공자 실패·타임아웃·빈 응답은 조용히 템플릿 폴백(응답은 200 answered 그대로).
+ * - 이 단계는 답변·한도가 확정된 뒤에만 실행한다(일일 한도 계산·차감과 무관).
+ * ------------------------------------------------------------------ */
+
+const ANSWER_TEXT_MAX_CHARS = 600;
+const ANSWER_TEXT_TIMEOUT_MS = 5_000;
+
+type AnswerTextLink = { label: string; href: string };
+
+type AnswerTextInput = {
+  question: string;
+  intent: string;
+  templateMessage: string;
+  facts: Record<string, unknown>;
+  links?: AnswerTextLink[];
+};
+
+type AnswerTextDone = {
+  message: string;
+  answer_text_source: "ai" | "template";
+  answer_links: AnswerTextLink[];
+};
+
+type AnswerTextValidation =
+  | { ok: true; text: string; links: AnswerTextLink[] }
+  | { ok: false; reason: string };
+
+// 천 단위 쉼표(1,224)는 숫자 추출 전에 떼어 낸다. 소수 끝의 0만 떼어 정규화한다(정수 100·40은 그대로).
+function normalizeNumberToken(token: string): string {
+  const cleaned = String(token ?? "").replace(/,/g, "");
+  if (!cleaned.includes(".")) return cleaned;
+  return cleaned.replace(/0+$/u, "").replace(/\.$/u, "") || "0";
+}
+
+function extractNumberTokens(text: string): string[] {
+  const normalized = String(text ?? "").replace(/(\d),(?=\d{3}(?:\D|$))/gu, "$1");
+  const found = normalized.match(/\d+(?:\.\d+)?/gu) ?? [];
+  return found.map(normalizeNumberToken);
+}
+
+// 서버가 넘긴 검증된 사실(템플릿 문장·facts·링크)에서만 허용 숫자 집합을 만든다.
+function collectAnswerNumbers(value: unknown, out: Set<string>, depth = 0): void {
+  if (depth > 6 || value === null || value === undefined) return;
+  if (typeof value === "number") {
+    if (Number.isFinite(value)) out.add(normalizeNumberToken(String(value)));
+    return;
+  }
+  if (typeof value === "boolean") return;
+  if (typeof value === "string") {
+    for (const n of extractNumberTokens(value)) out.add(n);
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectAnswerNumbers(item, out, depth + 1);
+    return;
+  }
+  if (typeof value === "object") {
+    for (const item of Object.values(value as Record<string, unknown>)) collectAnswerNumbers(item, out, depth + 1);
+  }
+}
+
+function allowedAnswerNumbers(input: AnswerTextInput): Set<string> {
+  const allowed = new Set<string>();
+  collectAnswerNumbers(input.templateMessage, allowed);
+  collectAnswerNumbers(input.facts, allowed);
+  for (const link of input.links ?? []) {
+    collectAnswerNumbers(link.href, allowed);
+    collectAnswerNumbers(link.label, allowed);
+  }
+  return allowed;
+}
+
+// AI 문장 안의 URL 비슷한 문자열(https?://…, www.…, 도메인, *.html…)을 모두 찾는다.
+function extractAnswerLinksInText(text: string): string[] {
+  const s = String(text ?? "");
+  const tokens = new Set<string>();
+  for (const m of s.matchAll(/https?:\/\/[^\s<>"'()]+/gu)) tokens.add(m[0]);
+  for (const m of s.matchAll(/www\.[^\s<>"'()]+/gu)) tokens.add(m[0]);
+  for (const m of s.matchAll(/[A-Za-z0-9-]+\.(?:com|co\.kr|net|org)(?:\/[^\s<>"'()]*)?/gu)) tokens.add(m[0]);
+  for (const m of s.matchAll(/(?:^|[\s(\[「『"'“:])((?:\.{0,2}\/)?[A-Za-z0-9_\-./]*\.html(?:\?[A-Za-z0-9_=&%.\-]+)?)/gu)) {
+    tokens.add(m[1]);
+  }
+  const cleaned: string[] = [];
+  for (const raw of tokens) {
+    const token = raw.trim()
+      .replace(/^[\s(\[「『"'“:]+/u, "")
+      .replace(/[.,;:!?)\]}」』"'”]+$/u, "");
+    if (token) cleaned.push(token);
+  }
+  return cleaned;
+}
+
+function buildAnswerTextPrompt(input: AnswerTextInput): { system: string; user: string } {
+  const system = [
+    "너는 배구지수 학교정보 Q&A의 답변 문장 작성기다. 한국어로 2~4문장의 최종 답변만 쓴다.",
+    "반드시 지킬 규칙:",
+    "- 제공된 검증된 사실(server_message, facts)만 사용하라. 제공되지 않은 지식·추측을 더하지 마라.",
+    "- 숫자·비율·연도·개수는 제공된 원문 그대로만 쓰라. 새로운 숫자·순위·평균·추정·과장을 만들지 마라.",
+    "- 제공된 사실에 없는 학교명·지역명·문항·평가를 추가하지 마라.",
+    "- server_message의 의미(분모 병기, 비교·순위 아님, 소표본 등 한계 안내)를 빠뜨리지 말고 자연스럽게 다듬어라.",
+    "- 마크다운(제목·굵게·목록·코드·링크 문법)을 쓰지 마라. 평문으로만 쓴다.",
+    "- 링크 후보(links)가 있으면 질문·답변에 실제로 도움이 되는 것만 1~2개까지 문장 안에 넣어라. 링크는 후보의 href를 글자 그대로 적어라. 후보에 없는 링크·주소·도메인을 만들지 마라. 관련 있는 후보가 없거나 무관하면 링크를 넣지 마라(모든 답변에 넣을 필요는 없다).",
+    "- 문장만 출력하라. JSON·따옴표로 감싼 값·머리말·설명을 붙이지 마라.",
+  ].join("\n");
+  const user = JSON.stringify({
+    question: input.question,
+    intent: input.intent,
+    server_message: input.templateMessage,
+    facts: input.facts,
+    links: (input.links ?? []).map((l) => ({ label: l.label, href: l.href })),
+  });
+  return { system, user };
+}
+
+function validateAnswerText(
+  raw: string,
+  allowedNumbers: Set<string>,
+  links: AnswerTextLink[],
+): AnswerTextValidation {
+  let text = String(raw ?? "").trim();
+  if (text.startsWith("```")) text = text.replace(/^```[a-zA-Z]*\s*/, "").replace(/\s*```$/, "").trim();
+  text = text.replace(/\r\n/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  if (!text) return { ok: false, reason: "empty" };
+  const length = Array.from(text).length;
+  if (length < 10) return { ok: false, reason: "too_short" };
+  if (length > ANSWER_TEXT_MAX_CHARS) return { ok: false, reason: "too_long" };
+  // JSON·코드 펜스·마크다운 제목/목록/링크 문법 거절
+  if (/[{}`]|\*\*|^#{1,6}\s|^[-*]\s|^\d+[.)]\s|\[[^\]\n]*\]\(/mu.test(text)) {
+    return { ok: false, reason: "format" };
+  }
+  if (!/[가-힣]/u.test(text)) return { ok: false, reason: "not_korean" };
+  const allowedHrefs = new Set(links.map((l) => l.href));
+  const foundLinks = extractAnswerLinksInText(text);
+  for (const link of foundLinks) {
+    if (!allowedHrefs.has(link)) return { ok: false, reason: "unknown_link" };
+  }
+  for (const n of extractNumberTokens(text)) {
+    if (!allowedNumbers.has(n)) return { ok: false, reason: "unknown_number" };
+  }
+  const usedLinks: AnswerTextLink[] = [];
+  for (const link of links) {
+    if (foundLinks.includes(link.href) && !usedLinks.some((l) => l.href === link.href)) usedLinks.push(link);
+  }
+  return { ok: true, text, links: usedLinks };
+}
+
+async function withAnswerTextTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new Error("timeout")), ms);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+type AnswerTextGenerated =
+  | { ok: true; text: string; links: AnswerTextLink[]; provider: string }
+  | { ok: false; failures: string[] };
+
+async function generateAnswerText(input: AnswerTextInput): Promise<AnswerTextGenerated> {
+  const order = (Deno.env.get("QA_AI_PROVIDER_ORDER") ?? "workers,groq,gemini")
+    .split(",").map((s) => s.trim()).filter((s) => s in AI_PROVIDERS);
+  if (order.length === 0) return { ok: false, failures: ["no_provider"] };
+  const { system, user } = buildAnswerTextPrompt(input);
+  const allowedNumbers = allowedAnswerNumbers(input);
+  const links = input.links ?? [];
+  const failures: string[] = [];
+  for (const name of order) {
+    let result: AiProviderResult;
+    try {
+      result = await withAnswerTextTimeout(AI_PROVIDERS[name](system, user, false), ANSWER_TEXT_TIMEOUT_MS);
+    } catch (_) {
+      failures.push(`${name}:timeout`);
+      continue;
+    }
+    if (!result.ok) {
+      if (result.code !== "not_configured") failures.push(`${name}:${result.code}`);
+      continue;
+    }
+    const checked = validateAnswerText(result.text, allowedNumbers, links);
+    if (checked.ok) return { ok: true, text: checked.text, links: checked.links, provider: name };
+    failures.push(`${name}:${checked.reason}`);
+    // 없는 숫자·허용 밖 링크 같은 환각은 다른 제공자로 다시 시도하지 않고 템플릿으로 되돌린다.
+    break;
+  }
+  return { ok: false, failures };
+}
+
+async function finalizeAnswerText(input: AnswerTextInput): Promise<AnswerTextDone> {
+  try {
+    const generated = await generateAnswerText(input);
+    if (generated.ok) {
+      logEvent("answer_text_ai");
+      return { message: generated.text, answer_text_source: "ai", answer_links: generated.links };
+    }
+    const rejected = generated.failures.some((f) => /:(empty|too_short|too_long|format|not_korean|unknown_link|unknown_number)$/.test(f));
+    logEvent(rejected ? "answer_text_rejected" : "answer_text_fallback");
+  } catch (_) {
+    logEvent("answer_text_fallback");
+  }
+  return { message: input.templateMessage, answer_text_source: "template", answer_links: [] };
+}
+
+// 지역 단위 답변(비율·목록·지역 비교·지역 명부·복합 조건)의 공통 링크 후보.
+function regionAnswerLinks(): AnswerTextLink[] {
+  return [
+    { label: "통계 보기", href: "/statistics.html" },
+    { label: "학교 검색", href: "/search.html" },
+  ];
+}
+
+function schoolAnswerLinks(schools: Array<{ school_id: string; school_name: string }>): AnswerTextLink[] {
+  const out: AnswerTextLink[] = [];
+  for (const school of schools) {
+    if (out.length >= 2) break;
+    out.push({ label: `${school.school_name} 학교 리포트`, href: schoolReportUrl(school.school_id) });
+  }
+  return out;
+}
+
+function interpretationAnswerLinks(topic: string): AnswerTextLink[] {
+  // 개인정보·레벨 정책 안내에는 연결할 자료 페이지가 없다.
+  if (topic === "privacy" || topic === "level_policy") return [];
+  return regionAnswerLinks();
+}
+
 // 질문 문자열에서 시도 정식명을 경계 검사로 찾는다(안내 문구용, 추측 아님).
 const REGION_BOUNDARY_SUFFIXES = [
   "에서는", "에서", "으로", "광역시", "특별시", "특별자치시", "특별자치도", "의", "에", "은", "는", "이", "가", "을", "를", "도", "만", "로", "시",
@@ -1618,6 +1858,20 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     const addressText = school.address ? ` 주소는 ${school.address}입니다.` : "";
     const message =
       `${school.school_name}${particle} ${office} 관할 ${establishment}초등학교입니다.${addressText}`;
+    const answerText = await finalizeAnswerText({
+      question,
+      intent: "school_info",
+      templateMessage: message,
+      facts: {
+        school_name: school.school_name,
+        region: school.sido_standard,
+        support_office: school.support_office ?? null,
+        education_office: school.education_office ?? null,
+        address: school.address ?? null,
+        establishment: school.establishment ?? null,
+      },
+      links: [{ label: `${school.school_name} 학교 리포트`, href: schoolReportUrl(school.school_id) }],
+    });
     return jsonResponse(200, {
       status: "answered",
       intent: "school_info",
@@ -1631,7 +1885,9 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
       address: school.address ?? null,
       establishment: school.establishment ?? null,
       school_url: schoolReportUrl(school.school_id),
-      message,
+      message: answerText.message,
+      answer_text_source: answerText.answer_text_source,
+      answer_links: answerText.answer_links,
       plan_context: planContextFromQuery({
         intent: "school_info",
         schoolQuery: school.school_name,
@@ -1693,6 +1949,19 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     valueLabel,
     outcome: "answered",
   });
+  const answerText = await finalizeAnswerText({
+    question,
+    intent: "school_item",
+    templateMessage: message,
+    facts: {
+      year,
+      school_name: school.school_name,
+      region: school.sido_standard,
+      item_label: yearItem.label,
+      value_label: valueLabel,
+    },
+    links: [{ label: `${school.school_name} 학교 리포트`, href: schoolReportUrl(school.school_id) }],
+  });
   return jsonResponse(200, {
     status: "answered",
     intent: "school_item",
@@ -1708,7 +1977,9 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     item_id: yearItem.id,
     value_label: valueLabel,
     school_url: schoolReportUrl(school.school_id),
-    message,
+    message: answerText.message,
+    answer_text_source: answerText.answer_text_source,
+    answer_links: answerText.answer_links,
     plan_context: planContextFromQuery({
       intent: "school_item",
       questionKey: query.questionKey,
@@ -1920,6 +2191,18 @@ async function answerRegionSchools(input: RegionSchoolsInput): Promise<Response>
     (names.length > 0 ? ` 예: ${names.join(", ")}${more}` : "");
   logEvent("answered_region_schools");
   await recordQuestion(input.caller, { question, outcome: "answered", matchedBy, aiLevel });
+  const answerText = await finalizeAnswerText({
+    question,
+    intent: "region_schools",
+    templateMessage: message,
+    facts: {
+      region: regionLabel,
+      total_schools: found.total,
+      sample_schools: names,
+      sample_limit: REGION_SCHOOLS_SAMPLE_LIMIT,
+    },
+    links: regionAnswerLinks(),
+  });
   return jsonResponse(200, {
     status: "answered",
     intent: "region_schools",
@@ -1938,7 +2221,9 @@ async function answerRegionSchools(input: RegionSchoolsInput): Promise<Response>
     })),
     sample_limit: REGION_SCHOOLS_SAMPLE_LIMIT,
     links,
-    message,
+    message: answerText.message,
+    answer_text_source: answerText.answer_text_source,
+    answer_links: answerText.answer_links,
     plan_context: planContextFromQuery({ intent: "region_schools", sido: query.sido, sigungu: query.sigungu }),
     ...usageFields,
   });
@@ -2436,6 +2721,8 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
   const finishAnswered = async (
     payload: Record<string, unknown>,
     logFields: { questionKey?: string | null; year?: number | null; sido?: string | null; valueLabel?: string | null } = {},
+    answerFacts: Record<string, unknown> = {},
+    answerLinks: AnswerTextLink[] = [],
   ): Promise<Response> => {
     logEvent(`answered_${intent}`);
     await recordQuestion(input.caller, {
@@ -2447,12 +2734,19 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       valueLabel: logFields.valueLabel ?? null,
       aiLevel,
     });
+    const templateMessage = typeof payload.message === "string" ? payload.message : "";
+    const answerText: AnswerTextDone = templateMessage
+      ? await finalizeAnswerText({ question, intent, templateMessage, facts: answerFacts, links: answerLinks })
+      : { message: templateMessage, answer_text_source: "template", answer_links: [] };
     return jsonResponse(200, {
       status: "answered",
       intent,
       ...basePayload,
       ai_level: aiLevel,
       ...payload,
+      message: answerText.message,
+      answer_text_source: answerText.answer_text_source,
+      answer_links: answerText.answer_links,
       ...contextField,
       ...usageFields,
     });
@@ -2463,7 +2757,12 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     const topic = String(plan.topic ?? "");
     const text = (INTERPRETATION_NOTICES as Record<string, string>)[topic];
     if (!text) return await finishClarify("질문을 정확히 이해하지 못했습니다. 지역과 궁금한 항목을 나눠 다시 적어 주세요.");
-    return await finishAnswered({ topic, message: text, evidence: { source: "core.INTERPRETATION_NOTICES" } });
+    return await finishAnswered(
+      { topic, message: text, evidence: { source: "core.INTERPRETATION_NOTICES" } },
+      {},
+      { topic },
+      interpretationAnswerLinks(topic),
+    );
   }
 
   // ---- 공개 승인 전 항목(2026 등) 안내 ----
@@ -2557,6 +2856,20 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       questionKey: `official_${fact}`, year: referenceYear, sido: school.sido_standard, sigungu: null,
       aiLevel,
     });
+    const answerText = await finalizeAnswerText({
+      question,
+      intent,
+      templateMessage: message,
+      facts: {
+        reference_year: referenceYear,
+        school_name: school.school_name,
+        region: school.sido_standard,
+        fact_label: factMeta.label,
+        value,
+        unit: factMeta.unit,
+      },
+      links: [{ label: `${school.school_name} 학교 리포트`, href: schoolReportUrl(school.school_id) }],
+    });
     return jsonResponse(200, {
       status: "answered",
       intent,
@@ -2574,7 +2887,9 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       address: school.address ?? null,
       school_url: schoolReportUrl(school.school_id),
       evidence: { source: "beagu_school_report_official_facts(APPROVED)", reference_year: referenceYear },
-      message,
+      message: answerText.message,
+      answer_text_source: answerText.answer_text_source,
+      answer_links: answerText.answer_links,
       ...contextField,
       ...usageFields,
     });
@@ -2634,7 +2949,10 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
         metric: "percentile", year: 2025, values,
         evidence: { source: "beagu_lv1_school_sort_index.beagu_percentile_2025" },
         message,
-      }, { year: 2025 });
+      }, { year: 2025 }, {
+        year: 2025,
+        values: values.map((v) => ({ school_name: v.school_name, value: v.value })),
+      }, schoolAnswerLinks(schools));
     }
 
     const item = catalogItemByKey(plan.questionKey);
@@ -2664,7 +2982,11 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       metric: "question", year, item_id: entry.id, item_label: entry.label, values,
       evidence: { source: entry.source ?? "qa_public_school_rows", aggregation: entry.aggregation ?? null },
       message,
-    }, { questionKey: item.key, year });
+    }, { questionKey: item.key, year }, {
+      year,
+      item_label: entry.label,
+      values: values.map((v) => ({ school_name: v.school_name, value_label: v.value_label })),
+    }, schoolAnswerLinks(schools));
   }
 
   // ---- ② 두 시도 비교 (같은 문항의 분포·비율) ----
@@ -2723,7 +3045,12 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       year, item_id: entry.id, item_label: entry.label, value_label: value, sides,
       evidence: { source: entry.source ?? "qa_public_school_rows", aggregation: entry.aggregation ?? null },
       message,
-    }, { questionKey: item.key, year, sido: sidos[0] });
+    }, { questionKey: item.key, year, sido: sidos[0] }, {
+      year,
+      item_label: entry.label,
+      value_label: value,
+      sides,
+    }, regionAnswerLinks());
   }
 
   // ---- ③ 연도별 변화 (2023~2025 공개 승인 자료만) ----
@@ -2772,7 +3099,11 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
         series: { "2023": null, "2024": null, "2025": value, "2026": null },
         evidence: { source: "beagu_lv1_school_sort_index.beagu_percentile_2025" },
         message,
-      }, { year: 2025, sido: school.sido_standard });
+      }, { year: 2025, sido: school.sido_standard }, {
+        school_name: school.school_name,
+        year: 2025,
+        percentile_2025: value,
+      }, [{ label: `${school.school_name} 학교 리포트`, href: schoolReportUrl(school.school_id) }]);
     }
 
     const item = catalogItemByKey(plan.questionKey);
@@ -2851,7 +3182,13 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       year: planYear, item_id: item.key, item_label: item.label, values: series,
       evidence: { source: "qa_public_school_rows", aggregation: "mode" },
       message,
-    }, { questionKey: item.key, year: planYear, sido: school ? school.sido_standard : sido });
+    }, { questionKey: item.key, year: planYear, sido: school ? school.sido_standard : sido }, {
+      target: targetName,
+      item_label: item.label,
+      series,
+    }, school
+      ? [{ label: `${school.school_name} 학교 리포트`, href: schoolReportUrl(school.school_id) }]
+      : regionAnswerLinks());
   }
 
   // ---- ④ 복합 조건(교집합) 학교 목록 ----
@@ -2931,7 +3268,12 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
         conditions: usedConditions,
         evidence: { source: "qa_public_school_rows", conditions: usedConditions },
         message,
-      }, { sido });
+      }, { sido }, {
+        region: regionLabel,
+        matched_count: 0,
+        valid_school_count: poolSize,
+        conditions: condTexts,
+      }, regionAnswerLinks());
     }
     if (matchedList.length < 3) {
       logEvent("private");
@@ -2954,7 +3296,13 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       conditions: usedConditions,
       evidence: { source: "qa_public_school_rows", conditions: usedConditions },
       message,
-    }, { sido });
+    }, { sido }, {
+      region: regionLabel,
+      matched_count: matchedList.length,
+      valid_school_count: poolSize,
+      school_names: names,
+      conditions: condTexts,
+    }, regionAnswerLinks());
   }
 
   return await finishClarify("질문을 정확히 이해하지 못했습니다. 지역과 궁금한 항목을 나눠서 다시 적어 주세요.");
@@ -3470,14 +3818,67 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     valueLabel: query.value ?? null,
     aiLevel,
   });
+  const regionLabelText = effectiveQuery.sigungu
+    ? `${effectiveQuery.sido} ${effectiveQuery.sigungu}`
+    : effectiveQuery.sido;
+  const responseRatePercent = projected.denominator?.responseRate != null
+    ? Math.round(projected.denominator.responseRate * 1000) / 10
+    : null;
+  // 문장 생성은 답변·한도가 확정된 뒤 단계다(규칙 경로는 한도 미차감, AI 경로 차감은 위에서 끝남).
+  let answerText: AnswerTextDone = {
+    message: projected.message,
+    answer_text_source: "template",
+    answer_links: [],
+  };
+  if (projected.status === "answered") {
+    const breakdownFacts = Array.isArray(projected.breakdown)
+      ? (projected.breakdown as Array<Record<string, unknown>>).map((b) => ({
+        value: b.value,
+        count: b.count,
+        percent: b.percent,
+      }))
+      : null;
+    const sampleSchoolNames = Array.isArray(projected.schools)
+      ? (projected.schools as Array<{ schoolName?: unknown }>)
+        .map((s) => (typeof s?.schoolName === "string" ? s.schoolName : null))
+        .filter((name): name is string => Boolean(name))
+        .slice(0, 10)
+      : null;
+    answerText = await finalizeAnswerText({
+      question,
+      intent: query.intent,
+      templateMessage: projected.message,
+      facts: {
+        year,
+        region: regionLabelText,
+        item_label: yearItem.label,
+        value_label: query.value ?? top?.value ?? null,
+        numerator_schools: projected.numerator ?? top?.count ?? null,
+        denominator_schools: projected.denominator?.validSchoolCount ?? null,
+        excluded_tie_schools: projected.tieExcludedCount,
+        region_total_schools: projected.denominator?.regionTotalSchools ?? null,
+        response_rate_percent: responseRatePercent,
+        breakdown: breakdownFacts,
+        sample_school_names: sampleSchoolNames,
+      },
+      links: regionAnswerLinks(),
+    });
+  }
+  const answerMeta = projected.status === "answered"
+    ? {
+      answer_text_source: answerText.answer_text_source,
+      answer_links: answerText.answer_links,
+    }
+    : {};
   return jsonResponse(200, {
     status: projected.status,
     ...basePayload,
     ai_level: aiLevel,
+    ...answerMeta,
     result: {
       status: projected.status,
       year,
-      region: effectiveQuery.sigungu ? `${effectiveQuery.sido} ${effectiveQuery.sigungu}` : effectiveQuery.sido,
+      region: regionLabelText,
       item_label: yearItem.label,
       item_id: yearItem.id,
       // 화면 계약 유지용 필드. 숫자는 전부 core 계산값이다.
@@ -3487,12 +3888,11 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       excluded_tie_schools: projected.tieExcludedCount,
       tie_excluded_available: projected.tieExcludedCount !== null,
       region_total_schools: projected.denominator?.regionTotalSchools ?? null,
-      response_rate_percent: projected.denominator?.responseRate != null
-        ? Math.round(projected.denominator.responseRate * 1000) / 10
-        : null,
+      response_rate_percent: responseRatePercent,
       breakdown: projected.breakdown,
       schools: projected.schools,
-      message: projected.message,
+      message: answerText.message,
+      ...answerMeta,
       level: projected.level,
       ...(projected.required_level !== undefined ? { required_level: projected.required_level } : {}),
       ...(projected.level_locked ? { level_locked: projected.level_locked } : {}),

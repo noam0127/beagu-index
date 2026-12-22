@@ -23,7 +23,11 @@ for (const item of FULL_QUESTION_CATALOG) {
 const state = {
   snapshot: structuredClone(BASE_SNAPSHOT),
   aiOutputs: new Map(),
+  answerTexts: new Map(),
+  aiStatus: 200,
+  answerTextStatus: 200,
   assistantPrompts: [],
+  answerPrompts: [],
   calls: [],
   lastPrompt: null,
   sessionLevel: 1,
@@ -114,7 +118,21 @@ async function mockFetch(url, init = {}) {
       state.assistantPrompts.push(userPayload.question);
       return jsonResponse({ candidates: [{ content: { parts: [{ text: "질문을 정확히 이해하지 못했어요. 지역과 궁금한 항목을 나눠 다시 적어 주세요." }] }, finishReason: "STOP" }] });
     }
+    // 답변 문장 생성(answer text) 요청은 서버 템플릿(server_message)·검증 사실·링크 후보를 담는다.
+    // 기본은 "{}" — 게이트가 거절해 기존 템플릿 message가 그대로 나간다(기존 시험 불변).
+    if (userPayload && typeof userPayload.server_message === "string") {
+      state.answerPrompts.push(userPayload);
+      if (state.answerTextStatus !== 200) {
+        return jsonResponse({ error: { status: "UNAVAILABLE" } }, state.answerTextStatus);
+      }
+      const scriptedAnswer = state.answerTexts.get(userPayload.question);
+      const text = scriptedAnswer === undefined ? "{}" : scriptedAnswer;
+      return jsonResponse({ candidates: [{ content: { parts: [{ text }] }, finishReason: "STOP" }] });
+    }
     state.lastPrompt = { system: body.systemInstruction?.parts?.[0]?.text ?? "", user: userPayload };
+    if (state.aiStatus !== 200) {
+      return jsonResponse({ error: { status: "UNAVAILABLE" } }, state.aiStatus);
+    }
     const out = state.aiOutputs.get(userPayload.question);
     const text = out === undefined ? "{}" : (typeof out === "string" ? out : JSON.stringify(out));
     return jsonResponse({ candidates: [{ content: { parts: [{ text }] }, finishReason: "STOP" }] });
@@ -251,7 +269,11 @@ export async function initEdgeHarness() {
 export function resetEdgeHarness() {
   state.snapshot = structuredClone(BASE_SNAPSHOT);
   state.aiOutputs.clear();
+  state.answerTexts.clear();
+  state.aiStatus = 200;
+  state.answerTextStatus = 200;
   state.assistantPrompts = [];
+  state.answerPrompts = [];
   state.calls = [];
   state.lastPrompt = null;
   state.sessionLevel = 1;
@@ -265,8 +287,21 @@ export function resetEdgeHarness() {
 export function setAiOutput(question, output) {
   state.aiOutputs.set(question, output);
 }
+// 답변 문장 생성(answer text) 모의 출력. 질문별로 지정하며, 없으면 "{}"를 돌려준다(게이트 거절 → 템플릿).
+export function setAnswerText(question, text) {
+  state.answerTexts.set(question, text);
+}
+// 답변 문장 생성 요청만 실패시키는 제공자 장애 상태 코드(예: 503).
+export function setAnswerTextStatus(status) {
+  state.answerTextStatus = status;
+}
+// 질문 해석(plan) 요청을 실패시키는 제공자 장애 상태 코드(예: 503).
+export function setAiStatus(status) {
+  state.aiStatus = status;
+}
 export function getPrompt() { return state.lastPrompt; }
 export function getAssistantPrompts() { return state.assistantPrompts.slice(); }
+export function getAnswerPrompts() { return state.answerPrompts.slice(); }
 export function getCalls() { return state.calls.slice(); }
 export function getUsage() { return { ...state.usage }; }
 export function setUsage(used, limit = 5) { state.usage = { used, limit }; }
