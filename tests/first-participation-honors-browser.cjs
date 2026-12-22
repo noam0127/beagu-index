@@ -23,13 +23,13 @@ const targets = [
   { id: '7331195', name: '인천부현초등학교', year: 2026, rings: 2, tone: 'gold' }
 ];
 const nonTargets = [{ id: '7832044', name: '강동초등학교' }, { id: '7001000', name: '일반검증초등학교' }];
-const sources = Object.fromEntries(['index.html', 'search.html', 'search-lv1.html', 'school-report.html'].map(file => [file, read(file)]));
+const sources = Object.fromEntries(['home.html', 'search.html', 'search-lv1.html', 'school-report.html'].map(file => [file, read(file)]));
 for (const [file, html] of Object.entries(sources)) {
   assert.equal(html.split(featureJS).length, 2, file + ': feature script linked once');
   assert.equal(html.split(featureCSS).length, 2, file + ': feature stylesheet linked once');
   assert.ok(html.indexOf(featureJS) < html.indexOf(cardJS), file + ': feature ready before shared card renderer');
 }
-assert.ok(sources['index.html'].indexOf(featureJS) < sources['index.html'].indexOf(compactJS), 'honor module is ready before the latest home compact renderer');
+assert.ok(sources['home.html'].indexOf(featureJS) < sources['home.html'].indexOf(compactJS), 'honor module is ready before the latest home compact renderer');
 assert.doesNotMatch(read(featureJS), /\b\d{1,2}:\d{2}:\d{2}\b/, 'public honor module contains no original response timestamps');
 assert.doesNotMatch(read(featureJS), /\b(?:requestAnimationFrame|setInterval)\s*\(/, 'metallic shimmer does not run a JavaScript animation loop');
 const report = sources['school-report.html'];
@@ -46,7 +46,7 @@ const pageStyles = html => (html.match(/<style\b[^>]*>[\s\S]*?<\/style>|<link\b[
 const bodyClass = html => html.match(/<body\b[^>]*class="([^"]*)"/)?.[1] || '';
 function fixtureHTML(kind) {
   const home = kind === 'feed' || kind === 'compact';
-  const source = sources[home ? 'index.html' : kind === 'report' ? 'school-report.html' : 'search.html'];
+  const source = sources[home ? 'home.html' : kind === 'report' ? 'school-report.html' : 'search.html'];
   const content = kind === 'report' ? '<div id="mainContent">' + hero + '</div>'
     : home ? '<section id="beaguUnifiedDiscovery"><div id="beaguUnifiedCards" class="region-feed-grid"></div></section>'
       : '<div id="results" class="results"></div>';

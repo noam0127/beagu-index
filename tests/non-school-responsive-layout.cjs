@@ -4,11 +4,11 @@ const assert = require('node:assert/strict');
 module.exports = async function checkNonSchoolLayout(browser, origin) {
   const games = ['teacher-volleyball.html', 'teacher-volleyball-duel.html', 'teacher-run.html', 'teacher-run-4-preview.html'];
   const gameMenuDestinations = [
-    'school-qa.html', 'index.html', 'recent-schools.html', 'statistics.html', 'games.html', 'challenge.html', 'survey.html',
+    'index.html', 'home.html', 'recent-schools.html', 'statistics.html', 'games.html', 'challenge.html', 'survey.html',
     'https://www.youtube.com/@CaribeManatee/community'
   ];
   const reading = ['about.html', 'ai-guide.html', 'culture-reports.html', 'democratic-culture.html', 'faq.html', 'methodology.html', 'release-policy.html', 'research.html', 'school-culture.html', 'teacher-transfer.html', 'work-environment.html'];
-  const browse = ['index.html', 'search.html', 'search-lv1.html', 'statistics.html', 'survey.html', 'challenge.html', 'games.html', 'arcade-history.html', 'levels.html', 'honor-hall.html', 'school-mbti.html'];
+  const browse = ['home.html', 'search.html', 'search-lv1.html', 'statistics.html', 'survey.html', 'challenge.html', 'games.html', 'arcade-history.html', 'levels.html', 'honor-hall.html', 'school-mbti.html'];
   const admin = ['admin.html', 'admin-enroll.html', 'admin-updates.html'];
   const retired = ['postit.html', 'teacher-class-diary.html', 'teacher-class-diary-play.html', 'teacher-class-diary-entry.html'];
   const routes = [...reading, ...browse, ...admin, ...games, ...retired];
@@ -29,7 +29,7 @@ module.exports = async function checkNonSchoolLayout(browser, origin) {
             content: document.documentElement.scrollWidth,
             stylesheet: [...document.styleSheets].some(s => s.href?.endsWith('/beagu-page-layout-v1.css') && s.cssRules.length > 0)
           }));
-          if (file !== 'index.html') assert.ok(metrics.stylesheet, label + ' loads the shared layout');
+          if (file !== 'home.html') assert.ok(metrics.stylesheet, label + ' loads the shared layout');
           if (metrics.content > metrics.width + 1) {
             const elements = await page.locator('body *').evaluateAll(nodes => nodes
               .filter(node => node.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
