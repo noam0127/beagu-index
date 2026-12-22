@@ -47,6 +47,13 @@
     data.message, total_schools 배지, clickable sample_schools[] 목록(학교명·
     교육지원청·주소, school_url 링크)과 links.school_report / links.home 칩을
     렌더링한다. 이미 공개된 학교 명부라 전 레벨에 열린다.
+  - 새 AI 의도 응답 렌더링(v2.01.27 후보): Edge가 구조화 의도 6종(compare·
+    region_compare·trend·composite_search·interpretation·publication_pending)을
+    돌려줄 때 result 없는 status answered·private 응답도 서버 message를 그대로
+    보여 주고, compare·region_compare는 학교·시도별 값 표, trend는 연도별 값
+    목록, composite_search는 matched_schools 목록(있으면 school_url 링크)을
+    textContent로만 덧붙인다. 응답의 plan_context는 같은 대화의 다음 질문
+    context로 돌려보내 익명 이용자도 후속 질문 문맥을 잇는다.
   - 전 채팅 보기(v2.01.18 후보): Supabase Auth 로그인 토큰(getAccessToken)이
     있을 때만 상단바 왼쪽 기록(☰) 버튼이 보인다. 이 버튼은 전 채팅 패널을
     열어 list_threads · get_thread · delete_thread를 QA_ENDPOINT에
@@ -294,6 +301,21 @@
     word-break: keep-all; overflow-wrap: anywhere;
   }
   .region-school-note { margin: 2px 2px 0; font-size: 11.5px; color: var(--soft); line-height: 1.5; }
+  /* 비교·지역비교·연도별 변화 요약 목록 (새 AI 의도 응답) */
+  .answer-rows {
+    list-style: none; margin: 10px 0 0; padding: 0;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .answer-row {
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 9px 12px; border-radius: 13px;
+    border: 1px solid rgba(15, 23, 42, .08);
+    background: rgba(255, 255, 255, .88);
+    font-size: 14px; line-height: 1.5;
+  }
+  .answer-row-key { font-size: 12.5px; font-weight: 700; color: var(--muted); letter-spacing: -.01em; }
+  .answer-row-val { font-weight: 700; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+  .answer-row-val.muted { color: var(--muted); font-weight: 600; }
   .clarify-options { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .clarify-options button {
     border: 1px solid rgba(37, 99, 235, .24); background: #fff; color: var(--blue);
@@ -804,6 +826,7 @@ let currentThreadId = null;   // 로그인 회원 대화 이어쓰기용 스레�
 let loggedIn = false;         // Supabase Auth 토큰 보유 여부(전 채팅 패널 표시)
 let limitReached = false;     // 오늘 질문 한도 소진 여부
 let threadsCache = [];        // list_threads 결과
+let lastPlanContext = null;   // 직전 응답의 plan_context — 같은 대화의 후속 질문 context로만 돌려준다
 
 /* ------------------------------------------------------------------ *
  * AI 수준 선택 — 입력창 왼쪽의 ChatGPT식 게이지(시계 모양) 버튼.
@@ -1118,7 +1141,7 @@ function renderResult(result) {
 
 function renderClarify(data) {
   const el = addMessage("bot",
-    data.clarify_question ||
+    data.clarify_question || data.message ||
     "질문을 조금 더 구체적으로 적어 주세요. 지역·연도·궁금한 항목을 함께 넣어 주시면 좋습니다.");
   if (Array.isArray(data.clarify_options) && data.clarify_options.length > 0) {
     const wrap = document.createElement("div");
@@ -1206,6 +1229,165 @@ function appendLinkChips(el, links) {
   el.appendChild(wrap);
 }
 
+/*
+ * 새 AI 구조화 의도(compare · region_compare · trend · composite_search ·
+ * interpretation) 응답 렌더링. 서버가 돌려준 message와 구조화 필드만
+ * textContent로 그리며, 숫자·라벨을 화면에서 계산하거나 만들어 내지 않는다.
+ */
+function appendAnswerRows(el, rows) {
+  if (!rows || !rows.length) return;
+  const list = document.createElement("ul");
+  list.className = "answer-rows";
+  for (const row of rows) {
+    const li = document.createElement("li");
+    li.className = "answer-row";
+    const key = document.createElement("span");
+    key.className = "answer-row-key";
+    key.textContent = row.key;
+    const val = document.createElement("span");
+    val.className = "answer-row-val" + (row.muted ? " muted" : "");
+    val.textContent = row.value;
+    li.append(key, val);
+    list.appendChild(li);
+  }
+  el.appendChild(list);
+}
+
+// interpretation — 지표 해석·자료 없음·서비스 범위 안내(서버 고정 문구, 수치 없음).
+function renderInterpretation(data) {
+  addMessage("bot", data.message || "안내를 찾았어요.");
+}
+
+// compare — 두 학교의 공개 백분위(percentile) 또는 문항 대표값(question) 비교.
+function renderCompare(data) {
+  const el = addMessage("bot", data.message || "두 학교를 비교했어요.");
+  const values = Array.isArray(data.values) ? data.values : [];
+  const rows = [];
+  for (const item of values) {
+    if (!item || typeof item !== "object") continue;
+    const name = typeof item.school_name === "string" && item.school_name.trim()
+      ? item.school_name.trim() : "학교";
+    let value = "자료 없음";
+    let muted = true;
+    if (data.metric === "percentile") {
+      if (typeof item.value === "number" && Number.isFinite(item.value)) {
+        value = `백분위 ${item.value}`;
+        muted = false;
+      }
+    } else if (typeof item.value_label === "string" && item.value_label.trim()) {
+      value = `「${item.value_label}」`;
+      muted = false;
+    }
+    rows.push({ key: name, value, muted });
+  }
+  appendAnswerRows(el, rows);
+}
+
+// region_compare — 두 시도의 같은 문항 분포·비율 비교(sides[]).
+function renderRegionCompare(data) {
+  const el = addMessage("bot", data.message || "두 지역을 비교했어요.");
+  const sides = Array.isArray(data.sides) ? data.sides : [];
+  const rows = [];
+  for (const side of sides) {
+    if (!side || typeof side !== "object") continue;
+    const name = typeof side.sido === "string" && side.sido.trim() ? side.sido.trim() : "지역";
+    if (side.status === "answered") {
+      const parts = [];
+      if (typeof side.value_label === "string" && side.value_label) parts.push(`「${side.value_label}」`);
+      if (typeof side.denominator === "number" && typeof side.numerator === "number") {
+        let line = `유효 응답 ${side.denominator}개교 중 ${side.numerator}개교`;
+        if (typeof side.percent === "number") line += `(${side.percent}%)`;
+        parts.push(line);
+      }
+      if (typeof side.region_total === "number") parts.push(`지역 전체 ${side.region_total}개교`);
+      rows.push({ key: name, value: parts.join(" · ") || "자료 없음", muted: parts.length === 0 });
+    } else {
+      rows.push({
+        key: name,
+        value: typeof side.message === "string" && side.message
+          ? side.message : "자료를 공개할 수 없습니다.",
+        muted: true,
+      });
+    }
+  }
+  appendAnswerRows(el, rows);
+}
+
+// trend — 연도별 공개 승인 대표값. 문항은 values[], 백분위는 series{연도: 값}.
+function renderTrend(data) {
+  const el = addMessage("bot", data.message || "연도별 변화입니다.");
+  const rows = [];
+  const series = data.series && typeof data.series === "object" && !Array.isArray(data.series)
+    ? data.series : null;
+  if (data.metric === "percentile" || (series && !Array.isArray(data.values))) {
+    if (series) {
+      for (const year of Object.keys(series).sort()) {
+        const v = series[year];
+        if (typeof v === "number" && Number.isFinite(v)) {
+          rows.push({ key: `${year}년 백분위`, value: `${v}` });
+        } else {
+          rows.push({ key: `${year}년 백분위`, value: "공개 자료 없음", muted: true });
+        }
+      }
+    }
+  } else if (Array.isArray(data.values)) {
+    for (const point of data.values) {
+      if (!point || typeof point !== "object" || typeof point.year !== "number") continue;
+      const key = `${point.year}년`;
+      if (point.status === "answered") {
+        let value = typeof point.value_label === "string" && point.value_label
+          ? `「${point.value_label}」` : "「자료 없음」";
+        if (typeof point.percent === "number" && typeof point.numerator === "number" &&
+            typeof point.denominator === "number") {
+          value += ` (${point.numerator}/${point.denominator}개교, ${point.percent}%)`;
+        }
+        rows.push({ key, value });
+      } else if (point.status === "unpublished") {
+        rows.push({ key, value: "공개 승인 전", muted: true });
+      } else if (point.status === "not_surveyed") {
+        rows.push({ key, value: "문항 없음", muted: true });
+      } else if (point.status === "private") {
+        rows.push({ key, value: "소표본 비공개", muted: true });
+      } else {
+        rows.push({ key, value: "자료 없음", muted: true });
+      }
+    }
+  }
+  appendAnswerRows(el, rows);
+}
+
+// composite_search — 조건을 모두 만족하는 공개 승인 학교 목록(matched_schools[]).
+function renderCompositeSearch(data) {
+  const el = addMessage("bot", data.message || "조건에 맞는 학교를 찾았어요.");
+  const schools = Array.isArray(data.matched_schools) ? data.matched_schools : [];
+  if (!schools.length) return;
+  const list = document.createElement("ul");
+  list.className = "region-school-list";
+  for (const school of schools) {
+    if (!school || typeof school.school_name !== "string" || !school.school_name.trim()) continue;
+    const li = document.createElement("li");
+    const href = safeInternalHref(school.school_url);
+    const item = document.createElement(href ? "a" : "div");
+    item.className = "region-school-item";
+    if (href) item.href = href;
+    const nameRow = document.createElement("span");
+    nameRow.className = "region-school-name";
+    const name = document.createElement("span");
+    name.textContent = school.school_name.trim();
+    nameRow.appendChild(name);
+    if (href) {
+      const go = document.createElement("span");
+      go.className = "region-school-go";
+      go.textContent = "학교 상세 →";
+      nameRow.appendChild(go);
+    }
+    item.appendChild(nameRow);
+    li.appendChild(item);
+    list.appendChild(li);
+  }
+  if (list.children.length) el.appendChild(list);
+}
+
 function renderRegionSchools(data) {
   const total = typeof data.total_schools === "number" && Number.isFinite(data.total_schools)
     ? data.total_schools : 0;
@@ -1278,10 +1460,19 @@ function renderRegionSchools(data) {
  * 서버 응답 렌더링 — 방금 받은 응답과 저장된 지난 대화의 payload가 같은
  * 함수를 쓴다. 모든 텍스트는 textContent로만 넣는다.
  * ------------------------------------------------------------------ */
+// 직전 응답의 plan_context(후속 질문 문맥) — 익명 이용자도 같은 대화에서
+// 「그럼 작년에는?」 같은 후속 질문을 이어 갈 수 있게 다음 ask에 context로 돌려준다.
+// 서버가 화이트리스트로 다시 검증하므로 권한·수치에는 쓰이지 않는다.
+function rememberPlanContext(data) {
+  lastPlanContext = data && data.plan_context && typeof data.plan_context === "object" &&
+      !Array.isArray(data.plan_context)
+    ? data.plan_context : null;
+}
+
 function renderAssistantPayload(data) {
   if (!data || typeof data !== "object") return;
   if (data.status === "level_locked" && !data.result) {
-    // 개별 학교 문항(school_item)은 Lv.1 이상만 — 서버가 닫은 문구만 보여 준다.
+    // 개별 학교 문항(school_item)·비교·추세·복합조건은 Lv.1 이상만 — 서버가 닫은 문구만 보여 준다.
     addMessage("bot", data.message ||
       "개별 학교의 상세 조사 결과는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
   } else if (data.status === "level_required") {
@@ -1295,16 +1486,33 @@ function renderAssistantPayload(data) {
     renderSchoolInfo(data);
   } else if (data.status === "answered" && data.intent === "school_item") {
     renderSchoolItem(data);
-  } else if (data.status === "answered" || data.status === "tie_hold" ||
-      data.status === "private" || data.status === "level_locked") {
+  } else if (data.status === "answered" && data.intent === "interpretation") {
+    renderInterpretation(data);
+  } else if (data.status === "answered" && data.intent === "compare") {
+    renderCompare(data);
+  } else if (data.status === "answered" && data.intent === "region_compare") {
+    renderRegionCompare(data);
+  } else if (data.status === "answered" && data.intent === "trend") {
+    renderTrend(data);
+  } else if (data.status === "answered" && data.intent === "composite_search") {
+    renderCompositeSearch(data);
+  } else if (data.result && (data.status === "answered" || data.status === "tie_hold" ||
+      data.status === "private" || data.status === "level_locked")) {
+    // 기존 비율·목록 응답(result 있음)은 그대로 renderResult가 그린다.
     renderResult(data.result);
   } else if (data.status === "service_answer") {
     renderServiceAnswer(data);
   } else if (data.status === "clarify") {
     renderClarify(data);
+  } else if (typeof data.message === "string" && data.message) {
+    // result 없이 message만 오는 응답(새 AI 의도·소표본 private 포함)은
+    // 서버 문구를 그대로 보여 준다(엉뚱한 소표본 폴백 문구로 떨어지지 않게).
+    addMessage("bot", data.message);
+  } else if (data.status === "tie_hold" || data.status === "private" ||
+      data.status === "level_locked") {
+    addMessage("bot", "대상 학교가 적어 답변을 공개할 수 없습니다.");
   } else {
-    addMessage("bot",
-      data.message || "지금은 답변할 수 없습니다. 잠시 후 다시 시도해 주세요.");
+    addMessage("bot", "지금은 답변할 수 없습니다. 잠시 후 다시 시도해 주세요.");
   }
 }
 
@@ -1430,6 +1638,7 @@ async function refreshThreads(showError) {
 function clearConversation() {
   messagesEl.textContent = "";
   chatView.classList.remove("has-messages");
+  lastPlanContext = null;
 }
 
 function scrollStreamToEnd() {
@@ -1554,6 +1763,7 @@ async function submitQuestion(rawText) {
 
   try {
     const askPayload = { action: "ask", question, ai_level: selectedAiLevel };
+    if (lastPlanContext) askPayload.context = lastPlanContext;
     if (currentThreadId) askPayload.thread_id = currentThreadId;
     const { status, data } = await callQa(askPayload);
     pending.remove();
@@ -1592,6 +1802,7 @@ async function submitQuestion(rawText) {
       return;
     }
 
+    rememberPlanContext(data);
     renderRemaining(data);
     renderAssistantPayload(data);
     if (typeof data.remaining === "number" && data.remaining <= 0) {

@@ -7173,6 +7173,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 319,
+      "version": "v2.01.27",
+      "name": "헤아리는 코트",
+      "scope": "헤아리는 코트 · 학교정보 Q&A(school-qa.html)가 새 AI 구조화 의도 응답(비교·지역비교·연도별 변화·복합조건·해석)을 제대로 그립니다. 결과 없는 answered·private 응답에서 엉뚱한 소표본 폴백 문구가 보이던 문제를 고치고, 서버 message와 학교·시도별 값 행·연도별 값 목록·조건에 맞는 학교 목록을 보여 주며, 응답의 plan_context를 다음 질문 문맥으로 이어 줍니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "school-qa-intent-rendering",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/qaschool-render-v20127-20261222",
+      "baseline_sha": "08e72de8200ab5bced1e0f8da70e3c911769e17d",
+      "dependencies": [
+        "v2.01.26"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
