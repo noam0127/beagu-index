@@ -66,6 +66,12 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // The personal sign-in revision changes only this existing deferred loader.
+ const revised='<script defer src="js/beagu-participation-auth-v2.js?v=qa-personal-20261222"></script>';
+ if(path.endsWith('.html')&&path!=='school-qa.html'&&html.includes(revised)){
+  assert.equal(html.split('js/beagu-participation-auth-v2.js?').length,2,path+' unique participation dialog');
+  html=html.replace(revised,revised.replace('qa-personal-20261222','member20261216login'));
+ }
  if(['index.html','search.html','search-lv1.html','school-report.html'].includes(path)){
   const tag=['<script src="js/beagu-school-subscription-v1.js?v=subscriptions-20261216-r1"></script>\n','<script src="js/beagu-school-subscription-v1.js?v=20261216-home-fixes-r1"></script>\n','<script src="js/beagu-school-subscription-v1.js?v=20261216-subscription-signal-r1"></script>\n','<script src="js/beagu-school-subscription-v1.js?v=20261220-impact-r1"></script>\n'].find(x=>html.includes(x));
   assert.ok(tag,path+' reviewed subscription loader');

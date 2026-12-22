@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.01.29",
-  "name": "한눈에 읽는 코트",
-  "summary": "한눈에 읽는 코트 · 학교 상세의 문항별 비교 첫 열을 우리학교로 간결하게 표시하고 기존 문항 도움말을 유지했습니다.",
-  "branch": "dev/our-school-v20129-20261222",
+  "version": "v2.01.31",
+  "name": "내 대화를 지키는 코트",
+  "summary": "내 대화를 지키는 코트 · 공통 참여코드로 AI 채팅을 이용하면 질문과 답변이 저장되지 않고 이전 대화는 잠깁니다. 개인참여코드를 입력하거나 저장한 회원증 PNG를 선택해 인증하면 같은 레벨에서도 개인 회원으로 전환됩니다. 계정이 바뀌면 이전 대화와 입력 중인 내용을 화면에서 지웁니다.",
+  "branch": "dev/qa-personal-history-v20131-20261222",
   "baseline": {
-    "version": "v2.01.28",
-    "sha": "034f0637a6344f997e5e674b1ff84eaace7a7c4e"
+    "version": "v2.01.29",
+    "sha": "1e1b06e4e7f6c561aaa8da1e517ad861cb196137"
   },
-  "scope_type": "school-report-heading",
+  "scope_type": "personal-login-qa-history",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

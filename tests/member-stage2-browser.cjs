@@ -41,6 +41,33 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
    assert.equal(identities.at(-1).memberId,null);assert.ok(await pages[2].locator('#lv0MemberCard').isHidden());await pages[2].locator('#beaguParticipationLogout').click();
    await login(pages[2],'K7M9Q2X4T8',1);const first=identities.at(-1);assert.equal(first.kind,'personal');await logout(pages[2]);
    await login(pages[2],'K7M9Q2X4T8',1);assert.equal(identities.at(-1).memberId,first.memberId);await logout(pages[2]);
+   // Both routes must replace a live shared Lv.1 session with the same personal identity.
+   const page=pages[2];
+   const waitKind=authKind=>page.waitForFunction(kind=>document.getElementById('beaguLevelState').dataset.authKind===kind&&
+    document.getElementById('beaguParticipationOverlay').hidden,authKind);
+   for(const useCard of [false,true]){
+    await login(page,'SharedLv1Fixture',1);await waitKind('shared');
+    await page.locator('#beaguLevelState').click();
+    await page.locator('#beaguParticipationCode').waitFor({state:'visible'});
+    if(useCard){
+     assert.ok(await page.locator('#beaguParticipationCardButton').isVisible());
+     const before=fixture.requests.filter(r=>r.action==='login').length;
+     const png=await page.evaluate(async()=>{
+      const image=await window.BeaguMemberCardImage({level:1,code:'K7M9Q2X4T8',medals:['test']});
+      return Array.from(new Uint8Array(await image.arrayBuffer()));
+     });
+     await page.locator('#beaguParticipationCardUpload').setInputFiles({name:'member.png',mimeType:'image/png',buffer:Buffer.from(png)});
+     await page.waitForFunction(()=>document.getElementById('beaguParticipationCode').value==='K7M9Q2X4T8',null,{timeout:8000});
+     assert.equal(await page.locator('#beaguParticipationCode').getAttribute('type'),'password');
+     assert.equal(fixture.requests.filter(r=>r.action==='login').length,before,'PNG selection never logs in automatically');
+    }else await page.locator('#beaguParticipationCode').fill('K7M9Q2X4T8');
+    await page.locator('#beaguParticipationSubmit').click();await waitKind('personal');
+    assert.equal(identities.at(-1).memberId,first.memberId);
+    await page.reload();await waitKind('personal');
+    assert.equal(await page.locator('#beaguLevelState').textContent(),'Lv.1');
+    await logout(page);
+   }
+   console.log('PASS personal login '+width+' shared to personal, code and member PNG, reload');
    await login(pages[2],'BG26-ABCDEF-GHJKLM',2);assert.equal(identities.at(-1).level,2);assert.ok(await pages[2].locator('#challengeProtected').isVisible());await logout(pages[2]);
    await login(pages[2],'ZZZZZZZZZ3',3);assert.ok(await pages[2].locator('#challengeProtected').isHidden(),'fixture Lv3 cannot activate existing protected services');await logout(pages[2]);
    assert.ok(await pages[0].locator('#memberEnrollment').evaluate(e=>e.scrollWidth<=e.clientWidth+2&&e.getBoundingClientRect().right<=innerWidth+1));

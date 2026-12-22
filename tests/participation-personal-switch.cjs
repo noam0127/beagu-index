@@ -1,0 +1,261 @@
+'use strict';
+// node --test tests/participation-personal-switch.cjs
+// Isolated UI + real badge listeners. No network access, real codes, or image files.
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {readFileSync, existsSync} = require('node:fs');
+const {join} = require('node:path');
+const vm = require('node:vm');
+const source = file => new vm.Script(readFileSync(join(__dirname,'../js',file),'utf8'),{filename:file});
+const badgeScript = source('beagu-level-state-v1.js');
+const authScript = source('beagu-participation-auth-v2.js');
+const key = 'beagu-level-session-v1', memberKey = 'beagu-member-login-session-v2';
+const shared = 'a'.repeat(64), issued = 'b'.repeat(64);
+const personal = {level:1, accountLevel:1, provisional:false, authKind:'personal', memberId:'00000000-0000-4000-8000-000000000001'};
+const fixtureCode = 'K7M9Q2X4T8';
+const settle = () => new Promise(resolve=>setImmediate(resolve));
+function storage(){
+  const data = new Map();
+  return {getItem:k=>data.get(k)??null, setItem:(k,v)=>data.set(k,String(v)), removeItem:k=>data.delete(k),
+    values:()=>Array.from(data.values())};
+}
+function element(){
+  const handlers = {}, attrs = {}, classes = new Set();
+  return {value:'', textContent:'', hidden:false, disabled:false, style:{}, dataset:{},
+    classList:{add:k=>classes.add(k), remove:k=>classes.delete(k), contains:k=>classes.has(k),
+      toggle:(k,v)=>v?classes.add(k):classes.delete(k)},
+    addEventListener:(k,fn)=>(handlers[k]??=[]).push(fn),
+    dispatchEvent:e=>Promise.all((handlers[e.type]||[]).map(fn=>fn(e))),
+    setAttribute:(k,v)=>attrs[k]=String(v), getAttribute:k=>attrs[k]??null, removeAttribute:k=>delete attrs[k],
+    focus(){}, append(){}, before(){}, replaceChildren(){}, closest:()=>null, matches:()=>false,
+    querySelector:()=>null, querySelectorAll:()=>[]};
+}
+async function openPage({oldLevel=1, next=personal, local=storage(), session=storage(), reload=false,
+                         verifyStatus=200, loginStatus=200, beforeVerify, canvas}={}){
+  const requests=[], grants=[], nodes=new Map(), badge=element(), body=element(), win=element();
+  if(!reload)local.setItem(key,shared);
+  win.self=win.top=win;
+  win.location={reload(){win.reloaded=true;},href:'https://test.invalid/'};
+  const node=id=>nodes.get('#beaguParticipation'+id);
+  body.append=modal=>nodes.set('#'+modal.id,modal);
+  const document={...element(),body,documentElement:element(),
+    getElementById:id=>id==='beaguLevelState'?badge:nodes.get('#'+id)||null,
+    createElement:tag=>{
+      if(tag==='canvas'&&canvas)return canvas.createCanvas(1,1);
+      const el=element();
+      Object.defineProperty(el,'innerHTML',{set(html){
+        for(const [,id] of html.matchAll(/id="([^"]+)"/g))nodes.set('#'+id,element());
+        for(const k of ['[data-beagu-close]','[role="dialog"]'])nodes.set(k,element());
+      }});
+      el.querySelector=k=>nodes.get(k)||null;
+      return el;
+    }
+  };
+  win.addEventListener('beagu:participation-authenticated',e=>grants.push(e.detail));
+  win.fetch=async (url,{body,headers})=>{
+    const {action}=JSON.parse(body),token=headers['X-Beagu-Session'];
+    requests.push({action,token,url,body});
+    if(action==='login')return Response.json({...personal,token:issued},{status:loginStatus});
+    if(action==='logout')return Response.json({ok:true});
+    if(action!=='verify')throw Error('unexpected operation');
+    if(beforeVerify)await beforeVerify(token);
+    if(token===shared)return Response.json({level:oldLevel,authKind:'shared',memberId:null,provisional:false});
+    return Response.json(next,{status:verifyStatus});
+  };
+  if(canvas)win.createImageBitmap=async file=>canvas.loadImage(Buffer.from(await file.arrayBuffer()));
+  const context=vm.createContext({window:win,document,localStorage:local,sessionStorage:session,
+    location:win.location,fetch:win.fetch,createImageBitmap:win.createImageBitmap,AbortController,
+    setTimeout,clearTimeout,Event,CustomEvent,URL,Blob,File});
+  badgeScript.runInContext(context);
+  authScript.runInContext(context);
+  await settle();
+  const show=async detail=>{
+    if(detail)await win.dispatchEvent(new CustomEvent('beagu:participation-open',{detail}));
+    else await badge.dispatchEvent(new Event('click'));
+    await settle();
+    assert.equal(node('Overlay').hidden,false);
+  };
+  const submit=async (code=fixtureCode)=>{
+    assert.equal(node('Form').hidden,false,'The user must be able to enter a code');
+    node('Code').value=code;
+    await node('Form').dispatchEvent(new Event('submit'));
+    await settle();
+  };
+  const upload=async file=>{
+    const input=node('CardUpload');
+    assert.ok(input,'The upload input is part of the real dialog');
+    input.files=[file];
+    await input.dispatchEvent({type:'change',target:input,currentTarget:input});
+    await settle();
+  };
+  return {local,session,node,win,badge,requests,grants,show,submit,upload,document};
+}
+async function assertSwitched(page,next,code=fixtureCode){
+  const {local,session,requests,node,grants,badge}=page;
+  assert.equal(local.getItem(next.level===0?memberKey:key),issued);
+  assert.equal(local.getItem(next.level===0?key:memberKey),null);
+  assert.equal(node('Overlay').hidden,true);
+  assert.equal(node('Code').value,'');
+  assert.equal(badge.dataset.authKind,'personal');
+  assert.equal(badge.textContent,'Lv.'+next.accountLevel);
+  assert.equal(grants.length,1);
+  assert.equal(grants[0].token,issued);
+  assert.equal(requests.filter(r=>r.action==='login').length,1);
+  assert.deepEqual(requests.filter(r=>r.action==='logout').map(r=>r.token),[shared]);
+  const verified=requests.findIndex(r=>r.action==='verify'&&r.token===issued);
+  assert.ok(verified>=0&&verified<requests.findIndex(r=>r.action==='logout'));
+  assert.ok(![...local.values(),...session.values()].some(v=>v.includes(code)));
+  assert.ok(requests.every(r=>!r.url.includes(code)&&!r.url.includes(issued)&&!r.body.includes('data:image')));
+  const fresh=await openPage({reload:true,local,session,next});
+  await fresh.show();
+  assert.match(fresh.node('Tier').textContent,/개인/);
+  assert.doesNotMatch(fresh.node('Tier').textContent,/공통/);
+  assert.equal(fresh.badge.dataset.authKind,'personal');
+  assert.ok(fresh.requests.length>0&&fresh.requests.every(r=>r.action==='verify'&&r.token===issued));
+}
+for(const [oldLevel,level] of [[1,1],[1,0],[1,2],[2,2],[2,1]]){
+  test('공통 Lv.'+oldLevel+' → 개인 Lv.'+level+' 전환 후 새로고침 및 인증 재검사',async()=>{
+    const next={...personal,level,accountLevel:level};
+    const page=await openPage({oldLevel,next});
+    await page.show();
+    assert.match(page.node('Tier').textContent,/공통/);
+    await page.submit();
+    await assertSwitched(page,next);
+    if(level<oldLevel){
+      assert.equal(page.win.reloaded,true);
+      assert.equal(page.document.documentElement.style.visibility,'hidden');
+    }
+  });
+}
+for(const [label,options] of [
+  ['로그인 거부',{loginStatus:401}],['발급된 세션 검증 실패',{verifyStatus:403}],
+  ['개인 회원 식별값 누락',{next:{...personal,memberId:null}}],
+  ['공통코드 재입력',{next:{...personal,authKind:'shared',memberId:null}}],
+  ['승급 전용 화면에서 조건 미충족',{targetLevel:2}]
+]){
+  test(label+' 시 기존 세션과 권한을 유지',async()=>{
+    const page=await openPage(options);
+    await page.show(options.targetLevel?{targetLevel:2}:undefined);
+    await page.submit();
+    assert.equal(page.local.getItem(key),shared);
+    assert.equal(page.local.getItem(memberKey),null);
+    assert.equal(page.grants.length,0);
+    assert.equal(page.node('Overlay').hidden,false);
+    assert.ok(page.node('Message').textContent);
+    assert.deepEqual(page.requests.filter(r=>r.action==='logout').map(r=>r.token),options.loginStatus?[]:[issued]);
+  });
+}
+test('전환 도중 다른 탭에서 로그아웃하면 늦은 인증 결과 폐기',async()=>{
+  let release;
+  const page=await openPage({beforeVerify:token=>token===issued?new Promise(done=>{release=done}):undefined});
+  await page.show();
+  const pending=page.submit();
+  await settle();
+  assert.ok(release);
+  page.local.removeItem(key);
+  await page.win.dispatchEvent({type:'storage',storageArea:page.local,key,oldValue:shared,newValue:null});
+  release();
+  await pending;
+  assert.equal(page.local.getItem(key),null);
+  assert.equal(page.grants.length,0);
+  assert.ok(page.requests.some(r=>r.action==='logout'&&r.token===issued));
+});
+test('늦게 도착한 공통 세션 재검증이 개인 계정을 덮어쓰지 않음',async()=>{
+  let release,delay=false;
+  const page=await openPage({beforeVerify:token=>token===shared&&delay?new Promise(done=>{release=done}):undefined});
+  delay=true;
+  await page.show();
+  assert.ok(release);
+  try{await page.submit();}finally{release();}
+  await settle();
+  await assertSwitched(page,personal);
+});
+test('잘못된 회원증은 서버로 전송하지 않으며 직접 입력은 계속 가능',async()=>{
+  const page=await openPage();
+  await page.show();
+  const count=page.requests.length;
+  await page.upload(new File(['invalid content'],'card.png',{type:'image/png'}));
+  assert.equal(page.requests.length,count);
+  assert.equal(page.node('Code').value,'');
+  assert.ok(page.node('Message').textContent);
+  assert.equal(page.local.getItem(key),shared);
+  await page.submit();
+  await assertSwitched(page,personal);
+});
+
+// Optional local PNG round trip. Use the shipped card generator with synthetic data.
+let canvas;
+try{canvas=require('@napi-rs/canvas');}catch(error){if(error.code!=='MODULE_NOT_FOUND')throw error;}
+if(canvas){
+  const font='/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf';
+  if(existsSync(font))canvas.GlobalFonts.registerFromPath(font,'monospace');
+}
+async function renderCard(code){
+  const win=element(),document={getElementById:()=>element(),
+    createElement:tag=>tag==='canvas'?canvas.createCanvas(1,1):element()};
+  source('challenge.js').runInNewContext({window:win,document,SUPABASE_URL:'https://test.invalid',queueMicrotask});
+  const image=await win.BeaguMemberCardImage({code,level:1,medals:['테스트']});
+  return new File([image],'card.png',{type:'image/png'});
+}
+const imageTest={skip:!canvas&&'Install @napi-rs/canvas for the PNG round trip'};
+test('원본 회원증 PNG에서 로컬로 읽은 뒤 사용자가 제출할 때만 개인 인증',imageTest,async()=>{
+  const page=await openPage({canvas});
+  await page.show();
+  const count=page.requests.length;
+  await page.upload(await renderCard(fixtureCode));
+  assert.equal(page.requests.length,count);
+  assert.equal(page.local.getItem(key),shared);
+  assert.equal(page.node('Code').value,fixtureCode,page.node('Message').textContent);
+  await page.submit(page.node('Code').value);
+  await assertSwitched(page,personal);
+});
+test('코드 없는 원본 카드의 레벨 표시만으로는 로그인 불가',imageTest,async()=>{
+  const page=await openPage({canvas});
+  await page.show();
+  const count=page.requests.length;
+  await page.upload(await renderCard(''));
+  assert.equal(page.requests.length,count);
+  assert.equal(page.node('Code').value,'');
+  assert.ok(page.node('Message').textContent);
+  assert.equal(page.local.getItem(key),shared);
+});
+test('회원증 코드가 서버 재검증을 통과하지 못하면 이전 인증 보전',imageTest,async()=>{
+  const page=await openPage({canvas,verifyStatus:403});
+  await page.show();
+  await page.upload(await renderCard(fixtureCode));
+  assert.equal(page.node('Code').value,fixtureCode);
+  await page.submit(page.node('Code').value);
+  assert.equal(page.grants.length,0);
+  assert.equal(page.local.getItem(key),shared);
+  assert.deepEqual(page.requests.filter(r=>r.action==='logout').map(r=>r.token),[issued]);
+});
+test('회원증 판독 중 직접 입력하면 판독 결과가 사용자의 입력을 덮어쓰지 않음',imageTest,async()=>{
+  let done;
+  const delayed={...canvas,loadImage:async bytes=>{
+    await new Promise(resolve=>{done=resolve});
+    return canvas.loadImage(bytes);
+  }};
+  const page=await openPage({canvas:delayed});
+  await page.show();
+  const pending=page.upload(await renderCard(fixtureCode));
+  await settle();
+  assert.ok(done);
+  page.node('Code').value='DIRECTINPUT';
+  await page.node('Code').dispatchEvent(new Event('input'));
+  done();
+  await pending;
+  assert.equal(page.node('Code').value,'DIRECTINPUT');
+  assert.equal(page.local.getItem(key),shared);
+  assert.equal(page.grants.length,0);
+});
+test('한 줄과 두 줄로 저장한 기존 회원증에서 개인코드 추출',imageTest,async()=>{
+  const page=await openPage({canvas});
+  await page.show();
+  const count=page.requests.length;
+  for(const code of ['BG26-ABCDEF-GHJKLM','BG26-ABCD-BCDE-CDEF-1234-5678','M0-1234567890ABCDEF1234567890ABCDEF']){
+    await page.upload(await renderCard(code));
+    assert.equal(page.node('Code').value,code,page.node('Message').textContent);
+  }
+  assert.equal(page.requests.length,count);
+  assert.equal(page.local.getItem(key),shared);
+});
