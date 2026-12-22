@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Script} from 'node:vm';
 const read = file => readFileSync(file,'utf8');
-const pages=['index.html','challenge.html','search.html','search-lv1.html','school-report.html','statistics.html'];
+const pages=['home.html','challenge.html','search.html','search-lv1.html','school-report.html','statistics.html'];
 for(const path of pages){
  const html=read(path);
  assert.doesNotMatch(html,/1,000명 달성 시 2026 배구지수 자료를 공개합니다/,'No threshold-release promise: '+path);

@@ -18,6 +18,6 @@ assert.ok(await page.locator('.school-hero').evaluate(e=>e.getBoundingClientRect
 assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
 for(const id of ['reportPostitLink','reportExperienceLink']){assert.ok(await page.locator('#'+id).isVisible());assert.ok(await page.locator('#'+id).evaluate(e=>getComputedStyle(e).whiteSpace==='nowrap'));}
 await page.locator('#tier1').click();await page.locator('#beaguParticipationTitle').waitFor({state:'visible'});assert.match(await page.locator('#beaguParticipationTitle').textContent(),/참여코드/);
-await page.goto(origin+'/index.html');const rank=page.locator('#beagu2026Ranking');await rank.waitFor();assert.ok(await rank.evaluate(e=>e.previousElementSibling.id==='beaguTodaySchools'));assert.equal(await rank.locator('li').count(),0);assert.match(await rank.innerText(),/TOP 10.*TOP 30.*TOP 100/);
+await page.goto(origin+'/home.html');const rank=page.locator('#beagu2026Ranking');await rank.waitFor();assert.ok(await rank.evaluate(e=>e.previousElementSibling.id==='beaguTodaySchools'));assert.equal(await rank.locator('li').count(),0);assert.match(await rank.innerText(),/TOP 10.*TOP 30.*TOP 100/);
 console.log('PASS court renewal full-page fixture',width);
 }finally{await ctx.close()}}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

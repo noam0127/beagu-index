@@ -5,7 +5,7 @@ for(const path of ['js/beagu-page-performance-v1.js','js/beagu-admin-access-v1.j
   'js/arcade-school-picker-v1.js','js/statistics-directory-v2.js','js/level-search.js']){
   cp.execFileSync(process.execPath,['--check',path],{stdio:'inherit'});
 }
-const pages=['index.html','search.html','search-lv1.html','statistics.html','challenge.html',
+const pages=['home.html','search.html','search-lv1.html','statistics.html','challenge.html',
   'school-report.html','teacher-volleyball.html','teacher-run.html'];
 for(const page of pages){
   const html=read(page);

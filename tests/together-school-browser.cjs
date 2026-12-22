@@ -53,7 +53,7 @@ async function verifySheet(page,width){
 }
 async function verifyHome(page,width,check){
  const mobile=width<=768;
- await page.goto(origin+'/index.html');
+ await page.goto(origin+'/home.html');
  await page.evaluate(id=>{
   if(!localStorage.getItem('beagu-visitor-v1'))localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');
   BeaguPersonalFeedHistory.recordSchool(id);

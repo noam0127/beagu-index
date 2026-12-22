@@ -7,7 +7,7 @@ function assertRegionFeedPage(html,page){
  const hasMarkup=html.includes('id="beaguRegionPersonalFeed"');
  const hasScript=/src="js\/region-personal-feed-v1\.js\?v=[^"]+"/.test(html);
  if(!hasMarkup&&!hasScript)return false;
- if(page==='index.html'&&html.includes('id="beaguUnifiedDiscovery"')){require('./unified-discovery-contract.cjs').checkHome(html);return false;}
+ if(page==='home.html'&&html.includes('id="beaguUnifiedDiscovery"')){require('./unified-discovery-contract.cjs').checkHome(html);return false;}
  assert.ok(allowed,page+' region feed is restricted to regional search');
  assert.ok(hasMarkup&&hasScript,page+' replacement markup and script');
  assert.equal((html.match(/id="beaguRegionPersonalFeed"/g)||[]).length,1,page+' single region feed');

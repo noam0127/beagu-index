@@ -42,7 +42,7 @@ console.log('PASS region exploration model: '+n+' checks');
 const fs=require('node:fs'),path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const ui=read('js/region-personal-feed-v1.js'),css=read('styles/region-personal-feed-v1.css');
 check(!/leaderIndex|public-region-leaders|교육감|교육장/.test(ui),'no personal names');
-const mergedDiscovery=read('index.html').includes('id="beaguUnifiedDiscovery"');
+const mergedDiscovery=read('home.html').includes('id="beaguUnifiedDiscovery"');
 if(mergedDiscovery){
  check(JSON.stringify(M.cardContent('office'))===JSON.stringify({slogan:false,analysis:true}),'office only reviewed analysis');
  check(JSON.stringify(M.cardContent('province'))===JSON.stringify({slogan:true,analysis:true}),'province reviewed slogan and analysis');

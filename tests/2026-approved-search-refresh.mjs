@@ -212,7 +212,7 @@ function publicHonorFixture({hall=false,adapter=true,responses={}}={}){
  const events=new Map(),timers=new Map(),nodes=new Map();let timerId=0;
  if(live)nodes.set('honor-live',live);
  const state={requests:[],privateReads:0,responses:{history:honorResponse(publicHistoryFixture),manual:honorResponse([{participation2026:publicManualFixture}]),directory:honorResponse({rows:[['A000001','가학교'],['B000002','나학교']]}),percentiles:honorResponse({}),...responses}};
- const root={URL,URLSearchParams,AbortController,Map,Set,console,location:{search:hall?'?school_id=A000001':'',href:'https://fixture.test/index.html',origin:'https://fixture.test'},SUPABASE_URL:'https://public.fixture.test',SUPABASE_PUBLISHABLE_KEY:'fixture-public-key',
+ const root={URL,URLSearchParams,AbortController,Map,Set,console,location:{search:hall?'?school_id=A000001':'',href:'https://fixture.test/home.html',origin:'https://fixture.test'},SUPABASE_URL:'https://public.fixture.test',SUPABASE_PUBLISHABLE_KEY:'fixture-public-key',
   addEventListener(name,fn){if(!events.has(name))events.set(name,[]);events.get(name).push(fn);},
   setTimeout(fn,ms){const id=++timerId;timers.set(id,{fn,ms});return id;},clearTimeout(id){timers.delete(id);},
   fetch:async(url,options={})=>{
@@ -474,7 +474,7 @@ for(const historicalCount of [0,1,2,3]){
  assert.equal(card.querySelector('.honor-sprout'),null);
  assert.equal(f.count('directory'),0);
 }
-for(const page of ['index.html','search.html','search-lv1.html','school-report.html','honor-hall.html','region-honor-hall.html','arcade-history.html','teacher-run.html','teacher-volleyball.html']){
+for(const page of ['home.html','search.html','search-lv1.html','school-report.html','honor-hall.html','region-honor-hall.html','arcade-history.html','teacher-run.html','teacher-volleyball.html']){
  const source=read(page);
  const key='20261215-season-r1';
  assert.equal(source.split('js/beagu-honor-ui-v12311.js?v='+key+'"').length,2,page+' has exactly one recovered UI asset');

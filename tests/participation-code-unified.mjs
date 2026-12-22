@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {Script,createContext} from 'node:vm';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const pages=['index.html','search.html','search-lv1.html','challenge.html',
+const pages=['home.html','search.html','search-lv1.html','challenge.html',
  'statistics.html','levels.html','school-report.html',
  'teacher-run.html','teacher-volleyball.html','arcade-history.html',
  'survey.html','release-policy.html'];
@@ -35,7 +35,7 @@ assert.doesNotMatch(ui,/beaguParticipationExpiry|인증 만료:/);
 const css=read('styles/beagu-participation-auth-v2.css');
 assert.match(css,/@media\(max-width:760px\)/);
 assert.match(css,/#beaguParticipationForm\[hidden\]\{display:none!important\}/);
-assert.match(read('index.html'),/button\s*\{\s*width:\s*100%/);
+assert.match(read('home.html'),/button\s*\{\s*width:\s*100%/);
 assert.match(css,/#beaguParticipationToggle\s*\{[^}]*width:58px!important/s);
 assert.match(css,/#beaguParticipationCode\s*\{[^}]*padding-right:78px/s);
 

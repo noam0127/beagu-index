@@ -11,7 +11,7 @@ const desktopCommunity=require('./helpers/release-contract.cjs').compare(require
 const entryUnified=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.08')>=0;
 const touchCourt=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.05')>=0;
 const surveyMenuLabel=require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
-const mergedDiscovery=require('node:fs').readFileSync('index.html','utf8').includes('id="beaguUnifiedDiscovery"');
+const mergedDiscovery=require('node:fs').readFileSync('home.html','utf8').includes('id="beaguUnifiedDiscovery"');
 const origin='http://playground.invalid';
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json'};
 (async()=>{
@@ -58,7 +58,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
        const links=['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
        const mobile=mobileIntegrated&&width<=768;
        const mobileVisible=['school-qa.html',links[0],'recent-schools.html',...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'survey.html',links[9]];
-       const menuNames=[...(mergedDiscovery?['기본 채팅 beta','둘러보기','나의 기록']:['기본 채팅 beta','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지',surveyMenuLabel];
+       const menuNames=[...(mergedDiscovery?['볼리','둘러보기','나의 기록']:['볼리','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지',surveyMenuLabel];
        const hiddenLinks=[...(mergedDiscovery?[links[1]]:[]),links[3],links[4],links[7],links[8]];
        assert.deepEqual(await menu.locator('a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),(mobile||unifiedMenu)?[...hiddenLinks,...mobileVisible]:uiHotfix?[links[0],links[2],links[6],links[5],links[9],links[1],links[3],links[4],links[7],links[8]]:links);
        if(await toggle.isVisible()){await menu.waitFor({state:'hidden'});await toggle.click();await menu.waitFor({state:'visible'});if(mobile){assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),mobileVisible);assert.deepEqual(await menu.locator('a[data-v120-menu=card]').evaluateAll(a=>a.map(e=>e.textContent.trim())),menuNames);for(const href of hiddenLinks)assert.equal(await menu.locator('a[href="'+href+'"]').isVisible(),false);}if(uiHotfix){assert.equal(await menu.locator('a[href="games.html"]').isVisible(),true);assert.equal(await menu.locator('a[href="games.html"]').innerText(),'게임');}await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});}

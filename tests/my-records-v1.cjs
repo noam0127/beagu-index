@@ -93,7 +93,7 @@ assert.match(read('js/beagu-communication-court-v11406.js'),
 assert.match(read('js/beagu-pocket-court-v2.js'),
   /\['recent','나의 기록','recent-schools\.html'/, 'mobile drawer label');
 assert.match(html, /<a href="recent-schools\.html" aria-current="page">나의 기록<\/a>/);
-assert.match(read('index.html'), /id="beaguHomeHistoryLink"[^>]*href="recent-schools\.html">나의 기록<\/a>/);
+assert.match(read('home.html'), /id="beaguHomeHistoryLink"[^>]*href="recent-schools\.html">나의 기록<\/a>/);
 for (const file of ['js/beagu-communication-court-v11406.js', 'js/beagu-pocket-court-v2.js']) {
   assert.doesNotMatch(read(file), /기록보기|최근 본 학교/, file + ' has no stale menu label');
 }

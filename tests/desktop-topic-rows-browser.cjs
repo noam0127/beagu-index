@@ -140,7 +140,7 @@ async function fixture(browser,{tier=1,seed=true,holdPercentiles=false,denyPerce
    historicalCard:()=>{},publicParticipation:()=>({complete:true,years:[2023,2024,2025],count:3})
   };
  },{rows,tier,seed});
- const html=read('index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
+ const html=read('home.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
   .replace(/<\/body>/i,scripts.map(p=>'<script src="/'+p+'"></script>').join('\n')+'</body>');
  await context.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url()),p=url.pathname.slice(1);
@@ -167,7 +167,7 @@ async function fixture(browser,{tier=1,seed=true,holdPercentiles=false,denyPerce
  });
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&m.text().includes('personal discovery refresh failed'))errors.push(m.text());});
  try{
-  await page.goto(origin+'/index.html');
+  await page.goto(origin+'/home.html');
   if(!seed){
    await page.locator('#beaguFeedStart strong').waitFor({state:'visible'});
    return {context,page,errors,unexpected,requests};

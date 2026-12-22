@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),{chromium}=require('playwright');
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});try{
-const home=await fs.readFile('index.html','utf8'),admin=await fs.readFile('admin.html','utf8'),pub=await fs.readFile('js/beagu-home-notice-public-v1.js','utf8'),editor=await fs.readFile('js/beagu-home-notice-admin-v1.js','utf8'),css=await fs.readFile('styles/beagu-communication-v1.css','utf8');
+const home=await fs.readFile('home.html','utf8'),admin=await fs.readFile('admin.html','utf8'),pub=await fs.readFile('js/beagu-home-notice-public-v1.js','utf8'),editor=await fs.readFile('js/beagu-home-notice-admin-v1.js','utf8'),css=await fs.readFile('styles/beagu-communication-v1.css','utf8');
 const minimal=home.includes('beagu-minimal-home');
 const regionalPage=await fs.readFile('search.html','utf8');
 const regionFeed=require('./helpers/region-feed-contract.cjs')(regionalPage,'search.html');

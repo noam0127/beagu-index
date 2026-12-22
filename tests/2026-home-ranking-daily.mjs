@@ -16,7 +16,7 @@ assert.ok(!validPayload({...base,rows:[row('1234567',1,98),row('1234568',2,99)]}
 assert.ok(!validPayload({...base,rows:[row('1234567',2,100)]},1));
 assert.ok(validPayload({level:2,day:null,rows:[]},2));assert.ok(!validPayload({...base,day:null},1));
 const read=p=>readFileSync(p,'utf8');
-const html=read('index.html'),api=read('supabase/functions/beagu-level-api/index.ts'),sql=read('supabase/2026-home-ranking-daily-v1.sql'),js=read('js/beagu-home-ranking-v1.js');
+const html=read('home.html'),api=read('supabase/functions/beagu-level-api/index.ts'),sql=read('supabase/2026-home-ranking-daily-v1.sql'),js=read('js/beagu-home-ranking-v1.js');
 if(releaseContract.hasFeature('minimalHomeAndPrivateEditorialUi',JSON.parse(read('release-info.json')).version)){assert.doesNotMatch(html,/id="beaguTodaySchools"|id="beagu2026Ranking"|<script[^>]*src="js\/beagu-home-ranking-v1\.js/);}else{assert.ok(html.indexOf('id="beaguTodaySchools"')<html.indexOf('id="beagu2026Ranking"'));
 assert.doesNotMatch(html,/id="beagu2026Ranking"[^>]*\bhidden>/);assert.match(html,/<script[^>]*src="js\/beagu-home-ranking-v1\.js/);}assert.match(js,/if\(!root\|\|root.hidden\)return/);
 assert.ok(api.indexOf('const session=await check(req)')>api.indexOf("if(body.action==='home_ranking_2026')"));

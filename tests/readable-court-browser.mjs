@@ -23,7 +23,7 @@ try{
     if(u.pathname.endsWith('/beagu-school-interest-v1'))return r.fulfill({status:r.request().method()==='OPTIONS'?204:200,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST,OPTIONS','content-type':'application/json'},body:r.request().method()==='OPTIONS'?'':JSON.stringify({rising:[fixture]})});
     return r.abort();
    });
-   const page=await context.newPage();await page.goto(origin+'/index.html');
+   const page=await context.newPage();await page.goto(origin+'/home.html');
    const purpose=page.locator('.beagu-survey-purpose');
    assert.ok(await purpose.evaluate(e=>e.previousElementSibling?.tagName==='H1'&&e.parentElement.querySelector('h1').getBoundingClientRect().bottom<=e.getBoundingClientRect().top&&e.getBoundingClientRect().bottom<=e.parentElement.querySelector('.survey-totals').getBoundingClientRect().top+1),'purpose must be immediately below title');
    assert.equal(await purpose.locator('.beagu-q50-row').count(),11);

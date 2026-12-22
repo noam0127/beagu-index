@@ -11,7 +11,7 @@ const rows=[['A000101','가상바다초등학교','부산','부산광역시동�
  ['A000103','동명가상초등학교','부산','동래교육지원청','공립']];
 const scripts=['beagu-communication-court-v11406','beagu-pocket-court-v2','personal-discovery-v1',
  'school-search-card-v1','unified-discovery-v1','beagu-home-navigation-v1','beagu-home-school-search-v1'];
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8')
+const html=fs.readFileSync(path.join(root,'home.html'),'utf8')
  .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
  .replace('</body>',scripts.map(name=>'<script src="js/'+name+'.js"></script>').join('')+'</body>');
 const key='beagu-home-search-terms-v1';
@@ -42,7 +42,7 @@ async function run(browser,width){
    if(['xhr','fetch'].includes(r.request().resourceType()))unexpected.push(f);
    return r.abort();
   });
-  await page.goto(site+'/index.html');
+  await page.goto(site+'/home.html');
   const input=page.locator('#homeSchoolSearch'),list=page.locator('#beaguUnifiedSuggestions');
   const history=list.locator('[data-kind=history]'),stored=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'[]'),key);
   const select=option=>width<768?option.tap():option.click();

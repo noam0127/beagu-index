@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {Script} from 'node:vm';
 
 const read=path=>readFileSync(path,'utf8');
-const home=read('index.html');
+const home=read('home.html');
 const report=read('school-report.html');
 const sync=read('scripts/beagu-2026-noon-sync.gs');
 const edge=read('supabase/functions/beagu-2026-public-count-ingest/index.ts');

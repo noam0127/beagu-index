@@ -41,7 +41,7 @@ async function fixture(browser,{tier=1,width=1440,height=1100,meanFailure=false}
   window.BeaguHonorUI={readPublicHistory:async()=>({schoolIdsByYear:{2023:rows.map(r=>r[0]),2024:rows.map(r=>r[0]),2025:rows.map(r=>r[0])}}),publicParticipation:()=>({complete:true,years:[2023,2024,2025,2026],count:4}),historicalCard:card=>{if(card.querySelector('.beagu-honor-card-slot'))return;const h=card.querySelector('.school-name');if(h){const slot=document.createElement('span');slot.className='beagu-honor-card-slot';slot.append(medal('beagu-honor-medal','4개년 참여 금메달'));h.append(slot);}},publicListTrophies:(target,id)=>{target.replaceChildren(medal('beagu-game-medal','게임 우승 트로피','trophy'));}};
   window.BeaguRegionHonor={mountPreview:()=>{},mountBadge:(heading)=>{if(!heading.querySelector('.region-honor-badge'))heading.append(medal('region-honor-badge','지역 참여 금메달'));}};
  },{rows,tier});
- const html=read('index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<\/body>/i,scripts.map(p=>'<script src="/'+p+'"></script>').join('\n')+'</body>');
+ const html=read('home.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<\/body>/i,scripts.map(p=>'<script src="/'+p+'"></script>').join('\n')+'</body>');
  await context.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url()),p=url.pathname.slice(1);
   if(p==='functions/v1/beagu-level-api'&&(url.origin===origin||url.origin==='https://snvzwrexuqavnfvzgxqj.supabase.co')){
@@ -62,7 +62,7 @@ async function fixture(browser,{tier=1,width=1440,height=1100,meanFailure=false}
   if(p==='data/public-lv0-percentiles-v1.2.json'){requests.push({asset:'history'});return route.fulfill({json:historyData});}
   if(['script','fetch','xhr'].includes(req.resourceType()))unexpected.push(p);return route.abort();
  });
- const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+'/index.html');
+ const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+'/home.html');
  await page.locator('#beaguUnifiedCards [data-feed-compact="1"]').first().waitFor({state:'visible'});
  if(meanFailure)await page.waitForFunction(()=>document.querySelectorAll('[data-mean-state="error"]').length>=8);else await ready(page);
  return {context,page,errors,unexpected,requests};

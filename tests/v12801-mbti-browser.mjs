@@ -4,7 +4,7 @@ import {chromium,webkit} from 'playwright';
 import desktopMenu from './helpers/desktop-menu-contract.cjs';
 // Existing browser CI toolchain only. All requests are intercepted; no live data.
 const read=p=>fs.readFileSync(p,'utf8');
-const mergedDiscovery=read('index.html').includes('id="beaguUnifiedDiscovery"');
+const mergedDiscovery=read('home.html').includes('id="beaguUnifiedDiscovery"');
 const files=new Set(['school-mbti.html','styles/beagu-communication-court-v11406.css','styles/beagu-harmonious-court-v11500.css','styles/beagu-level-state-v1.css','styles/beagu-mbti-guide-v12311.css','js/beagu-mbti-guide-v12311.js','js/mbti-evidence-page-v12801.mjs','js/mbti-evidence-controller-v12801.mjs','js/mbti-evidence-view-v12801.mjs']);
 const pageSource=read('js/mbti-evidence-page-v12801.mjs');
 assert.equal(pageSource.split('const ENABLE_REVIEW_VIEW=true;').length,2);
@@ -56,8 +56,8 @@ for(const engine of [chromium,webkit]){
    if(width>768)await desktopMenu.checkDesktopMenu(page);
    else{
    await page.locator('#beagu-nav-toggle').click();assert.equal(await page.locator('#beagu-nav-toggle').getAttribute('aria-expanded'),'true');
-   assert.deepEqual(await page.locator('#beagu-primary-nav a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['school-qa.html','index.html','recent-schools.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','survey.html','https://www.youtube.com/@CaribeManatee/community']);
-   assert.deepEqual(await page.locator('#beagu-primary-nav a[data-v120-menu=card]').allTextContents(),[...(mergedDiscovery?['기본 채팅 beta','둘러보기','나의 기록']:['기본 채팅 beta','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지','참여•통계']);
+   assert.deepEqual(await page.locator('#beagu-primary-nav a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['index.html','home.html','recent-schools.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','survey.html','https://www.youtube.com/@CaribeManatee/community']);
+   assert.deepEqual(await page.locator('#beagu-primary-nav a[data-v120-menu=card]').allTextContents(),[...(mergedDiscovery?['볼리','둘러보기','나의 기록']:['볼리','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지','참여•통계']);
    await page.locator('#beagu-nav-toggle').click();
    }
    assert.equal(await page.locator('.mbti-match-tags span').count(),48);

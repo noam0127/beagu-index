@@ -115,7 +115,7 @@ async function png(page,filename){
  return bytes;
 }
 async function search(page,level){
- await goto(page,'index.html');
+ await goto(page,'home.html');
  await page.waitForFunction(level=>document.querySelector('#beaguLevelState')?.dataset.level===String(level),level,{timeout:15000});
  await page.locator('#homeSchoolSearch').waitFor({state:'visible'});
  await page.locator('#homeSchoolSearch').fill('검증초등학교');await page.locator('#homeSchoolSearch').press('Enter');

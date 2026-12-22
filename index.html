@@ -1,547 +1,2926 @@
-<!DOCTYPE html>
-<html lang="ko" data-beagu-theme="light" data-beagu-theme-preference="light">
-<head><meta name="color-scheme" content="only light">
-  <meta name="naver-site-verification" content="f3ebe3318bbcb48682d8b60efb240c5c9e37d1e5" />
-  <meta charset="UTF-8">
-  <meta name="theme-color" content="#f7f8fa">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>배구지수 | 전국 초등학교 교직문화·교사 근무환경 조사</title>
-<meta name="description" content="2023년부터 이어온 초등학교 교직문화 민간 조사. 교사 근무환경, 학교 전보 및 교직문화에 관한 자발적 인식조사 참고자료를 제공합니다.">
-<link rel="canonical" href="https://baeguindex.com/">
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbfbfd">
+<title>배구지수 — 전보 전에 학교를 미리 아는 곳 | 볼리</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="배구지수">
-<meta property="og:title" content="배구지수 | 전국 초등학교 교직문화·교사 근무환경 조사">
-<meta property="og:description" content="2023년부터 이어온 초등학교 교직문화 민간 조사. 교사 근무환경, 학교 전보 및 교직문화에 관한 자발적 인식조사 참고자료를 제공합니다.">
+<meta property="og:title" content="배구지수 | 전보 전에 가려는 학교를 미리 아는 곳">
+<meta property="og:description" content="학교명을 넣으면 선생님들이 남긴 근무환경·교직문화 응답을 미리 볼 수 있어요. 2023년부터 이어온 초등학교 교사 자발 조사이며, 공식 학교평가는 아니에요.">
 <meta property="og:url" content="https://baeguindex.com/">
 <meta property="og:locale" content="ko_KR">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"배구지수","alternateName":"BAEGUINDEX","url":"https://baeguindex.com/","inLanguage":"ko-KR","description":"2023년부터 이어온 초등학교 교직문화 민간 조사. 교사 근무환경, 학교 전보 및 교직문화에 관한 자발적 인식조사 참고자료를 제공합니다."}</script>
+<meta name="description" content="배구지수 AI 볼리에게 학교·지역 교직문화와 근무환경을 물어보세요.">
+<link rel="canonical" href="https://baeguindex.com/">
+<!--
+  배구지수 자연어 학교정보 Q&A — 프론트 (v2.01.18 후보: Pickle형 채팅 UI · 지역 학교 명부 · 전 채팅 보기)
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+  전제와 경계
+  - 서버가 권한과 대화 소유자를 확인한다. 이전 계정의 화면과 요청은 세션 변경 즉시 폐기한다.
+  - 참여코드를 우선하며 다른 Auth 계정의 토큰을 참여코드와 함께 보내지 않는다.
+  - 숫자는 AI가 문장으로 만들지 않는다. 서버가 구조화해 돌려준 수치
+    필드를 이 화면이 템플릿으로 직접 렌더링한다.
+  - 남은 횟수·한도는 서버 값만 표시한다. 클라이언트가 날짜·등급·횟수를
+    주장하지 않는다.
 
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
-                   "Noto Sans KR", sans-serif;
-      background: #f7f8fa;
-      color: #111;
-    }
-
-    .container {
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 60px 24px;
-    }
-
-    .logo {
-      font-size: 15px;
-      font-weight: 700;
-      color: #2563eb;
-      margin-bottom: 40px;
-    }
-
-    h1 {
-      font-size: 42px;
-      line-height: 1.2;
-      margin: 0 0 20px;
-      letter-spacing: -2px;
-    }
-
-    .description {
-      font-size: 18px;
-      line-height: 1.7;
-      color: #555;
-      margin-bottom: 40px;
-    }
-
-    .card {
-      background: white;
-      border-radius: 20px;
-      padding: 28px 22px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
-    }
-
-    .card h2 {
-      font-size: 22px;
-      margin: 0 0 10px;
-    }
-
-    .card p {
-      margin: 0 0 24px;
-      color: #666;
-      line-height: 1.6;
-    }
-
-    button {
-      width: 100%;
-      border: 0;
-      border-radius: 12px;
-      padding: 16px;
-      background: #2563eb;
-      color: white;
-      font-size: 17px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-  
-    .participation-bar {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      padding: 12px 16px;
-      background: #f7f8fa;
-      border-bottom: 1px solid #e5e7eb;
-    }
-    .participation-link {
-      display: block;
-      max-width: 552px;
-      margin: 0 auto;
-      padding: 14px 12px;
-      border-radius: 12px;
-      background: #2563eb;
-      color: #fff;
-      text-align: center;
-      text-decoration: none;
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.5;
-      word-break: keep-all;
-    }
-    .participation-link:hover { background: #1d4ed8; }
-    .participation-link:focus-visible {
-      outline: 3px solid #111;
-      outline-offset: 3px;
-    }
-
-    .data-access-link { display:block; margin:20px 0 0; padding:19px 20px; text-align:center;
-      background:#fff; border:1px solid #c9d7ef; color:#1d4ed8; font-size:18px;
-      font-weight:750; text-decoration:none; border-radius:16px; }
-    .data-access-link:hover {background:#eff6ff;border-color:#2563eb;}
-    .data-access-link:focus-visible {outline:3px solid #2563eb;outline-offset:3px;}
-
-    .survey-totals {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin: 0 0 20px;
-      padding: 16px 12px;
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 20px;
-      text-align: center;
-    }
-    .survey-totals > div { min-width: 0; }
-    .survey-totals dt { font-size: 13px; color: #666; margin-bottom: 6px; }
-    .survey-totals dd { margin: 0; color: #2563eb; font-weight: 700; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .survey-total-number { font-size: clamp(22px, 6vw, 28px); }
-    .survey-total-unit { font-size: 13px; margin-left: 3px; }
-    @media (max-width: 600px) {
-      .container { padding-top: 28px; }
-      .logo { margin-bottom: 22px; }
-      .description { margin-bottom: 22px; }
-    }
-    /* 원래 홈 요소와 격리된 게임 섹션 */
-    .teacher-game-feature {
-      margin-top: 22px;
-      overflow: hidden;
-      border-radius: 20px;
-      color: #fff;
-      background: #10223d;
-      box-shadow: 0 8px 28px rgba(20, 40, 71, .15);
-    }
-    .teacher-arcade-intro { margin: 28px 0 15px; text-align: center; font-size: clamp(19px, 4.6vw, 25px); font-weight: 850; letter-spacing: -.045em; line-height: 1.4; color: #163453; }
-    /* Home notice stays below the final statistics card across desktop and mobile. */
-    body.beagu-page-home main.container > .beagu-home-notice {
-      grid-column: 1 / -1;
-      width: 100%;
-      min-width: 0;
-      margin: 0;
-      padding: 22px 24px;
-      border: 1px solid #d5e3f3;
-      border-radius: 18px;
-      background: #f1f6fd;
-      color: #173858;
-      box-shadow: 0 3px 14px rgba(22, 53, 88, .04);
-    }
-    .beagu-home-notice h2 {
-      margin: 0 0 10px;
-      font-size: 17px;
-      font-weight: 850;
-      line-height: 1.4;
-      letter-spacing: -.035em;
-    }
-    .beagu-home-notice p {
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.7;
-      color: #425d7a;
-      word-break: keep-all;
-    }
-    @media (max-width: 600px) {
-      body.beagu-page-home main.container > .beagu-home-notice { padding: 19px 18px; }
-    }
-    /* 홈 하단 기본채팅 beta 진입 카드 */
-    body.beagu-page-home > .beagu-home-chat-beta { max-width: 1152px; margin: 0 auto; padding: 0 30px 70px; box-sizing: border-box; }
-    @media (max-width: 1050px) { body.beagu-page-home > .beagu-home-chat-beta { padding: 0 24px 50px; } }
-    @media (max-width: 760px) { body.beagu-page-home > .beagu-home-chat-beta { padding: 0 17px 45px; } }
-    .beagu-home-chat-beta a {
-      display: flex; align-items: center; gap: 14px;
-      padding: 18px 20px; border: 1px solid #c7d2fe; border-radius: 18px;
-      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 55%, #ecfeff 100%);
-      color: #1e2a55; text-decoration: none;
-      box-shadow: 0 3px 14px rgba(30, 42, 85, .06);
-      transition: border-color .15s, box-shadow .15s, transform .15s;
-    }
-    .beagu-home-chat-beta a:hover { border-color: #8b9cf7; box-shadow: 0 6px 20px rgba(48, 66, 160, .14); transform: translateY(-1px); }
-    .beagu-home-chat-beta a:focus-visible { outline: 3px solid #2f54eb; outline-offset: 3px; }
-    .beagu-home-chat-beta .chat-emoji {
-      flex: none; width: 46px; height: 46px; border-radius: 14px;
-      display: grid; place-items: center; font-size: 24px;
-      background: #fff; border: 1px solid #dbe3ff;
-      box-shadow: 0 2px 6px rgba(48, 66, 160, .10);
-    }
-    .beagu-home-chat-beta .chat-emoji-glyph { display: inline-block; line-height: 1; transform: translateX(var(--chat-emoji-dx, 0px)); }
-    .beagu-home-chat-beta .chat-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-    .beagu-home-chat-beta .chat-title { font-size: 17px; font-weight: 850; letter-spacing: -.03em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .beagu-home-chat-beta .chat-beta {
-      font-size: 11px; font-weight: 800; letter-spacing: .02em;
-      padding: 2px 7px; border-radius: 999px; background: #2f54eb; color: #fff;
-    }
-    .beagu-home-chat-beta .chat-desc { font-size: 13px; color: #51608a; line-height: 1.55; word-break: keep-all; }
-    .beagu-home-chat-beta .chat-arrow { margin-left: auto; flex: none; font-size: 18px; color: #2f54eb; }
-    @media (max-width: 600px) {
-      .beagu-home-chat-beta a { padding: 16px 16px; gap: 12px; }
-      .beagu-home-chat-beta .chat-title { font-size: 16px; }
-    }
-    .teacher-game-header { padding: 23px 22px 0; }
-    .teacher-game-header h2 { margin: 0 0 8px; font-size: 23px; letter-spacing: -.6px; }
-    .teacher-game-header p { margin: 0; line-height: 1.55; font-size: 14px; color: #d3e3f5; }
-    .teacher-game-frame { display: block; width: 100%; height: 565px; border: 0; background: #10223d; }
-    .teacher-game-footer { padding: 0 22px 22px; text-align: right; }
-    .teacher-game-footer a { display: inline-block; color: #9be6db; font-weight: 750; font-size: 14px; text-underline-offset: 3px; }
-    .teacher-game-footer a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-    .teacher-run-feature { background: linear-gradient(140deg, #173e4d 0%, #10223d 68%); border: 1px solid #35677b; }
-    #teacher-run-home-lock[hidden], #teacher-run-home-content[hidden] { display: none !important; }
-    .teacher-run-home-lock { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; min-height: 245px; margin: 0 15px 15px; padding: 25px 18px; text-align: center; border: 1px solid rgba(167, 218, 231, .28); border-radius: 16px; background: radial-gradient(circle at 50% 5%, rgba(123, 227, 202, .13), rgba(8, 27, 45, .38) 70%); }
-    .teacher-run-lock-icon { font-size: 35px; line-height: 1; }
-    .teacher-run-home-lock h3 { margin: 0; color: #f6fcff; font-size: clamp(18px, 4.7vw, 21px); letter-spacing: -.04em; }
-    .teacher-run-home-lock p { margin: 0; color: #d5e8f4; font-size: 13px; line-height: 1.5; }
-    .teacher-run-lock-action { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; margin-top: 6px; padding: 10px 18px; border-radius: 12px; background: #7be3ca; color: #12334b; font-size: 14px; font-weight: 850; text-decoration: none; }
-    .teacher-run-lock-action:hover { background: #a9f2df; }
-    .teacher-run-lock-action:focus-visible { outline: 3px solid white; outline-offset: 3px; }
-    .teacher-run-feature .teacher-game-frame { height: 720px; }
-    .teacher-run-feature .teacher-game-footer a { color: #a1fae7; }
-    .teacher-run-feature .game-tag { font-size: 11px; padding: 3px 7px; margin-left: 5px; vertical-align: middle; background: #78e2c4; color: #193e4c; border-radius: 6px; font-weight: 850; white-space: nowrap; }
-
-
-    /* 게임 전용: 메인 설문·통계 레이아웃과 완전히 분리 */
-    .teacher-game-feature{position:relative;isolation:isolate;border:1px solid #314f73;
-      background:linear-gradient(145deg,#193d63 0%,#10263f 65%,#0d1d32 100%);
-      box-shadow:0 14px 35px rgba(14,36,64,.16);border-radius:22px}
-    .teacher-game-header{display:flex;justify-content:space-between;align-items:center;min-width:0;padding:17px 19px 13px}
-    .teacher-game-header h2{margin:0;min-width:0;font-size:clamp(18px,4.6vw,22px);line-height:1.3;letter-spacing:-.04em;overflow-wrap:anywhere;color:#f7fcff}
-    .teacher-game-access-level{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;margin-left:10px;padding:6px 10px;min-height:29px;white-space:nowrap;border:1px solid rgba(133,244,222,.45);border-radius:999px;background:rgba(123,227,202,.13);color:#b8f8e9;font-size:12px;font-weight:850;line-height:1.2;letter-spacing:.01em}
-    .teacher-game-access-level--locked{color:#ffe7b8;background:rgba(245,196,105,.12);border-color:rgba(255,225,171,.45)}
-    @media(max-width:380px){.teacher-game-access-level{font-size:11px;padding:6px 8px;margin-left:6px}.teacher-game-header{gap:7px}.teacher-game-header h2{font-size:clamp(15px,4.5vw,18px)}}
-    .teacher-game-frame{display:block;width:100%;min-height:440px;border:0;background:#10223d}
-    /* Each game expands to its contents; only the outer home page scrolls. */
-    body.beagu-page-home .teacher-game-frame { overflow: hidden; }
-
-    .teacher-run-feature{background:linear-gradient(145deg,#1e5260,#10263f 68%)}
-    .teacher-run-feature .teacher-game-frame{min-height:625px}
-    .teacher-game-footer{display:flex;align-items:center;justify-content:flex-end;padding:8px 18px 14px}
-    .teacher-game-footer a{color:#b4f7e8;font-size:12px;font-weight:800;text-decoration:none;
-      border:1px solid rgba(168,226,225,.24);background:rgba(39,79,104,.5);border-radius:999px;
-      padding:8px 11px;line-height:1.25}
-    .teacher-game-footer a:hover{background:#244f6f}
-    @media(max-width:380px){.teacher-game-feature{border-radius:16px}.teacher-game-header{padding:13px 13px 10px}.teacher-game-header h2{font-size:18px}.teacher-game-footer{padding:7px 12px 12px}}
-  
-
-
-</style>
-  <link rel="stylesheet" href="styles/challenge-progress-v1.css?v=20261117-minimal2">
-<link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
-<link rel="stylesheet" href="styles/beagu-loading-v1.css?v=20261118-rolling1">
-<script src="js/beagu-loading-v1.js?v=nav-ebbcc35bb017"></script>
-<link rel="stylesheet" href="styles/beagu-ui-refresh-v2.css?v=20261119-game-heading-center1">
-<link rel="stylesheet" href="styles/beagu-site-header-v1.css?v=nav-53c73ce46ea7">
-<link rel="stylesheet" href="styles/beagu-clarity-v1.css?v=20261118-simplify1">
-<link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=11123-ui1">
-<link rel="stylesheet" href="styles/arcade-fullscreen-v1.css?v=20261123-survival-contain1">
-<link rel="stylesheet" href="styles/arcade-scroll-rail-v1.css?v=20261120-rightscroll1">
-<script defer src="js/beagu-level-state-v1.js?v=member20261216login"></script>
+  연결 (2026-12-21 후보)
+  - QA_ENDPOINT는 Supabase 프로젝트의 beagu-school-qa-v1 함수 URL이다.
+  - 액세스 토큰은 기존 사이트 로그인(Supabase Auth) 세션의 access_token을
+    읽는다(admin-updates.html과 같은 supabaseClient). 함께 참여코드 레벨
+    세션(beagu-level-session-v1 / beagu-member-login-session-v2)이 있으면
+    X-Beagu-Session 헤더로 보낸다. apikey는 공개(publishable) 키다.
+  - 첫 화면(index.html)과 school-qa.html이 같은 볼리 채팅 화면이다. 기존 홈(둘러보기)은 home.html에 보존한다.
+  - 개별 학교 답변(v2.01.16): intent school_info(위치·주소·교육지원청·
+    기본정보, 전 레벨)는 바로 답하고 학교 상세 링크를, intent school_item
+    (개별 학교 설문 문항, Lv.1+)은 대표값 또는 없음 안내와 학교 상세 링크를
+    렌더링한다. Lv.0의 school_item은 서버가 status level_locked(200)로 닫으며
+    화면은 서버 문구만 보여 준다.
+  - AI 수준 선택(v2.01.17 후보): 입력창의 ChatGPT식 게이지(시계 모양) 아이콘
+    버튼(#ai-level-button)을 누르면 #ai-level-menu가 위로 열린다. 빠른·자세한·
+    깊은 답변 세 가지는 모두 AI가 질문을 해석하며, 회원 레벨과 관계없이 어느
+    수준이든 고를 수 있다(클라이언트 잠금 없음). 등급 차이는 서버가 강제하는
+    하루 질문 한도(Lv.0 5회 · Lv.1 15회 · Lv.2 40회)로 둔다. 기본값은
+    「🧠 자세한 답변(smart)」. 서버가 확인한 레벨(user_level)과 남은 횟수는
+    상단 레벨 칩·남은 횟수 배지에 서버 응답 값만 표시한다.
+  - 레이아웃(v2.01.17 후보): Pickle형 전체 높이 채팅(100dvh, 메시지 목록만
+    스크롤, overscroll-behavior: contain, safe-area inset). 반투명 유리 상단바
+    (← 홈 · 학교정보 Q&A 레벨 칩 · 안내 시트)와 하단 둥근 입력창(자동 확대
+    textarea · 게이지 버튼 · 검은 원형 ↑ 전송 버튼). 모바일·데스크톱(>720px)
+    모두 같은 디자인을 쓰고 본문 열은 max-width 760px로 가운데 정렬한다.
+  - 지역 학교 명부(v2.01.18 후보): status answered · intent region_schools 응답은
+    data.message, total_schools 배지, clickable sample_schools[] 목록(학교명·
+    교육지원청·주소, school_url 링크)과 links.school_report / links.home 칩을
+    렌더링한다. 이미 공개된 학교 명부라 전 레벨에 열린다.
+  - 새 AI 의도 응답 렌더링(v2.01.27 후보): Edge가 구조화 의도 6종(compare·
+    region_compare·trend·composite_search·interpretation·publication_pending)을
+    돌려줄 때 result 없는 status answered·private 응답도 서버 message를 그대로
+    보여 주고, compare·region_compare는 학교·시도별 값 표, trend는 연도별 값
+    목록, composite_search는 matched_schools 목록(있으면 school_url 링크)을
+    textContent로만 덧붙인다. 응답의 plan_context는 같은 대화의 다음 질문
+    context로 돌려보내 익명 이용자도 후속 질문 문맥을 잇는다.
+  - 답변 링크 칩(v2.01.36 후보): Edge v4가 answered 응답에 붙이는
+    answer_links: [{label, href}](집계 ratio·list는 result.answer_links에도 같은
+    값)를 답변 말풍선 아래 칩으로 그린다. 같은 출처(https://baeguindex.com)의
+    .html 경로만 허용하고 javascript: · data: · 외부 도메인은 버리며, 이미 그
+    말풍선에 같은 주소로 그려진 링크(학교 상세 버튼 · 지역 명부 칩 · 목록 링크)는
+    중복으로 붙이지 않는다. answer_links가 없는 기존 응답은 그대로 둔다.
+    answer_text_source는 화면에 표시하지 않는다. textContent만 사용한다.
+  - 서버에서 확인한 개인참여코드와 단독 인증 관리자만 대화를 저장하고 조회한다.
+    공통비밀번호로는 현재 창에서만 대화를 이어 간다.
+  - 개인참여코드 입력 카드(첫 화면): 개인참여코드로 들어오지 않은 사람에게만
+    시작 화면에 입력 카드를 띄운다(공통참여코드는 전환 안내). 제출하면 기존
+    공통 인증 창(beagu-participation-auth-v2.js, personalOnly)을 열어 그
+    입력칸·폼으로 넘길 뿐, 새 인증·세션 저장을 만들지 않는다. 코드 값은
+    카드·인증 창 입력칸에서 제출 직후 지우며 어디에도 기록하지 않는다.
+    건너뛰면 같은 신분으로는 이 브라우저 세션에서 다시 띄우지 않는다.
+-->
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
-<script defer src="js/beagu-participation-auth-v2.js?v=qa-personal-20261222"></script>
-<link rel="stylesheet" href="styles/beagu-clean-v1.css?v=130">
-<script defer src="js/beagu-release-info-v1.js?v=11405"></script>
-<link rel="stylesheet" href="styles/beagu-communication-v1.css?v=160b">
-<link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=11113-minimal">
-<link rel="stylesheet" href="styles/beagu-survey-disclosure-v1.css?v=11122">
-<link rel="stylesheet" href="styles/beagu-survey-fold-v1.css?v=11123-ui1">
-<script defer src="js/beagu-survey-fold-v1.js?v=11405"></script>
-<style id="beagu-school-first-landing-style">
-body.beagu-page-home main.container>:is(.beagu-landing-hero,.beagu-landing-benefits,.beagu-landing-invitation){grid-column:1/-1;min-width:0;width:100%;box-sizing:border-box;word-break:keep-all;overflow-wrap:anywhere;--landing-ink:#173552;--landing-muted:#425b75;--landing-surface:#fff;--landing-line:#d7e3f0;color:var(--landing-ink);background:var(--landing-surface);border:1px solid var(--landing-line);border-radius:18px;padding:clamp(20px,3vw,30px)}
-body.beagu-page-home main.container>.beagu-landing-hero{padding:clamp(22px,4.5vw,48px);border-radius:22px}
-.beagu-landing-hero .beagu-landing-kicker{font-size:clamp(15px,1.8vw,18px);font-weight:750;line-height:1.55;color:var(--landing-muted);margin:0 0 12px}
-.beagu-landing-hero #beaguLandingTitle{font-size:clamp(36px,6.4vw,64px);line-height:1.2;letter-spacing:-.055em;color:var(--landing-ink);font-weight:850;margin:0 0 20px}
-.beagu-landing-hero .beagu-landing-lead{font-size:clamp(19px,2.6vw,25px);line-height:1.6;margin:0 0 12px;color:var(--landing-ink)}
-.beagu-landing-hero .beagu-landing-description{font-size:clamp(17px,2vw,20px);line-height:1.75;margin:0 0 22px;color:var(--landing-muted)}
-.beagu-landing-hero .beagu-landing-primary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:16px 20px;background:#1d4ed8;color:#fff;text-decoration:none;border-radius:14px;font-size:clamp(18px,2.2vw,21px);font-weight:800;line-height:1.5}
-.beagu-landing-hero .beagu-landing-primary:hover{background:#1e40af}
-.beagu-landing-hero .beagu-landing-primary:focus-visible,.beagu-landing-evidence>summary:focus-visible{outline:3px solid currentColor;outline-offset:4px}
-.beagu-landing-hero .beagu-landing-note,.beagu-landing-benefits .beagu-landing-note{font-size:15px;line-height:1.65;color:var(--landing-muted);margin:12px 0 0}
-.beagu-landing-benefits h2,.beagu-landing-invitation h2{font-size:clamp(24px,3vw,32px);line-height:1.4;letter-spacing:-.04em;color:var(--landing-ink);margin:0 0 10px}
-.beagu-landing-benefits p,.beagu-landing-invitation p{font-size:clamp(17px,2vw,19px);line-height:1.75;margin:0;color:var(--landing-muted)}
-.beagu-landing-benefits ul{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
-.beagu-landing-benefits li{border:1px solid var(--landing-line);border-radius:12px;padding:14px;min-width:0}
-.beagu-landing-benefits li strong{display:block;font-size:19px;line-height:1.5;margin-bottom:6px;color:var(--landing-ink)}
-.beagu-landing-benefits li span{display:block;font-size:17px;line-height:1.65;color:var(--landing-muted)}
-.beagu-landing-evidence>summary{font-size:17px;font-weight:750;line-height:1.65;cursor:pointer;margin-bottom:14px;color:inherit}
-body.beagu-page-home main.container>.beagu-survey-purpose #beaguQ50Title{font-size:clamp(24px,3.3vw,34px);line-height:1.4}
-body.beagu-page-home main.container>.beagu-survey-purpose :is(.beagu-q50-question,.beagu-q50-purpose p,.beagu-survey-fold>p,.beagu-survey-fold>summary){font-size:17px;line-height:1.75}
-body.beagu-page-home main.container>.beagu-survey-purpose :is(.beagu-q50-highlight>span,.beagu-q50-row-label){font-size:17px;line-height:1.55}
-body.beagu-page-home main.container>.beagu-survey-purpose :is(.beagu-q50-source,.beagu-q50-eyebrow,.beagu-q50-highlight>small){font-size:15px;line-height:1.65}
-body.beagu-page-home main.container>.beagu-survey-purpose :is(.beagu-q50-results h3,.beagu-q50-purpose h3){font-size:21px;line-height:1.5}
-body.beagu-page-home .beagu-home-actions>:is(.survey-access-link,.data-access-link){font-size:18px;line-height:1.5}
-@media(max-width:480px){body.beagu-page-home main.container>.beagu-landing-hero{padding:20px 16px}.beagu-landing-hero #beaguLandingTitle{font-size:clamp(34px,10vw,44px)}body.beagu-page-home main.container>:is(.beagu-landing-benefits,.beagu-landing-invitation){padding:18px 16px}.beagu-survey-purpose .beagu-q50-row-label{flex-wrap:wrap;gap:4px 12px}}
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #111827;
+    --muted: #6b7280;
+    --soft: #9ca3af;
+    --line: rgba(15, 23, 42, .1);
+    --blue: #2563eb;
+    --bg: #fbfbfd;
+    --user-bubble: #f2f2f7;
+    --top-h: calc(env(safe-area-inset-top, 0px) + 78px);
+    --dock-h: calc(env(safe-area-inset-bottom, 0px) + 200px);
+    --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", system-ui, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    overflow: hidden;
+  }
+  .hidden { display: none !important; }
+  .sr-only {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible {
+    outline: 2px solid rgba(37, 99, 235, .55);
+    outline-offset: 2px;
+  }
 
-/* Korean-first typography: self-hosted font with local system fallbacks. */
-body.beagu-page-home main.container>:is(.beagu-landing-hero,.beagu-landing-benefits,.beagu-landing-invitation,.beagu-survey-purpose,.survey-totals,.beagu-xp,.beagu-home-actions){
-  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
-  font-weight:400;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere;
-}
-body.beagu-page-home .beagu-landing-hero #beaguLandingTitle{
-  max-width:18ch;font-size:clamp(2.5rem,5.5vw,4rem);font-weight:700;line-height:1.28;
-  letter-spacing:-.035em;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;
-}
-body.beagu-page-home .beagu-landing-hero .beagu-landing-kicker{font-weight:600;letter-spacing:0}
-body.beagu-page-home .beagu-landing-hero .beagu-landing-lead{font-size:clamp(1.375rem,2.6vw,1.625rem);line-height:1.7;font-weight:400}
-body.beagu-page-home .beagu-landing-hero .beagu-landing-lead strong{font-weight:700}
-body.beagu-page-home .beagu-landing-hero .beagu-landing-description{font-size:clamp(1.25rem,2.15vw,1.375rem);line-height:1.75;max-width:44em}
-body.beagu-page-home .beagu-landing-hero .beagu-landing-primary{
-  justify-content:center;min-height:64px;font-size:1.375rem;font-weight:700;letter-spacing:-.01em;text-align:center;
-}
-body.beagu-page-home .beagu-landing-hero .beagu-landing-primary span{flex:none}
-body.beagu-page-home main.container>:is(.beagu-landing-benefits,.beagu-landing-invitation) h2,
-body.beagu-page-home main.container>.beagu-survey-purpose #beaguQ50Title{
-  font-size:clamp(1.75rem,3.3vw,2.25rem);font-weight:700;letter-spacing:-.025em;line-height:1.4;text-wrap:balance;
-}
-body.beagu-page-home main.container>:is(.beagu-landing-benefits,.beagu-landing-invitation) p,
-body.beagu-page-home main.container>.beagu-survey-purpose :is(.beagu-q50-question,.beagu-q50-purpose p,.beagu-survey-fold>p,.beagu-survey-fold>summary){font-size:1.25rem;line-height:1.75}
-body.beagu-page-home main.container>.beagu-landing-benefits .beagu-landing-note{font-size:1rem;line-height:1.7}
-body.beagu-page-home .beagu-landing-benefits li strong{font-weight:700}
-body.beagu-page-home .beagu-landing-benefits li span{font-size:1.25rem;line-height:1.7}
-body.beagu-page-home main.container>.beagu-survey-purpose .beagu-q50-highlight>strong{font-weight:700;letter-spacing:-.025em}
-body.beagu-page-home main.container>.beagu-survey-purpose .beagu-q50-highlight>span{font-weight:600}
-body.beagu-page-home .beagu-landing-evidence>summary{font-weight:600;min-height:44px;padding:8px 0}
-body.beagu-page-home .beagu-home-actions>:is(.survey-access-link,.data-access-link){font-size:1.375rem;font-weight:700;min-height:56px}
-@media(max-width:480px){
-  body.beagu-page-home .beagu-landing-hero #beaguLandingTitle{font-size:clamp(2.125rem,10vw,2.75rem);max-width:none}
-  body.beagu-page-home main.container>.beagu-landing-hero{padding:24px 18px}
-  body.beagu-page-home .beagu-landing-hero .beagu-landing-primary{padding:14px 12px}
-  body.beagu-page-home main.container>.beagu-survey-purpose .beagu-q50-row-label{flex-wrap:wrap;gap:4px 12px}
-}
+  .app {
+    position: relative;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 60% at 50% -10%, #eef4ff 0%, rgba(238, 244, 255, 0) 60%),
+      linear-gradient(180deg, #ffffff 0%, #f8f9fc 100%);
+  }
 
-/* Keep the landing type scale coherent across supporting data and actions. */
-body.beagu-page-home .beagu-landing-hero .beagu-landing-kicker{font-size:clamp(1rem,1.7vw,1.125rem);line-height:1.6}
-body.beagu-page-home .beagu-landing-hero .beagu-landing-note{font-size:1rem;line-height:1.7}
-body.beagu-page-home .beagu-landing-benefits li strong{font-size:1.375rem;line-height:1.45}
-body.beagu-page-home main.container>.beagu-survey-purpose :is(.beagu-q50-highlight>span,.beagu-q50-row-label){font-size:1.1875rem;line-height:1.6}
-body.beagu-page-home main.container>.beagu-survey-purpose :is(.beagu-q50-source,.beagu-q50-eyebrow,.beagu-q50-highlight>small){font-size:1rem;line-height:1.7}
-body.beagu-page-home main.container>.beagu-survey-purpose .beagu-q50-highlight>strong{font-size:clamp(2.25rem,5vw,3.25rem)}
-body.beagu-page-home main.container>.beagu-survey-purpose :is(.beagu-q50-results h3,.beagu-q50-purpose h3){font-size:1.5rem;line-height:1.45}
-body.beagu-page-home .beagu-landing-evidence>summary{font-size:1.25rem;line-height:1.6}
-body.beagu-page-home main.container>.survey-totals dt{font-size:1rem;line-height:1.5;white-space:normal}
-body.beagu-page-home main.container>.survey-totals .survey-total-number{font-size:clamp(1.5rem,5.5vw,2.25rem)}
-body.beagu-page-home main.container>.survey-totals .survey-total-unit{font-size:.9375rem}
-body.beagu-page-home main.container>.beagu-xp .beagu-xp-head{flex-wrap:wrap;gap:.5rem}
-body.beagu-page-home main.container>.beagu-xp .beagu-xp-head h2{font-size:clamp(1.25rem,2.6vw,1.625rem);line-height:1.45;min-width:0;white-space:normal}
-body.beagu-page-home main.container>.beagu-xp .beagu-xp-number{font-size:1.125rem;line-height:1.45}
-body.beagu-page-home main.container>.beagu-xp .beagu-xp-footer{font-size:1rem;line-height:1.5}
-body.beagu-page-home .beagu-home-actions>:is(.survey-access-link,.data-access-link){white-space:normal;text-align:center;overflow-wrap:anywhere}
-@media(max-width:380px){
-  body.beagu-page-home .beagu-landing-hero .beagu-landing-lead{font-size:1.25rem}
-  body.beagu-page-home .beagu-landing-hero .beagu-landing-primary{font-size:1.25rem;gap:8px}
-  body.beagu-page-home main.container>.survey-totals dd{white-space:normal;overflow-wrap:normal}
-}
+  /* ---------- 반투명 유리 상단바 (Pickle 스타일) ---------- */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 18px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, .96) 0%, rgba(255, 255, 255, .8) 58%, rgba(255, 255, 255, 0) 100%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+    pointer-events: none;
+  }
+  .topbar-inner {
+    pointer-events: auto;
+    max-width: 760px; margin: 0 auto;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .glass-icon, .glass-pill, .title-pill {
+    background: rgba(255, 255, 255, .74);
+    border: 1px solid rgba(15, 23, 42, .08);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, .08), 0 1px 0 rgba(255, 255, 255, .9) inset;
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+  .glass-icon {
+    flex: none; width: 44px; height: 44px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    text-decoration: none; color: var(--ink); font-size: 19px; font-weight: 700;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .glass-icon:active { transform: scale(.95); background: rgba(255, 255, 255, .94); }
+  .title-pill {
+    flex: 0 1 auto; margin: 0 auto; min-width: 0;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 13px 7px 8px; border-radius: 999px;
+  }
+  .title-dot {
+    flex: none; width: 26px; height: 26px; border-radius: 999px;
+    background: radial-gradient(circle at 32% 30%, #8ef0c4 0%, #34d399 46%, #059669 100%);
+    box-shadow: 0 2px 8px rgba(5, 150, 105, .35);
+  }
+  .title-text {
+    font-size: 14px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap;
+    min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  }
+  .level-chip {
+    flex: none; font-size: 11px; font-weight: 700; line-height: 1.5;
+    color: #1d4ed8; background: rgba(37, 99, 235, .1);
+    border-radius: 999px; padding: 1px 8px; white-space: nowrap;
+  }
+  .level-chip.admin { color: #047857; background: rgba(5, 150, 105, .13); }
+  .level-chip.public { color: #4b5563; background: rgba(107, 114, 128, .13); }
+  .glass-pill {
+    flex: none; height: 44px; padding: 0 16px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer;
+    transition: transform .15s ease, background .15s ease, color .15s ease;
+  }
+  .glass-pill:active { transform: scale(.96); }
+  .glass-pill[aria-expanded="true"] { background: #111827; color: #fff; border-color: #111827; }
+
+  /* ---------- 비관리자 잠금 안내 ---------- */
+  #locked-view {
+    margin: auto;
+    width: min(440px, calc(100vw - 32px));
+    padding: 28px 22px;
+    text-align: center;
+    background: rgba(255, 255, 255, .92);
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 24px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, .08);
+  }
+  #locked-view h1 { margin: 4px 0 10px; font-size: 19px; letter-spacing: -.01em; }
+  #locked-view p { margin: 8px 0 0; }
+  .lock-icon { font-size: 30px; line-height: 1.2; }
+  .muted { color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+
+  /* ---------- 채팅 화면 ---------- */
+  #chat-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .stream {
+    flex: 1; min-height: 0;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: var(--top-h) 0 calc(var(--dock-h) + 20px);
+    scroll-padding-top: var(--top-h);
+    scroll-padding-bottom: calc(var(--dock-h) + 14px);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(15, 23, 42, .16) transparent;
+  }
+  .stream::-webkit-scrollbar { width: 6px; }
+  .stream::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, .16); border-radius: 999px; }
+  .stream-inner {
+    max-width: 760px; margin: 0 auto;
+    padding: 0 16px 8px;
+    display: flex; flex-direction: column;
+  }
+
+  /* 시작 화면 */
+  .welcome {
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; padding: 22px 4px 6px;
+  }
+  .welcome-mark {
+    width: 54px; height: 54px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; margin-bottom: 14px;
+    background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 100%);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, .12);
+  }
+  .welcome-title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .welcome-sub {
+    margin: 8px auto 0; max-width: 430px;
+    font-size: 14px; color: var(--muted); line-height: 1.6;
+  }
+  /* 재방문 진입 — 지난 대화 이어가기 (시작 화면에서 가장 먼저 눈에 띄게) */
+  .resume-card {
+    width: min(520px, 100%); margin: 18px 0 0; padding: 13px 14px 13px 16px;
+    display: flex; align-items: center; gap: 12px; text-align: left;
+    background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
+    border: 1px solid rgba(37, 99, 235, .22); border-radius: 18px;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, .1);
+    animation: rise .3s ease-out both;
+  }
+  .resume-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .resume-text strong { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .resume-text span { font-size: 12.5px; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+  .resume-button {
+    flex: none; border: 0; border-radius: 999px; padding: 10px 16px;
+    background: #111827; color: #fff; font: inherit; font-size: 13.5px; font-weight: 700;
+    cursor: pointer; box-shadow: 0 4px 14px rgba(17, 24, 39, .25);
+    transition: transform .12s ease, background .12s ease;
+  }
+  .resume-button:hover { background: #1f2937; }
+  .resume-button:active { transform: scale(.96); }
+  /* 오늘의 한 줄 — 날짜 기반 결정적 질문 카드 (서버 데이터 아님, 아래 JS 주석 참조) */
+  .today-card {
+    width: min(520px, 100%); margin: 12px 0 0; padding: 14px 16px 12px;
+    text-align: left; background: rgba(255, 255, 255, .92);
+    border: 1px solid rgba(15, 23, 42, .08); border-radius: 18px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .06);
+    animation: rise .3s .06s ease-out both;
+  }
+  .today-head { display: flex; align-items: center; gap: 8px; }
+  .today-badge {
+    font-size: 11px; font-weight: 800; letter-spacing: .02em; color: #92400e;
+    background: #fef3c7; border-radius: 999px; padding: 2px 9px;
+  }
+  .today-date { font-size: 11.5px; color: var(--soft); font-weight: 600; }
+  .today-line { margin: 8px 0 0; font-size: 16px; font-weight: 750; line-height: 1.5; letter-spacing: -.01em; word-break: keep-all; }
+  .today-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .today-ask {
+    border: 1px solid rgba(37, 99, 235, .35); border-radius: 999px; padding: 7px 13px;
+    background: rgba(37, 99, 235, .07); color: var(--blue);
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: transform .12s ease, background .12s ease;
+  }
+  .today-ask:hover { background: rgba(37, 99, 235, .14); }
+  .today-ask:active { transform: scale(.97); }
+  .today-note { font-size: 11px; color: var(--soft); line-height: 1.45; }
+  .examples-label { margin: 20px 0 0; font-size: 12px; font-weight: 700; color: var(--soft); letter-spacing: .02em; }
+  .examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0 4px; max-width: 560px; }
+  .examples button {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid rgba(15, 23, 42, .09);
+    background: rgba(255, 255, 255, .88);
+    color: var(--ink); border-radius: 999px; padding: 8px 13px 8px 9px;
+    cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 550; line-height: 1.35;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+    transition: transform .12s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease;
+    animation: rise .3s ease-out both;
+  }
+  .examples button:nth-child(2) { animation-delay: .04s; }
+  .examples button:nth-child(3) { animation-delay: .08s; }
+  .examples button:nth-child(4) { animation-delay: .12s; }
+  .examples button:nth-child(5) { animation-delay: .16s; }
+  .examples button:nth-child(6) { animation-delay: .2s; }
+  .examples button:nth-child(7) { animation-delay: .24s; }
+  .examples button:nth-child(8) { animation-delay: .28s; }
+  .examples button:hover { background: #fff; border-color: rgba(37, 99, 235, .3); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 23, 42, .09); }
+  .examples button:active { transform: scale(.97); }
+  .chip-kind {
+    flex: none; font-size: 10.5px; font-weight: 800; line-height: 1.5;
+    border-radius: 999px; padding: 1px 7px; color: #374151; background: rgba(107, 114, 128, .13);
+  }
+  .examples button[data-kind="daily"] .chip-kind { color: #9d174d; background: rgba(244, 114, 182, .16); }
+  .examples button[data-kind="school"] .chip-kind { color: #1d4ed8; background: rgba(37, 99, 235, .11); }
+  .examples button[data-kind="region"] .chip-kind { color: #047857; background: rgba(5, 150, 105, .13); }
+  .examples button[data-kind="value"] .chip-kind { color: #6d28d9; background: rgba(139, 92, 246, .14); }
+  .examples button[data-kind="joke"] { border-color: rgba(217, 119, 6, .35); background: #fffbeb; }
+  .examples button[data-kind="joke"] .chip-kind { color: #92400e; background: #fde68a; }
+  .chat.has-messages .welcome { display: none; }
+
+  /* 메시지 목록 */
+  #messages { display: flex; flex-direction: column; gap: 12px; }
+  .msg {
+    white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+    font-size: 15.5px; line-height: 1.6;
+    animation: rise .18s ease-out both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .msg.user {
+    align-self: flex-end; max-width: 84%;
+    background: var(--user-bubble); color: var(--ink);
+    padding: 10px 15px; font-weight: 500;
+    border-radius: 22px; border-bottom-right-radius: 8px;
+  }
+  .msg.bot { align-self: stretch; max-width: 100%; padding: 2px; color: var(--ink); }
+  .msg.bot.pending { color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .pending-stage { transition: opacity .25s ease; }
+  .pending-stage.is-swapping { opacity: 0; }
+  .pending-dots { display: inline-flex; gap: 4px; flex: none; }
+  .pending-dots i {
+    width: 6px; height: 6px; border-radius: 999px; background: #93c5fd; display: block;
+    animation: pending-dot 1.05s ease-in-out infinite;
+  }
+  .pending-dots i:nth-child(2) { animation-delay: .16s; }
+  .pending-dots i:nth-child(3) { animation-delay: .32s; }
+  @keyframes pending-dot {
+    0%, 100% { transform: translateY(0); opacity: .45; }
+    40% { transform: translateY(-4px); opacity: 1; }
+  }
+  .msg .denominator {
+    display: block; margin-top: 6px;
+    font-size: 12.5px; color: var(--muted); line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  .msg.bot a.service-link {
+    display: inline-flex; align-items: center; margin-top: 10px;
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; color: var(--blue);
+    background: rgba(37, 99, 235, .09); text-decoration: none;
+  }
+  .msg.bot a.service-link:hover { background: rgba(37, 99, 235, .15); }
+  /* 지역 초등학교 명부(region_schools) */
+  .msg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .msg.bot .msg-links a.service-link { margin-top: 0; }
+  /* 후속질문 칩 — 보고서·비교·변화로 이어지는 질문 버튼 */
+  .msg.bot button.follow-up-chip {
+    display: inline-flex; align-items: center; padding: 6px 12px;
+    border: 1px solid rgba(37, 99, 235, .35); border-radius: 999px;
+    font-size: 13px; font-weight: 700; color: var(--blue);
+    background: transparent; cursor: pointer; font-family: inherit;
+  }
+  .msg.bot button.follow-up-chip:hover { background: rgba(37, 99, 235, .12); }
+  .msg .follow-up-notice {
+    display: block; margin-top: 8px;
+    font-size: 12.5px; color: var(--muted); line-height: 1.5;
+  }
+  .region-count-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: 8px; padding: 4px 11px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 800; line-height: 1.5; letter-spacing: -.01em;
+    color: #1d4ed8; background: rgba(37, 99, 235, .1);
+  }
+  .region-school-list {
+    list-style: none; margin: 10px 0 0; padding: 0;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .region-school-item {
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 11px 13px; border-radius: 15px;
+    border: 1px solid rgba(15, 23, 42, .08);
+    background: rgba(255, 255, 255, .88); color: var(--ink);
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+    transition: border-color .12s ease, background .12s ease, transform .12s ease;
+  }
+  a.region-school-item:hover { border-color: rgba(37, 99, 235, .3); background: #fff; }
+  a.region-school-item:active { transform: scale(.99); }
+  .region-school-name {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 14.5px; font-weight: 750; letter-spacing: -.01em; line-height: 1.45;
+  }
+  .region-school-go { flex: none; font-size: 12px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+  .region-school-meta {
+    font-size: 12.5px; color: var(--muted); line-height: 1.5;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .region-school-note { margin: 2px 2px 0; font-size: 11.5px; color: var(--soft); line-height: 1.5; }
+  /* 비교·지역비교·연도별 변화 요약 목록 (새 AI 의도 응답) */
+  .answer-rows {
+    list-style: none; margin: 10px 0 0; padding: 0;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .answer-row {
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 9px 12px; border-radius: 13px;
+    border: 1px solid rgba(15, 23, 42, .08);
+    background: rgba(255, 255, 255, .88);
+    font-size: 14px; line-height: 1.5;
+  }
+  .answer-row-key { font-size: 12.5px; font-weight: 700; color: var(--muted); letter-spacing: -.01em; }
+  .answer-row-val { font-weight: 700; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+  .answer-row-val.muted { color: var(--muted); font-weight: 600; }
+  .clarify-options { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .clarify-options button {
+    border: 1px solid rgba(37, 99, 235, .24); background: #fff; color: var(--blue);
+    border-radius: 999px; padding: 7px 12px; cursor: pointer;
+    font: inherit; font-size: 13.5px; font-weight: 600;
+  }
+  .clarify-options button:active { transform: scale(.97); }
+
+  /* 한도 초과 안내 */
+  .limit-card {
+    margin-top: 16px; background: #fff;
+    border: 1px solid rgba(15, 23, 42, .08); border-radius: 22px;
+    padding: 18px; box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
+  }
+  .limit-card h2 { margin: 0 0 8px; font-size: 17px; letter-spacing: -.01em; }
+  .limit-card p { margin: 0; font-size: 14px; color: var(--muted); }
+  .limit-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .limit-actions a {
+    display: inline-flex; align-items: center; padding: 10px 16px;
+    border-radius: 999px; background: #111827; color: #fff;
+    text-decoration: none; font-weight: 700; font-size: 14px;
+  }
+  .limit-actions a.secondary { background: #fff; color: var(--ink); border: 1px solid rgba(15, 23, 42, .14); }
+
+  /* ---------- 하단 둥근 입력창 독 (Pickle + ChatGPT 스타일) ---------- */
+  .dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+    padding: 16px 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
+    background: linear-gradient(to top, rgba(251, 251, 253, .98) 0%, rgba(251, 251, 253, .9) 62%, rgba(251, 251, 253, 0) 100%);
+    pointer-events: none;
+  }
+  .dock-inner {
+    pointer-events: auto;
+    max-width: 760px; margin: 0 auto;
+    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+  }
+  .remaining-pill {
+    align-self: center; max-width: 100%;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; color: #374151; line-height: 1.5;
+    background: rgba(255, 255, 255, .86);
+    border: 1px solid rgba(15, 23, 42, .07);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .06);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  form.composer {
+    position: relative;
+    display: flex; flex-direction: column; gap: 6px;
+    background: rgba(255, 255, 255, .95);
+    border: 1px solid rgba(15, 23, 42, .1);
+    border-radius: 24px;
+    padding: 12px 10px 10px 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .1), 0 1px 2px rgba(15, 23, 42, .05);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  form.composer:focus-within {
+    border-color: rgba(15, 23, 42, .22);
+    box-shadow: 0 14px 36px rgba(15, 23, 42, .13), 0 0 0 3px rgba(37, 99, 235, .08);
+  }
+  form.composer textarea {
+    width: 100%; border: 0; outline: none; background: transparent; resize: none;
+    font: inherit; font-size: 16px; line-height: 1.5; color: var(--ink);
+    padding: 0 6px 0 0; margin: 0; min-height: 24px; max-height: 132px;
+    overflow-y: auto;
+  }
+  form.composer textarea::placeholder { color: var(--soft); }
+  form.composer textarea[disabled] { opacity: .55; cursor: not-allowed; }
+  .composer-row { display: flex; align-items: center; gap: 8px; }
+  .composer-spacer { flex: 1; }
+
+  /* ChatGPT식 게이지(시계 모양) AI 수준 버튼 */
+  .level-picker { position: static; display: inline-flex; align-items: center; }
+  .gauge-button {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 38px; padding: 0 12px 0 8px; border-radius: 999px;
+    border: 0; background: transparent; color: var(--ink); cursor: pointer;
+    font: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: -.01em;
+    white-space: nowrap;
+    transition: background .15s ease, transform .12s ease, color .15s ease;
+  }
+  .gauge-button:hover { background: rgba(15, 23, 42, .06); }
+  .gauge-button:active { transform: scale(.96); }
+  .gauge-button[aria-expanded="true"] { background: rgba(37, 99, 235, .1); color: var(--blue); }
+  .gauge-button[disabled] { opacity: .45; cursor: not-allowed; }
+  .gauge-svg { width: 22px; height: 22px; display: block; overflow: visible; flex: none; }
+  .gauge-arc { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; opacity: .92; }
+  .gauge-hub { fill: currentColor; }
+  .gauge-needle {
+    stroke: currentColor; stroke-width: 1.9; stroke-linecap: round;
+    transform-box: view-box; transform-origin: 12px 12.4px;
+    transition: transform .28s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .gauge-button[data-level="basic"] .gauge-needle { transform: rotate(-52deg); }
+  .gauge-button[data-level="smart"] .gauge-needle { transform: rotate(0deg); }
+  .gauge-button[data-level="deep"] .gauge-needle { transform: rotate(52deg); }
+  .gauge-label { line-height: 1; }
+
+  .level-menu {
+    position: absolute; left: 8px; right: auto; bottom: calc(100% + 46px); z-index: 60;
+    width: min(320px, calc(100vw - 44px));
+    padding: 8px; display: flex; flex-direction: column; gap: 2px;
+    background: rgba(255, 255, 255, .98);
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 20px;
+    box-shadow: 0 18px 50px rgba(15, 23, 42, .18), 0 2px 8px rgba(15, 23, 42, .06);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+    transform-origin: bottom left;
+    animation: pop .16s ease-out both;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+  .level-menu-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px 6px; font-size: 12px; font-weight: 700; color: var(--muted);
+  }
+  .level-menu-me {
+    font-weight: 700; color: #1d4ed8; background: rgba(37, 99, 235, .1);
+    padding: 1px 8px; border-radius: 999px;
+  }
+  .level-option {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 10px; border: 0; border-radius: 14px; background: transparent;
+    text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+    transition: background .12s ease;
+  }
+  .level-option:hover { background: rgba(15, 23, 42, .045); }
+  .level-option[aria-selected="true"] { background: rgba(37, 99, 235, .08); }
+  .level-option-icon {
+    width: 34px; height: 34px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 999px; background: rgba(15, 23, 42, .05);
+    font-size: 18px; line-height: 1;
+  }
+  .level-option[aria-selected="true"] .level-option-icon { background: rgba(37, 99, 235, .14); }
+  .level-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .level-option-text strong { font-size: 14.5px; font-weight: 700; line-height: 1.4; }
+  .level-option-text small { font-size: 12px; color: var(--muted); line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .level-option-tag { flex: none; font-size: 12px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+  .level-menu-foot {
+    padding: 8px 10px 6px; margin-top: 4px;
+    border-top: 1px solid rgba(15, 23, 42, .06);
+    font-size: 11.5px; line-height: 1.5; color: var(--muted);
+  }
+
+  /* 원형 검은 ↑ 전송 버튼 */
+  #send-button {
+    flex: none; width: 38px; height: 38px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; background: #111827; color: #fff; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(17, 24, 39, .28);
+    transition: transform .12s ease, opacity .15s ease, background .15s ease;
+  }
+  #send-button:active { transform: scale(.94); }
+  #send-button[disabled] { opacity: .35; cursor: not-allowed; box-shadow: none; }
+  #send-button svg { width: 20px; height: 20px; display: block; }
+
+  .notice-bar {
+    text-align: center;
+    font-size: 11px; line-height: 1.45; color: var(--soft);
+    padding: 0 6px;
+  }
+
+  /* ---------- 질문 수집 안내 시트 ---------- */
+  .sheet-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 55;
+    background: rgba(15, 23, 42, .18);
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  }
+  body.sheet-open .sheet-backdrop { display: block; }
+  .privacy-note {
+    display: none; position: fixed; z-index: 60;
+    top: calc(env(safe-area-inset-top, 0px) + 64px);
+    left: 50%; transform: translateX(-50%);
+    width: min(420px, calc(100vw - 24px));
+  }
+  .privacy-note[open] { display: block; }
+  .privacy-note > summary {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  .privacy-sheet {
+    background: rgba(255, 255, 255, .98);
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 22px;
+    box-shadow: 0 22px 60px rgba(15, 23, 42, .22);
+    padding: 16px 18px 18px;
+    max-height: min(70dvh, 560px); overflow-y: auto;
+    font-size: 13px; line-height: 1.6; color: #374151;
+    animation: pop .16s ease-out both;
+  }
+  .privacy-sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .privacy-sheet-head strong { font-size: 15px; color: var(--ink); }
+  .privacy-close {
+    width: 30px; height: 30px; border-radius: 999px; border: 0;
+    background: rgba(15, 23, 42, .06); color: var(--ink); font-size: 13px; cursor: pointer;
+  }
+  .privacy-sheet ul { margin: 0; padding-left: 18px; }
+  .privacy-sheet li { margin: 5px 0; }
+  .privacy-sheet li strong { color: var(--ink); }
+  .privacy-sheet p { margin: 10px 0 0; }
+  .privacy-full-notice { color: var(--muted); font-size: 12px; }
+
+  /* 대화 내역과 개인참여코드 안내 */
+  #history-toggle { cursor: pointer; }
+  #history-toggle[data-locked="true"] { color: #425773; background: #f0f5fc; }
+  #history-toggle[data-locked="true"] .history-open-icon,
+  #history-toggle[data-locked="false"] .history-lock-icon { display: none; }
+  .history-panel.is-locked {
+    top: 0; bottom: 0; height: fit-content; margin: auto;
+    max-height: calc(100dvh - 28px); overflow: auto; overscroll-behavior: contain;
+  }
+  .history-panel.is-locked :is(.history-new, .history-list, .history-status, .history-me) { display: none; }
+  .history-gate { padding: 8px 22px 24px; text-align: center; word-break: keep-all; }
+  .history-gate h2 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.03em; }
+  .history-gate p { margin: 0 auto 18px; color: #475569; font-size: 14px; line-height: 1.6; }
+  .history-auth {
+    display: block; border-radius: 15px; background: #1d4ed8; color: white;
+    text-decoration: none; font-weight: 700; font-size: 15px; padding: 12px;
+  }
+  .history-auth:hover { background: #1e40af; }
+  .history-get-code { display: inline-block; padding: 13px 6px 3px; font-size: 13px; color: #1d4ed8; }
+  @media (max-width: 375px) {
+    .topbar-inner { gap: 4px; }
+    .title-dot { display: none; }
+    .title-pill { padding: 6px; gap: 4px; }
+    .title-text { font-size: 12px; }
+    .glass-pill { padding-inline: 10px; }
+    .history-head { gap: 5px; padding-inline: 10px; }
+    .history-new { padding-inline: 9px; }
+    .history-me { font-size: 11px; padding-inline: 6px; }
+  }
+
+  .login-hint {
+    margin: 12px auto 0; max-width: 400px;
+    font-size: 13px; color: #475569; line-height: 1.55; word-break: keep-all;
+  }
+
+  /* 개인참여코드 입력 카드 — 첫 화면에서만, 막지 않고 건너뛸 수 있다 */
+  .code-card {
+    width: min(520px, 100%); margin: 18px 0 0; padding: 18px 18px 14px;
+    text-align: left; background: rgba(255, 255, 255, .95);
+    border: 1px solid rgba(37, 99, 235, .24); border-radius: 20px;
+    box-shadow: 0 10px 28px rgba(37, 99, 235, .12);
+    animation: rise .3s ease-out both;
+  }
+  .code-card-eyebrow {
+    font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--blue);
+  }
+  .code-card h2 {
+    margin: 4px 0 6px; font-size: 17px; font-weight: 800;
+    letter-spacing: -.01em; line-height: 1.4; word-break: keep-all;
+  }
+  .code-card-copy {
+    margin: 0; font-size: 13.5px; color: var(--muted);
+    line-height: 1.6; word-break: keep-all;
+  }
+  .code-card-form { display: flex; gap: 8px; margin-top: 13px; }
+  .code-card-field {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px;
+    border: 1px solid rgba(15, 23, 42, .16); border-radius: 13px;
+    padding: 0 6px 0 13px; background: #fff;
+  }
+  .code-card-field:focus-within {
+    border-color: rgba(37, 99, 235, .55);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+  }
+  .code-card-field input {
+    flex: 1; min-width: 0; border: 0; outline: none; background: transparent;
+    font: inherit; font-size: 16px; line-height: 1.5; color: var(--ink);
+    padding: 11px 0;
+  }
+  .code-card-field input::placeholder { color: var(--soft); font-size: 14px; }
+  .code-card-toggle {
+    flex: none; border: 0; border-radius: 999px; padding: 6px 9px;
+    background: transparent; color: var(--muted);
+    font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .code-card-toggle:hover { background: rgba(15, 23, 42, .05); }
+  .code-card-submit {
+    flex: none; border: 0; border-radius: 13px; padding: 0 16px;
+    background: #111827; color: #fff; font: inherit;
+    font-size: 14px; font-weight: 750; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(17, 24, 39, .22);
+    transition: transform .12s ease, background .12s ease;
+  }
+  .code-card-submit:hover { background: #1f2937; }
+  .code-card-submit:active { transform: scale(.97); }
+  .code-card-message { margin: 9px 0 0; font-size: 13px; line-height: 1.55; color: #b45309; }
+  .code-card-message:empty { display: none; }
+  .code-card-actions {
+    display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 8px;
+  }
+  .code-card-actions button, .code-card-actions a {
+    border: 0; background: transparent; padding: 7px 8px; border-radius: 999px;
+    font: inherit; font-size: 13px; font-weight: 700; color: var(--blue);
+    cursor: pointer; text-decoration: none;
+  }
+  .code-card-actions button:hover, .code-card-actions a:hover { background: rgba(37, 99, 235, .08); }
+  .code-card-actions .code-card-skip { color: var(--muted); margin-left: auto; }
+  .code-card-nocode {
+    margin-top: 6px; padding: 12px 13px; border-radius: 14px;
+    background: rgba(37, 99, 235, .05); border: 1px solid rgba(37, 99, 235, .12);
+  }
+  .code-card-nocode p {
+    margin: 0; font-size: 13px; color: #475569; line-height: 1.6; word-break: keep-all;
+  }
+  .code-card-nocode-links { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .code-card-nocode-links a {
+    display: inline-flex; align-items: center; padding: 7px 12px;
+    border: 1px solid rgba(37, 99, 235, .3); border-radius: 999px;
+    background: #fff; color: var(--blue); text-decoration: none;
+    font-size: 13px; font-weight: 700;
+  }
+  .code-card-nocode-links a:hover { background: rgba(37, 99, 235, .08); }
+  .code-card-note { margin: 8px 0 0; font-size: 11.5px; color: var(--soft); line-height: 1.5; }
+  /* 입력 직후 개인화 환영 — 카드로 인증한 그 진입에서만 한 번 */
+  .personal-welcome {
+    width: min(520px, 100%); margin: 18px 0 0; padding: 14px 16px;
+    text-align: left; border-radius: 18px;
+    background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+    border: 1px solid rgba(5, 150, 105, .25);
+    box-shadow: 0 8px 22px rgba(5, 150, 105, .1);
+    animation: rise .3s ease-out both;
+  }
+  .personal-welcome strong { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .personal-welcome span {
+    display: block; margin-top: 2px; font-size: 13px; color: var(--muted);
+    line-height: 1.55; word-break: keep-all;
+  }
+  @media (max-width: 430px) {
+    .code-card-form { flex-direction: column; }
+    .code-card-submit { padding: 12px 16px; }
+  }
+  .history-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 65;
+    background: rgba(15, 23, 42, .22);
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  }
+  body.qa-rechecking :is(#chat-view, #history-panel, #history-toggle) { visibility: hidden; }
+  body.history-open .history-backdrop { display: block; }
+  .history-panel {
+    position: fixed; z-index: 70;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+    left: 0; right: 0; margin: 0 auto;
+    width: min(420px, calc(100vw - 20px));
+    display: flex; flex-direction: column; overflow: hidden;
+    background: rgba(255, 255, 255, .985);
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 24px;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, .25), 0 2px 8px rgba(15, 23, 42, .06);
+    animation: pop .16s ease-out both;
+  }
+  .history-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 14px 10px 18px;
+  }
+  .history-head strong { font-size: 16px; letter-spacing: -.01em; white-space: nowrap; }
+  .history-me { font-size: 11.5px; font-weight: 700; color: #1d4ed8; background: rgba(37, 99, 235, .1); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+  .history-head-spacer { flex: 1; }
+  .history-new {
+    height: 36px; padding: 0 13px; border-radius: 999px; border: 0;
+    background: #111827; color: #fff; font: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .history-new:active { transform: scale(.96); }
+  .history-close {
+    width: 34px; height: 34px; border-radius: 999px; border: 0;
+    background: rgba(15, 23, 42, .06); color: var(--ink); font-size: 13px; cursor: pointer;
+  }
+  .history-status { padding: 0 18px 8px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .history-status:empty { display: none; }
+  .history-list {
+    flex: 1; min-height: 0; overflow-y: auto;
+    padding: 2px 10px 14px; display: flex; flex-direction: column; gap: 3px;
+    overscroll-behavior: contain;
+  }
+  .history-empty { margin: 0; padding: 26px 14px; text-align: center; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .history-item { display: flex; align-items: center; gap: 4px; border-radius: 14px; }
+  .history-item[data-current="true"] { background: rgba(37, 99, 235, .08); }
+  .history-open-btn {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+    padding: 11px 12px; border: 0; border-radius: 14px; background: transparent;
+    text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  }
+  .history-open-btn:hover { background: rgba(15, 23, 42, .045); }
+  .history-title { font-size: 14px; font-weight: 650; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-date { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .history-delete {
+    flex: none; width: 38px; height: 38px; border-radius: 999px; border: 0;
+    background: transparent; color: var(--soft); font-size: 15px; cursor: pointer;
+  }
+  .history-delete:hover { background: rgba(220, 38, 38, .08); color: #dc2626; }
+
+
+  /* ---------- 볼리 마스코트 헤더 (가운데 상단 응대) ---------- */
+  .bolly-center { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .bolly-avatar {
+    width: 76px; height: 76px; border-radius: 50%; padding: 0; cursor: pointer;
+    background: #fdf6e0; border: 3px solid #fff; font: inherit;
+    box-shadow: 0 6px 20px rgba(15,23,42,.13);
+    display: grid; place-items: center; overflow: hidden;
+    transform-origin: 50% 88%;
+    animation: bolly-idle 3.4s ease-in-out infinite;
+    transition: box-shadow .15s ease;
+  }
+  .bolly-avatar:hover { box-shadow: 0 8px 24px rgba(15,23,42,.18); }
+  .bolly-avatar:active { animation: none; transform: scale(.94); }
+  @keyframes bolly-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+  .bolly-avatar svg { width: 70px; height: 70px; }
+  .bolly-namepill {
+    margin-top: -15px; z-index: 1;
+    background: rgba(255,255,255,.92); border: 1px solid rgba(15,23,42,.08);
+    border-radius: 999px; padding: 3px 18px;
+    font-size: 15px; font-weight: 800; letter-spacing: -.01em;
+    box-shadow: 0 3px 12px rgba(15,23,42,.08);
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .bolly-role { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+  /* 생각 중: 공이 통통 튀듯 눌렸다 오르는 움직임 */
+  .topbar.bolly-thinking .bolly-avatar { animation: bolly-bounce .72s ease-in-out infinite; }
+  @keyframes bolly-bounce {
+    0%, 100% { transform: translateY(0) scale(1.04, .94); }
+    35% { transform: translateY(-7px) scale(.98, 1.03) rotate(-2deg); }
+    65% { transform: translateY(-2px) scale(1, 1) rotate(2deg); }
+  }
+  /* 웃을 때: 짧게 좌우로 흔들리며 한 번 통 튄다 */
+  .topbar.bolly-laughing .bolly-avatar { animation: bolly-laugh .46s ease-in-out 3; }
+  @keyframes bolly-laugh {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    30% { transform: translateY(-4px) rotate(-4deg); }
+    65% { transform: translateY(-1px) rotate(4deg); }
+  }
+  /* 생각 구름 방울이 차례로 떠오른다 (use로 복제된 원본에도 적용) */
+  .think-bubble { transform-box: fill-box; transform-origin: center; animation: think-bubble 1.4s ease-in-out infinite; }
+  .think-bubble.b2 { animation-delay: .35s; }
+  @keyframes think-bubble { 0%, 100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.12); } }
+  /* 대화 내역이 열려 있으면 상단 버튼에 점 표시 — 재방문 진입을 알아채기 쉽게 */
+  #history-toggle { position: relative; }
+  #history-toggle[data-locked="false"]::after {
+    content: ""; position: absolute; top: 7px; right: 7px;
+    width: 8px; height: 8px; border-radius: 999px;
+    background: #059669; border: 2px solid #fff;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bolly-avatar,
+    .topbar.bolly-thinking .bolly-avatar,
+    .topbar.bolly-laughing .bolly-avatar,
+    .think-bubble,
+    .msg, .resume-card, .today-card, .examples button, .code-card, .personal-welcome,
+    .pending-dots i, .level-menu, .privacy-sheet { animation: none !important; }
+    .examples button:hover { transform: none; }
+    .pending-stage, .gauge-needle, .examples button,
+    .resume-button, .today-ask { transition: none; }
+  }
+  @media (min-width: 721px) {
+    .topbar { padding-left: 24px; padding-right: 24px; }
+    .dock { padding-left: 24px; padding-right: 24px; }
+    .stream-inner { padding-left: 24px; padding-right: 24px; }
+    .welcome { padding-top: 36px; }
+  }
 </style>
-<link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=20261218-desktop-type1">
-<style id="beagu-home-reading-v11404">
-body.beagu-page-home main.container>.beagu-survey-purpose .beagu-q50-purpose h3{font-size:clamp(1.85rem,5vw,3rem)!important;line-height:1.3!important;letter-spacing:-.045em;font-weight:850;margin:1rem 0 1.1rem;word-break:keep-all;overflow-wrap:anywhere}
-body.beagu-page-home main.container .beagu-q50-purpose p{font-size:clamp(1rem,2vw,1.12rem);line-height:1.8;margin:.75rem 0;word-break:keep-all;overflow-wrap:anywhere}
-body.beagu-page-home .beagu-purpose-transition{color:var(--q50-muted)!important;font-weight:600}
-body.beagu-page-home .beagu-landing-benefits ul,body.beagu-page-home .beagu-knowledge-v11401 ul{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 0;padding:0}
-body.beagu-page-home .beagu-landing-benefits li,body.beagu-page-home .beagu-knowledge-v11401 li{padding:0!important;margin:0;min-width:0;border:0!important;background:transparent!important}
-body.beagu-page-home .beagu-explain-card,body.beagu-page-home .beagu-purpose-link{position:relative;display:flex!important;flex-direction:column;gap:.4rem;min-width:0;min-height:100%;padding:17px 42px 17px 17px;border:1px solid var(--landing-line,#c6d7e9);border-radius:14px;background:var(--landing-surface,#f8fbff);color:var(--landing-ink,#173552)!important;text-decoration:none!important;word-break:keep-all;overflow-wrap:anywhere;line-height:1.65;box-sizing:border-box}
-body.beagu-page-home .beagu-purpose-link{min-height:0;margin-top:1.25rem;background:#edf4ff;border-color:#b8d0f8}
-body.beagu-page-home .beagu-explain-card strong,body.beagu-page-home .beagu-purpose-link strong{font-size:clamp(1.05rem,2.2vw,1.25rem)!important;font-weight:800;line-height:1.45;margin:0!important;color:inherit!important}
-body.beagu-page-home .beagu-explain-card span:not(.beagu-card-arrow),body.beagu-page-home .beagu-purpose-link span:not(.beagu-card-arrow){font-size:1rem!important;line-height:1.65;color:var(--landing-muted,#425b75)!important}
-body.beagu-page-home .beagu-explain-card .beagu-card-arrow,body.beagu-page-home .beagu-purpose-link .beagu-card-arrow{position:absolute;right:15px;top:17px;font-size:1.25rem!important;font-weight:800;color:#2757a8!important}
-body.beagu-page-home .beagu-explain-card:hover,body.beagu-page-home .beagu-purpose-link:hover{border-color:#2757a8;background:#eaf2ff}
-body.beagu-page-home .beagu-explain-card:focus-visible,body.beagu-page-home .beagu-purpose-link:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
-body.beagu-page-home main.container>.beagu-knowledge-v11401{grid-column:1/-1;min-width:0;width:100%;padding:clamp(18px,3vw,28px)}
-body.beagu-page-home .beagu-knowledge-v11401 h2{font-size:clamp(1.4rem,3vw,1.9rem);line-height:1.4;margin:0 0 .7rem}
-body.beagu-page-home .beagu-knowledge-v11401>p{font-size:1rem;line-height:1.8;margin:0}
-@media(max-width:600px){body.beagu-page-home .beagu-landing-benefits ul,body.beagu-page-home .beagu-knowledge-v11401 ul{grid-template-columns:1fr;gap:10px}}
+<style>
+  /* 볼리 첫 화면 좌측 세로 메뉴 (Muse형) */
+  .bolly-side{position:fixed;inset:0 auto 0 0;width:232px;z-index:60;background:rgba(247,248,250,.96);border-right:1px solid rgba(15,23,42,.09);padding:18px 14px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+  .bolly-side .brand{font-weight:850;font-size:17px;color:#111827;text-decoration:none;padding:6px 10px 14px}
+  .bolly-side .brand small{display:block;font-size:11px;font-weight:700;color:#6b7280;margin-top:2px}
+  .bolly-side a.item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;color:#1f2937;text-decoration:none;font-size:14.5px;font-weight:650}
+  .bolly-side a.item:hover{background:rgba(37,99,235,.08)}
+  .bolly-side a.item[aria-current="page"]{background:rgba(37,99,235,.13);color:#1d4ed8}
+  .bolly-side h3{font-size:11px;color:#9ca3af;margin:16px 10px 6px;letter-spacing:.04em}
+  .bolly-menu-toggle{display:none}
+  @media (min-width:769px){body{padding-left:232px}}
+  @media (max-width:768px){
+    .bolly-side{transform:translateX(-105%);transition:transform .22s ease;width:min(280px,84vw);box-shadow:0 18px 50px rgba(15,23,42,.22)}
+    .bolly-side.open{transform:none}
+    .bolly-menu-toggle{display:inline-flex;position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:61;align-items:center;gap:6px;border:1px solid rgba(15,23,42,.12);background:rgba(255,255,255,.92);border-radius:999px;padding:8px 13px;font:inherit;font-size:13.5px;font-weight:750;color:#111827;cursor:pointer}
+  }
+  @media (prefers-reduced-motion:reduce){.bolly-side{transition:none}}
 </style>
-<link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1">
-<link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=20261215-season-r1">
-<script defer src="js/beagu-communication-court-v11406.js?v=subscriptions-20261216-r1-menu-b7bd022f02"></script>
-<script defer src="js/beagu-pocket-court-v2.js?v=20261217-p0quick-r1-menu-13d4daf484"></script>
-<link rel="alternate" type="application/json" href="https://baeguindex.com/agents/index.json">
-<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261216-together-r5-badge-6ce04e1e65">
-  <link rel="stylesheet" href="styles/school-search-card-v1.css?v=13401-readable">
-  <link rel="stylesheet" href="styles/school-view-counts-v1.css?v=20261120-mono2">
-  <link rel="stylesheet" href="styles/school-likes-v1.css?v=20261215-season-r1">
-<link rel="stylesheet" href="styles/personal-discovery-v1.css?v=20261210-unified1">
-<link rel="stylesheet" href="styles/beagu-intuitive-court-v11509.css?v=20261215-season-r1">
-<link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
-<link rel="stylesheet" href="styles/beagu-polished-court-v11513.css?v=20261215-season-r1">
-<link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312-r7-trophy-plus1">
-<link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=20261215-season-r1">
-<link rel="stylesheet" href="styles/school-glory-v1.css?v=20261215-season-r1">
-<link rel="stylesheet" href="styles/beagu-school-card-unified-v1.css?v=20261210-dev0694-r5">
-<link rel="stylesheet" href="styles/region-personal-feed-v1.css?v=20261220-quickwins-r1">
-<link rel="stylesheet" href="styles/unified-discovery-v1.css?v=20261217-search-clean-r2">
-<link rel="stylesheet" href="styles/beagu-mixed-home-feed-v1.css?v=20261213-r2">
-<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261217-p0quick-r1">
-<link rel="stylesheet" href="styles/beagu-card-edge-v1.css?v=20261216-together-r3">
-<link rel="stylesheet" href="styles/beagu-quiet-home-v1.css?v=20261215-season-r1">
-<link rel="stylesheet" href="styles/beagu-home-topic-rows-v1.css?v=20261220-topic-scroll-r1">
-<link rel="stylesheet" href="styles/beagu-home-discovery-plus-v1.css?v=20261217-response-feed-r1">
-<link rel="stylesheet" href="styles/beagu-home-feed-card-v1.css?v=20261217-p0quick-r1">
-<link rel="stylesheet" href="styles/beagu-home-navigation-v1.css?v=20261216-together-r2">
-<link rel="stylesheet" href="styles/beagu-region-honor-v1.css?v=20261215-season-r1">
-<link rel="stylesheet" href="styles/beagu-first-participation-v1.css?v=20261215-season-r1">
-<link rel="stylesheet" href="styles/beagu-guide-popup-v1.css?v=20261218-guide-popup-v47">
 </head>
-
-<body class="beagu-ui-page beagu-page-home beagu-minimal-home">
-<a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
-<header class="beagu-unified-header"><div class="beagu-unified-inner"><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="school-qa.html">💬 기본 채팅 beta</a><a href="index.html" aria-current="page">🧭 둘러보기</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a><a href="survey.html">조사 참여</a><a href="methodology.html">자료 해석</a><a href="release-policy.html">공개 정책</a><a href="guide.html">가이드</a></nav></div></header>
-<div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div>
-
-  
+<body>
+<button type="button" class="bolly-menu-toggle" id="bollyMenuToggle" aria-expanded="false" aria-controls="bollySideMenu">☰ 메뉴</button>
+<nav class="bolly-side" id="bollySideMenu" aria-label="주요 메뉴"><a class="brand" href="index.html">배구지수<small>BAEGUINDEX · 볼리</small></a><a class="item" href="index.html" aria-current="page">💬 볼리</a><a class="item" href="home.html">🧭 둘러보기</a><a class="item" href="recent-schools.html">🕘 나의 기록</a><a class="item" href="challenge.html">☑ 챌린지</a><a class="item" href="statistics.html">비교</a><a class="item" href="survey.html">참여통계</a><a class="item" href="honor-hall.html">명예의 전당</a><a class="item" href="school-mbti.html">학교 MBTI</a><a class="item" href="games.html">플레이</a><a class="item" href="culture-reports.html">리포트</a><a class="item" href="guide.html">안내</a></nav>
+<script>(function(){var t=document.getElementById("bollyMenuToggle"),m=document.getElementById("bollySideMenu");if(!t||!m)return;t.addEventListener("click",function(){var o=m.classList.toggle("open");t.setAttribute("aria-expanded",String(o));});document.addEventListener("click",function(e){if(m.classList.contains("open")&&!m.contains(e.target)&&e.target!==t){m.classList.remove("open");t.setAttribute("aria-expanded","false");}});document.addEventListener("keydown",function(e){if(e.key==="Escape"){m.classList.remove("open");t.setAttribute("aria-expanded","false");}});})();</script>
 
 
-  <main class="container" id="main-content" tabindex="-1">
+<main class="app">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="bolly-body" cx="38%" cy="30%" r="80%">
+  <stop offset="0%" stop-color="#fffaf0"/><stop offset="55%" stop-color="#f7ecd9"/><stop offset="100%" stop-color="#ecdcc0"/>
+</radialGradient>
+<clipPath id="bolly-clip"><circle cx="60" cy="60" r="52"/></clipPath>
+<g id="bolly-ball">
+  <ellipse cx="60" cy="112" rx="34" ry="5" fill="#2f3a4a" opacity=".10"/>
+  <circle cx="60" cy="60" r="52" fill="url(#bolly-body)"/>
+  <g clip-path="url(#bolly-clip)" fill="none" stroke="#d9c8a6" stroke-width="2.4" stroke-linecap="round" opacity=".55">
+    <path d="M8 34 Q46 54 42 114"/><path d="M44 6 Q64 32 106 28"/>
+    <path d="M58 32 Q78 56 112 64"/><path d="M72 60 Q76 88 60 114"/>
+  </g>
+  <ellipse cx="40" cy="34" rx="17" ry="10" fill="#fff" opacity=".55" transform="rotate(-24 40 34)"/>
+  <circle cx="60" cy="60" r="52" fill="none" stroke="#e3d3b4" stroke-width="2"/>
+</g>
+<g id="face-hello">
+  <circle cx="47" cy="59" r="3.4" fill="#4a3f30"/><circle cx="73" cy="59" r="3.4" fill="#4a3f30"/>
+  <circle cx="48.2" cy="57.8" r="1.1" fill="#fff"/><circle cx="74.2" cy="57.8" r="1.1" fill="#fff"/>
+  <path d="M55 70 Q60 74.5 65 70" fill="none" stroke="#4a3f30" stroke-width="2.8" stroke-linecap="round"/>
+  <ellipse cx="37" cy="68" rx="6" ry="4" fill="#f4b8c4" opacity=".8"/><ellipse cx="83" cy="68" rx="6" ry="4" fill="#f4b8c4" opacity=".8"/>
+</g>
+<g id="face-think">
+  <circle cx="47" cy="57" r="3.4" fill="#4a3f30"/><circle cx="73" cy="57" r="3.4" fill="#4a3f30"/>
+  <circle cx="48.2" cy="55.8" r="1.1" fill="#fff"/><circle cx="74.2" cy="55.8" r="1.1" fill="#fff"/>
+  <circle cx="60" cy="72" r="2.6" fill="none" stroke="#4a3f30" stroke-width="2.4"/>
+  <ellipse cx="37" cy="66" rx="6" ry="4" fill="#f4b8c4" opacity=".65"/><ellipse cx="83" cy="66" rx="6" ry="4" fill="#f4b8c4" opacity=".65"/>
+  <circle class="think-bubble" cx="93" cy="30" r="2.6" fill="#b9d8cd"/><circle class="think-bubble b2" cx="101" cy="21" r="3.8" fill="#b9d8cd"/>
+</g>
+<g id="face-laugh">
+  <path d="M41 61 Q47 54 53 61" fill="none" stroke="#4a3f30" stroke-width="3" stroke-linecap="round"/>
+  <path d="M67 61 Q73 54 79 61" fill="none" stroke="#4a3f30" stroke-width="3" stroke-linecap="round"/>
+  <path d="M53 69 Q60 78 67 69 Q60 73 53 69Z" fill="#4a3f30"/>
+  <ellipse cx="36" cy="67" rx="6.4" ry="4.2" fill="#f4b8c4" opacity=".9"/><ellipse cx="84" cy="67" rx="6.4" ry="4.2" fill="#f4b8c4" opacity=".9"/>
+</g>
+</defs></svg>
 
-    
-
-
-    <section class="beagu-landing-hero" aria-labelledby="beaguLandingTitle"><h1 id="beaguLandingTitle"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a></h1><form class="beagu-home-school-search" action="search.html" method="get" role="search" aria-label="학교·지역 검색"><label class="beagu-sr-only" for="homeSchoolSearch">학교 또는 지역 검색</label><div class="beagu-home-search-row"><input id="homeSchoolSearch" name="q" type="search" placeholder="학교 또는 지역을 검색하세요" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="homeSchoolSearchHint" required><p id="homeSchoolSearchHint" class="beagu-sr-only">학교명이나 지역명 일부를 입력하면 검색 후보가 나타납니다.</p><button type="submit">검색</button></div></form><div id="beaguUnifiedSuggestions" aria-label="검색 후보" hidden></div><div id="beaguUnifiedToolbar" data-home-filter-rail="mode" data-home-navigation="single" role="group" aria-label="홈 피드"><button type="button" data-discovery-mode="all" aria-pressed="true" aria-describedby="beaguHomeNavigationHint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m16.5 7.5-3 6-6 3 3-6Z"/><path d="m16.5 7.5-3 6-3-3Z" fill="currentColor" stroke="none"/></svg><span>발견</span></button><button type="button" data-discovery-mode="school" aria-pressed="false" aria-describedby="beaguHomeNavigationHint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v11H3ZM9 21v-7h6v7M6 12h.01M18 12h.01"/><circle cx="12" cy="9" r="1"/></svg><span>학교</span></button><button type="button" data-discovery-mode="region" aria-pressed="false" aria-describedby="beaguHomeNavigationHint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>지역</span></button></div><p id="beaguHomeNavigationHint" class="beagu-sr-only">선택한 메뉴를 다시 누르면 새 추천을 볼 수 있습니다.</p></section>
-<style>#homeSchoolResults{max-width:760px;margin:12px auto;text-align:left;min-width:0}#homeSchoolCards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}#homeSchoolPager{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}#homeSchoolProtected{width:100%;display:block;border:0;min-height:240px}#homeSchoolProtected[hidden],#homeSchoolPager[hidden],#homeSchoolResults[hidden],#homeSchoolRetry[hidden]{display:none!important}#homeSchoolRetry{margin:4px 0 12px;padding:8px 16px;border:1px solid var(--landing-line);border-radius:8px;color:var(--landing-ink);background:var(--landing-surface);font:inherit;font-weight:700;cursor:pointer}#homeSchoolRetry:focus-visible,#homeSchoolPager button:focus-visible{outline:3px solid currentColor;outline-offset:2px}#homeSchoolPager button,#homeSchoolRetry{min-height:44px;padding:8px 16px;border:1px solid var(--landing-line);border-radius:8px;color:var(--landing-ink);background:var(--landing-surface)}.beagu-home-school-search{display:grid;gap:8px;max-width:520px;margin:16px auto 12px;text-align:left;color:var(--landing-ink)}.beagu-home-school-search label{font-size:14px;font-weight:700}.beagu-home-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}.beagu-home-search-row input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--landing-line);border-radius:8px;background:var(--landing-surface);color:var(--landing-ink);font:inherit;font-size:16px}.beagu-home-search-row input::placeholder{color:var(--landing-muted);opacity:1}.beagu-home-search-row button{min-height:48px;padding:10px 18px;border:1px solid transparent;border-radius:8px;background:#1d4ed8;color:#fff;font:inherit;font-weight:700}.beagu-home-search-row :is(input,button):focus-visible{outline:3px solid currentColor;outline-offset:2px}</style>
-<div id="beaguUnifiedDiscovery"><div class="unified-discovery-head"><div class="unified-discovery-title"><h2 id="beaguUnifiedHeading">다른 학교 살펴보기</h2></div><a id="beaguHomeHistoryLink" class="unified-home-history" href="recent-schools.html">나의 기록</a><details id="beaguUnifiedSettings" class="personal-feed-settings"><summary>추천 설정</summary><p>이 브라우저의 최근 30일 탐색 기록을 사용합니다.</p><button type="button" data-unified-pause>개인화 중지</button><button type="button" data-unified-clear>추천 기록 삭제</button><a href="recent-schools.html">나의 기록 관리</a></details></div><p id="beaguUnifiedRefreshStatus" class="unified-refresh-status" role="status" aria-live="polite" aria-atomic="true"></p><p class="unified-discovery-note">추천은 최근 탐색 기록과 공개 자료에 기반하며, 학교·지역의 우열을 뜻하지 않습니다.</p><div id="beaguUnifiedSubfilters" hidden></div><div id="beaguUnifiedProtected"></div><div id="beaguUnifiedCards" class="region-feed-grid" aria-label="학교·지역 카드"></div><section id="homeSchoolResults" aria-label="학교명 검색 결과" hidden><p id="homeSchoolResultCount" role="status" aria-live="polite" aria-atomic="true"></p><button type="button" id="homeSchoolRetry" hidden>다시 검색</button><div id="homeSchoolCards" class="results"></div><iframe id="homeSchoolProtected" title="인증된 학교 검색 결과 및 상세보기" referrerpolicy="no-referrer" hidden></iframe><div id="homeSchoolPager" class="pager" role="navigation" aria-label="학교 검색 결과 페이지" hidden><button type="button" id="homeSchoolPrev" aria-label="이전 페이지" aria-controls="homeSchoolCards">이전</button><span id="homeSchoolPage" tabindex="-1"></span><button type="button" id="homeSchoolNext" aria-label="다음 페이지" aria-controls="homeSchoolCards">다음</button></div></section><section id="beaguPersonalFeed" class="beagu-personal-feed" data-feed-mode="school" data-feed-hide-name="true" aria-labelledby="beaguPersonalFeedTitle" hidden>
-  <header class="personal-feed-header"><div><h2 id="beaguPersonalFeedTitle">나에게 다가오는 학교와 지역</h2><p data-feed-intro>검색하고 둘러본 곳을 바탕으로 새로운 곳을 추천해요.</p></div><details class="personal-feed-settings"><summary>추천 설정</summary><p>이 브라우저의 최근 30일 탐색 기록을 사용합니다. 공용 기기에서는 개인화를 중지하거나 기록을 삭제할 수 있어요.</p><button type="button" data-feed-pause>개인화 중지</button><button type="button" data-feed-clear>추천 기록 삭제</button></details></header>
-  <div class="personal-feed-filters" role="group" aria-label="추천 필터" data-feed-filters data-home-filter-rail="topics"></div>
-  <div class="personal-feed-grid" data-feed-grid></div><p class="personal-feed-status" data-feed-status role="status"></p><button type="button" class="personal-feed-more" data-feed-more hidden>더 많은 곳 둘러보기</button><div data-feed-sentinel aria-hidden="true"></div>
-</section>
-<section id="beaguRegionPersonalFeed" data-unified-home="1" class="beagu-region-feed" aria-labelledby="beaguRegionFeedTitle" hidden>
-  <header class="region-feed-header"><div><h2 id="beaguRegionFeedTitle">나에게 다가오는 지역</h2><p data-region-feed-intro>검색하고 둘러본 곳을 바탕으로 새로운 지역을 추천해요.</p><p data-region-feed-disclaimer>지역 추천은 최근 탐색 기록과 공개 자료에 기반한 참고 정보이며, 지역별 교직문화의 우열을 뜻하지 않습니다.</p></div><details class="region-feed-settings"><summary>추천 설정</summary><p>최근 30일의 이 브라우저 탐색 기록을 사용합니다. 공용 기기에서는 개인화를 중지하거나 기록을 삭제할 수 있어요.</p><button type="button" data-region-feed-pause>개인화 중지</button><button type="button" data-region-feed-clear>추천 기록 삭제</button></details></header>
-  <div class="region-feed-search"><label for="beaguRegionQuery">지역 검색</label><input id="beaguRegionQuery" data-region-query type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="지역을 검색하세요" aria-describedby="beaguRegionQueryExamples"><small id="beaguRegionQueryExamples">예: 강릉, 부산 동래, 강원 전체, 대한민국</small></div>
-  <div class="region-feed-filters" role="group" aria-label="지역 단위" data-region-feed-filters></div>
-  <button class="region-feed-legacy" type="button" data-region-legacy>기존 지역별 학교 검색</button>
-  <div class="region-feed-grid" data-region-feed-grid></div><p class="region-feed-status" data-region-feed-status role="status" aria-live="polite"></p><button type="button" class="region-feed-more" data-region-feed-more hidden>더 많은 지역 둘러보기</button><div data-region-feed-sentinel aria-hidden="true"></div>
-</section>
-</div>
-</main>
-    <section class="beagu-home-chat-beta" aria-labelledby="homeChatBetaTitle">
-      <a href="school-qa.html">
-        <span class="chat-emoji" aria-hidden="true"><span class="chat-emoji-glyph">💬</span></span>
-        <span class="chat-copy">
-          <strong class="chat-title" id="homeChatBetaTitle">기본채팅 <span class="chat-beta">beta</span></strong>
-          <span class="chat-desc">학교에 대해 궁금한 걸 자연어로 물어보세요. AI가 질문을 해석하고 숫자는 서버가 계산합니다.</span>
-        </span>
-        <span class="chat-arrow" aria-hidden="true">→</span>
-      </a>
-      <script>
-      (function(){
-        var g=document.querySelector('.beagu-home-chat-beta .chat-emoji-glyph');
-        if(!g||!document.createRange)return;
-        try{
-          var cs=getComputedStyle(g),c=document.createElement('canvas').getContext('2d'),fs=parseFloat(cs.fontSize);
-          c.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
-          var m=c.measureText(g.textContent);
-          if(typeof m.actualBoundingBoxRight!=='number'||!isFinite(m.actualBoundingBoxRight)||!(m.width>fs*0.8))return;
-          var left=-m.actualBoundingBoxLeft,right=m.actualBoundingBoxRight;
-          if(!(right>left))return;
-          var dx=(m.width-(left+right))/2;
-          if(Math.abs(dx)>=0.5)g.style.setProperty('--chat-emoji-dx',dx.toFixed(1)+'px');
-        }catch(e){}
-      })();
-      </script>
-    </section>
-
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/supabase-config.js"></script>
-<script src="js/percentile-chart.js?v=20261031-independent5b"></script>
-<script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
-  <script src="js/beagu-game-rank-reader-v12304.js?v=12304"></script>
-<script src="js/beagu-game-rank-snapshot-v12304.js?v=12304"></script>
-<script src="js/beagu-game-medals-v12304.js?v=20261215-season-r1"></script>
-<script src="js/beagu-honor-core-v12310.js?v=20261216-discovery-plus-r1"></script>
-<script src="js/beagu-honor-data-v12311.js?v=12310-split1"></script>
-<script src="js/beagu-honor-return-v12311.js?v=12311"></script>
-<script src="js/beagu-honor-ui-v12311.js?v=20261215-season-r1"></script>
-<script src="js/beagu-game-medal-placement-v12304.js?v=20261216-together-r4"></script>
-<script src="js/beagu-game-rank-ui-v12304.js?v=12312-r6"></script>
-<script src="js/beagu-first-participation-v1.js?v=20261215-season-r1"></script>
-<script src="js/beagu-school-subscription-v1.js?v=20261220-impact-r1"></script>
-<script src="js/school-search-card-v1.js?v=20261220-quickwins-r1"></script>
-  <script src="js/public-school-basics-2026-v1.js?v=20261214-home-integration-r1"></script>
-  <script src="js/school-game-points-v1.js?v=111181-court1"></script>
-<script src="js/school-likes-v1.js?v=20261216-discovery-plus-r1"></script>
-<script src="js/school-view-counts-v1.js?v=20261220-owner1"></script>
-<script defer src="js/beagu-detail-rails-v1.js?v=20261215-uniform-r1"></script>
-<script defer src="js/unified-discovery-v1.js?v=20261222-recent-terms-r1"></script>
-<script defer src="js/beagu-mixed-home-feed-v1.js?v=20261216-together-r2"></script>
-<script defer src="js/beagu-home-navigation-v1.js?v=20261216-together-r2"></script>
-<script defer src="js/beagu-home-topic-rows-v1.js?v=20261220-median-r1"></script>
-<script defer src="js/beagu-home-discovery-plus-v1.js?v=20261220-menu-copy-r1"></script>
-<script defer src="js/beagu-home-school-search-v1.js?v=20261222-recent-terms-r1"></script>
-<script defer src="js/beagu-court-tidy-v1110.js?v=1110"></script>
-
-<script src="js/beagu-measurement-v1.js?v=11402"></script>
-<script src="js/beagu-page-performance-v1.js?v=12300-load2"></script>
- <script src="js/visit-stats.js?v=20261220-owner1"></script>
-<script src="js/personal-discovery-v1.js?v=20261210-feed5"></script>
-<script src="js/beagu-recent-views-v1.js?v=20261213-r2"></script>
-<script src="js/search-telemetry-v1.js?v=20261220-owner1"></script>
-<link rel="stylesheet" href="styles/mbti-chip.css?v=13106">
-<script src="js/mbti-catalog.js?v=12307-r81"></script>
-<script src="js/mbti-chip.js?v=13104-r3"></script>
-<script src="js/mbti-registered-transport-v12307.js?v=13104-r3"></script>
-<script defer src="js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1"></script>
-<script defer src="js/beagu-home-feed-card-v1.js?v=20261222-officename-r1"></script>
-<script defer src="js/personal-discovery-ui-v1.js?v=20261219-topic-shelves-r1"></script>
-<script defer src="js/beagu-regional-stories-v2.js?v=regional-strengths-20261210-r4"></script>
-<script defer src="js/beagu-region-explore-v11510.js?v=20261210-dev0694-merged1"></script>
-<script defer src="js/region-strengths-177-v1.js?v=0648-strengths1"></script>
-<script defer src="js/beagu-region-honor-v1.js?v=20261215-season-r1"></script>
-<script defer src="js/region-personal-feed-v1.js?v=20261220-median-r1"></script>
-
-<dialog id="beaguGuidePopup" aria-labelledby="beaguGuidePopupTitle">
-  <p class="beagu-guide-popup-brand">BAEGU<b>INDEX</b></p>
-  <p class="beagu-guide-popup-num" id="beaguGuidePopupNum"></p>
-  <p class="beagu-guide-popup-sub" id="beaguGuidePopupSub"></p>
-  <div class="beagu-guide-popup-rule" aria-hidden="true"></div>
-  <h2 id="beaguGuidePopupTitle"></h2>
-  <p id="beaguGuidePopupBody"></p>
-  <p class="beagu-guide-popup-foot" id="beaguGuidePopupFoot"></p>
-  <div class="beagu-guide-popup-actions">
-    <a id="beaguGuidePopupGo" href="challenge.html#challengeReferralPanel">동료 선생님께 추천하기</a>
-    <div class="beagu-guide-popup-dismiss">
-      <button id="beaguGuidePopupDismissDay" type="button">오늘 하루 닫기</button>
-      <button id="beaguGuidePopupClose" type="button">닫기</button>
+  <!-- 볼리 헤더: ← 홈 · 대화 내역 · 가운데 볼리 마스코트/이름 알약 · 안내 시트 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="glass-icon" href="/" aria-label="배구지수 홈으로 돌아가기" title="홈으로">←</a>
+      <button type="button" class="glass-icon" id="history-toggle" data-locked="true"
+        aria-label="대화 내역 잠김 · 개인참여코드 인증 안내" title="대화 내역 잠김" aria-haspopup="dialog"
+        aria-controls="history-panel" aria-expanded="false">
+        <svg class="history-lock-icon" viewBox="0 0 24 24" width="21" height="21" fill="none"
+          stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <rect x="4.5" y="10" width="15" height="11" rx="3"/>
+          <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5V17"/>
+        </svg>
+        <svg class="history-open-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h10"/>
+        </svg>
+      </button>
+      <div class="bolly-center">
+        <button type="button" class="bolly-avatar" id="bolly-avatar" aria-label="볼리에게 인사하기" title="볼리를 눌러보세요"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#bolly-ball"/><use id="bolly-face" href="#face-hello"/></svg></button>
+        <div class="bolly-namepill">볼리
+          <span id="user-level-chip" class="level-chip" title="서버가 확인한 내 회원 레벨">Lv.0</span>
+        </div>
+        <div class="bolly-role">배구지수 AI</div>
+      </div>
+      <button type="button" class="glass-pill" id="privacy-toggle"
+        aria-expanded="false" aria-controls="question-privacy-note">안내</button>
     </div>
+  </header>
+
+  <section id="locked-view" aria-live="polite">
+    <div class="lock-icon" aria-hidden="true">🔒</div>
+    <h1>볼리</h1>
+    <p id="locked-message">로그인 상태를 확인하는 중입니다…</p>
+  </section>
+
+  <section id="chat-view" class="chat hidden">
+    <div class="stream" id="stream">
+      <div class="stream-inner">
+
+        <!-- 시작 화면: 인사 + 예시 질문 칩 -->
+        <div class="welcome" id="welcome">
+          
+          <h1 class="welcome-title">안녕하세요, 볼리예요</h1>
+          <p class="welcome-sub">
+            전보를 앞둔 선생님이 가려는 학교를 미리 아는 곳, 배구지수의 AI예요.
+            학교명을 말해 주시면 근무환경과 교직문화를 찾아드릴게요.
+            조사결과와 수치는 정확히, 예상은 예상이라고 밝혀서 답해요.
+          </p>
+          <p class="login-hint hidden" id="login-hint">대화를 저장하려면 개인참여코드로 인증해 주세요.</p>
+
+
+          <!-- 카드로 입력한 직후에만 한 번 보이는 개인화 환영 -->
+          <div class="personal-welcome hidden" id="personal-welcome" role="status">
+            <strong id="personal-welcome-title"></strong>
+            <span id="personal-welcome-copy"></span>
+          </div>
+
+          <!-- 재방문 진입: 문구·표시는 setHistoryAccess가 서버 확인 결과에 맞춰 바꾼다 -->
+          <div class="resume-card hidden" id="resume-card">
+            <div class="resume-text">
+              <strong id="resume-title">지난 대화 이어가기</strong>
+              <span id="resume-sub">저장된 대화를 열어 이어서 물어볼 수 있어요.</span>
+            </div>
+            <button type="button" class="resume-button" id="resume-button">열기 →</button>
+          </div>
+
+          <!-- 오늘의 한 줄: 날짜로 정해지는 질문 카드. 학교·지역 수치나 특정 학교를
+               클라이언트가 만들지 않는다(서버 필요분은 아래 JS 주석 참조). -->
+          <div class="today-card" id="today-card">
+            <div class="today-head">
+              <span class="today-badge">오늘의 한 줄</span>
+              <span class="today-date" id="today-date"></span>
+            </div>
+            <p class="today-line" id="today-line"></p>
+            <div class="today-foot">
+              <button type="button" class="today-ask" id="today-ask">이 질문으로 시작하기 →</button>
+              <span class="today-note">날짜마다 바뀌는 질문이에요 · 누르면 질문 1회가 사용돼요</span>
+            </div>
+          </div>
+
+          <p class="examples-label">이렇게 물어봐도 좋아요</p>
+          <div class="examples" id="examples">
+            <button type="button" data-kind="school" data-question="전보 가기 전에 학교에 뭘 먼저 확인하면 좋을까?"><span class="chip-kind">학교</span>전보 전에 뭘 먼저 확인하면 좋을까?</button>
+            <button type="button" data-kind="school" data-question="부산 거제초는 어떤 학교야?"><span class="chip-kind">학교</span>부산 거제초는 어떤 학교야?</button>
+            <button type="button" data-kind="region" data-question="부산 초등학교에서는 조퇴할 때 누구에게 말하는 편이야?"><span class="chip-kind">지역</span>부산에선 조퇴할 때 누구에게 말해?</button>
+            <button type="button" data-kind="region" data-question="강원과 부산은 교직문화가 어떻게 다른지 알려줘"><span class="chip-kind">지역</span>강원과 부산, 교직문화가 어떻게 달라?</button>
+            <button type="button" data-kind="value" data-question="좋은 학교란 선생님에게 어떤 학교일까?"><span class="chip-kind">가치관</span>좋은 학교란 어떤 학교일까?</button>
+            <button type="button" data-kind="value" data-question="배구점수가 높으면 어떤 성향이라고 볼 수 있어?"><span class="chip-kind">가치관</span>배구점수가 높으면 어떤 성향이야?</button>
+            <button type="button" data-kind="daily" data-question="볼리야, 오늘 좀 피곤해. 응원 한마디 해줘"><span class="chip-kind">일상</span>오늘 좀 피곤해, 응원해줘</button>
+            <button type="button" data-kind="joke" data-question="볼리야, 농담해줘"><span class="chip-kind">농담</span>볼리야, 농담해줘</button>
+          </div>
+
+          <!-- 개인참여코드 입력 카드: 미입력·공통참여코드일 때만 updateCodeCard가 연다.
+               제출은 기존 공통 인증 창(personalOnly)으로 넘기며, 코드 값은 저장하지 않는다. -->
+          <section class="code-card hidden" id="code-card" aria-labelledby="code-card-title">
+            <span class="code-card-eyebrow">개인회원으로 시작하기</span>
+            <h2 id="code-card-title">개인참여코드를 입력해 주세요</h2>
+            <p class="code-card-copy" id="code-card-copy"></p>
+            <form class="code-card-form" id="code-card-form" autocomplete="off">
+              <label class="sr-only" for="code-card-input">개인참여코드</label>
+              <div class="code-card-field">
+                <input id="code-card-input" type="password" minlength="8" maxlength="120"
+                  placeholder="개인참여코드를 붙여넣어 주세요" autocomplete="off"
+                  autocapitalize="off" spellcheck="false">
+                <button type="button" class="code-card-toggle" id="code-card-toggle"
+                  aria-pressed="false">표시</button>
+              </div>
+              <button type="submit" class="code-card-submit" id="code-card-submit">입력하고 시작하기</button>
+            </form>
+            <p class="code-card-message" id="code-card-message" role="status" aria-live="polite"></p>
+            <div class="code-card-nocode hidden" id="code-card-nocode">
+              <p>코드가 없거나 기억나지 않으면, 챌린지나 나의 기록의 회원증에서
+                개인참여코드를 복사해 와 여기에 붙여넣어 주세요.
+                아직 코드가 없으면 설문에 참여해 받을 수 있어요.</p>
+              <div class="code-card-nocode-links">
+                <a href="challenge.html#challengeIdentityPanel" target="_blank" rel="noopener noreferrer">챌린지 회원증에서 복사하기 →</a>
+                <a href="recent-schools.html" target="_blank" rel="noopener noreferrer">나의 기록 열기 →</a>
+                <a href="/go/survey/" target="_blank" rel="noopener noreferrer">설문 참여하고 코드 받기 →</a>
+              </div>
+            </div>
+            <div class="code-card-actions">
+              <button type="button" id="code-card-nocode-toggle" aria-expanded="false"
+                aria-controls="code-card-nocode">코드가 없어요</button>
+              <a class="hidden" id="code-card-fallback" href="levels.html#beaguLevelState">레벨 안내에서 입력하기</a>
+              <button type="button" class="code-card-skip" id="code-card-skip">건너뛰고 둘러보기</button>
+            </div>
+            <p class="code-card-note">건너뛰어도 공개 정보는 바로 물어볼 수 있어요. 건너뛰면 이 창에서는 다시 띄우지 않아요.</p>
+          </section>
+        </div>
+
+        <div id="messages" aria-live="polite"></div>
+
+        <!-- 한도 초과 안내 -->
+        <div id="limit-view" class="limit-card hidden">
+          <h2>오늘 질문 한도를 모두 사용했습니다</h2>
+          <p>
+            볼리는 무료 웹 서비스의 한계 안에서 운영되어, 계정별
+            하루 질문 횟수에 제한이 있습니다. 한도는 한국 시간 자정에
+            초기화됩니다. 그전까지는 아래 검색과 통계에서 공개 자료를
+            직접 확인해 주세요.
+          </p>
+          <div class="limit-actions">
+            <a href="search.html">학교 검색으로 가기</a>
+            <a class="secondary" href="statistics.html">통계 보러 가기</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 하단 둥근 입력창 독 -->
+    <div class="dock" id="dock">
+      <div class="dock-inner">
+        <span id="remaining-badge" class="remaining-pill" role="status">오늘 남은 질문 확인 중…</span>
+
+        <form class="composer" id="composer">
+          <label class="hidden" for="question">질문 입력</label>
+          <textarea id="question" maxlength="500" rows="1" enterkeyhint="send" autocomplete="off"
+            placeholder="부산 거제초는 어떤 학교야?"></textarea>
+          <div class="composer-row">
+            <div class="level-picker" id="level-picker">
+              <button type="button" id="ai-level-button" class="gauge-button" data-level="smart"
+                aria-haspopup="listbox" aria-expanded="false" aria-controls="ai-level-menu"
+                aria-label="AI 수준: 자세한 답변 · 눌러서 바꾸기" title="🧠 자세한 답변">
+                <svg class="gauge-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="gauge-arc" d="M6.13 18.27 A 8.3 8.3 0 1 1 17.87 18.27"/>
+                  <line class="gauge-needle" x1="12" y1="12.4" x2="12" y2="6.6"/>
+                  <circle class="gauge-hub" cx="12" cy="12.4" r="1.6"/>
+                </svg>
+                <span id="ai-level-button-label" class="gauge-label">자세히</span>
+              </button>
+              <div id="ai-level-menu" class="level-menu hidden" role="listbox" aria-label="AI 수준"></div>
+            </div>
+            <span class="composer-spacer"></span>
+            <button type="submit" id="send-button" aria-label="질문 보내기" title="보내기">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor"
+                  stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+
+        <div class="notice-bar" id="notice-bar">채팅 저장 여부는 상단 안내에서 확인할 수 있어요.</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 질문 수집 안내 시트(상단바 「안내」 버튼으로 열고 닫는다) -->
+<div id="sheet-backdrop" class="sheet-backdrop" aria-hidden="true"></div>
+<details class="privacy-note" id="question-privacy-note">
+  <summary>질문 수집 안내</summary>
+  <div class="privacy-sheet" role="dialog" aria-label="질문 수집 안내">
+    <div class="privacy-sheet-head">
+      <strong>질문 수집 안내</strong>
+      <button type="button" class="privacy-close" id="privacy-close" aria-label="질문 수집 안내 닫기">✕</button>
+    </div>
+    <ul>
+      <li><strong>공통비밀번호</strong>로 질문하면 질문과 답변을 저장하지 않으며 대화 내역도 열 수 없습니다.</li>
+      <li><strong>개인참여코드</strong>로 인증하면 그때부터 본인의 대화만 저장하고 다시 열 수 있습니다. 이전에 공통비밀번호로 나눈 대화는 옮겨지지 않습니다.</li>
+      <li><strong>대화 삭제</strong>는 대화 내역에서 할 수 있습니다. 공용 기기에서는 사용 후 인증을 해제해 주세요.</li>
+      <li><strong>서비스 개선용 질문 수집</strong>은 공통비밀번호를 제외한 경우에 적용됩니다. 이메일·전화번호·주민등록번호로 보이는 부분을 가린 질문과 결과 상태, 지역, 연도, 문항, AI 수준을 기록합니다.</li>
+    </ul>
+    <p>실명이나 연락처처럼 개인을 알아볼 수 있는 내용은 입력하지 마세요.</p>
+    <p class="privacy-full-notice">공개 통계를 바탕으로 답변합니다. 설문 원자료와 계정·학생 정보는 AI로 보내지 않습니다.</p>
   </div>
-</dialog>
-<script defer src="js/beagu-guide-popup-v1.js?v=20261218-guide-popup-v47"></script>
+</details>
+
+<!-- 대화 내역은 서버가 승인할 때만 불러온다. 잠긴 버튼은 인증 안내만 연다. -->
+<div id="history-backdrop" class="history-backdrop" aria-hidden="true"></div>
+<section class="history-panel hidden" id="history-panel" role="dialog" aria-modal="true" aria-label="대화 내역">
+  <div class="history-head">
+    <strong>대화 내역</strong>
+    <span class="history-me" id="history-me"></span>
+    <span class="history-head-spacer"></span>
+    <button type="button" class="history-new" id="history-new">＋ 새 대화</button>
+    <button type="button" class="history-close" id="history-close" aria-label="대화 내역 닫기">✕</button>
+  </div>
+  <div class="history-gate hidden" id="history-gate">
+    <h2>대화 내역이 잠겨 있어요</h2>
+    <p id="history-gate-copy">개인참여코드로 인증하면 그때부터 내 대화를 저장하고 다시 볼 수 있어요.</p>
+    <a id="history-auth" class="history-auth" href="levels.html#beaguLevelState">개인참여코드로 인증하기</a>
+    <a class="history-get-code" id="history-get-code" href="/go/survey/" target="_blank" rel="noopener noreferrer">설문에 참여하고 개인참여코드 받기</a>
+  </div>
+  <div class="history-status" id="history-status" role="status" aria-live="polite"></div>
+  <div class="history-list" id="history-list"></div>
+</section>
+
+<!-- 사이트 전체에서 사용하는 인증 창을 그대로 쓴다. 참여코드는 Q&A로 보내지 않는다. -->
+<span id="beaguLevelState" data-level="checking" hidden></span>
+<script defer src="js/beagu-participation-auth-v2.js?v=qa-personal-20261222"></script>
+<!-- 기존 사이트 로그인(Supabase Auth) 세션과 공개 키 설정. admin-updates.html과 같은 로더. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="js/supabase-config.js"></script>
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------ *
+ * 설정
+ * ------------------------------------------------------------------ */
+const QA_ENDPOINT = "https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-school-qa-v1";
+
+// Auth 계정과 별개인 참여코드 세션은 같은 사람의 것이라고 간주하지 않는다.
+// 토큰은 요청 비교를 위한 메모리에만 둔다. 저장소에는 혼용 여부 한 비트만 둔다.
+// 개발 검증용 ?qa_eval=1은 인증/한도는 그대로 두고 계정 대화만 사용하지 않는다.
+const evaluationMode = !!window.location && new URL(window.location.href).searchParams.get("qa_eval") === "1";
+const authApi = typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.auth;
+const participationKeys = ["beagu-level-session-v1", "beagu-member-login-session-v2"];
+const authStorageKey = "sb-" + new URL(QA_ENDPOINT).hostname.split(".")[0] + "-auth-token";
+const pausedKey = "beagu-qa-history-paused-v1";
+let activeSession = null;
+let sessionRevision = 0;
+let listRevision = 0;
+let selectionRevision = 0;
+let conversationRevision = 0;
+let suspended = false;
+
+async function readSession() {
+  const revision = sessionRevision;
+  const primary = localStorage.getItem(participationKeys[0]) || "";
+  const member = localStorage.getItem(participationKeys[1]) || "";
+  const level = primary || member;
+  // 로그인키가 동시에 남은 경우 개인 기록을 추측하지 않는다.
+  const ambiguous = !!(primary && member);
+  let result;
+  try { result = authApi ? await authApi.getSession() : null; }
+  catch (error) { if (!level) throw error; result = { error }; }
+  if (revision !== sessionRevision) throw new Error("session_changed");
+  if (result?.error && !level) throw result.error;
+  const session = result?.data?.session;
+  const token = session?.access_token || "";
+  const owner = session?.user?.id || "";
+  // 참여코드만 해제한 뒤 브라우저에 남았던 Auth 계정이 갑자기 활성화되지 않게 한다.
+  let paused = !!localStorage.getItem(pausedKey);
+  if (level && (token || result?.error) && !paused) {
+    localStorage.setItem(pausedKey, "1");
+    paused = true;
+  } else if (authApi && !session && !result?.error && paused) {
+    localStorage.removeItem(pausedKey);
+    paused = false;
+  }
+  const standalone = !!(token && owner && !session.user.is_anonymous && !level && !paused);
+  const expires = standalone ? Number(session.expires_at) * 1000 : 0;
+  if (expires && expires <= Date.now()) throw new Error("session_expired");
+  return { token, owner, level, ambiguous, standalone, expires, history: false, kind: "locked" };
+}
+
+function clearSession(message) {
+  ++sessionRevision;
+  const old = activeSession;
+  activeSession = null;
+  old?.controller?.abort();
+  if (old?.expiryTimer) clearTimeout(old.expiryTimer);
+  setHistoryAccess(false);
+  clearConversation();
+  limitReached = false;
+  limitView.classList.add("hidden");
+  remainingBadge.textContent = "오늘 남은 질문 확인 중…";
+  authKind = "";
+  setUserLevel(0);
+  closeLevelMenu();
+  setComposerEnabled(false);
+  chatView.classList.add("hidden");
+  lockedView.classList.remove("hidden");
+  lockedMessage.textContent = message || "로그인 상태를 확인하는 중입니다…";
+}
+
+function restartSession() {
+  clearSession();
+  const revision = sessionRevision;
+  // Supabase의 동기식 인증 콜백 안에서 getSession을 호출하지 않는다.
+  setTimeout(() => { if (!suspended && revision === sessionRevision) void init(); }, 0);
+}
+
+async function sessionCurrent(expected) {
+  if (!expected || expected !== activeSession) return false;
+  let live;
+  try { live = await readSession(); }
+  catch (_) {
+    if (activeSession === expected) clearSession("로그인 상태를 확인할 수 없어요. 새로고침해 주세요.");
+    return false;
+  }
+  if (expected !== activeSession) return false;
+  if (expected.owner !== live.owner || expected.token !== live.token ||
+      expected.level !== live.level || expected.standalone !== live.standalone ||
+      expected.ambiguous !== live.ambiguous || (expected.expires && Date.now() >= expected.expires)) {
+    restartSession();
+    return false;
+  }
+  return true;
+}
+
+/* ------------------------------------------------------------------ *
+ * DOM 참조
+ * ------------------------------------------------------------------ */
+const lockedView = document.getElementById("locked-view");
+const lockedMessage = document.getElementById("locked-message");
+const chatView = document.getElementById("chat-view");
+const messagesEl = document.getElementById("messages");
+const remainingBadge = document.getElementById("remaining-badge");
+const limitView = document.getElementById("limit-view");
+const composer = document.getElementById("composer");
+const questionEl = document.getElementById("question");
+const sendButton = document.getElementById("send-button");
+const levelPicker = document.getElementById("level-picker");
+const levelButton = document.getElementById("ai-level-button");
+const levelButtonLabel = document.getElementById("ai-level-button-label");
+const levelMenu = document.getElementById("ai-level-menu");
+const levelNeedle = levelButton.querySelector(".gauge-needle");
+const userLevelChip = document.getElementById("user-level-chip");
+const privacyToggle = document.getElementById("privacy-toggle");
+const privacyNote = document.getElementById("question-privacy-note");
+const privacyClose = document.getElementById("privacy-close");
+const sheetBackdrop = document.getElementById("sheet-backdrop");
+const dock = document.getElementById("dock");
+const topbar = document.querySelector(".topbar");
+const streamEl = document.getElementById("stream");
+const historyToggle = document.getElementById("history-toggle");
+const historyPanel = document.getElementById("history-panel");
+const historyBackdrop = document.getElementById("history-backdrop");
+const historyList = document.getElementById("history-list");
+const historyStatus = document.getElementById("history-status");
+const historyNew = document.getElementById("history-new");
+const historyClose = document.getElementById("history-close");
+const historyMe = document.getElementById("history-me");
+const loginHint = document.getElementById("login-hint");
+const resumeCard = document.getElementById("resume-card");
+const resumeTitle = document.getElementById("resume-title");
+const resumeSub = document.getElementById("resume-sub");
+const resumeButton = document.getElementById("resume-button");
+const todayDateEl = document.getElementById("today-date");
+const todayLineEl = document.getElementById("today-line");
+const todayAskButton = document.getElementById("today-ask");
+const historyGate = document.getElementById("history-gate");
+const gateCopy = document.getElementById("history-gate-copy");
+const historyAuth = document.getElementById("history-auth");
+const getCode = document.getElementById("history-get-code");
+const noticeBar = document.getElementById("notice-bar");
+const codeCard = document.getElementById("code-card");
+const codeCardTitle = document.getElementById("code-card-title");
+const codeCardCopy = document.getElementById("code-card-copy");
+const codeCardForm = document.getElementById("code-card-form");
+const codeCardInput = document.getElementById("code-card-input");
+const codeCardToggle = document.getElementById("code-card-toggle");
+const codeCardSubmit = document.getElementById("code-card-submit");
+const codeCardMessage = document.getElementById("code-card-message");
+const codeCardNoCode = document.getElementById("code-card-nocode");
+const codeCardNoCodeToggle = document.getElementById("code-card-nocode-toggle");
+const codeCardFallback = document.getElementById("code-card-fallback");
+const codeCardSkip = document.getElementById("code-card-skip");
+const personalWelcome = document.getElementById("personal-welcome");
+const personalWelcomeTitle = document.getElementById("personal-welcome-title");
+const personalWelcomeCopy = document.getElementById("personal-welcome-copy");
+
+let sending = false;
+let currentThreadId = null;   // 로그인 회원 대화 이어쓰기용 스레드 ID
+let historyAllowed = false;         // 서버가 허용한 본인 대화 내역 접근 여부
+let limitReached = false;     // 오늘 질문 한도 소진 여부
+let threadsCache = [];        // list_threads 결과
+let lastPlanContext = null;   // 직전 응답의 plan_context — 같은 대화의 후속 질문 context로만 돌려준다
+
+/* ------------------------------------------------------------------ *
+ * AI 수준 선택 — 입력창 왼쪽의 ChatGPT식 게이지(시계 모양) 버튼.
+ * 세 가지 수준 모두 AI가 질문을 해석한다. 회원 레벨과 관계없이 어느 수준이든
+ * 고를 수 있고(클라이언트 잠금 없음), 등급 차이는 서버가 강제하는 하루 질문
+ * 한도(Lv.0 5회 · Lv.1 15회 · Lv.2 40회)로 둔다. 기본값은 자세한 답변(smart).
+ * 게이지 바늘은 왼쪽(빠른) · 가운데(자세한) · 오른쪽(깊은)으로 기울어진다.
+ * ------------------------------------------------------------------ */
+const AI_LEVELS = [
+  { id: "basic", icon: "⚡", name: "빠른 답변", desc: "빠르게 해석해 바로 답해요" },
+  { id: "smart", icon: "🧠", name: "자세한 답변", desc: "꼼꼼히 해석해 자세히 답해요" },
+  { id: "deep", icon: "🔬", name: "깊은 답변", desc: "분포·확장 문항까지 깊이 봐요" },
+];
+const NEEDLE_DEG = { basic: -52, smart: 0, deep: 52 };
+const LEVEL_MENU_NOTE = "세 가지 수준 모두 AI가 질문을 해석해요. 회원 레벨과 관계없이 어느 수준이든 고를 수 있고, 하루 질문 한도는 Lv.0 5회 · Lv.1 15회 · Lv.2 40회예요.";
+
+let userLevel = 0;              // 서버가 확인한 레벨(표시용). AI 수준 선택은 막지 않는다
+let authKind = "";              // 서버가 알려준 호출자 종류(admin/session/public)
+let selectedAiLevel = "smart";  // 기본값: AI가 해석하는 자세한 답변
+
+function levelById(id) {
+  return AI_LEVELS.find((level) => level.id === id) || AI_LEVELS[1];
+}
+function levelChipText() {
+  if (authKind === "admin") return "관리자";
+  return "Lv." + userLevel;
+}
+function renderUserChip() {
+  if (!userLevelChip) return;
+  userLevelChip.textContent = levelChipText();
+  userLevelChip.classList.toggle("admin", authKind === "admin");
+  userLevelChip.classList.toggle("public", authKind === "public");
+}
+function updateLevelButton() {
+  const current = levelById(selectedAiLevel);
+  levelButtonLabel.textContent = current.name;
+  levelButton.dataset.level = current.id;
+  if (levelNeedle) {
+    levelNeedle.style.transform = "rotate(" + (NEEDLE_DEG[current.id] || 0) + "deg)";
+  }
+  levelButton.setAttribute("aria-label", "AI 수준: " + current.name + " · 눌러서 바꾸기");
+  levelButton.title = current.icon + " " + current.name;
+}
+function renderLevelMenu() {
+  levelMenu.textContent = "";
+
+  const head = document.createElement("div");
+  head.className = "level-menu-head";
+  const headTitle = document.createElement("span");
+  headTitle.textContent = "AI 답변 수준";
+  const headMe = document.createElement("span");
+  headMe.className = "level-menu-me";
+  headMe.textContent = levelChipText();
+  head.append(headTitle, headMe);
+  levelMenu.appendChild(head);
+
+  for (const level of AI_LEVELS) {
+    const selected = level.id === selectedAiLevel;
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "level-option";
+    option.dataset.level = level.id;
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", selected ? "true" : "false");
+    const icon = document.createElement("span");
+    icon.className = "level-option-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = level.icon;
+    const text = document.createElement("span");
+    text.className = "level-option-text";
+    const name = document.createElement("strong");
+    name.textContent = level.name;
+    const desc = document.createElement("small");
+    desc.textContent = level.desc;
+    desc.title = level.desc;
+    text.append(name, desc);
+    option.title = level.icon + " " + level.name + " · " + level.desc;
+    const tag = document.createElement("span");
+    tag.className = "level-option-tag";
+    tag.textContent = selected ? "✓ 선택됨" : "";
+    option.append(icon, text, tag);
+    option.addEventListener("click", () => chooseAiLevel(level.id));
+    levelMenu.appendChild(option);
+  }
+
+  const foot = document.createElement("div");
+  foot.className = "level-menu-foot";
+  foot.textContent = LEVEL_MENU_NOTE;
+  levelMenu.appendChild(foot);
+}
+function openLevelMenu() {
+  renderLevelMenu();
+  levelMenu.classList.remove("hidden");
+  levelButton.setAttribute("aria-expanded", "true");
+}
+function closeLevelMenu() {
+  levelMenu.classList.add("hidden");
+  levelButton.setAttribute("aria-expanded", "false");
+}
+function chooseAiLevel(id) {
+  selectedAiLevel = levelById(id).id;
+  updateLevelButton();
+  renderLevelMenu();
+  closeLevelMenu();
+  questionEl.focus();
+}
+function setUserLevel(level) {
+  userLevel = Math.max(0, Math.min(2, Number(level) || 0));
+  renderUserChip();
+  renderLevelMenu();
+}
+levelButton.addEventListener("click", () => {
+  if (levelMenu.classList.contains("hidden")) openLevelMenu(); else closeLevelMenu();
+});
+document.addEventListener("click", (event) => {
+  if (!levelPicker.contains(event.target)) closeLevelMenu();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeLevelMenu();
+});
+
+/* ------------------------------------------------------------------ *
+ * 질문 수집 안내 시트 — 상단바 「안내」 버튼으로 details.privacy-note를
+ * 열고 닫는다. 모바일 화면을 차지하지 않도록 닫혀 있을 때는 숨긴다.
+ * ------------------------------------------------------------------ */
+function syncPrivacyState() {
+  const open = privacyNote.hasAttribute("open");
+  privacyToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  document.body.classList.toggle("sheet-open", open);
+}
+function openPrivacy() { privacyNote.setAttribute("open", ""); syncPrivacyState(); }
+function closePrivacy() { privacyNote.removeAttribute("open"); syncPrivacyState(); }
+privacyToggle.addEventListener("click", () => {
+  if (privacyNote.hasAttribute("open")) closePrivacy(); else openPrivacy();
+});
+privacyClose.addEventListener("click", closePrivacy);
+sheetBackdrop.addEventListener("click", closePrivacy);
+privacyNote.addEventListener("toggle", syncPrivacyState);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && privacyNote.hasAttribute("open")) closePrivacy();
+});
+
+/* ------------------------------------------------------------------ *
+ * 레이아웃 보정 — 상단바·하단 독 높이를 CSS 변수에 반영해 스트림의
+ * 위/아래 여백과 scrollIntoView 위치가 겹치지 않게 한다.
+ * ------------------------------------------------------------------ */
+function syncChromeHeights() {
+  if (topbar) {
+    const topH = topbar.offsetHeight;
+    if (topH > 0) document.documentElement.style.setProperty("--top-h", (topH + 6) + "px");
+  }
+  if (dock) {
+    const dockH = dock.offsetHeight;
+    if (dockH > 0) document.documentElement.style.setProperty("--dock-h", (dockH + 6) + "px");
+  }
+}
+window.addEventListener("resize", syncChromeHeights);
+if (typeof ResizeObserver !== "undefined") {
+  const chromeObserver = new ResizeObserver(syncChromeHeights);
+  if (topbar) chromeObserver.observe(topbar);
+  if (dock) chromeObserver.observe(dock);
+}
+
+/* ------------------------------------------------------------------ *
+ * 서버 호출 — 질문 텍스트와 세션 토큰만 보낸다.
+ * 등급·한도·날짜는 클라이언트가 주장하지 않는다.
+ * ------------------------------------------------------------------ */
+async function callQa(payload, session, history = false) {
+  // 이전 화면에서 만든 질문·문맥을 새 계정의 토큰으로 보내지 않는다.
+  if (!await sessionCurrent(session) || session !== activeSession || (history && !session.history)) {
+    throw new Error("session_changed");
+  }
+  const headers = { "Content-Type": "application/json" };
+  if (typeof SUPABASE_PUBLISHABLE_KEY === "string" && SUPABASE_PUBLISHABLE_KEY) {
+    headers["apikey"] = SUPABASE_PUBLISHABLE_KEY;
+  }
+  if (session.level) headers["X-Beagu-Session"] = session.level;
+  else if (session.standalone) headers["Authorization"] = "Bearer " + session.token;
+  const res = await fetch(QA_ENDPOINT, {
+    method: "POST",
+    cache: "no-store",
+    signal: session.controller?.signal,
+    headers,
+    body: JSON.stringify(payload),
+  });
+  let data = null;
+  try { data = await res.json(); } catch (_) { /* 본문 없는 응답 허용 */ }
+  if (!await sessionCurrent(session) || session !== activeSession) throw new Error("session_changed");
+  if (res.status === 401 || (res.status === 403 && (history || data?.error !== "level_required"))) {
+    clearSession("로그인 상태를 다시 확인한 뒤 새로고침해 주세요.");
+    throw new Error("session_expired");
+  }
+  if (session.history && (data?.session_invalid === true || data?.history_allowed === false ||
+      (data?.history_kind && data.history_kind !== session.kind))) {
+    restartSession();
+    throw new Error("history_revoked");
+  }
+  return { status: res.status, data };
+}
+
+// 서버가 확인한 레벨(user_level)·호출자 종류(auth_kind)를 화면 표시에만 반영한다.
+// 클라이언트가 레벨을 주장하지 않는다: 서버 응답 값만 반영한다.
+function syncUserLevel(data) {
+  if (data && typeof data.auth_kind === "string" && data.auth_kind) authKind = data.auth_kind;
+  if (data && typeof data.user_level === "number" && Number.isFinite(data.user_level)) {
+    setUserLevel(data.user_level);
+  } else if (authKind) {
+    renderUserChip();
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * 표시 도우미 — 모든 텍스트는 textContent로만 넣는다 (XSS 방지).
+ * 숫자는 서버 필드를 템플릿으로 직접 렌더링한다.
+ * ------------------------------------------------------------------ */
+function addMessage(kind, text) {
+  const el = document.createElement("div");
+  el.className = "msg " + kind;
+  el.textContent = text;
+  if (kind === "user") chatView.classList.add("has-messages");
+  messagesEl.appendChild(el);
+  el.scrollIntoView({ block: "end" });
+  return el;
+}
+
+function renderRemaining(data) {
+  if (!data) return;
+  if (typeof data.remaining !== "number") {
+    // 한도 카운터가 없는 호출자(서버 limit 0): 남은 횟수를 주장하지 않는다.
+    if (data.limit === 0) remainingBadge.textContent = "오늘 남은 질문 확인 중";
+    return;
+  }
+  const limit = typeof data.limit === "number" ? data.limit : null;
+  remainingBadge.textContent = limit !== null
+    ? `오늘 ${data.remaining}/${limit}`
+    : `오늘 남은 질문 ${data.remaining}회`;
+  remainingBadge.title = limit !== null
+    ? `오늘 남은 질문 ${data.remaining}회 / ${limit}회 · 자정 KST 초기화`
+    : `오늘 남은 질문 ${data.remaining}회 · 자정 KST 초기화`;
+  remainingBadge.setAttribute("aria-label", remainingBadge.title);
+}
+
+function setComposerEnabled(enabled) {
+  questionEl.disabled = !enabled;
+  sendButton.disabled = !enabled;
+}
+
+function showLimitExceeded(data) {
+  limitReached = true;
+  renderRemaining(data);
+  limitView.classList.remove("hidden");
+  setComposerEnabled(false);
+}
+
+/*
+ * 집계 결과 렌더링.
+ * result 필드 (서버 계약):
+ *   status: "answered" | "tie_hold" | "private"
+ *   year, region, item_label, value_label
+ *   numerator_schools     — 해당 값을 답한 유효 응답 학교 수
+ *   denominator_schools   — 유효 응답 학교 수 (주 비율의 분모)
+ *   excluded_tie_schools  — 동률로 판단 보류해 제외한 학교 수
+ *   region_total_schools  — 지역 전체 초등학교 수
+ *   response_rate_percent — 응답률(%) = denominator / region_total
+ * private이면 서버가 숫자를 아예 보내지 않으며, 화면도 숫자를 만들지 않는다.
+ */
+function appendDenominator(el, result) {
+  // 분모 병기: 유효 응답 학교 수 + 지역 전체 학교 수 + 응답률 + 동률 제외 수
+  const parts = [];
+  if (typeof result.denominator_schools === "number") {
+    parts.push(`유효 응답 학교 ${result.denominator_schools}개교`);
+  }
+  if (typeof result.region_total_schools === "number") {
+    parts.push(`지역 전체 ${result.region_total_schools}개교`);
+  }
+  if (typeof result.response_rate_percent === "number") {
+    parts.push(`응답률 ${result.response_rate_percent}%`);
+  }
+  if (typeof result.excluded_tie_schools === "number" &&
+      result.excluded_tie_schools > 0) {
+    parts.push(`동률로 판단 보류해 제외한 학교 ${result.excluded_tie_schools}개교`);
+  }
+  if (parts.length > 0) {
+    const denom = document.createElement("span");
+    denom.className = "denominator";
+    denom.textContent = parts.join(" · ");
+    el.appendChild(denom);
+  }
+  // 레벨 안내(예: Lv.0 시군구→시도 강등, 목록 잠금)가 있으면 서버 문구를 그대로 덧붙인다.
+  if (typeof result.level_message === "string" && result.level_message) {
+    const note = document.createElement("span");
+    note.className = "denominator";
+    note.textContent = result.level_message;
+    el.appendChild(note);
+  }
+}
+
+function renderResult(result) {
+  if (!result || result.status === "private" || result.status === "level_locked") {
+    // 소표본 비공개·레벨 잠금은 서버 문구만 보여 준다(숫자를 만들지 않는다).
+    const el = addMessage("bot",
+      (result && (result.message || result.level_message)) ||
+      "대상 학교가 적어 답변을 공개할 수 없습니다.");
+    if (result && result.status === "level_locked") appendDenominator(el, result);
+    return;
+  }
+
+  const where = [result.year ? result.year + "년" : null, result.region, result.item_label]
+    .filter(Boolean).join(" ");
+
+  let headline;
+  if (result.status === "tie_hold") {
+    headline = `${where}: 응답이 갈려 하나로 단정하기 어려워 판단을 보류합니다.`;
+  } else {
+    headline = `${where}: 가장 많이 나온 답은 「${result.value_label}」입니다.`;
+    if (typeof result.numerator_schools === "number" &&
+        typeof result.denominator_schools === "number" &&
+        result.denominator_schools > 0) {
+      const pct = Math.round(
+        (result.numerator_schools / result.denominator_schools) * 100);
+      headline += ` 유효 응답 학교 ${result.denominator_schools}개교 중 ` +
+        `${result.numerator_schools}개교(${pct}%)가 그렇게 답했습니다.`;
+    }
+  }
+
+  const el = addMessage("bot", headline);
+  appendDenominator(el, result);
+}
+
+function renderClarify(data) {
+  const el = addMessage("bot",
+    data.clarify_question || data.message ||
+    "질문을 조금 더 구체적으로 적어 주세요. 지역·연도·궁금한 항목을 함께 넣어 주시면 좋습니다.");
+  if (Array.isArray(data.clarify_options) && data.clarify_options.length > 0) {
+    const wrap = document.createElement("div");
+    wrap.className = "clarify-options";
+    for (const option of data.clarify_options) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = option;
+      btn.addEventListener("click", () => submitQuestion(option));
+      wrap.appendChild(btn);
+    }
+    el.appendChild(wrap);
+  }
+}
+
+function renderServiceAnswer(data) {
+  // 배구지수 자체 질문의 답 — 기존 안내·FAQ 문구를 요약한 서버 문장과 링크.
+  const el = addMessage("bot", data.answer || "안내를 찾았어요.");
+  if (data.url) {
+    const link = document.createElement("a");
+    link.className = "service-link";
+    link.href = data.url;
+    link.textContent = (data.url_label || "안내 보기") + " →";
+    el.appendChild(link);
+  }
+}
+
+// 개별 학교 답변의 학교 상세 링크 — 서버가 만든 school-report.html?school_id=… 주소만 허용한다.
+function appendSchoolLink(el, data) {
+  if (typeof data.school_url !== "string" ||
+      !/^school-report\.html\?school_id=[0-9A-Za-z%._-]+$/.test(data.school_url)) return;
+  const link = document.createElement("a");
+  link.className = "service-link";
+  link.href = data.school_url;
+  link.textContent = "학교 상세 보기 →";
+  el.appendChild(link);
+}
+
+// school_info — 위치·주소·교육지원청·설립구분 같은 이미 공개된 학교 기본정보(전 레벨).
+function renderSchoolInfo(data) {
+  const el = addMessage("bot", data.message || `${data.school_name || "학교"} 기본정보입니다.`);
+  appendSchoolLink(el, data);
+}
+
+// school_item — 개별 학교 설문 문항의 공개 승인 대표값(Lv.1+) 또는 대표값 없음.
+function renderSchoolItem(data) {
+  const el = addMessage("bot", data.message ||
+    (data.value_label
+      ? `${data.year || ""}년 ${data.school_name || "학교"}의 「${data.item_label || "문항"}」 대표값은 「${data.value_label}」입니다.`
+      : `아직 공개 승인된 대표값이 없습니다.`));
+  appendSchoolLink(el, data);
+}
+
+/* ------------------------------------------------------------------ *
+ * 지역 초등학교 명부(region_schools) — 서버가 공개 명부(public.schools)에서
+ * 센 운영 중 초등학교 수와 예시 학교를 그대로 렌더링한다. 숫자는 서버 값을
+ * 쓰고 화면에서 추측하거나 더하지 않는다. 주소·링크도 서버가 만든 허용
+ * 형식만 사용한다.
+ * ------------------------------------------------------------------ */
+function safeInternalHref(value) {
+  if (typeof value !== "string") return null;
+  const href = value.trim();
+  if (/^school-report\.html\?school_id=[0-9A-Za-z%._-]+$/.test(href)) return href;
+  if (href === "school-report.html" || href === "/" || href === "index.html" || href === "/index.html") return href;
+  return null;
+}
+
+function appendLinkChips(el, links) {
+  if (!links || typeof links !== "object") return;
+  const items = [];
+  const report = safeInternalHref(links.school_report);
+  if (report) items.push([report, "학교별 리포트 보기 →"]);
+  const home = safeInternalHref(links.home);
+  if (home) items.push([home, "둘러보기 →"]);
+  if (!items.length) return;
+  const wrap = document.createElement("div");
+  wrap.className = "msg-links";
+  for (const [href, label] of items) {
+    const a = document.createElement("a");
+    a.className = "service-link";
+    a.href = href;
+    a.textContent = label;
+    wrap.appendChild(a);
+  }
+  el.appendChild(wrap);
+}
+
+/* ------------------------------------------------------------------ *
+ * answer_links (v2.01.36) — Edge v4가 answered 응답에 붙이는 허용 링크
+ * answer_links: [{label, href}]를 답변 말풍선 아래 링크 칩으로 그린다.
+ *   · answer_links가 없거나 빈 배열이면 기존 응답과 100% 같은 화면을 그린다.
+ *   · href는 같은 출처(https://baeguindex.com)의 .html 경로만 허용한다.
+ *     javascript: · data: · 외부 도메인 · 프로토콜 상대 주소는 버린다.
+ *   · 이미 그 말풍선에 같은 주소의 링크(학교 상세 버튼 · 지역 명부 칩 ·
+ *     목록 링크)가 있으면 중복 칩을 만들지 않는다.
+ *   · label은 textContent로만 넣고, answer_text_source는 화면에 쓰지 않는다.
+ * ------------------------------------------------------------------ */
+const ANSWER_LINK_ORIGIN = "https://baeguindex.com";
+function safeAnswerLinkHref(value) {
+  if (typeof value !== "string") return null;
+  const raw = value.trim();
+  if (!raw || raw.length > 300) return null;
+  if (/[\u0000-\u001f\u007f]/.test(raw)) return null;
+  let parsed;
+  try {
+    parsed = new URL(raw, ANSWER_LINK_ORIGIN + "/");
+  } catch (_) {
+    return null;
+  }
+  if (parsed.origin !== ANSWER_LINK_ORIGIN) return null;
+  if (parsed.username || parsed.password) return null;
+  if (!parsed.pathname.endsWith(".html")) return null;
+  if (!/^\/[A-Za-z0-9._~%/-]+\.html$/.test(parsed.pathname)) return null;
+  return raw;
+}
+
+function answerLinkKey(href) {
+  if (typeof href !== "string" || !href.trim()) return null;
+  try {
+    const parsed = new URL(href.trim(), ANSWER_LINK_ORIGIN + "/");
+    if (parsed.origin !== ANSWER_LINK_ORIGIN) return null;
+    return parsed.origin + parsed.pathname + parsed.search;
+  } catch (_) {
+    return null;
+  }
+}
+
+function appendAnswerLinks(el, data) {
+  if (!el || !data || typeof data !== "object") return;
+  let source = null;
+  if (Array.isArray(data.answer_links) && data.answer_links.length) {
+    source = data.answer_links;
+  } else if (data.result && Array.isArray(data.result.answer_links) &&
+      data.result.answer_links.length) {
+    // 집계(ratio·list) 응답은 result.answer_links에도 같은 값을 넣는다.
+    source = data.result.answer_links;
+  }
+  if (!source) return;
+
+  // 이미 이 말풍선에 그려진 링크는 중복으로 붙이지 않는다.
+  const seen = new Set();
+  if (typeof el.querySelectorAll === "function") {
+    for (const anchor of el.querySelectorAll("a")) {
+      const attr = typeof anchor.getAttribute === "function" ? anchor.getAttribute("href") : null;
+      const key = answerLinkKey(attr !== null && attr !== undefined ? attr : anchor.href);
+      if (key) seen.add(key);
+    }
+  }
+  const items = [];
+  for (const item of source) {
+    if (!item || typeof item !== "object") continue;
+    const href = safeAnswerLinkHref(item.href);
+    if (!href) continue;
+    const key = answerLinkKey(href);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    const label = typeof item.label === "string" && item.label.trim()
+      ? item.label.trim().slice(0, 60) : "바로가기";
+    items.push([href, label]);
+    if (items.length >= 4) break;
+  }
+  if (!items.length) return;
+  const wrap = document.createElement("div");
+  wrap.className = "msg-links answer-links";
+  for (const [href, label] of items) {
+    const a = document.createElement("a");
+    a.className = "service-link answer-link";
+    a.href = href;
+    a.textContent = label;
+    wrap.appendChild(a);
+  }
+  el.appendChild(wrap);
+}
+
+/*
+ * 새 AI 구조화 의도(compare · region_compare · trend · composite_search ·
+ * interpretation) 응답 렌더링. 서버가 돌려준 message와 구조화 필드만
+ * textContent로 그리며, 숫자·라벨을 화면에서 계산하거나 만들어 내지 않는다.
+ */
+function appendAnswerRows(el, rows) {
+  if (!rows || !rows.length) return;
+  const list = document.createElement("ul");
+  list.className = "answer-rows";
+  for (const row of rows) {
+    const li = document.createElement("li");
+    li.className = "answer-row";
+    const key = document.createElement("span");
+    key.className = "answer-row-key";
+    key.textContent = row.key;
+    const val = document.createElement("span");
+    val.className = "answer-row-val" + (row.muted ? " muted" : "");
+    val.textContent = row.value;
+    li.append(key, val);
+    list.appendChild(li);
+  }
+  el.appendChild(list);
+}
+
+// interpretation — 지표 해석·자료 없음·서비스 범위 안내(서버 고정 문구, 수치 없음).
+function renderInterpretation(data) {
+  addMessage("bot", data.message || "안내를 찾았어요.");
+}
+
+// compare — 두 학교의 공개 백분위(percentile) 또는 문항 대표값(question) 비교.
+function renderCompare(data) {
+  const el = addMessage("bot", data.message || "두 학교를 비교했어요.");
+  const values = Array.isArray(data.values) ? data.values : [];
+  const rows = [];
+  for (const item of values) {
+    if (!item || typeof item !== "object") continue;
+    const name = typeof item.school_name === "string" && item.school_name.trim()
+      ? item.school_name.trim() : "학교";
+    let value = "자료 없음";
+    let muted = true;
+    if (data.metric === "percentile") {
+      if (typeof item.value === "number" && Number.isFinite(item.value)) {
+        value = `백분위 ${item.value}`;
+        muted = false;
+      }
+    } else if (typeof item.value_label === "string" && item.value_label.trim()) {
+      value = `「${item.value_label}」`;
+      muted = false;
+    }
+    rows.push({ key: name, value, muted });
+  }
+  appendAnswerRows(el, rows);
+}
+
+// region_compare — 두 시도의 같은 문항 분포·비율 비교(sides[]).
+function renderRegionCompare(data) {
+  const el = addMessage("bot", data.message || "두 지역을 비교했어요.");
+  const sides = Array.isArray(data.sides) ? data.sides : [];
+  const rows = [];
+  for (const side of sides) {
+    if (!side || typeof side !== "object") continue;
+    const name = typeof side.sido === "string" && side.sido.trim() ? side.sido.trim() : "지역";
+    if (side.status === "answered") {
+      const parts = [];
+      if (typeof side.value_label === "string" && side.value_label) parts.push(`「${side.value_label}」`);
+      if (typeof side.denominator === "number" && typeof side.numerator === "number") {
+        let line = `유효 응답 ${side.denominator}개교 중 ${side.numerator}개교`;
+        if (typeof side.percent === "number") line += `(${side.percent}%)`;
+        parts.push(line);
+      }
+      if (typeof side.region_total === "number") parts.push(`지역 전체 ${side.region_total}개교`);
+      rows.push({ key: name, value: parts.join(" · ") || "자료 없음", muted: parts.length === 0 });
+    } else {
+      rows.push({
+        key: name,
+        value: typeof side.message === "string" && side.message
+          ? side.message : "자료를 공개할 수 없습니다.",
+        muted: true,
+      });
+    }
+  }
+  appendAnswerRows(el, rows);
+}
+
+// trend — 연도별 공개 승인 대표값. 문항은 values[], 백분위는 series{연도: 값}.
+function renderTrend(data) {
+  const el = addMessage("bot", data.message || "연도별 변화입니다.");
+  const rows = [];
+  const series = data.series && typeof data.series === "object" && !Array.isArray(data.series)
+    ? data.series : null;
+  if (data.metric === "percentile" || (series && !Array.isArray(data.values))) {
+    if (series) {
+      for (const year of Object.keys(series).sort()) {
+        const v = series[year];
+        if (typeof v === "number" && Number.isFinite(v)) {
+          rows.push({ key: `${year}년 백분위`, value: `${v}` });
+        } else {
+          rows.push({ key: `${year}년 백분위`, value: "공개 자료 없음", muted: true });
+        }
+      }
+    }
+  } else if (Array.isArray(data.values)) {
+    for (const point of data.values) {
+      if (!point || typeof point !== "object" || typeof point.year !== "number") continue;
+      const key = `${point.year}년`;
+      if (point.status === "answered") {
+        let value = typeof point.value_label === "string" && point.value_label
+          ? `「${point.value_label}」` : "「자료 없음」";
+        if (typeof point.percent === "number" && typeof point.numerator === "number" &&
+            typeof point.denominator === "number") {
+          value += ` (${point.numerator}/${point.denominator}개교, ${point.percent}%)`;
+        }
+        rows.push({ key, value });
+      } else if (point.status === "unpublished") {
+        rows.push({ key, value: "공개 승인 전", muted: true });
+      } else if (point.status === "not_surveyed") {
+        rows.push({ key, value: "문항 없음", muted: true });
+      } else if (point.status === "private") {
+        rows.push({ key, value: "소표본 비공개", muted: true });
+      } else {
+        rows.push({ key, value: "자료 없음", muted: true });
+      }
+    }
+  }
+  appendAnswerRows(el, rows);
+}
+
+// composite_search — 조건을 모두 만족하는 공개 승인 학교 목록(matched_schools[]).
+function renderCompositeSearch(data) {
+  const el = addMessage("bot", data.message || "조건에 맞는 학교를 찾았어요.");
+  const schools = Array.isArray(data.matched_schools) ? data.matched_schools : [];
+  if (!schools.length) return;
+  const list = document.createElement("ul");
+  list.className = "region-school-list";
+  for (const school of schools) {
+    if (!school || typeof school.school_name !== "string" || !school.school_name.trim()) continue;
+    const li = document.createElement("li");
+    const href = safeInternalHref(school.school_url);
+    const item = document.createElement(href ? "a" : "div");
+    item.className = "region-school-item";
+    if (href) item.href = href;
+    const nameRow = document.createElement("span");
+    nameRow.className = "region-school-name";
+    const name = document.createElement("span");
+    name.textContent = school.school_name.trim();
+    nameRow.appendChild(name);
+    if (href) {
+      const go = document.createElement("span");
+      go.className = "region-school-go";
+      go.textContent = "학교 상세 →";
+      nameRow.appendChild(go);
+    }
+    item.appendChild(nameRow);
+    li.appendChild(item);
+    list.appendChild(li);
+  }
+  if (list.children.length) el.appendChild(list);
+}
+
+function renderRegionSchools(data) {
+  const total = typeof data.total_schools === "number" && Number.isFinite(data.total_schools)
+    ? data.total_schools : 0;
+  const message = data.message || data.clarify_question ||
+    (data.region
+      ? `${data.region}의 운영 중인 초등학교는 모두 ${total}개교입니다.`
+      : "지역 초등학교 명부를 찾았어요.");
+  const el = addMessage("bot", message);
+  chatView.classList.add("has-messages");
+
+  if (total > 0) {
+    const badge = document.createElement("span");
+    badge.className = "region-count-badge";
+    badge.textContent = "🏫 총 " + total.toLocaleString("ko-KR") + "개교";
+    el.appendChild(badge);
+
+    const schools = Array.isArray(data.sample_schools) ? data.sample_schools : [];
+    const list = document.createElement("ul");
+    list.className = "region-school-list";
+    for (const school of schools) {
+      if (!school || typeof school.school_name !== "string" || !school.school_name.trim()) continue;
+      const li = document.createElement("li");
+      const href = safeInternalHref(school.school_url);
+      const item = document.createElement(href ? "a" : "div");
+      item.className = "region-school-item";
+      if (href) item.href = href;
+      const nameRow = document.createElement("span");
+      nameRow.className = "region-school-name";
+      const name = document.createElement("span");
+      name.textContent = school.school_name;
+      nameRow.appendChild(name);
+      if (href) {
+        const go = document.createElement("span");
+        go.className = "region-school-go";
+        go.textContent = "학교 상세 →";
+        nameRow.appendChild(go);
+      }
+      item.appendChild(nameRow);
+      const metaParts = [];
+      if (typeof school.support_office === "string" && school.support_office.trim()) {
+        metaParts.push(school.support_office.trim());
+      }
+      if (typeof school.address === "string" && school.address.trim()) {
+        metaParts.push(school.address.trim());
+      }
+      if (metaParts.length) {
+        const meta = document.createElement("span");
+        meta.className = "region-school-meta";
+        meta.textContent = metaParts.join(" · ");
+        item.appendChild(meta);
+      }
+      li.appendChild(item);
+      list.appendChild(li);
+    }
+    if (list.children.length) {
+      el.appendChild(list);
+      if (total > list.children.length) {
+        const note = document.createElement("p");
+        note.className = "region-school-note";
+        note.textContent = `전체 ${total.toLocaleString("ko-KR")}개교 중 예시 ${list.children.length}곳을 보여 줬어요.`;
+        el.appendChild(note);
+      }
+    }
+  }
+  appendLinkChips(el, data.links);
+  return el;
+}
+
+/* ------------------------------------------------------------------ *
+ * 서버 응답 렌더링 — 방금 받은 응답과 저장된 지난 대화의 payload가 같은
+ * 함수를 쓴다. 모든 텍스트는 textContent로만 넣는다.
+ * ------------------------------------------------------------------ */
+// 직전 응답의 plan_context(후속 질문 문맥) — 익명 이용자도 같은 대화에서
+// 「그럼 작년에는?」 같은 후속 질문을 이어 갈 수 있게 다음 ask에 context로 돌려준다.
+// 서버가 화이트리스트로 다시 검증하므로 권한·수치에는 쓰이지 않는다.
+function rememberPlanContext(data) {
+  lastPlanContext = data && data.plan_context && typeof data.plan_context === "object" &&
+      !Array.isArray(data.plan_context)
+    ? data.plan_context : null;
+}
+
+/* 신분 한계 안내 표시 기록 — 신분당 세션 1회만 보여 준다.
+ * 서버도 identity_notice_shown_kind를 받아 같은 신분 안내를 생략하지만,
+ * 표시 여부의 최종 보장은 여기서 한다(sessionStorage + 메모리 폴백).
+ * 신분이 바뀌면(예: 비회원→공통참여코드) 새 신분 안내를 한 번 더 보여 준다. */
+const IDENTITY_NOTICE_SHOWN_KEY = "beagu-qa-identity-notice-shown-v1";
+let identityNoticeShownKindMemory = null;
+function identityNoticeShownKind() {
+  if (identityNoticeShownKindMemory) return identityNoticeShownKindMemory;
+  try {
+    return sessionStorage.getItem(IDENTITY_NOTICE_SHOWN_KEY) || null;
+  } catch (_) {
+    return null;
+  }
+}
+function markIdentityNoticeShown(kind) {
+  if (typeof kind !== "string" || !kind) return;
+  identityNoticeShownKindMemory = kind;
+  try { sessionStorage.setItem(IDENTITY_NOTICE_SHOWN_KEY, kind); } catch (_) {}
+}
+
+/* 후속질문 칩 — 서버 follow_ups[{id,label,question}]를 답변 아래 버튼으로 그린다.
+ * 보고서 후속질문은 개인회원 Lv.1+에게만 서버가 내려준다. 권한이 없으면
+ * follow_up_notice(신분 한계 안내)를 세션 1회만 보여 준다.
+ * label·question은 textContent로만 넣는다. live=false(지난 대화 재생)면
+ * 저장된 그대로 보여 주고 표시 기록을 건드리지 않는다. */
+function appendFollowUps(el, data, live = false) {
+  if (!el || !data || typeof data !== "object") return;
+  const items = Array.isArray(data.follow_ups)
+    ? data.follow_ups.filter((f) => f && typeof f.label === "string" && f.label.trim()
+        && typeof f.question === "string" && f.question.trim()).slice(0, 4)
+    : [];
+  if (items.length) {
+    const wrap = document.createElement("div");
+    wrap.className = "msg-links follow-ups";
+    for (const item of items) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "follow-up-chip";
+      btn.textContent = item.label.trim().slice(0, 40);
+      btn.addEventListener("click", () => submitQuestion(item.question.trim().slice(0, 120)));
+      wrap.appendChild(btn);
+    }
+    el.appendChild(wrap);
+  } else if (typeof data.follow_up_notice === "string" && data.follow_up_notice.trim()
+      && data.follow_up_notice.trim() !== String(data.message || "").trim()) {
+    const kind = typeof data.identity_notice_kind === "string"
+      ? data.identity_notice_kind : null;
+    if (live && kind && identityNoticeShownKind() === kind) return;
+    const note = document.createElement("span");
+    note.className = "follow-up-notice";
+    note.textContent = data.follow_up_notice.trim().slice(0, 400);
+    el.appendChild(note);
+    if (live && kind) markIdentityNoticeShown(kind);
+  }
+}
+
+function renderAssistantPayload(data, live = false) {
+  if (!data || typeof data !== "object") return;
+  const beforeCount = messagesEl.children.length;
+  if (data.status === "level_locked" && !data.result) {
+    // 개별 학교 문항(school_item)·비교·추세·복합조건은 Lv.1 이상만 — 서버가 닫은 문구만 보여 준다.
+    addMessage("bot", data.message ||
+      "개별 학교의 상세 조사 결과는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
+  } else if (data.status === "level_required") {
+    addMessage("bot", data.message ||
+      `이 AI 수준은 Lv.${data.required_level || ""} 이상에서 열려요.`);
+  } else if (data.status === "answered" && data.intent === "region_schools") {
+    renderRegionSchools(data);
+  } else if (data.status === "clarify" && data.intent === "region_schools") {
+    renderRegionSchools(data);
+  } else if (data.status === "answered" && data.intent === "school_info") {
+    renderSchoolInfo(data);
+  } else if (data.status === "answered" && data.intent === "school_item") {
+    renderSchoolItem(data);
+  } else if (data.status === "answered" && data.intent === "interpretation") {
+    renderInterpretation(data);
+  } else if (data.status === "answered" && data.intent === "compare") {
+    renderCompare(data);
+  } else if (data.status === "answered" && data.intent === "region_compare") {
+    renderRegionCompare(data);
+  } else if (data.status === "answered" && data.intent === "trend") {
+    renderTrend(data);
+  } else if (data.status === "answered" && data.intent === "composite_search") {
+    renderCompositeSearch(data);
+  } else if (data.result && (data.status === "answered" || data.status === "tie_hold" ||
+      data.status === "private" || data.status === "level_locked")) {
+    // 기존 비율·목록 응답(result 있음)은 그대로 renderResult가 그린다.
+    renderResult(data.result);
+  } else if (data.status === "service_answer") {
+    renderServiceAnswer(data);
+  } else if (data.status === "clarify") {
+    renderClarify(data);
+  } else if (typeof data.message === "string" && data.message) {
+    // result 없이 message만 오는 응답(새 AI 의도·소표본 private 포함)은
+    // 서버 문구를 그대로 보여 준다(엉뚱한 소표본 폴백 문구로 떨어지지 않게).
+    addMessage("bot", data.message);
+  } else if (data.status === "tie_hold" || data.status === "private" ||
+      data.status === "level_locked") {
+    addMessage("bot", "대상 학교가 적어 답변을 공개할 수 없습니다.");
+  } else {
+    addMessage("bot", "지금은 답변할 수 없습니다. 잠시 후 다시 시도해 주세요.");
+  }
+  // answered 응답에만 answer_links 칩을 붙인다(서버 계약: 그 밖의 상태에는 없음).
+  if (data.status === "answered" && messagesEl.children.length > beforeCount) {
+    appendAnswerLinks(messagesEl.children[messagesEl.children.length - 1], data);
+  }
+  // 후속질문 칩(보고서·비교·변화) 또는 신분 한계 안내를 답변 아래에 붙인다.
+  if (messagesEl.children.length > beforeCount) {
+    appendFollowUps(messagesEl.children[messagesEl.children.length - 1], data, live);
+  }
+  // 잠금 응답은 message 자체가 신분 안내다 — 표시한 것으로 기록해
+  // 다음 질문부터 서버가 짧은 잠금 문구만 답하게 한다.
+  if (live && typeof data.identity_notice_kind === "string"
+      && !data.follow_up_notice) {
+    markIdentityNoticeShown(data.identity_notice_kind);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * 대화 내역 — 서버에서 동일한 개인 로그인으로 확인한 경우에만 허용한다.
+ * ------------------------------------------------------------------ */
+function setHistoryStatus(text) {
+  if (historyStatus) historyStatus.textContent = text || "";
+}
+
+function formatThreadDate(value) {
+  if (typeof value !== "string" || !value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  try {
+    return new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul", month: "long", day: "numeric",
+      hour: "2-digit", minute: "2-digit",
+    }).format(date);
+  } catch (_) {
+    return "";
+  }
+}
+
+function historyRequest(action, extra, session) {
+  return callQa({ action, ...extra, history_client: "separate-sessions-v1" }, session, true);
+}
+
+/* 개인참여코드 입력 카드 — 첫 화면 진입 유도(가입 유도)이지 강제 관문이 아니다.
+ * - 이미 개인참여코드(personal)·관리자(admin)면 띄우지 않는다.
+ * - 공통참여코드(shared)는 개인참여코드 전환 안내로, 그 밖(locked: 비회원·Lv.0)은
+ *   입력 안내로 보여 준다. 신분 판정은 서버가 확인한 session.kind만 쓴다.
+ * - 건너뛰면 같은 신분으로는 브라우저 세션 1회만 숨긴다(신분이 바뀌면 한 번 더).
+ *   저장하는 것은 신분 이름뿐이며 코드 값은 어디에도 저장·기록하지 않는다.
+ * - 제출은 기존 공통 인증 창을 personalOnly로 열어 그 입력칸·폼에 넘긴다.
+ *   로그인·세션 저장·인증 이벤트는 기존 흐름(beagu-participation-auth-v2.js)이
+ *   그대로 맡고, 인증되면 기존 restartSession이 개인화 상태로 다시 연다. */
+const CODE_CARD_SKIPPED_KEY = "beagu-qa-code-card-skipped-v1";
+let codeCardSkippedKindMemory = null;
+let pendingPersonalWelcome = false;
+function codeCardSkippedKind() {
+  if (codeCardSkippedKindMemory) return codeCardSkippedKindMemory;
+  try { return sessionStorage.getItem(CODE_CARD_SKIPPED_KEY) || null; }
+  catch (_) { return null; }
+}
+function markCodeCardSkipped(kind) {
+  codeCardSkippedKindMemory = kind;
+  try { sessionStorage.setItem(CODE_CARD_SKIPPED_KEY, kind); } catch (_) {}
+}
+function updateCodeCard() {
+  if (!codeCard) return;
+  const kind = activeSession?.kind || "";
+  const personal = kind === "personal" || kind === "admin";
+  if (personal && pendingPersonalWelcome && !evaluationMode) {
+    pendingPersonalWelcome = false;
+    personalWelcomeTitle.textContent = "개인참여코드로 들어오셨어요 🏐";
+    personalWelcomeCopy.textContent = userLevel >= 1
+      ? "이제 학교별 분석·개선책 같은 더 자세하고 전문적인 정보와 내 대화 저장을 쓸 수 있어요. 궁금한 학교를 물어봐 주세요."
+      : "이제 내 대화가 저장돼요. Lv.1부터는 학교별 분석·개선책 같은 더 자세하고 전문적인 정보도 열려요.";
+    personalWelcome.classList.remove("hidden");
+    try { bollyLaughBriefly(); } catch (_) { /* 표정 연출 실패는 환영 표시를 막지 않는다 */ }
+  } else if (!personal) {
+    personalWelcome.classList.add("hidden");
+  }
+  const show = !evaluationMode && !!activeSession && !personal &&
+    (kind === "shared" || kind === "locked") && codeCardSkippedKind() !== kind;
+  codeCard.classList.toggle("hidden", !show);
+  // 카드가 떠 있는 동안은 같은 안내인 로그인 힌트·잠긴 지난 대화 카드를 접는다.
+  // 건너뛰거나 인증하면 그 자리로 돌아온다.
+  if (loginHint) loginHint.classList.toggle("hidden", historyAllowed || show);
+  if (resumeCard) resumeCard.classList.toggle("hidden", evaluationMode || show);
+  if (!show) return;
+  if (kind === "shared") {
+    codeCardTitle.textContent = "내 개인참여코드로 바꿔 보세요";
+    codeCardCopy.textContent =
+      "지금은 공통참여코드로 들어오셨어요. 공통참여코드로는 대화가 저장되지 않고 " +
+      "학교별 분석·개선책 같은 자세한 정보가 제한돼요. 개인회원 Lv.1이면 그 정보와 " +
+      "내 대화 저장이 열려요.";
+    codeCardSubmit.textContent = "개인참여코드로 바꾸기";
+  } else {
+    codeCardTitle.textContent = "개인참여코드를 입력해 주세요";
+    codeCardCopy.textContent =
+      "비회원·Lv.0으로는 공개 정보까지만 볼 수 있어요. 개인회원 Lv.1이면 학교별 " +
+      "분석·개선책 같은 더 자세하고 전문적인 정보와 내 대화 저장이 열려요.";
+    codeCardSubmit.textContent = "입력하고 시작하기";
+  }
+}
+if (codeCardToggle) codeCardToggle.addEventListener("click", () => {
+  const visible = codeCardInput.type === "password";
+  codeCardInput.type = visible ? "text" : "password";
+  codeCardToggle.textContent = visible ? "숨기기" : "표시";
+  codeCardToggle.setAttribute("aria-pressed", String(visible));
+  codeCardInput.focus();
+});
+if (codeCardNoCodeToggle) codeCardNoCodeToggle.addEventListener("click", () => {
+  const open = codeCardNoCode.classList.toggle("hidden") === false;
+  codeCardNoCodeToggle.setAttribute("aria-expanded", String(open));
+  codeCardNoCodeToggle.textContent = open ? "코드 입력으로 돌아가기" : "코드가 없어요";
+  if (!open) codeCardInput.focus();
+});
+if (codeCardSkip) codeCardSkip.addEventListener("click", () => {
+  pendingPersonalWelcome = false;
+  codeCardInput.value = "";
+  markCodeCardSkipped(activeSession?.kind || "locked");
+  updateCodeCard();
+  if (!limitReached) questionEl.focus();
+});
+if (codeCardForm) codeCardForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const value = codeCardInput.value.trim();
+  // 기존 인증 창의 형식 검사와 같은 기준만 쓴다. 값 자체는 기록하지 않는다.
+  if (!/^[A-Za-z0-9-]{8,120}$/.test(value)) {
+    codeCardMessage.textContent = "개인참여코드 형식을 확인해 주세요.";
+    codeCardInput.focus();
+    return;
+  }
+  if (!document.getElementById("beaguParticipationOverlay")) {
+    // 공통 인증 창을 불러오지 못한 기기에서는 레벨 안내의 입력 링크로 보낸다.
+    codeCardMessage.textContent = "인증 창을 불러오지 못했어요. 아래 링크에서 입력해 주세요.";
+    codeCardFallback.classList.remove("hidden");
+    return;
+  }
+  codeCardMessage.textContent = "";
+  pendingPersonalWelcome = true;
+  // 기존 인증 흐름 재사용: personalOnly로 열고 그 폼으로 제출한다.
+  window.dispatchEvent(new CustomEvent("beagu:participation-open",
+    { detail: { personalOnly: true } }));
+  setTimeout(() => {
+    const authInput = document.getElementById("beaguParticipationCode");
+    const authForm = document.getElementById("beaguParticipationForm");
+    if (!authInput || !authForm || authForm.hidden) {
+      pendingPersonalWelcome = false;
+      codeCardMessage.textContent =
+        "인증 창에서 입력칸을 열지 못했어요. 아래 링크에서 입력해 주세요.";
+      codeCardFallback.classList.remove("hidden");
+      return;
+    }
+    authInput.value = value;
+    codeCardInput.value = "";
+    codeCardInput.type = "password";
+    codeCardToggle.textContent = "표시";
+    codeCardToggle.setAttribute("aria-pressed", "false");
+    if (typeof authForm.requestSubmit === "function") authForm.requestSubmit();
+    else authForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  }, 0);
+});
+
+function setHistoryAccess(value) {
+  historyAllowed = value === true && activeSession?.history === true;
+  const shared = activeSession?.kind === "shared";
+  historyToggle.classList.remove("hidden");
+  historyToggle.dataset.locked = String(!historyAllowed);
+  const label = historyAllowed ? "내 대화 내역 보기" : evaluationMode
+    ? "대화 내역 잠김 · 평가 모드" : "대화 내역 잠김 · 개인참여코드 인증 안내";
+  historyToggle.setAttribute("aria-label", label);
+  historyToggle.title = label;
+  historyGate.classList.toggle("hidden", historyAllowed);
+  historyPanel.classList.toggle("is-locked", !historyAllowed);
+  historyAuth.classList.toggle("hidden", evaluationMode);
+  getCode.classList.toggle("hidden", evaluationMode);
+  loginHint.classList.toggle("hidden", historyAllowed);
+  const lockedReason = shared ? "공통비밀번호로 나눈 대화는 저장되지 않아요." : "지금은 대화 내역이 저장되지 않아요.";
+  loginHint.textContent = evaluationMode ? "평가 모드에서는 대화 내역이 저장되지 않아요." :
+    lockedReason + " 개인참여코드로 인증하면 내 대화를 다시 볼 수 있어요.";
+  gateCopy.textContent = evaluationMode ? "평가 모드에서는 대화를 저장하거나 이전 대화를 열지 않아요." :
+    lockedReason + " 개인참여코드로 인증하면 그때부터 내 대화를 저장하고 다시 볼 수 있어요. 인증하면 지금 화면의 대화는 사라져요.";
+  noticeBar.textContent = shared ? "공통비밀번호 사용 중 · 질문과 답변을 저장하지 않아요." :
+    historyAllowed ? "내 대화 자동 저장 중 · 개인정보는 입력하지 마세요." :
+    "대화 내역 저장 꺼짐 · 질문은 서비스 개선에 사용될 수 있어요.";
+  historyMe.textContent = historyAllowed ? "자동 저장" : "";
+  historyMe.classList.toggle("hidden", !historyAllowed);
+  updateResumeCard(shared);
+  updateCodeCard();
+  if (!historyAllowed) closeHistory(false);
+}
+
+/* 시작 화면 「지난 대화 이어가기」 카드 — 표시만 바꾼다.
+ * 열 수 있는지는 기존과 같이 서버 확인(historyAllowed)이 정하고, 잠긴 상태에서는
+ * 같은 버튼이 개인참여코드 인증 안내(대화 내역 게이트)를 연다. 평가 모드에서는 숨긴다. */
+function updateResumeCard(shared) {
+  if (!resumeCard) return;
+  resumeCard.classList.toggle("hidden", evaluationMode);
+  if (historyAllowed) {
+    resumeTitle.textContent = "지난 대화 이어가기";
+    resumeSub.textContent = "저장된 대화를 열어, 하던 이야기를 이어서 물어볼 수 있어요.";
+    resumeButton.textContent = "열기 →";
+  } else {
+    resumeTitle.textContent = "지난 대화는 개인참여코드로 이어갈 수 있어요";
+    resumeSub.textContent = shared
+      ? "공통비밀번호로 나눈 대화는 저장되지 않아요."
+      : "인증하면 그때부터 내 대화가 저장돼요.";
+    resumeButton.textContent = "안내 보기 →";
+  }
+}
+
+function renderThreads() {
+  historyList.textContent = "";
+  if (!historyAllowed || historyPanel.classList.contains("hidden")) return;
+  const session = activeSession;
+  if (!threadsCache.length) {
+    const empty = document.createElement("p");
+    empty.className = "history-empty";
+    empty.textContent = "아직 저장된 대화가 없어요. 질문을 보내면 여기에 대화가 쌓여요.";
+    historyList.appendChild(empty);
+    return;
+  }
+  for (const thread of threadsCache) {
+    if (!thread || typeof thread.id !== "string") continue;
+    const row = document.createElement("div");
+    row.className = "history-item";
+    row.dataset.threadId = thread.id;
+    if (thread.id === currentThreadId) row.dataset.current = "true";
+
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "history-open-btn";
+    const title = document.createElement("span");
+    title.className = "history-title";
+    title.textContent = typeof thread.title === "string" && thread.title.trim()
+      ? thread.title : "대화";
+    const date = document.createElement("span");
+    date.className = "history-date";
+    date.textContent = formatThreadDate(thread.updated_at || thread.created_at);
+    openBtn.append(title, date);
+    openBtn.addEventListener("click", () => { if (session === activeSession) void openThread(thread.id); });
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "history-delete";
+    del.setAttribute("aria-label", "이 대화 삭제");
+    del.title = "대화 삭제";
+    del.textContent = "🗑";
+    del.addEventListener("click", () => { if (session === activeSession) void deleteThread(thread.id); });
+
+    row.append(openBtn, del);
+    historyList.appendChild(row);
+  }
+}
+
+async function refreshThreads() {
+  const session = activeSession;
+  if (!historyAllowed || historyPanel.classList.contains("hidden")) return;
+  const revision = ++listRevision;
+  threadsCache = [];
+  historyList.textContent = "";
+  setHistoryStatus("대화 목록을 불러오는 중…");
+  try {
+    const { status, data } = await historyRequest("list_threads", {}, session);
+    if (session !== activeSession || revision !== listRevision) return;
+    if (status !== 200 || data?.status !== "ok" || !Array.isArray(data.threads)) throw new Error("unavailable");
+    threadsCache = data.threads;
+    renderThreads();
+    setHistoryStatus("");
+  } catch (_) {
+    if (session === activeSession && revision === listRevision) {
+      setHistoryStatus("대화 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }
+  }
+}
+
+function clearConversation() {
+  ++conversationRevision;
+  currentThreadId = null;
+  messagesEl.textContent = "";
+  chatView.classList.remove("has-messages");
+  lastPlanContext = null;
+  sending = false;
+  questionEl.value = "";
+  autoResizeQuestion();
+  setComposerEnabled(!!activeSession && !limitReached);
+}
+
+function scrollStreamToEnd() {
+  if (streamEl) streamEl.scrollTop = streamEl.scrollHeight;
+}
+
+async function openThread(threadId) {
+  const session = activeSession;
+  if (!historyAllowed || !threadsCache.some(t => t?.id === threadId)) return;
+  const revision = ++selectionRevision;
+  setHistoryStatus("대화를 불러오는 중…");
+  try {
+    const { status, data } = await historyRequest("get_thread", { thread_id: threadId }, session);
+    if (session !== activeSession || revision !== selectionRevision) return;
+    if (status === 404 && threadId === currentThreadId) clearConversation();
+    if (status !== 200 || data?.status !== "ok" || data.thread?.id !== threadId || !Array.isArray(data.messages)) {
+      setHistoryStatus((data && data.message) || "대화를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
+      return;
+    }
+    clearConversation();
+    currentThreadId = threadId;
+    for (const message of data.messages) {
+      if (!message) continue;
+      if (message.role === "user") {
+        addMessage("user", String(message.content || ""));
+      } else if (message.payload && typeof message.payload === "object") {
+        renderAssistantPayload(message.payload);
+      } else {
+        addMessage("bot", String(message.content || "답변"));
+      }
+    }
+    if (data.messages.length) chatView.classList.add("has-messages");
+    closeHistory(false);
+    scrollStreamToEnd();
+  } catch (_) {
+    if (session !== activeSession || revision !== selectionRevision) return;
+    setHistoryStatus("대화를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
+  }
+}
+
+async function deleteThread(threadId) {
+  const session = activeSession;
+  if (!historyAllowed || !threadsCache.some(t => t?.id === threadId)) return;
+  let confirmed = false;
+  try {
+    confirmed = window.confirm("이 대화를 삭제할까요? 삭제한 대화는 되돌릴 수 없어요.");
+  } catch (_) { return; }
+  if (!confirmed || session !== activeSession) return;
+  ++selectionRevision;
+  try {
+    const { status, data } = await historyRequest("delete_thread", { thread_id: threadId }, session);
+    if (session !== activeSession) return;
+    if (status !== 200 || !data || data.status !== "ok") {
+      setHistoryStatus((data && data.message) || "대화를 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.");
+      return;
+    }
+    if (threadId === currentThreadId) clearConversation();
+    ++selectionRevision;
+    threadsCache = threadsCache.filter((thread) => thread && thread.id !== threadId);
+    renderThreads();
+    setHistoryStatus("대화를 삭제했어요.");
+  } catch (_) {
+    if (session === activeSession) setHistoryStatus("대화를 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.");
+  }
+}
+
+function openHistory() {
+  if (privacyNote.hasAttribute("open")) closePrivacy();
+  historyPanel.classList.remove("hidden");
+  document.body.classList.add("history-open");
+  historyToggle.setAttribute("aria-expanded", "true");
+  if (historyAllowed) void refreshThreads();
+  if (!historyAllowed && !evaluationMode) historyAuth.focus();
+  else historyClose.focus();
+}
+
+function closeHistory(restoreFocus = true) {
+  ++listRevision;
+  ++selectionRevision;
+  threadsCache = [];
+  historyList.textContent = "";
+  setHistoryStatus("");
+  if (historyPanel.classList.contains("hidden")) return;
+  const hadFocus = historyPanel.contains(document.activeElement);
+  historyPanel.classList.add("hidden");
+  document.body.classList.remove("history-open");
+  historyToggle.setAttribute("aria-expanded", "false");
+  if (restoreFocus && hadFocus && !historyToggle.classList.contains("hidden")) historyToggle.focus();
+}
+
+function startNewConversation() {
+  clearConversation();
+  closeHistory(false);
+  if (!limitReached) questionEl.focus();
+}
+
+historyToggle.addEventListener("click", () => {
+  if (historyPanel.classList.contains("hidden")) openHistory(); else closeHistory();
+});
+historyAuth.addEventListener("click", event => {
+  if (evaluationMode || historyAllowed) { event.preventDefault(); return; }
+  // 공통 인증 창을 불러오지 못한 기기에서는 레벨 안내의 참여코드 입력 링크를 쓴다.
+  if (!document.getElementById("beaguParticipationOverlay")) return;
+  event.preventDefault();
+  closeHistory();
+  window.dispatchEvent(new CustomEvent("beagu:participation-open", { detail: { personalOnly: true } }));
+});
+historyClose.addEventListener("click", () => closeHistory());
+historyBackdrop.addEventListener("click", () => closeHistory());
+historyNew.addEventListener("click", startNewConversation);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !historyPanel.classList.contains("hidden")) closeHistory();
+});
+
+/* ------------------------------------------------------------------ *
+ * 입력칸 자동 확대 — textarea가 내용에 맞게 1줄~132px 사이로 자란다.
+ * ------------------------------------------------------------------ */
+function autoResizeQuestion() {
+  questionEl.style.height = "auto";
+  const next = Math.min(Math.max(questionEl.scrollHeight, 24), 132);
+  questionEl.style.height = next + "px";
+}
+questionEl.addEventListener("input", autoResizeQuestion);
+
+/* ------------------------------------------------------------------ *
+ * 질문 전송
+ * ------------------------------------------------------------------ */
+
+/* 볼리 표정 상태 — 생각 중(통통 튀기) / 웃음(일상 대화) / 기본 */
+const bollyFace = document.getElementById("bolly-face");
+const bollyTopbar = document.querySelector(".topbar");
+let bollyFaceTimer = null;
+function setBollyFace(face, thinking) {
+  if (bollyFace) bollyFace.setAttribute("href", face);
+  if (bollyTopbar) {
+    bollyTopbar.classList.toggle("bolly-thinking", !!thinking);
+    if (thinking) bollyTopbar.classList.remove("bolly-laughing");
+  }
+}
+function bollyLaughBriefly() {
+  setBollyFace("#face-laugh", false);
+  if (bollyTopbar) {
+    bollyTopbar.classList.remove("bolly-laughing");
+    void bollyTopbar.offsetWidth; // 애니메이션 재시작
+    bollyTopbar.classList.add("bolly-laughing");
+  }
+  clearTimeout(bollyFaceTimer);
+  bollyFaceTimer = setTimeout(() => {
+    if (bollyTopbar) bollyTopbar.classList.remove("bolly-laughing");
+    setBollyFace("#face-hello", false);
+  }, 2600);
+}
+const bollyAvatarButton = document.getElementById("bolly-avatar");
+if (bollyAvatarButton) bollyAvatarButton.addEventListener("click", bollyLaughBriefly);
+
+const SMALLTALK_HINT = /(농담|웃긴|안녕|고마워|감사|심심|피곤|힘들|응원|잘\s?자|잘\s?가|바이|너\s?누구|볼리야)/;
+
+/* 로딩 단계 문구 — 기다리는 동안 지금 뭘 하는지 알려 속도 체감을 돕는다.
+ * 진행률·남은 시간을 지어내지 않고, 오래 걸리면 걸린다고 솔직히 말한다.
+ * 일상 대화에는 자료 검색 문구를 쓰지 않는다. 반환값은 타이머 정리 함수. */
+function startPendingStages(pending, question) {
+  const stages = SMALLTALK_HINT.test(question)
+    ? ["볼리가 듣고 있어요", "답을 고르고 있어요", "조금만 더 기다려 주세요"]
+    : ["질문을 읽고 있어요", "공개된 조사 자료에서 관련 항목을 찾고 있어요",
+       "사실과 예상을 나눠 정리하고 있어요", "조금 더 걸리고 있어요. 창을 닫지 말고 기다려 주세요"];
+  const delays = [0, 1500, 4200, 9000];
+  pending.textContent = "";
+  const srLabel = document.createElement("span");
+  srLabel.className = "sr-only";
+  srLabel.textContent = "볼리가 답변을 준비하고 있어요";
+  pending.appendChild(srLabel);
+  const label = document.createElement("span");
+  label.className = "pending-stage";
+  label.setAttribute("aria-hidden", "true");
+  label.textContent = stages[0];
+  const dots = document.createElement("span");
+  dots.className = "pending-dots";
+  dots.setAttribute("aria-hidden", "true");
+  dots.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+  pending.append(label, dots);
+  const timers = [];
+  const reducedMotion = typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  stages.slice(1).forEach((text, i) => {
+    timers.push(setTimeout(() => {
+      if (reducedMotion) { label.textContent = text; return; }
+      label.classList.add("is-swapping");
+      timers.push(setTimeout(() => {
+        label.textContent = text;
+        label.classList.remove("is-swapping");
+      }, 240));
+    }, delays[i + 1]));
+  });
+  return () => timers.forEach(clearTimeout);
+}
+
+async function submitQuestion(rawText) {
+  const question = (rawText || "").trim();
+  const session = activeSession;
+  if (!question || sending || limitReached || !session || chatView.classList.contains("hidden")) return;
+  const revision = conversationRevision;
+  sending = true;
+  setComposerEnabled(false);
+  addMessage("user", question);
+  const pending = addMessage("bot", "볼리가 생각하는 중이에요…");
+  setBollyFace("#face-think", true);
+  pending.classList.add("pending");
+  const stopPendingStages = startPendingStages(pending, question);
+
+  try {
+    const askPayload = { action: "ask", question, ai_level: selectedAiLevel };
+    askPayload.save_history = historyAllowed;
+    const shownNoticeKind = identityNoticeShownKind();
+    if (shownNoticeKind) askPayload.identity_notice_shown_kind = shownNoticeKind;
+    if (lastPlanContext) askPayload.context = lastPlanContext;
+    if (historyAllowed && currentThreadId) askPayload.thread_id = currentThreadId;
+    const { status, data } = await callQa(askPayload, session);
+    if (session !== activeSession || revision !== conversationRevision) return;
+    stopPendingStages();
+    pending.remove();
+    if (askPayload.thread_id && (status === 404 || (status === 400 && data?.error === "invalid_thread_id"))) {
+      startNewConversation();
+      addMessage("bot", "이전 대화를 확인할 수 없어 새 대화를 열었어요. 질문을 다시 입력해 주세요.");
+      return;
+    }
+    syncUserLevel(data);
+    if (historyAllowed && data && typeof data.thread_id === "string" && data.thread_id) {
+      // 로그인 회원이면 서버가 질문·답변을 대화 기록에 저장하고 thread_id를 싣는다.
+      currentThreadId = data.thread_id;
+      if (!historyPanel.classList.contains("hidden")) void refreshThreads();
+    }
+
+    if (status === 403 && data && data.error === "level_required") {
+      // 서버가 아직 특정 AI 수준을 닫아 둔 경우: 채팅은 닫지 않고 안내만 한다.
+      addMessage("bot", data.message ||
+        `이 AI 수준은 Lv.${data.required_level} 이상에서 열려요.`);
+      return;
+    }
+    if (data && data.status === "burst_limited") {
+      addMessage("bot", data.message || "질문이 너무 빠릅니다. 잠시 뒤에 다시 시도해 주세요.");
+      return;
+    }
+    if (status === 429 || (data && data.status === "limit_exceeded")) {
+      showLimitExceeded(data);
+      addMessage("bot", "오늘 질문 한도를 모두 사용했습니다.");
+      return;
+    }
+    if (!data) {
+      addMessage("bot", "서버 응답을 읽지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      return;
+    }
+
+    if (!session.ambiguous) rememberPlanContext(data);
+    renderRemaining(data);
+    renderAssistantPayload(data, true);
+    if (data.status === "service_answer" && SMALLTALK_HINT.test(question)) bollyLaughBriefly();
+    else setBollyFace("#face-hello", false);
+    if (typeof data.remaining === "number" && data.remaining <= 0) {
+      showLimitExceeded(data);
+    }
+  } catch (_) {
+    if (session !== activeSession || revision !== conversationRevision) return;
+    stopPendingStages();
+    pending.remove();
+    addMessage("bot", "연결에 실패했습니다. 네트워크를 확인하고 다시 시도해 주세요.");
+  } finally {
+    stopPendingStages();
+    if (session !== activeSession || revision !== conversationRevision) return;
+    sending = false;
+    if (bollyTopbar && bollyTopbar.classList.contains("bolly-thinking")) setBollyFace("#face-hello", false);
+    if (limitView.classList.contains("hidden")) setComposerEnabled(true);
+    questionEl.value = "";
+    autoResizeQuestion();
+    questionEl.focus();
+  }
+}
+
+composer.addEventListener("submit", (event) => {
+  event.preventDefault();
+  submitQuestion(questionEl.value);
+});
+
+questionEl.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    submitQuestion(questionEl.value);
+  }
+});
+
+document.getElementById("examples").addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (button) submitQuestion(button.dataset.question || button.textContent);
+});
+
+if (resumeButton) resumeButton.addEventListener("click", () => {
+  if (historyPanel.classList.contains("hidden")) openHistory(); else closeHistory();
+});
+
+/* 오늘의 한 줄 — 서버 없이 가능한 범위만 구현한다.
+ * 한국 날짜(YYYYMMDD)를 씨앗으로 아래 질문 목록에서 결정적으로 하나를 고르므로
+ * 같은 날에는 누구에게나 같은 한 줄이 보이고, 날짜가 바뀌면 다음 한 줄로 넘어간다.
+ * 특정 학교·지역의 수치·순위·소개는 클라이언트가 만들지 않는다.
+ *
+ * [서버 필요 — 아직 구현하지 않음]
+ * - 실제 「오늘의 학교·지역」 소개(공개 승인된 학교/지역 데이터에서 하루 하나 선정,
+ *   노출 이력·중복 방지, 소표본·미공개 학교 제외, Lv.별 공개 범위)는 서버가
+ *   선정·검증해 내려줘야 한다.
+ * - 지난 대화 주제 기반 개인화 한 줄(예: 어제 보던 지역 이어 묻기)도 저장된
+ *   대화 조회 권한이 필요하므로 서버 응답으로 받아야 한다. */
+const TODAY_LINES = [
+  "부산 초등학교에서는 조퇴할 때 누구에게 말하는 편일까요?",
+  "친목회 회비는 지역마다 어떻게 다를까요?",
+  "토요근무가 있는 학교는 어떤 분위기일까요?",
+  "수업시수가 많은 학교에서는 하루가 어떻게 흘러갈까요?",
+  "좋은 학교란 선생님에게 어떤 학교일까요?",
+  "전보 가기 전에 꼭 확인하면 좋은 건 무엇일까요?",
+  "학교를 고를 때 점수 말고 무엇을 봐야 할까요?",
+  "우리 지역 학교들은 휴식 시간을 어떻게 쓰는 편일까요?",
+  "배구점수가 높다는 건 어떤 성향으로 읽을 수 있을까요?",
+  "교무실 분위기는 무엇으로 알 수 있을까요?",
+  "지역이 바뀌면 교직문화도 많이 달라질까요?",
+  "학교를 옮긴 선생님들은 무엇이 가장 달라졌다고 느낄까요?",
+];
+function renderTodayLine() {
+  if (!todayLineEl || !todayAskButton) return;
+  let year, month, day;
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+    }).formatToParts(new Date());
+    const byType = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    year = Number(byType.year); month = Number(byType.month); day = Number(byType.day);
+  } catch (_) {
+    const now = new Date();
+    year = now.getFullYear(); month = now.getMonth() + 1; day = now.getDate();
+  }
+  const seed = year * 10000 + month * 100 + day;
+  const line = TODAY_LINES[seed % TODAY_LINES.length];
+  todayLineEl.textContent = line;
+  if (todayDateEl) todayDateEl.textContent = month + "월 " + day + "일";
+  todayAskButton.dataset.question = line;
+}
+renderTodayLine();
+if (todayAskButton) todayAskButton.addEventListener("click", () => {
+  submitQuestion(todayAskButton.dataset.question || "");
+});
+
+/* ------------------------------------------------------------------ *
+ * 입장 확인 — 로그인 상태를 확인한 뒤 채팅을 연다.
+ * 이 확인은 한도를 차감하지 않는다 (action: "session").
+ * ------------------------------------------------------------------ */
+async function init() {
+  const revision = ++sessionRevision;
+  updateLevelButton();
+  renderUserChip();
+  setHistoryAccess(false);
+  syncChromeHeights();
+  try {
+    const session = await readSession();
+    if (revision !== sessionRevision || suspended) return;
+    if (session.standalone) {
+      // 로컬 세션의 사용자 필드만 믿지 않고 같은 토큰으로 Auth에 확인한다.
+      const verified = await authApi.getUser(session.token);
+      if (revision !== sessionRevision || suspended) return;
+      if (verified.error || verified.data?.user?.id !== session.owner || verified.data.user.is_anonymous) {
+        clearSession("계정을 확인할 수 없어요. 로그아웃한 뒤 다시 로그인해 주세요.");
+        return;
+      }
+    }
+    session.controller = typeof AbortController === "function" ? new AbortController() : null;
+    activeSession = session;
+    const { status, data } = await callQa({ action: "session" }, session);
+    if (session !== activeSession) return;
+    if (status !== 200 || !data || data.status !== "ok") {
+      clearSession("로그인 상태를 확인하지 못했어요. 잠시 후 새로고침해 주세요.");
+      return;
+    }
+    // 이전 서버에서는 공통비밀번호의 질문 로그 비저장을 보장할 수 없다.
+    if (session.level && (typeof data.history_allowed !== "boolean" ||
+        !["personal", "shared", "locked"].includes(data.history_kind))) {
+      clearSession("대화 보호 설정을 확인하지 못했어요. 잠시 후 새로고침해 주세요.");
+      return;
+    }
+    session.kind = data.history_kind || "locked";
+    const personalExpiry = typeof data.history_expires_at === "string" ? Date.parse(data.history_expires_at) : NaN;
+    const personal = !!session.level && !session.ambiguous &&
+      session.kind === "personal" && personalExpiry > Date.now();
+    const admin = session.standalone && session.kind === "admin" && data.auth_kind === "admin";
+    session.history = !evaluationMode && data.history_allowed === true && !data.session_invalid && (personal || admin);
+    if (personal) session.expires = personalExpiry;
+    if (session.expires) {
+      session.expiryTimer = setTimeout(() => {
+        if (session === activeSession) restartSession();
+      }, Math.min(2147483647, Math.max(0, session.expires - Date.now())));
+    }
+    lockedView.classList.add("hidden");
+    chatView.classList.remove("hidden");
+    syncUserLevel(data);
+    renderRemaining(data);
+    syncChromeHeights();
+    setHistoryAccess(session.history);
+    if (typeof data.remaining === "number" && data.remaining <= 0) {
+      showLimitExceeded(data);
+    } else {
+      setComposerEnabled(true);
+      questionEl.focus();
+    }
+  } catch (_) {
+    if (revision === sessionRevision) clearSession("로그인 상태를 확인하지 못했어요. 잠시 후 새로고침해 주세요.");
+  }
+}
+
+authApi?.onAuthStateChange?.((event, session) => {
+  if (event === "INITIAL_SESSION") return;
+  if (event === "SIGNED_OUT" || session?.access_token !== activeSession?.token ||
+      session?.user?.id !== activeSession?.owner) restartSession();
+});
+window.addEventListener("storage", event => {
+  if (event.key === null || event.key === authStorageKey ||
+      event.key === pausedKey || participationKeys.includes(event.key)) restartSession();
+});
+for (const event of ["beagu:participation-authenticated", "beagu:participation-logged-out"]) {
+  window.addEventListener(event, restartSession);
+}
+window.addEventListener("beagu:level-state-change", () => { void sessionCurrent(activeSession); });
+window.addEventListener("focus", () => { void sessionCurrent(activeSession); });
+window.addEventListener("pagehide", () => { suspended = true; clearSession(); });
+window.addEventListener("pageshow", event => {
+  if (event.persisted || suspended) { suspended = false; restartSession(); }
+});
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden) {
+    document.body.classList.add("qa-rechecking");
+    return;
+  }
+  const session = activeSession;
+  if (session) await sessionCurrent(session);
+  if (!document.hidden) document.body.classList.remove("qa-rechecking");
+});
+
+init();
+</script>
 </body>
 </html>
-
-
-

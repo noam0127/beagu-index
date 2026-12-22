@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const read=p=>fs.readFileSync(p,'utf8');
 const contract=require('./helpers/region-feed-contract.cjs');
-const mergedDiscovery=read('index.html').includes('id="beaguUnifiedDiscovery"');
+const mergedDiscovery=read('home.html').includes('id="beaguUnifiedDiscovery"');
 const officeNames=['부산광역시동래교육지원청','강원특별자치도강릉교육지원청','충청북도충주교육지원청','충청북도제천교육지원청','경상북도경주교육지원청','경상북도안동교육지원청'];
 const provinces=['부산','강원','충북','충북','경북','경북'];
 const rows=Array.from({length:36},(_,i)=>[String(7001000+i),'검증학교 '+i,provinces[Math.floor(i/6)],officeNames[Math.floor(i/6)],'공립']);

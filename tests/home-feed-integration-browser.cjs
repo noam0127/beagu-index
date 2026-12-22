@@ -10,7 +10,7 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const exists=p=>fs.existsSync(path.join(root,p));
 const mode=process.argv[2]||'--integrated';
 assert.ok(['--layout','--integrated','--ci'].includes(mode),'explicit test mode');
-const html=read('index.html');
+const html=read('home.html');
 const shared=['js/beagu-communication-court-v11406.js','js/beagu-pocket-court-v2.js','js/personal-discovery-v1.js','js/school-search-card-v1.js','js/unified-discovery-v1.js','js/beagu-home-navigation-v1.js'];
 const additions=['js/beagu-recent-views-v1.js','js/beagu-mixed-home-feed-v1.js'];
 const featureFiles=[...additions,'styles/beagu-mixed-home-feed-v1.css','tests/card-design-system-v1.test.cjs'];
@@ -63,7 +63,7 @@ async function run(){
     return route.abort();
    });
    const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(origins+'/index.html');
+   await page.goto(origins+'/home.html');
    await page.waitForFunction(()=>document.documentElement.dataset.unifiedReady==='1');
    assert.equal(await page.locator('#beaguUnifiedDiscovery > #beaguUnifiedCards').count(),1);
    assert.equal(await page.locator('#homeSchoolSearch').count(),1);

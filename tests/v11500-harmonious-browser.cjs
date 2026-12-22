@@ -13,7 +13,7 @@ const detailDirectory=JSON.parse(fs.readFileSync(path.join(root,'data/public-com
 const detailBasics=JSON.parse(fs.readFileSync(path.join(root,'data/public-school-basics-2026-v1.json'),'utf8'));
 detailDirectory.rows[0]=['7003900','검증초등학교','부산','동래교육지원청','공립'];
 detailBasics.rows[0]=['7003900',350,25,12,2];
-const mergedDiscovery=fs.readFileSync(path.join(root,'index.html'),'utf8').includes('id="beaguUnifiedDiscovery"');
+const mergedDiscovery=fs.readFileSync(path.join(root,'home.html'),'utf8').includes('id="beaguUnifiedDiscovery"');
 // An off-axis fourth year is intentionally not rendered by the rotary picker.
 // Move through the existing public controls, never force-click a hidden tab.
 async function chooseYearControl(group,target){
@@ -52,10 +52,10 @@ async function checkReportTabs(nav,width) {
 const schoolDiscovery=require('./helpers/release-contract.cjs').hasFeature('schoolDiscoveryFeed',require('../release-info.json').version);
 const personalSchoolFeed=require('./helpers/release-contract.cjs').hasFeature('personalSchoolFeed',require('../release-info.json').version);
 const trusting=require('./helpers/release-contract.cjs').hasFeature('trustAndPrivateVisitCache',JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version);
-const pages=['index.html','search.html','statistics.html','games.html','challenge.html','school-report.html','faq.html','culture-reports.html','search-lv1.html','levels.html','survey.html','release-policy.html','about.html','ai-guide.html','research.html','methodology.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','arcade-history.html'];
+const pages=['home.html','search.html','statistics.html','games.html','challenge.html','school-report.html','faq.html','culture-reports.html','search-lv1.html','levels.html','survey.html','release-policy.html','about.html','ai-guide.html','research.html','methodology.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','arcade-history.html'];
 const links=['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
 const labels=['둘러보기','지역검색','학교비교','교직문화 리포트','Q&A','챌린지','플레이','안내','AI 활용','커뮤니티'];
-const staticMenuLabels=['💬 기본 채팅 beta','🧭 둘러보기',...labels.slice(1)];
+const staticMenuLabels=['💬 볼리','🧭 둘러보기',...labels.slice(1)];
 const staticLinks=['school-qa.html',...links];
 // v1.18.00 approved human navigation; robots retain the original static routes and labels.
 const uiHotfix=require('./helpers/release-contract.cjs').compare(JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version,'v1.18.00')>=0;
@@ -65,7 +65,7 @@ const unifiedLauncher=require('./helpers/release-contract.cjs').compare(require(
 const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
 const surveyMenuLabel=require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
 const mobileVisible=['school-qa.html',links[0],'recent-schools.html',...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'survey.html',links[9]];
-const mobileLabels=[...(mergedDiscovery?['기본 채팅 beta','둘러보기','나의 기록']:['기본 채팅 beta','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지',surveyMenuLabel,'커뮤니티카리브해매너티 · YouTube'];
+const mobileLabels=[...(mergedDiscovery?['볼리','둘러보기','나의 기록']:['볼리','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지',surveyMenuLabel,'커뮤니티카리브해매너티 · YouTube'];
 const mobileHidden=minimal=>[...(mergedDiscovery?[links[1]]:[]),links[3],links[4],links[7],links[8],...(minimal?['methodology.html','release-policy.html','guide.html']:[])];
 const mobileHiddenLabels=minimal=>[...(mergedDiscovery?[labels[1]]:[]),labels[3],labels[4],labels[7],labels[8],...(minimal?['자료 해석','공개 정책','가이드']:[])];
 const staticLabels=file=>staticMenuLabels;
@@ -151,7 +151,7 @@ const server=http.createServer((req,res)=>{
   let researchRequests=0;
   page.on('request',request=>{if(request.url().startsWith(origin+'/data/research-stories-v1.json'))researchRequests++;});
   if(unifiedLauncher)page.setDefaultTimeout(10000);
-  if(trusting&&!robot)await page.addInitScript(()=>{if(['/index.html','/release-policy.html'].includes(location.pathname)){for(const storage of [localStorage,sessionStorage]){storage.setItem('beagu-public-visit-aggregate-v11405',JSON.stringify({today:7,month:91,total:1000}));}localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');}});
+  if(trusting&&!robot)await page.addInitScript(()=>{if(['/home.html','/release-policy.html'].includes(location.pathname)){for(const storage of [localStorage,sessionStorage]){storage.setItem('beagu-public-visit-aggregate-v11405',JSON.stringify({today:7,month:91,total:1000}));}localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');}});
   for(const file of casePages){
    current=(robot?'robot':'human')+' '+width+'px '+file;visited++;
    if(unifiedLauncher)console.log('CHECK '+current);
@@ -304,12 +304,12 @@ const server=http.createServer((req,res)=>{
     }
    }
    const nav=page.locator('#beagu-primary-nav');const minimal=await page.locator('body.beagu-minimal-home').count()>0;
-   const singleMenu=!robot&&file==='index.html'&&await page.locator('html').getAttribute('data-home-navigation')==='1';
+   const singleMenu=!robot&&file==='home.html'&&await page.locator('html').getAttribute('data-home-navigation')==='1';
    if(trusting){
     assert.equal(await page.locator('[data-stat="today"],[data-stat="month"],[data-stat="total"]').count(),0,file+' no public visitor totals');
     if(file==='statistics.html'){strictAssert.match(await page.locator('#compareTrustNote').innerText(),/공식 학교정보와 자발적 인식조사를 구분/);assert.equal(await page.locator('#compareTrustNote a').getAttribute('href'),'methodology.html');}
     if(file==='school-report.html'){const dialog=await page.locator('#infoDialog').textContent();strictAssert.match(dialog,/교사 부담 방향/);strictAssert.match(dialog,/수직성 백분위/);}
-    if(!robot&&['index.html','release-policy.html'].includes(file)){await page.waitForFunction(()=>[localStorage,sessionStorage].every(s=>s.getItem('beagu-public-visit-aggregate-v11405')===null));strictAssert.equal(await page.evaluate(()=>localStorage.getItem('beagu-visitor-v1')),'11111111-1111-4111-8111-111111111111','existing visitor identity preserved');}
+    if(!robot&&['home.html','release-policy.html'].includes(file)){await page.waitForFunction(()=>[localStorage,sessionStorage].every(s=>s.getItem('beagu-public-visit-aggregate-v11405')===null));strictAssert.equal(await page.evaluate(()=>localStorage.getItem('beagu-visitor-v1')),'11111111-1111-4111-8111-111111111111','existing visitor identity preserved');}
    }
    assert.equal(await nav.count(),1,file+' single semantic nav');
    const wordmark=page.locator('.beagu-unified-brand.beagu-wordmark');
@@ -349,15 +349,15 @@ const server=http.createServer((req,res)=>{
       actualMainWidth:main?.getBoundingClientRect().width??null,
       inputFonts:[...document.querySelectorAll('.beagu-board-search,.search-box,.region-select,.beagu-search-sort select,.compare-search-field input')].filter(el=>el.getClientRects().length).map(el=>parseFloat(getComputedStyle(el).fontSize))};
    });
-   if(comfort.homeNavigation){assert.equal(file,'index.html');assert.ok(!robot);assert.equal(comfort.documentH1Count,1,'single semantic H1 in responsive home header');assert.equal(comfort.h1Count,0);assert.equal(await page.locator('.beagu-unified-header #beaguLandingTitle').count(),1);}
-   else if(comfort.feedFirst){assert.equal(file,'index.html');assert.ok(!robot&&width>=769);assert.equal(comfort.documentH1Count,1,'single semantic H1 in desktop header');assert.equal(comfort.h1Count,0);assert.equal(await page.locator('.beagu-unified-header #beaguLandingTitle').count(),1);}else assert.equal(comfort.h1Count,1,file+' one semantic H1 in main');
+   if(comfort.homeNavigation){assert.equal(file,'home.html');assert.ok(!robot);assert.equal(comfort.documentH1Count,1,'single semantic H1 in responsive home header');assert.equal(comfort.h1Count,0);assert.equal(await page.locator('.beagu-unified-header #beaguLandingTitle').count(),1);}
+   else if(comfort.feedFirst){assert.equal(file,'home.html');assert.ok(!robot&&width>=769);assert.equal(comfort.documentH1Count,1,'single semantic H1 in desktop header');assert.equal(comfort.h1Count,0);assert.equal(await page.locator('.beagu-unified-header #beaguLandingTitle').count(),1);}else assert.equal(comfort.h1Count,1,file+' one semantic H1 in main');
    for(const type of comfort.summaries)assert.ok(['disclosure-closed','disclosure-open','none'].includes(type),file+' disclosure marker '+type);
    assert.equal(comfort.radius,'12px',file+' card token');
    assert.equal(comfort.button,'8px',file+' button token');
    const wideSearch=width>=769&&['search.html','search-lv1.html'].includes(file);
    // The unified school card surfaces intentionally use the available viewport,
    // instead of an absolute maximum width. Keep the original caps elsewhere.
-   const fluidSchoolCards=!singleMenu&&width>=641&&['index.html','search.html','search-lv1.html'].includes(file)&&await page.locator('link[href*="beagu-school-card-unified-v1.css"]').count()===1;
+   const fluidSchoolCards=!singleMenu&&width>=641&&['home.html','search.html','search-lv1.html'].includes(file)&&await page.locator('link[href*="beagu-school-card-unified-v1.css"]').count()===1;
    if(fluidSchoolCards){
     const geometry=await page.evaluate(desktop=>{
      const b=document.querySelector('body > main').getBoundingClientRect();
@@ -399,7 +399,7 @@ const server=http.createServer((req,res)=>{
    }else if(desktopMenu){
     await checkDesktopMenu(page);
     assert.equal(await page.locator('.beagu-header-code,.beagu-release-panel').count(),0,file+' no duplicate legacy controls');
-   }else if(await require('./helpers/pocket-court-contract.cjs').checkPocketMenu(page,width,{resize:file==='index.html'&&width===390,active:file==='index.html'?'home':undefined})){
+   }else if(await require('./helpers/pocket-court-contract.cjs').checkPocketMenu(page,width,{resize:file==='home.html'&&width===390,active:file==='home.html'?'home':undefined})){
     assert.equal(await page.locator('.beagu-header-code,.beagu-release-panel').count(),0,file+' no duplicate legacy controls');
     if(minimal){assert.equal(await page.locator('main > #beaguUnifiedDiscovery > #beaguUnifiedCards').count(),1);assert.equal(await page.locator('#homeSchoolSearch').count(),1);assert.equal(await page.locator('[data-stat],.beagu-common-footer').count(),0);}
    }else{
@@ -439,7 +439,7 @@ const server=http.createServer((req,res)=>{
      await nav.waitFor({state:'hidden'});
      assert.equal(await toggle.evaluate(el=>el===document.activeElement),true,file+' Escape restores focus');
      // Dedicated interaction coverage on the home page, without changing its static links.
-     if(file==='index.html'){
+     if(file==='home.html'){
       await toggle.click();await nav.waitFor({state:'visible'});assert.deepEqual(await nav.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),mobileIntegrated&&(width<=768||unifiedMenu)?mobileVisible:uiHotfix?expectedMenu(minimal):['search.html','statistics.html','challenge.html','https://www.youtube.com/@CaribeManatee/community'],'human menu retains approved destinations');
       const outside=await page.locator('.beagu-unified-header').boundingBox();await page.mouse.click(4,Math.min(outside.y+outside.height+8,890));await nav.waitFor({state:'hidden'});
       await toggle.click();await nav.waitFor({state:'visible'});assert.deepEqual(await nav.locator('a:visible').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),mobileIntegrated&&(width<=768||unifiedMenu)?mobileVisible:uiHotfix?expectedMenu(minimal):['search.html','statistics.html','challenge.html','https://www.youtube.com/@CaribeManatee/community'],'human menu retains approved destinations');
@@ -483,7 +483,7 @@ const server=http.createServer((req,res)=>{
      console.log('PASS fixed light and complete launcher '+width+'px');
     }catch(e){record(e)}
    }
-   for(const file of ['index.html','search.html','statistics.html']){
+   for(const file of ['home.html','search.html','statistics.html']){
     current='auth '+width+'px '+file;try{
     await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
     const badge=page.locator('#beaguLevelState');

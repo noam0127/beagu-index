@@ -84,7 +84,7 @@ assert.doesNotMatch(telemetry,/p_(?:query|password|ip|code|name)/i);
 assert.doesNotMatch(telemetry,/service_role/);
 assert.doesNotMatch(xp,/beagu_join_challenge|Google\s*Forms\s*API|random\(\)/,'Never create extra ordinal or fake XP');
 
-const home=read('index.html'),challenge=read('challenge.html');
+const home=read('home.html'),challenge=read('challenge.html');
 const minimal=home.includes('beagu-minimal-home');
 if(minimal){assert.doesNotMatch(home,/<section[^>]*data-beagu-xp|data-stat="(?:today|month|total)"/);assert.match(home,/href="challenge.html"/);}
 for(const html of (minimal?[challenge]:[home,challenge])){
@@ -134,8 +134,8 @@ assert.match(read('js/visit-stats.js'),/Number.isSafeInteger/,'Do not invent vis
 assert.match(read('js/challenge.js'),/participantNo\.textContent = '순번 조회 실패'/,'Show a retryable ordinal error');
 assert.doesNotMatch(home,/방문한 선생님/);
 for(const period of ['today','month','total'])assert.equal(home.includes('data-stat="'+period+'"'),!minimal,'visitor counter visibility '+period);if(minimal)assert.match(read('admin.html'),/data-site="estimated_unique_visitors"/);
-assert.doesNotMatch(read('index.html'),/자료 공개 기준/);
-assert.doesNotMatch(read('index.html'),/class="data-access-link" href="challenge\.html"/,'No standalone home challenge CTA');
+assert.doesNotMatch(read('home.html'),/자료 공개 기준/);
+assert.doesNotMatch(read('home.html'),/class="data-access-link" href="challenge\.html"/,'No standalone home challenge CTA');
 
 for(const page of ['search.html','search-lv1.html','school-report.html']){
  const html=read(page);
@@ -166,7 +166,7 @@ assert.match(sql,/SET search_path (?:=|TO) ''/);
 assert.match(sql,/school_search_limits/);
 assert.match(sql,/school-report/);
 assert.doesNotMatch(sql,/GRANT\s+SELECT\s+ON\s+public\.school_search_events\s+TO\s+anon/i);
-for(const file of ['search.html','school-report.html','index.html','challenge.html']){
+for(const file of ['search.html','school-report.html','home.html','challenge.html']){
  const html=read(file);
  for(const block of html.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)){
   const opening=block[0].slice(0,block[0].indexOf('>')+1);

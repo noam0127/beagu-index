@@ -7,7 +7,7 @@ const {createHash}=require('node:crypto');
 
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{execFileSync}=require('node:child_process');
 const read=p=>require('./helpers/member-stage2-contract.cjs').beforeAuthCache(p,fs.readFileSync(p,'utf8'));
-const home=read('index.html'),minimal=home.includes('beagu-minimal-home'),title=minimal?'BAEGU':'나에게 맞는 학교를 찾으세요.';
+const home=read('home.html'),minimal=home.includes('beagu-minimal-home'),title=minimal?'BAEGU':'나에게 맞는 학교를 찾으세요.';
 const main=home.slice(home.indexOf('<main'));
 if(minimal){assert.match(main,/<h1 id="beaguLandingTitle"><a class="beagu-unified-brand beagu-wordmark"/);assert.doesNotMatch(main,/beagu-common-footer|data-cumulative=|data-beagu-xp|id="beaguTodaySchools"|id="beagu2026Ranking"|survey-access-link/);assert.ok(main.includes('id="homeSchoolSearch"'));}else assert.ok(main.includes('<h1 id="beaguLandingTitle">'+title+'</h1>'));
 const personalSchoolFeed=releaseContract.hasFeature('personalSchoolFeed',JSON.parse(read('release-info.json')).version);

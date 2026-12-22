@@ -20,7 +20,7 @@ for(const page of pages){
  assert.equal(nav.length,1,page+' single primary nav');
  assert.deepEqual([...nav[0][1].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(x=>x[1]),source.includes('beagu-minimal-home')?[...expected,'survey.html','methodology.html','release-policy.html','guide.html']:expected,page+' static menu order');
  assert.match(source,/styles\/beagu-harmonious-court-v11500\.css\?v=20261216-together-r5-badge-6ce04e1e65(?=")/);
- assert.match(source,/js\/beagu-communication-court-v11406\.js\?v=20261216-together-r2-menu-b7bd022f02(?=")/);
+ assert.match(source,/js\/beagu-communication-court-v11406\.js\?v=20261222-bolly-r2-first-b7bd022f02(?=")/);
  assert.doesNotMatch(nav[0][1],/<small>|beagu-drawer-section|BBAEGUINDEX/);
 }
 const js=read('js/beagu-communication-court-v11406.js');
@@ -32,7 +32,7 @@ const css=read('styles/beagu-harmonious-court-v11500.css');
 assert.match(css,/\.beagu-nav-toggle\[hidden\]\{display:none!important\}/);
 assert.match(css,/search-tab\[aria-selected="true"\]/);
 console.log('v1.15.00 phase 1: static navigation contracts pass for '+pages.length+' pages');
-if(read('index.html').includes('beagu-pocket-court-v2.js'))await import('./pocket-court-v2.cjs');
+if(read('home.html').includes('beagu-pocket-court-v2.js'))await import('./pocket-court-v2.cjs');
 
 // v1.15.14: retain the previous access and layout contracts while adding trust checks.
 import releaseContract from './helpers/release-contract.cjs';
@@ -43,7 +43,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
  const {readdirSync}=await import('node:fs');
  const retired=releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.21.00')>=0;
  const base=retired?'c333611c21f65b619787cbb6d7dee3e9f5f1467b':'bea1bd2bd4aa426b09c4b9944324ed10b9c905cd',old=p=>execFileSync('git',['show',base+':'+p],{encoding:'utf8',maxBuffer:16*1024*1024});
- const personalSchoolFeed=releaseContract.hasFeature('personalSchoolFeed',JSON.parse(read('release-info.json')).version),actualHome=read('index.html');
+ const personalSchoolFeed=releaseContract.hasFeature('personalSchoolFeed',JSON.parse(read('release-info.json')).version),actualHome=read('home.html');
  if(personalSchoolFeed)personalFeedContract.homeSurface(actualHome);
  // The fixed-light document replaces the two former inline dark overrides.
  const fixedHead='<html lang="ko" data-beagu-theme="light" data-beagu-theme-preference="light">\n<head><meta name="color-scheme" content="only light">';

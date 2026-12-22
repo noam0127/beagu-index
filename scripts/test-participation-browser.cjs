@@ -238,7 +238,7 @@ async function referralRecovery(page){
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    const tracker={level:0,token:''};
    await fixture(page,tracker);
-   await view(page,'index.html');await headerState(page,0);
+   await view(page,'home.html');await headerState(page,0);
    // The survey overview now has a permanent public research section.
    await page.goto(origin+'/research.html',{waitUntil:'domcontentloaded'});
    const q50=page.locator('#q50-2026-11-27');
@@ -246,14 +246,14 @@ async function referralRecovery(page){
    assert.equal(await q50.locator('li').count(),11);
    assert.match(await q50.innerText(),/유효 응답 785건/);
    assert.match(await q50.innerText(),/전체 교원의 의견을 대표하지 않습니다/);
-   await view(page,'index.html');await headerState(page,0);
+   await view(page,'home.html');await headerState(page,0);
    const minimal=await page.locator('body.beagu-minimal-home').count()>0;
    if(minimal){
     assert.equal(await page.locator('.minimal-notice-toggle,#beagu2026Ranking,[data-stat]').count(),0);
     await view(page,'search.html');await headerState(page,0);
     if(await page.locator('#beaguRegionPersonalFeed').count()){
      assert.equal(await page.locator('.beagu-home-notice,#beaguHomeNoticeBody,#beaguRegionInterest').count(),0,'regional notice and old ranking intentionally removed');
-     const homeSource=await fs.readFile('index.html','utf8');
+     const homeSource=await fs.readFile('home.html','utf8');
      await view(page,homeSource.includes('id="beaguHomeNoticeBody"')?'index.html':'games.html');await headerState(page,0);
     }
    }
@@ -265,7 +265,7 @@ async function referralRecovery(page){
    assert.equal(await notice.locator('#beaguHomeNoticeBody').isVisible(),true,'common notice is visible');
    assert.equal(await notice.locator('#beaguTierNotice').getAttribute('data-level'),'0','actual audience is Lv0');
    assert.equal(await notice.locator('#beaguTierNotice:not([hidden])[data-level]:not([data-level="0"])').count(),0,'Lv0 must not see another tier notice');
-   if(minimal){await view(page,'index.html');await headerState(page,0);}else{const rankNotice=page.locator('#beagu2026Ranking .beagu-survey-fold');await rankNotice.waitFor({state:'attached'});assert.equal(await rankNotice.getAttribute('open'),null);}
+   if(minimal){await view(page,'home.html');await headerState(page,0);}else{const rankNotice=page.locator('#beagu2026Ranking .beagu-survey-fold');await rankNotice.waitFor({state:'attached'});assert.equal(await rankNotice.getAttribute('open'),null);}
    await ensureOpen(page);await page.locator('#beaguParticipationCode').fill('INVALIDCODE12');
    await page.locator('#beaguParticipationSubmit').click();
    await page.waitForFunction(()=>document.querySelector('#beaguParticipationMessage')?.textContent.includes('참여코드를 확인해'));

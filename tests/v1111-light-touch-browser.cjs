@@ -8,10 +8,10 @@ const mobileIntegrated=releaseContract.compare(require('../release-info.json').v
 const unifiedMenu=releaseContract.compare(require('../release-info.json').version,'v1.29.07.02')>=0;
 const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
 const surveyMenuLabel=releaseContract.hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
-const mergedDiscovery=require('node:fs').readFileSync('index.html','utf8').includes('id="beaguUnifiedDiscovery"');
-const mobileVisible=['school-qa.html','index.html','recent-schools.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','survey.html','https://www.youtube.com/@CaribeManatee/community'];
+const mergedDiscovery=require('node:fs').readFileSync('home.html','utf8').includes('id="beaguUnifiedDiscovery"');
+const mobileVisible=['index.html','home.html','recent-schools.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','survey.html','https://www.youtube.com/@CaribeManatee/community'];
 const mobileHidden=[...(mergedDiscovery?['search.html']:[]),'culture-reports.html','faq.html','about.html','ai-guide.html'];
-const menuNames=[...(mergedDiscovery?['기본 채팅 beta','둘러보기','나의 기록']:['기본 채팅 beta','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지',surveyMenuLabel];
+const menuNames=[...(mergedDiscovery?['볼리','둘러보기','나의 기록']:['볼리','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지',surveyMenuLabel];
 async function checkMenu(menu,toggle,width,home=false){
  // Only the home page uses the extended mobile drawer.
  const page=menu.page();
@@ -25,8 +25,8 @@ async function checkMenu(menu,toggle,width,home=false){
    assert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
    assert.equal(await drawer.locator('nav .beagu-subscription-section p').innerText(),'구독은 Lv.1 이상 개인참여코드로 로그인한 회원만 이용할 수 있어요. 공통참여코드나 Lv.0 코드로는 구독할 수 없으니, 개인참여코드로 다시 로그인해 주세요.');
    assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['나의 페이지','구독']);
-   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.getAttribute('href'))),['school-qa.html','index.html','recent-schools.html','challenge.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html']);
-   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.textContent)),['기본 채팅 beta','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이']);
+   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.getAttribute('href'))),['index.html','home.html','recent-schools.html','challenge.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html']);
+   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.textContent)),['볼리','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이']);
    assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
    assert.equal(await drawer.locator('nav a svg').count(),9);
    await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});assert.equal(await launcher.getAttribute('aria-expanded'),'false');assert.ok(await launcher.evaluate(e=>e===document.activeElement));
@@ -64,7 +64,7 @@ const minimal=releaseContract.hasFeature('minimalHomeAndPrivateEditorialUi',JSON
 // The retired homepage's historical behavior remains fully exercised in a local-only fixture.
 // Its original markup comes from the verified predecessor, not from a weakened imitation.
 const legacyHome=minimal?execFileSync('git',['show','ea5b49272cfff4afe2ba2eb9d0d4cdbd9e5179f7:index.html'],{encoding:'utf8',maxBuffer:4*1024*1024}):null;
-const fixtureHome=origin+'/index.html'+(minimal?'?legacy_home_fixture=1':'');
+const fixtureHome=origin+'/home.html'+(minimal?'?legacy_home_fixture=1':'');
 const directReport=releaseContract.compare(JSON.parse(await fs.readFile('release-info.json','utf8')).version,'v1.18.00')>=0;
 for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  const context=await browser.newContext({viewport:{width,height:900},...(tier===0?{hasTouch:true,isMobile:true}:{})});
@@ -118,7 +118,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   data={values:{}};
   const b=route.request().postDataJSON();
   const frameUrl=new URL(route.request().frame().url()),homeEmbed=frameUrl.searchParams.get('home_embed')==='1';
-  if(mergedDiscovery&&(frameUrl.pathname==='/index.html'||homeEmbed)&&b.viewLevel===2&&Array.isArray(b.housingSchoolIds)){
+  if(mergedDiscovery&&(frameUrl.pathname==='/home.html'||homeEmbed)&&b.viewLevel===2&&Array.isArray(b.housingSchoolIds)){
    assert.equal(tier,2);assert.ok(token);assert.deepEqual(b.housingSchoolIds,b.schoolIds);assert.ok(b.schoolIds.length<=(homeEmbed?20:12));assert.equal(b.includeSeptemberParticipation2023,true);
    data={...data,housingPricesStatus:'OK',housingPrices:Object.fromEntries(b.schoolIds.map(id=>[id,120000000])),remoteSchoolDesignations2026:Object.fromEntries(b.schoolIds.map(id=>[id,'벽지'])),septemberParticipationStatus:'OK',septemberParticipationRate2023:Object.fromEntries(b.schoolIds.map(id=>[id,0]))};
   }
@@ -156,7 +156,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  return route.fulfill({status:200,headers:cors,body:JSON.stringify(data)});}
  if(u.origin!==origin)return route.abort();const p=decodeURIComponent(u.pathname).replace(/^\/+/, '');if(!p||p.includes('..'))return route.abort();
  try{
-  let body=p==='index.html'&&minimal&&u.searchParams.get('legacy_home_fixture')==='1'?legacyHome:await fs.readFile(p);
+  let body=p==='home.html'&&minimal&&u.searchParams.get('legacy_home_fixture')==='1'?legacyHome:await fs.readFile(p);
   if(p==='js/run4-official-client-v1.js'&&officialFixture)body=body.toString('utf8').replace('enabled:false,endpoint:','enabled:true,endpoint:');
   if(p==='teacher-run-4-preview.html'||p==='teacher-run.html'){
    if(u.searchParams.get('replay_fixture')==='1')return route.fulfill({contentType:'text/html',body:instrumentTrustedSource(body.toString('utf8'))});
@@ -251,7 +251,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  
  await page.clock.setFixedTime(new Date('2026-11-25T14:59:00Z'));
  if(minimal){
-  await page.goto(origin+'/index.html');
+  await page.goto(origin+'/home.html');
   assert.equal(await page.locator('#beaguLandingTitle').innerText(),'BAEGUINDEX');
   const restored=await page.locator('#beagu-home-notice-hotfix').count()>0;assert.equal(await page.locator('main > section').count(),personalSchoolFeed?(mergedDiscovery?1:2):(restored?3:2)+(schoolDiscovery?1:0));if(restored){await page.waitForFunction(()=>document.querySelector('#beaguHomeNoticeBody')?.textContent==='공통 검증 공지');assert.equal(await page.locator('#beaguTierNotice').getAttribute('data-level'),String(tier));assert.equal(await page.locator('#beaguTierNoticeBody').innerText(),'레벨 검증 공지');assert.equal(await page.locator('main > section:last-child.beagu-home-notice').count(),1);}
   assert.equal(await page.locator('#beaguTodaySchools,#beagu2026Ranking,.light-touch-visit,[data-stat]').count(),0);assert.equal(await page.locator('.beagu-home-notice').count(),restored?1:0);
@@ -413,13 +413,13 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   assert.equal(await page.locator('#beagu2026Ranking [data-ranking-list] li').count(),0);
   const rankPage=await context.newPage();
   try{
-   await rankPage.route(origin+'/index.html?ranking_fixture=1',async route=>{
-    const html=legacyHome??await fs.readFile('index.html','utf8');
+   await rankPage.route(origin+'/home.html?ranking_fixture=1',async route=>{
+    const html=legacyHome??await fs.readFile('home.html','utf8');
     assert.ok(html.includes('id="beagu2026Ranking" hidden'));
     return route.fulfill({contentType:'text/html',body:html.replace('id="beagu2026Ranking" hidden','id="beagu2026Ranking"')});
    });
    await rankPage.clock.setFixedTime(new Date('2026-11-26T14:59:00Z'));
-   await rankPage.goto(origin+'/index.html?ranking_fixture=1');
+   await rankPage.goto(origin+'/home.html?ranking_fixture=1');
  await rankPage.waitForFunction(()=>document.querySelectorAll('#beagu2026Ranking [data-ranking-list] li').length===10);
  assert.equal(await rankPage.locator('#beagu2026Ranking').isVisible(),true);
  assert.deepEqual(await rankPage.locator('#beagu2026Ranking [data-ranking-list] li > strong:first-child').allTextContents(),['1','2','3','4','4','6','7','8','8','10']);
@@ -551,7 +551,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  }
  const dims=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}));assert.ok(dims.scroll<=dims.width+1,JSON.stringify(dims));
  if(tier){await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationLogout').click();await page.waitForURL('**/search.html');await page.waitForFunction(()=>document.querySelector('#beaguLevelState')?.dataset.level==='0');assert.equal(await page.locator('#searchPanel').count(),0);
- await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationCode').fill('FIXTURE01');await page.locator('#beaguParticipationSubmit').click();await page.waitForURL('**/search-lv1.html');await page.locator('#searchPanel').waitFor({state:'visible'});await page.goto(origin+'/index.html');await page.waitForFunction(level=>document.querySelector('#beaguLevelState')?.dataset.level===String(level),tier);await page.locator('#homeSchoolSearch').fill('검증초');await page.locator('#homeSchoolSearch').press('Enter');const embedded=page.frameLocator('#homeSchoolProtected');await embedded.locator('#results .school-card').first().waitFor({state:'visible'});if(await embedded.locator('.beagu-region-desktop-workspace').count()){assert.equal(await embedded.locator('.beagu-region-desktop-workspace').evaluate(e=>getComputedStyle(e).display),'contents','home embedded wrapper must not hide result cards');assert.equal(await embedded.locator('#regionPanel').isVisible(),false,'home embedded region controls remain hidden');}assert.equal(await embedded.locator('#results .school-card').count(),7);assert.equal(await embedded.locator('#results .school-card').first().getAttribute('data-access-level'),String(tier));assert.equal(new URL(page.url()).pathname,'/index.html');
+ await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationCode').fill('FIXTURE01');await page.locator('#beaguParticipationSubmit').click();await page.waitForURL('**/search-lv1.html');await page.locator('#searchPanel').waitFor({state:'visible'});await page.goto(origin+'/home.html');await page.waitForFunction(level=>document.querySelector('#beaguLevelState')?.dataset.level===String(level),tier);await page.locator('#homeSchoolSearch').fill('검증초');await page.locator('#homeSchoolSearch').press('Enter');const embedded=page.frameLocator('#homeSchoolProtected');await embedded.locator('#results .school-card').first().waitFor({state:'visible'});if(await embedded.locator('.beagu-region-desktop-workspace').count()){assert.equal(await embedded.locator('.beagu-region-desktop-workspace').evaluate(e=>getComputedStyle(e).display),'contents','home embedded wrapper must not hide result cards');assert.equal(await embedded.locator('#regionPanel').isVisible(),false,'home embedded region controls remain hidden');}assert.equal(await embedded.locator('#results .school-card').count(),7);assert.equal(await embedded.locator('#results .school-card').first().getAttribute('data-access-level'),String(tier));assert.equal(new URL(page.url()).pathname,'/home.html');
  // Keep the full protected values and their ordered slots in the actual search
  // surface. Compact home recommendations deliberately omit these fields.
  const searchCard=embedded.locator('#results .school-card').first();
@@ -561,7 +561,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  const notice=embedded.locator('#schoolSubscriptionNotice');await notice.waitFor({state:'attached',timeout:10000});
  assert.equal(await notice.textContent(),'구독은 Lv.1 이상 개인참여코드로 로그인한 회원만 이용할 수 있어요. 공통참여코드나 Lv.0 코드로는 구독할 수 없으니, 개인참여코드로 다시 로그인해 주세요.');
  assert.ok(Math.abs((await notice.boundingBox()).y-(await subscribe.boundingBox()).y)<2,'embedded result shows the notice at the active card');
- assert.equal(new URL(page.url()).pathname,'/index.html');
+ assert.equal(new URL(page.url()).pathname,'/home.html');
  // Full search has always kept MBTI in the action row, outside its fact grid.
  assert.equal(await searchCard.locator('.glory-actions > .glory-mbti-slot').count(),1);
  if(tier===2){

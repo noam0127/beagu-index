@@ -15,7 +15,7 @@ assert.match(volley,/bgm\.sync\(soundOn&&\["starting","playing","point"\]/);
 assert.match(run,/bgm\.sync\(soundOn&&\(state==="playing"\|\|state==="starting"\)\)/);
 assert.match(style,/\.arcade-bgm-credit a:focus-visible/);
 // The published home now uses Playcourt and school-specific experience links.
-assert.match(read('index.html'),/href="games\.html/);
+assert.match(read('home.html'),/href="games\.html/);
 if(JSON.parse(read('release-info.json')).version==='v1.29.07.02'||!/href="teacher-volleyball-duel\.html">(?:게임 시작|▶️ PLAY)/.test(read('games.html')))assert.match(read('games.html'),/href="teacher-volleyball\.html"/);else{assert.match(read('games.html'),/href="teacher-volleyball-duel\.html">(?:게임 시작|▶️ PLAY)/);assert.match(read('teacher-volleyball-duel.html'),/href="teacher-volleyball\.html"/);}
 assert.match(read('games.html'),/href="teacher-run\.html"/);
 assert.match(read('js/beagu-home-schools-v1.js'),/teacher-volleyball\.html\?school_id=/);

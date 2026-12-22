@@ -21,7 +21,7 @@ for(const p of ['search.html','search-lv1.html',
  assert.doesNotMatch(h,/href="release-policy\.html"/,'Removed policy navigation must stay hidden: '+p);
  assert.ok(existsSync('release-policy.html'));
 }
-const index=read('index.html');
+const index=read('home.html');
 const search=read('search.html');
 const lv1=read('js/level-search.js');
 const lv2=read('js/lv2-edited-search.js');

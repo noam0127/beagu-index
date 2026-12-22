@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),{plan,isCompact,landingPlan}=require('./helpers/browser-matrix-v122.cjs');
-const pages=['index.html','search.html','statistics.html','games.html','challenge.html','school-report.html','faq.html','culture-reports.html','search-lv1.html','levels.html','survey.html','release-policy.html','about.html','ai-guide.html','research.html','methodology.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','arcade-history.html'];
+const pages=['home.html','search.html','statistics.html','games.html','challenge.html','school-report.html','faq.html','culture-reports.html','search-lv1.html','levels.html','survey.html','release-policy.html','about.html','ai-guide.html','research.html','methodology.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','arcade-history.html'];
 const n=p=>p.cases.reduce((s,c)=>s+c.pages.length,0);
 const p=plan(pages,['tests/v11500-harmonious-browser.cjs']);
 a.equal(p.mode,'compact');a.equal(n(p),24);

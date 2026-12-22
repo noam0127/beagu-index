@@ -74,7 +74,7 @@ for(const [path,type] of pageTypes){
 for(const page of ['index.html','search.html','search-lv1.html','school-report.html','statistics.html','challenge.html']){
   assert.match(read(page),/beagu-unified-nav/,'main menu preserved: '+page);
 }
-const home=read('index.html');
+const home=read('home.html');
 assert.match(home,/data-cumulative="responses"/,'live survey response counters preserved');
 assert.match(home,/data-cumulative="schools"/,'live participation school counters preserved');
 assert.match(home,/id="teacher-game-frame"/,'volleyball game preserved');

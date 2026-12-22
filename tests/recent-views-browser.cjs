@@ -46,7 +46,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
     for (const width of [390, 1440]) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: 'dark' });
       try {
-        const home = await fs.readFile('index.html', 'utf8');
+        const home = await fs.readFile('home.html', 'utf8');
         assert.doesNotMatch(home, /beaguRecentViews|최근 본 학교·지역|기록 전체 보기/);
         const historyLinks = home.match(/<a\b[^>]*\bid="beaguHomeHistoryLink"[^>]*>[\s\S]*?<\/a>/g) || [];
         assert.equal(historyLinks.length, 1, 'one persistent history entry from the real home markup');
