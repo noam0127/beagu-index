@@ -60,7 +60,7 @@ begin
     left join jsonb_array_elements(b->'definitions') d on d->>'question_id'=r->>'key'
     where (z.school_id is not null and s.reviewed_at is not null and s.reviewed_by is not null and
       r->>'key' ~ '^D26R4_0[1-8]$' and r->>'value' ~ '^(100[.]0|[0-9]{1,2}[.][0-9])$'
-      and (r->>'teachers')::int>=1 and (r->>'n')::int between 1 and (r->>'available')::int
+      and (r->>'teachers')::int>=10 and (r->>'n')::int between 1 and (r->>'available')::int
       and r->>'quality' ~ '^[0-9a-f]{64}$' and r->>'scope' ~ '^[0-9a-f]{64}$' and r->>'sha' ~ '^[0-9a-f]{64}$'
       and d->>'source_ref'=f and d->>'survey_year'='2026' and d->>'access_level'='2' and d->>'verified'='false'
       and d#>>'{scoring,formula}'=f and d#>>'{scoring,release_version}'=v and d#>>'{scoring,matrix_sha256}'=b->>'matrix'

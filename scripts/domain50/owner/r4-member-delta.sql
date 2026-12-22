@@ -14,7 +14,7 @@ END))$old$;
  src text;
 begin
  if (select encode(sha256(convert_to(prosrc,'UTF8')),'hex') from pg_proc where oid=owner_fn)
-      is distinct from 'c1a5975024ecf9dfb9e1456b46dee7b81a95d5306786c2c7a60d86d2c8f655a4'
+      is distinct from 'bb5f7aa216d440a449af4ad781d7b6907fdcf4f943fee335b1ae6f6c9b34a694'
     or has_function_privilege('anon',owner_fn,'execute') or has_function_privilege('authenticated',owner_fn,'execute')
     or not has_function_privilege('service_role',owner_fn,'execute')
     or (select pg_get_constraintdef(oid) from pg_constraint where conrelid='public.beagu_metric_catalog'::regclass and conname='beagu_metric_catalog_check2') is distinct from expected
@@ -106,7 +106,7 @@ begin
     and m.approved_at is not null and nullif(btrim(m.approved_by),'') is not null and nullif(btrim(m.approval_evidence),'') is not null
     and r->>'quality' ~ '^[0-9a-f]{64}$' and r->>'scope' ~ '^[0-9a-f]{64}$'
     and m.value=r->>'value' and m.topic=r->>'topic' and m.n_valid=(r->>'n')::int and m.teacher_count=(r->>'teachers')::int
-    and m.teacher_count>=1 and m.n_valid between 1 and (r->>'available')::int
+    and m.teacher_count>=10 and m.n_valid between 1 and (r->>'available')::int
     and not exists(select from beagu_private.beagu_2026_civic_publication_hold h where h.school_id=s.school_id and h.active)
     and not exists (
         select from (select distinct on (a.access_level) a.decision
