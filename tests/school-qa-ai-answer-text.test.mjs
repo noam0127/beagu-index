@@ -350,8 +350,9 @@ test("⑥ 타임아웃 상수·제공자 인자: 해석 15초, 답변 문장 10�
   assert.match(src, /withAnswerTextTimeout\(AI_PROVIDERS\[name\]\(system, user, false, ANSWER_TEXT_TIMEOUT_MS\), ANSWER_TEXT_TIMEOUT_MS\)/);
   // 의도 해석 호출은 전용 15초 상수를 넘긴다
   assert.match(src, /AI_PROVIDERS\[name\]\(system, user, true, AI_INTERPRET_TIMEOUT_MS\)/);
-  // 자연어 안내 호출은 종전 8초 기본값 그대로다
-  assert.match(src, /const result = await AI_PROVIDERS\[name\]\(system, user, false\);/);
+  // 자연어 안내 호출은 종전 8초 기본값 그대로다(재요청도 같은 호출을 쓰되 시도는 2회까지)
+  assert.match(src, /const result = await AI_PROVIDERS\[name\]\(promptSystem, user, false\);/);
+  assert.match(src, /const ASSISTANT_REPLY_MAX_ATTEMPTS = 2;/);
   // 제공자 함수 3개 모두 timeoutMs ?? AI_TIMEOUT_MS를 쓰고, 타입도 4번째 선택 인자를 갖는다
   const providerAt = src.indexOf("async function callWorkersAi(");
   const providerEnd = src.indexOf("const AI_PROVIDERS: Record<");

@@ -702,11 +702,12 @@ test("natural clarify: 고정 문구 대신 assistant_reply·clarify_options로 
     (schoolBlock.match(/await refundIfCharged\(input\.caller, input\.dailyLimit, input\.charged, input\.usageFields\);/g) || []).length >= 3,
   );
   // 안내 AI는 텍스트 응답(JSON 모드 아님)으로 받고, 실패하면 고정 대체 문구
-  assert.match(src, /const result = await AI_PROVIDERS\[name\]\(system, user, false\);/);
+  assert.match(src, /const result = await AI_PROVIDERS\[name\]\(promptSystem, user, false\);/);
   assert.match(src, /generationConfig: json\s*\n\s*\? \{/);
   assert.match(src, /maxOutputTokens: 512,/);
   assert.match(src, /reply_source: "ai" \| "fallback"/);
-  assert.match(src, /const ASSISTANT_CLARIFY_FALLBACK =/);
+  assert.match(src, /const ASSISTANT_FALLBACK_POOLS: Record</);
+  assert.match(src, /function pickAssistantFallback\(/);
   assert.match(src, /function suggestedQuestions\(sidoName: string \| null\): string\[\]/);
   assert.match(src, /\$\{DEFAULT_YEAR\}년 \$\{short\} 토요근무 비율 알려줘/);
   // 안내 AI 프롬프트에는 숫자·순위 금지와 2026 미승인 고지가 고정된다

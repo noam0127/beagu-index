@@ -1328,8 +1328,12 @@ function sanitizeAssistantReply(text: string): string {
 }
 
 // 안내 문장 품질 검사 — 인사말·사과·맞장구만 있는 짧은 문장(예: 「안녕하세요」, 「네」,
-// 「죄송합니다」)이 그대로 사용자에게 나가지 않게 한다. 통과하지 못하면 다음 제공자나
-// 고정 대체 문구(ASSISTANT_CLARIFY_FALLBACK)로 넘긴다.
+// 「죄송합니다」)이 그대로 사용자에게 나가지 않게 한다. 통과하지 못하면 고정 문구로
+// 바로 넘기지 않고 같은 제공자에 한 번 더 재요청한다(총 2회 시도). 두 번 모두
+// 저품질이면 다음 제공자, 전부 실패하면 그때만 고정 대체 문구(ASSISTANT_FALLBACK_POOLS)로 간다.
+const ASSISTANT_REPLY_MAX_ATTEMPTS = 2;
+const ASSISTANT_REPLY_RETRY_NOTE =
+  "- 이전 응답은 인사말뿐이거나 너무 짧았습니다. 질문에 맞는 안내 문장을 2~4문장으로 다시 써 주세요.";
 const ASSISTANT_REPLY_MIN_CHARS = 15;
 const ASSISTANT_GREETING_ONLY_RE = /^(?:(?:안녕하세요|안녕하십니까|안녕|반갑습니다|반가워요|네|예|넵|응|죄송합니다|죄송해요|죄송|미안합니다|미안해요|감사합니다|감사해요|고맙습니다|고마워요|알겠습니다|알겠어요|그렇군요|그렇습니다)[\s.,!?~…·'"()\-]*)+$/u;
 
@@ -1350,19 +1354,28 @@ async function generateAssistantReply(
   const { system, user } = buildAssistantPrompt(question, catalog, context);
   const failures: string[] = [];
   for (const name of order) {
-    const result = await AI_PROVIDERS[name](system, user, false);
-    if (!result.ok) {
-      if (result.code !== "not_configured") failures.push(`${name}:${result.code}`);
-      continue;
-    }
-    const text = sanitizeAssistantReply(result.text);
-    if (text && isMeaningfulAssistantReply(text)) return { ok: true, text, provider: name };
-    if (text) {
+    for (let attempt = 1; attempt <= ASSISTANT_REPLY_MAX_ATTEMPTS; attempt++) {
+      // 재요청은 같은 프롬프트에 짧은 보강 한 줄만 덧붙인다(질문·규칙은 그대로).
+      const promptSystem = attempt === 1 ? system : `${system}\n${ASSISTANT_REPLY_RETRY_NOTE}`;
+      const result = await AI_PROVIDERS[name](promptSystem, user, false);
+      if (!result.ok) {
+        if (result.code !== "not_configured") failures.push(`${name}:${result.code}`);
+        break; // 키 없음/장애 → 다음 제공자
+      }
+      const text = sanitizeAssistantReply(result.text);
+      if (text && isMeaningfulAssistantReply(text)) return { ok: true, text, provider: name };
+      if (!text) {
+        failures.push(`${name}:empty_reply`);
+        break;
+      }
       // 비어 있지 않지만 안내로 쓸 수 없는 문장(너무 짧거나 인사말뿐) — 그대로 노출하지 않는다.
+      // 고정 문구로 바로 넘기지 않고, 같은 제공자에 한 번 더 재요청한다.
+      if (attempt < ASSISTANT_REPLY_MAX_ATTEMPTS) {
+        logEvent("assistant_reply_retry");
+        continue;
+      }
       logEvent("assistant_reply_rejected");
       failures.push(`${name}:low_quality_reply`);
-    } else {
-      failures.push(`${name}:empty_reply`);
     }
   }
   return { ok: false, failures };
@@ -1663,8 +1676,108 @@ function suggestedQuestions(sidoName: string | null): string[] {
   ];
 }
 
-const ASSISTANT_CLARIFY_FALLBACK =
-  "지금은 AI가 질문을 이해하지 못했어요. 배구지수는 2023~2025년 공개 승인된 조사 결과를 지역별 비율·목록으로, 2026년은 분야별 지수 8종을 개인 참여코드 Lv.1 이상에서 개별 학교 단위로 안내하고 있어요. 아래 예시 질문을 눌러 보세요.";
+// 폴백 안내 문구 — AI가 재요청까지 끝내 실패했을 때만 쓰는 최후 수단.
+// 상황(해석 실패·연도 미공개·해당 연도 문항 없음)별 문장 풀에서 하나를 고르고,
+// 질문 해시·10분 시간 구간·호출 순번을 섞어 같은 질문·같은 사용자에게 같은 문구가
+// 연달아 나가지 않게 돌린다(질문 원문은 로그에 남기지 않는다).
+type AssistantFallbackContext = {
+  sido: string | null;
+  year?: number | null;
+  requestedItem?: string | null;
+  availableYears?: number[];
+};
+
+type AssistantFallbackSituation = "item_year_unavailable" | "item_year_missing" | "general";
+
+function assistantFallbackItem(c: AssistantFallbackContext): string {
+  return c.requestedItem ? `「${c.requestedItem}」` : "요청하신 문항";
+}
+
+function assistantFallbackYear(c: AssistantFallbackContext): string {
+  return typeof c.year === "number" ? `${c.year}년` : "요청하신 해";
+}
+
+function assistantFallbackYears(c: AssistantFallbackContext): string {
+  const years = c.availableYears ?? [];
+  return years.length > 0 ? years.join("·") : "2023~2025";
+}
+
+const ASSISTANT_FALLBACK_POOLS: Record<
+  AssistantFallbackSituation,
+  ((c: AssistantFallbackContext) => string)[]
+> = {
+  general: [
+    () =>
+      "질문을 정확히 이해하지 못했어요. 지역과 궁금한 항목을 나눠 다시 적어 주시면 더 정확하게 찾아드릴게요. 아래 예시 질문을 눌러 시작해 보셔도 좋아요.",
+    () =>
+      "지금 질문만으로는 어떤 자료를 찾아드려야 할지 판단이 어려워요. 「2025년 부산 토요근무 비율」처럼 연도·지역·항목을 함께 적어 다시 물어봐 주세요.",
+    () =>
+      "이 질문에 바로 연결되는 조사 결과를 찾지 못했어요. 배구지수는 2023~2025년 공개 승인된 조사 결과를 지역별 비율로 안내하고, 2026년 분야별 지수 8종은 개인 참여코드 Lv.1 이상으로 개별 학교에서 확인할 수 있어요. 지역 이름과 궁금한 문항을 함께 적어 다시 물어봐 주세요.",
+    () =>
+      "조금만 더 구체적으로 물어봐 주시겠어요? 아래 예시 질문처럼 연도와 지역을 같이 적어 주시면 바로 찾아드릴게요.",
+    () =>
+      "궁금하신 지역과 항목을 한 문장으로 나눠 다시 적어 주시면 좋겠어요. 아래 예시 질문을 눌러 보셔도 됩니다.",
+    () =>
+      "질문의 의도를 정확히 잡지 못했어요. 지역별 비율은 연도·지역·문항을 함께 적어 주시고, 2026년 분야별 지수는 개인 참여코드 Lv.1 이상으로 학교 이름과 함께 물어봐 주세요.",
+  ],
+  item_year_unavailable: [
+    (c) =>
+      `${assistantFallbackYear(c)} ${assistantFallbackItem(c)} 결과는 아직 공개되지 않아 바로 보여드리기 어려워요. 지금은 ${assistantFallbackYears(c)}년 자료를 안내할 수 있으니 연도를 바꿔 다시 물어봐 주세요.`,
+    (c) =>
+      `${assistantFallbackItem(c)} 자료는 ${assistantFallbackYears(c)}년 공개 자료로 확인할 수 있어요. ${assistantFallbackYear(c)} 대신 원하는 연도를 골라 다시 적어 주시겠어요?`,
+    (c) =>
+      `요청하신 ${assistantFallbackYear(c)}에는 ${assistantFallbackItem(c)}의 공개 승인 결과가 없어요. 지금은 ${assistantFallbackYears(c)}년 자료를 안내할 수 있으니 연도를 바꿔 물어봐 주세요.`,
+    (c) =>
+      `${assistantFallbackItem(c)}의 ${assistantFallbackYear(c)} 결과는 아직 공개되지 않았어요. 공개된 연도는 ${assistantFallbackYears(c)}년이에요. 그중 한 해를 골라 다시 질문해 주세요.`,
+    (c) =>
+      `${assistantFallbackYear(c)} ${assistantFallbackItem(c)} 자료는 바로 안내할 수 없어요. ${assistantFallbackYears(c)}년 중 원하는 연도를 함께 적어 다시 물어봐 주시면 찾아드릴게요.`,
+  ],
+  item_year_missing: [
+    (c) =>
+      `${assistantFallbackYear(c)} ${assistantFallbackItem(c)} 문항은 아직 공개 승인된 조사 결과가 없어 안내하기 어려워요. 아래 예시 질문처럼 다른 문항을 물어봐 주시겠어요?`,
+    (c) =>
+      `요청하신 ${assistantFallbackYear(c)}에는 ${assistantFallbackItem(c)} 문항의 공개 승인 결과가 없어요. 아래 예시 질문처럼 다른 문항을 물어봐 주시면 찾아드릴게요.`,
+    (c) =>
+      `죄송해요. ${assistantFallbackYear(c)} ${assistantFallbackItem(c)} 자료는 아직 공개 전이라 보여드릴 수 없어요. 2023~2025년에 공개 승인된 다른 문항으로 다시 물어봐 주시겠어요?`,
+    (c) =>
+      `${assistantFallbackItem(c)} 문항의 ${assistantFallbackYear(c)} 자료는 공개되어 있지 않아요. 공개 승인된 지역별 비율 중 궁금한 문항을 아래 예시에서 골라 다시 물어봐 주세요.`,
+  ],
+};
+
+function assistantFallbackSituation(context: AssistantFallbackContext): AssistantFallbackSituation {
+  if (context.requestedItem) {
+    if ((context.availableYears?.length ?? 0) > 0) return "item_year_unavailable";
+    // 공개 연도 목록이 빈 경우: 2026년처럼 아직 공개 전인 해면 「연도 미공개」, 아니면 그 해 문항 없음.
+    return typeof context.year === "number" && context.year <= 2025 ? "item_year_missing" : "item_year_unavailable";
+  }
+  return "general";
+}
+
+function hashAssistantFallbackQuestion(text: string): number {
+  let hash = 0;
+  for (const ch of String(text ?? "")) hash = (hash * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
+  return hash;
+}
+
+const assistantFallbackRotation: Record<AssistantFallbackSituation, number> = {
+  item_year_unavailable: 0,
+  item_year_missing: 0,
+  general: 0,
+};
+
+function pickAssistantFallback(
+  context: AssistantFallbackContext,
+  question: string,
+): { text: string; situation: AssistantFallbackSituation } {
+  const situation = assistantFallbackSituation(context);
+  const pool = ASSISTANT_FALLBACK_POOLS[situation];
+  const rotation = assistantFallbackRotation[situation];
+  assistantFallbackRotation[situation] = rotation + 1;
+  // 질문 해시 + 10분 시간 구간 + 호출 순번 → 연속 호출은 풀 안에서 서로 다른 문구가 나온다.
+  const timeBucket = Math.floor(Date.now() / 600_000);
+  const index = (hashAssistantFallbackQuestion(question) + timeBucket + rotation) % pool.length;
+  return { text: pool[index](context), situation };
+}
 
 
 /* ------------------------------------------------------------------ *
@@ -2472,7 +2585,13 @@ async function buildAssistantClarify(input: {
     return { reply: generated.text, options, reply_source: "ai", failures: [] };
   }
   logEvent("assistant_reply_failed");
-  return { reply: ASSISTANT_CLARIFY_FALLBACK, options, reply_source: "fallback", failures: generated.failures };
+  const fallback = pickAssistantFallback({
+    sido: input.sido,
+    year: input.year ?? null,
+    requestedItem: input.requestedItem ?? null,
+    availableYears: input.availableYears ?? [],
+  }, input.question);
+  return { reply: fallback.text, options, reply_source: "fallback", failures: generated.failures };
 }
 
 async function naturalClarifyResponse(input: {

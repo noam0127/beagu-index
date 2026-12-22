@@ -3,7 +3,7 @@
 //   * (a) sigunguFromAddress가 「시」를 시군구로 잡는다(강원특별자치도 춘천시 …).
 //   * (b) 「강원 남산초등학교」·「강원 춘천시 남산초등학교」가 school_info 규칙으로 매칭된다.
 //   * (c) 동명 학교 선택지가 정렬·중복 제거되고 최대 10곳만 나온다.
-//   * (d) AI 안내문이 「안녕하세요」 같은 인사말뿐이면 고정 대체 문구(reply_source fallback)로 떨어진다.
+//   * (d) AI 안내문이 「안녕하세요」 같은 인사말뿐이면 같은 제공자에 재요청(총 2회)하고, 두 번 다 저품질일 때만 고정 대체 문구(reply_source fallback)로 떨어진다.
 // 합성 스냅샷·모의 AI만 사용한다(운영 DB·네트워크 없음).
 import { test, before, beforeEach } from "node:test";
 import assert from "node:assert/strict";
@@ -18,8 +18,10 @@ import {
   initEdgeHarness,
   resetEdgeHarness,
   setAssistantReply,
+  setAiOutput,
   getUsage,
   getAssistantPrompts,
+  getAssistantSystems,
   getCalls,
   snapshotState,
 } from "./helpers/school-qa-edge-harness.mjs";
@@ -257,21 +259,68 @@ test("Edge: 라벨이 겹치면 지원청·주소를 덧붙여 선택지가 서�
  * AI 안내문 검증 (d)
  * ------------------------------------------------------------------ */
 
-test("Edge: AI 안내문이 인사말뿐이면 고정 대체 문구(reply_source fallback)로 바꿔 안내한다", async () => {
+const ASSISTANT_RETRY_NOTE_PART = "이전 응답은 인사말뿐이거나 너무 짧았습니다";
+const FALLBACK_TEXT_RE = /(질문|문항|자료|연도|예시)/;
+
+function assertFallbackReply(d, label = "") {
+  assert.equal(d.reply_source, "fallback", label);
+  assert.equal(d.clarify_question, d.assistant_reply, label);
+  assert.ok(Array.from(d.assistant_reply).length >= 15, label);
+  assert.match(d.assistant_reply, FALLBACK_TEXT_RE, label);
+  assert.equal(d.assistant_reply.includes("안녕하세요"), false, label);
+}
+
+test("Edge: AI 안내문이 인사말뿐이면 같은 제공자에 재요청하고, 두 번 다 저품질이면 고정 대체 문구(reply_source fallback)로 바꿔 안내한다", async () => {
   for (const bad of ["안녕하세요", "네", "죄송합니다", "네, 알겠습니다.", "안녕하세요. 죄송합니다. 네.", "ㅎㅎ..."]) {
     resetEdgeHarness();
     setAssistantReply(bad);
     const d = await ask("해강초 알지?");
     assert.equal(d.status, "clarify", bad);
-    assert.equal(d.reply_source, "fallback", bad);
-    assert.ok(d.assistant_reply.startsWith("지금은 AI가 질문을 이해하지 못했어요."), bad);
-    assert.equal(d.clarify_question, d.assistant_reply, bad);
-    assert.equal(d.assistant_reply.includes("안녕하세요"), false, bad);
+    assertFallbackReply(d, bad);
     // 안내가 대체돼도 예시 선택지는 정상이고 차감한 한도는 환불된다
     assert.equal(d.clarify_options.length, 4, bad);
     assert.equal(getUsage().used, 0, bad);
-    assert.equal(getAssistantPrompts().length, 1, bad);
+    // 첫 응답(저품질) 1회 + 같은 제공자 재요청 1회 = 총 2회
+    assert.equal(getAssistantPrompts().length, 2, bad);
+    const systems = getAssistantSystems();
+    assert.equal(systems[0].includes(ASSISTANT_RETRY_NOTE_PART), false, bad);
+    assert.equal(systems[1].startsWith(systems[0]), true, bad);
+    assert.equal(systems[1].includes(ASSISTANT_RETRY_NOTE_PART), true, bad);
   }
+});
+
+test("Edge: 첫 안내문이 저품질이면 같은 제공자 재요청에서 정상 안내문을 받아 채택한다(reply_source ai)", async () => {
+  const good = "질문을 정확히 이해하지 못했어요. 지역과 궁금한 항목을 나눠 다시 적어 주세요.";
+  setAssistantReply(["안녕하세요", good]);
+  const d = await ask("해강초 알지?");
+  assert.equal(d.status, "clarify");
+  assert.equal(d.reply_source, "ai");
+  assert.equal(d.assistant_reply, good);
+  assert.equal(d.clarify_question, good);
+  assert.equal(d.clarify_options.length, 4);
+  assert.equal(getUsage().used, 0);
+  // 같은 제공자(Gemini)에 같은 질문·같은 사용자 프롬프트로 2회 요청(시스템 프롬프트만 보강)
+  assert.equal(getAssistantPrompts().length, 2);
+  assert.equal(getAssistantPrompts()[0], "해강초 알지?");
+  assert.equal(getAssistantPrompts()[1], "해강초 알지?");
+  const systems = getAssistantSystems();
+  assert.equal(systems[1], `${systems[0]}\n- ${ASSISTANT_RETRY_NOTE_PART}. 질문에 맞는 안내 문장을 2~4문장으로 다시 써 주세요.`);
+});
+
+test("Edge: 두 번 다 저품질이면 실패 코드를 남기고 고정 대체 문구로 내려간다", async () => {
+  const good = "질문을 정확히 이해하지 못했어요. 지역과 궁금한 항목을 나눠 다시 적어 주세요.";
+  setAssistantReply(["안녕하세요", "네, 알겠습니다.", good]);
+  const d = await ask("해강초 알지?");
+  assert.equal(d.status, "clarify");
+  assertFallbackReply(d);
+  assert.equal(getUsage().used, 0);
+  // 재요청은 1회뿐 — 세 번째 배열 값(정상 문장)은 쓰이지 않는다
+  assert.equal(getAssistantPrompts().length, 2);
+  const geminiCalls = getCalls().filter((c) => c.url.includes("generativelanguage.googleapis.com"));
+  // 의도 해석 1회 + 안내문 요청 2회(첫 요청 + 재요청 1회)
+  assert.equal(geminiCalls.length, 3);
+  const assistantBodies = geminiCalls.filter((c) => String(c.body ?? "").includes("allowedYears"));
+  assert.equal(assistantBodies.length, 2);
 });
 
 test("Edge: 충분한 안내 문장은 그대로 AI 문장(reply_source ai)으로 나간다", async () => {
@@ -284,11 +333,68 @@ test("Edge: 충분한 안내 문장은 그대로 AI 문장(reply_source ai)으�
   assert.equal(getUsage().used, 0);
 });
 
-test("소스 계약: 안내문 품질 검사·로그 코드·시군구 시 토큰", () => {
+test("Edge: 폴백 안내문은 상황별 문장 풀에서 고르고, 연속 호출에서 같은 문구가 반복되지 않는다", async () => {
+  const replies = [];
+  for (let i = 0; i < 6; i++) {
+    resetEdgeHarness();
+    setAssistantReply("안녕하세요");
+    const d = await ask("해강초 알지?");
+    assertFallbackReply(d);
+    replies.push(d.assistant_reply);
+  }
+  // general 풀 6개가 연속 호출에서 겹치지 않고 하나씩 나온다
+  assert.equal(new Set(replies).size, 6, replies.join(" | "));
+  for (let i = 1; i < replies.length; i++) assert.notEqual(replies[i], replies[i - 1]);
+});
+
+test("Edge: 폴백 문구는 상황(연도 미공개)에 맞는 풀에서 골라 문항과 공개 연도를 안내한다", async () => {
+  const replies = [];
+  for (let i = 0; i < 2; i++) {
+    resetEdgeHarness();
+    setAssistantReply("안녕하세요");
+    const d = await ask("2026년 부산 토요근무 비율 알려줘");
+    assert.equal(d.status, "clarify");
+    assertFallbackReply(d);
+    assert.ok(d.assistant_reply.includes("토요근무"), d.assistant_reply);
+    assert.ok(d.assistant_reply.includes("2025년"), d.assistant_reply);
+    replies.push(d.assistant_reply);
+  }
+  assert.notEqual(replies[0], replies[1]);
+
+  // 공개 승인 연도가 여럿이면 그 연도들을 모두 안내한다
+  resetEdgeHarness();
+  setAssistantReply("안녕하세요");
+  const d2 = await ask("2026년 부산 조퇴 구두보고 비율 알려줘");
+  assert.equal(d2.status, "clarify");
+  assertFallbackReply(d2);
+  assert.ok(d2.assistant_reply.includes("조퇴 구두보고"), d2.assistant_reply);
+  assert.ok(d2.assistant_reply.includes("2023·2024·2025년"), d2.assistant_reply);
+});
+
+test("Edge: 폴백 문구는 상황(해당 연도 문항 없음)에 맞는 풀에서 골라 문항과 연도를 안내한다", async () => {
+  const q = "2024년 부산 휴대전화번호 공개는 어때?";
+  resetEdgeHarness();
+  setAssistantReply("안녕하세요");
+  setAiOutput(q, {
+    intent: "ratio", sido: "부산광역시", sigungu: null, questionKey: "teacher_phone_disclosure",
+    year: 2024, value: null, schoolQuery: null,
+  });
+  const d = await ask(q);
+  assert.equal(d.status, "clarify");
+  assertFallbackReply(d);
+  assert.ok(d.assistant_reply.includes("교사 휴대전화번호 공개"), d.assistant_reply);
+  assert.ok(d.assistant_reply.includes("2024년"), d.assistant_reply);
+});
+
+test("소스 계약: 안내문 품질 검사·로그 코드·상황별 폴백 풀·시군구 시 토큰", () => {
   assert.match(src, /const ASSISTANT_REPLY_MIN_CHARS = 15;/);
   assert.match(src, /function isMeaningfulAssistantReply\(text: string\): boolean/);
   assert.match(src, /if \(text && isMeaningfulAssistantReply\(text\)\) return \{ ok: true, text, provider: name \};/);
   assert.match(src, /logEvent\("assistant_reply_rejected"\);/);
+  assert.match(src, /logEvent\("assistant_reply_retry"\);/);
+  assert.match(src, /const ASSISTANT_REPLY_MAX_ATTEMPTS = 2;/);
+  assert.match(src, /const ASSISTANT_FALLBACK_POOLS: Record</);
+  assert.match(src, /function pickAssistantFallback\(/);
   assert.match(src, /failures\.push\(`\$\{name\}:low_quality_reply`\);/);
   // 시(市)까지 시군구 토큰으로 잡고, 시도 이름 자체(세종특별자치시 등)는 제외한다
   assert.match(src, /const SIGUNGU_ADDRESS_TOKEN_RE = \/\^\[가-힣\]\{1,5\}\(\?:구\|군\|시\)\$\/;/);
