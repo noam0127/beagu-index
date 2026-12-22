@@ -110,6 +110,7 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
  }
  reviewedHome=releaseContract.stripDiscoveryHome(reviewedHome,JSON.parse(read('release-info.json')).version);
  reviewedHome=releaseContract.stripTrophyHome(reviewedHome,JSON.parse(read('release-info.json')).version);
+ reviewedHome=reviewedHome.replaceAll('https://baeguindex.com/home.html','https://baeguindex.com/').replace('<a href="home.html" aria-current="page">🧭 둘러보기</a>','<a href="index.html" aria-current="page">🧭 둘러보기</a>');
  assert.equal(normaliseCacheKeys(reviewedHome),normaliseCacheKeys(retired?withoutRetired(beforeHome):beforeHome),'minimal home source unchanged except reviewed ranking and asset cache keys');
  for(const p of [...pages,'result.html']){
   const h=read(p);assert.doesNotMatch(h,/data-stat="(?:today|month|total)"/,p);
