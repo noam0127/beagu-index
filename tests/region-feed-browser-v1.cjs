@@ -149,7 +149,12 @@ module.exports=async function regionFeedBrowser(browser){
    const nationalTabs=page.locator('.region-detail-tabs [role="tab"]');
    assert.equal(await nationalTabs.first().getAttribute('aria-selected'),'true');
    assert.equal(await page.locator('.region-feed-motto').count(),0);
-   await nationalTabs.nth(1).click();assert.equal(await page.locator('.region-detail-aggregate').isVisible(),false);
+   assert.deepEqual(await nationalTabs.allTextContents(),['소속학교','소속 시·도교육청','소속 교육지원청','지역분석']);
+   await page.locator('[data-region-tab="provinces"]').click();
+   assert.equal(await page.locator('#beaguOfficeResults a').count(),new Set(rows.map(x=>x[2])).size);
+   await page.locator('[data-region-tab="offices"]').click();
+   assert.equal(await page.locator('#beaguOfficeResults a').count(),officeNames.length);
+   await page.locator('[data-region-tab="analysis"]').click();assert.equal(await page.locator('.region-detail-aggregate').isVisible(),false);
    await checkHistory();
    if(tier===2){assert.equal(await page.locator('.region-analysis-metric').count(),5);assert.equal(await page.locator('.region-analysis-reference').count(),0,'national analysis has no self-comparison');}
    await nationalTabs.first().click();assert.equal(await page.locator('.region-detail-school-list').isVisible(),true);

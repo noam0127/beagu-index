@@ -364,6 +364,11 @@ body.beagu-page-report #mainContent #reportSchoolBasics .compact-region-row{disp
 body.beagu-page-report #mainContent #reportSchoolBasics .compact-region-row :is(.region,.icon-fact){font-size:11px!important;margin:0!important;line-height:1.25;min-width:0;overflow-wrap:anywhere}
 body.beagu-page-report #mainContent #reportSchoolBasics .beagu-region-badge-link{color:inherit;text-decoration:underline;text-decoration-color:#b9c9e2;text-underline-offset:3px;cursor:pointer}
 body.beagu-page-report #mainContent #reportSchoolBasics .beagu-region-badge-link:hover{color:#235cbb}
+#schoolAffiliation:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;padding:4px 2px 8px;min-width:0;color:#627690;font-size:13px;line-height:1.45}
+#schoolAffiliation a{display:inline-flex;align-items:center;min-height:34px;max-width:100%;color:#2455a5;font-weight:650;text-decoration:none;word-break:keep-all;overflow-wrap:anywhere}
+#schoolAffiliation a[aria-current]{color:#172e4b;font-weight:800}
+#schoolAffiliation a:hover{text-decoration:underline}
+#schoolAffiliation a:focus-visible{outline:2px solid #2458d3;outline-offset:2px}
 body.beagu-page-report #mainContent #reportSchoolBasics .beagu-region-badge-link:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:4px}
 body.beagu-page-report #mainContent #reportSchoolBasics .compact-region-row .icon-fact::before{content:"·";margin-inline-end:4px;color:inherit}
 body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-name-row{margin:0!important;gap:4px!important}
@@ -467,6 +472,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
   <div class="school-detail-layout">
   <div class="main-content" id="mainContent" hidden>
     <section class="tier-panel court-compact-access" id="tierPanel" aria-label="열람 레벨과 참여"><span class="beagu-detail-access-label">열람 레벨</span><div class="tier-selector" id="tierSelector" data-detail-access="compact"><button class="tier-button" id="tier0" type="button" aria-pressed="true" data-locked="false"><strong>Lv.0</strong></button><button class="tier-button" id="tier1" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.1</strong></button><button class="tier-button" id="tier2" type="button" aria-pressed="false" data-locked="true"><strong><span class="tier-lock-icon" aria-hidden="true">🔒 </span>Lv.2</strong></button></div><a id="reportParticipationCta" class="beagu-detail-participation-cta" href="/go/survey/" target="_blank" rel="noopener noreferrer">설문 참여 ↗</a><div class="tier-code-panel" id="tierCodePanel" hidden><p class="tier-error" id="tierError" aria-live="polite"></p></div></section>
+    <nav id="schoolAffiliation" aria-label="학교 소속 경로" hidden></nav>
     <div class="beagu-report-sticky-group">
     <section class="school-hero" id="reportSchoolBasics" data-card-layout="expanded" tabindex="-1" aria-label="학교 기본정보"><div class="hero-top"><div><div class="beagu-report-name-row"><h2 id="schoolName">—</h2></div><div class="compact-region-row"><p class="region" id="regionText">—</p><span class="icon-fact" id="schoolOffice">교육지원청 확인 중</span><span class="icon-fact" id="schoolType">학교정보</span></div><p id="schoolAddress" class="address">—</p></div><div class="court-hero-right"><span id="reportSubscription"></span><span class="school-count-pair"><span id="reportSchoolLikes" class="school-report-actions"></span><span id="reportSchoolViews" class="school-view-count" data-school-view-count aria-label="검색 및 상세조회 합계 확인 중"><span class="school-view-eye" aria-hidden="true"></span><strong class="school-view-number">—</strong></span></span><span class="access-tag" id="accessTag">Lv.0 공개 정보</span></div></div>
       <div class="beagu-report-desktop-overview" data-card-layout="expanded">
@@ -625,6 +631,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/beagu-page-performance-v1.js?v=12300-load2"></script>
 <script src="js/visit-stats.js?v=20261220-owner1"></script>
 <script src="js/personal-discovery-v1.js?v=20261210-feed3"></script>
+<script src="js/beagu-office-roster-v1.js?v=a87563ae67b6"></script>
 <script src="js/beagu-recent-views-v1.js?v=20261213-r2"></script>
 <script src="js/search-telemetry-v1.js?v=20261220-owner1"></script>
 <link rel="stylesheet" href="styles/school-likes-v1.css?v=20261215-season-r1">
@@ -2801,6 +2808,32 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       retryHistory:()=>{if(context()){void protectedHistory(id);renderSchoolFacilities();}}
     });
   }
+  function schoolAffiliation(s){
+    const nav=$('schoolAffiliation'),core=window.BeaguPersonalFeedCore,orgs=window.BeaguOfficeRoster;
+    nav.replaceChildren();nav.hidden=true;
+    const schoolId=String(s.school_id||''),schoolName=String(s.school_name||'').trim();
+    if(state.demo||!core?.ID.test(schoolId)||!schoolName)return {};
+    function link(label,href){
+      if(nav.childElementCount){
+        const sep=document.createElement('span');sep.setAttribute('aria-hidden','true');sep.textContent='›';nav.append(sep);
+      }
+      const a=document.createElement('a');a.textContent=label;a.href=href;nav.append(a);return a;
+    }
+    const value=String(s.sido_standard||s.sido||'').trim();
+    const fullNames={'경상남도':'경남','경상북도':'경북','충청남도':'충남','충청북도':'충북','전라북도':'전북'};
+    const region=fullNames[value]||canonicalRegion(value);
+    const supported=orgs?.provinceCode(region)&&core.regionKey(region);
+    const org=supported?orgs.lookup(region,String(s.support_office||'').trim()):null;
+    const url=id=>'search.html#region-detail='+encodeURIComponent(id);
+    if(supported){
+      link('대한민국',url('national'));
+      link(region+'교육청',url(supported));
+      if(org)link(org.office,url(core.regionKey(region,org.office)));
+    }
+    link(schoolName,'school-report.html?school_id='+encodeURIComponent(schoolId)).setAttribute('aria-current','page');
+    nav.hidden=false;
+    return {region:supported?region:null,office:org?.office};
+  }
   function render(){if(!state.school)return;
     selectDefaultReportYear();
     renderSchoolRecordShare();
@@ -2820,12 +2853,11 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     // Region/office badges link to the matching region card. The target is
     // derived from this school_id record's own sido/support_office fields,
     // never from the school name; establishment (공립 등) has no card yet.
-    const badgeRegion=canonicalRegion(s.sido_standard||s.sido);
+    const {region:badgeRegion,office:badgeOffice}=schoolAffiliation(s);
     const badgeOfficeRaw=String(s.support_office||'').trim();
-    const badgeOffice=['창원교육지원청(마산센터)','창원교육지원청(진해센터)'].includes(badgeOfficeRaw)?'창원교육지원청':badgeOfficeRaw;
     const badgeLink=(label,officeValue,aria)=>{
       const a=document.createElement('a');a.className='beagu-region-badge-link';a.textContent=label;
-      a.href='search.html#region-detail='+encodeURIComponent(badgeRegion+'\u001f'+officeValue);
+      a.href='search.html#region-detail='+encodeURIComponent(window.BeaguPersonalFeedCore.regionKey(badgeRegion,officeValue));
       a.setAttribute('aria-label',aria);return a;
     };
     const regionLabel=(s.sido_standard||s.sido||'지역 정보 없음')+(state.demo?' · 가상 자료 미리보기':'');
@@ -2834,7 +2866,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     $('schoolAddress').textContent=s.address||'주소 정보 없음';
     const office=badgeOfficeRaw;
     const shortOffice=office.replace(/^(서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|세종특별자치시|경기도|강원특별자치도|강원도|충청북도|충청남도|전북특별자치도|전라북도|전라남도|경상북도|경상남도|제주특별자치도)\s*/,'').replace(/교육지원청$/,'').trim();
-    if(!state.demo&&badgeRegion&&badgeRegion!=='재외한국학교'&&badgeOffice.endsWith('교육지원청'))$('schoolOffice').replaceChildren(badgeLink(shortOffice||office,badgeOffice,badgeOffice+' 카드로 이동'));
+    if(badgeOffice)$('schoolOffice').replaceChildren(badgeLink(shortOffice||office,badgeOffice,badgeOffice+' 카드로 이동'));
     else $('schoolOffice').textContent=shortOffice||office||'지원청 정보 없음';
     $('schoolOffice').title=office;
     $('schoolType').textContent=s.establishment||'설립구분 정보 없음';

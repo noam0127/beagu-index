@@ -293,6 +293,12 @@ html[data-region-feed-view=detail] body .region-detail-layout #regionPanel .beag
 .region-detail-breadcrumb-link{color:#1d4ed8;font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .region-detail-breadcrumb-link:hover{text-decoration:underline}
 .region-detail-breadcrumb-current{color:#18253a}
+.region-detail-breadcrumb-link{max-width:100%;overflow-wrap:anywhere}
+.region-detail-office-list a.region-detail-office-card{text-decoration:none}
+@media(max-width:540px){
+ .region-detail-tabs:has([data-region-tab="provinces"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .region-detail-tabs:has([data-region-tab="provinces"]) .region-detail-tab{padding-inline:2px;min-width:0}
+}
 .region-detail-office-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .region-detail-office-card{display:grid;gap:4px;text-align:left;border:1px solid #dbe4ee;border-radius:12px;padding:14px;background:#fff;color:inherit;font:inherit;cursor:pointer;min-height:44px}
 .region-detail-offices{display:grid;gap:12px;min-width:0}

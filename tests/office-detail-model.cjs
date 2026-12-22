@@ -54,4 +54,12 @@ eq(scoped.profiles.get(regionKey('경남',official.find(o=>!o.count).office)).co
 eq(scoped.profiles.get(regionKey('경남','창원교육지원청')).count,4,'detail and roster agree');
 eq(scoped.profiles.has(regionKey('경남','부산광역시동래교육지원청')),false,'unrelated office not opened');
 eq(new Set(roster.byProvinceCode('7140000').map(o=>o.officeCode)).size,24,'joint jurisdiction, two service areas');
+eq(api.detailTabsFor({kind:'national'}).map(t=>t[0]),['schools','provinces','offices','analysis'],'national tabs');
+const provinces=api.nationalRows(scoped.profiles,'provinces',roster);
+const offices=api.nationalRows(scoped.profiles,'offices',roster);
+eq(provinces.map(r=>[r.region,r.count]),[['경남',7],['부산',2]],'distinct provincial profiles, including unassigned');
+eq(offices.length,23,'18 and 5 official offices, including empty ones');
+eq(new Set(offices.map(r=>r.id)).size,23,'no duplicate links');
+eq(offices.reduce((n,o)=>n+o.count,0),5,'unmatched or unrelated offices not linked');
+eq(offices.every(o=>o.mean===null&&o.label.startsWith(o.region+' · ')),true,'Lv.0 keeps scope and disambiguated names');
 console.log('PASS',n+'/'+n);
