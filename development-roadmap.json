@@ -7334,6 +7334,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 326,
+      "version": "v2.01.35",
+      "name": "길잡이가 있는 코트",
+      "scope": "길잡이가 있는 코트 · 가이드 12편 상단에 핵심 요약과 관련 기능 바로가기를 추가했습니다. 레벨 안내에서 개인참여코드와 학교 구독 조건을 확인하고 챌린지에서 내 회원증을 열 수 있습니다.",
+      "scope_type": "guide-navigation",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/muse-guide-v20133-20261222",
+      "baseline_sha": "09aefe31b357d8f990a4954a52ba0891b00ac13f",
+      "dependencies": [
+        "v2.01.34"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

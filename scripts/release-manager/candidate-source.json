@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.01.34",
-  "name": "한눈에 비교하는 코트",
-  "summary": "한눈에 비교하는 코트 · 학교 상세의 역대자료에서 우리학교·전국·지역·학교규모 네 열을 화면 폭에 맞게 정렬했습니다. 문항 제목과 비교 칸을 누르면 카드 안에서 설명을 열고 닫을 수 있습니다. 공개된 비교값이 없는 칸은 자료 없음으로 유지합니다.",
-  "branch": "dev/muse-history-v20134-20261222",
+  "version": "v2.01.35",
+  "name": "길잡이가 있는 코트",
+  "summary": "길잡이가 있는 코트 · 가이드 12편 상단에 핵심 요약과 관련 기능 바로가기를 추가했습니다. 레벨 안내에서 개인참여코드와 학교 구독 조건을 확인하고 챌린지에서 내 회원증을 열 수 있습니다.",
+  "branch": "dev/muse-guide-v20133-20261222",
   "baseline": {
-    "version": "v2.01.32",
-    "sha": "0e5cf2459e38684592cf70aec608ca3137008a98"
+    "version": "v2.01.34",
+    "sha": "09aefe31b357d8f990a4954a52ba0891b00ac13f"
   },
-  "scope_type": "school-history-layout",
+  "scope_type": "guide-navigation",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
