@@ -33,7 +33,7 @@ function restoreUnifiedHome(h){
  {
   const chat='<a href="school-qa.html">💬 볼리</a>';
   if(h.includes(chat)){assert.equal(h.split(chat).length,2,'single reviewed school-qa nav link');h=h.replace(chat,'');}
-  h=h.replace('<a href="home.html" aria-current="page">🧭 둘러보기</a>','<a href="index.html" aria-current="page">검색</a>');
+  h=h.replace('<a href="index.html" aria-current="page">🧭 둘러보기</a>','<a href="index.html" aria-current="page">검색</a>');
  }
  // v2.01.06 home chat beta: reverse only its exact reviewed home insertion.
  if(h.includes('beagu-home-chat-beta')){
