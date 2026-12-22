@@ -521,6 +521,40 @@ AI로 만들어 돌려준다.
   두 번 다 저품질→폴백, 재요청 상한(제공자 호출 수), 폴백 비반복·상황별 문구 3건을 추가·갱신했다.
   하네스 `setAssistantReply`는 배열을 받아 호출 순서별 모의 응답을 돌려준다.
 
+## Gemini 4 Hydrogen 전환·타임아웃 상향 (2026-12-22, Edge v33)
+
+사용자 지시: "하이드로젠 무료티어로 가자", "답이 느려져도 고품질이라면 좋다".
+배구지수 AI 대화방 Edge `beagu-school-qa-v1`의 AI 제공자를 기존 Gemini API 키·무료 티어
+그대로 `gemini-4-hydrogen`(2026-11-12 GA)으로 바꾸고, 생각 토큰까지 기다리도록 타임아웃을
+올렸다(DB·`school-qa.html`·`core.mjs` 변경 없음. 시크릿 `GEMINI_MODEL`만 변경).
+
+- **모델·thinking (`callGemini`)**: 엔드포인트는 종전과 같은
+  `generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`이고 모델 ID만
+  바뀐다(시크릿 `GEMINI_MODEL = gemini-4-hydrogen`, 되돌림 값 `gemini-3.5-flash-lite`).
+  JSON 모드(의도 해석)와 텍스트 모드(안내문·답변 문장) **모두**
+  `generationConfig.thinkingConfig = { thinkingLevel: "HIGH" }`를 보낸다. Hydrogen은
+  `LOW·MEDIUM·HIGH·XHIGH`를 받고 기본이 `HIGH`, GenerateContent REST 표기는 대문자다.
+  `thinkingBudget`·`thinkingLevel:"MINIMAL"`·`temperature`·`topP`·`topK`는 Hydrogen이
+  400으로 거절하므로 보내지 않는다.
+- **출력 상한 (`maxOutputTokens`)**: 생각 토큰이 출력 토큰에 함께 계산되므로 종전 텍스트 모드
+  `512`는 답을 자른다(Edge v32 스모크에서 안내문이 문장 중간에 끊긴 관찰). 텍스트 모드는
+  Hydrogen REST 기본 상한과 같은 **65,536**으로 올렸다(Google 권고). JSON 모드는 종전처럼
+  `maxOutputTokens`를 명시하지 않는다(기본 상한 65,536).
+- **타임아웃**: `AI_INTERPRET_TIMEOUT_MS` 15,000 → **60,000**(의도 해석),
+  `ANSWER_TEXT_TIMEOUT_MS` 10,000 → **45,000**(답변 문장, 래퍼·fetch 모두),
+  `ASSISTANT_REPLY_TIMEOUT_MS = 30_000` 신설(안내문, `generateAssistantReply` 제공자 호출에
+  `timeoutMs`로 전달, 저품질 재요청도 같은 30초). `AI_TIMEOUT_MS = 8,000`은 DB·인증 fetch
+  공용으로 그대로다.
+- **최악 대기 시간**: answered = 해석 60초 + 답변 문장 45초 = **105초**. clarify =
+  해석 60초 + 안내문 30초×2회(v32 재요청 포함) = **120초**. 제공자는 Gemini 하나만
+  설정되어 있어(workers·groq 키 없음) 다른 제공자로 넘어가는 추가 대기는 없다. Supabase
+  Edge 요청 idle 타임아웃 150초(벽시계는 Free 150초·유료 400초) 안이지만 여유가 크지 않다.
+- 회귀 테스트: `tests/school-qa-ai-answer-text.test.mjs` ⑥·⑦을 새 상수·실제 호출 타임아웃
+  (60,000·45,000·8,000)으로 갱신하고, ⑧을 새로 넣어 하네스가 잡은 Gemini 요청 body 두 개
+  (JSON·텍스트)의 `thinkingConfig.thinkingLevel === "HIGH"`·텍스트 `maxOutputTokens 65,536`·
+  금지 필드 부재를 확인한다. `tests/school-qa-edge-contract.test.mjs`의 thinking·상한 계약도
+  갱신했다.
+
 ## 활성화 전 체크리스트
 
 - [x] 관리자 판정을 기존 사이트 방식과 정합 (허용목록+MFA+활성 세션)
