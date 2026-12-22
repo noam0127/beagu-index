@@ -115,7 +115,7 @@ html[data-region-feed-view="detail"] body:is(.beagu-page-search,.beagu-page-lv1)
 .region-detail-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;min-width:0;max-width:100%;padding:4px 0;border-bottom:1px solid #dbe4ee;scrollbar-width:thin}
 .region-detail-tab{flex:1 0 auto;white-space:nowrap;min-height:44px;min-width:88px;padding:8px 12px;border:0;border-bottom:2px solid transparent;background:transparent;font:inherit;font-size:14px;font-weight:650;color:#52657a;cursor:pointer}
 .region-detail-tab[aria-selected="true"]{color:#2458d3;border-color:#2458d3;font-weight:800}
-html[data-region-detail-tab]:not([data-region-detail-tab="schools"]) :is(.beagu-region-desktop-workspace,#regionPanel,#resultCount,#results,#pager,.region-detail-aggregate){display:none!important}
+html[data-region-detail-tab]:not([data-region-detail-tab="schools"]) :is(.beagu-region-desktop-workspace,#regionPanel,#resultCount,#results,#pager){display:none!important}
 @media(min-width:769px){.region-feed-search{max-width:640px}}
 @media(max-width:390px){.region-feed-header h2{font-size:18px}.region-detail-tab{min-width:84px;padding-inline:9px;font-size:13px}}
 
@@ -290,7 +290,14 @@ html[data-region-feed-view=detail] body .region-detail-layout #regionPanel .beag
 .region-detail-breadcrumb-current{color:#18253a}
 .region-detail-office-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .region-detail-office-card{display:grid;gap:4px;text-align:left;border:1px solid #dbe4ee;border-radius:12px;padding:14px;background:#fff;color:inherit;font:inherit;cursor:pointer;min-height:44px}
-.region-detail-office-card:hover{border-color:#93c5fd}
+.region-detail-offices{display:grid;gap:12px;min-width:0}
+.region-office-summary{font-size:.94rem;color:#334a65;font-weight:700;margin:0}
+.region-office-peer{background:transparent;border:0;color:#1d4ed8;font:inherit;text-decoration:underline;cursor:pointer;padding:6px}
+.region-detail-office-card{min-width:0;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:10px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.region-detail-office-card:after{content:"›";grid-area:1/2/4/3;align-self:center;color:#56708d;font-size:1.35rem}
+.region-detail-office-card:hover,.region-detail-office-card:focus-visible{border-color:#93c5fd;background:#f7faff}
+.region-office-count{font-size:.92rem;color:#1d4ed8;font-weight:700}
+@media(max-width:420px){.region-detail-tabs .region-detail-tab{min-width:0;padding-inline:2px;font-size:clamp(12px,3.4vw,14px)}.region-detail-offices .region-aggregate-sort-line{gap:6px}.region-detail-offices .region-aggregate-sort-select{flex:1 1 145px}}
 .region-detail-office-card small{color:#52657a}
 .region-aggregate-sort-badge{font-size:.8rem;font-weight:750;color:#1d4ed8;padding:2px 0 6px}
 .region-detail-school-list>.region-detail-school-card{min-width:0}

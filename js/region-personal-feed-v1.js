@@ -38,9 +38,24 @@ function cumulativeCoverage(directory,participation){
  return new Map([...counts].map(([id,v])=>[id,{...v,rate:v.participating/v.total*100}]));
 }
 function model(args){
- const directory=new Map([...args.directory].filter(([,s])=>provinces.has(s.region)).map(([id,s])=>[id,{...s,office:canonicalOffice(s.office)}]));
+ const roster=args.roster||root?.BeaguOfficeRoster;
+ const directory=new Map([...args.directory].filter(([,s])=>provinces.has(s.region)).map(([id,s])=>{
+  if(!roster)return [id,{...s,office:canonicalOffice(s.office)}];
+  const org=roster.lookup(s.region,s.office);
+  return [id,{...s,office:org?.office||'',officeCode:org?.officeCode||null}];
+ }));
  const basics=args.basics||new Map(),historyIndex=args.historyIndex||new Map(),lv=args.level||0;
  const profiles=new Map([...C.makeRegions(directory,basics,historyIndex,lv)].filter(([,r])=>navigable(r)));
+ // Official offices may have no schools in the current elementary-school directory.
+ if(roster)for(const region of provinces){
+  const province=profiles.get(C.regionKey(region));if(!province)continue;
+  for(const org of roster.byRegion(region)){
+   const id=C.regionKey(region,org.office);
+   if(!profiles.has(id))profiles.set(id,{id,region,office:org.office,count:0,
+    facts:Object.fromEntries(Object.keys(province.facts).map(k=>[k,{value:null,n:0}])),
+    students:null,studentsN:0,mean:null,meanN:null,years:province.years.map(()=>({value:null,n:null}))});
+  }
+ }
  const nationalDirectory=new Map([...directory].map(([id,s])=>[id,{...s,region:'서울',office:''}]));
  const total=C.makeRegions(nationalDirectory,basics,historyIndex,lv).get(C.regionKey('서울'));
  if(total)profiles.set(NATIONAL,{...total,id:NATIONAL,region:'전국',office:'',name:NATIONAL_NAME});
@@ -227,7 +242,20 @@ function validateNationalRank(response,def,page,direction){
 function scopedSchools(directory,r){
  return [...directory.values()].filter(x=>r.kind==='national'||x.region===r.region&&(!r.office||x.office===r.office));
 }
-function officesOf(directory,region,historyIndex){
+function officesOf(directory,region,historyIndex,roster){
+ if(roster){
+  const byCode=new Map(roster.byRegion(region).map(org=>[org.officeCode,{...org,count:0,sum:0,valid:0}]));
+  for(const s of directory.values()){
+   if(s.region!==region)continue;
+   const office=byCode.get(roster.lookup(region,s.office)?.officeCode);
+   if(!office)continue;
+   office.count++;
+   const mean=C.historicalMean(historyIndex,s.id);
+   if(finite(mean)){office.sum+=mean;office.valid++;}
+  }
+  return [...byCode.values()].map(({sum,...o})=>({...o,mean:o.valid>=5?sum/o.valid:null}))
+   .sort((a,b)=>a.office.localeCompare(b.office,'ko'));
+ }
  const map=new Map();
  for(const s of directory.values()){
   if(s.region!==region||!s.office||!s.office.endsWith('교육지원청'))continue;
@@ -800,28 +828,56 @@ function addSchoolHearts(items){
 function renderAggregate(r){void renderNationalSchools(r);}
 let officeSort='name';
 function renderOffices(r){
- const offices=officesOf(data.directory,r.region,input.historyIndex);
- if(officeSort==='mean')offices.sort((a,b)=>(a.mean===null)-(b.mean===null)||(b.mean??0)-(a.mean??0)||a.office.localeCompare(b.office,'ko'));
+ const roster=root.BeaguOfficeRoster;
  const wrap=node('section','region-detail-offices');
- const line=node('div','region-aggregate-sort-line');
- const toggle=btn('region-aggregate-direction',officeSort==='mean'?'평균 배구지수순':'이름순',()=>{
-  officeSort=officeSort==='mean'?'name':'mean';renderOffices(r);
-  aggregate.querySelector('.region-aggregate-direction')?.focus({preventScroll:true});
- });
- toggle.setAttribute('aria-label','소속 교육지원청 정렬 전환');
- line.append(node('span','region-aggregate-sort-title','정렬 기준'),toggle);
- const list=node('div','region-detail-office-list');
- for(const o of offices){
-  const profile=data.profiles.get(C.regionKey(r.region,o.office));
-  const b=btn('region-detail-office-card','',()=>{if(profile)open(profile);});
-  b.append(node('strong','',o.office),
-   node('span','','소속 '+o.count.toLocaleString('ko-KR')+'개교'),
-   node('small','',level>=1?(o.mean===null?'2023~2025 평균 자료 없음':'2023~2025 평균 '+o.mean.toFixed(1)+'% · 유효 '+o.valid+'개교'):'평균 배구지수는 Lv.1부터'));
-  b.setAttribute('aria-label',o.office+' 상세 보기 · 소속 '+o.count+'개교');
-  list.append(b);
+ if(!roster){aggregate.replaceChildren(node('p','region-detail-note','교육지원청 명부를 불러오지 못했습니다.'));return;}
+ const offices=officesOf(data.directory,r.region,input.historyIndex,roster);
+ const total=offices.reduce((n,o)=>n+o.count,0);
+ const other=r.count-total;
+ const countText='소속 교육지원청 '+offices.length+'곳 · 소속 학교 '+fmt(total)+'개교';
+ wrap.append(node('p','region-office-summary',countText));
+ if(other)wrap.append(node('p','region-detail-note',r.region+' 전체 '+fmt(r.count)+'개교 중 '+(r.region==='세종'?'본청 관할 ':'지원청 소속 외 ')+fmt(other)+'개교'));
+ const jurisdiction=roster.byProvinceCode(roster.provinceCode(r.region));
+ if(jurisdiction.length>offices.length){
+  const peer=jurisdiction.find(x=>x.region!==r.region)?.region,profile=data.profiles.get(C.regionKey(peer));
+  const note=node('p','region-detail-note','통합 관할 '+jurisdiction.length+'곳 중 '+r.region+' 기준입니다. ');
+  if(profile)note.append(btn('region-office-peer',peer+' 소속 보기',()=>{open(profile);header.querySelector('[data-region-tab="offices"]')?.click();}));
+  wrap.append(note);
  }
- wrap.append(line,node('p','region-detail-note','소속 교육지원청 '+offices.length+'곳 · 카드를 누르면 해당 교육지원청 상세로 이동합니다.'),list);
- aggregate.replaceChildren(wrap);
+ if(!offices.length){
+  wrap.append(node('p','region-detail-note','하위 교육지원청이 없습니다. 소속학교 탭에서 학교를 확인하세요.'));
+  aggregate.replaceChildren(wrap);return;
+ }
+ const label=node('label','region-aggregate-sort-title','정렬 기준');label.htmlFor='beaguOfficeSort';
+ const select=node('select','region-aggregate-sort-select');select.id='beaguOfficeSort';
+ const list=node('div','region-detail-office-list');list.id='beaguOfficeResults';
+ select.setAttribute('aria-controls',list.id);
+ const options=[['name','이름 가나다순'],['desc','소속 학교 많은 순'],['asc','소속 학교 적은 순']];
+ if(level>=1)options.push(['mean','평균 배구지수 높은 순']);
+ for(const [v,title] of options){const option=node('option','',title);option.value=v;select.append(option);}
+ select.value=options.some(([v])=>v===officeSort)?officeSort:'name';
+ function draw(){
+  if(!data||route()!==r.id||detailTab!=='offices'||data.profiles.get(r.id)!==r)return;
+  if(level>0&&(!activeToken||activeToken!==session())){clearState();queue();return;}
+  officeSort=select.value;
+  const rows=offices.slice();
+  // Stable sort preserves 가나다 order for equal counts and missing scores.
+  if(officeSort==='desc'||officeSort==='asc')rows.sort((a,b)=>(a.count-b.count)*(officeSort==='asc'?1:-1));
+  if(level>=1&&officeSort==='mean')rows.sort((a,b)=>(a.mean===null)-(b.mean===null)||(b.mean??0)-(a.mean??0));
+  list.replaceChildren();
+  for(const o of rows){
+   const profile=data.profiles.get(C.regionKey(r.region,o.office));
+   const b=btn('region-detail-office-card','',()=>{if(profile)open(profile);});
+   b.dataset.officeCode=o.officeCode;
+   b.append(node('strong','',o.office),node('span','region-office-count','소속 '+fmt(o.count)+'개교'),
+    node('small','',level>=1?(o.mean===null?'2023~2025 평균 자료 없음':'2023~2025 평균 '+o.mean.toFixed(1)+'% · 유효 '+o.valid+'개교'):'평균 배구지수는 Lv.1부터'));
+   b.setAttribute('aria-label',o.office+' 상세 보기 · 소속 '+o.count+'개교');
+   list.append(b);
+  }
+ }
+ select.addEventListener('change',draw);
+ const line=node('div','region-aggregate-sort-line');line.append(label,select);
+ wrap.append(line,list);aggregate.replaceChildren(wrap);draw();
 }
 function breadcrumb(r){
  const nav=node('nav','region-detail-breadcrumb');nav.setAttribute('aria-label','상위 지역');
@@ -970,7 +1026,8 @@ function detailRail(r,schools){
 }
 function renderDetailContent(r,schools){
  doc.documentElement.dataset.regionDetailTab=detailTab;
- schools.hidden=detailTab!=='schools';tail.hidden=false;aggregate.hidden=detailTab==='analysis';
+ schools.textContent=detailTab==='offices'?'소속 교육지원청':'소속 학교';
+ schools.hidden=detailTab==='analysis';tail.hidden=false;aggregate.hidden=detailTab==='analysis';
  if(detailTab==='schools')renderAggregate(r);
  else if(detailTab==='offices'&&r.kind==='province'){aggregateRequest++;renderOffices(r);}
  else{aggregateRequest++;aggregate.replaceChildren();}

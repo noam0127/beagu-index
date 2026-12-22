@@ -7196,6 +7196,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 320,
+      "version": "v2.01.28",
+      "name": "관할을 잇는 코트",
+      "scope": "관할을 잇는 코트 · 교육청 상세에서 소속 교육지원청을 이름 또는 학교 수로 정렬하고 각 지원청의 학교 목록으로 이동할 수 있습니다.",
+      "scope_type": "region-office-directory",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/region-offices-v20128-20261222",
+      "baseline_sha": "7ddfd746c6070fb9c058636a8d69349c2cef69ae",
+      "dependencies": [
+        "v2.01.27"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

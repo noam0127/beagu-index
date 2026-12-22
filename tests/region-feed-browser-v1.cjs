@@ -55,6 +55,12 @@ module.exports=async function regionFeedBrowser(browser){
    await page.addScriptTag({content:read('js/home-feed-percentile-mean-v1.js')});
    await page.addScriptTag({content:read('js/beagu-regional-stories-v2.js')});
    await page.addScriptTag({content:read('js/beagu-region-explore-v11510.js')});
+   await page.addScriptTag({content:read('js/beagu-office-roster-v1.js')});
+   // Limit the official roster to this fixture's six offices.
+   await page.evaluate(names=>{
+    const catalog=window.BeaguOfficeRoster;
+    window.BeaguOfficeRoster={...catalog,byRegion:r=>catalog.byRegion(r).filter(x=>names.includes(x.office))};
+   },officeNames);
    await page.addScriptTag({content:read('js/personal-discovery-v1.js')});await page.addScriptTag({content:read('js/beagu-recent-views-v1.js')});await page.addScriptTag({content:read('js/region-strengths-177-v1.js')});await page.addScriptTag({content:read('js/beagu-honor-core-v12310.js')});await page.addScriptTag({content:read('js/beagu-region-honor-v1.js')});await page.addScriptTag({content:read('js/region-personal-feed-v1.js')});
    const feed=page.locator('#beaguRegionPersonalFeed'),chips=feed.locator('.region-scope-chip'),grid=feed.locator('.region-feed-grid');
    await grid.locator('.region-feed-card').first().waitFor({state:'visible'});
@@ -159,6 +165,8 @@ module.exports=async function regionFeedBrowser(browser){
    assert.match(await page.locator('.region-detail-aggregate').innerText(),/전체 6개교/,'province affiliated schools are scoped to the province');
    await page.locator('[data-region-tab="offices"]').click();
    assert.equal(await page.locator('.region-detail-office-card').count(),1);
+   assert.equal(await page.locator('.region-detail-office-card').isVisible(),true);
+   await page.selectOption('#beaguOfficeSort','desc');
    assert.match(await page.locator('.region-detail-office-card').innerText(),/강원특별자치도강릉교육지원청[\s\S]*소속 6개교/);
    await page.locator('[data-region-tab="analysis"]').click();
    await checkHistory();

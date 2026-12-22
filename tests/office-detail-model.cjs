@@ -34,4 +34,24 @@ eq(api.regionPointsTotal({total_points:12345,school_count:1},2),null,'partial ag
 eq(api.regionPointsTotal({total_points:-1,school_count:2},2),null,'negative total hidden');
 eq(api.regionPointsTotal({total_points:1.5,school_count:2},2),null,'fractional total hidden');
 eq(api.regionPointsTotal(null,2),null,'missing row hidden');
+// The office list follows the official jurisdiction, independently of school counts.
+const roster=require('../js/beagu-office-roster-v1.js');
+const {regionKey}=require('../js/personal-discovery-v1.js');
+const sample=new Map(dir);
+sample.set('6666666',{id:'6666666',name:'검증초',region:'경남',office:'창원교육지원청(마산센터)'});
+sample.set('7777777',{id:'7777777',name:'검증초',region:'경남',office:'창원교육지원청(진해센터)'});
+sample.set('8888888',{id:'8888888',name:'검증초',region:'경남',office:'부산광역시동래교육지원청'});
+sample.set('9999999',{id:'9999999',name:'검증초',region:'부산',office:'교육부'});
+const official=api.officesOf(sample,'경남',hist,roster);
+eq(official.length,18,'all offices including zero');
+eq(official.filter(o=>o.count===0).length,16,'zero-school offices');
+eq(official.find(o=>o.office==='창원교육지원청').count,4,'two service centers, one support office');
+eq(official.reduce((n,o)=>n+o.count,0),5,'cross-border and unassigned schools are not counted');
+eq(api.officesOf(sample,'부산',hist,roster).length,5,'no ministry office');
+eq(api.officesOf(sample,'세종',hist,roster).length,0,'no subordinate Sejong office');
+const scoped=api.model({directory:sample,roster,level:0});
+eq(scoped.profiles.get(regionKey('경남',official.find(o=>!o.count).office)).count,0,'navigable zero-school office');
+eq(scoped.profiles.get(regionKey('경남','창원교육지원청')).count,4,'detail and roster agree');
+eq(scoped.profiles.has(regionKey('경남','부산광역시동래교육지원청')),false,'unrelated office not opened');
+eq(new Set(roster.byProvinceCode('7140000').map(o=>o.officeCode)).size,24,'joint jurisdiction, two service areas');
 console.log('PASS',n+'/'+n);
