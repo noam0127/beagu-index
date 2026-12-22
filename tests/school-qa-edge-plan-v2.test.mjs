@@ -41,7 +41,7 @@ test("프롬프트: 카탈로그에 별칭·공개 연도·연도별 선택지�
   assert.deepEqual(pending.years, []);
   assert.equal(pending.options, undefined);
   // 질문·카탈로그·지역·연도·직전 문맥만 보낸다(회원·학교별 값·원응답 없음)
-  assert.deepEqual(Object.keys(p.user).sort(), ["catalog", "previous", "question", "regions", "years"]);
+  assert.deepEqual(Object.keys(p.user).sort(), ["catalog", "domain_index_2026", "previous", "question", "regions", "years"]);
   assert.equal(p.user.previous, null);
   for (const frag of ['"intent":"compare"', '"intent":"region_compare"', '"intent":"trend"', '"intent":"composite_search"', '"intent":"interpretation"', '"intent":"publication_pending"', "후속 질문: previous"]) {
     assert.ok(p.system.includes(frag), frag);

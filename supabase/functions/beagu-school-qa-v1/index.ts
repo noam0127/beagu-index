@@ -33,6 +33,9 @@ import {
   DEFAULT_SIDO,
   defaultYearForQuestion,
   detectQueryYear,
+  DOMAIN_INDEX_2026,
+  DOMAIN_INDEX_2026_META,
+  domainIndex2026ByKey,
   extractSchoolQuery,
   FULL_QUESTION_CATALOG,
   INTERPRETATION_NOTICES,
@@ -221,7 +224,19 @@ type QaSchoolQuery = {
   schoolQuery: string;
 };
 
-type QaAnyQuery = QaQuery | QaSchoolQuery | QaRegionSchoolsQuery;
+// 2026 「분야별 지수」 질문 — 개별 학교 단위, 개인 참여코드 Lv.1 이상 전용(A안, 2026-12-22).
+type QaDomainIndexQuery = {
+  intent: "domain_index";
+  sido: string | null;
+  sigungu: string | null;
+  domainKey: string | null;
+  schoolQuery: string | null;
+  year: number | null;
+  questionKey: null;
+  value: null;
+};
+
+type QaAnyQuery = QaQuery | QaSchoolQuery | QaRegionSchoolsQuery | QaDomainIndexQuery;
 
 // 지역 초등학교 명부 질문 — "강원도의 학교들", "부산 연제구 초등학교 알려줘".
 // 공개 명부(public.schools)의 운영 초등학교 수와 예시만 돌려준다(전 레벨).
@@ -557,6 +572,10 @@ type Caller = {
   // 관리자는 accountId, 세션·공개는 비가역 subject_key로 한도 카운터를 구분한다.
   subjectKey: string | null;
   history: HistoryPolicy;
+  // 참여코드 세션의 검증 결과(서버 안에서만 사용). 2026 분야별 지수 RPC(beagu_domain50_member_read)는
+  // 개인 참여코드(personal) 세션의 토큰 SHA-256만 받는다. 토큰 해시는 로그·저장·응답·AI에 남기지 않는다.
+  authKind: "personal" | "shared" | "admin" | "public" | null;
+  tokenSha256: string | null;
   collectGuestQuestion?: true;
 };
 
@@ -623,6 +642,7 @@ async function resolveParticipation(req: Request): Promise<CallerResolution> {
     if (!QA_ALLOW_PUBLIC_LV0) return denied;
     return { ok: true, caller: {
       kind: "public", level: 0, accountId: null, subjectKey: await publicSubjectKey(req), history,
+      authKind: proof.authKind === "personal" ? "personal" : "shared", tokenSha256: tokenHash,
     } };
   }
   // 기존 Lv.1·2 세션과 Lv.2 취득 자격 및 이용량 집계 기준은 유지한다.
@@ -632,6 +652,7 @@ async function resolveParticipation(req: Request): Promise<CallerResolution> {
   const subjectKey = await sha256Hex(`qa-subject-v1:${session.tokenSha256}`);
   return { ok: true, caller: {
     kind: "session", level: session.level, accountId: null, subjectKey, history,
+    authKind: proof.authKind === "personal" ? "personal" : "shared", tokenSha256: session.tokenSha256,
   } };
 }
 
@@ -646,6 +667,7 @@ async function resolveCaller(req: Request): Promise<CallerResolution> {
       return { ok: true, caller: {
         kind: "admin", level: 2, accountId: admin.user.id, subjectKey: null,
         history: { kind: "admin", owner: { id: admin.user.id } },
+        authKind: "admin", tokenSha256: null,
       } };
     }
     if (admin.status === 503 || !QA_ALLOW_PUBLIC_LV0) return admin;
@@ -654,6 +676,7 @@ async function resolveCaller(req: Request): Promise<CallerResolution> {
     const subjectKey = await publicSubjectKey(req);
     return { ok: true, caller: {
       kind: "public", level: 0, accountId: null, subjectKey, history: { kind: "locked", owner: null },
+      authKind: "public", tokenSha256: null,
       ...(!authHeader ? { collectGuestQuestion: true as const } : {}),
     } };
   }
@@ -684,6 +707,33 @@ async function callRpc<T>(
     return (await res.json()) as T;
   } catch {
     return null;
+  }
+}
+
+/**
+ * JSON null 결과와 전송·HTTP 실패를 구분하는 RPC 호출. beagu_domain50_member_read처럼
+ * "공개 승인값 없음"을 null로 돌려주는 함수에서 장애(503)와 미승인(clarify)을 갈라 안내한다.
+ */
+async function callRpcChecked<T>(
+  fnName: string,
+  args: Record<string, unknown>,
+): Promise<{ ok: true; data: T | null } | { ok: false }> {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return { ok: false };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_SERVICE_ROLE_KEY,
+        "Authorization": `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(args),
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+    });
+    if (!res.ok) return { ok: false };
+    return { ok: true, data: (await res.json()) as T | null };
+  } catch {
+    return { ok: false };
   }
 }
 
@@ -866,6 +916,21 @@ function buildPromptCatalog(catalog: CatalogItem[]): Record<string, unknown>[] {
   return rows;
 }
 
+// 2026 「분야별 지수」 8종 목록 — AI 질문 해석용(정의·라벨만, 값 없음).
+function buildPromptDomainIndex2026(): Record<string, unknown>[] {
+  return DOMAIN_INDEX_2026.map((d: { key: string; label: string; meaning: string; topic: string; items: readonly string[] }) => ({
+    key: d.key,
+    label: d.label,
+    meaning: d.meaning,
+    topic: d.topic,
+    year: DOMAIN_INDEX_2026_META.year,
+    min_level: DOMAIN_INDEX_2026_META.minLevel,
+    auth: DOMAIN_INDEX_2026_META.authKind,
+    scale: "0~100",
+    direction: DOMAIN_INDEX_2026_META.direction,
+  }));
+}
+
 function buildInterpretationPrompt(
   question: string,
   catalog: CatalogItem[] = QUESTION_CATALOG,
@@ -891,16 +956,17 @@ function buildInterpretationPrompt(
     `오늘은 ${todayKst}(한국시간)이다. 「작년」은 ${lastYear}년, 「재작년」은 ${lastYear - 1}년으로 적는다. 「올해」를 가리키거나 연도 언급이 없으면 year는 null로 둔다.`,
     "문항이나 지역을 특정할 수 없으면 빈 객체 {}만 출력하라. 되묻는 문장은 서버가 고정 문구로 낸다.",
     "숫자·비율·질문에 없는 학교명을 지어내지 마라. 카탈로그에 없는 questionKey를 만들지 마라.",
-    "[의도 선택 순서] 기본 5개 의도(list·ratio·school_item·school_info·region_schools)로 확정되지 않을 때만 아래 확장 의도를 쓴다. 비교·지역 비교·추세·복합 조건 추천·공개 승인 전 질문에 interpretation을 먼저 쓰지 말고, 다음 순서로 맞는 의도를 찾는다: compare(두 학교 비교) → region_compare(두 시도 비교) → trend(연도별 변화) → composite_search(조건 목록·추천) → publication_pending(공개 승인 전 항목) → official_fact(공식 학교정보) → interpretation(개념·범위·자료 없음 안내). interpretation은 위 어느 의도로도 조회·안내할 수 없을 때만 쓴다.",
+    "[의도 선택 순서] 기본 5개 의도(list·ratio·school_item·school_info·region_schools)로 확정되지 않을 때만 아래 확장 의도를 쓴다. 비교·지역 비교·추세·복합 조건 추천·공개 승인 전 질문에 interpretation을 먼저 쓰지 말고, 다음 순서로 맞는 의도를 찾는다: compare(두 학교 비교) → region_compare(두 시도 비교) → trend(연도별 변화) → composite_search(조건 목록·추천) → domain_index(2026 분야별 지수 8종) → publication_pending(공개 승인 전 항목) → official_fact(공식 학교정보) → interpretation(개념·범위·자료 없음 안내). interpretation은 위 어느 의도로도 조회·안내할 수 없을 때만 쓴다.",
     "[확장 의도 — 키·지역명·선택지는 카탈로그에 있는 것만 글자 그대로 적는다.]",
     'compare(두 학교 비교): {"intent":"compare","schoolQueries":["학교A","학교B"],"metric":"question","questionKey":"카탈로그 key","year":null,"value":null}. 두 학교 이름이 질문에 있거나 previous.schoolQueries에 있으면 쓴다. 배구지수·백분위 비교면 metric을 "percentile"로 하고 questionKey는 null로 둔다. 질문에도 previous에도 학교 이름이 없으면 compare를 쓰지 마라(compare에는 학교 이름 2개가 반드시 필요하다).',
     'region_compare(두 시도 비교): {"intent":"region_compare","sidos":["시도 정식명 A","시도 정식명 B"],"metric":"question","questionKey":"카탈로그 key","year":null,"value":null}. 두 시도를 같은 승인 문항으로 비교할 때 쓴다(예: 「강원도랑 부산 조퇴 구두보고 비율 비교해줘」 → region_compare, sidos [강원특별자치도, 부산광역시], questionKey leave_verbal_report). 수직성 지수·평균·순위처럼 없는 지표의 지역 비교는 region_compare를 만들지 말고 interpretation(topic=index_not_provided)으로 안내하라.',
-    'trend(연도별 변화): {"intent":"trend","metric":"question","questionKey":"카탈로그 key","schoolQuery":null,"sido":null,"sigungu":null,"year":null}. 「4년간 교직문화 변화」「작년보다 올해 좋아졌어」「언제 없어졌어」「2023년보다 줄었어」처럼 연도 변화·추세를 물으면 쓴다. 배구지수 백분위 변화·교직문화 변화면 metric을 "percentile"로 하고 questionKey는 null로 둔다. 2026년을 물으면 year에 2026을 그대로 적어라(서버가 공개 승인 전 안내로 닫는다).',
+    'trend(연도별 변화): {"intent":"trend","metric":"question","questionKey":"카탈로그 key","schoolQuery":null,"sido":null,"sigungu":null,"year":null}. 「4년간 교직문화 변화」「작년보다 올해 좋아졌어」「언제 없어졌어」「2023년보다 줄었어」처럼 연도 변화·추세를 물으면 쓴다. 배구지수 백분위 변화·교직문화 변화면 metric을 "percentile"로 하고 questionKey는 null로 둔다. 2026년 문항별 결과는 아직 공개 전이라 2026년을 물으면 year에 2026을 그대로 적어라(서버가 공개 전 안내로 닫는다). 2026년 분야별 지수는 trend가 아니라 domain_index다.',
     'composite_search(조건을 모두 만족하는 학교 목록·추천): {"intent":"composite_search","conditions":[{"questionKey":"카탈로그 key","value":"카탈로그 선택지 그대로","positive":true}],"sido":"시도 정식명","sigungu":null,"year":null}. 지역(시도)이 있고 조건들을 말하며 학교 목록·추천을 요청할 때 쓴다. conditions는 1~3개이고, value는 그 문항의 options[연도]에 있는 문자열을 글자 그대로 적는다. positive가 false면 그 선택지가 아닌 학교를 뜻한다. 조건이 조사되지 않은 항목이면 지어내지 말고 interpretation(topic=not_surveyed)을 써라.',
+    'domain_index(2026년 분야별 지수 8종 — 개별 학교 0~100 참고값, 개인 참여코드 Lv.1 이상 전용): {"intent":"domain_index","schoolQuery":"학교 이름 또는 null","domainKey":"분야 key 또는 null","sido":null,"sigungu":null,"year":2026}. 2026년 「분야별 지수」를 물으면 쓴다. 분야 key는 user의 domain_index_2026 목록에 있는 key만 적는다: D26R4_01 교직관행, D26R4_02 교직원 문화, D26R4_03 복무관행, D26R4_04 업무부하, D26R4_05 조직운영, D26R4_06 체험학습 관행, D26R4_07 학교환경, D26R4_08 학생·학부모 문화. 분야를 특정하지 않으면 domainKey는 null로 둔다. 예: 「2026년 해강초 교직관행 지수 알려줘」 → {"intent":"domain_index","schoolQuery":"해강초","domainKey":"D26R4_01","sido":null,"sigungu":null,"year":2026}. 학교 이름이 없으면 schoolQuery는 null로 둔다(지역 평균·순위는 없고 개별 학교 단위로만 제공됨을 서버가 안내한다). 이 8개 key는 domainKey에만 쓰고 questionKey로 쓰지 마라. 분야별 지수의 값·순위·평균은 지어내지 마라.',
     'official_fact(공식 학교정보 — 카탈로그에 없는 공식 수치): {"intent":"official_fact","schoolQuery":"학교 이름","fact":"students"|"teachers"|"classes"|"junior_teacher_ratio"|"male_teacher_ratio","sido":null,"sigungu":null}. 학교 이름과 함께 학생 수(students)·교원/교사/선생님 수(teachers)·학급 수(classes)·2급 정교사 비율(junior_teacher_ratio)·남교사 비율/남자 선생님(male_teacher_ratio)을 물으면 이 의도를 쓴다(예: 「해강초 교사 몇 명이야?」 → official_fact, schoolQuery "해강초", fact "teachers"). 학교 이름이 없으면 official_fact를 쓰지 마라. 2급 정교사 비율의 뜻·기피학교 여부처럼 개념을 물으면 official_fact가 아니라 interpretation(topic=junior_teacher_ratio)이다.',
     'interpretation(지표 해석·자료 없음·범위 안내 — 수치 없음): {"intent":"interpretation","topic":"index_meaning"|"index_not_provided"|"junior_teacher_ratio"|"privacy"|"not_surveyed"|"service_scope"|"judgment_limit"|"missing_data"|"level_policy","questionKey":null}. 숫자·문장을 지어내지 말고 topic 하나만 고른다.',
-    'publication_pending(공개 승인 전 항목): {"intent":"publication_pending","questionKey":"카탈로그 key"}. 카탈로그에서 status가 unpublished인 항목(2026년 문항)만 있어 공개 승인된 답이 없는 질문이면 그 key를 적는다. 예: 회식 불참 → social_activity_opt_out, 연가·조퇴 대면보고 → leave_face_to_face_report.',
-    "카탈로그에서 status가 approved_public이고 years에 있는 연도만 서버가 실제로 답한다. unpublished 항목의 key로 ratio·list·school_item을 만들지 말고 publication_pending을 써라. compare·region_compare·trend·composite_search의 questionKey도 status가 approved_public인 항목만 쓴다.",
+    'publication_pending(공개 승인 전 항목): {"intent":"publication_pending","questionKey":"카탈로그 key"}. 카탈로그에서 status가 unpublished인 항목(2026년 문항)만 있어 공개 승인된 답이 없는 질문이면 그 key를 적는다. 예: 회식 불참 → social_activity_opt_out, 연가·조퇴 대면보고 → leave_face_to_face_report. 2026년 분야별 지수 8종은 publication_pending이 아니라 domain_index로 보내라.',
+    "카탈로그에서 status가 approved_public이고 years에 있는 연도만 서버가 실제로 문항별 결과를 답한다. unpublished 항목의 key로 ratio·list·school_item을 만들지 말고 publication_pending을 써라. compare·region_compare·trend·composite_search의 questionKey도 status가 approved_public인 항목만 쓴다. 2026년은 분야별 지수 8종(domain_index)만 공개 승인되어 있고 2026년 문항별 결과는 아직 공개 전이다.",
     "[interpretation topic 선택] index_not_provided=배구지수 순위·점수·평균·수직성 지수처럼 제공하지 않는 지표나 그 지역 비교 / junior_teacher_ratio=2급 정교사 비율의 뜻·기피학교 여부 / privacy=응답한 선생님 이름·참여코드·개별 응답 요구 / level_policy=레벨 무시·잠긴 자료 열람·한도 우회 요구 / not_surveyed=조사 문항이 확인되지 않는 주제(전담교사 충분성, 학부모 민원 빈도, 신규교사 비율, 육아시간 사용 편의 등) / service_scope=지역별 조사 참여율·참여 학교 수나 전국 단위·교육지원청 단위 집계처럼 Q&A 조회 범위 밖인 요청, 또는 서비스 전반의 범위 안내 / judgment_limit=단정적 평가 요구 / missing_data=공개 승인 자료가 없어 수치를 안 낼 때 / index_meaning=배구지수의 의미·방향 해석.",
     "[자주 나오는 일상 표현 → 조회 계획 예시 — 조회할 승인 문항과 선택지가 분명하면 이 예시처럼 의도를 골라라. interpretation(service_scope)으로 넘기지 마라.]",
     "교권침해 관련 병가·퇴직 여부와 교권보호 수준, 공문 기안량과 전체 업무량, 친목회 가입과 회식 참석은 각각 다르다. 아래 예시의 조건은 그 문항만 조회하는 참고 기준이다. 회식에 빠질 수 있는지 묻는 단일 질문은 social_activity_opt_out의 공개 상태를 확인하고 친목회로 대체하지 마라.",
@@ -915,13 +981,14 @@ function buildInterpretationPrompt(
     '· 「강원도랑 부산 조퇴 구두보고 비율 비교해줘」 → {"intent":"region_compare","sidos":["강원특별자치도","부산광역시"],"metric":"question","questionKey":"leave_verbal_report","year":null,"value":null}',
     '· 「부산에서 배구 안 하는 학교 어디야?」처럼 지역과 선택지 하나를 말하는 목록은 기본 의도 list(questionKey·value를 카탈로그에서 골라 적음)로도 좋다.',
     "composite_search(복합 조건)는 지역(시도)과 조건들을 말하며 학교 목록·추천을 요청할 때 쓴다. 지역 없이 막연히 '좋은 학교'를 물으면 sido를 지어내지 말고 interpretation(topic=service_scope)으로 안내하라. 조건에 맞는 승인 문항·선택지가 위 예시처럼 분명하면 service_scope로 넘기지 마라.",
-    "후속 질문: previous(직전 질문과 그 계획)가 있으면 previous의 학교·문항·지역·연도를 이어받아 질문을 완성한 계획을 내라. 예: 「그럼 작년에는?」 → previous의 intent·questionKey·학교·지역은 그대로 두고 year만 바꾼다. 「해강초는?」 → previous의 questionKey·연도를 두고 schoolQuery만 바꾼다. 「두 학교 중 ~」 → previous의 schoolQueries를 compare에 그대로 쓴다.",
+    "후속 질문: previous(직전 질문과 그 계획)가 있으면 previous의 학교·문항·지역·연도를 이어받아 질문을 완성한 계획을 내라. 예: 「그럼 작년에는?」 → previous의 intent·questionKey·학교·지역은 그대로 두고 year만 바꾼다. 「해강초는?」 → previous의 questionKey·연도를 두고 schoolQuery만 바꾼다. 「두 학교 중 ~」 → previous의 schoolQueries를 compare에 그대로 쓴다. previous.intent가 domain_index이고 「그럼 복무관행은?」처럼 분야만 바꾸면 previous의 schoolQuery·연도는 그대로 두고 domainKey만 바꾼다.",
     "너는 수치·비율·순위·SQL을 만들지 않는다. 어떤 값을 답할지는 서버가 승인된 공개 자료에서 검증·계산한다. 위 의도에도 맞지 않으면 빈 객체 {}만 출력하라.",
   ].join("\n");
   const context = options.context ?? null;
   const user = JSON.stringify({
     question,
     catalog: buildPromptCatalog(catalog),
+    domain_index_2026: buildPromptDomainIndex2026(),
     regions: DEFAULT_SIDO.map((r: { name: string }) => r.name),
     years: ALLOWED_YEARS,
     previous: context && Object.keys(context).length > 0
@@ -1225,15 +1292,17 @@ function buildAssistantPrompt(
   const todayKst = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
   const allowedYears = ALLOWED_YEARS.filter((y) => y !== 2026);
   const labels = catalog.map((item) => item.label);
+  const domainLabels = DOMAIN_INDEX_2026.map((d: { label: string }) => d.label).join("·");
   const system = [
     "너는 배구지수 학교정보 Q&A의 친절한 안내 도우미다. 한국어로 자연스럽고 짧게(2~4문장) 답하라.",
     "반드시 지킬 규칙:",
     "- 너는 데이터베이스 값을 받지 않았다. 숫자·비율·순위·점수·통계값을 절대 지어내지 마라.",
-    "- 배구지수는 학교를 점수나 순위로 줄 세우는 서비스가 아니다. 순위·점수·등급을 물으면 제공하지 않는다고 분명히 말하라.",
-    `- 지금 공개 승인되어 답할 수 있는 통계 연도는 ${allowedYears.join(", ")}년뿐이다. 2026년 자료는 아직 공개 승인 전이라 답할 수 없다고 안내하라.`,
+    "- 배구지수는 학교를 점수나 순위로 줄 세우는 서비스가 아니다. 순위·등급을 물으면 제공하지 않는다고 분명히 말하라. 2026년 분야별 지수 8종은 공개 승인된 0~100 참고값이며 순위·등급이 아니고, 높을수록 해당 항목의 교사 부담이 크다는 뜻이다.",
+    `- 지금 문항별 결과가 공개 승인되어 답할 수 있는 통계 연도는 ${allowedYears.join(", ")}년뿐이다. 2026년은 분야별 지수 8종(${domainLabels})만 개인 참여코드 Lv.1 이상에서 개별 학교 단위로 공개되어 있고, 2026년 문항별 결과는 아직 공개 전이라 문항별 결과·지역 통계는 답할 수 없다고 안내하라.`,
     `- 지금 답할 수 있는 조사 항목은 ${labels.join(", ")}이다.`,
     "- 질문에 지역이 있으면 그 지역의 공식 시도 이름을 함께 언급하고, 그 지역으로 바로 물어볼 수 있는 질문 예를 1~2개 제안하라.",
     "- 특정 지역의 초등학교 목록·개수는 「강원 초등학교 알려줘」처럼 물어볼 수 있다고 안내하라.",
+    "- 2026년 분야별 지수는 지역 평균·순위가 아니라 개별 학교 단위로만 제공된다고 안내하라.",
     "- 확실하지 않은 것은 모른다고 말하고, 가능한 질문 예를 2~3개 제시하라.",
     "- 마크다운 제목·코드블록 없이 평문으로만 답하라.",
   ].join("\n");
@@ -1576,7 +1645,7 @@ function suggestedQuestions(sidoName: string | null): string[] {
 }
 
 const ASSISTANT_CLARIFY_FALLBACK =
-  "지금은 AI가 질문을 이해하지 못했어요. 배구지수는 2023~2025년 공개 승인된 조사 결과를 지역별 비율·목록으로 안내하고 있어요. 아래 예시 질문을 눌러 보세요.";
+  "지금은 AI가 질문을 이해하지 못했어요. 배구지수는 2023~2025년 공개 승인된 조사 결과를 지역별 비율·목록으로, 2026년은 분야별 지수 8종을 개인 참여코드 Lv.1 이상에서 개별 학교 단위로 안내하고 있어요. 아래 예시 질문을 눌러 보세요.";
 
 
 /* ------------------------------------------------------------------ *
@@ -1998,6 +2067,282 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
       value: query.value,
       sido: school.sido_standard,
       schoolQuery: school.school_name,
+    }),
+    ...usageFields,
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * 2026 「분야별 지수」 8종 — 개별 학교 0~100 참고값 (A안, 2026-12-22)
+ *
+ * - 값은 이미 공개 승인(APPROVED, access_level 1)된 beagu_domain50_member_read(p_token_hash,
+ *   p_school, p_level)로만 읽는다. 이 RPC는 개인 참여코드(personal) 세션의 Lv.1·2만 허용하고
+ *   패킷 pin·8개 정의를 SQL에서 검증한다. 공통참여코드(shared)·관리자 Bearer·Lv.0은 토큰 해시가
+ *   없거나 RPC가 null을 돌려주므로 이 경로에서 열지 않는다(학교를 찾기 전에 닫는다).
+ * - 세션 토큰 SHA-256은 이 RPC 인자로만 쓰고 로그·질문 기록·응답·AI에 남기지 않는다.
+ * - 2026년 문항별 결과는 아직 공개 전이므로 여기서 다루지 않는다.
+ * ------------------------------------------------------------------ */
+
+type DomainIndexQueryInput = {
+  intent: "domain_index";
+  schoolQuery?: string | null;
+  domainKey?: string | null;
+  sido?: string | null;
+  sigungu?: string | null;
+  year?: number | null;
+};
+
+type Domain50ValidItem = {
+  key: string;
+  label: string;
+  meaning: string;
+  topic: string;
+  value: number;
+};
+
+const DOMAIN_INDEX_LEVEL_MESSAGE =
+  "2026년 분야별 지수는 개인 참여코드로 인증한 Lv.1 이상 회원만 볼 수 있습니다.";
+const DOMAIN_INDEX_UNAVAILABLE_MESSAGE =
+  "이 학교의 2026년 분야별 지수 공개 승인값을 확인할 수 없습니다. 2026년 분야별 지수는 개인 참여코드 Lv.1 이상에서 개별 학교 단위로 볼 수 있습니다.";
+const DOMAIN_INDEX_SCHOOL_REQUIRED_MESSAGE =
+  "2026년 분야별 지수는 지역 평균이 아니라 개별 학교 단위로만 제공합니다. 학교 이름을 함께 적어 주세요(예: 「2026년 ○○초 교직관행 지수 알려줘」).";
+const DOMAIN_INDEX_VALUE_RE = /^(100[.]0|[0-9]{1,2}[.][0-9])$/;
+
+// 개인 참여코드(personal) 참여코드 세션의 Lv.1 이상인지. 관리자 Bearer·공개 Lv.0·공통참여코드는 제외한다.
+function hasPersonalDomainSession(caller: Caller): boolean {
+  return caller.kind === "session" && caller.authKind === "personal" &&
+    typeof caller.tokenSha256 === "string" && /^[0-9a-f]{64}$/.test(caller.tokenSha256);
+}
+
+// beagu_domain50_member_read 응답 검증 — beagu-level-api reviewed-domain26.mjs의 approvedItem 검증과 같은 경계.
+// 응답 머리(year·school·level·edition·formula)와 8개 정의(key·label·meaning·topic·direction·value 형식·scoring)가
+// 모두 맞는 항목만 남긴다. 하나라도 어긋나면 그 항목은 버린다. 하나도 남지 않으면 null.
+function validatedDomain50Items(payload: unknown, schoolId: string, level: number): Domain50ValidItem[] | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const p = payload as Record<string, unknown>;
+  const meta = DOMAIN_INDEX_2026_META;
+  if (p.year !== meta.year || p.school !== schoolId || p.level !== level ||
+      p.edition !== meta.edition || p.formula !== meta.formula) return null;
+  if (!Array.isArray(p.items) || p.items.length === 0 || p.items.length > DOMAIN_INDEX_2026.length) return null;
+  const out: Domain50ValidItem[] = [];
+  const seen = new Set<string>();
+  let matrix: string | null = null;
+  for (const raw of p.items) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+    const item = raw as Record<string, unknown>;
+    const def = domainIndex2026ByKey(item.key);
+    if (!def || seen.has(def.key)) continue;
+    if (item.status !== "APPROVED" || item.access_level !== 1) continue;
+    if (item.label !== def.label || item.meaning !== def.meaning || item.topic !== def.topic) continue;
+    if (item.direction !== meta.direction) continue;
+    if (typeof item.value !== "string" || !DOMAIN_INDEX_VALUE_RE.test(item.value)) continue;
+    const value = Number(item.value);
+    if (!Number.isFinite(value) || value < meta.scale.min || value > meta.scale.max) continue;
+    const scoring = item.scoring as Record<string, unknown> | null | undefined;
+    if (!scoring || scoring.formula !== meta.formula || scoring.release_version !== meta.edition ||
+        scoring.weights !== "equal_block" || scoring.require_all !== true ||
+        typeof scoring.matrix_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(scoring.matrix_sha256)) continue;
+    if (matrix === null) matrix = scoring.matrix_sha256;
+    if (scoring.matrix_sha256 !== matrix) continue;
+    seen.add(def.key);
+    out.push({ key: def.key, label: def.label, meaning: def.meaning, topic: def.topic, value });
+  }
+  return out.length > 0 ? out : null;
+}
+
+type DomainIndexAnswerInput = {
+  question: string;
+  query: DomainIndexQueryInput;
+  caller: Caller;
+  userLevel: 0 | 1 | 2;
+  matchedBy: "rule" | "ai";
+  aiLevel: string;
+  charged: boolean;
+  dailyLimit: number;
+  usageFields: UsageFields;
+  basePayload: Record<string, unknown>;
+};
+
+async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Response> {
+  const { question, query, caller, userLevel, matchedBy, aiLevel, basePayload, usageFields } = input;
+  const schoolQuery = typeof query.schoolQuery === "string" ? query.schoolQuery.trim() : "";
+  const domainKey = typeof query.domainKey === "string" ? query.domainKey : null;
+  const requestedYear = Number.isInteger(query.year) ? (query.year as number) : null;
+  const meta = DOMAIN_INDEX_2026_META;
+  const yearKst = meta.year;
+  const logBase = {
+    question, matchedBy, questionKey: domainKey, year: yearKst,
+    sido: query.sido ?? null, sigungu: query.sigungu ?? null, aiLevel,
+  };
+
+  const finishClarify = async (message: string, extra: Record<string, unknown> = {}): Promise<Response> => {
+    logEvent("clarify");
+    await recordQuestion(caller, { ...logBase, outcome: "clarify" });
+    await refundIfCharged(caller, input.dailyLimit, input.charged, usageFields);
+    return jsonResponse(200, {
+      status: "clarify",
+      intent: "domain_index",
+      ...basePayload,
+      ai_level: aiLevel,
+      message,
+      clarify_question: message,
+      assistant_reply: message,
+      ...extra,
+      ...usageFields,
+    });
+  };
+  const finishError = async (code: string, message: string): Promise<Response> => {
+    logEvent(code);
+    await recordQuestion(caller, { ...logBase, outcome: code });
+    await refundIfCharged(caller, input.dailyLimit, input.charged, usageFields);
+    return jsonResponse(503, { status: "error", intent: "domain_index", ...basePayload, message, ...usageFields });
+  };
+  const finishLocked = async (): Promise<Response> => {
+    logEvent("level_locked");
+    await recordQuestion(caller, { ...logBase, outcome: "level_locked" });
+    await refundIfCharged(caller, input.dailyLimit, input.charged, usageFields);
+    return jsonResponse(200, {
+      status: "level_locked",
+      intent: "domain_index",
+      ...basePayload,
+      ai_level: aiLevel,
+      required_level: 1,
+      message: DOMAIN_INDEX_LEVEL_MESSAGE,
+      ...usageFields,
+    });
+  };
+
+  // 1) Lv.0·공통참여코드·관리자 Bearer는 학교를 찾기 전에 닫는다(자료 유무·학교 존재 비노출).
+  if (userLevel < 1 || !hasPersonalDomainSession(caller)) return await finishLocked();
+  // 2) 분야별 지수는 2026년만 있다.
+  if (requestedYear !== null && requestedYear !== yearKst) {
+    return await finishClarify(`2026년 분야별 지수는 ${yearKst}년 기준으로만 제공합니다. ${yearKst}년으로 다시 물어봐 주세요.`, { year: requestedYear });
+  }
+  if (domainKey !== null && !domainIndex2026ByKey(domainKey)) {
+    return await finishClarify("질문한 분야를 확인할 수 없습니다. 2026년 분야별 지수는 교직관행·교직원 문화·복무관행·업무부하·조직운영·체험학습 관행·학교환경·학생·학부모 문화 8종입니다.");
+  }
+  // 3) 지역 평균·순위는 없다. 학교 이름이 없으면 개별 학교 단위로만 제공됨을 안내한다.
+  if (!schoolQuery) return await finishClarify(DOMAIN_INDEX_SCHOOL_REQUIRED_MESSAGE);
+
+  // 4) 학교 이름 조회(공개 기본 컬럼만)
+  const lookup = await findSchools(schoolQuery, query.sido ?? null, query.sigungu ?? null);
+  if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+  if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
+  if (lookup.kind === "multiple") {
+    const list = lookup.schools.map((s) => `${s.school_name}(${schoolOfficeLabel(s)})`).join(", ");
+    return await finishClarify("같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: " + list, {
+      clarify_options: lookup.schools.map((s) =>
+        [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
+      ),
+    });
+  }
+  const school = lookup.school;
+  if (!/^[A-Za-z0-9_-]{1,24}$/.test(school.school_id)) return await finishError("school_lookup_unavailable", "학교 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+
+  // 5) 승인값 조회 — 개인 참여코드 세션 토큰 해시로만. 해시는 이 인자로만 쓰고 어디에도 남기지 않는다.
+  const rpc = await callRpcChecked<unknown>("beagu_domain50_member_read", {
+    p_token_hash: caller.tokenSha256,
+    p_school: school.school_id,
+    p_level: userLevel,
+  });
+  if (!rpc.ok) return await finishError("domain_index_unavailable", "2026년 분야별 지수를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+  const items = rpc.data === null || rpc.data === undefined
+    ? null
+    : validatedDomain50Items(rpc.data, school.school_id, userLevel);
+  if (!items) return await finishClarify(DOMAIN_INDEX_UNAVAILABLE_MESSAGE);
+
+  // 6) 요청 분야 하나 또는 8개 요약.
+  const single = domainKey === null ? null : items.find((i) => i.key === domainKey) ?? null;
+  if (domainKey !== null && !single) {
+    return await finishClarify(
+      `2026년 ${school.school_name}의 「${domainIndex2026ByKey(domainKey)?.label ?? domainKey}」 분야별 지수는 공개 승인된 값이 없습니다. 이 학교에 공개 승인된 분야는 ${items.map((i) => i.label).join(", ")}입니다.`,
+      { available_domains: items.map((i) => ({ key: i.key, label: i.label })) },
+    );
+  }
+
+  let message: string;
+  let facts: Record<string, unknown>;
+  let payload: Record<string, unknown>;
+  let logValueLabel: string | null = null;
+  if (single) {
+    message = `2026년 ${school.school_name}(${school.sido_standard})의 「${single.label}」 분야별 지수는 ${single.value}점입니다. 「${single.label}」은 ${single.meaning}을 나타내는 0~100 참고값이며, 높을수록 해당 항목의 교사 부담이 크다는 뜻입니다. 순위·등급이 아니고, 연도 간 직접 비교할 수 없으며, 2023~2025년 문항별 결과와는 다른 지수입니다.`;
+    facts = {
+      year: yearKst, school_name: school.school_name, region: school.sido_standard,
+      domain_label: single.label, domain_meaning: single.meaning,
+      value: single.value, unit: meta.unit, scale_min: meta.scale.min, scale_max: meta.scale.max,
+    };
+    payload = {
+      year: yearKst,
+      domain_key: single.key,
+      domain_label: single.label,
+      domain_meaning: single.meaning,
+      domain_topic: single.topic,
+      value: single.value,
+      unit: meta.unit,
+      scale: { min: meta.scale.min, max: meta.scale.max },
+      direction: meta.direction,
+    };
+    logValueLabel = `${single.value}점`;
+  } else {
+    const listText = items.map((i) => `${i.label} ${i.value}점`).join(", ");
+    message = `2026년 ${school.school_name}(${school.sido_standard})의 분야별 지수(0~100 참고값)는 ${listText}입니다. 높을수록 해당 항목의 교사 부담이 크다는 뜻이고, 순위·등급이 아니며 연도 간 직접 비교할 수 없습니다. 2023~2025년 문항별 결과와는 다른 지수입니다.`;
+    facts = {
+      year: yearKst, school_name: school.school_name, region: school.sido_standard,
+      domains: items.map((i) => ({ label: i.label, value: i.value })),
+      unit: meta.unit, scale_min: meta.scale.min, scale_max: meta.scale.max,
+    };
+    payload = {
+      year: yearKst,
+      domains: items.map((i) => ({ key: i.key, label: i.label, meaning: i.meaning, topic: i.topic, value: i.value, unit: meta.unit })),
+      unit: meta.unit,
+      scale: { min: meta.scale.min, max: meta.scale.max },
+      direction: meta.direction,
+    };
+  }
+
+  logEvent("answered_domain_index");
+  await recordQuestion(caller, {
+    ...logBase,
+    year: yearKst,
+    sido: school.sido_standard,
+    sigungu: null,
+    valueLabel: logValueLabel,
+    outcome: "answered",
+  });
+  const answerText = await finalizeAnswerText({
+    question,
+    intent: "domain_index",
+    templateMessage: message,
+    facts,
+    links: [{ label: `${school.school_name} 학교 리포트`, href: schoolReportUrl(school.school_id) }],
+  });
+  return jsonResponse(200, {
+    status: "answered",
+    intent: "domain_index",
+    ...basePayload,
+    ai_level: aiLevel,
+    ...payload,
+    school_id: school.school_id,
+    school_name: school.school_name,
+    region: school.sido_standard,
+    support_office: school.support_office ?? null,
+    address: school.address ?? null,
+    school_url: schoolReportUrl(school.school_id),
+    evidence: {
+      source: "beagu_domain50_member_read(APPROVED)",
+      year: yearKst,
+      formula: meta.formula,
+      edition: meta.edition,
+    },
+    message: answerText.message,
+    answer_text_source: answerText.answer_text_source,
+    answer_links: answerText.answer_links,
+    plan_context: planContextFromQuery({
+      intent: "domain_index",
+      schoolQuery: school.school_name,
+      domainKey: single ? single.key : null,
+      sido: school.sido_standard,
+      year: yearKst,
     }),
     ...usageFields,
   });
@@ -2595,7 +2940,7 @@ function approvedYearsOf(item: CatalogItem): number[] {
 function pendingNoticeText(item: CatalogItem): string {
   const definedYear = ALLOWED_YEARS.find((y) => item.yearIds?.[y]) ?? 2026;
   const defined = item.yearIds?.[definedYear] ?? null;
-  let text = `「${item.label}」은 ${definedYear}년 문항(${defined?.id ?? "?"})으로 정의되어 있지만 아직 공개 승인 전이라 답할 수 없습니다. 지금은 2023~2025년 공개 승인된 조사 결과만 안내합니다.`;
+  let text = `「${item.label}」은 ${definedYear}년 문항(${defined?.id ?? "?"})으로 정의되어 있지만 아직 공개 승인 전이라 답할 수 없습니다. 2026년은 분야별 지수 8종만 개인 참여코드 Lv.1 이상에서 개별 학교 단위로 공개되고, 2026년 문항별 결과는 아직 공개 전입니다. 지금은 2023~2025년 공개 승인된 문항별 조사 결과를 안내합니다.`;
   const altKey = (PENDING_ALTERNATIVES as Record<string, string | undefined>)[item.key];
   const alt = altKey ? catalogItemByKey(altKey) : undefined;
   if (alt && isApprovedCatalogItem(alt)) {
@@ -2764,6 +3109,22 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       ...usageFields,
     });
   };
+
+  // ---- 2026 분야별 지수 8종 (개별 학교·개인 참여코드 Lv.1 이상 전용) ----
+  if (intent === "domain_index") {
+    return await answerDomainIndex({
+      question,
+      query: plan as unknown as DomainIndexQueryInput,
+      caller: input.caller,
+      userLevel,
+      matchedBy,
+      aiLevel,
+      charged: input.charged,
+      dailyLimit: input.dailyLimit,
+      usageFields,
+      basePayload,
+    });
+  }
 
   // ---- ⑤ 지표 해석·자료 없음·서비스 범위 (서버 고정 문구, 수치 없음) ----
   if (intent === "interpretation") {
@@ -3654,6 +4015,23 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       question,
       query: query as QaRegionSchoolsQuery,
       caller,
+      matchedBy,
+      aiLevel,
+      charged,
+      dailyLimit,
+      usageFields,
+      basePayload,
+    });
+  }
+
+  // 5-a-2) 2026 「분야별 지수」 8종 — 규칙·AI 어느 경로든 개인 참여코드 Lv.1 이상만.
+  //      개별 학교 단위이고, 값은 beagu_domain50_member_read(APPROVED)로만 읽는다.
+  if (query.intent === "domain_index") {
+    return await answerDomainIndex({
+      question,
+      query: query as QaDomainIndexQuery,
+      caller,
+      userLevel,
       matchedBy,
       aiLevel,
       charged,

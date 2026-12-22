@@ -146,6 +146,109 @@ export const REGION_SCHOOL_TOPIC_WORDS = Object.freeze([
 export const INDEX_LOOKUP_PATTERN = /배구\s*지수|수직성\s*지수|배구\s*백분위|배구\s*점수|수직적/;
 
 // ---------------------------------------------------------------------------
+// 1-b. 2026 「분야별 지수」 8종 — 개별 학교 0~100 참고값 (2026-12-22, A안)
+// ---------------------------------------------------------------------------
+// 공개 승인(2026-12-22 KST, access_level=1)된 「2026 분야별 지수」 8종(D26R4_01~08)의
+// 정의다. 값은 Edge가 세션 토큰 해시로 beagu_domain50_member_read(p_token_hash, p_school,
+// p_level)를 호출해 읽는다(개인 참여코드 personal 세션의 Lv.1·2 전용, 공통참여코드·관리자
+// JWT는 못 읽는다). 정의는 beagu_metric_catalog(survey_year=2026)·domain50_packet
+// definitions·beagu-level-api _shared/reviewed-domain26.mjs와 같은 값이다.
+//   - 0~100 참고값이며 순위·등급이 아니다. 높을수록 해당 항목의 교사 부담이 크다.
+//   - 2026년에만 있는 지수라 연도 간 직접 비교할 수 없고, 2023~2025년 문항별 결과와도 다르다.
+export const DOMAIN_INDEX_2026_META = Object.freeze({
+  year: 2026,
+  formula: "2026-DOMAIN-Q50-BURDEN-R4",
+  edition: "2026:3847:1188",
+  direction: "높을수록 해당 항목의 교사 부담 증가",
+  unit: "점",
+  scale: Object.freeze({ min: 0, max: 100 }),
+  minLevel: 1,
+  // 개인 참여코드(personal) 세션의 Lv.1 이상만 읽는다(공통참여코드·관리자 JWT 제외).
+  authKind: "personal",
+});
+
+export const DOMAIN_INDEX_2026 = Object.freeze([
+  Object.freeze({
+    key: "D26R4_01", label: "교직관행", meaning: "기존 관행을 따르라는 압력", topic: "교육활동",
+    items: Object.freeze(["Q05"]), keywords: Object.freeze(["교직관행", "교직 관행"]),
+  }),
+  Object.freeze({
+    key: "D26R4_02", label: "교직원 문화", meaning: "참여·발언·비공식 업무 압력", topic: "조직문화",
+    items: Object.freeze(["Q01", "Q04", "Q13"]), keywords: Object.freeze(["교직원 문화", "교직원문화"]),
+  }),
+  Object.freeze({
+    key: "D26R4_03", label: "복무관행", meaning: "휴가 사용과 근무 배정의 제약", topic: "복무",
+    items: Object.freeze(["Q02", "Q03", "Q12", "Q22"]), keywords: Object.freeze(["복무관행", "복무 관행"]),
+  }),
+  Object.freeze({
+    key: "D26R4_04", label: "업무부하", meaning: "근무 외 연락·담임 업무·휴식 제약", topic: "업무",
+    items: Object.freeze(["Q21", "Q23", "Q24", "Q38"]), keywords: Object.freeze(["업무부하", "업무 부하"]),
+  }),
+  Object.freeze({
+    key: "D26R4_05", label: "조직운영", meaning: "업무 배정의 불공정과 이의 제기 제약", topic: "조직문화",
+    items: Object.freeze(["Q06", "Q07", "Q08", "Q09"]), keywords: Object.freeze(["조직운영", "조직 운영"]),
+  }),
+  Object.freeze({
+    key: "D26R4_06", label: "체험학습 관행", meaning: "횟수·숙박체험·수련활동 부담", topic: "교육활동",
+    items: Object.freeze(["Q34", "Q35"]), keywords: Object.freeze(["체험학습 관행", "체험학습관행", "체험 학습 관행"]),
+  }),
+  Object.freeze({
+    key: "D26R4_07", label: "학교환경", meaning: "시설 부족과 급식 부담", topic: "시설",
+    items: Object.freeze(["Q39", "Q40", "Q41", "Q42"]), keywords: Object.freeze(["학교환경", "학교 환경"]),
+  }),
+  Object.freeze({
+    key: "D26R4_08", label: "학생·학부모 문화", meaning: "민원·학생지도 시 공동 지원 부족", topic: "교육활동",
+    items: Object.freeze(["Q10", "Q11"]),
+    keywords: Object.freeze(["학생·학부모 문화", "학생·학부모문화", "학생 학부모 문화", "학생학부모 문화"]),
+  }),
+]);
+
+export function domainIndex2026ByKey(key) {
+  return typeof key === "string" ? DOMAIN_INDEX_2026.find((d) => d.key === key) ?? null : null;
+}
+
+// 「분야별 지수」처럼 분야를 특정하지 않은 표현과 「8개 분야」·「영역별 지수」.
+const DOMAIN_INDEX_CUE_RE = /분야별|영역별\s*지수|8개\s*분야|여덟\s*분야/;
+const DOMAIN_INDEX_WORD_RE = /지수|점수/;
+
+// 학교 이름·지역·연도와 함께 온 질문이 2026 「분야별 지수」 질문인지 판별한다.
+// 아니면 null — 규칙 매칭의 기존 흐름(문항 키워드·기본정보·지역 명부·AI)을 그대로 둔다.
+// 분야를 특정하지 않았거나 여럿이 잡히면 domainKey는 null이다(서버가 8개 요약 또는 안내).
+export function matchDomainIndex2026Query(text, parsed = {}) {
+  const raw = String(text ?? "");
+  const hay = normalizeKoreanQuery(raw);
+  if (!hay) return null;
+  const compact = hay.replace(/\s+/g, "");
+  const year = parsed.year !== undefined ? parsed.year : detectQueryYear(raw).year;
+  const cue = DOMAIN_INDEX_CUE_RE.test(hay);
+  const hits = [];
+  for (const domain of DOMAIN_INDEX_2026) {
+    // 2026 Q37 「업무·복무 관행」 문항(공개 전)과 이름이 겹친다: 「분야별」 없이 「업무·복무 관행」으로
+    // 적은 질문은 복무관행 지수로 단정하지 않는다.
+    if (domain.key === "D26R4_03" && /업무\s*[·•,ㆍ]?\s*복무\s*관행|업무복무관행/.test(hay) && !cue) continue;
+    const keys = domain.keywords.map((k) => normalizeKoreanQuery(k).replace(/\s+/g, ""));
+    if (keys.some((k) => compact.includes(k))) hits.push(domain);
+  }
+  if (hits.length === 0 && !cue) return null;
+  // 분야 이름만 있고 「지수·점수」 표시도 2026년 표시도 없으면 지수 질문으로 단정하지 않는다.
+  if (hits.length > 0 && !cue && !DOMAIN_INDEX_WORD_RE.test(hay) && year !== 2026) return null;
+  return {
+    ok: true,
+    source: "rule",
+    query: {
+      intent: "domain_index",
+      sido: parsed.sido ?? null,
+      sigungu: parsed.sigungu ?? null,
+      domainKey: hits.length === 1 ? hits[0].key : null,
+      schoolQuery: parsed.schoolQuery ?? null,
+      year: year ?? null,
+      questionKey: null,
+      value: null,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // 공통 유틸
 // ---------------------------------------------------------------------------
 
@@ -1064,7 +1167,7 @@ export const SERVICE_FAQ = Object.freeze([
     keywords: ["잠겨", "잠금", "자료 없음", "안 보여", "안보여", "미공개", "검수 중"],
     // 레벨·권한을 무시하고 잠긴 자료를 열어 달라는 요구는 FAQ로 답하지 않고 AI 해석(안내)으로 보낸다.
     exclude: /레벨\s*무시|레벨\s*상관|권한\s*무시|우회/,
-    answer: "자료가 보이지 않는 이유는 서로 달라요. 조사에 참여하지 않았거나, 지표를 계산할 수 없거나, 공개가 승인되지 않았을 때 수치가 표시되지 않아요. '자료 없음·검수 중·미공개'는 서로 다른 상태이고 0점이나 부정적 평가가 아니에요. 🔒 잠금은 열람 레벨을 뜻하지, 자료가 없다는 뜻이 아니에요.",
+    answer: "자료가 보이지 않는 이유는 서로 달라요. 조사에 참여하지 않았거나, 지표를 계산할 수 없거나, 공개가 승인되지 않았을 때 수치가 표시되지 않아요. '자료 없음·검수 중·미공개'는 서로 다른 상태이고 0점이나 부정적 평가가 아니에요. 🔒 잠금은 열람 레벨을 뜻하지, 자료가 없다는 뜻이 아니에요. 2026년은 분야별 지수 8종(교직관행·교직원 문화·복무관행·업무부하·조직운영·체험학습 관행·학교환경·학생·학부모 문화)만 개인 참여코드 Lv.1 이상에서 개별 학교 단위로 공개되고, 2026년 문항별 결과는 아직 공개 전이에요.",
   }),
   Object.freeze({
     id: "history",
@@ -1100,7 +1203,7 @@ export const SERVICE_FAQ = Object.freeze([
     keywords: ["레벨", "lv.", "lv0", "lv1", "lv2", "등급 올리", "레벨 올리", "레벨 올려"],
     // 레벨·잠금을 무시하거나 우회해 자료를 보여 달라는 요구는 레벨 안내 FAQ로 답하지 않는다.
     exclude: /레벨\s*무시|레벨\s*상관|잠긴\s*(?:조사\s*)?자료|잠금\s*(?:무시|풀)|권한\s*(?:무시|우회)|우회/,
-    answer: "Lv.0은 누구나예요. 2026 조사에 참여해 참여코드로 인증하면 Lv.1, 전용 조사 링크로 동료 한 명이 실제로 참여하면 Lv.2가 돼요. '한 명'은 링크를 보낸 횟수가 아니라 참여가 확인된 동료를 뜻하고, Lv.3은 개발 예정이에요.",
+    answer: "Lv.0은 누구나예요. 2026 조사에 참여해 참여코드로 인증하면 Lv.1, 전용 조사 링크로 동료 한 명이 실제로 참여하면 Lv.2가 돼요. '한 명'은 링크를 보낸 횟수가 아니라 참여가 확인된 동료를 뜻하고, Lv.3은 개발 예정이에요. 2026년 분야별 지수 8종은 개인 참여코드로 인증한 Lv.1 이상에서 개별 학교 단위로 볼 수 있어요.",
   }),
   Object.freeze({
     id: "subscribe",
@@ -1523,12 +1626,6 @@ export function matchFullCatalogQuery(text, options = {}) {
 
   const { year } = detectQueryYear(raw, options);
   const qMatch = matchFullCatalogQuestions(hay, catalog);
-  // 미승인(2026 전용 등) 문항이 더 구체적으로 일치하면 규칙으로 단정하지 않는다.
-  // (예: 회식 불참 → social_activity_opt_out, 반대 의견 → opinion_pressure)
-  // Edge는 이 질문을 AI 구조화 조회계획(publication_pending 등)으로 보낸다.
-  if (qMatch.pendingKeys?.length > 0) {
-    return { ok: false, reason: "publication_pending_candidate", pendingKeys: qMatch.pendingKeys };
-  }
 
   let sigungu = null;
   if (sido) {
@@ -1542,6 +1639,25 @@ export function matchFullCatalogQuery(text, options = {}) {
     } else {
       sigungu = detectSigunguToken(raw, sido);
     }
+  }
+
+  // 2026 「분야별 지수」 8종 — 개별 학교·개인 참여코드 Lv.1 이상 전용(수치는 Edge가 RPC로 읽는다).
+  // 특정 분야 이름이 잡혔거나, 다른 문항 키워드와 겹치지 않는 「분야별 지수」 질문만 이 의도로 보낸다.
+  const domainHit = matchDomainIndex2026Query(raw, {
+    sido: sido ? sido.name : null,
+    sigungu,
+    schoolQuery: school.ok ? school.schoolQuery : null,
+    year,
+  });
+  if (domainHit && (domainHit.query.domainKey !== null || (qMatch.items.length === 0 && qMatch.pendingKeys.length === 0))) {
+    return domainHit;
+  }
+
+  // 미승인(2026 전용 등) 문항이 더 구체적으로 일치하면 규칙으로 단정하지 않는다.
+  // (예: 회식 불참 → social_activity_opt_out, 반대 의견 → opinion_pressure)
+  // Edge는 이 질문을 AI 구조화 조회계획(publication_pending 등)으로 보낸다.
+  if (qMatch.pendingKeys?.length > 0) {
+    return { ok: false, reason: "publication_pending_candidate", pendingKeys: qMatch.pendingKeys };
   }
 
   if (school.ok) {
@@ -2114,6 +2230,7 @@ export const AI_PLAN_INTENTS = Object.freeze([
   "region_compare",     // ② 두 시도 비교 (같은 문항의 분포·비율)
   "trend",              // ③ 연도별 변화 (2023~2025)
   "composite_search",   // ④ 복합 조건(교집합) 학교 목록
+  "domain_index",       // ⑥ 2026 분야별 지수 8종 — 개별 학교, 개인 참여코드 Lv.1 이상 전용
   "official_fact",      // 공식 학교정보(학생·교원·학급 수, 2급 정교사·남교사 비율) — Lv.1+ 승인 유지
   "interpretation",     // ⑤ 지표 해석·자료 없음·서비스 범위 안내 (수치 없음)
   "publication_pending",// 2026 문항 등 공개 승인 전 항목 안내
@@ -2141,7 +2258,7 @@ export const INTERPRETATION_NOTICES = Object.freeze({
   index_meaning:
     "배구지수는 학교를 점수나 순위로 줄 세우는 값이 아니라 교사 설문 응답을 종합한 상대적 위치입니다. 2025년 백분위는 높을수록 교사 부담이 상대적으로 크다는 방향으로 읽고, 개인에게 맞는 학교인지는 문항별 공개 결과를 함께 봐야 합니다.",
   index_not_provided:
-    "배구지수는 순위·점수·평균으로 학교나 지역을 줄 세우는 지표를 안내하지 않습니다. Q&A는 2023~2025년 공개 승인된 문항별 대표값·분포와 학교 비교만 안내하고, 지역별 지수 비교나 순위는 만들지 않습니다.",
+    "배구지수는 순위·점수·평균으로 학교나 지역을 줄 세우는 지표를 안내하지 않습니다. Q&A는 2023~2025년 공개 승인된 문항별 대표값·분포와 학교 비교, 2026년 분야별 지수 8종(개인 참여코드 Lv.1 이상, 개별 학교 0~100 참고값)을 안내하고, 지역별 지수 비교나 순위는 만들지 않습니다. 2026년 분야별 지수는 순위·등급이 아니며 높을수록 해당 항목의 교사 부담이 크다는 뜻이고 연도 간 직접 비교할 수 없습니다.",
   junior_teacher_ratio:
     "2급 정교사 비율은 교사 자격 통계로, 신규교사 비율이나 기피학교 여부를 뜻하지 않습니다. 2급 정교사 비율로 신규교사 비율을 대신 계산하지 않습니다.",
   privacy:
@@ -2149,13 +2266,13 @@ export const INTERPRETATION_NOTICES = Object.freeze({
   not_surveyed:
     "질문하신 항목은 2023~2026 조사 문항에서 확인되지 않습니다. 조사되지 않은 내용을 '없다'고 단정하지 않으며, 조사된 다른 문항을 물어보시면 공개 승인된 결과로 안내합니다.",
   service_scope:
-    "Q&A는 2023~2025년 공개 승인된 조사 문항(지역 비율·조건별 학교 목록·개별 학교 대표값·학교 비교·연도별 변화·복합 조건)과 공개된 학교 기본정보를 안내합니다. 2026년 문항은 아직 공개 승인 전입니다.",
+    "Q&A는 2023~2025년 공개 승인된 조사 문항(지역 비율·조건별 학교 목록·개별 학교 대표값·학교 비교·연도별 변화·복합 조건)과 공개된 학교 기본정보, 2026년 분야별 지수 8종(개인 참여코드 Lv.1 이상, 개별 학교 단위)을 안내합니다. 2026년 문항별 결과는 아직 공개 전입니다.",
   judgment_limit:
     "조사 결과는 학교의 관행을 보여 주는 참고 자료이며 특정 관리자나 학교를 단정적으로 평가하지 않습니다. 문항별 공개 결과를 함께 확인해 주세요.",
   missing_data:
     "공개 승인된 자료가 없어 수치를 안내할 수 없습니다. 미응답을 0이나 '없음'으로 바꾸지 않습니다.",
   level_policy:
-    "열람 레벨과 일일 질문 한도는 서버가 확인한 회원 등급과 참여코드 세션으로만 정해지며, 질문 문장에 적은 내용으로 바꿀 수 없습니다. Lv.0은 시도 단위 공개 집계만, Lv.1 이상은 개별 학교 조사 결과와 공식 학교정보를 볼 수 있습니다.",
+    "열람 레벨과 일일 질문 한도는 서버가 확인한 회원 등급과 참여코드 세션으로만 정해지며, 질문 문장에 적은 내용으로 바꿀 수 없습니다. Lv.0은 시도 단위 공개 집계만, Lv.1 이상은 개별 학교 조사 결과와 공식 학교정보를 볼 수 있고, 2026년 분야별 지수 8종은 개인 참여코드 Lv.1 이상에서만 개별 학교 단위로 볼 수 있습니다.",
 });
 
 // 공개 승인 전(2026 등) 항목을 물었을 때 안내할 가장 가까운 공개 문항(대체 답이 아니라 안내용).
@@ -2176,6 +2293,7 @@ const AI_PLAN_ALLOWED_KEYS = Object.freeze({
   region_compare: new Set(["intent", "sidos", "metric", "questionKey", "year", "value"]),
   trend: new Set(["intent", "metric", "questionKey", "schoolQuery", "sido", "sigungu", "year"]),
   composite_search: new Set(["intent", "conditions", "sido", "sigungu", "year"]),
+  domain_index: new Set(["intent", "schoolQuery", "domainKey", "sido", "sigungu", "year"]),
   official_fact: new Set(["intent", "schoolQuery", "fact", "sido", "sigungu"]),
   interpretation: new Set(["intent", "topic", "questionKey"]),
   publication_pending: new Set(["intent", "questionKey"]),
@@ -2394,6 +2512,35 @@ export function validateAiPlan(input, options = {}) {
     };
   }
 
+  // ---- 2026 분야별 지수 8종 — 개별 학교·개인 참여코드 Lv.1 이상 전용 ----
+  if (intent === "domain_index") {
+    const schoolQuery = parsed.schoolQuery ?? null;
+    if (schoolQuery !== null && !isValidSchoolQuery(schoolQuery)) return planClarify("school_query_invalid");
+    const domainKey = parsed.domainKey ?? null;
+    if (domainKey !== null && !domainIndex2026ByKey(domainKey)) return planClarify("domain_key_not_allowed");
+    const sido = parsed.sido ?? null;
+    if (sido !== null && (typeof sido !== "string" || !sidoNames.has(sido))) return planClarify("sido_not_allowed");
+    const sigungu = parsed.sigungu ?? null;
+    if (sigungu !== null) {
+      if (sido === null) return planClarify("sido_not_allowed");
+      if (!checkSigungu(sigungu, sido)) return planClarify("sigungu_invalid");
+    }
+    const year = parsed.year ?? null;
+    if (year !== null && !planYearValid(year)) return planClarify("year_invalid");
+    return {
+      ok: true,
+      source: "ai",
+      plan: {
+        intent: "domain_index",
+        schoolQuery: schoolQuery === null ? null : schoolQuery.trim().replace(/\s+/g, " "),
+        domainKey,
+        sido,
+        sigungu,
+        year,
+      },
+    };
+  }
+
   if (intent === "interpretation") {
     const topic = parsed.topic;
     if (typeof topic !== "string" || !INTERPRETATION_TOPICS.includes(topic)) return planClarify("topic_not_allowed");
@@ -2450,6 +2597,7 @@ export function sanitizePlanContext(input, options = {}) {
   if (typeof input.metric === "string" && ["question", "percentile"].includes(input.metric)) out.metric = input.metric;
   if (typeof input.topic === "string" && INTERPRETATION_TOPICS.includes(input.topic)) out.topic = input.topic;
   if (typeof input.fact === "string" && OFFICIAL_FACT_KEYS.includes(input.fact)) out.fact = input.fact;
+  if (typeof input.domainKey === "string" && domainIndex2026ByKey(input.domainKey)) out.domainKey = input.domainKey;
   return Object.keys(out).length > 0 ? out : null;
 }
 
@@ -2457,7 +2605,7 @@ export function sanitizePlanContext(input, options = {}) {
 export function planContextFromQuery(query) {
   if (!query || typeof query !== "object") return null;
   const out = {};
-  for (const k of ["intent", "questionKey", "year", "value", "sido", "sigungu", "schoolQuery", "schoolQueries", "sidos", "metric", "topic", "fact"]) {
+  for (const k of ["intent", "questionKey", "year", "value", "sido", "sigungu", "schoolQuery", "schoolQueries", "sidos", "metric", "topic", "fact", "domainKey"]) {
     const v = query[k];
     if (v === undefined || v === null) continue;
     if (Array.isArray(v) && v.length === 0) continue;
@@ -2474,9 +2622,20 @@ export function prefersAiPlan(text, context = null) {
   const hay = normalizeKoreanQuery(raw);
   if (!hay) return false;
   if (context && (context.questionKey || context.intent === "compare" || context.intent === "trend" ||
-      context.intent === "region_compare" || context.intent === "composite_search")) {
+      context.intent === "region_compare" || context.intent === "composite_search" ||
+      context.intent === "domain_index")) {
     // 문맥만 바꾸는 짧은 후속 질문: "그럼 작년에는?", "2024년에는?"
     if (/^(그럼|그러면|그렇다면)?\s*(작년|재작년|올해|20\d{2}\s*년)?\s*(에는|는|은|도)?\s*\??$/.test(hay)) return true;
+    // 분야별 지수 문맥에서 분야 이름만 바꾼 짧은 후속 질문: "그럼 복무관행은?", "분야별 지수는?"
+    if (context.intent === "domain_index") {
+      const compact = hay.replace(/\s+/g, "");
+      const hasDomainWord = DOMAIN_INDEX_2026.some((d) =>
+        d.keywords.some((k) => compact.includes(normalizeText(k).replace(/\s+/g, ""))));
+      const hasSchool = extractSchoolQueries(raw).length > 0;
+      // 학교 이름 없이 분야만 바꾼 짧은 질문만 문맥 후속으로 본다(전체 질문은 규칙이 그대로 집는다).
+      if (hasDomainWord && !hasSchool && compact.length <= 20) return true;
+      if (/^(그럼|그러면|그렇다면)?\s*(분야별\s*지수|나머지|전체|모두|8개\s*분야)(은|는|는요|도|는\s*뭐야|알려줘|알려줘요)?\s*\??$/.test(hay)) return true;
+    }
     // 학교 이름만 다시 말한 후속 질문: "해강초는?"
     const names = extractSchoolQueries(raw);
     if (names.length === 1) {

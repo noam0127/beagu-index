@@ -58,7 +58,7 @@
 - 보안: 설문 원응답·자유서술·계정 정보·학생 식별자료는 외부 AI로
   보내지 않는다. AI 입력은 질문·문항 카탈로그·지역 목록뿐이며,
   출력은 허용 JSON만 통과한다(SQL 생성 금지).
-- 2026년 자료는 공개 집계 전용 뷰/RPC만 조회한다.
+- 2026년은 공개 승인된 「분야별 지수」 8종만 `beagu_domain50_member_read`(개인 참여코드 Lv.1 이상, 개별 학교)로 조회한다. 2026년 문항별 결과는 아직 공개 전이다.
 
 ## 레벨별 차등 공개와 AI 수준 전 레벨 개방 (2026-12-21 구현·개정)
 
@@ -261,6 +261,71 @@
   학교 상세 링크를, `intent:"school_item"`은 대표값(또는 없음) 안내와 학교 상세
   링크를 렌더링한다. `status:"level_locked"`는 서버 문구만 보여 준다.
 
+## 2026 「분야별 지수」 8종 — `domain_index` (2026-12-22, A안)
+
+2026 자료 중 공개 승인(2026-12-22 KST, `access_level=1`, `beagu_release_metrics_v2` APPROVED)된
+것은 「2026 분야별 지수」 8종(`D26R4_01`~`08`, 7,377항목·1,099교)뿐이다. 2026 문항별
+결과(스냅샷 셀 집계)는 아직 전부 미승인(WITHHELD)이므로 계속 "공개 전" 안내다.
+
+| key | 라벨 | 의미 | topic | 구성 2026 문항 |
+|---|---|---|---|---|
+| D26R4_01 | 교직관행 | 기존 관행을 따르라는 압력 | 교육활동 | Q05 |
+| D26R4_02 | 교직원 문화 | 참여·발언·비공식 업무 압력 | 조직문화 | Q01, Q04, Q13 |
+| D26R4_03 | 복무관행 | 휴가 사용과 근무 배정의 제약 | 복무 | Q02, Q03, Q12, Q22 |
+| D26R4_04 | 업무부하 | 근무 외 연락·담임 업무·휴식 제약 | 업무 | Q21, Q23, Q24, Q38 |
+| D26R4_05 | 조직운영 | 업무 배정의 불공정과 이의 제기 제약 | 조직문화 | Q06, Q07, Q08, Q09 |
+| D26R4_06 | 체험학습 관행 | 횟수·숙박체험·수련활동 부담 | 교육활동 | Q34, Q35 |
+| D26R4_07 | 학교환경 | 시설 부족과 급식 부담 | 시설 | Q39, Q40, Q41, Q42 |
+| D26R4_08 | 학생·학부모 문화 | 민원·학생지도 시 공동 지원 부족 | 교육활동 | Q10, Q11 |
+
+- 정의·방향·척도: `core.DOMAIN_INDEX_2026`·`DOMAIN_INDEX_2026_META` — formula
+  `2026-DOMAIN-Q50-BURDEN-R4`, edition `2026:3847:1188`, 방향 "높을수록 해당 항목의
+  교사 부담 증가", 0~100점. `beagu_metric_catalog`·`domain50_packet` definitions·
+  `beagu-level-api _shared/reviewed-domain26.mjs`와 같은 값이다.
+- **레벨·인증**: **개인 참여코드(personal) 세션의 Lv.1 이상만**. Lv.0·공통참여코드(shared)
+  Lv.1·관리자 Bearer(Lv.2)는 학교를 찾기 전에 `200 level_locked`(`required_level:1`,
+  `intent:"domain_index"`)로 닫는다. AI 해석 경로였다면 차감한 1회를 `refundIfCharged`로 돌려준다.
+- **범위**: **개별 학교 단위만**. 지역 평균·분포·순위·비교는 만들지 않는다(지역 질문은
+  "2026년 분야별 지수는 지역 평균이 아니라 개별 학교 단위로만 제공합니다" clarify).
+  - 학교 이름 하나(`findSchools`, 공개 기본 컬럼) → 개인 세션이면
+    `callRpcChecked("beagu_domain50_member_read", { p_token_hash: caller.tokenSha256,
+    p_school: school.school_id, p_level: userLevel })`.
+  - 세션 토큰 SHA-256은 이 RPC 인자로만 쓰고 로그·질문 기록(`qa_questions`)·응답·AI 프롬프트에
+    남기지 않는다(`Caller.tokenSha256`·`Caller.authKind`는 서버 안에서만 쓴다).
+  - 응답 검증(`validatedDomain50Items`): 머리(`year=2026, school, level, edition, formula`)와 항목
+    (`key` 8종 화이트리스트, `label`·`meaning`·`topic`·`direction`, `value`
+    `/^(100[.]0|[0-9]{1,2}[.][0-9])$/` 0~100, `status=APPROVED`, `access_level=1`, `scoring.formula`·
+    `release_version`·`weights='equal_block'`·`require_all=true`·같은 `matrix_sha256`)가 맞는 것만 쓴다.
+  - RPC가 null(그 학교 공개 승인값 없음) → `clarify`("이 학교의 2026년 분야별 지수 공개 승인값을
+    확인할 수 없습니다… 개인 참여코드 Lv.1 이상…"). HTTP·전송 오류 → `503` + 환불.
+  - `domainKey`가 없거나 여럿이면 공개 승인된 분야 8개 이내를 요약(`domains:[…]`, 수치 포함).
+    요청 분야가 그 학교에 없으면 수치 없이 그 분야와 공개 분야 이름만 안내한다.
+- **규칙 매칭**(`core.matchDomainIndex2026Query`, `matchFullCatalogQuery` 안): 2026년 또는
+  「지수·점수」와 함께 분야 이름(`교직관행`·`교직원 문화`·`복무관행`·`업무부하`·`조직운영`·
+  `체험학습 관행`·`학교환경`·`학생·학부모 문화`)이 잡히거나 「분야별 지수」·「영역별 지수」·
+  「8개 분야」가 있으면 `{ intent:"domain_index", sido, sigungu, domainKey, schoolQuery, year }`.
+  다른 문항 키워드와 겹치는 「업무·복무 관행」은 복무관행으로 단정하지 않는다. 규칙 경로는 한도 미차감.
+- **AI 계획**(`validateAiPlan`): `domain_index` 허용 키는 `intent`·`schoolQuery`·`domainKey`·
+  `sido`·`sigungu`·`year`뿐. `domainKey`는 `D26R4_01`~`08` key만 받고(라벨·모르는 key는
+  `domain_key_not_allowed` → clarify), 나머지는 기존과 같이 화이트리스트·인젝션 검사를 통과해야 한다.
+  해석 프롬프트(`buildInterpretationPrompt`)의 `user.domain_index_2026`에 8개 정의를 싣는다.
+  후속 질문(「그럼 복무관행은?」)은 `plan_context.domainKey`를 이어 AI 계획으로 푼다(`prefersAiPlan`).
+- 응답(200 `answered`): `{ intent:"domain_index", year:2026, domain_key, domain_label, domain_meaning,
+  domain_topic, value, unit:"점", scale:{min:0,max:100}, direction, school_id, school_name, region,
+  support_office, address, school_url, evidence:{ source:"beagu_domain50_member_read(APPROVED)",
+  year, formula, edition }, message, answer_text_source, answer_links, plan_context }`
+  (요약이면 `domain_*`·`value` 대신 `domains:[{key,label,meaning,topic,value,unit}]`). 문장에는
+  "0~100 참고값, 높을수록 해당 항목의 교사 부담, 순위·등급 아님, 연도 간 직접 비교 불가,
+  2023~2025년 문항별 결과와는 다른 지수"를 고정하고, 답변 문장 AI의 숫자 게이트를 통과하도록
+  `facts`에 값·2026·0·100을 넣는다. 링크는 그 학교 학교 리포트(`school-report.html?school_id=`).
+- **안내 문구 정정**: `INTERPRETATION_NOTICES.service_scope`·`index_not_provided`·`level_policy`,
+  `SERVICE_FAQ`(locked-data·levels), `pendingNoticeText`, `buildAssistantPrompt`를
+  "2026년은 분야별 지수 8종만 개인 참여코드 Lv.1 이상에서 개별 학교 단위로 공개, 2026년 문항별
+  결과는 아직 공개 전"으로 고쳤다. 문항 카탈로그의 2026 `publicationStatus:"unpublished"`는 그대로다.
+- **하지 않는 것(A안 밖)**: 2026 문항별 결과 48개(편집본), 2026 지역 집계·비교, 2026 백분위.
+  `beagu_domain50_member_read`는 공통참여코드·관리자에게 열지 않는다(현행 SQL 계약 그대로).
+  DB 마이그레이션·시크릿 변경은 없다. 화면(`school-qa.html`)은 바꾸지 않는다.
+
 ## 대화 내역과 개인참여코드
 
 구버전 화면은 공통 인증 중에도 기록 요청에서 참여 세션을 누락할 수 있다. 관리자 단독 인증으로 목록·본문·삭제를 요청할 때는 새 화면의 `history_client` 값 `separate-sessions-v1`을 요구한다. 이 표시는 권한을 부여하지 않는다. 관리자 MFA 재검증과 소유자 조건은 모든 요청에 그대로 적용한다.
@@ -367,8 +432,9 @@ AI로 만들어 돌려준다.
   질문·오늘(KST)·시도·연도·문항 이름과 **지금 답할 수 있는 것**(공개 연도
   2023~2025, 카탈로그 항목 이름)만 넣는다. DB 값·계정 정보·토큰은 보내지 않는다.
 - 진실성 규칙(프롬프트 고정): 숫자·비율·순위·점수·통계값을 절대 지어내지 말 것,
-  배구지수는 점수·순위로 줄 세우는 서비스가 아니라고 말할 것, 2026년 자료는 아직
-  공개 승인 전이라 답할 수 없다고 안내할 것, 지역이 있으면 공식 시도명과 그 지역
+  배구지수는 점수·순위로 줄 세우는 서비스가 아니라고 말할 것, 2026년은 분야별 지수
+  8종만 개인 참여코드 Lv.1 이상에서 개별 학교 단위로 공개되고 2026년 문항별 결과는
+  아직 공개 전이라고 안내할 것, 지역이 있으면 공식 시도명과 그 지역
   질문 예를 제시할 것. 통계값(`result`·`value_label`)은 계속 DB/core 계산값만 쓴다.
 - 응답(200): `{ status:"clarify", clarify_question:<안내 문장>, assistant_reply:<같은 문장>,
   clarify_options:[지역 맞춤 질문 예 4개], reply_source:"ai"|"fallback", ai_level, …usageFields }`
