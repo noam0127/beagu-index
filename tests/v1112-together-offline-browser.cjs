@@ -128,7 +128,7 @@ async function search(page,level){
  if(unified&&level>0){
   assert.equal(await page.locator('#beaguUnifiedCards > [data-unified-source="search"]').count(),0,'protected results remain isolated in the authorized frame');
  }
- assert.equal(new URL(page.url()).pathname,'/index.html');
+ assert.equal(new URL(page.url()).pathname,'/home.html');
  await scope.locator('.school-card[data-school-id="1234567"][data-access-level="'+level+'"]').waitFor({state:'visible',timeout:20000});
   assert.equal(await scope.locator('.school-card[data-school-id="1234567"] .court-school-experience').getAttribute('href'),(level===0?'teacher-volleyball.html':'teacher-run.html')+'?school_id=1234567');
  if(level===0)assert.equal(await scope.locator('.school-card .beagu-housing-preview').count(),0);
