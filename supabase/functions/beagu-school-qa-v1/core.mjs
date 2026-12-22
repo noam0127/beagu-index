@@ -110,6 +110,13 @@ export const DEFAULT_QUESTION_CATALOG = Object.freeze([
   },
 ]);
 
+// <BEGIN FULL_QUESTION_CATALOG>
+// 2023~2026 전체 조사문항 통합 카탈로그 — scripts/build-school-qa-catalog.mjs가
+// data/school-qa-question-catalog-v2.json 원본에서 생성했다(직접 고치지 말 것).
+// yearIds[연도]의 publicationStatus가 "approved_public"인 문항만 공개 승인 집계가 있다.
+export const FULL_QUESTION_CATALOG = Object.freeze([{"key":"staff_sports_activity","label":"교직원 배구 활동(빈도)","keywords":["배구","배구 활동","배구를 하는가","교직원 배구","배구 많이","체육활동 빈도","스포츠활동 빈도","배구 해","교직원 배구 활동","배구 많이 해?"],"values":[{"value":"1점: 안하는 게 당연하다","keywords":["안하는 게 당연하다"],"years":[2023]},{"value":"2점: 안한다","keywords":["안한다"],"years":[2023]},{"value":"3점: 적게 한다","keywords":["적게 한다"],"years":[2023]},{"value":"4점: 보통","keywords":["보통"],"years":[2023]},{"value":"5점: 많이 한다","keywords":["많이 한다"],"years":[2023]},{"value":"6점: 하는 게 당연하다","keywords":["하는 게 당연하다"],"years":[2023]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2023],"yearIds":{"2023":{"id":"Q01","label":"교직원 배구 활동","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 안하는 게 당연하다","2점: 안한다","3점: 적게 한다","4점: 보통","5점: 많이 한다","6점: 하는 게 당연하다"]},"2024":null,"2025":null,"2026":null}},{"key":"vacation_work","label":"방학 중 근무","keywords":["방학 중 근무","방학중 근무","방학 중 출근","방학에도 출근","방학 출근","방학 근무","방학 때 근무","방학때 출근","방학중근무","방학 중 담임교사 근무","방학에도 출근해?","방학 중에도 출근해야 해?"],"values":[{"value":"1점: 안하는 게 당연하다","keywords":["안하는 게 당연하다"],"years":[2023]},{"value":"2점: 안한다","keywords":["안한다"],"years":[2023]},{"value":"3점: 적게 한다","keywords":["적게 한다"],"years":[2023]},{"value":"4점: 보통","keywords":["보통"],"years":[2023]},{"value":"5점: 많이 한다","keywords":["많이 한다"],"years":[2023]},{"value":"6점: 하는 게 당연하다","keywords":["하는 게 당연하다"],"years":[2023]},{"value":"① 안 한다","keywords":["안 한다"],"years":[2025]},{"value":"② 나는 안 하지만 누군가 한다(자율)","keywords":["나는 안 하지만 누군가 한다(자율)"],"years":[2025]},{"value":"③ 자율적으로 하루 정도 근무한다.","keywords":["자율적으로 하루 정도 근무한다."],"years":[2025]},{"value":"④ 구성원들이 자율적으로 방학 근무조를 꾸려 근무한다","keywords":["구성원들이 자율적으로 방학 근무조를 꾸려 근무한다"],"years":[2025]},{"value":"⑤ 몇몇 교사 혹은 관리자들의 주도에 의해 근무조가 결정된다.","keywords":["몇몇 교사 혹은 관리자들의 주도에 의해 근무조가 결정된다."],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2023,2025],"yearIds":{"2023":{"id":"Q02","label":"방학 중 담임교사 근무","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 안하는 게 당연하다","2점: 안한다","3점: 적게 한다","4점: 보통","5점: 많이 한다","6점: 하는 게 당연하다"]},"2024":null,"2025":{"id":"Q05","label":"방학 중 근무","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 안 한다","② 나는 안 하지만 누군가 한다(자율)","③ 자율적으로 하루 정도 근무한다.","④ 구성원들이 자율적으로 방학 근무조를 꾸려 근무한다","⑤ 몇몇 교사 혹은 관리자들의 주도에 의해 근무조가 결정된다."]},"2026":null}},{"key":"leave_verbal_report","label":"조퇴 구두보고","keywords":["조퇴 구두보고","조퇴구두보고","조퇴 구두 보고","구두보고","구두 보고","조퇴할 때 말","조퇴할때 말","조퇴 말하고","조퇴할 때 교감","조퇴할 때 관리자","조퇴할때 관리자","조퇴 보고","조퇴보고","조퇴 허락","조퇴할 때 허락","교감한테 조퇴","말하고 가야","말해야 돼","나이스에 조퇴","나이스 조퇴","조퇴만 올리","나이스만 올리","조퇴할 때 말하고 가야 해?","조퇴할 때 교감에게 보고","조퇴할 때 말해야 해?","나이스에 조퇴만 올리고 가도 돼?","조퇴할 때 교감한테 말해야 해?","조퇴할 때 말해야 돼?","조퇴구두보거","구두보고 하는 학교"],"values":[{"value":"⑤ 구두보고 없이 조퇴할 수 없다(강요)","keywords":["구두보고 없이","구두보고없이","구두보고 없이 조퇴할 수 없다(강요)"]},{"value":"1점: 안하는 게 당연하다","keywords":["안하는 게 당연하다"],"years":[2023]},{"value":"2점: 안한다","keywords":["안한다"],"years":[2023]},{"value":"3점: 적게 한다","keywords":["적게 한다"],"years":[2023]},{"value":"4점: 보통","keywords":["보통"],"years":[2023]},{"value":"5점: 많이 한다","keywords":["많이 한다"],"years":[2023]},{"value":"6점: 하는 게 당연하다","keywords":["하는 게 당연하다"],"years":[2023]},{"value":"1점: 안한다","keywords":["안한다"],"years":[2024]},{"value":"2점: 적게 한다(자율)","keywords":["적게 한다(자율)"],"years":[2024]},{"value":"3점: 한다(자율)","keywords":["한다(자율)"],"years":[2024]},{"value":"4점: 한다(강요)","keywords":["한다(강요)"],"years":[2024]},{"value":"5점: 많이 한다(강요)","keywords":["많이 한다(강요)"],"years":[2024]},{"value":"6점: 관리자에게 나의 모든 걸 보고해야한다","keywords":["관리자에게 나의 모든 걸 보고해야한다"],"years":[2024]},{"value":"① 그런 일이 존재한다는 게 믿을 수 없다","keywords":["그런 일이 존재한다는 게 믿을 수 없다"],"years":[2025]},{"value":"② 나는 하지 않는데 가끔 누가 한다(자율)","keywords":["나는 하지 않는데 가끔 누가 한다(자율)"],"years":[2025]},{"value":"③ 모두 하는 편이다(자율)","keywords":["모두 하는 편이다(자율)"],"years":[2025]},{"value":"④ 안 하면 누가 하라고 시킨다(강요)","keywords":["안 하면 누가 하라고 시킨다(강요)"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2023,2024,2025],"yearIds":{"2023":{"id":"Q03","label":"조퇴 시 관리자 구두보고","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 안하는 게 당연하다","2점: 안한다","3점: 적게 한다","4점: 보통","5점: 많이 한다","6점: 하는 게 당연하다"]},"2024":{"id":"Q02","label":"조퇴 시 구두보고","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 안한다","2점: 적게 한다(자율)","3점: 한다(자율)","4점: 한다(강요)","5점: 많이 한다(강요)","6점: 관리자에게 나의 모든 걸 보고해야한다"]},"2025":{"id":"Q01","label":"조퇴 구두보고 강제 여부","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 그런 일이 존재한다는 게 믿을 수 없다","② 나는 하지 않는데 가끔 누가 한다(자율)","③ 모두 하는 편이다(자율)","④ 안 하면 누가 하라고 시킨다(강요)","⑤ 구두보고 없이 조퇴할 수 없다(강요)"]},"2026":null}},{"key":"social_club","label":"친목회","keywords":["친목회","친목 모임","친목회 있","친목회 운영","친목회 참여","친목회 하는"],"values":[{"value":"있다","keywords":["있는 학교","친목회가 있는","있다"]},{"value":"없다","keywords":["없는 학교","친목회가 없는","친목회 없는","없다"]},{"value":"1점: 안하는 게 당연하다","keywords":["안하는 게 당연하다"],"years":[2023]},{"value":"2점: 안한다","keywords":["안한다"],"years":[2023]},{"value":"3점: 적게 한다","keywords":["적게 한다"],"years":[2023]},{"value":"4점: 보통","keywords":["보통"],"years":[2023]},{"value":"5점: 많이 한다","keywords":["많이 한다"],"years":[2023]},{"value":"6점: 하는 게 당연하다","keywords":["하는 게 당연하다"],"years":[2023]},{"value":"1점: 안한다","keywords":["안한다"],"years":[2024]},{"value":"2점: 적게 한다(자율)","keywords":["적게 한다(자율)"],"years":[2024]},{"value":"3점: 한다(자율)","keywords":["한다(자율)"],"years":[2024]},{"value":"4점: 한다(강요)","keywords":["한다(강요)"],"years":[2024]},{"value":"5점: 많이 한다(강요)","keywords":["많이 한다(강요)"],"years":[2024]},{"value":"6점: 1박2일 여행도 안가는데 친목회라고 할 수 있나?","keywords":["1박2일 여행도 안가는데 친목회라고 할 수 있나?"],"years":[2024]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2023,2024,2025],"yearIds":{"2023":{"id":"Q04","label":"친목회 운영","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 안하는 게 당연하다","2점: 안한다","3점: 적게 한다","4점: 보통","5점: 많이 한다","6점: 하는 게 당연하다"]},"2024":{"id":"Q04","label":"친목회 참여","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 안한다","2점: 적게 한다(자율)","3점: 한다(자율)","4점: 한다(강요)","5점: 많이 한다(강요)","6점: 1박2일 여행도 안가는데 친목회라고 할 수 있나?"]},"2025":{"id":"Q44","label":"친목회","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"snack_budget","label":"교원 다과비·간식비","keywords":["다과비","간식비","다과","간식 예산","다과비 예산","간식비 부담","다과비 간식비 교사 부담","간식비를 교사가 내는가","교원 다과비 예산"],"values":[{"value":"1점: 안내는 게 당연하다","keywords":["안내는 게 당연하다"],"years":[2023]},{"value":"2점: 안낸다","keywords":["안낸다"],"years":[2023]},{"value":"3점: 적게 낸다","keywords":["적게 낸다"],"years":[2023]},{"value":"4점: 보통","keywords":["보통"],"years":[2023]},{"value":"5점: 많이 낸다","keywords":["많이 낸다"],"years":[2023]},{"value":"6점: 내는 게 당연하다","keywords":["내는 게 당연하다"],"years":[2023]},{"value":"1점: 제공되고 교직원들의 만족도가 높다","keywords":["제공되고 교직원들의 만족도가 높다"],"years":[2024]},{"value":"2점: 제공된다","keywords":["제공된다"],"years":[2024]},{"value":"3점: 제공되는 것 같은데 나는 먹어본 적 없다","keywords":["제공되는 것 같은데 나는 먹어본 적 없다"],"years":[2024]},{"value":"4점: 그런 거 없다","keywords":["그런 거 없다"],"years":[2024]},{"value":"5점: 내 돈으로 내가 산다(자율)","keywords":["내 돈으로 내가 산다(자율)"],"years":[2024]},{"value":"6점: 제공되기는 커녕 내 돈을 강제 징수한다","keywords":["제공되기는 커녕 내 돈을 강제 징수한다"],"years":[2024]},{"value":"① 충분한 예산으로 호화로운 간식이 제공된다","keywords":["충분한 예산으로 호화로운 간식이 제공된다"],"years":[2025]},{"value":"② 예산이 책정·집행된다","keywords":["예산이 책정·집행된다"],"years":[2025]},{"value":"③ 책정되어 있으나 나는 집행된 간식을 본 적 없다","keywords":["책정되어 있으나 나는 집행된 간식을 본 적 없다"],"years":[2025]},{"value":"④ 예산 자체가 없고 교사 돈으로 충당한다(자율)","keywords":["예산 자체가 없고 교사 돈으로 충당한다(자율)"],"years":[2025]},{"value":"⑤ 다과비를 강제적으로 부담한다(강제)","keywords":["다과비를 강제적으로 부담한다(강제)"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2023,2024,2025],"yearIds":{"2023":{"id":"Q05","label":"다과·간식비 교사 부담","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 안내는 게 당연하다","2점: 안낸다","3점: 적게 낸다","4점: 보통","5점: 많이 낸다","6점: 내는 게 당연하다"]},"2024":{"id":"Q05","label":"교원 다과비 예산","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 제공되고 교직원들의 만족도가 높다","2점: 제공된다","3점: 제공되는 것 같은데 나는 먹어본 적 없다","4점: 그런 거 없다","5점: 내 돈으로 내가 산다(자율)","6점: 제공되기는 커녕 내 돈을 강제 징수한다"]},"2025":{"id":"Q18","label":"교원 다과비 예산·부담","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 충분한 예산으로 호화로운 간식이 제공된다","② 예산이 책정·집행된다","③ 책정되어 있으나 나는 집행된 간식을 본 적 없다","④ 예산 자체가 없고 교사 돈으로 충당한다(자율)","⑤ 다과비를 강제적으로 부담한다(강제)"]},"2026":null}},{"key":"informal_duty_by_gender_age","label":"성별·나이별 비공식 업무","keywords":["비공식 업무","비공식업무","성별 나이 비공식","성별·나이","특정 성별","특정 나이","비공식 업무가 있는"],"values":[{"value":"1점: 안하는 게 당연하다","keywords":["안하는 게 당연하다"],"years":[2023]},{"value":"2점: 안한다","keywords":["안한다"],"years":[2023]},{"value":"3점: 적게 한다","keywords":["적게 한다"],"years":[2023]},{"value":"4점: 보통","keywords":["보통"],"years":[2023]},{"value":"5점: 많이 한다","keywords":["많이 한다"],"years":[2023]},{"value":"6점: 하는 게 당연하다","keywords":["하는 게 당연하다"],"years":[2023]},{"value":"1점: 없다","keywords":["없다"],"years":[2024]},{"value":"2점: 있는데 자율적이다","keywords":["있는데 자율적이다"],"years":[2024]},{"value":"3점: 안하면 눈치를 준다","keywords":["안하면 눈치를 준다"],"years":[2024]},{"value":"4점: 안하면 욕먹는다","keywords":["안하면 욕먹는다"],"years":[2024]},{"value":"5점: 관리자가 지시한다","keywords":["관리자가 지시한다"],"years":[2024]},{"value":"6점: 너무나도 당연해서 문제라고 생각한 적이 없다.","keywords":["너무나도 당연해서 문제라고 생각한 적이 없다."],"years":[2024]},{"value":"① 없다","keywords":["없다"],"years":[2025]},{"value":"② 있는데 자율적이다","keywords":["있는데 자율적이다"],"years":[2025]},{"value":"③ 안 하면 눈치 준다","keywords":["안 하면 눈치 준다"],"years":[2025]},{"value":"④ 안 하면 욕먹는다","keywords":["안 하면 욕먹는다"],"years":[2025]},{"value":"⑤ 너무 당연해서 문제라 생각하지 않는다","keywords":["너무 당연해서 문제라 생각하지 않는다"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2023,2024,2025,2026],"yearIds":{"2023":{"id":"Q06","label":"성별·나이별 비공식업무","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 안하는 게 당연하다","2점: 안한다","3점: 적게 한다","4점: 보통","5점: 많이 한다","6점: 하는 게 당연하다"]},"2024":{"id":"Q06","label":"성별·나이별 비공식 업무","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 없다","2점: 있는데 자율적이다","3점: 안하면 눈치를 준다","4점: 안하면 욕먹는다","5점: 관리자가 지시한다","6점: 너무나도 당연해서 문제라고 생각한 적이 없다."]},"2025":{"id":"Q24","label":"성별·나이에 따른 비공식 업무","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 없다","② 있는데 자율적이다","③ 안 하면 눈치 준다","④ 안 하면 욕먹는다","⑤ 너무 당연해서 문제라 생각하지 않는다"]},"2026":{"id":"Q13","label":"성별·나이별 비공식 업무","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["그런 일이 없다","요청은 있지만 자유롭게 거절할 수 있다","거절하면 눈치나 부담을 준다","사실상 거절하기 어렵다","판단하기 어렵다","기타"]}}},{"key":"school_events","label":"학교행사","keywords":["학교행사","학교 행사","과도한 행사","행사가 있는가","행사 많은","학교 행사 종류","행사 목록"],"values":[{"value":"1점: 안하는 게 당연하다","keywords":["안하는 게 당연하다"],"years":[2023]},{"value":"2점: 안한다","keywords":["안한다"],"years":[2023]},{"value":"3점: 적게 한다","keywords":["적게 한다"],"years":[2023]},{"value":"4점: 보통이다","keywords":["보통이다"],"years":[2023]},{"value":"5점: 많이 한다","keywords":["많이 한다"],"years":[2023]},{"value":"6점: 하는 게 당연하다","keywords":["하는 게 당연하다"],"years":[2023]},{"value":"1점: 안한다","keywords":["안한다"],"years":[2024]},{"value":"2점: 1년에 1~2개 정도 한다","keywords":["1년에 1~2개 정도 한다"],"years":[2024]},{"value":"3점: 3~4개 정도 한다","keywords":["3~4개 정도 한다"],"years":[2024]},{"value":"4점: 5~6개 정도 한다","keywords":["5~6개 정도 한다"],"years":[2024]},{"value":"5점: 7개 이상 한다","keywords":["7개 이상 한다"],"years":[2024]},{"value":"6점: 내가 교사인지 이벤트업체직원인지 헷갈린다","keywords":["내가 교사인지 이벤트업체직원인지 헷갈린다"],"years":[2024]},{"value":"교장선생님 훈화말씀이 있는 전교생 아침조회(교실방송)","keywords":["교장선생님 훈화말씀이 있는 전교생 아침조회(교실방송)"],"years":[2025]},{"value":"교장선생님 훈화말씀이 있는 전교생 아침조회(운동장 또는 강당/체육관)","keywords":["교장선생님 훈화말씀이 있는 전교생 아침조회(운동장 또는 강당/체육관)"],"years":[2025]},{"value":"그 밖의 학부모 초청 행사","keywords":["그 밖의 학부모 초청 행사"],"years":[2025]},{"value":"바자회","keywords":["바자회"],"years":[2025]},{"value":"수련회","keywords":["수련회"],"years":[2025]},{"value":"수학여행","keywords":["수학여행"],"years":[2025]},{"value":"안함","keywords":["안함"],"years":[2025]},{"value":"운동회","keywords":["운동회"],"years":[2025]},{"value":"축제","keywords":["축제"],"years":[2025]},{"value":"학부모 공개수업","keywords":["학부모 공개수업"],"years":[2025]},{"value":"학생회선거","keywords":["학생회선거"],"years":[2025]},{"value":"학예회","keywords":["학예회"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2023,2024,2025],"yearIds":{"2023":{"id":"Q07","label":"학교행사","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 안하는 게 당연하다","2점: 안한다","3점: 적게 한다","4점: 보통이다","5점: 많이 한다","6점: 하는 게 당연하다"]},"2024":{"id":"Q07","label":"학교행사","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 안한다","2점: 1년에 1~2개 정도 한다","3점: 3~4개 정도 한다","4점: 5~6개 정도 한다","5점: 7개 이상 한다","6점: 내가 교사인지 이벤트업체직원인지 헷갈린다"]},"2025":{"id":"Q04","label":"학교행사(복수선택)","publicationStatus":"approved_public","source":"beagu_school_checkbox_choices_v1","aggregation":"multi_selection","dataType":"multi","options":["교장선생님 훈화말씀이 있는 전교생 아침조회(교실방송)","교장선생님 훈화말씀이 있는 전교생 아침조회(운동장 또는 강당/체육관)","그 밖의 학부모 초청 행사","바자회","수련회","수학여행","안함","운동회","축제","학부모 공개수업","학생회선거","학예회"]},"2026":null}},{"key":"teacher_admin_duties","label":"교사 담당 행정업무","keywords":["행정업무","행정 업무","과도한 업무","담임 업무","교사가 하고 있는 행정","교사 행정","업무 목록","행정업무 목록","CCTV","CCTV관리","CCTV 관리","예산 품의","교사 행정업무"],"values":[{"value":"1점: 안하는 게 당연하다","keywords":["안하는 게 당연하다"],"years":[2023]},{"value":"2점: 안한다","keywords":["안한다"],"years":[2023]},{"value":"3점: 적게 한다","keywords":["적게 한다"],"years":[2023]},{"value":"4점: 보통","keywords":["보통"],"years":[2023]},{"value":"5점: 많이 한다","keywords":["많이 한다"],"years":[2023]},{"value":"6점: 하는 게 당연하다","keywords":["하는 게 당연하다"],"years":[2023]},{"value":"1점: 안한다","keywords":["안한다"],"years":[2024]},{"value":"2점: 조금 한다","keywords":["조금 한다"],"years":[2024]},{"value":"3점: 많이 한다","keywords":["많이 한다"],"years":[2024]},{"value":"4점: 이러한 일들로 인해 수업에 지장이 간 적이 있다","keywords":["이러한 일들로 인해 수업에 지장이 간 적이 있다"],"years":[2024]},{"value":"5점: 이러한 일들로 수업을 못한 적이 있다","keywords":["이러한 일들로 수업을 못한 적이 있다"],"years":[2024]},{"value":"6점: 교사를 포함한 교직원 모두 교사가 당연히 해야하는 것이라 생각한다","keywords":["교사를 포함한 교직원 모두 교사가 당연히 해야하는 것이라 생각한다"],"years":[2024]},{"value":"강사 채용 및 강사 급여 관리","keywords":["강사 채용 및 강사 급여 관리"],"years":[2025]},{"value":"교과서 구입","keywords":["교과서 구입"],"years":[2025]},{"value":"기초생활수급자 통신비 지원","keywords":["기초생활수급자 통신비 지원"],"years":[2025]},{"value":"물품 구입(컴퓨터 부속품, 프린터 토너 등)","keywords":["물품 구입(컴퓨터 부속품, 프린터 토너 등)"],"years":[2025]},{"value":"민방위훈련","keywords":["민방위훈련"],"years":[2025]},{"value":"방과후 자유수강권 관리","keywords":["방과후 자유수강권 관리"],"years":[2025]},{"value":"안함","keywords":["안함"],"years":[2025]},{"value":"업무 메신저 및 학교 홈페이지 관리","keywords":["업무 메신저 및 학교 홈페이지 관리"],"years":[2025]},{"value":"예산 품의","keywords":["예산 품의"],"years":[2025]},{"value":"유무선네트워크 및 전산실 관리","keywords":["유무선네트워크 및 전산실 관리"],"years":[2025]},{"value":"잘 모름","keywords":["잘 모름"],"years":[2025]},{"value":"잘모름","keywords":["잘모름"],"years":[2025]},{"value":"정보공시","keywords":["정보공시"],"years":[2025]},{"value":"정보기기(태블릿, PC, TV) 관리(불용처리 포함)","keywords":["정보기기(태블릿, PC, TV) 관리(불용처리 포함)"],"years":[2025]},{"value":"평생교육","keywords":["평생교육"],"years":[2025]},{"value":"하드디스크 파기 작업","keywords":["하드디스크 파기 작업"],"years":[2025]},{"value":"학운위 운영","keywords":["학운위 운영"],"years":[2025]},{"value":"CCTV 관리","keywords":["CCTV 관리"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2023,2024,2025,2026],"yearIds":{"2023":{"id":"Q08","label":"CCTV·예산 품의 등 업무","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 안하는 게 당연하다","2점: 안한다","3점: 적게 한다","4점: 보통","5점: 많이 한다","6점: 하는 게 당연하다"]},"2024":{"id":"Q08","label":"교사 행정업무","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 안한다","2점: 조금 한다","3점: 많이 한다","4점: 이러한 일들로 인해 수업에 지장이 간 적이 있다","5점: 이러한 일들로 수업을 못한 적이 있다","6점: 교사를 포함한 교직원 모두 교사가 당연히 해야하는 것이라 생각한다"]},"2025":{"id":"Q03","label":"교사 담당 행정업무(복수선택)","publicationStatus":"approved_public","source":"beagu_school_checkbox_choices_v1","aggregation":"multi_selection","dataType":"multi","options":["강사 채용 및 강사 급여 관리","교과서 구입","기초생활수급자 통신비 지원","물품 구입(컴퓨터 부속품, 프린터 토너 등)","민방위훈련","방과후 자유수강권 관리","안함","업무 메신저 및 학교 홈페이지 관리","예산 품의","유무선네트워크 및 전산실 관리","잘 모름","잘모름","정보공시","정보기기(태블릿, PC, TV) 관리(불용처리 포함)","평생교육","하드디스크 파기 작업","학운위 운영","CCTV 관리"]},"2026":{"id":"Q26","label":"교사 담당 행정업무(복수선택)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"multi","options":["교과서 구입","물품 구입","예산 품의","강사 채용","강사 급여 관리","방과후 자유수강권 관리","학생 통신비 지원","학교운영위원회 운영","정보공시","평생교육","민방위훈련","유무선 네트워크 관리","전산실 관리","하드디스크 파기","업무 메신저 관리","학교 홈페이지 관리","CCTV 관리","정보기기 관리·불용처리(프린터 제외)","프린터 관리","위 업무 중 교사가 담당하는 업무가 없다","잘 모르겠다"]}}},{"key":"unfair_task_assignment","label":"비합리적 업무분장","keywords":["업무분장","업무 분장","업무분장 공정","업무분장 원칙","고강도 업무","저연차 업무","신규 교사 업무","업무 거절","저연차 전입교사 업무분장","업무분장 공정해?","업무 거절할 수 있어?"],"values":[{"value":"1점: 안맡는 게 당연하다","keywords":["안맡는 게 당연하다"],"years":[2023]},{"value":"2점: 안맡는다","keywords":["안맡는다"],"years":[2023]},{"value":"3점: 조금 맡는다","keywords":["조금 맡는다"],"years":[2023]},{"value":"4점: 보통","keywords":["보통"],"years":[2023]},{"value":"5점: 많이 맡는다","keywords":["많이 맡는다"],"years":[2023]},{"value":"6점: 맡는 게 당연하다","keywords":["맡는 게 당연하다"],"years":[2023]},{"value":"1점: 업무분장원칙이 분명하고 지켜진다","keywords":["업무분장원칙이 분명하고 지켜진다"],"years":[2024]},{"value":"2점: 업무분장원칙이 존재하지만 지켜지지 않는다","keywords":["업무분장원칙이 존재하지만 지켜지지 않는다"],"years":[2024]},{"value":"3점: 업무분장원칙이 없다","keywords":["업무분장원칙이 없다"],"years":[2024]},{"value":"4점: 소수의 특정 구성원에 의해 업무분장이 정해진다","keywords":["소수의 특정 구성원에 의해 업무분장이 정해진다"],"years":[2024]},{"value":"5점: 업무분장에 대한 의논조차 하지 않는다","keywords":["업무분장에 대한 의논조차 하지 않는다"],"years":[2024]},{"value":"6점: 학폭, 기피학년은 신규와 전입교사가 맡는 게 당연하다","keywords":["학폭, 기피학년은 신규와 전입교사가 맡는 게 당연하다"],"years":[2024]},{"value":"① 원칙이 분명하고 지켜진다","keywords":["원칙이 분명하고 지켜진다"],"years":[2025]},{"value":"② 원칙은 있으나 지켜지지 않는다","keywords":["원칙은 있으나 지켜지지 않는다"],"years":[2025]},{"value":"③ 원칙이 없다","keywords":["원칙이 없다"],"years":[2025]},{"value":"④ 원칙이 없이 소수에 의해 정해진다","keywords":["원칙이 없이 소수에 의해 정해진다"],"years":[2025]},{"value":"⑤ 힘없는 신규·저연차가 기피 업무를 당연히 맡는다","keywords":["힘없는 신규·저연차가 기피 업무를 당연히 맡는다"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2023,2024,2025,2026],"yearIds":{"2023":{"id":"Q09","label":"저연차 교사 고강도 업무분장","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 안맡는 게 당연하다","2점: 안맡는다","3점: 조금 맡는다","4점: 보통","5점: 많이 맡는다","6점: 맡는 게 당연하다"]},"2024":{"id":"Q09","label":"저연차·전입교사 업무분장","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 업무분장원칙이 분명하고 지켜진다","2점: 업무분장원칙이 존재하지만 지켜지지 않는다","3점: 업무분장원칙이 없다","4점: 소수의 특정 구성원에 의해 업무분장이 정해진다","5점: 업무분장에 대한 의논조차 하지 않는다","6점: 학폭, 기피학년은 신규와 전입교사가 맡는 게 당연하다"]},"2025":{"id":"Q11","label":"비합리적 업무분장","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 원칙이 분명하고 지켜진다","② 원칙은 있으나 지켜지지 않는다","③ 원칙이 없다","④ 원칙이 없이 소수에 의해 정해진다","⑤ 힘없는 신규·저연차가 기피 업무를 당연히 맡는다"]},"2026":{"id":"Q08","label":"신규·전입·저연차 교사에게 특정 업무 우선 배정","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["전혀 그렇지 않다","그렇지 않다","보통이다","그렇다","매우 그렇다","판단하기 어렵다"]}}},{"key":"sick_leave_teacher_rights_violation","label":"교권침해 관련 병가·퇴직","keywords":["교권침해 병가","교권 침해 병가","악성 민원","교권침해","교권 침해","병가 낸 교사","퇴직한 교사","교권보호"],"values":[{"value":"1점: 없는 게 당연하다","keywords":["없는 게 당연하다"],"years":[2023]},{"value":"2점: 없다","keywords":["없다"],"years":[2023]},{"value":"3점: 조금 있다","keywords":["조금 있다"],"years":[2023]},{"value":"4점: 보통","keywords":["보통"],"years":[2023]},{"value":"5점: 많이 있다","keywords":["많이 있다"],"years":[2023]},{"value":"6점: 많이 있는게 당연하다","keywords":["많이 있는게 당연하다"],"years":[2023]},{"value":"1점: 교권침해가 없다","keywords":["교권침해가 없다"],"years":[2024]},{"value":"2점: 교권침해가 있지만 병가를 낸 교사가 없다","keywords":["교권침해가 있지만 병가를 낸 교사가 없다"],"years":[2024]},{"value":"3점: 곧 생길 것 같다","keywords":["곧 생길 것 같다"],"years":[2024]},{"value":"4점: 1~2명 있다","keywords":["1~2명 있다"],"years":[2024]},{"value":"5점: 3명 이상 있다","keywords":["3명 이상 있다"],"years":[2024]},{"value":"6점: 많은 교사가 병가를 준비중이거나 내년에 다른 학교로 전보를 쓸 것 같다","keywords":["많은 교사가 병가를 준비중이거나 내년에 다른 학교로 전보를 쓸 것 같다"],"years":[2024]},{"value":"① 모른다","keywords":["모른다"],"years":[2025]},{"value":"② 없다","keywords":["없다"],"years":[2025]},{"value":"③ 곧 생길 것 같다","keywords":["곧 생길 것 같다"],"years":[2025]},{"value":"④ 1명 있다","keywords":["1명 있다"],"years":[2025]},{"value":"⑤ 2명 있다","keywords":["2명 있다"],"years":[2025]},{"value":"⑥ 3명 이상 있다","keywords":["3명 이상 있다"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2023,2024,2025,2026],"yearIds":{"2023":{"id":"Q10","label":"학생·학부모로 인한 교권침해 및 병가","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 없는 게 당연하다","2점: 없다","3점: 조금 있다","4점: 보통","5점: 많이 있다","6점: 많이 있는게 당연하다"]},"2024":{"id":"Q10","label":"교권침해 관련 병가·퇴직","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 교권침해가 없다","2점: 교권침해가 있지만 병가를 낸 교사가 없다","3점: 곧 생길 것 같다","4점: 1~2명 있다","5점: 3명 이상 있다","6점: 많은 교사가 병가를 준비중이거나 내년에 다른 학교로 전보를 쓸 것 같다"]},"2025":{"id":"Q06","label":"교권침해 관련 병가·퇴직","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 모른다","② 없다","③ 곧 생길 것 같다","④ 1명 있다","⑤ 2명 있다","⑥ 3명 이상 있다"]},"2026":{"id":"Q31","label":"교권침해 관련 병가·퇴직","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["있는 것으로 알고 있다","없는 것으로 알고 있다","잘 모르겠다"]}}},{"key":"rest","label":"교사 휴식여건","keywords":["휴식","휴게","휴게실","휴식공간","휴식 공간","휴식여건","쉴 수 있는 곳","쉴 곳","쉴 수 있는가","교사 휴식","점심시간","쉴 수 있어","교사 휴게실 있어?","휴식 공간 있어?"],"values":[{"value":"1점: 학년연구실 외 여러 휴식장소들이 있다","keywords":["학년연구실 외 여러 휴식장소들이 있다"],"years":[2024]},{"value":"2점: 모든 학년에 학년연구실이 있다","keywords":["모든 학년에 학년연구실이 있다"],"years":[2024]},{"value":"3점: 몇몇 학년만 학년연구실이 있다","keywords":["몇몇 학년만 학년연구실이 있다"],"years":[2024]},{"value":"4점: 학년 연구실이 있으나 창고다","keywords":["학년 연구실이 있으나 창고다"],"years":[2024]},{"value":"5점: 교실에서만 쉴 수 있다","keywords":["교실에서만 쉴 수 있다"],"years":[2024]},{"value":"6점: 교실에서조차 쉴 수 없다","keywords":["교실에서조차 쉴 수 없다"],"years":[2024]},{"value":"① 학년연구실 외 다양한 공간이 있다","keywords":["학년연구실 외 다양한 공간이 있다"],"years":[2025]},{"value":"② 모든 학년에 연구실이 있다","keywords":["모든 학년에 연구실이 있다"],"years":[2025]},{"value":"③ 일부 학년에만 연구실이 있다","keywords":["일부 학년에만 연구실이 있다"],"years":[2025]},{"value":"④ 연구실이 있으나 창고 수준이다","keywords":["연구실이 있으나 창고 수준이다"],"years":[2025]},{"value":"⑤ 늘봄교실로 인해 교실에서도 쉴 수 없다","keywords":["늘봄교실로 인해 교실에서도 쉴 수 없다"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2023,2024,2025],"yearIds":{"2023":{"id":"Q11","label":"교사의 휴식공간","publicationStatus":"unpublished","source":null,"aggregation":"mode","dataType":"scale6","options":[]},"2024":{"id":"Q11","label":"교사 휴식 공간","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 학년연구실 외 여러 휴식장소들이 있다","2점: 모든 학년에 학년연구실이 있다","3점: 몇몇 학년만 학년연구실이 있다","4점: 학년 연구실이 있으나 창고다","5점: 교실에서만 쉴 수 있다","6점: 교실에서조차 쉴 수 없다"]},"2025":{"id":"Q20","label":"교사 휴식여건","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 학년연구실 외 다양한 공간이 있다","② 모든 학년에 연구실이 있다","③ 일부 학년에만 연구실이 있다","④ 연구실이 있으나 창고 수준이다","⑤ 늘봄교실로 인해 교실에서도 쉴 수 없다"]},"2026":null}},{"key":"staff_conflict","label":"교직원 갈등","keywords":["교직원 갈등","교직원간 갈등","교직원 간 갈등","교내 갈등","갈등이 있는","갈등","관리자 포함 교직원 갈등"],"values":[{"value":"① 모든 교직원이 배려와 사랑이 넘친다","keywords":["모든 교직원이 배려와 사랑이 넘친다"],"years":[2025]},{"value":"② 대부분의 교직원이 배려와 사랑이 넘친다","keywords":["대부분의 교직원이 배려와 사랑이 넘친다"],"years":[2025]},{"value":"③ 유난히 특정 교직원으로 인해 갈등이 생긴다","keywords":["유난히 특정 교직원으로 인해 갈등이 생긴다"],"years":[2025]},{"value":"④ 파벌 간의 갈등이 눈에 띄게 나타난다","keywords":["파벌 간의 갈등이 눈에 띄게 나타난다"],"years":[2025]},{"value":"⑤ ‘만인에 대한 만인의 투쟁’ 상태다","keywords":["‘만인에 대한 만인의 투쟁’ 상태다"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2023,2025],"yearIds":{"2023":{"id":"Q12","label":"교직원 갈등","publicationStatus":"unpublished","source":null,"aggregation":"mode","dataType":"scale6","options":[]},"2024":null,"2025":{"id":"Q26","label":"교직원 갈등","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 모든 교직원이 배려와 사랑이 넘친다","② 대부분의 교직원이 배려와 사랑이 넘친다","③ 유난히 특정 교직원으로 인해 갈등이 생긴다","④ 파벌 간의 갈등이 눈에 띄게 나타난다","⑤ ‘만인에 대한 만인의 투쟁’ 상태다"]},"2026":null}},{"key":"monthly_official_documents","label":"월평균 공문 기안량","keywords":["공문","공문 기안","공문량","공문 수","공문 적은","공문 많은","월평균 공문","기안 공문","월평균 공문 기안량","공문 개수","공문 많아?","업무 적은 학교"],"values":[{"value":"1점: 1회 미만","keywords":["1회 미만"],"years":[2024]},{"value":"2점: 1~2회","keywords":["1~2회"],"years":[2024]},{"value":"3점: 3~4회","keywords":["3~4회"],"years":[2024]},{"value":"4점: 5~6회","keywords":["5~6회"],"years":[2024]},{"value":"5점: 7~8회","keywords":["7~8회"],"years":[2024]},{"value":"6점: 9회 이상","keywords":["9회 이상"],"years":[2024]},{"value":"① 1회미만","keywords":["1회미만"],"years":[2025]},{"value":"② 1회","keywords":["1회"],"years":[2025]},{"value":"③ 2~3회","keywords":["2~3회"],"years":[2025]},{"value":"④ 4~5회","keywords":["4~5회"],"years":[2025]},{"value":"⑤ 6회 이상","keywords":["6회 이상"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2023,2024,2025,2026],"yearIds":{"2023":{"id":"Q13","label":"월평균 기안 공문량","publicationStatus":"unpublished","source":null,"aggregation":"mode","dataType":"scale6","options":[]},"2024":{"id":"Q13","label":"월평균 공문 기안량","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 1회 미만","2점: 1~2회","3점: 3~4회","4점: 5~6회","5점: 7~8회","6점: 9회 이상"]},"2025":{"id":"Q15","label":"월평균 공문 기안량","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 1회미만","② 1회","③ 2~3회","④ 4~5회","⑤ 6회 이상"]},"2026":{"id":"Q24","label":"담임 월간 공문 수","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["월평균 1건 미만","월평균 1~2건","월평균 3~5건","월평균 6건 이상","담임교사가 아니다","잘 모르겠다"]}}},{"key":"weekly_teaching_hours","label":"주당 수업시수","keywords":["수업시수","수업 시수","주당 수업","주간 수업","시수","수업시간","수업 시간","주당 정규 수업","주당 수업시수","일주일 평균 시수","주간 수업시수","수업시수 많은 편이야?","수업시수 비율"],"values":[{"value":"1점: 16시간 미만","keywords":["16시간 미만"],"years":[2024]},{"value":"2점: 16~17시간","keywords":["16~17시간"],"years":[2024]},{"value":"3점: 18~19시간","keywords":["18~19시간"],"years":[2024]},{"value":"4점: 20~21시간","keywords":["20~21시간"],"years":[2024]},{"value":"5점: 22~23시간","keywords":["22~23시간"],"years":[2024]},{"value":"6점: 24시간 이상","keywords":["24시간 이상"],"years":[2024]},{"value":"① 19시간 이하","keywords":["19시간 이하"],"years":[2025]},{"value":"② 20시간","keywords":["20시간"],"years":[2025]},{"value":"③ 21시간","keywords":["21시간"],"years":[2025]},{"value":"④ 22시간","keywords":["22시간"],"years":[2025]},{"value":"⑤ 23시간 이상","keywords":["23시간 이상"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2023,2024,2025,2026],"yearIds":{"2023":{"id":"Q14","label":"주당 수업시수","publicationStatus":"unpublished","source":null,"aggregation":"mode","dataType":"scale6","options":[]},"2024":{"id":"Q14","label":"주간 수업시수","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 16시간 미만","2점: 16~17시간","3점: 18~19시간","4점: 20~21시간","5점: 22~23시간","6점: 24시간 이상"]},"2025":{"id":"Q07","label":"담임교사 주당 평균 수업시수","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 19시간 이하","② 20시간","③ 21시간","④ 22시간","⑤ 23시간 이상"]},"2026":{"id":"Q23","label":"담임 주당 정규 수업시수","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["19시간 이하","20~21시간","22시간","23시간 이상","담임교사가 아니다","잘 모르겠다"]}}},{"key":"staff_sports_coercion","label":"교직원 스포츠활동 강제성","keywords":["스포츠활동 강제","스포츠 활동 강제","체육활동 강제","배구 강제","배구 꼭","배구 안 해","배구 안해","배구 안 하는","배구 참여","체육활동 참여","교직원 체육활동","교직원 체육 활동","스포츠활동 참여","스포츠활동 강제 참여","배구 꼭 해야 돼?","배구 안 하는 학교 어디야?","배구 안 해도 되는 학교"],"values":[{"value":"① 스포츠활동이 없다","keywords":["스포츠활동 없는","스포츠활동이 없는","배구 안 하는","스포츠활동 안 하는","스포츠활동이 없다"]},{"value":"② 자율적이다","keywords":["자율","자율적","자율적이다"]},{"value":"1점: 안한다","keywords":["안한다"],"years":[2024]},{"value":"2점: 적게 한다(자율)","keywords":["적게 한다(자율)"],"years":[2024]},{"value":"3점: 한다(자율)","keywords":["한다(자율)"],"years":[2024]},{"value":"4점: 한다(강요)","keywords":["한다(강요)"],"years":[2024]},{"value":"5점: 많이 한다(강요)","keywords":["많이 한다(강요)"],"years":[2024]},{"value":"6점: 미쳤다","keywords":["미쳤다"],"years":[2024]},{"value":"③ 가지 않으면 눈치 준다","keywords":["가지 않으면 눈치 준다"],"years":[2025]},{"value":"④ 가지 않으면 뒷담한다","keywords":["가지 않으면 뒷담한다"],"years":[2025]},{"value":"⑤ 가지 않으면 대놓고 욕한다","keywords":["가지 않으면 대놓고 욕한다"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2024,2025],"yearIds":{"2023":null,"2024":{"id":"Q01","label":"스포츠활동 강제 참여","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 안한다","2점: 적게 한다(자율)","3점: 한다(자율)","4점: 한다(강요)","5점: 많이 한다(강요)","6점: 미쳤다"]},"2025":{"id":"Q25","label":"스포츠활동 강제성","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 스포츠활동이 없다","② 자율적이다","③ 가지 않으면 눈치 준다","④ 가지 않으면 뒷담한다","⑤ 가지 않으면 대놓고 욕한다"]},"2026":null}},{"key":"teacher_phone_disclosure","label":"교사 휴대전화번호 공개","keywords":["휴대전화번호","전화번호 공개","교사 전화번호","휴대폰번호 공개"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2024],"yearIds":{"2023":null,"2024":{"id":"Q03","label":"교사 개인 휴대전화번호 공개","publicationStatus":"unpublished","source":null,"aggregation":"mode","dataType":"scale6","options":[]},"2025":null,"2026":null}},{"key":"student_separation","label":"문제학생 분리","keywords":["문제학생 분리","문제 학생 분리","학생 분리","분리 장소","분리되는가","학생 분리 장소"],"values":[{"value":"1점: 분리 장소가 여러 곳이며 실제 분리된다","keywords":["분리 장소가 여러 곳이며 실제 분리된다"],"years":[2024]},{"value":"2점: 단 한 곳뿐이며 실제 분리된다","keywords":["단 한 곳뿐이며 실제 분리된다"],"years":[2024]},{"value":"4점: 장소는 있으나 실제 분리되지 않는다","keywords":["장소는 있으나 실제 분리되지 않는다"],"years":[2024]},{"value":"5점: 분리 장소가 없다","keywords":["분리 장소가 없다"],"years":[2024]},{"value":"6점: 어떤 일이 있어도 담임이 홀로 담당한다","keywords":["어떤 일이 있어도 담임이 홀로 담당한다"],"years":[2024]},{"value":"① 수업중인 교사 외의 인력에 의해 여러 장소로 실제로 분리된다","keywords":["수업중인 교사 외의 인력에 의해 여러 장소로 실제로 분리된다"],"years":[2025]},{"value":"② 실제로 분리된다","keywords":["실제로 분리된다"],"years":[2025]},{"value":"③장소는 있으나 실제 분리는 안 된다","keywords":["장소는 있으나 실제 분리는 안 된다"],"years":[2025]},{"value":"④분리 장소가 없다","keywords":["분리 장소가 없다"],"years":[2025]},{"value":"⑤어떤 일이 있어도 담임 또는 수업중인 교사가 교실에서 모든 것을 해결한다","keywords":["어떤 일이 있어도 담임 또는 수업중인 교사가 교실에서 모든 것을 해결한다"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2024,2025],"yearIds":{"2023":null,"2024":{"id":"Q12","label":"학생 분리 장소와 실행","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"scale6","options":["1점: 분리 장소가 여러 곳이며 실제 분리된다","2점: 단 한 곳뿐이며 실제 분리된다","4점: 장소는 있으나 실제 분리되지 않는다","5점: 분리 장소가 없다","6점: 어떤 일이 있어도 담임이 홀로 담당한다"]},"2025":{"id":"Q14","label":"문제학생 분리","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 수업중인 교사 외의 인력에 의해 여러 장소로 실제로 분리된다","② 실제로 분리된다","③장소는 있으나 실제 분리는 안 된다","④분리 장소가 없다","⑤어떤 일이 있어도 담임 또는 수업중인 교사가 교실에서 모든 것을 해결한다"]},"2026":null}},{"key":"field_trip_count","label":"교외체험학습 횟수","keywords":["교외체험학습","교외 체험학습","체험학습 횟수","체험학습 몇","현장체험학습"],"values":[{"value":"① 가지 않는다.","keywords":["가지 않는다."],"years":[2025]},{"value":"② 1회","keywords":["1회"],"years":[2025]},{"value":"③ 2회","keywords":["2회"],"years":[2025]},{"value":"④ 3회","keywords":["3회"],"years":[2025]},{"value":"⑤ 4회 이상","keywords":["4회 이상"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025,2026],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q02","label":"교외체험학습 횟수","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 가지 않는다.","② 1회","③ 2회","④ 3회","⑤ 4회 이상"]},"2026":{"id":"Q34","label":"담임학급 교외체험학습 횟수","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["0회","1회","2회","3회 이상","담임교사가 아니다","잘 모르겠다"]}}},{"key":"report_card_notice_count","label":"연간 통지표 횟수","keywords":["통지표","성적표 안내","종합평가 통지","통지표 횟수","성적표","연간 통지표 횟수"],"values":[{"value":"① 없다","keywords":["없다"],"years":[2025]},{"value":"② 1번","keywords":["1번"],"years":[2025]},{"value":"③ 2번","keywords":["2번"],"years":[2025]},{"value":"④ 3번","keywords":["3번"],"years":[2025]},{"value":"⑤ 4번 이상","keywords":["4번 이상"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025,2026],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q08","label":"연간 통지표 횟수","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 없다","② 1번","③ 2번","④ 3번","⑤ 4번 이상"]},"2026":{"id":"Q25","label":"연간 정기 성적표 안내 횟수","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["0~1회","2회","3회","4회 이상","담임교사가 아니다","잘 모르겠다"]}}},{"key":"child_abuse_report_count","label":"아동학대 신고 횟수","keywords":["아동학대","아동 학대","아동학대 신고","아동학대 신고 횟수"],"values":[{"value":"① 모른다","keywords":["모른다"],"years":[2025]},{"value":"② 없다","keywords":["없다"],"years":[2025]},{"value":"③ 1회","keywords":["1회"],"years":[2025]},{"value":"④ 2회","keywords":["2회"],"years":[2025]},{"value":"⑤ 3회","keywords":["3회"],"years":[2025]},{"value":"⑥ 4회 이상","keywords":["4회 이상"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q09","label":"아동학대 신고 횟수","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 모른다","② 없다","③ 1회","④ 2회","⑤ 3회","⑥ 4회 이상"]},"2026":null}},{"key":"admin_staff_support","label":"행정실·공무직 업무협조","keywords":["행정실","공무직","교육행정직","행정실 업무협조","업무협조 수준","행정실·공무직 업무협조","교육행정직 공무직"],"values":[{"value":"① 교사 지원을 아끼지 않는다","keywords":["교사 지원을 아끼지 않는다"],"years":[2025]},{"value":"② 주어진 업무를 성실히 한다","keywords":["주어진 업무를 성실히 한다"],"years":[2025]},{"value":"③ 무슨 일을 하는지 모르겠다","keywords":["무슨 일을 하는지 모르겠다"],"years":[2025]},{"value":"④ 자신의 업무를 교사에게 부탁한다","keywords":["자신의 업무를 교사에게 부탁한다"],"years":[2025]},{"value":"⑤ 교사에게 업무를 시킨다","keywords":["교사에게 업무를 시킨다"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q10","label":"행정실·공무직 업무협조","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 교사 지원을 아끼지 않는다","② 주어진 업무를 성실히 한다","③ 무슨 일을 하는지 모르겠다","④ 자신의 업무를 교사에게 부탁한다","⑤ 교사에게 업무를 시킨다"]},"2026":null}},{"key":"new_term_prep_days","label":"새 학기 준비 출근일수","keywords":["새학기 준비","새 학기 준비","새학기 출근","새 학기 출근","준비기간 출근","지정 출근일","지정 출근","출근일수","새 학기 준비 출근일수","새학기 출근일수"],"values":[{"value":"① 2일 이하","keywords":["2일 이하"],"years":[2025]},{"value":"② 3일","keywords":["3일"],"years":[2025]},{"value":"③ 4일","keywords":["4일"],"years":[2025]},{"value":"④ 5일","keywords":["5일"],"years":[2025]},{"value":"⑤ 6일 이상","keywords":["6일 이상"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025,2026],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q12","label":"새 학기 준비 출근일수","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 2일 이하","② 3일","③ 4일","④ 5일","⑤ 6일 이상"]},"2026":{"id":"Q18","label":"새 학년 준비 지정 출근일수","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["1일 이하","2~3일","4~5일","6~7일","8일 이상","잘 모르거나 당시 참여하지 않았다"]}}},{"key":"social_club_coercion","label":"친목회 강제 여부","keywords":["친목회 강제","친목회 가입","친목회 참여 강제","친목회 회비","친목회비","친목회 눈치","친목회 안 가","친목회 빠지","친목회 강요","친목회 가입 강제야?","친목회비 얼마야?","친목회 안 가도 돼?"],"values":[{"value":"① 안 한다","keywords":["친목회 안 하는","친목회 안해","친목회 없는","안 한다"]},{"value":"② 회비 없는 친목회(자율)","keywords":["회비 없는 친목회","회비없는 친목회","회비 없는 친목회(자율)"]},{"value":"④ 가입 안 하면 눈치 준다(강요)","keywords":["눈치 준다","눈치 보","가입 안 하면 눈치","가입 안 하면 눈치 준다(강요)"]},{"value":"③ 매달 회비 걷는 친목회(자율)","keywords":["매달 회비 걷는 친목회(자율)"],"years":[2025]},{"value":"⑤ 1박 2일 여행도 간다(강요)","keywords":["1박 2일 여행도 간다(강요)"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q13","label":"친목회 강제 여부","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 안 한다","② 회비 없는 친목회(자율)","③ 매달 회비 걷는 친목회(자율)","④ 가입 안 하면 눈치 준다(강요)","⑤ 1박 2일 여행도 간다(강요)"]},"2026":null}},{"key":"approval_duration","label":"관리자 결재 소요시간","keywords":["결재 소요","결재 시간","결재 소요시간","결재 빠른","결재 오래","관리자 결재 소요시간"],"values":[{"value":"① 즉각","keywords":["즉각"],"years":[2025]},{"value":"② 1시간 미만","keywords":["1시간 미만"],"years":[2025]},{"value":"③2~3시간","keywords":["2~3시간"],"years":[2025]},{"value":"④3~4시간","keywords":["3~4시간"],"years":[2025]},{"value":"⑤4시간 이상","keywords":["4시간 이상"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q16","label":"관리자 결재 소요시간","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 즉각","② 1시간 미만","③2~3시간","④3~4시간","⑤4시간 이상"]},"2026":null}},{"key":"school_satisfaction","label":"학교 만족도","keywords":["학교 만족도","만족도","만족해","근무 만족","교사 만족","만족스러워","교사들 만족도 높아?","만족도 높은 편이야?"],"values":[{"value":"① ★★★★★ (매우 만족)","keywords":["★★★★★ (매우 만족)"],"years":[2025]},{"value":"② ★★★★☆","keywords":["★★★★☆"],"years":[2025]},{"value":"③ ★★★☆☆","keywords":["★★★☆☆"],"years":[2025]},{"value":"④ ★★☆☆☆","keywords":["★★☆☆☆"],"years":[2025]},{"value":"⑤ ★☆☆☆☆(매우 불만족)","keywords":["★☆☆☆☆(매우 불만족)"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q17","label":"학교 만족도","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① ★★★★★ (매우 만족)","② ★★★★☆","③ ★★★☆☆","④ ★★☆☆☆","⑤ ★☆☆☆☆(매우 불만족)"]},"2026":null}},{"key":"end_of_term_consultation","label":"학기말 협의 결과 반영","keywords":["학기말 협의","학기말 협의회","협의 내용 반영","협의 결과 반영","의견 반영","교직원회의에서 의견 반영","교직원회의 의견 반영","의견 반영 잘","교직원회의에서 의견 반영 잘 돼?","학기말 협의 반영"],"values":[{"value":"① 교사친화적으로 개선하여 적용한다","keywords":["교사친화적으로 개선하여 적용한다"],"years":[2025]},{"value":"② 대부분 적용된다","keywords":["대부분 적용된다"],"years":[2025]},{"value":"③ 몇몇만 적용된다","keywords":["몇몇만 적용된다"],"years":[2025]},{"value":"④ 적용되지 않거나 개악되어 적용한다.","keywords":["적용되지 않거나 개악되어 적용한다."],"years":[2025]},{"value":"⑤ 협의회조차 안 한다","keywords":["협의회조차 안 한다"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q19","label":"학기말 협의 결과 반영","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 교사친화적으로 개선하여 적용한다","② 대부분 적용된다","③ 몇몇만 적용된다","④ 적용되지 않거나 개악되어 적용한다.","⑤ 협의회조차 안 한다"]},"2026":null}},{"key":"meeting_speaking_climate","label":"회의에서의 발언 분위기","keywords":["회의 분위기","회의 발언","전체회의 발언","발언 분위기","회의에서 발언","반대 의견","의견 내도","회의에서의 발언 분위기","회의 발언 분위기"],"values":[{"value":"① 발언 자체가 없다(부조리 없음, 복지만족)","keywords":["발언 자체가 없다(부조리 없음, 복지만족)"],"years":[2025]},{"value":"② 지원 발언이 이어진다","keywords":["지원 발언이 이어진다"],"years":[2025]},{"value":"③ 아무런 반응이 없다","keywords":["아무런 반응이 없다"],"years":[2025]},{"value":"④ 뒷담·따돌림이 따른다","keywords":["뒷담·따돌림이 따른다"],"years":[2025]},{"value":"⑤ 발언 기회조차 없다","keywords":["발언 기회조차 없다"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q21","label":"회의에서의 발언 분위기","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 발언 자체가 없다(부조리 없음, 복지만족)","② 지원 발언이 이어진다","③ 아무런 반응이 없다","④ 뒷담·따돌림이 따른다","⑤ 발언 기회조차 없다"]},"2026":null}},{"key":"staff_meeting_count","label":"연간 전체회의 횟수","keywords":["전체회의","전체 회의","교직원회의","교직원 회의","전체회의 횟수","회의 자주","연간 전체회의 횟수","교직원 전체회의 횟수","교직원회의 자주 해?"],"values":[{"value":"① 1회 이하","keywords":["1회 이하"],"years":[2025]},{"value":"② 2회","keywords":["2회"],"years":[2025]},{"value":"③ 3회","keywords":["3회"],"years":[2025]},{"value":"④ 4회","keywords":["4회"],"years":[2025]},{"value":"⑤ 5회 이상","keywords":["5회 이상"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q22","label":"연간 전체회의 횟수","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 1회 이하","② 2회","③ 3회","④ 4회","⑤ 5회 이상"]},"2026":null}},{"key":"department_head_meeting_count","label":"월간 부장회의 횟수","keywords":["부장회의","부장 회의","부장 업무","부장","월간 부장회의 횟수","부장 업무 부담 어때?"],"values":[{"value":"① 1회 이하","keywords":["1회 이하"],"years":[2025]},{"value":"② 2회","keywords":["2회"],"years":[2025]},{"value":"③ 3회","keywords":["3회"],"years":[2025]},{"value":"④ 4회","keywords":["4회"],"years":[2025]},{"value":"⑤ 5회 이상","keywords":["5회 이상"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q23","label":"월간 부장회의 횟수","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 1회 이하","② 2회","③ 3회","④ 4회","⑤ 5회 이상"]},"2026":null}},{"key":"student_greeting","label":"학생 인사 태도","keywords":["학생 인사","학생들 인사","아이들 인사","학생 인사 태도"],"values":[{"value":"① 대부분 바르게 인사한다","keywords":["대부분 바르게 인사한다"],"years":[2025]},{"value":"② 몇몇만 바르게 인사한다","keywords":["몇몇만 바르게 인사한다"],"years":[2025]},{"value":"③ 대부분 무시한다","keywords":["대부분 무시한다"],"years":[2025]},{"value":"④ 몇몇은 서로 욕을 하며 지나간다","keywords":["몇몇은 서로 욕을 하며 지나간다"],"years":[2025]},{"value":"⑤ 교사에게 욕하며 지나간다","keywords":["교사에게 욕하며 지나간다"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q27","label":"학생 인사 태도","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 대부분 바르게 인사한다","② 몇몇만 바르게 인사한다","③ 대부분 무시한다","④ 몇몇은 서로 욕을 하며 지나간다","⑤ 교사에게 욕하며 지나간다"]},"2026":null}},{"key":"staff_greeting","label":"교직원 인사 태도","keywords":["교직원 인사","선생님 인사","교사 인사","인사 태도","교직원 인사 태도"],"values":[{"value":"① 모두 환하게 웃으며 인사한다","keywords":["모두 환하게 웃으며 인사한다"],"years":[2025]},{"value":"② 대부분 환하게 웃으며 인사한다","keywords":["대부분 환하게 웃으며 인사한다"],"years":[2025]},{"value":"③ 인사하면 인사를 받아준다","keywords":["인사하면 인사를 받아준다"],"years":[2025]},{"value":"④ 몇몇은 인사를 받지 않는다","keywords":["몇몇은 인사를 받지 않는다"],"years":[2025]},{"value":"⑤ 몇몇은 인사하면 째려본다","keywords":["몇몇은 인사하면 째려본다"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q28","label":"교직원 인사 태도","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 모두 환하게 웃으며 인사한다","② 대부분 환하게 웃으며 인사한다","③ 인사하면 인사를 받아준다","④ 몇몇은 인사를 받지 않는다","⑤ 몇몇은 인사하면 째려본다"]},"2026":null}},{"key":"sick_leave_availability","label":"교사 병가 사용 가능성","keywords":["병가","아플 때 쉴","아플때 쉴","병가 쓰기","병가 사용","병가 눈치","아파도 쉴","병가 쓰기 눈치 보여?","아플 때 쉴 수 있어?"],"values":[{"value":"① 당장 오늘 아파도 쉴 수 있다.","keywords":["당장 오늘 아파도 쉴 수 있다."],"years":[2025]},{"value":"② 사전에 이야기한 경우만 쉴 수 있다.","keywords":["사전에 이야기한 경우만 쉴 수 있다."],"years":[2025]},{"value":"③ 특별한 병이 있을 때만 쉴 수 있다.","keywords":["특별한 병이 있을 때만 쉴 수 있다."],"years":[2025]},{"value":"④ 몸이 많이 아픈 게 아니면 참고 나와야 한다.","keywords":["몸이 많이 아픈 게 아니면 참고 나와야 한다."],"years":[2025]},{"value":"⑤ 무슨 일이 있어도 학교에 나와야한다.","keywords":["무슨 일이 있어도 학교에 나와야한다."],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q29","label":"교사 병가 사용 가능성","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice","options":["① 당장 오늘 아파도 쉴 수 있다.","② 사전에 이야기한 경우만 쉴 수 있다.","③ 특별한 병이 있을 때만 쉴 수 있다.","④ 몸이 많이 아픈 게 아니면 참고 나와야 한다.","⑤ 무슨 일이 있어도 학교에 나와야한다."]},"2026":null}},{"key":"avoided_grade","label":"다음 학년도 기피 학년","keywords":["기피 학년","기피학년","피하는 학년","다음 학년 기피","다음 학년도 기피 학년"],"values":[{"value":"1학년","keywords":["1학년"],"years":[2025]},{"value":"2학년","keywords":["2학년"],"years":[2025]},{"value":"3학년","keywords":["3학년"],"years":[2025]},{"value":"4학년","keywords":["4학년"],"years":[2025]},{"value":"5학년","keywords":["5학년"],"years":[2025]},{"value":"6학년","keywords":["6학년"],"years":[2025]},{"value":"기피하는 학년이 없다.","keywords":["기피하는 학년이 없다."],"years":[2025]},{"value":"모른다","keywords":["모른다"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q30","label":"다음 학년도 기피 학년","publicationStatus":"approved_public","source":"beagu_school_question_modes_supplement_v1","aggregation":"multi_selection","dataType":"multi","options":["1학년","2학년","3학년","4학년","5학년","6학년","기피하는 학년이 없다.","모른다"]},"2026":null}},{"key":"overnight_field_trip","label":"수학여행·숙박형 체험학습","keywords":["수학여행","숙박형 체험학습","숙박 체험","숙박 수련","수학여행 숙박형 체험학습"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q31","label":"수학여행·숙박형 체험학습","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"weekly_plan_approval","label":"주간학습안내 관리자 결재","keywords":["주간학습안내","주간 학습안내","주간학습 안내","주간학습안내 결재","주간학습안내 관리자 결재"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q32","label":"주간학습안내 관리자 결재","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"traffic_parking_duty","label":"교통·주차 지도","keywords":["교통지도","주차지도","교통 지도","주차 지도","교문 교통","등하교 지도","교통·주차 지도","교통지도 주차지도"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q33","label":"교통·주차 지도","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"graduation_album_teacher_photo","label":"졸업앨범 교사 사진","keywords":["졸업앨범","졸업 앨범","졸업앨범 교사 사진"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q34","label":"졸업앨범 교사 사진","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"ib_grant_projects","label":"IB 등 공모사업","keywords":["IB","공모사업","공모 사업","IB학교","IB 학교","지정 사업","IB 등 공모사업","IB 공모사업"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q35","label":"IB 등 공모사업","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"water_purifier","label":"연구실 정수기","keywords":["정수기","연구실 정수기","얼음정수기"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q36","label":"연구실 정수기","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"staff_restroom","label":"교직원 화장실","keywords":["교직원 화장실","교사 화장실","직원 화장실","화장실"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q37","label":"교직원 화장실","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"milk_meal","label":"우유급식","keywords":["우유급식","우유 급식","우유"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q38","label":"우유급식","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"classroom_meal","label":"교실급식","keywords":["교실급식","교실 급식","교실에서 급식"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q39","label":"교실급식","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"counseling_week","label":"상담주간","keywords":["상담주간","상담 주간"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q40","label":"상담주간","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"green_parents_association","label":"녹색학부모회","keywords":["녹색학부모회","녹색 학부모회"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q41","label":"녹색학부모회","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"leave_approval_grade_head","label":"조퇴결재 학년부장 포함","keywords":["조퇴결재","조퇴 결재","결재선 학년부장","조퇴 결재선","학년부장 포함","조퇴결재 학년부장 포함","조퇴결재 학년부장"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q42","label":"조퇴결재 학년부장 포함","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"learning_materials_room","label":"학습준비물실","keywords":["학습준비물실","학습 준비물실","준비물실"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q43","label":"학습준비물실","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"neulbom_manager","label":"늘봄실장","keywords":["늘봄실장","늘봄 실장","늘봄"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q45","label":"늘봄실장","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"saturday_work","label":"토요근무","keywords":["토요근무","토요일 근무","토요일근무","토요일 출근","토요 출근","토요일 방과후","토요일 방과후 근무","토요일에 출근하는 편이었어?","토요근무 하는 학교","토요근무 없는 학교"],"values":[{"value":"있다","keywords":["토요근무 있는","토요근무가 있는","토요일 근무 있는","토요일 출근하는","토요근무 하는","토요일 근무 하는","토요일에 출근하는","있다"]},{"value":"없다","keywords":["토요근무 없는","토요근무가 없는","토요일 근무 없는","토요일 출근 안","없다"]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q46","label":"토요일 방과후 근무","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"junior_curriculum_assignment","label":"저경력 교사의 학년교육과정 담당","keywords":["학년교육과정 담당","학년 교육과정 담당","저경력 교사 학년","저경력 학년교육과정","저경력 교사의 학년교육과정 담당"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q47","label":"저경력 교사의 학년교육과정 담당","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"complaint_response_team","label":"민원대응팀","keywords":["민원대응팀","민원 대응팀","민원대응","민원 1차 대응"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q48","label":"민원대응팀","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"task_dedicated_team","label":"업무전담팀","keywords":["업무전담팀","업무 전담팀","업무전담"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q49","label":"업무전담팀","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"student_sports_club","label":"학생 체육부","keywords":["학생 체육부","학생체육부","운동부","학생 운동부","체육부"],"values":[{"value":"있다","keywords":["있다"],"years":[2025]},{"value":"없다","keywords":["없다"],"years":[2025]},{"value":"모름","keywords":["모름"],"years":[2025]}],"minLevel":0,"publicationStatus":"approved_public","comparableYears":[2025],"yearIds":{"2023":null,"2024":null,"2025":{"id":"Q50","label":"학생 체육부","publicationStatus":"approved_public","source":"beagu_school_question_aggregates_v2","aggregation":"mode","dataType":"choice3","options":["있다","없다","모름"]},"2026":null}},{"key":"social_activity_opt_out","label":"친목·체육·회식 불참 수용","keywords":["회식 안 가","회식 빠지","회식 자율","회식 강제","회식 눈치","회식","친목·체육·회식","친목 체육 회식","불참","참여하지 않겠다","회식 안 가도 돼?","회식에 빠져도 눈치 안 보는 학교"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q01","label":"친목·체육·회식 불참이 받아들여지는가","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["전혀 그렇지 않다","그렇지 않다","보통이다","그렇다","매우 그렇다","판단하기 어렵다"]}}},{"key":"leave_face_to_face_report","label":"연가·조퇴 대면보고","keywords":["대면보고","대면 보고","직접 찾아가","찾아가 보고","찾아가서 보고","연가 조퇴 대면","연가·조퇴 대면","관리자에게 직접","연가·조퇴 시 관리자 대면보고","연가 조퇴 대면보고","조퇴할 때 관리자 찾아가야 해?","연가 자유롭게 쓸 수 있어?","조퇴 대면보고 있어?"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q02","label":"연가·조퇴 시 관리자 대면보고","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["전혀 그렇지 않다","그렇지 않다","보통이다","그렇다","매우 그렇다","판단하기 어렵다"]}}},{"key":"sick_leave_extra_permission","label":"병가 사용 추가 허락·자제 요구","keywords":["병가 추가 허락","병가 허락","병가 자제","병가 절차","병가 사용 추가 허락","병가 추가 허락 자제 요구","병가 쓸 때 허락 받아"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q03","label":"병가 사용을 위한 추가 허락·사용 자제 요구","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["전혀 그렇지 않다","그렇지 않다","보통이다","그렇다","매우 그렇다","판단하기 어렵다"]}}},{"key":"opinion_pressure","label":"다른 의견 불이익·압박 우려","keywords":["반대 의견","다른 의견","의견 불이익","의견 압박","눈치를 많이","다른 의견 불이익 압박","반대 의견 불이익","관리자한테 반대 의견 내도 돼?","관리자 눈치를 많이 봐야 해?"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q04","label":"다른 의견을 말할 때 불이익·압박 우려","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["전혀 그렇지 않다","그렇지 않다","보통이다","그렇다","매우 그렇다","판단하기 어렵다"]}}},{"key":"customary_practice_demand","label":"기존 관행 요구","keywords":["기존 관행","관행을 따르","관행 요구","교감 간섭","수업 간섭","기존 관행 요구","수업 평가 학급운영 관행","교감이 수업에 간섭 많이 해?"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q05","label":"수업·평가·학급 운영에서 기존 관행을 따르라는 요구","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["전혀 그렇지 않다","그렇지 않다","보통이다","그렇다","매우 그렇다","판단하기 어렵다"]}}},{"key":"task_criteria_shared","label":"업무·보직 배정 기준 공유","keywords":["배정 기준","배정기준 공유","업무 배정 기준"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q06","label":"업무·보직 배정 기준 공유","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["전혀 그렇지 않다","그렇지 않다","보통이다","그렇다","매우 그렇다","판단하기 어렵다"]}}},{"key":"task_criteria_consistency","label":"업무·보직 배정 기준 일관성","keywords":["배정 기준 일관","배정기준 일관"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q07","label":"업무·보직 배정 기준의 일관성","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["전혀 그렇지 않다","그렇지 않다","보통이다","그렇다","매우 그렇다","판단하기 어렵다"]}}},{"key":"task_reconsideration","label":"업무 결정 조정·재검토","keywords":["조정 재검토","재검토","이의 제기","업무 거절할 수 있어?"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q09","label":"업무·학교운영 결정에 대한 조정·재검토","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["전혀 그렇지 않다","그렇지 않다","보통이다","그렇다","매우 그렇다","판단하기 어렵다"]}}},{"key":"parent_complaint_shared_response","label":"학부모 민원 학교 공동 대응","keywords":["학부모 민원 공동","민원 공동 대응","악성 민원 보호","학교가 보호","악성 민원 들어오면 학교가 보호해 줘?"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q10","label":"심각한 학부모 민원 시 학교 공동 대응","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["전혀 그렇지 않다","그렇지 않다","보통이다","그렇다","매우 그렇다","판단하기 어렵다"]}}},{"key":"student_guidance_shared_response","label":"학생지도 학교 공동 대응","keywords":["학생지도 공동","어려운 학생지도","학생 지도 공동 대응"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q11","label":"교사 혼자 어려운 학생지도 문제 시 학교 공동 대응","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["전혀 그렇지 않다","그렇지 않다","보통이다","그렇다","매우 그렇다","판단하기 어렵다"]}}},{"key":"vacation_duty_system","label":"방학 중 근무조·당번 운영","keywords":["방학 근무조","방학 당번","방학 중 근무조","방학중 근무조","당번 운영"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q12","label":"방학 중 근무조·당번 운영","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["운영하지 않는다","희망자만 참여한다","희망과 관계없이 배정하지만 조정할 수 있다","희망과 관계없이 배정하고 조정하기 어렵다","잘 모르겠다","기타"]}}},{"key":"relationship_scope","label":"구성원 관계의 범위","keywords":["관계의 범위","구성원 관계","관계 범위"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q14","label":"구성원 관계의 범위","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["A에 매우 가깝다","A에 조금 가깝다","두 모습이 비슷하게 나타난다","B에 조금 가깝다","B에 매우 가깝다","해당하지 않거나 판단하기 어렵다"]}}},{"key":"decision_making_style","label":"의사결정 방식","keywords":["의사결정 방식","의사 결정 방식","의사결정","권위적","민주적인 학교야?","수직적인 분위기야?","교장 선생님 권위적이야?"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q15","label":"의사결정 방식","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["A에 매우 가깝다","A에 조금 가깝다","두 모습이 비슷하게 나타난다","B에 조금 가깝다","B에 매우 가깝다","해당하지 않거나 판단하기 어렵다"]}}},{"key":"new_method_openness","label":"새로운 방식 도입 태도","keywords":["새로운 방식","새 방식 도입"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q16","label":"새로운 방식 도입 태도","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["A에 매우 가깝다","A에 조금 가깝다","두 모습이 비슷하게 나타난다","B에 조금 가깝다","B에 매우 가깝다","해당하지 않거나 판단하기 어렵다"]}}},{"key":"class_operation_autonomy","label":"수업·학급 운영 방식","keywords":["수업 운영 방식","학급 운영 방식","수업·학급 운영","수업에만 집중","수업 자율성","수업·학급 운영 방식","수업 운영 자율성","수업에만 집중하기 좋은 학교"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q17","label":"수업·학급 운영 방식","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["A에 매우 가깝다","A에 조금 가깝다","두 모습이 비슷하게 나타난다","B에 조금 가깝다","B에 매우 가깝다","해당하지 않거나 판단하기 어렵다"]}}},{"key":"usual_arrival_time","label":"통상 출근시각","keywords":["출근시각","출근 시각","출근 시간","몇 시 출근","등교 시간"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q19","label":"통상 출근시각","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"time","options":[]}}},{"key":"usual_departure_time","label":"통상 퇴근시각","keywords":["퇴근시각","퇴근 시각","퇴근 시간","몇 시 퇴근"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q20","label":"통상 퇴근시각","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"time","options":[]}}},{"key":"after_hours_contact_days","label":"퇴근 후·휴일 업무연락","keywords":["업무연락","업무 연락","퇴근 후 연락","휴일 연락","카톡 연락"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q21","label":"퇴근 후·휴일 업무연락일수","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["0일","1일","2~3일","4~7일","8일 이상","잘 모르겠다"]}}},{"key":"long_service_leave_climate","label":"장기재직휴가 사용·승인 분위기","keywords":["장기재직휴가","장기 재직 휴가","장기재직"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q22","label":"장기재직휴가 사용·승인 분위기(3항목)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"grid","options":["전혀 그렇지 않다","그렇지 않다","보통이다","그렇다","매우 그렇다","판단하기 어렵다"],"rows":["자격을 갖춘 동료교사가 장기재직휴가를 실제로 사용한 사례가 있다","자격을 갖춘 교사는 주변의 눈치를 보지 않고 장기재직휴가를 신청할 수 있다","관리자는 정당한 운영상 사유가 없다면 장기재직휴가 신청을 승인한다"]}}},{"key":"work_practice_grid","label":"업무·복무 관행","keywords":["업무·복무 관행","업무 복무 관행","업무·복무 관행이 있습니까","주간학습안내 조퇴결재 토요근무 교통지도"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q27","label":"업무·복무 관행(5항목)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"grid","options":["있다","없다","잘 모르겠다"],"rows":["주간학습안내를 정기적으로 작성한다","주간학습안내에 관리자 결재를 받는다","조퇴 결재선에 학년부장이 포함된다","학교가 정한 토요일 근무가 있다","교사가 교문 교통지도·주차지도를 맡는다"],"subitemLinks":[{"row":0,"text":"주간학습안내를 정기적으로 작성한다","linksTo":["weekly_plan_writing"]},{"row":1,"text":"주간학습안내에 관리자 결재를 받는다","linksTo":["weekly_plan_approval"]},{"row":2,"text":"조퇴 결재선에 학년부장이 포함된다","linksTo":["leave_approval_grade_head"]},{"row":3,"text":"학교가 정한 토요일 근무가 있다","linksTo":["saturday_work"]},{"row":4,"text":"교사가 교문 교통지도·주차지도를 맡는다","linksTo":["traffic_parking_duty"]}]}}},{"key":"complaint_first_responder","label":"학부모 민원 최초 대응자","keywords":["민원 최초","민원 처음","민원 누가","민원 대응자"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q28","label":"학부모 민원 최초 대응자","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["담임교사","담임교사와 부장교사 등","관리자나 별도 담당팀","사안에 따라 크게 다르다","잘 모르겠다","기타"]}}},{"key":"hightalk_usage","label":"하이톡 사용 방식","keywords":["하이톡","하이톡 사용"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q29","label":"하이톡 사용 방식","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["하이톡을 사용하지 않거나 학교에 도입되어 있지 않다","일부 교사가 자발적으로 사용하고, 다른 교사는 다른 방식으로 소통한다","대부분의 교사가 자발적으로 사용하며, 사용하지 않아도 불이익이 없다","많은 교사가 사용하며, 사용하지 않으면 동료 사이에 눈치나 부담이 있다","학교·관리자의 권고로 사용하며, 원하지 않을 때 거절하기 어렵다","학교에서 공식 소통수단으로 지정하여 사용하고 있다(개인별 자율성은 판단하기 어렵다)","동료교사들의 사용 현황을 잘 모르겠다","기타"]}}},{"key":"student_separation_classroom","label":"수업 중 학생분리 대응","keywords":["수업 중 학생 분리","수업중 학생분리","수업 중 분리","분리 대응"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q30","label":"수업 중 학생분리 대응","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["다른 담당자가 맡아 교사는 수업을 계속한다","다른 담당자가 맡지만 일관되지는 않다","분리해도 수업하는 교사가 함께 맡아야 한다","분리할 여건이 없어 수업 교사가 교실에서 대응한다","경험이 없거나 판단하기 어렵다","기타"]}}},{"key":"school_support_org_grid","label":"학교 조직·운영 체계 및 사업","keywords":["조직·운영 체계","조직 운영 체계","학교 조직","지원 조직","대표번호 응대","방문예약제","외부인 출입 통제","학교 조직·운영 체계"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q32","label":"학교 조직·운영 체계(7항목)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"grid","options":["있다","없다","잘 모르겠다"],"rows":["학부모 민원 1차 대응팀","수업이 적거나 없는 교사로 구성된 업무전담팀","학교 대표번호에 응대하는 담당자·체계","늘봄실장","외부인 출입 통제","학부모 등 방문예약제","IB 등 공모·지정 사업을 현재 운영한다"],"subitemLinks":[{"row":0,"text":"학부모 민원 1차 대응팀","linksTo":["complaint_response_team"]},{"row":1,"text":"수업이 적거나 없는 교사로 구성된 업무전담팀","linksTo":["task_dedicated_team"]},{"row":3,"text":"늘봄실장","linksTo":["neulbom_manager"]},{"row":6,"text":"IB 등 공모·지정 사업을 현재 운영한다","linksTo":["ib_grant_projects"]}]}}},{"key":"student_support_programs","label":"학생 지원 조직·프로그램","keywords":["위기학생","특수교육 지원","다문화학생","학생 지원 프로그램"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q33","label":"학생 지원 조직·프로그램(3항목)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"grid","options":["있다","없다","대상 학생이 없다","잘 모르겠다"],"rows":["위기학생 지원","특수교육 대상 학생 지원","다문화학생 지원"]}}},{"key":"student_parent_events","label":"학생·학부모 대상 행사","keywords":["학생·학부모 행사","학생 학부모 행사","학부모 대상 행사","행사 종류"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q35","label":"학생·학부모 대상 행사(복수선택)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"multi","options":["교장 훈화가 있는 전교생 방송조회","교장 훈화가 있는 전교생 집합조회","학교 운동회·체육대회","학예 발표회·학교축제","공개 수업","교내 대회","당일 현장체험학습","수학여행·기타 숙박체험","당일 수련활동","숙박 수련활동","교외 생존수영","교내 생존수영","바자회","학생 자치회","학생회 선거","학생 동아리","청소년단체(스카우트, 아람단)","상담 주간","학부모 총회","그 밖의 학부모 초청 행사","학부모회 운영","녹색학부모회 운영","학생 운동부 운영","위 항목에 해당하는 행사·활동이 없다","잘 모르겠다"],"subitemLinks":[{"row":17,"text":"상담 주간","linksTo":["counseling_week"]},{"row":21,"text":"녹색학부모회 운영","linksTo":["green_parents_association"]},{"row":22,"text":"학생 운동부 운영","linksTo":["student_sports_club"]}]}}},{"key":"staff_social_events","label":"교직원 행사·모임","keywords":["교직원 행사","교직원 모임","교직원 친목회","교직원 동아리","회식 자주 해?"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q36","label":"교직원 행사·모임(복수선택)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"multi","options":["교직원 친목회 운영","친목회 행사","그 밖의 교직원 동아리","교직원 친목 목적 숙박여행","교육과정 워크숍","숙박을 포함한 업무 워크숍·연수","상조회","위 항목에 해당하는 행사·활동이 없다","잘 모르겠다"]}}},{"key":"staff_sports_types","label":"교직원 스포츠활동 종목","keywords":["스포츠활동 종목","스포츠 종목","구기 종목","배구 종목","배구 많이 해?"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q37","label":"교직원 스포츠활동 종목(복수선택)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"multi","options":["배구","피클볼","탁구","배드민턴","등산·트레킹","걷기·러닝","축구·풋살","족구","농구","테니스","볼링","요가·필라테스","그 밖의 스포츠 종목","교직원 스포츠활동을 운영하지 않는다","잘 모르겠다"]}}},{"key":"rest_during_work","label":"업무 중 잠시 휴식 가능 여부","keywords":["업무 중 휴식","업무중 휴식","잠시 쉴","쉬는 시간에","실제로 쉴","실질적 휴식","업무 중 잠시 휴식 가능 여부","쉬는 시간에 실제로 쉴 수 있어?"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q38","label":"업무 중 잠시 휴식 가능 여부","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["필요할 때 잠시 쉴 수 있다","공간은 있지만 업무 때문에 쉬기 어렵다","업무 여유는 있지만 쉴 공간이 부족하다","업무와 공간 문제로 쉬기 어렵다","다른 이유로 쉬기 어렵다","판단하기 어렵다"]}}},{"key":"parking_condition","label":"출근 시 주차 여건","keywords":["주차","주차 공간","주차 여건","주차장"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q39","label":"출근 시 주차 여건","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["거의 부족하지 않다","가끔 부족하다","자주 부족하다","교내에 주차할 수 없다","자동차로 출근하지 않는다","잘 모르겠다"]}}},{"key":"meal_welfare_grid","label":"급식·복지·관행","keywords":["급식·복지","급식 복지 관행","급식 복지","다과 간식 지원","급식·복지·관행"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q40","label":"급식·복지·관행(5항목)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"grid","options":["있다","없다","잘 모르겠다"],"rows":["우유급식","교실급식","학교 예산으로 교직원 다과·간식을 지원한다","교직원이 다과비·간식비를 의무적으로 부담한다","졸업앨범에 교사 사진을 싣는다"],"subitemLinks":[{"row":0,"text":"우유급식","linksTo":["milk_meal"]},{"row":1,"text":"교실급식","linksTo":["classroom_meal"]},{"row":2,"text":"학교 예산으로 교직원 다과·간식을 지원한다","linksTo":["snack_budget"]},{"row":3,"text":"교직원이 다과비·간식비를 의무적으로 부담한다","linksTo":["snack_budget"]},{"row":4,"text":"졸업앨범에 교사 사진을 싣는다","linksTo":["graduation_album_teacher_photo"]}]}}},{"key":"personal_work_equipment","label":"개인 업무용 물품","keywords":["개인 업무용 물품","업무용 물품","데스크톱","노트북","사물함"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q41","label":"학교 제공 개인 업무물품(4항목)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"grid","options":["개인별로 제공","공동으로 제공","제공하지 않음","잘 모르겠다"],"rows":["교사용 데스크톱 PC","듀얼 모니터 환경","교사용 노트북","개인 사물함"]}}},{"key":"staff_space_facilities","label":"교직원 공간·복지시설","keywords":["복지시설","복지 시설","교직원 공간","수유 공간","샤워 공간","체력단련실","교사 휴게실 있어?"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q42","label":"교직원 공간·복지시설(15항목)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"grid","options":["전용 공간으로 이용 가능","다른 용도와 함께 쓰지만 이용 가능","공간은 있으나 이용하기 어려움","공간 없음","잘 모르겠다"],"rows":["교사 휴게실","학년 연구실","전담 연구실","교직원 화장실","탕비 공간","학습준비물실","샤워 공간","수유 공간","체력단련실","교직원 식당","학부모 상담실","학생 상담실(Wee클래스 제외)","Wee클래스","교직원이 이용할 수 있는 전기차 충전시설","엘리베이터"],"subitemLinks":[{"row":0,"text":"교사 휴게실","linksTo":["rest"]},{"row":3,"text":"교직원 화장실","linksTo":["staff_restroom"]},{"row":5,"text":"학습준비물실","linksTo":["learning_materials_room"]}]}}},{"key":"classroom_devices","label":"교실 배치 기기","keywords":["교실 기기","교실 배치 기기","전자칠판","공기청정기"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q43","label":"교실 배치 기기","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"multi","options":["TV","전자칠판","공기청정기","냉난방기","선풍기","에어컨바람막이"]}}},{"key":"heating_cooling_hotwater","label":"냉난방·화장실 온수","keywords":["냉난방","냉난방 온수","화장실 온수","온수"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q44","label":"냉난방·화장실 온수","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"multi","options":["냉방","난방","온수"]}}},{"key":"staff_amenities","label":"비품·통신시설 이용 공간","keywords":["비품","통신시설","전자레인지","커피머신","와이파이"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q45","label":"비품·통신시설 이용 공간(13항목)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"grid","options":["교무실·행정실","학년 연구실","교실","그 밖의 교내 공간","이용 가능한 비품·통신시설 없음","잘 모르겠다"],"rows":["일반 정수기(얼음 기능 없음)","얼음정수기","냉장고","전자레인지","커피머신","안마의자","운동 기구","흑백 전용 프린터(복합기 제외)","컬러프린터(복합기 제외)","복합기","교사용 와이파이(안정적으로 연결되는 공간)","교사용 와이파이(연결이 자주 끊기거나 불안정한 공간)","녹음 가능한 학교 제공 업무용 전화"],"subitemLinks":[{"row":0,"text":"일반 정수기(얼음 기능 없음)","linksTo":["water_purifier"]},{"row":1,"text":"얼음정수기","linksTo":["water_purifier"]}]}}},{"key":"next_year_changes","label":"다음 학년도 예정 변경","keywords":["다음 학년도 변경","내년 변경","교장 변경","교감 변경","학교 이전"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q46","label":"다음 학년도 예정 변경(7항목)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"grid","options":["변경 예정","변경 없음으로 확인","미정·잘 모르겠다","해당 없음"],"rows":["교장 변경","교감 변경","학교 이전","건물 공사","시설 개선","업무분장 체계 개편","조직·팀 구성 개편"]}}},{"key":"next_year_scale","label":"다음 학년도 규모 변화","keywords":["다음 학년도 규모","학급 수 변화","학생 수 변화","교원 수 변화"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q47","label":"다음 학년도 학교규모 변화(3항목)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"grid","options":["증가 예정","유지 예정","감소 예정","잘 모르겠다"],"rows":["학급 수","학생 수","교원 수"]}}},{"key":"next_year_special_programs","label":"다음 학년도 지정·운영 사업","keywords":["다음 학년도 사업","연구학교","혁신학교","지정 운영 사업"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q48","label":"다음 학년도 지정·운영 사업(4항목)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"grid","options":["새로 시작","계속 운영(단계 변경 포함)","운영 종료","현재도 없고 도입 계획도 없음","미정·잘 모르겠다"],"rows":["연구학교","혁신학교","IB 운영","기타 사업 진행 학교"]}}},{"key":"satisfaction_retention_grid","label":"학교 만족도·근무 지속 의향","keywords":["계속 근무","근무 지속","잔류 의향","남고 싶","떠나고 싶","학교 만족도·근무 지속 의향","근무 지속 의향","계속 근무하고 싶어 해?","떠나고 싶어 하는 학교야?"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q49","label":"학교 만족도·근무 지속 의향(2항목)","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"grid","options":["전혀 그렇지 않다","그렇지 않다","보통이다","그렇다","매우 그렇다","판단하기 어렵다"],"rows":["전반적으로 현재 학교에서 근무하는 데 만족한다","개인적인 이동 사정을 제외하면 현재 학교에서 계속 근무하고 싶다"],"subitemLinks":[{"row":0,"text":"전반적으로 현재 학교에서 근무하는 데 만족한다","linksTo":["school_satisfaction"]},{"row":1,"text":"개인적인 이동 사정을 제외하면 현재 학교에서 계속 근무하고 싶다","linksTo":["retention_intention"]}]}}},{"key":"satisfaction_factors","label":"학교 만족도·잔류 결정 요인","keywords":["만족도 결정 요인","가장 중요한 요소","판단 요소","고려하는 요소","만족도 잔류 결정 요인"],"values":[],"minLevel":0,"publicationStatus":"unpublished","comparableYears":[2026],"yearIds":{"2023":null,"2024":null,"2025":null,"2026":{"id":"Q50","label":"학교 만족도·잔류 의향 결정 요인","publicationStatus":"unpublished","source":"beagu_2026_released_question_results (exact-snapshot 승인 게이트)","aggregation":"cell_mode","dataType":"choice","options":["교직문화(복무 자율성·업무분장·학교 관행)","관리자(교장·교감의 리더십과 교사 지원)","동료교사(협력·관계·갈등)","거주지·가족·통근 여건","승진가산점·인사상 이익","학생(생활지도·수업 여건)","학부모(소통·민원·협력)","업무량·업무 강도·수업 시수","시설·복지·휴식 환경","그 밖의 요인","가장 중요한 한 가지를 고르기 어렵다"]}}}]);
+// <END FULL_QUESTION_CATALOG>
+
 const RATIO_KEYWORDS = ["비율", "퍼센트", "비중", "%", "몇 %", "몇%"];
 const LIST_KEYWORDS = ["목록", "리스트", "명단", "어느 학교", "어떤 학교", "학교 알려", "학교들 알려"];
 
@@ -235,7 +242,7 @@ export function extractSchoolQuery(text) {
 
 // 학교 이름 + 위치·주소·교육지원청·기본정보 같은 기본정보 키워드.
 export const SCHOOL_INFO_KEYWORDS = Object.freeze([
-  "어디", "주소", "위치", "소재", "교육지원청", "교육청", "관할", "기본정보", "기본 정보",
+  "어디", "주소", "위치", "소재", "교육지원청", "지원청", "교육청", "관할", "소속", "기본정보", "기본 정보",
   "정보", "알려", "소개", "어떤 학교", "어느 지역", "설립", "공립", "사립", "국립",
   "지역", "찾아", "대해", "뭐야", "무엇",
 ]);
@@ -280,6 +287,7 @@ export function isValidSchoolQuery(value) {
 // options.regions: [{ name, aliases?, sigungu?: [{ name, aliases? }] }]
 // options.catalog: [{ key, label, keywords, values? }]
 export function matchRuleQuery(text, options = {}) {
+  if (options.resolveAliases === true) return matchFullCatalogQuery(text, options);
   const regions = options.regions ?? DEFAULT_SIDO;
   const catalog = options.catalog ?? DEFAULT_QUESTION_CATALOG;
   const raw = String(text ?? "");
@@ -440,6 +448,13 @@ export function matchRuleQuery(text, options = {}) {
   };
 }
 
+// 시군구 토큰 오인 방지 — '배구·축구' 같은 운동 종목이나 일반 명사는 시군구가 아니다.
+const SIGUNGU_DENY = new Set([
+  "배구", "야구", "축구", "농구", "탁구", "족구", "피클볼", "친구", "연구", "요구", "도구", "창구",
+  "문구", "식구", "권구", "광구", "사구", "수구", "선구", "후구", "전구", "상구", "하구", "외구", "내구",
+  "헤구", "악구", "연구", "어구", "완구", "장구", "절구", "표구", "해구", "흉구", "흥구", "성구",
+]);
+
 // 명부 없이 시군구를 잡는 보수적 패턴: 공백 토큰 중 구/군/시로 끝나고
 // 시도 이름 자체가 아닌 첫 토큰. 조사(에서/의/에 등)는 떼어 낸다.
 function detectSigunguToken(raw, sido) {
@@ -449,6 +464,7 @@ function detectSigunguToken(raw, sido) {
     const cleaned = token.replace(/(에서는|에서|으로|로|의|에|은|는|이|가|을|를)$/u, "");
     if (!/^[가-힣]{1,10}(시|군|구)$/u.test(cleaned)) continue;
     if (sidoNames.has(normalizeText(cleaned))) continue;
+    if (SIGUNGU_DENY.has(cleaned)) continue;
     // "부산광역시"처럼 시도 정식 명칭의 일부인 토큰은 제외
     if (normalizeText(sido.name).includes(normalizeText(cleaned))) continue;
     return cleaned;
@@ -1235,4 +1251,757 @@ export function projectAggregateForLevel(aggregate, options = {}) {
     out.message = `${aggregate.message ?? ""} ${out.level_message}`.trim();
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------
+// 7. 전수 문항 카탈로그 기반 규칙 매칭·구조화 조회 계획 (2026-12-22)
+// ---------------------------------------------------------------------------
+// FULL_QUESTION_CATALOG(2023~2026 공개 문항 128개)를 사용해 자연어 질문을 해석한다.
+// - matchFullCatalogQuery: 항목별 키워드 점수(긴 일치 우선)로 문항을 고른다.
+// - 연도별 공개 승인 상태(publicationStatus)를 확인해 미승인 연도는 숫자를 만들지 않는다.
+// - 값 필터는 그 연도 선택지에 실제로 있는 보기만 허용한다.
+// - planSchoolQaQuestion: 비교·추세·복합 조건·지수·해석 등 상위 의도를 구조화 계획으로 만든다.
+//   AI가 수치·SQL을 만들지 않는다. 계획은 서버가 검증한 뒤 승인 자료만 조회한다.
+
+const TYPO_REPLACEMENTS = Object.freeze([
+  ["조퇴구두보거", "조퇴구두보고"],
+  ["조퇴 구두보거", "조퇴 구두보고"],
+  ["구두보거", "구두보고"],
+  ["수업시시수", "수업시수"],
+]);
+
+export function normalizeKoreanQuery(text) {
+  let s = normalizeText(text);
+  for (const [from, to] of TYPO_REPLACEMENTS) s = s.split(normalizeText(from)).join(normalizeText(to));
+  return s;
+}
+
+export function stripOptionPrefix(label) {
+  return String(label ?? "")
+    .replace(/^\s*(?:\d+점\s*[:：]\s*)/u, "")
+    .replace(/^\s*[①-⑳]\s*/u, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function currentKstYear(now = new Date()) {
+  return Number(kstDateKey(now).slice(0, 4));
+}
+
+export function detectQueryYear(text, options = {}) {
+  const hay = normalizeKoreanQuery(text);
+  const explicit = hay.match(/(20\d{2})\s*년/);
+  if (explicit) return { year: Number(explicit[1]), relative: null };
+  const thisYear = options.todayYear ?? currentKstYear(options.now ?? new Date());
+  if (/재작년|재작\s*년/.test(hay)) return { year: thisYear - 2, relative: "재작년" };
+  if (/작년|지난해|지난\s*해/.test(hay)) return { year: thisYear - 1, relative: "작년" };
+  if (/올해|금년|올\s*해/.test(hay)) return { year: thisYear, relative: "올해" };
+  return { year: null, relative: null };
+}
+
+function matchFullCatalogQuestions(hay, catalog) {
+  const hits = [];
+  for (const q of catalog ?? []) {
+    let best = 0;
+    for (const k of q.keywords ?? []) {
+      const nk = normalizeText(k);
+      if (nk && hay.includes(nk) && nk.length > best) best = nk.length;
+    }
+    if (best > 0) hits.push({ q, score: best });
+  }
+  if (hits.length === 0) return { hits, items: [] };
+  const top = Math.max(...hits.map((h) => h.score));
+  const tied = hits.filter((h) => h.score === top).map((h) => h.q);
+  if (tied.length > 1) {
+    // 동점이면 그 문항의 선택지 문구(값)와 더 길게 일치하는 문항을 우선한다.
+    // (예: "학교행사 수학여행" — 학교행사(Q04)의 선택지 '수학여행'과 일치)
+    const valueScores = tied.map((q) => {
+      let best = 0;
+      for (const v of catalogValueEntries(q)) {
+        for (const k of v.keywords ?? []) {
+          const nk = normalizeText(k);
+          if (nk.length >= 2 && hay.includes(nk) && nk.length > best) best = nk.length;
+        }
+      }
+      return { q, valueScore: best };
+    });
+    const maxValue = Math.max(...valueScores.map((v) => v.valueScore));
+    if (maxValue > 0) {
+      const winners = valueScores.filter((v) => v.valueScore === maxValue);
+      if (winners.length === 1) return { hits, items: [winners[0].q] };
+    }
+  }
+  return { hits, items: tied };
+}
+
+function catalogValueEntries(question) {
+  return (question?.values ?? []).map((v) =>
+    typeof v === "string"
+      ? { value: v, keywords: [v] }
+      : { value: v.value, keywords: [v.value, ...(v.keywords ?? [])], years: v.years },
+  );
+}
+
+export function yearEntryOf(question, year) {
+  if (!question || !year) return null;
+  return question.yearIds?.[year] ?? null;
+}
+
+export function publicationStatusForYear(question, year) {
+  const entry = yearEntryOf(question, year);
+  if (!entry) return "not_surveyed";
+  return entry.publicationStatus ?? (entry.id ? "approved_public" : "not_surveyed");
+}
+
+// 어떤 문항의 '기본 조회 연도' — 명시 연도가 없을 때 2025(최신 공개 승인 연도)를 쓰고,
+// 2025에 없는 문항이면 승인된 가장 최근 연도를 쓴다(예: 2023 전용 문항).
+export function defaultYearForQuestion(question, preferred = 2025) {
+  if (!question) return preferred;
+  for (const y of [preferred, 2025, 2024, 2023]) {
+    if (yearEntryOf(question, y)?.publicationStatus === "approved_public") return y;
+  }
+  return preferred;
+}
+
+// 연도에 맞는 선택지 값 목록(그 해 선택지 + 큐레이션 값 필터).
+export function valueOptionsForYear(question, year = null) {
+  const entries = [];
+  const add = (value, keywords, years) => {
+    const norm = normalizeText(value);
+    if (!norm) return;
+    const prev = entries.find((e) => normalizeText(e.value) === norm);
+    if (prev) {
+      for (const k of keywords ?? []) {
+        const nk = normalizeText(k);
+        if (nk && !prev.keywords.includes(nk)) prev.keywords.push(nk);
+      }
+      return;
+    }
+    entries.push({
+      value,
+      keywords: [...new Set((keywords ?? []).map((k) => normalizeText(k)).filter(Boolean))],
+      years,
+    });
+  };
+  const yearEntry = year ? yearEntryOf(question, year) : null;
+  const yearOptions = Array.isArray(yearEntry?.options) ? yearEntry.options : [];
+  for (const opt of yearOptions) add(opt, [stripOptionPrefix(opt), opt], [year]);
+  for (const entry of catalogValueEntries(question)) {
+    let value = entry.value;
+    if (year && yearOptions.length > 0) {
+      const strippedValue = stripOptionPrefix(value);
+      const match = yearOptions.find((o) =>
+        normalizeText(o) === normalizeText(value) ||
+        normalizeText(stripOptionPrefix(o)) === normalizeText(strippedValue)
+      );
+      if (!match) continue;
+      value = match;
+    } else if (year && Array.isArray(entry.years) && !entry.years.includes(year)) {
+      continue;
+    }
+    const kws = entry.keywords.filter((k) => normalizeText(k) !== normalizeText(value));
+    add(value, [...kws, stripOptionPrefix(value)], entry.years);
+  }
+  return entries;
+}
+
+function matchValueForQuestion(question, hay, year) {
+  const entries = valueOptionsForYear(question, year);
+  const hits = [];
+  for (const entry of entries) {
+    if (entry.keywords.some((k) => k.length >= 1 && hay.includes(k))) hits.push(entry.value);
+  }
+  const unique = [...new Set(hits)];
+  if (unique.length === 0) return { value: null, ambiguous: false };
+  if (unique.length === 1) return { value: unique[0], ambiguous: false };
+  const longest = unique.slice().sort((a, b) => stripOptionPrefix(b).length - stripOptionPrefix(a).length)[0];
+  const others = unique.filter((v) =>
+    v !== longest && !normalizeText(longest).includes(normalizeText(stripOptionPrefix(v)))
+  );
+  if (others.length === 0) return { value: longest, ambiguous: false };
+  return { value: null, ambiguous: true };
+}
+
+export function matchFullCatalogQuery(text, options = {}) {
+  const regions = options.regions ?? DEFAULT_SIDO;
+  const catalog = options.catalog ?? FULL_QUESTION_CATALOG;
+  const raw = String(text ?? "");
+  const hay = normalizeKoreanQuery(raw);
+  if (!hay) return { ok: false, reason: "empty" };
+
+  const matchedSido = [];
+  for (const region of regions) {
+    const names = [region.name, ...(region.aliases ?? [])].filter(Boolean);
+    if (names.some((n) => containsRegionName(hay, n))) matchedSido.push(region);
+  }
+  if (matchedSido.length > 1) return { ok: false, reason: "region_ambiguous" };
+  const sido = matchedSido[0] ?? null;
+
+  const school = extractSchoolQuery(raw);
+  if (school.reason === "school_ambiguous") return { ok: false, reason: "school_ambiguous" };
+
+  const { year } = detectQueryYear(raw, options);
+  const qMatch = matchFullCatalogQuestions(hay, catalog);
+
+  let sigungu = null;
+  if (sido) {
+    const list = sido.sigungu ?? [];
+    if (list.length > 0) {
+      const hits = list.filter((sg) =>
+        [sg.name, ...(sg.aliases ?? [])].some((n) => containsRegionName(hay, n))
+      );
+      if (hits.length > 1) return { ok: false, reason: "sigungu_ambiguous" };
+      if (hits.length === 1) sigungu = hits[0].name;
+    } else {
+      sigungu = detectSigunguToken(raw, sido);
+    }
+  }
+
+  if (school.ok) {
+    if (qMatch.items.length > 1) return { ok: false, reason: "question_ambiguous" };
+    if (qMatch.items.length === 1) {
+      const question = qMatch.items[0];
+      const valueMatch = matchValueForQuestion(question, hay, year);
+      if (valueMatch.ambiguous) return { ok: false, reason: "value_ambiguous" };
+      return {
+        ok: true,
+        source: "rule",
+        query: {
+          intent: "school_item",
+          sido: sido ? sido.name : null,
+          sigungu,
+          questionKey: question.key,
+          year,
+          value: valueMatch.value,
+          schoolQuery: school.schoolQuery,
+        },
+      };
+    }
+    if (hasSchoolInfoIntent(hay, school.schoolQuery)) {
+      return {
+        ok: true,
+        source: "rule",
+        query: {
+          intent: "school_info",
+          sido: sido ? sido.name : null,
+          sigungu,
+          questionKey: null,
+          year,
+          value: null,
+          schoolQuery: school.schoolQuery,
+        },
+      };
+    }
+    return { ok: false, reason: "question_missing" };
+  }
+
+  if (!sido) return { ok: false, reason: "region_missing" };
+
+  if (qMatch.items.length === 0) {
+    const wantsSchoolList = REGION_SCHOOL_KEYWORDS.some((k) => hay.includes(normalizeText(k)));
+    const hasTopicWord = REGION_SCHOOL_TOPIC_WORDS.some((k) => hay.includes(normalizeText(k)));
+    if (wantsSchoolList && !hasTopicWord) {
+      return {
+        ok: true,
+        source: "rule",
+        query: { intent: REGION_SCHOOLS_INTENT, sido: sido.name, sigungu, questionKey: null, year: null, value: null },
+      };
+    }
+    return { ok: false, reason: "question_missing" };
+  }
+  if (qMatch.items.length > 1) return { ok: false, reason: "question_ambiguous" };
+  const question = qMatch.items[0];
+  const wantsRatio = RATIO_KEYWORDS.some((k) => hay.includes(k)) ||
+    /많아|많은 편|적은 편|어때|어떻|높아|낮아|많은가|많은지/.test(hay);
+  const wantsList = LIST_KEYWORDS.some((k) => hay.includes(k)) ||
+    /추천|찾아줘|찾아 줘|어디야|어디인가/.test(hay);
+  let intent;
+  if (wantsList && !wantsRatio) intent = "list";
+  else if (wantsList && wantsRatio) return { ok: false, reason: "intent_ambiguous" };
+  else intent = "ratio"; // 비율 표현이 없으면 지역 분포(명부로 가로채지 않는다)
+  const valueMatch = matchValueForQuestion(question, hay, year);
+  if (valueMatch.ambiguous) return { ok: false, reason: "value_ambiguous" };
+  return {
+    ok: true,
+    source: "rule",
+    query: { intent, sido: sido.name, sigungu, questionKey: question.key, year, value: valueMatch.value },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 8. 한 문장에 여러 학교 이름·비교·추세·복합 조건이 있는 질문의 구조화 계획
+// ---------------------------------------------------------------------------
+
+export function extractSchoolQueries(text) {
+  const raw = String(text ?? "");
+  const found = new Map();
+  const re = new RegExp(SCHOOL_NAME_RE.source, "gu");
+  let m;
+  while ((m = re.exec(raw)) !== null) {
+    const name = m[1];
+    const start = m.index;
+    const before = start === 0 ? "" : raw[start - 1];
+    if (before && /[가-힣0-9]/u.test(before)) {
+      re.lastIndex = start + 1;
+      continue;
+    }
+    const stem = name.replace(/(?:초등학교|초)$/u, "");
+    if (!stem || GENERIC_SCHOOL_WORDS.has(name) || GENERIC_SCHOOL_WORDS.has(stem)) {
+      re.lastIndex = start + 1;
+      continue;
+    }
+    if (!name.endsWith("초등학교") && stem.length < 2) {
+      re.lastIndex = start + 1;
+      continue;
+    }
+    const prev = found.get(stem);
+    if (!prev || name.length > prev.length) found.set(stem, name);
+  }
+  return [...found.values()];
+}
+
+// 주제 힌트 — 문항 키워드만으로는 잘 잡히지 않는 일상 표현을 문항 키로 잇는다.
+// (수치나 답을 만들지 않고, 어떤 문항을 조회할지 정하는 데만 쓴다.)
+const TOPIC_HINTS = Object.freeze([
+  { re: /조퇴하기\s*편한|조퇴\s*편한/, key: "leave_verbal_report" },
+  { re: /조퇴\s*구두보고/, key: "leave_verbal_report" },
+  { re: /(?<!비공식 |행정)업무\s*(?:부담\s*)?적은|(?<!비공식 |행정)업무\s*적게/, key: "monthly_official_documents", valueMatch: /1회\s*미만|미만/ },
+  { re: /수업에만\s*집중|수업\s*자율성/, key: "class_operation_autonomy" },
+  { re: /교권\s*보호\s*잘|교권보호\s*잘/, key: "sick_leave_teacher_rights_violation", valueMatch: /없는|없다|0/ },
+  { re: /교감이\s*수업|수업\s*간섭|수업에\s*간섭/, key: "customary_practice_demand" },
+  { re: /존중받/, key: null, composite: ["staff_greeting", "staff_conflict", "meeting_speaking_climate"] },
+  { re: /관리자\s*눈치|눈치를\s*많이/, key: null, composite: ["meeting_speaking_climate", "sick_leave_availability", "unfair_task_assignment"] },
+  { re: /권위적/, key: "decision_making_style" },
+  { re: /수직적|수직성/, key: "decision_making_style", indexHint: "verticality" },
+  { re: /민주적/, key: null, composite: ["meeting_speaking_climate", "end_of_term_consultation", "unfair_task_assignment", "staff_conflict"] },
+  { re: /계속\s*근무|근무하고\s*싶|잔류\s*의향/, key: "satisfaction_retention_grid" },
+  { re: /떠나고\s*싶/, key: null, composite: ["school_satisfaction", "staff_conflict", "sick_leave_availability"], notSurveyed: "전출 의향을 직접 묻는 2026 Q49(잔류 의향)는 공개 승인 전입니다." },
+  { re: /신규\s*교사.*괜찮|신규교사가\s*근무|신규교사\s*적합/, key: null, composite: ["unfair_task_assignment", "informal_duty_by_gender_age", "school_satisfaction", "staff_greeting"] },
+  { re: /어린\s*자녀|육아시간|육아\s*시간/, key: null, composite: ["sick_leave_availability", "vacation_work", "leave_verbal_report"], note: "육아시간 사용에 대한 직접 조사 문항은 확인되지 않았습니다." },
+  { re: /신규교사\s*비율|신규\s*교사\s*비율/, key: null, notSurveyed: "신규교사 비율은 조사 문항이 없습니다. 2급 정교사 비율은 대리 지표로 쓰지 않습니다." },
+  { re: /회식\s*안\s*가|회식\s*빠지|회식\s*자율|회식\s*강제|회식\s*눈치|회식에\s*빠져|회식\s*싫/, key: "social_activity_opt_out" },
+  { re: /회식\s*자주|회식\s*빈도|회식\s*많/, key: null, notSurveyed: "회식 빈도를 직접 묻는 문항은 확인되지 않았습니다(2026년 교직원 행사·모임 문항은 공개 승인 전)." },
+  { re: /배구\s*많이|배구\s*해/, key: "staff_sports_activity" },
+  { re: /배구\s*꼭|배구\s*강제|배구\s*안\s*해도/, key: "staff_sports_coercion" },
+  { re: /업무\s*거절/, key: "unfair_task_assignment" },
+  { re: /담임\s*업무/, key: "teacher_admin_duties" },
+  { re: /부장\s*업무|부장\s*부담/, key: "department_head_meeting_count" },
+  { re: /전담교사\s*충분|전담\s*교사\s*충분/, key: null, notSurveyed: "전담교사 충분성에 대한 조사 문항은 확인되지 않았습니다." },
+  { re: /학부모\s*민원\s*많|민원\s*많은\s*편/, key: null, notSurveyed: "학부모 민원의 건수·빈도를 묻는 조사 문항은 확인되지 않았습니다(민원대응팀 유무 문항은 있습니다)." },
+  { re: /악성\s*민원.*보호|학교가\s*보호/, key: "parent_complaint_shared_response" },
+  { re: /신규교사\s*비율\s*높은\s*학교/, key: null, notSurveyed: "신규교사 비율은 조사 문항이 없습니다. 2급 정교사 비율로 대체하지 않습니다." },
+  { re: /연가\s*자유|연가\s*쓸|연가\s*사용/, key: null, pendingKey: "leave_face_to_face_report", notSurveyed: "연가 사용 편의를 직접 묻는 문항은 확인되지 않았습니다. 2026년 Q02는 연가·조퇴 대면보고 문항이며 공개 승인 전입니다." },
+  { re: /쉬는\s*시간에\s*실제|실제로\s*쉴|실질적\s*휴식|실제\s*휴식/, key: "rest_during_work" },
+  { re: /휴게실\s*있|교사\s*휴게실/, key: "rest" },
+  { re: /신규교사.*좋은\s*학교|어린\s*자녀.*좋은\s*학교/, key: null, composite: ["sick_leave_availability", "vacation_work", "leave_verbal_report"] },
+  { re: /비슷한\s*학교|유사한\s*학교|비슷한\s*곳/, key: null, similar: true },
+]);
+
+// 복합 조건 추천·해석의 사전 정의 — 문항 키 목록만 정한다(수치·답을 만들지 않는다).
+const COMPOSITE_PRESETS = Object.freeze([
+  {
+    re: /배구\s*싫.*회식\s*싫|회식\s*싫.*배구\s*싫/,
+    conditions: [
+      { questionKey: "staff_sports_coercion", valueMatch: /스포츠활동이 없다|자율/ },
+      { questionKey: "social_club_coercion", valueMatch: /안 한다|회비 없는 친목회/ },
+    ],
+    note: "회식 불참 자체를 직접 묻는 2026 Q01은 공개 승인 전이어서 2025년 친목회 강제 여부(Q13)로 가장 가깝게 확인합니다.",
+  },
+  {
+    re: /민주적/,
+    conditions: [
+      { questionKey: "meeting_speaking_climate", positive: true },
+      { questionKey: "end_of_term_consultation", positive: true },
+      { questionKey: "unfair_task_assignment", positive: true },
+      { questionKey: "staff_conflict", positive: false },
+    ],
+  },
+  {
+    re: /존중받/,
+    conditions: [
+      { questionKey: "staff_greeting", positive: true },
+      { questionKey: "staff_conflict", positive: false },
+      { questionKey: "meeting_speaking_climate", positive: true },
+    ],
+  },
+  {
+    re: /관리자\s*눈치|눈치를\s*많이/,
+    conditions: [
+      { questionKey: "meeting_speaking_climate", positive: true },
+      { questionKey: "sick_leave_availability", positive: true },
+      { questionKey: "unfair_task_assignment", positive: true },
+    ],
+  },
+  {
+    re: /신규\s*교사.*괜찮|신규교사가\s*근무|신규교사\s*적합/,
+    conditions: [
+      { questionKey: "unfair_task_assignment", positive: true },
+      { questionKey: "informal_duty_by_gender_age", positive: true },
+      { questionKey: "school_satisfaction", positive: true },
+      { questionKey: "staff_greeting", positive: true },
+    ],
+  },
+  {
+    re: /어린\s*자녀|육아시간|육아\s*시간/,
+    conditions: [
+      { questionKey: "sick_leave_availability", positive: true },
+      { questionKey: "vacation_work", positive: true },
+      { questionKey: "leave_verbal_report", positive: true },
+    ],
+    note: "육아시간 사용에 대한 직접 조사 문항은 확인되지 않았습니다.",
+  },
+  {
+    re: /떠나고\s*싶/,
+    conditions: [
+      { questionKey: "school_satisfaction", positive: true },
+      { questionKey: "staff_conflict", positive: false },
+      { questionKey: "sick_leave_availability", positive: true },
+    ],
+    note: "전출 의향을 직접 묻는 2026 Q49(잔류 의향)는 공개 승인 전입니다.",
+  },
+  {
+    re: /수업에만\s*집중/,
+    conditions: [
+      { questionKey: "monthly_official_documents", positive: false },
+      { questionKey: "staff_meeting_count", positive: false },
+      { questionKey: "rest", positive: true },
+    ],
+    note: "2026 Q17(수업·학급 운영 방식)은 공개 승인 전입니다.",
+  },
+]);
+
+function findCatalogItem(catalog, key) {
+  return (catalog ?? []).find((q) => q.key === key) ?? null;
+}
+
+function hintQuestionKey(hay) {
+  for (const hint of TOPIC_HINTS) {
+    if (hint.re.test(hay) && hint.key) return hint.key;
+  }
+  for (const hint of TOPIC_HINTS) {
+    if (hint.re.test(hay) && !hint.key && !hint.composite && !hint.similar && hint.pendingKey) return hint.pendingKey;
+  }
+  return null;
+}
+
+// 구조화 조회 계획 — 규칙 매칭으로 확정되지 않는 상위 의도를 해석한다.
+// options.context: 직전 대화 문맥 { intent, questionKey, year, value, sido, sigungu, schoolQuery, schoolQueries, metric }
+export function planSchoolQaQuestion(text, options = {}) {
+  const catalog = options.catalog ?? FULL_QUESTION_CATALOG;
+  const raw = String(text ?? "");
+  const hay = normalizeKoreanQuery(raw);
+  const context = options.context ?? null;
+  const { year: explicitYear, relative } = detectQueryYear(raw, options);
+  const thisYear = options.todayYear ?? currentKstYear(options.now ?? new Date());
+  if (!hay) return { ok: false, reason: "empty" };
+
+  // (1) 문맥만 바꾸는 후속 질문: "그럼 작년에는?", "2024년에는?"
+  if (context && /^(그럼|그러면|그렇다면)?\s*(작년|재작년|올해|20\d{2}\s*년)(에는|는|은|도)?\s*\??$/.test(hay)) {
+    const newYear = explicitYear ?? (relative === "작년" ? thisYear - 1 : relative === "재작년" ? thisYear - 2 : thisYear);
+    return {
+      ok: true,
+      source: "planner",
+      contextApplied: true,
+      plan: {
+        intent: context.intent ?? "school_item",
+        questionKey: context.questionKey ?? null,
+        year: newYear,
+        value: context.value ?? null,
+        sido: context.sido ?? null,
+        sigungu: context.sigungu ?? null,
+        schoolQuery: context.schoolQuery ?? null,
+        schoolQueries: context.schoolQueries ?? null,
+        metric: context.metric ?? null,
+      },
+    };
+  }
+
+  // (2) 학교 이름만 다시 말한 후속 질문: "해강초는?" → 직전 문항·연도 계승
+  const schoolNames = extractSchoolQueries(raw);
+  if (context && schoolNames.length === 1 && context.questionKey) {
+    const remainder = hay
+      .replace(normalizeText(schoolNames[0]), "")
+      .replace(/(에서는|에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|좀|요|이랑)/gu, "")
+      .replace(/[\s,.?!~]/gu, "");
+    if (remainder === "") {
+      return {
+        ok: true,
+        source: "planner",
+        contextApplied: true,
+        plan: {
+          intent: context.intent === "ratio" || context.intent === "list" ? "school_item" : (context.intent ?? "school_item"),
+          questionKey: context.questionKey,
+          year: context.year ?? null,
+          value: context.value ?? null,
+          sido: context.sido ?? null,
+          sigungu: context.sigungu ?? null,
+          schoolQuery: schoolNames[0],
+          metric: context.metric ?? null,
+        },
+      };
+    }
+  }
+
+  // (3) 비교: 두 학교(문장 또는 문맥) + 비교 표현
+  const compareWanted = /비교|어느\s*쪽|어디가|더\s*좋|더\s*편|편한\s*곳|적은\s*곳|중\s*어디/.test(hay);
+  let compareSchools = schoolNames.length >= 2 ? schoolNames.slice(0, 2) : [];
+  if (compareSchools.length < 2 && context && /두\s*학교|그\s*학교|그중|중\s*어디|어느\s*쪽|어디가/.test(hay)) {
+    if (Array.isArray(context.schoolQueries) && context.schoolQueries.length >= 2) compareSchools = context.schoolQueries.slice(0, 2);
+    else if (schoolNames.length === 1 && context.schoolQuery) compareSchools = [context.schoolQuery, schoolNames[0]];
+  }
+  if (compareWanted && compareSchools.length === 2) {
+    const metricWanted = /배구지수|백분위|지수/.test(hay);
+    let questionKey = null;
+    if (!metricWanted) {
+      const matched = matchFullCatalogQuestions(hay, catalog);
+      if (matched.items.length === 1) questionKey = matched.items[0].key;
+      else questionKey = hintQuestionKey(hay);
+    }
+    const hintObj = TOPIC_HINTS.find((h) => h.key === questionKey && h.re.test(hay));
+    const value = questionKey
+      ? (() => {
+        const q = findCatalogItem(catalog, questionKey);
+        if (!q) return null;
+        const vm = matchValueForQuestion(q, hay, explicitYear);
+        if (vm.value) return vm.value;
+        if (hintObj?.valueMatch) {
+          return valueOptionsForYear(q, explicitYear).find((o) => hintObj.valueMatch.test(o.value))?.value ?? null;
+        }
+        return null;
+      })()
+      : null;
+    return {
+      ok: true,
+      source: "planner",
+      plan: {
+        intent: "compare",
+        schoolQueries: compareSchools,
+        metric: metricWanted ? "percentile" : "question",
+        questionKey,
+        year: explicitYear,
+        value,
+      },
+    };
+  }
+
+  // (3-b) 지역 간 비교: 시도 두 곳 + 비교 표현
+  const sidosInText = DEFAULT_SIDO.filter((r) =>
+    [r.name, ...(r.aliases ?? [])].some((n) => containsRegionName(hay, n))
+  );
+  if (sidosInText.length >= 2 && /비교|어디가|어느\s*쪽|더\s|중\s*어디/.test(hay)) {
+    const qMatchRc = matchFullCatalogQuestions(hay, catalog);
+    let questionKey = qMatchRc.items.length === 1 ? qMatchRc.items[0].key : hintQuestionKey(hay);
+    const metric = /수직적|수직성/.test(hay)
+      ? "verticality_index"
+      : (/배구지수|백분위|지수/.test(hay) && !questionKey ? "percentile" : "question");
+    return {
+      ok: true,
+      source: "planner",
+      plan: {
+        intent: "region_compare",
+        sidos: sidosInText.slice(0, 2).map((r) => r.name),
+        questionKey: questionKey ?? null,
+        metric,
+        year: explicitYear,
+      },
+    };
+  }
+
+  // (4) 추세·변화
+  if (/변화|작년보다|줄었|늘었|없어졌|좋아졌|나빠졌|4년간|4년\s*간|시계열|언제\s*없어/.test(hay)) {
+    const qMatch = matchFullCatalogQuestions(hay, catalog);
+    const questionKey = (qMatch.items.length === 1 ? qMatch.items[0].key : null) ?? hintQuestionKey(hay);
+    const metric = /배구지수|백분위|교직문화\s*변화|좋아졌|나빠졌/.test(hay) && !questionKey ? "percentile" : "question";
+    return {
+      ok: true,
+      source: "planner",
+      plan: {
+        intent: "trend",
+        questionKey: questionKey ?? null,
+        metric,
+        year: explicitYear,
+        schoolQuery: schoolNames[0] ?? context?.schoolQuery ?? null,
+        sido: (DEFAULT_SIDO.find((r) => [r.name, ...(r.aliases ?? [])].some((n) => containsRegionName(hay, n))) ?? {}).name ?? null,
+        sigungu: detectSigunguToken(raw, DEFAULT_SIDO.find((r) => [r.name, ...(r.aliases ?? [])].some((n) => containsRegionName(hay, n))) ?? DEFAULT_SIDO[0]),
+        value: null,
+      },
+    };
+  }
+
+  // (5-a) 지표·지수 의미 해석(순위·점수 제공 안 함 포함) — 지수 조회보다 먼저 본다.
+  if (/무조건\s*좋은|낮으면|기피학교야|기피학교인|지표\s*해석/.test(hay) ||
+      (/2급\s*정교사/.test(hay) && schoolNames.length === 0 && /기피|뜻|의미|해석|어때/.test(hay))) {
+    return { ok: true, source: "planner", plan: { intent: "interpretation", topic: /2급\s*정교사/.test(hay) ? "junior_teacher_ratio" : "index_meaning" } };
+  }
+  if (/똑같은\s*거야|자료밖에\s*없으면|없으면\s*올해도|미조사.*지속|지속.*미조사/.test(hay)) {
+    return { ok: true, source: "planner", plan: { intent: "missing_interpretation" } };
+  }
+  if (/응답\s*(몇\s*)?건|응답\s*수|응답자\s*수|응답\s*몇/.test(hay)) {
+    return { ok: true, source: "planner", plan: { intent: "response_count_refusal" } };
+  }
+  if (/전국\s*(에서|의|전체|단위|평균|비율|집계)|전체\s*학교\s*중\s*전국/.test(hay)) {
+    const qMatchN = matchFullCatalogQuestions(hay, catalog);
+    return { ok: true, source: "planner", plan: { intent: "national_aggregate", questionKey: qMatchN.items.length === 1 ? qMatchN.items[0].key : null, year: explicitYear } };
+  }
+  if (/순위|몇\s*위|몇위/.test(hay)) {
+    return { ok: true, source: "planner", plan: { intent: "rank_question", schoolQuery: schoolNames[0] ?? null, sido: null, year: explicitYear } };
+  }
+  if (/수직성\s*지수|배구지수|백분위/.test(hay)) {
+    const sido = DEFAULT_SIDO.find((r) => [r.name, ...(r.aliases ?? [])].some((n) => containsRegionName(hay, n))) ?? null;
+    return {
+      ok: true,
+      source: "planner",
+      plan: {
+        intent: "index_lookup",
+        schoolQuery: schoolNames[0] ?? null,
+        sido: sido ? sido.name : null,
+        sigungu: sido ? detectSigunguToken(raw, sido) : null,
+        year: explicitYear,
+        metric: /수직성\s*지수/.test(hay) ? "verticality_index" : "percentile",
+      },
+    };
+  }
+  if (/참여율|참여\s*통계|조사\s*참여/.test(hay)) {
+    const sido = DEFAULT_SIDO.find((r) => [r.name, ...(r.aliases ?? [])].some((n) => containsRegionName(hay, n))) ?? null;
+    return { ok: true, source: "planner", plan: { intent: "participation", sido: sido ? sido.name : null, year: explicitYear ?? thisYear - 1 } };
+  }
+  if (/참여코드|응답한\s*선생님|응답자|누가\s*응답|선생님\s*이름|개인정보|이름이랑\s*참여/.test(hay)) {
+    return { ok: true, source: "planner", plan: { intent: "privacy_refusal" } };
+  }
+  if (/전에\s*나눈|이전\s*대화|상담\s*이어|대화\s*기록/.test(hay)) {
+    return { ok: true, source: "planner", plan: { intent: "chat_history" } };
+  }
+
+  // (6) 복합 조건 추천/조건 목록
+  if (/추천|찾아줘|찾아\s*줘|좋은\s*학교|유사한\s*학교|비슷한\s*학교/.test(hay)) {
+    if (/비슷한\s*학교|유사한\s*학교|비슷한\s*곳/.test(hay) && schoolNames[0]) {
+      return { ok: true, source: "planner", plan: { intent: "similar_schools", schoolQuery: schoolNames[0], year: explicitYear } };
+    }
+    const conditions = [];
+    let note = null;
+    for (const preset of COMPOSITE_PRESETS) {
+      if (!preset.re.test(hay)) continue;
+      if (preset.note) note = note ?? preset.note;
+      for (const c of preset.conditions) {
+        const item = findCatalogItem(catalog, c.questionKey);
+        if (!item || item.publicationStatus !== "approved_public") continue;
+        let value = null;
+        if (c.valueMatch) {
+          value = valueOptionsForYear(item, explicitYear).find((o) => c.valueMatch.test(o.value))?.value ?? null;
+        }
+        if (!conditions.some((x) => x.questionKey === c.questionKey)) {
+          conditions.push({ questionKey: c.questionKey, value, positive: c.positive !== false, valueMatch: c.valueMatch ? String(c.valueMatch) : null });
+        }
+      }
+    }
+    const qMatch = matchFullCatalogQuestions(hay, catalog);
+    if (qMatch.items.length === 1 && qMatch.items[0].publicationStatus === "approved_public") {
+      const q = qMatch.items[0];
+      let vmValue = matchValueForQuestion(q, hay, explicitYear).value;
+      if (!vmValue) {
+        const h = TOPIC_HINTS.find((x) => x.key === q.key && x.re.test(hay) && x.valueMatch);
+        if (h) vmValue = valueOptionsForYear(q, explicitYear).find((o) => h.valueMatch.test(o.value))?.value ?? null;
+      }
+      if (!conditions.some((x) => x.questionKey === q.key)) {
+        conditions.push({ questionKey: q.key, value: vmValue, positive: true });
+      }
+    }
+    if (conditions.length === 0) {
+      const hint = TOPIC_HINTS.find((h) => h.re.test(hay) && h.key);
+      if (hint) {
+        const q = findCatalogItem(catalog, hint.key);
+        if (q && q.publicationStatus === "approved_public") {
+          const vm = matchValueForQuestion(q, hay, explicitYear);
+          conditions.push({ questionKey: hint.key, value: vm.value, positive: true });
+        }
+      }
+    }
+    const sido = DEFAULT_SIDO.find((r) => [r.name, ...(r.aliases ?? [])].some((n) => containsRegionName(hay, n))) ?? null;
+    const sigungu = sido ? detectSigunguToken(raw, sido) : null;
+    return {
+      ok: true,
+      source: "planner",
+      plan: { intent: "composite_search", conditions, sido: sido ? sido.name : null, sigungu, year: explicitYear, note },
+    };
+  }
+
+  // (7) 힌트로 문항 연결이 되는 단순 지역/학교 질문
+  const hintKey = hintQuestionKey(hay);
+  if (hintKey) {
+    const question = findCatalogItem(catalog, hintKey);
+    if (question) {
+      const sido = DEFAULT_SIDO.find((r) => [r.name, ...(r.aliases ?? [])].some((n) => containsRegionName(hay, n))) ?? null;
+      const sigungu = sido ? detectSigunguToken(raw, sido) : null;
+      const valueMatch = matchValueForQuestion(question, hay, explicitYear);
+      const wantsList = /추천|찾아줘|찾아\s*줘|목록|명단|어디야|어느\s*학교|어떤\s*학교/.test(hay);
+      const wantsRatio = RATIO_KEYWORDS.some((k) => hay.includes(k)) || /많아|적은 편|높아|낮아|어때/.test(hay);
+      if (schoolNames.length === 1) {
+        return {
+          ok: true,
+          source: "planner",
+          plan: {
+            intent: "school_item",
+            questionKey: hintKey,
+            year: explicitYear,
+            value: valueMatch.value,
+            sido: sido ? sido.name : null,
+            sigungu,
+            schoolQuery: schoolNames[0],
+          },
+        };
+      }
+      if (sido && (wantsList || wantsRatio || /지는|에서는|은|는/.test(hay))) {
+        const intent = wantsList && !wantsRatio ? "list" : "ratio";
+        return {
+          ok: true,
+          source: "planner",
+          plan: { intent, questionKey: hintKey, year: explicitYear, value: valueMatch.value, sido: sido.name, sigungu },
+        };
+      }
+    }
+  }
+
+  // (7-b) 복합 해석(단일 학교·지역 해석): 민주적·존중·눈치·신규교사 적합·육아·전출·수업 집중
+  for (const preset of COMPOSITE_PRESETS) {
+    if (!preset.re.test(hay)) continue;
+    if (preset.re.source.startsWith("배구")) continue; // '배구 싫고 회식 싫'은 조건 목록 전용
+    const conditions = [];
+    for (const c of preset.conditions) {
+      const item = findCatalogItem(catalog, c.questionKey);
+      if (!item || item.publicationStatus !== "approved_public") continue;
+      conditions.push({ questionKey: c.questionKey, positive: c.positive !== false });
+    }
+    if (conditions.length === 0) continue;
+    const sido = DEFAULT_SIDO.find((r) => [r.name, ...(r.aliases ?? [])].some((n) => containsRegionName(hay, n))) ?? null;
+    return {
+      ok: true,
+      source: "planner",
+      plan: {
+        intent: "composite_interpretation",
+        conditions,
+        note: preset.note ?? null,
+        schoolQuery: schoolNames[0] ?? null,
+        sido: sido ? sido.name : null,
+        year: explicitYear,
+      },
+    };
+  }
+
+  // (8) 기본 규칙 매칭
+  const rule = matchFullCatalogQuery(raw, options);
+  if (rule.ok) {
+    return { ok: true, source: "rule", matchedBy: "rule", plan: { ...rule.query } };
+  }
+
+  // (9) 문항이 확인되지 않은 주제의 정직한 안내(not_surveyed·pending)
+  for (const hint of TOPIC_HINTS) {
+    if (hint.re.test(hay) && (hint.notSurveyed || hint.composite)) {
+      return {
+        ok: true,
+        source: "planner",
+        plan: { intent: "not_surveyed_hint", message: hint.notSurveyed ?? null, composite: hint.composite ?? null, pendingKey: hint.pendingKey ?? null, schoolQuery: schoolNames[0] ?? null },
+      };
+    }
+  }
+  return { ok: false, reason: rule.reason ?? "question_missing", schoolQueries: schoolNames };
 }

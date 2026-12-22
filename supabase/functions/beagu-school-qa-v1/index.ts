@@ -31,6 +31,8 @@ import {
   catalogForLevel,
   DEFAULT_DAILY_LIMITS,
   DEFAULT_SIDO,
+  defaultYearForQuestion,
+  FULL_QUESTION_CATALOG,
   isValidSchoolQuery,
   limitExceededNotice,
   matchRuleQuery,
@@ -98,12 +100,22 @@ const ALLOWED_YEARS = [2023, 2024, 2025, 2026] as const;
  * 숫자를 만들지 않고 되묻기로 돌린다.
  * ------------------------------------------------------------------ */
 
+type CatalogYearItem = {
+  id: string;
+  label: string;
+  publicationStatus?: string;
+  source?: string | null;
+  aggregation?: string;
+  dataType?: string;
+  options?: string[];
+  rows?: string[];
+};
 type CatalogItem = {
   key: string;
   label: string;
   keywords: string[];
-  values: string[];
-  yearIds: Record<number, { id: string; label: string } | null>;
+  values: Array<string | { value: string; keywords?: string[]; years?: number[] }>;
+  yearIds: Record<number, CatalogYearItem | null>;
   // 승인된 확장 상세 문항만 2(Lv.2). 없으면 0(기본 문항).
   minLevel?: number;
 };
@@ -140,10 +152,10 @@ const QUESTION_CATALOG: CatalogItem[] = [
     keywords: ["휴식 시간", "휴게", "휴식", "점심시간"],
     values: [],
     yearIds: {
-      2023: { id: "Q11", label: "교사의 휴식공간" },
+      2023: { id: "Q11", label: "교사의 휴식공간", publicationStatus: "unpublished" },
       2024: { id: "Q11", label: "교사 휴식 공간" },
       2025: { id: "Q20", label: "교사 휴식여건" },
-      2026: { id: "Q38", label: "업무 중 잠시 휴식 가능 여부" },
+      2026: { id: "Q38", label: "업무 중 잠시 휴식 가능 여부", publicationStatus: "unpublished" },
     },
   },
   {
@@ -152,13 +164,21 @@ const QUESTION_CATALOG: CatalogItem[] = [
     keywords: ["수업시수", "수업 시수", "주당 수업", "시수"],
     values: [],
     yearIds: {
-      2023: { id: "Q14", label: "주당 수업시수" },
+      2023: { id: "Q14", label: "주당 수업시수", publicationStatus: "unpublished" },
       2024: { id: "Q14", label: "주간 수업시수" },
       2025: { id: "Q07", label: "담임교사 주당 평균 수업시수" },
-      2026: { id: "Q23", label: "담임 주당 정규 수업시수" },
+      2026: { id: "Q23", label: "담임 주당 정규 수업시수", publicationStatus: "unpublished" },
     },
   },
 ];
+
+// 2023~2026 전체 조사문항 카탈로그(core.FULL_QUESTION_CATALOG)를 기존 4개 키 뒤에 더한다.
+// 기존 리터럴 4항목은 그대로 두고, 공개 승인 집계가 확인된 나머지 문항(2023~2025 73문항)을 잇는다.
+// 2026년 항목은 publicationStatus:"unpublished"로 표시되어 숫자 없이 공개 승인 전 안내로 닫힌다.
+const QUESTION_CATALOG_EXTRA: CatalogItem[] = (FULL_QUESTION_CATALOG as CatalogItem[]).filter(
+  (item) => !QUESTION_CATALOG.some((base) => base.key === item.key),
+);
+QUESTION_CATALOG.push(...QUESTION_CATALOG_EXTRA);
 
 type QaQuery = {
   intent: "list" | "ratio";
@@ -785,7 +805,7 @@ function buildInterpretationPrompt(question: string, catalog: CatalogItem[] = QU
     "질문에 개별 초등학교 이름이 있을 때만 schoolQuery에 그 학교 이름을 그대로 적는다(예: \"해강초\"). 설문 문항을 물으면 intent는 school_item, 위치·주소·교육지원청 같은 기본정보를 물으면 school_info다. 이때 지역이 있으면 sido에 시도 정식명을, 없으면 null을 적는다.",
     "학교 이름이 없으면 school_item·school_info를 쓰지 마라. school_item·school_info에서는 schoolQuery를 비워 두지 마라.",
     "특정 지역의 초등학교 목록·개수·이름을 묻고(예: 「강원도의 학교들」, 「부산 연제구 초등학교 알려줘」) 설문 문항은 묻지 않으면 intent를 \"region_schools\"로 하고 sido에 시도 정식명(알 수 없으면 null), sigungu에 구·군·시(없으면 null)를 적는다. questionKey·year·value·schoolQuery는 null로 둔다.",
-    "설문 항목(토요근무·친목회·휴식·수업시수)이나 출근·근무·비율·통계를 함께 물으면 region_schools를 쓰지 말고 ratio 또는 list로 해석하라(예: 「작년에 부산 초등학교들은 토요일에 출근하는 편이었어?」 → ratio·saturday_work).",
+    "설문 항목(카탈로그의 모든 문항: 토요근무·친목회·휴식·수업시수·조퇴 구두보고 등)이나 출근·근무·비율·통계를 함께 물으면 region_schools를 쓰지 말고 ratio 또는 list로 해석하라(예: 「작년에 부산 초등학교들은 토요일에 출근하는 편이었어?」 → ratio·saturday_work).",
     "「배구지수 순위」「몇 위」「점수」처럼 배구지수가 제공하지 않는 평가·순위·점수를 물으면 지어내지 말고 빈 객체 {}만 출력하라.",
     `오늘은 ${todayKst}(한국시간)이다. 「작년」은 ${lastYear}년, 「재작년」은 ${lastYear - 1}년으로 적는다. 「올해」를 가리키거나 연도 언급이 없으면 year는 null로 둔다.`,
     "문항이나 지역을 특정할 수 없으면 빈 객체 {}만 출력하라. 되묻는 문장은 서버가 고정 문구로 낸다.",
@@ -1282,9 +1302,10 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
   // 2) 연도·문항 확정 — school_item은 그 연도에 문항이 있어야 숫자를 만든다.
   let year = query.year ?? DEFAULT_YEAR;
   let item: CatalogItem | undefined;
-  let yearItem: { id: string; label: string } | null = null;
+  let yearItem: CatalogYearItem | null = null;
   if (isItem) {
     item = QUESTION_CATALOG.find((c) => c.key === query.questionKey);
+    if (query.year === null && item) year = defaultYearForQuestion(item, DEFAULT_YEAR);
     if (item && (Number(item.minLevel) || 0) > userLevel) {
       logEvent("level_required");
       await recordQuestion({ ...logBase, year, outcome: "level_required" });
@@ -1299,14 +1320,23 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     }
     yearItem = item?.yearIds[year] ?? null;
     if (!item || !(ALLOWED_YEARS as readonly number[]).includes(year) || !yearItem) {
-      const availableYears = item ? ALLOWED_YEARS.filter((y) => item.yearIds[y]) : [];
+      const availableYears = item ? ALLOWED_YEARS.filter((y) => item.yearIds[y]?.publicationStatus === "approved_public") : [];
       await recordQuestion({ ...logBase, year, outcome: "clarify" });
       await refundIfCharged(input.caller, input.dailyLimit, input.charged, input.usageFields);
       return schoolClarify(
         input,
         availableYears.length > 0
-          ? `${year}년에는 「${item?.label}」 문항이 없습니다. ${availableYears.join("·")}년 중 하나로 다시 물어봐 주세요.`
+          ? `${year}년에는 「${item?.label}」 문항의 공개 승인 자료가 없습니다. ${availableYears.join("·")}년 중 하나로 다시 물어봐 주세요.`
           : "질문을 정확히 이해하지 못했습니다. 지역과 궁금한 항목을 나눠서 다시 적어 주세요.",
+      );
+    }
+    // 그 연도 문항이 있으나 공개 승인 전이면 숫자 없이 상태만 안내한다(예: 2026 문항, 2023 Q11~Q14).
+    if (yearItem.publicationStatus && yearItem.publicationStatus !== "approved_public") {
+      await recordQuestion({ ...logBase, year, outcome: "clarify" });
+      await refundIfCharged(input.caller, input.dailyLimit, input.charged, input.usageFields);
+      return schoolClarify(
+        input,
+        `${year}년 「${item?.label ?? ""}」 문항은 아직 공개 승인 전이라 답할 수 없습니다. 공개 승인된 연도만 안내합니다.`,
       );
     }
   }
@@ -2096,7 +2126,7 @@ async function runQaAction(req: Request, body: Record<string, unknown>): Promise
   const catalog = catalogForLevel(QUESTION_CATALOG, userLevel);
 
   // 4) 규칙 매칭 먼저(core) — 규칙 질의는 일일 한도를 차감하지 않는다.
-  const rule = matchRuleQuery(question, { catalog });
+  const rule = matchRuleQuery(question, { catalog, resolveAliases: true });
   const matchedBy: "rule" | "ai" = rule.ok ? "rule" : "ai";
   let query: QaAnyQuery;
   let charged = false;
@@ -2246,8 +2276,9 @@ async function runQaAction(req: Request, body: Record<string, unknown>): Promise
   }
 
   // 6) 연도·문항 확정. 해당 연도에 문항이 없으면 숫자를 만들지 않는다.
-  const year = query.year ?? DEFAULT_YEAR;
+  //    명시 연도가 없으면 2025(최신 공개 승인 연도), 2025에 없으면 승인된 가장 최근 연도를 쓴다.
   const item = QUESTION_CATALOG.find((c) => c.key === query.questionKey);
+  const year = query.year ?? defaultYearForQuestion(item, DEFAULT_YEAR);
   // 확인된 레벨보다 높은 문항은 숫자를 만들지 않고 레벨 잠금으로 닫는다(심층 방어).
   if (item && (Number(item.minLevel) || 0) > userLevel) {
     logEvent("level_required");
@@ -2287,6 +2318,37 @@ async function runQaAction(req: Request, body: Record<string, unknown>): Promise
     });
     // 예: 2026년은 아직 공개 승인 전, 2023년 토요근무는 문항 없음 → 고정 문구 대신
     // AI가 지금 답할 수 있는 것과 지역 맞춤 질문 예를 자연스럽게 안내한다.
+    await refundIfCharged(caller, dailyLimit, charged, usageFields);
+    return await naturalClarifyResponse({
+      question,
+      catalog,
+      sido: query.sido,
+      year,
+      requestedItem: item?.label ?? null,
+      availableYears,
+      basePayload,
+      aiLevel,
+      usageFields,
+      isAdmin: caller.kind === "admin",
+    });
+  }
+
+  // 6-b) 그 연도 문항이 있지만 공개 승인 전이면(예: 2023 Q11·Q14, 2024 Q03, 2026 문항)
+  //      숫자를 만들지 않고 공개 승인 상태를 안내한다. AI 해석으로 차감한 한도는 환불한다.
+  if (yearItem.publicationStatus && yearItem.publicationStatus !== "approved_public") {
+    const availableYears = item
+      ? ALLOWED_YEARS.filter((y) => item.yearIds[y]?.publicationStatus === "approved_public")
+      : [];
+    await recordQuestion({
+      question,
+      outcome: "clarify",
+      matchedBy,
+      questionKey: query.questionKey,
+      year,
+      sido: query.sido,
+      sigungu: query.sigungu,
+      aiLevel,
+    });
     await refundIfCharged(caller, dailyLimit, charged, usageFields);
     return await naturalClarifyResponse({
       question,
