@@ -1,0 +1,269 @@
+// 배구지수 AI Q&A Edge Function(beagu-school-qa-v1/index.ts)를 Node에서 직접 구동하는 시험용 하네스.
+// (Deno 런타임 대신 Node 22의 TypeScript 타입 스트리핑으로 실제 index.ts·core.mjs를 import한다.)
+//
+// - 네트워크 호출은 전부 이 파일의 fetch 가로채기로 대신한다:
+//     * Supabase RPC/REST → 합성 스냅샷(tests/fixtures/school-qa-synthetic-snapshot.json) 기반 응답
+//     * Gemini generateContent → 시험이 지정한 "모의 AI JSON"(scriptedAiOutputs)
+// - 실제 Gemini·운영 DB·운영 Edge에는 아무 요청도 보내지 않는다.
+// - 여기서는 검증하지 못한다: 실제 모델의 해석 품질(프롬프트 준수). 그건 실제 배포 뒤 실측 과제다.
+import { readFileSync } from "node:fs";
+import { FULL_QUESTION_CATALOG, sidoStandardFromName } from "../../js/school-qa-core.mjs";
+
+const SNAPSHOT_PATH = new URL("../fixtures/school-qa-synthetic-snapshot.json", import.meta.url);
+export const BASE_SNAPSHOT = JSON.parse(readFileSync(SNAPSHOT_PATH, "utf8"));
+
+const ENTRY_BY_YEAR_ID = new Map();
+for (const item of FULL_QUESTION_CATALOG) {
+  for (const y of [2023, 2024, 2025, 2026]) {
+    const entry = item.yearIds?.[y];
+    if (entry?.id) ENTRY_BY_YEAR_ID.set(`${y}:${entry.id}`, { item, entry });
+  }
+}
+
+const state = {
+  snapshot: structuredClone(BASE_SNAPSHOT),
+  aiOutputs: new Map(),
+  assistantPrompts: [],
+  calls: [],
+  lastPrompt: null,
+  sessionLevel: 1,
+  usage: { used: 0, limit: 5 },
+  burstAllowed: true,
+  handler: null,
+  imported: false,
+  authUser: "user-A",
+  threads: [],
+  threadMessages: [],
+  messageSeq: 0,
+};
+
+function jsonResponse(obj, status = 200) {
+  return new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json" } });
+}
+
+function usageRow(allowed = true, remainingDelta = 0) {
+  return {
+    allowed,
+    used_count: state.usage.used,
+    remaining: Math.max(state.usage.limit - state.usage.used, 0),
+    usage_date_kst: "2026-12-22",
+    resets_at: "2026-12-22T14:59:59.000Z",
+  };
+}
+
+function rpcResponse(name, args) {
+  if (name.endsWith("_burst")) {
+    return jsonResponse([{ allowed: state.burstAllowed, used_count: 1, retry_after_seconds: state.burstAllowed ? 0 : 30 }]);
+  }
+  if (name === "qa_get_subject_daily_usage") {
+    return jsonResponse([usageRow(state.usage.used < state.usage.limit)]);
+  }
+  if (name === "qa_consume_subject_daily_usage" || name === "qa_consume_daily_usage") {
+    if (state.usage.used >= state.usage.limit) return jsonResponse([usageRow(false)]);
+    state.usage.used += 1;
+    return jsonResponse([usageRow(true)]);
+  }
+  if (name === "qa_refund_subject_daily_usage" || name === "qa_refund_daily_usage") {
+    if (state.usage.used > 0) state.usage.used -= 1;
+    return jsonResponse([usageRow(true)]);
+  }
+  if (name === "qa_public_school_rows") {
+    const { p_year: year, p_sido: sido, p_sigungu: sigungu, p_item_id: itemId } = args;
+    const key = `${year}:${itemId}`;
+    const agg = state.snapshot.aggregates[key] ?? {};
+    const sidoStd = sidoStandardFromName(sido) ?? sido;
+    const regionSchools = state.snapshot.schools.filter((s) =>
+      s.sido_standard === sidoStd && (!sigungu || String(s.address).includes(sigungu))
+    );
+    const totalKey = [sido, sigungu].filter(Boolean).join(" ");
+    const total = state.snapshot.region_totals[totalKey] ?? state.snapshot.region_totals[sido] ?? null;
+    const meta = ENTRY_BY_YEAR_ID.get(key);
+    const responseKind = meta?.entry?.aggregation === "multi_selection" ? "multi_selection" : "single_mode";
+    const rows = regionSchools
+      .filter((s) => Array.isArray(agg[s.school_id]) && agg[s.school_id].length > 0)
+      .map((s) => ({
+        school_id: s.school_id,
+        school_name: s.school_name,
+        responses: agg[s.school_id],
+        region_total_schools: total,
+        tie_excluded_count: null,
+        response_kind: responseKind,
+      }));
+    return jsonResponse(rows);
+  }
+  if (name === "beagu_has_earned_challenge_visitor") return jsonResponse(true);
+  return jsonResponse(null, 400);
+}
+
+async function mockFetch(url, init = {}) {
+  const u = String(url);
+  state.calls.push({ url: u, method: init.method ?? "GET" });
+  if (u.includes("generativelanguage.googleapis.com")) {
+    const body = JSON.parse(init.body);
+    const promptText = body.contents?.[0]?.parts?.[0]?.text ?? "{}";
+    let userPayload = {};
+    try {
+      userPayload = JSON.parse(promptText);
+    } catch (_) { /* ignore */ }
+    // 안내 문장(assistant_reply) 요청은 카탈로그·허용 연도 목록을 담는다 — 고정 대체 문장을 돌려준다.
+    if (userPayload && Array.isArray(userPayload.allowedYears)) {
+      state.assistantPrompts.push(userPayload.question);
+      return jsonResponse({ candidates: [{ content: { parts: [{ text: "질문을 정확히 이해하지 못했어요. 지역과 궁금한 항목을 나눠 다시 적어 주세요." }] }, finishReason: "STOP" }] });
+    }
+    state.lastPrompt = { system: body.systemInstruction?.parts?.[0]?.text ?? "", user: userPayload };
+    const out = state.aiOutputs.get(userPayload.question);
+    const text = out === undefined ? "{}" : (typeof out === "string" ? out : JSON.stringify(out));
+    return jsonResponse({ candidates: [{ content: { parts: [{ text }] }, finishReason: "STOP" }] });
+  }
+  if (u.includes("/rest/v1/rpc/")) {
+    const name = u.split("/rest/v1/rpc/")[1].split("?")[0];
+    return rpcResponse(name, JSON.parse(init.body || "{}"));
+  }
+  if (u.includes("/rest/v1/beagu_level_sessions?")) {
+    return jsonResponse([{
+      access_level: state.sessionLevel,
+      expires_at: "2099-01-01T00:00:00Z",
+      identity_visitor_id: null,
+      identity_campaign: null,
+    }]);
+  }
+  if (u.includes("/rest/v1/schools?")) {
+    const q = new URL(u);
+    const ilike = q.searchParams.get("school_name") || "";
+    const needle = ilike.replace(/^ilike\.\*?/, "").replace(/\*?$/, "");
+    const sido = (q.searchParams.get("sido_standard") || "").replace(/^eq\./, "");
+    const address = q.searchParams.get("address") || "";
+    const sigungu = address.replace(/^ilike\.\*?/, "").replace(/\*?$/, "");
+    const rows = state.snapshot.schools.filter((s) =>
+      s.school_name.includes(needle) &&
+      (!sido || s.sido_standard === sido) &&
+      (!sigungu || String(s.address).includes(sigungu))
+    );
+    return jsonResponse(rows.slice(0, 10).map((s) => ({
+      school_id: s.school_id,
+      school_name: s.school_name,
+      sido_standard: s.sido_standard,
+      support_office: s.support_office,
+      education_office: s.education_office,
+      address: s.address,
+      establishment: s.establishment,
+    })));
+  }
+  if (u.includes("/rest/v1/beagu_lv1_school_sort_index?")) {
+    const q = new URL(u);
+    const sid = q.searchParams.get("school_id") || "";
+    let ids = [];
+    const m = /in\.\(([^)]+)\)/.exec(sid);
+    if (m) ids = m[1].split(",").map((s) => decodeURIComponent(s));
+    else ids = [decodeURIComponent(sid.replace(/^eq\./, ""))];
+    return jsonResponse(state.snapshot.schools
+      .filter((s) => ids.includes(s.school_id))
+      .map((s) => ({ school_id: s.school_id, school_name: s.school_name, beagu_percentile_2025: s.percentiles?.["2025"] ?? null })));
+  }
+  if (u.includes("/auth/v1/user")) {
+    const auth = String(init.headers?.Authorization ?? init.headers?.authorization ?? "");
+    if (!auth.startsWith("Bearer ")) return jsonResponse({ msg: "no auth" }, 401);
+    return jsonResponse({ id: state.authUser });
+  }
+  if (u.includes("/rest/v1/qa_questions")) return new Response(null, { status: 201 });
+  if (u.includes("/rest/v1/qa_chat_threads")) {
+    const method = (init.method ?? "GET").toUpperCase();
+    if (method === "POST") {
+      const body = JSON.parse(init.body || "{}");
+      const id = crypto.randomUUID();
+      state.threads.push({ id, user_id: body.user_id, title: body.title });
+      return jsonResponse([{ id }], 201);
+    }
+    if (method === "DELETE") return new Response(null, { status: 204 });
+    const q = new URL(u);
+    const id = (q.searchParams.get("id") || "").replace(/^eq\./, "");
+    const userId = (q.searchParams.get("user_id") || "").replace(/^eq\./, "");
+    return jsonResponse(state.threads.filter((t) => (!id || t.id === id) && (!userId || t.user_id === userId)).map((t) => ({ id: t.id })));
+  }
+  if (u.includes("/rest/v1/qa_chat_messages")) {
+    const method = (init.method ?? "GET").toUpperCase();
+    if (method === "POST") {
+      const rows = JSON.parse(init.body || "[]");
+      for (const row of Array.isArray(rows) ? rows : [rows]) {
+        state.threadMessages.push({ ...row, created_at: `2026-12-22T00:00:${String(state.messageSeq++).padStart(2, "0")}Z` });
+      }
+      return new Response(null, { status: 201 });
+    }
+    const q = new URL(u);
+    const threadId = (q.searchParams.get("thread_id") || "").replace(/^eq\./, "");
+    const userId = (q.searchParams.get("user_id") || "").replace(/^eq\./, "");
+    const rows = state.threadMessages
+      .filter((m) => (!threadId || m.thread_id === threadId) && (!userId || m.user_id === userId))
+      .sort((a, b) => (a.created_at < b.created_at ? 1 : -1)); // 최신순(desc)
+    return jsonResponse(rows.map((m) => ({ role: m.role, content: m.content, payload: m.payload, ai_level: m.ai_level, created_at: m.created_at })));
+  }
+  if (u.includes("/rest/v1/qa_chat_")) return jsonResponse([]);
+  if (u.includes("beagu_admin_accounts")) return jsonResponse([]);
+  throw new Error("unmocked fetch in test harness: " + u);
+}
+
+// 시험 전체에서 한 번만 index.ts를 import한다(환경변수는 import 시점에 읽힌다).
+export async function initEdgeHarness() {
+  if (state.imported) return;
+  process.env.QA_ENABLED = "true";
+  process.env.QA_ALLOW_PUBLIC_LV0 = "true";
+  process.env.SUPABASE_URL = "https://mock.supabase.co";
+  process.env.SUPABASE_ANON_KEY = "test-anon";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service";
+  process.env.GEMINI_API_KEY = "test-gemini-key";
+  process.env.GEMINI_MODEL = "test-gemini-model";
+  process.env.QA_AI_PROVIDER_ORDER = "gemini";
+  globalThis.fetch = mockFetch;
+  globalThis.Deno = {
+    env: { get: (k) => process.env[k] },
+    serve: (handler) => { state.handler = handler; },
+  };
+  await import("../../supabase/functions/beagu-school-qa-v1/index.ts");
+  if (!state.handler) throw new Error("Edge handler was not registered");
+  state.imported = true;
+}
+
+export function resetEdgeHarness() {
+  state.snapshot = structuredClone(BASE_SNAPSHOT);
+  state.aiOutputs.clear();
+  state.assistantPrompts = [];
+  state.calls = [];
+  state.lastPrompt = null;
+  state.sessionLevel = 1;
+  state.usage = { used: 0, limit: 5 };
+  state.burstAllowed = true;
+  state.threads = [];
+  state.threadMessages = [];
+  state.messageSeq = 0;
+}
+
+export function setAiOutput(question, output) {
+  state.aiOutputs.set(question, output);
+}
+export function getPrompt() { return state.lastPrompt; }
+export function getAssistantPrompts() { return state.assistantPrompts.slice(); }
+export function getCalls() { return state.calls.slice(); }
+export function getUsage() { return { ...state.usage }; }
+export function setUsage(used, limit = 5) { state.usage = { used, limit }; }
+export function setSessionLevel(level) { state.sessionLevel = level; }
+export function snapshotState() { return state.snapshot; }
+
+// level: 0(공개) · 1·2(참여코드 세션). 세션 헤더는 64자리 hex만 형식 검사를 통과한다.
+export async function askEdge(question, { level = 0, aiLevel = "smart", context = null, previousQuestion = null, authUser = null, body: extra = {} } = {}) {
+  const headers = { "content-type": "application/json", Origin: "https://baeguindex.com", apikey: "sb_publishable_test" };
+  if (level >= 1) headers["X-Beagu-Session"] = "a".repeat(64);
+  if (authUser) headers["Authorization"] = "Bearer aaa.bbb.ccc";
+  const payload = { action: "ask", question, ai_level: aiLevel };
+  if (context) payload.context = context;
+  if (previousQuestion) payload.previous_question = previousQuestion;
+  Object.assign(payload, extra);
+  const req = new Request("https://mock.supabase.co/functions/v1/beagu-school-qa-v1", {
+    method: "POST", headers, body: JSON.stringify(payload),
+  });
+  const res = await state.handler(req);
+  let data = null;
+  try { data = await res.json(); } catch (_) { data = null; }
+  return { http: res.status, data, headers: res.headers };
+}
+
+export { state };

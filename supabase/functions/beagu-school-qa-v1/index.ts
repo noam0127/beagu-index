@@ -33,16 +33,26 @@ import {
   DEFAULT_SIDO,
   defaultYearForQuestion,
   FULL_QUESTION_CATALOG,
+  INTERPRETATION_NOTICES,
+  isApprovedCatalogItem,
   isValidSchoolQuery,
   limitExceededNotice,
   matchRuleQuery,
   matchServiceFaq,
+  optionLabelKey,
+  PENDING_ALTERNATIVES,
+  prefersAiPlan,
+  planContextFromQuery,
   projectAggregateForLevel,
+  representativeValue,
   resolveAiLevel,
+  sanitizePlanContext,
   SCHOOL_LOOKUP_FILTERS,
   SCHOOL_PUBLIC_COLUMNS,
   sidoStandardFromName,
+  validateAiPlan,
   validateAiQuery,
+  valueOptionsForYear,
   // @ts-ignore
 } from "./core.mjs";
 
@@ -118,6 +128,8 @@ type CatalogItem = {
   yearIds: Record<number, CatalogYearItem | null>;
   // 승인된 확장 상세 문항만 2(Lv.2). 없으면 0(기본 문항).
   minLevel?: number;
+  // full catalog 항목은 공개 승인 상태를 명시한다(2026 전용 문항은 "unpublished").
+  publicationStatus?: string;
 };
 
 const QUESTION_CATALOG: CatalogItem[] = [
@@ -789,7 +801,42 @@ function providerExceptionCode(provider: string, err: unknown): string {
   return code;
 }
 
-function buildInterpretationPrompt(question: string, catalog: CatalogItem[] = QUESTION_CATALOG): {
+// 질문 해석 AI에 넣는 카탈로그 — key·라벨·별칭(일상 표현)·공개 연도·연도별 선택지를 넣는다.
+// (설문 원응답·개인 계정 정보·학교별 값은 넣지 않는다. 공개 카탈로그 메타데이터뿐이다.)
+function buildPromptCatalog(catalog: CatalogItem[]): Record<string, unknown>[] {
+  const rows: Record<string, unknown>[] = [];
+  for (const item of catalog) {
+    const approvedYears: number[] = [];
+    const options: Record<string, string[]> = {};
+    for (const y of ALLOWED_YEARS) {
+      const entry = item.yearIds?.[y];
+      if (!entry) continue;
+      if (entry.publicationStatus && entry.publicationStatus !== "approved_public") continue;
+      if (!entry.publicationStatus && item.publicationStatus && item.publicationStatus !== "approved_public") continue;
+      approvedYears.push(y);
+      const opts = Array.isArray(entry.options) ? entry.options.slice(0, 24) : [];
+      if (opts.length > 0) options[String(y)] = opts;
+    }
+    const row: Record<string, unknown> = {
+      key: item.key,
+      label: item.label,
+      status: approvedYears.length > 0 ? "approved_public" : "unpublished",
+      years: approvedYears,
+    };
+    const aliases = [...new Set((item.keywords ?? []).map((k) => String(k).trim()).filter((k) => k.length >= 2))].slice(0, 100);
+    if (aliases.length > 0) row.aliases = aliases;
+    if (Object.keys(options).length > 0) row.options = options;
+    if ((Number(item.minLevel) || 0) > 0) row.min_level = Number(item.minLevel);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function buildInterpretationPrompt(
+  question: string,
+  catalog: CatalogItem[] = QUESTION_CATALOG,
+  options: { context?: Record<string, unknown> | null; previousQuestion?: string | null } = {},
+): {
   system: string;
   user: string;
 } {
@@ -810,12 +857,30 @@ function buildInterpretationPrompt(question: string, catalog: CatalogItem[] = QU
     `오늘은 ${todayKst}(한국시간)이다. 「작년」은 ${lastYear}년, 「재작년」은 ${lastYear - 1}년으로 적는다. 「올해」를 가리키거나 연도 언급이 없으면 year는 null로 둔다.`,
     "문항이나 지역을 특정할 수 없으면 빈 객체 {}만 출력하라. 되묻는 문장은 서버가 고정 문구로 낸다.",
     "숫자·비율·질문에 없는 학교명을 지어내지 마라. 카탈로그에 없는 questionKey를 만들지 마라.",
+    "[확장 의도 — 위 5개 기본 의도로 확정되지 않을 때만 아래 6개를 쓴다. 키·지역명·선택지는 카탈로그에 있는 것만 글자 그대로 적는다.]",
+    'compare(두 학교 비교): {"intent":"compare","schoolQueries":["학교A","학교B"],"metric":"question","questionKey":"카탈로그 key","year":null,"value":null}. 배구지수·백분위 비교면 metric을 "percentile"로 하고 questionKey는 null로 둔다.',
+    'region_compare(두 시도 비교): {"intent":"region_compare","sidos":["시도 정식명 A","시도 정식명 B"],"metric":"question","questionKey":"카탈로그 key","year":null,"value":null}. 지역의 수직성 지수·평균·순위 비교는 없는 지표이므로 만들지 말고 interpretation(topic=index_not_provided)으로 안내하라.',
+    'trend(연도별 변화): {"intent":"trend","metric":"question","questionKey":"카탈로그 key","schoolQuery":null,"sido":null,"sigungu":null,"year":null}. 배구지수 백분위 변화면 metric을 "percentile"로 하고 questionKey는 null로 둔다. 2026년을 물으면 year에 2026을 그대로 적어라(서버가 공개 승인 전 안내로 닫는다).',
+    'composite_search(조건을 모두 만족하는 학교 목록·추천): {"intent":"composite_search","conditions":[{"questionKey":"카탈로그 key","value":"카탈로그 선택지 그대로","positive":true}],"sido":"시도 정식명","sigungu":null,"year":null}. conditions는 1~3개이고, value는 그 문항의 options[연도]에 있는 문자열을 글자 그대로 적는다. positive가 false면 그 선택지가 아닌 학교를 뜻한다. 조건이 조사되지 않은 항목이면 지어내지 말고 interpretation(topic=not_surveyed)을 써라.',
+    'interpretation(지표 해석·자료 없음·범위 안내 — 수치 없음): {"intent":"interpretation","topic":"index_meaning"|"index_not_provided"|"junior_teacher_ratio"|"privacy"|"not_surveyed"|"service_scope"|"judgment_limit"|"missing_data","questionKey":null}. 숫자·문장을 지어내지 말고 topic 하나만 고른다.',
+    'publication_pending(공개 승인 전 항목): {"intent":"publication_pending","questionKey":"카탈로그 key"}. 카탈로그에서 status가 unpublished인 항목(2026년 문항)만 있어 공개 승인된 답이 없는 질문이면 그 key를 적는다. 예: 회식 불참 → social_activity_opt_out, 연가·조퇴 대면보고 → leave_face_to_face_report.',
+    "카탈로그에서 status가 approved_public이고 years에 있는 연도만 서버가 실제로 답한다. unpublished 항목의 key로 ratio·list·school_item을 만들지 말고 publication_pending을 써라. compare·region_compare·trend·composite_search의 questionKey도 status가 approved_public인 항목만 쓴다.",
+    "composite_search(복합 조건)는 지역(시도)과 조건들을 말하며 학교 목록·추천을 요청할 때만 쓴다. 조건 없이 막연히 '좋은 학교'를 물으면 questions·조건을 지어내지 말고 interpretation(topic=service_scope)으로 안내하라.",
+    "후속 질문: previous(직전 질문과 그 계획)가 있으면 previous의 학교·문항·지역·연도를 이어받아 질문을 완성한 계획을 내라. 예: 「그럼 작년에는?」 → previous의 intent·questionKey·학교·지역은 그대로 두고 year만 바꾼다. 「해강초는?」 → previous의 questionKey·연도를 두고 schoolQuery만 바꾼다. 「두 학교 중 ~」 → previous의 schoolQueries를 compare에 그대로 쓴다.",
+    "너는 수치·비율·순위·SQL을 만들지 않는다. 어떤 값을 답할지는 서버가 승인된 공개 자료에서 검증·계산한다. 위 의도에도 맞지 않으면 빈 객체 {}만 출력하라.",
   ].join("\n");
+  const context = options.context ?? null;
   const user = JSON.stringify({
     question,
-    catalog: catalog.map(({ key, label }) => ({ key, label })),
+    catalog: buildPromptCatalog(catalog),
     regions: DEFAULT_SIDO.map((r: { name: string }) => r.name),
     years: ALLOWED_YEARS,
+    previous: context && Object.keys(context).length > 0
+      ? {
+        question: typeof options.previousQuestion === "string" ? options.previousQuestion.slice(0, 200) : null,
+        plan: context,
+      }
+      : null,
   });
   return { system, user };
 }
@@ -949,16 +1014,29 @@ const AI_PROVIDERS: Record<
   gemini: callGemini,
 };
 
+// AI가 돌려준 구조화 조회계획(확장 의도). 수치·SQL은 담지 않는다.
+type ExtendedPlan = Record<string, unknown> & { intent: string };
+
 type InterpretResult =
   | { kind: "query"; query: QaAnyQuery }
+  // 확장 의도(compare·region_compare·trend·composite_search·interpretation·publication_pending)
+  | { kind: "plan"; plan: ExtendedPlan }
   // AI가 답했지만 질의로 확정 불가 (차감 유지). rejections·outputs는 관리자 진단용.
   | { kind: "clarify"; rejections: string[]; outputs: string[] }
   | { kind: "provider_down"; failures: string[] }; // 제공자 전멸/형식 붕괴 (차감 환불 대상)
 
-async function interpretWithAi(question: string, catalog: CatalogItem[] = QUESTION_CATALOG): Promise<InterpretResult> {
+// 요청별 질문 해석 옵션(직전 문맥) — request handler가 catalogForLevel 결과 배열을 키로 넣는다.
+// 호출부 시그니처 `interpretWithAi(question, catalog)`는 기존 계약 그대로 둔다.
+const INTERPRET_OPTIONS = new WeakMap<object, { context?: Record<string, unknown> | null; previousQuestion?: string | null }>();
+
+async function interpretWithAi(
+  question: string,
+  catalog: CatalogItem[] = QUESTION_CATALOG,
+): Promise<InterpretResult> {
   const order = (Deno.env.get("QA_AI_PROVIDER_ORDER") ?? "workers,groq,gemini")
     .split(",").map((s) => s.trim()).filter((s) => s in AI_PROVIDERS);
-  const { system, user } = buildInterpretationPrompt(question, catalog);
+  const options = INTERPRET_OPTIONS.get(catalog) ?? {};
+  const { system, user } = buildInterpretationPrompt(question, catalog, options);
 
   let sawResponse = false;
   const failures: string[] = [];
@@ -973,7 +1051,14 @@ async function interpretWithAi(question: string, catalog: CatalogItem[] = QUESTI
     }
     sawResponse = true;
     // 검증은 core가 한다. 허용 밖 키·값·인젝션은 전부 clarify로 떨어진다.
-    const validated = validateAiQuery(result.text, { catalog });
+    let validated: { ok: boolean; query?: unknown; reason?: unknown } = validateAiQuery(result.text, { catalog });
+    if (!validated.ok) {
+      // 기존 5개 의도 밖의 구조화 계획(비교·지역 비교·추세·복합 조건·해석·공개 승인 전)은
+      // core.validateAiPlan이 의도·key·연도·선택지·지역을 화이트리스트로 검증한다.
+      const planChecked = validateAiPlan(result.text, { catalog });
+      if (planChecked.ok) return { kind: "plan", plan: planChecked.plan as ExtendedPlan };
+      validated = planChecked;
+    }
     if (validated.ok) return { kind: "query", query: validated.query as QaAnyQuery };
     // 빈 객체·허용 밖 값은 "해석 불가"로 보고 다음 제공자를 시도한다.
     rejections.push(`${name}:${String(validated.reason ?? "rejected")}`);
@@ -1419,6 +1504,11 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
       establishment: school.establishment ?? null,
       school_url: schoolReportUrl(school.school_id),
       message,
+      plan_context: planContextFromQuery({
+        intent: "school_info",
+        schoolQuery: school.school_name,
+        sido: school.sido_standard,
+      }),
       ...usageFields,
     });
   }
@@ -1491,6 +1581,14 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     value_label: valueLabel,
     school_url: schoolReportUrl(school.school_id),
     message,
+    plan_context: planContextFromQuery({
+      intent: "school_item",
+      questionKey: query.questionKey,
+      year,
+      value: query.value,
+      sido: school.sido_standard,
+      schoolQuery: school.school_name,
+    }),
     ...usageFields,
   });
 }
@@ -1711,6 +1809,7 @@ async function answerRegionSchools(input: RegionSchoolsInput): Promise<Response>
     sample_limit: REGION_SCHOOLS_SAMPLE_LIMIT,
     links,
     message,
+    plan_context: planContextFromQuery({ intent: "region_schools", sido: query.sido, sigungu: query.sigungu }),
     ...usageFields,
   });
 }
@@ -1720,6 +1819,34 @@ async function answerRegionSchools(input: RegionSchoolsInput): Promise<Response>
  * Supabase Auth로 로그인한 회원이면 누구나(관리자 여부와 별개) 자기 대화만
  * 목록·조회·삭제한다. 모든 조회·삭제는 user_id = authUser.id로 좁힌다.
  * ------------------------------------------------------------------ */
+
+// 대화 스레드의 직전 답변에서 후속 질문 문맥(plan_context)을 읽는다 — 본인 스레드만.
+// 본인 소유가 아니거나 문맥이 없으면 null(추측하지 않는다).
+async function loadThreadContext(
+  authUser: AuthUser,
+  threadIdRaw: string,
+): Promise<{ context: Record<string, unknown>; previousQuestion: string | null } | null> {
+  const threadId = parseThreadId(threadIdRaw);
+  if (!threadId) return null;
+  const userId = encodeURIComponent(authUser.id);
+  const owned = await serviceRequest<Array<{ id: string }>>(
+    `qa_chat_threads?select=id&id=eq.${threadId}&user_id=eq.${userId}&limit=1`,
+  );
+  if (!owned.ok || !Array.isArray(owned.data) || owned.data.length === 0) return null;
+  const recent = await serviceRequest<Array<{ role: string; content: string | null; payload: Record<string, unknown> | null }>>(
+    `qa_chat_messages?select=role,content,payload&thread_id=eq.${threadId}&user_id=eq.${userId}&order=created_at.desc&limit=4`,
+  );
+  if (!recent.ok || !Array.isArray(recent.data)) return null;
+  const lastAssistant = recent.data.find((m) => m.role === "assistant" && m.payload && typeof m.payload === "object");
+  if (!lastAssistant) return null;
+  const context = sanitizePlanContext((lastAssistant.payload as Record<string, unknown>)["plan_context"], { catalog: QUESTION_CATALOG });
+  if (!context) return null;
+  const lastUser = recent.data.find((m) => m.role === "user" && typeof m.content === "string" && m.content.trim() !== "");
+  return {
+    context,
+    previousQuestion: lastUser?.content ? String(lastUser.content).slice(0, MAX_QUESTION_LENGTH) : null,
+  };
+}
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CHAT_THREAD_LIST_LIMIT = 30;
@@ -1984,6 +2111,562 @@ async function attachChatHistory(
 }
 
 /* ------------------------------------------------------------------ *
+ * 확장 구조화 조회계획 집행 (2차 — 진짜 AI 개입)
+ *
+ * AI(interpretWithAi → core.validateAiPlan)가 검증한 계획만 들어온다.
+ * AI는 수치·SQL을 만들지 않았고, 여기서 서버가 승인된 공개 자료만 조회한다:
+ *   - qa_public_school_rows (2023~2025 공개 승인 문항의 학교별 대표값)
+ *   - public.schools (공개 기본 컬럼)
+ *   - beagu_lv1_school_sort_index.beagu_percentile_2025 (Lv.1 공개 백분위, 2025만)
+ * 레벨·소표본 3개교 미만 비공개·한도·환불 규칙은 기존 경로와 같다.
+ * ------------------------------------------------------------------ */
+
+type ExtendedPlanInput = {
+  question: string;
+  plan: ExtendedPlan;
+  caller: Caller;
+  userLevel: 0 | 1 | 2;
+  matchedBy: "rule" | "ai";
+  aiLevel: string;
+  charged: boolean;
+  dailyLimit: number;
+  usageFields: UsageFields;
+  basePayload: Record<string, unknown>;
+};
+
+function catalogItemByKey(key: unknown): CatalogItem | undefined {
+  return typeof key === "string" ? QUESTION_CATALOG.find((c) => c.key === key) : undefined;
+}
+
+function approvedEntryOf(item: CatalogItem | undefined, year: number): CatalogYearItem | null {
+  const entry = item?.yearIds?.[year] ?? null;
+  if (!entry) return null;
+  if (entry.publicationStatus && entry.publicationStatus !== "approved_public") return null;
+  return entry;
+}
+
+function approvedYearsOf(item: CatalogItem): number[] {
+  return ALLOWED_YEARS.filter((y) => approvedEntryOf(item, y) !== null);
+}
+
+// 공개 승인 전 항목(2026 등) 안내 — 수치는 만들지 않고 가장 가까운 공개 문항만 알려 준다.
+function pendingNoticeText(item: CatalogItem): string {
+  const definedYear = ALLOWED_YEARS.find((y) => item.yearIds?.[y]) ?? 2026;
+  const defined = item.yearIds?.[definedYear] ?? null;
+  let text = `「${item.label}」은 ${definedYear}년 문항(${defined?.id ?? "?"})으로 정의되어 있지만 아직 공개 승인 전이라 답할 수 없습니다. 지금은 2023~2025년 공개 승인된 조사 결과만 안내합니다.`;
+  const altKey = (PENDING_ALTERNATIVES as Record<string, string | undefined>)[item.key];
+  const alt = altKey ? catalogItemByKey(altKey) : undefined;
+  if (alt && isApprovedCatalogItem(alt)) {
+    const altYear = defaultYearForQuestion(alt, DEFAULT_YEAR);
+    const altEntry = approvedEntryOf(alt, altYear);
+    if (altEntry) {
+      text += ` 가장 가까운 공개 문항은 ${altYear}년 「${alt.label}」(${altEntry.id})입니다. 서로 다른 문항이므로 합치지 않으며, 그 문항으로 다시 물어보시면 공개 승인된 결과로 안내합니다.`;
+    }
+  }
+  return text;
+}
+
+function rowRepresentative(row: SchoolRow | null | undefined): string | null {
+  if (!row) return null;
+  const values = Array.isArray(row.responses)
+    ? row.responses.filter((v) => typeof v === "string" && v.trim() !== "")
+    : [];
+  if (values.length === 0) return null;
+  if (row.response_kind === "multi_selection") return values.join(", ");
+  const rep = representativeValue(values);
+  return rep.status === "answered" ? rep.value : null;
+}
+
+async function fetchQaRows(
+  year: number,
+  itemId: string,
+  sido: string,
+  sigungu: string | null,
+): Promise<SchoolRow[] | null> {
+  const rows = await callRpc<SchoolRow[]>("qa_public_school_rows", {
+    p_year: year,
+    p_sido: sido,
+    p_sigungu: sigungu,
+    p_item_id: itemId,
+  });
+  if (!Array.isArray(rows)) return null;
+  return rows.filter((r) => r && typeof r.school_id === "string");
+}
+
+function aggregateRows(rows: SchoolRow[], intent: "list" | "ratio", value: string | null) {
+  const regionTotal = rows.find((r) => typeof r.region_total_schools === "number")?.region_total_schools ?? null;
+  return aggregateSchools({
+    schools: rows.map((r) => ({
+      schoolId: r.school_id,
+      schoolName: r.school_name,
+      responses: Array.isArray(r.responses) ? r.responses : [],
+    })),
+    regionTotalSchools: regionTotal,
+    intent,
+    value,
+    tieExcludedCount: rows[0]?.tie_excluded_count ?? null,
+    multiSelect: rows.some((r) => r.response_kind === "multi_selection"),
+  });
+}
+
+async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
+  const { question, plan, userLevel, matchedBy, aiLevel, basePayload, usageFields } = input;
+  const intent = plan.intent;
+  const planQuestionKey = typeof plan.questionKey === "string" ? plan.questionKey : null;
+  const planYear = Number.isInteger(plan.year) ? (plan.year as number) : null;
+  const planSido = typeof plan.sido === "string" ? plan.sido : null;
+  const planSigungu = typeof plan.sigungu === "string" ? plan.sigungu : null;
+  const contextOut = planContextFromQuery(plan as Record<string, unknown>);
+  const contextField: Record<string, unknown> = contextOut ? { plan_context: contextOut } : {};
+
+  const finishClarify = async (message: string, extra: Record<string, unknown> = {}): Promise<Response> => {
+    logEvent("clarify");
+    await recordQuestion({
+      question, outcome: "clarify", matchedBy, questionKey: planQuestionKey, year: planYear,
+      sido: planSido, sigungu: planSigungu, aiLevel,
+    });
+    await refundIfCharged(input.caller, input.dailyLimit, input.charged, usageFields);
+    return jsonResponse(200, {
+      status: "clarify",
+      intent,
+      ...basePayload,
+      ai_level: aiLevel,
+      message,
+      clarify_question: message,
+      assistant_reply: message,
+      ...extra,
+      ...usageFields,
+    });
+  };
+
+  const finishError = async (code: string, message: string): Promise<Response> => {
+    logEvent(code);
+    await recordQuestion({ question, outcome: code, matchedBy, questionKey: planQuestionKey, year: planYear, sido: planSido, aiLevel });
+    await refundIfCharged(input.caller, input.dailyLimit, input.charged, usageFields);
+    return jsonResponse(503, { status: "error", ...basePayload, message, ...usageFields });
+  };
+
+  const finishLocked = async (message: string, requiredLevel = 1): Promise<Response> => {
+    logEvent("level_locked");
+    await recordQuestion({ question, outcome: "level_locked", matchedBy, questionKey: planQuestionKey, year: planYear, sido: planSido, aiLevel });
+    return jsonResponse(200, {
+      status: "level_locked", intent, ...basePayload, ai_level: aiLevel,
+      required_level: requiredLevel, message, ...usageFields,
+    });
+  };
+
+  const finishAnswered = async (
+    payload: Record<string, unknown>,
+    logFields: { questionKey?: string | null; year?: number | null; sido?: string | null; valueLabel?: string | null } = {},
+  ): Promise<Response> => {
+    logEvent(`answered_${intent}`);
+    await recordQuestion({
+      question, outcome: "answered", matchedBy,
+      questionKey: logFields.questionKey ?? planQuestionKey,
+      year: logFields.year ?? planYear,
+      sido: logFields.sido ?? planSido,
+      sigungu: planSigungu,
+      valueLabel: logFields.valueLabel ?? null,
+      aiLevel,
+    });
+    return jsonResponse(200, {
+      status: "answered",
+      intent,
+      ...basePayload,
+      ai_level: aiLevel,
+      ...payload,
+      ...contextField,
+      ...usageFields,
+    });
+  };
+
+  // ---- ⑤ 지표 해석·자료 없음·서비스 범위 (서버 고정 문구, 수치 없음) ----
+  if (intent === "interpretation") {
+    const topic = String(plan.topic ?? "");
+    const text = (INTERPRETATION_NOTICES as Record<string, string>)[topic];
+    if (!text) return await finishClarify("질문을 정확히 이해하지 못했습니다. 지역과 궁금한 항목을 나눠 다시 적어 주세요.");
+    return await finishAnswered({ topic, message: text, evidence: { source: "core.INTERPRETATION_NOTICES" } });
+  }
+
+  // ---- 공개 승인 전 항목(2026 등) 안내 ----
+  if (intent === "publication_pending") {
+    const item = catalogItemByKey(plan.questionKey);
+    if (!item || isApprovedCatalogItem(item)) {
+      return await finishClarify("질문을 정확히 이해하지 못했습니다. 지역과 궁금한 항목을 나눠 다시 적어 주세요.");
+    }
+    return await finishClarify(pendingNoticeText(item), {
+      question_key: item.key,
+      publication_status: "unpublished",
+    });
+  }
+
+  // ---- ① 두 학교 비교 ----
+  if (intent === "compare") {
+    const metric = plan.metric === "percentile" ? "percentile" : "question";
+    const names = Array.isArray(plan.schoolQueries) ? (plan.schoolQueries as string[]) : [];
+    if (names.length !== 2) return await finishClarify("비교할 두 학교 이름을 확인해 주세요.");
+    if (userLevel < 1) {
+      return await finishLocked("두 학교의 조사 결과 비교는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
+    }
+    const schools: SchoolPublicRow[] = [];
+    for (const name of names) {
+      const lookup = await findSchools(name, null, null);
+      if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      if (lookup.kind === "none") return await finishClarify(`「${name}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
+      if (lookup.kind === "multiple") {
+        const list = lookup.schools.map((s) => `${s.school_name}(${schoolOfficeLabel(s)})`).join(", ");
+        return await finishClarify("같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: " + list, {
+          clarify_options: lookup.schools.map((s) =>
+            [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
+          ),
+        });
+      }
+      if (!/^[A-Za-z0-9_-]{1,24}$/.test(lookup.school.school_id)) return await finishError("school_lookup_unavailable", "학교 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      schools.push(lookup.school);
+    }
+    if (schools[0].school_id === schools[1].school_id) return await finishClarify("서로 다른 두 학교를 골라 주세요.");
+
+    if (metric === "percentile") {
+      const year = planYear ?? DEFAULT_YEAR;
+      if (year !== 2025) {
+        return await finishClarify(`Q&A에서 안내하는 공개 백분위는 2025년 기준입니다. ${year}년 백분위는 안내할 수 없습니다.`, {
+          metric: "percentile", year,
+        });
+      }
+      const params = new URLSearchParams();
+      params.set("select", "school_id,school_name,beagu_percentile_2025");
+      params.set("school_id", `in.(${schools.map((s) => encodeURIComponent(s.school_id)).join(",")})`);
+      const found = await serviceGetChecked<Array<{ school_id: string; school_name: string; beagu_percentile_2025: number | null }>>(
+        `beagu_lv1_school_sort_index?${params.toString()}`,
+      );
+      if (!found.ok) return await finishError("percentile_unavailable", "공개 백분위를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      const byId = new Map((Array.isArray(found.data) ? found.data : []).map((r) => [r.school_id, r]));
+      const values = schools.map((s) => {
+        const raw = byId.get(s.school_id)?.beagu_percentile_2025;
+        return { school_id: s.school_id, school_name: s.school_name, value: typeof raw === "number" ? raw : null };
+      });
+      if (values.every((v) => v.value === null)) {
+        return await finishClarify("두 학교의 2025년 공개 백분위가 확인되지 않습니다(0으로 처리하지 않습니다).", { metric: "percentile", year });
+      }
+      const parts = values.map((v) => `${v.school_name} ${v.value === null ? "자료 없음" : v.value}`).join(", ");
+      const message = `2025년 공개 백분위는 ${parts}입니다. 백분위는 점수·순위가 아니며, 2025년은 높을수록 교사 부담이 상대적으로 크다는 방향으로 읽습니다.`;
+      return await finishAnswered({
+        metric: "percentile", year: 2025, values,
+        evidence: { source: "beagu_lv1_school_sort_index.beagu_percentile_2025" },
+        message,
+      }, { year: 2025 });
+    }
+
+    const item = catalogItemByKey(plan.questionKey);
+    if (!item || !isApprovedCatalogItem(item)) return await finishClarify("비교할 조사 문항을 확인해 주세요.");
+    const year = planYear ?? defaultYearForQuestion(item, DEFAULT_YEAR);
+    const entry = approvedEntryOf(item, year);
+    if (!entry) {
+      if (item.publicationStatus && item.publicationStatus !== "approved_public") return await finishClarify(pendingNoticeText(item));
+      const years = approvedYearsOf(item);
+      return await finishClarify(
+        years.length > 0
+          ? `${year}년에는 「${item.label}」 문항의 공개 승인 자료가 없습니다. ${years.join("·")}년 중 하나로 다시 물어봐 주세요.`
+          : `「${item.label}」 문항은 아직 공개 승인 전입니다.`,
+      );
+    }
+    const values: Array<{ school_id: string; school_name: string; value_label: string | null; status: string }> = [];
+    for (const school of schools) {
+      const rows = await fetchQaRows(year, entry.id, school.sido_standard, null);
+      if (rows === null) return await finishError("aggregate_unavailable", "공개 집계를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      const row = rows.find((r) => r.school_id === school.school_id) ?? null;
+      const value = rowRepresentative(row);
+      values.push({ school_id: school.school_id, school_name: school.school_name, value_label: value, status: value === null ? "no_data" : "answered" });
+    }
+    const parts = values.map((v) => `${v.school_name} 「${v.value_label ?? "자료 없음"}」`).join(", ");
+    const message = `${year}년 「${entry.label}」 공개 승인 대표값은 ${parts}입니다. 문항별 대표값 비교이며 종합 점수나 학교의 우열이 아닙니다.`;
+    return await finishAnswered({
+      metric: "question", year, item_id: entry.id, item_label: entry.label, values,
+      evidence: { source: entry.source ?? "qa_public_school_rows", aggregation: entry.aggregation ?? null },
+      message,
+    }, { questionKey: item.key, year });
+  }
+
+  // ---- ② 두 시도 비교 (같은 문항의 분포·비율) ----
+  if (intent === "region_compare") {
+    const sidos = Array.isArray(plan.sidos) ? (plan.sidos as string[]).slice(0, 2) : [];
+    if (sidos.length !== 2) return await finishClarify("비교할 두 시도를 확인해 주세요.");
+    const item = catalogItemByKey(plan.questionKey);
+    if (!item || !isApprovedCatalogItem(item)) return await finishClarify("비교할 조사 문항을 확인해 주세요.");
+    const year = planYear ?? defaultYearForQuestion(item, DEFAULT_YEAR);
+    const entry = approvedEntryOf(item, year);
+    if (!entry) {
+      if (item.publicationStatus && item.publicationStatus !== "approved_public") return await finishClarify(pendingNoticeText(item));
+      const years = approvedYearsOf(item);
+      return await finishClarify(
+        years.length > 0
+          ? `${year}년에는 「${item.label}」 문항의 공개 승인 자료가 없습니다. ${years.join("·")}년 중 하나로 다시 물어봐 주세요.`
+          : `「${item.label}」 문항은 아직 공개 승인 전입니다.`,
+      );
+    }
+    const value = typeof plan.value === "string" ? plan.value : null;
+    const sides: Array<Record<string, unknown>> = [];
+    for (const sido of sidos) {
+      const rows = await fetchQaRows(year, entry.id, sido, null);
+      if (rows === null) return await finishError("aggregate_unavailable", "공개 집계를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      const aggregate = aggregateRows(rows, "ratio", value);
+      const projected = projectAggregateForLevel(aggregate, { level: userLevel });
+      if (projected.status === "private") {
+        sides.push({ sido, status: "private", message: "유효 응답이 3개교 미만이어 소표본 보호로 수치를 안내할 수 없습니다." });
+        continue;
+      }
+      const top = projected.breakdown?.[0] ?? null;
+      sides.push({
+        sido,
+        status: "answered",
+        value_label: value ?? top?.value ?? null,
+        numerator: projected.numerator ?? top?.count ?? null,
+        denominator: projected.denominator?.validSchoolCount ?? null,
+        region_total: projected.denominator?.regionTotalSchools ?? null,
+        percent: projected.percent ?? top?.percent ?? null,
+      });
+    }
+    const parts: string[] = [];
+    for (const s of sides) {
+      if (s.status === "private") {
+        parts.push(`${s.sido}: ${s.message}`);
+        continue;
+      }
+      if (value) {
+        parts.push(`${s.sido}: 「${s.value_label}」 대표값 유효 응답 ${s.denominator}개교 중 ${s.numerator}개교(${s.percent}%)`);
+      } else {
+        parts.push(`${s.sido}: 가장 많이 나온 대표값 「${s.value_label}」 — 유효 응답 ${s.denominator}개교 중 ${s.numerator}개교(${s.percent}%)`);
+      }
+    }
+    const message = `${year}년 「${entry.label}」 문항 비교입니다. ${parts.join(" / ")}. 문항별 분포 비교이며 지역 순위나 우열이 아닙니다.`;
+    return await finishAnswered({
+      year, item_id: entry.id, item_label: entry.label, value_label: value, sides,
+      evidence: { source: entry.source ?? "qa_public_school_rows", aggregation: entry.aggregation ?? null },
+      message,
+    }, { questionKey: item.key, year, sido: sidos[0] });
+  }
+
+  // ---- ③ 연도별 변화 (2023~2025 공개 승인 자료만) ----
+  if (intent === "trend") {
+    const metric = plan.metric === "percentile" ? "percentile" : "question";
+    const schoolQuery = typeof plan.schoolQuery === "string" ? plan.schoolQuery : null;
+    const sido = typeof plan.sido === "string" ? plan.sido : null;
+    const sigungu = typeof plan.sigungu === "string" ? plan.sigungu : null;
+
+    if (metric === "percentile") {
+      if (!schoolQuery) {
+        return await finishClarify("배구지수 백분위의 연도별 변화는 학교 이름을 함께 적어 주세요. 지역별 백분위 평균·순위는 안내하지 않습니다.");
+      }
+      if (userLevel < 1) return await finishLocked("개별 학교의 공개 백분위는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
+      if (planYear !== null && planYear > 2025) {
+        return await finishClarify(`${planYear}년 배구지수 백분위는 아직 공개 승인 전이라 답할 수 없습니다. Q&A에서 안내하는 공개 백분위는 2025년 기준입니다.`, { metric: "percentile", year: planYear });
+      }
+      const lookup = await findSchools(schoolQuery, null, null);
+      if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
+      if (lookup.kind === "multiple") {
+        const list = lookup.schools.map((s) => `${s.school_name}(${schoolOfficeLabel(s)})`).join(", ");
+        return await finishClarify("같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: " + list, {
+          clarify_options: lookup.schools.map((s) =>
+            [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
+          ),
+        });
+      }
+      const school = lookup.school;
+      if (!/^[A-Za-z0-9_-]{1,24}$/.test(school.school_id)) return await finishError("school_lookup_unavailable", "학교 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      const params = new URLSearchParams();
+      params.set("select", "school_id,school_name,beagu_percentile_2025");
+      params.set("school_id", `eq.${school.school_id}`);
+      const found = await serviceGetChecked<Array<{ beagu_percentile_2025: number | null }>>(
+        `beagu_lv1_school_sort_index?${params.toString()}`,
+      );
+      if (!found.ok) return await finishError("percentile_unavailable", "공개 백분위를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      const raw = Array.isArray(found.data) ? found.data[0]?.beagu_percentile_2025 : null;
+      const value = typeof raw === "number" ? raw : null;
+      if (value === null) {
+        return await finishClarify(`${school.school_name}의 2025년 공개 백분위가 확인되지 않습니다(0으로 처리하지 않습니다).`, { metric: "percentile", year: 2025 });
+      }
+      const message = `Q&A에서 안내하는 공개 백분위는 2025년 기준입니다. ${school.school_name}의 2025년 공개 백분위는 ${value}입니다. 2023·2024년 백분위 시계열과 2026년 백분위는 안내하지 않아 변화율을 계산하지 않았습니다. 백분위는 점수·순위가 아닙니다.`;
+      return await finishAnswered({
+        metric: "percentile", school_id: school.school_id, school_name: school.school_name,
+        series: { "2023": null, "2024": null, "2025": value, "2026": null },
+        evidence: { source: "beagu_lv1_school_sort_index.beagu_percentile_2025" },
+        message,
+      }, { year: 2025, sido: school.sido_standard });
+    }
+
+    const item = catalogItemByKey(plan.questionKey);
+    if (!item || !isApprovedCatalogItem(item)) return await finishClarify("어떤 문항의 변화인지 확인해 주세요.");
+    if (!schoolQuery && !sido) return await finishClarify("어느 학교나 지역의 변화인지 함께 적어 주세요.");
+    if (planYear !== null && planYear > 2025) {
+      return await finishClarify(`${planYear}년은 아직 공개 승인 전이라 연도별 변화를 계산할 수 없습니다. 2023~2025년 공개 승인 자료만 안내합니다.`, { year: planYear });
+    }
+    let school: SchoolPublicRow | null = null;
+    if (schoolQuery) {
+      if (userLevel < 1) return await finishLocked("개별 학교의 연도별 조사 결과는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
+      const lookup = await findSchools(schoolQuery, null, null);
+      if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
+      if (lookup.kind === "multiple") {
+        const list = lookup.schools.map((s) => `${s.school_name}(${schoolOfficeLabel(s)})`).join(", ");
+        return await finishClarify("같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: " + list, {
+          clarify_options: lookup.schools.map((s) =>
+            [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
+          ),
+        });
+      }
+      school = lookup.school;
+    }
+    const demoted = !school && userLevel < 1 && !!sigungu;
+    const effectiveSigungu = demoted ? null : sigungu;
+    const targetName = school ? school.school_name : [sido, effectiveSigungu].filter(Boolean).join(" ");
+    const series: Array<Record<string, unknown>> = [];
+    for (const y of [2023, 2024, 2025]) {
+      const entry = approvedEntryOf(item, y);
+      if (!entry) {
+        series.push({ year: y, status: item.yearIds?.[y] ? "unpublished" : "not_surveyed" });
+        continue;
+      }
+      if (school) {
+        const rows = await fetchQaRows(y, entry.id, school.sido_standard, null);
+        if (rows === null) return await finishError("aggregate_unavailable", "공개 집계를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+        const row = rows.find((r) => r.school_id === school!.school_id) ?? null;
+        const v = rowRepresentative(row);
+        series.push({ year: y, question_id: entry.id, status: v === null ? "no_data" : "answered", value_label: v });
+      } else {
+        const rows = await fetchQaRows(y, entry.id, sido as string, effectiveSigungu);
+        if (rows === null) return await finishError("aggregate_unavailable", "공개 집계를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+        const aggregate = aggregateRows(rows, "ratio", null);
+        const projected = projectAggregateForLevel(aggregate, { level: userLevel, requestedSigungu: sigungu, demotedFromSigungu: demoted });
+        if (projected.status === "private") {
+          series.push({ year: y, question_id: entry.id, status: "private" });
+        } else {
+          const top = projected.breakdown?.[0] ?? null;
+          series.push({
+            year: y, question_id: entry.id, status: "answered",
+            value_label: top?.value ?? null,
+            numerator: top?.count ?? null,
+            denominator: projected.denominator?.validSchoolCount ?? null,
+            percent: top?.percent ?? null,
+          });
+        }
+      }
+    }
+    const seriesText = series.map((s) => {
+      if (s.status === "answered") {
+        return typeof s.percent === "number"
+          ? `${s.year}년 「${s.value_label}」(${s.numerator}/${s.denominator}개교, ${s.percent}%)`
+          : `${s.year}년 「${s.value_label ?? "자료 없음"}」`;
+      }
+      if (s.status === "unpublished") return `${s.year}년 공개 승인 전`;
+      if (s.status === "not_surveyed") return `${s.year}년 문항 없음`;
+      if (s.status === "private") return `${s.year}년 소표본 비공개`;
+      return `${s.year}년 자료 없음`;
+    }).join(", ");
+    if (!series.some((s) => s.status === "answered")) {
+      return await finishClarify(`${targetName}의 「${item.label}」 문항은 공개 승인된 연도 자료가 없습니다. 남은 공개 연도: ${approvedYearsOf(item).join("·") || "없음"}년.`);
+    }
+    const message = `${targetName}의 「${item.label}」 연도별 공개 승인 대표값은 ${seriesText}입니다. 해마다 문항·선택지가 달라 선택지 문구가 그대로 비교되지 않을 수 있고, 수치 변화만으로 좋아졌거나 나빠졌다고 단정하지 않습니다. 2026년은 아직 공개 승인 전입니다.`;
+    return await finishAnswered({
+      year: planYear, item_id: item.key, item_label: item.label, values: series,
+      evidence: { source: "qa_public_school_rows", aggregation: "mode" },
+      message,
+    }, { questionKey: item.key, year: planYear, sido: school ? school.sido_standard : sido });
+  }
+
+  // ---- ④ 복합 조건(교집합) 학교 목록 ----
+  if (intent === "composite_search") {
+    if (userLevel < 1) return await finishLocked("조건을 모두 만족하는 학교 목록은 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
+    const sido = typeof plan.sido === "string" ? plan.sido : "";
+    const sigungu = typeof plan.sigungu === "string" ? plan.sigungu : null;
+    const rawConditions = Array.isArray(plan.conditions) ? (plan.conditions as Array<Record<string, unknown>>) : [];
+    if (!sido || rawConditions.length === 0) return await finishClarify("지역과 조건을 확인해 주세요.");
+    let intersection: Map<string, { school_id: string; school_name: string }> | null = null;
+    let pool: Map<string, { school_id: string; school_name: string }> | null = null;
+    const condTexts: string[] = [];
+    const usedConditions: Array<{ questionKey: string; year: number; question_id: string; value: string; positive: boolean }> = [];
+    for (const cond of rawConditions) {
+      const item = catalogItemByKey(cond.questionKey);
+      if (!item) return await finishClarify("조건 문항을 확인해 주세요.");
+      const cy = Number.isInteger(cond.year) ? (cond.year as number) : defaultYearForQuestion(item, DEFAULT_YEAR);
+      const entry = approvedEntryOf(item, cy);
+      if (!entry) return await finishClarify(`${cy}년 「${item.label}」 문항은 공개 승인 자료가 없어 조건으로 쓸 수 없습니다.`);
+      const wantValue = typeof cond.value === "string" ? cond.value : "";
+      if (!wantValue) return await finishClarify("조건 선택지를 확인해 주세요.");
+      const wantKey = optionLabelKey(wantValue);
+      const positive = cond.positive !== false;
+      const rows = await fetchQaRows(cy, entry.id, sido, sigungu);
+      if (rows === null) return await finishError("aggregate_unavailable", "공개 집계를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      const matched = new Map<string, { school_id: string; school_name: string }>();
+      const dataPool = new Map<string, { school_id: string; school_name: string }>();
+      for (const r of rows) {
+        const v = rowRepresentative(r);
+        if (v === null) continue;
+        const info = { school_id: r.school_id, school_name: r.school_name ?? r.school_id };
+        dataPool.set(r.school_id, info);
+        const isMatch = optionLabelKey(v) === wantKey;
+        if (positive ? isMatch : !isMatch) matched.set(r.school_id, info);
+      }
+      intersection = intersection === null
+        ? matched
+        : new Map([...intersection.entries()].filter(([id]) => matched.has(id)));
+      pool = pool === null
+        ? dataPool
+        : new Map([...pool.entries()].filter(([id]) => dataPool.has(id)));
+      condTexts.push(`「${item.label}」 대표값이 ${positive ? "" : "아닌 "}「${wantValue}」`);
+      usedConditions.push({ questionKey: item.key, year: cy, question_id: entry.id, value: wantValue, positive });
+    }
+    const regionLabel = [sido, sigungu].filter(Boolean).join(" ");
+    const matchedList = [...(intersection?.values() ?? [])].sort((a, b) => a.school_name.localeCompare(b.school_name, "ko"));
+    const poolSize = pool?.size ?? 0;
+    if (poolSize < 3) {
+      logEvent("private");
+      await recordQuestion({ question, outcome: "private", matchedBy, questionKey: planQuestionKey, year: planYear, sido, sigungu, aiLevel });
+      return jsonResponse(200, {
+        status: "private", intent, ...basePayload, ai_level: aiLevel,
+        message: "조건을 확인할 수 있는 유효 응답 학교가 적어 답변을 공개할 수 없습니다.",
+        evidence: { source: "qa_public_school_rows", conditions: usedConditions },
+        ...contextField, ...usageFields,
+      });
+    }
+    const conditionText = condTexts.join(", ");
+    if (matchedList.length === 0) {
+      const message = `${regionLabel}에는 ${conditionText} 조건을 모두 만족하는 학교가 없습니다. 공개 승인된 대표값이 있는 조사 참여 학교 ${poolSize}개교 기준입니다.`;
+      return await finishAnswered({
+        matched_count: 0, matched_schools: [], valid_school_count: poolSize,
+        conditions: usedConditions,
+        evidence: { source: "qa_public_school_rows", conditions: usedConditions },
+        message,
+      }, { sido });
+    }
+    if (matchedList.length < 3) {
+      logEvent("private");
+      await recordQuestion({ question, outcome: "private", matchedBy, questionKey: planQuestionKey, year: planYear, sido, sigungu, aiLevel });
+      return jsonResponse(200, {
+        status: "private", intent, ...basePayload, ai_level: aiLevel,
+        message: "대상 학교가 적어 답변을 공개할 수 없습니다.",
+        evidence: { source: "qa_public_school_rows", conditions: usedConditions },
+        ...contextField, ...usageFields,
+      });
+    }
+    const shown = matchedList.slice(0, 20);
+    const names = shown.map((s) => s.school_name);
+    const more = matchedList.length > shown.length ? " 등" : "";
+    const message = `${regionLabel}에서 ${conditionText} 조건을 모두 만족하는 학교는 ${matchedList.length}개교입니다: ${names.join(", ")}${more}. 공개 승인된 대표값이 있는 조사 참여 학교 ${poolSize}개교 기준이며, 조건이 조사되지 않은 학교는 포함하지 않았습니다.`;
+    return await finishAnswered({
+      matched_count: matchedList.length,
+      matched_schools: shown.map((s) => ({ ...s, school_url: schoolReportUrl(s.school_id) })),
+      valid_school_count: poolSize,
+      conditions: usedConditions,
+      evidence: { source: "qa_public_school_rows", conditions: usedConditions },
+      message,
+    }, { sido });
+  }
+
+  return await finishClarify("질문을 정확히 이해하지 못했습니다. 지역과 궁금한 항목을 나눠서 다시 적어 주세요.");
+}
+
+/* ------------------------------------------------------------------ *
  * 메인 핸들러
  * ------------------------------------------------------------------ */
 
@@ -2023,13 +2706,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return await handleChatHistoryAction(action, body, authUser);
   }
 
-  const response = await runQaAction(req, body);
+  const response = await runQaAction(req, body, authUser);
   if (action !== "ask") return response;
   // 로그인 회원의 ask는 질문·응답을 대화 기록에 남기고 응답에 thread_id를 싣는다.
   return await attachChatHistory(response, body, authUser);
 });
 
-async function runQaAction(req: Request, body: Record<string, unknown>): Promise<Response> {
+async function runQaAction(req: Request, body: Record<string, unknown>, authUser: AuthUser | null = null): Promise<Response> {
   // 1) 인증 — 관리자 Bearer 토큰(기존) 또는 참여코드 세션(X-Beagu-Session).
   //    공개 Lv.0은 QA_ALLOW_PUBLIC_LV0=true 일 때만 허용한다(fail-closed).
   const resolved = await resolveCaller(req);
@@ -2124,9 +2807,34 @@ async function runQaAction(req: Request, body: Record<string, unknown>): Promise
 
   // 확인된 레벨이 볼 수 있는 문항만 남긴다(확장 상세 문항은 Lv.2에만 노출).
   const catalog = catalogForLevel(QUESTION_CATALOG, userLevel);
+  // 직전 질문 문맥(후속 질문: 「그럼 작년에는?」「해강초는?」) — 클라이언트가 돌려준 문맥은
+  // 화이트리스트로 정리해 AI 프롬프트에만 넣는다(권한·수치에는 쓰지 않는다).
+  const requestContext = sanitizePlanContext(body["context"], { catalog: QUESTION_CATALOG });
+  const previousQuestion = typeof body["previous_question"] === "string"
+    ? body["previous_question"].slice(0, MAX_QUESTION_LENGTH)
+    : null;
+  // 로그인 회원이 thread_id를 보내면(라이브 화면은 같은 대화에 thread_id를 함께 보낸다)
+  // 그 대화의 직전 답변에 실린 plan_context를 서버가 읽어 후속 질문 문맥으로 쓴다.
+  // (클라이언트가 context를 보내지 않아도 로그인 회원 대화는 문맥이 이어진다.)
+  let contextForPrompt = requestContext;
+  let previousForPrompt = previousQuestion;
+  if (!contextForPrompt && authUser && typeof body["thread_id"] === "string") {
+    const loadedThread = await loadThreadContext(authUser, body["thread_id"] as string);
+    if (loadedThread) {
+      contextForPrompt = loadedThread.context;
+      previousForPrompt = previousForPrompt ?? loadedThread.previousQuestion;
+    }
+  }
+  // 이 요청에서만 쓰는 질문 해석 옵션(직전 문맥). catalogForLevel이 만든 요청별 새 배열을 키로 둔다.
+  INTERPRET_OPTIONS.set(catalog, { context: contextForPrompt, previousQuestion: previousForPrompt });
 
   // 4) 규칙 매칭 먼저(core) — 규칙 질의는 일일 한도를 차감하지 않는다.
   const rule = matchRuleQuery(question, { catalog, resolveAliases: true });
+  // 비교·연도 변화·복합 조건(목록/추천)·문맥 후속 질문은 규칙이 문항 하나로 단정하지 않고
+  // AI 구조화 조회계획 경로로 보낸다(core.prefersAiPlan). 규칙 결과를 접는다.
+  if (rule.ok && prefersAiPlan(question, requestContext)) {
+    Object.assign(rule, { ok: false, reason: "ai_plan_preferred" });
+  }
   const matchedBy: "rule" | "ai" = rule.ok ? "rule" : "ai";
   let query: QaAnyQuery;
   let charged = false;
@@ -2235,6 +2943,21 @@ async function runQaAction(req: Request, body: Record<string, unknown>): Promise
         usageFields,
         adminDiag,
         isAdmin: caller.kind === "admin",
+      });
+    }
+    if (interpreted.kind === "plan") {
+      // AI가 고른 확장 구조화 조회계획 — 화이트리스트 검증을 통과한 계획만 집행한다.
+      return await answerExtendedPlan({
+        question,
+        plan: interpreted.plan,
+        caller,
+        userLevel,
+        matchedBy,
+        aiLevel,
+        charged,
+        dailyLimit,
+        usageFields,
+        basePayload,
       });
     }
     query = interpreted.query;
@@ -2431,8 +3154,7 @@ async function runQaAction(req: Request, body: Record<string, unknown>): Promise
       region: effectiveQuery.sigungu ? `${effectiveQuery.sido} ${effectiveQuery.sigungu}` : effectiveQuery.sido,
       item_label: yearItem.label,
       item_id: yearItem.id,
-      // 화면 계약 유지용 필드. 숫자는 전부 core 계산값이다.
-      value_label: query.value ?? top?.value ?? null,
+      // 화면 계약 유지용 필드. 숫자는 전부 core 계산값이다.      value_label: query.value ?? top?.value ?? null,
       numerator_schools: projected.numerator ?? top?.count ?? null,
       denominator_schools: projected.denominator?.validSchoolCount ?? null,
       excluded_tie_schools: projected.tieExcludedCount,
@@ -2452,6 +3174,7 @@ async function runQaAction(req: Request, body: Record<string, unknown>): Promise
         : {}),
       ...(projected.level_message ? { level_message: projected.level_message } : {}),
     },
+    plan_context: planContextFromQuery({ ...query, year }),
     ...usageFields,
   });
 }

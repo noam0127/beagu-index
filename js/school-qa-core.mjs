@@ -681,20 +681,46 @@ export function validateAiQuery(input, options = {}) {
 //
 // 선택지별 득표 분포는 반환하지 않는다(참여자 유추 방지). 동률인 경우에도
 // 어떤 값이 몇 표로 동률인지 알리지 않는다.
+// 선택지 라벨 정규 키 — 같은 보기가 번호 표기만 다르게 저장된 경우를 하나로 묶는다.
+// 예: "① 그런 일이…"(카탈로그) ↔ "1 그런 일이…"(2025 집계 소스), "1점: 안한다" ↔ "① 안한다".
+// 서로 다른 2023~2026 공개 선택지 사이에 이 키가 충돌하는 항목은 없다(audit 테스트로 고정).
+export function optionLabelKey(value) {
+  let s = normalizeText(value);
+  s = s.replace(/^[①-⑲⑳]\s*/u, "");
+  s = s.replace(/^\d+점\s*[:：]\s*/u, "");
+  s = s.replace(/^\d{1,2}[.)]\s+/u, "");
+  s = s.replace(/^\d{1,2}\s+/u, "");
+  return s.replace(/^[-–·]\s*/, "").trim();
+}
+
+const CIRCLED_NUMBERS = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩", "⑪", "⑫", "⑬", "⑭", "⑮", "⑯", "⑰", "⑱", "⑲", "⑳"];
+
+// 표시용 정규 라벨 — 2025 집계 소스의 "1 그런 일이…" 표기를 카탈로그 표기 "① 그런 일이…"로 맞춘다.
+// "1점: …" 표기와 숫자로 시작하는 선택지 문구("1회미만", "1년에 1번", "1~2회")는 그대로 둔다.
+export function canonicalOptionDisplay(value) {
+  const s = String(value ?? "").trim().replace(/\s+/g, " ");
+  const m = /^(\d{1,2})\s+(.+)$/u.exec(s);
+  if (m) {
+    const n = Number(m[1]);
+    if (n >= 1 && n <= CIRCLED_NUMBERS.length) return `${CIRCLED_NUMBERS[n - 1]} ${m[2]}`;
+  }
+  return s;
+}
+
 export function representativeValue(values, options = {}) {
   const nonContent = new Set(
     (options.nonContentValues ?? DEFAULT_NON_CONTENT_VALUES).map(normalizeText),
   );
-  const votes = new Map(); // 정규화 키 -> { display, count } (내부 전용)
+  const votes = new Map(); // 선택지 정규 키 -> { display, count } (내부 전용)
   let validResponseCount = 0;
 
   for (const raw of values ?? []) {
-    const key = normalizeText(raw);
+    const key = optionLabelKey(raw);
     if (key === "" || nonContent.has(key)) continue;
     validResponseCount += 1;
     const entry = votes.get(key);
     if (entry) entry.count += 1;
-    else votes.set(key, { display: String(raw).trim().replace(/\s+/g, " "), count: 1 });
+    else votes.set(key, { display: canonicalOptionDisplay(raw), count: 1 });
   }
 
   if (validResponseCount === 0) {
@@ -770,9 +796,9 @@ export function aggregateSchools(input = {}) {
     if (multiSelect) {
       const picked = [...new Map(
         school.responses
-          .map((r) => String(r ?? "").trim().replace(/\s+/g, " "))
+          .map((r) => canonicalOptionDisplay(r))
           .filter((r) => r !== "" && !nonContent.has(normalizeText(r)))
-          .map((r) => [normalizeText(r), r]),
+          .map((r) => [optionLabelKey(r), r]),
       ).values()];
       if (picked.length > 0) {
         valid.push({
@@ -834,7 +860,7 @@ export function aggregateSchools(input = {}) {
   const matched =
     value === null
       ? valid
-      : valid.filter((s) => s.values.some((v) => normalizeText(v) === normalizeText(value)));
+      : valid.filter((s) => s.values.some((v) => optionLabelKey(v) === optionLabelKey(value)));
   const numerator = matched.length;
   const ratio = numerator / validSchoolCount;
 
@@ -1299,6 +1325,18 @@ export function detectQueryYear(text, options = {}) {
   return { year: null, relative: null };
 }
 
+// 규칙 매칭은 공개 승인 집계가 있는 문항(publicationStatus === "approved_public")만 고른다.
+// 2026년만 있는 미승인 문항(예: social_activity_opt_out)은 규칙으로 가로채지 않고
+// AI 해석 경로로 넘겨 "공개 승인 전" 안내나 다른 공개 문항 연결로 보낸다.
+export function isApprovedCatalogItem(question) {
+  if (!question) return false;
+  if (question.publicationStatus) return question.publicationStatus === "approved_public";
+  return [2023, 2024, 2025, 2026].some((y) => {
+    const entry = question.yearIds?.[y];
+    return Boolean(entry) && (!entry.publicationStatus || entry.publicationStatus === "approved_public");
+  });
+}
+
 function matchFullCatalogQuestions(hay, catalog) {
   const hits = [];
   for (const q of catalog ?? []) {
@@ -1309,9 +1347,27 @@ function matchFullCatalogQuestions(hay, catalog) {
     }
     if (best > 0) hits.push({ q, score: best });
   }
-  if (hits.length === 0) return { hits, items: [] };
-  const top = Math.max(...hits.map((h) => h.score));
-  const tied = hits.filter((h) => h.score === top).map((h) => h.q);
+  if (hits.length === 0) return { hits, items: [], pendingKeys: [] };
+
+  // 공개 승인 문항과 미승인(2026 전용 등) 문항을 함께 점수화한다.
+  // 미승인 문항이 *더 긴* 키워드로 일치하면 규칙이 그 문항으로 단정하지 않고
+  // pendingKeys를 돌려준다(예: 「관리자한테 반대 의견 내도 돼?」 → 2026 Q04 후보).
+  // 승인 문항이 같거나 더 길게 일치하면(예: 「회의에서 반대 의견」) 승인 문항 규칙을 쓴다.
+  const approvedHits = hits.filter((h) => isApprovedCatalogItem(h.q));
+  const pendingHits = hits.filter((h) => !isApprovedCatalogItem(h.q));
+  const bestApproved = approvedHits.length > 0 ? Math.max(...approvedHits.map((h) => h.score)) : 0;
+  const bestPending = pendingHits.length > 0 ? Math.max(...pendingHits.map((h) => h.score)) : 0;
+  if (bestPending > bestApproved) {
+    return {
+      hits,
+      items: [],
+      pendingKeys: pendingHits.filter((h) => h.score === bestPending).map((h) => h.q.key),
+    };
+  }
+  if (approvedHits.length === 0) return { hits, items: [], pendingKeys: [] };
+
+  const top = bestApproved;
+  const tied = approvedHits.filter((h) => h.score === top).map((h) => h.q);
   if (tied.length > 1) {
     // 동점이면 그 문항의 선택지 문구(값)와 더 길게 일치하는 문항을 우선한다.
     // (예: "학교행사 수학여행" — 학교행사(Q04)의 선택지 '수학여행'과 일치)
@@ -1328,10 +1384,10 @@ function matchFullCatalogQuestions(hay, catalog) {
     const maxValue = Math.max(...valueScores.map((v) => v.valueScore));
     if (maxValue > 0) {
       const winners = valueScores.filter((v) => v.valueScore === maxValue);
-      if (winners.length === 1) return { hits, items: [winners[0].q] };
+      if (winners.length === 1) return { hits, items: [winners[0].q], pendingKeys: [] };
     }
   }
-  return { hits, items: tied };
+  return { hits, items: tied, pendingKeys: [] };
 }
 
 function catalogValueEntries(question) {
@@ -1442,6 +1498,12 @@ export function matchFullCatalogQuery(text, options = {}) {
 
   const { year } = detectQueryYear(raw, options);
   const qMatch = matchFullCatalogQuestions(hay, catalog);
+  // 미승인(2026 전용 등) 문항이 더 구체적으로 일치하면 규칙으로 단정하지 않는다.
+  // (예: 회식 불참 → social_activity_opt_out, 반대 의견 → opinion_pressure)
+  // Edge는 이 질문을 AI 구조화 조회계획(publication_pending 등)으로 보낸다.
+  if (qMatch.pendingKeys?.length > 0) {
+    return { ok: false, reason: "publication_pending_candidate", pendingKeys: qMatch.pendingKeys };
+  }
 
   let sigungu = null;
   if (sido) {
@@ -1565,6 +1627,10 @@ export function extractSchoolQueries(text) {
 const TOPIC_HINTS = Object.freeze([
   { re: /조퇴하기\s*편한|조퇴\s*편한/, key: "leave_verbal_report" },
   { re: /조퇴\s*구두보고/, key: "leave_verbal_report" },
+  // 2026 연가·조퇴 대면보고(Q02)는 공개 승인 전 문항이다 — 승인된 구두보고 문항과 합치지 않고 그대로 안내한다.
+  { re: /대면\s*보고|직접\s*찾아가\s*보고/, key: "leave_face_to_face_report" },
+  // 2026 다른 의견 불이익·압박 우려(Q04)도 공개 승인 전 — 2025 회의 발언 분위기로 대체하지 않는다.
+  { re: /(?:관리자|교장|교감|관리자한테|관리자에게).*반대\s*의견|반대\s*의견\s*(?:내|표현|말)|다른\s*의견\s*불이익/, key: "opinion_pressure" },
   { re: /(?<!비공식 |행정)업무\s*(?:부담\s*)?적은|(?<!비공식 |행정)업무\s*적게/, key: "monthly_official_documents", valueMatch: /1회\s*미만|미만/ },
   { re: /수업에만\s*집중|수업\s*자율성/, key: "class_operation_autonomy" },
   { re: /교권\s*보호\s*잘|교권보호\s*잘/, key: "sick_leave_teacher_rights_violation", valueMatch: /없는|없다|0/ },
@@ -1580,7 +1646,8 @@ const TOPIC_HINTS = Object.freeze([
   { re: /어린\s*자녀|육아시간|육아\s*시간/, key: null, composite: ["sick_leave_availability", "vacation_work", "leave_verbal_report"], note: "육아시간 사용에 대한 직접 조사 문항은 확인되지 않았습니다." },
   { re: /신규교사\s*비율|신규\s*교사\s*비율/, key: null, notSurveyed: "신규교사 비율은 조사 문항이 없습니다. 2급 정교사 비율은 대리 지표로 쓰지 않습니다." },
   { re: /회식\s*안\s*가|회식\s*빠지|회식\s*자율|회식\s*강제|회식\s*눈치|회식에\s*빠져|회식\s*싫/, key: "social_activity_opt_out" },
-  { re: /회식\s*자주|회식\s*빈도|회식\s*많/, key: null, notSurveyed: "회식 빈도를 직접 묻는 문항은 확인되지 않았습니다(2026년 교직원 행사·모임 문항은 공개 승인 전)." },
+  // 회식 빈도는 2026 「교직원 행사·모임」(Q36) 문항으로 정의되어 있으나 아직 공개 승인 전이다.
+  { re: /회식\s*자주|회식\s*빈도|회식\s*많/, key: "staff_social_events" },
   { re: /배구\s*많이|배구\s*해/, key: "staff_sports_activity" },
   { re: /배구\s*꼭|배구\s*강제|배구\s*안\s*해도/, key: "staff_sports_coercion" },
   { re: /업무\s*거절/, key: "unfair_task_assignment" },
@@ -2004,4 +2071,359 @@ export function planSchoolQaQuestion(text, options = {}) {
     }
   }
   return { ok: false, reason: rule.reason ?? "question_missing", schoolQueries: schoolNames };
+}
+
+
+// ---------------------------------------------------------------------------
+// 9. AI 구조화 조회계획(확장 의도) — 화이트리스트 검증 · 문맥 정리 · 안내 문구
+// ---------------------------------------------------------------------------
+// AI(Gemini 등)는 수치·SQL을 만들지 않고 아래 구조화 계획 JSON 하나만 만든다.
+// 서버(core.validateAiPlan)가 key·의도·연도·선택지·지역·레벨을 검증한 뒤 승인된
+// 공개 자료(qa_public_school_rows·public.schools 등)만 조회한다.
+//
+// 기존 5개 의도(list·ratio·school_item·school_info·region_schools)는 validateAiQuery가
+// 그대로 검증하고, 이 파일에서는 새 의도만 맡는다.
+
+export const AI_PLAN_INTENTS = Object.freeze([
+  "compare",            // ① 두 학교 비교 (문항 대표값 / 2025 공개 백분위)
+  "region_compare",     // ② 두 시도 비교 (같은 문항의 분포·비율)
+  "trend",              // ③ 연도별 변화 (2023~2025)
+  "composite_search",   // ④ 복합 조건(교집합) 학교 목록
+  "interpretation",     // ⑤ 지표 해석·자료 없음·서비스 범위 안내 (수치 없음)
+  "publication_pending",// 2026 문항 등 공개 승인 전 항목 안내
+]);
+
+const LEGACY_AI_INTENTS = ["list", "ratio", "school_item", "school_info", REGION_SCHOOLS_INTENT];
+
+export const INTERPRETATION_TOPICS = Object.freeze([
+  "index_meaning", "index_not_provided", "junior_teacher_ratio", "privacy",
+  "not_surveyed", "service_scope", "judgment_limit", "missing_data",
+]);
+
+export const INTERPRETATION_NOTICES = Object.freeze({
+  index_meaning:
+    "배구지수는 학교를 점수나 순위로 줄 세우는 값이 아니라 교사 설문 응답을 종합한 상대적 위치입니다. 2025년 백분위는 높을수록 교사 부담이 상대적으로 크다는 방향으로 읽고, 개인에게 맞는 학교인지는 문항별 공개 결과를 함께 봐야 합니다.",
+  index_not_provided:
+    "배구지수는 순위·점수·평균으로 학교나 지역을 줄 세우는 지표를 안내하지 않습니다. Q&A는 2023~2025년 공개 승인된 문항별 대표값·분포와 학교 비교만 안내하고, 지역별 지수 비교나 순위는 만들지 않습니다.",
+  junior_teacher_ratio:
+    "2급 정교사 비율은 교사 자격 통계로, 신규교사 비율이나 기피학교 여부를 뜻하지 않습니다. 2급 정교사 비율로 신규교사 비율을 대신 계산하지 않습니다.",
+  privacy:
+    "응답한 선생님의 이름·참여코드·개별 응답은 공개하지 않습니다. Q&A는 공개 승인된 학교 단위 대표값과 지역 집계만 다룹니다.",
+  not_surveyed:
+    "질문하신 항목은 2023~2026 조사 문항에서 확인되지 않습니다. 조사되지 않은 내용을 '없다'고 단정하지 않으며, 조사된 다른 문항을 물어보시면 공개 승인된 결과로 안내합니다.",
+  service_scope:
+    "Q&A는 2023~2025년 공개 승인된 조사 문항(지역 비율·조건별 학교 목록·개별 학교 대표값·학교 비교·연도별 변화·복합 조건)과 공개된 학교 기본정보를 안내합니다. 2026년 문항은 아직 공개 승인 전입니다.",
+  judgment_limit:
+    "조사 결과는 학교의 관행을 보여 주는 참고 자료이며 특정 관리자나 학교를 단정적으로 평가하지 않습니다. 문항별 공개 결과를 함께 확인해 주세요.",
+  missing_data:
+    "공개 승인된 자료가 없어 수치를 안내할 수 없습니다. 미응답을 0이나 '없음'으로 바꾸지 않습니다.",
+});
+
+// 공개 승인 전(2026 등) 항목을 물었을 때 안내할 가장 가까운 공개 문항(대체 답이 아니라 안내용).
+export const PENDING_ALTERNATIVES = Object.freeze({
+  social_activity_opt_out: "social_club_coercion",
+  leave_face_to_face_report: "leave_verbal_report",
+  sick_leave_extra_permission: "sick_leave_availability",
+  opinion_pressure: "meeting_speaking_climate",
+  customary_practice_demand: "meeting_speaking_climate",
+  parent_complaint_shared_response: "complaint_response_team",
+  rest_during_work: "rest",
+  satisfaction_retention_grid: "school_satisfaction",
+  decision_making_style: "meeting_speaking_climate",
+});
+
+const AI_PLAN_ALLOWED_KEYS = Object.freeze({
+  compare: new Set(["intent", "schoolQueries", "metric", "questionKey", "year", "value"]),
+  region_compare: new Set(["intent", "sidos", "metric", "questionKey", "year", "value"]),
+  trend: new Set(["intent", "metric", "questionKey", "schoolQuery", "sido", "sigungu", "year"]),
+  composite_search: new Set(["intent", "conditions", "sido", "sigungu", "year"]),
+  interpretation: new Set(["intent", "topic", "questionKey"]),
+  publication_pending: new Set(["intent", "questionKey"]),
+});
+
+function planClarify(reason) {
+  return { ok: false, action: "clarify", reason, message: CLARIFY_MESSAGE };
+}
+
+function planYearValid(year) {
+  return Number.isInteger(year) && year >= 2000 && year <= 2100;
+}
+
+// 문자열/객체로 온 AI 계획을 검증한다.
+// options: { catalog?, regions? } — catalog는 레벨로 거른 목록(Edge catalogForLevel)을 넘긴다.
+export function validateAiPlan(input, options = {}) {
+  const regions = options.regions ?? DEFAULT_SIDO;
+  const catalog = options.catalog ?? FULL_QUESTION_CATALOG;
+
+  let parsed = input;
+  if (typeof input === "string") {
+    if (INJECTION_PATTERNS.some((p) => p.test(input))) return planClarify("injection_suspected");
+    try {
+      parsed = JSON.parse(input);
+    } catch {
+      return planClarify("invalid_json");
+    }
+  }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return planClarify("not_an_object");
+
+  const intent = parsed.intent;
+  if (LEGACY_AI_INTENTS.includes(intent)) return validateAiQuery(parsed, options);
+  if (!AI_PLAN_INTENTS.includes(intent)) return planClarify("intent_not_allowed");
+
+  // 허용 밖 키는 거부한다. 단 값이 null인 여분 키는 무시한다(모델이 빈 필드를 채워 보내는 경우).
+  const allowed = AI_PLAN_ALLOWED_KEYS[intent];
+  for (const [key, val] of Object.entries(parsed)) {
+    if (!allowed.has(key) && val !== null && val !== undefined) return planClarify("unexpected_key");
+  }
+  const serialized = JSON.stringify(parsed);
+  if (INJECTION_PATTERNS.some((p) => p.test(serialized))) return planClarify("injection_suspected");
+
+  const sidoNames = new Set(regions.map((r) => r.name));
+  const findItem = (key) => (typeof key === "string" ? catalog.find((q) => q.key === key) ?? null : null);
+  const checkSigungu = (sigungu, sido) => {
+    if (typeof sigungu !== "string" || !/^[가-힣]{1,10}(시|군|구)$/u.test(sigungu)) return false;
+    if (sido) {
+      const region = regions.find((r) => r.name === sido);
+      if (region && Array.isArray(region.sigungu) && region.sigungu.length > 0 &&
+        !region.sigungu.some((sg) => sg.name === sigungu || (sg.aliases ?? []).includes(sigungu))) return false;
+    }
+    return true;
+  };
+  const resolveValue = (item, rawValue, year) => {
+    if (rawValue === null || rawValue === undefined) return { ok: true, value: null };
+    if (typeof rawValue !== "string" || rawValue.trim() === "" || rawValue.length > 80) return { ok: false };
+    const targetYear = year ?? defaultYearForQuestion(item);
+    const allowedValues = valueOptionsForYear(item, targetYear);
+    const key = optionLabelKey(rawValue);
+    const hit = allowedValues.find((o) => o.value === rawValue) ||
+      allowedValues.find((o) => optionLabelKey(o.value) === key);
+    return hit ? { ok: true, value: hit.value } : { ok: false };
+  };
+
+  if (intent === "compare") {
+    const rawQueries = parsed.schoolQueries;
+    if (!Array.isArray(rawQueries) || rawQueries.length !== 2) return planClarify("school_queries_invalid");
+    const names = [];
+    for (const q of rawQueries) {
+      if (!isValidSchoolQuery(q)) return planClarify("school_query_invalid");
+      names.push(q.trim().replace(/\s+/g, " "));
+    }
+    if (normalizeText(names[0]) === normalizeText(names[1])) return planClarify("school_queries_invalid");
+    const metric = parsed.metric ?? "question";
+    if (!["question", "percentile"].includes(metric)) return planClarify("metric_not_allowed");
+    const year = parsed.year ?? null;
+    if (year !== null && !planYearValid(year)) return planClarify("year_invalid");
+    let questionKey = null;
+    let value = null;
+    if (metric === "question") {
+      const item = findItem(parsed.questionKey);
+      if (!item) return planClarify("question_not_allowed");
+      if (!isApprovedCatalogItem(item)) return planClarify("question_not_approved");
+      questionKey = item.key;
+      const rv = resolveValue(item, parsed.value ?? null, year);
+      if (!rv.ok) return planClarify("value_not_allowed");
+      value = rv.value;
+    } else if (parsed.questionKey !== null && parsed.questionKey !== undefined) {
+      return planClarify("unexpected_key");
+    }
+    if (metric === "percentile" && parsed.value !== null && parsed.value !== undefined) return planClarify("unexpected_key");
+    return {
+      ok: true,
+      source: "ai",
+      plan: { intent: "compare", schoolQueries: names, metric, questionKey, year, value },
+    };
+  }
+
+  if (intent === "region_compare") {
+    const sidos = parsed.sidos;
+    if (!Array.isArray(sidos) || sidos.length !== 2) return planClarify("sidos_invalid");
+    for (const s of sidos) if (typeof s !== "string" || !sidoNames.has(s)) return planClarify("sido_not_allowed");
+    if (sidos[0] === sidos[1]) return planClarify("sidos_invalid");
+    const metric = parsed.metric ?? "question";
+    if (metric !== "question") return planClarify("metric_not_allowed");
+    const item = findItem(parsed.questionKey);
+    if (!item) return planClarify("question_not_allowed");
+    if (!isApprovedCatalogItem(item)) return planClarify("question_not_approved");
+    const year = parsed.year ?? null;
+    if (year !== null && !planYearValid(year)) return planClarify("year_invalid");
+    const rv = resolveValue(item, parsed.value ?? null, year);
+    if (!rv.ok) return planClarify("value_not_allowed");
+    return {
+      ok: true,
+      source: "ai",
+      plan: { intent: "region_compare", sidos: [sidos[0], sidos[1]], metric: "question", questionKey: item.key, year, value: rv.value },
+    };
+  }
+
+  if (intent === "trend") {
+    const metric = parsed.metric ?? "question";
+    if (!["question", "percentile"].includes(metric)) return planClarify("metric_not_allowed");
+    const year = parsed.year ?? null;
+    if (year !== null && !planYearValid(year)) return planClarify("year_invalid");
+    const schoolQuery = parsed.schoolQuery ?? null;
+    if (schoolQuery !== null && !isValidSchoolQuery(schoolQuery)) return planClarify("school_query_invalid");
+    const sido = parsed.sido ?? null;
+    if (sido !== null && (typeof sido !== "string" || !sidoNames.has(sido))) return planClarify("sido_not_allowed");
+    const sigungu = parsed.sigungu ?? null;
+    if (sigungu !== null) {
+      if (sido === null) return planClarify("sido_not_allowed");
+      if (!checkSigungu(sigungu, sido)) return planClarify("sigungu_invalid");
+    }
+    if (schoolQuery === null && sido === null) return planClarify("target_missing");
+    let questionKey = null;
+    if (metric === "question") {
+      const item = findItem(parsed.questionKey);
+      if (!item) return planClarify("question_not_allowed");
+      if (!isApprovedCatalogItem(item)) return planClarify("question_not_approved");
+      questionKey = item.key;
+    } else if (parsed.questionKey !== null && parsed.questionKey !== undefined) {
+      return planClarify("unexpected_key");
+    }
+    return {
+      ok: true,
+      source: "ai",
+      plan: {
+        intent: "trend", metric, questionKey,
+        schoolQuery: schoolQuery === null ? null : schoolQuery.trim().replace(/\s+/g, " "),
+        sido, sigungu, year,
+      },
+    };
+  }
+
+  if (intent === "composite_search") {
+    if (typeof parsed.sido !== "string" || !sidoNames.has(parsed.sido)) return planClarify("sido_not_allowed");
+    const sido = parsed.sido;
+    const sigungu = parsed.sigungu ?? null;
+    if (sigungu !== null && !checkSigungu(sigungu, sido)) return planClarify("sigungu_invalid");
+    const year = parsed.year ?? null;
+    if (year !== null && !planYearValid(year)) return planClarify("year_invalid");
+    const rawConditions = parsed.conditions;
+    if (!Array.isArray(rawConditions) || rawConditions.length < 1 || rawConditions.length > 3) {
+      return planClarify("conditions_invalid");
+    }
+    const conditions = [];
+    const seen = new Set();
+    for (const cond of rawConditions) {
+      if (!cond || typeof cond !== "object" || Array.isArray(cond)) return planClarify("conditions_invalid");
+      for (const k of Object.keys(cond)) {
+        if (!["questionKey", "value", "positive"].includes(k)) return planClarify("conditions_invalid");
+      }
+      const item = findItem(cond.questionKey);
+      if (!item) return planClarify("question_not_allowed");
+      if (!isApprovedCatalogItem(item)) return planClarify("question_not_approved");
+      if (seen.has(item.key)) return planClarify("conditions_invalid");
+      seen.add(item.key);
+      const condYear = year ?? defaultYearForQuestion(item);
+      const entry = item.yearIds?.[condYear];
+      if (!entry || entry.publicationStatus !== "approved_public") return planClarify("question_year_not_approved");
+      const rv = resolveValue(item, cond.value ?? null, condYear);
+      if (!rv.ok || rv.value === null) return planClarify("value_not_allowed");
+      if (cond.positive !== undefined && cond.positive !== null && typeof cond.positive !== "boolean") {
+        return planClarify("conditions_invalid");
+      }
+      conditions.push({ questionKey: item.key, value: rv.value, positive: cond.positive !== false, year: condYear });
+    }
+    return {
+      ok: true,
+      source: "ai",
+      plan: { intent: "composite_search", conditions, sido, sigungu, year },
+    };
+  }
+
+  if (intent === "interpretation") {
+    const topic = parsed.topic;
+    if (typeof topic !== "string" || !INTERPRETATION_TOPICS.includes(topic)) return planClarify("topic_not_allowed");
+    let questionKey = null;
+    if (parsed.questionKey !== null && parsed.questionKey !== undefined) {
+      const item = findItem(parsed.questionKey);
+      if (!item) return planClarify("question_not_allowed");
+      questionKey = item.key;
+    }
+    return { ok: true, source: "ai", plan: { intent: "interpretation", topic, questionKey } };
+  }
+
+  if (intent === "publication_pending") {
+    const item = findItem(parsed.questionKey);
+    if (!item) return planClarify("question_not_allowed");
+    if (isApprovedCatalogItem(item)) return planClarify("question_not_pending");
+    return { ok: true, source: "ai", plan: { intent: "publication_pending", questionKey: item.key } };
+  }
+
+  return planClarify("intent_not_allowed");
+}
+
+// 클라이언트가 돌려준 직전 문맥(body.context)을 화이트리스트로만 정리한다.
+// 조작된 문맥도 여기서 걸러지며, 남는 값은 서버가 다시 검증한다.
+export function sanitizePlanContext(input, options = {}) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const regions = options.regions ?? DEFAULT_SIDO;
+  const catalog = options.catalog ?? FULL_QUESTION_CATALOG;
+  let serialized = "";
+  try {
+    serialized = JSON.stringify(input);
+  } catch {
+    return null;
+  }
+  if (!serialized || serialized.length > 1500) return null;
+  if (INJECTION_PATTERNS.some((p) => p.test(serialized))) return null;
+  const out = {};
+  const knownIntents = [...LEGACY_AI_INTENTS, ...AI_PLAN_INTENTS];
+  if (typeof input.intent === "string" && knownIntents.includes(input.intent)) out.intent = input.intent;
+  if (typeof input.questionKey === "string" && catalog.some((q) => q.key === input.questionKey)) out.questionKey = input.questionKey;
+  if (Number.isInteger(input.year) && input.year >= 2000 && input.year <= 2100) out.year = input.year;
+  if (typeof input.value === "string" && input.value.trim() !== "" && input.value.length <= 80) out.value = input.value.trim();
+  if (typeof input.sido === "string" && regions.some((r) => r.name === input.sido)) out.sido = input.sido;
+  if (typeof input.sigungu === "string" && /^[가-힣]{1,10}(시|군|구)$/u.test(input.sigungu)) out.sigungu = input.sigungu;
+  if (isValidSchoolQuery(input.schoolQuery)) out.schoolQuery = input.schoolQuery.trim().replace(/\s+/g, " ");
+  if (Array.isArray(input.schoolQueries)) {
+    const qs = input.schoolQueries.filter((q) => isValidSchoolQuery(q)).slice(0, 2).map((q) => q.trim().replace(/\s+/g, " "));
+    if (qs.length > 0) out.schoolQueries = qs;
+  }
+  if (Array.isArray(input.sidos)) {
+    const ss = input.sidos.filter((s) => typeof s === "string" && regions.some((r) => r.name === s)).slice(0, 2);
+    if (ss.length > 0) out.sidos = ss;
+  }
+  if (typeof input.metric === "string" && ["question", "percentile"].includes(input.metric)) out.metric = input.metric;
+  if (typeof input.topic === "string" && INTERPRETATION_TOPICS.includes(input.topic)) out.topic = input.topic;
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+// 서버가 응답에 실어 보낼 직전 문맥(plan_context) — 유효한 필드만 남긴다.
+export function planContextFromQuery(query) {
+  if (!query || typeof query !== "object") return null;
+  const out = {};
+  for (const k of ["intent", "questionKey", "year", "value", "sido", "sigungu", "schoolQuery", "schoolQueries", "sidos", "metric", "topic"]) {
+    const v = query[k];
+    if (v === undefined || v === null) continue;
+    if (Array.isArray(v) && v.length === 0) continue;
+    out[k] = v;
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+// 규칙(결정적 키워드)보다 AI 구조화 계획이 필요한 질문인지 판단한다.
+// 비교·연도 변화·복합 조건(목록/추천)·문맥 후속 질문은 규칙 매칭이 문항 하나로
+// 단정해 버리기 쉬우므로 Edge는 이 신호가 있으면 규칙 결과를 접고 AI 해석으로 보낸다.
+export function prefersAiPlan(text, context = null) {
+  const raw = String(text ?? "");
+  const hay = normalizeKoreanQuery(raw);
+  if (!hay) return false;
+  if (context && (context.questionKey || context.intent === "compare" || context.intent === "trend" ||
+      context.intent === "region_compare" || context.intent === "composite_search")) {
+    // 문맥만 바꾸는 짧은 후속 질문: "그럼 작년에는?", "2024년에는?"
+    if (/^(그럼|그러면|그렇다면)?\s*(작년|재작년|올해|20\d{2}\s*년)?\s*(에는|는|은|도)?\s*\??$/.test(hay)) return true;
+    // 학교 이름만 다시 말한 후속 질문: "해강초는?"
+    const names = extractSchoolQueries(raw);
+    if (names.length === 1) {
+      const rest = hay
+        .replace(normalizeText(names[0]), "")
+        .replace(/(에서는|에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|좀|요|이랑)/gu, "")
+        .replace(/[\s,.?!~]/gu, "");
+      if (rest === "") return true;
+    }
+  }
+  if (/비교|어느\s*쪽|어디가\s*더|더\s*(?:편|좋|적|많|높|낮|수직|민주)|중\s*어디|둘\s*중|두\s*학교/.test(hay)) return true;
+  if (/보다|줄었|늘었|없어졌|생겼|좋아졌|나빠졌|변화|시계열|4년\s*간/.test(hay)) return true;
+  if (/추천|찾아줘|찾아\s*줘|싫은데|싫고|없는\s*학교|안\s*하는\s*학교|안\s*해도|적은\s*학교|많은\s*학교|좋은\s*학교/.test(hay)) return true;
+  return false;
 }
