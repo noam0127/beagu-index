@@ -124,3 +124,5 @@ if(require('./helpers/release-contract.cjs').compare(JSON.parse(read('release-in
  cp.execFileSync(process.execPath,['--check','js/school-search-card-v1.js']);
  console.log('PASS v1.31.03 card context and verified comparison source contracts');
 }
+
+// static menu destinations unified for v2.01.44 first-screen structure
