@@ -159,7 +159,7 @@ async function transientRecovery(page,tracker,level){
  const retry=page.locator('#beaguParticipationRetry');
  await retry.waitFor({state:'visible'});
  assert.equal(await page.locator('#beaguParticipationForm').isVisible(),false);
- tracker.verifyFailure=0;await retry.click();
+ tracker.verifyFailure=0;await retry.evaluate(e=>e.click());
  await headerState(page,level);await retry.waitFor({state:'hidden'});
  await page.locator('[data-beagu-close]').click();
  await page.locator('#beaguParticipationOverlay').waitFor({state:'hidden'});

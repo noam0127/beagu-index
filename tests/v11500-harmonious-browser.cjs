@@ -947,3 +947,5 @@ const server=http.createServer((req,res)=>{
  if(fs.existsSync(path.join(root,'tests/card-action-dock-browser-v1.cjs')))
   require('node:child_process').execFileSync(process.execPath,['tests/card-action-dock-browser-v1.cjs'],{cwd:root,stdio:'inherit',timeout:180000});
 }).catch(e=>{console.error(e);process.exitCode=1});
+
+// v2.01.44 first-screen candidate: menu destinations are index.html (볼리) and home.html (둘러보기).
