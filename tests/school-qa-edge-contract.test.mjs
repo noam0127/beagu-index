@@ -503,11 +503,17 @@ test("AI 제공자 실패는 상태·이유 코드로 남기고 관리자 진단
   for (const banned of ["apiKey", "x-goog-api-key", "question"]) {
     assert.ok(!diagBlock.includes(banned), banned);
   }
-  // Gemini 3.x는 thinkingBudget을 400 INVALID_ARGUMENT로 닫을 수 있다 — 보내지 않고
-  // responseMimeType JSON만 요청한다(gemini-3.5-flash-lite 기본 thinking 수준은 MINIMAL).
+  // Gemini 4 Hydrogen(Edge v33)은 JSON·텍스트 두 모드 모두 thinkingLevel HIGH를 요청한다.
+  // thinkingBudget·MINIMAL은 Hydrogen이 400으로 거절하므로 보내지 않는다.
   assert.match(src, /responseMimeType: "application\/json",/);
-  assert.doesNotMatch(src, /thinkingConfig:/);
+  assert.equal((src.match(/thinkingConfig: \{ thinkingLevel: "HIGH" \},/g) ?? []).length, 2);
   assert.doesNotMatch(src, /thinkingBudget:/);
+  assert.doesNotMatch(src, /thinkingLevel: "MINIMAL"/);
+  // temperature·topP·topK도 보내지 않는다(Hydrogen 400).
+  const geminiBlock = src.slice(src.indexOf("async function callGemini("), src.indexOf("const AI_PROVIDERS: Record<"));
+  assert.doesNotMatch(geminiBlock, /temperature:/);
+  assert.doesNotMatch(geminiBlock, /topP:/);
+  assert.doesNotMatch(geminiBlock, /topK:/);
   // thought 파트가 앞에 와도 최종 답변 파트만 읽는다
   assert.match(src, /p\.thought !== true/);
   // 응답 실패와 시간 초과·네트워크 오류를 구분한다
@@ -702,9 +708,11 @@ test("natural clarify: 고정 문구 대신 assistant_reply·clarify_options로 
     (schoolBlock.match(/await refundIfCharged\(input\.caller, input\.dailyLimit, input\.charged, input\.usageFields\);/g) || []).length >= 3,
   );
   // 안내 AI는 텍스트 응답(JSON 모드 아님)으로 받고, 실패하면 고정 대체 문구
-  assert.match(src, /const result = await AI_PROVIDERS\[name\]\(promptSystem, user, false\);/);
+  assert.match(src, /const result = await AI_PROVIDERS\[name\]\(promptSystem, user, false, ASSISTANT_REPLY_TIMEOUT_MS\);/);
   assert.match(src, /generationConfig: json\s*\n\s*\? \{/);
-  assert.match(src, /maxOutputTokens: 512,/);
+  // 생각 토큰까지 maxOutputTokens에 들어가는 Hydrogen에서는 512 상한이 답을 자른다
+  assert.match(src, /maxOutputTokens: 65_536,/);
+  assert.doesNotMatch(src, /maxOutputTokens: 512,/);
   assert.match(src, /reply_source: "ai" \| "fallback"/);
   assert.match(src, /const ASSISTANT_FALLBACK_POOLS: Record</);
   assert.match(src, /function pickAssistantFallback\(/);

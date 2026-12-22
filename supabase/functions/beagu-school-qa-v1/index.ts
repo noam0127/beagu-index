@@ -102,11 +102,12 @@ const BURST_LIMIT = (() => {
 })();
 
 const MAX_QUESTION_LENGTH = 500;
+// DB·인증 fetch 등 AI 제공자 호출 밖의 공용 타임아웃. 제공자 호출은 아래 전용 예산을 쓴다.
 const AI_TIMEOUT_MS = 8_000;
-// 질문 의도 해석(AI) 전용 제공자 호출 타임아웃. Gemini가 잠깐 느릴 때 8초에서 곧바로
-// provider_unavailable(503)로 실패하지 않도록 넉넉히 둔다(2026-12-22 실사용 관찰).
-// DB·인증 fetch와 자연어 안내·답변 문장 호출은 종전 값(AI_TIMEOUT_MS·ANSWER_TEXT_TIMEOUT_MS)을 쓴다.
-const AI_INTERPRET_TIMEOUT_MS = 15_000;
+// 질문 의도 해석(AI) 전용 제공자 호출 타임아웃. Gemini 4 Hydrogen(thinkingLevel HIGH)은
+// 생각 토큰까지 만드느라 응답이 길어져 60초까지 기다린다(2026-12-22 Hydrogen 전환, Edge v33).
+// DB·인증 fetch는 AI_TIMEOUT_MS(8초) 그대로다.
+const AI_INTERPRET_TIMEOUT_MS = 60_000;
 // 공개 집계가 승인된 최신 연도. 2026은 공개 승인 집계 연결 전까지
 // 기본 연도로 쓰지 않는다(명시 질의 시에도 RPC 스텁이 닫는다).
 const DEFAULT_YEAR = 2025;
@@ -1086,15 +1087,18 @@ async function callGemini(system: string, user: string, json = true, timeoutMs?:
           contents: [{ role: "user", parts: [{ text: user }] }],
           generationConfig: json
             ? {
-              // 질문 해석은 짧은 JSON 객체 하나다. 현재 모델(gemini-3.5-flash-lite)은
-              // 기본 thinking 수준이 MINIMAL이라 별도 thinking 설정 없이 빠르게 답한다.
-              // Gemini 3.x는 temperature와 2.5식 thinkingBudget을 deprecated로 보며,
-              // thinkingBudget은 400 INVALID_ARGUMENT를 낼 수 있어 보내지 않는다.
+              // 질문 해석은 짧은 JSON 객체 하나다. Gemini 4 Hydrogen은 thinkingLevel을
+              // LOW·MEDIUM·HIGH·XHIGH로 받고 기본이 HIGH다(GenerateContent REST는 대문자).
+              // thinkingBudget·temperature·topP·topK는 Hydrogen이 400으로 거절한다.
               responseMimeType: "application/json",
+              thinkingConfig: { thinkingLevel: "HIGH" },
             }
             : {
-              // 자연어 안내 문장(assistant_reply)은 JSON 모드 없이 일반 텍스트로 받는다.
-              maxOutputTokens: 512,
+              // 자연어 안내·답변 문장(assistant_reply·answer_text)은 JSON 모드 없이 일반 텍스트.
+              // 생각 토큰이 maxOutputTokens에 함께 계산되므로 작은 상한(512)이면 답이 잘린다.
+              // Hydrogen REST 기본 상한과 같은 65,536으로 둔다(Google 권고).
+              maxOutputTokens: 65_536,
+              thinkingConfig: { thinkingLevel: "HIGH" },
             },
         }),
         signal: AbortSignal.timeout(timeoutMs ?? AI_TIMEOUT_MS),
@@ -1335,6 +1339,9 @@ const ASSISTANT_REPLY_MAX_ATTEMPTS = 2;
 const ASSISTANT_REPLY_RETRY_NOTE =
   "- 이전 응답은 인사말뿐이거나 너무 짧았습니다. 질문에 맞는 안내 문장을 2~4문장으로 다시 써 주세요.";
 const ASSISTANT_REPLY_MIN_CHARS = 15;
+// 자연어 안내 문장(assistant_reply) 제공자 호출 타임아웃. Gemini 4 Hydrogen(thinkingLevel HIGH)
+// 전환으로 30초 — 저품질 재요청까지 하면 최악 30초×2회=60초다(2026-12-22 Edge v33).
+const ASSISTANT_REPLY_TIMEOUT_MS = 30_000;
 const ASSISTANT_GREETING_ONLY_RE = /^(?:(?:안녕하세요|안녕하십니까|안녕|반갑습니다|반가워요|네|예|넵|응|죄송합니다|죄송해요|죄송|미안합니다|미안해요|감사합니다|감사해요|고맙습니다|고마워요|알겠습니다|알겠어요|그렇군요|그렇습니다)[\s.,!?~…·'"()\-]*)+$/u;
 
 function isMeaningfulAssistantReply(text: string): boolean {
@@ -1357,7 +1364,7 @@ async function generateAssistantReply(
     for (let attempt = 1; attempt <= ASSISTANT_REPLY_MAX_ATTEMPTS; attempt++) {
       // 재요청은 같은 프롬프트에 짧은 보강 한 줄만 덧붙인다(질문·규칙은 그대로).
       const promptSystem = attempt === 1 ? system : `${system}\n${ASSISTANT_REPLY_RETRY_NOTE}`;
-      const result = await AI_PROVIDERS[name](promptSystem, user, false);
+      const result = await AI_PROVIDERS[name](promptSystem, user, false, ASSISTANT_REPLY_TIMEOUT_MS);
       if (!result.ok) {
         if (result.code !== "not_configured") failures.push(`${name}:${result.code}`);
         break; // 키 없음/장애 → 다음 제공자
@@ -1396,8 +1403,9 @@ async function generateAssistantReply(
 
 const ANSWER_TEXT_MAX_CHARS = 600;
 // 답변 문장 생성은 외부 래퍼(withAnswerTextTimeout)와 제공자 fetch(AbortSignal.timeout) 모두
-// 이 예산을 쓴다. 의도 해석·자연어 안내·DB·인증 fetch는 AI_TIMEOUT_MS(8초) 그대로다.
-const ANSWER_TEXT_TIMEOUT_MS = 10_000;
+// 이 예산을 쓴다. Gemini 4 Hydrogen(thinkingLevel HIGH)은 짧은 답변 문장에도 생각 토큰이
+// 붙어 길어지므로 45초(2026-12-22 Edge v33). DB·인증 fetch는 AI_TIMEOUT_MS(8초) 그대로다.
+const ANSWER_TEXT_TIMEOUT_MS = 45_000;
 
 type AnswerTextLink = { label: string; href: string };
 

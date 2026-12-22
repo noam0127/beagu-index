@@ -337,22 +337,32 @@ test("⑤ 레벨·한도 불변: 문장 생성은 한도 계산·차감을 바�
   assert.equal(r4.data.message.includes("공개 승인 대표값"), false);
 });
 
-test("⑥ 타임아웃 상수·제공자 인자: 해석 15초, 답변 문장 10초(fetch 포함), 다른 fetch 8초 유지", () => {
+test("⑥ 타임아웃 상수·제공자 인자: 해석 60초, 답변 문장 45초, 안내문 30초, 다른 fetch 8초 유지", () => {
   const src = readFileSync(
     new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url),
     "utf8",
   );
   assert.equal((src.match(/const ANSWER_TEXT_TIMEOUT_MS = /g) ?? []).length, 1);
-  assert.match(src, /^const ANSWER_TEXT_TIMEOUT_MS = 10_000;$/m);
+  assert.match(src, /^const ANSWER_TEXT_TIMEOUT_MS = 45_000;$/m);
   assert.match(src, /^const AI_TIMEOUT_MS = 8_000;$/m);
-  assert.match(src, /^const AI_INTERPRET_TIMEOUT_MS = 15_000;$/m);
-  // 답변 문장 호출은 래퍼와 제공자 fetch 모두 10초를 넘긴다
+  assert.match(src, /^const AI_INTERPRET_TIMEOUT_MS = 60_000;$/m);
+  assert.equal((src.match(/const ASSISTANT_REPLY_TIMEOUT_MS = /g) ?? []).length, 1);
+  assert.match(src, /^const ASSISTANT_REPLY_TIMEOUT_MS = 30_000;$/m);
+  // 종전 값(해석 15초·답변 문장 10초·안내문 기본 8초)은 남아 있지 않다
+  assert.doesNotMatch(src, /AI_INTERPRET_TIMEOUT_MS = 15_000/);
+  assert.doesNotMatch(src, /ANSWER_TEXT_TIMEOUT_MS = 10_000/);
+  // 답변 문장 호출은 래퍼와 제공자 fetch 모두 45초를 넘긴다
   assert.match(src, /withAnswerTextTimeout\(AI_PROVIDERS\[name\]\(system, user, false, ANSWER_TEXT_TIMEOUT_MS\), ANSWER_TEXT_TIMEOUT_MS\)/);
-  // 의도 해석 호출은 전용 15초 상수를 넘긴다
+  // 의도 해석 호출은 전용 60초 상수를 넘긴다
   assert.match(src, /AI_PROVIDERS\[name\]\(system, user, true, AI_INTERPRET_TIMEOUT_MS\)/);
-  // 자연어 안내 호출은 종전 8초 기본값 그대로다(재요청도 같은 호출을 쓰되 시도는 2회까지)
-  assert.match(src, /const result = await AI_PROVIDERS\[name\]\(promptSystem, user, false\);/);
+  // 자연어 안내 호출은 전용 30초 상수를 넘긴다(재요청도 같은 호출을 쓰되 시도는 2회까지)
+  assert.match(src, /const result = await AI_PROVIDERS\[name\]\(promptSystem, user, false, ASSISTANT_REPLY_TIMEOUT_MS\);/);
   assert.match(src, /const ASSISTANT_REPLY_MAX_ATTEMPTS = 2;/);
+  // Gemini 4 Hydrogen: 두 모드 모두 thinkingLevel HIGH, 텍스트 모드 maxOutputTokens 65,536
+  assert.equal((src.match(/thinkingConfig: \{ thinkingLevel: "HIGH" \},/g) ?? []).length, 2);
+  assert.match(src, /maxOutputTokens: 65_536,/);
+  assert.doesNotMatch(src, /maxOutputTokens: 512,/);
+  assert.doesNotMatch(src, /thinkingBudget:/);
   // 제공자 함수 3개 모두 timeoutMs ?? AI_TIMEOUT_MS를 쓰고, 타입도 4번째 선택 인자를 갖는다
   const providerAt = src.indexOf("async function callWorkersAi(");
   const providerEnd = src.indexOf("const AI_PROVIDERS: Record<");
@@ -365,7 +375,7 @@ test("⑥ 타임아웃 상수·제공자 인자: 해석 15초, 답변 문장 10�
   assert.match(src, /\(system: string, user: string, json\?: boolean, timeoutMs\?: number\) => Promise<AiProviderResult>/);
 });
 
-test("⑦ 하네스: 실제 호출도 의도 해석 15초·답변 문장 10초·DB 8초 타임아웃으로 나뉜다", async (t) => {
+test("⑦ 하네스: 실제 호출도 의도 해석 60초·답변 문장 45초·DB 8초 타임아웃으로 나뉜다", async (t) => {
   const seen = [];
   const original = AbortSignal.timeout;
   t.mock.method(AbortSignal, "timeout", (ms) => {
@@ -377,11 +387,41 @@ test("⑦ 하네스: 실제 호출도 의도 해석 15초·답변 문장 10초·
   setAiOutput(q, { intent: "official_fact", schoolQuery: "해강초", fact: "teachers", sido: null, sigungu: null });
   const r = await askEdge(q, { level: 1 });
   assert.equal(r.data.status, "answered");
-  // 의도 해석(AI 1회)은 15초, 답변 문장 생성(AI 1회)은 10초
-  assert.equal(seen.filter((ms) => ms === 15_000).length, 1);
-  assert.equal(seen.filter((ms) => ms === 10_000).length, 1);
-  assert.ok(seen.indexOf(15_000) < seen.indexOf(10_000));
+  // 의도 해석(AI 1회)은 60초, 답변 문장 생성(AI 1회)은 45초
+  assert.equal(seen.filter((ms) => ms === 60_000).length, 1);
+  assert.equal(seen.filter((ms) => ms === 45_000).length, 1);
+  assert.ok(seen.indexOf(60_000) < seen.indexOf(45_000));
   // DB fetch는 8초 그대로
   assert.ok(seen.filter((ms) => ms === 8_000).length >= 1);
-  assert.deepEqual([...new Set(seen)].sort((a, b) => a - b), [8_000, 10_000, 15_000]);
+  assert.deepEqual([...new Set(seen)].sort((a, b) => a - b), [8_000, 45_000, 60_000]);
+});
+
+test("⑧ Gemini 요청 body: 의도 해석·답변 문장 모두 thinkingLevel HIGH, 텍스트만 maxOutputTokens 65,536", async () => {
+  const q = "해강초 교사 몇 명이야?";
+  setUsage(0, 15);
+  setAiOutput(q, { intent: "official_fact", schoolQuery: "해강초", fact: "teachers", sido: null, sigungu: null });
+  setAnswerText(q, "2024년 공시 기준 해강초등학교의 교원 수는 38명입니다. 자세한 내용은 해강초등학교 학교 리포트(school-report.html?school_id=SYN-BS-01)에서 확인하실 수 있습니다.");
+  const r = await askEdge(q, { level: 1 });
+  assert.equal(r.data.status, "answered");
+  const bodies = getCalls()
+    .filter((c) => c.url.includes("generativelanguage.googleapis.com"))
+    .map((c) => JSON.parse(c.body));
+  assert.equal(bodies.length, 2);
+  // 1번째: 의도 해석(JSON 모드) — thinkingLevel HIGH, maxOutputTokens 없음
+  const interp = bodies[0].generationConfig;
+  assert.equal(interp.responseMimeType, "application/json");
+  assert.deepEqual(interp.thinkingConfig, { thinkingLevel: "HIGH" });
+  assert.equal("maxOutputTokens" in interp, false);
+  // 2번째: 답변 문장(텍스트 모드) — thinkingLevel HIGH + maxOutputTokens 65,536
+  const answer = bodies[1].generationConfig;
+  assert.equal("responseMimeType" in answer, false);
+  assert.deepEqual(answer.thinkingConfig, { thinkingLevel: "HIGH" });
+  assert.equal(answer.maxOutputTokens, 65_536);
+  // Hydrogen이 400으로 거절하는 필드(thinkingBudget·temperature·topP·topK·MINIMAL)는 없다
+  for (const cfg of [interp, answer]) {
+    for (const banned of ["thinkingBudget", "temperature", "topP", "topK"]) {
+      assert.equal(banned in cfg, false, banned);
+    }
+    assert.notEqual(cfg.thinkingConfig.thinkingLevel, "MINIMAL");
+  }
 });
