@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.01.38",
-  "name": "회원증을 챙기는 코트",
-  "summary": "회원증을 챙기는 코트 · 공통참여코드로 로그인한 경우 레벨 배지에 개인코드 로그인 안내가 표시됩니다. 배지를 열면 회원증 확인 방법과 개인참여코드 입력 방법을 볼 수 있습니다. 챌린지의 회원 만들기는 비회원으로 확인된 경우에만 표시합니다.",
-  "branch": "dev/muse-members-v20138-20261222",
+  "version": "v2.01.42",
+  "name": "이름을 바로잡는 코트",
+  "summary": "이름을 바로잡는 코트 · 홈 피드 카드에서 제주시교육지원청이 '시지원청'으로만 보이던 이름 줄이기 오류를 고칩니다. 전남광주통합특별시가 붙은 광주·전남 지원청 이름이 줄지 않던 문제도 학교 상세의 지원청 배지와 함께 고칩니다.",
+  "branch": "dev/officename-v20142-20261222",
   "baseline": {
-    "version": "v2.01.37",
-    "sha": "7c8761d5f842b02ec445d4b61539e7a124dd18c5"
+    "version": "v2.01.38",
+    "sha": "d2dae1e5c27fef62ef3cfaf2d7a9ac9376ad72bc"
   },
-  "scope_type": "shared-code-badge-guest-enrollment",
+  "scope_type": "office-name-shortening-fix",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

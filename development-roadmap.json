@@ -7426,6 +7426,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 330,
+      "version": "v2.01.42",
+      "name": "이름을 바로잡는 코트",
+      "scope": "이름을 바로잡는 코트 · 홈 피드 카드에서 제주시교육지원청이 '시지원청'으로만 보이던 이름 줄이기 오류를 고칩니다. 전남광주통합특별시가 붙은 광주·전남 지원청 이름이 줄지 않던 문제도 학교 상세의 지원청 배지와 함께 고칩니다.",
+      "scope_type": "office-name-shortening-fix",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/officename-v20142-20261222",
+      "baseline_sha": "d2dae1e5c27fef62ef3cfaf2d7a9ac9376ad72bc",
+      "dependencies": [
+        "v2.01.38"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -7,7 +7,7 @@ const valid=(value,max=100)=>typeof value==='number'&&Number.isFinite(value)&&va
 const element=(tag,cls,text)=>{const node=doc.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=String(text);return node;};
 const shortSchool=name=>String(name||'학교').replace(/초등학교(?=\s|$)/g,'초').replace(/초등학교(?=\()/g,'초');
 const escapeRegExp=s=>String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const shortOffice=(office,region)=>String(office||'').replace(/^(?:서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|세종특별자치시|경기도|강원특별자치도|충청북도|충청남도|전북특별자치도|전라북도|전라남도|경상북도|경상남도|제주특별자치도)/,'').replace(/교육지원청$/,'').replace(region?new RegExp('^'+escapeRegExp(region)):/^$/,'');
+const shortOffice=(office,region)=>{const base=String(office||'').replace(/^(?:전남광주통합특별시|서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|세종특별자치시|경기도|강원특별자치도|충청북도|충청남도|전북특별자치도|전라북도|전라남도|경상북도|경상남도|제주특별자치도)/,'').replace(/교육지원청$/,'');if(!region)return base;const trimmed=base.replace(new RegExp('^'+escapeRegExp(region)),'');return trimmed.length>=2?trimmed:base;};
 const metricSpecs=Object.freeze([
  {key:'student_count',label:'학생',full:'학생 수',unit:'명',max:100000,description:'2026 학교알리미 공시 기준의 학생 수입니다.'},
  {key:'teacher_total',label:'교원',full:'교원 수',unit:'명',max:10000,description:'2026 학교알리미 공시의 초등 정교사 수입니다.'},

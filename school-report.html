@@ -1605,7 +1605,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <link rel="stylesheet" href="styles/school-discovery-v1.css?v=nearby-e3030dcbc651">
 <link rel="stylesheet" href="styles/beagu-home-feed-card-v1.css?v=nearby-5b9f8dbc1510">
 <script src="js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1"></script>
-<script src="js/beagu-home-feed-card-v1.js?v=20261215-uniform-r1"></script>
+<script src="js/beagu-home-feed-card-v1.js?v=20261222-officename-r1"></script>
 <script src="js/school-discovery-v1.js?v=nearby-290225846423"></script>
 <link rel="stylesheet" href="styles/mbti-detail-footer.css?v=13106">
 <script src="js/mbti-catalog.js?v=12307-r81"></script>
@@ -2888,7 +2888,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     else $('regionText').textContent=regionLabel;
     $('schoolAddress').textContent=s.address||'주소 정보 없음';
     const office=badgeOfficeRaw;
-    const shortOffice=office.replace(/^(서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|세종특별자치시|경기도|강원특별자치도|강원도|충청북도|충청남도|전북특별자치도|전라북도|전라남도|경상북도|경상남도|제주특별자치도)\s*/,'').replace(/교육지원청$/,'').trim();
+    const shortOffice=office.replace(/^(전남광주통합특별시|서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|세종특별자치시|경기도|강원특별자치도|강원도|충청북도|충청남도|전북특별자치도|전라북도|전라남도|경상북도|경상남도|제주특별자치도)\s*/,'').replace(/교육지원청$/,'').trim();
     if(badgeOffice)$('schoolOffice').replaceChildren(badgeLink(shortOffice||office,badgeOffice,badgeOffice+' 카드로 이동'));
     else $('schoolOffice').textContent=shortOffice||office||'지원청 정보 없음';
     $('schoolOffice').title=office;
