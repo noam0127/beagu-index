@@ -158,6 +158,8 @@ async function scenario(name, test, { query = '', code = '', user = 'A', contrac
         });
       }
       assert.match(url,/beagu-school-qa-v1$/);
+      if (['list_threads','get_thread','delete_thread'].includes(action))
+        assert.equal(body.history_client,'separate-sessions-v1');
       mock.calls.push({ ...body, id, code:x });
       if (mock.pause === action) {
         mock.pause = '';

@@ -1652,7 +1652,7 @@ function formatThreadDate(value) {
 }
 
 function historyRequest(action, extra, session) {
-  return callQa({ action, ...extra }, session, true);
+  return callQa({ action, ...extra, history_client: "separate-sessions-v1" }, session, true);
 }
 
 function setHistoryAccess(value) {
