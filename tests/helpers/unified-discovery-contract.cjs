@@ -25,6 +25,9 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.01.42 office-name fix: reverse only its feed-card cache revision.
+ {const key='js/beagu-home-feed-card-v1.js?v=20261222-officename-r1"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single officename reference');h=h.replace(key,'js/beagu-home-feed-card-v1.js?v=20261220-quickwins-r1"');}}
  // v2.01.18 nav redesign: reverse the reviewed static nav additions (first
  // school-qa link and the index label) before older contracts run.
  {
