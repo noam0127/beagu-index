@@ -114,9 +114,55 @@ assert.ok(read('js/challenge.js').includes('[A-HJ-NP-Z2-9]{10}'),
 assert.ok(read('supabase/functions/beagu-challenge-identity/index.ts').includes('[A-HJ-NP-Z2-9]{10}'),
  'Edge function validates new 10-character format');
 
-assert.ok(challenge.indexOf('id="identityCode"') > challenge.indexOf('</section>',challenge.indexOf('id="certificate"')),
- 'Identity code must be outside the image capture root');
-assert.match(challenge,/data-html2canvas-ignore="true"/,'Private code should never render in generated certificate');
+function assertMemberCaptureBoundary(markup){
+ // Static section-boundary check; nested sections must not truncate the capture root.
+ // Do not treat comments or script/style text as live markup.
+ const source=markup.replace(/<!--[\s\S]*?-->/g,'').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'');
+ const tags=[...source.matchAll(/<(?:[^<>"']|"[^"]*"|'[^']*')+>/g)];
+ const idOf=tag=>tag.match(/\sid\s*=\s*(["'])(.*?)\1/i)?.[2];
+ const uniqueTag=id=>{
+   const matches=tags.filter(t=>idOf(t[0])===id);
+   if(matches.length!==1)throw Error('Missing or duplicate id: '+id);
+   return matches[0];
+ };
+ const sectionRange=id=>{
+   const start=uniqueTag(id);
+   if(!/^<section\b/i.test(start[0]))throw Error('Expected section: '+id);
+   let depth=0;
+   for(const t of tags){
+     if(t.index<start.index)continue;
+     if(/^<section\b/i.test(t[0]))depth++;
+     if(/^<\/section\s*>/i.test(t[0]))depth--;
+     if(depth===0)return {start:start.index,end:t.index+t[0].length,tag:start[0]};
+   }
+   throw Error('Unclosed section: '+id);
+ };
+ const root=sectionRange('certificate'),member=sectionRange('challengeIdentityPanel'),referral=sectionRange('challengeReferralPanel');
+ const outside=(a,b)=>a.end<=b.start||a.start>=b.end;
+ const inside=(t,r)=>t.index>=r.start&&t.index+t[0].length<=r.end;
+ for(const r of [member,referral]){
+   if(!outside(r,root))throw Error('Private panel overlaps certificate');
+   if(!/\sdata-html2canvas-ignore\s*=\s*(["'])true\1/i.test(r.tag))throw Error('Private panel capture ignore missing');
+ }
+ if(!inside(uniqueTag('identityCode'),member)||!inside(uniqueTag('challengeReferralLink'),referral))throw Error('Secret outside protected panel');
+ for(const t of tags){
+   if(inside(t,root)&&(/\sdata-referral-secret(?:\s|=|>)/i.test(t[0])||['identityCode','challengeReferralLink','challengeIdentityPanel','challengeReferralPanel'].includes(idOf(t[0]))))throw Error('Secret in capture root');
+ }
+ return true;
+}
+assert.ok(assertMemberCaptureBoundary(challenge),'Identity and referral panels must be outside the complete nested image capture root');
+// Both old (below) and user-requested (above) layouts remain secure; a nested
+// section must not mask a later secret in the enclosing certificate.
+const memberFixture="<section id=\"challengeIdentityPanel\" data-html2canvas-ignore=\"true\"><strong id=\"identityCode\">private</strong></section>";
+const referralFixture="<section id=\"challengeReferralPanel\" data-html2canvas-ignore=\"true\"><input id=\"challengeReferralLink\"></section>";
+const certificateFixture="<section id=\"certificate\"><section><p>nested public</p></section><p>public</p></section>";
+assert.ok(assertMemberCaptureBoundary(memberFixture+certificateFixture+referralFixture));
+assert.ok(assertMemberCaptureBoundary(certificateFixture+memberFixture+referralFixture));
+assert.throws(()=>assertMemberCaptureBoundary(certificateFixture.replace('<p>public</p>',memberFixture)+referralFixture));
+assert.throws(()=>assertMemberCaptureBoundary(certificateFixture.replace('<p>public</p>',referralFixture)+memberFixture));
+assert.throws(()=>assertMemberCaptureBoundary(memberFixture+certificateFixture+memberFixture+referralFixture));
+assert.throws(()=>assertMemberCaptureBoundary(memberFixture.replace(' data-html2canvas-ignore="true"','')+certificateFixture+referralFixture));
+assert.throws(()=>assertMemberCaptureBoundary(memberFixture+certificateFixture.replace('<p>public</p>','<p data-referral-secret>private</p>')+referralFixture));
 assert.ok(challenge.includes('id="challengeReferralTag"') &&
  read('js/challenge-referral-v1.js').includes("'Lv.2 참여코드(비활성)'"),
  'Private identity code remains marked for private keeping until earned Lv2');

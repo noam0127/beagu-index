@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "proposed": true,
+  "currency": "P",
+  "cash_value": false,
+  "transferable": false,
+  "earn": {
+    "promotion_once": 100,
+    "flash_survey_per_unique_valid_response": 30,
+    "flash_survey_max_rewarded_per_day": 3,
+    "daily_survey_cap": 90,
+    "skip": 0,
+    "same_reward_for_yes_no_unknown": true
+  },
+  "items": [
+    {
+      "id": "card_theme_01",
+      "label": "회원증 테마",
+      "price": 150
+    },
+    {
+      "id": "profile_badge_01",
+      "label": "회원증 장식 훈장",
+      "price": 200
+    },
+    {
+      "id": "game_skin_01",
+      "label": "게임 스킨",
+      "price": 300
+    },
+    {
+      "id": "game_effect_01",
+      "label": "스파이크 효과",
+      "price": 500
+    }
+  ],
+  "server_requirements": [
+    "verified personal Lv2 and consented Lv3 entitlement",
+    "unique subject and survey instance reward key",
+    "server-owned immutable reward rules",
+    "transactional answer and ledger credit",
+    "transactional item debit and ownership",
+    "no negative balances",
+    "no client-issued credits",
+    "no real currency conversion",
+    "consent withdrawal disables personalization and new survey offers; existing balance treatment to be decided",
+    "same reward regardless of answer; optional skip does not restrict access",
+    "accept only yes/no/unknown as answer values; dismissal is not an answer and earns no credit",
+    "store unknown separately; never interpret unknown as no"
+  ]
+}
