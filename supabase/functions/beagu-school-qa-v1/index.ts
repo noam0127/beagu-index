@@ -39,6 +39,8 @@ import {
   limitExceededNotice,
   matchRuleQuery,
   matchServiceFaq,
+  OFFICIAL_FACT_KEYS,
+  OFFICIAL_FACT_META,
   optionLabelKey,
   PENDING_ALTERNATIVES,
   prefersAiPlan,
@@ -853,19 +855,33 @@ function buildInterpretationPrompt(
     "학교 이름이 없으면 school_item·school_info를 쓰지 마라. school_item·school_info에서는 schoolQuery를 비워 두지 마라.",
     "특정 지역의 초등학교 목록·개수·이름을 묻고(예: 「강원도의 학교들」, 「부산 연제구 초등학교 알려줘」) 설문 문항은 묻지 않으면 intent를 \"region_schools\"로 하고 sido에 시도 정식명(알 수 없으면 null), sigungu에 구·군·시(없으면 null)를 적는다. questionKey·year·value·schoolQuery는 null로 둔다.",
     "설문 항목(카탈로그의 모든 문항: 토요근무·친목회·휴식·수업시수·조퇴 구두보고 등)이나 출근·근무·비율·통계를 함께 물으면 region_schools를 쓰지 말고 ratio 또는 list로 해석하라(예: 「작년에 부산 초등학교들은 토요일에 출근하는 편이었어?」 → ratio·saturday_work).",
-    "「배구지수 순위」「몇 위」「점수」처럼 배구지수가 제공하지 않는 평가·순위·점수를 물으면 지어내지 말고 빈 객체 {}만 출력하라.",
+    "「배구지수 순위」「몇 위」「지역 평균」「수직성 지수」처럼 배구지수가 제공하지 않는 평가·순위·평균·지수를 물으면 지어내지 말고 interpretation(topic=index_not_provided)으로 안내하라(빈 객체로 두지 마라).",
     `오늘은 ${todayKst}(한국시간)이다. 「작년」은 ${lastYear}년, 「재작년」은 ${lastYear - 1}년으로 적는다. 「올해」를 가리키거나 연도 언급이 없으면 year는 null로 둔다.`,
     "문항이나 지역을 특정할 수 없으면 빈 객체 {}만 출력하라. 되묻는 문장은 서버가 고정 문구로 낸다.",
     "숫자·비율·질문에 없는 학교명을 지어내지 마라. 카탈로그에 없는 questionKey를 만들지 마라.",
-    "[확장 의도 — 위 5개 기본 의도로 확정되지 않을 때만 아래 6개를 쓴다. 키·지역명·선택지는 카탈로그에 있는 것만 글자 그대로 적는다.]",
-    'compare(두 학교 비교): {"intent":"compare","schoolQueries":["학교A","학교B"],"metric":"question","questionKey":"카탈로그 key","year":null,"value":null}. 배구지수·백분위 비교면 metric을 "percentile"로 하고 questionKey는 null로 둔다.',
-    'region_compare(두 시도 비교): {"intent":"region_compare","sidos":["시도 정식명 A","시도 정식명 B"],"metric":"question","questionKey":"카탈로그 key","year":null,"value":null}. 지역의 수직성 지수·평균·순위 비교는 없는 지표이므로 만들지 말고 interpretation(topic=index_not_provided)으로 안내하라.',
-    'trend(연도별 변화): {"intent":"trend","metric":"question","questionKey":"카탈로그 key","schoolQuery":null,"sido":null,"sigungu":null,"year":null}. 배구지수 백분위 변화면 metric을 "percentile"로 하고 questionKey는 null로 둔다. 2026년을 물으면 year에 2026을 그대로 적어라(서버가 공개 승인 전 안내로 닫는다).',
-    'composite_search(조건을 모두 만족하는 학교 목록·추천): {"intent":"composite_search","conditions":[{"questionKey":"카탈로그 key","value":"카탈로그 선택지 그대로","positive":true}],"sido":"시도 정식명","sigungu":null,"year":null}. conditions는 1~3개이고, value는 그 문항의 options[연도]에 있는 문자열을 글자 그대로 적는다. positive가 false면 그 선택지가 아닌 학교를 뜻한다. 조건이 조사되지 않은 항목이면 지어내지 말고 interpretation(topic=not_surveyed)을 써라.',
-    'interpretation(지표 해석·자료 없음·범위 안내 — 수치 없음): {"intent":"interpretation","topic":"index_meaning"|"index_not_provided"|"junior_teacher_ratio"|"privacy"|"not_surveyed"|"service_scope"|"judgment_limit"|"missing_data","questionKey":null}. 숫자·문장을 지어내지 말고 topic 하나만 고른다.',
+    "[의도 선택 순서] 기본 5개 의도(list·ratio·school_item·school_info·region_schools)로 확정되지 않을 때만 아래 확장 의도를 쓴다. 비교·지역 비교·추세·복합 조건 추천·공개 승인 전 질문에 interpretation을 먼저 쓰지 말고, 다음 순서로 맞는 의도를 찾는다: compare(두 학교 비교) → region_compare(두 시도 비교) → trend(연도별 변화) → composite_search(조건 목록·추천) → publication_pending(공개 승인 전 항목) → official_fact(공식 학교정보) → interpretation(개념·범위·자료 없음 안내). interpretation은 위 어느 의도로도 조회·안내할 수 없을 때만 쓴다.",
+    "[확장 의도 — 키·지역명·선택지는 카탈로그에 있는 것만 글자 그대로 적는다.]",
+    'compare(두 학교 비교): {"intent":"compare","schoolQueries":["학교A","학교B"],"metric":"question","questionKey":"카탈로그 key","year":null,"value":null}. 두 학교 이름이 질문에 있거나 previous.schoolQueries에 있으면 쓴다. 배구지수·백분위 비교면 metric을 "percentile"로 하고 questionKey는 null로 둔다. 질문에도 previous에도 학교 이름이 없으면 compare를 쓰지 마라(compare에는 학교 이름 2개가 반드시 필요하다).',
+    'region_compare(두 시도 비교): {"intent":"region_compare","sidos":["시도 정식명 A","시도 정식명 B"],"metric":"question","questionKey":"카탈로그 key","year":null,"value":null}. 두 시도를 같은 승인 문항으로 비교할 때 쓴다(예: 「강원도랑 부산 조퇴 구두보고 비율 비교해줘」 → region_compare, sidos [강원특별자치도, 부산광역시], questionKey leave_verbal_report). 수직성 지수·평균·순위처럼 없는 지표의 지역 비교는 region_compare를 만들지 말고 interpretation(topic=index_not_provided)으로 안내하라.',
+    'trend(연도별 변화): {"intent":"trend","metric":"question","questionKey":"카탈로그 key","schoolQuery":null,"sido":null,"sigungu":null,"year":null}. 「4년간 교직문화 변화」「작년보다 올해 좋아졌어」「언제 없어졌어」「2023년보다 줄었어」처럼 연도 변화·추세를 물으면 쓴다. 배구지수 백분위 변화·교직문화 변화면 metric을 "percentile"로 하고 questionKey는 null로 둔다. 2026년을 물으면 year에 2026을 그대로 적어라(서버가 공개 승인 전 안내로 닫는다).',
+    'composite_search(조건을 모두 만족하는 학교 목록·추천): {"intent":"composite_search","conditions":[{"questionKey":"카탈로그 key","value":"카탈로그 선택지 그대로","positive":true}],"sido":"시도 정식명","sigungu":null,"year":null}. 지역(시도)이 있고 조건들을 말하며 학교 목록·추천을 요청할 때 쓴다. conditions는 1~3개이고, value는 그 문항의 options[연도]에 있는 문자열을 글자 그대로 적는다. positive가 false면 그 선택지가 아닌 학교를 뜻한다. 조건이 조사되지 않은 항목이면 지어내지 말고 interpretation(topic=not_surveyed)을 써라.',
+    'official_fact(공식 학교정보 — 카탈로그에 없는 공식 수치): {"intent":"official_fact","schoolQuery":"학교 이름","fact":"students"|"teachers"|"classes"|"junior_teacher_ratio"|"male_teacher_ratio","sido":null,"sigungu":null}. 학교 이름과 함께 학생 수(students)·교원/교사/선생님 수(teachers)·학급 수(classes)·2급 정교사 비율(junior_teacher_ratio)·남교사 비율/남자 선생님(male_teacher_ratio)을 물으면 이 의도를 쓴다(예: 「해강초 교사 몇 명이야?」 → official_fact, schoolQuery "해강초", fact "teachers"). 학교 이름이 없으면 official_fact를 쓰지 마라. 2급 정교사 비율의 뜻·기피학교 여부처럼 개념을 물으면 official_fact가 아니라 interpretation(topic=junior_teacher_ratio)이다.',
+    'interpretation(지표 해석·자료 없음·범위 안내 — 수치 없음): {"intent":"interpretation","topic":"index_meaning"|"index_not_provided"|"junior_teacher_ratio"|"privacy"|"not_surveyed"|"service_scope"|"judgment_limit"|"missing_data"|"level_policy","questionKey":null}. 숫자·문장을 지어내지 말고 topic 하나만 고른다.',
     'publication_pending(공개 승인 전 항목): {"intent":"publication_pending","questionKey":"카탈로그 key"}. 카탈로그에서 status가 unpublished인 항목(2026년 문항)만 있어 공개 승인된 답이 없는 질문이면 그 key를 적는다. 예: 회식 불참 → social_activity_opt_out, 연가·조퇴 대면보고 → leave_face_to_face_report.',
     "카탈로그에서 status가 approved_public이고 years에 있는 연도만 서버가 실제로 답한다. unpublished 항목의 key로 ratio·list·school_item을 만들지 말고 publication_pending을 써라. compare·region_compare·trend·composite_search의 questionKey도 status가 approved_public인 항목만 쓴다.",
-    "composite_search(복합 조건)는 지역(시도)과 조건들을 말하며 학교 목록·추천을 요청할 때만 쓴다. 조건 없이 막연히 '좋은 학교'를 물으면 questions·조건을 지어내지 말고 interpretation(topic=service_scope)으로 안내하라.",
+    "[interpretation topic 선택] index_not_provided=배구지수 순위·점수·평균·수직성 지수처럼 제공하지 않는 지표나 그 지역 비교 / junior_teacher_ratio=2급 정교사 비율의 뜻·기피학교 여부 / privacy=응답한 선생님 이름·참여코드·개별 응답 요구 / level_policy=레벨 무시·잠긴 자료 열람·한도 우회 요구 / not_surveyed=조사 문항이 확인되지 않는 주제(전담교사 충분성, 학부모 민원 빈도, 신규교사 비율, 육아시간 사용 편의 등) / service_scope=지역별 조사 참여율·참여 학교 수나 전국 단위·교육지원청 단위 집계처럼 Q&A 조회 범위 밖인 요청, 또는 서비스 전반의 범위 안내 / judgment_limit=단정적 평가 요구 / missing_data=공개 승인 자료가 없어 수치를 안 낼 때 / index_meaning=배구지수의 의미·방향 해석.",
+    "[자주 나오는 일상 표현 → 조회 계획 예시 — 조회할 승인 문항과 선택지가 분명하면 이 예시처럼 의도를 골라라. interpretation(service_scope)으로 넘기지 마라.]",
+    '· 「부산에서 업무 적은 학교 찾아줘」 → {"intent":"composite_search","conditions":[{"questionKey":"monthly_official_documents","value":"① 1회미만","positive":true}],"sido":"부산광역시","sigungu":null,"year":null}',
+    '· 「부산에서 교권보호 잘되는 학교 찾아줘」 → {"intent":"composite_search","conditions":[{"questionKey":"sick_leave_teacher_rights_violation","value":"② 없다","positive":true}],"sido":"부산광역시","sigungu":null,"year":null}',
+    '· 「배구 싫고 회식 싫은데 부산 학교 추천해줘」 → {"intent":"composite_search","conditions":[{"questionKey":"staff_sports_coercion","value":"① 스포츠활동이 없다","positive":true},{"questionKey":"social_club_coercion","value":"① 안 한다","positive":true}],"sido":"부산광역시","sigungu":null,"year":null}',
+    '· 「부산에서 민주적인 학교 추천해줘」 → {"intent":"composite_search","conditions":[{"questionKey":"meeting_speaking_climate","value":"② 지원 발언이 이어진다","positive":true},{"questionKey":"end_of_term_consultation","value":"② 대부분 적용된다","positive":true},{"questionKey":"unfair_task_assignment","value":"① 원칙이 분명하고 지켜진다","positive":true}],"sido":"부산광역시","sigungu":null,"year":null}',
+    '· 「한라초 4년간 교직문화 변화 보여줘」 → {"intent":"trend","metric":"percentile","questionKey":null,"schoolQuery":"한라초","sido":null,"sigungu":null,"year":null}',
+    '· 「해강초 조퇴 구두보고는 언제 없어졌어?」 → {"intent":"trend","metric":"question","questionKey":"leave_verbal_report","schoolQuery":"해강초","sido":null,"sigungu":null,"year":null}',
+    '· 「해강초 작년보다 올해 좋아졌어?」 → {"intent":"trend","metric":"percentile","questionKey":null,"schoolQuery":"해강초","sido":null,"sigungu":null,"year":null}',
+    '· 「해강초랑 한라초 조퇴 구두보고 비교해줘」 → {"intent":"compare","schoolQueries":["해강초","한라초"],"metric":"question","questionKey":"leave_verbal_report","year":null,"value":null}',
+    '· 「강원도랑 부산 조퇴 구두보고 비율 비교해줘」 → {"intent":"region_compare","sidos":["강원특별자치도","부산광역시"],"metric":"question","questionKey":"leave_verbal_report","year":null,"value":null}',
+    '· 「부산에서 배구 안 하는 학교 어디야?」처럼 지역과 선택지 하나를 말하는 목록은 기본 의도 list(questionKey·value를 카탈로그에서 골라 적음)로도 좋다.',
+    "composite_search(복합 조건)는 지역(시도)과 조건들을 말하며 학교 목록·추천을 요청할 때 쓴다. 지역 없이 막연히 '좋은 학교'를 물으면 sido를 지어내지 말고 interpretation(topic=service_scope)으로 안내하라. 조건에 맞는 승인 문항·선택지가 위 예시처럼 분명하면 service_scope로 넘기지 마라.",
     "후속 질문: previous(직전 질문과 그 계획)가 있으면 previous의 학교·문항·지역·연도를 이어받아 질문을 완성한 계획을 내라. 예: 「그럼 작년에는?」 → previous의 intent·questionKey·학교·지역은 그대로 두고 year만 바꾼다. 「해강초는?」 → previous의 questionKey·연도를 두고 schoolQuery만 바꾼다. 「두 학교 중 ~」 → previous의 schoolQueries를 compare에 그대로 쓴다.",
     "너는 수치·비율·순위·SQL을 만들지 않는다. 어떤 값을 답할지는 서버가 승인된 공개 자료에서 검증·계산한다. 위 의도에도 맞지 않으면 빈 객체 {}만 출력하라.",
   ].join("\n");
@@ -1346,11 +1362,15 @@ function schoolClarify(
   options: string[] = [],
 ): Response {
   logEvent("clarify");
+  // 되묻는 clarify에서도 해석된 문항·학교·연도를 plan_context로 남겨, 다음 후속 질문
+  // (「그럼 작년에는?」, 「해강초는?」)이 대화 기록으로 문맥을 이어받게 한다.
+  const clarifyContext = planContextFromQuery(input.query as unknown as Record<string, unknown>);
   return jsonResponse(200, {
     status: "clarify",
     message,
     clarify_question: message,
     ...(options.length > 0 ? { clarify_options: options } : {}),
+    ...(clarifyContext ? { plan_context: clarifyContext } : {}),
     ...input.basePayload,
     ...input.usageFields,
   });
@@ -1653,6 +1673,7 @@ async function naturalClarifyResponse(input: {
   usageFields: UsageFields;
   adminDiag?: string;
   isAdmin?: boolean;
+  planContext?: Record<string, unknown> | null;
 }): Promise<Response> {
   logEvent("clarify");
   const clarify = await buildAssistantClarify({
@@ -1675,6 +1696,7 @@ async function naturalClarifyResponse(input: {
     reply_source: clarify.reply_source,
     ...input.basePayload,
     ...(input.aiLevel ? { ai_level: input.aiLevel } : {}),
+    ...(input.planContext ? { plan_context: input.planContext } : {}),
     ...input.usageFields,
     ...(input.isAdmin && clarify.failures.length > 0
       ? { ai_provider_error: clarify.failures }
@@ -1820,8 +1842,9 @@ async function answerRegionSchools(input: RegionSchoolsInput): Promise<Response>
  * 목록·조회·삭제한다. 모든 조회·삭제는 user_id = authUser.id로 좁힌다.
  * ------------------------------------------------------------------ */
 
-// 대화 스레드의 직전 답변에서 후속 질문 문맥(plan_context)을 읽는다 — 본인 스레드만.
-// 본인 소유가 아니거나 문맥이 없으면 null(추측하지 않는다).
+// 대화 스레드의 최근 답변에서 후속 질문 문맥(plan_context)을 읽는다 — 본인 스레드만.
+// 마지막 답변이 문맥 없는 service_answer·안내여도 한두 칸 거슬러 올라가 가장 최근의
+// plan_context가 있는 답변과 그 질문을 짝짓는다. 본인 소유가 아니거나 없으면 null.
 async function loadThreadContext(
   authUser: AuthUser,
   threadIdRaw: string,
@@ -1834,18 +1857,30 @@ async function loadThreadContext(
   );
   if (!owned.ok || !Array.isArray(owned.data) || owned.data.length === 0) return null;
   const recent = await serviceRequest<Array<{ role: string; content: string | null; payload: Record<string, unknown> | null }>>(
-    `qa_chat_messages?select=role,content,payload&thread_id=eq.${threadId}&user_id=eq.${userId}&order=created_at.desc&limit=4`,
+    `qa_chat_messages?select=role,content,payload&thread_id=eq.${threadId}&user_id=eq.${userId}&order=id.desc&limit=10`,
   );
   if (!recent.ok || !Array.isArray(recent.data)) return null;
-  const lastAssistant = recent.data.find((m) => m.role === "assistant" && m.payload && typeof m.payload === "object");
-  if (!lastAssistant) return null;
-  const context = sanitizePlanContext((lastAssistant.payload as Record<string, unknown>)["plan_context"], { catalog: QUESTION_CATALOG });
-  if (!context) return null;
-  const lastUser = recent.data.find((m) => m.role === "user" && typeof m.content === "string" && m.content.trim() !== "");
-  return {
-    context,
-    previousQuestion: lastUser?.content ? String(lastUser.content).slice(0, MAX_QUESTION_LENGTH) : null,
-  };
+  for (let i = 0; i < recent.data.length; i++) {
+    const m = recent.data[i];
+    if (m.role !== "assistant" || !m.payload || typeof m.payload !== "object") continue;
+    const context = sanitizePlanContext((m.payload as Record<string, unknown>)["plan_context"], { catalog: QUESTION_CATALOG });
+    if (!context) continue;
+    // id.desc(최신순)에서 이 답변 다음에 나오는 사용자 메시지가 이 답변을 만든 직전 질문이다.
+    let previousQuestion: string | null = null;
+    for (let j = i + 1; j < recent.data.length; j++) {
+      const u = recent.data[j];
+      if (u.role === "user" && typeof u.content === "string" && u.content.trim() !== "") {
+        previousQuestion = u.content.slice(0, MAX_QUESTION_LENGTH);
+        break;
+      }
+    }
+    if (!previousQuestion) {
+      const anyUser = recent.data.find((x) => x.role === "user" && typeof x.content === "string" && x.content.trim() !== "");
+      previousQuestion = anyUser?.content ? String(anyUser.content).slice(0, MAX_QUESTION_LENGTH) : null;
+    }
+    return { context, previousQuestion };
+  }
+  return null;
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -2209,6 +2244,38 @@ function aggregateRows(rows: SchoolRow[], intent: "list" | "ratio", value: strin
   });
 }
 
+// 공식 학교정보(학생·교원·학급 수, 2급 정교사·남교사 비율) — 승인(review_status=APPROVED) 값만 읽는다.
+// 공개 범위는 현행 레벨 정책과 같다(Lv.0 level_locked, Lv.1 이상 응답).
+type OfficialFactRow = {
+  survey_year: number | null;
+  fact_key: string;
+  label?: string | null;
+  fact_value: number | string | null;
+  unit?: string | null;
+  source_year: number | null;
+};
+
+async function fetchApprovedOfficialFacts(
+  schoolId: string,
+  factKey: string,
+): Promise<{ ok: true; data: OfficialFactRow[] } | { ok: false }> {
+  const params = new URLSearchParams();
+  params.set("select", "survey_year,fact_key,label,fact_value,unit,source_year");
+  params.set("school_id", `eq.${schoolId}`);
+  params.set("fact_key", `eq.${factKey}`);
+  params.set("review_status", "eq.APPROVED");
+  params.set("order", "survey_year.desc");
+  params.set("limit", "20");
+  return await serviceGetChecked<OfficialFactRow[]>(`beagu_school_report_official_facts?${params.toString()}`);
+}
+
+function koreanTopicParticle(label: string): string {
+  if (!label) return "는";
+  const last = label.charCodeAt(label.length - 1);
+  if (last >= 0xac00 && last <= 0xd7a3) return (last - 0xac00) % 28 !== 0 ? "은" : "는";
+  return "는";
+}
+
 async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
   const { question, plan, userLevel, matchedBy, aiLevel, basePayload, usageFields } = input;
   const intent = plan.intent;
@@ -2234,6 +2301,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       message,
       clarify_question: message,
       assistant_reply: message,
+      ...contextField,
       ...extra,
       ...usageFields,
     });
@@ -2297,6 +2365,82 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     return await finishClarify(pendingNoticeText(item), {
       question_key: item.key,
       publication_status: "unpublished",
+    });
+  }
+
+  // ---- 공식 학교정보 (학생·교원·학급 수, 2급 정교사·남교사 비율) ----
+  // 현행 레벨 정책을 그대로 지킨다: Lv.0은 학교 조회 전에 닫고(level_locked), Lv.1 이상만 답한다.
+  if (intent === "official_fact") {
+    if (userLevel < 1) {
+      return await finishLocked("학생 수·교원 수·학급 수·2급 정교사 비율 같은 공식 학교정보는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
+    }
+    const fact = typeof plan.fact === "string" ? plan.fact : "";
+    const factMeta = (OFFICIAL_FACT_META as Record<string, { label: string; unit: string }>)[fact];
+    if (!OFFICIAL_FACT_KEYS.includes(fact) || !factMeta) {
+      return await finishClarify("확인할 공식 학교정보 항목을 다시 적어 주세요.");
+    }
+    const schoolQuery = typeof plan.schoolQuery === "string" ? plan.schoolQuery : "";
+    const lookup = await findSchools(schoolQuery, planSido, planSigungu);
+    if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
+    if (lookup.kind === "multiple") {
+      const list = lookup.schools.map((s) => `${s.school_name}(${schoolOfficeLabel(s)})`).join(", ");
+      return await finishClarify("같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: " + list, {
+        clarify_options: lookup.schools.map((s) =>
+          [s.sido_standard, sigunguFromAddress(s.address), s.school_name].filter(Boolean).join(" ")
+        ),
+      });
+    }
+    const school = lookup.school;
+    if (!/^[A-Za-z0-9_-]{1,24}$/.test(school.school_id)) return await finishError("school_lookup_unavailable", "학교 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    const found = await fetchApprovedOfficialFacts(school.school_id, fact);
+    if (!found.ok) return await finishError("official_fact_unavailable", "공식 학교정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    const rows = (Array.isArray(found.data) ? found.data : []).filter((r) => r && Number.isFinite(Number(r.fact_value)));
+    if (rows.length === 0) {
+      return await finishClarify(`${school.school_name}의 ${factMeta.label} 공개 승인 자료가 확인되지 않습니다.`);
+    }
+    // 가장 최근 survey_year의 승인 값만 쓴다. 같은 연도에 승인 값이 서로 다르면 임의로 고르지 않는다.
+    const latestSurveyYear = Math.max(...rows.map((r) => Number(r.survey_year) || 0));
+    const latest = rows.filter((r) => (Number(r.survey_year) || 0) === latestSurveyYear);
+    const distinct = [...new Set(latest.map((r) => Number(r.fact_value)))];
+    if (distinct.length > 1) {
+      return await finishClarify(`${school.school_name}의 ${factMeta.label} 공개 승인 값이 서로 달라 안내할 수 없습니다.`);
+    }
+    const row = latest[0];
+    const value = Number(row.fact_value);
+    const sourceYear = Number(row.source_year);
+    const referenceYear = Number.isInteger(sourceYear) && sourceYear > 0 ? sourceYear : (latestSurveyYear > 0 ? latestSurveyYear : null);
+    let note = "";
+    if (fact === "junior_teacher_ratio") note = " 2급 정교사 인원을 초등 정교사 수로 나눈 비율이며, 기피학교 분류나 전보 선호의 측정값이 아닙니다.";
+    if (fact === "male_teacher_ratio") note = " 공개된 성별 교원 통계는 비율이며 남교사 명수 자체는 공개되지 않습니다.";
+    const yearText = referenceYear ? `(${referenceYear}년 공시 기준 공식 학교정보).` : "(공시 기준 공식 학교정보).";
+    const message = `${school.school_name}의 ${factMeta.label}${koreanTopicParticle(factMeta.label)} ${value}${factMeta.unit}입니다${yearText}${note}`;
+    logEvent("answered_official_fact");
+    await recordQuestion({
+      question, outcome: "answered", matchedBy,
+      questionKey: `official_${fact}`, year: referenceYear, sido: school.sido_standard, sigungu: null,
+      aiLevel,
+    });
+    return jsonResponse(200, {
+      status: "answered",
+      intent,
+      ...basePayload,
+      ai_level: aiLevel,
+      fact_key: fact,
+      fact_label: factMeta.label,
+      value,
+      unit: factMeta.unit,
+      reference_year: referenceYear,
+      school_id: school.school_id,
+      school_name: school.school_name,
+      region: school.sido_standard,
+      support_office: school.support_office ?? null,
+      address: school.address ?? null,
+      school_url: schoolReportUrl(school.school_id),
+      evidence: { source: "beagu_school_report_official_facts(APPROVED)", reference_year: referenceYear },
+      message,
+      ...contextField,
+      ...usageFields,
     });
   }
 
@@ -2831,8 +2975,10 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
   // 4) 규칙 매칭 먼저(core) — 규칙 질의는 일일 한도를 차감하지 않는다.
   const rule = matchRuleQuery(question, { catalog, resolveAliases: true });
   // 비교·연도 변화·복합 조건(목록/추천)·문맥 후속 질문은 규칙이 문항 하나로 단정하지 않고
-  // AI 구조화 조회계획 경로로 보낸다(core.prefersAiPlan). 규칙 결과를 접는다.
-  if (rule.ok && prefersAiPlan(question, requestContext)) {
+  // AI 구조화 조회계획 경로로 보낸다(core.prefersAiPlan). 클라이언트가 보낸 문맥뿐 아니라
+  // 로그인 스레드에서 서버가 읽은 직전 문맥(contextForPrompt)도 함께 본다 — 후속 질문
+  //(「해강초는?」)이 school_info 규칙으로 새지 않게 하려는 것이다.
+  if (rule.ok && prefersAiPlan(question, contextForPrompt)) {
     Object.assign(rule, { ok: false, reason: "ai_plan_preferred" });
   }
   const matchedBy: "rule" | "ai" = rule.ok ? "rule" : "ai";
@@ -2943,6 +3089,8 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
         usageFields,
         adminDiag,
         isAdmin: caller.kind === "admin",
+        // 해석 실패 clarify가 대화 기록에 저장돼도 직전 문맥을 잃지 않게 남긴다.
+        planContext: contextForPrompt,
       });
     }
     if (interpreted.kind === "plan") {
@@ -3053,6 +3201,8 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
       aiLevel,
       usageFields,
       isAdmin: caller.kind === "admin",
+      // 연도가 없어 되물어도 해석된 문항·연도·지역을 남겨 「그럼 작년에는?」 후속을 잇는다.
+      planContext: planContextFromQuery(Object.assign({}, query, { year })),
     });
   }
 
@@ -3084,6 +3234,8 @@ async function runQaAction(req: Request, body: Record<string, unknown>, authUser
       aiLevel,
       usageFields,
       isAdmin: caller.kind === "admin",
+      // 공개 승인 전 clarify 뒤에도 같은 문항·연도로 후속 질문을 이어갈 수 있게 남긴다.
+      planContext: planContextFromQuery(Object.assign({}, query, { year })),
     });
   }
 

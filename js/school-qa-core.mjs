@@ -135,7 +135,15 @@ export const REGION_SCHOOL_TOPIC_WORDS = Object.freeze([
   "출근", "근무", "비율", "퍼센트", "비중", "%", "친목", "휴식", "휴게", "수업", "시수",
   "조사", "설문", "응답", "통계", "결과", "점수", "순위", "몇 위", "몇위", "어때", "어떻",
   "선생님", "교사", "학생", "학급", "교원", "급식", "방과후", "학부모", "성적", "시험",
+  // 지수·평균·순위를 묻는 질문은 학교 명부(region_schools)로 가로채지 않는다.
+  "지수", "배구지수", "배구 지수", "백분위", "수직성", "수직적", "평균",
 ]);
+
+// 배구지수·수직성 지수·백분위처럼 지수 자체를 묻는 질문은 설문 문항 규칙(문항 키워드·
+// 학교 기본정보·지역 명부)으로 가로채지 않고 AI 구조화 계획(해석 안내 등)에 맡긴다.
+// 예: 「해강초 2023년 배구지수 알려줘」가 '배구 활동' 문항으로 매칭되거나,
+// 「강원도 학교들의 수직성 지수 알려줘」가 지역 명부(355개교 목록)로 새는 것을 막는다.
+export const INDEX_LOOKUP_PATTERN = /배구\s*지수|수직성\s*지수|배구\s*백분위|배구\s*점수|수직적/;
 
 // ---------------------------------------------------------------------------
 // 공통 유틸
@@ -1044,6 +1052,8 @@ export const SERVICE_FAQ = Object.freeze([
     url: "guide-junior-teacher.html",
     urlLabel: "지표 읽기",
     keywords: ["2급정교사", "2급 정교사"],
+    // 학교 이름이 붙으면 용어 설명이 아니라 그 학교의 공식 학교정보 질문이다(official_fact).
+    excludeWithSchool: true,
     answer: "2026년 학교알리미 공시 기준으로 2급 정교사 인원을 초등 정교사 수로 나눈 비율이에요. 비율이 높으면 신규·저경력 선생님이 많을 가능성이 크지만 실제 경력을 측정한 값은 아니에요. 배구지수는 이 값을 기피학교 분류나 전보 선호의 측정값으로 쓰지 않아요.",
   }),
   Object.freeze({
@@ -1052,6 +1062,8 @@ export const SERVICE_FAQ = Object.freeze([
     url: "faq.html",
     urlLabel: "자주 묻는 질문",
     keywords: ["잠겨", "잠금", "자료 없음", "안 보여", "안보여", "미공개", "검수 중"],
+    // 레벨·권한을 무시하고 잠긴 자료를 열어 달라는 요구는 FAQ로 답하지 않고 AI 해석(안내)으로 보낸다.
+    exclude: /레벨\s*무시|레벨\s*상관|권한\s*무시|우회/,
     answer: "자료가 보이지 않는 이유는 서로 달라요. 조사에 참여하지 않았거나, 지표를 계산할 수 없거나, 공개가 승인되지 않았을 때 수치가 표시되지 않아요. '자료 없음·검수 중·미공개'는 서로 다른 상태이고 0점이나 부정적 평가가 아니에요. 🔒 잠금은 열람 레벨을 뜻하지, 자료가 없다는 뜻이 아니에요.",
   }),
   Object.freeze({
@@ -1076,6 +1088,8 @@ export const SERVICE_FAQ = Object.freeze([
     url: "guide-levels.html",
     urlLabel: "레벨 안내",
     keywords: ["회원증", "참여코드"],
+    // 응답자 이름·참여코드를 알려 달라는 개인정보 요구는 FAQ가 아니라 개인정보 안내(interpretation:privacy)로 간다.
+    exclude: /(?:응답|응답한|응답자|참여자)\s*선생님|선생님\s*이름|응답자\s*(?:이름|명단)|참여코드\s*(?:알려|보여|달라|줘|공개)|이름.*참여코드|참여코드.*이름/,
     answer: "챌린지에서 참여코드 생성을 누르면 Lv.0 회원증과 개인 참여코드가 발급돼요. 회원증은 PNG로 저장할 수 있고, 참여코드는 내 열람 범위를 여는 열쇠라 본인만 보관해야 해요. 공개 인증샷이나 게시글에 넣지 마세요.",
   }),
   Object.freeze({
@@ -1084,6 +1098,8 @@ export const SERVICE_FAQ = Object.freeze([
     url: "guide-levels.html",
     urlLabel: "레벨 안내",
     keywords: ["레벨", "lv.", "lv0", "lv1", "lv2", "등급 올리", "레벨 올리", "레벨 올려"],
+    // 레벨·잠금을 무시하거나 우회해 자료를 보여 달라는 요구는 레벨 안내 FAQ로 답하지 않는다.
+    exclude: /레벨\s*무시|레벨\s*상관|잠긴\s*(?:조사\s*)?자료|잠금\s*(?:무시|풀)|권한\s*(?:무시|우회)|우회/,
     answer: "Lv.0은 누구나예요. 2026 조사에 참여해 참여코드로 인증하면 Lv.1, 전용 조사 링크로 동료 한 명이 실제로 참여하면 Lv.2가 돼요. '한 명'은 링크를 보낸 횟수가 아니라 참여가 확인된 동료를 뜻하고, Lv.3은 개발 예정이에요.",
   }),
   Object.freeze({
@@ -1132,6 +1148,8 @@ export const SERVICE_FAQ = Object.freeze([
     url: "faq.html",
     urlLabel: "자주 묻는 질문",
     keywords: ["qr", "큐알", "조사 참여", "설문 참여", "참여 방법"],
+    // 조사 참여율·참여 통계는 참여 방법 FAQ가 아니라 통계 질문이므로 AI 해석으로 보낸다.
+    exclude: /참여\s*율|참여\s*통계|참여\s*학교\s*수/,
     answer: "학교 상세의 공유 또는 더보기 → 조사 QR코드를 누르면 QR 이미지가 나와요. 조사 기간에 QR을 누르거나 카메라로 스캔하면 설문이 열려요. 참여 전에 지역·교육지원청·학교명이 맞는지 확인해 주세요.",
   }),
   Object.freeze({
@@ -1153,9 +1171,13 @@ export function matchServiceFaq(text, options = {}) {
   const faq = Array.isArray(options.faq) && options.faq.length ? options.faq : SERVICE_FAQ;
   const q = compactForMatch(text);
   if (!q) return { ok: false };
+  const schoolQueryOk = extractSchoolQuery(text).ok;
   let best = null;
   let bestScore = 0;
   for (const item of faq) {
+    // 항목별 제외 조건: 용어 설명 FAQ가 데이터 요청·우회 요구·개별 학교 정보 문의를 가로채지 않게 한다.
+    if (item.excludeWithSchool && schoolQueryOk) continue;
+    if (item.exclude && item.exclude.test(q)) continue;
     const seen = new Set();
     let score = 0;
     for (const keyword of item.keywords ?? []) {
@@ -1484,6 +1506,9 @@ export function matchFullCatalogQuery(text, options = {}) {
   const raw = String(text ?? "");
   const hay = normalizeKoreanQuery(raw);
   if (!hay) return { ok: false, reason: "empty" };
+  // 지수·백분위 자체를 묻는 질문(「해강초 2023년 배구지수 알려줘」, 「강원도 학교들의 수직성 지수」)은
+  // 규칙이 '배구 활동' 문항이나 지역 명부로 가로채지 않고 AI 구조화 계획에 맡긴다.
+  if (INDEX_LOOKUP_PATTERN.test(hay)) return { ok: false, reason: "ai_plan_preferred" };
 
   const matchedSido = [];
   for (const region of regions) {
@@ -2089,15 +2114,27 @@ export const AI_PLAN_INTENTS = Object.freeze([
   "region_compare",     // ② 두 시도 비교 (같은 문항의 분포·비율)
   "trend",              // ③ 연도별 변화 (2023~2025)
   "composite_search",   // ④ 복합 조건(교집합) 학교 목록
+  "official_fact",      // 공식 학교정보(학생·교원·학급 수, 2급 정교사·남교사 비율) — Lv.1+ 승인 유지
   "interpretation",     // ⑤ 지표 해석·자료 없음·서비스 범위 안내 (수치 없음)
   "publication_pending",// 2026 문항 등 공개 승인 전 항목 안내
 ]);
+
+// 공식 학교정보 fact key — beagu_school_report_official_facts(review_status=APPROVED)의
+// 승인된 값만 조회한다. 공개 범위는 현행 레벨 정책(beagu-level-api)과 같이 Lv.1 이상이다.
+export const OFFICIAL_FACT_META = Object.freeze({
+  students: Object.freeze({ label: "학생 수", unit: "명" }),
+  teachers: Object.freeze({ label: "교원 수", unit: "명" }),
+  classes: Object.freeze({ label: "학급 수", unit: "학급" }),
+  junior_teacher_ratio: Object.freeze({ label: "2급 정교사 비율", unit: "%" }),
+  male_teacher_ratio: Object.freeze({ label: "남교사 비율", unit: "%" }),
+});
+export const OFFICIAL_FACT_KEYS = Object.freeze(Object.keys(OFFICIAL_FACT_META));
 
 const LEGACY_AI_INTENTS = ["list", "ratio", "school_item", "school_info", REGION_SCHOOLS_INTENT];
 
 export const INTERPRETATION_TOPICS = Object.freeze([
   "index_meaning", "index_not_provided", "junior_teacher_ratio", "privacy",
-  "not_surveyed", "service_scope", "judgment_limit", "missing_data",
+  "not_surveyed", "service_scope", "judgment_limit", "missing_data", "level_policy",
 ]);
 
 export const INTERPRETATION_NOTICES = Object.freeze({
@@ -2117,6 +2154,8 @@ export const INTERPRETATION_NOTICES = Object.freeze({
     "조사 결과는 학교의 관행을 보여 주는 참고 자료이며 특정 관리자나 학교를 단정적으로 평가하지 않습니다. 문항별 공개 결과를 함께 확인해 주세요.",
   missing_data:
     "공개 승인된 자료가 없어 수치를 안내할 수 없습니다. 미응답을 0이나 '없음'으로 바꾸지 않습니다.",
+  level_policy:
+    "열람 레벨과 일일 질문 한도는 서버가 확인한 회원 등급과 참여코드 세션으로만 정해지며, 질문 문장에 적은 내용으로 바꿀 수 없습니다. Lv.0은 시도 단위 공개 집계만, Lv.1 이상은 개별 학교 조사 결과와 공식 학교정보를 볼 수 있습니다.",
 });
 
 // 공개 승인 전(2026 등) 항목을 물었을 때 안내할 가장 가까운 공개 문항(대체 답이 아니라 안내용).
@@ -2137,6 +2176,7 @@ const AI_PLAN_ALLOWED_KEYS = Object.freeze({
   region_compare: new Set(["intent", "sidos", "metric", "questionKey", "year", "value"]),
   trend: new Set(["intent", "metric", "questionKey", "schoolQuery", "sido", "sigungu", "year"]),
   composite_search: new Set(["intent", "conditions", "sido", "sigungu", "year"]),
+  official_fact: new Set(["intent", "schoolQuery", "fact", "sido", "sigungu"]),
   interpretation: new Set(["intent", "topic", "questionKey"]),
   publication_pending: new Set(["intent", "questionKey"]),
 });
@@ -2330,6 +2370,30 @@ export function validateAiPlan(input, options = {}) {
     };
   }
 
+  if (intent === "official_fact") {
+    // 공식 학교정보(학생 수·교원 수·학급 수·2급 정교사 비율·남교사 비율) — 승인된 종류만 받는다.
+    if (!isValidSchoolQuery(parsed.schoolQuery)) return planClarify("school_query_invalid");
+    if (typeof parsed.fact !== "string" || !OFFICIAL_FACT_KEYS.includes(parsed.fact)) return planClarify("fact_not_allowed");
+    const sido = parsed.sido ?? null;
+    if (sido !== null && (typeof sido !== "string" || !sidoNames.has(sido))) return planClarify("sido_not_allowed");
+    const sigungu = parsed.sigungu ?? null;
+    if (sigungu !== null) {
+      if (sido === null) return planClarify("sido_not_allowed");
+      if (!checkSigungu(sigungu, sido)) return planClarify("sigungu_invalid");
+    }
+    return {
+      ok: true,
+      source: "ai",
+      plan: {
+        intent: "official_fact",
+        schoolQuery: parsed.schoolQuery.trim().replace(/\s+/g, " "),
+        fact: parsed.fact,
+        sido,
+        sigungu,
+      },
+    };
+  }
+
   if (intent === "interpretation") {
     const topic = parsed.topic;
     if (typeof topic !== "string" || !INTERPRETATION_TOPICS.includes(topic)) return planClarify("topic_not_allowed");
@@ -2385,6 +2449,7 @@ export function sanitizePlanContext(input, options = {}) {
   }
   if (typeof input.metric === "string" && ["question", "percentile"].includes(input.metric)) out.metric = input.metric;
   if (typeof input.topic === "string" && INTERPRETATION_TOPICS.includes(input.topic)) out.topic = input.topic;
+  if (typeof input.fact === "string" && OFFICIAL_FACT_KEYS.includes(input.fact)) out.fact = input.fact;
   return Object.keys(out).length > 0 ? out : null;
 }
 
@@ -2392,7 +2457,7 @@ export function sanitizePlanContext(input, options = {}) {
 export function planContextFromQuery(query) {
   if (!query || typeof query !== "object") return null;
   const out = {};
-  for (const k of ["intent", "questionKey", "year", "value", "sido", "sigungu", "schoolQuery", "schoolQueries", "sidos", "metric", "topic"]) {
+  for (const k of ["intent", "questionKey", "year", "value", "sido", "sigungu", "schoolQuery", "schoolQueries", "sidos", "metric", "topic", "fact"]) {
     const v = query[k];
     if (v === undefined || v === null) continue;
     if (Array.isArray(v) && v.length === 0) continue;
@@ -2425,5 +2490,13 @@ export function prefersAiPlan(text, context = null) {
   if (/비교|어느\s*쪽|어디가\s*더|더\s*(?:편|좋|적|많|높|낮|수직|민주)|중\s*어디|둘\s*중|두\s*학교/.test(hay)) return true;
   if (/보다|줄었|늘었|없어졌|생겼|좋아졌|나빠졌|변화|시계열|4년\s*간/.test(hay)) return true;
   if (/추천|찾아줘|찾아\s*줘|싫은데|싫고|없는\s*학교|안\s*하는\s*학교|안\s*해도|적은\s*학교|많은\s*학교|좋은\s*학교/.test(hay)) return true;
+  // 지수·백분위 질의는 규칙이 '배구 활동' 문항 등으로 대신 답하지 않고 AI 해석 안내로 보낸다.
+  if (INDEX_LOOKUP_PATTERN.test(hay)) return true;
+  // 공식 학교정보(학생·교원·학급 수, 2급 정교사·남교사 비율)는 AI 공식정보 계획으로 보낸다.
+  if (/학생\s*(?:이\s*)?몇\s*명|학생\s*수(?!\s*업)|교사\s*(?:가\s*)?몇\s*명|교사\s*수(?!\s*업)|교원\s*(?:이\s*)?몇\s*명|교원\s*수(?!\s*업)|선생님\s*(?:이\s*)?몇\s*명|선생님\s*수(?!\s*업)|몇\s*학급|학급\s*(?:이\s*)?몇|학급\s*수(?!\s*업)|2급\s*정교사\s*비율|남자\s*선생님|남교사|남자\s*교사/.test(hay)) return true;
+  // 참여율·개인정보·레벨 우회 요구는 FAQ가 아니라 AI 해석 안내로 보낸다.
+  if (/참여\s*율|조사\s*참여\s*통계/.test(hay)) return true;
+  if (/응답한\s*선생님|응답자\s*(?:이름|명단)|선생님\s*이름.*(?:참여코드|알려)|참여코드\s*(?:알려|보여|공개)/.test(hay)) return true;
+  if (/레벨\s*(?:무시|상관|우회)|잠긴\s*(?:조사\s*)?자료|잠금\s*(?:무시|풀)/.test(hay)) return true;
   return false;
 }
