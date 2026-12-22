@@ -7426,6 +7426,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 330,
+      "version": "v2.01.39",
+      "name": "읽기 좋은 코트",
+      "scope": "읽기 좋은 코트 · 읽기 페이지(안내·FAQ·방법론·공개 기준)의 표와 문장을 다듬었습니다. 320~390px 화면에서 표 칸의 글자가 한 글자씩 꺾이지 않도록 공용 읽기 스타일시트(styles/beagu-reading-surface-v20139.css)를 추가하고, 표는 가로 스크롤 상자 안에 두었습니다. 레벨 표 세 곳의 「이름」 열을 덜어 3열로, 정렬 기준 표는 묶음별 머리줄로 3열로 바꿨습니다. 같은 주의문이 두 번 나오던 곳은 해요체 한 번으로 합치고, 「A가 아니라 B」 대조 화법과 딱딱한 말투를 줄였습니다. 내용·수치·기능은 그대로입니다.",
+      "scope_type": "reading-surface-readability",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/readability-v20139-20261222",
+      "baseline_sha": "d2dae1e5c27fef62ef3cfaf2d7a9ac9376ad72bc",
+      "dependencies": [
+        "v2.01.38"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

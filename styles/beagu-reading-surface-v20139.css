@@ -1,0 +1,59 @@
+/* Reading pages ([data-court-layout="reading"]).
+   Shared table and figure rules so a narrow phone never squeezes a column
+   into single syllables. Loaded only by the reading pages. */
+
+[data-court-layout="reading"] article table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+[data-court-layout="reading"] article th,
+[data-court-layout="reading"] article td {
+  padding: 8px 10px;
+  border: 1px solid #d9e2ef;
+  text-align: left;
+  vertical-align: top;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-height: 1.6;
+}
+
+[data-court-layout="reading"] article th {
+  background: #f1f6fd;
+  font-weight: 700;
+}
+
+/* Horizontal scroller for wide tables. The table keeps its natural minimum
+   width (based on whole words) and scrolls inside this box instead of
+   shrinking columns down to one character. */
+[data-court-layout="reading"] .reading-table-scroll {
+  margin: 16px 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 10px;
+}
+
+[data-court-layout="reading"] .reading-table-scroll:focus-visible {
+  outline: 3px solid #2159bd;
+  outline-offset: 2px;
+}
+
+[data-court-layout="reading"] .reading-table-scroll > table {
+  margin: 0;
+}
+
+/* Group header row used where a table lists rows in named groups. */
+[data-court-layout="reading"] article tr.reading-group th {
+  background: #e6effa;
+  color: #214b7d;
+  font-size: .94em;
+}
+
+@media (max-width: 480px) {
+  [data-court-layout="reading"] article th,
+  [data-court-layout="reading"] article td {
+    padding: 7px 8px;
+  }
+}
