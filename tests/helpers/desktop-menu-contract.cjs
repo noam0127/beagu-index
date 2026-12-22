@@ -1,8 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 
-const routes = ['school-qa.html', 'index.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'recent-schools.html', 'challenge.html'];
-const labels = ['기본 채팅 beta','둘러보기','비교','참여통계','명예의 전당','학교 MBTI','플레이','나의 기록','챌린지'];
+const routes = ['school-qa.html', 'index.html', 'recent-schools.html', 'challenge.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html'];
+const labels = ['기본 채팅 beta','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이'];
 
 // Non-card pages must defer private reads until the signed-in visitor requests the list.
 async function checkSubscriptionMenu(page, section) {
@@ -66,7 +66,7 @@ async function checkDesktopMenu(page) {
   await checkState(initial !== 'true');
   if (initial === 'true') await toggle.click();
   await checkState(true);
-  assert.deepEqual(await nav.locator('h3').allTextContents(),['구독','나의 페이지']);
+  assert.deepEqual(await nav.locator('h3').allTextContents(),['나의 페이지','구독']);
   await checkSubscriptionMenu(page, nav.locator('.beagu-subscription-section'));
   await links.first().focus();
   await page.keyboard.press('Escape');

@@ -7242,6 +7242,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 322,
+      "version": "v2.01.30",
+      "name": "나란히 놓인 코트",
+      "scope": "나란히 놓인 코트 · PC와 모바일 메뉴에서 둘러보기 아래에 나의 페이지와 구독을 배치했습니다. 나머지 항목은 기존 순서를 유지합니다.",
+      "scope_type": "common-menu-order",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/muse-menu-v20130-20261222",
+      "baseline_sha": "1e1b06e4e7f6c561aaa8da1e517ad861cb196137",
+      "dependencies": [
+        "v2.01.29"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

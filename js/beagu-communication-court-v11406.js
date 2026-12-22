@@ -182,7 +182,8 @@ function placeServices(){
   nav.className='beagu-home-service-nav';
   nav.setAttribute('aria-label','배구지수 서비스 메뉴');
   const heading=elem('h3','beagu-home-service-label','나의 페이지');
-  nav.replaceChildren(...services.slice(0,6),subscriptionSection(),heading,...services.slice(6));
+  // Keep the two personal destinations together, then the member-only list.
+  nav.replaceChildren(...services.slice(0,2),heading,...services.slice(7),subscriptionSection(),...services.slice(2,7));
   html.dataset.serviceSidebar='1';
   if(active===toggle||active.id==='beagu-pocket-toggle'||active.closest?.('#beaguPocketDrawer'))desktopToggle.focus({preventScroll:true});
  }

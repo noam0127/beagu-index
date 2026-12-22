@@ -1,13 +1,13 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../..',p),'utf8');
-const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261217-p0quick-r1"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261217-p0quick-r1">';
-const ROUTES=['school-qa.html','index.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','recent-schools.html','challenge.html'];
-const LABELS=['기본 채팅 beta','둘러보기','비교','참여통계','명예의 전당','학교 MBTI','플레이','나의 기록','챌린지'];
+const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261217-p0quick-r1-menu-13d4daf484"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261217-p0quick-r1">';
+const ROUTES=['school-qa.html','index.html','recent-schools.html','challenge.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html'];
+const LABELS=['기본 채팅 beta','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이'];
 // Undo only the reviewed navigation cache revision before historical HTML checks.
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
- const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261216-together-r2"';
+ const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261216-together-r2-menu-d138efaa11"';
  if(!html.includes(current))return html;
  assert.equal(html.split(asset+'?').length,2,'one reviewed communication loader');
  assert.equal(html.split(current).length,2,'one exact desktop menu cache revision');
@@ -76,7 +76,7 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  const before=await pressToggle();
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
  await require('./desktop-menu-contract.cjs').checkSubscriptionMenu(page,drawer.locator('nav .beagu-subscription-section'));
- assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['구독','나의 페이지']);
+ assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['나의 페이지','구독']);
  // v2.01.17: exclude the subscription section's level-guide link from route links.
  assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.getAttribute('href'))),ROUTES);
  assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.textContent)),LABELS);
