@@ -16,7 +16,7 @@ for(const [page,active] of pages){
  const html=read(page);
  const match=html.match(navRegex);
  assert.ok(match,page+' missing shared main menu');
- assert.ok(html.includes('styles/beagu-site-header-v1.css?v=11210-open-court'),page+' stale shared nav asset');
+ assert.ok(html.includes('styles/beagu-site-header-v1.css?v=nav-53c73ce46ea7'),page+' stale shared nav asset');
  const links=[...match[1].matchAll(/<a href="([^"]+)"(?: aria-current="page")?>([^<]+)<\/a>/g)]
    .map(m=>({href:m[1],label:m[2]}));
  const core=links.filter(x=>x.href!=='postit.html');

@@ -173,3 +173,25 @@ html.beagu-nav-boot .beagu-minimal-home .beagu-unified-inner:not(.beagu-human-na
 
 /* CMS initial unlisted phase: do not show culture reports in the common primary menu. Public URLs remain readable for everyone. */
 #beagu-primary-nav > a[href="culture-reports.html"],#beagu-primary-nav > a[href="./culture-reports.html"]{display:none!important}
+
+/* Hold only the unenhanced menu out of layout during first paint, including
+   pages without the loading script. If enhancement fails, the ordinary links
+   return when the hold ends. Without scripting they are available at once. */
+@media (scripting: enabled) {
+  /* Match the enhanced header until the nav, brand and account occupy one row. */
+  .beagu-unified-inner:not(.beagu-human-nav):has(> #beagu-primary-nav.beagu-core-nav) {
+    animation: beagu-reserve-header 3s step-end;
+  }
+  @media (max-width: 768px) {
+    .beagu-unified-inner { --beagu-pending-height: 58px; }
+  }
+  @keyframes beagu-reserve-header {
+    from, to { height: var(--beagu-pending-height, 64px); min-height: 0; overflow: hidden; }
+  }
+  .beagu-unified-inner:not(.beagu-human-nav) > #beagu-primary-nav.beagu-core-nav {
+    animation: beagu-wait-for-nav 3s step-end;
+  }
+  @keyframes beagu-wait-for-nav {
+    from, to { visibility: hidden; position: absolute; height: 0; overflow: hidden; }
+  }
+}

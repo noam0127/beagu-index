@@ -7127,6 +7127,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 317,
+      "version": "v2.01.25",
+      "name": "차분히 열리는 코트",
+      "scope": "차분히 열리는 코트 · 화면을 옮길 때 이전 메뉴가 잠깐 보이거나 본문이 아래로 밀리는 현상을 줄였습니다.",
+      "scope_type": "common-menu-initial-render",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/menu-flash-v20125-20261222",
+      "baseline_sha": "c295a5229ebf4a561ced1e3a2c4bba27714f6e7a",
+      "dependencies": [
+        "v2.01.22"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
