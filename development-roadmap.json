@@ -7449,6 +7449,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 331,
+      "version": "v2.01.43",
+      "name": "리포트를 펴는 코트",
+      "scope": "리포트를 펴는 코트 · 공통 메뉴 플레이 아래에 리포트를 추가하고 교직문화 리포트와 안내글에서도 홈과 같은 공통 메뉴를 씁니다. 리포트 본문 링크는 둥근 링크 칩으로, 다음에 볼 글은 제목과 오른쪽 화살표가 있는 가로형 카드로 바꾸었습니다. 리포트 목록의 제목·하트·조회수는 그대로 두고 출처 링크는 작고 정돈되게 다듬었습니다.",
+      "scope_type": "culture-reports-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/culture-reports-ui-v20141-20261222",
+      "baseline_sha": "a1e022c4d6d3b53e3b11337550d5daccf58647ee",
+      "dependencies": [
+        "v2.01.42"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

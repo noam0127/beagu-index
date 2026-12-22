@@ -127,3 +127,24 @@ body.culture-magazine{background:#f5f8fc;color:#19344f;font-family:system-ui,-ap
 .culture-magazine :is(.culture-item,.culture-archive-item):focus-within{
  outline:3px solid #0a6db3;outline-offset:2px;
 }
+/* v2.01.41 report board and article surface: tidy guide cards, compact detail
+   view, rounded link design and small source links. List items keep their
+   title, heart and view counts; no script or data changes. */
+.culture-magazine #culture-list-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:14px}
+.culture-magazine .culture-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:16px 18px;border:1px solid #dce6f1;border-radius:14px;background:#fff}
+.culture-magazine .culture-card-kind{margin:0;font-size:.76rem;font-weight:800;letter-spacing:.02em;color:#23658c}
+.culture-magazine .culture-card-title{display:block;font-size:1.06rem;font-weight:780;line-height:1.45;letter-spacing:-.02em;color:#1d415f!important;text-decoration:none!important;word-break:keep-all;overflow-wrap:anywhere}
+.culture-magazine .culture-card-title:hover{text-decoration:underline!important;text-decoration-thickness:1px!important;text-underline-offset:3px}
+.culture-magazine .culture-card-teaser{flex:1;margin:0;color:#50677d;font-size:.9rem;line-height:1.68;word-break:keep-all}
+.culture-magazine .culture-card-link{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 13px;border:1px solid #c9d9ea;border-radius:10px;background:#f4f8fd;color:#204e9e!important;font-size:.85rem;font-weight:750;text-decoration:none!important}
+.culture-magazine .culture-card-link::after{content:"→";font-weight:800}
+.culture-magazine .culture-card-link:hover{background:#eaf2fd;border-color:#a9c3e1}
+@media(max-width:680px){.culture-magazine #culture-list-guide{grid-template-columns:minmax(0,1fr);gap:10px}.culture-magazine .culture-card{padding:14px 15px}}
+.culture-magazine:has(#culture-detail:not([hidden])) :is(.guide-quicknav,#guide-board){display:none!important}
+.culture-magazine .culture-article-body a{color:#174ca1!important;font-weight:650;text-decoration:none;border-radius:.5em;padding:.06em .34em;background:#eef4fd;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.culture-magazine .culture-article-body a:hover{background:#dce9fb;text-decoration:underline;text-underline-offset:3px}
+.culture-magazine .culture-source-link{display:inline-flex;align-items:center;gap:6px;margin:12px 0 4px;padding:7px 12px;border:1px solid #cfdcec;border-radius:10px;background:#f6f9fe;color:#1c4d8f!important;font-size:.83rem;font-weight:700;line-height:1.4;text-decoration:none!important;overflow-wrap:anywhere}
+.culture-magazine .culture-source-link::after{content:"↗";font-size:.9em}
+.culture-magazine .culture-source-link:hover{background:#eaf2fd;border-color:#a9c3e1}
+.culture-magazine .culture-source p{font-size:.84rem;line-height:1.7;margin:.4em 0}
+@media(prefers-reduced-motion:reduce){.culture-magazine .culture-card,.culture-magazine .culture-card-link,.culture-magazine .culture-source-link{transition:none}}

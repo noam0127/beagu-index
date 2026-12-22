@@ -1,8 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 
-const routes = ['school-qa.html', 'index.html', 'recent-schools.html', 'challenge.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html'];
-const labels = ['기본 채팅 beta','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이'];
+const routes = ['school-qa.html', 'index.html', 'recent-schools.html', 'challenge.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'culture-reports.html'];
+const labels = ['기본 채팅 beta','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트'];
 
 // Non-card pages must defer private reads until the signed-in visitor requests the list.
 async function checkSubscriptionMenu(page, section) {

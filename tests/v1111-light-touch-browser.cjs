@@ -25,10 +25,10 @@ async function checkMenu(menu,toggle,width,home=false){
    assert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
    assert.equal(await drawer.locator('nav .beagu-subscription-section p').innerText(),'구독은 Lv.1 이상 개인참여코드로 로그인한 회원만 이용할 수 있어요. 공통참여코드나 Lv.0 코드로는 구독할 수 없으니, 개인참여코드로 다시 로그인해 주세요.');
    assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['나의 페이지','구독']);
-   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.getAttribute('href'))),['school-qa.html','index.html','recent-schools.html','challenge.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html']);
-   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.textContent)),['기본 채팅 beta','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이']);
+   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.getAttribute('href'))),['school-qa.html','index.html','recent-schools.html','challenge.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html']);
+   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.textContent)),['기본 채팅 beta','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트']);
    assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
-   assert.equal(await drawer.locator('nav a svg').count(),9);
+   assert.equal(await drawer.locator('nav a svg').count(),10);
    await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});assert.equal(await launcher.getAttribute('aria-expanded'),'false');assert.ok(await launcher.evaluate(e=>e===document.activeElement));
    await launcher.click();await drawer.waitFor({state:'visible'});await drawer.locator('.beagu-pocket-dismiss').click();await drawer.waitFor({state:'hidden'});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'closed home drawer has no horizontal overflow');

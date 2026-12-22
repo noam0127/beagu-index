@@ -233,7 +233,9 @@ function row(id,title,description,items){
  section.append(header,track);
  return section;
 }
-const menus=menuItems(nav?[...nav.querySelectorAll('a')].map(a=>({
+// v2.01.41: the shared menu now carries '리포트'; the home feed and its search keep
+// the previous menu recommendation set (reports are recommended by the guide row).
+const menus=menuItems(nav?[...nav.querySelectorAll('a')].filter(a=>a.getAttribute('href')!=='culture-reports.html').map(a=>({
  title:a.textContent,href:a.getAttribute('href')||'',current:a.getAttribute('aria-current')==='page'})):[]);
 // A안: 허브 guide.html 카드 1장만 데스크톱 피드 후보에도 남긴다(개별 가이드는 허브·03 보드에서만 노출).
 if(!menus.some(m=>m.href==='guide.html'))menus.push({kind:'메뉴',title:'가이드',href:'guide.html',current:false,description:MENU_NOTES['guide.html']});

@@ -8,7 +8,7 @@
 :where(html[data-beagu-reading-page]) a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 :where(html[data-beagu-reading-page]) h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
 :where(html[data-beagu-reading-page]) h2{font-size:1.25rem;line-height:1.5;overflow-wrap:anywhere}
-:where(html[data-beagu-reading-page]) :is(section,aside){padding:18px 22px;background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:16px 0}
+:where(html[data-beagu-reading-page]) article :is(section,aside){padding:18px 22px;background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:16px 0}
 :where(html[data-beagu-reading-page]) :is(p,li){overflow-wrap:anywhere}
 :where(html[data-beagu-reading-page]) li{margin:.35em 0}
 :where(html[data-beagu-reading-page]) .cta{display:inline-block;padding:10px 15px;border:1px solid var(--accent);border-radius:10px;font-weight:700}
@@ -65,3 +65,28 @@ body:fullscreen .beagu-common-footer,:fullscreen .beagu-common-footer{display:no
 .beagu-common-footer[hidden]{display:none!important}
 body:not(.beagu-ui-page)>.beagu-common-footer{max-width:760px}
 body.beagu-page-game>.beagu-common-footer{max-width:960px}
+
+/* v2.01.41 report reading surface: rounded link chips, tidy next-article cards.
+   Only the article column is styled; the shared header, mobile drawer and
+   footer keep the same menu design as the home page. */
+:where(html[data-beagu-reading-page]) article :is(p,li,blockquote,figcaption,td,th,dd) a:not(.cta){color:#174ca1;font-weight:650;text-decoration:none;border-radius:.5em;padding:.06em .34em;margin-inline:-.04em;background:#eef4fd;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .15s,color .15s}
+:where(html[data-beagu-reading-page]) article :is(p,li,blockquote,figcaption,td,th,dd) a:not(.cta):hover{background:#dce9fb;color:#123f86;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+:where(html[data-beagu-reading-page]) article :is(p,li,blockquote,figcaption,td,th,dd) a:not(.cta):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:where(html[data-beagu-reading-page]) article h2#다음에-볼-글{margin-bottom:.55em}
+:where(html[data-beagu-reading-page]) article h2#다음에-볼-글 + ul{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 20px;padding:0}
+:where(html[data-beagu-reading-page]) article h2#다음에-볼-글 + ul > li{min-width:0;margin:0}
+:where(html[data-beagu-reading-page]) article h2#다음에-볼-글 + ul > li > a{display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;min-height:56px;margin:0;padding:14px 16px;border:1px solid #cfdcec;border-radius:14px;background:#fff;color:#1c3c5c;font-size:.98rem;font-weight:750;line-height:1.45;text-decoration:none;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(22,65,99,.05);transition:border-color .15s,background-color .15s,box-shadow .15s,transform .15s}
+:where(html[data-beagu-reading-page]) article h2#다음에-볼-글 + ul > li > a::after{content:"→";flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#eaf2fe;color:#174ca1;font-size:.95rem;font-weight:800;line-height:1;text-decoration:none}
+:where(html[data-beagu-reading-page]) article h2#다음에-볼-글 + ul > li > a:hover{border-color:#9cbfe4;background:#f7fbff;color:#153a63;text-decoration:none;box-shadow:0 4px 12px rgba(22,65,99,.09);transform:translateY(-1px)}
+@media(max-width:600px){
+ :where(html[data-beagu-reading-page]) article h2#다음에-볼-글 + ul{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+ :where(html[data-beagu-reading-page]) article :is(p,li,blockquote,figcaption,td,th,dd) a:not(.cta),
+ :where(html[data-beagu-reading-page]) article h2#다음에-볼-글 + ul > li > a{transition:none}
+ :where(html[data-beagu-reading-page]) article h2#다음에-볼-글 + ul > li > a:hover{transform:none}
+}
+@media(forced-colors:active){
+ :where(html[data-beagu-reading-page]) article :is(p,li,blockquote,figcaption,td,th,dd) a:not(.cta),
+ :where(html[data-beagu-reading-page]) article h2#다음에-볼-글 + ul > li > a{border:1px solid LinkText}
+}

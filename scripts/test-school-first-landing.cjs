@@ -21,7 +21,7 @@ async function checkSingleMenuDrawer(page,width){
  assert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.filter(a=>!a.closest('.beagu-subscription-section')).map(a=>a.getAttribute('href'))),require('../tests/helpers/pocket-court-contract.cjs').ROUTES);
  assert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'나의 기록');
  assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
- assert.equal(await drawer.locator('nav a svg').count(),9);
+ assert.equal(await drawer.locator('nav a svg').count(),10);
  assert.equal(await drawer.locator('#beaguUnifiedSettings summary').isVisible(),true,'mobile keeps recommendation controls');
  await drawer.locator('.beagu-pocket-panel').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
  assert.ok(await page.evaluate(({x,mainWidth})=>{
