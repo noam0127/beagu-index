@@ -2304,6 +2304,20 @@ async function findSchools(
   return { kind: "multiple", schools: sorted.slice(0, MAX_CLARIFY_SCHOOLS) };
 }
 
+async function findSchoolsWithHint(
+  schoolQuery: string,
+  sidoName: string | null,
+  sigungu: string | null,
+  question: string,
+): Promise<SchoolLookup> {
+  const first = await findSchools(schoolQuery, sidoName, sigungu);
+  if (first.kind !== "multiple" || sigungu) return first;
+  const hint = leadingRegionHint(question, schoolQuery);
+  if (!hint) return first;
+  const hinted = await findSchools(schoolQuery, sidoName, hint);
+  return hinted.kind === "found" ? hinted : first;
+}
+
 type UsageFields = {
   remaining: number | null;
   limit: number | null;
@@ -2441,7 +2455,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
   }
 
   // 3) 학교 이름으로 public.schools 공개 기본 컬럼 조회.
-  const lookup = await findSchools(query.schoolQuery, query.sido, query.sigungu);
+  const lookup = await findSchoolsWithHint(query.schoolQuery, query.sido, query.sigungu, question);
   if (lookup.kind === "error") {
     logEvent("school_lookup_unavailable");
     await recordQuestion(input.caller, { ...logBase, year: isItem ? year : null, outcome: "school_lookup_unavailable" });
@@ -2847,7 +2861,7 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
   if (!schoolQuery) return await finishClarify(DOMAIN_INDEX_SCHOOL_REQUIRED_MESSAGE);
 
   // 4) 학교 이름 조회(공개 기본 컬럼만)
-  const lookup = await findSchools(schoolQuery, query.sido ?? null, query.sigungu ?? null);
+  const lookup = await findSchoolsWithHint(schoolQuery, query.sido ?? null, query.sigungu ?? null, question);
   if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
   if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
   if (lookup.kind === "multiple") {
@@ -3116,7 +3130,7 @@ async function answerSchoolCulture(input: SchoolCultureInput): Promise<Response>
   }
 
   // 2) 학교 조회(공개 기본 컬럼만)
-  const lookup = await findSchools(schoolQuery, detectSidoName(question), null);
+  const lookup = await findSchoolsWithHint(schoolQuery, detectSidoName(question), null, question);
   if (lookup.kind === "error") {
     logEvent("school_lookup_unavailable");
     await recordQuestion(caller, { ...logBase, outcome: "school_lookup_unavailable" });
@@ -3485,7 +3499,7 @@ async function answerInstitutionReport(input: InstitutionReportInput): Promise<R
   let schoolId: string | null = null;
   let region: string | null = null;
   if (kind === "school") {
-    const lookup = await findSchools(input.schoolQuery ?? "", detectSidoName(question), null);
+    const lookup = await findSchoolsWithHint(input.schoolQuery ?? "", detectSidoName(question), null, question);
     if (lookup.kind === "error") {
       logEvent("school_lookup_unavailable");
       await recordQuestion(caller, { ...logBase, outcome: "school_lookup_unavailable" });
@@ -4483,7 +4497,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       return await finishClarify("확인할 공식 학교정보 항목을 다시 적어 주세요.");
     }
     const schoolQuery = typeof plan.schoolQuery === "string" ? plan.schoolQuery : "";
-    const lookup = await findSchools(schoolQuery, planSido, planSigungu);
+    const lookup = await findSchoolsWithHint(schoolQuery, planSido, planSigungu, question);
     if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
     if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
     if (lookup.kind === "multiple") {
@@ -4588,7 +4602,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     }
     const schools: SchoolPublicRow[] = [];
     for (const name of names) {
-      const lookup = await findSchools(name, null, null);
+      const lookup = await findSchoolsWithHint(name, null, null, question);
       if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       if (lookup.kind === "none") return await finishClarify(`「${name}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
       if (lookup.kind === "multiple") {
@@ -4763,7 +4777,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       if (planYear !== null && planYear > 2025) {
         return await finishClarify(`${planYear}년 배구지수 백분위는 아직 공개 승인 전이라 답할 수 없습니다. Q&A에서 안내하는 공개 백분위는 2025년 기준입니다.`, { metric: "percentile", year: planYear });
       }
-      const lookup = await findSchools(schoolQuery, null, null);
+      const lookup = await findSchoolsWithHint(schoolQuery, null, null, question);
       if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
       if (lookup.kind === "multiple") {
@@ -4806,7 +4820,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     let school: SchoolPublicRow | null = null;
     if (schoolQuery) {
       if (userLevel < 1) return await finishLocked("개별 학교의 연도별 조사 결과는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
-      const lookup = await findSchools(schoolQuery, null, null);
+      const lookup = await findSchoolsWithHint(schoolQuery, null, null, question);
       if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
       if (lookup.kind === "multiple") {
