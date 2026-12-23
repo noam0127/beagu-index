@@ -2048,6 +2048,17 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
   return parts.join(" ");
 }
 
+function leadingRegionHint(question: string, schoolQuery: string): string | null {
+  const q = String(question ?? "").trim().replace(/\s+/g, " ");
+  const first = q.split(" ")[0] ?? "";
+  if (!/^[가-힣]{2,4}$/u.test(first)) return null;
+  const stem = String(schoolQuery ?? "").replace(/초등학교$|초$/u, "");
+  if (!stem) return null;
+  const sIdx = q.indexOf(stem);
+  if (sIdx <= 0) return null;
+  return q.indexOf(first) < sIdx ? first : null;
+}
+
 async function lv0EstimateResponse(args: {
   question: string;
   school: SchoolPublicRow;
@@ -2269,7 +2280,15 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
   //    어떤 것도 알려 주지 않고, 학교 명부를 조회하기 전에 닫는다.
   if (isItem && userLevel < 1) {
     // Lv.0·비회원: 문항별 결과 대신 공개 정보만으로 대략적인 예측을 안내한다.
-    const estLookup = await findSchools(query.schoolQuery, query.sido, query.sigungu);
+    let estLookup = await findSchools(query.schoolQuery, query.sido, query.sigungu);
+    if (estLookup.kind === "multiple" && !query.sigungu) {
+      // 「강릉 유천초」처럼 학교명 앞에 시군구 이름만 붙인 질문은 그 토큰으로 주소를 좁힌다.
+      const hint = leadingRegionHint(question, query.schoolQuery);
+      if (hint) {
+        const hinted = await findSchools(query.schoolQuery, query.sido, hint);
+        if (hinted.kind === "found") estLookup = hinted;
+      }
+    }
     if (estLookup.kind === "found") {
       return await lv0EstimateResponse({
         question, school: estLookup.school, caller: input.caller, aiLevel,
