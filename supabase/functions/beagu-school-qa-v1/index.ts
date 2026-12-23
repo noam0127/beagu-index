@@ -2626,7 +2626,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     if (simCount > 0 && simAvg !== null) {
       schoolItemMessage = `${schoolItemMessage}\n예상 · 학생 수·비율이 비슷한 초등학교 ${simCount}개교 평균은 ${pctText(simAvg)}예요. ` +
         (ownAvg !== null
-          ? `이 학교의 역대 평균 ${ownAvg.toFixed(1)}백분위와 견주어 대략 참고해 보세요. `
+          ? `이 학교의 역대 평균 ${pctText(ownAvg)}와 견주어 대략 참고해 보세요. `
           : "이 학교는 공개된 역대 기록이 없어, 대략 가늠하는 참고로만 봐 주세요. ") +
         CULTURE_INTERPRET_LINE + " 연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
     } else if (regAvg !== null) {
@@ -4622,9 +4622,9 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       if (values.every((v) => v.value === null)) {
         return await finishClarify(`두 학교의 2025년 공개 백분위가 확인되지 않습니다(0으로 처리하지 않습니다). ${MISSING_DATA_WARM_NOTE}`, { metric: "percentile", year });
       }
-      const parts = values.map((v) => `${v.school_name} ${v.value === null ? "자료 없음" : v.value}`).join(", ");
+      const parts = values.map((v) => `${v.school_name} ${v.value === null ? "자료 없음" : pctText(v.value)}`).join(", ");
       const missingNote = values.some((v) => v.value === null) ? ` ${MISSING_DATA_WARM_NOTE}` : "";
-      const message = `2025년 공개 백분위는 ${parts}입니다. 백분위는 점수·순위가 아니며, 2025년은 높을수록 교사 부담이 상대적으로 크다는 방향으로 읽습니다. 두 값을 나란히 놓은 사실 안내이며, 어느 학교가 더 좋다는 우열 판단이 아닙니다.${missingNote}`;
+      const message = `2025년 공개 백분위는 ${parts}예요. 백분위는 점수·순위가 아니며, 2025년은 높을수록 교사 부담이 상대적으로 크다는 방향으로 읽어요. 두 값을 나란히 놓은 사실 안내이고, 어느 학교가 더 좋다는 우열 판단은 아니에요.${missingNote}`;
       return await finishAnswered({
         metric: "percentile", year: 2025, values,
         evidence: { source: "beagu_lv1_school_sort_index.beagu_percentile_2025" },
@@ -4759,7 +4759,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       if (!schoolQuery) {
         return await finishClarify("배구지수 백분위의 연도별 변화는 학교 이름을 함께 적어 주세요. 지역별 백분위 평균·순위는 안내하지 않습니다.");
       }
-      if (userLevel < 1) return await finishLocked("개별 학교의 공개 백분위는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
+      if (userLevel < 1) return await finishLocked("개별 학교의 공개 백분위는 Lv.1(개인참여코드 인증)부터 열려요. 지금은 공개 정보로 만든 대략적인 예상까지 안내해 드리고, Lv.1이 되면 2025년 공개 백분위와 문항별 결과까지 볼 수 있어요.");
       if (planYear !== null && planYear > 2025) {
         return await finishClarify(`${planYear}년 배구지수 백분위는 아직 공개 승인 전이라 답할 수 없습니다. Q&A에서 안내하는 공개 백분위는 2025년 기준입니다.`, { metric: "percentile", year: planYear });
       }
@@ -4784,7 +4784,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       if (value === null) {
         return await finishClarify(`${school.school_name}의 2025년 공개 백분위가 확인되지 않습니다(0으로 처리하지 않습니다). ${MISSING_DATA_WARM_NOTE}`, { metric: "percentile", year: 2025 });
       }
-      const message = `Q&A에서 안내하는 공개 백분위는 2025년 기준입니다. ${school.school_name}의 2025년 공개 백분위는 ${value}입니다. 2023·2024년 백분위 시계열과 2026년 백분위는 안내하지 않아 변화율을 계산하지 않았습니다. 백분위는 점수·순위가 아닙니다.`;
+      const message = `Q&A에서 안내하는 공개 백분위는 2025년 기준이에요. ${school.school_name}의 2025년 공개 백분위는 ${pctText(value)}예요. 2023·2024년 백분위 시계열과 2026년 백분위는 안내하지 않아 변화율을 계산하지 않았어요. 백분위는 점수·순위가 아니에요.`;
       return await finishAnswered({
         metric: "percentile", school_id: school.school_id, school_name: school.school_name,
         series: { "2023": null, "2024": null, "2025": value, "2026": null },
