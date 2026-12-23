@@ -2738,8 +2738,25 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
     });
   };
 
-  // 1) Lv.0·공통참여코드·관리자 Bearer는 학교를 찾기 전에 닫는다(자료 유무·학교 존재 비노출).
-  if (userLevel < 1 || !hasPersonalDomainSession(caller)) return await finishLocked();
+  // 1) Lv.0·비회원: 2026 분야별 지수 대신 공개 정보 기반 대략 예상을 안내한다.
+  if (userLevel < 1) {
+    if (schoolQuery) {
+      const estLookup = await findSchools(schoolQuery, query.sido ?? null, query.sigungu ?? null);
+      if (estLookup.kind === "found") {
+        return await lv0EstimateResponse({
+          question, school: estLookup.school, caller, aiLevel,
+          matchedBy, intent: "lv0_estimate", basePayload, usageFields,
+        });
+      }
+      if (estLookup.kind === "multiple") {
+        const { message: multiMsg, options } = multipleSchoolClarify(estLookup.schools, query.sido ?? null);
+        return await finishClarify(multiMsg, { clarify_options: options });
+      }
+    }
+    return await finishLocked();
+  }
+  // 공통참여코드·관리자 Bearer는 개인 세션이 아니므로 종전대로 닫는다.
+  if (!hasPersonalDomainSession(caller)) return await finishLocked();
   // 2) 분야별 지수는 2026년만 있다.
   if (requestedYear !== null && requestedYear !== yearKst) {
     return await finishClarify(`2026년 분야별 지수는 ${yearKst}년 기준으로만 제공합니다. ${yearKst}년으로 다시 물어봐 주세요.`, { year: requestedYear });
@@ -2838,6 +2855,26 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
     facts,
     links: schoolAnswerLinks([school], { question, region: school.sido_standard, office: school.support_office ?? "" }),
   });
+  // 2026 분야별 지수 답변에도 역대 공개 백분위와 비슷한 학교 평균으로 본 대략 예상을 덧붙인다.
+  let domainMessage = answerText.message;
+  let domainEstimate: Lv0Estimate | null = null;
+  {
+    const estRpc = await callRpc<Lv0Estimate | Lv0Estimate[]>("beagu_lv0_school_estimate", { p_school_id: school.school_id });
+    domainEstimate = Array.isArray(estRpc) ? (estRpc[0] ?? null) : estRpc;
+    const simCount = numOrNull(domainEstimate?.similar_count) ?? 0;
+    const simAvg = numOrNull(domainEstimate?.similar_avg_percentile);
+    const ownAvg = numOrNull(domainEstimate?.own_avg_percentile);
+    const ownYears = Array.isArray(domainEstimate?.own_years) ? domainEstimate!.own_years : [];
+    if (ownYears.length > 0) {
+      const yearly = ownYears.map((y) => `${y.year}년 ${pctText(y.percentile)}`).join(" · ");
+      domainMessage = `${domainMessage}\n\n역대 배구지수 · ${yearly} (평균 ${ownAvg !== null ? pctText(ownAvg) : "자료 없음"})`;
+    }
+    if (simCount > 0 && simAvg !== null) {
+      domainMessage = `${domainMessage}\n예상 · 학생 수·비율이 비슷한 초등학교 ${simCount}개교 평균은 ${pctText(simAvg)}예요. ` +
+        (ownAvg !== null ? `이 학교의 역대 평균 ${pctText(ownAvg)}와 견주어 대략 참고해 보세요. ` : "이 학교는 공개된 역대 기록이 없어 대략 가늠하는 참고로만 봐 주세요. ") +
+        "연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
+    }
+  }
   return jsonResponse(200, {
     status: "answered",
     intent: "domain_index",
@@ -2856,7 +2893,8 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
       formula: meta.formula,
       edition: meta.edition,
     },
-    message: answerText.message,
+    message: domainMessage,
+    ...(domainEstimate ? { lv_estimate: domainEstimate } : {}),
     answer_text_source: answerText.answer_text_source,
     answer_links: answerText.answer_links,
     plan_context: planContextFromQuery({
