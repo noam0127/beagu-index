@@ -202,7 +202,10 @@ export function buildSiteAnswerLinks(input = {}) {
       add(`${name} 학교 상세`, schoolSiteHref(school.school_id ?? school.id));
     }
   }
-  if (region || office) {
+  if (office && region) {
+    add(`${office} 상세`, regionSiteHref(region, office));
+    add(`${String(region).trim()} 지역 상세`, regionSiteHref(region, ""));
+  } else if (region || office) {
     const regionLabel = office ? `${office} 상세` : `${String(region).trim()} 지역 상세`;
     add(regionLabel, regionSiteHref(region, office));
   }

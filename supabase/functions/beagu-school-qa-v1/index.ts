@@ -1740,10 +1740,16 @@ function regionAnswerLinks(context: Record<string, unknown> = {}): AnswerTextLin
 }
 
 function schoolAnswerLinks(
-  schools: Array<{ school_id: string; school_name: string }>,
+  schools: Array<{ school_id: string; school_name: string; sido_standard?: string | null; support_office?: string | null }>,
   context: Record<string, unknown> = {},
 ): AnswerTextLink[] {
-  return buildSiteAnswerLinks({ intent: "school_item", schools, ...context });
+  const first = schools[0];
+  const merged = {
+    ...(first?.sido_standard && !context.region && !context.sido ? { region: first.sido_standard } : {}),
+    ...(first?.support_office && !context.office && !context.support_office ? { office: first.support_office } : {}),
+    ...context,
+  };
+  return buildSiteAnswerLinks({ intent: "school_item", schools, ...merged });
 }
 
 function interpretationAnswerLinks(topic: string, question = ""): AnswerTextLink[] {
@@ -4060,7 +4066,7 @@ async function answerRegionSchools(input: RegionSchoolsInput): Promise<Response>
       sample_schools: names,
       sample_limit: REGION_SCHOOLS_SAMPLE_LIMIT,
     },
-    links: regionAnswerLinks({ intent: "region_schools", question, region: query.sido, office: query.sigungu ?? "" }),
+    links: regionAnswerLinks({ intent: "region_schools", question, region: query.sido, office: found.schools.find((s) => s.support_office)?.support_office ?? query.sigungu ?? "" }),
   });
   return jsonResponse(200, {
     status: "answered",
