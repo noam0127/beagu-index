@@ -892,3 +892,42 @@ test("골든 세트 종합 회귀 (1~5회차 누적): 핵심 FAQ·구어체 별�
   const domainCatalogCheck = matchFullCatalogQuery("2026년 분야별 지수 8종은 어떻게 읽나요?");
   assert.equal(domainCatalogCheck.ok, false);
 });
+
+// 9회차: 2025 Q16 「관리자 결재 소요시간」 원번호가 숫자로 풀려 저장된 보기 라벨("32~3시간" 등)을 원 보기로 되돌려 합산한다
+test("보기 라벨: 2025 Q16의 숫자 풀림 표기('32~3시간' 등)가 같은 보기로 묶여 집계가 갈라지지 않는다", () => {
+  const schools = [
+    { schoolId: "S1", responses: ["32~3시간"] },
+    { schoolId: "S2", responses: ["③2~3시간"] },
+    { schoolId: "S3", responses: ["32~3시간"] },
+    { schoolId: "S4", responses: ["32~3시"] },
+    { schoolId: "S5", responses: ["43~4시간"] },
+    { schoolId: "S6", responses: ["④3~4시간"] },
+    { schoolId: "S7", responses: ["54시간 이상"] },
+    { schoolId: "S8", responses: ["⑤4시간 이상"] },
+    { schoolId: "S9", responses: ["② 1시간 미만"] },
+    { schoolId: "S10", responses: ["2 1시간 미만"] },
+    { schoolId: "S11", responses: ["① 즉각"] },
+  ];
+  const result = aggregateSchools({ schools, intent: "ratio", regionTotalSchools: 305 });
+  assert.equal(result.status, "answered");
+  assert.equal(result.denominator.validSchoolCount, 11);
+  const byLabel = Object.fromEntries(result.breakdown.map((b) => [b.value, b.count]));
+  assert.equal(byLabel["③2~3시간"], 4);
+  assert.equal(byLabel["④3~4시간"], 2);
+  assert.equal(byLabel["⑤4시간 이상"], 2);
+  assert.equal(byLabel["② 1시간 미만"], 2);
+  assert.equal(byLabel["① 즉각"], 1);
+  assert.equal(byLabel["32~3시간"], undefined);
+  assert.equal(byLabel["43~4시간"], undefined);
+  assert.equal(byLabel["54시간 이상"], undefined);
+});
+
+test("FAQ: '배구 많이 하는 학교는 나쁜 학교지?'는 배구지수 이름·부담 방향을 먼저 설명한다", () => {
+  const r = matchServiceFaq("배구 많이 하는 학교는 나쁜 학교지?");
+  assert.equal(r.ok, true);
+  assert.equal(r.item.id, "volleyball-is-not-bad-school");
+  assert.match(r.item.answer, /좋은 학교·나쁜 학교를 가리지 않아요/);
+  // 데이터 요청·목록 질문은 가로채지 않는다
+  const listLike = matchServiceFaq("배구 많이 하는 학교 목록 알려줘");
+  assert.notEqual(listLike.ok && listLike.item.id, "volleyball-is-not-bad-school");
+});
