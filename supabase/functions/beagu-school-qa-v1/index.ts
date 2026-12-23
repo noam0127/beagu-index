@@ -1339,6 +1339,7 @@ function buildAssistantPrompt(
     `- 지금 답할 수 있는 조사 항목은 ${labels.join(", ")}이다.`,
     "- 질문에 지역이 있으면 그 지역의 공식 시도 이름을 함께 언급하고, 그 지역으로 바로 물어볼 수 있는 질문 예를 1~2개 제안하라.",
     "- 특정 지역의 초등학교 목록·개수는 「강원 초등학교 알려줘」처럼 물어볼 수 있다고 안내하라.",
+    "- 중학교·고등학교 등 초등학교가 아닌 학교 이름을 물으면, 배구지수는 전국 초등학교 조사를 바탕으로 한 서비스라 그 학교는 다루지 않는다고 먼저 분명히 안내하고 초등학교 질문 예를 하나 제시하라.",
     "- 2026년 분야별 지수는 지역 평균·순위가 아니라 개별 학교 단위로만 제공된다고 안내하라.",
     "- 질문이 인사·농담·감사·감정 표현 같은 일상 대화이면 먼저 그 말에 자연스럽게 응대하라. 통계 안내나 질문 예시로 억지 연결하지 마라.",
     "- 너는 교사 전용 인공지능이다. 학교·지역 통계만이 아니라 수업과 교직 생활 전반을 함께 고민한다. 통계 질문이 아닌데 통계로 억지 연결하지 마라.",
@@ -1967,6 +1968,15 @@ const SCHOOL_ITEM_LEVEL_MESSAGE =
   "개별 학교의 상세 조사 결과는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.";
 
 // 기존 학교 상세 화면의 주소는 school-report.html?school_id=<id>다.
+// 지원청 이름이 「강원특별자치도강릉교육지원청」처럼 붙어 있으면 시도명 뒤에 띄어 쓴다.
+function spacedOfficeName(name: string | null | undefined): string {
+  const raw = String(name ?? "").trim();
+  return raw.replace(
+    /^(강원특별자치도|전북특별자치도|제주특별자치도|세종특별자치시|서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|경기도|충청북도|충청남도|경상북도|경상남도|전라남도)(?=\S)/u,
+    "$1 ",
+  );
+}
+
 function schoolReportUrl(schoolId: string): string {
   return "school-report.html?school_id=" + encodeURIComponent(schoolId);
 }
@@ -2247,7 +2257,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     const particle = lastCode >= 0xac00 && lastCode <= 0xd7a3 && (lastCode - 0xac00) % 28 !== 0
       ? "은"
       : "는";
-    const office = school.support_office || school.sido_standard;
+    const office = spacedOfficeName(school.support_office || school.sido_standard);
     const establishment = school.establishment ? `${school.establishment} ` : "";
     const addressText = school.address ? ` 주소는 ${school.address}입니다.` : "";
     const message =

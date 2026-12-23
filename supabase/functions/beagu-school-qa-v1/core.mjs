@@ -554,6 +554,8 @@ function hasSchoolInfoIntent(haystack, schoolQuery, removableTokens = []) {
   return remainder === "";
 }
 
+// 중·고등학교 이름(「경기 한백고」, 「강원생활과학고」 등) 판별 — 초등학교 명부로 가로채지 않기 위한 보수적 패턴.
+const NON_ELEMENTARY_SCHOOL_RE = /(?:중학교|고등학교|중·고등학교|[가-힣]{2,}고(?=는|은|이|가|를|도|에|에서|에는|\s|\?|$))|(?:[가-힣]{2,}중(?=학교|는|은|이|가|를|도|에|\s|\?|$))/u;
 const SCHOOL_QUERY_RE = /^[가-힣0-9 ]{2,30}$/u;
 const SCHOOL_QUERY_SUFFIX_RE = /(?:초등학교|초)$/u;
 
@@ -3079,6 +3081,9 @@ export function matchFullCatalogQuery(text, options = {}) {
     const wantsSchoolList = REGION_SCHOOL_KEYWORDS.some((k) => hay.includes(normalizeText(k)));
     const hasTopicWord = REGION_SCHOOL_TOPIC_WORDS.some((k) => hay.includes(normalizeText(k)));
     if (wantsSchoolList && !hasTopicWord) {
+      // 「경기 한백고는 어떤 학교야」처럼 중·고등학교를 물으면 초등학교 명부(지역 목록)로
+      // 가로채지 않는다. 배구지수는 전국 초등학교 조사다.
+      if (NON_ELEMENTARY_SCHOOL_RE.test(raw)) return { ok: false, reason: "not_elementary_school" };
       return {
         ok: true,
         source: "rule",
