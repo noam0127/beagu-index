@@ -2523,6 +2523,29 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
       office: school.support_office ?? "", includeSurvey: !valueLabel,
     }),
   });
+  // Lv.1·Lv.2에는 문항 답변에 더해, 공시 정보·역대 공개 백분위·비슷한 학교 평균으로 본
+  // 대략적인 예상을 덧붙인다(2026-12-23 지시). 확정 결과가 아니라 예상임을 밝힌다.
+  let schoolItemMessage = answerText.message;
+  let schoolItemEstimate: Lv0Estimate | null = null;
+  if (userLevel >= 1) {
+    const estRpc = await callRpc<Lv0Estimate | Lv0Estimate[]>("beagu_lv0_school_estimate", {
+      p_school_id: school.school_id,
+    });
+    schoolItemEstimate = Array.isArray(estRpc) ? (estRpc[0] ?? null) : estRpc;
+    const simCount = numOrNull(schoolItemEstimate?.similar_count) ?? 0;
+    const simAvg = numOrNull(schoolItemEstimate?.similar_avg_percentile);
+    const ownAvg = numOrNull(schoolItemEstimate?.own_avg_percentile);
+    const regAvg = numOrNull(schoolItemEstimate?.region_avg_percentile);
+    if (simCount > 0 && simAvg !== null) {
+      schoolItemMessage = `${schoolItemMessage} 예상: 학생 수·비율이 비슷한 초등학교 ${simCount}개교의 역대 공개 백분위 평균은 ${simAvg.toFixed(1)}백분위예요. ` +
+        (ownAvg !== null
+          ? `이 학교의 역대 평균 ${ownAvg.toFixed(1)}백분위와 견주어 대략 참고해 보세요. `
+          : "이 학교는 공개된 역대 기록이 없어, 대략 가늠하는 참고로만 봐 주세요. ") +
+        "연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
+    } else if (regAvg !== null) {
+      schoolItemMessage = `${schoolItemMessage} 예상: 비슷한 조건의 학교를 찾기 어려워, 같은 시도 초등학교들의 역대 평균 ${regAvg.toFixed(1)}백분위로 대략 가늠해 볼 수 있어요.`;
+    }
+  }
   return jsonResponse(200, {
     status: "answered",
     intent: "school_item",
@@ -2538,7 +2561,8 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     item_id: yearItem.id,
     value_label: valueLabel,
     school_url: schoolReportUrl(school.school_id),
-    message: answerText.message,
+    message: schoolItemMessage,
+    ...(schoolItemEstimate ? { lv_estimate: schoolItemEstimate } : {}),
     answer_text_source: answerText.answer_text_source,
     answer_links: answerText.answer_links,
     plan_context: planContextFromQuery({
