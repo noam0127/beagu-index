@@ -16,6 +16,7 @@ import {projectOfficialProfiles2026,projectPublicSchoolBasics2026} from '../_sha
 import {projectRemoteSchoolDesignations2026,approvedRemoteSchoolIds2026} from '../_shared/remote-school-designations-2026.mjs';
 import {createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION} from '../_shared/home-feed-percentile-mean-v1.mjs';
 import {validPassword,normalizeUsername,usernameLookup,createUsernameCredential,verifyCredential} from '../_shared/level3-credential-v1.mjs';
+import {createPointsHandler,isPointsAction} from '../_shared/points-system-v1.mjs';
 const lv3Enabled=()=>Deno.env.get('BEAGU_LEVEL3_ENABLED')==='true';
 const url=Deno.env.get('SUPABASE_URL')!;
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -63,6 +64,7 @@ const actorOccupancy=createActorOccupancy();
 const tokenOccupancy=createActorOccupancy();
 const references=createReferenceInflight();
 const officeDirectory=createOfficeDirectoryInflight(admin);
+const handlePointsAction=createPointsHandler({admin,check});
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get('Origin')||'';
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors(origin)});
@@ -79,6 +81,10 @@ Deno.serve(async(req:Request)=>{
  try{
   if(isSchoolSubscriptionAction(body.action)){
    const result=await subscriptions(body,(req.headers.get('X-Beagu-Session')||'').trim());
+   return send(result.body,result.status,origin);
+  }
+  if(isPointsAction(body.action)){
+   const result=await handlePointsAction(req,body);
    return send(result.body,result.status,origin);
   }
   if(isProtectedLevelReadAction(body.action)){
