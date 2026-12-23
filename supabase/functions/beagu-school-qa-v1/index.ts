@@ -1996,7 +1996,7 @@ function numOrNull(v: unknown): number | null {
 
 function pctText(v: unknown, fallback = "자료 없음"): string {
   const n = numOrNull(v);
-  return n === null ? fallback : `${n.toFixed(1)}백분위`;
+  return n === null ? fallback : `${n.toFixed(1)}%`;
 }
 
 function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | null): string {
@@ -2011,41 +2011,49 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
   const regionAvg = numOrNull(est?.region_avg_percentile);
   const regionCount = numOrNull(est?.region_count) ?? 0;
 
-  const parts: string[] = [];
-  parts.push(`${name}에 대해 지금은 비회원(Lv.0)이라 문항별 조사 결과는 열리지 않아요. 대신 공개된 공시 정보와 역대 공개 백분위만으로 대략적인 느낌을 안내해 드릴게요. 이 값은 확실한 예측이 아니고 학교를 점수로 매기는 것도 아니에요.`);
+  const lines: string[] = [];
+  lines.push(`${name} · 비회원(Lv.0) 예상`);
+  lines.push("");
 
-  const factLines: string[] = [];
-  if (students !== null) factLines.push(`학생 수 ${students.toLocaleString("ko-KR")}명`);
-  if (jtr !== null) factLines.push(`2급 정교사 비율 ${jtr.toFixed(1)}%`);
-  if (mtr !== null) factLines.push(`남교사 비율 ${mtr.toFixed(1)}%`);
-  if (factLines.length > 0) parts.push(`공시 정보는 ${factLines.join(", ")}예요.`);
-  else parts.push("이 학교는 공시 정보(학생 수·비율)가 아직 없어요.");
+  const factBits: string[] = [];
+  if (students !== null) factBits.push(`학생 수 ${students.toLocaleString("ko-KR")}명`);
+  if (jtr !== null) factBits.push(`2급 정교사 비율 ${jtr.toFixed(1)}%`);
+  if (mtr !== null) factBits.push(`남교사 비율 ${mtr.toFixed(1)}%`);
+  if (factBits.length > 0) lines.push(`공시 정보 · ${factBits.join(" · ")}`);
+  else lines.push("공시 정보 · 아직 없음");
 
   if (ownYears.length > 0 && ownAvg !== null) {
-    const years = ownYears.map((y) => `${y.year}년`).join("·");
-    parts.push(`역대 공개 백분위 평균은 ${pctText(ownAvg)}예요(${years} 공개값, ${ownYears.length}개 연도).`);
+    const yearly = ownYears.map((y) => `${y.year}년 ${pctText(y.percentile)}`).join(" · ");
+    lines.push(`역대 평균 배구지수 · ${pctText(ownAvg)} (${yearly})`);
   } else {
-    parts.push("이 학교는 아직 공개된 배구지수 기록이 없어요. 기록이 없다는 게 나쁜 학교라는 뜻은 아니에요.");
+    lines.push("역대 배구지수 · 아직 공개된 기록 없음");
   }
 
   if (similarCount > 0 && similarAvg !== null) {
-    parts.push(`학생 수 ±30%, 두 비율 ±10%p 안의 비슷한 조건 초등학교 ${similarCount}개교의 역대 평균은 ${pctText(similarAvg)}예요.`);
+    lines.push(`비슷한 학교 ${similarCount}개교 평균 · ${pctText(similarAvg)}`);
+  } else if (regionCount > 0 && regionAvg !== null) {
+    lines.push(`${school.sido_standard} 초등학교 ${regionCount}개교 평균 · ${pctText(regionAvg)}`);
+  }
+  lines.push("");
+
+  if (similarCount > 0 && similarAvg !== null) {
     if (ownAvg !== null) {
       const diff = ownAvg - similarAvg;
       const tone = diff <= -5 ? "비슷한 학교 평균보다 낮은 편" : diff >= 5 ? "비슷한 학교 평균보다 높은 편" : "비슷한 학교 평균과 얼추 비슷한 편";
-      parts.push(`예상: 이 학교의 역대 평균(${pctText(ownAvg)})은 ${tone}이에요. 다만 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요.`);
+      lines.push(`예상 · 이 학교의 역대 평균은 ${tone}이에요.`);
     } else {
-      parts.push(`예상: 이 학교도 비슷한 조건의 학교들처럼 ${pctText(similarAvg)} 근처일 것으로 대략 가늠해 볼 수 있어요.`);
+      lines.push(`예상 · 비슷한 조건의 학교들처럼 ${pctText(similarAvg)} 근처일 것으로 대략 가늠해 볼 수 있어요.`);
     }
   } else if (regionCount > 0 && regionAvg !== null) {
-    parts.push(`비슷한 조건의 학교를 찾기 어려워, 같은 시도(${school.sido_standard}) 초등학교 ${regionCount}개교의 역대 평균 ${pctText(regionAvg)}로 대략 가늠해 볼 수 있어요.`);
+    lines.push(`예상 · 비슷한 조건의 학교를 찾기 어려워, 같은 시도 초등학교들의 역대 평균 ${pctText(regionAvg)}로 대략 가늠해 볼 수 있어요.`);
   }
-
+  lines.push("");
+  lines.push("확실한 예측이 아니고 학교를 점수로 매기는 것도 아니에요. 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요.");
   if (jtr !== null) {
-    parts.push("2급 정교사 비율은 경력 교사의 선호를 가늠하는 참고값일 수 있지만, 정주 여건이나 승진 여건 때문에 달라질 수도 있어 교직문화를 단정할 수는 없어요.");
+    lines.push("2급 정교사 비율은 경력 교사의 선호를 가늠하는 참고값일 수 있지만, 정주·승진 여건 때문에 달라질 수도 있어요.");
   }
-  parts.push("문항별 조사 결과·2026 분야별 지수·학교별 분석보고서는 개인참여코드로 인증한 Lv.1 이상에서 볼 수 있어요.");
-  return parts.join(" ");
+  lines.push("문항별 결과·2026 분야별 지수·분석보고서는 개인참여코드 Lv.1 이상에서 볼 수 있어요.");
+  return lines.join("\n");
 }
 
 function leadingRegionHint(question: string, schoolQuery: string): string | null {
@@ -2541,16 +2549,16 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
       const yearly = ownYears
         .map((y) => `${y.year}년 ${pctText(y.percentile)}`)
         .join(", ");
-      schoolItemMessage = `${schoolItemMessage} 공개된 역대 백분위는 ${yearly}이고 평균은 ${ownAvg !== null ? pctText(ownAvg) : "자료 없음"}예요.`;
+      schoolItemMessage = `${schoolItemMessage}\n\n역대 배구지수 · ${yearly} (평균 ${ownAvg !== null ? pctText(ownAvg) : "자료 없음"})`;
     }
     if (simCount > 0 && simAvg !== null) {
-      schoolItemMessage = `${schoolItemMessage} 예상: 학생 수·비율이 비슷한 초등학교 ${simCount}개교의 역대 공개 백분위 평균은 ${simAvg.toFixed(1)}백분위예요. ` +
+      schoolItemMessage = `${schoolItemMessage}\n예상 · 학생 수·비율이 비슷한 초등학교 ${simCount}개교 평균은 ${pctText(simAvg)}예요. ` +
         (ownAvg !== null
           ? `이 학교의 역대 평균 ${ownAvg.toFixed(1)}백분위와 견주어 대략 참고해 보세요. `
           : "이 학교는 공개된 역대 기록이 없어, 대략 가늠하는 참고로만 봐 주세요. ") +
         "연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
     } else if (regAvg !== null) {
-      schoolItemMessage = `${schoolItemMessage} 예상: 비슷한 조건의 학교를 찾기 어려워, 같은 시도 초등학교들의 역대 평균 ${regAvg.toFixed(1)}백분위로 대략 가늠해 볼 수 있어요.`;
+      schoolItemMessage = `${schoolItemMessage}\n예상 · 비슷한 조건의 학교를 찾기 어려워, 같은 시도 초등학교들의 역대 평균 ${pctText(regAvg)}로 대략 가늠해 볼 수 있어요.`;
     }
   }
   return jsonResponse(200, {
