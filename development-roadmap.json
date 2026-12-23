@@ -7541,6 +7541,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 335,
+      "version": "v2.01.48",
+      "name": "첫 화면을 다듬는 코트",
+      "scope": "첫 화면을 다듬는 코트 · 볼리 첫 화면 헤더를 메뉴·볼리·대화 내역 3열로 균형 있게 놓고, 우측 상단 레벨 알약과 안내 버튼을 없애 레벨은 볼리 이름 옆 배지로 보입니다. 「오늘 N/5」 배지를 입력창 안으로 옮기고 하단 안내 문구를 누르면 질문 수집 안내가 열리며, 로그인 상태 확인이 멈춰도 1.5초 뒤 공개 화면을 엽니다. 예시 질문 칩을 서울답십리초 4단계 예상·공시 4대 비교·시도 집계로 바꾸고, 학교별 상세조회에 지원청·8단계 학교규모 비교를 더했습니다. 상세조회 비교는 이미 배포된 beagu-level-api v102와 함께 동작합니다.",
+      "scope_type": "bolly-first-screen-tidy",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v20148-bolly-ui-20261223",
+      "baseline_sha": "a2dfaf8d63d45e95e798d6eda0ca22dcaa29c502",
+      "dependencies": [
+        "v2.01.47"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
