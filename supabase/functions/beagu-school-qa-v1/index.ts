@@ -2084,9 +2084,14 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
   const lines: string[] = [];
   lines.push(`${name} · 비회원(Lv.0) 예상`);
   lines.push("");
+  if (school.address) lines.push(`학교 위치 · ${school.address}`);
 
+  const sizeLabel = students === null ? null
+    : students <= 30 ? "30명 이하" : students <= 60 ? "31~60명" : students <= 179 ? "61~179명"
+    : students <= 299 ? "180~299명" : students <= 449 ? "300~449명" : students <= 599 ? "450~599명"
+    : students <= 849 ? "600~849명" : "850명 이상";
   const factBits: string[] = [];
-  if (students !== null) factBits.push(`학생 수 ${students.toLocaleString("ko-KR")}명`);
+  if (students !== null) factBits.push(`학생 수 ${students.toLocaleString("ko-KR")}명${sizeLabel ? ` (${sizeLabel} 규모)` : ""}`);
   if (jtr !== null) factBits.push(`2급 정교사 비율 ${jtr.toFixed(1)}%`);
   if (mtr !== null) factBits.push(`남교사 비율 ${mtr.toFixed(1)}%`);
   if (factBits.length > 0) lines.push(`공시 정보 · ${factBits.join(" · ")}`);
