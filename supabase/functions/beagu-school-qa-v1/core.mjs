@@ -499,7 +499,7 @@ export function sidoStandardFromName(name) {
 // 온다. "초등학교"·"초등"·"초교" 같은 일반 명사와 한 글자 "초"(예: "매초")는
 // 학교 이름으로 보지 않는다. 왼쪽에 한글·숫자가 붙어 있으면 다른 낱말의
 // 일부로 보고 건너뛴다(예: "부산해강초").
-const SCHOOL_NAME_RE = /([가-힣0-9]{1,15}(?:초등학교|초))(?=\s|에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|,|\.|\?|!|$)/gu;
+const SCHOOL_NAME_RE = /([가-힣0-9]{1,15}(?:초등학교|초))(?=\s|말이야|이에요|입니다|이라고|이야|예요|인데|라고|이라|이지|이죠|에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|야|여|임|,|\.|\?|!|$)/gu;
 const GENERIC_SCHOOL_WORDS = new Set(["초등학교", "초등", "초교", "초"]);
 
 export function extractSchoolQuery(text) {
@@ -553,7 +553,7 @@ function hasSchoolInfoIntent(haystack, schoolQuery, removableTokens = []) {
     .sort((a, b) => b.length - a.length);
   for (const token of tokens) remainder = remainder.split(token).join("");
   remainder = remainder
-    .replace(/(에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|좀|요)/gu, "")
+    .replace(/(말이야|이에요|입니다|이라고|이야|예요|인데|라고|이라|이지|이죠|에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|좀|야|여|임|요)/gu, "")
     .replace(/[\s,.?!·~]/gu, "");
   return remainder === "";
 }
@@ -3033,16 +3033,27 @@ export function matchFullCatalogQuery(text, options = {}) {
 
   // 시도 없이 시군구 이름만 학교명 앞에 붙인 질문(「강릉 유천초」)은 그 토큰을
   // 기본정보 조회의 주소 필터 힌트로만 쓴다. 문항 질문의 sigungu(공식 명칭)는 건드리지 않는다.
+  // 시도가 있어도 「강원 강릉 경포초야」처럼 학교명 앞에 시군구 약칭이 남으면 함께 지운다.
   let schoolAddressHint = null;
-  if (!sido && school.ok && school.schoolQuery) {
+  if (school.ok && school.schoolQuery) {
     const qn = normalizeText(school.schoolQuery);
-    const withoutSchool = hay.split(qn).join("");
-    const cleaned = withoutSchool
-      .replace(/[\s,.?!·~]/gu, "")
-      .replace(/(에서는|에서|으로|로|의|에|은|는|이|가|을|를|도|만|와|과|좀|요)/gu, "");
-    if (cleaned && /^[가-힣]{2,4}$/u.test(cleaned) && hay.replace(/\s+/gu, "").startsWith(cleaned)) {
-      schoolAddressHint = cleaned;
-      regionTokens.push(cleaned);
+    let cleaned = hay.split(qn).join("");
+    for (const token of regionTokens) cleaned = cleaned.split(normalizeText(token)).join("");
+    cleaned = cleaned.replace(/[\s,.?!·~]/gu, "");
+    // 구어체 어미·조사는 끝에서만 한 겹씩 벗긴다(「의정부」의 첫 글자 「의」처럼
+    // 지역 이름 안의 글자를 조사로 지우지 않도록).
+    for (let i = 0; i < 4; i += 1) {
+      const next = cleaned.replace(/(말이야|이에요|입니다|이라고|이야|예요|인데|라고|이라|이지|이죠|에서는|에서|으로|로|의|에|은|는|이|가|을|를|도|만|와|과|좀|야|여|임|요)$/u, "");
+      if (next === cleaned) break;
+      cleaned = next;
+    }
+    if (cleaned && /^[가-힣]{2,4}$/u.test(cleaned)) {
+      const pos = hay.replace(/\s+/gu, "").indexOf(cleaned);
+      const compactSchoolPos = hay.replace(/\s+/gu, "").indexOf(qn);
+      if (pos === 0 || (pos >= 0 && compactSchoolPos > pos)) {
+        if (!sido) schoolAddressHint = cleaned;
+        if (!regionTokens.includes(cleaned)) regionTokens.push(cleaned);
+      }
     }
   }
 

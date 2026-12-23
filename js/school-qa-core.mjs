@@ -316,7 +316,7 @@ export function sidoStandardFromName(name) {
 // 온다. "초등학교"·"초등"·"초교" 같은 일반 명사와 한 글자 "초"(예: "매초")는
 // 학교 이름으로 보지 않는다. 왼쪽에 한글·숫자가 붙어 있으면 다른 낱말의
 // 일부로 보고 건너뛴다(예: "부산해강초").
-const SCHOOL_NAME_RE = /([가-힣0-9]{1,15}(?:초등학교|초))(?=\s|에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|,|\.|\?|!|$)/gu;
+const SCHOOL_NAME_RE = /([가-힣0-9]{1,15}(?:초등학교|초))(?=\s|말이야|이에요|입니다|이라고|이야|예요|인데|라고|이라|이지|이죠|에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|야|여|임|,|\.|\?|!|$)/gu;
 const GENERIC_SCHOOL_WORDS = new Set(["초등학교", "초등", "초교", "초"]);
 
 export function extractSchoolQuery(text) {
@@ -370,7 +370,7 @@ function hasSchoolInfoIntent(haystack, schoolQuery, removableTokens = []) {
     .sort((a, b) => b.length - a.length);
   for (const token of tokens) remainder = remainder.split(token).join("");
   remainder = remainder
-    .replace(/(에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|좀|요)/gu, "")
+    .replace(/(말이야|이에요|입니다|이라고|이야|예요|인데|라고|이라|이지|이죠|에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|좀|야|여|임|요)/gu, "")
     .replace(/[\s,.?!·~]/gu, "");
   return remainder === "";
 }
