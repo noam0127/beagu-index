@@ -2544,6 +2544,21 @@ export const INSTITUTION_REPORT_KEYWORDS = Object.freeze([
   "리포트 알려", "리포트 보여", "리포트 궁금",
 ]);
 
+// 시도 정식명에서 기관 보고서 province 키(짧은 이름)를 만든다.
+// 보고서 DB의 기관 키는 province/부산·province/강원·province/전북처럼 짧은
+// 이름인데, 질문에서 잡히는 시도는 부산광역시·강원특별자치도 같은 정식명이다.
+// 정식명을 그대로 키로 쓰면 조회가 늘 비고 "보고서가 연결되지 않았어요"로
+// 끝난다(2026-12-23 수정).
+export function institutionProvinceKey(sidoName) {
+  const name = String(sidoName ?? "").trim();
+  if (!name) return "";
+  const row = DEFAULT_SIDO.find(
+    (s) => s.name === name || (s.aliases ?? []).includes(name));
+  if (!row) return name;
+  const aliases = Array.isArray(row.aliases) ? row.aliases : [];
+  return aliases.length > 0 ? String(aliases[aliases.length - 1]) : row.name;
+}
+
 // "○○초 개선책 알려줘" / "부산 분석보고서 내용" 같은 보고서 질문을 잡는다.
 // 학교명이 있으면 school, 시도명만 있으면 region으로 본다.
 export function matchInstitutionReportQuery(text) {

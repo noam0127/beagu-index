@@ -49,6 +49,7 @@ import {
   buildSchoolCultureProfile,
   buildValuePriorityPrompt,
   canReadInstitutionReport,
+  institutionProvinceKey,
   INSTITUTION_REPORT_LOCKED_MESSAGE,
   resolveIdentityNotice,
   matchInstitutionReportQuery,
@@ -1107,7 +1108,11 @@ async function callGemini(system: string, user: string, json = true, timeoutMs?:
               // 질문 해석은 짧은 JSON 객체 하나다. Gemini 4 Hydrogen은 thinkingLevel을
               // LOW·MEDIUM·HIGH·XHIGH로 받고 기본이 HIGH다(GenerateContent REST는 대문자).
               // thinkingBudget·temperature·topP·topK는 Hydrogen이 400으로 거절한다.
+              // 생각 토큰도 maxOutputTokens에 함께 계산된다. 이 상한을 두지 않으면
+              // 애매한 질문에서 생각이 기본 상한을 다 쓰고 본문 파트가 비어
+              // (empty:MAX_TOKENS) 제공자 장애처럼 처리된다(2026-12-23 진단).
               responseMimeType: "application/json",
+              maxOutputTokens: 65_536,
               thinkingConfig: { thinkingLevel: "HIGH" },
             }
             : {
@@ -1344,6 +1349,7 @@ function buildAssistantPrompt(
     "- 조사결과·수치는 네가 받지 않았으므로 정확히 안내할 수 있는 것만 말하고, 확인되지 않은 값은 추정하지 마라. 숫자는 점수·등급이 아니라 그해 비교 안에서의 위치로 설명하라. 교직문화에 대한 예상·해석을 말할 때는 반드시 예상이라고 밝혀라. 예상을 사실처럼 단정하지 마라.",
     "- 확실하지 않은 것은 모른다고 말하고, 가능한 질문 예를 2~3개 제시하라.",
     "- 마크다운 제목·코드블록 없이 평문으로만 답하라.",
+    "- 원문 문장을 그대로 옮기지 마라. 원고·보고서·설문 문항·안내 문구는 한두 번 다듬어 볼리 말투로 다시 쓰고, 숫자·고유명사·선택지 문구만 정확히 유지하라.",
   ].join("\n");
   const user = JSON.stringify({
     question,
@@ -1541,6 +1547,7 @@ function buildAnswerTextPrompt(input: AnswerTextInput): { system: string; user: 
     "- 숫자는 신호로 설명하라. 제공된 연도·분모·단위·응답 수가 있으면 짧게 병기하고, 자료가 없으면 왜 볼 수 없는지 이유를 설명하라. '배구'는 실제 운동이 아니라 자율성 없는 친목·관행 압력의 상징이며, 정 자체가 아니라 강요 여부가 문제라는 구분을 지켜라.",
     "반드시 지킬 규칙:",
     "- 제공된 검증된 사실(server_message, facts)만 사용하라. 제공되지 않은 지식·추측을 더하지 마라.",
+    "- 원문 문장을 그대로 옮기지 마라. 원고·보고서·설문 문항·안내 문구를 인용할 때는 한두 번 다듬어 볼리 말투로 다시 써라. 숫자·고유명사·선택지 문구는 정확히 유지하라.",
     "- 숫자·비율·연도·개수는 제공된 원문 그대로만 쓰라. 새로운 숫자·순위·평균·추정·과장을 만들지 마라.",
     "- 제공된 사실에 없는 학교명·지역명·문항·평가를 추가하지 마라.",
     "- 조사결과와 수치는 제공된 값 그대로 정확히 옮겨라. 그로부터의 예상·해석 문장은 반드시 예상이라고 밝혀서 쓰고, 예상을 사실처럼 단정하지 마라.",
@@ -3149,7 +3156,8 @@ async function answerInstitutionReport(input: InstitutionReportInput): Promise<R
   } else {
     region = input.sido ?? null;
     displayName = region ?? "이 지역";
-    institutionKey = `province/${region ?? ""}`;
+    // 보고서 DB의 province 키는 짧은 시도 이름(province/부산·province/강원)이다.
+    institutionKey = `province/${institutionProvinceKey(region)}`;
   }
 
   // 보고서 조회 — 개인 세션 토큰 해시로만. RPC 미신설·미승인이면 fail-closed.
@@ -3168,6 +3176,27 @@ async function answerInstitutionReport(input: InstitutionReportInput): Promise<R
     interpretation: approved ? row.interpretation : [],
     improvements: approved ? row.improvements : [],
   });
+  // 보고서 문장을 그대로 인용하지 않고 볼리 말투로 한 번 다듬는다.
+  // 숫자·고유명사 검증을 통과한 문장만 쓰고, 실패하면 서버 문장으로 돌아간다.
+  let message = answer.message;
+  let answerTextSource: "ai" | "template" = "template";
+  if (approved) {
+    const polished = await generateAnswerText({
+      question,
+      intent: "institution_report",
+      templateMessage: answer.message,
+      facts: {
+        facts: answer.facts,
+        interpretation: answer.interpretation,
+        improvements: answer.improvements,
+      },
+      links: [],
+    });
+    if (polished.ok) {
+      message = polished.text;
+      answerTextSource = "ai";
+    }
+  }
   logEvent(approved ? "answered_institution_report" : "institution_report_unavailable");
   await recordQuestion(caller, {
     ...logBase, sido: region, outcome: approved ? "answered" : "clarify",
@@ -3184,7 +3213,8 @@ async function answerInstitutionReport(input: InstitutionReportInput): Promise<R
     facts: answer.facts,
     interpretation: answer.interpretation,
     improvements: answer.improvements,
-    message: answer.message,
+    message,
+    answer_text_source: answerTextSource,
     ...followUpFields(caller, userLevel, kind, displayName,
       input.identityNoticeShownKind),
     ...usageFields,
