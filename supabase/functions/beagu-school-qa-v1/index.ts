@@ -2557,6 +2557,13 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
       },
       links: schoolAnswerLinks([school], { intent: "school_info", question, region: school.sido_standard, office: school.support_office ?? "" }),
     });
+    let schoolInfoMessage = answerText.message;
+    let schoolInfoEstimate: Lv0Estimate | null = null;
+    if (userLevel < 1) {
+      const estRpc = await callRpc<Lv0Estimate | Lv0Estimate[]>("beagu_lv0_school_estimate", { p_school_id: school.school_id });
+      schoolInfoEstimate = Array.isArray(estRpc) ? (estRpc[0] ?? null) : estRpc;
+      schoolInfoMessage = `${schoolInfoMessage}\n\n${buildLv0EstimateMessage(school, schoolInfoEstimate)}`;
+    }
     return jsonResponse(200, {
       status: "answered",
       intent: "school_info",
@@ -2570,7 +2577,8 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
       address: school.address ?? null,
       establishment: school.establishment ?? null,
       school_url: schoolReportUrl(school.school_id),
-      message: answerText.message,
+      message: schoolInfoMessage,
+      ...(schoolInfoEstimate ? { lv0_estimate: schoolInfoEstimate } : {}),
       answer_text_source: answerText.answer_text_source,
       answer_links: answerText.answer_links,
       plan_context: planContextFromQuery({
