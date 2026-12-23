@@ -2011,6 +2011,80 @@ function pctText(v: unknown, fallback = "자료 없음"): string {
 const CULTURE_INTERPRET_LINE =
   "해석 · 배구지수가 높으면 수직적인 교직문화가 있을 수 있고, 낮으면 수평적인 교직문화가 있을 수 있어요. 다만 이는 볼리의 예상일 뿐이니 확신하지 말고 참고로만 봐 주세요.";
 
+function textBar(val: number | null, max = 100, width = 10): string {
+  if (val === null || !Number.isFinite(val) || max <= 0) return "";
+  const filled = Math.max(0, Math.min(width, Math.round((val / max) * width)));
+  return "█".repeat(filled) + "░".repeat(width - filled);
+}
+
+type QPosItem = {
+  label?: string; mode_option?: string | null;
+  school_pct?: number | null; school_bar?: string | null;
+  national_avg?: number | null; national_n?: number | null;
+  sido_avg?: number | null; sido_n?: number | null;
+  office_avg?: number | null; office_n?: number | null;
+  size_band?: string | null; size_avg?: number | null; size_n?: number | null;
+};
+type QPosResult = { sido?: string; office?: string; size_band?: string | null; items?: QPosItem[] };
+
+function formatQuestionPositionLines(
+  school: PublicSchool, year: number, pos: QPosResult | null,
+): string {
+  const items = Array.isArray(pos?.items) ? pos!.items : [];
+  if (items.length === 0) return "";
+  const top = items[0];
+  const pct = numOrNull(top.school_pct);
+  if (pct === null || !top.label) return "";
+  const bar = top.school_bar || textBar(pct, 100, 10);
+  const parts: string[] = [];
+  if (numOrNull(top.national_avg) !== null && top.national_n) parts.push(`전국 ${top.national_n}개교 ${top.national_avg}%`);
+  if (numOrNull(top.sido_avg) !== null && top.sido_n) parts.push(`${school.sido_standard} ${top.sido_n}개교 ${top.sido_avg}%`);
+  const area = officeAreaName(school.support_office || "");
+  if (numOrNull(top.office_avg) !== null && top.office_n && area) parts.push(`${area} ${top.office_n}개교 ${top.office_avg}%`);
+  if (numOrNull(top.size_avg) !== null && top.size_n && top.size_band) parts.push(`${top.size_band} ${top.size_n}개교 ${top.size_avg}%`);
+  if (parts.length === 0) return "";
+  return `\n\n비교(${year}년 · 최빈 응답 '${top.label}') · ${bar} 우리 학교 ${pct}%\n${parts.join(" · ")}`;
+}
+
+type DomainPosItem = {
+  question_id?: string; label?: string; school_val?: number | null;
+  national_avg?: number | null; national_n?: number | null;
+  sido_avg?: number | null; sido_n?: number | null;
+  office_avg?: number | null; office_n?: number | null;
+  size_band?: string | null; size_avg?: number | null; size_n?: number | null;
+};
+type DomainPosResult = { items?: DomainPosItem[] };
+
+function formatDomainPositionLines(
+  school: PublicSchool, singleKey: string | null, pos: DomainPosResult | null,
+): string {
+  const items = Array.isArray(pos?.items) ? pos!.items : [];
+  if (items.length === 0) return "";
+  const area = officeAreaName(school.support_office || "");
+  if (singleKey) {
+    const it = items[0];
+    const val = numOrNull(it.school_val);
+    if (val === null) return "";
+    const bar = textBar(val, 100, 10);
+    const parts: string[] = [];
+    if (numOrNull(it.national_avg) !== null && it.national_n) parts.push(`전국 ${it.national_n}개교 ${it.national_avg}점`);
+    if (numOrNull(it.sido_avg) !== null && it.sido_n) parts.push(`${school.sido_standard} ${it.sido_n}개교 ${it.sido_avg}점`);
+    if (numOrNull(it.office_avg) !== null && it.office_n && area) parts.push(`${area} ${it.office_n}개교 ${it.office_avg}점`);
+    if (numOrNull(it.size_avg) !== null && it.size_n && it.size_band) parts.push(`${it.size_band} ${it.size_n}개교 ${it.size_avg}점`);
+    if (parts.length === 0) return "";
+    return `\n\n비교(2026 「${it.label}」) · ${bar} 우리 학교 ${val}점\n${parts.join(" · ")}`;
+  }
+  const lines = items.slice(0, 8).map((it) => {
+    const val = numOrNull(it.school_val);
+    const nat = numOrNull(it.national_avg);
+    const sd = numOrNull(it.sido_avg);
+    if (val === null) return "";
+    const cmp = [nat !== null ? `전국 ${nat}` : "", sd !== null ? `${school.sido_standard} ${sd}` : ""].filter(Boolean).join(" · ");
+    return `${it.label} ${textBar(val, 100, 8)} ${val}점${cmp ? ` (${cmp})` : ""}`;
+  }).filter(Boolean);
+  return lines.length > 0 ? `\n\n비교(2026 분야별 지수 · 0~100)\n${lines.join("\n")}` : "";
+}
+
 function officeAreaName(office: string): string {
   let v = String(office ?? "").trim();
   const prefixes = ["서울특별시", "부산광역시", "대구광역시", "인천광역시", "광주광역시", "대전광역시", "울산광역시",
@@ -2714,7 +2788,15 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     item_id: yearItem.id,
     value_label: valueLabel,
     school_url: schoolReportUrl(school.school_id),
-    message: schoolItemMessage,
+    message: schoolItemMessage + await (async () => {
+      if (isItem && yearItem?.id && (year === 2023 || year === 2024 || year === 2025)) {
+        const qPos = await callRpc<QPosResult>("beagu_q_position", {
+          p_school_id: school.school_id, p_year: year, p_question_id: yearItem.id,
+        });
+        return formatQuestionPositionLines(school, year, qPos);
+      }
+      return "";
+    })(),
     ...(schoolItemEstimate ? { lv_estimate: schoolItemEstimate } : {}),
     answer_text_source: answerText.answer_text_source,
     answer_links: answerText.answer_links,
@@ -3022,6 +3104,11 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
         cultureLine_domainMessage + " 연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
     }
   }
+  const dPos = await callRpc<DomainPosResult>("beagu_domain2026_position", {
+    p_school_id: school.school_id,
+    p_question_id: single ? single.key : null,
+  });
+  domainMessage = `${domainMessage}${formatDomainPositionLines(school, single ? single.key : null, dPos)}`;
   return jsonResponse(200, {
     status: "answered",
     intent: "domain_index",
