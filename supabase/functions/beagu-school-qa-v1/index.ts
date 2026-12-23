@@ -1676,19 +1676,34 @@ async function generateAnswerText(input: AnswerTextInput): Promise<AnswerTextGen
   return { ok: false, failures };
 }
 
+function mergeAnswerLinks(primary: AnswerTextLink[], fallback: AnswerTextLink[] = []): AnswerTextLink[] {
+  const out: AnswerTextLink[] = [];
+  for (const l of [...primary, ...fallback]) {
+    if (!l?.href || out.some((x) => x.href === l.href)) continue;
+    out.push(l);
+    if (out.length >= 4) break;
+  }
+  return out;
+}
+
 async function finalizeAnswerText(input: AnswerTextInput): Promise<AnswerTextDone> {
+  const baseLinks = input.links ?? [];
   try {
     const generated = await generateAnswerText(input);
     if (generated.ok) {
       logEvent("answer_text_ai");
-      return { message: generated.text, answer_text_source: "ai", answer_links: generated.links };
+      return {
+        message: generated.text,
+        answer_text_source: "ai",
+        answer_links: mergeAnswerLinks(generated.links, baseLinks),
+      };
     }
     const rejected = generated.failures.some((f) => /:(empty|too_short|too_long|format|not_korean|unknown_link|unknown_number|unlabeled_prediction|assertive_prediction|assertive_comparison)$/.test(f));
     logEvent(rejected ? "answer_text_rejected" : "answer_text_fallback");
   } catch (_) {
     logEvent("answer_text_fallback");
   }
-  return { message: input.templateMessage, answer_text_source: "template", answer_links: [] };
+  return { message: input.templateMessage, answer_text_source: "template", answer_links: mergeAnswerLinks(baseLinks) };
 }
 
 /* ------------------------------------------------------------------ *
