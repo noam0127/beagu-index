@@ -2070,22 +2070,40 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
     lines.push(`예상 · 비슷한 조건의 학교를 찾기 어려워, 같은 시도 초등학교들의 역대 평균 ${pctText(regionAvg)}로 대략 가늠해 볼 수 있어요.`);
   }
   if (ownAvg !== null) {
-    const position = (label: string, avg: number | null): string | null => {
-      if (avg === null) return null;
-      const d = ownAvg - avg;
-      const t = d <= -5 ? "낮은 편" : d >= 5 ? "높은 편" : "비슷한 편";
-      return `${label} ${pctText(avg)}보다는 ${t}`;
-    };
-    const parts = [
-      position("전국 평균", nationalAvg),
-      position(`${school.sido_standard} 평균`, regionAvg),
-      position("지원청 평균", officeAvg),
-    ].filter((x): x is string => x !== null);
-    if (parts.length > 0) {
-      lines.push(`위치 · 이 학교의 역대 평균 ${pctText(ownAvg)}는 ${parts.join(", ")}이에요.`);
+    const refs: Array<{ name: string; avg: number }> = [];
+    if (nationalAvg !== null) refs.push({ name: "전국", avg: nationalAvg });
+    if (regionAvg !== null) refs.push({ name: school.sido_standard, avg: regionAvg });
+    if (officeAvg !== null) refs.push({ name: "지원청", avg: officeAvg });
+    if (refs.length > 0) {
+      const names = refs.map((r) => r.name).join(", ");
+      const rangeText = refs.map((r) => `${r.name} ${pctText(r.avg)}`).join(" · ");
+      const allLow = refs.every((r) => ownAvg <= r.avg - 5);
+      const allHigh = refs.every((r) => ownAvg >= r.avg + 5);
+      if (allLow) {
+        lines.push(`위치 · 이 학교의 역대 평균 ${pctText(ownAvg)}는 ${names} 평균(${rangeText})보다 모두 낮아요. 상대적으로 수평적인 교직문화일 수 있어요.`);
+      } else if (allHigh) {
+        lines.push(`위치 · 이 학교의 역대 평균 ${pctText(ownAvg)}는 ${names} 평균(${rangeText})보다 모두 높아요. 상대적으로 수직적인 교직문화일 수 있어요.`);
+      } else {
+        const desc = refs.map((r) => {
+          const d = ownAvg - r.avg;
+          const t = d <= -5 ? "낮은 편" : d >= 5 ? "높은 편" : "비슷한 편";
+          return `${r.name} 평균(${pctText(r.avg)})보다는 ${t}`;
+        }).join(", ");
+        const meanDiff = refs.reduce((a, r) => a + (ownAvg - r.avg), 0) / refs.length;
+        const lean = meanDiff <= -5
+          ? "전반적으로 낮은 편이라 상대적으로 수평적인 교직문화일 수 있어요."
+          : meanDiff >= 5
+            ? "전반적으로 높은 편이라 상대적으로 수직적인 교직문화일 수 있어요."
+            : "평균들과 비슷한 편이에요.";
+        lines.push(`위치 · 이 학교의 역대 평균 ${pctText(ownAvg)}는 ${desc}. ${lean}`);
+      }
+      lines.push("다만 이는 볼리의 예상일 뿐이니 확신하지 말고 참고로만 봐 주세요.");
+    } else {
+      lines.push(CULTURE_INTERPRET_LINE);
     }
+  } else {
+    lines.push(CULTURE_INTERPRET_LINE);
   }
-  lines.push(CULTURE_INTERPRET_LINE);
   lines.push("");
   lines.push("확실한 예측이 아니고 학교를 점수로 매기는 것도 아니에요. 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요.");
   if (jtr !== null) {
