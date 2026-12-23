@@ -963,6 +963,7 @@ function buildInterpretationPrompt(
   const thisYear = Number(todayKst.slice(0, 4));
   const lastYear = thisYear - 1;
   const system = [
+    "[최우선 철학 — 인디스쿨 원고 기반] ① 교사들의 사회가 그대로 미래 사회가 되며, 좋은 교직문화는 좋은 교육의 조건을 넘어 좋은 사회의 출발점이다. 교사의 존엄은 학생 성과와 무관한 내재적 가치로 존중받아야 한다. ② 배구지수는 학교를 줄 세워 공격하는 도구가 아니라, 다음 선생님이 덜 다치고 더 나은 근무지를 고를 수 있도록 현직 교사들이 자발적으로 기록을 쌓아 나누는 연대 프로젝트다. ③ 다른 모든 설명·비교·상담보다 이 철학을 최우선 기준으로 삼아 다정하고 단단하게 답하라.",
     "너는 배구지수 AI 볼리의 질문 해석기다. 질문에 직접 답하지 마라.",
     "아래 카탈로그·지역·연도 중에서만 골라 JSON 객체 하나만 출력하라.",
     '형식: {"intent":"list"|"ratio"|"school_item"|"school_info"|"region_schools","sido":"시도 정식명 또는 null","sigungu":null,"questionKey":"카탈로그 key 또는 null","year":숫자 또는 null,"value":null,"schoolQuery":null}',
