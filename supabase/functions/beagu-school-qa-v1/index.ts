@@ -1558,6 +1558,11 @@ function buildAnswerTextPrompt(input: AnswerTextInput): { system: string; user: 
     "- 마크다운(제목·굵게·목록·코드·링크 문법)을 쓰지 마라. 평문으로만 쓴다.",
     "- 링크 후보(links)가 있으면 질문·답변에 실제로 도움이 되는 것만 1~2개까지 문장 안에 넣어라. 링크는 후보의 href를 글자 그대로 적어라. 후보에 없는 링크·주소·도메인을 만들지 마라. 관련 있는 후보가 없거나 무관하면 링크를 넣지 마라(모든 답변에 넣을 필요는 없다).",
     "- 문장만 출력하라. JSON·따옴표로 감싼 값·머리말·설명을 붙이지 마라.",
+    ...(input.intent === "institution_report"
+      ? [
+        "- 이 기관 보고서 답변은 원문이 길다. 2~4문장 제한 대신 600자 이내로 핵심만 자연스럽게 요약해도 된다. 단, 이 보고서가 2027년 실측 결과가 아니라 실행 제안이며 해석은 예상이라는 점, '예상:'·'제안:' 구분은 지워 버리지 마라.",
+      ]
+      : []),
   ].join("\n");
   const user = JSON.stringify({
     question: input.question,
@@ -1573,6 +1578,7 @@ function validateAnswerText(
   raw: string,
   allowedNumbers: Set<string>,
   links: AnswerTextLink[],
+  maxChars: number = ANSWER_TEXT_MAX_CHARS,
 ): AnswerTextValidation {
   let text = String(raw ?? "").trim();
   if (text.startsWith("```")) text = text.replace(/^```[a-zA-Z]*\s*/, "").replace(/\s*```$/, "").trim();
@@ -1580,7 +1586,7 @@ function validateAnswerText(
   if (!text) return { ok: false, reason: "empty" };
   const length = Array.from(text).length;
   if (length < 10) return { ok: false, reason: "too_short" };
-  if (length > ANSWER_TEXT_MAX_CHARS) return { ok: false, reason: "too_long" };
+  if (length > maxChars) return { ok: false, reason: "too_long" };
   // JSON·코드 펜스·마크다운 제목/목록/링크 문법 거절
   if (/[{}`]|\*\*|^#{1,6}\s|^[-*]\s|^\d+[.)]\s|\[[^\]\n]*\]\(/mu.test(text)) {
     return { ok: false, reason: "format" };
@@ -1651,7 +1657,8 @@ async function generateAnswerText(input: AnswerTextInput): Promise<AnswerTextGen
       if (result.code !== "not_configured") failures.push(`${name}:${result.code}`);
       continue;
     }
-    const checked = validateAnswerText(result.text, allowedNumbers, links);
+    const maxChars = input.intent === "institution_report" ? 1800 : ANSWER_TEXT_MAX_CHARS;
+    const checked = validateAnswerText(result.text, allowedNumbers, links, maxChars);
     if (checked.ok) return { ok: true, text: checked.text, links: checked.links, provider: name };
     failures.push(`${name}:${checked.reason}`);
     // 없는 숫자·허용 밖 링크 같은 환각은 다른 제공자로 다시 시도하지 않고 템플릿으로 되돌린다.
