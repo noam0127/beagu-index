@@ -2,7 +2,7 @@
   "schema": 1,
   "action": "prod_apply",
   "base": "7dfb3399d941b792b5f10fa551dec1917527ded7",
-  "candidate": "0b81be072e4fcef233af87d0597aad0b4ac6cfa6",
+  "candidate": "d99d7dd86ae0c0a84bc78aac2c5b941c10fea26c",
   "version": "v2.01.45",
   "blob": "b35e91073164e6cc1d79efb396b9956a9ad2e7f7"
 }
