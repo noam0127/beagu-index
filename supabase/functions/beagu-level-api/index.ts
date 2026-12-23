@@ -9,7 +9,7 @@ import {createReadAdmission,isLevelReadAction,isProtectedLevelReadAction,createA
 import {createReferenceInflight} from '../_shared/read-reference-inflight-v12602.mjs';
 import {createOfficeDirectoryInflight} from '../_shared/office-directory-inflight-v12602.mjs';
 import {selectSearchHousingIds,readSearchHousingPrices} from '../_shared/search-housing-batch-v12602.mjs';
-import {historicalChoice,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
+import {historicalChoice,historicalOptionOrder,filterEdited2026Results} from '../_shared/closed-choice-privacy.mjs';
 import {validPatternScope,patternMatches} from '../_shared/discovery-pattern-v1.mjs';
 import {readDomains26} from '../_shared/reviewed-domain26.mjs';
 import { releaseMetrics, legacyRows } from '../_shared/release-policy.mjs';
@@ -350,6 +350,7 @@ Deno.serve(async(req:Request)=>{
       const {data,error}=await admin.rpc('beagu_2026_geography_read_v1',{p_region:region});
       if(error||!Array.isArray(data))return send({error:'COMPARISONS_UNAVAILABLE'},503,origin);
       const items2026=safeGeography2026(data,region);
+      let sizeBand2026:string|null=null;
       const schoolId2026=typeof body.schoolId==='string'&&/^[A-Z0-9]{7}$/.test(body.schoolId)?body.schoolId:null;
       if(schoolId2026){
         // Eight-band school-size comparison for the same approved edition (optional).
@@ -360,12 +361,13 @@ Deno.serve(async(req:Request)=>{
             const szItems=safeGeography2026(sz.comparisons,sz.sizeBand);
             for(const [q,it] of Object.entries(szItems)){
               const reg=(it as any)?.regional;
-              if(reg)(items2026 as any)[q]={...((items2026 as any)[q]||{}),similarSize:reg};
+              if(reg)(items2026 as any)[q]={...((items2026 as any)[q]||{}),similarSize:{...reg,sizeBand:sz.sizeBand}};
             }
+            sizeBand2026=sz.sizeBand;
           }catch(_){/* size comparison is optional; the edition and region rows remain */}
         }
       }
-      return send({year,region,source:'registered-edition-comparisons',fullPopulationVerified:false,items:items2026},200,origin);
+      return send({year,region,source:'registered-edition-comparisons',fullPopulationVerified:false,items:items2026,...(sizeBand2026?{sizeBand:sizeBand2026}:{})},200,origin);
     }
     if(![2023,2024,2025].includes(year)||!/^[가-힣A-Za-z·\s]{2,24}$/.test(region))
       return send({error:'INVALID_COMPARISON'},400,origin);
@@ -388,34 +390,105 @@ Deno.serve(async(req:Request)=>{
       if(!/^Q\d{2}$/.test(k))continue;
       items[k]={...(items[k]||{}),regional:{mean:historicalChoice(year,k,row.mean_option),mode:historicalChoice(year,k,row.mode_option),kind:row.comparison_kind}};
     }
+    // 2025년 복수선택(중복선택) 문항은 범위마다 상위 5개 보기만 공개한다.
+    // 2026-12-21 확정 규칙: 보기별 선택 학교 비율이 높은 순서로 최대 5개, 동률은
+    // 원래 보기 순서로 확정하며 6위 이하 보기의 이름·개수·비율은 반환하지 않는다.
+    const multi2025=new Set(['Q03','Q04','Q30']);
     const schoolId=typeof body.schoolId==='string'&&/^[A-Z0-9]{7}$/.test(body.schoolId)?body.schoolId:null;
+    let sizeBandInfo:string|null=null,sizeBandKey:string|null=null,officeKey:string|null=null;
     if(schoolId){
       const {data:pos}=await admin.rpc('beagu_official_position',{p_school_id:schoolId,p_fact_key:'students'});
-      const sizeBand=(pos as any)?.size_band||null;
-      const office=(pos as any)?.office||null;
-      const [szRows,ofcRows]=await Promise.all([
-        sizeBand?admin.from('beagu_q_compare').select('question_id,label,avg_pct,n_schools').eq('survey_year',year).eq('group_type','size_band').eq('group_key',sizeBand).order('avg_pct',{ascending:false}).limit(400):Promise.resolve({data:null}),
-        office?admin.from('beagu_q_compare').select('question_id,label,avg_pct,n_schools').eq('survey_year',year).eq('group_type','office').eq('group_key',office).order('avg_pct',{ascending:false}).limit(400):Promise.resolve({data:null}),
-      ]);
-      const pickTop=(rows:any[]|null)=>{
-        const m=new Map<string,{mode:string;n:number}>();
-        for(const r of rows||[]){
-          const k=String(r.question_id);
-          if(!/^Q\d{2}$/.test(k)||m.has(k)||!r.label)continue;
-          m.set(k,{mode:String(r.label),n:Number(r.n_schools)||0});
-        }
-        return m;
-      };
-      const szMap=pickTop(szRows.data as any[]|null);
-      const ofcMap=pickTop(ofcRows.data as any[]|null);
-      for(const [k,v] of szMap.entries()){
-        (items[k] as any)={...(items[k]||{}),similarSize:{mode:v.mode,n:v.n,sizeBand,kind:'mode'}};
-      }
-      for(const [k,v] of ofcMap.entries()){
-        (items[k] as any)={...(items[k]||{}),office:{mode:v.mode,n:v.n,office,kind:'mode'}};
-      }
+      const sb=(pos as any)?.size_band,ofc=(pos as any)?.office;
+      sizeBandKey=typeof sb==='string'&&sb?sb:null;
+      officeKey=typeof ofc==='string'&&ofc?ofc:null;
+      sizeBandInfo=sizeBandKey;
     }
-    return send({year,region,source:'historical-source-workbook-sample',fullPopulationVerified:false,items},200,origin);
+    const top5Of2025=(qid:string,rows:any[]):string[]=>{
+      const order=historicalOptionOrder(2025,qid);
+      const best=new Map<string,{label:string;pct:number;idx:number}>();
+      for(const r of rows||[]){
+        if(!r||typeof r.label!=='string')continue;
+        const label=historicalChoice(2025,qid,r.label);
+        const idx=label?order.indexOf(label):-1;
+        if(!label||idx<0)continue;
+        const pct=Number(r.avg_pct);
+        if(!Number.isFinite(pct)||pct<0)continue;
+        const prev=best.get(label);
+        if(!prev||pct>prev.pct)best.set(label,{label,pct,idx});
+      }
+      return [...best.values()].sort((a,b)=>b.pct-a.pct||a.idx-b.idx).slice(0,5).map(x=>x.label);
+    };
+    const top5ByQuestion=(rows:any[])=>{
+      const m=new Map<string,any[]>();
+      for(const r of rows||[]){
+        const k=String(r?.question_id);
+        if(!multi2025.has(k))continue;
+        const list=m.get(k);
+        if(list)list.push(r);else m.set(k,[r]);
+      }
+      const out=new Map<string,string[]>();
+      for(const [q,rs] of m){const list=top5Of2025(q,rs);if(list.length)out.set(q,list);}
+      return out;
+    };
+    // 2025 복수선택 상위 5개 + 학교규모·지원청 대표값을 한 번의 beagu_q_compare 읽기로 채운다.
+    const applyMultiTop5=(rows:any[])=>{
+      const pick=(type:string,key:string)=>top5ByQuestion(rows.filter(r=>r&&r.group_type===type&&r.group_key===key));
+      const firstN=(q:string,type:string,key:string)=>{const r=rows.find(x=>x&&x.question_id===q&&x.group_type===type&&x.group_key===key);return r?Number(r.n_schools)||0:0;};
+      for(const [q,list] of pick('all','전국')){
+        const base=(items[q] as any)?.national||{};
+        (items[q] as any)={...(items[q]||{}),national:{...base,mean:null,mode:list[0],kind:'most_frequent',topLabels:list}};
+      }
+      for(const [q,list] of pick('sido',region)){
+        const base=(items[q] as any)?.regional||{};
+        (items[q] as any)={...(items[q]||{}),regional:{...base,mean:null,mode:list[0],kind:'most_frequent',topLabels:list}};
+      }
+      if(sizeBandKey)for(const [q,list] of pick('size_band',sizeBandKey)){
+        (items[q] as any)={...(items[q]||{}),similarSize:{mode:list[0],n:firstN(q,'size_band',sizeBandKey),sizeBand:sizeBandKey,kind:'most_frequent',topLabels:list}};
+      }
+      if(officeKey)for(const [q,list] of pick('office',officeKey)){
+        (items[q] as any)={...(items[q]||{}),office:{mode:list[0],n:firstN(q,'office',officeKey),office:officeKey,kind:'most_frequent',topLabels:list}};
+      }
+    };
+    // 복수선택이 아닌 문항은 기존처럼 보기별 선택 학교 비율 상위 1개만 대표값(kind 'mode')으로 둔다.
+    const applySingleTop=(rows:any[],scope:'similarSize'|'office',key:string)=>{
+      const m=new Map<string,{mode:string;n:number}>();
+      for(const r of [...rows].sort((a,b)=>Number(b.avg_pct)-Number(a.avg_pct))){
+        const k=String(r.question_id);
+        if(!/^Q\d{2}$/.test(k)||m.has(k)||!r.label)continue;
+        m.set(k,{mode:String(r.label),n:Number(r.n_schools)||0});
+      }
+      for(const [k,v] of m.entries()){
+        if(scope==='similarSize')(items[k] as any)={...(items[k]||{}),similarSize:{mode:v.mode,n:v.n,sizeBand:key,kind:'mode'}};
+        else (items[k] as any)={...(items[k]||{}),office:{mode:v.mode,n:v.n,office:key,kind:'mode'}};
+      }
+    };
+    if(year===2025){
+      // PostgREST는 요청당 1,000행까지만 돌려주므로 두 묶음으로 나눠 읽는다.
+      // ① 학교규모·지원청: 모든 문항의 대표값(1위)과 복수선택 상위 5개  ② 전국·지역: 복수선택 상위 5개만
+      const sizeOfficeKeys=[...(schoolId&&sizeBandKey?[sizeBandKey]:[]),...(schoolId&&officeKey?[officeKey]:[])].filter(Boolean) as string[];
+      const [soRes,mnRes]=await Promise.all([
+        sizeOfficeKeys.length?admin.from('beagu_q_compare').select('question_id,group_type,group_key,label,avg_pct,n_schools')
+          .eq('survey_year',2025).in('group_type',['size_band','office']).in('group_key',sizeOfficeKeys).limit(1000)
+          :Promise.resolve({data:[] as any[],error:null as any}),
+        admin.from('beagu_q_compare').select('question_id,group_type,group_key,label,avg_pct,n_schools')
+          .eq('survey_year',2025).in('group_type',['all','sido']).in('group_key',['전국',region]).in('question_id',[...multi2025]).limit(200),
+      ]);
+      const soRows=(soRes as any).error?[]:(((soRes as any).data as any[])||[]);
+      const mnRows=(mnRes as any).error?[]:(((mnRes as any).data as any[])||[]);
+      if(!(soRes as any).error){
+        if(schoolId&&sizeBandKey)applySingleTop(soRows.filter(r=>r&&r.group_type==='size_band'&&r.group_key===sizeBandKey),'similarSize',sizeBandKey);
+        if(schoolId&&officeKey)applySingleTop(soRows.filter(r=>r&&r.group_type==='office'&&r.group_key===officeKey),'office',officeKey);
+      }
+      if(!(mnRes as any).error||!(soRes as any).error)applyMultiTop5([...mnRows,...soRows]);
+    } else if(schoolId){
+      const [szRows,ofcRows]=await Promise.all([
+        sizeBandKey?admin.from('beagu_q_compare').select('question_id,label,avg_pct,n_schools').eq('survey_year',year).eq('group_type','size_band').eq('group_key',sizeBandKey).order('avg_pct',{ascending:false}).limit(400):Promise.resolve({data:null}),
+        officeKey?admin.from('beagu_q_compare').select('question_id,label,avg_pct,n_schools').eq('survey_year',year).eq('group_type','office').eq('group_key',officeKey).order('avg_pct',{ascending:false}).limit(400):Promise.resolve({data:null}),
+      ]);
+      if(sizeBandKey)applySingleTop(((szRows.data as any[])||[]),'similarSize',sizeBandKey);
+      if(officeKey)applySingleTop(((ofcRows.data as any[])||[]),'office',officeKey);
+    }
+    return send({year,region,source:'historical-source-workbook-sample',fullPopulationVerified:false,items,...(sizeBandInfo?{sizeBand:sizeBandInfo}:{})},200,origin);
   }
 
   if(body.action==='offices'){
@@ -878,8 +951,9 @@ Deno.serve(async(req:Request)=>{
         const szItems=safeGeography2026(sz.comparisons,sz.sizeBand);
         for(const [q,it] of Object.entries(szItems)){
           const reg=(it as any)?.regional;
-          if(reg)schoolGeography2026.items[q]={...(schoolGeography2026.items[q]||{}),similarSize:reg};
+          if(reg)schoolGeography2026.items[q]={...(schoolGeography2026.items[q]||{}),similarSize:{...reg,sizeBand:sz.sizeBand}};
         }
+        schoolGeography2026.sizeBand=sz.sizeBand;
       }catch(_){/* size comparison is optional; national and regional rows remain */}
     }
   }
