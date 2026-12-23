@@ -2135,7 +2135,7 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
   if (positionLines.length > 0) lines.push(...positionLines);
   else if (ownAvg !== null) lines.push(CULTURE_INTERPRET_LINE);
   lines.push("");
-  lines.push("확실한 예측이 아니고 학교를 점수로 매기는 것도 아니에요. 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요.");
+  lines.push("확실한 예측이 아니고 학교를 점수로 매기는 것도 아니에요. 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요. 2023·2024년 자료도 큰 틀에서 수직·수평적 지표를 암시하는 값으로 함께 읽어요.");
   if (jtr !== null) {
     lines.push("2급 정교사 비율은 경력 교사의 선호를 가늠하는 참고값일 수 있지만, 정주·승진 여건 때문에 달라질 수도 있어요.");
   }
