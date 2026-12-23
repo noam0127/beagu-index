@@ -2297,11 +2297,12 @@ async function findSchools(
   schoolQuery: string,
   sidoName: string | null,
   sigungu: string | null,
+  allowAnyStatus = false,
 ): Promise<SchoolLookup> {
   if (!isValidSchoolQuery(schoolQuery)) return { kind: "none" };
   const params = new URLSearchParams();
   params.set("select", SCHOOL_PUBLIC_COLUMNS);
-  params.set("status", `eq.${SCHOOL_LOOKUP_FILTERS.status}`);
+  if (!allowAnyStatus) params.set("status", `eq.${SCHOOL_LOOKUP_FILTERS.status}`);
   params.set("school_kind", `eq.${SCHOOL_LOOKUP_FILTERS.schoolKind}`);
   params.set("school_name", `ilike.*${schoolQuery}*`);
   const sidoStandard = sidoName ? sidoStandardFromName(sidoName) : null;
@@ -2326,12 +2327,13 @@ async function findSchoolsWithHint(
   sidoName: string | null,
   sigungu: string | null,
   question: string,
+  allowAnyStatus = false,
 ): Promise<SchoolLookup> {
-  const first = await findSchools(schoolQuery, sidoName, sigungu);
+  const first = await findSchools(schoolQuery, sidoName, sigungu, allowAnyStatus);
   if (first.kind !== "multiple" || sigungu) return first;
   const hint = leadingRegionHint(question, schoolQuery);
   if (!hint) return first;
-  const hinted = await findSchools(schoolQuery, sidoName, hint);
+  const hinted = await findSchools(schoolQuery, sidoName, hint, allowAnyStatus);
   return hinted.kind === "found" ? hinted : first;
 }
 
@@ -4524,7 +4526,8 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       return await finishClarify("확인할 공식 학교정보 항목을 다시 적어 주세요.");
     }
     const schoolQuery = typeof plan.schoolQuery === "string" ? plan.schoolQuery : "";
-    const lookup = await findSchoolsWithHint(schoolQuery, planSido, planSigungu, question);
+    // 공시 정보 질문은 개교예정 학교처럼 명부의 운영 필터 밖 학교도 찾아 「공시 자료 없음」까지 답한다.
+    const lookup = await findSchoolsWithHint(schoolQuery, planSido, planSigungu, question, true);
     if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
     if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
     if (lookup.kind === "multiple") {
