@@ -4080,7 +4080,7 @@ async function answerRegionSchools(input: RegionSchoolsInput): Promise<Response>
     })),
     sample_limit: REGION_SCHOOLS_SAMPLE_LIMIT,
     links,
-    message: answerText.message,
+    message: answerText.message + (question.trim().length <= 8 && !/[초교학]/.test(question) ? "\n\n혹시 특정 초등학교를 찾으신 거라면 지역명을 붙여 다시 물어봐 주세요. (예: 「부산 거제초는 어떤 학교야?」)" : ""),
     answer_text_source: answerText.answer_text_source,
     answer_links: answerText.answer_links,
     plan_context: planContextFromQuery({ intent: "region_schools", sido: query.sido, sigungu: query.sigungu }),
