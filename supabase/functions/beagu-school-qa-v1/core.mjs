@@ -555,7 +555,7 @@ function hasSchoolInfoIntent(haystack, schoolQuery, removableTokens = []) {
 }
 
 // 중·고등학교 이름(「경기 한백고」, 「강원생활과학고」 등) 판별 — 초등학교 명부로 가로채지 않기 위한 보수적 패턴.
-export const NON_ELEMENTARY_SCHOOL_RE = /(?:중학교|고등학교|중·고등학교|유치원|어린이집|[가-힣]{2,}고(?=는|은|이|가|를|도|에|에서|에는|\s|\?|$))|(?:[가-힣]{2,}중(?=학교|는|은|이|가|를|도|에|\s|\?|$))/u;
+export const NON_ELEMENTARY_SCHOOL_RE = /(?:중학교|고등학교|중·고등학교|유치원|어린이집|[가-힣]{2,}(?<![하이보주드나가])고(?=는|은|이|가|를|도|에|에서|에는|\s|\?|$))|(?:[가-힣]{2,}중(?=학교|는|은|이|가|를|도|에|\s|\?|$))/u;
 const SCHOOL_QUERY_RE = /^[가-힣0-9 ]{2,30}$/u;
 const SCHOOL_QUERY_SUFFIX_RE = /(?:초등학교|초)$/u;
 
