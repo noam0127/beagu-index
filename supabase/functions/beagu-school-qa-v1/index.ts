@@ -2009,6 +2009,18 @@ function pctText(v: unknown, fallback = "자료 없음"): string {
 const CULTURE_INTERPRET_LINE =
   "해석 · 배구지수가 높으면 수직적인 교직문화가 있을 수 있고, 낮으면 수평적인 교직문화가 있을 수 있어요. 다만 이는 볼리의 예상일 뿐이니 확신하지 말고 참고로만 봐 주세요.";
 
+function officeAreaName(office: string): string {
+  let v = String(office ?? "").trim();
+  const prefixes = ["서울특별시", "부산광역시", "대구광역시", "인천광역시", "광주광역시", "대전광역시", "울산광역시",
+    "세종특별자치시", "경기도", "강원특별자치도", "강원도", "충청북도", "충청남도", "전북특별자치도", "전라북도",
+    "전라남도", "전남광주통합특별시", "경상북도", "경상남도", "제주특별자치도", "제주도"];
+  for (const p of prefixes) {
+    if (v.startsWith(p)) { v = v.slice(p.length); break; }
+  }
+  v = v.replace(/교육지원청$/u, "").replace(/교육청$/u, "").trim();
+  return v || String(office ?? "");
+}
+
 function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | null): string {
   const name = school.school_name;
   const students = numOrNull(est?.students);
@@ -2025,6 +2037,7 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
   const officeName = (typeof est?.support_office === "string" && est!.support_office) || school.support_office || "";
   const officeAvg = numOrNull(est?.office_avg_percentile);
   const officeCount = numOrNull(est?.office_count) ?? 0;
+  const officeArea = officeAreaName(officeName) || "지원청";
 
   const lines: string[] = [];
   lines.push(`${name} · 비회원(Lv.0) 예상`);
@@ -2051,7 +2064,7 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
     lines.push(`${school.sido_standard} 초등학교 ${regionCount}개교 평균 · ${pctText(regionAvg)}`);
   }
   if (officeCount > 0 && officeAvg !== null) {
-    lines.push(`${spacedOfficeName(officeName)} ${officeCount}개교 평균 · ${pctText(officeAvg)}`);
+    lines.push(`${officeArea} ${officeCount}개교 평균 · ${pctText(officeAvg)}`);
   }
   if (nationalCount > 0 && nationalAvg !== null) {
     lines.push(`전국 초등학교 ${nationalCount.toLocaleString("ko-KR")}개교 평균 · ${pctText(nationalAvg)}`);
@@ -2073,7 +2086,7 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
     const refs: Array<{ name: string; avg: number }> = [];
     if (nationalAvg !== null) refs.push({ name: "전국", avg: nationalAvg });
     if (regionAvg !== null) refs.push({ name: school.sido_standard, avg: regionAvg });
-    if (officeAvg !== null) refs.push({ name: "지원청", avg: officeAvg });
+    if (officeAvg !== null) refs.push({ name: officeArea, avg: officeAvg });
     if (refs.length > 0) {
       const names = refs.map((r) => r.name).join(", ");
       const rangeText = refs.map((r) => `${r.name} ${pctText(r.avg)}`).join(" · ");
