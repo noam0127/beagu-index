@@ -844,6 +844,8 @@ test("골든 세트 종합 회귀 (1~5회차 누적): 핵심 FAQ·구어체 별�
     ["민원 방패막이가 있는 학교인지 어떻게 봐요?", "complaint-shield"],
     ["기피업무 몰아주기는 어디서 확인해요?", "avoided-duty-and-substitute"],
     ["다과비 각출이나 학년연구실은 어디서 봐요?", "snack-and-rest-space"],
+    ["2026년 분야별 지수 8종은 어떻게 읽나요?", "domain-index-guide"],
+    ["선택가능성 예측가능성 보호가능성 3축이 무슨 뜻이에요?", "three-axes-dignity"],
   ];
   for (const [q, expectedId] of faqCases) {
     const r = matchServiceFaq(q);
