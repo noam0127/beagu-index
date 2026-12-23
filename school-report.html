@@ -1733,7 +1733,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     historicalComparisonState.set(cacheKey,{context,status:'loading'});
     const current=()=>historicalComparisonContext()===context&&state.authToken===remembered();
     try{
-      const value=await tierCall('survey_comparisons',{year,region});
+      const value=await tierCall('survey_comparisons',{year,region,schoolId:state.school?.school_id||undefined});
       if(!current())return;
       if(Number(value?.year)!==year||value.region!==region||!value.items||typeof value.items!=='object'||Array.isArray(value.items))throw Error('INVALID_COMPARISON_RESPONSE');
       geographyComparisonCache[cacheKey]=value;
@@ -1954,6 +1954,8 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
                 '<div class="school-compare-cell"><span class="compare-caption">우리 학교</span><strong>'+escapeHTML(formatOfficialFact(x,x.value))+'</strong></div>'+
                 '<div class="school-compare-cell"><span class="compare-caption">전국 '+kind+'</span><strong>'+safe(x.nationalAverage,'national')+'</strong></div>'+
                 '<div class="school-compare-cell"><span class="compare-caption">지역 '+kind+'</span><strong>'+safe(x.regionalAverage,'regional')+'</strong></div>'+
+                (x.officeAverage?'<div class="school-compare-cell"><span class="compare-caption">지원청 '+kind+'</span><strong>'+escapeHTML(x.officeAverage)+'</strong></div>':'')+
+                (x.similarAverage?'<div class="school-compare-cell"><span class="compare-caption">'+(x.sizeBand?escapeHTML(x.sizeBand):'비슷한 규모')+' '+kind+'</span><strong>'+escapeHTML(x.similarAverage)+'</strong></div>':'')+
                 '</div>':
                 '<strong>'+escapeHTML(formatOfficialFact(x,x.value))+'</strong>'))+
               ''+'</div>';
