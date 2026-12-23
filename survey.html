@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261223-menu-unify-r1">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
+<link rel="stylesheet" href="styles/beagu-self-survey-v1.css?v=20261224-stage1">
 <style id="tc-survey-style">
 .beagu-page-survey .survey-shell{max-width:760px;padding:24px 14px 48px}
 .beagu-page-survey .survey-panel{padding:clamp(16px,4vw,30px);box-sizing:border-box}
@@ -219,7 +220,8 @@
 <p id="referralNotice" role="status" aria-live="polite" hidden style="color:#6f4d12;background:#fff8e7;border:1px solid #ead7a7;border-radius:12px;padding:12px 14px">추천 설문으로 연결하고 있어요. 잠시만 기다려 주세요.</p>
 <div class="tc-actions">
 <button type="button" id="referralRetry" class="tc-subtle" hidden>추천링크 다시 확인</button>
-<a id="surveyFormLink" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 공식 설문 참여하기 ↗</a>
+<button type="button" id="beaguSelfSurveyStart">웹에서 바로 설문 참여하기 (1단계 · 13문항)</button>
+<a id="surveyFormLink" class="tc-secondary" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 공식 설문 참여하기 ↗</a>
 <p id="schoolSurveyPrefillStatus" role="status" hidden></p>
 <button type="button" id="tc-share" hidden>동료 선생님께 조사 알리기 ↗</button>
 <button type="button" id="tc-auth" class="tc-subtle" hidden>참여코드 인증하기</button>
@@ -228,6 +230,7 @@
 <input id="tc-share-fallback" type="url" readonly hidden aria-label="복사할 일반 조사 안내 링크">
 </div>
 </section>
+<section id="beagu-self-survey-app" class="beagu-self-survey-app" hidden aria-live="polite" aria-label="배구지수 자체 설문"></section>
 <div id="tc-dashboard" data-tier="checking" data-ready="false">
 <section class="tc-section tc-collective-section" aria-labelledby="tc-collective">
 <p class="tc-dashboard-eyebrow tc-lv2-only">BAEGU INDEX · 2026</p>
@@ -304,6 +307,7 @@ const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.
 <script defer src="js/beagu-research-stories-v1.js?v=research-stories-v1"></script>
 <script defer src="js/beagu-regional-stories-v2.js?v=regional-strengths-20261210-r4"></script>
 <script defer src="js/beagu-history-participation-v12802.js?v=regional-headlines-20261209"></script>
+<script type="module" src="js/beagu-self-survey-v1.js?v=20261224-stage1"></script>
 <script id="tc-survey-script">
 (() => {
 'use strict';
