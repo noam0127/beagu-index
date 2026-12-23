@@ -2280,6 +2280,135 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
   return lines.join("\n");
 }
 
+// 2026-12-23 지시 — Lv.0 4단계 예상(볼리가 확인한 수치 → 비교할 평균 → 평균 가운데 우리 학교는
+// 어디쯤? → 결론)을 Lv.1·Lv.2에도 그대로 쓴다. 각 레벨에서 공개되는 수치(공시 정보, 역대 공개
+// 백분위, 2026 분야별 지수 8종, 물어본 문항의 대표값)를 1단계에 모두 싣는다.
+type LevelEstimateDomain = { label: string; value: number };
+
+function buildLevelEstimateMessage(
+  school: SchoolPublicRow,
+  est: Lv0Estimate | null,
+  opts: {
+    level: number;
+    domainItems?: LevelEstimateDomain[] | null;
+    question?: { label: string; value: string } | null;
+  },
+): string {
+  const students = numOrNull(est?.students);
+  const jtr = numOrNull(est?.junior_teacher_ratio);
+  const mtr = numOrNull(est?.male_teacher_ratio);
+  const ownAvg = numOrNull(est?.own_avg_percentile);
+  const ownYears = Array.isArray(est?.own_years) ? est!.own_years : [];
+  const similarCount = numOrNull(est?.similar_count) ?? 0;
+  const similarAvg = numOrNull(est?.similar_avg_percentile);
+  const regionAvg = numOrNull(est?.region_avg_percentile);
+  const regionCount = numOrNull(est?.region_count) ?? 0;
+  const nationalAvg = numOrNull(est?.national_avg_percentile);
+  const nationalCount = numOrNull(est?.national_count) ?? 0;
+  const officeName = (typeof est?.support_office === "string" && est!.support_office) || school.support_office || "";
+  const officeAvg = numOrNull(est?.office_avg_percentile);
+  const officeCount = numOrNull(est?.office_count) ?? 0;
+  const officeArea = officeAreaName(officeName) || "지원청";
+
+  const lines: string[] = [];
+  lines.push(`${school.school_name} · Lv.${opts.level} 예상`);
+  lines.push("");
+  if (school.address) {
+    lines.push(`학교 위치 · ${school.address}`);
+    lines.push("");
+  }
+
+  // 1. 볼리가 확인한 수치 — 해당 레벨에서 공개되는 모든 수치
+  lines.push("1. 볼리가 확인한 수치");
+  const sizeLabel = students === null ? null
+    : students <= 30 ? "30명 이하" : students <= 60 ? "31~60명" : students <= 179 ? "61~179명"
+    : students <= 299 ? "180~299명" : students <= 449 ? "300~449명" : students <= 599 ? "450~599명"
+    : students <= 849 ? "600~849명" : "850명 이상";
+  const factBits: string[] = [];
+  if (students !== null) factBits.push(`학생 수 ${students.toLocaleString("ko-KR")}명${sizeLabel ? ` (${sizeLabel} 규모)` : ""}`);
+  if (jtr !== null) factBits.push(`2급 정교사 비율 ${jtr.toFixed(1)}%`);
+  if (mtr !== null) factBits.push(`남교사 비율 ${mtr.toFixed(1)}%`);
+  lines.push(factBits.length > 0 ? `공시 정보 · ${factBits.join(" · ")}` : "공시 정보 · 아직 밝혀진 값이 없어요");
+  if (ownYears.length > 0 && ownAvg !== null) {
+    const yearly = ownYears.map((y) => `${y.year}년 ${pctText(y.percentile)}`).join(" · ");
+    lines.push(`역대 평균 배구지수 · ${pctText(ownAvg)} (${yearly})`);
+  } else {
+    lines.push("역대 배구지수 · 아직 공개된 기록이 없어요");
+  }
+  const domainItems = Array.isArray(opts.domainItems) ? opts.domainItems : [];
+  if (domainItems.length > 0) {
+    const domainText = domainItems.map((d) => `${d.label} ${d.value}점`).join(" · ");
+    lines.push(`2026 분야별 지수 · ${domainText}`);
+  }
+  if (opts.question && opts.question.label && opts.question.value) {
+    lines.push(`「${opts.question.label}」 대표값 · 「${opts.question.value}」`);
+  }
+  lines.push("");
+
+  // 2. 비교 평균
+  lines.push("2. 비교할 평균");
+  lines.push(nationalCount > 0 && nationalAvg !== null
+    ? `전국 초등학교 ${nationalCount.toLocaleString("ko-KR")}개교 평균 · ${pctText(nationalAvg)}` : "전국 평균 · 자료 없음");
+  lines.push(similarCount > 0 && similarAvg !== null
+    ? `전국의 비슷한 학교 ${similarCount}개교 평균 · ${pctText(similarAvg)}` : "전국의 비슷한 학교 평균 · 비교할 자료 없음");
+  lines.push(regionCount > 0 && regionAvg !== null
+    ? `${school.sido_standard} 초등학교 ${regionCount}개교 평균 · ${pctText(regionAvg)}` : `${school.sido_standard} 평균 · 자료 없음`);
+  lines.push(officeCount > 0 && officeAvg !== null
+    ? `${officeArea} ${officeCount}개교 평균 · ${pctText(officeAvg)}` : `${officeArea} 평균 · 자료 없음`);
+  lines.push("");
+
+  // 3. 상대 위치
+  lines.push("3. 평균 가운데 우리 학교는 어디쯤?");
+  const positionLines = estimatePositionLines(school, ownAvg, est);
+  if (positionLines.length > 0) {
+    lines.push(positionLines[0].replace(/^위치 · /u, ""));
+  } else if (ownAvg === null) {
+    if (similarCount > 0 && similarAvg !== null) {
+      lines.push(`아직 이 학교의 역대 기록이 없어, 전국의 비슷한 학교 평균 ${pctText(similarAvg)} 근처일 것으로 대략 가늠해 볼 수 있어요.`);
+    } else if (regionCount > 0 && regionAvg !== null) {
+      lines.push(`아직 이 학교의 역대 기록이 없어, ${school.sido_standard} 초등학교 평균 ${pctText(regionAvg)}로 대략 가늠해 볼 수 있어요.`);
+    } else if (nationalCount > 0 && nationalAvg !== null) {
+      lines.push(`아직 이 학교의 역대 기록이 없어, 전국 초등학교 평균 ${pctText(nationalAvg)}로 대략 가늠해 볼 수 있어요.`);
+    } else {
+      lines.push("비교할 평균이 없어 위치를 가늠하기 어려워요.");
+    }
+  }
+  lines.push("");
+
+  // 4. 결론
+  lines.push("4. 결론");
+  if (positionLines.length > 0) {
+    lines.push(positionLines[positionLines.length - 1]);
+    lines.push("확실한 예측이 아니고 학교를 점수로 매기는 것도 아니에요. 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요. 2023·2024년 자료도 큰 틀에서 수직·수평적 지표를 암시하는 값으로 함께 읽어요.");
+  } else if (ownAvg !== null) {
+    lines.push(CULTURE_INTERPRET_LINE);
+  } else {
+    lines.push("아직 공개된 역대 기록이 없어 수평·수직을 판정하지 않았어요. 위 평균으로만 대략 가늠해 보세요.");
+  }
+  if (jtr !== null) lines.push("2급 정교사 비율은 경력 교사의 선호를 가늠하는 참고값일 수 있지만, 정주·승진 여건 때문에 달라질 수도 있어요.");
+  lines.push(`자세히 보기 · 학교 리포트(school-report.html?school_id=${school.school_id})에서 연도별 문항 결과·백분위와 공시 정보를, 배구지수 읽는 법(methodology.html)에서 지수 해석을 확인할 수 있어요.`);
+  lines.push("궁금한 점이 더 있으면 언제든 편하게 물어보세요.");
+  return lines.join("\n");
+}
+
+// Lv.1·Lv.2 4단계 예상에 넣을 2026 분야별 지수 8종을 읽는다.
+// 개인 참여코드(personal) 세션만, 같은 검증 경계를 통과한 값만 받는다.
+async function fetchDomainItemsForLevel(
+  caller: Caller,
+  userLevel: number,
+  schoolId: string,
+): Promise<Domain50ValidItem[]> {
+  if (userLevel < 1) return [];
+  if (!hasPersonalDomainSession(caller) || !/^[A-Za-z0-9_-]{1,24}$/.test(schoolId)) return [];
+  const rpc = await callRpcChecked<unknown>("beagu_domain50_member_read", {
+    p_token_hash: caller.tokenSha256,
+    p_school: schoolId,
+    p_level: userLevel,
+  });
+  if (!rpc.ok || rpc.data === null || rpc.data === undefined) return [];
+  return validatedDomain50Items(rpc.data, schoolId, userLevel) ?? [];
+}
+
 function leadingRegionHint(question: string, schoolQuery: string): string | null {
   const q = String(question ?? "").trim().replace(/\s+/g, " ");
   const stem = String(schoolQuery ?? "").replace(/초등학교$|초$/u, "");
@@ -2703,10 +2832,17 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     });
     let schoolInfoMessage = answerText.message;
     let schoolInfoEstimate: Lv0Estimate | null = null;
-    if (userLevel < 1) {
+    {
       const estRpc = await callRpc<Lv0Estimate | Lv0Estimate[]>("beagu_lv0_school_estimate", { p_school_id: school.school_id });
       schoolInfoEstimate = Array.isArray(estRpc) ? (estRpc[0] ?? null) : estRpc;
-      schoolInfoMessage = `${schoolInfoMessage}\n\n${buildLv0EstimateMessage(school, schoolInfoEstimate)}`;
+      if (userLevel < 1) {
+        schoolInfoMessage = `${schoolInfoMessage}\n\n${buildLv0EstimateMessage(school, schoolInfoEstimate)}`;
+      } else {
+        const infoDomainItems = await fetchDomainItemsForLevel(input.caller, userLevel, school.school_id);
+        schoolInfoMessage = `${schoolInfoMessage}\n\n${buildLevelEstimateMessage(school, schoolInfoEstimate, {
+          level: userLevel, domainItems: infoDomainItems,
+        })}`;
+      }
     }
     return jsonResponse(200, {
       status: "answered",
@@ -2722,9 +2858,12 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
       establishment: school.establishment ?? null,
       school_url: schoolReportUrl(school.school_id),
       message: schoolInfoMessage,
-      ...(schoolInfoEstimate ? { lv0_estimate: schoolInfoEstimate } : {}),
+      ...(schoolInfoEstimate && userLevel < 1 ? { lv0_estimate: schoolInfoEstimate } : {}),
+      ...(schoolInfoEstimate && userLevel >= 1 ? { lv_estimate: schoolInfoEstimate } : {}),
       answer_text_source: answerText.answer_text_source,
-      answer_links: answerText.answer_links,
+      answer_links: mergeAnswerLinks(answerText.answer_links, [
+        { label: "배구지수 읽는 법", href: "methodology.html" },
+      ]),
       plan_context: planContextFromQuery({
         intent: "school_info",
         schoolQuery: school.school_name,
@@ -2803,43 +2942,22 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
       office: school.support_office ?? "", includeSurvey: !valueLabel,
     }),
   });
-  // Lv.1·Lv.2에는 문항 답변에 더해, 공시 정보·역대 공개 백분위·비슷한 학교 평균으로 본
-  // 대략적인 예상을 덧붙인다(2026-12-23 지시). 확정 결과가 아니라 예상임을 밝힌다.
+  // Lv.1·Lv.2에는 문항 답변에 더해, Lv.0과 같은 4단계 예상(볼리가 확인한 수치 → 비교할 평균 →
+  // 평균 가운데 우리 학교는 어디쯤? → 결론)을 덧붙인다(2026-12-23 지시). 공시 정보·역대 공개
+  // 백분위·2026 분야별 지수 8종·문항 대표값까지 그 레벨에 공개된 수치를 모두 싣는다.
   let schoolItemMessage = answerText.message;
   let schoolItemEstimate: Lv0Estimate | null = null;
   if (userLevel >= 1) {
-    const estRpc = await callRpc<Lv0Estimate | Lv0Estimate[]>("beagu_lv0_school_estimate", {
-      p_school_id: school.school_id,
-    });
+    const [estRpc, itemDomainItems] = await Promise.all([
+      callRpc<Lv0Estimate | Lv0Estimate[]>("beagu_lv0_school_estimate", { p_school_id: school.school_id }),
+      fetchDomainItemsForLevel(input.caller, userLevel, school.school_id),
+    ]);
     schoolItemEstimate = Array.isArray(estRpc) ? (estRpc[0] ?? null) : estRpc;
-    const simCount = numOrNull(schoolItemEstimate?.similar_count) ?? 0;
-    const simAvg = numOrNull(schoolItemEstimate?.similar_avg_percentile);
-    const ownAvg = numOrNull(schoolItemEstimate?.own_avg_percentile);
-    const regAvg = numOrNull(schoolItemEstimate?.region_avg_percentile);
-    const ownYears = Array.isArray(schoolItemEstimate?.own_years) ? schoolItemEstimate!.own_years : [];
-    if (ownYears.length > 0) {
-      const yearly = ownYears
-        .map((y) => `${y.year}년 ${pctText(y.percentile)}`)
-        .join(", ");
-      schoolItemMessage = `${schoolItemMessage}\n\n역대 배구지수 · ${yearly} (평균 ${ownAvg !== null ? pctText(ownAvg) : "자료 없음"})`;
-    }
-    const posLines_schoolItemMessage = estimatePositionLines(school, ownAvg, schoolItemEstimate);
-    if (valueLabel) {
-      const moodLead = posLines_schoolItemMessage.length > 0
-        ? posLines_schoolItemMessage[0]
-        : (ownAvg !== null ? `역대 배구지수 평균은 백분위 ${ownAvg}%예요.` : "공개된 역대 지수 비교를 함께 참고해 보세요.");
-      schoolItemMessage = `분위기 요약 · 「${yearItem.label}」 대표값은 「${valueLabel}」이고, ${moodLead}\n\n${schoolItemMessage}`;
-    }
-    const cultureLine_schoolItemMessage = posLines_schoolItemMessage.length > 0 ? posLines_schoolItemMessage.join(" ") : (ownAvg !== null ? CULTURE_INTERPRET_LINE : "");
-    if (simCount > 0 && simAvg !== null) {
-      schoolItemMessage = `${schoolItemMessage}\n예상 · 학생 수·비율이 비슷한 초등학교 ${simCount}개교 평균은 ${pctText(simAvg)}예요. ` +
-        (ownAvg !== null
-          ? `이 학교의 역대 평균 ${pctText(ownAvg)}와 견주어 대략 참고해 보세요. `
-          : "이 학교는 공개된 역대 기록이 없어, 대략 가늠하는 참고로만 봐 주세요. ") +
-        cultureLine_schoolItemMessage + " 연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
-    } else if (regAvg !== null) {
-      schoolItemMessage = `${schoolItemMessage}\n예상 · 비슷한 조건의 학교를 찾기 어려워, 같은 시도 초등학교들의 역대 평균 ${pctText(regAvg)}로 대략 가늠해 볼 수 있어요.`;
-    }
+    schoolItemMessage = `${schoolItemMessage}\n\n${buildLevelEstimateMessage(school, schoolItemEstimate, {
+      level: userLevel,
+      domainItems: itemDomainItems,
+      question: valueLabel ? { label: yearItem.label, value: valueLabel } : null,
+    })}`;
   }
   return jsonResponse(200, {
     status: "answered",
@@ -2867,7 +2985,9 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     })(),
     ...(schoolItemEstimate ? { lv_estimate: schoolItemEstimate } : {}),
     answer_text_source: answerText.answer_text_source,
-    answer_links: answerText.answer_links,
+    answer_links: mergeAnswerLinks(answerText.answer_links, [
+      { label: "배구지수 읽는 법", href: "methodology.html" },
+    ]),
     plan_context: planContextFromQuery({
       intent: "school_item",
       questionKey: query.questionKey,
@@ -3150,27 +3270,17 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
     facts,
     links: schoolAnswerLinks([school], { question, region: school.sido_standard, office: school.support_office ?? "" }),
   });
-  // 2026 분야별 지수 답변에도 역대 공개 백분위와 비슷한 학교 평균으로 본 대략 예상을 덧붙인다.
+  // 2026 분야별 지수 답변에도 Lv.0과 같은 4단계 예상(볼리가 확인한 수치 → 비교할 평균 →
+  // 평균 가운데 우리 학교는 어디쯤? → 결론)을 덧붙인다(2026-12-23 지시).
   let domainMessage = answerText.message;
   let domainEstimate: Lv0Estimate | null = null;
   {
     const estRpc = await callRpc<Lv0Estimate | Lv0Estimate[]>("beagu_lv0_school_estimate", { p_school_id: school.school_id });
     domainEstimate = Array.isArray(estRpc) ? (estRpc[0] ?? null) : estRpc;
-    const simCount = numOrNull(domainEstimate?.similar_count) ?? 0;
-    const simAvg = numOrNull(domainEstimate?.similar_avg_percentile);
-    const ownAvg = numOrNull(domainEstimate?.own_avg_percentile);
-    const ownYears = Array.isArray(domainEstimate?.own_years) ? domainEstimate!.own_years : [];
-    if (ownYears.length > 0) {
-      const yearly = ownYears.map((y) => `${y.year}년 ${pctText(y.percentile)}`).join(" · ");
-      domainMessage = `${domainMessage}\n\n역대 배구지수 · ${yearly} (평균 ${ownAvg !== null ? pctText(ownAvg) : "자료 없음"})`;
-    }
-    const posLines_domainMessage = estimatePositionLines(school, ownAvg, domainEstimate);
-    const cultureLine_domainMessage = posLines_domainMessage.length > 0 ? posLines_domainMessage.join(" ") : (ownAvg !== null ? CULTURE_INTERPRET_LINE : "");
-    if (simCount > 0 && simAvg !== null) {
-      domainMessage = `${domainMessage}\n예상 · 학생 수·비율이 비슷한 초등학교 ${simCount}개교 평균은 ${pctText(simAvg)}예요. ` +
-        (ownAvg !== null ? `이 학교의 역대 평균 ${pctText(ownAvg)}와 견주어 대략 참고해 보세요. ` : "이 학교는 공개된 역대 기록이 없어 대략 가늠하는 참고로만 봐 주세요. ") +
-        cultureLine_domainMessage + " 연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
-    }
+    domainMessage = `${domainMessage}\n\n${buildLevelEstimateMessage(school, domainEstimate, {
+      level: userLevel,
+      domainItems: items.map((i) => ({ label: i.label, value: i.value })),
+    })}`;
   }
   const dPos = await callRpc<DomainPosResult>("beagu_domain2026_position", {
     p_school_id: school.school_id,
@@ -3198,7 +3308,9 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
     message: domainMessage,
     ...(domainEstimate ? { lv_estimate: domainEstimate } : {}),
     answer_text_source: answerText.answer_text_source,
-    answer_links: answerText.answer_links,
+    answer_links: mergeAnswerLinks(answerText.answer_links, [
+      { label: "배구지수 읽는 법", href: "methodology.html" },
+    ]),
     plan_context: planContextFromQuery({
       intent: "domain_index",
       schoolQuery: school.school_name,
@@ -3465,27 +3577,17 @@ async function answerSchoolCulture(input: SchoolCultureInput): Promise<Response>
     },
     links: schoolAnswerLinks([school], { question, region: school.sido_standard, office: school.support_office ?? "" }),
   });
-  // 역대 공개 백분위와 비슷한 학교 평균으로 본 대략 예상을 덧붙인다.
+  // 역대 공개 백분위와 비슷한 학교 평균으로 본 대략 예상을 Lv.0과 같은 4단계 틀로 덧붙인다.
+  // 이 레벨에서 공개된 수치(2026 분야별 지수 8종·공시 정보·역대 백분위)를 모두 싣는다.
   let cultureMessage = answerText.message;
   let cultureEstimate: Lv0Estimate | null = null;
   {
     const estRpc = await callRpc<Lv0Estimate | Lv0Estimate[]>("beagu_lv0_school_estimate", { p_school_id: school.school_id });
     cultureEstimate = Array.isArray(estRpc) ? (estRpc[0] ?? null) : estRpc;
-    const simCount = numOrNull(cultureEstimate?.similar_count) ?? 0;
-    const simAvg = numOrNull(cultureEstimate?.similar_avg_percentile);
-    const ownAvg = numOrNull(cultureEstimate?.own_avg_percentile);
-    const ownYears = Array.isArray(cultureEstimate?.own_years) ? cultureEstimate!.own_years : [];
-    if (ownYears.length > 0) {
-      const yearly = ownYears.map((y) => `${y.year}년 ${pctText(y.percentile)}`).join(" · ");
-      cultureMessage = `${cultureMessage}\n\n역대 배구지수 · ${yearly} (평균 ${ownAvg !== null ? pctText(ownAvg) : "자료 없음"})`;
-    }
-    const posLines_cultureMessage = estimatePositionLines(school, ownAvg, cultureEstimate);
-    const cultureLine_cultureMessage = posLines_cultureMessage.length > 0 ? posLines_cultureMessage.join(" ") : (ownAvg !== null ? CULTURE_INTERPRET_LINE : "");
-    if (simCount > 0 && simAvg !== null) {
-      cultureMessage = `${cultureMessage}\n예상 · 학생 수·비율이 비슷한 초등학교 ${simCount}개교 평균은 ${pctText(simAvg)}예요. ` +
-        (ownAvg !== null ? `이 학교의 역대 평균 ${pctText(ownAvg)}와 견주어 대략 참고해 보세요. ` : "이 학교는 공개된 역대 기록이 없어 대략 가늠하는 참고로만 봐 주세요. ") +
-        cultureLine_cultureMessage + " 연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
-    }
+    cultureMessage = `${cultureMessage}\n\n${buildLevelEstimateMessage(school, cultureEstimate, {
+      level: userLevel,
+      domainItems: domainItems.map((i) => ({ label: i.label, value: i.value })),
+    })}`;
   }
   return jsonResponse(200, {
     status: "answered",
@@ -3530,7 +3632,9 @@ async function answerSchoolCulture(input: SchoolCultureInput): Promise<Response>
     })(),
     ...(cultureEstimate ? { lv_estimate: cultureEstimate } : {}),
     answer_text_source: answerText.answer_text_source,
-    answer_links: answerText.answer_links,
+    answer_links: mergeAnswerLinks(answerText.answer_links, [
+      { label: "배구지수 읽는 법", href: "methodology.html" },
+    ]),
     plan_context: planContextFromQuery({
       intent: "school_info",
       schoolQuery: school.school_name,
@@ -4797,6 +4901,18 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       },
       links: schoolAnswerLinks([school], { question, region: school.sido_standard, office: school.support_office ?? "" }),
     });
+    // Lv.1·Lv.2에는 공시 수치 답변에도 Lv.0과 같은 4단계 예상을 덧붙인다.
+    let officialMessage = answerText.message;
+    if (userLevel >= 1) {
+      const [estRpc, officialDomainItems] = await Promise.all([
+        callRpc<Lv0Estimate | Lv0Estimate[]>("beagu_lv0_school_estimate", { p_school_id: school.school_id }),
+        fetchDomainItemsForLevel(input.caller, userLevel, school.school_id),
+      ]);
+      const officialEstimate = Array.isArray(estRpc) ? (estRpc[0] ?? null) : estRpc;
+      officialMessage = `${officialMessage}\n\n${buildLevelEstimateMessage(school, officialEstimate, {
+        level: userLevel, domainItems: officialDomainItems,
+      })}`;
+    }
     return jsonResponse(200, {
       status: "answered",
       intent,
@@ -4814,14 +4930,16 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       address: school.address ?? null,
       school_url: schoolReportUrl(school.school_id),
       evidence: { source: "beagu_school_report_official_facts(APPROVED)", reference_year: referenceYear },
-      message: answerText.message + await (async () => {
+      message: officialMessage + await (async () => {
         const oPos = await callRpc<OfficialPosResult>("beagu_official_position", {
           p_school_id: school.school_id, p_fact_key: fact,
         });
         return formatOfficialPositionLines(school, factMeta.label, factMeta.unit, oPos);
       })(),
       answer_text_source: answerText.answer_text_source,
-      answer_links: answerText.answer_links,
+      answer_links: mergeAnswerLinks(answerText.answer_links, [
+        { label: "배구지수 읽는 법", href: "methodology.html" },
+      ]),
       ...contextField,
       ...usageFields,
     });
