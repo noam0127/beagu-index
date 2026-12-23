@@ -2287,8 +2287,10 @@ function multipleSchoolClarify(
 ): { message: string; options: string[] } {
   const list = schools.map((s) => `${s.school_name}(${schoolOfficeLabel(s)})`).join(", ");
   const where = sidoName ? `${regionShortName(sidoName) ?? sidoName} 지역에 ` : "";
+  const example = buildSchoolClarifyOptions(schools)[0];
   return {
-    message: `${where}같은 이름의 학교가 여러 곳입니다. 지역명을 함께 적어 다시 물어봐 주세요: ${list}`,
+    message: `${where}같은 이름의 학교가 여러 곳입니다. 지역명을 앞에 붙여 다시 물어봐 주세요` +
+      `${example ? `(예: 「${example}」)` : ""}: ${list}`,
     options: buildSchoolClarifyOptions(schools),
   };
 }
@@ -2528,7 +2530,8 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     const establishment = school.establishment ? `${school.establishment} ` : "";
     const addressText = school.address ? ` 주소는 ${school.address}입니다.` : "";
     const message =
-      `${school.school_name}${particle} ${office} 관할 ${establishment}초등학교입니다.${addressText}`;
+      `${school.school_name}${particle} ${office} 관할 ${establishment}초등학교입니다.${addressText}` +
+      " 학교 리포트에서 2025년 문항별 결과와 전국·시도·지원청 평균 비교를 함께 볼 수 있어요.";
     const answerText = await finalizeAnswerText({
       question,
       intent: "school_info",
