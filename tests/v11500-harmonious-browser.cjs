@@ -64,10 +64,10 @@ const unifiedMenu=require('./helpers/release-contract.cjs').compare(require('../
 const unifiedLauncher=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.31.01')>=0;
 const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
 const surveyMenuLabel=require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
-const mobileVisible=['index.html','home.html','recent-schools.html',...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'survey.html',links[9]];
-const mobileLabels=[...(mergedDiscovery?['볼리','둘러보기','나의 기록']:['볼리','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지',surveyMenuLabel,'커뮤니티카리브해매너티 · YouTube'];
-const mobileHidden=minimal=>[...(mergedDiscovery?[links[1]]:[]),links[3],links[4],links[7],links[8],...(minimal?['methodology.html','release-policy.html','guide.html']:[])];
-const mobileHiddenLabels=minimal=>[...(mergedDiscovery?[labels[1]]:[]),labels[3],labels[4],labels[7],labels[8],...(minimal?['자료 해석','공개 정책','가이드']:[])];
+const mobileVisible=['index.html','home.html','recent-schools.html',...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'survey.html',links[3],'guide.html',links[9]];
+const mobileLabels=[...(mergedDiscovery?['볼리','둘러보기','나의 기록']:['볼리','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지',surveyMenuLabel,'리포트','안내','커뮤니티카리브해매너티 · YouTube'];
+const mobileHidden=minimal=>[...(mergedDiscovery?[links[1]]:[]),links[4],links[7],links[8],...(minimal?['methodology.html','release-policy.html']:[])];
+const mobileHiddenLabels=minimal=>[...(mergedDiscovery?[labels[1]]:[]),labels[4],labels[7],labels[8],...(minimal?['자료 해석','공개 정책']:[])];
 const staticLabels=file=>staticMenuLabels;
 const humanLinks=[links[0],links[2],links[6],links[5],links[9],links[1],links[3],links[4],links[7],links[8]];
 const humanLabels=compact=>['검색','비교',compact?'게임':'플레이','챌린지','커뮤니티카리브해매너티 · YouTube','지역검색','교직문화 리포트','Q&A','안내','AI 활용'];
@@ -325,7 +325,7 @@ const server=http.createServer((req,res)=>{
     assert.deepEqual(await nav.locator('a:not(.beagu-subscription-section a)').allTextContents(),homeServiceLabels,file+' desktop labels');
     assert.ok(await nav.locator('a:not(.beagu-subscription-section a)').evaluateAll(as=>as.every(a=>a.getAttribute('aria-label')?.trim()&&a.title)),file+' service icon labels');
    }else if(singleMenu){
-    assert.deepEqual(await nav.locator('.beagu-home-service-link').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[...homeServiceRoutes,'search.html','faq.html','about.html','ai-guide.html','methodology.html','release-policy.html','guide.html',links[9]],'home services retain all prior destinations');
+    assert.deepEqual(await nav.locator('.beagu-home-service-link').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[...homeServiceRoutes,'search.html','faq.html','about.html','ai-guide.html','methodology.html','release-policy.html',links[9]],'home services retain all prior destinations');
     assert.ok(await nav.locator('.beagu-home-service-link').evaluateAll(as=>as.every(a=>a.getAttribute('aria-label')?.trim()&&a.title)),'every service icon has an accessible label');
    }else{
     assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),mobileIntegrated&&!robot&&(width<=768||unifiedMenu)?[...mobileHidden(minimal),...mobileVisible]:uiHotfix&&!robot?expectedMenu(minimal):minimal?[...staticLinks,'survey.html','methodology.html','release-policy.html','guide.html']:staticLinks,file+' preserved navigation routes');

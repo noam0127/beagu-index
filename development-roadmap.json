@@ -7472,6 +7472,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 332,
+      "version": "v2.01.45",
+      "name": "메뉴가 한결같은 코트",
+      "scope": "메뉴가 한결같은 코트 · 전 페이지 메뉴를 둘러보기 디자인(선 아이콘·그룹 제목·평면 목록)으로 통일하고 리포트·안내를 메뉴에 더합니다. 볼리 화면은 뒤로가기 버튼을 없애고 자물쇠를 좌측 자리에 두며 볼리를 가운데로 옮깁니다. 인증·자물쇠 표시·서버·DB 변경은 없습니다.",
+      "scope_type": "menu-unify-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/menu-unify-v20145-20261223",
+      "baseline_sha": "7dfb3399d941b792b5f10fa551dec1917527ded7",
+      "dependencies": [
+        "v2.01.44"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
