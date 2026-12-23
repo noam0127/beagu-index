@@ -9,6 +9,8 @@ import {
   kstDateKey,
   matchRuleQuery,
   matchServiceFaq,
+  matchSmallTalk,
+  NON_ELEMENTARY_SCHOOL_RE,
   representativeValue,
   validateAiQuery,
   DEFAULT_DAILY_LIMIT,
@@ -799,4 +801,25 @@ test("AI 화이트리스트: region_schools는 시도/시군구만 받고 문항
     assert.equal(r.ok, false, JSON.stringify(bad));
     assert.equal(r.action, "clarify", JSON.stringify(bad));
   }
+});
+
+test("설문 응답 수정 질문은 서비스 FAQ로 답하고, 연결어미 '-고'를 고등학교로 오인하지 않는다", () => {
+  const edit = matchServiceFaq("아니 내가 배구지수 응답했는데 그걸 고치고 싶어");
+  assert.equal(edit.ok, true);
+  assert.equal(edit.item.id, "survey-response-edit");
+  assert.equal(matchServiceFaq("내가 한 설문을 고치고 싶은데 가능할까").item.id, "survey-response-edit");
+  assert.equal(matchServiceFaq("설문 응답 결과 언제 나와?").ok, false);
+
+  // 「고치고 싶어」의 '-고'는 학교 이름이 아니다.
+  assert.equal(NON_ELEMENTARY_SCHOOL_RE.test("내가 한 설문을 고치고 싶은데 가능할까"), false);
+  assert.equal(NON_ELEMENTARY_SCHOOL_RE.test("요즘 너무 어렵고 힘들어"), false);
+  assert.equal(NON_ELEMENTARY_SCHOOL_RE.test("경기 한백고는 어떤 학교야"), true);
+  assert.equal(NON_ELEMENTARY_SCHOOL_RE.test("서울고 어때"), true);
+
+  // 감정 응대에 2025년 응답자 수치 한 줄(연대감)이 붙는다.
+  const tired = matchSmallTalk("오늘 좀 피곤해", { now: new Date("2026-12-23T12:00:00Z") });
+  assert.equal(tired.ok, true);
+  assert.equal(tired.id, "tired");
+  assert.match(tired.answer, /2025년 조사/);
+  assert.match(tired.answer, /64\.0%/);
 });
