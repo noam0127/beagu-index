@@ -2439,7 +2439,7 @@ export function identityNoticeKind(input = {}) {
 
 export const IDENTITY_LIMIT_NOTICES = Object.freeze({
   anonymous:
-    "지금은 비회원이라 시도 단위 집계와 공개 기본정보까지만 답할 수 있어요. " +
+    "지금은 비회원(레벨 0, Lv.0)이라 열람 권한이 제한되어, 시도 단위 집계와 공개 기본정보까지만 답할 수 있어요. " +
     "개별 학교 조사값, 시군구 단위 결과, 2026 분야별 지수, 학교별 분석보고서·개선책은 답할 수 없습니다. " +
     "챌린지에서 개인참여코드를 발급받고 2026 조사에 참여해 인증하면 개인회원 Lv.1이 되어, " +
     "개별 학교 조사값과 2026 분야별 지수, 학교별 분석·개선책까지 더 자세하고 전문적인 정보를 볼 수 있어요.",
@@ -3001,6 +3001,21 @@ export function matchFullCatalogQuery(text, options = {}) {
     }
   }
 
+  // 시도 없이 시군구 이름만 학교명 앞에 붙인 질문(「강릉 유천초」)은 그 토큰을
+  // 기본정보 조회의 주소 필터 힌트로만 쓴다. 문항 질문의 sigungu(공식 명칭)는 건드리지 않는다.
+  let schoolAddressHint = null;
+  if (!sido && school.ok && school.schoolQuery) {
+    const qn = normalizeText(school.schoolQuery);
+    const withoutSchool = hay.split(qn).join("");
+    const cleaned = withoutSchool
+      .replace(/[\s,.?!·~]/gu, "")
+      .replace(/(에서는|에서|으로|로|의|에|은|는|이|가|을|를|도|만|와|과|좀|요)/gu, "");
+    if (cleaned && /^[가-힣]{2,4}$/u.test(cleaned) && hay.replace(/\s+/gu, "").startsWith(cleaned)) {
+      schoolAddressHint = cleaned;
+      regionTokens.push(cleaned);
+    }
+  }
+
   // 2026 「분야별 지수」 8종 — 개별 학교·개인 참여코드 Lv.1 이상 전용(수치는 Edge가 RPC로 읽는다).
   // 특정 분야 이름이 잡혔거나, 다른 문항 키워드와 겹치지 않는 「분야별 지수」 질문만 이 의도로 보낸다.
   const domainHit = matchDomainIndex2026Query(raw, {
@@ -3047,7 +3062,7 @@ export function matchFullCatalogQuery(text, options = {}) {
         query: {
           intent: "school_info",
           sido: sido ? sido.name : null,
-          sigungu,
+          sigungu: sigungu ?? schoolAddressHint,
           questionKey: null,
           year,
           value: null,
