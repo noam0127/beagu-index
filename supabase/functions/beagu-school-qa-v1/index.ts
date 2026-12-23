@@ -1967,6 +1967,126 @@ type SchoolLookup =
 const SCHOOL_ITEM_LEVEL_MESSAGE =
   "개별 학교의 상세 조사 결과는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.";
 
+// ---------------------------------------------------------------------------
+// Lv.0·비회원 학교 예측 안내 (2026-12-23 사용자 지시)
+// 비회원·Lv.0에게는 문항별 결과 대신 공개된 공시 정보(학생 수·2급 정교사 비율·
+// 남교사 비율)와 역대 공개 백분위 평균, 그리고 비슷한 조건 학교들의 평균만으로
+// 대략적인 예상을 안내한다. 확정된 결과가 아니며 단정하지 않는다.
+// ---------------------------------------------------------------------------
+
+type Lv0Estimate = {
+  school_id: string;
+  sido_standard: string | null;
+  students: number | string | null;
+  junior_teacher_ratio: number | string | null;
+  male_teacher_ratio: number | string | null;
+  own_years: Array<{ year: number; percentile: number | string }>;
+  own_avg_percentile: number | string | null;
+  own_year_count: number;
+  similar_count: number;
+  similar_avg_percentile: number | string | null;
+  region_avg_percentile: number | string | null;
+  region_count: number;
+};
+
+function numOrNull(v: unknown): number | null {
+  const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
+  return Number.isFinite(n) ? n : null;
+}
+
+function pctText(v: unknown, fallback = "자료 없음"): string {
+  const n = numOrNull(v);
+  return n === null ? fallback : `${n.toFixed(1)}백분위`;
+}
+
+function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | null): string {
+  const name = school.school_name;
+  const students = numOrNull(est?.students);
+  const jtr = numOrNull(est?.junior_teacher_ratio);
+  const mtr = numOrNull(est?.male_teacher_ratio);
+  const ownAvg = numOrNull(est?.own_avg_percentile);
+  const ownYears = Array.isArray(est?.own_years) ? est!.own_years : [];
+  const similarCount = numOrNull(est?.similar_count) ?? 0;
+  const similarAvg = numOrNull(est?.similar_avg_percentile);
+  const regionAvg = numOrNull(est?.region_avg_percentile);
+  const regionCount = numOrNull(est?.region_count) ?? 0;
+
+  const parts: string[] = [];
+  parts.push(`${name}에 대해 지금은 비회원(Lv.0)이라 문항별 조사 결과는 열리지 않아요. 대신 공개된 공시 정보와 역대 공개 백분위만으로 대략적인 느낌을 안내해 드릴게요. 이 값은 확실한 예측이 아니고 학교를 점수로 매기는 것도 아니에요.`);
+
+  const factLines: string[] = [];
+  if (students !== null) factLines.push(`학생 수 ${students.toLocaleString("ko-KR")}명`);
+  if (jtr !== null) factLines.push(`2급 정교사 비율 ${jtr.toFixed(1)}%`);
+  if (mtr !== null) factLines.push(`남교사 비율 ${mtr.toFixed(1)}%`);
+  if (factLines.length > 0) parts.push(`공시 정보는 ${factLines.join(", ")}예요.`);
+  else parts.push("이 학교는 공시 정보(학생 수·비율)가 아직 없어요.");
+
+  if (ownYears.length > 0 && ownAvg !== null) {
+    const years = ownYears.map((y) => `${y.year}년`).join("·");
+    parts.push(`역대 공개 백분위 평균은 ${pctText(ownAvg)}예요(${years} 공개값, ${ownYears.length}개 연도).`);
+  } else {
+    parts.push("이 학교는 아직 공개된 배구지수 기록이 없어요. 기록이 없다는 게 나쁜 학교라는 뜻은 아니에요.");
+  }
+
+  if (similarCount > 0 && similarAvg !== null) {
+    parts.push(`학생 수 ±30%, 두 비율 ±10%p 안의 비슷한 조건 초등학교 ${similarCount}개교의 역대 평균은 ${pctText(similarAvg)}예요.`);
+    if (ownAvg !== null) {
+      const diff = ownAvg - similarAvg;
+      const tone = diff <= -5 ? "비슷한 학교 평균보다 낮은 편" : diff >= 5 ? "비슷한 학교 평균보다 높은 편" : "비슷한 학교 평균과 얼추 비슷한 편";
+      parts.push(`예상: 이 학교의 역대 평균(${pctText(ownAvg)})은 ${tone}이에요. 다만 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요.`);
+    } else {
+      parts.push(`예상: 이 학교도 비슷한 조건의 학교들처럼 ${pctText(similarAvg)} 근처일 것으로 대략 가늠해 볼 수 있어요.`);
+    }
+  } else if (regionCount > 0 && regionAvg !== null) {
+    parts.push(`비슷한 조건의 학교를 찾기 어려워, 같은 시도(${school.sido_standard}) 초등학교 ${regionCount}개교의 역대 평균 ${pctText(regionAvg)}로 대략 가늠해 볼 수 있어요.`);
+  }
+
+  if (jtr !== null) {
+    parts.push("2급 정교사 비율은 경력 교사의 선호를 가늠하는 참고값일 수 있지만, 정주 여건이나 승진 여건 때문에 달라질 수도 있어 교직문화를 단정할 수는 없어요.");
+  }
+  parts.push("문항별 조사 결과·2026 분야별 지수·학교별 분석보고서는 개인참여코드로 인증한 Lv.1 이상에서 볼 수 있어요.");
+  return parts.join(" ");
+}
+
+async function lv0EstimateResponse(args: {
+  question: string;
+  school: SchoolPublicRow;
+  caller: Caller;
+  aiLevel: string;
+  matchedBy: "rule" | "ai";
+  intent: string;
+  basePayload: Record<string, unknown>;
+  usageFields: UsageFields;
+}): Promise<Response> {
+  const { school } = args;
+  const rpc = await callRpc<Lv0Estimate | Lv0Estimate[]>("beagu_lv0_school_estimate", {
+    p_school_id: school.school_id,
+  });
+  const est = Array.isArray(rpc) ? (rpc[0] ?? null) : rpc;
+  const message = buildLv0EstimateMessage(school, est);
+  logEvent("answered_lv0_estimate");
+  await recordQuestion(args.caller, {
+    question: args.question, outcome: "answered", matchedBy: args.matchedBy,
+    questionKey: "lv0_estimate", year: null, sido: school.sido_standard, sigungu: null, aiLevel: args.aiLevel,
+  });
+  return jsonResponse(200, {
+    status: "answered",
+    intent: args.intent,
+    ...args.basePayload,
+    ai_level: args.aiLevel,
+    school_id: school.school_id,
+    school_name: school.school_name,
+    region: school.sido_standard,
+    support_office: spacedOfficeName(school.support_office),
+    address: school.address ?? null,
+    school_url: schoolReportUrl(school.school_id),
+    lv0_estimate: est,
+    message,
+    answer_text_source: "template",
+    ...args.usageFields,
+  });
+}
+
 // 기존 학교 상세 화면의 주소는 school-report.html?school_id=<id>다.
 // 지원청 이름이 「강원특별자치도강릉교육지원청」처럼 붙어 있으면 시도명 뒤에 띄어 쓴다.
 function spacedOfficeName(name: string | null | undefined): string {
@@ -2148,6 +2268,20 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
   // 1) school_item은 Lv.1 이상만. Lv.0에는 학교 존재 여부·자료 유무를
   //    어떤 것도 알려 주지 않고, 학교 명부를 조회하기 전에 닫는다.
   if (isItem && userLevel < 1) {
+    // Lv.0·비회원: 문항별 결과 대신 공개 정보만으로 대략적인 예측을 안내한다.
+    const estLookup = await findSchools(query.schoolQuery, query.sido, query.sigungu);
+    if (estLookup.kind === "found") {
+      return await lv0EstimateResponse({
+        question, school: estLookup.school, caller: input.caller, aiLevel,
+        matchedBy, intent: "lv0_estimate", basePayload, usageFields,
+      });
+    }
+    if (estLookup.kind === "multiple") {
+      const { message, options } = multipleSchoolClarify(estLookup.schools, query.sido);
+      await recordQuestion(input.caller, { ...logBase, outcome: "clarify" });
+      await refundIfCharged(input.caller, input.dailyLimit, input.charged, input.usageFields);
+      return schoolClarify(input, message, options);
+    }
     logEvent("level_locked");
     await recordQuestion(input.caller, { ...logBase, outcome: "level_locked" });
     // 레벨 잠금으로 닫은 응답은 답을 주지 못했으므로, 이번 요청에서 차감한 한도를 돌려준다.
@@ -4115,6 +4249,20 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
   // 현행 레벨 정책을 그대로 지킨다: Lv.0은 학교 조회 전에 닫고(level_locked), Lv.1 이상만 답한다.
   if (intent === "official_fact") {
     if (userLevel < 1) {
+      const factSchoolQuery = typeof plan.schoolQuery === "string" ? plan.schoolQuery : "";
+      if (factSchoolQuery) {
+        const factLookup = await findSchools(factSchoolQuery, planSido, planSigungu);
+        if (factLookup.kind === "found") {
+          return await lv0EstimateResponse({
+            question, school: factLookup.school, caller, aiLevel,
+            matchedBy, intent: "lv0_estimate", basePayload, usageFields,
+          });
+        }
+        if (factLookup.kind === "multiple") {
+          const { message: multiMsg, options } = multipleSchoolClarify(factLookup.schools, planSido);
+          return await finishClarify(multiMsg, { clarify_options: options });
+        }
+      }
       return await finishLocked("학생 수·교원 수·학급 수·2급 정교사 비율 같은 공식 학교정보는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
     }
     const fact = typeof plan.fact === "string" ? plan.fact : "";
