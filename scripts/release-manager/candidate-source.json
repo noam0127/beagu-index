@@ -16,5 +16,7 @@
     "v121-browser-ui.yml",
     "v121-ai-mcp-publication.yml",
     "v121-games-challenge.yml"
-  ]
+  ],
+  "reprepared_at": "2026-12-23T11:32:00+09:00",
+  "reprepare_note": "현재 실웹 v2.01.44 7dfb3399와 공개 데이터 blob 8dd7b1ee 기준으로 후보와 명세를 다시 준비함"
 }
