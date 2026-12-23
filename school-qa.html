@@ -137,8 +137,10 @@
   .topbar-inner {
     pointer-events: auto;
     max-width: 760px; margin: 0 auto;
-    display: flex; align-items: center; gap: 8px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
   }
+  .topbar-inner > #history-toggle { justify-self: start; }
+  .topbar-inner > #privacy-toggle { justify-self: end; }
   .glass-icon, .glass-pill, .title-pill {
     background: rgba(255, 255, 255, .74);
     border: 1px solid rgba(15, 23, 42, .08);
@@ -955,10 +957,9 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
 </g>
 </defs></svg>
 
-  <!-- 볼리 헤더: ← 홈 · 대화 내역 · 가운데 볼리 마스코트/이름 알약 · 안내 시트 -->
+  <!-- 볼리 헤더: 좌측 자물쇠(대화 내역) · 가운데 볼리 마스코트/이름 알약 · 안내 시트 -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="glass-icon" href="/" aria-label="배구지수 홈으로 돌아가기" title="홈으로">←</a>
       <button type="button" class="glass-icon" id="history-toggle" data-locked="true"
         aria-label="대화 내역 잠김 · 개인참여코드 인증 안내" title="대화 내역 잠김" aria-haspopup="dialog"
         aria-controls="history-panel" aria-expanded="false">

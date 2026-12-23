@@ -34,6 +34,10 @@ test('볼리 코드카드: 별도 입력란 없이 기존 인증란을 연다',(
     assert.match(html,/id="code-card-submit">참여코드 입력하기/,page);
     assert.match(html,/dispatchEvent\(new CustomEvent\("beagu:participation-open"\)\)/,page);
     assert.match(html,/공통참여코드를 입력하면 Lv\.1 개인참여코드를 발급/,page);
+    // Bolly header: no back button, lock first at left, Bolly centered by grid.
+    assert.doesNotMatch(html,/홈으로 돌아가기/,page);
+    assert.match(html,/grid-template-columns: 1fr auto 1fr/,page);
+    assert.ok(html.indexOf('id="history-toggle"')<html.indexOf('class="bolly-center"'),page);
   }
 });
 
