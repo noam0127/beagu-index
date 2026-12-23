@@ -2004,7 +2004,8 @@ function numOrNull(v: unknown): number | null {
 
 function pctText(v: unknown, fallback = "자료 없음"): string {
   const n = numOrNull(v);
-  return n === null ? fallback : `${n.toFixed(1)}%`;
+  // 「백분위 9.3%」처럼 써서 응답률·비율(%)과 헷갈리지 않게 한다(2026-12-23 지시 5).
+  return n === null ? fallback : `백분위 ${n.toFixed(1)}%`;
 }
 
 const CULTURE_INTERPRET_LINE =
