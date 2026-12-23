@@ -7564,6 +7564,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 336,
+      "version": "v2.01.49",
+      "name": "표로 읽는 코트",
+      "scope": "표로 읽는 코트 · 볼리 답변 안의 수치 표(마크다운 표)를 school-qa.html·index.html이 createElement·textContent만으로 HTML 표로 그립니다. 항목-값 헤더와 구분선(- - -)·데이터 행을 표로 파싱하고 표가 없는 답변은 기존과 같은 텍스트로 두며, 모바일에서는 표 안에서만 가로로 스크롤됩니다. 데스크탑에서는 좌측 메뉴 232px만큼 본문 컬럼이 시작하는데 맞춰 상단 볼리와 하단 입력창을 같은 중심선에 놓고, 입력창을 레이아웃 안에 두어 첫 화면의 개인참여코드 카드를 가리지 않게 했습니다. 서버·DB 변경은 없습니다(볼리 Edge beagu-school-qa-v1의 표 형식 출력은 별도 배포).",
+      "scope_type": "bolly-table-render-desktop-align",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v20149-bolly-table-20261223",
+      "baseline_sha": "92c92ec38672c4c6cf5904760a3b5bd9d7f27aee",
+      "dependencies": [
+        "v2.01.48"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
