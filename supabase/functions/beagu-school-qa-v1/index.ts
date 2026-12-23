@@ -2741,7 +2741,14 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
   // 1) Lv.0·비회원: 2026 분야별 지수 대신 공개 정보 기반 대략 예상을 안내한다.
   if (userLevel < 1) {
     if (schoolQuery) {
-      const estLookup = await findSchools(schoolQuery, query.sido ?? null, query.sigungu ?? null);
+      let estLookup = await findSchools(schoolQuery, query.sido ?? null, query.sigungu ?? null);
+      if (estLookup.kind === "multiple" && !query.sigungu) {
+        const hint = leadingRegionHint(question, schoolQuery);
+        if (hint) {
+          const hinted = await findSchools(schoolQuery, query.sido ?? null, hint);
+          if (hinted.kind === "found") estLookup = hinted;
+        }
+      }
       if (estLookup.kind === "found") {
         return await lv0EstimateResponse({
           question, school: estLookup.school, caller, aiLevel,
