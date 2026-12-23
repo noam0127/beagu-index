@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.01.45",
-  "name": "메뉴가 한결같은 코트",
-  "summary": "메뉴가 한결같은 코트 · 전 페이지 메뉴를 둘러보기 디자인(선 아이콘·그룹 제목·평면 목록)으로 통일하고 리포트·안내를 메뉴에 더합니다. 볼리 화면은 뒤로가기 버튼을 없애고 자물쇠를 좌측 자리에 두며 볼리를 가운데로 옮깁니다. 인증·자물쇠 표시·서버·DB 변경은 없습니다.",
-  "branch": "dev/menu-unify-v20145-20261223",
+  "version": "v2.01.46",
+  "name": "자물쇠가 열리는 코트",
+  "summary": "자물쇠가 열리는 코트 · 기본카드·비교·상세·정렬·학교 MBTI의 잠금 표시를 🔒 LV.1 / 🔒 LV.2로 통일하고, 자물쇠를 누르면 기존 참여코드 인증란이 열립니다. 참여코드란 자체와 인증·서버·DB는 변경하지 않습니다.",
+  "branch": "dev/lock-v20146-20261223",
   "baseline": {
-    "version": "v2.01.44",
-    "sha": "7dfb3399d941b792b5f10fa551dec1917527ded7"
+    "version": "v2.01.45",
+    "sha": "de0996cba7276659adaab320db0faa45b9637a09"
   },
-  "scope_type": "menu-unify-ui",
+  "scope_type": "lock-ui",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
@@ -16,7 +16,5 @@
     "v121-browser-ui.yml",
     "v121-ai-mcp-publication.yml",
     "v121-games-challenge.yml"
-  ],
-  "reprepared_at": "2026-12-23T11:32:00+09:00",
-  "reprepare_note": "현재 실웹 v2.01.44 7dfb3399와 공개 데이터 blob 8dd7b1ee 기준으로 후보와 명세를 다시 준비함"
+  ]
 }

@@ -7495,6 +7495,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 333,
+      "version": "v2.01.46",
+      "name": "자물쇠가 열리는 코트",
+      "scope": "자물쇠가 열리는 코트 · 기본카드·비교·상세·정렬·학교 MBTI의 잠금 표시를 🔒 LV.1 / 🔒 LV.2로 통일하고, 자물쇠를 누르면 기존 참여코드 인증란이 열립니다. 참여코드란 자체와 인증·서버·DB는 변경하지 않습니다.",
+      "scope_type": "lock-ui",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/lock-v20146-20261223",
+      "baseline_sha": "de0996cba7276659adaab320db0faa45b9637a09",
+      "dependencies": [
+        "v2.01.45"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

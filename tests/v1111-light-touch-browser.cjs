@@ -576,7 +576,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  }else{
   assert.equal(await searchCard.locator('.glory-actions > .glory-mbti-slot').isVisible(),true);
   assert.equal(await searchCard.locator('[data-fact-key="housing_price_won"]').count(),0);
-  for(const selector of ['.glory-price-locked .glory-fact-value','.beagu-promotion-meta .glory-context-value','[data-beagu-september-participation] .glory-context-value'])assert.match(await searchCard.locator(selector).textContent(),/Lv\.2/,'protected search fields remain locked at Lv.1');
+  for(const selector of ['.glory-price-locked .glory-fact-value','.beagu-promotion-meta .glory-context-value','[data-beagu-september-participation] .glory-context-value'])assert.match(await searchCard.locator(selector).textContent(),/LV\.2/,'protected search fields remain locked at Lv.1');
  }
  if(directReport){const link=embedded.locator('#results .school-card a.school-name-link').first();assert.equal(await link.getAttribute('target'),'_top');await checkDirectReport(link);}else{await embedded.locator('.glory-detail-trigger').first().click();await embedded.locator('.school-detail[data-loaded="1"]').first().waitFor({state:'visible'});}assert.equal(await page.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),'b'.repeat(64));}
  if(tier===2){

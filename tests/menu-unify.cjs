@@ -43,4 +43,21 @@ for(const page of ['index.html','school-qa.html']){
  assert.match(html,/grid-template-columns: 1fr auto 1fr/,page+' centered header grid');
  assert.match(html,/#history-toggle \{ justify-self: start; \}/,page+' lock at left');
 }
-console.log('PASS: unified menu composition and Bolly header');
+// Lock surfaces: LV.X labels, card locks are buttons, delegated handler
+// opens the existing participation dialog. The dialog field itself is
+// unchanged in this candidate.
+const card=read('js/school-search-card-v1.js');
+assert.match(card,/function lockedValue\(cls,text,label\)\{\s+const level=\/Lv\\\.2\/\.test\(label\)\?2:1;\s+const n=el\('button',cls,text\);/,'card locks are buttons');
+assert.match(card,/openParticipation\(level\)/,'card locks open the dialog');
+assert.match(card,/🔒 LV\.1/,'card LV.1 label');assert.match(card,/🔒 LV\.2/,'card LV.2 label');
+assert.doesNotMatch(card,/🔒 Lv\.[12]\+/,'no legacy plus lock label on card');
+const auth=read('js/beagu-participation-auth-v2.js');
+assert.match(auth,/\[data-beagu-lock-level\],\.d50-locked,\.tier-locked,\.compare-price-callout,\.report-reference-value/,'delegated lock handler');
+assert.match(auth,/<h2 id="beaguParticipationTitle">참여코드<\/h2>/,'participation field title unchanged');
+assert.match(auth,/placeholder="참여코드를 입력하세요"/,'participation field placeholder unchanged');
+assert.doesNotMatch(auth,/issue_lv1|showLevel1Issued/,'no Lv.1 issue path in this candidate');
+assert.match(read('school-report.html'),/data-beagu-lock-level/,'report lock surfaces tagged');
+assert.match(read('js/statistics-compare.js'),/beagu:participation-open',\{detail:\{targetLevel:2\}\}/,'compare AI lock opens dialog');
+assert.match(read('js/mbti-evidence-page-v12801.mjs'),/🔒 LV\.2/,'mbti stat lock uses LV.X label');
+assert.doesNotMatch(read('js/mbti-evidence-page-v12801.mjs'),/🔒 Lv\.2/,'no legacy Lv.X lock label on mbti page');
+console.log('PASS: unified menu composition, Bolly header and lock-to-dialog surfaces');

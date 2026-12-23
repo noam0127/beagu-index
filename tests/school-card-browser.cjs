@@ -123,7 +123,7 @@ async function checkPage(browser,level) {
     assert.equal(await page.locator(cards+' .glory-year-row').count(),(level===2?4:1)*schools.length);
     assert.equal(await page.locator(cards+' .glory-year-change').count(),level===2?schools.length:0);
     assert.equal(await page.locator(cards+' .glory-context-row:visible').count(),schools.length*2);
-    assert.equal(await page.locator(first+'[data-beagu-september-participation] .glory-context-value').textContent(),level===2?'33%':'🔒 Lv.2+');
+    assert.equal(await page.locator(first+'[data-beagu-september-participation] .glory-context-value').textContent(),level===2?'33%':'🔒 LV.2');
     assert.equal(await page.locator(first+'[data-beagu-remote-designation]:visible').count(),level===2?1:0);
     const records=await page.locator(cards+' .beagu-record-text').allTextContents();
     for(const i of [0,1,2,3,4])assert.match(records[i],/2026/);

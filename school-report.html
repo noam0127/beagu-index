@@ -276,7 +276,7 @@
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=20261121-logo-grid2">
 <script defer src="js/beagu-level-state-v1.js?v=member20261216login"></script>
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
-<script defer src="js/beagu-participation-auth-v2.js?v=qa-personal-20261222"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=20261223-lock-r1"></script>
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=1110-experience">
 <link rel="stylesheet" href="styles/beagu-fullset-school-v11111.css?v=11111-1">
 <style id="court-renewal-compact">
@@ -516,8 +516,8 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     <section id="reportFacilities" class="beagu-facilities" hidden></section>
     <section id="schoolAiTools" aria-label="맞춤형 AI 상담" data-locked="true">
     <details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>
-      <summary>맞춤형 AI 상담사 <span id="schoolAiLockLabel">🔒 Lv.2 전용</span></summary>
-      <div id="schoolAiLocked"><button id="schoolAiUnlock" type="button" class="outline-btn">🔒 Lv.2로 잠금 해제</button></div>
+      <summary>맞춤형 AI 상담사 <span id="schoolAiLockLabel">🔒 LV.2</span></summary>
+      <div id="schoolAiLocked"><button id="schoolAiUnlock" type="button" class="outline-btn">🔒 LV.2</button></div>
       <div id="schoolAiEnabled" hidden><h3 class="beagu-ai-step"><span aria-hidden="true">1</span> 나만의 상담사를 준비하세요</h3>
       <div class="beagu-ai-actions">
         <button id="copyCurrentSchool" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>나만의 학교 상담사 만들기</span><small id="schoolCopyLevel">Lv.2 전용 · 학교정보와 상담 프롬프트 복사</small></button>
@@ -673,7 +673,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/beagu-first-participation-v1.js?v=20261215-season-r1"></script>
 <script src="js/beagu-region-honor-v1.js?v=20261215-season-r1"></script>
 <script src="js/beagu-school-subscription-v1.js?v=20261220-impact-r1"></script>
-<script src="js/school-search-card-v1.js?v=subscriptions-20261216-r1"></script>
+<script src="js/school-search-card-v1.js?v=subscriptions-20261223-menu-unify-r2"></script>
 <script src="js/school-view-counts-v1.js?v=20261220-owner1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/beagu-card-report-analysis-v1.js?v=domain-rank-3"></script>
@@ -1898,7 +1898,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     section.dataset.domain26='';section.dataset.domain26Locked='';
     section.setAttribute('aria-label','2026년 분야별 지수');
     const heading=document.createElement('h5');heading.textContent='2026년 분야별 지수';
-    const lock=document.createElement('p');lock.className='d50-locked';lock.textContent='🔒 Lv.1';
+    const lock=document.createElement('p');lock.className='d50-locked';lock.dataset.beaguLockLevel='1';lock.textContent='🔒 LV.1';
     section.append(heading,lock);host.append(section);
   }
   function clearDomains26(){
@@ -1914,7 +1914,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     box.classList.toggle('beagu-detail-level-note',!state.demo&&state.tier===0);
     if(state.demo){box.innerHTML='<h4>미리보기 안내</h4><p class="approved-empty">실제 학교의 보호 통계는 포함되지 않습니다.</p>';return}
     if(state.tier===0){
-      box.innerHTML='<h4>Lv.1에서 더 볼 수 있는 자료 🔒</h4>'+
+      box.innerHTML='<h4 data-beagu-lock-level="1">Lv.1에서 더 볼 수 있는 자료 🔒</h4>'+
         '<p class="approved-empty">Lv.0에서는 학교 개요와 공개 백분위를 볼 수 있습니다. '+
         'Lv.1 인증 후에는 학교별 최다 선택값과 전국·지역 비교를 확인할 수 있습니다. 보기별 응답 분포와 비율은 공개하지 않습니다.</p>';return;
     }
@@ -2760,7 +2760,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       if(reportReferenceContext!=='locked:'+schoolId+':'+state.tier){
         clearReportReferenceFacts();
         reportReferenceContext='locked:'+schoolId+':'+state.tier;
-        showReportReferenceFacts(labels.map(label=>({label,value:'🔒 Lv.2',note:''})),state.tier);
+        showReportReferenceFacts(labels.map(label=>({label,value:'🔒 LV.2',note:''})),state.tier);
       }
       return;
     }
@@ -3318,7 +3318,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     const status=isFreeText?'전 등급 비공개':locked?'Lv.'+requiredTier(item)+' 인증 후 열람':displayed||(failed?'조회 실패':pending?'확인 중':missing);
     const row=document.createElement('article');row.className='question-row';
     const fullQuestion=displayQuestionLabel((state.selected===2026&&window.Beagu2026Questionnaire?.[item.id]?.question)||window.BeaguHistoricalOriginalQuestions?.[state.selected]?.[item.id]||item.label);
-    row.innerHTML=`<div class="question-line"><button type="button" class="question-label" aria-label="${escapeHTML(item.id+' '+item.label+' 문항 설명과 보기')}"><span class="question-code">${escapeHTML(item.id)}</span>${escapeHTML(item.label)}</button><div class="question-value ${locked?'tier-locked':(!displayed?'missing':'')}">${locked?'<span class="mask-shape" aria-hidden="true"></span><span>'+escapeHTML(status)+' 🔒</span>':escapeHTML(status)}</div></div>`;
+    row.innerHTML=`<div class="question-line"><button type="button" class="question-label" aria-label="${escapeHTML(item.id+' '+item.label+' 문항 설명과 보기')}"><span class="question-code">${escapeHTML(item.id)}</span>${escapeHTML(item.label)}</button><div class="question-value ${locked?'tier-locked':(!displayed?'missing':'')}"${locked?' data-beagu-lock-level="'+requiredTier(item)+'"':''}>${locked?'<span class="mask-shape" aria-hidden="true"></span><span>'+escapeHTML(status)+' 🔒</span>':escapeHTML(status)}</div></div>`;
     const n=data?.n;
 
     // Question and source-verified complete answer options are public questionnaire
@@ -3409,7 +3409,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       });
       if(!canCompare){
         chart.replaceChildren();
-        const title=document.createElement('strong');title.textContent='문항/우리학교·전국·지역·학교규모 비교 🔒';
+        const title=document.createElement('strong');title.dataset.beaguLockLevel=String(state.selected===2026?2:1);title.textContent='문항/우리학교·전국·지역·학교규모 비교 🔒';
         chart.append(title);
       }
       const questionLine=row.querySelector('.question-line');

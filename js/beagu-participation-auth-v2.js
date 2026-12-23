@@ -278,6 +278,18 @@
  badge.setAttribute('role','button');
  badge.addEventListener('click',e=>{e.preventDefault();open()});
  badge.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();open()}});
+ // Lock surfaces anywhere on the page open this same dialog at the tier
+ // they name. Interactive ancestors keep their own behavior (tier buttons,
+ // AI unlock, MBTI chip already dispatch beagu:participation-open).
+ document.addEventListener('click',event=>{
+  const target=event.target?.closest?.('[data-beagu-lock-level],.d50-locked,.tier-locked,.compare-price-callout,.report-reference-value');
+  if(!target||modal.contains(target))return;
+  if(target.closest('a,button,summary,select,label,[role="button"]')&&!target.hasAttribute('data-beagu-lock-level'))return;
+  const named=Number(target.dataset?.beaguLockLevel);
+  const level=[1,2].includes(named)?named:/L[Vv]\.2/.test(target.textContent||'')?2:1;
+  if(target.classList?.contains('report-reference-value')&&!/🔒/.test(target.textContent||''))return;
+  open({detail:{targetLevel:level}});
+ });
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
  closeButton.addEventListener('click',close);
  document.addEventListener('keydown',e=>{

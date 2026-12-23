@@ -89,12 +89,12 @@ for(const engine of [chromium,webkit]){
    await page.waitForFunction(()=>document.querySelector('#ISFP .mbti-kpis dd')?.textContent==='15개교');
    assert.equal(await page.evaluate(()=>window.fixtureCalls),freshCalls+1);
    await page.evaluate(()=>{window.fixtureLevel=1;document.getElementById('beaguLevelState').dataset.level='1';window.dispatchEvent(new CustomEvent('beagu:level-state-updated',{detail:{level:1}}));});
-   assert.deepEqual(await page.locator('.mbti-stat-lock').allTextContents(),Array(64).fill('🔒 Lv.2'));
-   assert.equal(await page.locator('.mbti-stat-lock[aria-label="Lv.2 전용 잠금"]').count(),64);
+   assert.deepEqual(await page.locator('.mbti-stat-lock').allTextContents(),Array(64).fill('🔒 LV.2'));
+   assert.equal(await page.locator('.mbti-stat-lock[aria-label="LV.2 전용 잠금"]').count(),64);
    assert.equal(await page.getByText('레벨 2부터 열람할 수 있습니다.',{exact:true}).count(),0);
    assert.equal(await page.locator('[data-mbti-live]').count(),0);
    await page.evaluate(()=>{window.fixtureLevel=0;document.getElementById('beaguLevelState').dataset.level='0';window.dispatchEvent(new CustomEvent('beagu:level-state-updated',{detail:{level:0}}));});
-   assert.deepEqual(await page.locator('.mbti-stat-lock').allTextContents(),Array(64).fill('🔒 Lv.2'));
+   assert.deepEqual(await page.locator('.mbti-stat-lock').allTextContents(),Array(64).fill('🔒 LV.2'));
    assert.equal(await page.locator('[data-mbti-live]').count(),0);
    assert.equal(await page.getByText('레벨 2부터 열람할 수 있습니다.',{exact:true}).count(),0);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);

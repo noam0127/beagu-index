@@ -97,5 +97,5 @@ for(const phrase of ['첫 메뉴 안내','중간 응답에는 추천을 붙이�
 for(const path of ['school-report.html','search.html','statistics.html','survey.html','culture-reports.html','work-environment.html','school-mbti.html','games.html','teacher-volleyball.html','challenge.html','ai-guide.html','teacher-transfer.html','democratic-culture.html','research.html']){assert.ok(returnBlock.includes('https://baeguindex.com/'+path));assert.ok(read(path).length>0,path);}
 assert.ok(returnBlock.includes('https://baeguindex.com/survey.html#tc-region-stories'));
 assert.ok(returnBlock.includes('https://baeguindex.com/survey.html#tc-history'));
-assert.match(read('statistics.html'),/statistics-compare\.js\?v=20261215-season-r1/);
+assert.match(read('statistics.html'),/statistics-compare\.js\?v=20261223-menu-unify-r2/);
 console.log('PASS personalized return-link instructions: shared rule, existing route files, opt-out, privacy and cache key');
