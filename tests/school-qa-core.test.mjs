@@ -887,4 +887,8 @@ test("골든 세트 종합 회귀 (1~5회차 누적): 핵심 FAQ·구어체 별�
   assert.equal(hierarchy.ok, true);
   assert.equal(hierarchy.item.id, "hierarchy-and-autonomy");
   assert.match(hierarchy.item.answer, /거절할 수 있는지/);
+
+  // 8회차: 학교/지역 없이 2026 분야별 지수 해석법을 물으면 domain_index에 가로채이지 않고 FAQ로 간다
+  const domainCatalogCheck = matchFullCatalogQuery("2026년 분야별 지수 8종은 어떻게 읽나요?");
+  assert.equal(domainCatalogCheck.ok, false);
 });

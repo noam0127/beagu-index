@@ -3330,7 +3330,7 @@ export function matchFullCatalogQuery(text, options = {}) {
     schoolQuery: school.ok ? school.schoolQuery : null,
     year,
   });
-  if (domainHit && (domainHit.query.domainKey !== null || (qMatch.items.length === 0 && qMatch.pendingKeys.length === 0))) {
+  if (domainHit && !(!school.ok && !sido && matchServiceFaq(raw).ok) && (domainHit.query.domainKey !== null || (qMatch.items.length === 0 && qMatch.pendingKeys.length === 0))) {
     return domainHit;
   }
 
