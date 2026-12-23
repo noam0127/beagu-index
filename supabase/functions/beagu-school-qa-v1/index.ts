@@ -5429,9 +5429,11 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
   // 4-1-a-2) 중·고등학교·유치원·어린이집 이름만 던진 질문 — AI 해석 없이 바로 사과 안내.
   if (!rule.ok && NON_ELEMENTARY_SCHOOL_RE.test(question)) {
     const label = question.trim().replace(/[?？.!~]+$/u, "");
+    const lastCode = label.charCodeAt(label.length - 1);
+    const particle = lastCode >= 0xac00 && lastCode <= 0xd7a3 && (lastCode - 0xac00) % 28 !== 0 ? "은" : "는";
     const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
     const text =
-      `정말 죄송해요. 볼리는 전국 초등학교만 전문적으로 다루고 있어서 「${label}」은 도와드리기 어려워요. ` +
+      `정말 죄송해요. 볼리는 전국 초등학교만 전문적으로 다루고 있어서 「${label}」${particle} 도와드리기 어려워요. ` +
       "배구지수는 전국 초등학교 조사를 바탕으로 만든 서비스라서 초등학교가 아닌 학교는 다루지 않거든요. " +
       "궁금한 지역의 초등학교 이름을 말씀해 주시면 기꺼이 안내해 드릴게요. 언제든 다시 물어보세요!";
     logEvent("non_elementary_school");
