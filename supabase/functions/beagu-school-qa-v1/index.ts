@@ -4696,9 +4696,16 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     const school = lookup.school;
     // 명부의 부분 일치 한 건을 곧바로 동일 학교로 간주하지 않는다.
     // 다만 서울·대구처럼 정식 이름 앞에 그 학교의 시도명이 붙은 경우(전국 1,224개교)는 시도명 접두어를 허용한다.
+    const tailQuery = schoolQuery.trim().split(/\s+/).pop() ?? schoolQuery;
     const expandedName = schoolQuery.replace(/초$/u, "초등학교");
+    const tailExpanded = tailQuery.replace(/초$/u, "초등학교");
     const sidoPrefixedName = school.sido_standard ? `${school.sido_standard}${expandedName}` : null;
-    if (school.school_name !== schoolQuery && school.school_name !== expandedName && school.school_name !== sidoPrefixedName) {
+    const tailSidoPrefixed = school.sido_standard ? `${school.sido_standard}${tailExpanded}` : null;
+    if (
+      school.school_name !== schoolQuery && school.school_name !== tailQuery &&
+      school.school_name !== expandedName && school.school_name !== tailExpanded &&
+      school.school_name !== sidoPrefixedName && school.school_name !== tailSidoPrefixed
+    ) {
       return await finishClarify("학교명이 정확히 일치하지 않습니다. 지역과 정식 학교 이름을 함께 적어 주세요.");
     }
     if (!/^[A-Za-z0-9_-]{1,24}$/.test(school.school_id)) return await finishError("school_lookup_unavailable", "학교 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
