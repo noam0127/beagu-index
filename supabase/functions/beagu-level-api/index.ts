@@ -371,33 +371,6 @@ Deno.serve(async(req:Request)=>{
       if(!/^Q\d{2}$/.test(k))continue;
       items[k]={...(items[k]||{}),regional:{mean:historicalChoice(year,k,row.mean_option),mode:historicalChoice(year,k,row.mode_option),kind:row.comparison_kind}};
     }
-    const schoolId=typeof body.schoolId==='string'&&/^[A-Z0-9]{7}$/.test(body.schoolId)?body.schoolId:null;
-    if(schoolId){
-      const {data:pos}=await admin.rpc('beagu_official_position',{p_school_id:schoolId,p_fact_key:'students'});
-      const sizeBand=(pos as any)?.size_band||null;
-      const office=(pos as any)?.office||null;
-      const [szRows,ofcRows]=await Promise.all([
-        sizeBand?admin.from('beagu_q_compare').select('question_id,label,avg_pct,n_schools').eq('survey_year',year).eq('group_type','size_band').eq('group_key',sizeBand).order('avg_pct',{ascending:false}).limit(400):Promise.resolve({data:null}),
-        office?admin.from('beagu_q_compare').select('question_id,label,avg_pct,n_schools').eq('survey_year',year).eq('group_type','office').eq('group_key',office).order('avg_pct',{ascending:false}).limit(400):Promise.resolve({data:null}),
-      ]);
-      const pickTop=(rows:any[]|null)=>{
-        const m=new Map<string,{mode:string;n:number}>();
-        for(const r of rows||[]){
-          const k=String(r.question_id);
-          if(!/^Q\d{2}$/.test(k)||m.has(k)||!r.label)continue;
-          m.set(k,{mode:String(r.label),n:Number(r.n_schools)||0});
-        }
-        return m;
-      };
-      const szMap=pickTop(szRows.data as any[]|null);
-      const ofcMap=pickTop(ofcRows.data as any[]|null);
-      for(const [k,v] of szMap.entries()){
-        (items[k] as any)={...(items[k]||{}),similarSize:{mode:v.mode,n:v.n,sizeBand,kind:'mode'}};
-      }
-      for(const [k,v] of ofcMap.entries()){
-        (items[k] as any)={...(items[k]||{}),office:{mode:v.mode,n:v.n,office,kind:'mode'}};
-      }
-    }
     return send({year,region,source:'historical-source-workbook-sample',fullPopulationVerified:false,items},200,origin);
   }
 
@@ -623,12 +596,7 @@ Deno.serve(async(req:Request)=>{
     meal_place:new Set(['식당','교실','식당+교실']),
     milk_lunch:new Set(['O','X'])
   };
-  const officialPosRpc=await admin.rpc('beagu_official_position',{p_school_id:id});
-  const officialPosMap=new Map<string,{officeAvg:unknown;sizeAvg:unknown;sizeBand:string|null}>();
-  for(const it of ((officialPosRpc.data as any)?.items||[])){
-    if(it?.fact_key)officialPosMap.set(String(it.fact_key),{officeAvg:it.office_avg,sizeAvg:it.size_avg,sizeBand:it.size_band||null});
-  }
-  const facts:Array<{year:number;access_level:number;summary:{metrics:Array<{label:string;value:string;group:string;factKey:string;schoolOnly:boolean;nationalAverage?:string|null;regionalAverage?:string|null;officeAverage?:string|null;similarAverage?:string|null;sizeBand?:string|null;comparisonKind?:string;referenceYear?:number}>}}>= [];
+  const facts:Array<{year:number;access_level:number;summary:{metrics:Array<{label:string;value:string;group:string;factKey:string;schoolOnly:boolean;nationalAverage?:string|null;regionalAverage?:string|null;comparisonKind?:string;referenceYear?:number}>}}>= [];
   const addFact=(year:number,fact_key:string,label:string,value:string,sourceYear:number,unit:string,category:boolean)=>{
     if(![2024,2025].includes(year)||!/^.{1,60}$/.test(label)||!/^.{1,60}$/.test(value)||/[<>\r\n]/.test(label+value))return;
     // Unified Lv.1: approved official school facts only, never raw teacher surveys.
@@ -643,9 +611,6 @@ Deno.serve(async(req:Request)=>{
     bucket.summary.metrics.push({
       label,value,group:'편집본 공식 학교정보',factKey:fact_key,schoolOnly,
       nationalAverage:schoolOnly?null:fmt(compare.national),regionalAverage:schoolOnly?null:fmt(compare.regional),
-      officeAverage:schoolOnly||category?null:fmt(officialPosMap.get(fact_key)?.officeAvg),
-      similarAverage:schoolOnly||category?null:fmt(officialPosMap.get(fact_key)?.sizeAvg),
-      sizeBand:officialPosMap.get(fact_key)?.sizeBand||null,
       comparisonKind:schoolOnly?undefined:(category?'mode':'average'),referenceYear:sourceYear
     });
   };
