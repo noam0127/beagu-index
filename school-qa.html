@@ -34,17 +34,14 @@
     (개별 학교 설문 문항, Lv.1+)은 대표값 또는 없음 안내와 학교 상세 링크를
     렌더링한다. Lv.0의 school_item은 서버가 status level_locked(200)로 닫으며
     화면은 서버 문구만 보여 준다.
-  - AI 수준 선택(v2.01.17 후보): 입력창의 ChatGPT식 게이지(시계 모양) 아이콘
-    버튼(#ai-level-button)을 누르면 #ai-level-menu가 위로 열린다. 빠른·자세한·
-    깊은 답변 세 가지는 모두 AI가 질문을 해석하며, 회원 레벨과 관계없이 어느
-    수준이든 고를 수 있다(클라이언트 잠금 없음). 등급 차이는 서버가 강제하는
-    하루 질문 한도(Lv.0 5회 · Lv.1 15회 · Lv.2 40회)로 둔다. 기본값은
-    「🧠 자세한 답변(smart)」. 서버가 확인한 레벨(user_level)과 남은 횟수는
-    상단 레벨 칩·남은 횟수 배지에 서버 응답 값만 표시한다.
+  - 레벨 표시: 우측 상단에 Lv.0·Lv.1·Lv.2 세 단계를 보여주고, 안 열린
+    레벨은 자물쇠로 표시한다. 자물쇠를 누르면 참여코드 입력 창과 승급 안내가
+    열리고, 열린 단계를 누르면 정보 열람 범위를 보여준다. 답변은 항상 자세한
+    답변(smart)으로 보내며 하루 질문 한도는 Lv.0 5회 · Lv.1 15회 · Lv.2 40회다.
   - 레이아웃(v2.01.17 후보): Pickle형 전체 높이 채팅(100dvh, 메시지 목록만
     스크롤, overscroll-behavior: contain, safe-area inset). 반투명 유리 상단바
     (← 홈 · 학교정보 Q&A 레벨 칩 · 안내 시트)와 하단 둥근 입력창(자동 확대
-    textarea · 게이지 버튼 · 검은 원형 ↑ 전송 버튼). 모바일·데스크톱(>720px)
+    textarea · 검은 원형 ↑ 전송 버튼). 모바일·데스크톱(>720px)
     모두 같은 디자인을 쓰고 본문 열은 max-width 760px로 가운데 정렬한다.
   - 지역 학교 명부(v2.01.18 후보): status answered · intent region_schools 응답은
     data.message, total_schools 배지, clickable sample_schools[] 목록(학교명·
@@ -66,11 +63,11 @@
     answer_text_source는 화면에 표시하지 않는다. textContent만 사용한다.
   - 서버에서 확인한 개인참여코드와 단독 인증 관리자만 대화를 저장하고 조회한다.
     공통비밀번호로는 현재 창에서만 대화를 이어 간다.
-  - 개인참여코드 입력 카드(첫 화면): 개인참여코드로 들어오지 않은 사람에게만
-    시작 화면에 입력 카드를 띄운다(공통참여코드는 전환 안내). 제출하면 기존
-    공통 인증 창(beagu-participation-auth-v2.js, personalOnly)을 열어 그
-    입력칸·폼으로 넘길 뿐, 새 인증·세션 저장을 만들지 않는다. 코드 값은
-    카드·인증 창 입력칸에서 제출 직후 지우며 어디에도 기록하지 않는다.
+  - 참여코드 안내 카드(첫 화면): 개인참여코드로 들어오지 않은 사람에게만
+    시작 화면에 안내 카드를 띄운다(공통참여코드는 전환 안내). 별도 입력란
+    없이 기존 참여코드 인증 창(beagu-participation-auth-v2.js)을 열어
+    공통코드·개인코드를 모두 받는다. 코드 값은 제출 직후 지우며 어디에도
+    기록하지 않는다.
     건너뛰면 같은 신분으로는 이 브라우저 세션에서 다시 띄우지 않는다.
 -->
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
@@ -184,6 +181,14 @@
   }
   .glass-pill:active { transform: scale(.96); }
   .glass-pill[aria-expanded="true"] { background: #111827; color: #fff; border-color: #111827; }
+  .topbar-right { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; position: relative; }
+  .level-steps { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.74); border: 1px solid rgba(15,23,42,.08); box-shadow: 0 6px 20px rgba(15,23,42,.08); }
+  .level-step { border: 0; border-radius: 999px; padding: 6px 9px; background: transparent; font: inherit; font-size: 12px; font-weight: 800; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .level-step.current { background: #204b83; color: #fff; }
+  .level-step.open:not(.current) { color: #1d4ed8; background: rgba(37,99,235,.1); }
+  .level-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 70; width: min(340px, calc(100vw - 28px)); padding: 10px; display: flex; flex-direction: column; gap: 4px; background: rgba(255,255,255,.98); border: 1px solid rgba(15,23,42,.08); border-radius: 20px; box-shadow: 0 18px 50px rgba(15,23,42,.18); }
+  .level-panel .level-option small { white-space: normal; overflow: visible; }
+  .level-panel .level-option.locked { opacity: .92; }
 
   /* ---------- 비관리자 잠금 안내 ---------- */
   #locked-view {
@@ -980,8 +985,12 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
         </div>
         <div class="bolly-role">배구지수 AI</div>
       </div>
-      <button type="button" class="glass-pill" id="privacy-toggle"
-        aria-expanded="false" aria-controls="question-privacy-note">안내</button>
+      <div class="topbar-right" id="level-picker">
+        <div class="level-steps" id="level-steps" role="group" aria-label="내 레벨과 정보 열람 범위"></div>
+        <button type="button" class="glass-pill" id="privacy-toggle"
+          aria-expanded="false" aria-controls="question-privacy-note">안내</button>
+        <div id="level-panel" class="level-panel hidden" role="dialog" aria-label="레벨별 정보 열람 범위"></div>
+      </div>
     </div>
   </header>
 
@@ -1048,27 +1057,19 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
             <button type="button" data-kind="joke" data-question="볼리야, 농담해줘"><span class="chip-kind">농담</span>볼리야, 농담해줘</button>
           </div>
 
-          <!-- 개인참여코드 입력 카드: 미입력·공통참여코드일 때만 updateCodeCard가 연다.
-               제출은 기존 공통 인증 창(personalOnly)으로 넘기며, 코드 값은 저장하지 않는다. -->
+          <!-- 참여코드 안내 카드: 미입력·공통참여코드일 때만 updateCodeCard가 연다.
+               별도 입력란 없이 기존 참여코드 인증란을 열어 공통·개인코드를 모두 받는다. -->
           <section class="code-card hidden" id="code-card" aria-labelledby="code-card-title">
             <span class="code-card-eyebrow">개인회원으로 시작하기</span>
-            <h2 id="code-card-title">개인참여코드를 입력해 주세요</h2>
+            <h2 id="code-card-title">참여코드를 입력해 주세요</h2>
             <p class="code-card-copy" id="code-card-copy"></p>
-            <form class="code-card-form" id="code-card-form" autocomplete="off">
-              <label class="sr-only" for="code-card-input">개인참여코드</label>
-              <div class="code-card-field">
-                <input id="code-card-input" type="password" minlength="8" maxlength="120"
-                  placeholder="개인참여코드를 붙여넣어 주세요" autocomplete="off"
-                  autocapitalize="off" spellcheck="false">
-                <button type="button" class="code-card-toggle" id="code-card-toggle"
-                  aria-pressed="false">표시</button>
-              </div>
-              <button type="submit" class="code-card-submit" id="code-card-submit">입력하고 시작하기</button>
-            </form>
+            <div class="code-card-form">
+              <button type="button" class="code-card-submit" id="code-card-submit">참여코드 입력하기</button>
+            </div>
             <p class="code-card-message" id="code-card-message" role="status" aria-live="polite"></p>
             <div class="code-card-nocode hidden" id="code-card-nocode">
               <p>코드가 없거나 기억나지 않으면, 챌린지나 나의 기록의 회원증에서
-                개인참여코드를 복사해 와 여기에 붙여넣어 주세요.
+                개인참여코드를 복사해 와 참여코드 인증란에 붙여넣어 주세요.
                 아직 코드가 없으면 설문에 참여해 받을 수 있어요.</p>
               <div class="code-card-nocode-links">
                 <a href="challenge.html#challengeIdentityPanel" target="_blank" rel="noopener noreferrer">챌린지 회원증에서 복사하기 →</a>
@@ -1116,19 +1117,6 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
           <textarea id="question" maxlength="500" rows="1" enterkeyhint="send" autocomplete="off"
             placeholder="부산 거제초는 어떤 학교야?"></textarea>
           <div class="composer-row">
-            <div class="level-picker" id="level-picker">
-              <button type="button" id="ai-level-button" class="gauge-button" data-level="smart"
-                aria-haspopup="listbox" aria-expanded="false" aria-controls="ai-level-menu"
-                aria-label="AI 수준: 자세한 답변 · 눌러서 바꾸기" title="🧠 자세한 답변">
-                <svg class="gauge-svg" viewBox="0 0 24 24" aria-hidden="true">
-                  <path class="gauge-arc" d="M6.13 18.27 A 8.3 8.3 0 1 1 17.87 18.27"/>
-                  <line class="gauge-needle" x1="12" y1="12.4" x2="12" y2="6.6"/>
-                  <circle class="gauge-hub" cx="12" cy="12.4" r="1.6"/>
-                </svg>
-                <span id="ai-level-button-label" class="gauge-label">자세히</span>
-              </button>
-              <div id="ai-level-menu" class="level-menu hidden" role="listbox" aria-label="AI 수준"></div>
-            </div>
             <span class="composer-spacer"></span>
             <button type="submit" id="send-button" aria-label="질문 보내기" title="보내기">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1159,7 +1147,7 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
       <li><strong>공통비밀번호</strong>로 질문하면 질문과 답변을 저장하지 않으며 대화 내역도 열 수 없습니다.</li>
       <li><strong>개인참여코드</strong>로 인증하면 그때부터 본인의 대화만 저장하고 다시 열 수 있습니다. 이전에 공통비밀번호로 나눈 대화는 옮겨지지 않습니다.</li>
       <li><strong>대화 삭제</strong>는 대화 내역에서 할 수 있습니다. 공용 기기에서는 사용 후 인증을 해제해 주세요.</li>
-      <li><strong>서비스 개선용 질문 수집</strong>은 공통비밀번호를 제외한 경우에 적용됩니다. 이메일·전화번호·주민등록번호로 보이는 부분을 가린 질문과 결과 상태, 지역, 연도, 문항, AI 수준을 기록합니다.</li>
+      <li><strong>서비스 개선용 질문 수집</strong>은 공통비밀번호를 제외한 경우에 적용됩니다. 이메일·전화번호·주민등록번호로 보이는 부분을 가린 질문과 결과 상태, 지역, 연도, 문항, 답변 방식을 기록합니다.</li>
     </ul>
     <p>실명이나 연락처처럼 개인을 알아볼 수 있는 내용은 입력하지 마세요.</p>
     <p class="privacy-full-notice">공개 통계를 바탕으로 답변합니다. 설문 원자료와 계정·학생 정보는 AI로 보내지 않습니다.</p>
@@ -1188,7 +1176,7 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
 
 <!-- 사이트 전체에서 사용하는 인증 창을 그대로 쓴다. 참여코드는 Q&A로 보내지 않는다. -->
 <span id="beaguLevelState" data-level="checking" hidden></span>
-<script defer src="js/beagu-participation-auth-v2.js?v=20261223-lock-r1"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=20261223-lv1-issue-r3"></script>
 <!-- 기존 사이트 로그인(Supabase Auth) 세션과 공개 키 설정. admin-updates.html과 같은 로더. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
@@ -1303,10 +1291,8 @@ const composer = document.getElementById("composer");
 const questionEl = document.getElementById("question");
 const sendButton = document.getElementById("send-button");
 const levelPicker = document.getElementById("level-picker");
-const levelButton = document.getElementById("ai-level-button");
-const levelButtonLabel = document.getElementById("ai-level-button-label");
-const levelMenu = document.getElementById("ai-level-menu");
-const levelNeedle = levelButton.querySelector(".gauge-needle");
+const levelSteps = document.getElementById("level-steps");
+const levelPanel = document.getElementById("level-panel");
 const userLevelChip = document.getElementById("user-level-chip");
 const privacyToggle = document.getElementById("privacy-toggle");
 const privacyNote = document.getElementById("question-privacy-note");
@@ -1339,9 +1325,6 @@ const noticeBar = document.getElementById("notice-bar");
 const codeCard = document.getElementById("code-card");
 const codeCardTitle = document.getElementById("code-card-title");
 const codeCardCopy = document.getElementById("code-card-copy");
-const codeCardForm = document.getElementById("code-card-form");
-const codeCardInput = document.getElementById("code-card-input");
-const codeCardToggle = document.getElementById("code-card-toggle");
 const codeCardSubmit = document.getElementById("code-card-submit");
 const codeCardMessage = document.getElementById("code-card-message");
 const codeCardNoCode = document.getElementById("code-card-nocode");
@@ -1360,27 +1343,19 @@ let threadsCache = [];        // list_threads 결과
 let lastPlanContext = null;   // 직전 응답의 plan_context — 같은 대화의 후속 질문 context로만 돌려준다
 
 /* ------------------------------------------------------------------ *
- * AI 수준 선택 — 입력창 왼쪽의 ChatGPT식 게이지(시계 모양) 버튼.
- * 세 가지 수준 모두 AI가 질문을 해석한다. 회원 레벨과 관계없이 어느 수준이든
- * 고를 수 있고(클라이언트 잠금 없음), 등급 차이는 서버가 강제하는 하루 질문
- * 한도(Lv.0 5회 · Lv.1 15회 · Lv.2 40회)로 둔다. 기본값은 자세한 답변(smart).
- * 게이지 바늘은 왼쪽(빠른) · 가운데(자세한) · 오른쪽(깊은)으로 기울어진다.
+ * 레벨 표시 — 우측 상단에 Lv.0·Lv.1·Lv.2 세 단계를 보여준다.
+ * AI 답변 수준 선택은 없앴고, 답변은 항상 자세한 답변(smart)으로 보낸다.
+ * 안 열린 레벨은 자물쇠로 표시하고, 자물쇠를 누르면 참여코드 입력 창과
+ * 레벨별 승급 안내를 연다. 하루 질문 한도 Lv.0 5회 · Lv.1 15회 · Lv.2 40회.
  * ------------------------------------------------------------------ */
-const AI_LEVELS = [
-  { id: "basic", icon: "⚡", name: "빠른 답변", desc: "빠르게 해석해 바로 답해요" },
-  { id: "smart", icon: "🧠", name: "자세한 답변", desc: "꼼꼼히 해석해 자세히 답해요" },
-  { id: "deep", icon: "🔬", name: "깊은 답변", desc: "분포·확장 문항까지 깊이 봐요" },
+const MEMBER_LEVELS = [
+  { level: 0, name: "Lv.0 둘러보기", scope: "학교 검색과 공개 배구지수, 공개 학교 기본정보를 볼 수 있어요. 볼리 질문은 하루 5회예요.", promotion: "회원증을 만들면 Lv.0 개인코드가 생겨요. 공통참여코드를 입력하면 Lv.1 개인코드를 발급받을 수 있어요." },
+  { level: 1, name: "Lv.1 깊이 보기", scope: "2023~2026 연도별 기록과 공개 가능한 2026 상세 조사 결과, 학교 기본정보와 조사 결과 비교를 볼 수 있어요. 개인회원 Lv.1은 학교별 분석·개선책도 열려요. 볼리 질문은 하루 15회예요.", promotion: "2026 설문에 참여하거나 공통참여코드를 입력해 Lv.1 개인참여코드를 발급받으세요." },
+  { level: 2, name: "Lv.2 함께 넓히기", scope: "Lv.1 정보 모두와 공개 가능한 확장 상세자료(공시가격·학교 MBTI 등), 좋아요와 맞춤형 AI 상담을 이용할 수 있어요. 볼리 질문은 하루 40회예요.", promotion: "챌린지에서 유효 추천 설문 1건을 달성하면 Lv.2로 승급해요." },
 ];
-const NEEDLE_DEG = { basic: -52, smart: 0, deep: 52 };
-const LEVEL_MENU_NOTE = "세 가지 수준 모두 AI가 질문을 해석해요. 회원 레벨과 관계없이 어느 수준이든 고를 수 있고, 하루 질문 한도는 Lv.0 5회 · Lv.1 15회 · Lv.2 40회예요.";
-
-let userLevel = 0;              // 서버가 확인한 레벨(표시용). AI 수준 선택은 막지 않는다
-let authKind = "";              // 서버가 알려준 호출자 종류(admin/session/public)
-let selectedAiLevel = "smart";  // 기본값: AI가 해석하는 자세한 답변
-
-function levelById(id) {
-  return AI_LEVELS.find((level) => level.id === id) || AI_LEVELS[1];
-}
+let userLevel = 0;
+let authKind = "";
+const selectedAiLevel = "smart";
 function levelChipText() {
   if (authKind === "admin") return "관리자";
   return "Lv." + userLevel;
@@ -1391,92 +1366,84 @@ function renderUserChip() {
   userLevelChip.classList.toggle("admin", authKind === "admin");
   userLevelChip.classList.toggle("public", authKind === "public");
 }
-function updateLevelButton() {
-  const current = levelById(selectedAiLevel);
-  levelButtonLabel.textContent = current.name;
-  levelButton.dataset.level = current.id;
-  if (levelNeedle) {
-    levelNeedle.style.transform = "rotate(" + (NEEDLE_DEG[current.id] || 0) + "deg)";
-  }
-  levelButton.setAttribute("aria-label", "AI 수준: " + current.name + " · 눌러서 바꾸기");
-  levelButton.title = current.icon + " " + current.name;
+function openParticipationForLevel(level) {
+  closeLevelPanel();
+  document.dispatchEvent(new CustomEvent("beagu:participation-open", { detail: { targetLevel: level } }));
 }
-function renderLevelMenu() {
-  levelMenu.textContent = "";
-
+function renderLevelSteps() {
+  if (!levelSteps) return;
+  levelSteps.textContent = "";
+  for (const item of MEMBER_LEVELS) {
+    const locked = authKind !== "admin" && userLevel < item.level;
+    const step = document.createElement("button");
+    step.type = "button";
+    step.className = "level-step" + (userLevel === item.level ? " current" : locked ? " locked" : " open");
+    step.dataset.level = String(item.level);
+    step.textContent = (locked ? "🔒 " : "") + "Lv." + item.level;
+    step.setAttribute("aria-label", item.name + (locked ? " 잠김 · 눌러서 참여코드 입력과 승급 안내 보기" : " · 정보 열람 범위 보기"));
+    step.addEventListener("click", () => {
+      if (locked) openParticipationForLevel(item.level);
+      else if (levelPanel.classList.contains("hidden")) openLevelPanel();
+      else closeLevelPanel();
+    });
+    levelSteps.appendChild(step);
+  }
+}
+function renderLevelPanel() {
+  if (!levelPanel) return;
+  levelPanel.textContent = "";
   const head = document.createElement("div");
   head.className = "level-menu-head";
   const headTitle = document.createElement("span");
-  headTitle.textContent = "AI 답변 수준";
+  headTitle.textContent = "레벨별 정보 열람 범위";
   const headMe = document.createElement("span");
   headMe.className = "level-menu-me";
-  headMe.textContent = levelChipText();
+  headMe.textContent = "내 레벨 " + levelChipText();
   head.append(headTitle, headMe);
-  levelMenu.appendChild(head);
-
-  for (const level of AI_LEVELS) {
-    const selected = level.id === selectedAiLevel;
-    const option = document.createElement("button");
-    option.type = "button";
-    option.className = "level-option";
-    option.dataset.level = level.id;
-    option.setAttribute("role", "option");
-    option.setAttribute("aria-selected", selected ? "true" : "false");
+  levelPanel.appendChild(head);
+  for (const item of MEMBER_LEVELS) {
+    const locked = authKind !== "admin" && userLevel < item.level;
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "level-option" + (locked ? " locked" : "");
+    row.setAttribute("aria-selected", userLevel === item.level ? "true" : "false");
     const icon = document.createElement("span");
     icon.className = "level-option-icon";
     icon.setAttribute("aria-hidden", "true");
-    icon.textContent = level.icon;
+    icon.textContent = locked ? "🔒" : userLevel === item.level ? "✓" : "○";
     const text = document.createElement("span");
     text.className = "level-option-text";
     const name = document.createElement("strong");
-    name.textContent = level.name;
+    name.textContent = item.name + (userLevel === item.level ? " · 지금 내 레벨" : "");
     const desc = document.createElement("small");
-    desc.textContent = level.desc;
-    desc.title = level.desc;
+    desc.textContent = item.scope + " 승급: " + item.promotion;
     text.append(name, desc);
-    option.title = level.icon + " " + level.name + " · " + level.desc;
     const tag = document.createElement("span");
     tag.className = "level-option-tag";
-    tag.textContent = selected ? "✓ 선택됨" : "";
-    option.append(icon, text, tag);
-    option.addEventListener("click", () => chooseAiLevel(level.id));
-    levelMenu.appendChild(option);
+    tag.textContent = locked ? "참여코드 입력" : "";
+    row.append(icon, text, tag);
+    row.addEventListener("click", () => { if (locked) openParticipationForLevel(item.level); });
+    levelPanel.appendChild(row);
   }
-
   const foot = document.createElement("div");
   foot.className = "level-menu-foot";
-  foot.textContent = LEVEL_MENU_NOTE;
-  levelMenu.appendChild(foot);
+  foot.textContent = "자물쇠를 누르면 참여코드 입력 창이 열려요. 공통참여코드를 넣으면 Lv.1 개인코드를 발급받고, 개인코드가 있으면 그대로 입력하세요.";
+  levelPanel.appendChild(foot);
 }
-function openLevelMenu() {
-  renderLevelMenu();
-  levelMenu.classList.remove("hidden");
-  levelButton.setAttribute("aria-expanded", "true");
-}
-function closeLevelMenu() {
-  levelMenu.classList.add("hidden");
-  levelButton.setAttribute("aria-expanded", "false");
-}
-function chooseAiLevel(id) {
-  selectedAiLevel = levelById(id).id;
-  updateLevelButton();
-  renderLevelMenu();
-  closeLevelMenu();
-  questionEl.focus();
-}
+function openLevelPanel() { renderLevelPanel(); levelPanel.classList.remove("hidden"); }
+function closeLevelPanel() { if (levelPanel) levelPanel.classList.add("hidden"); }
 function setUserLevel(level) {
   userLevel = Math.max(0, Math.min(2, Number(level) || 0));
   renderUserChip();
-  renderLevelMenu();
+  renderLevelSteps();
+  renderLevelPanel();
 }
-levelButton.addEventListener("click", () => {
-  if (levelMenu.classList.contains("hidden")) openLevelMenu(); else closeLevelMenu();
-});
+renderLevelSteps();
 document.addEventListener("click", (event) => {
-  if (!levelPicker.contains(event.target)) closeLevelMenu();
+  if (levelPicker && !levelPicker.contains(event.target)) closeLevelPanel();
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeLevelMenu();
+  if (event.key === "Escape") closeLevelPanel();
 });
 
 /* ------------------------------------------------------------------ *
@@ -2169,7 +2136,7 @@ function renderAssistantPayload(data, live = false) {
       "개별 학교의 상세 조사 결과는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
   } else if (data.status === "level_required") {
     addMessage("bot", data.message ||
-      `이 AI 수준은 Lv.${data.required_level || ""} 이상에서 열려요.`);
+      `이 정보는 Lv.${data.required_level || ""} 이상에서 열려요.`);
   } else if (data.status === "answered" && data.intent === "region_schools") {
     renderRegionSchools(data);
   } else if (data.status === "clarify" && data.intent === "region_schools") {
@@ -2247,13 +2214,14 @@ function historyRequest(action, extra, session) {
   return callQa({ action, ...extra, history_client: "separate-sessions-v1" }, session, true);
 }
 
-/* 개인참여코드 입력 카드 — 첫 화면 진입 유도(가입 유도)이지 강제 관문이 아니다.
+/* 참여코드 안내 카드 — 첫 화면 진입 유도(가입 유도)이지 강제 관문이 아니다.
  * - 이미 개인참여코드(personal)·관리자(admin)면 띄우지 않는다.
  * - 공통참여코드(shared)는 개인참여코드 전환 안내로, 그 밖(locked: 비회원·Lv.0)은
  *   입력 안내로 보여 준다. 신분 판정은 서버가 확인한 session.kind만 쓴다.
  * - 건너뛰면 같은 신분으로는 브라우저 세션 1회만 숨긴다(신분이 바뀌면 한 번 더).
  *   저장하는 것은 신분 이름뿐이며 코드 값은 어디에도 저장·기록하지 않는다.
- * - 제출은 기존 공통 인증 창을 personalOnly로 열어 그 입력칸·폼에 넘긴다.
+ * - 별도 입력란 없이 기존 참여코드 인증란을 연다. 공통코드·개인코드를 모두
+ *   받고, 공통코드를 넣으면 Lv.1 개인참여코드 발급/승급으로 이어진다.
  *   로그인·세션 저장·인증 이벤트는 기존 흐름(beagu-participation-auth-v2.js)이
  *   그대로 맡고, 인증되면 기존 restartSession이 개인화 상태로 다시 연다. */
 const CODE_CARD_SKIPPED_KEY = "beagu-qa-code-card-skipped-v1";
@@ -2296,45 +2264,29 @@ function updateCodeCard() {
     codeCardCopy.textContent =
       "지금은 공통참여코드로 들어오셨어요. 공통참여코드로는 대화가 저장되지 않고 " +
       "학교별 분석·개선책 같은 자세한 정보가 제한돼요. 개인회원 Lv.1이면 그 정보와 " +
-      "내 대화 저장이 열려요.";
-    codeCardSubmit.textContent = "개인참여코드로 바꾸기";
+      "내 대화 저장이 열려요. 인증란에 공통참여코드를 다시 입력하면 Lv.1 개인참여코드를 발급해 드려요.";
+    codeCardSubmit.textContent = "참여코드 입력하기";
   } else {
-    codeCardTitle.textContent = "개인참여코드를 입력해 주세요";
+    codeCardTitle.textContent = "참여코드를 입력해 주세요";
     codeCardCopy.textContent =
       "비회원·Lv.0으로는 공개 정보까지만 볼 수 있어요. 개인회원 Lv.1이면 학교별 " +
-      "분석·개선책 같은 더 자세하고 전문적인 정보와 내 대화 저장이 열려요.";
-    codeCardSubmit.textContent = "입력하고 시작하기";
+      "분석·개선책 같은 더 자세하고 전문적인 정보와 내 대화 저장이 열려요. " +
+      "공통참여코드를 입력하면 Lv.1 개인참여코드를 발급하거나 기존 코드를 승급해 드려요.";
+    codeCardSubmit.textContent = "참여코드 입력하기";
   }
 }
-if (codeCardToggle) codeCardToggle.addEventListener("click", () => {
-  const visible = codeCardInput.type === "password";
-  codeCardInput.type = visible ? "text" : "password";
-  codeCardToggle.textContent = visible ? "숨기기" : "표시";
-  codeCardToggle.setAttribute("aria-pressed", String(visible));
-  codeCardInput.focus();
-});
 if (codeCardNoCodeToggle) codeCardNoCodeToggle.addEventListener("click", () => {
   const open = codeCardNoCode.classList.toggle("hidden") === false;
   codeCardNoCodeToggle.setAttribute("aria-expanded", String(open));
-  codeCardNoCodeToggle.textContent = open ? "코드 입력으로 돌아가기" : "코드가 없어요";
-  if (!open) codeCardInput.focus();
+  codeCardNoCodeToggle.textContent = open ? "안내 접기" : "코드가 없어요";
 });
 if (codeCardSkip) codeCardSkip.addEventListener("click", () => {
   pendingPersonalWelcome = false;
-  codeCardInput.value = "";
   markCodeCardSkipped(activeSession?.kind || "locked");
   updateCodeCard();
   if (!limitReached) questionEl.focus();
 });
-if (codeCardForm) codeCardForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const value = codeCardInput.value.trim();
-  // 기존 인증 창의 형식 검사와 같은 기준만 쓴다. 값 자체는 기록하지 않는다.
-  if (!/^[A-Za-z0-9-]{8,120}$/.test(value)) {
-    codeCardMessage.textContent = "개인참여코드 형식을 확인해 주세요.";
-    codeCardInput.focus();
-    return;
-  }
+if (codeCardSubmit) codeCardSubmit.addEventListener("click", () => {
   if (!document.getElementById("beaguParticipationOverlay")) {
     // 공통 인증 창을 불러오지 못한 기기에서는 레벨 안내의 입력 링크로 보낸다.
     codeCardMessage.textContent = "인증 창을 불러오지 못했어요. 아래 링크에서 입력해 주세요.";
@@ -2343,27 +2295,8 @@ if (codeCardForm) codeCardForm.addEventListener("submit", (event) => {
   }
   codeCardMessage.textContent = "";
   pendingPersonalWelcome = true;
-  // 기존 인증 흐름 재사용: personalOnly로 열고 그 폼으로 제출한다.
-  window.dispatchEvent(new CustomEvent("beagu:participation-open",
-    { detail: { personalOnly: true } }));
-  setTimeout(() => {
-    const authInput = document.getElementById("beaguParticipationCode");
-    const authForm = document.getElementById("beaguParticipationForm");
-    if (!authInput || !authForm || authForm.hidden) {
-      pendingPersonalWelcome = false;
-      codeCardMessage.textContent =
-        "인증 창에서 입력칸을 열지 못했어요. 아래 링크에서 입력해 주세요.";
-      codeCardFallback.classList.remove("hidden");
-      return;
-    }
-    authInput.value = value;
-    codeCardInput.value = "";
-    codeCardInput.type = "password";
-    codeCardToggle.textContent = "표시";
-    codeCardToggle.setAttribute("aria-pressed", "false");
-    if (typeof authForm.requestSubmit === "function") authForm.requestSubmit();
-    else authForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-  }, 0);
+  // 기존 참여코드 인증란 하나로 통일: 공통코드·개인코드를 모두 받는다.
+  window.dispatchEvent(new CustomEvent("beagu:participation-open"));
 });
 
 function setHistoryAccess(value) {
@@ -2594,7 +2527,7 @@ historyAuth.addEventListener("click", event => {
   if (!document.getElementById("beaguParticipationOverlay")) return;
   event.preventDefault();
   closeHistory();
-  window.dispatchEvent(new CustomEvent("beagu:participation-open", { detail: { personalOnly: true } }));
+  window.dispatchEvent(new CustomEvent("beagu:participation-open"));
 });
 historyClose.addEventListener("click", () => closeHistory());
 historyBackdrop.addEventListener("click", () => closeHistory());
@@ -2724,7 +2657,7 @@ async function submitQuestion(rawText) {
     if (status === 403 && data && data.error === "level_required") {
       // 서버가 아직 특정 AI 수준을 닫아 둔 경우: 채팅은 닫지 않고 안내만 한다.
       addMessage("bot", data.message ||
-        `이 AI 수준은 Lv.${data.required_level} 이상에서 열려요.`);
+        `이 정보는 Lv.${data.required_level} 이상에서 열려요.`);
       return;
     }
     if (data && data.status === "burst_limited") {

@@ -7518,6 +7518,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 334,
+      "version": "v2.01.47",
+      "name": "내 코드가 생기는 코트",
+      "scope": "내 코드가 생기는 코트 · 참여코드 입력란 하나로 공통참여코드와 개인참여코드를 모두 받습니다. 공통코드를 넣으면 비회원은 Lv.1 개인참여코드를 발급받고 Lv.0은 기존 코드로 Lv.1로 승급하며, 발급 창에서 코드를 복사할 수 있습니다. 상단 배지는 Lv.1 공통코드와 Lv.1 개인코드로 구분합니다. 볼리의 AI 답변 수준 선택을 없애고 우측 상단에 Lv.0·Lv.1·Lv.2 세 단계를 표시하며, 안 열린 레벨은 자물쇠를 눌러 참여코드 입력과 승급 안내를 엽니다. 서버가 늦으면 공통 입장 안내로 물러섭니다.",
+      "scope_type": "member-lv1-issue",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/lv1-issue-v20147-20261223",
+      "baseline_sha": "fb27eef93b4e07e760f1364a9bdddff8186902de",
+      "dependencies": [
+        "v2.01.46"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

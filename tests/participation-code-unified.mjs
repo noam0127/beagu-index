@@ -17,7 +17,7 @@ for(const page of pages){
 const ui=read('js/beagu-participation-auth-v2.js');
 assert.doesNotThrow(()=>new Script(ui),'Shared auth module parses');
 for(const phrase of ['참여코드 입력','로그인',
- '참여코드를 입력하세요','Lv.2 참여코드 받기',
+ '참여코드 입력','Lv.2 참여코드 받기',
  '✓ Lv.1 · 설문 참여 완료','♛ Lv.2 · 챌린지 달성']){
  assert.ok(ui.includes(phrase),'Shared copy: '+phrase);
 }
@@ -28,7 +28,7 @@ assert.ok(ui.includes('beagu:participation-authenticated'));
 assert.ok(ui.includes('beagu:participation-logged-out'));
 assert.ok(ui.includes("action,payload={},token=''"));
 assert.match(ui,/localStorage\.setItem\(level===0\?MEMBER_KEY:KEY,result\.token\)/);
-assert.match(ui,/const checked=await request\('verify',\{\},result\.token\)/);
+assert.match(ui,/let checked=await request\('verify',\{\},result\.token\)/);
 assert.match(ui,/localStorage\.removeItem\(KEY\)/);
 assert.doesNotMatch(ui,/Lv3 활성화|Lv3 승급|회원가입 유도/,'No Lv3 prompts or account registration UI');
 assert.doesNotMatch(ui,/beaguParticipationExpiry|인증 만료:/);

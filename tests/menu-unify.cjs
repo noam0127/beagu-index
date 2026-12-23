@@ -53,11 +53,16 @@ assert.match(card,/🔒 LV\.1/,'card LV.1 label');assert.match(card,/🔒 LV\.2/
 assert.doesNotMatch(card,/🔒 Lv\.[12]\+/,'no legacy plus lock label on card');
 const auth=read('js/beagu-participation-auth-v2.js');
 assert.match(auth,/\[data-beagu-lock-level\],\.d50-locked,\.tier-locked,\.compare-price-callout,\.report-reference-value/,'delegated lock handler');
-assert.match(auth,/<h2 id="beaguParticipationTitle">참여코드<\/h2>/,'participation field title unchanged');
-assert.match(auth,/placeholder="참여코드를 입력하세요"/,'participation field placeholder unchanged');
-assert.doesNotMatch(auth,/issue_lv1|showLevel1Issued/,'no Lv.1 issue path in this candidate');
+assert.match(auth,/<h2 id="beaguParticipationTitle">참여코드 입력<\/h2>/,'unified participation field title');
+assert.match(auth,/placeholder="참여코드 입력"/,'unified participation field placeholder');
+assert.match(auth,/Lv\.'\+level\+' 공통코드/,'shared badge shows common code');
+assert.match(auth,/Lv\.'\+verifiedAccount\+' 개인코드/,'personal badge shows personal code');
+assert.match(auth,/issue_lv1/,'Lv.1 issue path present');
+assert.match(auth,/showLevel1Issued/,'Lv.1 issue window present');
 assert.match(read('school-report.html'),/data-beagu-lock-level/,'report lock surfaces tagged');
 assert.match(read('js/statistics-compare.js'),/beagu:participation-open',\{detail:\{targetLevel:2\}\}/,'compare AI lock opens dialog');
 assert.match(read('js/mbti-evidence-page-v12801.mjs'),/🔒 LV\.2/,'mbti stat lock uses LV.X label');
 assert.doesNotMatch(read('js/mbti-evidence-page-v12801.mjs'),/🔒 Lv\.2/,'no legacy Lv.X lock label on mbti page');
 console.log('PASS: unified menu composition, Bolly header and lock-to-dialog surfaces');
+const qa=read('school-qa.html');const idx=read('index.html');
+for(const page of [qa,idx]){assert.doesNotMatch(page,/id="ai-level-button"/,'AI answer level picker removed');assert.match(page,/id="level-steps"/,'top-right level steps');assert.match(page,/레벨별 정보 열람 범위/,'level scope panel');assert.match(page,/openParticipationForLevel/,'locked level opens participation');}

@@ -46,7 +46,7 @@
     if(data.shortCode!==undefined)data={...data,code:data.shortCode};
     clear();existingMember=data.existing===true;panel.hidden=false;
     if(data.available===true){
-      if(data.level!==0||!/^(?:M0-[A-F0-9]{32}|[A-HJ-NP-Z2-9]{10})$/.test(data.code||'')||!/^[-a-f0-9]{36}$/.test(data.memberId||''))throw Error('INVALID_CARD');
+      if(![0,1].includes(data.level)||!/^(?:M0-[A-F0-9]{32}|[A-HJ-NP-Z2-9]{10})$/.test(data.code||'')||!/^[-a-f0-9]{36}$/.test(data.memberId||''))throw Error('INVALID_CARD');
       if(data.loginCompatible&&!get(levelKey)&&!get(memberKey)&&get(key)){
         try{localStorage.setItem(memberKey,get(key));window.dispatchEvent(new Event('beagu:level-state-change'));}catch{}
       }
@@ -55,7 +55,9 @@
     byId('memberGuestNotice').hidden=!!state||existingMember;create.hidden=!!state||existingMember;paintCurrentLevel();
     statusReady=true;syncEnrollment();
     create.disabled=busy||!config?.creationReady||!navigator.locks;
-    feedback.textContent=state?'Lv.0 회원증을 확인했습니다. 참여코드를 복사하거나 회원증을 저장해 주세요. 열람 권한은 비회원과 같습니다.':existingMember?'':config?.creationReady?'':'참여코드 생성 기능을 준비하고 있습니다.';
+    feedback.textContent=state?(state.level===1?'Lv.1 회원증을 확인했습니다. 참여코드를 복사하거나 회원증을 저장해 주세요.':'Lv.0 회원증을 확인했습니다. 참여코드를 복사하거나 회원증을 저장해 주세요. 열람 권한은 비회원과 같습니다.'):existingMember?'':config?.creationReady?'':'참여코드 생성 기능을 준비하고 있습니다.';
+    const tag=card.querySelector('.challenge-identity-tag');if(tag&&state)tag.textContent='Lv.'+state.level+' 회원';
+    if(state)card.setAttribute('aria-label','나의 Lv.'+state.level+' 회원증');
   }
   async function refresh(){
     if(busy)return;const mine=++generation;clear();existingMember=false;hidePanel();create.disabled=true;
@@ -110,7 +112,7 @@
   byId('saveLv0MemberCard').addEventListener('click',async event=>{
     const current=state;if(!valid(current))return;event.currentTarget.disabled=true;
     try{
-      const blob=await window.BeaguMemberCardImage({level:0,code:current.code,medals:[]});if(!valid(current))return;
+      const blob=await window.BeaguMemberCardImage({level:current.level,code:current.code,medals:[]});if(!valid(current))return;
       const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='배구지수-회원증.png';
       document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
       feedback.textContent='회원증 PNG 다운로드를 요청했습니다.';
