@@ -209,4 +209,97 @@
   border-radius: 16px;
   background: #f1f6ff;
   border: 1px solid #cddcf8;
+  animation: bssPopIn 220ms ease;
+}
+
+@keyframes bssPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.bss-reward-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #2c52b8;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.bss-time-input,
+.bss-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid #cbd7ec;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 16px;
+  font-family: inherit;
+  background: #ffffff;
+  color: #162642;
+}
+
+.bss-textarea {
+  min-height: 112px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.bss-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.bss-grid-row {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f7f9fd;
+  border: 1px solid #e1e8f5;
+}
+
+.bss-grid-row-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1c2c4a;
+}
+
+.bss-grid-cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bss-grid-col-btn {
+  border: 1.5px solid #cbd7ec;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #243659;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bss-grid-col-btn[aria-pressed="true"] {
+  background: #2c52b8;
+  border-color: #2c52b8;
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bss-done-box {
+    animation: none;
+  }
 }
