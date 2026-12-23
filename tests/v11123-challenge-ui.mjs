@@ -23,7 +23,7 @@ assert.ok(capture.includes('boundIdentity=data.lv2Access===true'));
 assert.ok(capture.includes('personalVerified=data.personalCode===true'));
 assert.ok(capture.includes("return personalVerified?personalCode||'':''"));
 assert.doesNotMatch(capture,/sessionStorage\.getItem\('beagu-login-code-mask-v1'/,'login input cannot establish ownership or reveal a shared password');
-assert.ok(header.includes("mask:value.slice(0,2)+'*'.repeat(value.length-2)"));
+assert.ok(header.includes("mask:maskSource.slice(0,2)+'*'.repeat(maskSource.length-2)"));
 const certificate=html.slice(html.indexOf('id="certificate"'),html.indexOf('class="together-save"'));
 assert.ok(!certificate.includes('challengeLoginCode'));
 assert.ok(!certificate.includes('identityCode'));

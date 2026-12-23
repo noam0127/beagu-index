@@ -10,7 +10,7 @@
 (function(root){
 'use strict';
 const directory=Object.freeze({
- generated_at:'2026-11-22T23:46:31.240Z',count:6369,
+ generated_at:'2026-12-22T23:30:15.373Z',count:6369,
  sha256:'fe29b8f77688079f7324fcf05d767719e1fa559e9c0c6d8d62bdd673d01bd49a'
 });
 // Both pinned public.schools v2 snapshots contain the same 6,369 directory rows.

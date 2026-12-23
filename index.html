@@ -68,11 +68,11 @@
     answer_text_source는 화면에 표시하지 않는다. textContent만 사용한다.
   - 서버에서 확인한 개인참여코드와 단독 인증 관리자만 대화를 저장하고 조회한다.
     공통비밀번호로는 현재 창에서만 대화를 이어 간다.
-  - 개인참여코드 입력 카드(첫 화면): 개인참여코드로 들어오지 않은 사람에게만
-    시작 화면에 입력 카드를 띄운다(공통참여코드는 전환 안내). 제출하면 기존
-    공통 인증 창(beagu-participation-auth-v2.js, personalOnly)을 열어 그
-    입력칸·폼으로 넘길 뿐, 새 인증·세션 저장을 만들지 않는다. 코드 값은
-    카드·인증 창 입력칸에서 제출 직후 지우며 어디에도 기록하지 않는다.
+  - 참여코드 안내 카드(첫 화면): 개인참여코드로 들어오지 않은 사람에게만
+    시작 화면에 안내 카드를 띄운다(공통참여코드는 전환 안내). 별도 입력란
+    없이 기존 참여코드 인증 창(beagu-participation-auth-v2.js)을 열어
+    공통코드·개인코드를 모두 받는다. 코드 값은 제출 직후 지우며 어디에도
+    기록하지 않는다.
     건너뛰면 같은 신분으로는 이 브라우저 세션에서 다시 띄우지 않는다.
 -->
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
@@ -139,8 +139,10 @@
   .topbar-inner {
     pointer-events: auto;
     max-width: 760px; margin: 0 auto;
-    display: flex; align-items: center; gap: 8px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
   }
+  .topbar-inner > #history-toggle { justify-self: start; }
+  .topbar-inner > #privacy-toggle { justify-self: end; }
   .glass-icon, .glass-pill, .title-pill {
     background: rgba(255, 255, 255, .74);
     border: 1px solid rgba(15, 23, 42, .08);
@@ -886,18 +888,23 @@
   }
 </style>
 <style>
-  /* 볼리 첫 화면 좌측 세로 메뉴 (Muse형) */
-  .bolly-side{position:fixed;inset:0 auto 0 0;width:232px;z-index:60;background:rgba(247,248,250,.96);border-right:1px solid rgba(15,23,42,.09);padding:18px 14px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
-  .bolly-side .brand{font-weight:850;font-size:17px;color:#111827;text-decoration:none;padding:6px 10px 14px}
+  /* 볼리 좌측 메뉴: 둘러보기(pocket-court) 디자인으로 통일 — 선 아이콘·그룹 제목·평면 목록 */
+  .bolly-side{position:fixed;inset:0 auto 0 0;width:232px;z-index:60;background:#f7f8f9;border-right:1px solid rgba(15,23,42,.09);padding:18px 12px;display:flex;flex-direction:column;gap:18px;overflow-y:auto;font-family:system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
+  .bolly-side .brand{font-weight:850;font-size:17px;color:#111827;text-decoration:none;padding:6px 12px 2px}
   .bolly-side .brand small{display:block;font-size:11px;font-weight:700;color:#6b7280;margin-top:2px}
-  .bolly-side a.item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;color:#1f2937;text-decoration:none;font-size:14.5px;font-weight:650}
-  .bolly-side a.item:hover{background:rgba(37,99,235,.08)}
-  .bolly-side a.item[aria-current="page"]{background:rgba(37,99,235,.13);color:#1d4ed8}
-  .bolly-side h3{font-size:11px;color:#9ca3af;margin:16px 10px 6px;letter-spacing:.04em}
+  .bolly-side section{display:grid;gap:3px;padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+  .bolly-side h3{font-size:14px;font-weight:700;color:#274568;margin:0 12px 3px}
+  .bolly-side a.item{display:flex;align-items:center;gap:13px;min-height:46px;box-sizing:border-box;padding:9px 13px;border-radius:24px;color:#222b36;text-decoration:none;font-size:16px;font-weight:560;line-height:1.3}
+  .bolly-side a.item svg{width:23px;height:23px;flex:0 0 23px}
+  .bolly-side a.item:hover{background:#eef2f7}
+  .bolly-side a.item[aria-current="page"]{background:#e4e9f0;color:#204b83;font-weight:750}
+  .bolly-side .beagu-subscription-section p{font-size:14px;font-weight:500;color:#284b73;margin:0 12px;line-height:1.55}
+  .bolly-side .bolly-sub-guide{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:700;color:#174ca1}
+  .bolly-side .bolly-sub-open{min-height:44px;margin:0 12px;border:1px solid #c9d8f1;border-radius:12px;background:#f4f8ff;color:#28599f;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
   .bolly-menu-toggle{display:none}
   @media (min-width:769px){body{padding-left:232px}}
   @media (max-width:768px){
-    .bolly-side{transform:translateX(-105%);transition:transform .22s ease;width:min(280px,84vw);box-shadow:0 18px 50px rgba(15,23,42,.22)}
+    .bolly-side{transform:translateX(-105%);transition:transform .22s ease;width:min(320px,82vw);box-shadow:10px 0 36px rgba(24,40,59,.13)}
     .bolly-side.open{transform:none}
     .bolly-menu-toggle{display:inline-flex;position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:61;align-items:center;gap:6px;border:1px solid rgba(15,23,42,.12);background:rgba(255,255,255,.92);border-radius:999px;padding:8px 13px;font:inherit;font-size:13.5px;font-weight:750;color:#111827;cursor:pointer}
   }
@@ -906,8 +913,13 @@
 </head>
 <body>
 <button type="button" class="bolly-menu-toggle" id="bollyMenuToggle" aria-expanded="false" aria-controls="bollySideMenu">☰ 메뉴</button>
-<nav class="bolly-side" id="bollySideMenu" aria-label="주요 메뉴"><a class="brand" href="index.html">배구지수<small>BAEGUINDEX · 볼리</small></a><a class="item" href="index.html" aria-current="page">💬 볼리</a><a class="item" href="home.html">🧭 둘러보기</a><a class="item" href="recent-schools.html">🕘 나의 기록</a><a class="item" href="challenge.html">☑ 챌린지</a><a class="item" href="statistics.html">비교</a><a class="item" href="survey.html">참여통계</a><a class="item" href="honor-hall.html">명예의 전당</a><a class="item" href="school-mbti.html">학교 MBTI</a><a class="item" href="games.html">플레이</a><a class="item" href="culture-reports.html">리포트</a><a class="item" href="guide.html">안내</a></nav>
-<script>(function(){var t=document.getElementById("bollyMenuToggle"),m=document.getElementById("bollySideMenu");if(!t||!m)return;t.addEventListener("click",function(){var o=m.classList.toggle("open");t.setAttribute("aria-expanded",String(o));});document.addEventListener("click",function(e){if(m.classList.contains("open")&&!m.contains(e.target)&&e.target!==t){m.classList.remove("open");t.setAttribute("aria-expanded","false");}});document.addEventListener("keydown",function(e){if(e.key==="Escape"){m.classList.remove("open");t.setAttribute("aria-expanded","false");}});})();</script>
+<nav class="bolly-side" id="bollySideMenu" aria-label="주요 메뉴"><a class="brand" href="index.html">배구지수<small>BAEGUINDEX · 볼리</small></a><section><a class="item" href="index.html" data-menu-route="chat" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg>볼리</a><a class="item" href="home.html" data-menu-route="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/></svg>둘러보기</a></section><section><h3>나의 페이지</h3><a class="item" href="recent-schools.html" data-menu-route="recent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5M12 7v5l4 2"/></svg>나의 기록</a><a class="item" href="challenge.html" data-menu-route="challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg>챌린지</a></section><section class="beagu-subscription-section"><h3>구독</h3><div id="bollySubscription"><p>구독은 Lv.1 이상 개인참여코드로 로그인한 회원만 이용할 수 있어요. 공통참여코드나 Lv.0 코드로는 구독할 수 없으니, 개인참여코드로 다시 로그인해 주세요.</p><a class="bolly-sub-guide" href="levels.html">레벨 안내 보기</a></div></section><section><a class="item" href="statistics.html" data-menu-route="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7v16H3zM14 4h7v16h-7z"/></svg>비교</a><a class="item" href="survey.html" data-menu-route="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17V9m6 8V3m6 14v-6"/></svg>참여통계</a><a class="item" href="honor-hall.html" data-menu-route="honor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4"/></svg>명예의 전당</a><a class="item" href="school-mbti.html" data-menu-route="mbti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>학교 MBTI</a><a class="item" href="games.html" data-menu-route="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12a4 4 0 0 1 4 4v6a3 3 0 0 1-5 2l-3-2h-4l-3 2a3 3 0 0 1-5-2v-6a4 4 0 0 1 4-4zM8 9v6m-3-3h6m5-1h.01m3 3h.01"/></svg>플레이</a><a class="item" href="culture-reports.html" data-menu-route="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg>리포트</a><a class="item" href="guide.html" data-menu-route="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v6M12 7h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/></svg>안내</a></section></nav>
+<script>(function(){var t=document.getElementById("bollyMenuToggle"),m=document.getElementById("bollySideMenu");if(!t||!m)return;function set(o){m.classList.toggle("open",o);t.setAttribute("aria-expanded",String(o));}t.addEventListener("click",function(){set(!m.classList.contains("open"));});document.addEventListener("click",function(e){if(m.classList.contains("open")&&!m.contains(e.target)&&e.target!==t)set(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false);});
+/* 구독: 둘러보기 메뉴와 같은 지연 로딩 — 로그인한 기기에서만 명시 요청 시 불러온다. */
+var sub=document.getElementById("bollySubscription"),signedIn=false;
+try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1")||"");}catch(_){}
+if(sub&&signedIn){var open=document.createElement("button");open.type="button";open.className="bolly-sub-open";open.textContent="내 구독 보기";sub.replaceChildren(open);open.addEventListener("click",function(){if(window.BeaguSchoolSubscription){window.BeaguSchoolSubscription.mount(sub);return;}open.disabled=true;var s=document.createElement("script");s.src="js/beagu-school-subscription-v1.js?v=20261216-subscription-signal-r1";s.onload=function(){window.BeaguSchoolSubscription.mount(sub);};s.onerror=function(){open.disabled=false;open.textContent="다시 불러오기";};document.head.append(s);});}
+})();</script>
 
 
 <main class="app">
@@ -947,10 +959,9 @@
 </g>
 </defs></svg>
 
-  <!-- 볼리 헤더: ← 홈 · 대화 내역 · 가운데 볼리 마스코트/이름 알약 · 안내 시트 -->
+  <!-- 볼리 헤더: 좌측 자물쇠(대화 내역) · 가운데 볼리 마스코트/이름 알약 · 안내 시트 -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="glass-icon" href="/" aria-label="배구지수 홈으로 돌아가기" title="홈으로">←</a>
       <button type="button" class="glass-icon" id="history-toggle" data-locked="true"
         aria-label="대화 내역 잠김 · 개인참여코드 인증 안내" title="대화 내역 잠김" aria-haspopup="dialog"
         aria-controls="history-panel" aria-expanded="false">
@@ -1039,27 +1050,19 @@
             <button type="button" data-kind="joke" data-question="볼리야, 농담해줘"><span class="chip-kind">농담</span>볼리야, 농담해줘</button>
           </div>
 
-          <!-- 개인참여코드 입력 카드: 미입력·공통참여코드일 때만 updateCodeCard가 연다.
-               제출은 기존 공통 인증 창(personalOnly)으로 넘기며, 코드 값은 저장하지 않는다. -->
+          <!-- 참여코드 안내 카드: 미입력·공통참여코드일 때만 updateCodeCard가 연다.
+               별도 입력란 없이 기존 참여코드 인증란을 열어 공통·개인코드를 모두 받는다. -->
           <section class="code-card hidden" id="code-card" aria-labelledby="code-card-title">
             <span class="code-card-eyebrow">개인회원으로 시작하기</span>
-            <h2 id="code-card-title">개인참여코드를 입력해 주세요</h2>
+            <h2 id="code-card-title">참여코드를 입력해 주세요</h2>
             <p class="code-card-copy" id="code-card-copy"></p>
-            <form class="code-card-form" id="code-card-form" autocomplete="off">
-              <label class="sr-only" for="code-card-input">개인참여코드</label>
-              <div class="code-card-field">
-                <input id="code-card-input" type="password" minlength="8" maxlength="120"
-                  placeholder="개인참여코드를 붙여넣어 주세요" autocomplete="off"
-                  autocapitalize="off" spellcheck="false">
-                <button type="button" class="code-card-toggle" id="code-card-toggle"
-                  aria-pressed="false">표시</button>
-              </div>
-              <button type="submit" class="code-card-submit" id="code-card-submit">입력하고 시작하기</button>
-            </form>
+            <div class="code-card-form">
+              <button type="button" class="code-card-submit" id="code-card-submit">참여코드 입력하기</button>
+            </div>
             <p class="code-card-message" id="code-card-message" role="status" aria-live="polite"></p>
             <div class="code-card-nocode hidden" id="code-card-nocode">
               <p>코드가 없거나 기억나지 않으면, 챌린지나 나의 기록의 회원증에서
-                개인참여코드를 복사해 와 여기에 붙여넣어 주세요.
+                개인참여코드를 복사해 와 참여코드 인증란에 붙여넣어 주세요.
                 아직 코드가 없으면 설문에 참여해 받을 수 있어요.</p>
               <div class="code-card-nocode-links">
                 <a href="challenge.html#challengeIdentityPanel" target="_blank" rel="noopener noreferrer">챌린지 회원증에서 복사하기 →</a>
@@ -1179,7 +1182,7 @@
 
 <!-- 사이트 전체에서 사용하는 인증 창을 그대로 쓴다. 참여코드는 Q&A로 보내지 않는다. -->
 <span id="beaguLevelState" data-level="checking" hidden></span>
-<script defer src="js/beagu-participation-auth-v2.js?v=qa-personal-20261222"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=20261223-lv1-issue-r2"></script>
 <!-- 기존 사이트 로그인(Supabase Auth) 세션과 공개 키 설정. admin-updates.html과 같은 로더. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
@@ -1330,9 +1333,6 @@ const noticeBar = document.getElementById("notice-bar");
 const codeCard = document.getElementById("code-card");
 const codeCardTitle = document.getElementById("code-card-title");
 const codeCardCopy = document.getElementById("code-card-copy");
-const codeCardForm = document.getElementById("code-card-form");
-const codeCardInput = document.getElementById("code-card-input");
-const codeCardToggle = document.getElementById("code-card-toggle");
 const codeCardSubmit = document.getElementById("code-card-submit");
 const codeCardMessage = document.getElementById("code-card-message");
 const codeCardNoCode = document.getElementById("code-card-nocode");
@@ -2238,13 +2238,14 @@ function historyRequest(action, extra, session) {
   return callQa({ action, ...extra, history_client: "separate-sessions-v1" }, session, true);
 }
 
-/* 개인참여코드 입력 카드 — 첫 화면 진입 유도(가입 유도)이지 강제 관문이 아니다.
+/* 참여코드 안내 카드 — 첫 화면 진입 유도(가입 유도)이지 강제 관문이 아니다.
  * - 이미 개인참여코드(personal)·관리자(admin)면 띄우지 않는다.
  * - 공통참여코드(shared)는 개인참여코드 전환 안내로, 그 밖(locked: 비회원·Lv.0)은
  *   입력 안내로 보여 준다. 신분 판정은 서버가 확인한 session.kind만 쓴다.
  * - 건너뛰면 같은 신분으로는 브라우저 세션 1회만 숨긴다(신분이 바뀌면 한 번 더).
  *   저장하는 것은 신분 이름뿐이며 코드 값은 어디에도 저장·기록하지 않는다.
- * - 제출은 기존 공통 인증 창을 personalOnly로 열어 그 입력칸·폼에 넘긴다.
+ * - 별도 입력란 없이 기존 참여코드 인증란을 연다. 공통코드·개인코드를 모두
+ *   받고, 공통코드를 넣으면 Lv.1 개인참여코드 발급/승급으로 이어진다.
  *   로그인·세션 저장·인증 이벤트는 기존 흐름(beagu-participation-auth-v2.js)이
  *   그대로 맡고, 인증되면 기존 restartSession이 개인화 상태로 다시 연다. */
 const CODE_CARD_SKIPPED_KEY = "beagu-qa-code-card-skipped-v1";
@@ -2287,45 +2288,29 @@ function updateCodeCard() {
     codeCardCopy.textContent =
       "지금은 공통참여코드로 들어오셨어요. 공통참여코드로는 대화가 저장되지 않고 " +
       "학교별 분석·개선책 같은 자세한 정보가 제한돼요. 개인회원 Lv.1이면 그 정보와 " +
-      "내 대화 저장이 열려요.";
-    codeCardSubmit.textContent = "개인참여코드로 바꾸기";
+      "내 대화 저장이 열려요. 인증란에 공통참여코드를 다시 입력하면 Lv.1 개인참여코드를 발급해 드려요.";
+    codeCardSubmit.textContent = "참여코드 입력하기";
   } else {
-    codeCardTitle.textContent = "개인참여코드를 입력해 주세요";
+    codeCardTitle.textContent = "참여코드를 입력해 주세요";
     codeCardCopy.textContent =
       "비회원·Lv.0으로는 공개 정보까지만 볼 수 있어요. 개인회원 Lv.1이면 학교별 " +
-      "분석·개선책 같은 더 자세하고 전문적인 정보와 내 대화 저장이 열려요.";
-    codeCardSubmit.textContent = "입력하고 시작하기";
+      "분석·개선책 같은 더 자세하고 전문적인 정보와 내 대화 저장이 열려요. " +
+      "공통참여코드를 입력하면 Lv.1 개인참여코드를 발급하거나 기존 코드를 승급해 드려요.";
+    codeCardSubmit.textContent = "참여코드 입력하기";
   }
 }
-if (codeCardToggle) codeCardToggle.addEventListener("click", () => {
-  const visible = codeCardInput.type === "password";
-  codeCardInput.type = visible ? "text" : "password";
-  codeCardToggle.textContent = visible ? "숨기기" : "표시";
-  codeCardToggle.setAttribute("aria-pressed", String(visible));
-  codeCardInput.focus();
-});
 if (codeCardNoCodeToggle) codeCardNoCodeToggle.addEventListener("click", () => {
   const open = codeCardNoCode.classList.toggle("hidden") === false;
   codeCardNoCodeToggle.setAttribute("aria-expanded", String(open));
-  codeCardNoCodeToggle.textContent = open ? "코드 입력으로 돌아가기" : "코드가 없어요";
-  if (!open) codeCardInput.focus();
+  codeCardNoCodeToggle.textContent = open ? "안내 접기" : "코드가 없어요";
 });
 if (codeCardSkip) codeCardSkip.addEventListener("click", () => {
   pendingPersonalWelcome = false;
-  codeCardInput.value = "";
   markCodeCardSkipped(activeSession?.kind || "locked");
   updateCodeCard();
   if (!limitReached) questionEl.focus();
 });
-if (codeCardForm) codeCardForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const value = codeCardInput.value.trim();
-  // 기존 인증 창의 형식 검사와 같은 기준만 쓴다. 값 자체는 기록하지 않는다.
-  if (!/^[A-Za-z0-9-]{8,120}$/.test(value)) {
-    codeCardMessage.textContent = "개인참여코드 형식을 확인해 주세요.";
-    codeCardInput.focus();
-    return;
-  }
+if (codeCardSubmit) codeCardSubmit.addEventListener("click", () => {
   if (!document.getElementById("beaguParticipationOverlay")) {
     // 공통 인증 창을 불러오지 못한 기기에서는 레벨 안내의 입력 링크로 보낸다.
     codeCardMessage.textContent = "인증 창을 불러오지 못했어요. 아래 링크에서 입력해 주세요.";
@@ -2334,27 +2319,8 @@ if (codeCardForm) codeCardForm.addEventListener("submit", (event) => {
   }
   codeCardMessage.textContent = "";
   pendingPersonalWelcome = true;
-  // 기존 인증 흐름 재사용: personalOnly로 열고 그 폼으로 제출한다.
-  window.dispatchEvent(new CustomEvent("beagu:participation-open",
-    { detail: { personalOnly: true } }));
-  setTimeout(() => {
-    const authInput = document.getElementById("beaguParticipationCode");
-    const authForm = document.getElementById("beaguParticipationForm");
-    if (!authInput || !authForm || authForm.hidden) {
-      pendingPersonalWelcome = false;
-      codeCardMessage.textContent =
-        "인증 창에서 입력칸을 열지 못했어요. 아래 링크에서 입력해 주세요.";
-      codeCardFallback.classList.remove("hidden");
-      return;
-    }
-    authInput.value = value;
-    codeCardInput.value = "";
-    codeCardInput.type = "password";
-    codeCardToggle.textContent = "표시";
-    codeCardToggle.setAttribute("aria-pressed", "false");
-    if (typeof authForm.requestSubmit === "function") authForm.requestSubmit();
-    else authForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-  }, 0);
+  // 기존 참여코드 인증란 하나로 통일: 공통코드·개인코드를 모두 받는다.
+  window.dispatchEvent(new CustomEvent("beagu:participation-open"));
 });
 
 function setHistoryAccess(value) {
@@ -2585,7 +2551,7 @@ historyAuth.addEventListener("click", event => {
   if (!document.getElementById("beaguParticipationOverlay")) return;
   event.preventDefault();
   closeHistory();
-  window.dispatchEvent(new CustomEvent("beagu:participation-open", { detail: { personalOnly: true } }));
+  window.dispatchEvent(new CustomEvent("beagu:participation-open"));
 });
 historyClose.addEventListener("click", () => closeHistory());
 historyBackdrop.addEventListener("click", () => closeHistory());

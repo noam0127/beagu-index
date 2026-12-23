@@ -123,7 +123,7 @@ for(const level of [0,1,2]){
   assert.equal(open.tagName,'a');
   assert.equal(open.href,'school-report.html?school_id=7832070');
   assert.equal(detail,null);
-  assert.equal(cells[3].children[1].textContent,'🔒 Lv.1+ 승인 시');
+  assert.equal(cells[3].children[1].textContent,'🔒 LV.1');
  }else{
   assert.equal(open.tagName,'button');
   assert.equal(open.attributes['aria-expanded'],'false');

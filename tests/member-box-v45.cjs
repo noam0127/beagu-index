@@ -18,7 +18,7 @@ assert.match(js, /beagu:level-state-updated/);
 // Error with a local credential hides the box; without one the guest flow shows.
 assert.match(js, /feedback\.textContent=message\(error\.message\);if\(hasLocalCredential\(\)\)\{hidePanel\(\);\}/);
 // Creation result stays Lv.0 with guest-equivalent access.
-assert.match(js, /data\.level!==0/);
+assert.match(js, /!\[0,1\]\.includes\(data\.level\)/); // Lv.0 card, or Lv.1 after common-code promotion
 assert.match(js, /Lv\.0 회원증을 확인했습니다/);
 assert.match(js, /열람 권한은 비회원과 같습니다/);
 console.log('PASS member-box-v45: hidden until status, Lv.N for members, error+credential hides, Lv.0 result');

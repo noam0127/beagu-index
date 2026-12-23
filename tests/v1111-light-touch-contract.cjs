@@ -106,7 +106,7 @@ assert.equal(require("./helpers/release-contract.cjs").stripHonorGame(read("teac
 if(require('./helpers/release-contract.cjs').compare(JSON.parse(read('release-info.json')).version,'v1.31.03')>=0){
  const card=read('js/school-search-card-v1.js'),report=read('school-report.html'),css=read('styles/school-search-card-v1.css');
  const context=card.slice(card.indexOf('function addSchoolContext('),card.indexOf('// Canonical card tree.'));
- assert.match(context,/if\(level!==2\)\{/);assert.equal((context.match(/🔒 Lv\.2\+/g)||[]).length,2);
+ assert.match(context,/if\(level!==2\)\{/);assert.equal((context.match(/🔒 LV\.2/g)||[]).length,2);
  assert.match(context,/0904 참여율/);assert.doesNotMatch(context,/산출 자료 미확인|연구학교 · 미조사|격오지·도서벽지 · 미확인/);
  assert.match(context,/for\(const row of \[participation,promotion\]\)row\.append\(el\('strong','glory-fact-value glory-context-value','확인 중'\)\)/);
  assert.doesNotMatch(context,/promotion\.hidden=true|participation\.hidden=true|section\.hidden=true/);

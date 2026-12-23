@@ -82,7 +82,7 @@ async function verifyHome(page,width,check){
   await drawer.waitFor();await settle(page);
   assert.deepEqual(await surface(),before);
   assert.equal(await page.locator('#beaguHomeSidebarToggle:visible,#beagu-primary-nav:visible').count(),0);
-  assert.equal(await drawer.locator('nav a svg:visible').count(),9);
+  assert.equal(await drawer.locator('nav a svg:visible').count(),11);
   assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['나의 페이지','구독']);
  };
  await open();await check('drawer');

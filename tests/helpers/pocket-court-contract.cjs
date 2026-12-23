@@ -1,20 +1,20 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../..',p),'utf8');
-const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261222-bolly-r2-first-13d4daf484"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261217-p0quick-r1">';
-const ROUTES=['index.html','home.html','recent-schools.html','challenge.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html'];
-const LABELS=['볼리','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이'];
+const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261223-menu-unify-r1"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">';
+const ROUTES=['index.html','home.html','recent-schools.html','challenge.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html'];
+const LABELS=['볼리','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
 // Undo only the reviewed navigation cache revision before historical HTML checks.
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
- const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261222-bolly-r2-first-b7bd022f02"';
+ const asset='js/beagu-communication-court-v11406.js',current=asset+'?v=20261223-menu-unify-r1"';
  if(!html.includes(current))return html;
  assert.equal(html.split(asset+'?').length,2,'one reviewed communication loader');
  assert.equal(html.split(current).length,2,'one exact desktop menu cache revision');
  const style='styles/beagu-harmonious-court-v11500.css';
  assert.equal(html.split(style+'?').length,2,'one shared navigation stylesheet');
- assert.equal(html.split(style+'?v=20261216-together-r5-badge-6ce04e1e65"').length,2,'one exact desktop menu style revision');
- html=html.replace(style+'?v=20261216-together-r5-badge-6ce04e1e65"',style+'?v=13115-light"');
+ assert.equal(html.split(style+'?v=20261223-menu-unify-r1"').length,2,'one exact desktop menu style revision');
+ html=html.replace(style+'?v=20261223-menu-unify-r1"',style+'?v=13115-light"');
  const prior=html.includes('id="beaguUnifiedDiscovery"')?'20261210-compact-feed1':'13115-light';
  return html.replace(current,asset+'?v='+prior+'"');
 }
@@ -35,8 +35,8 @@ function stripPocketAssets(html){
  assert.doesNotMatch(js,/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|localStorage|sessionStorage|sendBeacon|innerHTML|outerHTML|postMessage|supabase|eval)\b|document\.cookie|\bimport\s*\(/i,'presentation-only script has no data transport, storage or HTML injection');
  assert.match(js,/window\.self!==window\.top/);
  assert.match(js,/matchMedia\('\(max-width: 768px\)'\)/);
- assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES);
-assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge)','([^']+)','([^']+)'/g)].map(x=>x[2]),LABELS);
+ assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES);
+assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[2]),LABELS);
  return html.replace('\n'+SCRIPT,'').replace(STYLE+'\n','');
 }
 async function checkPocketMenu(page,width,{resize=false,active}={}){

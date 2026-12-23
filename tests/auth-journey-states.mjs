@@ -21,7 +21,7 @@ for(const path of ['js/beagu-level-state-v1.js','js/beagu-participation-auth-v2.
  assert.doesNotThrow(()=>new Script(read(path),{filename:path}));
 for(const s of [
  '참여코드 입력',
- '참여코드를 입력하세요','로그인',
+ '참여코드 입력','로그인',
  '✓ Lv.1 · 설문 참여 완료','♛ Lv.2 · 챌린지 달성',
  'Lv.1 참여코드 받기','Lv.2 참여코드 받기'
 ])assert.ok(unified.includes(s),'Shared UI copy: '+s);

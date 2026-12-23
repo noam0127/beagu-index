@@ -1,10 +1,10 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),{Pool}=require('pg');
-const {initialize,migration,adapter,hash}=require('./member-stage2-db.cjs');
+const {initialize,migration,lv1Migration,adapter,hash}=require('./member-stage2-db.cjs');
 async function startPreview(connectionString,{port=0,initializeDatabase=true}={}){
  const target=new URL(connectionString);if(!['127.0.0.1','localhost'].includes(target.hostname)||target.pathname!=='/beagu_member_login_browser_fixture')throw Error('disposable localhost fixture only');
  const pool=new Pool({connectionString,max:12});
- if(initializeDatabase){await initialize(pool);await pool.query(fs.readFileSync(migration,'utf8'));
+ if(initializeDatabase){await initialize(pool);await pool.query(fs.readFileSync(migration,'utf8'));await pool.query(fs.readFileSync(lv1Migration,'utf8'));
   await pool.query("insert into beagu_private.members_v1(member_id,participation_code,credential_hash) values('44444444-4444-4444-8444-444444444444','M0-'||repeat('E',32),$1)",[hash('lv3-fixture-capability')]);
   await pool.query("insert into beagu_private.member_short_codes_v2(member_id,participation_code,code_hash,account_level) values('44444444-4444-4444-8444-444444444444','ZZZZZZZZZ3',$1,3)",[hash('ZZZZZZZZZ3')]);
  }

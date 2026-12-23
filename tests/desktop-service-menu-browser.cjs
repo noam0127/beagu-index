@@ -7,10 +7,10 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const origin='https://service-menu.invalid';
 const {routes:paths,labels}=require('./helpers/desktop-menu-contract.cjs');
-// school-qa.html has its own Pickle-style chat topbar (no site header), so the
-// shared site-menu cycle covers the remaining service pages while every menu
-// on those pages still lists all routes including school-qa.html.
-const menuPages=paths.filter(p=>p!=='school-qa.html'),homeRoute='index.html';
+// index.html (Bolly) and school-qa.html have their own chat side menu (no
+// site header), so the shared site-menu cycle covers the remaining service
+// pages while every menu on those pages still lists all routes.
+const menuPages=paths.filter(p=>p!=='index.html'&&p!=='school-qa.html'),homeRoute='home.html';
 const pages=[...menuPages,'search.html?q=인천부현','school-report.html?school_id=7331195','search.html?from=unified#region-detail=national'];
 const widths=[1920,1440,1280,1024,769,768,390];
 const school={school_id:'7331195',school_name:'인천부현초등학교',sido:'인천',sido_standard:'인천',support_office:'인천광역시북부교육지원청',establishment:'공립',status:'운영'};

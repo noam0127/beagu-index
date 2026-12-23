@@ -103,10 +103,18 @@
   if(status==='VERIFIED_LEGACY_RESTORATION'||status==='EXISTING_PUBLIC_VALUE_PRESERVED')return STATES.MISSING;
   return failed?STATES.ERROR:STATES.MISSING;
  }
- // Keep the lock glyph visual-only: assistive tech hears the tier, not "lock".
+ // Lock surfaces open the shared participation-code dialog at the needed
+ // tier. Keep the lock glyph visual-only: assistive tech hears the tier.
+ function openParticipation(targetLevel){
+  window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel}}));
+ }
  function lockedValue(cls,text,label){
-  const n=el('strong',cls,text);
-  n.setAttribute('role','img');n.setAttribute('aria-label',label);
+  const level=/Lv\.2/.test(label)?2:1;
+  const n=el('button',cls,text);
+  n.type='button';n.dataset.beaguLockLevel=String(level);
+  n.setAttribute('aria-label',label+' · 눌러서 참여코드 입력');
+  n.setAttribute('style','font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit');
+  if(n.addEventListener)n.addEventListener('click',event=>{event.stopPropagation();openParticipation(level);});
   return n;
  }
  function labelScore(score){
@@ -122,7 +130,7 @@
    [STATES.UNPUBLISHED]:'참여 미확인',
    [STATES.RECORDED]:'조사 기록 있음 · 지수 없음',
    [STATES.ERROR]:'조회 실패',
-   [STATES.LOCKED]:'🔒 Lv.1+ 승인 시',
+   [STATES.LOCKED]:'🔒 LV.1',
    [STATES.LOADING]:'확인 중'
   })[state]||'자료 없음';
  }
@@ -166,7 +174,8 @@
   const heading=el('h3','percentile-heading',title);
   heading.title='2023~2026년 중 백분위가 있는 연도만 평균합니다. 0%도 포함합니다.';
   host.append(heading);
-  const score=labelScore(el('strong','glory-score',value===null?(blocked?labelFor(state):hasRecords?'백분위 없음':'자료 없음'):value.toFixed(1)+'%'));
+  const scoreText=value===null?(blocked?labelFor(state):hasRecords?'백분위 없음':'자료 없음'):value.toFixed(1)+'%';
+  const score=state===STATES.LOCKED&&value===null?lockedValue('glory-score',scoreText,'2026 배구지수 · 레벨 1 인증 후 열람'):labelScore(el('strong','glory-score',scoreText));
   score.dataset.cardScoreState=value===null?'status':'value';score.dataset.cardScoreKind='average';row.append(score);
   const track=el('div','glory-track');
   if(value!==null){
@@ -227,7 +236,7 @@
      }else{track.classList.add('glory-track-missing');track.setAttribute('aria-hidden','true');}
      row.append(track);
     }
-    row.append(el('strong','glory-year-value',value===null?(i===0?labelFor(state,true):historicalLabel(year,3-i)):value.toFixed(1)+'%'));
+    row.append(value===null&&i===0&&state===STATES.LOCKED?lockedValue('glory-year-value',labelFor(state,true),'2026 배구지수 · 레벨 1 인증 후 열람'):el('strong','glory-year-value',value===null?(i===0?labelFor(state,true):historicalLabel(year,3-i)):value.toFixed(1)+'%'));
     group.append(row);
     if(i===0){
      meanPanel(section,publicValues,current,meanState,hasRecords,group);
@@ -278,7 +287,7 @@
   if(!mayShow2026)footer.dataset.knownYears=(footer.dataset.knownYears||'').split(',').filter(y=>/^(2023|2024|2025)$/.test(y)).join(',');
   const badge=footer.querySelector(':scope > .beagu-honor-card-slot');
   const text=el('span','beagu-record-text','조사기록 '+(visible.length?visible.join(' · '):'확인된 기록 없음'));
-  if(!mayShow2026){const lock=el('span','beagu-record-locked-2026','2026 · Lv.1 잠금');lock.setAttribute('aria-label','2026년 배구지수는 레벨 1 인증 후 확인 가능');text.append(document.createTextNode(' · '),lock);}
+  if(!mayShow2026){const lock=lockedValue('beagu-record-locked-2026','2026 · 🔒 LV.1','2026년 배구지수는 레벨 1 인증 후 확인 가능');text.append(document.createTextNode(' · '),lock);}
   footer.replaceChildren(text);if(badge)footer.append(badge);
  }
  function formatHousingPrice(value){
@@ -296,7 +305,7 @@
    const n=school[key];
    const allowed=level>=1&&n!==null&&n!==undefined&&n!==''&&Number.isFinite(Number(n))&&Number(n)>=0&&(suffix!=='%'||Number(n)<=100);
    item.dataset.factKey=key;
-   item.append(el('span','glory-fact-label',label),el('strong','glory-fact-value',allowed?Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1})+suffix:level===0?'Lv.1+':'자료 없음'));
+   item.append(el('span','glory-fact-label',label),allowed?el('strong','glory-fact-value',Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1})+suffix):level===0?lockedValue('glory-fact-value','🔒 LV.1',label+' · 레벨 1 인증 후 열람'):el('strong','glory-fact-value','자료 없음'));
    facts.append(item);
   }
   prependSchoolContext(facts,school,level);
@@ -305,7 +314,7 @@
  function prependSchoolContext(facts,school,level){
   const price=el('div',level===2?'glory-fact':'glory-fact glory-price-locked');
   if(level===2)price.dataset.factKey='housing_price_won';
-  price.append(el('span','glory-fact-label','행정동 공시가격'),level===2?el('strong','glory-fact-value',formatHousingPrice(school.housing_price_won)):lockedValue('glory-fact-value','🔒 Lv.2+','행정동 공시가격 · 레벨 2 인증 후 열람'));
+  price.append(el('span','glory-fact-label','행정동 공시가격'),level===2?el('strong','glory-fact-value',formatHousingPrice(school.housing_price_won)):lockedValue('glory-fact-value','🔒 LV.2','행정동 공시가격 · 레벨 2 인증 후 열람'));
   const section=addSchoolContext(level);
   facts.append(price,section);
  }
@@ -316,8 +325,8 @@
   const participation=el('div','glory-fact glory-context-row');participation.dataset.beaguSeptemberParticipation='1';
   participation.append(el('span','glory-fact-label glory-context-label','0904 참여율'));
   if(level!==2){
-   promotion.append(lockedValue('glory-fact-value glory-context-value','🔒 Lv.2+','승진 가산점 · 레벨 2 인증 후 열람'));
-   participation.append(lockedValue('glory-fact-value glory-context-value','🔒 Lv.2+','0904 참여율 · 레벨 2 인증 후 열람'));
+   promotion.append(lockedValue('glory-fact-value glory-context-value','🔒 LV.2','승진 가산점 · 레벨 2 인증 후 열람'));
+   participation.append(lockedValue('glory-fact-value glory-context-value','🔒 LV.2','0904 참여율 · 레벨 2 인증 후 열람'));
   }else{
    const tags=el('div','glory-context-tags');
    promotion.append(tags);
@@ -387,8 +396,8 @@
   const mbti=el('div',compactFacts?'glory-fact glory-mbti-slot':'glory-mbti-slot');
   const badge=el('div','beagu-mbti-badge');
   badge.append(el('span','beagu-mbti-label',compactFacts?'학교 MBTI':'학교 MBTI(응답 유형)'));
-  const mbtiValue=level!==2&&compactFacts?lockedValue('beagu-mbti-text','🔒 Lv.2','학교 MBTI · 레벨 2 인증 후 열람'):el(level===2||compactFacts?'strong':'button','beagu-mbti-text',level===2?'확인 중':'🔒 Lv.2');
-  if(level!==2&&!compactFacts){mbtiValue.type='button';mbtiValue.setAttribute('aria-label','학교 MBTI · Lv.2 인증 후 열람');mbtiValue.addEventListener('click',event=>{event.stopPropagation();window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:2}}));});}
+  const mbtiValue=level!==2&&compactFacts?lockedValue('beagu-mbti-text','🔒 LV.2','학교 MBTI · 레벨 2 인증 후 열람'):el(level===2||compactFacts?'strong':'button','beagu-mbti-text',level===2?'확인 중':'🔒 LV.2');
+  if(level!==2&&!compactFacts){mbtiValue.type='button';mbtiValue.setAttribute('aria-label','학교 MBTI · Lv.2 인증 후 열람');mbtiValue.addEventListener('click',event=>{event.stopPropagation();openParticipation(2);});}
   badge.append(mbtiValue);
   mbti.append(badge);
   const open=el(level===0||directDetail?'a':'button','view-button school-name-link',String(school.school_name||'학교명 없음'));
