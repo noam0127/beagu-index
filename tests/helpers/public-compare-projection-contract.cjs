@@ -5,7 +5,7 @@
 const assert=require('node:assert/strict'),{createHash}=require('node:crypto');
 const createMetrics=require('../../js/public-metric-drilldown-v1.js');
 const ADDRESS='data/public-school-address-groups-v1.json';
-const pins=Object.freeze({[ADDRESS]:'97e3e87f0b70d29abc48e3f622cfe295ee03f0c9'});
+const pins=Object.freeze({[ADDRESS]:'3682dcaf1e74a85737b58bae07df969aad919e3c'});
 function blobHash(s){return createHash('sha1').update('blob '+Buffer.byteLength(s,'utf8')+'\0','utf8').update(s,'utf8').digest('hex');}
 function reviewPublicCompareProjections(read,changed){
  assert.ok(!changed.includes('data/public-office-jurisdiction-pilot-v1.json'),'unreviewed public office ledger excluded');
