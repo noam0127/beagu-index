@@ -24,7 +24,7 @@
    aria-labelledby="beaguParticipationTitle">
   <button class="beagu-participation-close" type="button" data-beagu-close aria-label="닫기">×</button>
   <div class="beagu-participation-eyebrow">BAEGU INDEX · PARTICIPATION</div>
-  <h2 id="beaguParticipationTitle">참여코드</h2>
+  <h2 id="beaguParticipationTitle">참여코드 입력</h2>
   <p id="beaguParticipationDescription" hidden></p>
   <div id="beaguParticipationDetail" class="beagu-participation-detail" hidden>
    <div class="beagu-participation-detail-row">
@@ -37,7 +37,7 @@
    <label id="beaguParticipationCodeLabel" for="beaguParticipationCode">참여코드</label>
    <div class="beagu-participation-field">
     <input id="beaguParticipationCode" type="password" minlength="8" maxlength="120"
-       placeholder="참여코드를 입력하세요" autocomplete="off" autocapitalize="off"
+       placeholder="참여코드 입력" autocomplete="off" autocapitalize="off"
        spellcheck="false" required>
     <button type="button" id="beaguParticipationToggle" aria-pressed="false">표시</button>
    </div>
@@ -110,19 +110,19 @@
   modal.querySelector('#beaguParticipationGetLv2').hidden=level>=2;
   // Lv.1 must retain a code field so an earned Lv.2 code can upgrade in place.
   form.hidden=level>=2&&!canRebind;
-  heading.textContent=level>=2?'참여코드 인증 정보':'참여코드';
+  heading.textContent=level>=2?'참여코드 인증 정보':'참여코드 입력';
   description.hidden=level<2;
   description.textContent=canRebind?'개인 Lv.2 참여코드로 다시 인증해 주세요.':level>=2?'Lv.2 인증이 완료되었습니다.':'';
   modal.querySelector('[role="dialog"]').dataset.level=String(level);
   label.textContent='참여코드';
-  code.placeholder='참여코드를 입력하세요';
+  code.placeholder='참여코드 입력';
   submit.textContent='로그인';
   if(requestedLevel>0&&!form.hidden){
-   heading.textContent='참여코드';
-   description.hidden=false;
-   description.textContent=requestedLevel===2?'챌린지 달성 후 받은 Lv.2 참여코드를 입력하세요.':'설문 참여 후 받은 Lv.1 참여코드를 입력하세요.';
+   heading.textContent='참여코드 입력';
+   description.hidden=true;
+   description.textContent='';
    label.textContent='참여코드';
-   code.placeholder=label.textContent+'를 입력하세요';
+   code.placeholder='참여코드 입력';
    submit.textContent='로그인';
   }
   // One unified field accepts both the common code and a personal code.
@@ -130,13 +130,11 @@
   // a personal Lv.0 can be promoted by entering the common code.
   if((shared||(personal&&level===0))&&!requestedLevel&&!rebindRequested){
    form.hidden=false;
-   heading.textContent='참여코드';
-   description.hidden=false;
-   description.textContent=shared
-    ?'개인참여코드나 공통참여코드를 입력해 주세요. 공통참여코드를 입력하면 이 기기에 개인자격이 있을 때 자동으로 개인으로 들어가고, 없으면 Lv.1 개인참여코드를 발급해 드려요.'
-    :'공통참여코드를 입력하면 지금 쓰는 참여코드가 그대로 Lv.1로 승급해요. 개인참여코드를 입력해 다른 계정으로 바꿀 수도 있어요.';
+   heading.textContent='참여코드 입력';
+   description.hidden=true;
+   description.textContent='';
    label.textContent='참여코드';
-   code.placeholder='참여코드를 입력하세요';
+   code.placeholder='참여코드 입력';
    submit.textContent='로그인';
    modal.querySelector('#beaguParticipationGetLv1').hidden=shared?false:true;
   }

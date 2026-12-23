@@ -17,7 +17,7 @@ for(const page of pages){
 const ui=read('js/beagu-participation-auth-v2.js');
 assert.doesNotThrow(()=>new Script(ui),'Shared auth module parses');
 for(const phrase of ['참여코드 입력','로그인',
- '참여코드를 입력하세요','Lv.2 참여코드 받기',
+ '참여코드 입력','Lv.2 참여코드 받기',
  '✓ Lv.1 · 설문 참여 완료','♛ Lv.2 · 챌린지 달성']){
  assert.ok(ui.includes(phrase),'Shared copy: '+phrase);
 }

@@ -130,7 +130,7 @@
    [STATES.UNPUBLISHED]:'참여 미확인',
    [STATES.RECORDED]:'조사 기록 있음 · 지수 없음',
    [STATES.ERROR]:'조회 실패',
-   [STATES.LOCKED]:'🔒 Lv.1+ 승인 시',
+   [STATES.LOCKED]:'🔒 LV.1',
    [STATES.LOADING]:'확인 중'
   })[state]||'자료 없음';
  }
@@ -287,7 +287,7 @@
   if(!mayShow2026)footer.dataset.knownYears=(footer.dataset.knownYears||'').split(',').filter(y=>/^(2023|2024|2025)$/.test(y)).join(',');
   const badge=footer.querySelector(':scope > .beagu-honor-card-slot');
   const text=el('span','beagu-record-text','조사기록 '+(visible.length?visible.join(' · '):'확인된 기록 없음'));
-  if(!mayShow2026){const lock=lockedValue('beagu-record-locked-2026','2026 · Lv.1 잠금','2026년 배구지수는 레벨 1 인증 후 확인 가능');text.append(document.createTextNode(' · '),lock);}
+  if(!mayShow2026){const lock=lockedValue('beagu-record-locked-2026','2026 · 🔒 LV.1','2026년 배구지수는 레벨 1 인증 후 확인 가능');text.append(document.createTextNode(' · '),lock);}
   footer.replaceChildren(text);if(badge)footer.append(badge);
  }
  function formatHousingPrice(value){
@@ -305,7 +305,7 @@
    const n=school[key];
    const allowed=level>=1&&n!==null&&n!==undefined&&n!==''&&Number.isFinite(Number(n))&&Number(n)>=0&&(suffix!=='%'||Number(n)<=100);
    item.dataset.factKey=key;
-   item.append(el('span','glory-fact-label',label),allowed?el('strong','glory-fact-value',Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1})+suffix):level===0?lockedValue('glory-fact-value','Lv.1+',label+' · 레벨 1 인증 후 열람'):el('strong','glory-fact-value','자료 없음'));
+   item.append(el('span','glory-fact-label',label),allowed?el('strong','glory-fact-value',Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1})+suffix):level===0?lockedValue('glory-fact-value','🔒 LV.1',label+' · 레벨 1 인증 후 열람'):el('strong','glory-fact-value','자료 없음'));
    facts.append(item);
   }
   prependSchoolContext(facts,school,level);
@@ -314,7 +314,7 @@
  function prependSchoolContext(facts,school,level){
   const price=el('div',level===2?'glory-fact':'glory-fact glory-price-locked');
   if(level===2)price.dataset.factKey='housing_price_won';
-  price.append(el('span','glory-fact-label','행정동 공시가격'),level===2?el('strong','glory-fact-value',formatHousingPrice(school.housing_price_won)):lockedValue('glory-fact-value','🔒 Lv.2+','행정동 공시가격 · 레벨 2 인증 후 열람'));
+  price.append(el('span','glory-fact-label','행정동 공시가격'),level===2?el('strong','glory-fact-value',formatHousingPrice(school.housing_price_won)):lockedValue('glory-fact-value','🔒 LV.2','행정동 공시가격 · 레벨 2 인증 후 열람'));
   const section=addSchoolContext(level);
   facts.append(price,section);
  }
@@ -325,8 +325,8 @@
   const participation=el('div','glory-fact glory-context-row');participation.dataset.beaguSeptemberParticipation='1';
   participation.append(el('span','glory-fact-label glory-context-label','0904 참여율'));
   if(level!==2){
-   promotion.append(lockedValue('glory-fact-value glory-context-value','🔒 Lv.2+','승진 가산점 · 레벨 2 인증 후 열람'));
-   participation.append(lockedValue('glory-fact-value glory-context-value','🔒 Lv.2+','0904 참여율 · 레벨 2 인증 후 열람'));
+   promotion.append(lockedValue('glory-fact-value glory-context-value','🔒 LV.2','승진 가산점 · 레벨 2 인증 후 열람'));
+   participation.append(lockedValue('glory-fact-value glory-context-value','🔒 LV.2','0904 참여율 · 레벨 2 인증 후 열람'));
   }else{
    const tags=el('div','glory-context-tags');
    promotion.append(tags);
@@ -396,7 +396,7 @@
   const mbti=el('div',compactFacts?'glory-fact glory-mbti-slot':'glory-mbti-slot');
   const badge=el('div','beagu-mbti-badge');
   badge.append(el('span','beagu-mbti-label',compactFacts?'학교 MBTI':'학교 MBTI(응답 유형)'));
-  const mbtiValue=level!==2&&compactFacts?lockedValue('beagu-mbti-text','🔒 Lv.2','학교 MBTI · 레벨 2 인증 후 열람'):el(level===2||compactFacts?'strong':'button','beagu-mbti-text',level===2?'확인 중':'🔒 Lv.2');
+  const mbtiValue=level!==2&&compactFacts?lockedValue('beagu-mbti-text','🔒 LV.2','학교 MBTI · 레벨 2 인증 후 열람'):el(level===2||compactFacts?'strong':'button','beagu-mbti-text',level===2?'확인 중':'🔒 LV.2');
   if(level!==2&&!compactFacts){mbtiValue.type='button';mbtiValue.setAttribute('aria-label','학교 MBTI · Lv.2 인증 후 열람');mbtiValue.addEventListener('click',event=>{event.stopPropagation();openParticipation(2);});}
   badge.append(mbtiValue);
   mbti.append(badge);

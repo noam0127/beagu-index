@@ -17,6 +17,11 @@ const comm=read('js/beagu-communication-court-v11406.js');
 const routesLine=comm.split('\n').find(l=>l.startsWith('const routes='));
 assert.deepEqual([...routesLine.matchAll(/\["([^"]+)", "([^"]+)",/g)].map(x=>x[1]),ROUTES,'desktop routes');
 assert.deepEqual([...routesLine.matchAll(/\["([^"]+)", "([^"]+)",/g)].map(x=>x[2]),LABELS,'desktop labels');
+const fallbackLine=comm.split('\n').find(l=>l.startsWith('var mobileRoutes='));
+assert.deepEqual([...fallbackLine.matchAll(/\['([^']+)','([^']+)'\]/g)].map(x=>x[1]),
+ ['index.html','home.html','recent-schools.html','statistics.html','games.html','challenge.html','survey.html','culture-reports.html','guide.html'],'fallback card routes');
+assert.deepEqual([...fallbackLine.matchAll(/\['([^']+)','([^']+)'\]/g)].map(x=>x[2]),
+ ['볼리','둘러보기','나의 기록','비교','게임','챌린지','참여•통계','리포트','안내'],'fallback card labels');
 assert.match(read('styles/beagu-harmonious-court-v11500.css'),/#beagu-primary-nav\.beagu-home-service-nav section\{padding:0;margin:0;background:transparent;border:0/,'sidebar groups flat on reading pages');
 
 for(const page of ['index.html','school-qa.html']){
@@ -40,4 +45,6 @@ assert.match(auth,/\[data-beagu-lock-level\],\.d50-locked,\.tier-locked,\.compar
 assert.match(auth,/resolveDevicePersonal/,'common-to-personal resolver');
 assert.match(read('school-report.html'),/data-beagu-lock-level/,'report lock surfaces tagged');
 assert.match(read('js/statistics-compare.js'),/beagu:participation-open',\{detail:\{targetLevel:2\}\}/,'compare AI lock opens dialog');
+assert.match(read('js/mbti-evidence-page-v12801.mjs'),/🔒 LV\.2/,'mbti stat lock uses LV.X label');
+assert.doesNotMatch(read('js/mbti-evidence-page-v12801.mjs'),/🔒 Lv\.2/,'no legacy Lv.X lock label on mbti page');
 console.log('PASS: unified menu composition and lock-to-dialog surfaces');

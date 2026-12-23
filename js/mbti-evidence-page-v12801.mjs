@@ -29,7 +29,7 @@ function mount(){
     n.removeAttribute('title');
     n.textContent='—';
     if(locked){
-     const lock=node('span','🔒 Lv.2');lock.className='mbti-stat-lock';lock.setAttribute('role','img');lock.setAttribute('aria-label','Lv.2 전용 잠금');
+     const lock=node('span','🔒 LV.2');lock.className='mbti-stat-lock';lock.setAttribute('role','img');lock.setAttribute('aria-label','LV.2 전용 잠금');
      n.replaceChildren(lock);
     }
    });

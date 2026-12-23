@@ -276,7 +276,7 @@
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=20261121-logo-grid2">
 <script defer src="js/beagu-level-state-v1.js?v=member20261216login"></script>
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
-<script defer src="js/beagu-participation-auth-v2.js?v=20261223-lv1-issue-r1"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=20261223-lv1-issue-r2"></script>
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=1110-experience">
 <link rel="stylesheet" href="styles/beagu-fullset-school-v11111.css?v=11111-1">
 <style id="court-renewal-compact">
@@ -516,8 +516,8 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     <section id="reportFacilities" class="beagu-facilities" hidden></section>
     <section id="schoolAiTools" aria-label="맞춤형 AI 상담" data-locked="true">
     <details class="beagu-ai-panel" data-beagu-ai-panel id="schoolAiQuestions" open>
-      <summary>맞춤형 AI 상담사 <span id="schoolAiLockLabel">🔒 Lv.2 전용</span></summary>
-      <div id="schoolAiLocked"><button id="schoolAiUnlock" type="button" class="outline-btn">🔒 Lv.2로 잠금 해제</button></div>
+      <summary>맞춤형 AI 상담사 <span id="schoolAiLockLabel">🔒 LV.2</span></summary>
+      <div id="schoolAiLocked"><button id="schoolAiUnlock" type="button" class="outline-btn">🔒 LV.2</button></div>
       <div id="schoolAiEnabled" hidden><h3 class="beagu-ai-step"><span aria-hidden="true">1</span> 나만의 상담사를 준비하세요</h3>
       <div class="beagu-ai-actions">
         <button id="copyCurrentSchool" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>나만의 학교 상담사 만들기</span><small id="schoolCopyLevel">Lv.2 전용 · 학교정보와 상담 프롬프트 복사</small></button>
@@ -673,7 +673,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/beagu-first-participation-v1.js?v=20261215-season-r1"></script>
 <script src="js/beagu-region-honor-v1.js?v=20261215-season-r1"></script>
 <script src="js/beagu-school-subscription-v1.js?v=20261220-impact-r1"></script>
-<script src="js/school-search-card-v1.js?v=subscriptions-20261223-menu-unify-r1"></script>
+<script src="js/school-search-card-v1.js?v=subscriptions-20261223-menu-unify-r2"></script>
 <script src="js/school-view-counts-v1.js?v=20261220-owner1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/beagu-card-report-analysis-v1.js?v=domain-rank-3"></script>
@@ -1898,7 +1898,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     section.dataset.domain26='';section.dataset.domain26Locked='';
     section.setAttribute('aria-label','2026년 분야별 지수');
     const heading=document.createElement('h5');heading.textContent='2026년 분야별 지수';
-    const lock=document.createElement('p');lock.className='d50-locked';lock.dataset.beaguLockLevel='1';lock.textContent='🔒 Lv.1';
+    const lock=document.createElement('p');lock.className='d50-locked';lock.dataset.beaguLockLevel='1';lock.textContent='🔒 LV.1';
     section.append(heading,lock);host.append(section);
   }
   function clearDomains26(){
@@ -2760,7 +2760,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       if(reportReferenceContext!=='locked:'+schoolId+':'+state.tier){
         clearReportReferenceFacts();
         reportReferenceContext='locked:'+schoolId+':'+state.tier;
-        showReportReferenceFacts(labels.map(label=>({label,value:'🔒 Lv.2',note:''})),state.tier);
+        showReportReferenceFacts(labels.map(label=>({label,value:'🔒 LV.2',note:''})),state.tier);
       }
       return;
     }

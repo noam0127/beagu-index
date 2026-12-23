@@ -460,11 +460,11 @@
       const blurred=make('span','₩ •••,•••,•••','compare-price-masked');
       blurred.setAttribute('aria-label','Lv.2 전용 · 실제 공시가격 미공개');
       const container=make('div',null,'compare-price-locked');
-      container.append(blurred,make('small','🔒 Lv.2 인증 후 확인','compare-price-callout'));
+      container.append(blurred,make('small','🔒 LV.2','compare-price-callout'));
       return container;
     }
     if(!state.sessionToken || state.authLevel<1)
-      return make('span','Lv.1 인증 후 확인','compare-unavailable');
+      return make('span','🔒 LV.1','compare-unavailable');
     const fact=basicFactFor(school,selectedYear,key);
     if(!fact){
       if(state.approvedLoading.has(String(school.school_id)))
@@ -540,7 +540,7 @@
     copy.textContent=allowed?'✨ AI 학교 비교하기':'🔒 AI 학교 비교하기';
     copy.dataset.locked=String(!allowed);
     copy.disabled=allowed && pairs<2;
-    $('compareAiLevel').textContent=allowed?'Lv.2':'🔒 Lv.2 전용';
+    $('compareAiLevel').textContent=allowed?'LV.2':'🔒 LV.2';
     $('compareAiCopyHint').textContent='선택한 '+n+'개 학교'+(pairs!==n?'('+pairs+'개 학교·연도 조합)':'')+'의 정보와 비교 프롬프트가 복사됩니다. 복사 전에 선택 연도별 교직문화 조사자료 확인 여부를 살펴보세요. 공식 학교정보는 조사자료가 아닙니다.';
     if(allowed&&showSurveyStatus&&compareAiReady()){
       const {entries}=collectCompareAiData();

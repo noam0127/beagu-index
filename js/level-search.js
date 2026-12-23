@@ -34,7 +34,7 @@
       const inlineLocked=key=>['september_participation_rate','promotion_designation'].includes(key);
       const append=(label,items,locked=false)=>{if(!items.length)return;const group=document.createElement('optgroup');group.label=label;for(const [key,text,min] of items){const denied=locked||min>tier;const option=new Option((denied?'🔒 ':'')+text+(denied&&inlineLocked(key)?' (Lv.2)':''),key);option.disabled=denied;group.append(option);}fragment.append(group);};
       for(const [label,items] of SORT_GROUPS)append(label,items.filter(([key,,min])=>min<=tier||inlineLocked(key)));
-      for(const locked of [1,2].filter(x=>x>tier))append('🔒 Lv.'+locked+' 전용 정렬',SORT_GROUPS.flatMap(([,items])=>items).filter(([key,,min])=>min===locked&&!inlineLocked(key)),true);
+      for(const locked of [1,2].filter(x=>x>tier))append('🔒 LV.'+locked+' 정렬',SORT_GROUPS.flatMap(([,items])=>items).filter(([key,,min])=>min===locked&&!inlineLocked(key)),true);
       select.replaceChildren(fragment);select.dataset.sortTier=String(tier);
     }
     select.value=sortAllowed(previous,tier)?previous:'address';
