@@ -931,3 +931,14 @@ test("FAQ: '배구 많이 하는 학교는 나쁜 학교지?'는 배구지수 �
   const listLike = matchServiceFaq("배구 많이 하는 학교 목록 알려줘");
   assert.notEqual(listLike.ok && listLike.item.id, "volleyball-is-not-bad-school");
 });
+
+test("수업·교실교육과정·학급자치 상담 신호는 core 정적 응대가 가로채지 않고 Edge 상담으로 넘긴다", () => {
+  // 구체적 상담 신호가 있으면 core smallTalk가 양보한다
+  assert.equal(matchSmallTalk("4학년 2학기 국어 과정중심평가 어떻게 짜면 좋을까").ok, false);
+  assert.equal(matchSmallTalk("3학년 학급 규칙이랑 자리 배치 어떻게 시작해?").ok, false);
+  assert.equal(matchSmallTalk("교육과정 재구성 수업 설계 도와줘").ok, false);
+  // 사실 확인성(2022 개정)이나 통계 질문은 영향받지 않는다
+  assert.equal(matchSmallTalk("2022 개정 교육과정 핵심역량이 뭐야?").ok, true);
+  assert.equal(matchSmallTalk("2025년 부산 수업시수 비율 알려줘").ok, false);
+});
+
