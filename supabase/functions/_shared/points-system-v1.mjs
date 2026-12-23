@@ -60,6 +60,48 @@ export function resolveSessionEffectiveLevel({ session, pointLevel = 0, hasEarne
   };
 }
 
+export function evaluateReferralGrant({
+  inviterMemberId,
+  inviterLevel = 0,
+  inviteeMemberId,
+  alreadyReferred = false,
+  dailyCount = 0,
+  yearlyCount = 0,
+  dailyLimit = 3,
+  yearlyLimit = 5,
+  rewardPoints = 100,
+}) {
+  if (!inviterMemberId || !inviteeMemberId) {
+    return { ok: false, error: "INVALID_REFERRAL_MEMBER" };
+  }
+  if (inviterMemberId === inviteeMemberId) {
+    return { ok: false, error: "SELF_REFERRAL_FORBIDDEN" };
+  }
+  if (Number(inviterLevel) < 1) {
+    return { ok: false, error: "LV1_REQUIRED" };
+  }
+  if (alreadyReferred) {
+    return { ok: false, error: "DUPLICATE_REFERRAL" };
+  }
+  if (Number(dailyCount) >= Number(dailyLimit)) {
+    return { ok: false, error: "DAILY_REFERRAL_LIMIT" };
+  }
+  if (Number(yearlyCount) >= Number(yearlyLimit)) {
+    return { ok: false, error: "YEARLY_REFERRAL_LIMIT" };
+  }
+  return { ok: true, points: Number(rewardPoints) };
+}
+
+export function computeLegacyGrant({ accountLevel, disabled = false, revokedAt = null, createdAt, cutoffAt }) {
+  if (disabled || revokedAt !== null) return { eligible: false, points: 0, reason: "REVOKED_OR_DISABLED" };
+  if (cutoffAt && createdAt && Date.parse(createdAt) >= Date.parse(cutoffAt)) {
+    return { eligible: false, points: 0, reason: "AFTER_CUTOFF" };
+  }
+  if (Number(accountLevel) === 1) return { eligible: true, points: 100, reason: "LEGACY_LV1_GRANT" };
+  if (Number(accountLevel) === 2) return { eligible: true, points: 200, reason: "LEGACY_LV2_GRANT" };
+  return { eligible: false, points: 0, reason: "LV0_NO_GRANT" };
+}
+
 export function createPointsHandler({ admin, check }) {
   return async function handlePointsAction(req, body) {
     const action = String(body?.action || "");
