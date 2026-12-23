@@ -3283,14 +3283,7 @@ async function answerSchoolCulture(input: SchoolCultureInput): Promise<Response>
 
   // 1) Lv.0·비회원: 개별 조사값 대신 공개 정보 기반 대략 예상을 안내한다.
   if (userLevel < 1) {
-    let estLookup = await findSchools(schoolQuery, detectSidoName(question), null);
-    if (estLookup.kind === "multiple") {
-      const hint = leadingRegionHint(question, schoolQuery);
-      if (hint) {
-        const hinted = await findSchools(schoolQuery, detectSidoName(question), hint);
-        if (hinted.kind === "found") estLookup = hinted;
-      }
-    }
+    const estLookup = await findSchoolsWithHint(schoolQuery, detectSidoName(question), null, question);
     if (estLookup.kind === "found") {
       return await lv0EstimateResponse({
         question, school: estLookup.school, caller, aiLevel,
@@ -3498,7 +3491,22 @@ async function answerSchoolCulture(input: SchoolCultureInput): Promise<Response>
       item_count: itemFacts.length,
       context_count: contextFacts.length,
     },
-    message: cultureMessage,
+    message: cultureMessage + await (async () => {
+      const chunks: string[] = [];
+      if (domainItems.length > 0) {
+        const dPos = await callRpc<DomainPosResult>("beagu_domain2026_position", {
+          p_school_id: school.school_id, p_question_id: null,
+        });
+        const dText = formatDomainPositionLines(school, null, dPos);
+        if (dText) chunks.push(dText);
+      }
+      const oPos = await callRpc<OfficialPosResult>("beagu_official_position", {
+        p_school_id: school.school_id, p_fact_key: "junior_teacher_ratio",
+      });
+      const oText = formatOfficialPositionLines(school, "2급 정교사 비율", "%", oPos);
+      if (oText) chunks.push(oText);
+      return chunks.join("");
+    })(),
     ...(cultureEstimate ? { lv_estimate: cultureEstimate } : {}),
     answer_text_source: answerText.answer_text_source,
     answer_links: answerText.answer_links,
