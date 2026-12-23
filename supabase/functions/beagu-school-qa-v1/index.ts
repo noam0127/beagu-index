@@ -2001,6 +2001,9 @@ function pctText(v: unknown, fallback = "자료 없음"): string {
   return n === null ? fallback : `${n.toFixed(1)}%`;
 }
 
+const CULTURE_INTERPRET_LINE =
+  "단정하기는 어렵지만, 배구지수가 높은 편이면 수직적인 교직문화가, 낮은 편이면 수평적인 교직문화가 있을 것으로 예상됩니다.";
+
 function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | null): string {
   const name = school.school_name;
   const students = numOrNull(est?.students);
@@ -2049,6 +2052,7 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
   } else if (regionCount > 0 && regionAvg !== null) {
     lines.push(`예상 · 비슷한 조건의 학교를 찾기 어려워, 같은 시도 초등학교들의 역대 평균 ${pctText(regionAvg)}로 대략 가늠해 볼 수 있어요.`);
   }
+  lines.push(CULTURE_INTERPRET_LINE);
   lines.push("");
   lines.push("확실한 예측이 아니고 학교를 점수로 매기는 것도 아니에요. 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요.");
   if (jtr !== null) {
@@ -2559,7 +2563,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
         (ownAvg !== null
           ? `이 학교의 역대 평균 ${ownAvg.toFixed(1)}백분위와 견주어 대략 참고해 보세요. `
           : "이 학교는 공개된 역대 기록이 없어, 대략 가늠하는 참고로만 봐 주세요. ") +
-        "연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
+        CULTURE_INTERPRET_LINE + " 연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
     } else if (regAvg !== null) {
       schoolItemMessage = `${schoolItemMessage}\n예상 · 비슷한 조건의 학교를 찾기 어려워, 같은 시도 초등학교들의 역대 평균 ${pctText(regAvg)}로 대략 가늠해 볼 수 있어요.`;
     }
@@ -2882,7 +2886,7 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
     if (simCount > 0 && simAvg !== null) {
       domainMessage = `${domainMessage}\n예상 · 학생 수·비율이 비슷한 초등학교 ${simCount}개교 평균은 ${pctText(simAvg)}예요. ` +
         (ownAvg !== null ? `이 학교의 역대 평균 ${pctText(ownAvg)}와 견주어 대략 참고해 보세요. ` : "이 학교는 공개된 역대 기록이 없어 대략 가늠하는 참고로만 봐 주세요. ") +
-        "연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
+        CULTURE_INTERPRET_LINE + " 연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
     }
   }
   return jsonResponse(200, {
@@ -3197,7 +3201,7 @@ async function answerSchoolCulture(input: SchoolCultureInput): Promise<Response>
     if (simCount > 0 && simAvg !== null) {
       cultureMessage = `${cultureMessage}\n예상 · 학생 수·비율이 비슷한 초등학교 ${simCount}개교 평균은 ${pctText(simAvg)}예요. ` +
         (ownAvg !== null ? `이 학교의 역대 평균 ${pctText(ownAvg)}와 견주어 대략 참고해 보세요. ` : "이 학교는 공개된 역대 기록이 없어 대략 가늠하는 참고로만 봐 주세요. ") +
-        "연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
+        CULTURE_INTERPRET_LINE + " 연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
     }
   }
   return jsonResponse(200, {
