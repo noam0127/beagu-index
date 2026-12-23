@@ -2007,7 +2007,7 @@ function pctText(v: unknown, fallback = "자료 없음"): string {
 }
 
 const CULTURE_INTERPRET_LINE =
-  "단정하기는 어렵지만, 배구지수가 높은 편이면 수직적인 교직문화가, 낮은 편이면 수평적인 교직문화가 있을 것으로 예상됩니다.";
+  "해석 · 배구지수가 높으면 수직적인 교직문화가 있을 수 있고, 낮으면 수평적인 교직문화가 있을 수 있어요. 다만 이는 볼리의 예상일 뿐이니 확신하지 말고 참고로만 봐 주세요.";
 
 function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | null): string {
   const name = school.school_name;
