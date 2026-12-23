@@ -24,13 +24,13 @@ async function fixture(page,tracker){
   let body={};try{body=req.postDataJSON()}catch{}
   const tok=req.headers()['x-beagu-session']||'';
   if(body.action==='login'){
-   if(body.code===LV1){tracker.accountLevel=0;tracker.level=1;tracker.token=TOKEN1;return fulfill(route,200,{token:TOKEN1,level:1,provisional:false})}
-   if(body.code===LV2){tracker.accountLevel=0;tracker.level=2;tracker.token=TOKEN2;return fulfill(route,200,{token:TOKEN2,level:2,provisional:false})}
+   if(body.code===LV1){tracker.accountLevel=0;tracker.level=1;tracker.token=TOKEN1;return fulfill(route,200,{token:TOKEN1,level:1,authKind:'personal',memberId:'01234567-89ab-cdef-0123-456789abcdef',provisional:false})}
+   if(body.code===LV2){tracker.accountLevel=0;tracker.level=2;tracker.token=TOKEN2;return fulfill(route,200,{token:TOKEN2,level:2,authKind:'personal',memberId:'01234567-89ab-cdef-0123-456789abcdef',provisional:false})}
    return fulfill(route,401,{error:'INVALID_CODE'});
   }
   if(body.action==='verify'){
    if(tracker.verifyFailure)return fulfill(route,tracker.verifyFailure,{error:'AUTH_CHECK_UNAVAILABLE'});
-   if(tok&&tok===tracker.token)return fulfill(route,200,{level:tracker.level,accountLevel:tracker.accountLevel||tracker.level,provisional:false,expires_at:new Date(Date.now()+30*86400000).toISOString()});
+   if(tok&&tok===tracker.token)return fulfill(route,200,{level:tracker.level,accountLevel:tracker.accountLevel||tracker.level,authKind:'personal',memberId:'01234567-89ab-cdef-0123-456789abcdef',provisional:false,expires_at:new Date(Date.now()+30*86400000).toISOString()});
    return fulfill(route,401,{error:'AUTH_REQUIRED'});
   }
   if(body.action==='claim_level2_welcome'){
@@ -83,7 +83,7 @@ async function view(page,path){
 async function open(page){
  await page.locator('#beaguLevelState').click({timeout:8000});
  await page.locator('#beaguParticipationOverlay').waitFor({state:'visible'});
- assert.match(await page.locator('#beaguParticipationTitle').innerText(),/^참여코드(?: 인증 정보)?$/);
+ assert.match(await page.locator('#beaguParticipationTitle').innerText(),/^참여코드(?: 입력| 인증 정보)?$/);
  const fit=await page.locator('.beagu-participation-dialog').boundingBox();
  const size=page.viewportSize();
  assert(fit&&fit.x>=-1&&fit.x+fit.width<=size.width+1,'Modal must fit mobile width');
