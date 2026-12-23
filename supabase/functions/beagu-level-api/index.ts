@@ -16,7 +16,7 @@ import {projectOfficialProfiles2026,projectPublicSchoolBasics2026} from '../_sha
 import {projectRemoteSchoolDesignations2026,approvedRemoteSchoolIds2026} from '../_shared/remote-school-designations-2026.mjs';
 import {createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION} from '../_shared/home-feed-percentile-mean-v1.mjs';
 import {validPassword,normalizeUsername,usernameLookup,createUsernameCredential,verifyCredential} from '../_shared/level3-credential-v1.mjs';
-import {createPointsHandler,isPointsAction} from '../_shared/points-system-v1.mjs';
+import {createPointsHandler,isPointsAction,resolveSessionEffectiveLevel} from '../_shared/points-system-v1.mjs';
 const lv3Enabled=()=>Deno.env.get('BEAGU_LEVEL3_ENABLED')==='true';
 const url=Deno.env.get('SUPABASE_URL')!;
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -42,19 +42,25 @@ async function check(req:Request){
  const v=(req.headers.get('X-Beagu-Session')||'').trim();
  if(!/^[a-f0-9]{64}$/.test(v))return null;
  const digest=await hash(v);
- const {data,error}=await admin.from('beagu_level_sessions').select(lv3Enabled()?'access_level,expires_at,identity_visitor_id,identity_campaign,level3_account_id':'access_level,expires_at,identity_visitor_id,identity_campaign').eq('token_sha256',digest).maybeSingle();
+ const {data,error}=await admin.from('beagu_level_sessions').select(lv3Enabled()?'access_level,expires_at,identity_visitor_id,identity_campaign,level3_account_id,member_id':'access_level,expires_at,identity_visitor_id,identity_campaign,member_id').eq('token_sha256',digest).maybeSingle();
  if(error)throw Error('AUTH_CHECK_UNAVAILABLE');
  if(!data||(!Number.isFinite(Date.parse(data.expires_at))||Date.parse(data.expires_at)<=Date.now()))return null;
+ let pointLevel=0;
+ if(data.member_id){
+   const {data:pLvl,error:pErr}=await admin.rpc('beagu_member_level_v1',{p_member_id:data.member_id});
+   if(!pErr&&Number.isFinite(Number(pLvl)))pointLevel=Number(pLvl);
+ }
  // Re-check earned Lv2 authorization on every protected request. Disabling a
- // referral profile immediately revokes its ability to read protected content.
+ // referral profile immediately revokes its ability to read protected content unless pointLevel >= 2.
+ let hasEarnedChallenge=true;
  if(data.identity_campaign==='2026'&&data.identity_visitor_id&&Number(data.access_level)>=2){
    const {data:earned,error:earnedError}=await admin.rpc('beagu_has_earned_challenge_visitor',{
      p_visitor:data.identity_visitor_id
    });
    if(earnedError)throw Error('AUTH_CHECK_UNAVAILABLE');
-   if(earned!==true)return null;
+   hasEarnedChallenge=earned===true;
  }
- return data;
+ return resolveSessionEffectiveLevel({session:data,pointLevel,hasEarnedChallenge});
 }
 // Bound work per instance; no cumulative read quota. Authentication remains authoritative.
 const readAdmission=createReadAdmission();

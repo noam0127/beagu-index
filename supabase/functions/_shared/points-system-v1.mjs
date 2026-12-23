@@ -46,6 +46,20 @@ export function buildPointsSummaryView(rpcData) {
   };
 }
 
+export function resolveSessionEffectiveLevel({ session, pointLevel = 0, hasEarnedChallenge = true }) {
+  if (!session || typeof session !== "object") return null;
+  const sessionLevel = Number(session.access_level) || 0;
+  const pLevel = Number.isFinite(Number(pointLevel)) ? Number(pointLevel) : 0;
+  const isChallengeLv2 = session.identity_campaign === "2026" && Boolean(session.identity_visitor_id) && sessionLevel >= 2;
+  if (isChallengeLv2 && hasEarnedChallenge !== true && pLevel < 2) {
+    return null;
+  }
+  return {
+    ...session,
+    access_level: Math.max(sessionLevel, pLevel),
+  };
+}
+
 export function createPointsHandler({ admin, check }) {
   return async function handlePointsAction(req, body) {
     const action = String(body?.action || "");
