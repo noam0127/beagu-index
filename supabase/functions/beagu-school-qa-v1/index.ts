@@ -2085,6 +2085,12 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
   lines.push(`${name} · 비회원(Lv.0) 예상`);
   lines.push("");
   if (school.address) lines.push(`학교 위치 · ${school.address}`);
+  const moodPreview = estimatePositionLines(school, ownAvg, est);
+  if (moodPreview.length > 0) {
+    lines.push(`분위기 예상 · ${moodPreview[0].replace(/^위치 · /u, "")}`);
+  } else if (ownAvg === null) {
+    lines.push("분위기 예상 · 아직 공개된 역대 기록이 없어 수평·수직을 판정하지 않았어요. 아래 비슷한 학교·시도·전국 평균으로만 대략 가늠해 보세요.");
+  }
 
   const sizeLabel = students === null ? null
     : students <= 30 ? "30명 이하" : students <= 60 ? "31~60명" : students <= 179 ? "61~179명"
@@ -2131,9 +2137,8 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
   } else if (nationalCount > 0 && nationalAvg !== null) {
     lines.push(`예상 · 가까운 비교 자료가 없어, 전국 초등학교들의 역대 평균 ${pctText(nationalAvg)}로 대략 가늠해 볼 수 있어요.`);
   }
-  const positionLines = estimatePositionLines(school, ownAvg, est);
-  if (positionLines.length > 0) lines.push(...positionLines);
-  else if (ownAvg !== null) lines.push(CULTURE_INTERPRET_LINE);
+  if (moodPreview.length > 0) lines.push(moodPreview[moodPreview.length - 1]);
+  else if (ownAvg !== null && moodPreview.length === 0) lines.push(CULTURE_INTERPRET_LINE);
   lines.push("");
   lines.push("확실한 예측이 아니고 학교를 점수로 매기는 것도 아니에요. 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요. 2023·2024년 자료도 큰 틀에서 수직·수평적 지표를 암시하는 값으로 함께 읽어요.");
   if (jtr !== null) {
