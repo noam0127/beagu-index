@@ -77,6 +77,25 @@ begin
       and f.students between v_students * 0.7 and v_students * 1.3
       and f.jtr between v_jtr - 10 and v_jtr + 10
       and f.mtr between v_mtr - 10 and v_mtr + 10;
+  elsif v_students is not null and v_students > 0 then
+    with f as (
+      select school_id,
+        max(case when fact_key = 'students' then fact_value::numeric end) as students
+      from public.beagu_school_report_official_facts
+      where review_status = 'APPROVED' and fact_key = 'students'
+      group by school_id
+    ),
+    y as (
+      select school_id, avg(percentile) as avg_p
+      from public.beagu_school_report_yearly
+      where publication_status = 'PUBLISHED' and percentile is not null
+      group by school_id
+    )
+    select count(*), round(avg(y.avg_p), 1)
+    into v_sim_count, v_sim_avg
+    from f join y on y.school_id = f.school_id
+    where f.school_id <> p_school_id
+      and f.students between v_students * 0.7 and v_students * 1.3;
   end if;
 
   with y as (
@@ -129,7 +148,9 @@ begin
     'office_count', coalesce(v_office_count, 0)
   );
 end;
-$function$DROP VIEW IF EXISTS public.beagu_q_compare CASCADE;
+$function$;
+
+DROP VIEW IF EXISTS public.beagu_q_compare CASCADE;
 
 CREATE VIEW public.beagu_q_compare AS
 WITH school_size AS (
