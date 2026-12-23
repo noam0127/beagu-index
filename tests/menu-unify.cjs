@@ -36,12 +36,16 @@ for(const page of ['index.html','school-qa.html']){
  assert.equal((nav.match(/<svg /g)||[]).length,ROUTES.length,page+' line icons');
 }
 
-// Bolly header: no back link, lock (history) at left, Bolly centered via grid.
+// Bolly header: no back link, Bolly centered via grid, history lock at right,
+// menu toggle at left (it hides itself while the side menu is open).
 for(const page of ['index.html','school-qa.html']){
  const html=read(page);
  assert.doesNotMatch(html,/aria-label="배구지수 홈으로 돌아가기"/,page+' no back link');
  assert.match(html,/grid-template-columns: 1fr auto 1fr/,page+' centered header grid');
- assert.match(html,/#history-toggle \{ justify-self: start; \}/,page+' lock at left');
+ assert.match(html,/#history-toggle \{ grid-column: 3; grid-row: 1; justify-self: end; \}/,page+' lock at right');
+ assert.match(html,/\.topbar-inner > \.bolly-center \{ grid-column: 2; grid-row: 1; \}/,page+' bolly center column');
+ assert.match(html,/t\.classList\.toggle\("is-hidden",o\)/,page+' menu toggle hides while menu open');
+ assert.match(html,/\.bolly-menu-toggle\.is-hidden\{opacity:0;visibility:hidden;pointer-events:none\}/,page+' hidden menu toggle style');
 }
 // Lock surfaces: LV.X labels, card locks are buttons, delegated handler
 // opens the existing participation dialog. The dialog field itself is
@@ -65,4 +69,12 @@ assert.match(read('js/mbti-evidence-page-v12801.mjs'),/🔒 LV\.2/,'mbti stat lo
 assert.doesNotMatch(read('js/mbti-evidence-page-v12801.mjs'),/🔒 Lv\.2/,'no legacy Lv.X lock label on mbti page');
 console.log('PASS: unified menu composition, Bolly header and lock-to-dialog surfaces');
 const qa=read('school-qa.html');const idx=read('index.html');
-for(const page of [qa,idx]){assert.doesNotMatch(page,/id="ai-level-button"/,'AI answer level picker removed');assert.match(page,/id="level-steps"/,'top-right level steps');assert.match(page,/레벨별 정보 열람 범위/,'level scope panel');assert.match(page,/openParticipationForLevel/,'locked level opens participation');}
+for(const page of [qa,idx]){
+ assert.doesNotMatch(page,/id="ai-level-button"/,'AI answer level picker removed');
+ assert.doesNotMatch(page,/id="level-steps"/,'top-right level steps removed');
+ assert.doesNotMatch(page,/id="privacy-toggle"/,'header 안내 button removed');
+ assert.doesNotMatch(page,/id="level-panel"/,'level panel removed with level steps');
+ assert.match(page,/id="history-toggle"/,'history toggle kept at right');
+ assert.match(page,/id="bollyMenuToggle"/,'menu toggle kept at left');
+ assert.match(page,/openParticipationForLevel/,'locked level opens participation');
+}
