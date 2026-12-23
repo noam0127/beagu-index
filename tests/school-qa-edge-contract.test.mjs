@@ -717,7 +717,9 @@ test("natural clarify: 고정 문구 대신 assistant_reply·clarify_options로 
   assert.match(src, /const ASSISTANT_FALLBACK_POOLS: Record</);
   assert.match(src, /function pickAssistantFallback\(/);
   assert.match(src, /function suggestedQuestions\(sidoName: string \| null, question = ""\): string\[\]/);
-  assert.match(src, /\$\{DEFAULT_YEAR\}년 \$\{short\} 토요근무 비율 알려줘/);
+  assert.match(src, /\$\{DEFAULT_YEAR\}년 \$\{short\} 조퇴 구두보고 비율 알려줘/);
+  // 4년치 주관식 기반 예시 질문 — general 폴백 예시에 부산 편중 문구가 남지 않는다.
+  assert.doesNotMatch(src, /2025년 부산 토요근무 비율/);
   // 안내 AI 프롬프트에는 숫자·순위 금지와 2026 미승인 고지가 고정된다
   const promptAt = src.indexOf("function buildAssistantPrompt(");
   const prompt = src.slice(promptAt, src.indexOf("function sanitizeAssistantReply"));
