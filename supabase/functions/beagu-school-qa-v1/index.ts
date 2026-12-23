@@ -2130,13 +2130,18 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
 
 function leadingRegionHint(question: string, schoolQuery: string): string | null {
   const q = String(question ?? "").trim().replace(/\s+/g, " ");
-  const first = q.split(" ")[0] ?? "";
-  if (!/^[가-힣]{2,4}$/u.test(first)) return null;
   const stem = String(schoolQuery ?? "").replace(/초등학교$|초$/u, "");
   if (!stem) return null;
   const sIdx = q.indexOf(stem);
   if (sIdx <= 0) return null;
-  return q.indexOf(first) < sIdx ? first : null;
+  // 학교 이름 앞에 붙은 토큰들의 끝에서부터 2~4글자 한글 토큰을 찾는다
+  // (「강릉 유천초」, 「2026년 강릉 유천초 교직관행 지수」 모두 같은 규칙으로).
+  const tokens = q.slice(0, sIdx).trim().split(" ").filter(Boolean);
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const t = tokens[i].replace(/[^가-힣]/gu, "");
+    if (/^[가-힣]{2,4}$/u.test(t)) return t;
+  }
+  return null;
 }
 
 async function lv0EstimateResponse(args: {
