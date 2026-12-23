@@ -2085,6 +2085,33 @@ function formatDomainPositionLines(
   return lines.length > 0 ? `\n\n비교(2026 분야별 지수 · 0~100)\n${lines.join("\n")}` : "";
 }
 
+type OfficialPosItem = {
+  fact_key?: string; school_val?: number | null;
+  national_avg?: number | null; national_n?: number | null;
+  sido_avg?: number | null; sido_n?: number | null;
+  office_avg?: number | null; office_n?: number | null;
+  size_band?: string | null; size_avg?: number | null; size_n?: number | null;
+};
+type OfficialPosResult = { items?: OfficialPosItem[] };
+
+function formatOfficialPositionLines(
+  school: PublicSchool, factLabel: string, unit: string, pos: OfficialPosResult | null,
+): string {
+  const items = Array.isArray(pos?.items) ? pos!.items : [];
+  if (items.length === 0) return "";
+  const it = items[0];
+  const val = numOrNull(it.school_val);
+  if (val === null) return "";
+  const parts: string[] = [];
+  if (numOrNull(it.national_avg) !== null && it.national_n) parts.push(`전국 ${it.national_n}개교 ${it.national_avg}${unit}`);
+  if (numOrNull(it.sido_avg) !== null && it.sido_n) parts.push(`${school.sido_standard} ${it.sido_n}개교 ${it.sido_avg}${unit}`);
+  const area = officeAreaName(school.support_office || "");
+  if (numOrNull(it.office_avg) !== null && it.office_n && area) parts.push(`${area} ${it.office_n}개교 ${it.office_avg}${unit}`);
+  if (numOrNull(it.size_avg) !== null && it.size_n && it.size_band) parts.push(`${it.size_band} ${it.size_n}개교 ${it.size_avg}${unit}`);
+  if (parts.length === 0) return "";
+  return `\n\n비교(공시 · ${factLabel}) · 우리 학교 ${val}${unit}\n${parts.join(" · ")}`;
+}
+
 function officeAreaName(office: string): string {
   let v = String(office ?? "").trim();
   const prefixes = ["서울특별시", "부산광역시", "대구광역시", "인천광역시", "광주광역시", "대전광역시", "울산광역시",
@@ -2762,6 +2789,12 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
       schoolItemMessage = `${schoolItemMessage}\n\n역대 배구지수 · ${yearly} (평균 ${ownAvg !== null ? pctText(ownAvg) : "자료 없음"})`;
     }
     const posLines_schoolItemMessage = estimatePositionLines(school, ownAvg, schoolItemEstimate);
+    if (valueLabel) {
+      const moodLead = posLines_schoolItemMessage.length > 0
+        ? posLines_schoolItemMessage[0]
+        : (ownAvg !== null ? `역대 배구지수 평균은 백분위 ${ownAvg}%예요.` : "공개된 역대 지수 비교를 함께 참고해 보세요.");
+      schoolItemMessage = `분위기 요약 · 「${yearItem.label}」 대표값은 「${valueLabel}」이고, ${moodLead}\n\n${schoolItemMessage}`;
+    }
     const cultureLine_schoolItemMessage = posLines_schoolItemMessage.length > 0 ? posLines_schoolItemMessage.join(" ") : (ownAvg !== null ? CULTURE_INTERPRET_LINE : "");
     if (simCount > 0 && simAvg !== null) {
       schoolItemMessage = `${schoolItemMessage}\n예상 · 학생 수·비율이 비슷한 초등학교 ${simCount}개교 평균은 ${pctText(simAvg)}예요. ` +
@@ -4731,7 +4764,12 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       address: school.address ?? null,
       school_url: schoolReportUrl(school.school_id),
       evidence: { source: "beagu_school_report_official_facts(APPROVED)", reference_year: referenceYear },
-      message: answerText.message,
+      message: answerText.message + await (async () => {
+        const oPos = await callRpc<OfficialPosResult>("beagu_official_position", {
+          p_school_id: school.school_id, p_fact_key: fact,
+        });
+        return formatOfficialPositionLines(school, factMeta.label, factMeta.unit, oPos);
+      })(),
       answer_text_source: answerText.answer_text_source,
       answer_links: answerText.answer_links,
       ...contextField,
