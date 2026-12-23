@@ -252,6 +252,13 @@
 .hq-hint,.hq-full-question{font-size:13px;line-height:1.65;color:#40506b;margin:10px 0 0;overflow-wrap:anywhere}
 .hq-hint{padding:9px 11px;background:#eef4fd;border-radius:9px}
 .hq-detail[hidden],.hq-hint[hidden]{display:none}
+.hq-multi-note{font-size:12px;line-height:1.55;color:#4d5f7a;margin:6px 2px 0}
+.hq-cell .hq-choice.hq-more{color:#68788f;font-weight:600}
+.db-layout .db-refs .db-size-tip{appearance:none;box-sizing:border-box;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;line-height:inherit;cursor:pointer;white-space:nowrap;text-decoration:underline dotted;text-underline-offset:2px;touch-action:manipulation}
+.db-layout .db-refs .db-size-tip:focus-visible{outline:2px solid #285bb4;outline-offset:1px;border-radius:4px}
+.db-layout .db-refs .db-size-tip[aria-expanded=true]{color:#1b4a8a}
+.db-layout .db-size-tip-text{margin:5px 6px 2px;padding:7px 9px;background:#eef4fd;border-radius:8px;font-size:12px;font-weight:600;line-height:1.55;color:#354b6b;text-align:left;white-space:normal}
+.db-layout .db-size-tip-text[hidden]{display:none}
 #historyYears .question-list>.question-row{min-width:0}
 #historyYears .question-list .hq-cell{font-weight:600}
 @media(min-width:721px){
@@ -676,7 +683,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/school-search-card-v1.js?v=subscriptions-20261223-menu-unify-r2"></script>
 <script src="js/school-view-counts-v1.js?v=20261220-owner1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
-<script src="js/beagu-card-report-analysis-v1.js?v=domain-rank-3"></script>
+<script src="js/beagu-card-report-analysis-v1.js?v=domain-rank-4"></script>
 <script src="js/beagu-report-action-dock-v1.js?v=20261216-together-r2"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
 <script type="application/json" id="embeddedCatalog">{
@@ -3260,7 +3267,17 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       }
     });
   }
-  function questionComparisonVisual({nation,regional,school,similar,schoolTop,options,year,area}){
+  // 바깥을 누르면 열린 설명을 닫는다(모바일 터치 포함).
+  document.addEventListener('click',event=>{
+    const target=event.target instanceof Element?event.target:null;
+    if(target&&target.closest('.hq-table .hq-tip'))return;
+    document.querySelectorAll('.hq-table .hq-tip[aria-expanded="true"]').forEach(el=>{
+      el.setAttribute('aria-expanded','false');
+      const id=el.getAttribute('aria-controls'),panel=id?document.getElementById(id):null;
+      if(panel)panel.hidden=true;
+    });
+  });
+  function questionComparisonVisual({nation,regional,school,similar,schoolTop,options,year,area,multi,sizeBand,schoolMore}){
     const root=document.createElement('section');
     root.className='question-visual hq-table';
     const regionName=area||'지역';
@@ -3268,15 +3285,20 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     const values=document.createElement('div');values.className='hq-values';
     const hint=document.createElement('p');hint.className='hq-hint';hint.setAttribute('aria-live','polite');
     const circled='①②③④⑤';
+    const multiText=multi?' 복수선택 문항이라 상위 5개만 표시합니다.':'';
+    const bandText=typeof sizeBand==='string'&&sizeBand?' 이 학교가 속한 학생 수 구간은 '+sizeBand+'(공시 학생 수 기준 · 8단계 규모)입니다.':'';
     for(const [role,label,value,top] of [
       ['school','우리학교',school,schoolTop],
       ['nation','전국',nation,null],
       ['region',regionName,regional,null],
       ['similar','학교규모',similar,null]
     ]){
-      const tip=(role==='school'?'문항과 우리 학교에서 가장 많이 고른 보기입니다. 문항 제목을 누르면 질문과 보기를 확인할 수 있습니다.':
-        (role==='similar'?'비슷한 규모의 학교':label)+'의 비교값입니다. 문항에 따라 평균에 가장 가까운 보기 또는 대표 보기를 표시합니다.')+
-        ' 복수선택 문항은 최대 5개까지 표시합니다.';
+      const tip=(role==='school'
+        ?(multi?'우리 학교 응답에서 선택된 보기입니다.':'문항과 우리 학교에서 가장 많이 고른 보기입니다.')+' 문항 제목을 누르면 질문과 보기를 확인할 수 있습니다.'
+        :role==='similar'
+          ?'비슷한 학생 수 규모의 초등학교들과 비교한 값입니다.'+bandText+' 문항에 따라 평균에 가장 가까운 보기 또는 대표 보기를 표시합니다.'
+          :label+'의 비교값입니다. 문항에 따라 평균에 가장 가까운 보기 또는 대표 보기를 표시합니다.')
+        +multiText;
       const heading=document.createElement('button');heading.tabIndex=0;heading.className='hq-tip';
       heading.dataset.tip=tip;heading.textContent=label;
       historyDisclosure(heading,hint);head.append(heading);
@@ -3287,20 +3309,36 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       if(Array.isArray(ranked)&&ranked.length){
         ranked.slice(0,5).forEach((name,index)=>{
           const line=document.createElement('span');line.className='hq-choice';
-          line.textContent=circled[index]+' '+(window.BeaguHistoryQuestion?.bareLabel(name)??name);cell.append(line);
+          const clean=window.BeaguHistoryQuestion?.bareLabel(name)??name;
+          // 전국·지역·학교규모는 선택률 순서(①~⑤), 우리 학교는 선택한 보기 그대로 보여 준다.
+          line.textContent=role==='school'?clean:circled[index]+' '+clean;cell.append(line);
         });
+        if(role==='school'&&Number(schoolMore)>0){
+          const more=document.createElement('span');more.className='hq-choice hq-more';more.textContent='외 '+Number(schoolMore)+'개';cell.append(more);
+        }
       }else{
         const text=hqOptionText(value,options);
         if(text)cell.textContent=text;
         else{
           cell.classList.add('hq-empty');cell.textContent='자료 없음';
-          if(role!=='school')cell.dataset.tip=heading.dataset.tip=label+' · 이 연도와 문항에서 제공되는 비교값이 없습니다.';
+          if(role!=='school'){
+            const emptyNote=label+' · 이 연도와 문항에서 제공되는 비교값이 없습니다.';
+            cell.dataset.tip=heading.dataset.tip=role==='similar'?tip+' '+emptyNote:emptyNote;
+          }
         }
       }
       cell.setAttribute('aria-label',label+' '+Array.from(cell.childNodes,n=>n.textContent).join(', '));
       values.append(cell);
     }
-    root.append(head,values,hint);
+    root.append(head,values);
+    if(multi){const note=document.createElement('p');note.className='hq-multi-note';note.textContent='복수선택 문항이라 상위 5개만 표시합니다.';root.append(note);}
+    root.append(hint);
+    // 커서를 올려도 설명이 뜬다(데스크탑). 터치·키보드는 누르면 고정된다.
+    root.querySelectorAll('button.hq-tip').forEach(button=>{
+      button.addEventListener('mouseenter',()=>{if(!button.dataset.tip)return;hint.textContent=button.dataset.tip;hint.hidden=false;});
+      button.addEventListener('mouseleave',()=>{if(button.getAttribute('aria-expanded')==='true')return;if(!root.querySelector('.hq-tip[aria-expanded="true"]'))hint.hidden=true;});
+    });
+    root.addEventListener('mouseleave',()=>{if(!root.querySelector('.hq-tip[aria-expanded="true"]'))hint.hidden=true;});
     return root;
   }
   // 반복된 응답 방법 설명만 화면에서 생략합니다. 원본 질문 내용은 수정하지 않습니다.
@@ -3396,18 +3434,31 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     const national=benchmark(sourceNation,data?.nationalMeanOption);
     const regional=benchmark(sourceRegion,data?.regionalMeanOption);
     const similar=benchmark(historical.similarSize);
-    const isMulti=full?.kind==='multi'||/복수선택|중복선택/.test(item.label||'');
+    const isMulti=full?.kind==='multi'||/복수선택|중복선택/.test(item.label||'')||(state.selected===2025&&['Q03','Q04','Q30'].includes(item.id));
+    // 복수선택 문항의 우리 학교 값: 응답에서 선택된 보기(순위 없음).
+    // 2025년은 서버가 검증한 체크박스 선택 목록, 2026년은 승인 편집본의 선택 값이다.
+    const ownSelected=isMulti&&!locked?(
+      state.selected===2025
+        ?(Array.isArray(state.facilitySelections)?state.facilitySelections.find(x=>Number(x?.year)===2025&&x?.questionId===item.id)?.selectedOptions:null)
+        :(Array.isArray(state.facilityResults)?state.facilityResults.find(x=>x?.questionId===item.id&&x?.row===-1&&Array.isArray(x.values))?.values:null)
+    ):null;
+    const ownList=Array.isArray(ownSelected)?[...new Set(ownSelected.filter(v=>typeof v==='string'&&!window.BeaguHistoryQuestion?.isNonContentOption(v)).map(v=>window.BeaguHistoryQuestion?.bareLabel(v)??v))]:null;
     const schoolTop=isMulti&&itemApproved&&Array.isArray(data?.distribution)
       ?data.distribution.filter(x=>x&&typeof x.label==='string'&&Number(x.count)>0&&!window.BeaguHistoryQuestion?.isNonContentOption(x.label))
         .sort((a,b)=>Number(b.count)-Number(a.count)).slice(0,5).map(x=>window.BeaguHistoryQuestion?.bareLabel(x.label)??x.label)
-      :null;
+      :(ownList&&ownList.length?ownList.slice(0,5):null);
+    const schoolMore=ownList&&ownList.length>5?ownList.length-5:0;
+    // 학교규모 설명에 쓸 이 학교의 학생 수 구간(공시 학생 수 · 8단계).
+    const sizeBand=typeof historical?.similarSize?.sizeBand==='string'&&historical.similarSize.sizeBand
+      ?historical.similarSize.sizeBand
+      :(typeof geographyComparisonCache[comparisonKey]?.sizeBand==='string'?geographyComparisonCache[comparisonKey].sizeBand:null);
     // 반드시 문항과 선택지보다 앞에 비교표가 나타납니다.
     if(!isFreeText&&!(state.selected===2026&&['Q31','Q50','Q51'].includes(item.id))){
       const chart=questionComparisonVisual({
         nation:canCompare?national:null,regional:canCompare?regional:null,
-        similar:canCompare?similar:null,schoolTop:itemApproved?schoolTop:null,
+        similar:canCompare?similar:null,schoolTop,
         school:itemApproved?contentOnly(majority):null,
-        options,year:state.selected,area
+        options,year:state.selected,area,multi:isMulti,sizeBand,schoolMore
       });
       if(!canCompare){
         chart.replaceChildren();
@@ -3450,8 +3501,10 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       const list=reviewedPeerLabels(m,mode,v=>allowed(row,{kind:m.kind,value:v})===v);
       if(!list)return null;
       const checked=filter([{questionId:qid,row,values:list}]);
-      return checked.length===1&&checked[0].values.length===list.length&&
-        checked[0].values.every((v,i)=>v===list[i])?list:null;
+      if(checked.length!==1||!Array.isArray(checked[0].values))return null;
+      // 다중선택의 '없음' 보기는 궝정 보기가 함께 있으면 표시 단계에서 빠진다(filterResults).
+      const kept=list.filter(v=>checked[0].values.includes(v));
+      return kept.length===checked[0].values.length&&checked[0].values.every((v,i)=>v===kept[i])?list:null;
     };
     if(full.kind==='grid'){
       if(metric.kind!=='grid'||!Array.isArray(metric.rows))return null;
