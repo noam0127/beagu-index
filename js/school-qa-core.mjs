@@ -2462,7 +2462,9 @@ export function buildValuePriorityPrompt(input = {}) {
 export function validateFactExpectationText(text) {
   const s = String(text ?? "");
   if (!s.trim()) return { ok: false, reason: "empty" };
-  const hasPrediction = /가능성|것으로\s*보|일\s*것|예측|추정|짐작|아마|것\s*같|듯해|클\s*거예요|클\s*겁니다|일\s*거예요|될\s*거예요/.test(s);
+  // 「예측 가능한 학교」·「예측가능성」은 학교 조건을 부르는 이름이지 예측 문장이 아니므로 검사에서 뺀다.
+  const predictionBasis = s.replace(/예측\s*가?능(?:성|한\s*학교|한)?/gu, "");
+  const hasPrediction = /가능성|것으로\s*보|일\s*것|예측|추정|짐작|아마|것\s*같|듯해|클\s*거예요|클\s*겁니다|일\s*거예요|될\s*거예요/.test(predictionBasis);
   if (hasPrediction && !/예상/.test(s)) return { ok: false, reason: "unlabeled_prediction" };
   // 단정 표현은 예상 문장 안이든 뒤 문장이든 예측과 함께 있으면 거절한다.
   if (hasPrediction && /반드시|틀림없이|확실히|분명히/.test(s)) {
