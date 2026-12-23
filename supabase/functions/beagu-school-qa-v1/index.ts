@@ -3007,24 +3007,40 @@ async function answerSchoolCulture(input: SchoolCultureInput): Promise<Response>
   const { question, schoolQuery, caller, userLevel, aiLevel, basePayload, usageFields } = input;
   const logBase = { question, matchedBy: "rule" as const, aiLevel };
 
-  // 1) 개별 학교 조사값 기반 예상은 school_item과 같은 경계(Lv.1+)로 닫는다.
+  // 1) Lv.0·비회원: 개별 조사값 대신 공개 정보 기반 대략 예상을 안내한다.
   if (userLevel < 1) {
-    logEvent("level_locked");
-    await recordQuestion(caller, { ...logBase, outcome: "level_locked" });
-    const identity = resolveIdentityNotice({
-      level: userLevel, authKind: caller.authKind, context: "deep_locked",
-      shownKind: input.identityNoticeShownKind ?? null,
-    });
-    return jsonResponse(200, {
-      status: "level_locked",
-      intent: "school_culture",
-      ...basePayload,
-      required_level: 1,
-      message: identity.notice ??
-        "개별 학교의 교직문화 예상은 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다. 조사결과를 근거로 예상까지 나눠 안내합니다.",
-      ...(identity.kind ? { identity_notice_kind: identity.kind } : {}),
-      ...usageFields,
-    });
+    let estLookup = await findSchools(schoolQuery, detectSidoName(question), null);
+    if (estLookup.kind === "multiple") {
+      const hint = leadingRegionHint(question, schoolQuery);
+      if (hint) {
+        const hinted = await findSchools(schoolQuery, detectSidoName(question), hint);
+        if (hinted.kind === "found") estLookup = hinted;
+      }
+    }
+    if (estLookup.kind === "found") {
+      return await lv0EstimateResponse({
+        question, school: estLookup.school, caller, aiLevel,
+        matchedBy: "rule", intent: "lv0_estimate", basePayload, usageFields,
+      });
+    }
+    if (estLookup.kind === "none") {
+      logEvent("clarify");
+      await recordQuestion(caller, { ...logBase, outcome: "clarify" });
+      const message = "해당 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.";
+      return jsonResponse(200, {
+        status: "clarify", intent: "school_culture", ...basePayload, ai_level: aiLevel,
+        message, clarify_question: message, ...usageFields,
+      });
+    }
+    if (estLookup.kind === "multiple") {
+      const { message, options } = multipleSchoolClarify(estLookup.schools, detectSidoName(question));
+      logEvent("clarify");
+      await recordQuestion(caller, { ...logBase, outcome: "clarify" });
+      return jsonResponse(200, {
+        status: "clarify", intent: "school_culture", ...basePayload, ai_level: aiLevel,
+        message, clarify_question: message, clarify_options: options, ...usageFields,
+      });
+    }
   }
 
   // 2) 학교 조회(공개 기본 컬럼만)
@@ -3161,6 +3177,26 @@ async function answerSchoolCulture(input: SchoolCultureInput): Promise<Response>
     },
     links: schoolAnswerLinks([school], { question, region: school.sido_standard, office: school.support_office ?? "" }),
   });
+  // 역대 공개 백분위와 비슷한 학교 평균으로 본 대략 예상을 덧붙인다.
+  let cultureMessage = answerText.message;
+  let cultureEstimate: Lv0Estimate | null = null;
+  {
+    const estRpc = await callRpc<Lv0Estimate | Lv0Estimate[]>("beagu_lv0_school_estimate", { p_school_id: school.school_id });
+    cultureEstimate = Array.isArray(estRpc) ? (estRpc[0] ?? null) : estRpc;
+    const simCount = numOrNull(cultureEstimate?.similar_count) ?? 0;
+    const simAvg = numOrNull(cultureEstimate?.similar_avg_percentile);
+    const ownAvg = numOrNull(cultureEstimate?.own_avg_percentile);
+    const ownYears = Array.isArray(cultureEstimate?.own_years) ? cultureEstimate!.own_years : [];
+    if (ownYears.length > 0) {
+      const yearly = ownYears.map((y) => `${y.year}년 ${pctText(y.percentile)}`).join(" · ");
+      cultureMessage = `${cultureMessage}\n\n역대 배구지수 · ${yearly} (평균 ${ownAvg !== null ? pctText(ownAvg) : "자료 없음"})`;
+    }
+    if (simCount > 0 && simAvg !== null) {
+      cultureMessage = `${cultureMessage}\n예상 · 학생 수·비율이 비슷한 초등학교 ${simCount}개교 평균은 ${pctText(simAvg)}예요. ` +
+        (ownAvg !== null ? `이 학교의 역대 평균 ${pctText(ownAvg)}와 견주어 대략 참고해 보세요. ` : "이 학교는 공개된 역대 기록이 없어 대략 가늠하는 참고로만 봐 주세요. ") +
+        "연도마다 문항·산식과 비교집단이 달라 단정은 어려워요.";
+    }
+  }
   return jsonResponse(200, {
     status: "answered",
     intent: "school_culture",
@@ -3186,7 +3222,8 @@ async function answerSchoolCulture(input: SchoolCultureInput): Promise<Response>
       item_count: itemFacts.length,
       context_count: contextFacts.length,
     },
-    message: answerText.message,
+    message: cultureMessage,
+    ...(cultureEstimate ? { lv_estimate: cultureEstimate } : {}),
     answer_text_source: answerText.answer_text_source,
     answer_links: answerText.answer_links,
     plan_context: planContextFromQuery({
