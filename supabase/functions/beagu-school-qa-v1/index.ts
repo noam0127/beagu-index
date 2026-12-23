@@ -2452,6 +2452,15 @@ async function findSchoolsWithHint(
   allowAnyStatus = false,
 ): Promise<SchoolLookup> {
   const first = await findSchools(schoolQuery, sidoName, sigungu, allowAnyStatus);
+  if (first.kind === "none" && /\s+/.test(schoolQuery.trim())) {
+    const parts = schoolQuery.trim().split(/\s+/);
+    const tailSchool = parts[parts.length - 1];
+    const headHint = parts.slice(0, -1).join(" ").replace(/(?:특별시|광역시|특별자치시|특별자치도|도|시|군|구)$/g, "");
+    if (tailSchool && tailSchool.length >= 2) {
+      const splitTry = await findSchools(tailSchool, sidoName, sigungu ?? (headHint.length >= 2 ? headHint : null), allowAnyStatus);
+      if (splitTry.kind !== "none") return splitTry;
+    }
+  }
   if (first.kind !== "multiple" || sigungu) return first;
   const hint = leadingRegionHint(question, schoolQuery);
   if (!hint) return first;
