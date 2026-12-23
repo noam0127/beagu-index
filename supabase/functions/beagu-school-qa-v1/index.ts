@@ -2019,7 +2019,6 @@ function officeAreaName(office: string): string {
   }
   v = v.replace(/교육지원청$/u, "").replace(/교육청$/u, "").trim();
   v = v.replace(/(?:시|군|구)$/u, "").trim();
-  if (v.length > 3) v = v.slice(0, 2);
   return v || String(office ?? "");
 }
 
