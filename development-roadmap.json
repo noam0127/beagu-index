@@ -7587,6 +7587,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 337,
+      "version": "v2.01.50",
+      "name": "4년의 말을 듣는 코트",
+      "scope": "4년의 말을 듣는 코트 · 2023~2026 주관식 응답에서 선생님들이 반복해 쓴 고민(조퇴·병가 복무, 방학 중 근무, 학부모 민원·아동학대 신고, 업무분장, 친목회, 결재, 수업시수)을 school-qa.html·index.html 첫 화면 예시 질문 칩 8개로 바꿨습니다. 지역은 서울·강원·경기·전남·제주·충남·부산·경북으로 고르게 나눴고, 모든 칩은 2025년 공개 승인 문항의 시도별 비율로 답합니다. 볼리 Edge beagu-school-qa-v1 v99의 후속·대체 질문 칩도 같은 주제·지역 분포로 개편했습니다(서버 별도 배포). 서버·DB 변경은 없습니다.",
+      "scope_type": "bolly-subjective-chips",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v20150-bolly-chips-20261223",
+      "baseline_sha": "6260149039d1f6b2d0fd78c90342ffdc6a4078b7",
+      "dependencies": [
+        "v2.01.49"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
