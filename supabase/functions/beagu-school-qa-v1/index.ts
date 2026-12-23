@@ -2787,6 +2787,14 @@ async function findSchools(
   return { kind: "multiple", schools: sorted.slice(0, MAX_CLARIFY_SCHOOLS) };
 }
 
+const NO_SPACE_SIDO_PREFIXES: ReadonlyArray<[string, string]> = [
+  ["서울", "서울특별시"], ["부산", "부산광역시"], ["대구", "대구광역시"], ["인천", "인천광역시"],
+  ["광주", "광주광역시"], ["대전", "대전광역시"], ["울산", "울산광역시"], ["세종", "세종특별자치시"],
+  ["경기", "경기도"], ["강원", "강원특별자치도"], ["충북", "충청북도"], ["충남", "충청남도"],
+  ["전북", "전북특별자치도"], ["전남", "전라남도"], ["경북", "경상북도"], ["경남", "경상남도"],
+  ["제주", "제주특별자치도"],
+];
+
 async function findSchoolsWithHint(
   schoolQuery: string,
   sidoName: string | null,
@@ -2802,6 +2810,18 @@ async function findSchoolsWithHint(
     if (tailSchool && tailSchool.length >= 2) {
       const splitTry = await findSchools(tailSchool, sidoName, sigungu ?? (headHint.length >= 2 ? headHint : null), allowAnyStatus);
       if (splitTry.kind !== "none") return splitTry;
+    }
+  }
+  if (first.kind === "none" && !/\s+/.test(schoolQuery.trim())) {
+    const trimmed = schoolQuery.trim();
+    for (const [prefix, fullSido] of NO_SPACE_SIDO_PREFIXES) {
+      if (!trimmed.startsWith(prefix)) continue;
+      const rest = trimmed.slice(prefix.length);
+      const restStem = rest.replace(/(?:초등학교|초)$/u, "");
+      if (restStem.length >= 2 && /(?:초등학교|초)$/u.test(rest)) {
+        const prefixTry = await findSchools(rest, sidoName ?? fullSido, sigungu, allowAnyStatus);
+        if (prefixTry.kind !== "none") return prefixTry;
+      }
     }
   }
   if (first.kind !== "multiple" || sigungu) return first;
@@ -2867,15 +2887,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
   //    어떤 것도 알려 주지 않고, 학교 명부를 조회하기 전에 닫는다.
   if (isItem && userLevel < 1) {
     // Lv.0·비회원: 문항별 결과 대신 공개 정보만으로 대략적인 예측을 안내한다.
-    let estLookup = await findSchools(query.schoolQuery, query.sido, query.sigungu);
-    if (estLookup.kind === "multiple" && !query.sigungu) {
-      // 「강릉 유천초」처럼 학교명 앞에 시군구 이름만 붙인 질문은 그 토큰으로 주소를 좁힌다.
-      const hint = leadingRegionHint(question, query.schoolQuery);
-      if (hint) {
-        const hinted = await findSchools(query.schoolQuery, query.sido, hint);
-        if (hinted.kind === "found") estLookup = hinted;
-      }
-    }
+    const estLookup = await findSchoolsWithHint(query.schoolQuery, query.sido, query.sigungu, question);
     if (estLookup.kind === "found") {
       return await lv0EstimateResponse({
         question, school: estLookup.school, caller: input.caller, aiLevel,
@@ -3348,14 +3360,7 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
   // 1) Lv.0·비회원: 2026 분야별 지수 대신 공개 정보 기반 대략 예상을 안내한다.
   if (userLevel < 1) {
     if (schoolQuery) {
-      let estLookup = await findSchools(schoolQuery, query.sido ?? null, query.sigungu ?? null);
-      if (estLookup.kind === "multiple" && !query.sigungu) {
-        const hint = leadingRegionHint(question, schoolQuery);
-        if (hint) {
-          const hinted = await findSchools(schoolQuery, query.sido ?? null, hint);
-          if (hinted.kind === "found") estLookup = hinted;
-        }
-      }
+      const estLookup = await findSchoolsWithHint(schoolQuery, query.sido ?? null, query.sigungu ?? null, question);
       if (estLookup.kind === "found") {
         return await lv0EstimateResponse({
           question, school: estLookup.school, caller, aiLevel,
@@ -5002,7 +5007,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     if (userLevel < 1 && !PUBLIC_FACT_KEYS.includes(factRequested)) {
       const factSchoolQuery = typeof plan.schoolQuery === "string" ? plan.schoolQuery : "";
       if (factSchoolQuery) {
-        const factLookup = await findSchools(factSchoolQuery, planSido, planSigungu);
+        const factLookup = await findSchoolsWithHint(factSchoolQuery, planSido, planSigungu, question);
         if (factLookup.kind === "found") {
           return await lv0EstimateResponse({
             question, school: factLookup.school, caller, aiLevel,
@@ -6187,6 +6192,51 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       });
     }
     query = interpreted.query;
+  }
+
+  // 5-0) 규칙으로 잡힌 2026년 공개 전 문항 질문(지역 미지정 포함)
+  if ((query as { intent: string }).intent === "publication_pending") {
+    const qKey = (query as { questionKey?: string | null }).questionKey ?? null;
+    const item = catalogItemByKey(qKey);
+    if (item && !isApprovedCatalogItem(item)) {
+      const msg = pendingNoticeText(item);
+      logEvent("clarify");
+      await recordQuestion(caller, { question, outcome: "clarify", matchedBy, aiLevel });
+      return jsonResponse(200, {
+        status: "clarify",
+        message: msg,
+        clarify_question: msg,
+        question_key: item.key,
+        publication_status: "unpublished",
+        ...basePayload,
+        ...usageFields,
+      });
+    }
+    if (item) {
+      const approvedYears = Object.entries(item.yearIds ?? {})
+        .filter(([, entry]) => entry && entry.publicationStatus === "approved_public")
+        .map(([yr]) => Number(yr))
+        .sort((a, b) => a - b);
+      const latestYear = approvedYears[approvedYears.length - 1] ?? 2025;
+      const msg =
+        `「${item.label}」의 2026년 문항별 결과는 아직 공개 승인 전이라 답할 수 없어요. 2026년은 분야별 지수 8종만 개인 참여코드 Lv.1 이상에서 개별 학교 단위로 볼 수 있어요.\n\n` +
+        `지금은 ${approvedYears.join(", ")}년 공개 승인된 결과를 안내할 수 있어요. 지역 이름을 함께 적어 다시 물어보시면 바로 찾아드릴게요.`;
+      logEvent("clarify");
+      await recordQuestion(caller, { question, outcome: "clarify", matchedBy, aiLevel });
+      return jsonResponse(200, {
+        status: "clarify",
+        message: msg,
+        clarify_question: msg,
+        clarify_options: [
+          `${latestYear}년 서울 ${item.label} 비율 알려줘`,
+          `${latestYear}년 강원 ${item.label} 비율 알려줘`,
+        ],
+        question_key: item.key,
+        publication_status: "unpublished_2026",
+        ...basePayload,
+        ...usageFields,
+      });
+    }
   }
 
   // 5-a) 지역 초등학교 명부 — "강원도의 학교들", "부산 연제구 초등학교 알려줘".

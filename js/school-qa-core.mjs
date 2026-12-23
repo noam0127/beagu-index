@@ -1540,6 +1540,26 @@ export const SERVICE_FAQ = Object.freeze([
     answer: "응답이 1~2명이면 그 학교를 단정해 말하기는 어렵다는 점을 먼저 알려드려요. 그래서 배구지수는 여러 응답이 모여 다수결 대표값이 정해질 때만 학교 값을 보여 주고, 유효 응답 학교가 3개교 미만인 지역은 아예 공개하지 않아요.\n\n응답이 적다는 건 그 시점 일부 선생님의 목소리라는 뜻일 뿐, 그 학교가 나쁘다는 뜻도 영구적인 낙인도 아니에요. 교직원과 관리자가 바뀌면 분위기도 달라지니, 숫자 대신 조퇴·병가·업무분장이 어떤 절차로 움직이는지 직접 물어보시는 편이 더 안전해요.",
   }),
   Object.freeze({
+    id: "unknown-option",
+    title: "‘모름’이나 ‘판단하기 어렵다’ 비율이 높은 건 무슨 뜻인가요?",
+    url: "faq.html",
+    urlLabel: "자주 묻는 질문",
+    keywords: ["모름", "판단하기 어렵", "판단 어렵", "모름 비율", "모름이 많", "모름 응답", "결측"],
+    pattern: /(?:모름|판단하기\s*어렵|잘\s*모르).{0,14}(?:뜻|의미|왜|많|높|해석|점수|없는|좋)/,
+    exclude: /비율\s*알려|몇\s*%|몇\s*퍼센트|초등학교|[가-힣]{2,}초/,
+    answer: "‘모름’이나 ‘판단하기 어렵다’는 그런 일이 전혀 없다는 뜻도, 좋은 점수나 나쁜 점수도 아니에요. 응답하신 선생님이 직접 겪어 보지 못했거나 절차를 알 수 없어 판단을 유보한 결측 값이에요.\n\n예를 들어 2025년 조사에서도 아동학대 신고 관련 문항은 ‘모름’(48.9%)이 ‘없음’(43.2%)보다 많았어요. 그래서 배구지수는 ‘모름’을 0이나 보통으로 억지로 바꾸지 않고 그대로 보여 드리고, 전보 전에는 “이 절차를 누구에게 물어보면 알 수 있는지”를 함께 확인해 보시길 권해요.",
+  }),
+  Object.freeze({
+    id: "staff-turnover",
+    title: "작년 자료인데 교장·교직원이 바뀌었어도 참고할 수 있나요?",
+    url: "faq.html",
+    urlLabel: "자주 묻는 질문",
+    keywords: ["교직원 바뀌", "교장 바뀌", "교감 바뀌", "관리자 바뀌", "교직원 교체", "전보로 바뀌", "작년 자료", "올해 달라", "지금은 다를"],
+    pattern: /(?:교장|교감|관리자|교직원|선생님|분위기).{0,10}(?:바뀌|바꿨|교체|달라졌|다를|이동).{0,14}(?:참고|믿|의미|소용|영향|여전)|(?:작년|예전|지난).{0,8}(?:자료|결과|데이터).{0,12}(?:바뀌|교체|참고|믿)/,
+    exclude: /초등학교|[가-힣]{2,}초/,
+    answer: "학교 이름과 건물은 그대로여도 교장 선생님과 교직원이 바뀌면 학교 분위기와 운영 방식은 얼마든지 달라질 수 있어요. 그래서 배구지수는 어느 학교에 영구적인 낙인을 찍는 자료가 아니라, 그 해 응답하신 선생님들이 겪은 근무 조건의 기록으로 읽으셔야 해요.\n\n다만 사람이 바뀌어도 쉽게 달라지지 않는 학교 규모·공시 교원 구성과, 업무분장·복무 결재처럼 문서와 관행으로 굳은 절차는 참고가 돼요. 2023~2025년 연도별 흐름을 함께 보시고, 실제 전보 전에는 바뀐 뒤의 절차가 어떻게 굴러가는지 직접 확인해 보시는 게 가장 안전해요.",
+  }),
+  Object.freeze({
     id: "survey-response-edit",
     title: "내가 한 설문 응답을 고치거나 지우고 싶어요",
     url: "survey.html",
@@ -3254,7 +3274,28 @@ export function matchFullCatalogQuery(text, options = {}) {
     return { ok: false, reason: "question_missing" };
   }
 
-  if (!sido) return { ok: false, reason: "region_missing" };
+  if (!sido) {
+    if (
+      year === 2026 &&
+      qMatch.items.length === 1 &&
+      !/분야별\s*지수|교직관행|교직원\s*문화|복무관행|업무부하|조직운영|체험학습\s*관행|학교환경|학생·학부모\s*문화/.test(raw)
+    ) {
+      return {
+        ok: true,
+        source: "rule",
+        query: {
+          intent: "publication_pending",
+          questionKey: qMatch.items[0].key,
+          year: 2026,
+          sido: null,
+          sigungu: null,
+          value: null,
+          schoolQuery: null,
+        },
+      };
+    }
+    return { ok: false, reason: "region_missing" };
+  }
 
   if (qMatch.items.length === 0) {
     const wantsSchoolList = REGION_SCHOOL_KEYWORDS.some((k) => hay.includes(normalizeText(k)));
