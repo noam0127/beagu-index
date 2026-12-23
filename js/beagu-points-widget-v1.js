@@ -1,0 +1,170 @@
+(() => {
+  'use strict';
+
+  const API_URL = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
+  const KEY = 'beagu-level-session-v1';
+  const MEMBER_KEY = 'beagu-member-login-session-v2';
+
+  const panel = document.getElementById('beaguPointsPanel');
+  if (!panel) return;
+
+  const totalEl = document.getElementById('beaguPointsTotal');
+  const barEl = document.getElementById('beaguPointsProgressBar');
+  const fillEl = document.getElementById('beaguPointsProgressFill');
+  const hintEl = document.getElementById('beaguPointsHint');
+  const ledgerWrap = document.getElementById('beaguPointsLedgerWrap');
+  const ledgerList = document.getElementById('beaguPointsLedgerList');
+  const copyBtn = document.getElementById('beaguPointsCopyInvite');
+  const loginBtn = document.getElementById('beaguPointsLoginBtn');
+
+  let currentReferralCode = '';
+
+  const getToken = () => {
+    try {
+      return localStorage.getItem(KEY) || localStorage.getItem(MEMBER_KEY) || '';
+    } catch (_) {
+      return '';
+    }
+  };
+
+  const REASON_LABELS = {
+    survey_stage_1: '1스테이지 설문 완료',
+    survey_stage_2: '2스테이지 설문 완료',
+    survey_stage_3: '3스테이지 설문 완료',
+    survey_stage_4: '4스테이지 설문 완료',
+    referral_reward: '유효 초대 보상',
+    legacy_lv1_grant: '기존 Lv.1 회원 소급',
+    legacy_lv2_grant: '기존 Lv.2 회원 소급',
+  };
+
+  function setProgress(points, maxPoints = 200) {
+    const safePts = Math.max(0, Number(points) || 0);
+    const pct = Math.min(100, Math.round((safePts / maxPoints) * 100));
+    if (totalEl) totalEl.innerHTML = `${safePts.toLocaleString('ko-KR')}<small>pt</small>`;
+    if (fillEl) fillEl.style.width = `${pct}%`;
+    if (barEl) {
+      barEl.setAttribute('aria-valuenow', String(safePts));
+      barEl.setAttribute('aria-valuetext', `${safePts}포인트 (Lv.2 기준 200포인트 중 ${pct}%)`);
+    }
+  }
+
+  function renderLedger(entries) {
+    if (!ledgerWrap || !ledgerList) return;
+    if (!Array.isArray(entries) || entries.length === 0) {
+      ledgerWrap.hidden = true;
+      ledgerList.innerHTML = '';
+      return;
+    }
+    ledgerList.innerHTML = '';
+    for (const item of entries.slice(0, 6)) {
+      const li = document.createElement('li');
+      li.className = 'beagu-points-ledger-item';
+      const label = document.createElement('span');
+      const reason = REASON_LABELS[item.reason] || item.reason || '포인트 적립';
+      label.textContent = item.created_at
+        ? `${reason} · ${String(item.created_at).slice(0, 10)}`
+        : reason;
+      const delta = document.createElement('span');
+      delta.className = 'beagu-points-ledger-delta';
+      const pts = Number(item.points ?? item.delta ?? 0);
+      delta.textContent = `${pts >= 0 ? '+' : ''}${pts}pt`;
+      li.appendChild(label);
+      li.appendChild(delta);
+      ledgerList.appendChild(li);
+    }
+    ledgerWrap.hidden = false;
+  }
+
+  function renderGuest(level) {
+    setProgress(level === 2 ? 200 : level === 1 ? 100 : 0);
+    renderLedger([]);
+    currentReferralCode = '';
+    if (copyBtn) copyBtn.hidden = true;
+    if (loginBtn) loginBtn.hidden = Boolean(getToken());
+    if (hintEl) {
+      if (level === 2) {
+        hintEl.textContent = 'Lv.2 권한이 활성화되어 있어요. 200pt 이상 또는 챌린지 달성으로 확장 자료를 모두 열람할 수 있어요.';
+      } else if (level === 1) {
+        hintEl.textContent = 'Lv.1(100pt 기준) 상태예요. 2·3·4스테이지(총 +100pt)를 채우거나 유효 초대 1명으로 Lv.2에 도달할 수 있어요.';
+      } else {
+        hintEl.textContent = '1스테이지 설문(13문항)만 마쳐도 +100pt로 바로 Lv.1이 열려요. 200pt가 모이거나 1명을 초대하면 Lv.2로 올라갑니다.';
+      }
+    }
+  }
+
+  async function syncPointsSummary(detail) {
+    const token = getToken();
+    const level = typeof detail?.level === 'number' ? detail.level : null;
+    if (!token) {
+      renderGuest(0);
+      return;
+    }
+    if (loginBtn) loginBtn.hidden = true;
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        cache: 'no-store',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Beagu-Session': token,
+        },
+        body: JSON.stringify({ action: 'points_summary' }),
+      });
+      if (!res.ok) {
+        renderGuest(level ?? 0);
+        return;
+      }
+      const data = await res.json();
+      if (!data || data.ok === false) {
+        renderGuest(level ?? 0);
+        return;
+      }
+      const totalPoints = Number(data.total_points ?? data.points ?? (level === 2 ? 200 : level === 1 ? 100 : 0));
+      setProgress(totalPoints);
+      const effLevel = Number(data.effective_level ?? data.level ?? level ?? 0);
+      if (hintEl) {
+        if (effLevel >= 2) {
+          hintEl.textContent = `현재 Lv.${effLevel}(${totalPoints}pt)이에요. 공개 가능한 모든 확장 자료와 볼리 AI 상담을 이용할 수 있어요.`;
+        } else if (effLevel === 1) {
+          const remain = Math.max(0, 200 - totalPoints);
+          hintEl.textContent = `현재 Lv.1(${totalPoints}pt)이에요. Lv.2까지 ${remain}pt 남았어요(2~4스테이지 추가 참여 또는 유효 초대 1명).`;
+        } else {
+          const remain = Math.max(0, 100 - totalPoints);
+          hintEl.textContent = `현재 Lv.0(${totalPoints}pt)이에요. 1스테이지 완료 시 ${remain}pt를 채워 Lv.1이 바로 열립니다.`;
+        }
+      }
+      currentReferralCode = typeof data.referral_code === 'string' ? data.referral_code : '';
+      if (copyBtn) copyBtn.hidden = !currentReferralCode;
+      renderLedger(data.ledger || data.entries || []);
+    } catch (_) {
+      renderGuest(level ?? 0);
+    }
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      if (!currentReferralCode) return;
+      const shareUrl = `${window.location.origin}/survey.html?ref=${encodeURIComponent(currentReferralCode)}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copyBtn.textContent = '초대 링크 복사됨';
+        setTimeout(() => { copyBtn.textContent = '내 초대 링크 복사'; }, 2200);
+      } catch (_) {
+        copyBtn.textContent = `초대 코드: ${currentReferralCode}`;
+      }
+    });
+  }
+
+  if (loginBtn) {
+    loginBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      window.dispatchEvent(new CustomEvent('beagu:participation-open', { detail: { targetLevel: 1 } }));
+    });
+  }
+
+  window.addEventListener('beagu:level-state-updated', (event) => {
+    void syncPointsSummary(event?.detail);
+  });
+
+  renderGuest(0);
+})();
