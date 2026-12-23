@@ -1989,6 +1989,11 @@ type Lv0Estimate = {
   similar_avg_percentile: number | string | null;
   region_avg_percentile: number | string | null;
   region_count: number;
+  national_avg_percentile?: number | string | null;
+  national_count?: number;
+  support_office?: string | null;
+  office_avg_percentile?: number | string | null;
+  office_count?: number;
 };
 
 function numOrNull(v: unknown): number | null {
@@ -2015,6 +2020,11 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
   const similarAvg = numOrNull(est?.similar_avg_percentile);
   const regionAvg = numOrNull(est?.region_avg_percentile);
   const regionCount = numOrNull(est?.region_count) ?? 0;
+  const nationalAvg = numOrNull(est?.national_avg_percentile);
+  const nationalCount = numOrNull(est?.national_count) ?? 0;
+  const officeName = (typeof est?.support_office === "string" && est!.support_office) || school.support_office || "";
+  const officeAvg = numOrNull(est?.office_avg_percentile);
+  const officeCount = numOrNull(est?.office_count) ?? 0;
 
   const lines: string[] = [];
   lines.push(`${name} · 비회원(Lv.0) 예상`);
@@ -2036,8 +2046,15 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
 
   if (similarCount > 0 && similarAvg !== null) {
     lines.push(`비슷한 학교 ${similarCount}개교 평균 · ${pctText(similarAvg)}`);
-  } else if (regionCount > 0 && regionAvg !== null) {
+  }
+  if (regionCount > 0 && regionAvg !== null) {
     lines.push(`${school.sido_standard} 초등학교 ${regionCount}개교 평균 · ${pctText(regionAvg)}`);
+  }
+  if (officeCount > 0 && officeAvg !== null) {
+    lines.push(`${spacedOfficeName(officeName)} ${officeCount}개교 평균 · ${pctText(officeAvg)}`);
+  }
+  if (nationalCount > 0 && nationalAvg !== null) {
+    lines.push(`전국 초등학교 ${nationalCount.toLocaleString("ko-KR")}개교 평균 · ${pctText(nationalAvg)}`);
   }
   lines.push("");
 
@@ -2051,6 +2068,22 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
     }
   } else if (regionCount > 0 && regionAvg !== null) {
     lines.push(`예상 · 비슷한 조건의 학교를 찾기 어려워, 같은 시도 초등학교들의 역대 평균 ${pctText(regionAvg)}로 대략 가늠해 볼 수 있어요.`);
+  }
+  if (ownAvg !== null) {
+    const position = (label: string, avg: number | null): string | null => {
+      if (avg === null) return null;
+      const d = ownAvg - avg;
+      const t = d <= -5 ? "낮은 편" : d >= 5 ? "높은 편" : "비슷한 편";
+      return `${label} ${pctText(avg)}보다는 ${t}`;
+    };
+    const parts = [
+      position("전국 평균", nationalAvg),
+      position(`${school.sido_standard} 평균`, regionAvg),
+      position("지원청 평균", officeAvg),
+    ].filter((x): x is string => x !== null);
+    if (parts.length > 0) {
+      lines.push(`위치 · 이 학교의 역대 평균 ${pctText(ownAvg)}는 ${parts.join(", ")}이에요.`);
+    }
   }
   lines.push(CULTURE_INTERPRET_LINE);
   lines.push("");
