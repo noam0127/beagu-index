@@ -2777,7 +2777,7 @@ if (todayAskButton) todayAskButton.addEventListener("click", () => {
  * ------------------------------------------------------------------ */
 async function init() {
   const revision = ++sessionRevision;
-  updateLevelButton();
+  renderLevelSteps();
   renderUserChip();
   setHistoryAccess(false);
   syncChromeHeights();
