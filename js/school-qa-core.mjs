@@ -1196,12 +1196,14 @@ export function aggregateSchools(input = {}) {
 
   // ratio: 값 필터가 있으면 그 값의 비율, 없으면 대표값별 분포
   let breakdown = null;
+  let breakdownTotal = null; // 복수선택: 공개 전 전체 보기 수(상위 5개 상한 안내용)
+  const MULTI_SELECT_TOP_LIMIT = 5;
   if (value === null) {
     const counts = new Map();
     for (const s of valid) {
       for (const v of s.values) counts.set(v, (counts.get(v) ?? 0) + 1);
     }
-    breakdown = [...counts.entries()]
+    const sortedBreakdown = [...counts.entries()]
       .map(([v, count]) => ({
         value: v,
         count,
@@ -1209,13 +1211,23 @@ export function aggregateSchools(input = {}) {
         percent: round1((count / validSchoolCount) * 100),
       }))
       .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, "ko"));
+    if (multiSelect) {
+      // 복수선택 문항은 보기를 선택한 학교 비율이 높은 순서로 상위 5개만 공개한다(2026-12-21 확정 규칙).
+      breakdownTotal = sortedBreakdown.length;
+      breakdown = sortedBreakdown.slice(0, MULTI_SELECT_TOP_LIMIT);
+    } else {
+      breakdown = sortedBreakdown;
+    }
   }
+  const breakdownTruncated = multiSelect && value === null;
 
   return {
     status: "answered",
     intent,
     schools: null,
     breakdown,
+    breakdownTotal,
+    breakdownLimit: breakdownTruncated ? MULTI_SELECT_TOP_LIMIT : null,
     numerator: value === null ? null : numerator,
     ratio: value === null ? null : ratio,
     percent: value === null ? null : round1(ratio * 100),
@@ -1223,7 +1235,9 @@ export function aggregateSchools(input = {}) {
     tieExcludedCount,
     message:
       (value === null
-        ? `대표값별 비율을 계산했습니다. (${denominatorText}) `
+        ? (breakdownTruncated
+            ? `복수선택 문항이라 상위 5개만 표시해요. 보기를 선택한 학교 비율이 높은 순서입니다. (${denominatorText}) `
+            : `대표값별 비율을 계산했습니다. (${denominatorText}) `)
         : `“${value}”인 학교는 유효 응답 ${validSchoolCount}개교 중 ${numerator}개교` +
           `(${round1(ratio * 100)}%)입니다. (${denominatorText}) `) + tieText,
   };

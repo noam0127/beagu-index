@@ -357,6 +357,25 @@ test("체크박스 다중선택은 선택 항목 전부에 기여한다", () => 
   assert.deepEqual(byValue, { "운동회": 2, "축제": 2 });
 });
 
+test("복수선택 문항은 상위 5개 보기만 공개하고 안내 문구를 붙인다", () => {
+  const result = aggregateSchools({
+    schools: [
+      { schoolId: "A", schoolName: "가학교", responses: ["운동회", "축제", "바자회", "학예회", "수학여행", "수련회"] },
+      { schoolId: "B", schoolName: "나학교", responses: ["운동회", "축제", "바자회", "학예회", "수학여행"] },
+      { schoolId: "C", schoolName: "다학교", responses: ["운동회", "축제", "바자회", "학예회"] },
+    ],
+    regionTotalSchools: 10,
+    intent: "ratio",
+    multiSelect: true,
+    tieExcludedCount: null,
+  });
+  assert.equal(result.breakdown.length, 5);
+  assert.equal(result.breakdownTotal, 6);
+  assert.equal(result.breakdownLimit, 5);
+  assert.ok(!result.breakdown.some((b) => b.value === "수련회"), "6위 보기는 공개하지 않는다");
+  assert.match(result.message, /복수선택 문항이라 상위 5개만 표시해요/);
+});
+
 test("배구지수 자체 질문은 기존 안내·FAQ 문구로 답하고, 집계 질문은 가로채지 않는다", () => {
   const about = matchServiceFaq("배구지수가 뭐예요?");
   assert.equal(about.ok, true);

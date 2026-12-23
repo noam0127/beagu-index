@@ -2206,10 +2206,23 @@ function mdTableCell(value: unknown): string {
 }
 
 function formatQuestionPositionLines(
-  school: PublicSchool, year: number, pos: QPosResult | null,
+  school: PublicSchool, year: number, pos: QPosResult | null, multiSelection = false,
 ): string {
   const items = Array.isArray(pos?.items) ? pos!.items : [];
   if (items.length === 0) return "";
+  if (multiSelection) {
+    // 복수선택 문항: 우리 학교가 고른 보기(최대 5개)별로 범위별 '그 보기를 선택한 학교 비율'을 비교한다.
+    const area = officeAreaName(school.support_office || "");
+    const shown = items.filter((it) => it && it.label).slice(0, 5);
+    if (shown.length === 0) return "";
+    const band = shown.find((it) => it.size_band)?.size_band || "";
+    const head = ["보기", "전국", mdTableCell(school.sido_standard), ...(area ? [mdTableCell(area)] : []), ...(band ? [mdTableCell(band)] : [])];
+    const pct = (avg: unknown, n: unknown) => (numOrNull(avg) !== null && n ? `${avg}%` : "—");
+    const lines = shown.map((it) =>
+      `| ${mdTableCell(it.label)} | ${pct(it.national_avg, it.national_n)} | ${pct(it.sido_avg, it.sido_n)} |` +
+      (area ? ` ${pct(it.office_avg, it.office_n)} |` : "") + (band ? ` ${pct(it.size_avg, it.size_n)} |` : ""));
+    return `\n\n비교(${year}년 · 복수선택 우리 학교 선택 보기, 상위 5개)\n\n| ${head.join(" | ")} |\n| ${head.map(() => "---").join(" | ")} |\n${lines.join("\n")}`;
+  }
   const top = items[0];
   const pct = numOrNull(top.school_pct);
   if (pct === null || !top.label) return "";
@@ -3049,7 +3062,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
   }
 
   // 5) school_item — 해당 연도·문항의 공개 승인 대표값을 그 학교 행에서만 읽는다.
-  const rows = await callRpc<Array<{ school_id: string; responses: string[] | null }>>(
+  const rows = await callRpc<Array<{ school_id: string; responses: string[] | null; response_kind?: string | null }>>(
     "qa_public_school_rows",
     {
       p_year: year,
@@ -3087,9 +3100,17 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
   const responses = Array.isArray(row?.responses)
     ? row!.responses.filter((v) => typeof v === "string" && v.trim() !== "")
     : [];
-  const valueLabel = responses.length > 0 ? responses.join(", ") : null;
+  // 복수선택(체크박스) 문항은 응답에서 선택한 보기를 상위 5개까지만 보여 주고 안내를 붙인다.
+  const multiSelection = row?.response_kind === "multi_selection";
+  const shownResponses = multiSelection ? responses.slice(0, 5) : responses;
+  const hiddenResponseCount = responses.length - shownResponses.length;
+  const valueLabel = shownResponses.length > 0
+    ? shownResponses.join(", ") + (hiddenResponseCount > 0 ? ` 외 ${hiddenResponseCount}개` : "")
+    : null;
   const message = valueLabel
-    ? `${year}년 ${school.school_name}(${school.sido_standard})의 「${yearItem.label}」 공개 승인 대표값은 「${valueLabel}」입니다. ${REPRESENTATIVE_VALUE_NOTE}`
+    ? (multiSelection
+        ? `${year}년 ${school.school_name}(${school.sido_standard})의 「${yearItem.label}」 문항에서 공개 승인된 우리 학교 선택 보기는 「${valueLabel}」입니다. 복수선택 문항이라 상위 5개만 표시해요.`
+        : `${year}년 ${school.school_name}(${school.sido_standard})의 「${yearItem.label}」 공개 승인 대표값은 「${valueLabel}」입니다. ${REPRESENTATIVE_VALUE_NOTE}`)
     : `${year}년 ${school.school_name}(${school.sido_standard})의 「${yearItem.label}」 문항은 아직 공개 승인된 대표값이 없습니다. ${MISSING_DATA_WARM_NOTE}`;
   logEvent("answered_school_item");
   await recordQuestion(input.caller, {
@@ -3154,7 +3175,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
         const qPos = await callRpc<QPosResult>("beagu_q_position", {
           p_school_id: school.school_id, p_year: year, p_question_id: yearItem.id,
         });
-        return formatQuestionPositionLines(school, year, qPos);
+        return formatQuestionPositionLines(school, year, qPos, multiSelection);
       }
       return "";
     })(),
@@ -6456,6 +6477,9 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       region_total_schools: projected.denominator?.regionTotalSchools ?? null,
       response_rate_percent: responseRatePercent,
       breakdown: projected.breakdown,
+      ...(projected.breakdownLimit
+        ? { breakdown_total: projected.breakdownTotal ?? null, breakdown_limit: projected.breakdownLimit }
+        : {}),
       schools: projected.schools,
       message: answerText.message,
       ...answerMeta,
