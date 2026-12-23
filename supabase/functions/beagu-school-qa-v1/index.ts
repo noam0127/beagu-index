@@ -2428,7 +2428,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
         ai_level: aiLevel,
         ...basePayload,
         ...usageFields,
-        message: `「${item.label}」 문항은 Lv.${Number(item.minLevel) || 0} 이상에서 볼 수 있습니다.`,
+        message: `「${item.label}」 문항은 Lv.${Number(item.minLevel) || 0}부터 열려요. Lv.${Number(item.minLevel) || 0}이 되면 이 문항의 결과를 볼 수 있어요.`,
       });
     }
     yearItem = item?.yearIds[year] ?? null;
@@ -4489,7 +4489,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
           return await finishClarify(multiMsg, { clarify_options: options });
         }
       }
-      return await finishLocked("학생 수·교원 수·학급 수·2급 정교사 비율 같은 공식 학교정보는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
+      return await finishLocked("학생 수·교원 수·학급 수·2급 정교사 비율 같은 공식 학교정보는 Lv.1(개인참여코드 인증)부터 열려요. 지금은 공개 정보로 만든 대략적인 예상까지 안내해 드리고, Lv.1이 되면 공식 수치와 문항별 결과까지 볼 수 있어요.");
     }
     const fact = typeof plan.fact === "string" ? plan.fact : "";
     const factMeta = (OFFICIAL_FACT_META as Record<string, { label: string; unit: string }>)[fact];
@@ -4598,7 +4598,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     const names = Array.isArray(plan.schoolQueries) ? (plan.schoolQueries as string[]) : [];
     if (names.length !== 2) return await finishClarify("비교할 두 학교 이름을 확인해 주세요.");
     if (userLevel < 1) {
-      return await finishLocked("두 학교의 조사 결과 비교는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
+      return await finishLocked("두 학교의 조사 결과 비교는 Lv.1(개인참여코드 인증)부터 열려요. Lv.1이 되면 두 학교를 문항별로 나란히 비교해 드릴 수 있어요.");
     }
     const schools: SchoolPublicRow[] = [];
     for (const name of names) {
@@ -4819,7 +4819,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     }
     let school: SchoolPublicRow | null = null;
     if (schoolQuery) {
-      if (userLevel < 1) return await finishLocked("개별 학교의 연도별 조사 결과는 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
+      if (userLevel < 1) return await finishLocked("개별 학교의 연도별 조사 결과는 Lv.1(개인참여코드 인증)부터 열려요. Lv.1이 되면 2023~2025년 변화까지 함께 볼 수 있어요.");
       const lookup = await findSchoolsWithHint(schoolQuery, null, null, question);
       if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
@@ -4908,7 +4908,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
 
   // ---- ④ 복합 조건(교집합) 학교 목록 ----
   if (intent === "composite_search") {
-    if (userLevel < 1) return await finishLocked("조건을 모두 만족하는 학교 목록은 Lv.1(참여코드 인증) 이상 회원만 볼 수 있습니다.");
+    if (userLevel < 1) return await finishLocked("조건을 모두 만족하는 학교 목록은 Lv.1(개인참여코드 인증)부터 열려요. Lv.1이 되면 조건에 맞는 학교를 찾아 드릴 수 있어요.");
     const sido = typeof plan.sido === "string" ? plan.sido : "";
     const sigungu = typeof plan.sigungu === "string" ? plan.sigungu : null;
     const rawConditions = Array.isArray(plan.conditions) ? (plan.conditions as Array<Record<string, unknown>>) : [];
@@ -5647,7 +5647,7 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       ai_level: aiLevel,
       ...basePayload,
       ...usageFields,
-      message: `「${item.label}」 문항은 Lv.${Number(item.minLevel) || 0} 이상에서 볼 수 있습니다.`,
+      message: `「${item.label}」 문항은 Lv.${Number(item.minLevel) || 0}부터 열려요. Lv.${Number(item.minLevel) || 0}이 되면 이 문항의 결과를 볼 수 있어요.`,
     });
   }
   const yearItem = item?.yearIds[year] ?? null;
