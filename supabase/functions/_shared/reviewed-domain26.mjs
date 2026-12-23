@@ -1,6 +1,7 @@
 // Narrow projection for the authenticated school detail route only.
 // R4 values are approved by the owner after review; the school detail shows them
 // without the 24-hour post-approval delay (same direction as #940).
+import {buildDomainComparison} from './domain-rank-v1.mjs';
 const formula='2026-DOMAIN-Q50-BURDEN-R4';
 const version='2026:3847:1188';
 const up=[0,25,50,75,100,null],down=[100,75,50,25,0,null];
@@ -37,5 +38,17 @@ export async function readDomains26(admin,id,level,digest){
  if(!checked.length||new Set(checked.map(i=>i.scoring.matrix_sha256)).size!==1)return null;
  // No unreviewed comparisons, evidence, sample counts or other input fields.
  const items=checked.map(r=>({key:r.key,value:Number(r.value),status:'APPROVED'}));
+ // Server-held five-band percentile for each approved score. Optional: when the
+ // rank read fails the absolute score is still returned with no comparison.
+ const ranked=await Promise.resolve(admin.rpc('beagu_domain2026_rank_read_v1',{p_school_id:id})).catch(()=>null);
+ const rankItems=ranked?.data?.school_id===id&&ranked?.data?.items&&typeof ranked.data.items==='object'&&!Array.isArray(ranked.data.items)?ranked.data.items:null;
+ if(rankItems){
+  for(const item of items){
+   const label=definitions[item.key]?.[0],rank=rankItems[item.key];
+   if(!label||!rank)continue;
+   const comparison=buildDomainComparison({year:2026,edition:formula,school:id,label,value:item.value,level:2,sizeYear:2026,rank});
+   if(comparison)item.comparison=comparison;
+  }
+ }
  return {year:2026,school_id:id,access_level:1,formula,status:'APPROVED',items};
 }
