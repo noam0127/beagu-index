@@ -3170,11 +3170,13 @@ async function answerInstitutionReport(input: InstitutionReportInput): Promise<R
     ? rpc.data as Record<string, unknown> : null;
   const approved = row !== null && row.status === "APPROVED"
     && row.institution_key === institutionKey;
+  const wantsImprovements = /개선\s*(?:책|안|방안|방향|과제|대책)|개선해|개선할|제안|해결\s*(?:책|방안)|대책|뭘\s*해야|무엇을\s*해야|어떻게\s*개선/u.test(question);
   const answer = buildInstitutionReportAnswer({
     name: displayName,
     facts: approved ? row.facts : [],
     interpretation: approved ? row.interpretation : [],
     improvements: approved ? row.improvements : [],
+    focus: wantsImprovements ? "improvements" : "all",
   });
   // 보고서 문장을 그대로 인용하지 않고 볼리 말투로 한 번 다듬는다.
   // 숫자·고유명사 검증을 통과한 문장만 쓰고, 실패하면 서버 문장으로 돌아간다.

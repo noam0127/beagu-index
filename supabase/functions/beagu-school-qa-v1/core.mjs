@@ -2621,23 +2621,30 @@ export function buildInstitutionReportAnswer(input = {}) {
   const improvements = cleanReportLines(input.improvements, 6)
     .map((line) => (line.startsWith("제안:") ? line : `제안: ${line}`));
 
+  // 질문이 개선책만 물으면 제안 부분을 먼저·중심으로 내려준다.
+  const focus = input.focus === "improvements" ? "improvements" : "all";
   const parts = [];
-  if (facts.length > 0) {
-    parts.push(`${name}의 조사결과예요. ${facts.join(" ")}`);
+  if (focus === "improvements" && improvements.length > 0) {
+    parts.push(`${name} 보고서가 제안하는 개선책이에요. ${improvements.join(" ")}`);
+    parts.push("이 제안들은 2027년 실측 결과가 아니라 보고서의 실행 제안이에요. 실제 진단 수치는 「" + name + " 분석보고서」처럼 다시 물어봐 주세요.");
   } else {
-    parts.push(`${name}${eunNeun(name)} 공개 승인된 조사 수치가 아직 없어요. 자료가 없다는 건 나쁜 학교라는 뜻이 아니에요. 아래 해석과 개선책은 보고서의 예상·제안으로만 봐 주세요.`);
-  }
-  if (interpretation.length > 0) {
-    parts.push(`아래는 2027 기관 보고서의 해석이며, 실제와 다를 수 있는 예상이에요. ${interpretation.join(" ")}`);
-  }
-  if (improvements.length > 0) {
-    parts.push(`보고서가 제안하는 개선책이에요. ${improvements.join(" ")}`);
-  }
-  if (interpretation.length === 0 && improvements.length === 0) {
-    parts.push("이 기관의 보고서 해석·개선책은 아직 연결되지 않았어요.");
+    if (facts.length > 0) {
+      parts.push(`${name}의 조사결과예요. ${facts.join(" ")}`);
+    } else {
+      parts.push(`${name}${eunNeun(name)} 공개 승인된 조사 수치가 아직 없어요. 자료가 없다는 건 나쁜 학교라는 뜻이 아니에요. 아래 해석과 개선책은 보고서의 예상·제안으로만 봐 주세요.`);
+    }
+    if (interpretation.length > 0) {
+      parts.push(`아래는 2027 기관 보고서의 해석이며, 실제와 다를 수 있는 예상이에요. ${interpretation.join(" ")}`);
+    }
+    if (improvements.length > 0) {
+      parts.push(`보고서가 제안하는 개선책이에요. ${improvements.join(" ")}`);
+    }
+    if (interpretation.length === 0 && improvements.length === 0) {
+      parts.push("이 기관의 보고서 해석·개선책은 아직 연결되지 않았어요.");
+    }
   }
   const message = parts.join(" ");
-  return { facts, interpretation, improvements, message,
+  return { facts, interpretation, improvements, message, focus,
     valid: validateFactExpectationText(message).ok };
 }
 
