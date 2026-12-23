@@ -26,18 +26,20 @@ async function checkSubscriptionMenu(page, section) {
 }
 async function checkDesktopMenu(page) {
   const file = new URL(page.url()).pathname.split('/').pop() || 'index.html';
-  const nav = page.locator('#beagu-primary-nav'), toggle = page.locator('#beaguHomeSidebarToggle');
+  const nav = page.locator('#beagu-primary-nav');
   if (await page.locator('#beaguParticipationOverlay').isVisible()) await page.keyboard.press('Escape');
-  await toggle.waitFor({ state: 'visible', timeout: 10000 });
-  assert.equal(await page.locator('#beagu-nav-toggle:visible, #beagu-pocket-toggle:visible').count(), 0);
-  assert.equal(await toggle.getAttribute('aria-controls'), 'beagu-primary-nav');
-  const target = await toggle.boundingBox();
-  assert.ok(target.x >= 0 && target.width >= 44 && target.height >= 44, file + ' sidebar toggle target');
-  assert.equal(await toggle.locator('svg:visible').count(), 1);
+  // v2.01.53 「볼리 같은 코트」: the sidebar is the Bolly menu — always open on desktop, no hamburger toggle.
+  await nav.waitFor({ state: 'visible', timeout: 10000 });
+  assert.equal(await page.locator('#beaguHomeSidebarToggle:visible, #beagu-nav-toggle:visible, #beagu-pocket-toggle:visible').count(), 0, file + ' no desktop toggle');
+  assert.equal(await page.locator('.beagu-unified-header .beagu-unified-inner > .beagu-unified-brand:visible').count(), 0, file + ' brand lives in the sidebar');
+  assert.equal(await nav.locator(':scope > a.beagu-unified-brand, :scope > a.beagu-menu-brand').count(), 1, file + ' sidebar brand');
+  const box = await nav.boundingBox();
+  assert.equal(Math.round(box.width), 232, file + ' Bolly sidebar width');
+  assert.ok(Math.abs(box.x) <= 1 && Math.abs(box.y) <= 1, file + ' sidebar starts at the top-left');
   // v2.01.17: the subscription section may add its level-guide link inside nav.
-  assert.equal(await nav.locator('a').evaluateAll(as => as.filter(a => !a.closest('.beagu-subscription-section')).length), routes.length);
+  assert.equal(await nav.locator('a').evaluateAll(as => as.filter(a => !a.closest('.beagu-subscription-section') && !a.matches('.beagu-unified-brand,.beagu-menu-brand')).length), routes.length);
   assert.equal(await nav.locator('summary:visible, #beaguUnifiedSettings:visible').count(), 0);
-  const links = nav.locator(':scope > a[data-home-service]:visible');
+  const links = nav.locator('a[data-home-service]:visible');
   assert.deepEqual(await links.evaluateAll(as => as.map(a => a.getAttribute('href'))), routes, file);
   assert.deepEqual(await links.allTextContents(), labels, file);
   assert.deepEqual(await links.evaluateAll(as => as.map(a => a.getAttribute('aria-label'))), labels, file);
@@ -51,28 +53,15 @@ async function checkDesktopMenu(page) {
     assert.equal(await current.count(), 1, file + ' active item');
     assert.equal(await current.getAttribute('href'), expected, file);
   }
-
-  const initial = await toggle.getAttribute('aria-expanded');
-  assert.ok(['true', 'false'].includes(initial));
-  const header = page.locator('.beagu-unified-header');
-  const height = (await header.boundingBox()).height;
-  const checkState = async expanded => {
-    assert.equal(await toggle.getAttribute('aria-expanded'), String(expanded));
-    assert.equal(await links.count(), routes.length, 'all eight destinations remain accessible');
-    assert.equal((await nav.boundingBox()).width, expanded ? 208 : 72, file + ' sidebar width');
-    assert.equal((await header.boundingBox()).height, height, file + ' stable header');
-  };
-  await toggle.click();
-  await checkState(initial !== 'true');
-  if (initial === 'true') await toggle.click();
-  await checkState(true);
-  assert.deepEqual(await nav.locator('h3').allTextContents(),['나의 페이지','구독']);
+  assert.deepEqual(await nav.locator('h3').allTextContents(), ['나의 페이지', '구독']);
   await checkSubscriptionMenu(page, nav.locator('.beagu-subscription-section'));
+  const main = page.locator('main').first();
+  const mainBox = await main.boundingBox();
+  if (mainBox && mainBox.width > 0) assert.ok(mainBox.x >= box.x + box.width - 1, file + ' content starts after the sidebar');
+  // The Bolly sidebar never collapses: Escape and wheel do not hide it.
   await links.first().focus();
   await page.keyboard.press('Escape');
-  await checkState(false);
-  assert.ok(await toggle.evaluate(el => el === document.activeElement), 'Escape restores focus');
-  if (initial === 'true') await toggle.click();
-  await checkState(initial === 'true');
+  assert.equal(await nav.isVisible(), true, file + ' sidebar stays open');
+  assert.equal(Math.round((await nav.boundingBox()).width), 232, file + ' sidebar keeps its Bolly width');
 }
 module.exports = { checkDesktopMenu, checkSubscriptionMenu, routes, labels };

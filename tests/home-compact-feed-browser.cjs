@@ -142,7 +142,7 @@ async function run(){
      assert.equal(await page.evaluate(()=>JSON.stringify({...localStorage})),records,'refresh leaves local history unchanged');
      for(const width of [769,1024,1280,1440,1920]){
       await page.setViewportSize({width,height:1100});await settle(page);
-      const count=await page.locator('[data-row-topic="school-size"] [data-topic-viewport]').evaluate(el=>{const r=el.getBoundingClientRect();return [...el.children].filter(c=>{const b=c.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1;}).length;});assert.equal(count,width<1024?3:4,'visible desktop card count at '+width);await checkMetricWidths(page,width+'px default font');
+      const count=await page.locator('[data-row-topic="school-size"] [data-topic-viewport]').evaluate(el=>{const r=el.getBoundingClientRect();return [...el.children].filter(c=>{const b=c.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1;}).length;});assert.equal(count,width<1024?2:width<1280?3:4,'visible desktop card count at '+width);await checkMetricWidths(page,width+'px default font');
       if(width===1024){
        const text=await page.locator('.beagu-feed-metric-value').allTextContents();
        for(const [name,font]of [['dejavu','"DejaVu Sans", sans-serif'],['noto','"Noto Sans CJK KR", sans-serif'],['arial','Arial, sans-serif']]){

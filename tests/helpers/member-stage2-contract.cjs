@@ -92,6 +92,8 @@ function beforeAuthCache(path,html){
  const tags=/<script(?: defer)? src="(js\/(?:beagu-level-state-v1|beagu-participation-auth-v2|beagu-member-stage1-v1|challenge-access-v1)\.js)\?v=member20261216login"><\/script>/g;
  return html.replace(tags,(tag,asset)=>{
   const matches=[...baseline.matchAll(/<script(?: defer)? src="(js\/[^"?]+)\?v=([\w-]+)"><\/script>/g)].filter(x=>x[1]===asset);
+  // v2.01.53: the same level-state badge (and its verified script) is shown in the header of the remaining public pages.
+  if(!matches.length&&asset==='js/beagu-level-state-v1.js')return '';
   assert.equal(matches.length,1,path+' unique previous authentication asset');
   assert.equal(tag,matches[0][0].replace('?v='+matches[0][2],'?v=member20261216login'),'only the cache key may change');
   return matches[0][0];

@@ -21,10 +21,7 @@ function place(){
  const active=doc.activeElement,focused=title.contains(active)||form.contains(active)||toolbar.contains(active)||nav.contains(active)||settings?.contains(active);
  // The legacy launcher stays mobile-only on this page; desktop owns a sidebar.
  inner.classList.toggle('beagu-nav-compact',mobile.matches);inner.dataset.v120Mobile=String(mobile.matches);
- // The drawer clones the launcher without its children on a desktop-to-mobile resize.
- for(const toggle of inner.querySelectorAll('#beagu-nav-toggle,#beagu-pocket-toggle')){
-  if(!toggle.querySelector(':scope > svg'))toggle.replaceChildren(icon('menu'));
- }
+ // v2.01.53: the launcher keeps its Bolly-style '☰ 메뉴' label; the drawer clone copies that label.
  const badge=inner.querySelector('.beagu-level-state-container');if(badge&&badge.parentElement!==actions)actions.append(badge);
  if(!bar.isConnected)desktopToggle.after(bar);
  if(title.parentElement!==bar)bar.append(title);

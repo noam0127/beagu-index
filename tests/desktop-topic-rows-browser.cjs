@@ -271,7 +271,7 @@ async function run(){
      return {width:r.width,full:children.filter(c=>{const b=c.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1;}).length,visible:children.filter(c=>{const b=c.getBoundingClientRect();return b.left<r.right-1&&b.right>r.left+1;}).length,overflow:document.documentElement.scrollWidth-innerWidth,cardTop:children[0].getBoundingClientRect().top,header:document.querySelector('.beagu-unified-header').getBoundingClientRect().top};
     });
     assert.ok(geometry.full>=2&&geometry.full<=4&&geometry.visible<=4,'at most four cards visible at '+width+': '+JSON.stringify(geometry));
-    if(width>=1024)assert.equal(geometry.full,4,'four desktop cards at '+width);
+    if(width>=1024)assert.equal(geometry.full,width>=1280?4:3,'desktop cards at '+width);
     assert.ok(geometry.overflow<=2,'no page horizontal overflow at '+width);
     assert.ok(geometry.cardTop<=320,'first themed cards are directly beneath search at '+width);
     assert.ok(Math.abs(geometry.header)<=2,'search header begins at viewport top');

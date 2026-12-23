@@ -48,6 +48,7 @@ module.exports = async function checkNonSchoolLayout(browser, origin) {
               await require('./helpers/desktop-menu-contract.cjs').checkDesktopMenu(page);
               continue;
             }
+            if (await require('./helpers/pocket-court-contract.cjs').checkPocketMenu(page, width)) continue;
             const menu = page.locator('#beagu-nav-toggle');
             await menu.click();
             assert.equal(await menu.getAttribute('aria-expanded'), 'true', label);

@@ -774,3 +774,30 @@ html body .beagu-common-footer .beagu-home-notice[data-notice-state] [hidden]{di
   html body .beagu-unified-header #beaguLevelState[data-shared-hint] {font-size:11px!important;gap:3px!important;letter-spacing:-.03em;padding-inline:7px!important}
   #beaguLevelState[data-shared-hint]::before {display:none!important}
 }
+
+/* v2.01.53 「볼리 같은 코트」: every non-Bolly screen uses the Bolly menu.
+   Narrow desktops (769-1023px) keep the earlier 208px gutter so dense feeds still fit.
+   Desktop: fixed 232px left sidebar with the Bolly brand/group/list design.
+   Mobile: the floating ☰ 메뉴 pill (pocket-court) hides itself while the drawer is open. */
+@media(min-width:769px){
+ html[data-service-sidebar]{--home-sidebar-width:232px}
+ html[data-service-sidebar] #beaguHomeSidebarToggle{display:none!important}
+ html[data-service-sidebar] body:not(.beagu-minimal-home)>.beagu-unified-header{margin-left:0!important;width:100%!important}
+ html[data-service-sidebar] body:not(.beagu-minimal-home)>.beagu-unified-header .beagu-unified-inner.beagu-human-nav{grid-template-columns:minmax(0,1fr) max-content!important}
+ html[data-service-sidebar] body:not(.beagu-minimal-home)>.beagu-unified-header .beagu-unified-inner.beagu-human-nav>.beagu-level-state-container{grid-column:2!important;grid-row:1;justify-self:end}
+ #beagu-primary-nav.beagu-home-service-nav{inset:0 auto 0 0;z-index:60;gap:18px;width:var(--home-sidebar-width,232px);padding:18px 12px;border-right:1px solid rgba(15,23,42,.09);background:#f7f8f9;font-family:system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
+ #beagu-primary-nav.beagu-home-service-nav section{display:grid;gap:3px;padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+ #beagu-primary-nav.beagu-home-service-nav h3{font-size:14px;font-weight:700;color:#274568;margin:0 12px 3px;padding:0;border:0;line-height:1.5}
+ #beagu-primary-nav.beagu-home-service-nav .beagu-home-service-link{display:flex!important;align-items:center;justify-content:flex-start;gap:13px;min-height:46px;box-sizing:border-box;padding:9px 13px;border-radius:24px;background:transparent;color:#222b36!important;font:560 16px/1.3 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;letter-spacing:normal;text-decoration:none;width:100%}
+ #beagu-primary-nav.beagu-home-service-nav .beagu-home-service-link svg{width:23px;height:23px;flex:0 0 23px}
+ #beagu-primary-nav.beagu-home-service-nav a:hover{background:#eef2f7;color:#222b36}
+ #beagu-primary-nav.beagu-home-service-nav a[aria-current="page"]{background:#e4e9f0;color:#204b83!important;font-weight:750}
+ #beagu-primary-nav.beagu-home-service-nav .beagu-subscription-section p{font-size:14px;font-weight:500;color:#284b73;margin:0 12px;line-height:1.55}
+ #beagu-primary-nav.beagu-home-service-nav .beagu-subscription-section a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:700;color:#174ca1}
+ #beagu-primary-nav.beagu-home-service-nav .beagu-subscription-section button{min-height:44px;margin:0 12px;border:1px solid #c9d8f1;border-radius:12px;background:#f4f8ff;color:#28599f;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+ #beagu-primary-nav.beagu-home-service-nav .beagu-unified-brand.beagu-wordmark{display:inline-flex!important;align-items:center;align-self:flex-start;min-height:44px;padding:6px 12px 2px!important;font-size:19px!important;letter-spacing:-.02em!important;color:#111827!important}
+ #beagu-primary-nav.beagu-home-service-nav .beagu-menu-brand{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;padding:6px 12px 2px;text-decoration:none}
+ #beagu-primary-nav.beagu-home-service-nav .beagu-menu-brand strong{font-size:17px;font-weight:850;color:#111827;letter-spacing:-.01em}
+ #beagu-primary-nav.beagu-home-service-nav .beagu-menu-brand small{font-size:11px;font-weight:700;color:#6b7280}
+}
+@media(min-width:769px) and (max-width:1023px){html[data-service-sidebar]{--home-sidebar-width:208px}}

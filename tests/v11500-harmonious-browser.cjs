@@ -75,7 +75,7 @@ const expectedMenu=minimal=>[...humanLinks,...(minimal?['survey.html','methodolo
 async function checkHomeServiceMenu(page,width){
  const nav=page.locator('#beagu-primary-nav'),mobile=width<=768;
  const toggle=page.locator(mobile?'#beagu-pocket-toggle':'#beaguHomeSidebarToggle');
- const box=await toggle.boundingBox();strictAssert.ok(box&&box.x>=0&&box.x+box.width<=width+1&&box.width>=44&&box.height>=44,'home menu touch target');
+ if(mobile){const box=await toggle.boundingBox();strictAssert.ok(box&&box.x>=0&&box.x+box.width<=width+1&&box.width>=44&&box.height>=44,'home menu touch target');}
  strictAssert.equal(await page.locator('#beagu-nav-toggle').isVisible(),false,'legacy home launcher is replaced');
  strictAssert.equal(await page.locator('#homeSchoolSearch').count(),1,'single home search input');
  strictAssert.equal(await page.locator('#beaguHomeHistoryLink').getAttribute('href'),'recent-schools.html');
@@ -85,6 +85,7 @@ async function checkHomeServiceMenu(page,width){
   const drawer=page.locator('#beaguPocketDrawer');
   await nav.waitFor({state:'hidden'});await drawer.waitFor({state:'hidden'});await toggle.click();await drawer.waitFor({state:'visible'});
   strictAssert.equal(await toggle.getAttribute('aria-expanded'),'true');strictAssert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
+  strictAssert.equal(await toggle.evaluate(e=>getComputedStyle(e).visibility),'hidden','the ☰ 메뉴 button hides itself while the drawer is open');
   strictAssert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.filter(a=>!a.closest('.beagu-subscription-section')).map(a=>a.getAttribute('href'))),homeServiceRoutes);
   strictAssert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'나의 기록');
   strictAssert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
@@ -101,23 +102,22 @@ async function checkHomeServiceMenu(page,width){
   await page.waitForFunction(x=>Math.abs(document.querySelector('main').getBoundingClientRect().x-x)<=2,before.x);
   if(width===390){
    await toggle.click();await drawer.waitFor({state:'visible'});await drawer.locator('nav a').first().focus();
-   await page.setViewportSize({width:1280,height:900});await drawer.waitFor({state:'detached'});
-   const desktop=page.locator('#beaguHomeSidebarToggle');await desktop.waitFor({state:'visible'});await nav.waitFor({state:'visible'});
+   await page.setViewportSize({width:1280,height:900});await drawer.waitFor({state:'detached'});await nav.waitFor({state:'visible'});
    strictAssert.equal(await page.locator('#beagu-pocket-toggle').count(),0,'desktop uses the sidebar after rotation');
-   await desktop.focus();await page.setViewportSize({width,height:900});await toggle.waitFor({state:'visible'});await drawer.waitFor({state:'hidden'});
+   strictAssert.equal(await page.locator('#beaguHomeSidebarToggle:visible').count(),0,'the Bolly sidebar has no desktop toggle');
+   strictAssert.equal(Math.round((await nav.boundingBox()).width),232,'Bolly sidebar width after rotation');
+   await nav.locator('a[data-home-service]').first().focus();
+   await page.setViewportSize({width,height:900});await toggle.waitFor({state:'visible'});await drawer.waitFor({state:'hidden'});
    strictAssert.equal(await toggle.evaluate(e=>e===document.activeElement),true,'rotation returns focus to the mobile menu');
   }
  }else{
   await nav.waitFor({state:'visible'});
-  const primary=nav.locator(':scope > a');
+  const primary=nav.locator('a[data-home-service]');
   strictAssert.deepEqual(await primary.allTextContents(),homeServiceLabels);
   strictAssert.deepEqual(await primary.evaluateAll(as=>as.map(a=>a.getAttribute('href'))),homeServiceRoutes);
-  const initial=await toggle.getAttribute('aria-expanded');
-  await toggle.click();strictAssert.notEqual(await toggle.getAttribute('aria-expanded'),initial,'sidebar toggles its label width');
-  await toggle.click();strictAssert.equal(await toggle.getAttribute('aria-expanded'),initial);
-  if(initial!=='true')await toggle.click();await primary.first().focus();await page.keyboard.press('Escape');
-  strictAssert.equal(await toggle.getAttribute('aria-expanded'),'false');strictAssert.equal(await toggle.evaluate(e=>e===document.activeElement),true,'sidebar Escape restores focus');
-  if(initial==='true')await toggle.click();
+  strictAssert.equal(await page.locator('#beaguHomeSidebarToggle:visible').count(),0,'the Bolly sidebar has no desktop toggle');
+  strictAssert.equal(Math.round((await nav.boundingBox()).width),232,'Bolly sidebar width');
+  strictAssert.equal(await nav.locator(':scope > a.beagu-menu-brand, :scope > a.beagu-unified-brand').count(),1,'sidebar brand');
   strictAssert.ok(Math.abs(await page.evaluate(()=>scrollY)-before.y)<=1,'sidebar keeps document scroll');
   const region=await nav.boundingBox(),main=await page.locator('main').boundingBox();
   strictAssert.ok(region.x>=-1&&region.x+region.width<=main.x+1&&main.x+main.width<=width+1,'sidebar and feed do not overlap');
@@ -321,9 +321,9 @@ const server=http.createServer((req,res)=>{
    assert.ok(brandBounds.left>=-1&&brandBounds.right<=width+1&&Math.round(brandBounds.height*100)/100>=44&&brandBounds.textLeft>=brandBounds.left-1&&brandBounds.textRight<=brandBounds.right+1,file+' readable wordmark '+JSON.stringify(brandBounds));
    const desktopMenu=!robot&&width>768;
    if(desktopMenu){
-    assert.deepEqual(await nav.locator('a:not(.beagu-subscription-section a)').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),homeServiceRoutes,file+' desktop routes');
-    assert.deepEqual(await nav.locator('a:not(.beagu-subscription-section a)').allTextContents(),homeServiceLabels,file+' desktop labels');
-    assert.ok(await nav.locator('a:not(.beagu-subscription-section a)').evaluateAll(as=>as.every(a=>a.getAttribute('aria-label')?.trim()&&a.title)),file+' service icon labels');
+    assert.deepEqual(await nav.locator('a[data-home-service]').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),homeServiceRoutes,file+' desktop routes');
+    assert.deepEqual(await nav.locator('a[data-home-service]').allTextContents(),homeServiceLabels,file+' desktop labels');
+    assert.ok(await nav.locator('a[data-home-service]').evaluateAll(as=>as.every(a=>a.getAttribute('aria-label')?.trim()&&a.title)),file+' service icon labels');
    }else if(singleMenu){
     assert.deepEqual(await nav.locator('.beagu-home-service-link').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[...homeServiceRoutes,'search.html','faq.html','about.html','ai-guide.html','methodology.html','release-policy.html',links[9]],'home services retain all prior destinations');
     assert.ok(await nav.locator('.beagu-home-service-link').evaluateAll(as=>as.every(a=>a.getAttribute('aria-label')?.trim()&&a.title)),'every service icon has an accessible label');

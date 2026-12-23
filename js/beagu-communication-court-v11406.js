@@ -63,7 +63,7 @@ function mobileMenu(){
 if(/^(?:|index\.html|search\.html|search-lv1\.html|school-report\.html|statistics\.html|games\.html|challenge\.html|culture-reports\.html|faq\.html|about\.html|ai-guide\.html|levels\.html|research\.html|methodology\.html|survey\.html|release-policy\.html|school-culture\.html|work-environment\.html|democratic-culture\.html|arcade-history\.html)$/i.test(location.pathname.split('/').pop()||'')){document.body.dataset.beaguMotion='v1';if(!document.body.classList.contains('beagu-minimal-home'))document.body.dataset.beaguHomeTheme='v1';}
 var minimalHome=document.body.classList.contains('beagu-minimal-home');
 function compact(){return true;}
-var toggle=document.createElement('button');toggle.type='button';toggle.id='beagu-nav-toggle';toggle.className='beagu-nav-toggle';toggle.textContent='메뉴';toggle.setAttribute('aria-label','메뉴 열기');toggle.setAttribute('aria-controls',nav.id);
+var toggle=document.createElement('button');toggle.type='button';toggle.id='beagu-nav-toggle';toggle.className='beagu-nav-toggle';toggle.textContent='☰ 메뉴';toggle.setAttribute('aria-label','메뉴 열기');toggle.setAttribute('aria-controls',nav.id);
 inner.insertBefore(toggle,nav);
 function setOpen(open){toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');nav.classList.toggle('beagu-nav-collapsed',!open&&compact());}
 function isOpen(){return toggle.getAttribute('aria-expanded')==='true';}
@@ -146,13 +146,15 @@ for(const a of originals){if(used.has(a))continue;const href=a.getAttribute('hre
 }
 const desktopToggle=elem('button','beagu-home-sidebar-toggle');desktopToggle.id='beaguHomeSidebarToggle';desktopToggle.type='button';desktopToggle.append(icon('menu'));desktopToggle.setAttribute('aria-controls',nav.id);inner.prepend(desktopToggle);
 
-let userSized=false,collapsed=!roomy.matches;
+let userSized=false,collapsed=false;
+// v2.01.53: the Bolly-style sidebar stays open like the Bolly menu; the desktop toggle is no longer shown.
 function sidebar(){
  if(narrow.matches){delete html.dataset.homeSidebarCollapsed;return;}
- html.dataset.homeSidebarCollapsed=collapsed?'1':'0';
- desktopToggle.setAttribute('aria-expanded',String(!collapsed));
- desktopToggle.setAttribute('aria-label',collapsed?'서비스 메뉴 펼치기':'서비스 메뉴 접기');
- desktopToggle.title=collapsed?'메뉴 펼치기':'메뉴 접기';
+ collapsed=false;
+ html.dataset.homeSidebarCollapsed='0';
+ desktopToggle.setAttribute('aria-expanded','true');
+ desktopToggle.setAttribute('aria-label','서비스 메뉴 펼침');
+ desktopToggle.title='메뉴';
 }
 desktopToggle.addEventListener('click',()=>{collapsed=!collapsed;userSized=true;sidebar();});
 nav.addEventListener('keydown',e=>{
@@ -168,28 +170,35 @@ let restoreMobileFocus=false;
 desktopToggle.addEventListener('blur',event=>{
  restoreMobileFocus=narrow.matches&&html.dataset.serviceSidebar==='1'&&!event.relatedTarget;
 });
+let menuBrand=null;
 function placeServices(){
  const active=doc.activeElement,wasDesktop=active===desktopToggle||nav.contains(active)||(restoreMobileFocus&&active===doc.body);
  restoreMobileFocus=false;
+ let brandEl=inner.querySelector('a.beagu-unified-brand');
+ if(brandEl&&brandEl.parentElement!==inner&&brandEl.parentElement!==nav)brandEl=null;
  if(narrow.matches){
   delete html.dataset.serviceSidebar;
+  if(brandEl&&brandEl.parentElement===nav)inner.insertBefore(brandEl,inner.querySelector('#beagu-primary-nav')||nav);
   nav.className=mobileClass;
   nav.setAttribute('aria-label',mobileLabel);
   nav.replaceChildren(...mobileNodes);
   sync();
-  if(wasDesktop)(doc.getElementById('beagu-pocket-toggle')||toggle).focus({preventScroll:true});
+  if(wasDesktop){html.dataset.beaguMenuFocus='1';const focusMenu=()=>{const mt=doc.getElementById('beagu-pocket-toggle')||toggle;mt.focus({preventScroll:true});};focusMenu();requestAnimationFrame(focusMenu);}
  }else{
   inner.classList.remove('beagu-nav-compact');inner.dataset.v120Mobile='false';
   setOpen(false);
   nav.className='beagu-home-service-nav';
   nav.setAttribute('aria-label','배구지수 서비스 메뉴');
   const heading=elem('h3','beagu-home-service-label','나의 페이지');
-  // Keep the two personal destinations together, then the member-only list.
-  nav.replaceChildren(...services.slice(0,2),heading,...services.slice(2,4),subscriptionSection(),...services.slice(4));
+  // v2.01.53: Bolly-style grouped sidebar — brand, main, 나의 페이지, 구독, services.
+  const group=(...nodes)=>{const section=elem('section','beagu-menu-group');section.append(...nodes);return section;};
+  const brandNode=brandEl||menuBrand||(menuBrand=elem('a','beagu-menu-brand'));
+  if(!brandEl){brandNode.href='index.html';brandNode.setAttribute('aria-label','배구지수 홈');brandNode.replaceChildren(elem('strong','beagu-menu-brand-name','배구지수'),elem('small','beagu-menu-brand-sub','BAEGUINDEX'));}
+  nav.replaceChildren(brandNode,group(...services.slice(0,2)),group(heading,...services.slice(2,4)),subscriptionSection(),group(...services.slice(4)));
   html.dataset.serviceSidebar='1';
   if(active===toggle||active.id==='beagu-pocket-toggle'||active.closest?.('#beaguPocketDrawer'))desktopToggle.focus({preventScroll:true});
  }
- if(!userSized)collapsed=!roomy.matches;
+ if(!userSized)collapsed=false;
  sidebar();measure();
 }
 function onChange(media,handler){
@@ -199,7 +208,7 @@ onChange(narrow,placeServices);
 window.addEventListener('pageshow',()=>{
  if(narrow.matches===html.hasAttribute('data-service-sidebar'))placeServices();
 });
-onChange(roomy,()=>{if(!userSized){collapsed=!roomy.matches;sidebar();}});
+onChange(roomy,()=>{sidebar();});
 if(window.ResizeObserver)new ResizeObserver(measure).observe(header);
 else window.addEventListener('resize',measure);
 placeServices();

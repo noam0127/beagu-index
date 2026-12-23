@@ -7656,6 +7656,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 340,
+      "version": "v2.01.53",
+      "name": "볼리처럼 여는 코트",
+      "scope": "볼리처럼 여는 코트 · 볼리 화면(index.html·school-qa.html)은 그대로 두고, 다른 모든 공개 화면의 메뉴를 볼리 메뉴와 똑같이 바꿨습니다. 데스크탑에서는 232px 볼리식 왼쪽 메뉴(배구지수 브랜드·둥근 목록)가 항상 열려 있고 헤더 안 메뉴 버튼은 없앴습니다. 모바일에서는 왼쪽 위 유리 알약 「☰ 메뉴」를 누르면 버튼이 사라지고 볼리식 서랍(배구지수 브랜드 포함)이 열리며 바깥 클릭·Esc로 닫힙니다. 우측 상단 레벨 상태 배지(비회원·Lv.1·Lv.2)는 모든 타 화면에 그대로 두고 없던 화면에도 넣었습니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "bolly-menu-unify",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v20153-bolly-menu-20261223",
+      "baseline_sha": "6c84b14a36b052a6ca63b86952d479cbca2cf745",
+      "dependencies": [
+        "v2.01.52"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

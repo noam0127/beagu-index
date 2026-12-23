@@ -122,3 +122,6 @@
 }
 @media(min-width:1024px){.home-topic-track{--topic-columns:4}}
 @media(prefers-reduced-motion:reduce){.home-topic-track{scroll-behavior:auto;scroll-snap-type:none}body.beagu-page-home .home-topic-arrow{transition:none}}
+/* v2.01.53: with the always-open Bolly sidebar, 769-1023px home rows show two roomy cards. */
+@media(min-width:769px) and (max-width:1023px){html[data-service-sidebar] body.beagu-page-home.beagu-minimal-home .home-topic-track{--topic-columns:2}}
+@media(min-width:1024px) and (max-width:1279px){html[data-service-sidebar] body.beagu-page-home.beagu-minimal-home .home-topic-track{--topic-columns:3}}
