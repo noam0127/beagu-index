@@ -7633,6 +7633,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 339,
+      "version": "v2.01.52",
+      "name": "골고루 묻는 코트",
+      "scope": "골고루 묻는 코트 · 볼리 첫 화면(school-qa.html·index.html)의 예시 질문 칩 8개를 지역 3·학교 1·전보 1·안내 2·이용법 1의 다섯 배지로 나눠 바꿨습니다. 학교 「서울답십리초는 어떤 학교야?」, 전보 「전보 전에 꼭 봐야 할 지표가 뭐야?」, 안내 「배구지수 높으면 좋은 학교인가요?」·「백분위는 어떻게 해석해요?」, 이용법 「배구지수 어떻게 사용해요?」, 지역 「2025 서울 조퇴보고 비율」·「2025 강원 방학근무 비율」·「2025 전남 업무분장 비율」입니다. 새 배지 이용법·안내·전보에 색을 더했고, 8개 칩 모두 실웹 Edge beagu-school-qa-v1에서 answered 또는 service_answer로 답하는 것을 확인했습니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "bolly-chips-diverse",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v20152-chips-diverse-20261223",
+      "baseline_sha": "8e33f33c208a39760daaeb783f93237b1536c374",
+      "dependencies": [
+        "v2.01.51"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
