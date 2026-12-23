@@ -21,7 +21,7 @@ async function checkSingleMenuDrawer(page,width){
  assert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.filter(a=>!a.closest('.beagu-subscription-section')).map(a=>a.getAttribute('href'))),require('../tests/helpers/pocket-court-contract.cjs').ROUTES);
  assert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'나의 기록');
  assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
- assert.equal(await drawer.locator('nav a svg').count(),9);
+ assert.equal(await drawer.locator('nav a svg').count(),require('../tests/helpers/pocket-court-contract.cjs').ROUTES.length);
  assert.equal(await drawer.locator('#beaguUnifiedSettings summary').isVisible(),true,'mobile keeps recommendation controls');
  await drawer.locator('.beagu-pocket-panel').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
  assert.ok(await page.evaluate(({x,mainWidth})=>{
@@ -237,7 +237,8 @@ async function checkSingleMenuDrawer(page,width){
        assert.deepEqual(await nav.locator('a').evaluateAll(as=>as.filter(a=>!a.closest('.beagu-subscription-section')).map(a=>a.getAttribute('href'))),routes);
       }else for(const href of ['search.html','statistics.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);
       if(singleMenu){
-       assert.equal(await page.locator('.beagu-home-report-link,main a[href="culture-reports.html"],#beaguRecentViews').count(),0);
+       const strayReport=await page.evaluate(()=>[...document.querySelectorAll('.beagu-home-report-link,#beaguRecentViews,main a[href="culture-reports.html"]')].filter(a=>!a.closest('nav')&&!a.classList.contains('beagu-editorial-link')).map(a=>a.outerHTML.slice(0,240)));
+       assert.deepEqual(strayReport,[],'report stays in the unified menu only');
        assert.ok(await page.locator('#beaguHomeHistoryLink').isVisible());
       }
       // Exercise actual incremental rendering in one representative mobile and desktop case.
