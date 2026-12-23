@@ -2536,6 +2536,13 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     const simAvg = numOrNull(schoolItemEstimate?.similar_avg_percentile);
     const ownAvg = numOrNull(schoolItemEstimate?.own_avg_percentile);
     const regAvg = numOrNull(schoolItemEstimate?.region_avg_percentile);
+    const ownYears = Array.isArray(schoolItemEstimate?.own_years) ? schoolItemEstimate!.own_years : [];
+    if (ownYears.length > 0) {
+      const yearly = ownYears
+        .map((y) => `${y.year}년 ${pctText(y.percentile)}`)
+        .join(", ");
+      schoolItemMessage = `${schoolItemMessage} 공개된 역대 백분위는 ${yearly}이고 평균은 ${ownAvg !== null ? pctText(ownAvg) : "자료 없음"}예요.`;
+    }
     if (simCount > 0 && simAvg !== null) {
       schoolItemMessage = `${schoolItemMessage} 예상: 학생 수·비율이 비슷한 초등학교 ${simCount}개교의 역대 공개 백분위 평균은 ${simAvg.toFixed(1)}백분위예요. ` +
         (ownAvg !== null
