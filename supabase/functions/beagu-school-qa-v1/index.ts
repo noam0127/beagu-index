@@ -3062,7 +3062,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
   }
 
   // 5) school_item — 해당 연도·문항의 공개 승인 대표값을 그 학교 행에서만 읽는다.
-  const rows = await callRpc<Array<{ school_id: string; responses: string[] | null; response_kind?: string | null }>>(
+  const rows = await callRpc<Array<{ school_id: string; responses: string[] | null }>>(
     "qa_public_school_rows",
     {
       p_year: year,
@@ -3101,12 +3101,15 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     ? row!.responses.filter((v) => typeof v === "string" && v.trim() !== "")
     : [];
   // 복수선택(체크박스) 문항은 응답에서 선택한 보기를 상위 5개까지만 보여 주고 안내를 붙인다.
-  const multiSelection = row?.response_kind === "multi_selection";
-  const shownResponses = multiSelection ? responses.slice(0, 5) : responses;
-  const hiddenResponseCount = responses.length - shownResponses.length;
-  const valueLabel = shownResponses.length > 0
-    ? shownResponses.join(", ") + (hiddenResponseCount > 0 ? ` 외 ${hiddenResponseCount}개` : "")
-    : null;
+  const multiSelection = (row as { response_kind?: string | null } | null)?.response_kind === "multi_selection";
+  let valueLabel = responses.length > 0 ? responses.join(", ") : null;
+  if (multiSelection) {
+    const shownResponses = responses.slice(0, 5);
+    const hiddenResponseCount = responses.length - shownResponses.length;
+    valueLabel = shownResponses.length > 0
+      ? shownResponses.join(", ") + (hiddenResponseCount > 0 ? ` 외 ${hiddenResponseCount}개` : "")
+      : null;
+  }
   const message = valueLabel
     ? (multiSelection
         ? `${year}년 ${school.school_name}(${school.sido_standard})의 「${yearItem.label}」 문항에서 공개 승인된 우리 학교 선택 보기는 「${valueLabel}」입니다. 복수선택 문항이라 상위 5개만 표시해요.`
