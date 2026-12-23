@@ -880,4 +880,9 @@ test("골든 세트 종합 회귀 (1~5회차 누적): 핵심 FAQ·구어체 별�
   assert.equal(alias2.ok, true);
   assert.equal(alias2.query.sido, "부산광역시");
   assert.equal(alias2.query.questionKey, "rest");
+
+  const hierarchy = matchServiceFaq("배구지수는 위계를 없애고 친목을 다 반대하는 건가요?");
+  assert.equal(hierarchy.ok, true);
+  assert.equal(hierarchy.item.id, "hierarchy-and-autonomy");
+  assert.match(hierarchy.item.answer, /거절할 수 있는지/);
 });
