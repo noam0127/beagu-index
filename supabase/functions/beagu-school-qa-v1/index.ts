@@ -2134,6 +2134,7 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
     lines.push("2급 정교사 비율은 경력 교사의 선호를 가늠하는 참고값일 수 있지만, 정주·승진 여건 때문에 달라질 수도 있어요.");
   }
   lines.push("더 자세히 보고 싶으시면 · 개인참여코드로 인증한 Lv.1부터 문항별 조사 결과와 2026 분야별 지수 8종, 학교별 분석보고서·개선책이 열려요. 챌린지에서 개인참여코드를 발급받아 2026 조사에 참여해 인증해 보세요.");
+  lines.push("조사에 참여해 주시면 다음 선생님들이 볼 자료가 쌓여요. 다른 선생님께도 배구지수를 알려 주세요 — 2026 조사 참여는 survey.html, 회원증·개인참여코드·추천은 challenge.html에서 안내해요.");
   lines.push("궁금한 점이 더 있으면 언제든 편하게 물어보세요.");
   return lines.join("\n");
 }
@@ -2190,6 +2191,10 @@ async function lv0EstimateResponse(args: {
     school_url: schoolReportUrl(school.school_id),
     lv0_estimate: est,
     message,
+    answer_links: schoolAnswerLinks([{ school_id: school.school_id, school_name: school.school_name }], {
+      intent: "school_info", question: args.question,
+      region: school.sido_standard, office: school.support_office ?? "",
+    }),
     answer_text_source: "template",
     ...args.usageFields,
   });
