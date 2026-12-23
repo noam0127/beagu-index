@@ -7610,6 +7610,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 338,
+      "version": "v2.01.51",
+      "name": "상위 다섯을 세는 코트",
+      "scope": "상위 다섯을 세는 코트 · 상세조회의 복수선택 문항(2025 Q03·Q04·Q30, 2026 Q26·Q35·Q36·Q37·Q43·Q44)에서 전국·지역·학교규모·지원청 비교를 선택 비율 순 ①~⑤ 상위 5개만 보여 주고, 카드 안에 「복수선택 문항이라 상위 5개만 표시합니다.」 안내를 붙였습니다. 우리학교 칸은 응답에서 고른 보기를 번호 없이 보여 주고 5개를 넘으면 「외 N개」로 접습니다. 비교 카드와 분야별 지수 표의 학교규모 머리글은 커서·터치·클릭으로 학생 수 구간(8단계·4단계, 공시 학생 수 기준)을 설명합니다. 서버·DB 변경은 없으며 beagu-level-api v108·DB 반영분과 함께 동작합니다.",
+      "scope_type": "report-multitop5-size-tooltip",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v20151-multitop5-20261223",
+      "baseline_sha": "9e4231f5168f68946241755d927cb6cab19c24ee",
+      "dependencies": [
+        "v2.01.50"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

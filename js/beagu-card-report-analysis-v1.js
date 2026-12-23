@@ -125,7 +125,9 @@ function comparisonColumns(rows,year){
  const common=k=>{const values=new Set(refs.map(c=>c[k]).filter(Boolean));return values.size===1?[...values][0]:null};
  const region=common('region'),size=common('size');
  const sizeNote=size?'<p class="db-size-note">학교규모 기준 · '+(year===2025?2024:2026)+'년 학생 '+esc(size)+'</p>':'';
- const heading='<div class="db-header"><span>분야별 점수</span><span class="db-refs"><span>전국</span><span title="'+esc(region||'지역 비교 없음')+'">'+esc(region||'—')+'</span><span>학교규모</span></span></div>';
+ const sizeTip='비슷한 학생 수 규모의 초등학교들과 비교한 값입니다. '+(size?'이 학교가 속한 학생 수 구간은 '+size+'입니다. ':'')+'학교규모는 공시 학생 수 기준 4단계(60명 이하 · 61~299명 · 300~599명 · 600명 이상)로 나눕니다.'+(size?'':' 이 학교의 학생 수 구간은 확인되지 않았습니다.');
+ const heading='<div class="db-header"><span>분야별 점수</span><span class="db-refs"><span>전국</span><span title="'+esc(region||'지역 비교 없음')+'">'+esc(region||'—')+'</span><button type="button" class="db-size-tip" aria-expanded="false" title="'+esc(sizeTip)+'" aria-label="학교규모 설명: '+esc(sizeTip)+'">학교규모</button></span></div>'+
+  '<p class="db-size-tip-text" hidden>'+esc(sizeTip)+'</p>';
  return {heading,sizeNote,region,size};
 }
 function scoreLine(r,year,columns){
@@ -170,4 +172,18 @@ function outcomesMarkup(rows){
 }
 const api=Object.freeze({allowed,historyModel,historyMarkup,domainRows,domainMarkup,domainTitle,comparisonColumns,scoreLine,rankNote,matchesDomain,outcomes,outcomesMarkup,DOMAIN_GROUP});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.BeaguCardReportAnalysis=api;
+// 학교규모 설명: 데스크탑은 제목(title)과 커서, 모바일은 누르면 열리고 바깥을 누르거나 Esc로 닫는다.
+if(typeof document!=='undefined'){
+ const closeSizeTips=except=>{document.querySelectorAll('.db-size-tip[aria-expanded="true"]').forEach(el=>{if(el===except)return;el.setAttribute('aria-expanded','false');const tip=el.closest('.beagu-report-domain-chart')?.querySelector('.db-size-tip-text');if(tip)tip.hidden=true;});};
+ document.addEventListener('click',event=>{
+  const btn=event.target instanceof Element?event.target.closest('.db-size-tip'):null;
+  closeSizeTips(btn);
+  if(!btn)return;
+  const tip=btn.closest('.beagu-report-domain-chart')?.querySelector('.db-size-tip-text');
+  const open=btn.getAttribute('aria-expanded')==='true';
+  btn.setAttribute('aria-expanded',String(!open));
+  if(tip)tip.hidden=open;
+ });
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSizeTips(null);});
+}
 })(typeof window==='object'?window:globalThis);
