@@ -8,6 +8,7 @@ import {
   checkDailyLimit,
   kstDateKey,
   matchRuleQuery,
+  matchFullCatalogQuery,
   matchServiceFaq,
   matchSmallTalk,
   NON_ELEMENTARY_SCHOOL_RE,
@@ -822,4 +823,61 @@ test("설문 응답 수정 질문은 서비스 FAQ로 답하고, 연결어미 '-
   assert.equal(tired.id, "tired");
   assert.match(tired.answer, /2025년 조사/);
   assert.match(tired.answer, /64\.0%/);
+});
+
+test("골든 세트 종합 회귀 (1~5회차 누적): 핵심 FAQ·구어체 별칭·2026 미공개 안내·전보 코치", () => {
+  const faqCases = [
+    ["배구지수가 뭐예요?", "about"],
+    ["백분위는 무엇을 뜻하나요?", "percentile"],
+    ["배구지수가 높으면 좋은 학교인가요?", "higher-is-better"],
+    ["배구지수가 낮으면 좋은 학교인가요?", "higher-is-better"],
+    ["배구지수는 결국 학교를 평가하고 줄 세우는 거 아닌가요?", "not-a-ranking"],
+    ["응답이 1~2명뿐인데 믿을 수 있나요?", "small-sample"],
+    ["좋은 학교는 어떤 학교인가요?", "good-school"],
+    ["전보 가기 전에 학교에서 뭘 먼저 확인하면 좋을까?", "before-transfer"],
+    ["우리 학교는 배구를 안 하는데 왜 배구지수가 있나요?", "volleyball-name"],
+    ["모름 비율이 왜 이렇게 높아요?", "unknown-option"],
+    ["교장 선생님이 바뀌었는데 작년 자료 참고해도 되나요?", "staff-turnover"],
+    ["신규 발령인데 학교 고를 때 뭐 봐야 해?", "new-or-return-teacher"],
+    ["작은 학교와 큰 학교 중 어디가 더 나을까요?", "school-size-choice"],
+    ["주안 결재 있어?", "approval-and-leave-line"],
+    ["민원 방패막이가 있는 학교인지 어떻게 봐요?", "complaint-shield"],
+    ["기피업무 몰아주기는 어디서 확인해요?", "avoided-duty-and-substitute"],
+    ["다과비 각출이나 학년연구실은 어디서 봐요?", "snack-and-rest-space"],
+  ];
+  for (const [q, expectedId] of faqCases) {
+    const r = matchServiceFaq(q);
+    assert.equal(r.ok, true, q);
+    assert.equal(r.item.id, expectedId, `${q} -> ${r.item?.id}`);
+  }
+
+  // G10: 감정·응원
+  const g10 = matchSmallTalk("볼리야, 오늘 좀 피곤해. 응원 한마디 해줘");
+  assert.equal(g10.ok, true);
+  assert.equal(g10.id, "tired");
+
+  // G11 & G16: 2026 문항별 미공개 (지역 지정/미지정 모두)
+  const g11 = matchFullCatalogQuery("2026년 서울 조퇴 구두보고 비율 알려줘");
+  assert.equal(g11.ok, true);
+  assert.equal(g11.query.year, 2026);
+  assert.equal(g11.query.sido, "서울특별시");
+  const g16 = matchFullCatalogQuery("2026년 토요근무 비율 알려줘");
+  assert.equal(g16.ok, true);
+  assert.equal(g16.query.intent, "publication_pending");
+  assert.equal(g16.query.year, 2026);
+
+  // G13 & 5회차 구어체 별칭
+  const g13 = matchFullCatalogQuery("2025년 강원 민원대응팀 비율 알려줘");
+  assert.equal(g13.ok, true);
+  assert.equal(g13.query.sido, "강원특별자치도");
+
+  const alias1 = matchFullCatalogQuery("2025년 부산 주안 결재 비율 알려줘");
+  assert.equal(alias1.ok, true);
+  assert.equal(alias1.query.sido, "부산광역시");
+  assert.equal(alias1.query.questionKey, "weekly_plan_approval");
+
+  const alias2 = matchFullCatalogQuery("2025년 부산 학년연구실 비율 알려줘");
+  assert.equal(alias2.ok, true);
+  assert.equal(alias2.query.sido, "부산광역시");
+  assert.equal(alias2.query.questionKey, "rest");
 });
