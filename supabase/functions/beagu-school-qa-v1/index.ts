@@ -2064,7 +2064,6 @@ function estimatePositionLines(school: SchoolPublicRow, ownAvg: number | null, e
 }
 
 function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | null): string {
-  const name = school.school_name;
   const students = numOrNull(est?.students);
   const jtr = numOrNull(est?.junior_teacher_ratio);
   const mtr = numOrNull(est?.male_teacher_ratio);
@@ -2082,16 +2081,15 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
   const officeArea = officeAreaName(officeName) || "지원청";
 
   const lines: string[] = [];
-  lines.push(`${name} · 비회원(Lv.0) 예상`);
+  lines.push(`${school.school_name} · 비회원(Lv.0) 예상`);
   lines.push("");
-  if (school.address) lines.push(`학교 위치 · ${school.address}`);
-  const moodPreview = estimatePositionLines(school, ownAvg, est);
-  if (moodPreview.length > 0) {
-    lines.push(`분위기 예상 · ${moodPreview[0].replace(/^위치 · /u, "")}`);
-  } else if (ownAvg === null) {
-    lines.push("분위기 예상 · 아직 공개된 역대 기록이 없어 수평·수직을 판정하지 않았어요. 아래 비슷한 학교·시도·전국 평균으로만 대략 가늠해 보세요.");
+  if (school.address) {
+    lines.push(`학교 위치 · ${school.address}`);
+    lines.push("");
   }
 
+  // 1. 볼리가 확인한 수치
+  lines.push("1. 볼리가 확인한 수치");
   const sizeLabel = students === null ? null
     : students <= 30 ? "30명 이하" : students <= 60 ? "31~60명" : students <= 179 ? "61~179명"
     : students <= 299 ? "180~299명" : students <= 449 ? "300~449명" : students <= 599 ? "450~599명"
@@ -2100,51 +2098,56 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
   if (students !== null) factBits.push(`학생 수 ${students.toLocaleString("ko-KR")}명${sizeLabel ? ` (${sizeLabel} 규모)` : ""}`);
   if (jtr !== null) factBits.push(`2급 정교사 비율 ${jtr.toFixed(1)}%`);
   if (mtr !== null) factBits.push(`남교사 비율 ${mtr.toFixed(1)}%`);
-  if (factBits.length > 0) lines.push(`공시 정보 · ${factBits.join(" · ")}`);
-  else lines.push("공시 정보 · 아직 없음");
-
+  lines.push(factBits.length > 0 ? `공시 정보 · ${factBits.join(" · ")}` : "공시 정보 · 아직 밝혀진 값이 없어요");
   if (ownYears.length > 0 && ownAvg !== null) {
     const yearly = ownYears.map((y) => `${y.year}년 ${pctText(y.percentile)}`).join(" · ");
     lines.push(`역대 평균 배구지수 · ${pctText(ownAvg)} (${yearly})`);
   } else {
-    lines.push("역대 배구지수 · 아직 공개된 기록 없음");
-  }
-
-  if (similarCount > 0 && similarAvg !== null) {
-    lines.push(`비슷한 학교 ${similarCount}개교 평균 · ${pctText(similarAvg)}`);
-  }
-  if (regionCount > 0 && regionAvg !== null) {
-    lines.push(`${school.sido_standard} 초등학교 ${regionCount}개교 평균 · ${pctText(regionAvg)}`);
-  }
-  if (officeCount > 0 && officeAvg !== null) {
-    lines.push(`${officeArea} ${officeCount}개교 평균 · ${pctText(officeAvg)}`);
-  }
-  if (nationalCount > 0 && nationalAvg !== null) {
-    lines.push(`전국 초등학교 ${nationalCount.toLocaleString("ko-KR")}개교 평균 · ${pctText(nationalAvg)}`);
+    lines.push("역대 배구지수 · 아직 공개된 기록이 없어요");
   }
   lines.push("");
 
-  if (similarCount > 0 && similarAvg !== null) {
-    if (ownAvg !== null) {
-      const diff = ownAvg - similarAvg;
-      const tone = diff <= -5 ? "비슷한 학교 평균보다 낮은 편" : diff >= 5 ? "비슷한 학교 평균보다 높은 편" : "비슷한 학교 평균과 얼추 비슷한 편";
-      lines.push(`예상 · 이 학교의 역대 평균은 ${tone}이에요.`);
+  // 2. 비교 평균
+  lines.push("2. 비교할 평균");
+  lines.push(nationalCount > 0 && nationalAvg !== null
+    ? `전국 초등학교 ${nationalCount.toLocaleString("ko-KR")}개교 평균 · ${pctText(nationalAvg)}` : "전국 평균 · 자료 없음");
+  lines.push(similarCount > 0 && similarAvg !== null
+    ? `전국의 비슷한 학교 ${similarCount}개교 평균 · ${pctText(similarAvg)}` : "전국의 비슷한 학교 평균 · 비교할 자료 없음");
+  lines.push(regionCount > 0 && regionAvg !== null
+    ? `${school.sido_standard} 초등학교 ${regionCount}개교 평균 · ${pctText(regionAvg)}` : `${school.sido_standard} 평균 · 자료 없음`);
+  lines.push(officeCount > 0 && officeAvg !== null
+    ? `${officeArea} ${officeCount}개교 평균 · ${pctText(officeAvg)}` : `${officeArea} 평균 · 자료 없음`);
+  lines.push("");
+
+  // 3. 상대 위치
+  lines.push("3. 평균 가운데 우리 학교는 어디쯤?");
+  const positionLines = estimatePositionLines(school, ownAvg, est);
+  if (positionLines.length > 0) {
+    lines.push(positionLines[0].replace(/^위치 · /u, ""));
+  } else if (ownAvg === null) {
+    if (similarCount > 0 && similarAvg !== null) {
+      lines.push(`아직 이 학교의 역대 기록이 없어, 전국의 비슷한 학교 평균 ${pctText(similarAvg)} 근처일 것으로 대략 가늠해 볼 수 있어요.`);
+    } else if (regionCount > 0 && regionAvg !== null) {
+      lines.push(`아직 이 학교의 역대 기록이 없어, ${school.sido_standard} 초등학교 평균 ${pctText(regionAvg)}로 대략 가늠해 볼 수 있어요.`);
+    } else if (nationalCount > 0 && nationalAvg !== null) {
+      lines.push(`아직 이 학교의 역대 기록이 없어, 전국 초등학교 평균 ${pctText(nationalAvg)}로 대략 가늠해 볼 수 있어요.`);
     } else {
-      lines.push(`예상 · 비슷한 조건의 학교들처럼 ${pctText(similarAvg)} 근처일 것으로 대략 가늠해 볼 수 있어요.`);
+      lines.push("비교할 평균이 없어 위치를 가늠하기 어려워요.");
     }
-  } else if (regionCount > 0 && regionAvg !== null) {
-    lines.push(`예상 · 비슷한 조건의 학교를 찾기 어려워, 같은 시도 초등학교들의 역대 평균 ${pctText(regionAvg)}로 대략 가늠해 볼 수 있어요.`);
-  } else if (nationalCount > 0 && nationalAvg !== null) {
-    lines.push(`예상 · 가까운 비교 자료가 없어, 전국 초등학교들의 역대 평균 ${pctText(nationalAvg)}로 대략 가늠해 볼 수 있어요.`);
   }
-  if (moodPreview.length > 0) lines.push(moodPreview[moodPreview.length - 1]);
-  else if (ownAvg !== null && moodPreview.length === 0) lines.push(CULTURE_INTERPRET_LINE);
   lines.push("");
-  lines.push("확실한 예측이 아니고 학교를 점수로 매기는 것도 아니에요. 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요. 2023·2024년 자료도 큰 틀에서 수직·수평적 지표를 암시하는 값으로 함께 읽어요.");
-  if (jtr !== null) {
-    lines.push("2급 정교사 비율은 경력 교사의 선호를 가늠하는 참고값일 수 있지만, 정주·승진 여건 때문에 달라질 수도 있어요.");
+
+  // 4. 결론
+  lines.push("4. 결론");
+  if (positionLines.length > 0) {
+    lines.push(positionLines[positionLines.length - 1]);
+    lines.push("확실한 예측이 아니고 학교를 점수로 매기는 것도 아니에요. 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요. 2023·2024년 자료도 큰 틀에서 수직·수평적 지표를 암시하는 값으로 함께 읽어요.");
+  } else if (ownAvg !== null) {
+    lines.push(CULTURE_INTERPRET_LINE);
+  } else {
+    lines.push("아직 공개된 역대 기록이 없어 수평·수직을 판정하지 않았어요. 위 평균으로만 대략 가늠해 보세요.");
   }
-  lines.push("더 자세히 보고 싶으시면 · 개인참여코드로 인증한 Lv.1부터 문항별 조사 결과와 2026 분야별 지수 8종, 학교별 분석보고서·개선책이 열려요. 챌린지에서 개인참여코드를 발급받아 2026 조사에 참여해 인증해 보세요.");
+  if (jtr !== null) lines.push("2급 정교사 비율은 경력 교사의 선호를 가늠하는 참고값일 수 있지만, 정주·승진 여건 때문에 달라질 수도 있어요.");
   lines.push("조사에 참여해 주시면 다음 선생님들이 볼 자료가 쌓여요. 다른 선생님께도 배구지수를 알려 주세요 — 2026 조사 참여는 survey.html, 회원증·개인참여코드·추천은 challenge.html에서 안내해요.");
   lines.push("궁금한 점이 더 있으면 언제든 편하게 물어보세요.");
   return lines.join("\n");
