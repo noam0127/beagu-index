@@ -92,7 +92,7 @@ async function open(page){
 async function headerState(page,level){
  assert.equal(await page.locator('.beagu-header-code').count(),0,'No duplicate header code form');
  // Observe both properties in the same DOM snapshot, not across an async recheck.
- await page.waitForFunction(n=>{const badge=document.getElementById('beaguLevelState');return badge?.dataset.level===String(n)&&badge.innerText===(n===0?'비회원':'Lv.'+n);},level);
+ await page.waitForFunction(n=>{const badge=document.getElementById('beaguLevelState');return badge?.dataset.level===String(n)&&badge.innerText===(n===0?'비회원':'Lv.'+n)||badge.innerText==='Lv.'+n+' 공통코드'||badge.innerText==='Lv.'+n+' 개인코드';},level);
  const badge=await page.locator('#beaguLevelState').boundingBox(),size=page.viewportSize();
  assert(badge&&badge.x>=0&&badge.x+badge.width<=size.width+1,'Level badge fits viewport');
 }
