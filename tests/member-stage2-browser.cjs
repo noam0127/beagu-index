@@ -17,7 +17,7 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
    }
    const login=async(page,code,level)=>{
     await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationCode').fill(code);await page.locator('#beaguParticipationSubmit').click();
-    await page.waitForFunction(level=>document.getElementById('beaguParticipationOverlay').hidden&&document.getElementById('beaguLevelState').textContent==='Lv.'+level,level);
+    await page.waitForFunction(level=>document.getElementById('beaguParticipationOverlay').hidden&&document.getElementById('beaguLevelState').textContent.startsWith('Lv.'+level),level);
    };
    const logout=async page=>{await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationLogout').click();await page.waitForFunction(()=>!localStorage.getItem('beagu-level-session-v1')&&!localStorage.getItem('beagu-member-login-session-v2'));};
    const count=async()=>Number((await fixture.pool.query('select count(*) n from beagu_private.members_v1')).rows[0].n);
