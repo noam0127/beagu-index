@@ -112,7 +112,8 @@ const gradeFor=p=>valid(p)?grades[Math.min(4,Math.floor(p/20))]:null;
 function rankData(r,year){
  const c=r.comparison;
  if(!(c?.status==='APPROVED'&&c.schema==='BURDEN-RANK-2'&&c.year===year&&c.label===r.label&&
-  typeof r.school==='string'&&c.school===r.school&&c.value===r.value&&c.level===(year===2025?1:2)&&
+  // 2-1(2026-12-24 결정): 2026 분야별 지수 등급 비교는 Lv.1부터 공개한다(c.level===1).
+  typeof r.school==='string'&&c.school===r.school&&c.value===r.value&&c.level===1&&
   c.edition===(year===2025?'2025-CURATED':'2026-DOMAIN-Q50-BURDEN-R4')))return {};
  return {
   national:valid(c.national?.p)&&gradeFor(c.national.p)===c.national.label?c.national:null,
