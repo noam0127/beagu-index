@@ -30,8 +30,8 @@
       ?'이미 회원입니다. 현재 레벨을 확인하고 있습니다.'
       :'이미 회원입니다. 현재 Lv.'+verifiedLevel+'입니다.';
   }
-  const message=error=>({MEMBER_AUTH_EXPIRED:'회원증 인증 기간이 끝났거나 해제되었습니다. 저장한 참여코드로 다시 로그인해 주세요.',
-    AUTH_REQUIRED:'기존 참여코드 인증을 다시 확인해 주세요.',OWNERSHIP_CONFLICT:'서로 다른 회원의 인증 정보가 있습니다. 기존 개인 참여코드로 다시 인증해 주세요.',
+  const message=error=>({MEMBER_AUTH_EXPIRED:'회원증 인증 기간이 끝났거나 해제되었습니다. 저장한 회원번호로 다시 로그인해 주세요.',
+    AUTH_REQUIRED:'기존 회원번호 인증을 다시 확인해 주세요.',OWNERSHIP_CONFLICT:'서로 다른 회원의 인증 정보가 있습니다. 기존 회원번호로 다시 인증해 주세요.',
     RATE_LIMITED:'현재 발급 요청이 많습니다. 잠시 후 다시 시도해 주세요.',STORAGE_UNAVAILABLE:'회원증을 다시 확인하려면 브라우저 저장 공간을 허용해 주세요.',
     CHALLENGE_FAILED:'자동 발급 방지 확인을 완료한 뒤 다시 시도해 주세요.'}[error]||'지금은 회원증을 확인하거나 발급할 수 없습니다. 잠시 후 다시 시도해 주세요.');
   async function request(action,extra={}){
@@ -55,7 +55,7 @@
     byId('memberGuestNotice').hidden=!!state||existingMember;create.hidden=!!state||existingMember;paintCurrentLevel();
     statusReady=true;syncEnrollment();
     create.disabled=busy||!config?.creationReady||!navigator.locks;
-    feedback.textContent=state?(state.level===1?'Lv.1 회원증을 확인했습니다. 참여코드를 복사하거나 회원증을 저장해 주세요.':'Lv.0 회원증을 확인했습니다. 참여코드를 복사하거나 회원증을 저장해 주세요. 열람 권한은 비회원과 같습니다.'):existingMember?'':config?.creationReady?'':'참여코드 생성 기능을 준비하고 있습니다.';
+    feedback.textContent=state?(state.level===1?'Lv.1 회원증을 확인했습니다. 회원번호를 복사하거나 회원증을 저장해 주세요.':'Lv.0 회원증을 확인했습니다. 회원번호를 복사하거나 회원증을 저장해 주세요. 열람 권한은 비회원과 같습니다.'):existingMember?'':config?.creationReady?'':'회원번호 생성 기능을 준비하고 있습니다.';
     const tag=card.querySelector('.challenge-identity-tag');if(tag&&state)tag.textContent='Lv.'+state.level+' 회원';
     if(state)card.setAttribute('aria-label','나의 Lv.'+state.level+' 회원증');
   }
@@ -85,7 +85,7 @@
   create.addEventListener('click',async()=>{
     if(busy||create.disabled||!navigator.locks)return;
     busy=true;create.disabled=true;const mine=++generation;
-    feedback.textContent='자동 발급 방지 확인 후 참여코드를 생성합니다.';
+    feedback.textContent='자동 발급 방지 확인 후 회원번호를 생성합니다.';
     try{
       await navigator.locks.request('beagu-member-create-v1',async()=>{
         if(mine!==generation)return;
@@ -106,8 +106,8 @@
   const valid=s=>s&&s===state&&s.credential===(get(levelKey)||get(memberKey)||get(key))&&Date.parse(s.expiresAt)>Date.now();
   byId('copyLv0MemberCode').addEventListener('click',async()=>{
     const current=state;if(!valid(current)){clear();return;}
-    try{await navigator.clipboard.writeText(current.code);if(valid(current))feedback.textContent='참여코드를 복사했습니다. 개인적으로 보관해 주세요.';}
-    catch{if(valid(current))feedback.textContent='참여코드를 선택해 직접 복사해 주세요.';}
+    try{await navigator.clipboard.writeText(current.code);if(valid(current))feedback.textContent='회원번호를 복사했습니다. 개인적으로 보관해 주세요.';}
+    catch{if(valid(current))feedback.textContent='회원번호를 선택해 직접 복사해 주세요.';}
   });
   byId('saveLv0MemberCard').addEventListener('click',async event=>{
     const current=state;if(!valid(current))return;event.currentTarget.disabled=true;

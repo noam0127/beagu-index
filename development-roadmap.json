@@ -7794,6 +7794,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 346,
+      "version": "v2.01.59",
+      "name": "회원증 여는 코트",
+      "scope": "회원증 여는 코트 · 개인 포인트를 「배구공」, 개인참여코드를 「회원번호」, 공통참여코드를 「쿠폰번호」로 이름을 바꾸고, 회원증을 「나의 페이지 › 챌린지 아래 회원증」 독립 메뉴(member-card.html)로 옮겼습니다. 회원증에서 회원번호·보유 배구공·레벨·적립 내역·초대 링크·훈장을 확인하고 PNG로 저장할 수 있어요. 쿠폰번호를 등록하면 회원번호가 자동 발급되고 부족한 배구공만 채워 최대 100개(Lv.1)까지 적립되며(회원당 1회), 레벨업이 생기면 축하 화면과 내 회원증 확인 버튼이 뜹니다(Edge beagu-level-api v114·beagu-school-qa-v1 v120). 기존 코드·권한은 100% 그대로 유지됩니다.",
+      "scope_type": "volleyball-member-card",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/volleyball-member-card-v20159",
+      "baseline_sha": "4afd216e9cdbf80b8c06d981eecd898334012b21",
+      "dependencies": [
+        "v2.01.58"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

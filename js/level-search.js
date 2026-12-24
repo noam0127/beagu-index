@@ -399,11 +399,11 @@
     const code = $('levelCode').value.trim();
     $('loginButton').disabled = true;
     $('loginMessage').textContent = '인증 중...';
-    const loginTask=window.BeaguLoading?.start('참여코드를 확인하는 중…');
+    const loginTask=window.BeaguLoading?.start('회원번호를 확인하는 중…');
     try {
       const data = await api('login', {code});
       if (!/^[a-f0-9]{64}$/.test(String(data.token||'')) || ![1,2].includes(Number(data.level)) || Number(data.level) < level) {
-        $('loginMessage').textContent = '이 등급에서 사용할 수 없는 참여코드입니다.';
+        $('loginMessage').textContent = '이 등급에서 사용할 수 없는 회원번호입니다.';
         return;
       }
       ++authGeneration; invalidateSearch();
@@ -415,7 +415,7 @@
       loggedIn();
       $('searchInput').focus();
     } catch (_) {
-      $('loginMessage').textContent = '참여코드를 확인해주세요.';
+      $('loginMessage').textContent = '회원번호를 확인해주세요.';
     } finally {
       $('loginButton').disabled = false;
       window.BeaguLoading?.finish(loginTask);
@@ -1727,7 +1727,7 @@
     } catch (error) {
       pagerScrollPending=false;
       if (request !== serial || error.stale) return;
-      if(error.unauthorized){loggedOut('인증이 만료되었습니다. 참여코드로 다시 로그인해주세요.');return;}
+      if(error.unauthorized){loggedOut('인증이 만료되었습니다. 회원번호로 다시 로그인해주세요.');return;}
       console.error(error);
       $('resultCount').textContent = error.status===429?'조회 요청이 많습니다. 잠시 후 다시 검색해 주세요.':'';
       $('pager').hidden=true;if(window.BeaguRegionExplore)window.BeaguRegionExplore.error($('results'),()=>void search(false));else $('results').replaceChildren(make('div', 'empty', '검색에 실패했습니다.'));

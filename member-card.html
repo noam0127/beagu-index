@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko" data-beagu-theme="light" data-beagu-theme-preference="light" data-court-layout="browse">
+<head><meta name="color-scheme" content="only light">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f7fb">
+<title>회원증 | 배구지수</title>
+<meta name="description" content="배구지수 회원증에서 내 회원번호와 보유 배구공, 현재 레벨, 적립 내역, 초대 링크, 훈장을 확인하고 회원증을 저장하세요.">
+<link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
+<link rel="stylesheet" href="styles/beagu-loading-v1.css?v=20261118-rolling1">
+<script src="js/beagu-loading-v1.js?v=nav-ebbcc35bb017"></script>
+<link rel="stylesheet" href="styles/beagu-ui-refresh-v2.css?v=20261118-compare5">
+<link rel="stylesheet" href="styles/beagu-site-header-v1.css?v=nav-53c73ce46ea7">
+<link rel="stylesheet" href="styles/beagu-clarity-v1.css?v=20261118-simplify1">
+<link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=11123-ui1">
+<script defer src="js/beagu-level-state-v1.js?v=20261224-v20159"></script>
+<link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
+<script defer src="js/beagu-participation-auth-v2.js?v=20261224-v20159"></script>
+<link rel="stylesheet" href="styles/beagu-clean-v1.css?v=130">
+<link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=11113-minimal">
+<link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=20261218-desktop-type1">
+<link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1">
+<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261223-menu-unify-r1">
+<link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
+<link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
+<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
+<link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261224-v20159">
+<link rel="stylesheet" href="styles/beagu-levelup-celebration-v1.css?v=20261224-v20159">
+</head>
+<body class="beagu-ui-page beagu-page-member-card">
+<a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
+<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="school-qa.html">💬 볼리</a><a href="index.html">🧭 둘러보기</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="member-card.html" aria-current="page">회원증</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
+<div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div>
+<main id="main-content">
+ <div class="beagu-mc-hero">
+  <span class="beagu-mc-eyebrow">BAEGUINDEX MEMBER CARD</span>
+  <h1>나의 배구지수 회원증</h1>
+  <p>회원증에서 내 <strong>회원번호</strong>, 모은 <strong>배구공</strong>과 현재 레벨, 적립 내역, 초대 링크, 훈장을 한곳에서 확인하고 회원증을 PNG로 저장할 수 있어요.</p>
+ </div>
+
+ <section class="beagu-mc-terms" id="memberCardTerms" aria-labelledby="memberCardTermsTitle">
+  <h2 id="memberCardTermsTitle">용어가 더 쉬워졌어요 (기존 코드와 권한은 그대로 유지됩니다)</h2>
+  <ul>
+   <li>기존 <strong>개인참여코드 → 「회원번호」</strong>로 이름만 바뀌었어요. 예전에 발급받은 코드 그대로 로그인·회원증 확인이 됩니다.</li>
+   <li>기존 <strong>포인트(pt) → 「배구공」</strong>으로 이름이 바뀌었어요. 기존 Lv.1·Lv.2 회원도 보유 배구공 개수(100개 / 200개)와 열람 권한이 그대로 유지됩니다.</li>
+   <li><strong>회원증 메뉴가 독립했어요.</strong> 이제 <strong>나의 페이지 › 챌린지 아래 회원증</strong> 메뉴에서 회원번호와 배구공을 바로 확인하고 저장할 수 있어요.</li>
+   <li>기존 <strong>공통참여코드 → 「쿠폰번호」</strong>로 바뀌어, 등록하면 부족한 만큼 배구공을 채워 Lv.1(배구공 100개)까지 받을 수 있어요. 회원당 1회이며, 이미 Lv.1 이상이면 중복 적립되지 않습니다.</li>
+  </ul>
+  <p class="beagu-mc-terms-foot">기존 참여코드·회원증·열람 권한은 100% 그대로 유지됩니다. 재발급은 필요 없어요.</p>
+ </section>
+
+ <section class="beagu-mc-guest" id="memberCardGuest" hidden aria-live="polite">
+  <p id="memberCardGuestText">회원번호로 로그인하면 내 회원증(회원번호·배구공·레벨·적립 내역)을 볼 수 있어요.</p>
+  <div class="beagu-mc-actions">
+   <button type="button" class="beagu-mc-btn" id="memberCardLoginBtn">회원번호로 로그인</button>
+   <a class="beagu-mc-btn secondary" href="survey.html">설문 참여하고 배구공 모으기</a>
+  </div>
+ </section>
+
+ <div id="memberCardApp" hidden>
+  <div class="beagu-mc-card-wrap">
+   <section class="beagu-mc-card" id="memberCardCapture" data-level="1" aria-label="나의 배구지수 회원증">
+    <div class="beagu-mc-card-head">
+     <h2 class="beagu-mc-card-name">배구지수 회원증</h2>
+     <span class="beagu-mc-card-level" id="memberCardLevelTag">Lv.1</span>
+    </div>
+    <p class="beagu-mc-number-label" id="memberCardNumberLabel">회원번호</p>
+    <strong class="beagu-mc-number" id="memberCardNumber" aria-live="polite">—</strong>
+    <div class="beagu-mc-card-row">
+     <span class="beagu-mc-balls" aria-label="보유 배구공">🏐 배구공 <strong id="memberCardBalls">0개</strong></span>
+    </div>
+    <div class="beagu-mc-card-progress" id="memberCardProgress" role="progressbar" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0" aria-label="다음 레벨까지 배구공 진행률">
+     <div class="beagu-mc-track"><div class="beagu-mc-fill" id="memberCardFill"></div></div>
+     <div class="beagu-mc-track-labels"><span>0개 · Lv.0</span><span>100개 · Lv.1</span><span>200개 · Lv.2</span></div>
+    </div>
+    <div class="beagu-mc-honors" id="memberHonors" aria-label="나의 훈장"></div>
+    <p class="beagu-mc-card-foot">baeguindex.com · 회원번호는 본인만 보관하고 공개 인증샷에 넣지 마세요.</p>
+   </section>
+  </div>
+  <p class="beagu-mc-status" id="memberCardStatus" role="status" aria-live="polite"></p>
+  <div class="beagu-mc-primary-actions">
+   <button type="button" class="beagu-mc-btn" id="saveMemberCardPNG">회원증 PNG 저장</button>
+   <button type="button" class="beagu-mc-btn secondary" id="copyMemberNumber">회원번호 복사</button>
+   <a class="beagu-mc-btn soft" href="challenge.html">챌린지 · 참여 순번 보기 →</a>
+  </div>
+
+  <section class="beagu-mc-panel" aria-labelledby="memberCardInfoTitle">
+   <h2 id="memberCardInfoTitle">내 배구공 · 레벨</h2>
+   <p class="beagu-mc-hint" id="memberCardHint">배구공을 모으면 레벨이 올라가요. 100개면 Lv.1, 200개면 Lv.2입니다.</p>
+   <div class="beagu-mc-invite-row">
+    <a class="beagu-mc-btn soft" href="levels.html">레벨 안내 보기</a>
+    <a class="beagu-mc-btn soft" href="survey.html">설문 참여하고 배구공 받기</a>
+   </div>
+  </section>
+
+  <section class="beagu-mc-panel" aria-labelledby="memberCardLedgerTitle">
+   <h2 id="memberCardLedgerTitle">배구공 적립 내역</h2>
+   <p class="beagu-mc-sub">설문 완료, 쿠폰번호 등록, 유효 초대 등으로 받은 배구공 기록입니다.</p>
+   <ul class="beagu-mc-ledger" id="memberCardLedger"></ul>
+   <p class="beagu-mc-empty" id="memberCardLedgerEmpty" hidden>아직 적립 내역이 없어요. 설문에 참여하거나 쿠폰번호를 등록해 배구공을 모아 보세요.</p>
+  </section>
+
+  <section class="beagu-mc-panel" aria-labelledby="memberCardInviteTitle">
+   <h2 id="memberCardInviteTitle">내 초대 링크</h2>
+   <p class="beagu-mc-sub" id="memberCardInviteHint">동료가 내 초대 링크로 2026 조사에 참여하면 유효 초대 1명당 배구공 100개가 상한 없이 쌓여요. 초대 링크는 Lv.1(배구공 100개)부터 만들 수 있어요.</p>
+   <div class="beagu-mc-invite-row">
+    <input id="memberCardInviteLink" type="text" readonly aria-label="내 초대 링크" hidden spellcheck="false" autocomplete="off">
+    <button type="button" class="beagu-mc-btn secondary" id="copyMemberInvite" hidden>초대 링크 복사</button>
+   </div>
+   <p class="beagu-mc-feedback" id="memberCardInviteFeedback" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="beagu-mc-lv0" id="memberStatusPanel" hidden>
+   <p class="beagu-mc-sub" style="font-size:12px;color:#5a6b82;margin:0 0 6px">기존 Lv.0 회원증(챌린지에서 만들던 참여코드)은 여기에서 그대로 확인할 수 있어요.</p>
+   <section id="memberEnrollment" aria-labelledby="memberEnrollmentTitle" hidden>
+    <h2 id="memberEnrollmentTitle" class="beagu-mc-sub" style="font-size:14px;font-weight:800;color:#17325c">회원 만들기</h2>
+    <p id="memberGuestNotice">아직 비회원입니다. 회원번호를 만들면 Lv.0 회원증을 받을 수 있습니다. 열람 권한은 비회원과 같습니다.</p>
+    <button id="createMemberCode" class="beagu-mc-btn" type="button" disabled>회원번호 생성</button>
+    <div id="memberBotCheck"></div>
+   </section>
+   <p id="memberCurrentLevel" role="status" hidden></p>
+   <section id="lv0MemberCard" class="challenge-identity" hidden data-referral-secret aria-label="나의 Lv.0 회원증">
+    <div class="challenge-identity-head"><h2>배구지수 회원증</h2><span class="challenge-identity-tag">Lv.0 회원</span></div>
+    <p>회원번호</p><strong id="lv0MemberCode" class="challenge-identity-value"></strong>
+    <div class="member-stage1-actions"><button id="copyLv0MemberCode" class="action" type="button">회원번호 복사하기</button><button id="saveLv0MemberCard" class="action" type="button">회원증 저장하기</button></div>
+    <p>회원번호와 회원증은 본인만 보관하고 공개 인증샷에 포함하지 마세요.</p>
+   </section>
+   <p id="memberEnrollmentFeedback" role="status" aria-live="polite"></p>
+  </section>
+ </div>
+
+ <section class="beagu-mc-panel" id="couponPanel" aria-labelledby="couponPanelTitle">
+  <h2 id="couponPanelTitle">쿠폰번호 등록</h2>
+  <p class="beagu-mc-sub">기존 공통참여코드가 <strong>쿠폰번호</strong>로 바뀌었어요. 쿠폰번호를 등록하면 부족한 만큼 배구공을 채워 <strong>최대 100개(Lv.1)</strong>까지 받을 수 있어요.</p>
+  <div class="beagu-mc-coupon-row">
+   <input id="couponCodeInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="8" maxlength="64" placeholder="쿠폰번호를 입력하세요" aria-label="쿠폰번호">
+   <button type="button" class="beagu-mc-btn" id="couponRedeemBtn">쿠폰번호 등록</button>
+  </div>
+  <p class="beagu-mc-feedback" id="couponStatus" role="status" aria-live="polite"></p>
+  <p class="beagu-mc-coupon-note">· 쿠폰번호는 회원당 1회만 적립됩니다. 이미 Lv.1(배구공 100개) 이상이면 중복 적립되지 않아요.<br>· 로그인하지 않았어도 쿠폰번호를 등록하면 회원번호가 자동 발급되고 회원증이 만들어집니다.</p>
+ </section>
+
+ <footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
+</main>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
+<script defer src="js/beagu-measurement-v1.js?v=11402"></script>
+<script defer src="js/visit-stats.js?v=20261220-owner1"></script>
+<script defer src="js/beagu-communication-court-v11406.js?v=20261224-v20159"></script>
+<script defer src="js/beagu-pocket-court-v2.js?v=20261224-v20159"></script>
+<script defer src="js/beagu-levelup-celebration-v1.js?v=20261224-v20159"></script>
+<script defer src="js/beagu-member-card-v1.js?v=20261224-v20159"></script>
+<script defer src="js/beagu-member-stage1-v1.js?v=20261224-v20159"></script>
+</body>
+</html>

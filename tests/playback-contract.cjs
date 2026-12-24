@@ -130,7 +130,7 @@ assert.match(preview,/run4-official-submit/);assert.match(read('js/run4-official
  let source=p.endsWith('.html')?releaseContract.stripTrophyHud(read(p),p,manifest.version):p==='js/arcade-history-v1.js'?releaseContract.stripTrophyHistory(read(p),manifest.version):read(p);
  if(p.endsWith('.html')&&source.includes('beagu-pocket-court-v2')){
   // v2.01.53: every non-Bolly screen shares the Bolly mobile drawer; reverse only its two reviewed asset tags.
-  const pocketScript='<script defer src="js/beagu-pocket-court-v2.js?v=20261223-menu-unify-r1"></script>',pocketStyle='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">';
+  const pocketScript='<script defer src="js/beagu-pocket-court-v2.js?v=20261224-v20159"></script>',pocketStyle='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">';
   assert.equal(source.split(pocketScript).length,2,p+' one reviewed pocket drawer script');
   assert.equal(source.split(pocketStyle).length,2,p+' one reviewed pocket drawer stylesheet');
   source=source.replace('\n'+pocketScript,'').replace(pocketStyle+'\n','');

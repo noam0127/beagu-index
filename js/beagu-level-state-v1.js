@@ -113,7 +113,7 @@
     if(!token){
       try{sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
       lastValidatedToken='';
-      setState('0','비회원','비회원 · 참여코드 입력');
+      setState('0','비회원','비회원 · 회원번호 입력');
       if(previous)window.dispatchEvent(new Event('beagu:participation-logged-out'));
       return;
     }
@@ -128,7 +128,7 @@
         try{if(getToken()===token){localStorage.removeItem(KEY);localStorage.removeItem(MEMBER_KEY);}sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
         observedToken='';
         const reason=response.status===403?'열람 권한 없음':'인증 만료 또는 해제';
-        const action=indicator.getAttribute('role')==='button'?'참여코드 입력':'레벨 안내 보기';
+        const action=indicator.getAttribute('role')==='button'?'회원번호 입력':'레벨 안내 보기';
         const aria='비회원 · '+reason+' · '+action;
         setState('0','비회원',aria);
         const remaining=getToken();

@@ -29,7 +29,7 @@
     input.type='password';
     toggle.textContent='표시';
     toggle.setAttribute('aria-pressed','false');
-    toggle.setAttribute('aria-label','참여코드 표시');
+    toggle.setAttribute('aria-label','회원번호 표시');
   }
   function authState(level,accountLevel=level,provisional=false){
     const display=level;
@@ -53,7 +53,7 @@
     input.type=reveal?'text':'password';
     toggle.textContent=reveal?'숨기기':'표시';
     toggle.setAttribute('aria-pressed',String(reveal));
-    toggle.setAttribute('aria-label',reveal?'참여코드 숨기기':'참여코드 표시');
+    toggle.setAttribute('aria-label',reveal?'회원번호 숨기기':'회원번호 표시');
   });
   function lock(text='',retryable=false){
     activeToken='';
@@ -137,7 +137,7 @@
       if(serial!==requestSerial||session()!==token)return;
       if(error.status===401||error.status===403){
         clearSaved();
-        lock('인증이 만료되었습니다. 참여코드를 입력해 주세요.');
+        lock('인증이 만료되었습니다. 회원번호를 입력해 주세요.');
       }else{
         lock('인증 상태를 확인할 수 없습니다. 기존 인증은 유지됩니다. 연결을 확인하고 다시 시도해 주세요.',true);
       }
@@ -151,12 +151,12 @@
     const serial=++requestSerial;
     button.disabled=true;
     message('인증 중…');
-    const loading=window.BeaguLoading?.start('Lv.1 참여코드를 확인하는 중…');
+    const loading=window.BeaguLoading?.start('Lv.1 회원번호를 확인하는 중…');
     try{
       const result=await api('login',{code});
       if(serial!==requestSerial)return;
       if(!isLevelOne(result)||typeof result.token!=='string'||!result.token){
-        lock('Lv.1 참여코드를 입력해 주세요.');
+        lock('Lv.1 회원번호를 입력해 주세요.');
         return;
       }
       save(result.token);
@@ -166,7 +166,7 @@
       if(serial!==requestSerial)return;
       button.disabled=false;
       message(error.status===401||error.status===403
-        ? '참여코드를 확인해 주세요.'
+        ? '회원번호를 확인해 주세요.'
         : error.status===429
           ? '인증 요청이 많습니다. 잠시 후 다시 시도해 주세요.'
           : '서버에 연결할 수 없습니다. 다시 시도해 주세요.');
@@ -209,13 +209,13 @@
       if(recoveryToken&&session()===recoveryToken&&(tier===1||tier===2)){
         ++requestSerial;unlock(recoveryToken,tier,event.detail?.accountLevel,event.detail?.provisional===true);
       }else if(recoveryToken&&!session()){
-        ++requestSerial;lock('인증이 만료되었습니다. 참여코드를 입력해 주세요.');
+        ++requestSerial;lock('인증이 만료되었습니다. 회원번호를 입력해 주세요.');
       }
       return;
     }
     if(event.detail?.status==='error'){++requestSerial;lock('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',true);return;}
     if(event.detail?.status==='0' && !session()){
-      ++requestSerial;lock('인증이 만료되었습니다. 참여코드를 입력해 주세요.');return;
+      ++requestSerial;lock('인증이 만료되었습니다. 회원번호를 입력해 주세요.');return;
     }
     if(session()!==activeToken)return;
     const tier=event.detail?.status;

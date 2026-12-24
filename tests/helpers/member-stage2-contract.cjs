@@ -66,6 +66,15 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.01.59 term/member-card revision bumped these reviewed loaders to 20261224-v20159.
+ // Reverse only the cache key first so the earlier reviewed revisions still apply.
+ if(path.endsWith('.html')&&html.includes('?v=20261224-v20159')){
+  const commBack=['home.html','search.html','search-lv1.html','school-report.html'].includes(path)?'subscriptions-20261223-menu-unify-r1':'20261223-menu-unify-r1';
+  const subBack=['index.html','school-qa.html'].includes(path)?'20261216-subscription-signal-r1':'20261220-impact-r1';
+  for(const [asset,back] of [['beagu-participation-auth-v2','20261223-lv1-issue-r2'],['beagu-level-state-v1','member20261216login'],['challenge-access-v1','member20261216login'],['beagu-member-stage1-v1','member20261216login'],['beagu-communication-court-v11406',commBack],['beagu-school-subscription-v1',subBack]]){
+   html=html.split('js/'+asset+'.js?v=20261224-v20159"').join('js/'+asset+'.js?v='+back+'"');
+  }
+ }
  // The personal sign-in revision changes only this existing deferred loader.
  const revised='<script defer src="js/beagu-participation-auth-v2.js?v=20261223-lv1-issue-r2"></script>';
  if(path.endsWith('.html')&&path!=='school-qa.html'&&html.includes(revised)){

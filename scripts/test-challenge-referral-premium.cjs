@@ -6,10 +6,9 @@ const html = fs.readFileSync('challenge.html', 'utf8');
 const js = fs.readFileSync('js/challenge-referral-v1.js', 'utf8');
 const server = fs.readFileSync('supabase/functions/beagu-referral-link-v1/index.ts', 'utf8');
 assert.match(html, /id="challengeReferralPanel"/);
-assert.match(html, /id="challengeIdentityPanel"/);
-assert.match(html, /id="challengeIdentityTag"/);
-assert.match(html, /class="challenge-identity challenge-code-card"/);
-assert.match(html, /challenge-code-card\.is-lv2/);
+assert.match(html, /id="challengeReferralPanel"/);
+assert.doesNotMatch(html, /id="challengeIdentityPanel"/,'member card panels moved to member-card.html');
+assert.match(html, /href="member-card.html"/);
 assert.match(server, /validReferrals:/);
 assert.match(server, /provisional:/);
 assert.doesNotThrow(() => new vm.Script(js));
@@ -63,13 +62,13 @@ vm.runInNewContext(js,{
 const emit=(type,arg={})=>(listeners[type]||[]).forEach(cb=>cb(arg));
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
-  assert.equal(el.challengeIdentityTitle.textContent,'Lv.2 참여코드(비활성)');
+  assert.equal(el.challengeIdentityTitle.textContent,'Lv.2 회원번호(비활성)');
   assert.equal(el.copyIdentityCode.hidden,true);
   assert.equal(el.certificateLevelBanner.textContent,'Lv.1 챌린지 달성');
   emit('beagu:challenge-access-granted');
   emit('beagu:identity-ready',{detail:{visitor,code}});
   await tick();
-  assert.equal(el.challengeIdentityTitle.textContent,'Lv.2 참여코드(비활성)');
+  assert.equal(el.challengeIdentityTitle.textContent,'Lv.2 회원번호(비활성)');
   assert.equal(el.challengeReferralLink.value,referral);
   assert.equal(el.challengeReferralTitle.textContent,'나의 전용 조사 링크');
 
@@ -82,7 +81,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   // A client-supplied "level: 2" alone must not grant premium visuals.
   returned={link:referral,shortLink,level:2,validReferrals:0,provisional:true};
   emit('focus');await tick();
-  assert.equal(el.challengeIdentityTitle.textContent,'Lv.2 참여코드(비활성)');
+  assert.equal(el.challengeIdentityTitle.textContent,'Lv.2 회원번호(비활성)');
   assert.equal(el.challengeIdentityPanel.classes.has('is-lv2'),false);
 
   // A separate, server-verified Lv.2 login deserves the premium visual
@@ -90,7 +89,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   el.challengeAccessPanel={getAttribute:()=> '2',dataset:{provisional:'true'}};
   emit('focus');await tick();
   assert.equal(el.challengeIdentityPanel.classes.has('is-lv2'),false);
-  assert.equal(el.challengeIdentityTitle.textContent,'Lv.2 참여코드 확인 중');
+  assert.equal(el.challengeIdentityTitle.textContent,'Lv.2 회원번호 확인 중');
   assert.equal(el.challengeIdentityPanel.hidden,true,'A verified Lv2 login must hide the unrelated code');
   assert.equal(el.challengeIdentityTag.textContent,'Lv.2 로그인 완료 · 개인 코드 미확정');
   assert.equal(el.copyIdentityCode.hidden,true);
@@ -121,12 +120,12 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   // A server-confirmed credit converts the newly restored Lv1 personal code card.
   returned={link:referral,shortLink,level:2,validReferrals:1,provisional:true};
   emit('beagu:identity-ready',{detail:{visitor,code,bound:false}});await tick();
-  assert.equal(el.challengeIdentityTitle.textContent,'추천으로 발급된 개인 Lv.2 참여코드');
+  assert.equal(el.challengeIdentityTitle.textContent,'추천으로 발급된 개인 Lv.2 회원번호');
   assert.equal(el.copyIdentityCode.hidden,false);
   assert.equal(el.certificateLevelBanner.textContent,'Lv.2 챌린지 달성');
   assert.equal(el.certificate.dataset.level,'2');
   assert.equal(el.challengeIdentityTag.textContent,'✓ Lv.2 인증 완료');
-  assert.equal(el.copyIdentityCode.textContent,'참여코드 복사하기');
+  assert.equal(el.copyIdentityCode.textContent,'회원번호 복사하기');
   assert.equal(el.challengeIdentityReward.hidden,false);
   assert.ok(el.challengeIdentityPanel.classes.has('is-lv2'));
   assert.equal(el.challengeIdentityPanel.dataset.referralState,'earned');
@@ -150,7 +149,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   emit('focus');await tick();
   assert.equal(el.certificateThanks.textContent,mockWindow.BeaguChallengeClean.thanks(31));
   emit('beagu:challenge-access-revoked');
-  assert.equal(el.challengeIdentityTitle.textContent,'Lv.2 참여코드(비활성)');
+  assert.equal(el.challengeIdentityTitle.textContent,'Lv.2 회원번호(비활성)');
   assert.equal(el.challengeIdentityPanel.classes.has('is-lv2'),false);
   assert.equal(el.challengeReferralLink.value,'');
   assert.equal(el.challengeIdentityReward.hidden,true);
@@ -159,6 +158,5 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   console.log('PASS: premium personal code card is gated by verified referral; link retained and logout resets');
 })().catch(err=>{console.error(err);process.exitCode=1;});
 
-assert.ok(html.indexOf('id="challengeIdentityPanel"')>html.indexOf('id="challengeReferralPanel"'));
-assert.match(html,/VIP LEVEL 2/);
+assert.match(html,/id="goMemberCard"/);
 assert.doesNotMatch(html,/id="challengeReferralNote"/);

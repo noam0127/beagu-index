@@ -1,0 +1,81 @@
+/* v2.01.59 · 공통 레벨업 축하 + 회원증 안내 오버레이 */
+html.blv-open { overflow: hidden; }
+.blv-overlay {
+  position: fixed; inset: 0; z-index: 2147482000;
+  display: grid; place-items: center; padding: 18px;
+  background: rgba(12, 24, 44, .58);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  animation: beaguLevelUpFade .2s ease-out both;
+}
+.blv-card {
+  position: relative; overflow: hidden;
+  width: min(420px, 100%); box-sizing: border-box;
+  padding: 28px 22px 20px; border-radius: 24px;
+  background: linear-gradient(160deg, #ffffff 0%, #f2f7ff 58%, #e7f1ff 100%);
+  border: 1px solid #cbdcf7;
+  box-shadow: 0 24px 60px rgba(9, 26, 54, .35), inset 0 1px rgba(255, 255, 255, .8);
+  text-align: center; color: #14233e;
+  animation: beaguLevelUpPop .34s cubic-bezier(.2, 1.2, .35, 1) both;
+}
+.blv-card[data-level="2"], .blv-overlay[data-tone="levelup"] .blv-card {
+  background: linear-gradient(160deg, #fffdf5 0%, #fff4d9 55%, #ffe9b8 100%);
+  border-color: #e7c78c;
+}
+.blv-overlay[data-tone="notice"] .blv-card {
+  background: linear-gradient(160deg, #ffffff 0%, #f4f8ff 100%);
+  border-color: #cfdcf0;
+}
+.blv-ball {
+  width: 74px; height: 74px; margin: 0 auto 10px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 40px; line-height: 1;
+  background: #fff; border: 2px solid #f0c36b;
+  box-shadow: 0 10px 24px rgba(206, 140, 28, .28);
+  animation: beaguLevelUpBounce 1.1s ease-in-out 2 both;
+}
+.blv-overlay[data-tone="notice"] .blv-ball { border-color: #bcd0f0; box-shadow: 0 10px 24px rgba(37, 99, 235, .14); animation: none; }
+.blv-kicker { margin: 0 0 4px; font-size: 11px; font-weight: 800; letter-spacing: .16em; color: #b0730d; }
+.blv-overlay[data-tone="notice"] .blv-kicker { color: #2563eb; }
+.blv-title { margin: 0 0 8px; font-size: clamp(21px, 5.6vw, 25px); line-height: 1.32; letter-spacing: -.04em; }
+.blv-message { margin: 0 0 6px; font-size: 15px; line-height: 1.6; color: #33475f; word-break: keep-all; }
+.blv-detail { margin: 0 0 4px; font-size: 13px; line-height: 1.55; color: #5a6b82; word-break: keep-all; }
+.blv-balls { margin: 10px 0 0; font-size: 16px; font-weight: 700; color: #1d3f6e; }
+.blv-balls strong { font-size: 20px; color: #b0730d; font-variant-numeric: tabular-nums; }
+.blv-code { margin: 6px 0 0; font-size: 14px; color: #1d3f6e; }
+.blv-code strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; font-size: 16px; }
+.blv-actions { display: grid; gap: 8px; margin-top: 16px; }
+.blv-primary {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 50px; padding: 12px 16px; border-radius: 13px;
+  background: #1d4ed8; color: #fff; font-weight: 800; font-size: 16px;
+  text-decoration: none; letter-spacing: -.01em;
+  box-shadow: 0 10px 22px rgba(29, 78, 216, .28);
+}
+.blv-primary:hover { background: #1a44bd; }
+.blv-close {
+  min-height: 44px; border: 1px solid #c8d7ee; border-radius: 12px;
+  background: #fff; color: #42566f; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.blv-note { margin: 12px 0 0; font-size: 12px; color: #6b7c94; line-height: 1.5; }
+.blv-primary:focus-visible, .blv-close:focus-visible { outline: 3px solid #0f172a; outline-offset: 2px; }
+.blv-confetti {
+  position: absolute; top: -12px; left: calc(6% + var(--i) * 6.6%);
+  width: 7px; height: 12px; border-radius: 2px; opacity: 0;
+  background: hsl(calc(var(--i) * 47), 88%, 58%);
+  animation: beaguLevelUpConfetti 1.6s ease-in .15s both;
+  animation-delay: calc(var(--i) * .045s);
+  pointer-events: none;
+}
+@keyframes beaguLevelUpFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes beaguLevelUpPop { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes beaguLevelUpBounce { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-10px) rotate(-8deg); } 65% { transform: translateY(-4px) rotate(6deg); } }
+@keyframes beaguLevelUpConfetti {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+  100% { opacity: 0; transform: translate3d(calc((var(--i) - 6.5) * 9px), 340px, 0) rotate(540deg); }
+}
+@media (max-width: 390px) {
+  .blv-card { padding: 24px 16px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blv-overlay, .blv-card, .blv-ball { animation: none; }
+  .blv-confetti { display: none; }
+}

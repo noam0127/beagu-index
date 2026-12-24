@@ -4,11 +4,10 @@ const assert=require('node:assert/strict');
 const source=fs.readFileSync('js/challenge-referral-v1.js','utf8');
 const html=fs.readFileSync('challenge.html','utf8');
 const identity=fs.readFileSync('js/challenge.js','utf8');
-assert.match(html,/id="challengeIdentityPanel"[^>]*data-referral-state="pending"/);
-assert.match(html,/id="challengeIdentityTag"/);
-assert.match(html,/id="challengeIdentityReward"/);
-assert.match(html,/data-html2canvas-ignore="true"/);
-assert.match(identity,/const earned=earnedVerified&&!login&&byId\('challengeIdentityPanel'\)\.dataset\.referralState==='earned'/);
+assert.match(html,/id="challengeReferralPanel"/);
+assert.doesNotMatch(html,/id="challengeIdentityPanel"/,'member card panels moved to member-card.html');
+assert.match(identity,/const identityPanel=byId\('challengeIdentityPanel'\);if\(!identityPanel\)return null;/);
+assert.match(identity,/const earned=earnedVerified&&!login&&identityPanel\.dataset\.referralState==='earned';/);
 assert.doesNotMatch(source,/localStorage\.setItem\([^\n]*upgrade/i);
 function fakeNode(){
   const classes=new Set();
@@ -40,36 +39,36 @@ vm.runInNewContext(source,{document,window:win, SUPABASE_URL:'https://example.su
   setInterval:()=>0,navigator:{clipboard:{writeText:async()=>{}}}});
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
-  assert.equal(nodes.challengeIdentityTitle.textContent,'Lv.2 참여코드(비활성)');
+  assert.equal(nodes.challengeIdentityTitle.textContent,'Lv.2 회원번호(비활성)');
   assert.equal(nodes.copyIdentityCode.hidden,true);
   assert.equal(nodes.certificateLevelBanner.textContent,'Lv.1 챌린지 달성');
   events['beagu:challenge-access-granted']();
   events['beagu:identity-ready']({detail:{visitor,code}});
   await flush();
-  assert.equal(nodes.challengeIdentityTitle.textContent,'Lv.2 참여코드(비활성)');
+  assert.equal(nodes.challengeIdentityTitle.textContent,'Lv.2 회원번호(비활성)');
   assert.equal(nodes.challengeIdentityPanel.classList.contains('is-lv2'),false);
   assert.equal(nodes.challengeReferralLink.value,payload.shortLink);
   assert.equal(nodes.challengeReferralTitle.textContent,'나의 전용 조사 링크');
   // Level 2 alone cannot trigger a code promotion without a credited respondent.
   payload.level=2;payload.provisional=true;payload.validReferrals=0;
   events.focus();await flush();
-  assert.equal(nodes.challengeIdentityTitle.textContent,'Lv.2 참여코드(비활성)');
+  assert.equal(nodes.challengeIdentityTitle.textContent,'Lv.2 회원번호(비활성)');
   payload.validReferrals=1;
   events.focus();await flush();
-  assert.equal(nodes.challengeIdentityTitle.textContent,'추천으로 발급된 개인 Lv.2 참여코드');
+  assert.equal(nodes.challengeIdentityTitle.textContent,'추천으로 발급된 개인 Lv.2 회원번호');
   assert.equal(nodes.copyIdentityCode.hidden,false);
   assert.equal(nodes.certificateLevelBanner.textContent,'Lv.2 챌린지 달성');
   assert.equal(nodes.challengeIdentityPanel.classList.contains('is-lv2'),true);
   assert.equal(nodes.challengeIdentityPanel.dataset.referralState,'earned');
   assert.equal(nodes.challengeReferralCount.textContent,'1건');
-  assert.equal(nodes.copyIdentityCode.textContent,'참여코드 복사하기');
+  assert.equal(nodes.copyIdentityCode.textContent,'회원번호 복사하기');
   assert.equal(nodes.challengeIdentityReward.hidden,false);
   assert.equal(nodes.challengeReferralLink.value,payload.shortLink,'referral link preserved');
   assert.equal(nodes.challengeReferralTitle.textContent,'나의 전용 조사 링크');
   assert.equal(win.lastEvent,'beagu:referral-status-changed');
   // Logout must restore the pre-credit label, no cached premium status.
   events['beagu:challenge-access-revoked']();
-  assert.equal(nodes.challengeIdentityTitle.textContent,'Lv.2 참여코드(비활성)');
+  assert.equal(nodes.challengeIdentityTitle.textContent,'Lv.2 회원번호(비활성)');
   assert.equal(nodes.challengeIdentityPanel.classList.contains('is-lv2'),false);
   assert.equal(nodes.challengeReferralLink.hidden,true);
   console.log('PASS: verified Lv2 code-card transition, no false credits, link kept, logout reset');

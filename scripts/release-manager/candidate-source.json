@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.01.58",
-  "name": "사람처럼 말하는 코트",
-  "summary": "사람처럼 말하는 코트 · 볼리 답변 말투를 동료에게 말하듯 담백한 해요체로 다듬고, 「A가 아니라 B다」식 대조·교정 문장을 줄였습니다(FAQ 42건·프롬프트 개정, Edge beagu-school-qa-v1 v118). 답변 본문에 school-report.html·methodology.html 같은 날것 주소를 없애고, 내용이 예상되는 제목의 이동 칩 여러 개(최대 6)와 누르면 바로 질문이 전송되는 후속 질문 칩(최대 5), 학교 답변에는 네이버지도·카카오맵 위치 칩을 다음 문단에 표시합니다. 서버·DB 변경은 없습니다(Edge는 별도 배포). 같은 search.html에 해시만 다른 교육지원청·지역 상세 칩이 중복으로 지워지던 링크 키도 해시까지 보도록 고쳤습니다.",
-  "branch": "dev/v20158-bolly-chips-20261224",
+  "version": "v2.01.59",
+  "name": "회원증 여는 코트",
+  "summary": "회원증 여는 코트 · 개인 포인트를 「배구공」, 개인참여코드를 「회원번호」, 공통참여코드를 「쿠폰번호」로 이름을 바꾸고, 회원증을 「나의 페이지 › 챌린지 아래 회원증」 독립 메뉴(member-card.html)로 옮겼습니다. 회원증에서 회원번호·보유 배구공·레벨·적립 내역·초대 링크·훈장을 확인하고 PNG로 저장할 수 있어요. 쿠폰번호를 등록하면 회원번호가 자동 발급되고 부족한 배구공만 채워 최대 100개(Lv.1)까지 적립되며(회원당 1회), 레벨업이 생기면 축하 화면과 내 회원증 확인 버튼이 뜹니다(Edge beagu-level-api v114·beagu-school-qa-v1 v120). 기존 코드·권한은 100% 그대로 유지됩니다.",
+  "branch": "dev/volleyball-member-card-v20159",
   "baseline": {
-    "version": "v2.01.57",
-    "sha": "1b99ec681e02224cc5ed78a4949d8020e0e0c981"
+    "version": "v2.01.58",
+    "sha": "4afd216e9cdbf80b8c06d981eecd898334012b21"
   },
-  "scope_type": "bolly-voice-chips",
+  "scope_type": "volleyball-member-card",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
