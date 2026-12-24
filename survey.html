@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261223-menu-unify-r1">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
+<link rel="stylesheet" href="styles/beagu-self-survey-v1.css?v=20261224-stage5">
 <style id="tc-survey-style">
 .beagu-page-survey .survey-shell{max-width:760px;padding:24px 14px 48px}
 .beagu-page-survey .survey-panel{padding:clamp(16px,4vw,30px);box-sizing:border-box}
@@ -219,7 +220,9 @@
 <p id="referralNotice" role="status" aria-live="polite" hidden style="color:#6f4d12;background:#fff8e7;border:1px solid #ead7a7;border-radius:12px;padding:12px 14px">추천 설문으로 연결하고 있어요. 잠시만 기다려 주세요.</p>
 <div class="tc-actions">
 <button type="button" id="referralRetry" class="tc-subtle" hidden>추천링크 다시 확인</button>
-<a id="surveyFormLink" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 공식 설문 참여하기 ↗</a>
+<button type="button" id="beaguSelfSurveyStart">웹에서 바로 설문 참여하기 (1단계 · 13문항부터, 총 5단계)</button>
+<p id="beaguSelfSurveyPointsNote" class="tc-note">1~4단계로 Lv.2(200pt)까지, 마지막 <strong>5단계 「현장의 목소리」 주관식</strong>은 입력량과 구체성에 따라 <strong>0 / +30 / +70 / +120pt</strong>를 더 드려요.</p>
+<a id="surveyFormLink" class="tc-secondary" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 공식 설문 참여하기 ↗</a>
 <p id="schoolSurveyPrefillStatus" role="status" hidden></p>
 <button type="button" id="tc-share" hidden>동료 선생님께 조사 알리기 ↗</button>
 <button type="button" id="tc-auth" class="tc-subtle" hidden>참여코드 인증하기</button>
@@ -228,6 +231,7 @@
 <input id="tc-share-fallback" type="url" readonly hidden aria-label="복사할 일반 조사 안내 링크">
 </div>
 </section>
+<section id="beagu-self-survey-app" class="beagu-self-survey-app" hidden aria-live="polite" aria-label="배구지수 자체 설문"></section>
 <div id="tc-dashboard" data-tier="checking" data-ready="false">
 <section class="tc-section tc-collective-section" aria-labelledby="tc-collective">
 <p class="tc-dashboard-eyebrow tc-lv2-only">BAEGU INDEX · 2026</p>
@@ -286,7 +290,7 @@
 </section>
 <section class="tc-section" aria-label="조사 및 자료 보호">
 <details><summary>우리가 함께 기록하는 것</summary><p>학교의 교직문화, 교사의 업무와 근무환경, 학교생활 만족도 및 근무 지속 의향을 기록합니다.</p></details>
-<details class="beagu-inline-disclosure"><summary>설문 응답 및 자료 보호</summary><p>설문 응답은 연결된 공식 설문에서 수집합니다. 이 페이지에서는 응답을 저장하지 않습니다. 개인 응답 원자료와 비공개 주관식 응답은 공개하지 않습니다.</p></details>
+<details class="beagu-inline-disclosure"><summary>설문 응답 및 자료 보호</summary><p>웹 자체 설문 응답은 비공개 데이터베이스에 저장되며, 연결된 공식 설문 응답도 함께 수집합니다. 개인 응답 원자료와 비공개 주관식(5단계 「현장의 목소리」) 응답은 공개하지 않습니다.</p></details>
 <details><summary>자주 묻는 질문</summary><p>이미 응답한 경우 다시 참여하실 필요는 없습니다. 일반 공유 링크는 추천 실적과 연결되지 않으며 개인 추천 인정에는 챌린지 전용 링크가 필요합니다.</p></details>
 </section>
 <div class="survey-actions tc-back"><a class="secondary" id="backToSchool" href="search.html">학교 검색으로 돌아가기</a></div>
@@ -304,6 +308,7 @@ const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.
 <script defer src="js/beagu-research-stories-v1.js?v=research-stories-v1"></script>
 <script defer src="js/beagu-regional-stories-v2.js?v=regional-strengths-20261210-r4"></script>
 <script defer src="js/beagu-history-participation-v12802.js?v=regional-headlines-20261209"></script>
+<script type="module" src="js/beagu-self-survey-v1.js?v=20261224-stage5"></script>
 <script id="tc-survey-script">
 (() => {
 'use strict';
