@@ -621,7 +621,7 @@ function mountSelfSurvey() {
             <input type="search" class="bss-school-input" id="bssSchoolInput" placeholder="학교 이름 검색 (예: 가나다초등학교)" autocomplete="off" value="${state.school ? escapeAttr(state.school.school_name) : ""}">
             <div class="bss-school-list" id="bssSchoolList"></div>
           </div>
-          <p class="bss-status" id="bssStatus">${state.school ? `선택된 학교: ${state.school.school_name} (${state.school.sido_name || ""})` : state.statusText}</p>
+          <p class="bss-status" id="bssStatus">${state.school ? `선택된 학교: ${state.school.school_name} (${state.school.sido || ""})` : state.statusText}</p>
           <div class="bss-nav">
             <button type="button" class="bss-nav-btn" id="bssCloseBtn">닫기</button>
             <button type="button" class="bss-nav-btn primary" id="bssNextBtn" ${state.school ? "" : "disabled"}>1번 문항 시작하기</button>
@@ -640,7 +640,7 @@ function mountSelfSurvey() {
         }
         const { data } = await supabaseClient
           .from("schools")
-          .select("school_id,school_name,sido_name,sigungu_name")
+          .select("school_id,school_name,sido,support_office")
           .ilike("school_name", `%${q.trim()}%`)
           .limit(12);
         list.innerHTML = (data || [])
@@ -648,7 +648,7 @@ function mountSelfSurvey() {
             (s) => `
             <button type="button" class="bss-option-btn" data-school-id="${s.school_id}" aria-pressed="${state.school?.school_id === s.school_id}">
               <span>${s.school_name}</span>
-              <span class="bss-school-meta">${s.sido_name || ""} ${s.sigungu_name || ""}</span>
+              <span class="bss-school-meta">${s.sido || ""} ${s.support_office || ""}</span>
             </button>`,
           )
           .join("");

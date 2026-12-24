@@ -7748,6 +7748,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 344,
+      "version": "v2.01.57",
+      "name": "고르는 코트",
+      "scope": "고르는 코트 · survey.html 자체 설문 첫 화면의 학교 검색이 존재하지 않는 컬럼(sido_name·sigungu_name)을 읽어 목록이 비고 학교를 고를 수 없던 문제를 고칩니다. 공개 schools 테이블의 실제 컬럼(sido·support_office)으로 시도와 교육지원청을 표시하며, 1스테이지 13문항·5스테이지 주관식·포인트 레벨업 흐름은 v2.01.56 그대로입니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "points-self-survey-fix",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v20157-points-survey-20261224",
+      "baseline_sha": "19d3095f45e1ab7dc81a37a21a92963a0c8163d1",
+      "dependencies": [
+        "v2.01.56"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
