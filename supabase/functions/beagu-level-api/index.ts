@@ -47,8 +47,14 @@ async function check(req:Request){
  if(error)throw Error('AUTH_CHECK_UNAVAILABLE');
  if(!data||(!Number.isFinite(Date.parse(data.expires_at))||Date.parse(data.expires_at)<=Date.now()))return null;
  let pointLevel=0;
- if(data.member_id){
-   const {data:pLvl,error:pErr}=await admin.rpc('beagu_member_level_v1',{p_member:data.member_id});
+ let pointMemberId=data.member_id||null;
+ if(!pointMemberId){
+   // 레거시 Lv.1 세션(identity_visitor_id·like_actor_id)도 포인트 소유 회원을 해석한다.
+   const {data:mId,error:mErr}=await admin.rpc('beagu_member_for_level_session_v1',{p_token_hash:digest});
+   if(!mErr&&mId)pointMemberId=mId;
+ }
+ if(pointMemberId){
+   const {data:pLvl,error:pErr}=await admin.rpc('beagu_member_level_v1',{p_member:pointMemberId});
    if(!pErr&&Number.isFinite(Number(pLvl)))pointLevel=Number(pLvl);
  }
  // Re-check earned Lv2 authorization on every protected request. Disabling a
