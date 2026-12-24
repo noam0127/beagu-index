@@ -3,7 +3,7 @@
 //     _shared/reviewed-domain26.mjs와 같은 key·라벨·의미·topic·구성문항인지 고정한다.
 //   * 규칙 매칭(2026 + 분야 키워드 → domain_index)과 기존 문항 규칙이 충돌하지 않는지 본다.
 //   * AI 계획 검증(domain_index 화이트리스트·모르는 domainKey 거절)과 안내 문구 정정.
-//   * Edge: Lv.0·공통참여코드·관리자 → level_locked(학교 조회 전, 차감 환불), Lv.1·2 개인
+//   * Edge: Lv.0·쿠폰번호·관리자 → level_locked(학교 조회 전, 차감 환불), Lv.1·2 개인
 //     참여코드 → beagu_domain50_member_read(p_token_hash, p_school, p_level)로 답, RPC null →
 //     clarify, 전송 오류 → 503 + 환불. 실제 DB·AI 호출은 없다(하네스 모의).
 // 실행: node --test tests/school-qa-domain-index-2026.test.mjs
@@ -188,13 +188,13 @@ test("문맥(plan_context)은 domainKey를 보존·검증하고, domain_index �
   assert.equal(prefersAiPlan("그럼 작년에는?", context), true);
 });
 
-test("안내 문구 정정: 2026은 분야별 지수 8종만 개인 참여코드 Lv.1 이상 공개, 문항별 결과는 아직 공개 전", () => {
-  assert.match(INTERPRETATION_NOTICES.service_scope, /2026년 분야별 지수 8종\(개인 참여코드 Lv\.1 이상, 개별 학교 단위\)/);
+test("안내 문구 정정: 2026은 분야별 지수 8종만 회원번호 Lv.1 이상 공개, 문항별 결과는 아직 공개 전", () => {
+  assert.match(INTERPRETATION_NOTICES.service_scope, /2026년 분야별 지수 8종\(회원번호 Lv\.1 이상, 개별 학교 단위\)/);
   assert.match(INTERPRETATION_NOTICES.service_scope, /2026년 문항별 결과는 아직 공개 전입니다/);
   assert.match(INTERPRETATION_NOTICES.index_not_provided, /2026년 분야별 지수 8종/);
   assert.match(INTERPRETATION_NOTICES.index_not_provided, /지역별 지수 비교나 순위는 만들지 않습니다/);
   assert.match(INTERPRETATION_NOTICES.index_not_provided, /순위·등급이 아니며 높을수록/);
-  assert.match(INTERPRETATION_NOTICES.level_policy, /2026년 분야별 지수 8종은 개인 참여코드 Lv\.1 이상에서만/);
+  assert.match(INTERPRETATION_NOTICES.level_policy, /2026년 분야별 지수 8종은 회원번호 Lv\.1 이상에서만/);
   // 필드 FAQ 추가(2026-12-23): 줄 세우기 우려·배구 안 하는 학교·소표본·자료 오류·지역 분석 안내
   assert.ok(SERVICE_FAQ.length >= 16);
   for (const id of ["not-a-ranking", "volleyball-name", "small-sample", "wrong-data", "region-analysis"]) {
@@ -203,7 +203,7 @@ test("안내 문구 정정: 2026은 분야별 지수 8종만 개인 참여코드
   const locked = SERVICE_FAQ.find((f) => f.id === "locked-data");
   assert.match(locked.answer, /2026년은 분야별 지수 8종/);
   assert.match(locked.answer, /2026년 문항별 결과는 아직 공개 전/);
-  assert.match(SERVICE_FAQ.find((f) => f.id === "levels").answer, /2026년 분야별 지수 8종은 개인 참여코드로 인증한 Lv\.1 이상/);
+  assert.match(SERVICE_FAQ.find((f) => f.id === "levels").answer, /2026년 분야별 지수 8종은 회원번호로 인증한 Lv\.1 이상/);
 
   // 문항 카탈로그의 2026 항목은 그대로 unpublished — 지수 공개를 이유로 문항을 승격하지 않는다
   const y2026 = FULL_QUESTION_CATALOG.filter((q) => q.yearIds?.[2026]).map((q) => q.yearIds[2026]);
@@ -222,7 +222,7 @@ test("Edge Lv.0: 규칙 경로 2026 분야별 지수는 level_locked(required_le
   assert.equal(r.data.status, "level_locked");
   assert.equal(r.data.intent, "domain_index");
   assert.equal(r.data.required_level, 1);
-  assert.match(r.data.message, /개인 참여코드/);
+  assert.match(r.data.message, /회원번호/);
   assert.match(r.data.message, /Lv\.1/);
   assert.equal(getUsage().used, 0);
   assert.equal(r.data.remaining, 5);
@@ -248,7 +248,7 @@ test("Edge Lv.0: AI 해석 경로(domain_index 계획)로 들어가도 level_loc
   assert.equal(schoolLookupCalls().length, 0);
 });
 
-test("Edge Lv.1 개인참여코드: 2026 분야별 지수 한 분야를 beagu_domain50_member_read로 읽어 답한다", async () => {
+test("Edge Lv.1 회원번호: 2026 분야별 지수 한 분야를 beagu_domain50_member_read로 읽어 답한다", async () => {
   setUsage(0, 15);
   const q = "2026년 해강초 교직관행 지수 알려줘";
   setAnswerText(q, "2026년 해강초등학교의 「교직관행」 분야별 지수는 37.5점입니다. 0~100 참고값이며 높을수록 교사 부담이 크고, 순위·등급이 아닙니다. school-report.html?school_id=SYN-BS-01 에서 확인할 수 있습니다.");
@@ -379,7 +379,7 @@ test("Edge: 학교 없는 질문·없는 학교·동명이교는 수치 없이 c
   assert.equal(aiClarify.data.remaining, 15);
 });
 
-test("Edge: 공통참여코드 Lv.1과 관리자 Bearer는 2026 분야별 지수를 학교 조회 전에 차단한다", async () => {
+test("Edge: 쿠폰번호 Lv.1과 관리자 Bearer는 2026 분야별 지수를 학교 조회 전에 차단한다", async () => {
   setSessionAuthKind("shared");
   setUsage(0, 15);
   const shared = await askEdge("2026년 해강초 교직관행 지수 알려줘", { level: 1 });
@@ -387,13 +387,13 @@ test("Edge: 공통참여코드 Lv.1과 관리자 Bearer는 2026 분야별 지수
   assert.equal(shared.data.status, "level_locked");
   assert.equal(shared.data.intent, "domain_index");
   assert.equal(shared.data.required_level, 1);
-  assert.match(shared.data.message, /개인 참여코드/);
+  assert.match(shared.data.message, /회원번호/);
   assert.equal(getUsage().used, 0);
   assert.equal(schoolLookupCalls().length, 0);
   assert.equal(rpcCalls().length, 0);
   assert.equal(JSON.stringify(shared.data).includes("해강초"), false);
 
-  // 관리자 JWT(Lv.2)는 개인 참여코드 세션 토큰이 없어 같은 RPC를 못 부른다 → 같은 잠금 안내
+  // 관리자 JWT(Lv.2)는 회원번호 세션 토큰이 없어 같은 RPC를 못 부른다 → 같은 잠금 안내
   resetEdgeHarness();
   setAdminEnabled(true);
   setUsage(0, 100);
@@ -402,7 +402,7 @@ test("Edge: 공통참여코드 Lv.1과 관리자 Bearer는 2026 분야별 지수
   assert.equal(admin.data.status, "level_locked");
   assert.equal(admin.data.intent, "domain_index");
   assert.equal(admin.data.required_level, 1);
-  assert.match(admin.data.message, /개인 참여코드/);
+  assert.match(admin.data.message, /회원번호/);
   assert.equal(getUsage().used, 0);
   assert.equal(schoolLookupCalls().length, 0);
   assert.equal(rpcCalls().length, 0);
@@ -416,7 +416,7 @@ test("Edge: RPC null은 공개 승인값 없음 안내(clarify), 전송 오류�
   assert.equal(none.data.status, "clarify");
   assert.equal(none.data.intent, "domain_index");
   assert.match(none.data.message, /공개 승인값을 확인할 수 없습니다/);
-  assert.match(none.data.message, /개인 참여코드 Lv\.1 이상/);
+  assert.match(none.data.message, /회원번호 Lv\.1 이상/);
   assert.equal("value" in none.data, false);
   assert.equal(getUsage().used, 0);
 
@@ -474,7 +474,7 @@ test("Edge AI 계획: 검증 통과한 domain_index는 답하고(한도 1회 차
   assert.equal(rpcCalls().length, 0);
   assert.equal(JSON.stringify(bad.data).includes("D26R4_99"), false);
 
-  // Lv.2 개인참여코드 세션은 같은 RPC를 p_level 2로 부른다
+  // Lv.2 회원번호 세션은 같은 RPC를 p_level 2로 부른다
   resetEdgeHarness();
   setSessionLevel(2);
   setUsage(0, 40);
@@ -487,14 +487,14 @@ test("Edge AI 계획: 검증 통과한 domain_index는 답하고(한도 1회 차
   assert.equal(getUsage().used, 0); // 규칙 경로
 });
 
-test("소스 계약: 2026 분야별 지수 경로 — RPC 이름·인자, 개인 참여코드 세션 게이트, 토큰 해시 비기록, 잠금·환불", () => {
+test("소스 계약: 2026 분야별 지수 경로 — RPC 이름·인자, 회원번호 세션 게이트, 토큰 해시 비기록, 잠금·환불", () => {
   const src = readFileSync(
     new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url),
     "utf8",
   );
   // RPC 이름과 명명 인자
   assert.match(src, /callRpcChecked<unknown>\("beagu_domain50_member_read", \{\s*p_token_hash: caller\.tokenSha256,\s*p_school: school\.school_id,\s*p_level: userLevel,\s*\}\)/);
-  // 개인 참여코드(personal) 세션만 — 공통참여코드·관리자·Lv.0 제외
+  // 회원번호(personal) 세션만 — 쿠폰번호·관리자·Lv.0 제외
   const gateAt = src.indexOf("function hasPersonalDomainSession(caller: Caller): boolean {");
   assert.ok(gateAt > 0);
   const gate = src.slice(gateAt, src.indexOf("function validatedDomain50Items", gateAt));
@@ -520,7 +520,7 @@ test("소스 계약: 2026 분야별 지수 경로 — RPC 이름·인자, 개인
   assert.match(src, /if \(intent === "domain_index"\) \{\s*return await answerDomainIndex\(/);
   assert.match(src, /if \(query\.intent === "domain_index"\) \{\s*return await answerDomainIndex\(/);
   // 2026 문항을 승격하지 않고 분야별 지수만 공개한다는 안내가 프롬프트에 있다
-  assert.match(src, /2026년은 분야별 지수 8종\(\$\{domainLabels\}\)만 개인 참여코드 Lv\.1 이상에서 개별 학교 단위로 공개되어 있고, 2026년 문항별 결과는 아직 공개 전/);
+  assert.match(src, /2026년은 분야별 지수 8종\(\$\{domainLabels\}\)만 회원번호 Lv\.1 이상에서 개별 학교 단위로 공개되어 있고, 2026년 문항별 결과는 아직 공개 전/);
   // core 사본 동기화
   const copy = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/core.mjs", import.meta.url), "utf8");
   const source = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");

@@ -19,7 +19,7 @@
 // 보안 경계 (명세 v2)
 // - AI로 보내는 것: 사용자 질문 + 문항 카탈로그 + 지역 목록 + 허용 연도뿐.
 //   설문 원응답 행, 자유서술 원문, 교사 계정 정보, 학생 식별자료,
-//   계정 ID·참여코드·세션 토큰은 어떤 경우에도 AI로 보내지 않는다.
+//   계정 ID·회원번호·세션 토큰은 어떤 경우에도 AI로 보내지 않는다.
 // - 학교 단위 행은 서버 안에서만 core 집계에 쓰이고 응답에 실리지 않는다
 //   (목록 의도에서 공개 허용된 학교명만 core가 돌려준다).
 // - 인증·관리자 확인·한도 카운터 중 하나라도 실패하면 열지 않고 닫는다.
@@ -258,7 +258,7 @@ type QaSchoolQuery = {
   schoolQuery: string;
 };
 
-// 2026 「분야별 지수」 질문 — 개별 학교 단위, 개인 참여코드 Lv.1 이상 전용(A안, 2026-12-22).
+// 2026 「분야별 지수」 질문 — 개별 학교 단위, 회원번호 Lv.1 이상 전용(A안, 2026-12-22).
 type QaDomainIndexQuery = {
   intent: "domain_index";
   sido: string | null;
@@ -479,7 +479,7 @@ async function verifyAdmin(req: Request): Promise<AdminCheck> {
 }
 
 /* ------------------------------------------------------------------ *
- * 참여코드 레벨 세션 확인 — beagu-level-api의 check()와 같은 규칙, fail-closed.
+ * 회원번호 레벨 세션 확인 — beagu-level-api의 check()와 같은 규칙, fail-closed.
  *   1) X-Beagu-Session 토큰은 64자리 hex (원문은 저장·로그·AI 전송 금지)
  *   2) SHA-256 해시를 beagu_level_sessions.token_sha256과 대조
  *   3) 만료 확인 (access_level은 1 또는 2만 인정)
@@ -555,7 +555,7 @@ async function verifyLevelSession(req: Request): Promise<LevelSessionCheck> {
   if (!/^[a-f0-9]{64}$/.test(token)) {
     return {
       ok: false, status: 401, code: "auth_required",
-      message: "참여코드 세션이 유효하지 않습니다. 다시 로그인해 주세요.",
+      message: "회원번호 세션이 유효하지 않습니다. 다시 로그인해 주세요.",
     };
   }
   const digest = await sha256Hex(token);
@@ -575,7 +575,7 @@ async function verifyLevelSession(req: Request): Promise<LevelSessionCheck> {
   if (!row || !Number.isFinite(expiresAt) || expiresAt <= Date.now() || (level !== 1 && level !== 2)) {
     return {
       ok: false, status: 401, code: "auth_required",
-      message: "참여코드 세션이 만료되었거나 확인할 수 없습니다. 다시 로그인해 주세요.",
+      message: "회원번호 세션이 만료되었거나 확인할 수 없습니다. 다시 로그인해 주세요.",
     };
   }
   // Lv.2는 매 요청 획득 자격을 재확인한다(추천 프로필 비활성화 시 즉시 회수).
@@ -592,7 +592,7 @@ async function verifyLevelSession(req: Request): Promise<LevelSessionCheck> {
     if (earned !== true) {
       return {
         ok: false, status: 401, code: "auth_required",
-        message: "Lv.2 자격이 확인되지 않아 참여코드 세션을 다시 인증해 주세요.",
+        message: "Lv.2 자격이 확인되지 않아 회원번호 세션을 다시 인증해 주세요.",
       };
     }
   }
@@ -606,8 +606,8 @@ type Caller = {
   // 관리자는 accountId, 세션·공개는 비가역 subject_key로 한도 카운터를 구분한다.
   subjectKey: string | null;
   history: HistoryPolicy;
-  // 참여코드 세션의 검증 결과(서버 안에서만 사용). 2026 분야별 지수 RPC(beagu_domain50_member_read)는
-  // 개인 참여코드(personal) 세션의 토큰 SHA-256만 받는다. 토큰 해시는 로그·저장·응답·AI에 남기지 않는다.
+  // 회원번호 세션의 검증 결과(서버 안에서만 사용). 2026 분야별 지수 RPC(beagu_domain50_member_read)는
+  // 회원번호(personal) 세션의 토큰 SHA-256만 받는다. 토큰 해시는 로그·저장·응답·AI에 남기지 않는다.
   authKind: "personal" | "shared" | "admin" | "public" | null;
   tokenSha256: string | null;
   collectGuestQuestion?: true;
@@ -632,7 +632,7 @@ type ParticipationVerification = {
 };
 
 // 기존 Auth UUID와 분리한 대화 전용 UUID. 기기·세션·레벨이 바뀌어도 회원별로 일정하다.
-// 원래 회원 번호, 참여코드, 설문 식별자나 브라우저 식별자를 대화 테이블에 쓰지 않는다.
+// 원래 회원 번호, 회원번호, 설문 식별자나 브라우저 식별자를 대화 테이블에 쓰지 않는다.
 async function personalChatOwner(memberId: string): Promise<ChatOwner> {
   const hex = await sha256Hex("beagu-qa-personal-v1:" + memberId.toLowerCase());
   const id = [hex.slice(0, 8), hex.slice(8, 12), "8" + hex.slice(13, 16),
@@ -644,7 +644,7 @@ async function resolveParticipation(req: Request): Promise<CallerResolution> {
   const raw = (req.headers.get("X-Beagu-Session") ?? "").trim();
   const denied = {
     ok: false, status: 401, code: "auth_required",
-    message: "참여코드를 다시 인증해 주세요.",
+    message: "회원번호를 다시 인증해 주세요.",
   } as const;
   if (!/^[a-f0-9]{64}$/.test(raw)) return denied;
   const tokenHash = await sha256Hex(raw);
@@ -691,7 +691,7 @@ async function resolveParticipation(req: Request): Promise<CallerResolution> {
 }
 
 async function resolveCaller(req: Request): Promise<CallerResolution> {
-  // 공통비밀번호로 진입한 브라우저에 별도 Auth 쿠키가 남아도 공통 세션이 우선한다.
+  // 쿠폰번호로 진입한 브라우저에 별도 Auth 쿠키가 남아도 공통 세션이 우선한다.
   // 만료·위조·조회 실패도 관리자나 비회원으로 재시도하지 않는다.
   if (req.headers.has("X-Beagu-Session")) return await resolveParticipation(req);
   const authHeader = req.headers.get("Authorization") ?? "";
@@ -714,7 +714,7 @@ async function resolveCaller(req: Request): Promise<CallerResolution> {
       ...(!authHeader ? { collectGuestQuestion: true as const } : {}),
     } };
   }
-  return { ok: false, status: 401, code: "auth_required", message: "참여코드로 인증해 주세요." };
+  return { ok: false, status: 401, code: "auth_required", message: "회원번호로 인증해 주세요." };
 }
 
 /* ------------------------------------------------------------------ *
@@ -997,12 +997,12 @@ function buildInterpretationPrompt(
     'region_compare(두 시도 비교): {"intent":"region_compare","sidos":["시도 정식명 A","시도 정식명 B"],"metric":"question","questionKey":"카탈로그 key","year":null,"value":null}. 두 시도를 같은 승인 문항으로 비교할 때 쓴다(예: 「강원도랑 부산 조퇴 구두보고 비율 비교해줘」 → region_compare, sidos [강원특별자치도, 부산광역시], questionKey leave_verbal_report). 수직성 지수·평균·순위처럼 없는 지표의 지역 비교는 region_compare를 만들지 말고 interpretation(topic=index_not_provided)으로 안내하라.',
     'trend(연도별 변화): {"intent":"trend","metric":"question","questionKey":"카탈로그 key","schoolQuery":null,"sido":null,"sigungu":null,"year":null}. 「4년간 교직문화 변화」「작년보다 올해 좋아졌어」「언제 없어졌어」「2023년보다 줄었어」처럼 연도 변화·추세를 물으면 쓴다. 배구지수 백분위 변화·교직문화 변화면 metric을 "percentile"로 하고 questionKey는 null로 둔다. 2026년 문항별 결과는 아직 공개 전이라 2026년을 물으면 year에 2026을 그대로 적어라(서버가 공개 전 안내로 닫는다). 2026년 분야별 지수는 trend가 아니라 domain_index다.',
     'composite_search(조건을 모두 만족하는 학교 목록·추천): {"intent":"composite_search","conditions":[{"questionKey":"카탈로그 key","value":"카탈로그 선택지 그대로","positive":true}],"sido":"시도 정식명","sigungu":null,"year":null}. 지역(시도)이 있고 조건들을 말하며 학교 목록·추천을 요청할 때 쓴다. conditions는 1~3개이고, value는 그 문항의 options[연도]에 있는 문자열을 글자 그대로 적는다. positive가 false면 그 선택지가 아닌 학교를 뜻한다. 조건이 조사되지 않은 항목이면 지어내지 말고 interpretation(topic=not_surveyed)을 써라.',
-    'domain_index(2026년 분야별 지수 8종 — 개별 학교 0~100 참고값, 개인 참여코드 Lv.1 이상 전용): {"intent":"domain_index","schoolQuery":"학교 이름 또는 null","domainKey":"분야 key 또는 null","sido":null,"sigungu":null,"year":2026}. 2026년 「분야별 지수」를 물으면 쓴다. 분야 key는 user의 domain_index_2026 목록에 있는 key만 적는다: D26R4_01 교직관행, D26R4_02 교직원 문화, D26R4_03 복무관행, D26R4_04 업무부하, D26R4_05 조직운영, D26R4_06 체험학습 관행, D26R4_07 학교환경, D26R4_08 학생·학부모 문화. 분야를 특정하지 않으면 domainKey는 null로 둔다. 예: 「2026년 해강초 교직관행 지수 알려줘」 → {"intent":"domain_index","schoolQuery":"해강초","domainKey":"D26R4_01","sido":null,"sigungu":null,"year":2026}. 학교 이름이 없으면 schoolQuery는 null로 둔다(지역 평균·순위는 없고 개별 학교 단위로만 제공됨을 서버가 안내한다). 이 8개 key는 domainKey에만 쓰고 questionKey로 쓰지 마라. 분야별 지수의 값·순위·평균은 지어내지 마라.',
+    'domain_index(2026년 분야별 지수 8종 — 개별 학교 0~100 참고값, 회원번호 Lv.1 이상 전용): {"intent":"domain_index","schoolQuery":"학교 이름 또는 null","domainKey":"분야 key 또는 null","sido":null,"sigungu":null,"year":2026}. 2026년 「분야별 지수」를 물으면 쓴다. 분야 key는 user의 domain_index_2026 목록에 있는 key만 적는다: D26R4_01 교직관행, D26R4_02 교직원 문화, D26R4_03 복무관행, D26R4_04 업무부하, D26R4_05 조직운영, D26R4_06 체험학습 관행, D26R4_07 학교환경, D26R4_08 학생·학부모 문화. 분야를 특정하지 않으면 domainKey는 null로 둔다. 예: 「2026년 해강초 교직관행 지수 알려줘」 → {"intent":"domain_index","schoolQuery":"해강초","domainKey":"D26R4_01","sido":null,"sigungu":null,"year":2026}. 학교 이름이 없으면 schoolQuery는 null로 둔다(지역 평균·순위는 없고 개별 학교 단위로만 제공됨을 서버가 안내한다). 이 8개 key는 domainKey에만 쓰고 questionKey로 쓰지 마라. 분야별 지수의 값·순위·평균은 지어내지 마라.',
     'official_fact(공식 학교정보 — 카탈로그에 없는 공식 수치): {"intent":"official_fact","schoolQuery":"학교 이름","fact":"students"|"teachers"|"classes"|"junior_teacher_ratio"|"male_teacher_ratio","sido":null,"sigungu":null}. 학교 이름과 함께 학생 수(students)·교원/교사/선생님 수(teachers)·학급 수(classes)·2급 정교사 비율(junior_teacher_ratio)·남교사 비율/남자 선생님(male_teacher_ratio)을 물으면 이 의도를 쓴다(예: 「해강초 교사 몇 명이야?」 → official_fact, schoolQuery "해강초", fact "teachers"). 학교 이름이 없으면 official_fact를 쓰지 마라. 2급 정교사 비율의 뜻·기피학교 여부처럼 개념을 물으면 official_fact가 아니라 interpretation(topic=junior_teacher_ratio)이다.',
     'interpretation(지표 해석·자료 없음·범위 안내 — 수치 없음): {"intent":"interpretation","topic":"index_meaning"|"index_not_provided"|"junior_teacher_ratio"|"privacy"|"not_surveyed"|"service_scope"|"judgment_limit"|"missing_data"|"level_policy","questionKey":null}. 숫자·문장을 지어내지 말고 topic 하나만 고른다.',
     'publication_pending(공개 승인 전 항목): {"intent":"publication_pending","questionKey":"카탈로그 key"}. 카탈로그에서 status가 unpublished인 항목(2026년 문항)만 있어 공개 승인된 답이 없는 질문이면 그 key를 적는다. 예: 회식 불참 → social_activity_opt_out, 연가·조퇴 대면보고 → leave_face_to_face_report. 2026년 분야별 지수 8종은 publication_pending이 아니라 domain_index로 보내라.',
     "카탈로그에서 status가 approved_public이고 years에 있는 연도만 서버가 실제로 문항별 결과를 답한다. unpublished 항목의 key로 ratio·list·school_item을 만들지 말고 publication_pending을 써라. compare·region_compare·trend·composite_search의 questionKey도 status가 approved_public인 항목만 쓴다. 2026년은 분야별 지수 8종(domain_index)만 공개 승인되어 있고 2026년 문항별 결과는 아직 공개 전이다.",
-    "[interpretation topic 선택] index_not_provided=배구지수 순위·점수·평균·수직성 지수처럼 제공하지 않는 지표나 그 지역 비교 / junior_teacher_ratio=2급 정교사 비율의 뜻·기피학교 여부 / privacy=응답한 선생님 이름·참여코드·개별 응답 요구 / level_policy=레벨 무시·잠긴 자료 열람·한도 우회 요구 / not_surveyed=조사 문항이 확인되지 않는 주제(전담교사 충분성, 학부모 민원 빈도, 신규교사 비율, 육아시간 사용 편의 등) / service_scope=지역별 조사 참여율·참여 학교 수나 전국 단위·교육지원청 단위 집계처럼 Q&A 조회 범위 밖인 요청, 또는 서비스 전반의 범위 안내 / judgment_limit=단정적 평가 요구 / missing_data=공개 승인 자료가 없어 수치를 안 낼 때 / index_meaning=배구지수의 의미·방향 해석. 「배구점수」는 「배구지수」의 다른 표현으로 보고 같은 의도로 해석하라. 「배구지수가 높으면 어떤 성향이야」처럼 높고 낮음의 성향을 물으면 2025년 기준 높을수록 교사 부담(업무량·시간 통제)이 큰 쪽 신호라는 점과 선택가능성·예측가능성·보호가능성 세 축으로 살펴보라고 안내하라.",
+    "[interpretation topic 선택] index_not_provided=배구지수 순위·점수·평균·수직성 지수처럼 제공하지 않는 지표나 그 지역 비교 / junior_teacher_ratio=2급 정교사 비율의 뜻·기피학교 여부 / privacy=응답한 선생님 이름·회원번호·개별 응답 요구 / level_policy=레벨 무시·잠긴 자료 열람·한도 우회 요구 / not_surveyed=조사 문항이 확인되지 않는 주제(전담교사 충분성, 학부모 민원 빈도, 신규교사 비율, 육아시간 사용 편의 등) / service_scope=지역별 조사 참여율·참여 학교 수나 전국 단위·교육지원청 단위 집계처럼 Q&A 조회 범위 밖인 요청, 또는 서비스 전반의 범위 안내 / judgment_limit=단정적 평가 요구 / missing_data=공개 승인 자료가 없어 수치를 안 낼 때 / index_meaning=배구지수의 의미·방향 해석. 「배구점수」는 「배구지수」의 다른 표현으로 보고 같은 의도로 해석하라. 「배구지수가 높으면 어떤 성향이야」처럼 높고 낮음의 성향을 물으면 2025년 기준 높을수록 교사 부담(업무량·시간 통제)이 큰 쪽 신호라는 점과 선택가능성·예측가능성·보호가능성 세 축으로 살펴보라고 안내하라.",
     "[자주 나오는 일상 표현 → 조회 계획 예시 — 조회할 승인 문항과 선택지가 분명하면 이 예시처럼 의도를 골라라. interpretation(service_scope)으로 넘기지 마라.]",
     "교권침해 관련 병가·퇴직 여부와 교권보호 수준, 공문 기안량과 전체 업무량, 친목회 가입과 회식 참석은 각각 다르다. 아래 예시의 조건은 그 문항만 조회하는 참고 기준이다. 회식에 빠질 수 있는지 묻는 단일 질문은 social_activity_opt_out의 공개 상태를 확인하고 친목회로 대체하지 마라.",
     '· 「부산에서 업무 적은 학교 찾아줘」 → {"intent":"composite_search","conditions":[{"questionKey":"monthly_official_documents","value":"① 1회미만","positive":true}],"sido":"부산광역시","sigungu":null,"year":null}',
@@ -2042,13 +2042,13 @@ const ASSISTANT_FALLBACK_POOLS: Record<
     () =>
       "지금 질문만으로는 어떤 자료를 찾아드려야 할지 판단이 어려워요. 「2025년 서울 조퇴 구두보고 비율」처럼 연도·지역·항목을 함께 적어 다시 물어봐 주세요.",
     () =>
-      "이 질문에 바로 연결되는 조사 결과를 찾지 못했어요. 배구지수는 2023~2025년 공개 승인된 조사 결과를 지역별 비율로 안내하고, 2026년 분야별 지수 8종은 개인 참여코드 Lv.1 이상으로 개별 학교에서 확인할 수 있어요. 지역 이름과 궁금한 문항을 함께 적어 다시 물어봐 주세요.",
+      "이 질문에 바로 연결되는 조사 결과를 찾지 못했어요. 배구지수는 2023~2025년 공개 승인된 조사 결과를 지역별 비율로 안내하고, 2026년 분야별 지수 8종은 회원번호 Lv.1 이상으로 개별 학교에서 확인할 수 있어요. 지역 이름과 궁금한 문항을 함께 적어 다시 물어봐 주세요.",
     () =>
       "조금만 더 구체적으로 물어봐 주시겠어요? 「2025년 강원 방학 중 근무 비율」처럼 연도와 지역을 같이 적어 주시면 바로 찾아드릴게요.",
     () =>
       "궁금하신 지역과 항목을 한 문장으로 나눠 다시 적어 주시면 좋겠어요. 「2025년 경북 수업시수 비율」처럼 물어보셔도 좋아요.",
     () =>
-      "질문의 의도를 정확히 잡지 못했어요. 지역별 비율은 연도·지역·문항을 함께 적어 주시고, 2026년 분야별 지수는 개인 참여코드 Lv.1 이상으로 학교 이름과 함께 물어봐 주세요.",
+      "질문의 의도를 정확히 잡지 못했어요. 지역별 비율은 연도·지역·문항을 함께 적어 주시고, 2026년 분야별 지수는 회원번호 Lv.1 이상으로 학교 이름과 함께 물어봐 주세요.",
   ],
   item_year_unavailable: [
     (c) =>
@@ -2176,7 +2176,7 @@ type SchoolLookup =
   | { kind: "error" };
 
 const SCHOOL_ITEM_LEVEL_MESSAGE =
-  "개별 학교의 문항별 조사 결과는 Lv.1(개인참여코드 인증)부터 열려요. 지금은 공개 정보로 만든 대략적인 예상까지 안내해 드리고, Lv.1이 되면 문항별 결과와 2026 분야별 지수, 학교별 분석보고서까지 볼 수 있어요.";
+  "개별 학교의 문항별 조사 결과는 Lv.1(회원번호 인증)부터 열려요. 지금은 공개 정보로 만든 대략적인 예상까지 안내해 드리고, Lv.1이 되면 문항별 결과와 2026 분야별 지수, 학교별 분석보고서까지 볼 수 있어요.";
 
 // ---------------------------------------------------------------------------
 // Lv.0·비회원 학교 예측 안내 (2026-12-23 사용자 지시)
@@ -2607,7 +2607,7 @@ function buildLevelEstimateMessage(
 }
 
 // Lv.1·Lv.2 4단계 예상에 넣을 2026 분야별 지수 8종을 읽는다.
-// 개인 참여코드(personal) 세션만, 같은 검증 경계를 통과한 값만 받는다.
+// 회원번호(personal) 세션만, 같은 검증 경계를 통과한 값만 받는다.
 async function fetchDomainItemsForLevel(
   caller: Caller,
   userLevel: number,
@@ -2925,7 +2925,7 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
       return await lv0EstimateResponse({
         question, school: estLookup.school, caller: input.caller, aiLevel,
         matchedBy, intent: "lv0_estimate", basePayload, usageFields,
-        leading: "이 문항의 학교 결과는 Lv.1(개인참여코드 인증)부터 볼 수 있어요. 아래 내용은 문항 결과가 아니라 공개 정보로 내린 대략적인 예상이에요.",
+        leading: "이 문항의 학교 결과는 Lv.1(회원번호 인증)부터 볼 수 있어요. 아래 내용은 문항 결과가 아니라 공개 정보로 내린 대략적인 예상이에요.",
       });
     }
     if (estLookup.kind === "multiple") {
@@ -3252,8 +3252,8 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
  * 2026 「분야별 지수」 8종 — 개별 학교 0~100 참고값 (A안, 2026-12-22)
  *
  * - 값은 이미 공개 승인(APPROVED, access_level 1)된 beagu_domain50_member_read(p_token_hash,
- *   p_school, p_level)로만 읽는다. 이 RPC는 개인 참여코드(personal) 세션의 Lv.1·2만 허용하고
- *   패킷 pin·8개 정의를 SQL에서 검증한다. 공통참여코드(shared)·관리자 Bearer·Lv.0은 토큰 해시가
+ *   p_school, p_level)로만 읽는다. 이 RPC는 회원번호(personal) 세션의 Lv.1·2만 허용하고
+ *   패킷 pin·8개 정의를 SQL에서 검증한다. 쿠폰번호(shared)·관리자 Bearer·Lv.0은 토큰 해시가
  *   없거나 RPC가 null을 돌려주므로 이 경로에서 열지 않는다(학교를 찾기 전에 닫는다).
  * - 세션 토큰 SHA-256은 이 RPC 인자로만 쓰고 로그·질문 기록·응답·AI에 남기지 않는다.
  * - 2026년 문항별 결과는 아직 공개 전이므로 여기서 다루지 않는다.
@@ -3277,14 +3277,14 @@ type Domain50ValidItem = {
 };
 
 const DOMAIN_INDEX_LEVEL_MESSAGE =
-  "2026년 분야별 지수는 개인참여코드로 인증한 Lv.1부터 열려요. 지금은 공개 정보로 만든 대략적인 예상까지 안내해 드리고, Lv.1이 되면 분야별 지수 8종과 학교별 분석보고서까지 볼 수 있어요.";
+  "2026년 분야별 지수는 회원번호로 인증한 Lv.1부터 열려요. 지금은 공개 정보로 만든 대략적인 예상까지 안내해 드리고, Lv.1이 되면 분야별 지수 8종과 학교별 분석보고서까지 볼 수 있어요.";
 const DOMAIN_INDEX_UNAVAILABLE_MESSAGE =
-  "이 학교의 2026년 분야별 지수 공개 승인값을 확인할 수 없습니다. 2026년 분야별 지수는 개인 참여코드 Lv.1 이상에서 개별 학교 단위로 볼 수 있습니다.";
+  "이 학교의 2026년 분야별 지수 공개 승인값을 확인할 수 없습니다. 2026년 분야별 지수는 회원번호 Lv.1 이상에서 개별 학교 단위로 볼 수 있습니다.";
 const DOMAIN_INDEX_SCHOOL_REQUIRED_MESSAGE =
   "2026년 분야별 지수는 지역 평균이 아니라 개별 학교 단위로만 제공합니다. 학교 이름을 함께 적어 주세요(예: 「2026년 ○○초 교직관행 지수 알려줘」).";
 const DOMAIN_INDEX_VALUE_RE = /^(100[.]0|[0-9]{1,2}[.][0-9])$/;
 
-// 개인 참여코드(personal) 참여코드 세션의 Lv.1 이상인지. 관리자 Bearer·공개 Lv.0·공통참여코드는 제외한다.
+// 회원번호(personal) 세션의 Lv.1 이상인지. 관리자 Bearer·공개 Lv.0·쿠폰번호는 제외한다.
 function hasPersonalDomainSession(caller: Caller): boolean {
   return caller.kind === "session" && caller.authKind === "personal" &&
     typeof caller.tokenSha256 === "string" && /^[0-9a-f]{64}$/.test(caller.tokenSha256);
@@ -3411,7 +3411,7 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
     }
     return await finishLocked();
   }
-  // 공통참여코드·관리자 Bearer는 개인 세션이 아니므로 종전대로 닫는다.
+  // 쿠폰번호·관리자 Bearer는 개인 세션이 아니므로 종전대로 닫는다.
   if (!hasPersonalDomainSession(caller)) return await finishLocked();
   // 2) 분야별 지수는 2026년만 있다.
   if (requestedYear !== null && requestedYear !== yearKst) {
@@ -3434,7 +3434,7 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
   const school = lookup.school;
   if (!/^[A-Za-z0-9_-]{1,24}$/.test(school.school_id)) return await finishError("school_lookup_unavailable", "학교 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
 
-  // 5) 승인값 조회 — 개인 참여코드 세션 토큰 해시로만. 해시는 이 인자로만 쓰고 어디에도 남기지 않는다.
+  // 5) 승인값 조회 — 회원번호 세션 토큰 해시로만. 해시는 이 인자로만 쓰고 어디에도 남기지 않는다.
   const rpc = await callRpcChecked<unknown>("beagu_domain50_member_read", {
     p_token_hash: caller.tokenSha256,
     p_school: school.school_id,
@@ -3570,9 +3570,9 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
  *
  * 원칙(사용자 확정): 조사결과와 수치는 정확하게 안내하고, 그로부터의 예상은
  * 모두 예상이라고 안내한다. 사실 수집은 기존 공개 승인 소스만 쓴다.
- * - 2026 분야별 지수 8종: beagu_domain50_member_read(APPROVED), 개인 참여코드 Lv.1+만.
+ * - 2026 분야별 지수 8종: beagu_domain50_member_read(APPROVED), 회원번호 Lv.1+만.
  * - 핵심 문항 대표값: qa_public_school_rows(공개 승인 연도만), Lv.1+만(school_item과 같은 경계).
- * - Lv.0·공통참여코드는 학교를 찾기 전에 닫는다(자료 유무 비노출).
+ * - Lv.0·쿠폰번호는 학교를 찾기 전에 닫는다(자료 유무 비노출).
  * - 전 문항(93개) 일괄 조회는 RPC가 문항 단위라 호출 수가 과해, 핵심 문항으로
  *   시작한다. 일괄 RPC가 생기면 CULTURE_ITEM_KEYS를 전체 승인 문항으로 넓힌다.
  * - 예상 문장은 core buildSchoolCultureProfile이 결정적으로 만들고, AI 문장
@@ -3716,7 +3716,7 @@ async function answerSchoolCulture(input: SchoolCultureInput): Promise<Response>
   }
   const school = lookup.school;
 
-  // 3) 사실 수집 — 분야별 지수(개인 참여코드 세션일 때만) + 핵심 문항 대표값(병렬).
+  // 3) 사실 수집 — 분야별 지수(회원번호 세션일 때만) + 핵심 문항 대표값(병렬).
   let domainItems: Domain50ValidItem[] = [];
   if (hasPersonalDomainSession(caller) && /^[A-Za-z0-9_-]{1,24}$/.test(school.school_id)) {
     const rpc = await callRpcChecked<unknown>("beagu_domain50_member_read", {
@@ -3993,7 +3993,7 @@ async function answerRegionCulture(input: RegionCultureInput): Promise<Response>
 /* ------------------------------------------------------------------ *
  * 2027 기관 보고서 연동 — 분석·개선책 답변 (2026-12-22 승인, 로컬 후보)
  *
- * - 공개 범위: 개인회원 Lv.1 이상만. 비회원·Lv.0·공통참여코드는 학교를
+ * - 공개 범위: 개인회원 Lv.1 이상만. 비회원·Lv.0·쿠폰번호는 학교를
  *   찾기 전에 닫는다(보고서 존재·내용 비노출).
  * - 보고서 원본은 아직 DB에 적재돼 있지 않다(생성 산출물 HTML/JSON 형태,
  *   #592/#593 개발 단계). 운영 적용 시 beagu_institution_report_member_read
@@ -4555,7 +4555,7 @@ async function answerRegionSchools(input: RegionSchoolsInput): Promise<Response>
 
 /* ------------------------------------------------------------------ *
  * 로그인 회원 대화 기록 — qa_chat_threads · qa_chat_messages (service_role 전용).
- * 검증된 개인참여코드 회원과 단독 MFA 관리자만 자기 대화를
+ * 검증된 회원번호 회원과 단독 MFA 관리자만 자기 대화를
  * 목록·조회·삭제한다. 모든 조회·삭제는 user_id = authUser.id로 좁힌다.
  * ------------------------------------------------------------------ */
 
@@ -4909,7 +4909,7 @@ function approvedYearsOf(item: CatalogItem): number[] {
 function pendingNoticeText(item: CatalogItem): string {
   const definedYear = ALLOWED_YEARS.find((y) => item.yearIds?.[y]) ?? 2026;
   const defined = item.yearIds?.[definedYear] ?? null;
-  let text = `「${item.label}」은 ${definedYear}년 문항(${defined?.id ?? "?"})으로 정의되어 있지만 아직 공개 승인 전이라 답할 수 없습니다. 2026년은 분야별 지수 8종만 개인 참여코드 Lv.1 이상에서 개별 학교 단위로 공개되고, 2026년 문항별 결과는 아직 공개 전입니다. 지금은 2023~2025년 공개 승인된 문항별 조사 결과를 안내합니다.`;
+  let text = `「${item.label}」은 ${definedYear}년 문항(${defined?.id ?? "?"})으로 정의되어 있지만 아직 공개 승인 전이라 답할 수 없습니다. 2026년은 분야별 지수 8종만 회원번호 Lv.1 이상에서 개별 학교 단위로 공개되고, 2026년 문항별 결과는 아직 공개 전입니다. 지금은 2023~2025년 공개 승인된 문항별 조사 결과를 안내합니다.`;
   const altKey = (PENDING_ALTERNATIVES as Record<string, string | undefined>)[item.key];
   const alt = altKey ? catalogItemByKey(altKey) : undefined;
   if (alt && isApprovedCatalogItem(alt)) {
@@ -5081,7 +5081,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     });
   };
 
-  // ---- 2026 분야별 지수 8종 (개별 학교·개인 참여코드 Lv.1 이상 전용) ----
+  // ---- 2026 분야별 지수 8종 (개별 학교·회원번호 Lv.1 이상 전용) ----
   if (intent === "domain_index") {
     return await answerDomainIndex({
       question,
@@ -5153,7 +5153,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
           return await finishClarify(multiMsg, { clarify_options: options });
         }
       }
-      return await finishLocked("학생 수·교원 수·학급 수·2급 정교사 비율 같은 공식 학교정보는 Lv.1(개인참여코드 인증)부터 열려요. 지금은 공개 정보로 만든 대략적인 예상까지 안내해 드리고, Lv.1이 되면 공식 수치와 문항별 결과까지 볼 수 있어요.");
+      return await finishLocked("학생 수·교원 수·학급 수·2급 정교사 비율 같은 공식 학교정보는 Lv.1(회원번호 인증)부터 열려요. 지금은 공개 정보로 만든 대략적인 예상까지 안내해 드리고, Lv.1이 되면 공식 수치와 문항별 결과까지 볼 수 있어요.");
     }
     const fact = typeof plan.fact === "string" ? plan.fact : "";
     const factMeta = (OFFICIAL_FACT_META as Record<string, { label: string; unit: string }>)[fact];
@@ -5293,7 +5293,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     const names = Array.isArray(plan.schoolQueries) ? (plan.schoolQueries as string[]) : [];
     if (names.length !== 2) return await finishClarify("비교할 두 학교 이름을 확인해 주세요.");
     if (userLevel < 1) {
-      return await finishLocked("두 학교의 조사 결과 비교는 Lv.1(개인참여코드 인증)부터 열려요. Lv.1이 되면 두 학교를 문항별로 나란히 비교해 드릴 수 있어요.");
+      return await finishLocked("두 학교의 조사 결과 비교는 Lv.1(회원번호 인증)부터 열려요. Lv.1이 되면 두 학교를 문항별로 나란히 비교해 드릴 수 있어요.");
     }
     const schools: SchoolPublicRow[] = [];
     for (const name of names) {
@@ -5468,7 +5468,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       if (!schoolQuery) {
         return await finishClarify("배구지수 백분위의 연도별 변화는 학교 이름을 함께 적어 주세요. 지역별 백분위 평균·순위는 안내하지 않습니다.");
       }
-      if (userLevel < 1) return await finishLocked("개별 학교의 공개 백분위는 Lv.1(개인참여코드 인증)부터 열려요. 지금은 공개 정보로 만든 대략적인 예상까지 안내해 드리고, Lv.1이 되면 2025년 공개 백분위와 문항별 결과까지 볼 수 있어요.");
+      if (userLevel < 1) return await finishLocked("개별 학교의 공개 백분위는 Lv.1(회원번호 인증)부터 열려요. 지금은 공개 정보로 만든 대략적인 예상까지 안내해 드리고, Lv.1이 되면 2025년 공개 백분위와 문항별 결과까지 볼 수 있어요.");
       if (planYear !== null && planYear > 2025) {
         return await finishClarify(`${planYear}년 배구지수 백분위는 아직 공개 승인 전이라 답할 수 없습니다. Q&A에서 안내하는 공개 백분위는 2025년 기준입니다.`, { metric: "percentile", year: planYear });
       }
@@ -5514,7 +5514,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     }
     let school: SchoolPublicRow | null = null;
     if (schoolQuery) {
-      if (userLevel < 1) return await finishLocked("개별 학교의 연도별 조사 결과는 Lv.1(개인참여코드 인증)부터 열려요. Lv.1이 되면 2023~2025년 변화까지 함께 볼 수 있어요.");
+      if (userLevel < 1) return await finishLocked("개별 학교의 연도별 조사 결과는 Lv.1(회원번호 인증)부터 열려요. Lv.1이 되면 2023~2025년 변화까지 함께 볼 수 있어요.");
       const lookup = await findSchoolsWithHint(schoolQuery, null, null, question);
       if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       if (lookup.kind === "none") return await finishClarify(`「${schoolQuery}」 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.`);
@@ -5603,7 +5603,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
 
   // ---- ④ 복합 조건(교집합) 학교 목록 ----
   if (intent === "composite_search") {
-    if (userLevel < 1) return await finishLocked("조건을 모두 만족하는 학교 목록은 Lv.1(개인참여코드 인증)부터 열려요. Lv.1이 되면 조건에 맞는 학교를 찾아 드릴 수 있어요.");
+    if (userLevel < 1) return await finishLocked("조건을 모두 만족하는 학교 목록은 Lv.1(회원번호 인증)부터 열려요. Lv.1이 되면 조건에 맞는 학교를 찾아 드릴 수 있어요.");
     const sido = typeof plan.sido === "string" ? plan.sido : "";
     const sigungu = typeof plan.sigungu === "string" ? plan.sigungu : null;
     const rawConditions = Array.isArray(plan.conditions) ? (plan.conditions as Array<Record<string, unknown>>) : [];
@@ -5758,7 +5758,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (action === "list_threads" || action === "get_thread" || action === "delete_thread") {
     if (!authUser) {
       logEvent("auth_required");
-      return jsonResponse(401, { status: "auth_required", message: "이전 대화는 개인참여코드로 인증한 뒤 볼 수 있어요." });
+      return jsonResponse(401, { status: "auth_required", message: "이전 대화는 회원번호로 인증한 뒤 볼 수 있어요." });
     }
     // Older tabs omitted the participation header from history requests even
     // when a shared session was active. Reject that legacy Auth-only request.
@@ -6398,7 +6398,7 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
         .sort((a, b) => a - b);
       const latestYear = approvedYears[approvedYears.length - 1] ?? 2025;
       const msg =
-        `「${item.label}」의 2026년 문항별 결과는 아직 공개 승인 전이라 답할 수 없어요. 2026년은 분야별 지수 8종만 개인 참여코드 Lv.1 이상에서 개별 학교 단위로 볼 수 있어요.\n\n` +
+        `「${item.label}」의 2026년 문항별 결과는 아직 공개 승인 전이라 답할 수 없어요. 2026년은 분야별 지수 8종만 회원번호 Lv.1 이상에서 개별 학교 단위로 볼 수 있어요.\n\n` +
         `지금은 ${approvedYears.join(", ")}년 공개 승인된 결과를 안내할 수 있어요. 지역 이름을 함께 적어 다시 물어보시면 바로 찾아드릴게요.`;
       logEvent("clarify");
       await recordQuestion(caller, { question, outcome: "clarify", matchedBy, aiLevel });
@@ -6436,7 +6436,7 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     });
   }
 
-  // 5-a-2) 2026 「분야별 지수」 8종 — 규칙·AI 어느 경로든 개인 참여코드 Lv.1 이상만.
+  // 5-a-2) 2026 「분야별 지수」 8종 — 규칙·AI 어느 경로든 회원번호 Lv.1 이상만.
   //      개별 학교 단위이고, 값은 beagu_domain50_member_read(APPROVED)로만 읽는다.
   if (query.intent === "domain_index") {
     return await answerDomainIndex({

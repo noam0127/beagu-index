@@ -60,7 +60,7 @@ test("AI 자유 문장은 안내(assistant_reply)에만 쓰고 통계값은 DB·
   // 안내 AI에는 숫자·순위를 지어내지 말라는 규칙을 고정한다.
   assert.match(src, /숫자·비율·순위·점수·통계값을 절대 지어내지 마라/);
   assert.match(src, /배구지수는 학교를 점수나 순위로 줄 세우는 서비스가 아니다/);
-  assert.match(src, /2026년은 분야별 지수 8종\(.+?\)만 개인 참여코드 Lv\.1 이상에서 개별 학교 단위로 공개되어 있고, 2026년 문항별 결과는 아직 공개 전이라 문항별 결과·지역 통계는 답할 수 없다고 안내하라/);
+  assert.match(src, /2026년은 분야별 지수 8종\(.+?\)만 회원번호 Lv\.1 이상에서 개별 학교 단위로 공개되어 있고, 2026년 문항별 결과는 아직 공개 전이라 문항별 결과·지역 통계는 답할 수 없다고 안내하라/);
 });
 
 test("AI로 보내는 값은 질문·카탈로그·지역·연도뿐이다", () => {
@@ -597,7 +597,7 @@ test("대화 기록 actions는 authUser가 필요하고 401 auth_required로 닫
   }
   assert.match(
     src,
-    /if \(!authUser\) \{\s*\n\s*logEvent\("auth_required"\);\s*\n\s*return jsonResponse\(401, \{ status: "auth_required", message: "이전 대화는 개인참여코드로 인증한 뒤 볼 수 있어요\." \}\);/,
+    /if \(!authUser\) \{\s*\n\s*logEvent\("auth_required"\);\s*\n\s*return jsonResponse\(401, \{ status: "auth_required", message: "이전 대화는 회원번호로 인증한 뒤 볼 수 있어요\." \}\);/,
   );
   assert.match(src, /return await handleChatHistoryAction\(action, body, authUser\)/);
   // 목록: 최신 30개, updated_at desc, user_id로 좁힘
@@ -724,7 +724,7 @@ test("natural clarify: 고정 문구 대신 assistant_reply·clarify_options로 
   const promptAt = src.indexOf("function buildAssistantPrompt(");
   const prompt = src.slice(promptAt, src.indexOf("function sanitizeAssistantReply"));
   assert.match(prompt, /숫자·비율·순위·점수·통계값을 절대 지어내지 마라/);
-  assert.match(prompt, /2026년은 분야별 지수 8종\(.+?\)만 개인 참여코드 Lv\.1 이상에서 개별 학교 단위로 공개되어 있고, 2026년 문항별 결과는 아직 공개 전/);
+  assert.match(prompt, /2026년은 분야별 지수 8종\(.+?\)만 회원번호 Lv\.1 이상에서 개별 학교 단위로 공개되어 있고, 2026년 문항별 결과는 아직 공개 전/);
   for (const banned of ["user.id", "accountId", "token", "responses", "schoolName"]) {
     assert.ok(!prompt.includes(banned), banned);
   }
