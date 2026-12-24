@@ -19,7 +19,7 @@ for(const [path,form,input,toggle,submit,badge] of pages){
   assert.match(html,/>회원번호 입력<\/button>/,path+' submit label');
   assert.ok(html.includes('aria-label="회원번호 표시"'),path+' visibility control');
   assert.ok(html.includes('회원번호는 <a'),path+' help start');
-  assert.ok(html.includes('>2026 조사 참여</a> 또는 쿠폰번호 등록 시 발급됩니다.'),path+' help copy');
+  assert.ok(html.includes('>2026 조사 참여</a> 또는 적립코드 등록 시 발급됩니다.'),path+' help copy');
   assert.ok(html.includes('href="'+link+'"'),path+' official survey link');
   for(const id of [form,input,toggle,submit,...(badge?[badge]:[])])
     assert.ok(html.includes('id="'+id+'"'),path+' missing preserved control '+id);

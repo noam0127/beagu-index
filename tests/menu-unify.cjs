@@ -59,7 +59,7 @@ const auth=read('js/beagu-participation-auth-v2.js');
 assert.match(auth,/\[data-beagu-lock-level\],\.d50-locked,\.tier-locked,\.compare-price-callout,\.report-reference-value/,'delegated lock handler');
 assert.match(auth,/<h2 id="beaguParticipationTitle">회원번호 입력<\/h2>/,'unified participation field title');
 assert.match(auth,/placeholder="회원번호 입력/,'unified participation field placeholder');
-assert.match(auth,/Lv\.'\+level\+' 쿠폰번호/,'shared badge shows common code');
+assert.match(auth,/Lv\.'\+level\+' 적립코드/,'shared badge shows common code');
 assert.match(auth,/Lv\.'\+verifiedAccount\+' 회원번호/,'personal badge shows personal code');
 assert.match(auth,/issue_lv1/,'Lv.1 issue path present');
 assert.match(auth,/showLevel1Issued/,'Lv.1 issue window present');

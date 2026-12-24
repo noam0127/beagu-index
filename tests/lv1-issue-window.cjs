@@ -33,7 +33,7 @@ test('볼리 코드카드: 별도 입력란 없이 기존 인증란을 연다',(
     assert.doesNotMatch(html,/code-card-input|codeCardInput|personalOnly/,page);
     assert.match(html,/id="code-card-submit">회원번호 입력하기/,page);
     assert.match(html,/dispatchEvent\(new CustomEvent\("beagu:participation-open"\)\)/,page);
-    assert.match(html,/회원번호를 입력하거나 쿠폰번호를 등록하면 배구공 100개로 Lv\.1이 열려요/,page);
+    assert.match(html,/회원번호를 입력하거나 적립코드를 등록하면 배구공 100개로 Lv\.1이 열려요/,page);
     // Bolly header: no back button, lock first at left, Bolly centered by grid.
     assert.doesNotMatch(html,/홈으로 돌아가기/,page);
     assert.match(html,/grid-template-columns: 1fr auto 1fr/,page);

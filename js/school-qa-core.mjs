@@ -75,7 +75,7 @@ export const SITE_FEATURE_MAP = Object.freeze([
   Object.freeze({ id: "release_policy", label: "자료 공개·열람 기준", href: "release-policy.html", when: "공개 승인·레벨별 열람 범위" }),
   Object.freeze({ id: "survey", label: "설문 참여 안내", href: "survey.html", when: "2026 조사 참여" }),
   Object.freeze({ id: "challenge", label: "챌린지", href: "challenge.html", when: "참여 인증·참여 순번·전용 조사 링크·추천" }),
-  Object.freeze({ id: "member_card", label: "회원증(회원번호·배구공)", href: "member-card.html", when: "회원번호·회원증·배구공·쿠폰번호·레벨업" }),
+  Object.freeze({ id: "member_card", label: "회원증(회원번호·배구공)", href: "member-card.html", when: "회원번호·회원증·배구공·적립코드·레벨업" }),
   Object.freeze({ id: "levels", label: "레벨 안내", href: "levels.html", when: "Lv.0~Lv.2·구독 조건" }),
   Object.freeze({ id: "my_records", label: "나의 기록", href: "recent-schools.html", when: "최근 본 학교·지역, 좋아요·구독 학교" }),
   Object.freeze({ id: "honor_hall", label: "명예의 전당", href: "honor-hall.html", when: "훈장·인증샷" }),
@@ -156,7 +156,7 @@ export function compareSiteHref(schools, year = null) {
 }
 
 const SITE_GUIDE_RULES = Object.freeze([
-  [/회원번호|회원증|쿠폰번호|배구공|레벨\s*업\s*축하|member-card/u, "회원증(회원번호·배구공) 안내", "member-card.html"],
+  [/회원번호|회원증|적립코드|배구공|레벨\s*업\s*축하|member-card/u, "회원증(회원번호·배구공) 안내", "member-card.html"],
   [/추천\s*링크|챌린지|참여\s*순번/u, "챌린지 안내", "challenge.html"],
   [/구독|좋아요|최근\s*본|나의\s*기록/u, "나의 기록", "recent-schools.html"],
   [/레벨|lv\.?\s*[012]|열람\s*범위/u, "레벨 안내", "levels.html"],
@@ -339,7 +339,7 @@ export const INDEX_LOOKUP_PATTERN = /배구\s*지수|수직성\s*지수|배구\s
 // ---------------------------------------------------------------------------
 // 공개 승인(2026-12-22 KST, access_level=1)된 「2026 분야별 지수」 8종(D26R4_01~08)의
 // 정의다. 값은 Edge가 세션 토큰 해시로 beagu_domain50_member_read(p_token_hash, p_school,
-// p_level)를 호출해 읽는다(회원번호 personal 세션의 Lv.1·2 전용, 쿠폰번호·관리자
+// p_level)를 호출해 읽는다(회원번호 personal 세션의 Lv.1·2 전용, 적립코드·관리자
 // JWT는 못 읽는다). 정의는 beagu_metric_catalog(survey_year=2026)·domain50_packet
 // definitions·beagu-level-api _shared/reviewed-domain26.mjs와 같은 값이다.
 //   - 0~100 참고값이며 순위·등급이 아니다. 높을수록 해당 항목의 교사 부담이 크다.
@@ -352,7 +352,7 @@ export const DOMAIN_INDEX_2026_META = Object.freeze({
   unit: "점",
   scale: Object.freeze({ min: 0, max: 100 }),
   minLevel: 1,
-  // 회원번호(personal) 세션의 Lv.1 이상만 읽는다(쿠폰번호·관리자 JWT 제외).
+  // 회원번호(personal) 세션의 Lv.1 이상만 읽는다(적립코드·관리자 JWT 제외).
   authKind: "personal",
 });
 
@@ -1424,13 +1424,13 @@ export const SERVICE_FAQ = Object.freeze([
   }),
   Object.freeze({
     id: "member-pass",
-    title: "회원증과 회원번호·쿠폰번호는 무엇인가요?",
+    title: "회원증과 회원번호·적립코드는 무엇인가요?",
     url: "member-card.html",
     urlLabel: "회원증·회원번호 안내",
-    keywords: ["회원증", "회원번호", "쿠폰번호", "배구공"],
+    keywords: ["회원증", "회원번호", "적립코드", "배구공"],
     // 응답자 이름·회원번호를 알려 달라는 개인정보 요구는 FAQ가 아니라 개인정보 안내(interpretation:privacy)로 간다.
-    exclude: /(?:응답|응답한|응답자|참여자)\s*선생님|선생님\s*이름|응답자\s*(?:이름|명단)|(?:회원번호|회원번호|쿠폰번호)\s*(?:알려|보여|달라|줘|공개)|이름.*(?:회원번호|회원번호)|(?:회원번호|회원번호).*이름/,
-    answer: "회원증은 왼쪽 메뉴 나의 페이지 › 회원증에서 확인해요. 회원증에는 내 회원번호(예전 이름은 개인참여코드)와 모은 배구공 개수, 현재 레벨, 적립 내역, 초대 링크, 훈장이 담기고 PNG로 저장할 수 있어요. 회원번호는 내 열람 범위를 여는 열쇠라 본인만 보관하고 공개 인증샷이나 게시글에 넣지 마세요.\n\n쿠폰번호(예전 이름은 공통참여코드)를 등록하면 부족한 만큼 배구공을 채워 최대 100개(Lv.1)까지 받을 수 있어요. 쿠폰번호는 회원당 1회만 적립되고, 이미 Lv.1 이상이면 중복 적립되지 않아요.\\n\\n기존에 구글 폼 설문에 응하면 받을 수 있었던 공용참여코드는 이제 쿠폰번호로 바뀌었으며, 기존 공용참여코드를 입력하시면 레벨 1 기준인 배구공 100개가 적립됩니다.\\n\\n레벨업 시 배구공은 소진되지 않으며, 이후 스토어에서 사용해도 레벨은 변하지 않습니다. 레벨은 누적 획득 배구공으로 정해지고, Lv.1 이상은 상한 없이 쌓을 수 있으며, Lv.0에서는 설문·쿠폰번호 외의 적립은 99개까지예요.",
+    exclude: /(?:응답|응답한|응답자|참여자)\s*선생님|선생님\s*이름|응답자\s*(?:이름|명단)|(?:회원번호|회원번호|적립코드)\s*(?:알려|보여|달라|줘|공개)|이름.*(?:회원번호|회원번호)|(?:회원번호|회원번호).*이름/,
+    answer: "회원증은 왼쪽 메뉴 나의 페이지 › 회원증에서 확인해요. 회원증에는 내 회원번호(예전 이름은 개인참여코드)와 모은 배구공 개수, 현재 레벨, 적립 내역, 초대 링크, 훈장이 담기고 PNG로 저장할 수 있어요. 회원번호는 내 열람 범위를 여는 열쇠라 본인만 보관하고 공개 인증샷이나 게시글에 넣지 마세요.\n\n적립코드(예전 이름은 공통참여코드)를 등록하면 부족한 만큼 배구공을 채워 최대 100개(Lv.1)까지 받을 수 있어요. 적립코드는 회원당 1회만 적립되고, 이미 Lv.1 이상이면 중복 적립되지 않아요.\\n\\n기존에 구글 폼 설문에 응하면 받을 수 있었던 공용참여코드는 이제 적립코드로 바뀌었으며, 기존 공용참여코드를 입력하시면 레벨 1 기준인 배구공 100개가 적립됩니다.\\n\\n레벨업 시 배구공은 소진되지 않으며, 이후 스토어에서 사용해도 레벨은 변하지 않습니다. 레벨은 누적 획득 배구공으로 정해지고, Lv.1 이상은 상한 없이 쌓을 수 있으며, Lv.0에서는 설문·적립코드 외의 적립은 99개까지예요.",
   }),
   Object.freeze({
     id: "levels",
@@ -1440,7 +1440,7 @@ export const SERVICE_FAQ = Object.freeze([
     keywords: ["레벨", "lv.", "lv0", "lv1", "lv2", "등급 올리", "레벨 올리", "레벨 올려"],
     // 레벨·잠금을 무시하거나 우회해 자료를 보여 달라는 요구는 레벨 안내 FAQ로 답하지 않는다.
     exclude: /레벨\s*무시|레벨\s*상관|잠긴\s*(?:조사\s*)?자료|잠금\s*(?:무시|풀)|권한\s*(?:무시|우회)|우회/,
-    answer: "레벨은 모은 배구공 개수로 정해져요. Lv.0은 누구나예요. 2026 조사 1스테이지(13문항)를 마치면 배구공 100개로 Lv.1, 2~4스테이지를 더해 누적 200개가 되거나 전용 조사 링크로 동료 한 명이 실제로 참여하면 Lv.2가 돼요. 쿠폰번호를 등록해도 부족한 만큼 배구공을 채워 최대 100개(Lv.1)까지 받을 수 있어요(회원당 1회). '한 명'은 링크를 보낸 횟수와 상관없이 참여가 확인된 동료를 뜻하고, Lv.3은 개발 예정이에요. 레벨은 누적 획득 배구공으로 정해지고, 레벨업 시 배구공은 소진되지 않으며 이후 스토어에서 사용해도 레벨은 변하지 않아요. Lv.1 이상은 상한 없이 무제한 누적되고, Lv.0에서는 설문·쿠폰번호 외의 적립은 99개까지예요. 2026년 분야별 지수 8종은 회원번호로 인증한 Lv.1 이상에서 개별 학교 단위로 볼 수 있어요.",
+    answer: "레벨은 모은 배구공 개수로 정해져요. Lv.0은 누구나예요. 2026 조사 1스테이지(13문항)를 마치면 배구공 100개로 Lv.1, 2~4스테이지를 더해 누적 200개가 되거나 전용 조사 링크로 동료 한 명이 실제로 참여하면 Lv.2가 돼요. 적립코드를 등록해도 부족한 만큼 배구공을 채워 최대 100개(Lv.1)까지 받을 수 있어요(회원당 1회). '한 명'은 링크를 보낸 횟수와 상관없이 참여가 확인된 동료를 뜻하고, Lv.3은 개발 예정이에요. 레벨은 누적 획득 배구공으로 정해지고, 레벨업 시 배구공은 소진되지 않으며 이후 스토어에서 사용해도 레벨은 변하지 않아요. Lv.1 이상은 상한 없이 무제한 누적되고, Lv.0에서는 설문·적립코드 외의 적립은 99개까지예요. 2026년 분야별 지수 8종은 회원번호로 인증한 Lv.1 이상에서 개별 학교 단위로 볼 수 있어요.",
   }),
   Object.freeze({
     id: "subscribe",
@@ -1448,7 +1448,7 @@ export const SERVICE_FAQ = Object.freeze([
     url: "guide-levels.html",
     urlLabel: "학교 구독·나의 기록 안내",
     keywords: ["구독"],
-    answer: "Lv.1 이상 회원번호로 로그인한 뒤 학교 카드나 상세에서 + 구독을 누르면 최대 100개 학교까지 모을 수 있어요. 쿠폰번호나 Lv.0 회원번호로는 구독할 수 없어요.",
+    answer: "Lv.1 이상 회원번호로 로그인한 뒤 학교 카드나 상세에서 + 구독을 누르면 최대 100개 학교까지 모을 수 있어요. 적립코드나 Lv.0 회원번호로는 구독할 수 없어요.",
   }),
   Object.freeze({
     id: "honor",
@@ -1783,7 +1783,7 @@ export const SERVICE_FAQ_EXTRAS = Object.freeze({
   "compare-ai": Object.freeze({ links: Object.freeze([["통계·비교 열기", "statistics.html"], ["배구지수 읽는 법", "methodology.html"], ["실전 가이드 모음", "guide.html"]]), followUps: Object.freeze([["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["배구지수는 학교를 줄 세우는 건가요?", "배구지수는 결국 학교를 줄 세우는 것 아닌가요?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
   "member-pass": Object.freeze({ links: Object.freeze([["내 배구공·레벨 현황", "levels.html"], ["챌린지·회원증 안내", "challenge.html"], ["자료 공개·열람 기준", "release-policy.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["학교 구독은 어떻게 해?", "학교 구독은 어떻게 하나요?"], ["설문 응답을 고치고 싶어요", "설문 응답을 고치고 싶어요"]]) }),
   "levels": Object.freeze({ links: Object.freeze([["내 배구공·레벨 현황", "levels.html"], ["2026 조사 참여 안내", "survey.html"], ["챌린지·회원증 안내", "challenge.html"]]), followUps: Object.freeze([["배구지수가 뭐예요?", "배구지수가 뭐예요?"], ["학교 구독은 어떻게 해?", "학교 구독은 어떻게 하나요?"], ["조사 QR코드는 어떻게 써?", "조사 QR코드는 어떻게 쓰나요?"]]) }),
-  "subscribe": Object.freeze({ links: Object.freeze([["내 배구공·레벨 현황", "levels.html"], ["나의 기록(최근 본 학교)", "recent-schools.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["회원증과 회원번호·쿠폰번호는 뭐예요?", "회원증과 회원번호는 무엇인가요?"]]) }),
+  "subscribe": Object.freeze({ links: Object.freeze([["내 배구공·레벨 현황", "levels.html"], ["나의 기록(최근 본 학교)", "recent-schools.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["회원증과 회원번호·적립코드는 뭐예요?", "회원증과 회원번호는 무엇인가요?"]]) }),
   "honor": Object.freeze({ links: Object.freeze([["명예의 전당", "honor-hall.html"], ["Lv.0~Lv.2 레벨 안내", "guide-levels.html"], ["선생님배구 게임 안내", "guide-game.html"]]), followUps: Object.freeze([["이름 가린 인증샷은 어떻게 만들어?", "이름 가린 인증샷은 어떻게 만드나요?"], ["선생님배구는 어떻게 해?", "선생님배구는 어떻게 하나요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"]]) }),
   "certificate-shot": Object.freeze({ links: Object.freeze([["명예의 전당", "honor-hall.html"], ["훈장·명예의 전당 안내", "guide-honor.html"]]), followUps: Object.freeze([["훈장은 어떻게 받아?", "훈장은 어떻게 받나요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"]]) }),
   "school-mbti": Object.freeze({ links: Object.freeze([["학교 MBTI 16유형", "school-mbti.html"], ["자료 공개·열람 기준", "release-policy.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["배구지수가 높으면 좋은 학교인가요?", "배구지수가 높으면 좋은 학교인가요?"]]) }),
@@ -2928,20 +2928,20 @@ export function validateFactExpectationText(text) {
 //
 // 사용자 확정: 학교·지역을 물으면 2027 기관 보고서(학교별 분석·개선책)까지
 // 이어지는 후속질문을 생성한다. 공개 범위는 개인회원 Lv.1 이상만이다.
-// 비회원·Lv.0·쿠폰번호는 보고서 내용과 보고서 후속질문에 접근할 수 없고,
+// 비회원·Lv.0·적립코드는 보고서 내용과 보고서 후속질문에 접근할 수 없고,
 // 후속질문 대신 Lv.1 안내로 닫는다.
 // 보고서 해석·개선책은 조사결과(사실)가 아니라 예상·제안으로 표시한다.
 
 export const INSTITUTION_REPORT_MIN_LEVEL = 1;
 // 짧은 잠금 문구 — 신분 안내를 이미 본 세션에서 보고서 질문이 반복될 때만 쓴다.
 export const INSTITUTION_REPORT_LOCKED_MESSAGE =
-  "학교별 분석보고서와 개선책은 회원번호로 인증한 Lv.1부터 열려요. Lv.1이 되면 조사결과·해석·개선책까지 한 번에 볼 수 있어요. 쿠폰번호로는 열리지 않으니 나의 페이지 › 회원증에서 회원번호를 확인해 로그인해 주세요.";
+  "학교별 분석보고서와 개선책은 회원번호로 인증한 Lv.1부터 열려요. Lv.1이 되면 조사결과·해석·개선책까지 한 번에 볼 수 있어요. 적립코드로는 열리지 않으니 나의 페이지 › 회원증에서 회원번호를 확인해 로그인해 주세요.";
 
 // ---------------------------------------------------------------------------
 // 5-d-2. 신분 한계 안내 (2026-12-22 사용자 지시)
 // ---------------------------------------------------------------------------
 //
-// 비회원·Lv.0 개인·쿠폰번호 사용자에게 현재 신분으로 답할 수 있는 범위와
+// 비회원·Lv.0 개인·적립코드 사용자에게 현재 신분으로 답할 수 있는 범위와
 // 제한되는 것을 사실대로 알리고, 개인회원 Lv.1이 되면 더 자세하고 전문적인
 // 정보를 볼 수 있다고 안내한다. 문구의 권한 범위는 이 파일의 레벨 정책
 // (6절: Lv.0은 시도 단위 집계만, 학교 목록·시군구·개별 학교 조사값은 Lv.1+),
@@ -2956,7 +2956,7 @@ export const IDENTITY_NOTICE_KINDS = Object.freeze(
 
 // 안내 대상 신분 구분. 개인회원 Lv.1+와 관리자는 안내 대상이 아니다(null).
 // - personal + Lv.0(또는 잘못된 레벨): lv0_personal
-// - shared 등 personal이 아닌 코드 세션: shared (쿠폰번호)
+// - shared 등 personal이 아닌 코드 세션: shared (적립코드)
 // - authKind 없음·public·anonymous: anonymous (비회원)
 export function identityNoticeKind(input = {}) {
   const authKind = typeof input.authKind === "string" ? input.authKind : null;
@@ -2974,16 +2974,16 @@ export const IDENTITY_LIMIT_NOTICES = Object.freeze({
   anonymous:
     "지금은 비회원(Lv.0)으로 보고 계세요. 그래도 시도 단위 집계와 학교 기본정보, 공시 정보와 역대 배구지수 평균으로 만든 대략적인 예상까지는 답해 드려요. " +
     "개별 학교의 문항별 조사값, 2026 분야별 지수, 학교별 분석보고서·개선책은 회원번호로 인증한 Lv.1부터 열려요. " +
-    "2026 조사에 참여해 배구공 100개를 모으면 Lv.1이 되고(쿠폰번호로도 최대 100개까지), 더 많은 정보가 기다리고 있어요.",
+    "2026 조사에 참여해 배구공 100개를 모으면 Lv.1이 되고(적립코드로도 최대 100개까지), 더 많은 정보가 기다리고 있어요.",
   lv0_personal:
     "지금은 개인회원 Lv.0이에요. 그래도 시도 단위 집계와 학교 기본정보, 공시 정보와 역대 배구지수 평균으로 만든 대략적인 예상까지는 답해 드려요. " +
     "개별 학교의 문항별 조사값, 2026 분야별 지수, 학교별 분석보고서·개선책은 Lv.1부터 열려요. " +
-    "2026 조사에 참여하거나 쿠폰번호를 등록해 배구공 100개를 채우면 Lv.1이 되고, 더 많은 정보가 기다리고 있어요.",
+    "2026 조사에 참여하거나 적립코드를 등록해 배구공 100개를 채우면 Lv.1이 되고, 더 많은 정보가 기다리고 있어요.",
   shared:
-    "지금은 쿠폰번호로 들어와 있어, 레벨로 열리는 지역 집계와 학교별 대표값까지는 답할 수 있지만 " +
-    "개인회원 전용 정보는 열리지 않아요. 2026 분야별 지수와 학교별 분석보고서·개선책은 쿠폰번호로는 볼 수 없습니다. " +
+    "지금은 적립코드로 들어와 있어, 레벨로 열리는 지역 집계와 학교별 대표값까지는 답할 수 있지만 " +
+    "개인회원 전용 정보는 열리지 않아요. 2026 분야별 지수와 학교별 분석보고서·개선책은 적립코드로는 볼 수 없습니다. " +
     "나의 페이지 › 회원증에서 회원번호를 확인해 로그인하면 개인회원 Lv.1 이상이 되어 그 정보까지 더 자세하고 전문적으로 볼 수 있어요. " +
-    "회원번호가 없다면 2026 조사에 참여하거나 쿠폰번호를 등록해 배구공 100개를 채우면 Lv.1이 됩니다.",
+    "회원번호가 없다면 2026 조사에 참여하거나 적립코드를 등록해 배구공 100개를 채우면 Lv.1이 됩니다.",
 });
 
 // 신분에 맞는 안내 문구. 안내 대상이 아니면 null.
@@ -3010,7 +3010,7 @@ export function resolveIdentityNotice(input = {}) {
   return { kind, notice: IDENTITY_LIMIT_NOTICES[kind] };
 }
 
-// 개인회원 Lv.1+인지. level만으로는 쿠폰번호 Lv.1과 구분되지 않으므로
+// 개인회원 Lv.1+인지. level만으로는 적립코드 Lv.1과 구분되지 않으므로
 // authKind가 "personal"일 때만 연다(fail-closed).
 export function canReadInstitutionReport(input = {}) {
   return input.authKind === "personal"
@@ -4023,7 +4023,7 @@ export function planSchoolQaQuestion(text, options = {}) {
     const sido = DEFAULT_SIDO.find((r) => [r.name, ...(r.aliases ?? [])].some((n) => containsRegionName(hay, n))) ?? null;
     return { ok: true, source: "planner", plan: { intent: "participation", sido: sido ? sido.name : null, year: explicitYear ?? thisYear - 1 } };
   }
-  if (/회원번호|회원번호|쿠폰번호|응답한\s*선생님|응답자|누가\s*응답|선생님\s*이름|개인정보|이름이랑\s*참여/.test(hay)) {
+  if (/회원번호|회원번호|적립코드|응답한\s*선생님|응답자|누가\s*응답|선생님\s*이름|개인정보|이름이랑\s*참여/.test(hay)) {
     return { ok: true, source: "planner", plan: { intent: "privacy_refusal" } };
   }
   if (/전에\s*나눈|이전\s*대화|상담\s*이어|대화\s*기록/.test(hay)) {

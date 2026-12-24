@@ -112,7 +112,7 @@ function subscriptionSection(){
  if(window.BeaguSchoolSubscription)window.BeaguSchoolSubscription.mount(content);
  else{
   // Pages without school cards load the private list only on explicit request.
-  const hint=elem('p','','구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 쿠폰번호나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.');
+  const hint=elem('p','','구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.');
   const guide=elem('a','','레벨 안내 보기');guide.href='levels.html';guide.setAttribute('style','display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:700');
   content.append(hint,guide);
   let signedIn=false;
@@ -266,9 +266,9 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     // Keep the badge's original text node intact for the shared level controller.
-    label.textContent = 'Lv.' + level + ' · 쿠폰번호 로그인';
+    label.textContent = 'Lv.' + level + ' · 적립코드 로그인';
     badge.setAttribute('aria-labelledby', label.id);
-    badge.dataset.sharedHint = '· 쿠폰번호 로그인';
+    badge.dataset.sharedHint = '· 적립코드 로그인';
     guide.hidden = false;
   }
   window.addEventListener('beagu:level-state-updated', render);

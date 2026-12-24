@@ -37,7 +37,7 @@
    <label id="beaguParticipationCodeLabel" for="beaguParticipationCode">회원번호</label>
    <div class="beagu-participation-field">
     <input id="beaguParticipationCode" type="password" minlength="8" maxlength="120"
-       placeholder="회원번호 입력 (쿠폰번호도 여기서 등록)" autocomplete="off" autocapitalize="off"
+       placeholder="회원번호 입력 (적립코드도 여기서 등록)" autocomplete="off" autocapitalize="off"
        spellcheck="false" required>
     <button type="button" id="beaguParticipationToggle" aria-pressed="false">표시</button>
    </div>
@@ -84,7 +84,7 @@
  const gameForms=[...document.querySelectorAll('[data-game-lv1-form],#tierCodeForm')];
  const labelFor=n=>n>=2?'♛ Lv.2 · 챌린지 달성':n>=1?'✓ Lv.1 · 설문 참여 완료':'회원번호 입력';
  function stored(){try{return localStorage.getItem(KEY)||localStorage.getItem(MEMBER_KEY)||''}catch(_){return ''}}
- // v2.01.59: 비회원이 쿠폰번호를 등록하면 서버가 이 설문/기기 토큰 해시로 회원(회원번호)을 자동 발급한다.
+ // v2.01.59: 비회원이 적립코드를 등록하면 서버가 이 설문/기기 토큰 해시로 회원(회원번호)을 자동 발급한다.
  const SURVEY_TOKEN_KEY='beagu_self_survey_token_v1';
  function ensureSurveyToken(){
   try{
@@ -100,10 +100,10 @@
   lastLevel=level;
   const shared=verifiedKind==='shared'&&verifiedToken===stored()&&!!stored();
   const personal=verifiedKind==='personal'&&verifiedToken===stored()&&!!stored();
-  const text=personal?'Lv.'+verifiedAccount+' 회원번호':shared?'Lv.'+level+' 쿠폰번호':labelFor(level);
+  const text=personal?'Lv.'+verifiedAccount+' 회원번호':shared?'Lv.'+level+' 적립코드':labelFor(level);
   const accountLevel=level===2&&verifiedAccount===3?3:level;
   const canRebind=level===2&&((rebindRequested&&verifiedProvisional===true)||(requestedLevel===2&&verifiedProvisional!==false))&&accountLevel!==3&&verifiedToken===stored();
-  badge.dataset.level=String(level);badge.textContent=personal?(verifiedAccount>=1?'Lv.'+verifiedAccount+' 회원번호':'Lv.'+verifiedAccount):shared?'Lv.'+level+' 쿠폰번호':level?'Lv.'+level:'비회원';
+  badge.dataset.level=String(level);badge.textContent=personal?(verifiedAccount>=1?'Lv.'+verifiedAccount+' 회원번호':'Lv.'+verifiedAccount):shared?'Lv.'+level+' 적립코드':level?'Lv.'+level:'비회원';
   badge.setAttribute('aria-label',level===1?'Lv.1 인증 완료 · Lv.2 회원번호 입력':level?'인증 정보 및 해제 · '+text:'회원번호 입력');
   badge.title=level===1?'Lv.2 회원번호 입력 또는 인증 해제':level?'인증 정보 확인 및 인증 해제':'회원번호 입력';
   if(shared||personal){
@@ -126,14 +126,14 @@
   description.textContent=canRebind?'개인 Lv.2 회원번호로 다시 인증해 주세요.':level>=2?'Lv.2 인증이 완료되었습니다.':'';
   modal.querySelector('[role="dialog"]').dataset.level=String(level);
   label.textContent='회원번호';
-  code.placeholder='회원번호 입력 (쿠폰번호도 여기서 등록)';
+  code.placeholder='회원번호 입력 (적립코드도 여기서 등록)';
   submit.textContent='로그인';
   if(requestedLevel>0&&!form.hidden){
    heading.textContent='회원번호 입력';
    description.hidden=true;
    description.textContent='';
    label.textContent='회원번호';
-   code.placeholder='회원번호 입력 (쿠폰번호도 여기서 등록)';
+   code.placeholder='회원번호 입력 (적립코드도 여기서 등록)';
    submit.textContent='로그인';
   }
   // One unified field accepts both the common code and a personal code.
@@ -145,7 +145,7 @@
    description.hidden=true;
    description.textContent='';
    label.textContent='회원번호';
-   code.placeholder='회원번호 입력 (쿠폰번호도 여기서 등록)';
+   code.placeholder='회원번호 입력 (적립코드도 여기서 등록)';
    submit.textContent='로그인';
    modal.querySelector('#beaguParticipationGetLv1').hidden=shared?false:true;
   }
@@ -442,14 +442,14 @@
      <button type="button" class="bl1-copy">코드 복사</button></div>
     <p class="bl1-copied" role="status" aria-live="polite"></p>
     <div class="bl1-note"><strong>앞으로는 이 회원번호로 로그인해 주세요.</strong>
-     <span>쿠폰번호는 모두가 함께 쓰는 코드라 내 기록이 남지 않아요. 회원번호로 들어오면 구독·대화 저장 같은 개인 기능이 열리고, 다음에 또 발급받을 필요도 없어요. 코드는 개인적으로 보관해 주세요.</span></div>
+     <span>적립코드는 모두가 함께 쓰는 코드라 내 기록이 남지 않아요. 회원번호로 들어오면 구독·대화 저장 같은 개인 기능이 열리고, 다음에 또 발급받을 필요도 없어요. 코드는 개인적으로 보관해 주세요.</span></div>
     <button type="button" class="bl1-close">회원번호로 시작하기</button>
    </section>`;
   dialog.querySelector('.bl1-celebration p').textContent=promoted?'Lv.0에서 Lv.1로 승급했어요.':'Lv.1 회원번호가 발급됐어요.';
   dialog.querySelector('h2').textContent=promoted?'Lv.0에서 Lv.1로 승급했어요':'Lv.1 회원번호가 발급됐어요';
   dialog.querySelector('.bl1-intro').textContent=promoted
    ?'쓰시던 회원번호가 그대로 Lv.1 회원번호가 됐어요. 코드는 바뀌지 않았어요.'
-   :'쿠폰번호로 들어오신 김에, 선생님만의 회원번호를 만들어 드렸어요.';
+   :'적립코드로 들어오신 김에, 선생님만의 회원번호를 만들어 드렸어요.';
   const codeEl=dialog.querySelector('.bl1-codebox code');
   codeEl.textContent=issuedCode;
   const celebration=dialog.querySelector('.bl1-celebration'),guide=dialog.querySelector('.bl1-guide'),lock=dialog.querySelector('.bl1-lock');
@@ -682,9 +682,9 @@
   void loadCelebration().then(()=>{
    const L=window.BeaguLevelUp;if(!L)return;
    if(coupon.level_up===true){L.celebrate({from:Number(coupon.level_before)||0,to:Number(coupon.level)||1,total,personalCode,reason:'coupon'});return;}
-   if(coupon.coupon_granted===true){L.notice({tone:'levelup',title:'쿠폰번호가 등록됐어요 🎟️',message:'배구공 '+fmt(coupon.awarded_points)+'개를 받았어요. 지금 보유 배구공은 '+fmt(total)+'개예요.',total,personalCode});return;}
-   if(coupon.outcome==='already_coupon'){L.notice({title:'이미 등록한 쿠폰번호예요',message:'쿠폰번호는 회원당 1회만 적립돼요. 지금 보유 배구공은 '+fmt(total)+'개예요.',total,personalCode});return;}
-   L.notice({title:'이미 Lv.'+(Number(coupon.level)||1)+' 이상이에요',message:'쿠폰번호는 중복 적립되지 않아요. 지금 보유 배구공은 '+fmt(total)+'개예요.',total,personalCode});
+   if(coupon.coupon_granted===true){L.notice({tone:'levelup',title:'적립코드가 등록됐어요 🎟️',message:'배구공 '+fmt(coupon.awarded_points)+'개를 받았어요. 지금 보유 배구공은 '+fmt(total)+'개예요.',total,personalCode});return;}
+   if(coupon.outcome==='already_coupon'){L.notice({title:'이미 등록한 적립코드예요',message:'적립코드는 회원당 1회만 적립돼요. 지금 보유 배구공은 '+fmt(total)+'개예요.',total,personalCode});return;}
+   L.notice({title:'이미 Lv.'+(Number(coupon.level)||1)+' 이상이에요',message:'적립코드는 중복 적립되지 않아요. 지금 보유 배구공은 '+fmt(total)+'개예요.',total,personalCode});
   });
  }
  async function authenticate(code,submit,message){
@@ -719,7 +719,7 @@
    const welcomeCapable=typeof HTMLDialogElement!=='undefined'&&typeof HTMLDialogElement.prototype.showModal==='function';
    let result=await request('login',{code:value});
    if(result&&result.coupon){
-    // v2.01.59 쿠폰번호(구 공통참여코드): 회원번호 자동 확보 + 배구공 보충 + 레벨업 축하·회원증 안내.
+    // v2.01.59 적립코드(구 공통참여코드): 회원번호 자동 확보 + 배구공 보충 + 레벨업 축하·회원증 안내.
     if(typeof result.token!=='string'||!/^[a-f0-9]{64}$/.test(result.token))throw Error('INVALID_SESSION');
     issuedToken=result.token;
     const couponChecked=await request('verify',{},result.token);
@@ -754,8 +754,8 @@
     // Lv.2 promotion path instead of issuing or downgrading anything.
     paint(minimum);
     message.textContent=minimum===1
-     ?'이미 개인 Lv.1로 로그인돼 있어요. 쿠폰번호 대신 본인의 회원번호를 입력해 주세요. 아직 Lv.2로 승급하지 않은 회원번호라면 아래 챌린지에서 Lv.2 승급을 진행해 보세요.'
-     :'이미 개인 Lv.2로 로그인돼 있어요. 쿠폰번호 대신 본인의 회원번호를 입력해 주세요.';
+     ?'이미 개인 Lv.1로 로그인돼 있어요. 적립코드 대신 본인의 회원번호를 입력해 주세요. 아직 Lv.2로 승급하지 않은 회원번호라면 아래 챌린지에서 Lv.2 승급을 진행해 보세요.'
+     :'이미 개인 Lv.2로 로그인돼 있어요. 적립코드 대신 본인의 회원번호를 입력해 주세요.';
     return;
    }
    if(checked.authKind==='shared'&&minimum>=2&&!rebinding){
@@ -824,7 +824,7 @@
    if(sharedGuide){
     // Entered with the common code: keep the dialog open once to show how
     // to get a personal code. Closing it (건너뛰기) keeps the common entry.
-    message.textContent='지금은 Lv.1 회원번호를 발급할 수 없어 쿠폰번호로 들어왔어요. 회원번호가 있으면 이 창에 입력해 바로 바꿀 수 있고, 잠시 후 쿠폰번호를 다시 입력하면 발급을 다시 시도해요.';
+    message.textContent='지금은 Lv.1 회원번호를 발급할 수 없어 적립코드로 들어왔어요. 회원번호가 있으면 이 창에 입력해 바로 바꿀 수 있고, 잠시 후 적립코드를 다시 입력하면 발급을 다시 시도해요.';
    }else if(!modal.hidden)close();
    if(supersededSharedToken&&supersededSharedToken!==result.token)
     void request('logout',{},supersededSharedToken).catch(()=>{});

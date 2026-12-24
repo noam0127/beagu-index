@@ -43,7 +43,7 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
    };
    const loginSharedFallback=async page=>{
     await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationCode').fill('SharedLv1Fixture');await page.locator('#beaguParticipationSubmit').click();
-    await page.waitForFunction(()=>document.getElementById('beaguParticipationMessage').textContent.includes('쿠폰번호로 들어왔어요')&&document.getElementById('beaguLevelState').textContent==='Lv.1 쿠폰번호'&&document.getElementById('beaguLevelState').dataset.authKind==='shared');
+    await page.waitForFunction(()=>document.getElementById('beaguParticipationMessage').textContent.includes('적립코드로 들어왔어요')&&document.getElementById('beaguLevelState').textContent==='Lv.1 적립코드'&&document.getElementById('beaguLevelState').dataset.authKind==='shared');
     await page.locator('[data-beagu-close]').click();
     await page.waitForFunction(()=>document.getElementById('beaguParticipationOverlay').hidden);
    };

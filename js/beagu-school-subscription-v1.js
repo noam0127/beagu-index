@@ -28,7 +28,7 @@
    if(!node.isConnected){sections.delete(node);continue;}
    node.replaceChildren();
    if(status!=='ok'||schools.length===0){
-    node.append(element('p',({idle:'구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 쿠폰번호나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.',loading:'구독 확인 중…',locked:'구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 쿠폰번호나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.',error:'구독 목록을 불러오지 못했습니다.'})[status]||'구독한 학교가 없습니다.'));
+    node.append(element('p',({idle:'구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.',loading:'구독 확인 중…',locked:'구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.',error:'구독 목록을 불러오지 못했습니다.'})[status]||'구독한 학교가 없습니다.'));
     if(status==='error'){const retry=element('button','다시 불러오기');retry.type='button';retry.onclick=()=>void load(true);node.append(retry);}
     else if(status==='ok'){const find=element('a','학교 찾기');find.href='index.html';find.setAttribute('style','display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:700');node.append(find);}
     else if(status==='locked'||status==='idle'){const guide=element('a','레벨 안내 보기');guide.href='levels.html';guide.setAttribute('style','display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:700');node.append(guide);}
@@ -69,11 +69,11 @@
  }
  async function toggle(id){
   if(token!==getToken())reset();
-  if(!/^[A-Z0-9]{7}$/.test(id)||!token)return '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 쿠폰번호나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.';
+  if(!/^[A-Z0-9]{7}$/.test(id)||!token)return '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.';
   const stamp=generation,t=token;
   await load(status==='error');
   if(stamp!==generation||t!==getToken()||busy)return '';
-  if(status==='locked')return '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 쿠폰번호나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.';
+  if(status==='locked')return '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.';
   if(status!=='ok')return '구독 상태를 불러오지 못했습니다. 다시 시도해 주세요.';
   const active=current(id);busy=true;render();
   try{
@@ -84,7 +84,7 @@
     try{localStorage.setItem('beagu-school-subscription-change',String(Date.now()));}catch{}
     return active?'구독을 해제했어요.':'학교를 구독했어요.';
    }
-   if([401,403].includes(result.status)){schools=[];status='locked';emit();return '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 쿠폰번호나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.'}
+   if([401,403].includes(result.status)){schools=[];status='locked';emit();return '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.'}
    if(result.error==='SUBSCRIPTION_LIMIT')return '최대 100개 학교를 구독할 수 있어요.';
   }catch{}
   finally{if(stamp===generation){busy=false;render();}}

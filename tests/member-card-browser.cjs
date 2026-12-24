@@ -50,7 +50,7 @@ module.exports=async function checkMemberCard(browser){
    await page.addScriptTag({content:read('js/beagu-levelup-celebration-v1.js')});
    await page.addScriptTag({content:read('js/beagu-member-card-v1.js')});
 
-   // 1) 로그인 전: 회원증 대신 안내 + 쿠폰번호 등록 UI
+   // 1) 로그인 전: 회원증 대신 안내 + 적립코드 등록 UI
    await page.waitForFunction(()=>!document.getElementById('memberCardGuest').hidden);
    assert.equal(await page.locator('#memberCardGuest').isVisible(),true,'guest guidance visible');
    assert.equal(await page.locator('#couponPanel').isVisible(),true,'coupon registration stays available');
@@ -66,7 +66,7 @@ module.exports=async function checkMemberCard(browser){
    assert.match(await page.locator('#memberCardLevelTag').innerText(),/^Lv\.1$/);
    assert.equal(await page.locator('#memberCardLedgerDetails').getAttribute('open'),null,'ledger collapsed by default');
    await page.locator('#memberCardLedgerDetails summary').click();
-   assert.match(await page.locator('#memberCardLedger').innerText(),/쿠폰번호 등록/);
+   assert.match(await page.locator('#memberCardLedger').innerText(),/적립코드 등록/);
    assert.equal(await page.locator('#memberCardChallengeLink').isVisible(),true,'challenge link visible');
    assert.equal(await page.locator('#memberCardBenefits').isVisible(),true,'level benefits always visible');
    assert.match(await page.locator('#memberHonors').innerText(),/Lv\.1 회원/);

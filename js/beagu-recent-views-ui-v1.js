@@ -123,7 +123,7 @@
     timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit'
   });
   const LOCKED_GUIDE = '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. ' +
-    '쿠폰번호나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.';
+    '적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.';
 
   const node = (tag, cls, text) => {
     const el = doc.createElement(tag);

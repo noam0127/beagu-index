@@ -1,6 +1,6 @@
 /* v2.01.59 · 나의 페이지 › 회원증
  * 회원번호(구 개인참여코드) · 현재 레벨 · 보유 배구공 · 적립 내역 · 초대 링크 · 훈장 · 회원증 PNG 저장.
- * 서버(beagu-level-api verify / points_summary / referral_code, 쿠폰번호는 login)가 권위이며,
+ * 서버(beagu-level-api verify / points_summary / referral_code, 적립코드는 login)가 권위이며,
  * 이 화면은 확인·표시만 한다. 토큰·회원번호는 URL에 싣지 않는다.
  */
 (() => {
@@ -47,7 +47,7 @@
     LEGACY_LV1_GRANT: '기존 Lv.1 회원 소급',
     LEGACY_LV2_UPGRADE: '기존 Lv.1 → Lv.2 일괄 승급',
     ADMIN_ADJUST: '관리자 배구공 조정',
-    COUPON_LV1: '쿠폰번호 등록',
+    COUPON_LV1: '적립코드 등록',
     GAME_BALL: '배구공 찾기 게임 적립',
     STORE_SPEND: '스토어 배구공 사용',
   };
@@ -102,7 +102,7 @@
     const reasons = new Set(ledger.map((item) => item.reason_code || item.reason || ''));
     if (reasons.has('SURVEY_STAGE1')) out.push('📝 2026 조사 1스테이지');
     if (reasons.has('SURVEY_STAGE5')) out.push('🎙️ 현장의 목소리');
-    if (reasons.has('COUPON_LV1')) out.push('🎟️ 쿠폰번호 등록');
+    if (reasons.has('COUPON_LV1')) out.push('🎟️ 적립코드 등록');
     const invites = Number(summary.referrals?.valid_count || 0);
     if (invites > 0) out.push('🤝 유효 초대 ' + invites + '명');
     return out;
@@ -130,7 +130,7 @@
     const economy = ' 레벨업 시 배구공은 소진되지 않으며, 이후 스토어에서 사용해도 레벨은 변하지 않습니다.';
     if (level >= 2) hintEl.textContent = '현재 Lv.2예요. 누적 획득 배구공 ' + fmt(earned) + '개 · 보유 배구공 ' + fmt(balls) + '개. Lv.1 이상은 상한 없이 무제한 누적돼요.' + economy;
     else if (level === 1) hintEl.textContent = '현재 Lv.1이에요. 누적 획득 배구공 ' + fmt(earned) + '개 · 보유 배구공 ' + fmt(balls) + '개 · Lv.2까지 ' + fmt(Math.max(0, 200 - earned)) + '개 남았어요.' + economy;
-    else hintEl.textContent = '현재 Lv.0이에요. 누적 획득 배구공 ' + fmt(earned) + '개 · 보유 배구공 ' + fmt(balls) + '개 · Lv.1까지 ' + fmt(Math.max(0, 100 - earned)) + '개 남았어요. 1스테이지 설문(13문항)이나 쿠폰번호로 배구공 100개를 채우면 Lv.1이 열려요. Lv.0에서는 설문·쿠폰번호 외의 적립은 99개까지예요.' + economy;
+    else hintEl.textContent = '현재 Lv.0이에요. 누적 획득 배구공 ' + fmt(earned) + '개 · 보유 배구공 ' + fmt(balls) + '개 · Lv.1까지 ' + fmt(Math.max(0, 100 - earned)) + '개 남았어요. 1스테이지 설문(13문항)이나 적립코드로 배구공 100개를 채우면 Lv.1이 열려요. Lv.0에서는 설문·적립코드 외의 적립은 99개까지예요.' + economy;
 
     const honors = honorsFor(summary);
     honorsEl.replaceChildren(...honors.map((label) => {
@@ -210,7 +210,7 @@
       }
       const verified = verifiedRes.data || {};
       if (verified.authKind === 'shared') {
-        showGuest('지금은 쿠폰번호로 들어온 세션이에요. 회원증에서 쿠폰번호를 등록하거나 회원번호로 로그인해 주세요.');
+        showGuest('지금은 적립코드로 들어온 세션이에요. 회원증에서 적립코드를 등록하거나 회원번호로 로그인해 주세요.');
         return;
       }
       const summaryRes = await api('points_summary', {}, token);
@@ -340,7 +340,7 @@
     catch (_) { inviteLink.focus(); inviteLink.select(); inviteFeedback.textContent = '링크를 선택했습니다. 직접 복사해 주세요.'; }
   });
 
-  /* ---- 쿠폰번호 등록(구 공통참여코드) ---- */
+  /* ---- 적립코드 등록(구 공통참여코드) ---- */
   function handleCouponResult(result, token) {
     const coupon = result.coupon || {};
     if (token && /^[a-f0-9]{64}$/.test(token)) {
@@ -355,19 +355,19 @@
       window.BeaguLevelUp?.celebrate({ from: Number(coupon.level_before) || 0, to: Number(coupon.level) || 1, total, personalCode, reason: 'coupon' });
     } else if (coupon.coupon_granted === true) {
       window.BeaguLevelUp?.notice({
-        tone: 'levelup', title: '쿠폰번호가 등록됐어요 🎟️',
+        tone: 'levelup', title: '적립코드가 등록됐어요 🎟️',
         message: '배구공 ' + fmt(coupon.awarded_points) + '개를 받았어요. 지금 보유 배구공은 ' + fmt(total) + '개예요.',
         total, personalCode,
       });
     } else if (coupon.outcome === 'already_coupon') {
       window.BeaguLevelUp?.notice({
-        title: '이미 등록한 쿠폰번호예요', message: '쿠폰번호는 회원당 1회만 적립돼요. 지금 보유 배구공은 ' + fmt(total) + '개예요.',
+        title: '이미 등록한 적립코드예요', message: '적립코드는 회원당 1회만 적립돼요. 지금 보유 배구공은 ' + fmt(total) + '개예요.',
         total, personalCode,
       });
     } else {
       window.BeaguLevelUp?.notice({
         title: '이미 Lv.' + (coupon.level || 1) + ' 이상이에요',
-        message: '쿠폰번호는 중복 적립되지 않아요. 지금 보유 배구공은 ' + fmt(total) + '개예요.',
+        message: '적립코드는 중복 적립되지 않아요. 지금 보유 배구공은 ' + fmt(total) + '개예요.',
         total, personalCode,
       });
     }
@@ -377,12 +377,12 @@
     if (state.busy) return;
     const code = (couponInput.value || '').trim();
     if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) {
-      couponStatus.textContent = '쿠폰번호 형식을 확인해 주세요.';
+      couponStatus.textContent = '적립코드 형식을 확인해 주세요.';
       return;
     }
     state.busy = true;
     couponBtn.disabled = true;
-    couponStatus.textContent = '쿠폰번호를 확인하고 있어요…';
+    couponStatus.textContent = '적립코드를 확인하고 있어요…';
     try {
       const token = getToken();
       const headers = { 'Content-Type': 'application/json', 'X-Beagu-Survey-Token': surveyToken() };
@@ -391,12 +391,12 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         couponStatus.textContent = res.status === 401 || res.status === 403
-          ? '쿠폰번호를 확인해 주세요.'
+          ? '적립코드를 확인해 주세요.'
           : res.status === 429 ? '요청이 많습니다. 잠시 후 다시 시도해 주세요.' : '서버에 연결할 수 없습니다. 다시 시도해 주세요.';
         return;
       }
       if (!data.coupon) {
-        couponStatus.textContent = '쿠폰번호가 확인되지 않았어요. 회원번호라면 위의 회원번호 로그인을 이용해 주세요.';
+        couponStatus.textContent = '적립코드가 확인되지 않았어요. 회원번호라면 위의 회원번호 로그인을 이용해 주세요.';
         return;
       }
       couponInput.value = '';

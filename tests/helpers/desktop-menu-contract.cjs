@@ -15,7 +15,7 @@ async function checkSubscriptionMenu(page, section) {
     assert.ok(await button.isVisible());
     assert.equal(await section.locator('p,a').count(), 0);
   } else {
-    assert.equal(await section.locator('p').innerText(), '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 쿠폰번호나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.');
+    assert.equal(await section.locator('p').innerText(), '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.');
     // v2.01.17 quickwins: locked/idle subscription state links to the level guide.
     assert.equal(await section.locator('button').count(), 0);
     const guide = section.locator('a');

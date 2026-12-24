@@ -77,7 +77,7 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 .beagu-mc-invite-row input { flex: 1 1 220px; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid #cfdbee; border-radius: 10px; background: #f8fbff; color: #33475f; font: inherit; font-size: 13px; }
 .beagu-mc-feedback { margin: 8px 0 0; font-size: 12px; color: #1d4ed8; min-height: 18px; }
 
-/* 쿠폰번호 등록 */
+/* 적립코드 등록 */
 .beagu-mc-coupon-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
 .beagu-mc-coupon-row input { flex: 1 1 220px; min-width: 0; min-height: 46px; padding: 8px 12px; border: 1px solid #cfdbee; border-radius: 10px; font: inherit; font-size: 15px; letter-spacing: .02em; }
 .beagu-mc-coupon-note { margin: 10px 0 0; font-size: 12px; color: #5a6b82; line-height: 1.6; word-break: keep-all; }
