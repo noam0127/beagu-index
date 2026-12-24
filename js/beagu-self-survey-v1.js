@@ -36,6 +36,83 @@ const TOKEN_KEY = "beagu_self_survey_token_v1";
 const DEVICE_KEY = "beagu_self_survey_device_v1";
 
 // ---------------------------------------------------------------------
+// 응답 체류시간·변경 횟수 추적기 (무결성 탐지 보조 신호, 서버는 참고용으로만 저장)
+//   - save_answer: timing: { dwell_ms, answer_changed_count, client_reported: true }
+//   - submit_stage: timing: snapshot()
+// ---------------------------------------------------------------------
+export function createSurveyTimingTracker({ now = () => Date.now() } = {}) {
+  let startedAt = null;
+  let stage = null;
+  let stageStartedAt = null;
+  let lastAt = null;
+  const stageMs = {};
+  const stageCount = {};
+  const dwell = {};
+  const changed = {};
+  let answered = 0;
+  const at = (v) => (typeof v === "number" && Number.isFinite(v) ? v : now());
+  return {
+    openStage(s, when) {
+      const t = at(when);
+      if (startedAt == null) startedAt = t;
+      if (stage != null && stageStartedAt != null) {
+        stageMs[stage] = (stageMs[stage] || 0) + Math.max(0, t - stageStartedAt);
+      }
+      stage = Number(s);
+      stageStartedAt = t;
+      lastAt = t;
+    },
+    closeStage(when) {
+      const t = at(when);
+      if (stage != null && stageStartedAt != null) {
+        stageMs[stage] = (stageMs[stage] || 0) + Math.max(0, t - stageStartedAt);
+      }
+      stage = null;
+      stageStartedAt = null;
+      lastAt = t;
+    },
+    mark(key, when) {
+      const t = at(when);
+      if (startedAt == null) {
+        startedAt = t;
+        lastAt = t;
+      }
+      const q = String(key || "");
+      const delta = Math.max(0, t - (lastAt ?? t));
+      dwell[q] = (dwell[q] || 0) + delta;
+      changed[q] = (changed[q] || 0) + 1;
+      answered += 1;
+      if (stage != null) stageCount[stage] = (stageCount[stage] || 0) + 1;
+      lastAt = t;
+      return { dwell_ms: delta, total_dwell_ms: dwell[q], answer_changed_count: changed[q] };
+    },
+    snapshot(when) {
+      const t = at(when);
+      const stageDurationsMs = { ...stageMs };
+      if (stage != null && stageStartedAt != null) {
+        stageDurationsMs[stage] = (stageDurationsMs[stage] || 0) + Math.max(0, t - stageStartedAt);
+      }
+      return {
+        totalDurationMs: startedAt == null ? null : Math.max(0, t - startedAt),
+        totalQuestions: answered,
+        stageDurationsMs,
+        stageQuestionCounts: { ...stageCount },
+        questionDwellMs: { ...dwell },
+        questionChangedCounts: { ...changed },
+        client_reported: true,
+      };
+    },
+  };
+}
+
+const __sit = createSurveyTimingTracker();
+
+function timingForSave(qKey) {
+  const t = __sit.mark(qKey);
+  return { dwell_ms: t.dwell_ms, answer_changed_count: t.answer_changed_count, client_reported: true };
+}
+
+// ---------------------------------------------------------------------
 // 5스테이지 주관식 차등 포인트 (서버 core.mjs / points-system-v1.mjs와 동일 규칙)
 // ---------------------------------------------------------------------
 export const SUBJECTIVE_MAX_CHARS = 2000;
@@ -442,6 +519,21 @@ function mountSelfSurvey() {
       : `이어서 설문하기 (${state.stage}단계 진행 중)`;
   }
 
+  let trackedTimingStage = null;
+  function syncTimingStage() {
+    if (state.step === -1) {
+      if (trackedTimingStage !== null) {
+        __sit.closeStage();
+        trackedTimingStage = null;
+      }
+      return;
+    }
+    if (trackedTimingStage !== state.stage) {
+      __sit.openStage(state.stage);
+      trackedTimingStage = state.stage;
+    }
+  }
+
   function persist() {
     saveDraft({
       stage: state.stage,
@@ -455,6 +547,7 @@ function mountSelfSurvey() {
   }
 
   function render() {
+    syncTimingStage();
     const stageDef = STAGE_DEFS[state.stage] || STAGE_DEFS[1];
     const questions = stageDef.questions;
     const totalSteps = questions.length;
@@ -663,8 +756,9 @@ function mountSelfSurvey() {
       state.answers[qKey] = val;
       state.statusText = "";
       persist();
+      const timing = timingForSave(qKey);
       if (state.sessionId) {
-        callSurveyApi("save_answer", { question_key: qKey, value: val }).catch(() => {});
+        callSurveyApi("save_answer", { question_key: qKey, value: val, timing }).catch(() => {});
       }
       if (rerender) render();
     }
@@ -702,8 +796,9 @@ function mountSelfSurvey() {
       }
     });
     root.querySelector("#bssTextarea")?.addEventListener("blur", (e) => {
+      const timing = timingForSave(qKey);
       if (state.sessionId) {
-        callSurveyApi("save_answer", { question_key: qKey, value: e.target.value }).catch(() => {});
+        callSurveyApi("save_answer", { question_key: qKey, value: e.target.value, timing }).catch(() => {});
       }
     });
 
@@ -746,6 +841,7 @@ function mountSelfSurvey() {
             stage: state.stage,
             school_id: state.school?.school_id,
             answers: stageAnswers,
+            timing: __sit.snapshot(),
           });
           if (res && res.error) {
             state.statusText = res.error === "STAGE_INCOMPLETE"

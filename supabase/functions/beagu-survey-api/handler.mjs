@@ -5,7 +5,17 @@ import {
   validateStagePayload,
   computeSurveyProgress,
   scoreSubjectiveAnswer,
+  stageOfQuestion,
 } from "./core.mjs";
+import { catalog } from "../_shared/questionnaire-2026.mjs";
+import { INTEGRITY_VERSION } from "../_shared/survey-integrity-v1.mjs";
+import {
+  buildSelfSurveyRecord,
+  peerRecordsFromRpcRows,
+  evaluateSubmission,
+  decideStageGate,
+  compactVerdictForStorage,
+} from "../_shared/survey-integrity-adapter-v1.mjs";
 
 export const SURVEY_ACTIONS = Object.freeze([
   "start",
@@ -16,6 +26,95 @@ export const SURVEY_ACTIONS = Object.freeze([
 ]);
 
 const LAST_STAGE = SURVEY_STAGES.length;
+const INTEGRITY_SURVEY_YEAR = 2026;
+const INTEGRITY_PEER_WINDOW_MS = 30 * 60 * 1000;
+const QUESTION_KEY_RE = /^Q[0-5][0-9](#[0-9]+)?$/;
+
+// 체류시간 스냅샷(timing) → beagu_survey_integrity_signals_v1 저장용 문항별 신호 배열
+export function timingSignalsFrom(timing) {
+  if (!timing || typeof timing !== "object" || Array.isArray(timing)) return [];
+  const dwell = timing.questionDwellMs && typeof timing.questionDwellMs === "object" ? timing.questionDwellMs : {};
+  const changed = timing.questionChangedCounts && typeof timing.questionChangedCounts === "object"
+    ? timing.questionChangedCounts
+    : {};
+  const out = [];
+  for (const [rawKey, rawMs] of Object.entries(dwell)) {
+    const qKey = String(rawKey || "").trim().toUpperCase();
+    if (!QUESTION_KEY_RE.test(qKey)) continue;
+    const ms = Number(rawMs);
+    if (!Number.isFinite(ms)) continue;
+    const stage = stageOfQuestion(qKey);
+    out.push({
+      question_key: qKey,
+      dwell_ms: Math.min(86400000, Math.max(0, Math.round(ms))),
+      answer_changed_count: Math.min(100, Math.max(0, Math.round(Number(changed[rawKey] ?? changed[qKey]) || 0))),
+      client_reported: timing.client_reported !== false,
+      ...(stage != null ? { stage } : {}),
+    });
+  }
+  return out;
+}
+
+// DB(beagu_survey_integrity_record_v1)에 저장할 압축 판정 — 원응답·자유서술 원문은 넣지 않는다.
+export function verdictForStorage(verdict) {
+  const compact = compactVerdictForStorage(verdict);
+  return {
+    engine_version: INTEGRITY_VERSION,
+    integrity_score: compact.integrity_score,
+    risk_level: compact.risk_level,
+    axis_scores: {
+      low_effort: compact.axis_low_effort,
+      manipulation: compact.axis_manipulation,
+      non_teacher: compact.axis_non_teacher,
+    },
+    reasons: compact.reasons,
+    flags: compact.flags,
+  };
+}
+
+// 스테이지 제출 전 무결성 판정(+게이트). 실패해도 제출 자체는 막지 않는다(fail-open).
+async function runIntegrityGate({ admin, tokenHash, state, school, region = "", timing = null }) {
+  const schoolId = school?.school_id ?? state?.school_id ?? null;
+  let peers = [];
+  if (schoolId) {
+    try {
+      const since = new Date(Date.now() - INTEGRITY_PEER_WINDOW_MS).toISOString();
+      const { data, error } = await admin.rpc("beagu_survey_integrity_peers_v1", {
+        p_survey_year: INTEGRITY_SURVEY_YEAR,
+        p_school_id: schoolId,
+        p_since: since,
+        p_limit: 200,
+        p_exclude_token_hash: tokenHash,
+      });
+      const rows = Array.isArray(data) ? data : [];
+      if (!error && rows.length > 0) {
+        peers = peerRecordsFromRpcRows(rows, {
+          catalog,
+          surveyYear: INTEGRITY_SURVEY_YEAR,
+          school: schoolId,
+          schoolType: school?.school_type || "",
+          region: region || "",
+        });
+      }
+    } catch (_) {
+      peers = [];
+    }
+  }
+  const record = buildSelfSurveyRecord({
+    sessionId: state?.session_id || null,
+    surveyYear: INTEGRITY_SURVEY_YEAR,
+    school: schoolId || "",
+    schoolType: school?.school_type || "",
+    region: region || "",
+    answers: state?.answers || {},
+    catalog,
+    timing: timing || null,
+    submittedAt: new Date().toISOString(),
+  });
+  const { verdict } = evaluateSubmission({ record, peers });
+  const gate = decideStageGate(verdict);
+  return { verdict, gate };
+}
 
 export function isSurveyAction(action) {
   return typeof action === "string" && SURVEY_ACTIONS.includes(action);
@@ -153,6 +252,25 @@ export function createSurveyHandler({ admin, hash }) {
       const subjective = SUBJECTIVE_QUESTIONS[qKey]
         ? scoreSubjectiveAnswer(v.value || "", { prompt: SUBJECTIVE_QUESTIONS[qKey].question })
         : null;
+      // 체류시간·변경 횟수 보조 신호 기록(실패해도 답변 저장은 유지)
+      const sigTiming = body?.timing && typeof body.timing === "object" && !Array.isArray(body.timing) ? body.timing : null;
+      if (sigTiming) {
+        const dwellMs = Number(sigTiming.dwell_ms);
+        const changedCount = Number(sigTiming.answer_changed_count);
+        try {
+          await admin.rpc("beagu_survey_integrity_signal_v1", {
+            p_token_hash: tokenHash,
+            p_stage: stageOfQuestion(qKey),
+            p_question_key: qKey,
+            p_dwell_ms: Number.isFinite(dwellMs) ? Math.max(0, Math.round(dwellMs)) : 0,
+            p_changed_count: Number.isFinite(changedCount) ? Math.max(0, Math.round(changedCount)) : 0,
+            p_client_reported: sigTiming.client_reported !== false,
+            p_survey_year: INTEGRITY_SURVEY_YEAR,
+          });
+        } catch (_) {
+          // fail-open: 보조 신호 기록 실패는 응답 흐름을 막지 않는다.
+        }
+      }
       return { status: 200, body: { question_key: qKey, saved: true, subjective } };
     }
 
@@ -210,10 +328,49 @@ export function createSurveyHandler({ admin, hash }) {
         }
       }
 
+      // 스테이지 제출 전 무결성 판정: 누적 응답 + 같은 학교 최근 30분 동료 응답으로 평가한다.
+      const submitTiming = body?.timing && typeof body.timing === "object" && !Array.isArray(body.timing) ? body.timing : null;
+      let integrityVerdict = null;
+      let integrityGate = decideStageGate({ risk_level: "normal" });
+      try {
+        let fullState = { session_id: null, school_id: schoolId, answers: {} };
+        try {
+          const { data: stateData, error: stateError } = await admin.rpc("beagu_survey_state_v1", {
+            p_token_hash: tokenHash,
+            p_survey_year: INTEGRITY_SURVEY_YEAR,
+          });
+          if (!stateError && stateData && stateData.ok !== false && !stateData.error) {
+            fullState = readState(stateData);
+          }
+        } catch (_) {
+          // 상태 조회 실패 시 이번 스테이지 응답만으로 평가한다.
+        }
+        const mergedAnswers = { ...(fullState.answers || {}) };
+        for (const qKey of stageSpec.questions) {
+          if (Object.prototype.hasOwnProperty.call(check.answers, qKey)) mergedAnswers[qKey] = check.answers[qKey];
+        }
+        const result = await runIntegrityGate({
+          admin,
+          tokenHash,
+          state: {
+            session_id: fullState.session_id,
+            school_id: fullState.school_id || schoolId,
+            answers: mergedAnswers,
+          },
+          school: { school_id: fullState.school_id || schoolId },
+          timing: submitTiming,
+        });
+        integrityVerdict = result.verdict;
+        integrityGate = result.gate;
+      } catch (_) {
+        // fail-open: 무결성 판정 실패 시 기본 적립 경로로 진행한다.
+      }
+
       const { data, error } = await admin.rpc("beagu_survey_submit_stage_v1", {
         p_token_hash: tokenHash,
         p_stage: stageNum,
-        p_survey_year: 2026,
+        p_survey_year: INTEGRITY_SURVEY_YEAR,
+        p_integrity_gate: integrityGate.action,
       });
       if (error) return { status: 503, body: { error: "SURVEY_SUBMIT_UNAVAILABLE" } };
       if (data?.error) {
@@ -223,6 +380,22 @@ export function createSurveyHandler({ admin, hash }) {
             ? 409
             : 400;
         return { status, body: { error: data.error, missing: data.missing || [] } };
+      }
+
+      // 판정·신호 저장(제출 응답이 완료된 뒤에도 항상 기록). 실패해도 성공 응답은 유지한다.
+      if (integrityVerdict) {
+        try {
+          await admin.rpc("beagu_survey_integrity_record_v1", {
+            p_token_hash: tokenHash,
+            p_stage: stageNum,
+            p_verdict: verdictForStorage(integrityVerdict),
+            p_gate_action: integrityGate.action,
+            p_signals: timingSignalsFrom(submitTiming),
+            p_survey_year: INTEGRITY_SURVEY_YEAR,
+          });
+        } catch (_) {
+          // fail-open
+        }
       }
 
       const state = readState(data);
@@ -240,6 +413,12 @@ export function createSurveyHandler({ admin, hash }) {
           award_outcome: data?.award_outcome ?? null,
           already_completed: data?.already_completed === true,
           subjective: check.subjective ?? null,
+          // 내부 코드·사유는 클라이언트에 노출하지 않는다.
+          integrity: {
+            status: integrityGate.integrity_status,
+            risk_level: integrityVerdict ? integrityVerdict.risk_level : "normal",
+            score: integrityVerdict ? integrityVerdict.integrity_score : 0,
+          },
         },
       };
     }
