@@ -1483,6 +1483,17 @@ export const SERVICE_FAQ = Object.freeze([
     answer: "플레이 → 선생님배구 1.0에서 학교를 고르면 컴퓨터와 대결, 사람과 대결(전국 선생님 랜덤 매칭) 중에 고를 수 있어요. 25점을 먼저 내면 이기고 승자는 포인트를 2배로 받아요. 게임 결과는 학교 조사 결과와 따로 쌓여요.",
   }),
   Object.freeze({
+    id: "member-number-lost",
+    title: "설문에 참여했는데 회원번호(참여코드)가 기억이 안 나요",
+    url: "member-card.html",
+    urlLabel: "회원증·회원번호 안내",
+    keywords: ["회원번호잊", "회원번호기억", "회원번호분실", "회원번호찾", "회원번호가기억", "참여코드잊", "참여코드기억", "참여코드분실", "참여코드가기억", "개인참여코드잊", "개인참여코드기억", "코드가기억", "코드기억이안", "코드잊", "코드분실"],
+    // 적립코드(예전 공용참여코드)·응답자 개인정보 문의는 각자의 안내로 보낸다.
+    exclude: /적립코드|공통참여코드|응답자|선생님\s*이름/,
+    pattern: /(?:회원번호|참여코드|개인참여코드).{0,12}(?:잊|기억이?안|기억나지|생각이?안|분실|못찾)|코드[가를은는이가]?.{0,6}(?:기억이?안|잊|분실|생각이?안)/u,
+    answer: "설문까지 마치셨는데 회원번호가 생각이 안 나시는군요. 답답하실 텐데요.\n\n배구지수는 가입 없이 회원번호 하나로 인증하고 이메일·전화번호 같은 본인 확인 정보를 따로 받지 않아서, 잊어버린 회원번호를 다시 찾아드리는 기능은 아직 없어요.\n\n지금 보시는 브라우저에 로그인이 남아 있으면 나의 페이지 › 회원증에서 내 회원번호를 다시 볼 수 있고, 그 화면에서 회원증을 PNG로 저장해 둘 수 있어요. 로그인까지 풀렸다면 회원증 화면의 「회원 만들기」로 새 Lv.0 회원번호를 만들 수 있는데, 새 번호는 처음부터 시작이라 이전 번호에 쌓인 배구공과 레벨은 이어지지 않아요. 회원번호는 받은 자리에서 따로 적어 두시는 게 안전해요.",
+  }),
+  Object.freeze({
     id: "survey-join",
     title: "2026 교직문화 조사(설문)는 어떻게 참여하나요?",
     url: "survey.html",
@@ -1821,6 +1832,7 @@ export const SERVICE_FAQ_EXTRAS = Object.freeze({
   "certificate-shot": Object.freeze({ links: Object.freeze([["명예의 전당", "honor-hall.html"], ["훈장·명예의 전당 안내", "guide-honor.html"]]), followUps: Object.freeze([["훈장은 어떻게 받아?", "훈장은 어떻게 받나요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"]]) }),
   "school-mbti": Object.freeze({ links: Object.freeze([["학교 MBTI 16유형", "school-mbti.html"], ["자료 공개·열람 기준", "release-policy.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["배구지수가 높으면 좋은 학교인가요?", "배구지수가 높으면 좋은 학교인가요?"]]) }),
   "teacher-volleyball": Object.freeze({ links: Object.freeze([["플레이(게임) 안내", "guide-game.html"], ["역대 게임 기록", "arcade-history.html?rank=total"]]), followUps: Object.freeze([["게임포인트가 배구지수에 영향을 주나요?", "게임포인트가 배구지수에 영향을 주나요?"], ["훈장은 어떻게 받아?", "훈장은 어떻게 받나요?"]]) }),
+  "member-number-lost": Object.freeze({ links: Object.freeze([["회원증·회원번호 확인", "member-card.html"], ["2026 조사 참여하기", "survey.html"], ["레벨 안내", "guide-levels.html"]]), followUps: Object.freeze([["회원증과 회원번호·적립코드는 뭐예요?", "회원증과 회원번호는 무엇인가요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["설문 응답을 고치고 싶어요", "설문 응답을 고치고 싶어요"]]) }),
   "survey-join": Object.freeze({ links: Object.freeze([["2026 조사 참여하기", "survey.html"], ["내 배구공·회원증 확인", "member-card.html"], ["자료 공개·열람 기준", "release-policy.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["적립코드는 어떻게 쓰나요?", "적립코드는 어떻게 쓰나요?"], ["배구지수가 뭐예요?", "배구지수가 뭐예요?"]]) }),
   "store-and-designs": Object.freeze({ links: Object.freeze([["스토어 열기", "store.html"], ["내 배구공·회원증 확인", "member-card.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["토스 미니게임은 뭐예요?", "볼리 기다리면서 하는 배구공 토스 게임은 뭐예요?"]]) }),
   "toss-minigame": Object.freeze({ links: Object.freeze([["볼리에게 물어보기", "school-qa.html"], ["스토어 열기", "store.html"]]), followUps: Object.freeze([["스토어와 회원증 디자인은 어떻게 이용하나요?", "스토어와 회원증 디자인은 어떻게 이용하나요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"]]) }),
