@@ -2,6 +2,7 @@
 // 실제 조사 데이터·운영 DB·네트워크를 사용하지 않는다.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import {
   aggregateSchools,
@@ -999,4 +1000,166 @@ test("승진가산점 FAQ: 단순 연구학교 지정과 승진가산점 인정�
   assert.match(status, /추정하지 않고/);
   // 개별 학교 질문은 가로채지 않는다.
   assert.notEqual(matchServiceFaq("부산 명덕초 승진가산점 있어?")?.item?.id, "promotion-points-basics");
+});
+
+// ---------------------------------------------------------------------------
+// 2026-12-24 (#28633) 볼리 상담 첫 두 문장 — 전문 상담 기법
+//   제1문장 = 내용 재진술·명료화(Paraphrasing & Clarification)
+//   제2문장 = 감정 반영·타당화(Reflecting Feelings & Validation)
+// ---------------------------------------------------------------------------
+const edgeIndexSource = readFileSync(
+  new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url),
+  "utf8",
+);
+
+// index.ts의 순수 JS 리터럴(객체·배열)을 그대로 평가해 검증한다(문자열·정규식 건너뛰기).
+function extractBollyLiteral(name) {
+  const at = edgeIndexSource.indexOf(`const ${name}`);
+  assert.ok(at >= 0, `${name} 정의`);
+  const eq = edgeIndexSource.indexOf("=", at);
+  const brace = edgeIndexSource.indexOf("{", eq);
+  const bracket = edgeIndexSource.indexOf("[", eq);
+  const candidates = [brace, bracket].filter((n) => n >= 0);
+  const start = Math.min(...candidates);
+  let depth = 0, inStr = null, inRe = false, inClass = false, i = start;
+  for (; i < edgeIndexSource.length; i++) {
+    const ch = edgeIndexSource[i];
+    if (inStr) {
+      if (ch === "\\") { i++; continue; }
+      if (ch === inStr) inStr = null;
+      continue;
+    }
+    if (inRe) {
+      if (ch === "\\") { i++; continue; }
+      if (ch === "[") inClass = true;
+      else if (ch === "]") inClass = false;
+      else if (ch === "/" && !inClass) inRe = false;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") { inStr = ch; continue; }
+    if (ch === "/") {
+      const prev = edgeIndexSource.slice(0, i).trimEnd().slice(-1);
+      if ("(,[=:.!&|?{;".includes(prev)) inRe = true;
+      continue;
+    }
+    if (ch === "{" || ch === "[") depth++;
+    else if (ch === "}" || ch === "]") {
+      depth--;
+      if (depth === 0) { i++; break; }
+    }
+  }
+  return new Function(`return (${edgeIndexSource.slice(start, i)});`)();
+}
+
+const COUNSEL_CLICHE_RE = /힘내세요|충분히 이해합니다|다들 그래요|괜찮아질 거예요/;
+const COUNSEL_REFLECTION_CUE_RE = /(?:군요|나 봐요|겠어요|거네요|만해요|겠지요)/;
+const COUNSEL_FEELING_RE = /(?:답답|억울|지치|지침|막막|불안|서운|속상|조급|무[거겁]|버겁|외로|눈치|소진|눈물|걱정|피곤|힘들|서럽|그럴 만|당연|무게|쓸쓸|위로|한계|엄격|어색|긴장)/;
+
+test("상담 첫 두 문장 지침: buildAssistantPrompt가 재진술·명료화 → 감정 반영·타당화를 지시하고 통계·FAQ에는 끼워 넣지 않게 한다", () => {
+  const ruleAt = edgeIndexSource.indexOf("const BOLLY_COUNSEL_FIRST_TWO_RULE");
+  assert.ok(ruleAt > 0, "BOLLY_COUNSEL_FIRST_TWO_RULE 정의");
+  const rule = edgeIndexSource.slice(ruleAt, edgeIndexSource.indexOf(".join(\"\\n\");", ruleAt));
+  assert.match(rule, /제1문장 — 내용 재진술·명료화\(Paraphrasing & Clarification\)/);
+  assert.match(rule, /제2문장 — 감정 반영·타당화\(Reflecting Feelings & Validation\)/);
+  assert.match(rule, /앵무새처럼 그대로 복사하지 말고/);
+  assert.match(rule, /미처 다 말하지 못한 정서적 무게까지/);
+  assert.match(rule, /상투적 위로·공감은 첫 두 문장에 쓰지 마라/);
+  assert.match(rule, /힘내세요/);
+  assert.match(rule, /충분히 이해합니다/);
+  assert.match(rule, /단순 통계·수치·사실 조회나 서비스 FAQ 안내에는 억지로 끼워 넣지 마라/);
+
+  const promptAt = edgeIndexSource.indexOf("function buildAssistantPrompt(");
+  const prompt = edgeIndexSource.slice(promptAt, edgeIndexSource.indexOf("// AI가 줄바꿈 없이 긴 한 덩어리로", promptAt));
+  assert.match(prompt, /const counselRuleActive = context\.supportKind === "lesson" \|\| context\.supportKind === "career"/);
+  assert.match(prompt, /\.\.\.\(counselRuleActive \? \[BOLLY_COUNSEL_FIRST_TWO_RULE\] : \[\]\)/);
+  assert.match(prompt, /상담·고충·감정 토로 질문이면 답의 첫 두 문장을 「제1문장 내용 재진술·명료화 → 제2문장 감정 반영·타당화」로 열어라/);
+  // 수업 상담 심화 지침도 첫 두 문장 뒤에 붙는다.
+  assert.match(prompt, /첫 두 문장\(내용 재진술 → 감정 반영·타당화\) 뒤에/);
+  assert.match(edgeIndexSource, /const COUNSEL_QUESTION_RE =/);
+});
+
+test("상담 폴백 7종(lesson·admin·transfer·parent·welfare·colleague·general): AI 장애 시에도 첫 두 문장은 재진술 → 감정 반영·타당화", () => {
+  const fallback = extractBollyLiteral("TEACHER_SUPPORT_FALLBACK");
+  assert.deepEqual(
+    Object.keys(fallback).sort(),
+    ["admin", "colleague", "general", "lesson", "parent", "transfer", "welfare"],
+  );
+  for (const [topic, text] of Object.entries(fallback)) {
+    const sentences = text.split(/(?<=[.!?])\s+/u).filter(Boolean);
+    assert.ok(sentences.length >= 3, `${topic} 문장 수`);
+    assert.match(sentences[0], COUNSEL_REFLECTION_CUE_RE, `${topic} 제1문장 재진술`);
+    assert.match(sentences[1], COUNSEL_FEELING_RE, `${topic} 제2문장 감정 반영`);
+    assert.match(sentences[1], /(?:겠어요|겠지요|만해요|거예요|당연)/, `${topic} 제2문장 타당화`);
+    assert.doesNotMatch(sentences.slice(0, 2).join(" "), COUNSEL_CLICHE_RE, `${topic} 상투어 금지`);
+  }
+  // 예전 career 폴백(첫 문장이 상투구)은 제거됐다.
+  assert.ok(!JSON.stringify(fallback).includes("그 고민 혼자 안고 계셨군요"));
+
+  // 주제 분류표와 폴백 연결
+  const patterns = extractBollyLiteral("TEACHER_SUPPORT_TOPIC_PATTERNS");
+  const route = (q) => patterns.find(([, re]) => re.test(q))?.[0] ?? null;
+  assert.equal(route("학부모 민원 때문에 힘들어요"), "parent");
+  assert.equal(route("공문과 서류가 너무 많아요"), "admin");
+  assert.equal(route("병가 쓰고 싶은데 눈치 보여요"), "welfare");
+  assert.equal(route("전보 고민이에요"), "transfer");
+  assert.equal(route("동료 선생님과 갈등이 있어요"), "colleague");
+  assert.equal(route("수업 설계가 막혀요"), "lesson");
+  assert.equal(route("그냥 다 힘들어요"), null); // 신호 없음 → supportKind에 따라 general/lesson
+  assert.match(edgeIndexSource, /return kind === "lesson" \? "lesson" : "general";/);
+  assert.match(edgeIndexSource, /text = TEACHER_SUPPORT_FALLBACK\[teacherSupportTopic\(question, supportKind\)\];/);
+});
+
+test("상담성 일상 응대(core): 고충·감정 토로 답변도 첫 두 문장이 재진술 → 감정 반영·타당화이고 상투어가 없다", () => {
+  const samples = [
+    ["frustrated", "억울해"],
+    ["anxious", "불안해"],
+    ["tired", "오늘 좀 피곤해"],
+    ["paperwork", "공문 폭탄이야"],
+    ["class_day", "수업 망했어"],
+    ["lonely", "외로워"],
+    ["sick", "몸살이 났어"],
+    ["sleep", "잠이 안 와"],
+    ["quit_thought", "사직하고 싶어"],
+    ["comfort", "위로해줘"],
+    ["affirmation", "나 괜찮은 선생님인가 봐줘"],
+    ["weekday_feel", "월요일 싫어"],
+  ];
+  const seen = new Set();
+  for (const [id, q] of samples) {
+    for (let d = 0; d < 30; d++) {
+      const r = matchSmallTalk(q, { now: new Date(Date.UTC(2026, 11, 1 + d, 3)) });
+      assert.equal(r.ok, true, q);
+      assert.equal(r.id, id, q);
+      const para = r.answer.split("\n\n")[0];
+      const key = `${id}|${para}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const sentences = para.split(/(?<=[.!?])\s+/u).filter(Boolean);
+      assert.ok(sentences.length >= 2, `${id} 두 문장 이상`);
+      assert.match(sentences[0], COUNSEL_REFLECTION_CUE_RE, `${id} 제1문장 재진술`);
+      assert.match(sentences[1], COUNSEL_FEELING_RE, `${id} 제2문장 감정 반영`);
+      assert.doesNotMatch(sentences.slice(0, 2).join(" "), COUNSEL_CLICHE_RE, `${id} 상투어 금지`);
+    }
+  }
+  assert.ok(seen.size >= samples.length, "여러 변형 확인");
+  // 통계·사실 질문은 상담 응대로 가로채지 않는다(억지 적용 금지)
+  assert.equal(matchSmallTalk("2025년 부산 조퇴 비율 알려줘").ok, false);
+  // 전보·승진·휴직·이직·사직 고민은 Edge 상담 경로로 넘어간다(같은 첫 두 문장 규칙 적용)
+  for (const q of ["전보 고민이에요", "승진 고민이에요", "휴직 고민 중이야", "이직 고민하고 있어", "그만두고 싶어요"]) {
+    assert.equal(matchSmallTalk(q).ok, false, q);
+  }
+});
+
+test("위기 신호 응대: 첫 두 문장에 감정 반영·타당화를 두고 전문 상담 번호를 유지한다", () => {
+  const crisis = matchSmallTalk("죽고 싶어요");
+  assert.equal(crisis.ok, true);
+  assert.equal(crisis.id, "crisis");
+  assert.match(crisis.answer, /한계에 닿아 계시는군요/);
+  assert.match(crisis.answer, /혼자 견디지 않으셔도 돼요/);
+  assert.match(crisis.answer, /109/);
+  assert.match(crisis.answer, /1577-0199/);
+  assert.match(crisis.answer, /119/);
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /한계까지 닿아 계시는군요/);
+  assert.match(src, /자살예방 상담전화 109\(24시간, 비밀 보장\)/);
 });
