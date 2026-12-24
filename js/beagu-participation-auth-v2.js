@@ -532,7 +532,11 @@
   if(!file||file.size<24||file.size>8*1024*1024)invalid();
   const header=new DataView(await file.slice(0,24).arrayBuffer());
   const height=header.getUint32(20);
-  const lines=[1,2].find(n=>height>=560+76*n&&(height-560-76*n)%84===0);
+  // v2.01.59: challenge.html 카드(280+38n+42k)와 member-card.html 카드(300+40n+42k+34)를 모두 읽는다.
+  // 두 배치는 코드 줄 위치·글자 크기만 다르고 2× 흰 글자 규칙은 같다.
+  const legacyLines=[1,2].find(n=>height>=560+76*n&&(height-560-76*n)%84===0);
+  const lines=legacyLines||[1,2].find(n=>height>=668+80*n&&(height-668-80*n)%84===0);
+  const glyphPx=legacyLines?28:30;
   if(header.getUint32(0)!==0x89504e47||header.getUint32(4)!==0x0d0a1a0a||
      header.getUint32(8)!==13||header.getUint32(12)!==0x49484452||
      header.getUint32(16)!==1200||height>2400||!lines)invalid();
@@ -556,7 +560,7 @@
   const pixels=ink();
   const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
   canvas.width=64*alphabet.length;canvas.height=68;
-  ctx.scale(2,2);ctx.font='700 28px monospace';ctx.fillStyle='#fff';
+  ctx.scale(2,2);ctx.font='700 '+glyphPx+'px monospace';ctx.fillStyle='#fff';
   const step=ctx.measureText('A').width*2;
   if(step<26||step>42)invalid();
   for(let i=0;i<alphabet.length;i++)ctx.fillText(alphabet[i],i*32,28);
