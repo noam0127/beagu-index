@@ -13,13 +13,13 @@ for(const [path,form,input,toggle,submit,badge] of pages){
   assert.ok(html.includes('href="styles/beagu-auth-unified-v1.css?v=20261119-auth1"'),path+' shared stylesheet');
   for(const className of ['beagu-auth-card','beagu-auth-heading','beagu-auth-badge','beagu-auth-form','beagu-auth-help'])
     assert.ok(html.includes(className),path+' missing '+className);
-  assert.match(html,/참여코드 입력/,path+' title');
-  assert.match(html,/>참여코드<\/label>/,path+' label');
-  assert.ok(html.includes('placeholder="발급받은 참여코드를 입력하세요"'),path+' placeholder');
-  assert.match(html,/>참여코드 입력<\/button>/,path+' submit label');
-  assert.ok(html.includes('aria-label="참여코드 표시"'),path+' visibility control');
-  assert.ok(html.includes('참여코드는 <a'),path+' help start');
-  assert.ok(html.includes('>2026 조사 참여</a> 시 발급됩니다.'),path+' help copy');
+  assert.match(html,/회원번호 입력/,path+' title');
+  assert.match(html,/>회원번호<\/label>/,path+' label');
+  assert.ok(html.includes('placeholder="발급받은 회원번호를 입력하세요"'),path+' placeholder');
+  assert.match(html,/>회원번호 입력<\/button>/,path+' submit label');
+  assert.ok(html.includes('aria-label="회원번호 표시"'),path+' visibility control');
+  assert.ok(html.includes('회원번호는 <a'),path+' help start');
+  assert.ok(html.includes('>2026 조사 참여</a> 또는 쿠폰번호 등록 시 발급됩니다.'),path+' help copy');
   assert.ok(html.includes('href="'+link+'"'),path+' official survey link');
   for(const id of [form,input,toggle,submit,...(badge?[badge]:[])])
     assert.ok(html.includes('id="'+id+'"'),path+' missing preserved control '+id);

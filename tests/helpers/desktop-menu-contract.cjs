@@ -1,8 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 
-const routes = ['index.html', 'home.html', 'recent-schools.html', 'challenge.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'culture-reports.html', 'guide.html'];
-const labels = ['볼리','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
+const routes = ['index.html', 'home.html', 'recent-schools.html', 'challenge.html', 'member-card.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'culture-reports.html', 'guide.html'];
+const labels = ['볼리','둘러보기','나의 기록','챌린지','회원증','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
 
 // Non-card pages must defer private reads until the signed-in visitor requests the list.
 async function checkSubscriptionMenu(page, section) {
@@ -15,7 +15,7 @@ async function checkSubscriptionMenu(page, section) {
     assert.ok(await button.isVisible());
     assert.equal(await section.locator('p,a').count(), 0);
   } else {
-    assert.equal(await section.locator('p').innerText(), '구독은 Lv.1 이상 개인참여코드로 로그인한 회원만 이용할 수 있어요. 공통참여코드나 Lv.0 코드로는 구독할 수 없으니, 개인참여코드로 다시 로그인해 주세요.');
+    assert.equal(await section.locator('p').innerText(), '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 쿠폰번호나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.');
     // v2.01.17 quickwins: locked/idle subscription state links to the level guide.
     assert.equal(await section.locator('button').count(), 0);
     const guide = section.locator('a');

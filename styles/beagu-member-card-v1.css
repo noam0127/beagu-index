@@ -97,3 +97,33 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
   .beagu-mc-card { padding: 18px 15px 16px; }
   .beagu-mc-panel { padding: 16px 13px; }
 }
+
+/* v2.01.59 — 회원증 페이지 구성: 비회원 생성 상자 · 현재 위치/레벨업 방법 · 접힘 내역 · 레벨별 혜택 */
+.beagu-mc-guest-title { margin: 0 0 6px; font-size: 19px; letter-spacing: -.03em; color: #163960; }
+.beagu-mc-guest-steps { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 8px; text-align: left; }
+.beagu-mc-guest-steps li { font-size: 14px; line-height: 1.65; color: #33475f; word-break: keep-all; }
+.beagu-mc-guest-steps .beagu-mc-btn { margin-top: 6px; min-height: 42px; font-size: 14px; }
+.beagu-mc-guest-foot { margin: 0; font-size: 12px; color: #52647d; }
+.beagu-mc-guest-foot a { color: #1d4ed8; font-weight: 700; }
+.beagu-mc-howto { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 6px; }
+.beagu-mc-howto li { font-size: 13px; line-height: 1.65; color: #33475f; word-break: keep-all; }
+.beagu-mc-howto li strong { color: #17325c; }
+.beagu-mc-ledger-details > summary {
+  cursor: pointer; list-style: none; font-size: 16px; font-weight: 800; letter-spacing: -.02em; color: #17325c;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px;
+}
+.beagu-mc-ledger-details > summary::-webkit-details-marker { display: none; }
+.beagu-mc-ledger-details > summary::after { content: "펼치기 ▾"; flex: none; font-size: 12px; font-weight: 700; color: #1d4ed8; background: #eaf1ff; border-radius: 999px; padding: 4px 10px; }
+.beagu-mc-ledger-details[open] > summary::after { content: "접기 ▴"; }
+.beagu-mc-ledger-details[open] > summary { margin-bottom: 10px; }
+.beagu-mc-benefits-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.beagu-mc-benefit { border: 1px solid #d6e2f5; border-radius: 14px; background: #f8fbff; padding: 12px 12px 10px; }
+.beagu-mc-benefit h3 { margin: 0 0 6px; font-size: 14px; letter-spacing: -.02em; color: #17325c; }
+.beagu-mc-benefit p { margin: 0; font-size: 12px; line-height: 1.6; color: #42566f; word-break: keep-all; }
+.beagu-mc-benefit[data-tier="1"] { background: #f2f8ff; border-color: #bcd4f6; }
+.beagu-mc-benefit[data-tier="2"] { background: #fffdf4; border-color: #e7d19a; }
+.beagu-mc-howto-foot { margin: 10px 0 0; font-size: 13px; font-weight: 700; }
+.beagu-mc-howto-foot a { color: #1d4ed8; }
+@media (max-width: 640px) {
+  .beagu-mc-benefits-grid { grid-template-columns: 1fr; }
+}

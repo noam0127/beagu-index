@@ -83,7 +83,7 @@ async function view(page,path){
 async function open(page){
  await page.locator('#beaguLevelState').click({timeout:8000});
  await page.locator('#beaguParticipationOverlay').waitFor({state:'visible'});
- assert.match(await page.locator('#beaguParticipationTitle').innerText(),/^참여코드(?: 입력| 인증 정보)?$/);
+ assert.match(await page.locator('#beaguParticipationTitle').innerText(),/^회원번호(?: 입력| 인증 정보)?$/);
  const fit=await page.locator('.beagu-participation-dialog').boundingBox();
  const size=page.viewportSize();
  assert(fit&&fit.x>=-1&&fit.x+fit.width<=size.width+1,'Modal must fit mobile width');
@@ -92,7 +92,7 @@ async function open(page){
 async function headerState(page,level){
  assert.equal(await page.locator('.beagu-header-code').count(),0,'No duplicate header code form');
  // Observe both properties in the same DOM snapshot, not across an async recheck.
- await page.waitForFunction(n=>{const badge=document.getElementById('beaguLevelState');return badge?.dataset.level===String(n)&&badge.innerText===(n===0?'비회원':'Lv.'+n)||badge.innerText==='Lv.'+n+' 공통코드'||badge.innerText==='Lv.'+n+' 개인코드';},level);
+ await page.waitForFunction(n=>{const badge=document.getElementById('beaguLevelState');return badge?.dataset.level===String(n)&&badge.innerText===(n===0?'비회원':'Lv.'+n)||badge.innerText==='Lv.'+n+' 쿠폰번호'||badge.innerText==='Lv.'+n+' 회원번호';},level);
  const badge=await page.locator('#beaguLevelState').boundingBox(),size=page.viewportSize();
  assert(badge&&badge.x>=0&&badge.x+badge.width<=size.width+1,'Level badge fits viewport');
 }
@@ -268,7 +268,7 @@ async function referralRecovery(page){
    if(minimal){await view(page,'home.html');await headerState(page,0);}else{const rankNotice=page.locator('#beagu2026Ranking .beagu-survey-fold');await rankNotice.waitFor({state:'attached'});assert.equal(await rankNotice.getAttribute('open'),null);}
    await ensureOpen(page);await page.locator('#beaguParticipationCode').fill('INVALIDCODE12');
    await page.locator('#beaguParticipationSubmit').click();
-   await page.waitForFunction(()=>document.querySelector('#beaguParticipationMessage')?.textContent.includes('참여코드를 확인해'));
+   await page.waitForFunction(()=>document.querySelector('#beaguParticipationMessage')?.textContent.includes('회원번호를 확인해'));
    await headerState(page,0);
    await login(page,LV1,1);
    for(const route of ['search-lv1.html','statistics.html','games.html','challenge.html']){

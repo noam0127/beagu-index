@@ -48,6 +48,8 @@
     LEGACY_LV2_UPGRADE: '기존 Lv.1 → Lv.2 일괄 승급',
     ADMIN_ADJUST: '관리자 배구공 조정',
     COUPON_LV1: '쿠폰번호 등록',
+    GAME_BALL: '배구공 찾기 게임 적립',
+    STORE_SPEND: '스토어 배구공 사용',
   };
 
   const state = { token: '', verified: null, summary: null, referralCode: '', busy: false, generation: 0, level: 0, shareOpen: false };
@@ -112,6 +114,7 @@
     showApp();
     const level = Number(summary.effective_level ?? summary.level ?? verified?.level ?? 0);
     const balls = Number(summary.total_points ?? 0);
+    const earned = Number.isFinite(Number(summary.earned_points)) ? Number(summary.earned_points) : balls;
     state.level = level;
     const code = typeof summary.personal_code === 'string' && summary.personal_code ? summary.personal_code : '';
     captureEl.dataset.level = String(level >= 2 ? 2 : 1);
@@ -119,14 +122,15 @@
     numberEl.textContent = code || '회원번호 확인 중';
     ballsEl.textContent = fmt(balls) + '개';
 
-    const pct = Math.min(100, Math.round((balls / 200) * 100));
+    const pct = Math.min(100, Math.round((earned / 200) * 100));
     fillEl.style.width = pct + '%';
-    progressEl.setAttribute('aria-valuenow', String(balls));
-    progressEl.setAttribute('aria-valuetext', '배구공 ' + balls + '개 (Lv.2 기준 200개 중 ' + pct + '%)');
+    progressEl.setAttribute('aria-valuenow', String(earned));
+    progressEl.setAttribute('aria-valuetext', '누적 획득 배구공 ' + earned + '개 (Lv.2 기준 200개 중 ' + pct + '%)');
 
-    if (level >= 2) hintEl.textContent = '현재 Lv.2예요. 배구공 ' + fmt(balls) + '개를 모았어요. 공개 가능한 모든 확장 자료와 볼리 AI 상담을 이용할 수 있어요.';
-    else if (level === 1) hintEl.textContent = '현재 Lv.1이에요. 배구공 ' + fmt(balls) + '개 · Lv.2까지 ' + fmt(Math.max(0, 200 - balls)) + '개 남았어요. 2~4스테이지 설문에 참여하거나 동료를 초대하면 좋아요.';
-    else hintEl.textContent = '현재 Lv.0이에요. 배구공 ' + fmt(balls) + '개 · Lv.1까지 ' + fmt(Math.max(0, 100 - balls)) + '개 남았어요. 1스테이지 설문(13문항)을 마치면 배구공 100개로 Lv.1이 열려요.';
+    const economy = ' 레벨업 시 배구공은 소진되지 않으며, 이후 스토어에서 사용해도 레벨은 변하지 않습니다.';
+    if (level >= 2) hintEl.textContent = '현재 Lv.2예요. 누적 획득 배구공 ' + fmt(earned) + '개 · 보유 배구공 ' + fmt(balls) + '개. Lv.1 이상은 상한 없이 무제한 누적돼요.' + economy;
+    else if (level === 1) hintEl.textContent = '현재 Lv.1이에요. 누적 획득 배구공 ' + fmt(earned) + '개 · 보유 배구공 ' + fmt(balls) + '개 · Lv.2까지 ' + fmt(Math.max(0, 200 - earned)) + '개 남았어요.' + economy;
+    else hintEl.textContent = '현재 Lv.0이에요. 누적 획득 배구공 ' + fmt(earned) + '개 · 보유 배구공 ' + fmt(balls) + '개 · Lv.1까지 ' + fmt(Math.max(0, 100 - earned)) + '개 남았어요. 1스테이지 설문(13문항)이나 쿠폰번호로 배구공 100개를 채우면 Lv.1이 열려요. Lv.0에서는 설문·쿠폰번호 외의 적립은 99개까지예요.' + economy;
 
     const honors = honorsFor(summary);
     honorsEl.replaceChildren(...honors.map((label) => {

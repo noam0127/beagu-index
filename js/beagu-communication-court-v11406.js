@@ -112,7 +112,7 @@ function subscriptionSection(){
  if(window.BeaguSchoolSubscription)window.BeaguSchoolSubscription.mount(content);
  else{
   // Pages without school cards load the private list only on explicit request.
-  const hint=elem('p','','구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 쿠폰번호나 Lv.0 회원번호로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.');
+  const hint=elem('p','','구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 쿠폰번호나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.');
   const guide=elem('a','','레벨 안내 보기');guide.href='levels.html';guide.setAttribute('style','display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:700');
   content.append(hint,guide);
   let signedIn=false;

@@ -44,17 +44,21 @@
    <li>기존 <strong>개인참여코드 → 「회원번호」</strong>로 이름만 바뀌었어요. 예전에 발급받은 코드 그대로 로그인·회원증 확인이 됩니다.</li>
    <li>기존 <strong>포인트(pt) → 「배구공」</strong>으로 이름이 바뀌었어요. 기존 Lv.1·Lv.2 회원도 보유 배구공 개수(100개 / 200개)와 열람 권한이 그대로 유지됩니다.</li>
    <li><strong>회원증 메뉴가 독립했어요.</strong> 이제 <strong>나의 페이지 › 챌린지 아래 회원증</strong> 메뉴에서 회원번호와 배구공을 바로 확인하고 저장할 수 있어요.</li>
-   <li>기존 <strong>공통참여코드 → 「쿠폰번호」</strong>로 바뀌어, 등록하면 부족한 만큼 배구공을 채워 Lv.1(배구공 100개)까지 받을 수 있어요. 회원당 1회이며, 이미 Lv.1 이상이면 중복 적립되지 않습니다.</li>
+   <li>기존에 구글 폼 설문에 응하면 받을 수 있었던 <strong>공용참여코드</strong>는 이제 <strong>쿠폰번호</strong>로 바뀌었으며, 기존 공용참여코드를 입력하시면 레벨 1 기준인 <strong>배구공 100개</strong>가 적립됩니다. 부족한 만큼만 채워 최대 100개(Lv.1)이고, 회원당 1회이며 이미 Lv.1 이상이면 중복 적립되지 않습니다.</li>
+   <li><strong>레벨업 시 배구공은 소진되지 않으며, 이후 스토어에서 사용해도 레벨은 변하지 않습니다.</strong> 레벨은 누적 획득 배구공(100개=Lv.1, 200개=Lv.2)으로만 정해지고, 보유 배구공은 사용한 만큼 줄어듭니다. Lv.1 이상은 상한 없이 무제한 누적되고, Lv.0에서는 설문·쿠폰번호 외의 적립은 99개까지예요.</li>
   </ul>
   <p class="beagu-mc-terms-foot">기존 참여코드·회원증·열람 권한은 100% 그대로 유지됩니다. 재발급은 필요 없어요.</p>
  </section>
 
  <section class="beagu-mc-guest" id="memberCardGuest" hidden aria-live="polite">
-  <p id="memberCardGuestText">회원번호로 로그인하면 내 회원증(회원번호·배구공·레벨·적립 내역)을 볼 수 있어요.</p>
-  <div class="beagu-mc-actions">
-   <button type="button" class="beagu-mc-btn" id="memberCardLoginBtn">회원번호로 로그인</button>
-   <a class="beagu-mc-btn secondary" href="survey.html">설문 참여하고 배구공 모으기</a>
-  </div>
+  <h2 class="beagu-mc-guest-title" id="memberCardGuestTitle">회원증 만들기</h2>
+  <p id="memberCardGuestText">회원증을 만들고 배구공을 모아 보세요. 회원번호는 아래 방법 중 하나로 바로 만들어집니다.</p>
+  <ol class="beagu-mc-guest-steps">
+   <li><strong>설문 참여</strong> — 2026 조사 1스테이지(13문항)를 마치면 회원번호가 자동 발급되고 배구공 100개(Lv.1)가 쌓여요. <a class="beagu-mc-btn secondary" href="survey.html">설문 참여하기</a></li>
+   <li><strong>쿠폰번호 등록</strong> — 기존 공용참여코드를 쿠폰번호에 입력하면 회원번호가 자동 발급되고 레벨 1 기준인 배구공 100개가 적립돼요. 아래 「쿠폰번호 등록」에 입력하세요.</li>
+   <li><strong>이미 회원번호가 있나요?</strong> <button type="button" class="beagu-mc-btn" id="memberCardLoginBtn">회원번호로 로그인</button></li>
+  </ol>
+  <p class="beagu-mc-guest-foot">Lv.0 회원증이 필요하면 <a href="challenge.html">챌린지</a>에서 회원번호를 만들 수 있어요.</p>
  </section>
 
  <div id="memberCardApp" hidden>
@@ -81,24 +85,30 @@
   <div class="beagu-mc-primary-actions">
    <button type="button" class="beagu-mc-btn" id="saveMemberCardPNG">회원증 PNG 저장</button>
    <button type="button" class="beagu-mc-btn secondary" id="copyMemberNumber">회원번호 복사</button>
-   <a class="beagu-mc-btn soft" href="challenge.html">챌린지 · 참여 순번 보기 →</a>
   </div>
 
-  <section class="beagu-mc-panel" aria-labelledby="memberCardInfoTitle">
-   <h2 id="memberCardInfoTitle">내 배구공 · 레벨</h2>
+  <section class="beagu-mc-panel" id="memberCardPosition" aria-labelledby="memberCardInfoTitle">
+   <h2 id="memberCardInfoTitle">현재 내 위치 · 레벨업 방법</h2>
    <p class="beagu-mc-hint" id="memberCardHint">배구공을 모으면 레벨이 올라가요. 100개면 Lv.1, 200개면 Lv.2입니다.</p>
-   <div class="beagu-mc-invite-row">
+   <ul class="beagu-mc-howto" id="memberCardLevelHowto">
+    <li><strong>설문</strong> · 1스테이지(13문항) 완료 → 배구공 +100개(Lv.1) · 2~4스테이지(+30/+35/+35개)와 5스테이지 주관식(최대 +120개)로 누적 200개면 Lv.2</li>
+    <li><strong>쿠폰번호</strong> · 기존 공용참여코드를 입력하면 부족분만 채워 최대 배구공 100개(Lv.1) · 회원당 1회 · 이미 Lv.1 이상은 중복 없음</li>
+    <li><strong>초대</strong> · 회원증의 초대 링크로 동료가 참여하면 유효 초대 1명당 배구공 +100개(상한 없음) · 1명이면 Lv.2</li>
+    <li><strong>경제 원칙</strong> · 레벨업 시 배구공은 소진되지 않으며, 이후 스토어에서 사용해도 레벨은 변하지 않습니다. 레벨은 누적 획득 배구공으로 정해지고, Lv.1 이상은 무제한 누적, Lv.0에서는 설문·쿠폰번호 외의 적립은 99개까지예요.</li>
+   </ul>
+   <div class="beagu-mc-primary-actions">
+    <a class="beagu-mc-btn" href="challenge.html" id="memberCardChallengeLink">챌린지 가기 →</a>
+    <a class="beagu-mc-btn soft" href="survey.html">설문 참여하기</a>
     <a class="beagu-mc-btn soft" href="levels.html">레벨 안내 보기</a>
-    <a class="beagu-mc-btn soft" href="survey.html">설문 참여하고 배구공 받기</a>
    </div>
   </section>
 
-  <section class="beagu-mc-panel" aria-labelledby="memberCardLedgerTitle">
-   <h2 id="memberCardLedgerTitle">배구공 적립 내역</h2>
-   <p class="beagu-mc-sub">설문 완료, 쿠폰번호 등록, 유효 초대 등으로 받은 배구공 기록입니다.</p>
+  <details class="beagu-mc-panel beagu-mc-ledger-details" id="memberCardLedgerDetails">
+   <summary>배구공 변동사항 (적립·사용 내역) 보기</summary>
+   <p class="beagu-mc-sub">설문 완료, 쿠폰번호 등록, 유효 초대, 배구공 찾기 게임 적립과 스토어 사용 기록입니다.</p>
    <ul class="beagu-mc-ledger" id="memberCardLedger"></ul>
    <p class="beagu-mc-empty" id="memberCardLedgerEmpty" hidden>아직 적립 내역이 없어요. 설문에 참여하거나 쿠폰번호를 등록해 배구공을 모아 보세요.</p>
-  </section>
+  </details>
 
   <section class="beagu-mc-panel" aria-labelledby="memberCardInviteTitle">
    <h2 id="memberCardInviteTitle">내 초대 링크</h2>
@@ -129,9 +139,29 @@
   </section>
  </div>
 
+ <section class="beagu-mc-panel" id="memberCardBenefits" aria-labelledby="memberCardBenefitsTitle">
+  <h2 id="memberCardBenefitsTitle">레벨별 혜택 한눈에 보기</h2>
+  <p class="beagu-mc-sub">비회원·Lv.0이어도 아래 레벨별 혜택을 미리 볼 수 있어요. 배구공 100개면 Lv.1, 200개면 Lv.2가 열립니다.</p>
+  <div class="beagu-mc-benefits-grid">
+   <article class="beagu-mc-benefit" data-tier="0">
+    <h3>Lv.0 · 둘러보기</h3>
+    <p>회원증(회원번호) 만들기, 학교 검색·공개 기본정보·게임포인트. 설문·쿠폰번호 외의 적립은 99개까지.</p>
+   </article>
+   <article class="beagu-mc-benefit" data-tier="1">
+    <h3>Lv.1 · 깊이 보기</h3>
+    <p>배구공 100개. 2023~2025 공개 조사결과·역대자료·하트 보내기, 학교 구독, 내 대화 저장. 쿠폰번호로도 최대 100개까지.</p>
+   </article>
+   <article class="beagu-mc-benefit" data-tier="2">
+    <h3>Lv.2 · 함께 넓히기</h3>
+    <p>배구공 200개 또는 유효 초대 1명. 확장 학교 상세자료·2026 분야별 지수 8종·볼리 AI 상담을 이용할 수 있어요.</p>
+   </article>
+  </div>
+  <p class="beagu-mc-howto-foot"><a href="levels.html">자세히: 레벨 안내 →</a></p>
+ </section>
+
  <section class="beagu-mc-panel" id="couponPanel" aria-labelledby="couponPanelTitle">
   <h2 id="couponPanelTitle">쿠폰번호 등록</h2>
-  <p class="beagu-mc-sub">기존 공통참여코드가 <strong>쿠폰번호</strong>로 바뀌었어요. 쿠폰번호를 등록하면 부족한 만큼 배구공을 채워 <strong>최대 100개(Lv.1)</strong>까지 받을 수 있어요.</p>
+  <p class="beagu-mc-sub">기존에 구글 폼 설문에 응하면 받을 수 있었던 <strong>공용참여코드</strong>는 이제 <strong>쿠폰번호</strong>로 바뀌었으며, 기존 공용참여코드를 입력하시면 레벨 1 기준인 <strong>배구공 100개</strong>가 적립됩니다. 부족한 만큼만 채워 최대 100개(Lv.1)까지 받을 수 있어요.</p>
   <div class="beagu-mc-coupon-row">
    <input id="couponCodeInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="8" maxlength="64" placeholder="쿠폰번호를 입력하세요" aria-label="쿠폰번호">
    <button type="button" class="beagu-mc-btn" id="couponRedeemBtn">쿠폰번호 등록</button>

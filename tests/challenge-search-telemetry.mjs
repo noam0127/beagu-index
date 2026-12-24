@@ -117,11 +117,12 @@ assert.ok(read('js/challenge.js').includes('[A-HJ-NP-Z2-9]{10}'),
 assert.ok(read('supabase/functions/beagu-challenge-identity/index.ts').includes('[A-HJ-NP-Z2-9]{10}'),
  'Edge function validates new 10-character format');
 
-assert.ok(challenge.indexOf('id="identityCode"') > challenge.indexOf('</section>',challenge.indexOf('id="certificate"')),
- 'Identity code must be outside the image capture root');
+assert.ok(!challenge.includes('id="identityCode"'),
+ 'Private member card moved to member-card.html (outside the certificate capture root)');
+assert.ok(read('member-card.html').includes('id="memberCardNumber"'),'member card page carries the member number');
 assert.match(challenge,/data-html2canvas-ignore="true"/,'Private code should never render in generated certificate');
 assert.ok(challenge.includes('id="challengeReferralTag"') &&
- read('js/challenge-referral-v1.js').includes("'Lv.2 참여코드(비활성)'"),
+ read('js/challenge-referral-v1.js').includes("'Lv.2 회원번호(비활성)'"),
  'Private identity code remains marked for private keeping until earned Lv2');
 assert.ok(challenge.indexOf('id="challengeAccessCode"')<challenge.indexOf('id="challengeProtected"'),'Level 1 entry uses a separate field from the identity code');
 assert.match(read('js/challenge.js'),/BeaguChallengeProgress\.refresh/);
