@@ -47,7 +47,7 @@ async function check(req:Request){
  if(!data||(!Number.isFinite(Date.parse(data.expires_at))||Date.parse(data.expires_at)<=Date.now()))return null;
  let pointLevel=0;
  if(data.member_id){
-   const {data:pLvl,error:pErr}=await admin.rpc('beagu_member_level_v1',{p_member_id:data.member_id});
+   const {data:pLvl,error:pErr}=await admin.rpc('beagu_member_level_v1',{p_member:data.member_id});
    if(!pErr&&Number.isFinite(Number(pLvl)))pointLevel=Number(pLvl);
  }
  // Re-check earned Lv2 authorization on every protected request. Disabling a

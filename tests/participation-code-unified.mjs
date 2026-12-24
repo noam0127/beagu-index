@@ -77,7 +77,7 @@ if(releaseContract.hasFeature('manualEditionLv2',JSON.parse(read('release-candid
  assert.ok(!server.includes("beagu_2026_lv2_released_question_results"),'No fallback to retired automatic publication');
 }else assert.ok(server.includes("beagu_2026_lv2_released_question_results"),
  'Preserve newer immediate reviewed-release feature');
-assert.match(read('levels.html'),/유효 추천 설문 1건/);
+assert.match(read('levels.html'),/유효 초대 1명/);
 assert.doesNotMatch(read('levels.html'),/정식 계정 준비중|Lv\.2\(임시\)|Lv\.2\(진\)/);
 
 function fakeElement(name='div'){
