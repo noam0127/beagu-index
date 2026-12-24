@@ -508,6 +508,34 @@ export function sidoStandardFromName(name) {
 const SCHOOL_NAME_RE = /([가-힣0-9]{1,15}(?:초등학교|초))(?=\s|말이야|이에요|입니다|이라고|이야|예요|인데|라고|이라|이지|이죠|에서|에는|에도|에|의|은|는|이|가|을|를|도|만|로|와|과|랑|하고|야|여|임|,|\.|\?|!|$)/gu;
 const GENERIC_SCHOOL_WORDS = new Set(["초등학교", "초등", "초교", "초"]);
 
+// 띄어쓰기 없이 학교명 앞뒤에 붙은 시·도/시·군·구 토큰("화성하길초", "태장초수원") 분리에 쓰는 지역 사전.
+export const KNOWN_REGION_TOKENS = new Set([
+  "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종",
+  "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주",
+  "수원", "화성", "성남", "용인", "부천", "안산", "안양", "남양주", "평택", "시흥", "파주", "의정부",
+  "김포", "광명", "군포", "오산", "이천", "안성", "구리", "포천", "의왕", "하남", "여주", "양평",
+  "동두천", "과천", "가평", "연천", "고양", "분당", "일산", "수지", "기흥", "동탄",
+  "춘천", "원주", "강릉", "동해", "태백", "속초", "삼척", "홍천", "횡성", "영월", "평창", "정선",
+  "철원", "화천", "양구", "인제", "고성", "양양",
+  "청주", "충주", "제천", "보은", "옥천", "영동", "증평", "진천", "괴산", "음성", "단양",
+  "천안", "공주", "보령", "아산", "서산", "논산", "계룡", "당진", "금산", "부여", "서천", "청양",
+  "홍성", "예산", "태안",
+  "전주", "군산", "익산", "정읍", "남원", "김제", "완주", "진안", "무주", "장수", "임실", "순창",
+  "고창", "부안",
+  "목포", "여수", "순천", "나주", "광양", "담양", "곡성", "구례", "고흥", "보성", "화순", "장흥",
+  "강진", "해남", "영암", "무안", "함평", "영광", "장성", "완도", "진도", "신안",
+  "포항", "경주", "김천", "안동", "구미", "영주", "영천", "상주", "문경", "경산", "의성", "청송",
+  "영양", "영덕", "청도", "고령", "성주", "칠곡", "예천", "봉화", "울진", "울릉",
+  "창원", "진주", "통영", "사천", "김해", "밀양", "거제", "양산", "의령", "함안", "창녕", "남해",
+  "하동", "산청", "함양", "거창", "합천", "마산", "진해",
+  "서귀포",
+  "강남", "서초", "송파", "강동", "강서", "양천", "구로", "영등포", "동작", "관악", "금천", "마포",
+  "서대문", "은평", "종로", "용산", "성동", "광진", "동대문", "중랑", "성북", "강북", "도봉", "노원",
+  "해운대", "수영", "동래", "연제", "금정", "사하", "사상", "영도", "부산진", "기장",
+  "수성", "달서", "달성", "부평", "계양", "연수", "남동", "미추홀", "강화", "옹진", "송도", "청라",
+  "유성", "대덕", "광산", "울주",
+]);
+
 export function extractSchoolQuery(text) {
   const raw = String(text ?? "");
   const found = new Map(); // 줄기(초/초등학교 제거) -> 표기가 더 긴 이름
@@ -535,7 +563,26 @@ export function extractSchoolQuery(text) {
     if (!prev || name.length > prev.length) found.set(stem, name);
   }
   const names = [...found.values()];
-  if (names.length === 0) return { ok: false };
+  if (names.length === 0) {
+    // "태장초수원"처럼 학교명 뒤에 공백 없이 지역명이 붙은 단독 질의 보완
+    const trimmed = raw.trim();
+    const tailMatch = trimmed.match(/^([가-힣0-9]{2,15}(?:초등학교|초))\s*([가-힣]{2,6})$/u);
+    if (tailMatch) {
+      const candidate = tailMatch[1];
+      const stem = candidate.replace(/(?:초등학교|초)$/u, "");
+      const tailRaw = tailMatch[2];
+      const tailNorm = tailRaw.replace(/(?:특별시|광역시|특별자치시|특별자치도|도|시|군|구)$/u, "");
+      if (
+        stem.length >= 2 &&
+        !GENERIC_SCHOOL_WORDS.has(candidate) &&
+        !GENERIC_SCHOOL_WORDS.has(stem) &&
+        KNOWN_REGION_TOKENS.has(tailNorm)
+      ) {
+        return { ok: true, schoolQuery: candidate, regionHint: tailNorm };
+      }
+    }
+    return { ok: false };
+  }
   if (names.length > 1) return { ok: false, reason: "school_ambiguous" };
   return { ok: true, schoolQuery: names[0] };
 }
@@ -629,6 +676,10 @@ export function matchRuleQuery(text, options = {}) {
     // 시군구는 시도가 함께 있을 때만 보수적으로 잡는다("부산 해운대구 송정초").
     let schoolSigungu = null;
     const schoolRegionTokens = [];
+    if (school.regionHint) {
+      schoolRegionTokens.push(school.regionHint);
+      if (!sido) schoolSigungu = school.regionHint;
+    }
     if (sido) {
       schoolRegionTokens.push(...[sido.name, ...(sido.aliases ?? [])]
         .filter((n) => containsRegionName(haystack, n)));
@@ -3585,6 +3636,10 @@ export function matchFullCatalogQuery(text, options = {}) {
   const regionTokens = sido
     ? [sido.name, ...(sido.aliases ?? [])].filter((n) => containsRegionName(hay, n))
     : [];
+  if (school.ok && school.regionHint) {
+    regionTokens.push(school.regionHint);
+    if (!sigungu && !sido) sigungu = school.regionHint;
+  }
   if (sido) {
     const list = sido.sigungu ?? [];
     if (list.length > 0) {

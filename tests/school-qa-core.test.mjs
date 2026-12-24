@@ -1163,3 +1163,16 @@ test("위기 신호 응대: 첫 두 문장에 감정 반영·타당화를 두고
   assert.match(src, /한계까지 닿아 계시는군요/);
   assert.match(src, /자살예방 상담전화 109\(24시간, 비밀 보장\)/);
 });
+
+test("학교명+지역 붙여쓰기(태장초수원·화성하길초)도 school_info로 안정 추출한다", () => {
+  const trailing = matchRuleQuery("태장초수원", { resolveAliases: true });
+  assert.equal(trailing.ok, true);
+  assert.equal(trailing.query.intent, "school_info");
+  assert.equal(trailing.query.schoolQuery, "태장초");
+  assert.equal(trailing.query.sigungu, "수원");
+
+  const leading = matchRuleQuery("화성하길초", { resolveAliases: true });
+  assert.equal(leading.ok, true);
+  assert.equal(leading.query.intent, "school_info");
+  assert.equal(leading.query.schoolQuery, "화성하길초");
+});
