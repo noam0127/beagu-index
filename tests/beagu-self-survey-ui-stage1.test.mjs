@@ -40,7 +40,10 @@ test("survey.html·js가 5스테이지 자체 설문과 Stage 5 주관식 고포
   assert.match(html, /id="beagu-self-survey-app"/);
   assert.match(html, /beagu-self-survey-v1\.css\?v=20261224-stage5-r4/);
   assert.match(html, /beagu-self-survey-v1\.js\?v=20261224-stage5-r4/);
-  assert.match(html, /총 5단계/);
+  assert.match(html, /5스테이지/);
+  assert.match(html, /설문 시작/);
+  assert.match(html, /포인트·단계 안내 보기/);
+  assert.match(html, /기존 구글 폼 \(포인트 미적립\)/);
   assert.match(html, /5단계 「현장의 목소리」 주관식/);
   assert.match(html, /0 \/ \+30 \/ \+70 \/ \+120pt/);
   assert.doesNotMatch(html, /명주초|유천초/);
