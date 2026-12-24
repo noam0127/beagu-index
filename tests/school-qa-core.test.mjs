@@ -942,3 +942,61 @@ test("수업·교실교육과정·학급자치 상담 신호는 core 정적 응�
   assert.equal(matchSmallTalk("2025년 부산 수업시수 비율 알려줘").ok, false);
 });
 
+
+test("환영·마무리 인사: 방문 시각에 따라 첫인사·작별 멘트가 달라지고 마무리 말에 다시 오라는 인사가 담긴다", () => {
+  // 같은 시각이면 같은 인사, 시각이 바뀌면 풀 안에서 다른 인사가 나온다.
+  const at = (sec) => new Date(Date.parse("2026-12-24T03:00:00Z") + sec * 1000);
+  const first = matchSmallTalk("안녕하세요", { now: at(0) });
+  assert.equal(first.ok, true);
+  assert.equal(first.id, "greeting");
+  assert.equal(matchSmallTalk("안녕하세요", { now: at(0) }).answer, first.answer);
+  const greetings = new Set();
+  for (let i = 0; i < 16; i++) greetings.add(matchSmallTalk("안녕하세요", { now: at(i) }).answer);
+  assert.ok(greetings.size >= 4, `greeting variety ${greetings.size}`);
+
+  // 작별·감사·마무리 말에는 "다음에는 더 좋은 모습으로 … 꼭 다시 와" 취지가 들어간다.
+  for (const q of ["잘 가요", "고마워", "그만 물어볼게", "이제 알겠어"]) {
+    for (let i = 0; i < 8; i++) {
+      const r = matchSmallTalk(q, { now: at(i) });
+      assert.equal(r.ok, true, q);
+      assert.match(r.answer, /다음에는 더 좋은 모습으로/, q);
+      assert.match(r.answer, /다시 (?:와|만나)/, q);
+    }
+  }
+  assert.equal(matchSmallTalk("그만 물어볼게", { now: at(0) }).id, "closing");
+  // 물음표가 붙은 질문·통계 질문은 마무리 인사로 가로채지 않는다.
+  assert.equal(matchSmallTalk("알겠어? 그럼 이제 뭐 해야 돼?", { now: at(0) }).ok, false);
+  assert.equal(matchSmallTalk("2025년 부산 조퇴 비율 알려줘", { now: at(0) }).ok, false);
+});
+
+test("승진가산점 FAQ: 단순 연구학교 지정과 승진가산점 인정을 구분하고 확인 중인 자료를 추정하지 않는다", () => {
+  const cases = [
+    ["승진가산점이 있는 학교랑 단순 연구학교는 뭐가 달라요?", "promotion-points-basics"],
+    ["연구학교 종류가 어떻게 달라요?", "research-school-types"],
+    ["국립대 부설 상설 연구학교가 뭐예요?", "research-school-types"],
+    ["교육실습협력학교는 다 승진가산점을 주나요?", "practical-training-bonus"],
+    ["연구학교·도서벽지·농어촌 가산점은 어떻게 확인하나요?", "promotion-research-status"],
+    ["승진가산점은 어떻게 확인해요?", "promotion-research-status"],
+  ];
+  for (const [q, id] of cases) {
+    const r = matchServiceFaq(q);
+    assert.equal(r.ok, true, q);
+    assert.equal(r.item.id, id, `${q} -> ${r.item?.id}`);
+    // 승진가산점 질문은 일상 대화·통계 규칙으로 새지 않는다.
+    assert.equal(matchSmallTalk(q).ok, false, q);
+  }
+  const basics = SERVICE_FAQ.find((x) => x.id === "promotion-points-basics").answer;
+  assert.match(basics, /서로 다른 일/);
+  assert.match(basics, /평정 규정/);
+  const types = SERVICE_FAQ.find((x) => x.id === "research-school-types").answer;
+  assert.match(types, /제4조 제5항/);
+  assert.match(types, /제6항/);
+  const practice = SERVICE_FAQ.find((x) => x.id === "practical-training-bonus").answer;
+  assert.match(practice, /아니요/);
+  const status = SERVICE_FAQ.find((x) => x.id === "promotion-research-status").answer;
+  assert.match(status, /전북·충남·경남/);
+  assert.match(status, /대전·대구·울산·전남/);
+  assert.match(status, /추정하지 않고/);
+  // 개별 학교 질문은 가로채지 않는다.
+  assert.notEqual(matchServiceFaq("부산 명덕초 승진가산점 있어?")?.item?.id, "promotion-points-basics");
+});
