@@ -621,7 +621,7 @@ function mountSelfSurvey() {
             <input type="search" class="bss-school-input" id="bssSchoolInput" placeholder="학교 이름 검색 (예: 가나다초등학교)" autocomplete="off" value="${state.school ? escapeAttr(state.school.school_name) : ""}">
             <div class="bss-school-list" id="bssSchoolList"></div>
           </div>
-          <p class="bss-status" id="bssStatus">${state.school ? `선택된 학교: ${state.school.school_name} (${state.school.sido_name || ""})` : state.statusText}</p>
+          <p class="bss-status" id="bssStatus">${state.school ? `선택된 학교: ${state.school.school_name} (${state.school.sido || ""})` : state.statusText}</p>
           <div class="bss-nav">
             <button type="button" class="bss-nav-btn" id="bssCloseBtn">닫기</button>
             <button type="button" class="bss-nav-btn primary" id="bssNextBtn" ${state.school ? "" : "disabled"}>1번 문항 시작하기</button>
@@ -632,29 +632,49 @@ function mountSelfSurvey() {
       const input = root.querySelector("#bssSchoolInput");
       const list = root.querySelector("#bssSchoolList");
       let timer = null;
+      let searchSeq = 0;
+      let composing = false;
+      const escapeSchoolHtml = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-      async function searchSchools(q) {
-        if (!q || q.trim().length < 2 || typeof supabaseClient === "undefined") {
+      async function searchSchools(rawQuery) {
+        const query = String(rawQuery ?? "").trim().replace(/[%_]/g, "").slice(0, 40);
+        const mySeq = ++searchSeq;
+        if (query.length < 1 || typeof supabaseClient === "undefined") {
           list.innerHTML = "";
           return;
         }
-        const { data } = await supabaseClient
-          .from("schools")
-          .select("school_id,school_name,sido_name,sigungu_name")
-          .ilike("school_name", `%${q.trim()}%`)
-          .limit(12);
-        list.innerHTML = (data || [])
-          .map(
-            (s) => `
-            <button type="button" class="bss-option-btn" data-school-id="${s.school_id}" aria-pressed="${state.school?.school_id === s.school_id}">
-              <span>${s.school_name}</span>
-              <span class="bss-school-meta">${s.sido_name || ""} ${s.sigungu_name || ""}</span>
+        let result = { data: null, error: null };
+        try {
+          result = await supabaseClient
+            .from("schools")
+            .select("school_id,school_name,sido,support_office")
+            .in("status", ["운영", "개교예정"])
+            .ilike("school_name", `%${query}%`)
+            .order("school_name", { ascending: true })
+            .limit(12);
+        } catch (err) {
+          result = { data: null, error: err };
+        }
+        if (mySeq !== searchSeq) return;
+        const rows = Array.isArray(result?.data) ? result.data : [];
+        if (result?.error) {
+          list.innerHTML = `<p class="bss-school-empty" role="status">학교를 찾지 못했어요. 잠시 후 다시 시도해 주세요.</p>`;
+          return;
+        }
+        if (rows.length === 0) {
+          list.innerHTML = `<p class="bss-school-empty" role="status">검색 결과가 없습니다. 학교 이름을 더 길게 적어 보세요.</p>`;
+          return;
+        }
+        list.innerHTML = rows.map(
+          (s) => `
+            <button type="button" class="bss-option-btn" data-school-id="${escapeSchoolHtml(s.school_id)}" aria-pressed="${state.school?.school_id === s.school_id}">
+              <span>${escapeSchoolHtml(s.school_name)}</span>
+              <span class="bss-school-meta">${escapeSchoolHtml(s.sido || "")} ${escapeSchoolHtml(s.support_office || "")}</span>
             </button>`,
-          )
-          .join("");
+        ).join("");
         list.querySelectorAll("[data-school-id]").forEach((btn, idx) => {
           btn.addEventListener("click", async () => {
-            state.school = data[idx];
+            state.school = rows[idx];
             persist();
             if (state.sessionId) {
               callSurveyApi("set_school", { school_id: state.school.school_id }).catch(() => {});
@@ -664,10 +684,14 @@ function mountSelfSurvey() {
         });
       }
 
-      input?.addEventListener("input", (e) => {
+      function scheduleSchoolSearch(value) {
         clearTimeout(timer);
-        timer = setTimeout(() => void searchSchools(e.target.value), 220);
-      });
+        timer = setTimeout(() => void searchSchools(value), 180);
+      }
+      input?.addEventListener("compositionstart", () => { composing = true; });
+      input?.addEventListener("compositionend", (e) => { composing = false; scheduleSchoolSearch(e.target.value); });
+      input?.addEventListener("input", (e) => { if (!composing) scheduleSchoolSearch(e.target.value); });
+      input?.addEventListener("focus", (e) => { if (String(e.target.value || "").trim()) void searchSchools(e.target.value); });
       root.querySelector("#bssCloseBtn")?.addEventListener("click", () => {
         root.hidden = true;
       });
