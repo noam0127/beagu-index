@@ -7817,6 +7817,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 347,
+      "version": "v2.01.60",
+      "name": "묻기 좋은 코트",
+      "scope": "묻기 좋은 코트 · 2026 자체 설문을 전면 개편했습니다. 첫 화면 「설문 시작」 버튼·익명성 안내·우측 정렬 링크, 상단 메뉴를 숨긴 집중 모드(닫기·임시저장·직전 문항 복귀), Q14~Q17 A/B 좌우 스펙트럼·리커트 5점 그리드 스펙트럼과 판단하기 어렵다 분리, 기타·그 밖의 요인 직접입력, 보기 이모지, 출근 08:40·퇴근 16:40 기본값과 범위 선택·순서 경고, Q45 13행 체크박스 그리드 저장 오류 수정과 미응답 행 강조, 배구공 쏟아지는 단계 완료 창과 1단계 직후 세 버튼, 안내문 축약·문구 윤문, 회원증 비회원 상자 패널 스타일, DB 가로형 뷰 v_survey_answer_wide_2026_v1(Edge beagu-survey-api v2).",
+      "scope_type": "survey-overhaul",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v20160-survey-overhaul-20261224",
+      "baseline_sha": "6ddeddc3b9c58d92be7a4f0823343ca328012fa9",
+      "dependencies": [
+        "v2.01.59"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

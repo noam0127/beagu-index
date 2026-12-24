@@ -1,4 +1,4 @@
-import { SURVEY_CATALOG } from "./beagu-survey-catalog-v1.js";
+import { SURVEY_CATALOG } from "./beagu-survey-catalog-v1.js?v=20261224-v20160";
 
 export const STAGE1_QUESTIONS = ["Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08", "Q09", "Q10", "Q11", "Q12", "Q13"];
 export const STAGE2_QUESTIONS = ["Q14", "Q15", "Q16", "Q17", "Q18", "Q19", "Q20", "Q21", "Q22", "Q23", "Q24", "Q25", "Q26", "Q27"];
@@ -25,7 +25,7 @@ const Q51_SPEC = Object.freeze({
   kind: "textarea",
   question: "학교 교직문화에 관해 자유롭게 남기고 싶은 이야기가 있으신가요?",
   description:
-    "5스테이지 「현장의 목소리」 주관식 문항입니다. 이 항목은 비공개로 보관되며 외부에 그대로 노출되지 않습니다. 공백 제외 30자 이상이면 배구공 +30개, 100자 이상 구체적 맥락이면 +70개, 250자 이상 사례·원인·조언이 담기면 최대 +120개가 지급됩니다. 건너뛰고 0개로 제출할 수도 있습니다.",
+    "5단계 현장의 목소리 주관식입니다. 비공개로 보관돼요. 30자 이상이면 +30개, 100자 이상 구체적 맥락이면 +70개, 250자 이상 사례·원인·조언이 담기면 최대 +120개. 건너뛰어도 됩니다.",
   optional: true,
   private: true,
   maxLength: 2000,
@@ -356,18 +356,6 @@ export function getQuestionSpec(qKey) {
   return null;
 }
 
-export function isQuestionAnswered(qKey, val) {
-  const spec = getQuestionSpec(qKey);
-  if (!spec) return false;
-  if (spec.optional) return true;
-  if (spec.kind === "multi") return Array.isArray(val) && val.length > 0;
-  if (spec.kind === "grid") {
-    if (!val || typeof val !== "object") return false;
-    return (spec.rows || []).every((row) => typeof val[row] === "string" && val[row].length > 0);
-  }
-  return typeof val === "string" && val.trim().length > 0;
-}
-
 export function computeEarnedPoints(completedStages, awardedByStage = {}) {
   if (!Array.isArray(completedStages)) return 0;
   const awarded = awardedByStage && typeof awardedByStage === "object" ? awardedByStage : {};
@@ -496,10 +484,341 @@ function paintSubjectiveFeedback(box, value, prompt) {
   return f;
 }
 
+// ---------------------------------------------------------------------
+// v2.01.60 — 문항 답변 판정·검증·표시 도우미
+// ---------------------------------------------------------------------
+const FOCUS_CLASS = "bss-focus-mode";
+const EXCLUSIVE_GRID_COLUMN_RE = /없음$|^잘 모르겠다$/;
+const EXCLUSIVE_OPTION_RE = /없다$|^잘 모르겠다$|운영하지 않는다$/;
+
+const ANSWER_ERROR_LABELS = Object.freeze({
+  UNKNOWN_QUESTION: "문항을 찾지 못했어요.",
+  EMPTY_ANSWER: "답을 골라 주세요.",
+  INVALID_CHOICE_OPTION: "보기를 다시 골라 주세요.",
+  INVALID_CHOICE_TEXT: "직접 입력은 ‘기타’나 ‘그 밖의 요인’을 골랐을 때만 넣을 수 있어요.",
+  CHOICE_TEXT_TOO_LONG: "직접 입력은 300자까지 쓸 수 있어요.",
+  MULTI_REQUIRES_ARRAY: "보기를 하나 이상 골라 주세요.",
+  INVALID_MULTI_OPTION: "보기를 다시 골라 주세요.",
+  GRID_REQUIRES_OBJECT: "행마다 답을 골라 주세요.",
+  INVALID_GRID_CELL: "행마다 보기를 다시 골라 주세요.",
+  INVALID_TIME_HHMM: "시각을 다시 골라 주세요.",
+  TEXT_TOO_LONG: "2,000자까지 쓸 수 있어요.",
+  MISSING_QUESTION: "답하지 않은 문항이 있어요.",
+});
+
+function escapeHtmlText(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function freeTextOption(spec) {
+  const opts = spec.options || [];
+  if (opts.includes("기타")) return "기타";
+  if (opts.includes("그 밖의 요인")) return "그 밖의 요인";
+  return null;
+}
+
+function exclusiveColumns(spec) {
+  return (spec.columns || []).filter((c) => EXCLUSIVE_GRID_COLUMN_RE.test(c));
+}
+
+function exclusiveOptions(spec) {
+  return (spec.options || []).filter((o) => EXCLUSIVE_OPTION_RE.test(o));
+}
+
+function isGridRowAnswered(spec, cell) {
+  if (spec.grid_multiple) {
+    if (!Array.isArray(cell) || cell.length === 0) return false;
+    const ex = exclusiveColumns(spec);
+    if (cell.some((c) => ex.includes(c)) && cell.length > 1) return false;
+    return cell.every((c) => typeof c === "string" && (spec.columns || []).includes(c));
+  }
+  return typeof cell === "string" && cell.length > 0 && (spec.columns || []).includes(cell);
+}
+
+export function isQuestionAnswered(qKey, val) {
+  const spec = getQuestionSpec(qKey);
+  if (!spec) return false;
+  if (spec.optional) return true;
+  if (spec.kind === "multi") return Array.isArray(val) && val.length > 0;
+  if (spec.kind === "grid") {
+    if (!val || typeof val !== "object" || Array.isArray(val)) return false;
+    return (spec.rows || []).every((row) => isGridRowAnswered(spec, val[row]));
+  }
+  if (spec.kind === "choice") {
+    if (val && typeof val === "object") return typeof val.value === "string" && (spec.options || []).includes(val.value);
+    return typeof val === "string" && (spec.options || []).includes(val);
+  }
+  if (spec.kind === "time") return typeof val === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(val);
+  return typeof val === "string" && val.trim().length > 0;
+}
+
+export function validateAnswerValue(qKey, val) {
+  const spec = getQuestionSpec(qKey);
+  if (!spec) return { ok: false, error: "UNKNOWN_QUESTION" };
+  if (spec.kind === "textarea" || spec.kind === "text" || qKey === "Q51") {
+    if (val == null || val === "") return { ok: true };
+    if (typeof val !== "string") return { ok: false, error: "TEXT_TOO_LONG" };
+    const max = spec.maxLength || spec.max_length || SUBJECTIVE_MAX_CHARS;
+    if (Array.from(val).length > max) return { ok: false, error: "TEXT_TOO_LONG" };
+    return { ok: true };
+  }
+  if (val == null) return { ok: false, error: "EMPTY_ANSWER" };
+  if (spec.kind === "choice") {
+    if (typeof val === "string") {
+      return (spec.options || []).includes(val) ? { ok: true } : { ok: false, error: "INVALID_CHOICE_OPTION" };
+    }
+    if (typeof val === "object" && !Array.isArray(val)) {
+      const v = val.value;
+      if (typeof v !== "string" || !(spec.options || []).includes(v)) return { ok: false, error: "INVALID_CHOICE_OPTION" };
+      if ("text" in val) {
+        const free = freeTextOption(spec);
+        if (!free || v !== free) return { ok: false, error: "INVALID_CHOICE_TEXT" };
+        if (typeof val.text !== "string") return { ok: false, error: "INVALID_CHOICE_TEXT" };
+        if (Array.from(val.text.trim()).length > 300) return { ok: false, error: "CHOICE_TEXT_TOO_LONG" };
+      }
+      return { ok: true };
+    }
+    return { ok: false, error: "INVALID_CHOICE_OPTION" };
+  }
+  if (spec.kind === "time") {
+    if (typeof val !== "string" || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(val)) return { ok: false, error: "INVALID_TIME_HHMM" };
+    return { ok: true };
+  }
+  if (spec.kind === "multi") {
+    if (!Array.isArray(val) || val.length === 0) return { ok: false, error: "MULTI_REQUIRES_ARRAY" };
+    if (new Set(val).size !== val.length) return { ok: false, error: "INVALID_MULTI_OPTION" };
+    for (const v of val) {
+      if (typeof v !== "string" || !(spec.options || []).includes(v)) return { ok: false, error: "INVALID_MULTI_OPTION" };
+    }
+    return { ok: true };
+  }
+  if (spec.kind === "grid") {
+    if (!val || typeof val !== "object" || Array.isArray(val)) return { ok: false, error: "GRID_REQUIRES_OBJECT" };
+    const rows = spec.rows || [];
+    for (const row of rows) {
+      const cell = val[row];
+      if (spec.grid_multiple) {
+        if (!Array.isArray(cell) || cell.length === 0) return { ok: false, error: "INVALID_GRID_CELL", row };
+        if (cell.length > 20 || new Set(cell).size !== cell.length) return { ok: false, error: "INVALID_GRID_CELL", row };
+        for (const c of cell) {
+          if (typeof c !== "string" || !(spec.columns || []).includes(c)) return { ok: false, error: "INVALID_GRID_CELL", row };
+        }
+      } else if (typeof cell !== "string" || !(spec.columns || []).includes(cell)) {
+        return { ok: false, error: "INVALID_GRID_CELL", row };
+      }
+    }
+    const keys = Object.keys(val);
+    if (keys.length !== rows.length || keys.some((k) => !rows.includes(k))) {
+      return { ok: false, error: "INVALID_GRID_CELL", row: keys.find((k) => !rows.includes(k)) || rows[0] };
+    }
+    return { ok: true };
+  }
+  return { ok: true };
+}
+
+function timeLabel(hhmm) {
+  if (!/^\d{2}:\d{2}$/.test(hhmm || "")) return hhmm || "";
+  const [h, m] = hhmm.split(":").map(Number);
+  const ap = h < 12 ? "오전" : "오후";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${ap} ${String(h12).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+function buildTimeOptions(spec, current) {
+  const out = [];
+  const [mh, mm] = String(spec.min || "00:00").split(":").map(Number);
+  const [xh, xm] = String(spec.max || "23:55").split(":").map(Number);
+  for (let t = mh * 60 + mm; t <= xh * 60 + xm; t += 5) {
+    out.push(`${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`);
+  }
+  if (current && /^\d{2}:\d{2}$/.test(current) && !out.includes(current)) {
+    out.push(current);
+    out.sort();
+  }
+  return out;
+}
+
+function timeOrderProblem(answers) {
+  const inT = answers.Q19;
+  const outT = answers.Q20;
+  if (typeof inT === "string" && typeof outT === "string" && inT && outT && outT < inT) {
+    return `퇴근 시각(${timeLabel(outT)})이 출근 시각(${timeLabel(inT)})보다 빨라요. 두 시각을 다시 확인해 주세요.`;
+  }
+  return "";
+}
+
+function optionEmojiHtml(spec, label) {
+  const em = spec.emojis && spec.emojis[label];
+  return em ? `<span class="bss-opt-emoji" aria-hidden="true">${em}</span>` : "";
+}
+
+function renderChoiceInput(spec, qKey, val) {
+  const selected = val && typeof val === "object" ? val.value : val;
+  const selectedText = val && typeof val === "object" ? (val.text || "") : "";
+  const free = freeTextOption(spec);
+  if (spec.spectrum) {
+    const options = spec.options || [];
+    const five = options.slice(0, 5);
+    const unknownOpt = options[5] || "해당하지 않거나 판단하기 어렵다";
+    const ticks = ["매우", "조금", "중간", "조금", "매우"];
+    const dots = five.map((opt, i) => `
+      <button type="button" class="bss-spectrum-dot" data-opt="${escapeAttr(opt)}" role="radio" aria-checked="${selected === opt}" aria-label="${escapeAttr(opt)}">
+        <span class="bss-spectrum-node" aria-hidden="true"></span>
+        <span class="bss-spectrum-tick" aria-hidden="true">${ticks[i]}</span>
+      </button>`).join("");
+    return `
+      <div class="bss-spectrum" role="radiogroup" aria-label="${escapeAttr(qKey)} 선택">
+        <div class="bss-spectrum-ends">
+          <div class="bss-spectrum-end a"><span class="bss-spectrum-side">A</span><strong>${escapeHtmlText(spec.spectrum.a)}</strong></div>
+          <div class="bss-spectrum-end b"><strong>${escapeHtmlText(spec.spectrum.b)}</strong><span class="bss-spectrum-side">B</span></div>
+        </div>
+        <div class="bss-spectrum-track">
+          <span class="bss-spectrum-line" aria-hidden="true"></span>
+          <div class="bss-spectrum-dots">${dots}</div>
+        </div>
+        <div class="bss-spectrum-scale" aria-hidden="true"><span>A에 가깝다</span><span>비슷하다</span><span>B에 가깝다</span></div>
+        <button type="button" class="bss-spectrum-unknown" data-opt="${escapeAttr(unknownOpt)}" aria-pressed="${selected === unknownOpt}">잘 모르겠다 <span>· 해당 없음</span></button>
+      </div>`;
+  }
+  const buttons = (spec.options || []).map((opt) => `
+    <button type="button" class="bss-option-btn" data-opt="${escapeAttr(opt)}" role="radio" aria-checked="${selected === opt}">
+      <span class="bss-opt-main">${optionEmojiHtml(spec, opt)}<span>${escapeHtmlText(opt)}</span></span>
+      <span class="bss-opt-check" aria-hidden="true">${selected === opt ? "✓" : ""}</span>
+    </button>`).join("");
+  const freeHtml = free ? `
+    <div class="bss-freetext" id="bssFreeTextWrap" ${selected === free ? "" : "hidden"}>
+      <label for="bssFreeText">‘${escapeHtmlText(free)}’ 선택 — 직접 적어 주세요 <span>(선택 · 최대 300자)</span></label>
+      <input type="text" id="bssFreeText" class="bss-freetext-input" maxlength="300" value="${escapeAttr(selectedText)}" placeholder="내용을 적어 주세요" autocomplete="off">
+    </div>` : "";
+  return `<div class="bss-options" role="radiogroup" aria-label="${escapeAttr(qKey)}">${buttons}</div>${freeHtml}`;
+}
+
+function renderMultiInput(spec, val) {
+  const selected = Array.isArray(val) ? val : [];
+  const ex = exclusiveOptions(spec);
+  return `
+    <div class="bss-options bss-options-multi" role="group" aria-label="여러 개 선택">
+      ${(spec.options || []).map((opt) => `
+        <button type="button" class="bss-option-btn${ex.includes(opt) ? " is-exclusive" : ""}" data-multi-opt="${escapeAttr(opt)}" aria-pressed="${selected.includes(opt)}">
+          <span class="bss-opt-main">${optionEmojiHtml(spec, opt)}<span>${escapeHtmlText(opt)}</span></span>
+          <span class="bss-opt-check" aria-hidden="true">${selected.includes(opt) ? "✓" : ""}</span>
+        </button>`).join("")}
+    </div>
+    <p class="bss-multi-hint">여러 개를 고를 수 있어요${ex.length ? " · ‘없다’·‘모르겠다’는 다른 항목과 함께 고를 수 없어요." : "."}</p>`;
+}
+
+function renderSingleGridRow(row, cell, cols) {
+  return `<div class="bss-grid-cols" role="radiogroup" aria-label="${escapeAttr(row)}">${cols.map((col) => `
+    <button type="button" class="bss-grid-col-btn" data-grid-row="${escapeAttr(row)}" data-grid-col="${escapeAttr(col)}" aria-pressed="${cell === col}">${escapeHtmlText(col)}</button>`).join("")}</div>`;
+}
+
+function renderMultiGridRow(row, cell, cols, exCols) {
+  const arr = Array.isArray(cell) ? cell : [];
+  return `<div class="bss-grid-cols bss-grid-cols-multi" role="group" aria-label="${escapeAttr(row)} · 여러 개 선택">${cols.map((col) => `
+    <button type="button" class="bss-grid-col-btn${exCols.includes(col) ? " is-exclusive" : ""}" data-grid-row="${escapeAttr(row)}" data-grid-col="${escapeAttr(col)}" aria-pressed="${arr.includes(col)}">${escapeHtmlText(col)}</button>`).join("")}</div>
+    <p class="bss-grid-multi-note">${arr.length ? `선택됨: <strong>${arr.map(escapeHtmlText).join(", ")}</strong>` : "이 행에 해당하는 위치를 모두 고르세요. 없으면 ‘이용 가능한 비품·통신시설 없음’이나 ‘잘 모르겠다’를 골라요."}</p>`;
+}
+
+function renderLikertRow(row, cell, cols) {
+  const five = cols.slice(0, 5);
+  const unknown = cols[5] || cols[cols.length - 1];
+  const ticks = ["전혀", "아니다", "보통", "그렇다", "매우"];
+  return `<div class="bss-likert" role="radiogroup" aria-label="${escapeAttr(row)}">
+      <span class="bss-likert-line" aria-hidden="true"></span>
+      <div class="bss-likert-dots">${five.map((col, i) => `
+        <button type="button" class="bss-likert-dot" data-grid-row="${escapeAttr(row)}" data-grid-col="${escapeAttr(col)}" role="radio" aria-checked="${cell === col}" aria-label="${escapeAttr(col)}">
+          <span class="bss-likert-node" aria-hidden="true"></span><span class="bss-likert-tick" aria-hidden="true">${ticks[i]}</span>
+        </button>`).join("")}</div>
+    </div>
+    <div class="bss-likert-foot">
+      <span class="bss-likert-scale-note" aria-hidden="true">← 전혀 그렇지 않다 · 매우 그렇다 →</span>
+      <button type="button" class="bss-likert-unknown" data-grid-row="${escapeAttr(row)}" data-grid-col="${escapeAttr(unknown)}" aria-pressed="${cell === unknown}">${escapeHtmlText(unknown)}</button>
+    </div>`;
+}
+
+function renderGridInput(spec, qKey, val, attentionRows) {
+  const mapVal = val && typeof val === "object" && !Array.isArray(val) ? val : {};
+  const rows = spec.rows || [];
+  const cols = spec.columns || [];
+  const isMulti = spec.grid_multiple === true;
+  const isLikert = spec.likert === true;
+  const exCols = isMulti ? exclusiveColumns(spec) : [];
+  const blockSize = 4;
+  let blocks = "";
+  for (let start = 0; start < rows.length; start += blockSize) {
+    const blockRows = rows.slice(start, start + blockSize);
+    const items = blockRows.map((row, k) => {
+      const idx = start + k;
+      const cell = mapVal[row];
+      const missingCls = attentionRows && attentionRows.has(idx) ? " is-missing" : "";
+      const rowBody = isLikert
+        ? renderLikertRow(row, cell, cols)
+        : isMulti
+          ? renderMultiGridRow(row, cell, cols, exCols)
+          : renderSingleGridRow(row, cell, cols);
+      return `<div class="bss-grid-row${isMulti ? " is-multi" : ""}${isLikert ? " is-likert" : ""}${missingCls}" data-row-index="${idx}" data-grid-row="${escapeAttr(row)}">
+        <div class="bss-grid-row-label"><span class="bss-row-num" aria-hidden="true">${idx + 1}</span>${optionEmojiHtml(spec, row)}<span class="bss-row-text">${escapeHtmlText(row)}</span></div>
+        ${rowBody}
+      </div>`;
+    }).join("");
+    const caption = rows.length > blockSize ? `<p class="bss-grid-block-caption" aria-hidden="true">${start + 1}–${Math.min(start + blockSize, rows.length)} / ${rows.length}행</p>` : "";
+    blocks += `<div class="bss-grid-block">${caption}<div class="bss-grid">${items}</div></div>`;
+  }
+  return blocks;
+}
+
+function renderTimeInput(spec, val) {
+  const cur = val || spec.default || "";
+  const opts = buildTimeOptions(spec, cur).map((t) => `<option value="${t}" ${t === cur ? "selected" : ""}>${timeLabel(t)}</option>`).join("");
+  const inRange = !cur || (cur >= (spec.min || "00:00") && cur <= (spec.max || "23:59"));
+  return `<div class="bss-time-picker">
+    <label for="bssTimeSelect">학교가 정한 시각</label>
+    <select id="bssTimeSelect" class="bss-time-select" aria-label="${escapeAttr(spec.question || "시각 선택")}">${opts}</select>
+    <p class="bss-time-range-note">${timeLabel(spec.min)} ~ ${timeLabel(spec.max)} 사이에서 골라요.${inRange ? "" : " 목록에 없는 시각이 저장되어 있어요."}</p>
+    <details class="bss-time-custom" ${inRange ? "" : "open"}>
+      <summary>목록에 없는 시각 직접 입력</summary>
+      <input type="time" id="bssTimeCustom" class="bss-time-input" value="${escapeAttr(cur)}" aria-label="시각 직접 입력 (24시간)">
+    </details>
+  </div>`;
+}
+
+function makeBallShower(count = 18) {
+  let balls = "";
+  for (let i = 0; i < count; i += 1) {
+    const left = (i * 37 + 11) % 96;
+    const delay = ((i * 17) % 24) / 10;
+    const dur = 22 + ((i * 13) % 14) / 1;
+    const size = 20 + ((i * 7) % 18);
+    const drift = ((i % 5) - 2) * 22;
+    const spin = 160 + ((i * 53) % 260);
+    balls += `<span class="bss-ball" style="--x:${left}%;--delay:${delay}s;--dur:${dur / 10}s;--size:${size}px;--drift:${drift}px;--spin:${spin}deg">🏐</span>`;
+  }
+  return `<div class="bss-ball-shower" aria-hidden="true">${balls}</div>`;
+}
+
 function mountSelfSurvey() {
   const root = document.getElementById("beagu-self-survey-app");
   const startBtn = document.getElementById("beaguSelfSurveyStart");
   if (!root || !startBtn) return;
+
+  root.innerHTML = `
+    <div class="bss-focus-bar" id="bssFocusBar" hidden>
+      <div class="bss-focus-title"><span class="bss-focus-badge">집중 모드</span><span class="bss-focus-name">2026 배구지수 교직문화 조사</span></div>
+      <div class="bss-focus-actions">
+        <span class="bss-save-state" id="bssSaveState" role="status" aria-live="polite">임시저장됨</span>
+        <button type="button" class="bss-focus-close" id="bssFocusClose">닫기 · 임시저장</button>
+      </div>
+    </div>
+    <div id="bssBody"></div>
+  `;
+  const body = root.querySelector("#bssBody");
+  const focusBar = root.querySelector("#bssFocusBar");
+  const saveState = root.querySelector("#bssSaveState");
 
   const saved = loadDraft() || {};
   const state = Object.assign(
@@ -513,20 +832,43 @@ function mountSelfSurvey() {
       awardedPoints: {},
       saving: false,
       statusText: "",
+      notice: "",
     },
     saved,
   );
   if (!state.awardedPoints || typeof state.awardedPoints !== "object") state.awardedPoints = {};
   if (!Array.isArray(state.completedStages)) state.completedStages = [];
-
-  if (state.sessionId || Object.keys(state.answers || {}).length > 0 || state.school) {
-    const pts = computeEarnedPoints(state.completedStages, state.awardedPoints);
-    startBtn.textContent = pts > 0
-      ? `이어서 설문하기 (현재 배구공 ${pts}개 · ${state.stage}단계)`
-      : `이어서 설문하기 (${state.stage}단계 진행 중)`;
-  }
+  if (!state.answers || typeof state.answers !== "object") state.answers = {};
+  delete state.levelUp;
+  state.stage = Math.min(LAST_STAGE, Math.max(1, Number(state.stage) || 1));
+  state.step = Number.isInteger(Number(state.step)) ? Number(state.step) : 0;
+  if (state.step < -1) state.step = 0;
 
   let trackedTimingStage = null;
+  let attention = null; // { qKey, rowIndex, rows:Set } — 강조·자동 스크롤 대상(임시)
+  let hydrated = false;
+  let freeTextTimer = null;
+
+  function setSaveState(text) {
+    if (saveState) saveState.textContent = text;
+  }
+
+  function refreshStartLabel() {
+    const pts = computeEarnedPoints(state.completedStages, state.awardedPoints);
+    const hasProgress = Boolean(state.sessionId) || Object.keys(state.answers || {}).length > 0 || Boolean(state.school) || state.step > 0;
+    if (!hasProgress) {
+      startBtn.textContent = "설문 시작";
+      return;
+    }
+    const def = STAGE_DEFS[state.stage] || STAGE_DEFS[1];
+    const where = state.step === -1
+      ? `${state.stage}단계 완료`
+      : state.step === 0
+        ? "학교 선택"
+        : `${state.stage}단계 ${state.step}번 문항(${def.questions[state.step - 1] || ""})`;
+    startBtn.textContent = pts > 0 ? `이어서 설문하기 · ${where} (배구공 ${pts}개)` : `이어서 설문하기 · ${where}`;
+  }
+
   function syncTimingStage() {
     if (state.step === -1) {
       if (trackedTimingStage !== null) {
@@ -551,218 +893,390 @@ function mountSelfSurvey() {
       completedStages: state.completedStages,
       awardedPoints: state.awardedPoints,
     });
+    if (!state.saving) setSaveState("임시저장됨 · 이 기기에 보관 중");
+  }
+
+  function enterFocus() {
+    document.body.classList.add(FOCUS_CLASS);
+    root.hidden = false;
+    focusBar.hidden = false;
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function exitFocus() {
+    persist();
+    document.body.classList.remove(FOCUS_CLASS);
+    focusBar.hidden = true;
+    root.hidden = true;
+    refreshStartLabel();
+    try {
+      startBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (_) {
+      // ignore
+    }
+    refreshStartLabel();
+  }
+
+  focusBar.addEventListener("click", (e) => {
+    if (e.target.closest("#bssFocusClose")) exitFocus();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !document.body.classList.contains(FOCUS_CLASS)) return;
+    if (document.getElementById("beaguLevelUpOverlay")) return;
+    exitFocus();
+  });
+
+  function placeAtNextUnanswered() {
+    const completed = new Set(state.completedStages.map(Number));
+    let stage = 1;
+    while (stage <= LAST_STAGE && completed.has(stage)) stage += 1;
+    if (stage > LAST_STAGE) {
+      state.stage = LAST_STAGE;
+      state.step = -1;
+      return;
+    }
+    const def = STAGE_DEFS[stage];
+    state.stage = stage;
+    if (stage === 1 && !state.school) {
+      state.step = 0;
+      return;
+    }
+    const idx = def.questions.findIndex((q) => {
+      const spec = getQuestionSpec(q);
+      if (spec?.optional) return false;
+      return !isQuestionAnswered(q, state.answers[q]);
+    });
+    state.step = idx >= 0 ? idx + 1 : def.questions.length;
+  }
+
+  async function hydrateFromServer() {
+    try {
+      const r = await callSurveyApi("resume_session", {});
+      if (!r || r.error || !r.session_id) return false;
+      const sid = r.session_id;
+      const serverAnswers = r.answers && typeof r.answers === "object" && !Array.isArray(r.answers) ? r.answers : {};
+      const hadLocalProgress = Object.keys(state.answers || {}).length > 0 || state.step > 0;
+      if (state.sessionId && state.sessionId !== sid) return false;
+      state.sessionId = sid;
+      const merged = { ...serverAnswers };
+      for (const [k, v] of Object.entries(state.answers || {})) {
+        if (v !== undefined && v !== null && v !== "") merged[k] = v;
+      }
+      state.answers = merged;
+      const cs = Array.isArray(r.completed_stages) ? r.completed_stages.map(Number).filter((n) => n >= 1 && n <= LAST_STAGE) : [];
+      const known = new Set(state.completedStages.map(Number));
+      for (const n of cs) known.add(n);
+      state.completedStages = [...known].sort((a, b) => a - b);
+      if (r.school_id && (!state.school || state.school.school_id !== r.school_id)) {
+        let school = { school_id: r.school_id, school_name: "", sido: "", support_office: "" };
+        try {
+          if (typeof supabaseClient !== "undefined") {
+            const { data } = await supabaseClient.from("schools").select("school_id,school_name,sido,support_office").eq("school_id", r.school_id).maybeSingle();
+            if (data) school = data;
+          }
+        } catch (_) {
+          // 이름을 못 불러와도 school_id로 진행한다.
+        }
+        state.school = school;
+      }
+      if (!hadLocalProgress && (Object.keys(serverAnswers).length > 0 || cs.length > 0)) {
+        placeAtNextUnanswered();
+        const def = STAGE_DEFS[state.stage] || STAGE_DEFS[1];
+        const where = state.step === -1 ? `${state.stage}단계 완료` : state.step === 0 ? "학교 선택" : `${state.stage}단계 ${state.step}번 문항(${def.questions[state.step - 1] || ""})`;
+        state.notice = `이전 작성 내역을 불러왔습니다. ${where}부터 바로 이어서 진행합니다.`;
+      }
+      persist();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function clearAttention() {
+    attention = null;
+  }
+
+  function applyAttention() {
+    if (!attention) return;
+    const firstRow = attention.rowIndex != null ? body.querySelector(`.bss-grid-row[data-row-index="${attention.rowIndex}"]`) : null;
+    const target = firstRow || body.querySelector(".bss-card");
+    if (target) {
+      try {
+        target.scrollIntoView({ behavior: "smooth", block: firstRow ? "center" : "start" });
+      } catch (_) {
+        // ignore
+      }
+      const focusable = target.querySelector("button, select, textarea, input");
+      if (focusable) {
+        try {
+          focusable.focus({ preventScroll: true });
+        } catch (_) {
+          // ignore
+        }
+      }
+    }
+  }
+
+  function validateStageLocal(stageDef) {
+    for (let i = 0; i < stageDef.questions.length; i += 1) {
+      const q = stageDef.questions[i];
+      const spec = getQuestionSpec(q);
+      if (spec?.optional) continue;
+      const val = state.answers[q];
+      if (!isQuestionAnswered(q, val)) {
+        const rows = spec?.kind === "grid"
+          ? (spec.rows || []).map((row, idx) => (isGridRowAnswered(spec, val && typeof val === "object" ? val[row] : undefined) ? -1 : idx)).filter((idx) => idx >= 0)
+          : [];
+        return { ok: false, qKey: q, step: i + 1, rows, reason: "EMPTY" };
+      }
+      const v = validateAnswerValue(q, val);
+      if (!v.ok) return { ok: false, qKey: q, step: i + 1, rows: v.row ? [spec.rows.indexOf(v.row)] : [], error: v.error };
+    }
+    if (stageDef.stage === 2) {
+      const problem = timeOrderProblem(state.answers);
+      if (problem) return { ok: false, qKey: "Q20", step: stageDef.questions.indexOf("Q20") + 1, rows: [], error: "TIME_ORDER", message: problem };
+    }
+    return { ok: true };
+  }
+
+  function jumpToCheckFailure(check) {
+    if (typeof check.step === "number" && check.step >= 1) state.step = check.step;
+    state.saving = false;
+    state.statusText = check.message
+      ? check.message
+      : check.error
+        ? `${check.qKey} 문항: ${ANSWER_ERROR_LABELS[check.error] || "응답을 다시 확인해 주세요."}`
+        : `${check.qKey} 문항${check.rows?.length ? `의 ${check.rows.length}개 행` : ""}에 답하지 않았어요. 강조된 곳에서 답을 골라 주세요.`;
+    attention = { qKey: check.qKey, rowIndex: check.rows && check.rows.length ? check.rows[0] : null };
+    persist();
+    render();
+  }
+
+  function handleSubmitError(res) {
+    const err = String(res?.error || "");
+    const invalid = Array.isArray(res?.invalid) ? res.invalid : [];
+    const missing = Array.isArray(res?.missing) ? res.missing : [];
+    const firstInvalid = invalid[0];
+    const qKey = firstInvalid?.question || missing[0] || null;
+    const stageDef = STAGE_DEFS[state.stage] || STAGE_DEFS[1];
+    if (qKey) {
+      const idx = stageDef.questions.indexOf(qKey);
+      if (idx >= 0) state.step = idx + 1;
+      const spec = getQuestionSpec(qKey);
+      let rowIndex = null;
+      if (firstInvalid?.row && spec?.rows) {
+        const r = spec.rows.indexOf(firstInvalid.row);
+        if (r >= 0) rowIndex = r;
+      }
+      attention = { qKey, rowIndex };
+      if (firstInvalid) {
+        const rowText = firstInvalid.row ? ` ‘${firstInvalid.row}’ 행` : "";
+        state.statusText = `${qKey} 문항${rowText}: ${ANSWER_ERROR_LABELS[firstInvalid.error] || "응답을 다시 확인해 주세요."}`;
+      } else {
+        state.statusText = `답하지 않은 문항이 있어요: ${missing.join(", ")}. 강조된 문항에서 답을 골라 주세요.`;
+      }
+      return;
+    }
+    if (err === "STAGE_MISMATCH") state.statusText = "단계 순서가 맞지 않아 저장하지 못했어요. 페이지를 새로 고친 뒤 다시 이어서 진행해 주세요.";
+    else if (err === "ALREADY_SUBMITTED" || err === "SESSION_COMPLETED") state.statusText = "이미 제출한 단계예요. 다음 단계로 넘어가 주세요.";
+    else if (err === "SESSION_NOT_FOUND") state.statusText = "설문 세션을 찾지 못했어요. 페이지를 새로 고친 뒤 다시 시작해 주세요.";
+    else if (err === "SCHOOL_REQUIRED" || err === "SCHOOL_REQUIRED_IN_STAGE_1") state.statusText = "학교를 먼저 선택해 주세요.";
+    else state.statusText = `저장에 문제가 생겼어요(${err || "알 수 없는 오류"}). 입력은 이 기기에 임시저장되어 있으니 잠시 후 다시 시도해 주세요.`;
   }
 
   function render() {
     syncTimingStage();
+    if (state.step === -1) return renderDone();
+    if (state.stage === 1 && state.step === 0) return renderSchool();
+    return renderQuestion();
+  }
+
+  function noticeHtml() {
+    return state.notice ? `<p class="bss-resume-notice" role="status">↩ ${escapeHtmlText(state.notice)}</p>` : "";
+  }
+
+  function renderSchool() {
+    const stageDef = STAGE_DEFS[1];
+    const earnedPoints = computeEarnedPoints(state.completedStages, state.awardedPoints);
+    body.innerHTML = `
+      <div class="bss-header">
+        <div class="bss-stage-row"><span>${stageDef.title}</span><span>누적 배구공 ${earnedPoints}개</span></div>
+        <div class="bss-progress-track"><div class="bss-progress-fill" style="width:0%"></div></div>
+      </div>
+      ${noticeHtml()}
+      <div class="bss-card">
+        <span class="bss-q-kicker">STEP 0 · 학교 선택</span>
+        <h2 class="bss-q-title">어느 학교의 이야기를 들려주시나요?</h2>
+        <p class="bss-q-desc">근무 중이거나 최근 근무한 초등학교를 골라 주세요. 응답자 개인은 공개되지 않습니다.</p>
+        <div class="bss-school-search">
+          <input type="search" class="bss-school-input" id="bssSchoolInput" placeholder="학교 이름 검색 (예: 가나다초등학교)" autocomplete="off" value="${state.school ? escapeAttr(state.school.school_name) : ""}">
+          <div class="bss-school-list" id="bssSchoolList"></div>
+        </div>
+        <p class="bss-status" id="bssStatus" role="status" aria-live="polite">${state.school ? `선택된 학교: ${escapeHtmlText(state.school.school_name)} (${escapeHtmlText(state.school.sido || "")})` : state.statusText}</p>
+        <div class="bss-nav">
+          <button type="button" class="bss-nav-btn" id="bssCloseBtn">닫기</button>
+          <button type="button" class="bss-nav-btn primary" id="bssNextBtn" ${state.school ? "" : "aria-disabled=\"true\""}>1번 문항 시작하기</button>
+        </div>
+      </div>
+    `;
+
+    const input = body.querySelector("#bssSchoolInput");
+    const list = body.querySelector("#bssSchoolList");
+    const statusEl = body.querySelector("#bssStatus");
+    let timer = null;
+    let searchSeq = 0;
+    let composing = false;
+
+    async function searchSchools(rawQuery) {
+      const query = String(rawQuery ?? "").trim().replace(/[%_]/g, "").slice(0, 40);
+      const mySeq = ++searchSeq;
+      if (query.length < 1 || typeof supabaseClient === "undefined") {
+        list.innerHTML = "";
+        return;
+      }
+      let result = { data: null, error: null };
+      try {
+        result = await supabaseClient
+          .from("schools")
+          .select("school_id,school_name,sido,support_office")
+          .in("status", ["운영", "개교예정"])
+          .ilike("school_name", `%${query}%`)
+          .order("school_name", { ascending: true })
+          .limit(12);
+      } catch (err) {
+        result = { data: null, error: err };
+      }
+      if (mySeq !== searchSeq) return;
+      const rows = Array.isArray(result?.data) ? result.data : [];
+      if (result?.error) {
+        list.innerHTML = `<p class="bss-school-empty" role="status">학교를 찾지 못했어요. 잠시 후 다시 시도해 주세요.</p>`;
+        return;
+      }
+      if (rows.length === 0) {
+        list.innerHTML = `<p class="bss-school-empty" role="status">검색 결과가 없어요. 학교 이름을 더 길게 적어 보세요.</p>`;
+        return;
+      }
+      list.innerHTML = rows.map(
+        (s) => `
+          <button type="button" class="bss-option-btn" data-school-id="${escapeAttr(s.school_id)}" aria-pressed="${state.school?.school_id === s.school_id}">
+            <span>${escapeHtmlText(s.school_name)}</span>
+            <span class="bss-school-meta">${escapeHtmlText(s.sido || "")} ${escapeHtmlText(s.support_office || "")}</span>
+          </button>`,
+      ).join("");
+      list.querySelectorAll("[data-school-id]").forEach((btn, idx) => {
+        btn.addEventListener("click", async () => {
+          state.school = rows[idx];
+          state.statusText = "";
+          clearAttention();
+          persist();
+          if (state.sessionId) {
+            callSurveyApi("set_school", { school_id: state.school.school_id }).catch(() => {});
+          }
+          render();
+        });
+      });
+    }
+
+    function scheduleSchoolSearch(value) {
+      clearTimeout(timer);
+      timer = setTimeout(() => void searchSchools(value), 180);
+    }
+    input?.addEventListener("compositionstart", () => { composing = true; });
+    input?.addEventListener("compositionend", (e) => { composing = false; scheduleSchoolSearch(e.target.value); });
+    input?.addEventListener("input", (e) => { if (!composing) scheduleSchoolSearch(e.target.value); });
+    input?.addEventListener("focus", (e) => { if (String(e.target.value || "").trim()) void searchSchools(e.target.value); });
+    body.querySelector("#bssCloseBtn")?.addEventListener("click", () => exitFocus());
+    body.querySelector("#bssNextBtn")?.addEventListener("click", async () => {
+      if (!state.school) {
+        state.statusText = "먼저 학교를 검색해서 골라 주세요.";
+        if (statusEl) statusEl.textContent = state.statusText;
+        input?.focus();
+        return;
+      }
+      if (!state.sessionId) {
+        setSaveState("설문 세션을 준비하고 있어요…");
+        try {
+          const started = await callSurveyApi("start", { device_hash: getDeviceHashStub() });
+          const sid = started?.session_id ?? started?.session?.session_id ?? started?.session?.id ?? null;
+          if (sid) state.sessionId = sid;
+          if (state.sessionId && state.school?.school_id) {
+            await callSurveyApi("set_school", { school_id: state.school.school_id });
+          }
+        } catch (_) {
+          // keep local draft even if offline
+        }
+      }
+      state.step = 1;
+      state.statusText = "";
+      persist();
+      render();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    });
+    applyAttention();
+  }
+
+  function renderQuestion() {
     const stageDef = STAGE_DEFS[state.stage] || STAGE_DEFS[1];
     const questions = stageDef.questions;
     const totalSteps = questions.length;
+    if (state.step < 1) state.step = 1;
+    if (state.step > totalSteps) state.step = totalSteps;
+    const qKey = questions[state.step - 1];
+    const spec = getQuestionSpec(qKey) || { kind: "choice", options: [], question: "" };
+    const isSubjective = stageDef.pointsMode === "subjective";
+
+    if (spec.kind === "time" && (!state.answers[qKey] || !/^\d{2}:\d{2}$/.test(state.answers[qKey] || ""))) {
+      if (spec.default) {
+        state.answers[qKey] = spec.default;
+        persist();
+      }
+    }
+    const currentVal = state.answers[qKey];
     const requiredQuestions = questions.filter((q) => !getQuestionSpec(q)?.optional);
     const answeredCount = requiredQuestions.filter((q) => isQuestionAnswered(q, state.answers[q])).length;
-    const requiredCount = requiredQuestions.length || totalSteps;
-    const pct = state.stage === 1 && state.step === 0
-      ? 0
-      : stageDef.pointsMode === "subjective"
-        ? Math.round((Math.max(0, state.step) / totalSteps) * 100)
-        : Math.min(100, Math.round((answeredCount / requiredCount) * 100));
+    const pct = isSubjective
+      ? Math.round(((state.step - 1) / totalSteps) * 100)
+      : Math.min(100, Math.round((answeredCount / (requiredQuestions.length || totalSteps)) * 100));
     const earnedPoints = computeEarnedPoints(state.completedStages, state.awardedPoints);
-
-    if (state.step === -1) {
-      const nextStage = state.stage < LAST_STAGE ? state.stage + 1 : null;
-      const nextDef = nextStage ? STAGE_DEFS[nextStage] : null;
-      const reachedLv2 = earnedPoints >= 200;
-      const stageAwarded = stageDef.pointsMode === "subjective"
-        ? Number(state.awardedPoints[state.stage] ?? 0) || 0
-        : stageDef.points;
-      const nextReward = nextDef
-        ? (nextDef.pointsMode === "subjective" ? `최대 +${nextDef.points}개` : `+${nextDef.points}개`)
-        : "";
-      const title = state.stage === LAST_STAGE
-        ? "5스테이지까지 모두 정성껏 남겨 주셔서 감사합니다!"
-        : reachedLv2
-          ? "Lv.2 (배구공 200개) 달성을 축하합니다!"
-          : `${stageDef.title} 응답을 마쳤습니다.`;
-      root.innerHTML = `
-        <div class="bss-done-box">
-          <span class="bss-reward-pill">🎉 ${state.stage}단계 완료 · 배구공 +${stageAwarded}개 (누적 ${earnedPoints}개)</span>
-          <h2 class="bss-q-title">${title}</h2>
-          <p class="bss-q-desc">${state.school ? `${state.school.school_name} 기록이 안전하게 저장되었습니다.` : "응답이 저장되었습니다."} ${nextDef ? `이어서 ${nextDef.title}(${nextReward})에 참여하실 수 있습니다.` : "모든 단계의 응답을 완료해 주셔서 감사합니다."}</p>
-          <div class="bss-nav">
-            <button type="button" class="bss-nav-btn" id="bssReviewBtn">이 단계 다시 보기</button>
-            ${nextDef ? `<button type="button" class="bss-nav-btn primary" id="bssNextStageBtn">${nextDef.title} 시작 (${nextReward})</button>` : ""}
-          </div>
-        </div>
-      `;
-      if (state.levelUp) {
-        const detail = state.levelUp;
-        delete state.levelUp;
-        window.BeaguLevelUp?.celebrate({ ...detail, reason: "survey" });
-      }
-      root.querySelector("#bssReviewBtn")?.addEventListener("click", () => {
-        state.step = 1;
-        render();
-      });
-      root.querySelector("#bssNextStageBtn")?.addEventListener("click", () => {
-        state.stage = nextStage;
-        state.step = 1;
-        persist();
-        render();
-      });
-      return;
-    }
-
-    if (state.stage === 1 && state.step === 0) {
-      root.innerHTML = `
-        <div class="bss-header">
-          <div class="bss-stage-row"><span>${stageDef.title}</span><span>누적 배구공 ${earnedPoints}개</span></div>
-          <div class="bss-progress-track"><div class="bss-progress-fill" style="width:0%"></div></div>
-        </div>
-        <div class="bss-card">
-          <span class="bss-q-kicker">STEP 0 · 학교 선택</span>
-          <h2 class="bss-q-title">어느 학교의 이야기를 들려주시나요?</h2>
-          <p class="bss-q-desc">근무 중이거나 최근 근무한 초등학교를 선택해 주세요. 응답자 개인은 공개되지 않습니다.</p>
-          <div class="bss-school-search">
-            <input type="search" class="bss-school-input" id="bssSchoolInput" placeholder="학교 이름 검색 (예: 가나다초등학교)" autocomplete="off" value="${state.school ? escapeAttr(state.school.school_name) : ""}">
-            <div class="bss-school-list" id="bssSchoolList"></div>
-          </div>
-          <p class="bss-status" id="bssStatus">${state.school ? `선택된 학교: ${state.school.school_name} (${state.school.sido || ""})` : state.statusText}</p>
-          <div class="bss-nav">
-            <button type="button" class="bss-nav-btn" id="bssCloseBtn">닫기</button>
-            <button type="button" class="bss-nav-btn primary" id="bssNextBtn" ${state.school ? "" : "disabled"}>1번 문항 시작하기</button>
-          </div>
-        </div>
-      `;
-
-      const input = root.querySelector("#bssSchoolInput");
-      const list = root.querySelector("#bssSchoolList");
-      let timer = null;
-      let searchSeq = 0;
-      let composing = false;
-      const escapeSchoolHtml = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-      async function searchSchools(rawQuery) {
-        const query = String(rawQuery ?? "").trim().replace(/[%_]/g, "").slice(0, 40);
-        const mySeq = ++searchSeq;
-        if (query.length < 1 || typeof supabaseClient === "undefined") {
-          list.innerHTML = "";
-          return;
-        }
-        let result = { data: null, error: null };
-        try {
-          result = await supabaseClient
-            .from("schools")
-            .select("school_id,school_name,sido,support_office")
-            .in("status", ["운영", "개교예정"])
-            .ilike("school_name", `%${query}%`)
-            .order("school_name", { ascending: true })
-            .limit(12);
-        } catch (err) {
-          result = { data: null, error: err };
-        }
-        if (mySeq !== searchSeq) return;
-        const rows = Array.isArray(result?.data) ? result.data : [];
-        if (result?.error) {
-          list.innerHTML = `<p class="bss-school-empty" role="status">학교를 찾지 못했어요. 잠시 후 다시 시도해 주세요.</p>`;
-          return;
-        }
-        if (rows.length === 0) {
-          list.innerHTML = `<p class="bss-school-empty" role="status">검색 결과가 없습니다. 학교 이름을 더 길게 적어 보세요.</p>`;
-          return;
-        }
-        list.innerHTML = rows.map(
-          (s) => `
-            <button type="button" class="bss-option-btn" data-school-id="${escapeSchoolHtml(s.school_id)}" aria-pressed="${state.school?.school_id === s.school_id}">
-              <span>${escapeSchoolHtml(s.school_name)}</span>
-              <span class="bss-school-meta">${escapeSchoolHtml(s.sido || "")} ${escapeSchoolHtml(s.support_office || "")}</span>
-            </button>`,
-        ).join("");
-        list.querySelectorAll("[data-school-id]").forEach((btn, idx) => {
-          btn.addEventListener("click", async () => {
-            state.school = rows[idx];
-            persist();
-            if (state.sessionId) {
-              callSurveyApi("set_school", { school_id: state.school.school_id }).catch(() => {});
-            }
-            render();
-          });
-        });
-      }
-
-      function scheduleSchoolSearch(value) {
-        clearTimeout(timer);
-        timer = setTimeout(() => void searchSchools(value), 180);
-      }
-      input?.addEventListener("compositionstart", () => { composing = true; });
-      input?.addEventListener("compositionend", (e) => { composing = false; scheduleSchoolSearch(e.target.value); });
-      input?.addEventListener("input", (e) => { if (!composing) scheduleSchoolSearch(e.target.value); });
-      input?.addEventListener("focus", (e) => { if (String(e.target.value || "").trim()) void searchSchools(e.target.value); });
-      root.querySelector("#bssCloseBtn")?.addEventListener("click", () => {
-        root.hidden = true;
-      });
-      root.querySelector("#bssNextBtn")?.addEventListener("click", async () => {
-        if (!state.school) return;
-        if (!state.sessionId) {
-          try {
-            const started = await callSurveyApi("start", { device_hash: getDeviceHashStub() });
-            const sid = started?.session_id ?? started?.session?.session_id ?? started?.session?.id ?? null;
-            if (sid) state.sessionId = sid;
-            if (state.sessionId && state.school?.school_id) {
-              await callSurveyApi("set_school", { school_id: state.school.school_id });
-            }
-          } catch (_) {
-            // keep local draft even if offline
-          }
-        }
-        state.step = 1;
-        persist();
-        render();
-      });
-      return;
-    }
-
-    const qKey = questions[state.step - 1];
-    const spec = getQuestionSpec(qKey);
-    const currentVal = state.answers[qKey];
-    const canProceed = isQuestionAnswered(qKey, currentVal);
-    const isSubjective = stageDef.pointsMode === "subjective";
+    const timeProblem = (qKey === "Q19" || qKey === "Q20") ? timeOrderProblem(state.answers) : "";
+    const attentionRows = attention && attention.qKey === qKey && spec.kind === "grid"
+      ? new Set((spec.rows || []).map((row, idx) => (isGridRowAnswered(spec, currentVal && typeof currentVal === "object" ? currentVal[row] : undefined) ? -1 : idx)).filter((idx) => idx >= 0))
+      : null;
+    const baseAnswered = isQuestionAnswered(qKey, currentVal);
+    const localCheck = baseAnswered ? validateAnswerValue(qKey, currentVal) : { ok: false };
+    const canProceed = baseAnswered && localCheck.ok && !timeProblem;
+    const atLastStep = state.step === totalSteps;
 
     let inputHtml = "";
     if (spec.kind === "time") {
-      inputHtml = `<input type="time" class="bss-time-input" id="bssTimeInput" value="${escapeAttr(currentVal || "")}" aria-label="${qKey}">`;
-    } else if (spec.kind === "textarea") {
-      inputHtml = `<textarea class="bss-textarea" id="bssTextarea" maxlength="${spec.maxLength || SUBJECTIVE_MAX_CHARS}" placeholder="학교 분위기, 업무, 관리자, 동료 등 겪은 일을 구체적으로 적어 주세요 (건너뛰기 가능)">${escapeAttr(currentVal || "")}</textarea>
+      inputHtml = renderTimeInput(spec, currentVal) + (timeProblem ? `<p class="bss-time-warning" id="bssTimeWarning" role="alert">⚠️ ${escapeHtmlText(timeProblem)}</p>` : "");
+    } else if (spec.kind === "textarea" || spec.kind === "text") {
+      inputHtml = `<textarea class="bss-textarea" id="bssTextarea" maxlength="${spec.maxLength || spec.max_length || SUBJECTIVE_MAX_CHARS}" placeholder="학교 분위기, 업무, 관리자, 동료 등 겪은 일을 구체적으로 적어 주세요 (건너뛰기 가능)">${escapeHtmlText(currentVal || "")}</textarea>
         <div class="bss-subjective-feedback" id="bssSubjectiveFeedback" aria-live="polite"></div>`;
     } else if (spec.kind === "multi") {
-      const selected = Array.isArray(currentVal) ? currentVal : [];
-      inputHtml = `<div class="bss-options" role="group" aria-label="${qKey}">${(spec.options || []).map((opt) => `
-        <button type="button" class="bss-option-btn" data-multi-opt="${escapeAttr(opt)}" aria-pressed="${selected.includes(opt)}">
-          <span>${opt}</span>
-        </button>`).join("")}</div>`;
+      inputHtml = renderMultiInput(spec, currentVal);
     } else if (spec.kind === "grid") {
-      const mapVal = currentVal && typeof currentVal === "object" ? currentVal : {};
-      inputHtml = `<div class="bss-grid">${(spec.rows || []).map((row) => `
-        <div class="bss-grid-row">
-          <div class="bss-grid-row-label">${row}</div>
-          <div class="bss-grid-cols">${(spec.columns || []).map((col) => `
-            <button type="button" class="bss-grid-col-btn" data-grid-row="${escapeAttr(row)}" data-grid-col="${escapeAttr(col)}" aria-pressed="${mapVal[row] === col}">${col}</button>`).join("")}
-          </div>
-        </div>`).join("")}</div>`;
+      const mapVal = currentVal && typeof currentVal === "object" && !Array.isArray(currentVal) ? currentVal : {};
+      const rows = spec.rows || [];
+      const answeredRows = rows.filter((r) => isGridRowAnswered(spec, mapVal[r])).length;
+      const missingIdx = rows.map((r, i) => (isGridRowAnswered(spec, mapVal[r]) ? -1 : i)).filter((i) => i >= 0);
+      inputHtml = `<div class="bss-grid-progress" aria-live="polite">
+          <span><strong>${answeredRows}</strong> / ${rows.length}행 응답</span>
+          ${missingIdx.length ? `<button type="button" class="bss-grid-jump" id="bssJumpMissing">빠진 행으로 이동</button>` : `<span class="bss-grid-complete">✓ 모두 답했어요</span>`}
+        </div>
+        ${renderGridInput(spec, qKey, currentVal, attentionRows)}`;
     } else {
-      inputHtml = `<div class="bss-options" role="radiogroup" aria-label="${qKey}">${(spec.options || []).map((opt) => `
-        <button type="button" class="bss-option-btn" data-opt="${escapeAttr(opt)}" aria-pressed="${currentVal === opt}">
-          <span>${opt}</span>
-        </button>`).join("")}</div>`;
+      inputHtml = renderChoiceInput(spec, qKey, currentVal);
     }
 
     const subjectiveScore = isSubjective ? scoreSubjectiveAnswer(currentVal || "", { prompt: spec.question }) : null;
-    const submitLabel = state.step === totalSteps
+    const submitLabel = atLastStep
       ? (isSubjective
           ? (subjectiveScore.points > 0 ? `5단계 제출하기 (+${subjectiveScore.points}개 예상)` : "건너뛰기 · 0개로 제출")
           : `${state.stage}단계 제출하기 (+${stageDef.points}개)`)
       : "다음 문항";
 
-    root.innerHTML = `
+    body.innerHTML = `
       <div class="bss-header">
         <div class="bss-stage-row">
           <span>${stageDef.title} (${state.step} / ${totalSteps})</span>
@@ -770,75 +1284,155 @@ function mountSelfSurvey() {
         </div>
         <div class="bss-progress-track"><div class="bss-progress-fill" style="width:${pct}%"></div></div>
       </div>
-      <div class="bss-card">
-        <span class="bss-q-kicker">${qKey} · ${isSubjective ? "5스테이지 주관식 · " : ""}${state.school?.school_name || ""}</span>
-        <h2 class="bss-q-title">${spec.question}</h2>
-        ${spec.description ? `<p class="bss-q-desc">${spec.description}</p>` : ""}
+      ${noticeHtml()}
+      <div class="bss-card${attention && attention.qKey === qKey && attention.rowIndex == null ? " is-attention" : ""}">
+        <span class="bss-q-kicker">${qKey} · ${isSubjective ? "5스테이지 주관식 · " : ""}${escapeHtmlText(state.school?.school_name || "")}</span>
+        <h2 class="bss-q-title">${escapeHtmlText(spec.question)}</h2>
+        ${spec.description ? `<p class="bss-q-desc">${escapeHtmlText(spec.description)}</p>` : ""}
         ${inputHtml}
-        <p class="bss-status" id="bssStatus">${state.statusText}</p>
+        <p class="bss-status" id="bssStatus" role="status" aria-live="polite">${escapeHtmlText(state.statusText)}</p>
         <div class="bss-nav">
           <button type="button" class="bss-nav-btn" id="bssPrevBtn">이전</button>
-          <button type="button" class="bss-nav-btn primary" id="bssNextBtn" ${canProceed ? "" : "disabled"}>
+          <button type="button" class="bss-nav-btn primary${canProceed ? "" : " is-incomplete"}" id="bssNextBtn">
             ${submitLabel}
           </button>
         </div>
       </div>
     `;
 
-    const feedbackBox = root.querySelector("#bssSubjectiveFeedback");
+    const feedbackBox = body.querySelector("#bssSubjectiveFeedback");
     if (feedbackBox) paintSubjectiveFeedback(feedbackBox, currentVal || "", spec.question);
+
+    function flashStatus(text) {
+      state.statusText = text;
+      const el = body.querySelector("#bssStatus");
+      if (el) el.textContent = text;
+    }
 
     function recordAnswer(val, rerender = true) {
       state.answers[qKey] = val;
       state.statusText = "";
+      state.notice = "";
+      clearAttention();
       persist();
       const timing = timingForSave(qKey);
       if (state.sessionId) {
-        callSurveyApi("save_answer", { question_key: qKey, value: val, timing }).catch(() => {});
+        setSaveState("저장 중…");
+        callSurveyApi("save_answer", { question_key: qKey, value: val, timing })
+          .then(() => setSaveState("임시저장됨 · 이 기기에 보관 중"))
+          .catch(() => setSaveState("이 기기에만 임시저장됨"));
       }
       if (rerender) render();
     }
 
-    root.querySelectorAll("[data-opt]").forEach((btn) => {
+    // 선택형 (스펙트럼 포함)
+    body.querySelectorAll("[data-opt]").forEach((btn) => {
       btn.addEventListener("click", () => recordAnswer(btn.getAttribute("data-opt"), true));
     });
-    root.querySelectorAll("[data-multi-opt]").forEach((btn) => {
+
+    // 기타·그 밖의 요인 직접 입력
+    const freeOpt = freeTextOption(spec);
+    const freeInput = body.querySelector("#bssFreeText");
+    if (freeInput && freeOpt) {
+      const commitFreeText = (e) => {
+        const text = String(e.target.value || "").slice(0, 300);
+        const val = text.trim() ? { value: freeOpt, text } : freeOpt;
+        state.answers[qKey] = val;
+        persist();
+        const timing = timingForSave(qKey);
+        if (state.sessionId) callSurveyApi("save_answer", { question_key: qKey, value: val, timing }).catch(() => {});
+      };
+      freeInput.addEventListener("input", () => {
+        clearTimeout(freeTextTimer);
+        freeTextTimer = setTimeout(() => commitFreeText({ target: freeInput }), 450);
+      });
+      freeInput.addEventListener("blur", () => {
+        clearTimeout(freeTextTimer);
+        commitFreeText({ target: freeInput });
+      });
+    }
+
+    // 다수 선택
+    body.querySelectorAll("[data-multi-opt]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const opt = btn.getAttribute("data-multi-opt");
         const prev = Array.isArray(state.answers[qKey]) ? [...state.answers[qKey]] : [];
-        const next = prev.includes(opt) ? prev.filter((x) => x !== opt) : [...prev, opt];
+        const ex = exclusiveOptions(spec);
+        let next;
+        if (prev.includes(opt)) {
+          next = prev.filter((x) => x !== opt);
+        } else if (ex.includes(opt)) {
+          next = [opt];
+        } else {
+          next = [...prev.filter((x) => !ex.includes(x)), opt];
+        }
         recordAnswer(next, true);
       });
     });
-    root.querySelectorAll("[data-grid-row]").forEach((btn) => {
+
+    // 그리드 (단일·복수·리커트 스펙트럼)
+    body.querySelectorAll("[data-grid-row][data-grid-col]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const row = btn.getAttribute("data-grid-row");
         const col = btn.getAttribute("data-grid-col");
-        const prev = state.answers[qKey] && typeof state.answers[qKey] === "object" ? { ...state.answers[qKey] } : {};
-        prev[row] = col;
+        const prev = state.answers[qKey] && typeof state.answers[qKey] === "object" && !Array.isArray(state.answers[qKey]) ? { ...state.answers[qKey] } : {};
+        if (spec.likert) {
+          prev[row] = col;
+        } else if (spec.grid_multiple) {
+          const ex = exclusiveColumns(spec);
+          const cur = Array.isArray(prev[row]) ? [...prev[row]] : [];
+          let next;
+          if (cur.includes(col)) next = cur.filter((x) => x !== col);
+          else if (ex.includes(col)) next = [col];
+          else next = [...cur.filter((x) => !ex.includes(x)), col];
+          if (next.length === 0) delete prev[row];
+          else prev[row] = next;
+        } else {
+          prev[row] = col;
+        }
         recordAnswer(prev, true);
       });
     });
-    root.querySelector("#bssTimeInput")?.addEventListener("change", (e) => recordAnswer(e.target.value, true));
-    root.querySelector("#bssTextarea")?.addEventListener("input", (e) => {
+
+    body.querySelector("#bssJumpMissing")?.addEventListener("click", () => {
+      const mapVal = state.answers[qKey] && typeof state.answers[qKey] === "object" ? state.answers[qKey] : {};
+      const idx = (spec.rows || []).findIndex((r) => !isGridRowAnswered(spec, mapVal[r]));
+      if (idx >= 0) {
+        attention = { qKey, rowIndex: idx };
+        flashStatus(`아직 답하지 않은 행이 있어요. ${idx + 1}번째 행부터 확인해 주세요.`);
+        render();
+      }
+    });
+
+    // 시각 선택
+    body.querySelector("#bssTimeSelect")?.addEventListener("change", (e) => recordAnswer(e.target.value, true));
+    body.querySelector("#bssTimeCustom")?.addEventListener("change", (e) => {
+      const v = String(e.target.value || "").slice(0, 5);
+      if (/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v)) recordAnswer(v, true);
+    });
+
+    // 주관식
+    body.querySelector("#bssTextarea")?.addEventListener("input", (e) => {
       const value = e.target.value;
       state.answers[qKey] = value;
       state.statusText = "";
+      state.notice = "";
       persist();
       const f = feedbackBox ? paintSubjectiveFeedback(feedbackBox, value, spec.question) : buildSubjectiveFeedback(value, spec.question);
-      const nextBtn = root.querySelector("#bssNextBtn");
-      if (nextBtn) {
-        nextBtn.textContent = f.points > 0 ? `5단계 제출하기 (+${f.points}개 예상)` : "건너뛰기 · 0개로 제출";
-      }
+      const nextBtn = body.querySelector("#bssNextBtn");
+      if (nextBtn) nextBtn.textContent = f.points > 0 ? `5단계 제출하기 (+${f.points}개 예상)` : "건너뛰기 · 0개로 제출";
     });
-    root.querySelector("#bssTextarea")?.addEventListener("blur", (e) => {
+    body.querySelector("#bssTextarea")?.addEventListener("blur", (e) => {
       const timing = timingForSave(qKey);
       if (state.sessionId) {
         callSurveyApi("save_answer", { question_key: qKey, value: e.target.value, timing }).catch(() => {});
       }
     });
 
-    root.querySelector("#bssPrevBtn")?.addEventListener("click", () => {
+    body.querySelector("#bssPrevBtn")?.addEventListener("click", () => {
+      clearAttention();
+      state.statusText = "";
+      state.notice = "";
       if (state.step > 1) {
         state.step -= 1;
       } else if (state.stage > 1) {
@@ -849,77 +1443,231 @@ function mountSelfSurvey() {
       }
       persist();
       render();
+      window.scrollTo({ top: 0, behavior: "auto" });
     });
 
-    root.querySelector("#bssNextBtn")?.addEventListener("click", async () => {
-      if (!isQuestionAnswered(qKey, state.answers[qKey])) return;
-      if (state.step < totalSteps) {
-        state.step += 1;
-        persist();
+    body.querySelector("#bssNextBtn")?.addEventListener("click", async () => {
+      if (state.saving) return;
+      const val = state.answers[qKey];
+      if (!isQuestionAnswered(qKey, val)) {
+        const rows = spec.kind === "grid"
+          ? (spec.rows || []).map((r, i) => (isGridRowAnswered(spec, val && typeof val === "object" ? val[r] : undefined) ? -1 : i)).filter((i) => i >= 0)
+          : [];
+        attention = { qKey, rowIndex: rows.length ? rows[0] : null };
+        if (spec.kind === "grid") flashStatus(`아직 답하지 않은 행이 ${rows.length}개 있어요. 강조된 행부터 답을 골라 주세요.`);
+        else if (spec.kind === "time") flashStatus("시각을 골라 주세요.");
+        else if (spec.kind === "multi") flashStatus("보기를 하나 이상 골라 주세요.");
+        else flashStatus("보기를 하나 골라 주세요.");
         render();
         return;
       }
-      state.saving = true;
-      state.statusText = `${state.stage}단계 응답을 저장하고 있습니다...`;
-      render();
-      try {
-        const stageAnswers = {};
-        for (const q of stageDef.questions) {
-          if (q === "Q51") {
-            stageAnswers[q] = typeof state.answers[q] === "string" ? state.answers[q] : "";
-          } else if (state.answers[q] !== undefined) {
-            stageAnswers[q] = state.answers[q];
-          }
-        }
-        let res = null;
-        if (state.sessionId) {
-          res = await callSurveyApi("submit_stage", {
-            stage: state.stage,
-            school_id: state.school?.school_id,
-            answers: stageAnswers,
-            timing: __sit.snapshot(),
-          });
-          if (res && res.error) {
-            state.statusText = res.error === "STAGE_INCOMPLETE"
-              ? "아직 답하지 않은 문항이 있어요. 확인 후 다시 제출해 주세요."
-              : "저장에 잠시 문제가 생겼습니다. 다시 시도해 주세요.";
-            state.saving = false;
-            render();
-            return;
-          }
-        }
-        if (res && Number.isFinite(Number(res.awarded_points))) {
-          state.awardedPoints[state.stage] = Number(res.awarded_points);
-        } else if (isSubjective) {
-          const local = scoreSubjectiveAnswer(stageAnswers.Q51 || "", { prompt: spec.question });
-          state.awardedPoints[state.stage] = local.points;
-        } else {
-          state.awardedPoints[state.stage] = stageDef.points;
-        }
-        if (!state.completedStages.includes(state.stage)) {
-          state.completedStages.push(state.stage);
-        }
-        state.step = -1;
-        state.statusText = "";
-        if (res && res.level_up === true) {
-          // v2.01.59: 레벨업(Lv.0→1, Lv.1→2) 축하 + 회원증 이동 버튼
-          state.levelUp = { from: Math.max(0, (Number(res.level) || 1) - 1), to: Number(res.level) || 1, total: Number(res.total_points) || earnedPoints };
-        }
-        persist();
-      } catch (_) {
-        state.statusText = "저장에 잠시 문제가 생겼습니다. 다시 시도해 주세요.";
-      } finally {
-        state.saving = false;
+      const checkOne = validateAnswerValue(qKey, val);
+      if (!checkOne.ok) {
+        attention = { qKey, rowIndex: checkOne.row ? spec.rows.indexOf(checkOne.row) : null };
+        flashStatus(`${qKey} 문항: ${ANSWER_ERROR_LABELS[checkOne.error] || "응답을 다시 확인해 주세요."}`);
         render();
+        return;
       }
+      if (timeProblem) {
+        flashStatus(timeProblem);
+        body.querySelector("#bssTimeWarning")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      if (!atLastStep) {
+        clearAttention();
+        state.step += 1;
+        state.statusText = "";
+        persist();
+        render();
+        window.scrollTo({ top: 0, behavior: "auto" });
+        return;
+      }
+      const stageCheck = validateStageLocal(stageDef);
+      if (!stageCheck.ok) {
+        jumpToCheckFailure(stageCheck);
+        return;
+      }
+      await submitCurrentStage(stageDef);
+    });
+
+    if (attention) applyAttention();
+  }
+
+  async function submitCurrentStage(stageDef) {
+    state.saving = true;
+    state.statusText = `${state.stage}단계 응답을 저장하고 있어요...`;
+    setSaveState("제출 중…");
+    render();
+    try {
+      const stageAnswers = {};
+      for (const q of stageDef.questions) {
+        if (q === "Q51") {
+          stageAnswers[q] = typeof state.answers[q] === "string" ? state.answers[q] : "";
+        } else if (state.answers[q] !== undefined) {
+          stageAnswers[q] = state.answers[q];
+        }
+      }
+      let res = null;
+      if (state.sessionId) {
+        res = await callSurveyApi("submit_stage", {
+          stage: state.stage,
+          school_id: state.school?.school_id,
+          answers: stageAnswers,
+          timing: __sit.snapshot(),
+        });
+        if (res && res.error) {
+          state.saving = false;
+          handleSubmitError(res);
+          render();
+          applyAttention();
+          return;
+        }
+      }
+      if (res && Number.isFinite(Number(res.awarded_points))) {
+        state.awardedPoints[state.stage] = Number(res.awarded_points);
+      } else if (stageDef.pointsMode === "subjective") {
+        const local = scoreSubjectiveAnswer(stageAnswers.Q51 || "", { prompt: getQuestionSpec("Q51")?.question });
+        state.awardedPoints[state.stage] = local.points;
+      } else {
+        state.awardedPoints[state.stage] = stageDef.points;
+      }
+      if (!state.completedStages.includes(state.stage)) {
+        state.completedStages.push(state.stage);
+      }
+      state.step = -1;
+      state.statusText = "";
+      state.notice = "";
+      clearAttention();
+      if (res && res.level_up === true) {
+        state.levelUp = { from: Math.max(0, (Number(res.level) || 1) - 1), to: Number(res.level) || 1, total: Number(res.total_points) || computeEarnedPoints(state.completedStages, state.awardedPoints) };
+      }
+      persist();
+    } catch (_) {
+      state.statusText = "서버와 연결이 잠시 끊겼어요. 입력한 내용은 이 기기에 임시저장되어 있으니 잠시 후 다시 제출해 주세요.";
+      setSaveState("이 기기에만 임시저장됨");
+    } finally {
+      state.saving = false;
+      render();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }
+
+  function renderDone() {
+    setSaveState("저장 완료 · 이 기기에도 보관 중");
+    const stageDef = STAGE_DEFS[state.stage] || STAGE_DEFS[1];
+    const nextStage = state.stage < LAST_STAGE ? state.stage + 1 : null;
+    const nextDef = nextStage ? STAGE_DEFS[nextStage] : null;
+    const earnedPoints = computeEarnedPoints(state.completedStages, state.awardedPoints);
+    const reachedLv2 = earnedPoints >= 200;
+    const stageAwarded = stageDef.pointsMode === "subjective"
+      ? Number(state.awardedPoints[state.stage] ?? 0) || 0
+      : stageDef.points;
+    const nextReward = nextDef
+      ? (nextDef.pointsMode === "subjective" ? `최대 +${nextDef.points}개` : `+${nextDef.points}개`)
+      : "";
+    const title = state.stage === LAST_STAGE
+      ? "모든 단계를 정성껏 마쳤습니다!"
+      : reachedLv2
+        ? "Lv.2 (배구공 200개) 달성을 축하합니다!"
+        : `${stageDef.title} 응답을 마쳤습니다.`;
+    const schoolQuery = state.school?.school_id ? `school-report.html?school_id=${encodeURIComponent(state.school.school_id)}` : null;
+    const isFirstStage = state.stage === 1;
+
+    let actions = "";
+    if (isFirstStage && nextDef) {
+      actions = `
+        <div class="bss-done-actions bss-done-actions-three">
+          <a class="bss-done-btn" id="bssGoMemberCard" href="member-card.html">🪪 회원증 확인</a>
+          ${schoolQuery ? `<a class="bss-done-btn" id="bssGoSchoolReport" href="${schoolQuery}">🏫 내 학교 결과 보러 가기</a>` : ""}
+          <button type="button" class="bss-done-btn primary" id="bssNextStageBtn">2단계 이어하기 (+${nextDef.points}개)</button>
+        </div>`;
+    } else if (nextDef) {
+      actions = `
+        <div class="bss-done-actions">
+          <button type="button" class="bss-done-btn primary" id="bssNextStageBtn">${nextDef.title} 이어하기 (${nextReward})</button>
+          ${schoolQuery ? `<a class="bss-done-btn" id="bssGoSchoolReport" href="${schoolQuery}">내 학교 결과 보러 가기</a>` : ""}
+          <a class="bss-done-btn" id="bssGoMemberCard" href="member-card.html">회원증 확인</a>
+        </div>`;
+    } else {
+      actions = `
+        <div class="bss-done-actions">
+          <a class="bss-done-btn primary" id="bssGoMemberCard" href="member-card.html">🪪 회원증에서 내 배구공 확인하기</a>
+          ${schoolQuery ? `<a class="bss-done-btn" id="bssGoSchoolReport" href="${schoolQuery}">내 학교 결과 보러 가기</a>` : ""}
+        </div>`;
+    }
+
+    body.innerHTML = `
+      <div class="bss-done-stage">
+        ${makeBallShower()}
+        <div class="bss-done-box">
+          <span class="bss-reward-pill">🎉 ${state.stage}단계 완료</span>
+          <div class="bss-done-count" aria-label="획득 배구공 ${stageAwarded}개">
+            <span class="bss-done-plus">+</span><strong class="bss-done-num">${stageAwarded}</strong><span class="bss-done-unit">개 획득!</span>
+          </div>
+          <p class="bss-done-cum">누적 배구공 <strong>${earnedPoints}개</strong>${reachedLv2 ? " · Lv.2 달성" : earnedPoints >= 100 ? " · Lv.1 달성" : ""}</p>
+          <h2 class="bss-q-title">${title}</h2>
+          <p class="bss-q-desc">${state.school ? `${escapeHtmlText(state.school.school_name)} 기록이 안전하게 저장되었습니다.` : "응답이 안전하게 저장되었습니다."} ${nextDef ? `이어서 ${nextDef.title}(${nextReward})에 참여할 수 있어요.` : "모든 단계의 응답을 마쳤어요. 감사합니다."}</p>
+          ${actions}
+          <div class="bss-done-sub">
+            <button type="button" class="bss-link-btn" id="bssReviewBtn">이 단계 다시 보기</button>
+            <button type="button" class="bss-link-btn" id="bssCloseDoneBtn">닫기 · 임시저장</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (state.levelUp) {
+      const detail = state.levelUp;
+      delete state.levelUp;
+      window.BeaguLevelUp?.celebrate({ ...detail, reason: "survey" });
+    }
+    body.querySelector("#bssReviewBtn")?.addEventListener("click", () => {
+      state.step = 1;
+      persist();
+      render();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    });
+    body.querySelector("#bssCloseDoneBtn")?.addEventListener("click", () => exitFocus());
+    body.querySelector("#bssNextStageBtn")?.addEventListener("click", () => {
+      if (!nextStage) return;
+      state.stage = nextStage;
+      state.step = 1;
+      state.statusText = "";
+      state.notice = "";
+      clearAttention();
+      persist();
+      render();
+      window.scrollTo({ top: 0, behavior: "auto" });
     });
   }
 
-  startBtn.addEventListener("click", () => {
-    root.hidden = false;
+  refreshStartLabel();
+  persist();
+
+  startBtn.addEventListener("click", async () => {
+    if (!hydrated) {
+      hydrated = true;
+      await hydrateFromServer();
+    }
+    if (!state.notice && (state.sessionId || state.step > 0 || Object.keys(state.answers || {}).length > 0)) {
+      if (!(state.stage === 1 && state.step === 0 && !state.school)) {
+        const def = STAGE_DEFS[state.stage] || STAGE_DEFS[1];
+        const where = state.step === -1
+          ? `${state.stage}단계 완료 화면`
+          : state.step === 0
+            ? "학교 선택"
+            : `${state.stage}단계 ${state.step}번 문항(${def.questions[state.step - 1] || ""})`;
+        state.notice = `이전 작성 내역을 불러왔습니다. ${where}부터 바로 이어서 진행합니다.`;
+      }
+    }
+    enterFocus();
     render();
-    root.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   });
+
+  // 창을 숨기거나 나가기 전에 임시저장
+  window.addEventListener("pagehide", () => persist());
+  document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); });
 }
 
 if (typeof document !== "undefined") {
