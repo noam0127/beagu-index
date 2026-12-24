@@ -406,7 +406,7 @@ const bollyCard=(q)=>{const article=element('article','beagu-editorial-card');ar
  article.append(element('p','beagu-editorial-kind','배구지수 · '+q.kind),element('h3','beagu-editorial-title',q.title),element('p','beagu-editorial-body',q.body));
  const link=element('a','beagu-editorial-link',q.cta);link.href=q.href;article.append(link);return article;};
 const bollyProvider={
- topics:[{id:BOLLY_TOPIC_ID,order:22,title:'볼리에게 물어보기',description:'궁금한 질문을 누르면 볼리 대화창에서 질문이 자동으로 전송돼요.',total:0,link:{label:'볼리 열기 →',href:'school-qa.html'}}],
+ topics:[{id:BOLLY_TOPIC_ID,order:32,title:'볼리에게 물어보기',description:'궁금한 질문을 누르면 볼리 대화창에서 질문이 자동으로 전송돼요.',total:0,link:{label:'볼리 열기 →',href:'school-qa.html'}}],
  draw(id,count,target){
   const list=bollyQuestions();if(id!==BOLLY_TOPIC_ID||!list.length)return {added:0,remaining:0};
   const take=Math.max(1,Math.min(12,Math.floor(count)||4)),start=target.childElementCount,end=Math.min(list.length,start+take);
