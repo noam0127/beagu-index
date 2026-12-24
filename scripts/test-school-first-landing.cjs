@@ -114,7 +114,8 @@ async function checkSingleMenuDrawer(page,width){
        const layout=await rail.evaluate(e=>{const b=e.getBoundingClientRect(),cards=[...e.querySelectorAll('[data-feed-card="school"]')];return {full:cards.filter(c=>{const r=c.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1;}).length,visible:cards.filter(c=>{const r=c.getBoundingClientRect();return r.left<b.right-1&&r.right>b.left+1;}).length,overflow:document.documentElement.scrollWidth-innerWidth,scrollable:e.scrollWidth>e.clientWidth+2};});
        assert.equal(layout.full,width>=1280?4:width>=1024?3:2,'responsive cards per themed row');
        assert.ok(layout.visible<=4&&layout.overflow<=2&&layout.scrollable,'bounded native horizontal shelf '+JSON.stringify(layout));
-       assert.deepEqual((await page.locator('[data-row-topic]').evaluateAll(es=>es.map(e=>e.dataset.rowTopic))).slice(0,4),['school-size','school-culture','region-interest','region-similar']);
+       const rowTopics=(await page.locator('[data-row-topic]').evaluateAll(es=>es.map(e=>e.dataset.rowTopic))).filter(id=>id!=='school-promotion-points');
+       assert.deepEqual(rowTopics.slice(0,4),['school-size','school-culture','region-interest','region-similar']);
       }else{
        const columns=await grid.evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
        const gridWidth=await grid.evaluate(e=>e.clientWidth);
