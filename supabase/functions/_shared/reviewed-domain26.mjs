@@ -46,7 +46,8 @@ export async function readDomains26(admin,id,level,digest){
   for(const item of items){
    const label=definitions[item.key]?.[0],rank=rankItems[item.key];
    if(!label||!rank)continue;
-   const comparison=buildDomainComparison({year:2026,edition:formula,school:id,label,value:item.value,level:2,sizeYear:2026,rank});
+   // 2-1(2026-12-24 석담님 결정): 2026 분야별 지수 등급 비교는 Lv.1부터 연다(점수 access_level=1과 같음).
+   const comparison=buildDomainComparison({year:2026,edition:formula,school:id,label,value:item.value,level:1,sizeYear:2026,rank});
    if(comparison)item.comparison=comparison;
   }
  }
