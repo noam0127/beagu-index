@@ -114,7 +114,14 @@ async function checkSingleMenuDrawer(page,width){
        const layout=await rail.evaluate(e=>{const b=e.getBoundingClientRect(),cards=[...e.querySelectorAll('[data-feed-card="school"]')];return {full:cards.filter(c=>{const r=c.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1;}).length,visible:cards.filter(c=>{const r=c.getBoundingClientRect();return r.left<b.right-1&&r.right>b.left+1;}).length,overflow:document.documentElement.scrollWidth-innerWidth,scrollable:e.scrollWidth>e.clientWidth+2};});
        assert.equal(layout.full,width>=1280?4:width>=1024?3:2,'responsive cards per themed row');
        assert.ok(layout.visible<=4&&layout.overflow<=2&&layout.scrollable,'bounded native horizontal shelf '+JSON.stringify(layout));
-       assert.deepEqual((await page.locator('[data-row-topic]').evaluateAll(es=>es.map(e=>e.dataset.rowTopic))).slice(0,4),['school-size','school-culture','region-interest','region-similar']);
+       const allTopics=await page.locator('[data-row-topic]').evaluateAll(es=>es.map(e=>e.dataset.rowTopic));
+       const promotionFirst=allTopics[0]==='school-promotion-points';
+       assert.equal(new Set(allTopics).size,allTopics.length,'no duplicate row topics');
+       const rowTopics=allTopics.filter(id=>id!=='school-promotion-points');
+       // The 승진가산점 shelf (order 5) takes one of the four initial row slots when present.
+       const expectedTopics=['school-size','school-culture','region-interest','region-similar'];
+       assert.deepEqual(rowTopics.slice(0,promotionFirst?3:4),expectedTopics.slice(0,promotionFirst?3:4),'topic rows keep the original subject order');
+       if(promotionFirst)assert.equal(rowTopics.includes('region-similar'),false,'region-similar follows after 더 보기 when the promotion shelf is first');
       }else{
        const columns=await grid.evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
        const gridWidth=await grid.evaluate(e=>e.clientWidth);

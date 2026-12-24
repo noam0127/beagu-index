@@ -126,11 +126,14 @@
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 40;
     padding: calc(env(safe-area-inset-top, 0px) + 8px) 14px 14px;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, .96) 0%, rgba(255, 255, 255, .8) 58%, rgba(255, 255, 255, 0) 100%);
+    /* v2.01.54 모바일 겹침 수정: 「배구지수 AI」·「볼리 Lv」가 있는 높이까지는 불투명하게 덮고
+       아래 padding(14px)에서만 부드럽게 사라진다. (스크롤된 「이렇게 물어봐도 좋아요」 등이
+       헤더 글자와 겹쳐 보이지 않게 calc(100% - Npx)로 헤더 높이에 맞춘다.) */
+    background: linear-gradient(to bottom, rgba(255, 255, 255, .97) 0%, rgba(255, 255, 255, .96) calc(100% - 12px), rgba(255, 255, 255, .82) calc(100% - 4px), rgba(255, 255, 255, 0) 100%);
     -webkit-backdrop-filter: blur(18px) saturate(150%);
     backdrop-filter: blur(18px) saturate(150%);
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 8px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 8px), transparent 100%);
     pointer-events: none;
   }
   .topbar-inner {
@@ -232,6 +235,24 @@
     margin: 8px auto 0; max-width: 400px;
     font-size: 14px; color: var(--muted); line-height: 1.6;
     word-break: keep-all; text-wrap: balance;
+  }
+  /* 환영 말풍선(v2.01.54) — 방문·새 대화마다 다른 인사가 말풍선으로 뜬다 */
+  .welcome-bubble {
+    width: min(520px, 100%); margin: 0 auto; padding: 14px 18px 15px;
+    text-align: left; background: #fff;
+    border: 1px solid rgba(37, 99, 235, .16);
+    border-radius: 20px 20px 20px 6px;
+    box-shadow: 0 10px 26px rgba(37, 99, 235, .12);
+    animation: rise .3s ease-out both;
+  }
+  .welcome-bubble-name {
+    display: inline-block; margin-bottom: 5px; padding: 1px 9px;
+    font-size: 11px; font-weight: 800; letter-spacing: .02em; color: #1d4ed8;
+    background: rgba(37, 99, 235, .1); border-radius: 999px;
+  }
+  .welcome-bubble-text {
+    margin: 0; font-size: 15.5px; font-weight: 650; line-height: 1.62;
+    color: var(--ink); word-break: keep-all; text-wrap: pretty;
   }
   /* 재방문 진입 — 지난 대화 이어가기 (시작 화면에서 가장 먼저 눈에 띄게) */
   .resume-card {
@@ -903,7 +924,7 @@
     .topbar.bolly-thinking .bolly-avatar,
     .topbar.bolly-laughing .bolly-avatar,
     .think-bubble,
-    .msg, .resume-card, .today-card, .examples button, .code-card, .personal-welcome,
+    .msg, .resume-card, .today-card, .examples button, .code-card, .personal-welcome, .welcome-bubble,
     .pending-dots i, .level-menu, .privacy-sheet { animation: none !important; }
     .examples button:hover { transform: none; }
     .pending-stage, .gauge-needle, .examples button,
@@ -1069,11 +1090,11 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
         <!-- 시작 화면: 인사 + 예시 질문 칩 -->
         <div class="welcome" id="welcome">
           
-          <h1 class="welcome-title">안녕하세요, 볼리예요</h1>
-          <p class="welcome-sub">
-            전보를 앞둔 선생님이 가려는 학교를 미리 아는 곳, 배구지수의 AI예요.
-            학교명을 말해 주시면 근무환경과 교직문화를 찾아드릴게요.
-          </p>
+          <h1 class="sr-only">볼리에게 묻기</h1>
+          <div class="welcome-bubble" id="welcome-bubble">
+            <span class="welcome-bubble-name">볼리</span>
+            <p class="welcome-bubble-text" id="welcome-bubble-text" role="status" aria-live="polite">안녕하세요, 선생님. 볼리예요. 전보를 앞둔 선생님이 가려는 학교를 미리 아는 곳이에요. 궁금한 학교를 말해 주시면 근무환경과 교직문화를 찾아드릴게요.</p>
+          </div>
           <p class="login-hint hidden" id="login-hint">대화를 저장하려면 개인참여코드로 인증해 주세요.</p>
 
 
@@ -2650,6 +2671,7 @@ function clearConversation() {
   questionEl.value = "";
   autoResizeQuestion();
   setComposerEnabled(!!activeSession && !limitReached);
+  rotateWelcomeBubble();
 }
 
 function scrollStreamToEnd() {
@@ -2943,6 +2965,199 @@ document.getElementById("examples").addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (button) submitQuestion(button.dataset.question || button.textContent);
 });
+
+/* ------------------------------------------------------------------ *
+ * 환영 말풍선(v2.01.54) — 방문·새 대화마다 다른 인사
+ * - 말풍선 문구는 아래 풀에서 고른다. 이 기기의 방문 횟수를 세어 한 번
+ *   들를 때마다 다음 멘트로 넘어가고, 저장소를 쓸 수 없으면 날짜로 고른다.
+ * - 특정 학교·지역·수치는 넣지 않는 일반 환영 인사만 담는다.
+ * ------------------------------------------------------------------ */
+const WELCOME_BUBBLES = [
+  "안녕하세요, 선생님. 볼리예요. 전보를 앞두고 가려는 학교가 마음에 걸리실 때, 조용히 같이 살펴보러 왔어요. 궁금한 학교 이름이나 지역을 말해 주세요.",
+  "선생님, 오늘도 들러 주셔서 고마워요. 볼리예요. 학교 이름을 말해 주시면 근무환경과 교직문화를 찾아드릴게요. 가벼운 얘기도 좋아요.",
+  "안녕하세요, 선생님. 볼리예요. 교무실의 하루가 조금 더 예측 가능해지면 좋겠다는 마음으로 여기 있어요. 궁금한 학교부터 편하게 물어봐 주세요.",
+  "어서 오세요, 선생님. 볼리예요. 오늘 수업은 어떠셨어요? 궁금한 학교, 지역 이야기, 혹은 그냥 한숨 쉬고 싶은 날의 얘기도 다 좋아요.",
+  "선생님, 반가워요. 볼리예요. 전보·승진·근무환경, 어디서부터 볼지 막막할 때 함께 정리해 드릴게요. 어떤 게 가장 궁금하세요?",
+  "안녕하세요, 선생님. 볼리예요. 학교를 줄 세우지 않고, 선생님이 고를 기준을 세우도록 돕는 친구예요. 오늘은 어떤 학교가 궁금하세요?",
+  "들러 주셔서 반가워요, 선생님. 볼리예요. 궁금한 학교 이름 하나만 던져 주셔도 좋고, 지역 이름으로 넓게 살펴봐도 좋아요.",
+  "선생님, 안녕하세요. 볼리예요. 하루의 틈을 내어 찾아와 주셨네요. 지금 마음에 걸리는 학교가 있다면 같이 들여다봐요.",
+  "어서 오세요, 선생님. 볼리예요. 선생님의 시간과 존엄이 지켜지는 학교를 찾는 걸 돕고 싶어요. 편하게 물어봐 주세요.",
+  "안녕하세요, 선생님. 볼리예요. 처음 오셨어도, 다시 오셨어도 반가워요. 궁금한 학교나 지역을 말해 주시면 공개된 자료로 찾아드릴게요.",
+  "선생님, 오늘 하루도 애쓰셨어요. 볼리예요. 잠깐 앉아 쉬어 가는 마음으로, 궁금한 학교 얘기 편하게 나눠요.",
+  "반가워요, 선생님. 볼리예요. 승진가산점·전보·학교 분위기까지, 확인된 자료만 차분히 안내해 드릴게요. 무엇이 궁금하세요?",
+];
+const WELCOME_VISIT_KEY = "beagu-bolly-visit-v1";
+function kstDateParts() {
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+    const byType = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return { year: Number(byType.year), month: Number(byType.month), day: Number(byType.day) };
+  } catch (_) {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+  }
+}
+function dayNumberKst(parts) {
+  return Math.floor(Date.UTC(parts.year, parts.month - 1, parts.day) / 86400000);
+}
+let welcomeRotation = 0;
+function nextWelcomeIndex() {
+  const day = dayNumberKst(kstDateParts());
+  let visits = 0;
+  try {
+    visits = Number(localStorage.getItem(WELCOME_VISIT_KEY)) || 0;
+    localStorage.setItem(WELCOME_VISIT_KEY, String(visits + 1));
+  } catch (_) { visits = 0; }
+  return (day + visits + welcomeRotation) % WELCOME_BUBBLES.length;
+}
+function rotateWelcomeBubble() {
+  const textEl = document.getElementById("welcome-bubble-text");
+  if (!textEl) return;
+  const count = WELCOME_BUBBLES.length;
+  let index;
+  if (!window.__bollyWelcomeSet) {
+    index = nextWelcomeIndex();
+    window.__bollyWelcomeSet = true;
+  } else {
+    welcomeRotation += 1;
+    index = nextWelcomeIndex();
+  }
+  textEl.textContent = WELCOME_BUBBLES[((index % count) + count) % count];
+}
+rotateWelcomeBubble();
+
+/* ------------------------------------------------------------------ *
+ * 매일 바뀌는 예시 질문 칩(v2.01.54)
+ * - 한국 날짜(YYYY-MM-DD)를 씨앗으로 다섯 배지(학교·전보·안내·이용법·지역)의
+ *   문장 풀에서 8개(학교1·전보1·안내2·이용법1·지역3)를 골라 붙인다.
+ * - 같은 날에는 누구에게나 같은 칩, 날짜가 바뀌면 다른 조합·순서가 된다.
+ * - 학교는 공개 학교명부의 대표 학교만 쓰고, 본인 학교명(명주초·유천초)은
+ *   넣지 않는다. 문구는 모두 실웹 Edge에서 answered·service_answer를 확인했다.
+ * ------------------------------------------------------------------ */
+const DAILY_CHIP_POOL = {
+  school: [
+    { label: "서울답십리초는 어떤 학교야?", question: "서울답십리초는 어떤 학교야?" },
+    { label: "해강초는 어떤 학교야?", question: "해강초는 어떤 학교야?" },
+    { label: "한라초는 어떤 학교야?", question: "한라초는 어떤 학교야?" },
+    { label: "대구삼육초는 어떤 학교야?", question: "대구삼육초는 어떤 학교야?" },
+    { label: "인천송현초는 어떤 학교야?", question: "인천송현초는 어떤 학교야?" },
+    { label: "광주효동초는 어떤 학교야?", question: "광주효동초는 어떤 학교야?" },
+  ],
+  transfer: [
+    { label: "전보 전에 꼭 봐야 할 지표가 뭐야?", question: "전보 전에 꼭 봐야 할 지표가 뭐야?" },
+    { label: "좋은 학교는 어떤 학교인가요?", question: "좋은 학교는 어떤 학교인가요?" },
+    { label: "신규 발령인데 학교 고를 때 뭐 봐야 해?", question: "신규 발령인데 학교 고를 때 뭐 봐야 해?" },
+    { label: "작은 학교와 큰 학교 중 어디가 더 나을까요?", question: "작은 학교와 큰 학교 중 어디가 더 나을까요?" },
+    { label: "전보 가기 전에 뭐부터 확인하면 좋을까?", question: "전보 가기 전에 학교에서 뭘 먼저 확인하면 좋을까?" },
+    { label: "승진가산점 있는 학교와 단순 연구학교는 뭐가 달라요?", question: "승진가산점이 있는 학교랑 단순 연구학교는 뭐가 달라요?" },
+    { label: "교육실습협력학교는 다 승진가산점을 주나요?", question: "교육실습협력학교는 다 승진가산점을 주나요?" },
+    { label: "연구학교·도서벽지·농어촌 가산점은 어떻게 확인하나요?", question: "연구학교·도서벽지·농어촌 가산점은 어떻게 확인하나요?" },
+  ],
+  tip: [
+    { label: "배구지수 높으면 좋은 학교인가요?", question: "배구지수 높으면 좋은 학교인가요?" },
+    { label: "배구지수가 낮으면 좋은 학교인가요?", question: "배구지수가 낮으면 좋은 학교인가요?" },
+    { label: "백분위는 어떻게 해석해요?", question: "백분위는 어떻게 해석해요?" },
+    { label: "배구지수는 결국 학교를 줄 세우는 건가요?", question: "배구지수는 결국 학교를 평가하고 줄 세우는 거 아닌가요?" },
+    { label: "응답이 1~2명뿐인데 믿을 수 있나요?", question: "응답이 1~2명뿐인데 믿을 수 있나요?" },
+    { label: "모름 비율이 왜 이렇게 높아요?", question: "모름 비율이 왜 이렇게 높아요?" },
+    { label: "교장이 바뀌었는데 작년 자료 참고해도 되나요?", question: "교장 선생님이 바뀌었는데 작년 자료 참고해도 되나요?" },
+    { label: "2026년 분야별 지수 8종은 어떻게 읽나요?", question: "2026년 분야별 지수 8종은 어떻게 읽나요?" },
+    { label: "배구를 안 하는데 왜 배구지수가 있나요?", question: "우리 학교는 배구를 안 하는데 왜 배구지수가 있나요?" },
+  ],
+  guide: [
+    { label: "배구지수 어떻게 사용해요?", question: "배구지수 어떻게 사용해요?" },
+    { label: "배구지수 처음인데 뭐부터 보면 좋아?", question: "배구지수 처음인데 뭐부터 보면 좋아?" },
+    { label: "레벨업은 어떻게 하나요?", question: "레벨업은 어떻게 하나요?" },
+    { label: "개인참여코드는 어떻게 받나요?", question: "개인참여코드는 어떻게 받나요?" },
+    { label: "참여코드를 잃어버렸는데 다시 받을 수 있나요?", question: "참여코드를 잃어버렸는데 다시 받을 수 있나요?" },
+  ],
+  region: [
+    { label: "2025 서울 조퇴보고 비율", question: "2025년 서울 조퇴 구두보고 비율 알려줘" },
+    { label: "2025 강원 방학근무 비율", question: "2025년 강원 방학 중 근무 비율 알려줘" },
+    { label: "2025 경기 민원대응팀 비율", question: "2025년 경기 민원대응팀 비율 알려줘" },
+    { label: "2025 전남 업무분장 비율", question: "2025년 전남 업무분장 비율 알려줘" },
+    { label: "2025 제주 친목회 비율", question: "2025년 제주 친목회 비율 알려줘" },
+    { label: "2025 충남 아동학대 신고 비율", question: "2025년 충남 아동학대 신고 횟수 비율 알려줘" },
+    { label: "2025 부산 결재 소요시간 비율", question: "2025년 부산 결재 소요시간 비율 알려줘" },
+    { label: "2025 경북 수업시수 비율", question: "2025년 경북 수업시수 비율 알려줘" },
+    { label: "2025 대구 조퇴보고 비율", question: "2025년 대구 조퇴 구두보고 비율 알려줘" },
+    { label: "2025 인천 방학근무 비율", question: "2025년 인천 방학 중 근무 비율 알려줘" },
+    { label: "2025 대전 업무분장 비율", question: "2025년 대전 업무분장 비율 알려줘" },
+    { label: "2025 광주 민원대응팀 비율", question: "2025년 광주 민원대응팀 비율 알려줘" },
+    { label: "2025 울산 친목회 비율", question: "2025년 울산 친목회 비율 알려줘" },
+    { label: "2025 경남 결재 소요시간 비율", question: "2025년 경남 결재 소요시간 비율 알려줘" },
+    { label: "2025 충북 아동학대 신고 비율", question: "2025년 충북 아동학대 신고 횟수 비율 알려줘" },
+    { label: "2025 세종 수업시수 비율", question: "2025년 세종 수업시수 비율 알려줘" },
+  ],
+};
+const CHIP_KIND_LABELS = { school: "학교", transfer: "전보", tip: "안내", guide: "이용법", region: "지역" };
+const DAILY_CHIP_PLAN = [["school", 1], ["transfer", 1], ["tip", 2], ["guide", 1], ["region", 3]];
+function chipHash(text) {
+  let h = 2166136261;
+  for (const ch of String(text)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return h >>> 0;
+}
+const DAILY_EXAMPLE_THEMES = [
+  // 날짜마다 주제 묶음이 바뀌어 같은 풀이어도 배열 순서가 달라진다(5개 배지 균형은 유지).
+  ["school", "transfer", "tip", "tip", "guide", "region", "region", "region"],
+  ["tip", "school", "region", "transfer", "tip", "region", "guide", "region"],
+  ["region", "tip", "school", "region", "transfer", "guide", "tip", "region"],
+];
+function renderDailyExamples() {
+  const host = document.getElementById("examples");
+  if (!host) return;
+  const parts = kstDateParts();
+  const seed = parts.year + "-" + String(parts.month).padStart(2, "0") + "-" + String(parts.day).padStart(2, "0");
+  const dayNumber = dayNumberKst(parts);
+  const theme = DAILY_EXAMPLE_THEMES[dayNumber % DAILY_EXAMPLE_THEMES.length];
+  const taken = new Set();
+  const chosen = [];
+  for (const kind of theme) {
+    const pool = DAILY_CHIP_POOL[kind] || [];
+    if (!pool.length) continue;
+    const ordered = pool
+      .map((chip, i) => ({ chip, key: chipHash(seed + "|" + kind + "|" + i + "|" + chip.question) }))
+      .sort((a, b) => a.key - b.key || a.chip.question.localeCompare(b.chip.question, "ko"));
+    const pick = ordered.find((x) => !taken.has(x.chip.question)) || ordered[0];
+    taken.add(pick.chip.question);
+    chosen.push({ kind, ...pick.chip });
+  }
+  if (!chosen.length) return;
+  host.dataset.dailySeed = seed;
+  const makeChip = (chip) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.kind = chip.kind;
+    button.dataset.question = chip.question;
+    const badge = document.createElement("span");
+    badge.className = "chip-kind";
+    badge.textContent = CHIP_KIND_LABELS[chip.kind] || "질문";
+    const label = typeof document.createTextNode === "function" ? document.createTextNode(chip.label) : { textContent: chip.label };
+    button.appendChild(badge);
+    button.appendChild(label);
+    return button;
+  };
+  const chips = chosen.map(makeChip);
+  if (typeof host.replaceChildren === "function") {
+    host.replaceChildren(...chips);
+  } else if (Array.isArray(host.children)) {
+    host.children.length = 0;
+    for (const chip of chips) host.appendChild(chip);
+  }
+}
+renderDailyExamples();
+
+/* 둘러보기 주제피드에서 「볼리에게 물어보기」로 넘어올 때 질문을 미리 채운다. */
+(function prefillAskFromQuery() {
+  try {
+    const ask = new URL(window.location.href).searchParams.get("ask");
+    if (!ask || !questionEl) return;
+    const clean = String(ask).trim().slice(0, 400);
+    if (!clean) return;
+    questionEl.value = clean;
+    autoResizeQuestion();
+  } catch (_) {}
+})();
 
 if (resumeButton) resumeButton.addEventListener("click", () => {
   if (historyPanel.classList.contains("hidden")) openHistory(); else closeHistory();

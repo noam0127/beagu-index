@@ -171,3 +171,22 @@ assert.match(byId(themeTopics,'school-sea').description,/바다와의 거리는 
 assert.match(byId(themeTopics,'school-pretty-name').description,/좋고 나쁨과는 관계없어요/);
 assert.deepEqual(themeTopics.filter(t=>t.id.startsWith('school-')&&[69,72,74].includes(t.order)).length,3,'theme orders');
 console.log('DESKTOP TOPIC MODEL PASS: selected sources, genuine dimension ordering, same-unit peers, missing data, seed exclusion, cold start, paused/locked personalization, ranked/likes/sprout shelves without views, silent heart and subscription ordering');
+
+// v2.01.54 승진가산점 주제 행 — 공개 학교명부에서 승인된 2026 법정 지정
+// (도서·벽지·접적 323교)만 모으고, 단순 연구학교 지정은 넣지 않는다.
+{
+ const realDirectory=core.directoryIndex(require('../data/public-compare-school-directory-v1.json'));
+ const realArgs={directory:realDirectory,basics:new Map(),historyIndex:new Map(),history:{schema:1,paused:true,schools:[],regions:[]},level:0,seed:'promotion-model'};
+ const realTopics=schoolTopics({...realArgs,rows:core.rankSchools(realArgs)},core);
+ const promo=realTopics.find(t=>t.id==='school-promotion-points');
+ assert.ok(promo,'promotion shelf exists with the public directory');
+ assert.equal(promo.title,'승진가산점이 있는 학교');
+ assert.equal(promo.order,5);
+ assert.equal(promo.entries.length,323);
+ assert.equal(new Set(promo.entries.map(r=>r.id)).size,323);
+ assert.match(promo.description,/단순 연구학교 지정/);
+ assert.match(promo.description,/Lv\.2/);
+ assert.ok(promo.link&&promo.link.href.startsWith('school-qa.html?ask='),'shelf links to Bolly');
+ assert.ok(promo.entries.every(r=>r.name!=='명주초등학교'&&r.name!=='유천초등학교'));
+}
+console.log('PASS promotion shelf (323 approved statutory designations, Bolly link)');
