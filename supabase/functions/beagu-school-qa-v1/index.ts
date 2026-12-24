@@ -338,7 +338,7 @@ type QuestionLogEntry = {
   aiLevel?: string | null;
 };
 
-const BOLLY_EDGE_VERSION = 125;
+const BOLLY_EDGE_VERSION = 126;
 
 async function recordQuestion(caller: Caller, entry: QuestionLogEntry): Promise<void> {
   // 공통·혼합 인증은 별도의 질문 개선용 수집표에도 질문을 저장하지 않는다.
@@ -1304,6 +1304,12 @@ function recoverSimpleQuestion(
   return null;
 }
 
+// v2.02.01 무포기 응답: 해석 제공자가 일시 장애·타임아웃이어도 곧바로 포기하지 않고
+// 같은 제공자 순서를 예산 안에서 몇 차례 더 시도한다. 응답을 하나라도 받으면(해석 불가) 재시도하지 않는다.
+const AI_INTERPRET_ROUNDS = 3;
+const AI_INTERPRET_RETRY_DELAY_MS = 600;
+const AI_INTERPRET_TOTAL_BUDGET_MS = 45_000;
+
 async function interpretWithAi(
   question: string,
   catalog: CatalogItem[] = QUESTION_CATALOG,
@@ -1318,43 +1324,52 @@ async function interpretWithAi(
   const failures: string[] = [];
   const rejections: string[] = [];
   const outputs: string[] = [];
-  for (const name of order) {
-    const result = await AI_PROVIDERS[name](system, user, true, AI_INTERPRET_TIMEOUT_MS);
-    if (!result.ok) {
-      // 키가 없는 제공자는 장애가 아니므로 진단 코드에 넣지 않는다.
-      if (result.code !== "not_configured") failures.push(`${name}:${result.code}`);
-      continue; // 키 없음/장애 → 다음 제공자
-    }
-    sawResponse = true;
-    // 검증은 core가 한다. 허용 밖 키·값·인젝션은 전부 clarify로 떨어진다.
-    let validated: { ok: boolean; query?: unknown; reason?: unknown } = validateAiQuery(result.text, { catalog });
-    if (!validated.ok) {
-      // 기존 5개 의도 밖의 구조화 계획(비교·지역 비교·추세·복합 조건·해석·공개 승인 전)은
-      // core.validateAiPlan이 의도·key·연도·선택지·지역을 화이트리스트로 검증한다.
-      const planChecked = validateAiPlan(result.text, { catalog });
-      if (planChecked.ok) {
-        const plan = planChecked.plan as ExtendedPlan;
-        if (plan.intent === "interpretation" && ["service_scope", "index_not_provided"].includes(String(plan.topic))) {
-          const recovered = recoverSimpleQuestion(question, catalog, options.context);
-          if (recovered) return recovered;
+  const startedAt = Date.now();
+  for (let round = 1; round <= AI_INTERPRET_ROUNDS; round++) {
+    for (const name of order) {
+      const result = await AI_PROVIDERS[name](system, user, true, AI_INTERPRET_TIMEOUT_MS);
+      if (!result.ok) {
+        // 키가 없는 제공자는 장애가 아니므로 진단 코드에 넣지 않는다.
+        if (result.code !== "not_configured") failures.push(`${name}:${result.code}`);
+        continue; // 키 없음/장애 → 다음 제공자
+      }
+      sawResponse = true;
+      // 검증은 core가 한다. 허용 밖 키·값·인젝션은 전부 clarify로 떨어진다.
+      let validated: { ok: boolean; query?: unknown; reason?: unknown } = validateAiQuery(result.text, { catalog });
+      if (!validated.ok) {
+        // 기존 5개 의도 밖의 구조화 계획(비교·지역 비교·추세·복합 조건·해석·공개 승인 전)은
+        // core.validateAiPlan이 의도·key·연도·선택지·지역을 화이트리스트로 검증한다.
+        const planChecked = validateAiPlan(result.text, { catalog });
+        if (planChecked.ok) {
+          const plan = planChecked.plan as ExtendedPlan;
+          if (plan.intent === "interpretation" && ["service_scope", "index_not_provided"].includes(String(plan.topic))) {
+            const recovered = recoverSimpleQuestion(question, catalog, options.context);
+            if (recovered) return recovered;
+          }
+          // 모델이 다른 학교나 지표를 골랐더라도 명시된 학교명·지역·지표를 우선한다.
+          if (plan.intent === "official_fact") return { kind: "plan", plan: checkedOfficialFact(question, catalog) ?? plan };
+          return { kind: "plan", plan };
         }
-        // 모델이 다른 학교나 지표를 골랐더라도 명시된 학교명·지역·지표를 우선한다.
-        if (plan.intent === "official_fact") return { kind: "plan", plan: checkedOfficialFact(question, catalog) ?? plan };
-        return { kind: "plan", plan };
+        validated = planChecked;
       }
-      validated = planChecked;
-    }
-    if (validated.ok) {
-      if ((validated.query as QaAnyQuery).intent === "school_info") {
-        const plan = checkedOfficialFact(question, catalog);
-        if (plan) return { kind: "plan", plan };
+      if (validated.ok) {
+        if ((validated.query as QaAnyQuery).intent === "school_info") {
+          const plan = checkedOfficialFact(question, catalog);
+          if (plan) return { kind: "plan", plan };
+        }
+        return { kind: "query", query: validated.query as QaAnyQuery };
       }
-      return { kind: "query", query: validated.query as QaAnyQuery };
+      // 빈 객체·허용 밖 값은 "해석 불가"로 보고 다음 제공자를 시도한다.
+      if (!/^\{\s*\}$/u.test(result.text.trim())) onlyEmptyObjects = false;
+      rejections.push(`${name}:${String(validated.reason ?? "rejected")}`);
+      outputs.push(result.text.replace(/\s+/g, " ").trim().slice(0, 200));
     }
-    // 빈 객체·허용 밖 값은 "해석 불가"로 보고 다음 제공자를 시도한다.
-    if (!/^\{\s*\}$/u.test(result.text.trim())) onlyEmptyObjects = false;
-    rejections.push(`${name}:${String(validated.reason ?? "rejected")}`);
-    outputs.push(result.text.replace(/\s+/g, " ").trim().slice(0, 200));
+    // 응답을 받았거나(해석 불가) 예산을 다 썼으면 재시도하지 않는다.
+    if (sawResponse || Date.now() - startedAt >= AI_INTERPRET_TOTAL_BUDGET_MS) break;
+    if (round < AI_INTERPRET_ROUNDS) {
+      logEvent("interpret_retry");
+      await new Promise((resolve) => setTimeout(resolve, AI_INTERPRET_RETRY_DELAY_MS * round));
+    }
   }
   // 허용 밖 키, 잘못된 JSON, 장애에 대한 기존 차단과 환불을 유지한다.
   if (sawResponse && onlyEmptyObjects && failures.length === 0) {
