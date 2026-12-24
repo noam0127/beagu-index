@@ -379,6 +379,21 @@
   /* 지역 초등학교 명부(region_schools) */
   .msg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .msg.bot .msg-links a.service-link { margin-top: 0; }
+  /* 응답 칩(v2.01.58) — 본문 끝 글자 옆에 붙지 않고 반드시 다음 문단(블록·여백)으로 내려온다 */
+  .msg.bot > .msg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; white-space: normal; clear: both; }
+  .msg.bot > .msg-links.answer-links { margin-top: 16px; }
+  .msg.bot .msg-links a.answer-link, .msg.bot .msg-links a.map-link {
+    display: inline-flex; align-items: center; max-width: 100%; margin-top: 0;
+    padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    line-height: 1.4; text-align: left; text-decoration: none;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .msg.bot .msg-links a.answer-link { color: var(--blue); background: rgba(37, 99, 235, .09); }
+  .msg.bot .msg-links a.answer-link:hover { background: rgba(37, 99, 235, .16); }
+  .msg.bot .msg-links a.map-link { color: #047857; background: rgba(5, 150, 105, .11); }
+  .msg.bot .msg-links a.map-link:hover { background: rgba(5, 150, 105, .19); }
+  .msg.bot .msg-links a.answer-link::after, .msg.bot .msg-links a.map-link::after { content: " \2192"; font-weight: 800; }
+  .msg.bot .msg-links.follow-ups, .msg.bot .msg-links.map-links { margin-top: 10px; }
   /* 후속질문 칩 — 보고서·비교·변화로 이어지는 질문 버튼 */
   .msg.bot button.follow-up-chip {
     display: inline-flex; align-items: center; padding: 6px 12px;
@@ -1922,26 +1937,36 @@ function renderClarify(data) {
 }
 
 function renderServiceAnswer(data) {
-  // 배구지수 자체 질문의 답 — 기존 안내·FAQ 문구를 요약한 서버 문장과 링크.
+  // 배구지수 자체 질문(FAQ)·가벼운 인사 답 — 본문 아래 다음 문단에 이동 칩 여러 개를 붙인다.
   const el = addMessage("bot", data.answer || "안내를 찾았어요.");
-  if (data.url) {
+  const shown = appendAnswerLinks(el, data);
+  if (!shown && data.url) {
+    // answer_links 없이 url만 오는 구버전 응답도 같은 모양의 다음 문단 칩으로 그린다.
+    const wrap = document.createElement("div");
+    wrap.className = "msg-links answer-links";
     const link = document.createElement("a");
-    link.className = "service-link";
+    link.className = "service-link answer-link";
     link.href = data.url;
-    link.textContent = (data.url_label || "안내 보기") + " →";
-    el.appendChild(link);
+    link.textContent = data.url_label || "안내 보기";
+    wrap.appendChild(link);
+    el.appendChild(wrap);
   }
+  appendMapLinks(el, data);
 }
 
 // 개별 학교 답변의 학교 상세 링크 — 서버가 만든 school-report.html?school_id=… 주소만 허용한다.
 function appendSchoolLink(el, data) {
   if (typeof data.school_url !== "string" ||
       !/^school-report\.html\?school_id=[0-9A-Za-z%._-]+$/.test(data.school_url)) return;
+  // 본문과 같은 줄에 붙지 않도록 다음 문단(msg-links 블록)으로 학교 상세 링크를 내려 놓는다.
+  const wrap = document.createElement("div");
+  wrap.className = "msg-links school-links";
   const link = document.createElement("a");
   link.className = "service-link";
   link.href = data.school_url;
   link.textContent = "학교 상세 보기 →";
-  el.appendChild(link);
+  wrap.appendChild(link);
+  el.appendChild(wrap);
 }
 
 // school_info — 위치·주소·교육지원청·설립구분 같은 이미 공개된 학교 기본정보(전 레벨).
@@ -2034,7 +2059,7 @@ function answerLinkKey(href) {
 }
 
 function appendAnswerLinks(el, data) {
-  if (!el || !data || typeof data !== "object") return;
+  if (!el || !data || typeof data !== "object") return false;
   let source = null;
   if (Array.isArray(data.answer_links) && data.answer_links.length) {
     source = data.answer_links;
@@ -2043,7 +2068,7 @@ function appendAnswerLinks(el, data) {
     // 집계(ratio·list) 응답은 result.answer_links에도 같은 값을 넣는다.
     source = data.result.answer_links;
   }
-  if (!source) return;
+  if (!source) return false;
 
   // 이미 이 말풍선에 그려진 링크는 중복으로 붙이지 않는다.
   const seen = new Set();
@@ -2065,9 +2090,9 @@ function appendAnswerLinks(el, data) {
     const label = typeof item.label === "string" && item.label.trim()
       ? item.label.trim().slice(0, 60) : "바로가기";
     items.push([href, label]);
-    if (items.length >= 4) break;
+    if (items.length >= 6) break;
   }
-  if (!items.length) return;
+  if (!items.length) return false;
   const wrap = document.createElement("div");
   wrap.className = "msg-links answer-links";
   for (const [href, label] of items) {
@@ -2078,6 +2103,56 @@ function appendAnswerLinks(el, data) {
     wrap.appendChild(a);
   }
   el.appendChild(wrap);
+  return true;
+}
+
+// 지도 칩(v2.01.58) — 서버 map_links(네이버지도·카카오맵 등)를 다음 문단 칩으로 그린다.
+// 허용한 지도 호스트의 https 주소만 그리고 새 창(target=_blank, rel=noopener)으로 연다.
+const MAP_LINK_HOSTS = ["map.naver.com", "map.kakao.com"];
+function safeMapLinkHref(value) {
+  if (typeof value !== "string") return null;
+  const raw = value.trim();
+  if (!raw || raw.length > 400 || /[\u0000-\u001f\u007f\s]/.test(raw)) return null;
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch (_) {
+    return null;
+  }
+  if (parsed.protocol !== "https:") return null;
+  if (!MAP_LINK_HOSTS.includes(parsed.hostname)) return null;
+  return parsed.href;
+}
+
+function appendMapLinks(el, data) {
+  if (!el || !data || typeof data !== "object") return false;
+  const source = Array.isArray(data.map_links) ? data.map_links : [];
+  if (!source.length) return false;
+  const items = [];
+  for (const item of source) {
+    if (!item || typeof item !== "object") continue;
+    const href = safeMapLinkHref(item.href);
+    if (!href) continue;
+    if (items.some((x) => x[0] === href)) continue;
+    const label = typeof item.label === "string" && item.label.trim()
+      ? item.label.trim().slice(0, 60) : "지도에서 위치 보기";
+    items.push([href, label]);
+    if (items.length >= 3) break;
+  }
+  if (!items.length) return false;
+  const wrap = document.createElement("div");
+  wrap.className = "msg-links map-links";
+  for (const [href, label] of items) {
+    const a = document.createElement("a");
+    a.className = "map-link";
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = label;
+    wrap.appendChild(a);
+  }
+  el.appendChild(wrap);
+  return true;
 }
 
 /*
@@ -2349,7 +2424,7 @@ function appendFollowUps(el, data, live = false) {
   if (!el || !data || typeof data !== "object") return;
   const items = Array.isArray(data.follow_ups)
     ? data.follow_ups.filter((f) => f && typeof f.label === "string" && f.label.trim()
-        && typeof f.question === "string" && f.question.trim()).slice(0, 4)
+        && typeof f.question === "string" && f.question.trim()).slice(0, 5)
     : [];
   if (items.length) {
     const wrap = document.createElement("div");
@@ -2425,6 +2500,7 @@ function renderAssistantPayload(data, live = false) {
   // answered 응답에만 answer_links 칩을 붙인다(서버 계약: 그 밖의 상태에는 없음).
   if (data.status === "answered" && messagesEl.children.length > beforeCount) {
     appendAnswerLinks(messagesEl.children[messagesEl.children.length - 1], data);
+    appendMapLinks(messagesEl.children[messagesEl.children.length - 1], data);
   }
   // 후속질문 칩(보고서·비교·변화) 또는 신분 한계 안내를 답변 아래에 붙인다.
   if (messagesEl.children.length > beforeCount) {
