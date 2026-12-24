@@ -397,13 +397,34 @@ if(!grid||!host||!input||!doc.body.classList.contains('beagu-minimal-home'))retu
 const mobile=root.BeaguMobileLayout||root.matchMedia('(max-width:768px)'),providers=new Map(),items=new Map();
 const initial=[['school-size','school',10,'학교 규모 둘러보기'],['school-culture','school',20,'배구지수로 살펴볼 학교'],['region-interest','region',30,'눈여겨볼 지역'],['region-similar','region',40,'닮은 지역 둘러보기']];
 const element=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+// v2.02.02 · 「볼리에게 물어보기」 주제 행: 모바일 인라인과 같은 질문 8개를
+// 다른 피드 주제처럼 횡 스크롤 카드(beagu-editorial-card)로 보여 준다.
+// 질문 목록은 beagu-mixed-home-feed-v1.js(BOLLY_QUESTIONS)가 소유한다.
+const BOLLY_SOURCE='bolly',BOLLY_TOPIC_ID='bolly-questions';
+const bollyQuestions=()=>{const list=root.BeaguMixedHomeFeed?.BOLLY_QUESTIONS;return Array.isArray(list)?list:[];};
+const bollyCard=(q)=>{const article=element('article','beagu-editorial-card');article.dataset.bollyQuestion=q.id;
+ article.append(element('p','beagu-editorial-kind','배구지수 · '+q.kind),element('h3','beagu-editorial-title',q.title),element('p','beagu-editorial-body',q.body));
+ const link=element('a','beagu-editorial-link',q.cta);link.href=q.href;article.append(link);return article;};
+const bollyProvider={
+ topics:[{id:BOLLY_TOPIC_ID,order:22,title:'볼리에게 물어보기',description:'궁금한 질문을 누르면 볼리 대화창에서 질문이 자동으로 전송돼요.',total:0,link:{label:'볼리 열기 →',href:'school-qa.html'}}],
+ draw(id,count,target){
+  const list=bollyQuestions();if(id!==BOLLY_TOPIC_ID||!list.length)return {added:0,remaining:0};
+  const take=Math.max(1,Math.min(12,Math.floor(count)||4)),start=target.childElementCount,end=Math.min(list.length,start+take);
+  for(let i=start;i<end;i++)target.append(bollyCard(list[i]));
+  return {added:end-start,remaining:Math.max(0,list.length-target.childElementCount)};
+ }
+};
 const tail=element('div','home-topics-tail'),more=element('button','home-topics-more','다음 주제 더 보기'),sentinel=element('div','home-topics-sentinel'),end=element('p','home-topics-end');
 more.type='button';more.dataset.topicLoadMore='';sentinel.dataset.topicSentinel='';sentinel.setAttribute('aria-hidden','true');tail.append(more,end,sentinel);
 let active=false,activeMode='',limit=4,observer=null,rendering=false,renderAgain=false;
 function desiredMode(){const mode=html.dataset.unifiedMode;return !mobile.matches&&html.dataset.feedReadiness==='ready'&&html.dataset.unifiedReady==='1'&&topicSources(mode).length&&html.dataset.unifiedQuery!=='1'&&!input.value.trim()&&!doc.hidden?mode:'';}
-function sourceDescriptors(source){const p=providers.get(source);return p?p.topics.map(t=>({...t,source,provider:p})):initial.filter(t=>t[1]===source).map(([id,,order,title])=>({id,source,order,title,description:'추천을 준비하고 있어요…',total:0,provider:null}));}
-function descriptors(){return topicSources(activeMode).flatMap(sourceDescriptors).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));}
-function belongs(item){return active&&topicSources(activeMode).includes(item.source)&&item.section.isConnected&&items.get(item.id)===item&&item.provider===providers.get(item.source);}
+function activeSources(){return activeMode==='all'?[...topicSources(activeMode),BOLLY_SOURCE]:topicSources(activeMode);}
+function sourceDescriptors(source){
+ if(source===BOLLY_SOURCE){const n=bollyQuestions().length;return n?[{...bollyProvider.topics[0],source,provider:bollyProvider,total:n}]:[];}
+ const p=providers.get(source);return p?p.topics.map(t=>({...t,source,provider:p})):initial.filter(t=>t[1]===source).map(([id,,order,title])=>({id,source,order,title,description:'추천을 준비하고 있어요…',total:0,provider:null}));
+}
+function descriptors(){return activeSources().flatMap(sourceDescriptors).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));}
+function belongs(item){return active&&activeSources().includes(item.source)&&item.section.isConnected&&items.get(item.id)===item&&item.provider===(item.source===BOLLY_SOURCE?bollyProvider:providers.get(item.source));}
 function controls(item){
  const maximum=Math.max(0,item.track.scrollWidth-item.track.clientWidth),left=item.track.scrollLeft;
  // Edge fade follows scrollability; the right fade also stays while
@@ -416,7 +437,7 @@ function controls(item){
  if(prevOff&&doc.activeElement===item.prev)(nextOff?item.track:item.next).focus({preventScroll:true});
  if(nextOff&&doc.activeElement===item.next)(prevOff?item.track:item.prev).focus({preventScroll:true});
  item.prev.disabled=prevOff;item.next.disabled=nextOff;
- const status=item.busy?'자료를 불러오고 있어요…':item.remaining===0?(item.track.childElementCount?'이 주제의 학교·지역을 모두 살펴봤어요.':'다른 주제에서 소개된 곳을 제외하면 추가 자료가 없어요.') :'';
+ const status=item.busy?'자료를 불러오고 있어요…':item.remaining===0?(item.track.childElementCount?(item.source===BOLLY_SOURCE?'볼리에게 물어볼 질문을 모두 살펴봤어요.':'이 주제의 학교·지역을 모두 살펴봤어요.'):'다른 주제에서 소개된 곳을 제외하면 추가 자료가 없어요.') :'';
  if(item.status.textContent!==status)item.status.textContent=status;
 }
 function load(item,count=4){
@@ -426,6 +447,8 @@ function load(item,count=4){
  item.busy=result.busy===true;item.pending=item.busy?count:0;
  if(Number.isInteger(result.remaining)&&result.remaining>=0)item.remaining=result.remaining;
  controls(item);
+ // Re-measure once the newly drawn cards have been laid out.
+ root.requestAnimationFrame(()=>{if(belongs(item))controls(item);});
 }
 function move(item,direction){
  if(!belongs(item))return;

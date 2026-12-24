@@ -1,12 +1,14 @@
 /* Editorial cards are a separate type, not school/region survey cards. */
 body.beagu-ui-page #beaguUnifiedCards > .beagu-editorial-card,
 #beaguUnifiedCards > .beagu-editorial-card,
-.beagu-topic-grid > .beagu-editorial-card{
+.beagu-topic-grid > .beagu-editorial-card,
+body.beagu-ui-page #beaguUnifiedCards .home-topic-track > .beagu-editorial-card{
  box-sizing:border-box;grid-column:auto;min-width:0;display:flex;flex-direction:column;gap:8px;
  padding:16px;border:1px solid var(--landing-line,#cbd5e1);border-radius:16px;
  background:var(--landing-surface,#fff);color:var(--landing-ink,#172b4d);
  text-align:start;overflow-wrap:anywhere;
 }
+.home-topic-track > .beagu-editorial-card{box-sizing:border-box;grid-column:auto;min-width:0;align-self:stretch;width:100%;max-width:100%;scroll-snap-align:start;}
 .beagu-editorial-card .beagu-editorial-kind{font-size:12px;font-weight:700;color:var(--landing-muted,#475569);margin:0;line-height:1.5;}
 .beagu-editorial-card .beagu-editorial-title{font-size:18px;line-height:1.45;font-weight:750;letter-spacing:-.025em;margin:0;word-break:keep-all;}
 .beagu-editorial-card .beagu-editorial-body{font-size:14px;line-height:1.6;color:var(--landing-muted,#475569);margin:0;}

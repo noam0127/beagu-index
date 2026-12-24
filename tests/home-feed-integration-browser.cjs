@@ -29,6 +29,8 @@ const mainHtml=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
 const columns=w=>w<=768?1:w<1024?null:4;
 const gridSelector='#beaguUnifiedCards';
 const editorial=gridSelector+' > [data-editorial-id]';
+const BOLLY=require('../js/beagu-mixed-home-feed-v1.js').BOLLY_QUESTIONS;
+const expectedEditorials=[['bolly-transfer',BOLLY[0].href],['compare','statistics.html'],['bolly-school',BOLLY[1].href],['method','methodology.html'],['bolly-index-meaning',BOLLY[2].href],['play','games.html']];
 const currentOrder=page=>page.locator(gridSelector).evaluate(el=>[...el.children].filter(x=>['school','region'].includes(x.dataset.unifiedSource)).map(x=>x.dataset.fixtureIdentity));
 async function run(){
  const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
@@ -210,9 +212,9 @@ async function run(){
      assert.equal(html.split(p).length,2,'exactly one reference: '+p);
     }
     assert.equal(await page.locator('#beaguRecentViews,.beagu-home-report-link,main a[href="culture-reports.html"]').count(),0);
-    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===3);
-    assert.deepEqual(await page.locator(editorial).evaluateAll(es=>es.map(e=>[e.dataset.editorialId,e.querySelector('a').getAttribute('href')])),[['compare','statistics.html'],['method','methodology.html'],['play','games.html']]);
-    assert.deepEqual(await page.locator(gridSelector).evaluate(el=>{let n=0;return [...el.children].flatMap(x=>x.dataset.editorialId?[n]:(n++,[]));}),[11,17,23]);
+    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===6);
+    assert.deepEqual(await page.locator(editorial).evaluateAll(es=>es.map(e=>[e.dataset.editorialId,e.querySelector('a').getAttribute('href')])),expectedEditorials);
+    assert.deepEqual(await page.locator(gridSelector).evaluate(el=>{let n=0;return [...el.children].flatMap(x=>x.dataset.editorialId?[n]:(n++,[]));}),[9,11,15,17,21,23]);
     const identities=()=>page.evaluate(()=>window.fixtureEntityNodes.every(n=>n.parentNode===document.getElementById('beaguUnifiedCards')));
     assert.ok(await identities(),'editorial insertion must not replace shared cards');
     assert.equal(await page.locator('#beaguRecentViews').isVisible(),false,'empty history hidden');
@@ -240,7 +242,7 @@ async function run(){
      await page.setViewportSize({width,height:900});
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
      assert.deepEqual(await currentOrder(page),order);
-     assert.equal(await page.locator(editorial).count(),3);
+     assert.equal(await page.locator(editorial).count(),6);
      await page.evaluate(()=>scrollTo(0,0));await settle(page);await page.evaluate(()=>scrollTo(0,0));await settle(page);
      const gap=await page.evaluate(()=>document.querySelector('#beaguUnifiedCards').getBoundingClientRect().top-document.querySelector('#beaguUnifiedToolbar').getBoundingClientRect().bottom);
      assert.ok(gap>=-1&&gap<=16,'feed follows mode toolbar at '+width+'px, gap '+gap);
@@ -254,7 +256,7 @@ async function run(){
      assert.ok(await identities());
     }
     await page.locator('[data-discovery-mode="all"]').click();
-    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===3);
+    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===6);
     const input=page.locator('#homeSchoolSearch');
     await input.fill('대한민국');
     assert.equal(await page.locator('#beaguUnifiedDiscovery').isVisible(),false,'clean search hides the feed while typing');
@@ -269,7 +271,7 @@ async function run(){
     assert.deepEqual(await page.evaluate(()=>({...window.fixtureRefreshCounts})),searchRefreshCounts,'search never starts source refreshes');
     assert.deepEqual(await currentOrder(page),order);assert.ok(await identities());
     await input.fill('');
-    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===3);
+    await page.waitForFunction(()=>document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===6);
     assert.equal(await page.locator('#beaguRecentViews').count(),0);
     assert.equal(await page.locator('.beagu-feed-topics').isVisible(),false,'a second topic menu is absent');
     assert.equal(await page.locator('.beagu-topic-panel').isVisible(),false,'single-menu home has no separate topic panel');
@@ -277,7 +279,7 @@ async function run(){
     assert.equal(await page.locator(gridSelector).isVisible(),true,'editorial discovery content remains in the main feed');
     const refreshBefore=await page.evaluate(()=>({...window.fixtureRefreshCounts})),historyBefore=await page.evaluate(()=>JSON.stringify(BeaguRecentViews.read()));
     await page.locator('#beaguUnifiedToolbar').getByRole('button',{name:'발견',exact:true}).click();
-    await page.waitForFunction(()=>document.querySelector('#beaguUnifiedToolbar [aria-pressed="true"]').getAttribute('aria-busy')==='false'&&document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===3);
+    await page.waitForFunction(()=>document.querySelector('#beaguUnifiedToolbar [aria-pressed="true"]').getAttribute('aria-busy')==='false'&&document.querySelectorAll('#beaguUnifiedCards > [data-editorial-id]').length===6);
     assert.deepEqual(await page.evaluate(()=>({...window.fixtureRefreshCounts})),{school:refreshBefore.school+1,region:refreshBefore.region+1},'selected discovery refreshes both source providers once');
     assert.equal(await page.evaluate(()=>JSON.stringify(BeaguRecentViews.read())),historyBefore,'reselecting the menu is not a history visit');
     assert.ok(await identities());assert.deepEqual(await currentOrder(page),order);
@@ -285,7 +287,7 @@ async function run(){
     assert.equal(await page.evaluate(()=>BeaguRecentViews.record('school','7001002')),false);
     await page.evaluate(()=>BeaguRecentViews.clear());
     assert.equal(await page.evaluate(()=>BeaguRecentViews.read().rows.length),0);
-    assert.deepEqual(await currentOrder(page),order);assert.equal(await page.locator(editorial).count(),3);
+    assert.deepEqual(await currentOrder(page),order);assert.equal(await page.locator(editorial).count(),6);
     assert.ok(await identities());
     assert.equal(directoryReads,1,'history and suggestions share a single directory load');
     console.log('HOME INTEGRATION PASS: same-DOM shared card + history + mixed feed; single menu, search, editorial cards, privacy, record deletion and one directory read');
