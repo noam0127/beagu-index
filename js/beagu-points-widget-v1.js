@@ -18,6 +18,7 @@
   const loginBtn = document.getElementById('beaguPointsLoginBtn');
 
   let currentReferralCode = '';
+  let currentLevel = 0;
 
   const getToken = () => {
     try {
@@ -28,6 +29,15 @@
   };
 
   const REASON_LABELS = {
+    SURVEY_STAGE1: '1스테이지 설문 완료',
+    SURVEY_STAGE2: '2스테이지 설문 완료',
+    SURVEY_STAGE3: '3스테이지 설문 완료',
+    SURVEY_STAGE4: '4스테이지 설문 완료',
+    SURVEY_STAGE5: '5스테이지 주관식 서술 보상',
+    INVITE_VALID: '유효 초대 보상',
+    LEGACY_LV1_GRANT: '기존 Lv.1 회원 소급',
+    LEGACY_LV2_UPGRADE: '기존 Lv.1 → Lv.2 일괄 승급',
+    ADMIN_ADJUST: '관리자 포인트 조정',
     survey_stage_1: '1스테이지 설문 완료',
     survey_stage_2: '2스테이지 설문 완료',
     survey_stage_3: '3스테이지 설문 완료',
@@ -81,7 +91,8 @@
       const li = document.createElement('li');
       li.className = 'beagu-points-ledger-item';
       const label = document.createElement('span');
-      const reason = REASON_LABELS[item.reason] || item.reason || '포인트 적립';
+      const reasonKey = item.reason || item.reason_code || '';
+      const reason = REASON_LABELS[reasonKey] || reasonKey || '포인트 적립';
       label.textContent = item.created_at
         ? `${reason} · ${String(item.created_at).slice(0, 10)}`
         : reason;
@@ -97,16 +108,17 @@
   }
 
   function renderGuest(level) {
+    currentLevel = Number(level) || 0;
     setProgress(level === 2 ? 200 : level === 1 ? 100 : 0);
     renderLedger([]);
     currentReferralCode = '';
-    if (copyBtn) copyBtn.hidden = true;
+    if (copyBtn) copyBtn.hidden = currentLevel < 1;
     if (loginBtn) loginBtn.hidden = Boolean(getToken());
     if (hintEl) {
       if (level === 2) {
         hintEl.textContent = 'Lv.2 권한이 활성화되어 있어요. 200pt 이상 또는 챌린지 달성으로 확장 자료를 모두 열람할 수 있어요. 5스테이지 주관식 「현장의 목소리」에 참여하면 최대 +120pt를 더 받을 수 있어요.';
       } else if (level === 1) {
-        hintEl.textContent = 'Lv.1(100pt 기준) 상태예요. 2·3·4스테이지(총 +100pt)를 채우거나 유효 초대 1명으로 Lv.2에 도달할 수 있어요. 5스테이지 주관식은 입력량·구체성에 따라 최대 +120pt!';
+        hintEl.textContent = 'Lv.1(100pt 기준) 상태예요. 2·3·4스테이지(총 +100pt)를 채우거나 유효 초대 1명으로 Lv.2에 도달할 수 있어요. 유효 초대는 횟수 제한 없이 1명당 +100pt씩 누적됩니다. 5스테이지 주관식은 입력량·구체성에 따라 최대 +120pt!';
       } else {
         hintEl.textContent = '1스테이지 설문(13문항)만 마쳐도 +100pt로 바로 Lv.1이 열려요. 200pt가 모이거나 1명을 초대하면 Lv.2로 올라갑니다. 5스테이지 주관식 「현장의 목소리」는 최대 +120pt!';
       }
@@ -145,33 +157,65 @@
       const effLevel = Number(data.effective_level ?? data.level ?? level ?? 0);
       if (hintEl) {
         if (effLevel >= 2) {
-          hintEl.textContent = `현재 Lv.${effLevel}(${totalPoints}pt)이에요. 공개 가능한 모든 확장 자료와 볼리 AI 상담을 이용할 수 있어요. 5스테이지 주관식 「현장의 목소리」로 최대 +120pt를 더 받을 수 있어요.`;
+          hintEl.textContent = `현재 Lv.${effLevel}(${totalPoints}pt)이에요. 공개 가능한 모든 확장 자료와 볼리 AI 상담을 이용할 수 있어요. 5스테이지 주관식 「현장의 목소리」로 최대 +120pt를 더 받을 수 있고, 유효 초대는 횟수 제한 없이 1명당 +100pt씩 누적됩니다.`;
         } else if (effLevel === 1) {
           const remain = Math.max(0, 200 - totalPoints);
-          hintEl.textContent = `현재 Lv.1(${totalPoints}pt)이에요. Lv.2까지 ${remain}pt 남았어요(2~4스테이지 추가 참여 또는 유효 초대 1명). 5스테이지 주관식은 최대 +120pt!`;
+          hintEl.textContent = `현재 Lv.1(${totalPoints}pt)이에요. Lv.2까지 ${remain}pt 남았어요(2~4스테이지 추가 참여 또는 유효 초대 1명). 유효 초대는 횟수 제한 없이 +100pt씩 누적되고, 5스테이지 주관식은 최대 +120pt!`;
         } else {
           const remain = Math.max(0, 100 - totalPoints);
           hintEl.textContent = `현재 Lv.0(${totalPoints}pt)이에요. 1스테이지 완료 시 ${remain}pt를 채워 Lv.1이 바로 열립니다. 5스테이지 주관식은 최대 +120pt!`;
         }
       }
+      currentLevel = effLevel;
       currentReferralCode = typeof data.referral_code === 'string' ? data.referral_code : '';
-      if (copyBtn) copyBtn.hidden = !currentReferralCode;
+      if (copyBtn) {
+        copyBtn.hidden = currentLevel < 1;
+        copyBtn.textContent = currentReferralCode ? '내 초대 링크 복사' : '내 초대 링크 만들기';
+      }
       renderLedger(data.ledger || data.entries || []);
     } catch (_) {
       renderGuest(level ?? 0);
     }
   }
 
+  async function ensureReferralCode() {
+    if (currentReferralCode) return currentReferralCode;
+    const token = getToken();
+    if (!token) return '';
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'X-Beagu-Session': token },
+        body: JSON.stringify({ action: 'referral_code', issue: true }),
+      });
+      if (!res.ok) return '';
+      const data = await res.json();
+      if (data && typeof data.code === 'string' && data.code) {
+        currentReferralCode = data.code;
+        return data.code;
+      }
+    } catch (_) {
+      // ignore
+    }
+    return '';
+  }
+
   if (copyBtn) {
     copyBtn.addEventListener('click', async () => {
-      if (!currentReferralCode) return;
-      const shareUrl = `${window.location.origin}/survey.html?ref=${encodeURIComponent(currentReferralCode)}`;
+      const code = await ensureReferralCode();
+      if (!code) {
+        copyBtn.textContent = 'Lv.1부터 초대 링크를 만들 수 있어요';
+        setTimeout(() => { copyBtn.textContent = currentReferralCode ? '내 초대 링크 복사' : '내 초대 링크 만들기'; }, 2200);
+        return;
+      }
+      const shareUrl = `${window.location.origin}/survey.html?ref=${encodeURIComponent(code)}`;
       try {
         await navigator.clipboard.writeText(shareUrl);
         copyBtn.textContent = '초대 링크 복사됨';
         setTimeout(() => { copyBtn.textContent = '내 초대 링크 복사'; }, 2200);
       } catch (_) {
-        copyBtn.textContent = `초대 코드: ${currentReferralCode}`;
+        copyBtn.textContent = `초대 코드: ${code}`;
       }
     });
   }

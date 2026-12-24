@@ -205,9 +205,11 @@ export function buildPointsSummaryView(rpcData) {
       max_chars: SUBJECTIVE_MAX_CHARS,
       tiers: SUBJECTIVE_TIERS.map((t) => ({ key: t.key, label: t.label, points: t.points, min_chars: t.min_chars })),
     },
+    referral_code: typeof d.referral_code === "string" ? d.referral_code : null,
     referrals: d.referrals && typeof d.referrals === "object"
       ? d.referrals
-      : { code: null, valid_count: 0, daily_remaining: 3, yearly_remaining: 5 },
+      // 2026-12-24 확정: 초대 포인트 상한 없음(일·연 한도 제거).
+      : { code: null, valid_count: 0, daily_remaining: null, yearly_remaining: null, unlimited: true, points_per_valid: 100 },
   };
 }
 
@@ -225,15 +227,13 @@ export function resolveSessionEffectiveLevel({ session, pointLevel = 0, hasEarne
   };
 }
 
+// 2026-12-24 확정: 초대 포인트 상한(일 3명·연 5명)은 없다. 유효 초대는 제한 없이 누적(+100pt).
+// 자기 초대·중복 초대·Lv.0 초대 차단(무결성 가드)은 그대로 유지한다.
 export function evaluateReferralGrant({
   inviterMemberId,
   inviterLevel = 0,
   inviteeMemberId,
   alreadyReferred = false,
-  dailyCount = 0,
-  yearlyCount = 0,
-  dailyLimit = 3,
-  yearlyLimit = 5,
   rewardPoints = 100,
 }) {
   if (!inviterMemberId || !inviteeMemberId) {
@@ -248,22 +248,18 @@ export function evaluateReferralGrant({
   if (alreadyReferred) {
     return { ok: false, error: "DUPLICATE_REFERRAL" };
   }
-  if (Number(dailyCount) >= Number(dailyLimit)) {
-    return { ok: false, error: "DAILY_REFERRAL_LIMIT" };
-  }
-  if (Number(yearlyCount) >= Number(yearlyLimit)) {
-    return { ok: false, error: "YEARLY_REFERRAL_LIMIT" };
-  }
   return { ok: true, points: Number(rewardPoints) };
 }
 
+// 2026-12-24 확정: 기존 Lv.1 회원 전원을 Lv.2(200pt)로 일괄 승급한다.
+//   Lv.1 소급 +100pt + Lv.2 일괄 승급 +100pt = 200pt (Lv.2는 그대로 200pt)
 export function computeLegacyGrant({ accountLevel, disabled = false, revokedAt = null, createdAt, cutoffAt }) {
   if (disabled || revokedAt !== null) return { eligible: false, points: 0, reason: "REVOKED_OR_DISABLED" };
   if (cutoffAt && createdAt && Date.parse(createdAt) >= Date.parse(cutoffAt)) {
     return { eligible: false, points: 0, reason: "AFTER_CUTOFF" };
   }
-  if (Number(accountLevel) === 1) return { eligible: true, points: 100, reason: "LEGACY_LV1_GRANT" };
-  if (Number(accountLevel) === 2) return { eligible: true, points: 200, reason: "LEGACY_LV2_GRANT" };
+  if (Number(accountLevel) === 1) return { eligible: true, points: 200, reason: "LEGACY_LV2_UPGRADE" };
+  if (Number(accountLevel) === 2) return { eligible: true, points: 200, reason: "LEGACY_LV2_UPGRADE" };
   return { eligible: false, points: 0, reason: "LV0_NO_GRANT" };
 }
 

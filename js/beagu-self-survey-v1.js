@@ -455,6 +455,13 @@ async function callSurveyApi(action, payload) {
     "Content-Type": "application/json",
     "X-Beagu-Survey-Token": getSurveyToken(),
   };
+  // 로그인된 개인참여 세션이 있으면 함께 보내 설문 세션을 기존 회원에 결속한다(Lv.1 개인코드 중복 발급 방지).
+  try {
+    const levelToken = localStorage.getItem("beagu-level-session-v1") || localStorage.getItem("beagu-member-login-session-v2") || "";
+    if (/^[a-f0-9]{64}$/.test(levelToken)) headers["X-Beagu-Session"] = levelToken;
+  } catch (_) {
+    // localStorage 접근 불가 시 익명 동작
+  }
   try {
     if (typeof supabaseClient !== "undefined" && supabaseClient?.auth) {
       const { data } = await supabaseClient.auth.getSession();

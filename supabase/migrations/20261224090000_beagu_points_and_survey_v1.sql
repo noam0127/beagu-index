@@ -1,10 +1,9 @@
 -- =====================================================================
--- 배구지수 포인트 기반 레벨업 + 자체 5스테이지 설문 v1 — Day 1 초안 (2026-12-24 Stage 5 주관식 고포인트 반영)
+-- 배구지수 포인트 기반 레벨업 + 자체 5스테이지 설문 v1 (2026-12-24 확정 정책 반영)
 -- =====================================================================
--- 상태: 검토용 초안이다. 운영 DB에 아직 적용하지 않는다.
---   * 적용 시 저장소 파일명 예: supabase/migrations/20261224090000_beagu_points_and_survey_v1.sql
---     (실제 적용 시각 기준 타임스탬프로 다시 매긴다. 2026-12-23 현재 최신 적용본은
---      supabase_migrations.schema_migrations 20261222061010 baegu_private_qa_author_library_v1)
+-- 2026-12-24 석담님 최종 확정: ① 초대 포인트 일·연 상한 제거(무결성·어뷰징 차단만 유지)
+--   ② 연도 무관 누적, Lv.1 후에만 초대 코드 발급 ③ 기존 Lv.1 전원 Lv.2(200pt) 일괄 승급 소급
+--   ④ 원응답 영구 보존 ⑤ 공용 레벨코드 신규 발급 중단·기존 코드는 만료일까지 유지
 --
 -- 이 초안이 만드는 것 (모두 신규. 기존 테이블·함수·제약을 변경하지 않는다)
 --   beagu_private.point_policy_v1                 포인트·레벨 정책 상수
@@ -32,7 +31,9 @@
 --   public.beagu_member_level_v1                  회원 레벨(0/1/2) 판정 — 인증 연동용
 --   public.beagu_member_points_v1                 회원 포인트·레벨·원장 요약
 --   public.beagu_points_ledger_v1                 회원 원장 목록(관리·검증용)
---   public.beagu_points_backfill_legacy_v1        기존 Lv1/Lv2 소급(드라이런/적용)
+--   public.beagu_points_summary_v1                포인트 화면 요약(beagu-level-api points_summary)
+--   public.beagu_referral_code_v1                 레벨 세션 기반 초대 코드 발급/조회(beagu-level-api referral_code)
+--   public.beagu_points_backfill_legacy_v1        기존 Lv.1 전원 Lv.2 일괄 승급 소급(드라이런/적용)
 --   public.beagu_point_admin_adjust_v1            관리자 포인트 조정(음수 포함, 사유 필수)
 --   public.beagu_survey_admin_stats_v1            운영 모니터링 집계
 --
@@ -71,9 +72,7 @@ insert into beagu_private.point_policy_v1 (policy_key, int_value, description) v
   ('stage5_faithful_points', 70, '5스테이지 충실 서술 포인트(구체적 맥락 2범주 이상 또는 키워드 3개 이상)'),
   ('stage5_deep_chars',   250, '5스테이지 심층·고품질 최소 글자 수(공백 제외)'),
   ('stage5_deep_points',  120, '5스테이지 심층·고품질 포인트(맥락 3범주 이상 + 질 지표 2범주 이상)'),
-  ('invite_valid_points', 100, '유효 초대 1명당 포인트(1명 유효→Lv.1 100+100=200 Lv.2)'),
-  ('invite_daily_limit',    3, '초대자 1명이 하루(KST) 인정받을 수 있는 유효 초대 수'),
-  ('invite_yearly_limit',   5, '초대자 1명이 한 설문연도에 인정받을 수 있는 유효 초대 수')
+  ('invite_valid_points', 100, '유효 초대 1명당 포인트(1명 유효→Lv.1 100+100=200 Lv.2). 2026-12-24 확정: 일·연 상한 없이 누적')
 on conflict (policy_key) do nothing;
 
 comment on table beagu_private.point_policy_v1 is
@@ -999,8 +998,6 @@ declare
   v_att_id uuid;
   v_identity text;
   v_quality jsonb := '{}'::jsonb;
-  v_day_start timestamptz;
-  v_credited int;
 begin
   select * into s from beagu_private.survey_sessions_v1 where session_id = p_session_id for update;
   if not found then return jsonb_build_object('decision', 'session_not_found'); end if;
@@ -1022,7 +1019,6 @@ begin
 
   v_identity := encode(extensions.digest(
     coalesce('m:' || s.member_id::text, 't:' || s.respondent_token_sha256), 'sha256'), 'hex');
-  v_day_start := (date_trunc('day', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul');
 
   -- 1스테이지 직선응답(문자열 응답 13건이 모두 같은 보기, '판단하기 어렵다' 계열 제외)은 수동 검토 큐로
   if (select count(*) from beagu_private.survey_stage_answers_v1 a
@@ -1048,9 +1044,8 @@ begin
     v_quality := jsonb_build_object('straightline_stage1', true);
   end if;
 
-  select count(*) into v_credited from beagu_private.survey_invite_attributions_v1 a
-    where a.inviter_member_id = inv.member_id and a.decision = 'credited';
-
+  -- 2026-12-24 확정: 초대 포인트 상한(일 3명·연 5명) 제거 — 유효 초대는 제한 없이 누적한다.
+  -- 무결성·어뷰징 차단(자기 초대·같은 기기·중복 초대대상·중복 세션·직선응답 검토)은 그대로 유지한다.
   if not inv.active or inv.disabled_at is not null then
     v_decision := 'invalid_code';
   elsif s.highest_stage_completed < 1 then
@@ -1066,12 +1061,6 @@ begin
   elsif exists (select 1 from beagu_private.survey_invite_attributions_v1 a
                 where a.invitee_session_id = s.session_id and a.decision = 'credited') then
     v_decision := 'duplicate_session';
-  elsif v_credited >= beagu_private.point_policy_int_v1('invite_yearly_limit') then
-    v_decision := 'rate_limited';
-  elsif (select count(*) from beagu_private.survey_invite_attributions_v1 a
-         where a.inviter_member_id = inv.member_id and a.decision = 'credited'
-           and a.created_at >= v_day_start) >= beagu_private.point_policy_int_v1('invite_daily_limit') then
-    v_decision := 'rate_limited';
   elsif v_quality ? 'straightline_stage1' then
     v_decision := 'pending_review';
   else
@@ -1559,8 +1548,9 @@ begin
     'active', coalesce(inv.active, false),
     'credited_count', v_credited,
     'pending_review_count', v_pending,
-    'daily_limit', beagu_private.point_policy_int_v1('invite_daily_limit'),
-    'yearly_limit', beagu_private.point_policy_int_v1('invite_yearly_limit'),
+    'daily_limit', null,
+    'yearly_limit', null,
+    'unlimited', true,
     'points_per_valid', beagu_private.point_policy_int_v1('invite_valid_points'));
 end $$;
 
@@ -1629,11 +1619,15 @@ declare
   v_lv1_grants integer := 0; v_lv1_skips integer := 0;
   v_lv2_upgrades integer := 0; v_lv2_skips integer := 0;
   v_member_grants integer := 0; v_member_skips integer := 0;
+  v_member_lv2_upgrades integer := 0; v_member_lv2_skips integer := 0;
   v_legacy_total integer := 0;
 begin
+  -- 2026-12-24 확정(석담님): 기존 Lv.1 회원 전원을 Lv.2(200pt 이상)로 일괄 승급한다.
+  --   * 레거시 챌린지 신원 948명: 전원 LEGACY_LV1_GRANT +100pt
+  --     + LEGACY_LV2_UPGRADE +100pt(기존 Lv.2 포함 전원 → 누적 200pt)
+  --   * members_v1 기존 Lv.1 계정: LEGACY_LV1_GRANT +100pt + LEGACY_LV2_UPGRADE +100pt
   for r in
-    select li.member_id, li.visitor_id,
-           case when public.beagu_has_earned_challenge_visitor(li.visitor_id) then 2 else 1 end as target_level
+    select li.member_id, li.visitor_id
     from beagu_private.member_legacy_identities_v2 li
     join beagu_private.challenge_identity_codes c
       on c.campaign = li.campaign and c.visitor_id = li.visitor_id
@@ -1663,26 +1657,27 @@ begin
       end if;
     end if;
 
-    if r.target_level = 2 then
-      if exists (select 1 from beagu_private.point_ledger_v1
-                 where reason_code = 'LEGACY_LV2_UPGRADE' and source_type = 'legacy_backfill'
-                   and source_id = 'legacy:2026:lv2up:' || r.member_id::text) then
-        v_lv2_skips := v_lv2_skips + 1;
-      else
-        v_lv2_upgrades := v_lv2_upgrades + 1;
-        if p_apply then
-          insert into beagu_private.point_ledger_v1
-            (member_id, points, reason_code, survey_year, source_type, source_id, note, created_by)
-          values
-            (r.member_id, v_lv2_upgrade_pts, 'LEGACY_LV2_UPGRADE', 2026, 'legacy_backfill',
-             'legacy:2026:lv2up:' || r.member_id::text, '2026 챌린지 유효 추천 1건 달성 Lv.2 소급(상향분)', 'backfill:legacy_v1')
-          on conflict do nothing;
-        end if;
+    -- 기존 Lv.1 전원 Lv.2 일괄 승급: 레거시 신원은 기존 Lv.1·Lv.2 모두 +100pt 상향
+    if exists (select 1 from beagu_private.point_ledger_v1
+               where reason_code = 'LEGACY_LV2_UPGRADE' and source_type = 'legacy_backfill'
+                 and source_id = 'legacy:2026:lv2up:' || r.member_id::text) then
+      v_lv2_skips := v_lv2_skips + 1;
+    else
+      v_lv2_upgrades := v_lv2_upgrades + 1;
+      if p_apply then
+        insert into beagu_private.point_accounts_v1(member_id) values (r.member_id)
+        on conflict (member_id) do nothing;
+        insert into beagu_private.point_ledger_v1
+          (member_id, points, reason_code, survey_year, source_type, source_id, note, created_by)
+        values
+          (r.member_id, v_lv2_upgrade_pts, 'LEGACY_LV2_UPGRADE', 2026, 'legacy_backfill',
+           'legacy:2026:lv2up:' || r.member_id::text, '2026 챌린지 Lv.1 회원 Lv.2 일괄 승급 소급(상향분)', 'backfill:legacy_v1')
+        on conflict do nothing;
       end if;
     end if;
   end loop;
 
-  -- members_v1 개인 계정 중 기존 Lv.1 (account_level=1, 미비활성·미폐기) 1건 등
+  -- members_v1 개인 계정 중 기존 Lv.1 (account_level=1, 미비활성·미폐기)
   -- 단, 소급 기준 시각 이전에 생성된 계정만(자체설문으로 새로 Lv.1이 된 계정 제외)
   for r in
     select m.member_id
@@ -1711,6 +1706,25 @@ begin
         on conflict do nothing;
       end if;
     end if;
+
+    -- 기존 개인 계정 Lv.1 전원 Lv.2 일괄 승급
+    if exists (select 1 from beagu_private.point_ledger_v1
+               where reason_code = 'LEGACY_LV2_UPGRADE' and source_type = 'legacy_backfill'
+                 and source_id = 'legacy:2026:lv2up:' || r.member_id::text) then
+      v_member_lv2_skips := v_member_lv2_skips + 1;
+    else
+      v_member_lv2_upgrades := v_member_lv2_upgrades + 1;
+      if p_apply then
+        insert into beagu_private.point_accounts_v1(member_id) values (r.member_id)
+        on conflict (member_id) do nothing;
+        insert into beagu_private.point_ledger_v1
+          (member_id, points, reason_code, survey_year, source_type, source_id, note, created_by)
+        values
+          (r.member_id, v_lv2_upgrade_pts, 'LEGACY_LV2_UPGRADE', 2026, 'legacy_backfill',
+           'legacy:2026:lv2up:' || r.member_id::text, '기존 개인 계정 Lv.1 회원 Lv.2 일괄 승급 소급(상향분)', 'backfill:legacy_v1')
+        on conflict do nothing;
+      end if;
+    end if;
   end loop;
 
   return jsonb_build_object(
@@ -1720,10 +1734,147 @@ begin
     'legacy_lv1_grants', v_lv1_grants, 'legacy_lv1_skips', v_lv1_skips,
     'legacy_lv2_upgrades', v_lv2_upgrades, 'legacy_lv2_skips', v_lv2_skips,
     'member_lv1_grants', v_member_grants, 'member_lv1_skips', v_member_skips,
+    'member_lv2_upgrades', v_member_lv2_upgrades, 'member_lv2_skips', v_member_lv2_skips,
     'shared_level_codes_total', (select count(*) from public.beagu_level_codes),
     'shared_level_codes_active_excluded', (select count(*) from public.beagu_level_codes where active),
-    'note', 'shared_code 는 개인 귀속 불가로 제외. 공용 코드는 기존 만료 규칙대로 유지.'
+    'policy', '2026-12-24 확정: 기존 Lv.1 전원 Lv.2(200pt) 일괄 승급. shared_code 는 개인 귀속 불가로 제외.'
   );
+end $$;
+
+-- 13-9-1) 포인트 화면용 요약(beagu-level-api points_summary 액션)
+--   * 회원 세션(member_id) 또는 레거시 챌린지 방문자(identity_visitor_id → 2026 member_legacy_identities_v2)
+--   * 프론트(beagu-points-widget-v1.js)와 공유 모듈(points-system-v1.mjs)이 읽는 모양으로 반환한다.
+create or replace function beagu_private.member_for_point_identity_v1(
+  p_member_id  uuid,
+  p_visitor_id text
+) returns uuid
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_member uuid;
+begin
+  if p_member_id is not null then return p_member_id; end if;
+  if p_visitor_id is null or p_visitor_id !~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$' then return null; end if;
+  select li.member_id into v_member
+    from beagu_private.member_legacy_identities_v2 li
+   where li.campaign = '2026' and li.visitor_id = p_visitor_id::uuid
+   limit 1;
+  return v_member;
+end $$;
+
+create or replace function public.beagu_points_summary_v1(
+  p_member_id  uuid default null,
+  p_visitor_id text default null
+) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_member uuid;
+  v_total integer := 0;
+  v_level smallint := 0;
+  v_code text;
+  v_valid integer := 0;
+  v_pending integer := 0;
+begin
+  v_member := beagu_private.member_for_point_identity_v1(p_member_id, p_visitor_id);
+  if v_member is null then
+    return jsonb_build_object('ok', false, 'error', 'MEMBER_NOT_FOUND');
+  end if;
+  v_total := beagu_private.point_total_v1(v_member);
+  v_level := beagu_private.point_level_from_total_v1(v_total);
+  select i.code into v_code from beagu_private.survey_invite_codes_v1 i
+    where i.member_id = v_member and i.active and i.disabled_at is null;
+  select count(*) filter (where decision = 'credited'),
+         count(*) filter (where decision = 'pending_review')
+    into v_valid, v_pending
+    from beagu_private.survey_invite_attributions_v1
+    where inviter_member_id = v_member and survey_year = 2026;
+  return jsonb_build_object(
+    'ok', true,
+    'member_id', v_member,
+    'total_points', v_total,
+    'level', v_level,
+    'effective_level', v_level,
+    'policy', jsonb_build_object(
+      'lv1_threshold', beagu_private.point_policy_int_v1('lv1_threshold'),
+      'lv2_threshold', beagu_private.point_policy_int_v1('lv2_threshold')),
+    'ledger', (select coalesce(jsonb_agg(x), '[]'::jsonb) from (
+        select id, points, reason_code, reason_code as reason, survey_year, note, created_at
+        from beagu_private.point_ledger_v1
+        where member_id = v_member
+        order by created_at desc, id
+        limit 50) x),
+    'referral_code', v_code,
+    'referrals', jsonb_build_object(
+      'code', v_code,
+      'valid_count', v_valid,
+      'pending_review_count', v_pending,
+      'daily_remaining', null,
+      'yearly_remaining', null,
+      'unlimited', true,
+      'points_per_valid', beagu_private.point_policy_int_v1('invite_valid_points'))
+  );
+end $$;
+
+-- 13-9-2) 레벨 세션 기반 초대 코드 발급/조회 (beagu-level-api referral_code 액션)
+--   * Lv.1(100pt) 이상만 발급(1-2 확정). 회원당 1개(재발급 시 기존 재사용).
+--   * p_issue=false 면 조회만 한다(없으면 code=null).
+create or replace function public.beagu_referral_code_v1(
+  p_member_id  uuid default null,
+  p_visitor_id text default null,
+  p_issue      boolean default false
+) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_member uuid;
+  v_total integer;
+  inv beagu_private.survey_invite_codes_v1%rowtype;
+  v_code text;
+  v_bytes bytea;
+  v_alphabet constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  i integer;
+  attempt integer;
+begin
+  v_member := beagu_private.member_for_point_identity_v1(p_member_id, p_visitor_id);
+  if v_member is null then
+    return jsonb_build_object('ok', false, 'error', 'AUTH_REQUIRED');
+  end if;
+  v_total := beagu_private.point_total_v1(v_member);
+  if v_total < beagu_private.point_policy_int_v1('lv1_threshold') then
+    return jsonb_build_object('ok', false, 'error', 'LEVEL1_REQUIRED', 'points', v_total);
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(v_member::text, 2613));
+  select * into inv from beagu_private.survey_invite_codes_v1 where member_id = v_member;
+  if found then
+    return jsonb_build_object('ok', true, 'code', inv.code, 'invite_id', inv.invite_id,
+                              'active', inv.active, 'existing', true);
+  end if;
+  if not coalesce(p_issue, false) then
+    return jsonb_build_object('ok', true, 'code', null, 'invite_id', null,
+                              'active', false, 'existing', false);
+  end if;
+
+  for attempt in 1..10 loop
+    v_bytes := extensions.gen_random_bytes(10);
+    v_code := '';
+    for i in 0..9 loop
+      v_code := v_code || substr(v_alphabet, 1 + (get_byte(v_bytes, i) & 31), 1);
+    end loop;
+    begin
+      insert into beagu_private.survey_invite_codes_v1(member_id, code, code_sha256)
+      values (v_member, v_code, encode(extensions.digest(v_code, 'sha256'), 'hex'))
+      returning * into inv;
+      return jsonb_build_object('ok', true, 'code', inv.code, 'invite_id', inv.invite_id,
+                                'active', true, 'existing', false);
+    exception when unique_violation then
+      null; -- 코드 충돌: 재시도(회원 충돌이면 아래에서 기존 재조회)
+    end;
+  end loop;
+  select * into inv from beagu_private.survey_invite_codes_v1 where member_id = v_member;
+  if found then
+    return jsonb_build_object('ok', true, 'code', inv.code, 'invite_id', inv.invite_id,
+                              'active', inv.active, 'existing', true);
+  end if;
+  return jsonb_build_object('ok', false, 'error', 'INVITE_CODE_UNAVAILABLE');
 end $$;
 
 -- 13-10) 관리자 포인트 조정(음수 보정 포함)
@@ -1798,6 +1949,8 @@ revoke all on function public.beagu_points_ledger_v1(uuid,integer) from public, 
 revoke all on function public.beagu_points_backfill_legacy_v1(boolean) from public, anon, authenticated;
 revoke all on function public.beagu_point_admin_adjust_v1(uuid,integer,text,text) from public, anon, authenticated;
 revoke all on function public.beagu_survey_admin_stats_v1() from public, anon, authenticated;
+revoke all on function public.beagu_points_summary_v1(uuid,text) from public, anon, authenticated;
+revoke all on function public.beagu_referral_code_v1(uuid,text,boolean) from public, anon, authenticated;
 
 grant execute on function public.beagu_survey_start_v1(text,text,text,text,integer) to service_role;
 grant execute on function public.beagu_survey_state_v1(text,integer,text) to service_role;
@@ -1812,6 +1965,8 @@ grant execute on function public.beagu_points_ledger_v1(uuid,integer) to service
 grant execute on function public.beagu_points_backfill_legacy_v1(boolean) to service_role;
 grant execute on function public.beagu_point_admin_adjust_v1(uuid,integer,text,text) to service_role;
 grant execute on function public.beagu_survey_admin_stats_v1() to service_role;
+grant execute on function public.beagu_points_summary_v1(uuid,text) to service_role;
+grant execute on function public.beagu_referral_code_v1(uuid,text,boolean) to service_role;
 
 -- 내부(beagu_private) 함수도 anon/authenticated 실행 회수
 revoke all on function beagu_private.point_policy_int_v1(text) from public, anon, authenticated;
@@ -1826,6 +1981,7 @@ revoke all on function beagu_private.survey_session_for_token_v1(text,integer) f
 revoke all on function beagu_private.survey_ensure_member_v1(uuid,text) from public, anon, authenticated;
 revoke all on function beagu_private.survey_credit_invite_v1(uuid) from public, anon, authenticated;
 revoke all on function beagu_private.point_ledger_immutable_v1() from public, anon, authenticated;
+revoke all on function beagu_private.member_for_point_identity_v1(uuid,text) from public, anon, authenticated;
 
 -- =====================================================================
 -- 15) 적용 후 검증 쿼리 (수동 실행 참고)
@@ -1836,9 +1992,10 @@ revoke all on function beagu_private.point_ledger_immutable_v1() from public, an
 --   -- 기대: 1:13/13, 2:14/14, 3:10/10, 4:13/13, 5:0/1
 -- (2) 소급 드라이런
 --   select public.beagu_points_backfill_legacy_v1(false);
---   -- 2026-12-23 스냅샷 기대값: legacy_identities_total=948, legacy_lv1_grants=948(전원 100pt),
---   --   legacy_lv2_upgrades=117(그중 117명 +100pt), member_lv1_grants=1, shared_level_codes_total=11
---   --   (레벨 분포: Lv1 832명=831 레거시Lv1+1 기존계정, Lv2 117명)
+--   -- 2026-12-24 확정 정책 기대값(적용 직전 재조회): legacy_identities_total=948,
+--   --   legacy_lv1_grants=948(전원 100pt), legacy_lv2_upgrades=948(전원 +100pt → 누적 200pt Lv.2),
+--   --   member_lv1_grants=1, member_lv2_upgrades=1, shared_level_codes_total=11
+--   --   (적용 후 레벨 분포: 기존 회원 전원 Lv2)
 -- (3) 소급 적용(승인 후)
 --   select public.beagu_points_backfill_legacy_v1(true);
 -- (4) 레벨 분포
