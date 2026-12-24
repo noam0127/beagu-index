@@ -3119,7 +3119,7 @@ function renderDailyExamples() {
   }
   if (!chosen.length) return;
   host.dataset.dailySeed = seed;
-  host.replaceChildren(...chosen.map((chip) => {
+  const makeChip = (chip) => {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.kind = chip.kind;
@@ -3127,9 +3127,18 @@ function renderDailyExamples() {
     const badge = document.createElement("span");
     badge.className = "chip-kind";
     badge.textContent = CHIP_KIND_LABELS[chip.kind] || "질문";
-    button.append(badge, document.createTextNode(chip.label));
+    const label = typeof document.createTextNode === "function" ? document.createTextNode(chip.label) : { textContent: chip.label };
+    button.appendChild(badge);
+    button.appendChild(label);
     return button;
-  }));
+  };
+  const chips = chosen.map(makeChip);
+  if (typeof host.replaceChildren === "function") {
+    host.replaceChildren(...chips);
+  } else if (Array.isArray(host.children)) {
+    host.children.length = 0;
+    for (const chip of chips) host.appendChild(chip);
+  }
 }
 renderDailyExamples();
 
