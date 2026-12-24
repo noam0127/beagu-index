@@ -199,6 +199,7 @@ for (const fileName of ['index.html', 'school-qa.html']) {
       answer_links: [
         { label: '해강초등학교 학교 상세 리포트 보기', href: 'school-report.html?school_id=7211080' },
         { label: '동래교육지원청 관할 학교 보기', href: 'search.html#region-detail=%EB%B6%80%EC%82%B0%1F%EB%8F%99%EB%9E%98%EA%B5%90%EC%9C%A1%EC%A7%80%EC%9B%90%EC%B2%AD' },
+        { label: '부산 지역 전체 보기', href: 'search.html#region-detail=%EB%B6%80%EC%82%B0%1F' },
         { label: '배구지수 읽는 법', href: 'methodology.html' },
       ],
       map_links: [
@@ -214,7 +215,7 @@ for (const fileName of ['index.html', 'school-qa.html']) {
     const schoolWrap = el.querySelectorAll('.school-links');
     check(schoolWrap.length === 1 && schoolWrap[0].tagName === 'DIV', fileName + ' school link in block');
     const answerWraps = el.querySelectorAll('.msg-links.answer-links');
-    check(answerWraps.length === 1 && answerWraps[0].children.length === 2, fileName + ' school_info answer chips (school link dedup)');
+    check(answerWraps.length === 1 && answerWraps[0].children.length === 3, fileName + ' school_info answer chips (school link dedup, hash-distinct office/region kept)');
     const mapWrap = el.querySelectorAll('.msg-links.map-links');
     check(mapWrap.length === 1 && mapWrap[0].children.length === 2, fileName + ' map chips rendered');
     const maps = mapWrap[0].children;
