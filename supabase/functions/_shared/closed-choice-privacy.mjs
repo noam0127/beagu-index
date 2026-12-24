@@ -28,6 +28,8 @@ const closedChoice=(catalog,year,id,value)=>{
 };
 
 export const historicalChoice=(year,id,value)=>closedChoice(historical,year,id,value);
+// 원본 설문의 보기 순서(문서화된 선택지 배열). 상위 5개 동률을 원래 보기 순서로 확정할 때만 쓴다.
+export const historicalOptionOrder=(year,id)=>{const list=historical?.[String(year)]?.[id];return Array.isArray(list)?[...list]:[];};
 const nonAnswer2026=new Set(["잘 모르겠다","판단하기 어렵다","해당하지 않거나 판단하기 어렵다","잘 모르거나 당시 참여하지 않았다","담임교사가 아니다","동료교사들의 사용 현황을 잘 모르겠다","경험이 없거나 판단하기 어렵다","대상 학생이 없다","자동차로 출근하지 않는다","미정·잘 모르겠다","해당 없음"]);
 const isNonAnswer2026=v=>typeof v==='string'&&nonAnswer2026.has(v.trim().replace(/\s+/g,' ').replace(/\.$/,'').replace(/^잘모르겠다$/,'잘 모르겠다'));
 export {isNonAnswer2026};

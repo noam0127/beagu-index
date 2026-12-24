@@ -34,6 +34,15 @@ function validateComparisons(matrix, national, regional, catalog, isNonAnswer, n
  if(automaticPolicy===null&&lookup.size!==defs.length*scopes.length)fail();
  return projection;
 }
+// 복수선택 문항 상위 5개: 검토된 목록만 통과시킨다. 6위 이하 보기 이름·개수·비율은 받지 않는다.
+function reviewedTopLabels(row, catalog, filter){
+ if(catalog?.[row.questionId]?.kind!=='multi')return null;
+ const list=row?.topLabels;
+ if(!Array.isArray(list)||list.length<1||list.length>5||!list.every(v=>typeof v==='string'&&v.length>0&&v.length<=180))return null;
+ if(new Set(list).size!==list.length||list[0]!==row.value)return null;
+ for(const v of list){const safe=filter([{questionId:row.questionId,row:row.row,values:[v]}])[0];if(!safe||safe.values.length!==1||safe.values[0]!==v)return null;}
+ return [...list];
+}
 function comparisonItems(rows, region, catalog, filter, ordinal){
  const items={};if(!Array.isArray(rows))throw Error("INVALID_COMPARISON_RESPONSE");
  for(const r of rows){if(!r||!["전국",region].includes(r.region)||!["ordinal_mean","time_mean","most_frequent"].includes(r.kind)||!Object.hasOwn(catalog,r.questionId)||["Q31","Q50","Q51"].includes(r.questionId))continue;
@@ -42,7 +51,7 @@ function comparisonItems(rows, region, catalog, filter, ordinal){
  const safe=filter([{questionId:r.questionId,row:r.row,values:[r.value]}])[0];if(!safe||safe.values.length!==1||safe.values[0]!==r.value)continue;
  const scope=r.region==="전국"?"national":"regional",item=items[r.questionId]??(items[r.questionId]={});
  if(c.kind==="grid"){const dest=item[scope]??(item[scope]={kind:"grid",rows:[]});if(!dest.rows.some(x=>x.row===r.row))dest.rows.push({row:r.row,kind,value:r.value})}
- else item[scope]={kind,value:r.value,mean:kind==="most_frequent"?null:r.value,mode:kind==="most_frequent"?r.value:null};
+ else {const top=kind==="most_frequent"?reviewedTopLabels(r,catalog,filter):null;item[scope]={kind,value:r.value,mean:kind==="most_frequent"?null:r.value,mode:kind==="most_frequent"?r.value:null,...(top?{topLabels:top}:{})};}
  }
  for(const item of Object.values(items))for(const v of Object.values(item))if(v.kind==="grid")v.rows.sort((a,b)=>a.row-b.row);
  return items;
