@@ -293,10 +293,9 @@ async function referralRecovery(page){
    assert.equal(await page.locator('#beaguParticipationForm').isHidden(),true);
    await page.screenshot({path:'artifacts/participation-auth/'+cfg.name+'-lv2.png',fullPage:false});
    await page.keyboard.press('Escape');
-   assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);
-   // The private card uses the server-proven canonical code, never cached login input.
-   // Deliberately different synthetic input and response detect a cache fallback.
-   assert.equal(await page.locator('#challengeLoginCode').innerText(),'K7M9Q2X4T8');
+   // v2.01.59: 회원증(회원번호 카드)은 member-card.html로 분리 — 챌린지에는 회원증 배너만 남는다.
+   assert.equal(await page.locator('#goMemberCard').isVisible(),true,'member card banner links to member-card.html');
+   assert.equal(await page.locator('#goMemberCard').getAttribute('href'),'member-card.html');
    await page.getByText('레벨별 혜택',{exact:true}).click();
    assert.doesNotMatch(await page.locator('#togetherBenefitsList').innerText(),/좋아요 누르기/);
    assert.equal(await page.locator('#level3-account').count(),0);
@@ -307,7 +306,7 @@ async function referralRecovery(page){
    assert.deepEqual(await page.locator('#togetherBenefitsList li').allTextContents(),['확장 학교 상세자료 열람','최신 조사자료 열람','행정동 공동주택 평균 공시가격 열람']);
    assert.equal(await page.locator('#challengeIdentityPanel').isHidden(),true);
    assert(!((await page.locator('#certificate').innerText()).includes(LV2)));
-   assert.equal(await page.locator('#challengeLoginCodePanel').getAttribute('data-html2canvas-ignore'),'true');
+   assert.equal(await page.locator('#challengeReferralPanel').getAttribute('data-html2canvas-ignore'),'true');
    assert.equal(tracker.accountLevel,0);
    await page.waitForFunction(()=>document.querySelector('#certificateColleagueTitle')?.textContent==='첫 인연');
    assert.equal(await page.locator('#certificateColleagueCount').innerText(),'1명');
@@ -337,8 +336,7 @@ async function referralRecovery(page){
    assert.equal(await page.locator('#certificateColleagues').isHidden(),true);
    assert.equal(await page.locator('#certificateThanks').isHidden(),true);
    assert.equal(await page.locator('#certificateColleagueIconPath').getAttribute('d'),'');
-   assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);
-   await page.waitForFunction(code=>document.querySelector('#challengeLoginCode')?.textContent===code,'K7M9Q2X4T8');
+   assert.equal(await page.locator('#goMemberCard').isVisible(),true,'member card banner remains after referral revoke');
    await open(page);
    await page.locator('#beaguParticipationLogout').click();
    await headerState(page,0);await hiddenCards(page);
