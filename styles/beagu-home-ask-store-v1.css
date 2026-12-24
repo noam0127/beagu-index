@@ -1,0 +1,33 @@
+/* v2.02.01 · 둘러보기(home.html) 하단 — 볼리에게 해볼 질문 카드 · 스토어 진입 */
+.beagu-home-ask-shelf { margin: 26px auto 0; max-width: 1080px; padding: 0 4px; box-sizing: border-box; }
+.beagu-home-ask-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+.beagu-home-ask-head h2 { margin: 0 0 4px; font-size: clamp(19px, 4.4vw, 24px); letter-spacing: -.04em; color: #16325a; }
+.beagu-home-ask-head p { margin: 0; font-size: 13px; color: #52647d; line-height: 1.6; word-break: keep-all; }
+.beagu-home-ask-all { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #c5d6f3; background: #fff; color: #1d4ed8; font-size: 13px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.beagu-home-ask-all:hover { background: #eef4ff; }
+.beagu-home-ask-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 640px) { .beagu-home-ask-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .beagu-home-ask-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.beagu-home-ask-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; height: 100%; box-sizing: border-box; padding: 14px; border-radius: 16px; border: 1px solid #d9e3f3; background: #fff; color: #17325c; text-decoration: none; box-shadow: 0 4px 12px rgba(15, 23, 42, .04); transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease; }
+.beagu-home-ask-card:hover { transform: translateY(-2px); border-color: #9fbcf0; box-shadow: 0 8px 20px rgba(15, 23, 42, .08); }
+.beagu-home-ask-card:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.beagu-home-ask-card strong { font-size: 15px; font-weight: 800; letter-spacing: -.02em; line-height: 1.45; word-break: keep-all; }
+.beagu-home-ask-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #374151; background: rgba(107, 114, 128, .13); }
+.beagu-home-ask-card[data-ask-kind="school"] .beagu-home-ask-badge { color: #1d4ed8; background: rgba(37, 99, 235, .11); }
+.beagu-home-ask-card[data-ask-kind="region"] .beagu-home-ask-badge { color: #047857; background: rgba(5, 150, 105, .13); }
+.beagu-home-ask-card[data-ask-kind="transfer"] .beagu-home-ask-badge { color: #4338ca; background: rgba(99, 102, 241, .13); }
+.beagu-home-ask-card[data-ask-kind="tip"] .beagu-home-ask-badge { color: #b45309; background: rgba(245, 158, 11, .16); }
+.beagu-home-ask-card[data-ask-kind="guide"] .beagu-home-ask-badge { color: #0e7490; background: rgba(6, 182, 212, .13); }
+.beagu-home-ask-go { margin-top: auto; font-size: 12px; font-weight: 800; color: #1d4ed8; }
+
+.beagu-home-store-entry { margin: 26px auto 0; max-width: 1080px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 20px 22px; border-radius: 20px; border: 1px solid #c9b6f0; background: linear-gradient(135deg, #f6f2ff 0%, #ecf3ff 60%, #e3f6ff 100%); }
+.beagu-home-store-eyebrow { display: block; font-size: 11px; font-weight: 800; letter-spacing: .14em; color: #4c3fbf; margin-bottom: 4px; }
+.beagu-home-store-entry h2 { margin: 0 0 6px; font-size: clamp(18px, 4.2vw, 22px); letter-spacing: -.035em; color: #1c2c63; }
+.beagu-home-store-entry p { margin: 0; max-width: 640px; font-size: 13px; color: #42566f; line-height: 1.65; word-break: keep-all; }
+.beagu-home-store-go { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border-radius: 14px; background: #1d4ed8; color: #fff; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap; box-shadow: 0 8px 18px rgba(29, 78, 216, .25); }
+.beagu-home-store-go:hover { background: #1a44bd; }
+@media (max-width: 390px) {
+  .beagu-home-ask-card { padding: 12px; }
+  .beagu-home-store-entry { padding: 16px; }
+  .beagu-home-store-go { width: 100%; }
+}

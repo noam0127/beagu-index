@@ -25,6 +25,17 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.01 홈 하단 볼리 질문 카드·스토어 진입: 정확히 reviewed 삽입만 되돌린다.
+ if(h.includes('id="homeAskStore"')){
+  const start='\n <div class="beagu-home-ask-store" id="homeAskStore">';
+  assert.equal(h.split(start).length,2,'single home ask store block');
+  const at=h.indexOf(start);
+  const end=' </div>\n';
+  const ei=h.indexOf(end,at);assert.ok(ei>at,'home ask store block end');
+  h=h.slice(0,at)+h.slice(ei+end.length);
+  const cssLink='<link rel="stylesheet" href="styles/beagu-home-ask-store-v1.css?v=20261224-v20201">\n';
+  assert.equal(h.split(cssLink).length,2,'single home ask store stylesheet');h=h.replace(cssLink,'');
+ }
  // v2.01.59 member-card nav: reverse the reviewed nav link before older contracts run.
  {const link='<a href="member-card.html">회원증</a>';
   if(h.includes(link)){assert.equal(h.split(link).length,2,'single reviewed member-card nav link');h=h.replace(link,'');}}

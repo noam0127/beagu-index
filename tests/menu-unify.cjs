@@ -5,12 +5,12 @@
 // lock surfaces open the shared participation dialog.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-const ROUTES=['index.html','home.html','recent-schools.html','challenge.html','member-card.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html'];
-const LABELS=['볼리','둘러보기','나의 기록','챌린지','회원증','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
+const ROUTES=['index.html','home.html','recent-schools.html','challenge.html','member-card.html','store.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html'];
+const LABELS=['볼리','둘러보기','나의 기록','챌린지','회원증','스토어','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
 
 const pocket=read('js/beagu-pocket-court-v2.js');
-assert.deepEqual([...pocket.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|member|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES,'pocket routes');
-assert.deepEqual([...pocket.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|member|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[2]),LABELS,'pocket labels');
+assert.deepEqual([...pocket.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES,'pocket routes');
+assert.deepEqual([...pocket.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[2]),LABELS,'pocket labels');
 assert.match(read('styles/beagu-pocket-court-v2.css'),/#beaguPocketDrawer nav section\{padding:0;margin:0;background:transparent;border:0/,'drawer groups flat on reading pages');
 
 const comm=read('js/beagu-communication-court-v11406.js');
@@ -19,9 +19,9 @@ assert.deepEqual([...routesLine.matchAll(/\["([^"]+)", "([^"]+)",/g)].map(x=>x[1
 assert.deepEqual([...routesLine.matchAll(/\["([^"]+)", "([^"]+)",/g)].map(x=>x[2]),LABELS,'desktop labels');
 const fallbackLine=comm.split('\n').find(l=>l.startsWith('var mobileRoutes='));
 assert.deepEqual([...fallbackLine.matchAll(/\['([^']+)','([^']+)'\]/g)].map(x=>x[1]),
- ['index.html','home.html','recent-schools.html','statistics.html','games.html','challenge.html','member-card.html','survey.html','culture-reports.html','guide.html'],'fallback card routes');
+ ['index.html','home.html','recent-schools.html','statistics.html','games.html','challenge.html','member-card.html','store.html','survey.html','culture-reports.html','guide.html'],'fallback card routes');
 assert.deepEqual([...fallbackLine.matchAll(/\['([^']+)','([^']+)'\]/g)].map(x=>x[2]),
- ['볼리','둘러보기','나의 기록','비교','게임','챌린지','회원증','참여•통계','리포트','안내'],'fallback card labels');
+ ['볼리','둘러보기','나의 기록','비교','게임','챌린지','회원증','스토어','참여•통계','리포트','안내'],'fallback card labels');
 assert.match(read('styles/beagu-harmonious-court-v11500.css'),/#beagu-primary-nav\.beagu-home-service-nav section\{padding:0;margin:0;background:transparent;border:0/,'sidebar groups flat on reading pages');
 
 for(const page of ['index.html','school-qa.html']){

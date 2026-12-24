@@ -1,0 +1,240 @@
+/* v2.02.01 · 배구지수 스토어 화면
+ * - 회원증 디자인 4종(가격 내림차순: 챔피언 에디션 150 · 네온 스매시 120 · 코트 클래식 90 · 스카이 코트 60)
+ * - 가격·보유·적용은 서버(beagu-level-api store_summary / store_purchase / store_equip)가 권위다.
+ * - 전자책 4권은 출간 전 자리만 보여 준다(결제 링크 없음 · '출간 준비 중').
+ * - 모든 텍스트는 createElement + textContent로만 넣는다.
+ */
+(() => {
+  'use strict';
+  const API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
+  const KEY = 'beagu-level-session-v1';
+  const MEMBER_KEY = 'beagu-member-login-session-v2';
+  const catalog = window.BeaguStoreCatalog;
+  const grid = document.getElementById('storeDesignGrid');
+  const ebookGrid = document.getElementById('storeEbookGrid');
+  const accountText = document.getElementById('storeAccountText');
+  const feedback = document.getElementById('storeFeedback');
+  if (!grid || !ebookGrid || !catalog) return;
+
+  const state = { token: '', summary: null, guest: false, busy: false };
+  const fmt = (n) => Number(n || 0).toLocaleString('ko-KR');
+  const getToken = () => {
+    try { return localStorage.getItem(KEY) || localStorage.getItem(MEMBER_KEY) || ''; } catch (_) { return ''; }
+  };
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  };
+  function setFeedback(text, isError) {
+    if (!feedback) return;
+    feedback.textContent = text || '';
+    feedback.classList.toggle('is-error', !!isError);
+  }
+
+  async function api(action, payload = {}) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (/^[a-f0-9]{64}$/.test(state.token)) headers['X-Beagu-Session'] = state.token;
+    const res = await fetch(API, { method: 'POST', cache: 'no-store', headers, body: JSON.stringify({ action, ...payload }) });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  function serverItem(itemId) {
+    const list = Array.isArray(state.summary?.items) ? state.summary.items : [];
+    return list.find((x) => x && x.item_id === itemId) || null;
+  }
+
+  function buildPreview(design) {
+    const wrap = el('div', 'beagu-store-preview');
+    const card = el('section', 'beagu-mc-card');
+    card.setAttribute('data-skin', design.id);
+    card.setAttribute('data-level', String(Number(design.id === 'card_sky_court' || design.id === 'card_court_classic' ? 1 : 2)));
+    card.setAttribute('aria-hidden', 'true');
+    const head = el('div', 'beagu-mc-card-head');
+    head.append(el('h2', 'beagu-mc-card-name', '배구지수 회원증'), el('span', 'beagu-mc-card-level', design.preview?.level || 'Lv.1'));
+    const label = el('p', 'beagu-mc-number-label', '회원번호');
+    const number = el('strong', 'beagu-mc-number', '1234 5678 90');
+    const row = el('div', 'beagu-mc-card-row');
+    const balls = el('span', 'beagu-mc-balls');
+    balls.append(document.createTextNode('🏐 배구공 '), el('strong', null, design.preview?.balls || '100개'));
+    row.append(balls);
+    const foot = el('p', 'beagu-mc-card-foot', design.name + ' · 회원증 미리보기');
+    card.append(head, label, number, row, foot);
+    wrap.append(card);
+    return wrap;
+  }
+
+  function designCard(design) {
+    const item = serverItem(design.id);
+    const price = item ? Number(item.price_points) : Number(design.price_points);
+    const owned = !!item?.owned;
+    const equipped = !!item?.equipped;
+    const article = el('article', 'beagu-store-design-card');
+    article.dataset.itemId = design.id;
+    article.dataset.owned = String(owned);
+    article.dataset.equipped = String(equipped);
+    article.dataset.price = String(price);
+    article.append(buildPreview(design));
+
+    const meta = el('div', 'beagu-store-design-meta');
+    const nameRow = el('div', 'beagu-store-design-name-row');
+    const priceEl = el('span', 'beagu-store-price');
+    priceEl.append(document.createTextNode('🏐 ' + fmt(price)), el('small', null, '배구공'));
+    nameRow.append(el('h3', 'beagu-store-design-name', design.name), priceEl);
+    meta.append(nameRow, el('p', 'beagu-store-design-tagline', design.tagline));
+    const badges = el('div', 'beagu-store-badges');
+    if (owned) badges.append(el('span', 'beagu-store-badge owned', '보유 중'));
+    if (equipped) badges.append(el('span', 'beagu-store-badge equipped', '적용 중'));
+    if (!owned && state.summary) {
+      const have = Number(state.summary.total_points ?? 0);
+      if (have < price) badges.append(el('span', 'beagu-store-badge', '배구공 ' + fmt(price - have) + '개 더 필요'));
+    }
+    meta.append(badges);
+    article.append(meta);
+
+    const actions = el('div', 'beagu-store-design-actions');
+    const short = el('p', 'beagu-store-design-short');
+    if (!state.summary) {
+      // 비로그인(또는 확인 전): 회원증에서 로그인 안내
+      const link = el('a', 'beagu-store-btn secondary', '회원번호로 로그인');
+      link.href = 'member-card.html';
+      actions.append(link);
+    } else if (!owned) {
+      const buy = el('button', 'beagu-store-btn', '구매하기 · ' + fmt(price) + '개');
+      buy.type = 'button';
+      buy.dataset.storeAction = 'purchase';
+      buy.dataset.itemId = design.id;
+      buy.disabled = state.busy;
+      actions.append(buy);
+    } else if (!equipped) {
+      const apply = el('button', 'beagu-store-btn', '회원증에 적용하기');
+      apply.type = 'button';
+      apply.dataset.storeAction = 'equip';
+      apply.dataset.itemId = design.id;
+      apply.disabled = state.busy;
+      actions.append(apply);
+    } else {
+      const link = el('a', 'beagu-store-btn is-owned', '회원증 보기 →');
+      link.href = 'member-card.html';
+      actions.append(link);
+    }
+    article.append(actions, short);
+    return article;
+  }
+
+  function renderDesigns() {
+    const designs = catalog.sortedDesigns();
+    grid.replaceChildren(...designs.map(designCard));
+  }
+
+  function renderEbooks() {
+    const cards = catalog.ebooks.map((book) => {
+      const card = el('article', 'beagu-store-ebook-card');
+      card.dataset.ebookId = book.id;
+      const cover = el('span', 'beagu-store-ebook-cover', '📘');
+      cover.setAttribute('aria-hidden', 'true');
+      const row = el('div', 'beagu-store-ebook-row');
+      row.append(el('strong', 'beagu-store-ebook-price', book.price), el('span', 'beagu-store-soon', '출간 준비 중'));
+      const btn = el('button', 'beagu-store-btn', '출간되면 열려요');
+      btn.type = 'button';
+      btn.disabled = true;
+      card.append(cover, el('h3', 'beagu-store-ebook-title', book.title), row, btn, el('p', 'beagu-store-ebook-note', '출간되면 이 자리에서 구매·다운로드가 열려요.'));
+      return card;
+    });
+    ebookGrid.replaceChildren(...cards);
+  }
+
+  function renderAccount() {
+    if (!accountText) return;
+    if (!state.summary) {
+      accountText.textContent = '회원번호로 로그인한 뒤 내 배구공과 보유 디자인을 확인해요. (회원증 화면에서 로그인)';
+      return;
+    }
+    const level = Number(state.summary.level ?? 0);
+    const total = Number(state.summary.total_points ?? 0);
+    const earned = Number(state.summary.earned_points ?? total);
+    accountText.textContent = 'Lv.' + level + ' · 보유 배구공 ' + fmt(total) + '개 · 누적 획득 ' + fmt(earned) + '개 (레벨은 누적 획득으로만 정해져요)';
+  }
+
+  async function load() {
+    state.token = getToken();
+    if (!/^[a-f0-9]{64}$/.test(state.token)) {
+      state.summary = null;
+      renderAccount(); renderDesigns();
+      return;
+    }
+    const res = await api('store_summary');
+    if (res.ok && res.data && res.data.ok !== false) {
+      state.summary = res.data;
+    } else {
+      state.summary = null;
+      if (res.status === 401) setFeedback('로그인 상태가 만료되었어요. 회원증에서 다시 로그인해 주세요.', true);
+    }
+    renderAccount(); renderDesigns();
+  }
+
+  async function purchase(itemId) {
+    const design = catalog.design(itemId);
+    const item = serverItem(itemId);
+    const price = item ? Number(item.price_points) : design ? Number(design.price_points) : 0;
+    if (!design || state.busy) return;
+    if (typeof window.confirm === 'function' && !window.confirm('배구공 ' + fmt(price) + '개를 사용해 「' + design.name + '」 디자인을 구매할까요?\n구매해도 회원 레벨은 내려가지 않고, 디자인은 회원증에 바로 적용돼요.')) return;
+    state.busy = true;
+    setFeedback('구매를 확인하고 있어요…');
+    renderDesigns();
+    try {
+      const res = await api('store_purchase', { item_id: itemId });
+      if (res.ok && res.data?.ok !== false) {
+        const d = res.data || {};
+        setFeedback('「' + design.name + '」 디자인을 구매해 회원증에 적용했어요. 보유 배구공 ' + fmt(d.total_points ?? 0) + '개 · Lv.' + Number(d.level ?? 0));
+        await load();
+      } else if (res.data?.error === 'INSUFFICIENT_POINTS') {
+        setFeedback('배구공이 부족해요. 보유 ' + fmt(res.data.total_points ?? 0) + '개 · 필요한 수 ' + fmt(price) + '개', true);
+        await load();
+      } else {
+        setFeedback('구매하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      }
+    } catch (_) {
+      setFeedback('구매하지 못했어요. 연결을 확인하고 다시 시도해 주세요.', true);
+    } finally {
+      state.busy = false;
+      renderDesigns();
+    }
+  }
+
+  async function equip(itemId) {
+    if (state.busy) return;
+    state.busy = true;
+    setFeedback('회원증에 적용하고 있어요…');
+    renderDesigns();
+    try {
+      const res = await api('store_equip', { item_id: itemId });
+      if (res.ok && res.data?.ok !== false) {
+        const design = catalog.design(itemId);
+        setFeedback('「' + (design ? design.name : '디자인') + '」을(를) 회원증에 적용했어요.');
+        await load();
+      } else {
+        setFeedback('적용하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      }
+    } catch (_) {
+      setFeedback('적용하지 못했어요. 연결을 확인하고 다시 시도해 주세요.', true);
+    } finally {
+      state.busy = false;
+      renderDesigns();
+    }
+  }
+
+  grid.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-store-action]');
+    if (!button) return;
+    const itemId = button.dataset.itemId;
+    if (button.dataset.storeAction === 'purchase') void purchase(itemId);
+    if (button.dataset.storeAction === 'equip') void equip(itemId);
+  });
+
+  renderEbooks();
+  renderDesigns();
+  void load();
+})();
