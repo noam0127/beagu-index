@@ -2487,7 +2487,7 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
   lines.push("4. 결론");
   if (positionLines.length > 0) {
     lines.push(positionLines[positionLines.length - 1]);
-    lines.push("확실한 예측이 아니고 학교를 점수로 매기는 것도 아니에요. 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요. 2023·2024년 자료도 큰 틀에서 수직·수평적 지표를 암시하는 값으로 함께 읽어요.");
+    lines.push("어디까지나 볼리의 예상이에요. 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요. 2023·2024년 자료도 큰 틀에서 수직·수평적 지표를 암시하는 값으로 함께 읽어요.");
   } else if (ownAvg !== null) {
     lines.push(CULTURE_INTERPRET_LINE);
   } else {
@@ -2594,7 +2594,7 @@ function buildLevelEstimateMessage(
   lines.push("4. 결론");
   if (positionLines.length > 0) {
     lines.push(positionLines[positionLines.length - 1]);
-    lines.push("확실한 예측이 아니고 학교를 점수로 매기는 것도 아니에요. 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요. 2023·2024년 자료도 큰 틀에서 수직·수평적 지표를 암시하는 값으로 함께 읽어요.");
+    lines.push("어디까지나 볼리의 예상이에요. 연도마다 문항·산식과 비교집단이 달라 연도 비교나 단정은 어려워요. 2023·2024년 자료도 큰 틀에서 수직·수평적 지표를 암시하는 값으로 함께 읽어요.");
   } else if (ownAvg !== null) {
     lines.push(CULTURE_INTERPRET_LINE);
   } else {
