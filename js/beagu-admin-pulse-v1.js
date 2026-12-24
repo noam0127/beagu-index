@@ -10,10 +10,14 @@
     return Number.isFinite(n)&&n>=0?n:null;
   };
   const format=value=>value==null?"확인 불가":Math.round(value).toLocaleString("ko-KR");
+  const toneLabels={normal:"정상",warning:"주의",reference:"참고",info:"",unknown:"확인 필요"};
   const set=(id,value,note,tone)=>{
     const el=get(id);if(el)el.textContent=value;
     const sub=get(id+"Note");if(sub&&note!==undefined)sub.textContent=note;
-    if(el&&tone)el.parentElement.dataset.tone=tone;
+    if(el&&tone){
+      const card=el.parentElement;card.dataset.tone=tone;
+      const badge=card.querySelector?.(".kpi-badge");if(badge)badge.textContent=toneLabels[tone]||toneLabels.unknown;
+    }
   };
   function seoulDay(value){
     const d=new Date(value);
@@ -108,7 +112,7 @@
     const a=state.analytics,trend=weeklyVisits(a,state.period);
     const detail=integer(a?.search?.detail_entries);
     set("adminPulseDetail",detail==null?"확인 불가":format(detail)+"회",
-      "선택 기간의 상세 진입 이벤트 · 고유 이용자 수 아님");
+      "선택 기간의 상세 진입 이벤트 · 고유 이용자 수 아님",detail==null?"unknown":"info");
     if(!["30d","all"].includes(state.period)){
       const values=a?.visit_trend;
       const today=seoulDay(a?.as_of);
@@ -117,11 +121,11 @@
       const counts=selected?.map(row=>integer(row?.views));
       const total=counts?.length&&counts.every(n=>n!=null)?counts.reduce((sum,n)=>sum+n,0):null;
       set("adminPulseGrowth",total==null?"집계 확인 불가":format(total)+"회",
-        (state.period==="today"?"오늘":"최근 7일")+" 방문 기록 · 30일·전체에서 주간 변화 비교","unknown");
+        (state.period==="today"?"오늘":"최근 7일")+" 방문 기록 · 30일·전체에서 주간 변화 비교",total==null?"unknown":"info");
     }else if(!trend||trend.percent==null){
       set("adminPulseGrowth","비교 불가",trend?
         "지난 7일 "+format(trend.recent)+"회 · 앞선 7일 "+format(trend.previous)+"회":
-        "방문 일별 집계가 없습니다.");
+        "방문 일별 집계가 없습니다.","unknown");
     }else{
       const change=Math.round(trend.percent);
       set("adminPulseGrowth",(change>0?"+":"")+change+"%",
@@ -131,7 +135,7 @@
     const live=state.live;
     const online=integer(live?.active_browsers_5m);
     set("adminPulseOnline",online==null?"확인 불가":format(online)+"개",
-      "최근 5분 활동한 브라우저 추정치 · 사람 수 아님");
+      "최근 5분 활동한 브라우저 추정치 · 사람 수 아님",online==null?"unknown":"info");
     const health=collectorStatus(state.telemetry);
     const saved=integer(state.telemetry?.saved_visits_24h);
     set("adminPulseHealth",health.label,
@@ -140,21 +144,21 @@
     const referral=referralMetrics(a?.referral_funnel);
     const scope=referral?"조회된 "+format(referral.codes)+"개 코드(최대 200개) · 기간별 참고 비율":"집계 확인 불가 · 기록 누락 여부 별도 확인";
     set("adminPulseReferralSuccess",referral?referralRatio(referral.proof_issued,referral.opened):"확인 불가",
-      referral?"체크인 처리 "+format(referral.proof_issued)+" / 진입 "+format(referral.opened)+" · "+scope:scope,"unknown");
+      referral?"체크인 처리 "+format(referral.proof_issued)+" / 진입 "+format(referral.opened)+" · "+scope:scope,referral?"reference":"unknown");
     set("adminPulseSurveyCompletion",referral?referralRatio(referral.form_events,referral.opened):"확인 불가",
-      referral?"제출 처리 "+format(referral.form_events)+" / 진입 "+format(referral.opened)+" · 이동 "+format(referral.handoffs)+" · "+scope:scope,"unknown");
+      referral?"제출 처리 "+format(referral.form_events)+" / 진입 "+format(referral.opened)+" · 이동 "+format(referral.handoffs)+" · "+scope:scope,referral?"reference":"unknown");
     const perf=performanceSummary(state.performance);
     const p90=integer(perf?.screen?.p90_ms);
     set("adminPulseSpeed",p90==null?"표본 없음":
       (p90/1000).toFixed(1)+"초",
       p90==null?"10개 이상 성공 표본이 있는 페이지 로딩 없음":
         (screenNames[perf.screen.page]||perf.screen.page)+" · P90 · "+format(perf.screen.samples)+"개 표본",
-      p90>=3000?"warning":"normal");
+      p90==null?"unknown":p90>=3000?"warning":"normal");
     const rate=perf?.failureRate;
     set("adminPulseFailures",rate==null?"표본 없음":rate.toFixed(1)+"%",
       rate==null?"검색·학교 선택·비교 작업의 측정 표본 없음":
         "작업 표본 "+format(perf.samples)+"건 · HTTP 5xx 전체 비율 아님",
-      perf?.samples>=20&&rate>=5?"warning":"normal");
+      rate==null?"unknown":perf?.samples>=20&&rate>=5?"warning":"normal");
     const findings=[];
     if(health.kind==="empty")findings.push("최근 24시간 저장 방문 0건입니다. 실제 유입과 수집 로그를 함께 확인하세요.");
     else if(health.kind==="unknown")findings.push("방문 저장 통계를 조회하지 못했습니다. 수집 중단이나 정상으로 단정하지 마세요.");

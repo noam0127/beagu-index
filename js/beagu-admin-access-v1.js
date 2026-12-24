@@ -12,6 +12,63 @@
   let activeFactorId = "";
   let pending = false;
   let period='30d',scale='day',dashboard=null,requestSeq=0,liveSeq=0,liveTimer=null;
+  let activeTab="overview";
+
+  // Top-level admin sections. Only the chosen panel is shown; role-gated panels stay hidden.
+  function setTab(name,options={}){
+    activeTab=["overview","2026","content","ops","tools"].includes(name)?name:"overview";
+    document.querySelectorAll("[data-admin-tab]").forEach(tab=>{
+      const on=tab.dataset.adminTab===activeTab;
+      tab.setAttribute("aria-selected",String(on));
+      tab.setAttribute("aria-pressed",String(on));
+      tab.tabIndex=on?0:-1;
+      if(on&&options.focus)tab.focus();
+    });
+    document.querySelectorAll("[data-admin-panel]").forEach(panel=>{
+      panel.hidden=panel.dataset.adminPanel!==activeTab;
+    });
+    if(activeTab==="2026"){
+      const box=$("admin2026Box");
+      if(box)box.open=true;
+    }
+    if(options.scroll){const top=$("adminDashboard");if(top)top.scrollIntoView({block:"start"});}
+  }
+  const tabButtons=[...document.querySelectorAll("[data-admin-tab]")];
+  tabButtons.forEach((tab,index)=>{
+    tab.addEventListener("click",()=>setTab(tab.dataset.adminTab));
+    tab.addEventListener("keydown",event=>{
+      if(!["ArrowRight","ArrowLeft","Home","End"].includes(event.key))return;
+      event.preventDefault();
+      let next=index;
+      if(event.key==="ArrowRight")next=(index+1)%tabButtons.length;
+      if(event.key==="ArrowLeft")next=(index-1+tabButtons.length)%tabButtons.length;
+      if(event.key==="Home")next=0;
+      if(event.key==="End")next=tabButtons.length-1;
+      setTab(tabButtons[next].dataset.adminTab,{focus:true});
+    });
+  });
+  document.querySelectorAll("[data-admin-tab-target]").forEach(button=>{
+    button.addEventListener("click",()=>setTab(button.dataset.adminTabTarget,{scroll:true}));
+  });
+  async function loadLiveRelease(){
+    const version=$("adminLiveReleaseVersion"),name=$("adminLiveReleaseName"),when=$("adminLiveReleaseWhen");
+    if(!version)return;
+    try{
+      const response=await fetch("/release-info.json",{cache:"no-store"});
+      if(!response.ok)throw Error("release_info_unavailable");
+      const info=await response.json();
+      if(!info||typeof info.version!=="string"||!info.version)throw Error("release_info_invalid");
+      version.textContent=info.version+(typeof info.commit==="string"&&info.commit?" · "+info.commit.slice(0,8):"");
+      if(name)name.textContent=typeof info.name==="string"&&info.name?"「"+info.name+"」":"";
+      const built=info.builtAt?new Date(info.builtAt):null;
+      if(when)when.textContent=built&&Number.isFinite(built.getTime())?
+        "실웹 게시 "+built.toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false}):"게시 시각 미확인";
+    }catch{
+      version.textContent="확인 불가";
+      if(name)name.textContent="실웹 릴리스 정보를 읽지 못했습니다.";
+      if(when)when.textContent="";
+    }
+  }
 
   function show(section, message, error = false) {
     for (const id of sections) $(id).hidden = id !== section;
@@ -526,6 +583,9 @@
     $("adminPassword").value = "";
     $("adminTotp").value = "";
     show("adminDashboard", "관리자 인증 완료 · 권한: " + proof.role);
+    const hash=window.location.hash||"";
+    setTab(hash.startsWith("#adminReview2026Section")?"2026":"overview");
+    void loadLiveRelease();
     window.Beagu2026ReviewAdmin?.mount(proof.role);
      window.BeaguCivicAdmin?.mount(proof.role);
     window.BeaguMembersAdmin?.mount(proof.role);

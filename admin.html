@@ -6,10 +6,10 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <title>관리자 · 배구지수</title>
-  <link rel="stylesheet" href="styles/beagu-admin-v1.css?v=20261124-waterway1-ops20261208">
-<link rel="stylesheet" href="styles/beagu-home-notice-admin-v1.css?v=160b">
-<link rel="stylesheet" href="styles/beagu-culture-board-admin-v1.css?v=11406">
-<style>
+  <link rel="stylesheet" href="styles/beagu-admin-v1.css?v=20261224-admincleanup1">
+  <link rel="stylesheet" href="styles/beagu-home-notice-admin-v1.css?v=160b">
+  <link rel="stylesheet" href="styles/beagu-culture-board-admin-v1.css?v=11406">
+  <style>
 #adminHourlyChart.visit127,#adminVisitChart.visit127{height:auto;min-height:0;display:block;overflow:visible;padding:0;border:0;min-width:0}
 .visit127-plot{display:grid;grid-template-columns:46px minmax(0,1fr);gap:5px;align-items:start;padding-top:20px}
 .visit127-axis{height:136px;position:relative;color:#526881;font-size:10px;font-variant-numeric:tabular-nums;text-align:right}
@@ -34,7 +34,6 @@
 .tidy-report article strong{display:block;font-size:20px;line-height:1.4;color:#173b6a;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .tidy-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .tidy-tools a,.tidy-tools button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;white-space:normal}
-.tidy-code{display:block;padding:10px;background:#f4f8ff;border-radius:8px;overflow-wrap:anywhere;font-size:12px;line-height:1.5}
 .tidy-status{display:inline-block;padding:4px 9px;border:1px solid #dbe5f1;border-radius:8px;color:#173b6a;font-size:13px;font-weight:700}
 .tidy-warning{border-left:3px solid #b45309;padding:8px 12px;background:#fff8ec;border-radius:6px;margin:12px 0}
 .tidy-warning ul,.tidy-sources ul{padding-left:18px;margin:6px 0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
@@ -48,9 +47,9 @@
 .tidy-legend span:nth-child(2):before{background:#147d79}
 @media(min-width:760px){#adminReport127 .tidy-report{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){.section-title{flex-wrap:wrap}.tidy-report article strong{font-size:18px}.tidy-tools a{flex:1 1 100%}}
-</style>
-<link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
-<link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
+  </style>
+  <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
+  <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
 </head>
 <body>
   <main class="shell">
@@ -59,9 +58,9 @@
       <span class="admin-tag">관리자 전용</span>
     </header>
     <section class="hero">
-      
+      <p class="eyebrow">BAEGUINDEX · ADMIN</p>
       <h1>관리자</h1>
-      <p>관리자 계정으로 로그인해 운영 현황을 확인하세요.</p>
+      <p>확인이 필요한 운영 현황과 승인 대기 자료만 한곳에서 처리합니다.</p>
     </section>
     <p class="notice" id="adminNotice" role="status" aria-live="polite">인증 상태를 확인하는 중입니다.</p>
 
@@ -95,353 +94,375 @@
 
     <section id="adminDashboard" hidden>
       <div class="dashboard-head">
-        <div><p class="eyebrow">OPERATIONS · PRIVATE</p><h2>운영 관제</h2>
+        <div><p class="eyebrow">OPERATIONS · PRIVATE</p><h2>운영 대시보드</h2>
           <p class="help">서버에서 관리자 권한과 2단계 인증을 확인한 뒤 통계를 불러옵니다.</p></div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <a class="secondary" href="#adminMemberManagement" data-admin-open="adminMemberManagement" style="display:inline-flex;align-items:center">회원관리</a>
-          <a class="secondary" href="#adminLinkRoutingSection" id="adminLinkRoutingNav" hidden>통합 링크 관리</a>
-          <a class="secondary" href="admin-updates.html" style="display:inline-flex;align-items:center">업데이트 관리</a>
+        <div class="dashboard-actions">
+          <a class="primary dashboard-release-link" href="admin-updates.html">업데이트 관리</a>
           <button id="adminLogout" type="button" class="secondary">로그아웃</button>
         </div>
       </div>
-      <nav class="chart-card" id="adminOverview127" aria-label="관리자 기능별 바로가기">
-        <h3>빠른 실행</h3>
-        <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="secondary" href="#adminReview2026Section" data-admin-open="adminReview2026Section">2026 편집본 등록</a><a class="secondary" href="admin-updates.html">간편 업데이트</a><a class="secondary" href="#adminSiteHeading">방문 현황</a><a class="secondary" href="#adminPerfHeading">서버·오류</a><a class="secondary" href="#adminReport127" data-admin-open="adminReport127">운영보고서</a></div>
-        <p class="help">기능별 바로가기 · 기존 관리자 권한과 저장·배포 승인 절차는 그대로 유지됩니다.</p><p class="subtle" id="adminOverview127Status" role="status" aria-live="polite"></p>
-        <details class="admin-review-disclosure"><summary>조사·참여 관리</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminReview2026Section" data-admin-open="adminReview2026Section">2026 편집본 등록</a><a class="secondary" href="#adminLevelHeading">레벨·인증</a><a class="secondary" href="#adminReferralFunnel">조사 추천 링크</a></div></details>
-        <details class="admin-review-disclosure"><summary>방문·유입 분석</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminSiteHeading">방문자·실시간 접속</a><a class="secondary" href="#adminInflowSection">외부 링크 유입</a><a class="secondary" href="#adminMeasurementHeading">AI·기기·OS</a><a class="secondary" href="#adminSearchHeading">학교 검색·조회</a><a class="secondary" href="#adminTraffic127">검색 키워드·구글폼즈</a><a class="secondary" href="#adminReport127" data-admin-open="adminReport127">운영보고서</a></div></details>
-        <details class="admin-review-disclosure"><summary>콘텐츠·게임</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminHomeNoticeSection">공지사항</a><a class="secondary" href="#adminHomeNoticeSection" id="adminGuidePopupShortcut">안내 팝업</a><a class="secondary" href="#adminCultureBoard" data-admin-open="adminCultureBoard">리포트·Q&amp;A</a><a class="secondary" href="#adminGamesHeading">게임 기록</a></div></details>
-        <details class="admin-review-disclosure"><summary>시스템·업데이트</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0"><a class="secondary" href="#adminLinkRoutingSection">통합 링크 설정</a><a class="secondary" href="#adminSecurityHeading">운영·보안</a><a class="secondary" href="#adminPerfHeading">로딩·오류</a><a class="secondary" href="admin-updates.html">버전·간편 업데이트</a></div></details>
+
+      <nav class="admin-tabs" role="tablist" aria-label="관리자 화면 구역">
+        <button type="button" role="tab" id="adminTabOverview" data-admin-tab="overview" aria-controls="adminPanelOverview" aria-selected="true" aria-pressed="true">개요</button>
+        <button type="button" role="tab" id="adminTab2026" data-admin-tab="2026" aria-controls="adminPanel2026" aria-selected="false" aria-pressed="false" tabindex="-1">2026 자료</button>
+        <button type="button" role="tab" id="adminTabContent" data-admin-tab="content" aria-controls="adminPanelContent" aria-selected="false" aria-pressed="false" tabindex="-1">공지·콘텐츠</button>
+        <button type="button" role="tab" id="adminTabOps" data-admin-tab="ops" aria-controls="adminPanelOps" aria-selected="false" aria-pressed="false" tabindex="-1">운영·이용</button>
+        <button type="button" role="tab" id="adminTabTools" data-admin-tab="tools" aria-controls="adminPanelTools" aria-selected="false" aria-pressed="false" tabindex="-1">진단·도구</button>
       </nav>
-      <nav class="period-tabs" aria-label="통계 조회 기간" id="adminPeriods">
-        <button type="button" data-period="today">오늘</button>
-        <button type="button" data-period="7d" aria-pressed="false">7일</button>
-        <button type="button" data-period="30d" aria-pressed="true">30일</button>
-        <button type="button" data-period="all">전체</button>
-      </nav>
-      <p class="subtle" id="adminDataAsOf" aria-live="polite">통계를 확인하는 중입니다.</p>
-      <section class="admin-pulse" aria-labelledby="adminPulseHeading">
-        <div class="section-title"><h3 id="adminPulseHeading">한눈에 보는 운영</h3><small>기존 집계 재사용 · 개인별 추적 없음</small></div>
-        <div class="admin-pulse-grid">
-          <article data-tone="unknown"><h4>방문 수집 상태</h4><strong id="adminPulseHealth">확인 중</strong><small id="adminPulseHealthNote">방문 수집 점검 기록을 확인합니다.</small></article>
-          <article><h4>현재 접속 브라우저</h4><strong id="adminPulseOnline">확인 중</strong><small id="adminPulseOnlineNote">최근 5분 활동 기준</small></article>
-          <article><h4>방문 현황·변화</h4><strong id="adminPulseGrowth">확인 중</strong><small id="adminPulseGrowthNote">최근 완료 7일 · 앞선 7일 비교</small></article>
-          <article><h4>학교 상세 진입</h4><strong id="adminPulseDetail">확인 중</strong><small id="adminPulseDetailNote">선택 기간의 진입 이벤트</small></article>
-          <article><h4>느린 페이지 P90</h4><strong id="adminPulseSpeed">확인 중</strong><small id="adminPulseSpeedNote">성공한 페이지 로딩 표본 기준</small></article>
-          <article><h4>주요 작업 실패율</h4><strong id="adminPulseFailures">확인 중</strong><small id="adminPulseFailuresNote">검색·선택·비교 실패 표본 기준</small></article>
-          <article data-tone="unknown"><h4>추천 링크 처리율(참고)</h4><strong id="adminPulseReferralSuccess">확인 중</strong><small id="adminPulseReferralSuccessNote">조회된 진입 대비 체크인 처리</small></article>
-          <article data-tone="unknown"><h4>추천 조사 완료율(참고)</h4><strong id="adminPulseSurveyCompletion">확인 중</strong><small id="adminPulseSurveyCompletionNote">진입 대비 제출 처리 · <a href="#adminReferralFunnel">단계별 통계</a></small></article>
-        </div>
-        <div class="admin-pulse-insights"><h4>우선 확인할 일</h4><ul id="adminPulseFindings" aria-live="polite"><li>운영 지표를 확인하고 있습니다.</li></ul></div>
-        <p class="subtle">방문 저장 기록은 전체 수집 성공률이나 사이트 가동 상태를 보장하지 않습니다. 추천 비율은 동일 기간의 계측 건수 비교입니다. HTTP 5xx·인증 실패 전체 발생률은 현재 계측된 표본만으로 계산하지 않습니다. ‘확인 불가’는 0건이나 정상 판정이 아닙니다.</p>
-      </section>
-      <details class="admin-ops-disclosure" id="adminAnalyticsDetails"><summary>방문·이용·오류 자세히 보기 <small>방문자·유입 분석·학교 조회·레벨·보안</small></summary>
-      <section class="dash-section" aria-labelledby="adminSiteHeading">
-        <div class="section-title"><h3 id="adminSiteHeading">사이트 이용 현황</h3><small>방문 기록을 기준으로 집계</small></div>
-        <div class="metrics" id="adminSiteMetrics">
-          <article><h4>전체 페이지 방문</h4><strong data-site="page_views">—</strong></article>
-          <article><h4>추정 고유 방문자</h4><strong data-site="estimated_unique_visitors">—</strong></article>
 
+      <div class="period-bar">
+        <nav class="period-tabs" aria-label="통계 조회 기간" id="adminPeriods">
+          <button type="button" data-period="today" aria-pressed="false">오늘</button>
+          <button type="button" data-period="7d" aria-pressed="false">7일</button>
+          <button type="button" data-period="30d" aria-pressed="true">30일</button>
+          <button type="button" data-period="all" aria-pressed="false">전체</button>
+        </nav>
+        <p class="subtle" id="adminDataAsOf" aria-live="polite">통계를 확인하는 중입니다.</p>
+      </div>
 
-        </div>
-        <div class="metrics admin-live-metrics" aria-live="polite">
-          <article><h4>현재 접속 중 · 추정</h4><strong id="adminOnlineCount">집계 준비 중</strong>
-            <small>최근 5분 이내 활동한 고유 브라우저 수 · 동일 브라우저의 여러 탭은 1개</small></article>
-        </div>
-        <div class="chart-card">
-          <div class="chart-title"><h4>시간대별 페이지 방문 횟수</h4><small>한국시간 · 선택한 조회 기간 기준</small></div>
-          <div class="visit127" id="adminHourlyChart" role="group" aria-label="시간대별 페이지 방문 횟수"><p class="empty">시간대별 통계를 불러오는 중입니다.</p></div>
-          <p class="subtle" id="adminLiveAsOf">실시간 접속 정보를 불러오는 중입니다.</p>
-        </div>
-        <div class="chart-card">
-          <div class="chart-title"><h4>방문자 추이</h4><div class="mini-tabs" id="adminTrendScale">
-            <button type="button" data-scale="day" aria-pressed="true">일간</button>
-            <button type="button" data-scale="week">주간</button>
-            <button type="button" data-scale="month">월간</button>
-          </div></div>
-          <div class="visit127" id="adminVisitChart" role="group" aria-label="기간별 방문자 추이"><p class="empty">불러오는 중</p></div>
-        </div>
-      </section>
-      <section class="dash-section" id="adminReport127" aria-labelledby="adminReport127Heading">
-        <div class="section-title"><h3 id="adminReport127Heading">운영보고서 · 선택 기간</h3><small>기존 관리자 집계에서 자동 생성</small></div>
-        <p id="adminReport129Status" class="help" role="status">관리자 인증 후 표시됩니다.</p>
-        <div id="adminReport129Cards" class="tidy-report"></div>
-        <details class="chart-card"><summary>상세 운영보고서 · 집계 유의사항</summary>
-          <pre id="adminReport127Text" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit">관리자 인증 후 표시됩니다.</pre>
-          <p class="help">최근 7일·30일은 이동 기간이며 달력 주·월과 다릅니다.</p>
-        </details>
-      </section>
-      <section class="dash-section" aria-labelledby="adminMeasurementHeading">
-        <div class="section-title"><h3 id="adminMeasurementHeading">AI 유입 · 접속 환경</h3><small>자동 집계 · 실제 AI 답변 노출률과 다름</small></div>
-        <p id="adminMeasurementStatus" class="subtle" role="status">측정 준비 중</p>
-        <div class="metrics"><article><h4>AI 유입 추정 방문자</h4><strong id="adminAiVisitors">—</strong></article><article><h4>AI 유입 비중 (계측 방문자)</h4><strong id="adminAiShare">—</strong></article><article><h4>모바일 방문 비중</h4><strong id="adminMobileShare">—</strong></article><article><h4>계측된 페이지 방문</h4><strong id="adminMeasuredVisits">—</strong></article></div>
-        <div class="chart-card"><h4>AI별 유입 · 기기 교차 통계</h4><div id="adminAiRows" class="ranking-list"></div></div>
-        <div class="chart-card"><h4>접속 기기</h4><div id="adminDeviceRows" class="ranking-list"></div></div>
-        <details class="ranking-card admin-review-disclosure"><summary>운영체제 · AI 유입 페이지 · 유입 추이</summary><h4>운영체제</h4><div id="adminOsRows"></div><h4>AI 유입 페이지 TOP10</h4><div id="adminAiPages"></div><h4>일별 AI 유입 방문</h4><div id="adminAiTrend"></div></details>
-        <details class="ranking-card admin-review-disclosure"><summary>기기별 속도 · 검색 성공 표본</summary><div id="adminDevicePerf"></div><p class="subtle">검색 표본의 성공률은 개인별 검색 이용률이 아니며 브라우저 로딩 실패는 측정되지 않을 수 있습니다.</p></details>
-        <details class="ranking-card admin-review-disclosure"><summary>측정 범위 · 검색엔진 공식 통계</summary><p>AI 대화 노출률·인용률은 자동 확인 불가. 출처가 삭제된 유입은 추정하지 않으며, 기기 분류는 브라우저 기준입니다. 각 공식 도구의 노출·인용 지표는 별도입니다.</p><p><a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Google Search Console</a> · <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener noreferrer">Bing Webmaster Tools</a> · <a href="https://searchadvisor.naver.com/" target="_blank" rel="noopener noreferrer">네이버 서치어드바이저</a></p></details>
-      </section>
-
-      <section class="dash-section" id="adminLinkRoutingSection" hidden aria-labelledby="adminLinkRoutingHeading">
-        <div class="section-title"><h3 id="adminLinkRoutingHeading">통합 링크 관리</h3><small>영구 링크의 목적지 변경 · 원본 공유 권한과 별개</small></div>
-        <div class="chart-card">
-          <p id="linkPolicyStatus" role="status" aria-live="polite">관리자 인증 후 표시됩니다.</p>
-          <p id="linkPolicyRevision"></p>
-          <form id="linkPolicyForm">
-            <label for="linkPolicyMode">전체 운영 모드</label>
-            <select id="linkPolicyMode" disabled><option value="survey-open">조사 진행</option><option value="home">홈페이지 유입</option><option value="survey-closed">조사 종료</option><option value="individual">개별 설정</option></select>
-            <label for="linkPolicySurvey">현재 공식 설문 응답 URL (Google Forms)</label><input type="url" id="linkPolicySurvey" maxlength="256" disabled required>
-            <p class="help">홈페이지와 게임 시작 주소는 고정됩니다. 진행 모드는 조사 및 게임 종료를 설문으로, 홈페이지 유입/종료 모드는 변경 가능 링크를 홈페이지로 연결합니다. 나머지는 개별 설정을 따릅니다.</p>
-            <label for="linkPolicyRoute-survey">조사 참여 · /go/survey/</label><select id="linkPolicyRoute-survey" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
-            <label for="linkPolicyRoute-game-end">게임 종료 · /go/game-end/</label><select id="linkPolicyRoute-game-end" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
-            <label for="linkPolicyRoute-archive">역대 자료 · /go/archive/</label><select id="linkPolicyRoute-archive" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
-            <label for="linkPolicyRoute-legacy">과거 외부 링크 · /go/legacy/</label><select id="linkPolicyRoute-legacy" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
-            <p class="help">기존 추천 참여 링크 /survey.html?ref=… 는 별도 인증·추천 경로로 유지됩니다.</p>
-            <button class="primary" type="submit" id="linkPolicySave" disabled>설정 저장</button>
-          </form>
-          <label for="linkPolicyHistory">변경 이력 (최근 50개)</label><select id="linkPolicyHistory" disabled></select>
-          <button class="secondary" type="button" id="linkPolicyRestore" disabled>선택 버전 복원</button>
-          <button class="secondary" type="button" id="linkPolicyReload" disabled>다시 불러오기</button>
-          <p class="help">저장 및 복원은 서버에서 관리자 권한과 MFA를 재검사합니다. 운영 서버 연결 승인 전에는 저장할 수 없습니다.</p>
-        </div>
-      </section>
-      <section id="adminInflowSection" class="dash-section" hidden aria-labelledby="inflowHeading">
-        <div class="section-title"><h3 id="inflowHeading">외부 링크 유입 통계</h3><small>유입 식별코드 기준 · 개인 추적 없음</small></div>
-        <div class="chart-card">
-          <label for="inflowPeriod">조회 기간 (한국시간)</label><select id="inflowPeriod" disabled><option value="today">오늘</option><option value="7d" selected>7일</option><option value="30d">30일</option><option value="90d">90일</option></select>
-          <button id="inflowReload" class="secondary" type="button" disabled>다시 불러오기</button>
-          <p id="inflowStatus" role="status" aria-live="polite">관리자 인증 후 표시됩니다.</p>
-          <p>연결 요청: <strong id="inflowTotals">—</strong></p>
-          <p>실제 설문 제출: <span id="inflowSubmissions">미확인</span></p>
-          <p class="help">설문 연결은 응답 제출이 아닙니다. 새로고침 중복을 일부 제거한 요청이며 고유 방문자 수나 전환율로 해석하지 않습니다.</p>
-          <div style="overflow-x:auto"><table><caption>연도 및 유입 유형별 집계</caption><thead><tr><th scope="col">구분</th><th scope="col">연결 요청</th><th scope="col">설문 연결</th></tr></thead><tbody id="inflowGroups"></tbody></table></div>
-          <details><summary>문서별·게임별 상세</summary><div style="overflow-x:auto"><table><caption>출처 식별코드별 집계</caption><thead><tr><th scope="col">출처</th><th scope="col">연결 요청</th><th scope="col">설문 연결</th></tr></thead><tbody id="inflowRows"></tbody></table></div></details>
-        </div>
-      </section>
-      <section class="dash-section" id="adminTraffic127" aria-labelledby="adminTraffic127Heading">
-        <div class="section-title"><h3 id="adminTraffic127Heading">검색 키워드 · 구글폼즈 유입</h3><small>공식 통계 바로가기 · 구글폼즈 수집 준비</small></div>
-        <div class="chart-card"><h4>구글폼즈 유입</h4><p id="adminTraffic127Status" class="tidy-status" role="status">연동 준비 중 · 미집계</p><p class="help">개인정보 검토와 수집기 연결 전까지 비활성입니다. UTM은 유입 출처 구분용이며 설문 제출 증거가 아닙니다.</p>
-          <details><summary>조사 완료 안내용 주소 후보</summary><code id="adminUtm129" class="tidy-code">https://baeguindex.com/?utm_source=google_forms&amp;utm_medium=survey&amp;utm_campaign=2026</code>
-          <div class="tidy-tools"><button id="adminUtmCopy129" class="secondary" type="button">UTM 주소 복사</button></div><p id="adminUtmStatus129" class="help" role="status"></p><p class="help">양식 변경 승인 후 사용 · 이전 유입 소급 추정 없음</p></details></div>
-        <div class="chart-card"><h4>검색엔진 키워드</h4><p>자동 연동 없음 · 검색어·클릭·노출은 공식 도구에서 확인합니다.</p>
-          <div class="tidy-tools"><a class="secondary" href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Google Search Console</a><a class="secondary" href="https://searchadvisor.naver.com/" target="_blank" rel="noopener noreferrer">네이버 서치어드바이저</a><a class="secondary" href="https://www.bing.com/webmasters" target="_blank" rel="noopener noreferrer">Bing Webmaster Tools</a></div>
-          <p class="help">출처 미확인과 직접 접속은 구분할 수 없을 수 있습니다. 내부 학교 검색은 기존 학교별 집계를 사용합니다.</p></div>
-      </section>
-      <section class="dash-section" aria-labelledby="adminSearchHeading">
-        <div class="section-title"><h3 id="adminSearchHeading">학교 검색 · 조회</h3><small>검색·선택 이벤트와 중복 제거 조회수는 서로 다른 지표</small></div>
-        <div class="metrics">
-          <article><h4>학교 검색 확정</h4><strong data-search="searches">—</strong></article>
-          <article><h4>학교 선택 이벤트</h4><strong data-search="school_selections">—</strong><small>중복 제거 전 · 과거 기록 포함</small></article>
-          <article><h4>학교 상세 진입</h4><strong data-search="detail_entries">—</strong></article>
-          <article><h4>중복 제거 학교 조회수</h4><strong data-view="total">—</strong><small>검증된 선택 · 학교·방문자·날짜당 1회 · 도입 이후 기록</small></article>
-          <article><h4>검색 1회당 상세 진입 이벤트</h4><strong data-search="conversion_rate">—</strong><small>전체 이벤트 수의 비율 · 개인별 전환율 아님</small></article>
-        </div>
-        <div class="chart-card"><h4>검색과 상세 진입 추이</h4>
-          <div class="visit127" id="adminSearchChart" role="group" aria-label="학교 검색 및 상세 진입 이벤트 추이"><p class="empty">불러오는 중</p></div>
-        </div>
-        <details class="ranking-card admin-review-disclosure"><summary>학교별 순위 펼치기</summary>
-          <div class="ranking-controls">
-            <label for="adminSchoolRankingMode">학교별 순위</label>
-            <select id="adminSchoolRankingMode">
-              <option value="views">학교 조회수 · 일별 중복 제거</option>
-              <option value="selected">학교 선택 이벤트 · 원본 횟수</option>
-              <option value="searched">학교 검색 횟수</option>
-              <option value="detailed">상세페이지 진입</option>
-              <option value="played">게임 플레이 학교</option>
-            </select>
-            <label for="adminSchoolRankingSearch" class="sr-only">학교명 검색</label>
-            <input id="adminSchoolRankingSearch" type="search" placeholder="학교명 찾기" autocomplete="off">
+      <!-- 개요 -->
+      <section class="admin-tab-panel" id="adminPanelOverview" role="tabpanel" aria-labelledby="adminTabOverview" data-admin-panel="overview">
+        <section class="admin-pulse" aria-labelledby="adminPulseHeading">
+          <div class="section-title"><h3 id="adminPulseHeading">핵심 지표</h3><small>선택 기간 기준 · 개인정보 비표시</small></div>
+          <div class="admin-pulse-grid kpi-primary">
+            <article data-tone="unknown"><span class="kpi-badge" aria-hidden="true">확인 중</span><h4>방문 현황 · 변화</h4><strong id="adminPulseGrowth">확인 중</strong><small id="adminPulseGrowthNote">최근 완료 7일 · 앞선 7일 비교</small></article>
+            <article data-tone="unknown"><span class="kpi-badge" aria-hidden="true">확인 중</span><h4>현재 접속</h4><strong id="adminPulseOnline">확인 중</strong><small id="adminPulseOnlineNote">최근 5분 활동 기준</small></article>
+            <article data-tone="unknown"><span class="kpi-badge" aria-hidden="true">확인 중</span><h4>학교 상세 진입</h4><strong id="adminPulseDetail">확인 중</strong><small id="adminPulseDetailNote">선택 기간의 진입 이벤트</small></article>
+            <article data-tone="unknown"><span class="kpi-badge" aria-hidden="true">확인 중</span><h4>느린 페이지 P90</h4><strong id="adminPulseSpeed">확인 중</strong><small id="adminPulseSpeedNote">성공한 페이지 로딩 표본 기준</small></article>
+            <article data-tone="unknown"><span class="kpi-badge" aria-hidden="true">확인 중</span><h4>주요 작업 실패율</h4><strong id="adminPulseFailures">확인 중</strong><small id="adminPulseFailuresNote">검색·선택·비교 실패 표본 기준</small></article>
           </div>
-          <div class="ranking-list" id="adminSchoolRanking"><p class="empty">통계를 불러오는 중입니다.</p></div>
-        </details>
-      </section>
-      <section class="dash-section" aria-labelledby="adminLevelHeading">
-        <div class="section-title"><h3 id="adminLevelHeading">챌린지 · 레벨</h3><small>참여 기록과 계정 수를 혼동하지 않습니다</small></div>
-        <div class="metrics">
-          <article><h4>챌린지 신규 참여</h4><strong data-challenge="participants">—</strong></article>
-          <article><h4>초대링크 발급</h4><strong data-challenge="referral_links_issued">—</strong></article>
-          <article><h4>레벨2 승급</h4><strong data-challenge="level_2_upgrades">—</strong></article>
-          <article><h4>추천 참여 이벤트</h4><strong data-challenge="referral_events">—</strong></article>
-          <article><h4>Lv.0 회원 수</h4><strong data-level="level_0_members">—</strong><small>개인 참여코드 회원 · 집계만 표시</small></article>
-          <article><h4>Lv.1 회원 수</h4><strong data-level="level_1_members">—</strong><small>2026 참여 프로필 기준</small></article>
-          <article><h4>Lv.2 회원 수</h4><strong data-level="level_2_members">—</strong><small>2026 참여 프로필 기준</small></article>
-          <article><h4>현재 Lv.0 유효 세션</h4><strong data-level="level_0_sessions">—</strong><small>만료되지 않은 로그인 세션</small></article>
-          <article><h4>현재 Lv.1 유효 세션</h4><strong data-level="level_1_sessions">—</strong><small>공통 인증 세션 포함</small></article>
-          <article><h4>현재 Lv.2 유효 세션</h4><strong data-level="level_2_sessions">—</strong></article>
-        </div>
-        <p class="subtle">회원 수와 현재 유효 세션 수는 서로 다른 집계입니다. Lv.1 세션에는 공통 인증 세션이 포함될 수 있고, 방문 기록에는 레벨이 기록되지 않아 레벨별 방문 수는 표시하지 않습니다.</p>
-      </section>
-      <section class="dash-section" aria-labelledby="adminSecurityHeading">
-        <div class="section-title"><h3 id="adminSecurityHeading">운영 · 보안</h3><small>민감한 개인정보와 원본 설문 답변은 표시하지 않습니다</small></div>
-        <div class="metrics">
-          <article><h4>관리자 인증 성공</h4><strong data-security="admin_logins">—</strong></article>
-          <article><h4>관리자 권한 거부</h4><strong data-security="access_denials">—</strong></article>
+          <div class="admin-pulse-insights"><h4>우선 확인할 일</h4><ul id="adminPulseFindings" aria-live="polite"><li>운영 지표를 확인하고 있습니다.</li></ul></div>
+          <p class="subtle">방문 저장 기록은 전체 수집 성공률이나 사이트 가동 상태를 보장하지 않습니다. 추천 비율은 동일 기간의 계측 건수 비교입니다. HTTP 5xx·인증 실패 전체 발생률은 현재 계측된 표본만으로 계산하지 않습니다. ‘확인 불가’는 0건이나 정상 판정이 아닙니다.</p>
+        </section>
 
+        <section class="dash-section" aria-label="보조 운영 상태">
+          <div class="section-title"><h3>보조 운영 상태</h3><small>참고 지표 · 경고 판단 아님</small></div>
+          <div class="admin-pulse-grid kpi-secondary">
+            <article data-tone="unknown"><span class="kpi-badge" aria-hidden="true">확인 중</span><h4>방문 수집 상태</h4><strong id="adminPulseHealth">확인 중</strong><small id="adminPulseHealthNote">방문 수집 점검 기록을 확인합니다.</small></article>
+            <article data-tone="unknown"><span class="kpi-badge" aria-hidden="true">확인 중</span><h4>추천 링크 처리율 (참고)</h4><strong id="adminPulseReferralSuccess">확인 중</strong><small id="adminPulseReferralSuccessNote">조회된 진입 대비 체크인 처리</small></article>
+            <article data-tone="unknown"><span class="kpi-badge" aria-hidden="true">확인 중</span><h4>추천 조사 완료율 (참고)</h4><strong id="adminPulseSurveyCompletion">확인 중</strong><small id="adminPulseSurveyCompletionNote">진입 대비 제출 처리</small></article>
+          </div>
+        </section>
 
+        <div class="overview-grid">
+          <article class="overview-card release-glance" aria-labelledby="adminLiveReleaseHeading">
+            <p class="eyebrow">LIVE RELEASE</p>
+            <h3 id="adminLiveReleaseHeading">실웹 릴리스</h3>
+            <strong id="adminLiveReleaseVersion">확인 중</strong>
+            <small id="adminLiveReleaseName"></small>
+            <small id="adminLiveReleaseWhen"></small>
+            <a class="primary dashboard-release-link" href="admin-updates.html">업데이트 관리에서 확인 · 적용</a>
+          </article>
+          <div class="overview-links" aria-label="관리 구역 바로가기">
+            <button type="button" class="overview-link" data-admin-tab-target="2026"><strong>2026 자료</strong><span>자동 공개 현황 · 편집본 등록 · 자료신고·정정</span></button>
+            <button type="button" class="overview-link" data-admin-tab-target="content"><strong>공지·콘텐츠</strong><span>공지사항 · 교직문화 리포트 · Q&amp;A</span></button>
+            <button type="button" class="overview-link" data-admin-tab-target="ops"><strong>운영·이용</strong><span>방문 · 검색 · 레벨 분포 · 보안</span></button>
+            <button type="button" class="overview-link" data-admin-tab-target="tools"><strong>진단·도구</strong><span>성능 · 링크 · 게임 · 텍스트 보고서</span></button>
+          </div>
         </div>
-        <div class="chart-card" id="adminTelemetryHealthPanel">
-          <div class="chart-title"><h4>방문 기록 수집 현황</h4><small>최근 24시간 · 실제 저장 기록 기준</small></div>
+      </section>
+
+      <!-- 2026 자료 -->
+      <section class="admin-tab-panel" id="adminPanel2026" role="tabpanel" aria-labelledby="adminTab2026" data-admin-panel="2026" hidden>
+        <section class="dash-section" id="adminReview2026Section" aria-labelledby="adminReview2026Heading">
+          <details class="admin-review-disclosure" id="admin2026Box">
+            <summary id="adminReview2026Heading">2026 자동 공개 현황 · 자료신고</summary>
+            <p class="subtle">자동 집계·편집본 등록·공개 현황과 접수된 자료신고·정정 요청을 처리합니다. 학교별 결과는 검수와 별도 승인 후 공개됩니다.</p>
+            <div id="adminReview2026">
+              <div id="adminAuto2026" hidden></div>
+              <div id="admin2026Reports"></div>
+            </div>
+          </details>
+        </section>
+      </section>
+
+      <!-- 공지·콘텐츠 -->
+      <section class="admin-tab-panel" id="adminPanelContent" role="tabpanel" aria-labelledby="adminTabContent" data-admin-panel="content" hidden>
+        <section class="dash-section" id="adminHomeNoticeSection" aria-labelledby="adminHomeNoticeHeading" hidden>
+          <details class="admin-review-disclosure">
+            <summary>공지사항 관리</summary>
+            <div class="section-title"><h3 id="adminHomeNoticeHeading">레벨별 공지사항 관리</h3><small>홈 · 학교검색 · 학교비교 · 챌린지</small></div>
+            <div class="ranking-card admin-home-notice-editor">
+              <p class="subtle">공통 공지는 모든 방문자에게, 레벨별 공지는 서버가 인증한 해당 레벨에게 표시됩니다. 숨겨도 본문은 관리자 전용으로 보존됩니다. 개인정보를 입력하지 마세요.</p>
+              <form id="adminHomeNoticeForm">
+                <label for="adminHomeNoticeAudience">공지 대상</label><select id="adminHomeNoticeAudience"><option value="all">공통 · 모든 방문자</option><option value="0">Lv.0 · 미인증</option><option value="1">Lv.1 · 설문 참여</option><option value="2">Lv.2 · 챌린지 달성</option><option value="popup">안내 팝업 · 홈 (owner 전용)</option></select>
+                <label for="adminHomeNoticeText">공지사항 본문</label>
+                <textarea id="adminHomeNoticeText" rows="5" maxlength="1000" minlength="1" required aria-describedby="adminHomeNoticeCount" placeholder="홈에 표시할 공지사항을 작성하세요."></textarea>
+                <div class="admin-home-notice-meta">
+                  <span class="subtle" id="adminHomeNoticeCount">0 / 1000자</span>
+                  <span class="subtle" id="adminHomeNoticeUpdated">현재 공지를 불러오는 중입니다.</span><strong id="adminHomeNoticePublication">확인 중</strong>
+                </div>
+                <div class="admin-home-notice-preview">
+                  <strong>홈 화면 미리보기</strong>
+                  <h4>공지사항</h4>
+                  <p id="adminHomeNoticePreview"></p>
+                </div>
+                <div class="admin-home-notice-actions">
+                  <button type="submit" id="adminHomeNoticeSave" class="primary" disabled>게시 / 수정 저장</button>
+                  <button type="button" id="adminHomeNoticeHide" class="secondary" disabled>공지 숨기기</button><button type="button" id="adminHomeNoticeReset" class="secondary" disabled>수정 취소</button><button type="button" id="adminHomeNoticeReload" class="secondary">다시 불러오기</button>
+                  <a href="index.html#home-notice-title" target="_blank" rel="noopener noreferrer">홈에서 확인</a>
+                </div>
+                <p id="adminHomeNoticeStatus" class="subtle" role="status" aria-live="polite">관리자 인증 후 공지를 불러옵니다.</p>
+              </form>
+            </div>
+          </details>
+        </section>
+        <section class="dash-section" id="adminCultureBoard" hidden aria-labelledby="adminCultureTitle">
+          <details class="admin-review-disclosure">
+            <summary>교직문화 게시판 관리</summary>
+            <h3 id="adminCultureTitle">리포트 및 Q&amp;A 관리</h3><p class="subtle">이중 발행: 공개 승인 시 인간용 게시글과 AI·에이전트용 구조화 문서를 동일한 원고에서 함께 제공합니다. 초안·삭제 글과 비공개 질문은 어느 쪽에도 제공하지 않습니다. 별도 AI 요약을 추정 생성하지 않습니다.</p><p class="subtle">공개 전 조사자료 열람권한·출처·개인정보를 반드시 검토하세요. 미공개 원문, 학교별 제한 자료, 이름·연락처를 게시하지 마세요.</p><button type="button" id="cultureReload" class="secondary">목록 새로고침</button><p id="adminCultureStatus" role="status" aria-live="polite"></p>
+            <h4>교직문화 리포트</h4><div id="adminCultureReports" class="beagu-admin-board-list"></div><button type="button" id="cultureReportPrev" class="secondary">이전</button> <span id="cultureReportPage">1</span> <button type="button" id="cultureReportNext" class="secondary">다음</button>
+            <button type="button" id="cultureNewReport" class="secondary">새 리포트 작성</button><form id="adminCultureReportForm" class="beagu-admin-board-form"><label for="cultureIssue">발행 번호</label><input id="cultureIssue" type="number" min="1" max="999999" required><label for="cultureTitle">제목</label><input id="cultureTitle" maxlength="150" required><label for="cultureBody">본문 (일반 텍스트)</label><textarea id="cultureBody" rows="10" maxlength="30000" required></textarea><label for="cultureSource">조사연도·출처·분석 대상·비교 기준</label><textarea id="cultureSource" rows="3" maxlength="2000" required></textarea><label for="cultureLimits">해석 한계</label><textarea id="cultureLimits" rows="3" maxlength="2000" required></textarea><label><input id="cultureReportReviewed" type="checkbox"> 공개 가능 자료와 개인정보 보호 기준을 검토했습니다.</label><button type="submit" value="draft" class="secondary">초안 저장</button><button type="submit" value="published" class="primary">공개 / 수정 발행</button><button type="button" id="cultureReportDelete" class="secondary" disabled>공개 삭제</button></form>
+            <h4>Q&amp;A 접수 및 답변</h4><div id="adminCultureQuestions" class="beagu-admin-board-list"></div><button type="button" id="cultureQuestionPrev" class="secondary">이전</button> <span id="cultureQuestionPage">1</span> <button type="button" id="cultureQuestionNext" class="secondary">다음</button>
+            <form id="adminCultureQuestionForm" class="beagu-admin-board-form" hidden><p>비공개 접수 원문 (공개되지 않음)</p><p id="cultureRawQuestion" class="beagu-board-body"></p><label for="culturePublicQuestion">공개용 질문 (개인정보를 제거하여 다시 작성)</label><textarea id="culturePublicQuestion" rows="3" maxlength="500" required></textarea><label for="cultureAnswer">관리자 답변</label><textarea id="cultureAnswer" rows="5" maxlength="5000" required></textarea><label><input id="cultureQuestionReviewed" type="checkbox"> 공개용 질문과 답변의 개인정보 및 공개 범위를 검토했습니다.</label><button type="submit" class="primary">답변 공개 / 수정</button><button type="button" id="cultureQuestionReject" class="secondary">질문 및 답변 삭제</button></form>
+          </details>
+        </section>
+      </section>
+
+      <!-- 운영·이용 -->
+      <section class="admin-tab-panel" id="adminPanelOps" role="tabpanel" aria-labelledby="adminTabOps" data-admin-panel="ops" hidden>
+        <section class="dash-section" aria-labelledby="adminSiteHeading">
+          <div class="section-title"><h3 id="adminSiteHeading">사이트 이용 현황</h3><small>방문 기록을 기준으로 집계</small></div>
+          <div class="metrics" id="adminSiteMetrics">
+            <article><h4>전체 페이지 방문</h4><strong data-site="page_views">—</strong></article>
+            <article><h4>추정 고유 방문자</h4><strong data-site="estimated_unique_visitors">—</strong></article>
+            <article><h4>현재 접속 중 · 추정</h4><strong id="adminOnlineCount">집계 준비 중</strong><small>최근 5분 이내 활동한 고유 브라우저 수 · 동일 브라우저의 여러 탭은 1개</small></article>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title"><h4>시간대별 페이지 방문 횟수</h4><small>한국시간 · 선택한 조회 기간 기준</small></div>
+            <div class="visit127" id="adminHourlyChart" role="group" aria-label="시간대별 페이지 방문 횟수"><p class="empty">시간대별 통계를 불러오는 중입니다.</p></div>
+            <p class="subtle" id="adminLiveAsOf">실시간 접속 정보를 불러오는 중입니다.</p>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title"><h4>방문자 추이</h4><div class="mini-tabs" id="adminTrendScale">
+              <button type="button" data-scale="day" aria-pressed="true">일간</button>
+              <button type="button" data-scale="week" aria-pressed="false">주간</button>
+              <button type="button" data-scale="month" aria-pressed="false">월간</button>
+            </div></div>
+            <div class="visit127" id="adminVisitChart" role="group" aria-label="기간별 방문자 추이"><p class="empty">불러오는 중</p></div>
+          </div>
+        </section>
+
+        <section class="dash-section" aria-labelledby="adminMeasurementHeading">
+          <div class="section-title"><h3 id="adminMeasurementHeading">AI 유입 · 접속 환경</h3><small>자동 집계 · 실제 AI 답변 노출률과 다름</small></div>
+          <details class="admin-review-disclosure" id="adminAnalyticsDetails">
+            <summary>AI 유입 · 기기 · 운영체제 상세 보기</summary>
+            <p id="adminMeasurementStatus" class="subtle" role="status">측정 준비 중</p>
+            <div class="metrics"><article><h4>AI 유입 추정 방문자</h4><strong id="adminAiVisitors">—</strong></article><article><h4>AI 유입 비중 (계측 방문자)</h4><strong id="adminAiShare">—</strong></article><article><h4>모바일 방문 비중</h4><strong id="adminMobileShare">—</strong></article><article><h4>계측된 페이지 방문</h4><strong id="adminMeasuredVisits">—</strong></article></div>
+            <div class="chart-card"><h4>AI별 유입 · 기기 교차 통계</h4><div id="adminAiRows" class="ranking-list"></div></div>
+            <div class="chart-card"><h4>접속 기기</h4><div id="adminDeviceRows" class="ranking-list"></div></div>
+            <details class="ranking-card admin-review-disclosure"><summary>운영체제 · AI 유입 페이지 · 유입 추이</summary><h4>운영체제</h4><div id="adminOsRows"></div><h4>AI 유입 페이지 TOP10</h4><div id="adminAiPages"></div><h4>일별 AI 유입 방문</h4><div id="adminAiTrend"></div></details>
+            <details class="ranking-card admin-review-disclosure"><summary>기기별 속도 · 검색 성공 표본</summary><div id="adminDevicePerf"></div><p class="subtle">검색 표본의 성공률은 개인별 검색 이용률이 아니며 브라우저 로딩 실패는 측정되지 않을 수 있습니다.</p></details>
+            <details class="ranking-card admin-review-disclosure"><summary>측정 범위 · 검색엔진 공식 통계</summary><p>AI 대화 노출률·인용률은 자동 확인 불가. 출처가 삭제된 유입은 추정하지 않으며, 기기 분류는 브라우저 기준입니다. 각 공식 도구의 노출·인용 지표는 별도입니다.</p><p><a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Google Search Console</a> · <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener noreferrer">Bing Webmaster Tools</a> · <a href="https://searchadvisor.naver.com/" target="_blank" rel="noopener noreferrer">네이버 서치어드바이저</a></p></details>
+          </details>
+        </section>
+
+        <section class="dash-section" aria-labelledby="adminSearchHeading">
+          <div class="section-title"><h3 id="adminSearchHeading">학교 검색 · 조회</h3><small>검색·선택 이벤트와 중복 제거 조회수는 서로 다른 지표</small></div>
           <div class="metrics">
-            <article><h4>실제 저장된 방문</h4><strong data-telemetry="saved_visits_24h">—</strong></article>
+            <article><h4>학교 검색 확정</h4><strong data-search="searches">—</strong></article>
+            <article><h4>학교 선택 이벤트</h4><strong data-search="school_selections">—</strong><small>중복 제거 전 · 과거 기록 포함</small></article>
+            <article><h4>학교 상세 진입</h4><strong data-search="detail_entries">—</strong></article>
+            <article><h4>중복 제거 학교 조회수</h4><strong data-view="total">—</strong><small>검증된 선택 · 학교·방문자·날짜당 1회 · 도입 이후 기록</small></article>
+            <article><h4>검색 1회당 상세 진입 이벤트</h4><strong data-search="conversion_rate">—</strong><small>전체 이벤트 수의 비율 · 개인별 전환율 아님</small></article>
           </div>
-          <p class="subtle" id="adminTelemetryAsOf">최근 방문 저장 시각을 확인하는 중입니다.</p>
-          <p class="subtle" id="adminTelemetryHourlyStatus" role="status" aria-live="polite">실제 저장된 방문 기록을 확인하는 중입니다.</p>
-          <p class="subtle">수집 방식 변경으로 중단된 이전 요청량 검사·차단 집계는 표시하지 않습니다. 저장 기록은 순방문자 수와 다르며, 기록이 없다는 사실만으로 수집 중단을 판단할 수 없습니다. 수집 요청 실패는 서버 로그에서 별도로 확인합니다.</p>
-        </div>
-        <details class="ranking-card admin-review-disclosure"><summary>최근 관리자 감사 기록</summary><div id="adminAudit" class="audit-list"><p class="empty">기록을 불러오는 중입니다.</p></div></details>
-        <details class="ranking-card password-card admin-review-disclosure">
-          <summary>관리자 비밀번호 변경</summary>
-          <p class="subtle">본인 기기에서만 입력하세요. 새 비밀번호는 Supabase Auth에만 전달되며 통계·감사 로그에 저장되지 않습니다.</p>
-          <form id="adminPasswordChangeForm" autocomplete="off">
-            <label for="adminNewPassword">새 비밀번호 · 16자 이상</label>
-            <input id="adminNewPassword" type="password" autocomplete="new-password" minlength="16" maxlength="128" required>
-            <label for="adminConfirmPassword">새 비밀번호 확인</label>
-            <input id="adminConfirmPassword" type="password" autocomplete="new-password" minlength="16" maxlength="128" required>
-            <button type="submit" class="secondary">비밀번호 변경</button>
-          </form>
-          <p id="adminPasswordFeedback" class="help" role="status"></p>
-        </details>
+          <div class="chart-card"><h4>검색과 상세 진입 추이</h4>
+            <div class="visit127" id="adminSearchChart" role="group" aria-label="학교 검색 및 상세 진입 이벤트 추이"><p class="empty">불러오는 중</p></div>
+          </div>
+          <details class="ranking-card admin-review-disclosure"><summary>학교별 순위 펼치기</summary>
+            <div class="ranking-controls">
+              <label for="adminSchoolRankingMode">학교별 순위</label>
+              <select id="adminSchoolRankingMode">
+                <option value="views">학교 조회수 · 일별 중복 제거</option>
+                <option value="selected">학교 선택 이벤트 · 원본 횟수</option>
+                <option value="searched">학교 검색 횟수</option>
+                <option value="detailed">상세페이지 진입</option>
+                <option value="played">게임 플레이 학교</option>
+              </select>
+              <label for="adminSchoolRankingSearch" class="sr-only">학교명 검색</label>
+              <input id="adminSchoolRankingSearch" type="search" placeholder="학교명 찾기" autocomplete="off">
+            </div>
+            <div class="ranking-list" id="adminSchoolRanking"><p class="empty">통계를 불러오는 중입니다.</p></div>
+          </details>
+        </section>
+
+        <section class="dash-section" aria-labelledby="adminLevelHeading">
+          <div class="section-title"><h3 id="adminLevelHeading">챌린지 · 레벨</h3><small>회원 수와 현재 유효 세션은 서로 다른 집계</small></div>
+          <div class="metrics">
+            <article><h4>Lv.0 회원 수</h4><strong data-level="level_0_members">—</strong><small>개인 참여코드 회원 · 집계만 표시</small></article>
+            <article><h4>Lv.1 회원 수</h4><strong data-level="level_1_members">—</strong><small>2026 참여 프로필 기준</small></article>
+            <article><h4>Lv.2 회원 수</h4><strong data-level="level_2_members">—</strong><small>2026 참여 프로필 기준</small></article>
+            <article><h4>현재 Lv.0 유효 세션</h4><strong data-level="level_0_sessions">—</strong><small>만료되지 않은 로그인 세션</small></article>
+            <article><h4>현재 Lv.1 유효 세션</h4><strong data-level="level_1_sessions">—</strong><small>공통 인증 세션 포함</small></article>
+            <article><h4>현재 Lv.2 유효 세션</h4><strong data-level="level_2_sessions">—</strong></article>
+            <article><h4>챌린지 신규 참여</h4><strong data-challenge="participants">—</strong></article>
+            <article><h4>초대링크 발급</h4><strong data-challenge="referral_links_issued">—</strong></article>
+            <article><h4>레벨2 승급</h4><strong data-challenge="level_2_upgrades">—</strong></article>
+            <article><h4>추천 참여 이벤트</h4><strong data-challenge="referral_events">—</strong></article>
+          </div>
+          <p class="subtle">회원 수와 현재 유효 세션 수는 서로 다른 집계입니다. Lv.1 세션에는 공통 인증 세션이 포함될 수 있고, 방문 기록에는 레벨이 기록되지 않아 레벨별 방문 수는 표시하지 않습니다.</p>
+        </section>
+
+        <section class="dash-section" aria-labelledby="adminSecurityHeading">
+          <div class="section-title"><h3 id="adminSecurityHeading">운영 · 보안</h3><small>민감한 개인정보와 원본 설문 답변은 표시하지 않습니다</small></div>
+          <div class="metrics">
+            <article><h4>관리자 인증 성공</h4><strong data-security="admin_logins">—</strong></article>
+            <article><h4>관리자 권한 거부</h4><strong data-security="access_denials">—</strong></article>
+          </div>
+          <div class="chart-card" id="adminTelemetryHealthPanel">
+            <div class="chart-title"><h4>방문 기록 수집 현황</h4><small>최근 24시간 · 실제 저장 기록 기준</small></div>
+            <div class="metrics">
+              <article><h4>실제 저장된 방문</h4><strong data-telemetry="saved_visits_24h">—</strong></article>
+            </div>
+            <p class="subtle" id="adminTelemetryAsOf">최근 방문 저장 시각을 확인하는 중입니다.</p>
+            <p class="subtle" id="adminTelemetryHourlyStatus" role="status" aria-live="polite">실제 저장된 방문 기록을 확인하는 중입니다.</p>
+            <p class="subtle">수집 방식 변경으로 중단된 이전 요청량 검사·차단 집계는 표시하지 않습니다. 저장 기록은 순방문자 수와 다르며, 기록이 없다는 사실만으로 수집 중단을 판단할 수 없습니다. 수집 요청 실패는 서버 로그에서 별도로 확인합니다.</p>
+          </div>
+          <details class="ranking-card admin-review-disclosure"><summary>최근 관리자 감사 기록</summary><div id="adminAudit" class="audit-list"><p class="empty">기록을 불러오는 중입니다.</p></div></details>
+          <details class="ranking-card password-card admin-review-disclosure">
+            <summary>관리자 비밀번호 변경</summary>
+            <p class="subtle">본인 기기에서만 입력하세요. 새 비밀번호는 Supabase Auth에만 전달되며 통계·감사 로그에 저장되지 않습니다.</p>
+            <form id="adminPasswordChangeForm" autocomplete="off">
+              <label for="adminNewPassword">새 비밀번호 · 16자 이상</label>
+              <input id="adminNewPassword" type="password" autocomplete="new-password" minlength="16" maxlength="128" required>
+              <label for="adminConfirmPassword">새 비밀번호 확인</label>
+              <input id="adminConfirmPassword" type="password" autocomplete="new-password" minlength="16" maxlength="128" required>
+              <button type="submit" class="secondary">비밀번호 변경</button>
+            </form>
+            <p id="adminPasswordFeedback" class="help" role="status"></p>
+          </details>
+        </section>
       </section>
-      </details>
-      <details class="admin-ops-disclosure" id="adminManagementDetails"><summary>관리·콘텐츠 도구 자세히 보기 <small>2026 자료 · 성능 상세 · 공지 · 리포트 · 게임</small></summary>
-      <section class="dash-section" id="adminReview2026Section" aria-labelledby="adminReview2026Heading">
-        <details class="admin-review-disclosure" id="admin2026Box">
-          <summary id="adminReview2026Heading">2026 자동 공개 현황 · 자료신고</summary>
-          <div id="adminReview2026"><div id="adminAuto2026" hidden></div></div>
+
+      <!-- 진단·도구 -->
+      <section class="admin-tab-panel" id="adminPanelTools" role="tabpanel" aria-labelledby="adminTabTools" data-admin-panel="tools" hidden>
+        <details class="admin-review-disclosure" id="adminManagementDetails">
+          <summary>진단 · 상세 통계</summary>
+          <section class="dash-section" aria-labelledby="adminPerfHeading">
+            <div class="section-title"><h3 id="adminPerfHeading">화면별 로딩 속도 · 실패율</h3>
+              <small>브라우저 방문 표본 · 페이지 로딩과 검색/선택 작업을 구분</small></div>
+            <div class="chart-card">
+              <p class="subtle" id="adminPerfAsOf" aria-live="polite">속도 측정 자료를 불러오는 중입니다.</p>
+              <div class="admin-perf-scroll" role="region" tabindex="0" aria-label="화면별 응답시간 표">
+                <table class="admin-perf-table">
+                  <caption class="sr-only">화면별 성공 표본의 로딩 시간 백분위와 작업 실패율</caption>
+                  <thead><tr><th scope="col">화면</th><th scope="col">측정 대상</th>
+                    <th scope="col">표본</th><th scope="col">P50</th><th scope="col">P90</th>
+                    <th scope="col">P99</th><th scope="col">실패율</th></tr></thead>
+                  <tbody id="adminPerfRows"><tr><td colspan="7" class="empty">측정 자료를 불러오는 중입니다.</td></tr></tbody>
+                </table>
+              </div>
+              <p class="subtle">P50은 중앙값, P90은 느린 10%의 경계, P99는 느린 1%의 경계입니다.
+                속도는 성공한 표본만 사용합니다. 실패율은 학교검색·학교선택·비교목록 작업에 한하며
+                브라우저 페이지 로딩의 실패율은 측정하지 않습니다.
+                20초 중복 방지 표본으로 계산하며, ‘전체’도 최대 최근 30일만 표시합니다.</p>
+            </div>
+          </section>
+          <section class="dash-section" aria-labelledby="adminReferralFunnelHeading">
+            <details class="ranking-card admin-review-disclosure">
+              <summary>전용 조사 링크 · 단계별 현황</summary>
+              <div class="section-title">
+                <h3 id="adminReferralFunnelHeading">전용 조사 링크 · 단계별 현황</h3>
+                <small>진입 · 체크인 · 설문 이동 · 제출 처리 · 유효 추천 및 참고 비율</small>
+              </div>
+              <div class="ranking-controls">
+                <label for="adminReferralCodeSearch">전용코드 찾기</label>
+                <input id="adminReferralCodeSearch" type="search" placeholder="예: iQbnIaqI" autocomplete="off" maxlength="8">
+                <button id="adminReferralFunnelReload" type="button" class="secondary">새로고침</button>
+              </div>
+              <p id="adminReferralFunnelStatus" role="status" class="subtle" aria-live="polite">관리자 인증 후 링크별 현황을 불러옵니다.</p>
+              <div class="admin-perf-scroll" role="region" tabindex="0" aria-label="전용 링크별 참여 단계 집계">
+                <table class="admin-perf-table">
+                  <caption class="sr-only">전용 링크별 접속 요청, 인증 성공, 설문 이동 시도, 유효 응답 건수</caption>
+                  <thead><tr>
+                    <th scope="col">전용코드</th>
+                    <th scope="col">링크 진입</th>
+                    <th scope="col">추천 인증 성공</th>
+                    <th scope="col">설문 이동 시도</th>
+                    <th scope="col">제출 처리</th>
+                    <th scope="col">유효 추천</th>
+                    <th scope="col">누적 유효 추천</th>
+                    <th scope="col">체크인/진입</th>
+                    <th scope="col">제출/이동</th>
+                    <th scope="col">제출/진입</th>
+                  </tr></thead>
+                  <tbody id="adminReferralFunnelRows">
+                    <tr><td colspan="10" class="empty">인증 후 표시됩니다.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="subtle">진입·인증·이동 시도는 같은 브라우저와 날짜 기준 하루 1건으로 중복 제거한 추정치입니다.
+                설문 이동 시도는 브라우저의 신호이며 Google 설문이 실제로 열린 사실을 보장하지 않습니다.
+                제출 처리는 Google Forms에서 추천 서버가 처리한 이벤트이며 유효 추천 인정과 다릅니다. 비율은 같은 기간 집계의 단순 비교(최대 200개 조회)로 동일 브라우저의 실제 완료율이 아닙니다. 자정 이후 제출·재시도·계측 누락·연동 장애가 영향을 줄 수 있습니다. 분모가 0이거나 분자가 분모보다 크면 비교 불가로 표시합니다.
+                접속 계측은 2026년 11월 21일 설치 이후부터, 최대 최근 30일까지만 제공됩니다.
+                ‘전체’ 선택 시에도 접속 단계는 최근 30일 기준이며, 과거 링크 방문 수는 복원할 수 없습니다.</p>
+            </details>
+          </section>
+          <section class="dash-section" aria-labelledby="adminGamesHeading">
+            <details class="ranking-card admin-review-disclosure">
+              <summary>게임 이용 통계</summary>
+              <div class="section-title"><h3 id="adminGamesHeading">게임 이용 현황</h3><small>시작 세션과 종료 기록 기준</small></div>
+              <div class="game-analytics" id="adminGameCards">
+                <article class="game-stat"><h4>선생님배구</h4><p class="empty">불러오는 중</p></article>
+                <article class="game-stat"><h4>험난한 교직생활</h4><p class="empty">불러오는 중</p></article>
+              </div>
+              <div class="chart-card"><h4>게임 플레이 추이</h4>
+                <div class="visit127" id="adminGameChart" role="group" aria-label="전체 게임 시작 및 완료 기록의 기간별 추이"><p class="empty">불러오는 중</p></div></div>
+              <div class="ranking-card"><h4>난이도별 시작 횟수</h4><div id="adminGameDifficulty" class="pill-list"><p class="empty">불러오는 중</p></div></div>
+              <details class="ranking-card admin-review-disclosure"><summary>게임 최고점 · 보관 기록 펼치기</summary><p class="subtle">게임별 상위 기록 중 서버에 보관된 최근 최대 100건 기준이며, 전체 플레이의 최고점 추이가 아닐 수 있습니다.</p><div id="adminGameScores" class="ranking-list"><p class="empty">불러오는 중</p></div></details>
+            </details>
+          </section>
+          <section class="dash-section" id="adminReport127" aria-labelledby="adminReport127Heading">
+            <details class="ranking-card admin-review-disclosure">
+              <summary>텍스트 운영보고서 · 집계 유의사항</summary>
+              <div class="section-title"><h3 id="adminReport127Heading">운영보고서 · 선택 기간</h3><small>기존 관리자 집계에서 자동 생성</small></div>
+              <p id="adminReport129Status" class="help" role="status">관리자 인증 후 표시됩니다.</p>
+              <div id="adminReport129Cards" class="tidy-report"></div>
+              <pre id="adminReport127Text" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit">관리자 인증 후 표시됩니다.</pre>
+              <p class="help">최근 7일·30일은 이동 기간이며 달력 주·월과 다릅니다.</p>
+            </details>
+          </section>
         </details>
+
+        <section class="dash-section" id="adminLinkRoutingSection" hidden aria-labelledby="adminLinkRoutingHeading">
+          <div class="section-title"><h3 id="adminLinkRoutingHeading">통합 링크 관리</h3><small>영구 링크의 목적지 변경 · 원본 공유 권한과 별개</small></div>
+          <div class="chart-card">
+            <p id="linkPolicyStatus" role="status" aria-live="polite">관리자 인증 후 표시됩니다.</p>
+            <p id="linkPolicyRevision"></p>
+            <form id="linkPolicyForm">
+              <label for="linkPolicyMode">전체 운영 모드</label>
+              <select id="linkPolicyMode" disabled><option value="survey-open">조사 진행</option><option value="home">홈페이지 유입</option><option value="survey-closed">조사 종료</option><option value="individual">개별 설정</option></select>
+              <label for="linkPolicySurvey">현재 공식 설문 응답 URL (Google Forms)</label><input type="url" id="linkPolicySurvey" maxlength="256" disabled required>
+              <p class="help">홈페이지와 게임 시작 주소는 고정됩니다. 진행 모드는 조사 및 게임 종료를 설문으로, 홈페이지 유입/종료 모드는 변경 가능 링크를 홈페이지로 연결합니다. 나머지는 개별 설정을 따릅니다.</p>
+              <label for="linkPolicyRoute-survey">조사 참여 · /go/survey/</label><select id="linkPolicyRoute-survey" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
+              <label for="linkPolicyRoute-game-end">게임 종료 · /go/game-end/</label><select id="linkPolicyRoute-game-end" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
+              <label for="linkPolicyRoute-archive">역대 자료 · /go/archive/</label><select id="linkPolicyRoute-archive" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
+              <label for="linkPolicyRoute-legacy">과거 외부 링크 · /go/legacy/</label><select id="linkPolicyRoute-legacy" disabled><option value="home">홈페이지</option><option value="survey">현재 조사</option><option value="game">배구게임</option></select>
+              <p class="help">기존 추천 참여 링크 /survey.html?ref=… 는 별도 인증·추천 경로로 유지됩니다.</p>
+              <button class="primary" type="submit" id="linkPolicySave" disabled>설정 저장</button>
+            </form>
+            <label for="linkPolicyHistory">변경 이력 (최근 50개)</label><select id="linkPolicyHistory" disabled></select>
+            <button class="secondary" type="button" id="linkPolicyRestore" disabled>선택 버전 복원</button>
+            <button class="secondary" type="button" id="linkPolicyReload" disabled>다시 불러오기</button>
+            <p class="help">저장 및 복원은 서버에서 관리자 권한과 MFA를 재검사합니다. 운영 서버 연결 승인 전에는 저장할 수 없습니다.</p>
+          </div>
+          <a class="secondary" href="#adminLinkRoutingSection" id="adminLinkRoutingNav" hidden>통합 링크 관리</a>
+        </section>
+
+        <section class="dash-section" id="adminInflowSection" hidden aria-labelledby="inflowHeading">
+          <div class="section-title"><h3 id="inflowHeading">외부 링크 유입 통계</h3><small>유입 식별코드 기준 · 개인 추적 없음</small></div>
+          <div class="chart-card">
+            <label for="inflowPeriod">조회 기간 (한국시간)</label><select id="inflowPeriod" disabled><option value="today">오늘</option><option value="7d" selected>7일</option><option value="30d">30일</option><option value="90d">90일</option></select>
+            <button id="inflowReload" class="secondary" type="button" disabled>다시 불러오기</button>
+            <p id="inflowStatus" role="status" aria-live="polite">관리자 인증 후 표시됩니다.</p>
+            <p>연결 요청: <strong id="inflowTotals">—</strong></p>
+            <p>실제 설문 제출: <span id="inflowSubmissions">미확인</span></p>
+            <p class="help">설문 연결은 응답 제출이 아닙니다. 새로고침 중복을 일부 제거한 요청이며 고유 방문자 수나 전환율로 해석하지 않습니다.</p>
+            <div style="overflow-x:auto"><table><caption>연도 및 유입 유형별 집계</caption><thead><tr><th scope="col">구분</th><th scope="col">연결 요청</th><th scope="col">설문 연결</th></tr></thead><tbody id="inflowGroups"></tbody></table></div>
+            <details><summary>문서별·게임별 상세</summary><div style="overflow-x:auto"><table><caption>출처 식별코드별 집계</caption><thead><tr><th scope="col">출처</th><th scope="col">연결 요청</th><th scope="col">설문 연결</th></tr></thead><tbody id="inflowRows"></tbody></table></div></details>
+          </div>
+        </section>
       </section>
-      <section class="dash-section" aria-labelledby="adminPerfHeading">
-<details class="admin-review-disclosure"><summary>상세 화면별 성능</summary>
-        <div class="section-title"><h3 id="adminPerfHeading">화면별 로딩 속도 · 실패율</h3>
-          <small>브라우저 방문 표본 · 페이지 로딩과 검색/선택 작업을 구분</small></div>
-        <div class="chart-card">
-          <p class="subtle" id="adminPerfAsOf" aria-live="polite">속도 측정 자료를 불러오는 중입니다.</p>
-          <div class="admin-perf-scroll" role="region" tabindex="0" aria-label="화면별 응답시간 표">
-            <table class="admin-perf-table">
-              <caption class="sr-only">화면별 성공 표본의 로딩 시간 백분위와 작업 실패율</caption>
-              <thead><tr><th scope="col">화면</th><th scope="col">측정 대상</th>
-                <th scope="col">표본</th><th scope="col">P50</th><th scope="col">P90</th>
-                <th scope="col">P99</th><th scope="col">실패율</th></tr></thead>
-              <tbody id="adminPerfRows"><tr><td colspan="7" class="empty">측정 자료를 불러오는 중입니다.</td></tr></tbody>
-            </table>
-          </div>
-          <p class="subtle">P50은 중앙값, P90은 느린 10%의 경계, P99는 느린 1%의 경계입니다.
-            속도는 성공한 표본만 사용합니다. 실패율은 학교검색·학교선택·비교목록 작업에 한하며
-            브라우저 페이지 로딩의 실패율은 측정하지 않습니다.
-            20초 중복 방지 표본으로 계산하며, ‘전체’도 최대 최근 30일만 표시합니다.</p>
-        </div>
-      </details>
-</section>
-<section class="dash-section" id="adminHomeNoticeSection" aria-labelledby="adminHomeNoticeHeading" hidden>
-<details class="admin-review-disclosure"><summary>공지사항 관리</summary>
-        <div class="section-title"><h3 id="adminHomeNoticeHeading">레벨별 공지사항 관리</h3><small>홈 · 학교검색 · 학교비교 · 챌린지</small></div>
-        <div class="ranking-card admin-home-notice-editor">
-          <p class="subtle">공통 공지는 모든 방문자에게, 레벨별 공지는 서버가 인증한 해당 레벨에게 표시됩니다. 숨겨도 본문은 관리자 전용으로 보존됩니다. 개인정보를 입력하지 마세요.</p>
-          <form id="adminHomeNoticeForm">
-<label for="adminHomeNoticeAudience">공지 대상</label><select id="adminHomeNoticeAudience"><option value="all">공통 · 모든 방문자</option><option value="0">Lv.0 · 미인증</option><option value="1">Lv.1 · 설문 참여</option><option value="2">Lv.2 · 챌린지 달성</option><option value="popup">안내 팝업 · 홈 (owner 전용)</option></select>
-            <label for="adminHomeNoticeText">공지사항 본문</label>
-            <textarea id="adminHomeNoticeText" rows="5" maxlength="1000" minlength="1" required aria-describedby="adminHomeNoticeCount" placeholder="홈에 표시할 공지사항을 작성하세요."></textarea>
-            <div class="admin-home-notice-meta">
-              <span class="subtle" id="adminHomeNoticeCount">0 / 1000자</span>
-              <span class="subtle" id="adminHomeNoticeUpdated">현재 공지를 불러오는 중입니다.</span><strong id="adminHomeNoticePublication">확인 중</strong>
-            </div>
-            <div class="admin-home-notice-preview">
-              <strong>홈 화면 미리보기</strong>
-              <h4>공지사항</h4>
-              <p id="adminHomeNoticePreview"></p>
-            </div>
-            <div class="admin-home-notice-actions">
-              <button type="submit" id="adminHomeNoticeSave" class="primary" disabled>게시 / 수정 저장</button>
-              <button type="button" id="adminHomeNoticeHide" class="secondary" disabled>공지 숨기기</button><button type="button" id="adminHomeNoticeReset" class="secondary" disabled>수정 취소</button><button type="button" id="adminHomeNoticeReload" class="secondary">다시 불러오기</button>
-              <a href="index.html#home-notice-title" target="_blank" rel="noopener noreferrer">홈에서 확인</a>
-            </div>
-            <p id="adminHomeNoticeStatus" class="subtle" role="status" aria-live="polite">관리자 인증 후 공지를 불러옵니다.</p>
-          </form>
-        </div>
-      </details>
-</section>
-      <section class="dash-section" id="adminCultureBoard" hidden aria-labelledby="adminCultureTitle"><details class="admin-review-disclosure"><summary>교직문화 게시판 관리</summary><h3 id="adminCultureTitle">리포트 및 Q&amp;A 관리</h3><p class="subtle">이중 발행: 공개 승인 시 인간용 게시글과 AI·에이전트용 구조화 문서를 동일한 원고에서 함께 제공합니다. 초안·삭제 글과 비공개 질문은 어느 쪽에도 제공하지 않습니다. 별도 AI 요약을 추정 생성하지 않습니다.</p><p class="subtle">공개 전 조사자료 열람권한·출처·개인정보를 반드시 검토하세요. 미공개 원문, 학교별 제한 자료, 이름·연락처를 게시하지 마세요.</p><button type="button" id="cultureReload" class="secondary">목록 새로고침</button><p id="adminCultureStatus" role="status" aria-live="polite"></p>
-<h4>교직문화 리포트</h4><div id="adminCultureReports" class="beagu-admin-board-list"></div><button type="button" id="cultureReportPrev" class="secondary">이전</button> <span id="cultureReportPage">1</span> <button type="button" id="cultureReportNext" class="secondary">다음</button>
-<button type="button" id="cultureNewReport" class="secondary">새 리포트 작성</button><form id="adminCultureReportForm" class="beagu-admin-board-form"><label for="cultureIssue">발행 번호</label><input id="cultureIssue" type="number" min="1" max="999999" required><label for="cultureTitle">제목</label><input id="cultureTitle" maxlength="150" required><label for="cultureBody">본문 (일반 텍스트)</label><textarea id="cultureBody" rows="10" maxlength="30000" required></textarea><label for="cultureSource">조사연도·출처·분석 대상·비교 기준</label><textarea id="cultureSource" rows="3" maxlength="2000" required></textarea><label for="cultureLimits">해석 한계</label><textarea id="cultureLimits" rows="3" maxlength="2000" required></textarea><label><input id="cultureReportReviewed" type="checkbox"> 공개 가능 자료와 개인정보 보호 기준을 검토했습니다.</label><button type="submit" value="draft" class="secondary">초안 저장</button><button type="submit" value="published" class="primary">공개 / 수정 발행</button><button type="button" id="cultureReportDelete" class="secondary" disabled>공개 삭제</button></form>
-<h4>Q&amp;A 접수 및 답변</h4><div id="adminCultureQuestions" class="beagu-admin-board-list"></div><button type="button" id="cultureQuestionPrev" class="secondary">이전</button> <span id="cultureQuestionPage">1</span> <button type="button" id="cultureQuestionNext" class="secondary">다음</button>
-<form id="adminCultureQuestionForm" class="beagu-admin-board-form" hidden><p>비공개 접수 원문 (공개되지 않음)</p><p id="cultureRawQuestion" class="beagu-board-body"></p><label for="culturePublicQuestion">공개용 질문 (개인정보를 제거하여 다시 작성)</label><textarea id="culturePublicQuestion" rows="3" maxlength="500" required></textarea><label for="cultureAnswer">관리자 답변</label><textarea id="cultureAnswer" rows="5" maxlength="5000" required></textarea><label><input id="cultureQuestionReviewed" type="checkbox"> 공개용 질문과 답변의 개인정보 및 공개 범위를 검토했습니다.</label><button type="submit" class="primary">답변 공개 / 수정</button><button type="button" id="cultureQuestionReject" class="secondary">질문 및 답변 삭제</button></form></details></section>
-<section class="dash-section" id="adminReferralFunnel" aria-labelledby="adminReferralFunnelHeading">
-<details class="admin-review-disclosure"><summary>전용 조사 링크 통계</summary>
-        <div class="section-title">
-          <h3 id="adminReferralFunnelHeading">전용 조사 링크 · 단계별 현황</h3>
-          <small>진입 · 체크인 · 설문 이동 · 제출 처리 · 유효 추천 및 참고 비율</small>
-        </div>
-        <details class="ranking-card admin-review-disclosure"><summary>전용코드별 상세 목록 펼치기</summary>
-          <div class="ranking-controls">
-            <label for="adminReferralCodeSearch">전용코드 찾기</label>
-            <input id="adminReferralCodeSearch" type="search" placeholder="예: iQbnIaqI" autocomplete="off" maxlength="8">
-            <button id="adminReferralFunnelReload" type="button" class="secondary">새로고침</button>
-          </div>
-          <p id="adminReferralFunnelStatus" role="status" class="subtle" aria-live="polite">관리자 인증 후 링크별 현황을 불러옵니다.</p>
-          <div class="admin-perf-scroll" role="region" tabindex="0" aria-label="전용 링크별 참여 단계 집계">
-            <table class="admin-perf-table">
-              <caption class="sr-only">전용 링크별 접속 요청, 인증 성공, 설문 이동 시도, 유효 응답 건수</caption>
-              <thead><tr>
-                <th scope="col">전용코드</th>
-                <th scope="col">링크 진입</th>
-                <th scope="col">추천 인증 성공</th>
-                <th scope="col">설문 이동 시도</th>
-                <th scope="col">제출 처리</th>
-                <th scope="col">유효 추천</th>
-                <th scope="col">누적 유효 추천</th>
-                <th scope="col">체크인/진입</th>
-                <th scope="col">제출/이동</th>
-                <th scope="col">제출/진입</th>
-              </tr></thead>
-              <tbody id="adminReferralFunnelRows">
-                <tr><td colspan="10" class="empty">인증 후 표시됩니다.</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="subtle">진입·인증·이동 시도는 같은 브라우저와 날짜 기준 하루 1건으로 중복 제거한 추정치입니다.
-            설문 이동 시도는 브라우저의 신호이며 Google 설문이 실제로 열린 사실을 보장하지 않습니다.
-            제출 처리는 Google Forms에서 추천 서버가 처리한 이벤트이며 유효 추천 인정과 다릅니다. 비율은 같은 기간 집계의 단순 비교(최대 200개 조회)로 동일 브라우저의 실제 완료율이 아닙니다. 자정 이후 제출·재시도·계측 누락·연동 장애가 영향을 줄 수 있습니다. 분모가 0이거나 분자가 분모보다 크면 비교 불가로 표시합니다.
-            접속 계측은 2026년 11월 21일 설치 이후부터, 최대 최근 30일까지만 제공됩니다.
-            ‘전체’ 선택 시에도 접속 단계는 최근 30일 기준이며, 과거 링크 방문 수는 복원할 수 없습니다.</p>
-        </details>
-      </details>
-</section>
-      <section class="dash-section" aria-labelledby="adminGamesHeading">
-<details class="admin-review-disclosure"><summary>게임 이용 통계</summary>
-        <div class="section-title"><h3 id="adminGamesHeading">게임 이용 현황</h3><small>시작 세션과 종료 기록 기준</small></div>
-        <div class="game-analytics" id="adminGameCards">
-          <article class="game-stat"><h4>선생님배구</h4><p class="empty">불러오는 중</p></article>
-          <article class="game-stat"><h4>험난한 교직생활</h4><p class="empty">불러오는 중</p></article>
-
-        </div>
-        <div class="chart-card"><h4>게임 플레이 추이</h4>
-          <div class="visit127" id="adminGameChart" role="group" aria-label="전체 게임 시작 및 완료 기록의 기간별 추이"><p class="empty">불러오는 중</p></div></div>
-        <div class="ranking-card"><h4>난이도별 시작 횟수</h4><div id="adminGameDifficulty" class="pill-list"><p class="empty">불러오는 중</p></div></div>
-        <details class="ranking-card admin-review-disclosure"><summary>게임 최고점 · 보관 기록 펼치기</summary><p class="subtle">게임별 상위 기록 중 서버에 보관된 최근 최대 100건 기준이며, 전체 플레이의 최고점 추이가 아닐 수 있습니다.</p><div id="adminGameScores" class="ranking-list"><p class="empty">불러오는 중</p></div></details>
-      </details>
-</section>
-      </details>
-      <section class="dash-section" id="adminMemberManagement" hidden inert aria-hidden="true"></section>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     </section>
 
     <footer>공개 통계와 관리자 감사 기록은 별도로 관리합니다.</footer>
@@ -454,10 +475,9 @@
   <script defer src="js/beagu-link-router-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-routing-admin-v1.js?v=1160-dev2"></script>
   <script defer src="js/beagu-link-inflow-admin-v1.js?v=1160-dev8"></script>
-  <script defer src="js/beagu-admin-pulse-v1.js?v=20261209-referral-rates"></script>
-  <script defer src="js/beagu-admin-access-v1.js?v=20261209-referral-rates"></script>
+  <script defer src="js/beagu-admin-pulse-v1.js?v=20261224-admincleanup1"></script>
+  <script defer src="js/beagu-admin-access-v1.js?v=admincleanup-20261224"></script>
   <script defer src="js/beagu-edited-sheet-v1.js?v=12301"></script>
   <script defer src="js/beagu-2026-civic-admin-v1.js?v=11117-excel1"></script>
-
 </body>
 </html>

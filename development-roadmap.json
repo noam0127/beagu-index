@@ -7702,6 +7702,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 342,
+      "version": "v2.01.55",
+      "name": "정돈하는 코트",
+      "scope": "정돈하는 코트 · 관리자 대시보드를 꼭 확인하는 것만 남기고 다섯 탭(개요·2026 자료·공지·콘텐츠·운영·이용·진단·도구)으로 정리했습니다. 개요에는 핵심 지표 5개(방문 변화·현재 접속·학교 상세 진입·느린 페이지 P90·작업 실패율)와 정상·주의·참고 상태 배지, 실웹 릴리스 카드, 우선 확인할 일을 두었습니다. 2026 자동 공개 현황·편집본 등록·분야별 검토·자료신고, 공지사항, 교직문화 리포트·Q&A는 각 탭으로 옮기고, 게임 이용·전용 조사 링크·AI 유입·기기·운영체제·상세 성능·텍스트 보고서는 진단·도구 탭의 접힌 패널로 모았습니다. 쓰지 않는 구글폼즈 유입·검색 키워드 안내, 빈 회원관리 링크, 중복 빠른 실행 아코디언은 없앴습니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "admin-dashboard-cleanup",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/admin-dashboard-cleanup-20261224",
+      "baseline_sha": "59edb027609f41ec6cae66a66c2e02c85a63e317",
+      "dependencies": [
+        "v2.01.54"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
