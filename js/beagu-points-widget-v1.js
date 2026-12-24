@@ -39,7 +39,7 @@
     LEGACY_LV2_UPGRADE: '기존 Lv.1 → Lv.2 일괄 승급',
     ADMIN_ADJUST: '관리자 배구공 조정',
     COUPON_LV1: '적립코드 등록 (Lv.1 배구공)',
-    GAME_BALL: '배구공 찾기 게임 적립',
+    GAME_BALL: '게임 적립 (배구공 찾기·볼리 토스)',
     STORE_SPEND: '스토어 배구공 사용',
     survey_stage_1: '1스테이지 설문 완료',
     survey_stage_2: '2스테이지 설문 완료',

@@ -36,6 +36,10 @@
   const couponInput = byId('couponCodeInput');
   const couponBtn = byId('couponRedeemBtn');
   const couponStatus = byId('couponStatus');
+  const skinNameEl = byId('memberCardSkinName');
+  const designList = byId('memberCardDesignList');
+  const designStatus = byId('memberCardDesignStatus');
+  const catalog = window.BeaguStoreCatalog || null;
 
   const REASON_LABELS = {
     SURVEY_STAGE1: '1스테이지 설문 완료',
@@ -48,11 +52,11 @@
     LEGACY_LV2_UPGRADE: '기존 Lv.1 → Lv.2 일괄 승급',
     ADMIN_ADJUST: '관리자 배구공 조정',
     COUPON_LV1: '적립코드 등록',
-    GAME_BALL: '배구공 찾기 게임 적립',
+    GAME_BALL: '게임 적립 (배구공 찾기·볼리 토스)',
     STORE_SPEND: '스토어 배구공 사용',
   };
 
-  const state = { token: '', verified: null, summary: null, referralCode: '', busy: false, generation: 0, level: 0, shareOpen: false };
+  const state = { token: '', verified: null, summary: null, store: null, referralCode: '', busy: false, designBusy: false, generation: 0, level: 0, shareOpen: false };
   const getToken = () => { try { return localStorage.getItem(KEY) || localStorage.getItem(MEMBER_KEY) || ''; } catch (_) { return ''; } };
   const setToken = (token, level) => {
     try {
@@ -108,9 +112,10 @@
     return out;
   }
 
-  function render(summary, verified) {
+  function render(summary, verified, store) {
     state.summary = summary;
     state.verified = verified;
+    state.store = store || null;
     showApp();
     const level = Number(summary.effective_level ?? summary.level ?? verified?.level ?? 0);
     const balls = Number(summary.total_points ?? 0);
@@ -162,8 +167,101 @@
 
     state.referralCode = typeof summary.referral_code === 'string' ? summary.referral_code : '';
     paintInvite(level);
+    paintDesign();
     paintStatus('');
   }
+
+  /* ---- v2.02.01 회원증 디자인(스토어에서 구매한 4종 중 적용) ---- */
+  function equippedDesign() {
+    const id = state.store && state.store.equipped_item_id;
+    return id && catalog ? catalog.design(id) : null;
+  }
+  function paintDesign() {
+    const design = equippedDesign();
+    if (design) {
+      captureEl.dataset.skin = design.id;
+      if (skinNameEl) { skinNameEl.hidden = false; skinNameEl.textContent = '✨ ' + design.name + ' 디자인'; }
+    } else {
+      delete captureEl.dataset.skin;
+      if (skinNameEl) { skinNameEl.hidden = true; skinNameEl.textContent = ''; }
+    }
+    if (!designList || !catalog) return;
+    const items = Array.isArray(state.store && state.store.items) ? state.store.items : [];
+    const itemById = {};
+    items.forEach((item) => { if (item && typeof item.item_id === 'string') itemById[item.item_id] = item; });
+    const options = [];
+    // 기본 디자인(구매 없이 쓰는 기존 회원증)
+    const baseBtn = document.createElement('button');
+    baseBtn.type = 'button';
+    baseBtn.className = 'beagu-mc-design-option';
+    baseBtn.dataset.designId = '';
+    baseBtn.setAttribute('aria-pressed', String(!design));
+    baseBtn.disabled = state.designBusy || !state.store;
+    const baseSwatch = document.createElement('span');
+    baseSwatch.className = 'beagu-mc-design-swatch';
+    baseSwatch.style.background = 'linear-gradient(135deg, #17305a, #2b62b3)';
+    const baseName = document.createElement('strong'); baseName.textContent = '기본 디자인';
+    const baseState = document.createElement('span'); baseState.className = 'beagu-mc-design-state';
+    baseState.textContent = !design ? '적용 중' : (state.store ? '적용하기' : '로그인 후 선택');
+    baseBtn.append(baseSwatch, baseName, baseState);
+    options.push(baseBtn);
+
+    const ordered = catalog.sortedDesigns().map((d) => {
+      const item = itemById[d.id];
+      return item ? { design: d, owned: !!item.owned, equipped: !!item.equipped, price: Number(item.price_points) } : { design: d, owned: false, equipped: false, price: Number(d.price_points) };
+    });
+    ordered.forEach(({ design: d, owned, equipped, price }) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'beagu-mc-design-option';
+      btn.dataset.designId = d.id;
+      btn.setAttribute('aria-pressed', String(!!equipped));
+      btn.disabled = state.designBusy || !state.store || !owned;
+      const swatch = document.createElement('span');
+      swatch.className = 'beagu-mc-design-swatch';
+      swatch.style.background = 'linear-gradient(135deg, ' + d.png.bg[0] + ', ' + d.png.bg[1] + ')';
+      const name = document.createElement('strong'); name.textContent = d.name;
+      const small = document.createElement('small');
+      small.textContent = owned ? (equipped ? '지금 내 회원증에 적용 중' : '보유 중 · 눌러서 적용') : ('스토어에서 구매 · ' + fmt(price) + '개');
+      const st = document.createElement('span'); st.className = 'beagu-mc-design-state';
+      st.textContent = equipped ? '적용 중' : owned ? '적용하기' : '미보유';
+      btn.append(swatch, name, small, st);
+      options.push(btn);
+    });
+    designList.replaceChildren(...options);
+  }
+  async function applyDesign(designId) {
+    if (state.designBusy || !state.store) return;
+    state.designBusy = true;
+    if (designStatus) designStatus.textContent = '회원증에 적용하고 있어요…';
+    paintDesign();
+    try {
+      const res = await api('store_equip', { item_id: designId || null });
+      if (res.ok && res.data && res.data.ok !== false) {
+        const d = designId && catalog ? catalog.design(designId) : null;
+        if (designStatus) designStatus.textContent = d ? ('「' + d.name + '」을(를) 회원증에 적용했어요. PNG 저장에도 그대로 담겨요.') : '기본 디자인으로 되돌렸어요.';
+        await refreshStore();
+      } else {
+        if (designStatus) designStatus.textContent = '적용하지 못했어요. 잠시 후 다시 시도해 주세요.';
+      }
+    } catch (_) {
+      if (designStatus) designStatus.textContent = '적용하지 못했어요. 연결을 확인하고 다시 시도해 주세요.';
+    } finally {
+      state.designBusy = false;
+      paintDesign();
+    }
+  }
+  async function refreshStore() {
+    try {
+      const res = await api('store_summary', {}, state.token);
+      if (res.ok && res.data && res.data.ok !== false) state.store = res.data;
+    } catch (_) { /* 상점 요약을 못 읽어도 회원증은 그대로 보여 준다 */ }
+  }
+  designList?.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-design-id]');
+    if (!button || button.disabled) return;
+    void applyDesign(button.dataset.designId || null);
+  });
 
   function inviteUrl(code) {
     return code ? window.location.origin + '/survey.html?ref=' + encodeURIComponent(code) : '';
@@ -219,7 +317,13 @@
         showGuest('회원번호로 로그인하면 내 회원증을 볼 수 있어요.');
         return;
       }
-      render(summaryRes.data, verified);
+      let store = null;
+      try {
+        const storeRes = await api('store_summary', {}, token);
+        if (mine !== state.generation) return;
+        if (storeRes.ok && storeRes.data && storeRes.data.ok !== false) store = storeRes.data;
+      } catch (_) { /* 스토어 요약 실패는 회원증 표시를 막지 않는다 */ }
+      render(summaryRes.data, verified, store);
     } catch (_) {
       if (mine !== state.generation) return;
       paintStatus('회원증 정보를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
@@ -237,30 +341,38 @@
     const ctx = canvas.getContext('2d');
     ctx.scale(2, 2);
     const premium = Number(card.level) >= 2;
+    // v2.02.01 회원증 디자인(스토어 구매)이 적용되어 있으면 그 색으로 그린다.
+    const skin = card.skin && Array.isArray(card.skin.bg) ? card.skin : null;
+    const fallback = (catalog && catalog.defaultPng) ? catalog.defaultPng(card.level) : null;
+    const bgFrom = skin ? skin.bg[0] : (fallback ? fallback.bg[0] : (premium ? '#302049' : '#153667'));
+    const bgTo = skin ? skin.bg[1] : (fallback ? fallback.bg[1] : (premium ? '#61388c' : '#265bbb'));
     const bg = ctx.createLinearGradient(0, 0, 600, height);
-    bg.addColorStop(0, premium ? '#302049' : '#153667');
-    bg.addColorStop(1, premium ? '#61388c' : '#265bbb');
+    bg.addColorStop(0, bgFrom);
+    bg.addColorStop(1, bgTo);
     ctx.fillStyle = bg; ctx.fillRect(0, 0, 600, height);
-    const gold = '#ffe09a';
-    const label = (value, x, y, size, color = '#fff', weight = 700, font = 'system-ui, "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif') => {
+    const gold = skin ? skin.accent : (fallback ? fallback.accent : '#ffe09a');
+    const textMain = skin ? skin.text : '#fff';
+    const textSub = skin ? skin.sub : '#ffffffcc';
+    const label = (value, x, y, size, color = textMain, weight = 700, font = 'system-ui, "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif') => {
       ctx.font = weight + ' ' + size + 'px ' + font;
       ctx.fillStyle = color;
       ctx.fillText(value, x, y, 510);
     };
     label('BAEGU INDEX', 40, 54, 16, gold);
-    label('배구지수 회원증', 40, 108, 34);
+    label('배구지수 회원증', 40, 108, 34, textMain);
     label('Lv.' + Number(card.level), 470, 108, 30, gold);
+    if (skin && skin.name) label(skin.name, 40, 132, 15, gold, 700);
     ctx.fillStyle = '#ffffff38'; ctx.fillRect(40, 137, 520, 1);
     label('회원번호', 40, 178, 17, gold);
-    lines.forEach((line, i) => label(line, 40, 220 + i * 40, 30, '#fff', 700, code ? 'monospace' : undefined));
+    lines.forEach((line, i) => label(line, 40, 220 + i * 40, 30, textMain, 700, code ? 'monospace' : undefined));
     const ballsY = 232 + lines.length * 40;
     label('배구공 ' + fmt(card.balls) + '개', 40, ballsY, 24, gold, 800);
     honors.forEach((title, i) => {
       const y = ballsY + 44 + i * 42;
       ctx.fillStyle = gold; ctx.beginPath(); ctx.arc(54, y - 7, 12, 0, 2 * Math.PI); ctx.fill();
-      label('★', 46, y - 1, 16, '#704614'); label(title, 80, y, 20);
+      label('★', 46, y - 1, 16, skin ? skin.ink : '#704614'); label(title, 80, y, 20, textMain);
     });
-    label('회원번호는 다른 사람에게 공개하지 마세요.', 40, height - 30, 16, '#ffffffcc', 500);
+    label('회원번호는 다른 사람에게 공개하지 마세요.', 40, height - 30, 16, textSub, 500);
     return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG'))), 'image/png'));
   }
 
@@ -278,11 +390,13 @@
     saveBtn.disabled = true;
     paintStatus('회원증을 준비하고 있어요…');
     try {
+      const applied = equippedDesign();
       const card = {
         level: Number(summary.effective_level ?? summary.level ?? state.level ?? 0),
         code: typeof summary.personal_code === 'string' ? summary.personal_code : '',
         balls: Number(summary.total_points ?? 0),
         honors: honorsFor(summary),
+        skin: applied ? Object.assign({ name: applied.name }, applied.png) : null,
       };
       if (document.fonts) await document.fonts.ready.catch(() => {});
       const blob = await memberPng(card);

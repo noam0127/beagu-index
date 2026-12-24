@@ -7840,6 +7840,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 348,
+      "version": "v2.02.01",
+      "name": "어울려 노는 코트",
+      "scope": "어울려 노는 코트 · 배구공 스토어를 열었습니다. 회원증 디자인 4종(챔피언 에디션 150·네온 스매시 120·코트 클래식 90·스카이 코트 60, 비싼 순 진열)을 실제 회원증 모습으로 미리 보여 주고, 구매하면 보유·적용되며 회원증 PNG에도 그대로 담깁니다. 사용해도 회원 레벨(Lv.1·Lv.2)은 내려가지 않아요. 전자책 4권 자리는 「출간 준비 중」으로 두었고, 둘러보기 하단에 「볼리에게 해볼 질문」 카드(누르면 school-qa.html?q=…&auto=1로 자동 전송)와 스토어 진입을 더했습니다. 볼리는 제공자 장애에도 예산 안에서 끝까지 재시도해 답하고, 기다리는 동안 볼리 토스 미니게임(손 던지기 모션·시간이 지나면 공 추가·10초 성공 시 배구공 +1, 하루 5개)을 즐길 수 있습니다. 상단·모바일 메뉴에 스토어를 추가했습니다(Edge beagu-level-api v117·beagu-school-qa-v1 v127).",
+      "scope_type": "store-membercard-toss",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-01-store-20261224",
+      "baseline_sha": "b3765f4f6af3f9d9f04562d81ff1d7c8d317a4b8",
+      "dependencies": [
+        "v2.01.60"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

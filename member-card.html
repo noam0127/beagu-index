@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
-<link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261224-v20159">
+<link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261224-v20201">
 <link rel="stylesheet" href="styles/beagu-levelup-celebration-v1.css?v=20261224-v20159">
 <style>
 /* v2.01.59 보완: 인증된 회원의 회원증(#memberCardApp)이 열려 있으면 Lv.0 회원 만들기 상자를 겹쳐 보여 주지 않는다. */
@@ -72,6 +72,7 @@
      <h2 class="beagu-mc-card-name">배구지수 회원증</h2>
      <span class="beagu-mc-card-level" id="memberCardLevelTag">Lv.1</span>
     </div>
+    <p class="beagu-mc-skin-name" id="memberCardSkinName" hidden></p>
     <p class="beagu-mc-number-label" id="memberCardNumberLabel">회원번호</p>
     <strong class="beagu-mc-number" id="memberCardNumber" aria-live="polite">—</strong>
     <div class="beagu-mc-card-row">
@@ -90,6 +91,14 @@
    <button type="button" class="beagu-mc-btn" id="saveMemberCardPNG">회원증 PNG 저장</button>
    <button type="button" class="beagu-mc-btn secondary" id="copyMemberNumber">회원번호 복사</button>
   </div>
+
+  <section class="beagu-mc-panel" id="memberCardDesigns" aria-labelledby="memberCardDesignsTitle">
+   <h2 id="memberCardDesignsTitle">회원증 디자인</h2>
+   <p class="beagu-mc-sub">스토어에서 구매한 디자인을 여기서 바꿔 적용할 수 있어요. 적용한 디자인은 회원증과 <strong>회원증 PNG 저장</strong>에 그대로 담겨요.</p>
+   <div class="beagu-mc-design-grid" id="memberCardDesignList"></div>
+   <p class="beagu-mc-feedback" id="memberCardDesignStatus" role="status" aria-live="polite"></p>
+   <p class="beagu-mc-sub" style="margin:6px 0 0"><a href="store.html">스토어에서 디자인 더 보기 →</a></p>
+  </section>
 
   <section class="beagu-mc-panel" id="memberCardPosition" aria-labelledby="memberCardInfoTitle">
    <h2 id="memberCardInfoTitle">현재 내 위치 · 레벨업 방법</h2>
@@ -184,7 +193,8 @@
 <script defer src="js/beagu-communication-court-v11406.js?v=20261224-v20159"></script>
 <script defer src="js/beagu-pocket-court-v2.js?v=20261224-v20159"></script>
 <script defer src="js/beagu-levelup-celebration-v1.js?v=20261224-v20159"></script>
-<script defer src="js/beagu-member-card-v1.js?v=20261224-v20159"></script>
+<script defer src="js/beagu-store-catalog-v1.js?v=20261224-v20201"></script>
+<script defer src="js/beagu-member-card-v1.js?v=20261224-v20201"></script>
 <script defer src="js/beagu-member-stage1-v1.js?v=20261224-v20159"></script>
 </body>
 </html>

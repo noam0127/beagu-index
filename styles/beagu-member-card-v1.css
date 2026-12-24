@@ -127,3 +127,59 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 @media (max-width: 640px) {
   .beagu-mc-benefits-grid { grid-template-columns: 1fr; }
 }
+
+/* v2.02.01 — 회원증 디자인 4종(스토어 구매·적용). 골든 마스터 제외. 색·모양은 js/beagu-store-catalog-v1.js와 짝을 이룬다. */
+.beagu-mc-card .beagu-mc-skin-name { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; margin: 0 0 8px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .02em; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); }
+.beagu-mc-card .beagu-mc-skin-name[hidden] { display: none; }
+.beagu-mc-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+/* ① 챔피언 에디션 — 깊은 자주빛 + 금빛 광선 */
+.beagu-mc-card[data-skin="card_champion"] { background: linear-gradient(135deg, #1a1230 0%, #3a2a08 48%, #8c6414 100%); border-color: #f4cf6e; color: #fff6dc; box-shadow: 0 18px 44px rgba(60, 38, 4, .32), inset 0 1px rgba(255, 234, 170, .22); }
+.beagu-mc-card[data-skin="card_champion"]::before { opacity: 1; background: radial-gradient(circle at 82% 12%, rgba(255, 224, 138, .34), transparent 46%), linear-gradient(115deg, transparent 42%, rgba(255, 224, 138, .16) 46%, transparent 52%); }
+.beagu-mc-card[data-skin="card_champion"] .beagu-mc-number-label,
+.beagu-mc-card[data-skin="card_champion"] .beagu-mc-track-labels { color: #ffdf8f; }
+.beagu-mc-card[data-skin="card_champion"] .beagu-mc-number { color: #fff3d0; }
+.beagu-mc-card[data-skin="card_champion"] .beagu-mc-balls strong { color: #ffd24d; }
+.beagu-mc-card[data-skin="card_champion"] .beagu-mc-card-foot { color: #e6cf95; }
+.beagu-mc-card[data-skin="card_champion"] .beagu-mc-skin-name { background: rgba(255, 214, 102, .2); border-color: rgba(255, 224, 138, .55); color: #ffe9b0; }
+/* ② 네온 스매시 — 짙은 남보라 + 네온 시안·마젠타 스트라이프 */
+.beagu-mc-card[data-skin="card_neon_smash"] { background: linear-gradient(135deg, #0b0b26 0%, #1b1150 45%, #4c1687 75%, #0e5e6e 100%); border-color: #7df9ff; color: #eafcff; box-shadow: 0 18px 44px rgba(9, 8, 30, .4), 0 0 0 1px rgba(125, 249, 255, .25) inset; }
+.beagu-mc-card[data-skin="card_neon_smash"]::before { opacity: 1; background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(125, 249, 255, .22) 22px 24px, transparent 24px 30px, rgba(255, 95, 210, .22) 30px 32px); -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 100%); mask-image: linear-gradient(90deg, transparent 30%, #000 100%); }
+.beagu-mc-card[data-skin="card_neon_smash"] .beagu-mc-number-label,
+.beagu-mc-card[data-skin="card_neon_smash"] .beagu-mc-track-labels { color: #8ef7ff; }
+.beagu-mc-card[data-skin="card_neon_smash"] .beagu-mc-number { color: #ffffff; text-shadow: 0 0 14px rgba(125, 249, 255, .55); }
+.beagu-mc-card[data-skin="card_neon_smash"] .beagu-mc-balls strong { color: #ff7fe0; }
+.beagu-mc-card[data-skin="card_neon_smash"] .beagu-mc-card-foot { color: #b7eefc; }
+.beagu-mc-card[data-skin="card_neon_smash"] .beagu-mc-fill { background: linear-gradient(90deg, #7df9ff, #ff5fd2); }
+/* ③ 코트 클래식 — 초록 코트 + 흰 코트 라인 */
+.beagu-mc-card[data-skin="card_court_classic"] { background: linear-gradient(135deg, #0f3b2a 0%, #1f6b45 55%, #2f8a57 100%); border-color: #d9f2c7; color: #f3fff0; box-shadow: 0 18px 44px rgba(9, 44, 28, .3), inset 0 1px rgba(235, 255, 225, .2); }
+.beagu-mc-card[data-skin="card_court_classic"]::before { opacity: 1; background: radial-gradient(circle at 88% 110%, transparent 0 54px, rgba(255, 255, 255, .22) 54px 56px, transparent 56px 92px, rgba(255, 255, 255, .16) 92px 94px, transparent 94px), linear-gradient(90deg, transparent 67%, rgba(255, 255, 255, .18) 67%, rgba(255, 255, 255, .18) calc(67% + 2px), transparent calc(67% + 2px)); }
+.beagu-mc-card[data-skin="card_court_classic"] .beagu-mc-number-label,
+.beagu-mc-card[data-skin="card_court_classic"] .beagu-mc-track-labels { color: #c9f2b0; }
+.beagu-mc-card[data-skin="card_court_classic"] .beagu-mc-number { color: #ffffff; }
+.beagu-mc-card[data-skin="card_court_classic"] .beagu-mc-balls strong { color: #ffe27a; }
+.beagu-mc-card[data-skin="card_court_classic"] .beagu-mc-card-foot { color: #d2eccb; }
+/* ④ 스카이 코트 — 맑은 하늘빛(밝은 바탕이라 글자는 진하게) */
+.beagu-mc-card[data-skin="card_sky_court"] { background: linear-gradient(135deg, #e8f6ff 0%, #a9dcff 50%, #6ebdf7 100%); border-color: #7bbdf0; color: #0e2a44; box-shadow: 0 18px 44px rgba(30, 96, 160, .22), inset 0 1px rgba(255, 255, 255, .7); }
+.beagu-mc-card[data-skin="card_sky_court"]::before { opacity: 1; background: radial-gradient(circle at 18% 18%, rgba(255, 255, 255, .85), transparent 34%), radial-gradient(circle at 70% 30%, rgba(255, 255, 255, .55), transparent 26%); }
+.beagu-mc-card[data-skin="card_sky_court"]::after { background: radial-gradient(circle, rgba(255, 255, 255, .65), transparent 70%); }
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-number-label,
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-track-labels { color: #1b4f86; }
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-number { color: #0b2f52; }
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-balls strong { color: #0b63b3; }
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-card-foot { color: #1f4468; }
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-card-level { background: rgba(255, 255, 255, .62); border-color: rgba(11, 99, 179, .35); color: #0b2f52; }
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-skin-name,
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-honors span { background: rgba(255, 255, 255, .55); border-color: rgba(11, 99, 179, .28); color: #0b2f52; }
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-track { background: rgba(11, 47, 82, .18); }
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-fill { background: linear-gradient(90deg, #1b73c9, #0b3f73); }
+
+/* 회원증 페이지의 디자인 선택 패널 */
+.beagu-mc-design-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin: 10px 0 4px; }
+.beagu-mc-design-option { display: grid; gap: 6px; align-content: start; padding: 10px; border-radius: 14px; border: 1px solid #d9e3f3; background: #fff; text-align: left; font: inherit; cursor: pointer; color: #17325c; }
+.beagu-mc-design-option:hover { border-color: #9fbcf0; background: #f8fbff; }
+.beagu-mc-design-option[aria-pressed="true"] { border-color: #1d4ed8; box-shadow: 0 0 0 2px rgba(29, 78, 216, .16); }
+.beagu-mc-design-option:disabled { opacity: .6; cursor: default; }
+.beagu-mc-design-option .beagu-mc-design-swatch { height: 34px; border-radius: 9px; border: 1px solid rgba(0, 0, 0, .06); }
+.beagu-mc-design-option strong { font-size: 13px; letter-spacing: -.02em; }
+.beagu-mc-design-option small { font-size: 11px; color: #5a6b82; line-height: 1.4; }
+.beagu-mc-design-option .beagu-mc-design-state { font-size: 11px; font-weight: 800; color: #1d4ed8; }
