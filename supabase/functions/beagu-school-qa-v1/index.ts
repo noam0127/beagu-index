@@ -338,12 +338,45 @@ type QuestionLogEntry = {
   aiLevel?: string | null;
 };
 
+const BOLLY_EDGE_VERSION = 125;
+
 async function recordQuestion(caller: Caller, entry: QuestionLogEntry): Promise<void> {
   // 공통·혼합 인증은 별도의 질문 개선용 수집표에도 질문을 저장하지 않는다.
   if (caller.history.kind !== "personal" && caller.history.kind !== "admin" &&
       caller.collectGuestQuestion !== true) return;
+  (caller as Caller & { _pendingQuestionLog?: QuestionLogEntry })._pendingQuestionLog = entry;
+}
+
+async function flushQuestionLog(caller: Caller, response: Response): Promise<void> {
+  const holder = caller as Caller & { _pendingQuestionLog?: QuestionLogEntry };
+  const entry = holder._pendingQuestionLog;
+  if (!entry) return;
+  holder._pendingQuestionLog = undefined;
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return;
   try {
+    let answerText: string | null = null;
+    let answerTitle: string | null = null;
+    try {
+      const payload = await response.clone().json() as Record<string, unknown> | null;
+      if (payload && typeof payload === "object") {
+        const resObj = payload["result"] && typeof payload["result"] === "object"
+          ? (payload["result"] as Record<string, unknown>)
+          : null;
+        const rawText =
+          (typeof payload["answer"] === "string" && payload["answer"]) ||
+          (resObj && typeof resObj["message"] === "string" && resObj["message"]) ||
+          (typeof payload["message"] === "string" && payload["message"]) ||
+          (typeof payload["clarify_question"] === "string" && payload["clarify_question"]) ||
+          (typeof payload["assistant_reply"] === "string" && payload["assistant_reply"]) ||
+          null;
+        if (rawText) answerText = maskQuestionPii(rawText);
+        if (typeof payload["title"] === "string" && payload["title"].trim()) {
+          answerTitle = payload["title"].trim();
+        }
+      }
+    } catch (_) {
+      // 응답 파싱 실패 시에도 질문 원문은 저장한다.
+    }
     const res = await fetch(`${SUPABASE_URL}/rest/v1/qa_questions`, {
       method: "POST",
       headers: {
@@ -363,6 +396,10 @@ async function recordQuestion(caller: Caller, entry: QuestionLogEntry): Promise<
         sigungu: entry.sigungu ?? null,
         value_label: entry.valueLabel ?? null,
         ai_level: entry.aiLevel ?? null,
+        answer_text: answerText,
+        answer_title: answerTitle,
+        edge_version: BOLLY_EDGE_VERSION,
+        visitor_level: typeof caller.level === "number" ? caller.level : 0,
       }),
     });
     if (!res.ok) logEvent("question_log_failed");
@@ -5782,6 +5819,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const response = await runQaAction(body, caller);
+  await flushQuestionLog(caller, response);
   if (action !== "ask" || !authUser || body["save_history"] !== true) return response;
   // 답변 생성 도중 로그아웃·만료·대상 변경이 발생했다면 저장하지 않는다.
   if (response.status === 200 || response.status === 403) {
