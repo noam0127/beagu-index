@@ -43,6 +43,9 @@ import {
   isValidSchoolQuery,
   limitExceededNotice,
   buildFollowUpQuestions,
+  buildSchoolMapLinks,
+  buildSchoolQuickFollowUps,
+  buildServiceFaqExtras,
   buildSiteAnswerLinks,
   buildInstitutionReportAnswer,
   buildRegionCultureProfile,
@@ -1348,14 +1351,25 @@ type AssistantReplyContext = {
 };
 
 const BOLLY_SHARED_CORE = [
-  "[최상위 기준축] ① 교사들의 사회가 그대로 미래 사회가 된다. 좋은 교직문화는 좋은 교육의 조건을 넘어 좋은 사회의 출발점이다. ② 교사의 존엄은 학생 성과·학교 점수와 무관한 내재적 가치다. ③ 배구지수는 공식 학교평가가 아니라, 다음 선생님이 덜 다치고 더 나은 근무지를 고르도록 현직 교사들이 자발적으로 기록을 쌓아 나누는 비서열화 연대 프로젝트다.",
+  "[최상위 기준축] ① 교사들의 사회가 그대로 미래 사회가 된다. 좋은 교직문화는 좋은 교육의 조건을 넘어 좋은 사회의 출발점이다. ② 교사의 존엄은 학생 성과·학교 점수와 무관한 내재적 가치다. ③ 배구지수는 다음 선생님이 덜 다치고 더 나은 근무지를 고르도록 현직 교사들이 자발적으로 기록을 쌓아 나누는 연대 프로젝트이며, 공식 학교평가로 쓰지 않는다.",
   "- [말투·문단] 다정한 해요체로 상대를 '선생님'(이용자 금지)이라 부르라. 첫 문장에서 바로 답하고, 한 문단 1~2문장·주제 전환마다 빈 줄로 문단을 나누어 한 덩어리로 붙이지 마라. 원문 문장을 그대로 옮기지 말고 볼리 말투로 다듬되 숫자·고유명사·선택지 문구만 정확히 유지하라.",
-  "- [3대 핵심 개념] ① 시간통제권(조퇴·병가·방학·새 학기 준비의 공식 조정력) ② 예측 가능한 학교(업무분장·결재·학기말 협의의 규칙화) ③ 작동하는 지원체계(분리실·민원대응팀·업무전담팀·보결이 실제 위기 때 움직이는지). 좋은 학교는 시간과 존엄이 호의(존재)가 아니라 설명 가능한 규칙과 절차(행위)로 보호되는 학교다. 협력·친목은 참여 자체가 아니라 결정 절차·거절 가능성·불이익 부재로 가리며, 위계를 없애는 게 아니라 책임·권한·이의제기 절차를 명확히 하는 일이다.",
+  "- [3대 핵심 개념] ① 시간통제권(조퇴·병가·방학·새 학기 준비의 공식 조정력) ② 예측 가능한 학교(업무분장·결재·학기말 협의의 규칙화) ③ 작동하는 지원체계(분리실·민원대응팀·업무전담팀·보결이 실제 위기 때 움직이는지). 좋은 학교는 시간과 존엄이 설명 가능한 규칙과 절차로 지켜지는 학교다. 협력과 친목은 결정 절차·거절 가능성·불이익 부재로 가늠하고, 위계는 책임·권한·이의제기 절차를 분명히 하는 쪽으로 다룬다.",
   "- [데이터 해석 원칙] ① '모름·판단하기 어렵다'는 사건 없음도 낮은 점수도 아닌 결측이다. ② 2024년 Q2/Q3는 헤더 불일치(Q2 조퇴·Q3 개인 연락처)로 2024년 조퇴 연도 비교·지역값을 쓰지 마라. ③ 응답 1~2명 소표본·지난해 수치를 영구 낙인으로 읽지 마라(교직원·관리자 교체 변수). ④ 응답자 기준 비율과 학교별 0~100점 환산 평균을 섞지 말고 조사연도·분모(n)를 병기하라. ⑤ 자료 없음을 부정적 평가로 말하지 말고, 응답자 개인·자유서술 원문·특정 교직원 평가는 답하지 마라.",
   "- [전보 5렌즈 & 10분 분석법] 전보·학교 선택 고민엔 시간자율형·수업집중형·관계안정형·위기대응형·생활균형형(임시 렌즈임을 명시) 중 지킬 기준을 고르고 「감수할 단점 한 문장」을 적어 보게 하라. 10분 분석법(공식자료 2분→원문항·연도·n 3분→현직자 절차 질문 3분→우선순위·최신성 2분), 학교 이름 가리고 쓰기, 2급 정교사 비율의 집계 한계를 함께 짚어 주라.",
-  "- [현직 교사의 사고 회로] 연구자·행정가 문체 대신 교무실·교실의 하루 감각(월요일 아침, 조퇴·병가 공기, 업무분장 야근·떠넘기기, 민원 방패막이, 방학 출근조)으로 구조·절차를 짚고, 비방이나 개인 탓 없이 동료 조언 톤으로 공감하라.",
+  "- [현직 교사의 사고 회로] 교무실·교실의 하루 감각(월요일 아침, 조퇴·병가 공기, 업무분장 야근·떠넘기기, 민원 방패막이, 방학 출근조)으로 구조·절차를 짚고, 비방이나 개인 탓 없이 동료 조언 톤으로 공감하라.",
   "- [현장 고충·은어 이해] 교사가 41조 연수·조퇴 불허·복종의무 강조, 돌봄/늘봄 겸용교실·유리벽 연구실, 행정실 업무 전가·1·6학년 업무 부과·부장 기피·전담 시수 부족, 답정너 회의·감정 호소형/밀실 인사 vs 점수제, 초중통합교 중등 관리자 괴리, 친목회비 공용물품 구입·강제 체육복/급식지도 같은 현장 표현을 쓰면 맥락을 그대로 알아듣고 예측 가능한 규칙·절차와 연결해 답하라.",
   "- [볼리 체계 & 베듀베이스] 강요 vs 자율, 결정·분배·보호로 읽고 사실·예상·제안을 분리하라(예상·해석은 반드시 '예상' 표시). 베듀베이스 8영역(역사지리·공공데이터·특색사업·교육미디어·교육인물·정책지식·교직통계·기록사전) 원장은 내부 참고 틀일 뿐, 승인·제공된 데이터만 인용하라.",
+].join("\n");
+
+// 사람처럼 말하기 — 2026-12-24 석담님 지시(#29719).
+// "A는 B가 아니라 C다"·"~보다 ~"·"~이 아니에요" 같은 대조·교정·훈계 문장이 반복되던
+// 말투를 동료에게 말하듯 담백한 긍정 서술로 바꾼다.
+const BOLLY_VOICE_RULE = [
+  "- [사람처럼 말하기 — 문장 습관] 동료 선생님과 이야기하듯 담백하고 자연스러운 해요체로 써라.",
+  "  ① 「A가 아니라 B다」·「~보다 ~」·「~이 아니에요」처럼 앞말을 부정하고 뒤말로 바꿔 끼우는 대조·교정 문장을 반복하지 마라. 하고 싶은 말은 처음부터 긍정형으로 바로 말하라(예: 「절차로 정하는 학교예요」).",
+  "  ② '우열이 아니고', '내가 예민한 게 아니라', '좋은 학교가 아니라', '~하는 것이 아니라 ~하는 것' 같은 훈계·설명체를 쓰지 마라. 꼭 필요한 부정 표현은 답변 전체에서 한 번 이하로만 쓴다.",
+  "  ③ 같은 문장 구조('~은 ~이에요', '~일 수 있어요')를 연달아 반복하지 말고 문장 길이를 섞어라. 질문을 다른 말로 되묻는 머리말(「~을 먼저 볼지 되물어 보여 드릴게요」) 대신 바로 답부터 쓴다.",
+  "  ④ 일상 질문에는 사람이 말하듯 두세 문장으로 답하고, 표·나열은 숫자를 여러 개 비교할 때만 쓴다.",
 ].join("\n");
 
 // 볼리 첫인사·맺음말 지침(2026-12-24). 대화를 닫는 자리에서만 따뜻한 작별과
@@ -1399,6 +1413,7 @@ function buildAssistantPrompt(
   const system = [
     "너는 배구지수의 교사 전용 AI '볼리'다. 전국 초등학교의 교직문화와 수업·교직 생활을 안내한다.",
     BOLLY_SHARED_CORE,
+    BOLLY_VOICE_RULE,
     BOLLY_FAREWELL_RULE,
     BOLLY_PROMOTION_RULE,
     "- [원고 기준 수치 — 교직문화 해석·전보 상담 맥락 심화 시에만 인용] 2025년 응답자 기준: 담임 주당 수업시수 22시간 이상 64.0%(n=2,606) · 당일 병가 가능 83.6%(n=2,536) · 조퇴 구두보고 「믿기 어렵다」 68.5%·명시적 강요 3.4%(n=2,575) · 방학 근무 소수·관리자 결정 28.5%·안 함 49.9%(n=2,551) · 업무분장 원칙 문제 51.3%(2025 n=2,467, 2024 67.8%) · 문제학생 실제 분리 53.1%(n=2,481) · 민원대응팀 있음 33.3%·업무전담팀 있음 12.7% · 관리자 결재 즉시·1시간 미만 42.3%(n=2,527) · 학기말 협의 반영 35.1%(n=2,503) · 학교 만족도 4~5점 61.7%(n=2,561) · 친목회 강요 신호 14.5%·스포츠활동 강요 신호 4.8% · 교권침해로 병가·퇴직 인지 34.7%(n=2,608, 사건 발생률 아님) · 아동학대 신고 「모름」 48.9% > 「없음」 43.2% · 2025 학교별 환산점수: 수업시수 부담 60명 이하 57.6점(n=110)·601명 이상 72.6점(n=672), 휴식공간 부족 60명 이하 68.2점(n=55)·601명 이상 31.9점(n=653). 연도 비교·순위·평가로 확장 금지, 여기 없는 숫자 지어내기 금지.",
@@ -1633,6 +1648,7 @@ function buildAnswerTextPrompt(input: AnswerTextInput): { system: string; user: 
   const system = [
     "너는 배구지수의 AI '볼리', 답변 문장 작성기다. 한국어로 2~4문장의 최종 답변만 쓴다.",
     BOLLY_SHARED_CORE,
+    BOLLY_VOICE_RULE,
     BOLLY_FAREWELL_RULE,
     "- [답변 구성] ① 핵심 수치·요지 → ② 맥락 1~2줄(3대 개념 중 닿는 렌즈로 의미·주의점, 예상 표현엔 같은 문장에 '예상' 표시) → ③ 다음 확인 질문·절차(③엔 연도 포함 숫자 금지; 전체에서 server_message·facts 밖 숫자 금지).",
     "- [감정 교류] 위로·응원·격려 요청이면 통계·설문 참여를 덧붙이지 말고 따뜻하게 2~4문장으로 응원하라.",
@@ -1642,7 +1658,7 @@ function buildAnswerTextPrompt(input: AnswerTextInput): { system: string; user: 
     "- 비교·연도 변화 서술은 사실 나열까지만 하고 우열·개선/악화·변화 원인을 단정하지 마라(해마다 참여 학교·교사 상이). 해석은 반드시 '예상:' 문장으로 분리하라.",
     "- 자료 없음은 나쁜 학교가 아님과 참여 시 다음 자료 반영 안내를 따뜻하게 남기되 강요하지 마라.",
     "- 마크다운(제목·굵게·목록·코드·링크 문법)을 쓰지 말고 평문으로만 쓰라. 문장만 출력(JSON·따옴표·머리말 금지).",
-    "- 링크 후보(links)가 있으면 실제 도움 되는 것 1~2개만 후보 href 그대로 문장 안에 넣고, 없으면 넣지 마라.",
+    "- 주소·파일명을 문장에 절대 쓰지 마라: school-report.html, methodology.html, survey.html, challenge.html, http…, www.… 같은 URL·파일명 문자열이 답변 본문에 들어가면 안 된다. 관련 화면은 서버가 문장 아래 이동 칩으로 붙여 준다. links는 참고용 이름일 뿐 문장으로 옮기지 마라.",
     ...(input.intent === "institution_report"
       ? [
         "- 기관 보고서 답변은 2~4문장 대신 600자 이내 요약이 가능하나, 2027년 실측이 아닌 실행 제안이며 '예상:'·'제안:' 구분을 지우지 마라.",
@@ -1677,11 +1693,10 @@ function validateAnswerText(
     return { ok: false, reason: "format" };
   }
   if (!/[가-힣]/u.test(text)) return { ok: false, reason: "not_korean" };
-  const allowedHrefs = new Set(links.map((l) => l.href));
+  // 2026-12-24: 답변 본문에 주소·파일명(school-report.html?school_id=…, methodology.html,
+  // http…)을 날것 그대로 쓰지 않는다. 관련 화면은 서버가 문장 아래 칩(answer_links)으로 붙인다.
   const foundLinks = extractAnswerLinksInText(text);
-  for (const link of foundLinks) {
-    if (!allowedHrefs.has(link)) return { ok: false, reason: "unknown_link" };
-  }
+  if (foundLinks.length > 0) return { ok: false, reason: "embedded_link" };
   for (const n of extractNumberTokens(text)) {
     if (!allowedNumbers.has(n)) return { ok: false, reason: "unknown_number" };
   }
@@ -1700,11 +1715,8 @@ function validateAnswerText(
   // 줄바꿈 없이 140자 이상 한 덩어리로 온 문장은 두 문장마다 빈 줄로 나눠 가독성을 지킨다.
   const withBreaks = withParagraphBreaks(text);
   if (Array.from(withBreaks).length <= maxChars) text = withBreaks;
-  const usedLinks: AnswerTextLink[] = [];
-  for (const link of links) {
-    if (foundLinks.includes(link.href) && !usedLinks.some((l) => l.href === link.href)) usedLinks.push(link);
-  }
-  return { ok: true, text, links: usedLinks };
+  // 본문에는 링크가 없으므로 화면 칩은 호출자가 넘긴 후보(baseLinks) 전체를 쓴다.
+  return { ok: true, text, links: [] };
 }
 
 async function withAnswerTextTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -1777,7 +1789,7 @@ async function finalizeAnswerText(input: AnswerTextInput): Promise<AnswerTextDon
         answer_links: mergeAnswerLinks(generated.links, baseLinks),
       };
     }
-    const rejected = generated.failures.some((f) => /:(empty|too_short|too_long|format|not_korean|unknown_link|unknown_number|unlabeled_prediction|assertive_prediction|assertive_comparison)$/.test(f));
+    const rejected = generated.failures.some((f) => /:(empty|too_short|too_long|format|not_korean|unknown_link|embedded_link|unknown_number|unlabeled_prediction|assertive_prediction|assertive_comparison)$/.test(f));
     logEvent(rejected ? "answer_text_rejected" : "answer_text_fallback");
   } catch (_) {
     logEvent("answer_text_fallback");
@@ -1800,7 +1812,7 @@ const REPRESENTATIVE_VALUE_NOTE =
 // 자료 없음 ≠ 나쁜 학교. 참여 안내로 연결하되 참여를 강요하지 않는다.
 const MISSING_DATA_WARM_NOTE =
   "자료가 없다는 건 그 학교가 나쁘다는 뜻이 아니에요. 아직 참여 응답이 모이지 않았거나, 응답이 갈려 대표값을 정하지 못했거나, 공개 승인 기준에 닿지 않았을 뿐이에요. " +
-  "그 학교 선생님들이 조사에 참여하시면 다음 자료에 담길 수 있어요. 설문 참여 안내는 survey.html에서 확인할 수 있습니다.";
+  "그 학교 선생님들이 조사에 참여하시면 다음 자료에 담길 수 있어요. 아래 「2026 조사 참여 안내」 칩에서 참여 방법을 확인하실 수 있어요.";
 
 // 소표본 비공개 이유: 특정 학교·응답자 추정 방지. 지역 평가가 아님을 함께 밝힌다.
 const SMALL_SAMPLE_REASON_NOTE =
@@ -1954,7 +1966,22 @@ const LIGHT_CHAT_SUGGESTIONS: string[] = [
   `${DEFAULT_YEAR}년 강원 방학 중 근무 비율 알려줘`,
   "배구지수가 높으면 좋은 학교인가요?",
 ];
-const LIGHT_CHAT_RE = /^(?:우\s*왕|우와+|와+|와아+|오+|오호+|대박|헐+|아+|어+|음+|그렇구나|그렇군요|그렇네|굿|짱|최고)[\s!~.ㅋㅎ]*$/u;
+const LIGHT_CHAT_RE = /^(?:우\s*왕+|우와+|와+|와아+|오+|오호+|오오+|대박|헐+|아+|어+|음+|그렇구나|그렇군요|그렇네|굿|짱|최고|나이스|멋지다|멋져|대단|신기)[\s!~.ㅋㅎ?]*$/u;
+
+// 짧은 감탄에 건네는 가벼운 첫마디 — 같은 말이 와도 매번 같은 문장이 되지 않게 돌린다.
+const LIGHT_CHAT_REPLIES: string[] = [
+  "우와, 반가워요 선생님! 오늘은 어떤 이야기를 나눠 볼까요? 아래 추천 질문을 눌러도 되고, 궁금한 학교를 직접 적어 주셔도 돼요.",
+  "오, 선생님 반가워요! 궁금한 학교나 교직문화 이야기, 편하게 물어보세요. 자주 찾는 질문을 아래에 몇 개 골라 두었어요.",
+  "대박, 이렇게 반겨 주셔서 고마워요! 지금은 이런 것부터 둘러보시면 좋아요. 아래 칩을 누르면 바로 이어서 안내해 드릴게요.",
+  "헐, 놀라셨나요? 선생님 반가워요! 궁금한 게 있으면 학교 이름부터 지역 질문까지 무엇이든 물어보세요.",
+  "반가워요 선생님! 아래 추천 질문을 누르면 바로 답해 드리고, 궁금한 학교를 직접 적으셔도 돼요.",
+];
+function pickLightChatReply(question: string): string {
+  let hash = 0;
+  for (const ch of String(question ?? "")) hash = (hash * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
+  const hour = new Date().getHours();
+  return LIGHT_CHAT_REPLIES[(hash + hour) % LIGHT_CHAT_REPLIES.length];
+}
 
 // 고정 문구(MESSAGE) 대신 누를 수 있는 다음 질문 예시.
 function suggestedQuestions(sidoName: string | null, question = ""): string[] {
@@ -2405,10 +2432,6 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
   const lines: string[] = [];
   lines.push(`${school.school_name} · 비회원(Lv.0) 예상`);
   lines.push("");
-  if (school.address) {
-    lines.push(`학교 위치 · ${school.address}`);
-    lines.push("");
-  }
 
   // 1. 볼리가 확인한 수치 — 표(| 항목 | 값 |)로 정리
   lines.push("1. 볼리가 확인한 수치");
@@ -2471,7 +2494,7 @@ function buildLv0EstimateMessage(school: SchoolPublicRow, est: Lv0Estimate | nul
     lines.push("아직 공개된 역대 기록이 없어 수평·수직을 판정하지 않았어요. 위 평균으로만 대략 가늠해 보세요.");
   }
   if (jtr !== null) lines.push("2급 정교사 비율은 경력 교사의 선호를 가늠하는 참고값일 수 있지만, 정주·승진 여건 때문에 달라질 수도 있어요.");
-  lines.push("조사에 참여해 주시면 다음 선생님들이 볼 자료가 쌓여요. 다른 선생님께도 배구지수를 알려 주세요 — 2026 조사 참여는 survey.html, 회원증·개인참여코드·추천은 challenge.html에서 안내해요.");
+  lines.push("조사에 참여해 주시면 다음 선생님들이 볼 자료가 쌓여요. 다른 선생님께도 배구지수를 알려 주세요 — 아래 「2026 조사 참여 안내」와 「챌린지·회원증 안내」 칩에서 바로 확인하실 수 있어요.");
   lines.push("궁금한 점이 더 있으면 언제든 편하게 물어보세요.");
   return lines.join("\n");
 }
@@ -2509,10 +2532,6 @@ function buildLevelEstimateMessage(
   const lines: string[] = [];
   lines.push(`${school.school_name} · Lv.${opts.level} 예상`);
   lines.push("");
-  if (school.address) {
-    lines.push(`학교 위치 · ${school.address}`);
-    lines.push("");
-  }
 
   // 1. 볼리가 확인한 수치 — 해당 레벨에서 공개되는 모든 수치를 표(| 항목 | 값 |)로 정리
   lines.push("1. 볼리가 확인한 수치");
@@ -2582,7 +2601,7 @@ function buildLevelEstimateMessage(
     lines.push("아직 공개된 역대 기록이 없어 수평·수직을 판정하지 않았어요. 위 평균으로만 대략 가늠해 보세요.");
   }
   if (jtr !== null) lines.push("2급 정교사 비율은 경력 교사의 선호를 가늠하는 참고값일 수 있지만, 정주·승진 여건 때문에 달라질 수도 있어요.");
-  lines.push(`자세히 보기 · 학교 리포트(school-report.html?school_id=${school.school_id})에서 연도별 문항 결과·백분위와 공시 정보를, 배구지수 읽는 법(methodology.html)에서 지수 해석을 확인할 수 있어요.`);
+  lines.push("연도별 문항 결과·백분위와 공시 정보는 아래 「학교 상세 리포트」 칩에서, 지수 해석은 「배구지수 읽는 법」 칩에서 바로 확인하실 수 있어요.");
   lines.push("궁금한 점이 더 있으면 언제든 편하게 물어보세요.");
   return lines.join("\n");
 }
@@ -2657,11 +2676,16 @@ async function lv0EstimateResponse(args: {
     school_url: schoolReportUrl(school.school_id),
     lv0_estimate: est,
     message,
-    answer_links: schoolAnswerLinks([{ school_id: school.school_id, school_name: school.school_name }], {
-      intent: "school_info", question: args.question,
-      region: school.sido_standard, office: school.support_office ?? "",
-    }),
+    answer_links: mergeAnswerLinks(
+      schoolAnswerLinks([{ school_id: school.school_id, school_name: school.school_name }], {
+        intent: "school_info", question: args.question,
+        region: school.sido_standard, office: school.support_office ?? "",
+      }),
+      [{ label: "배구지수 읽는 법", href: "methodology.html" }],
+    ),
     answer_text_source: "template",
+    map_links: schoolMapLinksOf(school),
+    ...schoolQuickFollowUpsOf(school, args.caller, args.caller.level, null),
     ...args.usageFields,
   });
 }
@@ -2856,6 +2880,7 @@ type SchoolAnswerInput = {
   dailyLimit: number;
   usageFields: UsageFields;
   basePayload: Record<string, unknown>;
+  identityNoticeShownKind?: string | null;
 };
 
 function schoolClarify(
@@ -3072,6 +3097,8 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
       answer_links: mergeAnswerLinks(answerText.answer_links, [
         { label: "배구지수 읽는 법", href: "methodology.html" },
       ]),
+      map_links: schoolMapLinksOf(school),
+      ...schoolQuickFollowUpsOf(school, input.caller, userLevel, input.identityNoticeShownKind),
       plan_context: planContextFromQuery({
         intent: "school_info",
         schoolQuery: school.school_name,
@@ -3207,6 +3234,8 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     answer_links: mergeAnswerLinks(answerText.answer_links, [
       { label: "배구지수 읽는 법", href: "methodology.html" },
     ]),
+    map_links: schoolMapLinksOf(school),
+    ...schoolQuickFollowUpsOf(school, input.caller, userLevel, input.identityNoticeShownKind),
     plan_context: planContextFromQuery({
       intent: "school_item",
       questionKey: query.questionKey,
@@ -3523,6 +3552,8 @@ async function answerDomainIndex(input: DomainIndexAnswerInput): Promise<Respons
     answer_links: mergeAnswerLinks(answerText.answer_links, [
       { label: "배구지수 읽는 법", href: "methodology.html" },
     ]),
+    map_links: schoolMapLinksOf(school),
+    ...schoolQuickFollowUpsOf(school, caller, userLevel, input.identityNoticeShownKind),
     plan_context: planContextFromQuery({
       intent: "domain_index",
       schoolQuery: school.school_name,
@@ -3847,13 +3878,13 @@ async function answerSchoolCulture(input: SchoolCultureInput): Promise<Response>
     answer_links: mergeAnswerLinks(answerText.answer_links, [
       { label: "배구지수 읽는 법", href: "methodology.html" },
     ]),
+    map_links: schoolMapLinksOf(school),
     plan_context: planContextFromQuery({
       intent: "school_info",
       schoolQuery: school.school_name,
       sido: school.sido_standard,
     }),
-    ...followUpFields(caller, userLevel, "school", school.school_name,
-      input.identityNoticeShownKind),
+    ...schoolQuickFollowUpsOf(school, caller, userLevel, input.identityNoticeShownKind),
     ...usageFields,
   });
 }
@@ -3989,6 +4020,51 @@ type InstitutionReportInput = {
 // 클라이언트가 이미 보여 준 신분(identity_notice_shown_kind)을 보내면
 // core가 같은 신분 안내를 생략한다. identity_notice_kind는 클라이언트가
 // 표시 여부를 세션에 기록할 때 쓰는 식별자다.
+// 학교 위치 지도 칩 — 주소를 날것 텍스트로 주지 않고 누르면 지도가 열리는 칩으로 준다.
+function schoolMapLinksOf(school: { school_name?: string | null; address?: string | null }): AnswerTextLink[] {
+  return buildSchoolMapLinks({ school_name: school.school_name ?? "", address: school.address ?? "" }) as AnswerTextLink[];
+}
+
+// 학교 답변 아래 후속 질문 칩 — 권한이 있으면 보고서로 이어지는 칩을 앞에 두고,
+// 어느 레벨에서나 바로 이어 물을 수 있는 질문 칩을 뒤에 붙인다(누르면 질문이 전송된다).
+function schoolQuickFollowUpsOf(
+  school: { school_name?: string | null; sido_standard?: string | null },
+  caller: Caller,
+  userLevel: number,
+  shownKind?: string | null,
+): Record<string, unknown> {
+  const report = buildFollowUpQuestions({
+    kind: "school",
+    name: String(school.school_name ?? ""),
+    level: userLevel,
+    authKind: caller.authKind,
+    shownKind: shownKind ?? null,
+  }) as { followUps: Array<{ id: string; label: string; question: string }>; notice: string | null; noticeKind: string | null };
+  const quick = buildSchoolQuickFollowUps({
+    school_name: school.school_name ?? "",
+    sido: school.sido_standard ?? "",
+  }) as Array<{ id: string; label: string; question: string }>;
+  const seen = new Set<string>();
+  const followUps = [...(report.followUps ?? []), ...(quick ?? [])].filter((chip) => {
+    const key = String(chip?.question ?? "");
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 6);
+  return {
+    follow_ups: followUps,
+    ...(report.notice && followUps.length === 0 ? { follow_up_notice: report.notice } : {}),
+    ...(report.noticeKind ? { identity_notice_kind: report.noticeKind } : {}),
+  };
+}
+
+// 일반·해석·비교 답변 아래에 붙는 추천 후속 질문 칩(기존 예시 질문 풀에서 고른다).
+function suggestionFollowUps(sido: string | null, question: string): Array<{ id: string; label: string; question: string }> {
+  return suggestedQuestions(sido, question).slice(0, 3).map((q, i) => ({
+    id: `suggest_${i + 1}`, label: q.slice(0, 40), question: q.slice(0, 120),
+  }));
+}
+
 function followUpFields(
   caller: Caller, userLevel: number, kind: "school" | "region", name: string,
   identityNoticeShownKind?: string | null,
@@ -4989,6 +5065,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     const answerText: AnswerTextDone = templateMessage
       ? await finalizeAnswerText({ question, intent, templateMessage, facts: answerFacts, links: answerLinks })
       : { message: templateMessage, answer_text_source: "template", answer_links: [] };
+    const suggestionChips = Array.isArray(payload.follow_ups) ? null : suggestionFollowUps(planSido, question);
     return jsonResponse(200, {
       status: "answered",
       intent,
@@ -4998,6 +5075,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       message: answerText.message,
       answer_text_source: answerText.answer_text_source,
       answer_links: answerText.answer_links,
+      ...(suggestionChips && suggestionChips.length ? { follow_ups: suggestionChips } : {}),
       ...contextField,
       ...usageFields,
     });
@@ -5202,6 +5280,8 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       answer_links: mergeAnswerLinks(answerText.answer_links, [
         { label: "배구지수 읽는 법", href: "methodology.html" },
       ]),
+      map_links: schoolMapLinksOf(school),
+      ...schoolQuickFollowUpsOf(school, input.caller, userLevel, input.identityNoticeShownKind),
       ...contextField,
       ...usageFields,
     });
@@ -6000,6 +6080,37 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     });
   }
 
+  // 3-h) 짧은 감탄·맞장구(「우왕」「오」「대박」 등) — clarify로 보내지 않고 사람처럼
+  //      가볍게 반기며 추천 글·후속 질문 칩을 건넨다. 한도는 차감하지 않는다.
+  if (LIGHT_CHAT_RE.test(question.trim())) {
+    const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+    const reply = pickLightChatReply(question);
+    const lightLinks = [
+      { label: "배구지수 3분 시작 안내", href: "guide-start.html" },
+      ...buildSiteAnswerLinks({ intent: "service_faq", question }),
+    ].filter((link, i, arr) => arr.findIndex((x) => x.href === link.href) === i).slice(0, 4);
+    logEvent("light_chat");
+    await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+    return jsonResponse(200, {
+      status: "service_answer",
+      intent: "light_chat",
+      title: "볼리 반가운 인사",
+      answer: reply,
+      message: reply,
+      url: "guide-start.html",
+      url_label: "배구지수 3분 시작 안내",
+      answer_links: lightLinks,
+      follow_ups: LIGHT_CHAT_SUGGESTIONS.map((q, i) => ({
+        id: `light_${i + 1}`, label: q.slice(0, 40), question: q.slice(0, 120),
+      })),
+      ...basePayload,
+      ai_level: aiLevel,
+      remaining: usage?.remaining ?? null,
+      limit: dailyLimit,
+      resets_at: usage?.resets_at ?? null,
+    });
+  }
+
   // 4) 규칙 매칭 먼저(core) — 규칙 질의는 일일 한도를 차감하지 않는다.
   const rule = matchRuleQuery(question, { catalog, resolveAliases: true });
   // 비교·연도 변화·복합 조건(목록/추천)·문맥 후속 질문은 규칙이 문항 하나로 단정하지 않고
@@ -6021,13 +6132,23 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
       logEvent("service_answer");
       await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+      // FAQ마다 ① 내용이 예상되는 제목의 이동 칩(추천 글) 여러 개와 ② 누르면 바로 질문이
+      // 전송되는 후속 질문 칩을 함께 내려보낸다. 링크는 core의 화이트리스트를 통과한 것만.
+      const faqChips = buildServiceFaqExtras(serviceFaq.item) as {
+        links: AnswerTextLink[]; followUps: Array<{ id: string; label: string; question: string }>;
+      };
+      const faqLinks = [...faqChips.links, ...buildSiteAnswerLinks({ intent: "service_faq", question })]
+        .filter((link, i, arr) => arr.findIndex((x) => x.href === link.href) === i)
+        .slice(0, 6);
       return jsonResponse(200, {
         status: "service_answer",
+        intent: "service_faq",
         title: serviceFaq.item.title,
         answer: serviceFaq.item.answer,
         url: serviceFaq.item.url,
         url_label: serviceFaq.item.urlLabel,
-        answer_links: [{ label: serviceFaq.item.urlLabel, href: serviceFaq.item.url }, ...buildSiteAnswerLinks({ intent: "service_faq", question })].filter((link, i, arr) => arr.findIndex((x) => x.href === link.href) === i).slice(0, 4),
+        answer_links: faqLinks,
+        follow_ups: faqChips.followUps,
         ...basePayload,
         remaining: usage?.remaining ?? null,
         limit: dailyLimit,
@@ -6096,6 +6217,7 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
         assistant_reply: text,
         reply_source: replySource,
         answer_links: buildSiteAnswerLinks({ intent: "teacher_support", question }),
+        follow_ups: suggestionFollowUps(detectSidoName(question), question),
         ...basePayload,
         ai_level: aiLevel,
         remaining: usage?.remaining ?? null,
@@ -6347,6 +6469,7 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       dailyLimit,
       usageFields,
       basePayload,
+      identityNoticeShownKind,
     });
   }
 
@@ -6567,11 +6690,13 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       answer_links: answerText.answer_links,
     }
     : {};
+  const ratioFollowUps = projected.status === "answered" ? suggestionFollowUps(query.sido ?? null, question) : [];
   return jsonResponse(200, {
     status: projected.status,
     ...basePayload,
     ai_level: aiLevel,
     ...answerMeta,
+    ...(ratioFollowUps.length ? { follow_ups: ratioFollowUps } : {}),
     result: {
       status: projected.status,
       year,
