@@ -191,3 +191,75 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* 5스테이지 주관식('현장의 목소리') 차등 고포인트 기준표 */
+.beagu-points-tier-title {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #334155;
+}
+
+.beagu-points-tiers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.beagu-points-tier {
+  display: grid;
+  grid-template-columns: minmax(84px, auto) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid #e2e8f2;
+  border-radius: 10px;
+  background: #f8fafc;
+  font-size: 12px;
+  color: #334155;
+}
+
+.beagu-points-tier-label {
+  font-weight: 800;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+.beagu-points-tier-desc {
+  line-height: 1.5;
+  color: #52637a;
+  word-break: keep-all;
+}
+
+.beagu-points-tier-points {
+  font-weight: 800;
+  color: #4f46e5;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.beagu-points-tier[data-tier="invalid"] .beagu-points-tier-points {
+  color: #8a97aa;
+}
+
+.beagu-points-tier[data-tier="deep"] .beagu-points-tier-points {
+  color: #b45309;
+}
+
+@media (max-width: 680px) {
+  .beagu-points-tier {
+    grid-template-columns: 1fr auto;
+  }
+  .beagu-points-tier-desc {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beagu-points-progress-fill {
+    transition: none;
+  }
+}

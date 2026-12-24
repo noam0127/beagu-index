@@ -32,10 +32,31 @@
     survey_stage_2: '2스테이지 설문 완료',
     survey_stage_3: '3스테이지 설문 완료',
     survey_stage_4: '4스테이지 설문 완료',
+    survey_stage_5: '5스테이지 주관식 서술 보상',
     referral_reward: '유효 초대 보상',
     legacy_lv1_grant: '기존 Lv.1 회원 소급',
     legacy_lv2_grant: '기존 Lv.2 회원 소급',
   };
+
+  // 5스테이지 주관식('현장의 목소리', Q51) 차등 고포인트 기준
+  const SUBJECTIVE_TIERS = [
+    { key: 'invalid', label: '무효·성의 없음', points: 0, desc: '20자 미만 · 같은 글자·단어 반복 · 의미 없는 나열' },
+    { key: 'basic', label: '기본 참여', points: 30, desc: '공백 제외 30자 이상 + 의미 있는 문장' },
+    { key: 'faithful', label: '충실 서술', points: 70, desc: '100자 이상 + 학교 분위기·업무·관리자·동료 등 구체적 맥락' },
+    { key: 'deep', label: '심층·고품질', points: 120, desc: '250자 이상 + 구체 사례·원인·장단점·신규·전입 교사 조언' },
+  ];
+
+  function renderSubjectiveTiers() {
+    const list = document.getElementById('beaguPointsTierList');
+    if (!list) return;
+    list.innerHTML = SUBJECTIVE_TIERS.map((t) =>
+      `<li class="beagu-points-tier" data-tier="${t.key}">` +
+      `<span class="beagu-points-tier-label">${t.label}</span>` +
+      `<span class="beagu-points-tier-desc">${t.desc}</span>` +
+      `<strong class="beagu-points-tier-points">${t.points === 0 ? '0pt' : `+${t.points}pt`}</strong>` +
+      `</li>`,
+    ).join('');
+  }
 
   function setProgress(points, maxPoints = 200) {
     const safePts = Math.max(0, Number(points) || 0);
@@ -83,11 +104,11 @@
     if (loginBtn) loginBtn.hidden = Boolean(getToken());
     if (hintEl) {
       if (level === 2) {
-        hintEl.textContent = 'Lv.2 권한이 활성화되어 있어요. 200pt 이상 또는 챌린지 달성으로 확장 자료를 모두 열람할 수 있어요.';
+        hintEl.textContent = 'Lv.2 권한이 활성화되어 있어요. 200pt 이상 또는 챌린지 달성으로 확장 자료를 모두 열람할 수 있어요. 5스테이지 주관식 「현장의 목소리」에 참여하면 최대 +120pt를 더 받을 수 있어요.';
       } else if (level === 1) {
-        hintEl.textContent = 'Lv.1(100pt 기준) 상태예요. 2·3·4스테이지(총 +100pt)를 채우거나 유효 초대 1명으로 Lv.2에 도달할 수 있어요.';
+        hintEl.textContent = 'Lv.1(100pt 기준) 상태예요. 2·3·4스테이지(총 +100pt)를 채우거나 유효 초대 1명으로 Lv.2에 도달할 수 있어요. 5스테이지 주관식은 입력량·구체성에 따라 최대 +120pt!';
       } else {
-        hintEl.textContent = '1스테이지 설문(13문항)만 마쳐도 +100pt로 바로 Lv.1이 열려요. 200pt가 모이거나 1명을 초대하면 Lv.2로 올라갑니다.';
+        hintEl.textContent = '1스테이지 설문(13문항)만 마쳐도 +100pt로 바로 Lv.1이 열려요. 200pt가 모이거나 1명을 초대하면 Lv.2로 올라갑니다. 5스테이지 주관식 「현장의 목소리」는 최대 +120pt!';
       }
     }
   }
@@ -124,13 +145,13 @@
       const effLevel = Number(data.effective_level ?? data.level ?? level ?? 0);
       if (hintEl) {
         if (effLevel >= 2) {
-          hintEl.textContent = `현재 Lv.${effLevel}(${totalPoints}pt)이에요. 공개 가능한 모든 확장 자료와 볼리 AI 상담을 이용할 수 있어요.`;
+          hintEl.textContent = `현재 Lv.${effLevel}(${totalPoints}pt)이에요. 공개 가능한 모든 확장 자료와 볼리 AI 상담을 이용할 수 있어요. 5스테이지 주관식 「현장의 목소리」로 최대 +120pt를 더 받을 수 있어요.`;
         } else if (effLevel === 1) {
           const remain = Math.max(0, 200 - totalPoints);
-          hintEl.textContent = `현재 Lv.1(${totalPoints}pt)이에요. Lv.2까지 ${remain}pt 남았어요(2~4스테이지 추가 참여 또는 유효 초대 1명).`;
+          hintEl.textContent = `현재 Lv.1(${totalPoints}pt)이에요. Lv.2까지 ${remain}pt 남았어요(2~4스테이지 추가 참여 또는 유효 초대 1명). 5스테이지 주관식은 최대 +120pt!`;
         } else {
           const remain = Math.max(0, 100 - totalPoints);
-          hintEl.textContent = `현재 Lv.0(${totalPoints}pt)이에요. 1스테이지 완료 시 ${remain}pt를 채워 Lv.1이 바로 열립니다.`;
+          hintEl.textContent = `현재 Lv.0(${totalPoints}pt)이에요. 1스테이지 완료 시 ${remain}pt를 채워 Lv.1이 바로 열립니다. 5스테이지 주관식은 최대 +120pt!`;
         }
       }
       currentReferralCode = typeof data.referral_code === 'string' ? data.referral_code : '';
@@ -166,5 +187,6 @@
     void syncPointsSummary(event?.detail);
   });
 
+  renderSubjectiveTiers();
   renderGuest(0);
 })();

@@ -1,5 +1,5 @@
 -- =====================================================================
--- 배구지수 포인트 기반 레벨업 + 자체 4스테이지 설문 v1 — Day 1 초안
+-- 배구지수 포인트 기반 레벨업 + 자체 5스테이지 설문 v1 — Day 1 초안 (2026-12-24 Stage 5 주관식 고포인트 반영)
 -- =====================================================================
 -- 상태: 검토용 초안이다. 운영 DB에 아직 적용하지 않는다.
 --   * 적용 시 저장소 파일명 예: supabase/migrations/20261224090000_beagu_points_and_survey_v1.sql
@@ -8,7 +8,7 @@
 --
 -- 이 초안이 만드는 것 (모두 신규. 기존 테이블·함수·제약을 변경하지 않는다)
 --   beagu_private.point_policy_v1                 포인트·레벨 정책 상수
---   beagu_private.survey_question_catalog_v1      2026 문항 카탈로그(스테이지·유형·보기) + Q01~Q50 시드
+--   beagu_private.survey_question_catalog_v1      2026 문항 카탈로그(스테이지·유형·보기) + Q01~Q51 시드(5스테이지 주관식 Q51 포함)
 --   beagu_private.point_accounts_v1               포인트 소유자(member_id) 등록
 --   beagu_private.point_ledger_v1                 append-only 포인트 원장(멱등 키 포함)
 --   beagu_private.survey_sessions_v1              응답자·연도별 설문 세션(상태 머신·이어하기)
@@ -19,7 +19,7 @@
 --   beagu_private.v_point_totals_v1               포인트 합계·레벨 뷰
 --   beagu_private.v_survey_answer_analytics_v1    반출용 비식별 응답 뷰(회원·토큰·기기 제외)
 --   beagu_private.* 내부 함수 (point_level_from_total_v1, point_total_v1,
---     point_award_v1, survey_validate_answer_v1, survey_state_json_v1,
+--     point_award_v1, survey_validate_answer_v1, survey_subjective_score_v1, survey_state_json_v1,
 --     survey_ensure_member_v1, survey_session_for_token_v1,
 --     member_for_level_session_v1, survey_credit_invite_v1)
 --   public.beagu_survey_start_v1                  세션 시작·이어하기(로그인 세션 결속 포함)
@@ -62,7 +62,15 @@ insert into beagu_private.point_policy_v1 (policy_key, int_value, description) v
   ('stage1_points',       100, '1스테이지(필수: 학교+Q01~Q13) 완료 포인트'),
   ('stage2_points',        30, '2스테이지(선택: Q14~Q27) 완료 포인트'),
   ('stage3_points',        35, '3스테이지(선택: Q28~Q37) 완료 포인트'),
-  ('stage4_points',        35, '4스테이지(선택: Q38~Q51) 완료 포인트'),
+  ('stage4_points',        35, '4스테이지(선택: Q38~Q50) 완료 포인트'),
+  ('stage5_points_max',   120, '5스테이지(주관식: Q51 현장의 목소리) 최고 포인트'),
+  ('stage5_min_chars',     20, '5스테이지 주관식 평가 최소 글자 수(공백 제외) — 미만이면 0pt'),
+  ('stage5_basic_chars',   30, '5스테이지 기본 참여 최소 글자 수(공백 제외)'),
+  ('stage5_basic_points',  30, '5스테이지 기본 참여 포인트(의미 있는 문장)'),
+  ('stage5_faithful_chars', 100, '5스테이지 충실 서술 최소 글자 수(공백 제외)'),
+  ('stage5_faithful_points', 70, '5스테이지 충실 서술 포인트(구체적 맥락 2범주 이상 또는 키워드 3개 이상)'),
+  ('stage5_deep_chars',   250, '5스테이지 심층·고품질 최소 글자 수(공백 제외)'),
+  ('stage5_deep_points',  120, '5스테이지 심층·고품질 포인트(맥락 3범주 이상 + 질 지표 2범주 이상)'),
   ('invite_valid_points', 100, '유효 초대 1명당 포인트(1명 유효→Lv.1 100+100=200 Lv.2)'),
   ('invite_daily_limit',    3, '초대자 1명이 하루(KST) 인정받을 수 있는 유효 초대 수'),
   ('invite_yearly_limit',   5, '초대자 1명이 한 설문연도에 인정받을 수 있는 유효 초대 수')
@@ -85,15 +93,15 @@ comment on table beagu_private.point_legacy_cutoff_v1 is
 -- ---------------------------------------------------------------------
 -- 1) 2026 문항 카탈로그 (스테이지·유형·보기) — questionnaire-2026.mjs에서 생성
 --    * Q01~Q50: 공개 문항 카탈로그(2026 survey 수정5 v1.2) 원문 그대로
---    * Q51: 자유서술(비공개 문항). 원문·운영 여부 미확정 → placeholder, required=false,
---           is_private=true 로만 등록한다.
+--    * Q51: 5스테이지 '현장의 목소리' 주관식(비공개 문항). required=false,
+--           is_private=true 로 등록하고, 입력량·질에 따른 차등 포인트(0/30/70/120)를 지급한다.
 --    * Q45는 체크박스 그리드(행마다 여러 열 선택) → grid_multiple=true
 --      (scripts/beagu-2026-results-core.js 의 multiple: meta.kind==='multi'||id==='Q45' 와 동일)
 -- ---------------------------------------------------------------------
 create table if not exists beagu_private.survey_question_catalog_v1 (
   survey_year   smallint not null check (survey_year between 2023 and 2100),
   question_id   text not null check (question_id ~ '^Q([0-4][0-9]|5[01])$'),
-  stage         smallint not null check (stage between 1 and 4),
+  stage         smallint not null check (stage between 1 and 5),
   sort_order    smallint not null check (sort_order between 1 and 99),
   kind          text not null check (kind in ('choice','multi','grid','time','text')),
   required      boolean not null default true,
@@ -110,12 +118,13 @@ create table if not exists beagu_private.survey_question_catalog_v1 (
     (stage = 1 and question_id between 'Q01' and 'Q13') or
     (stage = 2 and question_id between 'Q14' and 'Q27') or
     (stage = 3 and question_id between 'Q28' and 'Q37') or
-    (stage = 4 and question_id between 'Q38' and 'Q51')
+    (stage = 4 and question_id between 'Q38' and 'Q50') or
+    (stage = 5 and question_id = 'Q51')
   )
 );
 
 comment on table beagu_private.survey_question_catalog_v1 is
-  '자체설문 문항 카탈로그(2026). 공개 문항 원문은 questionnaire-2026.mjs와 동일. Q51 자유서술은 비공개 placeholder.';
+  '자체설문 문항 카탈로그(2026, 5스테이지). 공개 문항 원문은 questionnaire-2026.mjs와 동일. Q51은 5스테이지 비공개 주관식.';
 
 -- 2026 시드 (51행)
 insert into beagu_private.survey_question_catalog_v1
@@ -221,7 +230,7 @@ values
    $q$[]$q$::jsonb, $q$["전반적으로 현재 학교에서 근무하는 데 만족한다", "개인적인 이동 사정을 제외하면 현재 학교에서 계속 근무하고 싶다"]$q$::jsonb, $q$["전혀 그렇지 않다", "그렇지 않다", "보통이다", "그렇다", "매우 그렇다", "판단하기 어렵다"]$q$::jsonb, false),
   (2026, 'Q50', 4, 50, 'choice', true, false, '현재 학교에 대한 만족도나 계속 근무할 의사를 판단할 때 가장 중요하게 고려하는 요소는 무엇입니까?', '마지막 객관식 질문입니다. 좋거나 나쁜 방향에 관계없이, 현재 학교에 대한 평가나 계속 근무할지의 판단에 가장 크게 작용하는 한 가지를 선택해 주세요. 비슷한 요소가 여럿이라도 가장 크게 영향을 주는 것 하나만 골라 주세요. 학교의 실제 상태와 개인의 중요도는 다를 수 있습니다.',
    $q$["교직문화(복무 자율성·업무분장·학교 관행)", "관리자(교장·교감의 리더십과 교사 지원)", "동료교사(협력·관계·갈등)", "거주지·가족·통근 여건", "승진가산점·인사상 이익", "학생(생활지도·수업 여건)", "학부모(소통·민원·협력)", "업무량·업무 강도·수업 시수", "시설·복지·휴식 환경", "그 밖의 요인", "가장 중요한 한 가지를 고르기 어렵다"]$q$::jsonb, $q$[]$q$::jsonb, $q$[]$q$::jsonb, false),
-  (2026, 'Q51', 4, 51, 'text', false, false, '자유서술 응답 (비공개 문항)', '2026 설문 Q51 자유서술. 공개 문항 카탈로그에서 제외된 비공개 문항이며 원문·운영 여부는 Day 2 결정 필요.',
+  (2026, 'Q51', 5, 51, 'text', false, false, '학교 교직문화에 관해 자유롭게 남기고 싶은 이야기가 있으신가요?', '5스테이지 「현장의 목소리」 주관식(비공개). 공백 제외 30자 이상 의미 있는 문장 +30pt, 100자 이상 구체적 맥락 +70pt, 250자 이상 사례·원인·조언 +120pt. 무효·성의 없음은 0pt. 건너뛰기 가능.',
    $q$[]$q$::jsonb, $q$[]$q$::jsonb, $q$[]$q$::jsonb, true)
 on conflict (survey_year, question_id) do nothing;
 
@@ -247,7 +256,7 @@ create table if not exists beagu_private.point_ledger_v1 (
   member_id    uuid not null references beagu_private.point_accounts_v1(member_id),
   points       integer not null check (points <> 0 and points between -1000 and 1000),
   reason_code  text not null check (reason_code in (
-                 'SURVEY_STAGE1','SURVEY_STAGE2','SURVEY_STAGE3','SURVEY_STAGE4',
+                 'SURVEY_STAGE1','SURVEY_STAGE2','SURVEY_STAGE3','SURVEY_STAGE4','SURVEY_STAGE5',
                  'INVITE_VALID','LEGACY_LV1_GRANT','LEGACY_LV2_UPGRADE','ADMIN_ADJUST')),
   survey_year  smallint check (survey_year is null or survey_year between 2023 and 2100),
   source_type  text not null check (source_type in ('survey_stage','invite_attribution','legacy_backfill','admin')),
@@ -295,8 +304,8 @@ create table if not exists beagu_private.survey_sessions_v1 (
   school_id               text references public.schools(school_id),
   status                  text not null default 'in_progress'
                             check (status in ('in_progress','completed','abandoned')),
-  current_stage           smallint not null default 1 check (current_stage between 1 and 4),
-  highest_stage_completed smallint not null default 0 check (highest_stage_completed between 0 and 4),
+  current_stage           smallint not null default 1 check (current_stage between 1 and 5),
+  highest_stage_completed smallint not null default 0 check (highest_stage_completed between 0 and 5),
   consent_version         text not null default '2026-v1',
   consented_at            timestamptz not null default now(),
   started_at              timestamptz not null default now(),
@@ -305,6 +314,7 @@ create table if not exists beagu_private.survey_sessions_v1 (
   stage2_completed_at     timestamptz,
   stage3_completed_at     timestamptz,
   stage4_completed_at     timestamptz,
+  stage5_completed_at     timestamptz,
   completed_at            timestamptz,
   constraint survey_sessions_token_year_key unique (survey_year, respondent_token_sha256)
 );
@@ -319,12 +329,12 @@ create index if not exists survey_sessions_school_idx
   where school_id is not null;
 
 comment on table beagu_private.survey_sessions_v1 is
-  '설문 세션(연도·응답자). 상태머신: in_progress(current_stage 1..4) → completed. 이어하기·초대 귀속·학교 선택을 보관.';
+  '설문 세션(연도·응답자). 상태머신: in_progress(current_stage 1..5) → completed(5스테이지 제출 시). 4스테이지까지 200pt=Lv.2, 5스테이지는 주관식 차등 보상(최대 +120pt).';
 
 create table if not exists beagu_private.survey_stage_answers_v1 (
   session_id   uuid not null references beagu_private.survey_sessions_v1(session_id) on delete restrict,
   survey_year  smallint not null,
-  stage        smallint not null check (stage between 1 and 4),
+  stage        smallint not null check (stage between 1 and 5),
   question_id  text not null,
   answer       jsonb not null check (pg_column_size(answer) <= 8192),
   created_at   timestamptz not null default now(),
@@ -341,7 +351,7 @@ comment on table beagu_private.survey_stage_answers_v1 is
 create table if not exists beagu_private.survey_stage_completions_v1 (
   session_id      uuid not null references beagu_private.survey_sessions_v1(session_id) on delete restrict,
   survey_year     smallint not null,
-  stage           smallint not null check (stage between 1 and 4),
+  stage           smallint not null check (stage between 1 and 5),
   answered_count  integer not null check (answered_count between 0 and 60),
   answers_sha256  text not null check (answers_sha256 ~ '^[a-f0-9]{64}$'),
   points_awarded  integer not null check (points_awarded between 0 and 1000),
@@ -577,6 +587,131 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
+-- 7-2) 5스테이지 주관식 점수 (프론트 beagu-self-survey-v1.js · Edge core.mjs · points-system-v1.mjs와 동일 규칙)
+--   * 무효/성의 없음: 0pt (공백 제외 20자 미만, 같은 글자·단어·문장 반복, 의미 없는 자모·숫자 나열,
+--     문장 형태 아님, 질문 문구 복사)
+--   * 기본 참여: 공백 제외 30자 이상 의미 있는 문장 → +30pt
+--   * 충실 서술: 공백 제외 100자 이상 + 구체적 맥락 2범주 이상(또는 키워드 3개 이상) → +70pt
+--   * 심층·고품질: 공백 제외 250자 이상 + 맥락 3범주 이상 + 질 지표 2범주 이상 → +120pt
+--   점수는 클라이언트가 보내지 않는다. 저장된 원문에서 이 함수가 다시 계산한다.
+-- ---------------------------------------------------------------------
+create or replace function beagu_private.survey_subjective_score_v1(p_text text)
+returns integer
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_text text := coalesce(p_text, '');
+  v_trim text := btrim(coalesce(p_text, ''));
+  v_compact text;
+  v_chars integer;
+  v_unique integer;
+  v_tokens text[];
+  v_token_count integer;
+  v_uniq_tokens integer;
+  v_good_tokens integer;
+  v_letters integer;
+  v_sentences text[];
+  v_sent_count integer;
+  v_uniq_sent integer;
+  v_has_ending boolean;
+  v_has_punct boolean;
+  v_categories integer := 0;
+  v_hits integer := 0;
+  v_markers integer := 0;
+  v_prompt text;
+  v_prompt_compact text;
+  v_head text;
+  v_pts_basic integer := coalesce(beagu_private.point_policy_int_v1('stage5_basic_points'), 30);
+  v_pts_faithful integer := coalesce(beagu_private.point_policy_int_v1('stage5_faithful_points'), 70);
+  v_pts_deep integer := coalesce(beagu_private.point_policy_int_v1('stage5_deep_points'), 120);
+  v_min_chars integer := coalesce(beagu_private.point_policy_int_v1('stage5_min_chars'), 20);
+  v_basic_chars integer := coalesce(beagu_private.point_policy_int_v1('stage5_basic_chars'), 30);
+  v_faithful_chars integer := coalesce(beagu_private.point_policy_int_v1('stage5_faithful_chars'), 100);
+  v_deep_chars integer := coalesce(beagu_private.point_policy_int_v1('stage5_deep_chars'), 250);
+begin
+  if v_trim = '' then return 0; end if;
+  v_compact := regexp_replace(v_text, '\s+', '', 'g');
+  v_chars := char_length(v_compact);
+  if v_chars < v_min_chars then return 0; end if;
+
+  -- 질문 문구 복사 차단 (카탈로그 Q51 제목과 비교)
+  select title into v_prompt from beagu_private.survey_question_catalog_v1
+    where survey_year = 2026 and question_id = 'Q51';
+  if v_prompt is not null then
+    v_prompt_compact := regexp_replace(v_prompt, '\s+', '', 'g');
+    v_head := left(v_prompt_compact, least(16, char_length(v_prompt_compact)));
+    if v_compact = v_prompt_compact
+       or (char_length(v_head) >= 8 and position(v_head in v_compact) > 0
+           and char_length(v_compact) <= char_length(v_prompt_compact) + 20) then
+      return 0;
+    end if;
+  end if;
+
+  -- 같은 글자 반복: 고유 글자 비율 < 0.12, 5회 이상 연속, 6자 이하 패턴 4회 이상 반복
+  select count(distinct ch) into v_unique from unnest(string_to_array(v_compact, null)) ch;
+  if v_unique::numeric / v_chars < 0.12 then return 0; end if;
+  if v_compact ~ '(.)\1{4,}' then return 0; end if;
+  if v_compact ~ '^(.{1,6})\1{3,}$' then return 0; end if;
+
+  v_tokens := regexp_split_to_array(v_trim, '\s+');
+  v_token_count := coalesce(array_length(v_tokens, 1), 0);
+  if v_token_count >= 6 then
+    select count(distinct regexp_replace(t, '[^가-힣A-Za-z0-9]', '', 'g'))
+      into v_uniq_tokens from unnest(v_tokens) t;
+    if v_uniq_tokens::numeric / v_token_count < 0.3 then return 0; end if;
+  end if;
+
+  -- 같은 문장 반복: 5자 이상 문장 2개 이상에서 고유 문장 비율 < 0.6
+  select array_agg(x) into v_sentences from (
+    select regexp_replace(s, '\s+', '', 'g') as x
+    from regexp_split_to_table(v_trim, '[.!?。？！\n]+') s
+  ) q where char_length(x) >= 5;
+  v_sent_count := coalesce(array_length(v_sentences, 1), 0);
+  if v_sent_count >= 2 then
+    select count(distinct x) into v_uniq_sent from unnest(v_sentences) x;
+    if v_uniq_sent::numeric / v_sent_count < 0.6 then return 0; end if;
+  end if;
+
+  -- 의미 있는 내용(한글 음절·영문) 비율과 문장 형태
+  v_letters := char_length(regexp_replace(v_text, '[^가-힣A-Za-z]', '', 'g'));
+  if v_letters < greatest(10, floor(v_chars * 0.4)::int) then return 0; end if;
+
+  select count(*) into v_good_tokens from unnest(v_tokens) t
+    where char_length(regexp_replace(t, '[^가-힣A-Za-z0-9]', '', 'g')) >= 2;
+  v_has_ending := v_trim ~ '(요|다|음|함|죠|네|지|까|면|고|며|서|든|니까|습니다|ㅂ니다|니다)[.!?…~)]?$';
+  v_has_punct := v_trim ~ '[.!?。？！]';
+  if not (v_good_tokens >= 3 and (v_has_ending or v_has_punct or v_good_tokens >= 5)) then
+    return 0;
+  end if;
+
+  -- 구체적 맥락 6범주 (분위기·문화 / 업무·복무 / 관리자 / 동료·관계 / 시설·환경 / 학생·학부모)
+  if v_text ~ '분위기|문화|관행|소통|회식|친목|화목|경직|딱딱|자유롭|편안|어색|배려|존중|눈치|갈등|관계|팀워크' then v_categories := v_categories + 1; end if;
+  if v_text ~ '업무|일과|수업|시수|잡무|행정|업무량|분장|행사|야근|초과|복무|연가|조퇴|출장|공문|결재|당번|방학' then v_categories := v_categories + 1; end if;
+  if v_text ~ '교장|교감|관리자|리더|부장|행정실|교무실|권위|위계|지시|승인' then v_categories := v_categories + 1; end if;
+  if v_text ~ '동료|선생님|교사|후배|선배|학년|동학년|신규|전입|저경력|초임|함께|서로' then v_categories := v_categories + 1; end if;
+  if v_text ~ '시설|공간|주차|화장실|급식|냉난방|에어컨|난방|복지|휴게|연구실|컴퓨터|환경|장비|물품' then v_categories := v_categories + 1; end if;
+  if v_text ~ '학생|학급|아이들|학부모|민원|상담|생활지도' then v_categories := v_categories + 1; end if;
+
+  -- 키워드 적중 수(서로 다른 키워드)
+  select count(distinct m[1]) into v_hits from regexp_matches(v_text,
+    '(분위기|문화|관행|소통|회식|친목|화목|경직|딱딱|자유롭|편안|어색|배려|존중|눈치|갈등|관계|팀워크|업무|일과|수업|시수|잡무|행정|업무량|분장|행사|야근|초과|복무|연가|조퇴|출장|공문|결재|당번|방학|교장|교감|관리자|리더|부장|행정실|교무실|권위|위계|지시|승인|동료|선생님|교사|후배|선배|학년|동학년|신규|전입|저경력|초임|함께|서로|시설|공간|주차|화장실|급식|냉난방|에어컨|난방|복지|휴게|연구실|컴퓨터|환경|장비|물품|학생|학급|아이들|학부모|민원|상담|생활지도)', 'g') m;
+
+  -- 질 지표 4범주 (원인·이유 / 장단점·비교 / 구체 사례 / 조언·제안)
+  if v_text ~ '때문|왜냐|원인|덕분|탓|그래서|따라서|그런데|그러나|하지만|그래도|덕에|경향|영향' then v_markers := v_markers + 1; end if;
+  if v_text ~ '장점|단점|좋은 점|나쁜 점|좋은점|나쁜점|반면|다만|한편|문제는|문제점|개선|아쉽|불편|편리|혜택|효과|위험|부담' then v_markers := v_markers + 1; end if;
+  if v_text ~ '예를 들어|예컨대|사례|실제로|당시|하루|아침|출근|예:|[0-9]+년|[0-9]+개월|[0-9]+월|[0-9]+학기|[0-9]+명' then v_markers := v_markers + 1; end if;
+  if v_text ~ '조언|추천|팁|해 주고 싶|해주고 싶|알려 주|알려주|도움|적응|준비하면|처음 오|처음오|새로 오|새로오|신규 선생|전입 선생|초임|저경력|제안|바란다|바래요' then v_markers := v_markers + 1; end if;
+
+  if v_chars >= v_deep_chars and v_categories >= 3 and v_markers >= 2 then
+    return v_pts_deep;
+  elsif v_chars >= v_faithful_chars and (v_categories >= 2 or v_hits >= 3) then
+    return v_pts_faithful;
+  elsif v_chars >= v_basic_chars then
+    return v_pts_basic;
+  end if;
+  return 0;
+end $$;
+
+-- ---------------------------------------------------------------------
 -- 8) 포인트 적립 (유일한 적립 창구)
 -- ---------------------------------------------------------------------
 create or replace function beagu_private.point_award_v1(
@@ -765,7 +900,23 @@ begin
                                  where survey_year = s.survey_year and stage = 3 and required)),
         jsonb_build_object('stage', 4, 'points', beagu_private.point_policy_int_v1('stage4_points'),
           'required_questions', (select count(*) from beagu_private.survey_question_catalog_v1
-                                 where survey_year = s.survey_year and stage = 4 and required))
+                                 where survey_year = s.survey_year and stage = 4 and required)),
+        jsonb_build_object('stage', 5, 'points', beagu_private.point_policy_int_v1('stage5_points_max'),
+          'points_mode', 'subjective',
+          'required_questions', (select count(*) from beagu_private.survey_question_catalog_v1
+                                 where survey_year = s.survey_year and stage = 5 and required))
+      ),
+      'subjective_tiers', jsonb_build_array(
+        jsonb_build_object('tier', 'invalid', 'label', '무효·성의 없음', 'points', 0, 'min_chars', 0),
+        jsonb_build_object('tier', 'basic', 'label', '기본 참여',
+          'points', beagu_private.point_policy_int_v1('stage5_basic_points'),
+          'min_chars', beagu_private.point_policy_int_v1('stage5_basic_chars')),
+        jsonb_build_object('tier', 'faithful', 'label', '충실 서술',
+          'points', beagu_private.point_policy_int_v1('stage5_faithful_points'),
+          'min_chars', beagu_private.point_policy_int_v1('stage5_faithful_chars')),
+        jsonb_build_object('tier', 'deep', 'label', '심층·고품질',
+          'points', beagu_private.point_policy_int_v1('stage5_deep_points'),
+          'min_chars', beagu_private.point_policy_int_v1('stage5_deep_chars'))
       )
     )
   );
@@ -1175,7 +1326,7 @@ begin
   return jsonb_build_object('ok', true, 'saved', true, 'question_id', p_question_id, 'stage', q.stage);
 end $$;
 
--- 13-5) 스테이지 제출 (+포인트, 1스테이지면 초대 판정)
+-- 13-5) 스테이지 제출 (+포인트, 1스테이지면 초대 판정, 5스테이지는 주관식 차등 점수)
 create or replace function public.beagu_survey_submit_stage_v1(
   p_token_hash  text,
   p_stage       integer,
@@ -1191,6 +1342,7 @@ declare
   v_member uuid;
   v_before smallint;
   v_points integer;
+  v_answer_text text;
   v_award jsonb;
   v_total integer;
   v_level smallint;
@@ -1200,7 +1352,7 @@ begin
   if p_token_hash is null or p_token_hash !~ '^[a-f0-9]{64}$' then
     return jsonb_build_object('ok', false, 'error', 'INVALID_TOKEN');
   end if;
-  if p_stage is null or p_stage < 1 or p_stage > 4 then
+  if p_stage is null or p_stage < 1 or p_stage > 5 then
     return jsonb_build_object('ok', false, 'error', 'INVALID_STAGE');
   end if;
 
@@ -1261,7 +1413,15 @@ begin
   v_member := (v_ensure ->> 'member_id')::uuid;
 
   v_before := beagu_private.point_level_from_total_v1(beagu_private.point_total_v1(v_member));
-  v_points := beagu_private.point_policy_int_v1('stage' || p_stage || '_points');
+  if p_stage = 5 then
+    -- 5스테이지 주관식: 저장된 Q51 원문에서 서버가 직접 점수를 계산한다(차등 0/30/70/120).
+    select a.answer #>> '{}' into v_answer_text
+      from beagu_private.survey_stage_answers_v1 a
+      where a.session_id = s.session_id and a.question_id = 'Q51';
+    v_points := beagu_private.survey_subjective_score_v1(coalesce(v_answer_text, ''));
+  else
+    v_points := beagu_private.point_policy_int_v1('stage' || p_stage || '_points');
+  end if;
 
   insert into beagu_private.survey_stage_completions_v1
     (session_id, survey_year, stage, answered_count, answers_sha256, points_awarded)
@@ -1279,13 +1439,14 @@ begin
 
   update beagu_private.survey_sessions_v1 set
     highest_stage_completed = greatest(highest_stage_completed, p_stage),
-    current_stage = case when p_stage < 4 then p_stage + 1 else current_stage end,
-    status = case when p_stage = 4 then 'completed' else status end,
+    current_stage = case when p_stage < 5 then p_stage + 1 else current_stage end,
+    status = case when p_stage = 5 then 'completed' else status end,
     stage1_completed_at = case when p_stage = 1 then coalesce(stage1_completed_at, now()) else stage1_completed_at end,
     stage2_completed_at = case when p_stage = 2 then coalesce(stage2_completed_at, now()) else stage2_completed_at end,
     stage3_completed_at = case when p_stage = 3 then coalesce(stage3_completed_at, now()) else stage3_completed_at end,
     stage4_completed_at = case when p_stage = 4 then coalesce(stage4_completed_at, now()) else stage4_completed_at end,
-    completed_at = case when p_stage = 4 then coalesce(completed_at, now()) else completed_at end,
+    stage5_completed_at = case when p_stage = 5 then coalesce(stage5_completed_at, now()) else stage5_completed_at end,
+    completed_at = case when p_stage = 5 then coalesce(completed_at, now()) else completed_at end,
     updated_at = now()
   where session_id = s.session_id;
 
@@ -1296,7 +1457,7 @@ begin
   return beagu_private.survey_state_json_v1(s.session_id) ||
          jsonb_build_object(
            'completed_stage', p_stage,
-           'next_stage', case when p_stage < 4 then p_stage + 1 else null end,
+           'next_stage', case when p_stage < 5 then p_stage + 1 else null end,
            'awarded_points', v_points,
            'award_outcome', v_award ->> 'outcome',
            'delta_total_points', coalesce((v_award ->> 'delta')::int, 0),
@@ -1657,6 +1818,7 @@ revoke all on function beagu_private.point_policy_int_v1(text) from public, anon
 revoke all on function beagu_private.point_level_from_total_v1(integer) from public, anon, authenticated;
 revoke all on function beagu_private.point_total_v1(uuid) from public, anon, authenticated;
 revoke all on function beagu_private.survey_validate_answer_v1(integer,text,jsonb) from public, anon, authenticated;
+revoke all on function beagu_private.survey_subjective_score_v1(text) from public, anon, authenticated;
 revoke all on function beagu_private.point_award_v1(uuid,text,integer,text,text,integer,text,text) from public, anon, authenticated;
 revoke all on function beagu_private.member_for_level_session_v1(text) from public, anon, authenticated;
 revoke all on function beagu_private.survey_state_json_v1(uuid) from public, anon, authenticated;
@@ -1671,7 +1833,7 @@ revoke all on function beagu_private.point_ledger_immutable_v1() from public, an
 -- (1) 카탈로그: 스테이지별 문항 수
 --   select stage, count(*) filter (where required) required_cnt, count(*) total_cnt
 --   from beagu_private.survey_question_catalog_v1 where survey_year=2026 group by 1 order by 1;
---   -- 기대: 1:13/13, 2:14/14, 3:10/10, 4:13/14
+--   -- 기대: 1:13/13, 2:14/14, 3:10/10, 4:13/13, 5:0/1
 -- (2) 소급 드라이런
 --   select public.beagu_points_backfill_legacy_v1(false);
 --   -- 2026-12-23 스냅샷 기대값: legacy_identities_total=948, legacy_lv1_grants=948(전원 100pt),
