@@ -17,7 +17,7 @@ import {projectOfficialProfiles2026,projectPublicSchoolBasics2026} from '../_sha
 import {projectRemoteSchoolDesignations2026,approvedRemoteSchoolIds2026} from '../_shared/remote-school-designations-2026.mjs';
 import {createPublicHomeFeedMeanAction,HOME_FEED_MEAN_ACTION} from '../_shared/home-feed-percentile-mean-v1.mjs';
 import {validPassword,normalizeUsername,usernameLookup,createUsernameCredential,verifyCredential} from '../_shared/level3-credential-v1.mjs';
-import {createPointsHandler,isPointsAction,resolveSessionEffectiveLevel} from '../_shared/points-system-v1.mjs';
+import {createPointsHandler,isPointsAction,resolveSessionEffectiveLevel,createCouponRedeemer} from '../_shared/points-system-v1.mjs';
 const lv3Enabled=()=>Deno.env.get('BEAGU_LEVEL3_ENABLED')==='true';
 const url=Deno.env.get('SUPABASE_URL')!;
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -32,7 +32,7 @@ const hex=(buf:Uint8Array)=>Array.from(buf,b=>b.toString(16).padStart(2,'0')).jo
 const hash=async(s:string)=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes.encode(s))));
 const subscriptions=createSchoolSubscription({admin,hash});
 const token=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
-const cors=(origin:string)=>({'Access-Control-Allow-Origin':allowed.has(origin)?origin:'https://baeguindex.com','Access-Control-Allow-Headers':'content-type, x-beagu-session, apikey, authorization','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Max-Age':'86400','Vary':'Origin'});
+const cors=(origin:string)=>({'Access-Control-Allow-Origin':allowed.has(origin)?origin:'https://baeguindex.com','Access-Control-Allow-Headers':'content-type, x-beagu-session, x-beagu-survey-token, apikey, authorization','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Max-Age':'86400','Vary':'Origin'});
 const send=(body:unknown,status:number,origin:string)=>{
  if(status===503&&body&&typeof body==='object'&&'error' in body){
   const reason=String(body.error);if(/^[A-Z_]{1,64}$/.test(reason))console.warn('beagu-level-api unavailable',reason);
@@ -78,6 +78,8 @@ const tokenOccupancy=createActorOccupancy();
 const references=createReferenceInflight();
 const officeDirectory=createOfficeDirectoryInflight(admin);
 const handlePointsAction=createPointsHandler({admin,check});
+// v2.01.59 쿠폰번호(구 공통참여코드) 등록: 회원 확보·배구공 100개 보충·세션 결속.
+const redeemCoupon=createCouponRedeemer({admin});
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get('Origin')||'';
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors(origin)});
@@ -229,6 +231,13 @@ Deno.serve(async(req:Request)=>{
    return send({token:v,level:2,accountLevel:3,expires_at:expiry},200,origin);
   }
   if(body.action==='login'){
+   // v2.01.59: 활성 공용코드는 쿠폰번호로 동작한다(최대 배구공 100개 보충, 1인 1회).
+   // 쿠폰번호가 아니면 기존 참여코드(회원번호·레거시) 로그인으로 이어진다.
+   const redeemed=await redeemCoupon({code:body.code,sessionToken:(req.headers.get('X-Beagu-Session')||'').trim(),surveyToken:(req.headers.get('X-Beagu-Survey-Token')||'').trim()});
+   if(redeemed.handled){
+     if(redeemed.unavailable)return send({error:'AUTH_UNAVAILABLE'},503,origin);
+     return send(redeemed.body,redeemed.status,origin);
+   }
    const result=await participationAuth(body);return send(result.body,result.status,origin);
   }
   // Optional celebration claim runs only after the client has verified and stored its session.

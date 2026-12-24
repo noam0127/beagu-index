@@ -1,6 +1,112 @@
 export const POINTS_ACTIONS = Object.freeze(["points_summary", "referral_code"]);
 
 // ---------------------------------------------------------------------
+// v2.01.59 · 쿠폰번호(구 공통참여코드) → 배구공 100개(Lv.1) 보충
+//  - 활성 공용코드(beagu_level_codes.active)를 쿠폰번호로 쓴다.
+//  - 1인 1회(point_ledger_one_coupon_lv1_per_member 부분 유니크) · 100개 상한 보충.
+//  - 설문 완료·초대·향후 게임 적립도 같은 원장·같은 reason 체계를 쓴다.
+// ---------------------------------------------------------------------
+export const COUPON_REASON_CODE = "COUPON_LV1";
+export const COUPON_LV1_TARGET_POINTS = 100;
+export const POINT_REASON_LABELS = Object.freeze({
+  SURVEY_STAGE1: "1스테이지 설문 완료",
+  SURVEY_STAGE2: "2스테이지 설문 완료",
+  SURVEY_STAGE3: "3스테이지 설문 완료",
+  SURVEY_STAGE4: "4스테이지 설문 완료",
+  SURVEY_STAGE5: "5스테이지 주관식 서술 보상",
+  INVITE_VALID: "유효 초대 보상",
+  LEGACY_LV1_GRANT: "기존 Lv.1 회원 소급",
+  LEGACY_LV2_UPGRADE: "기존 Lv.1 → Lv.2 일괄 승급",
+  ADMIN_ADJUST: "관리자 배구공 조정",
+  COUPON_LV1: "쿠폰번호 등록 (Lv.1 배구공)",
+});
+
+/** 현재 배구공이 100개 미만이면 부족분만, 이미 100개 이상이면 0개(쿠폰으로 Lv.2 우회 방지). */
+export function couponTopUpPoints(currentPoints, threshold = COUPON_LV1_TARGET_POINTS) {
+  const current = Number.isFinite(Number(currentPoints)) ? Math.max(0, Math.floor(Number(currentPoints))) : 0;
+  const target = Number.isFinite(Number(threshold)) ? Math.floor(Number(threshold)) : COUPON_LV1_TARGET_POINTS;
+  return Math.max(0, target - current);
+}
+
+const HEX64 = /^[a-f0-9]{64}$/;
+async function sha256hex(value) {
+  const bytes = new TextEncoder().encode(String(value));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+function randomHex64() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function normalizeCouponCode(raw) {
+  return typeof raw === "string" ? raw.trim() : "";
+}
+
+export function isCouponCodeFormat(code) {
+  return /^[A-Za-z0-9-]{8,120}$/.test(normalizeCouponCode(code));
+}
+
+/**
+ * 쿠폰번호 등록기. login 흐름에서 호출한다.
+ *  - 쿠폰번호가 아니면 { handled: false } → 기존 참여코드 로그인이 이어서 처리한다.
+ *  - 쿠폰번호면 회원 확보/자동 발급 → 부족분 적립 → 세션 결속까지 마치고 응답 본문을 돌려준다.
+ */
+export function createCouponRedeemer({ admin }) {
+  return async function redeemCoupon({ code, sessionToken = "", surveyToken = "" } = {}) {
+    const normalized = normalizeCouponCode(code);
+    if (!isCouponCodeFormat(normalized)) return { handled: false };
+    const codeHash = await sha256hex(normalized);
+    const { data: lookup, error: lookupError } = await admin.rpc("beagu_coupon_lookup_v1", { p_code_hash: codeHash });
+    if (lookupError) return { handled: false, unavailable: true };
+    if (!lookup || lookup.coupon !== true) return { handled: false };
+
+    const sessionHash = HEX64.test(String(sessionToken || "")) ? await sha256hex(sessionToken) : null;
+    const tokenHash = HEX64.test(String(surveyToken || "")) ? await sha256hex(surveyToken) : null;
+    const newToken = randomHex64();
+    const newHash = await sha256hex(newToken);
+    const { data, error } = await admin.rpc("beagu_coupon_redeem_v1", {
+      p_code_hash: codeHash,
+      p_session_hash: sessionHash,
+      p_token_hash: tokenHash,
+      p_new_session_hash: newHash,
+    });
+    if (error) return { handled: true, status: 503, body: { error: "COUPON_UNAVAILABLE" } };
+    if (!data || data.ok === false) {
+      const reason = String(data?.error || "COUPON_UNAVAILABLE");
+      const mapped = reason === "INVALID_COUPON" ? "INVALID_CODE" : reason;
+      const status = mapped === "INVALID_CODE" ? 401 : mapped === "MEMBER_DISABLED" ? 403 : 400;
+      return { handled: true, status, body: { error: mapped } };
+    }
+    const useNew = data.session === "new";
+    const token = useNew ? newToken : sessionHash ? String(sessionToken) : null;
+    const coupon = {
+      code_id: lookup.code_id ?? null,
+      code_name: typeof lookup.name === "string" ? lookup.name : null,
+      coupon_granted: data.coupon_granted === true,
+      outcome: typeof data.outcome === "string" ? data.outcome : null,
+      awarded_points: Number(data.awarded_points) || 0,
+      level_before: Number(data.level_before) || 0,
+      level_up: data.level_up === true,
+      total_points: Number(data.total_points) || 0,
+      level: Number(data.level) || 0,
+      member_id: data.member_id ?? null,
+      member_created: data.member_created === true,
+      personal_code: typeof data.personal_code === "string" ? data.personal_code : null,
+    };
+    return {
+      handled: true,
+      status: 200,
+      body: {
+        ok: true,
+        coupon,
+        token,
+        expires_at: data.expires_at ?? null,
+      },
+    };
+  };
+}
+
+// ---------------------------------------------------------------------
 // 5스테이지 주관식('현장의 목소리', Q51) 차등 고포인트
 //  - 프론트(beagu-self-survey-v1.js) · beagu-survey-api core.mjs · DB
 //    beagu_private.survey_subjective_score_v1 과 동일한 규칙을 유지한다.
@@ -196,6 +302,7 @@ export function buildPointsSummaryView(rpcData) {
     level,
     next_level: level < 2 ? level + 1 : null,
     points_to_next: pointsToNext,
+    personal_code: typeof d.personal_code === "string" && d.personal_code ? d.personal_code : null,
     policy,
     stages: Array.isArray(d.stages) ? d.stages : [],
     ledger: Array.isArray(d.ledger) ? d.ledger : [],
