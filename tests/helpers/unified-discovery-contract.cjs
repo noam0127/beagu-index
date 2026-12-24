@@ -25,6 +25,17 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.02 볼리 질문 카드 인라인·주제 행: 이번 배포가 올린 캐시 키만 되돌린다.
+ if(h.includes('20261224-v20202')){
+  for(const [asset,prior] of [
+   ['js/beagu-mixed-home-feed-v1.js','20261216-together-r2'],
+   ['styles/beagu-mixed-home-feed-v1.css','20261213-r2'],
+   ['js/beagu-home-topic-rows-v1.js','20261220-median-r1']]){
+   const key=asset+'?v=20261224-v20202"';
+   assert.equal(h.split(key).length,2,'single v20202 home reference '+asset);
+   h=h.replace(key,asset+'?v='+prior+'"');
+  }
+ }
  // v2.02.01 홈 하단 볼리 질문 카드·스토어 진입: 정확히 reviewed 삽입만 되돌린다.
  if(h.includes('id="homeAskStore"')){
   const start='\n <div class="beagu-home-ask-store" id="homeAskStore">';

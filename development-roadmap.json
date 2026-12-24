@@ -7863,6 +7863,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 349,
+      "version": "v2.02.02",
+      "name": "질문을 섞는 코트",
+      "scope": "질문을 섞는 코트 · 둘러보기에서 「볼리에게 물어보기」 질문 8개를 별도 목록이 아니라 피드 속에 자연스럽게 섞었습니다. 모바일에서는 「배구지수 · 함께하기」와 같은 편집 카드(beagu-editorial-card) 형태로 피드 중간중간에 인라인으로 뜨고, 데스크탑에서는 다른 피드 주제처럼 가로로 넘겨 보는 주제 행(shelf)으로 배치됩니다. 질문을 누르면 school-qa.html?q=…&auto=1로 볼리 대화창에서 질문이 자동 전송돼요. 하단의 별도 질문 목록은 없앴고, 스토어·메뉴는 그대로 두었습니다. 스토어 전자책 안내에 「출간된 전자책의 수익은 배구지수 웹 운영에 보탬이 됩니다.」 문구를 더했습니다. 서버·DB·Edge 변경은 없습니다. 볼리 토스 미니게임은 답을 기다리는 동안 채팅창 전체를 무대로 바뀌어(모바일·데스크탑 반응형) 넓게 공을 튕기고, 답이 도착하면 공들이 무대 밖으로 날아가는 퇴장 연출 뒤에 답변이 보입니다.",
+      "scope_type": "home-bolly-shelf",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-02-homefeed-20261224",
+      "baseline_sha": "c59711937d831cd8535abd928fd4652d215dbf28",
+      "dependencies": [
+        "v2.02.01"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

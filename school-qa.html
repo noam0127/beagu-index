@@ -363,36 +363,53 @@
     40% { transform: translateY(-4px); opacity: 1; }
   }
 
-  /* v2.02.01 볼리 토스 미니게임 (답을 기다리는 동안) */
+  /* v2.02.01 볼리 토스 미니게임 (답을 기다리는 동안) · v2.02.02 채팅창 전체 무대 */
   .msg.bot.pending.has-toss { display: block; color: var(--ink); }
   .pending-line { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-  .toss-wrap { margin-top: 8px; max-width: 420px; }
-  .toss-bubble { margin: 0 0 6px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 16px 16px 16px 4px; background: #eef4ff; border: 1px solid rgba(37, 99, 235, .18); color: #17325c; font-size: 13.5px; font-weight: 700; line-height: 1.4; }
-  .toss-bubble-who { font-size: 11px; font-weight: 800; color: #fff; background: #3b6fd4; border-radius: 999px; padding: 2px 7px; }
-  .toss-stage { position: relative; height: 132px; border-radius: 16px; overflow: hidden; touch-action: manipulation; user-select: none; background: linear-gradient(180deg, #f4f9ff 0%, #e3efff 62%, #cfe2fb 100%); border: 1px solid rgba(37, 99, 235, .16); }
-  .toss-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: linear-gradient(180deg, rgba(37, 99, 235, .10), rgba(37, 99, 235, .20)); }
-  .toss-floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: rgba(255, 255, 255, .8); }
-  .toss-hand { position: absolute; left: -6px; bottom: 8px; width: 64px; height: 64px; transform-origin: 20% 90%; will-change: transform; animation: tossHandBob 1.6s ease-in-out infinite; }
+  .toss-arena {
+    position: absolute; inset: 0; z-index: 60; overflow: hidden;
+    --toss-foot: 86px;
+    background: linear-gradient(180deg, #f5faff 0%, #e6f1ff 55%, #c7dbf8 100%);
+    animation: tossArenaIn .26s ease-out both;
+  }
+  .toss-arena::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(80% 55% at 50% 0%, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, 0) 65%); }
+  .toss-arena.is-exiting { animation: tossArenaOut .4s ease-in .14s both; }
+  .toss-stage { position: absolute; inset: 0; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .toss-floor { position: absolute; left: 0; right: 0; bottom: var(--toss-foot); height: 18px;
+    background: linear-gradient(180deg, rgba(37, 99, 235, .10), rgba(37, 99, 235, .22)); }
+  .toss-floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: rgba(255, 255, 255, .85); }
+  .toss-hand { position: absolute; left: clamp(6px, 2vw, 28px); bottom: calc(var(--toss-foot) - 8px); width: clamp(64px, 13vh, 112px); height: clamp(64px, 13vh, 112px); transform-origin: 20% 90%; will-change: transform; animation: tossHandBob 1.6s ease-in-out infinite; }
   .toss-hand svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 4px rgba(15, 23, 42, .16)); }
   .toss-hand.is-throwing { animation: tossHandThrow .6s cubic-bezier(.2, .8, .25, 1); }
   .toss-ball { position: absolute; left: 0; top: 0; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; font-size: 30px; line-height: 34px; text-align: center; will-change: transform; -webkit-tap-highlight-color: transparent; }
   .toss-ball:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
   .toss-ball.is-served { animation: tossServe .45s ease-out; }
-  .toss-ball.is-bumped { filter: drop-shadow(0 0 5px rgba(37, 99, 235, .5)); }
+  .toss-ball.is-bumped { filter: drop-shadow(0 0 6px rgba(37, 99, 235, .55)); }
   .toss-ball.is-dropped { animation: tossDropPulse .4s ease-out; }
-  .toss-hud { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; color: #42566f; }
-  .toss-time { font-weight: 800; color: #1d4ed8; font-variant-numeric: tabular-nums; }
-  .toss-hud .toss-goal { color: #5a6b82; }
-  .toss-status { margin: 4px 0 0; min-height: 18px; font-size: 12.5px; font-weight: 700; color: #14613a; }
+  .toss-ball.is-exiting { transition: transform .52s cubic-bezier(.4, -.35, .65, 1), opacity .52s ease-in; opacity: 0; pointer-events: none; }
+  .toss-arena .toss-ui { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 12px); pointer-events: none; }
+  .toss-arena .toss-top { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .toss-arena .toss-top .pending-line { font-size: clamp(12.5px, 2.1vw, 14px); color: #42566f; font-weight: 650; text-shadow: 0 1px 0 rgba(255, 255, 255, .8); }
+  .toss-bubble { margin: 0; display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 18px 18px 18px 6px; background: rgba(255, 255, 255, .94); border: 1px solid rgba(37, 99, 235, .2); color: #17325c; font-size: clamp(14px, 2.4vw, 18px); font-weight: 800; line-height: 1.4; box-shadow: 0 8px 22px rgba(37, 99, 235, .12); }
+  .toss-bubble-who { font-size: 11px; font-weight: 800; color: #fff; background: #3b6fd4; border-radius: 999px; padding: 2px 7px; }
+  .toss-arena .toss-bottom { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .toss-hud { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; font-size: clamp(13px, 2.2vw, 16px); font-weight: 700; color: #42566f; }
+  .toss-time { font-weight: 850; color: #1d4ed8; font-variant-numeric: tabular-nums; }
+  .toss-hud .toss-goal { color: #5a6b82; font-weight: 600; }
+  .toss-status { margin: 0; min-height: 20px; font-size: clamp(13px, 2.2vw, 15px); font-weight: 750; color: #14613a; text-align: center; text-shadow: 0 1px 0 rgba(255, 255, 255, .85); }
   .toss-status.is-plain { color: #52647d; font-weight: 600; }
   .toss-retry { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(37, 99, 235, .3); background: #fff; color: #1d4ed8; border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
   .toss-retry:hover { background: #eef4ff; }
+  @keyframes tossArenaIn { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes tossArenaOut { to { opacity: 0; transform: scale(.985); } }
   @keyframes tossHandBob { 0%, 100% { transform: translate(0, 0) rotate(-4deg); } 50% { transform: translate(2px, -3px) rotate(2deg); } }
   @keyframes tossHandThrow { 0% { transform: translate(0, 0) rotate(-8deg); } 35% { transform: translate(16px, -10px) rotate(22deg); } 100% { transform: translate(0, 0) rotate(-4deg); } }
   @keyframes tossServe { 0% { opacity: 0; filter: blur(1px); } 100% { opacity: 1; filter: none; } }
   @keyframes tossDropPulse { 0% { transform-origin: 50% 100%; } 100% { transform-origin: 50% 100%; } }
   @media (prefers-reduced-motion: reduce) {
-    .toss-hand, .toss-hand.is-throwing, .toss-ball.is-served { animation: none !important; }
+    .toss-arena, .toss-arena.is-exiting, .toss-hand, .toss-hand.is-throwing, .toss-ball.is-served { animation: none !important; }
+    .toss-ball.is-exiting { transition: none; }
   }
   .msg .denominator {
     display: block; margin-top: 6px;
@@ -2951,12 +2968,13 @@ function qaShouldRetry(status, data) {
   return false;
 }
 /* ------------------------------------------------------------------ *
- * 볼리 토스 미니게임 (v2.02.01) — 답을 기다리는 동안
+ * 볼리 토스 미니게임 (v2.02.01 → v2.02.02 채팅창 전체 무대) — 답을 기다리는 동안
  * - "기다리는 동안 토스 연습하자!" 말풍선 + 볼리가 귀여운 손으로 공을 던져 주는 모션
+ * - 채팅창 전체(.app)를 덮는 무대(toss-arena)로 전환되어 넓게 공을 튕긴다(모바일·데스크탑 반응형)
  * - 공을 클릭/터치해서 계속 띄우기 · 시간이 지날수록 볼리가 공을 하나씩 더 던져 준다(최대 5개)
  * - 10초 이상 공을 떨어뜨리지 않으면 배구공 1개 적립(beagu-level-api toss_award)
  *   · Lv.0은 설문·적립코드 외 적립 99개 상한이 서버에서 그대로 지켜지고, 하루 5개·최소 간격 10초 제한이 있다.
- * - 답이 도착하면 패널과 함께 정리된다.
+ * - 답이 도착하면 공들이 무대 밖으로 날아가 사라지는 퇴장 연출 뒤에 닫히고 답변이 보인다.
  * ------------------------------------------------------------------ */
 const TOSS_GRAVITY = 980;
 const TOSS_IMPULSE = 430;
@@ -2999,26 +3017,35 @@ function tossHandSvg() {
   return svg;
 }
 
-function createTossGame(pending) {
-  const wrap = document.createElement("div");
-  wrap.className = "toss-wrap";
+function createTossGame(stageLine) {
+  const arena = document.createElement("div");
+  arena.className = "toss-arena";
+  arena.dataset.tossArena = "1";
+  const stage = document.createElement("div");
+  stage.className = "toss-stage";
+  stage.dataset.tossStage = "1";
+  const floor = document.createElement("div");
+  floor.className = "toss-floor";
+  floor.setAttribute("aria-hidden", "true");
+  const hand = document.createElement("div");
+  hand.className = "toss-hand";
+  hand.setAttribute("aria-hidden", "true");
+  hand.append(tossHandSvg());
+  stage.append(floor, hand);
+  const ui = document.createElement("div");
+  ui.className = "toss-ui";
+  const top = document.createElement("div");
+  top.className = "toss-top";
   const bubble = document.createElement("p");
   bubble.className = "toss-bubble";
   const who = document.createElement("span");
   who.className = "toss-bubble-who";
   who.textContent = "볼리";
   bubble.append(who, document.createTextNode(" 기다리는 동안 토스 연습하자!"));
-  const stage = document.createElement("div");
-  stage.className = "toss-stage";
-  stage.dataset.tossStage = "1";
-  const hand = document.createElement("div");
-  hand.className = "toss-hand";
-  hand.setAttribute("aria-hidden", "true");
-  hand.append(tossHandSvg());
-  const floor = document.createElement("div");
-  floor.className = "toss-floor";
-  floor.setAttribute("aria-hidden", "true");
-  stage.append(floor, hand);
+  top.append(bubble);
+  if (stageLine) top.append(stageLine);
+  const bottom = document.createElement("div");
+  bottom.className = "toss-bottom";
   const hud = document.createElement("p");
   hud.className = "toss-hud";
   const timeEl = document.createElement("span");
@@ -3035,22 +3062,28 @@ function createTossGame(pending) {
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
   status.textContent = "공을 눌러서 계속 띄워 보세요.";
-  wrap.append(bubble, stage, hud, status);
-  pending.appendChild(wrap);
+  bottom.append(hud, status);
+  ui.append(top, bottom);
+  arena.append(stage, ui);
+  (document.querySelector("main.app") || document.querySelector(".app") || document.body).appendChild(arena);
 
   const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const balls = [];
   let width = Math.max(240, Math.round(stage.clientWidth || 320));
-  let floorY = 132 - 14 - TOSS_BALL_SIZE;
-  let raf = 0, stopped = false, last = 0;
+  let floorY = 120;
+  let impulse = TOSS_IMPULSE;
+  let raf = 0, stopped = false, exiting = false, exitPromise = null, last = 0;
   let startedAt = 0, surviveFrom = 0, nextExtra = 0, awardedThisStretch = false, dailyExhausted = false;
   let serving = false;
 
   function measure() {
     width = Math.max(240, Math.round(stage.clientWidth || width));
-    floorY = Math.max(28, stage.clientHeight - 14 - TOSS_BALL_SIZE);
+    floorY = Math.max(60, floor.offsetTop - TOSS_BALL_SIZE);
+    // 넓어진 무대 높이에 맞춰 공이 화면 위쪽까지 올라가도록 튕기는 힘을 정한다.
+    impulse = Math.max(TOSS_IMPULSE, Math.sqrt(2 * TOSS_GRAVITY * Math.max(120, floorY * 0.62)));
   }
   function place(ball) {
+    if (exiting) return;
     ball.el.style.transform = "translate(" + Math.round(ball.x * (width - TOSS_BALL_SIZE)) + "px," + Math.round(ball.y) + "px)";
   }
   function throwHand() {
@@ -3069,8 +3102,10 @@ function createTossGame(pending) {
     el.setAttribute("aria-label", "배구공을 위로 받아 띄우기");
     el.textContent = "🏐";
     const index = balls.length;
-    const x = index === 0 ? 0.5 : Math.min(0.86, Math.max(0.12, 0.16 + ((index * 0.23 + Math.random() * 0.08) % 0.7)));
-    const ball = { el, x, y: served ? 14 : 10, vy: served ? 70 : 40, held: false };
+    const x = served
+      ? (index === 0 ? 0.1 : Math.min(0.88, Math.max(0.16, 0.16 + ((index * 0.23 + Math.random() * 0.12) % 0.7))))
+      : Math.min(0.9, Math.max(0.1, 0.14 + ((index * 0.23 + Math.random() * 0.1) % 0.76)));
+    const ball = { el, x, y: served ? Math.max(24, floorY - 70) : 10, vy: served ? -impulse * 0.85 : 40, held: false };
     el.addEventListener("pointerdown", (event) => { event.preventDefault(); bump(ball); });
     el.addEventListener("click", (event) => { event.preventDefault(); if (event.detail === 0) bump(ball); });
     el.addEventListener("keydown", (event) => {
@@ -3083,8 +3118,8 @@ function createTossGame(pending) {
     countEl.textContent = "공 " + balls.length + "개";
   }
   function bump(ball) {
-    if (stopped) return;
-    ball.vy = -TOSS_IMPULSE;
+    if (stopped || exiting) return;
+    ball.vy = -impulse;
     if (ball.y > floorY - 10) ball.y = floorY - 10;
     ball.el.classList.add("is-bumped");
     setTimeout(() => ball.el.classList.remove("is-bumped"), 180);
@@ -3151,7 +3186,7 @@ function createTossGame(pending) {
     }
   }
   function frame(now) {
-    if (stopped) return;
+    if (stopped || exiting) return;
     if (!last) { last = now; startedAt = now; surviveFrom = now; nextExtra = TOSS_EXTRA_MS[0]; }
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
@@ -3164,7 +3199,7 @@ function createTossGame(pending) {
     while (nextExtra && now - startedAt >= nextExtra && balls.length < TOSS_MAX_BALLS && !serving) {
       serving = true;
       throwHand();
-      setTimeout(() => { if (!stopped) { addBall(true); serving = false; } }, reduced ? 0 : 260);
+      setTimeout(() => { if (!stopped && !exiting) { addBall(true); serving = false; } }, reduced ? 0 : 260);
       nextExtra = TOSS_EXTRA_MS[TOSS_EXTRA_MS.indexOf(nextExtra) + 1] || 0;
     }
     const survive = now - surviveFrom;
@@ -3177,19 +3212,46 @@ function createTossGame(pending) {
     raf = requestAnimationFrame(frame);
   }
   measure();
-  addBall(false);
+  // 첫 공도 볼리 손에서 던져 올린다. (v2.02.02: 무대가 넓어져 손 위치에서 시작)
+  addBall(true);
   throwHand();
   if (!reduced) raf = requestAnimationFrame(frame);
   else { // 모션 줄이기: 시간만 흐르고 공은 손으로 튕길 수 있다
     timeEl.textContent = "0.0초";
   }
   window.addEventListener("resize", measure);
+  // v2.02.02 퇴장 연출: 답이 도착하면 공들이 무대 밖으로 날아가 사라진다.
+  function exit() {
+    if (stopped || exiting) return exitPromise || Promise.resolve();
+    if (reduced) return Promise.resolve();
+    exiting = true;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    arena.classList.add("is-exiting");
+    const w = stage.clientWidth, h = stage.clientHeight;
+    for (const ball of balls) {
+      ball.el.classList.remove("is-bumped", "is-dropped", "is-served");
+      ball.el.style.transition = "none";
+      void ball.el.offsetWidth;
+      const dir = ball.x < 0.5 ? -1 : 1;
+      const dx = dir * (w * (0.55 + Math.random() * 0.4) + 180);
+      const dy = -(h * (0.7 + Math.random() * 0.5) + 160);
+      const tx = Math.round(ball.x * (w - TOSS_BALL_SIZE) + dx);
+      const ty = Math.round(ball.y + dy);
+      ball.el.style.transition = "";
+      ball.el.classList.add("is-exiting");
+      ball.el.style.transform = "translate(" + tx + "px," + ty + "px) rotate(" + Math.round(dir * (200 + Math.random() * 280)) + "deg) scale(.7)";
+    }
+    exitPromise = new Promise((resolve) => setTimeout(resolve, 560));
+    return exitPromise;
+  }
   return {
-    node: wrap,
+    node: arena,
+    exit,
     stop() {
       stopped = true;
-      if (raf) cancelAnimationFrame(raf);
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
       window.removeEventListener("resize", measure);
+      if (arena.parentNode) arena.remove();
     },
   };
 }
@@ -3230,14 +3292,15 @@ function startPendingStages(pending, question) {
       }, 240));
     }, delays[i + 1]));
   });
-  // v2.02.01: 답을 기다리는 동안 볼리 토스 미니게임을 함께 보여 준다.
+  // v2.02.01: 답을 기다리는 동안 볼리 토스 미니게임을 함께 보여 준다. (v2.02.02 채팅창 전체 무대)
   let toss = null;
-  try { toss = createTossGame(pending); } catch (_) { toss = null; }
+  try { toss = createTossGame(line); } catch (_) { toss = null; }
   const stop = () => {
     timers.forEach(clearTimeout);
     if (toss) toss.stop();
   };
   stop.setLabel = (text) => { label.textContent = text; };
+  stop.exit = () => (toss ? toss.exit() : Promise.resolve());
   return stop;
 }
 
@@ -3285,6 +3348,9 @@ async function submitQuestion(rawText) {
       }
     }
     const { status, data } = qaResult;
+    if (session !== activeSession || revision !== conversationRevision) return;
+    // v2.02.02: 공들이 무대 밖으로 날아가는 퇴장 연출이 끝난 뒤 게임창을 닫고 답을 보여 준다.
+    await stopPendingStages.exit?.();
     if (session !== activeSession || revision !== conversationRevision) return;
     stopPendingStages();
     pending.remove();
@@ -3341,6 +3407,8 @@ async function submitQuestion(rawText) {
       showLimitExceeded(data);
     }
   } catch (_) {
+    if (session !== activeSession || revision !== conversationRevision) return;
+    await stopPendingStages.exit?.();
     if (session !== activeSession || revision !== conversationRevision) return;
     stopPendingStages();
     pending.remove();

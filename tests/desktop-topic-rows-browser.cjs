@@ -295,7 +295,18 @@ async function run(){
    const expanded=await page.locator('[data-row-topic]').evaluateAll(es=>es.map(e=>e.dataset.rowTopic));
    assert.equal(new Set(expanded).size,expanded.length,'vertical progression adds unique subjects');
    assert.ok(expanded.length>initial.length,'vertical scroll discovers more rows');
-   assert.deepEqual(expanded.slice(0,6),['school-size','school-culture','school-beagu-high','region-interest','school-beagu-low','region-similar'],'expanded rows keep the subject order');
+   assert.deepEqual(expanded.slice(0,6),['school-size','school-culture','school-beagu-high','region-interest','bolly-questions','school-beagu-low'],'expanded rows keep the subject order');
+   {const bolly=row(page,'bolly-questions');
+    assert.equal(await bolly.locator('.home-topic-title').textContent(),'볼리에게 물어보기');
+    assert.equal(await bolly.locator('.home-topic-link').getAttribute('href'),'school-qa.html');
+    assert.equal(await bolly.getAttribute('data-topic-source'),'bolly');
+    const items=await bolly.locator('.beagu-editorial-card').evaluateAll(es=>es.map(e=>({id:e.dataset.bollyQuestion,kind:e.querySelector('.beagu-editorial-kind').textContent,title:e.querySelector('.beagu-editorial-title').textContent,cta:e.querySelector('a.beagu-editorial-link').textContent,href:e.querySelector('a.beagu-editorial-link').getAttribute('href')})));
+    assert.equal(items.length,8,'Bolly shelf shows all eight question cards horizontally');
+    for(const item of items){assert.equal(item.kind,'배구지수 · 볼리에게 물어보기');assert.equal(item.cta,'볼리에게 묻기');
+     const url=new URL(item.href,'https://baeguindex.com/');assert.equal(url.pathname,'/school-qa.html');assert.equal(url.searchParams.get('auto'),'1');assert.equal(url.searchParams.get('q'),item.title);}
+    assert.equal(new Set(items.map(x=>x.id)).size,8);
+    assert.ok(await track(page,'bolly-questions').evaluate(el=>el.scrollWidth>el.clientWidth),'Bolly shelf scrolls horizontally');
+   }
    const sticky=await page.locator('.beagu-unified-header').boundingBox();assert.ok(Math.abs(sticky.y)<=2,'search remains fixed at top while reading later rows');
    assert.equal(await page.locator('#homeSchoolSearch').count(),1,'one original search input');
    assert.equal(await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return new Set(ids).size===ids.length;}),true,'no duplicate DOM IDs');
@@ -308,6 +319,7 @@ async function run(){
    await page.waitForFunction(()=>document.documentElement.dataset.homeTopicRows==='1'&&document.documentElement.dataset.unifiedMode==='school');
    await page.locator('[data-row-topic] [data-unified-source="school"]').first().waitFor({state:'visible'});
    assert.ok(await page.locator('[data-row-topic]').evaluateAll(nodes=>nodes.length>=2&&nodes.every(n=>n.dataset.topicSource==='school')),'school mode retains only school topic rows');
+   assert.equal(await page.locator('[data-row-topic="bolly-questions"]').count(),0,'Bolly shelf stays in discovery mode only');
    const schoolOnlyBefore=await recommendationIds(page);
    await refresh.click();await waitForRefresh(page,['school']);
    await assertFreshRecommendations(page,schoolOnlyBefore,['school'],'school-only refresh');
@@ -316,6 +328,7 @@ async function run(){
    await page.locator('[data-discovery-mode="region"]').click();
    await page.locator('[data-row-topic] [data-unified-source="region"]').first().waitFor({state:'visible'});
    assert.ok(await page.locator('[data-row-topic]').evaluateAll(nodes=>nodes.length>=2&&nodes.every(n=>n.dataset.topicSource==='region')),'region mode retains only region topic rows');
+   assert.equal(await page.locator('[data-row-topic="bolly-questions"]').count(),0,'Bolly shelf is not a school or region source');
    const regionOnlyBefore=await recommendationIds(page);
    await refresh.focus();await refresh.press('Enter');await waitForRefresh(page,['region']);
    await assertFreshRecommendations(page,regionOnlyBefore,['region'],'region-only keyboard refresh');
@@ -324,6 +337,8 @@ async function run(){
    await page.locator('[data-discovery-mode="all"]').click();
    await page.waitForFunction(()=>document.documentElement.dataset.homeTopicRows==='1');
    await cards(page,'school-size').first().waitFor({state:'visible'});
+   await page.locator('[data-topic-load-more]').click();
+   await page.waitForFunction(()=>document.querySelectorAll('[data-row-topic="bolly-questions"] .beagu-editorial-card').length===8);
    await page.locator('#homeSchoolSearch').fill('대한민국');
    assert.equal(await refresh.isVisible(),false,'clean search hides the menu while typing');
    const typingIds=await recommendationIds(page),typingSeed=await page.evaluate(()=>BeaguUnifiedDiscovery.recommendationSeed('typing-guard'));
