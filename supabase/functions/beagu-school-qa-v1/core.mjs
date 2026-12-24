@@ -1508,6 +1508,14 @@ export const SERVICE_FAQ = Object.freeze([
     answer: "볼리가 답변을 준비하는 동안 공을 클릭하거나 터치해 떨어뜨리지 않고 띄우는 미니게임이에요.\n\n기다리는 시간이 길어질수록 공이 하나씩 늘어나고, 10초 이상 버티면 배구공 1개(하루 최대 5개)가 적립돼요. 단, Lv.0 회원은 토스나 게임으로 Lv.1 기준(100개)을 채울 수 없고 99개까지만 쌓여요.",
   }),
   Object.freeze({
+    id: "bolly-suggested-questions",
+    title: "둘러보기의 '볼리에게 물어보기' 카드는 뭐예요?",
+    url: "school-qa.html",
+    urlLabel: "볼리에게 물어보기",
+    keywords: ["볼리에게 물어보기", "볼리에게 묻기", "물어보기 카드", "질문 카드", "추천 질문", "볼리가 추천"],
+    answer: "둘러보기 피드 중간중간과 데스크탑 주제 행에 '볼리에게 물어보기' 카드가 섞여 있어요.\n\n카드를 누르면 볼리 대화창이 열리면서 그 질문이 바로 전송돼요. 전보·학교생활에서 자주 나오는 질문으로 골라 두었으니 궁금한 카드를 골라 눌러 보시고, 다른 질문은 직접 적어 물어보셔도 돼요.",
+  }),
+  Object.freeze({
     id: "survey-qr",
     title: "조사 QR코드는 어떻게 쓰나요?",
     url: "faq.html",
@@ -1816,6 +1824,7 @@ export const SERVICE_FAQ_EXTRAS = Object.freeze({
   "survey-join": Object.freeze({ links: Object.freeze([["2026 조사 참여하기", "survey.html"], ["내 배구공·회원증 확인", "member-card.html"], ["자료 공개·열람 기준", "release-policy.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["적립코드는 어떻게 쓰나요?", "적립코드는 어떻게 쓰나요?"], ["배구지수가 뭐예요?", "배구지수가 뭐예요?"]]) }),
   "store-and-designs": Object.freeze({ links: Object.freeze([["스토어 열기", "store.html"], ["내 배구공·회원증 확인", "member-card.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["토스 미니게임은 뭐예요?", "볼리 기다리면서 하는 배구공 토스 게임은 뭐예요?"]]) }),
   "toss-minigame": Object.freeze({ links: Object.freeze([["볼리에게 물어보기", "school-qa.html"], ["스토어 열기", "store.html"]]), followUps: Object.freeze([["스토어와 회원증 디자인은 어떻게 이용하나요?", "스토어와 회원증 디자인은 어떻게 이용하나요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"]]) }),
+  "bolly-suggested-questions": Object.freeze({ links: Object.freeze([["볼리에게 물어보기", "school-qa.html"], ["둘러보기", "home.html"]]), followUps: Object.freeze([["전보 전에 꼭 봐야 할 지표가 뭐야?", "전보 전에 꼭 봐야 할 지표가 뭐야?"], ["좋은 학교란 선생님에게 어떤 학교일까요?", "좋은 학교란 선생님에게 어떤 학교일까요?"]]) }),
   "survey-qr": Object.freeze({ links: Object.freeze([["2026 조사 참여 안내", "survey.html"], ["자료 공개·열람 기준", "release-policy.html"], ["내 배구공·레벨 현황", "levels.html"]]), followUps: Object.freeze([["설문 응답을 고치고 싶어요", "설문 응답을 고치고 싶어요"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["배구지수가 뭐예요?", "배구지수가 뭐예요?"]]) }),
   "game-point": Object.freeze({ links: Object.freeze([["플레이(게임) 안내", "guide-game.html"], ["역대 게임 기록", "arcade-history.html?rank=total"]]), followUps: Object.freeze([["선생님배구는 어떻게 해?", "선생님배구는 어떻게 하나요?"], ["훈장은 어떻게 받아?", "훈장은 어떻게 받나요?"]]) }),
   "before-transfer": Object.freeze({ links: Object.freeze([["실전 가이드 모음", "guide.html"], ["배구지수 읽는 법", "methodology.html"], ["학교·지역 찾기", "search.html"]]), followUps: Object.freeze([["좋은 학교는 어떤 학교야?", "좋은 학교는 어떤 학교인가요?"], ["작은 학교랑 큰 학교 중 어디가 나을까?", "작은 학교와 큰 학교 중 어디가 더 나을까요?"], ["신규 발령인데 학교 어떻게 고르면 좋아?", "신규 발령인데 학교는 어떻게 고르면 좋아?"]]) }),
