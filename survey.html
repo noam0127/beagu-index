@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261223-menu-unify-r1">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
-<link rel="stylesheet" href="styles/beagu-self-survey-v1.css?v=20261224-stage5-r3">
+<link rel="stylesheet" href="styles/beagu-self-survey-v1.css?v=20261224-stage5-r4">
 <style id="tc-survey-style">
 .beagu-page-survey .survey-shell{max-width:760px;padding:24px 14px 48px}
 .beagu-page-survey .survey-panel{padding:clamp(16px,4vw,30px);box-sizing:border-box}
@@ -33,6 +33,12 @@
 .survey-panel .tc-actions{display:grid;gap:9px;margin-top:18px}
 .survey-panel .tc-actions a,.survey-panel .tc-actions button{display:block;box-sizing:border-box;width:100%;min-height:48px;padding:12px 14px;border:1px solid transparent;border-radius:12px;background:#3458c8;color:white;font:inherit;font-weight:800;text-align:center;text-decoration:none;cursor:pointer;line-height:1.5;word-break:keep-all}
 .survey-panel .tc-actions .tc-subtle,.survey-panel .tc-actions a.tc-secondary{background:white;color:#3458c8;border-color:#dce5f5}
+.survey-panel .tc-actions a.tc-google-fallback{justify-self:end;display:inline-block;width:auto;min-height:0;padding:4px 2px;background:transparent;border:0;color:#5b6b86;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px;line-height:1.4}
+.survey-panel .tc-actions a.tc-google-fallback:hover{color:#3458c8}
+.survey-panel .tc-actions details.tc-points-details{margin:0;font-size:13px;color:#52647d}
+.survey-panel .tc-actions details.tc-points-details summary{cursor:pointer;display:inline-block;padding:4px 2px;color:#3458c8;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.survey-panel .tc-actions details.tc-points-details p{margin:6px 0 0;line-height:1.6}
+.survey-panel .tc-actions .tc-main-tag{margin:0 0 -4px;text-align:center;font-size:12px;font-weight:600;color:#52647d;letter-spacing:.01em}
 .survey-panel .tc-actions button:focus-visible,.survey-panel a:focus-visible,.survey-panel summary:focus-visible{outline:3px solid #6987db;outline-offset:3px}
 .survey-panel .tc-actions [hidden],.survey-panel [hidden]{display:none!important}
 .survey-panel .tc-actions p{margin:0;font-size:13px}
@@ -220,12 +226,15 @@
 <p id="referralNotice" role="status" aria-live="polite" hidden style="color:#6f4d12;background:#fff8e7;border:1px solid #ead7a7;border-radius:12px;padding:12px 14px">추천 설문으로 연결하고 있어요. 잠시만 기다려 주세요.</p>
 <div class="tc-actions">
 <button type="button" id="referralRetry" class="tc-subtle" hidden>추천링크 다시 확인</button>
-<button type="button" id="beaguSelfSurveyStart">웹에서 바로 설문 참여하기 (1단계 · 13문항부터, 총 5단계)</button>
-<p id="beaguSelfSurveyPointsNote" class="tc-note">1~4단계로 Lv.2(200pt)까지, 마지막 <strong>5단계 「현장의 목소리」 주관식</strong>은 입력량과 구체성에 따라 <strong>0 / +30 / +70 / +120pt</strong>를 더 드려요.</p>
-<a id="surveyFormLink" href="/go/survey/" class="tc-secondary" target="_blank" rel="noopener noreferrer">2026 공식 설문 참여하기 ↗</a>
+<p class="tc-main-tag">새 방식 · 포인트 적립</p>
+<button type="button" id="beaguSelfSurveyStart">설문 시작</button>
+<details id="beaguSelfSurveyPointsDetails" class="tc-points-details"><summary>포인트·단계 안내 보기</summary>
+<p id="beaguSelfSurveyPointsNote" class="tc-note">1스테이지 13문항으로 Lv.1(+100pt), 2~4스테이지 누적 200pt로 Lv.2. 5스테이지 「현장의 목소리」 주관식은 0 / +30 / +70 / +120pt, 유효 초대는 1명당 +100pt를 상한 없이 누적합니다.</p>
+</details>
 <p id="schoolSurveyPrefillStatus" role="status" hidden></p>
 <button type="button" id="tc-share" hidden>동료 선생님께 조사 알리기 ↗</button>
 <button type="button" id="tc-auth" class="tc-subtle" hidden>참여코드 인증하기</button>
+<a id="surveyFormLink" href="/go/survey/" class="tc-secondary tc-google-fallback" target="_blank" rel="noopener noreferrer">기존 구글 폼 (포인트 미적립)</a>
 <p id="tc-duplicate" hidden>이미 참여하셨다면 다시 응답하지 않으셔도 됩니다. 개인 추천 인정에는 챌린지의 전용 조사 링크를 이용해 주세요.</p>
 <p id="tc-share-status" role="status" aria-live="polite"></p>
 <input id="tc-share-fallback" type="url" readonly hidden aria-label="복사할 일반 조사 안내 링크">
@@ -308,7 +317,7 @@ const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.
 <script defer src="js/beagu-research-stories-v1.js?v=research-stories-v1"></script>
 <script defer src="js/beagu-regional-stories-v2.js?v=regional-strengths-20261210-r4"></script>
 <script defer src="js/beagu-history-participation-v12802.js?v=regional-headlines-20261209"></script>
-<script type="module" src="js/beagu-self-survey-v1.js?v=20261224-stage5-r3"></script>
+<script type="module" src="js/beagu-self-survey-v1.js?v=20261224-stage5-r4"></script>
 <script id="tc-survey-script">
 (() => {
 'use strict';
@@ -323,7 +332,7 @@ function paint(){
  el('tc-dashboard').dataset.tier=level;
  el('tc-title').textContent=closed?'함께해 주셔서 감사합니다.':level==='2'?'한 명의 목소리가 우리의 목소리로.':level==='1'?'선생님의 목소리가 더해졌습니다.':'선생님의 학교는 어떤 학교인가요?';
  el('tc-intro').textContent=closed?'2026년 교직문화 조사 종료 예정일이 지났습니다.':level==='2'?'선생님께서 전해주신 목소리가 대한민국 초등학교의 오늘을 기록하고, 더 나은 내일을 열어갑니다.':level==='1'?'선생님의 소중한 경험을 기록해 주셔서 감사합니다. 더 많은 동료의 목소리를 기다립니다.':'선생님의 경험이 누군가에게는 새로운 학교를 선택하는 소중한 길잡이가 됩니다.';
- form.hidden=closed;form.classList.toggle('tc-secondary',confirmed);form.textContent=confirmed?'2026 공식 설문 바로가기 ↗':'2026 공식 설문 참여하기 ↗';
+ form.hidden=closed;form.classList.toggle('tc-secondary',confirmed);form.textContent=confirmed?'기존 구글 폼 바로가기 ↗':'기존 구글 폼 (포인트 미적립)';
  share.hidden=closed||!confirmed;share.textContent=level==='2'?'더 많은 동료에게 조사 알리기 ↗':'동료 선생님께 조사 알리기 ↗';
  if(confirmed)form.before(share);else share.before(form);
  auth.hidden=closed||level!=='0';duplicate.hidden=closed||!confirmed;
