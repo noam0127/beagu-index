@@ -11,12 +11,12 @@ assert.match(fold,/tail\.textContent=value/,'Preserve the entire survey interpre
 assert.match(fold,/details\.append\(summary,tail\)/);
 const html=read('challenge.html'),capture=read('js/challenge.js'),referral=read('js/challenge-referral-v1.js'),access=read('js/challenge-access-v1.js'),header=read('js/beagu-participation-auth-v2.js');
 assert.doesNotMatch(html,/id="level3Upgrade"|id="level3-account"|challenge-level3-v1\.js/);
-assert.ok(html.includes('id="challengeLoginCode"'));
+assert.ok(html.includes('id="challengeReferralPanel"'));
 assert.ok(referral.includes("const visualTier=premiumVisual?2:1;")); // Lv.3 display deferred; preserve Lv.2 tier
 assert.ok(!referral.includes("좋아요 누르기"));
 assert.ok(referral.includes("'확장 학교 상세자료 열람','최신 조사자료 열람','행정동 공동주택 평균 공시가격 열람'"));
 assert.ok(referral.includes('const loginCard=verifiedLoginLevel>=2&&(account3||!upgraded||!upgradedFromLv1);'));
-assert.ok(referral.includes('identityPanel.hidden=loginCard'));
+assert.ok(referral.includes('if(identityPanel)identityPanel.hidden=loginCard;'));
 assert.ok(access.includes('next.accountLevel,next.provisional===true'));
 assert.ok(header.includes('if(rebinding&&(level!==2||checked.provisional!==false))'));
 assert.ok(capture.includes('boundIdentity=data.lv2Access===true'));

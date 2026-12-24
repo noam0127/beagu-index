@@ -180,11 +180,11 @@
 <link rel="stylesheet" href="styles/beagu-clarity-v1.css?v=20261118-simplify1">
 <link rel="stylesheet" href="styles/beagu-auth-unified-v1.css?v=20261119-auth1">
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=11123-ui1">
-<script defer src="js/beagu-level-state-v1.js?v=member20261216login"></script>
+<script defer src="js/beagu-level-state-v1.js?v=20261224-v20159"></script>
 <link rel="stylesheet" href="styles/beagu-auth-journey-v1.css?v=20261120-compact-card1">
 <link rel="stylesheet" href="styles/challenge-access-v1.css?v=20261120-heading-gap12">
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
-<script defer src="js/beagu-participation-auth-v2.js?v=20261223-lv1-issue-r2"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=20261224-v20159"></script>
 <link rel="stylesheet" href="styles/challenge-premium-grid-v1.css?v=112051-member">
 <link rel="stylesheet" href="styles/beagu-clean-v1.css?v=130">
 <link rel="stylesheet" href="styles/challenge-milestone-v1.css?v=150">
@@ -195,8 +195,8 @@
 <link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=20261218-desktop-type1">
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=20261215-season-r1">
-<script defer src="js/beagu-communication-court-v11406.js?v=20261223-menu-unify-r1"></script>
-<script defer src="js/beagu-pocket-court-v2.js?v=20261223-menu-unify-r1"></script>
+<script defer src="js/beagu-communication-court-v11406.js?v=20261224-v20159"></script>
+<script defer src="js/beagu-pocket-court-v2.js?v=20261224-v20159"></script>
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261223-menu-unify-r1">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
 <link rel="stylesheet" href="styles/challenge-clean-court-v12303.css?v=12303">
@@ -282,21 +282,31 @@ body.beagu-page-challenge .beagu-home-notice{display:flex;align-items:center;fle
 @media(max-width:768px){html body.beagu-page-challenge #main-content #challengeProtected>details.desktop-mission{display:none!important}}
 </style>
 <link rel="stylesheet" href="styles/member-stage1-v1.css?v=20261222-guest-only">
+<style>
+.challenge-membercard-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #bfcee6;border-radius:18px;padding:14px 16px;margin:0 0 4px;box-sizing:border-box}
+.challenge-membercard-banner strong{display:block;font-size:16px;color:#163960;line-height:1.4}
+.challenge-membercard-banner p{margin:4px 0 0;font-size:13px;color:#4a5d75;line-height:1.55}
+.challenge-membercard-banner .action{flex:none;width:auto;min-width:min(240px,100%);text-decoration:none}
+</style>
 </head>
 <body class="beagu-ui-page beagu-page-challenge">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
-<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="school-qa.html">💬 볼리</a><a href="index.html">🧭 둘러보기</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html" aria-current="page">챌린지</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
+<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="school-qa.html">💬 볼리</a><a href="index.html">🧭 둘러보기</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html" aria-current="page">챌린지</a><a href="member-card.html">회원증</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
 <div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div>
 <main id="main-content">
   <h1 class="beagu-comfort-page-heading">2026 배구지수 챌린지</h1>
+  <section class="challenge-membercard-banner" aria-label="내 회원증 보러 가기">
+    <div><strong>회원증은 나의 페이지 › 회원증으로 이동했어요.</strong><p>회원번호(예전 개인참여코드) · 배구공 · 현재 레벨 · 적립 내역 · 초대 링크 · 훈장은 회원증에서 확인할 수 있어요.</p></div>
+    <a class="action" id="goMemberCard" href="member-card.html">🪪 내 회원증 보러 가기 →</a>
+  </section>
   <section id="challengePublicPreview" hidden aria-labelledby="challengePublicTitle">
     <div class="clean-welcome"><svg class="clean-welcome-icon" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><circle cx="24" cy="17" r="12" fill="none" stroke="#5076ab" stroke-width="3"/><path d="M17 27 13 43 24 37 35 43 31 27" fill="none" stroke="#5076ab" stroke-width="3" stroke-linejoin="round"/></svg><h2 id="challengePublicTitle">선생님의 참여를 기다립니다.</h2><p>조사에 참여하고 나만의 참여 인증서를 받아보세요.</p>
-    <div class="clean-public-actions"><a class="action" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 배구지수 조사 참여</a><button type="button" class="action secondary" id="challengePublicAuth">참여코드 인증</button></div></div>
-    <h3 class="clean-preview-heading">참여 인증서 미리보기</h3><div class="clean-locked-preview" aria-label="잠긴 참여 인증서 미리보기"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="22" width="26" height="20" rx="5" fill="none" stroke="#96a2b5" stroke-width="3"/><path d="M17 22v-7a7 7 0 0 1 14 0v7" fill="none" stroke="#96a2b5" stroke-width="3"/></svg><span>참여순번</span><strong class="clean-locked-ordinal">No. ———</strong><span>참여코드 인증 후 확인할 수 있습니다.</span></div>
+    <div class="clean-public-actions"><a class="action" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 배구지수 조사 참여</a><button type="button" class="action secondary" id="challengePublicAuth">회원번호 인증</button></div></div>
+    <h3 class="clean-preview-heading">참여 인증서 미리보기</h3><div class="clean-locked-preview" aria-label="잠긴 참여 인증서 미리보기"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="22" width="26" height="20" rx="5" fill="none" stroke="#96a2b5" stroke-width="3"/><path d="M17 22v-7a7 7 0 0 1 14 0v7" fill="none" stroke="#96a2b5" stroke-width="3"/></svg><span>참여순번</span><strong class="clean-locked-ordinal">No. ———</strong><span>회원번호 인증 후 확인할 수 있습니다.</span></div>
   </section>
   <section id="challengeAccessPanel" class="challenge-access-panel beagu-auth-card beagu-levelup-card" aria-labelledby="challengeAccessTitle">
     <div class="beagu-auth-heading">
-      <h2 id="challengeAccessTitle">참여코드 입력</h2>
+      <h2 id="challengeAccessTitle">회원번호 입력</h2>
       <div class="beagu-auth-actions">
         <span id="challengeAccessBadge" class="beagu-auth-badge" role="status" aria-live="polite">확인 중</span>
         <button id="challengeLogout" class="beagu-auth-logout" type="button" hidden>로그아웃</button>
@@ -304,33 +314,17 @@ body.beagu-page-challenge .beagu-home-notice{display:flex;align-items:center;fle
     </div>
     <form id="challengeAccessForm" class="beagu-auth-form" autocomplete="off" hidden>
       <div class="beagu-auth-field">
-        <label class="beagu-auth-label" for="challengeAccessCode">참여코드</label>
+        <label class="beagu-auth-label" for="challengeAccessCode">회원번호</label>
         <div class="beagu-auth-input-wrap">
-          <input id="challengeAccessCode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="8" maxlength="120" placeholder="발급받은 참여코드를 입력하세요" required>
-          <button id="challengeAccessToggle" class="beagu-auth-toggle" type="button" aria-label="참여코드 표시" aria-pressed="false">표시</button>
+          <input id="challengeAccessCode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="8" maxlength="120" placeholder="발급받은 회원번호를 입력하세요" required>
+          <button id="challengeAccessToggle" class="beagu-auth-toggle" type="button" aria-label="회원번호 표시" aria-pressed="false">표시</button>
         </div>
       </div>
-      <button id="challengeAccessSubmit" type="submit" class="challenge-access-submit beagu-auth-submit">참여코드 확인</button>
+      <button id="challengeAccessSubmit" type="submit" class="challenge-access-submit beagu-auth-submit">회원번호 확인</button>
     </form>
     <p id="challengeAccessFeedback" class="challenge-access-feedback beagu-auth-message" role="status" aria-live="polite">인증 상태 확인 중…</p>
-    <p class="challenge-access-help beagu-auth-help"><a class="together-survey" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 배구지수 조사 참여하기</a><span>기존 참여코드로도 인증할 수 있습니다.</span></p>
+    <p class="challenge-access-help beagu-auth-help"><a class="together-survey" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 배구지수 조사 참여하기</a><span>기존 참여코드(회원번호)로도 인증할 수 있습니다.</span></p>
   </section>
-  <div id="memberStatusPanel" class="challenge-account-details" data-html2canvas-ignore="true" hidden>
-    <section id="memberEnrollment" aria-labelledby="memberEnrollmentTitle" hidden>
-      <h2 id="memberEnrollmentTitle">회원 만들기</h2>
-      <p id="memberGuestNotice">아직 비회원입니다. 참여코드를 만들면 Lv.0 회원증을 받을 수 있습니다. 열람 권한은 비회원과 같습니다.</p>
-      <button id="createMemberCode" class="action" type="button" disabled>참여코드 생성</button>
-      <div id="memberBotCheck"></div>
-    </section>
-    <p id="memberCurrentLevel" role="status" hidden></p>
-    <section id="lv0MemberCard" class="challenge-identity challenge-code-card" hidden data-referral-secret aria-label="나의 Lv.0 회원증">
-      <div class="challenge-identity-head"><h2>배구지수 회원증</h2><span class="challenge-identity-tag">Lv.0 회원</span></div>
-      <p>개인 참여코드</p><strong id="lv0MemberCode" class="challenge-identity-value"></strong>
-      <div class="member-stage1-actions"><button id="copyLv0MemberCode" class="action" type="button">참여코드 복사하기</button><button id="saveLv0MemberCard" class="action" type="button">회원증 저장하기</button></div>
-      <p>참여코드와 회원증은 본인만 보관하고 공개 인증샷에 포함하지 마세요.</p>
-    </section>
-    <p id="memberEnrollmentFeedback" role="status" aria-live="polite">회원 상태를 확인하고 있습니다.</p>
-  </div>
   <div id="challengeProtected" hidden>
   
 
@@ -405,49 +399,6 @@ body.beagu-page-challenge .beagu-home-notice{display:flex;align-items:center;fle
     <p>Lv.0 없음 · Lv.1 3회 · Lv.2 15회 · Lv.3 30회</p>
     <strong>3.0 업데이트 이후 활성화됩니다.</strong>
   </details>
-  <section id="togetherIdentityDetails" class="challenge-account-details" data-html2canvas-ignore="true" data-referral-secret aria-labelledby="beaguMemberCardTitle">
-    <header class="beagu-member-card-heading"><h2 id="beaguMemberCardTitle">회원증</h2><span id="togetherCurrentAuth" class="together-auth-level" role="status">확인 중</span></header>
-    
-  <section id="challengeLoginCodePanel" class="challenge-identity challenge-code-card is-lv2" hidden data-html2canvas-ignore="true" data-referral-secret aria-labelledby="challengeLoginCodeTitle">
-    <div class="challenge-premium-emblem" aria-hidden="true"><span class="challenge-premium-crown">♛</span><strong>Lv.2</strong></div>
-    <div class="challenge-vip-crown"><div class="challenge-vip-emblem" aria-hidden="true">🏅</div><div class="challenge-vip-wordmark"><span class="challenge-vip-eyebrow">BAEGU INDEX · VERIFIED MEMBER</span><strong>VIP LEVEL 2</strong></div><span class="challenge-vip-star" aria-hidden="true">✦</span></div>
-    <div class="challenge-identity-head"><h2 id="challengeLoginCodeTitle">나의 Lv.2 참여코드</h2><span class="challenge-identity-tag">✓ Lv.2 인증 완료</span></div>
-    <div class="challenge-identity-row"><strong class="challenge-identity-value" id="challengeLoginCode" aria-live="polite"></strong>
-      <button type="button" class="challenge-identity-copy" id="copyChallengeLoginCode" disabled>참여코드 복사하기</button>
-    </div>
-    <p id="challengeLoginCodeUnavailable" class="challenge-identity-feedback" hidden>본인의 개인 참여코드로 인증하면 확인할 수 있습니다. 공통비밀번호는 개인 참여코드로 표시하지 않습니다.</p>
-  </section>
-  <section class="challenge-identity challenge-code-card" id="challengeIdentityPanel" data-referral-state="pending" data-html2canvas-ignore="true" aria-labelledby="challengeIdentityTitle">
-    <div class="challenge-premium-emblem" aria-hidden="true"><span class="challenge-premium-crown">♛</span><strong>Lv.2</strong></div>
-    <div class="challenge-vip-crown" id="challengeVipMedal" hidden aria-label="Lv.2 인증 완료 VIP 회원">
-      <div class="challenge-vip-emblem" aria-hidden="true">🏅</div>
-      <div class="challenge-vip-wordmark">
-        <span class="challenge-vip-eyebrow">BAEGU INDEX · VERIFIED MEMBER</span>
-        <strong>VIP LEVEL 2</strong>
-      </div>
-      <span class="challenge-vip-star" aria-hidden="true">✦</span>
-    </div>
-    <div class="challenge-identity-head">
-      <h2 id="challengeIdentityTitle">Lv.2 참여코드(비활성)</h2>
-      <span class="challenge-identity-tag" id="challengeIdentityTag">승급 대기</span>
-    </div>
-    <div class="challenge-identity-row">
-      <strong class="challenge-identity-value" id="identityCode" aria-live="polite">고유번호 확인 중</strong>
-      <button class="challenge-identity-copy" id="copyIdentityCode" type="button" disabled hidden>참여코드 복사하기</button>
-    </div>
-    <p class="challenge-identity-feedback" id="challengeIdentityReward" role="status" aria-live="polite" hidden></p>
-  </section>
-
-    <div id="memberHonors" class="member-honors" aria-label="나의 훈장" hidden></div>
-    <button type="button" class="action" id="saveMemberCard" disabled>회원증 저장하기</button>
-    <p class="challenge-identity-feedback" id="identityCopyFeedback" role="status" aria-live="polite"></p>
-    <div class="member-transition">
-      <strong>2027년, 배구지수가 새롭게 시작됩니다.</strong>
-      <p>2027년부터 배구지수는 초대 기반 폐쇄형 사이트로 전환될 예정입니다. 기존 회원의 이용 자격을 이어갈 수 있도록 회원증 또는 참여코드를 저장해 주세요.</p>
-      <p><strong>참여코드는 다른 사람에게 공개하지 마세요.</strong></p>
-      <p id="memberCodeNotice">회원증 및 참여코드 발급·전환 절차는 추후 안내됩니다.</p>
-    </div>
-  </section>
   <details class="court-box desktop-mission">
     <summary>인증수준</summary>
     <ol id="courtLevels">
@@ -483,10 +434,10 @@ body.beagu-page-challenge .beagu-home-notice{display:flex;align-items:center;fle
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="js/challenge-clean-court-v12303.js?v=12603-r7"></script>
 <script src="js/beagu-challenge-shot-v1.js?v=20261210-dev0663"></script>
-<script src="js/challenge.js?v=20261215-member-stage1"></script>
-<script src="js/beagu-member-stage1-v1.js?v=20261223-lv1-issue-r1"></script>
-<script src="js/challenge-referral-v1.js?v=20261215-season-r1"></script>
-<script src="js/challenge-access-v1.js?v=member20261216login"></script>
+<script src="js/challenge.js?v=20261224-v20159"></script>
+<script src="js/beagu-levelup-celebration-v1.js?v=20261224-v20159"></script>
+<script src="js/challenge-referral-v1.js?v=20261224-v20159"></script>
+<script src="js/challenge-access-v1.js?v=20261224-v20159"></script>
 </body>
 </html>
 

@@ -123,7 +123,7 @@ $('loginForm').addEventListener('submit',async e=>{
   if(data.level<2){$('loginMessage').textContent='Lv.2 인증코드가 아닙니다.';return;}
   token=data.token;localStorage.setItem(sessKey,token);
   $('levelCode').value='';showSearch();$('searchInput').focus();
- }catch(e){$('loginMessage').textContent='참여코드를 확인해주세요.';}
+ }catch(e){$('loginMessage').textContent='회원번호를 확인해주세요.';}
  finally{$('loginButton').disabled=false;}
 });
 $('logoutButton').addEventListener('click',()=>logout());
@@ -383,6 +383,6 @@ async function search(reset,explicitEnter=false){
  try{
   const s=await api('beagu-level-api','verify');
   if(s.level>=2)showSearch();else logout('Lv.2 권한이 필요합니다.',false);
- }catch(e){logout(e.unauthorized?'참여코드 인증을 다시 진행해주세요.':'서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',e.unauthorized===true);}
+ }catch(e){logout(e.unauthorized?'회원번호 인증을 다시 진행해주세요.':'서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',e.unauthorized===true);}
 })();
 })();

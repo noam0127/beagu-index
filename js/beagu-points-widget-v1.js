@@ -37,7 +37,10 @@
     INVITE_VALID: '유효 초대 보상',
     LEGACY_LV1_GRANT: '기존 Lv.1 회원 소급',
     LEGACY_LV2_UPGRADE: '기존 Lv.1 → Lv.2 일괄 승급',
-    ADMIN_ADJUST: '관리자 포인트 조정',
+    ADMIN_ADJUST: '관리자 배구공 조정',
+    COUPON_LV1: '적립코드 등록 (Lv.1 배구공)',
+    GAME_BALL: '배구공 찾기 게임 적립',
+    STORE_SPEND: '스토어 배구공 사용',
     survey_stage_1: '1스테이지 설문 완료',
     survey_stage_2: '2스테이지 설문 완료',
     survey_stage_3: '3스테이지 설문 완료',
@@ -63,7 +66,7 @@
       `<li class="beagu-points-tier" data-tier="${t.key}">` +
       `<span class="beagu-points-tier-label">${t.label}</span>` +
       `<span class="beagu-points-tier-desc">${t.desc}</span>` +
-      `<strong class="beagu-points-tier-points">${t.points === 0 ? '0pt' : `+${t.points}pt`}</strong>` +
+      `<strong class="beagu-points-tier-points">${t.points === 0 ? '0개' : `+${t.points}개`}</strong>` +
       `</li>`,
     ).join('');
   }
@@ -71,11 +74,11 @@
   function setProgress(points, maxPoints = 200) {
     const safePts = Math.max(0, Number(points) || 0);
     const pct = Math.min(100, Math.round((safePts / maxPoints) * 100));
-    if (totalEl) totalEl.innerHTML = `${safePts.toLocaleString('ko-KR')}<small>pt</small>`;
+    if (totalEl) totalEl.innerHTML = `🏐 ${safePts.toLocaleString('ko-KR')}<small>개</small>`;
     if (fillEl) fillEl.style.width = `${pct}%`;
     if (barEl) {
       barEl.setAttribute('aria-valuenow', String(safePts));
-      barEl.setAttribute('aria-valuetext', `${safePts}포인트 (Lv.2 기준 200포인트 중 ${pct}%)`);
+      barEl.setAttribute('aria-valuetext', `배구공 ${safePts}개 (Lv.2 기준 200개 중 ${pct}%)`);
     }
   }
 
@@ -92,14 +95,14 @@
       li.className = 'beagu-points-ledger-item';
       const label = document.createElement('span');
       const reasonKey = item.reason || item.reason_code || '';
-      const reason = REASON_LABELS[reasonKey] || reasonKey || '포인트 적립';
+      const reason = REASON_LABELS[reasonKey] || reasonKey || '배구공 적립';
       label.textContent = item.created_at
         ? `${reason} · ${String(item.created_at).slice(0, 10)}`
         : reason;
       const delta = document.createElement('span');
       delta.className = 'beagu-points-ledger-delta';
       const pts = Number(item.points ?? item.delta ?? 0);
-      delta.textContent = `${pts >= 0 ? '+' : ''}${pts}pt`;
+      delta.textContent = `${pts >= 0 ? '+' : ''}${pts}개`;
       li.appendChild(label);
       li.appendChild(delta);
       ledgerList.appendChild(li);
@@ -116,11 +119,11 @@
     if (loginBtn) loginBtn.hidden = Boolean(getToken());
     if (hintEl) {
       if (level === 2) {
-        hintEl.textContent = 'Lv.2 권한이 활성화되어 있어요. 200pt 이상 또는 챌린지 달성으로 확장 자료를 모두 열람할 수 있어요. 5스테이지 주관식 「현장의 목소리」에 참여하면 최대 +120pt를 더 받을 수 있어요.';
+        hintEl.textContent = 'Lv.2 권한이 활성화되어 있어요. 배구공 200개 이상으로 확장 자료를 모두 열람할 수 있어요. 5스테이지 주관식 「현장의 목소리」에 참여하면 최대 +120개를 더 받을 수 있어요.';
       } else if (level === 1) {
-        hintEl.textContent = 'Lv.1(100pt 기준) 상태예요. 2·3·4스테이지(총 +100pt)를 채우거나 유효 초대 1명으로 Lv.2에 도달할 수 있어요. 유효 초대는 횟수 제한 없이 1명당 +100pt씩 누적됩니다. 5스테이지 주관식은 입력량·구체성에 따라 최대 +120pt!';
+        hintEl.textContent = 'Lv.1(배구공 100개 기준) 상태예요. 2·3·4스테이지(총 +100개)를 채우거나 유효 초대 1명으로 Lv.2에 도달할 수 있어요. 유효 초대는 횟수 제한 없이 1명당 +100개씩 누적됩니다. 5스테이지 주관식은 입력량·구체성에 따라 최대 +120개!';
       } else {
-        hintEl.textContent = '1스테이지 설문(13문항)만 마쳐도 +100pt로 바로 Lv.1이 열려요. 200pt가 모이거나 1명을 초대하면 Lv.2로 올라갑니다. 5스테이지 주관식 「현장의 목소리」는 최대 +120pt!';
+        hintEl.textContent = '1스테이지 설문(13문항)만 마쳐도 배구공 +100개로 바로 Lv.1이 열려요. 200개가 모이거나 1명을 초대하면 Lv.2로 올라갑니다. 적립코드를 등록해도 최대 100개(Lv.1)까지 받을 수 있어요. 5스테이지 주관식 「현장의 목소리」는 최대 +120개!';
       }
     }
   }
@@ -157,16 +160,20 @@
       const effLevel = Number(data.effective_level ?? data.level ?? level ?? 0);
       if (hintEl) {
         if (effLevel >= 2) {
-          hintEl.textContent = `현재 Lv.${effLevel}(${totalPoints}pt)이에요. 공개 가능한 모든 확장 자료와 볼리 AI 상담을 이용할 수 있어요. 5스테이지 주관식 「현장의 목소리」로 최대 +120pt를 더 받을 수 있고, 유효 초대는 횟수 제한 없이 1명당 +100pt씩 누적됩니다.`;
+          hintEl.textContent = `현재 Lv.${effLevel}(배구공 ${totalPoints}개)이에요. 공개 가능한 모든 확장 자료와 볼리 AI 상담을 이용할 수 있어요. 5스테이지 주관식 「현장의 목소리」로 최대 +120개를 더 받을 수 있고, 유효 초대는 횟수 제한 없이 1명당 +100개씩 누적됩니다.`;
         } else if (effLevel === 1) {
           const remain = Math.max(0, 200 - totalPoints);
-          hintEl.textContent = `현재 Lv.1(${totalPoints}pt)이에요. Lv.2까지 ${remain}pt 남았어요(2~4스테이지 추가 참여 또는 유효 초대 1명). 유효 초대는 횟수 제한 없이 +100pt씩 누적되고, 5스테이지 주관식은 최대 +120pt!`;
+          hintEl.textContent = `현재 Lv.1(배구공 ${totalPoints}개)이에요. Lv.2까지 ${remain}개 남았어요(2~4스테이지 추가 참여 또는 유효 초대 1명). 유효 초대는 횟수 제한 없이 +100개씩 누적되고, 5스테이지 주관식은 최대 +120개!`;
         } else {
           const remain = Math.max(0, 100 - totalPoints);
-          hintEl.textContent = `현재 Lv.0(${totalPoints}pt)이에요. 1스테이지 완료 시 ${remain}pt를 채워 Lv.1이 바로 열립니다. 5스테이지 주관식은 최대 +120pt!`;
+          hintEl.textContent = `현재 Lv.0(배구공 ${totalPoints}개)이에요. 1스테이지 완료 시 ${remain}개를 채워 Lv.1이 바로 열립니다. 적립코드로도 최대 100개까지 채울 수 있어요. 5스테이지 주관식은 최대 +120개!`;
         }
       }
       currentLevel = effLevel;
+      if (typeof data.personal_code === 'string' && data.personal_code && hintEl) {
+        const head = `내 회원번호 ${data.personal_code} · `;
+        if (!hintEl.textContent.startsWith('내 회원번호 ')) hintEl.textContent = head + hintEl.textContent;
+      }
       currentReferralCode = typeof data.referral_code === 'string' ? data.referral_code : '';
       if (copyBtn) {
         copyBtn.hidden = currentLevel < 1;

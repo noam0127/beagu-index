@@ -2,15 +2,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('nod
 const read=p=>fs.readFileSync(p,'utf8');
 const personalSchoolFeed=require('./helpers/release-contract.cjs').hasFeature('personalSchoolFeed',JSON.parse(read('release-info.json')).version);
 const polished=require('./helpers/release-contract.cjs').hasFeature('minimalHomeAndPrivateEditorialUi',JSON.parse(read('release-info.json')).version);
-const expected=['홈','검색','비교','플레이','챌린지'];
+const expected=['홈','검색','비교','플레이','챌린지','회원증'];
 const aliases={'홈코트':'홈','학교검색':'검색','학교비교':'비교','플레이코트':'플레이'};
-const urls=['home.html','search.html','statistics.html','games.html','challenge.html'];
+const urls=['home.html','search.html','statistics.html','games.html','challenge.html','member-card.html'];
 for(const p of ['home.html','search.html','search-lv1.html','statistics.html','challenge.html','games.html','arcade-history.html','levels.html','school-report.html','survey.html','release-policy.html','teacher-volleyball.html','teacher-run.html']){
  const c=read(p),nav=c.match(/<nav\b[^>]*class="[^"]*beagu-unified-nav[^"]*"[^>]*>[\s\S]*?<\/nav>/)[0];
  if(nav.includes('id="beagu-primary-nav"')){
   const links=[...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
-  assert.deepEqual(links.map(m=>m[1]),['school-qa.html','index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community',...(polished&&p==='home.html'?['survey.html','methodology.html','release-policy.html','guide.html']:[])],p);
-  assert.deepEqual(links.map(m=>m[2]),['💬 볼리','🧭 둘러보기','지역검색','학교비교','교직문화 리포트','Q&amp;A','챌린지','플레이','안내','AI 활용','커뮤니티',...(polished&&p==='home.html'?['조사 참여','자료 해석','공개 정책','가이드']:[])],p);
+  assert.deepEqual(links.map(m=>m[1]),['school-qa.html','index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','member-card.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community',...(polished&&p==='home.html'?['survey.html','methodology.html','release-policy.html','guide.html']:[])],p);
+  assert.deepEqual(links.map(m=>m[2]),['💬 볼리','🧭 둘러보기','지역검색','학교비교','교직문화 리포트','Q&amp;A','챌린지','회원증','플레이','안내','AI 활용','커뮤니티',...(polished&&p==='home.html'?['조사 참여','자료 해석','공개 정책','가이드']:[])],p);
  }else{
   const a=[...nav.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];const added=c.includes('beagu-communication-court-v11406.js');assert.deepEqual(a.map(m=>m[1]),added?[...urls,'culture-reports.html','faq.html']:urls,p);assert.deepEqual(a.map(m=>aliases[m[2]]||m[2]),added?[...expected,'교직문화 리포트','Q&amp;A']:expected,p);
  }

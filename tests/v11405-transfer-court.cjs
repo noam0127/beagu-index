@@ -33,7 +33,7 @@ assert.equal(JSON.parse(read('release-candidate.json')).version,version);
 for(const path of ['teacher-run.html','teacher-volleyball.html','teacher-run-4-preview.html']){const base=retired?'c333611c21f65b619787cbb6d7dee3e9f5f1467b':'a3e0fb7ef6f62b3cbf0c6d437bb1d06afdc28224';const old=execFileSync('git',['show',base+':'+path],{encoding:'utf8',maxBuffer:4*1024*1024});const stripRetired=h=>h.replace(/^.*<(?:link|script)\b[^>\n]*(?:styles\/(?:postit|class-diary)-|js\/(?:postit|class-diary)-)[^\n]*\n/gm,'');let source=releaseContract.stripTrophyHud(read(path),path,version);
 if(source.includes('beagu-pocket-court-v2')){
  // v2.01.53: every non-Bolly screen shares the Bolly mobile drawer; reverse only its two reviewed asset tags.
- const pocketScript='<script defer src="js/beagu-pocket-court-v2.js?v=20261223-menu-unify-r1"></script>',pocketStyle='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">';
+ const pocketScript='<script defer src="js/beagu-pocket-court-v2.js?v=20261224-v20159"></script>',pocketStyle='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">';
  assert.equal(source.split(pocketScript).length,2,path+' one reviewed pocket drawer script');
  assert.equal(source.split(pocketStyle).length,2,path+' one reviewed pocket drawer stylesheet');
  source=source.replace(pocketStyle+'\n'+pocketScript+'\n','');

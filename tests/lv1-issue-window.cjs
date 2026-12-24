@@ -14,11 +14,11 @@ test('발급 창: Lv.2 승급 연출 재사용, 코드 표시·복사·설명·�
   assert.match(auth,/radial-gradient\(ellipse at center,#695126 0%,#20375b 47%,#142747 80%\)/);
   assert.match(auth,/LEVEL UP!/);
   assert.match(auth,/Lv\.0에서 Lv\.1로 승급했어요/);
-  assert.match(auth,/Lv\.1 개인참여코드가 발급됐어요/);
+  assert.match(auth,/Lv\.1 회원번호가 발급됐어요/);
   assert.match(auth,/코드 복사/);
   assert.match(auth,/navigator\.clipboard\.writeText\(issuedCode\)/);
-  assert.match(auth,/앞으로는 이 개인참여코드로 로그인해 주세요/);
-  assert.match(auth,/개인코드로 시작하기/);
+  assert.match(auth,/앞으로는 이 회원번호로 로그인해 주세요/);
+  assert.match(auth,/회원번호로 시작하기/);
   // The displayed code only ever comes from the server response.
   assert.match(auth,/action:'issue_lv1'/);
   assert.match(auth,/data\?\.available===true&&data\.level===1/);
@@ -31,9 +31,9 @@ test('볼리 코드카드: 별도 입력란 없이 기존 인증란을 연다',(
   for(const page of ['index.html','school-qa.html']){
     const html=read(page);
     assert.doesNotMatch(html,/code-card-input|codeCardInput|personalOnly/,page);
-    assert.match(html,/id="code-card-submit">참여코드 입력하기/,page);
+    assert.match(html,/id="code-card-submit">회원번호 입력하기/,page);
     assert.match(html,/dispatchEvent\(new CustomEvent\("beagu:participation-open"\)\)/,page);
-    assert.match(html,/공통참여코드를 입력하면 Lv\.1 개인참여코드를 발급/,page);
+    assert.match(html,/회원번호를 입력하거나 적립코드를 등록하면 배구공 100개로 Lv\.1이 열려요/,page);
     // Bolly header: no back button, lock first at left, Bolly centered by grid.
     assert.doesNotMatch(html,/홈으로 돌아가기/,page);
     assert.match(html,/grid-template-columns: 1fr auto 1fr/,page);

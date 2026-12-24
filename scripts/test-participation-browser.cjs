@@ -83,7 +83,7 @@ async function view(page,path){
 async function open(page){
  await page.locator('#beaguLevelState').click({timeout:8000});
  await page.locator('#beaguParticipationOverlay').waitFor({state:'visible'});
- assert.match(await page.locator('#beaguParticipationTitle').innerText(),/^참여코드(?: 입력| 인증 정보)?$/);
+ assert.match(await page.locator('#beaguParticipationTitle').innerText(),/^회원번호(?: 입력| 인증 정보)?$/);
  const fit=await page.locator('.beagu-participation-dialog').boundingBox();
  const size=page.viewportSize();
  assert(fit&&fit.x>=-1&&fit.x+fit.width<=size.width+1,'Modal must fit mobile width');
@@ -92,7 +92,7 @@ async function open(page){
 async function headerState(page,level){
  assert.equal(await page.locator('.beagu-header-code').count(),0,'No duplicate header code form');
  // Observe both properties in the same DOM snapshot, not across an async recheck.
- await page.waitForFunction(n=>{const badge=document.getElementById('beaguLevelState');return badge?.dataset.level===String(n)&&badge.innerText===(n===0?'비회원':'Lv.'+n)||badge.innerText==='Lv.'+n+' 공통코드'||badge.innerText==='Lv.'+n+' 개인코드';},level);
+ await page.waitForFunction(n=>{const badge=document.getElementById('beaguLevelState');return badge?.dataset.level===String(n)&&badge.innerText===(n===0?'비회원':'Lv.'+n)||badge.innerText==='Lv.'+n+' 적립코드'||badge.innerText==='Lv.'+n+' 회원번호';},level);
  const badge=await page.locator('#beaguLevelState').boundingBox(),size=page.viewportSize();
  assert(badge&&badge.x>=0&&badge.x+badge.width<=size.width+1,'Level badge fits viewport');
 }
@@ -268,7 +268,7 @@ async function referralRecovery(page){
    if(minimal){await view(page,'home.html');await headerState(page,0);}else{const rankNotice=page.locator('#beagu2026Ranking .beagu-survey-fold');await rankNotice.waitFor({state:'attached'});assert.equal(await rankNotice.getAttribute('open'),null);}
    await ensureOpen(page);await page.locator('#beaguParticipationCode').fill('INVALIDCODE12');
    await page.locator('#beaguParticipationSubmit').click();
-   await page.waitForFunction(()=>document.querySelector('#beaguParticipationMessage')?.textContent.includes('참여코드를 확인해'));
+   await page.waitForFunction(()=>document.querySelector('#beaguParticipationMessage')?.textContent.includes('회원번호를 확인해'));
    await headerState(page,0);
    await login(page,LV1,1);
    for(const route of ['search-lv1.html','statistics.html','games.html','challenge.html']){
@@ -293,10 +293,9 @@ async function referralRecovery(page){
    assert.equal(await page.locator('#beaguParticipationForm').isHidden(),true);
    await page.screenshot({path:'artifacts/participation-auth/'+cfg.name+'-lv2.png',fullPage:false});
    await page.keyboard.press('Escape');
-   assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);
-   // The private card uses the server-proven canonical code, never cached login input.
-   // Deliberately different synthetic input and response detect a cache fallback.
-   assert.equal(await page.locator('#challengeLoginCode').innerText(),'K7M9Q2X4T8');
+   // v2.01.59: 회원증(회원번호 카드)은 member-card.html로 분리 — 챌린지에는 회원증 배너만 남는다.
+   assert.equal(await page.locator('#goMemberCard').isVisible(),true,'member card banner links to member-card.html');
+   assert.equal(await page.locator('#goMemberCard').getAttribute('href'),'member-card.html');
    await page.getByText('레벨별 혜택',{exact:true}).click();
    assert.doesNotMatch(await page.locator('#togetherBenefitsList').innerText(),/좋아요 누르기/);
    assert.equal(await page.locator('#level3-account').count(),0);
@@ -307,7 +306,7 @@ async function referralRecovery(page){
    assert.deepEqual(await page.locator('#togetherBenefitsList li').allTextContents(),['확장 학교 상세자료 열람','최신 조사자료 열람','행정동 공동주택 평균 공시가격 열람']);
    assert.equal(await page.locator('#challengeIdentityPanel').isHidden(),true);
    assert(!((await page.locator('#certificate').innerText()).includes(LV2)));
-   assert.equal(await page.locator('#challengeLoginCodePanel').getAttribute('data-html2canvas-ignore'),'true');
+   assert.equal(await page.locator('#challengeReferralPanel').getAttribute('data-html2canvas-ignore'),'true');
    assert.equal(tracker.accountLevel,0);
    await page.waitForFunction(()=>document.querySelector('#certificateColleagueTitle')?.textContent==='첫 인연');
    assert.equal(await page.locator('#certificateColleagueCount').innerText(),'1명');
@@ -337,8 +336,7 @@ async function referralRecovery(page){
    assert.equal(await page.locator('#certificateColleagues').isHidden(),true);
    assert.equal(await page.locator('#certificateThanks').isHidden(),true);
    assert.equal(await page.locator('#certificateColleagueIconPath').getAttribute('d'),'');
-   assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);
-   await page.waitForFunction(code=>document.querySelector('#challengeLoginCode')?.textContent===code,'K7M9Q2X4T8');
+   assert.equal(await page.locator('#goMemberCard').isVisible(),true,'member card banner remains after referral revoke');
    await open(page);
    await page.locator('#beaguParticipationLogout').click();
    await headerState(page,0);await hiddenCards(page);

@@ -25,7 +25,7 @@ const Q51_SPEC = Object.freeze({
   kind: "textarea",
   question: "학교 교직문화에 관해 자유롭게 남기고 싶은 이야기가 있으신가요?",
   description:
-    "5스테이지 「현장의 목소리」 주관식 문항입니다. 이 항목은 비공개로 보관되며 외부에 그대로 노출되지 않습니다. 공백 제외 30자 이상이면 +30pt, 100자 이상 구체적 맥락이면 +70pt, 250자 이상 사례·원인·조언이 담기면 최대 +120pt가 지급됩니다. 건너뛰고 0pt로 제출할 수도 있습니다.",
+    "5스테이지 「현장의 목소리」 주관식 문항입니다. 이 항목은 비공개로 보관되며 외부에 그대로 노출되지 않습니다. 공백 제외 30자 이상이면 배구공 +30개, 100자 이상 구체적 맥락이면 +70개, 250자 이상 사례·원인·조언이 담기면 최대 +120개가 지급됩니다. 건너뛰고 0개로 제출할 수도 있습니다.",
   optional: true,
   private: true,
   maxLength: 2000,
@@ -113,7 +113,7 @@ function timingForSave(qKey) {
 }
 
 // ---------------------------------------------------------------------
-// 5스테이지 주관식 차등 포인트 (서버 core.mjs / points-system-v1.mjs와 동일 규칙)
+// 5스테이지 주관식 차등 배구공 (서버 core.mjs / points-system-v1.mjs와 동일 규칙)
 // ---------------------------------------------------------------------
 export const SUBJECTIVE_MAX_CHARS = 2000;
 export const SUBJECTIVE_MIN_CHARS = 20;
@@ -319,19 +319,19 @@ export function buildSubjectiveFeedback(raw, prompt = Q51_SPEC.question) {
   let warn = "";
   if (score.tierKey === "invalid") {
     if (score.chars === 0) {
-      hint = "겪은 학교 이야기를 적어 주시면 글자 수와 구체성에 따라 최대 +120pt를 드려요. 건너뛰고 0pt로 제출할 수도 있어요.";
+      hint = "겪은 학교 이야기를 적어 주시면 글자 수와 구체성에 따라 최대 배구공 +120개를 드려요. 건너뛰고 0개로 제출할 수도 있어요.";
     } else if (score.reason === "TOO_SHORT") {
-      hint = `${Math.max(0, SUBJECTIVE_MIN_CHARS - score.chars)}자 더 적으면 평가를 시작해요. 30자 이상 의미 있는 문장이면 +30pt!`;
+      hint = `${Math.max(0, SUBJECTIVE_MIN_CHARS - score.chars)}자 더 적으면 평가를 시작해요. 30자 이상 의미 있는 문장이면 배구공 +30개!`;
     } else {
-      warn = `성의 없는 응답으로 보여 아직 0pt예요 (${score.reasonLabel}).`;
-      hint = "같은 글자·단어 반복이나 의미 없는 나열 대신 겪은 일을 문장으로 적어 주세요. 30자 이상 의미 있는 문장이면 +30pt!";
+      warn = `성의 없는 응답으로 보여 아직 0개예요 (${score.reasonLabel}).`;
+      hint = "같은 글자·단어 반복이나 의미 없는 나열 대신 겪은 일을 문장으로 적어 주세요. 30자 이상 의미 있는 문장이면 배구공 +30개!";
     }
   } else if (score.tierKey === "basic") {
     const parts = [];
     const need = score.next?.charsNeeded ?? 0;
     if (need > 0) parts.push(`${need}자 더 적고`);
     if (score.next?.needsContext || parts.length === 0) parts.push("학교 분위기·업무·관리자·동료 등 구체적 맥락을 담으면");
-    hint = `${parts.join(" ")} +70pt! 조금만 더 구체적으로 적어 주시면 +70pt / +120pt!`;
+    hint = `${parts.join(" ")} 배구공 +70개! 조금만 더 구체적으로 적어 주시면 +70개 / +120개!`;
   } else if (score.tierKey === "faithful") {
     const parts = [];
     const need = score.next?.charsNeeded ?? 0;
@@ -341,9 +341,9 @@ export function buildSubjectiveFeedback(raw, prompt = Q51_SPEC.question) {
     if (score.next?.needsMarkers) extras.push("구체 사례·원인·장단점·신규·전입 교사를 위한 조언");
     if (extras.length > 0) parts.push(`${extras.join("과 ")}을 담으면`);
     if (parts.length === 0) parts.push("구체적 맥락을 담으면");
-    hint = `${parts.join(" ")} +120pt! 조금만 더 구체적으로 적어 주시면 +120pt!`;
+    hint = `${parts.join(" ")} 배구공 +120개! 조금만 더 구체적으로 적어 주시면 +120개!`;
   } else {
-    hint = "최고 등급이에요. 구체적인 현장의 목소리 감사합니다! (+120pt)";
+    hint = "최고 등급이에요. 구체적인 현장의 목소리 감사합니다! (배구공 +120개)";
   }
   const progressPct = Math.min(100, Math.round((score.chars / 250) * 100));
   return { ...score, hint, warn, progressPct };
@@ -483,7 +483,7 @@ async function callSurveyApi(action, payload) {
 function paintSubjectiveFeedback(box, value, prompt) {
   if (!box) return null;
   const f = buildSubjectiveFeedback(value, prompt);
-  const pillText = f.tierKey === "invalid" ? "예상 0pt" : `예상 +${f.points}pt`;
+  const pillText = f.tierKey === "invalid" ? "예상 0개" : `예상 +${f.points}개`;
   box.innerHTML = `
     <div class="bss-subjective-meter">
       <span class="bss-char-count"><strong>${f.chars}</strong>자 <span>(공백 제외 · 최대 2,000자)</span></span>
@@ -522,7 +522,7 @@ function mountSelfSurvey() {
   if (state.sessionId || Object.keys(state.answers || {}).length > 0 || state.school) {
     const pts = computeEarnedPoints(state.completedStages, state.awardedPoints);
     startBtn.textContent = pts > 0
-      ? `이어서 설문하기 (현재 ${pts}pt · ${state.stage}단계)`
+      ? `이어서 설문하기 (현재 배구공 ${pts}개 · ${state.stage}단계)`
       : `이어서 설문하기 (${state.stage}단계 진행 중)`;
   }
 
@@ -576,16 +576,16 @@ function mountSelfSurvey() {
         ? Number(state.awardedPoints[state.stage] ?? 0) || 0
         : stageDef.points;
       const nextReward = nextDef
-        ? (nextDef.pointsMode === "subjective" ? `최대 +${nextDef.points}pt` : `+${nextDef.points}pt`)
+        ? (nextDef.pointsMode === "subjective" ? `최대 +${nextDef.points}개` : `+${nextDef.points}개`)
         : "";
       const title = state.stage === LAST_STAGE
         ? "5스테이지까지 모두 정성껏 남겨 주셔서 감사합니다!"
         : reachedLv2
-          ? "Lv.2 (200pt) 달성을 축하합니다!"
+          ? "Lv.2 (배구공 200개) 달성을 축하합니다!"
           : `${stageDef.title} 응답을 마쳤습니다.`;
       root.innerHTML = `
         <div class="bss-done-box">
-          <span class="bss-reward-pill">🎉 ${state.stage}단계 완료 · +${stageAwarded}pt (누적 ${earnedPoints}pt)</span>
+          <span class="bss-reward-pill">🎉 ${state.stage}단계 완료 · 배구공 +${stageAwarded}개 (누적 ${earnedPoints}개)</span>
           <h2 class="bss-q-title">${title}</h2>
           <p class="bss-q-desc">${state.school ? `${state.school.school_name} 기록이 안전하게 저장되었습니다.` : "응답이 저장되었습니다."} ${nextDef ? `이어서 ${nextDef.title}(${nextReward})에 참여하실 수 있습니다.` : "모든 단계의 응답을 완료해 주셔서 감사합니다."}</p>
           <div class="bss-nav">
@@ -594,6 +594,11 @@ function mountSelfSurvey() {
           </div>
         </div>
       `;
+      if (state.levelUp) {
+        const detail = state.levelUp;
+        delete state.levelUp;
+        window.BeaguLevelUp?.celebrate({ ...detail, reason: "survey" });
+      }
       root.querySelector("#bssReviewBtn")?.addEventListener("click", () => {
         state.step = 1;
         render();
@@ -610,7 +615,7 @@ function mountSelfSurvey() {
     if (state.stage === 1 && state.step === 0) {
       root.innerHTML = `
         <div class="bss-header">
-          <div class="bss-stage-row"><span>${stageDef.title}</span><span>누적 ${earnedPoints}pt</span></div>
+          <div class="bss-stage-row"><span>${stageDef.title}</span><span>누적 배구공 ${earnedPoints}개</span></div>
           <div class="bss-progress-track"><div class="bss-progress-fill" style="width:0%"></div></div>
         </div>
         <div class="bss-card">
@@ -753,15 +758,15 @@ function mountSelfSurvey() {
     const subjectiveScore = isSubjective ? scoreSubjectiveAnswer(currentVal || "", { prompt: spec.question }) : null;
     const submitLabel = state.step === totalSteps
       ? (isSubjective
-          ? (subjectiveScore.points > 0 ? `5단계 제출하기 (+${subjectiveScore.points}pt 예상)` : "건너뛰기 · 0pt로 제출")
-          : `${state.stage}단계 제출하기 (+${stageDef.points}pt)`)
+          ? (subjectiveScore.points > 0 ? `5단계 제출하기 (+${subjectiveScore.points}개 예상)` : "건너뛰기 · 0개로 제출")
+          : `${state.stage}단계 제출하기 (+${stageDef.points}개)`)
       : "다음 문항";
 
     root.innerHTML = `
       <div class="bss-header">
         <div class="bss-stage-row">
           <span>${stageDef.title} (${state.step} / ${totalSteps})</span>
-          <span>${pct}% · ${earnedPoints}pt</span>
+          <span>${pct}% · 배구공 ${earnedPoints}개</span>
         </div>
         <div class="bss-progress-track"><div class="bss-progress-fill" style="width:${pct}%"></div></div>
       </div>
@@ -823,7 +828,7 @@ function mountSelfSurvey() {
       const f = feedbackBox ? paintSubjectiveFeedback(feedbackBox, value, spec.question) : buildSubjectiveFeedback(value, spec.question);
       const nextBtn = root.querySelector("#bssNextBtn");
       if (nextBtn) {
-        nextBtn.textContent = f.points > 0 ? `5단계 제출하기 (+${f.points}pt 예상)` : "건너뛰기 · 0pt로 제출";
+        nextBtn.textContent = f.points > 0 ? `5단계 제출하기 (+${f.points}개 예상)` : "건너뛰기 · 0개로 제출";
       }
     });
     root.querySelector("#bssTextarea")?.addEventListener("blur", (e) => {
@@ -896,6 +901,10 @@ function mountSelfSurvey() {
         }
         state.step = -1;
         state.statusText = "";
+        if (res && res.level_up === true) {
+          // v2.01.59: 레벨업(Lv.0→1, Lv.1→2) 축하 + 회원증 이동 버튼
+          state.levelUp = { from: Math.max(0, (Number(res.level) || 1) - 1), to: Number(res.level) || 1, total: Number(res.total_points) || earnedPoints };
+        }
         persist();
       } catch (_) {
         state.statusText = "저장에 잠시 문제가 생겼습니다. 다시 시도해 주세요.";

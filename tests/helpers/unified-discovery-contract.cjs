@@ -25,6 +25,9 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.01.59 member-card nav: reverse the reviewed nav link before older contracts run.
+ {const link='<a href="member-card.html">회원증</a>';
+  if(h.includes(link)){assert.equal(h.split(link).length,2,'single reviewed member-card nav link');h=h.replace(link,'');}}
  // v2.01.42 office-name fix: reverse only its feed-card cache revision.
  {const key='js/beagu-home-feed-card-v1.js?v=20261222-officename-r1"';
   if(h.includes(key)){assert.equal(h.split(key).length,2,'single officename reference');h=h.replace(key,'js/beagu-home-feed-card-v1.js?v=20261220-quickwins-r1"');}}
@@ -64,6 +67,11 @@ function restoreUnifiedHome(h){
  // region-search input hints before older contracts run.
  {const key='js/beagu-school-subscription-v1.js?v=20261220-impact-r1"';
   if(h.includes(key)){assert.equal(h.split(key).length,2,'single impact reference');h=h.replace(key,'js/beagu-school-subscription-v1.js?v=20261216-subscription-signal-r1"');}}
+ // v2.01.59 term/member-card revision bumped this loader to 20261224-v20159 before the chain above.
+ {const key='js/beagu-school-subscription-v1.js?v=20261224-v20159"';
+  if(h.includes(key)){assert.equal(h.split(key).length,2,'single v20159 subscription reference');h=h.replace(key,'js/beagu-school-subscription-v1.js?v=20261220-impact-r1"');}}
+ {const key='js/beagu-recent-views-ui-v1.js?v=20261224-v20159"';
+  if(h.includes(key)){h=h.replace(key,'js/beagu-recent-views-ui-v1.js?v=20261220-impact-r1"');}}
  h=h.replace('<input id="beaguRegionQuery" data-region-query type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="지역을 검색하세요"','<input id="beaguRegionQuery" data-region-query type="search" autocomplete="off" placeholder="지역을 검색하세요"');
   // v2.01.02 searchfast/owner-device: reverse only its cache revisions
  // before older contracts run.

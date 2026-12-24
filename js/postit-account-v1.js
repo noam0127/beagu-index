@@ -46,9 +46,9 @@ function render(user){
  const canClaim=signedIn&&validatedLevel()&&!linked&&Boolean(originalDevice());
  $('postitAccountLink').hidden=!canClaim;
  $('postitAccountNoDevice').hidden=!signedIn||!validatedLevel()||linked||Boolean(originalDevice());
- if(!signedIn)message('Lv2 참여코드로 열람할 수 있습니다. 글과 댓글을 쓰려면 정식 계정으로 로그인하세요.');
+ if(!signedIn)message('Lv2 회원번호로 열람할 수 있습니다. 글과 댓글을 쓰려면 정식 계정으로 로그인하세요.');
  else if(linked)message('정식 Lv2 계정이 인증되었습니다. 익명으로 글과 댓글을 작성할 수 있습니다.');
- else if(!validatedLevel())message('계정 로그인 완료. 챌린지를 달성한 Lv2 참여코드도 인증해 주세요.');
+ else if(!validatedLevel())message('계정 로그인 완료. 챌린지를 달성한 Lv2 회원번호도 인증해 주세요.');
  else if(!user.email_confirmed_at)message('이메일 주소 확인 후 로그인해야 작성 권한을 연결할 수 있습니다.');
  else if(!originalDevice())message('Lv2 챌린지에 처음 참여한 기기에서 계정을 연결해 주세요.');
  else message('원래 기기 확인을 눌러 Lv2 계정과 익명 작성자 ID를 연결하세요.');

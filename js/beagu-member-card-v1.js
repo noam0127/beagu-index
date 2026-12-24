@@ -1,0 +1,426 @@
+/* v2.01.59 · 나의 페이지 › 회원증
+ * 회원번호(구 개인참여코드) · 현재 레벨 · 보유 배구공 · 적립 내역 · 초대 링크 · 훈장 · 회원증 PNG 저장.
+ * 서버(beagu-level-api verify / points_summary / referral_code, 적립코드는 login)가 권위이며,
+ * 이 화면은 확인·표시만 한다. 토큰·회원번호는 URL에 싣지 않는다.
+ */
+(() => {
+  'use strict';
+  const byId = (id) => document.getElementById(id);
+  const app = byId('memberCardApp');
+  if (!app) return;
+
+  const API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
+  const KEY = 'beagu-level-session-v1';
+  const MEMBER_KEY = 'beagu-member-login-session-v2';
+  const SURVEY_TOKEN_KEY = 'beagu_self_survey_token_v1';
+
+  const guest = byId('memberCardGuest');
+  const guestText = byId('memberCardGuestText');
+  const loginBtn = byId('memberCardLoginBtn');
+  const statusEl = byId('memberCardStatus');
+  const levelTag = byId('memberCardLevelTag');
+  const numberEl = byId('memberCardNumber');
+  const ballsEl = byId('memberCardBalls');
+  const progressEl = byId('memberCardProgress');
+  const fillEl = byId('memberCardFill');
+  const honorsEl = byId('memberHonors');
+  const hintEl = byId('memberCardHint');
+  const ledgerEl = byId('memberCardLedger');
+  const ledgerEmpty = byId('memberCardLedgerEmpty');
+  const inviteLink = byId('memberCardInviteLink');
+  const copyInviteBtn = byId('copyMemberInvite');
+  const inviteFeedback = byId('memberCardInviteFeedback');
+  const captureEl = byId('memberCardCapture');
+  const saveBtn = byId('saveMemberCardPNG');
+  const copyNumberBtn = byId('copyMemberNumber');
+  const couponInput = byId('couponCodeInput');
+  const couponBtn = byId('couponRedeemBtn');
+  const couponStatus = byId('couponStatus');
+
+  const REASON_LABELS = {
+    SURVEY_STAGE1: '1스테이지 설문 완료',
+    SURVEY_STAGE2: '2스테이지 설문 완료',
+    SURVEY_STAGE3: '3스테이지 설문 완료',
+    SURVEY_STAGE4: '4스테이지 설문 완료',
+    SURVEY_STAGE5: '5스테이지 주관식 서술 보상',
+    INVITE_VALID: '유효 초대 보상',
+    LEGACY_LV1_GRANT: '기존 Lv.1 회원 소급',
+    LEGACY_LV2_UPGRADE: '기존 Lv.1 → Lv.2 일괄 승급',
+    ADMIN_ADJUST: '관리자 배구공 조정',
+    COUPON_LV1: '적립코드 등록',
+    GAME_BALL: '배구공 찾기 게임 적립',
+    STORE_SPEND: '스토어 배구공 사용',
+  };
+
+  const state = { token: '', verified: null, summary: null, referralCode: '', busy: false, generation: 0, level: 0, shareOpen: false };
+  const getToken = () => { try { return localStorage.getItem(KEY) || localStorage.getItem(MEMBER_KEY) || ''; } catch (_) { return ''; } };
+  const setToken = (token, level) => {
+    try {
+      localStorage.setItem(level === 0 ? MEMBER_KEY : KEY, token);
+      localStorage.removeItem(level === 0 ? KEY : MEMBER_KEY);
+    } catch (_) { /* storage may be unavailable */ }
+  };
+  const fmt = (n) => Number(n || 0).toLocaleString('ko-KR');
+  const surveyToken = () => {
+    try {
+      const saved = localStorage.getItem(SURVEY_TOKEN_KEY);
+      if (/^[a-f0-9]{64}$/.test(saved || '')) return saved;
+      const arr = new Uint8Array(32);
+      crypto.getRandomValues(arr);
+      const made = Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem(SURVEY_TOKEN_KEY, made);
+      return made;
+    } catch (_) { return ''; }
+  };
+
+  async function api(action, payload = {}, token = state.token) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (/^[a-f0-9]{64}$/.test(token || '')) headers['X-Beagu-Session'] = token;
+    const res = await fetch(API, { method: 'POST', cache: 'no-store', headers, body: JSON.stringify({ action, ...payload }) });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  function showGuest(text) {
+    state.summary = null;
+    app.hidden = true;
+    guest.hidden = false;
+    if (text) guestText.textContent = text;
+    statusEl.textContent = '';
+  }
+
+  function showApp() {
+    guest.hidden = true;
+    app.hidden = false;
+  }
+
+  function honorsFor(summary) {
+    const out = [];
+    const level = Number(summary.level ?? summary.effective_level ?? 0);
+    if (level >= 1) out.push('🏅 Lv.' + level + ' 회원');
+    const ledger = Array.isArray(summary.ledger) ? summary.ledger : [];
+    const reasons = new Set(ledger.map((item) => item.reason_code || item.reason || ''));
+    if (reasons.has('SURVEY_STAGE1')) out.push('📝 2026 조사 1스테이지');
+    if (reasons.has('SURVEY_STAGE5')) out.push('🎙️ 현장의 목소리');
+    if (reasons.has('COUPON_LV1')) out.push('🎟️ 적립코드 등록');
+    const invites = Number(summary.referrals?.valid_count || 0);
+    if (invites > 0) out.push('🤝 유효 초대 ' + invites + '명');
+    return out;
+  }
+
+  function render(summary, verified) {
+    state.summary = summary;
+    state.verified = verified;
+    showApp();
+    const level = Number(summary.effective_level ?? summary.level ?? verified?.level ?? 0);
+    const balls = Number(summary.total_points ?? 0);
+    const earned = Number.isFinite(Number(summary.earned_points)) ? Number(summary.earned_points) : balls;
+    state.level = level;
+    const code = typeof summary.personal_code === 'string' && summary.personal_code ? summary.personal_code : '';
+    captureEl.dataset.level = String(level >= 2 ? 2 : 1);
+    levelTag.textContent = 'Lv.' + level;
+    numberEl.textContent = code || '회원번호 확인 중';
+    ballsEl.textContent = fmt(balls) + '개';
+
+    const pct = Math.min(100, Math.round((earned / 200) * 100));
+    fillEl.style.width = pct + '%';
+    progressEl.setAttribute('aria-valuenow', String(earned));
+    progressEl.setAttribute('aria-valuetext', '누적 획득 배구공 ' + earned + '개 (Lv.2 기준 200개 중 ' + pct + '%)');
+
+    const economy = ' 레벨업 시 배구공은 소진되지 않으며, 이후 스토어에서 사용해도 레벨은 변하지 않습니다.';
+    if (level >= 2) hintEl.textContent = '현재 Lv.2예요. 누적 획득 배구공 ' + fmt(earned) + '개 · 보유 배구공 ' + fmt(balls) + '개. Lv.1 이상은 상한 없이 무제한 누적돼요.' + economy;
+    else if (level === 1) hintEl.textContent = '현재 Lv.1이에요. 누적 획득 배구공 ' + fmt(earned) + '개 · 보유 배구공 ' + fmt(balls) + '개 · Lv.2까지 ' + fmt(Math.max(0, 200 - earned)) + '개 남았어요.' + economy;
+    else hintEl.textContent = '현재 Lv.0이에요. 누적 획득 배구공 ' + fmt(earned) + '개 · 보유 배구공 ' + fmt(balls) + '개 · Lv.1까지 ' + fmt(Math.max(0, 100 - earned)) + '개 남았어요. 1스테이지 설문(13문항)이나 적립코드로 배구공 100개를 채우면 Lv.1이 열려요. Lv.0에서는 설문·적립코드 외의 적립은 99개까지예요.' + economy;
+
+    const honors = honorsFor(summary);
+    honorsEl.replaceChildren(...honors.map((label) => {
+      const span = document.createElement('span');
+      span.textContent = label;
+      return span;
+    }));
+
+    const ledger = Array.isArray(summary.ledger) ? summary.ledger : [];
+    ledgerEl.replaceChildren(...ledger.slice(0, 20).map((item) => {
+      const li = document.createElement('li');
+      const reasonKey = item.reason_code || item.reason || '';
+      const reason = document.createElement('span');
+      reason.className = 'beagu-mc-ledger-reason';
+      reason.textContent = REASON_LABELS[reasonKey] || reasonKey || '배구공 적립';
+      if (item.created_at) {
+        const date = document.createElement('span');
+        date.className = 'beagu-mc-ledger-date';
+        date.textContent = String(item.created_at).slice(0, 10);
+        reason.appendChild(date);
+      }
+      const delta = document.createElement('span');
+      delta.className = 'beagu-mc-ledger-delta' + (Number(item.points) < 0 ? ' is-negative' : '');
+      delta.textContent = (Number(item.points) >= 0 ? '+' : '') + fmt(item.points) + '개';
+      li.append(reason, delta);
+      return li;
+    }));
+    ledgerEmpty.hidden = ledger.length > 0;
+
+    state.referralCode = typeof summary.referral_code === 'string' ? summary.referral_code : '';
+    paintInvite(level);
+    paintStatus('');
+  }
+
+  function inviteUrl(code) {
+    return code ? window.location.origin + '/survey.html?ref=' + encodeURIComponent(code) : '';
+  }
+
+  function paintInvite(level) {
+    if (!inviteLink || !copyInviteBtn) return;
+    if (state.referralCode) {
+      inviteLink.value = inviteUrl(state.referralCode);
+      inviteLink.hidden = false;
+      copyInviteBtn.hidden = false;
+      copyInviteBtn.disabled = false;
+      copyInviteBtn.textContent = '초대 링크 복사';
+    } else if (level >= 1) {
+      inviteLink.hidden = true;
+      copyInviteBtn.hidden = false;
+      copyInviteBtn.disabled = false;
+      copyInviteBtn.textContent = '내 초대 링크 만들기';
+    } else {
+      inviteLink.hidden = true;
+      copyInviteBtn.hidden = true;
+    }
+  }
+
+  function paintStatus(text) {
+    if (statusEl) statusEl.textContent = text || '';
+  }
+
+  async function load(showLoading = false) {
+    const mine = ++state.generation;
+    const token = getToken();
+    state.token = token;
+    if (!/^[a-f0-9]{64}$/.test(token)) {
+      showGuest();
+      return;
+    }
+    if (showLoading) paintStatus('회원증을 불러오고 있어요…');
+    try {
+      const verifiedRes = await api('verify', {}, token);
+      if (mine !== state.generation) return;
+      if (!verifiedRes.ok) {
+        showGuest('회원번호 인증이 만료되었어요. 다시 로그인해 주세요.');
+        return;
+      }
+      const verified = verifiedRes.data || {};
+      if (verified.authKind === 'shared') {
+        showGuest('지금은 적립코드로 들어온 세션이에요. 회원증에서 적립코드를 등록하거나 회원번호로 로그인해 주세요.');
+        return;
+      }
+      const summaryRes = await api('points_summary', {}, token);
+      if (mine !== state.generation) return;
+      if (!summaryRes.ok || summaryRes.data?.ok === false) {
+        showGuest('회원번호로 로그인하면 내 회원증을 볼 수 있어요.');
+        return;
+      }
+      render(summaryRes.data, verified);
+    } catch (_) {
+      if (mine !== state.generation) return;
+      paintStatus('회원증 정보를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
+    }
+  }
+
+  /* ---- 회원증 PNG 저장 (기존 challenge.js memberPng 이식) ---- */
+  function memberPng(card) {
+    const canvas = document.createElement('canvas');
+    const code = card.code || '';
+    const lines = code ? (code.match(/.{1,24}/g) || [code]) : ['회원번호 확인 중'];
+    const honors = Array.isArray(card.honors) ? card.honors : [];
+    const height = 300 + lines.length * 40 + honors.length * 42 + 34;
+    canvas.width = 1200; canvas.height = height * 2;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(2, 2);
+    const premium = Number(card.level) >= 2;
+    const bg = ctx.createLinearGradient(0, 0, 600, height);
+    bg.addColorStop(0, premium ? '#302049' : '#153667');
+    bg.addColorStop(1, premium ? '#61388c' : '#265bbb');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 600, height);
+    const gold = '#ffe09a';
+    const label = (value, x, y, size, color = '#fff', weight = 700, font = 'system-ui, "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif') => {
+      ctx.font = weight + ' ' + size + 'px ' + font;
+      ctx.fillStyle = color;
+      ctx.fillText(value, x, y, 510);
+    };
+    label('BAEGU INDEX', 40, 54, 16, gold);
+    label('배구지수 회원증', 40, 108, 34);
+    label('Lv.' + Number(card.level), 470, 108, 30, gold);
+    ctx.fillStyle = '#ffffff38'; ctx.fillRect(40, 137, 520, 1);
+    label('회원번호', 40, 178, 17, gold);
+    lines.forEach((line, i) => label(line, 40, 220 + i * 40, 30, '#fff', 700, code ? 'monospace' : undefined));
+    const ballsY = 232 + lines.length * 40;
+    label('배구공 ' + fmt(card.balls) + '개', 40, ballsY, 24, gold, 800);
+    honors.forEach((title, i) => {
+      const y = ballsY + 44 + i * 42;
+      ctx.fillStyle = gold; ctx.beginPath(); ctx.arc(54, y - 7, 12, 0, 2 * Math.PI); ctx.fill();
+      label('★', 46, y - 1, 16, '#704614'); label(title, 80, y, 20);
+    });
+    label('회원번호는 다른 사람에게 공개하지 마세요.', 40, height - 30, 16, '#ffffffcc', 500);
+    return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG'))), 'image/png'));
+  }
+
+  // 기존 Lv.0 회원증 저장 버튼(beagu-member-stage1-v1.js)이 쓰는 이미지 생성기를 그대로 제공한다.
+  window.BeaguMemberCardImage = (card = {}) => memberPng({
+    level: Number(card.level) || 0,
+    code: String(card.code || card.personal_code || ''),
+    balls: Number(card.balls ?? card.total_points ?? 0),
+    honors: Array.isArray(card.medals) ? card.medals.filter(Boolean).map(String) : [],
+  });
+
+  saveBtn?.addEventListener('click', async () => {
+    const summary = state.summary;
+    if (!summary || saveBtn.disabled) return;
+    saveBtn.disabled = true;
+    paintStatus('회원증을 준비하고 있어요…');
+    try {
+      const card = {
+        level: Number(summary.effective_level ?? summary.level ?? state.level ?? 0),
+        code: typeof summary.personal_code === 'string' ? summary.personal_code : '',
+        balls: Number(summary.total_points ?? 0),
+        honors: honorsFor(summary),
+      };
+      if (document.fonts) await document.fonts.ready.catch(() => {});
+      const blob = await memberPng(card);
+      const name = '배구지수-회원증.png';
+      if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+        const files = [new File([blob], name, { type: 'image/png' })];
+        if (navigator.share && navigator.canShare?.({ files })) {
+          try { await navigator.share({ files }); paintStatus('회원증 저장 메뉴를 닫았습니다.'); return; }
+          catch (error) { if (error && error.name === 'AbortError') { paintStatus('회원증 저장을 취소했습니다.'); return; } }
+        }
+      }
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      try { link.href = url; link.download = name; link.hidden = true; document.body.append(link); link.click(); }
+      finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); }
+      paintStatus('회원증 PNG 다운로드를 요청했습니다.');
+    } catch (_) {
+      paintStatus('회원증을 저장하지 못했습니다. 다시 시도해 주세요.');
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+
+  copyNumberBtn?.addEventListener('click', async () => {
+    const code = state.summary?.personal_code;
+    if (!code) return;
+    try { await navigator.clipboard.writeText(code); paintStatus('회원번호를 복사했습니다. 본인만 보관해 주세요.'); }
+    catch (_) { paintStatus('복사하지 못했습니다. 회원번호를 길게 눌러 직접 복사해 주세요.'); }
+  });
+
+  copyInviteBtn?.addEventListener('click', async () => {
+    let code = state.referralCode;
+    if (!code) {
+      copyInviteBtn.disabled = true;
+      inviteFeedback.textContent = '초대 링크를 만드는 중이에요…';
+      try {
+        const res = await api('referral_code', { issue: true });
+        if (res.ok && typeof res.data?.code === 'string' && res.data.code) {
+          code = res.data.code;
+          state.referralCode = code;
+          paintInvite(state.level);
+        } else {
+          inviteFeedback.textContent = '초대 링크는 Lv.1(배구공 100개)부터 만들 수 있어요.';
+          copyInviteBtn.disabled = false;
+          return;
+        }
+      } catch (_) {
+        inviteFeedback.textContent = '초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
+        copyInviteBtn.disabled = false;
+        return;
+      }
+    }
+    const url = inviteUrl(code);
+    try { await navigator.clipboard.writeText(url); inviteFeedback.textContent = '초대 링크를 복사했습니다.'; }
+    catch (_) { inviteLink.focus(); inviteLink.select(); inviteFeedback.textContent = '링크를 선택했습니다. 직접 복사해 주세요.'; }
+  });
+
+  /* ---- 적립코드 등록(구 공통참여코드) ---- */
+  function handleCouponResult(result, token) {
+    const coupon = result.coupon || {};
+    if (token && /^[a-f0-9]{64}$/.test(token)) {
+      const level = Number(coupon.level) || 0;
+      setToken(token, level >= 1 ? level : 1);
+      state.token = token;
+      window.dispatchEvent(new Event('beagu:level-state-change'));
+    }
+    const total = Number(coupon.total_points) || 0;
+    const personalCode = coupon.personal_code || '';
+    if (coupon.level_up === true) {
+      window.BeaguLevelUp?.celebrate({ from: Number(coupon.level_before) || 0, to: Number(coupon.level) || 1, total, personalCode, reason: 'coupon' });
+    } else if (coupon.coupon_granted === true) {
+      window.BeaguLevelUp?.notice({
+        tone: 'levelup', title: '적립코드가 등록됐어요 🎟️',
+        message: '배구공 ' + fmt(coupon.awarded_points) + '개를 받았어요. 지금 보유 배구공은 ' + fmt(total) + '개예요.',
+        total, personalCode,
+      });
+    } else if (coupon.outcome === 'already_coupon') {
+      window.BeaguLevelUp?.notice({
+        title: '이미 등록한 적립코드예요', message: '적립코드는 회원당 1회만 적립돼요. 지금 보유 배구공은 ' + fmt(total) + '개예요.',
+        total, personalCode,
+      });
+    } else {
+      window.BeaguLevelUp?.notice({
+        title: '이미 Lv.' + (coupon.level || 1) + ' 이상이에요',
+        message: '적립코드는 중복 적립되지 않아요. 지금 보유 배구공은 ' + fmt(total) + '개예요.',
+        total, personalCode,
+      });
+    }
+  }
+
+  couponBtn?.addEventListener('click', async () => {
+    if (state.busy) return;
+    const code = (couponInput.value || '').trim();
+    if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) {
+      couponStatus.textContent = '적립코드 형식을 확인해 주세요.';
+      return;
+    }
+    state.busy = true;
+    couponBtn.disabled = true;
+    couponStatus.textContent = '적립코드를 확인하고 있어요…';
+    try {
+      const token = getToken();
+      const headers = { 'Content-Type': 'application/json', 'X-Beagu-Survey-Token': surveyToken() };
+      if (/^[a-f0-9]{64}$/.test(token)) headers['X-Beagu-Session'] = token;
+      const res = await fetch(API, { method: 'POST', cache: 'no-store', headers, body: JSON.stringify({ action: 'login', code }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        couponStatus.textContent = res.status === 401 || res.status === 403
+          ? '적립코드를 확인해 주세요.'
+          : res.status === 429 ? '요청이 많습니다. 잠시 후 다시 시도해 주세요.' : '서버에 연결할 수 없습니다. 다시 시도해 주세요.';
+        return;
+      }
+      if (!data.coupon) {
+        couponStatus.textContent = '적립코드가 확인되지 않았어요. 회원번호라면 위의 회원번호 로그인을 이용해 주세요.';
+        return;
+      }
+      couponInput.value = '';
+      couponStatus.textContent = '';
+      handleCouponResult(data, data.token || '');
+      await load();
+    } catch (_) {
+      couponStatus.textContent = '서버에 연결할 수 없습니다. 다시 시도해 주세요.';
+    } finally {
+      state.busy = false;
+      couponBtn.disabled = false;
+    }
+  });
+
+  loginBtn?.addEventListener('click', () => window.dispatchEvent(new Event('beagu:participation-open')));
+  window.addEventListener('beagu:level-state-updated', (event) => {
+    if (event?.detail?.status === 'checking') return;
+    void load();
+  });
+  window.addEventListener('beagu:participation-authenticated', () => { void load(); });
+  window.addEventListener('beagu:participation-logged-out', () => { void load(); });
+  window.addEventListener('pageshow', (event) => { if (event.persisted) void load(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && state.summary) void load(); });
+
+  // 첫 상태 확인: 토큰이 있으면 배지 검증 이벤트를 기다리지 않고 바로 불러온다.
+  void load(true);
+})();

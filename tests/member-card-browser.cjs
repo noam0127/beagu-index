@@ -3,124 +3,129 @@ const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const read=file=>fs.readFileSync(file,'utf8');
 
-// Use the shipped card and its authorization events. Synthetic credentials
-// stay in the page. Check the PNG in memory without saving a private fixture.
+// v2.01.59: 회원증은 member-card.html 독립 메뉴로 옮겼다.
+// 회원번호·배구공·훈장·회원증 PNG가 공개 인증서(challenge.html)에 새지 않고,
+// 회원증 화면이 저장·복사·공유·로그아웃 상태에서 안전하게 동작하는지 확인한다.
 module.exports=async function checkMemberCard(browser){
- const html=read('challenge.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+ const html=read('member-card.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
  const origin='https://membership.invalid';
  for(const width of [390,1440]){
   const page=await browser.newPage({viewport:{width,height:940},isMobile:width===390,hasTouch:width===390});
   let leaks=0,errors=0;
   page.setDefaultTimeout(10000);
-  page.on('pageerror',()=>errors++);
-  page.on('console',m=>{if(/K7M9Q2X4T8|MEMBERTEST|data:image/.test(m.text()))leaks++;});
+  page.on('pageerror',e=>{errors++;console.log('PAGEERROR',e.message)});
+  page.on('console',m=>{if(/K7M9Q2X4T8|data:image/.test(m.text()))leaks++;});
   await page.route('**/*',route=>{
    const req=route.request(),url=new URL(req.url()),file=url.pathname.slice(1);
-   if(/K7M9Q2X4T8|MEMBERTEST|data:image/.test(req.url()+(req.postData()||'')))leaks++;
-   if(url.origin===origin&&file==='challenge.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
+   if(/K7M9Q2X4T8/.test(req.url()+(req.postData()||'')))leaks++;
+   if(url.origin===origin&&file==='member-card.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
    if(url.origin===origin&&/^styles\/[\w.-]+\.css$/.test(file)&&fs.existsSync(file))return route.fulfill({contentType:'text/css',body:read(file)});
    return route.abort();
   });
   try{
-   await page.goto(origin+'/challenge.html');
-   assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),false);
+   await page.goto(origin+'/member-card.html');
    await page.evaluate(()=>{
-    window.SUPABASE_URL=location.origin;
-    window.beaguVisitor='11111111-1111-4111-8111-111111111111';
-    window.calls=0;window.publicSafe=true;
-    window.fetch=async url=>{
+    window.calls=0;
+    const summary=(level,total,code)=>({total_points:total,level,next_level:level<2?level+1:null,points_to_next:level===0?100-total:level===1?200-total:0,personal_code:code,
+     policy:{lv1_threshold:100,lv2_threshold:200},stages:[],ledger:[{reason_code:'COUPON_LV1',points:100,created_at:'2026-12-24T02:00:00Z'}],
+     subjective:{max_points:120,min_chars:30,max_chars:2000,tiers:[]},referral_code:level>=1?'R2X9K4M7Q1':null,
+     referrals:{code:level>=1?'R2X9K4M7Q1':null,valid_count:0,daily_remaining:null,yearly_remaining:null,unlimited:true,points_per_valid:100}});
+    window.state={level:1,total:100,code:'K7M9Q2X4T8',valid:true};
+    window.fetch=async (url,opts)=>{
      calls++;
-     const bound=window.tier===2;
-     if(url.includes('identity')&&window.kind==='shared')return Response.json({error:'PERSONAL_PROOF_REQUIRED'},{status:403});
-     return Response.json(url.includes('identity')?
-      {participantNo:777,identityCode:'K7M9Q2X4T8',visitorId:beaguVisitor,lv2Access:bound,personalCode:true}:
-      {link:'https://baeguindex.com/survey.html?ref='+'a'.repeat(64),shortLink:'https://baeguindex.com/r/#Sample12',validReferrals:window.earned?1:0,level:window.earned?2:1,provisional:window.earned});
+     const body=JSON.parse((opts&&opts.body)||'{}');const token=((opts&&opts.headers)||{})['X-Beagu-Session']||'';
+     if(!state.valid||token!=='b'.repeat(64))return Response.json({error:'AUTH_REQUIRED'},{status:401});
+     if(body.action==='verify')return Response.json({level:state.level,provisional:false,authKind:'personal',memberId:'11111111-1111-4111-8111-111111111111',accountLevel:state.level});
+     if(body.action==='points_summary')return Response.json(summary(state.level,state.total,state.code));
+     if(body.action==='referral_code')return Response.json({code:'R2X9K4M7Q1'});
+     if(body.action==='login')return Response.json({token:'b'.repeat(64),coupon:{outcome:'already_coupon',level_up:false,level:1,total_points:100,personal_code:'K7M9Q2X4T8'}});
+     if(body.action==='logout')return Response.json({ok:true});
+     return Response.json({error:'UNKNOWN'},{status:404});
     };
-    window.html2canvas=async root=>{
-     publicSafe=publicSafe&&root.id==='certificate'&&!/MEMBERTEST|K7M9Q2X4T8/.test(root.textContent);
-     return document.createElement('canvas');
-    };
-    Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{
-     if(window.denyCopy)throw Error('denied');
-     window.copied=value;
-    }},configurable:true});
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{if(window.denyCopy)throw Error('denied');window.copied=value;}},configurable:true});
+    window.privateFields=[];
     const paint=CanvasRenderingContext2D.prototype.fillText;
-    CanvasRenderingContext2D.prototype.fillText=function(text,...args){
-     if(this.canvas.width===1200)window.privateFields.push(text);
-     return paint.call(this,text,...args);
-    };
+    CanvasRenderingContext2D.prototype.fillText=function(text,...args){if(this.canvas.width===1200)window.privateFields.push(String(text));return paint.call(this,text,...args);};
    });
-   for(const file of ['challenge-clean-court-v12303','challenge','challenge-referral-v1'])await page.addScriptTag({content:read('js/'+file+'.js')});
-   for(const kind of ['pending','earned','login','missing','provisional','masked','shared']){
-    await page.evaluate(kind=>{
-     const access=document.querySelector('#challengeAccessPanel');
-     window.kind=kind;window.tier=['pending','earned','shared'].includes(kind)?1:2;
-     window.earned=kind!=='pending';window.privateFields=[];window.denyCopy=false;window.copied='';
-     const token='b'.repeat(64);
-     localStorage.setItem('beagu-level-session-v1',token);
-     sessionStorage.setItem('beagu-login-code-mask-v1',JSON.stringify({level:tier,token:kind==='missing'?'stale':token,code:'MEMBERTEST'}));
-     Object.assign(access.dataset,{challengeVerifiedLevel:String(tier),authLevel:String(tier),accountLevel:kind==='masked'?'3':String(tier),provisional:String(kind==='provisional')});
-     document.querySelector('#challengeProtected').hidden=false;
-     dispatchEvent(new Event('beagu:challenge-access-granted'));
-    },kind);
-    if(!['provisional','shared'].includes(kind))await page.waitForFunction(()=>/건/.test(document.getElementById('challengeReferralCount').textContent));
-    else await page.waitForFunction(()=>!document.getElementById('retry').hidden);
-    const holder=['pending','earned','login','missing'].includes(kind);
-    const member=page.locator('#togetherIdentityDetails'),copy=member.getByRole('button',{name:'참여코드 복사하기'});
-    assert.ok(await member.isVisible());
-    assert.equal(await member.locator('summary').count(),0);
-    assert.equal(await page.locator('#memberCodeNotice').isVisible(),!holder);
-    assert.equal(await member.locator('button:enabled:visible').count(),holder?2:1,'buttons '+kind+' at '+width);
-    assert.equal(await member.locator('.member-transition').getByText('2027년, 배구지수가 새롭게 시작됩니다.',{exact:true}).count(),1);
-    assert.ok(await member.evaluate(el=>el.scrollWidth<=el.clientWidth+2&&el.getBoundingClientRect().right<=innerWidth+1));
-    const calls=await page.evaluate(()=>window.calls);
-    if(holder){
-     await copy.click();
-     assert.ok(await page.evaluate(kind=>copied==='K7M9Q2X4T8',kind));
-     assert.match(await page.locator('#identityCopyFeedback').innerText(),/복사했습니다/);
-     await page.evaluate(()=>{window.denyCopy=true;});await copy.click();
-     assert.match(await page.locator('#identityCopyFeedback').innerText(),/복사하지 못했습니다/);
-    }else assert.ok(await member.evaluate(el=>!(/MEMBERTEST|K7M9Q2X4T8/.test(el.textContent))));
-    const pending=page.waitForEvent('download');
-    await page.locator('#saveMemberCard').click();
-    const download=await pending;
-    assert.ok(!/MEMBERTEST|K7M9Q2X4T8/.test(download.suggestedFilename()));
-    const bytes=fs.readFileSync(await download.path());
-    assert.ok(bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))&&bytes.readUInt32BE(16)===1200&&bytes.length>4000);
-    await download.delete();
-    assert.ok(await page.evaluate(kind=>{
-     const code=['pending','earned','login','missing'].includes(kind)?'K7M9Q2X4T8':'참여코드 없음';
-     return publicSafe&&privateFields.includes('배구지수 회원증')&&privateFields.includes(['pending','shared'].includes(kind)?'Lv.1':'Lv.2')&&
-      privateFields.includes(code)&&(['provisional','shared'].includes(kind)||privateFields.includes('행운의 별'))&&
-      !privateFields.some(text=>text!==code&&/MEMBERTEST|K7M9Q2X4T8/.test(text))&&!/MEMBERTEST|K7M9Q2X4T8/.test(location.href);
-    },kind));
-    if(kind==='login'&&width===390){
-     await page.evaluate(()=>{
-      Object.defineProperty(navigator,'userAgent',{configurable:true,value:'iPhone'});
-      navigator.canShare=({files})=>files.length===1&&files[0].type==='image/png';
-      navigator.share=async data=>{
-       window.shared=Object.keys(data).length===1&&data.files[0].size>1000&&data.files[0].name==='배구지수-회원증.png';
-       if(window.cancelShare)throw new DOMException('cancelled','AbortError');
-      };
-     });
-     await page.locator('#saveMemberCard').click();
-     await page.getByText('회원증 저장 메뉴를 닫았습니다.',{exact:true}).waitFor();
-     assert.ok(await page.evaluate(()=>window.shared));
-     await page.evaluate(()=>{window.cancelShare=true;});
-     await page.locator('#saveMemberCard').click();
-     await page.getByText('회원증 저장을 취소했습니다.',{exact:true}).waitFor();
-     await page.evaluate(()=>{delete navigator.userAgent;delete navigator.share;delete navigator.canShare;});
-    }
-    assert.equal(await page.evaluate(()=>window.calls),calls);
+   await page.addScriptTag({content:read('js/beagu-levelup-celebration-v1.js')});
+   await page.addScriptTag({content:read('js/beagu-member-card-v1.js')});
+
+   // 1) 로그인 전: 회원증 대신 안내 + 적립코드 등록 UI
+   await page.waitForFunction(()=>!document.getElementById('memberCardGuest').hidden);
+   assert.equal(await page.locator('#memberCardGuest').isVisible(),true,'guest guidance visible');
+   assert.equal(await page.locator('#couponPanel').isVisible(),true,'coupon registration stays available');
+   assert.match(await page.locator('#memberCardTerms').innerText(),/기존 개인참여코드 → 「회원번호」/,'terminology notice explains the renamed code');
+
+   // 2) Lv.1 회원: 회원번호·배구공·적립 내역·초대 링크·훈장
+   await page.evaluate(()=>{localStorage.setItem('beagu-level-session-v1','b'.repeat(64));window.state={level:1,total:100,code:'K7M9Q2X4T8',valid:true};});
+   await page.evaluate(()=>window.dispatchEvent(new Event('beagu:level-state-updated')));
+   await page.waitForFunction(()=>document.getElementById('memberCardNumber').textContent==='K7M9Q2X4T8');
+   assert.equal(await page.locator('#memberCardApp').isVisible(),true,'member card visible after verification');
+   assert.equal(await page.locator('#memberCardGuest').isHidden(),true);
+   assert.equal((await page.locator('#memberCardBalls').innerText()).trim(),'100개');
+   assert.match(await page.locator('#memberCardLevelTag').innerText(),/^Lv\.1$/);
+   assert.equal(await page.locator('#memberCardLedgerDetails').getAttribute('open'),null,'ledger collapsed by default');
+   await page.locator('#memberCardLedgerDetails summary').click();
+   assert.match(await page.locator('#memberCardLedger').innerText(),/적립코드 등록/);
+   assert.equal(await page.locator('#memberCardChallengeLink').isVisible(),true,'challenge link visible');
+   assert.equal(await page.locator('#memberCardBenefits').isVisible(),true,'level benefits always visible');
+   assert.match(await page.locator('#memberHonors').innerText(),/Lv\.1 회원/);
+   assert.ok((await page.locator('#memberCardInviteLink').inputValue()).includes('survey.html?ref=R2X9K4M7Q1'));
+   assert.ok(await page.locator('#memberCardCapture').evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+2),'member card fits viewport');
+
+   // 3) 회원번호 복사와 거부 안내
+   await page.locator('#copyMemberNumber').click();
+   assert.ok(await page.evaluate(()=>window.copied==='K7M9Q2X4T8'));
+   assert.match(await page.locator('#memberCardStatus').innerText(),/복사했습니다/);
+   await page.evaluate(()=>{window.denyCopy=true;});
+   await page.locator('#copyMemberNumber').click();
+   assert.match(await page.locator('#memberCardStatus').innerText(),/복사하지 못했습니다/);
+
+   // 4) 회원증 PNG 저장: 파일명에 비밀값 없음, 1200px PNG, 회원증에 담긴 필드 확인
+   const pending=page.waitForEvent('download');
+   await page.locator('#saveMemberCardPNG').click();
+   const download=await pending;
+   assert.equal(download.suggestedFilename(),'배구지수-회원증.png');
+   const bytes=fs.readFileSync(await download.path());
+   assert.ok(bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))&&bytes.readUInt32BE(16)===1200&&bytes.length>4000,'member card PNG');
+   await download.delete();
+   assert.ok(await page.evaluate(()=>['배구지수 회원증','Lv.1','K7M9Q2X4T8','배구공 100개','🏅 Lv.1 회원'].every(t=>privateFields.includes(t))),'PNG draws member number, balls, level and honor');
+   assert.ok(!/K7M9Q2X4T8/.test(page.url()),'no member number in URL');
+
+   // 5) iPhone: 공유 시트로 저장, 취소하면 취소 안내
+   if(width===390){
     await page.evaluate(()=>{
-     localStorage.removeItem('beagu-level-session-v1');
-     dispatchEvent(new Event('beagu:challenge-access-revoked'));
+     Object.defineProperty(navigator,'userAgent',{configurable:true,value:'iPhone'});
+     navigator.canShare=({files})=>files.length===1&&files[0].type==='image/png';
+     navigator.share=async data=>{window.shared=Object.keys(data).length===1&&data.files[0].size>1000&&data.files[0].name==='배구지수-회원증.png';if(window.cancelShare)throw new DOMException('cancelled','AbortError');};
     });
-    assert.equal(await page.locator('#saveMemberCard').isDisabled(),true);
-    assert.ok(await member.evaluate(el=>!(/MEMBERTEST|K7M9Q2X4T8/.test(el.textContent))));
+    await page.locator('#saveMemberCardPNG').click();
+    await page.getByText('회원증 저장 메뉴를 닫았습니다.',{exact:true}).waitFor();
+    assert.ok(await page.evaluate(()=>window.shared));
+    await page.evaluate(()=>{window.cancelShare=true;});
+    await page.locator('#saveMemberCardPNG').click();
+    await page.getByText('회원증 저장을 취소했습니다.',{exact:true}).waitFor();
+    await page.evaluate(()=>{delete navigator.userAgent;delete navigator.share;delete navigator.canShare;});
    }
+
+   // 6) Lv.2: 카드 등급과 PNG 문구 변화
+   await page.evaluate(()=>{window.state={level:2,total:200,code:'K7M9Q2X4T8',valid:true};window.privateFields=[];});
+   await page.evaluate(()=>window.dispatchEvent(new Event('beagu:level-state-updated')));
+   await page.waitForFunction(()=>document.getElementById('memberCardLevelTag').textContent==='Lv.2');
+   assert.equal(await page.locator('#memberCardCapture').getAttribute('data-level'),'2');
+   const pending2=page.waitForEvent('download');
+   await page.locator('#saveMemberCardPNG').click();
+   await (await pending2).delete();
+   assert.ok(await page.evaluate(()=>privateFields.includes('Lv.2')),'Lv.2 PNG');
+
+   // 7) 로그아웃: 회원증을 감추고 안내로 돌아간다
+   await page.evaluate(()=>{window.state.valid=false;localStorage.removeItem('beagu-level-session-v1');});
+   await page.evaluate(()=>window.dispatchEvent(new Event('beagu:participation-logged-out')));
+   await page.waitForFunction(()=>!document.getElementById('memberCardGuest').hidden&&document.getElementById('memberCardApp').hidden);
+   assert.equal(await page.locator('#memberCardGuest').isVisible(),true,'logged-out member card is hidden');
+
    assert.equal(leaks,0);assert.equal(errors,0);
-   console.log('PASS member card',width,'private PNG, honors, copy/denial, seven session states including shared-password denial and logout');
+   console.log('PASS member card',width,'guest/verified/Lv2, member number copy, PNG save & iOS share, honors, logout');
   }finally{await page.close();}
  }
 };

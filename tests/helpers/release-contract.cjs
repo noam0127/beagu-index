@@ -191,8 +191,9 @@ function priorGameLayout(html, file, version) {
   [fs.readFileSync(path.join(root, 'games.html'), 'utf8').match(header)[0], reference.match(header)[0]]
  ];
  if (html.includes('id="teacher-run-code"')) reviewed.push(
-  ['for="teacher-run-code">참여코드</label>', 'for="teacher-run-code">인증번호(참여코드)</label>'],
-  ['placeholder="참여코드를 입력하세요"', 'placeholder="발급받은 인증번호 입력"']
+  ...(html.includes('for="teacher-run-code">참여코드</label>')
+   ? [['for="teacher-run-code">참여코드</label>', 'for="teacher-run-code">인증번호(참여코드)</label>'],['placeholder="참여코드를 입력하세요"', 'placeholder="발급받은 인증번호 입력"']]
+   : [['for="teacher-run-code">회원번호</label>', 'for="teacher-run-code">인증번호(참여코드)</label>'],['placeholder="회원번호를 입력하세요"', 'placeholder="발급받은 인증번호 입력"'],['<button type="submit" data-game-lv1-submit>회원번호 입력</button>', '<button type="submit" data-game-lv1-submit>참여코드 입력</button>']])
  );
  for (const [after, before] of reviewed) {
   assert.equal(html.split(after).length, 2, 'one reviewed game-entry edit: '+after.slice(0,60));

@@ -16,8 +16,8 @@ for(const page of pages){
 }
 const ui=read('js/beagu-participation-auth-v2.js');
 assert.doesNotThrow(()=>new Script(ui),'Shared auth module parses');
-for(const phrase of ['참여코드 입력','로그인',
- '참여코드 입력','Lv.2 참여코드 받기',
+for(const phrase of ['회원번호 입력','로그인',
+ '회원번호 입력','Lv.2 회원번호 받기',
  '✓ Lv.1 · 설문 참여 완료','♛ Lv.2 · 챌린지 달성']){
  assert.ok(ui.includes(phrase),'Shared copy: '+phrase);
 }
@@ -158,7 +158,7 @@ async function exercise(level){
  assert.equal(nodes.get('#beaguParticipationForm').hidden,level===2);
  assert.ok(events.includes('beagu:participation-authenticated'));
  if(level===1){
-  assert.equal(nodes.get('#beaguParticipationCodeLabel').textContent,'참여코드');
+  assert.equal(nodes.get('#beaguParticipationCodeLabel').textContent,'회원번호');
   win.handlers['beagu:participation-open'][0]({detail:{targetLevel:2}});
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(nodes.get('#beaguParticipationSubmit').textContent,'로그인');

@@ -5,12 +5,12 @@
 // lock surfaces open the shared participation dialog.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-const ROUTES=['index.html','home.html','recent-schools.html','challenge.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html'];
-const LABELS=['볼리','둘러보기','나의 기록','챌린지','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
+const ROUTES=['index.html','home.html','recent-schools.html','challenge.html','member-card.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html'];
+const LABELS=['볼리','둘러보기','나의 기록','챌린지','회원증','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
 
 const pocket=read('js/beagu-pocket-court-v2.js');
-assert.deepEqual([...pocket.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES,'pocket routes');
-assert.deepEqual([...pocket.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[2]),LABELS,'pocket labels');
+assert.deepEqual([...pocket.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|member|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES,'pocket routes');
+assert.deepEqual([...pocket.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|member|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[2]),LABELS,'pocket labels');
 assert.match(read('styles/beagu-pocket-court-v2.css'),/#beaguPocketDrawer nav section\{padding:0;margin:0;background:transparent;border:0/,'drawer groups flat on reading pages');
 
 const comm=read('js/beagu-communication-court-v11406.js');
@@ -19,9 +19,9 @@ assert.deepEqual([...routesLine.matchAll(/\["([^"]+)", "([^"]+)",/g)].map(x=>x[1
 assert.deepEqual([...routesLine.matchAll(/\["([^"]+)", "([^"]+)",/g)].map(x=>x[2]),LABELS,'desktop labels');
 const fallbackLine=comm.split('\n').find(l=>l.startsWith('var mobileRoutes='));
 assert.deepEqual([...fallbackLine.matchAll(/\['([^']+)','([^']+)'\]/g)].map(x=>x[1]),
- ['index.html','home.html','recent-schools.html','statistics.html','games.html','challenge.html','survey.html','culture-reports.html','guide.html'],'fallback card routes');
+ ['index.html','home.html','recent-schools.html','statistics.html','games.html','challenge.html','member-card.html','survey.html','culture-reports.html','guide.html'],'fallback card routes');
 assert.deepEqual([...fallbackLine.matchAll(/\['([^']+)','([^']+)'\]/g)].map(x=>x[2]),
- ['볼리','둘러보기','나의 기록','비교','게임','챌린지','참여•통계','리포트','안내'],'fallback card labels');
+ ['볼리','둘러보기','나의 기록','비교','게임','챌린지','회원증','참여•통계','리포트','안내'],'fallback card labels');
 assert.match(read('styles/beagu-harmonious-court-v11500.css'),/#beagu-primary-nav\.beagu-home-service-nav section\{padding:0;margin:0;background:transparent;border:0/,'sidebar groups flat on reading pages');
 
 for(const page of ['index.html','school-qa.html']){
@@ -57,10 +57,10 @@ assert.match(card,/🔒 LV\.1/,'card LV.1 label');assert.match(card,/🔒 LV\.2/
 assert.doesNotMatch(card,/🔒 Lv\.[12]\+/,'no legacy plus lock label on card');
 const auth=read('js/beagu-participation-auth-v2.js');
 assert.match(auth,/\[data-beagu-lock-level\],\.d50-locked,\.tier-locked,\.compare-price-callout,\.report-reference-value/,'delegated lock handler');
-assert.match(auth,/<h2 id="beaguParticipationTitle">참여코드 입력<\/h2>/,'unified participation field title');
-assert.match(auth,/placeholder="참여코드 입력"/,'unified participation field placeholder');
-assert.match(auth,/Lv\.'\+level\+' 공통코드/,'shared badge shows common code');
-assert.match(auth,/Lv\.'\+verifiedAccount\+' 개인코드/,'personal badge shows personal code');
+assert.match(auth,/<h2 id="beaguParticipationTitle">회원번호 입력<\/h2>/,'unified participation field title');
+assert.match(auth,/placeholder="회원번호 입력/,'unified participation field placeholder');
+assert.match(auth,/Lv\.'\+level\+' 적립코드/,'shared badge shows common code');
+assert.match(auth,/Lv\.'\+verifiedAccount\+' 회원번호/,'personal badge shows personal code');
 assert.match(auth,/issue_lv1/,'Lv.1 issue path present');
 assert.match(auth,/showLevel1Issued/,'Lv.1 issue window present');
 assert.match(read('school-report.html'),/data-beagu-lock-level/,'report lock surfaces tagged');

@@ -22,8 +22,9 @@
   const certificate = get('certificate');
   const certificateMedal = get('certificateMedal');
   const certificateThanks = get('certificateThanks');
-  if (![panel, linkField, copyButton, status, progress, title, tag,
-      identityPanel, identityTitle, identityTag, identityReward, copyIdentityCode, referralCount].every(Boolean)) return;
+  if (![panel, linkField, copyButton, status, progress, title, tag, referralCount].every(Boolean)) return;
+  // v2.01.59: 회원증(개인 코드 카드)이 member-card.html로 분리되어 identity 패널 요소가 없을 수 있다.
+  // challenge.html에는 전용 조사 링크·유효 추천만 남으므로 identity 요소는 null 안전하게 다룬다.
 
   const endpoint = SUPABASE_URL + '/functions/v1/beagu-referral-link-v1';
   const sessionKey = 'beagu-level-session-v1';
@@ -81,33 +82,30 @@
       get('missionCount').textContent=countKnown&&Number.isInteger(count)?'('+count+'명 / 목표 1명)':'';
     }
     const loginCard=verifiedLoginLevel>=2&&(account3||!upgraded||!upgradedFromLv1);
-    identityPanel.hidden=loginCard;
+    if(identityPanel)identityPanel.hidden=loginCard;
     const loginPanel=get('challengeLoginCodePanel');if(loginPanel)loginPanel.hidden=!loginCard;
     const benefits=get('togetherBenefitsTitle'),list=get('togetherBenefitsList');
     if(benefits&&list){benefits.textContent='Lv.2 전용 혜택';
       const items=['확장 학교 상세자료 열람','최신 조사자료 열람','행정동 공동주택 평균 공시가격 열람'];
       list.replaceChildren(...items.map(item=>{const li=document.createElement('li');li.textContent=item;return li;}));}
-    identityPanel.classList.toggle('is-lv2', upgraded);
-    identityPanel.dataset.referralState = upgraded ? 'earned' : 'pending';
-    identityTitle.textContent = upgraded ? '추천으로 발급된 개인 Lv.2 참여코드' :
-      premiumVisual ? 'Lv.2 참여코드 확인 중' : 'Lv.2 참여코드(비활성)';
-    identityTag.textContent = upgraded ? '✓ Lv.2 인증 완료' :
+    if(identityPanel){identityPanel.classList.toggle('is-lv2', upgraded);identityPanel.dataset.referralState = upgraded ? 'earned' : 'pending';}
+    if(identityTitle)identityTitle.textContent = upgraded ? '추천으로 발급된 개인 Lv.2 회원번호' :
+      premiumVisual ? 'Lv.2 회원번호 확인 중' : 'Lv.2 회원번호(비활성)';
+    if(identityTag)identityTag.textContent = upgraded ? '✓ Lv.2 인증 완료' :
       premiumVisual ? 'Lv.2 로그인 완료 · 개인 코드 미확정' : '승급 대기';
     if(certificateLevelBanner)certificateLevelBanner.textContent = 'Lv.'+visualTier+' 챌린지 달성';
     if(certificate)certificate.dataset.level = String(visualTier);
     const medalTitle=certificateMedal?.querySelector?.('strong');if(medalTitle)medalTitle.textContent='LV.2 CHALLENGE HONOR';
-    if(stateLabel){stateLabel.hidden=!!currentLink&&count<1&&verifiedLoginLevel<2&&!upgraded;stateLabel.textContent=verifiedLoginLevel>=2?'Lv.2 인증 완료':upgraded?'Lv.2 참여코드 활성화 · 인증정보에서 확인':!currentLink?'추천 확인 중':count>=1?'권한 활성화 확인 중':'';}
+    if(stateLabel){stateLabel.hidden=!!currentLink&&count<1&&verifiedLoginLevel<2&&!upgraded;stateLabel.textContent=verifiedLoginLevel>=2?'Lv.2 인증 완료':upgraded?'Lv.2 회원번호 활성화 · 회원증에서 확인':!currentLink?'추천 확인 중':count>=1?'권한 활성화 확인 중':'';}
     if(meter)meter.hidden=premiumVisual;
-    copyIdentityCode.hidden = account3||!upgraded;
-    copyIdentityCode.disabled = account3||!upgraded || !lastIdentity;
+    if(copyIdentityCode){copyIdentityCode.hidden = account3||!upgraded;copyIdentityCode.disabled = account3||!upgraded || !lastIdentity;}
     if(vipMedal)vipMedal.hidden=!upgraded;
     if(certificateMedal)certificateMedal.hidden=true;
     renderCertificateGratitude(visualTier,count);
-    identityReward.hidden = !upgraded;
-    identityReward.textContent = upgraded
-      ? '🏅 공식 Lv.2 참여코드가 활성화되었습니다. 함께해 주셔서 감사합니다.'
-      : '';
-    copyIdentityCode.textContent = '참여코드 복사하기';
+    if(identityReward){identityReward.hidden = !upgraded;identityReward.textContent = upgraded
+      ? '🏅 공식 Lv.2 회원번호가 활성화되었습니다. 함께해 주셔서 감사합니다.'
+      : '';}
+    if(copyIdentityCode)copyIdentityCode.textContent = '회원번호 복사하기';
 
     // Invitation links must remain visible and copyable after promotion.
     title.textContent = '나의 전용 조사 링크';
@@ -210,7 +208,7 @@
       }
       const loginLevel = Number(get('challengeAccessPanel')?.getAttribute('data-auth-level') || 0);
       status.textContent = promoted
-        ? 'Lv.2 참여코드와 전용 조사 링크가 확인되었습니다.'
+        ? 'Lv.2 회원번호와 전용 조사 링크가 확인되었습니다.'
         : loginLevel >= 2
           ? '동료의 설문 참여가 확인되면 추천이 누적됩니다.'
           : '동료에게 링크를 보내 1명 이상 참여하면 Lv.2로 레벨업됩니다.';
@@ -219,7 +217,7 @@
       if(error?.status===401||error?.status===403||detail.bound===true){reset();window.dispatchEvent(new CustomEvent('beagu:referral-status-changed',{detail:{verified:false}}));}
       else {if(countHint&&lastSnapshot)countHint.textContent='마지막으로 확인된 실적 · 새로고침 필요';clearUnverifiedGratitude();}
       if(retry)retry.hidden=false;
-      if(error?.status===403)status.textContent=detail.bound?'개인 추천 기록의 소유자를 확인하지 못했습니다. 참여코드를 다시 인증해 주세요.':'소유자 확인에 실패했습니다. 처음 코드를 발급받은 브라우저에서 확인하거나 저장 설정을 확인해 주세요.';
+      if(error?.status===403)status.textContent=detail.bound?'개인 추천 기록의 소유자를 확인하지 못했습니다. 회원번호를 다시 인증해 주세요.':'소유자 확인에 실패했습니다. 처음 코드를 발급받은 브라우저에서 확인하거나 저장 설정을 확인해 주세요.';
       else if(error?.status===401)status.textContent='인증이 만료되었습니다. 다시 인증한 뒤 링크를 확인해 주세요.';
       else status.textContent='전용 조사 링크를 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.';
     }

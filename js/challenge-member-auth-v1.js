@@ -45,8 +45,8 @@ function paintMode(next){
  mode=next==='signup'?'signup':'signin';
  title.textContent=mode==='signup'?'Lv2 회원가입':'Lv2 로그인';
  description.textContent=mode==='signup'
-  ?'이메일로 계정을 만든 뒤 인증 메일을 확인하세요. Lv2 참여코드는 그대로 유지됩니다.'
-  :'정식 계정으로 로그인하세요. Lv2 참여코드는 별도로 인증됩니다.';
+  ?'이메일로 계정을 만든 뒤 인증 메일을 확인하세요. Lv2 회원번호는 그대로 유지됩니다.'
+  :'정식 계정으로 로그인하세요. Lv2 회원번호는 별도로 인증됩니다.';
  submit.textContent=mode==='signup'?'회원가입':'로그인하기';
  password.autocomplete=mode==='signup'?'new-password':'current-password';
  smsFields.hidden=mode!=='signup';
@@ -180,7 +180,7 @@ form.addEventListener('submit',async event=>{
   await showAccountStatus();
  }catch(error){
   message.textContent=error?.message==='LEVEL_REQUIRED'
-   ?'Lv2 참여코드를 다시 인증해 주세요.'
+   ?'Lv2 회원번호를 다시 인증해 주세요.'
    :mode==='signup'
     ?'회원가입을 완료하지 못했습니다. 이메일 또는 인증 설정을 확인해 주세요.'
     :'로그인에 실패했습니다. 이메일·비밀번호·인증 여부를 확인해 주세요.';
@@ -225,7 +225,7 @@ signOut.addEventListener('click',async()=>{
  try{await client.auth.signOut()}catch(_){}
  finally{busy=false;signOut.disabled=false}
  paintMode('signin');
- message.textContent='정식 계정에서 로그아웃했습니다. Lv2 참여코드 인증은 유지됩니다.';
+ message.textContent='정식 계정에서 로그아웃했습니다. Lv2 회원번호 인증은 유지됩니다.';
 });
 client.auth.onAuthStateChange(()=>{if(!overlay.hidden)queueMicrotask(()=>{void showAccountStatus()})});
 paintTier();

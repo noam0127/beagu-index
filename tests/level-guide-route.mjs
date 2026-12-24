@@ -8,7 +8,7 @@ for(const level of [0,1,2])assert.ok(page.includes('data-tier="'+level+'"'),'lev
 assert.match(page,/id="beaguLevelState"/);
 assert.match(page,/유효 초대 1명/,'Point-based Lv2 (200pt) or one valid invite qualifies for Lv2');
 assert.match(page,/href="challenge.html">Lv\.2 달성하기/,'Earn challenge link visible');
-assert.match(page,/href="search.html">참여코드 입력/,'Lv1 unified code input route');
+assert.match(page,/href="search.html">회원번호 입력/,'Lv1 unified code input route');
 assert.doesNotMatch(page,/레벨2 이용안내|2025 설문 참여|홈으로 돌아가기/);
 assert.doesNotMatch(page,/정식 계정 준비중|정식 계정 생성|Lv\.2\(임시\)|Lv\.2\(진\)/);
 assert.doesNotMatch(css,/pointer-events:none|cursor:not-allowed/,'Lv2 challenge link must remain enabled');
@@ -33,7 +33,7 @@ for(const path of pages){
  assert.match(html,/styles\/beagu-participation-auth-v2\.css/,'Shared responsive styles on '+path);
 }
 // Each route must load exactly one copy of each reviewed revision.
-const cacheRev='member20261216login',dialogRev='20261223-lv1-issue-r2';
+const cacheRev='20261224-v20159',dialogRev='20261224-v20159';
 for(const path of [...pages,'games.html','honor-hall.html','recent-schools.html','region-honor-hall.html','teacher-run-4-preview.html','school-mbti.html']){
  const html=read(path);
  const levelRefs=[...html.matchAll(/js\/beagu-level-state-v1\.js(?:\?v=[^"'\s<>]+)?/g)].map(m=>m[0]);

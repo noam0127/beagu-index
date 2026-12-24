@@ -54,7 +54,7 @@ function mockSupabase(){
   assert.equal(await page.evaluate(()=>sessionStorage.getItem('beagu-level-session-v1')),null);
   await page.waitForFunction(()=>!document.querySelector('.beagu-header-code button').disabled);
   mode='invalid';await field.tap();await field.fill(code);await submit.tap();
-  await page.waitForFunction(()=>document.querySelector('.beagu-header-code-feedback').textContent.includes('참여코드를 확인'));
+  await page.waitForFunction(()=>document.querySelector('.beagu-header-code-feedback').textContent.includes('회원번호를 확인'));
   assert.equal(await page.evaluate(()=>sessionStorage.getItem('beagu-level-session-v1')),null);
   mode='valid';await field.tap();await field.fill(code);await submit.tap();
   await page.waitForFunction(()=>document.querySelector('#beaguLevelState').textContent==='Lv.1');

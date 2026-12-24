@@ -18,7 +18,7 @@
    const signed=account===3&&verified===2&&verifiedToken===session();
    open.hidden=signed;login.hidden=signed;open.disabled=busy;login.disabled=busy;
    q('level3UpgradeHint').hidden=signed||eligible();
-   q('level3UpgradeHint').textContent=verified===null?'인증 상태를 확인하고 있습니다.':verified===2?'공용 Lv.2 코드로 인증한 경우 개인 Lv.2 참여코드로 다시 인증해 주세요.':'개인 Lv.2 참여코드를 받은 뒤 계정을 만들 수 있습니다.';
+   q('level3UpgradeHint').textContent=verified===null?'인증 상태를 확인하고 있습니다.':verified===2?'공용 Lv.2 코드로 인증한 경우 개인 Lv.2 회원번호로 다시 인증해 주세요.':'개인 Lv.2 회원번호를 받은 뒤 계정을 만들 수 있습니다.';
    q('level3Current').textContent=signed?'Lv.3 · 계정 이용 중':eligible()?'Lv.2 · 계정 생성 가능':verified===null?'인증 확인 중':'Lv.'+verified+' · 나의 계정';
    open.setAttribute('aria-pressed',String(mode==='register'));login.setAttribute('aria-pressed',String(mode==='login'));
    if(signed){form.hidden=true;clear();mode='';status.textContent='Lv.3 나의 계정 이용 중';}
@@ -31,7 +31,7 @@
    if(busy||account===3)return;
    if(next==='register'&&!eligible()){
      pendingCreate=true;
-     status.textContent=verified===null?'인증 상태 확인 후 다시 눌러 주세요.':verified===2?'개인 Lv.2 참여코드로 인증하면 계정을 만들 수 있습니다.':'설문 참여 및 유효 추천 1건 달성 후 개인 Lv.2 코드로 인증해 주세요.';
+     status.textContent=verified===null?'인증 상태 확인 후 다시 눌러 주세요.':verified===2?'개인 Lv.2 회원번호로 인증하면 계정을 만들 수 있습니다.':'설문 참여 및 유효 추천 1건 달성 후 개인 Lv.2 코드로 인증해 주세요.';
      if(verified===null)window.dispatchEvent(new Event('beagu:level-state-change'));
      else window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{rebind:verified===2&&provisional===true}}));
      return;
@@ -85,7 +85,7 @@
      account=3;verified=2;provisional=false;verifiedToken=data.token;pendingCreate=false;paint();
      status.textContent=register?'Lv.3 레벨업 완료':'Lv.3 로그인 완료';
    }catch(err){
-     status.textContent=err.message==='ACCOUNT_UNAVAILABLE'?'계정 서버 기능이 활성화되어 있지 않거나 연결되지 않았습니다.':err.message==='INVALID_USERNAME'?'아이디 형식을 확인해 주세요.':err.message==='INVALID_PASSWORD'&&register?'비밀번호 형식을 확인해 주세요.':err.status===429?'인증 요청이 많습니다. 잠시 후 다시 시도해 주세요.':err.status===409?'계정을 만들 수 없습니다. 다른 아이디를 사용하거나 이미 만든 계정으로 로그인해 주세요.':err.status===401?'아이디 또는 비밀번호를 확인해 주세요.':err.status===403?'개인 Lv.2 참여코드로 다시 인증해 주세요.':'계정 기능을 이용할 수 없습니다. 연결을 확인해 주세요.';
+     status.textContent=err.message==='ACCOUNT_UNAVAILABLE'?'계정 서버 기능이 활성화되어 있지 않거나 연결되지 않았습니다.':err.message==='INVALID_USERNAME'?'아이디 형식을 확인해 주세요.':err.message==='INVALID_PASSWORD'&&register?'비밀번호 형식을 확인해 주세요.':err.status===429?'인증 요청이 많습니다. 잠시 후 다시 시도해 주세요.':err.status===409?'계정을 만들 수 없습니다. 다른 아이디를 사용하거나 이미 만든 계정으로 로그인해 주세요.':err.status===401?'아이디 또는 비밀번호를 확인해 주세요.':err.status===403?'개인 Lv.2 회원번호로 다시 인증해 주세요.':'계정 기능을 이용할 수 없습니다. 연결을 확인해 주세요.';
    }finally{clear();busy=false;submit.disabled=false;open.disabled=false;login.disabled=false;}
  });
  function handleHash(){if(location.hash==='#level3-create'){pendingCreate=true;card.scrollIntoView?.({block:'start'});if(eligible())show('register');}else if(location.hash==='#level3-account'&&account!==3){pendingCreate=false;show('login');}}
