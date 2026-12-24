@@ -168,3 +168,34 @@ test("쿠폰번호 등록 오류 매핑: 잘못된 쿠폰 401, 회원 비활성 
   assert.equal(noId.status, 400);
   assert.equal(noId.body.error, "COUPON_MEMBER_REQUIRED");
 });
+
+// v2.01.59 경제 원칙: 레벨=누적 획득, 잔액=사용 포함, Lv.0 비설문·비쿠폰 상한 99, Lv.1+ 무제한.
+test("경제 원칙: 레벨은 누적 획득 기준이며 사용(spend)은 레벨을 내리지 않는다", async () => {
+  const { levelFromEarned, lv0CappedAward, canCrossLv1FromLv0, LV0_EARNED_CAP } = await import("../supabase/functions/_shared/points-system-v1.mjs");
+  assert.equal(LV0_EARNED_CAP, 99);
+  // 적립 249 중 120을 사용해 잔액 129여도 레벨은 Lv.2
+  const view = buildPointsSummaryView({ total_points: 129, earned_points: 249, level: 2, policy: { lv1_threshold: 100, lv2_threshold: 200 }, ledger: [] });
+  assert.equal(view.level, 2);
+  assert.equal(view.earned_points, 249);
+  assert.equal(view.total_points, 129);
+  // 레벨이 비어 있으면 누적 획득으로 계산(잔액이 아닌)
+  const fallback = buildPointsSummaryView({ total_points: 50, earned_points: 100, policy: { lv1_threshold: 100, lv2_threshold: 200 } });
+  assert.equal(fallback.level, 1);
+  // 다음 레벨까지는 누적 획득 기준
+  assert.equal(fallback.points_to_next, 100);
+  assert.equal(levelFromEarned(100), 1);
+  assert.equal(levelFromEarned(200), 2);
+  // Lv.0: 게임 적립은 99개 상한(100개 도달 불가)
+  assert.equal(canCrossLv1FromLv0("SURVEY_STAGE1"), true);
+  assert.equal(canCrossLv1FromLv0("COUPON_LV1"), true);
+  assert.equal(canCrossLv1FromLv0("GAME_BALL"), false);
+  assert.equal(canCrossLv1FromLv0("STORE_SPEND"), false);
+  assert.equal(lv0CappedAward("GAME_BALL", 60, 0), 60);
+  assert.equal(lv0CappedAward("GAME_BALL", 60, 60), 39);
+  assert.equal(lv0CappedAward("GAME_BALL", 10, 99), 0);
+  assert.equal(lv0CappedAward("SURVEY_STAGE1", 100, 99), 100);
+  // Lv.1 이상은 상한 없음
+  assert.equal(lv0CappedAward("GAME_BALL", 500, 100), 500);
+  assert.equal(POINT_REASON_LABELS.GAME_BALL, "배구공 찾기 게임 적립");
+  assert.equal(POINT_REASON_LABELS.STORE_SPEND, "스토어 배구공 사용");
+});

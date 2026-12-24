@@ -19,7 +19,35 @@ export const POINT_REASON_LABELS = Object.freeze({
   LEGACY_LV2_UPGRADE: "기존 Lv.1 → Lv.2 일괄 승급",
   ADMIN_ADJUST: "관리자 배구공 조정",
   COUPON_LV1: "쿠폰번호 등록 (Lv.1 배구공)",
+  GAME_BALL: "배구공 찾기 게임 적립",
+  STORE_SPEND: "스토어 배구공 사용",
 });
+
+// v2.01.59 경제 원칙: 레벨 판정(누적 획득)과 사용 가능 잔액(보유 배구공) 분리.
+// Lv.0에서 Lv.1 기준(100개)을 넘길 수 있는 적립 사유(설문·쿠폰·소급·관리자·유효 초대).
+export const LV0_UNCAPPED_REASONS = Object.freeze([
+  "SURVEY_STAGE1", "SURVEY_STAGE2", "SURVEY_STAGE3", "SURVEY_STAGE4", "SURVEY_STAGE5",
+  "COUPON_LV1", "INVITE_VALID", "LEGACY_LV1_GRANT", "LEGACY_LV2_UPGRADE", "ADMIN_ADJUST",
+]);
+export const LV0_EARNED_CAP = 99;
+
+/** Lv.0 상태에서 이 사유의 적립이 Lv.1 기준을 넘을 수 있는지(설문·쿠폰·소급·관리자·초대만 허용). */
+export function canCrossLv1FromLv0(reason) {
+  return LV0_UNCAPPED_REASONS.includes(String(reason || ""));
+}
+
+/** Lv.0 상한(99개)을 적용한 실제 적립 개수. Lv.1 이상이면 상한 없이 그대로 적립한다. */
+export function lv0CappedAward(reason, requested, earnedBefore, lv1Threshold = 100) {
+  const points = Number.isFinite(Number(requested)) ? Math.max(0, Number(requested)) : 0;
+  const earned = Number.isFinite(Number(earnedBefore)) ? Math.max(0, Number(earnedBefore)) : 0;
+  if (earned >= lv1Threshold || canCrossLv1FromLv0(reason)) return points;
+  return Math.max(0, Math.min(points, LV0_EARNED_CAP - earned));
+}
+
+/** 레벨은 누적 획득(양수 적립 합계)만으로 결정한다. 차감(spend)은 레벨에 영향을 주지 않는다. */
+export function levelFromEarned(earnedPoints, policy = {}) {
+  return computeLevelFromPoints(earnedPoints, policy);
+}
 
 /** 현재 배구공이 100개 미만이면 부족분만, 이미 100개 이상이면 0개(쿠폰으로 Lv.2 우회 방지). */
 export function couponTopUpPoints(currentPoints, threshold = COUPON_LV1_TARGET_POINTS) {
@@ -292,13 +320,17 @@ export function buildPointsSummaryView(rpcData) {
   const d = rpcData && typeof rpcData === "object" ? rpcData : {};
   const policy = d.policy && typeof d.policy === "object" ? d.policy : { lv1_threshold: 100, lv2_threshold: 200 };
   const total = Number.isFinite(Number(d.total_points)) ? Number(d.total_points) : 0;
-  const level = Number.isInteger(d.level) ? d.level : computeLevelFromPoints(total, policy);
+  // v2.01.59 경제 원칙: 레벨·다음 레벨까지는 '누적 획득(양수 적립 합계)' 기준,
+  // 보유 배구공(total_points)은 사용(spend)을 뺀 잔액이다. 사용해도 레벨은 내려가지 않는다.
+  const earned = Number.isFinite(Number(d.earned_points)) ? Number(d.earned_points) : total;
+  const level = Number.isInteger(d.level) ? d.level : computeLevelFromPoints(earned, policy);
   const lv1 = Number(policy.lv1_threshold ?? 100);
   const lv2 = Number(policy.lv2_threshold ?? 200);
   const nextThreshold = level === 0 ? lv1 : level === 1 ? lv2 : null;
-  const pointsToNext = nextThreshold === null ? 0 : Math.max(0, nextThreshold - total);
+  const pointsToNext = nextThreshold === null ? 0 : Math.max(0, nextThreshold - earned);
   return {
     total_points: total,
+    earned_points: earned,
     level,
     next_level: level < 2 ? level + 1 : null,
     points_to_next: pointsToNext,
