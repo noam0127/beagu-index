@@ -1483,11 +1483,20 @@ export const SERVICE_FAQ = Object.freeze([
     answer: "플레이 → 선생님배구 1.0에서 학교를 고르면 컴퓨터와 대결, 사람과 대결(전국 선생님 랜덤 매칭) 중에 고를 수 있어요. 25점을 먼저 내면 이기고 승자는 포인트를 2배로 받아요. 게임 결과는 학교 조사 결과와 따로 쌓여요.",
   }),
   Object.freeze({
+    id: "survey-join",
+    title: "2026 교직문화 조사(설문)는 어떻게 참여하나요?",
+    url: "survey.html",
+    urlLabel: "2026 조사 참여하기",
+    keywords: ["조사참여", "조사 참여", "설문참여", "설문 참여", "참여 방법", "설문 어떻게", "조사 어떻게"],
+    exclude: /참여\s*율|참여\s*통계|참여\s*학교\s*수|qr|큐알/i,
+    answer: "메뉴의 조사 참여(2026 조사)에서 바로 참여하실 수 있어요. 1단계 핵심 문항만 마쳐도 배구공 100개가 적립돼 Lv.1이 열리고, 2~5단계를 이어서 답하면 Lv.2(200개)까지 올라가요. 응답은 학교 통계로만 쓰이고 개인과는 연결되지 않아요.",
+  }),
+  Object.freeze({
     id: "survey-qr",
     title: "조사 QR코드는 어떻게 쓰나요?",
     url: "faq.html",
     urlLabel: "조사 QR코드 사용법",
-    keywords: ["qr", "큐알", "조사 참여", "설문 참여", "참여 방법"],
+    keywords: ["qr", "큐알", "조사 qr", "설문 qr"],
     // 조사 참여율·참여 통계는 참여 방법 FAQ가 아니라 통계 질문이므로 AI 해석으로 보낸다.
     exclude: /참여\s*율|참여\s*통계|참여\s*학교\s*수/,
     answer: "학교 상세의 공유 또는 더보기 → 조사 QR코드를 누르면 QR 이미지가 나와요. 조사 기간에 QR을 누르거나 카메라로 스캔하면 설문이 열려요. 참여 전에 지역·교육지원청·학교명이 맞는지 확인해 주세요.",
@@ -1788,6 +1797,7 @@ export const SERVICE_FAQ_EXTRAS = Object.freeze({
   "certificate-shot": Object.freeze({ links: Object.freeze([["명예의 전당", "honor-hall.html"], ["훈장·명예의 전당 안내", "guide-honor.html"]]), followUps: Object.freeze([["훈장은 어떻게 받아?", "훈장은 어떻게 받나요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"]]) }),
   "school-mbti": Object.freeze({ links: Object.freeze([["학교 MBTI 16유형", "school-mbti.html"], ["자료 공개·열람 기준", "release-policy.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["배구지수가 높으면 좋은 학교인가요?", "배구지수가 높으면 좋은 학교인가요?"]]) }),
   "teacher-volleyball": Object.freeze({ links: Object.freeze([["플레이(게임) 안내", "guide-game.html"], ["역대 게임 기록", "arcade-history.html?rank=total"]]), followUps: Object.freeze([["게임포인트가 배구지수에 영향을 주나요?", "게임포인트가 배구지수에 영향을 주나요?"], ["훈장은 어떻게 받아?", "훈장은 어떻게 받나요?"]]) }),
+  "survey-join": Object.freeze({ links: Object.freeze([["2026 조사 참여하기", "survey.html"], ["내 배구공·회원증 확인", "member-card.html"], ["자료 공개·열람 기준", "release-policy.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["적립코드는 어떻게 쓰나요?", "적립코드는 어떻게 쓰나요?"], ["배구지수가 뭐예요?", "배구지수가 뭐예요?"]]) }),
   "survey-qr": Object.freeze({ links: Object.freeze([["2026 조사 참여 안내", "survey.html"], ["자료 공개·열람 기준", "release-policy.html"], ["내 배구공·레벨 현황", "levels.html"]]), followUps: Object.freeze([["설문 응답을 고치고 싶어요", "설문 응답을 고치고 싶어요"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["배구지수가 뭐예요?", "배구지수가 뭐예요?"]]) }),
   "game-point": Object.freeze({ links: Object.freeze([["플레이(게임) 안내", "guide-game.html"], ["역대 게임 기록", "arcade-history.html?rank=total"]]), followUps: Object.freeze([["선생님배구는 어떻게 해?", "선생님배구는 어떻게 하나요?"], ["훈장은 어떻게 받아?", "훈장은 어떻게 받나요?"]]) }),
   "before-transfer": Object.freeze({ links: Object.freeze([["실전 가이드 모음", "guide.html"], ["배구지수 읽는 법", "methodology.html"], ["학교·지역 찾기", "search.html"]]), followUps: Object.freeze([["좋은 학교는 어떤 학교야?", "좋은 학교는 어떤 학교인가요?"], ["작은 학교랑 큰 학교 중 어디가 나을까?", "작은 학교와 큰 학교 중 어디가 더 나을까요?"], ["신규 발령인데 학교 어떻게 고르면 좋아?", "신규 발령인데 학교는 어떻게 고르면 좋아?"]]) }),
@@ -1850,7 +1860,7 @@ export function buildSchoolQuickFollowUps(input = {}) {
   if (name) push("school_info", "학교 기본정보·위치 보기", `${name}은 어떤 학교야?`);
   if (short) push("region_leave", `${short} 조퇴 구두보고 비율 보기`, `2025년 ${short} 조퇴 구두보고 비율 알려줘`);
   push("howto_read", "배구지수 읽는 법 알려줘", "백분위는 어떻게 해석해요?");
-  push("survey_join", "설문 참여하고 Lv.1 열기", "조사 QR코드는 어떻게 쓰나요?");
+  push("survey_join", "설문 참여하고 Lv.1 열기", "2026 조사는 어떻게 참여하나요?");
   return chips.slice(0, 4);
 }
 
