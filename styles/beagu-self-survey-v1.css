@@ -416,3 +416,5 @@
     transition: none;
   }
 }
+
+.bss-school-empty{margin:0;padding:10px 12px;border-radius:10px;background:#f5f8ff;color:#52647d;font-size:13px;line-height:1.5}
