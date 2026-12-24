@@ -17,6 +17,8 @@
  .home-topic-copy{min-width:0;flex:1}
  .home-topic-title{font-size:20px;line-height:1.35;font-weight:800;letter-spacing:-.025em;margin:0 0 4px;overflow-wrap:anywhere;word-break:keep-all}
  .home-topic-description{font-size:13px;line-height:1.5;color:#52657a;margin:0;overflow-wrap:anywhere;word-break:keep-all}
+.home-topic-link{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;color:#1d4ed8;text-decoration:none}
+.home-topic-link:hover,.home-topic-link:focus-visible{text-decoration:underline}
  .home-topic-navigation{display:flex;align-items:center;gap:6px;flex:0 0 auto}
  body.beagu-page-home .home-topic-arrow{
   display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;
