@@ -56,6 +56,14 @@ async function routes(page,tracker){
    if(body.action==='verify')return tier?respond(200,{level:tier,provisional:false,expires_at:new Date(Date.now()+30*86400000).toISOString()}):respond(401,{error:'AUTH_REQUIRED'});
    if(body.action==='logout'){tracker.sessionPromoted=false;return respond(200,{ok:true});}
    if(!tier)return respond(401,{error:'AUTH_REQUIRED'});
+   if(body.action==='points_summary'){
+     // v2.01.59: 회원증은 member-card.html에서 points_summary(personal_code 포함)를 읽는다.
+     const level=tier,total=level>=2?200:level===1?100:0;
+     const otherDevice=tracker.crossDevice&&token===token1&&level===1;
+     const referralCode=level>=2?'OWNR2CODE':otherDevice?'OTHR1CODE':'OWNR1CODE';
+     return respond(200,{level,effective_level:level,total_points:total,earned_points:total,personal_code:otherDevice?'B2C3D4E5F6':code,ledger:[],referral_code:level>=1?referralCode:null,referrals:{code:level>=1?referralCode:null,valid_count:tracker.count,daily_remaining:null,yearly_remaining:null,unlimited:true,points_per_valid:100}});
+   }
+   if(body.action==='referral_code')return respond(200,{code:token===token1?(tracker.crossDevice?'OTHR1CODE':'OWNR1CODE'):'OWNR2CODE'});
    if(body.action==='ranked_schools'){tracker.searchTiers.push(tier);return respond(200,{schools:[{...school,housing_price_won:tier>=1?school.housing_price_won:null}],total:1});}
    if(body.action==='school')return respond(200,{rows:[],schoolQuestionModes:[],questionResults2026:[]});
    return respond(200,{rows:[],schools:[]});
@@ -161,9 +169,9 @@ async function search(page,level){
   await waitText(page,'#challengeReferralCount','0건');
   assert.equal(await page.locator('#certificate').getAttribute('data-level'),'1');
   assert.equal(await page.locator('#certificateMilestone').isVisible(),true);
-  assert.equal(await page.locator('#togetherIdentityDetails summary,details#togetherIdentityDetails').count(),0);
-  assert.equal(await page.locator('#identityCode').isVisible(),true,'proven existing Lv1 owners can see their personal code');
-  assert.equal(await page.locator('#identityCode').innerText(),code);
+  assert.equal(await page.locator('#identityCode, #copyIdentityCode, #togetherIdentityDetails, #challengeLoginCodePanel, #challengeIdentityPanel').count(),0,'member card panels moved to member-card.html');
+  assert.equal(await page.locator('#goMemberCard').isVisible(),true,'challenge links to the member card');
+  assert.equal(await page.locator('#goMemberCard').getAttribute('href'),'member-card.html');
   assert.equal(await page.locator('#loungeLink').getAttribute('href'),'https://indischool.com/tweets/channels/lounge');
   assert.equal(await page.locator('#loungeLink').getAttribute('target'),'_blank');
   const lv1=await png(page,path.join(out,cfg.name+'-lv1.png'));
@@ -174,6 +182,16 @@ async function search(page,level){
   assert.ok(copied.includes(publicLink)&&!copied.includes(code)&&!copied.includes(token1));
   await fit(page);
   await page.screenshot({path:path.join(out,cfg.name+'-challenge-lv1.png'),fullPage:true});
+  // v2.01.59: 회원번호·배구공·초대 링크는 회원증(member-card.html)에서 확인한다.
+  await goto(page,'member-card.html');
+  await waitText(page,'#memberCardNumber',code);
+  assert.equal(await page.locator('#memberCardLevelTag').innerText(),'Lv.1');
+  assert.equal((await page.locator('#memberCardBalls').innerText()).trim(),'100개');
+  assert.equal(await page.locator('#memberCardInviteLink').inputValue(),origin+'/survey.html?ref=OWNR1CODE');
+  await fit(page);
+  await page.screenshot({path:path.join(out,cfg.name+'-member-card-lv1.png'),fullPage:true});
+  await goto(page,'challenge.html');
+  await waitText(page,'#challengeReferralCount','0건');
   tracker.count=1;tracker.promoted=false;
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await waitText(page,'#togetherReferralState','권한 활성화 확인 중');
@@ -185,14 +203,21 @@ async function search(page,level){
   assert.equal(await page.locator('#beaguLevelState').getAttribute('data-level'),'2','Server-confirmed session promotion must be visible');
   const lv2=await png(page,path.join(out,cfg.name+'-lv2.png'));
   assert.ok(!lv1.equals(lv2),'PNG must change when certificate tier changes');
-  assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);
-  assert.equal(await page.locator('#identityCode').innerText(),code);
-  tracker.count=3;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  assert.equal(await page.locator('#identityCode, #togetherIdentityDetails').count(),0,'member card panels moved to member-card.html');
+  assert.equal(await page.locator('#goMemberCard').isVisible(),true,'challenge links to the member card');
+  tracker.count=3;
+  await goto(page,'challenge.html');
   await waitText(page,'#challengeReferralCount','3건');
   assert.equal(await page.locator('#participantNo').innerText(),'777번째');
   assert.equal(await page.locator('#togetherBenefitsState').count(),0);
   await fit(page);
   await page.screenshot({path:path.join(out,cfg.name+'-challenge-lv2.png'),fullPage:true});
+  await goto(page,'member-card.html');
+  await waitText(page,'#memberCardNumber',code);
+  assert.equal(await page.locator('#memberCardLevelTag').innerText(),'Lv.2');
+  assert.equal((await page.locator('#memberCardBalls').innerText()).trim(),'200개');
+  await fit(page);
+  await page.screenshot({path:path.join(out,cfg.name+'-member-card-lv2.png'),fullPage:true});
   await search(page,2);
   assert.ok(tracker.searchTiers.includes(2));
   await goto(page,'statistics.html');
@@ -221,15 +246,16 @@ async function search(page,level){
   tracker.count=1; // Personal Lv2 must have an earned referral on the server.
   await login(page,code,2);
   await waitText(page,'#challengeReferralCount','1건');
-  assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);
-  await waitText(page,'#challengeLoginCode',code);
-  assert.equal(await page.locator('#challengeLoginCodePanel').isVisible(),true);
-  assert.equal(await page.locator('#challengeIdentityPanel').isHidden(),true);
-  assert.ok(await page.locator('#challengeLoginCodePanel').evaluate(el=>el.classList.contains('is-lv2')));
-  assert.ok(!(await page.locator('#certificate').innerText()).includes(code));
-  await page.reload();await waitText(page,'#challengeLoginCode',code);
-  assert.equal(await page.locator('#togetherIdentityDetails').isVisible(),true);
-  assert.equal(await page.locator('#challengeIdentityPanel').isHidden(),true);
+  assert.equal(await page.locator('#identityCode, #togetherIdentityDetails, #challengeLoginCodePanel, #challengeIdentityPanel').count(),0,'member card panels live on member-card.html');
+  assert.ok(!(await page.locator('#certificate').innerText()).includes(code),'member number must never appear in the public certificate');
+  await goto(page,'member-card.html');
+  await waitText(page,'#memberCardNumber',code);
+  assert.equal(await page.locator('#memberCardLevelTag').innerText(),'Lv.2');
+  assert.equal(await page.locator('#memberCardCapture').getAttribute('data-level'),'2');
+  assert.ok(!(await page.locator('#memberCardCapture').innerText()).includes(token1)&&!(await page.locator('#memberCardCapture').innerText()).includes(token2),'session tokens never rendered');
+  await page.reload();await waitText(page,'#memberCardNumber',code);
+  assert.equal(await page.locator('#memberCardLevelTag').innerText(),'Lv.2');
+  await goto(page,'challenge.html');
   await waitText(page,'#challengeReferralCount','1건');
   await waitText(page,'#togetherReferralState','Lv.2 인증 완료');
   assert.equal(await page.locator('#certificate').getAttribute('data-level'),'2');
@@ -245,15 +271,16 @@ async function search(page,level){
     await login(second,code,2);
     await waitText(second,'#participantNo','777번째');await waitText(second,'#challengeReferralCount','3건');
     assert.equal(await second.locator('#challengeReferralLink').inputValue(),publicLink);
-    assert.equal(await second.locator('#togetherIdentityDetails').isVisible(),true);
-    assert.equal(await second.locator('#challengeLoginCode').innerText(),code);
-    assert.equal(await second.locator('#challengeIdentityPanel').isHidden(),true);
-    assert.equal(await second.locator('#challengeLoginCodePanel').isVisible(),true);
-    assert.equal(await second.locator('#challengeIdentityPanel').getAttribute('data-referral-state'),'earned');
+    assert.equal(await second.locator('#identityCode, #togetherIdentityDetails, #challengeLoginCodePanel, #challengeIdentityPanel').count(),0,'member card panels live on member-card.html');
+    await goto(second,'member-card.html');
+    await waitText(second,'#memberCardNumber',code);
+    assert.equal(await second.locator('#memberCardLevelTag').innerText(),'Lv.2');
+    assert.equal(await second.locator('#memberCardInviteLink').inputValue(),origin+'/survey.html?ref=OWNR2CODE');
+    await goto(second,'challenge.html');
+    await second.waitForFunction(()=>document.querySelector('#beaguLevelState')?.dataset.level==='2');
     await second.locator('#beaguLevelState').click();await second.locator('#beaguParticipationLogout').click();
     await second.waitForFunction(()=>document.querySelector('#beaguLevelState')?.dataset.level==='0');
     assert.equal(await second.locator('#challengeReferralLink').inputValue(),'');
-    assert.equal(await second.locator('#challengeLoginCode').textContent(),'');
     assert.equal(await second.evaluate(()=>sessionStorage.getItem('beagu-login-code-mask-v1')),null);
   }finally{await other.close();}
   assert.deepEqual(errors,[],'Unhandled page exceptions');

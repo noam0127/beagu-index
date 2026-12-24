@@ -17,10 +17,11 @@ async function startPreview(connectionString,{port=0,initializeDatabase=true}={}
     const response=await handler(request);requests.push({method:req.method,status:response.status});
     res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));return;
    }
-   if(url.pathname==='/challenge.html'||url.pathname==='/'){
-    let html=fs.readFileSync('challenge.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+   if(url.pathname==='/member-card.html'||url.pathname==='/'){
+    // v2.01.59: 회원증(회원번호 만들기 포함)은 member-card.html로 옮겼다.
+    let html=fs.readFileSync('member-card.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
     html=html.replace('<main id="main-content">','<main id="main-content"><p role="note">격리 개발 미리보기 · 합성자료 사용 · 운영 서버 연결 없음</p>');
-    html=html.replace('</body>',`<script>window.SUPABASE_URL=location.origin;document.getElementById('challengeAccessPanel').hidden=true;window.turnstile={render:(target,options)=>{queueMicrotask(()=>options.callback('fixture-'+options.cData));return 1;},remove:()=>{}};</script><script src="/js/beagu-level-state-v1.js"></script><script src="/js/challenge.js"></script><script src="/js/beagu-member-stage1-v1.js"></script></body>`);
+    html=html.replace('</body>',`<script>window.SUPABASE_URL=location.origin;window.turnstile={render:(target,options)=>{queueMicrotask(()=>options.callback('fixture-'+options.cData));return 1;},remove:()=>{}};</script><script src="/js/beagu-level-state-v1.js"></script><script src="/js/beagu-member-card-v1.js"></script><script src="/js/beagu-member-stage1-v1.js"></script></body>`);
     // The preview substitutes only the external bot service. Production handler,
     // RPC SQL and browser code are the candidate files.
     html=html.replace('<head>','<head><meta name="referrer" content="no-referrer">');
@@ -46,4 +47,4 @@ async function startPreview(connectionString,{port=0,initializeDatabase=true}={}
 }
 module.exports={startPreview};
 if(require.main===module)startPreview(process.env.BEAGU_MEMBER_TEST_DATABASE_URL,{port:8000,initializeDatabase:process.env.BEAGU_MEMBER_PREVIEW_EXISTING!=='true'})
- .then(({origin})=>console.log('Isolated development preview: '+origin+'/challenge.html')).catch(e=>{console.error(e.message);process.exitCode=1;});
+ .then(({origin})=>console.log('Isolated development preview: '+origin+'/member-card.html')).catch(e=>{console.error(e.message);process.exitCode=1;});

@@ -13,7 +13,7 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
     page.on('pageerror',e=>errors.push(e.message));
     page.on('request',r=>assert.ok(!/M0-|[a-f0-9]{64}/.test(r.url()),'no credentials in URL'));
     page.on('response',async r=>{if(r.url().endsWith('/beagu-level-api')){const j=await r.json().catch(()=>({}));if(j.token)identities.push({memberId:j.memberId,level:j.level,kind:j.authKind});}});
-    await page.route('**/*',r=>r.request().url().startsWith(fixture.origin)?r.continue():r.abort());await page.goto(fixture.origin+'/challenge.html');
+    await page.route('**/*',r=>r.request().url().startsWith(fixture.origin)?r.continue():r.abort());await page.goto(fixture.origin+'/member-card.html');
    }
    const login=async(page,code,level)=>{
     await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationCode').fill(code);await page.locator('#beaguParticipationSubmit').click();
@@ -36,14 +36,14 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
     await dialog.locator('.bl1-skip').click();
     const issuedCode=(await dialog.locator('.bl1-codebox code').innerText()).trim();
     assert.match(issuedCode,/^[A-HJ-NP-Z2-9]{10}$/);
-    assert.match(await dialog.locator('h2').innerText(),/Lv\.1 개인참여코드가 발급됐어요/);
+    assert.match(await dialog.locator('h2').innerText(),/Lv\.1 회원번호가 발급됐어요/);
     await dialog.locator('.bl1-close').click();await dialog.waitFor({state:'detached'});
-    await page.waitForFunction(()=>document.getElementById('beaguParticipationOverlay').hidden&&document.getElementById('beaguLevelState').textContent==='Lv.1 개인코드'&&document.getElementById('beaguLevelState').dataset.authKind==='personal');
+    await page.waitForFunction(()=>document.getElementById('beaguParticipationOverlay').hidden&&document.getElementById('beaguLevelState').textContent==='Lv.1 회원번호'&&document.getElementById('beaguLevelState').dataset.authKind==='personal');
     return issuedCode;
    };
    const loginSharedFallback=async page=>{
     await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationCode').fill('SharedLv1Fixture');await page.locator('#beaguParticipationSubmit').click();
-    await page.waitForFunction(()=>document.getElementById('beaguParticipationMessage').textContent.includes('공통참여코드로 들어왔어요')&&document.getElementById('beaguLevelState').textContent==='Lv.1 공통코드'&&document.getElementById('beaguLevelState').dataset.authKind==='shared');
+    await page.waitForFunction(()=>document.getElementById('beaguParticipationMessage').textContent.includes('쿠폰번호로 들어왔어요')&&document.getElementById('beaguLevelState').textContent==='Lv.1 쿠폰번호'&&document.getElementById('beaguLevelState').dataset.authKind==='shared');
     await page.locator('[data-beagu-close]').click();
     await page.waitForFunction(()=>document.getElementById('beaguParticipationOverlay').hidden);
    };
@@ -57,7 +57,7 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
    assert.equal(await count(),before+1);
    await login(pages[1],code,0);await pages[1].locator('#lv0MemberCard').waitFor({state:'visible'});
    assert.equal(await pages[1].locator('#lv0MemberCode').innerText(),code);assert.equal(await count(),before+1);
-   for(const p of pages.slice(0,2)){assert.ok(await p.locator('#challengeProtected').isHidden());assert.ok(await p.locator('#createMemberCode').isHidden());}
+   for(const p of pages.slice(0,2)){assert.ok(await p.locator('#memberCardApp').isHidden(),'Lv0 personal login does not open the verified member card app');assert.ok(await p.locator('#createMemberCode').isHidden());}
    await logout(pages[1]);await login(pages[1],code,0);assert.equal(await count(),before+1);
    await pages[1].reload();await pages[1].locator('#lv0MemberCard').waitFor({state:'visible'});assert.equal(await pages[1].locator('#lv0MemberCode').innerText(),code);
    await pages[2].locator('#beaguLevelState').click();await pages[2].locator('#beaguParticipationCode').fill('INVALID99X');await pages[2].locator('#beaguParticipationSubmit').click();
@@ -69,7 +69,7 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
    const issuedMemberId=(await fixture.pool.query('select member_id from beagu_private.member_short_codes_v2 where participation_code=$1',[issuedCode])).rows[0].member_id;
    await pages[2].locator('#lv0MemberCard').waitFor({state:'visible'});
    assert.equal(await pages[2].locator('#lv0MemberCode').innerText(),issuedCode,'member card shows the issued personal code');
-   await pages[2].locator('#beaguLevelState').click();assert.match(await pages[2].locator('#beaguParticipationTier').innerText(),/Lv\.1 개인코드/);
+   await pages[2].locator('#beaguLevelState').click();assert.match(await pages[2].locator('#beaguParticipationTier').innerText(),/Lv\.1 회원번호/);
    await pages[2].locator('#beaguParticipationLogout').click();
    await pages[2].waitForFunction(()=>!localStorage.getItem('beagu-level-session-v1')&&!localStorage.getItem('beagu-member-login-session-v2'));
    await login(pages[2],issuedCode,1);assert.equal(identities.at(-1).memberId,issuedMemberId);assert.equal(identities.at(-1).kind,'personal');await logout(pages[2]);
@@ -100,13 +100,13 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
     await page.locator('#beaguParticipationSubmit').click();await waitKind('personal');
     assert.equal(identities.at(-1).memberId,first.memberId);
     await page.reload();await waitKind('personal');
-    assert.equal(await page.locator('#beaguLevelState').textContent(),'Lv.1 개인코드');
+    assert.equal(await page.locator('#beaguLevelState').textContent(),'Lv.1 회원번호');
     await logout(page);
    }
    blockIssue=false;
    console.log('PASS personal login '+width+' common-code issuance, shared fallback to personal, code and member PNG, reload');
-   await login(pages[2],'BG26-ABCDEF-GHJKLM',2);assert.equal(identities.at(-1).level,2);assert.ok(await pages[2].locator('#challengeProtected').isVisible());await logout(pages[2]);
-   await login(pages[2],'ZZZZZZZZZ3',3);assert.ok(await pages[2].locator('#challengeProtected').isHidden(),'fixture Lv3 cannot activate existing protected services');await logout(pages[2]);
+   await login(pages[2],'BG26-ABCDEF-GHJKLM',2);assert.equal(identities.at(-1).level,2);assert.match(await pages[2].locator('#beaguLevelState').textContent(),/^Lv\.2/);await logout(pages[2]);
+   await login(pages[2],'ZZZZZZZZZ3',3);assert.ok(await pages[2].locator('#memberCardApp').isHidden(),'fixture Lv3 cannot activate existing protected services');await logout(pages[2]);
    assert.ok(await pages[0].locator('#lv0MemberCard').evaluate(e=>e.scrollWidth<=e.clientWidth+2&&e.getBoundingClientRect().right<=innerWidth+1));
    assert.deepEqual(errors,[]);for(const c of contexts)await c.close();
    console.log('PASS member stage2 browser '+width+': real UI/API/PostgreSQL; 10-char code; separate devices; same member; logout/relogin; invalid/common-code-issued Lv1/shared fallback/Lv2/isolated Lv3; no level grant or URL leak');

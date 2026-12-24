@@ -19,7 +19,7 @@ const {startPreview}=require('./helpers/member-stage1-preview.cjs');
     });
    }
    const before=Number((await fixture.pool.query('select count(*) n from beagu_private.members_v1')).rows[0].n);
-   await Promise.all(pages.map(page=>page.goto(fixture.origin+'/challenge.html')));
+   await Promise.all(pages.map(page=>page.goto(fixture.origin+'/member-card.html')));
    for(const page of pages)await page.waitForFunction(()=>!document.getElementById('createMemberCode').disabled);
    assert.equal(Number((await fixture.pool.query('select count(*) n from beagu_private.members_v1')).rows[0].n),before,'visit must not issue');
    // Both tabs dispatch repeated clicks simultaneously. Web Locks + DB uniqueness agree.
@@ -31,7 +31,7 @@ const {startPreview}=require('./helpers/member-stage1-preview.cjs');
    for(const page of pages){
     assert.ok(await page.locator('#createMemberCode').isHidden());
     assert.ok(await page.locator('#memberGuestNotice').isHidden());
-    assert.ok(await page.locator('#challengeProtected').isHidden(),'Lv0 does not unlock challenge or school level access');
+    assert.ok(await page.locator('#memberCardApp').isHidden(),'Lv0 does not unlock the verified member card app or school level access');
     assert.equal(await page.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),null);
     assert.ok(await page.evaluate(()=>!Object.values(localStorage).some(value=>/^M0-/.test(value))));
     assert.ok(await page.locator('#lv0MemberCard').evaluate(el=>el.scrollWidth<=el.clientWidth+2&&el.getBoundingClientRect().right<=innerWidth+1),'responsive card');

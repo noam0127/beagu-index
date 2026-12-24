@@ -31,10 +31,11 @@ async function startPreview(connectionString,{port=0,initializeDatabase=true}={}
     }
     requests.push({path:u.pathname,action,status:response.status});res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));return;
    }
-   if(u.pathname==='/'||u.pathname==='/challenge.html'){
-    let html=fs.readFileSync('challenge.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+   if(u.pathname==='/'||u.pathname==='/member-card.html'){
+    // v2.01.59: 회원증·회원번호 만들기 화면은 member-card.html이다.
+    let html=fs.readFileSync('member-card.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
     html=html.replace('<main id="main-content">','<main id="main-content"><p role="note">격리 개발 미리보기 · 합성 회원과 기록 · 운영 연결 없음 · Lv.3은 시험 전용</p><details><summary>시험용 참여코드</summary><p>Lv.1: K7M9Q2X4T8 · Lv.2: BG26-ABCDEF-GHJKLM · 공통 Lv.1: SharedLv1Fixture · 시험 Lv.3: ZZZZZZZZZ3</p></details>');
-    html=html.replace('</body>',`<script>window.SUPABASE_URL=location.origin;window.turnstile={render:(target,options)=>{queueMicrotask(()=>options.callback('fixture-'+options.cData));return 1;},remove:()=>{}};</script><script src="/js/beagu-level-state-v1.js"></script><script src="/js/beagu-participation-auth-v2.js"></script><script src="/js/challenge.js"></script><script src="/js/challenge-access-v1.js"></script><script src="/js/beagu-member-stage1-v1.js"></script></body>`);
+    html=html.replace('</body>',`<script>window.SUPABASE_URL=location.origin;window.turnstile={render:(target,options)=>{queueMicrotask(()=>options.callback('fixture-'+options.cData));return 1;},remove:()=>{}};</script><script src="/js/beagu-level-state-v1.js"></script><script src="/js/beagu-participation-auth-v2.js"></script><script src="/js/beagu-member-card-v1.js"></script><script src="/js/beagu-member-stage1-v1.js"></script></body>`);
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; frame-src 'none'"});res.end(html);return;
    }
    const file=path.resolve('.'+decodeURIComponent(u.pathname));
@@ -49,4 +50,4 @@ async function startPreview(connectionString,{port=0,initializeDatabase=true}={}
  return {origin,pool,requests,close:async()=>{await new Promise(resolve=>server.close(resolve));await pool.end();}};
 }
 module.exports={startPreview};
-if(require.main===module)startPreview(process.env.BEAGU_MEMBER_LOGIN_DATABASE_URL,{port:8002,initializeDatabase:process.env.BEAGU_MEMBER_PREVIEW_EXISTING!=='true'}).then(x=>console.log('Isolated member login preview: '+x.origin+'/challenge.html')).catch(e=>{console.error(e.message);process.exitCode=1;});
+if(require.main===module)startPreview(process.env.BEAGU_MEMBER_LOGIN_DATABASE_URL,{port:8002,initializeDatabase:process.env.BEAGU_MEMBER_PREVIEW_EXISTING!=='true'}).then(x=>console.log('Isolated member login preview: '+x.origin+'/member-card.html')).catch(e=>{console.error(e.message);process.exitCode=1;});
