@@ -1,4 +1,5 @@
 // Auto-synced from supabase/functions/_shared/questionnaire-2026.mjs
+// Q51은 비공개 주관식(5스테이지 「현장의 목소리」) 문항으로 공개 카탈로그(questionnaire-2026.mjs)에 없다.
 export const SURVEY_CATALOG = {
   "Q01": {
     "question": "교직원 친목·체육·회식에 참여하지 않겠다는 선택이 자연스럽게 받아들여진다.",
@@ -846,5 +847,16 @@ export const SURVEY_CATALOG = {
     "rows": [],
     "columns": [],
     "description": "마지막 객관식 질문입니다. 좋거나 나쁜 방향에 관계없이, 현재 학교에 대한 평가나 계속 근무할지의 판단에 가장 크게 작용하는 한 가지를 선택해 주세요. 비슷한 요소가 여럿이라도 가장 크게 영향을 주는 것 하나만 골라 주세요. 학교의 실제 상태와 개인의 중요도는 다를 수 있습니다."
+  },
+  "Q51": {
+    "question": "학교 교직문화에 관해 자유롭게 남기고 싶은 이야기가 있으신가요?",
+    "kind": "textarea",
+    "options": [],
+    "rows": [],
+    "columns": [],
+    "description": "5스테이지 「현장의 목소리」 주관식 문항입니다. 이 항목은 비공개로 보관되며 외부에 그대로 노출되지 않습니다. 공백 제외 30자 이상이면 +30pt, 100자 이상 구체적 맥락이면 +70pt, 250자 이상 사례·원인·조언이 담기면 최대 +120pt가 지급됩니다. 건너뛰고 0pt로 제출할 수도 있습니다.",
+    "optional": true,
+    "private": true,
+    "max_length": 2000
   }
 };

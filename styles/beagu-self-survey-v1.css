@@ -303,3 +303,116 @@
     animation: none;
   }
 }
+
+/* 5스테이지 주관식 — 실시간 글자 수·예상 포인트 등급 안내 */
+.bss-subjective-feedback {
+  display: grid;
+  gap: 8px;
+  padding: 13px 14px;
+  border: 1px solid #d7e2f5;
+  border-radius: 14px;
+  background: #f6f9ff;
+}
+
+.bss-subjective-meter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bss-char-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: #3f5274;
+  font-variant-numeric: tabular-nums;
+}
+
+.bss-char-count strong {
+  font-size: 17px;
+  color: #1f3c86;
+}
+
+.bss-char-count span {
+  font-weight: 600;
+  color: #6a7a94;
+}
+
+.bss-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: #e8edf8;
+  color: #4a5c7d;
+  white-space: nowrap;
+}
+
+.bss-tier-pill[data-tier="basic"] {
+  background: #e8f1ff;
+  color: #2451b5;
+}
+
+.bss-tier-pill[data-tier="faithful"] {
+  background: #e4f6ef;
+  color: #136b53;
+}
+
+.bss-tier-pill[data-tier="deep"] {
+  background: #fff1d9;
+  color: #8a5300;
+}
+
+.bss-tier-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #dfe8f7;
+  overflow: hidden;
+}
+
+.bss-tier-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: #8ea2c8;
+  transition: width 200ms ease;
+}
+
+.bss-tier-fill[data-tier="basic"] {
+  background: #3d6ee0;
+}
+
+.bss-tier-fill[data-tier="faithful"] {
+  background: #1b8a6e;
+}
+
+.bss-tier-fill[data-tier="deep"] {
+  background: #d98a1a;
+}
+
+.bss-subjective-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #34496f;
+  word-break: keep-all;
+}
+
+.bss-subjective-warn {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #a3421f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bss-tier-fill {
+    transition: none;
+  }
+}
