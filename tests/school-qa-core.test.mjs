@@ -1083,11 +1083,11 @@ test("상담 첫 두 문장 지침: buildAssistantPrompt가 재진술·명료화
   assert.match(edgeIndexSource, /const COUNSEL_QUESTION_RE =/);
 });
 
-test("상담 폴백 7종(lesson·admin·transfer·parent·welfare·colleague·general): AI 장애 시에도 첫 두 문장은 재진술 → 감정 반영·타당화", () => {
+test("상담 폴백 8종(lesson·admin·transfer·parent·leave·welfare·colleague·general): AI 장애 시에도 첫 두 문장은 재진술 → 감정 반영·타당화", () => {
   const fallback = extractBollyLiteral("TEACHER_SUPPORT_FALLBACK");
   assert.deepEqual(
     Object.keys(fallback).sort(),
-    ["admin", "colleague", "general", "lesson", "parent", "transfer", "welfare"],
+    ["admin", "colleague", "general", "leave", "lesson", "parent", "transfer", "welfare"],
   );
   for (const [topic, text] of Object.entries(fallback)) {
     const sentences = text.split(/(?<=[.!?])\s+/u).filter(Boolean);
@@ -1106,6 +1106,9 @@ test("상담 폴백 7종(lesson·admin·transfer·parent·welfare·colleague·ge
   assert.equal(route("학부모 민원 때문에 힘들어요"), "parent");
   assert.equal(route("공문과 서류가 너무 많아요"), "admin");
   assert.equal(route("병가 쓰고 싶은데 눈치 보여요"), "welfare");
+  assert.equal(route("자녀가 둘인데 가족돌봄휴가 10일 다 유급인가요?"), "leave");
+  assert.equal(route("육아휴직 수당은 언제까지 나오나요?"), "leave");
+  assert.equal(route("교직 9년 차 장기재직휴가 경과조치가 있나요?"), "leave");
   assert.equal(route("전보 고민이에요"), "transfer");
   assert.equal(route("동료 선생님과 갈등이 있어요"), "colleague");
   assert.equal(route("수업 설계가 막혀요"), "lesson");
