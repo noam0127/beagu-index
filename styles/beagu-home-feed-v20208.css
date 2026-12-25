@@ -108,7 +108,7 @@ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-fe
    1024·1280px의 3·4열 좁은 카드(약 240px)에서 4열 지표 칸이 넘치지 않는다. */
 html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-metric-value{font-size:min(clamp(16px,1.3vw,29px),6.9cqw)!important}
 html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-mean-label{font-size:clamp(12px,0.9vw,19px)!important}
-html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-mean-value{font-size:clamp(22px,1.85vw,40px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-mean-value{font-size:clamp(22px,1.85vw,40px)!important;white-space:nowrap!important}
 html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-mean:not([data-mean-state="ready"]) .beagu-feed-mean-value{font-size:clamp(14px,1.15vw,25px)!important}
 html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .school-like-count,
 html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .school-view-number{font-size:clamp(13px,0.95vw,20px)!important}
