@@ -1,31 +1,31 @@
-/* v2.02.15 · 볼리 토스 미니게임 — 답을 기다리는 작은 창(대기 말풍선) 안에서 도는 토스 게임
+/* v2.02.19 · 볼리 토스 미니게임 — 떨어지는 볼리 한 마리를 쳐서 계속 띄우는 한-공 토스
  *
- * - 석담님 지시(2026-12-25): "기다리는 순간에도 배구 토스 게임하도록 해줘. 데스크탑은 클릭으로만, 모바일은 터치로만."
- *   "배구 토스 게임은 역시 작은 창 안이 게임창이 돼." "배구공 크기 거의 5배로, 손 모양도 자연스럽고 귀여운 토스 손동작으로."
- * - v2.02.15: 수동 실행 모드(opts.manual=true) — 「배구토스게임」「게임하고 싶어」·회원번호 재발급 대기에서
- *   바로 띄우는 인라인 게임 창. 제목줄 오른쪽에 「종료하기」 버튼이 생기고, 누르면 공들이 밖으로 날아가며 닫힌다.
- *   (수동 모드도 클릭/터치 분리·얼굴 있는 장갑·큰 공·10초 성공 배구공 적립은 그대로)
- * - 이 엔진은 화면만 그린다. 전체 화면·좌측 메뉴를 덮지 않고, 넘겨받은 작은 창(container) 안에만 게임판을 붙인다.
- * - 배구공: 기존 34px 이모지 → 지름 80~88px SVG 배구공(지름 2.3~2.6배 = 면적 약 5.6~6.7배). 창 너비에 맞춰 CSS 변수 --toss-ball로 정한다.
- * - 손: 둥글고 앙증맞은 양손(장갑) 캐릭터가 공 아래에서 받아 올린다. 토스할 때 살짝 굽혔다 펴지는 모션(.is-bumping).
- * - 입력 엄격 분리:
- *     · 데스크탑(마우스·키보드) → click(마우스 클릭·Enter/Space)만. pointerdown·touch를 무시하고 hover/mousemove는 아무 일도 하지 않는다.
- *     · 모바일(터치 기기) → pointerdown(터치)·touchstart만. click은 달지 않는다.
- * - 10초 이상 공을 떨어뜨리지 않으면 배구공 1개 적립(beagu-level-api action=toss_award).
+ * - 석담님 지시(2026-12-25, qa 1157·1161):
+ *   "배구토스게임에서 공을 하나로 줄여줘. 그 공은 상단의 볼리 이미지가 떨어져서 볼리를 때리는 걸로 하면 재밌을 것 같아.
+ *    볼리를 때리면 좌, 우, 상단으로 불규칙하게 튀고, 하단 채팅창에 닿으면 지는 식으로 하면 좋을 것 같아.
+ *    학생 두명 캐릭터는 삭제해줘."
+ *   "여러 대화에서 대기가 걸리니 배구토스게임이 여러개가 나오는구나. 한 질문이 끝나도 채팅창이 살아있어서
+ *    후속 질문을 할 수 있되 배구토스게임은 하나로 통일해서 계속 이어가는 걸로 해"
+ * - v2.02.19: 공은 하나 — 위쪽의 볼리 이미지(둥근 볼리 얼굴) 한 마리가 떨어지고, 그 볼리를 치면 좌·우·상단으로
+ *   불규칙하게 튕긴다. 학생 두 명(장갑 양손) 캐릭터는 없앴다.
+ *     · ready  처음 열면 볼리가 위쪽에 떠서 첫 타격을 기다린다(가만히 있어도 지지 않는다).
+ *     · live   볼리를 치면 시작 — 좌·우 벽과 위쪽 천장에 튕기며 떨어지고, 놓치면 계속 내려간다.
+ *     · lost   볼리가 게임 영역 바닥(하단 채팅창 경계)에 닿으면 패배. 「다시 도전」 버튼으로 한 판 더.
+ * - 제목줄 오른쪽 「종료하기」 버튼(.toss-end)은 모든 게임 창에 있다. 누르면 공이 날아가며 닫히고 opts.onEnd를 부른다.
+ *   게임 창을 하나만 쓸지(단일 인스턴스)는 부르는 쪽(채팅 페이지·위젯)이 관리한다.
+ * - 입력 엄격 분리: 데스크탑(마우스·키보드)은 click만, 모바일(터치 기기)은 pointerdown(터치)만. hover/mousemove 없음.
+ * - 10초 이상 공을 놓치지 않고 버티면 배구공 1개 적립(beagu-level-api action=toss_award).
  *   하루 5개·최소 간격·Lv.0 상한(99개) 등 자격·한도 판단은 전부 서버가 한다. 이 화면은 서버가 준 결과만 보여 준다.
- * - 답이 도착하면 exit(): 물리·새 적립을 멈추고, 이미 보낸 적립 요청은 최대 1.4초 기다려 결과를 잃지 않은 뒤 창을 접는다.
- *   창이 화면에서 떨어져 나가면(isConnected=false) 스스로 멈춘다.
+ * - 이 엔진은 화면만 그린다. 넘겨받은 container 안에만 게임판을 붙인다(전체 화면·좌측 메뉴를 덮지 않는다).
  */
 (function () {
   "use strict";
   if (typeof window === "undefined" || typeof document === "undefined") return;
-  if (window.BeaguBollyToss && window.BeaguBollyToss.version === "v2.02.15") return;
+  if (window.BeaguBollyToss && window.BeaguBollyToss.version === "v2.02.19") return;
 
   const NS = "http://www.w3.org/2000/svg";
-  const TOSS_GRAVITY = 980;
+  const TOSS_GRAVITY = 900;
   const TOSS_SURVIVE_MS = 10000;
-  const TOSS_EXTRA_MS = [6000, 12000, 18000];
-  const TOSS_MAX_BALLS = 4;
   const TOSS_LEVEL_API = "https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api";
   const TOSS_EXIT_AWARD_WAIT_MS = 1400;
   const TOSS_EXIT_ANIM_MS = 360;
@@ -41,69 +41,36 @@
     return node;
   }
 
-  /* 선명한 SVG 배구공 — 흰 바탕에 파란 패널 띠 (띠는 공 둘레 안으로 잘라 그린다) */
-  let ballSeq = 0;
-  function ballSvg() {
-    ballSeq += 1;
-    const clipId = "toss-ball-clip-" + ballSeq;
-    const root = svgNode("svg", { viewBox: "0 0 64 64", "aria-hidden": "true", focusable: "false" });
+  /* 둥근 볼리 이미지 — 채팅 상단의 볼리와 같은 얼굴(크림색 몸통·발그레한 볼·작은 미소)에 배구공 실밥을 옅게 넣었다.
+     "상단의 볼리 이미지가 떨어져서 볼리를 때리는" 그 한 마리가 바로 이 볼리다. */
+  let bollySeq = 0;
+  function bollySvg() {
+    bollySeq += 1;
+    const gid = "toss-bolly-body-" + bollySeq;
+    const root = svgNode("svg", { viewBox: "0 0 120 120", "aria-hidden": "true", focusable: "false" });
     const defs = svgNode("defs", {});
-    const clip = svgNode("clipPath", { id: clipId });
-    clip.append(svgNode("circle", { cx: 32, cy: 32, r: 29.4 }));
-    defs.append(clip);
-    const seams = svgNode("g", { "clip-path": "url(#" + clipId + ")" });
-    seams.append(
-      svgNode("path", { d: "M31.2 2.6c-6.6 11.4-9.5 24.9-6.8 38.4 1.3 6.4 4.2 12.4 8.6 17.6", fill: "none", stroke: "#1d4ed8", "stroke-width": 2.4, "stroke-linecap": "round" }),
-      svgNode("path", { d: "M57.2 6.2c-9.9 4.3-17.9 12.2-22.4 22.1-2.7 6-3.9 12.6-3.4 19.1.3 3.6 1.2 7.2 2.7 10.6", fill: "none", stroke: "#1d4ed8", "stroke-width": 2.4, "stroke-linecap": "round" }),
-      svgNode("path", { d: "M3.1 30.8c8.5-5.5 18.6-8 28.5-7.1 9.2.8 17.9 4.6 24.6 10.9", fill: "none", stroke: "#1d4ed8", "stroke-width": 2.4, "stroke-linecap": "round" }),
-      svgNode("path", { d: "M7.4 48.2c8.2-1.6 16.7-1.4 24.8.7 8.4 2.2 15.8 6.8 21.1 13", fill: "none", stroke: "#1d4ed8", "stroke-width": 2.4, "stroke-linecap": "round" }),
-      svgNode("path", { d: "M4 14.5c8.6 3.6 15.4 10 19.2 18.4", fill: "none", stroke: "#1d4ed8", "stroke-width": 2.4, "stroke-linecap": "round", opacity: ".55" }),
-      svgNode("ellipse", { cx: 20.5, cy: 15.5, rx: 8.2, ry: 3.8, fill: "#bfdbfe", opacity: ".8", transform: "rotate(-32 20.5 15.5)" })
+    const grad = svgNode("radialGradient", { id: gid, cx: "38%", cy: "30%", r: "80%" });
+    grad.append(
+      svgNode("stop", { offset: "0%", "stop-color": "#fffaf0" }),
+      svgNode("stop", { offset: "55%", "stop-color": "#f7ecd9" }),
+      svgNode("stop", { offset: "100%", "stop-color": "#ecdcc0" })
     );
+    defs.append(grad);
     root.append(
       defs,
-      svgNode("circle", { cx: 32, cy: 32, r: 29.4, fill: "#ffffff" }),
-      seams,
-      svgNode("circle", { cx: 32, cy: 32, r: 29.4, fill: "none", stroke: "#1d4ed8", "stroke-width": 2.6 })
+      svgNode("circle", { cx: 60, cy: 60, r: 52, fill: "url(#" + gid + ")" }),
+      svgNode("path", { d: "M12 42 Q46 58 42 114", fill: "none", stroke: "#d9c8a6", "stroke-width": 2.4, "stroke-linecap": "round", opacity: ".55" }),
+      svgNode("path", { d: "M46 8 Q64 34 108 28", fill: "none", stroke: "#d9c8a6", "stroke-width": 2.4, "stroke-linecap": "round", opacity: ".55" }),
+      svgNode("ellipse", { cx: 40, cy: 34, rx: 17, ry: 10, fill: "#ffffff", opacity: ".55", transform: "rotate(-24 40 34)" }),
+      svgNode("circle", { cx: 60, cy: 60, r: 52, fill: "none", stroke: "#e3d3b4", "stroke-width": 2 }),
+      svgNode("circle", { cx: 47, cy: 59, r: 3.6, fill: "#4a3f30" }),
+      svgNode("circle", { cx: 73, cy: 59, r: 3.6, fill: "#4a3f30" }),
+      svgNode("circle", { cx: 48.3, cy: 57.7, r: 1.2, fill: "#ffffff" }),
+      svgNode("circle", { cx: 74.3, cy: 57.7, r: 1.2, fill: "#ffffff" }),
+      svgNode("path", { d: "M54 70 Q60 75.5 66 70", fill: "none", stroke: "#4a3f30", "stroke-width": 2.8, "stroke-linecap": "round" }),
+      svgNode("ellipse", { cx: 37, cy: 68, rx: 6, ry: 4, fill: "#f4b8c4", opacity: ".8" }),
+      svgNode("ellipse", { cx: 83, cy: 68, rx: 6, ry: 4, fill: "#f4b8c4", opacity: ".8" })
     );
-    return root;
-  }
-
-  /* 귀여운 양손(장갑) — 볼리 저지 소매가 달린 둥근 장갑 두 개가 마주 모여 공을 받아 올린다 */
-  function handsSvg() {
-    const root = svgNode("svg", { viewBox: "18 21 144 67", "aria-hidden": "true", focusable: "false" });
-    root.append(svgNode("ellipse", { cx: 90, cy: 84, rx: 58, ry: 4, fill: "#1d4ed8", opacity: ".10" }));
-    const mitten = () => {
-      const g = svgNode("g", {});
-      // 소매(볼리 저지) — 장갑보다 먼저 그려 뒤에 둔다
-      g.append(
-        svgNode("rect", { x: -20, y: -19, width: 40, height: 20, rx: 9, fill: "#3b6fd4", stroke: "#1e4bb0", "stroke-width": 2.6 }),
-        svgNode("path", { d: "M-12 -9 H 12", fill: "none", stroke: "#ffffff", "stroke-width": 3, "stroke-linecap": "round", opacity: ".9" }),
-        // 엄지
-        svgNode("ellipse", { cx: -23, cy: -30, rx: 7.5, ry: 12, fill: "#ffe6cc", stroke: "#d39864", "stroke-width": 2.8, transform: "rotate(-26 -23 -30)" }),
-        // 둥근 장갑 손바닥
-        svgNode("rect", { x: -23, y: -63, width: 46, height: 50, rx: 22, fill: "#ffe6cc", stroke: "#d39864", "stroke-width": 2.8 }),
-        // 손가락 결 두 개
-        svgNode("path", { d: "M-8 -57 Q -5 -50 -7 -43", fill: "none", stroke: "#e3ae82", "stroke-width": 2.2, "stroke-linecap": "round", opacity: ".9" }),
-        svgNode("path", { d: "M8 -57 Q 5 -50 7 -43", fill: "none", stroke: "#e3ae82", "stroke-width": 2.2, "stroke-linecap": "round", opacity: ".9" }),
-        // 귀여운 얼굴
-        svgNode("circle", { cx: -9, cy: -33, r: 2.4, fill: "#7a4a2a" }),
-        svgNode("circle", { cx: 9, cy: -33, r: 2.4, fill: "#7a4a2a" }),
-        svgNode("path", { d: "M-5 -26 Q 0 -21.5 5 -26", fill: "none", stroke: "#7a4a2a", "stroke-width": 2.2, "stroke-linecap": "round" }),
-        svgNode("ellipse", { cx: -14.5, cy: -27.5, rx: 4, ry: 2.6, fill: "#f7a9b3", opacity: ".75" }),
-        svgNode("ellipse", { cx: 14.5, cy: -27.5, rx: 4, ry: 2.6, fill: "#f7a9b3", opacity: ".75" }),
-        // 윤기
-        svgNode("ellipse", { cx: -9, cy: -53, rx: 7, ry: 3, fill: "#ffffff", opacity: ".5", transform: "rotate(-16 -9 -53)" })
-      );
-      return g;
-    };
-    const left = mitten();
-    left.setAttribute("transform", "translate(52 84) rotate(22)");
-    const rightWrap = svgNode("g", { transform: "translate(180 0) scale(-1 1)" });
-    const right = mitten();
-    right.setAttribute("transform", "translate(52 84) rotate(22)");
-    rightWrap.append(right);
-    root.append(left, rightWrap);
     return root;
   }
 
@@ -132,15 +99,17 @@
       return !!(window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(hover: none)").matches);
     } catch (_) { return false; }
   }
+  function nowMs() {
+    return typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now();
+  }
 
   function mount(container, options) {
     const opts = options || {};
     if (!container || typeof document.createElementNS !== "function") return null;
     const reduced = prefersReducedMotion();
     const touchMode = isTouchDevice();
-    const manual = opts.manual === true;
 
-    /* --- 작은 창 --- */
+    /* --- 게임 창 --- */
     const arena = document.createElement("div");
     arena.className = "toss-arena" + (opts.variant === "compact" ? " toss-arena--compact" : "");
     arena.dataset.tossArena = "1";
@@ -159,19 +128,14 @@
     const titleSub = document.createElement("span");
     titleSub.className = "toss-title-sub";
     titleSub.textContent = touchMode ? "터치로 토스" : "클릭으로 토스";
-    // v2.02.15: 수동 실행 모드에서는 「종료하기」 버튼을 제목줄에 둔다.
-    let endBtn = null;
-    if (manual) {
-      endBtn = document.createElement("button");
-      endBtn.type = "button";
-      endBtn.className = "toss-end";
-      endBtn.dataset.tossEnd = "1";
-      endBtn.setAttribute("aria-label", "토스 게임 종료하기");
-      endBtn.textContent = "종료하기";
-      titlebar.append(dots, title, titleSub, endBtn);
-    } else {
-      titlebar.append(dots, title, titleSub);
-    }
+    // v2.02.19: 게임 창마다 제목줄 오른쪽에 「종료하기」 버튼이 있다. 누르면 게임 창을 닫는다.
+    const endBtn = document.createElement("button");
+    endBtn.type = "button";
+    endBtn.className = "toss-end";
+    endBtn.dataset.tossEnd = "1";
+    endBtn.setAttribute("aria-label", "토스 게임 종료하기");
+    endBtn.textContent = "종료하기";
+    titlebar.append(dots, title, titleSub, endBtn);
 
     const top = document.createElement("div");
     top.className = "toss-top";
@@ -180,43 +144,44 @@
     const who = document.createElement("span");
     who.className = "toss-bubble-who";
     who.textContent = "볼리";
-    bubble.append(who, document.createTextNode(manual ? " 토스 연습하자! 10초 넘기면 배구공 +1" : " 기다리는 동안 토스 연습하자!"));
+    bubble.append(who, document.createTextNode(" 떨어지는 볼리를 쳐서 계속 띄워요!"));
     top.append(bubble);
 
+    /* 진행 문구 — 대기 중이면 점(…)을 함께 보여 준다. 부르는 쪽이 만든 stageLine이 있으면 그걸 쓴다. */
     let stageLine = opts.stageLine || null;
     let labelEl = null;
+    let dotsEl = null;
     if (!stageLine) {
       stageLine = document.createElement("div");
       stageLine.className = "pending-line";
       labelEl = document.createElement("span");
       labelEl.className = "pending-stage";
-      labelEl.textContent = opts.stageLabel || (manual ? "끝내려면 오른쪽 위 「종료하기」를 눌러요" : DEFAULT_STAGE_LABEL);
-      if (manual) {
-        // 수동 실행 모드는 답을 기다리는 중이 아니므로 점(…) 표시를 두지 않는다.
-        stageLine.append(labelEl);
-      } else {
-        const dots2 = document.createElement("span");
-        dots2.className = "pending-dots";
-        dots2.setAttribute("aria-hidden", "true");
-        dots2.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
-        stageLine.append(labelEl, dots2);
-      }
+      labelEl.textContent = opts.stageLabel || DEFAULT_STAGE_LABEL;
+      dotsEl = document.createElement("span");
+      dotsEl.className = "pending-dots";
+      dotsEl.setAttribute("aria-hidden", "true");
+      dotsEl.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+      stageLine.append(labelEl, dotsEl);
     } else {
       labelEl = typeof stageLine.querySelector === "function" ? stageLine.querySelector(".pending-stage") : null;
+      dotsEl = typeof stageLine.querySelector === "function" ? stageLine.querySelector(".pending-dots") : null;
     }
+    let waiting = opts.waiting === true;
+    if (dotsEl && dotsEl.style) dotsEl.style.display = waiting ? "" : "none";
     top.append(stageLine);
 
     const stage = document.createElement("div");
     stage.className = "toss-stage";
     stage.dataset.tossStage = "1";
+    // 게임 영역 바닥 = 하단 채팅창 경계. 볼리가 여기에 닿으면 패배.
     const floor = document.createElement("div");
     floor.className = "toss-floor";
     floor.setAttribute("aria-hidden", "true");
-    const hands = document.createElement("div");
-    hands.className = "toss-hands";
-    hands.setAttribute("aria-hidden", "true");
-    hands.append(handsSvg());
-    stage.append(floor, hands);
+    const floorLabel = document.createElement("span");
+    floorLabel.className = "toss-floor-label";
+    floorLabel.textContent = "하단 채팅창";
+    floor.append(floorLabel);
+    stage.append(floor);
 
     const bottom = document.createElement("div");
     bottom.className = "toss-bottom";
@@ -225,40 +190,45 @@
     const timeEl = document.createElement("span");
     timeEl.className = "toss-time";
     timeEl.textContent = "0.0초";
-    const countEl = document.createElement("span");
-    countEl.textContent = "공 1개";
+    const hitsEl = document.createElement("span");
+    hitsEl.className = "toss-hits";
+    hitsEl.textContent = "토스 0회";
     const goalEl = document.createElement("span");
     goalEl.className = "toss-goal";
     goalEl.textContent = "· 10초 넘기면 배구공 +1";
-    hud.append(timeEl, document.createTextNode(" / 10초 · "), countEl, document.createTextNode(" "), goalEl);
+    hud.append(timeEl, document.createTextNode(" / 10초 · "), hitsEl, document.createTextNode(" "), goalEl);
     const status = document.createElement("p");
     status.className = "toss-status is-plain";
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
-    status.textContent = touchMode ? "공을 톡톡 터치해서 계속 띄워 보세요." : "공을 클릭해서 계속 띄워 보세요.";
-    bottom.append(hud, status);
+    status.textContent = touchMode ? "볼리를 톡톡 터치해서 시작하세요." : "볼리를 클릭해서 시작하세요.";
+    const restartBtn = document.createElement("button");
+    restartBtn.type = "button";
+    restartBtn.className = "toss-restart";
+    restartBtn.dataset.tossRestart = "1";
+    restartBtn.textContent = "다시 도전";
+    restartBtn.style.display = "none";
+    bottom.append(hud, status, restartBtn);
 
     arena.append(titlebar, top, stage, bottom);
     container.appendChild(arena);
 
     /* --- 상태 --- */
-    const balls = [];
+    const doll = { el: null, x: 0, y: 0, vx: 0, vy: 0 };
     let stageW = 300;
     let stageH = 200;
     let floorY = 110;
     let ballSize = 84;
-    let impulse = 430;
     let raf = 0;
     let stopped = false;
     let exiting = false;
     let exitPromise = null;
     let last = 0;
-    let startedAt = 0;
+    let state = "ready"; /* ready → live → lost */
+    let hits = 0;
     let surviveFrom = 0;
-    let nextExtra = 0;
     let awardedThisStretch = false;
     let dailyExhausted = false;
-    let serving = false;
     let awardInFlight = null;
     let awardCount = 0;
     let bumpTimer = 0;
@@ -271,106 +241,115 @@
       if (!px || !isFinite(px)) px = 84;
       return px;
     }
+    function maxX() { return Math.max(0, stageW - ballSize); }
     function measure() {
       if (stopped) return;
       stageW = Math.max(220, Math.round(stage.clientWidth || stageW || 300));
       stageH = Math.max(140, Math.round(stage.clientHeight || stageH || 200));
       ballSize = readBallSize();
-      const floorTop = floor.offsetTop || (stageH - (hands.offsetHeight || 64));
+      const floorTop = floor.offsetTop || (stageH - 24);
       floorY = Math.max(40, Math.min(stageH - ballSize, floorTop - ballSize));
-      // 창 높이에 맞춰 공이 천장에 닿지 않고 위쪽 가까이(12px 아래)까지 올라가도록 튕기는 힘을 정한다.
-      impulse = Math.max(380, Math.sqrt(2 * TOSS_GRAVITY * Math.max(60, floorY - 12)));
-    }
-    function place(ball) {
-      if (exiting) return;
-      const maxX = Math.max(0, stageW - ballSize);
-      ball.el.style.transform = "translate(" + Math.round(ball.x * maxX) + "px," + Math.round(ball.y) + "px)";
-    }
-    function bumpHands() {
-      if (reduced) return;
-      hands.classList.remove("is-bumping");
-      void hands.offsetWidth;
-      hands.classList.add("is-bumping");
-      clearTimeout(bumpTimer);
-      bumpTimer = setTimeout(() => hands.classList.remove("is-bumping"), 460);
-    }
-    function bump(ball) {
-      if (stopped || exiting) return;
-      // 지금 높이에서 창 위쪽(10px)까지 올라가도록만 튕긴다 — 작은 창 천장 너머로 사라지지 않고, 어느 높이에서 쳐도 창 안에서 공이 머문다.
-      const rise = Math.max(10, Math.min(floorY, ball.y) - 10);
-      ball.vy = -Math.sqrt(2 * TOSS_GRAVITY * rise);
-      if (ball.y > floorY - 8) ball.y = floorY - 8;
-      if (!reduced) {
-        ball.el.classList.remove("is-bumped");
-        void ball.el.offsetWidth;
-        ball.el.classList.add("is-bumped");
-        setTimeout(() => ball.el.classList.remove("is-bumped"), 230);
+      if (doll.el) {
+        doll.x = Math.min(maxX(), Math.max(0, doll.x));
+        doll.y = Math.min(floorY, Math.max(0, doll.y));
+        place();
       }
-      bumpHands();
     }
-    function addBall(served) {
-      if (balls.length >= TOSS_MAX_BALLS) return null;
-      const el = document.createElement("button");
-      el.type = "button";
-      el.className = "toss-ball";
-      el.dataset.tossBall = "1";
-      el.setAttribute("aria-label", "배구공을 위로 받아 띄우기");
-      el.append(ballSvg());
-      const index = balls.length;
-      const spread = [0.06, 0.32, 0.56, 0.8];
-      const jitter = served ? (Math.random() * 0.06 - 0.03) : (Math.random() * 0.1 - 0.05);
-      const x = Math.min(0.9, Math.max(0.04, spread[index % spread.length] + jitter));
-      const ball = { el, x, y: served ? Math.max(0, floorY - 2) : 0, vy: served ? -impulse * 0.92 : 40 };
-      if (touchMode) {
-        // 모바일: 터치(pointerdown)로만. click 핸들러는 달지 않는다.
-        el.addEventListener("pointerdown", (event) => {
-          if (event.pointerType === "mouse") return;
-          event.preventDefault();
-          bump(ball);
-        }, { passive: false });
-        if (typeof window.PointerEvent === "undefined") {
-          el.addEventListener("touchstart", (event) => { event.preventDefault(); bump(ball); }, { passive: false });
-        }
-      } else {
-        // 데스크탑: 클릭(마우스·Enter/Space)으로만. pointerdown·touch는 달지 않고 hover/mousemove도 쓰지 않는다.
-        el.addEventListener("click", (event) => {
-          if (event.pointerType === "touch") return;
-          event.preventDefault();
-          bump(ball);
-        });
+    function place() {
+      if (!doll.el || exiting) return;
+      doll.el.style.transform = "translate(" + Math.round(doll.x) + "px," + Math.round(doll.y) + "px)";
+    }
+    function setReadyStatus() {
+      status.classList.add("is-plain");
+      status.classList.remove("is-lost");
+      status.textContent = touchMode
+        ? "볼리를 톡톡 터치해서 시작! 하단 채팅창에 닿으면 져요."
+        : "볼리를 클릭해서 시작! 하단 채팅창에 닿으면 져요.";
+    }
+    /* ready: 볼리가 위쪽에 떠서 첫 타격을 기다린다 — 가만히 있어도 지지 않는다. */
+    function serve() {
+      if (!doll.el) return;
+      state = "ready";
+      hits = 0;
+      surviveFrom = 0;
+      awardedThisStretch = false;
+      doll.vx = 0;
+      doll.vy = 0;
+      doll.x = Math.round(maxX() * (0.3 + Math.random() * 0.4));
+      doll.y = 0;
+      last = 0;
+      doll.el.classList.remove("is-lost", "is-bumped");
+      doll.el.classList.add("is-ready");
+      restartBtn.style.display = "none";
+      restartBtn.disabled = false;
+      setReadyStatus();
+      timeEl.textContent = "0.0초";
+      hitsEl.textContent = "토스 0회";
+      place();
+    }
+    function startLive(now) {
+      if (state !== "ready") return;
+      state = "live";
+      surviveFrom = now;
+      awardedThisStretch = false;
+      last = 0;
+      if (doll.el) doll.el.classList.remove("is-ready");
+      if (!reduced && !raf) raf = requestAnimationFrame(frame);
+    }
+    function bump() {
+      if (stopped || exiting || state === "lost") return;
+      if (state === "ready") startLive(nowMs());
+      hits += 1;
+      hitsEl.textContent = "토스 " + hits + "회";
+      // 상·좌·우로 불규칙하게 튕긴다 — 좌우 방향과 위로 솟는 힘을 매번 다르게.
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      doll.vx = dir * (70 + Math.random() * 180);
+      const rise = Math.max(floorY * (0.5 + Math.random() * 0.35), doll.y - floorY * (0.04 + Math.random() * 0.3));
+      doll.vy = -Math.sqrt(2 * TOSS_GRAVITY * Math.max(24, rise));
+      if (doll.y < 1) doll.y = 1;
+      if (!reduced && doll.el) {
+        doll.el.classList.remove("is-bumped");
+        void doll.el.offsetWidth;
+        doll.el.classList.add("is-bumped");
+        clearTimeout(bumpTimer);
+        bumpTimer = setTimeout(() => { if (doll.el) doll.el.classList.remove("is-bumped"); }, 230);
       }
-      stage.appendChild(el);
-      balls.push(ball);
-      place(ball);
-      if (served && !reduced) {
-        el.classList.add("is-served");
-        setTimeout(() => el.classList.remove("is-served"), 420);
-      }
-      countEl.textContent = "공 " + balls.length + "개";
-      return ball;
+      place();
     }
     function resetSurvival(now) {
       surviveFrom = now;
       awardedThisStretch = false;
     }
-    function drop(ball, now) {
-      // 공을 떨어뜨리면 10초 세기가 처음부터 다시 시작된다. 공은 다시 위에서 떨어진다(게임은 계속).
-      resetSurvival(now || (typeof performance !== "undefined" ? performance.now() : Date.now()));
-      ball.y = 0;
-      ball.vy = 60;
-      ball.x = Math.min(0.86, Math.max(0.08, 0.14 + Math.random() * 0.7));
-      place(ball);
-      if (!status.dataset.awarded) {
-        status.classList.add("is-plain");
-        status.textContent = "앗, 공을 떨어뜨렸어요. 10초를 다시 세어요!";
+    function lose() {
+      if (stopped || exiting || state === "lost") return;
+      state = "lost";
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      doll.vx = 0;
+      doll.vy = 0;
+      if (doll.el) {
+        doll.el.classList.remove("is-bumped", "is-ready");
+        doll.el.classList.add("is-lost");
       }
+      status.classList.remove("is-plain");
+      status.classList.add("is-lost");
+      status.textContent = "패배! 볼리가 하단 채팅창에 닿았어요. 「다시 도전」을 눌러 한 판 더!";
+      restartBtn.style.display = "";
+      restartBtn.disabled = false;
+      if (typeof opts.onLose === "function") { try { opts.onLose(); } catch (_) {} }
+    }
+    function restart() {
+      if (stopped || exiting || state !== "lost") return;
+      serve();
+      if (!reduced && !raf) raf = requestAnimationFrame(frame);
     }
     function award() {
-      if (dailyExhausted || stopped || exiting) return Promise.resolve();
+      if (dailyExhausted || stopped || exiting || state === "lost") return Promise.resolve();
       const token = tossToken();
       if (!token) {
-        status.classList.remove("is-plain");
-        status.textContent = "🎉 10초 성공! 회원번호로 로그인하면 성공 배구공을 받을 수 있어요.";
+        if (state !== "lost") {
+          status.classList.remove("is-plain");
+          status.textContent = "🎉 10초 성공! 회원번호로 로그인하면 성공 배구공을 받을 수 있어요.";
+        }
         return Promise.resolve();
       }
       status.classList.add("is-plain");
@@ -381,6 +360,14 @@
         body: JSON.stringify({ action: "toss_award", round_id: tossRoundId() }),
       }).then(async (res) => {
         const data = await res.json().catch(() => ({}));
+        if (state === "lost") {
+          if (res.ok && data && data.ok !== false && data.awarded) {
+            awardCount += 1;
+            status.dataset.awarded = "1";
+            try { window.dispatchEvent(new CustomEvent("beagu:level-state-change")); } catch (_) {}
+          }
+          return;
+        }
         if (res.ok && data && data.ok !== false && data.awarded) {
           awardCount += 1;
           status.classList.remove("is-plain");
@@ -405,6 +392,7 @@
           status.textContent = "10초 성공! 지금은 적립하지 못했어요. 잠시 후 다시 10초를 넘기면 받을 수 있어요.";
         }
       }).catch(() => {
+        if (state === "lost") return;
         status.classList.add("is-plain");
         status.textContent = "10초 성공! 연결이 잠시 불안해 적립하지 못했어요.";
       });
@@ -423,36 +411,68 @@
     function frame(now) {
       if (stopped || exiting) return;
       if (typeof arena.isConnected === "boolean" && !arena.isConnected) { autoStop(); return; }
-      if (!last) { last = now; startedAt = now; surviveFrom = now; nextExtra = TOSS_EXTRA_MS[0]; }
+      if (!last) last = now;
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
-      for (const ball of balls) {
-        ball.vy += TOSS_GRAVITY * dt;
-        ball.y += ball.vy * dt;
-        // 작은 창의 천장: 위로 붙어 화면 밖으로 사라지지 않게 창 위쪽에서 부드럽게 튕겨 내린다.
-        if (ball.y <= 0) { ball.y = 0; if (ball.vy < 0) ball.vy = Math.max(120, -ball.vy * 0.8); }
-        if (ball.y >= floorY) { ball.y = floorY; drop(ball, now); }
-        place(ball);
-      }
-      while (nextExtra && now - startedAt >= nextExtra && balls.length < TOSS_MAX_BALLS && !serving) {
-        serving = true;
-        bumpHands();
-        setTimeout(() => { if (!stopped && !exiting) { addBall(true); serving = false; } }, reduced ? 0 : 200);
-        nextExtra = TOSS_EXTRA_MS[TOSS_EXTRA_MS.indexOf(nextExtra) + 1] || 0;
-      }
-      const survive = now - surviveFrom;
-      timeEl.textContent = (survive / 1000).toFixed(1) + "초";
-      if (survive >= TOSS_SURVIVE_MS && !awardedThisStretch) {
-        awardedThisStretch = true;
-        resetSurvival(now);
-        void award();
+      if (state === "live") {
+        doll.vy += TOSS_GRAVITY * dt;
+        doll.x += doll.vx * dt;
+        doll.y += doll.vy * dt;
+        // 좌·우 벽: 튕겨 돌아온다
+        if (doll.x <= 0) { doll.x = 0; if (doll.vx < 0) doll.vx = -doll.vx * 0.82; }
+        if (doll.x >= maxX()) { doll.x = maxX(); if (doll.vx > 0) doll.vx = -doll.vx * 0.82; }
+        // 위쪽 천장: 부딪히면 튕겨 내려온다
+        if (doll.y <= 0) { doll.y = 0; if (doll.vy < 0) doll.vy = -doll.vy * 0.45; }
+        // 하단 채팅창 경계: 닿으면 패배
+        if (doll.y >= floorY) { doll.y = floorY; place(); lose(); return; }
+        place();
+        const survive = Math.max(0, now - surviveFrom);
+        timeEl.textContent = (survive / 1000).toFixed(1) + "초";
+        if (survive >= TOSS_SURVIVE_MS && !awardedThisStretch) {
+          awardedThisStretch = true;
+          resetSurvival(now);
+          void award();
+        }
       }
       raf = requestAnimationFrame(frame);
     }
 
+    function createDoll() {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "toss-ball toss-bolly";
+      el.dataset.tossBall = "1";
+      el.setAttribute("aria-label", "떨어지는 볼리를 쳐서 띄우기");
+      el.append(bollySvg());
+      if (touchMode) {
+        // 모바일: 터치(pointerdown)로만. click 핸들러는 달지 않는다.
+        el.addEventListener("pointerdown", (event) => {
+          if (event.pointerType === "mouse") return;
+          event.preventDefault();
+          bump();
+        }, { passive: false });
+        if (typeof window.PointerEvent === "undefined") {
+          el.addEventListener("touchstart", (event) => { event.preventDefault(); bump(); }, { passive: false });
+        }
+      } else {
+        // 데스크탑: 클릭(마우스·Enter/Space)으로만. pointerdown·touch는 달지 않고 hover/mousemove도 쓰지 않는다.
+        el.addEventListener("click", (event) => {
+          if (event.pointerType === "touch") return;
+          event.preventDefault();
+          bump();
+        });
+      }
+      stage.appendChild(el);
+      doll.el = el;
+    }
+
+    createDoll();
     measure();
-    addBall(true);
-    bumpHands();
+    serve();
+    restartBtn.addEventListener("click", (event) => {
+      if (event && typeof event.preventDefault === "function") event.preventDefault();
+      restart();
+    });
     window.addEventListener("resize", measure);
     if (typeof ResizeObserver === "function") {
       try {
@@ -462,16 +482,17 @@
     }
     if (!reduced) raf = requestAnimationFrame(frame);
 
-    /* 답이 도착하면: 물리·새 적립을 멈추고, 보내 둔 적립 요청은 최대 1.4초 기다린 뒤 공들이 창 밖으로 튀어 오르며 닫힌다. */
+    /* 「종료하기」: 물리·적립을 멈추고, 보내 둔 적립 요청은 최대 1.4초 기다린 뒤 볼리가 창 밖으로 날아가며 닫힌다. */
     function exit() {
       if (stopped) return Promise.resolve();
       if (exiting) return exitPromise || Promise.resolve();
       exiting = true;
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       try {
-        if (!status.dataset.awarded && !awardInFlight) {
+        if (!status.dataset.awarded) {
           status.classList.add("is-plain");
-          status.textContent = manual ? "토스 게임을 마쳤어요!" : "답이 도착했어요! 토스는 여기까지.";
+          status.classList.remove("is-lost");
+          status.textContent = "토스 게임을 마쳤어요!";
         }
       } catch (_) {}
       const waitAward = awardInFlight
@@ -481,16 +502,16 @@
         if (stopped) { resolve(); return; }
         if (reduced) { resolve(); return; }
         arena.classList.add("is-exiting");
-        for (const ball of balls) {
-          ball.el.classList.remove("is-bumped", "is-served");
-          ball.el.style.transition = "none";
-          void ball.el.offsetWidth;
-          ball.el.style.transition = "";
-          const dir = ball.x < 0.5 ? -1 : 1;
-          const tx = Math.round(ball.x * Math.max(0, stageW - ballSize) + dir * (stageW * 0.2 + 60));
-          const ty = Math.round(ball.y - (stageH * 0.5 + 80));
-          ball.el.classList.add("is-exiting");
-          ball.el.style.transform = "translate(" + tx + "px," + ty + "px) rotate(" + Math.round(dir * 180) + "deg) scale(.75)";
+        if (doll.el) {
+          doll.el.classList.remove("is-bumped", "is-ready");
+          doll.el.style.transition = "none";
+          void doll.el.offsetWidth;
+          doll.el.style.transition = "";
+          const dir = doll.x < maxX() / 2 ? -1 : 1;
+          const tx = Math.round(doll.x + dir * (stageW * 0.2 + 60));
+          const ty = Math.round(doll.y - (stageH * 0.5 + 80));
+          doll.el.classList.add("is-exiting");
+          doll.el.style.transform = "translate(" + tx + "px," + ty + "px) rotate(" + Math.round(dir * 180) + "deg) scale(.75)";
         }
         setTimeout(resolve, TOSS_EXIT_ANIM_MS);
       }));
@@ -510,31 +531,36 @@
         if (typeof opts.onEnd === "function") { try { opts.onEnd(); } catch (_) {} }
       });
     }
-    if (endBtn) endBtn.addEventListener("click", (event) => {
+    endBtn.addEventListener("click", (event) => {
       if (event && typeof event.preventDefault === "function") event.preventDefault();
       endManual();
     });
     function setLabel(text) {
       if (labelEl && typeof text === "string") labelEl.textContent = text;
     }
+    function setWaiting(value) {
+      waiting = value === true;
+      if (dotsEl && dotsEl.style) dotsEl.style.display = waiting ? "" : "none";
+    }
     function getState() {
-      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const now = nowMs();
       return {
         mode: touchMode ? "touch" : "click",
-        reduced, stopped, exiting, manual, ended: endRequested,
-        stageW, stageH, floorY, ballSize: Math.round(ballSize), impulse: Math.round(impulse),
-        balls: balls.map((b) => ({ x: Number(b.x.toFixed(3)), y: Math.round(b.y), vy: Math.round(b.vy) })),
-        surviveMs: surviveFrom ? Math.max(0, Math.round(now - surviveFrom)) : 0,
+        reduced, stopped, exiting, ended: endRequested,
+        state, lost: state === "lost", hits, waiting,
+        stageW, stageH, floorY, ballSize: Math.round(ballSize),
+        balls: doll.el ? [{ x: Math.round(doll.x), y: Math.round(doll.y), vx: Math.round(doll.vx), vy: Math.round(doll.vy) }] : [],
+        surviveMs: state === "live" && surviveFrom ? Math.max(0, Math.round(now - surviveFrom)) : 0,
         awards: awardCount, awardedThisStretch, dailyExhausted,
         label: labelEl ? labelEl.textContent : "",
         connected: typeof arena.isConnected === "boolean" ? arena.isConnected : true,
       };
     }
 
-    const controller = { node: arena, exit, stop, setLabel, getState, endManual };
+    const controller = { node: arena, exit, stop, setLabel, setWaiting, getState, endManual, restart };
     arena.beaguToss = controller;
     return controller;
   }
 
-  window.BeaguBollyToss = { version: "v2.02.15", mount };
+  window.BeaguBollyToss = { version: "v2.02.19", mount };
 })();

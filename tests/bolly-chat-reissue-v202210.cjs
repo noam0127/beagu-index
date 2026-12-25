@@ -61,7 +61,7 @@ for (const file of pages) {
   check('widget classify order: codeLookup -> member_lost -> 참여코드 school', iCode > 0 && iLost > iCode && iSchool > iLost);
   check('widget memberLostText covers 참여코드 잊', widget.includes('function memberLostText(text)') && widget.includes('if (/적립\\s*코드|공통\\s*참여\\s*코드|응답자|선생님\\s*이름/.test(t)) return false;'));
   check('widget keeps shared device key', widget.includes("const DEVICE_KEY = 'beagu-widget-device-v1';"));
-  for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html']) check('widget cache key v20211 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v202215'));
+  for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html']) check('widget cache key v202219 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202219'));
   let old = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v20211')) old += 1;
   check('no page keeps old widget cache key', old === 0);
@@ -154,9 +154,25 @@ const fetchStub = async (url, opts) => {
 };
 const storage = new Map();
 const intervals = [];
+const tossMounts = [];
 const windowStub = {
   addEventListener() {}, confirm: () => true,
   dispatchEvent() {}, location: { href: 'https://baeguindex.com/school-qa.html', pathname: '/school-qa.html', search: '' },
+  // v2.02.19 단일 토스 게임 관리자 확인용 엔진 스텁
+  BeaguBollyToss: {
+    version: 'v2.02.19',
+    mount: (slot, opts) => {
+      const ctl = {
+        slot, opts, stopped: false, exited: false,
+        stop() { ctl.stopped = true; },
+        exit: async () => { ctl.exited = true; },
+        setLabel(t) { ctl.label = t; },
+        getState: () => ({ stopped: ctl.stopped, exiting: ctl.exited }),
+      };
+      tossMounts.push(ctl);
+      return ctl;
+    },
+  },
 };
 const context = vm.createContext({
   document: documentStub, window: windowStub,
@@ -215,13 +231,15 @@ check('status: not lost/other', S('설문 후 참여코드를 잊어버렸어') 
   const call = feedbackCalls[feedbackCalls.length - 1];
   check('submit payload member_lost with shared device key', call.action === 'submit' && call.kind === 'member_lost' && call.school_text === '배구지수 테스트초' && call.date_text === '12월 첫째 주' && /^[a-f0-9]{32}$/.test(call.device_id) && call.page.startsWith('/school-qa.html'));
   check('device id stored under beagu-widget-device-v1', storage.get('beagu-widget-device-v1') === call.device_id);
-  check('pending keeps card with toss slot and status', bubble.querySelector('.member-lost-card') !== null && bubble.querySelector('.member-lost-toss') !== null && status.textContent.includes('설문 참여를 확인하고 있어요'));
+  check('pending keeps card with status', bubble.querySelector('.member-lost-card') !== null && bubble.querySelector('.member-lost-toss') === null && status.textContent.includes('설문 참여를 확인하고 있어요'));
+  check('pending opens the single unified toss game in lost mode', tossMounts.length === 1 && tossMounts[0].opts.stageLine.querySelector('.pending-stage').textContent.includes('설문 참여를 확인하고 있어요') && tossMounts[0].opts.stageLine.querySelector('.pending-dots').style.display === 'none');
   check('pending starts 2.5s poll', intervals.length === 1 && intervals[0].ms === 2500);
   // 폴링 1회: issued가 되면 게임을 끝내고 새 회원번호 결과 카드를 바로 띄운다.
   feedbackReply = { status: 200, body: { ok: true, items: [{ id: 41, kind: 'member_lost', status: 'issued', result_code: 'NEWCODE123', admin_note: 'auto_matched', created_at: '2026-12-25T10:00:00Z' }] } };
   await intervals[0].fn();
   check('poll issued replaces card with new code', bubble.querySelector('.member-lost-card') === null && bubble.querySelector('.member-lost-result') !== null && bubble.textContent.includes('NEWCODE123') && bubble.textContent.includes('접수 #41번') && bubble.textContent.includes('내 접수 상태 확인'));
   check('poll stopped after issued', intervals[0].cleared === true);
+  check('issued keeps the toss game going (no exit) and updates its label', tossMounts.length === 1 && tossMounts[0].exited === false && tossMounts[0].opts.stageLine.querySelector('.pending-stage').textContent.includes('새 회원번호가 발급됐어요'));
 
   // 즉시 자동 대조 발급(issued) → 폴링 없이 바로 결과 카드
   const bubbleIssued = new El('div');
@@ -263,6 +281,7 @@ check('status: not lost/other', S('설문 후 참여코드를 잊어버렸어') 
   feedbackReply = { status: 429, body: { ok: false, error: 'RATE_LIMITED' } };
   for (const fn of b3.listeners.click || []) await fn();
   check('rate limited message', c3.querySelector('.member-lost-status').textContent.includes('잠시 접수 요청이 많아요') && c3.querying !== true && bubble3.querySelector('.member-lost-card') !== null);
+  check('all reissue submissions share one toss game instance', tossMounts.length === 1 && tossMounts[0].exited === false && tossMounts[0].stopped === false);
 
   // 3-3) 내 접수 상태 말풍선
   feedbackReply = { status: 200, body: { ok: true, items: [

@@ -140,11 +140,7 @@
 body.beagu-report-dock-active .beagu-bw-fabwrap{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 body.beagu-report-dock-active .beagu-bw-panel{bottom:calc(146px + env(safe-area-inset-bottom,0px));height:min(560px,calc(100dvh - 170px))}
 
-/* v2.02.07 답을 기다리는 볼리 말풍선 안의 작은 창 — 볼리 토스 미니게임 (게임 스타일: styles/beagu-bolly-toss-v1.css) */
-.beagu-bw-msg.bot.has-toss{padding:7px 7px 6px;width:100%}
-.beagu-bw-msg.bot.has-toss .beagu-bw-bot-text{display:none}
-.beagu-bw-toss-slot{display:block;min-width:0}
-.beagu-bw-toss-slot .toss-arena{margin-top:2px}
-/* v2.02.15 직접 게임 요청·재발급 카드의 수동 토스 창 — 카드(.beagu-bw-inline-card) 아래에도 들어온다 */
-.beagu-bw-inline-card + .beagu-bw-toss-slot{margin-top:8px}
-.beagu-bw-msg.bot.has-toss .beagu-bw-toss-slot{width:100%}
+/* v2.02.19 위젯 대화 영역 맨 끝의 게임 창 호스트 — 볼리 토스 미니게임 하나만 산다 (게임 스타일: styles/beagu-bolly-toss-v1.css) */
+.beagu-bw-toss-host{display:block;min-width:0;width:100%;margin-top:2px}
+.beagu-bw-toss-host .beagu-bw-toss-slot{display:block;min-width:0}
+.beagu-bw-toss-host .toss-arena{margin-top:0}

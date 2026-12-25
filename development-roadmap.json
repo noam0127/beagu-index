@@ -8254,6 +8254,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 366,
+      "version": "v2.02.19",
+      "name": "볼리를 띄우는 코트",
+      "scope": "볼리를 띄우는 코트 · 배구 토스 게임을 한 공으로 줄였습니다. 위쪽의 볼리 이미지 한 마리가 떨어지고, 클릭(데스크탑)·터치(모바일)로 볼리를 치면 좌·우·상단으로 불규칙하게 튕기며, 하단 채팅창 경계에 닿으면 패배(「다시 도전」)합니다. 학생 두 명(장갑 양손) 캐릭터는 없앴고 10초 생존 배구공 적립·「종료하기」는 그대로입니다. 기본대화와 상시 위젯의 토스 게임을 하나의 관리자로 통일해 대기 자동 열림·직접 요청·회원번호 재발급 대기가 같은 게임 하나를 이어 가고, 답이 도착해도 게임을 끊지 않으며 「종료하기」·새 대화에서만 닫힙니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "bolly-toss-single",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-19-bolly-toss-single-20261226",
+      "baseline_sha": "698d734976da6b344162afde31603016166124e1",
+      "dependencies": [
+        "v2.02.18"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
