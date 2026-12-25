@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.02.12",
-  "name": "예시를 돌리는 코트",
-  "summary": "예시를 돌리는 코트 · 홈 예시 질문을 Supabase 공개 테이블(public.bolly_home_examples_v1)에서 불러와, 웹 코드를 다시 배포하지 않고 질문을 추가·수정·비활성화할 수 있게 합니다. 방문·새로고침마다 학교1·전보1·안내2·이용법1·지역3 비율과 고정 회원증 2개는 그대로 두고 문항과 순서를 무작위로 고릅니다. Supabase → data/bolly-home-examples-v1.json → 코드 기본 목록 순으로 폴백하며, 개인 학교명은 DB 제약과 클라이언트에서 거릅니다.",
-  "branch": "dev/v2-02-12-home-examples-20261225",
+  "version": "v2.02.13",
+  "name": "눈금을 세우는 코트",
+  "summary": "눈금을 세우는 코트 · 회원증 「현재 내 위치 · 레벨업 방법」의 긴 문단과 불릿을 Lv.0—Lv.1—Lv.2 레벨 축(수직선)으로 바꾸고, 현재 레벨 눈금에 「지금 여기」 마커와 지나온 눈금 표시를 붙입니다. 각 눈금에는 핵심만 남겼습니다(Lv.0 기본 공개 · Lv.1 설문·코드 100 · Lv.2 초대 200). 접힌 토글·버튼·뒤집기 패널(배구공 변동사항)은 그대로이며 CSS·JS 캐시 키를 v20213으로 갱신했습니다.",
+  "branch": "dev/v2-02-13-member-level-axis-20261225",
   "baseline": {
-    "version": "v2.02.11",
-    "sha": "86e612625f9ed668af2e93aaebaf9b7de4cf3c0d"
+    "version": "v2.02.12",
+    "sha": "6d67989d531398790e4ceed21656bf30700973db"
   },
-  "scope_type": "bolly-home-examples-data",
+  "scope_type": "member-card-level-axis",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -8116,6 +8116,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 360,
+      "version": "v2.02.13",
+      "name": "눈금을 세우는 코트",
+      "scope": "눈금을 세우는 코트 · 회원증 「현재 내 위치 · 레벨업 방법」의 긴 문단과 불릿을 Lv.0—Lv.1—Lv.2 레벨 축(수직선)으로 바꾸고, 현재 레벨 눈금에 「지금 여기」 마커와 지나온 눈금 표시를 붙입니다. 각 눈금에는 핵심만 남겼습니다(Lv.0 기본 공개 · Lv.1 설문·코드 100 · Lv.2 초대 200). 접힌 토글·버튼·뒤집기 패널(배구공 변동사항)은 그대로이며 CSS·JS 캐시 키를 v20213으로 갱신했습니다.",
+      "scope_type": "member-card-level-axis",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-13-member-level-axis-20261225",
+      "baseline_sha": "6d67989d531398790e4ceed21656bf30700973db",
+      "dependencies": [
+        "v2.02.12"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

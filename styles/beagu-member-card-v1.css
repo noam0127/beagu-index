@@ -65,7 +65,7 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 .beagu-mc-panel { border: 1px solid #d9e3f3; background: #fff; border-radius: 18px; padding: 18px 16px; margin-bottom: 14px; }
 .beagu-mc-panel h2 { margin: 0 0 4px; font-size: 17px; letter-spacing: -.03em; }
 .beagu-mc-panel .beagu-mc-sub { margin: 0 0 12px; font-size: 12px; color: #5a6b82; line-height: 1.6; }
-.beagu-mc-hint { margin: 0 0 10px; font-size: 13px; color: #33475f; line-height: 1.65; word-break: keep-all; }
+.beagu-mc-axis-now { margin: 0 0 10px; font-size: 14px; font-weight: 800; color: #17325c; line-height: 1.5; word-break: keep-all; }
 .beagu-mc-ledger { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .beagu-mc-ledger li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 10px; background: #f6f9fe; font-size: 13px; }
 .beagu-mc-ledger .beagu-mc-ledger-reason { color: #33475f; }
@@ -108,9 +108,25 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 .beagu-mc-guest-issue-note { margin: 8px 0 10px; padding: 7px 10px; border-radius: 12px; background: #eef4ff; border: 1px solid #c9d9f5; font-size: 13px; font-weight: 800; color: #17325c; line-height: 1.45; word-break: keep-all; }
 .beagu-mc-guest-foot { margin: 0; font-size: 12px; color: #52647d; }
 .beagu-mc-guest-foot a { color: #1d4ed8; font-weight: 700; }
-.beagu-mc-howto { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 6px; }
-.beagu-mc-howto li { font-size: 13px; line-height: 1.65; color: #33475f; word-break: keep-all; }
-.beagu-mc-howto li strong { color: #17325c; }
+/* v2.02.13 — 현재 내 위치 · 레벨업 방법: 레벨 축(수직선). DOM은 Lv.0→Lv.2, 화면은 column-reverse로 Lv.2가 위. */
+.beagu-mc-axis { position: relative; list-style: none; margin: 0 0 10px; padding: 0 0 0 8px; display: flex; flex-direction: column-reverse; gap: 2px; }
+.beagu-mc-axis::before { content: ""; position: absolute; left: 17.5px; top: 18px; bottom: 18px; width: 3px; border-radius: 3px; background: #dbe5f6; }
+.beagu-mc-axis-stop { position: relative; display: flex; align-items: flex-start; gap: 12px; margin: 0 -8px; padding: 8px 10px 8px 8px; border-radius: 14px; }
+.beagu-mc-axis-dot { position: relative; z-index: 1; flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 3px solid #b9cdec; background: #fff; box-sizing: border-box; }
+.beagu-mc-axis-stop.is-reached .beagu-mc-axis-dot { border-color: #1d4ed8; background: #1d4ed8; }
+.beagu-mc-axis-stop.is-current { background: #eef4ff; }
+.beagu-mc-axis-stop.is-current .beagu-mc-axis-dot { border-color: #1d4ed8; background: #1d4ed8; box-shadow: 0 0 0 4px rgba(29, 78, 216, .18); }
+.beagu-mc-axis-body { flex: 1; min-width: 0; }
+.beagu-mc-axis-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 2px; font-size: 15px; line-height: 1.35; font-weight: 800; letter-spacing: -.02em; color: #17325c; }
+.beagu-mc-axis-lv { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; padding: 2px 8px; border-radius: 999px; background: #eaf1ff; color: #1d4ed8; font-size: 12px; font-weight: 800; letter-spacing: 0; }
+.beagu-mc-axis-key { font-size: 15px; font-weight: 800; color: #17325c; }
+.beagu-mc-axis-here { display: none; flex: none; padding: 2px 8px; border-radius: 999px; background: #1d4ed8; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0; }
+.beagu-mc-axis-desc { margin: 0; font-size: 12px; line-height: 1.5; color: #5a6b82; word-break: keep-all; }
+.beagu-mc-axis-stop:not(.is-reached) .beagu-mc-axis-lv { background: #f1f5fb; color: #6b7c94; }
+.beagu-mc-axis-stop:not(.is-reached) .beagu-mc-axis-key { color: #7a8aa1; }
+.beagu-mc-axis-stop.is-current .beagu-mc-axis-lv { background: #1d4ed8; color: #fff; }
+.beagu-mc-axis-stop.is-current .beagu-mc-axis-here { display: inline-flex; }
+.beagu-mc-axis-note { margin: 0 0 12px; font-size: 12px; line-height: 1.6; color: #5a6b82; word-break: keep-all; }
 .beagu-mc-toggle > summary {
   cursor: pointer; list-style: none; font-size: 16px; font-weight: 800; letter-spacing: -.02em; color: #17325c;
   display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px;
