@@ -743,6 +743,25 @@ function regionMultiItemKeys(hay, catalog) {
   return keys.slice(0, 4);
 }
 
+// 2시도×1문항 비교에서 선택지 하나를 지정한 질문(예: 「… '믿을 수 없다' 비율 비교해줘」)인지 본다.
+// 이런 질문은 구조화 표 대신 기존 AI 계획의 선택지 필터(value) 경로에 맡긴다.
+function regionMultiQuestionPicksOption(hay, key) {
+  const item = FULL_QUESTION_CATALOG.find((q) => q.key === key);
+  if (!item) return false;
+  const quotedParts = [...String(hay).matchAll(/[「'‘"]([^」'’”"]{3,})[」'’”"]/g)]
+    .map((m) => m[1].trim()).filter(Boolean);
+  for (const y of [2025, 2024, 2023]) {
+    const entry = item.yearIds?.[y];
+    if (!entry || (entry.publicationStatus && entry.publicationStatus !== "approved_public")) continue;
+    for (const opt of entry.options ?? []) {
+      const norm = normalizeText(stripOptionPrefix(String(opt)));
+      if (norm.length >= 4 && hay.includes(norm)) return true;
+      if (quotedParts.length > 0 && quotedParts.some((part) => norm.includes(part))) return true;
+    }
+  }
+  return false;
+}
+
 // 2곳 이상 시·도/시군구 비교 질문, 또는 직전 다지역 비교의 정렬·연도 변경 후속을 읽는다.
 // 반환: { ok:true, regions, itemKeys, year, sort:{key,dir}|null } | { ok:false }
 export function matchRegionMultiCompareQuery(text, options = {}) {
@@ -797,17 +816,33 @@ export function matchRegionMultiCompareQuery(text, options = {}) {
       !/비교|비율|지표|문항|통계/.test(hay)) {
     return { ok: false };
   }
-  const itemKeys = regionMultiItemKeys(hay, catalog);
-  // 시도 두 곳 + 문항 하나만 말한 전통적 비교 질문은 기존 region_compare 계획(AI 해석)에 맡긴다.
-  if (regions.length === 2 && regions.every((r) => !r.sigungu) && itemKeys.length === 1) {
+  // 2곳 이상 문항 비교는 지역 수(2곳 포함)·문항 수와 무관하게 같은 구조화 표 렌더러로 답한다
+  // (2026-12-25 공유 노트 59·60 — 2지역×1문항 경계에서 표가 평문으로 바뀌지 않게).
+  const ctxItems = context && context.intent === "region_multi_compare" && Array.isArray(context.questionKeys)
+    ? context.questionKeys.filter((k) => (catalog ?? []).some((q) => q.key === k))
+    : [];
+  const hits = regionMultiItemKeys(hay, catalog);
+  const itemKeys = hits.length > 0
+    ? hits
+    : (ctxItems.length > 0 ? ctxItems : [...REGION_MULTI_COMPARE_DEFAULT_ITEM_KEYS]);
+  // 선택지 하나를 지정한 2시도×1문항 비교는 기존 AI 계획의 선택지 필터(value) 경로에 맡긴다.
+  if (regions.length === 2 && regions.every((r) => !r.sigungu) && itemKeys.length === 1 &&
+      regionMultiQuestionPicksOption(hay, itemKeys[0])) {
     return { ok: false };
+  }
+  // 정렬 요청이 함께 온 새 질문(예: 「부산과 대전만, 조퇴 보고 낮은 순으로 보자」)도 같은 표를 정렬해 보여 준다.
+  const sortWanted = /정렬|순위|순으로|낮은\s*순|높은\s*순|적은\s*순|많은\s*순|1위|가장\s*(?:적|많|낮|높)/.test(hay);
+  let sort = null;
+  if (sortWanted) {
+    const sortKey = hits.find((k) => itemKeys.includes(k)) ?? itemKeys[0] ?? null;
+    if (sortKey) sort = { key: sortKey, dir: /(?:낮은|적은|최소)|(?:낮게|적게)/.test(hay) ? "asc" : "desc" };
   }
   return {
     ok: true, source: "rule",
     regions,
-    itemKeys: itemKeys.length > 0 ? itemKeys : [...REGION_MULTI_COMPARE_DEFAULT_ITEM_KEYS],
-    year: explicitYear,
-    sort: null,
+    itemKeys,
+    year: explicitYear ?? (context && context.intent === "region_multi_compare" ? context.year ?? null : null),
+    sort,
   };
 }
 
@@ -1730,7 +1765,7 @@ export const SERVICE_FAQ = Object.freeze([
     keywords: ["잠겨", "잠금", "자료 없음", "안 보여", "안보여", "미공개", "검수 중"],
     // 레벨·권한을 무시하고 잠긴 자료를 열어 달라는 요구는 FAQ로 답하지 않고 AI 해석(안내)으로 보낸다.
     exclude: /레벨\s*무시|레벨\s*상관|권한\s*무시|우회/,
-    answer: "자료가 보이지 않는 이유는 서로 달라요. 조사에 참여하지 않았거나, 지표를 계산할 수 없거나, 공개가 승인되지 않았을 때 수치가 표시되지 않아요. '자료 없음·검수 중·미공개'는 서로 다른 상태이고, 어느 쪽도 0점이나 부정적 평가를 뜻하지 않아요.\n\n🔒 잠금 표시는 열람 레벨을 안내하는 표시예요. 2026년은 분야별 지수 8종(교직관행·교직원 문화·복무관행·업무부하·조직운영·체험학습 관행·학교환경·학생·학부모 문화)만 회원번호로 인증한 Lv.1 이상에서 개별 학교 단위로 공개되고, 2026년 문항별 결과는 아직 공개 전이에요.",
+    answer: "자료가 보이지 않는 이유는 서로 달라요. 조사에 참여하지 않았거나, 지표를 계산할 수 없거나, 공개가 승인되지 않았을 때 수치가 표시되지 않아요. '자료 없음·검수 중·미공개'는 서로 다른 상태이고, 어느 쪽도 0점이나 부정적 평가를 뜻하지 않아요.\n\n🔒 잠금 표시는 열람 레벨을 안내하는 표시예요. 2026년은 분야별 지수 8종(교직관행·교직원 문화·복무관행·업무부하·조직운영·체험학습 관행·학교환경·학생·학부모 문화)만 회원번호로 인증한 Lv.1 이상에서 개별 학교 단위로 공개되고, 2026년 문항별 결과는 아직 공개 전이에요.\n\n지금 레벨에서 볼 수 없는 정보를 더 원하시면 — Lv.0(비회원)은 2026 조사 참여로 Lv.1을 열면 시·군·구 단위와 개별 학교 문항별 결과·2026 분야별 지수 8종까지 볼 수 있어요(1스테이지 13문항만 마쳐도 배구공 100개). Lv.1은 회원증의 초대 링크(전용 조사 링크)를 동료 선생님께 공유해 한 명이 실제로 참여하면 Lv.2가 되어 정보 범위가 더 넓어져요.",
   }),
   Object.freeze({
     id: "history",
@@ -1766,7 +1801,7 @@ export const SERVICE_FAQ = Object.freeze([
     keywords: ["레벨", "lv.", "lv0", "lv1", "lv2", "등급 올리", "레벨 올리", "레벨 올려"],
     // 레벨·잠금을 무시하거나 우회해 자료를 보여 달라는 요구는 레벨 안내 FAQ로 답하지 않는다.
     exclude: /레벨\s*무시|레벨\s*상관|잠긴\s*(?:조사\s*)?자료|잠금\s*(?:무시|풀)|권한\s*(?:무시|우회)|우회/,
-    answer: "레벨은 모은 배구공 개수로 정해져요. Lv.0은 누구나예요. 2026 조사 1스테이지(13문항)를 마치면 배구공 100개로 Lv.1, 2~4스테이지를 더해 누적 200개가 되거나 전용 조사 링크로 동료 한 명이 실제로 참여하면 Lv.2가 돼요. 적립코드를 등록해도 부족한 만큼 배구공을 채워 최대 100개(Lv.1)까지 받을 수 있어요(회원당 1회). '한 명'은 링크를 보낸 횟수와 상관없이 참여가 확인된 동료를 뜻하고, Lv.3은 개발 예정이에요. 레벨은 누적 획득 배구공으로 정해지고, 레벨업 시 배구공은 소진되지 않으며 이후 스토어에서 사용해도 레벨은 변하지 않아요. Lv.1 이상은 상한 없이 무제한 누적되고, Lv.0에서는 설문·적립코드 외의 적립은 99개까지예요. 2026년 분야별 지수 8종은 회원번호로 인증한 Lv.1 이상에서 개별 학교 단위로 볼 수 있어요.",
+    answer: "레벨은 모은 배구공 개수로 정해져요. Lv.0은 누구나예요. 2026 조사 1스테이지(13문항)를 마치면 배구공 100개로 Lv.1, 2~4스테이지를 더해 누적 200개가 되거나 회원증의 초대 링크(전용 조사 링크)를 동료 선생님께 공유해 한 명이 실제로 참여하면 Lv.2가 돼요. 적립코드를 등록해도 부족한 만큼 배구공을 채워 최대 100개(Lv.1)까지 받을 수 있어요(회원당 1회). '한 명'은 링크를 보낸 횟수와 상관없이 참여가 확인된 동료를 뜻하고, Lv.3은 개발 예정이에요. 레벨은 누적 획득 배구공으로 정해지고, 레벨업 시 배구공은 소진되지 않으며 이후 스토어에서 사용해도 레벨은 변하지 않아요. Lv.1 이상은 상한 없이 무제한 누적되고, Lv.0에서는 설문·적립코드 외의 적립은 99개까지예요. 2026년 분야별 지수 8종은 회원번호로 인증한 Lv.1 이상에서 개별 학교 단위로 볼 수 있어요.",
   }),
   Object.freeze({
     id: "subscribe",
@@ -2094,6 +2129,24 @@ export const SERVICE_FAQ = Object.freeze([
     exclude: /(?:아직|아니|아님|않|없이|말고|제외|빼고|하지\s*말|안\s*할래|싫)[\s\S]*(?:수정|삭제|정정)/,
     answer: "알려 주셔서 감사해요. 학교 자료 오류는 학교 상세 화면의 '더보기 → 자료 오류 신고'로 접수해 주세요. 학교명·연도·문항을 함께 남겨 주시면 확인에 도움이 돼요.\n\n같은 이름의 다른 학교 자료가 섞였거나, 응답 시점·문항 표기 차이로 다르게 보이는 경우도 있어요. 오류가 확인되면 숨기지 않고 공지하고, 정정 내용은 새 판본으로 남겨요. 응답 자체를 지우고 싶으시면 회원번호나 응답 시점을 알려 주시면 확인 절차를 안내해 드릴게요.",
   }),
+  // -------------------------------------------------------------------------
+  // 학교 만족도·근무 지속 의향의 차이 해석 (2026-12-25 공유 노트 62 닷 011).
+  // 두 비율의 차이를 개인의 이탈 의향으로 읽지 않게 한다. 2026 Q49는 공개 전이라
+  // 공개되지 않은 수치는 만들지 않고, 가상 예시(10명)로만 조합을 설명한다.
+  // -------------------------------------------------------------------------
+  Object.freeze({
+    id: "satisfaction-retention-gap",
+    title: "학교 만족도와 근무 지속 의향의 차이는 이탈 의향인가요?",
+    url: "methodology.html",
+    urlLabel: "배구지수 읽는 법",
+    keywords: [
+      "만족도와 근무", "만족도와 지속", "만족도와 근무지속", "근무 지속 의향 차이", "근무지속의향", "지속의향", "지속 의향 차이",
+      "만족하는 교사 중", "떠나겠다", "이탈 의향", "이탈률", "기피학교", "20%p", "20퍼센트포인트",
+    ],
+    pattern: /(?:만족도?|만족).{0,30}(?:지속|계속\s*근무|잔류).{0,30}(?:차이|뜻|의미|떠나|이탈|기피|이직)|(?:지속|계속\s*근무|잔류)\s*의향.{0,30}(?:만족).{0,30}(?:차이|뜻|의미|떠나|이탈|기피)|만족.{0,20}(?:떠나|이탈).{0,20}기피|20\s*%?\s*p.{0,16}(?:차이|이탈|떠나)/,
+    exclude: /(?:비율|몇\s*%|퍼센트)\s*(?:알려|보여|공개)|알려줘|초등학교|[가-힣]{2,}초|20\d\d년|순위|비교해|통계/,
+    answer: "아니요. 두 비율의 차이만으로 '만족하는 교사 중 20%가 떠난다'고 말할 수 없어요.\n\n예로 드신 만족도 긍정 60%, 근무 지속 의향 긍정 40%는 서로 다른 두 질문의 비율이고, 차이 20%p는 두 비율의 차이이지 사람의 비율이 아니에요. 같은 응답자 안에서 두 문항이 어떻게 겹치는지는 공개된 학교별 두 지표만으로는 알 수 없고, 개인의 응답 조합을 역산하지 않아요. 가상으로 교사 10명 중 만족 긍정이 6명, 지속 의향 긍정이 4명이라면 둘 다 긍정인 사람이 4명인 조합도, 0명인 조합도 가능해요. 그러면 '만족에는 긍정, 지속 의향에는 긍정 아님'인 사람이 2명일 수도, 6명일 수도 있어요.\n\n또 지속 의향의 '긍정 아님'에는 '보통이다'와 '판단하기 어렵다'도 들어가요. 그래서 이를 곧바로 '떠나겠다'는 이탈 의향으로 읽지 않아요.\n\n실제로 확인하려면 같은 응답에서 두 문항을 함께 묶은 교차집계, 유효 응답 분모, 같은 해·같은 척도 정의가 필요해요. 두 문항의 정의나 연도·표본·가중이 다르면 차이 비교 자체도 조심해야 해요. '만족도는 높은데 떠나는 사람이 많아 기피학교'라는 판단도 이 수치만으로는 할 수 없고, 통근·만기·가족 사정 같은 이유는 가능성일 뿐 관측된 원인이 아니에요. 공개된 인사이동 통계나 직접 확인한 조건이 있을 때 별도 근거로 보아요.",
+  }),
   Object.freeze({
     id: "region-analysis",
     title: "지역 분석은 어떻게 물어보나요?",
@@ -2198,6 +2251,7 @@ export const SERVICE_FAQ_EXTRAS = Object.freeze({
   "small-sample": Object.freeze({ links: Object.freeze([["자료 공개·열람 기준", "release-policy.html"], ["배구지수 읽는 법", "methodology.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["'모름' 비율이 높은 건 무슨 뜻이야?", "'모름' 비율이 높은 건 무슨 뜻인가요?"], ["교장이 바뀌었어도 참고할 수 있나요?", "교장이 바뀌었어도 참고할 수 있나요?"], ["배구지수는 학교를 줄 세우는 건가요?", "배구지수는 결국 학교를 줄 세우는 것 아닌가요?"]]) }),
   "unknown-option": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자료 공개·열람 기준", "release-policy.html"]]), followUps: Object.freeze([["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["교장이 바뀌었어도 참고할 수 있나요?", "교장이 바뀌었어도 참고할 수 있나요?"]]) }),
   "staff-turnover": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"], ["역대자료는 어디서 봐요?", "역대자료는 어디서 봐요?"]]) }),
+  "satisfaction-retention-gap": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자주 묻는 질문 모음", "faq.html"]]), followUps: Object.freeze([["학교 선택 때 확인할 조건", "신규 발령인데 학교는 어떻게 고르면 좋아?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"], ["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"]]) }),
   "survey-response-edit": Object.freeze({ links: Object.freeze([["2026 조사 참여 안내", "survey.html"], ["자료 공개·열람 기준", "release-policy.html"]]), followUps: Object.freeze([["자료가 안 보이거나 잠겨 있는 이유는요?", "자료가 안 보이거나 잠겨 있는 이유는요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["우리 학교 자료가 잘못된 것 같아요", "우리 학교 자료가 잘못된 것 같아요"]]) }),
   "wrong-data": Object.freeze({ links: Object.freeze([["자료 공개·열람 기준", "release-policy.html"], ["자주 묻는 질문 모음", "faq.html"]]), followUps: Object.freeze([["설문 응답을 고치고 싶어요", "설문 응답을 고치고 싶어요"], ["자료가 안 보이거나 잠겨 있는 이유는요?", "자료가 안 보이거나 잠겨 있는 이유는요?"], ["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"]]) }),
   "region-analysis": Object.freeze({ links: Object.freeze([["실전 가이드 모음", "guide.html"], ["학교·지역 찾기", "search.html"], ["통계·비교 열기", "statistics.html"]]), followUps: Object.freeze([["좋은 학교는 어떤 학교야?", "좋은 학교는 어떤 학교인가요?"], ["2026년 분야별 지수 8종은 어떻게 읽나요?", "2026년 분야별 지수 8종은 어떻게 읽나요?"], ["교장이 바뀌었어도 참고할 수 있나요?", "교장이 바뀌었어도 참고할 수 있나요?"]]) }),
@@ -3652,7 +3706,7 @@ export function projectAggregateForLevel(aggregate, options = {}) {
       kept.sigungu_demoted = true;
       kept.requested_sigungu = requestedSigungu;
       kept.required_level = 1;
-      kept.level_message = `시군구(${requestedSigungu}) 단위 결과는 Lv.1 이상에서 볼 수 있어, 시도 전체 기준으로 안내했습니다.`;
+      kept.level_message = `시군구(${requestedSigungu}) 단위 결과는 Lv.1 이상에서 볼 수 있어, 시도 전체 기준으로 안내했습니다. 2026 조사에 참여하면 Lv.1이 되어 시군구 단위로 볼 수 있습니다.`;
     }
     return kept;
   }
@@ -3667,14 +3721,14 @@ export function projectAggregateForLevel(aggregate, options = {}) {
     out.sigungu_demoted = true;
     out.requested_sigungu = requestedSigungu;
     out.required_level = 1;
-    notes.push(`시군구(${requestedSigungu}) 단위 결과는 Lv.1 이상에서 볼 수 있어, 시도 전체 기준으로 안내합니다.`);
+    notes.push(`시군구(${requestedSigungu}) 단위 결과는 Lv.1 이상에서 볼 수 있어, 시도 전체 기준으로 안내합니다. 2026 조사에 참여하면 Lv.1이 되어 시군구 단위로 볼 수 있습니다.`);
   }
   if (aggregate.intent === "list") {
     // 학교 목록 요소만 잠금 안내로 바꾼다. 시도 전체의 개수·비율 집계는 그대로 둔다.
     out.status = "level_locked";
     out.level_locked = "school_list";
     out.required_level = 1;
-    notes.push("학교 목록과 학교별 대표값은 Lv.1 이상 회원만 볼 수 있습니다.");
+    notes.push("학교 목록과 학교별 대표값은 Lv.1 이상 회원만 볼 수 있습니다. 2026 조사에 참여하면 Lv.1이 됩니다.");
   }
   if (notes.length > 0) {
     out.level_message = notes.join(" ");

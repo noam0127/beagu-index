@@ -1276,8 +1276,12 @@ test("65회차: 다중 지역 비교 파서 — 입력 순서·시군구 정식�
   const dflt = matchRegionMultiCompareQuery("강원도랑 부산 비교해줘", { catalog: FULL_QUESTION_CATALOG });
   assert.equal(dflt.ok, true);
   assert.deepEqual(dflt.itemKeys, ["leave_verbal_report", "social_club_coercion", "vacation_work", "complaint_response_team"]);
-  // 전통적 2시도+1문항은 기존 region_compare 경로에 맡긴다 / 지역 명부·단일 지역 질문은 잡지 않는다
-  assert.equal(matchRegionMultiCompareQuery("강원도랑 부산 조퇴 구두보고 비율 비교해줘", { catalog: FULL_QUESTION_CATALOG }).ok, false);
+  // 66회차: 2시도+1문항도 같은 다중 비교 표 경로로 잡는다(공유 노트 59·60 — 기존 region_compare 평문화 경계 제거)
+  const twoByOne = matchRegionMultiCompareQuery("강원도랑 부산 조퇴 구두보고 비율 비교해줘", { catalog: FULL_QUESTION_CATALOG });
+  assert.equal(twoByOne.ok, true);
+  assert.equal(twoByOne.regions.length, 2);
+  assert.deepEqual(twoByOne.itemKeys, ["leave_verbal_report"]);
+  assert.equal(twoByOne.sort, null);
   assert.equal(matchRegionMultiCompareQuery("부산 연제구 초등학교 알려줘", { catalog: FULL_QUESTION_CATALOG }).ok, false);
   assert.equal(matchRegionMultiCompareQuery("2025년 서울 조퇴 구두보고 비율 알려줘", { catalog: FULL_QUESTION_CATALOG }).ok, false);
   // 직전 비교 문맥의 정렬·연도 후속
@@ -1286,6 +1290,17 @@ test("65회차: 다중 지역 비교 파서 — 입력 순서·시군구 정식�
   assert.equal(sort.ok, true);
   assert.deepEqual(sort.sort, { key: "leave_verbal_report", dir: "asc" });
   assert.equal(sort.regions.length, 6);
+  // 66회차: 새 질문에 「부산과 대전만, … 낮은 순」처럼 지역 제한+정렬이 함께 오면 두 행만 정렬한다(공유 노트 59)
+  const twoByOneSort = matchRegionMultiCompareQuery("부산과 대전만, 조퇴 보고 낮은 순으로 보자.", { catalog: FULL_QUESTION_CATALOG, context: ctx });
+  assert.equal(twoByOneSort.ok, true);
+  assert.deepEqual(twoByOneSort.regions.map((r) => r.sidoStandard), ["부산", "대전"]);
+  assert.deepEqual(twoByOneSort.itemKeys, ["leave_verbal_report"]);
+  assert.deepEqual(twoByOneSort.sort, { key: "leave_verbal_report", dir: "asc" });
+  assert.equal(twoByOneSort.year, 2025);
+  // 문항을 말하지 않고 지역만 2곳으로 제한하면 직전 문항 구성을 이어 받는다
+  const onlyTwo = matchRegionMultiCompareQuery("부산과 대전만 보여줘", { catalog: FULL_QUESTION_CATALOG, context: ctx });
+  assert.equal(onlyTwo.ok, true);
+  assert.deepEqual(onlyTwo.itemKeys, m.itemKeys);
   const yr = matchRegionMultiCompareQuery("2026년도 보여줘", { catalog: FULL_QUESTION_CATALOG, context: ctx });
   assert.equal(yr.ok, true);
   assert.equal(yr.year, 2026);

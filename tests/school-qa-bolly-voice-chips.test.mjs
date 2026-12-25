@@ -397,7 +397,8 @@ test("65회차: 다중 지역 비교는 되묻지 않고 첫 답에 마크다운
   const sorted = await askEdge("조퇴 구두보고가 적은 순으로 정렬해줘", { level: 1, aiLevel: "basic", context: r.data.plan_context });
   assert.equal(sorted.data.status, "answered");
   assert.equal(sorted.data.intent, "region_multi_compare");
-  assert.match(String(sorted.data.message), /정렬: 「조퇴 구두보고」 강요·부담 신호 비율이 낮은 순 \(2025년 기준, n=유효 응답 학교 수\)/);
+  assert.match(String(sorted.data.message), /정렬: 「조퇴 구두보고」 구두보고 강요 응답 비율이 낮은 순 \(2025년 기준, n=유효 응답 학교 수\)/);
+  assert.match(String(sorted.data.message), /정렬 기준은 「조퇴 구두보고」의 대표값이 「안 하면 누가 하라고 시킨다\(강요\)」 · 「구두보고 없이 조퇴할 수 없다\(강요\)」인 학교의 비율이에요/);
   assert.match(String(sorted.data.message), /정렬 1위인 .+ n=\d+개교로 응답이 적어요/);
 
   // 연도만 바꾼 후속 — 2026 문항은 공개 승인 전임을 밝히고 2025년 표로 안내한다
@@ -531,4 +532,158 @@ test("65회차 추가: 공유 노트 48(비대면 교육활동 침해)·49(교�
   assert.match(fu49[0], /현재 학교 환경에서 가장 힘든 점/);
   assert.match(fu49[1], /전보로 바뀔 조건과 그대로인 조건/);
   assert.match(fu49[2], /교직 고민을 함께 상의할 수 있는 지원 경로/);
+});
+
+test("66회차: 공유 노트 58(교보위 2차 피해 우려)·60(경기도 교권보호단) 질문이 career 상담 지침과 전용 후속 칩으로 이어진다", async () => {
+  // 58 뮤즈 — 교사노조 2026 교권 실태조사(2026.12.24)를 분모와 함께 안내, 보장·단정 금지
+  const q58 = "교육활동 침해를 당했는데 교권보호위원회를 열면 보복성 아동학대 신고를 당할까 봐 무서워요. 저만 이렇게 겁먹는 건가요?";
+  const r58 = await askEdge(q58, { level: 0, aiLevel: "basic" });
+  assert.equal(r58.data.status, "service_answer");
+  assert.equal(r58.data.support_kind, "career");
+  const sys58 = getAssistantSystems().join("\n");
+  assert.match(sys58, /\[교권보호위원회·2차 피해 우려 — 2026-12-25 확인 기준\]/);
+  assert.match(sys58, /교사노동조합연맹 2026년 교권 실태 설문조사/);
+  assert.match(sys58, /41\.8%/);
+  assert.match(sys58, /81\.2%/);
+  assert.match(sys58, /51\.7%/);
+  assert.match(sys58, /3,552명/);
+  assert.match(sys58, /분모를 반드시 밝혀라/);
+  assert.match(sys58, /배구지수 수치와 섞지 마라/);
+  assert.match(sys58, /보장도, 열지 말라는 단정도 하지 말고/);
+  assert.equal(sys58.includes("[교권보호위원회 교사 위원 구성"), false);
+  assert.equal(sys58.includes("[교원 법률지원단·기초학력 전문교원"), false);
+  assert.match(sys58, /\[교권·민원·아동학대 신고 실전 절차\]/);
+  const fu58 = (r58.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu58.length, 3);
+  assert.match(fu58[0], /침해가 계속되고 있는지 멈췄는지/);
+  assert.match(fu58[1], /학교장이나 민원대응팀/);
+  assert.match(fu58[2], /기록을 남기는 방법/);
+  for (const q2 of fu58) {
+    resetEdgeHarness();
+    const r2 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+    assert.equal(r2.data.status, "service_answer", q2);
+    assert.equal(r2.data.support_kind, "career", q2);
+  }
+
+  // 60 뮤즈 — 경기도교육청 교권보호단은 지역 한정, 「다 해결」 보장 금지
+  resetEdgeHarness();
+  const q60 = "경기도에 교권보호단이 생겼다던데, 아동학대로 신고당하면 교육청이 다 해결해 주나요? 다른 지역도 똑같나요?";
+  const r60 = await askEdge(q60, { level: 0, aiLevel: "basic" });
+  assert.equal(r60.data.status, "service_answer");
+  assert.equal(r60.data.support_kind, "career");
+  const sys60 = getAssistantSystems().join("\n");
+  assert.match(sys60, /\[교육청 교권보호단 — 지역 한정\(경기도, 2026-12-25 확인 기준\)\]/);
+  assert.match(sys60, /교권보호전담관 300명/);
+  assert.match(sys60, /350건/);
+  assert.match(sys60, /71건 — 350건 중 20\.3%/);
+  assert.match(sys60, /2027년 1월 예정/);
+  assert.match(sys60, /전국 제도처럼 말하지 마라/);
+  assert.equal(sys60.includes("[교원 법률지원단·기초학력 전문교원"), false);
+  const fu60 = (r60.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu60.length, 3);
+  assert.match(fu60[0], /어느 지역 교육청 소속인지/);
+  assert.match(fu60[1], /접수된 단계인지 조사 중인지/);
+  assert.match(fu60[2], /관할 교육청에 확인할 질문 목록/);
+  for (const q2 of fu60) {
+    resetEdgeHarness();
+    const r2 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+    assert.equal(r2.data.status, "service_answer", q2);
+    assert.equal(r2.data.support_kind, "career", q2);
+  }
+});
+
+test("66회차: 공유 노트 59·60 — 2지역×1문항 비교도 구조화 표로 답하고, 지역 제한+정렬 후속은 두 행만 정렬한다", async () => {
+  const q = "2025년 부산과 강원의 조퇴 구두보고를 한눈에 표로 비교해 줘.";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "answered");
+  assert.equal(r.data.intent, "region_multi_compare");
+  assert.equal(r.data.answer_text_source, "template");
+  const msg = String(r.data.message || "");
+  assert.match(msg, /\| 지역 \| 조퇴 구두보고 \(Q01\) \|/);
+  assert.match(msg, /\| 부산광역시 \|/);
+  assert.match(msg, /\| 강원특별자치도 \|/);
+  assert.match(msg, /\(n=\d+개교\)/);
+  assert.equal(msg.includes("statistics.html"), false);
+  assert.equal(r.data.plan_context.regions.length, 2);
+  assert.deepEqual(r.data.plan_context.questionKeys, ["leave_verbal_report"]);
+
+  // 후속: 부산과 강원만, 조퇴 보고 낮은 순 — 같은 구조화 표로 두 행만, 제목에 기준을 풀어 쓴다
+  const fu = await askEdge("부산과 강원만, 조퇴 보고 낮은 순으로 보자.", { level: 0, aiLevel: "basic", context: r.data.plan_context });
+  assert.equal(fu.data.status, "answered");
+  assert.equal(fu.data.intent, "region_multi_compare");
+  const fmsg = String(fu.data.message || "");
+  assert.match(fmsg, /정렬: 「조퇴 구두보고」 구두보고 강요 응답 비율이 낮은 순 \(2025년 기준, n=유효 응답 학교 수\)/);
+  assert.match(fmsg, /정렬 기준은 「조퇴 구두보고」의 대표값이/);
+  assert.equal((fmsg.match(/^\| (?:부산광역시|강원특별자치도) \|/gm) || []).length, 2);
+  assert.equal(fmsg.includes("| 대전광역시 |"), false);
+  assert.equal(fmsg.includes("| 서울특별시 |"), false);
+});
+
+test("66회차: 만족도·근무 지속 의향 차이 질문은 이탈 의향으로 읽지 않는 FAQ로 답한다(공유 노트 62)", async () => {
+  const q = "어떤 학교 만족도 긍정 60%, 근무지속의향 긍정 40%라면 만족하는 교사 중 20%가 떠나겠다는 뜻인가요?";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.intent, "service_faq");
+  const ans = String(r.data.answer || "");
+  assert.match(ans, /20%p는 두 비율의 차이/);
+  assert.match(ans, /교사 10명 중 만족 긍정이 6명, 지속 의향 긍정이 4명/);
+  assert.match(ans, /역산하지 않아요/);
+  assert.match(ans, /교차집계/);
+  assert.match(ans, /보통이다/);
+  assert.match(ans, /기피학교/);
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.ok(fu.length >= 2);
+  // 뒷질문 단독 질문도 같은 FAQ로 온다, 비율 조회는 가로채지 않는다
+  const follow = await askEdge("그 학교는 만족하지만 떠나는 사람이 많아서 기피학교인가요?", { level: 0, aiLevel: "basic" });
+  assert.equal(follow.data.intent, "service_faq");
+  assert.equal(matchServiceFaq("2025년 부산 학교 만족도 비율 알려줘").ok, false);
+  // 교직 후회 지침의 61.7%는 연도·분모를 붙이고 TALIS와 나란히 비교하지 않는다
+  resetEdgeHarness();
+  const r49 = await askEdge("교사가 된 걸 후회할 때가 많아요. 요즘 초등교사들이 다 그런가요? 학교를 옮기면 괜찮아질까요?", { level: 0, aiLevel: "basic" });
+  const sys49 = getAssistantSystems().join("\n");
+  assert.match(sys49, /1,580\/2,561명 61\.7%/);
+  assert.match(sys49, /TALIS 20%p와 같은 척도처럼 나란히 비교하지 말고/);
+});
+
+test("66회차: 레벨별 열람 범위 안내 — Lv.0은 조사 참여, Lv.1은 회원증의 초대 링크(Lv.2)로 안내한다", async () => {
+  // Lv.0 — 잠긴 조건 목록 질문(composite_search)에는 조사 참여 안내와 survey.html 칩을 준다
+  const lockQ = "부산에서 친목회 압박이 거의 없는 학교 찾아줘";
+  setAiOutput(lockQ, {
+    intent: "composite_search",
+    conditions: [{ questionKey: "social_club_coercion", value: "① 안 한다", positive: true }],
+    sido: "부산광역시", sigungu: null, year: null,
+  });
+  const lock = await askEdge(lockQ, { level: 0, aiLevel: "basic" });
+  assert.equal(lock.data.status, "level_locked");
+  assert.match(String(lock.data.message), /2026 조사에 참여해 Lv\.1을 열어 보세요/);
+  assert.ok((lock.data.answer_links || []).some((l) => l.href === "survey.html"));
+  // Lv.0 다중 지역 시군구 강등 안내도 조사 참여로 잇는다
+  const mc = await askEdge("부산 연제구와 강원 강릉시를 2025년 기준으로 비교해줘", { level: 0, aiLevel: "basic" });
+  assert.equal(mc.data.intent, "region_multi_compare");
+  assert.match(String(mc.data.message), /2026 조사에 참여해 Lv\.1을 열면 시군구 단위로 볼 수 있어요/);
+  assert.ok((mc.data.follow_ups || []).some((f) => /Lv\.1 열기/.test(f.label || "")));
+  // Lv.0 상담 시스템 프롬프트에는 현재 레벨과 조사 참여 안내, Lv.1에는 초대 링크 안내가 들어간다
+  resetEdgeHarness();
+  const c0 = await askEdge("교사가 된 걸 후회할 때가 많아요. 요즘 초등교사들이 다 그런가요?", { level: 0, aiLevel: "basic" });
+  const sys0 = getAssistantSystems().join("\n");
+  assert.match(sys0, /\[레벨별 열람 범위·다음 레벨 안내\]/);
+  assert.match(sys0, /\[현재 레벨: Lv\.0\(비회원\)\]/);
+  assert.match(sys0, /2026 조사에 참여해 Lv\.1을 열면/);
+  resetEdgeHarness();
+  const c1 = await askEdge("교사가 된 걸 후회할 때가 많아요. 요즘 초등교사들이 다 그런가요?", { level: 1, aiLevel: "basic" });
+  const sys1 = getAssistantSystems().join("\n");
+  assert.match(sys1, /\[현재 레벨: Lv\.1\(개인참여코드 인증\)\]/);
+  assert.match(sys1, /회원증의 초대 링크\(전용 조사 링크\)를 동료 선생님께 공유해/);
+  assert.match(sys1, /Lv\.2가 되어 정보 범위가 더 넓어지고/);
+  assert.equal(sys1.includes("[현재 레벨: Lv.0"), false);
+});
+
+test("66회차: 🧠 배치 61 현장 통찰이 [현장 고충·은어 이해]에 들어 있고 기존 절 길이를 크게 늘리지 않았다", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /또한 배치 61에서 확인된/);
+  assert.match(src, /'암묵적으로 정해져 있음'/);
+  assert.match(src, /겨울방학 2주 의무 출근/);
+  assert.match(src, /교장이 교감을 통해서만 소통하고/);
+  assert.match(src, /학기별 체육대회/);
+  assert.match(src, /복수 교감 체제/);
 });

@@ -92,22 +92,27 @@ test("① 학교 비교(백분위): Lv.1만 2025 공개 백분위를 보고, Lv.
   assert.equal(JSON.stringify(r0b.data).includes("강요"), false);
 });
 
-test("② 지역 비교: Lv.0에서도 시도 단위 문항 분포를 비교한다(같은 문항·유효 응답 분모 병기)", async () => {
+test("② 지역 비교: Lv.0에서도 시도 단위 문항 분포를 비교한다(2시도×1문항도 같은 구조화 표 · 같은 문항·유효 응답 분모 병기)", async () => {
   const q = "강원도랑 부산 조퇴 구두보고 비율 비교해줘";
   setAiOutput(q, { intent: "region_compare", sidos: ["강원특별자치도", "부산광역시"], metric: "question", questionKey: "leave_verbal_report", year: null, value: null });
   const r = await askEdge(q, { level: 0 });
   assert.equal(r.data.status, "answered");
-  assert.equal(r.data.intent, "region_compare");
+  assert.equal(r.data.intent, "region_multi_compare");
   assert.equal(r.data.year, 2025);
-  assert.match(r.data.message, /강원특별자치도: 가장 많이 나온 대표값 「① 그런 일이 존재한다는 게 믿을 수 없다」 — 유효 응답 5개교 중 1개교\(20%\)/);
-  assert.match(r.data.message, /부산광역시: 가장 많이 나온 대표값 「① 그런 일이 존재한다는 게 믿을 수 없다」 — 유효 응답 7개교 중 4개교\(57\.1%\)/);
-  assert.match(r.data.message, /지역 순위나 우열이 아닙니다/);
+  assert.equal(r.data.answer_text_source, "template");
+  assert.match(r.data.message, /\| 지역 \| 조퇴 구두보고 \(Q01\) \|/);
+  assert.match(r.data.message, /\| 강원특별자치도 \| ① 그런 일이 존재한다는 게 믿을 수 없다 20% ⚠ \(n=5개교\) \|/);
+  assert.match(r.data.message, /\| 부산광역시 \| ① 그런 일이 존재한다는 게 믿을 수 없다 57\.1% \(n=7개교\) \|/);
+  assert.match(r.data.message, /소표본 보호로 숫자를 보여 드리지 않아요/);
+  assert.equal(r.data.message.includes("지역 순위나 우열"), false);
 
-  // 선택지 필터(비율): 값 하나를 지정하면 그 값을 대표값으로 한 비율을 양쪽 시도에서 계산한다
+  // 선택지 필터(비율): 선택지를 따로 지정한 2시도×1문항 질문은 기존 AI 계획의 value 경로로 간다
   resetEdgeHarness();
-  setAiOutput(q, { intent: "region_compare", sidos: ["강원특별자치도", "부산광역시"], metric: "question", questionKey: "leave_verbal_report", year: null, value: "① 그런 일이 존재한다는 게 믿을 수 없다" });
-  const rv = await askEdge(q, { level: 0 });
+  const q2 = "강원도랑 부산 조퇴 구두보고에서 '그런 일이 존재한다는 게 믿을 수 없다' 비율 비교해줘";
+  setAiOutput(q2, { intent: "region_compare", sidos: ["강원특별자치도", "부산광역시"], metric: "question", questionKey: "leave_verbal_report", year: null, value: "① 그런 일이 존재한다는 게 믿을 수 없다" });
+  const rv = await askEdge(q2, { level: 0 });
   assert.equal(rv.data.status, "answered");
+  assert.equal(rv.data.intent, "region_compare");
   assert.match(rv.data.message, /강원특별자치도: 「① 그런 일이 존재한다는 게 믿을 수 없다」 대표값 유효 응답 5개교 중 1개교\(20%\)/);
   assert.match(rv.data.message, /부산광역시: 「① 그런 일이 존재한다는 게 믿을 수 없다」 대표값 유효 응답 7개교 중 4개교\(57\.1%\)/);
 });

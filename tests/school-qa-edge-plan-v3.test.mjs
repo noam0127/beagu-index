@@ -308,17 +308,19 @@ test("composite_search: 실측에서 interpretation으로 빠졌던 추천 질�
   assert.equal(JSON.stringify(r40.data).includes("초등학교"), false);
 });
 
-test("region_compare: 두 지역을 승인 문항으로 비교하는 질문이 지역 비교 계획으로 집행된다", async () => {
+test("region_compare: 2시도×1문항 비교는 같은 구조화 표로 집행되고 AI 해석 호출 없이 답한다(66회차 경계)", async () => {
   const q = "강원도랑 부산 조퇴 구두보고 비율 비교해줘";
   setAiOutput(q, { intent: "region_compare", sidos: ["강원특별자치도", "부산광역시"], metric: "question", questionKey: "leave_verbal_report", year: null, value: null });
   const r = await askEdge(q, { level: 0 });
   assert.equal(r.data.status, "answered");
-  assert.equal(r.data.intent, "region_compare");
+  assert.equal(r.data.intent, "region_multi_compare");
   assert.equal(r.data.year, 2025);
-  assert.match(r.data.message, /강원특별자치도: 가장 많이 나온 대표값/);
-  assert.match(r.data.message, /부산광역시: 가장 많이 나온 대표값/);
-  assert.match(r.data.message, /지역 순위나 우열이 아닙니다/);
-  assert.equal(geminiCalls(), 2); // AI 해석 1 + 답변 문장 생성 1
+  assert.equal(r.data.answer_text_source, "template");
+  assert.match(r.data.message, /\| 지역 \| 조퇴 구두보고 \(Q01\) \|/);
+  assert.match(r.data.message, /\| 강원특별자치도 \|/);
+  assert.match(r.data.message, /\| 부산광역시 \|/);
+  assert.match(r.data.message, /\(n=\d+개교\)/);
+  assert.equal(geminiCalls(), 0); // 규칙 경로 — AI 해석 호출 없음
 });
 
 test("후속 문맥 091: 로그인 스레드의 '해강초는?'이 school_info 규칙이 아니라 직전 문항을 이어 답한다", async () => {
