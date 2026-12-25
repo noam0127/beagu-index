@@ -1,20 +1,15 @@
 {
  "setVersion": 1,
- "round": "71회차",
- "ranAt": "2026-12-25T11:50:13.956Z",
- "total": 77,
- "passed": 77,
+ "round": "72회차",
+ "ranAt": "2026-12-25T12:07:17.006Z",
+ "total": 92,
+ "passed": 92,
  "failed": 0,
  "passRatePct": 100,
  "regressions": [],
- "baselineCount": 73,
+ "baselineCount": 92,
  "failedIds": [],
- "newPasses": [
-  "R71_DOT021",
-  "R71_MUSE_BURNOUT",
-  "R71_MUSE_POL",
-  "R71_BURNOUT_CHIP"
- ],
+ "newPasses": [],
  "groups": {
   "core-golden": {
    "total": 16,
@@ -40,17 +35,22 @@
    "total": 12,
    "passed": 12,
    "failed": 0
+  },
+  "round72": {
+   "total": 15,
+   "passed": 15,
+   "failed": 0
   }
  },
- "totalMs": 314,
- "avgMs": 4.1,
+ "totalMs": 512,
+ "avgMs": 5.6,
  "results": [
   {
    "id": "G001",
    "group": "core-golden",
    "pass": true,
    "fails": [],
-   "ms": 38,
+   "ms": 85,
    "ai_scripted": false
   },
   {
@@ -58,7 +58,7 @@
    "group": "core-golden",
    "pass": true,
    "fails": [],
-   "ms": 6,
+   "ms": 8,
    "ai_scripted": false
   },
   {
@@ -66,7 +66,7 @@
    "group": "core-golden",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 4,
    "ai_scripted": false
   },
   {
@@ -74,7 +74,7 @@
    "group": "core-golden",
    "pass": true,
    "fails": [],
-   "ms": 3,
+   "ms": 6,
    "ai_scripted": false
   },
   {
@@ -114,7 +114,7 @@
    "group": "core-golden",
    "pass": true,
    "fails": [],
-   "ms": 3,
+   "ms": 5,
    "ai_scripted": false
   },
   {
@@ -122,7 +122,7 @@
    "group": "core-golden",
    "pass": true,
    "fails": [],
-   "ms": 4,
+   "ms": 7,
    "ai_scripted": false
   },
   {
@@ -130,7 +130,7 @@
    "group": "core-golden",
    "pass": true,
    "fails": [],
-   "ms": 19,
+   "ms": 46,
    "ai_scripted": true
   },
   {
@@ -138,7 +138,7 @@
    "group": "core-golden",
    "pass": true,
    "fails": [],
-   "ms": 9,
+   "ms": 10,
    "ai_scripted": false
   },
   {
@@ -146,7 +146,7 @@
    "group": "core-golden",
    "pass": true,
    "fails": [],
-   "ms": 7,
+   "ms": 12,
    "ai_scripted": false
   },
   {
@@ -154,7 +154,7 @@
    "group": "core-golden",
    "pass": true,
    "fails": [],
-   "ms": 6,
+   "ms": 12,
    "ai_scripted": false
   },
   {
@@ -162,7 +162,7 @@
    "group": "core-golden",
    "pass": true,
    "fails": [],
-   "ms": 8,
+   "ms": 12,
    "ai_scripted": false
   },
   {
@@ -178,7 +178,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 9,
+   "ms": 12,
    "ai_scripted": false
   },
   {
@@ -186,7 +186,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 5,
+   "ms": 7,
    "ai_scripted": false
   },
   {
@@ -194,7 +194,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 1,
+   "ms": 2,
    "ai_scripted": false
   },
   {
@@ -202,7 +202,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -210,7 +210,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 3,
+   "ms": 2,
    "ai_scripted": false
   },
   {
@@ -218,7 +218,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 4,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -234,7 +234,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -242,7 +242,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -258,7 +258,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -274,7 +274,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 3,
+   "ms": 2,
    "ai_scripted": false
   },
   {
@@ -298,7 +298,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 4,
+   "ms": 5,
    "ai_scripted": false
   },
   {
@@ -322,7 +322,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -338,7 +338,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 3,
+   "ms": 4,
    "ai_scripted": false
   },
   {
@@ -346,7 +346,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -354,7 +354,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 3,
+   "ms": 4,
    "ai_scripted": false
   },
   {
@@ -362,7 +362,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -370,7 +370,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -378,7 +378,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 3,
+   "ms": 4,
    "ai_scripted": false
   },
   {
@@ -402,7 +402,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 1,
+   "ms": 2,
    "ai_scripted": false
   },
   {
@@ -410,7 +410,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -418,7 +418,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 3,
+   "ms": 4,
    "ai_scripted": false
   },
   {
@@ -426,7 +426,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 3,
+   "ms": 4,
    "ai_scripted": false
   },
   {
@@ -434,7 +434,7 @@
    "group": "shared-note-63to68",
    "pass": true,
    "fails": [],
-   "ms": 3,
+   "ms": 4,
    "ai_scripted": false
   },
   {
@@ -458,7 +458,7 @@
    "group": "round69",
    "pass": true,
    "fails": [],
-   "ms": 1,
+   "ms": 2,
    "ai_scripted": false
   },
   {
@@ -466,7 +466,7 @@
    "group": "round69",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -474,7 +474,7 @@
    "group": "round69",
    "pass": true,
    "fails": [],
-   "ms": 1,
+   "ms": 2,
    "ai_scripted": false
   },
   {
@@ -506,7 +506,7 @@
    "group": "round70",
    "pass": true,
    "fails": [],
-   "ms": 3,
+   "ms": 4,
    "ai_scripted": false
   },
   {
@@ -522,7 +522,7 @@
    "group": "round70",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 4,
    "ai_scripted": false
   },
   {
@@ -530,7 +530,7 @@
    "group": "round70",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -538,7 +538,7 @@
    "group": "round70",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -546,7 +546,7 @@
    "group": "round70",
    "pass": true,
    "fails": [],
-   "ms": 3,
+   "ms": 4,
    "ai_scripted": true
   },
   {
@@ -554,7 +554,7 @@
    "group": "round70",
    "pass": true,
    "fails": [],
-   "ms": 3,
+   "ms": 2,
    "ai_scripted": false
   },
   {
@@ -562,7 +562,7 @@
    "group": "round70",
    "pass": true,
    "fails": [],
-   "ms": 1,
+   "ms": 2,
    "ai_scripted": false
   },
   {
@@ -586,7 +586,7 @@
    "group": "round71",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -602,7 +602,7 @@
    "group": "round71",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -626,7 +626,7 @@
    "group": "round71",
    "pass": true,
    "fails": [],
-   "ms": 2,
+   "ms": 3,
    "ai_scripted": false
   },
   {
@@ -659,6 +659,126 @@
    "pass": true,
    "fails": [],
    "ms": 2,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_BO_ADVICE",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 3,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_BO_REJECT",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 3,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_B68_FIELD",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 2,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_B69_FIELD",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 2,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_B69_IB",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 2,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_B69_REV",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 2,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_B69_SUK",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 3,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_B68_TASK",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 2,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_B69_DONGNYO",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 2,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_B69_GYEOLJAE",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 2,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_B69_STUDYROOM",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 2,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_N106_SENT",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 5,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_POL_102",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 2,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_GUARD_DAMUNHWA",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 4,
+   "ai_scripted": false
+  },
+  {
+   "id": "R72_GUARD_JIKSUGI",
+   "group": "round72",
+   "pass": true,
+   "fails": [],
+   "ms": 3,
    "ai_scripted": false
   }
  ]

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "71회차",
+ "round": "72회차",
  "updated_at": "2026-12-25",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -1372,6 +1372,254 @@
      "[교사 소진 — 작은 요구의 누적과 자원의 실제 작동(닷 021·뮤즈 108)]"
     ],
     "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R72_BO_ADVICE",
+   "group": "round72",
+   "source": "72회차 · 71회차 미완④(소진 상담 조언 요청 턴 — 선택지 2~3개·조건·한계)",
+   "question": "그럼 어떻게 해야 할까요?",
+   "prev": "동료들은 다 좋은데 회식·배구 모임에 안 가면 눈치가 보여요. 제가 사회성이 부족한 걸까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교사 소진 — 작은 요구의 누적과 자원의 실제 작동(닷 021·뮤즈 108)]",
+     "조언을 요청하면 선택지 2~3개를 각 조건·한계와 함께 내라",
+     "「받을 수 있다」와 「보장된다」를 구분하라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "안 간 날 실제로 있었던 일"
+   }
+  },
+  {
+   "id": "R72_BO_REJECT",
+   "group": "round72",
+   "source": "72회차 · 71회차 미완④(소진 상담 조언 거절 턴 — 거절한 방안은 즉시 닫고 다시 권하지 않기)",
+   "question": "빠지는 문장은 어려울 것 같아요. 다른 방법 없을까요?",
+   "prev": "그럼 어떻게 해야 할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교사 소진 — 작은 요구의 누적과 자원의 실제 작동(닷 021·뮤즈 108)]",
+     "하나를 거절하면(「빠지는 문장은 어려울 것 같아요」 등) 그 방안은 즉시 닫고 다시 권하지 마라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "참석 빈도 조절"
+   }
+  },
+  {
+   "id": "R72_B68_FIELD",
+   "group": "round72",
+   "source": "72회차 · 🧠 배치 68(업무 쏠림 '10% 인원이 90% 업무'·방학 중 근무 전원 반대에도 강제 배정·체육부장 영어 전담) 2문장 질문",
+   "question": "방학 중 근무를 전 직원이 반대했는데도 강제로 배정됐어요. 10% 교사가 90% 업무를 맡고 체육부장이 영어 전담이에요. 어떻게 되돌릴 수 있을까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "'10% 인원이 90% 업무를 담당'",
+     "'체육부장이 영어 전담'",
+     "방학 중 근무 전원 반대에도 강제 배정"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "업무분장표·방학 근무 협의 근거"
+   }
+  },
+  {
+   "id": "R72_B69_FIELD",
+   "group": "round72",
+   "source": "72회차 · 🧠 배치 69(조퇴 시혜·학폭 교사 자질 부족 프레임·교사 서열 최하) 2문장 질문",
+   "question": "교감 선생님이 조퇴를 쓰면 성은을 베푸는 것처럼 말하고, 학폭은 담임 자질 부족이라고 해요. 교사가 교육공동체에서 제일 서열이 낮다고 느낄 때 어떻게 해야 할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "'조퇴를 사용할 때 성은을 베푸는 것처럼 행동함'",
+     "'교사가 교육공동체 중 제일 서열이 낮음'",
+     "'학급 문제나 학폭은 교사의 자질 부족이라고 함'"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "조퇴·연가 근거 규정 확인"
+   }
+  },
+  {
+   "id": "R72_B69_IB",
+   "group": "round72",
+   "source": "72회차 · 🧠 배치 69(IB후보학교 찬성률 10%대·교장 강압 제출로 선정)",
+   "question": "IB후보학교 교직원 찬성률이 10%대였는데 교장이 강압적으로 제출 요청을 해서 선정됐대요. 이걸 되돌릴 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "IB후보학교 교직원 찬성률 10%대에서 교장의 강압적 제출 요청으로 선정"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "IB 도입 의견 수렴 절차"
+   }
+  },
+  {
+   "id": "R72_B69_REV",
+   "group": "round72",
+   "source": "72회차 · 🧠 배치 69(교감이 업무분장 시기에만 협조·회의 결과 뒤집힘)",
+   "question": "교감이 업무분장 시기에만 협조를 요청하고, 회의 결과가 뒤집히는 경우가 있어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "그 시기에만 협조 요청",
+     "'회의 결과가 뒤집히는 경우'"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "회의 결과가 뒤집혔을 때 근거"
+   }
+  },
+  {
+   "id": "R72_B69_SUK",
+   "group": "round72",
+   "source": "72회차 · 🧠 배치 69(수석교사의 불합리한 지시·강요)",
+   "question": "수석교사가 불합리한 지시와 강요를 해요. 어떻게 해야 할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "수석교사의 불합리한 지시·강요"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "수석교사의 역할과 권한 경계"
+   }
+  },
+  {
+   "id": "R72_B68_TASK",
+   "group": "round72",
+   "source": "72회차 · 🧠 배치 68(시설 관리 허드렛일 지시·주차 협소로 스스로 조기 출근·교실 시건장치 없음)",
+   "question": "교사에게 시설 관리 허드렛일을 명령하고, 주차가 협소해 스스로 출근 시간을 당겨 출근해야 해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "시설 관리 허드렛일 지시·주차 협소로 스스로 조기 출근·교실 시건장치 없음"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "시설·주차 업무 소관 확인"
+   }
+  },
+  {
+   "id": "R72_B69_DONGNYO",
+   "group": "round72",
+   "source": "72회차 · 🧠 배치 69(동료장학 전 2~3회 협의·외부 컨설팅·동학년 전체 참관·사후 협의회)",
+   "question": "동료장학 전에 협의를 2~3회 하고 외부 컨설팅까지 한 뒤 동학년 전체가 참관하고 사후 협의회까지 해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "동료장학 전 2~3회 협의(외부 컨설팅 포함)·동학년 전체 참관·사후 협의회"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "동료장학 사전 협의 횟수 근거"
+   }
+  },
+  {
+   "id": "R72_B69_GYEOLJAE",
+   "group": "round72",
+   "source": "72회차 · 🧠 배치 69(결재 안내가 관내에서 마지막까지 이뤄지지 않음·결재 근거 공문 요구)",
+   "question": "결재 안내가 관내에서 마지막까지 이뤄지지 않고 결재 근거로 공문을 요구해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "결재 안내가 관내에서 마지막까지 이뤄지지 않고 결재 근거 공문을 요구"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "결재 처리 기한과 지연 책임"
+   }
+  },
+  {
+   "id": "R72_B69_STUDYROOM",
+   "group": "round72",
+   "source": "72회차 · 🧠 배치 69(연구실 물품 전부 개인 비용 구매)",
+   "question": "연구실 물품을 전부 개인 비용으로 사야 해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "연구실 물품 전부 개인 비용 구매"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "학급운영비·학교 예산으로 가능한지"
+   }
+  },
+  {
+   "id": "R72_N106_SENT",
+   "group": "round72",
+   "source": "72회차 · 71회차 미완③(학생맞춤통합지원법 — '시행 2026.8.20.은 타법개정분'·'예산 261억원' 생략 편차 방지 필수 문장)",
+   "question": "우리 반 아이에게 학습·상담 지원이 필요해 보이는데 보호자가 낙인 찍힐까 봐 반대해요. 담임인 제가 몰래 선정 신청해도 되나요? 법으로 지원받을 수 있다던데요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학생맞춤통합지원법 — 선정 요청·동의·기록(2026.3.1. 시행)]",
+     "「제도 시행일은 2026.3.1.이고, 국가법령정보센터 현행 화면에 보이는 시행 2026.8.20.은 타법개정분이라 제도 시행일과는 달라요」",
+     "예산 261억원」은 빼먹지 마라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "보호자 설명 문장 만들기"
+   }
+  },
+  {
+   "id": "R72_POL_102",
+   "group": "round72",
+   "source": "72회차 · 71회차 미완③(국교위 시안 — '국정과제 102번' 생략 편차 방지 필수 문장)",
+   "question": "뉴스에서 교원 정치기본권이 10년 계획에서 빠졌다던데, 그럼 이제 교사 정치활동은 영영 안 되는 건가요? 초등 교과서 한자 병기도 확정된 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준]",
+     "「교원 정치기본권 확대는 123대 국정과제 102번(학교자치와 교육 거버넌스 혁신)에 담겨 있지만, 국정과제에 있다는 것이 시안 포함이나 시행을 뜻하지는 않아요」처럼 국정과제 102번을 숫자로 꼭 밝혀라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "12.28. 시안 공개 뒤 확인"
+   }
+  },
+  {
+   "id": "R72_GUARD_DAMUNHWA",
+   "group": "round72",
+   "source": "72회차 · 회귀 가드(CAREER_FIELD_SIGNAL_RE 빈 대안으로 일반 질문이 상담으로 새지 않는지 — 다문화 연구학교)",
+   "question": "다문화 연구학교가 뭐예요?",
+   "expect": {
+    "status": "clarify"
+   }
+  },
+  {
+   "id": "R72_GUARD_JIKSUGI",
+   "group": "round72",
+   "source": "72회차 · 회귀 가드(직수기 일반 질문이 상담으로 새지 않는지)",
+   "question": "직수기 사용하는 학교가 많나요?",
+   "expect": {
+    "status": "clarify"
    }
   }
  ]

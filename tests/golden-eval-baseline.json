@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-25T11:50:13.956Z",
- "round": "71회차",
+ "updatedAt": "2026-12-25T12:07:17.007Z",
+ "round": "72회차",
  "passRatePct": 100,
  "passIds": [
   "G001",
@@ -79,6 +79,21 @@
   "R71_DOT021",
   "R71_MUSE_BURNOUT",
   "R71_MUSE_POL",
-  "R71_BURNOUT_CHIP"
+  "R71_BURNOUT_CHIP",
+  "R72_BO_ADVICE",
+  "R72_BO_REJECT",
+  "R72_B68_FIELD",
+  "R72_B69_FIELD",
+  "R72_B69_IB",
+  "R72_B69_REV",
+  "R72_B69_SUK",
+  "R72_B68_TASK",
+  "R72_B69_DONGNYO",
+  "R72_B69_GYEOLJAE",
+  "R72_B69_STUDYROOM",
+  "R72_N106_SENT",
+  "R72_POL_102",
+  "R72_GUARD_DAMUNHWA",
+  "R72_GUARD_JIKSUGI"
  ]
 }

@@ -1233,3 +1233,82 @@ test("71회차 추가2: 공유 노트 107·108 — 교사 소진(작은 요구 �
   assert.equal(fu3.length, 3);
   assert.equal(fu3[2], "한자 어휘 해설이 수업에 주는 변화");
 });
+
+test("72회차: 🧠 배치 68·69 현장 표현 라우팅·후속 칩 + 소진 조언·거절 흐름 + 필수 문장 보강", async () => {
+  // 배치 69 — 조퇴 시혜·학폭 교사 자질 부족·교사 서열 최하 → career 상담 + 주제 맞는 후속 칩
+  resetEdgeHarness();
+  const d1 = await askEdge("교감 선생님이 조퇴를 쓰면 성은을 베푸는 것처럼 말하고, 학폭은 담임 자질 부족이라고 해요. 교사가 교육공동체에서 제일 서열이 낮다고 느낄 때 어떻게 해야 할까요?", { level: 0, aiLevel: "basic" });
+  assert.equal(d1.data.status, "service_answer");
+  assert.equal(d1.data.intent, "teacher_support");
+  assert.equal(d1.data.support_kind, "career");
+  const s1 = getAssistantSystems().join("\n");
+  assert.match(s1, /'조퇴를 사용할 때 성은을 베푸는 것처럼 행동함'/);
+  assert.match(s1, /'교사가 교육공동체 중 제일 서열이 낮음'/);
+  assert.match(s1, /'학급 문제나 학폭은 교사의 자질 부족이라고 함'/);
+  const fu1 = (d1.data.follow_ups || []).map((f) => f.label);
+  assert.equal(fu1.length, 3);
+  assert.equal(fu1[0], "조퇴·연가 근거 규정 확인");
+
+  // 배치 68 — 10% 인원이 90% 업무·방학 중 근무 전원 반대에도 강제 배정·체육부장 영어 전담
+  resetEdgeHarness();
+  const d2 = await askEdge("방학 중 근무를 전 직원이 반대했는데도 강제로 배정됐어요. 10% 교사가 90% 업무를 맡고 체육부장이 영어 전담이에요. 어떻게 되돌릴 수 있을까요?", { level: 0, aiLevel: "basic" });
+  assert.equal(d2.data.status, "service_answer");
+  assert.equal(d2.data.support_kind, "career");
+  const s2 = getAssistantSystems().join("\n");
+  assert.match(s2, /'10% 인원이 90% 업무를 담당'/);
+  assert.match(s2, /'체육부장이 영어 전담'/);
+  assert.equal((d2.data.follow_ups || [])[0].label, "업무분장표·방학 근무 협의 근거");
+
+  // 배치 69 — IB후보학교 찬성률 10%대·교장 강압 제출
+  resetEdgeHarness();
+  const d3 = await askEdge("IB후보학교 교직원 찬성률이 10%대였는데 교장이 강압적으로 제출 요청을 해서 선정됐대요. 이걸 되돌릴 수 있나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(d3.data.status, "service_answer");
+  assert.equal(d3.data.support_kind, "career");
+  assert.equal((d3.data.follow_ups || [])[0].label, "IB 도입 의견 수렴 절차");
+
+  // 배치 69 — 수석교사 강요·결재 지연·연구실 사비·동료장학 절차
+  for (const [q, label] of [
+    ["수석교사가 불합리한 지시와 강요를 해요. 어떻게 해야 할까요?", "수석교사의 역할과 권한 경계"],
+    ["결재 안내가 관내에서 마지막까지 이뤄지지 않고 결재 근거로 공문을 요구해요.", "결재 처리 기한과 지연 책임"],
+    ["연구실 물품을 전부 개인 비용으로 사야 해요.", "학급운영비·학교 예산으로 가능한지"],
+    ["동료장학 전에 협의를 2~3회 하고 외부 컨설팅까지 한 뒤 동학년 전체가 참관하고 사후 협의회까지 해요.", "동료장학 사전 협의 횟수 근거"],
+  ]) {
+    resetEdgeHarness();
+    const d = await askEdge(q, { level: 0, aiLevel: "basic" });
+    assert.equal(d.data.status, "service_answer", q);
+    assert.equal(d.data.support_kind, "career", q);
+    assert.equal((d.data.follow_ups || [])[0].label, label, q);
+  }
+
+  // 소진 상담 — 조언 요청 턴(선택지 2~3개) → 거절 턴(거절한 방안 즉시 닫기)
+  const Q1 = "동료들은 다 좋은데 회식·배구 모임에 안 가면 눈치가 보여요. 제가 사회성이 부족한 걸까요?";
+  resetEdgeHarness();
+  const d4 = await askEdge("그럼 어떻게 해야 할까요?", { level: 0, aiLevel: "basic", previousQuestion: Q1 });
+  assert.equal(d4.data.status, "service_answer");
+  assert.equal(d4.data.support_kind, "career");
+  const s4 = getAssistantSystems().join("\n");
+  assert.match(s4, /조언을 요청하면 선택지 2~3개를 각 조건·한계와 함께 내라/);
+  assert.equal((d4.data.follow_ups || [])[0].label, "안 간 날 실제로 있었던 일");
+  resetEdgeHarness();
+  const d5 = await askEdge("빠지는 문장은 어려울 것 같아요. 다른 방법 없을까요?", { level: 0, aiLevel: "basic", previousQuestion: "그럼 어떻게 해야 할까요?" });
+  assert.equal(d5.data.status, "service_answer");
+  assert.equal(d5.data.support_kind, "career");
+  assert.match(getAssistantSystems().join("\n"), /하나를 거절하면\(「빠지는 문장은 어려울 것 같아요」 등\) 그 방안은 즉시 닫고 다시 권하지 마라/);
+  assert.equal((d5.data.follow_ups || [])[0].label, "참석 빈도 조절");
+
+  // 학생맞춤통합지원법·국교위 시안 — 생략 편차 방지 필수 문장
+  resetEdgeHarness();
+  await askEdge("우리 반 아이에게 학습·상담 지원이 필요해 보이는데 보호자가 낙인 찍힐까 봐 반대해요. 담임인 제가 몰래 선정 신청해도 되나요? 법으로 지원받을 수 있다던데요.", { level: 0, aiLevel: "basic" });
+  const s6 = getAssistantSystems().join("\n");
+  assert.match(s6, /시행 2026\.8\.20\.은 타법개정분이라 제도 시행일과는 달라요/);
+  assert.match(s6, /예산 261억원」은 빼먹지 마라/);
+  resetEdgeHarness();
+  await askEdge("뉴스에서 교원 정치기본권이 10년 계획에서 빠졌다던데, 그럼 이제 교사 정치활동은 영영 안 되는 건가요? 초등 교과서 한자 병기도 확정된 건가요?", { level: 0, aiLevel: "basic" });
+  assert.match(getAssistantSystems().join("\n"), /123대 국정과제 102번\(학교자치와 교육 거버넌스 혁신\)에 담겨 있지만, 국정과제에 있다는 것이 시안 포함이나 시행을 뜻하지는 않아요/);
+
+  // 회귀 가드 — 일반 정보 질문이 상담으로 새지 않는다(빈 대안 방지)
+  resetEdgeHarness();
+  assert.equal((await askEdge("다문화 연구학교가 뭐예요?", { level: 0, aiLevel: "basic" })).data.status, "clarify");
+  resetEdgeHarness();
+  assert.equal((await askEdge("직수기 사용하는 학교가 많나요?", { level: 0, aiLevel: "basic" })).data.status, "clarify");
+});
