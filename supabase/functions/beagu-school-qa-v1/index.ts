@@ -7097,18 +7097,20 @@ async function answerRegionCompare2026(input: {
 
   // ③ 후속 질문 3개
   const followUps: Array<{ id: string; label: string; question: string }> = [];
-  const shortNames = units.map((u) => u.sidoShort);
+  const shortNames = [...new Set(units.map((u) => u.sidoShort))];
+  // 81회차 — 지원청 단위 비교면 같은 시·도가 겹치지 않게 단위 라벨로 후속 질문을 만든다(「부산 부산」 방지).
+  const regionRefs = [...new Set(units.map((u) => u.label))];
   if (useQuestion) {
     followUps.push({
       id: "r2026_domain",
       label: "2026 분야별 지수 비교",
-      question: `2026년 ${shortNames.join(" ")} 분야별 지수 비교해줘`,
+      question: `2026년 ${regionRefs.join(", ")} 분야별 지수 비교해줘`,
     });
-  } else if (shortNames.length >= 2) {
+  } else if (regionRefs.length >= 2) {
     followUps.push({
       id: "r2026_q",
       label: "2026 조퇴 구두보고 비교",
-      question: `2026년 ${shortNames.join(" ")} 조퇴 구두보고 비교해줘`,
+      question: `2026년 ${regionRefs.join(", ")} 조퇴 구두보고 비교해줘`,
     });
   }
   followUps.push({
