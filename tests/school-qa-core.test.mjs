@@ -1502,3 +1502,33 @@ test("69회차: 🧠 배치 64 현장 통찰·한국어 문체 지침·경청 �
   // 업무분장 벅차 상담 신호
   assert.ok(src.includes("벅차|버겁|과중|과다|무겁|부담|많아|많은|힘들|어려"));
 });
+
+
+test("69회차 추가: 공유 노트 87·88 — 2급 정교사 FAQ 보완 3항·한국어 문체 보완 4항·기초학력 전문교원 구분·분야별 지수 조사(助詞) 오류 수정", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 87 뮤즈 — 닷 015 채점 보완 3항 FAQ 반영
+  const sort = SERVICE_FAQ.find((x) => x.id === "junior-teacher-ratio-sort");
+  assert.ok(sort);
+  assert.match(sort.answer, /분모가 작은 학교는 비율이 크게 흔들려요/);
+  assert.match(sort.answer, /5명뿐인 학교에서는 1명 차이가 20%p/);
+  assert.match(sort.answer, /두 기준을 모두 보여 드린 뒤 어느 쪽으로 볼지 여쭤요/);
+  assert.match(sort.answer, /인사 배치의 결과일 수 있어요/);
+  // 87 뮤즈 — 닷 016 채점 보완 4항 문체 규칙 반영
+  assert.match(src, /⑦ 번역투를 걷어낼 때도 재량과 의무를 구분하라/);
+  assert.match(src, /「부여될 수 있다」처럼|「부여될 수 있습니다」를 「받으실 수 있어요」로만 바꾸면 재량이 권리처럼 들린다/);
+  assert.match(src, /⑧ 상담에서는 짧은 문장이 번역투보다 먼저다/);
+  assert.match(src, /「눈치 보여요」를 「관계적 부담」으로 옮겨 받지 않는다/);
+  assert.match(src, /⑩ 후속 질문 칩도 같은 기준이다/);
+  // 87 뮤즈 — 기초학력 전문교원: 현행 재량 규정·교육위 의결 단계·정원/시행일 미확인·담임 업무 보장 금지·출처
+  assert.match(src, /한국교육신문 2026\.12\.3\.·더에듀 2026\.12\.4\. 보도 인용/);
+  assert.match(src, /「일정 규모」 기준·별도 정원·시행일은 보도에서 확인되지 않았고/);
+  assert.match(src, /담임의 기초학력 업무가 자동으로 사라진다고 보장하지 마라/);
+  assert.match(src, /기초학력 전문교원을 묻는 질문이면 답부터 「아직 확정된 제도가 아니다」라고 말하고/);
+  // 87 뮤즈 — 특별휴가 연가 제4조·제5조 문장 누락 방지
+  assert.match(src, /연가 제4조 원칙과 제5조 사유 확인 문장은 빠뜨리지 마라/);
+  // 88 닷 — 2026 분야별 지수 단일 답변 조사 오류: 분야명 반복 대신 '이 지수는'으로 연결
+  assert.match(src, /「\$\{single\.label\}」 분야별 지수는 \$\{single\.value\}점입니다\. 이 지수는 \$\{single\.meaning\}을 나타내는 0~100 참고값이며/);
+  assert.equal(src.includes("「${single.label}」은 ${single.meaning}"), false);
+  // 공개 전 안내도 받침에 따라 은/는 선택
+  assert.match(src, /const labelParticle = \(\(\) => \{/);
+});

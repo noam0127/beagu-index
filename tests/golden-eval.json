@@ -904,6 +904,77 @@
     ],
     "follow_ups_min": 3
    }
+  },
+  {
+   "id": "M87",
+   "group": "round69",
+   "source": "69회차 · 공유 노트 87 뮤즈(기초학력 전문교원 — 현행 재량·교육위 의결 구분)",
+   "question": "뉴스에서 기초학력 전문교원을 의무로 배치한다던데, 내년부터 우리 학교에도 생기는 건가요? 그러면 담임이 기초학력 지도 안 해도 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "한국교육신문 2026.12.3.·더에듀 2026.12.4. 보도 인용",
+     "담임의 기초학력 업무가 자동으로 사라진다고 보장하지 마라",
+     "제9조제1항",
+     "지정할 수 있다"
+    ]
+   }
+  },
+  {
+   "id": "M88_1",
+   "group": "round69",
+   "source": "69회차 · 공유 노트 88 닷(2026 분야별 지수 단일 답변 조사 오류 — 학생·학부모 문화)",
+   "question": "해강초 학생·학부모 문화 지수 알려줘",
+   "level": 1,
+   "ai_output": {
+    "intent": "domain_index",
+    "schoolQuery": "해강초",
+    "domainKey": "D26R4_08",
+    "sido": null,
+    "sigungu": null,
+    "year": 2026
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "domain_index",
+    "answer_text_source": "template",
+    "must_include": [
+     "이 지수는",
+     "100점"
+    ],
+    "must_not_include": [
+     "」은"
+    ]
+   }
+  },
+  {
+   "id": "M88_2",
+   "group": "round69",
+   "source": "69회차 · 공유 노트 88 닷(2026 분야별 지수 단일 답변 조사 오류 — 교직관행)",
+   "question": "해강초 교직관행 지수 알려줘",
+   "level": 1,
+   "ai_output": {
+    "intent": "domain_index",
+    "schoolQuery": "해강초",
+    "domainKey": "D26R4_01",
+    "sido": null,
+    "sigungu": null,
+    "year": 2026
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "domain_index",
+    "answer_text_source": "template",
+    "must_include": [
+     "이 지수는",
+     "37.5점"
+    ],
+    "must_not_include": [
+     "」은"
+    ]
+   }
   }
  ]
 }
