@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-25T12:14:00.138Z",
- "round": "72회차",
+ "updatedAt": "2026-12-25T12:40:22.437Z",
+ "round": "73회차",
  "passRatePct": 100,
  "passIds": [
   "G001",
@@ -98,6 +98,21 @@
   "R72_M112_FOUND",
   "R72_DOT022_T1",
   "R72_DOT022_T2",
-  "R72_DOT022_T3"
+  "R72_DOT022_T3",
+  "R73_N117_MUSE",
+  "R73_N117_T2",
+  "R73_N117_VAR",
+  "R73_N117_GUARD",
+  "R73_LOGIN_1075",
+  "R73_LOGIN_VAR",
+  "R73_LOGIN_GUARD",
+  "R73_RANK_1060",
+  "R73_B70_BUJANG",
+  "R73_B70_CHUK",
+  "R73_B70_GYO",
+  "R73_B70_MODUL",
+  "R73_B71_MINJU",
+  "R73_B71_FIELD",
+  "R73_GOODSCHOOL_GUARD"
  ]
 }

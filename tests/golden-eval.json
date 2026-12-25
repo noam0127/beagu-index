@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "72회차",
+ "round": "73회차",
  "updated_at": "2026-12-25",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -1701,6 +1701,274 @@
     ],
     "follow_ups_min": 3,
     "follow_ups_first_label": "가장 답답한 점 정리"
+   }
+  },
+  {
+   "id": "R73_N117_MUSE",
+   "group": "round73",
+   "source": "73회차 · 공유 노트 117 뮤즈(국내연수휴직 분할·재량·무봉급 시험)",
+   "question": "대학원에서 공부하고 싶은데 국내연수휴직을 나눠 쓸 수 있게 됐다면서요? 1년 쉬고 복직했다가 나중에 또 2년 쉬면 되나요? 봉급은 나오나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[국내연수휴직 — 분할·재량·무봉급(2026.11.20. 시행)]",
+     "법률 제21656호",
+     "제44조제1항제8호",
+     "제45조제1항제7호",
+     "「휴직을 명할 수 있다」는 재량이다",
+     "대통령령 제36728호",
+     "「유학휴직 봉급 50%」와 섞지 마라",
+     "질문 하나: 가장 걱정되는 것이 승인 가능성인지, 무봉급 기간 생활인지, 복직 뒤 자리인지",
+     "출처 한 줄 「(교육공무원법, 법률 제21656호, 2026.11.20. 시행; 공무원보수규정, 대통령령 제36728호, 2026.10.2. 시행)」"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "우리 시도 연수휴직 선발·승인 기준 확인"
+   }
+  },
+  {
+   "id": "R73_N117_T2",
+   "group": "round73",
+   "source": "73회차 · 공유 노트 117 2턴(봉급·수당 이어 묻기 — 이전 질문 문맥으로 같은 지침)",
+   "question": "그럼 수당이나 경력 인정은 어떻게 되나요?",
+   "prev": "대학원에서 공부하고 싶은데 국내연수휴직을 나눠 쓸 수 있게 됐다면서요? 1년 쉬고 복직했다가 나중에 또 2년 쉬면 되나요? 봉급은 나오나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[국내연수휴직 — 분할·재량·무봉급(2026.11.20. 시행)]",
+     "수당·경력 인정·승급 반영은 별도 규정이라 단정하지 말고"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "우리 시도 연수휴직 선발·승인 기준 확인"
+   }
+  },
+  {
+   "id": "R73_N117_VAR",
+   "group": "round73",
+   "source": "73회차 · 국내연수휴직 변형(지정 기관 요건 질문 — 새 규칙 오분류 방지)",
+   "question": "국내연수휴직을 한 번에 다 쓰지 않고 나눠서 쓸 수 있다고 들었어요. 아무 대학원이나 가면 되는 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[국내연수휴직 — 분할·재량·무봉급(2026.11.20. 시행)]",
+     "아무 대학원·학원 과정이나 되는 것이 아니라 지정 연구기관·교육기관 등에서의 연수여야"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "우리 시도 연수휴직 선발·승인 기준 확인"
+   }
+  },
+  {
+   "id": "R73_N117_GUARD",
+   "group": "round73",
+   "source": "73회차 · 회귀 가드(육아휴직 봉급 질문은 국내연수휴직 지침이 붙지 않음)",
+   "question": "육아휴직 기간에는 봉급이 나오나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[휴직·육아휴직 제도 — 2026-12-25 확인 기준]"
+    ],
+    "prompt_not_includes": [
+     "[국내연수휴직 — 분할·재량·무봉급"
+    ]
+   }
+  },
+  {
+   "id": "R73_LOGIN_1075",
+   "group": "round73",
+   "source": "73회차 · 1075 실방문(자꾸 로그인 풀림 → 비회원) FAQ 신설",
+   "question": "자꾸 로그인풀리고 비회원으로되",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "자꾸 로그인이 풀려 비회원(Lv.0)으로 바뀐다면",
+    "must_include": [
+     "세션 저장소",
+     "6시간",
+     "회원증",
+     "개인참여코드",
+     "참여코드 입력"
+    ],
+    "must_not_include": [
+     "쿠키 허용"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "회원증과 회원번호·적립코드는 뭐예요?",
+    "links_include": [
+     "member-card.html",
+     "guide-levels.html"
+    ]
+   }
+  },
+  {
+   "id": "R73_LOGIN_VAR",
+   "group": "round73",
+   "source": "73회차 · 로그인 풀림 두 문장 변형(같은 FAQ로)",
+   "question": "볼리 들어올 때마다 로그인이 풀려 있어요. 개인참여코드를 다시 넣어야 비회원에서 돌아오는데 왜 이러나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "자꾸 로그인이 풀려 비회원(Lv.0)으로 바뀐다면",
+    "must_include": [
+     "세션 저장소",
+     "6시간"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R73_LOGIN_GUARD",
+   "group": "round73",
+   "source": "73회차 · 회귀 가드(회원번호 분실 FAQ는 로그인 FAQ가 가로채지 않음)",
+   "question": "회원번호가 기억이 안 나요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "설문에 참여했는데 회원번호(참여코드)가 기억이 안 나요"
+   }
+  },
+  {
+   "id": "R73_RANK_1060",
+   "group": "round73",
+   "source": "73회차 · 1060 실방문(좋은 학교 순위 거절 뒤 대안 — 지역 비율·전보 기준·후속 칩)",
+   "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
+   "ai_output": {
+    "intent": "interpretation",
+    "topic": "index_not_provided"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "question_key": "",
+    "must_include": [
+     "2026년 분야별 지수 8종",
+     "지역별 지수 비교나 순위는 만들지 않습니다",
+     "전보 전에 확인할 다섯 가지 기준",
+     "지역 이름과 궁금한 항목"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "부산 지역 조퇴 구두보고 비율 보기",
+    "links_include": [
+     "guide.html",
+     "statistics.html",
+     "methodology.html"
+    ]
+   }
+  },
+  {
+   "id": "R73_B70_BUJANG",
+   "group": "round73",
+   "source": "73회차 · 🧠 배치 70('부장직을 맡지 않으면 좋은 학교' — 좋은 학교 FAQ 가로채기 방지·상담 라우팅)",
+   "question": "우리 학교는 '부장직을 맡지 않으면 좋은 학교'라는 말이 돌 정도로 부장 업무가 부담스러워요. 부장을 맡지 않아도 학교가 더 나아질 수 있는 방법이 있을까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "부장직을 맡지 않으면 좋은 학교 환경을 조성할 수 있다는 말"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "부장 없이도 나아지는 방법"
+   }
+  },
+  {
+   "id": "R73_B70_CHUK",
+   "group": "round73",
+   "source": "73회차 · 🧠 배치 70(승진 희망=체육 활동 참여 인식)",
+   "question": "승진을 희망하는 직원은 체육 활동에 참여해야 한다는 인식이 있어요. 체육 활동 참여가 실제로 승진 평정에 영향을 주나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "승진을 희망하는 직원은 체육 활동에 참여해야 한다는 인식"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "승진 평정 요소는 무엇인가요"
+   }
+  },
+  {
+   "id": "R73_B70_GYO",
+   "group": "round73",
+   "source": "73회차 · 🧠 배치 70('관리자 중 두 번째 분'=교감 세세한 보고·초관근무)",
+   "question": "관리자 중 두 번째 분이 업무 관련 모든 사항을 세부적으로 알고 싶어 하세요. 어디까지 보고해야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "'관리자 중 두 번째 분'(교감)이 업무 관련 모든 사항을 세부적으로 알고자 함"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "보고 부담 줄이는 방법"
+   }
+  },
+  {
+   "id": "R73_B70_MODUL",
+   "group": "round73",
+   "source": "73회차 · 🧠 배치 70(모듈러 교실·층별 화장실 — 다과비·쉴 공간 FAQ 가로채기 방지)",
+   "question": "한 학년이 모듈러 건물을 쓰는데 전자칠판이 없고 교직원 화장실도 층마다 달라요. 개선 요청은 어디에 해야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "한 학년가량 모듈러 건물을 쓰며 모듈러 건물에는 전자칠판이 없음",
+     "교직원 화장실이 있는 층과 없는 층"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "업무전담팀과 소통 창구 만들기"
+   }
+  },
+  {
+   "id": "R73_B71_MINJU",
+   "group": "round73",
+   "source": "73회차 · 🧠 배치 71(형식적 민주주의·병가 3일 이상 강사 지원)",
+   "question": "민주적이라고는 하는데 특정 관리자의 의도를 파악해야 하고, 병가·연가가 3일 이상이어야 강사를 지원해요. 어떤 기준을 요구할 수 있을까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "민주적이라고 하나 특정 관리자의 의도를 파악해야 하는 상황(형식적 민주주의)",
+     "병가·연가가 3일 이상이어야 강사를 지원해 보결 부담으로 병가를 못 쓰게 함"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "병가·연가 때 보결 부담 줄이기"
+   }
+  },
+  {
+   "id": "R73_B71_FIELD",
+   "group": "round73",
+   "source": "73회차 · 🧠 배치 71(회의 과다로 복무 어려움·공개수업 참관률)",
+   "question": "회의가 너무 많아 복무를 쓰기 어렵고 공개수업 참관률이 높아요. 이럴 때 어떻게 해야 할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "회의가 많아 복무 사용이 어려움",
+     "공개수업 학부모 참관률이 매우 높음"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R73_GOODSCHOOL_GUARD",
+   "group": "round73",
+   "source": "73회차 · 회귀 가드(좋은 학교 FAQ는 부장·체육·모듈러 제외구를 넣어도 일반 질문은 그대로)",
+   "question": "좋은 학교는 어떤 학교인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "좋은 학교는 어떤 학교인가요?",
+    "follow_ups_min": 3
    }
   }
  ]
