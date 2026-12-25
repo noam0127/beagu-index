@@ -15,6 +15,9 @@ async function checkSubscriptionMenu(page, section) {
     assert.ok(await button.isVisible());
     assert.equal(await section.locator('p,a').count(), 0);
   } else {
+    // v2.02.25: 회원 세션(Lv.0 등)으로 메뉴를 연 직후에는 「구독 확인 중…」이 먼저 그려질 수 있으니 상태가 정해질 때까지 기다린다.
+    const handle = await section.elementHandle();
+    if (handle) await page.waitForFunction((node) => node && !String(node.textContent || '').includes('구독 확인 중'), handle, { timeout: 8000 }).catch(() => {});
     assert.equal(await section.locator('p').innerText(), '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.');
     // v2.01.17 quickwins: locked/idle subscription state links to the level guide.
     assert.equal(await section.locator('button').count(), 0);
