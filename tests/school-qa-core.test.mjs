@@ -137,24 +137,21 @@ test("비율: 주 분모는 유효 응답 학교 수, 지역 전체와 유효 �
   );
 });
 
-// 3. 소표본 비공개
-test("소표본: 유효 응답 3개교 미만이면 목록·비율·분모를 모두 숨긴다", () => {
+// 3. 응답 학교가 적어도 공개 (2026-12-26 v239 — 예전 최소 학교 수 비공개 규칙 철회)
+test("응답 학교가 1~2개교여도 공개하고, 응답이 하나도 없을 때만 no_data로 안내한다", () => {
   const result = aggregateSchools({
     schools: syntheticSchools.slice(0, 2),
     regionTotalSchools: 10,
     intent: "list",
     value: "있다",
   });
-  assert.equal(result.status, "private");
-  assert.equal(result.schools, null);
-  assert.equal(result.ratio, null);
-  assert.equal(result.percent, null);
-  assert.equal(result.numerator, null);
-  assert.equal(result.denominator, null);
-  assert.equal(result.tieExcludedCount, null);
-  assert.doesNotMatch(result.message, /\d/); // 숫자로 규모를 흘리지 않는다
+  assert.equal(result.status, "answered");
+  assert.deepEqual(result.schools.map((s) => s.schoolName), ["가온초등학교", "나래초등학교"]);
+  assert.equal(result.numerator, 2);
+  assert.equal(result.denominator.validSchoolCount, 2);
+  assert.equal(result.percent, 100);
 
-  // 동률 제외 때문에 3개교 아래로 떨어져도 비공개다
+  // 동률 제외 뒤 2개교만 남아도 공개한다
   const droppedByTie = aggregateSchools({
     schools: [
       { schoolId: "A", responses: ["있다"] },
@@ -165,7 +162,18 @@ test("소표본: 유효 응답 3개교 미만이면 목록·비율·분모를 �
     intent: "ratio",
     value: "있다",
   });
-  assert.equal(droppedByTie.status, "private");
+  assert.equal(droppedByTie.status, "answered");
+  assert.equal(droppedByTie.denominator.validSchoolCount, 2);
+  assert.equal(droppedByTie.numerator, 2);
+  assert.equal(droppedByTie.percent, 100);
+  assert.equal(droppedByTie.tieExcludedCount, 1);
+
+  // 응답이 전혀 없을 때만 no_data
+  const none = aggregateSchools({ schools: [], regionTotalSchools: 10, intent: "ratio", value: "있다" });
+  assert.equal(none.status, "no_data");
+  assert.equal(none.percent, null);
+  assert.equal(none.denominator, null);
+  assert.match(none.message, /유효 응답 학교가 없어/);
 });
 
 // 4. 다수결·동률
@@ -532,37 +540,32 @@ test("레벨 투영: Lv.0 시군구 질의는 시도 단위로 안내하고 학�
   assert.equal(lv1.level, 1);
 });
 
-test("소표본 비공개는 관리자(Lv.2)라도 풀리지 않는다", () => {
-  const privateAggregate = aggregateSchools({
+test("응답 학교 2개교 공개 집계는 레벨 투영에도 값이 남는다(v239)", () => {
+  const publicAggregate = aggregateSchools({
     schools: syntheticSchools.slice(0, 2),
     regionTotalSchools: 10,
     intent: "ratio",
     value: "있다",
   });
-  assert.equal(privateAggregate.status, "private");
+  assert.equal(publicAggregate.status, "answered");
   for (const level of [0, 1, 2]) {
-    const projected = projectAggregateForLevel(privateAggregate, { level });
-    assert.equal(projected.status, "private");
+    const projected = projectAggregateForLevel(publicAggregate, { level });
+    assert.equal(projected.status, "answered");
     assert.equal(projected.level, level);
-    assert.equal(projected.schools, null);
-    assert.equal(projected.breakdown, null);
-    assert.equal(projected.numerator, null);
-    assert.equal(projected.ratio, null);
-    assert.equal(projected.percent, null);
-    assert.equal(projected.denominator, null);
-    assert.equal(projected.tieExcludedCount, null);
-    assert.doesNotMatch(projected.message, /\d/);
+    assert.equal(projected.percent, 100);
+    assert.equal(projected.denominator.validSchoolCount, 2);
+    assert.equal(projected.denominator.regionTotalSchools, 10);
   }
-  // 시군구 강등 표시가 붙어도 숫자는 그대로 비공개다
-  const demotedPrivate = projectAggregateForLevel(privateAggregate, {
+  // 시군구 강등 표시가 붙어도 숫자는 그대로 공개되고 학교명만 Lv.0에서 잠긴다
+  const demoted = projectAggregateForLevel(publicAggregate, {
     level: 0,
     requestedSigungu: "해운대구",
     demotedFromSigungu: true,
   });
-  assert.equal(demotedPrivate.status, "private");
-  assert.equal(demotedPrivate.percent, null);
-  assert.equal(demotedPrivate.schools, null);
-  assert.equal(demotedPrivate.sigungu_demoted, true);
+  assert.equal(demoted.status, "answered");
+  assert.equal(demoted.percent, 100);
+  assert.equal(demoted.schools, null);
+  assert.equal(demoted.sigungu_demoted, true);
 });
 
 // ---------------------------------------------------------------------------
@@ -1075,7 +1078,7 @@ test("상담 첫 두 문장 지침: buildAssistantPrompt가 재진술·명료화
 
   const promptAt = edgeIndexSource.indexOf("function buildAssistantPrompt(");
   const prompt = edgeIndexSource.slice(promptAt, edgeIndexSource.indexOf("// AI가 줄바꿈 없이 긴 한 덩어리로", promptAt));
-  assert.match(prompt, /const counselRuleActive = context\.supportKind === "lesson" \|\| context\.supportKind === "career"/);
+  assert.match(prompt, /const counselRuleActive = !faqReference && \(context\.supportKind === "lesson" \|\| context\.supportKind === "career"/);
   assert.match(prompt, /\.\.\.\(counselRuleActive \? \[BOLLY_COUNSEL_FIRST_TWO_RULE\] : \[\]\)/);
   assert.match(prompt, /상담·고충·감정 토로 질문이면 답의 첫 두 문장을 「제1문장 내용 재진술·명료화 → 제2문장 감정 반영·타당화」로 열어라/);
   // 수업 상담 심화 지침도 첫 두 문장 뒤에 붙는다.
@@ -2069,7 +2072,7 @@ test("86회차 소스 계약: 공유 노트 248·250(혼자 버티는 교사·�
   assert.ok(src.includes("[\"병가에 병원명 요구 대응\""));
   assert.ok(src.includes("[\"총대 없는 학교의 의사결정\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 238;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 239;"));
   // 난임휴직 질문에 육아휴직 수당 MustSay가 붙지 않는다.
   assert.ok(src.includes("CAREER_PARENTAL_LEAVE_RE.test(q) && !CAREER_INFERTILITY_LEAVE_RE.test(q) && /수당|월급|급여|돈|얼마|지급/.test(q)"));
 });
@@ -2130,7 +2133,7 @@ test("87회차 소스 계약: 공유 노트 261·262(자책과 책임 구분·�
   assert.ok(src.includes("가사휴직은 임용권자가 명할 수 있는 재량 구조이고 승인을 보장하지 마라"));
   assert.ok(src.includes("[\"가사휴직 신청 서류·절차\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 238;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 239;"));
 });
 
 test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교 분모) + 288(고용휴직) + 289(업무전담팀) + 275 보완 1(JavaScript 필요 링크 칩) + 🧠 배치 90·91 + edge_version", () => {
@@ -2184,7 +2187,7 @@ test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교
   assert.ok(src.includes("[\"동료장학 참관 감시 대응\""));
   assert.ok(src.includes("[\"조퇴는 연가인가요 허가사항인가요?\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 238;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 239;"));
 });
 
 test("88회차b 소스 계약: 회차 중 도착한 공유 노트 290(자율연수휴직·041 보완) + 294(유학휴직) + edge_version", () => {
@@ -2211,7 +2214,7 @@ test("88회차b 소스 계약: 회차 중 도착한 공유 노트 290(자율연�
   assert.ok(src.includes("종류 수만으로 「일이 많은 학교·적은 학교」 순위를 매기지 말고"));
   assert.ok(src.includes("팀에 권한(결재·거절할 수 있는지)이 있는지를 살피는 상담으로 이어라"));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 238;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 239;"));
 });
 
 test("v238 소스 계약: 링크 칩 「(JavaScript 필요)」 표시 삭제(실사용 1387) + 개별 학교 응답 수 비공개(실사용 1393·1394) + edge_version", async () => {
@@ -2247,7 +2250,52 @@ test("v238 소스 계약: 링크 칩 「(JavaScript 필요)」 표시 삭제(실
   assert.ok(JSON.stringify(core.BOLLY_FRAMEWORK).includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않는다"));
   assert.ok(core.INTERPRETATION_NOTICES.index_not_provided.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
   assert.ok(!core.INTERPRETATION_NOTICES.index_not_provided.includes("응답 수(n)"));
-  assert.ok(src.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않으므로 없는 응답 수(n)를 지어내지 말고"));
+  assert.ok(src.includes("개별 학교의 응답 수도 공개하지 않으므로 없는 응답 수(n)를 지어내지 말고"));
   assert.ok(src.includes("소표본 주의해서 읽는 법"));
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 238;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 239;"));
+});
+
+
+test("v239 소스 계약: 3개교 미만 비공개 철회·응답 수 비공개 원칙 + SERVICE_FAQ AI 실시간 생성(참고 기준·직전 질문·레벨) + edge_version", async () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  const core = await import("../js/school-qa-core.mjs");
+  const coreSrc = readFileSync(new URL("../core.mjs", import.meta.url), "utf8");
+  // A. 예전 최소 학교 수/소표본 비공개 규칙 철회 — 응답 1개교부터 공개.
+  assert.equal(coreSrc.includes("MIN_VALID_SCHOOLS"), false);
+  assert.equal(coreSrc.includes("3개교 미만"), false);
+  assert.equal(coreSrc.includes("소표본 비공개"), false);
+  assert.equal(coreSrc.includes("아예 공개하지 않아요"), false);
+  assert.equal(src.includes("MIN_VALID_SCHOOLS"), false);
+  assert.equal(src.includes("3개교 미만"), false);
+  assert.equal(src.includes("소표본 비공개"), false);
+  assert.equal(src.includes("SMALL_SAMPLE_REASON_NOTE"), false);
+  // B. 응답 수(응답자 수) 비공개 원칙 통일.
+  const small = core.SERVICE_FAQ.find((i) => i.id === "small-sample");
+  assert.ok(small.answer.includes("응답자 보호를 위해 응답 수를 공개하지 않는 것이 원칙과 규칙"));
+  assert.ok(small.answer.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
+  assert.ok(small.answer.includes("단정해 말하기 어렵다"));
+  assert.ok(small.answer.includes("일부 선생님의 목소리"));
+  assert.ok(small.answer.includes("숨기지 않고 공개"));
+  assert.ok(!small.answer.includes("다수결 대표값이 정해질 때만"));
+  assert.ok(!/1\s*건이어도|1\s*명이라도/.test(small.answer));
+  assert.ok(core.matchServiceFaq("응답 수 알려줘").ok);
+  assert.equal(core.matchServiceFaq("응답 수 알려줘").item.id, "small-sample");
+  assert.equal(core.matchServiceFaq("이 학교 응답 수는 몇 명이야?").item.id, "small-sample");
+  assert.equal(core.matchServiceFaq("응답 수와 비율은 어떻게 읽나요?").item.id, "ratio-reading");
+  const ratio = core.SERVICE_FAQ.find((i) => i.id === "ratio-reading").answer;
+  assert.ok(!ratio.includes("3개교 미만"));
+  assert.ok(ratio.includes("숨기지 않고 공개"));
+  assert.ok(src.includes("응답 수(응답자 수)를 묻는 질문에는"));
+  assert.ok(src.includes("「응답 1건이어도 공개한다」처럼 응답 수를 드러내는 표현은 하지 마라"));
+  // C. SERVICE_FAQ → AI 실시간 생성(참고 기준·직전 질문·레벨/개인화 주입, 한도 미차감).
+  assert.ok(src.includes("const faqReference = context.faqReference ?? null;"));
+  assert.ok(src.includes("[서비스 안내 FAQ — 실시간 생성]"));
+  assert.ok(src.includes("[참고 기준 — ${faqReference.title}]"));
+  assert.ok(src.includes("faq_reference: faqReference"));
+  assert.ok(src.includes("previous_question: context.previousQuestion ?? null"));
+  assert.ok(src.includes("personalization: faqReference"));
+  assert.ok(src.includes("const generated = await generateAssistantReply(question, catalog, {"));
+  assert.ok(src.includes('reply_source: generated.ok ? "ai" : "faq_fallback"'));
+  assert.equal(/logEvent\("service_answer"\);\s+await recordQuestion\(caller, \{ question, outcome: "service_answer", matchedBy: "rule", aiLevel \}\);\s+\/\/ FAQ마다/.test(src), false);
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 239;"));
 });

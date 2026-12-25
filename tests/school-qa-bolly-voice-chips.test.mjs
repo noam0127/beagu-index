@@ -20,11 +20,13 @@ import {
   askEdge,
   getAnswerPrompts,
   getAssistantSystems,
+  getAssistantPayloads,
   getUsage,
   initEdgeHarness,
   resetEdgeHarness,
   setAnswerText,
   setAiOutput,
+  setAssistantReply,
 } from "./helpers/school-qa-edge-harness.mjs";
 
 before(initEdgeHarness);
@@ -379,7 +381,8 @@ test("65회차: 다중 지역 비교는 되묻지 않고 첫 답에 마크다운
   assert.ok(idx.every((v) => v >= 0), idx.join(","));
   assert.deepEqual([...idx].sort((a, b) => a - b), idx);
   assert.match(msg, /\(n=\d+개교\)/);
-  assert.match(msg, /소표본 비공개\(3개교 미만\)|⚠/);
+  assert.equal(msg.includes("소표본 비공개"), false);
+  assert.match(msg, /⚠/);
   assert.match(msg, /⚠는 유효 응답이 5개교 이하인 칸/);
   assert.match(msg, /전체 학교가 아니라 응답한 학교 기준이며, 같은 해 같은 문항끼리만 비교할 수 있어요/);
   // 지역별 search.html 바로가기만 보조로 두고, 통계·비교(학교 비교) 페이지로 잘못 보내지 않는다
@@ -1513,4 +1516,79 @@ test("v238: 개별 학교 응답 수 비공개(실사용 1393·1394) — 백분�
   d = r?.data ?? {};
   assert.equal(d.status, "service_answer");
   assert.ok(String(d.answer).includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
+});
+
+
+test("v239: 3개교 미만 비공개 철회 + 응답 수 비공개 원칙 + SERVICE_FAQ AI 실시간 생성(참고 기준·직전 질문·레벨·개인화)", async () => {
+  // 1) 소표본 FAQ — 예전 3개교 미만 비공개 규칙을 말하지 않고, 응답 수 비공개 원칙을 안내한다.
+  let r = await askEdge("응답이 1~2명뿐인데 믿을 수 있나요?", { level: 0, aiLevel: "basic" });
+  let d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.intent, "service_faq");
+  assert.equal(d.title, "응답이 1~2명뿐인데 믿을 수 있나요?");
+  assert.ok(String(d.answer).includes("응답자 보호를 위해 응답 수를 공개하지 않는 것이 원칙과 규칙"));
+  assert.ok(String(d.answer).includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
+  assert.ok(String(d.answer).includes("숨기지 않고 공개"));
+  assert.ok(!String(d.answer).includes("3개교 미만"));
+  assert.ok(!String(d.answer).includes("다수결 대표값이 정해질 때만"));
+  assert.equal(getUsage().used, 0);
+  // AI 안내 요청에 참고 기준·사용자 레벨이 들어갔다.
+  let payloads = getAssistantPayloads();
+  assert.equal(payloads.length, 1);
+  assert.equal(payloads[0].faq_reference.id, "small-sample");
+  assert.equal(payloads[0].personalization.user_level, 0);
+  assert.equal(payloads[0].personalization.level_label, "Lv.0(비회원)");
+  let sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[서비스 안내 FAQ — 실시간 생성\]/);
+  assert.match(sys, /\[참고 기준 — 응답이 1~2명뿐인데 믿을 수 있나요\?\]/);
+  assert.match(sys, /\[응답 수 비공개 원칙\]/);
+
+  // 2) 「3개교 미만 공개 안 함」 질문과 응답 수 질문.
+  resetEdgeHarness();
+  r = await askEdge("유효 응답 학교가 3개교 미만인 지역은 왜 공개하지 않아요?", { level: 1, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.intent, "service_faq");
+  assert.ok(String(d.answer).includes("숨기지 않고 공개"));
+  assert.ok(!String(d.answer).includes("3개교 미만"));
+  resetEdgeHarness();
+  r = await askEdge("이 학교 응답 수는 몇 명이야?", { level: 1, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.intent, "service_faq");
+  assert.ok(String(d.answer).includes("응답자 보호를 위해 응답 수를 공개하지 않는 것이 원칙과 규칙"));
+  assert.ok(!/1\s*건이어도|1\s*명이라도/.test(String(d.answer)));
+
+  // 3) 같은 질문을 다른 previous_question 맥락으로 물으면 AI가 매번 새로 답한다(고정 문장 반복 아님).
+  resetEdgeHarness();
+  setAssistantReply("방금 보신 조퇴 구두보고 비율처럼, 배구지수는 현직 교사들이 자발적으로 응답한 교직문화 기록을 모아 보여 주는 연대 프로젝트예요.");
+  r = await askEdge("배구지수가 뭐예요?", { level: 1, aiLevel: "basic", previousQuestion: "2026년 부산 조퇴 구두보고 비율 알려줘" });
+  const answerA = String((r?.data ?? {}).answer ?? "");
+  assert.match(answerA, /방금 보신 조퇴 구두보고 비율처럼/);
+  assert.equal((r?.data ?? {}).reply_source, "ai");
+  assert.equal(getUsage().used, 0);
+  payloads = getAssistantPayloads();
+  assert.equal(payloads[0].previous_question, "2026년 부산 조퇴 구두보고 비율 알려줘");
+  assert.equal(payloads[0].faq_reference.id, "about");
+  assert.equal(payloads[0].personalization.level_label, "Lv.1(개인참여코드 인증)");
+  sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[앞선 질문에 이은 답변\]/);
+
+  resetEdgeHarness();
+  setAssistantReply("레벨을 묻는 김에 배구지수부터 짚어 드리면, 배구지수는 동료 교사들과 하루를 나누는 연대 프로젝트예요.");
+  r = await askEdge("배구지수가 뭐예요?", { level: 1, aiLevel: "basic", previousQuestion: "레벨은 어떻게 올려?" });
+  const answerB = String((r?.data ?? {}).answer ?? "");
+  assert.notEqual(answerA, answerB);
+  assert.match(answerB, /레벨을 묻는 김에/);
+  payloads = getAssistantPayloads();
+  assert.equal(payloads[0].previous_question, "레벨은 어떻게 올려?");
+
+  // 4) AI 제공자 실패·빈 응답이면 저장된 참고 기준으로 안전하게 폴백한다.
+  resetEdgeHarness();
+  setAssistantReply("");
+  r = await askEdge("배구지수가 뭐예요?", { level: 1, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.reply_source, "faq_fallback");
+  assert.ok(String(d.answer).includes("연대 프로젝트"));
 });

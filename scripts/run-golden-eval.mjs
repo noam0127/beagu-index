@@ -22,7 +22,9 @@ import {
   resetEdgeHarness,
   askEdge,
   setAiOutput,
+  setAssistantReply,
   getAssistantSystems,
+  getAssistantPayloads,
   getAnswerPrompts,
   getAnswerSystems,
   getUsage,
@@ -48,7 +50,7 @@ function responseText(d) {
     .join("\n");
 }
 
-export function checkCase(c, d, promptText, used, answerPromptText = "") {
+export function checkCase(c, d, promptText, used, answerPromptText = "", assistantPayloadText = "") {
   const e = c.expect ?? {};
   const fails = [];
   const text = responseText(d);
@@ -77,6 +79,8 @@ export function checkCase(c, d, promptText, used, answerPromptText = "") {
   for (const re of asArray(e.prompt_match)) if (!toRegExp(re).test(promptText)) push(`상담 지침 패턴 불일치: /${re}/`);
   for (const s of asArray(e.answer_prompt_includes)) if (!answerPromptText.includes(s)) push(`답변 문장 지침 누락: ${s}`);
   for (const s of asArray(e.answer_prompt_not_includes)) if (answerPromptText.includes(s)) push(`답변 문장 지침에 남음: ${s}`);
+  for (const s of asArray(e.assistant_payload_includes)) if (!assistantPayloadText.includes(s)) push(`AI 안내 요청 누락: ${s}`);
+  for (const s of asArray(e.assistant_payload_not_includes)) if (assistantPayloadText.includes(s)) push(`AI 안내 요청에 남음: ${s}`);
 
   if (e.follow_ups_min !== undefined && asArray(d.follow_ups).length < e.follow_ups_min) push(`follow_ups ${asArray(d.follow_ups).length}개 < ${e.follow_ups_min}`);
   if (e.follow_ups_first_includes && !String(d.follow_ups?.[0]?.question ?? "").includes(e.follow_ups_first_includes)) push(`첫 후속 질문에 '${e.follow_ups_first_includes}' 없음`);
@@ -102,6 +106,7 @@ export async function runGoldenEval({ write = true, updateBaseline = false, sile
   for (const c of set.cases) {
     resetEdgeHarness();
     if (c.ai_output) setAiOutput(c.question, c.ai_output);
+    if (c.assistant_reply !== undefined) setAssistantReply(c.assistant_reply);
     const started = Date.now();
     let r = null;
     let error = null;
@@ -119,11 +124,12 @@ export async function runGoldenEval({ write = true, updateBaseline = false, sile
     const d = r?.data ?? {};
     const promptText = getAssistantSystems().join("\n");
     const answerPromptText = [...getAnswerPrompts().map((p) => JSON.stringify(p)), ...getAnswerSystems()].join("\n");
+    const assistantPayloadText = JSON.stringify(getAssistantPayloads());
     const used = getUsage().used;
     let verdict;
     if (error) verdict = { pass: false, fails: [`예외: ${error}`] };
     else if (r && r.http !== 200) verdict = { pass: false, fails: [`HTTP ${r.http}`] };
-    else verdict = checkCase(c, d, promptText, used, answerPromptText);
+    else verdict = checkCase(c, d, promptText, used, answerPromptText, assistantPayloadText);
     results.push({
       id: c.id,
       group: c.group ?? "default",

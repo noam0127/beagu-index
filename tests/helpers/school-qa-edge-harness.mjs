@@ -39,6 +39,7 @@ const state = {
   assistantReply: null,
   assistantReplyIndex: 0,
   assistantPrompts: [],
+  assistantPayloads: [],
   assistantSystems: [],
   answerPrompts: [],
   answerSystems: [],
@@ -170,6 +171,7 @@ async function mockFetch(url, init = {}) {
     // 안내 문장(assistant_reply) 요청은 카탈로그·허용 연도 목록을 담는다 — 고정 대체 문장을 돌려준다.
     if (userPayload && Array.isArray(userPayload.allowedYears)) {
       state.assistantPrompts.push(userPayload.question);
+      state.assistantPayloads.push(userPayload);
       state.assistantSystems.push(body.systemInstruction?.parts?.[0]?.text ?? "");
       const fallbackReply = "질문을 정확히 이해하지 못했어요. 지역과 궁금한 항목을 나눠 다시 적어 주세요.";
       let reply;
@@ -178,8 +180,13 @@ async function mockFetch(url, init = {}) {
           ? state.assistantReply[Math.min(state.assistantReplyIndex, state.assistantReply.length - 1)]
           : fallbackReply;
         state.assistantReplyIndex += 1;
+      } else if (typeof state.assistantReply === "string") {
+        reply = state.assistantReply;
+      } else if (userPayload.faq_reference && typeof userPayload.faq_reference.answer === "string" && userPayload.faq_reference.answer.trim()) {
+        // v239: SERVICE_FAQ 실시간 생성 경로는 모의 AI가 [참고 기준]을 기준으로 새로 쓴 안내문을 돌려준 것으로 시험한다.
+        reply = userPayload.faq_reference.answer;
       } else {
-        reply = state.assistantReply ?? fallbackReply;
+        reply = fallbackReply;
       }
       return jsonResponse({ candidates: [{ content: { parts: [{ text: reply }] }, finishReason: "STOP" }] });
     }
@@ -373,6 +380,7 @@ export function resetEdgeHarness() {
   state.assistantReply = null;
   state.assistantReplyIndex = 0;
   state.assistantPrompts = [];
+  state.assistantPayloads = [];
   state.assistantSystems = [];
   state.answerPrompts = [];
   state.answerSystems = [];
@@ -412,6 +420,7 @@ export function setAiStatus(status) {
 }
 export function getPrompt() { return state.lastPrompt; }
 export function getAssistantPrompts() { return state.assistantPrompts.slice(); }
+export function getAssistantPayloads() { return state.assistantPayloads.slice(); }
 export function getAssistantSystems() { return state.assistantSystems.slice(); }
 export function getAnswerPrompts() { return state.answerPrompts.slice(); }
 export function getAnswerSystems() { return state.answerSystems.slice(); }

@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": "85회차",
- "updated_at": "2026-12-26T08:00:00+09:00",
+ "round": "89회차",
+ "updated_at": "2026-12-26T07:47:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -103,7 +103,13 @@
     "title": "응답이 1~2명뿐인데 믿을 수 있나요?",
     "must_include": [
      "단정해 말하기 어렵다",
-     "일부 선생님의 목소리"
+     "일부 선생님의 목소리",
+     "응답자 보호를 위해 응답 수를 공개하지 않는 것이 원칙과 규칙",
+     "숨기지 않고 공개"
+    ],
+    "must_not_include": [
+     "3개교 미만",
+     "다수결 대표값이 정해질 때만"
     ]
    }
   },
@@ -7740,10 +7746,14 @@
     "intent": "service_faq",
     "title": "응답이 1~2명뿐인데 믿을 수 있나요?",
     "must_include": [
-     "개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"
+     "개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요",
+     "응답자 보호를 위해 응답 수를 공개하지 않는 것이 원칙과 규칙",
+     "숨기지 않고 공개"
     ],
     "must_not_include": [
-     "함께 나온 응답 수"
+     "함께 나온 응답 수",
+     "3개교 미만",
+     "다수결 대표값이 정해질 때만"
     ],
     "daily_used": 0
    }
@@ -7780,10 +7790,13 @@
     "must_include": [
      "지역 집계의 유효 응답",
      "개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요",
-     "40%"
+     "40%",
+     "숨기지 않고 공개"
     ],
     "must_not_include": [
-     "응답자 수 등"
+     "응답자 수 등",
+     "3개교 미만",
+     "소표본 보호로 숫자를 보여 드리지"
     ],
     "daily_used": 0
    }
@@ -7803,6 +7816,155 @@
     ],
     "must_not_include": [
      "문항과 응답 수(3분)"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "V239_SMALL_SAMPLE_PUBLIC",
+   "group": "round89",
+   "source": "v239 실사용 1395~1397 · 3개교 미만 지역 비공개 규칙 철회 · 응답 수 비공개 원칙",
+   "question": "유효 응답 학교가 3개교 미만인 지역은 왜 공개하지 않아요?",
+   "level": 0,
+   "ai_level": "basic",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "응답이 1~2명뿐인데 믿을 수 있나요?",
+    "must_include": [
+     "응답자 보호를 위해 응답 수를 공개하지 않는 것이 원칙과 규칙",
+     "숨기지 않고 공개",
+     "일부 선생님의 목소리"
+    ],
+    "must_not_include": [
+     "3개교 미만",
+     "다수결 대표값이 정해질 때만",
+     "아예 공개하지 않아요"
+    ],
+    "prompt_includes": [
+     "[서비스 안내 FAQ — 실시간 생성]",
+     "[참고 기준 — 응답이 1~2명뿐인데 믿을 수 있나요?]",
+     "[응답 수 비공개 원칙]"
+    ],
+    "assistant_payload_includes": [
+     "\"faq_reference\":{\"id\":\"small-sample\"",
+     "\"user_level\":0"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "V239_RESPONSE_COUNT_REFUSAL",
+   "group": "round89",
+   "source": "v239 실사용 1395~1397 · 응답 수 질문에는 응답자 보호를 위해 공개하지 않는 원칙을 부드럽게 안내",
+   "question": "이 학교 응답 수는 몇 명이야?",
+   "level": 1,
+   "ai_level": "basic",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "응답이 1~2명뿐인데 믿을 수 있나요?",
+    "must_include": [
+     "응답자 보호를 위해 응답 수를 공개하지 않는 것이 원칙과 규칙",
+     "개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"
+    ],
+    "must_not_include": [
+     "1건이어도",
+     "1명이라도",
+     "3개교 미만"
+    ],
+    "prompt_includes": [
+     "[응답 수 비공개 원칙]"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "V239_FAQ_AI_CONTEXT_A",
+   "group": "round89",
+   "source": "v239 실사용 1398~1400 · FAQ를 직전 대화 맥락에 이어 AI가 새로 쓴다(맥락 A)",
+   "question": "배구지수가 뭐예요?",
+   "level": 1,
+   "ai_level": "basic",
+   "prev": "2026년 부산 조퇴 구두보고 비율 알려줘",
+   "assistant_reply": "방금 보신 조퇴 구두보고 비율처럼, 배구지수는 현직 교사들이 자발적으로 응답한 교직문화 기록을 모아 보여 주는 연대 프로젝트예요. 공식 학교평가 자료와는 결이 다르고, 표본과 조사 시기, 비교 방법에 따라 해석이 달라질 수 있어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "배구지수는 어떤 서비스인가요?",
+    "must_include": [
+     "방금 보신 조퇴 구두보고 비율처럼",
+     "연대 프로젝트"
+    ],
+    "must_not_include": [
+     "http",
+     ".html"
+    ],
+    "links_include": [
+     "methodology.html"
+    ],
+    "prompt_includes": [
+     "[서비스 안내 FAQ — 실시간 생성]",
+     "[참고 기준 — 배구지수는 어떤 서비스인가요?]"
+    ],
+    "assistant_payload_includes": [
+     "\"previous_question\":\"2026년 부산 조퇴 구두보고 비율 알려줘\"",
+     "\"faq_reference\":{\"id\":\"about\"",
+     "\"level_label\":\"Lv.1(개인참여코드 인증)\""
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "V239_FAQ_AI_CONTEXT_B",
+   "group": "round89",
+   "source": "v239 실사용 1398~1400 · 같은 FAQ라도 다른 직전 맥락이면 다른 답을 새로 계산(맥락 B)",
+   "question": "배구지수가 뭐예요?",
+   "level": 1,
+   "ai_level": "basic",
+   "prev": "레벨은 어떻게 올려?",
+   "assistant_reply": "레벨을 묻는 김에 배구지수부터 짚어 드리면, 배구지수는 선생님들의 자발적인 설문 응답으로 교직문화와 근무 환경을 보여 주는 지표예요. 공식 학교평가 자료와는 결이 다르고, 동료 교사들과 하루를 나누는 연대 프로젝트예요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "배구지수는 어떤 서비스인가요?",
+    "must_include": [
+     "레벨을 묻는 김에",
+     "연대 프로젝트"
+    ],
+    "must_not_include": [
+     "http",
+     ".html"
+    ],
+    "prompt_includes": [
+     "[참고 기준 — 배구지수는 어떤 서비스인가요?]",
+     "[앞선 질문에 이은 답변]"
+    ],
+    "assistant_payload_includes": [
+     "\"previous_question\":\"레벨은 어떻게 올려?\"",
+     "\"faq_reference\":{\"id\":\"about\""
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "V239_FAQ_AI_FALLBACK",
+   "group": "round89",
+   "source": "v239 · AI 빈 응답이면 저장된 FAQ 참고 기준으로 안전하게 폴백",
+   "question": "배구지수가 뭐예요?",
+   "level": 0,
+   "ai_level": "basic",
+   "assistant_reply": "",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "배구지수는 어떤 서비스인가요?",
+    "must_include": [
+     "연대 프로젝트"
+    ],
+    "must_not_include": [
+     "http",
+     ".html"
     ],
     "daily_used": 0
    }
