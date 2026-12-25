@@ -1,4 +1,4 @@
 {
-  "version": "v2.02.05",
-  "summary": "어디서나 묻는 코트 · 모든 화면(기본 채팅방 제외) 우측 하단에 안경 쓴 연필 볼리 위젯을 띄워 「어떤 것이든 물어보세요」로 웹 불편과 회원번호 재발급을 익명 접수하고, 학교·배구지수 질문은 볼리 대화방으로 안내합니다. 회원번호가 기억나지 않으면 설문 학교와 대략적인 시기를 남겨 새 회원번호를 발급받고, 적립코드(공용코드)로 들어온 세션은 회원증에서 「회원번호 만들기」로 회원 전환(Lv.1·배구공 100개 유지)합니다. 홈에는 회원증 오류 해결 안내 팝업을 기존 응답 2만건 돌파보다 먼저 띄웁니다. 서버: beagu-level-api v121 shared_to_member, beagu-web-feedback-v1 v1, web_feedback_v1."
+  "version": "v2.02.06",
+  "summary": "진짜만 세는 코트 · 방문·접속·학교 조회 통계에서 운영자 기기(beagu-owner-device-v1=1)뿐 아니라 자동화 브라우저(navigator.webdriver === true, Playwright·AI 시험)도 빠지도록 visit-stats·search-telemetry·게임 접속·학교 조회 기록을 막았습니다. 운영자 기기나 자동화 브라우저가 볼리에게 물으면 school-qa·위젯의 질문 요청에 is_test·source_kind(owner/ai_test)를 함께 보내고, beagu-school-qa-v1 v182가 public.qa_questions(is_test, source_kind)에 실제 이용자(user)와 분리해 기록합니다. 서버: beagu-school-qa-v1 v182, qa_questions is_test·source_kind 컬럼."
 }

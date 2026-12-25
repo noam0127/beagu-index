@@ -1,12 +1,13 @@
 {
   "schema": 1,
-  "version": "v2.02.05",
-  "name": "어디서나 묻는 코트",
+  "version": "v2.02.06",
+  "name": "진짜만 세는 코트",
   "environment": "candidate",
   "commit": null,
   "builtAt": null,
   "deployedAt": null,
   "changes": [
+    "진짜만 세는 코트 · 방문·접속·학교 조회 통계에서 운영자 기기(beagu-owner-device-v1=1)뿐 아니라 자동화 브라우저(navigator.webdriver === true, Playwright·AI 시험)도 빠지도록 visit-stats·search-telemetry·게임 접속·학교 조회 기록을 막았습니다. 운영자 기기나 자동화 브라우저가 볼리에게 물으면 school-qa·위젯의 질문 요청에 is_test·source_kind(owner/ai_test)를 함께 보내고, beagu-school-qa-v1 v182가 public.qa_questions(is_test, source_kind)에 실제 이용자(user)와 분리해 기록합니다. 서버: beagu-school-qa-v1 v182, qa_questions is_test·source_kind 컬럼.",
     "어디서나 묻는 코트 · 모든 화면(기본 채팅방 제외) 우측 하단에 안경 쓴 연필 볼리 위젯을 띄워 「어떤 것이든 물어보세요」로 웹 불편과 회원번호 재발급을 익명 접수하고, 학교·배구지수 질문은 볼리 대화방으로 안내합니다. 회원번호가 기억나지 않으면 설문 학교와 대략적인 시기를 남겨 새 회원번호를 발급받고, 적립코드(공용코드)로 들어온 세션은 회원증에서 「회원번호 만들기」로 회원 전환(Lv.1·배구공 100개 유지)합니다. 홈에는 회원증 오류 해결 안내 팝업을 기존 응답 2만건 돌파보다 먼저 띄웁니다. 서버: beagu-level-api v121 shared_to_member, beagu-web-feedback-v1 v1, web_feedback_v1.",
     "회원증을 맨 앞에 두는 코트 · 회원증(member-card.html)을 페이지 맨 위로 올려 로그인 회원은 회원증 카드, 비회원은 「회원증 만들기」 상자를 먼저 보여 주고, 나머지 메뉴(훈장·배구공 내역·초대 링크·디자인·레벨업 방법·적립코드·로그인/로그아웃·혜택·용어 안내)는 기본 닫힘 토글로 정리했습니다. 회원번호가 비면 beagu-level-api member_number로 자동 1회 발급을 시도하고, 실패하면 카드 안 「회원번호 발급받기」 버튼으로 다시 요청합니다. 좌측 메뉴 라벨 '볼리'를 '기본대화'로 통일하고 레벨 배지는 비회원/Lv.0/Lv.1/Lv.2로 줄였으며, 볼리 대화 기록 UI와 전자책 카드·문구를 화면에서 숨겼습니다. 크리스마스(12/25 KST) 하루 동안 브랜드에 🎄 장식을 더했고, 챌린지 회원증 안내 상자와 설문 완료 화면의 회원번호 보관 안내를 다듬었습니다. 서버 변경 없음.",
     "회원증을 잇는 코트 · 설문 1스테이지를 마치면 받은 회원번호로 이 브라우저의 회원 세션을 자동으로 연결해, 설문 직후 회원증(member-card.html)이 바로 열립니다. 이어하기(resume_session) 응답에도 회원번호를 담도록 beagu-survey-api를 갱신했습니다. 완료 화면 맨 위에 내 회원번호를 가장 크게 복사 버튼과 함께 보여 주고, 매 완료 화면마다 N/5 단계 완료·남은 단계·다음 단계 보상을 표시하며, 배구공 카운트업·회원번호 카드 등장·공 튀기기 연출(prefers-reduced-motion이면 끔)을 더했습니다. 레벨업 축하 창에도 회원번호를 표시합니다. home.html 「스토어 구경하기」 버튼에 store.html 이동 클릭 핸들러를 붙였습니다. 서버는 beagu-survey-api v3(stateBody personal_code)만 변경했습니다.",
