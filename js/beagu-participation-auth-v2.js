@@ -679,8 +679,8 @@
   const loadCelebration=()=>new Promise(resolve=>{
    if(window.BeaguLevelUp)return resolve();
    try{
-    if(!document.querySelector('link[href*="beagu-levelup-celebration-v1.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='styles/beagu-levelup-celebration-v1.css?v=20261224-v20159';document.head.append(css);}
-    const sc=document.createElement('script');sc.src='js/beagu-levelup-celebration-v1.js?v=20261224-v20159';
+    if(!document.querySelector('link[href*="beagu-levelup-celebration-v1.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='styles/beagu-levelup-celebration-v1.css?v=20261225-v202214';document.head.append(css);}
+    const sc=document.createElement('script');sc.src='js/beagu-levelup-celebration-v1.js?v=20261225-v202214';
     sc.onload=()=>resolve();sc.onerror=()=>resolve();document.head.append(sc);
     setTimeout(resolve,2500);
    }catch(_){resolve();}

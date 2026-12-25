@@ -8139,6 +8139,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 361,
+      "version": "v2.02.14",
+      "name": "축하를 전하는 코트",
+      "scope": "축하를 전하는 코트 · 레벨업 축하 창을 레벨별 「지금부터 할 수 있는 것」 안내로 새로 단장합니다. Lv.1 깊이 보기(파랑)는 우리 지역 설문 결과·개별 학교 문항별 조사값·역대 자료·2026 분야별 지수 8종·볼리 AI 하루 15회 4가지를, Lv.2 함께 넓히기(금색)는 2026 승인 상세자료·학교 MBTI·학교별 참여율과 좋아요·AI 상담·볼리 AI 하루 40회 5가지를 소개하고, 다음 단계 안내와 「바로 쓰러 가기 →」·「내 회원증 확인하기」 버튼, 배구공·회원번호 칩을 더했습니다. 안내 모드와 닫기(X·Esc·배경 클릭)는 그대로이며 축하 CSS·JS 캐시 키를 v202214로 갱신했습니다.",
+      "scope_type": "levelup-celebration",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-14-levelup-celebration-20261225",
+      "baseline_sha": "5ee2c118a16ae042157c667d23dcc3ceb854f854",
+      "dependencies": [
+        "v2.02.13"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

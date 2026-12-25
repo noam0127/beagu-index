@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.02.13",
-  "name": "눈금을 세우는 코트",
-  "summary": "눈금을 세우는 코트 · 회원증 「현재 내 위치 · 레벨업 방법」의 긴 문단과 불릿을 Lv.0—Lv.1—Lv.2 레벨 축(수직선)으로 바꾸고, 현재 레벨 눈금에 「지금 여기」 마커와 지나온 눈금 표시를 붙입니다. 각 눈금에는 핵심만 남겼습니다(Lv.0 기본 공개 · Lv.1 설문·코드 100 · Lv.2 초대 200). 접힌 토글·버튼·뒤집기 패널(배구공 변동사항)은 그대로이며 CSS·JS 캐시 키를 v20213으로 갱신했습니다.",
-  "branch": "dev/v2-02-13-member-level-axis-20261225",
+  "version": "v2.02.14",
+  "name": "축하를 전하는 코트",
+  "summary": "축하를 전하는 코트 · 레벨업 축하 창을 레벨별 「지금부터 할 수 있는 것」 안내로 새로 단장합니다. Lv.1 깊이 보기(파랑)는 우리 지역 설문 결과·개별 학교 문항별 조사값·역대 자료·2026 분야별 지수 8종·볼리 AI 하루 15회 4가지를, Lv.2 함께 넓히기(금색)는 2026 승인 상세자료·학교 MBTI·학교별 참여율과 좋아요·AI 상담·볼리 AI 하루 40회 5가지를 소개하고, 다음 단계 안내와 「바로 쓰러 가기 →」·「내 회원증 확인하기」 버튼, 배구공·회원번호 칩을 더했습니다. 안내 모드와 닫기(X·Esc·배경 클릭)는 그대로이며 축하 CSS·JS 캐시 키를 v202214로 갱신했습니다.",
+  "branch": "dev/v2-02-14-levelup-celebration-20261225",
   "baseline": {
-    "version": "v2.02.12",
-    "sha": "6d67989d531398790e4ceed21656bf30700973db"
+    "version": "v2.02.13",
+    "sha": "5ee2c118a16ae042157c667d23dcc3ceb854f854"
   },
-  "scope_type": "member-card-level-axis",
+  "scope_type": "levelup-celebration",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
