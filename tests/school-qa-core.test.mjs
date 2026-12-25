@@ -1426,3 +1426,14 @@ test("68회차: 🧠 배치 63 현장 통찰과 지역 교권 통계·민원대�
   assert.match(src, /2027년 3월 신설 예정/);
   assert.match(src, /서울신문 2026\.12\.25\./);
 });
+
+
+test("68회차 추가: 경청 우선(해결책을 원하지 않을 때) 지침과 COUNSEL_LISTEN_ONLY_RE가 들어 있다(공유 노트 80)", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /const COUNSEL_LISTEN_ONLY_RE = /);
+  assert.match(src, /\[경청 우선 — 해결책을 원하지 않을 때\(Elicit–Provide–Elicit, SAMHSA TIP35 2019 ch\.3\)\]/);
+  assert.match(src, /조언·해결책 목록, 신고·법률·전보·능력 판단은 먼저 쏟아내지 마라/);
+  assert.match(src, /불필요하게 또 허락을 묻지 말고/);
+  assert.match(src, /「동료한테는 말하기 싫어요」처럼 거절하면 그 선택을 존중하고 같은 제안을 반복하지 마라/);
+  assert.match(src, /오늘 있었던 일 더 이야기하기/);
+});

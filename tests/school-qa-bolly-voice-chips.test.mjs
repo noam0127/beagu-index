@@ -879,3 +879,30 @@ test("68회차: 공유 노트 79 — 제주 교권 통계·민원대응팀 질�
   const rs = await askEdge("2025년 제주 조퇴 구두보고 비율 알려줘", { level: 1, aiLevel: "basic" });
   assert.equal(rs.data.status, "answered");
 });
+
+
+test("68회차 추가: 공유 노트 80 — 해결책 없이 이야기하고 싶다는 요청은 경청 우선 상담으로 가고 3턴 흐름을 지킨다", async () => {
+  const t1 = "오늘 학부모 상담 끝나고 교무실에서 혼자 울었어요. 해결책은 듣고 싶지 않아요. 그냥 이야기하고 싶어요.";
+  const t2 = "앞으로는 상담 후에 혼자 버티지 않으려면 어떻게 할까요?";
+  const t3 = "동료한테는 말하기 싫어요.";
+  resetEdgeHarness();
+  const r1 = await askEdge(t1, { level: 0, aiLevel: "basic" });
+  assert.equal(r1.data.status, "service_answer");
+  assert.equal(r1.data.support_kind, "career");
+  const sys1 = getAssistantSystems().join("\n");
+  assert.match(sys1, /\[경청 우선 — 해결책을 원하지 않을 때/);
+  assert.equal(sys1.includes("[해결중심 상담"), false);
+  assert.equal(sys1.includes("[교권·민원·아동학대 신고 실전 절차]"), false);
+  const fu1 = (r1.data.follow_ups || []).map((f) => f.label);
+  assert.deepEqual(fu1, ["오늘 있었던 일 더 이야기하기", "마음에 남은 말 정리하기", "원할 때 다음 행동 생각하기"]);
+  resetEdgeHarness();
+  const r2 = await askEdge(t2, { level: 0, aiLevel: "basic", previousQuestion: t1 });
+  assert.equal(r2.data.status, "service_answer");
+  assert.equal(r2.data.support_kind, "career");
+  assert.match(getAssistantSystems().join("\n"), /\[경청 우선/);
+  resetEdgeHarness();
+  const r3 = await askEdge(t3, { level: 0, aiLevel: "basic", previousQuestion: t2 });
+  assert.equal(r3.data.status, "service_answer");
+  assert.equal(r3.data.support_kind, "career");
+  assert.match(getAssistantSystems().join("\n"), /\[경청 우선/);
+});

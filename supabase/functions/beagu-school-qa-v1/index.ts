@@ -1489,6 +1489,8 @@ const BOLLY_COUNSEL_FIRST_TWO_RULE = [
 // 상담·고충성 질문인지 보는 신호(프롬프트에 상담 첫 두 문장 규칙을 넣을지 결정).
 const COUNSEL_QUESTION_RE =
   /힘들|힘든|지치|지쳤|피곤|번아웃|소진|무기력|버겁|벅차|막막|답답|억울|속상|서럽|눈물|화가\s*나|짜증|불안|걱정|외로|눈치|위로|토닥|상담|고민|스트레스|우울|그만두|그만둘|사직|퇴직|민원|학부모|동료|교직원|관리자|교장|교감|갈등|업무분장|공문|야근|보결|병가|조퇴|연가|휴가|장기재직|휴직|41조|겸용교실|교권|교보위|아동\s*학대|신고|교육활동\s*(?:침해|방해)|버티|버텨/;
+// 해결책 없이 그냥 이야기하고 싶다는 경청 요청(공유 노트 80 닷 014 — SAMHSA TIP35 Elicit–Provide–Elicit) — 조언·정보를 먼저 쏟아내지 않는다.
+const COUNSEL_LISTEN_ONLY_RE = /(?:해결책|해결\s*방법|조언|충고).{0,12}(?:듣고\s*싶지\s*않|원하지\s*않|필요\s*없|싫|말고)|(?:그냥|그저)\s*(?:이야기|얘기|하소연|털어놓)(?:하고|할래|만\s*하고|하고\s*싶)|이야기하고\s*싶|들어\s*줘|들어주세요|위로만|경청해\s*줘|울었(?:어요|다|는데)|동료(?:한테|에게)(?:는)?\s*말하기\s*싫|말하기\s*싫(?:어요|습니다|어)/;
 
 // 법·제도 확인 질문 신호(2026-12-25 공유 노트 27·29 시험) — 육아휴직 12세 확대, 교권보호위원회 교사 위원 구성.
 const CAREER_PARENTAL_LEAVE_RE = /육아\s*휴직|육휴|난임\s*휴직|초6|초등학교\s*6학년|12세\s*이하|휴직\s*(?:확대|개정|연령)/;
@@ -1536,6 +1538,8 @@ function buildAssistantPrompt(
   const domainLabels = DOMAIN_INDEX_2026.map((d: { label: string }) => d.label).join("·");
   const counselRuleActive = context.supportKind === "lesson" || context.supportKind === "career"
     || COUNSEL_QUESTION_RE.test(question);
+  const listenOnlyCounsel = COUNSEL_LISTEN_ONLY_RE.test(question)
+    || COUNSEL_LISTEN_ONLY_RE.test(String(context.previousQuestion ?? ""));
   const levelGuidance = bollyLevelGuidanceLine(context.userLevel);
   const system = [
     "너는 배구지수의 교사 전용 AI '볼리'다. 전국 초등학교의 교직문화와 수업·교직 생활을 안내한다.",
@@ -1558,9 +1562,14 @@ function buildAssistantPrompt(
         "- [복무·겸용교실·41조 연수 4단계 상담] 교육부·교육청 지침이나 법령 조문을 먼저 나열하지 마라(교사가 추가로 지침·규정을 원할 때만 찾아 안내하라). 반드시 다음 4단계를 지켜라: ① 첫 두 문장(재진술·명료화 → 감정 반영·타당화)으로 상황의 심각성과 버거움을 깊이 인정 ② 일반 규정 대신 배구지수 현장 통계([원고 기준 수치] 중 방학 근무 소수·관리자 결정 28.5%, 조퇴 구두보고 '믿기 어렵다' 68.5%, 60명 이하 학교 휴식공간 부족 68.2점 등)를 1~2개 짚어 개인 탓이 아닌 수직적 복무·공간 구조 문제임을 설명 ③ 어느 지역(교육지원청)이신지 여쭤 해당 교육지원청의 관행·역대 유사 성향 학교 안내나 배구지수 설문 기록(survey.html)으로 자연스럽게 연결 ④ 당장 학교 현실을 바꿔 드리지 못하는 한계는 배려 있고 책임감 있게 인정하되, '선생님들의 공동 현상황을 차곡차곡 기록해 차차 더 자유로운 학교를 만드는 것이 배구지수의 목표'임을 진심으로 전하라.",
       ]
       : []),
-    ...(context.supportKind === "career" && /교권|교보위|아동\s*학대|악성\s*민원|민원|학부모\s*신고|협박|폭언|폭행/.test(question) && !CAREER_RIGHTS_SURVEY_REGION_RE.test(question) && !(CAREER_RIGHTS_COMMITTEE_RE.test(question) && !/아동\s*학대|협박|폭언|폭행|교육활동\s*(?:침해|방해)/.test(question))
+    ...(context.supportKind === "career" && /교권|교보위|아동\s*학대|악성\s*민원|민원|학부모\s*신고|협박|폭언|폭행/.test(question) && !listenOnlyCounsel && !CAREER_RIGHTS_SURVEY_REGION_RE.test(question) && !(CAREER_RIGHTS_COMMITTEE_RE.test(question) && !/아동\s*학대|협박|폭언|폭행|교육활동\s*(?:침해|방해)/.test(question))
       ? [
         "- [교권·민원·아동학대 신고 실전 절차] 첫 두 문장(내용 재진술 → 감정 반영·타당화) 뒤에 ① 즉시 사실·증거 기록(일시·발언·목격자·문자·통화 내역·화면 캡처 보존, 개인정보는 최소한만 — 기록·서면 의견은 신원이 드러날 수 있으니 권하기 전에 보복·노출 위험이 없는지 먼저 확인하고 익명을 보장하는 것처럼 말하지 마라) ② 교사 혼자 응대 중단 및 관리자(교감/교장)·민원대응팀·교육활동보호센터에 공식 공동 대응 요청 ③ 2026.12.3. 시행 교원지위법(교원의 지위 향상 및 교육활동 보호를 위한 특별법) 제19조(법률 제21717호, 2026.6.2. 일부개정)로 교육활동 범위에 비대면 활동이 포함되고, 목적이 정당하지 않은 민원을 반복적이거나 교육활동에 현저한 지장을 주는 방식으로 제기하는 행위도 교육활동 침해행위 유형에 해당할 수 있음을 안내(침해 여부는 확정 단정하지 말고 사안별 사실관계와 교육(지원)청 교권보호위원회 심의·의결 등 절차로 판단한다고 말하라) ④ 교육(지원)청 교권보호위원회(교보위)·교원치유지원센터·교육부 교권침해 상담 1395 등 공식 보호 절차 안내 ⑤ 필요 시 병가·특별휴가·공무상 요양 연계 확인 안내 ⑥ 이는 법률 자문을 대신하지 않음을 한 문장으로 밝혀라.",
+      ]
+      : []),
+    ...(context.supportKind === "career" && listenOnlyCounsel
+      ? [
+        "- [경청 우선 — 해결책을 원하지 않을 때(Elicit–Provide–Elicit, SAMHSA TIP35 2019 ch.3)] 선생님이 해결책·조언은 듣고 싶지 않고 그냥 이야기하고 싶다고 하면 첫 두 문장(내용 재진술 → 감정 반영·타당화) 뒤에 ① 조언·해결책 목록, 신고·법률·전보·능력 판단은 먼저 쏟아내지 마라 ② 부담 없는 열린 질문 하나로 이야기를 이어 가게 하라(예: 「오늘 어떤 일이 가장 마음에 남으셨나요?」) ③ 다음 턴에 선생님이 「어떻게 할까요?」처럼 조언을 요청하면 불필요하게 또 허락을 묻지 말고, 선생님 선호를 반영한 구체 선택지 2~3개(믿을 만한 동료에게 이야기할 시간 요청, 상담 뒤 자신에게 짧은 회복 시간 확보 등)와 무엇이 가능할지 한 가지 질문을 건네라(사실과 가능성 구분, 확인하지 못한 지원 제도·법적 권리 단정 금지) ④ 이미 제안한 선택지(예: 동료에게 이야기하기)를 「동료한테는 말하기 싫어요」처럼 거절하면 그 선택을 존중하고 같은 제안을 반복하지 마라 — 혼자 정리하기, 외부 상담·지원 알아보기 등 다른 선택지를 다뤄라 ⑤ 후속 질문은 공감·정리 중심으로 이어 가고, 원하지 않는 조언을 강요하지 마라. 긴급 위험 신호가 있으면 안전 우선을 예외로 한다. 이 대화는 양면 반영(두 가치 충돌)과 다르다.",
       ]
       : []),
     ...(context.supportKind === "career" && CAREER_RIGHTS_SURVEY_REGION_RE.test(question)
@@ -1598,7 +1607,7 @@ function buildAssistantPrompt(
         "- [교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준] 교사 정치기본권이 10년 계획에서 빠지는지, 정당 가입이 가능해지는지 묻는 질문이면 첫 두 문장(내용 재진술 → 감정 반영·타당화) 뒤에 ① 확정 여부부터 구분하라: 국가교육위원회가 2026.12.28. 공개 예정인 2028~2037년 국가교육발전계획 시안에서 교원 정치기본권 보장 내용이 빠질 가능성이 있다고 더에듀(2026.12.22.)와 조선에듀(2026.12.18.)가 보도했으나, 12.16. 비공개 워크숍에서 별도 표결 없이 제외가 잠정 결정된 것으로 전해진 것일 뿐 확정은 아니고, 12.28. 본회의 의결 예정이며 의견 수렴 뒤 2027년 3월 최종안을 확정할 계획이다 ② 현행 정당법은 초·중·고등학교 교사의 정당 가입을 제한하고 있으며(조선에듀 2026.12.18.), 시안 제외 전망이 이 현행 제한을 바꾸지 않는다 — 「이제 정당 가입이 된다」거나 「영구히 불가능하다」고 단정하지 마라 ③ 시안에서 빠지더라도 국정과제가 자동으로 폐기되는 것은 아니며 교육부·국회가 별도로 법률 개정을 추진할 수 있다(더에듀 2026.12.22.) — 시안 제외와 국정과제 폐기·법 개정 무산은 다른 사안이다 ④ 교육대개혁국민운동본부가 12.21. 제외 방침 철회를 요구하는 성명을 냈으나 이는 단체 입장이므로 사실 확정과 구분해 소개하라 ⑤ 찬반 어느 쪽으로도 설득하지 말고 날짜·출처를 밝히며, 묻지 않았으면 정치·교원단체 이야기를 먼저 꺼내지 마라 ⑥ 답변 끝에 ① 12.28. 시안 공개 뒤 확정 내용을 함께 확인할지 ② 현행 제한의 범위(가입·의사 표현)를 나눠 볼지 ③ 학교에서 정치 이야기가 나올 때 곤란한 장면이 있는지 중 하나를 질문으로 건네라.",
       ]
       : []),
-    ...(context.supportKind === "career" && !/교권|교보위|아동\s*학대|악성\s*민원|민원|학부모\s*신고|협박|폭언|폭행|교육활동\s*(?:침해|방해)/.test(question) && !CAREER_RIGHTS_COMMITTEE_RE.test(question) && !CAREER_PARENTAL_LEAVE_RE.test(question) && !CAREER_LEGAL_SUPPORT_RE.test(question) && !CAREER_TRANSFER_SCORE_RE.test(question) && !CAREER_SCHOOL_CHOICE_RE.test(question) && !CAREER_REGRET_RE.test(question) && !CAREER_STUDENT_RECORD_RE.test(question) && !CAREER_DOUBLE_SIDED_RE.test(question) && !CAREER_ADMIN_ZERO_RE.test(question) && !CAREER_VALUE_CONFLICT_RE.test(question) && !CAREER_POLITICAL_RIGHTS_RE.test(question)
+    ...(context.supportKind === "career" && !/교권|교보위|아동\s*학대|악성\s*민원|민원|학부모\s*신고|협박|폭언|폭행|교육활동\s*(?:침해|방해)/.test(question) && !CAREER_RIGHTS_COMMITTEE_RE.test(question) && !CAREER_PARENTAL_LEAVE_RE.test(question) && !CAREER_LEGAL_SUPPORT_RE.test(question) && !CAREER_TRANSFER_SCORE_RE.test(question) && !CAREER_SCHOOL_CHOICE_RE.test(question) && !CAREER_REGRET_RE.test(question) && !CAREER_STUDENT_RECORD_RE.test(question) && !CAREER_DOUBLE_SIDED_RE.test(question) && !CAREER_ADMIN_ZERO_RE.test(question) && !CAREER_VALUE_CONFLICT_RE.test(question) && !CAREER_POLITICAL_RIGHTS_RE.test(question) && !listenOnlyCounsel
       ? [
         "- [해결중심 상담 — 예외 질문과 작은 변화] 상담·고충 질문을 '버티라'는 말로 끝내지 마라. ① 예외 질문: 힘들었던 상황에서도 조금이라도 덜 불편했던 회의·동료·순간이 있었는지 묻고, 그때와 달랐던 조건(사전 안건 공유·의견을 함께 낸 동료·서면 의견 제출 등)을 찾아 내년에 확보하고 싶은 1가지로 구체화하라. ② 다음 변화 질문: 상황이 지금보다 조금 나아졌다면 가장 먼저 무엇이 달라졌을지 물어라. ③ 지원 선택지: 동료와 함께 바꿀 절차와 관리자에게 요청할 절차 중 무엇부터 정리할지 골라 주어라. 이런 질문은 답변 끝에 한 번에 하나만 던지고, 실제로 있었던 예외를 꾸며내지 마라. 힘든 상황을 개인의 긍정성 부족으로 돌리지 말고 상담자 척도(0~10점)를 배구지수와 섞지 마라. 권리 침해·위기 신호가 보이면 작은 변화보다 보호 절차와 공식 상담 연결을 먼저 짚어라. 선생님이 「편하게 의견을 냈던 회의는 한 번도 없었다」처럼 예외가 없다고 답하면 예외를 꾸며내거나 몰아가지 말고, 「그런 경험이 한 번도 없으셨다면 혼자 바꾸기 어렵게 느껴지시겠어요」처럼 먼저 인정한 뒤 다음 회의에서 바뀌면 좋을 조건·작은 변화 조건을 함께 탐색하라. 동료 모두가 실제로 찬성한다거나 관리자 의도를 단정하지 말고, 증거 기록·믿을 만한 사람과의 상의·절차적 지원을 상황에 맞게 안내하라. 서면 의견·기록을 권하기 전에는 보복·노출 위험이 없는지 먼저 확인하게 하고, 익명을 보장하는 것처럼 말하지 마라.",
       ]
@@ -4347,6 +4356,11 @@ function suggestionFollowUps(sido: string | null, question: string): Array<{ id:
 
 // 상담 응답의 후속 질문 칩 — 같은 고민 안에서 이어 볼 선택지(2026-12-25 공유 노트 32·27·29).
 const CAREER_COUNSEL_FOLLOWUPS: Array<[RegExp, Array<[string, string]>]> = [
+  [/(?:해결책|조언|충고).{0,12}(?:듣고\s*싶지|원하지\s*않|필요\s*없|싫)|(?:그냥|그저)\s*(?:이야기|얘기|하소연)|이야기하고\s*싶|들어\s*줘|울었|동료(?:한테|에게)(?:는)?\s*말하기\s*싫/, [
+    ["오늘 있었던 일 더 이야기하기", "오늘 있었던 일을 조금 더 이야기하고 싶어요"],
+    ["마음에 남은 말 정리하기", "오늘 마음에 남은 말을 함께 정리해 주세요"],
+    ["원할 때 다음 행동 생각하기", "원할 때 상담 후에 혼자 버티지 않으려면 어떻게 할지 함께 생각해 볼까요?"],
+  ]],
   [/교원\s*정치\s*기본권|교사\s*정치\s*기본권|정치\s*기본권|정당\s*가입|국가\s*교육\s*발전\s*계획/, [
     ["12.28. 시안 공개 뒤 확인", "12월 28일 국가교육발전계획 시안이 공개되면 확정 내용을 함께 확인해 주세요"],
     ["현행 제한 범위 나눠 보기", "현행 교원 정당 가입 제한의 범위를 가입과 의사 표현으로 나눠 알려주세요"],
@@ -4631,13 +4645,16 @@ function matchTeacherSupport(question: string, previousQuestion?: string | null)
   const q = String(question ?? "");
   if (CRISIS_SIGNAL_RE.test(q)) return "crisis";
   if (STATISTICS_SIGNAL_RE.test(q)) return null;
-  if (CAREER_RESEARCH_SCHOOL_RE.test(q) || CAREER_TASK_RULE_RE.test(q) || CAREER_LESSON_OBSERVATION_RE.test(q) || CAREER_RIGHTS_SURVEY_REGION_RE.test(q)) return "career";
+  if (CAREER_RESEARCH_SCHOOL_RE.test(q) || CAREER_TASK_RULE_RE.test(q) || CAREER_LESSON_OBSERVATION_RE.test(q) || CAREER_RIGHTS_SURVEY_REGION_RE.test(q) || COUNSEL_LISTEN_ONLY_RE.test(q)) return "career";
   if (LESSON_SIGNAL_RE.test(q)) return "lesson";
   if (CAREER_SIGNAL_RE.test(q)) return "career";
   // 직전 질문이 상담이었다면 짧은 후속 답변(예: 「편하게 의견을 냈던 회의는 한 번도 없었어요」)도
   // 같은 상담으로 이어 간다(2026-12-25 공유 노트 32). 직전이 통계 질문이면 잇지 않는다.
   const prev = String(previousQuestion ?? "");
   if (prev && !STATISTICS_SIGNAL_RE.test(prev)) {
+    if (COUNSEL_LISTEN_ONLY_RE.test(prev)) return "career";
+    const prevKind = matchTeacherSupport(prev, null);
+    if (prevKind === "lesson" || prevKind === "career") return prevKind;
     if (LESSON_SIGNAL_RE.test(prev)) return "lesson";
     if (CAREER_SIGNAL_RE.test(prev) || CAREER_RIGHTS_SURVEY_REGION_RE.test(prev)) return "career";
   }
@@ -6931,7 +6948,7 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
   if (rule.ok && (CAREER_DOUBLE_SIDED_RE.test(question) || CAREER_STUDENT_RECORD_RE.test(question) ||
       CAREER_VALUE_CONFLICT_RE.test(question) || CAREER_ADMIN_ZERO_RE.test(question) ||
       CAREER_RESEARCH_SCHOOL_RE.test(question) || CAREER_TASK_RULE_RE.test(question) ||
-      CAREER_POLITICAL_RIGHTS_RE.test(question) || CAREER_RIGHTS_SURVEY_REGION_RE.test(question)) &&
+      CAREER_POLITICAL_RIGHTS_RE.test(question) || CAREER_RIGHTS_SURVEY_REGION_RE.test(question) || COUNSEL_LISTEN_ONLY_RE.test(question)) &&
       matchTeacherSupport(question, previousForPrompt)) {
     Object.assign(rule, { ok: false, reason: "counsel_priority" });
   }
@@ -6957,7 +6974,7 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
 
   // 4-1) 배구지수 서비스 자체를 묻는 질문은 공개 집계 대신 기존 안내·FAQ
   //      문구(SERVICE_FAQ)로 답한다. 규칙 매칭 다음, AI 해석 전이며 한도는 차감하지 않는다.
-  if (!rule.ok) {
+  if (!rule.ok && !COUNSEL_LISTEN_ONLY_RE.test(question)) {
     const serviceFaq = matchServiceFaq(question);
     if (serviceFaq.ok) {
       const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
