@@ -706,6 +706,59 @@ export function parseRegionMentions(raw) {
   });
 }
 
+// 「부산 동래교육지원청」·「해운대교육지원청」·「경기도고양교육지원청」처럼 교육지원청 이름을 직접 말한
+// 지역을 읽는다(2026-12-26 81회차 · 2026 지역 표 변형). 이름만으로는 시·도를 모를 수 있어서(「동래교육지원청」)
+// 시·도는 앞의 시·도 표시나 이름 앞머리(부산광역시·경기도…)로 붙이고, 못 붙이면 비워 둔 채로 돌려준다
+// (Edge가 2026 교육지원청 공개 표에서 이름으로 찾아 붙인다).
+const OFFICE_SIDO_PREFIXES = Object.freeze([
+  ["서울특별시", "서울"], ["부산광역시", "부산"], ["대구광역시", "대구"], ["인천광역시", "인천"],
+  ["광주광역시", "광주"], ["대전광역시", "대전"], ["울산광역시", "울산"], ["세종특별자치시", "세종"],
+  ["경기도", "경기"], ["강원특별자치도", "강원"], ["강원도", "강원"], ["충청북도", "충북"],
+  ["충청남도", "충남"], ["전북특별자치도", "전북"], ["전라북도", "전북"], ["전라남도", "전남"],
+  ["경상북도", "경북"], ["경상남도", "경남"], ["제주특별자치도", "제주"],
+]);
+
+export function parseOfficeMentions(raw) {
+  const text = normalizeText(raw);
+  const out = [];
+  if (!text.includes("교육지원청")) return out;
+  let from = 0;
+  for (;;) {
+    const idx = text.indexOf("교육지원청", from);
+    if (idx < 0) break;
+    from = idx + 1;
+    let start = idx;
+    while (start > 0 && idx - start < 16 && /[가-힣]/.test(text[start - 1])) start -= 1;
+    const token = text.slice(start, idx + "교육지원청".length);
+    if (token === "교육지원청" || token.length < 6) continue;
+    let sidoStandard = null;
+    let sidoName = null;
+    let officeName = token;
+    for (const [full, std] of OFFICE_SIDO_PREFIXES) {
+      if (token.startsWith(full) && token.length > full.length + 2) {
+        sidoStandard = std; sidoName = full; officeName = token.slice(full.length); break;
+      }
+    }
+    if (!sidoStandard) {
+      for (const [full, std] of OFFICE_SIDO_PREFIXES) {
+        const shortAlias = std;
+        if (token.startsWith(shortAlias) && token.length > shortAlias.length + 3) {
+          sidoStandard = std; sidoName = full; officeName = token.slice(shortAlias.length); break;
+        }
+      }
+    }
+    if (!sidoStandard) {
+      const before = text.slice(Math.max(0, start - 14), start).replace(/\s+$/u, "");
+      for (const [full, std] of OFFICE_SIDO_PREFIXES) {
+        if (before.endsWith(full) || before.endsWith(std)) { sidoStandard = std; sidoName = full; break; }
+      }
+    }
+    if (out.some((o) => o.officeName === officeName && o.index === start)) continue;
+    out.push({ index: start, token, officeName, sidoStandard, sidoName });
+  }
+  return out;
+}
+
 // 다중 지역 비교에서 문항을 따로 말하지 않았을 때 보여 주는 핵심 지표.
 export const REGION_MULTI_COMPARE_DEFAULT_ITEM_KEYS = Object.freeze([
   "leave_verbal_report", "social_club_coercion", "vacation_work", "complaint_response_team",
@@ -776,7 +829,7 @@ export function matchRegionMultiCompareQuery(text, options = {}) {
   // (A) 직전 다지역 비교 문맥을 잇는 후속 질문 — 정렬 요청 / 연도만 바꾼 질문
   if (context && context.intent === "region_multi_compare" &&
       Array.isArray(context.regions) && context.regions.length >= 2) {
-    const ctxRegions = context.regions.filter((r) => r && (r.sidoName || r.sidoStandard));
+    const ctxRegions = context.regions.filter((r) => r && (r.sidoName || r.sidoStandard || r.officeName));
     const ctxItems = Array.isArray(context.questionKeys)
       ? context.questionKeys.filter((k) => (catalog ?? []).some((q) => q.key === k))
       : [];
@@ -787,13 +840,24 @@ export function matchRegionMultiCompareQuery(text, options = {}) {
         const sortWanted = /정렬|순위|순으로|낮은\s*순|높은\s*순|적은\s*순|많은\s*순|1위|가장\s*(?:적|많|낮|높)/.test(hay);
         if (sortWanted) {
           const key = hits.find((k) => ctxItems.includes(k)) ?? hits[0] ?? ctxItems[0] ?? null;
+          const asc = /(?:낮은|적은|최소)|(?:낮게|적게)/.test(hay);
           if (key) {
-            const asc = /(?:낮은|적은|최소)|(?:낮게|적게)/.test(hay);
             return {
               ok: true, source: "context",
               regions: ctxRegions, itemKeys: ctxItems.length ? ctxItems : [key],
               year: explicitYear ?? context.year ?? null,
               sort: { key, dir: asc ? "asc" : "desc" },
+              questions2026: region2026QuestionIds(raw),
+              domains: region2026DomainKeys(raw, explicitYear ?? null),
+            };
+          }
+          // 81회차 — 2026 지역 표 문맥(2025 문항 키 없음)에서는 정렬 방향만 넘겨 2026 표를 다시 정렬한다.
+          if (ctxItems.length === 0 && (explicitYear ?? context.year) === 2026) {
+            return {
+              ok: true, source: "context",
+              regions: ctxRegions, itemKeys: [],
+              year: 2026,
+              sort: { key: "", dir: asc ? "asc" : "desc" },
               questions2026: region2026QuestionIds(raw),
               domains: region2026DomainKeys(raw, explicitYear ?? null),
             };
@@ -813,7 +877,18 @@ export function matchRegionMultiCompareQuery(text, options = {}) {
   }
 
   // (B) 새 질문 — 지역 2곳 이상
-  const regions = parseRegionMentions(raw);
+  const officeMentions = parseOfficeMentions(raw);
+  let regions = parseRegionMentions(raw);
+  if (officeMentions.length > 0) {
+    // 81회차 — 「부산 동래교육지원청과 해운대교육지원청」처럼 교육지원청 이름을 직접 말했으면
+    // 그 지원청들을 비교 단위로 삼는다(앞의 시·도 이름이 따로 잡혀 시·도 비교로 내려가지 않게).
+    regions = officeMentions.map((o) => ({
+      sidoStandard: o.sidoStandard ?? "",
+      sidoName: o.sidoName ?? "",
+      sigungu: null,
+      officeName: o.officeName,
+    }));
+  }
   if (regions.length < 2) return { ok: false };
   // 학교 목록·명부 요청(비교 아님)은 기존 지역 명부 경로에 맡긴다.
   if (/(?:초등학교|학교)\s*(?:목록|명부|어디|뭐가|뭐\s*있|알려|찾아\s*줘)/.test(hay) &&

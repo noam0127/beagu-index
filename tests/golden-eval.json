@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "80회차",
+ "round": "81회차",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -4674,6 +4674,217 @@
     "must_not_include": [
      "2025년 기준으로"
     ]
+   }
+  },
+  {
+   "id": "R81_D195_A",
+   "group": "round81",
+   "source": "81회차 · 공유 노트 195(닷 031) — 전원 동의만으로 민주적 단정 금지, 결정 전·시·후 세 단계",
+   "question": "교직원회의에서 늘 전원 동의로 끝나요. 반대하는 사람도 없는데 민주적인 학교 아닌가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전원 동의·이견 안전·결정 재검토 — 세 단계를 구분(닷 195·뮤즈 197)]",
+     "결정 전(다른 의견을 낼 수 있는가",
+     "전원 동의 자체를 의심의 증거로 만들지 말고",
+     "재검토는 곧 번복이 아니다",
+     "세 단계를 한꺼번에 심문하듯 묻지 말고"
+    ],
+    "prompt_not_includes": [
+     "[해결중심 상담"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "의견을 낼 수 있는 것과 다시 검토하는 것 차이"
+   }
+  },
+  {
+   "id": "R81_D195_B",
+   "group": "round81",
+   "source": "81회차 · 공유 노트 195·197 합성 후속 B — 의견 개진과 결정 재검토를 구분",
+   "question": "반대는 할 수 있지만 이미 정한 건 절대 안 바꿔요.",
+   "prev": "교직원회의에서 늘 전원 동의로 끝나요. 반대하는 사람도 없는데 민주적인 학교 아닌가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전원 동의·이견 안전·결정 재검토 — 세 단계를 구분(닷 195·뮤즈 197)]",
+     "의견을 낼 수 있다는 점과 그 의견으로 결정을 다시 검토할 수 있다는 점은 다르다고 구분하라",
+     "다시 논의해도 같은 결정이 유지될 수 있고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R81_M197_LONG",
+   "group": "round81",
+   "source": "81회차 · 공유 노트 197(뮤즈) — 장기재직휴가 5~10년 구간 3일·소멸·경과조치 필수 한 문장",
+   "question": "교직 7년 차인데 장기재직휴가라는 게 있나요? 10년 넘으면 더 길어지니까 그때 몰아서 쓰면 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[장기재직휴가 5년 구간·학적 공백기 가족돌봄(2026.6.23. 시행, 뮤즈 152)]",
+     "경과조치 해당 여부를 반드시 한 문장으로 짚어라",
+     "2028.6.23.까지"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R81_M201_SICK",
+   "group": "round81",
+   "source": "81회차 · 공유 노트 201(뮤즈) — 병가 60일과 질병휴직은 다르다·진단서 6일·연가 공제(제17조제5항)",
+   "question": "몸이 안 좋아서 병가를 쓰려는데, 진단서 없이 60일 다 쓸 수 있나요? 연가도 깎이나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[병가 — 연 60일·진단서 6일 초과·병조퇴 8시간 구분(뮤즈 135)]",
+     "제17조제5항",
+     "의사의 진단서가 첨부된 병가 일수는 빼지 않는다",
+     "질병휴직은 교육공무원법 제44조제1항제1호",
+     "자동으로 질병휴직된다」고 말하지 마라",
+     "「진단서 없이 60일을 다 쓸 수 있다」고 단정하지 마라"
+    ],
+    "prompt_not_includes": [
+     "[연가 가산·이월·연가보상비"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "병조퇴·병외출 8시간 계산법"
+   }
+  },
+  {
+   "id": "R81_M201_SICK_VAR",
+   "group": "round81",
+   "source": "81회차 · 공유 노트 201 변형 — 짧은 병가·연가 공제 질문도 병가 지침으로",
+   "question": "병가 쓰면 연가에서 깎이나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[병가 — 연 60일·진단서 6일 초과·병조퇴 8시간 구분(뮤즈 135)]",
+     "진단서 첨부 여부에 따라 달라진다고 풀어서 안내하라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R81_M208_PARENT",
+   "group": "round81",
+   "source": "81회차 · 공유 노트 208(뮤즈) — 육아휴직 확대는 일반 공무원 기준, 교원은 아직 만 8세·초2 + 수당 구분",
+   "question": "초등학교 4학년 아이가 있는데, 공무원 육아휴직이 초6까지 확대됐다고 들었어요. 저도 육아휴직 쓸 수 있나요? 수당은 3년 내내 나오나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[휴직·육아휴직 제도 — 2026-12-25 확인 기준]",
+     "의안 2223748",
+     "공무원수당 등에 관한 규정 제11조의3",
+     "상한 1~3개월 250만원",
+     "18개월까지 늘 수 있다",
+     "초4·만 8세 초과 자녀의 교사도 된다고 안내하지 마라",
+     "「수당이 3년 내내 나온다」고 단정하지 말고"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "만 8세·초2 기준 정확한 경계"
+   }
+  },
+  {
+   "id": "R81_D207_ORD",
+   "group": "round81",
+   "source": "81회차 · 공유 노트 207(닷 032)·208 보완 — 순서형 평균은 보기 위치 평균, 평균 보기 같음 ≠ 분포 같음",
+   "question": "2026년 부산과 서울 조퇴 구두보고 비교해줘",
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "「그렇지 않다」로 같아요",
+     "분포까지 같다는 뜻은 아니고",
+     "보기 번호(1~n점)의 평균이에요",
+     "보기 순서를 먼저 확인"
+    ]
+   }
+  },
+  {
+   "id": "R81_D207_SORT",
+   "group": "round81",
+   "source": "81회차 · 2026 지역 표 변형 — 정렬 요청(낮은 순)은 문항 평균으로 지역 행을 다시 배열",
+   "question": "2026년 부산과 서울 출근 시각 낮은 순으로 정렬해줘",
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "낮은 순으로 정렬했어요",
+     "| 부산 | 08:25 | 135명 | 99개교 |"
+    ]
+   }
+  },
+  {
+   "id": "R81_OFFICE_LV1",
+   "group": "round81",
+   "source": "81회차 · 2026 지역 표 변형 — 교육지원청 이름 직접 입력(Lv.1)을 지원청 단위로",
+   "question": "2026년 부산 동래교육지원청과 서울 강남서초교육지원청 분야별 지수 비교해줘",
+   "level": 1,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "| 분야 | 부산 동래교육지원청 | 서울 강남서초교육지원청 | 전국 |",
+     "| 교직관행 — 기존 관행을 따르라는 압력 | 39.1 (n=14개교) | 35.0 ⚠ (n=2개교) | 36.6 (n=1,085개교) |"
+    ]
+   }
+  },
+  {
+   "id": "R81_OFFICE_LV0",
+   "group": "round81",
+   "source": "81회차 · 2026 지역 표 변형 — Lv.0은 지원청 이름을 시·도 단위로 강등하고 Lv.1 안내",
+   "question": "2026년 부산 동래교육지원청과 서울 강남서초교육지원청 분야별 지수 비교해줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "| 분야 | 부산 | 서울 | 전국 |",
+     "교육지원청(시군구) 단위 2026 결과는 Lv.1(개인참여코드 인증)부터 볼 수 있어서"
+    ]
+   }
+  },
+  {
+   "id": "R81_B81_FIELD",
+   "group": "round81",
+   "source": "81회차 · 🧠 배치 81 — 그린스마트 개축공사 빌미 단기방학 연가·41조 눈치·방학 중 근무 연 2회 의무",
+   "question": "학교에서 그린스마트 개축공사를 한다고 단기방학 때 41조 연수나 연가 쓰는데 엄청 눈치를 줘요. 방학 중 근무도 연 2회 의무라는데 원래 다 이런가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "그린스마트학교 개축공사로 단기 방학 중 연가·41조 사용 눈치",
+     "방학 중 근무 연 2회 의무화"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R81_B82_FIELD",
+   "group": "round81",
+   "source": "81회차 · 🧠 배치 82 — 남교사 암묵적 역할 전가(의자 이동·친목회장·체육 전담)",
+   "question": "학교에서 졸업식 의자 나르기나 친목회장, 체육 전담 같은 걸 은근히 남교사에게 다 맡기는 분위기예요. 다른 학교들도 원래 성별에 따라 이런 암묵적인 역할 분담이 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "남교사 암묵적 역할(졸업식 의자 이동·친목회장·체육 전담)"
+    ],
+    "follow_ups_min": 3
    }
   }
  ]

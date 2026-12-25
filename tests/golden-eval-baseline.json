@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-25T16:52:55.021Z",
- "round": "80회차",
+ "updatedAt": "2026-12-26",
+ "round": "81회차",
  "passRatePct": 100,
  "passIds": [
   "G001",
@@ -254,6 +254,18 @@
   "R80_REGION2026_MULTI",
   "R80_REGION2026_OFFICE_LV1",
   "R80_REGION2026_OFFICE_LV0",
-  "R80_REGION2026_YEAR_FOLLOWUP"
+  "R80_REGION2026_YEAR_FOLLOWUP",
+  "R81_D195_A",
+  "R81_D195_B",
+  "R81_M197_LONG",
+  "R81_M201_SICK",
+  "R81_M201_SICK_VAR",
+  "R81_M208_PARENT",
+  "R81_D207_ORD",
+  "R81_D207_SORT",
+  "R81_OFFICE_LV1",
+  "R81_OFFICE_LV0",
+  "R81_B81_FIELD",
+  "R81_B82_FIELD"
  ]
 }
