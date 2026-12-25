@@ -97,9 +97,10 @@
       <div class="beagu-bw-body" id="beaguBwBody"></div>
     </section>
     <div class="beagu-bw-fabwrap">
+      <span class="beagu-bw-bubble" aria-hidden="true">어떤 것이든 물어보세요</span>
       <button type="button" class="beagu-bw-fab" id="beaguBwFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="beaguBwPanel" aria-label="볼리에게 물어보기 — 어떤 것이든 물어보세요">
         <span class="beagu-bw-anim" aria-hidden="true">${MASCOT}</span>
-        <span>어떤 것이든 물어보세요</span>
+        <span class="beagu-bw-fab-text">어떤 것이든 물어보세요</span>
       </button>
       <span class="beagu-bw-flag" id="beaguBwFlag" hidden></span>
     </div>`;
@@ -232,7 +233,7 @@
       <button type="button" class="beagu-bw-back" data-act="web">← 뒤로</button>
       <p class="beagu-bw-lead">회원번호 재발급 접수</p>
       <label class="beagu-bw-field"><span>① 설문에 참여한 학교</span>
-        <input class="beagu-bw-input" id="beaguBwSchool" type="text" maxlength="80" autocomplete="off" placeholder="예: 부산 유천초등학교"></label>
+        <input class="beagu-bw-input" id="beaguBwSchool" type="text" maxlength="80" autocomplete="off" placeholder="예: 서울 OO초등학교"></label>
       <label class="beagu-bw-field"><span>② 대략적인 시기</span>
         <input class="beagu-bw-input" id="beaguBwDate" type="text" maxlength="60" autocomplete="off" placeholder="예: 12월 3일 · 12월 · 12월 첫째 주"></label>
       <p class="beagu-bw-note">회원번호와 설문 학교·응답은 서로 연결되지 않아요. 이번에 대조한 내용은 발급 확인 용도로만 쓰이고 따로 기록되지 않으며, 설문 응답 자체는 통계용으로 남아 있어요(지우지 않습니다).</p>
@@ -390,6 +391,7 @@
   function open() {
     if (state.open) return;
     state.open = true;
+    root.classList.add('is-used');
     panel.hidden = false;
     fab.setAttribute('aria-expanded', 'true');
     state.screen = 'home';

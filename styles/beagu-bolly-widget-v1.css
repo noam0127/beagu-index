@@ -63,12 +63,20 @@
 .beagu-bw-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .beagu-bw-chip{padding:6px 10px;border:1px solid #cfdcee;border-radius:999px;background:#fff;color:#31496a;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .beagu-bw-chip:hover{border-color:#18499b;color:#18499b}
-@media (max-width:420px){
-  .beagu-bw-fab{padding:4px 11px 4px 4px;font-size:12.5px;gap:6px}
+/* 모바일: 우측 하단 자리를 적게 차지하도록 마스코트 원형 버튼만 두고, 문구는 잠깐 떴다 사라지는 말풍선(클릭 통과)으로 보여 준다. */
+.beagu-bw-bubble{display:none}
+@media (max-width:600px){
+  .beagu-bw-fab{width:56px;height:56px;padding:0;border-radius:50%;justify-content:center;gap:0}
+  .beagu-bw-fab-text{display:none}
   .beagu-bw-anim{width:46px;height:50px}
+  .beagu-bw-bubble{display:block;position:absolute;right:0;bottom:calc(100% + 6px);white-space:nowrap;padding:6px 11px;border-radius:999px;background:#fff;border:1px solid #d5e2f5;box-shadow:0 8px 20px rgba(18,45,83,.18);font-size:12px;font-weight:800;color:#17325c;pointer-events:none;animation:beaguBwBubble 6s ease forwards}
+  .beagu-bw-fabwrap:has(.beagu-bw-fab[aria-expanded="true"]) .beagu-bw-bubble,.beagu-bw-root.is-used .beagu-bw-bubble{display:none}
   .beagu-bw-panel{border-radius:18px}
   .beagu-bw-body{padding:12px 12px 14px}
 }
+@keyframes beaguBwBubble{0%{opacity:0;transform:translateY(6px)}10%,80%{opacity:1;transform:none}100%{opacity:0;visibility:hidden}}
+/* 학교 상세 하단 고정 메뉴(report dock)가 떠 있으면 그 위로 올라간다. */
+body.beagu-report-dock-active .beagu-bw-root{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 @media (prefers-reduced-motion:reduce){
   .beagu-bw-anim{animation:none}
   .beagu-bw-fab{transition:none}
