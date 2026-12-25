@@ -687,3 +687,62 @@ test("66회차: 🧠 배치 61 현장 통찰이 [현장 고충·은어 이해]�
   assert.match(src, /학기별 체육대회/);
   assert.match(src, /복수 교감 체제/);
 });
+
+test("66회차: 공유 노트 63 — 학생부 기관명 기재 혼란은 요령 문구·관계자 발언·포털 답변을 나눠 안내하고 단정하지 않는다", async () => {
+  const q = "현장체험학습으로 국회도서관을 다녀왔는데 학생부에 기관명을 쓰면 안 된다고 해요. 국회라고 쓰면 정말 안 되나요?";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[학생부 기관명 기재 — 2026-12-25 확인 기준\]/);
+  assert.match(sys, /사교육 유발 요인이 큰 대학명·기관명/);
+  assert.match(sys, /2026\.12\.25\. 중앙일보/);
+  assert.match(sys, /헌법기관명까지 금지하는 것은 일부 교육청·학교의 과도한 해석/);
+  assert.match(sys, /종합지원포털/);
+  assert.match(sys, /단정하지 말고 새 지침이 공표된 것처럼 말하지 마라/);
+  assert.match(sys, /소속 교육청 지침과 학교 학생부 점검 기준 확인/);
+  assert.equal(sys.includes("[해결중심 상담"), false);
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /어느 항목/);
+  assert.match(fu[1], /지적을 받은 건지 미리 확인 중인지/);
+  assert.match(fu[2], /활동 중심으로 쓰는 문장 예시/);
+  for (const q2 of fu) {
+    resetEdgeHarness();
+    const r2 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+    assert.equal(r2.data.status, "service_answer", q2);
+    assert.equal(r2.data.support_kind, "career", q2);
+  }
+});
+
+test("66회차: 공유 노트 64 — 충돌하는 가치 질문은 양면 반영·결정권 존중으로 답하고 2턴 후속과 후속 칩도 이어진다", async () => {
+  const q = "내년 부장을 맡아 동료들을 도와주고 싶어요. 그런데 올해 업무 때문에 가족과 시간을 거의 못 보냈어요. 거절하면 이기적인 교사가 되는 것 같아요.";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[양면 반영 — 충돌하는 가치, 결정권 존중\]/);
+  assert.match(sys, /두 마음을 모두 이름 붙여 반영하라/);
+  assert.match(sys, /포기해야 좋은 교사가 되는 것이 아니라고/);
+  assert.match(sys, /질문은 답변 끝에 한 번에 하나만 던져라/);
+  assert.match(sys, /책임감 부족이나 이기심으로 규정하지 마라/);
+  assert.equal(sys.includes("[해결중심 상담"), false);
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /업무분장 면담/);
+  assert.match(fu[1], /부장을 맡기 전에 점검할 조건/);
+  assert.match(fu[2], /가족시간과 업무/);
+  // 2턴: 거절을 걱정하는 후속도 같은 상담으로 이어지고 양면 반영 지침이 유지된다
+  resetEdgeHarness();
+  const t2 = await askEdge("일단 거절하고 싶지만 교감 선생님과 관계가 나빠질까 봐요.", { level: 0, aiLevel: "basic", previousQuestion: q });
+  assert.equal(t2.data.status, "service_answer");
+  assert.equal(t2.data.support_kind, "career");
+  const sys2 = getAssistantSystems().join("\n");
+  assert.match(sys2, /\[앞선 질문에 이은 답변\]/);
+  assert.match(sys2, /\[양면 반영 — 충돌하는 가치, 결정권 존중\]/);
+  // FAQ 반대 방향·분모·감정 톤 보완(뮤즈 채점 보완 3가지)
+  const ans = String(matchServiceFaq("만족도 긍정 60%, 근무 지속 의향 긍정 40%라면 20%가 떠난다는 뜻인가요?").item?.answer || "");
+  assert.match(ans, /반대 방향으로 만족 40%·지속 의향 60%일 때도 같은 원칙/);
+  assert.match(ans, /분모 정의부터 밝혀야 해요/);
+  assert.match(ans, /떠나고 싶은 마음'은 실제로 있을 수 있어요/);
+});
