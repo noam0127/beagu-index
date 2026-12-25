@@ -21,6 +21,8 @@
     'html body :is(.beagu-unified-header,.shell>.top) a.beagu-unified-brand.beagu-wordmark.is-xmas .beagu-unified-name-accent{color:#15803d!important}',
     '.beagu-unified-brand.is-xmas{position:relative}',
     '.beagu-unified-brand.is-xmas::before{content:"🎄";display:inline-block;margin-right:4px;font-size:.92em;line-height:1;transform:translateY(-1px)}',
+    'h1#beaguLandingTitle a.beagu-unified-brand.is-xmas::before{position:absolute;left:-1.05em;top:50%;transform:translateY(-52%);margin:0;font-size:.88em}',
+    'h1#beaguLandingTitle a.beagu-unified-brand.is-xmas::after{right:0;top:-3px;font-size:10px}',
     '.beagu-unified-brand.is-xmas::after{content:"❄";position:absolute;top:-7px;right:-13px;font-size:12px;line-height:1;color:#38bdf8;text-shadow:0 0 6px rgba(56,189,248,.55);pointer-events:none;animation:beaguXmasTwinkle 2.4s ease-in-out infinite}',
     'html body #beagu-primary-nav.beagu-home-service-nav > a.beagu-unified-brand.is-xmas{color:#b91c1c!important}',
     'html body #beagu-primary-nav.beagu-home-service-nav > a.beagu-unified-brand.is-xmas .beagu-unified-name{color:#b91c1c!important}',
