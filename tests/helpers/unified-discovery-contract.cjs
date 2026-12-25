@@ -343,7 +343,7 @@ function restoreUnifiedHome(h){
    h=h.replace(key,asset+'?v=20261214-recommendation-refresh-r1"');
   }
   for(const [next,prior] of [
-   ['<a id="beaguHomeHistoryLink" class="unified-home-history" href="recent-schools.html">나의 기록</a>','']
+   ['<a id="beaguHomeHistoryLink" class="unified-home-history" href="recent-schools.html" data-beagu-member-only>나의 기록</a>','']
   ]){
    assert.equal(h.split(next).length,2,'exact compact home history integration');
    h=h.replace(next,prior);
