@@ -21,8 +21,8 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261225-v20207')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261225-v20207';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261225-v20211')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261225-v20211';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261225-v20207')
@@ -343,7 +343,7 @@
     const chips = (m.chips || []).length
       ? `<div class="beagu-bw-followups" aria-label="빠른 선택">${m.chips.map((c, j) => (c.act
         ? `<button type="button" class="beagu-bw-chip" data-quick="${esc(c.act)}">${esc(c.label)}</button>`
-        : `<button type="button" class="beagu-bw-chip" data-question="${esc(c.question || c)}">${esc(c.label || c.question)}</button>`)).join('')}</div>` : '';
+        : `<button type="button" class="beagu-bw-chip" data-question="${esc(c.question || c)}" data-followup-index="${i}">${esc(c.label || c.question)}</button>`)).join('')}</div>` : '';
     const links = (m.links || []).length
       ? `<div class="beagu-bw-links">${m.links.map((l) => `<a class="beagu-bw-link" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('')}</div>` : '';
     const card = cardHtml(m, i);
@@ -353,7 +353,67 @@
     const mineBlock = m.mine ? `<div class="beagu-bw-mine">${mineCardsHtml()}</div>` : '';
     // v2.02.07: 답을 기다리는 볼리 말풍선(작은 창) 안에서 볼리 토스 미니게임을 즐긴다.
     const tossSlot = (m.pending && m.toss) ? `<div class="beagu-bw-toss-slot" data-bw-toss="${i}"></div>` : '';
-    return `<div class="beagu-bw-row-bot"><span class="beagu-bw-avatar" aria-hidden="true">${MASCOT_MINI}</span><div class="beagu-bw-bubble-col"><div class="beagu-bw-msg bot${m.pending ? ' is-pending' : ''}${tossSlot ? ' has-toss' : ''}"><div class="beagu-bw-bot-text">${m.pending ? esc(m.text) : botTextHtml(m.text)}</div>${card}${codeCard}${codeDone}${mineBlock}${links}${tossSlot}</div>${chips}</div></div>`;
+    return `<div class="beagu-bw-row-bot"><span class="beagu-bw-avatar" aria-hidden="true">${MASCOT_MINI}</span><div class="beagu-bw-bubble-col"><div class="beagu-bw-msg bot${m.pending ? ' is-pending' : ''}${tossSlot ? ' has-toss' : ''}"><div class="beagu-bw-bot-text">${m.pending ? esc(m.text) : botTextHtml(m.text)}</div>${card}${codeCard}${codeDone}${mineBlock}${links}${tossSlot}</div>${chips}${feedbackHtml(m, i)}</div></div>`;
+  }
+
+  /* ---------- v2.02.11 답변 실전 반응 지표 — 👍 도움 됐어요 / 👎 아쉬워요 · 후속 질문 클릭 ---------- */
+  const FB_STATUSES = ['answered', 'service_answer', 'clarify', 'tie_hold', 'private'];
+  function widgetQaFeedbackIsTest() {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.webdriver === true) return true;
+      if (localStorage.getItem('beagu-owner-device-v1') === '1') return true;
+    } catch (_) {}
+    return false;
+  }
+  function sendQaFeedback(payload) {
+    try {
+      const body = Object.assign({ action: 'qa_feedback', device_id: deviceId(), source_kind: 'widget', is_test: widgetQaFeedbackIsTest() }, payload || {});
+      return fetch(API, { method: 'POST', cache: 'no-store', keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, status: res.status, data: data || {} })))
+        .catch(() => ({ ok: false, status: 0, data: {} }));
+    } catch (_) { return Promise.resolve({ ok: false, status: 0, data: {} }); }
+  }
+  function feedbackHtml(m, i) {
+    if (!m || m.role !== 'bot' || !m.answerMeta) return '';
+    const chosen = m.fbVote || '';
+    const locked = chosen ? ' disabled' : '';
+    const upCls = 'beagu-bw-fb-btn' + (chosen === 'up' ? ' is-chosen' : '');
+    const downCls = 'beagu-bw-fb-btn' + (chosen === 'down' ? ' is-chosen' : '');
+    const status = chosen ? '<span class="beagu-bw-fb-status">고마워요!</span>'
+      : (m.fbError ? '<span class="beagu-bw-fb-status is-error">잠시 후 다시 시도해 주세요.</span>' : '');
+    return `<div class="beagu-bw-feedback" data-feedback="${i}"><button type="button" class="${upCls}" data-fb-vote="up" data-fb-index="${i}" aria-pressed="${chosen === 'up'}"${locked}>👍 도움 됐어요</button><button type="button" class="${downCls}" data-fb-vote="down" data-fb-index="${i}" aria-pressed="${chosen === 'down'}"${locked}>👎 아쉬워요</button>${status}</div>`;
+  }
+  async function voteFeedback(index, vote) {
+    const m = state.chat[index];
+    if (!m || !m.answerMeta || m.fbVote || m.fbBusy) return;
+    if (vote !== 'up' && vote !== 'down') return;
+    m.fbBusy = true; m.fbError = false;
+    const res = await sendQaFeedback({
+      event_type: 'vote', vote,
+      question_text: m.answerMeta.question || '',
+      answer_preview: m.answerMeta.answerPreview || '',
+      outcome: m.answerMeta.outcome || null,
+      matched_by: m.answerMeta.matchedBy || null,
+      intent: m.answerMeta.intent || null,
+    });
+    m.fbBusy = false;
+    if (res && res.ok && res.data && res.data.ok !== false) { m.fbVote = vote; m.fbError = false; }
+    else m.fbError = true;
+    if (state.open) render();
+  }
+  function trackWidgetFollowup(index, followupText) {
+    const m = state.chat[index];
+    const text = String(followupText || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!m || !m.answerMeta || !text) return null;
+    return sendQaFeedback({
+      event_type: 'followup_click', vote: null,
+      question_text: m.answerMeta.question || '',
+      answer_preview: m.answerMeta.answerPreview || '',
+      followup_text: text,
+      outcome: m.answerMeta.outcome || null,
+      matched_by: m.answerMeta.matchedBy || null,
+      intent: m.answerMeta.intent || null,
+    });
   }
 
   function render() {
@@ -464,6 +524,16 @@
         botMsg.text = String(data.message || data.answer || data.assistant_reply || '').trim() || '지금은 답을 찾지 못했어요. 질문을 조금 바꿔 다시 물어봐 주세요.';
         botMsg.chips = Array.isArray(data.follow_ups) ? data.follow_ups.filter((f) => f && typeof f.question === 'string' && f.question && (f.label || f.question)).map((f) => ({ label: String(f.label || f.question), question: String(f.question) })).slice(0, 4) : [];
         botMsg.links = Array.isArray(data.answer_links) ? data.answer_links.filter((l) => l && typeof l.href === 'string' && typeof l.label === 'string').slice(0, 3) : [];
+        // v2.02.11 답변 실전 반응 — 답변인 응답에만 투표 버튼 문맥을 남긴다(한도·오류·잠금 안내 제외).
+        if (FB_STATUSES.includes(data.status) && botMsg.text) {
+          botMsg.answerMeta = {
+            question: String(question || '').replace(/\s+/g, ' ').trim().slice(0, 300),
+            answerPreview: String(botMsg.text).replace(/\s+/g, ' ').trim().slice(0, 120),
+            outcome: data.status,
+            matchedBy: (typeof data.matched_by === 'string' && data.matched_by) || null,
+            intent: typeof data.intent === 'string' ? data.intent : null,
+          };
+        }
         if (needsCodeLookup(question)) { botMsg.codeAsk = true; botMsg.codeStatus = ''; botMsg.codeError = false; botMsg.codeDraft = ''; }
       }
     } catch (_) {
@@ -659,8 +729,15 @@
     }
     const quick = event.target.closest('[data-quick]');
     if (quick) { void runQuick(quick.dataset.quick); return; }
+    const fbBtn = event.target.closest('[data-fb-vote]');
+    if (fbBtn) { void voteFeedback(Number(fbBtn.dataset.fbIndex), fbBtn.dataset.fbVote); return; }
     const question = event.target.closest('[data-question]');
-    if (question) { void sendUserText(question.dataset.question); return; }
+    if (question) {
+      if (state.busy) return;
+      if (question.dataset.followupIndex !== undefined) trackWidgetFollowup(Number(question.dataset.followupIndex), question.dataset.question);
+      void sendUserText(question.dataset.question);
+      return;
+    }
   });
   body.addEventListener('input', (event) => {
     const t = event.target;

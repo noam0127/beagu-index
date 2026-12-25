@@ -8070,6 +8070,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 358,
+      "version": "v2.02.11",
+      "name": "반응을 듣는 코트",
+      "scope": "반응을 듣는 코트 · 볼리 답변 아래에 「👍 도움 됐어요 / 👎 아쉬워요」 투표 버튼과 후속 질문 칩 클릭 기록을 붙여 실전 만족도를 측정합니다. 기본대화(index.html·school-qa.html)와 상시 위젯에서 답변마다 한 번 투표할 수 있고, 후속 질문 칩을 누르면 클릭 이벤트를 익명으로 남깁니다. 운영자 기기·자동화 브라우저는 is_test로 분리하며, 서버는 beagu-web-feedback-v1 v2(qa_feedback)·public.qa_answer_feedback_v1을 씁니다. 위젯 스크립트 캐시 키를 v20211로 갱신했습니다.",
+      "scope_type": "bolly-feedback-metrics",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-11-bolly-feedback-20261225",
+      "baseline_sha": "207f1241afd95e1d1f7f7c9c740e858bcb3399ce",
+      "dependencies": [
+        "v2.02.10"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
