@@ -38,12 +38,12 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
     assert.match(issuedCode,/^[A-HJ-NP-Z2-9]{10}$/);
     assert.match(await dialog.locator('h2').innerText(),/Lv\.1 회원번호가 발급됐어요/);
     await dialog.locator('.bl1-close').click();await dialog.waitFor({state:'detached'});
-    await page.waitForFunction(()=>document.getElementById('beaguParticipationOverlay').hidden&&document.getElementById('beaguLevelState').textContent==='Lv.1 회원번호'&&document.getElementById('beaguLevelState').dataset.authKind==='personal');
+    await page.waitForFunction(()=>document.getElementById('beaguParticipationOverlay').hidden&&document.getElementById('beaguLevelState').textContent==='Lv.1'&&document.getElementById('beaguLevelState').dataset.authKind==='personal');
     return issuedCode;
    };
    const loginSharedFallback=async page=>{
     await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationCode').fill('SharedLv1Fixture');await page.locator('#beaguParticipationSubmit').click();
-    await page.waitForFunction(()=>document.getElementById('beaguParticipationMessage').textContent.includes('적립코드로 들어왔어요')&&document.getElementById('beaguLevelState').textContent==='Lv.1 적립코드'&&document.getElementById('beaguLevelState').dataset.authKind==='shared');
+    await page.waitForFunction(()=>document.getElementById('beaguParticipationMessage').textContent.includes('적립코드로 들어왔어요')&&document.getElementById('beaguLevelState').textContent==='Lv.1'&&document.getElementById('beaguLevelState').dataset.authKind==='shared');
     await page.locator('[data-beagu-close]').click();
     await page.waitForFunction(()=>document.getElementById('beaguParticipationOverlay').hidden);
    };
@@ -100,7 +100,7 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
     await page.locator('#beaguParticipationSubmit').click();await waitKind('personal');
     assert.equal(identities.at(-1).memberId,first.memberId);
     await page.reload();await waitKind('personal');
-    assert.equal(await page.locator('#beaguLevelState').textContent(),'Lv.1 회원번호');
+    assert.equal(await page.locator('#beaguLevelState').textContent(),'Lv.1');
     await logout(page);
    }
    blockIssue=false;
