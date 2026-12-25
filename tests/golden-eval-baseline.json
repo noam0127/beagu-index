@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25T21:23:56.194Z",
+ "updatedAt": "2026-12-25T21:29:31.564Z",
  "round": "85회차",
  "passRatePct": 100,
  "passIds": [
@@ -368,6 +368,8 @@
   "R87_B89_94",
   "R87_B89_GEUPSIK",
   "R87_M273_ACCOMPANY",
-  "R87_M273_ACCOMPANY_VAR"
+  "R87_M273_ACCOMPANY_VAR",
+  "R87_M275_HOUSEWORK",
+  "R87_M275_HOUSEWORK_VAR"
  ]
 }

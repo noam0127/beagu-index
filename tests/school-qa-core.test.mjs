@@ -2069,7 +2069,7 @@ test("86회차 소스 계약: 공유 노트 248·250(혼자 버티는 교사·�
   assert.ok(src.includes("[\"병가에 병원명 요구 대응\""));
   assert.ok(src.includes("[\"총대 없는 학교의 의사결정\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 233;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 234;"));
   // 난임휴직 질문에 육아휴직 수당 MustSay가 붙지 않는다.
   assert.ok(src.includes("CAREER_PARENTAL_LEAVE_RE.test(q) && !CAREER_INFERTILITY_LEAVE_RE.test(q) && /수당|월급|급여|돈|얼마|지급/.test(q)"));
 });
@@ -2122,6 +2122,13 @@ test("87회차 소스 계약: 공유 노트 261·262(자책과 책임 구분·�
   assert.ok(src.includes("[\"동반휴직 신청 서류·절차\""));
   assert.ok(src.includes("횟수는 부담의 대리 지표일 뿐이므로, 같은 3회라도 숙박 여부·사전답사·안전계획을 누가 맡는지·보결과 민원 대응을 학교가 함께 지는지에 따라 선생님 경험이 다르다"));
   assert.ok(src.includes("있는 것(행사 계획·안전 매뉴얼)과 작동하는 것(담임 의견이 실제로 반영되고, 사고·민원 때 학교가 실제로 함께 나서는가)을 구분하라"));
+  // 87회차c — 회차 중 도착한 뮤즈 275 가사휴직(간병).
+  assert.ok(src.includes("const CAREER_HOUSEWORK_LEAVE_RE = "));
+  assert.ok(src.includes("[가사휴직(간병) — 1년 이내·재직 총 3년 상한, 조부모·손자녀는 대통령령 요건(뮤즈 275)]"));
+  assert.ok(src.includes("1년 이내·재직기간 중 총 3년을 초과할 수 없다"));
+  assert.ok(src.includes("조부모·손자녀 돌봄은 본인 외에 돌볼 사람이 없는 등 대통령령 요건"));
+  assert.ok(src.includes("가사휴직은 임용권자가 명할 수 있는 재량 구조이고 승인을 보장하지 마라"));
+  assert.ok(src.includes("[\"가사휴직 신청 서류·절차\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 233;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 234;"));
 });
