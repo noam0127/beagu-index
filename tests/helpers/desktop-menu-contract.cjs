@@ -43,7 +43,8 @@ async function checkDesktopMenu(page) {
   assert.equal(await nav.locator('a').evaluateAll(as => as.filter(a => !a.closest('.beagu-subscription-section') && !a.matches('.beagu-unified-brand,.beagu-menu-brand')).length), routes.length);
   assert.equal(await nav.locator('summary:visible, #beaguUnifiedSettings:visible').count(), 0);
   // v2.02.25: 「나의 기록」은 회원번호로 로그인(Lv.0부터)한 회원에게만 보인다 — 비회원 메뉴에서는 감춰진다.
-  const member = await page.evaluate(() => document.documentElement.dataset.beaguMember === '1');
+  // 게이트 스크립트를 스텁으로 바꾼 테스트에서는 dataset이 없다 → 게이트가 감추지 않으므로 전체 메뉴를 기대한다.
+  const member = await page.evaluate(() => document.documentElement.dataset.beaguMember !== '0');
   const visibleRoutes = member ? routes : routes.filter((r) => r !== 'recent-schools.html');
   const visibleLabels = labels.filter((_, i) => visibleRoutes.includes(routes[i]));
   const links = nav.locator('a[data-home-service]:visible');
