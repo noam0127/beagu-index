@@ -1455,37 +1455,62 @@ test("74회차 추가: 공유 노트 135 병가(60일·진단서 6일 초과·�
   assert.equal(getUsage().used, 0);
 });
 
-test("88회차: 링크 칩 JavaScript 필요 기능 구분 — JS 필요 칩 라벨만 표시하고 긴 안내 문장은 답마다 반복하지 않는다(실사용 1375·1377)", async () => {
-  // 2026 지역 문항 비교(Lv.0) — search.html 칩이 JS 필요로 표시되고 답 본문에는 반복 안내가 없다.
+test("v238: 링크 칩 라벨의 「 (JavaScript 필요)」 표시 삭제 — answer_links 칩은 원래 이름 그대로이고 JavaScript FAQ만 남는다(실사용 1387)", async () => {
+  // 2026 지역 문항 비교(Lv.0) — search.html 칩 라벨에 JavaScript 표시가 붙지 않는다.
   let r = await askEdge("2026년 부산과 서울 조퇴 구두보고 비교해줘", { level: 0, aiLevel: "basic" });
   let d = r?.data ?? {};
   const links = d.answer_links ?? [];
+  assert.ok(links.length > 0, JSON.stringify(links));
+  for (const l of links) assert.ok(!/JavaScript/.test(String(l.label ?? "")), JSON.stringify(links));
   const search = links.find((l) => String(l.href).startsWith("search.html"));
-  assert.ok(search && /JavaScript 필요/.test(search.label), JSON.stringify(links));
+  assert.ok(search, JSON.stringify(links));
   assert.ok(!String(d.message).includes("JavaScript를 켜고"));
-  // 정적 문서 칩(guide.html)은 라벨이 그대로다.
-  const guide = links.find((l) => String(l.href) === "guide.html");
-  if (guide) assert.ok(!/JavaScript 필요/.test(guide.label));
-  // 285 분모 질문 — 정적 문서(guide.html)만 있으므로 라벨 변화도 없다.
+  // 285 분모 질문 — guide.html 라벨은 그대로다.
   r = await askEdge("유효응답 30건·집계학교 35개교면 35교의 유효 평균이죠?", { level: 0, aiLevel: "basic" });
   d = r?.data ?? {};
   assert.equal(d.status, "service_answer");
   const guide2 = (d.answer_links ?? []).find((l) => l.href === "guide.html");
-  assert.ok(guide2 && !/JavaScript 필요/.test(guide2.label));
-  // 상담 답변(기본 칩 search.html)은 라벨만 표시되고 답은 질문으로 끝난다.
+  assert.ok(guide2 && !/JavaScript/.test(guide2.label));
+  // 상담 답변(기본 칩 search.html)도 라벨에 JavaScript 표시가 없다.
   r = await askEdge("업무전담팀 있는 학교면 행정업무를 덜 하는 게 맞죠?", { level: 1, aiLevel: "basic" });
   d = r?.data ?? {};
   assert.equal(d.status, "service_answer");
   assert.equal(d.support_kind, "career");
-  assert.match(String(d.answer).trim(), /\?\s*$/);
-  assert.ok(!String(d.answer).includes("JavaScript를 켜고"));
   const cSearch = (d.answer_links ?? []).find((l) => String(l.href).startsWith("search.html"));
-  assert.ok(cSearch && /JavaScript 필요/.test(cSearch.label));
-  // 「JavaScript 필요」 표시 설명은 전용 FAQ가 맡는다.
+  assert.ok(cSearch && !/JavaScript/.test(String(cSearch.label)), JSON.stringify(d.answer_links));
+  // JavaScript FAQ는 남아 있되, 「JavaScript 필요」 표시 설명이 아니라 JavaScript를 켜야 보이는 화면 안내다.
   r = await askEdge("「JavaScript 필요」 표시는 무슨 뜻인가요?", { level: 0, aiLevel: "basic" });
   d = r?.data ?? {};
   assert.equal(d.status, "service_answer");
   assert.equal(d.intent, "service_faq");
-  assert.equal(d.title, "「JavaScript 필요」 표시는 무슨 뜻인가요?");
+  assert.equal(d.title, "JavaScript를 켜야 보이는 화면은 어디인가요?");
   assert.ok(String(d.answer).includes("JavaScript를 켜고 이용해 주세요"));
+  assert.ok(!String(d.answer).includes("「JavaScript 필요」 표시"));
+  // 실사용 1387 지시 문장도 JavaScript FAQ로 답하고, 표시 설명은 하지 않는다.
+  r = await askEdge("불편사항 관리자 칩에 JavaScript 필요가 계쏙 뜨고 있어 삭제해야해", { level: 1, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.ok(!String(d.answer).includes("「JavaScript 필요」 표시"));
+});
+
+test("v238: 개별 학교 응답 수 비공개(실사용 1393·1394) — 백분위 FAQ가 「함께 나온 응답 수를 꼭 확인」이라고 안내하지 않는다", async () => {
+  // 실사용 1393 — 「백분위는 어떻게 해석해요?」
+  let r = await askEdge("백분위는 어떻게 해석해요?", { level: 1, aiLevel: "basic" });
+  let d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.intent, "service_faq");
+  assert.ok(!String(d.answer).includes("함께 나온 응답 수"));
+  assert.ok(!String(d.answer).includes("응답 수를 꼭 확인"));
+  assert.ok(String(d.answer).includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않으니"));
+  // 실사용 1394 — 응답 수 비공개 지적
+  r = await askEdge("응답이 적은 학교는 함께 나온 응답 수를 꼭 확인해 주세요", { level: 1, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.intent, "service_faq");
+  assert.ok(!String(d.answer).includes("함께 나온 응답 수"));
+  // 소표본 FAQ — 개별 학교 응답 수는 공개하지 않는다고 분명히 말한다.
+  r = await askEdge("응답이 1~2명뿐인데 믿을 수 있나요?", { level: 0, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.ok(String(d.answer).includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
 });

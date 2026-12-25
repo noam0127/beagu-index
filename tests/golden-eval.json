@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": "85회차",
- "updated_at": "2026-12-26T07:20:00+09:00",
+ "updated_at": "2026-12-26T08:00:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -7437,22 +7437,25 @@
   {
    "id": "R88_M275_JS_NOTICE",
    "group": "round88",
-   "source": "88회차 · 275 보완 1 + 실사용 1375·1377 — 링크 칩의 「JavaScript 필요」 표시 설명은 FAQ가 맡는다(답마다 긴 문장 반복 제거)",
+   "source": "88회차 · 275 보완 1 + 실사용 1375·1377 → v238(실사용 1387) — 링크 칩 라벨의 「(JavaScript 필요)」 표시 삭제, javascript-required FAQ는 JavaScript를 켜야 보이는 화면 안내로 유지",
    "question": "「JavaScript 필요」 표시는 무슨 뜻인가요?",
    "expect": {
     "status": "service_answer",
     "intent": "service_faq",
-    "title": "「JavaScript 필요」 표시는 무슨 뜻인가요?",
+    "title": "JavaScript를 켜야 보이는 화면은 어디인가요?",
     "must_include": [
      "JavaScript를 켜고 이용해 주세요",
      "정적 문서는 스크립트 없이도 읽을 수 있어요",
-     "학교 검색·학교 상세·학교 비교·참여 통계·회원증 화면"
+     "학교 검색·학교 상세·학교 비교·참여 통계·회원증"
     ],
     "links_include": [
      "faq.html",
      "guide.html"
     ],
-    "daily_used": 0
+    "daily_used": 0,
+    "must_not_include": [
+     "「JavaScript 필요」 표시"
+    ]
    }
   },
   {
@@ -7507,17 +7510,20 @@
   {
    "id": "R88_M275_JS_COMPLAINT",
    "group": "round88",
-   "source": "88회차 · 실사용 1377 — 「…이 말이 계속 대답에 나와」라는 항의가 JavaScript FAQ로 간다(수정 전: 백분위 FAQ 오답)",
+   "source": "88회차 · 실사용 1377 → v238: 「JavaScript 필요」 표시 설명이 아니라 JavaScript를 켜야 보이는 화면 안내로 답한다",
    "question": "JavaScript 필요」 표시가 붙은 칩(학교 검색·학교 상세·비교·참여 통계·회원증 등)은 JavaScript를 켜고 이용해 주세요. 안내·자주 묻는 질문·배구지수 읽는 법 같은 문서는 스크립트 없이도 읽을 수 있어요. <- 이 말이 계속 대답에 나와",
    "level": 1,
    "expect": {
     "status": "service_answer",
     "intent": "service_faq",
-    "title": "「JavaScript 필요」 표시는 무슨 뜻인가요?",
+    "title": "JavaScript를 켜야 보이는 화면은 어디인가요?",
     "must_include": [
      "JavaScript를 켜고 이용해 주세요"
     ],
-    "daily_used": 0
+    "daily_used": 0,
+    "must_not_include": [
+     "「JavaScript 필요」 표시"
+    ]
    }
   },
   {
@@ -7678,6 +7684,127 @@
     ],
     "follow_ups_min": 3,
     "follow_ups_first_label": "유학휴직 신청 서류·절차"
+   }
+  },
+  {
+   "id": "V238_JS_CHIP_REMOVED",
+   "group": "round88c",
+   "source": "v238 · 실사용 1387 — 「불편사항 관리자 칩에 JavaScript 필요가 계쏙 뜨고 있어 삭제해야해」 → JavaScript FAQ, 칩 라벨 표시 설명은 하지 않는다",
+   "question": "불편사항 관리자 칩에 JavaScript 필요가 계쏙 뜨고 있어 삭제해야해",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "JavaScript를 켜야 보이는 화면은 어디인가요?",
+    "must_include": [
+     "JavaScript를 켜고 이용해 주세요"
+    ],
+    "must_not_include": [
+     "「JavaScript 필요」 표시"
+    ],
+    "links_include": [
+     "faq.html",
+     "guide.html"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "V238_PERCENTILE_COUNT_HIDDEN",
+   "group": "round88c",
+   "source": "v238 · 실사용 1393 — 「백분위는 어떻게 해석해요?」에서 「응답이 적은 학교는 함께 나온 응답 수를 꼭 확인해 주세요」 삭제, 개별 학교 응답 수 비공개 반영",
+   "question": "백분위는 어떻게 해석해요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "백분위는 무엇을 뜻하나요?",
+    "must_include": [
+     "개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않으니"
+    ],
+    "must_not_include": [
+     "함께 나온 응답 수",
+     "응답 수를 꼭 확인"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "V238_SMALL_SAMPLE_COUNT_HIDDEN",
+   "group": "round88c",
+   "source": "v238 · 실사용 1394 — 「응답이 적은 학교는 함께 나온 응답 수를 꼭 확인해 주세요」 지적 문장이 소표본 FAQ로 가서 응답 수 비공개를 분명히 안내한다",
+   "question": "응답이 적은 학교는 함께 나온 응답 수를 꼭 확인해 주세요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "응답이 1~2명뿐인데 믿을 수 있나요?",
+    "must_include": [
+     "개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"
+    ],
+    "must_not_include": [
+     "함께 나온 응답 수"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "V238_DOMAIN_GUIDE_SAMPLE_HIDDEN",
+   "group": "round88c",
+   "source": "v238 · 분야별 지수 읽기 FAQ — 「① 응답 수(소표본 한계)」 대신 개별 학교 응답 수 비공개를 안내한다",
+   "question": "2026년 분야별 지수 8종은 어떻게 읽나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "2026년 분야별 지수 8종(0~100)은 어떻게 읽나요?",
+    "must_include": [
+     "개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않으니"
+    ],
+    "must_not_include": [
+     "응답 수(소표본 한계)"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "V238_RATIO_READING_COUNT_HIDDEN",
+   "group": "round88c",
+   "source": "v238 · 비율 읽기 FAQ — 분모 예시에서 「응답자 수 등」을 「지역 집계의 유효 응답 등」으로 바꾸고 개별 학교 응답 수 비공개를 밝힌다",
+   "question": "응답 20건 중 8건이 무슨 뜻이야?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "응답 수와 비율은 어떻게 읽나요?",
+    "must_include": [
+     "지역 집계의 유효 응답",
+     "개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요",
+     "40%"
+    ],
+    "must_not_include": [
+     "응답자 수 등"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "V238_BEFORE_TRANSFER_SCOPE",
+   "group": "round88c",
+   "source": "v238 · 전보 전 확인 FAQ — 「배구지수 문항과 응답 수(3분)」을 「배구지수 문항과 공개 범위(3분)」으로 고친다",
+   "question": "전보 전에 학교에서 무엇을 확인하면 좋을까요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "전보 전에 학교에서 무엇을 확인하면 좋을까요?",
+    "must_include": [
+     "배구지수 문항과 공개 범위(3분)"
+    ],
+    "must_not_include": [
+     "문항과 응답 수(3분)"
+    ],
+    "daily_used": 0
    }
   }
  ]

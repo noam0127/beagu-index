@@ -1397,7 +1397,7 @@ test("67회차 추가: 공유 노트 75 — 친목회 FAQ에 거절 비용·공�
   assert.match(ans, /회비 부담·방과후 시간 침범·불참 시 업무와 관계에서의 불이익/);
   assert.match(ans, /공식 친목회인지 비공식 모임인지도 나눠 봐요/);
   assert.match(ans, /「운동 대신 점심만」 같은 대안 참여는 선생님이 원할 때만 제안하고, 거절 자체를 존중하는 문장을 먼저 둬요/);
-  assert.match(ans, /문항 정의·기준연도·응답 학교 수와 건수를 함께 보고/);
+  assert.match(ans, /문항 정의·기준연도·공개 범위를 함께 보고/);
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   assert.match(src, /CAREER_POLITICAL_RIGHTS_RE/);
   assert.match(src, /\[교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준\]/);
@@ -2069,7 +2069,7 @@ test("86회차 소스 계약: 공유 노트 248·250(혼자 버티는 교사·�
   assert.ok(src.includes("[\"병가에 병원명 요구 대응\""));
   assert.ok(src.includes("[\"총대 없는 학교의 의사결정\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 237;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 238;"));
   // 난임휴직 질문에 육아휴직 수당 MustSay가 붙지 않는다.
   assert.ok(src.includes("CAREER_PARENTAL_LEAVE_RE.test(q) && !CAREER_INFERTILITY_LEAVE_RE.test(q) && /수당|월급|급여|돈|얼마|지급/.test(q)"));
 });
@@ -2130,7 +2130,7 @@ test("87회차 소스 계약: 공유 노트 261·262(자책과 책임 구분·�
   assert.ok(src.includes("가사휴직은 임용권자가 명할 수 있는 재량 구조이고 승인을 보장하지 마라"));
   assert.ok(src.includes("[\"가사휴직 신청 서류·절차\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 237;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 238;"));
 });
 
 test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교 분모) + 288(고용휴직) + 289(업무전담팀) + 275 보완 1(JavaScript 필요 링크 칩) + 🧠 배치 90·91 + edge_version", () => {
@@ -2168,12 +2168,11 @@ test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교
   assert.ok(src.includes("실제 공문 처리, 민원 대응, 교내 행사, 업무분장을 함께 살펴야 선생님에게 맞는 학교인지 판단할 수 있어요"));
   assert.ok(src.includes("「제도가 있다」는 비율이지 「실제로 업무가 줄었다·원활히 가동된다」는 효과 수치가 아니므로"));
   assert.ok(src.includes("[\"업무전담팀이 맡는 업무 범위\""));
-  // 275 보완 1 — 링크 칩의 JavaScript 필요 기능 구분.
-  assert.ok(src.includes("const JS_REQUIRED_LINK_PAGE_RE = "));
-  assert.ok(src.includes("const JS_LINK_LABEL_SUFFIX = \" (JavaScript 필요)\""));
-  assert.ok(src.includes("function withLinkScriptNotice("));
-  assert.ok(src.includes("const finalResponse = await withLinkScriptNotice(dubeolsikResponse);"));
-  // 88회차 실사용 피드백(1375·1377): 긴 안내 문장을 답마다 반복하지 않고, 설명은 FAQ가 맡는다.
+  // 275 보완 1 → v238(실사용 1387): 링크 칩 라벨의 「 (JavaScript 필요)」 표시는 삭제했다.
+  assert.ok(!src.includes("JS_REQUIRED_LINK_PAGE_RE"));
+  assert.ok(!src.includes("JS_LINK_LABEL_SUFFIX"));
+  assert.ok(!src.includes("withLinkScriptNotice"));
+  // 88회차 실사용 피드백(1375·1377): 긴 안내 문장을 답마다 반복하지 않는다.
   assert.ok(!src.includes("JS_LINK_NOTICE"));
   assert.ok(SERVICE_FAQ.some((item) => item.id === "javascript-required"));
   assert.ok(SERVICE_FAQ.find((item) => item.id === "javascript-required").answer.includes("JavaScript를 켜고 이용해 주세요"));
@@ -2185,7 +2184,7 @@ test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교
   assert.ok(src.includes("[\"동료장학 참관 감시 대응\""));
   assert.ok(src.includes("[\"조퇴는 연가인가요 허가사항인가요?\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 237;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 238;"));
 });
 
 test("88회차b 소스 계약: 회차 중 도착한 공유 노트 290(자율연수휴직·041 보완) + 294(유학휴직) + edge_version", () => {
@@ -2212,5 +2211,43 @@ test("88회차b 소스 계약: 회차 중 도착한 공유 노트 290(자율연�
   assert.ok(src.includes("종류 수만으로 「일이 많은 학교·적은 학교」 순위를 매기지 말고"));
   assert.ok(src.includes("팀에 권한(결재·거절할 수 있는지)이 있는지를 살피는 상담으로 이어라"));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 237;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 238;"));
+});
+
+test("v238 소스 계약: 링크 칩 「(JavaScript 필요)」 표시 삭제(실사용 1387) + 개별 학교 응답 수 비공개(실사용 1393·1394) + edge_version", async () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  const core = await import("../js/school-qa-core.mjs");
+  // 1387 — 칩 라벨 JavaScript 표시 기계는 삭제했다.
+  assert.ok(!src.includes("JS_LINK_LABEL_SUFFIX"));
+  assert.ok(!src.includes("withLinkScriptNotice"));
+  assert.ok(!src.includes("JS_REQUIRED_LINK_PAGE_RE"));
+  assert.ok(!src.includes("JS_LINK_NOTICE"));
+  // FAQ javascript-required는 남기되 「JavaScript 필요」 표시 설명에서 JavaScript를 켜야 보이는 화면 안내로 바꿨다.
+  const jsFaq = core.SERVICE_FAQ.find((item) => item.id === "javascript-required");
+  assert.equal(jsFaq.title, "JavaScript를 켜야 보이는 화면은 어디인가요?");
+  assert.ok(jsFaq.answer.includes("JavaScript를 켜고 이용해 주세요"));
+  assert.ok(!jsFaq.answer.includes("「JavaScript 필요」 표시"));
+  // 1393·1394 — 개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않는다.
+  const percentile = core.SERVICE_FAQ.find((i) => i.id === "percentile").answer;
+  assert.ok(!percentile.includes("함께 나온 응답 수"));
+  assert.ok(percentile.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않으니"));
+  const small = core.SERVICE_FAQ.find((i) => i.id === "small-sample").answer;
+  assert.ok(small.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
+  const domain = core.SERVICE_FAQ.find((i) => i.id === "domain-index-guide").answer;
+  assert.ok(domain.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않으니"));
+  assert.ok(!domain.includes("① 응답 수(소표본 한계)"));
+  const ratio = core.SERVICE_FAQ.find((i) => i.id === "ratio-reading").answer;
+  assert.ok(ratio.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
+  const same = core.SERVICE_FAQ.find((i) => i.id === "same-number-different-meaning").answer;
+  assert.ok(same.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
+  const club = core.SERVICE_FAQ.find((i) => i.id === "social-club-choice").answer;
+  assert.ok(club.includes("문항 정의·기준연도·공개 범위를 함께 보고"));
+  const bt = core.SERVICE_FAQ.find((i) => i.id === "before-transfer").answer;
+  assert.ok(bt.includes("배구지수 문항과 공개 범위(3분)"));
+  assert.ok(JSON.stringify(core.BOLLY_FRAMEWORK).includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않는다"));
+  assert.ok(core.INTERPRETATION_NOTICES.index_not_provided.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
+  assert.ok(!core.INTERPRETATION_NOTICES.index_not_provided.includes("응답 수(n)"));
+  assert.ok(src.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않으므로 없는 응답 수(n)를 지어내지 말고"));
+  assert.ok(src.includes("소표본 주의해서 읽는 법"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 238;"));
 });
