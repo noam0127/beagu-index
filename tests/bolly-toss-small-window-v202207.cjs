@@ -22,8 +22,8 @@ const pages = ['school-qa.html', 'index.html'];
 
 for (const file of pages) {
   const html = read(file);
-  check(file + ' loads shared toss css', html.includes('styles/beagu-bolly-toss-v1.css?v=20261225-v20207'));
-  check(file + ' loads toss engine before inline app', html.indexOf('js/beagu-bolly-toss-v1.js?v=20261225-v20207') > 0 && html.indexOf('js/beagu-bolly-toss-v1.js?v=20261225-v20207') < html.indexOf('<script>\n"use strict";'));
+  check(file + ' loads shared toss css', html.includes('styles/beagu-bolly-toss-v1.css?v=20261225-v202215'));
+  check(file + ' loads toss engine before inline app', html.indexOf('js/beagu-bolly-toss-v1.js?v=20261225-v202215') > 0 && html.indexOf('js/beagu-bolly-toss-v1.js?v=20261225-v202215') < html.indexOf('<script>\n"use strict";'));
   check(file + ' no old fullscreen toss css', !/\.toss-arena\s*\{\s*position:\s*absolute;\s*inset:\s*0/.test(html) && !html.includes('tossHandSvg'));
   check(file + ' wrapper mounts engine into pending window', html.includes('engine.mount(container, { stageLine })'));
   check(file + ' pending message is the game container', html.includes('createTossGame(line, pending)'));
@@ -60,12 +60,12 @@ check('arena height is a small window', /height:\s*clamp\(38\dpx,\s*52vh,\s*440p
 check('shared css keeps retry button style', css.includes('.toss-retry'));
 
 // 위젯: 대기 말풍선 안 compact 게임
-check('widget loads engine lazily', widget.includes('beagu-bolly-toss-v1.js?v=20261225-v20207') && widget.includes('beagu-bolly-toss-v1.css?v=20261225-v20207'));
+check('widget loads engine lazily', widget.includes('beagu-bolly-toss-v1.js?v=20261225-v202215') && widget.includes('beagu-bolly-toss-v1.css?v=20261225-v202215'));
 check('widget pending ask shows toss game', widget.includes("pending: true, toss: true") && widget.includes("variant: 'compact'") && widget.includes('finishWidgetToss'));
 check('widget render syncs toss slot', widget.includes('syncWidgetToss()') && widget.includes('data-bw-toss='));
 check('widget stops game on close', widget.includes('stopWidgetTossRecord(rec)'));
 check('widget css makes room for compact toss window', widgetCss.includes('.beagu-bw-msg.bot.has-toss') && widgetCss.includes('.beagu-bw-toss-slot'));
-check('widget script version bumped across pages', read('home.html').includes('beagu-bolly-widget-v1.js?v=20261225-v20211') && read('member-card.html').includes('beagu-bolly-widget-v1.js?v=20261225-v20211'));
+check('widget script version bumped across pages', read('home.html').includes('beagu-bolly-widget-v1.js?v=20261225-v202215') && read('member-card.html').includes('beagu-bolly-widget-v1.js?v=20261225-v202215'));
 
 // school-qa 인라인 스크립트는 innerHTML 금지 계약 유지 (기존 테스트와 같은 기준)
 for (const file of pages) {

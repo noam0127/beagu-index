@@ -47,7 +47,8 @@ for (const file of pages) {
   check(file + ' submitQuestion passes question to renderer', js.includes('renderAssistantPayload(data, true, question);'));
   check(file + ' feedback appended after followups', js.indexOf('appendFollowUps(messagesEl.children[messagesEl.children.length - 1], data, live, feedbackMeta);') > 0 &&
     js.indexOf('appendAnswerFeedback(messagesEl.children[messagesEl.children.length - 1], feedbackMeta);') > js.indexOf('appendFollowUps(messagesEl.children[messagesEl.children.length - 1], data, live, feedbackMeta);'));
-  check(file + ' member cards stay above feedback', (js.match(/appendBeforeFeedback\(el, (card|done)\);/g) || []).length === 4 && js.includes('function appendBeforeFeedback(el, node)'));
+  // v2.02.15: 재발급 결과 카드 경로가 즉시 발급·대기 확인 둘로 나뉘어 appendBeforeFeedback(el, done) 호출이 하나 늘었다(4 → 5).
+  check(file + ' member cards stay above feedback', (js.match(/appendBeforeFeedback\(el, (card|done)\);/g) || []).length === 5 && js.includes('function appendBeforeFeedback(el, node)'));
   check(file + ' no html sinks in inline app', !/innerHTML|outerHTML|insertAdjacentHTML/.test(js));
   check(file + ' css has feedback buttons', html.includes('.msg.bot .msg-feedback {') && html.includes('.msg.bot .msg-feedback .fb-btn {') && html.includes('.msg.bot .msg-feedback .fb-btn.fb-up.is-chosen') && html.includes('.msg.bot .msg-feedback .fb-btn.fb-down.is-chosen'));
   check(file + ' css mobile tap target', html.includes('@media (max-width: 640px)') && html.includes('.msg.bot .msg-feedback .fb-btn { min-height: 34px;'));
@@ -78,14 +79,14 @@ check('widget tracks chip before sending', widget.indexOf('trackWidgetFollowup(N
 check('widget answerMeta only for answer statuses', widget.includes("const FB_STATUSES = ['answered', 'service_answer', 'clarify', 'tie_hold', 'private'];") && widget.includes('if (FB_STATUSES.includes(data.status) && botMsg.text)'));
 check('widget feedback row rendered after chips', widget.includes('</div>${chips}${feedbackHtml(m, i)}</div></div>'));
 check('widget css feedback styles', widgetCss.includes('.beagu-bw-feedback{') && widgetCss.includes('.beagu-bw-fb-btn{') && widgetCss.includes('.beagu-bw-fb-btn[data-fb-vote="up"].is-chosen') && widgetCss.includes('.beagu-bw-fb-btn:focus-visible'));
-check('widget css cache bumped', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261225-v20211') && widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261225-v20211'"));
-for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html', 'guide.html']) check('widget cache key v20211 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v20211'));
+check('widget css cache bumped', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261225-v202215') && widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261225-v202215'"));
+for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html', 'guide.html']) check('widget cache key v20211 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v202215'));
 {
   let oldKey = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v20210')) oldKey += 1;
   check('no page keeps v20210 widget key', oldKey === 0);
   let newKey = 0;
-  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v20211')) newKey += 1;
+  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v202215')) newKey += 1;
   check('41 pages carry v20211 widget key', newKey === 41);
 }
 

@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.02.14",
-  "name": "축하를 전하는 코트",
-  "summary": "축하를 전하는 코트 · 레벨업 축하 창을 레벨별 「지금부터 할 수 있는 것」 안내로 새로 단장합니다. Lv.1 깊이 보기(파랑)는 우리 지역 설문 결과·개별 학교 문항별 조사값·역대 자료·2026 분야별 지수 8종·볼리 AI 하루 15회 4가지를, Lv.2 함께 넓히기(금색)는 2026 승인 상세자료·학교 MBTI·학교별 참여율과 좋아요·AI 상담·볼리 AI 하루 40회 5가지를 소개하고, 다음 단계 안내와 「바로 쓰러 가기 →」·「내 회원증 확인하기」 버튼, 배구공·회원번호 칩을 더했습니다. 안내 모드와 닫기(X·Esc·배경 클릭)는 그대로이며 축하 CSS·JS 캐시 키를 v202214로 갱신했습니다.",
-  "branch": "dev/v2-02-14-levelup-celebration-20261225",
+  "version": "v2.02.15",
+  "name": "바로 찾아 토스하는 코트",
+  "summary": "바로 찾아 토스하는 코트 · 회원번호 재발급이 서버에서 설문 참여를 바로 대조해 새 Lv.2 회원번호(누적 배구공 200개)를 1초 안에 발급합니다. 확인을 기다리거나 「배구토스게임」「게임하고 싶어」라고 말하면 「종료하기」 버튼이 있는 인라인 배구 토스 게임 창이 떠서, 게임하는 동안에도 2.5초마다 상태를 확인해 발급되는 순간 게임을 끝내고 새 회원번호를 보여 줍니다. 서버: beagu-web-feedback-v1 v3 · beagu_private.survey_reissue_index_v1. 위젯·토스 캐시 키를 v202215로 갱신했습니다.",
+  "branch": "dev/v2-02-15-reissue-toss-20261225",
   "baseline": {
-    "version": "v2.02.13",
-    "sha": "5ee2c118a16ae042157c667d23dcc3ceb854f854"
+    "version": "v2.02.14",
+    "sha": "fc5d91121438a1985e76ea22794c0fe3d50910de"
   },
-  "scope_type": "levelup-celebration",
+  "scope_type": "reissue-toss",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

@@ -71,7 +71,7 @@
     건너뛰면 같은 신분으로는 이 브라우저 세션에서 다시 띄우지 않는다.
 -->
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
-<link rel="stylesheet" href="styles/beagu-bolly-toss-v1.css?v=20261225-v20207">
+<link rel="stylesheet" href="styles/beagu-bolly-toss-v1.css?v=20261225-v202215">
 <style>
   :root {
     color-scheme: light;
@@ -447,6 +447,12 @@
   .msg.bot .member-lost-result p { margin: 0 0 6px; font-size: 13px; color: #0f5132; }
   .msg.bot .member-lost-result .member-lost-next { font-size: 12.5px; color: #166534; }
   .msg.bot .member-lost-result button.member-lost-check { margin-top: 4px; padding: 8px 12px; border: 1px solid #6bbf8a; border-radius: 999px; background: #fff; color: #166534; font: inherit; font-weight: 800; font-size: 12.5px; cursor: pointer; }
+  /* v2.02.15 회원번호 재발급 대기 — 카드 안 토스 게임 · 새 회원번호 강조 · 직접 요청 게임 말풍선 */
+  .msg.bot .member-lost-toss { margin-top: 10px; }
+  .msg.bot .member-lost-newcode { margin: 4px 0 6px; font-size: 13px; font-weight: 800; color: #0f5132; }
+  .msg.bot .member-lost-newcode b { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 18px; letter-spacing: .06em; background: #fff; border: 1px solid #6bbf8a; border-radius: 8px; padding: 1px 8px; }
+  .msg.bot .toss-manual-slot { margin-top: 8px; }
+  .msg.bot .toss-manual-done { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
   /* v2.02.10 내 접수 상태 말풍선 */
   .msg.bot .feedback-status-list { display: grid; gap: 8px; margin-top: 10px; }
   .msg.bot .feedback-status-card { padding: 10px 12px; border: 1px solid #d6e4f8; border-radius: 12px; background: #f8fbff; text-align: left; }
@@ -1339,7 +1345,7 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
 <!-- 기존 사이트 로그인(Supabase Auth) 세션과 공개 키 설정. admin-updates.html과 같은 로더. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/beagu-bolly-toss-v1.js?v=20261225-v20207"></script>
+<script src="js/beagu-bolly-toss-v1.js?v=20261225-v202215"></script>
 <script>
 "use strict";
 
@@ -2726,6 +2732,162 @@ async function feedbackApi(payload) {
   const data = await res.json().catch(() => null);
   return { ok: res.ok, status: res.status, data: data || {} };
 }
+/* ------------------------------------------------------------------ *
+ * v2.02.15 회원번호 재발급 — 서버 자동 대조 즉시 발급 · 기다리며 배구 토스 게임
+ * - 접수 응답이 status:'issued' & result_code 이면(서버가 설문 참여를 바로 대조) 게임을 접고 새 회원번호를 보여 준다.
+ * - status:'pending' 이면 카드 안 토스 게임(「종료하기」 버튼)을 두고 2.5초 간격으로 상태를 확인한다.
+ *   issued로 바뀌면 진행 중인 게임을 자연스럽게 끝내고(exit) 새 회원번호 결과 카드를 바로 띄운다.
+ * - 직접 요청(「배구토스게임」「게임하고 싶어」 등)은 Edge를 부르지 않고(질문 한도 차감 없음)
+ *   「종료하기」 버튼이 있는 인라인 토스 게임 창을 띄운다.
+ * ------------------------------------------------------------------ */
+const MEMBER_LOST_POLL_MS = 2500;
+const MEMBER_LOST_POLL_MAX_MS = 5 * 60 * 1000;
+function feedbackAutoNote(note) {
+  if (!note) return "";
+  return note === "auto_matched" ? "설문 참여 자동 확인" : String(note);
+}
+function tossGameIntentQuestion(text) {
+  const t = String(text || "").replace(/\s+/g, " ").trim();
+  if (!t || t.length > 40) return false;
+  if (/(초등학교|중학교|고등학교|전보|승진|급여|월급|설문)/.test(t)) return false;
+  if (/배구\s*토스/.test(t) || /토스\s*(게임|미니|연습|놀이)/.test(t)) return true;
+  if (/(게임|토스).{0,6}(하고\s*싶|하고싶|할래|할\s?래|하자|해\s?줘|해줘|켜\s?줘|켜줘|시작|있어|있나|돼|될까)/.test(t)) return true;
+  if (/(하고\s*싶|하고싶|할래|하자|해줘|켜줘|놀고\s*싶).{0,6}(게임|토스)/.test(t)) return true;
+  if (/(대기\s*중|기다리(면|는|면서|는\s*동안|는\s*중)).{0,8}(게임|토스)/.test(t)) return true;
+  if (/^(게임|토스)$/.test(t)) return true;
+  return false;
+}
+function openManualTossInChat() {
+  const el = addMessage("bot", "좋아요! 볼리와 배구 토스 게임하면서 기다려요. 🏐 10초를 넘기면 배구공 +1개, 끝내고 싶을 때는 「종료하기」를 누르면 돼요.");
+  el.classList.add("has-toss", "manual-toss");
+  const slot = document.createElement("div");
+  slot.className = "toss-manual-slot";
+  slot.setAttribute("data-manual-toss", "1");
+  el.appendChild(slot);
+  const engine = window.BeaguBollyToss;
+  let ctrl = null;
+  if (engine && typeof engine.mount === "function") {
+    try {
+      ctrl = engine.mount(slot, {
+        manual: true,
+        onEnd: () => {
+          el.classList.remove("has-toss");
+          try { slot.remove(); } catch (_) {}
+          const done = document.createElement("p");
+          done.className = "toss-manual-done";
+          done.textContent = "토스 게임을 마쳤어요. 또 하고 싶으면 「토스게임」이라고 말해 주세요.";
+          el.appendChild(done);
+        },
+      });
+    } catch (_) { ctrl = null; }
+  }
+  try { el.scrollIntoView({ block: "nearest" }); } catch (_) {}
+  return ctrl;
+}
+function startLostToss(card, onEnd) {
+  const slot = document.createElement("div");
+  slot.className = "member-lost-toss";
+  slot.setAttribute("data-lost-toss", "1");
+  card.appendChild(slot);
+  const engine = window.BeaguBollyToss;
+  let ctrl = null;
+  if (engine && typeof engine.mount === "function") {
+    try {
+      ctrl = engine.mount(slot, {
+        manual: true,
+        variant: "compact",
+        stageLabel: "설문 참여를 확인하고 있어요 — 끝내려면 「종료하기」",
+        onEnd: () => {
+          try { slot.remove(); } catch (_) {}
+          if (typeof onEnd === "function") { try { onEnd(); } catch (_) {} }
+        },
+      });
+    } catch (_) { ctrl = null; }
+  }
+  try { slot.scrollIntoView({ block: "nearest" }); } catch (_) {}
+  return {
+    slot: slot,
+    isActive: () => { try { return !!ctrl && ctrl.getState && !ctrl.getState().stopped && !ctrl.getState().exiting; } catch (_) { return false; } },
+    exit: async () => { try { if (ctrl) await ctrl.exit(); } catch (_) {} try { if (ctrl) ctrl.stop(); } catch (_) {} try { slot.remove(); } catch (_) {} },
+    stop: () => { try { if (ctrl) ctrl.stop(); } catch (_) {} try { slot.remove(); } catch (_) {} },
+  };
+}
+function pollMemberLostStatus(deviceId, feedbackId, onIssued, isDone, onTimeout) {
+  let stopped = false;
+  let timer = 0;
+  const startedAt = Date.now();
+  const stop = () => { stopped = true; if (timer) { clearInterval(timer); timer = 0; } };
+  timer = setInterval(async () => {
+    if (stopped) return;
+    if (typeof isDone === "function" && isDone()) { stop(); return; }
+    if (Date.now() - startedAt > MEMBER_LOST_POLL_MAX_MS) {
+      stop();
+      if (typeof onTimeout === "function") { try { onTimeout(); } catch (_) {} }
+      return;
+    }
+    try {
+      const res = await feedbackApi({ action: "status", device_id: deviceId });
+      if (!res.ok || !Array.isArray(res.data.items)) return;
+      const it = res.data.items.find((x) => x && x.id === feedbackId);
+      if (it && it.status === "issued" && it.result_code) { stop(); if (typeof onIssued === "function") await onIssued(it); }
+    } catch (_) {}
+  }, MEMBER_LOST_POLL_MS);
+  return { stop: stop };
+}
+function showMemberLostPendingResult(el, card, data, duplicate) {
+  if (card) card.remove();
+  const done = document.createElement("div");
+  done.className = "member-lost-result";
+  const line1 = document.createElement("p");
+  line1.textContent = duplicate
+    ? "이미 접수한 내용이에요 (#" + data.id + "번). 같은 내용은 한 번만 접수돼요."
+    : "접수됐어요 ✅ 회원번호 재발급 접수 #" + data.id + "번을 받았어요. 학교와 시기를 확인한 뒤 새 회원번호를 발급해 드려요.";
+  const line2 = document.createElement("p");
+  line2.className = "member-lost-next";
+  line2.textContent = "확인되는 대로 이 대화의 「내 접수 상태」에서 새 회원번호와 상태를 보여 드려요.";
+  const checkBtn = document.createElement("button");
+  checkBtn.type = "button";
+  checkBtn.className = "member-lost-check";
+  checkBtn.textContent = "📋 내 접수 상태 확인";
+  checkBtn.addEventListener("click", () => { void showFeedbackStatusInChat(); });
+  done.appendChild(line1);
+  done.appendChild(line2);
+  done.appendChild(checkBtn);
+  appendBeforeFeedback(el, done);
+  try { done.scrollIntoView({ block: "nearest" }); } catch (_) {}
+  return done;
+}
+function showMemberLostIssuedResult(el, card, data, opts) {
+  if (card) card.remove();
+  const done = document.createElement("div");
+  done.className = "member-lost-result";
+  const line1 = document.createElement("p");
+  line1.textContent = opts && opts.duplicate
+    ? "이미 발급된 회원번호가 있어요 ✅ (접수 #" + data.id + "번)"
+    : "설문 참여가 확인돼서 새 회원번호를 바로 발급했어요 ✅ (접수 #" + data.id + "번)";
+  const codeLine = document.createElement("p");
+  codeLine.className = "member-lost-newcode";
+  codeLine.appendChild(document.createTextNode("새 회원번호 "));
+  const b = document.createElement("b");
+  b.textContent = data.result_code;
+  codeLine.appendChild(b);
+  codeLine.appendChild(document.createTextNode(" · 누적 배구공 200개 · Lv.2"));
+  const line2 = document.createElement("p");
+  line2.className = "member-lost-next";
+  line2.textContent = "이 번호로 회원증에서 로그인하면 배구공 200개와 Lv.2 혜택을 바로 받을 수 있어요. 꼭 적어 두거나 기억해 주세요. 회원번호와 설문 학교·응답은 서로 연결되지 않아요.";
+  const checkBtn = document.createElement("button");
+  checkBtn.type = "button";
+  checkBtn.className = "member-lost-check";
+  checkBtn.textContent = "📋 내 접수 상태 확인";
+  checkBtn.addEventListener("click", () => { void showFeedbackStatusInChat(); });
+  done.appendChild(line1);
+  done.appendChild(codeLine);
+  done.appendChild(line2);
+  done.appendChild(checkBtn);
+  appendBeforeFeedback(el, done);
+  try { done.scrollIntoView({ block: "nearest" }); } catch (_) {}
+  return done;
+}
 function appendMemberLostCard(el) {
   if (!el || typeof el.appendChild !== "function" || el.querySelector(".member-lost-card")) return;
   const card = document.createElement("div");
@@ -2784,32 +2946,38 @@ function appendMemberLostCard(el) {
     submitBtn.disabled = true;
     status.classList.remove("is-error");
     status.textContent = "접수하고 있어요…";
+    // v2.02.15: 접수·확인을 기다리는 동안 이 카드 안에서 배구 토스 게임을 하며 기다릴 수 있게 한다.
+    const toss = startLostToss(card, () => {
+      if (status.dataset.state === "pending") status.textContent = "확인 중이에요. 확인되는 대로 여기에 새 회원번호를 보여 드려요.";
+    });
     try {
       const page = (location.pathname || "") + (location.search || "");
       const res = await feedbackApi({ action: "submit", device_id: feedbackDeviceId(), kind: "member_lost", page: page.slice(0, 200), school_text: school, date_text: date });
       busy = false;
       submitBtn.disabled = false;
       if (res.ok && res.data && res.data.ok !== false) {
-        card.remove();
-        const done = document.createElement("div");
-        done.className = "member-lost-result";
-        const line1 = document.createElement("p");
-        line1.textContent = res.data.duplicate
-          ? "이미 접수한 내용이에요 (#" + res.data.id + "번). 같은 내용은 한 번만 접수돼요."
-          : "접수됐어요 ✅ 회원번호 재발급 접수 #" + res.data.id + "번을 받았어요. 학교와 시기를 확인한 뒤 새 회원번호를 발급해 드려요.";
-        const line2 = document.createElement("p");
-        line2.className = "member-lost-next";
-        line2.textContent = "확인되는 대로 이 대화의 「내 접수 상태」에서 새 회원번호와 상태를 보여 드려요.";
-        const checkBtn = document.createElement("button");
-        checkBtn.type = "button";
-        checkBtn.className = "member-lost-check";
-        checkBtn.textContent = "📋 내 접수 상태 확인";
-        checkBtn.addEventListener("click", () => { void showFeedbackStatusInChat(); });
-        done.appendChild(line1);
-        done.appendChild(line2);
-        done.appendChild(checkBtn);
-        appendBeforeFeedback(el, done);
-        try { done.scrollIntoView({ block: "nearest" }); } catch (_) {}
+        const data = res.data;
+        // ① 서버 자동 대조 성공(또는 이미 발급된 회원번호) → 게임을 접고 새 회원번호를 바로 보여 준다.
+        if (data.status === "issued" && data.result_code) {
+          await toss.exit();
+          showMemberLostIssuedResult(el, card, data, { duplicate: !!data.duplicate || !!data.already_issued });
+          return;
+        }
+        // ② 같은 학교·시기로 이미 접수된 건 → 기존 안내.
+        if (data.duplicate) {
+          await toss.exit();
+          showMemberLostPendingResult(el, card, data, true);
+          return;
+        }
+        // ③ 대조 실패·확인 대기 → 카드 안 토스 게임을 두고 2.5초 간격으로 상태를 확인한다.
+        status.dataset.state = "pending";
+        status.textContent = "설문 참여를 확인하고 있어요… 확인되는 대로 새 회원번호를 여기에 바로 보여 드려요. 토스 게임하면서 기다려도 돼요.";
+        pollMemberLostStatus(feedbackDeviceId(), data.id, async (it) => {
+          await toss.exit();
+          showMemberLostIssuedResult(el, card, it, {});
+        }, () => card.isConnected === false, () => {
+          if (status.dataset.state === "pending") status.textContent = "확인 중이에요. 확인되는 대로 「📋 내 접수 상태」에서 새 회원번호를 보여 드려요.";
+        });
       } else {
         const err = String((res.data && res.data.error) || "");
         status.classList.add("is-error");
@@ -2820,6 +2988,7 @@ function appendMemberLostCard(el) {
     } catch (_) {
       busy = false;
       submitBtn.disabled = false;
+      toss.stop();
       status.classList.add("is-error");
       status.textContent = "연결을 확인하고 다시 시도해 주세요.";
     }
@@ -2869,7 +3038,7 @@ function feedbackStatusCard(it) {
     const b = document.createElement("b");
     b.textContent = it.result_code;
     result.appendChild(b);
-    if (it.admin_note) result.appendChild(document.createTextNode(" — " + it.admin_note));
+    if (it.admin_note) result.appendChild(document.createTextNode(" — " + feedbackAutoNote(it.admin_note)));
     card.appendChild(result);
   } else if (it.admin_note) {
     const note = document.createElement("div");
@@ -3590,6 +3759,17 @@ async function submitQuestion(rawText) {
   sending = true;
   setComposerEnabled(false);
   addMessage("user", question);
+  // v2.02.15: 「배구토스게임」「게임하고 싶어」 등 게임 실행 의도면 볼리 Edge(ask)를 부르지 않고(오늘 질문 한도 차감 없음)
+  // 「종료하기」 버튼이 있는 인라인 배구 토스 게임 창을 바로 띄운다.
+  if (tossGameIntentQuestion(question)) {
+    openManualTossInChat();
+    sending = false;
+    if (limitView.classList.contains("hidden")) setComposerEnabled(true);
+    questionEl.value = "";
+    autoResizeQuestion();
+    questionEl.focus();
+    return;
+  }
   const pending = addMessage("bot", "볼리가 생각하는 중이에요…");
   setBollyFace("#face-think", true);
   pending.classList.add("pending");

@@ -1,7 +1,10 @@
-/* v2.02.07 · 볼리 토스 미니게임 — 답을 기다리는 작은 창(대기 말풍선) 안에서 도는 토스 게임
+/* v2.02.15 · 볼리 토스 미니게임 — 답을 기다리는 작은 창(대기 말풍선) 안에서 도는 토스 게임
  *
  * - 석담님 지시(2026-12-25): "기다리는 순간에도 배구 토스 게임하도록 해줘. 데스크탑은 클릭으로만, 모바일은 터치로만."
  *   "배구 토스 게임은 역시 작은 창 안이 게임창이 돼." "배구공 크기 거의 5배로, 손 모양도 자연스럽고 귀여운 토스 손동작으로."
+ * - v2.02.15: 수동 실행 모드(opts.manual=true) — 「배구토스게임」「게임하고 싶어」·회원번호 재발급 대기에서
+ *   바로 띄우는 인라인 게임 창. 제목줄 오른쪽에 「종료하기」 버튼이 생기고, 누르면 공들이 밖으로 날아가며 닫힌다.
+ *   (수동 모드도 클릭/터치 분리·얼굴 있는 장갑·큰 공·10초 성공 배구공 적립은 그대로)
  * - 이 엔진은 화면만 그린다. 전체 화면·좌측 메뉴를 덮지 않고, 넘겨받은 작은 창(container) 안에만 게임판을 붙인다.
  * - 배구공: 기존 34px 이모지 → 지름 80~88px SVG 배구공(지름 2.3~2.6배 = 면적 약 5.6~6.7배). 창 너비에 맞춰 CSS 변수 --toss-ball로 정한다.
  * - 손: 둥글고 앙증맞은 양손(장갑) 캐릭터가 공 아래에서 받아 올린다. 토스할 때 살짝 굽혔다 펴지는 모션(.is-bumping).
@@ -16,7 +19,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || typeof document === "undefined") return;
-  if (window.BeaguBollyToss && window.BeaguBollyToss.version === "v2.02.07") return;
+  if (window.BeaguBollyToss && window.BeaguBollyToss.version === "v2.02.15") return;
 
   const NS = "http://www.w3.org/2000/svg";
   const TOSS_GRAVITY = 980;
@@ -135,6 +138,7 @@
     if (!container || typeof document.createElementNS !== "function") return null;
     const reduced = prefersReducedMotion();
     const touchMode = isTouchDevice();
+    const manual = opts.manual === true;
 
     /* --- 작은 창 --- */
     const arena = document.createElement("div");
@@ -155,7 +159,19 @@
     const titleSub = document.createElement("span");
     titleSub.className = "toss-title-sub";
     titleSub.textContent = touchMode ? "터치로 토스" : "클릭으로 토스";
-    titlebar.append(dots, title, titleSub);
+    // v2.02.15: 수동 실행 모드에서는 「종료하기」 버튼을 제목줄에 둔다.
+    let endBtn = null;
+    if (manual) {
+      endBtn = document.createElement("button");
+      endBtn.type = "button";
+      endBtn.className = "toss-end";
+      endBtn.dataset.tossEnd = "1";
+      endBtn.setAttribute("aria-label", "토스 게임 종료하기");
+      endBtn.textContent = "종료하기";
+      titlebar.append(dots, title, titleSub, endBtn);
+    } else {
+      titlebar.append(dots, title, titleSub);
+    }
 
     const top = document.createElement("div");
     top.className = "toss-top";
@@ -164,7 +180,7 @@
     const who = document.createElement("span");
     who.className = "toss-bubble-who";
     who.textContent = "볼리";
-    bubble.append(who, document.createTextNode(" 기다리는 동안 토스 연습하자!"));
+    bubble.append(who, document.createTextNode(manual ? " 토스 연습하자! 10초 넘기면 배구공 +1" : " 기다리는 동안 토스 연습하자!"));
     top.append(bubble);
 
     let stageLine = opts.stageLine || null;
@@ -174,12 +190,17 @@
       stageLine.className = "pending-line";
       labelEl = document.createElement("span");
       labelEl.className = "pending-stage";
-      labelEl.textContent = opts.stageLabel || DEFAULT_STAGE_LABEL;
-      const dots2 = document.createElement("span");
-      dots2.className = "pending-dots";
-      dots2.setAttribute("aria-hidden", "true");
-      dots2.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
-      stageLine.append(labelEl, dots2);
+      labelEl.textContent = opts.stageLabel || (manual ? "끝내려면 오른쪽 위 「종료하기」를 눌러요" : DEFAULT_STAGE_LABEL);
+      if (manual) {
+        // 수동 실행 모드는 답을 기다리는 중이 아니므로 점(…) 표시를 두지 않는다.
+        stageLine.append(labelEl);
+      } else {
+        const dots2 = document.createElement("span");
+        dots2.className = "pending-dots";
+        dots2.setAttribute("aria-hidden", "true");
+        dots2.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+        stageLine.append(labelEl, dots2);
+      }
     } else {
       labelEl = typeof stageLine.querySelector === "function" ? stageLine.querySelector(".pending-stage") : null;
     }
@@ -242,6 +263,7 @@
     let awardCount = 0;
     let bumpTimer = 0;
     let resizeObserver = null;
+    let endRequested = false;
 
     function readBallSize() {
       let px = 0;
@@ -449,7 +471,7 @@
       try {
         if (!status.dataset.awarded && !awardInFlight) {
           status.classList.add("is-plain");
-          status.textContent = "답이 도착했어요! 토스는 여기까지.";
+          status.textContent = manual ? "토스 게임을 마쳤어요!" : "답이 도착했어요! 토스는 여기까지.";
         }
       } catch (_) {}
       const waitAward = awardInFlight
@@ -479,6 +501,19 @@
       clearTimeout(bumpTimer);
       if (arena.parentNode) arena.parentNode.removeChild(arena);
     }
+    function endManual() {
+      if (endRequested || stopped) return;
+      endRequested = true;
+      if (endBtn) endBtn.disabled = true;
+      exit().then(() => {
+        stop();
+        if (typeof opts.onEnd === "function") { try { opts.onEnd(); } catch (_) {} }
+      });
+    }
+    if (endBtn) endBtn.addEventListener("click", (event) => {
+      if (event && typeof event.preventDefault === "function") event.preventDefault();
+      endManual();
+    });
     function setLabel(text) {
       if (labelEl && typeof text === "string") labelEl.textContent = text;
     }
@@ -486,7 +521,7 @@
       const now = typeof performance !== "undefined" ? performance.now() : Date.now();
       return {
         mode: touchMode ? "touch" : "click",
-        reduced, stopped, exiting,
+        reduced, stopped, exiting, manual, ended: endRequested,
         stageW, stageH, floorY, ballSize: Math.round(ballSize), impulse: Math.round(impulse),
         balls: balls.map((b) => ({ x: Number(b.x.toFixed(3)), y: Math.round(b.y), vy: Math.round(b.vy) })),
         surviveMs: surviveFrom ? Math.max(0, Math.round(now - surviveFrom)) : 0,
@@ -496,10 +531,10 @@
       };
     }
 
-    const controller = { node: arena, exit, stop, setLabel, getState };
+    const controller = { node: arena, exit, stop, setLabel, getState, endManual };
     arena.beaguToss = controller;
     return controller;
   }
 
-  window.BeaguBollyToss = { version: "v2.02.07", mount };
+  window.BeaguBollyToss = { version: "v2.02.15", mount };
 })();
