@@ -8024,6 +8024,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 356,
+      "version": "v2.02.09",
+      "name": "한 줄에 담는 코트",
+      "scope": "한 줄에 담는 코트 · v2.02.08에서 카드 글자 크기를 화면 비율에 맞춰 키우며 1280px 카드의 역대 평균 값(예: 60.2%)이 % 앞에서 두 줄로 갈라지던 것을 한 줄로 고정했습니다(white-space:nowrap). 둘러보기 개편(YouTube풍 검색창, 주제 설명 호버·탭 말풍선, 하단 작은 글씨 삭제, 승진가산점 카드 혼합, 카드 글자 크기 비율 동기화)과 지표 값 min(clamp(vw),cqw) 보정은 v2.02.08과 같습니다.",
+      "scope_type": "home-feed-mean-value-nowrap",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-09-home-feed-nowrap-20261225",
+      "baseline_sha": "bb8baf04f869c25fecf8a45fa0331a4561a03ef1",
+      "dependencies": [
+        "v2.02.08"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
