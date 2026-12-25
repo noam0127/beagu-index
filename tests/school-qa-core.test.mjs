@@ -2007,6 +2007,8 @@ test("85회차 소스 계약: 공유 노트 240(모성보호시간·임신검진
   assert.ok(src.includes("[\"시술휴가 신청 순서와 증빙\""));
   // 미숙아 100일 NICU 증빙 결정 보충.
   assert.ok(src.includes("미숙아 100일은 출산 후 1일 이내 신생아중환자실(NICU) 입원 등 증명자료를 첨부해 신청하는 구조라서"));
+  assert.ok(src.includes("「연 6일·최초 4일만 유급」은 민간 근로자(남녀고용평등법 제18조의3) 기준이고"));
+  assert.ok(src.includes("제도가 있어도(있는 것) 수업·보결 조정 기준이 실제로 마련돼 눈치 없이 쓸 수 있는지(작동하는 것)"));
   // 241 — 연도별 지역 평균 변화와 같은 학교 변화 구분 규칙 계산기 + 데이터 해석 원칙 ㉑.
   assert.ok(src.includes("function parseYearMeanChangeCalc("));
   assert.ok(src.includes("function buildYearMeanChangeMessage("));
