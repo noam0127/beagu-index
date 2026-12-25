@@ -8001,6 +8001,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 355,
+      "version": "v2.02.08",
+      "name": "눈에 띄는 코트",
+      "scope": "눈에 띄는 코트 · 둘러보기(home.html) 검색창을 유튜브처럼 흰 바탕·둥근 테두리·파란 돋보기 검색 버튼으로 크게 바꿔 한눈에 들어오게 했습니다. 데스크탑 주제 피드에는 승진가산점 지정 학교 카드가 3장마다 한 장씩 섞여 들어오고(지정 유형 표시), 주제 설명과 링크는 평소 숨겨 두고 마우스를 올리거나 ⓘ 안내를 누르면 말풍선으로 보입니다. 행 아래 작은 상태·끝 문구는 없앴고, 편집 카드(질문·메뉴·게임·가이드·응답)의 설명도 호버·탭 때만 펼쳐집니다. 카드 글자 크기는 화면 너비에 비례해 모바일 390px부터 1440·1920px+ 큰 모니터까지 함께 커집니다.",
+      "scope_type": "home-discovery-search-feed-polish",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-08-home-feed-polish-20261225",
+      "baseline_sha": "92dafc23573230ccad239910637ac683e5a0155b",
+      "dependencies": [
+        "v2.02.07"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -25,6 +25,22 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.08 둘러보기 검색창·주제 피드 개편: 이번 배포가 올린 캐시 키와
+ // 검토된 추가(새 스타일시트·스크립트 한 줄)만 되돌린다.
+ if(h.includes('20261225-v20208')){
+  for(const [asset,prior] of [
+   ['js/beagu-home-topic-rows-v1.js','20261224-v20202'],
+   ['js/personal-discovery-ui-v1.js','20261219-topic-shelves-r1'],
+   ['styles/beagu-home-navigation-v1.css','20261216-together-r2']]){
+   const key=asset+'?v=20261225-v20208"';
+   assert.equal(h.split(key).length,2,'single v20208 home reference '+asset);
+   h=h.replace(key,asset+'?v='+prior+'"');
+  }
+  const v20208Css='<link rel="stylesheet" href="styles/beagu-home-feed-v20208.css?v=20261225-v20208">\n';
+  assert.equal(h.split(v20208Css).length,2,'single v20208 home stylesheet');h=h.replace(v20208Css,'');
+  const v20208Js='<script defer src="js/beagu-home-desc-toggle-v1.js?v=20261225-v20208"></script>\n';
+  assert.equal(h.split(v20208Js).length,2,'single v20208 home script');h=h.replace(v20208Js,'');
+ }
  // v2.02.02 볼리 질문 카드 인라인·주제 행: 이번 배포가 올린 캐시 키만 되돌린다.
  if(h.includes('20261224-v20202')){
   for(const [asset,prior] of [
