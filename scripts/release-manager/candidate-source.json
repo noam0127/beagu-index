@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.02.10",
-  "name": "대화에서 찾는 코트",
-  "summary": "대화에서 찾는 코트 · 기본대화(index.html·school-qa.html) 볼리 안에서 회원번호 재발급 접수(설문 학교·대략 시기 입력 카드)와 내 접수 상태 확인을 바로 처리합니다. 참여코드를 알면 대화 안에서 회원번호를 즉시 확인하고, 「설문 후 참여코드를 잊어버렸어」를 물으면 위젯 안내 대신 대화창에 입력 카드가 열립니다. 볼리 Edge(v195)의 회원번호 분실 FAQ도 대화창 기준 문구로 바꿨고, 상시 위젯의 자동 분류 순서를 보정하며 위젯 스크립트 캐시 키를 v20210으로 갱신했습니다.",
-  "branch": "dev/v2-02-10-chat-reissue-20261225",
+  "version": "v2.02.11",
+  "name": "반응을 듣는 코트",
+  "summary": "반응을 듣는 코트 · 볼리 답변 아래에 「👍 도움 됐어요 / 👎 아쉬워요」 투표 버튼과 후속 질문 칩 클릭 기록을 붙여 실전 만족도를 측정합니다. 기본대화(index.html·school-qa.html)와 상시 위젯에서 답변마다 한 번 투표할 수 있고, 후속 질문 칩을 누르면 클릭 이벤트를 익명으로 남깁니다. 운영자 기기·자동화 브라우저는 is_test로 분리하며, 서버는 beagu-web-feedback-v1 v2(qa_feedback)·public.qa_answer_feedback_v1을 씁니다. 위젯 스크립트 캐시 키를 v20211로 갱신했습니다.",
+  "branch": "dev/v2-02-11-bolly-feedback-20261225",
   "baseline": {
-    "version": "v2.02.09",
-    "sha": "7906cf4e054894cd532cc8f6914b577bcff8f063"
+    "version": "v2.02.10",
+    "sha": "207f1241afd95e1d1f7f7c9c740e858bcb3399ce"
   },
-  "scope_type": "chat-member-reissue",
+  "scope_type": "bolly-feedback-metrics",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

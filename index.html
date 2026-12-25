@@ -408,6 +408,17 @@
     background: transparent; cursor: pointer; font-family: inherit;
   }
   .msg.bot button.follow-up-chip:hover { background: rgba(37, 99, 235, .12); }
+  /* v2.02.11 답변 실전 반응 — 👍 도움 됐어요 / 👎 아쉬워요 (답변 말풍선 맨 끝의 작은 투표) */
+  .msg.bot .msg-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; clear: both; white-space: normal; }
+  .msg.bot .msg-feedback .fb-btn { display: inline-flex; align-items: center; min-height: 30px; padding: 4px 11px; border: 1px solid rgba(15, 23, 42, .14); border-radius: 999px; background: #fff; color: #475569; font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.3; cursor: pointer; }
+  .msg.bot .msg-feedback .fb-btn:hover { border-color: rgba(37, 99, 235, .4); background: rgba(37, 99, 235, .07); color: var(--blue); }
+  .msg.bot .msg-feedback .fb-btn:disabled { cursor: default; opacity: .72; }
+  .msg.bot .msg-feedback .fb-btn.fb-up.is-chosen { border-color: rgba(5, 150, 105, .5); background: rgba(5, 150, 105, .12); color: #047857; opacity: 1; }
+  .msg.bot .msg-feedback .fb-btn.fb-down.is-chosen { border-color: rgba(185, 28, 28, .45); background: rgba(220, 38, 38, .09); color: #b91c1c; opacity: 1; }
+  .msg.bot .msg-feedback .fb-status { font-size: 12px; color: var(--muted); }
+  @media (max-width: 640px) {
+    .msg.bot .msg-feedback .fb-btn { min-height: 34px; padding: 6px 12px; }
+  }
   /* v2.02.05·v2.02.10 참여코드 확인 / 회원번호 재발급 접수 — 대화 안 입력 카드 */
   .msg.bot .member-code-card { margin-top: 12px; padding: 12px; border: 1px solid #d6e4f8; border-radius: 12px; background: #f8fbff; text-align: left; }
   .msg.bot .member-code-card p { margin: 0 0 8px; font-size: 13px; color: #31496a; }
@@ -2479,7 +2490,7 @@ function markIdentityNoticeShown(kind) {
  * follow_up_notice(신분 한계 안내)를 세션 1회만 보여 준다.
  * label·question은 textContent로만 넣는다. live=false(지난 대화 재생)면
  * 저장된 그대로 보여 주고 표시 기록을 건드리지 않는다. */
-function appendFollowUps(el, data, live = false) {
+function appendFollowUps(el, data, live = false, meta = null) {
   if (!el || !data || typeof data !== "object") return;
   const items = Array.isArray(data.follow_ups)
     ? data.follow_ups.filter((f) => f && typeof f.label === "string" && f.label.trim()
@@ -2493,7 +2504,10 @@ function appendFollowUps(el, data, live = false) {
       btn.type = "button";
       btn.className = "follow-up-chip";
       btn.textContent = item.label.trim().slice(0, 40);
-      btn.addEventListener("click", () => submitQuestion(item.question.trim().slice(0, 120)));
+      btn.addEventListener("click", () => {
+        if (meta) trackFollowupClick(meta, item.question.trim());
+        submitQuestion(item.question.trim().slice(0, 120));
+      });
       wrap.appendChild(btn);
     }
     el.appendChild(wrap);
@@ -2633,7 +2647,7 @@ function appendMemberCodeCard(el) {
       num.appendChild(document.createTextNode(" — 꼭 적어 두거나 기억해 주세요."));
       done.appendChild(line);
       done.appendChild(num);
-      el.appendChild(done);
+      appendBeforeFeedback(el, done);
       done.scrollIntoView({ block: "end" });
       // 세션 토큰이 새로 저장돼 대화 세션이 새로 열릴 때(restartSession → init)에도 이 결과를 첫 볼리 말풍선으로 다시 보여 준다.
       window.__memberCodeResultPending = "확인됐어요! 회원번호는 " + result.personalCode + " 입니다. 이 번호로 로그인·회원증 확인이 가능하니 꼭 적어 두세요.";
@@ -2644,7 +2658,7 @@ function appendMemberCodeCard(el) {
   };
   btn.addEventListener("click", submit);
   input.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); void submit(); } });
-  el.appendChild(card);
+  appendBeforeFeedback(el, card);
   try { card.scrollIntoView({ block: "nearest" }); } catch (_) {}
   try { input.focus({ preventScroll: true }); } catch (_) {}
 }
@@ -2796,7 +2810,7 @@ function appendMemberLostCard(el) {
         done.appendChild(line1);
         done.appendChild(line2);
         done.appendChild(checkBtn);
-        el.appendChild(done);
+        appendBeforeFeedback(el, done);
         try { done.scrollIntoView({ block: "nearest" }); } catch (_) {}
       } else {
         const err = String((res.data && res.data.error) || "");
@@ -2824,7 +2838,7 @@ function appendMemberLostCard(el) {
   card.appendChild(note);
   card.appendChild(row);
   card.appendChild(status);
-  el.appendChild(card);
+  appendBeforeFeedback(el, card);
   try { card.scrollIntoView({ block: "nearest" }); } catch (_) {}
 }
 function feedbackStatusCard(it) {
@@ -2892,7 +2906,128 @@ async function showFeedbackStatusInChat() {
   try { el.scrollIntoView({ block: "nearest" }); } catch (_) {}
 }
 
-function renderAssistantPayload(data, live = false) {
+/* ------------------------------------------------------------------ *
+ * v2.02.11 볼리 답변 실전 반응 지표 — 👍 도움 됐어요 / 👎 아쉬워요 · 후속 질문 칩 클릭
+ * - 답변 말풍선(응답) 아래에만 작은 투표 버튼을 붙인다(잠금·안내·오류 카드 제외).
+ * - 한 번 누르면 잠기고 같은 답변에 다시 보내지 않는다(감사 표시). 전송 실패 때만 다시 누를 수 있다.
+ * - 후속 질문 칩을 누르면 기존 전송에 더해 followup_click 이벤트를 비동기(fire-and-forget)로 보낸다.
+ * - 저장: beagu-web-feedback-v1 {action:'qa_feedback'} → public.qa_answer_feedback_v1
+ *   (익명 기기 ID beagu-widget-device-v1 공유, 운영자 기기·자동화 브라우저는 is_test=true).
+ * - 어떤 실패도 질문·답변 흐름을 막지 않는다.
+ * ------------------------------------------------------------------ */
+const QA_FEEDBACK_STATUSES = ["answered", "service_answer", "clarify", "tie_hold", "private"];
+function qaFeedbackSource() {
+  try { return /school-qa\.html$/i.test(location.pathname || "") ? "school_qa" : "index"; }
+  catch (_) { return "index"; }
+}
+function qaFeedbackIsTest() {
+  try {
+    if (typeof navigator !== "undefined" && navigator.webdriver === true) return true;
+    if (localStorage.getItem("beagu-owner-device-v1") === "1") return true;
+  } catch (_) {}
+  return false;
+}
+function qaFeedbackPreview(text) {
+  return String(text || "").replace(/\s+/g, " ").trim().slice(0, 120);
+}
+function sendQaFeedback(payload) {
+  try {
+    const body = Object.assign({
+      action: "qa_feedback",
+      device_id: feedbackDeviceId(),
+      source_kind: qaFeedbackSource(),
+      is_test: qaFeedbackIsTest(),
+    }, payload || {});
+    return fetch(WEB_FEEDBACK_API, {
+      method: "POST",
+      cache: "no-store",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, status: res.status, data: data || {} })))
+      .catch(() => ({ ok: false, status: 0, data: {} }));
+  } catch (_) {
+    return Promise.resolve({ ok: false, status: 0, data: {} });
+  }
+}
+function trackFollowupClick(meta, followupText) {
+  const text = String(followupText || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  if (!text || !meta) return null;
+  return sendQaFeedback({
+    event_type: "followup_click",
+    vote: null,
+    question_text: meta.question || "",
+    answer_preview: meta.answerPreview || "",
+    followup_text: text,
+    outcome: meta.outcome || null,
+    matched_by: meta.matchedBy || null,
+    intent: meta.intent || null,
+  });
+}
+function appendAnswerFeedback(el, meta) {
+  if (!el || typeof el.appendChild !== "function" || !meta) return;
+  if (typeof el.querySelector === "function" && el.querySelector(".msg-feedback")) return;
+  const wrap = document.createElement("div");
+  wrap.className = "msg-feedback";
+  const up = document.createElement("button");
+  up.type = "button";
+  up.className = "fb-btn fb-up";
+  up.textContent = "👍 도움 됐어요";
+  up.setAttribute("aria-pressed", "false");
+  const down = document.createElement("button");
+  down.type = "button";
+  down.className = "fb-btn fb-down";
+  down.textContent = "👎 아쉬워요";
+  down.setAttribute("aria-pressed", "false");
+  const status = document.createElement("span");
+  status.className = "fb-status";
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  let locked = false;
+  const cast = async (vote, btn) => {
+    if (locked) return;
+    locked = true;
+    up.disabled = true;
+    down.disabled = true;
+    btn.classList.add("is-chosen");
+    btn.setAttribute("aria-pressed", "true");
+    status.textContent = "";
+    const res = await sendQaFeedback({
+      event_type: "vote",
+      vote,
+      question_text: meta.question || "",
+      answer_preview: meta.answerPreview || "",
+      outcome: meta.outcome || null,
+      matched_by: meta.matchedBy || null,
+      intent: meta.intent || null,
+    });
+    if (res && res.ok && res.data && res.data.ok !== false) {
+      status.textContent = "소중한 의견 고마워요!";
+      return;
+    }
+    // 전송에 실패했을 때만 다시 누를 수 있게 되돌린다.
+    locked = false;
+    up.disabled = false;
+    down.disabled = false;
+    btn.classList.remove("is-chosen");
+    btn.setAttribute("aria-pressed", "false");
+    status.textContent = "잠시 후 다시 시도해 주세요.";
+  };
+  up.addEventListener("click", () => cast("up", up));
+  down.addEventListener("click", () => cast("down", down));
+  wrap.appendChild(up);
+  wrap.appendChild(down);
+  wrap.appendChild(status);
+  el.appendChild(wrap);
+}
+/* 회원번호 카드·결과는 투표 버튼보다 위에 오게 한다(말풍선 맨 끝은 투표 버튼). */
+function appendBeforeFeedback(el, node) {
+  const fb = typeof el.querySelector === "function" ? el.querySelector(".msg-feedback") : null;
+  if (fb && typeof el.insertBefore === "function") { el.insertBefore(node, fb); return node; }
+  el.appendChild(node);
+  return node;
+}
+function renderAssistantPayload(data, live = false, askedQuestion = "") {
   if (!data || typeof data !== "object") return;
   const beforeCount = messagesEl.children.length;
   if (data.status === "level_locked" && !data.result) {
@@ -2938,6 +3073,23 @@ function renderAssistantPayload(data, live = false) {
   } else {
     addMessage("bot", "지금은 답변할 수 없습니다. 잠시 후 다시 시도해 주세요.");
   }
+  // v2.02.11 실전 반응 지표 — 이번에 새로 그린 볼리 답변에만 투표 버튼·후속 질문 추적 문맥을 준다.
+  // 답변으로 보는 상태: answered·service_answer(FAQ)·clarify·tie_hold·private. 잠금·안내·오류 카드는 제외.
+  // 링크·후속 질문 칩을 붙이기 전의 답변 본문을 미리보기로 남긴다.
+  let feedbackMeta = null;
+  if (live && messagesEl.children.length > beforeCount &&
+      QA_FEEDBACK_STATUSES.includes(data.status)) {
+    const lastBotEl = messagesEl.children[messagesEl.children.length - 1];
+    if (lastBotEl && String(lastBotEl.className || "").split(/\s+/).includes("bot")) {
+      feedbackMeta = {
+        question: String(askedQuestion || "").replace(/\s+/g, " ").trim().slice(0, 300),
+        answerPreview: qaFeedbackPreview(lastBotEl.textContent),
+        outcome: data.status,
+        matchedBy: (typeof data.matched_by === "string" && data.matched_by) || null,
+        intent: typeof data.intent === "string" ? data.intent : null,
+      };
+    }
+  }
   // answered 응답에만 answer_links 칩을 붙인다(서버 계약: 그 밖의 상태에는 없음).
   if (data.status === "answered" && messagesEl.children.length > beforeCount) {
     appendAnswerLinks(messagesEl.children[messagesEl.children.length - 1], data);
@@ -2945,7 +3097,11 @@ function renderAssistantPayload(data, live = false) {
   }
   // 후속질문 칩(보고서·비교·변화) 또는 신분 한계 안내를 답변 아래에 붙인다.
   if (messagesEl.children.length > beforeCount) {
-    appendFollowUps(messagesEl.children[messagesEl.children.length - 1], data, live);
+    appendFollowUps(messagesEl.children[messagesEl.children.length - 1], data, live, feedbackMeta);
+  }
+  // 투표 버튼은 링크·후속 질문 칩 아래, 말풍선 맨 끝에 둔다.
+  if (feedbackMeta) {
+    appendAnswerFeedback(messagesEl.children[messagesEl.children.length - 1], feedbackMeta);
   }
   // 잠금 응답은 message 자체가 신분 안내다 — 표시한 것으로 기록해
   // 다음 질문부터 서버가 짧은 잠금 문구만 답하게 한다.
@@ -3533,7 +3689,7 @@ async function submitQuestion(rawText) {
 
     if (!session.ambiguous) rememberPlanContext(data);
     renderRemaining(data);
-    renderAssistantPayload(data, true);
+    renderAssistantPayload(data, true, question);
     // v2.02.05 참여코드를 아는데 회원번호를 모르는 질문이면, 대화 안에서 참여코드를 받아 회원번호를 확인해 준다.
     if (memberCodeLookupQuestion(question)) {
       const lastBotEl = messagesEl.children[messagesEl.children.length - 1];
