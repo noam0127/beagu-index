@@ -105,6 +105,7 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 .beagu-mc-guest-steps { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 8px; text-align: left; }
 .beagu-mc-guest-steps li { font-size: 14px; line-height: 1.65; color: #33475f; word-break: keep-all; }
 .beagu-mc-guest-steps .beagu-mc-btn { margin-top: 6px; min-height: 42px; font-size: 14px; }
+.beagu-mc-guest-issue-note { margin: 8px 0 10px; padding: 7px 10px; border-radius: 12px; background: #eef4ff; border: 1px solid #c9d9f5; font-size: 13px; font-weight: 800; color: #17325c; line-height: 1.45; word-break: keep-all; }
 .beagu-mc-guest-foot { margin: 0; font-size: 12px; color: #52647d; }
 .beagu-mc-guest-foot a { color: #1d4ed8; font-weight: 700; }
 .beagu-mc-howto { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 6px; }

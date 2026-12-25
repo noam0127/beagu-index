@@ -30,16 +30,20 @@ function stripPocketAssets(html){
  const edge="<link rel=\"stylesheet\" href=\"styles/beagu-card-edge-v1.css?v="+edgeKey+"\">";
  if(html.includes('beagu-card-edge-v1.css')){assert.equal(html.split('styles/beagu-card-edge-v1.css?').length,2,'one card edge reference');assert.equal(html.split(edge).length,2,'one exact card edge stylesheet');html=html.replace(edge+'\n','');}
  if(!html.includes('beagu-pocket-court-v2'))return html;
- assert.equal(html.split(SCRIPT).length,2,'one exact reviewed pocket JS asset');
+ // v2.02.04 bumped the pocket loader cache key; earlier auth reversals may still hand us the v20159 key.
+ const pocketScriptRe=/<script defer src="js\/beagu-pocket-court-v2\.js\?v=(?:20261225-v20204|20261224-v20159)"><\/script>/g;
+ const pocketScripts=html.match(pocketScriptRe)||[];
+ assert.equal(pocketScripts.length,1,'one exact reviewed pocket JS asset');
+ const pocketScript=pocketScripts[0];
  assert.equal(html.split(STYLE).length,2,'one exact reviewed pocket CSS asset');
- assert.ok(html.indexOf(SCRIPT)>html.indexOf('js/beagu-communication-court-v11406.js'),'drawer after original navigation');
+ assert.ok(html.indexOf(pocketScript)>html.indexOf('js/beagu-communication-court-v11406.js'),'drawer after original navigation');
  const js=read('js/beagu-pocket-court-v2.js');
  assert.doesNotMatch(js,/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|localStorage|sessionStorage|sendBeacon|innerHTML|outerHTML|postMessage|supabase|eval)\b|document\.cookie|\bimport\s*\(/i,'presentation-only script has no data transport, storage or HTML injection');
  assert.match(js,/window\.self!==window\.top/);
  assert.match(js,/matchMedia\('\(max-width: 768px\)'\)/);
  assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES);
 assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[2]),LABELS);
- return html.replace('\n'+SCRIPT,'').replace(STYLE+'\n','');
+ return html.replace('\n'+pocketScript,'').replace(STYLE+'\n','');
 }
 async function checkPocketMenu(page,width,{resize=false,active}={}){
  const toggle=page.locator('#beagu-pocket-toggle'),drawer=page.locator('#beaguPocketDrawer'),legacy=page.locator('#beagu-nav-toggle'),nav=page.locator('#beagu-primary-nav');
