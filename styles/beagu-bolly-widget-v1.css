@@ -1,84 +1,127 @@
-/* v2.02.05 · 상시 볼리 위젯 (index.html·school-qa.html·관리자 화면 제외 모든 페이지)
- * 우측 하단 안경 쓴 연필 볼리(둥둥) + 「어떤 것이든 물어보세요」 → 접수 패널.
- * z-index 880: 레벨 배지(900)·모달(5000~6000)·dialog(top layer) 아래, 본문·모바일 메뉴 토글(61) 위. */
-.beagu-bw-root{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:880;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:#17325c;-webkit-font-smoothing:antialiased}
+/* v2.02.05 · 상시 볼리 위젯 — 회원증·웹 불편 문의 접수 특화 미니 채팅창
+ * z-index 880: 레벨 배지(900)·모달(5000~6000)·dialog top layer 아래. dialog가 열리면 스크립트가 inert 처리. */
+.beagu-bw-root{position:fixed;inset:0;z-index:880;pointer-events:none;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.5;color:#17325c;text-align:left}
 .beagu-bw-root *{box-sizing:border-box}
 .beagu-bw-root [hidden]{display:none!important}
-.beagu-bw-fab{display:flex;align-items:center;gap:8px;margin:0;padding:5px 14px 5px 5px;border:1px solid #d5e2f5;border-radius:999px;background:linear-gradient(180deg,#ffffff,#f2f7ff);box-shadow:0 10px 28px rgba(18,45,83,.22),0 2px 0 rgba(255,255,255,.9) inset;color:#17325c;font:inherit;font-size:13.5px;font-weight:850;letter-spacing:-.02em;line-height:1.15;cursor:pointer;white-space:nowrap;transition:transform .16s ease,box-shadow .16s ease}
-.beagu-bw-fab:hover{box-shadow:0 12px 32px rgba(18,45,83,.28),0 2px 0 rgba(255,255,255,.9) inset}
-.beagu-bw-fab:active{transform:scale(.97)}
-.beagu-bw-fab:focus-visible{outline:3px solid #18499b;outline-offset:3px}
-.beagu-bw-anim{display:block;width:52px;height:56px;flex:0 0 auto;animation:beaguBwFloat 2.6s ease-in-out infinite}
-.beagu-bw-anim svg{display:block;width:100%;height:100%;overflow:visible}
-.beagu-bw-flag{display:block;width:9px;height:9px;border-radius:50%;background:#e5432f;box-shadow:0 0 0 2px #fff;position:absolute;top:2px;right:2px}
-.beagu-bw-fabwrap{position:relative;display:inline-block}
+.beagu-bw-root button{font-family:inherit}
+
+/* 닫힌 버튼 */
+.beagu-bw-fabwrap{position:absolute;right:14px;bottom:14px;display:flex;align-items:flex-end;gap:8px;pointer-events:none}
+.beagu-bw-fab{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;padding:5px 15px 5px 5px;border-radius:999px;border:1px solid #c9d9f5;background:#fff;box-shadow:0 10px 26px rgba(18,45,83,.24);cursor:pointer;font:inherit;font-size:13px;font-weight:800;color:#17325c;letter-spacing:-.01em}
+.beagu-bw-fab:hover{box-shadow:0 12px 30px rgba(18,45,83,.3)}
+.beagu-bw-fab:focus-visible,.beagu-bw-chip:focus-visible,.beagu-bw-btn:focus-visible,.beagu-bw-send:focus-visible,.beagu-bw-close:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
+.beagu-bw-anim{display:block;width:50px;height:54px;flex:none;animation:beaguBwFloat 2.8s ease-in-out infinite;transform-origin:50% 70%}
+.beagu-bw-anim svg{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(30,50,80,.18))}
+.beagu-bw-fab-text{white-space:nowrap}
 @keyframes beaguBwFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
-.beagu-bw-panel{position:absolute;right:0;bottom:calc(100% + 10px);width:min(360px,calc(100vw - 28px));max-height:min(74vh,620px);display:flex;flex-direction:column;border:1px solid #d5e2f5;border-radius:22px;background:#fff;box-shadow:0 26px 60px rgba(13,30,55,.30);overflow:hidden}
-.beagu-bw-panel[hidden]{display:none}
-.beagu-bw-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px 11px 16px;background:linear-gradient(135deg,#17305a,#2b62b3);color:#fff}
-.beagu-bw-head strong{font-size:15px;font-weight:850;letter-spacing:-.02em}
-.beagu-bw-head small{display:block;margin-top:2px;font-size:11.5px;font-weight:600;opacity:.82;letter-spacing:0}
-.beagu-bw-close{flex:0 0 auto;width:32px;height:32px;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;line-height:1;cursor:pointer}
-.beagu-bw-close:hover{background:rgba(255,255,255,.28)}
-.beagu-bw-close:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.beagu-bw-body{padding:14px 14px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:13.5px;line-height:1.55}
-.beagu-bw-lead{margin:0 0 10px;font-size:14px;font-weight:800;color:#17325c;letter-spacing:-.02em}
-.beagu-bw-sub{margin:0 0 12px;font-size:12.5px;color:#5a6b82;line-height:1.55}
-.beagu-bw-branch{display:grid;gap:8px;margin:0 0 12px}
-.beagu-bw-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0;padding:12px 12px;border:1px solid #c9d9f5;border-radius:14px;background:#eef4ff;color:#18499b;font:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.02em;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer}
-.beagu-bw-btn:hover{background:#dfeaff}
-.beagu-bw-btn:focus-visible{outline:3px solid #18499b;outline-offset:2px}
-.beagu-bw-btn.primary{background:#18499b;border-color:#18499b;color:#fff;box-shadow:0 8px 18px rgba(24,73,155,.22)}
-.beagu-bw-btn.primary:hover{background:#123a7d}
-.beagu-bw-btn.plain{background:#fff;border-color:#d9e3f2;color:#31496a}
-.beagu-bw-btn.plain:hover{background:#f5f8fd}
-.beagu-bw-btn[disabled]{opacity:.6;cursor:default}
-.beagu-bw-btn.small{width:auto;padding:7px 12px;border-radius:999px;font-size:12px;flex:0 0 auto}
-.beagu-bw-row{display:flex;gap:6px;align-items:stretch}
-.beagu-bw-input,.beagu-bw-textarea{width:100%;margin:0;border:1px solid #cfdcee;border-radius:12px;padding:11px 12px;font:inherit;font-size:13.5px;color:#17325c;background:#fbfdff}
-.beagu-bw-input:focus,.beagu-bw-textarea:focus{outline:3px solid rgba(24,73,155,.25);border-color:#18499b}
-.beagu-bw-textarea{min-height:76px;resize:vertical;line-height:1.5}
-.beagu-bw-field{display:block;margin:0 0 10px}
-.beagu-bw-field span{display:block;margin:0 0 4px;font-size:12.5px;font-weight:800;color:#17325c}
-.beagu-bw-field small{display:block;margin-top:4px;font-size:11.5px;color:#6b7d95;line-height:1.45}
-.beagu-bw-note{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#f3f8ff;border:1px solid #d6e4f8;font-size:12px;line-height:1.6;color:#31496a;word-break:keep-all}
-.beagu-bw-warn{margin:8px 0 0;padding:9px 11px;border-radius:12px;background:#fff4ee;border:1px solid #f5d3c2;font-size:12px;line-height:1.55;color:#8a3b1c}
-.beagu-bw-status{margin:10px 0 0;font-size:12.5px;font-weight:700;color:#18499b;min-height:1em}
-.beagu-bw-status.is-error{color:#b42318}
-.beagu-bw-back{display:inline-flex;align-items:center;gap:4px;margin:0 0 8px;padding:4px 0;border:0;background:none;color:#5a6b82;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-.beagu-bw-back:hover{color:#18499b}
-.beagu-bw-card{margin:0 0 8px;padding:11px 12px;border:1px solid #d6e4f8;border-radius:14px;background:#f8fbff}
-.beagu-bw-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
-.beagu-bw-card-kind{font-size:12px;font-weight:850;color:#18499b}
-.beagu-bw-card-date{font-size:11px;color:#7688a0}
-.beagu-bw-card-text{margin:0;font-size:12.5px;color:#31496a;line-height:1.5;word-break:break-word}
-.beagu-bw-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:850;letter-spacing:-.01em}
-.beagu-bw-badge.pending{background:#fff3d6;color:#8a5a00;border:1px solid #f0d48a}
-.beagu-bw-badge.issued{background:#e6f7ec;color:#11643a;border:1px solid #a9dcbd}
-.beagu-bw-badge.fixed{background:#e6f1ff;color:#18499b;border:1px solid #b7cdf2}
-.beagu-bw-badge.wontfix{background:#eef1f5;color:#526278;border:1px solid #d3dbe6}
-.beagu-bw-result{display:block;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#e6f7ec;border:1px solid #a9dcbd;font-size:13px;color:#0f5132}
-.beagu-bw-result b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.04em}
-.beagu-bw-fine{margin:10px 0 0;font-size:11px;color:#7688a0;line-height:1.5}
-.beagu-bw-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.beagu-bw-chip{padding:6px 10px;border:1px solid #cfdcee;border-radius:999px;background:#fff;color:#31496a;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-.beagu-bw-chip:hover{border-color:#18499b;color:#18499b}
-/* 모바일: 우측 하단 자리를 적게 차지하도록 마스코트 원형 버튼만 두고, 문구는 잠깐 떴다 사라지는 말풍선(클릭 통과)으로 보여 준다. */
+.beagu-bw-flag{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#e5484d;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .beagu-bw-bubble{display:none}
+
+/* 창 */
+.beagu-bw-panel{position:absolute;right:14px;bottom:86px;width:min(384px,calc(100vw - 20px));height:min(584px,calc(100dvh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid #cfdcf2;border-radius:20px;box-shadow:0 20px 54px rgba(15,35,65,.3);overflow:hidden;pointer-events:auto}
+.beagu-bw-head{flex:none;display:flex;align-items:center;gap:9px;padding:10px 12px;background:linear-gradient(180deg,#1e53a6,#163f86);color:#fff}
+.beagu-bw-head-avatar{flex:none;width:32px;height:32px;border-radius:50%;background:#fff7e6;display:grid;place-items:center;overflow:hidden}
+.beagu-bw-head-avatar svg{display:block;width:26px;height:26px}
+.beagu-bw-head-copy{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.beagu-bw-head-copy strong{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+.beagu-bw-head-copy small{font-size:11px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.beagu-bw-close{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:700;cursor:pointer;display:grid;place-items:center}
+.beagu-bw-close:hover{background:rgba(255,255,255,.3)}
+
+/* 대화 영역 */
+.beagu-bw-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 10px 12px;background:#f3f8ff;display:flex;flex-direction:column;gap:10px}
+.beagu-bw-row-bot{display:flex;align-items:flex-start;gap:6px;max-width:100%}
+.beagu-bw-avatar{flex:none;width:28px;height:28px;border-radius:50%;background:#fff7e6;border:1px solid #ecd9b6;display:grid;place-items:center;overflow:hidden}
+.beagu-bw-avatar svg{display:block;width:22px;height:22px}
+.beagu-bw-bubble-col{min-width:0;max-width:calc(100% - 34px);display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.beagu-bw-row-user{display:flex;justify-content:flex-end}
+.beagu-bw-msg{padding:9px 12px;border-radius:15px;font-size:13px;line-height:1.6;word-break:break-word;letter-spacing:-.005em}
+.beagu-bw-msg.user{background:#18499b;color:#fff;border-bottom-right-radius:5px;max-width:86%}
+.beagu-bw-msg.user p{margin:0;white-space:pre-wrap}
+.beagu-bw-msg.bot{background:#fff;border:1px solid #d6e4f8;color:#1c3350;border-bottom-left-radius:5px;max-width:100%}
+.beagu-bw-msg.bot.is-pending{color:#5a6b82}
+.beagu-bw-bot-text{white-space:pre-wrap}
+.beagu-bw-table-wrap{overflow-x:auto;margin:6px 0}
+.beagu-bw-table{border-collapse:collapse;font-size:12px;background:#fff}
+.beagu-bw-table th,.beagu-bw-table td{border:1px solid #c9d9f5;padding:4px 7px;text-align:left;white-space:nowrap}
+.beagu-bw-table th{background:#e6efff}
+.beagu-bw-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.beagu-bw-link{font-size:12px;font-weight:700;color:#18499b;text-decoration:underline}
+
+/* 빠른 선택·후속 질문 칩 */
+.beagu-bw-followups{display:flex;flex-wrap:wrap;gap:6px}
+.beagu-bw-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.beagu-bw-chip{display:inline-flex;align-items:center;min-height:34px;padding:6px 11px;border-radius:999px;border:1px solid #bcd0f2;background:#fff;color:#16418a;font-size:12.5px;font-weight:700;line-height:1.3;cursor:pointer;text-align:left;box-shadow:0 1px 3px rgba(20,60,130,.08)}
+.beagu-bw-chip:hover{background:#eaf2ff;border-color:#8fb2ea}
+.beagu-bw-chip:active{transform:scale(.98)}
+
+/* 입력창 */
+.beagu-bw-composer{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #e3ebf8}
+.beagu-bw-input{width:100%;min-width:0;padding:10px 12px;border:1px solid #c9d9f5;border-radius:12px;background:#f8fbff;font:inherit;font-size:13px;color:#17325c;outline:none}
+.beagu-bw-input:focus{border-color:#7ea9ef;border-radius:12px;box-shadow:0 0 0 3px rgba(80,140,230,.18)}
+.beagu-bw-composer .beagu-bw-input{flex:1;border-radius:999px;padding:10px 14px;font-size:13.5px}
+.beagu-bw-send{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:#18499b;color:#fff;font-size:15px;cursor:pointer;display:grid;place-items:center}
+.beagu-bw-send:hover{background:#123c86}
+.beagu-bw-textarea{width:100%;min-height:76px;padding:9px 10px;border:1px solid #c9d9f5;border-radius:10px;background:#f8fbff;font:inherit;font-size:13px;color:#17325c;resize:vertical;outline:none}
+.beagu-bw-textarea:focus{border-color:#7ea9ef;box-shadow:0 0 0 3px rgba(80,140,230,.18)}
+
+/* 대화 안 입력 카드 */
+.beagu-bw-inline-card{margin-top:8px;padding:10px;border-radius:12px;background:#f8fbff;border:1px solid #d6e4f8}
+.beagu-bw-field{display:block;margin:0 0 8px}
+.beagu-bw-field span{display:block;margin:0 0 4px;font-size:12px;font-weight:700;color:#31496a}
+.beagu-bw-row{display:flex;gap:6px;align-items:stretch}
+.beagu-bw-row .beagu-bw-input{flex:1}
+.beagu-bw-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 14px;border-radius:10px;border:1px solid #bcd0f2;background:#fff;color:#16418a;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.beagu-bw-btn.primary{background:#18499b;border-color:#18499b;color:#fff}
+.beagu-bw-btn.primary:hover{background:#123c86}
+.beagu-bw-btn.small{min-height:36px;padding:6px 11px;font-size:12.5px;white-space:nowrap}
+.beagu-bw-btn:disabled{opacity:.6;cursor:default}
+.beagu-bw-btn.full{width:100%}
+.beagu-bw-note{margin:8px 0 8px;padding:8px 9px;border-radius:9px;background:#eef4ff;border:1px solid #d3e0f6;font-size:11.5px;line-height:1.55;color:#35507a}
+.beagu-bw-fine{margin:6px 0 8px;font-size:11px;line-height:1.5;color:#6a7d96}
+.beagu-bw-sub{margin:0 0 8px;font-size:12.5px;line-height:1.55;color:#41587b}
+.beagu-bw-warn{margin:0;font-size:12.5px;color:#b42318;font-weight:700}
+.beagu-bw-status{margin:6px 0 0;font-size:12px;font-weight:700;color:#18499b;min-height:1em}
+.beagu-bw-status.is-error{color:#b42318}
+
+/* 내 접수 상태 카드 */
+.beagu-bw-mine{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.beagu-bw-card{padding:9px 10px;border-radius:10px;background:#f8fbff;border:1px solid #d6e4f8}
+.beagu-bw-card-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#41608c}
+.beagu-bw-card-kind{font-weight:800;color:#18499b}
+.beagu-bw-card-text{margin:3px 0 0;font-size:12.5px;color:#1c3350;word-break:break-word}
+.beagu-bw-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800}
+.beagu-bw-badge.pending{background:#fff4d6;color:#8a5a00}
+.beagu-bw-badge.issued{background:#dcf5e6;color:#0f5132}
+.beagu-bw-badge.fixed{background:#dcf5e6;color:#0f5132}
+.beagu-bw-badge.wontfix{background:#e9eef7;color:#41587b}
+.beagu-bw-result{margin-top:6px;padding:6px 8px;border-radius:8px;background:#e6f7ec;border:1px solid #a9dcbd;font-size:12px;color:#0f5132}
+.beagu-bw-result b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;letter-spacing:.04em}
+
+/* 참여코드 → 회원번호 */
+.beagu-bw-code-card{margin-top:8px;padding:10px;border-radius:12px;background:#f8fbff;border:1px solid #c9d9f5}
+.beagu-bw-code-card p{margin:0 0 6px;font-size:12px;color:#31496a;line-height:1.5}
+.beagu-bw-code-card .beagu-bw-row{gap:6px}
+.beagu-bw-code-card .beagu-bw-input{padding:9px 10px;font-size:13px}
+.beagu-bw-code-status{margin:6px 0 0;font-size:12px;font-weight:700;color:#18499b;min-height:1em}
+.beagu-bw-code-status.is-error{color:#b42318}
+.beagu-bw-code-result{margin-top:8px;padding:8px 10px;border-radius:10px;background:#e6f7ec;border:1px solid #a9dcbd;font-size:12.5px;color:#0f5132}
+.beagu-bw-code-result b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14.5px;letter-spacing:.04em}
+
+/* 모바일: 우측 하단 자리를 적게 차지하는 원형 버튼 + 잠깐 떴다 사라지는 말풍선 */
 @media (max-width:600px){
   .beagu-bw-fab{width:56px;height:56px;padding:0;border-radius:50%;justify-content:center;gap:0}
   .beagu-bw-fab-text{display:none}
   .beagu-bw-anim{width:46px;height:50px}
   .beagu-bw-bubble{display:block;position:absolute;right:0;bottom:calc(100% + 6px);white-space:nowrap;padding:6px 11px;border-radius:999px;background:#fff;border:1px solid #d5e2f5;box-shadow:0 8px 20px rgba(18,45,83,.18);font-size:12px;font-weight:800;color:#17325c;pointer-events:none;animation:beaguBwBubble 6s ease forwards}
   .beagu-bw-fabwrap:has(.beagu-bw-fab[aria-expanded="true"]) .beagu-bw-bubble,.beagu-bw-root.is-used .beagu-bw-bubble{display:none}
-  .beagu-bw-panel{border-radius:18px}
-  .beagu-bw-body{padding:12px 12px 14px}
+  .beagu-bw-panel{right:10px;left:10px;width:auto;bottom:78px;height:min(78dvh,600px);border-radius:18px}
 }
 @keyframes beaguBwBubble{0%{opacity:0;transform:translateY(6px)}10%,80%{opacity:1;transform:none}100%{opacity:0;visibility:hidden}}
-/* 학교 상세 하단 고정 메뉴(report dock)가 떠 있으면 그 위로 올라간다. */
-body.beagu-report-dock-active .beagu-bw-root{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 @media (prefers-reduced-motion:reduce){
   .beagu-bw-anim{animation:none}
-  .beagu-bw-fab{transition:none}
+  .beagu-bw-bubble{animation:none}
 }
-@media print{.beagu-bw-root{display:none!important}}
+/* 학교 상세 하단 고정 메뉴(report dock)가 떠 있으면 그 위로 올라간다. */
+body.beagu-report-dock-active .beagu-bw-fabwrap{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body.beagu-report-dock-active .beagu-bw-panel{bottom:calc(146px + env(safe-area-inset-bottom,0px));height:min(560px,calc(100dvh - 170px))}

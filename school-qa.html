@@ -329,6 +329,7 @@
   .examples button[data-kind="guide"] .chip-kind { color: #0e7490; background: rgba(6, 182, 212, .13); }
   .examples button[data-kind="tip"] .chip-kind { color: #b45309; background: rgba(245, 158, 11, .16); }
   .examples button[data-kind="transfer"] .chip-kind { color: #4338ca; background: rgba(99, 102, 241, .13); }
+  .examples button[data-kind="member"] .chip-kind { color: #0f5132; background: rgba(16, 185, 129, .14); }
   .examples button[data-kind="joke"] { border-color: rgba(217, 119, 6, .35); background: #fffbeb; }
   .examples button[data-kind="joke"] .chip-kind { color: #92400e; background: #fde68a; }
   .chat.has-messages .welcome { display: none; }
@@ -449,6 +450,18 @@
     background: transparent; cursor: pointer; font-family: inherit;
   }
   .msg.bot button.follow-up-chip:hover { background: rgba(37, 99, 235, .12); }
+  /* v2.02.05 참여코드를 아는데 회원번호를 모르는 경우 — 대화 안 참여코드 입력 → 회원번호 확인 */
+  .msg.bot .member-code-card { margin-top: 12px; padding: 12px; border: 1px solid #d6e4f8; border-radius: 12px; background: #f8fbff; text-align: left; }
+  .msg.bot .member-code-card p { margin: 0 0 8px; font-size: 13px; color: #31496a; }
+  .msg.bot .member-code-card .member-code-row { display: flex; gap: 8px; }
+  .msg.bot .member-code-card input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #c9d9f5; border-radius: 10px; background: #fff; font: inherit; font-size: 14px; color: #17325c; }
+  .msg.bot .member-code-card input:focus { outline: none; border-color: #7ea9ef; box-shadow: 0 0 0 3px rgba(80, 140, 230, .18); }
+  .msg.bot .member-code-card button { padding: 10px 14px; border: 0; border-radius: 10px; background: #18499b; color: #fff; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .msg.bot .member-code-card button:disabled { opacity: .6; cursor: default; }
+  .msg.bot .member-code-card .member-code-status { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: #18499b; min-height: 1em; }
+  .msg.bot .member-code-card .member-code-status.is-error { color: #b42318; }
+  .msg.bot .member-code-result { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #e6f7ec; border: 1px solid #a9dcbd; font-size: 13px; color: #0f5132; }
+  .msg.bot .member-code-result b { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; letter-spacing: .04em; }
   .msg .follow-up-notice {
     display: block; margin-top: 8px;
     font-size: 12.5px; color: var(--muted); line-height: 1.5;
@@ -1196,6 +1209,8 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
             <button type="button" data-kind="tip" data-question="배구지수 높으면 좋은 학교인가요?"><span class="chip-kind">안내</span>배구지수 높으면 좋은 학교인가요?</button>
             <button type="button" data-kind="tip" data-question="백분위는 어떻게 해석해요?"><span class="chip-kind">안내</span>백분위는 어떻게 해석해요?</button>
             <button type="button" data-kind="guide" data-question="배구지수 어떻게 사용해요?"><span class="chip-kind">이용법</span>배구지수 어떻게 사용해요?</button>
+            <button type="button" data-kind="member" data-question="설문 후 참여코드를 잊어버렸어"><span class="chip-kind">회원증</span>설문 후 참여코드를 잊어버렸어</button>
+            <button type="button" data-kind="member" data-question="설문 후 참여코드를 아는데 회원번호를 모르겠어"><span class="chip-kind">회원증</span>설문 후 참여코드를 아는데 회원번호를 모르겠어</button>
             <button type="button" data-kind="region" data-question="2025년 서울 조퇴 구두보고 비율 알려줘"><span class="chip-kind">지역</span>2025 서울 조퇴보고 비율</button>
             <button type="button" data-kind="region" data-question="2025년 강원 방학 중 근무 비율 알려줘"><span class="chip-kind">지역</span>2025 강원 방학근무 비율</button>
             <button type="button" data-kind="region" data-question="2025년 전남 업무분장 비율 알려줘"><span class="chip-kind">지역</span>2025 전남 업무분장 비율</button>
@@ -2503,6 +2518,144 @@ function appendFollowUps(el, data, live = false) {
   }
 }
 
+/* ------------------------------------------------------------------ *
+ * v2.02.05 참여코드를 아는데 회원번호를 모르는 경우 — 대화 안 참여코드 입력 → 회원번호 확인
+ * beagu-level-api login(공용 적립코드·예전 개인참여코드) → verify → member_number 로
+ * 회원번호를 확인하고 브라우저 세션(beagu-level-session-v1 / beagu-member-login-session-v2)에 저장한다.
+ * ------------------------------------------------------------------ */
+const MEMBER_LOOKUP_API = "https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api";
+function memberCodeLookupQuestion(text) {
+  const t = String(text || "").replace(/\s+/g, " ");
+  if (!/참여\s*코드|적립\s*코드/.test(t)) return false;
+  if (/잊|분실/.test(t) && !/아는데|알고/.test(t)) return false;
+  return /아는데|알고|회원\s*번호|모르|확인|찾/.test(t);
+}
+function memberLookupSurveyToken() {
+  try {
+    let v = localStorage.getItem("beagu_self_survey_token_v1") || "";
+    if (/^[a-f0-9]{64}$/.test(v)) return v;
+    const arr = new Uint8Array(32);
+    crypto.getRandomValues(arr);
+    v = Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem("beagu_self_survey_token_v1", v);
+    return v;
+  } catch (_) { return ""; }
+}
+async function lookupMemberByChatCode(codeRaw) {
+  const code = String(codeRaw || "").trim();
+  if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) return { ok: false, message: "참여코드 형식을 확인해 주세요." };
+  const post = async (payload, token) => {
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers["X-Beagu-Session"] = token;
+    const res = await fetch(MEMBER_LOOKUP_API, { method: "POST", cache: "no-store", headers, body: JSON.stringify(payload) });
+    const data = await res.json().catch(() => null);
+    return { status: res.status, ok: res.ok, data: data || {} };
+  };
+  try {
+    const headers = { "Content-Type": "application/json", "X-Beagu-Survey-Token": memberLookupSurveyToken() };
+    let cur = "";
+    try { cur = localStorage.getItem("beagu-level-session-v1") || localStorage.getItem("beagu-member-login-session-v2") || ""; } catch (_) {}
+    if (/^[a-f0-9]{64}$/.test(cur)) headers["X-Beagu-Session"] = cur;
+    const res = await fetch(MEMBER_LOOKUP_API, { method: "POST", cache: "no-store", headers, body: JSON.stringify({ action: "login", code }) });
+    const data = (await res.json().catch(() => null)) || {};
+    if (!res.ok) {
+      const msg = res.status === 401 || res.status === 403 ? "참여코드를 확인해 주세요. 적립코드나 회원번호를 다시 확인해 주세요."
+        : res.status === 429 ? "요청이 많아요. 잠시 후 다시 시도해 주세요." : "지금은 확인할 수 없어요. 잠시 후 다시 시도해 주세요.";
+      return { ok: false, message: msg };
+    }
+    const token = typeof data.token === "string" && /^[a-f0-9]{64}$/.test(data.token) ? data.token : "";
+    let personalCode = data.coupon && typeof data.coupon.personal_code === "string" ? data.coupon.personal_code : "";
+    let verified = null;
+    if (token) {
+      const v = await post({ action: "verify" }, token);
+      if (v.ok) verified = v.data;
+      if (!personalCode) {
+        const n = await post({ action: "member_number" }, token);
+        if (n.ok && n.data && typeof n.data.personal_code === "string") personalCode = n.data.personal_code;
+      }
+      const level = verified && Number.isFinite(Number(verified.level)) ? Number(verified.level) : (data.coupon ? Number(data.coupon.level) || 1 : Number(data.level) || 1);
+      try {
+        if (level >= 1) { localStorage.setItem("beagu-level-session-v1", token); localStorage.removeItem("beagu-member-login-session-v2"); }
+        else { localStorage.setItem("beagu-member-login-session-v2", token); localStorage.removeItem("beagu-level-session-v1"); }
+      } catch (_) {}
+      try {
+        window.dispatchEvent(new Event("beagu:level-state-change"));
+        window.dispatchEvent(new CustomEvent("beagu:participation-authenticated", { detail: { token, level, authKind: (verified && verified.authKind) || "personal" } }));
+      } catch (_) {}
+    }
+    if (!personalCode) return { ok: false, message: "회원번호를 확인하지 못했어요. 회원증 메뉴에서 회원번호를 발급받아 주세요." };
+    return { ok: true, personalCode };
+  } catch (_) {
+    return { ok: false, message: "연결을 확인하고 다시 시도해 주세요." };
+  }
+}
+function appendMemberCodeCard(el) {
+  if (!el || typeof el.appendChild !== "function" || el.querySelector(".member-code-card")) return;
+  const card = document.createElement("div");
+  card.className = "member-code-card";
+  const lead = document.createElement("p");
+  lead.textContent = "참여코드(설문 후 받은 적립코드 또는 예전 개인참여코드)를 입력하면 회원번호를 바로 확인해 드려요.";
+  const row = document.createElement("div");
+  row.className = "member-code-row";
+  const input = document.createElement("input");
+  input.type = "text";
+  input.maxLength = 120;
+  input.autocomplete = "off";
+  input.autocapitalize = "characters";
+  input.spellcheck = false;
+  input.placeholder = "참여코드 입력";
+  input.setAttribute("aria-label", "참여코드");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.textContent = "회원번호 확인";
+  const status = document.createElement("p");
+  status.className = "member-code-status";
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  row.appendChild(input);
+  row.appendChild(btn);
+  card.appendChild(lead);
+  card.appendChild(row);
+  card.appendChild(status);
+  const submit = async () => {
+    if (btn.disabled) return;
+    const code = String(input.value || "").trim();
+    if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) { status.classList.add("is-error"); status.textContent = "참여코드 형식을 확인해 주세요."; return; }
+    btn.disabled = true;
+    status.classList.remove("is-error");
+    status.textContent = "참여코드를 확인하고 있어요…";
+    const result = await lookupMemberByChatCode(code);
+    btn.disabled = false;
+    if (result.ok && result.personalCode) {
+      card.remove();
+      const done = document.createElement("div");
+      done.className = "member-code-result";
+      const line = document.createElement("p");
+      line.style.margin = "0 0 6px";
+      line.textContent = "확인됐어요! 회원번호는 " + result.personalCode + " 입니다. 이 번호로 로그인·회원증 확인이 가능하니 꼭 적어 두세요.";
+      const num = document.createElement("div");
+      num.appendChild(document.createTextNode("회원번호 "));
+      const b = document.createElement("b");
+      b.textContent = result.personalCode;
+      num.appendChild(b);
+      num.appendChild(document.createTextNode(" — 꼭 적어 두거나 기억해 주세요."));
+      done.appendChild(line);
+      done.appendChild(num);
+      el.appendChild(done);
+      done.scrollIntoView({ block: "end" });
+      // 세션 토큰이 새로 저장돼 대화 세션이 새로 열릴 때(restartSession → init)에도 이 결과를 첫 볼리 말풍선으로 다시 보여 준다.
+      window.__memberCodeResultPending = "확인됐어요! 회원번호는 " + result.personalCode + " 입니다. 이 번호로 로그인·회원증 확인이 가능하니 꼭 적어 두세요.";
+    } else {
+      status.classList.add("is-error");
+      status.textContent = result.message || "확인하지 못했어요.";
+    }
+  };
+  btn.addEventListener("click", submit);
+  input.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); void submit(); } });
+  el.appendChild(card);
+  try { input.focus({ preventScroll: true }); } catch (_) {}
+}
+
 function renderAssistantPayload(data, live = false) {
   if (!data || typeof data !== "object") return;
   const beforeCount = messagesEl.children.length;
@@ -3394,6 +3547,11 @@ async function submitQuestion(rawText) {
     if (!session.ambiguous) rememberPlanContext(data);
     renderRemaining(data);
     renderAssistantPayload(data, true);
+    // v2.02.05 참여코드를 아는데 회원번호를 모르는 질문이면, 대화 안에서 참여코드를 받아 회원번호를 확인해 준다.
+    if (memberCodeLookupQuestion(question)) {
+      const lastBotEl = messagesEl.children[messagesEl.children.length - 1];
+      if (lastBotEl && lastBotEl.classList.contains("bot")) appendMemberCodeCard(lastBotEl);
+    }
     if (data.status === "service_answer" && SMALLTALK_HINT.test(question)) bollyLaughBriefly();
     else setBollyFace("#face-hello", false);
     // 무포기: 끝까지 다시 시도해도 서버가 답을 만들지 못했으면, 같은 질문을 다시 보내는 버튼을 붙인다.
@@ -3571,7 +3729,12 @@ const DAILY_CHIP_POOL = {
     { label: "2025 세종 수업시수 비율", question: "2025년 세종 수업시수 비율 알려줘" },
   ],
 };
-const CHIP_KIND_LABELS = { school: "학교", transfer: "전보", tip: "안내", guide: "이용법", region: "지역" };
+const CHIP_KIND_LABELS = { school: "학교", transfer: "전보", tip: "안내", guide: "이용법", region: "지역", member: "회원증" };
+  // v2.02.05 날짜와 상관없이 항상 보이는 고정 예시 질문(석담님 지시).
+  const FIXED_EXAMPLE_CHIPS = [
+    { kind: "member", label: "설문 후 참여코드를 잊어버렸어", question: "설문 후 참여코드를 잊어버렸어" },
+    { kind: "member", label: "설문 후 참여코드를 아는데 회원번호를 모르겠어", question: "설문 후 참여코드를 아는데 회원번호를 모르겠어" },
+  ];
 const DAILY_CHIP_PLAN = [["school", 1], ["transfer", 1], ["tip", 2], ["guide", 1], ["region", 3]];
 function chipHash(text) {
   let h = 2166136261;
@@ -3618,7 +3781,7 @@ function renderDailyExamples() {
     button.appendChild(label);
     return button;
   };
-  const chips = chosen.map(makeChip);
+  const chips = [...FIXED_EXAMPLE_CHIPS.map(makeChip), ...chosen.map(makeChip)];
   if (typeof host.replaceChildren === "function") {
     host.replaceChildren(...chips);
   } else if (Array.isArray(host.children)) {
@@ -3777,6 +3940,12 @@ async function init() {
       questionEl.focus();
     }
     maybeAutoAsk();
+    // v2.02.05 참여코드로 회원번호를 확인한 직후라면, 새 대화의 첫 볼리 말풍선으로 그 결과를 보여 준다.
+    if (window.__memberCodeResultPending) {
+      const pendingResult = String(window.__memberCodeResultPending);
+      window.__memberCodeResultPending = "";
+      addMessage("bot", pendingResult);
+    }
   } catch (_) {
     if (revision === sessionRevision) clearSession("로그인 상태를 확인하지 못했어요. 잠시 후 새로고침해 주세요.");
   }
