@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-25T18:48:08.521Z",
- "round": "83회차",
+ "updatedAt": "2026-12-25T19:15:11.585Z",
+ "round": "84회차",
  "passRatePct": 100,
  "passIds": [
   "G001",
@@ -296,6 +296,22 @@
   "R83_QUOTA_WAIT",
   "R83_QUOTA_WAIT2",
   "R83_QUOTA_WAIT3",
-  "R83_NONELEM_GUARD"
+  "R83_NONELEM_GUARD",
+  "R84_M232_MATERNITY",
+  "R84_M232_GUARD90",
+  "R84_M232_MISU",
+  "R84_M232_SPLIT",
+  "R84_M232_DUAL",
+  "R84_M229_VAC_A",
+  "R84_M229_VAC_B",
+  "R84_228_A_RECORD",
+  "R84_228_C_TAILQ",
+  "R84_219_FU4",
+  "R84_B85_SICKCALL",
+  "R84_B85_VACBACK",
+  "R84_B85_POINT",
+  "R84_B85_CONF",
+  "R84_B85_TONGBO",
+  "R84_B85_SORI"
  ]
 }

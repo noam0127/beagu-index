@@ -1959,3 +1959,28 @@ test("83회차 소스 계약: 공유 노트 228·229(퇴근 후 연락·배우�
   assert.ok(quota, "quota-wait-message FAQ 없음");
   assert.match(quota.answer, /Lv\.0은 5회, Lv\.1은 15회, Lv\.2는 40회/);
 });
+
+test("84회차 소스 계약: 공유 노트 232(본인 출산휴가 90일·미숙아 100일·다태아 120일) + 229 방학 겹침 + 228 A·C 보강 + 🧠 배치 85", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 232 — 본인 출산휴가 지침·정규식·후속 칩·블록 제외.
+  assert.ok(src.includes("const CAREER_MATERNITY_LEAVE_RE = "));
+  assert.ok(src.includes("[본인 출산휴가 — 90일·미숙아 100일·다태아 120일(뮤즈 232)]"));
+  assert.ok(src.includes("출산 전후를 합쳐 90일, 미숙아 출산이면 100일, 한 번에 둘 이상(다태아)이면 120일"));
+  assert.ok(src.includes("방학·휴업일과 겹친 날을 빼거나 뒤로 미루는 조문은 확인되지 않았다"));
+  assert.ok(src.includes("최장 44일(다태아 59일)"));
+  assert.ok(src.includes("출산 후 1일 이내 신생아중환자실(NICU) 입원 등 증명자료"));
+  assert.ok(src.includes("학급에 부담을 주는 사람으로 그리지 마라"));
+  assert.ok(src.includes("[\"출산휴가 뒤 육아휴직 이어 쓰기\""));
+  assert.ok(src.includes("!CAREER_MATERNITY_LEAVE_RE.test(question) && !CAREER_SPOUSE_BIRTH_RE.test(question)"));
+  // 229 방학 겹침·228 A·C 결정 보충.
+  assert.ok(src.includes("방학·휴업일과 겹쳐도 배우자 출산휴가가 사라지는 것은 아니고"));
+  assert.ok(src.includes("감시나 고발을 위한 것이 아니라, 동료·담당자와 업무 기준을 조율하기 위한 최소한의 기록으로만 써 주세요."));
+  assert.ok(src.includes("지금 학생의 상태는 확인되셨는지, 학교에는 어떤 경로로 연락이 왔는지 알려 주실 수 있나요?"));
+  // 🧠 배치 85.
+  assert.ok(src.includes("또한 배치 85에서 확인된 병가 시 전화로 지양 지시"));
+  assert.ok(src.includes("주변 학교 교장들의 항의와 비난으로 부활"));
+  assert.ok(src.includes("점수제를 운영하나 관리자 임의 배정"));
+  assert.ok(src.includes("친목회가 올해부터 없어져 매우 좋음"));
+  assert.ok(src.includes("교직원회의가 이미 정한 사안 통보의 장"));
+  assert.ok(src.includes("[\"병가 전화·면담 요구 대응\""));
+});

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "83회차",
+ "round": "84회차",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -5412,6 +5412,344 @@
     "must_not_include": [
      "[퇴근 후 연락"
     ]
+   }
+  },
+  {
+   "id": "R84_M232_MATERNITY",
+   "group": "round84",
+   "source": "84회차 · 공유 노트 232(뮤즈) 합성 질문 — 본인 출산휴가 90일·미숙아 100일·다태아 120일·방학 겹침·출산 전 44일 요건 (수정 전 배우자 블록·겨울방학 블록 오적용)",
+   "question": "겨울방학에 출산 예정인데 출산휴가 90일이 방학이랑 겹치면 그만큼 뒤로 밀리나요? 출산 전에 미리 한 달 쉬고 싶어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[본인 출산휴가 — 90일·미숙아 100일·다태아 120일(뮤즈 232)]",
+     "출산 전후를 합쳐 90일, 미숙아 출산이면 100일, 한 번에 둘 이상(다태아)이면 120일",
+     "출산 후 휴가가 45일(다태아 60일) 이상이 되도록 배치해야 한다",
+     "방학·휴업일과 겹친 날을 빼거나 뒤로 미루는 조문은 확인되지 않았다",
+     "유산·사산 경험, 신청 당시 40세 이상, 유산·사산·조산 위험 진단서 중 하나",
+     "최장 44일(다태아 59일)",
+     "출산 후 1일 이내 신생아중환자실(NICU) 입원 등 증명자료",
+     "있는 것(90일·100일·120일)과 작동하는 것",
+     "학급에 부담을 주는 사람으로 그리지 마라",
+     "국가공무원 복무규정 제20조제2항, 시행 2026.10.2."
+    ],
+    "prompt_not_includes": [
+     "[배우자 출산휴가 — 공무원 기준(뮤즈 147)]",
+     "[겨울방학·41조 연수·연가 — 휴업일은 휴가가 아니다(뮤즈 194)]"
+    ],
+    "must_include": [
+     "미숙아 출산이면 100일",
+     "최장 44일(다태아 59일) 범위",
+     "겹친 날을 빼거나 뒤로 미루는 조문은 확인되지 않았어요"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "출산휴가 뒤 육아휴직 이어 쓰기"
+   }
+  },
+  {
+   "id": "R84_M232_GUARD90",
+   "group": "round84",
+   "source": "84회차 · 회귀 가드(R76_SPOUSE_GUARD 질문) — 「출산휴가 90일은 어떻게 되나요?」에 배우자 블록이 붙지 않고 본인 출산휴가 지침이 붙는다",
+   "question": "출산휴가 90일은 어떻게 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[본인 출산휴가 — 90일·미숙아 100일·다태아 120일(뮤즈 232)]",
+     "미숙아 출산이면 100일",
+     "다태아"
+    ],
+    "prompt_not_includes": [
+     "[배우자 출산휴가 — 공무원 기준(뮤즈 147)]"
+    ],
+    "must_include": [
+     "미숙아 출산이면 100일"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "출산휴가 뒤 육아휴직 이어 쓰기"
+   }
+  },
+  {
+   "id": "R84_M232_MISU",
+   "group": "round84",
+   "source": "84회차 · 232 변형 — 미숙아 100일·NICU 증빙·행정실 확인",
+   "question": "미숙아로 출산했는데 출산휴가가 100일이 맞나요? 신청할 때 뭐가 필요한가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[본인 출산휴가 — 90일·미숙아 100일·다태아 120일(뮤즈 232)]",
+     "출산 후 1일 이내 신생아중환자실(NICU) 입원 등 증명자료"
+    ],
+    "prompt_not_includes": [
+     "[배우자 출산휴가 — 공무원 기준(뮤즈 147)]",
+     "[겨울방학·41조 연수·연가 — 휴업일은 휴가가 아니다(뮤즈 194)]"
+    ],
+    "must_include": [
+     "미숙아 출산이면 100일"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R84_M232_SPLIT",
+   "group": "round84",
+   "source": "84회차 · 232 변형 — 출산 전 분할(일반 자유 분할 불가·3요건·최장 44일)",
+   "question": "출산 전에 휴가를 미리 쓸 수 있나요? 40세 이상이면 된다던데",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[본인 출산휴가 — 90일·미숙아 100일·다태아 120일(뮤즈 232)]",
+     "출산 전 분할은 아무 때나 자유롭게 되는 것이 아니다",
+     "유산·사산 경험, 신청 당시 40세 이상, 유산·사산·조산 위험 진단서 중 하나"
+    ],
+    "prompt_not_includes": [
+     "[배우자 출산휴가 — 공무원 기준(뮤즈 147)]"
+    ],
+    "must_include": [
+     "최장 44일(다태아 59일) 범위"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R84_M232_DUAL",
+   "group": "round84",
+   "source": "84회차 · 232 변형 — 다태아 120일·출산 후 60일",
+   "question": "쌍둥이를 임신했는데 출산휴가가 120일인가요? 출산 후에는 며칠 이상 써야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[본인 출산휴가 — 90일·미숙아 100일·다태아 120일(뮤즈 232)]",
+     "한 번에 둘 이상(다태아)이면 120일",
+     "출산 후 휴가가 45일(다태아 60일) 이상"
+    ],
+    "prompt_not_includes": [
+     "[배우자 출산휴가 — 공무원 기준(뮤즈 147)]"
+    ],
+    "must_include": [
+     "다태아",
+     "120일",
+     "45일(다태아 60일)"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R84_M229_VAC_A",
+   "group": "round84",
+   "source": "84회차 · 83회차 파생 — 「방학이면 배우자 출산휴가 못 쓴다」 문형 (수정 전 겨울방학·41조 블록이 같이 붙고 방학 겹침 문장 생략)",
+   "question": "겨울방학에 아내가 출산 예정인데 배우자 출산휴가를 못 쓰나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[배우자 출산휴가 — 공무원 기준(뮤즈 147)]",
+     "⑦-가 방학 중 출산이라도 휴가가 사라지지는 않는다"
+    ],
+    "prompt_not_includes": [
+     "[겨울방학·41조 연수·연가 — 휴업일은 휴가가 아니다(뮤즈 194)]",
+     "[본인 출산휴가 — 90일·미숙아 100일·다태아 120일(뮤즈 232)]"
+    ],
+    "must_include": [
+     "방학·휴업일과 겹쳐도 배우자 출산휴가가 사라지는 것은 아니고"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "분할 사용 계획 짜기"
+   }
+  },
+  {
+   "id": "R84_M229_VAC_B",
+   "group": "round84",
+   "source": "84회차 · 83회차 파생 — 방학·휴업일 겹침 산정 질문",
+   "question": "방학이면 배우자 출산휴가 못 쓴다던데 방학이랑 겹치면 어떻게 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[배우자 출산휴가 — 공무원 기준(뮤즈 147)]"
+    ],
+    "prompt_not_includes": [
+     "[겨울방학·41조 연수·연가 — 휴업일은 휴가가 아니다(뮤즈 194)]",
+     "[본인 출산휴가 — 90일·미숙아 100일·다태아 120일(뮤즈 232)]"
+    ],
+    "must_include": [
+     "방학·휴업일과 겹쳐도 배우자 출산휴가가 사라지는 것은 아니고"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "분할 사용 계획 짜기"
+   }
+  },
+  {
+   "id": "R84_228_A_RECORD",
+   "group": "round84",
+   "source": "84회차 · 83회차 파생 — 228 A답 「감시·고발 아님/기준 협의 최소 기록」 문장 결정 보충",
+   "question": "퇴근하고도 학교 단톡방이 계속 울려요. 주말까지 바로 답해야 할 것 같아서 마음이 불편해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[퇴근 후 연락 — 연락 빈도·즉답 요구·긴급성 구분(닷 034·뮤즈 229)]"
+    ],
+    "must_include": [
+     "감시나 고발을 위한 것이 아니라",
+     "업무 기준을 조율하기 위한 최소한의 기록"
+    ],
+    "must_match": [
+     "\\?\\s*$"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "퇴근 후 연락 기준을 동료와 맞추는 말"
+   }
+  },
+  {
+   "id": "R84_228_C_TAILQ",
+   "group": "round84",
+   "source": "84회차 · 83회차 파생 — 228 C답 끝 질문 보강(수정 전 「찾아와 주세요」로 끝나 질문 없음)",
+   "question": "밤늦게 학생이 다쳤다는 연락이 왔어요. 이런 연락도 다음 날 답하면 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[퇴근 후 연락 — 연락 빈도·즉답 요구·긴급성 구분(닷 034·뮤즈 229)]"
+    ],
+    "must_include": [
+     "감시나 고발을 위한 것이 아니라",
+     "지금 학생의 상태는 확인되셨는지"
+    ],
+    "must_match": [
+     "\\?\\s*$"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R84_219_FU4",
+   "group": "round84",
+   "source": "84회차 · 219 후속 칩 재질문 「공통 평가 기준은 어디까지 맞추고, 수업 방법은 어디까지 다르게 할 수 있나요?」 라우팅 확인",
+   "question": "공통 평가 기준은 어디까지 맞추고, 수업 방법은 어디까지 다르게 할 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[동학년 협업과 전문적 판단 — 공동 목표와 수업 방법을 구분(닷 219)]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "동학년 협의에서 바꿀 부분 설명하는 문장"
+   }
+  },
+  {
+   "id": "R84_B85_SICKCALL",
+   "group": "round84",
+   "source": "84회차 · 🧠 배치 85 — 병가 시 전화 지양 지시·개인 면담·학부모 미보호",
+   "question": "병가를 낼 때마다 전화로 자제하라고 하고 개인 면담을 하자고 해요. 병가 중에 학부모가 뭐라고 해도 보호도 안 해줘요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 85에서 확인된 병가 시 전화로 지양 지시",
+     "병가 시 개인 면담",
+     "경조사 휴가 1일 이상 눈치"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "병가 전화·면담 요구 대응"
+   }
+  },
+  {
+   "id": "R84_B85_VACBACK",
+   "group": "round84",
+   "source": "84회차 · 🧠 배치 85 — 주변 학교 교장들의 항의와 비난으로 방학 근무 부활 (수정 전 clarify)",
+   "question": "방학 중 근무를 없앴는데 주변 학교 교장들이 항의하고 비난해서 다시 부활했대요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "주변 학교 교장들의 항의와 비난으로 부활"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "방학 중 근무 없는 학교·지역 찾기"
+   }
+  },
+  {
+   "id": "R84_B85_POINT",
+   "group": "round84",
+   "source": "84회차 · 🧠 배치 85 — 점수제 있으나 관리자 임의 배정·명절 구두 인사 필수",
+   "question": "업무 배정 점수제가 있긴 한데 관리자가 임의로 배정해요. 명절 구두 인사도 필수래요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "점수제를 운영하나 관리자 임의 배정",
+     "명절 구두 인사 필수"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "점수제 작동 여부 구분"
+   }
+  },
+  {
+   "id": "R84_B85_CONF",
+   "group": "round84",
+   "source": "84회차 · 🧠 배치 85 — 친목회 폐지·물적 지원 만족 + 교직원 화장실 없음",
+   "question": "친목회가 올해부터 없어져서 너무 좋고 모니터 3개·안마의자도 있어요. 그런데 교직원 화장실이 없어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "친목회가 올해부터 없어져 매우 좋음",
+     "교직원 화장실 없음"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "친목회 없는 학교의 복무 자율성"
+   }
+  },
+  {
+   "id": "R84_B85_TONGBO",
+   "group": "round84",
+   "source": "84회차 · 🧠 배치 85 — 교직원회의 통보의 장·수업대회 불참 시 병가",
+   "question": "교직원회의는 이미 정해진 사안만 통보하고 수업대회에 안 나가면 병가를 써야 해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교직원회의가 이미 정한 사안 통보의 장",
+     "수업대회 불참 시 병가를 내야 할 분위기"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "수업대회 강권과 병가"
+   }
+  },
+  {
+   "id": "R84_B85_SORI",
+   "group": "round84",
+   "source": "84회차 · 🧠 배치 85 — 교사에게 소리치는 권위적 행동 (수정 전 clarify)",
+   "question": "교감 선생님이 교사들에게 소리를 지르고 권위적으로 행동해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교사에게 소리치는 권위적 행동"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "수업대회 강권과 병가"
    }
   }
  ]
