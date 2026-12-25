@@ -1312,3 +1312,45 @@ test("72회차: 🧠 배치 68·69 현장 표현 라우팅·후속 칩 + 소진 
   resetEdgeHarness();
   assert.equal((await askEdge("직수기 사용하는 학교가 많나요?", { level: 0, aiLevel: "basic" })).data.status, "clarify");
 });
+
+test("72회차 추가: 공유 노트 112 기초학력 전문교원(의결 단계·출처·후속 칩) + 113 닷 022 상담 해석 정정 3턴", async () => {
+  // 뮤즈 112 — 기초학력 전문교원 의무 배치 의결 단계
+  resetEdgeHarness();
+  const d1 = await askEdge("뉴스에서 기초학력 전문교원을 학교에 의무로 둔다던데, 내년부터 우리 학교에도 전담 선생님이 오는 건가요? 지금은 제가 학습지원까지 다 맡고 있어서요.", { level: 0, aiLevel: "basic" });
+  assert.equal(d1.data.status, "service_answer");
+  assert.equal(d1.data.support_kind, "career");
+  const s1 = getAssistantSystems().join("\n");
+  assert.match(s1, /\[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준\]/);
+  assert.match(s1, /법제사법위원회 심사와 본회의 의결이 남았으며/);
+  assert.match(s1, /「일정 규모」 기준·별도 정원·시행일은 보도에서 확인되지 않았고/);
+  assert.match(s1, /시도교육청이 이미 운영하는 기초학력 전담교사와 이 의결안의 기초학력 전문교원이 같은 방식으로 운영될지는 아직 구분되지 않았다/);
+  assert.match(s1, /전북교육신문 2026\.12\.2\./);
+  const fu1 = (d1.data.follow_ups || []).map((f) => f.label);
+  assert.equal(fu1[0], "우리 학교 학습지원 담당교원 지정·시수 조정 확인");
+  assert.equal(fu1[1], "교육청 기초학력 지원 신청 경로");
+  assert.equal(fu1[2], "본회의 결과 뒤 확인할 것");
+
+  // 닷 022 — 1턴 이유 없는 답답함 → 2턴 정정(양면 반영 아님) → 3턴 거절해야 하나요
+  const T1 = "내년에 부장 맡는다고 생각하면 너무 답답해요.";
+  const T2 = "아니요. 부장 일이 싫은 건 아니에요. 내 의사는 안 묻고 이미 맡는 걸로 정했다는 게 화나는 거예요.";
+  const T3 = "그럼 제가 거절해야 하는 건가요?";
+  resetEdgeHarness();
+  const t1 = await askEdge(T1, { level: 0, aiLevel: "basic" });
+  assert.equal(t1.data.status, "service_answer");
+  assert.equal(t1.data.support_kind, "career");
+  assert.match(getAssistantSystems().join("\n"), /\[상담 해석 정정·열린 탐색\(닷 022·SAMHSA TIP35 2019 ch\.3\)\]/);
+  assert.equal((t1.data.follow_ups || [])[0].label, "가장 답답한 점 정리");
+  resetEdgeHarness();
+  const t2 = await askEdge(T2, { level: 0, aiLevel: "basic", previousQuestion: T1 });
+  assert.equal(t2.data.status, "service_answer");
+  assert.equal(t2.data.support_kind, "career");
+  const s2 = getAssistantSystems().join("\n");
+  assert.match(s2, /곧바로 수용하라/);
+  assert.equal(s2.includes("[양면 반영 — 충돌하는 가치, 결정권 존중]"), false);
+  assert.equal(s2.includes("[해결중심 상담"), false);
+  resetEdgeHarness();
+  const t3 = await askEdge(T3, { level: 0, aiLevel: "basic", previousQuestion: T2 });
+  assert.equal(t3.data.status, "service_answer");
+  assert.equal(t3.data.support_kind, "career");
+  assert.match(getAssistantSystems().join("\n"), /수락·조정\(의견 요청\)·거절을 선택지로 나눠 주되 어느 쪽도 강요하지 마라/);
+});

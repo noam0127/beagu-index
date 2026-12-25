@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25T12:07:17.007Z",
+ "updatedAt": "2026-12-25T12:14:00.138Z",
  "round": "72회차",
  "passRatePct": 100,
  "passIds": [
@@ -94,6 +94,10 @@
   "R72_N106_SENT",
   "R72_POL_102",
   "R72_GUARD_DAMUNHWA",
-  "R72_GUARD_JIKSUGI"
+  "R72_GUARD_JIKSUGI",
+  "R72_M112_FOUND",
+  "R72_DOT022_T1",
+  "R72_DOT022_T2",
+  "R72_DOT022_T3"
  ]
 }

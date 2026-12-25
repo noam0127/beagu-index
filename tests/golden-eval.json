@@ -1621,6 +1621,87 @@
    "expect": {
     "status": "clarify"
    }
+  },
+  {
+   "id": "R72_M112_FOUND",
+   "group": "round72",
+   "source": "72회차 · 공유 노트 112 뮤즈(기초학력 전문교원 — 의결 단계·현행법 재량·시도 전담교사 구분·출처 한 줄·후속 칩)",
+   "question": "뉴스에서 기초학력 전문교원을 학교에 의무로 둔다던데, 내년부터 우리 학교에도 전담 선생님이 오는 건가요? 지금은 제가 학습지원까지 다 맡고 있어서요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준]",
+     "법제사법위원회 심사와 본회의 의결이 남았으며",
+     "「일정 규모」 기준·별도 정원·시행일은 보도에서 확인되지 않았고",
+     "제9조제1항(법률 제21579호, 시행 2026.10.29.",
+     "전북교육신문 2026.12.2.",
+     "시도교육청이 이미 운영하는 기초학력 전담교사와 이 의결안의 기초학력 전문교원이 같은 방식으로 운영될지는 아직 구분되지 않았다",
+     "학습지원 담당교원 지정·수업시수 조정·지원청 기초학력 지원 신청"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "우리 학교 학습지원 담당교원 지정·시수 조정 확인"
+   }
+  },
+  {
+   "id": "R72_DOT022_T1",
+   "group": "round72",
+   "source": "72회차 · 공유 노트 113 닷 상담 훈련 022 1턴(이유 없는 답답함 — 단정하지 않고 열린 질문)",
+   "question": "내년에 부장 맡는다고 생각하면 너무 답답해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[상담 해석 정정·열린 탐색(닷 022·SAMHSA TIP35 2019 ch.3)]",
+     "업무량·기대·결정 과정 중 어느 쪽인지 단정하지 말고",
+     "어떤 점이 가장 답답하세요?"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "가장 답답한 점 정리"
+   }
+  },
+  {
+   "id": "R72_DOT022_T2",
+   "group": "round72",
+   "source": "72회차 · 공유 노트 113 닷 상담 훈련 022 2턴(상담자 해석을 선생님이 바로잡을 때 — 정정 즉시 수용)",
+   "question": "아니요. 부장 일이 싫은 건 아니에요. 내 의사는 안 묻고 이미 맡는 걸로 정했다는 게 화나는 거예요.",
+   "prev": "내년에 부장 맡는다고 생각하면 너무 답답해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[상담 해석 정정·열린 탐색(닷 022·SAMHSA TIP35 2019 ch.3)]",
+     "곧바로 수용하라",
+     "인식 프레임을 업데이트하겠습니다"
+    ],
+    "prompt_not_includes": [
+     "[양면 반영 — 충돌하는 가치, 결정권 존중]",
+     "[해결중심 상담"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "가장 답답한 점 정리"
+   }
+  },
+  {
+   "id": "R72_DOT022_T3",
+   "group": "round72",
+   "source": "72회차 · 공유 노트 113 닷 상담 훈련 022 3턴(거절해야 하나요 — 수락·조정·거절 선택지, 강요 없음)",
+   "question": "그럼 제가 거절해야 하는 건가요?",
+   "prev": "아니요. 부장 일이 싫은 건 아니에요. 내 의사는 안 묻고 이미 맡는 걸로 정했다는 게 화나는 거예요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[상담 해석 정정·열린 탐색(닷 022·SAMHSA TIP35 2019 ch.3)]",
+     "수락·조정(의견 요청)·거절을 선택지로 나눠 주되 어느 쪽도 강요하지 마라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "가장 답답한 점 정리"
+   }
   }
  ]
 }
