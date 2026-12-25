@@ -2069,7 +2069,7 @@ test("86회차 소스 계약: 공유 노트 248·250(혼자 버티는 교사·�
   assert.ok(src.includes("[\"병가에 병원명 요구 대응\""));
   assert.ok(src.includes("[\"총대 없는 학교의 의사결정\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 236;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 237;"));
   // 난임휴직 질문에 육아휴직 수당 MustSay가 붙지 않는다.
   assert.ok(src.includes("CAREER_PARENTAL_LEAVE_RE.test(q) && !CAREER_INFERTILITY_LEAVE_RE.test(q) && /수당|월급|급여|돈|얼마|지급/.test(q)"));
 });
@@ -2130,7 +2130,7 @@ test("87회차 소스 계약: 공유 노트 261·262(자책과 책임 구분·�
   assert.ok(src.includes("가사휴직은 임용권자가 명할 수 있는 재량 구조이고 승인을 보장하지 마라"));
   assert.ok(src.includes("[\"가사휴직 신청 서류·절차\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 236;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 237;"));
 });
 
 test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교 분모) + 288(고용휴직) + 289(업무전담팀) + 275 보완 1(JavaScript 필요 링크 칩) + 🧠 배치 90·91 + edge_version", () => {
@@ -2185,5 +2185,32 @@ test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교
   assert.ok(src.includes("[\"동료장학 참관 감시 대응\""));
   assert.ok(src.includes("[\"조퇴는 연가인가요 허가사항인가요?\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 236;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 237;"));
+});
+
+test("88회차b 소스 계약: 회차 중 도착한 공유 노트 290(자율연수휴직·041 보완) + 294(유학휴직) + edge_version", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 290 — 자율연수휴직.
+  assert.ok(src.includes("const CAREER_SELF_STUDY_LEAVE_RE = "));
+  assert.ok(src.includes("[자율연수휴직 — 재직 10년 이상·1년 이내·재직 중 한 차례·청원휴직·무급(뮤즈 290)]"));
+  assert.ok(src.includes("공무원연금법 제25조에 따른 재직기간 10년 이상인 교원이 자기개발을 위하여 학습·연구 등을 하게 된 경우다"));
+  assert.ok(src.includes("일반 공무원의 5년 기준을 교원에게 가져오지 마라"));
+  assert.ok(src.includes("제45조제1항제11호로 1년 이내, 재직기간 중 한 차례에 한정한다"));
+  assert.ok(src.includes("분할 사용도 한 차례 제한에 걸리므로 가능하다고 안내하지 마라"));
+  assert.ok(src.includes("[\"자율연수휴직 신청 서류·절차\""));
+  assert.ok(src.includes("[\"자율연수휴직과 국내연수휴직 차이\""));
+  // 294 — 유학휴직.
+  assert.ok(src.includes("const CAREER_OVERSEAS_STUDY_LEAVE_RE = "));
+  assert.ok(src.includes("[유학휴직 — 학위 목적 해외유학·1년 이상 국외 연구·연수, 3년+학위 연장, 봉급 50% 지급 가능(뮤즈 294)]"));
+  assert.ok(src.includes("학위취득을 목적으로 해외유학을 하거나 외국에서 1년 이상 연구 또는 연수를 하게 된 경우다"));
+  assert.ok(src.includes("봉급의 50퍼센트를 지급할 수 있다"));
+  assert.ok(src.includes("2년 지급기간 제한은 문언상 교육공무원을 제외한 공무원에 대한 것"));
+  assert.ok(src.includes("[\"유학휴직 신청 서류·절차\""));
+  assert.ok(src.includes("[\"유학휴직 봉급 지급\""));
+  // 290의 041 보완 — 팀원 구성·겸임형 팀·권한.
+  assert.ok(src.includes("겸임형 팀은 이름만 전담이고 담임 일이 그대로일 수 있다"));
+  assert.ok(src.includes("종류 수만으로 「일이 많은 학교·적은 학교」 순위를 매기지 말고"));
+  assert.ok(src.includes("팀에 권한(결재·거절할 수 있는지)이 있는지를 살피는 상담으로 이어라"));
+  // edge_version 상수 — 배포 버전과 동기화.
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 237;"));
 });
