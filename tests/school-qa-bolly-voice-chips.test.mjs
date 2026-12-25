@@ -262,3 +262,79 @@ test("두세 문장 질문의 후속 질문: 질문 주제에 맞는 다음 질�
   assert.equal(ratioFu.some((q) => q.includes("조퇴구두보고")), false);
   assert.ok(ratioFu.some((q) => q.includes("방학중근무")));
 });
+
+test("64회차: 공유 노트 법·제도(육아휴직 12세·교권보호위 교사 위원)·휴게실 존재/실제 휴식·예외가 없다는 후속 상담을 알맞게 잇는다", async () => {
+  // 1) 육아휴직 12세 확대 질문 → career 상담 + [휴직·육아휴직 제도] 지침(현행 만 8세·초2, 의안 2223748 본회의 대기, 단정 금지)
+  resetEdgeHarness();
+  const n27 = await askEdge("공무원 육아휴직이 초6까지 확대됐다던데, 저도 초4 자녀 육아휴직 신청할 수 있나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(n27.data.status, "service_answer");
+  assert.equal(n27.data.intent, "teacher_support");
+  assert.equal(n27.data.support_kind, "career");
+  const fu27 = (n27.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu27.length, 3);
+  assert.match(fu27[0], /현행 육아휴직 대상/);
+  assert.match(fu27[1], /휴직 기간.*수당/);
+  assert.match(fu27[2], /확인할 질문 목록/);
+  const sys27 = getAssistantSystems().join("\n");
+  assert.match(sys27, /\[휴직·육아휴직 제도 — 2026-12-25 확인 기준\]/);
+  assert.match(sys27, /제44조제1항제7호/);
+  assert.match(sys27, /의안 2223748/);
+  assert.match(sys27, /본회의 심의 대기/);
+  assert.match(sys27, /단정하지 마라/);
+  assert.match(sys27, /법률 자문을 대신하지 않음/);
+  assert.equal(sys27.includes("- [해결중심 상담"), false);
+
+  // 2) 교권보호위원회 교사 위원 질문 → career 상담 + [교권보호위원회 교사 위원 구성] 지침(10분의 2, 구성 비율≠사안 보장)
+  resetEdgeHarness();
+  const n29 = await askEdge("교권보호위원회에 교사가 꼭 들어가게 됐다던데, 이제 제 사안도 교사 위원들이 봐주나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(n29.data.status, "service_answer");
+  assert.equal(n29.data.support_kind, "career");
+  const fu29 = (n29.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu29.length, 3);
+  assert.match(fu29[0], /어느 단계인지/);
+  assert.match(fu29[1], /교권보호위원회 절차/);
+  assert.match(fu29[2], /기록으로 남기는 방법/);
+  const sys29 = getAssistantSystems().join("\n");
+  assert.match(sys29, /\[교권보호위원회 교사 위원 구성 — 2026-12-25 확인 기준\]/);
+  assert.match(sys29, /법률 제21655호/);
+  assert.match(sys29, /10분의 2 이상/);
+  assert.match(sys29, /배정되거나 결과가 달라진다는 보장이 아니라고/);
+  assert.equal(sys29.includes("- [교권·민원·아동학대 신고 실전 절차] 첫 두 문장"), false);
+  assert.equal(sys29.includes("- [해결중심 상담"), false);
+
+  // 3) 휴게실 존재 vs 실제 휴식 — FAQ가 세 층위(존재·실제 사용·개인 경험) 구분과 추정 금지를 안내
+  resetEdgeHarness();
+  const n28 = await askEdge("전보할 학교를 고르는데 교사 휴게실이 있으면 쉬기 좋은 학교라고 보면 되나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(n28.data.status, "service_answer");
+  assert.equal(n28.data.intent, "service_faq");
+  const ans28 = String(n28.data.answer || "");
+  assert.match(ans28, /각각 다른 층위/);
+  assert.match(ans28, /실제로 쓸 수 있는지/);
+  assert.match(ans28, /업무분담이나 대체 지원/);
+  assert.match(ans28, /추정하지 않아요/);
+  assert.equal(URL_RE.test(ans28), false);
+
+  // 4) 예외가 없다는 후속 답변 — 직전 상담(회의 의견)에 이어 career 상담으로 잇고, 같은 고민의 후속 질문 3개를 준다
+  resetEdgeHarness();
+  const n32 = await askEdge("편하게 의견을 냈던 회의는 한 번도 없었어요. 동료들도 모두 말없이 따라요.", {
+    level: 0, aiLevel: "basic",
+    previousQuestion: "전보가 어려워 내년에도 같은 학교에 있어야 해요. 회의 때마다 의견을 말하기가 힘들어요. 어떻게 버티죠?",
+  });
+  assert.equal(n32.data.status, "service_answer");
+  assert.equal(n32.data.support_kind, "career");
+  const fu32 = (n32.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu32.length, 3);
+  assert.match(fu32[0], /바뀌면 좋을 조건/);
+  assert.match(fu32[1], /서면 의견을 전하는 방법/);
+  assert.match(fu32[2], /도움을 요청할 수 있는 경로/);
+  const sys32 = getAssistantSystems().join("\n");
+  assert.match(sys32, /\[앞선 질문에 이은 답변\]/);
+  assert.match(sys32, /\[해결중심 상담 — 예외 질문과 작은 변화\]/);
+  assert.match(sys32, /예외가 없다고 답하면 예외를 꾸며내거나 몰아가지 말고/);
+  assert.match(sys32, /동료 모두가 실제로 찬성한다거나 관리자 의도를 단정하지 말고/);
+
+  // 5) 직전이 통계 질문이면 짧은 후속 답변도 상담으로 새지 않는다(통계 가로채기 금지).
+  resetEdgeHarness();
+  const afterStats = await askEdge("그럼 다음 해에는요?", { level: 0, aiLevel: "basic", previousQuestion: "2025년 부산 조퇴 구두보고 비율 알려줘" });
+  assert.notEqual(afterStats.data.support_kind, "career");
+});

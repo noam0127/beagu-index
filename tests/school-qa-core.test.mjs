@@ -1222,3 +1222,35 @@ test("63회차: 두세 문장 상담형 글은 일상 위로 응대로 가로채
   assert.match(src, /1인 다역\(학년부장·업무부장·담임 겸임\)/);
   assert.match(src, /교직원 관계 양호·조심스러운 분위기\(배려인지 눈치인지 확인\)/);
 });
+
+test("64회차: 휴게실 FAQ는 시설 존재·실제 사용·개인 경험을 구분하고 없는 수치는 추정하지 않는다", () => {
+  const r = matchServiceFaq("전보할 학교를 고르는데 교사 휴게실이 있으면 쉬기 좋은 학교라고 보면 되나요?");
+  assert.equal(r.ok, true);
+  assert.equal(r.item.id, "snack-and-rest-space");
+  assert.match(r.item.answer, /각각 다른 층위/);
+  assert.match(r.item.answer, /실제로 쓸 수 있는지/);
+  assert.match(r.item.answer, /업무분담이나 대체 지원/);
+  assert.match(r.item.answer, /추정하지 않아요/);
+  assert.equal(matchServiceFaq("교사 휴게실 유무만으로 학교를 고르고 싶은데, 뭘 더 봐야 할까요?").ok, true);
+  // 비율·지역 질문은 FAQ로 가로채지 않는다.
+  assert.notEqual(matchServiceFaq("2025년 부산 학년연구실 비율 알려줘")?.item?.id ?? "", "snack-and-rest-space");
+});
+
+test("64회차: 🧠 배치 59 현장 통찰과 고충 절 다이어트가 반영됐다", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /또한 배치 59에서 확인된/);
+  assert.match(src, /방학 중 국외자율연수\(41조\) 제한과 행사 다수/);
+  assert.match(src, /담임 보결 수당만 따로 없음\(일반 보결 수당은 있음\)/);
+  assert.match(src, /학폭 분리지도 수당 1만 5천 원/);
+  assert.match(src, /등굣길 음악회/);
+  assert.match(src, /예산 2천만 원 이상 합창단·앙상블 집중·합의로 없앤 청소년 단체 부활/);
+  assert.match(src, /학부모 없는 학예회·수학여행 미실시/);
+  // 다이어트로 바뀐 완충 꼬리 문구가 남아 있고, 옛 반복 문구는 없다.
+  assert.match(src, /사례는 완충\)\. /);
+  assert.equal(src.split("는 완충으로 짚어 주라").length - 1, 1); // 배치 59 문단 끝에만 남는다(기존 6곳 압축)
+  // 64회차 새 지침(법·제도 근거)이 들어 있다.
+  assert.match(src, /\[교권보호위원회 교사 위원 구성 — 2026-12-25 확인 기준\]/);
+  assert.match(src, /\[휴직·육아휴직 제도 — 2026-12-25 확인 기준\]/);
+  assert.match(src, /제18조제3항 신설/);
+  assert.match(src, /의안 2223748/);
+});
