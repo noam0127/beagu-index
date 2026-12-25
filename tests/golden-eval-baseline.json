@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25T11:42:33.605Z",
+ "updatedAt": "2026-12-25T11:50:13.956Z",
  "round": "71회차",
  "passRatePct": 100,
  "passIds": [
@@ -75,6 +75,10 @@
   "R71_SRC_FINE",
   "R71_SRC_LEGAL",
   "R71_SRC_RIGHTS",
-  "R71_N98_PARENT"
+  "R71_N98_PARENT",
+  "R71_DOT021",
+  "R71_MUSE_BURNOUT",
+  "R71_MUSE_POL",
+  "R71_BURNOUT_CHIP"
  ]
 }

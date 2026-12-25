@@ -1298,6 +1298,81 @@
     ],
     "follow_ups_min": 0
    }
+  },
+  {
+   "id": "R71_DOT021",
+   "group": "round71",
+   "source": "71회차 · 공유 노트 107 닷 021(교사 소진 — 작은 요구의 누적)",
+   "question": "큰 민원도 없고 동료도 좋은데, 매일 공문이랑 메신저랑 알림장, 보결 때문에 퇴근하면 아무것도 못 해요. 제가 유난인 걸까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교사 소진 — 작은 요구의 누적과 자원의 실제 작동(닷 021·뮤즈 108)]",
+     "한 가지 큰일이 없어도 작은 일이 계속 겹치면 지칠 수 있고",
+     "실증연구 366건 체계적 문헌고찰",
+     "한국 교사 366명이 아니고",
+     "진단(번아웃·질환 확진)은 하지 말고"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "하루 중 가장 숨 돌릴 틈이 없는 때"
+   }
+  },
+  {
+   "id": "R71_MUSE_BURNOUT",
+   "group": "round71",
+   "source": "71회차 · 공유 노트 108 뮤즈(자원이 요구로 바뀌는 자리 — 회식·배구 거절 눈치)",
+   "question": "동료들은 다 좋은데 회식·배구 모임에 안 가면 눈치가 보여요. 제가 사회성이 부족한 걸까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교사 소진 — 작은 요구의 누적과 자원의 실제 작동(닷 021·뮤즈 108)]",
+     "동료 지원·협력은 자원이지만, 친목·배구·회식이 거절하기 어려운 자리가 되면 그 자체가 요구가 된다",
+     "「동료가 좋으니 괜찮다」도 「친목이 있으니 나쁜 학교다」도 답하지 마라",
+     "유난이거나 사회성·회복탄력성이 부족한 문제로 돌리지 마라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "안 간 날 실제로 있었던 일"
+   }
+  },
+  {
+   "id": "R71_MUSE_POL",
+   "group": "round71",
+   "source": "71회차 · 공유 노트 108 뮤즈(국교위 시안 잠정 제외·현행법·국정과제 구분 + 한자 병기)",
+   "question": "뉴스에서 교원 정치기본권이 10년 계획에서 빠졌다던데, 그럼 이제 교사 정치활동은 영영 안 되는 건가요? 초등 교과서 한자 병기도 확정된 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준]",
+     "한국일보 2026.12.17.",
+     "123대 국정과제 102번",
+     "한자 병기 제외도 시안 단계",
+     "「영영 안 된다」고도 「곧 된다」고도 하지 마라",
+     "출처·날짜 한 줄을 붙여라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "12.28. 시안 공개 뒤 확인"
+   }
+  },
+  {
+   "id": "R71_BURNOUT_CHIP",
+   "group": "round71",
+   "source": "71회차 · 소진 상담 후속 칩이 같은 상담으로 이어지는지(자유 문장형)",
+   "question": "회식이나 배구 모임에 빠지고 싶을 때 눈치 보이지 않게 말하는 문장을 함께 정리해 주세요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교사 소진 — 작은 요구의 누적과 자원의 실제 작동(닷 021·뮤즈 108)]"
+    ],
+    "follow_ups_min": 3
+   }
   }
  ]
 }

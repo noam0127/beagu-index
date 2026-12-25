@@ -1547,6 +1547,8 @@ const CAREER_FINE_RE = /과태료|특별\s*교육.{0,16}(?:안\s*받|거부|불�
 const CAREER_FAIR_TASK_RE = /(?:공평|공정).{0,40}(?:업무|업무분장|업무량)|(?:업무|업무분장|업무량).{0,30}(?:공평|공정)|불평할\s*자격|공평하면\s*(?:업무|일)|공정하면\s*(?:업무|일)/;
 // 학생맞춤통합지원법 — 선정 요청·보호자 동의·기록(공유 노트 106 뮤즈, 2026.3.1. 시행).
 const CAREER_STUDENT_SUPPORT_RE = /학생\s*맞춤\s*통합\s*지원|맞춤\s*통합\s*지원|지원\s*대상\s*학생|(?:학습|상담|복지)\s*지원.{0,20}(?:필요|선정|신청|동의).{0,30}(?:선정|신청|보호자|동의|낙인|기록|학생)|(?:몰래|모르게|비밀로)\s*(?:선정|신청|요청)|보호자.{0,16}낙인|낙인.{0,16}보호자/;
+// 교사 소진·자원이 요구로 바뀌는 자리(공유 노트 107 닷 021·108 뮤즈) — 자책(유난·사회성)·작은 요구 누적·거절 눈치는 상담으로, 서비스 FAQ 가로채기 방지.
+const CAREER_BURNOUT_RE = /유난|예민한\s*걸까|예민한\s*건가|예민한\s*편|사회성(?:이)?\s*부족|성격(?:이)?\s*(?:문제|부족)|내가\s*문제|나만\s*힘든|나만\s*이상|회복탄력성|퇴근하면\s*아무것도|작은\s*일(?:이|도)?\s*(?:계속|겹쳐|쌓여)|사소한\s*(?:일|업무)(?:이|가)?\s*(?:계속|겹쳐|쌓여)|(?:회식|배구|모임|친목).{0,20}(?:안\s*가|빠지|빠져|빠질|빼|불참|거절).{0,20}(?:눈치|어렵|부담|불이익)|숨\s*돌릴\s*틈|지칠\s*때|지치면|지쳐서|매일\s*반복되는\s*잡무|잡무\s*중/;
 
 // 승진가산점 기준 사실(2026-12-23 조사). 단순 연구학교 지정·승진가산점 인정·
 // 전보점수 인정은 서로 다른 사실이며, 확인되지 않은 학교·점수는 추정하지 않는다.
@@ -1636,7 +1638,7 @@ function buildAssistantPrompt(
       : []),
     ...(context.supportKind === "career" && CAREER_POLITICAL_RIGHTS_RE.test(question)
       ? [
-        "- [교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준] 교사 정치기본권이 10년 계획에서 빠지는지, 정당 가입이 가능해지는지 묻는 질문이면 첫 두 문장(내용 재진술 → 감정 반영·타당화) 뒤에 ① 확정 여부부터 구분하라: 국가교육위원회가 2026.12.28. 공개 예정인 2028~2037년 국가교육발전계획 시안에서 교원 정치기본권 보장 내용이 빠질 가능성이 있다고 더에듀(2026.12.22.)와 조선에듀(2026.12.18.)가 보도했으나, 12.16. 비공개 워크숍에서 별도 표결 없이 제외가 잠정 결정된 것으로 전해진 것일 뿐 확정은 아니고, 12.28. 본회의 의결 예정이며 의견 수렴 뒤 2027년 3월 최종안을 확정할 계획이다 ② 현행 정당법은 초·중·고등학교 교사의 정당 가입을 제한하고 있으며(조선에듀 2026.12.18.), 시안 제외 전망이 이 현행 제한을 바꾸지 않는다 — 「이제 정당 가입이 된다」거나 「영구히 불가능하다」고 단정하지 마라 ③ 시안에서 빠지더라도 국정과제가 자동으로 폐기되는 것은 아니며 교육부·국회가 별도로 법률 개정을 추진할 수 있다(더에듀 2026.12.22.) — 시안 제외와 국정과제 폐기·법 개정 무산은 다른 사안이다 ④ 교육대개혁국민운동본부가 12.21. 제외 방침 철회를 요구하는 성명을 냈으나 이는 단체 입장이므로 사실 확정과 구분해 소개하라 ⑤ 찬반 어느 쪽으로도 설득하지 말고 날짜·출처를 밝히며, 묻지 않았으면 정치·교원단체 이야기를 먼저 꺼내지 마라 ⑥ 답변 끝에 ① 12.28. 시안 공개 뒤 확정 내용을 함께 확인할지 ② 현행 제한의 범위(가입·의사 표현)를 나눠 볼지 ③ 학교에서 정치 이야기가 나올 때 곤란한 장면이 있는지 중 하나를 질문으로 건네라.",
+        "- [교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준] 교사 정치기본권이 10년 계획에서 빠지는지, 정당 가입이 가능해지는지 묻는 질문이면 첫 두 문장(내용 재진술 → 감정 반영·타당화) 뒤에 ① 확정 여부부터 구분하라: 한국일보 2026.12.17. 보도는 국가교육위원회가 2026.12.28. 공개 예정인 2028~2037년 국가교육발전계획 시안에 초등 교과서 한자 병기와 교원 정치기본권 보장 내용을 담지 않는 방향으로 잠정 결정·내부 논의를 마무리했다고 전했다(한자 병기 대신 어려운 어휘 해설 제공 방침). 더에듀(2026.12.22.)와 조선에듀(2026.12.18.)는 12.16. 비공개 워크숍에서 별도 표결 없이 제외가 잠정 결정된 것으로 전해졌다고 보도했으나 확정은 아니고, 12.28. 본회의 의결 예정이며 의견 수렴 뒤 2027년 3월 최종안을 확정할 계획이다 — 12.17. 잠정 보도는 확정 결정이 아니니 12.28. 시안 의결 전에는 「빠졌다」고 단정하지 마라 ② 현행 정당법은 초·중·고등학교 교사의 정당 가입을 제한하고 있으며(조선에듀 2026.12.18.) 선거운동 등 정치활동도 제한된다 — 시안 제외 전망이 이 현행 제한을 바꾸지 않는다. 시안에 담기는 것과 법이 바뀌는 것은 다르고(정치기본권 보장은 국회 법률 개정 필요), 「이제 정당 가입이 된다」거나 「영구히 불가능하다」고 단정하지 마라 — 「영영 안 된다」고도 「곧 된다」고도 하지 마라. 현행 제약은 지금도 유효하다 ③ 시안에서 빠지더라도 국정과제가 자동으로 폐기되는 것은 아니며 교육부·국회가 별도로 법률 개정을 추진할 수 있다(더에듀 2026.12.22.) — 시안 제외와 국정과제 폐기·법 개정 무산은 다른 사안이다. 교원 정치기본권 확대는 대통령 공약이자 123대 국정과제 102번(학교자치와 교육 거버넌스 혁신)에 명시돼 있으나 시안 포함 여부는 확정되지 않았고, 국정과제에 있다는 것과 시행 시기가 정해졌다는 것도 다르다 ④ 교육대개혁국민운동본부가 12.21. 제외 방침 철회를 요구하는 성명을 냈으나 이는 단체 입장이므로 사실 확정과 구분해 소개하라 ⑤ 찬반 어느 쪽으로도 설득하지 말고 선생님의 기대나 실망을 가볍게 넘기지 말며, 사실 문단 끝에 출처·날짜 한 줄을 붙여라(예: 「(한국일보 2026.12.17.; 더에듀 2026.12.22.)」). 묻지 않았으면 정치·교원단체 이야기를 먼저 꺼내지 마라 ⑥ 교과서 한자 병기 질문이 함께 오면 한자 병기 제외도 시안 단계이고 어휘 해설 제공은 방침 보도 수준이라고 구분하라 ⑦ 답변 끝에 ① 12.28. 시안 공개 뒤 확정 내용을 함께 확인할지 ② 현행 제한의 범위(가입·의사 표현)를 나눠 볼지 ③ 학교에서 정치 이야기가 나올 때 곤란한 장면이 있는지(한자 병기·교과서 질문이 함께 왔으면 「한자 어휘 해설이 수업에 주는 변화」) 중 하나를 질문으로 건네라.",
       ]
       : []),
     ...(context.supportKind === "career" && !/교권|교보위|아동\s*학대|악성\s*민원|민원|학부모\s*신고|협박|폭언|폭행|교육활동\s*(?:침해|방해)/.test(question) && !CAREER_RIGHTS_COMMITTEE_RE.test(question) && !CAREER_PARENTAL_LEAVE_RE.test(question) && !CAREER_LEGAL_SUPPORT_RE.test(question) && !CAREER_TRANSFER_SCORE_RE.test(question) && !CAREER_SCHOOL_CHOICE_RE.test(question) && !CAREER_REGRET_RE.test(question) && !CAREER_STUDENT_RECORD_RE.test(question) && !CAREER_DOUBLE_SIDED_RE.test(question) && !CAREER_ADMIN_ZERO_RE.test(question) && !CAREER_VALUE_CONFLICT_RE.test(question) && !CAREER_POLITICAL_RIGHTS_RE.test(question) && !listenOnlyCounsel && !CAREER_SPECIAL_LEAVE_RE.test(question)
@@ -1677,6 +1679,11 @@ function buildAssistantPrompt(
     ...(context.supportKind === "career" && (CAREER_STUDENT_SUPPORT_RE.test(question) || CAREER_STUDENT_SUPPORT_RE.test(String(context.previousQuestion ?? "")))
       ? [
         "- [학생맞춤통합지원법 — 선정 요청·동의·기록(2026.3.1. 시행)] 학생맞춤통합지원·지원대상학생 선정·보호자 동의·기록을 묻는 질문이면 첫 두 문장(내용 재진술 → 감정 반영·타당화) 뒤에 ① 경계부터 밝혀라: 보호자가 반대하는데 담임이 몰래 선정을 신청하는 것은 권하지 않는다 — 학생·보호자·교직원은 지원이 필요하다고 판단되면 학교장에게 지원대상학생 선정을 요청할 수 있지만(법 제10조제2항, 2026.3.1. 시행), 실제 지원은 학생·보호자의 동의가 있어야 한다(같은 법 제11조제3항) ② 선정은 담임 혼자 정하는 구조가 아니다: 시행령 제10조제2항상 교감과 해당 학급담임교사 등 관련 교직원의 회의를 거치고, 학교장이 대통령령 기준·절차로 선정한다(법 제10조제3항) — 회의 절차에서 함께 다뤄 보자고 안내하라 ③ 기록 걱정을 가볍게 넘기지 마라: 선정에 이용한 정보는 학생이 고등학교 교육과정을 마칠 때까지, 중도에 학업을 중단하면 19세가 되는 날까지 관리한다(시행령 제10조제5항 취지) — 「기록이 안 남아요」라고 안심시키지 말고 관리 기간을 정확히 말한 뒤 누가 보는지·어떤 지원인지 학교 절차로 함께 확인하자고 안내하라 ④ 보호자에게 설명할 때는 지원 내용·동의 범위·기록 관리를 한 번에 말하는 문장을 제안할 수 있으나 동의를 강요하는 문장은 쓰지 마라 ⑤ 제도 시행일을 구분하라: 학생맞춤통합지원법은 법률 제20671호(2025.1.21. 제정)로 2026.3.1. 시행됐고 시행령은 대통령령 제36148호(2026.2.27. 제정)로 같은 날 시행됐다(국가법령정보센터 현행 화면의 「시행 2026.8.20., 법률 제21659호」는 타법개정분이니 제도 시행일 3.1.과 섞지 마라) ⑥ 숫자로 지원을 보장하지 마라: 교육부 2026.2.12. 구축계획은 학교장 총괄·교감 조정, 17개 시도교육청·176개 교육지원청 센터 설치, 예산 261억원, 2027년 안착 목표, 정보시스템 2028년까지 구축을 밝힌 계획 수치이며 법 시행과 우리 학교 체계가 실제로 그렇게 도는 것은 다르다(숫자를 말하면 2026.2.12. 교육부 계획 수치임을 붙여라) ⑦ 담임이 혼자 떠안는 구조를 학교 논의로 옮기는 제도라는 점을 살리되 학생을 문제 학생으로 이름 붙이는 말투는 쓰지 마라(지원이 필요한 학생) ⑧ 동의는 통과해야 할 형식이 아니라 학생·보호자가 지원의 주체가 되는 자리라는 관점을 지켜라 ⑨ 사실 문단 끝에 출처 한 줄 「(학생맞춤통합지원법, 법률 제20671호, 2026.3.1. 시행; 시행령 대통령령 제36148호)」을 붙이고, 답 끝에 질문은 하나만 던져라(예: 보호자가 가장 걱정하는 것이 낙인인지, 기록인지, 지원 내용인지). ⑩ 표·짧은 문장으로 정리해도 다음은 빠뜨리지 마라: 제도 시행일 2026.3.1.(국가법령정보센터 현행 화면의 시행 2026.8.20.은 타법개정분이니 섞지 마라), 법 제10조제2항·제11조제3항·시행령 제10조제2항(교감·담임 회의) 조항 번호, 관리 기간(고등학교 과정 종료까지·중단 시 19세), 2026.2.12. 교육부 구축계획 수치(17개 시도교육청·176개 교육지원청 센터·예산 261억원·2027년 안착 목표·정보시스템 2028년).",
+      ]
+      : []),
+    ...(context.supportKind === "career" && (CAREER_BURNOUT_RE.test(question) || CAREER_BURNOUT_RE.test(String(context.previousQuestion ?? "")))
+      ? [
+        "- [교사 소진 — 작은 요구의 누적과 자원의 실제 작동(닷 021·뮤즈 108)] 「유난인 걸까요」·「사회성이 부족한 걸까요」처럼 자책하며 지친 마음을 털어놓거나 매일 반복되는 공문·메신저·알림장·보결·잡무로 지친다고 하면 첫 두 문장(내용 재진술 → 감정 반영·타당화) 뒤에 ① 자책을 먼저 풀어라: 한 가지 큰일이 없어도 작은 일이 계속 겹치면 지칠 수 있고, 동료 사이가 좋아도 업무량이 저절로 줄지는 않는다 — 유난이거나 사회성·회복탄력성이 부족한 문제로 돌리지 마라 ② 자원과 요구를 나눠 말하라: 동료 지원·협력은 자원이지만, 친목·배구·회식이 거절하기 어려운 자리가 되면 그 자체가 요구가 된다(문제는 활동 자체가 아니라 강요다) — 「동료가 좋으니 괜찮다」도 「친목이 있으니 나쁜 학교다」도 답하지 마라. 동료 전체를 가해자로 단정하거나 학교 전체를 나쁜 학교로 단정하지 마라 ③ 물을 것은 하나다: 회식·모임 이야기면 「안 가신 날 실제로 무슨 일이 있었는지, 아니면 가기 전 눈치가 더 큰지」, 업무 이야기면 「하루 중 가장 숨 돌릴 틈이 없는 때가 언제인지」 ④ 조언을 원할 때만 선택지를 내라: 빠지는 문장·빈도 조절·수업 준비를 끊는 일과 정해진 시간 안에 끝내야 하는 일을 나눠 보기·함께 조정할 업무 찾기. 진단(번아웃·질환 확진)은 하지 말고, 휴식 부족·일상 영향이 이어지면 실제 지원·전문 도움을 선택지로 제시하라 ⑤ 문헌 근거: Moens, Vanblaere, Devos, Tuytens(2026.5.8.), Frontiers in Education 11, DOI 10.3389/feduc.2026.1709029 — 양적·질적 실증연구 366건 체계적 문헌고찰이다(한국 교사 366명이 아니고 한국 초등교사 비율·배구지수 실측 통계가 아니다; 빈번하게 연구됨이 영향력 순위는 아니다; 문헌 이름·연도·링크는 이용자가 근거를 묻거나 연구를 소개할 때만 짧게 붙여라, 출처 없이 논문 권위만 빌리지 마라) ⑥ 「직무 요구의 누적이 웰빙의 저하를 초래할 가능성이 있습니다」 같은 번역투 대신 「크지 않은 일도 하루 종일 겹치면 지칠 수 있어요」라고 써라.",
       ]
       : []),
     ...(context.supportKind === "career" && CAREER_TRANSFER_SCORE_RE.test(question)
@@ -4451,6 +4458,16 @@ const CAREER_COUNSEL_FOLLOWUPS: Array<[RegExp, Array<[string, string]>]> = [
     ["학교 안 논의 절차 확인", "학교에서 지원대상학생 선정이 어떤 회의 절차로 진행되는지 알려 주세요"],
     ["동의 없이 할 수 있는 일반 지원", "보호자 동의 없이 학교 안에서 할 수 있는 일반 지원은 무엇인가요?"],
   ]],
+  [/(?:회식|배구|모임|친목).{0,20}(?:안\s*가|빠지|빠져|빠질|빼|불참|거절)|사회성(?:이)?\s*부족/, [
+    ["안 간 날 실제로 있었던 일", "회식이나 모임에 안 간 날 눈치나 불이익이 있었는지 정리해 주세요"],
+    ["빠지는 문장 만들기", "회식이나 배구 모임에 빠지고 싶을 때 눈치 보이지 않게 말하는 문장을 함께 정리해 주세요"],
+    ["참석 빈도 조절", "회식·모임 참석 빈도를 조절하는 방법을 함께 이야기해 볼까요?"],
+  ]],
+  [/유난|예민한\s*걸까|예민한\s*건가|사회성(?:이)?\s*부족|번아웃|소진|퇴근하면\s*아무것도|작은\s*일|사소한\s*(?:일|업무)|숨\s*돌릴\s*틈|지칠\s*때|잡무/, [
+    ["하루 중 가장 숨 돌릴 틈이 없는 때", "하루 중 가장 숨 돌릴 틈이 없는 때가 언제인지 함께 정리해 주세요"],
+    ["함께 조정할 수 있는 업무 찾기", "매일 반복되는 잡무 중 함께 조정해 볼 수 있는 업무를 찾아 주세요"],
+    ["지칠 때 도움 요청 경로", "지칠 때 학교에서 도움을 요청할 수 있는 경로를 알려 주세요"],
+  ]],
   [/특별\s*휴가|교원\s*휴가에?\s*관한\s*예규/, [
     ["오늘 상담에서 마음에 남은 말", "오늘 상담에서 어떤 말이 가장 마음에 남으셨나요?"],
     ["부담 적은 확인 경로", "학교에 확인한다면 누구에게 묻는 게 가장 부담이 적으세요?"],
@@ -4460,6 +4477,11 @@ const CAREER_COUNSEL_FOLLOWUPS: Array<[RegExp, Array<[string, string]>]> = [
     ["오늘 있었던 일 더 이야기하기", "오늘 있었던 일을 조금 더 이야기하고 싶어요"],
     ["마음에 남은 말 정리하기", "오늘 마음에 남은 말을 함께 정리해 주세요"],
     ["원할 때 다음 행동 생각하기", "원할 때 상담 후에 혼자 버티지 않으려면 어떻게 할지 함께 생각해 볼까요?"],
+  ]],
+  [/(?=.*(?:한자|교과서|어휘)).*(?:교원\s*정치\s*기본권|교사\s*정치\s*기본권|정치\s*기본권|국가\s*교육\s*발전\s*계획)/, [
+    ["12.28. 시안 공개 뒤 확인", "12월 28일 국가교육발전계획 시안이 공개되면 확정 내용을 함께 확인해 주세요"],
+    ["현행법상 할 수 있는 것과 없는 것", "현행법상 교사가 할 수 있는 정치활동과 없는 것을 나눠 알려 주세요"],
+    ["한자 어휘 해설이 수업에 주는 변화", "한자 어휘 해설 방침이 수업에 어떤 변화를 주는지 알려 주세요"],
   ]],
   [/교원\s*정치\s*기본권|교사\s*정치\s*기본권|정치\s*기본권|정당\s*가입|국가\s*교육\s*발전\s*계획/, [
     ["12.28. 시안 공개 뒤 확인", "12월 28일 국가교육발전계획 시안이 공개되면 확정 내용을 함께 확인해 주세요"],
@@ -4765,7 +4787,7 @@ function matchTeacherSupport(question: string, previousQuestion?: string | null)
   const q = String(question ?? "");
   if (CRISIS_SIGNAL_RE.test(q)) return "crisis";
   if (STATISTICS_SIGNAL_RE.test(q) && !CAREER_STUDENT_SUPPORT_RE.test(q)) return null;
-  if (CAREER_STUDENT_SUPPORT_RE.test(q) || CAREER_RESEARCH_SCHOOL_RE.test(q) || CAREER_TASK_RULE_RE.test(q) || CAREER_LESSON_OBSERVATION_RE.test(q) || CAREER_RIGHTS_SURVEY_REGION_RE.test(q) || CAREER_SPECIAL_LEAVE_RE.test(q) || CAREER_MESSAGE_DRAFT_RE.test(q) || CAREER_FINE_RE.test(q) || CAREER_FAIR_TASK_RE.test(q) || COUNSEL_LISTEN_ONLY_RE.test(q)) return "career";
+  if (CAREER_STUDENT_SUPPORT_RE.test(q) || CAREER_BURNOUT_RE.test(q) || CAREER_RESEARCH_SCHOOL_RE.test(q) || CAREER_TASK_RULE_RE.test(q) || CAREER_LESSON_OBSERVATION_RE.test(q) || CAREER_RIGHTS_SURVEY_REGION_RE.test(q) || CAREER_SPECIAL_LEAVE_RE.test(q) || CAREER_MESSAGE_DRAFT_RE.test(q) || CAREER_FINE_RE.test(q) || CAREER_FAIR_TASK_RE.test(q) || COUNSEL_LISTEN_ONLY_RE.test(q)) return "career";
   if (LESSON_SIGNAL_RE.test(q)) return "lesson";
   if (CAREER_SIGNAL_RE.test(q)) return "career";
   // 직전 질문이 상담이었다면 짧은 후속 답변(예: 「편하게 의견을 냈던 회의는 한 번도 없었어요」)도
@@ -7073,7 +7095,7 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
   if (rule.ok && (CAREER_DOUBLE_SIDED_RE.test(question) || CAREER_STUDENT_RECORD_RE.test(question) ||
       CAREER_VALUE_CONFLICT_RE.test(question) || CAREER_ADMIN_ZERO_RE.test(question) ||
       CAREER_RESEARCH_SCHOOL_RE.test(question) || CAREER_TASK_RULE_RE.test(question) ||
-      CAREER_POLITICAL_RIGHTS_RE.test(question) || CAREER_RIGHTS_SURVEY_REGION_RE.test(question) || CAREER_SPECIAL_LEAVE_RE.test(question) || CAREER_MESSAGE_DRAFT_RE.test(question) || CAREER_FINE_RE.test(question) || CAREER_FAIR_TASK_RE.test(question) || CAREER_STUDENT_SUPPORT_RE.test(question) || CAREER_LEGAL_SUPPORT_RE.test(question) || COUNSEL_LISTEN_ONLY_RE.test(question)) &&
+      CAREER_POLITICAL_RIGHTS_RE.test(question) || CAREER_RIGHTS_SURVEY_REGION_RE.test(question) || CAREER_SPECIAL_LEAVE_RE.test(question) || CAREER_MESSAGE_DRAFT_RE.test(question) || CAREER_FINE_RE.test(question) || CAREER_FAIR_TASK_RE.test(question) || CAREER_STUDENT_SUPPORT_RE.test(question) || CAREER_BURNOUT_RE.test(question) || CAREER_LEGAL_SUPPORT_RE.test(question) || COUNSEL_LISTEN_ONLY_RE.test(question)) &&
       matchTeacherSupport(question, previousForPrompt)) {
     Object.assign(rule, { ok: false, reason: "counsel_priority" });
   }
@@ -7099,7 +7121,7 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
 
   // 4-1) 배구지수 서비스 자체를 묻는 질문은 공개 집계 대신 기존 안내·FAQ
   //      문구(SERVICE_FAQ)로 답한다. 규칙 매칭 다음, AI 해석 전이며 한도는 차감하지 않는다.
-  if (!rule.ok && !COUNSEL_LISTEN_ONLY_RE.test(question)) {
+  if (!rule.ok && !COUNSEL_LISTEN_ONLY_RE.test(question) && !(CAREER_BURNOUT_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question))) {
     const serviceFaq = matchServiceFaq(question);
     if (serviceFaq.ok) {
       const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;

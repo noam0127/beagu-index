@@ -1183,3 +1183,53 @@ test("71회차 추가: 닷 019 보완 4항 — 학부모 대상 메신저 문장
   assert.match(src, /쓰레기통 뒤집기/);
   assert.match(src, /고령 교원 자리를 빼놓는 배려/);
 });
+
+test("71회차 추가2: 공유 노트 107·108 — 교사 소진(작은 요구 누적·자원→요구) + 국교위 시안 잠정·현행법·국정과제 구분", async () => {
+  // 닷 021 — 유난 자책·잡무 누적
+  resetEdgeHarness();
+  const d1 = await askEdge("큰 민원도 없고 동료도 좋은데, 매일 공문이랑 메신저랑 알림장, 보결 때문에 퇴근하면 아무것도 못 해요. 제가 유난인 걸까요?", { level: 0, aiLevel: "basic" });
+  assert.equal(d1.data.status, "service_answer");
+  assert.equal(d1.data.intent, "teacher_support");
+  assert.equal(d1.data.support_kind, "career");
+  const s1 = getAssistantSystems().join("\n");
+  assert.match(s1, /\[교사 소진 — 작은 요구의 누적과 자원의 실제 작동\(닷 021·뮤즈 108\)\]/);
+  assert.match(s1, /한 가지 큰일이 없어도 작은 일이 계속 겹치면 지칠 수 있고/);
+  assert.match(s1, /동료 지원·협력은 자원이지만, 친목·배구·회식이 거절하기 어려운 자리가 되면 그 자체가 요구가 된다/);
+  assert.match(s1, /실증연구 366건 체계적 문헌고찰/);
+  assert.match(s1, /한국 교사 366명이 아니고/);
+  assert.match(s1, /빈번하게 연구됨이 영향력 순위는 아니다/);
+  assert.match(s1, /진단\(번아웃·질환 확진\)은 하지 말고/);
+  const fu1 = (d1.data.follow_ups || []).map((f) => f.label);
+  assert.equal(fu1.length, 3);
+  assert.equal(fu1[0], "하루 중 가장 숨 돌릴 틈이 없는 때");
+
+  // 뮤즈 108 — 회식·배구 거절 눈치 + 사회성 자책
+  resetEdgeHarness();
+  const d2 = await askEdge("동료들은 다 좋은데 회식·배구 모임에 안 가면 눈치가 보여요. 제가 사회성이 부족한 걸까요?", { level: 0, aiLevel: "basic" });
+  assert.equal(d2.data.status, "service_answer");
+  assert.equal(d2.data.support_kind, "career");
+  const s2 = getAssistantSystems().join("\n");
+  assert.match(s2, /\[교사 소진 — 작은 요구의 누적과 자원의 실제 작동/);
+  assert.match(s2, /「동료가 좋으니 괜찮다」도 「친목이 있으니 나쁜 학교다」도 답하지 마라/);
+  assert.equal((d2.data.follow_ups || [])[0].label, "안 간 날 실제로 있었던 일");
+  resetEdgeHarness();
+  const d2b = await askEdge((d2.data.follow_ups || [])[1].question, { level: 0, aiLevel: "basic" });
+  assert.equal(d2b.data.status, "service_answer");
+  assert.equal(d2b.data.support_kind, "career");
+
+  // 뮤즈 108 — 국교위 시안 잠정·현행법·국정과제 구분 + 한자 병기
+  resetEdgeHarness();
+  const d3 = await askEdge("뉴스에서 교원 정치기본권이 10년 계획에서 빠졌다던데, 그럼 이제 교사 정치활동은 영영 안 되는 건가요? 초등 교과서 한자 병기도 확정된 건가요?", { level: 0, aiLevel: "basic" });
+  assert.equal(d3.data.status, "service_answer");
+  assert.equal(d3.data.support_kind, "career");
+  const s3 = getAssistantSystems().join("\n");
+  assert.match(s3, /\[교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준\]/);
+  assert.match(s3, /한국일보 2026\.12\.17\./);
+  assert.match(s3, /123대 국정과제 102번/);
+  assert.match(s3, /한자 병기 제외도 시안 단계/);
+  assert.match(s3, /「영영 안 된다」고도 「곧 된다」고도 하지 마라/);
+  assert.match(s3, /출처·날짜 한 줄을 붙여라/);
+  const fu3 = (d3.data.follow_ups || []).map((f) => f.label);
+  assert.equal(fu3.length, 3);
+  assert.equal(fu3[2], "한자 어휘 해설이 수업에 주는 변화");
+});
