@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25T20:51:20.226Z",
+ "updatedAt": "2026-12-25T21:14:28.947Z",
  "round": "85회차",
  "passRatePct": 100,
  "passIds": [
@@ -351,6 +351,21 @@
   "R86_B88_CHONGDAE",
   "R86_B88_JEONGA",
   "R86_B88_HAKNYEON",
-  "R86_B87_HYEOKSIN"
+  "R86_B87_HYEOKSIN",
+  "R87_D261_A",
+  "R87_D261_B",
+  "R87_D261_C",
+  "R87_M262_ADOPTION",
+  "R87_M262_ADOPTION_VAR",
+  "R87_D265_A",
+  "R87_D265_B",
+  "R87_D265_C",
+  "R87_D248_C_NOSAY",
+  "R87_M256_OUTSIDE_NOSAY",
+  "R87_B89_SINWOO",
+  "R87_B89_POKHAENG",
+  "R87_B89_BADMIN",
+  "R87_B89_94",
+  "R87_B89_GEUPSIK"
  ]
 }

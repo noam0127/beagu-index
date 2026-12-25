@@ -2069,7 +2069,50 @@ test("86회차 소스 계약: 공유 노트 248·250(혼자 버티는 교사·�
   assert.ok(src.includes("[\"병가에 병원명 요구 대응\""));
   assert.ok(src.includes("[\"총대 없는 학교의 의사결정\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 231;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 232;"));
   // 난임휴직 질문에 육아휴직 수당 MustSay가 붙지 않는다.
   assert.ok(src.includes("CAREER_PARENTAL_LEAVE_RE.test(q) && !CAREER_INFERTILITY_LEAVE_RE.test(q) && /수당|월급|급여|돈|얼마|지급/.test(q)"));
+});
+
+test("87회차 소스 계약: 공유 노트 261·262(자책과 책임 구분·입양휴가 20일) + 265(체험학습 횟수) + 248/250/256 남은 보강 + 🧠 배치 89 + edge_version", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 261·262 — 실수 뒤 자책과 구체적 책임 구분.
+  assert.ok(src.includes("const CAREER_SELF_BLAME_RE = "));
+  assert.ok(src.includes("[실수 뒤 자책과 구체적 책임 구분 — 사실·바꿀 행동·자기평가를 나눈다(닷 261·뮤즈 262)]"));
+  assert.ok(src.includes("오늘 짜증을 냈다는 사실과 선생님에게 자격이 없다는 판단은 같지 않아요"));
+  assert.ok(src.includes("사과는 처방이 아니라 선택지다"));
+  assert.ok(src.includes("「아까 큰 소리로 말한 건 미안해. 우리 모두가 지켜야 할 약속은 그대로야」"));
+  assert.ok(src.includes("무조건 잘못이 없다거나 교사는 다 그런다고 정당화하지 마라"));
+  assert.ok(src.includes("[\"사과 문장 초안 만들기\""));
+  // 262 — 입양휴가 본인 20일(특례법 한정·원격지 가산 제외).
+  assert.ok(src.includes("const CAREER_ADOPTION_LEAVE_RE = "));
+  assert.ok(src.includes("[입양휴가 — 본인 20일, 특례법 입양 한정·원격지 가산 제외(뮤즈 262)]"));
+  assert.ok(src.includes("입양 본인은 20일 경조사휴가이고 연가가 아니다"));
+  assert.ok(src.includes("실제 왕복 일수 가산은 「입양 외의 경조사휴가」에만 적용되므로 입양휴가에 왕복 일수를 더해 안내하지 마라"));
+  assert.ok(src.includes("원격지 왕복 일수 가산은 입양 외의 경조사휴가에만 적용돼서 입양휴가에는 왕복 일수를 더하지 않아요."));
+  assert.ok(src.includes("[\"입양휴가 신청·증빙 방법\""));
+  // 265 — 체험학습 횟수와 실제 업무부담·교직문화 구분.
+  assert.ok(src.includes("const CAREER_FIELD_TRIP_RE = "));
+  assert.ok(src.includes("[체험학습 횟수와 실제 업무부담·교직문화 구분(닷 265)]"));
+  assert.ok(src.includes("「몇 번 가는지만으로 그 학교 분위기를 판단하기는 어려워요」처럼 말하라"));
+  assert.ok(src.includes("「그렇게 일반화할 수 있는 확인된 결과는 없어요」라고 답하고, 통계 비유의를 효과 없음·차이 없음으로 읽지 말며 어느 쪽이 우위라고 단정하지 마라"));
+  assert.ok(src.includes("[\"체험학습 업무 분담 확인\""));
+  // 86회차 남은 것 — 248 C턴(거절) 뒤 MustSay 억제·250 주수별 표·256 대상 밖 친족.
+  assert.ok(src.includes("const CAREER_SOLO_REFUSAL_RE = "));
+  assert.ok(src.includes("&& !CAREER_SOLO_REFUSAL_RE.test(q)) {"));
+  assert.ok(src.includes("거절한 턴에는 도움의 종류 목록이나 제안을 다시 나열하지 말고"));
+  assert.ok(src.includes("if (!/15\\s*주\\s*이내/.test(text) || !/16\\s*[~∼-]?\\s*21\\s*주/.test(text) || !/28\\s*주\\s*이상/.test(text)) {"));
+  assert.ok(src.includes("const CAREER_CONDOLENCE_OUTSIDE_RE = "));
+  assert.ok(src.includes("CAREER_CONDOLENCE_LEAVE_RE.test(q) && !CAREER_ADOPTION_LEAVE_RE.test(q) && !CAREER_CONDOLENCE_OUTSIDE_RE.test(q)"));
+  // 🧠 배치 89.
+  assert.ok(src.includes("또한 배치 89에서 확인된 관리자가 매년 2~3명을 골라 괴롭힘"));
+  assert.ok(src.includes("신우회 가입 강요"));
+  assert.ok(src.includes("교사를 폭행하는 학생·학부모가 상주하는 학급·학교를 탈출하는 학생"));
+  assert.ok(src.includes("샌드위치 학급 증설"));
+  assert.ok(src.includes("병가 사용률(9.4) 부정적 인식"));
+  assert.ok(src.includes("[\"관리자 표적 괴롭힘 신고 경로\""));
+  assert.ok(src.includes("[\"교사를 폭행한 학생 교권보호위원회 절차\""));
+  assert.ok(src.includes("[\"샌드위치 학급 증설 부담\""));
+  // edge_version 상수 — 배포 버전과 동기화.
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 232;"));
 });
