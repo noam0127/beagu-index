@@ -1,4 +1,4 @@
-/* v2.02.19 · 볼리 토스 미니게임 — 떨어지는 볼리 한 마리를 쳐서 계속 띄우는 한-공 토스
+/* v2.02.19 · 볼리 토스 미니게임 — 떨어지는 볼리 한 마리를 쳐서 계속 띄우는 한-공 토스 (v2.02.21: 모바일 보조 입력)
  *
  * - 석담님 지시(2026-12-25, qa 1157·1161):
  *   "배구토스게임에서 공을 하나로 줄여줘. 그 공은 상단의 볼리 이미지가 떨어져서 볼리를 때리는 걸로 하면 재밌을 것 같아.
@@ -14,6 +14,9 @@
  * - 제목줄 오른쪽 「종료하기」 버튼(.toss-end)은 모든 게임 창에 있다. 누르면 공이 날아가며 닫히고 opts.onEnd를 부른다.
  *   게임 창을 하나만 쓸지(단일 인스턴스)는 부르는 쪽(채팅 페이지·위젯)이 관리한다.
  * - 입력 엄격 분리: 데스크탑(마우스·키보드)은 click만, 모바일(터치 기기)은 pointerdown(터치)만. hover/mousemove 없음.
+ * - v2.02.21: 모바일(터치 기기)에서도 외장 키보드·보조기기의 Enter/Space와 접근성 합성 click(detail=0)은
+ *   토스 1회로 받는다. 터치 1회가 뒤따르는 호환 click은 포인터 종류·click detail·터치 시각(700ms)으로 걸러
+ *   두 번 세지 않는다. 데스크탑 클릭·터치 전용 정책과 점수·한도·보상은 그대로다.
  * - 10초 이상 공을 놓치지 않고 버티면 배구공 1개 적립(beagu-level-api action=toss_award).
  *   하루 5개·최소 간격·Lv.0 상한(99개) 등 자격·한도 판단은 전부 서버가 한다. 이 화면은 서버가 준 결과만 보여 준다.
  * - 이 엔진은 화면만 그린다. 넘겨받은 container 안에만 게임판을 붙인다(전체 화면·좌측 메뉴를 덮지 않는다).
@@ -21,7 +24,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || typeof document === "undefined") return;
-  if (window.BeaguBollyToss && window.BeaguBollyToss.version === "v2.02.19") return;
+  if (window.BeaguBollyToss && window.BeaguBollyToss.version === "v2.02.21") return;
 
   const NS = "http://www.w3.org/2000/svg";
   const TOSS_GRAVITY = 900;
@@ -29,6 +32,7 @@
   const TOSS_LEVEL_API = "https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api";
   const TOSS_EXIT_AWARD_WAIT_MS = 1400;
   const TOSS_EXIT_ANIM_MS = 360;
+  const TOSS_TOUCH_CLICK_GUARD_MS = 700; // v2.02.21: 터치 직후 따라오는 호환 click을 같은 토스로 보고 무시하는 시간
   const DEFAULT_STAGE_LABEL = "볼리가 답을 찾고 있어요";
 
   function svgNode(tag, attrs) {
@@ -445,15 +449,25 @@
       el.setAttribute("aria-label", "떨어지는 볼리를 쳐서 띄우기");
       el.append(bollySvg());
       if (touchMode) {
-        // 모바일: 터치(pointerdown)로만. click 핸들러는 달지 않는다.
+        // 모바일: 터치(pointerdown)로 토스한다. 다만 외장 키보드·보조기기의 Enter/Space와 접근성 합성 click(detail=0)은 받는다(v2.02.21).
+        // 일반 터치 1회가 뒤따르는 호환 click이 두 번 세지 않도록 포인터 종류·click detail·터치 시각으로 가른다.
+        let lastTouchDownAt = -1e9;
         el.addEventListener("pointerdown", (event) => {
           if (event.pointerType === "mouse") return;
           event.preventDefault();
+          lastTouchDownAt = nowMs();
           bump();
         }, { passive: false });
         if (typeof window.PointerEvent === "undefined") {
-          el.addEventListener("touchstart", (event) => { event.preventDefault(); bump(); }, { passive: false });
+          el.addEventListener("touchstart", (event) => { event.preventDefault(); lastTouchDownAt = nowMs(); bump(); }, { passive: false });
         }
+        el.addEventListener("click", (event) => {
+          if (event.pointerType === "touch") return; // 터치가 만든 click — pointerdown·touchstart가 이미 셌다
+          if (typeof event.detail === "number" && event.detail > 0) return; // 실제 포인터 클릭(마우스·터치 호환 click)은 받지 않는다
+          if (nowMs() - lastTouchDownAt < TOSS_TOUCH_CLICK_GUARD_MS) return; // 터치 직후 합성 click 이중 카운트 방지
+          event.preventDefault();
+          bump();
+        });
       } else {
         // 데스크탑: 클릭(마우스·Enter/Space)으로만. pointerdown·touch는 달지 않고 hover/mousemove도 쓰지 않는다.
         el.addEventListener("click", (event) => {
@@ -562,5 +576,5 @@
     return controller;
   }
 
-  window.BeaguBollyToss = { version: "v2.02.19", mount };
+  window.BeaguBollyToss = { version: "v2.02.21", mount };
 })();
