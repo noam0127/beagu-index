@@ -1906,3 +1906,23 @@ test("80회차 소스 계약: 공유 노트 182·183·189·193·194 + 2026 지�
   assert.match(src, /「감님」\(교감을 줄여 부르는 은어\)/);
   assert.match(src, /「입김이 센 편」/);
 });
+
+test("82회차 소스 계약: 공유 노트 219(동학년 협업·전문적 판단) + 197·208·195-B 결정 보충 + 🧠 배치 83", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 219 — 동학년 협업과 전문적 판단 제한(공동 목표 vs 수업 방법) 상담 경로·지침.
+  assert.match(src, /const CAREER_GRADE_COLLAB_RE = /);
+  assert.match(src, /\[동학년 협업과 전문적 판단 — 공동 목표와 수업 방법을 구분\(닷 219\)\]/);
+  assert.match(src, /그 목표에 도달하는 수업 방법\(활동 순서·설명 방식·자료의 양\)인지 한 가지 질문으로 물어라/);
+  assert.match(src, /교사의 자율권을 무제한으로 설명하지 말고/);
+  assert.match(src, /\["동학년 협의에서 바꿀 부분 설명하는 문장"/);
+  // 반복 생략 보충 — 197 경과조치·208 수당 구간/두 번째 휴직자 특례·195-B 끝 질문.
+  assert.match(src, /function applyCareerMustSay/);
+  assert.match(src, /경과조치로 2028\.6\.23\.까지 장기재직휴가 3일을 쓸 수 있어요/);
+  assert.match(src, /1~3개월째는 월 250만 원, 4~6개월째는 월 200만 원이고/);
+  assert.match(src, /두 번째 휴직자는 3~6개월째 상한이 300만·350만·400만·450만 원으로 올라가요/);
+  assert.match(src, /이미 정한 안건도 새 사정이 생기면 다시 꺼내 볼 수 있나요\?/);
+  // 🧠 배치 83.
+  assert.match(src, /또한 배치 83에서 확인된 행정실 업무 미루기/);
+  assert.match(src, /「장감님」\(교장·교감 지칭\)·「칼퇴 분위기」/);
+  assert.match(src, /전입교사 어려운 학년·업무 배정·4050 원로교사급 대우 요구/);
+});

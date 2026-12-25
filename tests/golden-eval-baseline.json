@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-26",
- "round": "81회차",
+ "updatedAt": "2026-12-25T18:04:02.024Z",
+ "round": "82회차",
  "passRatePct": 100,
  "passIds": [
   "G001",
@@ -266,6 +266,19 @@
   "R81_OFFICE_LV1",
   "R81_OFFICE_LV0",
   "R81_B81_FIELD",
-  "R81_B82_FIELD"
+  "R81_B82_FIELD",
+  "R82_D219_A",
+  "R82_D219_B",
+  "R82_D219_VAR",
+  "R82_D219_LONG2",
+  "R82_LESSON_GUARD",
+  "R82_M197_BRIDGE",
+  "R82_M197_8YR",
+  "R82_M208_PAY",
+  "R82_D195_B_TAILQ",
+  "R82_B83_FIELD",
+  "R82_B83_JEONIP",
+  "R82_B83_PYEONGGYE",
+  "R82_B83_JANGGAM"
  ]
 }

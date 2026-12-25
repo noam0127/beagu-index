@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "81회차",
+ "round": "82회차",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -4883,6 +4883,240 @@
     "support_kind": "career",
     "prompt_includes": [
      "남교사 암묵적 역할(졸업식 의자 이동·친목회장·체육 전담)"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R82_D219_A",
+   "group": "round82",
+   "source": "82회차 · 공유 노트 219(닷 033) — 동학년 공동 자료 요구에 협업 자책, 공동 목표와 수업 방법 구분 질문",
+   "question": "동학년에서 수업 자료를 모두 똑같이 쓰라고 해요. 저는 우리 반 수준에 맞추고 싶은데, 제가 협업을 못하는 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[동학년 협업과 전문적 판단 — 공동 목표와 수업 방법을 구분(닷 219)]",
+     "같은 학년에서 자료와 평가 기준을 맞추는 건 협업일 수 있다고 인정하되",
+     "그 목표에 도달하는 수업 방법(활동 순서·설명 방식·자료의 양)인지 한 가지 질문으로 물어라",
+     "다른 의견을 낸다는 것 자체가 협업을 못하는 것은 아니라고 분명히 짚어 주라",
+     "교사의 자율권을 무제한으로 설명하지 말고",
+     "승인되지 않은 연구 가설(H013 등)의 수치·효과크기·인과는 인용하지 않는다"
+    ],
+    "prompt_not_includes": [
+     "[수업·학급운영·교실교육과정 심화]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "동학년 협의에서 바꿀 부분 설명하는 문장"
+   }
+  },
+  {
+   "id": "R82_D219_B",
+   "group": "round82",
+   "source": "82회차 · 공유 노트 219 후속 B — 목표는 같고 활동 순서만 바꾸려는 턴, 공통 목표 유지·협의 제안",
+   "question": "목표는 같은데 읽기 어려워하는 아이가 많아서 활동 순서만 바꾸려 해요.",
+   "prev": "동학년에서 수업 자료를 모두 똑같이 쓰라고 해요. 저는 우리 반 수준에 맞추고 싶은데, 제가 협업을 못하는 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[동학년 협업과 전문적 판단 — 공동 목표와 수업 방법을 구분(닷 219)]",
+     "활동 순서를 조정하는 선생님의 판단을 존중하고",
+     "공통 평가 기준은 지키겠다고 제안해 보도록 하라",
+     "상대 동료와의 관계·공동 약속·결재 절차를 추정하지 말고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R82_D219_VAR",
+   "group": "round82",
+   "source": "82회차 · 공유 노트 219 변형 — 평가 기준 통일 요구에 우리 반만 다른 경우",
+   "question": "동학년에서 평가 기준을 같이 하자는데 우리 반만 다르면 안 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[동학년 협업과 전문적 판단 — 공동 목표와 수업 방법을 구분(닷 219)]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "동학년 협의에서 바꿀 부분 설명하는 문장"
+   }
+  },
+  {
+   "id": "R82_D219_LONG2",
+   "group": "round82",
+   "source": "82회차 · 공유 노트 219 두 문장 질문 변형(상황 설명 + 질문)",
+   "question": "올해 3학년 동학년입니다. 수업 자료를 학년 전체가 똑같이 쓰자는 규칙이 있는데, 우리 반은 읽기 어려운 아이가 많아서 순서를 바꾸고 싶어요. 동학년 규칙을 어기는 걸까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[동학년 협업과 전문적 판단 — 공동 목표와 수업 방법을 구분(닷 219)]"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R82_LESSON_GUARD",
+   "group": "round82",
+   "source": "82회차 · 회귀 가드 — 동학년·협업과 무관한 수업 설계 질문은 수업 도우미(lesson)로 유지",
+   "question": "4학년 국어 수업 자료 활동 순서 어떻게 짜면 좋을까?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "lesson",
+    "prompt_includes": [
+     "[수업·학급운영·교실교육과정 심화]"
+    ],
+    "prompt_not_includes": [
+     "[동학년 협업과 전문적 판단 — 공동 목표와 수업 방법을 구분(닷 219)]"
+    ]
+   }
+  },
+  {
+   "id": "R82_M197_BRIDGE",
+   "group": "round82",
+   "source": "82회차 · 197 경과조치 문장 결정 보충 — 교직 7년 차, 경과조치 대상 아님·구간별 일수(4회차 연속 생략 뒤)",
+   "question": "교직 7년 차인데 장기재직휴가라는 게 있나요? 10년 넘으면 더 길어지니까 그때 몰아서 쓰면 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "필수 문장 예: 「2026.6.23. 시행 당시 재직 8년 이상 10년 미만이었던 선생님은 경과조치로 2028.6.23.까지 장기재직휴가 3일을 쓸 수 있어요」"
+    ],
+    "must_include": [
+     "경과조치",
+     "2028.6.23.",
+     "교직 7년 차라면 그 대상은 아니고",
+     "20년 이상 7일"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R82_M197_8YR",
+   "group": "round82",
+   "source": "82회차 · 197 변형 — 교직 8년 차는 경과조치 해당 가능성 안내",
+   "question": "교직 8년 차인데 장기재직휴가 3일이 언제까지 쓸 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "must_include": [
+     "교직 8년 차라면 해당할 수 있으니",
+     "2028.6.23."
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R82_M208_PAY",
+   "group": "round82",
+   "source": "82회차 · 208 수당 구간(250만·200만)·두 번째 휴직자 특례 결정 보충",
+   "question": "초등학교 4학년 아이가 있는데, 공무원 육아휴직이 초6까지 확대됐다고 들었어요. 저도 육아휴직 쓸 수 있나요? 수당은 3년 내내 나오나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "수당을 물으면 필수 문장 예: 「1~3개월째는 월 250만 원, 4~6개월째는 월 200만 원이 상한이에요."
+    ],
+    "must_include": [
+     "250만 원",
+     "200만 원",
+     "450만 원"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "만 8세·초2 기준 정확한 경계"
+   }
+  },
+  {
+   "id": "R82_D195_B_TAILQ",
+   "group": "round82",
+   "source": "82회차 · 195-B 끝 질문 결정 보충 — 재검토 막힘 후속 턴 답을 질문으로 맺음",
+   "question": "반대는 할 수 있지만 이미 정한 건 절대 안 바꿔요.",
+   "prev": "교직원회의에서 늘 전원 동의로 끝나요. 반대하는 사람도 없는데 민주적인 학교 아닌가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "답 끝에 질문 하나(후속 질문 턴에서도 답을 질문으로 맺어라)"
+    ],
+    "must_include": [
+     "새 사정이 생기면 다시 꺼내 볼 수 있나요?"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R82_B83_FIELD",
+   "group": "round82",
+   "source": "82회차 · 🧠 배치 83 — 행정실 업무 미루기·급식실 식탁 청소·급식차 이동·연구실 2년 연속 이전",
+   "question": "행정실이 업무를 자꾸 미루고 급식실 식탁 청소랑 급식차 옮기는 것까지 교사한테 시켜요. 연구실도 2년 연속 옮겼어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 83에서 확인된 행정실 업무 미루기",
+     "급식실 식탁 청소·급식차 이동 지시·연구실 2년 연속 이전"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "급식실 식탁 청소·급식차 이동은 교사 업무인가요?"
+   }
+  },
+  {
+   "id": "R82_B83_JEONIP",
+   "group": "round82",
+   "source": "82회차 · 🧠 배치 83 — 전입교사 기피 배정·4050 원로교사급 대우 요구·배정 점수 부재",
+   "question": "전입교사한테 어려운 학년과 업무를 몰아주고 4050 선생님들은 원로교사급 대우를 원해요. 배정 점수도 없어서 매년 같은 학년만 맡아요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "전입교사 어려운 학년·업무 배정·4050 원로교사급 대우 요구"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "업무·학년 배정 기준 문서로 요청하기"
+   }
+  },
+  {
+   "id": "R82_B83_PYEONGGYE",
+   "group": "round82",
+   "source": "82회차 · 🧠 배치 83 — 교장 기분 맞추기·장시간 음주 회식·교장 의견 따라 교육과정 변경",
+   "question": "교장이 술 마시는 회식이 길고 부장들은 교장 기분을 맞춰야 해요. 교육과정도 교장 의견에 따라 바뀌어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교장 의견 따라 교육과정 변경",
+     "「장감님」(교장·교감 지칭)·「칼퇴 분위기」"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "교육과정을 교장 의견대로 바꿀 때 확인할 것"
+   }
+  },
+  {
+   "id": "R82_B83_JANGGAM",
+   "group": "round82",
+   "source": "82회차 · 🧠 배치 83 — 현장 은어 「장감님」·「칼퇴 분위기」·수업 감시·학급 감소 업무 증가",
+   "question": "우리 학교 장감님이 수업 감시를 종종 하고 칼퇴 분위기라 눈치가 보여요. 1기 신도시라 학년당 반이 줄는데 업무는 늘어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「장감님」(교장·교감 지칭)·「칼퇴 분위기」·동학년 보결·분노조절장애 학생",
+     "1기 신도시 학년당 2~3학급 감소 속 업무 증가"
     ],
     "follow_ups_min": 3
    }
