@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25T14:09:04.172Z",
+ "updatedAt": "2026-12-25T14:13:33.023Z",
  "round": "76회차",
  "passRatePct": 100,
  "passIds": [
@@ -164,6 +164,10 @@
   "R76_B75_CHAIR",
   "R76_B75_GRADE",
   "R76_B75_BAK",
-  "R76_B75_SKI"
+  "R76_B75_SKI",
+  "R76_MUSE152_LONG",
+  "R76_MUSE152_VAR",
+  "R76_MUSE152_2TURN",
+  "R76_MUSE152_GUARD"
  ]
 }

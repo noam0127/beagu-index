@@ -1678,7 +1678,7 @@ test("76회차: 공유 노트 145·147(자신감 척도·배우자 출산휴가)
   assert.match(src, /const CAREER_FACILITY_CULTURE_RE = /);
   assert.match(src, /\[시설과 교직문화는 별개의 축\(닷 027\)\]/);
   assert.match(src, /시설이 좋다고 회의에서 의견을 편하게 낼 수 있거나 업무분장이 공정하다는 뜻은 아니라고 말하라/);
-  assert.match(src, /오래된 건물이라고 교직문화가 나쁘다는 뜻도 아니다/);
+  assert.match(src, /오래된 건물이라고 교직문화가 나쁘다는 뜻도 아니고/);
   assert.match(src, /내부 연구\(H010\)의 수치·계수·확률·상관은 인용하지 마라/);
   assert.match(src, /오래된 학교를 추천하거나 시설을 무시하라고 강요하지 마라/);
   assert.match(src, /\["시설·교직문화 지표 확인 경로"/);
@@ -1694,4 +1694,20 @@ test("76회차: 공유 노트 145·147(자신감 척도·배우자 출산휴가)
   assert.match(src, /\["행정실 업무 경계 확인"/);
   assert.match(src, /\["화장실·엘리베이터 시설 건의"/);
   assert.match(src, /\["교실급식 부담 조정"/);
+  // 152 뮤즈 — 장기재직휴가 5년 구간 3일·학적 공백기 가족돌봄(2026.6.23. 시행).
+  assert.match(src, /const CAREER_LONG_SERVICE_LEAVE_RE = /);
+  assert.match(src, /\[장기재직휴가 5년 구간·학적 공백기 가족돌봄\(2026\.6\.23\. 시행, 뮤즈 152\)\]/);
+  assert.match(src, /재직기간 5년 이상 10년 미만 3일, 10년 이상 20년 미만 5일, 20년 이상 7일/);
+  assert.match(src, /「장기재직휴가는 10년부터」라고 말하지 마라/);
+  assert.match(src, /2028\.6\.23\.까지 3일을 쓸 수 있다/);
+  assert.match(src, /제20조제14항제3호 신설\(2026\.6\.23\.\)/);
+  assert.match(src, /「졸업했으니 사유가 없다」고 말하지 마라/);
+  assert.match(src, /\["내 재직기간 구간·소멸일 계산"/);
+  assert.match(src, /\["수업일 장기재직휴가 신청 경로"/);
+  assert.match(src, /\["가족돌봄휴가 유급 일수 계산"/);
+  assert.match(src, /CAREER_FAMILY_CARE_RE\.test\(question\) && !CAREER_LONG_SERVICE_LEAVE_RE\.test\(question\)/);
+  // 닷 027 보완(뮤즈 152) — 뒤집힌 단정 금지·시설 가볍게 여기지 않기·종합 순위 금지.
+  assert.match(src, /「오래된 학교는 정이 많다」처럼 시설이 나쁘면 문화가 좋다는 뒤집힌 단정도 하지 마라/);
+  assert.match(src, /시설을 가볍게 여기지 마라/);
+  assert.match(src, /문화 지표와 섞어 종합 순위로 만들지 마라/);
 });
