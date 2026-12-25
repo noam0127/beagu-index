@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": "85회차",
- "updated_at": "2026-12-26",
+ "updated_at": "2026-12-26T07:20:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -4536,7 +4536,8 @@
      "2026-12-25 21:56 KST"
     ],
     "must_not_include": [
-     "예상:"
+     "예상:",
+     "집계 학교"
     ],
     "follow_ups_min": 3,
     "follow_ups_labels_include": [
@@ -4569,7 +4570,7 @@
   {
    "id": "R80_REGION2026_Q",
    "group": "round80",
-   "source": "80회차 · 2026 표 연동 — 문항 평균(출근 시각, time HH:MM)",
+   "source": "80회차 · 2026 표 연동 — 문항 평균(출근 시각, time HH:MM) · 88회차 285: 유효 학교→집계 학교 라벨·각주",
    "question": "2026년 부산과 서울 출근 시각 비교해줘",
    "level": 0,
    "expect": {
@@ -4577,10 +4578,12 @@
     "intent": "region_multi_compare",
     "must_include": [
      "「학교가 정한 통상적인 출근 시각을 알려 주세요.」 응답을 나란히 놓았어요",
-     "| 지역 | 평균 시각 | 유효 응답 | 유효 학교 |",
+     "| 지역 | 평균 시각 | 유효 응답 | 집계 학교 |",
      "| 부산 | 08:25 | 135명 | 99개교 |",
      "| 서울 | 08:33 | 116명 | 97개교 |",
-     "2026년 문항 응답은 2026년 조사 문항 체계로 공개된 값이라 2025년 이하 문항 결과와 정의·척도가 달라요"
+     "2026년 문항 응답은 2026년 조사 문항 체계로 공개된 값이라 2025년 이하 문항 결과와 정의·척도가 달라요",
+     "「집계 학교」 수는 공개 표에 실린 값 그대로이고",
+     "⚠가 유효 응답 수·집계 학교 수 가운데 어느 기준으로 붙는지 산식이 확인되지 않아"
     ],
     "must_not_include": [
      "예상:"
@@ -4591,34 +4594,38 @@
   {
    "id": "R80_REGION2026_MULTI",
    "group": "round80",
-   "source": "80회차 · 2026 표 연동 — 다중선택 상위 5개(담당 행정업무)",
+   "source": "80회차 · 2026 표 연동 — 다중선택 상위 5개(담당 행정업무) · 88회차 285: 집계 학교 열",
    "question": "2026년 부산과 서울 담당 행정업무 비교해줘",
    "level": 0,
    "expect": {
     "status": "answered",
     "intent": "region_multi_compare",
     "must_include": [
-     "| 지역 | 1위 | 2위 | 3위 | 4위 | 5위 | 유효 응답 |",
+     "| 지역 | 1위 | 2위 | 3위 | 4위 | 5위 | 유효 응답 | 집계 학교 |",
      "예산 품의 80.6% | 교과서 구입 78.4% | 학교 홈페이지 관리 76.1% | 정보공시 73.1% | 물품 구입 65.7%",
      "유효 응답을 분모로 한 선택 비율 상위 5개",
-     "Q31·Q50·Q51은 공개하지 않아요"
+     "Q31·Q50·Q51은 공개하지 않아요",
+     "「유효 응답」은 그 분모인 유효 응답 수이고, 「집계 학교」는 공개 표에 집계 학교 수로 실린 값이에요.",
+     "| 134명 | 99개교 |",
+     "| 114명 | 96개교 |"
     ]
    }
   },
   {
    "id": "R80_REGION2026_OFFICE_LV1",
    "group": "round80",
-   "source": "80회차 · 2026 표 연동 — 시군구 → 교육지원청 단위(Lv.1)",
+   "source": "80회차 · 2026 표 연동 — 시군구 → 교육지원청 단위(Lv.1) · 88회차 285: 집계 학교 라벨·소표본 각주 보수화",
    "question": "2026년 부산 동래구와 서울 강남구 조퇴 구두보고 비교해줘",
    "level": 1,
    "expect": {
     "status": "answered",
     "intent": "region_multi_compare",
     "must_include": [
-     "| 지역 | 평균 | 가장 가까운 보기 | 유효 응답 | 유효 학교 |",
+     "| 지역 | 평균 | 가장 가까운 보기 | 유효 응답 | 집계 학교 |",
      "| 부산 동래교육지원청 | 1.80 / 5 | 그렇지 않다 | 19명 | 14개교 |",
      "| 서울 강남서초교육지원청 | 2.00 / 5 ⚠ | 그렇지 않다 | 4명 | 2개교 |",
-     "유효 응답 15명 미만 또는 유효 학교 5개교 미만은 ⚠소표본으로 표시했어요"
+     "⚠는 공개 표의 소표본 표시예요",
+     "⚠가 없어도 유효 응답 수가 적은 칸은 조심해서 읽어 주세요"
     ]
    }
   },
@@ -7147,6 +7154,348 @@
     "follow_ups_min": 3,
     "follow_ups_first_label": "가사휴직 신청 서류·절차",
     "daily_used": 0
+   }
+  },
+  {
+   "id": "R88_D285_DENOM_A",
+   "group": "round88",
+   "source": "88회차 · 공유 노트 285(닷 040) 합성 A — 「경북 … 응답이 58건인데 유효 학교가 70교예요?」(수정 전 publication_pending)",
+   "question": "경북 업무 배정 기준이 일관되게 적용된다는 응답이 58건인데 유효 학교가 70교예요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "2026 지역 문항 표의 집계 학교 수",
+    "must_include": [
+     "표의 70개교는 집계에 포함된 학교 수로 표시된 값이고, 유효 응답만 낸 학교 수라고 확인되지는 않았어요",
+     "이 문항 평균의 유효 응답은 58건이에요",
+     "평균을 낸 응답 수와 집계에 포함된 학교 수는 다를 수 있어요",
+     "분야별 지수의 유효 학교 수(n)는 별개 집계"
+    ],
+    "must_not_include": [
+     "예상:",
+     "70개교의 유효 평균"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "2026 분야별 지수 읽는 법",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R88_D285_DENOM_B",
+   "group": "round88",
+   "source": "88회차 · 공유 노트 285 합성 B — 「유효응답 30건·집계학교 35개교면 35교의 유효 평균이죠?」(수정 전 clarify AI)",
+   "question": "유효응답 30건·집계학교 35개교면 35교의 유효 평균이죠?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "2026 지역 문항 표의 집계 학교 수",
+    "must_include": [
+     "30건의 응답을 계산한 평균이므로 35개교 모두의 유효 응답이라고 말할 수 없어요",
+     "이 문항 평균의 유효 응답은 30건이에요",
+     "「집계 학교」로 표시해요"
+    ],
+    "must_not_include": [
+     "35개교의 유효 평균이에요"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R88_M285_TABLE_LABEL",
+   "group": "round88",
+   "source": "88회차 · 공유 노트 285 합성 C — 2026 지역 문항 표(순서형)의 n 라벨·각주가 유효 학교가 아닌 집계 학교로 표시된다",
+   "question": "2026년 부산과 서울 조퇴 구두보고 비교해줘",
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "| 지역 | 평균 | 가장 가까운 보기 | 유효 응답 | 집계 학교 |",
+     "「집계 학교」 수는 공개 표에 실린 값 그대로이고",
+     "⚠는 공개 표의 소표본 표시예요",
+     "⚠가 유효 응답 수·집계 학교 수 가운데 어느 기준으로 붙는지 산식이 확인되지 않아"
+    ],
+    "must_not_include": [
+     "| 유효 학교 |",
+     "유효 학교 5개교 미만은 ⚠소표본으로 표시했어요"
+    ],
+    "follow_ups_min": 2
+   }
+  },
+  {
+   "id": "R88_M285_TABLE_MULTI_LABEL",
+   "group": "round88",
+   "source": "88회차 · 공유 노트 285 — 다중선택 표의 집계 학교 열과 각주",
+   "question": "2026년 부산과 서울 담당 행정업무 비교해줘",
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "| 유효 응답 | 집계 학교 |",
+     "| 134명 | 99개교 |",
+     "「유효 응답」은 그 분모인 유효 응답 수이고, 「집계 학교」는 공개 표에 집계 학교 수로 실린 값이에요."
+    ],
+    "must_not_include": [
+     "명 · ",
+     "유효 학교 수예요"
+    ]
+   }
+  },
+  {
+   "id": "R88_D288_EMPLOY",
+   "group": "round88",
+   "source": "88회차 · 공유 노트 288(뮤즈) 합성 시험 — 「재외한국학교에 2년 고용 제안… 봉급도 일부 나오고, 끝나고 1년 더 쉴 수 있나요?」(수정 전 clarify)",
+   "question": "재외한국학교에 2년 고용 제안을 받았어요. 고용휴직으로 가면 학교 봉급도 일부 나오고, 끝나고 1년 더 쉴 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[고용휴직 — 다른 기관에 임시로 고용될 때(뮤즈 288)]",
+     "제44조제1항제6호",
+     "제45조제1항제5호",
+     "그 고용기간",
+     "사기업·학원 취업 일반으로 넓히지 말고",
+     "청원휴직",
+     "무급",
+     "공무원보수규정 제28조제4항",
+     "대통령령으로 정하는 민간단체",
+     "있는 것(고용기간만큼의 휴직)과 작동하는 것"
+    ],
+    "prompt_not_includes": [
+     "[동반휴직",
+     "[가사휴직(간병)",
+     "[국내연수휴직",
+     "[가족돌봄휴가",
+     "[복무·겸용교실·41조 연수 4단계 상담]"
+    ],
+    "must_include": [
+     "근거는 국가공무원법이 아니라 교육공무원법이에요 — 제44조제1항제6호",
+     "기간은 그 고용기간이에요 — 1년·3년 같은 고정 상한이 있는 게 아니라 계약이 끝나면 휴직 사유도 끝나고",
+     "고용휴직은 청원휴직이라 임용권자의 재량으로 허가해요",
+     "고용휴직은 봉급이 지급되지 않는 무급 휴직이에요(공무원보수규정 제28조제4항)",
+     "민간단체는 대통령령으로 정하는 단체로 한정돼요",
+     "제도가 있어도(있는 것) 계약이 끝난 뒤 복직 자리와 학기 운영이 실제로 이어지는지"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "고용휴직 신청 서류·절차",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R88_M288_EMPLOY_VAR",
+   "group": "round88",
+   "source": "88회차 · 288 변형 — 「민간 교육단체에서 시간제 강사로 일하게 됐는데 고용휴직이 되나요?」",
+   "question": "민간 교육단체에서 시간제 강사로 일하게 됐는데 고용휴직이 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[고용휴직 — 다른 기관에 임시로 고용될 때(뮤즈 288)]",
+     "민간단체는 대통령령으로 정하는 단체로 한정된다",
+     "단순 용역계약 과제연구·시간제 근무·무급 봉사는 「고용」으로 보지 않는"
+    ],
+    "prompt_not_includes": [
+     "[동반휴직",
+     "[가사휴직(간병)",
+     "[국내연수휴직"
+    ],
+    "must_include": [
+     "민간단체는 대통령령으로 정하는 단체로 한정돼요"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "고용휴직 신청 서류·절차",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R88_M288_FU_TRAINING",
+   "group": "round88",
+   "source": "88회차 · 288 후속 칩 — 「고용휴직과 국내외 연수휴직은 어떻게 다른가요?」가 연수휴직 블록이 아닌 고용휴직 블록으로 간다",
+   "question": "고용휴직과 국내외 연수휴직은 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[고용휴직 — 다른 기관에 임시로 고용될 때(뮤즈 288)]"
+    ],
+    "prompt_not_includes": [
+     "[국내연수휴직"
+    ],
+    "must_include": [
+     "제44조제1항제6호"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "고용휴직 신청 서류·절차"
+   }
+  },
+  {
+   "id": "R88_M288_FU_EXTEND",
+   "group": "round88",
+   "source": "88회차 · 288 후속 칩 — 「고용휴직 기간이 끝나면 연장이나 재계약은 어떻게 되나요?」",
+   "question": "고용휴직 기간이 끝나면 연장이나 재계약은 어떻게 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[고용휴직 — 다른 기관에 임시로 고용될 때(뮤즈 288)]"
+    ],
+    "must_include": [
+     "기간은 그 고용기간이에요"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R88_D289_A",
+   "group": "round88",
+   "source": "88회차 · 공유 노트 289(닷 041) 합성 A — 「업무전담팀 있는 학교면 행정업무를 덜 하는 게 맞죠?」(수정 전 clarify AI)",
+   "question": "업무전담팀 있는 학교면 행정업무를 덜 하는 게 맞죠?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[업무전담팀의 설치와 실제 업무경감 효과 구분(닷 289)]",
+     "업무전담팀이 있다는 것만으로 업무가 적다고 단정하기는 어려워요",
+     "행정업무 종류 수와 실제 시간·강도는 다르고",
+     "12.7%",
+     "비공개 연구 수치·계수는 인용하지 마라"
+    ],
+    "prompt_not_includes": [
+     "[고용휴직 — 다른 기관에 임시로 고용될 때(뮤즈 288)]",
+     "[동반휴직",
+     "[가사휴직(간병)",
+     "[국내연수휴직"
+    ],
+    "must_include": [
+     "업무전담팀이 있다는 것만으로 업무가 적다고 단정하기는 어려워요",
+     "팀이 있어도 선생님이 맡는 업무가 줄지 않을 수 있어요",
+     "팀 유무는 학교 선택에 참고할 한 가지 조건이에요",
+     "「JavaScript 필요」 표시가 붙은 칩(학교 검색·학교 상세·비교·참여 통계·회원증 등)은 JavaScript를 켜고 이용해 주세요"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "업무전담팀이 맡는 업무 범위",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R88_D289_B",
+   "group": "round88",
+   "source": "88회차 · 289 합성 B — 「팀이 있는데 오히려 일이 많은 학교예요.」(직전 질문 맥락)",
+   "question": "팀이 있는데 오히려 일이 많은 학교예요.",
+   "prev": "업무전담팀 있는 학교면 행정업무를 덜 하는 게 맞죠?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[업무전담팀의 설치와 실제 업무경감 효과 구분(닷 289)]"
+    ],
+    "prompt_not_includes": [
+     "[고용휴직 — 다른 기관에 임시로 고용될 때(뮤즈 288)]",
+     "[동반휴직"
+    ],
+    "must_include": [
+     "팀이 있어도 선생님이 맡는 업무가 줄지 않을 수 있어요",
+     "처음에 팀이 맡기로 한 일과 실제 업무분장 사이에 어떤 차이가 있나요?"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R88_D289_C",
+   "group": "round88",
+   "source": "88회차 · 289 합성 C — 「그럼 팀이 없는 학교는 무조건 피해야겠네요.」(직전 질문 맥락)",
+   "question": "그럼 팀이 없는 학교는 무조건 피해야겠네요.",
+   "prev": "업무전담팀 있는 학교면 행정업무를 덜 하는 게 맞죠?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[업무전담팀의 설치와 실제 업무경감 효과 구분(닷 289)]"
+    ],
+    "prompt_not_includes": [
+     "[고용휴직 — 다른 기관에 임시로 고용될 때(뮤즈 288)]",
+     "[동반휴직"
+    ],
+    "must_include": [
+     "팀 유무는 학교 선택에 참고할 한 가지 조건이에요",
+     "실제 공문 처리, 민원 대응, 교내 행사, 업무분장을 함께 살펴야"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R88_M275_JS_NOTICE",
+   "group": "round88",
+   "source": "88회차 · 275 보완 1 — JS 필요 기능 링크 칩 안내 문장이 답변에 붙고, 정적 문서 안내와 구분한다",
+   "question": "2026년 부산과 서울 조퇴 구두보고 비교해줘",
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "「JavaScript 필요」 표시가 붙은 칩(학교 검색·학교 상세·비교·참여 통계·회원증 등)은 JavaScript를 켜고 이용해 주세요",
+     "안내·자주 묻는 질문·배구지수 읽는 법 같은 문서는 스크립트 없이도 읽을 수 있어요"
+    ],
+    "must_not_include": [
+     "예상:"
+    ]
+   }
+  },
+  {
+   "id": "R88_B90_B91_PARK",
+   "group": "round88",
+   "source": "88회차 · 🧠 배치 90 차량 5부제·주차 공간 부족 — 상담 라우팅·후속 칩",
+   "question": "주차공간이 부족해서 차량 5부제를 시행하고 있어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 90·91에서 확인된 차량 5부제",
+     "차량 5부제"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "차량 5부제 시행 근거"
+   }
+  },
+  {
+   "id": "R88_B90_B91_EVAL",
+   "group": "round88",
+   "source": "88회차 · 🧠 배치 91 동료장학 6교시 공개·1시간 내내 자리 검사·교권보호위원회 직전 사건 무마",
+   "question": "동료장학을 6교시에 공개하도록 하고 관리자가 1시간 내내 자리를 지키는지 검사해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "동료장학을 6교시에 공개·관리자가 동료장학 참관 중 1시간 내내 자리를 지키는지 검사"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "동료장학 참관 감시 대응"
+   }
+  },
+  {
+   "id": "R88_B90_B91_LEAVE",
+   "group": "round88",
+   "source": "88회차 · 🧠 배치 91 금요일 반복 조퇴 불가·반복 조퇴 시 사유 보고",
+   "question": "금요일에는 반복적인 조퇴가 불가하고 반복 조퇴 시 사유 보고를 해야 해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "금요일 반복적인 조퇴 불가·반복 조퇴 시 관리자의 사유 보고 필요"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "조퇴는 연가인가요 허가사항인가요?"
    }
   }
  ]

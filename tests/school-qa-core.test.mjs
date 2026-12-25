@@ -2069,7 +2069,7 @@ test("86회차 소스 계약: 공유 노트 248·250(혼자 버티는 교사·�
   assert.ok(src.includes("[\"병가에 병원명 요구 대응\""));
   assert.ok(src.includes("[\"총대 없는 학교의 의사결정\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 234;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 235;"));
   // 난임휴직 질문에 육아휴직 수당 MustSay가 붙지 않는다.
   assert.ok(src.includes("CAREER_PARENTAL_LEAVE_RE.test(q) && !CAREER_INFERTILITY_LEAVE_RE.test(q) && /수당|월급|급여|돈|얼마|지급/.test(q)"));
 });
@@ -2130,5 +2130,58 @@ test("87회차 소스 계약: 공유 노트 261·262(자책과 책임 구분·�
   assert.ok(src.includes("가사휴직은 임용권자가 명할 수 있는 재량 구조이고 승인을 보장하지 마라"));
   assert.ok(src.includes("[\"가사휴직 신청 서류·절차\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 234;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 235;"));
+});
+
+test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교 분모) + 288(고용휴직) + 289(업무전담팀) + 275 보완 1(JavaScript 필요 링크 칩) + 🧠 배치 90·91 + edge_version", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 285 — 2026 지역 문항 표의 n_schools를 「유효 학교」라 부르지 않고 「집계 학교」로 표시한다.
+  assert.ok(src.includes("| 유효 응답 | 집계 학교 |"));
+  assert.ok(src.includes("| 지역 | 평균 시각 | 유효 응답 | 집계 학교 |"));
+  assert.ok(src.includes("| 지역 | 평균 | 가장 가까운 보기 | 유효 응답 | 집계 학교 |"));
+  assert.ok(src.includes("「집계 학교」 수는 공개 표에 실린 값 그대로이고, 평균·비율을 낸 유효 응답 학교 수와 다를 수 있어요"));
+  assert.ok(src.includes("⚠는 공개 표의 소표본 표시예요. ⚠가 유효 응답 수·집계 학교 수 가운데 어느 기준으로 붙는지 산식이 확인되지 않아 단정하지 않아요"));
+  assert.ok(src.includes("평균을 낸 응답 수와 집계에 포함된 학교 수는 다를 수 있어요」라고 말하라"));
+  assert.ok(src.includes("㉒ 2026 지역 문항 표의 「집계 학교」 수는 공개 표의 n_schools 값 그대로이고"));
+  assert.ok(src.includes("function detectRegion2026DenomQuestion("));
+  assert.ok(src.includes("function buildRegion2026DenomMessage("));
+  assert.ok(src.includes("이 문항 평균의 유효 응답은 ${r}건이에요"));
+  assert.ok(src.includes('logEvent("region2026_denom_guide")'));
+  // 분야별 지수 집계의 유효 학교 수(n) 라벨은 그대로 둔다(별개 산식).
+  assert.ok(src.includes("n은 유효 학교 수예요. 유효 학교 5개교 미만은 ⚠소표본으로 표시했어요."));
+  // 288 — 고용휴직.
+  assert.ok(src.includes("const CAREER_PRIVATE_EMPLOY_LEAVE_RE = "));
+  assert.ok(src.includes("[고용휴직 — 다른 기관에 임시로 고용될 때(뮤즈 288)]"));
+  assert.ok(src.includes("교육공무원법 제44조제1항제6호(시행 2026.11.20.)는 국제기구, 외국기관, 국내외 대학·연구기관, 다른 국가기관, 재외교육기관 또는 대통령령으로 정하는 민간단체에 임시로 고용되는 경우다"));
+  assert.ok(src.includes("기간은 제45조제1항제5호로 「그 고용기간」이다"));
+  assert.ok(src.includes("고용휴직은 청원휴직이라 신청만으로 결정되지 않는다"));
+  assert.ok(src.includes("고용휴직은 봉급이 지급되지 않는 무급 휴직이에요(공무원보수규정 제28조제4항)"));
+  assert.ok(src.includes("[\"고용휴직 신청 서류·절차\""));
+  assert.ok(src.includes("[\"고용휴직 기간과 연장\""));
+  assert.ok(src.includes("[\"고용휴직과 연수휴직 차이\""));
+  assert.ok(src.includes("CAREER_TRAINING_LEAVE_RE.test(String(context.previousQuestion ?? \"\")) && !CAREER_PRIVATE_EMPLOY_LEAVE_RE.test(question)") === false || src.includes("!CAREER_PRIVATE_EMPLOY_LEAVE_RE.test(question)"));
+  // 289 — 업무전담팀.
+  assert.ok(src.includes("const CAREER_TASK_TEAM_RE = "));
+  assert.ok(src.includes("[업무전담팀의 설치와 실제 업무경감 효과 구분(닷 289)]"));
+  assert.ok(src.includes("업무전담팀이 있다는 것만으로 업무가 적다고 단정하기는 어려워요. 실제로 어떤 일을 팀에서 맡는지, 담임에게 남는 일이 얼마나 되는지, 새 업무가 생기면 누가 맡는지가 중요해요."));
+  assert.ok(src.includes("처음에 팀이 맡기로 한 일과 실제 업무분장 사이에 어떤 차이가 있나요?"));
+  assert.ok(src.includes("실제 공문 처리, 민원 대응, 교내 행사, 업무분장을 함께 살펴야 선생님에게 맞는 학교인지 판단할 수 있어요"));
+  assert.ok(src.includes("「제도가 있다」는 비율이지 「실제로 업무가 줄었다·원활히 가동된다」는 효과 수치가 아니므로"));
+  assert.ok(src.includes("[\"업무전담팀이 맡는 업무 범위\""));
+  // 275 보완 1 — 링크 칩의 JavaScript 필요 기능 구분.
+  assert.ok(src.includes("const JS_REQUIRED_LINK_PAGE_RE = "));
+  assert.ok(src.includes("const JS_LINK_LABEL_SUFFIX = \" (JavaScript 필요)\""));
+  assert.ok(src.includes("은 JavaScript를 켜고 이용해 주세요. 안내·자주 묻는 질문·배구지수 읽는 법 같은 문서는 스크립트 없이도 읽을 수 있어요."));
+  assert.ok(src.includes("function withLinkScriptNotice("));
+  assert.ok(src.includes("const finalResponse = await withLinkScriptNotice(dubeolsikResponse);"));
+  assert.ok(src.includes("function withScriptNoticeText("));
+  // 🧠 배치 90·91.
+  assert.ok(src.includes("또한 배치 90·91에서 확인된 차량 5부제·주차 공간 부족"));
+  assert.ok(src.includes("동료장학을 6교시에 공개·관리자가 동료장학 참관 중 1시간 내내 자리를 지키는지 검사"));
+  assert.ok(src.includes("금요일 반복적인 조퇴 불가·반복 조퇴 시 관리자의 사유 보고 필요"));
+  assert.ok(src.includes("[\"차량 5부제 시행 근거\""));
+  assert.ok(src.includes("[\"동료장학 참관 감시 대응\""));
+  assert.ok(src.includes("[\"조퇴는 연가인가요 허가사항인가요?\""));
+  // edge_version 상수 — 배포 버전과 동기화.
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 235;"));
 });
