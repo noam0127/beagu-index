@@ -1,0 +1,208 @@
+#!/usr/bin/env node
+// 볼리 고정 골든 평가셋 자동 채점기 (로컬 Edge 하네스 — 실제 AI·네트워크 호출 없음)
+//
+// 2026-12-25 석담님 확정 「3가지 실력 측정 계기판」 ① 고정 골든 평가셋.
+//   tests/golden-eval.json 의 문항을 Edge 함수(index.ts + core.mjs)에 그대로 물어
+//   기대 라우팅(status·intent·support_kind·title·question_key)과 필수 포함·금지 패턴을
+//   자동 채점한다. 결과는 tests/golden-eval-result.json 에 남기고,
+//   직전 기준선(tests/golden-eval-baseline.json)에서 통과했는데 지금 실패한 문항을
+//   「회귀(regression)」로 센다.
+//
+// 사용:
+//   node scripts/run-golden-eval.mjs                 요약 출력 + 결과 파일 갱신
+//   node scripts/run-golden-eval.mjs --json          요약 JSON만 출력
+//   node scripts/run-golden-eval.mjs --no-write      파일 쓰지 않음
+//   node scripts/run-golden-eval.mjs --update-baseline  현재 통과 문항을 기준선으로 저장
+//   node scripts/run-golden-eval.mjs --list          문항 목록만 출력
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  initEdgeHarness,
+  resetEdgeHarness,
+  askEdge,
+  setAiOutput,
+  getAssistantSystems,
+  getUsage,
+} from "../tests/helpers/school-qa-edge-harness.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SET_PATH = path.join(ROOT, "tests/golden-eval.json");
+const BASELINE_PATH = path.join(ROOT, "tests/golden-eval-baseline.json");
+const RESULT_PATH = path.join(ROOT, "tests/golden-eval-result.json");
+
+function asArray(v) {
+  return Array.isArray(v) ? v : [];
+}
+
+function toRegExp(source, flags = "u") {
+  return new RegExp(source, flags);
+}
+
+// 응답에서 사람이 읽는 본문 텍스트를 모은다(FAQ answer · answered message · 상담 answer · clarify 안내 · result.message).
+function responseText(d) {
+  return [d.answer, d.message, d.assistant_reply, d.clarify_question, d.result?.message]
+    .filter((x) => typeof x === "string" && x.length > 0)
+    .join("\n");
+}
+
+export function checkCase(c, d, promptText, used) {
+  const e = c.expect ?? {};
+  const fails = [];
+  const text = responseText(d);
+  const push = (msg) => fails.push(msg);
+
+  if (e.status !== undefined && d.status !== e.status) push(`status=${d.status} (기대 ${e.status})`);
+  if (e.intent !== undefined && d.intent !== e.intent) push(`intent=${d.intent} (기대 ${e.intent})`);
+  if (e.support_kind !== undefined && d.support_kind !== e.support_kind) push(`support_kind=${d.support_kind} (기대 ${e.support_kind})`);
+  if (e.title !== undefined && d.title !== e.title) push(`title=${d.title} (기대 ${e.title})`);
+  if (e.title_includes && !String(d.title ?? "").includes(e.title_includes)) push(`title에 '${e.title_includes}' 없음 (${d.title})`);
+  if (e.answer_text_source !== undefined && d.answer_text_source !== e.answer_text_source) push(`answer_text_source=${d.answer_text_source} (기대 ${e.answer_text_source})`);
+  if (e.question_key !== undefined && String(d.question_key ?? d.plan_context?.questionKey ?? "") !== e.question_key) push(`question_key=${d.question_key ?? d.plan_context?.questionKey} (기대 ${e.question_key})`);
+  if (e.result_question_key !== undefined && d.result?.question_key !== e.result_question_key) push(`result.question_key=${d.result?.question_key} (기대 ${e.result_question_key})`);
+
+  for (const s of asArray(e.must_include)) if (!text.includes(s)) push(`필수 포함 누락: ${s}`);
+  for (const s of asArray(e.must_not_include)) if (text.includes(s)) push(`금지 문자열 노출: ${s}`);
+  for (const re of asArray(e.must_match)) if (!toRegExp(re).test(text)) push(`필수 패턴 불일치: /${re}/`);
+  for (const re of asArray(e.must_not_match)) if (toRegExp(re).test(text)) push(`금지 패턴 일치: /${re}/`);
+
+  const resultText = [d.result?.message, d.result?.item_label, d.result?.value_label].filter(Boolean).join("\n");
+  for (const s of asArray(e.result_must_include)) if (!resultText.includes(s)) push(`result 필수 포함 누락: ${s}`);
+  for (const s of asArray(e.result_must_not_include)) if (resultText.includes(s)) push(`result 금지 문자열 노출: ${s}`);
+
+  for (const s of asArray(e.prompt_includes)) if (!promptText.includes(s)) push(`상담 지침 누락: ${s}`);
+  for (const s of asArray(e.prompt_not_includes)) if (promptText.includes(s)) push(`붙지 말아야 할 상담 지침 포함: ${s}`);
+  for (const re of asArray(e.prompt_match)) if (!toRegExp(re).test(promptText)) push(`상담 지침 패턴 불일치: /${re}/`);
+
+  if (e.follow_ups_min !== undefined && asArray(d.follow_ups).length < e.follow_ups_min) push(`follow_ups ${asArray(d.follow_ups).length}개 < ${e.follow_ups_min}`);
+  if (e.follow_ups_first_includes && !String(d.follow_ups?.[0]?.question ?? "").includes(e.follow_ups_first_includes)) push(`첫 후속 질문에 '${e.follow_ups_first_includes}' 없음`);
+  if (e.follow_ups_first_label && !String(d.follow_ups?.[0]?.label ?? "").includes(e.follow_ups_first_label)) push(`첫 후속 칩 label에 '${e.follow_ups_first_label}' 없음`);
+  for (const href of asArray(e.links_include)) if (!asArray(d.answer_links).some((l) => String(l.href ?? "") === href || String(l.href ?? "").startsWith(href))) push(`이동 칩 누락: ${href}`);
+  for (const href of asArray(e.links_not_include)) if (asArray(d.answer_links).some((l) => String(l.href ?? "").includes(href))) push(`이동 칩 금지: ${href}`);
+  if (e.daily_used !== undefined && used !== e.daily_used) push(`일일 한도 사용 ${used} (기대 ${e.daily_used})`);
+
+  return { pass: fails.length === 0, fails };
+}
+
+export async function runGoldenEval({ write = true, updateBaseline = false, silent = false } = {}) {
+  await initEdgeHarness();
+  const set = JSON.parse(readFileSync(SET_PATH, "utf8"));
+  const baseline = existsSync(BASELINE_PATH)
+    ? JSON.parse(readFileSync(BASELINE_PATH, "utf8"))
+    : { passIds: [] };
+  const baselineIds = new Set(asArray(baseline.passIds));
+
+  const results = [];
+  const t0 = Date.now();
+  for (const c of set.cases) {
+    resetEdgeHarness();
+    if (c.ai_output) setAiOutput(c.question, c.ai_output);
+    const started = Date.now();
+    let r = null;
+    let error = null;
+    try {
+      r = await askEdge(c.question, {
+        level: c.level ?? 0,
+        aiLevel: c.ai_level ?? "basic",
+        previousQuestion: c.prev ?? null,
+        context: c.context ?? null,
+      });
+    } catch (err) {
+      error = String(err?.message ?? err);
+    }
+    const ms = Date.now() - started;
+    const d = r?.data ?? {};
+    const promptText = getAssistantSystems().join("\n");
+    const used = getUsage().used;
+    let verdict;
+    if (error) verdict = { pass: false, fails: [`예외: ${error}`] };
+    else if (r && r.http !== 200) verdict = { pass: false, fails: [`HTTP ${r.http}`] };
+    else verdict = checkCase(c, d, promptText, used);
+    results.push({
+      id: c.id,
+      group: c.group ?? "default",
+      pass: verdict.pass,
+      fails: verdict.fails,
+      ms,
+      ai_scripted: Boolean(c.ai_output),
+    });
+  }
+  const totalMs = Date.now() - t0;
+  const passed = results.filter((x) => x.pass).length;
+  const failedIds = results.filter((x) => !x.pass).map((x) => x.id);
+  const failedSet = new Set(failedIds);
+  const regressions = baselineIds.size > 0 ? [...baselineIds].filter((id) => failedSet.has(id)) : [];
+  const newPasses = results.filter((x) => x.pass && !baselineIds.has(x.id)).map((x) => x.id);
+  const groups = {};
+  for (const x of results) {
+    const g = (groups[x.group] ??= { total: 0, passed: 0, failed: 0 });
+    g.total += 1;
+    if (x.pass) g.passed += 1;
+    else g.failed += 1;
+  }
+  const summary = {
+    setVersion: set.version ?? 1,
+    round: set.round ?? null,
+    ranAt: new Date().toISOString(),
+    total: results.length,
+    passed,
+    failed: results.length - passed,
+    passRatePct: results.length ? Math.round((passed / results.length) * 1000) / 10 : 0,
+    regressions,
+    baselineCount: baselineIds.size,
+    failedIds,
+    newPasses,
+    groups,
+    totalMs,
+    avgMs: results.length ? Math.round((totalMs / results.length) * 10) / 10 : 0,
+    results,
+  };
+  if (write) {
+    writeFileSync(RESULT_PATH, JSON.stringify(summary, null, 1) + "\n", "utf8");
+    if (updateBaseline) {
+      writeFileSync(
+        BASELINE_PATH,
+        JSON.stringify({
+          updatedAt: new Date().toISOString(),
+          round: set.round ?? null,
+          passRatePct: summary.passRatePct,
+          passIds: results.filter((x) => x.pass).map((x) => x.id),
+        }, null, 1) + "\n",
+        "utf8",
+      );
+    }
+  }
+  if (!silent) {
+    const brief = {
+      total: summary.total,
+      passed: summary.passed,
+      failed: summary.failed,
+      passRatePct: summary.passRatePct,
+      regressions: summary.regressions,
+      failedIds: summary.failedIds,
+      groups: summary.groups,
+      totalMs: summary.totalMs,
+      avgMs: summary.avgMs,
+    };
+    if (process.argv.includes("--json")) console.log(JSON.stringify(brief, null, 1));
+    else {
+      console.log(`골든 평가셋: ${summary.passed}/${summary.total} (${summary.passRatePct}%) · 회귀 ${summary.regressions.length}건 · ${summary.totalMs}ms (평균 ${summary.avgMs}ms/문항)`);
+      for (const x of results.filter((v) => !v.pass)) console.log(`  ✗ ${x.id}: ${x.fails.join(" / ")}`);
+      if (summary.regressions.length) console.log(`  회귀: ${summary.regressions.join(", ")}`);
+    }
+  }
+  return summary;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes("--list")) {
+    const set = JSON.parse(readFileSync(SET_PATH, "utf8"));
+    for (const c of set.cases) console.log(`${c.id} [${c.group ?? ""}] ${c.question.slice(0, 70)}`);
+  } else {
+    const summary = await runGoldenEval({
+      write: !process.argv.includes("--no-write"),
+      updateBaseline: process.argv.includes("--update-baseline"),
+    });
+    process.exitCode = summary.failed > 0 || summary.regressions.length > 0 ? 1 : 0;
+  }
+}

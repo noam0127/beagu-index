@@ -937,3 +937,57 @@ test("68회차 추가2: 공유 노트 82 — 경청 턴 뒤 특별휴가 질문�
   assert.equal(r3.data.status, "service_answer");
   assert.equal(r3.data.support_kind, "career");
 });
+
+test("69회차: 공유 노트 85·86 — 2급 정교사 정렬은 비율·인원 구분 FAQ, 업무분장 벅차요는 career 상담, 응답 20건 중 8건은 비율 FAQ, Lv.0 분야별 점수는 레벨 FAQ로 간다", async () => {
+  // 85 닷 015 — 비율과 인원 두 기준을 구분해 안내한다.
+  resetEdgeHarness();
+  const s85 = await askEdge("2026년 A교는 초등 정교사 5명 중 1명이 2급, B교는 100명 중 5명이 2급이야. 2급 정교사가 많은 학교부터 정렬하고 신규교사가 많은지 알려 줘.", { level: 0, aiLevel: "basic" });
+  assert.equal(s85.data.status, "service_answer");
+  assert.equal(s85.data.intent, "service_faq");
+  assert.equal(s85.data.title, "2급 정교사가 많은 학교를 비율·인원으로 정렬해 볼 수 있나요?");
+  assert.match(String(s85.data.answer), /20%/);
+  assert.match(String(s85.data.answer), /5명과 1명/);
+  const fu85 = (s85.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu85.length, 3);
+  for (const q2 of fu85) {
+    resetEdgeHarness();
+    const r2 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+    assert.equal(r2.data.status, "service_answer", q2);
+    assert.notEqual(r2.data.title, "2급 정교사가 많은 학교를 비율·인원으로 정렬해 볼 수 있나요?", q2);
+  }
+
+  // 86 닷 문체 016 합성 A — 공감·질문이 이어지도록 career 상담으로 (clarify 아님)
+  resetEdgeHarness();
+  const a = await askEdge("업무분장을 받았는데 너무 벅차요", { level: 0, aiLevel: "basic" });
+  assert.equal(a.data.status, "service_answer");
+  assert.equal(a.data.support_kind, "career");
+  const sysA = getAssistantSystems().join("\n");
+  assert.match(sysA, /\[한국어 문체 — 번역투·상투어 걷어내기\]/);
+  assert.match(sysA, /상담·경청 턴\(선생님이 고민을 털어놓는 중\)과 이야기를 이어 가는 자리에도 종료 인사/);
+
+  // 86 합성 B — 20건 중 8건 = 40%, 분모를 함께 읽도록
+  resetEdgeHarness();
+  const b = await askEdge("이 수치는 응답 20건 중 8건이라는 뜻이야?", { level: 0, aiLevel: "basic" });
+  assert.equal(b.data.status, "service_answer");
+  assert.equal(b.data.intent, "service_faq");
+  assert.equal(b.data.title, "응답 수와 비율은 어떻게 읽나요?");
+  assert.match(String(b.data.answer), /40%/);
+
+  // 86 합성 C — Lv.0은 분야별 지수 8종을 Lv.1부터 본다는 사실을 레벨 FAQ로 안내
+  resetEdgeHarness();
+  const c = await askEdge("지금 Lv.0인데 분야별 점수는 볼 수 있나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(c.data.status, "service_answer");
+  assert.equal(c.data.intent, "service_faq");
+  assert.equal(c.data.title, "레벨은 어떻게 올리나요?");
+  assert.match(String(c.data.answer), /2026년 분야별 지수 8종은 회원번호로 인증한 Lv\.1 이상/);
+
+  // 86 합성 D — 경청 우선, 종료 인사 없이 후속 칩도 공감·정리 중심
+  resetEdgeHarness();
+  const d = await askEdge("그냥 이야기하고 싶어", { level: 0, aiLevel: "basic" });
+  assert.equal(d.data.status, "service_answer");
+  assert.equal(d.data.support_kind, "career");
+  const sysD = getAssistantSystems().join("\n");
+  assert.match(sysD, /\[경청 우선 — 해결책을 원하지 않을 때/);
+  assert.equal(sysD.includes("[해결중심 상담"), false);
+  assert.ok((d.data.follow_ups || []).length >= 3);
+});

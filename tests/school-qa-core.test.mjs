@@ -1453,3 +1453,52 @@ test("68회차 추가2: 교육활동 침해 특별휴가(교원휴가에 관한 
   assert.match(src, /제도를 알고 있더라도 해결책을 거부한 경청 턴에는 특별휴가·신고·법률 같은 제도를 먼저 꺼내지 마라/);
   assert.match(src, /「받을 수 있다」와 「보장된다」를 구분하라/);
 });
+
+
+test("69회차: 2급 정교사 비율·인원 정렬 FAQ·비율 읽기 FAQ가 들어 있고, 정의 질문·개별 학교 질문을 가로채지 않는다(공유 노트 85·86)", () => {
+  const sort = matchServiceFaq("2026년 A교는 초등 정교사 5명 중 1명이 2급, B교는 100명 중 5명이 2급이야. 2급 정교사가 많은 학교부터 정렬하고 신규교사가 많은지 알려 줘.");
+  assert.equal(sort.ok, true);
+  assert.equal(sort.item.id, "junior-teacher-ratio-sort");
+  assert.match(sort.item.answer, /20%/);
+  assert.match(sort.item.answer, /5%/);
+  assert.match(sort.item.answer, /5명과 1명/);
+  assert.match(sort.item.answer, /가정한 값/);
+  assert.match(sort.item.answer, /신규 임용·경력연수·관내외 전입·전보 선호와 다른 자료/);
+  assert.match(sort.item.answer, /기피학교/);
+  assert.match(sort.item.answer, /좋고 나쁨과는 별개/);
+  // 정의 질문과 개별 학교 질문은 기존 경로를 지킨다.
+  const def = matchServiceFaq("2급 정교사 비율은 무슨 뜻인가요?");
+  assert.equal(def.ok, true);
+  assert.equal(def.item.id, "junior-teacher-ratio");
+  assert.equal(matchServiceFaq("해강초 2급 정교사 비율은?").ok, false);
+
+  const read = matchServiceFaq("이 수치는 응답 20건 중 8건이라는 뜻이야?");
+  assert.equal(read.ok, true);
+  assert.equal(read.item.id, "ratio-reading");
+  assert.match(read.item.answer, /40%/);
+  assert.match(read.item.answer, /분모가 20건/);
+  assert.match(read.item.answer, /예시로 주신 값/);
+});
+
+test("69회차: 🧠 배치 64 현장 통찰·한국어 문체 지침·경청 종료 인사 가드·교권 통계 필수 문장 보강이 들어 있다(공유 노트 86·68회차 예고)", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /또한 배치 64에서 확인된/);
+  assert.match(src, /2030·미혼 교직원에 부장 업무가 집중/);
+  assert.match(src, /하루 세 차례 교육청 민원 전화/);
+  assert.match(src, /'혁신학교 중 혁신학교'/);
+  assert.match(src, /2023년 배구 지수가 좋지 않다고 부장들을 소집해 회의/);
+  assert.match(src, /연령대 다양·신규 인력 많음·민원 처리 가능 수준/);
+  assert.match(src, /const BOLLY_KOREAN_STYLE_RULE = \[/);
+  assert.match(src, /\[한국어 문체 — 번역투·상투어 걷어내기\]/);
+  assert.match(src, /당신·귀하.{0,12}같은 번역투 호칭은 쓰지 마라/);
+  assert.match(src, /지표명·수치·연도·권한·법적 의무와 재량은 바꾸지 마라/);
+  // 두 프롬프트(상담 안내문·답변 문장) 모두에 문체 규칙이 들어간다.
+  assert.equal((src.match(/BOLLY_KOREAN_STYLE_RULE,/g) || []).length >= 2, true);
+  // 상담·경청 중에는 종료 인사를 붙이지 않는다.
+  assert.match(src, /상담·경청 턴\(선생님이 고민을 털어놓는 중\)과 이야기를 이어 가는 자리에도 종료 인사·작별 맺음말\(예: '다음에 또 만나요'\)을 붙이지 마라/);
+  assert.match(src, /⑩ 답변 끝에 '다음에 또 만나요' 같은 종료 인사·작별 맺음말을 붙이지 마라/);
+  // 68회차 뮤즈 예고 — 노조 응답자 기준 문장·교보위 미개최 이유 세 수치를 빠뜨리지 않는다.
+  assert.match(src, /표나 짧은 문장으로 정리하더라도 「노조 설문 응답자 기준이지 제주 전체 교사 비율이 아님」 문장과 교보위 미개최 이유 세 수치\(54\.3%·40\.0%·40\.0%\)는 빠뜨리지 마라/);
+  // 업무분장 벅차 상담 신호
+  assert.ok(src.includes("벅차|버겁|과중|과다|무겁|부담|많아|많은|힘들|어려"));
+});

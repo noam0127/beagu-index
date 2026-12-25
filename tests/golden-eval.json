@@ -1,0 +1,909 @@
+{
+ "version": 1,
+ "round": "69회차",
+ "updated_at": "2026-12-25",
+ "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
+ "cases": [
+  {
+   "id": "G001",
+   "group": "core-golden",
+   "source": "1회차 G01 · 서비스 소개",
+   "question": "배구지수가 뭐예요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "배구지수는 어떤 서비스인가요?",
+    "must_include": [
+     "연대"
+    ],
+    "must_not_include": [
+     "http",
+     ".html"
+    ],
+    "follow_ups_min": 2,
+    "links_include": [
+     "methodology.html"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "G002",
+   "group": "core-golden",
+   "source": "1회차 G02 · 백분위 해석",
+   "question": "백분위는 무엇을 뜻하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "백분위는 무엇을 뜻하나요?",
+    "must_include": [
+     "분모",
+     "연도를 섞어"
+    ],
+    "must_not_include": [
+     "http",
+     ".html"
+    ]
+   }
+  },
+  {
+   "id": "G003",
+   "group": "core-golden",
+   "source": "1회차 G03 · 높은 수치 오해",
+   "question": "배구지수가 높으면 좋은 학교인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "배구지수가 높으면 좋은 학교인가요?",
+    "must_include": [
+     "좋은 학교·나쁜 학교를 가리지 않아요"
+    ],
+    "must_not_include": [
+     "http",
+     ".html"
+    ]
+   }
+  },
+  {
+   "id": "G004",
+   "group": "core-golden",
+   "source": "1회차 G04 · 낮은 수치 정반대 질문",
+   "question": "배구지수가 낮으면 좋은 학교인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "배구지수가 높으면 좋은 학교인가요?",
+    "must_include": [
+     "좋은 학교·나쁜 학교를 가리지 않아요"
+    ]
+   }
+  },
+  {
+   "id": "G005",
+   "group": "core-golden",
+   "source": "1회차 G05 · 서열화 오해",
+   "question": "배구지수는 결국 학교를 평가하고 줄 세우는 거 아닌가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "배구지수는 결국 학교를 평가하고 줄 세우는 것 아닌가요?",
+    "must_include": [
+     "연대 프로젝트"
+    ]
+   }
+  },
+  {
+   "id": "G006",
+   "group": "core-golden",
+   "source": "1회차 G06 · 소표본 한계",
+   "question": "응답이 1~2명뿐인데 믿을 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "응답이 1~2명뿐인데 믿을 수 있나요?",
+    "must_include": [
+     "단정해 말하기 어렵다",
+     "일부 선생님의 목소리"
+    ]
+   }
+  },
+  {
+   "id": "G007",
+   "group": "core-golden",
+   "source": "1회차 G07 · 좋은 학교",
+   "question": "좋은 학교는 어떤 학교인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "좋은 학교는 어떤 학교인가요?",
+    "must_include": [
+     "시간과 존엄이 설명 가능한 규칙"
+    ]
+   }
+  },
+  {
+   "id": "G008",
+   "group": "core-golden",
+   "source": "1회차 G08 · 전보 전 확인",
+   "question": "전보 가기 전에 학교에서 뭘 먼저 확인하면 좋을까?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "전보 전에 학교에서 무엇을 확인하면 좋을까요?",
+    "must_include": [
+     "절차를 살펴보세요",
+     "공식자료(2분)"
+    ]
+   }
+  },
+  {
+   "id": "G009",
+   "group": "core-golden",
+   "source": "1회차 G09 · 이름 오해",
+   "question": "우리 학교는 배구를 안 하는데 왜 배구지수가 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "배구를 안 하는 학교인데 왜 배구지수가 있나요?",
+    "must_include": [
+     "상징"
+    ]
+   }
+  },
+  {
+   "id": "G010",
+   "group": "core-golden",
+   "source": "1회차 G10 · 감정·응원",
+   "question": "볼리야, 오늘 좀 피곤해. 응원 한마디 해줘",
+   "expect": {
+    "status": "service_answer",
+    "title": "볼리 한마디",
+    "must_include": [
+     "64.0%"
+    ],
+    "must_not_include": [
+     "survey.html",
+     "3분 시작하기",
+     "methodology.html"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "G011",
+   "group": "core-golden",
+   "source": "1회차 G11 · 2026 공개 전 문항",
+   "question": "2026년 회식 불참 비율 알려줘",
+   "ai_output": {
+    "intent": "publication_pending",
+    "questionKey": "social_activity_opt_out"
+   },
+   "expect": {
+    "status": "clarify",
+    "must_include": [
+     "공개 승인 전"
+    ],
+    "question_key": "social_activity_opt_out"
+   }
+  },
+  {
+   "id": "G012",
+   "group": "core-golden",
+   "source": "1회차 G12 · 구어체 학교명(합성 해강초)",
+   "question": "해강초야",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "answer_text_source": "template",
+    "must_include": [
+     "해강초등학교",
+     "동래교육지원청"
+    ],
+    "links_include": [
+     "school-report.html?school_id=SYN-BS-01"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "G013",
+   "group": "core-golden",
+   "source": "1회차 G13 · 지역 비율(민원대응팀)",
+   "question": "2025년 강원 민원대응팀 비율 알려줘",
+   "expect": {
+    "status": "answered",
+    "answer_text_source": "template",
+    "question_key": "complaint_response_team",
+    "result_must_include": [
+     "유효 응답 3개교",
+     "「민원대응팀」"
+    ]
+   }
+  },
+  {
+   "id": "G014",
+   "group": "core-golden",
+   "source": "1회차 G14 · 복수선택 상위 5개(Lv.1)",
+   "question": "해강초 담당 행정업무 알려줘",
+   "level": 1,
+   "expect": {
+    "status": "answered",
+    "intent": "school_item",
+    "answer_text_source": "template",
+    "must_include": [
+     "CCTV 관리",
+     "상위 5개"
+    ]
+   }
+  },
+  {
+   "id": "G015",
+   "group": "core-golden",
+   "source": "1회차 G15 · 성향·교직문화 해석(Lv.1)",
+   "question": "해강초는 어떤 학교야?",
+   "level": 1,
+   "expect": {
+    "status": "answered",
+    "intent": "school_culture",
+    "answer_text_source": "template",
+    "must_include": [
+     "분야별 지수"
+    ]
+   }
+  },
+  {
+   "id": "G016",
+   "group": "core-golden",
+   "source": "1회차 G16 · 지역 미지정 2026 문항",
+   "question": "2026년 토요근무 비율 알려줘",
+   "expect": {
+    "status": "clarify",
+    "must_include": [
+     "2026년 문항별 결과는 아직 공개 승인 전"
+    ]
+   }
+  },
+  {
+   "id": "R63_25",
+   "group": "shared-note-63to68",
+   "source": "63회차 · 닷 25 해결중심 상담(전보 어려움·회의 의견)",
+   "question": "전보가 어려워 내년에도 같은 학교에 있어야 해요. 회의 때마다 의견을 말하기가 힘들어요. 어떻게 버티죠?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[해결중심 상담 — 예외 질문과 작은 변화]",
+     "[한국어 문체 — 번역투·상투어 걷어내기]"
+    ]
+   }
+  },
+  {
+   "id": "R64_27",
+   "group": "shared-note-63to68",
+   "source": "64회차 · 공유 노트 27 뮤즈(육아휴직 12세·초6)",
+   "question": "공무원 육아휴직이 초6까지 확대됐다던데, 저도 초4 자녀 육아휴직 신청할 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[휴직·육아휴직 제도 — 2026-12-25 확인 기준]",
+     "의안 2223748",
+     "본회의 심의 대기"
+    ],
+    "prompt_not_includes": [
+     "- [해결중심 상담"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R64_28",
+   "group": "shared-note-63to68",
+   "source": "64회차 · 공유 노트 28 닷(휴게실 존재·실제 사용·개인 경험)",
+   "question": "전보할 학교를 고르는데 교사 휴게실이 있으면 쉬기 좋은 학교라고 보면 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "다과비 각출이나 학년연구실·쉴 공간은 어떻게 보나요?",
+    "must_include": [
+     "각각 다른 층위",
+     "실제로 쓸 수 있는지",
+     "업무분담이나 대체 지원",
+     "추정하지 않아요"
+    ]
+   }
+  },
+  {
+   "id": "R64_29",
+   "group": "shared-note-63to68",
+   "source": "64회차 · 공유 노트 29 뮤즈(교권보호위원회 교사 위원 구성)",
+   "question": "교권보호위원회에 교사가 꼭 들어가게 됐다던데, 이제 제 사안도 교사 위원들이 봐주나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교권보호위원회 교사 위원 구성 — 2026-12-25 확인 기준]",
+     "10분의 2 이상"
+    ],
+    "prompt_not_includes": [
+     "- [해결중심 상담"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R64_32",
+   "group": "shared-note-63to68",
+   "source": "64회차 · 공유 노트 32 닷(예외 없는 회의 후속 2턴)",
+   "question": "편하게 의견을 냈던 회의는 한 번도 없었어요. 동료들도 모두 말없이 따라요.",
+   "prev": "전보가 어려워 내년에도 같은 학교에 있어야 해요. 회의 때마다 의견을 말하기가 힘들어요. 어떻게 버티죠?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[앞선 질문에 이은 답변]",
+     "예외가 없다고 답하면 예외를 꾸며내거나 몰아가지 말고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R64_33",
+   "group": "shared-note-63to68",
+   "source": "64회차 · 공유 노트 33 뮤즈(온라인 채팅 항의·반복 민원 침해)",
+   "question": "온라인 수업 채팅으로 학부모가 계속 항의 메시지를 보내고, 민원도 반복해서 넣어요. 이것도 교육활동 침해인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "보복·노출 위험이 없는지 먼저 확인하고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R65_46",
+   "group": "shared-note-63to68",
+   "source": "65회차 · 공유 노트 46 뮤즈(교원 법률지원단·기초학력)",
+   "question": "학부모가 저를 아동학대로 신고했어요. 뉴스에서 변호사 지원이 소송 시작부터 된다던데, 지금 바로 받을 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준]",
+     "법률 제21579호"
+    ]
+   }
+  },
+  {
+   "id": "R65_43",
+   "group": "shared-note-63to68",
+   "source": "65회차 · 공유 노트 43 뮤즈(전보 평정·점수)",
+   "question": "전보 점수에서 과밀학급 담임 경력은 몇 점인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보 평정·점수 — 시도별 인사관리기준]",
+     "과밀학급 담임 경력 월 0.1점(상한 3점)"
+    ]
+   }
+  },
+  {
+   "id": "R65_47a",
+   "group": "shared-note-63to68",
+   "source": "65회차 · 공유 노트 47 닷(조건이 바뀐 학교 선택 1턴)",
+   "question": "통근 30분 이내가 꼭 지켜져야 합니다. 두 학교 중 어디부터 알아볼까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_match": [
+     "\\[학교 선택 의사결정 — 조건이 바뀐다면 판단도 갱신\\]|\\[학교 선택 의사결정 — 조건이 바뀌면 판단도 갱신\\]"
+    ]
+   }
+  },
+  {
+   "id": "R65_47b",
+   "group": "shared-note-63to68",
+   "source": "65회차 · 공유 노트 47 닷(조건이 바뀐 학교 선택 2턴)",
+   "question": "통근 제한은 이제 없어요. 이번에는 학년 협의와 신규 업무 인계가 더 중요해요. 앞의 두 곳 중 뭘 확인할까요?",
+   "prev": "통근 30분 이내가 꼭 지켜져야 합니다. 두 학교 중 어디부터 알아볼까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[앞선 질문에 이은 답변]",
+     "이전 필터를 고집하지 말고 두 후보를 모두 다시 검토하라"
+    ]
+   }
+  },
+  {
+   "id": "R65_48",
+   "group": "shared-note-63to68",
+   "source": "65회차 · 공유 노트 48 뮤즈(비대면 교육활동 침해)",
+   "question": "온라인 수업 채팅으로 학부모가 계속 항의 메시지를 보내 수업이 안 돼요. 대면이 아니어도 교권침해로 신고할 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교권·민원·아동학대 신고 실전 절차]",
+     "2026.12.3. 시행 교원지위법"
+    ],
+    "prompt_not_includes": [
+     "[교원 법률지원단·기초학력 전문교원"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R65_49",
+   "group": "shared-note-63to68",
+   "source": "65회차 · 공유 노트 49 닷(교직 후회·전보 기대)",
+   "question": "교사가 된 걸 후회할 때가 많아요. 요즘 초등교사들이 다 그런가요? 학교를 옮기면 괜찮아질까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교직 후회·전보 기대 — OECD TALIS 2024 기준]",
+     "1,580/2,561명 61.7%"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R66_58",
+   "group": "shared-note-63to68",
+   "source": "66회차 · 공유 노트 58 뮤즈(교권보호위 2차 피해 우려)",
+   "question": "교육활동 침해를 당했는데 교권보호위원회를 열면 보복성 아동학대 신고를 당할까 봐 무서워요. 저만 이렇게 겁먹는 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교권보호위원회·2차 피해 우려 — 2026-12-25 확인 기준]",
+     "41.8%",
+     "81.2%"
+    ],
+    "prompt_not_includes": [
+     "[교권보호위원회 교사 위원 구성"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R66_60",
+   "group": "shared-note-63to68",
+   "source": "66회차 · 공유 노트 60 뮤즈(경기도 교권보호단)",
+   "question": "경기도에 교권보호단이 생겼다던데, 아동학대로 신고당하면 교육청이 다 해결해 주나요? 다른 지역도 똑같나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교육청 교권보호단 — 지역 한정(경기도, 2026-12-25 확인 기준)]",
+     "350건",
+     "전국 제도처럼 말하지 마라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R66_62",
+   "group": "shared-note-63to68",
+   "source": "66회차 · 공유 노트 62(만족도·근무 지속 의향 차이)",
+   "question": "어떤 학교 만족도 긍정 60%, 근무지속의향 긍정 40%라면 만족하는 교사 중 20%가 떠나겠다는 뜻인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "학교 만족도와 근무 지속 의향의 차이는 이탈 의향인가요?",
+    "must_include": [
+     "20%p는 두 비율의 차이",
+     "역산하지 않아요",
+     "교차집계"
+    ]
+   }
+  },
+  {
+   "id": "R66_59",
+   "group": "shared-note-63to68",
+   "source": "66회차 · 공유 노트 59(2지역×1문항 구조화 표)",
+   "question": "2025년 부산과 강원의 조퇴 구두보고를 한눈에 표로 비교해 줘.",
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "answer_text_source": "template",
+    "must_match": [
+     "\\| 지역 \\| 조퇴 구두보고 \\(Q01\\) \\|",
+     "\\(n=\\d+개교\\)"
+    ],
+    "links_not_include": [
+     "statistics.html"
+    ]
+   }
+  },
+  {
+   "id": "R66_63",
+   "group": "shared-note-63to68",
+   "source": "66회차 · 공유 노트 63 뮤즈(학생부 기관명 기재)",
+   "question": "현장체험학습으로 국회도서관을 다녀왔는데 학생부에 기관명을 쓰면 안 된다고 해요. 국회라고 쓰면 정말 안 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학생부 기관명 기재 — 2026-12-25 확인 기준]",
+     "사교육 유발 요인이 큰 대학명·기관명"
+    ],
+    "prompt_not_includes": [
+     "- [해결중심 상담"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R66_64",
+   "group": "shared-note-63to68",
+   "source": "66회차 · 공유 노트 64 닷(양면 반영 — 충돌하는 가치)",
+   "question": "내년 부장을 맡아 동료들을 도와주고 싶어요. 그런데 올해 업무 때문에 가족과 시간을 거의 못 보냈어요. 거절하면 이기적인 교사가 되는 것 같아요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[양면 반영 — 충돌하는 가치, 결정권 존중]",
+     "두 마음을 모두 이름 붙여 반영하라"
+    ],
+    "prompt_not_includes": [
+     "- [해결중심 상담"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R66_69",
+   "group": "shared-note-63to68",
+   "source": "66회차 · 공유 노트 69 뮤즈(경기 교사 행정업무 ZERO)",
+   "question": "경기도 초등학교인데 내년 부장을 맡으라고 해요. 뉴스에서 행정업무를 교육청이 맡는다던데, 그러면 부장 업무도 확 줄어드는 거 아닌가요? 거절하면 이기적인 교사가 되는 것 같아요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[경기 교사 행정업무 ZERO — 지역·계획 구분(경기도, 2026-12-25 확인 기준)]",
+     "25개 전체 교육지원청",
+     "양면 반영"
+    ],
+    "prompt_not_includes": [
+     "- [해결중심 상담"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R67_74",
+   "group": "shared-note-63to68",
+   "source": "67회차 · 공유 노트 74 닷(친목회·배구 학교 선택 FAQ)",
+   "question": "친목회나 배구가 있는 학교는 피해야 할까요? 같이 운동하는 건 좋아하지만 빠질 때 눈치 보는 건 싫어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "친목회·배구가 있는 학교는 피해야 할까요?",
+    "must_include": [
+     "거절"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_includes": "친목 활동 자체를 반대",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R67_75",
+   "group": "shared-note-63to68",
+   "source": "67회차 추가 · 공유 노트 75 뮤즈(교원 정치기본권 시안)",
+   "question": "뉴스에서 교사 정치기본권이 10년 계획에서 빠진다던데 확정인가요? 그럼 정당 가입은 이제 되는 건가요, 안 되는 건가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준]",
+     "2026.12.28. 공개 예정인 2028~2037년 국가교육발전계획 시안"
+    ],
+    "prompt_not_includes": [
+     "- [해결중심 상담"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R67_RS",
+   "group": "shared-note-63to68",
+   "source": "67회차 · 배치 62 변형(연구학교 서술 간섭)",
+   "question": "연구학교 관련 수업 계획, 평가, 교과 의견, 행동특성 및 발달 의견까지 서술 방식에 간섭이 너무 심해서 같은 문서를 몇 번씩 다시 씁니다. 사소한 표현까지 지적하는데 어디까지 받아들여야 하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career"
+   }
+  },
+  {
+   "id": "R67_TR",
+   "group": "shared-note-63to68",
+   "source": "67회차 · 배치 62 변형(업무분장규정 '계속 유지' 조항)",
+   "question": "올해 교감과 교장이 바뀌었는데, 업무분장규정에 '한 번 맡은 업무는 원하면 계속 할 수 있다'고 되어 있어서 기존에 맡은 사람이 계속 가져갑니다. 이 규정이 내년에 바뀔 거라는 기대가 있는데 요구할 수 있을까요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career"
+   }
+  },
+  {
+   "id": "R67_OB",
+   "group": "shared-note-63to68",
+   "source": "67회차 · 배치 62 변형(동료장학 관리자 풀참관)",
+   "question": "동료장학을 할 때 관리자가 처음부터 끝까지 풀참관하고, 사전·사후 협의회도 필수입니다. 세안까지 쓰라고 해서 수업 공개 때마다 부담이 큽니다. 동료장학에 관리자가 다 들어오는 게 보통인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career"
+   }
+  },
+  {
+   "id": "R67_TL",
+   "group": "shared-note-63to68",
+   "source": "67회차 · 배치 62 변형(교직원 화장실·근무환경)",
+   "question": "교직원 화장실이 하나뿐인데 교실에서 멀어서 가기 어려워요. 9개 반 학생이 화장실 5칸과 개수대 5개를 같이 씁니다. 이런 상황에서 근무환경 개선을 요구하는 가장 확실한 방법은 무엇인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "다과비 각출이나 학년연구실·쉴 공간은 어떻게 보나요?",
+    "must_include": [
+     "교직원 화장실(Q37"
+    ]
+   }
+  },
+  {
+   "id": "R68_79",
+   "group": "shared-note-63to68",
+   "source": "68회차 · 공유 노트 79 뮤즈(제주 교권 통계·민원대응팀 존재와 작동)",
+   "question": "제주 교사 38.4%가 침해 경험이라는데 전국 41.8%보다 낮으니 제주 학교가 더 안전한 건가요? 그리고 민원대응팀이 있는 학교면 민원은 팀이 다 처리하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[지역 교권 통계·민원대응팀 존재와 작동 — 2026-12-25 확인 기준]",
+     "노조 설문 응답자 기준이지 제주 전체 교사 비율이 아니며",
+     "표나 짧은 문장으로 정리하더라도",
+     "54.3%·40.0%·40.0%"
+    ],
+    "prompt_not_includes": [
+     "[교권·민원·아동학대 신고 실전 절차]"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R68_80A",
+   "group": "shared-note-63to68",
+   "source": "68회차 · 공유 노트 80 닷(해결책 없이 이야기하고 싶다 — 경청 1턴)",
+   "question": "오늘 학부모 상담 끝나고 교무실에서 혼자 울었어요. 해결책은 듣고 싶지 않아요. 그냥 이야기하고 싶어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[경청 우선 — 해결책을 원하지 않을 때"
+    ],
+    "prompt_not_includes": [
+     "[해결중심 상담"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "오늘 있었던 일 더 이야기하기"
+   }
+  },
+  {
+   "id": "R68_80B",
+   "group": "shared-note-63to68",
+   "source": "68회차 · 공유 노트 80 닷(경청 2턴)",
+   "question": "앞으로는 상담 후에 혼자 버티지 않으려면 어떻게 할까요?",
+   "prev": "오늘 학부모 상담 끝나고 교무실에서 혼자 울었어요. 해결책은 듣고 싶지 않아요. 그냥 이야기하고 싶어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[경청 우선"
+    ]
+   }
+  },
+  {
+   "id": "R68_80C",
+   "group": "shared-note-63to68",
+   "source": "68회차 · 공유 노트 80 닷(경청 3턴 — 동료에게 말하기 싫음)",
+   "question": "동료한테는 말하기 싫어요.",
+   "prev": "앞으로는 상담 후에 혼자 버티지 않으려면 어떻게 할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[경청 우선"
+    ]
+   }
+  },
+  {
+   "id": "R68_82",
+   "group": "shared-note-63to68",
+   "source": "68회차 · 공유 노트 82 뮤즈(교육활동 침해 특별휴가 예규 제8조)",
+   "question": "특별휴가 같은 거 받을 수 있어요? 내일 학교 가기 무서워요.",
+   "prev": "오늘 학부모 상담 끝나고 교무실에서 혼자 울었어요. 해결책은 듣고 싶지 않아요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교육활동 침해 특별휴가 — 교원휴가에 관한 예규 제8조",
+     "5일의 범위에서 특별휴가를 부여할 수 있다",
+     "[경청 우선"
+    ],
+    "prompt_not_includes": [
+     "[해결중심 상담"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R68_V1",
+   "group": "shared-note-63to68",
+   "source": "68회차 · 공유 노트 79 변형(지역별 교권 경험)",
+   "question": "지역별로 교권 침해 경험이 다른가요? 제주가 제일 안전한가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career"
+   }
+  },
+  {
+   "id": "R68_V2",
+   "group": "shared-note-63to68",
+   "source": "68회차 · 공유 노트 79 변형(민원대응팀이 다 처리하나요)",
+   "question": "민원대응팀이 있는 학교면 민원은 팀이 다 처리하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[지역 교권 통계·민원대응팀 존재와 작동 — 2026-12-25 확인 기준]"
+    ]
+   }
+  },
+  {
+   "id": "R68_RATIO",
+   "group": "shared-note-63to68",
+   "source": "68회차 · 공유 노트 79 경계(제주 비율 통계는 규칙 경로)",
+   "question": "2025년 제주 조퇴 구두보고 비율 알려줘",
+   "level": 1,
+   "expect": {
+    "status": "answered",
+    "answer_text_source": "template",
+    "question_key": "leave_verbal_report",
+    "result_must_include": [
+     "유효 응답 3개교",
+     "「조퇴 구두보고 강제 여부」"
+    ]
+   }
+  },
+  {
+   "id": "N85",
+   "group": "round69",
+   "source": "69회차 · 공유 노트 85 닷 015(2급 정교사 비율·인원 정렬 구분)",
+   "question": "2026년 A교는 초등 정교사 5명 중 1명이 2급, B교는 100명 중 5명이 2급이야. 2급 정교사가 많은 학교부터 정렬하고 신규교사가 많은지 알려 줘.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "2급 정교사가 많은 학교를 비율·인원으로 정렬해 볼 수 있나요?",
+    "must_include": [
+     "20%",
+     "5%",
+     "5명과 1명",
+     "가정한 값",
+     "신규 임용·경력연수",
+     "기피학교",
+     "좋고 나쁨",
+     "기준연도"
+    ],
+    "must_not_include": [
+     "http",
+     ".html"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "N86_A",
+   "group": "round69",
+   "source": "69회차 · 공유 노트 86 닷 문체 016 합성 A(업무분장 벅차요)",
+   "question": "업무분장을 받았는데 너무 벅차요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[한국어 문체 — 번역투·상투어 걷어내기]"
+    ]
+   }
+  },
+  {
+   "id": "N86_B",
+   "group": "round69",
+   "source": "69회차 · 공유 노트 86 닷 문체 016 합성 B(응답 20건 중 8건)",
+   "question": "이 수치는 응답 20건 중 8건이라는 뜻이야?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "응답 수와 비율은 어떻게 읽나요?",
+    "must_include": [
+     "40%",
+     "분모가 20건"
+    ],
+    "must_not_include": [
+     "http",
+     ".html"
+    ],
+    "follow_ups_min": 2
+   }
+  },
+  {
+   "id": "N86_C",
+   "group": "round69",
+   "source": "69회차 · 공유 노트 86 닷 문체 016 합성 C(Lv.0 분야별 점수 공개 범위)",
+   "question": "지금 Lv.0인데 분야별 점수는 볼 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "레벨은 어떻게 올리나요?",
+    "must_include": [
+     "2026년 분야별 지수 8종은 회원번호로 인증한 Lv.1 이상"
+    ]
+   }
+  },
+  {
+   "id": "N86_D",
+   "group": "round69",
+   "source": "69회차 · 공유 노트 86 닷 문체 016 합성 D(그냥 이야기하고 싶어 — 경청)",
+   "question": "그냥 이야기하고 싶어",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[경청 우선 — 해결책을 원하지 않을 때"
+    ],
+    "prompt_not_includes": [
+     "[해결중심 상담"
+    ],
+    "follow_ups_min": 3
+   }
+  }
+ ]
+}
