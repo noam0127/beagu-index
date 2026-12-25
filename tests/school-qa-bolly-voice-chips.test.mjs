@@ -746,3 +746,34 @@ test("66회차: 공유 노트 64 — 충돌하는 가치 질문은 양면 반영
   assert.match(ans, /분모 정의부터 밝혀야 해요/);
   assert.match(ans, /떠나고 싶은 마음'은 실제로 있을 수 있어요/);
 });
+
+test("66회차: 공유 노트 69 — 경기 행정업무 ZERO는 지역·시점·대상과 계획 단계를 나눠 안내하고 양면 반영을 유지한다", async () => {
+  const q = "경기도 초등학교인데 내년 부장을 맡으라고 해요. 뉴스에서 행정업무를 교육청이 맡는다던데, 그러면 부장 업무도 확 줄어드는 거 아닌가요? 거절하면 이기적인 교사가 되는 것 같아요.";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[경기 교사 행정업무 ZERO — 지역·계획 구분\(경기도, 2026-12-25 확인 기준\)\]/);
+  assert.match(sys, /2026\.12\.23\./);
+  assert.match(sys, /25개 전체 교육지원청/);
+  assert.match(sys, /양평·평택·안산·포천 4개 교육지원청/);
+  assert.match(sys, /현장체험학습\(장소·버스·보조인력 선정과 계약 원스톱 지원\), 초등 생존수영, 학교 내 CCTV 유지·관리/);
+  assert.match(sys, /행정교사 30명은 4개 시범 교육지원청에 배치해 1년 운영 뒤 확대 여부를 검토/);
+  assert.match(sys, /부장 업무 전체가 줄어든다는 보장은 할 수 없고/);
+  assert.match(sys, /\[양면 반영 — 충돌하는 가치, 결정권 존중\]/);
+  assert.match(sys, /이기적인 교사」 같은 자기 낙인은 사실처럼 되받아 쓰지 말고/);
+  assert.match(sys, /힘의 비대칭이 있는 결정/);
+  assert.match(sys, /거절 문장·면담 대본은 선생님이 원할 때만 제안하라/);
+  assert.equal(sys.includes("[해결중심 상담"), false);
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /실제 업무 범위를 들으셨는지/);
+  assert.match(fu[1], /행정업무 제로로 이관되는 업무/);
+  assert.match(fu[2], /면담에서 확인할 조건 목록/);
+  for (const q2 of fu) {
+    resetEdgeHarness();
+    const r2 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+    assert.equal(r2.data.status, "service_answer", q2);
+    assert.equal(r2.data.support_kind, "career", q2);
+  }
+});
