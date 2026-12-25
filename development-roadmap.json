@@ -7886,6 +7886,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 350,
+      "version": "v2.02.03",
+      "name": "회원증을 잇는 코트",
+      "scope": "회원증을 잇는 코트 · 설문 1스테이지를 마치면 받은 회원번호로 이 브라우저의 회원 세션을 자동으로 연결해, 설문 직후 회원증(member-card.html)이 바로 열립니다. 이어하기(resume_session) 응답에도 회원번호를 담도록 beagu-survey-api를 갱신했습니다. 완료 화면 맨 위에 내 회원번호를 가장 크게 복사 버튼과 함께 보여 주고, 매 완료 화면마다 N/5 단계 완료·남은 단계·다음 단계 보상을 표시하며, 배구공 카운트업·회원번호 카드 등장·공 튀기기 연출(prefers-reduced-motion이면 끔)을 더했습니다. 레벨업 축하 창에도 회원번호를 표시합니다. home.html 「스토어 구경하기」 버튼에 store.html 이동 클릭 핸들러를 붙였습니다. 서버는 beagu-survey-api v3(stateBody personal_code)만 변경했습니다.",
+      "scope_type": "member-card-survey-connect",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-03-membercard-survey-20261225",
+      "baseline_sha": "19be64adb35b9f694fd77489e17ad9b43aeed7fb",
+      "dependencies": [
+        "v2.02.02"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

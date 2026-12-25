@@ -551,6 +551,37 @@ body.bss-focus-mode .beagu-self-survey-app { margin-top: 0; padding: 0; border: 
 .bss-done-sub { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
 .bss-link-btn { border: 0; background: none; color: #4a5f8a; font: inherit; font-size: 12.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 36px; padding: 6px 4px; }
 
+/* v2.02.03 — 완료 화면: 내 회원번호 카드·단계 진행·가벼운 등장 애니메이션 */
+.bss-done-member { position: relative; width: 100%; box-sizing: border-box; display: grid; gap: 6px; justify-items: center; padding: 18px 14px 14px; border-radius: 18px; border: 1.5px solid #b9cdf3; background: linear-gradient(180deg, #ffffff, #eef4ff); box-shadow: 0 10px 24px rgba(29, 78, 216, 0.14); animation: bssMemberIn 0.46s cubic-bezier(0.2, 0.9, 0.3, 1.18) both; }
+.bss-done-bounce { display: inline-block; font-size: 22px; line-height: 1; animation: bssBallBounce 1.5s ease-in-out infinite; }
+.bss-done-member-label { font-size: 13px; font-weight: 800; color: #35518a; letter-spacing: 0.02em; }
+.bss-done-member-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.bss-done-member-code { font-size: clamp(24px, 7.8vw, 38px); font-weight: 900; letter-spacing: 0.04em; line-height: 1.12; color: #16368a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bss-done-copy { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #2c52b8; background: #fff; color: #1c3aa8; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+.bss-done-copy:active { transform: translateY(1px); }
+.bss-done-member-note { margin: 0; font-size: 12px; color: #5a6b82; line-height: 1.5; font-weight: 600; word-break: keep-all; }
+.bss-done-progress { width: 100%; display: grid; gap: 6px; justify-items: center; }
+.bss-done-steps { display: flex; gap: 5px; }
+.bss-done-step { width: 26px; height: 6px; border-radius: 99px; background: #d5e0f4; }
+.bss-done-step.is-done { background: #2c52b8; }
+.bss-done-step.is-next { background: #9db8ee; animation: bssNextPulse 1.6s ease-in-out infinite; }
+.bss-done-progress-text { margin: 0; font-size: 12.5px; font-weight: 800; color: #33496f; line-height: 1.5; word-break: keep-all; }
+@keyframes bssMemberIn {
+  0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+  60% { opacity: 1; transform: translateY(-2px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes bssBallBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-12px) rotate(-14deg); }
+  60% { transform: translateY(0) rotate(0deg); }
+  78% { transform: translateY(-4px) rotate(8deg); }
+}
+@keyframes bssNextPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
 @media (max-width: 600px) {
   .bss-grid-block-caption { display: block; }
   .bss-grid { gap: 10px; }
@@ -573,6 +604,9 @@ body.bss-focus-mode .beagu-self-survey-app { margin-top: 0; padding: 0; border: 
   .bss-ball { display: none; }
   .bss-done-box { animation: none; }
   .bss-grid-row.is-missing { animation: none; }
+  .bss-done-member { animation: none; }
+  .bss-done-bounce { animation: none; }
+  .bss-done-step.is-next { animation: none; }
 }
 .bss-time-custom { margin-top: 2px; font-size: 12px; color: #5a6b82; }
 .bss-time-custom summary { cursor: pointer; font-weight: 700; text-align: center; padding: 4px; }
