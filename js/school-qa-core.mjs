@@ -2851,8 +2851,8 @@ export function matchSmallTalk(text, options = {}) {
   //  힘들어요. 어떻게 버티죠?」 → Edge 교사 상담 경로가 예외 질문·작은 변화로 답한다)
   if (["tired", "comfort", "sick", "sleep", "anxious", "frustrated", "lonely", "class_day", "paperwork", "weekday_feel", "affirmation"].includes(hit.id)
       && /[.?!？]\s*\S[\s\S]*[.?!？]/u.test(raw)
-      && /(?:전보|발령|근무지|업무\s*분장|학부모|민원|교권|관리자|교장|교감|동료|복무|병가|조퇴|연가|방학\s*근무|회의.{0,20}의견|의견.{0,20}회의)/.test(raw)
-      && /(?:어떻게|어떡|버티|버텨|해결|방법|조언|고민)/.test(raw)) {
+      && /(?:전보|발령|근무지|업무\s*분장|학부모|민원|교권|관리자|교장|교감|동료|복무|병가|조퇴|연가|방학\s*근무|회의.{0,20}의견|의견.{0,20}회의|교직|교사가\s*된|후회|학교를?\s*옮기|이직|퇴직|사직)/.test(raw)
+      && /(?:어떻게|어떡|버티|버텨|해결|방법|조언|고민|괜찮아질까|나아질까|다\s*그런가요|바뀔까)/.test(raw)) {
     return { ok: false };
   }
   if (hit.id === "praise" && /\?/.test(raw) && !/볼리/.test(raw)

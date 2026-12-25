@@ -496,3 +496,39 @@ test("65회차: 공유 노트 46(법률지원단)·43(전보 점수)·47(조건�
   assert.match(sys2, /이전 필터를 고집하지 말고 두 후보를 모두 다시 검토하라/);
   assert.match(sys2, /\[앞선 질문에 이은 답변\]/);
 });
+
+test("65회차 추가: 공유 노트 48(비대면 교육활동 침해)·49(교직 후회·전보 기대) 질문이 상담 지침으로 이어진다", async () => {
+  // 48 뮤즈 — 2026.12.3. 시행 교원지위법(법률 제21717호) 개정을 현행으로 안내(미시행 법률지원단 확대와 섞지 않는다)
+  const q48 = "온라인 수업 채팅으로 학부모가 계속 항의 메시지를 보내 수업이 안 돼요. 대면이 아니어도 교권침해로 신고할 수 있나요?";
+  const r48 = await askEdge(q48, { level: 0, aiLevel: "basic" });
+  assert.equal(r48.data.status, "service_answer");
+  assert.equal(r48.data.support_kind, "career");
+  const sys48 = getAssistantSystems().join("\n");
+  assert.match(sys48, /\[교권·민원·아동학대 신고 실전 절차\]/);
+  assert.match(sys48, /2026\.12\.3\. 시행 교원지위법/);
+  assert.match(sys48, /비대면 활동이 포함/);
+  assert.match(sys48, /현저한 지장을 주는 방식/);
+  assert.equal(sys48.includes("[교원 법률지원단·기초학력 전문교원"), false);
+  const fu48 = (r48.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu48.length, 3);
+  assert.match(fu48[0], /수업 방해가 계속되고 있/);
+  assert.match(fu48[1], /보고는 하셨는지/);
+  assert.match(fu48[2], /기록을 안전하게 남기는 방법/);
+
+  // 49 닷 — TALIS 2024 20%p(비율 차이) 안내, 교직 평가와 학교 만족도 구분, 전보 보장 금지
+  resetEdgeHarness();
+  const q49 = "교사가 된 걸 후회할 때가 많아요. 요즘 초등교사들이 다 그런가요? 학교를 옮기면 괜찮아질까요?";
+  const r49 = await askEdge(q49, { level: 0, aiLevel: "basic" });
+  assert.equal(r49.data.status, "service_answer");
+  assert.equal(r49.data.support_kind, "career");
+  const sys49 = getAssistantSystems().join("\n");
+  assert.match(sys49, /\[교직 후회·전보 기대 — OECD TALIS 2024 기준\]/);
+  assert.match(sys49, /20%p 증가/);
+  assert.match(sys49, /20%p는 두 시점 비율의 차이이며 20%의 교사가 후회한다는 뜻이 아니/);
+  assert.match(sys49, /교직 자체에 대한 평가와 현재 학교 생활 만족도·근무 지속 의향은 서로 다른 질문/);
+  const fu49 = (r49.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu49.length, 3);
+  assert.match(fu49[0], /현재 학교 환경에서 가장 힘든 점/);
+  assert.match(fu49[1], /전보로 바뀔 조건과 그대로인 조건/);
+  assert.match(fu49[2], /교직 고민을 함께 상의할 수 있는 지원 경로/);
+});
