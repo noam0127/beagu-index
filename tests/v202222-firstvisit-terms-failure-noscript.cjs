@@ -35,7 +35,7 @@ for (const file of ['index.html', 'school-qa.html']) {
 }
 {
   const html = read('home.html');
-  check('home.html has noscript right after <body>', html.includes('<body class="beagu-ui-page beagu-page-home beagu-minimal-home">\n<noscript>'));
+  check('home.html has noscript after the level-state header (before main)', html.includes('aria-label="인증 상태 확인 중">확인 중</a></div>\n<noscript>') && html.indexOf('<noscript>') < html.indexOf('<main class="container"'));
   const ns = html.slice(html.indexOf('<noscript>'), html.indexOf('</noscript>') + 10);
   check('home noscript describes 둘러보기 and the survey', ns.includes('둘러보기 — 전보를 앞두고 다음 학교를 찾는 곳') && ns.includes('교직문화·교사 근무환경 조사'));
   for (const href of ['index.html', 'search.html', 'statistics.html', 'survey.html', 'guide.html', 'guide-start.html', 'faq.html', 'member-card.html']) {

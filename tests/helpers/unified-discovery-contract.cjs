@@ -25,6 +25,11 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.22 home noscript 안내(첫 화면·둘러보기 텍스트 추출): reviewed 삽입만 되돌린다.
+ {
+  const nsStart='<noscript><div style="max-width:760px;margin:0 auto;padding:16px 18px;font-family:system-ui,sans-serif;line-height:1.6;color:#173552"><h1 style="font-size:20px">둘러보기 — 전보를 앞두고 다음 학교를 찾는 곳</h1>';
+  if(h.includes(nsStart)){const a=h.indexOf(nsStart),b=h.indexOf('</noscript>\n',a);assert.ok(b>a,'reviewed home noscript end');h=h.slice(0,a)+h.slice(b+'</noscript>\n'.length);}
+ }
  // v2.02.08 둘러보기 검색창·주제 피드 개편: 이번 배포가 올린 캐시 키와
  // 검토된 추가(새 스타일시트·스크립트 한 줄)만 되돌린다.
  if(h.includes('20261225-v20208')){
