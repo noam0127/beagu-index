@@ -40,6 +40,14 @@
   const skinNameEl = byId('memberCardSkinName');
   const designList = byId('memberCardDesignList');
   const designStatus = byId('memberCardDesignStatus');
+  // v2.02.05 공용코드(공유) 세션 → 회원 전환 상자
+  const guestTitle = byId('memberCardGuestTitle');
+  const guestIssueNote = byId('memberCardGuestIssueNote');
+  const guestSteps = byId('memberCardGuestSteps');
+  const guestFoot = byId('memberCardGuestFoot');
+  const sharedBox = byId('memberCardSharedBox');
+  const convertBtn = byId('memberCardConvertBtn');
+  const convertStatus = byId('memberCardConvertStatus');
   const catalog = window.BeaguStoreCatalog || null;
 
   const REASON_LABELS = {
@@ -87,13 +95,34 @@
     return { ok: res.ok, status: res.status, data };
   }
 
+  const GUEST_TITLE_TEXT = '회원증 만들기';
+  const GUEST_GUIDE_TEXT = '회원증을 만들고 배구공을 모아 보세요. 회원번호는 아래 방법 중 하나로 바로 만들어집니다.';
   function showGuest(text) {
     state.summary = null;
     state.memberNumberBusy = false;
+    state.shared = false;
     app.hidden = true;
     guest.hidden = false;
-    if (text) guestText.textContent = text;
+    if (guestTitle) guestTitle.textContent = GUEST_TITLE_TEXT;
+    guestText.textContent = text || GUEST_GUIDE_TEXT;
+    if (guestIssueNote) guestIssueNote.hidden = false;
+    if (guestSteps) guestSteps.hidden = false;
+    if (guestFoot) guestFoot.hidden = false;
+    if (sharedBox) sharedBox.hidden = true;
     statusEl.textContent = '';
+  }
+  // v2.02.05: 공용코드(공유) Lv.1 세션으로 회원증 페이지에 오면 「회원번호 만들기」로 회원 전환.
+  function showShared() {
+    showGuest('');
+    state.shared = true;
+    if (guestTitle) guestTitle.textContent = '회원번호 만들기';
+    guestText.textContent = '지금은 적립코드(공용코드)로 들어온 세션이에요.';
+    if (guestIssueNote) guestIssueNote.hidden = true;
+    if (guestSteps) guestSteps.hidden = true;
+    if (guestFoot) guestFoot.hidden = true;
+    if (sharedBox) sharedBox.hidden = false;
+    if (convertStatus) convertStatus.textContent = '';
+    if (convertBtn) { convertBtn.disabled = false; convertBtn.textContent = '회원번호 만들기'; }
   }
 
   function showApp() {
@@ -210,7 +239,9 @@
     state.referralCode = typeof summary.referral_code === 'string' ? summary.referral_code : '';
     paintInvite(level);
     paintDesign();
-    paintStatus('');
+    // v2.02.05: 전환 직후처럼 재렌더 뒤에도 남겨야 하는 상태 문구는 한 번만 보여 준다.
+    paintStatus(state.statusNote || '');
+    state.statusNote = '';
   }
 
   /* ---- v2.02.01 회원증 디자인(스토어에서 구매한 4종 중 적용) ---- */
@@ -350,7 +381,8 @@
       }
       const verified = verifiedRes.data || {};
       if (verified.authKind === 'shared') {
-        showGuest('지금은 적립코드로 들어온 세션이에요. 회원증에서 적립코드를 등록하거나 회원번호로 로그인해 주세요.');
+        if (Number(verified.level) === 1) showShared();
+        else showGuest('지금은 적립코드로 들어온 세션이에요. 회원증에서 적립코드를 등록하거나 회원번호로 로그인해 주세요.');
         return;
       }
       const summaryRes = await api('points_summary', {}, token);
@@ -590,6 +622,62 @@
       couponBtn.disabled = false;
     }
   });
+
+  /* ---- v2.02.05 공용코드(공유) Lv.1 세션 → 회원 전환(새 회원번호, Lv.1·배구공 100 유지) ---- */
+  const CRED_KEY = 'beagu-member-card-credential-v1';
+  const getCred = () => { try { return localStorage.getItem(CRED_KEY) || ''; } catch (_) { return ''; } };
+  function freshCred() {
+    const arr = new Uint8Array(32);
+    crypto.getRandomValues(arr);
+    const value = Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem(CRED_KEY, value); } catch (_) { /* 저장 불가하면 이번 요청에만 쓴다 */ }
+    return value;
+  }
+  async function convertSharedToMember() {
+    if (state.busy) return;
+    const token = state.token;
+    if (!/^[a-f0-9]{64}$/.test(token)) return;
+    state.busy = true;
+    if (convertBtn) { convertBtn.disabled = true; convertBtn.textContent = '회원번호를 만들고 있어요…'; }
+    if (convertStatus) convertStatus.textContent = '';
+    try {
+      let cred = getCred();
+      if (!/^[a-f0-9]{64}$/.test(cred)) cred = freshCred();
+      let res = await api('shared_to_member', { credential: cred }, token);
+      if (!res.ok && res.status === 401 && String(res.data?.error || '') === 'MEMBER_AUTH_EXPIRED') {
+        cred = freshCred();
+        res = await api('shared_to_member', { credential: cred }, token);
+      }
+      if (state.token !== token) { state.busy = false; return; }
+      if (res.ok && res.data && res.data.ok !== false && typeof res.data.personal_code === 'string' && res.data.personal_code) {
+        // 같은 세션 토큰이 개인 회원 세션으로 결속됐다. 이제 회원증을 그린다.
+        setToken(token, 1);
+        state.busy = false;
+        const note = '회원번호를 만들었어요. 새 회원번호 ' + res.data.personal_code + ' — 꼭 적어 두거나 기억해 주세요.';
+        state.statusNote = note;
+        setTimeout(() => { if (state.statusNote === note) state.statusNote = ''; }, 12000);
+        window.dispatchEvent(new Event('beagu:level-state-change'));
+        window.dispatchEvent(new Event('beagu:participation-authenticated'));
+        await load();
+        paintStatus(state.statusNote || note);
+        return;
+      }
+      state.busy = false;
+      const err = String(res.data?.error || '');
+      let msg = '회원번호를 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
+      if (res.status === 401 || err === 'AUTH_REQUIRED') msg = '적립코드 세션이 만료됐어요. 적립코드를 다시 입력하거나 회원번호로 로그인해 주세요.';
+      else if (res.status === 429 || err === 'RATE_LIMITED') msg = '잠시 요청이 많아요. 1분 뒤에 다시 시도해 주세요.';
+      else if (res.status === 503 || err === 'CONVERT_UNAVAILABLE' || !res.status) msg = '지금은 회원번호를 만들 수 없어요. 잠시 후 다시 시도해 주세요.';
+      if (convertStatus) convertStatus.textContent = msg;
+      if (convertBtn) { convertBtn.disabled = false; convertBtn.textContent = '회원번호 만들기'; }
+    } catch (_) {
+      if (state.token !== token) { state.busy = false; return; }
+      state.busy = false;
+      if (convertStatus) convertStatus.textContent = '연결을 확인하고 다시 시도해 주세요.';
+      if (convertBtn) { convertBtn.disabled = false; convertBtn.textContent = '회원번호 만들기'; }
+    }
+  }
+  convertBtn?.addEventListener('click', () => { void convertSharedToMember(); });
 
   issueBtn?.addEventListener('click', async () => {
     if (state.memberNumberBusy) return;

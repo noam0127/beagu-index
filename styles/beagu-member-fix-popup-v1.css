@@ -1,0 +1,20 @@
+/* v2.02.04 회원증 오류 해결 안내 팝업 (home.html 전용) — 기존 안내 팝업(beaguGuidePopup)과 같은 모달 결 */
+#beaguMemberFixPopup{border:0;border-radius:28px;padding:34px 26px 22px;width:min(430px,calc(100vw - 36px));max-width:calc(100vw - 36px);max-height:min(88vh,760px);overflow:auto;color:#173858;background:#fff;box-shadow:0 28px 64px rgba(13,30,55,.34);text-align:center}
+#beaguMemberFixPopup::backdrop{background:rgba(13,30,55,.42)}
+#beaguMemberFixPopup .beagu-fix-popup-brand{margin:0 0 16px;font-size:16px;font-weight:900;letter-spacing:.02em;color:#173858}
+#beaguMemberFixPopup .beagu-fix-popup-brand b{color:#2f6fd0}
+#beaguMemberFixPopup h2{margin:0;font-size:21px;font-weight:850;line-height:1.45;letter-spacing:-.035em;word-break:keep-all;color:#123a6e}
+#beaguMemberFixPopup .beagu-fix-popup-body{margin:14px 0 16px;font-size:14.5px;line-height:1.7;color:#41597a;word-break:keep-all}
+#beaguMemberFixPopup .beagu-fix-popup-list{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px;text-align:left}
+#beaguMemberFixPopup .beagu-fix-popup-list li{padding:10px 12px;border-radius:14px;background:#f3f8ff;border:1px solid #d6e4f8;font-size:13px;line-height:1.65;color:#31496a;word-break:keep-all}
+#beaguMemberFixPopup .beagu-fix-popup-list strong{color:#17325c}
+#beaguMemberFixPopup .beagu-fix-popup-actions{display:flex;flex-direction:column;gap:8px}
+#beaguMemberFixPopupGo,#beaguMemberFixPopupAsk{display:block;text-align:center;font:inherit;font-size:16px;font-weight:800;border-radius:999px;padding:15px;text-decoration:none}
+#beaguMemberFixPopupGo{background:#18499b;color:#fff;box-shadow:0 12px 26px rgba(24,73,155,.28)}
+#beaguMemberFixPopupGo:hover,#beaguMemberFixPopupGo:focus-visible{background:#123a7d}
+#beaguMemberFixPopupAsk{background:#eef4ff;color:#18499b;border:1px solid #c9d9f5}
+#beaguMemberFixPopupAsk:hover,#beaguMemberFixPopupAsk:focus-visible{background:#dfeaff}
+#beaguMemberFixPopupGo:focus-visible,#beaguMemberFixPopupAsk:focus-visible{outline:3px solid #0f172a;outline-offset:2px}
+#beaguMemberFixPopup .beagu-fix-popup-dismiss{display:flex;justify-content:center;gap:22px;margin-top:16px}
+#beaguMemberFixPopup .beagu-fix-popup-dismiss button{font:inherit;font-size:13px;font-weight:600;background:none;border:0;color:#9db2c8;padding:6px 2px;cursor:pointer}
+#beaguMemberFixPopup .beagu-fix-popup-dismiss button:hover,#beaguMemberFixPopup .beagu-fix-popup-dismiss button:focus-visible{color:#425d7a}

@@ -208,3 +208,12 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 .beagu-mc-card[data-level="2"] .beagu-mc-issue-btn { color: #ffe9b0; border-color: rgba(233, 200, 141, .6); }
 .beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-issue-btn { color: #0b2f52; border-color: rgba(11, 47, 99, .4); background: rgba(255, 255, 255, .5); }
 .beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-issue-btn:hover { background: rgba(255, 255, 255, .7); }
+
+/* v2.02.05 공용코드(공유) Lv.1 세션 → 회원 전환 상자 */
+.beagu-mc-guest [hidden]{display:none!important}
+.beagu-mc-shared { margin: 4px 0 12px; padding: 14px 14px 12px; border-radius: 16px; background: linear-gradient(180deg, #f3f8ff, #eaf1ff); border: 1px solid #c9d9f5; text-align: center; }
+.beagu-mc-shared p { margin: 0 0 10px; font-size: 14px; line-height: 1.65; color: #263b57; word-break: keep-all; }
+.beagu-mc-shared .beagu-mc-btn { width: 100%; max-width: 320px; }
+.beagu-mc-shared .beagu-mc-feedback { margin: 8px 0 0; min-height: 1.2em; font-size: 13px; font-weight: 700; color: #17325c; }
+.beagu-mc-shared .beagu-mc-btn:disabled { opacity: .65; cursor: wait; }
+@media (prefers-reduced-motion: reduce) { .beagu-mc-shared .beagu-mc-btn { transition: none; } }

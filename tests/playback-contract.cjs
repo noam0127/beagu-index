@@ -129,6 +129,8 @@ assert.match(preview,/run4-official-submit/);assert.match(read('js/run4-official
  if(retired&&p.endsWith('.html'))original=original.replace(/^.*<(?:link|script)\b[^>\n]*(?:styles\/(?:postit|class-diary)-|js\/(?:postit|class-diary)-)[^\n]*\n/gm,'');
  let source=p.endsWith('.html')?releaseContract.stripTrophyHud(read(p),p,manifest.version):p==='js/arcade-history-v1.js'?releaseContract.stripTrophyHistory(read(p),manifest.version):read(p);
  source=source.replace('\n<script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>','');
+ // v2.02.05: every non-chat screen shares the Bolly widget; reverse only its one reviewed script tag.
+ source=source.replace('\n<script defer src="js/beagu-bolly-widget-v1.js?v=20261225-v20205"></script>','');
  if(p.endsWith('.html')&&source.includes('beagu-pocket-court-v2')){
   // v2.01.53: every non-Bolly screen shares the Bolly mobile drawer; reverse only its two reviewed asset tags.
   const pocketScript='<script defer src="js/beagu-pocket-court-v2.js?v=20261224-v20159"></script>',pocketStyle='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">';
