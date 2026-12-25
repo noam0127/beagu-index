@@ -2069,7 +2069,7 @@ test("86회차 소스 계약: 공유 노트 248·250(혼자 버티는 교사·�
   assert.ok(src.includes("[\"병가에 병원명 요구 대응\""));
   assert.ok(src.includes("[\"총대 없는 학교의 의사결정\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 232;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 233;"));
   // 난임휴직 질문에 육아휴직 수당 MustSay가 붙지 않는다.
   assert.ok(src.includes("CAREER_PARENTAL_LEAVE_RE.test(q) && !CAREER_INFERTILITY_LEAVE_RE.test(q) && /수당|월급|급여|돈|얼마|지급/.test(q)"));
 });
@@ -2113,6 +2113,15 @@ test("87회차 소스 계약: 공유 노트 261·262(자책과 책임 구분·�
   assert.ok(src.includes("[\"관리자 표적 괴롭힘 신고 경로\""));
   assert.ok(src.includes("[\"교사를 폭행한 학생 교권보호위원회 절차\""));
   assert.ok(src.includes("[\"샌드위치 학급 증설 부담\""));
+  // 87회차b — 회차 중 도착한 뮤즈 273(체험학습 보완·동반휴직).
+  assert.ok(src.includes("const CAREER_ACCOMPANY_LEAVE_RE = "));
+  assert.ok(src.includes("[동반휴직 — 배우자 국외 근무·해외 유학에 따라가는 휴직(뮤즈 273)]"));
+  assert.ok(src.includes("3년의 범위에서 연장할 수 있되 총 휴직기간은 배우자의 국외 근무·해외 유학·연구·연수 기간을 초과할 수 없다"));
+  assert.ok(src.includes("동반휴직은 청원휴직이라 신청과 동시에 결정되지 않는다"));
+  assert.ok(src.includes("동반휴직은 무급이다"));
+  assert.ok(src.includes("[\"동반휴직 신청 서류·절차\""));
+  assert.ok(src.includes("횟수는 부담의 대리 지표일 뿐이므로, 같은 3회라도 숙박 여부·사전답사·안전계획을 누가 맡는지·보결과 민원 대응을 학교가 함께 지는지에 따라 선생님 경험이 다르다"));
+  assert.ok(src.includes("있는 것(행사 계획·안전 매뉴얼)과 작동하는 것(담임 의견이 실제로 반영되고, 사고·민원 때 학교가 실제로 함께 나서는가)을 구분하라"));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 232;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 233;"));
 });
