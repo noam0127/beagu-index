@@ -673,10 +673,11 @@ test("region_schools: 공개 명부에서 운영 초등학교 수와 예시 15�
   assert.ok(block.length > 0);
   assert.ok(!block.includes("userLevel < 1"));
   assert.ok(!block.includes("level_locked"));
-  // 예시 문자열에 개인 소속 학교(명주초·유천초)를 쓰지 않는다
-  assert.doesNotMatch(src, /명주초|유천초/);
-  assert.doesNotMatch(coreSource, /명주초|유천초/);
-  assert.doesNotMatch(html, /명주초|유천초/);
+  // 예시 문자열에 개인 소속 학교명을 쓰지 않는다 (이름 자체는 평문으로 남기지 않음)
+  const personalSchoolPattern = new RegExp([[47749,51452,52488],[50976,52380,52488]].map((codes) => String.fromCodePoint(...codes)).join('|'));
+  assert.doesNotMatch(src, personalSchoolPattern);
+  assert.doesNotMatch(coreSource, personalSchoolPattern);
+  assert.doesNotMatch(html, personalSchoolPattern);
 });
 
 test("region_schools는 AI 해석 화이트리스트와 프롬프트에도 있다", () => {
