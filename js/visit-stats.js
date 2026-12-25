@@ -30,7 +30,11 @@
     }
   }catch(_){}
   const ownerExcluded=()=>{try{return localStorage.getItem(ownerKey)==='1';}catch(_){return false;}};
-  window.BeaguOwnerDevice=Object.freeze({excluded:ownerExcluded});
+  // Automation browsers (navigator.webdriver === true, e.g. Playwright/AI tests)
+  // are excluded from visit and presence telemetry exactly like the owner device.
+  const isAutomation=()=>{try{return typeof navigator!=='undefined'&&navigator.webdriver===true;}catch(_){return false;}};
+  const excluded=()=>ownerExcluded()||isAutomation();
+  window.BeaguOwnerDevice=Object.freeze({excluded,ownerDevice:ownerExcluded,isAutomation});
 
   // Use a stable anonymous visitor token; fall back to session storage when
   // persistent browser storage is blocked. Never invent aggregate figures.
@@ -52,9 +56,9 @@
   }
   window.beaguVisitor = visitor;
 
-  // Owner device: record no visit and no presence from this browser.
+  // Owner device or automation browser: record no visit and no presence.
   // beaguVisitReady still settles so consumers never wait on it.
-  if(ownerExcluded()){
+  if(excluded()){
     window.beaguVisitReady=Promise.resolve(null);
     return;
   }

@@ -345,6 +345,15 @@
       return /^[a-f0-9]{64}$/.test(t) ? t : '';
     } catch (_) { return ''; }
   }
+  // v2.02.06: 운영자 기기(beagu-owner-device-v1=1)·자동화 브라우저(navigator.webdriver)의 질문은
+  // 실제 이용자 질문과 분리해 기록하도록 is_test·source_kind를 함께 보낸다.
+  function qaTestSource() {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.webdriver === true) return 'ai_test';
+      if (localStorage.getItem('beagu-owner-device-v1') === '1') return 'owner';
+    } catch (_) {}
+    return '';
+  }
   async function askBolly(question, botMsg) {
     try {
       const headers = { 'Content-Type': 'application/json' };
@@ -352,6 +361,8 @@
       const token = qaSessionToken();
       if (token) headers['X-Beagu-Session'] = token;
       const payload = { action: 'ask', question, ai_level: 'basic' };
+      const testSource = qaTestSource();
+      if (testSource) { payload.is_test = true; payload.source_kind = testSource; }
       if (lastQuestion) payload.previous_question = lastQuestion;
       const res = await fetch(QA_API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers, body: JSON.stringify(payload) });
       const data = await res.json().catch(() => null);

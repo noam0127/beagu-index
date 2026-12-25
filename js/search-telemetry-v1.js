@@ -12,11 +12,16 @@
  const recent=new Map(),viewed=new Set();
  const uuid=()=>typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'?crypto.randomUUID():null;
  const now=()=>Date.now();
- // Owner-device exclusion (set in visit-stats.js via ?owner-device=on):
- // a local-only flag, never sent anywhere. Checked here directly so the
- // exclusion holds even if visit-stats.js failed to load. Local personal
- // feed history still records; only server telemetry/view counts are skipped.
+ // Owner-device exclusion (set in visit-stats.js via ?owner-device=on) and
+ // automation browsers (navigator.webdriver === true): local-only checks,
+ // never sent anywhere. Checked here directly so the exclusion holds even if
+ // visit-stats.js failed to load. Local personal feed history still records;
+ // only server telemetry/view counts are skipped.
+ function isAutomation(){
+  try{return typeof navigator!=='undefined'&&navigator.webdriver===true;}catch(_){return false;}
+ }
  function ownerExcluded(){
+  if(isAutomation())return true;
   try{return localStorage.getItem('beagu-owner-device-v1')==='1';}catch(_){return false;}
  }
  function valid(id,type,level,page){

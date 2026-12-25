@@ -3477,6 +3477,16 @@ async function submitQuestion(rawText) {
 
   try {
     const askPayload = { action: "ask", question, ai_level: selectedAiLevel };
+    // v2.02.06: 운영자 기기(beagu-owner-device-v1=1)·자동화 브라우저(navigator.webdriver)의 질문은
+    // 실제 이용자 질문과 분리해 기록하도록 is_test·source_kind를 함께 보낸다.
+    const askTestSource = (() => {
+      try {
+        if (typeof navigator !== "undefined" && navigator.webdriver === true) return "ai_test";
+        if (localStorage.getItem("beagu-owner-device-v1") === "1") return "owner";
+      } catch (_) {}
+      return "";
+    })();
+    if (askTestSource) { askPayload.is_test = true; askPayload.source_kind = askTestSource; }
     askPayload.save_history = historyAllowed;
     const shownNoticeKind = identityNoticeShownKind();
     if (shownNoticeKind) askPayload.identity_notice_shown_kind = shownNoticeKind;

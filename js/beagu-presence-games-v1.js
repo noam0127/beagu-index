@@ -1,6 +1,11 @@
 /* Presence-only collector for game pages. No visit-event writes and no game scoring changes. */
 (() => {
   'use strict';
+  // Owner device (?owner-device=on) and automation browsers (navigator.webdriver === true)
+  // send no presence ping from game pages.
+  function ownerExcluded(){try{return localStorage.getItem('beagu-owner-device-v1')==='1';}catch(_){return false;}}
+  function isAutomation(){try{return typeof navigator!=='undefined'&&navigator.webdriver===true;}catch(_){return false;}}
+  if(ownerExcluded()||isAutomation())return;
   const key='beagu-visitor-v1';
   const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   let visitor='';

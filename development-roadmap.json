@@ -7955,6 +7955,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 353,
+      "version": "v2.02.06",
+      "name": "진짜만 세는 코트",
+      "scope": "진짜만 세는 코트 · 방문·접속·학교 조회 통계에서 운영자 기기(beagu-owner-device-v1=1)뿐 아니라 자동화 브라우저(navigator.webdriver === true, Playwright·AI 시험)도 빠지도록 visit-stats·search-telemetry·게임 접속·학교 조회 기록을 막았습니다. 운영자 기기나 자동화 브라우저가 볼리에게 물으면 school-qa·위젯의 질문 요청에 is_test·source_kind(owner/ai_test)를 함께 보내고, beagu-school-qa-v1 v182가 public.qa_questions(is_test, source_kind)에 실제 이용자(user)와 분리해 기록합니다. 서버: beagu-school-qa-v1 v182, qa_questions is_test·source_kind 컬럼.",
+      "scope_type": "stats-protection-test-question-split",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-06-stats-20261225",
+      "baseline_sha": "282f96fb0c17bd990d4482cdded631b9d1641c9d",
+      "dependencies": [
+        "v2.02.05"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
