@@ -8047,6 +8047,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 357,
+      "version": "v2.02.10",
+      "name": "대화에서 찾는 코트",
+      "scope": "대화에서 찾는 코트 · 기본대화(index.html·school-qa.html) 볼리 안에서 회원번호 재발급 접수(설문 학교·대략 시기 입력 카드)와 내 접수 상태 확인을 바로 처리합니다. 참여코드를 알면 대화 안에서 회원번호를 즉시 확인하고, 「설문 후 참여코드를 잊어버렸어」를 물으면 위젯 안내 대신 대화창에 입력 카드가 열립니다. 볼리 Edge(v195)의 회원번호 분실 FAQ도 대화창 기준 문구로 바꿨고, 상시 위젯의 자동 분류 순서를 보정하며 위젯 스크립트 캐시 키를 v20210으로 갱신했습니다.",
+      "scope_type": "chat-member-reissue",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-10-chat-reissue-20261225",
+      "baseline_sha": "7906cf4e054894cd532cc8f6914b577bcff8f063",
+      "dependencies": [
+        "v2.02.09"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

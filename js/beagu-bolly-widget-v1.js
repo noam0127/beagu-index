@@ -236,11 +236,25 @@
     flag.hidden = !pendingIssue;
   }
 
+  // v2.02.10: 기본대화와 같은 기준의 회원번호 분실·재발급 문형(참여코드를 잊어버렸어 포함).
+  function memberLostText(text) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return false;
+    if (/적립\s*코드|공통\s*참여\s*코드|응답자|선생님\s*이름/.test(t)) return false;
+    if (/(회원\s*번호|번호).{0,8}(기억|모르|잃|분실|까먹)|기억이\s*안\s*나|기억\s*안\s*나|기억이\s*안나|회원번호\s*분실|회원번호\s*재발급/.test(t)) return true;
+    if (/(?:회원\s*번호|참여\s*코드|개인\s*참여\s*코드|코드).{0,12}(?:잊|기억이?\s*안|기억\s*나지|생각이?\s*안|분실|못\s*찾)/.test(t)) return true;
+    if (/코드[가를은는이가]?.{0,6}(?:기억이?\s*안|잊|분실|생각이?\s*안)/.test(t)) return true;
+    if (/회원\s*번호\s*재발급|(?:회원\s*번호|회원증).{0,8}(?:다시\s*(?:발급|받)|새로\s*(?:발급|받))/.test(t)) return true;
+    return false;
+  }
   function classify(text) {
     const t = String(text || '').replace(/\s+/g, ' ').trim();
     if (!t) return 'empty';
+    // v2.02.10: 참여코드를 아는데 회원번호를 모르는 경우(참여코드 확인 카드)가 먼저다.
+    if (needsCodeLookup(t)) return 'school';
+    // v2.02.10: 회원번호 분실·재발급은 참여코드 규칙보다 먼저 재발급 카드로 간다(「설문 후 참여코드를 잊어버렸어」 포함).
+    if (memberLostText(t)) return 'member_lost';
     if (/참여\s*코드|적립\s*코드/.test(t) && !/등록이\s*안|안\s*돼|안돼|오류|버그/.test(t)) return 'school';
-    if (/(회원\s*번호|번호).{0,8}(기억|모르|잃|분실|까먹)|기억이\s*안\s*나|기억\s*안\s*나|기억이\s*안나|회원번호\s*분실|회원번호\s*재발급/.test(t)) return 'member_lost';
     if (/회원증|적립코드|로그인|로그아웃|오류|버그|안\s*보|안보|안\s*떠|안떠|안\s*돼|안돼|안\s*열|안열|깨져|이상해|불편|비어|빈칸|사라|눌러|클릭|메뉴|화면|글씨|글자가|잘려|멈춰|느려|로딩|저장이\s*안|등록이\s*안/.test(t)) return 'web_issue';
     return 'school';
   }
