@@ -1,14 +1,14 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../..',p),'utf8');
-const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261224-v20159"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">';
+const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261225-v20204"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">';
 const ROUTES=['index.html','home.html','recent-schools.html','challenge.html','member-card.html','store.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html'];
-const LABELS=['볼리','둘러보기','나의 기록','챌린지','회원증','스토어','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
+const LABELS=['기본대화','둘러보기','나의 기록','챌린지','회원증','스토어','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
 // Undo only the reviewed navigation cache revision before historical HTML checks.
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
  const asset='js/beagu-communication-court-v11406.js';
- const rev=['20261224-v20159','20261223-menu-unify-r1'].find(v=>html.includes(asset+'?v='+v+'"'));
+ const rev=['20261225-v20204','20261224-v20159','20261223-menu-unify-r1'].find(v=>html.includes(asset+'?v='+v+'"'));
  const current=asset+'?v='+(rev||'20261223-menu-unify-r1')+'"';
  if(!rev)return html;
  assert.equal(html.split(asset+'?').length,2,'one reviewed communication loader');

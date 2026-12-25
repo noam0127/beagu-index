@@ -30,13 +30,18 @@ module.exports=async function checkMemberCard(browser){
      policy:{lv1_threshold:100,lv2_threshold:200},stages:[],ledger:[{reason_code:'COUPON_LV1',points:100,created_at:'2026-12-24T02:00:00Z'}],
      subjective:{max_points:120,min_chars:30,max_chars:2000,tiers:[]},referral_code:level>=1?'R2X9K4M7Q1':null,
      referrals:{code:level>=1?'R2X9K4M7Q1':null,valid_count:0,daily_remaining:null,yearly_remaining:null,unlimited:true,points_per_valid:100}});
-    window.state={level:1,total:100,code:'K7M9Q2X4T8',valid:true};
+    window.state={level:1,total:100,code:'K7M9Q2X4T8',valid:true,issueFail:false,issueCode:'NEWCODE1234'};
     window.fetch=async (url,opts)=>{
      calls++;
      const body=JSON.parse((opts&&opts.body)||'{}');const token=((opts&&opts.headers)||{})['X-Beagu-Session']||'';
      if(!state.valid||token!=='b'.repeat(64))return Response.json({error:'AUTH_REQUIRED'},{status:401});
      if(body.action==='verify')return Response.json({level:state.level,provisional:false,authKind:'personal',memberId:'11111111-1111-4111-8111-111111111111',accountLevel:state.level});
      if(body.action==='points_summary')return Response.json(summary(state.level,state.total,state.code));
+     if(body.action==='member_number'){
+      window.memberNumberCalls=(window.memberNumberCalls||0)+1;
+      if(state.issueFail)return Response.json({error:'MEMBER_NUMBER_UNAVAILABLE'},{status:503});
+      return Response.json({ok:true,member_id:'11111111-1111-4111-8111-111111111111',personal_code:state.issueCode,earned_points:state.total,level:state.level});
+     }
      if(body.action==='referral_code')return Response.json({code:'R2X9K4M7Q1'});
      if(body.action==='login')return Response.json({token:'b'.repeat(64),coupon:{outcome:'already_coupon',level_up:false,level:1,total_points:100,personal_code:'K7M9Q2X4T8'}});
      if(body.action==='logout')return Response.json({ok:true});
@@ -54,6 +59,13 @@ module.exports=async function checkMemberCard(browser){
    await page.waitForFunction(()=>!document.getElementById('memberCardGuest').hidden);
    assert.equal(await page.locator('#memberCardGuest').isVisible(),true,'guest guidance visible');
    assert.equal(await page.locator('#couponPanel').isVisible(),true,'coupon registration stays available');
+   assert.equal(await page.locator('#couponPanel').getAttribute('open'),null,'coupon toggle closed by default');
+   assert.equal(await page.locator('#memberCardBenefits').getAttribute('open'),null,'benefits toggle closed by default');
+   assert.equal(await page.locator('#memberCardTerms').getAttribute('open'),null,'terms toggle closed by default');
+   // v2.02.04: 비회원은 「회원증 만들기」 상자가 페이지 맨 위(첫 본문 요소)에 온다.
+   assert.equal(await page.evaluate(()=>{const m=document.querySelector('main');const vis=[...m.children].filter(el=>!el.hidden&&!el.classList.contains('beagu-mc-sr-only')&&el.getBoundingClientRect().height>0);return vis[0]?.id;}),'memberCardGuest','guest box is the first visible block');
+   assert.equal(await page.evaluate(()=>!!document.querySelector('main > .beagu-mc-sr-only h1')),true,'page heading stays for screen readers');
+   await page.locator('#memberCardTerms summary').click();
    assert.match(await page.locator('#memberCardTerms').innerText(),/기존 개인참여코드 → 「회원번호」/,'terminology notice explains the renamed code');
 
    // 2) Lv.1 회원: 회원번호·배구공·적립 내역·초대 링크·훈장
@@ -62,13 +74,24 @@ module.exports=async function checkMemberCard(browser){
    await page.waitForFunction(()=>document.getElementById('memberCardNumber').textContent==='K7M9Q2X4T8');
    assert.equal(await page.locator('#memberCardApp').isVisible(),true,'member card visible after verification');
    assert.equal(await page.locator('#memberCardGuest').isHidden(),true);
+   // v2.02.04: 로그인 회원은 회원증 카드가 페이지 첫 눈에 보이는 블록이고, 나머지 메뉴는 접힌 토글·기본 닫힘이다.
+   assert.equal(await page.evaluate(()=>{const m=document.querySelector('main');const vis=[...m.children].filter(el=>!el.hidden&&!el.classList.contains('beagu-mc-sr-only')&&el.getBoundingClientRect().height>0);return vis[0]?.id;}),'memberCardApp','member card is the first visible block for members');
+   assert.equal(await page.locator('#memberCardApp').evaluate(el=>el.querySelector('.beagu-mc-card-wrap').firstElementChild.id),'memberCardCapture','card is first inside app');
+   assert.equal(await page.evaluate(()=>document.getElementById('memberCardCapture').getBoundingClientRect().top < document.getElementById('memberCardToggles').getBoundingClientRect().top),true,'toggles are below the card');
+   for(const id of ['memberCardHonorsPanel','memberCardLedgerDetails','memberCardInvitePanel','memberCardDesigns','memberCardPosition','memberCardAuthPanel']){
+    assert.equal(await page.locator('#'+id).getAttribute('open'),null,id+' toggle closed by default');
+   }
+   assert.equal(await page.locator('#memberCardCapture .beagu-mc-card-foot').count(),0,'card foot text removed');
+   assert.equal(await page.locator('#memberCardCapture #memberHonors').count(),0,'honors moved out of the card into a toggle');
    assert.equal((await page.locator('#memberCardBalls').innerText()).trim(),'100개');
    assert.match(await page.locator('#memberCardLevelTag').innerText(),/^Lv\.1$/);
    assert.equal(await page.locator('#memberCardLedgerDetails').getAttribute('open'),null,'ledger collapsed by default');
    await page.locator('#memberCardLedgerDetails summary').click();
    assert.match(await page.locator('#memberCardLedger').innerText(),/적립코드 등록/);
-   assert.equal(await page.locator('#memberCardChallengeLink').isVisible(),true,'challenge link visible');
-   assert.equal(await page.locator('#memberCardBenefits').isVisible(),true,'level benefits always visible');
+   await page.locator('#memberCardPosition summary').click();
+   assert.equal(await page.locator('#memberCardChallengeLink').isVisible(),true,'challenge link visible after opening its toggle');
+   assert.equal(await page.locator('#memberCardBenefits').isVisible(),true,'level benefits toggle is present');
+   await page.locator('#memberCardHonorsPanel summary').click();
    assert.match(await page.locator('#memberHonors').innerText(),/Lv\.1 회원/);
    assert.ok((await page.locator('#memberCardInviteLink').inputValue()).includes('survey.html?ref=R2X9K4M7Q1'));
    assert.ok(await page.locator('#memberCardCapture').evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+2),'member card fits viewport');
@@ -117,6 +140,28 @@ module.exports=async function checkMemberCard(browser){
    await page.locator('#saveMemberCardPNG').click();
    await (await pending2).delete();
    assert.ok(await page.evaluate(()=>privateFields.includes('Lv.2')),'Lv.2 PNG');
+
+   // 6b) v2.02.04 회원번호가 비어 있을 때: 자동 1회 member_number → 실패하면 카드 안 「회원번호 발급받기」 → 누르면 다시 호출·재렌더
+   await page.evaluate(()=>{window.state={level:1,total:100,code:'',valid:true,issueFail:true,issueCode:'NEWCODE1234'};window.memberNumberCalls=0;});
+   await page.evaluate(()=>window.dispatchEvent(new Event('beagu:level-state-updated')));
+   await page.locator('#memberNumberIssueBtn').waitFor({state:'visible'});
+   assert.equal(await page.evaluate(()=>window.memberNumberCalls),1,'auto member_number called once when personal_code is empty');
+   assert.equal((await page.locator('#memberCardLevelTag').innerText()).trim(),'Lv.1','level stays as before');
+   assert.equal((await page.locator('#memberCardBalls').innerText()).trim(),'100개','balls stay as before');
+   assert.equal(await page.locator('#memberCardNumber').isHidden(),true,'empty number slot is replaced by the issue button');
+   assert.match(await page.locator('#memberCardStatus').innerText(),/회원번호/,'failure reason shown with the issue button');
+   await page.evaluate(()=>{window.state.issueFail=false;});
+   await page.locator('#memberNumberIssueBtn').click();
+   await page.waitForFunction(()=>document.getElementById('memberCardNumber').textContent==='NEWCODE1234');
+   assert.equal(await page.evaluate(()=>window.memberNumberCalls),2,'pressing the button calls member_number again');
+   assert.equal(await page.locator('#memberNumberIssueBtn').isHidden(),true,'issue button hides after success');
+   assert.equal((await page.locator('#memberCardBalls').innerText()).trim(),'100개','balls unchanged after issuing');
+   assert.match(await page.locator('#memberCardStatus').innerText(),/발급받았어요/,'success status after re-render');
+   // 같은 세션에서 다시 불러올 때는 자동 호출을 반복하지 않는다.
+   await page.evaluate(()=>window.dispatchEvent(new Event('beagu:level-state-updated')));
+   await page.waitForFunction(()=>document.getElementById('memberCardNumber').textContent==='NEWCODE1234');
+   assert.equal(await page.evaluate(()=>window.memberNumberCalls),2,'auto member_number does not repeat for the same session');
+   await page.evaluate(()=>{window.state={level:2,total:200,code:'K7M9Q2X4T8',valid:true,issueFail:false,issueCode:'NEWCODE1234'};});
 
    // 7) 로그아웃: 회원증을 감추고 안내로 돌아간다
    await page.evaluate(()=>{window.state.valid=false;localStorage.removeItem('beagu-level-session-v1');});

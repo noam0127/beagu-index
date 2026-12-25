@@ -129,7 +129,10 @@
     grid.replaceChildren(...designs.map(designCard));
   }
 
+  // v2.02.04: 전자책 카드·문구 노출 중지(석담님 지시). 데이터·마크업·코드는 남겨 두고 이 플래그로 숨긴다.
+  const EBOOKS_ENABLED = false;
   function renderEbooks() {
+    if (!EBOOKS_ENABLED) { ebookGrid.replaceChildren(); return; }
     const cards = catalog.ebooks.map((book) => {
       const card = el('article', 'beagu-store-ebook-card');
       card.dataset.ebookId = book.id;

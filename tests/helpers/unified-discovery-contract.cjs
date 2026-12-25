@@ -56,7 +56,7 @@ function restoreUnifiedHome(h){
  // v2.01.18 nav redesign: reverse the reviewed static nav additions (first
  // school-qa link and the index label) before older contracts run.
  {
-  const chat='<a href="school-qa.html">💬 볼리</a>';
+  const chat='<a href="school-qa.html">💬 기본대화</a>';
   if(h.includes(chat)){assert.equal(h.split(chat).length,2,'single reviewed school-qa nav link');h=h.replace(chat,'');}
   h=h.replace('<a href="index.html" aria-current="page">🧭 둘러보기</a>','<a href="index.html" aria-current="page">검색</a>');
  }

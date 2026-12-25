@@ -560,6 +560,7 @@ body.bss-focus-mode .beagu-self-survey-app { margin-top: 0; padding: 0; border: 
 .bss-done-copy { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #2c52b8; background: #fff; color: #1c3aa8; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
 .bss-done-copy:active { transform: translateY(1px); }
 .bss-done-member-note { margin: 0; font-size: 12px; color: #5a6b82; line-height: 1.5; font-weight: 600; word-break: keep-all; }
+.bss-done-member-keep { margin: 0; padding: 5px 10px; border-radius: 999px; background: #fff6e0; border: 1px solid #f0d489; font-size: 12px; font-weight: 800; color: #7a4a05; line-height: 1.45; word-break: keep-all; text-align: center; }
 .bss-done-progress { width: 100%; display: grid; gap: 6px; justify-items: center; }
 .bss-done-steps { display: flex; gap: 5px; }
 .bss-done-step { width: 26px; height: 6px; border-radius: 99px; background: #d5e0f4; }

@@ -66,6 +66,13 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.04 member-card/menu revision bumped these reviewed loaders to 20261225-v20204.
+ // Reverse only the cache key first so the earlier reviewed revisions still apply.
+ if(path.endsWith('.html')&&html.includes('?v=20261225-v20204')){
+  for(const [asset,back] of [['beagu-participation-auth-v2','20261224-v20159'],['beagu-communication-court-v11406','20261224-v20159'],['beagu-pocket-court-v2','20261224-v20159']]){
+   html=html.split('js/'+asset+'.js?v=20261225-v20204"').join('js/'+asset+'.js?v='+back+'"');
+  }
+ }
  // v2.01.59 term/member-card revision bumped these reviewed loaders to 20261224-v20159.
  // Reverse only the cache key first so the earlier reviewed revisions still apply.
  if(path.endsWith('.html')&&html.includes('?v=20261224-v20159')){

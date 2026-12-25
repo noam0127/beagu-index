@@ -1714,6 +1714,7 @@ function mountSelfSurvey() {
               <button type="button" class="bss-done-copy" id="bssDoneCopy">복사</button>
             </div>
             <p class="bss-done-member-note" id="bssDoneCopyStatus" role="status" aria-live="polite">${memberNote}</p>
+            <p class="bss-done-member-keep" id="bssDoneMemberKeep">꼭 적어 두거나 기억해 주세요 — 기기를 바꾸면 이 번호가 필요해요</p>
           </div>`
       : "";
 

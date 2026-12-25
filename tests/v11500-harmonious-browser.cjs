@@ -55,7 +55,7 @@ const trusting=require('./helpers/release-contract.cjs').hasFeature('trustAndPri
 const pages=['home.html','search.html','statistics.html','games.html','challenge.html','school-report.html','faq.html','culture-reports.html','search-lv1.html','levels.html','survey.html','release-policy.html','about.html','ai-guide.html','research.html','methodology.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','arcade-history.html'];
 const links=['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
 const labels=['둘러보기','지역검색','학교비교','교직문화 리포트','Q&A','챌린지','플레이','안내','AI 활용','커뮤니티'];
-const staticMenuLabels=['💬 볼리','🧭 둘러보기',...labels.slice(1,6),'회원증',...labels.slice(6)];
+const staticMenuLabels=['💬 기본대화','🧭 둘러보기',...labels.slice(1,6),'회원증',...labels.slice(6)];
 const staticLinks=['school-qa.html','index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','member-card.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
 // v1.18.00 approved human navigation; robots retain the original static routes and labels.
 const uiHotfix=require('./helpers/release-contract.cjs').compare(JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version,'v1.18.00')>=0;
@@ -65,7 +65,7 @@ const unifiedLauncher=require('./helpers/release-contract.cjs').compare(require(
 const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
 const surveyMenuLabel=require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
 const mobileVisible=['index.html','home.html','recent-schools.html',...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'member-card.html','store.html','survey.html',links[3],'guide.html',links[9]];
-const mobileLabels=[...(mergedDiscovery?['볼리','둘러보기','나의 기록']:['볼리','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내','커뮤니티카리브해매너티 · YouTube'];
+const mobileLabels=[...(mergedDiscovery?['기본대화','둘러보기','나의 기록']:['기본대화','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내','커뮤니티카리브해매너티 · YouTube'];
 const mobileHidden=minimal=>[...(mergedDiscovery?[links[1]]:[]),links[4],links[7],links[8],...(minimal?['methodology.html','release-policy.html']:[])];
 const mobileHiddenLabels=minimal=>[...(mergedDiscovery?[labels[1]]:[]),labels[4],labels[7],labels[8],...(minimal?['자료 해석','공개 정책']:[])];
 const staticLabels=file=>staticMenuLabels;
