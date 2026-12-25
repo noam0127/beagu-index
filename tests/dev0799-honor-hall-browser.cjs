@@ -77,7 +77,8 @@ module.exports=async function honorHallBrowser(browser){
    await school.locator('.hex-detail').last().locator('details.hex-fold summary').click();
    check(await school.locator('.hex-detail').last().locator('li').nth(1).isVisible(),'trophy list expands');
    check((await school.locator('.hex-detail').last().locator('li').nth(1).innerText()).includes('2위'),'national rank preserved');
-   for(const kind of ['province','office','national']){
+   // v2.02.25: 명예의 전당 상단 「대한민국」 상자(#honor-collective-national)는 삭제됐다 — 지역·교육지원청만 검사한다.
+   for(const kind of ['province','office']){
     const box=page.locator('#honor-collective-'+kind);await box.locator('.region-honor-overview-card').first().waitFor();
     check(await box.locator('.region-honor-overview-card').count()===5,'collective medal tiers '+kind);
     check(await box.locator('.region-honor-overview-card').first().locator('.region-honor-stack > *').count()===(kind==='national'?3:2),'collective artwork '+kind);
@@ -127,8 +128,8 @@ module.exports=async function honorHallBrowser(browser){
    check(await school.locator('.hex-detail').first().locator('li').count()===0,'incomplete history cannot create sprout schools');
    await school.locator('.hex-scope-summary').getByText('선택 범위의 집단 훈장 미확인',{exact:true}).waitFor();
    check(await school.locator('.hex-scope-summary .region-honor-row').count()===0,'incomplete national summary not graded');
-   await page.locator('#honor-collective-national').getByText(/완전한 공개 참여 기록 미확인/).waitFor();
-   check(await page.locator('#honor-collective-national .region-honor-overview-card').count()===0,'incomplete national not graded');
+   check(await page.locator('#honor-collective-national').count()===0,'national collective box removed from honor-hall (v2.02.25)');
+   check(await page.locator('#honor-collective-province .region-honor-overview-card, #honor-collective-office .region-honor-overview-card').count()===0,'incomplete collective not graded');
    check(await medals.count()===2,'medal guide independent of history load');
    check(errors.length===0,'no browser errors');
   }finally{await page.close();}

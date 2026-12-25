@@ -138,6 +138,14 @@
         root.localStorage.getItem('beagu-member-login-session-v2') || '');
     } catch { return false; }
   };
+  // v2.02.25: 「나의 기록」은 회원번호로 로그인한 회원(Lv.0부터)에게만 보여 준다.
+  // 레벨 확인 배지가 '비회원'(authKind=guest)이면 감추고, 확인 중에는 아무것도 보여 주지 않는다.
+  const signedInMember = () => {
+    if (!hasToken()) return false;
+    const badge = doc.getElementById('beaguLevelState');
+    if (badge && badge.dataset.authKind === 'guest' && badge.dataset.level !== 'checking') return false;
+    return true;
+  };
   const level = () => {
     const raw = doc.getElementById('beaguLevelState')?.dataset.level;
     return /^[012]$/.test(raw || '') ? Number(raw) : 0;
@@ -277,6 +285,15 @@
   function render() {
     const query = queryEl?.value || '';
     const lv = level();
+    {
+      const gate = doc.getElementById('myRecordsGate');
+      const badge = doc.getElementById('beaguLevelState');
+      const checking = !!badge && badge.dataset.level === 'checking';
+      const member = signedInMember();
+      if (gate) gate.hidden = !(checking || !member);
+      host.hidden = !member || checking;
+      if (!member || checking) return;
+    }
     const history = api.read();
     const recentAvailable = api.available();
     if (pauseBtn) {
@@ -543,6 +560,9 @@
       statusEl.textContent = '이 브라우저에서 기록을 변경하지 못했습니다.';
     }
   });
+  doc.getElementById('myRecordsGateLogin')?.addEventListener('click', () => {
+    root.dispatchEvent(new CustomEvent('beagu:participation-open'));
+  });
   subscribedSection.querySelector('[data-subscribed-retry]')
     ?.addEventListener('click', () => loadSubscription(true));
 
@@ -559,7 +579,7 @@
   // nothing from the event is written to localStorage.
   root.addEventListener('beagu:school-subscription', scheduleRender);
   root.addEventListener('beagu:recent-views', scheduleRender);
-  root.addEventListener('beagu:level-state-change', () => loadSubscription(false));
+  root.addEventListener('beagu:level-state-change', () => { loadSubscription(false); scheduleRender(); });
   root.addEventListener('beagu:participation-authenticated', () => loadSubscription(false));
   root.addEventListener('beagu:participation-logged-out', scheduleRender);
   root.addEventListener('beagu:level-state-updated', scheduleRender);

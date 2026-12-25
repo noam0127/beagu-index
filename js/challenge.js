@@ -131,6 +131,9 @@
         : error.message || '처리하지 못했습니다. 다시 시도해주세요.';
       retry.hidden = false;
       if(requiresPersonal()&&byId('challengeAccessPanel')?.dataset.provisional==='true')retry.textContent='개인 Lv.2 회원번호로 재인증';
+      // v2.02.25: 참여 인증서 발급이 막히면(2026 챌린지 참여 기록이 확인되지 않는 회원번호 등)
+      // 전용 조사 링크·유효 추천 횟수 패널이 '불러오고 있어요'에서 멈추지 않게 이유를 알린다.
+      if(participant===null)window.dispatchEvent(new CustomEvent('beagu:identity-unavailable',{detail:{message:status.textContent}}));
     } finally {
       if(mine!==epoch)return;
       busy = false;

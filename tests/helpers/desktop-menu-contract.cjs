@@ -39,11 +39,15 @@ async function checkDesktopMenu(page) {
   // v2.01.17: the subscription section may add its level-guide link inside nav.
   assert.equal(await nav.locator('a').evaluateAll(as => as.filter(a => !a.closest('.beagu-subscription-section') && !a.matches('.beagu-unified-brand,.beagu-menu-brand')).length), routes.length);
   assert.equal(await nav.locator('summary:visible, #beaguUnifiedSettings:visible').count(), 0);
+  // v2.02.25: 「나의 기록」은 회원번호로 로그인(Lv.0부터)한 회원에게만 보인다 — 비회원 메뉴에서는 감춰진다.
+  const member = await page.evaluate(() => document.documentElement.dataset.beaguMember === '1');
+  const visibleRoutes = member ? routes : routes.filter((r) => r !== 'recent-schools.html');
+  const visibleLabels = labels.filter((_, i) => visibleRoutes.includes(routes[i]));
   const links = nav.locator('a[data-home-service]:visible');
-  assert.deepEqual(await links.evaluateAll(as => as.map(a => a.getAttribute('href'))), routes, file);
-  assert.deepEqual(await links.allTextContents(), labels, file);
-  assert.deepEqual(await links.evaluateAll(as => as.map(a => a.getAttribute('aria-label'))), labels, file);
-  assert.equal(await links.locator('svg[stroke="currentColor"]:visible').count(), routes.length);
+  assert.deepEqual(await links.evaluateAll(as => as.map(a => a.getAttribute('href'))), visibleRoutes, file);
+  assert.deepEqual(await links.allTextContents(), visibleLabels, file);
+  assert.deepEqual(await links.evaluateAll(as => as.map(a => a.getAttribute('aria-label'))), visibleLabels, file);
+  assert.equal(await links.locator('svg[stroke="currentColor"]:visible').count(), visibleRoutes.length);
   const current = nav.locator('[aria-current="page"]');
   assert.ok(await current.count() <= 1);
   const expected = routes.includes(file) ? file :

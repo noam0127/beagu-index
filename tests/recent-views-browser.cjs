@@ -68,9 +68,13 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
             const token = route.request().headers()['x-beagu-session'] || '';
             const personal = token === 'a'.repeat(64);
             const day = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+            // v2.02.25: 「나의 기록」은 회원번호로 로그인(Lv.0부터)한 회원에게만 보인다 — Lv.0 회원 세션 스텁.
+            const member0 = token === 'b'.repeat(64);
             if (body.action === 'verify') return personal
-              ? route.fulfill({ json: { level: 1, authKind: 'personal', accountLevel: 1, memberId: '123e4567-e89b-12d3-a456-426614174000' } })
-              : route.fulfill({ status: 403, json: { error: 'FORBIDDEN' } });
+              ? route.fulfill({ json: { level: 1, authKind: 'personal', accountLevel: 1, memberId: '123e4567-e89b-12d3-a456-426614174000', expires_at: new Date(Date.now() + 30 * 86400000).toISOString() } })
+              : member0
+                ? route.fulfill({ json: { level: 0, authKind: 'personal', accountLevel: 0, memberId: '123e4567-e89b-12d3-a456-426614174000', provisional: false, expires_at: new Date(Date.now() + 30 * 86400000).toISOString() } })
+                : route.fulfill({ status: 403, json: { error: 'FORBIDDEN' } });
             if (body.action === 'school_subscription_list') return personal
               ? route.fulfill({ json: { schools: [{ id: 'A123456', name: '검증초등학교' }] } })
               : route.fulfill({ status: 403, json: { error: 'FORBIDDEN' } });
@@ -102,6 +106,15 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
         const page = await context.newPage(), other = await context.newPage(), errors = [];
         page.on('pageerror', error => errors.push(error.message));
         other.on('pageerror', error => errors.push(error.message));
+        // v2.02.25: 나의 기록은 회원번호 로그인(Lv.0부터) 회원에게만 보인다 — 첫 탭에 Lv.0 회원 세션을 심는다.
+        await context.addInitScript(() => {
+          try {
+            if (!sessionStorage.getItem('beagu-recent-test-seeded')) {
+              sessionStorage.setItem('beagu-recent-test-seeded', '1');
+              localStorage.setItem('beagu-level-session-v1', 'b'.repeat(64));
+            }
+          } catch (_) {}
+        });
         await page.goto(origin + '/recent-schools.html');
         await page.locator('[data-recent-empty-title]').getByText('아직 본 학교와 지역이 없습니다.').waitFor();
         assert.equal(await page.title(), '나의 기록 · 배구지수');
@@ -226,15 +239,24 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
         assert.equal(await page.evaluate(() => localStorage.getItem('beagu-school-subscription-change')), null,
           'subscription list is not persisted to localStorage');
         // Common-password / Lv.0 style token: guidance only, no list leaks.
+        // v2.02.25: 만료·해제된 토큰(403)이면 회원 게이트가 다시 닫혀 나의 기록이 보이지 않는다.
         await page.evaluate(() => {
           localStorage.setItem('beagu-level-session-v1', 'c'.repeat(64));
           window.dispatchEvent(new Event('beagu:level-state-change'));
         });
-        await page.locator('[data-subscribed-empty-title]')
-          .getByText('구독 학교는 개인 회원만 볼 수 있어요.').waitFor();
-        assert.equal(await page.locator('[data-subscribed-list] .beagu-feed-card').count(), 0,
-          'locked account never sees the previous account list');
+        await page.locator('#myRecordsGate').waitFor({ state: 'visible' });
+        assert.equal(await page.locator('#beaguRecentViews').isVisible(), false,
+          'rejected session cannot see the records or the previous account list');
         await page.evaluate(() => localStorage.removeItem('beagu-level-session-v1'));
+        // Signed-out visitor: gate only (no records), then the Lv.0 member sees them again.
+        await page.reload();
+        await page.locator('#myRecordsGate').waitFor({ state: 'visible' });
+        assert.equal(await page.locator('#beaguRecentViews').isVisible(), false, 'signed-out visitor sees no records');
+        assert.match(await page.locator('#myRecordsGate').innerText(), /회원번호로 로그인/);
+        await page.evaluate(() => localStorage.setItem('beagu-level-session-v1', 'b'.repeat(64)));
+        await page.reload();
+        await page.locator('#beaguRecentViews').waitFor({ state: 'visible' });
+        assert.equal(await page.locator('#myRecordsGate').isVisible(), false, 'Lv.0 member sees records, gate hidden');
         assert.deepEqual(errors, []);
         assert.deepEqual(unexpected, []);
       } finally { await context.close(); }

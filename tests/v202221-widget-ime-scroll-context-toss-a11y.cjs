@@ -73,7 +73,7 @@ check('no personal school names in toss engine', !engineSrc.includes('명주초'
 
 // ── 5. 캐시 키 v202221 ────────────────────────────────────────────────────
 {
-  const widgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202222'));
+  const widgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202225'));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202220'));
   check('41 pages carry v202221 widget key', widgetNew.length === 41 && widgetOld.length === 0);
   for (const f of ['index.html', 'school-qa.html']) {
@@ -134,7 +134,7 @@ function runWidget() {
   let createdRoot = null;
   const doc = {
     body: makeStubEl('body'), head: makeStubEl('head'), documentElement: makeStubEl('html'),
-    activeElement: null, currentScript: { src: 'https://baeguindex.com/js/beagu-bolly-widget-v1.js?v=20261226-v202222' },
+    activeElement: null, currentScript: { src: 'https://baeguindex.com/js/beagu-bolly-widget-v1.js?v=20261226-v202225' },
     listeners: {},
     createElement: (tag) => { const n = makeStubEl(tag); if (tag === 'div' && !createdRoot) { createdRoot = n; return rootEl; } return n; },
     querySelector: () => null,

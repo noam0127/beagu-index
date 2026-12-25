@@ -1120,6 +1120,8 @@ var sub=document.getElementById("bollySubscription"),signedIn=false;
 try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1")||"");}catch(_){}
 if(sub&&signedIn){var open=document.createElement("button");open.type="button";open.className="bolly-sub-open";open.textContent="내 구독 보기";sub.replaceChildren(open);open.addEventListener("click",function(){if(window.BeaguSchoolSubscription){window.BeaguSchoolSubscription.mount(sub);return;}open.disabled=true;var s=document.createElement("script");s.src="js/beagu-school-subscription-v1.js?v=20261224-v20159";s.onload=function(){window.BeaguSchoolSubscription.mount(sub);};s.onerror=function(){open.disabled=false;open.textContent="다시 불러오기";};document.head.append(s);});}
 })();</script>
+<script>/* v2.02.25: 「나의 기록」 메뉴는 회원번호로 로그인한 회원(Lv.0부터)에게만 보인다. */
+(function(){function on(){try{return /^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1")||localStorage.getItem("beagu-member-login-session-v2")||"");}catch(_){return false;}}function apply(){var m=on();var l=document.querySelectorAll('#bollySideMenu a[data-menu-route="recent"]');for(var i=0;i<l.length;i++){l[i].hidden=!m;l[i].style.display=m?"":"none";}}apply();["beagu:level-state-change","beagu:participation-authenticated","beagu:participation-logged-out","storage"].forEach(function(t){window.addEventListener(t,apply);});})();</script>
 
 <main class="app">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -3274,16 +3276,28 @@ async function showFeedbackStatusInChat() {
  * - 접수는 상시 위젯과 같은 beagu-web-feedback-v1 {action:'submit', kind:'web_issue'} 를 쓴다.
  * ------------------------------------------------------------------ */
 function webFeedbackRequestQuestion(text) {
-  const t = String(text || "").replace(/\s+/g, " ").trim();
-  if (!t || t.length > 200) return false;
+  const raw = String(text || "").replace(/\s+/g, " ").trim();
+  if (!raw || raw.length > 200) return false;
+  // v2.02.25: 낱자 오타(불편ㄴ접수)를 걷어 내고 판별한다.
+  const t = raw.replace(/([가-힣])[ㄱ-ㅎㅏ-ㅣ]+([가-힣])/g, "$1$2");
   if (feedbackStatusQuestion(t) || memberLostQuestion(t) || memberCodeLookupQuestion(t) || tossGameIntentQuestion(t)) return false;
   if (/(접수|신고|제출|제보).{0,3}(상태|현황|내역|결과)/.test(t)) return false;
+  // v2.02.25: 관리자 접두사 「불편사항 관리자 …」는 뒤에 온 내용을 본문으로 접수한다.
+  // 접두사를 정하는 말(「…라고 시작할게」「…라고 치면 명령이라고」)은 선언이므로 접수하지 않는다.
+  const manager = t.match(/^["'‘’“”「」]?\s*불편\s*사항\s*관리자\s*["'‘’“”「」]?\s*[:,]?\s*(.*)$/);
+  if (manager) {
+    if (/(?:라고|이라고)\s*(?:치면|하면|부르면|시작|외치|말하|쓰면|생각)|명령이라고/.test(t)) return false;
+    return manager[1].replace(/^["'‘’“”「」]\s*/, "").length >= 2;
+  }
   if (!/불편|오류|버그|건의|문의|제보/.test(t)) return false;
   if (!/접수|신고|제출|제보|등록|전달|남겨|남기|보내\s*줘|보내줘/.test(t)) return false;
   const direct = /해\s*줘|해\s*주세요|해\s*줄래|해\s*줄|할래|할게|해\s*놔|부탁|드려|드릴게|하고\s*싶|하고싶|원해/.test(t)
     || /(접수|신고|제출|제보|등록|전달|남겨|남기|보내)\s*(해|해요|해줘|해주세요|할게|할래)/.test(t);
   if (direct) return true;
-  return t.length <= 40 && /^(웹\s*)?(불편|오류|버그|건의|문의|제보)\s*(접수|신고|제보|등록)/.test(t);
+  if (t.length <= 40 && /^(웹\s*)?(불편|오류|버그|건의|문의|제보)\s*(사항\s*)?(접수|신고|제보|등록)/.test(t)) return true;
+  // v2.02.25: 「불편접수야」「방금은 불편접수였어」「… 좋겠어. 불편ㄴ접수야」처럼 접수 자체를 가리키는 말·직후 정정도 요청이다.
+  return /(?:^|[\s.!?~,])(?:웹\s*)?(?:불편|오류|버그|건의|문의|제보)\s*(?:사항\s*)?(?:접수|신고|제보|등록)\s*(?:로)?\s*(?:야|이야|이었어|였어|이다|이에요|예요)\s*[.!?~]*$/.test(t)
+    && (t.length <= 60 || /[.!?]\s*[^.?!]*$/.test(t));
 }
 function previousChatUserMessages(currentQuestion) {
   const cur = String(currentQuestion || "").replace(/\s+/g, " ").trim();
@@ -3386,9 +3400,26 @@ function appendWebIssueCard(el, prefill) {
   appendBeforeFeedback(el, card);
   try { card.scrollIntoView({ block: "nearest" }); } catch (_) {}
 }
+function webIssueBodyFromRequest(text) {
+  // v2.02.25: 접수 요청 문장에 이미 본문이 있으면 그 본문을 카드에 채운다.
+  //  - 「불편사항 관리자 …」 → 접두사 뒤 내용
+  //  - 문장 끝에 붙은 「… 불편접수야 / 불편ㄴ접수 / 방금은 불편접수였어」 → 요청 표지만 떼고 남은 내용
+  //  남은 내용이 없으면 빈 문자열을 돌려 앞선 대화(prefill)를 쓰게 한다.
+  const raw = String(text || "").replace(/\s+/g, " ").trim();
+  const t = raw.replace(/([가-힣])[ㄱ-ㅎㅏ-ㅣ]+([가-힣])/g, "$1$2");
+  const manager = t.match(/^["'‘’“”「」]?\s*불편\s*사항\s*관리자\s*["'‘’“”「」]?\s*[:,]?\s*(.*)$/);
+  if (manager) return manager[1].replace(/^["'‘’“”「」]\s*/, "").replace(/["'‘’“”「」]\s*$/, "").trim().slice(0, 1000);
+  const trailing = /(?:^|[\s.!?~,])(?:웹\s*)?(?:불편|오류|버그|건의|문의|제보)\s*(?:사항\s*)?(?:접수|신고|제보|등록)\s*(?:로)?\s*(?:야|이야|이었어|였어|이다|이에요|예요|해\s*줘|해\s*주세요|해줘|해주세요|해\s*줄래|할래|할게|해\s*놔|부탁(?:해|해요|드려|드릴게)?)?\s*[.!?~]*\s*$/;
+  const m = t.match(trailing);
+  if (!m) return "";
+  let body = t.slice(0, m.index).trim();
+  body = body.replace(/(?:방금은|방금|아까는|아까|지금은|지금)\s*$/, "").replace(/[.!?~,]+$/, "").trim();
+  return body.replace(/\s+/g, "").length >= 4 ? body.slice(0, 1000) : "";
+}
 function openWebFeedbackCard(question) {
   const previous = previousChatUserMessages(question);
-  const prefill = buildWebIssuePrefill(previous);
+  // v2.02.25: 요청 문장에 본문이 있으면(관리자 접두사 뒤·문장 끝 불편접수야) 그 본문을, 없으면 앞선 대화를 채운다.
+  const prefill = webIssueBodyFromRequest(question) || buildWebIssuePrefill(previous);
   const text = prefill
     ? "앞선 대화에서 하신 말을 모아 웹 불편 접수 카드에 담아 두었어요."
     : "불편 접수는 이 대화창에서 바로 받아 둘게요. 아래 카드에 적어 주세요.";

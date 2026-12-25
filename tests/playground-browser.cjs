@@ -57,7 +57,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
        const menu=page.locator('#beagu-primary-nav'),toggle=page.locator('#beagu-nav-toggle');
        const links=['home.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
        const mobile=mobileIntegrated&&width<=768;
-       const mobileVisible=['index.html',links[0],'recent-schools.html',...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'survey.html',links[3],'guide.html',links[9]];
+       const mobileVisible=['index.html',links[0],...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'survey.html',links[3],'guide.html',links[9]];
        const menuNames=[...(mergedDiscovery?['기본대화','둘러보기','나의 기록']:['기본대화','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지',surveyMenuLabel,'리포트','안내'];
        const hiddenLinks=[...(mergedDiscovery?[links[1]]:[]),links[4],links[7],links[8]];
        assert.deepEqual(await menu.locator('a').evaluateAll(a=>a.map(e=>e.getAttribute('href'))),(mobile||unifiedMenu)?[...hiddenLinks,...mobileVisible]:uiHotfix?[links[0],links[2],links[6],links[5],links[9],links[1],links[3],links[4],links[7],links[8]]:links);
