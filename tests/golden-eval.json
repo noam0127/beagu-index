@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "78회차",
+ "round": "79회차",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -3867,6 +3867,339 @@
     ],
     "follow_ups_min": 3,
     "follow_ups_first_label": "학폭 다수 학교 생활지도 지원"
+   }
+  },
+  {
+   "id": "R79_N172",
+   "group": "round79",
+   "source": "79회차 · 공유 노트 172(뮤즈) — 밤마다 개인 번호로 오는 반복 민원·기관 대응(2026.10.29.·12.3. 시행)",
+   "question": "학부모가 밤마다 제 개인 번호로 같은 민원을 반복해서 보내요. 제가 직접 답해야 하나요? 이거 교육활동 침해인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[온라인 반복 민원·기관 대응 — 2026.10.29.·12.3. 시행(뮤즈 172)]",
+     "학교 민원대응팀이 기관 차원에서 접수·처리",
+     "학교민원대응지원팀",
+     "초·중등교육법 제35조~제37조",
+     "제37조제3항",
+     "제19조",
+     "2026.12.3. 시행",
+     "모든 반복 문의가 곧 침해는 아니",
+     "단정하지 말고 결과도 보장하지 마라",
+     "정당한 문의·상담까지 민원·침해로 몰지 마라",
+     "법률 자문을 대신하지 않음",
+     "질문 하나"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "민원대응팀에 넘기는 방법",
+    "follow_ups_labels_include": [
+     "교육활동 침해 판단 기준",
+     "개인 번호 연락을 끊는 안내 문장"
+    ]
+   }
+  },
+  {
+   "id": "R79_N172_VAR",
+   "group": "round79",
+   "source": "79회차 · 공유 노트 172 변형(온라인으로 오는 같은 민원 반복)",
+   "question": "학부모가 온라인으로 같은 민원을 반복적으로 보내는데 혼자 대응해야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[온라인 반복 민원·기관 대응 — 2026.10.29.·12.3. 시행(뮤즈 172)]",
+     "[교권·민원·아동학대 신고 실전 절차]"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R79_N173",
+   "group": "round79",
+   "source": "79회차 · 공유 노트 173(닷 028) — 2023년 배구 시행 → 2026 거절수용을 한 추세로 잇지 않는다",
+   "question": "2023년에 비해 지금은 배구 강요가 줄었나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[체육문화 4개년 추세 — 시행·강요·거절수용은 다른 질문(닷 173·뮤즈 178)]",
+     "배구를 하는 학교가 줄었는지와 강제로 참여해야 하는 학교가 줄었는지는 다른 이야기",
+     "2023년 배구 시행(Q01), 2024년 근무시간 체육활동 강제참여(Q01), 2025년 근무시간 스포츠 시행·강요(Q25)",
+     "시행·강요·거절수용은 같은 축의 다른 이름이 아니라 서로 다른 질문",
+     "같은 응답자를 따라간 패널 조사도 아니다",
+     "연도별 유효 n이 확인되지 않은 대응표 수치는 인용하지 말고",
+     "비선택을 부재로 읽지 말고"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "2025년 스포츠 시행·강요 비율 보기"
+   }
+  },
+  {
+   "id": "R79_N173_T2",
+   "group": "round79",
+   "source": "79회차 · 공유 노트 173 2턴(안 해도 되는지가 중요 — 기준 유지·다음 행동)",
+   "question": "하는 건 상관없고 안 해도 되는지가 중요해요.",
+   "prev": "2023년에 비해 지금은 배구 강요가 줄었나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[체육문화 4개년 추세 — 시행·강요·거절수용은 다른 질문(닷 173·뮤즈 178)]",
+     "[앞선 질문에 이은 답변]"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R79_N173_VAR",
+   "group": "round79",
+   "source": "79회차 · 공유 노트 173 변형(예전보다 체육활동 강제 참여가 줄었는지)",
+   "question": "예전보다 체육활동 강제 참여가 줄었는지 알려줘",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[체육문화 4개년 추세 — 시행·강요·거절수용은 다른 질문(닷 173·뮤즈 178)]"
+    ]
+   }
+  },
+  {
+   "id": "R79_N173_GUARD",
+   "group": "round79",
+   "source": "79회차 · 회귀 가드 — 스포츠활동 강제성 비율(통계 질문)은 상담 추세 지침으로 가로채지 않는다",
+   "question": "2025년 서울 교직원 스포츠활동 강제성 비율 알려줘",
+   "expect": {
+    "status": "answered"
+   }
+  },
+  {
+   "id": "R79_N178",
+   "group": "round79",
+   "source": "79회차 · 공유 노트 178(뮤즈) — 교권보호위원회는 교육지원청 지역교권보호위원회·교사 위원 20% 하한(2026.11.20. 시행)",
+   "question": "교육활동 침해를 당해서 교권보호위원회를 열고 싶은데, 학교에서 여는 건가요? 위원 중에 선생님은 얼마나 들어가나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교권보호위원회 교사 위원 구성 — 2026-12-25 확인 기준]",
+     "2024.3.28.부터 교육활동 침해 조치의 심의·의결은 학교교권보호위원회가 아니라 교육지원청의 지역교권보호위원회가 한다",
+     "위원장 포함 10명 이상 50명 이하",
+     "2분의 1을 초과할 수 없다",
+     "10분의 2 이상",
+     "경과조치",
+     "실제 구성은 소속 교육지원청 확인",
+     "제18조제3항",
+     "질문 하나"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "지역교권보호위원회 신청 절차",
+    "follow_ups_labels_include": [
+     "교육활동 침해 조치 종류",
+     "심의 전에 준비할 기록"
+    ]
+   }
+  },
+  {
+   "id": "R79_N178_VAR",
+   "group": "round79",
+   "source": "79회차 · 공유 노트 178 변형(지역교권보호위원회 위원 구성에서 교사 위원 비율 — '비율'이 있어도 상담 우선)",
+   "question": "지역교권보호위원회 위원 구성에서 교사 위원 비율이 어떻게 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교권보호위원회 교사 위원 구성 — 2026-12-25 확인 기준]",
+     "10분의 2 이상"
+    ]
+   }
+  },
+  {
+   "id": "R79_N178_V2",
+   "group": "round79",
+   "source": "79회차 · 공유 노트 178 변형(학교에서 여는지 묻는 짧은 질문)",
+   "question": "교권보호위원회는 학교에서 여는 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교권보호위원회 교사 위원 구성 — 2026-12-25 확인 기준]",
+     "학교교권보호위원회가 아니라 교육지원청의 지역교권보호위원회가 한다"
+    ]
+   }
+  },
+  {
+   "id": "R79_N1178",
+   "group": "round79",
+   "source": "79회차 · 실사용 1178 — 「크기도 다르고」를 고등학교 이름으로 오인한 비초등 안내 제거",
+   "question": "크기도 다르고",
+   "expect": {
+    "status": "clarify",
+    "must_not_include": [
+     "볼리는 전국 초등학교만 전문적으로 다루고"
+    ]
+   }
+  },
+  {
+   "id": "R79_N1180",
+   "group": "round79",
+   "source": "79회차 · 실사용 1180 — 「고등학교 이름으로 생각하지마」 오분류 항의를 비초등 안내로 받지 않는다",
+   "question": "고등학교 이름으로 생각하지마",
+   "expect": {
+    "status": "clarify",
+    "must_not_include": [
+     "볼리는 전국 초등학교만 전문적으로 다루고"
+    ]
+   }
+  },
+  {
+   "id": "R79_N1186",
+   "group": "round79",
+   "source": "79회차 · 실사용 1186 — Lv.1이 「지금 나는 레벨1인데?」에 Lv.0 안내 대신 현재 레벨 안내",
+   "question": "지금 나는 레벨1인데?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "지금은 Lv.1이에요 — 레벨 안내",
+    "must_include": [
+     "지금은 Lv.1(개인참여코드 인증)이에요",
+     "Lv.2로 올리려면 회원증의 초대 링크"
+    ],
+    "must_not_include": [
+     "Lv.0은 누구나예요"
+    ]
+   }
+  },
+  {
+   "id": "R79_N1187",
+   "group": "round79",
+   "source": "79회차 · 실사용 1187 — Lv.1이 「레벨1인데 왜 레벨0이나 레벨1을 설명하는거야?」",
+   "question": "레벨1인데 왜 레벨0이나 레벨1을 설명하는거야?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "지금은 Lv.1이에요 — 레벨 안내",
+    "must_include": [
+     "지금은 Lv.1(개인참여코드 인증)이에요"
+    ],
+    "must_not_include": [
+     "Lv.0은 누구나예요"
+    ]
+   }
+  },
+  {
+   "id": "R79_N1188",
+   "group": "round79",
+   "source": "79회차 · 실사용 1188 — Lv.1이 「나는 레벨1이라구」",
+   "question": "나는 레벨1이라구",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "지금은 Lv.1이에요 — 레벨 안내",
+    "must_include": [
+     "지금은 Lv.1(개인참여코드 인증)이에요"
+    ],
+    "must_not_include": [
+     "Lv.0은 누구나예요"
+    ]
+   }
+  },
+  {
+   "id": "R79_N1186_LV0_GUARD",
+   "group": "round79",
+   "source": "79회차 · 회귀 가드 — Lv.0의 레벨 질문은 기존 레벨 FAQ 그대로",
+   "question": "레벨은 어떻게 올리나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "레벨은 어떻게 올리나요?",
+    "must_include": [
+     "Lv.0은 누구나예요"
+    ]
+   }
+  },
+  {
+   "id": "R79_N1183",
+   "group": "round79",
+   "source": "79회차 · 실사용 1183 — 해석 답변의 「예상:」 머리표 제거(석담님 downvote 26·1184)",
+   "question": "학교를 고를 때 점수 말고 무엇을 봐야 할까요?",
+   "level": 1,
+   "ai_output": {
+    "intent": "interpretation",
+    "topic": "index_meaning"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "answer_prompt_not_includes": [
+     "해석은 반드시 '예상:' 문장으로 분리하라",
+     "예상 표현엔 같은 문장에 '예상' 표시"
+    ],
+    "answer_prompt_includes": [
+     "'예상:'·'전망:' 같은 머리표나 별도 라벨 문단을 붙이지 마라",
+     "user_level\":1"
+    ]
+   }
+  },
+  {
+   "id": "R79_N1185",
+   "group": "round79",
+   "source": "79회차 · 실사용 1185 — 답변 문장 작성기에 현재 레벨(Lv.1)이 전달된다(기피 학교 → interpretation service_scope)",
+   "question": "선생님들이 기피하는 학교를 찾아줄 수 있어?",
+   "level": 1,
+   "ai_output": {
+    "intent": "interpretation",
+    "topic": "service_scope"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "answer_prompt_includes": [
+     "[현재 레벨: Lv.1(개인참여코드 인증)]",
+     "user_level\":1"
+    ]
+   }
+  },
+  {
+   "id": "R79_B78_FIELD",
+   "group": "round79",
+   "source": "79회차 · 🧠 배치 78 — 부장·6학년 성과급 연동 구조",
+   "question": "부장이나 6학년을 맡지 않으면 근무평가와 성과급이 낮아진다고 해요. 업무 희망서를 낼 때도 3년차를 고려해야 해서 경쟁이 심하다고요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 78에서 확인된",
+     "근무평가·성과급이 낮아지는 구조"
+    ]
+   }
+  },
+  {
+   "id": "R79_B78_GONGMUN",
+   "group": "round79",
+   "source": "79회차 · 🧠 배치 78 — 협조공문을 필수공문으로 잘못 전달",
+   "question": "부장들이 협조공문을 필수공문으로 잘못 전달하고 승진 점수를 위한 행사에 기부금이 오간다는 후기가 있어요. 교사들에게 어떤 부담으로 돌아오나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 78에서 확인된",
+     "협조공문을 필수공문으로 잘못 전달"
+    ]
    }
   }
  ]

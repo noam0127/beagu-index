@@ -23,6 +23,8 @@ import {
   askEdge,
   setAiOutput,
   getAssistantSystems,
+  getAnswerPrompts,
+  getAnswerSystems,
   getUsage,
 } from "../tests/helpers/school-qa-edge-harness.mjs";
 
@@ -46,7 +48,7 @@ function responseText(d) {
     .join("\n");
 }
 
-export function checkCase(c, d, promptText, used) {
+export function checkCase(c, d, promptText, used, answerPromptText = "") {
   const e = c.expect ?? {};
   const fails = [];
   const text = responseText(d);
@@ -73,6 +75,8 @@ export function checkCase(c, d, promptText, used) {
   for (const s of asArray(e.prompt_includes)) if (!promptText.includes(s)) push(`상담 지침 누락: ${s}`);
   for (const s of asArray(e.prompt_not_includes)) if (promptText.includes(s)) push(`붙지 말아야 할 상담 지침 포함: ${s}`);
   for (const re of asArray(e.prompt_match)) if (!toRegExp(re).test(promptText)) push(`상담 지침 패턴 불일치: /${re}/`);
+  for (const s of asArray(e.answer_prompt_includes)) if (!answerPromptText.includes(s)) push(`답변 문장 지침 누락: ${s}`);
+  for (const s of asArray(e.answer_prompt_not_includes)) if (answerPromptText.includes(s)) push(`답변 문장 지침에 남음: ${s}`);
 
   if (e.follow_ups_min !== undefined && asArray(d.follow_ups).length < e.follow_ups_min) push(`follow_ups ${asArray(d.follow_ups).length}개 < ${e.follow_ups_min}`);
   if (e.follow_ups_first_includes && !String(d.follow_ups?.[0]?.question ?? "").includes(e.follow_ups_first_includes)) push(`첫 후속 질문에 '${e.follow_ups_first_includes}' 없음`);
@@ -114,11 +118,12 @@ export async function runGoldenEval({ write = true, updateBaseline = false, sile
     const ms = Date.now() - started;
     const d = r?.data ?? {};
     const promptText = getAssistantSystems().join("\n");
+    const answerPromptText = [...getAnswerPrompts().map((p) => JSON.stringify(p)), ...getAnswerSystems()].join("\n");
     const used = getUsage().used;
     let verdict;
     if (error) verdict = { pass: false, fails: [`예외: ${error}`] };
     else if (r && r.http !== 200) verdict = { pass: false, fails: [`HTTP ${r.http}`] };
-    else verdict = checkCase(c, d, promptText, used);
+    else verdict = checkCase(c, d, promptText, used, answerPromptText);
     results.push({
       id: c.id,
       group: c.group ?? "default",

@@ -38,6 +38,7 @@ const state = {
   assistantPrompts: [],
   assistantSystems: [],
   answerPrompts: [],
+  answerSystems: [],
   calls: [],
   lastPrompt: null,
   sessionLevel: 1,
@@ -183,6 +184,7 @@ async function mockFetch(url, init = {}) {
     // 기본은 "{}" — 게이트가 거절해 기존 템플릿 message가 그대로 나간다(기존 시험 불변).
     if (userPayload && typeof userPayload.server_message === "string") {
       state.answerPrompts.push(userPayload);
+      state.answerSystems.push(body.systemInstruction?.parts?.[0]?.text ?? "");
       if (state.answerTextStatus !== 200) {
         return jsonResponse({ error: { status: "UNAVAILABLE" } }, state.answerTextStatus);
       }
@@ -342,6 +344,7 @@ export function resetEdgeHarness() {
   state.assistantPrompts = [];
   state.assistantSystems = [];
   state.answerPrompts = [];
+  state.answerSystems = [];
   state.calls = [];
   state.lastPrompt = null;
   state.sessionLevel = 1;
@@ -380,6 +383,7 @@ export function getPrompt() { return state.lastPrompt; }
 export function getAssistantPrompts() { return state.assistantPrompts.slice(); }
 export function getAssistantSystems() { return state.assistantSystems.slice(); }
 export function getAnswerPrompts() { return state.answerPrompts.slice(); }
+export function getAnswerSystems() { return state.answerSystems.slice(); }
 export function getCalls() { return state.calls.slice(); }
 export function getUsage() { return { ...state.usage }; }
 export function setUsage(used, limit = 5) { state.usage = { used, limit }; }

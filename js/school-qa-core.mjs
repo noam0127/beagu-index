@@ -925,7 +925,11 @@ function hasSchoolInfoIntent(haystack, schoolQuery, removableTokens = []) {
 // 2026-12-23: 「설문을 고치고 싶은데」·「너무 어렵고 힘들어」처럼 연결어미 '-고'로 끝나는 보통 동사·형용사가
 // '○○고' 고등학교로 오인돼 「초등학교만 다룬다」는 안내가 나가던 것을 막는다. '-고' 뒤에 조사·문장 끝이
 // 오거나, 학교 이야기 낱말(어때·학생·학교…)이 올 때만 중·고등학교 이름으로 본다.
-export const NON_ELEMENTARY_SCHOOL_RE = /(?:중학교|고등학교|중·고등학교|유치원|어린이집|[가-힣]{2,}(?<![하이보주드나가다라냐자마먹있없보하되알싶같가고오적좋싫맞틀인할을를지겠었았였])고(?=는|은|이|가|를|도|에|에서|에는|\?|$|\s+(?:어때|어떤|어떻|어떠|학생|교사|선생|학급|학년|학교|분위기|알려|궁금|입학|전보|근무|규모|자료|비율|좋|나쁘|괜찮|다녀|다니|졸업|어디)))|(?:[가-힣]{2,}중(?=학교|는|은|이|가|를|도|에|\s|\?|$))/u;
+const NON_ELEMENTARY_GO_PREDICATE = "(?:하|되|있|없|같|다르|크|작|많|적|좋|싫|어렵|힘들|쉽|높|낮|길|짧|넓|좁|빠르|느리|멀|가깝|밝|어둡|덥|춥|아프|괜찮|그렇|이렇|저렇|어떻|바쁘|듣|쓰|읽|만들|웃|울|앉|서|살|기다리|바꾸|고르|모르|지내|배우|가르치|싸우|다니|지나|나누|채우|비우|줄|늘|놀|쉬|찾|받|내|치|켜|끄|닫|열|씻|빌리|걸|돌|넘|붙|뜨|떼|깨|접|펴|담|빼|쌓|잇|묻|걷|먹|자|마시|일하|생각하|말하|보|오|가|주|알)";
+export const NON_ELEMENTARY_SCHOOL_RE = new RegExp(
+  "(?:중학교|고등학교|중·고등학교|유치원|어린이집|(?<![가-힣])(?!(?:" + NON_ELEMENTARY_GO_PREDICATE + ")고(?![가-힣]))[가-힣]{2,4}고(?=는|은|이|가|를|도|에|에서|에는|\\?|\\s+(?:어때|어떤|어떻|어떠|학생|교사|선생|학급|학년|학교|분위기|알려|궁금|입학|전보|근무|규모|자료|비율|좋|나쁘|괜찮|다녀|다니|졸업|어디)))|(?:[가-힣]{2,}중(?=학교|는|은|이|가|를|도|에|\\s|\\?|$))",
+  "u",
+);
 const SCHOOL_QUERY_RE = /^[가-힣0-9 ]{2,30}$/u;
 const SCHOOL_QUERY_SUFFIX_RE = /(?:초등학교|초)$/u;
 
@@ -3106,10 +3110,10 @@ function domainExpectation(item) {
   const meaning = String(item.meaning ?? "").trim();
   if (!label) return null;
   if (v >= 66) {
-    return `예상: 「${label}」 쪽(${meaning}) 부담이 큰 편이라, 실제로도 그쪽 관행이 강하게 느껴질 가능성이 있어요.`;
+    return `「${label}」 쪽(${meaning}) 부담이 큰 편이라, 실제로도 그쪽 관행이 강하게 느껴질 가능성이 있어요.`;
   }
   if (v <= 33) {
-    return `예상: 「${label}」 쪽(${meaning}) 부담이 작은 편이라, 실제로도 그쪽은 비교적 편안하게 느껴질 가능성이 있어요.`;
+    return `「${label}」 쪽(${meaning}) 부담이 작은 편이라, 실제로도 그쪽은 비교적 편안하게 느껴질 가능성이 있어요.`;
   }
   return null;
 }
@@ -3188,7 +3192,7 @@ export function buildSchoolCultureProfile(input = {}) {
       if (line) expectations.push(line);
     }
     if (expectations.length === 0 && domainItems.length > 0) {
-      expectations.push("예상: 분야별 지수가 어느 한쪽으로 크게 치우치지 않아, 특정 관행이 유난히 강하다고 보기는 어려울 가능성이 있어요.");
+      expectations.push("분야별 지수가 어느 한쪽으로 크게 치우치지 않아, 특정 관행이 유난히 강하다고 보기는 어려울 가능성이 있어요.");
     }
     // 분야별 지수 없이 문항 대표값만으로는 방향성 있는 예상을 만들지
     // 않으므로, 예상이 비면 확신도도 "예상 안 함"으로 맞춘다.
@@ -3305,7 +3309,7 @@ export function buildRegionCultureProfile(input = {}) {
       facts.push(`${year}「${d.label}」에서는 ${denom} 중 「${top.value}」가 ${Number(top.percent)}%로 가장 많아요.`);
     }
     if (!tied && Number(top.percent) >= 60) {
-      expectations.push(`예상: 「${d.label}」에서는 「${top.value}」 쪽이 우세해, 이 지역 학교에서는 그 모습이 비교적 흔하게 느껴질 가능성이 있어요.`);
+      expectations.push(`「${d.label}」에서는 「${top.value}」 쪽이 우세해, 이 지역 학교에서는 그 모습이 비교적 흔하게 느껴질 가능성이 있어요.`);
     }
   }
   facts.push(...contextFacts);
@@ -3319,7 +3323,7 @@ export function buildRegionCultureProfile(input = {}) {
     else if (itemCount >= 4 && minValidSchoolCount >= 10) confidence = "보통";
     else confidence = "낮음";
     if (expectations.length === 0) {
-      expectations.push("예상: 핵심 문항마다 대표값이 한쪽으로 크게 쏠리지 않아, 이 지역을 한 가지 모습으로 단정하기는 어려울 가능성이 있어요.");
+      expectations.push("핵심 문항마다 대표값이 한쪽으로 크게 쏠리지 않아, 이 지역을 한 가지 모습으로 단정하기는 어려울 가능성이 있어요.");
     }
   } else {
     expectations.length = 0;
@@ -3439,7 +3443,10 @@ export function validateFactExpectationText(text) {
   // 「예측 가능한 학교」·「예측가능성」은 학교 조건을 부르는 이름이지 예측 문장이 아니므로 검사에서 뺀다.
   const predictionBasis = s.replace(/예측\s*가?능(?:성|한\s*학교|한)?/gu, "");
   const hasPrediction = /가능성|것으로\s*보|일\s*것|예측|추정|짐작|아마|것\s*같|듯해|클\s*거예요|클\s*겁니다|일\s*거예요|될\s*거예요/.test(predictionBasis);
-  if (hasPrediction && !/예상/.test(s)) return { ok: false, reason: "unlabeled_prediction" };
+  // 2026-12-26: 「예상:」 머리표를 요구하지 않는다(석담님 1184). example "~일 수 있어요"·"~로 보여요"·"가능성이 있어요"처럼
+  // 조심스러운 표현으로 해석이 드러나면 통과시키고, 단정 표현만 막는다.
+  const hedged = /수\s*있|수\s*도\s*있|로\s*보(?:여|입|일)|것\s*같|듯해|가능성/.test(s);
+  if (hasPrediction && !/예상/.test(s) && !hedged) return { ok: false, reason: "unlabeled_prediction" };
   // 단정 표현은 예상 문장 안이든 뒤 문장이든 예측과 함께 있으면 거절한다.
   if (hasPrediction && /반드시|틀림없이|확실히|분명히/.test(s)) {
     return { ok: false, reason: "assertive_prediction" };

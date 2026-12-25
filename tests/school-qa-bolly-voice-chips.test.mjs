@@ -293,9 +293,9 @@ test("64회차: 공유 노트 법·제도(육아휴직 12세·교권보호위 �
   assert.equal(n29.data.support_kind, "career");
   const fu29 = (n29.data.follow_ups || []).map((f) => f.question);
   assert.equal(fu29.length, 3);
-  assert.match(fu29[0], /어느 단계인지/);
-  assert.match(fu29[1], /교권보호위원회 절차/);
-  assert.match(fu29[2], /기록으로 남기는 방법/);
+  assert.match(fu29[0], /지역교권보호위원회에 사안을 신청하는 절차/);
+  assert.match(fu29[1], /어떤 조치가 가능한가요/);
+  assert.match(fu29[2], /어떤 기록을 준비해 두면/);
   const sys29 = getAssistantSystems().join("\n");
   assert.match(sys29, /\[교권보호위원회 교사 위원 구성 — 2026-12-25 확인 기준\]/);
   assert.match(sys29, /법률 제21655호/);
@@ -349,9 +349,9 @@ test("64회차 추가: 민원·교권 질문의 후속 추천은 상담 흐름(�
   assert.equal(r.data.support_kind, "career");
   const fu = (r.data.follow_ups || []).map((f) => f.question);
   assert.equal(fu.length, 3);
-  assert.match(fu[0], /반복 메시지인지 민원 대응인지/);
-  assert.match(fu[1], /기록을 남기는 방법/);
-  assert.match(fu[2], /교육활동보호센터 상담 경로/);
+  assert.match(fu[0], /민원대응팀에 민원을 넘기는 방법/);
+  assert.match(fu[1], /교육활동 침해가 되는 기준/);
+  assert.match(fu[2], /개인 번호로 보내는 반복 민원을 공식 창구로/);
   const sys = getAssistantSystems().join("\n");
   assert.match(sys, /보복·노출 위험이 없는지 먼저 확인하고 익명을 보장하는 것처럼 말하지 마라/);
   assert.match(sys, /관할 학교의 교사인 위원이 전체 위원 정수의 10분의 2 이상|\[교권·민원·아동학대 신고 실전 절차\]/);

@@ -35,6 +35,7 @@ import {
   parseRegionMentions,
   validateAiPlan,
   FULL_QUESTION_CATALOG,
+  validateFactExpectationText,
 } from "../js/school-qa-core.mjs";
 
 // 테스트용 카탈로그: 허용 선택지까지 주입한 형태
@@ -1806,4 +1807,62 @@ test("78회차: 공유 노트 165(아동학대 신고 뒤 변호사 지원·교�
   assert.match(src, /\[\"방과후 교실 사용과 담임 공간\"/);
   assert.match(src, /\[\"학급 증설 예정 학교 유의점\"/);
   assert.match(src, /\[\"학폭 다수 학교 생활지도 지원\"/);
+});
+
+
+// 79회차: 실사용 1178·1180 '-고' 오인 가드 · 1183 「예상:」 머리표 제거 · 공유 노트 172·173·178 · 🧠 배치 78.
+test("79회차: 연결어미 '-고'·형용사 어미를 고등학교 이름으로 오인하지 않고, 학교 이름은 그대로 잡는다", () => {
+  for (const q of ["크기도 다르고", "분위기가 좋고", "학생이 많고", "수업 듣고 왔어요", "다르고 어때", "오늘도 바쁘고", "서울고"]) {
+    assert.equal(NON_ELEMENTARY_SCHOOL_RE.test(q), false, q);
+  }
+  for (const q of ["서울고 어때", "서울고?", "경기 한백고는 어떤 학교야", "한백고 학생 수", "대전고는 어떤 학교야", "부산고 어때"]) {
+    assert.equal(NON_ELEMENTARY_SCHOOL_RE.test(q), true, q);
+  }
+});
+
+test("79회차: 예상 라벨 없이 조심스러운 표현으로 해석을 밝히면 통과하고, 단정형 예측은 막는다", () => {
+  // 「예상:」 머리표 없이 「~일 수 있어요」로 해석을 밝힌 문장은 통과.
+  assert.equal(validateFactExpectationText("이런 곳일수록 선생님의 일상이 훨씬 안정될 수 있어요. 관심 있는 학교의 세부 문항을 함께 확인해 보세요.").ok, true);
+  // 예측 표현에 예상·조심스러운 표현이 전혀 없으면 거절.
+  assert.equal(validateFactExpectationText("그 학교는 아마 조용할 것이다.").ok, false);
+  // 단정 표현이 섞이면 거절.
+  assert.equal(validateFactExpectationText("예상: 반드시 좋은 학교가 될 가능성이 있어요.").ok, false);
+});
+
+test("79회차 소스 계약: 예상 머리표 제거·답변 문장 작성기 user_level·레벨 FAQ·비초등 오인 가드·공유 노트 172·173·178·🧠 배치 78", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  const core = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
+  // 예상 머리표 제거(1183·1184).
+  assert.match(src, /'예상:'·'전망:' 같은 머리표나 별도 라벨 문단을 붙이지 마라/);
+  assert.match(src, /'예상:' 같은 머리표는 붙이지 마라/);
+  assert.equal(core.includes("return `예상: 「${label}」"), false);
+  // 답변 문장 작성기에 user_level 전달(1185).
+  assert.match(src, /user_level: typeof input\.userLevel === "number" \? input\.userLevel : null/);
+  assert.match(src, /bollyLevelGuidanceLine\(input\.userLevel\)/);
+  // 레벨 FAQ — Lv.1·Lv.2에게 현재 레벨 안내(1186~1188).
+  assert.match(src, /function buildLevelFAQForUser/);
+  assert.match(src, /지금은 Lv\.1\(개인참여코드 인증\)이에요/);
+  // 비초등학교 오인 항의 문장 가드(1179·1180).
+  assert.match(src, /const NON_ELEMENTARY_META_RE = /);
+  assert.match(src, /!NON_ELEMENTARY_META_RE\.test\(question\) && NON_ELEMENTARY_SCHOOL_RE\.test\(question\)/);
+  // 공유 노트 172 — 온라인 반복 민원 기관 대응.
+  assert.match(src, /const CAREER_ONLINE_COMPLAINT_RE = /);
+  assert.match(src, /\[온라인 반복 민원·기관 대응 — 2026\.10\.29\.·12\.3\. 시행\(뮤즈 172\)\]/);
+  assert.match(src, /초·중등교육법 제35조~제37조, 2026\.4\.28\. 신설·2026\.10\.29\. 시행/);
+  assert.match(src, /\["민원대응팀에 넘기는 방법"/);
+  // 공유 노트 173 — 4개년 체육문화 추세.
+  assert.match(src, /const CAREER_PE_TREND_RE = /);
+  assert.match(src, /\[체육문화 4개년 추세 — 시행·강요·거절수용은 다른 질문\(닷 173·뮤즈 178\)\]/);
+  assert.match(src, /2023년 배구 시행\(Q01\), 2024년 근무시간 체육활동 강제참여\(Q01\), 2025년 근무시간 스포츠 시행·강요\(Q25\)/);
+  assert.match(src, /\["2025년 스포츠 시행·강요 비율 보기"/);
+  // 공유 노트 178 — 지역교권보호위원회·교사 위원 20% 하한.
+  assert.match(src, /2024\.3\.28\.부터 교육활동 침해 조치의 심의·의결은 학교교권보호위원회가 아니라 교육지원청의 지역교권보호위원회가 한다/);
+  assert.match(src, /위원장 포함 10명 이상 50명 이하/);
+  assert.match(src, /2분의 1을 초과할 수 없다/);
+  assert.match(src, /10분의 2 이상/);
+  assert.match(src, /\["지역교권보호위원회 신청 절차"/);
+  // 🧠 배치 78 통합.
+  assert.match(src, /또한 배치 78에서 확인된 교직원 화장실·주차 자리 부족·전담 시수 많음/);
+  assert.match(src, /근무평가·성과급이 낮아지는 구조/);
+  assert.match(src, /협조공문을 필수공문으로 잘못 전달/);
 });
