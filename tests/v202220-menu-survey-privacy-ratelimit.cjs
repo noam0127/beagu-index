@@ -50,9 +50,14 @@ check('communication-court builds the wordmark for pages without a header brand 
   !comm.includes("brandNode.classList.add('beagu-unified-brand'"));
 {
   const home = read('home.html');
-  check('home.html styles the menu brand as the same BAEGUINDEX wordmark (single .beagu-unified-brand wordmark kept for hero)',
-    home.includes('#beagu-primary-nav.beagu-home-service-nav > a.beagu-menu-brand{display:inline-flex!important;flex-direction:row;align-items:center;align-self:center;justify-content:flex-start;gap:0;min-height:44px;padding:6px 12px 2px;color:#111827;font:900 19px/1 Arial,Helvetica,sans-serif;letter-spacing:-.02em;white-space:nowrap;text-decoration:none}') &&
-    home.includes('.beagu-menu-wordmark-accent{color:#2458d3}'));
+  const css = read('styles/beagu-harmonious-court-v11500.css');
+  check('shared sidebar css styles the home menu brand as the same BAEGUINDEX wordmark (hero keeps the single unified wordmark)',
+    css.includes('#beagu-primary-nav.beagu-home-service-nav > a.beagu-menu-brand{display:inline-flex!important;flex-direction:row;align-items:center;align-self:center;justify-content:flex-start;gap:0;min-height:44px;padding:6px 12px 2px;color:#111827;font:900 19px/1 Arial,Helvetica,sans-serif;letter-spacing:-.02em;white-space:nowrap;text-decoration:none}') &&
+    css.includes('.beagu-menu-wordmark-accent{color:#2458d3}') &&
+    !home.includes('beagu-menu-wordmark-accent'));
+  check('harmonious-court css cache key is v202220 on 41 pages',
+    htmlFiles.filter((f) => read(f).includes('styles/beagu-harmonious-court-v11500.css?v=20261226-v202220')).length === 41 &&
+    htmlFiles.every((f) => !read(f).includes('styles/beagu-harmonious-court-v11500.css?v=20261223-menu-unify-r1')));
 }
 check('communication-court menu brand is v202220 on 41 pages',
   htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261226-v202220')).length === 41 &&
