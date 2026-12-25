@@ -1955,7 +1955,7 @@ test("83회차 소스 계약: 공유 노트 228·229(퇴근 후 연락·배우�
   assert.match(src, /수업 공개 연 2회 중 한 번은 이틀간 전 수업 공개/);
   // 비초등 오인 가드 예외(현장 신호) + 429 안내 FAQ.
   assert.match(src, /!CAREER_FIELD_SIGNAL_RE\.test\(question\)/);
-  assert.match(src, /!CAREER_MATERNITY_PROTECT_RE\.test\(question\) && !CAREER_INFERTILITY_LEAVE_RE\.test\(question\)\) \{/);
+  assert.match(src, /!CAREER_MATERNITY_PROTECT_RE\.test\(question\) && !CAREER_INFERTILITY_LEAVE_RE\.test\(question\) && !CAREER_MISCARRIAGE_LEAVE_RE\.test\(question\)/);
   const quota = SERVICE_FAQ.find((x) => x.id === "quota-wait-message");
   assert.ok(quota, "quota-wait-message FAQ 없음");
   assert.match(quota.answer, /Lv\.0은 5회, Lv\.1은 15회, Lv\.2는 40회/);
@@ -2024,4 +2024,52 @@ test("85회차 소스 계약: 공유 노트 240(모성보호시간·임신검진
   assert.ok(src.includes("조퇴 시 구두보고 요구·전교직원 앞에서 눈치"));
   assert.ok(src.includes("다문화 학생 90% 이상·연구실 학교 전체 1개"));
   assert.ok(src.includes("[\"아침 조회와 수업 시간 침해 기준\""));
+});
+
+test("86회차 소스 계약: 공유 노트 248·250(혼자 버티는 교사·유산·사산휴가) + 251·256(하이톡·경조사휴가) + 260(공가) + 241 일반 문형 + 🧠 배치 87·88 + edge_version", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 248·250 — 혼자 버티는 교사와 안전한 도움 요청(도움의 종류·말할 범위·거절 존중).
+  assert.ok(src.includes("const CAREER_SOLO_BURDEN_RE = "));
+  assert.ok(src.includes("[혼자 버티는 교사와 안전한 도움 요청 — 도움의 종류와 말할 범위(닷 248·뮤즈 250)]"));
+  assert.ok(src.includes("도움의 종류를 먼저 가른다: 이야기만 들어 줄 사람(정서)·업무를 실제로 나눠 줄 사람(실무)·절차·권리를 알려 줄 사람(정보)은 서로 다른 사람일 수 있으니"));
+  assert.ok(src.includes("상대가 비밀을 지킨다고 보장하지 말고, 학교 안에서 말하기 어려우면 학교 밖 사람부터라는 선택지를 열어 둬라"));
+  assert.ok(src.includes("무조건 관리자에게 보고하라고 하거나, 믿을 사람이 없다고 단정하거나, 동료가 비밀을 반드시 지킨다고 보장하거나, 모든 문제를 해결한다고 약속하지 마라"));
+  assert.ok(src.includes("WHO PM+ 같은 임상 기법·효과 수치를 인용하지 마라"));
+  assert.ok(src.includes("[\"도움 요청 문장 짜기\""));
+  // 250 — 유산·사산휴가(15주 이내 10일·16~21주 30일·22~27주 60일·28주 이상 90일, 배우자 3일).
+  assert.ok(src.includes("const CAREER_MISCARRIAGE_LEAVE_RE = "));
+  assert.ok(src.includes("[유산·사산휴가 — 임신 15주 이내 10일·16~21주 30일·22~27주 60일·28주 이상 90일, 배우자 3일(뮤즈 250)]"));
+  assert.ok(src.includes("「11주 이내 5일」은 2024.7.2. 개정으로 사라진 옛 기준이므로 그렇게 안내하지 마라"));
+  assert.ok(src.includes("11주 이내 5일은 2024.7.2. 개정 전 옛 기준이에요"));
+  assert.ok(src.includes("[\"유산휴가 신청 순서와 증빙\""));
+  // 251·256 — 하이톡 도입과 사용 자율성(창구·사용 범위·공동 대응).
+  assert.ok(src.includes("const CAREER_HAITOK_RE = "));
+  assert.ok(src.includes("[하이톡 도입과 사용 자율성 — 창구·사용 범위·공동 대응 셋을 구분(닷 251·뮤즈 256)]"));
+  assert.ok(src.includes("구분 축을 셋으로 고정하라: 창구가 있는가(하이톡 도입 여부)·사용 범위를 선생님이 정할 수 있는가(개인 연락처 공개·답변 시간·근무시간 밖 요구)·반복·악성 민원을 누가 처음 받고 함께 대응하는가(관리자·공동 대응)"));
+  assert.ok(src.includes("「하이톡을 강제로 쓰는 학교가 만족도도 더 낮다」는 연구 결과는 없다고 하되 인과·효과 없음 어느 쪽도 확정하지 마라"));
+  assert.ok(src.includes("[\"하이톡 사용 범위·답변 시간 확인\""));
+  // 256 — 경조사휴가(본인 결혼 5일·형제자매상 3일·토요일·공휴일 제외).
+  assert.ok(src.includes("const CAREER_CONDOLENCE_LEAVE_RE = "));
+  assert.ok(src.includes("[경조사휴가 — 본인 결혼 5일·형제자매상 3일, 토요일·공휴일 제외(뮤즈 256)]"));
+  assert.ok(src.includes("「본인 결혼 7일」·「형제자매상 1일」은 옛 표이므로 그 값으로 안내하지 마라"));
+  assert.ok(src.includes("[\"경조사휴가 신청·증빙 방법\""));
+  // 260 — 공가(예비군·건강검진·헌혈은 연가가 아니다, 예규 제7조).
+  assert.ok(src.includes("const CAREER_OFFICIAL_LEAVE_RE = "));
+  assert.ok(src.includes("[공가 — 예비군·건강검진·헌혈은 연가가 아니다(교원휴가에 관한 예규 제7조, 뮤즈 260)]"));
+  assert.ok(src.includes("제10조로 복무규정 제19조를 교원에게 적용하지 않는다"));
+  assert.ok(src.includes("[\"예비군 훈련 공가 신청 방법\""));
+  // 241 일반 문형 — ㉑ 고정 안내.
+  assert.ok(src.includes("function detectYearChangeGeneral("));
+  assert.ok(src.includes("function buildYearChangeGeneralMessage("));
+  assert.ok(src.includes("year_change_general"));
+  // 🧠 배치 87·88.
+  assert.ok(src.includes("또한 배치 87·88에서 확인된 독감에 걸려도 하루만 쉬고 출근하라는 지시"));
+  assert.ok(src.includes("총대를 매는 교사가 없어 관리자 본부 주도 결정"));
+  assert.ok(src.includes("승진 포기를 선택한 교직원의 업무 전가"));
+  assert.ok(src.includes("[\"병가에 병원명 요구 대응\""));
+  assert.ok(src.includes("[\"총대 없는 학교의 의사결정\""));
+  // edge_version 상수 — 배포 버전과 동기화.
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 231;"));
+  // 난임휴직 질문에 육아휴직 수당 MustSay가 붙지 않는다.
+  assert.ok(src.includes("CAREER_PARENTAL_LEAVE_RE.test(q) && !CAREER_INFERTILITY_LEAVE_RE.test(q) && /수당|월급|급여|돈|얼마|지급/.test(q)"));
 });
