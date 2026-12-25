@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25T12:40:22.437Z",
+ "updatedAt": "2026-12-25T12:44:35.863Z",
  "round": "73회차",
  "passRatePct": 100,
  "passIds": [
@@ -113,6 +113,8 @@
   "R73_B70_MODUL",
   "R73_B71_MINJU",
   "R73_B71_FIELD",
-  "R73_GOODSCHOOL_GUARD"
+  "R73_GOODSCHOOL_GUARD",
+  "R73_DOT023",
+  "R73_DOT023_VAR"
  ]
 }

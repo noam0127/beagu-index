@@ -2170,6 +2170,44 @@ function buildRankingRefusalFollowUps(question: string): Array<{ id: string; lab
   return rows.map(([label, q], i) => ({ id: `rank_${i + 1}`, label: label.slice(0, 40), question: q.slice(0, 120) }));
 }
 
+// 2026-12-25 공유 노트 118(닷 훈련 023) — 점수에 '자료 없음'이 섞인 가상 평균·순위 계산.
+// 질문에 적힌 가정 값만으로 계산하고, 자료가 없는 학교는 0점·최하위로 넣지 않는다.
+type MissingScoreCalc = { scored: Array<{ name: string; score: number }>; missing: string[] };
+
+function parseMissingScoreCalc(question: string): MissingScoreCalc | null {
+  const q = String(question ?? "");
+  if (!/(평균|순위|낮은\s*순서|높은\s*순서|제일\s*좋|가장\s*좋|가장\s*낮|가장\s*높|등수)/u.test(q)) return null;
+  if (!/(자료\s*없|점수\s*없|미공개|비공개|검수\s*중|공개\s*전)/u.test(q)) return null;
+  const scored: Array<{ name: string; score: number }> = [];
+  const missing: string[] = [];
+  const tokenRe = /([가-힣A-Za-z0-9]{1,10}?(?:초등학교|초))\s*(?:는|은|이|가)?\s*(?:([0-9]{1,3}(?:\.[0-9])?)\s*점|(자료\s*없음|점수\s*없음|자료\s*없|미공개|비공개|검수\s*중|공개\s*전))/gu;
+  let m: RegExpExecArray | null;
+  while ((m = tokenRe.exec(q)) !== null) {
+    if (m[2] !== undefined) scored.push({ name: m[1], score: Number(m[2]) });
+    else if (!missing.includes(m[1])) missing.push(m[1]);
+  }
+  if (scored.length < 2 || missing.length < 1) return null;
+  return { scored, missing };
+}
+
+function buildMissingScoreCalcMessage(calc: MissingScoreCalc, question: string): string {
+  const scored = calc.scored;
+  const missingText = calc.missing.join("·");
+  const sum = scored.reduce((a, s) => a + s.score, 0);
+  const mean = Math.round((sum / scored.length) * 10) / 10;
+  const asc = [...scored].sort((a, b) => a.score - b.score);
+  const desc = [...scored].sort((a, b) => b.score - a.score);
+  const wantsHigh = /높은\s*순서|높은\s*데부터|높은\s*것부터/u.test(question) && !/낮은\s*순서/u.test(question);
+  const order = wantsHigh ? desc : asc;
+  const orderLabel = wantsHigh ? "높은 순서" : "낮은 순서";
+  const orderText = order.map((s, i) => `${i === 0 ? "" : ", "}${s.name} ${s.score}점`).join("");
+  return [
+    `질문에 적어 주신 가정 값으로 계산해 볼게요. 세 학교 전체가 아니라 점수가 있는 ${scored.length}개교(${scored.map((s) => s.name).join("·")}) 기준으로, 평균은 ${mean}점이에요. ${orderLabel}로는 ${orderText}이에요.`,
+    `${missingText}는 점수가 없어서 순위를 매길 수 없어요. ${missingText}가 제일 좋은 것도, 나쁜 것도 아니에요. 자료가 안 보인다고 부담이 적거나 많은 학교라는 뜻은 아니에요.`,
+    `평균과 순위에는 점수가 공개된 학교만 들어가고, 학교마다 똑같이 1개교씩 가중해요. 분야별 지수는 높을수록 그 항목의 교사 부담이 크다는 방향의 참고값이고, 순위·등급이 아니에요. ${missingText}에 수치가 없는 이유는 응답 없음·계산 불가·공개 전·권한 제한 가운데 무엇인지 겉으로 알 수 없으니 단정하지 않아요. 실제 수치는 공개 승인된 자료에서만 확인해요.`,
+  ].join("\n\n");
+}
+
 // 질문 문자열에서 시도 정식명을 경계 검사로 찾는다(안내 문구용, 추측 아님).
 const REGION_BOUNDARY_SUFFIXES = [
   "에서는", "에서", "으로", "광역시", "특별시", "특별자치시", "특별자치도", "의", "에", "은", "는", "이", "가", "을", "를", "도", "만", "로", "시",
@@ -7266,6 +7304,34 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
         sort: { key: string; dir: "asc" | "desc" } | null;
       },
       caller, userLevel, aiLevel, basePayload, dailyLimit,
+    });
+  }
+
+  // 4-0-b) 점수에 '자료 없음'이 섞인 가상 평균·순위 계산(2026-12-25 공유 노트 118 닷 023) —
+  //      질문에 적힌 가정 값만으로 규칙 계산으로 답하고 한도는 차감하지 않는다.
+  const missingScoreCalc = parseMissingScoreCalc(question);
+  if (!rule.ok && missingScoreCalc) {
+    const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+    const calcText = buildMissingScoreCalcMessage(missingScoreCalc, question);
+    logEvent("missing_score_calc");
+    await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+    return jsonResponse(200, {
+      status: "service_answer",
+      intent: "service_faq",
+      title: "점수가 없는 학교가 섞인 평균·순위 계산",
+      answer: calcText,
+      message: calcText,
+      answer_links: buildSiteAnswerLinks({ intent: "interpretation", topic: "missing_data", question }),
+      follow_ups: [
+        { id: "calc_1", label: "자료가 안 보이는 이유 보기", question: "자료가 안 보이거나 잠겨 있는 이유는요?" },
+        { id: "calc_2", label: "응답 1~2명 학교 읽는 법", question: "응답이 1~2명뿐인데 믿을 수 있나요?" },
+        { id: "calc_3", label: "백분위는 어떻게 해석해요?", question: "백분위는 어떻게 해석해요?" },
+      ],
+      ...basePayload,
+      ai_level: aiLevel,
+      remaining: usage?.remaining ?? null,
+      limit: dailyLimit,
+      resets_at: usage?.resets_at ?? null,
     });
   }
 
