@@ -103,7 +103,7 @@
   const text=personal?'Lv.'+verifiedAccount+' 회원번호':shared?'Lv.'+level+' 적립코드':labelFor(level);
   const accountLevel=level===2&&verifiedAccount===3?3:level;
   // v2.02.04: 우측 상단 레벨 배지는 비회원 / Lv.0 / Lv.1 / Lv.2 만 표시한다(인증 kind·세션 로직은 그대로).
-  const levelText=(level||personal)?'Lv.'+accountLevel:'비회원';
+  const levelText=(level||personal)?'Lv.'+Math.max(accountLevel,verifiedAccount||0):'비회원';
   const canRebind=level===2&&((rebindRequested&&verifiedProvisional===true)||(requestedLevel===2&&verifiedProvisional!==false))&&accountLevel!==3&&verifiedToken===stored();
   badge.dataset.level=String(level);badge.textContent=levelText;
   badge.setAttribute('aria-label',level===1?'Lv.1 인증 완료 · Lv.2 회원번호 입력':level?'인증 정보 및 해제 · '+levelText:'회원번호 입력');
