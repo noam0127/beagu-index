@@ -77,6 +77,7 @@ export function checkCase(c, d, promptText, used) {
   if (e.follow_ups_min !== undefined && asArray(d.follow_ups).length < e.follow_ups_min) push(`follow_ups ${asArray(d.follow_ups).length}개 < ${e.follow_ups_min}`);
   if (e.follow_ups_first_includes && !String(d.follow_ups?.[0]?.question ?? "").includes(e.follow_ups_first_includes)) push(`첫 후속 질문에 '${e.follow_ups_first_includes}' 없음`);
   if (e.follow_ups_first_label && !String(d.follow_ups?.[0]?.label ?? "").includes(e.follow_ups_first_label)) push(`첫 후속 칩 label에 '${e.follow_ups_first_label}' 없음`);
+  for (const s of asArray(e.follow_ups_labels_include)) if (!asArray(d.follow_ups).some((f) => String(f.label ?? "").includes(s))) push(`후속 칩 label에 '${s}' 없음`);
   for (const href of asArray(e.links_include)) if (!asArray(d.answer_links).some((l) => String(l.href ?? "") === href || String(l.href ?? "").startsWith(href))) push(`이동 칩 누락: ${href}`);
   for (const href of asArray(e.links_not_include)) if (asArray(d.answer_links).some((l) => String(l.href ?? "").includes(href))) push(`이동 칩 금지: ${href}`);
   if (e.daily_used !== undefined && used !== e.daily_used) push(`일일 한도 사용 ${used} (기대 ${e.daily_used})`);

@@ -1711,3 +1711,49 @@ test("76회차: 공유 노트 145·147(자신감 척도·배우자 출산휴가)
   assert.match(src, /시설을 가볍게 여기지 마라/);
   assert.match(src, /문화 지표와 섞어 종합 순위로 만들지 마라/);
 });
+
+test("77회차: 공유 노트 163(조건성 추천 회식 눈치·부장 수락 뒤 학년 배정) + 76회차 변형 + 🧠 배치 76 통합", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 163 뮤즈 시험 A — 조건성 추천(회식에 빠져도 눈치 안 보는 학교).
+  assert.match(src, /const CAREER_SOCIAL_OPT_OUT_RE = /);
+  assert.match(src, /\[조건성 추천 — 회식·친목 부담 지표로만\(뮤즈 163\)\]/);
+  assert.match(src, /문제는 친목이 아니라 강요다/);
+  assert.match(src, /어느 학교도 「눈치 안 본다」고 단정하거나 보장하지 마라/);
+  assert.match(src, /2025년 「친목회 강제 여부」\(Q13: /);
+  assert.match(src, /2026년 「친목·체육·회식 불참 수용」\(Q01\)은 아직 공개 전이라 「없다」고 답하거나 다른 문항으로 대체하지 마라/);
+  assert.match(src, /기준연도\(2025년\)·유효 학교 수·공개 범위/);
+  assert.match(src, /「그 지표의 순서일 뿐 학교 전체 평가나 좋은 학교 판단이 아니다」를 구분하라/);
+  assert.match(src, /통근 가능한 구·권역을 좁혀 달라는 것/);
+  assert.match(src, /반복 질문이라고 탓하거나 한도·레벨 잠금 안내로 시작하지 마라/);
+  assert.match(src, /\[`회식 부담 지표로 \$\{region\} 학교 비교`/);
+  assert.match(src, /\["친목회 강요가 적은 학교 보는 법"/);
+  assert.match(src, /\["내 통근 권역으로 좁혀 보기", `\$\{region\}/);
+  // 163 뮤즈 시험 B — 부장(보직) 수락과 학년 배정은 별개 결정.
+  assert.match(src, /const CAREER_BUJANG_GRADE_RE = /);
+  assert.match(src, /\[부장\(보직\) 수락과 학년 배정 — 별개 결정\(뮤즈 163\)\]/);
+  assert.match(src, /초·중등교육법 제19조제3항/);
+  assert.match(src, /제20조제1항은 교장이 교무를 총괄하고 소속 교직원을 지도·감독한다고 정한다/);
+  assert.match(src, /부장 수락이 특정 학년을 보장하지도 않고, 반대로 학년 배정을 무조건 받아들여야 한다는 뜻도 아니다/);
+  assert.match(src, /「학교장 권한이니 어쩔 수 없다」로 닫지 마라/);
+  assert.match(src, /시도교육청 지침과 학교 규정·인사자문 절차/);
+  assert.match(src, /보직교사 가산금은 공무원수당 등에 관한 규정 별표 11\(2026\.9\.29\. 개정\) 기준 월 150,000원이다/);
+  assert.match(src, /옛 7만 원으로 말하지 마라/);
+  assert.match(src, /담임 가산금 월 200,000원과 사유가 겹치면 각각 지급될 수 있고/);
+  assert.match(src, /있는 것\(수당·제도\)과 작동하는 것\(실제 업무량 조정\)을 구분하고/);
+  assert.match(src, /부장을 피하는 마음을 개인의 이기심으로 보지 마라/);
+  assert.match(src, /초·중등교육법 제19조제3항·제20조제1항, 국가법령정보센터; 공무원수당 등에 관한 규정 별표 11, 2026\.9\.29\. 개정; 정책브리핑 2024\.1\.4\./);
+  assert.match(src, /\["배정 확정 전 협의 문장 짜기"/);
+  assert.match(src, /\["부장 업무량 조정 요청 방법"/);
+  assert.match(src, /\["우리 시도 보직·학년 배정 지침 확인 경로"/);
+  // 🧠 배치 76 통합.
+  assert.match(src, /또한 배치 76에서 확인된 운동부 학생의 문제행동이 반당 3~4명/);
+  assert.match(src, /내년 관리자 전원 교체 예정/);
+  assert.match(src, /전담 교과 수업 시 교실 사용 불가/);
+  assert.match(src, /스케이트 교육도 짚어라/);
+  assert.match(src, /\["운동부 학생 생활지도 지원 경로"/);
+  assert.match(src, /\["관리자 교체 뒤 분위기 확인법"/);
+  assert.match(src, /\["전담실 없는 이동 수업 부담 줄이기"/);
+  assert.match(src, /\["늘봄 선도학교 업무 범위"/);
+  assert.match(src, /\["연구실 수와 학급 수 함께 보기"/);
+  assert.match(src, /\["정수기·휴게실·화장실 건의"/);
+});

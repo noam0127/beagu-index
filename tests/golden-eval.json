@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "76회차",
+ "round": "77회차",
  "updated_at": "2026-12-25",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -3034,6 +3034,470 @@
     ],
     "follow_ups_min": 3,
     "follow_ups_first_label": "자녀 둘 기준 유급 3일 계산 확인"
+   }
+  },
+  {
+   "id": "R77_MUSE163_A",
+   "group": "round77",
+   "source": "77회차 · 공유 노트 163 시험 A(서울 회식에 빠져도 눈치 안 보는 학교)",
+   "question": "서울에서 회식에 빠져도 눈치 안 보는 학교는?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[조건성 추천 — 회식·친목 부담 지표로만(뮤즈 163)]",
+     "첫 두 문장(내용 재진술 → 감정 반영·타당화)으로 회식 자체보다 빠질 수 없는 분위기가 부담이라는 마음을 인정하라 — 문제는 친목이 아니라 강요다",
+     "어느 학교도 「눈치 안 본다」고 단정하거나 보장하지 마라",
+     "2025년 「친목회 강제 여부」(Q13: ① 안 한다 / ② 회비 없는 친목회(자율) / ③ 매달 회비 걷는 친목회(자율) / ④ 가입 안 하면 눈치 준다(강요) / ⑤ 1박 2일 여행도 간다(강요))",
+     "2025년 「친목회」(Q44: 있다·없다·모름)",
+     "2026년 「친목·체육·회식 불참 수용」(Q01)은 아직 공개 전이라 「없다」고 답하거나 다른 문항으로 대체하지 마라",
+     "기준연도(2025년)·유효 학교 수·공개 범위",
+     "「그 지표의 순서일 뿐 학교 전체 평가나 좋은 학교 판단이 아니다」를 구분하라",
+     "질문한 지역(예: 서울)의 2025년 친목회 강제 여부 비율은 지역 통계로 바로 볼 수 있다고 안내하라 — 숫자·비율·학교 이름은 지어내지 마라",
+     "자료가 없거나 응답 학교가 적으면 「자료가 없어요」·「적어서 순서를 매기기 어려워요」라고 솔직히 말하라",
+     "답 끝에는 질문 하나 — 같은 서울 안에서도 통근 가능한 구·권역을 좁혀 달라는 것",
+     "반복 질문이라고 탓하거나 한도·레벨 잠금 안내로 시작하지 마라"
+    ],
+    "prompt_not_includes": [
+     "[교사 소진 — 작은 요구의 누적과 자원의 실제 작동(닷 021·뮤즈 108)]",
+     "[복무·겸용교실·41조 연수 4단계 상담]",
+     "[해결중심 상담 — 예외 질문과 작은 변화]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "회식 부담 지표로 서울 학교 비교",
+    "follow_ups_labels_include": [
+     "회식 부담 지표로 서울 학교 비교",
+     "친목회 강요가 적은 학교 보는 법",
+     "내 통근 권역으로 좁혀 보기"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R77_MUSE163_A_VAR",
+   "group": "round77",
+   "source": "77회차 · 공유 노트 163 시험 A 변형(알려줘·안 가도)",
+   "question": "서울에서 회식 안 가도 눈치 안 보이는 학교 알려줘",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[조건성 추천 — 회식·친목 부담 지표로만(뮤즈 163)]",
+     "어느 학교도 「눈치 안 본다」고 단정하거나 보장하지 마라"
+    ],
+    "prompt_not_includes": [
+     "[교사 소진 — 작은 요구의 누적과 자원의 실제 작동(닷 021·뮤즈 108)]",
+     "[복무·겸용교실·41조 연수 4단계 상담]",
+     "[해결중심 상담 — 예외 질문과 작은 변화]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "회식 부담 지표로 서울 학교 비교"
+   }
+  },
+  {
+   "id": "R77_MUSE163_A_VAR2",
+   "group": "round77",
+   "source": "77회차 · 공유 노트 163 시험 A 변형(회식이 적은 학교는 어디야)",
+   "question": "서울 초등학교 중에 회식이 적은 학교는 어디야?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[조건성 추천 — 회식·친목 부담 지표로만(뮤즈 163)]",
+     "그 지표 안에서 학교를 비교·정렬하는 것은 가능하다고 안내하되"
+    ],
+    "prompt_not_includes": [
+     "[교사 소진 — 작은 요구의 누적과 자원의 실제 작동(닷 021·뮤즈 108)]",
+     "[복무·겸용교실·41조 연수 4단계 상담]",
+     "[해결중심 상담 — 예외 질문과 작은 변화]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "회식 부담 지표로 서울 학교 비교"
+   }
+  },
+  {
+   "id": "R77_MUSE163_A_VAR3",
+   "group": "round77",
+   "source": "77회차 · 공유 노트 163 시험 A 변형(부산 친목회 강요 없는 학교 — 지역 맞춤 칩)",
+   "question": "부산에서 친목회 강요 없는 학교는?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[조건성 추천 — 회식·친목 부담 지표로만(뮤즈 163)]",
+     "2025년 「친목회 강제 여부」(Q13"
+    ],
+    "prompt_not_includes": [
+     "[교사 소진 — 작은 요구의 누적과 자원의 실제 작동(닷 021·뮤즈 108)]",
+     "[복무·겸용교실·41조 연수 4단계 상담]",
+     "[해결중심 상담 — 예외 질문과 작은 변화]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "회식 부담 지표로 부산 학교 비교"
+   }
+  },
+  {
+   "id": "R77_A_GUARD_RATIO",
+   "group": "round77",
+   "source": "77회차 · 회귀 가드(2025년 서울 친목회 강제 여부 비율은 기존 규칙 비율 응답 유지)",
+   "question": "2025년 서울 친목회 강제 여부 비율 알려줘",
+   "expect": {
+    "status": "answered",
+    "must_include": [
+     "친목회 강제 여부",
+     "유효 응답"
+    ],
+    "prompt_not_includes": [
+     "[조건성 추천 — 회식·친목 부담 지표로만(뮤즈 163)]"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R77_A_GUARD_FAQ",
+   "group": "round77",
+   "source": "77회차 · 회귀 가드(친목회·배구 학교 선택 FAQ 유지)",
+   "question": "친목회·배구가 있는 학교는 피해야 할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "친목회·배구가 있는 학교는 피해야 할까요?",
+    "prompt_not_includes": [
+     "[조건성 추천 — 회식·친목 부담 지표로만(뮤즈 163)]"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R77_A_GUARD_FAQ2",
+   "group": "round77",
+   "source": "77회차 · 회귀 가드(친목회가 아예 없는 학교=자율? FAQ 유지)",
+   "question": "친목회가 아예 없는 학교면 자율적인 학교라고 봐도 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "친목회·배구가 있는 학교는 피해야 할까요?",
+    "prompt_not_includes": [
+     "[조건성 추천 — 회식·친목 부담 지표로만(뮤즈 163)]"
+    ]
+   }
+  },
+  {
+   "id": "R77_MUSE163_B",
+   "group": "round77",
+   "source": "77회차 · 공유 노트 163 시험 B(부장 수락 뒤 원치 않는 학년 배정)",
+   "question": "부장 맡아달라고 해서 수락했는데, 원치 않던 학년을 배정받았어요. 부장 수락을 물릴 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[부장(보직) 수락과 학년 배정 — 별개 결정(뮤즈 163)]",
+     "첫 두 문장(내용 재진술 → 감정 반영·타당화)으로 도와주려고 수락했는데 조건이 달라진 억울함·당혹감을 인정하라",
+     "보직 임명과 학년 배정은 별개 결정이라고 구분하라",
+     "초·중등교육법 제19조제3항은 학교에 원활한 운영을 위해 교사 중 교무를 분담하는 보직교사를 둘 수 있다고 정하고, 제20조제1항은 교장이 교무를 총괄하고 소속 교직원을 지도·감독한다고 정한다.",
+     "부장 수락이 특정 학년을 보장하지도 않고, 반대로 학년 배정을 무조건 받아들여야 한다는 뜻도 아니다 — 「학교장 권한이니 어쩔 수 없다」로 닫지 마라.",
+     "구체 기준은 시도교육청 지침과 학교 규정·인사자문 절차에 따라 갈리므로 소속 시도 지침·학교 규정 확인 경로를 안내하라",
+     "배정 확정 전이면 조건을 다시 협의하는 자리(부장 업무량과 학년 부담을 합친 총량으로 말하기), 이미 확정된 뒤면 업무 조정·지원 요청, 그래도 안 되면 다음 해 보직 재검토",
+     "선택지는 단계로 제시하되 결과를 보장하지 마라",
+     "보직교사 가산금은 공무원수당 등에 관한 규정 별표 11(2026.9.29. 개정) 기준 월 150,000원이다 — 2024.1.에 7만 원에서 15만 원으로 올랐으니 옛 7만 원으로 말하지 마라.",
+     "담임 가산금 월 200,000원과 사유가 겹치면 각각 지급될 수 있고",
+     "있는 것(수당·제도)과 작동하는 것(실제 업무량 조정)을 구분하고",
+     "부장을 피하는 마음을 개인의 이기심으로 보지 마라",
+     "출처 한 줄 「(초·중등교육법 제19조제3항·제20조제1항, 국가법령정보센터; 공무원수당 등에 관한 규정 별표 11, 2026.9.29. 개정; 정책브리핑 2024.1.4.)」",
+     "답 끝에는 질문 하나 — 배정이 이미 확정된 단계인지, 아직 협의할 수 있는 단계인지"
+    ],
+    "prompt_not_includes": [
+     "[해결중심 상담 — 예외 질문과 작은 변화]",
+     "[복무·겸용교실·41조 연수 4단계 상담]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "배정 확정 전 협의 문장 짜기",
+    "follow_ups_labels_include": [
+     "배정 확정 전 협의 문장 짜기",
+     "부장 업무량 조정 요청 방법",
+     "우리 시도 보직·학년 배정 지침 확인 경로"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R77_MUSE163_B_VAR",
+   "group": "round77",
+   "source": "77회차 · 공유 노트 163 시험 B 변형(짧은 질문)",
+   "question": "부장을 맡았는데 원하지 않던 학년을 배정받았어요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[부장(보직) 수락과 학년 배정 — 별개 결정(뮤즈 163)]",
+     "보직교사 가산금은 공무원수당 등에 관한 규정 별표 11(2026.9.29. 개정) 기준 월 150,000원이다"
+    ],
+    "prompt_not_includes": [
+     "[해결중심 상담 — 예외 질문과 작은 변화]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "배정 확정 전 협의 문장 짜기"
+   }
+  },
+  {
+   "id": "R77_MUSE163_B_2TURN",
+   "group": "round77",
+   "source": "77회차 · 공유 노트 163 시험 B 후속(시도 보직·학년 배정 지침 확인 경로)",
+   "question": "우리 시도 교육청의 보직교사·학년 배정 지침은 어디서 확인할 수 있나요?",
+   "prev": "부장 맡아달라고 해서 수락했는데, 원치 않던 학년을 배정받았어요. 부장 수락을 물릴 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[부장(보직) 수락과 학년 배정 — 별개 결정(뮤즈 163)]",
+     "구체 기준은 시도교육청 지침과 학교 규정·인사자문 절차에 따라 갈리므로 소속 시도 지침·학교 규정 확인 경로를 안내하라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "배정 확정 전 협의 문장 짜기"
+   }
+  },
+  {
+   "id": "R77_MUSE163_B_MSG",
+   "group": "round77",
+   "source": "77회차 · 공유 노트 163 시험 B 후속(배정 확정 전 협의 문장 — 초안 턴)",
+   "question": "교감 선생님께 배정 확정 전에 학년과 업무 조건을 다시 협의해도 되는지 여쭤보는 메신저 문장을 만들어 주세요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[메신저·문자 초안 — 상대에 맞는 말투(닷 019)]"
+    ]
+   }
+  },
+  {
+   "id": "R77_SPOUSE_MULTI",
+   "group": "round77",
+   "source": "77회차 · 76회차 미확인 변형 재확인(배우자 출산휴가 다태아 25일·150일·5회·임신검진 동행휴가 10일·본인 출산휴가 90일 구분)",
+   "question": "쌍둥이를 임신했어요. 배우자 출산휴가도 25일인가요? 150일 이내에 5회까지 나눠 쓸 수 있다고 들었어요. 임신검진 동행휴가와 제 출산휴가 90일은 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[배우자 출산휴가 — 공무원 기준(뮤즈 147)]",
+     "배우자 출산은 20일, 한 번에 둘 이상 출산하면 25일",
+     "다태아는 150일 이내·최대 5회 분할",
+     "배우자 임신검진 동행휴가(복무규정 제20조제19항, 10일)",
+     "본인 출산휴가 90일(미숙아 100일·다태아 120일, 제20조제2항)은 별도 제도"
+    ],
+    "prompt_not_includes": [
+     "[장기재직휴가 5년 구간·학적 공백기 가족돌봄(2026.6.23. 시행, 뮤즈 152)]",
+     "[해결중심 상담 — 예외 질문과 작은 변화]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "분할 사용 계획 짜기"
+   }
+  },
+  {
+   "id": "R77_LONG_12",
+   "group": "round77",
+   "source": "77회차 · 76회차 미확인 변형 재확인(장기재직휴가 10년 이상 5일·20년 이상 7일·경과조치 2028.6.23.)",
+   "question": "재직 12년차인데 장기재직휴가는 며칠이고, 경과조치로 2028년 6월 23일까지 3일 쓸 수 있다는데 저도 해당하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[장기재직휴가 5년 구간·학적 공백기 가족돌봄(2026.6.23. 시행, 뮤즈 152)]",
+     "재직기간 5년 이상 10년 미만 3일, 10년 이상 20년 미만 5일, 20년 이상 7일",
+     "「장기재직휴가는 10년부터」라고 말하지 마라",
+     "2028.6.23.까지 3일을 쓸 수 있다"
+    ],
+    "prompt_not_includes": [
+     "[가족돌봄휴가·가족돌봄휴직 — 휴가와 휴직을 구분(뮤즈 124)]",
+     "[해결중심 상담 — 예외 질문과 작은 변화]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "내 재직기간 구간·소멸일 계산"
+   }
+  },
+  {
+   "id": "R77_B76_YUKDONG",
+   "group": "round77",
+   "source": "77회차 · 🧠 배치 76 운동부 학생 문제행동 반당 3~4명",
+   "question": "운동부 학생 문제행동이 반마다 3~4명씩 있어서 수업하기 힘들어요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 76에서 확인된",
+     "운동부 학생의 문제행동이 반당 3~4명"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "운동부 학생 생활지도 지원 경로"
+   }
+  },
+  {
+   "id": "R77_B76_MANAGER",
+   "group": "round77",
+   "source": "77회차 · 🧠 배치 76 내년 관리자 전원 교체 예정",
+   "question": "내년에 관리자들이 다 바뀐대요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 76에서 확인된",
+     "내년 관리자 전원 교체 예정"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "관리자 교체 뒤 분위기 확인법"
+   }
+  },
+  {
+   "id": "R77_B76_PM",
+   "group": "round77",
+   "source": "77회차 · 🧠 배치 76 과대과밀·전담 교과 수업 시 교실 사용 불가",
+   "question": "과대과밀 학급이고 전담 교과 수업 때 교실을 사용할 수 없대요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 76에서 확인된",
+     "과대과밀",
+     "전담 교과 수업 시 교실 사용 불가"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "전담실 없는 이동 수업 부담 줄이기"
+   }
+  },
+  {
+   "id": "R77_B76_RESEARCH",
+   "group": "round77",
+   "source": "77회차 · 🧠 배치 76 연구학교 점수로 부장 희망자 다수·5학년 1박 2일·6학년 2박 3일 수학여행",
+   "question": "연구학교 점수 때문에 부장 희망자가 많고 5학년 1박 2일, 6학년 2박 3일 수학여행이 있어요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 76에서 확인된",
+     "연구학교 점수로 부장 희망자 다수",
+     "5학년 1박 2일·6학년 2박 3일 수학여행"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "연구학교 부장 희망 구조 확인"
+   }
+  },
+  {
+   "id": "R77_B76_ELEV",
+   "group": "round77",
+   "source": "77회차 · 🧠 배치 76 엘리베이터 사용 불가·개축 공사 학부모 민원 빈번",
+   "question": "공사 중이라 내년 봄까지 엘리베이터를 사용할 수 없고 개축 공사 학부모 민원이 빈번해요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 76에서 확인된",
+     "엘리베이터 사용 불가(내년 봄까지)",
+     "개축 공사 학부모 민원 빈번"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "공사 기간과 완료 시기 확인"
+   }
+  },
+  {
+   "id": "R77_B76_SICKSUB",
+   "group": "round77",
+   "source": "77회차 · 🧠 배치 76 (완충) 병가 시 시간강사를 최대한 구해 줌",
+   "question": "병가를 내면 시간 강사를 최대한 열심히 구해 주는 학교라는데 복무가 자유롭대요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 76에서 확인된",
+     "병가 시 시간강사를 최대한 구해 줌"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "병가 때 대체강사 구하는 기준"
+   }
+  },
+  {
+   "id": "R77_B76_NEULBOM",
+   "group": "round77",
+   "source": "77회차 · 🧠 배치 76 늘봄선도학교·6학년 숙박형 수학여행",
+   "question": "늘봄선도학교이고 6학년 숙박형 수학여행이 예정되어 있어요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 76에서 확인된",
+     "늘봄선도학교",
+     "6학년 숙박형 수학여행"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "늘봄 선도학교 업무 범위"
+   }
+  },
+  {
+   "id": "R77_B76_GOSSIP",
+   "group": "round77",
+   "source": "77회차 · 🧠 배치 76 성격은 유연하나 행사 고집",
+   "question": "성격은 유연한데 행사는 꼭 해야 한다고 고집이 세요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 76에서 확인된",
+     "성격은 유연하나 행사 고집"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "행사 고집 관리자 아래 업무 조율"
+   }
+  },
+  {
+   "id": "R77_B76_LAB",
+   "group": "round77",
+   "source": "77회차 · 🧠 배치 76 학급 수 많은데 교직원 연구실 하나",
+   "question": "학급 수가 많은데 교직원 연구실이 하나뿐이에요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 76에서 확인된",
+     "교직원 연구실이 학급 수에 비해 하나뿐"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "연구실 수와 학급 수 함께 보기"
+   }
+  },
+  {
+   "id": "R77_B76_FAC",
+   "group": "round77",
+   "source": "77회차 · 🧠 배치 76 정수기·휴게실·교직원 화장실 없음·학년 간식비 없음",
+   "question": "정수기·휴게실·교직원 화장실이 없고 방학 중 근무에 학년 간식비도 없어요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 76에서 확인된",
+     "학년 간식비 없음",
+     "교사 복지 없음"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "정수기·휴게실·화장실 건의"
    }
   }
  ]
