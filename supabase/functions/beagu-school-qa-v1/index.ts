@@ -1768,9 +1768,13 @@ const ASSISTANT_REPLY_MIN_CHARS = 15;
 const ASSISTANT_REPLY_TIMEOUT_MS = 30_000;
 const ASSISTANT_GREETING_ONLY_RE = /^(?:(?:안녕하세요|안녕하십니까|안녕|반갑습니다|반가워요|네|예|넵|응|죄송합니다|죄송해요|죄송|미안합니다|미안해요|감사합니다|감사해요|고맙습니다|고마워요|알겠습니다|알겠어요|그렇군요|그렇습니다)[\s.,!?~…·'"()\-]*)+$/u;
 
+// 문장 중간에서 끊긴 응답(예: 「…도움을 주고」) — 문장부호 없이 연결어미로 끝나는 짧은 조각은 재요청한다(72회차 실측).
+const ASSISTANT_REPLY_CUTOFF_RE = /(?:고|며|서|나|면|니까|는데|지만|려고|어|아|여|게|지)[\s]*$/u;
+
 function isMeaningfulAssistantReply(text: string): boolean {
   const trimmed = String(text ?? "").trim();
   if (Array.from(trimmed).length < ASSISTANT_REPLY_MIN_CHARS) return false;
+  if (Array.from(trimmed).length < 120 && !/[.!?…~]/u.test(trimmed) && ASSISTANT_REPLY_CUTOFF_RE.test(trimmed)) return false;
   // 회피 문장뿐이고 다음 행동(다시 묻기·예시·지역/학교 특정) 안내가 없으면 저품질로 보고 재요청한다.
   if (/이해하지 못했|판단이 어려워|연결되는 조사 결과를 찾지 못했|답변할 수 없/.test(trimmed)
     && !/다시|예시|지역|학교|항목|물어봐|적어/.test(trimmed)) return false;
