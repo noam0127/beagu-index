@@ -81,13 +81,13 @@ check('widget answerMeta only for answer statuses', widget.includes("const FB_ST
 check('widget feedback row rendered after chips', widget.includes('</div>${chips}${feedbackHtml(m, i)}</div></div>'));
 check('widget css feedback styles', widgetCss.includes('.beagu-bw-feedback{') && widgetCss.includes('.beagu-bw-fb-btn{') && widgetCss.includes('.beagu-bw-fb-btn[data-fb-vote="up"].is-chosen') && widgetCss.includes('.beagu-bw-fb-btn:focus-visible'));
 check('widget css cache bumped', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261226-v202219') && widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261226-v202219'"));
-for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html', 'guide.html']) check('widget cache key v20211 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202221'));
+for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html', 'guide.html']) check('widget cache key v20211 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202222'));
 {
   let oldKey = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v20210')) oldKey += 1;
   check('no page keeps v20210 widget key', oldKey === 0);
   let newKey = 0;
-  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202221')) newKey += 1;
+  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202222')) newKey += 1;
   check('41 pages carry v20211 widget key', newKey === 41);
 }
 

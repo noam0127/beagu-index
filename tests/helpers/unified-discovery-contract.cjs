@@ -25,6 +25,11 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.22 home noscript 안내(첫 화면·둘러보기 텍스트 추출): reviewed 삽입만 되돌린다.
+ {
+  const nsStart='<noscript><div style="max-width:760px;margin:0 auto;padding:16px 18px;font-family:system-ui,sans-serif;line-height:1.6;color:#173552"><h1 style="font-size:20px">둘러보기 — 전보를 앞두고 다음 학교를 찾는 곳</h1>';
+  if(h.includes(nsStart)){const a=h.indexOf(nsStart),b=h.indexOf('</noscript>\n',a);assert.ok(b>a,'reviewed home noscript end');h=h.slice(0,a)+h.slice(b+'</noscript>\n'.length);}
+ }
  // v2.02.08 둘러보기 검색창·주제 피드 개편: 이번 배포가 올린 캐시 키와
  // 검토된 추가(새 스타일시트·스크립트 한 줄)만 되돌린다.
  if(h.includes('20261225-v20208')){
@@ -184,7 +189,7 @@ function restoreUnifiedHome(h){
  h=h.replace('\n<script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>','');
  if(h.includes('js/beagu-participation-auth-v2.js?v=20261225-v20204"'))h=h.replace('js/beagu-participation-auth-v2.js?v=20261225-v20204"','js/beagu-participation-auth-v2.js?v=20261224-v20159"');
  // v2.02.05 bolly widget + member-fix popup: reverse only this release's reviewed home additions.
- h=h.replace('\n<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202221"></script>','');
+ h=h.replace('\n<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202222"></script>','');
  if(h.includes('js/beagu-guide-popup-v1.js?v=20261225-v20205"'))h=h.replace('js/beagu-guide-popup-v1.js?v=20261225-v20205"','js/beagu-guide-popup-v1.js?v=20261218-guide-popup-v47"');
  for(const exact of ['<link rel="stylesheet" href="styles/beagu-member-fix-popup-v1.css?v=20261225-v20205">\n','<dialog id="beaguMemberFixPopup" aria-labelledby="beaguMemberFixPopupTitle">\n  <p class="beagu-fix-popup-brand">BAEGU<b>INDEX</b></p>\n  <h2 id="beaguMemberFixPopupTitle">회원증이 안 보이던 문제, 회원번호가 안 보이던 문제 해결했어요</h2>\n  <p class="beagu-fix-popup-body">설문을 마쳐도 회원증이 보이지 않던 문제와 회원증 메뉴에서 회원증이 보이지 않던 문제, 회원증은 보이는데 회원번호가 비어 있던 문제를 고쳤습니다. 이제 설문을 마치면 완료 화면에 회원번호가 먼저 보이고, 회원증 메뉴에서 바로 회원증을 확인할 수 있어요.</p>\n  <ul class="beagu-fix-popup-list">\n    <li><strong>회원번호가 기억나지 않을 때</strong> — 볼리에게 설문에 참여한 대략적인 날짜를 알려 주세요. 학교 이름도 함께 알려 주시면 확인해서 알려 드립니다.</li>\n    <li><strong>설문할 때 받은 참여코드(적립코드)를 기억하고 있을 때</strong> — 회원증 메뉴에서 회원증을 만들고 적립코드에 그 번호를 넣으면 배구공 100개, 레벨 1이 됩니다.</li>\n  </ul>\n  <div class="beagu-fix-popup-actions">\n    <a id="beaguMemberFixPopupGo" href="member-card.html">회원증 보기</a>\n    <a id="beaguMemberFixPopupAsk" href="school-qa.html">볼리에게 물어보기</a>\n  </div>\n  <div class="beagu-fix-popup-dismiss">\n    <button id="beaguMemberFixPopupDismissDay" type="button">오늘 하루 닫기</button>\n    <button id="beaguMemberFixPopupClose" type="button">닫기</button>\n  </div>\n</dialog>\n<script defer src="js/beagu-member-fix-popup-v1.js?v=20261225-v20205"></script>\n']){
   if(h.includes(exact)){assert.equal(h.split(exact).length,2,'single member-fix-popup home insertion');h=h.replace(exact,'');}

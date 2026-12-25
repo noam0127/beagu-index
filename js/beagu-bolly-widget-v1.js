@@ -12,7 +12,7 @@
  * - 최대한 기본 채팅창처럼: 볼리 첫 말풍선 → 빠른 선택 칩(회원번호 재발급 / 웹 불편 접수 / 내 접수 상태 / 예시 질문)
  *   → 사용자 말풍선 → 볼리 말풍선. 학교·배구지수 질문은 beagu-school-qa-v1(ask)로 답+후속 질문 칩.
  * - 회원번호 재발급(학교·시기)·웹 불편은 대화 안의 입력 카드로 받아 beagu-web-feedback-v1 로 익명 접수(public.web_feedback_v1).
- * - 참여코드를 아는데 회원번호를 모르는 경우: 대화 안 참여코드 입력 → beagu-level-api login/member_number 로 회원번호 확인·세션 저장.
+ * - 예전 참여코드나 적립코드를 아는데 회원번호를 모르는 경우: 대화 안 코드 입력 → beagu-level-api login/member_number 로 회원번호 확인·세션 저장.
  * - 같은 브라우저(localStorage 익명 device_id)에서만 내 접수 상태 조회(대기/발급+새 회원번호). 남의 번호 조회 경로 없음.
  * - 개인 기록 저장 없음: 위젯을 닫으면 대화를 비운다(대화를 localStorage 등에 저장하지 않는다).
  */
@@ -26,6 +26,12 @@
 
   const API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-web-feedback-v1';
   const QA_API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-school-qa-v1';
+  /* v2.02.22 질문 실패 대안 — 답을 받지 못해도 공개 자료로 이어지는 길을 함께 보여 준다. */
+  const QA_FAILURE_LINKS = [
+    { label: '지역검색', href: '/search.html' },
+    { label: '학교 비교', href: '/statistics.html' },
+    { label: '둘러보기', href: '/home.html' },
+  ];
   const LEVEL_API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
@@ -137,7 +143,7 @@
       </div>
       <div class="beagu-bw-body" id="beaguBwBody" role="log" aria-live="polite"></div>
       <div class="beagu-bw-composer">
-        <input class="beagu-bw-input" id="beaguBwAsk" type="text" maxlength="200" autocomplete="off" placeholder="예: 참여코드를 잊어버렸어요 / 화면이 안 열려요" aria-label="볼리에게 할 말">
+        <input class="beagu-bw-input" id="beaguBwAsk" type="text" maxlength="200" autocomplete="off" placeholder="예: 회원번호를 잊어버렸어요 / 화면이 안 열려요" aria-label="볼리에게 할 말">
         <button type="button" class="beagu-bw-send" id="beaguBwSend" aria-label="보내기" title="보내기">➤</button>
       </div>
     </section>
@@ -501,7 +507,7 @@
       ? `<div class="beagu-bw-links">${m.links.map((l) => `<a class="beagu-bw-link" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('')}</div>` : '';
     const card = cardHtml(m, i);
     const codeCard = m.codeAsk && !m.codeDone
-      ? `<div class="beagu-bw-code-card"><p>참여코드(적립코드 또는 예전 개인참여코드)를 입력하면 회원번호를 바로 확인해 드려요.</p><div class="beagu-bw-row"><input class="beagu-bw-input" data-code-input="${i}" type="text" maxlength="120" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="참여코드 입력" aria-label="참여코드" value="${esc(m.codeDraft || '')}"><button type="button" class="beagu-bw-btn small primary" data-code-submit="${i}" ${m.codePending ? 'disabled' : ''}>회원번호 확인</button></div><p class="beagu-bw-code-status${m.codeError ? ' is-error' : ''}" role="status" aria-live="polite">${esc(m.codeStatus || '')}</p></div>` : '';
+      ? `<div class="beagu-bw-code-card"><p>예전 참여코드나 적립코드를 입력하면 회원번호를 바로 확인해 드려요.</p><div class="beagu-bw-row"><input class="beagu-bw-input" data-code-input="${i}" type="text" maxlength="120" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="회원번호·적립코드 입력" aria-label="회원번호 또는 적립코드" value="${esc(m.codeDraft || '')}"><button type="button" class="beagu-bw-btn small primary" data-code-submit="${i}" ${m.codePending ? 'disabled' : ''}>회원번호 확인</button></div><p class="beagu-bw-code-status${m.codeError ? ' is-error' : ''}" role="status" aria-live="polite">${esc(m.codeStatus || '')}</p></div>` : '';
     const codeDone = m.codeResult ? `<div class="beagu-bw-code-result">회원번호 <b>${esc(m.codeResult)}</b> — 꼭 적어 두거나 기억해 주세요.</div>` : '';
     const mineBlock = m.mine ? `<div class="beagu-bw-mine">${mineCardsHtml()}</div>` : '';
     // v2.02.19: 토스 게임 창은 말풍선 안이 아니라 대화 영역 맨 끝의 .beagu-bw-toss-host 하나에 산다(render() 참고).
@@ -615,7 +621,7 @@
 
   const QUICK_CHIPS = [
     { label: '🪪 회원번호 재발급', act: 'lost' },
-    { label: '🔑 참여코드로 회원번호 찾기', act: 'code' },
+    { label: '🔑 회원번호 찾기', act: 'code' },
     { label: '🛠️ 웹 불편·문의 남기기', act: 'issue' },
     { label: '📋 내 접수 상태', act: 'mine' }
   ];
@@ -715,13 +721,15 @@
       if (gen !== chatGen) return;
       lastQuestion = question;
       botMsg.pending = false;
-      if (!data) botMsg.text = '답을 받지 못했어요. 잠시 후 다시 물어봐 주세요.';
-      else if (res.status === 429 || data.status === 'limit_exceeded' || data.status === 'burst_limited') botMsg.text = data.message || '질문이 너무 빠르거나 오늘 한도를 모두 사용했어요. 잠시 뒤에 다시 물어봐 주세요.';
+      if (!data) { botMsg.text = '답을 받지 못했어요. 잠시 후 다시 물어보거나 아래에서 직접 찾아보세요.'; botMsg.links = QA_FAILURE_LINKS; }
+      else if (res.status === 429 || data.status === 'limit_exceeded' || data.status === 'burst_limited') { botMsg.text = data.message || '질문이 너무 빠르거나 오늘 한도를 모두 사용했어요. 잠시 뒤에 다시 물어봐 주세요.'; botMsg.links = QA_FAILURE_LINKS; }
       else if (res.status === 403 && data.error === 'level_required') botMsg.text = data.message || '이 정보는 더 높은 레벨에서 열려요.';
       else {
-        botMsg.text = String(data.message || data.answer || data.assistant_reply || '').trim() || '지금은 답을 찾지 못했어요. 질문을 조금 바꿔 다시 물어봐 주세요.';
+        botMsg.text = String(data.message || data.answer || data.assistant_reply || '').trim() || '지금은 답을 찾지 못했어요. 질문을 조금 바꿔 다시 물어보거나 아래에서 직접 찾아보세요.';
         botMsg.chips = Array.isArray(data.follow_ups) ? data.follow_ups.filter((f) => f && typeof f.question === 'string' && f.question && (f.label || f.question)).map((f) => ({ label: String(f.label || f.question), question: String(f.question) })).slice(0, 4) : [];
         botMsg.links = Array.isArray(data.answer_links) ? data.answer_links.filter((l) => l && typeof l.href === 'string' && typeof l.label === 'string').slice(0, 3) : [];
+        // v2.02.22: 서버가 답을 만들지 못한 실패(provider_unavailable·빈 답)에는 공개 자료 대안 링크를 함께 붙인다.
+        if (!botMsg.links.length && (data.status === 'provider_unavailable' || data.status === 'error' || !String(data.message || data.answer || data.assistant_reply || '').trim())) botMsg.links = QA_FAILURE_LINKS;
         // v2.02.11 답변 실전 반응 — 답변인 응답에만 투표 버튼 문맥을 남긴다(한도·오류·잠금 안내 제외).
         if (FB_STATUSES.includes(data.status) && botMsg.text) {
           botMsg.answerMeta = {
@@ -737,7 +745,8 @@
     } catch (_) {
       if (gen !== chatGen) return;
       botMsg.pending = false;
-      botMsg.text = '연결이 잠시 끊겼어요. 잠시 후 다시 물어봐 주세요.';
+      botMsg.text = '연결이 잠시 끊겼어요. 잠시 후 다시 물어보거나 아래에서 직접 찾아보세요.';
+      botMsg.links = QA_FAILURE_LINKS;
     }
   }
 
@@ -842,7 +851,7 @@
   }
   async function lookupMemberByCode(codeRaw) {
     const code = String(codeRaw || '').trim();
-    if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) return { ok: false, message: '참여코드 형식을 확인해 주세요.' };
+    if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) return { ok: false, message: '입력한 코드 형식을 확인해 주세요.' };
     const post = async (payload, token) => {
       const headers = { 'Content-Type': 'application/json' };
       if (token) headers['X-Beagu-Session'] = token;
@@ -859,7 +868,7 @@
       const res = await fetch(LEVEL_API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers, body: JSON.stringify({ action: 'login', code }) });
       const data = (await res.json().catch(() => null)) || {};
       if (!res.ok) {
-        const msg = res.status === 401 || res.status === 403 ? '참여코드를 확인해 주세요. 적립코드나 회원번호를 다시 확인해 주세요.'
+        const msg = res.status === 401 || res.status === 403 ? '코드를 확인할 수 없어요. 회원번호나 적립코드를 다시 확인해 주세요.'
           : res.status === 429 ? '요청이 많아요. 잠시 후 다시 시도해 주세요.' : '지금은 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
         return { ok: false, message: msg };
       }
@@ -895,8 +904,8 @@
     const gen = chatGen;
     const code = String(raw == null ? '' : raw).trim();
     msg.codeDraft = code;
-    if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) { msg.codeStatus = '참여코드 형식을 확인해 주세요.'; msg.codeError = true; render(); return; }
-    msg.codePending = true; msg.codeError = false; msg.codeStatus = '참여코드를 확인하고 있어요…';
+    if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) { msg.codeStatus = '입력한 코드 형식을 확인해 주세요.'; msg.codeError = true; render(); return; }
+    msg.codePending = true; msg.codeError = false; msg.codeStatus = '회원번호를 확인하고 있어요…';
     render();
     const result = await lookupMemberByCode(code);
     if (gen !== chatGen) return;
@@ -917,8 +926,8 @@
     if (state.busy) return;
     if (act === 'lost') { pushUser('회원번호 재발급'); openLostFlow(''); render(); return; }
     if (act === 'code') {
-      pushUser('참여코드로 회원번호 찾기');
-      pushBot({ text: '참여코드(설문 후 받은 적립코드 또는 예전 개인참여코드)를 알고 계시면 아래에 입력해 주세요. 바로 회원번호를 확인해 드려요.', codeAsk: true, codeStatus: '', codeError: false, codeDraft: '' });
+      pushUser('회원번호 찾기');
+      pushBot({ text: '예전 참여코드나 적립코드를 알고 계시면 아래에 입력해 주세요. 바로 회원번호를 확인해 드려요.', codeAsk: true, codeStatus: '', codeError: false, codeDraft: '' });
       render();
       return;
     }

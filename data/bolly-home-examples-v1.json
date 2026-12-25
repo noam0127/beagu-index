@@ -381,16 +381,16 @@
     {
       "id": "member-01",
       "kind": "member",
-      "label": "설문 후 참여코드를 잊어버렸어",
-      "question": "설문 후 참여코드를 잊어버렸어",
+      "label": "설문 후 받은 회원번호를 잊어버렸어",
+      "question": "설문 후 받은 회원번호를 잊어버렸어",
       "pinned": true,
       "sort_order": 1
     },
     {
       "id": "member-02",
       "kind": "member",
-      "label": "설문 후 참여코드를 아는데 회원번호를 모르겠어",
-      "question": "설문 후 참여코드를 아는데 회원번호를 모르겠어",
+      "label": "예전 참여코드는 아는데 회원번호를 모르겠어",
+      "question": "예전 참여코드는 아는데 회원번호를 모르겠어",
       "pinned": true,
       "sort_order": 2
     }

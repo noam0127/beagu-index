@@ -212,7 +212,7 @@ function samePlan(counts) {
     const chips = chipsOf(host);
     check('boot renders 10 chips', chips.length === 10, chips.length);
     check('boot renders from fallback', host.dataset.exampleSource === 'fallback', host.dataset.exampleSource);
-    check('pinned member chips first and fixed', chips[0].kind === 'member' && chips[0].question === '설문 후 참여코드를 잊어버렸어' && chips[1].kind === 'member' && chips[1].question === '설문 후 참여코드를 아는데 회원번호를 모르겠어');
+    check('pinned member chips first and fixed', chips[0].kind === 'member' && chips[0].question === '설문 후 받은 회원번호를 잊어버렸어' && chips[1].kind === 'member' && chips[1].question === '예전 참여코드는 아는데 회원번호를 모르겠어');
     check('boot ratio school1 transfer1 tip2 guide1 region3', samePlan(rotatingCounts(chips.slice(2))), rotatingCounts(chips.slice(2)));
     check('rotating chips all non-pinned from pool', chips.slice(2).every((c) => dataItems.some((it) => !it.pinned && it.kind === c.kind && it.question === c.question)));
     check('rotating chips unique', new Set(chips.slice(2).map((c) => c.kind + '|' + c.question)).size === 8);
