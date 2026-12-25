@@ -828,3 +828,21 @@ test("67회차: 공유 노트 74 — 친목회·배구 학교 선택 FAQ가 답�
   assert.equal(r4.data.intent, "service_faq");
   assert.match(String(r4.data.answer), /교직원 화장실\(Q37/);
 });
+
+test("67회차 추가: 공유 노트 75 — 교사 정치기본권 질문은 사실·잠정·단체 입장을 구분하는 상담으로 가고 후속 칩 3개를 준다", async () => {
+  const q = "뉴스에서 교사 정치기본권이 10년 계획에서 빠진다던데 확정인가요? 그럼 정당 가입은 이제 되는 건가요, 안 되는 건가요?";
+  const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준\]/);
+  assert.match(sys, /더에듀\(2026\.12\.22\.\)와 조선에듀\(2026\.12\.18\.\)/);
+  assert.match(sys, /「이제 정당 가입이 된다」거나 「영구히 불가능하다」고 단정하지 마라/);
+  assert.match(sys, /교육대개혁국민운동본부/);
+  assert.equal(sys.includes("[해결중심 상담"), false);
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /국가교육발전계획 시안이 공개되면/);
+  assert.match(fu[1], /정당 가입 제한의 범위/);
+  assert.match(fu[2], /정치 이야기가 나올 때/);
+});

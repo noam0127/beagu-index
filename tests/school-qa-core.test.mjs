@@ -1384,3 +1384,21 @@ test("67회차: 🧠 배치 62 현장 통찰과 연구학교·업무분장규정
   assert.match(src, /CAREER_TASK_RULE_RE/);
   assert.match(src, /CAREER_LESSON_OBSERVATION_RE/);
 });
+
+test("67회차 추가: 공유 노트 75 — 친목회 FAQ에 거절 비용·공식/비공식·대안 참여·비교 원칙과 교원 정치기본권 지침이 들어 있다", () => {
+  const r = matchServiceFaq("친목회나 배구가 있는 학교는 피해야 할까요? 같이 운동하는 건 좋아하지만 빠질 때 눈치 보는 건 싫어요.");
+  assert.equal(r.item?.id, "social-club-choice");
+  const ans = r.item.answer;
+  assert.match(ans, /개인의 용기 문제만이 아니에요/);
+  assert.match(ans, /회비 부담·방과후 시간 침범·불참 시 업무와 관계에서의 불이익/);
+  assert.match(ans, /공식 친목회인지 비공식 모임인지도 나눠 봐요/);
+  assert.match(ans, /「운동 대신 점심만」 같은 대안 참여는 선생님이 원할 때만 제안하고, 거절 자체를 존중하는 문장을 먼저 둬요/);
+  assert.match(ans, /문항 정의·기준연도·응답 학교 수와 건수를 함께 보고/);
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /CAREER_POLITICAL_RIGHTS_RE/);
+  assert.match(src, /\[교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준\]/);
+  assert.match(src, /2026\.12\.28\. 공개 예정인 2028~2037년 국가교육발전계획 시안/);
+  assert.match(src, /현행 정당법은 초·중·고등학교 교사의 정당 가입을 제한하고 있으며/);
+  assert.match(src, /시안 제외와 국정과제 폐기·법 개정 무산은 다른 사안이다/);
+  assert.match(src, /찬반 어느 쪽으로도 설득하지 말고/);
+});
