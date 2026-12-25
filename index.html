@@ -1038,8 +1038,17 @@
 <style>
   /* 볼리 좌측 메뉴: 둘러보기(pocket-court) 디자인으로 통일 — 선 아이콘·그룹 제목·평면 목록 */
   .bolly-side{position:fixed;inset:0 auto 0 0;width:232px;z-index:60;background:#f7f8f9;border-right:1px solid rgba(15,23,42,.09);padding:18px 12px;display:flex;flex-direction:column;gap:18px;overflow-y:auto;font-family:system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
-  .bolly-side .brand{font-weight:850;font-size:17px;color:#111827;text-decoration:none;padding:6px 12px 2px}
-  .bolly-side .brand small{display:block;font-size:11px;font-weight:700;color:#6b7280;margin-top:2px}
+  /* v2.02.20 메뉴 상단 브랜드 통일: 데스크탑은 다른 화면과 같은 BAEGUINDEX 워드마크, 모바일 서랍은 「배구지수 / BAEGUINDEX」 두 줄 */
+  .bolly-side .brand{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;box-sizing:border-box;justify-content:center;font-weight:850;font-size:17px;color:#111827;text-decoration:none;padding:6px 12px 2px;line-height:1.2}
+  .bolly-side .brand .brand-ko{font-size:17px;font-weight:850;color:#111827;letter-spacing:-.01em}
+  .bolly-side .brand .brand-sub{display:block;font-size:11px;font-weight:700;color:#6b7280;margin-top:2px}
+  .bolly-side .brand .brand-wordmark{display:none;font:900 19px/1 Arial,Helvetica,sans-serif;letter-spacing:-.02em;color:#111827;white-space:nowrap}
+  .bolly-side .brand .brand-wordmark-accent{color:#2458d3}
+  @media (min-width:769px){
+    .bolly-side .brand{align-self:center;display:inline-flex;flex-direction:row;align-items:center;justify-content:flex-start;min-height:44px;padding:6px 12px 2px;font-size:19px}
+    .bolly-side .brand .brand-ko,.bolly-side .brand .brand-sub{display:none}
+    .bolly-side .brand .brand-wordmark{display:inline-block}
+  }
   .bolly-side section{display:grid;gap:3px;padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none}
   .bolly-side h3{font-size:14px;font-weight:700;color:#274568;margin:0 12px 3px}
   .bolly-side a.item{display:flex;align-items:center;gap:13px;min-height:46px;box-sizing:border-box;padding:9px 13px;border-radius:24px;color:#222b36;text-decoration:none;font-size:16px;font-weight:560;line-height:1.3}
@@ -1103,7 +1112,7 @@
 </head>
 <body>
 <button type="button" class="bolly-menu-toggle" id="bollyMenuToggle" aria-expanded="false" aria-controls="bollySideMenu">☰ 메뉴</button>
-<nav class="bolly-side" id="bollySideMenu" aria-label="주요 메뉴"><a class="brand" href="index.html">배구지수<small>BAEGUINDEX · 볼리</small></a><section><a class="item" href="index.html" data-menu-route="chat" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg>기본대화</a><a class="item" href="home.html" data-menu-route="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/></svg>둘러보기</a></section><section><h3>나의 페이지</h3><a class="item" href="recent-schools.html" data-menu-route="recent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5M12 7v5l4 2"/></svg>나의 기록</a><a class="item" href="challenge.html" data-menu-route="challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg>챌린지</a><a class="item" href="member-card.html" data-menu-route="member"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM8 11a2 2 0 1 0 0 4 2 2 0 0 0 0-4M5.5 17c.4-1.5 4.6-1.5 5 0M13 10h5M13 14h5"/></svg>회원증</a><a class="item" href="store.html" data-menu-route="store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0"/></svg>스토어</a></section><section class="beagu-subscription-section"><h3>구독</h3><div id="bollySubscription"><p>구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.</p><a class="bolly-sub-guide" href="levels.html">레벨 안내 보기</a></div></section><section><a class="item" href="statistics.html" data-menu-route="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7v16H3zM14 4h7v16h-7z"/></svg>비교</a><a class="item" href="survey.html" data-menu-route="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17V9m6 8V3m6 14v-6"/></svg>참여통계</a><a class="item" href="honor-hall.html" data-menu-route="honor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4"/></svg>명예의 전당</a><a class="item" href="school-mbti.html" data-menu-route="mbti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>학교 MBTI</a><a class="item" href="games.html" data-menu-route="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12a4 4 0 0 1 4 4v6a3 3 0 0 1-5 2l-3-2h-4l-3 2a3 3 0 0 1-5-2v-6a4 4 0 0 1 4-4zM8 9v6m-3-3h6m5-1h.01m3 3h.01"/></svg>플레이</a><a class="item" href="culture-reports.html" data-menu-route="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg>리포트</a><a class="item" href="guide.html" data-menu-route="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v6M12 7h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/></svg>안내</a></section></nav>
+<nav class="bolly-side" id="bollySideMenu" aria-label="주요 메뉴"><a class="brand" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="brand-wordmark" aria-hidden="true">BAEGU<span class="brand-wordmark-accent">INDEX</span></span><strong class="brand-ko">배구지수</strong><small class="brand-sub">BAEGUINDEX</small></a><section><a class="item" href="index.html" data-menu-route="chat" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg>기본대화</a><a class="item" href="home.html" data-menu-route="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/></svg>둘러보기</a></section><section><h3>나의 페이지</h3><a class="item" href="recent-schools.html" data-menu-route="recent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5M12 7v5l4 2"/></svg>나의 기록</a><a class="item" href="challenge.html" data-menu-route="challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg>챌린지</a><a class="item" href="member-card.html" data-menu-route="member"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM8 11a2 2 0 1 0 0 4 2 2 0 0 0 0-4M5.5 17c.4-1.5 4.6-1.5 5 0M13 10h5M13 14h5"/></svg>회원증</a><a class="item" href="store.html" data-menu-route="store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0"/></svg>스토어</a></section><section class="beagu-subscription-section"><h3>구독</h3><div id="bollySubscription"><p>구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.</p><a class="bolly-sub-guide" href="levels.html">레벨 안내 보기</a></div></section><section><a class="item" href="statistics.html" data-menu-route="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7v16H3zM14 4h7v16h-7z"/></svg>비교</a><a class="item" href="survey.html" data-menu-route="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17V9m6 8V3m6 14v-6"/></svg>참여통계</a><a class="item" href="honor-hall.html" data-menu-route="honor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4"/></svg>명예의 전당</a><a class="item" href="school-mbti.html" data-menu-route="mbti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>학교 MBTI</a><a class="item" href="games.html" data-menu-route="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12a4 4 0 0 1 4 4v6a3 3 0 0 1-5 2l-3-2h-4l-3 2a3 3 0 0 1-5-2v-6a4 4 0 0 1 4-4zM8 9v6m-3-3h6m5-1h.01m3 3h.01"/></svg>플레이</a><a class="item" href="culture-reports.html" data-menu-route="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg>리포트</a><a class="item" href="guide.html" data-menu-route="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v6M12 7h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/></svg>안내</a></section></nav>
 <script>(function(){var t=document.getElementById("bollyMenuToggle"),m=document.getElementById("bollySideMenu");if(!t||!m)return;function set(o){m.classList.toggle("open",o);t.classList.toggle("is-hidden",o);t.setAttribute("aria-expanded",String(o));t.setAttribute("aria-hidden",String(o));}t.addEventListener("click",function(){set(!m.classList.contains("open"));});document.addEventListener("click",function(e){if(m.classList.contains("open")&&!m.contains(e.target)&&e.target!==t)set(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false);});
 /* 구독: 둘러보기 메뉴와 같은 지연 로딩 — 로그인한 기기에서만 명시 요청 시 불러온다. */
 var sub=document.getElementById("bollySubscription"),signedIn=false;
@@ -1309,7 +1318,7 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
         </form>
 
         <button type="button" class="notice-bar" id="notice-bar" aria-controls="question-privacy-note"
-          aria-expanded="false" title="질문 수집 안내 보기">대화 내역 저장 꺼짐 · 질문은 서비스 개선에 사용될 수 있어요.</button>
+          aria-expanded="false" aria-haspopup="dialog" title="질문 수집 안내 보기">대화 내역 저장 꺼짐 · 질문은 서비스 개선에 사용될 수 있어요.</button>
       </div>
     </div>
   </section>
@@ -1319,20 +1328,18 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
 <!-- 질문 수집 안내 시트(상단바 「안내」 버튼으로 열고 닫는다) -->
 <div id="sheet-backdrop" class="sheet-backdrop" aria-hidden="true"></div>
 <details class="privacy-note" id="question-privacy-note">
-  <summary>질문 수집 안내</summary>
-  <div class="privacy-sheet" role="dialog" aria-label="질문 수집 안내">
+  <summary tabindex="-1" aria-hidden="true">질문 수집 안내</summary>
+  <div class="privacy-sheet" id="question-privacy-sheet" role="dialog" aria-modal="true" aria-labelledby="question-privacy-title">
     <div class="privacy-sheet-head">
-      <strong>질문 수집 안내</strong>
+      <strong id="question-privacy-title" tabindex="-1">질문 수집 안내</strong>
       <button type="button" class="privacy-close" id="privacy-close" aria-label="질문 수집 안내 닫기">✕</button>
     </div>
     <ul>
-      <li><strong>적립코드</strong>로 질문하면 질문과 답변을 저장하지 않으며 대화 내역도 열 수 없습니다.</li>
-      <li><strong>회원번호</strong>로 인증하면 그때부터 본인의 대화만 저장하고 다시 열 수 있습니다. 이전에 적립코드로 나눈 대화는 옮겨지지 않습니다.</li>
-      <li><strong>대화 삭제</strong>는 대화 내역에서 할 수 있습니다. 공용 기기에서는 사용 후 인증을 해제해 주세요.</li>
-      <li><strong>서비스 개선용 질문 수집</strong>은 적립코드를 제외한 경우에 적용됩니다. 이메일·전화번호·주민등록번호로 보이는 부분을 가린 질문과 결과 상태, 지역, 연도, 문항, 답변 방식을 기록합니다.</li>
+      <li><strong>대화 저장</strong> — 회원번호로 인증하면 내 질문과 답변을 저장해 대화 내역에서 다시 볼 수 있어요. 적립코드로 질문하면 저장하지 않고, 그 전에 적립코드로 나눈 대화는 옮겨지지 않아요.</li>
+      <li><strong>서비스 개선</strong> — 질문 내용과 답변 과정(결과 상태·지역·연도·문항·답변 방식)을 기록해요. 이메일·전화번호·주민등록번호처럼 보이는 부분은 가려서 저장하고, 적립코드로 한 질문은 기록하지 않아요.</li>
+      <li><strong>안전 수칙</strong> — 실명이나 연락처처럼 개인을 알아볼 수 있는 내용은 입력하지 마세요. 대화 삭제는 대화 내역에서 할 수 있고, 공용 기기에서는 사용 후 인증을 해제해 주세요.</li>
     </ul>
-    <p>실명이나 연락처처럼 개인을 알아볼 수 있는 내용은 입력하지 마세요.</p>
-    <p class="privacy-full-notice">공개 통계를 바탕으로 답변합니다. 설문 원자료와 계정·학생 정보는 AI로 보내지 않습니다.</p>
+    <p class="privacy-full-notice">공개 통계를 바탕으로 답변하며, 설문 원자료와 계정·학생 정보는 AI로 보내지 않아요.</p>
   </div>
 </details>
 
@@ -1670,21 +1677,68 @@ document.addEventListener("keydown", (event) => {
  * 열고 닫는다. 모바일 화면을 차지하지 않도록 닫혀 있을 때는 숨긴다.
  * 헤더 「안내」 버튼이 없어도 동작하도록 모든 참조를 null-safe로 둔다.
  * ------------------------------------------------------------------ */
+/* v2.02.20 — 질문 수집 안내 시트 접근성(공유 노트 184): 열면 제목으로 포커스 이동·배경 inert·
+ * Tab/Shift+Tab은 시트 안에서만 순환, 닫기(Esc·✕·배경 클릭) 뒤에는 연 버튼으로 포커스 복원. */
+const privacyTitle = document.getElementById("question-privacy-title");
+const privacySheet = document.getElementById("question-privacy-sheet");
+let privacyReturnFocus = null;
+function setPrivacyBackgroundInert(on) {
+  [document.querySelector("main.app"), document.querySelector(".bolly-side"), document.querySelector(".bolly-menu-toggle")]
+    .filter(Boolean)
+    .forEach((el) => { if (on) el.setAttribute("inert", ""); else el.removeAttribute("inert"); });
+}
+function privacyFocusables() {
+  if (!privacySheet) return [];
+  return Array.from(privacySheet.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+    .filter((el) => el.getClientRects().length > 0);
+}
 function syncPrivacyState() {
   const open = !!privacyNote && privacyNote.hasAttribute("open");
   privacyToggle?.setAttribute("aria-expanded", open ? "true" : "false");
   document.body.classList.toggle("sheet-open", open);
+  setPrivacyBackgroundInert(open);
 }
-function openPrivacy() { if (!privacyNote) return; privacyNote.setAttribute("open", ""); syncPrivacyState(); }
-function closePrivacy() { if (!privacyNote) return; privacyNote.removeAttribute("open"); syncPrivacyState(); }
+function focusPrivacyInitial() {
+  const target = privacyTitle || privacyClose || privacySheet;
+  try { target?.focus({ preventScroll: true }); } catch (_) {}
+}
+function openPrivacy() {
+  if (!privacyNote || privacyNote.hasAttribute("open")) return;
+  const active = document.activeElement;
+  privacyReturnFocus = active && active !== document.body ? active : privacyToggle;
+  privacyNote.setAttribute("open", "");
+  syncPrivacyState();
+  focusPrivacyInitial();
+}
+function closePrivacy(options) {
+  if (!privacyNote || !privacyNote.hasAttribute("open")) return;
+  privacyNote.removeAttribute("open");
+  syncPrivacyState();
+  const restore = !options || options.restoreFocus !== false;
+  const back = privacyReturnFocus && privacyReturnFocus.isConnected ? privacyReturnFocus : privacyToggle;
+  privacyReturnFocus = null;
+  if (restore && back) { try { back.focus({ preventScroll: true }); } catch (_) {} }
+}
 privacyToggle?.addEventListener("click", () => {
   if (privacyNote?.hasAttribute("open")) closePrivacy(); else openPrivacy();
 });
-privacyClose?.addEventListener("click", closePrivacy);
-sheetBackdrop?.addEventListener("click", closePrivacy);
-privacyNote?.addEventListener("toggle", syncPrivacyState);
+privacyClose?.addEventListener("click", () => closePrivacy());
+sheetBackdrop?.addEventListener("click", () => closePrivacy());
+privacyNote?.addEventListener("toggle", () => {
+  syncPrivacyState();
+  if (privacyNote.hasAttribute("open")) focusPrivacyInitial();
+});
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && privacyNote?.hasAttribute("open")) closePrivacy();
+  if (!privacyNote?.hasAttribute("open")) return;
+  if (event.key === "Escape") { event.preventDefault(); closePrivacy(); return; }
+  if (event.key !== "Tab") return;
+  const items = privacyFocusables();
+  if (!items.length) { event.preventDefault(); return; }
+  const first = items[0], last = items[items.length - 1];
+  const cur = document.activeElement;
+  if (!privacySheet || !privacySheet.contains(cur)) { event.preventDefault(); (event.shiftKey ? last : first).focus(); return; }
+  if (event.shiftKey && (cur === first || cur === privacyTitle)) { event.preventDefault(); last.focus(); return; }
+  if (!event.shiftKey && cur === last) { event.preventDefault(); first.focus(); return; }
 });
 
 /* ------------------------------------------------------------------ *
@@ -2750,6 +2804,27 @@ async function feedbackApi(payload) {
   const data = await res.json().catch(() => null);
   return { ok: res.ok, status: res.status, data: data || {} };
 }
+/* v2.02.20 — 접수 한도 안내(RATE_LIMITED): 서버 폭주가 아니라 같은 기기의 짧은 시간 접수 제한이다.
+ * 서버가 retry_after_seconds·limit_window·limit_count를 주면 남은 시간을 초·분·시간으로 풀어 쓴다. */
+function rateLimitWaitLabel(seconds) {
+  const sec = Math.max(1, Math.round(Number(seconds) || 0));
+  if (sec < 60) return "약 " + sec + "초";
+  if (sec < 3600) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return "약 " + m + "분" + (s ? " " + s + "초" : "");
+  }
+  const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+  return "약 " + h + "시간" + (m ? " " + m + "분" : "");
+}
+function rateLimitNotice(res) {
+  const data = (res && res.data) || {};
+  const sec = Number(data.retry_after_seconds);
+  const limit = Number(data.limit_count) > 0
+    ? "같은 기기에서 " + (data.limit_window === "1d" ? "하루 " : "10분에 ") + data.limit_count + "건까지 접수할 수 있어요. "
+    : "";
+  return "짧은 시간에 접수를 여러 번 보내 잠시 쉬어요. " + limit +
+    (sec > 0 ? rateLimitWaitLabel(sec) + " 뒤에 다시 시도해 주세요." : "몇 분 뒤에 다시 시도해 주세요.");
+}
 /* ------------------------------------------------------------------ *
  * v2.02.15 회원번호 재발급 — 서버 자동 대조 즉시 발급 · 기다리며 배구 토스 게임
  * - 접수 응답이 status:'issued' & result_code 이면(서버가 설문 참여를 바로 대조) 게임을 접고 새 회원번호를 보여 준다.
@@ -3056,7 +3131,7 @@ function appendMemberLostCard(el) {
       } else {
         const err = String((res.data && res.data.error) || "");
         status.classList.add("is-error");
-        status.textContent = err === "RATE_LIMITED" ? "잠시 접수 요청이 많아요. 몇 분 뒤에 다시 시도해 주세요."
+        status.textContent = err === "RATE_LIMITED" ? rateLimitNotice(res)
           : res.status === 503 ? "지금은 접수할 수 없어요. 잠시 후 다시 시도해 주세요."
           : "접수하지 못했어요. 입력한 내용을 확인하고 다시 시도해 주세요.";
       }
@@ -3247,7 +3322,7 @@ function appendWebIssueCard(el, prefill) {
       }
       const err = String((res.data && res.data.error) || "");
       status.classList.add("is-error");
-      status.textContent = err === "RATE_LIMITED" ? "잠시 접수 요청이 많아요. 몇 분 뒤에 다시 시도해 주세요."
+      status.textContent = err === "RATE_LIMITED" ? rateLimitNotice(res)
         : res.status === 503 ? "지금은 접수할 수 없어요. 잠시 후 다시 시도해 주세요."
         : "접수하지 못했어요. 입력한 내용을 확인하고 다시 시도해 주세요.";
     } catch (_) {
@@ -3789,7 +3864,7 @@ async function deleteThread(threadId) {
 
 function openHistory() {
   if (!HISTORY_UI_ENABLED) return;
-  if (privacyNote?.hasAttribute("open")) closePrivacy();
+  if (privacyNote?.hasAttribute("open")) closePrivacy({ restoreFocus: false });
   historyPanel.classList.remove("hidden");
   document.body.classList.add("history-open");
   historyToggle.setAttribute("aria-expanded", "true");

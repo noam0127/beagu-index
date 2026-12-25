@@ -66,6 +66,10 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.20 menu-brand revision bumped the communication-court loader to 20261226-v202220.
+ if(path.endsWith('.html')&&html.includes('js/beagu-communication-court-v11406.js?v=20261226-v202220"')){
+  html=html.split('js/beagu-communication-court-v11406.js?v=20261226-v202220"').join('js/beagu-communication-court-v11406.js?v=20261225-v20204"');
+ }
  // v2.02.04 member-card/menu revision bumped these reviewed loaders to 20261225-v20204.
  // Reverse only the cache key first so the earlier reviewed revisions still apply.
  if(path.endsWith('.html')&&html.includes('?v=20261225-v20204')){

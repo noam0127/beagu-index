@@ -8277,6 +8277,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 367,
+      "version": "v2.02.20",
+      "name": "한 이름의 코트",
+      "scope": "한 이름의 코트 · 기본대화·둘러보기 메뉴 상단 브랜드를 다른 화면과 같은 BAEGUINDEX 워드마크로 통일했습니다(모바일 서랍은 「배구지수 / BAEGUINDEX」). 설문 「설문 시작」 버튼은 좌우 여백을 같게 해 글자를 정확히 가운데에 놓았습니다. 「질문 수집 안내」 시트는 대화 저장·서비스 개선·안전 수칙 세 줄로 간결하게 다듬고, 열면 제목으로 포커스가 가고 배경은 잠기며 Tab은 시트 안에서만 돌고 닫으면 연 버튼으로 돌아옵니다. 「잠시 접수 요청이 많아요」는 서버 폭주가 아니라 같은 기기의 접수 한도였기에 남은 시간과 함께 안내하고, 한도를 10분 12건·하루 60건으로 넓혔습니다.",
+      "scope_type": "menu-brand-survey-privacy-ratelimit",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-20-menu-survey-privacy-ratelimit-20261226",
+      "baseline_sha": "d889994fc2e7d0be653ca8cff914aeaa92bf7719",
+      "dependencies": [
+        "v2.02.19"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

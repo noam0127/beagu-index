@@ -8,7 +8,7 @@ const LABELS=['기본대화','둘러보기','나의 기록','챌린지','회원�
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
  const asset='js/beagu-communication-court-v11406.js';
- const rev=['20261225-v20204','20261224-v20159','20261223-menu-unify-r1'].find(v=>html.includes(asset+'?v='+v+'"'));
+ const rev=['20261226-v202220','20261225-v20204','20261224-v20159','20261223-menu-unify-r1'].find(v=>html.includes(asset+'?v='+v+'"'));
  const current=asset+'?v='+(rev||'20261223-menu-unify-r1')+'"';
  if(!rev)return html;
  assert.equal(html.split(asset+'?').length,2,'one reviewed communication loader');
