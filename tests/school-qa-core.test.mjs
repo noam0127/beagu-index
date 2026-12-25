@@ -1532,3 +1532,15 @@ test("69회차 추가: 공유 노트 87·88 — 2급 정교사 FAQ 보완 3항·
   // 공개 전 안내도 받침에 따라 은/는 선택
   assert.match(src, /const labelParticle = \(\(\) => \{/);
 });
+
+
+test("v2.02.10: 회원번호 분실 FAQ — 기본대화 창 안 입력란 안내(위젯 안내 제거)", () => {
+  const lost = SERVICE_FAQ.find((x) => x.id === "member-number-lost");
+  assert.ok(lost);
+  assert.match(lost.answer, /지금 이 대화창 아래에 열리는 입력란에 설문에 참여한 학교 이름과 대략적인 설문 참여 날짜를 적어 주세요/);
+  assert.match(lost.answer, /참여코드를 알고 계시면 대화창에서 참여코드로 회원번호를 바로 확인할 수도 있어요/);
+  assert.equal(lost.answer.includes("오른쪽 아래의 볼리 위젯"), false);
+  const r = matchServiceFaq("설문 후 참여코드를 잊어버렸어");
+  assert.equal(r.ok, true);
+  assert.equal(r.item.id, "member-number-lost");
+});
