@@ -5571,6 +5571,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     logFields: { questionKey?: string | null; year?: number | null; sido?: string | null; valueLabel?: string | null } = {},
     answerFacts: Record<string, unknown> = {},
     answerLinks: AnswerTextLink[] = [],
+    opts: { templateOnly?: boolean } = {},
   ): Promise<Response> => {
     logEvent(`answered_${intent}`);
     await recordQuestion(input.caller, {
@@ -5583,9 +5584,10 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       aiLevel,
     });
     const templateMessage = typeof payload.message === "string" ? payload.message : "";
-    const answerText: AnswerTextDone = templateMessage
+    // 비교 표처럼 구조(마크다운 표)를 그대로 보여 줘야 하는 답은 AI 문장 다듬기(평문 2~4문장)를 건너뛴다.
+    const answerText: AnswerTextDone = templateMessage && !opts.templateOnly
       ? await finalizeAnswerText({ question, intent, templateMessage, facts: answerFacts, links: answerLinks })
-      : { message: templateMessage, answer_text_source: "template", answer_links: [] };
+      : { message: templateMessage, answer_text_source: "template", answer_links: mergeAnswerLinks(answerLinks) };
     const suggestionChips = Array.isArray(payload.follow_ups) ? null : suggestionFollowUps(planSido, question);
     return jsonResponse(200, {
       status: "answered",
@@ -5885,7 +5887,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
         evidence: { source: "beagu_school_report_official_facts(APPROVED)" },
         message: msg,
       }, { year: null }, { schools: schools.map((sc) => sc.school_name) },
-        schoolAnswerLinks(schools, { intent: "compare", question, year: null }));
+        schoolAnswerLinks(schools, { intent: "compare", question, year: null }), { templateOnly: true });
     }
 
     if (metric === "percentile") {
@@ -5929,7 +5931,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
         year: 2025,
         values: values.map((v) => ({ school_name: v.school_name, value: v.value })),
         evidence_note: missingNote ? MISSING_DATA_WARM_NOTE : null,
-      }, schoolAnswerLinks(schools, { intent: "compare", question, year: 2025, includeSurvey: Boolean(missingNote) }));
+      }, schoolAnswerLinks(schools, { intent: "compare", question, year: 2025, includeSurvey: Boolean(missingNote) }), { templateOnly: true });
     }
 
     const item = catalogItemByKey(plan.questionKey);
@@ -5979,7 +5981,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       item_label: entry.label,
       values: values.map((v) => ({ school_name: v.school_name, value_label: v.value_label })),
       evidence_note: REPRESENTATIVE_VALUE_NOTE,
-    }, schoolAnswerLinks(schools, { intent: "compare", question, year, includeSurvey: Boolean(missingNote) }));
+    }, schoolAnswerLinks(schools, { intent: "compare", question, year, includeSurvey: Boolean(missingNote) }), { templateOnly: true });
   }
 
   // ---- ② 두 시도 비교 (같은 문항의 분포·비율) ----
