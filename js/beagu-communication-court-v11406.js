@@ -193,7 +193,8 @@ function placeServices(){
   // v2.01.53: Bolly-style grouped sidebar — brand, main, 나의 페이지, 구독, services.
   const group=(...nodes)=>{const section=elem('section','beagu-menu-group');section.append(...nodes);return section;};
   const brandNode=brandEl||menuBrand||(menuBrand=elem('a','beagu-menu-brand'));
-  if(!brandEl){brandNode.href='index.html';brandNode.setAttribute('aria-label','배구지수 홈');brandNode.replaceChildren(elem('strong','beagu-menu-brand-name','배구지수'),elem('small','beagu-menu-brand-sub','BAEGUINDEX'));}
+  // v2.02.20 메뉴 상단 브랜드 통일: 머리글에 브랜드가 없는 화면(둘러보기)도 다른 화면과 같은 BAEGUINDEX 워드마크로 그린다.
+  if(!brandEl){brandNode.href='index.html';brandNode.setAttribute('aria-label','배구지수 BAEGUINDEX 홈으로 이동');var bWord=elem('span','beagu-menu-wordmark','BAEGU');bWord.append(elem('span','beagu-menu-wordmark-accent','INDEX'));brandNode.replaceChildren(bWord);}
   nav.replaceChildren(brandNode,group(...services.slice(0,2)),group(heading,...services.slice(2,6)),subscriptionSection(),group(...services.slice(6)));
   html.dataset.serviceSidebar='1';
   if(active===toggle||active.id==='beagu-pocket-toggle'||active.closest?.('#beaguPocketDrawer'))desktopToggle.focus({preventScroll:true});

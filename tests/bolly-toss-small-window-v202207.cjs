@@ -73,7 +73,7 @@ check('widget pending ask opens unified toss game', widget.includes("widgetTossO
 check('widget render re-attaches the single toss host', widget.includes('if (widgetTossHost) body.appendChild(widgetTossHost);') && widget.includes('beagu-bw-toss-host'));
 check('widget stops game on close', widget.includes('widgetTossRemove();'));
 check('widget css makes room for toss host', widgetCss.includes('.beagu-bw-toss-host{') && widgetCss.includes('.beagu-bw-toss-host .beagu-bw-toss-slot{'));
-check('widget script version bumped across pages', read('home.html').includes('beagu-bolly-widget-v1.js?v=20261226-v202219') && read('member-card.html').includes('beagu-bolly-widget-v1.js?v=20261226-v202219'));
+check('widget script version bumped across pages', read('home.html').includes('beagu-bolly-widget-v1.js?v=20261226-v202220') && read('member-card.html').includes('beagu-bolly-widget-v1.js?v=20261226-v202220'));
 
 // school-qa 인라인 스크립트는 innerHTML 금지 계약 유지 (기존 테스트와 같은 기준)
 for (const file of pages) {

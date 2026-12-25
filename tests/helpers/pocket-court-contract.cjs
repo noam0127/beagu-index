@@ -8,15 +8,17 @@ const LABELS=['기본대화','둘러보기','나의 기록','챌린지','회원�
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
  const asset='js/beagu-communication-court-v11406.js';
- const rev=['20261225-v20204','20261224-v20159','20261223-menu-unify-r1'].find(v=>html.includes(asset+'?v='+v+'"'));
+ const rev=['20261226-v202220','20261225-v20204','20261224-v20159','20261223-menu-unify-r1'].find(v=>html.includes(asset+'?v='+v+'"'));
  const current=asset+'?v='+(rev||'20261223-menu-unify-r1')+'"';
  if(!rev)return html;
  assert.equal(html.split(asset+'?').length,2,'one reviewed communication loader');
  assert.equal(html.split(current).length,2,'one exact desktop menu cache revision');
  const style='styles/beagu-harmonious-court-v11500.css';
  assert.equal(html.split(style+'?').length,2,'one shared navigation stylesheet');
- assert.equal(html.split(style+'?v=20261223-menu-unify-r1"').length,2,'one exact desktop menu style revision');
- html=html.replace(style+'?v=20261223-menu-unify-r1"',style+'?v=13115-light"');
+ const styleRev=['20261226-v202220','20261223-menu-unify-r1'].find(v=>html.includes(style+'?v='+v+'"'));
+ assert.ok(styleRev,'one exact desktop menu style revision');
+ assert.equal(html.split(style+'?v='+styleRev+'"').length,2,'one exact desktop menu style revision');
+ html=html.replace(style+'?v='+styleRev+'"',style+'?v=13115-light"');
  const prior=html.includes('id="beaguUnifiedDiscovery"')?'20261210-compact-feed1':'13115-light';
  return html.replace(current,asset+'?v='+prior+'"');
 }

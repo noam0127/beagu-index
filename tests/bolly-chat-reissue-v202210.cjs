@@ -61,7 +61,7 @@ for (const file of pages) {
   check('widget classify order: codeLookup -> member_lost -> 참여코드 school', iCode > 0 && iLost > iCode && iSchool > iLost);
   check('widget memberLostText covers 참여코드 잊', widget.includes('function memberLostText(text)') && widget.includes('if (/적립\\s*코드|공통\\s*참여\\s*코드|응답자|선생님\\s*이름/.test(t)) return false;'));
   check('widget keeps shared device key', widget.includes("const DEVICE_KEY = 'beagu-widget-device-v1';"));
-  for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html']) check('widget cache key v202219 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202219'));
+  for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html']) check('widget cache key v202219 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202220'));
   let old = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v20211')) old += 1;
   check('no page keeps old widget cache key', old === 0);
@@ -280,7 +280,7 @@ check('status: not lost/other', S('설문 후 참여코드를 잊어버렸어') 
   const b3 = c3.querySelector('.member-lost-submit');
   feedbackReply = { status: 429, body: { ok: false, error: 'RATE_LIMITED' } };
   for (const fn of b3.listeners.click || []) await fn();
-  check('rate limited message', c3.querySelector('.member-lost-status').textContent.includes('잠시 접수 요청이 많아요') && c3.querying !== true && bubble3.querySelector('.member-lost-card') !== null);
+  check('rate limited message', c3.querySelector('.member-lost-status').textContent.includes('짧은 시간에 접수를 여러 번 보내') && c3.querySelector('.member-lost-status').textContent.includes('다시 시도해 주세요') && c3.querying !== true && bubble3.querySelector('.member-lost-card') !== null);
   check('all reissue submissions share one toss game instance', tossMounts.length === 1 && tossMounts[0].exited === false && tossMounts[0].stopped === false);
 
   // 3-3) 내 접수 상태 말풍선

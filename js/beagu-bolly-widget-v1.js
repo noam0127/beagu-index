@@ -289,6 +289,24 @@
     return { ok: res.ok, status: res.status, data: data || {} };
   }
 
+  // v2.02.20 — 접수 한도(RATE_LIMITED)는 서버 폭주가 아니라 같은 기기의 짧은 시간 접수 제한이다.
+  function rateLimitWaitLabel(seconds) {
+    const sec = Math.max(1, Math.round(Number(seconds) || 0));
+    if (sec < 60) return '약 ' + sec + '초';
+    if (sec < 3600) { const m = Math.floor(sec / 60), s = sec % 60; return '약 ' + m + '분' + (s ? ' ' + s + '초' : ''); }
+    const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+    return '약 ' + h + '시간' + (m ? ' ' + m + '분' : '');
+  }
+  function rateLimitNotice(res) {
+    const data = (res && res.data) || {};
+    const sec = Number(data.retry_after_seconds);
+    const limit = Number(data.limit_count) > 0
+      ? '같은 기기에서 ' + (data.limit_window === '1d' ? '하루 ' : '10분에 ') + data.limit_count + '건까지 접수할 수 있어요. '
+      : '';
+    return '짧은 시간에 접수를 여러 번 보내 잠시 쉬어요. ' + limit +
+      (sec > 0 ? rateLimitWaitLabel(sec) + ' 뒤에 다시 시도해 주세요.' : '몇 분 뒤에 다시 시도해 주세요.');
+  }
+
   async function loadStatus() {
     try {
       const res = await api({ action: 'status', device_id: deviceId() });
@@ -730,7 +748,7 @@
         } else {
           widgetTossLabel('접수하지 못했어요 — 계속 토스하거나 「종료하기」로 닫아요', false);
           const err = String(res.data && res.data.error || '');
-          c.status = err === 'RATE_LIMITED' ? '잠시 접수 요청이 많아요. 몇 분 뒤에 다시 시도해 주세요.' : (res.status === 503 || !res.status ? '지금은 접수할 수 없어요. 잠시 후 다시 시도해 주세요.' : '접수하지 못했어요. 입력한 내용을 확인하고 다시 시도해 주세요.');
+          c.status = err === 'RATE_LIMITED' ? rateLimitNotice(res) : (res.status === 503 || !res.status ? '지금은 접수할 수 없어요. 잠시 후 다시 시도해 주세요.' : '접수하지 못했어요. 입력한 내용을 확인하고 다시 시도해 주세요.');
           c.error = true; render();
         }
       } catch (_) {
@@ -755,7 +773,7 @@
           render();
         } else {
           const err = String(res.data && res.data.error || '');
-          c.status = err === 'RATE_LIMITED' ? '잠시 접수 요청이 많아요. 몇 분 뒤에 다시 시도해 주세요.' : (res.status === 503 || !res.status ? '지금은 접수할 수 없어요. 잠시 후 다시 시도해 주세요.' : '접수하지 못했어요. 입력한 내용을 확인하고 다시 시도해 주세요.');
+          c.status = err === 'RATE_LIMITED' ? rateLimitNotice(res) : (res.status === 503 || !res.status ? '지금은 접수할 수 없어요. 잠시 후 다시 시도해 주세요.' : '접수하지 못했어요. 입력한 내용을 확인하고 다시 시도해 주세요.');
           c.error = true; render();
         }
       } catch (_) {
