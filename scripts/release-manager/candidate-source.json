@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.02.06",
-  "name": "진짜만 세는 코트",
-  "summary": "진짜만 세는 코트 · 방문·접속·학교 조회 통계에서 운영자 기기(beagu-owner-device-v1=1)뿐 아니라 자동화 브라우저(navigator.webdriver === true, Playwright·AI 시험)도 빠지도록 visit-stats·search-telemetry·게임 접속·학교 조회 기록을 막았습니다. 운영자 기기나 자동화 브라우저가 볼리에게 물으면 school-qa·위젯의 질문 요청에 is_test·source_kind(owner/ai_test)를 함께 보내고, beagu-school-qa-v1 v182가 public.qa_questions(is_test, source_kind)에 실제 이용자(user)와 분리해 기록합니다. 서버: beagu-school-qa-v1 v182, qa_questions is_test·source_kind 컬럼.",
-  "branch": "dev/v2-02-06-stats-20261225",
+  "version": "v2.02.07",
+  "name": "기다리며 토스하는 코트",
+  "summary": "기다리며 토스하는 코트 · 볼리가 답을 찾는 동안 기다리는 말풍선(작은 창) 안에서 바로 즐기는 볼리 토스 미니게임을 새로 만들었습니다. 전체 화면과 좌측 메뉴를 덮지 않아 데스크탑 메뉴는 그대로 보입니다. 배구공은 지름 80~88px(기존 34px의 2.3~2.6배, 면적 약 5.5~6.6배)의 선명한 SVG로 키우고, 손은 얼굴이 있는 귀여운 양손 장갑 캐릭터로 바꿔 토스할 때 살짝 굽혔다 펴집니다. 데스크탑은 클릭(마우스·키보드)으로만, 모바일은 터치로만 토스하고 hover·mousemove로는 공이 튀지 않습니다. 기본대화(school-qa·index)와 상시 볼리 위젯의 답변 대기 창 모두에서 동작하며, 답이 도착하면 진행 중인 적립을 최대 1.4초 기다린 뒤 게임을 접습니다. 하루 5개 적립 한도는 서버 정책 그대로입니다.",
+  "branch": "dev/v2-02-07-bolly-toss-20261225",
   "baseline": {
-    "version": "v2.02.05",
-    "sha": "282f96fb0c17bd990d4482cdded631b9d1641c9d"
+    "version": "v2.02.06",
+    "sha": "0c2d489cdcc83eda569b2306f4a711f6a4f67f3d"
   },
-  "scope_type": "stats-protection-test-question-split",
+  "scope_type": "bolly-toss-small-window-game",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

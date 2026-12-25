@@ -125,3 +125,9 @@
 /* 학교 상세 하단 고정 메뉴(report dock)가 떠 있으면 그 위로 올라간다. */
 body.beagu-report-dock-active .beagu-bw-fabwrap{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 body.beagu-report-dock-active .beagu-bw-panel{bottom:calc(146px + env(safe-area-inset-bottom,0px));height:min(560px,calc(100dvh - 170px))}
+
+/* v2.02.07 답을 기다리는 볼리 말풍선 안의 작은 창 — 볼리 토스 미니게임 (게임 스타일: styles/beagu-bolly-toss-v1.css) */
+.beagu-bw-msg.bot.has-toss{padding:7px 7px 6px;width:100%}
+.beagu-bw-msg.bot.has-toss .beagu-bw-bot-text{display:none}
+.beagu-bw-toss-slot{display:block;min-width:0}
+.beagu-bw-toss-slot .toss-arena{margin-top:2px}

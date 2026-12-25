@@ -1,0 +1,129 @@
+/* v2.02.07 · 볼리 토스 미니게임 — 답을 기다리는 작은 창(대기 영역) 안에서 도는 토스 게임
+ * - 전체 화면·좌측 메뉴(.bolly-side)를 덮지 않는다. 게임판은 대기 말풍선(.msg.bot.pending.has-toss) 안의 작은 창이다.
+ * - 배구공 지름 88px(데스크탑)·82px(모바일)·80px(위젯 compact) = 기존 34px의 약 2.3~2.6배(면적 약 5.6~6.7배).
+ * - 손은 둥글고 앙증맞은 양손(장갑) SVG. 토스할 때(.is-bumping) 살짝 굽혔다 펴진다.
+ * - 데스크탑은 클릭으로만, 모바일은 터치로만 (hover·mousemove 규칙 없음). */
+.msg.bot.pending.has-toss { display: block; color: var(--ink); }
+
+.toss-arena {
+  --toss-ball: 88px;
+  --toss-hands-w: 150px;
+  --toss-hands-h: 70px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  height: clamp(380px, 52vh, 440px);
+  margin: 8px auto 2px;
+  border-radius: 22px;
+  border: 1px solid #b9d1f5;
+  background: linear-gradient(180deg, #f8fbff 0%, #e9f3ff 46%, #d7e8ff 100%);
+  box-shadow: 0 12px 26px rgba(37, 99, 235, .14), inset 0 1px 0 rgba(255, 255, 255, .92);
+  overflow: hidden;
+  isolation: isolate;
+  animation: tossArenaIn .24s ease-out both;
+}
+.toss-arena.is-exiting { animation: tossArenaOut .36s ease-in both; }
+.toss-titlebar {
+  flex: none; display: flex; align-items: center; gap: 8px;
+  padding: 7px 12px; background: linear-gradient(180deg, #ffffff, #f1f7ff);
+  border-bottom: 1px solid #d7e5fa;
+  font-size: 11.5px; font-weight: 800; color: #2a559f; letter-spacing: .01em;
+}
+.toss-dots { display: inline-flex; gap: 4px; }
+.toss-dots i { width: 7px; height: 7px; border-radius: 50%; background: #9cc0f5; display: block; }
+.toss-dots i:nth-child(1) { background: #f59aa6; }
+.toss-dots i:nth-child(2) { background: #f8ce72; }
+.toss-dots i:nth-child(3) { background: #7fd6a3; }
+.toss-title { font-weight: 850; }
+.toss-title-sub { margin-left: auto; font-weight: 650; color: #6c84a6; }
+
+.toss-top {
+  flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 7px 12px 3px; text-align: center;
+}
+.toss-bubble {
+  margin: 0; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 800; line-height: 1.35; color: #17325c;
+}
+.toss-bubble-who { font-size: 10.5px; font-weight: 800; color: #fff; background: #3b6fd4; border-radius: 999px; padding: 1px 7px; }
+.toss-arena .pending-line { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; color: #4a5f7c; font-weight: 650; }
+
+.toss-stage {
+  position: relative; flex: 1 1 auto; min-height: 140px; overflow: hidden;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.toss-stage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(70% 55% at 50% 0%, rgba(255, 255, 255, .92) 0%, rgba(255, 255, 255, 0) 70%);
+}
+.toss-stage::after {
+  content: ""; position: absolute; left: 9%; right: 9%; bottom: var(--toss-hands-h); height: 44%;
+  border: 2px solid rgba(255, 255, 255, .78); border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 70% 70% 0 0; opacity: .75; pointer-events: none;
+}
+.toss-floor {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--toss-hands-h) - 4px); height: 12px;
+  background: linear-gradient(180deg, rgba(37, 99, 235, .16), rgba(37, 99, 235, .04));
+  border-top: 2px solid rgba(255, 255, 255, .95);
+  pointer-events: none;
+}
+.toss-hands {
+  position: absolute; left: 10px; bottom: 0;
+  width: var(--toss-hands-w); height: var(--toss-hands-h);
+  transform-origin: 50% 100%;
+  animation: tossHandsBob 2.6s ease-in-out infinite;
+  will-change: transform; pointer-events: none;
+}
+.toss-hands svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 3px rgba(20, 45, 90, .16)); }
+.toss-hands.is-bumping { animation: tossHandsBump .44s cubic-bezier(.25, .9, .3, 1); }
+@keyframes tossHandsBob { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(2px) scaleY(.97); } }
+@keyframes tossHandsBump {
+  0% { transform: translateY(0) scaleY(1); }
+  28% { transform: translateY(5px) scaleY(.86); }
+  62% { transform: translateY(-7px) scaleY(1.1); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+
+.toss-ball {
+  position: absolute; left: 0; top: 0;
+  width: var(--toss-ball); height: var(--toss-ball);
+  padding: 0; margin: 0; border: 0; border-radius: 50%; background: transparent;
+  cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  will-change: transform;
+}
+.toss-ball svg { display: block; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 6px 6px rgba(23, 50, 92, .22)); }
+.toss-ball:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 4px; }
+.toss-ball.is-bumped svg { animation: tossBallBump .22s ease-out; }
+.toss-ball.is-served svg { animation: tossServe .4s ease-out; }
+.toss-ball.is-exiting { transition: transform .34s cubic-bezier(.3, -.2, .6, 1), opacity .34s ease-in; opacity: 0; pointer-events: none; }
+@keyframes tossBallBump { 0% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes tossServe { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+
+.toss-bottom { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 12px 9px; }
+.toss-hud { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 8px; font-size: 12.5px; font-weight: 700; color: #42566f; }
+.toss-time { font-weight: 850; color: #1d4ed8; font-variant-numeric: tabular-nums; }
+.toss-goal { color: #5a6b82; font-weight: 600; }
+.toss-status { margin: 0; min-height: 16px; font-size: 12px; font-weight: 750; color: #14613a; text-align: center; }
+.toss-status.is-plain { color: #52647d; font-weight: 600; }
+.toss-retry { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(37, 99, 235, .3); background: #fff; color: #1d4ed8; border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.toss-retry:hover { background: #eef4ff; }
+
+@keyframes tossArenaIn { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes tossArenaOut { to { opacity: 0; transform: scale(.96); } }
+
+/* 위젯(미니 볼리 창) 안의 작은 창 — 모바일·데스크탑 모두 같은 크기 */
+.toss-arena--compact { --toss-ball: 80px; --toss-hands-w: 138px; --toss-hands-h: 64px; height: clamp(330px, 52dvh, 360px); max-width: 100%; margin: 4px 0 0; border-radius: 18px; }
+
+@media (max-width: 480px) {
+  .toss-arena { --toss-ball: 82px; --toss-hands-w: 142px; --toss-hands-h: 66px; height: clamp(372px, 52vh, 440px); }
+  .toss-arena--compact { --toss-ball: 80px; --toss-hands-w: 138px; --toss-hands-h: 64px; height: clamp(330px, 52dvh, 360px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toss-arena, .toss-arena.is-exiting, .toss-hands, .toss-hands.is-bumping,
+  .toss-ball.is-served, .toss-ball.is-bumped svg { animation: none !important; }
+  .toss-ball.is-exiting { transition: none; }
+}
