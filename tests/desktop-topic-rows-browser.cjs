@@ -388,7 +388,8 @@ async function run(){
    await cards(page,'school-size').first().waitFor({state:'visible'});
    assert.equal(await page.locator('[data-access-level="1"],[data-access-level="2"]').count(),0);
    assert.doesNotMatch(await page.locator('#beaguUnifiedCards').innerText(),/97\.3%/,'late verified values cannot survive logout');
-   assert.ok(await row(page,'school-culture').innerText().then(s=>/Lv\.1|인증|참여/.test(s)),'unavailable culture similarity has an honest access state');
+   // v2.02.08: 주제 설명은 평소 숨긴 호버·탭 말풍선(.home-topic-info) 안에 있으므로 textContent로 확인한다.
+   assert.ok(await row(page,'school-culture').evaluate(el=>({visible:el.innerText,desc:el.querySelector('.home-topic-description')?.textContent||''})).then(x=>/Lv\.1|인증|참여/.test(x.desc+(x.visible||''))),'unavailable culture similarity has an honest access state');
    assert.ok(await page.locator('[data-row-topic] .region-feed-score').evaluateAll(es=>es.every(e=>e.dataset.cardScoreState==='status')),'locked region averages stay missing, not zero');
    assert.equal(f.requests.filter(x=>x.kind==='directory').length,1,'shared school directory stays a single request');
    assert.deepEqual(f.errors,[],'no uncaught browser errors');assert.deepEqual(f.unexpected,[],'no unintended network actions');

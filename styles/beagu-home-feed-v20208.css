@@ -1,0 +1,131 @@
+/* v2.02.08 「둘러보기」 홈 전용 개편 — home.html에만 적용한다.
+   1) 주제 행 설명·링크: 평소 숨김, 마우스 호버·키보드 포커스·탭 토글(ⓘ) 때만 말풍선으로 표시
+   2) 주제 피드 하단 작은 글씨(상태 문구·끝 문구) 제거
+   3) 카드 설명(편집 카드의 종류·본문·근거·참고)은 호버·포커스·탭(터치) 때만 표시
+   4) 승진가산점 지정 학교가 섞여 들어온 카드의 표시표(tag)
+   5) 카드 글자 크기를 화면 너비 비율(vw)에 맞춰 clamp(min, vw, max)로 동기화 —
+      모바일 390px부터 1440·1920px+ 큰 모니터까지 카드 비율에 맞게 커진다. */
+
+/* ── 0. 검색창: quiet-home의 낡은 16px·44px 덮어쓰기 (데스크탑 상단 바) ─── */
+html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content .beagu-home-school-search{max-width:720px!important}
+html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content .beagu-home-search-row{padding:0!important;min-height:52px!important;border:2px solid #9db2cf!important;border-radius:999px!important;background:#fff!important;gap:0!important}
+html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content .beagu-home-search-row:focus-within{border-color:#1d4ed8!important;outline:0!important;box-shadow:0 0 0 4px rgba(29,78,216,.18),0 4px 14px rgba(16,40,72,.10)!important}
+html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content .beagu-home-search-row :is(input,button){min-height:52px!important;font-size:17px!important}
+html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content .beagu-home-search-row input{padding:11px 12px 11px 50px!important}
+html[data-home-feed-first="1"] body.beagu-page-home.beagu-minimal-home .beagu-home-topbar-content .beagu-home-search-row button{padding:11px 24px!important;border-radius:0!important;white-space:nowrap}
+html[data-home-feed-first="1"] .beagu-home-topbar-content .beagu-home-search-row input:focus-visible,html[data-home-feed-first="1"] .beagu-home-topbar-content .beagu-home-search-row button:focus-visible{outline:0!important}
+
+/* ── 1. 주제 행 설명 말풍선 (데스크탑 주제 행) ───────────────────────── */
+@media(min-width:769px){
+ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards > .home-topic-row .home-topic-header{position:relative}
+ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards > .home-topic-row .home-topic-info{
+  display:none;position:absolute;left:0;top:100%;z-index:9;box-sizing:border-box;
+  width:min(640px,100%);max-width:100%;margin:0;padding:12px 16px 13px;
+  border:1px solid #b6c8e1;border-radius:14px;background:#fff;color:#1b3352;
+  box-shadow:0 14px 34px rgba(16,33,58,.22);text-align:start;overflow-wrap:anywhere;word-break:keep-all;
+ }
+ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards > .home-topic-row .home-topic-info .home-topic-description{
+  margin:0!important;color:#2c4560!important;line-height:1.6!important;
+ }
+ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards > .home-topic-row .home-topic-info .home-topic-link{
+  display:inline-flex;align-items:center;min-height:36px;margin-top:4px!important;font-weight:750;
+ }
+ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards > .home-topic-row[data-info-open="1"] .home-topic-info,
+ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards > .home-topic-row .home-topic-header:has(.home-topic-info-toggle:focus-visible) .home-topic-info{display:block}
+ /* ⓘ 설명 토글 — 어느 포인터에서나 누를 수 있는 44px 버튼 */
+ html[data-home-navigation="1"] body.beagu-page-home .home-topic-info-toggle{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 44px;width:44px!important;height:44px;min-height:44px!important;padding:0!important;margin:0!important;
+  border:1px solid #cbd5e1!important;border-radius:50%!important;background:#fff!important;color:#2a4466!important;
+  cursor:pointer!important;box-shadow:none!important;font:inherit!important;
+ }
+ .home-topic-info-toggle-glyph{
+  display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+  border:2px solid currentColor;border-radius:50%;font:800 13px/1 Georgia,"Times New Roman",serif;font-style:italic;
+ }
+ html[data-home-navigation="1"] body.beagu-page-home .home-topic-info-toggle[aria-expanded="true"]{border-color:#6798df!important;background:#eff6ff!important;color:#1d4ed8!important}
+ html[data-home-navigation="1"] body.beagu-page-home .home-topic-info-toggle:focus-visible{outline:3px solid #2563eb!important;outline-offset:2px!important}
+ @media(hover:hover) and (pointer:fine){
+  html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards > .home-topic-row .home-topic-header:hover .home-topic-info{display:block}
+  html[data-home-navigation="1"] body.beagu-page-home .home-topic-info-toggle:hover{border-color:#6798df!important;background:#eff6ff!important;color:#1d4ed8!important}
+ }
+ /* 믹스 행(메뉴·게임 추천 / 실전 가이드 / 응답으로 본 지역 특징) 설명도 호버 때만 */
+ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards > .discovery-plus-mixed-row .discovery-plus-header{position:relative}
+ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards > .discovery-plus-mixed-row .discovery-plus-row-desc{
+  display:none!important;position:absolute;left:0;top:100%;z-index:9;box-sizing:border-box;
+  width:min(640px,100%);max-width:100%;margin:0;padding:11px 16px 12px;
+  border:1px solid #b6c8e1;border-radius:14px;background:#fff;color:#2c4560;
+  box-shadow:0 14px 34px rgba(16,33,58,.22);text-align:start;
+ }
+ @media(hover:hover) and (pointer:fine){
+  html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards > .discovery-plus-mixed-row .discovery-plus-header:hover .discovery-plus-row-desc{display:block!important}
+ }
+ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards > .discovery-plus-mixed-row:has(.discovery-plus-row-title:focus-visible) .discovery-plus-row-desc,
+ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards > .discovery-plus-mixed-row:has(.discovery-plus-card:focus-visible) .discovery-plus-row-desc{display:block!important}
+}
+
+/* ── 2. 주제 피드 하단 작은 글씨 제거 ──────────────────────────────── */
+html[data-home-navigation="1"] body.beagu-page-home .home-topic-status,
+html[data-home-navigation="1"] body.beagu-page-home .home-topics-end{display:none!important}
+
+/* ── 3. 편집 카드(질문·메뉴·게임·가이드·응답) 설명은 호버·포커스·탭 때만 ── */
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-editorial-card .beagu-editorial-kind,
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-editorial-card .beagu-editorial-body,
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-editorial-card .discovery-plus-evidence,
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-editorial-card .discovery-plus-note{display:none!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-editorial-card[data-desc-open="1"] :is(.beagu-editorial-kind,.beagu-editorial-body,.discovery-plus-evidence,.discovery-plus-note),
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-editorial-card:focus-within :is(.beagu-editorial-kind,.beagu-editorial-body,.discovery-plus-evidence,.discovery-plus-note){display:block!important}
+@media(hover:hover) and (pointer:fine){
+ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-editorial-card:hover :is(.beagu-editorial-kind,.beagu-editorial-body,.discovery-plus-evidence,.discovery-plus-note){display:block!important}
+}
+/* 펼쳐진 편집 카드는 살짝 강조선으로 상태를 알린다 */
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-editorial-card[data-desc-open="1"]{border-color:#8fb0e6!important;background:#f8fbff!important}
+
+/* ── 4. 승진가산점 지정 학교 표시표 + 안내 ─────────────────────────── */
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card[data-promotion-designation] .beagu-feed-affiliation{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.beagu-feed-promotion-tag{
+ display:inline-block;padding:1px 7px;border:1px solid #b9cdf5;border-radius:999px;
+ background:#eef4ff;color:#1d4ed8;font-weight:750;line-height:1.45;white-space:nowrap;vertical-align:baseline;
+}
+.beagu-feed-promotion-sep{color:#7b8ca2}
+
+/* ── 5. 카드 글자 크기 — 화면 너비 비율과 동기화 (큰 모니터도 충분히 크게) ── */
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .home-topic-title{font-size:clamp(20px,1.6vw,34px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .home-topic-description{font-size:clamp(14px,1.05vw,24px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .home-topic-link{font-size:clamp(14px,1.05vw,22px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .discovery-plus-row-title{font-size:clamp(20px,1.6vw,34px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .discovery-plus-row-desc{font-size:clamp(14px,1.05vw,24px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-editorial-card .beagu-editorial-kind{font-size:clamp(13px,0.95vw,21px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-editorial-card .beagu-editorial-title{font-size:clamp(19px,1.5vw,33px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-editorial-card .beagu-editorial-body{font-size:clamp(15px,1.05vw,23px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-editorial-card .beagu-editorial-link{font-size:clamp(15px,1.05vw,23px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-editorial-card :is(.discovery-plus-evidence,.discovery-plus-note){font-size:clamp(13px,0.95vw,21px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-editorial-card .discovery-plus-record{font-size:clamp(14px,1.0vw,22px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-name{font-size:clamp(19px,1.5vw,33px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-affiliation{font-size:clamp(13px,0.95vw,21px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-metric-label{font-size:clamp(12px,0.9vw,19px)!important}
+/* 지표 값은 화면 너비로 커우되, 카드 내용 폭(cqw)을 넘지 않게 묶는다 —
+   1024·1280px의 3·4열 좁은 카드(약 240px)에서 4열 지표 칸이 넘치지 않는다. */
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-metric-value{font-size:min(clamp(16px,1.3vw,29px),6.9cqw)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-mean-label{font-size:clamp(12px,0.9vw,19px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-mean-value{font-size:clamp(22px,1.85vw,40px)!important;white-space:nowrap!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-mean:not([data-mean-state="ready"]) .beagu-feed-mean-value{font-size:clamp(14px,1.15vw,25px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .school-like-count,
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .school-view-number{font-size:clamp(13px,0.95vw,20px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .school-like-glyph{font-size:clamp(18px,1.4vw,28px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .school-view-eye{width:clamp(18px,1.35vw,26px)!important;height:clamp(18px,1.35vw,26px)!important;flex:0 0 clamp(18px,1.35vw,26px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .feed-game-points{font-size:clamp(12px,0.85vw,18px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .feed-game-points strong{font-size:clamp(14px,1.0vw,21px)!important}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-game-medal{min-width:clamp(22px,1.7vw,34px);min-height:clamp(26px,2.0vw,40px);height:clamp(26px,2.0vw,40px);max-width:clamp(54px,4.2vw,84px)}
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-game-medal svg{width:clamp(20px,1.6vw,32px)!important;height:clamp(24px,1.9vw,38px)!important;max-width:clamp(24px,1.9vw,38px);max-height:clamp(24px,1.9vw,38px)}
+
+/* 작은 화면(≤380px)에서도 읽을 수 있는 최소 크기 유지 */
+@media(max-width:380px){
+ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-name{font-size:19px!important}
+ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-metric-value{font-size:16px!important}
+ html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .beagu-feed-mean-value{font-size:22px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-home-navigation="1"] body.beagu-page-home .home-topic-info,
+ html[data-home-navigation="1"] body.beagu-page-home .home-topic-info-toggle{transition:none!important}
+}

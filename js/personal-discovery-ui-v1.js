@@ -82,6 +82,25 @@ function armObserver(){stopObserving();if(!io||more.hidden||busy||queued>=2||!cu
 function stopBatches(){paintSerial++;batchController?.abort();batchController=null;batchTail=Promise.resolve();queued=0;more.disabled=false;}
 function clearProtected(){serial++;controller?.abort();controller=null;stopObserving();stopBatches();activeToken='';activeEdition=null;protectedNotice='';level=0;rows=[];filtered=[];cursor=0;seen.clear();grid.replaceChildren();root.BeaguHomeTopicRows?.invalidate('school');filters.replaceChildren();syncFeedRail();more.hidden=true;busy=false;currentInput=null;}
 // Use the same public/verified school card factory as the ordinary home search.
+// v2.02.08: a school card mixed into a topic row for 승진가산점 shows a small
+// designation tag beside its affiliation line (fact only, no score or ranking).
+const PROMOTION_LABELS={도서:'도서지역',벽지:'벽지지역',접적:'접적지역'};
+function decoratePromotion(card,row){
+ if(!row?.id)return card;
+ const map=root.BeaguHomeTopicRows?.promotionDesignation;
+ const designation=row.promotionDesignation||(map&&Object.prototype.hasOwnProperty.call(map,row.id)?map[row.id]:'');
+ if(!designation)return card;
+ card.dataset.promotionDesignation=designation;
+ if(row.mixedPromotion)card.dataset.mixedPromotion='1';
+ const area=card.querySelector('.beagu-feed-affiliation');
+ if(area){
+  area.append(node('span','beagu-feed-promotion-sep',' · '));
+  const tag=node('span','beagu-feed-promotion-tag','승진가산점 '+(PROMOTION_LABELS[designation]||designation));
+  tag.title='2026년 3월 1일 시행 법정 승진가산점 지정 학교예요. 단순 연구학교 지정과는 다른 사실이며, 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.';
+  area.append(tag);
+ }
+ return card;
+}
 function card(row){
  const canonical=root.BeaguSchoolSearchCard,profile=currentInput.basics.get(row.id);
  if(root.BeaguHomeFeedCard&&discovery){
@@ -95,7 +114,7 @@ function card(row){
   open.addEventListener('click',event=>{const activation=root.BeaguHomeFeedCard.activationEvent(open,event);if(!activation?.isTrusted)return;
    if(root.BeaguSearchTelemetry)root.BeaguSearchTelemetry.selected(row.id,0,'search',activation);else history.recordSchool(row.id);
   });
-  return card;
+  return decoratePromotion(card,row);
  }
  const school={school_id:row.id,school_name:row.name,sido:row.region,sido_standard:row.region,support_office:row.office,establishment:row.establishment};
  // Public 2023–25 display remains unchanged at Lv.0. Recommendation gating
@@ -122,7 +141,7 @@ function card(row){
  // Actual protected numbers and types are populated only by the signed
  // batch readers below. Before then the canonical loading slots remain.
  if(publicHistory)paintHistory(card,row.id);
- return card;
+ return decoratePromotion(card,row);
 }
 function yearsFor(id){return ['2023','2024','2025'].filter(y=>publicHistory?.[y] instanceof Set&&publicHistory[y].has(id));}
 function percentilePanel(row,lv,value,status){
@@ -261,7 +280,12 @@ function publishTopicRows(){
  }
  // The likes shelf is an explicit ranking: recommendationOrder's quiet
  // like tie-break must not permute it (its cache may be stale or partial).
- const pools=new Map(plans.map(p=>[p.id,{entries:(p.id==='school-likes'?p.entries:recommendationOrder(p.entries)).filter(r=>!reserved.has(r.id)||reserved.get(r.id)===p.id),cursor:0}]));
+ const pools=new Map(plans.map(p=>{
+  const ordered=(p.id==='school-likes'?p.entries:recommendationOrder(p.entries)).filter(r=>!reserved.has(r.id)||reserved.get(r.id)===p.id);
+  // v2.02.08: mix 승진가산점 designated schools into general school topic rows.
+  const entries=shelves.mixPromotion?.(ordered,rows,{topicId:p.id,seed:recommendationSeed()})||ordered;
+  return [p.id,{entries,cursor:0}];
+ }));
  const generation=serial,painting=paintSerial,signed=activeToken;
  const remaining=p=>p.entries.slice(p.cursor).filter(r=>!seen.has(r.id)).length;
  shelves.publish('school',{
@@ -292,9 +316,33 @@ function mixHonors(list){
  queue.forEach((row,i)=>mixed.splice(4+i*5,0,row));
  return mixed;
 }
+// v2.02.08: on the mobile mixed feed (no desktop topic rows) sprinkle the
+// 승진가산점 designated schools into the general discovery list too.
+function mixPromotionRows(list){
+ if(filter!=='all'||root.BeaguHomeTopicRows?.isActive())return list;
+ const map=root.BeaguHomeTopicRows?.promotionDesignation;
+ if(!map||list.length<16)return list;
+ const window=Math.min(list.length,30);
+ const head=list.slice(0,window),headIds=new Set(head.map(r=>r.id));
+ const pool=[],taken=new Set();
+ const add=r=>{if(r&&!headIds.has(r.id)&&!taken.has(r.id)&&Object.prototype.hasOwnProperty.call(map,r.id)){taken.add(r.id);pool.push(r);}};
+ for(const r of list.slice(window))add(r);
+ if(Array.isArray(rows))for(const r of rows)add(r);
+ if(!pool.length)return list;
+ const seed=recommendationSeed();
+ const ordered=pool.sort((a,b)=>core.hash(seed+'|promotion|mobile|'+a.id)-core.hash(seed+'|promotion|mobile|'+b.id)||a.id.localeCompare(b.id));
+ const max=Math.min(3,Math.floor(window/10));
+ const out=[],inserted=new Set();let next=0;
+ for(let i=0;i<head.length;i++){
+  out.push(head[i]);
+  if((i+1)%4===3&&next<ordered.length&&inserted.size<max){const row=ordered[next++];inserted.add(row.id);out.push({...row,promotionDesignation:map[row.id],mixedPromotion:true,reason:'승진가산점이 있는 학교'});}
+ }
+ for(let i=window;i<list.length;i++)if(!inserted.has(list[i].id))out.push(list[i]);
+ return out;
+}
 function resetCards(){
  if(discovery?.noSchoolMatches&&!rows.some(row=>row.score>0)){discovery.noSchoolMatches();return;}
- stopBatches();batchController=new AbortController();filtered=mixHonors(recommendationOrder(selectedRows()));cursor=0;seen.clear();grid.replaceChildren();if(!publishTopicRows())append();}
+ stopBatches();batchController=new AbortController();filtered=mixPromotionRows(mixHonors(recommendationOrder(selectedRows())));cursor=0;seen.clear();grid.replaceChildren();if(!publishTopicRows())append();}
 function checkedSession(){return typeof root.BeaguVerifyLevelSession==='function';}
 async function verified(t,signal){if(!t||!checkedSession())return 0;try{const r=await root.BeaguVerifyLevelSession(t);if(!r.ok||signal.aborted||t!==token())return 0;const v=await r.json();return v.level===2&&v.provisional!==true?2:v.level===1||v.level===2?1:0;}catch{return 0;}}
 async function protectedMatches(h,directory,basics,historyIndex,t,signal){

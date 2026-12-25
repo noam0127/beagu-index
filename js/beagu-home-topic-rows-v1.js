@@ -8,7 +8,10 @@ const valid=(v,max=100000)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=ma
 // so both selections always use the identical published word list.
 const PRETTY_NAME_WORDS=['무지개','은하수','별빛','달빛','솔빛','한빛','새빛','온빛','해솔','청솔','하늘숲','숲속','숲노을','구름산','노을','윤슬','물향기','글꽃','누리','마루','아람','다솜','라온','하람','도담','가온','나래','미르','아라','한울','다온','이음','모아','한마음','푸른','고운','새봄','새론','새솔','한들','버들'];
 const LIKED_KEY='beagu-liked-schools-v1';
+// 승진가산점 지정 학교(2026-03-01 시행 법정 지정: 도서·벽지·접적 323교).
+// schoolTopics의 전용 주제 행과 mixPromotion의 주제 행 혼합이 함께 읽는다.
 // Personal heart ids live only in this browser; they are never sent to a
+const PROMOTION_DESIGNATION_2026=Object.freeze({"7321012":"접적", "7321013":"도서", "7321014":"접적", "7321015":"접적", "7321016":"접적", "7321059":"도서", "7321060":"도서", "7321061":"도서", "7321064":"도서", "7351008":"접적", "7351011":"접적", "7351012":"접적", "7351013":"접적", "7351014":"접적", "7351016":"접적", "7351017":"접적", "7351020":"접적", "7351022":"접적", "7351025":"접적", "7351027":"벽지", "7451062":"벽지", "7501223":"벽지", "7661039":"벽지", "7681027":"접적", "7681031":"접적", "7681035":"접적", "7681036":"접적", "7681041":"접적", "7681044":"접적", "7681047":"접적", "7681048":"접적", "7681050":"접적", "7681051":"접적", "7681052":"접적", "7681057":"접적", "7681058":"접적", "7681059":"접적", "7681064":"접적", "7701010":"접적", "7701012":"접적", "7701014":"접적", "7701016":"접적", "7701017":"접적", "7721014":"벽지", "7721024":"벽지", "7731038":"벽지", "7731075":"벽지", "7771016":"접적", "7771020":"접적", "7771028":"접적", "7771031":"접적", "7771033":"접적", "7771035":"접적", "7811048":"벽지", "7812073":"벽지", "7812091":"벽지", "7821042":"벽지", "7822104":"벽지", "7822124":"벽지", "7832094":"벽지", "7852012":"벽지", "7852013":"벽지", "7852014":"벽지", "7852015":"벽지", "7852016":"벽지", "7852017":"벽지", "7852018":"벽지", "7852019":"벽지", "7852020":"벽지", "7852021":"벽지", "7852022":"벽지", "7852023":"벽지", "7862040":"벽지", "7863049":"벽지", "7863050":"벽지", "7863052":"벽지", "7872020":"벽지", "7872028":"벽지", "7872030":"벽지", "7872034":"벽지", "7872036":"벽지", "7881025":"벽지", "7881035":"벽지", "7882032":"벽지", "7882036":"벽지", "7882038":"벽지", "7882044":"벽지", "7882045":"벽지", "7882048":"벽지", "7882053":"벽지", "7892018":"벽지", "7892021":"벽지", "7892027":"벽지", "7892031":"벽지", "7892033":"벽지", "7902017":"벽지", "7902019":"벽지", "7902020":"벽지", "7902021":"벽지", "7902027":"벽지", "7912020":"벽지", "7912021":"벽지", "7912022":"벽지", "7912024":"벽지", "7912025":"벽지", "7912029":"벽지", "7912031":"벽지", "7922018":"벽지", "7922019":"벽지", "7922020":"벽지", "7922021":"벽지", "7922022":"벽지", "7922023":"벽지", "7922024":"벽지", "7922025":"벽지", "7922026":"벽지", "7922027":"벽지", "7922028":"벽지", "7922030":"벽지", "7922031":"벽지", "7922032":"벽지", "7922033":"벽지", "7922036":"벽지", "7932014":"접적", "7932015":"접적", "7932016":"접적", "7932017":"접적", "7932018":"접적", "7932019":"접적", "7932023":"접적", "7932024":"접적", "7932027":"접적", "7932028":"접적", "7932029":"접적", "7942017":"벽지", "7942020":"벽지", "7942022":"벽지", "7952014":"접적", "7952019":"접적", "7952022":"접적", "7961022":"벽지", "7961023":"벽지", "7962015":"벽지", "7962019":"접적", "7962021":"벽지", "7962023":"벽지", "7962028":"벽지", "7972018":"접적", "7972019":"벽지", "8011218":"벽지", "8011305":"벽지", "8021082":"벽지", "8031038":"벽지", "8031040":"벽지", "8051016":"벽지", "8051024":"벽지", "8061022":"벽지", "8071023":"벽지", "8092029":"벽지", "8092031":"벽지", "8111015":"벽지", "8111020":"벽지", "8111021":"벽지", "8111022":"벽지", "8111023":"벽지", "8111051":"벽지", "8151064":"벽지", "8161031":"벽지", "8171020":"벽지", "8171023":"벽지", "8171034":"벽지", "8171037":"벽지", "8171040":"벽지", "8171044":"벽지", "8171046":"벽지", "8171051":"도서", "8171054":"벽지", "8171094":"도서", "8171103":"도서", "8191051":"벽지", "8201023":"벽지", "8222034":"벽지", "8271025":"벽지", "8281038":"벽지", "8291050":"도서", "8342117":"벽지", "8362075":"벽지", "8392061":"벽지", "8402028":"벽지", "8412017":"벽지", "8412019":"벽지", "8412022":"벽지", "8422019":"벽지", "8442026":"벽지", "8442028":"벽지", "8452041":"벽지", "8462041":"도서", "8512033":"도서", "8512060":"벽지", "8512064":"도서", "8512065":"도서", "8512066":"도서", "8512126":"벽지", "8512142":"도서", "8522053":"벽지", "8522127":"벽지", "8552028":"벽지", "8592020":"벽지", "8592021":"도서", "8592031":"벽지", "8602019":"벽지", "8612022":"벽지", "8612023":"벽지", "8612024":"벽지", "8612025":"벽지", "8612028":"벽지", "8612047":"벽지", "8642022":"도서", "8662015":"벽지", "8682038":"도서", "8702026":"도서", "8702027":"도서", "8702028":"도서", "8702029":"도서", "8702030":"도서", "8702031":"도서", "8702032":"도서", "8702033":"도서", "8702034":"도서", "8702035":"도서", "8702036":"도서", "8702037":"도서", "8702038":"도서", "8702039":"도서", "8712012":"도서", "8712019":"벽지", "8712022":"도서", "8712023":"도서", "8712038":"도서", "8722016":"벽지", "8722018":"벽지", "8722019":"벽지", "8722020":"벽지", "8722021":"도서", "8722022":"도서", "8722023":"도서", "8722024":"도서", "8722028":"도서", "8722029":"도서", "8722030":"도서", "8722032":"도서", "8722033":"도서", "8722034":"도서", "8722035":"벽지", "8722036":"벽지", "8722037":"벽지", "8761148":"벽지", "8781102":"벽지", "8791057":"벽지", "8791078":"벽지", "8821054":"벽지", "8831073":"벽지", "8831076":"벽지", "8831080":"벽지", "8841033":"벽지", "8841035":"벽지", "8841036":"벽지", "8841037":"벽지", "8841039":"벽지", "8841042":"벽지", "8841045":"벽지", "8871045":"벽지", "8881016":"벽지", "8881018":"벽지", "8891015":"벽지", "8891020":"벽지", "8901034":"벽지", "8921017":"벽지", "8921026":"벽지", "8931049":"벽지", "8951019":"벽지", "8961034":"벽지", "8961035":"벽지", "8961036":"벽지", "8961037":"벽지", "8971031":"벽지", "8971041":"벽지", "8981012":"도서", "8981013":"도서", "8981014":"도서", "8981015":"도서", "9022019":"벽지", "9022107":"벽지", "9071010":"도서", "9071016":"벽지", "9071034":"도서", "9071093":"도서", "9071094":"도서", "9091044":"벽지", "9101013":"벽지", "9101015":"벽지", "9111014":"벽지", "9111016":"벽지", "9111039":"벽지", "9111040":"벽지", "9121006":"벽지", "9121012":"벽지", "9121040":"벽지", "9141017":"벽지", "9151029":"벽지", "9181005":"벽지", "9181010":"벽지", "9181022":"벽지", "9191016":"벽지", "9191017":"벽지", "9201005":"벽지", "9201006":"벽지", "9211007":"벽지", "9221010":"벽지", "9296095":"도서", "9296096":"도서", "9296100":"도서", "9296105":"도서"});
 // server or linked to a survey response through this module.
 function storedLikedIds(){
  try{const list=JSON.parse(root?.localStorage?.getItem(LIKED_KEY)||'[]');
@@ -178,7 +181,6 @@ addRanked('school-sea',74,'망망대해',
 // preference is shown or implied. Order 5 is free (known school orders:
 // 10,20,25,35,50,52,54,56,58,60,64,66,68,69,70,72,74,90,110,140+;
 // honor 45,65,85; region 30,40,42,44,47,48,57,60,62,76,80,100).
-const PROMOTION_DESIGNATION_2026=Object.freeze({"7321012":"접적", "7321013":"도서", "7321014":"접적", "7321015":"접적", "7321016":"접적", "7321059":"도서", "7321060":"도서", "7321061":"도서", "7321064":"도서", "7351008":"접적", "7351011":"접적", "7351012":"접적", "7351013":"접적", "7351014":"접적", "7351016":"접적", "7351017":"접적", "7351020":"접적", "7351022":"접적", "7351025":"접적", "7351027":"벽지", "7451062":"벽지", "7501223":"벽지", "7661039":"벽지", "7681027":"접적", "7681031":"접적", "7681035":"접적", "7681036":"접적", "7681041":"접적", "7681044":"접적", "7681047":"접적", "7681048":"접적", "7681050":"접적", "7681051":"접적", "7681052":"접적", "7681057":"접적", "7681058":"접적", "7681059":"접적", "7681064":"접적", "7701010":"접적", "7701012":"접적", "7701014":"접적", "7701016":"접적", "7701017":"접적", "7721014":"벽지", "7721024":"벽지", "7731038":"벽지", "7731075":"벽지", "7771016":"접적", "7771020":"접적", "7771028":"접적", "7771031":"접적", "7771033":"접적", "7771035":"접적", "7811048":"벽지", "7812073":"벽지", "7812091":"벽지", "7821042":"벽지", "7822104":"벽지", "7822124":"벽지", "7832094":"벽지", "7852012":"벽지", "7852013":"벽지", "7852014":"벽지", "7852015":"벽지", "7852016":"벽지", "7852017":"벽지", "7852018":"벽지", "7852019":"벽지", "7852020":"벽지", "7852021":"벽지", "7852022":"벽지", "7852023":"벽지", "7862040":"벽지", "7863049":"벽지", "7863050":"벽지", "7863052":"벽지", "7872020":"벽지", "7872028":"벽지", "7872030":"벽지", "7872034":"벽지", "7872036":"벽지", "7881025":"벽지", "7881035":"벽지", "7882032":"벽지", "7882036":"벽지", "7882038":"벽지", "7882044":"벽지", "7882045":"벽지", "7882048":"벽지", "7882053":"벽지", "7892018":"벽지", "7892021":"벽지", "7892027":"벽지", "7892031":"벽지", "7892033":"벽지", "7902017":"벽지", "7902019":"벽지", "7902020":"벽지", "7902021":"벽지", "7902027":"벽지", "7912020":"벽지", "7912021":"벽지", "7912022":"벽지", "7912024":"벽지", "7912025":"벽지", "7912029":"벽지", "7912031":"벽지", "7922018":"벽지", "7922019":"벽지", "7922020":"벽지", "7922021":"벽지", "7922022":"벽지", "7922023":"벽지", "7922024":"벽지", "7922025":"벽지", "7922026":"벽지", "7922027":"벽지", "7922028":"벽지", "7922030":"벽지", "7922031":"벽지", "7922032":"벽지", "7922033":"벽지", "7922036":"벽지", "7932014":"접적", "7932015":"접적", "7932016":"접적", "7932017":"접적", "7932018":"접적", "7932019":"접적", "7932023":"접적", "7932024":"접적", "7932027":"접적", "7932028":"접적", "7932029":"접적", "7942017":"벽지", "7942020":"벽지", "7942022":"벽지", "7952014":"접적", "7952019":"접적", "7952022":"접적", "7961022":"벽지", "7961023":"벽지", "7962015":"벽지", "7962019":"접적", "7962021":"벽지", "7962023":"벽지", "7962028":"벽지", "7972018":"접적", "7972019":"벽지", "8011218":"벽지", "8011305":"벽지", "8021082":"벽지", "8031038":"벽지", "8031040":"벽지", "8051016":"벽지", "8051024":"벽지", "8061022":"벽지", "8071023":"벽지", "8092029":"벽지", "8092031":"벽지", "8111015":"벽지", "8111020":"벽지", "8111021":"벽지", "8111022":"벽지", "8111023":"벽지", "8111051":"벽지", "8151064":"벽지", "8161031":"벽지", "8171020":"벽지", "8171023":"벽지", "8171034":"벽지", "8171037":"벽지", "8171040":"벽지", "8171044":"벽지", "8171046":"벽지", "8171051":"도서", "8171054":"벽지", "8171094":"도서", "8171103":"도서", "8191051":"벽지", "8201023":"벽지", "8222034":"벽지", "8271025":"벽지", "8281038":"벽지", "8291050":"도서", "8342117":"벽지", "8362075":"벽지", "8392061":"벽지", "8402028":"벽지", "8412017":"벽지", "8412019":"벽지", "8412022":"벽지", "8422019":"벽지", "8442026":"벽지", "8442028":"벽지", "8452041":"벽지", "8462041":"도서", "8512033":"도서", "8512060":"벽지", "8512064":"도서", "8512065":"도서", "8512066":"도서", "8512126":"벽지", "8512142":"도서", "8522053":"벽지", "8522127":"벽지", "8552028":"벽지", "8592020":"벽지", "8592021":"도서", "8592031":"벽지", "8602019":"벽지", "8612022":"벽지", "8612023":"벽지", "8612024":"벽지", "8612025":"벽지", "8612028":"벽지", "8612047":"벽지", "8642022":"도서", "8662015":"벽지", "8682038":"도서", "8702026":"도서", "8702027":"도서", "8702028":"도서", "8702029":"도서", "8702030":"도서", "8702031":"도서", "8702032":"도서", "8702033":"도서", "8702034":"도서", "8702035":"도서", "8702036":"도서", "8702037":"도서", "8702038":"도서", "8702039":"도서", "8712012":"도서", "8712019":"벽지", "8712022":"도서", "8712023":"도서", "8712038":"도서", "8722016":"벽지", "8722018":"벽지", "8722019":"벽지", "8722020":"벽지", "8722021":"도서", "8722022":"도서", "8722023":"도서", "8722024":"도서", "8722028":"도서", "8722029":"도서", "8722030":"도서", "8722032":"도서", "8722033":"도서", "8722034":"도서", "8722035":"벽지", "8722036":"벽지", "8722037":"벽지", "8761148":"벽지", "8781102":"벽지", "8791057":"벽지", "8791078":"벽지", "8821054":"벽지", "8831073":"벽지", "8831076":"벽지", "8831080":"벽지", "8841033":"벽지", "8841035":"벽지", "8841036":"벽지", "8841037":"벽지", "8841039":"벽지", "8841042":"벽지", "8841045":"벽지", "8871045":"벽지", "8881016":"벽지", "8881018":"벽지", "8891015":"벽지", "8891020":"벽지", "8901034":"벽지", "8921017":"벽지", "8921026":"벽지", "8931049":"벽지", "8951019":"벽지", "8961034":"벽지", "8961035":"벽지", "8961036":"벽지", "8961037":"벽지", "8971031":"벽지", "8971041":"벽지", "8981012":"도서", "8981013":"도서", "8981014":"도서", "8981015":"도서", "9022019":"벽지", "9022107":"벽지", "9071010":"도서", "9071016":"벽지", "9071034":"도서", "9071093":"도서", "9071094":"도서", "9091044":"벽지", "9101013":"벽지", "9101015":"벽지", "9111014":"벽지", "9111016":"벽지", "9111039":"벽지", "9111040":"벽지", "9121006":"벽지", "9121012":"벽지", "9121040":"벽지", "9141017":"벽지", "9151029":"벽지", "9181005":"벽지", "9181010":"벽지", "9181022":"벽지", "9191016":"벽지", "9191017":"벽지", "9201005":"벽지", "9201006":"벽지", "9211007":"벽지", "9221010":"벽지", "9296095":"도서", "9296096":"도서", "9296100":"도서", "9296105":"도서"});
 const promotionCounts={도서:0,벽지:0,접적:0};
 for(const v of Object.values(PROMOTION_DESIGNATION_2026))if(v in promotionCounts)promotionCounts[v]++;
 const promotionEntries=ordered.filter(r=>Object.prototype.hasOwnProperty.call(PROMOTION_DESIGNATION_2026,r.id));
@@ -389,7 +391,41 @@ function regionTopics(args,core,similar){
  return rows.sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
 }
 function topicSources(mode){return mode==='all'?['school','region']:mode==='school'||mode==='region'?[mode]:[];}
-const planners={schoolTopics,regionTopics,topicSources,likedStorageKey:LIKED_KEY,storedLikedIds};
+// v2.02.08 · 승진가산점 카드를 주제 피드에 섞는다. 지정 학교(2026 법정 지정
+// 도서·벽지·접적 323교)를 일반 학교 주제 행의 3장마다 한 장씩, 첫 32장
+// 안에서만 사이에 끼워 넣는다. 삽입한 행은 promotionDesignation을 달고
+// 카드에 '승진가산점' 표시가 붙는다. 주제 행의 원래 순서·설명은 그대로이고
+// 승진가산점 전용 주제 행(school-promotion-points)은 따로 그대로 둔다.
+const PROMOTION_WINDOW=32;
+function mixHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mixPromotion(entries,rows,options){const topicId=options?.topicId||'',seed=String(options?.seed||'');
+ if(!Array.isArray(entries)||!Array.isArray(rows))return entries;
+ if(topicId==='school-promotion-points'||/^honor-/.test(topicId)||entries.length<8)return entries;
+ const window=Math.min(entries.length,PROMOTION_WINDOW);
+ const head=entries.slice(0,window),headIds=new Set(head.map(r=>r?.id));
+ // 이 주제의 순서에서 눈에 보이는 앞 32장 밖에 있는 지정 학교를 우선 쓰고,
+ // 없으면 공개 학교명부(rows)의 지정 학교로 채운다. 지정 학교는 같은 행에
+ // 두 번 나오지 않는다.
+ const pool=[],taken=new Set();
+ const add=r=>{if(r&&!headIds.has(r.id)&&!taken.has(r.id)&&Object.prototype.hasOwnProperty.call(PROMOTION_DESIGNATION_2026,r.id)){taken.add(r.id);pool.push(r);}};
+ for(const r of entries.slice(window))add(r);
+ for(const r of rows)add(r);
+ if(!pool.length)return entries;
+ const ordered=pool.sort((a,b)=>mixHash(seed+'|promotion|'+topicId+'|'+a.id)-mixHash(seed+'|promotion|'+topicId+'|'+b.id)||a.id.localeCompare(b.id));
+ const maxInsert=Math.max(1,Math.floor(window/4));
+ const out=[],inserted=new Set();let next=0;
+ for(let i=0;i<head.length;i++){
+  out.push(head[i]);
+  const placed=i+1;
+  if(placed%3===0&&next<ordered.length&&inserted.size<maxInsert){
+   const row=ordered[next++];inserted.add(row.id);
+   out.push({...row,promotionDesignation:PROMOTION_DESIGNATION_2026[row.id],mixedPromotion:true,reason:'승진가산점이 있는 학교'});
+  }
+ }
+ for(let i=window;i<entries.length;i++)if(!inserted.has(entries[i].id))out.push(entries[i]);
+ return out;
+}
+const planners={schoolTopics,regionTopics,topicSources,likedStorageKey:LIKED_KEY,storedLikedIds,mixPromotion,promotionDesignation:PROMOTION_DESIGNATION_2026};
 if(typeof module==='object'&&module.exports)module.exports=planners;
 if(!root?.document||!root.matchMedia||!root.BeaguPersonalFeedCore)return;
 const doc=root.document,html=doc.documentElement,grid=doc.getElementById('beaguUnifiedCards'),host=doc.getElementById('beaguUnifiedDiscovery'),input=doc.getElementById('homeSchoolSearch');
@@ -437,8 +473,8 @@ function controls(item){
  if(prevOff&&doc.activeElement===item.prev)(nextOff?item.track:item.next).focus({preventScroll:true});
  if(nextOff&&doc.activeElement===item.next)(prevOff?item.track:item.prev).focus({preventScroll:true});
  item.prev.disabled=prevOff;item.next.disabled=nextOff;
- const status=item.busy?'자료를 불러오고 있어요…':item.remaining===0?(item.track.childElementCount?(item.source===BOLLY_SOURCE?'볼리에게 물어볼 질문을 모두 살펴봤어요.':'이 주제의 학교·지역을 모두 살펴봤어요.'):'다른 주제에서 소개된 곳을 제외하면 추가 자료가 없어요.') :'';
- if(item.status.textContent!==status)item.status.textContent=status;
+ // v2.02.08: no permanent small print under the rail (status line removed).
+ if(item.status.textContent)item.status.textContent='';
 }
 function load(item,count=4){
  if(!belongs(item)||!item.provider)return;
@@ -459,15 +495,23 @@ function move(item,direction){
  controls(item);
 }
 function makeRow(d){
- const section=element('section','home-topic-row'),header=element('header','home-topic-header'),copy=element('div','home-topic-copy'),title=element('h2','home-topic-title',d.title),description=element('p','home-topic-description',d.description),nav=element('div','home-topic-navigation'),prev=element('button','home-topic-arrow','‹'),next=element('button','home-topic-arrow','›'),track=element('div','home-topic-track'),status=element('p','home-topic-status');
+ const section=element('section','home-topic-row'),header=element('header','home-topic-header'),copy=element('div','home-topic-copy'),title=element('h2','home-topic-title',d.title),nav=element('div','home-topic-navigation'),prev=element('button','home-topic-arrow','‹'),next=element('button','home-topic-arrow','›'),track=element('div','home-topic-track'),status=element('p','home-topic-status');
  section.dataset.rowTopic=d.id;section.dataset.topicSource=d.source;
  title.id='home-topic-title-'+d.id;section.setAttribute('aria-labelledby',title.id);
  prev.type=next.type='button';prev.dataset.topicPrev='';next.dataset.topicNext='';prev.setAttribute('aria-label',d.title+' 이전 카드');next.setAttribute('aria-label',d.title+' 다음 카드');
  track.dataset.topicViewport='';track.tabIndex=0;track.setAttribute('role','group');track.setAttribute('aria-label',d.title+' 카드 가로 목록');
  status.setAttribute('role','status');status.setAttribute('aria-live','polite');
- copy.append(title,description);
- if(d.link&&typeof d.link.href==='string'&&/^[a-z0-9-]+\.html(?:\?[^\s"'<>]*)?$/i.test(d.link.href)){const action=element('a','home-topic-link',d.link.label||'더 알아보기');action.href=d.link.href;copy.append(action);}
- nav.append(prev,next);header.append(copy,nav);section.append(header,track,status);
+ // v2.02.08: the topic description (and its link) is a hover/focus/tap popover,
+ // not permanent small print under the title.
+ const info=element('div','home-topic-info');info.id='home-topic-info-'+d.id;
+ info.append(element('p','home-topic-description',d.description));
+ if(d.link&&typeof d.link.href==='string'&&/^[a-z0-9-]+\.html(?:\?[^\s"'<>]*)?$/i.test(d.link.href)){const action=element('a','home-topic-link',d.link.label||'더 알아보기');action.href=d.link.href;info.append(action);}
+ const infoToggle=element('button','home-topic-info-toggle');
+ infoToggle.type='button';infoToggle.dataset.topicInfoToggle='';infoToggle.setAttribute('aria-expanded','false');infoToggle.setAttribute('aria-controls',info.id);infoToggle.setAttribute('aria-label',d.title+' 설명 보기');
+ const glyph=element('span','home-topic-info-toggle-glyph','i');glyph.setAttribute('aria-hidden','true');infoToggle.append(glyph);
+ copy.append(title,info);
+ nav.append(infoToggle,prev,next);header.append(copy,nav);section.append(header,track,status);
+ infoToggle.addEventListener('click',()=>{const open=section.dataset.infoOpen==='1';closeInfo();if(!open){section.dataset.infoOpen='1';infoToggle.setAttribute('aria-expanded','true');}});
  const item={id:d.id,source:d.source,provider:d.provider,section,track,prev,next,status,remaining:d.total,busy:false,pending:0,scrollFrame:0};
  prev.addEventListener('click',()=>move(item,-1));next.addEventListener('click',()=>move(item,1));
  track.addEventListener('scroll',()=>{
@@ -505,7 +549,7 @@ function render(){
   // DOM order is also the reading/focus order; existing sections retain nodes.
   let previous=null;for(const d of wanted){const item=items.get(d.id);if(!item){renderAgain=true;continue;}const section=item.section;if(previous){if(previous.nextElementSibling!==section)previous.after(section);}else if(grid.firstElementChild!==section)grid.prepend(section);previous=section;}
   grid.append(tail);
-  more.hidden=limit>=all.length;end.textContent=more.hidden&&topicSources(activeMode).every(source=>providers.has(source))?'현재 준비된 주제를 모두 둘러봤어요. 각 행에서 가로로 더 살펴보세요.':'';
+  more.hidden=limit>=all.length;if(end.textContent)end.textContent='';
   sentinel.hidden=more.hidden;observer?.unobserve(sentinel);if(!more.hidden)observer?.observe(sentinel);
  }finally{rendering=false;if(renderAgain){renderAgain=false;render();}}
 }
@@ -537,7 +581,10 @@ function update(){
  root.dispatchEvent(new CustomEvent('beagu:home-topic-mode',{detail:{active,mode:activeMode}}));
  if(active)render();
 }
-root.BeaguHomeTopicRows=Object.freeze({isActive:source=>active&&(!source||topicSources(activeMode).includes(source)),publish,invalidate,fail,schoolTopics:args=>schoolTopics(args,root.BeaguPersonalFeedCore),regionTopics:(args,similar)=>regionTopics(args,root.BeaguPersonalFeedCore,similar)});
+root.BeaguHomeTopicRows=Object.freeze({isActive:source=>active&&(!source||topicSources(activeMode).includes(source)),publish,invalidate,fail,schoolTopics:args=>schoolTopics(args,root.BeaguPersonalFeedCore),regionTopics:(args,similar)=>regionTopics(args,root.BeaguPersonalFeedCore,similar),mixPromotion,promotionDesignation:PROMOTION_DESIGNATION_2026});
+function closeInfo(){for(const row of grid.querySelectorAll('.home-topic-row[data-info-open="1"]')){row.dataset.infoOpen='0';const t=row.querySelector('[data-topic-info-toggle]');if(t)t.setAttribute('aria-expanded','false');}}
+doc.addEventListener('pointerdown',e=>{if(!e.target?.closest?.('.home-topic-row[data-info-open="1"]'))closeInfo();});
+doc.addEventListener('keydown',e=>{if(e.key!=='Escape')return;closeInfo();const a=doc.activeElement;if(a?.matches?.('[data-topic-info-toggle]'))a.blur();});
 function expand(){if(!active)return;limit+=2;render();}
 more.addEventListener('click',expand);
 if(typeof root.IntersectionObserver==='function')observer=new root.IntersectionObserver(entries=>{if(entries.some(e=>e.target===sentinel&&e.isIntersecting)&&!more.hidden)expand();},{rootMargin:'240px'});
