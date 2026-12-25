@@ -236,7 +236,7 @@
         <input class="beagu-bw-input" id="beaguBwSchool" type="text" maxlength="80" autocomplete="off" placeholder="예: 서울 OO초등학교"></label>
       <label class="beagu-bw-field"><span>② 대략적인 시기</span>
         <input class="beagu-bw-input" id="beaguBwDate" type="text" maxlength="60" autocomplete="off" placeholder="예: 12월 3일 · 12월 · 12월 첫째 주"></label>
-      <p class="beagu-bw-note">회원번호와 설문 학교·응답은 서로 연결되지 않아요. 이번에 대조한 내용은 발급 확인 용도로만 쓰이고 따로 기록되지 않으며, 설문 응답 자체는 통계용으로 남아 있어요(지우지 않습니다).</p>
+      <p class="beagu-bw-note">회원번호와 설문 학교·응답은 서로 연결되지 않아요. 이번에 대조한 내용은 발급 확인 용도로만 쓰이고 따로 기록되지 않아요.</p>
       <p class="beagu-bw-fine">확인되는 대로 새 회원번호를 발급해 드려요. 기존 번호를 다른 사람에게 알려 드리는 일은 없어요.</p>
       <button type="button" class="beagu-bw-btn primary" data-act="submit-lost" ${state.busy ? 'disabled' : ''}>접수하기</button>
       <p class="beagu-bw-status" id="beaguBwLostStatus" role="status" aria-live="polite"></p>`,
