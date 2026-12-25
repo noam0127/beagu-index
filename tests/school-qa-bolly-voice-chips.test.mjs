@@ -221,3 +221,44 @@ test("Edge 짧은 감탄·맞장구: clarify가 아니라 가벼운 인사 + 추
     assert.equal(getUsage().used, 0, `${q} 한도 차감 없음`);
   }
 });
+
+test("두세 문장 질문의 후속 질문: 질문 주제에 맞는 다음 질문을 앞에 두고, 방금 물은 질문은 다시 추천하지 않는다", async () => {
+  // 복무 상담(두세 문장) — 조퇴·방학·병가 질문이 먼저 이어진다.
+  resetEdgeHarness();
+  const welfare = await askEdge(
+    "조퇴할 때 교감에게 구두로 보고하고 조퇴 메신저를 남겨야 해요. 그런데 어떤 선생님만 조퇴가 안 될 때가 있어요. 이게 차별일까요?",
+    { level: 0 },
+  );
+  assert.equal(welfare.data.status, "service_answer");
+  const fu = welfare.data.follow_ups || [];
+  assert.ok(fu.length >= 3);
+  assert.match(fu[0].question, /조퇴 구두보고/);
+  assert.ok(fu.some((f) => /방학 중 근무/.test(f.question)));
+
+  // 친목·회식 이야기(두세 문장) — clarify여도 다음 질문 안내(clarify_options)가 친목회 주제로 이어진다.
+  // 「학급 운영비」는 「학급 운영」과 달리 수업 상담(lesson)으로 잘못 들어가지 않는다.
+  resetEdgeHarness();
+  const social = await askEdge(
+    "친목회는 강제가 아니고 복무도 자유로운 편이에요. 다만 교실마다 청소기가 없고 학급 운영비로 사야 해요. 이 정도면 괜찮은 학교인가요?",
+    { level: 0 },
+  );
+  assert.equal(social.data.status, "clarify");
+  assert.notEqual(social.data.support_kind, "lesson");
+  const co = social.data.clarify_options || [];
+  assert.ok(co.length >= 3);
+  assert.match(co[0], /친목회/);
+
+  // 「학급 운영」은 그대로 수업 상담으로 간다.
+  resetEdgeHarness();
+  const lesson = await askEdge("3학년 학급 운영 어떻게 시작해?", { level: 0 });
+  assert.equal(lesson.data.status, "service_answer");
+  assert.equal(lesson.data.support_kind, "lesson");
+
+  // 이미 물은 비율 질문은 연도만 붙은 같은 질문이라도 후속 질문으로 다시 권하지 않는다.
+  resetEdgeHarness();
+  const ratio = await askEdge("부산 조퇴 구두보고 비율 알려줘", { level: 0 });
+  assert.equal(ratio.data.status, "answered");
+  const ratioFu = (ratio.data.follow_ups || []).map((f) => f.question.replace(/\s+/g, ""));
+  assert.equal(ratioFu.some((q) => q.includes("조퇴구두보고")), false);
+  assert.ok(ratioFu.some((q) => q.includes("방학중근무")));
+});
