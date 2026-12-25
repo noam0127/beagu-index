@@ -4000,19 +4000,20 @@ rotateWelcomeBubble();
  * - 비율은 HOME_EXAMPLE_PLAN 그대로 유지한다: 학교1·전보1·안내2·이용법1·지역3
  *   (회전 8개) + 항상 보이는 고정 회원증 2개(pinned).
  * - 페이지를 열거나 새로고침할 때마다 비율은 지키고 문항과 순서를 새로 무작위로 고른다.
- * - 순서: 이 기기의 마지막 목록(캐시) → 코드 기본 목록으로 먼저 그린 뒤
- *   Supabase(2.5초 제한) → data/bolly-home-examples-v1.json → 기본 목록 순으로 확인한다.
+ * - 신뢰하는 원천은 승인된 풀 세 곳뿐이다: Supabase 공개 테이블(2.5초 제한) →
+ *   data/bolly-home-examples-v1.json → 코드 기본 목록. 브라우저 저장소에 남은 목록이나
+ *   인자로 넘어온 임의 목록은 그리지 않는다.
+ * - 처음에는 코드 기본 목록으로 먼저 그린 뒤 위 순서로 확인한다.
  *   내용이 그대로면 다시 그리지 않아 화면이 깜빡이지 않는다.
- * - 개인 학교명은 DB 제약에 더해 여기서도 거른다.
+ * - 예시 질문은 일반 검증(허용 종류·빈값·길이·중복·비율)만 한다. 특정 학교 이름을 코드에 두지 않는다.
  * - 모든 칩은 createElement/textContent로만 그린다(문자열을 HTML로 넣지 않는다).
  * ------------------------------------------------------------------ */
 const HOME_EXAMPLES_API = "https://snvzwrexuqavnfvzgxqj.supabase.co/rest/v1/bolly_home_examples_v1?select=id,kind,label,question,pinned,sort_order&active=eq.true&order=sort_order.asc,id.asc";
 const HOME_EXAMPLES_DATA_URL = "data/bolly-home-examples-v1.json?v=20261225-v202212";
-const HOME_EXAMPLES_CACHE_KEY = "beagu-bolly-home-examples-v1";
 const CHIP_KIND_LABELS = { school: "학교", transfer: "전보", tip: "안내", guide: "이용법", region: "지역", member: "회원증" };
 const HOME_EXAMPLE_PLAN = [["school", 1], ["transfer", 1], ["tip", 2], ["guide", 1], ["region", 3]];
 const HOME_EXAMPLE_KINDS = Object.keys(CHIP_KIND_LABELS);
-const HOME_EXAMPLE_BLOCKED_SCHOOLS = ["\uba85\uc8fc\ucd08", "\uc720\ucc9c\ucd08"]; // 개인 학교명(석담님 학교)은 예시에서 뺀다
+const HOME_EXAMPLE_SOURCES = ["supabase", "json", "fallback"];
 const HOME_EXAMPLE_FALLBACK_ITEMS = [
   { kind: "member", label: "설문 후 참여코드를 잊어버렸어", question: "설문 후 참여코드를 잊어버렸어", pinned: true },
   { kind: "member", label: "설문 후 참여코드를 아는데 회원번호를 모르겠어", question: "설문 후 참여코드를 아는데 회원번호를 모르겠어", pinned: true },
@@ -4078,7 +4079,6 @@ function normalizeHomeExamples(raw) {
     const label = homeExampleCleanText(row.label, 60);
     const question = homeExampleCleanText(row.question, 120);
     if (!label || !question) continue;
-    if (HOME_EXAMPLE_BLOCKED_SCHOOLS.some((name) => label.includes(name) || question.includes(name))) continue;
     const key = kind + "|" + question;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -4145,6 +4145,7 @@ function makeExampleChip(chip) {
 function applyHomeExamples(raw, source, force) {
   const host = document.getElementById("examples");
   if (!host) return false;
+  if (!HOME_EXAMPLE_SOURCES.includes(source)) return false;
   const items = normalizeHomeExamples(raw);
   if (!items) return false;
   host.dataset.exampleSource = source;
@@ -4165,17 +4166,6 @@ function applyHomeExamples(raw, source, force) {
   }
   return true;
 }
-function readCachedHomeExamples() {
-  try {
-    const raw = localStorage.getItem(HOME_EXAMPLES_CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return normalizeHomeExamples(parsed && parsed.items);
-  } catch (_) { return null; }
-}
-function writeCachedHomeExamples(items) {
-  try { localStorage.setItem(HOME_EXAMPLES_CACHE_KEY, JSON.stringify({ savedAt: new Date().toISOString(), items: items })); } catch (_) {}
-}
 function fetchHomeExamplesJson(url, options, timeoutMs) {
   const controller = typeof AbortController === "function" ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
@@ -4192,7 +4182,7 @@ async function refreshHomeExamples() {
     if (typeof SUPABASE_URL === "string" && typeof SUPABASE_PUBLISHABLE_KEY === "string" && SUPABASE_PUBLISHABLE_KEY && typeof fetch === "function") {
       const rows = await fetchHomeExamplesJson(HOME_EXAMPLES_API, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Accept: "application/json" } }, 2500);
       const remote = normalizeHomeExamples(rows);
-      if (remote) { writeCachedHomeExamples(remote); applyHomeExamples(remote, "supabase", false); return "supabase"; }
+      if (remote) { applyHomeExamples(remote, "supabase", false); return "supabase"; }
     }
   } catch (_) {}
   try {
@@ -4204,8 +4194,7 @@ async function refreshHomeExamples() {
   } catch (_) {}
   return "fallback";
 }
-const cachedHomeExamples = readCachedHomeExamples();
-applyHomeExamples(cachedHomeExamples || HOME_EXAMPLE_FALLBACK_ITEMS, cachedHomeExamples ? "cache" : "fallback", true);
+applyHomeExamples(HOME_EXAMPLE_FALLBACK_ITEMS, "fallback", true);
 refreshHomeExamples();
 
 /* 둘러보기 주제피드에서 「볼리에게 물어보기」로 넘어올 때 질문을 미리 채운다.

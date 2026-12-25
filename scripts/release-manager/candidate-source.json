@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.02.15",
-  "name": "바로 찾아 토스하는 코트",
-  "summary": "바로 찾아 토스하는 코트 · 회원번호 재발급이 서버에서 설문 참여를 바로 대조해 새 Lv.2 회원번호(누적 배구공 200개)를 1초 안에 발급합니다. 확인을 기다리거나 「배구토스게임」「게임하고 싶어」라고 말하면 「종료하기」 버튼이 있는 인라인 배구 토스 게임 창이 떠서, 게임하는 동안에도 2.5초마다 상태를 확인해 발급되는 순간 게임을 끝내고 새 회원번호를 보여 줍니다. 서버: beagu-web-feedback-v1 v3 · beagu_private.survey_reissue_index_v1. 위젯·토스 캐시 키를 v202215로 갱신했습니다.",
-  "branch": "dev/v2-02-15-reissue-toss-20261225",
+  "version": "v2.02.16",
+  "name": "이름을 지우는 코트",
+  "summary": "이름을 지우는 코트 · 공개 페이지(index.html·school-qa.html)에 유니코드 이스케이프로 숨겨 두었던 홈 예시 질문 차단 목록과 관계 설명 주석, 필터 줄을 지웠습니다. 예시 질문 클라이언트는 승인된 원천(Supabase 공개 테이블 · data/bolly-home-examples-v1.json · 코드 기본 목록)만 신뢰하고 브라우저 저장소에 남은 목록은 그리지 않으며, 개인 관련 학교 제외는 서버 DB CHECK 제약과 게시 전 검증에서 막습니다. 예시 질문 10개·분류 비율·고정 회원증 2개·폴백 순서는 그대로이고, 계약 테스트를 합성 이름으로 바꾸고 새 개인정보 계약 테스트를 더했습니다.",
+  "branch": "dev/v2-02-16-quiet-brand-20261225",
   "baseline": {
-    "version": "v2.02.14",
-    "sha": "fc5d91121438a1985e76ea22794c0fe3d50910de"
+    "version": "v2.02.15",
+    "sha": "38a44784a8404f64219dc3120b48b7e0d4937d65"
   },
-  "scope_type": "reissue-toss",
+  "scope_type": "privacy-cleanup",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
