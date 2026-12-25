@@ -8369,6 +8369,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 371,
+      "version": "v2.02.24",
+      "name": "안내를 가르는 코트",
+      "scope": "안내를 가르는 코트 · JavaScript를 끈 방문자와 검색 로봇이 읽는 noscript 안내가 학교 검색·비교·참여통계·회원증까지 스크립트 없이 열리는 것처럼 읽히던 문제를 고칩니다. index.html·school-qa.html·home.html의 noscript에서 「스크립트 없이도 공개 자료는 아래에서 볼 수 있어요」를 지우고, 스크립트 없이도 읽을 수 있는 정적 문서(안내·자주 묻는 질문·처음 3분)와 JavaScript를 켜고 이용해 주세요가 필요한 기능(지역검색·학교 비교·참여통계·회원증·둘러보기·기본대화)을 구분해 안내합니다. 정상 화면과 실패 대안 링크는 그대로이고 서버·Edge 정책 변경은 없습니다.",
+      "scope_type": "noscript-static-js",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-24-noscript-static-js-20261226",
+      "baseline_sha": "aa3d5b8d0b04b6fdc2275efed614e4ddfa670062",
+      "dependencies": [
+        "v2.02.23"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
