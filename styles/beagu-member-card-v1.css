@@ -39,10 +39,23 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 .beagu-mc-card-name { margin: 0; font-size: 18px; font-weight: 850; letter-spacing: -.03em; }
 .beagu-mc-card-level { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .32); }
 .beagu-mc-card[data-level="2"] .beagu-mc-card-level { background: rgba(232, 202, 147, .16); color: #f6dca4; border-color: rgba(233, 200, 141, .45); }
-.beagu-mc-number-label { position: relative; z-index: 1; margin: 0 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #bcd3f5; }
+.beagu-mc-number-label { position: relative; z-index: 1; margin: 0 0 5px; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: #dbe8ff; }
 .beagu-mc-card[data-level="2"] .beagu-mc-number-label { color: #e6cf9d; }
-.beagu-mc-number { position: relative; z-index: 1; display: block; margin: 0 0 12px; font-family: ui-monospace, SFMono-Regular, Menlo, "Apple SD Gothic Neo", monospace; font-size: clamp(22px, 7.4vw, 30px); font-weight: 800; letter-spacing: .12em; color: #ffffff; overflow-wrap: anywhere; user-select: text; }
+/* v2.02.18 회원번호 강조 + 바로 복사 — 번호를 강조 상자에 담고 옆에 복사 버튼을 둔다 */
+.beagu-mc-number-box { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; margin: 0 0 4px; padding: 11px 12px 11px 14px; border-radius: 16px; background: rgba(255, 255, 255, .16); border: 1.5px solid rgba(255, 255, 255, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 6px 16px rgba(8, 24, 52, .18); }
+.beagu-mc-number-box[hidden] { display: none !important; }
+.beagu-mc-number { flex: 1 1 auto; min-width: 0; display: block; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, "Apple SD Gothic Neo", monospace; font-size: clamp(25px, 8vw, 36px); font-weight: 900; line-height: 1.15; letter-spacing: .06em; color: #ffffff; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; text-shadow: 0 1px 0 rgba(0, 0, 0, .22); }
 .beagu-mc-card[data-level="2"] .beagu-mc-number { color: #fff3d0; }
+.beagu-mc-number-copy { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 42px; padding: 7px 13px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .75); background: #ffffff; color: #17325c; font: inherit; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; cursor: pointer; box-shadow: 0 3px 10px rgba(8, 24, 52, .22); transition: transform .12s ease, background .12s ease; }
+.beagu-mc-number-copy:hover { background: #f1f6ff; }
+.beagu-mc-number-copy:active { transform: scale(.96); }
+.beagu-mc-number-copy:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
+.beagu-mc-number-copy[hidden] { display: none !important; }
+.beagu-mc-number-copy.is-copied { background: #d8f5e2; border-color: #6bbf8a; color: #0f5132; }
+.beagu-mc-number-copy.is-failed { background: #fde8e6; border-color: #e0a39d; color: #8a1c12; }
+.beagu-mc-copy-toast { position: relative; z-index: 1; margin: 4px 2px 10px; min-height: 17px; font-size: 12.5px; font-weight: 700; color: #d8f5e2; line-height: 1.4; }
+.beagu-mc-copy-toast:empty { display: none; }
+.beagu-mc-card[data-level="2"] .beagu-mc-copy-toast { color: #f3d391; }
 .beagu-mc-card-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .beagu-mc-balls { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; }
 .beagu-mc-balls strong { font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: #ffe08a; }
@@ -96,6 +109,8 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
   body.beagu-page-member-card main#main-content { padding: 16px 12px 56px; }
   .beagu-mc-card { padding: 18px 15px 16px; }
   .beagu-mc-panel { padding: 16px 13px; }
+  .beagu-mc-number-box { padding: 10px 10px 10px 12px; }
+  .beagu-mc-number-copy { min-height: 40px; padding: 6px 10px; font-size: 13px; }
 }
 
 /* v2.01.59 — 회원증 페이지 구성: 비회원 생성 상자 · 현재 위치/레벨업 방법 · 접힘 내역 · 레벨별 혜택 */
@@ -104,7 +119,9 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 .beagu-mc-lv0 { margin-top: 0; }
 .beagu-mc-guest-steps { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 8px; text-align: left; }
 .beagu-mc-guest-steps li { font-size: 14px; line-height: 1.65; color: #33475f; word-break: keep-all; }
-.beagu-mc-guest-steps .beagu-mc-btn { margin-top: 6px; min-height: 42px; font-size: 14px; }
+.beagu-mc-guest-steps .beagu-mc-guest-step-title { display: block; margin: 0 0 2px; font-size: 15.5px; font-weight: 850; letter-spacing: -.02em; color: #163960; }
+.beagu-mc-guest-steps .beagu-mc-guest-step-text { margin: 2px 0 6px; font-size: 13.5px; line-height: 1.55; color: #33475f; word-break: keep-all; }
+.beagu-mc-guest-steps .beagu-mc-btn { margin-top: 2px; min-height: 42px; font-size: 14px; }
 .beagu-mc-guest-issue-note { margin: 8px 0 10px; padding: 7px 10px; border-radius: 12px; background: #eef4ff; border: 1px solid #c9d9f5; font-size: 13px; font-weight: 800; color: #17325c; line-height: 1.45; word-break: keep-all; }
 .beagu-mc-guest-foot { margin: 0; font-size: 12px; color: #52647d; }
 .beagu-mc-guest-foot a { color: #1d4ed8; font-weight: 700; }
@@ -192,6 +209,9 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 .beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-honors span { background: rgba(255, 255, 255, .55); border-color: rgba(11, 99, 179, .28); color: #0b2f52; }
 .beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-track { background: rgba(11, 47, 82, .18); }
 .beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-fill { background: linear-gradient(90deg, #1b73c9, #0b3f73); }
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-number-box { background: rgba(255, 255, 255, .5); border-color: rgba(11, 79, 134, .4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8); }
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-number-copy { background: #ffffff; color: #0b2f52; border-color: rgba(11, 79, 134, .45); }
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-copy-toast { color: #0b4f86; }
 
 /* 회원증 페이지의 디자인 선택 패널 */
 .beagu-mc-design-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin: 10px 0 4px; }

@@ -8231,6 +8231,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 365,
+      "version": "v2.02.18",
+      "name": "이어 듣는 코트",
+      "scope": "이어 듣는 코트 · 회원증(member-card.html) 상단 안내를 「① 회원번호 받기」「② 받은 회원번호로 회원증 열기」 두 단계로 정리하고, 회원번호를 강조 상자에 담아 옆에서 바로 복사(「복사됨」 피드백)할 수 있게 했습니다. 홈 「개인회원으로 시작하기」 설명은 짧고 선명한 두 문장으로 줄였고, 기본대화(index.html·school-qa.html)는 같은 채팅방에서 직전 질문을 previous_question으로 넘겨 문맥을 잇습니다. 「불편접수해줘」「웹 불편접수로 접수해줘」 같은 요청은 질문 한도를 깎지 않고 대화창 안 웹 불편 접수 카드(앞선 사용자 발화를 모아 채움, beagu-web-feedback-v1 web_issue)로 바로 접수합니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "member-home-context-feedback",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-18-member-home-context-feedback-20261226",
+      "baseline_sha": "39d178a5c5140d9b3f2b8c74d7a7d7ded07b40b3",
+      "dependencies": [
+        "v2.02.17"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
