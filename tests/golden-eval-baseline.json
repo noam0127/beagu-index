@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-25T19:15:11.585Z",
- "round": "84회차",
+ "updatedAt": "2026-12-25T19:53:57.948Z",
+ "round": "85회차",
  "passRatePct": 100,
  "passIds": [
   "G001",
@@ -312,6 +312,21 @@
   "R84_B85_POINT",
   "R84_B85_CONF",
   "R84_B85_TONGBO",
-  "R84_B85_SORI"
+  "R84_B85_SORI",
+  "R85_M240_PROTECT",
+  "R85_M240_LEAVE_GUARD",
+  "R85_M240_ESCORT",
+  "R85_M245_INFERTILITY",
+  "R85_M245_VAR",
+  "R85_M232_MISU_EVID",
+  "R85_D241_A",
+  "R85_D241_B",
+  "R85_D241_GUARD",
+  "R85_B86_MORNING",
+  "R85_B86_HYUGE",
+  "R85_B86_HYEOK",
+  "R85_B86_NUNCHI",
+  "R85_B86_DAMUNHWA",
+  "R85_B86_SUB"
  ]
 }

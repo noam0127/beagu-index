@@ -1954,7 +1954,8 @@ test("83회차 소스 계약: 공유 노트 228·229(퇴근 후 연락·배우�
   assert.match(src, /친목회비와 학년 추가 회비 이중 회식·회식 불참 부정적 인식/);
   assert.match(src, /수업 공개 연 2회 중 한 번은 이틀간 전 수업 공개/);
   // 비초등 오인 가드 예외(현장 신호) + 429 안내 FAQ.
-  assert.match(src, /!CAREER_FIELD_SIGNAL_RE\.test\(question\)\) \{/);
+  assert.match(src, /!CAREER_FIELD_SIGNAL_RE\.test\(question\)/);
+  assert.match(src, /!CAREER_MATERNITY_PROTECT_RE\.test\(question\) && !CAREER_INFERTILITY_LEAVE_RE\.test\(question\)\) \{/);
   const quota = SERVICE_FAQ.find((x) => x.id === "quota-wait-message");
   assert.ok(quota, "quota-wait-message FAQ 없음");
   assert.match(quota.answer, /Lv\.0은 5회, Lv\.1은 15회, Lv\.2는 40회/);
@@ -1983,4 +1984,42 @@ test("84회차 소스 계약: 공유 노트 232(본인 출산휴가 90일·미�
   assert.ok(src.includes("친목회가 올해부터 없어져 매우 좋음"));
   assert.ok(src.includes("교직원회의가 이미 정한 사안 통보의 장"));
   assert.ok(src.includes("[\"병가 전화·면담 요구 대응\""));
+});
+
+test("85회차 소스 계약: 공유 노트 240(모성보호시간·임신검진휴가·배우자 동행휴가) + 245(난임치료시술휴가·난임휴직) + 241(연도 평균 vs 같은 학교) + 🧠 배치 86", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 240 — 모성보호시간 하루 2시간·12주 이내/32주 이후 의무 승인 구간(13~31주 금지 아님)·임신검진휴가 10일·배우자 동행휴가 10일.
+  assert.ok(src.includes("const CAREER_MATERNITY_PROTECT_RE = "));
+  assert.ok(src.includes("[모성보호시간·임신검진휴가·배우자 임신검진 동행휴가 — 12주 이내·32주 이후만이 아니다(뮤즈 240)]"));
+  assert.ok(src.includes("임신 기간 중 하루 2시간 범위에서 휴식·병원 진료 등을 위해 쓸 수 있고"));
+  assert.ok(src.includes("12주 이내·32주 이후는 의무 승인 구간일 뿐"));
+  assert.ok(src.includes("13~31주(20주 포함)가 금지 구간이라고 단정하지 마라"));
+  assert.ok(src.includes("임신기간 중 10일 범위의 임신검진휴가를 쓸 수 있다(같은 규정 제20조제16항)"));
+  assert.ok(src.includes("임신검진 동행휴가를 10일 범위에서 따로 쓸 수 있다(같은 규정 제20조제19항, 2025.7.22. 신설)"));
+  assert.ok(src.includes("배우자 출산휴가 20일과 별개 제도이므로 합산해 안내하지 마라"));
+  assert.ok(src.includes("[\"모성보호시간 신청 순서와 증빙\""));
+  // 245 — 난임치료시술휴가 2·3·4일과 난임휴직 구분·사생활 보호.
+  assert.ok(src.includes("const CAREER_INFERTILITY_LEAVE_RE = "));
+  assert.ok(src.includes("[난임치료시술휴가와 난임휴직 — 다른 제도(뮤즈 245)]"));
+  assert.ok(src.includes("「연 6일·최초 4일만 유급」은 민간 근로자 기준(남녀고용평등법 제18조의3)"));
+  assert.ok(src.includes("인공수정 등 시술 총 2일·동결 보존 배아 이식 체외수정 총 3일·난자 채취 체외수정 총 4일"));
+  assert.ok(src.includes("동료에게 치료 사실을 알릴 필요가 없다고 안심시켜라"));
+  assert.ok(src.includes("[\"시술휴가 신청 순서와 증빙\""));
+  // 미숙아 100일 NICU 증빙 결정 보충.
+  assert.ok(src.includes("미숙아 100일은 출산 후 1일 이내 신생아중환자실(NICU) 입원 등 증명자료를 첨부해 신청하는 구조라서"));
+  // 241 — 연도별 지역 평균 변화와 같은 학교 변화 구분 규칙 계산기 + 데이터 해석 원칙 ㉑.
+  assert.ok(src.includes("function parseYearMeanChangeCalc("));
+  assert.ok(src.includes("function buildYearMeanChangeMessage("));
+  assert.ok(src.includes("연도별 지역 평균 변화와 같은 학교 변화 구분"));
+  assert.ok(src.includes("두 해에 점수가 있는 학교가 다를 수 있어요"));
+  assert.ok(src.includes("① 같은 학교가 실제로 달라진 경우 ② 두 해에 점수가 있는 학교 구성이 달라진 경우 ③ 문항·산식·백분위 기준이 달라진 경우"));
+  assert.ok(src.includes("교차연도 실제 패널이 없으면"));
+  assert.ok(src.includes("㉑ 연도별 지역 평균의 변화는 같은 학교의 변화가 아니다"));
+  // 🧠 배치 86.
+  assert.ok(src.includes("또한 배치 86에서 확인된 아침 조회가 한 달에 두 번 이상 있어 수업 시간을 침해"));
+  assert.ok(src.includes("휴게실이 있으나 창고로 사용"));
+  assert.ok(src.includes("혁신학교에 대한 찬성 강요·교사 의견 반영 안 됨·소통 단절"));
+  assert.ok(src.includes("조퇴 시 구두보고 요구·전교직원 앞에서 눈치"));
+  assert.ok(src.includes("다문화 학생 90% 이상·연구실 학교 전체 1개"));
+  assert.ok(src.includes("[\"아침 조회와 수업 시간 침해 기준\""));
 });
