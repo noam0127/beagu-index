@@ -846,3 +846,36 @@ test("67회차 추가: 공유 노트 75 — 교사 정치기본권 질문은 사
   assert.match(fu[1], /정당 가입 제한의 범위/);
   assert.match(fu[2], /정치 이야기가 나올 때/);
 });
+
+
+test("68회차: 공유 노트 79 — 제주 교권 통계·민원대응팀 질문은 지역 안전 순위·존재와 작동을 구분하는 상담으로 가고 후속 칩 3개를 준다", async () => {
+  const q = "제주 교사 38.4%가 침해 경험이라는데 전국 41.8%보다 낮으니 제주 학교가 더 안전한 건가요? 그리고 민원대응팀이 있는 학교면 민원은 팀이 다 처리하나요?";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[지역 교권 통계·민원대응팀 존재와 작동 — 2026-12-25 확인 기준\]/);
+  assert.match(sys, /「제주가 더 안전」으로 번역하면 안 된다/);
+  assert.match(sys, /「팀이 있으니 개인 응대는 끝났다」고 답하지 마라/);
+  assert.equal(sys.includes("[교권·민원·아동학대 신고 실전 절차]"), false);
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /제주 전보를 고민 중이신지/);
+  assert.match(fu[1], /민원대응팀이 실제로 접수부터 처리까지/);
+  assert.match(fu[2], /공식 창구로 돌리는 문장/);
+  // 변형 질문도 같은 상담 경로로 (규칙 비율 질의가 가로채지 않는다)
+  for (const v of [
+    "지역별로 교권 침해 경험이 다른가요? 제주가 제일 안전한가요?",
+    "민원대응팀이 있는 학교면 민원은 팀이 다 처리하나요?",
+    "교권 침해 경험 41.8%라던데 이 조사 믿을 만한가요?",
+  ]) {
+    resetEdgeHarness();
+    const rv = await askEdge(v, { level: 1, aiLevel: "basic" });
+    assert.equal(rv.data.status, "service_answer", v);
+    assert.equal(rv.data.support_kind, "career", v);
+  }
+  // 제주 비율 통계 규칙 질문은 그대로 answered(template)
+  resetEdgeHarness();
+  const rs = await askEdge("2025년 제주 조퇴 구두보고 비율 알려줘", { level: 1, aiLevel: "basic" });
+  assert.equal(rs.data.status, "answered");
+});

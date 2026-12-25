@@ -1402,3 +1402,27 @@ test("67회차 추가: 공유 노트 75 — 친목회 FAQ에 거절 비용·공�
   assert.match(src, /시안 제외와 국정과제 폐기·법 개정 무산은 다른 사안이다/);
   assert.match(src, /찬반 어느 쪽으로도 설득하지 말고/);
 });
+
+
+test("68회차: 🧠 배치 63 현장 통찰과 지역 교권 통계·민원대응팀 지침이 들어 있다", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /또한 배치 63에서 확인된/);
+  assert.match(src, /방학 중 근무 2회 필수와 방학식 날 연가 제한/);
+  assert.match(src, /조퇴 개인사유 금지와 나이스 사유 명시 요구/);
+  assert.match(src, /기피 학년·기피 업무부장 저연차 배정과 고연차의 좋은 학년 연달아 배정/);
+  assert.match(src, /기간제 구인난으로 전담교사가 담임으로 전환/);
+  assert.match(src, /그린스마트 공사로 교실급식·운동장 상실/);
+  assert.match(src, /전담 연구실 없이 학년 연구실에 2명씩 배정·전담 시간에 담임이 자리를 비켜줌/);
+  assert.match(src, /행정직·공무직·비교과\(영양·사서·상담·보건\) 모두 존재, 운동회·학예회 격년, 방학 중 도서관 근무는 사서 담당/);
+  assert.match(src, /CAREER_RIGHTS_SURVEY_REGION_RE/);
+  assert.match(src, /\[지역 교권 통계·민원대응팀 존재와 작동 — 2026-12-25 확인 기준\]/);
+  assert.match(src, /제주 응답 99명 중 38명\(38\.4%\)/);
+  assert.match(src, /전국은 3,552명 중 41\.8%\(1,486명\)/);
+  assert.match(src, /1명이 약 1%p, 피해자 38명 안에서는 1명이 2\.6%p/);
+  assert.match(src, /노조 설문 응답자 기준이지 제주 전체 교사 비율이 아니며/);
+  assert.match(src, /제도적 보호 절차 미이용 81\.6%\(31명\), 지역교보위 개최 1명\(2\.6%\)/);
+  assert.match(src, /개인 소통 창구로 민원을 직접 수신, 민원대응팀 존재를 모름 20\.2%, 팀이 모든 민원을 접수·처리 15\.2%/);
+  assert.match(src, /팀 존재를 아는 교사 중 40\.5%/);
+  assert.match(src, /2027년 3월 신설 예정/);
+  assert.match(src, /서울신문 2026\.12\.25\./);
+});
