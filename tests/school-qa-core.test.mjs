@@ -1577,3 +1577,28 @@ test("74회차: 공유 노트 124·134 — 가족돌봄휴가·가족돌봄휴�
   assert.match(INTERPRETATION_NOTICES.index_not_provided, /한 가지 지표를 정해 주시면/);
   assert.match(INTERPRETATION_NOTICES.index_not_provided, /지역별 지수 비교나 순위는 만들지 않습니다/);
 });
+
+test("74회차 추가: 공유 노트 135(1060 첫 문장 순위 거절 제거·병가 60일·진단서 6일 초과·병조퇴 8시간) + 136(전국 평균에 해당 지역 포함 가중평균)", async () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  const { INTERPRETATION_NOTICES } = await import("../js/school-qa-core.mjs");
+  // 135 뮤즈 1순위 — 공지 첫 문장이 순위 자체를 거절하지 않고 기준을 묻는다.
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /^어떤 기준으로 보고 싶으세요\?/);
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /한 가지 지표를 정해 주시면/);
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /공개된 범위 안에서 학교별 순위와 비교를 볼 수 있어요/);
+  assert.equal(INTERPRETATION_NOTICES.index_not_provided.includes("줄 세우지 않습니다"), false);
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /기준연도·유효 학교 수·공개 범위/);
+  // 135 뮤즈 — 병가 숫자 경계 지침.
+  assert.match(src, /const CAREER_SICK_LEAVE_RE = /);
+  assert.match(src, /\[병가 — 연 60일·진단서 6일 초과·병조퇴 8시간 구분\(뮤즈 135\)\]/);
+  assert.match(src, /연 60일 범위/);
+  assert.match(src, /연 180일 범위/);
+  assert.match(src, /연간 6일을 초과하면 첨부해야 한다/);
+  assert.match(src, /「6일 이상」으로 뭉개지 말고 「6일까지는 진단서 없이, 7일째부터는 진단서」로 정확히 말하라/);
+  assert.match(src, /누계 8시간을 병가 1일로 계산한다/);
+  assert.match(src, /반일 단위가 아니라 시간 누계/);
+  // 136 닷 — 전국 평균에는 그 지역도 들어가는 가중평균 계산.
+  assert.match(src, /function parseRegionWeightedCalc/);
+  assert.match(src, /function buildRegionWeightedCalcMessage/);
+  assert.match(src, /전국 \$\{n1 \+ n2\}개교 평균은 \(\$\{n1\}×\$\{s1\}\+\$\{n2\}×\$\{s2\}\)÷\$\{n1 \+ n2\}=\$\{total\}점이어서/);
+  assert.match(src, /응답자 수가 아니라 유효 학교 수/);
+});

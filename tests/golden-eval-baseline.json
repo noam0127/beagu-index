@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25T13:11:48.195Z",
+ "updatedAt": "2026-12-25T13:18:31.967Z",
  "round": "74회차",
  "passRatePct": 100,
  "passIds": [
@@ -125,6 +125,9 @@
   "R74_B72_FIELD",
   "R74_B73_FIELD",
   "R74_B72_UNSALARIED",
-  "R74_B73_HAKUNWI"
+  "R74_B73_HAKUNWI",
+  "R74_MUSE135_SICK",
+  "R74_MUSE135_SICK_GUARD",
+  "R74_DOT136_WEIGHTED"
  ]
 }

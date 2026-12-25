@@ -1416,3 +1416,40 @@ test("74회차: 공유 노트 134·124 — 가정 값 순위 계산(0점 유효�
   assert.equal(t4.data.status, "service_answer");
   assert.match(t4.data.answer, /A초·B초 12\.5점\(공동 1위\), C초 20점\(3위\)/);
 });
+
+test("74회차 추가: 공유 노트 135 병가(60일·진단서 6일 초과·병조퇴 8시간) 상담 라우팅 + 136 전국 가중평균 계산", async () => {
+  const Q = "올해 병가를 이미 5일 썼는데 또 아파서 이틀 더 쉬어야 할 것 같아요. 진단서가 필요한가요? 병조퇴도 몇 번 했는데 그건 어떻게 계산돼요?";
+  resetEdgeHarness();
+  const d = await askEdge(Q, { level: 0, aiLevel: "basic" });
+  assert.equal(d.data.status, "service_answer");
+  assert.equal(d.data.intent, "teacher_support");
+  assert.equal(d.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[병가 — 연 60일·진단서 6일 초과·병조퇴 8시간 구분\(뮤즈 135\)\]/);
+  assert.match(sys, /누계 7일째부터가 초과이므로 진단서가 필요하다/);
+  assert.match(sys, /누계 8시간을 병가 1일로 계산한다/);
+  assert.equal(sys.includes("[복무·겸용교실·41조 연수 4단계 상담]"), false);
+  assert.equal(sys.includes("[가족돌봄휴가·가족돌봄휴직 — 휴가와 휴직을 구분(뮤즈 124)]"), false);
+  assert.equal(sys.includes("[해결중심 상담 — 예외 질문과 작은 변화]"), false);
+  assert.equal(d.data.follow_ups[0].label, "병가 누계 확인 방법");
+  assert.equal(getUsage().used, 0);
+
+  // 병가 눈치 상담은 제도 계산 지침이 아니라 복무 4단계 상담으로.
+  resetEdgeHarness();
+  const d2 = await askEdge("병가를 내고 싶은데 눈치가 보여서 못 내겠어요. 너무 지쳐요.", { level: 0, aiLevel: "basic" });
+  assert.equal(d2.data.support_kind, "career");
+  const sys2 = getAssistantSystems().join("\n");
+  assert.match(sys2, /\[복무·겸용교실·41조 연수 4단계 상담\]/);
+  assert.equal(sys2.includes("[병가 — 연 60일·진단서 6일 초과·병조퇴 8시간 구분(뮤즈 135)]"), false);
+
+  // 136 닷 — 전국 평균에는 해당 지역도 포함(40×20+60×40)÷100=32, 전국보다 12점 낮음.
+  resetEdgeHarness();
+  const d3 = await askEdge("A지역 40개교의 같은 분야 평균이 20점이고 다른 지역 60개교 평균이 40점이면, A가 전국보다 20점 낮은 거야?", { level: 0, aiLevel: "basic" });
+  assert.equal(d3.data.status, "service_answer");
+  assert.equal(d3.data.title, "전국 평균과 해당 지역 평균의 차이 계산");
+  assert.match(d3.data.answer, /A지역이 다른 지역보다 20점 낮은 건 맞아요/);
+  assert.match(d3.data.answer, /전국 100개교 평균은 \(40×20\+60×40\)÷100=32점이어서, A지역은 전국보다 12점 낮아요/);
+  assert.equal(d3.data.answer.includes("30점"), false);
+  assert.equal(d3.data.answer.includes("낮아요요"), false);
+  assert.equal(getUsage().used, 0);
+});

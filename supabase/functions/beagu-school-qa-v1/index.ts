@@ -1558,6 +1558,9 @@ const CAREER_TRAINING_LEAVE_RE = /국내\s*연수\s*휴직|국내연수휴직|�
 // 가족돌봄휴가(연 10일·자녀 수+1일 유급)와 가족돌봄휴직(1년씩·총 3년) 구분(공유 노트 124 뮤즈, 2026-12-25).
 const CAREER_FAMILY_CARE_RE = /가족\s*돌봄\s*휴(?:가|직)|가족돌봄|돌봄\s*휴가|자녀\s*돌봄.{0,12}(?:휴가|유급)|부모(?:님)?\s*돌봄.{0,12}(?:휴직|휴가|쉬)/;
 
+// 병가 연 60일·진단서 6일 초과·병조퇴 8시간 구분(공유 노트 135 뮤즈, 2026-12-25).
+const CAREER_SICK_LEAVE_RE = /진단서|병조퇴|병외출|병지각|공무상\s*병가|병가.{0,24}(?:60\s*일|180\s*일|일수|한도|누계|며칠|계산|썼|승인|첨부)/;
+
 // 🧠 배치 68·69에서 확인된 현장 표현(조퇴 시혜·학폭 자질 부족·교사 서열 최하·IB 찬성률 수치·업무 쏠림·수석교사 강요·업무분장 뒤집힘·결재 지연 등) — 두세 문장 질문도 상담으로 잇는다(2026-12-25 72회차).
 const CAREER_FIELD_SIGNAL_RE = /성은을\s*베푸|시혜(?:처럼|로|인|를)|교감의?\s*구시대적|(?:학폭|학교\s*폭력).{0,20}(?:자질\s*부족|교사\s*탓|담임\s*탓|교사\s*문제)|(?:자질\s*부족|교사의?\s*자질).{0,12}(?:학폭|담임|교사)|교육\s*공동체.{0,12}서열|서열이?\s*(?:제일|가장)\s*(?:낮|아래)|교사가\s*(?:교육\s*공동체\s*중\s*)?(?:제일|가장)\s*서열|IB\s*후보\s*학교.{0,40}(?:찬성률|찬성율|강압|찬성|반대|선정|의견|이의|되돌|취소)|(?:찬성률|찬성율).{0,12}\d+\s*%|강압적으로\s*제출|10%\s*(?:인원|교사)가?\s*90%|체육\s*부장이\s*영어\s*전담|반대\s*의견.{0,15}해결책|해결책을?\s*요구(?:하는|하)|교사들이?\s*소극적|수석\s*교사.{0,15}(?:불합리|지시|강요|강압|고압)|업무\s*분장\s*시기.{0,8}협조|시기에만\s*협조|회의\s*결과가?\s*뒤집|부장(?:을)?\s*섭외|연구실.{0,20}개인\s*비용|개인\s*비용으로\s*구매|결재\s*근거.{0,8}공문|결재\s*안내.{0,15}(?:마지막|지연|이뤄지지|늦게)|권위적으로\s*대우|동료\s*장학.{0,40}(?:외부\s*컨설팅|동학년\s*전체|전체\s*(?:수업\s*)?참관|2\s*[~∼\-]\s*3\s*회|사전\s*협의)|(?:교실|교무실).{0,10}(?:시건|잠금)\s*장치|주차.{0,12}(?:협소|부족|없).{0,20}(?:조기|일찍|당겨)|스스로\s*출근\s*시간을?\s*당겨|(?:시설\s*관리|허드렛일).{0,10}(?:명령|지시|시키)|한글\s*미해득|한국어를?\s*전혀\s*(?:못|모르)|방학\s*중\s*근무.{0,25}(?:강제|반대|배정|거부|강요|의무|폐지|끝)|(?:교장|교감|관리자).{0,12}(?:권위적|독단)|기피\s*학년.{0,30}(?:전입|신규)|부장\s*인사\s*규정.{0,30}(?:자녀|나이|어리|어리고)|필요하지\s*않은\s*행사|스포츠\s*클럽.{0,15}(?:창설|대회)|교감이?\s*업무\s*분장에?\s*(?:참여하지|적극적이지)|학부모\s*공개\s*체육대회|부장직?을?\s*맡지\s*않으면|부장만\s*안\s*맡으면|승진을?\s*희망.{0,12}체육\s*활동|체육\s*활동.{0,10}승진|관리자\s*중\s*두\s*번째|초관근무|행사로\s*인하여?\s*업무량이?\s*감소하지|6학년\s*담임.{0,10}학폭|업무\s*전담\s*팀.{0,25}(?:담임을?\s*(?:맡지|담당하지)|의사소통)|모듈러\s*(?:건물|교실)|교직원\s*화장실이?\s*있는\s*층.{0,8}없는\s*층|신축동에만|출장비\s*감액|녹색\s*학부모회.{0,20}(?:교사\s*주도|부담)|민주적이라고\s*하나.{0,20}(?:의도를?\s*파악|관리자.{0,6}의도)|남자\s*친목회|기안한?\s*공문.{0,20}(?:자주\s*수정|형식)|실무사가?\s*수행하는\s*업무를?\s*교사|(?:병가|연가).{0,20}3일\s*이상.{0,15}(?:강사|지원)|특근\s*매식비|공개\s*수업\s*참관률|회의가\s*많아\s*복무|아동학대로?\s*협박|반대할\s*경우\s*색출|색출|조퇴\s*시?\s*눈치.{0,15}결재.{0,12}(?:하지\s*않|거부|미이행)|아침\s*스포츠\s*활동.{0,6}감시|온라인.{0,10}연수.{0,10}대면|초과\s*근무.{0,30}수당.{0,14}(?:청구.{0,8}할\s*수\s*없|지급받지|미지급)|학운위.{0,30}(?:체험학습.{0,20}(?:포함|통과|위협)|졸업앨범)|시간\s*강사.{0,14}(?:구하|구함|구인).{0,10}눈치|금요일\s*조퇴.{0,12}눈치|조퇴.{0,16}대면\s*보고.{0,10}상신|5년\s*미만.{0,14}임상\s*장학|연구실.{0,16}창고|셔틀\s*버스.{0,16}갈등|형식적(?:인)?\s*의견\s*수렴|수업\s*감시|실무사.{0,14}(?:업무|일).{0,10}교사가|육시.{0,8}육휴|예산.{0,12}관리자.{0,8}예민|옷차림.{0,10}지적|늘봄.{0,12}교실.{0,8}(?:사용|활용|빌려)|학급\s*수.{0,10}(?:줄어|감소)|결대로자람학교/u;
 // 승진가산점 기준 사실(2026-12-23 조사). 단순 연구학교 지정·승진가산점 인정·
@@ -1596,7 +1599,7 @@ function buildAssistantPrompt(
         "- [수업·학급운영·교실교육과정 심화] 첫 두 문장(내용 재진술 → 감정 반영·타당화) 뒤에, 현직 동료 교사처럼 교실 상황을 먼저 짚고 바로 쓸 수 있는 작은 설계안을 내라. ① 수업·교실교육과정은 「도달할 한 문장 목표 → 덜어낸 핵심 활동 흐름(도입 질문·짝/모둠·정리) → 학생의 자리(역할·선택권·발표 문턱 낮추기) → 수업 안 평가(메모/산출물 1개)」 순서로 제안하라. ② 학급운영·학급자치·생활지도는 상벌점이나 교사 혼자 짊어지는 통제 대신 예측 가능한 규칙·절차(이유 공유·학급회의 합의)와 회복 중심 지도(사실 확인→영향→대안)를 제안하고, 반복 수업 방해·위기는 동학년·관리자 분리·지원을 요청하도록 교사 보호선을 함께 짚어라. ③ 학년·과목이 빠져도 범용 예시 1가지를 먼저 보여 준 뒤, 학년·상황을 붙여 주면 바로 맞춰 다시 짜겠다고 이어 가라.",
       ]
       : []),
-    ...(context.supportKind === "career" && /복무|병가|조퇴|연가|휴가|장기재직|41조|연수|겸용교실|쉴\s*데|휴게실|눈치/.test(question) && !CAREER_FAMILY_CARE_RE.test(question)
+    ...(context.supportKind === "career" && /복무|병가|조퇴|연가|휴가|장기재직|41조|연수|겸용교실|쉴\s*데|휴게실|눈치/.test(question) && !CAREER_FAMILY_CARE_RE.test(question) && !CAREER_SICK_LEAVE_RE.test(question)
       ? [
         "- [복무·겸용교실·41조 연수 4단계 상담] 교육부·교육청 지침이나 법령 조문을 먼저 나열하지 마라(교사가 추가로 지침·규정을 원할 때만 찾아 안내하라). 반드시 다음 4단계를 지켜라: ① 첫 두 문장(재진술·명료화 → 감정 반영·타당화)으로 상황의 심각성과 버거움을 깊이 인정 ② 일반 규정 대신 배구지수 현장 통계([원고 기준 수치] 중 방학 근무 소수·관리자 결정 28.5%, 조퇴 구두보고 '믿기 어렵다' 68.5%, 60명 이하 학교 휴식공간 부족 68.2점 등)를 1~2개 짚어 개인 탓이 아닌 수직적 복무·공간 구조 문제임을 설명 ③ 어느 지역(교육지원청)이신지 여쭤 해당 교육지원청의 관행·역대 유사 성향 학교 안내나 배구지수 설문 기록(survey.html)으로 자연스럽게 연결 ④ 당장 학교 현실을 바꿔 드리지 못하는 한계는 배려 있고 책임감 있게 인정하되, '선생님들의 공동 현상황을 차곡차곡 기록해 차차 더 자유로운 학교를 만드는 것이 배구지수의 목표'임을 진심으로 전하라.",
       ]
@@ -1656,7 +1659,7 @@ function buildAssistantPrompt(
         "- [교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준] 교사 정치기본권이 10년 계획에서 빠지는지, 정당 가입이 가능해지는지 묻는 질문이면 첫 두 문장(내용 재진술 → 감정 반영·타당화) 뒤에 ① 확정 여부부터 구분하라: 한국일보 2026.12.17. 보도는 국가교육위원회가 2026.12.28. 공개 예정인 2028~2037년 국가교육발전계획 시안에 초등 교과서 한자 병기와 교원 정치기본권 보장 내용을 담지 않는 방향으로 잠정 결정·내부 논의를 마무리했다고 전했다(한자 병기 대신 어려운 어휘 해설 제공 방침). 더에듀(2026.12.22.)와 조선에듀(2026.12.18.)는 12.16. 비공개 워크숍에서 별도 표결 없이 제외가 잠정 결정된 것으로 전해졌다고 보도했으나 확정은 아니고, 12.28. 본회의 의결 예정이며 의견 수렴 뒤 2027년 3월 최종안을 확정할 계획이다 — 12.17. 잠정 보도는 확정 결정이 아니니 12.28. 시안 의결 전에는 「빠졌다」고 단정하지 마라 ② 현행 정당법은 초·중·고등학교 교사의 정당 가입을 제한하고 있으며(조선에듀 2026.12.18.) 선거운동 등 정치활동도 제한된다 — 시안 제외 전망이 이 현행 제한을 바꾸지 않는다. 시안에 담기는 것과 법이 바뀌는 것은 다르고(정치기본권 보장은 국회 법률 개정 필요), 「이제 정당 가입이 된다」거나 「영구히 불가능하다」고 단정하지 마라 — 「영영 안 된다」고도 「곧 된다」고도 하지 마라. 현행 제약은 지금도 유효하다 ③ 시안에서 빠지더라도 국정과제가 자동으로 폐기되는 것은 아니며 교육부·국회가 별도로 법률 개정을 추진할 수 있다(더에듀 2026.12.22.) — 시안 제외와 국정과제 폐기·법 개정 무산은 다른 사안이다. 교원 정치기본권 확대는 대통령 공약이자 123대 국정과제 102번(학교자치와 교육 거버넌스 혁신)에 명시돼 있으나 시안 포함 여부는 확정되지 않았고, 국정과제에 있다는 것과 시행 시기가 정해졌다는 것도 다르다 — 국정과제를 말할 때는 「교원 정치기본권 확대는 123대 국정과제 102번(학교자치와 교육 거버넌스 혁신)에 담겨 있지만, 국정과제에 있다는 것이 시안 포함이나 시행을 뜻하지는 않아요」처럼 국정과제 102번을 숫자로 꼭 밝혀라 ④ 교육대개혁국민운동본부가 12.21. 제외 방침 철회를 요구하는 성명을 냈으나 이는 단체 입장이므로 사실 확정과 구분해 소개하라 ⑤ 찬반 어느 쪽으로도 설득하지 말고 선생님의 기대나 실망을 가볍게 넘기지 말며, 사실 문단 끝에 출처·날짜 한 줄을 붙여라(예: 「(한국일보 2026.12.17.; 더에듀 2026.12.22.)」). 묻지 않았으면 정치·교원단체 이야기를 먼저 꺼내지 마라 ⑥ 교과서 한자 병기 질문이 함께 오면 한자 병기 제외도 시안 단계이고 어휘 해설 제공은 방침 보도 수준이라고 구분하라 ⑦ 답변 끝에 ① 12.28. 시안 공개 뒤 확정 내용을 함께 확인할지 ② 현행 제한의 범위(가입·의사 표현)를 나눠 볼지 ③ 학교에서 정치 이야기가 나올 때 곤란한 장면이 있는지(한자 병기·교과서 질문이 함께 왔으면 「한자 어휘 해설이 수업에 주는 변화」) 중 하나를 질문으로 건네라.",
       ]
       : []),
-    ...(context.supportKind === "career" && !/교권|교보위|아동\s*학대|악성\s*민원|민원|학부모\s*신고|협박|폭언|폭행|교육활동\s*(?:침해|방해)/.test(question) && !CAREER_RIGHTS_COMMITTEE_RE.test(question) && !CAREER_PARENTAL_LEAVE_RE.test(question) && !CAREER_FAMILY_CARE_RE.test(question) && !CAREER_LEGAL_SUPPORT_RE.test(question) && !CAREER_TRANSFER_SCORE_RE.test(question) && !CAREER_SCHOOL_CHOICE_RE.test(question) && !CAREER_REGRET_RE.test(question) && !CAREER_STUDENT_RECORD_RE.test(question) && !CAREER_DOUBLE_SIDED_RE.test(question) && !CAREER_ADMIN_ZERO_RE.test(question) && !CAREER_VALUE_CONFLICT_RE.test(question) && !CAREER_POLITICAL_RIGHTS_RE.test(question) && !CAREER_CORRECTION_RE.test(question) && !CAREER_CORRECTION_RE.test(String(context.previousQuestion ?? "")) && !listenOnlyCounsel && !CAREER_SPECIAL_LEAVE_RE.test(question)
+    ...(context.supportKind === "career" && !/교권|교보위|아동\s*학대|악성\s*민원|민원|학부모\s*신고|협박|폭언|폭행|교육활동\s*(?:침해|방해)/.test(question) && !CAREER_RIGHTS_COMMITTEE_RE.test(question) && !CAREER_PARENTAL_LEAVE_RE.test(question) && !CAREER_FAMILY_CARE_RE.test(question) && !CAREER_SICK_LEAVE_RE.test(question) && !CAREER_LEGAL_SUPPORT_RE.test(question) && !CAREER_TRANSFER_SCORE_RE.test(question) && !CAREER_SCHOOL_CHOICE_RE.test(question) && !CAREER_REGRET_RE.test(question) && !CAREER_STUDENT_RECORD_RE.test(question) && !CAREER_DOUBLE_SIDED_RE.test(question) && !CAREER_ADMIN_ZERO_RE.test(question) && !CAREER_VALUE_CONFLICT_RE.test(question) && !CAREER_POLITICAL_RIGHTS_RE.test(question) && !CAREER_CORRECTION_RE.test(question) && !CAREER_CORRECTION_RE.test(String(context.previousQuestion ?? "")) && !listenOnlyCounsel && !CAREER_SPECIAL_LEAVE_RE.test(question)
       ? [
         "- [해결중심 상담 — 예외 질문과 작은 변화] 상담·고충 질문을 '버티라'는 말로 끝내지 마라. ① 예외 질문: 힘들었던 상황에서도 조금이라도 덜 불편했던 회의·동료·순간이 있었는지 묻고, 그때와 달랐던 조건(사전 안건 공유·의견을 함께 낸 동료·서면 의견 제출 등)을 찾아 내년에 확보하고 싶은 1가지로 구체화하라. ② 다음 변화 질문: 상황이 지금보다 조금 나아졌다면 가장 먼저 무엇이 달라졌을지 물어라. ③ 지원 선택지: 동료와 함께 바꿀 절차와 관리자에게 요청할 절차 중 무엇부터 정리할지 골라 주어라. 이런 질문은 답변 끝에 한 번에 하나만 던지고, 실제로 있었던 예외를 꾸며내지 마라. 힘든 상황을 개인의 긍정성 부족으로 돌리지 말고 상담자 척도(0~10점)를 배구지수와 섞지 마라. 권리 침해·위기 신호가 보이면 작은 변화보다 보호 절차와 공식 상담 연결을 먼저 짚어라. 선생님이 「편하게 의견을 냈던 회의는 한 번도 없었다」처럼 예외가 없다고 답하면 예외를 꾸며내거나 몰아가지 말고, 「그런 경험이 한 번도 없으셨다면 혼자 바꾸기 어렵게 느껴지시겠어요」처럼 먼저 인정한 뒤 다음 회의에서 바뀌면 좋을 조건·작은 변화 조건을 함께 탐색하라. 동료 모두가 실제로 찬성한다거나 관리자 의도를 단정하지 말고, 증거 기록·믿을 만한 사람과의 상의·절차적 지원을 상황에 맞게 안내하라. 서면 의견·기록을 권하기 전에는 보복·노출 위험이 없는지 먼저 확인하게 하고, 익명을 보장하는 것처럼 말하지 마라.",
       ]
@@ -1679,6 +1682,11 @@ function buildAssistantPrompt(
     ...(context.supportKind === "career" && CAREER_FAMILY_CARE_RE.test(question)
       ? [
         "- [가족돌봄휴가·가족돌봄휴직 — 휴가와 휴직을 구분(뮤즈 124)] 자녀 돌봄과 부모 돌봄이 겹친 자리임을 첫 두 문장(내용 재진술 → 감정 반영·타당화)으로 먼저 인정하라. 그리고 휴가와 휴직을 또렷이 나눠 안내하라: ① 가족돌봄휴가(국가공무원 복무규정 제20조제14항, 교원은 교원휴가에 관한 예규 제8조제5항 등을 통해 적용)는 연간 10일 범위이고, 사유는 어린이집·유치원·학교의 휴업·휴원·휴교, 공식 행사·교사 상담, 졸업 후 다음 유치원·학교 입학 전까지의 돌봄(2026.6.23. 개정으로 추가), 병원 진료·예방접종 동행, 가족 질병·사고·노령 돌봄 등이다 ② 유급 범위(같은 규정 제20조제15항)는 원칙이 무급이고 자녀를 돌보기 위한 경우에만 자녀 수에 1을 더한 일수까지 유급이다(자녀 1명 2일·2명 3일·3명 4일, 장애인 자녀가 있거나 한부모가족지원법상 모·부이면 1일 추가). 부모·손자녀 돌봄은 유급 계산에 들어가지 않는다. 유급 일수가 늘어도 연간 총 10일 상한은 그대로다 — 「10일 전부 유급」으로 말하지 마라 ③ 가족돌봄휴직(교육공무원법 제44조제1항제9호)은 조부모·부모(배우자 부모 포함)·배우자·자녀·손자녀를 부양·돌보기 위해 필요한 경우이고, 기간은 같은 법 제45조제1항제8호로 1년 이내·재직기간 중 총 3년을 초과할 수 없어 「3년을 한 번에」 쓰는 구조가 아니다(조부모·손자녀는 대통령령 요건). 봉급은 공무원보수규정 제28조 구조상 지급 대상이 아니고 봉급 외 수당·승급·경력 반영은 별도 규정이니 단정하지 말고 확인 경로로 안내하라 ④ 돌봄이 필요한 자리의 무게를 먼저 인정하되, 제도가 있다는 말과 실제로 쓸 수 있는 분위기는 다르므로 신청 경로(나이스 전자결재·학교 행정실·교육청 복무 담당)와 학교 확인을 함께 안내하고 「눈치 보지 마세요」로만 덮지 마라 ⑤ 휴가와 휴직을 같은 제도처럼 섞지 말고, 사실 문단 끝에 출처 한 줄 「(국가공무원 복무규정, 대통령령 제36728호, 2026.10.2. 시행; 교원휴가에 관한 예규, 교육부예규 제104호, 2026.2.27. 시행; 교육공무원법, 법률 제21656호, 2026.11.20. 시행)」을 붙여라 ⑥ 답 끝에는 질문 하나 — 지금 필요한 것이 며칠 단위의 휴가인지, 길게 쉬는 휴직인지.",
+      ]
+      : []),
+    ...(context.supportKind === "career" && CAREER_SICK_LEAVE_RE.test(question)
+      ? [
+        "- [병가 — 연 60일·진단서 6일 초과·병조퇴 8시간 구분(뮤즈 135)] 아프면서 진단서까지 챙겨야 하는 자리임을 첫 두 문장(내용 재진술 → 감정 반영·타당화)으로 먼저 인정하라. 그리고 숫자 경계를 정확히 안내하라: ① 교원 병가는 교원휴가에 관한 예규(교육부예규 제104호, 2026.2.27. 시행) 제6조에 따라 국가공무원 복무규정을 따르고, 복무규정 제18조는 질병·부상으로 직무 수행이 어렵거나 감염병으로 다른 사람의 건강에 영향을 줄 우려가 있으면 연 60일 범위에서 병가를 승인할 수 있다(공무상 질병·부상은 연 180일 범위) ② 「승인할 수 있다」는 재량이지 자동 부여가 아니고, 학교장 승인과 수업 결손 조치(보결 등)가 함께 간다 ③ 진단서는 병가 일수가 연간 6일을 초과하면 첨부해야 한다(같은 규정 제18조제3항) — 이미 5일을 썼다면 이번 이틀 가운데 누계 7일째부터가 초과이므로 진단서가 필요하다. 「6일 이상」으로 뭉개지 말고 「6일까지는 진단서 없이, 7일째부터는 진단서」로 정확히 말하라 ④ 병지각·병조퇴·병외출은 누계 8시간을 병가 1일로 계산한다 — 반일 단위가 아니라 시간 누계이며, 그 시간이 병가 누계에 더해진다 ⑤ 병가 일수가 1일 미만이면 연가 1일 가산 대상이 될 수 있지만(예규 제5조제5항 취지), 아픈데 참으라고 권하는 말로 바꾸지 마라 ⑥ 연 60일이 있어도 보결이 안 서면 쓰기 어려운 현실을 가볍게 넘기지 말고, 승인·보결·누계 확인은 학교 행정실·교육청 복무 담당에서 확인한다고 안내하라 ⑦ 사실 문단 끝에 출처 한 줄 「(교원휴가에 관한 예규, 교육부예규 제104호, 2026.2.27. 시행; 국가공무원 복무규정, 대통령령 제36728호, 2026.10.2. 시행)」을 붙이고, 법률 자문을 대신하지 않음을 한 문장으로 밝혀라 ⑧ 답 끝에는 질문 하나 — 지금 가장 걱정되는 것이 진단서인지, 보결인지, 몸 상태인지.",
       ]
       : []),
     ...(context.supportKind === "career" && CAREER_LEGAL_SUPPORT_RE.test(question)
@@ -2230,6 +2238,7 @@ function buildScoreCalcMessage(calc: ScoreCalc, question: string): string {
       : `${g.names[0]} ${g.score}점(${g.rank}위)`)).join(", ")
     : groups.map((g) => `${g.names[0]} ${g.score}점`).join(", ");
   const directionLine = `「${orderLabel}」는 그 분야에서 부담이 ${wantsHigh ? "큰" : "낮은"} 쪽을 앞에 두는 순서라는 뜻이에요. 분야별 지수 8종은 모두 높을수록 그 항목의 교사 부담이 크다는 방향의 참고값이고(만족도처럼 높을수록 좋은 쪽인 문항과 섞지 않아요), 학교 전체를 평가하는 순위·등급은 아니에요.`;
+  const topMeaning = `${orderLabel} 1위는 그 지표의 부담이 ${wantsHigh ? "가장 큰" : "가장 적은"} 학교라는 뜻이고, 학교 전체가 가장 좋은 학교라는 뜻은 아니에요.`;
 
   if (hasMissing) {
     return [
@@ -2243,8 +2252,36 @@ function buildScoreCalcMessage(calc: ScoreCalc, question: string): string {
   const zeroLine = scored.some((s) => s.score === 0) ? " 0점도 자료가 없는 게 아니라 적어 주신 유효한 값이라 그대로 넣었어요." : "";
   return [
     `질문에 적어 주신 가정 값으로 계산해 볼게요. ${scored.length}개교(${names}) 모두 점수가 있어서 점수가 있는 ${scored.length}개교 기준이에요.${asksAverage ? ` 평균은 ${mean}점이에요.` : ""} ${directionLine}`,
-    `${orderLabel}로는 ${orderText}이에요.${tieLine}${zeroLine}`,
-    `이 값은 선생님이 적어 주신 가정 값으로 계산한 예시이고 실제 학교 수치가 아니에요. 학교 전체를 평가하는 순위·등급은 아니며, 실제 학교를 비교할 때는 같은 지표·같은 연도의 공개 승인 자료만 쓰고 응답 수(n)와 소표본 한계를 함께 봐요.`,
+    `${orderLabel}로는 ${orderText}이에요. ${topMeaning}${tieLine}${zeroLine}`,
+    `이 값은 선생님이 적어 주신 가정 값으로 계산한 예시이고 실제 학교 수치가 아니에요. 학교 전체를 평가하는 순위·등급은 아니며, 실제 학교를 비교할 때는 같은 지표·같은 연도의 공개 승인 자료만 쓰고 기준연도·유효 학교 수·공개 범위와 응답 수(n)를 함께 붙이고 소표본이면 순위보다 주의 문구를 먼저 둬요. 학교 순위의 n은 응답자 수가 아니라 유효 학교 수예요.`,
+  ].join("\n\n");
+}
+
+// 2026-12-25 공유 노트 136(닷 훈련 025) — 전국 평균과 해당 지역을 뺀 평균의 차이.
+// 전국 평균에는 그 지역도 들어가므로(학교 동일가중) 「다른 지역과의 차이」와 「전국과의 차이」를 구분해 계산한다.
+type RegionWeightedCalc = { region: string; n1: number; s1: number; n2: number; s2: number };
+
+function parseRegionWeightedCalc(question: string): RegionWeightedCalc | null {
+  const q = String(question ?? "");
+  if (!/전국/.test(q)) return null;
+  const a = /([A-Za-z가-힣]{1,8})\s*지역\s*(\d{1,4})\s*개교[^0-9]{0,40}?([0-9]{1,3}(?:\.[0-9]+)?)\s*점/u.exec(q);
+  const b = /(?:다른|나머지|타|그\s*밖의?)\s*(?:지역|시도|도)?\s*(\d{1,4})\s*개교[^0-9]{0,40}?([0-9]{1,3}(?:\.[0-9]+)?)\s*점/u.exec(q);
+  if (!a || !b) return null;
+  const n1 = Number(a[2]); const s1 = Number(a[3]); const n2 = Number(b[1]); const s2 = Number(b[2]);
+  if (!(n1 > 0) || !(n2 > 0)) return null;
+  return { region: a[1], n1, s1, n2, s2 };
+}
+
+function buildRegionWeightedCalcMessage(calc: RegionWeightedCalc): string {
+  const { region, n1, s1, n2, s2 } = calc;
+  const total = Math.round((n1 * s1 + n2 * s2) / (n1 + n2) * 10) / 10;
+  const gapToOther = Math.round(Math.abs(s1 - s2) * 10) / 10;
+  const gapToTotal = Math.round(Math.abs(s1 - total) * 10) / 10;
+  const lowerWord = s1 < total ? "낮아요" : s1 > total ? "높아요" : "같아요";
+  const lowerWordOther = s1 < s2 ? "낮은" : s1 > s2 ? "높은" : "같은";
+  return [
+    `질문에 적어 주신 가정 값으로 계산해 볼게요. ${region}지역이 다른 지역보다 ${gapToOther}점 ${lowerWordOther} 건 맞아요. 그런데 전국 평균에는 ${region}지역도 들어가요. 전국 ${n1 + n2}개교 평균은 (${n1}×${s1}+${n2}×${s2})÷${n1 + n2}=${total}점이어서, ${region}지역은 전국보다 ${gapToTotal}점 ${lowerWord}.`,
+    `이 계산은 0~100의 같은 해 부담 분야 점수라는 가정이고, n은 응답자 수가 아니라 유효 학교 수예요. 결과는 합성 예시이며, 비교 대상(전국에는 그 지역이 포함돼요)과 승인 범위·판본이 다른 실제 자료를 임의로 합쳐 계산하지는 않아요.`,
   ].join("\n\n");
 }
 
@@ -4565,6 +4602,11 @@ function suggestionFollowUps(sido: string | null, question: string): Array<{ id:
 
 // 상담 응답의 후속 질문 칩 — 같은 고민 안에서 이어 볼 선택지(2026-12-25 공유 노트 32·27·29).
 const CAREER_COUNSEL_FOLLOWUPS: Array<[RegExp, Array<[string, string]>]> = [
+  [/병가.{0,24}(?:진단서|60\s*일|6\s*일|누계|일수|한도|썼|계산)|진단서|병조퇴|병외출|병지각/, [
+    ["병가 누계 확인 방법", "병가와 병조퇴 누계는 어디서 어떻게 확인하나요?"],
+    ["공무상 병가 해당 여부", "공무상 병가는 어떤 경우에 해당하고 어떻게 신청하나요?"],
+    ["병가 뒤 연가 가산 영향", "병가를 쓴 뒤 연가 가산에는 어떤 영향이 있나요?"],
+  ]],
   [/가족\s*돌봄\s*휴(?:가|직)|가족돌봄|자녀\s*돌봄.{0,12}(?:휴가|유급)|부모(?:님)?\s*돌봄/, [
     ["자녀 둘 기준 유급 3일 계산 확인", "자녀 둘이면 가족돌봄휴가 유급 일수가 며칠인지 다시 확인해 주세요"],
     ["가족돌봄휴직 신청·승인 경로", "가족돌봄휴직은 어디에 어떻게 신청하고 누가 승인하나요?"],
@@ -5048,8 +5090,8 @@ const STATISTICS_SIGNAL_RE =
 function matchTeacherSupport(question: string, previousQuestion?: string | null): TeacherSupportKind | null {
   const q = String(question ?? "");
   if (CRISIS_SIGNAL_RE.test(q)) return "crisis";
-  if (STATISTICS_SIGNAL_RE.test(q) && !CAREER_STUDENT_SUPPORT_RE.test(q) && !CAREER_FAMILY_CARE_RE.test(q)) return null;
-  if (CAREER_FAMILY_CARE_RE.test(q) || CAREER_STUDENT_SUPPORT_RE.test(q) || CAREER_BURNOUT_RE.test(q) || CAREER_FIELD_SIGNAL_RE.test(q) || CAREER_CORRECTION_RE.test(q) || CAREER_RESEARCH_SCHOOL_RE.test(q) || CAREER_TASK_RULE_RE.test(q) || CAREER_LESSON_OBSERVATION_RE.test(q) || CAREER_RIGHTS_SURVEY_REGION_RE.test(q) || CAREER_SPECIAL_LEAVE_RE.test(q) || CAREER_MESSAGE_DRAFT_RE.test(q) || CAREER_FINE_RE.test(q) || CAREER_FAIR_TASK_RE.test(q) || CAREER_TRAINING_LEAVE_RE.test(q) || COUNSEL_LISTEN_ONLY_RE.test(q)) return "career";
+  if (STATISTICS_SIGNAL_RE.test(q) && !CAREER_STUDENT_SUPPORT_RE.test(q) && !CAREER_FAMILY_CARE_RE.test(q) && !CAREER_SICK_LEAVE_RE.test(q)) return null;
+  if (CAREER_FAMILY_CARE_RE.test(q) || CAREER_SICK_LEAVE_RE.test(q) || CAREER_STUDENT_SUPPORT_RE.test(q) || CAREER_BURNOUT_RE.test(q) || CAREER_FIELD_SIGNAL_RE.test(q) || CAREER_CORRECTION_RE.test(q) || CAREER_RESEARCH_SCHOOL_RE.test(q) || CAREER_TASK_RULE_RE.test(q) || CAREER_LESSON_OBSERVATION_RE.test(q) || CAREER_RIGHTS_SURVEY_REGION_RE.test(q) || CAREER_SPECIAL_LEAVE_RE.test(q) || CAREER_MESSAGE_DRAFT_RE.test(q) || CAREER_FINE_RE.test(q) || CAREER_FAIR_TASK_RE.test(q) || CAREER_TRAINING_LEAVE_RE.test(q) || COUNSEL_LISTEN_ONLY_RE.test(q)) return "career";
   if (LESSON_SIGNAL_RE.test(q)) return "lesson";
   if (CAREER_SIGNAL_RE.test(q)) return "career";
   // 직전 질문이 상담이었다면 짧은 후속 답변(예: 「편하게 의견을 냈던 회의는 한 번도 없었어요」)도
@@ -7363,7 +7405,7 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
   if (rule.ok && (CAREER_DOUBLE_SIDED_RE.test(question) || CAREER_STUDENT_RECORD_RE.test(question) ||
       CAREER_VALUE_CONFLICT_RE.test(question) || CAREER_ADMIN_ZERO_RE.test(question) ||
       CAREER_RESEARCH_SCHOOL_RE.test(question) || CAREER_TASK_RULE_RE.test(question) ||
-      CAREER_POLITICAL_RIGHTS_RE.test(question) || CAREER_RIGHTS_SURVEY_REGION_RE.test(question) || CAREER_SPECIAL_LEAVE_RE.test(question) || CAREER_MESSAGE_DRAFT_RE.test(question) || CAREER_FINE_RE.test(question) || CAREER_FAIR_TASK_RE.test(question) || CAREER_STUDENT_SUPPORT_RE.test(question) || CAREER_BURNOUT_RE.test(question) || CAREER_FIELD_SIGNAL_RE.test(question) || CAREER_CORRECTION_RE.test(question) || CAREER_LEGAL_SUPPORT_RE.test(question) || CAREER_FAMILY_CARE_RE.test(question) || COUNSEL_LISTEN_ONLY_RE.test(question)) &&
+      CAREER_POLITICAL_RIGHTS_RE.test(question) || CAREER_RIGHTS_SURVEY_REGION_RE.test(question) || CAREER_SPECIAL_LEAVE_RE.test(question) || CAREER_MESSAGE_DRAFT_RE.test(question) || CAREER_FINE_RE.test(question) || CAREER_FAIR_TASK_RE.test(question) || CAREER_STUDENT_SUPPORT_RE.test(question) || CAREER_BURNOUT_RE.test(question) || CAREER_FIELD_SIGNAL_RE.test(question) || CAREER_CORRECTION_RE.test(question) || CAREER_LEGAL_SUPPORT_RE.test(question) || CAREER_FAMILY_CARE_RE.test(question) || CAREER_SICK_LEAVE_RE.test(question) || COUNSEL_LISTEN_ONLY_RE.test(question)) &&
       matchTeacherSupport(question, previousForPrompt)) {
     Object.assign(rule, { ok: false, reason: "counsel_priority" });
   }
@@ -7420,9 +7462,37 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     });
   }
 
+  // 4-0-c) 전국 평균과 해당 지역을 뺀 평균의 차이(2026-12-25 공유 노트 136 닷 025) —
+  //      질문에 적힌 가정 값만으로 계산하고 한도는 차감하지 않는다.
+  const weightedCalc = parseRegionWeightedCalc(question);
+  if (!rule.ok && weightedCalc) {
+    const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+    const calcText = buildRegionWeightedCalcMessage(weightedCalc);
+    logEvent("region_weighted_calc");
+    await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+    return jsonResponse(200, {
+      status: "service_answer",
+      intent: "service_faq",
+      title: "전국 평균과 해당 지역 평균의 차이 계산",
+      answer: calcText,
+      message: calcText,
+      answer_links: buildSiteAnswerLinks({ intent: "interpretation", topic: "index_meaning", question }),
+      follow_ups: [
+        { id: "calc_1", label: "분야별 지수 읽는 법", question: "2026년 분야별 지수 8종은 어떻게 읽나요?" },
+        { id: "calc_2", label: "응답 1~2명 학교 읽는 법", question: "응답이 1~2명뿐인데 믿을 수 있나요?" },
+        { id: "calc_3", label: "백분위는 어떻게 해석해요?", question: "백분위는 어떻게 해석해요?" },
+      ],
+      ...basePayload,
+      ai_level: aiLevel,
+      remaining: usage?.remaining ?? null,
+      limit: dailyLimit,
+      resets_at: usage?.resets_at ?? null,
+    });
+  }
+
   // 4-1) 배구지수 서비스 자체를 묻는 질문은 공개 집계 대신 기존 안내·FAQ
   //      문구(SERVICE_FAQ)로 답한다. 규칙 매칭 다음, AI 해석 전이며 한도는 차감하지 않는다.
-  if (!rule.ok && !COUNSEL_LISTEN_ONLY_RE.test(question) && !(CAREER_BURNOUT_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_TRAINING_LEAVE_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_FIELD_SIGNAL_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_FAMILY_CARE_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question))) {
+  if (!rule.ok && !COUNSEL_LISTEN_ONLY_RE.test(question) && !(CAREER_BURNOUT_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_TRAINING_LEAVE_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_FIELD_SIGNAL_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_FAMILY_CARE_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_SICK_LEAVE_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question))) {
     const serviceFaq = matchServiceFaq(question);
     if (serviceFaq.ok) {
       const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
