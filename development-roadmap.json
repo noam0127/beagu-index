@@ -8346,6 +8346,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 370,
+      "version": "v2.02.23",
+      "name": "때를 아는 코트",
+      "scope": "때를 아는 코트 · 숨겨진 상태 메시지(질문 한도 소진·한도 확인 중·Lv.1 인증 성공·미인증 배지)가 실제 상태가 아닌데도 정적 HTML 텍스트에 함께 읽히던 문제를 고칩니다. 한도 초과 카드는 실제로 한도가 소진됐을 때, Lv.1 인증 성공 문구는 인증이 성립한 순간에만 스크립트가 만들어 접근성 알림(role=status)으로 보여 주며, 정적 HTML에는 중립 안내만 남깁니다. 정상 화면의 동작과 문구는 그대로이고 서버·Edge 정책 변경은 없습니다.",
+      "scope_type": "hidden-state-dynamic",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-23-hidden-state-dynamic-20261226",
+      "baseline_sha": "b4be91c65a1971ea5facdde871ce7f31700ddcb7",
+      "dependencies": [
+        "v2.02.22"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

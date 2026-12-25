@@ -118,9 +118,10 @@ check('widget empty-answer text offers retry or look up', widget.includes("'지�
 }
 
 // ── 4. 한도 안내 링크 이름을 실제 페이지 이름에 맞춤 ─────────────────────────
+// (v2.02.23부터 한도 초과 카드 문구는 정적 HTML이 아니라 스크립트가 만든다 — 링크 이름은 만드는 코드에서 확인한다.)
 for (const file of ['index.html', 'school-qa.html']) {
   const html = read(file);
-  check(file + ' limit card links match page titles', html.includes('<a href="search.html">지역검색으로 가기</a>') && html.includes('<a class="secondary" href="statistics.html">학교 비교로 가기</a>') && !html.includes('학교 검색으로 가기</a>') && !html.includes('통계 보러 가기</a>'));
+  check(file + ' limit card links match page titles', html.includes('searchLink.href = "search.html";') && html.includes('searchLink.textContent = "지역검색으로 가기";') && html.includes('compareLink.className = "secondary";') && html.includes('compareLink.href = "statistics.html";') && html.includes('compareLink.textContent = "학교 비교로 가기";') && !html.includes('학교 검색으로 가기</a>') && !html.includes('통계 보러 가기</a>'));
 }
 
 // ── 5. 캐시 키 v202222 (변경한 위젯 스크립트만) ─────────────────────────────

@@ -1280,20 +1280,8 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
 
         <div id="messages" aria-live="polite"></div>
 
-        <!-- 한도 초과 안내 -->
-        <div id="limit-view" class="limit-card hidden">
-          <h2>오늘 질문 한도를 모두 사용했습니다</h2>
-          <p>
-            볼리는 무료 웹 서비스의 한계 안에서 운영되어, 계정별
-            하루 질문 횟수에 제한이 있습니다. 한도는 한국 시간 자정에
-            초기화됩니다. 그전까지는 아래 지역검색과 학교 비교에서 공개 자료를
-            직접 확인해 주세요.
-          </p>
-          <div class="limit-actions">
-            <a href="search.html">지역검색으로 가기</a>
-            <a class="secondary" href="statistics.html">학교 비교로 가기</a>
-          </div>
-        </div>
+        <!-- 한도 초과 안내: 정적 HTML에는 문구를 두지 않고, 실제로 한도가 소진됐을 때(세션 응답 remaining 0 · 429/limit_exceeded)에만 스크립트가 문구를 만든다 -->
+        <div id="limit-view" class="limit-card hidden" role="status" aria-live="polite"></div>
 
       </div>
     </div>
@@ -1306,7 +1294,7 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
           <textarea id="question" maxlength="500" rows="1" enterkeyhint="send" autocomplete="off"
             placeholder="서울답십리초는 어떤 학교야?"></textarea>
           <div class="composer-row">
-            <span id="remaining-badge" class="remaining-pill" role="status">오늘 남은 질문 확인 중…</span>
+            <span id="remaining-badge" class="remaining-pill" role="status"></span>
             <span class="composer-spacer"></span>
             <button type="submit" id="send-button" aria-label="질문 보내기" title="보내기">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1980,7 +1968,30 @@ function setComposerEnabled(enabled) {
   sendButton.disabled = !enabled;
 }
 
+// v2.02.23: 한도 초과 카드는 실제로 한도가 소진됐을 때만 만든다(정적 HTML에 상태 문구를 두지 않는다).
+function renderLimitCard() {
+  if (limitView.dataset.built === "1") return;
+  limitView.textContent = "";
+  const heading = document.createElement("h2");
+  heading.textContent = "오늘 질문 한도를 모두 사용했습니다";
+  const note = document.createElement("p");
+  note.textContent = "볼리는 무료 웹 서비스의 한계 안에서 운영되어, 계정별 하루 질문 횟수에 제한이 있습니다. 한도는 한국 시간 자정에 초기화됩니다. 그전까지는 아래 지역검색과 학교 비교에서 공개 자료를 직접 확인해 주세요.";
+  const actions = document.createElement("div");
+  actions.className = "limit-actions";
+  const searchLink = document.createElement("a");
+  searchLink.href = "search.html";
+  searchLink.textContent = "지역검색으로 가기";
+  const compareLink = document.createElement("a");
+  compareLink.className = "secondary";
+  compareLink.href = "statistics.html";
+  compareLink.textContent = "학교 비교로 가기";
+  actions.append(searchLink, compareLink);
+  limitView.append(heading, note, actions);
+  limitView.dataset.built = "1";
+}
+
 function showLimitExceeded(data) {
+  renderLimitCard();
   limitReached = true;
   renderRemaining(data);
   limitView.classList.remove("hidden");
@@ -4595,6 +4606,7 @@ if (todayAskButton) todayAskButton.addEventListener("click", () => {
  * ------------------------------------------------------------------ */
 async function init() {
   const revision = ++sessionRevision;
+  remainingBadge.textContent = "오늘 남은 질문 확인 중…";
   renderLevelSteps();
   renderUserChip();
   setHistoryAccess(false);
