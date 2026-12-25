@@ -5397,6 +5397,8 @@ const TEACHER_SUPPORT_TOPIC_PATTERNS: Array<[TeacherSupportTopic, RegExp]> = [
 function teacherSupportTopic(question: string, kind: "lesson" | "career"): TeacherSupportTopic {
   const q = String(question ?? "");
   for (const [topic, re] of TEACHER_SUPPORT_TOPIC_PATTERNS) {
+    // 상담(career) 경로의 AI 폴백이 수업 설계 폴백으로 새지 않게 한다(운동부 생활지도 질문이 수업 폴백으로 나가던 것 수정, 77회차).
+    if (topic === "lesson" && kind === "career") continue;
     if (re.test(q)) return topic;
   }
   return kind === "lesson" ? "lesson" : "general";
