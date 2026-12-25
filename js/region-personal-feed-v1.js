@@ -315,7 +315,84 @@ function breadcrumbParts(r){
  if(r.kind==='office')parts.push({label:r.office,id:r.id});
  return parts;
 }
-const api={scopedSchools,officesOf,regionPointsTotal,detailTabsFor,breadcrumbParts,aggregateSortRows,AGGREGATE_SORTS,NATIONAL_REMOTE_SORTS,validateNationalRank,model,cumulativeCoverage,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,annualRegionEntries,analysisRows,suggestions,provinceMatch,homeMatches,cardContent,engagementId,engagementBatches,engagementRows};
+// v2.02.17 — 2026 지역분석: 2026 분야별지수 8종 + 2026 문항별 응답.
+// 공개 표(public.beagu_region_2026_domain_v1 · question_v1 · question_option_v1)는
+// 지역명·문항·평균·응답 수만 담는다(개별 학교 정보 없음). Lv.2 지역분석 안에서만 읽는다.
+const ANALYSIS_2026_TABLES=Object.freeze({domain:'beagu_region_2026_domain_v1',question:'beagu_region_2026_question_v1',option:'beagu_region_2026_question_option_v1'});
+const ANALYSIS_2026_DOMAIN_LABELS=Object.freeze(['교직관행','교직원 문화','복무관행','업무부하','조직운영','체험학습 관행','학교환경','학생·학부모 문화']);
+const ANALYSIS_2026_STAGE_TITLES=Object.freeze({1:'1단계 · 필수 핵심 문항',2:'2단계 · 근무시간 · 복무',3:'3단계 · 교직원 · 업무분장',4:'4단계 · 학교문화 · 종합'});
+const analysis2026RegionKey=r=>!r?null:r.id===NATIONAL?'national':(r.office?r.region+'/'+r.office:r.region);
+function analysis2026Refs(r){
+ if(!r||r.id===NATIONAL)return [];
+ const own=analysis2026RegionKey(r);
+ return (r.kind==='office'?[r.region,'national']:['national']).filter(k=>k&&k!==own);
+}
+const an2026str=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
+const an2026int=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+function analysis2026DomainModel(rows,keys){
+ const allowed=new Set(keys),out=new Map();
+ for(const row of Array.isArray(rows)?rows:[]){
+  if(!row||typeof row!=='object'||Array.isArray(row))continue;
+  if(typeof row.region_key!=='string'||!allowed.has(row.region_key))continue;
+  if(typeof row.domain_key!=='string'||!/^D26R4_0[1-8]$/.test(row.domain_key))continue;
+  if(!an2026str(row.domain_label,40)||typeof row.meaning!=='string'||row.meaning.length>80)continue;
+  if(!an2026int(row.n_schools,1,20000))continue;
+  if(typeof row.avg_value!=='number'||!Number.isFinite(row.avg_value)||row.avg_value<0||row.avg_value>100)continue;
+  if(typeof row.low_sample!=='boolean')continue;
+  const map=out.get(row.region_key)||new Map();
+  if(!map.has(row.domain_key))map.set(row.domain_key,{key:row.domain_key,label:row.domain_label,meaning:row.meaning,n:row.n_schools,value:row.avg_value,lowSample:row.low_sample});
+  out.set(row.region_key,map);
+ }
+ return out;
+}
+function analysis2026QuestionModel(questions,options){
+ const byRow=new Map(),out=new Map();
+ for(const o of Array.isArray(options)?options:[]){
+  if(!o||typeof o!=='object'||Array.isArray(o))continue;
+  if(typeof o.question_id!=='string'||!an2026int(o.row_idx,-1,60)||!an2026int(o.option_rank,1,5))continue;
+  if(!an2026str(o.option_label,120)||!an2026int(o.count,1,1000000))continue;
+  if(typeof o.share_pct!=='number'||!Number.isFinite(o.share_pct)||o.share_pct<0||o.share_pct>100)continue;
+  const k=o.question_id+'|'+o.row_idx,list=byRow.get(k)||[];
+  if(list.some(x=>x.rank===o.option_rank))continue;
+  list.push({rank:o.option_rank,label:o.option_label,count:o.count,share:o.share_pct});byRow.set(k,list);
+ }
+ for(const list of byRow.values())list.sort((a,b)=>a.rank-b.rank);
+ for(const q of Array.isArray(questions)?questions:[]){
+  if(!q||typeof q!=='object'||Array.isArray(q))continue;
+  if(typeof q.question_id!=='string'||!/^Q(?:0[1-9]|[1-4][0-9])$/.test(q.question_id)||['Q31','Q50','Q51'].includes(q.question_id))continue;
+  if(!an2026int(q.row_idx,-1,60)||!an2026int(q.stage,1,4)||!an2026str(q.question_title,240))continue;
+  if(q.row_idx>=0?!an2026str(q.row_label,200):!(q.row_label===null||q.row_label===undefined))continue;
+  if(!['ordinal','time','multi','choice'].includes(q.measure_kind))continue;
+  if(!an2026int(q.n_responses,0,1000000)||!an2026int(q.n_answered,0,1000000)||!an2026int(q.n_schools,0,20000))continue;
+  if(typeof q.low_sample!=='boolean')continue;
+  const numeric=q.measure_kind==='ordinal'||q.measure_kind==='time';
+  if(numeric){
+   if(typeof q.mean_value!=='number'||!Number.isFinite(q.mean_value)||q.mean_value<0||q.mean_value>1440||!an2026str(q.mean_label,80))continue;
+  }else if(q.mean_value!==null||q.mean_label!==null)continue;
+  if(q.measure_kind==='ordinal'?!an2026int(q.scale,2,7):q.scale!==null)continue;
+  const k=q.question_id+'|'+q.row_idx;
+  if(out.has(k))continue;
+  out.set(k,{questionId:q.question_id,rowIdx:q.row_idx,rowLabel:q.row_idx>=0?q.row_label:null,stage:q.stage,title:q.question_title,
+   measure:q.measure_kind,n:q.n_responses,nAnswered:q.n_answered,nSchools:q.n_schools,mean:numeric?q.mean_value:null,
+   meanLabel:numeric?q.mean_label:null,scale:q.measure_kind==='ordinal'?q.scale:null,lowSample:q.low_sample,
+   options:(q.measure_kind==='multi'||q.measure_kind==='choice')?(byRow.get(k)||[]):[]});
+ }
+ const stages=[1,2,3,4].map(stage=>({stage,title:ANALYSIS_2026_STAGE_TITLES[stage],questions:[]}));
+ const stageMap=new Map(stages.map(s=>[s.stage,s])),qmap=new Map();
+ for(const row of out.values()){
+  const st=stageMap.get(row.stage);if(!st)continue;
+  let item=qmap.get(row.questionId);
+  if(!item){item={questionId:row.questionId,title:row.title,stage:row.stage,rows:[]};qmap.set(row.questionId,item);st.questions.push(item);}
+  item.rows.push(row);
+ }
+ for(const st of stages){
+  st.questions.sort((a,b)=>a.questionId.localeCompare(b.questionId));
+  for(const item of st.questions)item.rows.sort((a,b)=>a.rowIdx-b.rowIdx);
+ }
+ return stages.filter(s=>s.questions.length);
+}
+
+const api={scopedSchools,officesOf,regionPointsTotal,detailTabsFor,breadcrumbParts,aggregateSortRows,AGGREGATE_SORTS,NATIONAL_REMOTE_SORTS,validateNationalRank,model,cumulativeCoverage,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,annualRegionEntries,analysisRows,suggestions,provinceMatch,homeMatches,cardContent,engagementId,engagementBatches,engagementRows,analysis2026RegionKey,analysis2026Refs,analysis2026DomainModel,analysis2026QuestionModel,ANALYSIS_2026_TABLES,ANALYSIS_2026_DOMAIN_LABELS,ANALYSIS_2026_STAGE_TITLES};
 if(typeof module==='object'&&module.exports)module.exports={...api,nationalRows};
 if(!root?.document)return;
 const doc=root.document,host=doc.getElementById('beaguRegionPersonalFeed'),h=root.BeaguPersonalFeedHistory,panel=doc.getElementById('regionPanel'),region=doc.getElementById('regionSelect'),office=doc.getElementById('officeSelect'),searchPanel=doc.getElementById('searchPanel');
@@ -933,6 +1010,147 @@ function breadcrumb(r){
  });
  return nav;
 }
+// ---- 2026 지역분석 데이터·화면 (v2.02.17) ----
+const analysis2026Cache=new Map();
+function analysis2026Fetch(kind,params){
+ const cacheKey=kind+'|'+JSON.stringify(params);
+ if(analysis2026Cache.has(cacheKey))return analysis2026Cache.get(cacheKey);
+ const job=(async()=>{
+  if(typeof SUPABASE_URL!=='string'||typeof SUPABASE_PUBLISHABLE_KEY!=='string'||!SUPABASE_PUBLISHABLE_KEY||typeof root.fetch!=='function')throw Error('ANALYSIS_2026_CONFIG');
+  const url=new URL(SUPABASE_URL+'/rest/v1/'+ANALYSIS_2026_TABLES[kind]);
+  for(const key of Object.keys(params))url.searchParams.set(key,params[key]);
+  const response=await root.fetch(url.href,{method:'GET',cache:'no-store',credentials:'omit',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Accept:'application/json'}});
+  if(!response.ok)throw Error('ANALYSIS_2026_HTTP_' + response.status);
+  return response.json();
+ })().catch(error=>{analysis2026Cache.delete(cacheKey);throw error;});
+ analysis2026Cache.set(cacheKey,job);
+ return job;
+}
+function questionBadge2026(row){
+ if(row.measure==='ordinal')return '평균 '+row.mean.toFixed(1)+'점';
+ if(row.measure==='time')return '평균 '+row.meanLabel;
+ const top=row.options[0];
+ return top?String(top.label)+' '+top.share.toFixed(1)+'%':'보기 자료 없음';
+}
+function rowDetail2026(row){
+ const detail=node('div','region-q-detail');
+ if(row.measure==='ordinal'){
+  const line=node('p','region-q-meanline');
+  line.append(node('strong','','평균 '+row.mean.toFixed(1)+'점'),node('span','',' / '+row.scale+'점 만점'));
+  if(row.meanLabel)line.append(node('span','region-q-nearest',' · 가장 가까운 보기: '+row.meanLabel));
+  detail.append(line);
+ }else if(row.measure==='time'){
+  const line=node('p','region-q-meanline');
+  line.append(node('strong','','평균 '+row.meanLabel),node('span','',row.questionId==='Q19'?' · 출근 시각 평균':' · 퇴근 시각 평균'));
+  detail.append(line);
+ }else if(row.options.length){
+  const list=node('ol','region-q-options');
+  for(const o of row.options){
+   const li=node('li','region-q-option'),bar=node('span','region-q-opt-bar'),fill=node('i','');
+   fill.style.width=Math.max(0,Math.min(100,o.share)).toFixed(1)+'%';bar.append(fill);
+   li.append(node('span','region-q-opt-label',o.label),node('span','region-q-opt-pct',o.share.toFixed(1)+'%'),node('span','region-q-opt-count',fmt(o.count)),bar);
+   list.append(li);
+  }
+  detail.append(list);
+ }
+ const meta=node('p','region-q-meta');
+ meta.append(node('span','',(row.measure==='multi'||row.measure==='choice'?'응답 ':'유효 응답 ')+fmt(row.n)+'명 · 유효 '+fmt(row.nSchools)+'개교'));
+ if(row.lowSample)meta.append(node('span','region-sample-tag','소표본'));
+ detail.append(meta);
+ return detail;
+}
+function questionBlock2026(q){
+ const box=node('details','region-q-item'),summary=node('summary','region-q-summary');
+ summary.append(node('span','region-q-title',q.questionId+'. '+q.title));
+ const single=q.rows.length===1&&q.rows[0].rowIdx<0?q.rows[0]:null;
+ summary.append(node('span','region-q-badge',single?questionBadge2026(single):q.rows.length+'개 항목'));
+ box.append(summary);
+ const body=node('div','region-q-body');
+ for(const row of q.rows){
+  if(row.rowIdx>=0){
+   const sub=node('div','region-q-subrow'),head=node('div','region-q-subhead');
+   head.append(node('span','region-q-sublabel',(row.rowIdx+1)+'. '+(row.rowLabel||'')),node('span','region-q-badge',questionBadge2026(row)));
+   sub.append(head,rowDetail2026(row));body.append(sub);
+  }else body.append(rowDetail2026(row));
+ }
+ box.append(body);
+ return box;
+}
+function analysis2026StageBlock(stage){
+ const box=node('details','region-q-stage'),summary=node('summary','region-q-stage-summary');
+ summary.append(node('span','',stage.title),node('small','',stage.questions.length+'문항'));
+ box.append(summary);
+ const list=node('div','region-q-list');
+ for(const item of stage.questions)list.append(questionBlock2026(item));
+ box.append(list);
+ return box;
+}
+function renderAnalysis2026(host,r){
+ const own=analysis2026RegionKey(r);
+ if(!own)return;
+ const refs=analysis2026Refs(r),keys=[own,...refs];
+ const generation=seq,snapshot=data,tier=level,signed=activeToken;
+ const current=()=>generation===seq&&data===snapshot&&host.isConnected&&visible()&&tier===level&&signed&&signed===activeToken&&signed===session();
+
+ const domainBlock=node('section','region-analysis-2026-block');domainBlock.id='regionAnalysis2026Domain';
+ const domainHead=node('div','region-analysis-2026-head');domainHead.append(node('h3','','2026년 분야별지수'));
+ const domainNote=node('p','region-detail-note','2026년 조사 한 해의 분야별지수입니다. 0~100점 참고값으로 높을수록 해당 항목의 교사 부담이 크고, 학교별 값의 동일 가중 평균(결측 제외)입니다. 유효 학교 5개교 미만은 소표본으로 표시합니다. 2026년에만 있는 지수라 2023~2025년 역대 지수와 직접 비교하지 않습니다.');
+ const domainStatus=node('p','region-detail-note region-analysis-2026-status','불러오는 중…');
+ const domainGrid=node('div','region-domain-grid');
+ domainBlock.append(domainHead,domainNote,domainStatus,domainGrid);
+
+ const qBlock=node('section','region-analysis-2026-block');qBlock.id='regionAnalysis2026Questions';
+ const qHead=node('div','region-analysis-2026-head');qHead.append(node('h3','','2026 문항별 응답'));
+ const qNote=node('p','region-detail-note','2026년 조사 문항의 지역 응답입니다. 순서형 보기는 보기 번호(1~n점) 평균과 가장 가까운 보기, 다중선택·비순서 단일선택은 선택 비율 상위 5개 보기입니다(동률은 설문 보기 순서 우선). 잘 모르겠다·판단하기 어렵다·기타·담임교사가 아니다 등 비내용 응답은 평균·비율에서 뺐고, n은 그 분모인 유효 응답 수입니다. 소표본은 유효 응답 15명 미만 또는 유효 5개교 미만입니다. Q31·Q50·Q51은 공개하지 않으며, 2025년 이하 자료와 섞지 않은 2026년 값입니다.');
+ const qStatus=node('p','region-detail-note region-analysis-2026-status','불러오는 중…');
+ const qStages=node('div','region-q-stages');
+ qBlock.append(qHead,qNote,qStatus,qStages);
+ host.append(domainBlock,qBlock);
+
+ analysis2026Fetch('domain',{select:'region_key,domain_key,domain_label,meaning,n_schools,avg_value,low_sample',region_key:'in.('+keys.map(k=>'"'+k.replace(/"/g,'')+'"').join(',')+')',order:'domain_key.asc'})
+  .then(rows=>{
+   if(!current())return;
+   const model=analysis2026DomainModel(rows,keys),ownMap=model.get(own),national=model.get('national');
+   if(!ownMap){domainStatus.textContent='이 지역의 2026년 분야별지수 자료가 아직 없습니다.';return;}
+   domainStatus.remove();
+   for(let i=1;i<=8;i++){
+    const key='D26R4_0'+i,item=ownMap.get(key)||null;
+    const label=(item&&item.label)||national?.get(key)?.label||ANALYSIS_2026_DOMAIN_LABELS[i-1];
+    const meaning=(item&&item.meaning)||national?.get(key)?.meaning||'';
+    const box=node('article','region-domain-card');
+    box.append(node('h3','',label));
+    if(meaning)box.append(node('small','region-domain-meaning',meaning));
+    box.append(node('strong','region-domain-value',item?item.value.toFixed(1)+'점':'자료 없음'));
+    if(item){
+     box.append(node('small','region-detail-note','유효 '+fmt(item.n)+'개교'));
+     if(item.lowSample)box.append(node('small','region-sample-tag','소표본'));
+    }
+    for(const ref of refs){
+     const refItem=model.get(ref)?.get(key)||null,line=node('div','region-domain-ref');
+     line.append(node('span','',ref==='national'?'대한민국':r.region+' 전체'),node('span','',refItem?refItem.value.toFixed(1)+'점 · '+fmt(refItem.n)+'개교':'자료 없음'));
+     if(item&&refItem){
+      const delta=Math.round((item.value-refItem.value)*10)/10;
+      line.append(node('small','region-domain-delta','차이 '+(delta>0?'+':'')+delta.toLocaleString('ko-KR',{maximumFractionDigits:1})+'점'));
+     }
+     box.append(line);
+    }
+    domainGrid.append(box);
+   }
+  })
+  .catch(()=>{if(current())domainStatus.textContent='2026 분야별지수 자료를 불러오지 못했습니다.';});
+
+ Promise.all([
+  analysis2026Fetch('question',{select:'question_id,row_idx,stage,question_title,row_label,measure_kind,n_responses,n_answered,n_schools,mean_value,mean_label,scale,low_sample',region_key:'eq.'+own,order:'stage.asc,question_id.asc,row_idx.asc'}),
+  analysis2026Fetch('option',{select:'question_id,row_idx,option_rank,option_label,count,share_pct',region_key:'eq.'+own,order:'question_id.asc,row_idx.asc,option_rank.asc'})
+ ]).then(([questions,options])=>{
+  if(!current())return;
+  const stages=analysis2026QuestionModel(questions,options);
+  if(!stages.length){qStatus.textContent='이 지역의 2026년 문항 응답 자료가 아직 없습니다.';return;}
+  qStatus.remove();
+  for(const stage of stages)qStages.append(analysis2026StageBlock(stage));
+ }).catch(()=>{if(current())qStatus.textContent='2026 문항별 응답 자료를 불러오지 못했습니다.';});
+}
+
 function renderAnalysis(r){
  const analysis=section('지역분석',2);
  analysis.classList.add('region-detail-analysis');
@@ -986,13 +1204,15 @@ function renderAnalysis(r){
   grid.append(node('h3','','2026년 자료'));
   for(const metric of rows)if(metric.key!=='history')grid.append(metricBox(metric,'자료 없음'));
   analysis.append(node('p','region-detail-note','공시 2026 학교알리미 기본정보 및 2023~2026 역대 지수 · 학교별 동일 가중 평균, 결측 제외. 전국은 국내 학교 기준이며 비교값은 해당 지역을 포함합니다. 역대 지수는 최소 5개 유효 학교의 공개 승인 자료에 한합니다.'),grid);
+  const analysis2026=node('div','region-analysis-2026');
   if(r.kind==='office'||r.kind==='province'){
    const basics=root.BeaguRegionBasics?.render({
     schools:scopedSchools(data.directory,r),basics:input.basics,total:r.count,level,asOf:input.asOf
    });
    if(basics)analysis.append(basics);
+   analysis.append(analysis2026);renderAnalysis2026(analysis2026,r);
    const jump=node('nav','region-analysis-nav');jump.setAttribute('aria-label','분석 항목 바로가기');
-   for(const [label,target] of [['기본사항',basics],['연도별 지수',grid.querySelector('.region-history-plot')]]){
+   for(const [label,target] of [['기본사항',basics],['연도별 지수',grid.querySelector('.region-history-plot')],['2026 분야별지수',analysis2026.querySelector('#regionAnalysis2026Domain')],['2026 문항별 응답',analysis2026.querySelector('#regionAnalysis2026Questions')]]){
     if(!target)continue;
     target.tabIndex=-1;target.setAttribute('aria-label',label);
     const link=btn('region-analysis-jump',label,()=>{
@@ -1001,7 +1221,7 @@ function renderAnalysis(r){
     jump.append(link);
    }
    if(jump.childElementCount>1)analysis.querySelector('.region-detail-section-title').after(jump);
-  }
+  }else{analysis.append(analysis2026);renderAnalysis2026(analysis2026,r);}
  }
  return analysis;
 }
