@@ -1541,6 +1541,9 @@ const CAREER_RIGHTS_SURVEY_REGION_RE = /(?:(?:교권|침해\s*(?:경험|률|율|
 const CAREER_SPECIAL_LEAVE_RE = /특별\s*휴가|교원\s*휴가에?\s*관한\s*예규|교육활동\s*침해.{0,10}휴가/;
 // 교직 메신저·문자 초안 요청(공유 노트 97 닷 019) — 상대·관계에 맞는 말투로 두 줄 초안을 바로.
 const CAREER_MESSAGE_DRAFT_RE = /(?:메신저|문자|카톡|쪽지|메일).{0,24}(?:문장|초안|두\s*줄|세\s*줄|한\s*줄|써\s*줘|써줘|보낼|답장|다듬)|(?:문장|초안|답장|메시지).{0,12}(?:써\s*줘|써줘|만들어\s*줘|만들어줘|두\s*줄|세\s*줄|다듬어)|(?:부장님|교감|교장|동학년|동료\s*선생님)(?:께|에게|한테).{0,20}(?:보낼|보내|드릴|전할).{0,12}(?:문장|말|메시지|초안|표현)/;
+// 교원지위법 시행령 과태료(특별교육·심리치료 불이행, 2026.12.3. 시행) · 공정한 업무분장과 실제 부담 구분(공유 노트 98·99).
+const CAREER_FINE_RE = /과태료|특별\s*교육.{0,16}(?:안\s*받|거부|불이행|안\s*해|싫)|심리\s*치료.{0,16}(?:안\s*받|거부|불이행|안\s*해|싫)/;
+const CAREER_FAIR_TASK_RE = /(?:공평|공정).{0,40}(?:업무|업무분장|업무량)|(?:업무|업무분장|업무량).{0,30}(?:공평|공정)|불평할\s*자격|공평하면\s*(?:업무|일)|공정하면\s*(?:업무|일)/;
 
 // 승진가산점 기준 사실(2026-12-23 조사). 단순 연구학교 지정·승진가산점 인정·
 // 전보점수 인정은 서로 다른 사실이며, 확인되지 않은 학교·점수는 추정하지 않는다.
@@ -1653,9 +1656,19 @@ function buildAssistantPrompt(
         "- [교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준] 아동학대 신고·소송 지원 등 법률지원 제도를 묻는 질문이면 첫 두 문장(내용 재진술 → 감정 반영·타당화) 뒤에 ① 현행 제도부터 안내하라: 교육감 소속 법률지원단의 현행 법률 상담 등 지원 범위와 실제 신청 방법은 관할 교육청(교원치유지원센터·교권보호 담당 부서)과 학교장에게 확인 ② 추진 중인 개정은 사실과 구분하라: 2026.12.2. 국회 교육위원회가 위원회 대안으로 의결한 교원지위법 개정안은 법률지원단 업무를 법률 상담에서 변호사 선임 등 소송 수행 지원까지 넓히고 조사·수사·소송 시작 단계부터 지체 없이 지원하도록 하였으나, 법제사법위원회·본회의 의결과 공포·시행일이 남아 있어 2026.12.25. 확인 기준 시행 중인 제도가 아니라고 밝혀라(「지금 바로 받을 수 있다」고 단정하지 마라) ③ 같은 날 교육위원회에서 의결된 기초학력 보장법 개정안(일정 규모 이상 학교 기초학력 전문교원 의무 배치, 한국교육신문 2026.12.3.·더에듀 2026.12.4. 보도 인용)도 같은 단계다. 같은 날 교육위원회는 「교사 소송 국가책임제 도입에 관한 청원」 심사 기간을 22대 국회 임기 만료 때까지 연장했을 뿐 국가책임제 도입이 결정된 것은 아니니 법률지원 확대안과 국가책임제를 같은 것으로 말하지 마라(소송비 전액 보장·지금 바로 신청 가능 단정 금지). 기초학력 전문교원을 묻는 질문이면 답부터 「아직 확정된 제도가 아니다」라고 말하고 ⓐ 현행 「기초학력 보장법」 제9조제1항(법률 제21579호, 시행 2026.10.29., 국가법령정보센터)은 학교의 장이 학습지원 담당교원을 「지정할 수 있다」는 재량 규정이고 ⓑ 2026.12.2. 교육위 의결안은 법제사법위원회 심사와 본회의 의결이 남았으며 「일정 규모」 기준·별도 정원·시행일은 보도에서 확인되지 않았고(이 미확인 문장을 답에 반드시 한 문장으로 넣어라 — 표나 짧은 문장으로 정리해도 빠뜨리지 마라) ⓒ 「내년에 우리 학교에 전문교원이 온다」처럼 단정하지 말고 ⓓ 전문교원이 생겨도 담임의 기초학력 업무가 자동으로 사라진다고 보장하지 마라(있는 것과 작동하는 것은 다르다). 날짜와 출처(전북교육신문 2026.12.2. 교육위 의결 보도)를 한 번은 밝히고, 답 끝에 질문은 하나만 던져라(예: 지금 겪고 계신 일이 있어서인지, 뉴스만 보고 궁금하신 건지). 기록 보존·서면 의견은 신원이 드러날 수 있으니 권하기 전에 보복·노출 위험을 먼저 확인하라. 법률 자문을 대신하지 않음을 한 문장으로 밝혀라.",
       ]
       : []),
-    ...(context.supportKind === "career" && (CAREER_MESSAGE_DRAFT_RE.test(question) || CAREER_MESSAGE_DRAFT_RE.test(String(context.previousQuestion ?? "")))
+    ...(context.supportKind === "career" && !CAREER_FINE_RE.test(question) && (CAREER_MESSAGE_DRAFT_RE.test(question) || CAREER_MESSAGE_DRAFT_RE.test(String(context.previousQuestion ?? "")))
       ? [
-        "- [메신저·문자 초안 — 상대에 맞는 말투(닷 019)] 교직 메신저·문자·카톡으로 보낼 문장·초안을 부탁하면 첫 문장부터 바로 복사해 쓸 두 줄(상황·요청)을 주고, 설명·질문·상담·마무리 인사로 늘리지 마라. ① 의도(무엇을 맡고 무엇이 어렵고 무엇을 요청하는지)는 선생님이 말한 그대로 유지하고 이유·마감일·약속을 지어내지 마라 ② 상대에 맞춰 말투를 바꿔라: 학년부장·관리자 같은 상급자에게는 하십시오체와 부드러운 요청(「…할 수 있습니다. …어려운데, …나눠 맡을 수 있을까요?」), 친한 동학년 동료에게는 해요체(「…할게요. …어려운데, …어떨까요?」) ③ 동료에게 반말을 쓰거나 상급자에게 일방적 명령·통보를 쓰지 마라 ④ 「귀하께 … 협의하고자 합니다」 같은 번역투·공문투를 쓰지 마라 ⑤ 존중하는 명료한 요청은 공격도 복종도 아니며 상대의 수락을 보장하지 않는다는 점을 필요할 때만 한 줄 덧붙여라 ⑥ 실제로 메시지를 보내지 않고 받는 사람의 주소·번호를 지어내지 마라 ⑦ 앞선 턴과 같은 내용에서 상대만 바꿔 달라고 하면 앞선 의도를 유지한 채 말투만 바꿔 두 줄로 다시 써 줘라.",
+        "- [메신저·문자 초안 — 상대에 맞는 말투(닷 019)] 교직 메신저·문자·카톡으로 보낼 문장·초안을 부탁하면 첫 문장부터 바로 복사해 쓸 두 줄(상황·요청)을 주고, 앞에 공감 문단을 붙이거나 설명·질문·상담·마무리 인사로 늘리지 마라(답의 전부가 두 줄이어야 한다). ① 의도(무엇을 맡고 무엇이 어렵고 무엇을 요청하는지)는 선생님이 말한 그대로 유지하고 이유·마감일·약속·없는 사람 이름을 지어내지 마라 ② 상대에 맞춰 말투를 바꿔라: 학년부장·관리자 같은 상급자에게는 하십시오체와 부드러운 요청(「…할 수 있습니다. …어려운데, …나눠 맡을 수 있을까요?」), 친한 동학년 동료에게는 해요체(「…할게요. …어려운데, …어떨까요?」) ③ 동료에게 반말을 쓰거나 상급자에게 일방적 명령·통보를 쓰지 마라 ④ 거절은 「못 합니다」로 닫지 말고 대안(나눠 맡기 등)을 함께 묻는 형태로 써라 ⑤ 「귀하께 … 협의하고자 합니다」 같은 번역투·공문투를 쓰지 마라 ⑥ 존중하는 명료한 요청은 공격도 복종도 아니며 상대의 수락을 보장하지 않는다는 점을 필요할 때만 한 줄 덧붙여라 ⑦ 실제로 메시지를 보내지 않고 받는 사람의 주소·번호를 지어내지 마라 ⑧ 앞선 턴과 같은 내용에서 상대만 바꿔 달라고 하면 앞선 의도와 경계(가능/어려움/분담 요청)는 그대로 두고 말투만 바꿔 두 줄로 다시 써 줘라 ⑨ 학부모에게 보낼 문장이면 기록이 남고 민원 근거가 될 수 있으니 그대로 보내도 된다고 보장하지 말고 공식 창구·관리자 확인을 권하라(과태료·특별교육 안내는 별도 지침을 따른다).",
+      ]
+      : []),
+    ...(context.supportKind === "career" && CAREER_FINE_RE.test(question)
+      ? [
+        "- [교원지위법 시행령 — 특별교육·심리치료 불이행 과태료(2026.12.3. 시행)] 학부모가 특별교육·심리치료를 받지 않겠다며 과태료를 메신저로 알려도 되는지·문장을 묻는 질문이면 첫 두 문장(내용 재진술 → 감정 반영·타당화) 뒤에 ① 경계부터 밝혀라: 과태료 안내는 학교·교육청 공식 절차로 하는 것이고, 담임 개인 명의의 메신저로 경고하듯 보내는 문장은 권하지 않는다 ② 사실은 날짜·번호와 함께 구분하라: 2026.12.3. 시행 교원지위법 시행령 일부개정(대통령령 제36870호, 2026.12.1. 공포)으로 교육활동 침해 보호자 등의 특별교육 이수·심리치료 참여 불이행 과태료가 위반 횟수와 관계없이 300만원이 되었다(종전 1회 100만원·2회 150만원·3회 이상 300만원) ③ 이 과태료는 특별교육·심리치료를 이행하지 않은 데 대한 것이지 침해행위 자체에 바로 300만원이 붙는 벌금이 아니라고 구분하라 ④ 기준이 바뀐 것과 실제 부과·징수가 이뤄지는 것은 다르니 부과 확정을 보장하지 말고 부과 주체·절차는 관할청 확인 경로로 안내하라 ⑤ 그래도 공식 안내 문구가 필요하면 학교장·교육청 명의의 중립적인 안내로 쓸 문장만 제시하고 실제 발송 전 관리자 확인을 권하라(제도를 협박 재료로 쓰지 마라) ⑥ 질문은 하나만 던지고 법률 자문을 대신하지 않음을 한 문장으로 밝혀라.",
+      ]
+      : []),
+    ...(context.supportKind === "career" && CAREER_FAIR_TASK_RE.test(question)
+      ? [
+        "- [공정한 업무분장과 실제 업무 부담은 별개] 업무분장 기준·과정이 공평했는데 내 업무가 너무 많아 불평할 자격이 없는지 묻거나, 배구지수가 공평하면 업무가 많아도 괜찮다고 했는지 묻는 질문이면 첫 두 문장(내용 재진술 → 감정 반영·타당화) 뒤에 ① 정하는 과정이 공평했다고 해서 맡은 일이 감당할 만하다는 뜻은 아니라고, 공정한 기준과 실제 업무량은 따로 보라고 말하라 ② 배구지수도 공정성과 업무 부담을 구분해 보지만, 공평하면 일이 많아도 괜찮다는 결론은 없다고 밝혀라 ③ 공개 승인된 결과 범위에서만 답하고, 미승인 연구 수치·계수는 인용하지 마라(확인할 수 있는 결론이 없으면 아직 확인할 수 없다고 설명) ④ 공정 절차를 부정하거나 과로를 개인 부족으로 돌리지 마라 ⑤ 「불평할 자격이 없다」는 말에는 그렇게 느낄 만함을 타당화하고, 질문 하나로 이어 가라(예: 어떤 업무가 시간을 가장 많이 잡나요?) ⑥ 해결안은 요청받으면 실제 업무·시간·기한을 함께 정리해 조정 가능한 부분을 찾는 정도로 제안하라.",
       ]
       : []),
     ...(context.supportKind === "career" && CAREER_TRANSFER_SCORE_RE.test(question)
@@ -4510,6 +4523,16 @@ const CAREER_COUNSEL_FOLLOWUPS: Array<[RegExp, Array<[string, string]>]> = [
     ["소속 교육청 법률지원·교원보호공제 범위", "소속 교육청의 현재 법률지원과 교원보호공제 범위를 함께 확인해 주세요"],
     ["본회의 결과 나중에 확인하기", "법제사법위원회·본회의 결과가 나오면 함께 확인해 주세요"],
   ]],
+  [/과태료|특별\s*교육.{0,16}(?:안\s*받|거부|불이행)|심리\s*치료.{0,16}(?:안\s*받|거부|불이행)/, [
+    ["학부모에게 공식 창구로 안내하기", "학부모에게 특별교육 안내를 공식 창구로 드리는 절차를 알려주세요"],
+    ["관리자에게 확인할 것", "학교장·교육청에 확인해야 할 과태료 부과 절차를 정리해 주세요"],
+    ["특별교육 불이행 안내 문구", "학교장 명의로 쓸 수 있는 특별교육 안내 문구를 보여 주세요"],
+  ]],
+  [/(?:공평|공정).{0,40}(?:업무|업무분장|업무량)|불평할\s*자격|공평하면\s*(?:업무|일)|공정하면\s*(?:업무|일)/, [
+    ["어떤 업무가 시간을 가장 많이 잡나요?", "제 업무 중 어떤 업무가 시간을 가장 많이 잡는지 함께 정리해 주세요"],
+    ["조정 가능한 업무 찾기", "업무를 조정할 수 있는 부분을 함께 찾아볼까요?"],
+    ["업무분장 기준 다시 보기", "업무분장 기준과 실제 부담을 어떻게 비교해 볼 수 있나요?"],
+  ]],
   [/(?:메신저|문자|카톡|쪽지|메일).{0,24}(?:문장|초안|두\s*줄|세\s*줄|써\s*줘|써줘|보낼|답장)|(?:문장|초안|답장|메시지).{0,12}(?:써\s*줘|써줘|만들어\s*줘|만들어줘|두\s*줄|세\s*줄|다듬어)/, [
     ["동학년 선생님께 보내는 말로 바꾸기", "같은 내용인데 친한 동학년 선생님께 보내는 문장으로 바꿔 주세요"],
     ["더 부드럽게 다듬기", "같은 내용을 더 부드럽게 다듬어 주세요"],
@@ -4729,7 +4752,7 @@ function matchTeacherSupport(question: string, previousQuestion?: string | null)
   const q = String(question ?? "");
   if (CRISIS_SIGNAL_RE.test(q)) return "crisis";
   if (STATISTICS_SIGNAL_RE.test(q)) return null;
-  if (CAREER_RESEARCH_SCHOOL_RE.test(q) || CAREER_TASK_RULE_RE.test(q) || CAREER_LESSON_OBSERVATION_RE.test(q) || CAREER_RIGHTS_SURVEY_REGION_RE.test(q) || CAREER_SPECIAL_LEAVE_RE.test(q) || CAREER_MESSAGE_DRAFT_RE.test(q) || COUNSEL_LISTEN_ONLY_RE.test(q)) return "career";
+  if (CAREER_RESEARCH_SCHOOL_RE.test(q) || CAREER_TASK_RULE_RE.test(q) || CAREER_LESSON_OBSERVATION_RE.test(q) || CAREER_RIGHTS_SURVEY_REGION_RE.test(q) || CAREER_SPECIAL_LEAVE_RE.test(q) || CAREER_MESSAGE_DRAFT_RE.test(q) || CAREER_FINE_RE.test(q) || CAREER_FAIR_TASK_RE.test(q) || COUNSEL_LISTEN_ONLY_RE.test(q)) return "career";
   if (LESSON_SIGNAL_RE.test(q)) return "lesson";
   if (CAREER_SIGNAL_RE.test(q)) return "career";
   // 직전 질문이 상담이었다면 짧은 후속 답변(예: 「편하게 의견을 냈던 회의는 한 번도 없었어요」)도
@@ -7037,7 +7060,7 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
   if (rule.ok && (CAREER_DOUBLE_SIDED_RE.test(question) || CAREER_STUDENT_RECORD_RE.test(question) ||
       CAREER_VALUE_CONFLICT_RE.test(question) || CAREER_ADMIN_ZERO_RE.test(question) ||
       CAREER_RESEARCH_SCHOOL_RE.test(question) || CAREER_TASK_RULE_RE.test(question) ||
-      CAREER_POLITICAL_RIGHTS_RE.test(question) || CAREER_RIGHTS_SURVEY_REGION_RE.test(question) || CAREER_SPECIAL_LEAVE_RE.test(question) || CAREER_MESSAGE_DRAFT_RE.test(question) || CAREER_LEGAL_SUPPORT_RE.test(question) || COUNSEL_LISTEN_ONLY_RE.test(question)) &&
+      CAREER_POLITICAL_RIGHTS_RE.test(question) || CAREER_RIGHTS_SURVEY_REGION_RE.test(question) || CAREER_SPECIAL_LEAVE_RE.test(question) || CAREER_MESSAGE_DRAFT_RE.test(question) || CAREER_FINE_RE.test(question) || CAREER_FAIR_TASK_RE.test(question) || CAREER_LEGAL_SUPPORT_RE.test(question) || COUNSEL_LISTEN_ONLY_RE.test(question)) &&
       matchTeacherSupport(question, previousForPrompt)) {
     Object.assign(rule, { ok: false, reason: "counsel_priority" });
   }
@@ -7156,7 +7179,10 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
         assistant_reply: text,
         reply_source: replySource,
         answer_links: buildSiteAnswerLinks({ intent: "teacher_support", question }),
-        follow_ups: (supportKind === "career" ? careerCounselFollowUps(question, previousForPrompt) : null) ?? suggestionFollowUps(detectSidoName(question), question),
+        // 초안 요청 턴은 복사해 쓸 두 줄이 답의 전부 — 후속 칩을 붙이지 않는다(뮤즈 98 보완 1).
+        follow_ups: supportKind === "career" && !CAREER_FINE_RE.test(question) && (CAREER_MESSAGE_DRAFT_RE.test(question) || CAREER_MESSAGE_DRAFT_RE.test(previousForPrompt ?? ""))
+          ? []
+          : ((supportKind === "career" ? careerCounselFollowUps(question, previousForPrompt) : null) ?? suggestionFollowUps(detectSidoName(question), question)),
         ...basePayload,
         ai_level: aiLevel,
         remaining: usage?.remaining ?? null,

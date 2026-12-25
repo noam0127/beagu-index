@@ -1071,3 +1071,35 @@ test("70회차 추가: 같은 숫자 구분 FAQ(닷 94) · 메신저 초안 2턴
   assert.match(src, /또한 배치 65에서 확인된/);
   assert.match(src, /또한 배치 66에서 확인된/);
 });
+
+
+test("70회차 추가2: 메신저 초안 턴 후속 칩 끄기·과태료 시행령 구분(뮤즈 98)·공정과 업무 부담 구분(닷 99)", async () => {
+  // 뮤즈 98 보완 1 — 초안 요청 턴은 복사할 두 줄이 답의 전부, 후속 칩 없음
+  resetEdgeHarness();
+  const d1 = await askEdge("현장체험학습 안내장은 맡을 수 있는데 참가 인원 취합까지는 어려워요. 학년부장님께 보낼 메신저 문장 두 줄만 써 주세요.", { level: 0, aiLevel: "basic" });
+  assert.equal(d1.data.support_kind, "career");
+  assert.deepEqual((d1.data.follow_ups || []).map((f) => f.id), []);
+
+  // 뮤즈 98 — 특별교육 불이행 과태료(시행령 제36870호, 2026.12.3. 시행)는 공식 절차·침해 벌금 아님 구분
+  resetEdgeHarness();
+  const d2 = await askEdge("학부모가 특별교육을 안 받겠다고 해요. 과태료 300만원이라고 메신저로 알려도 되나요? 문장 써 주세요.", { level: 0, aiLevel: "basic" });
+  assert.equal(d2.data.status, "service_answer");
+  assert.equal(d2.data.support_kind, "career");
+  const sys2 = getAssistantSystems().join("\n");
+  assert.match(sys2, /\[교원지위법 시행령 — 특별교육·심리치료 불이행 과태료\(2026\.12\.3\. 시행\)\]/);
+  assert.match(sys2, /대통령령 제36870호/);
+  assert.match(sys2, /침해행위 자체에 바로 300만원이 붙는 벌금이 아니라고/);
+  assert.equal(sys2.includes("[메신저·문자 초안 — 상대에 맞는 말투(닷 019)]"), false);
+  assert.equal((d2.data.follow_ups || [])[0].label, "학부모에게 공식 창구로 안내하기");
+
+  // 닷 99 — 공정한 과정과 실제 업무량은 별개
+  resetEdgeHarness();
+  const d3 = await askEdge("업무분장할 때 다 같이 정했고 기준도 공평했는데 올해 내 업무가 너무 많아요. 그래도 불평할 자격 없는 거죠? 배구지수에서도 공평하면 업무가 많아도 괜찮다고 했나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(d3.data.status, "service_answer");
+  assert.equal(d3.data.support_kind, "career");
+  const sys3 = getAssistantSystems().join("\n");
+  assert.match(sys3, /\[공정한 업무분장과 실제 업무 부담은 별개\]/);
+  assert.match(sys3, /공평하면 일이 많아도 괜찮다는 결론은 없다고/);
+  assert.match(sys3, /미승인 연구 수치·계수는 인용하지 마라/);
+  assert.equal((d3.data.follow_ups || [])[0].label, "어떤 업무가 시간을 가장 많이 잡나요?");
+});
