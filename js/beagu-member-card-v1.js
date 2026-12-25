@@ -35,6 +35,11 @@
   const captureEl = byId('memberCardCapture');
   const saveBtn = byId('saveMemberCardPNG');
   const copyNumberBtn = byId('copyMemberNumber');
+  // v2.02.18 회원번호 강조 + 바로 복사 — 카드 안 회원번호 옆 복사 버튼과 「복사됨」 피드백
+  const numberBox = byId('memberCardNumberBox');
+  const inlineCopyBtn = byId('copyMemberNumberInline');
+  const inlineCopyText = byId('copyMemberNumberInlineText');
+  const copyToast = byId('memberCardCopyToast');
   const couponInput = byId('couponCodeInput');
   const couponBtn = byId('couponRedeemBtn');
   const couponStatus = byId('couponStatus');
@@ -97,7 +102,7 @@
   }
 
   const GUEST_TITLE_TEXT = '회원증 만들기';
-  const GUEST_GUIDE_TEXT = '회원증을 만들고 배구공을 모아 보세요. 회원번호는 아래 방법 중 하나로 바로 만들어집니다.';
+  const GUEST_GUIDE_TEXT = '회원번호만 받으면 회원증이 자동으로 열려요. 아래 두 단계만 보면 돼요.';
   function showGuest(text) {
     state.summary = null;
     state.memberNumberBusy = false;
@@ -152,21 +157,66 @@
 
   function paintNumber(code) {
     const hasCode = typeof code === 'string' && code.length > 0;
+    resetCopyFeedback();
     if (hasCode) {
+      if (numberBox) numberBox.hidden = false;
       numberEl.hidden = false;
       numberEl.classList.remove('is-checking');
       numberEl.textContent = code;
+      if (inlineCopyBtn) { inlineCopyBtn.hidden = false; inlineCopyBtn.disabled = false; }
       if (issueBtn) { issueBtn.hidden = true; issueBtn.disabled = false; issueBtn.textContent = '회원번호 발급받기'; }
       return;
     }
     const checking = state.memberNumberBusy && !state.memberNumberShowIssue;
+    if (numberBox) numberBox.hidden = !checking;
     numberEl.hidden = !checking;
     numberEl.classList.toggle('is-checking', checking);
     numberEl.textContent = checking ? '회원번호 확인 중' : '';
+    if (inlineCopyBtn) { inlineCopyBtn.hidden = true; inlineCopyBtn.disabled = true; }
     if (issueBtn) {
       issueBtn.hidden = checking;
       issueBtn.disabled = !!state.memberNumberBusy;
       issueBtn.textContent = state.memberNumberBusy ? '회원번호 발급 중…' : '회원번호 발급받기';
+    }
+  }
+
+  /* ---- v2.02.18 회원번호 복사 — 카드 안 버튼과 아래 「회원번호 복사」 버튼이 같은 동작을 쓴다 ---- */
+  let copyFeedbackTimer = 0;
+  function resetCopyFeedback() {
+    if (copyFeedbackTimer) { clearTimeout(copyFeedbackTimer); copyFeedbackTimer = 0; }
+    if (inlineCopyBtn) {
+      inlineCopyBtn.classList.remove('is-copied', 'is-failed');
+      inlineCopyBtn.setAttribute('aria-label', '회원번호 복사');
+    }
+    if (inlineCopyText) inlineCopyText.textContent = '복사';
+    if (copyToast) copyToast.textContent = '';
+  }
+  function paintCopyFeedback(ok) {
+    if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer);
+    if (inlineCopyBtn) {
+      inlineCopyBtn.classList.toggle('is-copied', ok === true);
+      inlineCopyBtn.classList.toggle('is-failed', ok !== true);
+      inlineCopyBtn.setAttribute('aria-label', ok ? '회원번호가 복사됨' : '회원번호 복사 실패');
+    }
+    if (inlineCopyText) inlineCopyText.textContent = ok ? '복사됨 ✓' : '복사 실패';
+    if (copyToast) {
+      copyToast.textContent = ok
+        ? '복사됨 · 회원번호를 클립보드에 담았어요. 본인만 보관해 주세요.'
+        : '복사하지 못했어요. 회원번호를 길게 눌러 직접 선택해 복사해 주세요.';
+    }
+    copyFeedbackTimer = setTimeout(() => { copyFeedbackTimer = 0; resetCopyFeedback(); }, ok ? 2400 : 3200);
+  }
+  async function copyMemberNumber() {
+    const code = (state.summary && typeof state.summary.personal_code === 'string' && state.summary.personal_code)
+      || (numberEl && !numberEl.hidden ? String(numberEl.textContent || '').trim() : '');
+    if (!code || code === '—' || code === '회원번호 확인 중') return;
+    try {
+      await navigator.clipboard.writeText(code);
+      paintStatus('회원번호를 복사했습니다. 본인만 보관해 주세요.');
+      paintCopyFeedback(true);
+    } catch (_) {
+      paintStatus('복사하지 못했습니다. 회원번호를 길게 눌러 직접 복사해 주세요.');
+      paintCopyFeedback(false);
     }
   }
 
@@ -537,12 +587,8 @@
     }
   });
 
-  copyNumberBtn?.addEventListener('click', async () => {
-    const code = state.summary?.personal_code;
-    if (!code) return;
-    try { await navigator.clipboard.writeText(code); paintStatus('회원번호를 복사했습니다. 본인만 보관해 주세요.'); }
-    catch (_) { paintStatus('복사하지 못했습니다. 회원번호를 길게 눌러 직접 복사해 주세요.'); }
-  });
+  copyNumberBtn?.addEventListener('click', () => { void copyMemberNumber(); });
+  inlineCopyBtn?.addEventListener('click', () => { void copyMemberNumber(); });
 
   copyInviteBtn?.addEventListener('click', async () => {
     let code = state.referralCode;

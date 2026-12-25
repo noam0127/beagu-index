@@ -48,7 +48,8 @@ for (const file of pages) {
   check(file + ' feedback appended after followups', js.indexOf('appendFollowUps(messagesEl.children[messagesEl.children.length - 1], data, live, feedbackMeta);') > 0 &&
     js.indexOf('appendAnswerFeedback(messagesEl.children[messagesEl.children.length - 1], feedbackMeta);') > js.indexOf('appendFollowUps(messagesEl.children[messagesEl.children.length - 1], data, live, feedbackMeta);'));
   // v2.02.15: 재발급 결과 카드 경로가 즉시 발급·대기 확인 둘로 나뉘어 appendBeforeFeedback(el, done) 호출이 하나 늘었다(4 → 5).
-  check(file + ' member cards stay above feedback', (js.match(/appendBeforeFeedback\(el, (card|done)\);/g) || []).length === 5 && js.includes('function appendBeforeFeedback(el, node)'));
+  // v2.02.18: 대화 안 웹 불편 접수 카드(appendWebIssueCard의 card·결과 done)가 둘 늘었다(5 → 7).
+  check(file + ' member cards stay above feedback', (js.match(/appendBeforeFeedback\(el, (card|done)\);/g) || []).length === 7 && js.includes('function appendBeforeFeedback(el, node)'));
   check(file + ' no html sinks in inline app', !/innerHTML|outerHTML|insertAdjacentHTML/.test(js));
   check(file + ' css has feedback buttons', html.includes('.msg.bot .msg-feedback {') && html.includes('.msg.bot .msg-feedback .fb-btn {') && html.includes('.msg.bot .msg-feedback .fb-btn.fb-up.is-chosen') && html.includes('.msg.bot .msg-feedback .fb-btn.fb-down.is-chosen'));
   check(file + ' css mobile tap target', html.includes('@media (max-width: 640px)') && html.includes('.msg.bot .msg-feedback .fb-btn { min-height: 34px;'));
