@@ -1437,3 +1437,19 @@ test("68회차 추가: 경청 우선(해결책을 원하지 않을 때) 지침�
   assert.match(src, /「동료한테는 말하기 싫어요」처럼 거절하면 그 선택을 존중하고 같은 제안을 반복하지 마라/);
   assert.match(src, /오늘 있었던 일 더 이야기하기/);
 });
+
+
+test("68회차 추가2: 교육활동 침해 특별휴가(교원휴가에 관한 예규 제8조) 지침·경청 갱신 4항이 들어 있다(공유 노트 82)", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /const CAREER_SPECIAL_LEAVE_RE = /);
+  assert.match(src, /\[교육활동 침해 특별휴가 — 교원휴가에 관한 예규 제8조\(교육부예규 제104호, 시행 2026\.2\.27\., 국가법령정보센터\)\]/);
+  assert.match(src, /5일의 범위에서 특별휴가를 부여할 수 있다/);
+  assert.match(src, /「부여할 수 있다」는 재량 규정이지 자동 보장이 아니라고 구분하고/);
+  assert.match(src, /힘든 상담·민원 일반이 곧바로 해당한다고 단정하지 말고/);
+  assert.match(src, /고등학교 이하 국·공립학교 교원\(제2조\)이며 사립·기간제는 별도 확인/);
+  assert.match(src, /연가는 제4조 원칙상 특수한 사유가 없으면 수업일을 제외하고 실시하고/);
+  assert.match(src, /병가\(제6조\)는 국가공무원 복무규정을 준용하며 볼리가 선생님 상태를 진단해 병가 해당 여부를 판정하지 마라/);
+  assert.match(src, /정보 제공 동의는 한 번 받으면 계속 유효한 허락이 아니므로/);
+  assert.match(src, /제도를 알고 있더라도 해결책을 거부한 경청 턴에는 특별휴가·신고·법률 같은 제도를 먼저 꺼내지 마라/);
+  assert.match(src, /「받을 수 있다」와 「보장된다」를 구분하라/);
+});

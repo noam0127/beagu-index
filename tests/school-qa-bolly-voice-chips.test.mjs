@@ -906,3 +906,34 @@ test("68회차 추가: 공유 노트 80 — 해결책 없이 이야기하고 싶
   assert.equal(r3.data.support_kind, "career");
   assert.match(getAssistantSystems().join("\n"), /\[경청 우선/);
 });
+
+
+test("68회차 추가2: 공유 노트 82 — 경청 턴 뒤 특별휴가 질문은 요청받은 정보만 제공하는 상담으로 가고 후속 칩 3개를 준다", async () => {
+  const t1 = "오늘 학부모 상담 끝나고 교무실에서 혼자 울었어요. 해결책은 듣고 싶지 않아요.";
+  const t2 = "특별휴가 같은 거 받을 수 있어요? 내일 학교 가기 무서워요.";
+  resetEdgeHarness();
+  const r1 = await askEdge(t1, { level: 0, aiLevel: "basic" });
+  assert.equal(r1.data.status, "service_answer");
+  assert.equal(r1.data.support_kind, "career");
+  const sys1 = getAssistantSystems().join("\n");
+  assert.match(sys1, /\[경청 우선 — 해결책을 원하지 않을 때/);
+  assert.equal(sys1.includes("[교육활동 침해 특별휴가"), false);
+  resetEdgeHarness();
+  const r2 = await askEdge(t2, { level: 0, aiLevel: "basic", previousQuestion: t1 });
+  assert.equal(r2.data.status, "service_answer");
+  assert.equal(r2.data.support_kind, "career");
+  const sys2 = getAssistantSystems().join("\n");
+  assert.match(sys2, /\[교육활동 침해 특별휴가 — 교원휴가에 관한 예규 제8조/);
+  assert.match(sys2, /\[경청 우선 — 해결책을 원하지 않을 때/);
+  assert.equal(sys2.includes("[해결중심 상담"), false);
+  const fu2 = (r2.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu2.length, 3);
+  assert.match(fu2[0], /오늘 상담에서 어떤 말이 가장 마음에 남으셨나요/);
+  assert.match(fu2[1], /누구에게 묻는 게 가장 부담이 적으세요/);
+  assert.match(fu2[2], /내일 하루를 버티는 데 필요한 것/);
+  // 단독으로 물어도 같은 상담 경로
+  resetEdgeHarness();
+  const r3 = await askEdge(t2, { level: 1, aiLevel: "basic" });
+  assert.equal(r3.data.status, "service_answer");
+  assert.equal(r3.data.support_kind, "career");
+});
