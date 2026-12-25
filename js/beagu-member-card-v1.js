@@ -26,6 +26,7 @@
   const fillEl = byId('memberCardFill');
   const honorsEl = byId('memberHonors');
   const hintEl = byId('memberCardHint');
+  const levelAxisEl = byId('memberCardLevelAxis');
   const ledgerEl = byId('memberCardLedger');
   const ledgerEmpty = byId('memberCardLedgerEmpty');
   const inviteLink = byId('memberCardInviteLink');
@@ -169,6 +170,21 @@
     }
   }
 
+  /* ---- v2.02.13 레벨 축(수직선): 현재 레벨 눈금에 「지금 여기」 마커, 지나온 눈금은 채운다 ---- */
+  function paintLevelAxis(level) {
+    if (!levelAxisEl) return;
+    const current = Math.max(0, Math.min(2, Number(level) || 0));
+    levelAxisEl.dataset.currentLevel = String(current);
+    levelAxisEl.querySelectorAll('.beagu-mc-axis-stop').forEach((stop) => {
+      const stopLevel = Number(stop.dataset.level);
+      const isCurrent = stopLevel === current;
+      stop.classList.toggle('is-reached', stopLevel <= current);
+      stop.classList.toggle('is-current', isCurrent);
+      if (isCurrent) stop.setAttribute('aria-current', 'step');
+      else stop.removeAttribute('aria-current');
+    });
+  }
+
   function honorsFor(summary) {
     const out = [];
     const level = Number(summary.level ?? summary.effective_level ?? 0);
@@ -203,10 +219,13 @@
     progressEl.setAttribute('aria-valuenow', String(earned));
     progressEl.setAttribute('aria-valuetext', '누적 획득 배구공 ' + earned + '개 (Lv.2 기준 200개 중 ' + pct + '%)');
 
-    const economy = ' 레벨업 시 배구공은 소진되지 않으며, 이후 스토어에서 사용해도 레벨은 변하지 않습니다.';
-    if (level >= 2) hintEl.textContent = '현재 Lv.2예요. 누적 획득 배구공 ' + fmt(earned) + '개 · 보유 배구공 ' + fmt(balls) + '개. Lv.1 이상은 상한 없이 무제한 누적돼요.' + economy;
-    else if (level === 1) hintEl.textContent = '현재 Lv.1이에요. 누적 획득 배구공 ' + fmt(earned) + '개 · 보유 배구공 ' + fmt(balls) + '개 · Lv.2까지 ' + fmt(Math.max(0, 200 - earned)) + '개 남았어요.' + economy;
-    else hintEl.textContent = '현재 Lv.0이에요. 누적 획득 배구공 ' + fmt(earned) + '개 · 보유 배구공 ' + fmt(balls) + '개 · Lv.1까지 ' + fmt(Math.max(0, 100 - earned)) + '개 남았어요. 1스테이지 설문(13문항)이나 적립코드로 배구공 100개를 채우면 Lv.1이 열려요. Lv.0에서는 설문·적립코드 외의 적립은 99개까지예요.' + economy;
+    // v2.02.13: 긴 문단 대신 레벨 축(수직선)에 현재 위치를 찍고 한 줄 요약만 보여 준다.
+    paintLevelAxis(level);
+    if (hintEl) {
+      const lv = Math.max(0, Math.min(2, Number(level) || 0));
+      const nextNote = lv >= 2 ? '최고 레벨이에요.' : ('Lv.' + (lv + 1) + '까지 ' + fmt(Math.max(0, (lv === 0 ? 100 : 200) - earned)) + '개 남았어요.');
+      hintEl.textContent = '지금 Lv.' + lv + ' · 누적 획득 배구공 ' + fmt(earned) + '개 · ' + nextNote;
+    }
 
     const honors = honorsFor(summary);
     honorsEl.replaceChildren(...honors.map((label) => {
