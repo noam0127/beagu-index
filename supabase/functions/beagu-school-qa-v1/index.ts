@@ -5836,8 +5836,16 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
     }
     if (schools.length < 2) return await finishClarify("서로 다른 학교를 두 곳 이상 골라 주세요.");
     // 동명 학교는 지역·교육지원청으로 구분해 행 이름에 병기한다.
-    const schoolLabel = (sc: SchoolPublicRow) =>
-      `${sc.school_name} (${sc.sido_standard}${sc.support_office ? ` ${spacedOfficeName(sc.support_office)}` : ""})`;
+    const OFFICIAL_SIDO_PREFIXES = ["서울특별시", "부산광역시", "대구광역시", "인천광역시", "광주광역시", "대전광역시", "울산광역시", "세종특별자치시", "경기도", "강원특별자치도", "충청북도", "충청남도", "전북특별자치도", "전라남도", "경상북도", "경상남도", "제주특별자치도"];
+    const schoolLabel = (sc: SchoolPublicRow) => {
+      const office = spacedOfficeName(sc.support_office ?? "");
+      const region = !office
+        ? sc.sido_standard
+        : OFFICIAL_SIDO_PREFIXES.some((pre) => office.startsWith(pre))
+          ? office
+          : `${sc.sido_standard} ${office}`;
+      return `${sc.school_name} (${region})`;
+    };
 
     // Lv.0 — 문항별 결과·백분위는 Lv.1부터. 지금은 공시 정보(3종)만 나란히 보여 준다.
     if (userLevel < 1) {
