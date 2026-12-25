@@ -1781,6 +1781,16 @@ export const SERVICE_FAQ = Object.freeze([
     answer: "응답 20건 중 8건이라면, 분모가 20건이고 그중 8건이니 8 ÷ 20 = 40%예요.\n\n그 20건이 실제 조사 응답인지 예시로 든 숫자인지에 따라 읽는 법이 달라요. 예시로 주신 값이라면 그 값으로 계산한 보기일 뿐이니, 실제 수치를 볼 때는 함께 표시된 분모(유효 응답 학교 수, 응답자 수 등)와 기준연도를 확인해 주세요. 분모가 다르면 같은 8건이라도 퍼센트가 달라져요.\n\n배구지수에서 비율은 주로 ‘유효 응답 학교 수’를 분모로 하고, 응답이 3개교 미만인 지역은 소표본 보호로 숫자를 보여 드리지 않아요. 비율 하나만 떼어 보기보다 분모와 함께 읽어 주세요.",
   }),
   Object.freeze({
+    id: "same-number-different-meaning",
+    title: "백분위 80·분야별 지수 80점·응답 80%는 같은 뜻인가요?",
+    url: "methodology.html",
+    urlLabel: "백분위·지수·비율 읽는 법",
+    keywords: ["같은 뜻", "같은 의미", "같은 숫자", "세 개 다", "20%p", "%포인트", "퍼센트포인트", "60백분위", "80백분위", "백분위 80", "분야별 지수 80", "응답 비율 80"],
+    pattern: /(?:백분위.{0,50}(?:분야별|지수|점수|비율|같은|다른|차이|구분)|(?:분야별\s*지수|분야별\s*\d+\s*점).{0,50}(?:백분위|비율|같은|차이|구분)|같은\s*(?:숫자|뜻|의미)|%p|%포인트|퍼센트\s*포인트|(?:60|70|80|90)\s*%\s*(?:좋아|나빠|올라|내려|늘었|줄었))/,
+    exclude: /(?:만족|지속\s*의향|교직\s*후회)/,
+    answer: "숫자가 같아도 셋은 서로 다른 값이에요.\n\n① 2025년 80백분위는 그해 비교 대상 학교(1,458개교) 가운데 상대적으로 높은 위치(상위 약 20% 수준)라는 뜻이에요. 응답자 80%가 그렇다고 답했다는 뜻은 아니에요.\n② 2026년 분야별 지수 80점은 그 분야의 교사 부담을 0~100으로 나타낸 값이고, 높을수록 부담이 크다는 방향이에요.\n③ 2026년 문항에서 20명 중 16명이 '그렇다'고 답했다면 그 문항의 응답 비율은 16 ÷ 20 = 80%예요.\n\n방향을 읽는 법도 달라요. 2025년 백분위는 높을수록 상대적으로 높은 위치(부담이 큰 쪽), 분야별 지수는 높을수록 부담이 큰 쪽이에요. 반면 응답 비율 80%는 그 문항의 선택지 하나를 응답자의 80%가 골랐다는 뜻이라, 무엇을 물었는지에 따라 뜻이 달라져요. 같은 80이라도 분모가 비교 학교 수인지, 0~100 척도인지, 그 문항 응답자인지에 따라 서로 바꿔 쓸 수 없어요.\n\n2023년 60백분위와 2025년 80백분위는 각 해에 다른 학교들과 비교한 위치예요. 해마다 문항·산식·참여 학교가 달라서 '20%p 올랐다', '20% 좋아졌다'처럼 빼거나 비율로 바꿔 말할 수 없어요. 응답 비율이 60%에서 80%로 간 경우라면 20%p 상승이고, 상대 변화로는 약 33% 늘어난 것이에요. 백분위 60에서 80은 %p로도 계산하지 않아요.\n\n숫자를 볼 때는 분모(비교 학교 수·응답자 수)와 기준연도를 함께 보고, 동률과 표본에 따라 정확한 등수는 달라질 수 있어요. 같은 해 같은 지표로 정렬해 보는 것은 가능하고, 다른 연도·다른 지표를 한 줄로 세워 종합 순위를 내지는 않아요. 예시로 주신 숫자가 실제 학교 값이 아닌 가정이라면 그 값으로 계산한 보기로만 받아 주세요.",
+  }),
+  Object.freeze({
     id: "locked-data",
     title: "자료가 안 보이거나 잠겨 있는 이유는요?",
     url: "faq.html",
@@ -2254,6 +2264,7 @@ export const SERVICE_FAQ_EXTRAS = Object.freeze({
   "junior-teacher-ratio": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["배구지수가 높으면 좋은 학교인가요?", "배구지수가 높으면 좋은 학교인가요?"], ["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"]]) }),
   "junior-teacher-ratio-sort": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["실전 가이드 모음", "guide.html"], ["학교·지역 찾기", "search.html"]]), followUps: Object.freeze([["2급 정교사 비율 뜻", "2급 정교사 비율은 무슨 뜻인가요?"], ["전보 전 확인할 것", "전보 전에 뭐부터 확인하면 좋을까?"], ["지표 순위와 줄 세우기", "배구지수는 결국 학교를 평가하고 줄 세우는 거 아닌가요?"]]) }),
   "ratio-reading": Object.freeze({ links: Object.freeze([["자주 묻는 질문 모음", "faq.html"], ["조사 현황·연구", "research.html"], ["학교·지역 찾기", "search.html"]]), followUps: Object.freeze([["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"], ["분야별 지수 8종은 어떻게 읽나요?", "2026년 분야별 지수 8종은 어떻게 읽나요?"]]) }),
+  "same-number-different-meaning": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자주 묻는 질문 모음", "faq.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["2026년 분야별 지수 8종은 어떻게 읽나요?", "2026년 분야별 지수 8종은 어떻게 읽나요?"], ["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"]]) }),
   "locked-data": Object.freeze({ links: Object.freeze([["자료 공개·열람 기준", "release-policy.html"], ["Lv.0~Lv.2 레벨 안내", "guide-levels.html"], ["자주 묻는 질문 모음", "faq.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["설문 응답을 고치고 싶어요", "설문 응답을 고치고 싶어요"], ["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"]]) }),
   "history": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["학교·지역 찾기", "search.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["교장이 바뀌었어도 참고할 수 있나요?", "교장이 바뀌었어도 참고할 수 있나요?"], ["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"], ["배구지수는 학교를 줄 세우는 건가요?", "배구지수는 결국 학교를 줄 세우는 것 아닌가요?"]]) }),
   "compare-ai": Object.freeze({ links: Object.freeze([["통계·비교 열기", "statistics.html"], ["배구지수 읽는 법", "methodology.html"], ["실전 가이드 모음", "guide.html"]]), followUps: Object.freeze([["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["배구지수는 학교를 줄 세우는 건가요?", "배구지수는 결국 학교를 줄 세우는 것 아닌가요?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
@@ -2331,7 +2342,7 @@ export function buildSchoolQuickFollowUps(input = {}) {
     if (chips.some((c) => c.question === question)) return;
     chips.push({ id, label: String(label).slice(0, 40), question: String(question).slice(0, 120) });
   };
-  if (name) push("school_info", "학교 기본정보·위치 보기", `${name}은 어떤 학교야?`);
+  if (name) push("school_info", "학교 기본정보·위치 보기", `${name}${eunNeun(name)} 어떤 학교야?`);
   if (short) push("region_leave", `${short} 조퇴 구두보고 비율 보기`, `2025년 ${short} 조퇴 구두보고 비율 알려줘`);
   push("howto_read", "배구지수 읽는 법 알려줘", "백분위는 어떻게 해석해요?");
   push("survey_join", "설문 참여하고 Lv.1 열기", "2026 조사는 어떻게 참여하나요?");
@@ -3097,13 +3108,23 @@ function domainExpectation(item) {
 //          percentileFact?: {year, value}, contextFacts?: string[] }
 // 반환: { facts: string[], expectations: string[], confidence: "높음"|"보통"|"낮음"|"예상 안 함",
 //         message: string }
+// 이름 끝소리가 받침으로 끝나는지 — 한글 음절은 받침 유무로, 숫자는 한글 읽음(일·삼·육·칠·팔·영에만 받침),
+// % 기호는 '퍼센트'(받침 없음)로 읽어 판단한다(예: 해강초는, 부산은, 52.3점은, 20%는, Lv.2가).
+function hasFinalConsonant(word) {
+  const ch = String(word ?? "").trim().at(-1);
+  if (!ch) return true;
+  if (ch === "%") return false;
+  if (ch >= "0" && ch <= "9") return [0, 1, 3, 6, 7, 8].includes(Number(ch));
+  const code = ch.codePointAt(0);
+  if (code < 0xac00 || code > 0xd7a3) return true;
+  return (code - 0xac00) % 28 !== 0;
+}
 // 이름 끝 글자 받침에 따라 은/는을 고른다(예: 해강초는, 부산은).
 function eunNeun(name) {
-  const ch = String(name ?? "").trim().at(-1);
-  if (!ch) return "은";
-  const code = ch.codePointAt(0);
-  if (code < 0xac00 || code > 0xd7a3) return "은";
-  return (code - 0xac00) % 28 === 0 ? "는" : "은";
+  return hasFinalConsonant(name) ? "은" : "는";
+}
+function waGwa(name) {
+  return hasFinalConsonant(name) ? "과" : "와";
 }
 
 export function buildSchoolCultureProfile(input = {}) {
@@ -3538,7 +3559,7 @@ export function buildFollowUpQuestions(input = {}) {
       { id: "report_analysis", label: "분석 내용 자세히 보기",
         question: `${name} 분석보고서 내용 알려줘` },
       { id: "compare_similar", label: "비슷한 학교와 비교해 보기",
-        question: `${name}와 비슷한 학교들의 교직문화 비교해줘` },
+        question: `${name}${waGwa(name)} 비슷한 학교들의 교직문화 비교해줘` },
       { id: "trend", label: "연도별 변화 살펴보기",
         question: `${name} 교직문화 연도별 변화 알려줘` },
     ]

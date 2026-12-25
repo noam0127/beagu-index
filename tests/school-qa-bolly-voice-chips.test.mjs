@@ -98,7 +98,8 @@ test("학교 지도 칩: 주소를 날것으로 주지 않고 네이버·카카�
 test("학교 후속 질문 칩: 어느 레벨에서나 바로 이어 물을 수 있는 질문을 준다", () => {
   const chips = buildSchoolQuickFollowUps({ school_name: "해강초등학교", sido: "부산광역시" });
   assert.ok(chips.length >= 3);
-  assert.ok(chips.some((c) => c.question === "해강초등학교은 어떤 학교야?" || c.question.includes("어떤 학교야")));
+  assert.ok(chips.some((c) => c.question === "해강초등학교는 어떤 학교야?"));
+  assert.equal(chips.some((c) => c.question.includes("학교은")), false, "받침 없는 학교명에 「은」이 붙지 않는다");
   assert.equal(chips.some((c) => c.question.includes("분석보고서")), false, "보고서 질문은 권한 있는 경로에서만");
   for (const c of chips) {
     assert.ok(c.id && c.label.length <= 40 && c.question.length <= 120);
@@ -990,4 +991,83 @@ test("69회차: 공유 노트 85·86 — 2급 정교사 정렬은 비율·인원
   assert.match(sysD, /\[경청 우선 — 해결책을 원하지 않을 때/);
   assert.equal(sysD.includes("[해결중심 상담"), false);
   assert.ok((d.data.follow_ups || []).length >= 3);
+});
+
+
+test("70회차: 학교명 받침 조사 수정(해강초등학교는) · 분야별 지수 문맥형 후속 칩 · 같은 숫자 구분 FAQ(닷 94·뮤즈 96)", async () => {
+  // ① 학교명 받침 조사 — 「해강초등학교은」 → 「해강초등학교는」, 받침 있는 이름은 「은」 유지
+  assert.equal(buildSchoolQuickFollowUps({ school_name: "해강초등학교" })[0].question, "해강초등학교는 어떤 학교야?");
+  assert.equal(buildSchoolQuickFollowUps({ school_name: "한라초" })[0].question, "한라초는 어떤 학교야?");
+
+  // ② 분야별 지수 답변의 문맥형 후속 칩 — 다른 분야 보기·지수 읽는 법이 먼저 오고, 조사 오류 없다
+  resetEdgeHarness();
+  setAiOutput("해강초 학생·학부모 문화 지수 알려줘", { intent: "domain_index", schoolQuery: "해강초", domainKey: "D26R4_08", sido: null, sigungu: null, year: 2026 });
+  const dom = await askEdge("해강초 학생·학부모 문화 지수 알려줘", { level: 1, aiLevel: "basic" });
+  assert.equal(dom.data.status, "answered");
+  const domFu = (dom.data.follow_ups || []).map((f) => f.label);
+  assert.equal(domFu[0], "다른 분야 지수도 보기");
+  assert.ok(domFu.includes("분야별 지수 읽는 법"));
+  assert.equal((dom.data.follow_ups || []).some((f) => String(f.question).includes("학교은")), false);
+  const allQ = (dom.data.follow_ups || []).find((f) => f.id === "domain_all").question;
+  assert.equal(allQ, "해강초등학교의 분야별 지수 8종 모두 보여 줘");
+
+  // 93 뮤즈 — 국가책임제·법률지원 확대안: career + 법률지원단 지침 + 문맥형 후속 칩
+  resetEdgeHarness();
+  const n93 = await askEdge("뉴스에서 교원 소송 법률지원이 넓어진다던데, 이제 학부모가 고소하면 나라가 변호사 비용을 다 내주는 건가요? 교사 소송 국가책임제가 도입된 거예요?", { level: 0, aiLevel: "basic" });
+  assert.equal(n93.data.status, "service_answer");
+  assert.equal(n93.data.support_kind, "career");
+  const sys93 = getAssistantSystems().join("\n");
+  assert.match(sys93, /\[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준\]/);
+  assert.match(sys93, /교사 소송 국가책임제 도입에 관한 청원/);
+  assert.match(sys93, /법률지원 확대안과 국가책임제를 같은 것으로 말하지 마라/);
+  assert.equal((n93.data.follow_ups || [])[0].label, "뉴스만 보고 궁금하신 건가요?");
+
+  // 96 뮤즈 — 2026.12.3. 시행분(비대면·현저한 지장 민원·보호센터 근거)과 의결 단계 구분
+  resetEdgeHarness();
+  const n96 = await askEdge("밤에 학부모가 메신저로 계속 항의하는데, 이것도 교권침해로 신고할 수 있어요? 12월에 법 바뀌어서 변호사도 붙여준다던데요.", { level: 0, aiLevel: "basic" });
+  assert.equal(n96.data.status, "service_answer");
+  assert.equal(n96.data.support_kind, "career");
+  const sys96 = getAssistantSystems().join("\n");
+  assert.match(sys96, /\[교권·민원·아동학대 신고 실전 절차\]/);
+  assert.match(sys96, /보호센터 설치·운영 근거가 생긴 것과 우리 지역 센터가 실제로 직접 운영되는 것은 다르니/);
+  assert.match(sys96, /\[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준\]/);
+  assert.ok((n96.data.follow_ups || []).length === 3);
+});
+
+test("70회차 추가: 같은 숫자 구분 FAQ(닷 94) · 메신저 초안 2턴(닷 97) · 기초학력 미확인 문장 보강(뮤즈 87 예고)", async () => {
+  // 94 닷 — 백분위 80·분야별 지수 80점·응답 80% 구분
+  const same = matchServiceFaq("A초 2025 전국 80%, 2026 분야별 지수 80점, 2026 문항에서 20명 중 16명이 그렇다고 했어. 세 개 다 같은 뜻이야? 2023년에 60백분위였으면 20% 좋아진 거야?");
+  assert.equal(same.ok, true);
+  assert.equal(same.item.id, "same-number-different-meaning");
+  assert.match(same.item.answer, /1,458개교/);
+  assert.match(same.item.answer, /16 ÷ 20 = 80%/);
+  assert.match(same.item.answer, /20%p 상승/);
+  assert.match(same.item.answer, /약 33%/);
+  assert.match(same.item.answer, /%p로도 계산하지 않아요/);
+  // 다른 FAQ를 가로채지 않는다
+  assert.equal(matchServiceFaq("만족도와 지속 의향은 같은 뜻인가요?").item.id, "satisfaction-retention-gap");
+  assert.equal(matchServiceFaq("응답 20건 중 8건이 무슨 뜻이야?").item.id, "ratio-reading");
+
+  // 97 닷 — 메신저 문장 초안 1턴·2턴 모두 career + 전용 지침(상대별 말투)
+  resetEdgeHarness();
+  const t1 = await askEdge("현장체험학습 안내장은 맡을 수 있는데 참가 인원 취합까지는 어려워요. 학년부장님께 보낼 메신저 문장 두 줄만 써 주세요.", { level: 0, aiLevel: "basic" });
+  assert.equal(t1.data.status, "service_answer");
+  assert.equal(t1.data.support_kind, "career");
+  const sys1 = getAssistantSystems().join("\n");
+  assert.match(sys1, /\[메신저·문자 초안 — 상대에 맞는 말투\(닷 019\)\]/);
+  assert.match(sys1, /상급자에게는 하십시오체와 부드러운 요청/);
+  assert.match(sys1, /친한 동학년 동료에게는 해요체/);
+  assert.match(sys1, /실제로 메시지를 보내지 않고/);
+  resetEdgeHarness();
+  const t2 = await askEdge("같은 내용인데 친한 동학년 선생님께 보내려는 거예요. 서로 존댓말 써요.", { level: 0, aiLevel: "basic", previousQuestion: "현장체험학습 안내장은 맡을 수 있는데 참가 인원 취합까지는 어려워요. 학년부장님께 보낼 메신저 문장 두 줄만 써 주세요." });
+  assert.equal(t2.data.status, "service_answer");
+  assert.equal(t2.data.support_kind, "career");
+  assert.match(getAssistantSystems().join("\n"), /\[메신저·문자 초안 — 상대에 맞는 말투\(닷 019\)\]/);
+
+  // 87 예고 — 「일정 규모·정원·시행일 미확인」을 답에 넣으라는 문장
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /이 미확인 문장을 답에 반드시 한 문장으로 넣어라/);
+  // 🧠 배치 65·66 통합
+  assert.match(src, /또한 배치 65에서 확인된/);
+  assert.match(src, /또한 배치 66에서 확인된/);
 });
