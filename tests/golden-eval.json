@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": "77회차",
- "updated_at": "2026-12-25",
+ "round": "78회차",
+ "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -3500,6 +3500,373 @@
     ],
     "follow_ups_min": 3,
     "follow_ups_first_label": "정수기·휴게실·화장실 건의"
+   }
+  },
+  {
+   "id": "R78_MUSE165",
+   "group": "round78",
+   "source": "78회차 · 공유 노트 165 시험(생활지도 뒤 아동학대 신고·변호사 지원·교육감 의견·직위해제)",
+   "question": "생활지도한 일로 아동학대 신고를 당했어요. 변호사 지원이 된다던데, 제가 신청해야 하나요? 학교를 쉬어야 하는 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[아동학대 신고 뒤 변호사 지원·교육감 의견·직위해제 제한(뮤즈 165)]",
+     "교육감 의견 제출은 선생님이 신청해야만 받는 것이 아니라",
+     "안 날부터 7일 이내(부득이하면 7일 범위에서 1회 연장)",
+     "수사 단계 330만 원·심급당 660만 원",
+     "2027년부터 수사 단계 최대 500만 원·심급별 최대 1,000만 원",
+     "지금(2026년 12월) 한도를 500만·1,000만으로 말하지 마라",
+     "제6조제3항",
+     "2026.11.26.",
+     "아동학대처벌법 제2조제3호 단서",
+     "추진 과제이지 아직 현행 법이 아니다"
+    ],
+    "prompt_not_includes": [
+     "[교권·민원·아동학대 신고 실전 절차] 첫 두",
+     "[복무·겸용교실·41조 연수 4단계 상담]",
+     "[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "교육청·교원보호공제 신청 경로",
+    "follow_ups_labels_include": [
+     "교육감 의견서 절차",
+     "진술 전에 준비할 기록"
+    ]
+   }
+  },
+  {
+   "id": "R78_MUSE165_VAR",
+   "group": "round78",
+   "source": "78회차 · 공유 노트 165 변형(변호사 비용 지원 경로)",
+   "question": "아동학대 신고를 당했는데, 변호사 비용은 어떻게 지원받나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[아동학대 신고 뒤 변호사 지원·교육감 의견·직위해제 제한(뮤즈 165)]",
+     "교원보호공제사업 표준약관 기준으로 2026년 지금은 수사 단계 330만 원·심급당 660만 원"
+    ],
+    "prompt_not_includes": [
+     "[교권·민원·아동학대 신고 실전 절차] 첫 두"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "교육청·교원보호공제 신청 경로"
+   }
+  },
+  {
+   "id": "R78_MUSE165_VAR2",
+   "group": "round78",
+   "source": "78회차 · 공유 노트 165 변형(교육감 의견은 신청제인가)",
+   "question": "학부모가 아동학대로 신고했어요. 교육감 의견은 제가 신청해야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[아동학대 신고 뒤 변호사 지원·교육감 의견·직위해제 제한(뮤즈 165)]",
+     "「교육감 의견은 신청제」로 말하지 마라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "교육청·교원보호공제 신청 경로"
+   }
+  },
+  {
+   "id": "R78_MUSE165_2TURN",
+   "group": "round78",
+   "source": "78회차 · 공유 노트 165 2턴(직전 질문 문맥 유지)",
+   "question": "그럼 지금 조사 단계인데 학교를 쉬어야 하나요?",
+   "prev": "생활지도한 일로 아동학대 신고를 당했어요. 변호사 지원이 된다던데, 제가 신청해야 하나요? 학교를 쉬어야 하는 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[아동학대 신고 뒤 변호사 지원·교육감 의견·직위해제 제한(뮤즈 165)]",
+     "정당한 사유 없이 직위해제할 수는 없다"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R78_MUSE165_LEGALMIX",
+   "group": "round78",
+   "source": "78회차 · 회귀 가드(65회차 R65_46과 공존 — 법률지원단 확대안을 함께 물으면 두 지침 병존)",
+   "question": "학부모가 저를 아동학대로 신고했어요. 뉴스에서 변호사 지원이 소송 시작부터 된다던데, 지금 바로 받을 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준]",
+     "법률 제21579호",
+     "[아동학대 신고 뒤 변호사 지원·교육감 의견·직위해제 제한(뮤즈 165)]"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R78_MUSE165_LEGALQ",
+   "group": "round78",
+   "source": "78회차 · 변형(교원보호공제와 법률지원단 확대안 구분 질문)",
+   "question": "아동학대 신고 뒤 변호사 지원과 법률지원단 확대안은 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[아동학대 신고 뒤 변호사 지원·교육감 의견·직위해제 제한(뮤즈 165)]",
+     "[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준]"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R78_MUSE165_GUARD_FAQ",
+   "group": "round78",
+   "source": "78회차 · 회귀 가드(아동학대 신고 대응 경로 일반 질문은 기존 실전 절차 지침 유지)",
+   "question": "아동학대 신고 대응 경로를 알려줘",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교권·민원·아동학대 신고 실전 절차] 첫 두"
+    ],
+    "prompt_not_includes": [
+     "[아동학대 신고 뒤 변호사 지원·교육감 의견·직위해제 제한(뮤즈 165)]"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R78_DUB_1140",
+   "group": "round78",
+   "source": "78회차 · 실사용 1140·1142 두벌식 영문 자판 질문 해독(토스 게임 개선 의견)",
+   "question": "eorl tlrksdp gksms qornxhtmrpdladml rhddl sjan aksgdk qhffldml zoflrxjrk Ejfdjwutj rmrj gksk clsms rjfh qkRnaus whgrpTdj. rmflrh coxldckd wjscprk qornxhtmrpdlaghkausdl ehldjTmdaus whgrpTdj. wlrmadms ghkausdml dlfqnaks ehlsekslRk. gkeksdp qornajflahdid gkrtod enaud dlalwlsms djqtdownj. rmsid akdntm zjtjsk ths ahdid gksk dlTdmaus ehlf rjt rkxdk. zmfflrgkrjsk xjclgkaus qnfxmrwjd qkdgiddmfh xnlsms rjdi. rmflrh Ekddp ekgdmaus wlsmsrjwl. whkdntkdeksdms xnldrlrh. ekqqusdl dhaus rhddl ghkaus qkRdmfh tkf",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "볼리 기다리면서 하는 배구공 토스 게임은 뭐예요?",
+    "must_include": [
+     "두벌식 한글 자판으로 해독해",
+     "대기 시간에 하는 배구토스게임",
+     "볼리의 캐릭터가 떨어져서",
+     "채팅창 전체가 배구토스게임화면"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R78_DUB_BAEGU",
+   "group": "round78",
+   "source": "78회차 · 두벌식 영문 자판 질문 해독(배구지수가 뭐야?) → FAQ 정상 응답",
+   "question": "qornwltnrk anjdi?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "배구지수는 어떤 서비스인가요?",
+    "must_include": [
+     "두벌식 한글 자판으로 해독해",
+     "「배구지수가 뭐야?」"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R78_DUB_HOESIK",
+   "group": "round78",
+   "source": "78회차 · 두벌식 영문 자판 질문 해독(서울에서 회식에 빠져도 눈치 안 보는 학교는?) → 상담 경로",
+   "question": "tjdnfdptj ghltlrdp Qkwueh snscl dks qhsms gkrrysms?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[조건성 추천 — 회식·친목 부담 지표로만(뮤즈 163)]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "회식 부담 지표로 서울 학교 비교"
+   }
+  },
+  {
+   "id": "R78_DUB_1141_PREV",
+   "group": "round78",
+   "source": "78회차 · 실사용 1141(영어타자로 친 앞선 질문 다시 해석) — 직전 질문 문맥으로 해독",
+   "question": "방금한 대화는 한글을 영어타자로 친거야. 다시 해석해줘",
+   "prev": "eorl tlrksdp gksms qornxhtmrpdladml rhddl sjan aksgdk qhffldml zoflrxjrk Ejfdjwutj rmrj gksk clsms rjfh qkRnaus whgrpTdj. rmflrh coxldckd wjscprk qornxhtmrpdlaghkausdl ehldjTmdaus whgrpTdj. wlrmadms ghkausdml dlfqnaks ehlsekslRk. gkeksdp qornajflahdid gkrtod enaud dlalwlsms djqtdownj. rmsid akdntm zjtjsk ths ahdid gksk dlTdmaus ehlf rjt rkxdk. zmfflrgkrjsk xjclgkaus qnfxmrwjd qkdgiddmfh xnlsms rjdi. rmflrh Ekddp ekgdmaus wlsmsrjwl. whkdntkdeksdms xnldrlrh. ekqqusdl dhaus rhddl ghkaus qkRdmfh tkf",
+   "expect": {
+    "status": "service_answer",
+    "must_include": [
+     "두벌식 한글 자판으로 해독해",
+     "대기 시간에 하는 배구토스게임"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R78_DUB_1141_NOPREV",
+   "group": "round78",
+   "source": "78회차 · 실사용 1141 변형 — 직전 질문 문맥이 없을 때 다시 붙여넣어 달라는 안내",
+   "question": "방금한 대화는 한글을 영어타자로 친거야. 다시 해석해줘",
+   "expect": {
+    "status": "clarify",
+    "must_include": [
+     "그대로 다시 붙여넣어 주시면 두벌식 한글 자판으로 해독"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R78_DUB_GUARD_EN",
+   "group": "round78",
+   "source": "78회차 · 회귀 가드(진짜 영문 질문은 해독하지 않는다)",
+   "question": "What is the best school in Busan?",
+   "expect": {
+    "status": "clarify",
+    "must_not_include": [
+     "두벌식 한글 자판으로 해독해"
+    ]
+   }
+  },
+  {
+   "id": "R78_B77_AC",
+   "group": "round78",
+   "source": "78회차 · 🧠 배치 77 에어컨 고장 방치·연구실 두 학년 공용",
+   "question": "여름 내내 에어컨이 고장났는데 해결해 주지 않고, 연구실 하나를 두 학년이 같이 써요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 77에서 확인된",
+     "여름 내내 에어컨 고장 방치",
+     "연구실 1개를 두 학년이 함께 사용"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "시설 고장·연구실 배분 확인 경로"
+   }
+  },
+  {
+   "id": "R78_B77_JEOMSU",
+   "group": "round78",
+   "source": "78회차 · 🧠 배치 77 학년배정 점수제 미준수·친목회 필수",
+   "question": "학년 배정 점수제가 있는데 실제로는 지켜지지 않고 친목회도 필수라고 하더라고요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "학년배정 점수제가 있으나 지켜지지 않음",
+     "친목회 필수"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "점수제가 지켜지는지 확인하는 법"
+   }
+  },
+  {
+   "id": "R78_B77_JEYEON",
+   "group": "round78",
+   "source": "78회차 · 🧠 배치 77 저연차 학년 교육과정 전가·초과근무 불허·회비 징수",
+   "question": "저연차에게 학년 교육과정을 맡기고 초과근무도 허락되지 않아요. 커피·간식비 예산이 없어 회비를 걷어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "저연차에 학년 교육과정 전가",
+     "초과근무 허락되지 않음",
+     "회비 징수"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "학년 교육과정 업무 부담 조정"
+   }
+  },
+  {
+   "id": "R78_B77_KAKAO",
+   "group": "round78",
+   "source": "78회차 · 🧠 배치 77 전교직원 단체 카톡방·학기 중 연가 제한",
+   "question": "전교직원 단체 카톡방이 있고 학기 중 연가에 제한이 있어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "전교직원 단체 카톡방",
+     "학기 중 연가 제한"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "학기 중 연가 사용 기준"
+   }
+  },
+  {
+   "id": "R78_B77_MEET",
+   "group": "round78",
+   "source": "78회차 · 🧠 배치 77 회의 공허·연구학교 형식 운영",
+   "question": "회의가 길어지고 내용이 공허해요. 연구학교인데 연구에 집중하지 않아요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "회의가 길고 내용이 공허",
+     "연구학교지만 연구에 집중하지 않는 형식 운영"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "회의 운영 방식 확인할 점"
+   }
+  },
+  {
+   "id": "R78_B77_SAOP",
+   "group": "round78",
+   "source": "78회차 · 🧠 배치 77 각종 사업신청 다수·방과후 교실 제공",
+   "question": "각종 사업 신청이 많고 방과후에 교실을 제공해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "각종 사업신청 다수",
+     "방과후에 교실 제공"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "방과후 교실 사용과 담임 공간"
+   }
+  },
+  {
+   "id": "R78_B77_JEUNGSEOL",
+   "group": "round78",
+   "source": "78회차 · 🧠 배치 77 학급 증설 예정",
+   "question": "학급이 증설될 예정이라고 들었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "학급 증설 예정"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "학급 증설 예정 학교 유의점"
+   }
+  },
+  {
+   "id": "R78_B77_HAGPOK",
+   "group": "round78",
+   "source": "78회차 · 🧠 배치 77 학폭 다수·다문화·신규 업무 다수",
+   "question": "학폭 사례가 다수 있고 다문화 학생도 많아요. 신규 업무도 많대요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "학폭 사례 다수",
+     "다문화 많음",
+     "신규 업무 다수"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "학폭 다수 학교 생활지도 지원"
    }
   }
  ]

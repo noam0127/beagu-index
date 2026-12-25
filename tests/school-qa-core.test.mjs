@@ -1757,3 +1757,53 @@ test("77회차: 공유 노트 163(조건성 추천 회식 눈치·부장 수락 
   assert.match(src, /\["연구실 수와 학급 수 함께 보기"/);
   assert.match(src, /\["정수기·휴게실·화장실 건의"/);
 });
+
+test("78회차: 공유 노트 165(아동학대 신고 뒤 변호사 지원·교육감 의견·직위해제 제한) + 두벌식 영문 자판 해독 + 🧠 배치 77 통합", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 공유 노트 165 — 법제도 상담 블록.
+  assert.match(src, /const CAREER_CHILD_ABUSE_REPORT_RE = /);
+  assert.match(src, /\[아동학대 신고 뒤 변호사 지원·교육감 의견·직위해제 제한\(뮤즈 165\)\]/);
+  assert.match(src, /정당한 교육활동·학생생활지도는 아동학대범죄로 보지 않는다는 원칙\(아동학대범죄의 처벌 등에 관한 특례법 제2조제3호 단서, 초·중등교육법 제20조의6\)/);
+  assert.match(src, /개별 사안을 무혐의·혐의없음으로 단정하지 마라/);
+  assert.match(src, /교육감 의견 제출은 선생님이 신청해야만 받는 것이 아니라/);
+  assert.match(src, /안 날부터 7일 이내\(부득이하면 7일 범위에서 1회 연장\)/);
+  assert.match(src, /「교육감 의견은 신청제」로 말하지 마라/);
+  assert.match(src, /교원지위법 제6조제3항/);
+  assert.match(src, /2026년 지금은 수사 단계 330만 원·심급당 660만 원/);
+  assert.match(src, /2027년부터 수사 단계 최대 500만 원·심급별 최대 1,000만 원/);
+  assert.match(src, /지금\(2026년 12월\) 한도를 500만·1,000만으로 말하지 마라/);
+  assert.match(src, /2026\.11\.26\. 관계부처합동 「교원 대상 무고성 아동학대 신고 제도개선 방안」/);
+  assert.match(src, /추진 과제이지 아직 현행 법이 아니다/);
+  assert.match(src, /정책브리핑 2026\.11\.26\.; 국가법령정보센터 교원지위법 제6조제3항·제17조 및 시행령 제11조, 아동학대처벌법 제2조제3호 단서·제17조의3, 2026-12-25 확인/);
+  assert.match(src, /질문은 하나만 — 지금 조사·수사 중 어느 단계인지, 교육청 연락을 받았는지 중 하나/);
+  // 배타·공존 — 실전 절차·복무 4단계 블록은 비키고, 법률지원단 확대안을 함께 물을 때만 병존.
+  assert.match(src, /!\(CAREER_RIGHTS_COMMITTEE_RE\.test\(question\) && !\/아동\\s\*학대\|협박\|폭언\|폭행\|교육활동\\s\*\(\?:침해\|방해\)\/\.test\(question\)\) && !CAREER_CHILD_ABUSE_REPORT_RE\.test\(question\)/);
+  assert.match(src, /CAREER_LEGAL_SUPPORT_RE\.test\(question\) && !\(CAREER_CHILD_ABUSE_REPORT_RE\.test\(question\) && !\/법률\\s\*지원\\s\*단\|기초\\s\*학력\|국가\\s\*책임제\|소송\\s\*\(\?:시작\|수행\|지원\|비용\|절차\)\|개정안\|청원\|국회\|교육위\/\.test\(question\)\)/);
+  assert.match(src, /\[\"교육청·교원보호공제 신청 경로\"/);
+  assert.match(src, /\[\"교육감 의견서 절차\"/);
+  assert.match(src, /\[\"진술 전에 준비할 기록\"/);
+  // 두벌식 영문 자판 해독 가드.
+  assert.match(src, /const DUBEOLSIK_EN_TO_JAMO/);
+  assert.match(src, /function composeDubeolsikRun/);
+  assert.match(src, /function decodeDubeolsikEnglish/);
+  assert.match(src, /function detectDubeolsikMisinput/);
+  assert.match(src, /const DUBEOLSIK_REDECODE_RE = /);
+  assert.match(src, /입력하신 글을 두벌식 한글 자판으로 해독해 읽으면/);
+  assert.match(src, /그대로 다시 붙여넣어 주시면 두벌식 한글 자판으로 해독해서 읽어 드릴게요/);
+  assert.match(src, /function withDubeolsikNotice/);
+  assert.match(src, /_dubeolsikOriginal/);
+  // 🧠 배치 77 통합.
+  assert.match(src, /또한 배치 77에서 확인된 여름 내내 에어컨 고장 방치/);
+  assert.match(src, /학년배정 점수제가 있으나 지켜지지 않음/);
+  assert.match(src, /저연차에 학년 교육과정 전가/);
+  assert.match(src, /전교직원 단체 카톡방/);
+  assert.match(src, /연구학교지만 연구에 집중하지 않는 형식 운영/);
+  assert.match(src, /\[\"시설 고장·연구실 배분 확인 경로\"/);
+  assert.match(src, /\[\"점수제가 지켜지는지 확인하는 법\"/);
+  assert.match(src, /\[\"학년 교육과정 업무 부담 조정\"/);
+  assert.match(src, /\[\"학기 중 연가 사용 기준\"/);
+  assert.match(src, /\[\"회의 운영 방식 확인할 점\"/);
+  assert.match(src, /\[\"방과후 교실 사용과 담임 공간\"/);
+  assert.match(src, /\[\"학급 증설 예정 학교 유의점\"/);
+  assert.match(src, /\[\"학폭 다수 학교 생활지도 지원\"/);
+});
