@@ -2369,7 +2369,8 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "[연가 가산·이월·연가보상비 — 해가 바뀔 때(뮤즈 142)]"
+     "[연가 가산·이월·연가보상비 — 해가 바뀔 때(뮤즈 142)]",
+     "반일연가는 13시를 기준으로 오전·오후로 나누고"
     ],
     "follow_ups_min": 3,
     "follow_ups_first_label": "재직기간 기본 연가일수 계산",
