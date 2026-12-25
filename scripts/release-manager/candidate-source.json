@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.02.16",
-  "name": "이름을 지우는 코트",
-  "summary": "이름을 지우는 코트 · 공개 페이지(index.html·school-qa.html)에 유니코드 이스케이프로 숨겨 두었던 홈 예시 질문 차단 목록과 관계 설명 주석, 필터 줄을 지웠습니다. 예시 질문 클라이언트는 승인된 원천(Supabase 공개 테이블 · data/bolly-home-examples-v1.json · 코드 기본 목록)만 신뢰하고 브라우저 저장소에 남은 목록은 그리지 않으며, 개인 관련 학교 제외는 서버 DB CHECK 제약과 게시 전 검증에서 막습니다. 예시 질문 10개·분류 비율·고정 회원증 2개·폴백 순서는 그대로이고, 계약 테스트를 합성 이름으로 바꾸고 새 개인정보 계약 테스트를 더했습니다.",
-  "branch": "dev/v2-02-16-quiet-brand-20261225",
+  "version": "v2.02.17",
+  "name": "지역을 풀어내는 코트",
+  "summary": "지역을 풀어내는 코트 · 지역분석(Lv.2)에 2026년 전용 절 두 개를 더했습니다. 2026 분야별지수 8종은 시·도·지원청·전국 평균과 유효 학교 수, 시·도 전체·대한민국과의 차이를 보여 주고, 2026 문항별 응답은 4단계 48문항(그리드 포함 106행)의 순서형 보기 평균(1~n점)·가장 가까운 보기, 다중선택·비순서 단일선택은 선택 비율 상위 5개를 n·소표본 표시와 함께 보여 줍니다. 공개 표 public.beagu_region_2026_domain_v1·question_v1·question_option_v1(지역명·문항·평균·응답 수만, anon SELECT)을 새로 만들었고, Q31·Q50·Q51은 공개하지 않습니다. 2025년 이하 자료와 섞지 않았습니다.",
+  "branch": "dev/v2-02-17-region-2026-20261225",
   "baseline": {
-    "version": "v2.02.15",
-    "sha": "38a44784a8404f64219dc3120b48b7e0d4937d65"
+    "version": "v2.02.16",
+    "sha": "06250f5474bdec5ebba3eccce9af88f1afd3a184"
   },
-  "scope_type": "privacy-cleanup",
+  "scope_type": "region-analysis-2026",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

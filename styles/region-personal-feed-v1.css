@@ -324,3 +324,45 @@ html[data-region-feed-view=detail] body .region-detail-layout #regionPanel .beag
 .region-analysis-jump:hover{background:#e6f0fd}
 .region-analysis-jump:focus-visible,.region-detail-analysis [tabindex="-1"]:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 .region-detail-analysis :is(.region-history-plot,.region-basics-distribution){scroll-margin-top:88px;margin-block:14px;min-width:0}
+
+/* v2.02.17 — 2026 지역분석: 2026 분야별지수 8종 + 문항별 응답 (Lv.2 전용 절) */
+.region-analysis-2026{display:grid;gap:18px;min-width:0;margin-top:4px}
+.region-domain-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.region-domain-card{display:grid;gap:7px;align-content:start;min-width:0;padding:14px;border:1px solid #dbe4ee;border-radius:12px;background:#fff;overflow-wrap:anywhere}
+.region-domain-card h3{font-size:.88rem;margin:0;color:#465b73}
+.region-domain-value{font-size:1.3rem;font-variant-numeric:tabular-nums;color:#244c82}
+.region-domain-ref{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding-top:8px;border-top:1px solid #e3e9f0;font-size:.78rem;min-width:0}
+.region-domain-delta{grid-column:1/-1;color:#52657a;font-variant-numeric:tabular-nums}
+@media(max-width:768px){.region-domain-grid{grid-template-columns:minmax(0,1fr)}}
+.region-analysis-2026-block{display:grid;gap:10px;min-width:0;padding-top:12px;border-top:1px solid #dbe4ee}
+.region-analysis-2026-head h3{font-size:.95rem;margin:0;color:#1f3554}
+.region-analysis-2026-status{margin:0}
+.region-domain-meaning{font-size:.75rem;color:#52657a;line-height:1.4}
+.region-sample-tag{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid #d7b36a;border-radius:999px;background:#fff7e6;color:#8a5a00;font-size:.68rem;font-weight:700;vertical-align:middle;white-space:nowrap}
+.region-q-stages{display:grid;gap:8px;min-width:0}
+.region-q-stage{border:1px solid #dbe4ee;border-radius:10px;background:#fff;min-width:0}
+.region-q-stage>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:10px 12px;cursor:pointer;font-weight:750;font-size:.9rem;color:#223a5c}
+.region-q-stage>summary small{font-weight:600;color:#52657a;font-size:.75rem}
+.region-q-list{display:grid;gap:0;padding:0 8px 8px;min-width:0}
+.region-q-item{border-top:1px solid #edf1f6;min-width:0}
+.region-q-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:baseline;min-height:44px;padding:8px 4px;cursor:pointer;font-size:.85rem;line-height:1.45;color:#1f3554}
+.region-q-title{flex:1 1 220px;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.region-q-badge{flex:0 0 auto;font-size:.76rem;font-weight:750;color:#2458d3;white-space:nowrap;font-variant-numeric:tabular-nums}
+.region-q-body{display:grid;gap:6px;padding:2px 4px 12px 12px;min-width:0}
+.region-q-subrow{display:grid;gap:4px;padding:8px 0 4px;border-top:1px dashed #e3e9f0;min-width:0}
+.region-q-subhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:baseline}
+.region-q-sublabel{font-size:.8rem;font-weight:650;color:#334e71;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.region-q-detail{display:grid;gap:5px;min-width:0}
+.region-q-meanline{margin:0;font-size:.86rem;color:#223a5c;font-variant-numeric:tabular-nums}
+.region-q-meanline strong{font-size:1rem;color:#1f3f73}
+.region-q-nearest{color:#52657a;font-size:.78rem}
+.region-q-options{list-style:none;margin:0;padding:0;display:grid;gap:7px;min-width:0}
+.region-q-option{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px 8px;align-items:center;font-size:.8rem;min-width:0;color:#223a5c}
+.region-q-opt-label{grid-column:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.region-q-opt-pct{grid-column:2;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.region-q-opt-count{grid-column:3;color:#52657a;font-size:.74rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.region-q-opt-bar{grid-column:1/-1;grid-row:2;display:block;height:7px;border-radius:4px;background:#e6edf6;overflow:hidden}
+.region-q-opt-bar>i{display:block;height:100%;background:#3155c7;border-radius:4px}
+.region-q-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0;font-size:.74rem;color:#52657a}
+@media(max-width:480px){.region-q-opt-count{display:none}.region-q-option{grid-template-columns:minmax(0,1fr) auto}.region-q-body{padding-left:8px}}
+@media(prefers-reduced-motion:reduce){.region-q-opt-bar>i{transition:none}}
