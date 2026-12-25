@@ -43,11 +43,17 @@ for (const file of pages) {
     html.includes('.bolly-side .brand .brand-sub{display:block;font-size:11px;font-weight:700;color:#6b7280;margin-top:2px}'));
 }
 check('communication-court builds the wordmark for pages without a header brand (home.html)',
-  comm.includes("brandNode.classList.add('beagu-unified-brand','beagu-wordmark')") &&
-  comm.includes("elem('span','beagu-unified-name','BAEGU')") &&
-  comm.includes("elem('span','beagu-unified-name-accent','INDEX')") &&
+  comm.includes("elem('span','beagu-menu-wordmark','BAEGU')") &&
+  comm.includes("elem('span','beagu-menu-wordmark-accent','INDEX')") &&
   comm.includes("brandNode.setAttribute('aria-label','배구지수 BAEGUINDEX 홈으로 이동')") &&
-  !comm.includes("elem('strong','beagu-menu-brand-name','배구지수')"));
+  !comm.includes("elem('strong','beagu-menu-brand-name','배구지수')") &&
+  !comm.includes("brandNode.classList.add('beagu-unified-brand'"));
+{
+  const home = read('home.html');
+  check('home.html styles the menu brand as the same BAEGUINDEX wordmark (single .beagu-unified-brand wordmark kept for hero)',
+    home.includes('#beagu-primary-nav.beagu-home-service-nav > a.beagu-menu-brand{display:inline-flex!important;flex-direction:row;align-items:center;align-self:center;justify-content:flex-start;gap:0;min-height:44px;padding:6px 12px 2px;color:#111827;font:900 19px/1 Arial,Helvetica,sans-serif;letter-spacing:-.02em;white-space:nowrap;text-decoration:none}') &&
+    home.includes('.beagu-menu-wordmark-accent{color:#2458d3}'));
+}
 check('communication-court menu brand is v202220 on 41 pages',
   htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261226-v202220')).length === 41 &&
   htmlFiles.every((f) => !read(f).includes('js/beagu-communication-court-v11406.js?v=20261225-v20204')));
