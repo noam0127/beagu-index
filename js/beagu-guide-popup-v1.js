@@ -37,7 +37,9 @@
     shut();
   });
   go.addEventListener('click', shut);
-  (async () => {
+  // v2.02.05: 배경(바깥) 탭으로도 닫는다 — 팝업이 뒤의 링크 탭을 가로채지 않도록.
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) shut(); });
+  const start = async () => {
     try {
       const response = await fetch(endpoint, {
         method: 'POST', cache: 'no-store', credentials: 'omit',
@@ -72,5 +74,9 @@
       }
       if (!dialog.open) dialog.showModal();
     } catch { /* 안내 팝업은 실패 시 조용히 표시하지 않는다. */ }
-  })();
+  };
+  // v2.02.05: 홈 팝업 2단 — 회원증 오류 해결 안내(beaguMemberFixPopup)가 닫힌 뒤에 이 팝업을 띄운다.
+  // beagu-member-fix-popup-v1.js가 먼저 실행(defer 순서)되어 __beaguMemberFixPopupPending을 남긴다.
+  if (window.__beaguMemberFixPopupPending === true) window.addEventListener('beagu:member-fix-popup-done', () => { void start(); }, { once: true });
+  else void start();
 })();

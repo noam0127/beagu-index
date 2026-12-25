@@ -331,6 +331,7 @@
   .examples button[data-kind="guide"] .chip-kind { color: #0e7490; background: rgba(6, 182, 212, .13); }
   .examples button[data-kind="tip"] .chip-kind { color: #b45309; background: rgba(245, 158, 11, .16); }
   .examples button[data-kind="transfer"] .chip-kind { color: #4338ca; background: rgba(99, 102, 241, .13); }
+  .examples button[data-kind="member"] .chip-kind { color: #0f5132; background: rgba(16, 185, 129, .14); }
   .examples button[data-kind="joke"] { border-color: rgba(217, 119, 6, .35); background: #fffbeb; }
   .examples button[data-kind="joke"] .chip-kind { color: #92400e; background: #fde68a; }
   .chat.has-messages .welcome { display: none; }
@@ -1198,6 +1199,8 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
             <button type="button" data-kind="tip" data-question="배구지수 높으면 좋은 학교인가요?"><span class="chip-kind">안내</span>배구지수 높으면 좋은 학교인가요?</button>
             <button type="button" data-kind="tip" data-question="백분위는 어떻게 해석해요?"><span class="chip-kind">안내</span>백분위는 어떻게 해석해요?</button>
             <button type="button" data-kind="guide" data-question="배구지수 어떻게 사용해요?"><span class="chip-kind">이용법</span>배구지수 어떻게 사용해요?</button>
+            <button type="button" data-kind="member" data-question="설문 후 참여코드를 잊어버렸어"><span class="chip-kind">회원증</span>설문 후 참여코드를 잊어버렸어</button>
+            <button type="button" data-kind="member" data-question="설문 후 참여코드를 아는데 회원번호를 모르겠어"><span class="chip-kind">회원증</span>설문 후 참여코드를 아는데 회원번호를 모르겠어</button>
             <button type="button" data-kind="region" data-question="2025년 서울 조퇴 구두보고 비율 알려줘"><span class="chip-kind">지역</span>2025 서울 조퇴보고 비율</button>
             <button type="button" data-kind="region" data-question="2025년 강원 방학 중 근무 비율 알려줘"><span class="chip-kind">지역</span>2025 강원 방학근무 비율</button>
             <button type="button" data-kind="region" data-question="2025년 전남 업무분장 비율 알려줘"><span class="chip-kind">지역</span>2025 전남 업무분장 비율</button>
@@ -3573,7 +3576,12 @@ const DAILY_CHIP_POOL = {
     { label: "2025 세종 수업시수 비율", question: "2025년 세종 수업시수 비율 알려줘" },
   ],
 };
-const CHIP_KIND_LABELS = { school: "학교", transfer: "전보", tip: "안내", guide: "이용법", region: "지역" };
+const CHIP_KIND_LABELS = { school: "학교", transfer: "전보", tip: "안내", guide: "이용법", region: "지역", member: "회원증" };
+  // v2.02.05 날짜와 상관없이 항상 보이는 고정 예시 질문(석담님 지시).
+  const FIXED_EXAMPLE_CHIPS = [
+    { kind: "member", label: "설문 후 참여코드를 잊어버렸어", question: "설문 후 참여코드를 잊어버렸어" },
+    { kind: "member", label: "설문 후 참여코드를 아는데 회원번호를 모르겠어", question: "설문 후 참여코드를 아는데 회원번호를 모르겠어" },
+  ];
 const DAILY_CHIP_PLAN = [["school", 1], ["transfer", 1], ["tip", 2], ["guide", 1], ["region", 3]];
 function chipHash(text) {
   let h = 2166136261;
@@ -3620,7 +3628,7 @@ function renderDailyExamples() {
     button.appendChild(label);
     return button;
   };
-  const chips = chosen.map(makeChip);
+  const chips = [...FIXED_EXAMPLE_CHIPS.map(makeChip), ...chosen.map(makeChip)];
   if (typeof host.replaceChildren === "function") {
     host.replaceChildren(...chips);
   } else if (Array.isArray(host.children)) {

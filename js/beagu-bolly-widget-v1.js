@@ -1,0 +1,633 @@
+/* v2.02.05 · 상시 볼리 위젯 — 우측 하단 안경 쓴 연필 볼리(둥둥) + 「어떤 것이든 물어보세요」
+ * 기본 채팅방(index.html·school-qa.html)과 관리자·종료·리다이렉트 화면에는 넣지 않는다.
+ * - 최대한 기본 채팅창처럼: 볼리 첫 말풍선 → 빠른 선택 칩(회원번호 재발급 / 웹 불편 접수 / 내 접수 상태 / 예시 질문)
+ *   → 사용자 말풍선 → 볼리 말풍선. 학교·배구지수 질문은 beagu-school-qa-v1(ask)로 답+후속 질문 칩.
+ * - 회원번호 재발급(학교·시기)·웹 불편은 대화 안의 입력 카드로 받아 beagu-web-feedback-v1 로 익명 접수(public.web_feedback_v1).
+ * - 참여코드를 아는데 회원번호를 모르는 경우: 대화 안 참여코드 입력 → beagu-level-api login/member_number 로 회원번호 확인·세션 저장.
+ * - 같은 브라우저(localStorage 익명 device_id)에서만 내 접수 상태 조회(대기/발급+새 회원번호). 남의 번호 조회 경로 없음.
+ * - 개인 기록 저장 없음: 위젯을 닫으면 대화를 비운다(대화를 localStorage 등에 저장하지 않는다).
+ */
+(() => {
+  'use strict';
+  if (window.__beaguBollyWidgetV1) return;
+  window.__beaguBollyWidgetV1 = true;
+  if (window.self !== window.top) return;
+  const path = String(location.pathname || '').toLowerCase();
+  if (path === '/' || /^\/(index|school-qa|admin|admin-updates|admin-enroll)\.html$/.test(path)) return;
+
+  const API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-web-feedback-v1';
+  const QA_API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-school-qa-v1';
+  const LEVEL_API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
+  const DEVICE_KEY = 'beagu-widget-device-v1';
+  const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
+  const CSS_HREF = SCRIPT_SRC
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261225-v20205')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261225-v20205';
+
+  function ensureCss() {
+    try {
+      if (document.querySelector('link[data-beagu-bolly-widget-css]')) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = CSS_HREF;
+      link.setAttribute('data-beagu-bolly-widget-css', '1');
+      document.head.appendChild(link);
+    } catch (_) { /* CSS 없이도 동작 */ }
+  }
+
+  function memoryDeviceId() {
+    if (!memoryDeviceId.value) {
+      const arr = new Uint8Array(16);
+      crypto.getRandomValues(arr);
+      memoryDeviceId.value = Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    return memoryDeviceId.value;
+  }
+  function deviceId() {
+    try {
+      let id = localStorage.getItem(DEVICE_KEY) || '';
+      if (!/^[a-f0-9]{16,64}$/.test(id)) {
+        const arr = new Uint8Array(16);
+        crypto.getRandomValues(arr);
+        id = Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem(DEVICE_KEY, id);
+      }
+      return id;
+    } catch (_) {
+      return memoryDeviceId();
+    }
+  }
+
+  const MASCOT = `
+  <svg viewBox="0 0 120 124" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="beaguBwBodyGrad" cx="38%" cy="30%" r="80%">
+        <stop offset="0%" stop-color="#fffaf0"/><stop offset="55%" stop-color="#f7ecd9"/><stop offset="100%" stop-color="#ecdcc0"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="58" cy="116" rx="26" ry="4" fill="#2f3a4a" opacity=".12"/>
+    <circle cx="58" cy="58" r="46" fill="url(#beaguBwBodyGrad)" stroke="#e3d3b4" stroke-width="2"/>
+    <g fill="none" stroke="#d9c8a6" stroke-width="2.2" stroke-linecap="round" opacity=".55">
+      <path d="M16 38 Q46 54 42 104"/><path d="M44 14 Q62 34 98 28"/>
+    </g>
+    <ellipse cx="40" cy="32" rx="13" ry="7.5" fill="#fff" opacity=".5" transform="rotate(-24 40 32)"/>
+    <g fill="none" stroke="#2f3a4a" stroke-width="3">
+      <circle cx="43" cy="58" r="11.5" fill="#ffffffd9"/><circle cx="72" cy="58" r="11.5" fill="#ffffffd9"/>
+      <path d="M54.5 58 h6"/><path d="M31.5 56 l-6.5 -2.6"/><path d="M83.5 56 l6.5 -2.6"/>
+    </g>
+    <circle cx="43" cy="58" r="3" fill="#2f3a4a"/><circle cx="72" cy="58" r="3" fill="#2f3a4a"/>
+    <circle cx="44.2" cy="56.8" r="1" fill="#fff"/><circle cx="73.2" cy="56.8" r="1" fill="#fff"/>
+    <path d="M52 75 Q58 80.5 64 75" fill="none" stroke="#2f3a4a" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse cx="31" cy="72" rx="5" ry="3.3" fill="#f4b8c4" opacity=".8"/>
+    <ellipse cx="84" cy="72" rx="5" ry="3.3" fill="#f4b8c4" opacity=".8"/>
+    <g transform="rotate(24 96 84)">
+      <rect x="90" y="50" width="11" height="44" rx="3" fill="#ffcf4d" stroke="#c99a1f" stroke-width="1.6"/>
+      <path d="M90 50 l5.5 -10 l5.5 10 z" fill="#f3d9b0" stroke="#c99a1f" stroke-width="1.6"/>
+      <path d="M93.5 43 l2 4 l2 -4 z" fill="#2f3a4a"/>
+      <rect x="90" y="88" width="11" height="7" rx="2" fill="#f08a8a" stroke="#c99a1f" stroke-width="1.4"/>
+    </g>
+    <circle cx="91" cy="86" r="7" fill="#fffaf0" stroke="#e3d3b4" stroke-width="2"/>
+  </svg>`;
+  const MASCOT_MINI = `
+  <svg viewBox="0 0 120 124" aria-hidden="true" focusable="false">
+    <circle cx="58" cy="58" r="46" fill="#fff7e6" stroke="#e3d3b4" stroke-width="5"/>
+    <g fill="none" stroke="#2f3a4a" stroke-width="5">
+      <circle cx="43" cy="58" r="12" fill="#ffffffd9"/><circle cx="72" cy="58" r="12" fill="#ffffffd9"/>
+      <path d="M55 58 h5"/>
+    </g>
+    <circle cx="43" cy="58" r="3.6" fill="#2f3a4a"/><circle cx="72" cy="58" r="3.6" fill="#2f3a4a"/>
+    <path d="M51 76 Q58 82 65 76" fill="none" stroke="#2f3a4a" stroke-width="4" stroke-linecap="round"/>
+  </svg>`;
+
+  const root = document.createElement('div');
+  root.className = 'beagu-bw-root';
+  root.id = 'beaguBwRoot';
+  root.innerHTML = `
+    <section class="beagu-bw-panel" id="beaguBwPanel" role="dialog" aria-modal="false" aria-labelledby="beaguBwTitle" hidden>
+      <div class="beagu-bw-head">
+        <span class="beagu-bw-head-avatar" aria-hidden="true">${MASCOT_MINI}</span>
+        <div class="beagu-bw-head-copy"><strong id="beaguBwTitle">볼리</strong><small>회원증 · 웹 불편 문의 접수</small></div>
+        <button type="button" class="beagu-bw-close" id="beaguBwClose" aria-label="볼리 창 닫기">✕</button>
+      </div>
+      <div class="beagu-bw-body" id="beaguBwBody" role="log" aria-live="polite"></div>
+      <div class="beagu-bw-composer">
+        <input class="beagu-bw-input" id="beaguBwAsk" type="text" maxlength="200" autocomplete="off" placeholder="예: 참여코드를 잊어버렸어요 / 화면이 안 열려요" aria-label="볼리에게 할 말">
+        <button type="button" class="beagu-bw-send" id="beaguBwSend" aria-label="보내기" title="보내기">➤</button>
+      </div>
+    </section>
+    <div class="beagu-bw-fabwrap">
+      <span class="beagu-bw-bubble" aria-hidden="true">회원증 · 웹 불편 문의</span>
+      <button type="button" class="beagu-bw-fab" id="beaguBwFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="beaguBwPanel" aria-label="볼리에게 물어보기 — 회원증 · 웹 불편 문의">
+        <span class="beagu-bw-anim" aria-hidden="true">${MASCOT}</span>
+        <span class="beagu-bw-fab-text">회원증 · 웹 불편 문의</span>
+      </button>
+      <span class="beagu-bw-flag" id="beaguBwFlag" hidden></span>
+    </div>`;
+  const panel = root.querySelector('#beaguBwPanel');
+  const body = root.querySelector('#beaguBwBody');
+  const fab = root.querySelector('#beaguBwFab');
+  const closeBtn = root.querySelector('#beaguBwClose');
+  const flag = root.querySelector('#beaguBwFlag');
+  const askInput = root.querySelector('#beaguBwAsk');
+
+  const state = { open: false, chat: [], busy: false, askText: '', items: null, itemsError: false, statusLoaded: false, seq: 0 };
+
+  const esc = (s) => String(s == null ? '' : s);
+  const pageLabel = () => { try { return (location.pathname || '/') + (location.search || ''); } catch (_) { return ''; } };
+  const shortDate = (iso) => {
+    const t = Date.parse(iso || '');
+    if (!Number.isFinite(t)) return '';
+    const d = new Date(t);
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  };
+  const STATUS = {
+    pending: { cls: 'pending', label: '대기중' },
+    issued: { cls: 'issued', label: '발급 완료' },
+    fixed: { cls: 'fixed', label: '해결됨' },
+    wontfix: { cls: 'wontfix', label: '안내' }
+  };
+  const KIND = { member_lost: '회원번호 재발급', web_issue: '웹 불편' };
+
+  async function api(payload) {
+    const res = await fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data: data || {} };
+  }
+
+  async function loadStatus() {
+    try {
+      const res = await api({ action: 'status', device_id: deviceId() });
+      if (res.ok && Array.isArray(res.data.items)) { state.items = res.data.items; state.itemsError = false; }
+      else state.itemsError = true;
+    } catch (_) { state.itemsError = true; }
+    state.statusLoaded = true;
+    const pendingIssue = Array.isArray(state.items) && state.items.some((it) => it.kind === 'member_lost' && (it.status === 'issued' || it.status === 'fixed'));
+    flag.hidden = !pendingIssue;
+  }
+
+  function classify(text) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return 'empty';
+    if (/참여\s*코드|적립\s*코드/.test(t) && !/등록이\s*안|안\s*돼|안돼|오류|버그/.test(t)) return 'school';
+    if (/(회원\s*번호|번호).{0,8}(기억|모르|잃|분실|까먹)|기억이\s*안\s*나|기억\s*안\s*나|기억이\s*안나|회원번호\s*분실|회원번호\s*재발급/.test(t)) return 'member_lost';
+    if (/회원증|적립코드|로그인|로그아웃|오류|버그|안\s*보|안보|안\s*떠|안떠|안\s*돼|안돼|안\s*열|안열|깨져|이상해|불편|비어|빈칸|사라|눌러|클릭|메뉴|화면|글씨|글자가|잘려|멈춰|느려|로딩|저장이\s*안|등록이\s*안/.test(t)) return 'web_issue';
+    return 'school';
+  }
+  function needsCodeLookup(text) {
+    const t = String(text || '').replace(/\s+/g, ' ');
+    if (!/참여\s*코드|적립\s*코드/.test(t)) return false;
+    if (/잊|분실/.test(t) && !/아는데|알고/.test(t)) return false;
+    return /아는데|알고|회원\s*번호|모르|확인|찾/.test(t);
+  }
+
+  /* ---------- 말풍선 본문(표 지원) ---------- */
+  function splitTableRow(line) {
+    return String(line).trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+  }
+  function botTextHtml(text) {
+    const lines = String(text || '').split('\n');
+    const out = [];
+    const isRow = (s) => /^\s*\|.*\|\s*$/.test(s);
+    const isSep = (s) => /^\s*\|?[\s:|-]+\|?\s*$/.test(s) && s.includes('-');
+    let i = 0;
+    while (i < lines.length) {
+      if (isRow(lines[i]) && i + 1 < lines.length && isSep(lines[i + 1])) {
+        const head = splitTableRow(lines[i]);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && isRow(lines[i])) { rows.push(splitTableRow(lines[i])); i++; }
+        out.push('<div class="beagu-bw-table-wrap"><table class="beagu-bw-table"><thead><tr>' + head.map((c) => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' + rows.map((r) => '<tr>' + r.map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>');
+        continue;
+      }
+      out.push(esc(lines[i]));
+      i++;
+    }
+    return out.join('\n');
+  }
+
+  /* ---------- 렌더 ---------- */
+  function mineCardsHtml() {
+    if (state.itemsError) return '<p class="beagu-bw-warn">접수 상태를 불러오지 못했어요. 잠시 후 다시 물어봐 주세요.</p>';
+    if (state.items === null) return '<p class="beagu-bw-sub">불러오는 중이에요…</p>';
+    if (!state.items.length) return '<p class="beagu-bw-sub">이 브라우저에서 접수한 내용이 없어요.</p>';
+    return state.items.map((it) => {
+      const st = STATUS[it.status] || STATUS.pending;
+      const title = it.kind === 'member_lost'
+        ? esc(it.school_text || '') + (it.date_text ? ' · ' + esc(it.date_text) : '')
+        : esc(it.body || '');
+      const result = it.status === 'issued' && it.result_code
+        ? `<div class="beagu-bw-result">새 회원번호 <b>${esc(it.result_code)}</b>${it.admin_note ? ' — ' + esc(it.admin_note) : ''}</div>`
+        : (it.admin_note ? `<div class="beagu-bw-result">${esc(it.admin_note)}</div>` : '');
+      return `<div class="beagu-bw-card">
+        <div class="beagu-bw-card-head"><span class="beagu-bw-card-kind">${KIND[it.kind] || '접수'} · #${esc(it.id)}</span><span class="beagu-bw-card-date">${esc(shortDate(it.created_at))}</span></div>
+        <p class="beagu-bw-card-text">${title}</p>
+        <div style="margin-top:6px"><span class="beagu-bw-badge ${st.cls}">${st.label}</span></div>
+        ${result}
+      </div>`;
+    }).join('');
+  }
+
+  function cardHtml(m, i) {
+    if (!m.card || m.card.done) return '';
+    const c = m.card;
+    const status = `<p class="beagu-bw-status${c.error ? ' is-error' : ''}" role="status" aria-live="polite">${esc(c.status || '')}</p>`;
+    if (c.type === 'lost') {
+      return `<div class="beagu-bw-inline-card" data-card="lost">
+        <label class="beagu-bw-field"><span>① 설문에 참여한 학교</span><input class="beagu-bw-input" data-lost-school="${i}" type="text" maxlength="80" autocomplete="off" placeholder="예: 서울 OO초등학교" value="${esc(c.school || '')}"></label>
+        <label class="beagu-bw-field"><span>② 대략적인 시기</span><input class="beagu-bw-input" data-lost-date="${i}" type="text" maxlength="60" autocomplete="off" placeholder="예: 12월 3일 · 12월 · 12월 첫째 주" value="${esc(c.date || '')}"></label>
+        <p class="beagu-bw-note">회원번호와 설문 학교·응답은 서로 연결되지 않아요. 이번에 대조한 내용은 발급 확인 용도로만 쓰이고 따로 기록되지 않아요.</p>
+        <button type="button" class="beagu-bw-btn primary" data-card-submit="${i}" ${c.busy ? 'disabled' : ''}>재발급 접수</button>
+        ${status}
+      </div>`;
+    }
+    if (c.type === 'issue') {
+      const chips = ['회원증이 안 보여요', '적립코드 등록이 안 돼요', '버튼이 안 눌러져요'];
+      return `<div class="beagu-bw-inline-card" data-card="issue">
+        <div class="beagu-bw-chips">${chips.map((t) => `<button type="button" class="beagu-bw-chip" data-issue-chip="${i}" data-text="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+        <textarea class="beagu-bw-textarea" data-issue-text="${i}" maxlength="1000" placeholder="어떤 점이 불편했나요?">${esc(c.body || '')}</textarea>
+        <p class="beagu-bw-fine">지금 화면: ${esc(pageLabel())} · 이 화면 주소도 함께 남아요.</p>
+        <button type="button" class="beagu-bw-btn primary" data-card-submit="${i}" ${c.busy ? 'disabled' : ''}>접수하기</button>
+        ${status}
+      </div>`;
+    }
+    return '';
+  }
+
+  function messageHtml(m, i) {
+    if (m.role === 'user') return `<div class="beagu-bw-row-user"><div class="beagu-bw-msg user"><p>${esc(m.text)}</p></div></div>`;
+    const chips = (m.chips || []).length
+      ? `<div class="beagu-bw-followups" aria-label="빠른 선택">${m.chips.map((c, j) => (c.act
+        ? `<button type="button" class="beagu-bw-chip" data-quick="${esc(c.act)}">${esc(c.label)}</button>`
+        : `<button type="button" class="beagu-bw-chip" data-question="${esc(c.question || c)}">${esc(c.label || c.question)}</button>`)).join('')}</div>` : '';
+    const links = (m.links || []).length
+      ? `<div class="beagu-bw-links">${m.links.map((l) => `<a class="beagu-bw-link" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('')}</div>` : '';
+    const card = cardHtml(m, i);
+    const codeCard = m.codeAsk && !m.codeDone
+      ? `<div class="beagu-bw-code-card"><p>참여코드(적립코드 또는 예전 개인참여코드)를 입력하면 회원번호를 바로 확인해 드려요.</p><div class="beagu-bw-row"><input class="beagu-bw-input" data-code-input="${i}" type="text" maxlength="120" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="참여코드 입력" aria-label="참여코드" value="${esc(m.codeDraft || '')}"><button type="button" class="beagu-bw-btn small primary" data-code-submit="${i}" ${m.codePending ? 'disabled' : ''}>회원번호 확인</button></div><p class="beagu-bw-code-status${m.codeError ? ' is-error' : ''}" role="status" aria-live="polite">${esc(m.codeStatus || '')}</p></div>` : '';
+    const codeDone = m.codeResult ? `<div class="beagu-bw-code-result">회원번호 <b>${esc(m.codeResult)}</b> — 꼭 적어 두거나 기억해 주세요.</div>` : '';
+    const mineBlock = m.mine ? `<div class="beagu-bw-mine">${mineCardsHtml()}</div>` : '';
+    return `<div class="beagu-bw-row-bot"><span class="beagu-bw-avatar" aria-hidden="true">${MASCOT_MINI}</span><div class="beagu-bw-bubble-col"><div class="beagu-bw-msg bot${m.pending ? ' is-pending' : ''}"><div class="beagu-bw-bot-text">${m.pending ? esc(m.text) : botTextHtml(m.text)}</div>${card}${codeCard}${codeDone}${mineBlock}${links}</div>${chips}</div></div>`;
+  }
+
+  function render() {
+    if (!state.open) return;
+    body.innerHTML = state.chat.map((m, i) => messageHtml(m, i)).join('');
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function pushBot(fields) {
+    const m = Object.assign({ role: 'bot', text: '' }, fields || {});
+    state.chat.push(m);
+    return m;
+  }
+  function pushUser(text) { state.chat.push({ role: 'user', text }); }
+
+  const QUICK_CHIPS = [
+    { label: '🪪 회원번호 재발급', act: 'lost' },
+    { label: '🔑 참여코드로 회원번호 찾기', act: 'code' },
+    { label: '🛠️ 웹 불편·문의 남기기', act: 'issue' },
+    { label: '📋 내 접수 상태', act: 'mine' }
+  ];
+
+  function startChat() {
+    state.chat = [{ role: 'bot', text: '웹사이트를 이용하다 불편한 점이나 회원증 문제가 있으면 저에게 바로 알려 주세요! (학교·배구지수 질문도 여기서 바로 답해 드려요)', chips: QUICK_CHIPS.slice() }];
+  }
+
+  /* ---------- 대화 동작 ---------- */
+  function openLostFlow(prefillSchool) {
+    const m = pushBot({
+      text: '회원번호가 기억나지 않으시군요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 확인해서 새 회원번호를 발급해 드려요.',
+      card: { type: 'lost', school: prefillSchool || '', date: '', status: '', error: false, busy: false, done: false }
+    });
+    return m;
+  }
+  function openIssueFlow(prefillBody) {
+    const m = pushBot({
+      text: '불편했던 점을 알려 주세요. 아래에 적어 주시면 확인해서 고쳐 볼게요.',
+      card: { type: 'issue', body: prefillBody || '', status: '', error: false, busy: false, done: false }
+    });
+    return m;
+  }
+  function openMineFlow() {
+    const m = pushBot({ text: '내 접수 상태를 불러오고 있어요…', mine: true, pending: true });
+    return m;
+  }
+
+  async function sendUserText(raw) {
+    const text = String(raw == null ? '' : raw).trim().slice(0, 200);
+    if (!text || state.busy) return;
+    state.busy = true;
+    pushUser(text);
+    render();
+    const kind = classify(text);
+    try {
+      if (kind === 'member_lost') {
+        openLostFlow('');
+        render();
+      } else if (kind === 'web_issue') {
+        openIssueFlow(text);
+        render();
+      } else {
+        const botMsg = pushBot({ text: '볼리가 생각하는 중이에요…', pending: true });
+        render();
+        await askBolly(text, botMsg);
+      }
+    } finally {
+      state.busy = false;
+      render();
+    }
+  }
+
+  let lastQuestion = '';
+  function qaSessionToken() {
+    try {
+      const t = localStorage.getItem('beagu-level-session-v1') || localStorage.getItem('beagu-member-login-session-v2') || '';
+      return /^[a-f0-9]{64}$/.test(t) ? t : '';
+    } catch (_) { return ''; }
+  }
+  async function askBolly(question, botMsg) {
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      try { if (window.SUPABASE_PUBLISHABLE_KEY) headers.apikey = window.SUPABASE_PUBLISHABLE_KEY; } catch (_) {}
+      const token = qaSessionToken();
+      if (token) headers['X-Beagu-Session'] = token;
+      const payload = { action: 'ask', question, ai_level: 'basic' };
+      if (lastQuestion) payload.previous_question = lastQuestion;
+      const res = await fetch(QA_API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers, body: JSON.stringify(payload) });
+      const data = await res.json().catch(() => null);
+      lastQuestion = question;
+      botMsg.pending = false;
+      if (!data) botMsg.text = '답을 받지 못했어요. 잠시 후 다시 물어봐 주세요.';
+      else if (res.status === 429 || data.status === 'limit_exceeded' || data.status === 'burst_limited') botMsg.text = data.message || '질문이 너무 빠르거나 오늘 한도를 모두 사용했어요. 잠시 뒤에 다시 물어봐 주세요.';
+      else if (res.status === 403 && data.error === 'level_required') botMsg.text = data.message || '이 정보는 더 높은 레벨에서 열려요.';
+      else {
+        botMsg.text = String(data.message || data.answer || data.assistant_reply || '').trim() || '지금은 답을 찾지 못했어요. 질문을 조금 바꿔 다시 물어봐 주세요.';
+        botMsg.chips = Array.isArray(data.follow_ups) ? data.follow_ups.filter((f) => f && typeof f.question === 'string' && f.question && (f.label || f.question)).map((f) => ({ label: String(f.label || f.question), question: String(f.question) })).slice(0, 4) : [];
+        botMsg.links = Array.isArray(data.answer_links) ? data.answer_links.filter((l) => l && typeof l.href === 'string' && typeof l.label === 'string').slice(0, 3) : [];
+        if (needsCodeLookup(question)) { botMsg.codeAsk = true; botMsg.codeStatus = ''; botMsg.codeError = false; botMsg.codeDraft = ''; }
+      }
+    } catch (_) {
+      botMsg.pending = false;
+      botMsg.text = '연결이 잠시 끊겼어요. 잠시 후 다시 물어봐 주세요.';
+    }
+  }
+
+  async function submitCard(index) {
+    const m = state.chat[index];
+    if (!m || !m.card || m.card.busy || m.card.done) return;
+    const c = m.card;
+    if (c.type === 'lost') {
+      const school = String(c.school || '').trim();
+      const date = String(c.date || '').trim();
+      if (school.length < 2) { c.status = '설문에 참여한 학교 이름을 두 글자 이상 적어 주세요.'; c.error = true; render(); return; }
+      if (!date) { c.status = '대략적인 시기(예: 12월, 12월 첫째 주)를 적어 주세요.'; c.error = true; render(); return; }
+      c.busy = true; c.error = false; c.status = '접수하고 있어요…'; render();
+      try {
+        const res = await api({ action: 'submit', device_id: deviceId(), kind: 'member_lost', page: pageLabel().slice(0, 200), school_text: school, date_text: date });
+        c.busy = false;
+        if (res.ok && res.data.ok !== false) {
+          c.done = true;
+          m.text = res.data.duplicate
+            ? '이미 접수한 내용이에요 (# ' + res.data.id + '번). 같은 내용은 한 번만 접수돼요.'
+            : '접수됐어요 ✅ 회원번호 재발급 접수 #' + res.data.id + '번을 받았어요. 학교와 시기를 확인한 뒤 새 회원번호를 발급해 드려요.';
+          pushBot({ text: '확인되는 대로 이 대화의 「📋 내 접수 상태」에서 새 회원번호와 상태를 보여 드려요. 같은 브라우저에서 이 창을 다시 열어 확인할 수 있어요.', chips: [{ label: '📋 내 접수 상태', act: 'mine' }] });
+          void loadStatus();
+          render();
+        } else {
+          const err = String(res.data && res.data.error || '');
+          c.status = err === 'RATE_LIMITED' ? '잠시 접수 요청이 많아요. 몇 분 뒤에 다시 시도해 주세요.' : (res.status === 503 || !res.status ? '지금은 접수할 수 없어요. 잠시 후 다시 시도해 주세요.' : '접수하지 못했어요. 입력한 내용을 확인하고 다시 시도해 주세요.');
+          c.error = true; render();
+        }
+      } catch (_) {
+        c.busy = false; c.status = '연결을 확인하고 다시 시도해 주세요.'; c.error = true; render();
+      }
+      return;
+    }
+    if (c.type === 'issue') {
+      const text = String(c.body || '').trim();
+      if (text.length < 2) { c.status = '어떤 점이 불편했는지 두 글자 이상 적어 주세요.'; c.error = true; render(); return; }
+      c.busy = true; c.error = false; c.status = '접수하고 있어요…'; render();
+      try {
+        const res = await api({ action: 'submit', device_id: deviceId(), kind: 'web_issue', page: pageLabel().slice(0, 200), body: text });
+        c.busy = false;
+        if (res.ok && res.data.ok !== false) {
+          c.done = true;
+          m.text = '접수됐어요 ✅ 웹 불편 #' + res.data.id + '번으로 받았어요. 확인해서 고치면 「📋 내 접수 상태」에서 알려 드릴게요.';
+          pushBot({ text: '같은 브라우저에서 이 창을 다시 열면 「📋 내 접수 상태」에서 진행 상황을 볼 수 있어요.', chips: [{ label: '📋 내 접수 상태', act: 'mine' }] });
+          void loadStatus();
+          render();
+        } else {
+          const err = String(res.data && res.data.error || '');
+          c.status = err === 'RATE_LIMITED' ? '잠시 접수 요청이 많아요. 몇 분 뒤에 다시 시도해 주세요.' : (res.status === 503 || !res.status ? '지금은 접수할 수 없어요. 잠시 후 다시 시도해 주세요.' : '접수하지 못했어요. 입력한 내용을 확인하고 다시 시도해 주세요.');
+          c.error = true; render();
+        }
+      } catch (_) {
+        c.busy = false; c.status = '연결을 확인하고 다시 시도해 주세요.'; c.error = true; render();
+      }
+    }
+  }
+
+  /* ---------- 참여코드 → 회원번호 확인 ---------- */
+  function widgetSurveyToken() {
+    try {
+      let v = localStorage.getItem('beagu_self_survey_token_v1') || '';
+      if (/^[a-f0-9]{64}$/.test(v)) return v;
+      const arr = new Uint8Array(32);
+      crypto.getRandomValues(arr);
+      v = Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem('beagu_self_survey_token_v1', v);
+      return v;
+    } catch (_) { return ''; }
+  }
+  async function lookupMemberByCode(codeRaw) {
+    const code = String(codeRaw || '').trim();
+    if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) return { ok: false, message: '참여코드 형식을 확인해 주세요.' };
+    const post = async (payload, token) => {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['X-Beagu-Session'] = token;
+      const res = await fetch(LEVEL_API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers, body: JSON.stringify(payload) });
+      const data = await res.json().catch(() => null);
+      return { status: res.status, ok: res.ok, data: data || {} };
+    };
+    try {
+      const surveyToken = widgetSurveyToken();
+      const cur = qaSessionToken();
+      const headers = { 'Content-Type': 'application/json' };
+      if (surveyToken) headers['X-Beagu-Survey-Token'] = surveyToken;
+      if (cur) headers['X-Beagu-Session'] = cur;
+      const res = await fetch(LEVEL_API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers, body: JSON.stringify({ action: 'login', code }) });
+      const data = (await res.json().catch(() => null)) || {};
+      if (!res.ok) {
+        const msg = res.status === 401 || res.status === 403 ? '참여코드를 확인해 주세요. 적립코드나 회원번호를 다시 확인해 주세요.'
+          : res.status === 429 ? '요청이 많아요. 잠시 후 다시 시도해 주세요.' : '지금은 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
+        return { ok: false, message: msg };
+      }
+      const token = typeof data.token === 'string' && /^[a-f0-9]{64}$/.test(data.token) ? data.token : '';
+      let personalCode = data.coupon && typeof data.coupon.personal_code === 'string' ? data.coupon.personal_code : '';
+      let verified = null;
+      if (token) {
+        const v = await post({ action: 'verify' }, token);
+        if (v.ok) verified = v.data;
+        if (!personalCode) {
+          const n = await post({ action: 'member_number' }, token);
+          if (n.ok && n.data && typeof n.data.personal_code === 'string') personalCode = n.data.personal_code;
+        }
+        const level = verified && Number.isFinite(Number(verified.level)) ? Number(verified.level) : (data.coupon ? Number(data.coupon.level) || 1 : Number(data.level) || 1);
+        try {
+          if (level >= 1) { localStorage.setItem('beagu-level-session-v1', token); localStorage.removeItem('beagu-member-login-session-v2'); }
+          else { localStorage.setItem('beagu-member-login-session-v2', token); localStorage.removeItem('beagu-level-session-v1'); }
+        } catch (_) {}
+        try {
+          window.dispatchEvent(new Event('beagu:level-state-change'));
+          window.dispatchEvent(new CustomEvent('beagu:participation-authenticated', { detail: { token, level, authKind: (verified && verified.authKind) || 'personal' } }));
+        } catch (_) {}
+      }
+      if (!personalCode) return { ok: false, message: '회원번호를 확인하지 못했어요. 회원증 메뉴에서 회원번호를 발급받아 주세요.' };
+      return { ok: true, personalCode, level: verified ? Number(verified.level) : null };
+    } catch (_) {
+      return { ok: false, message: '연결을 확인하고 다시 시도해 주세요.' };
+    }
+  }
+  async function submitCodeForMessage(index, raw) {
+    const msg = state.chat[index];
+    if (!msg || msg.codePending) return;
+    const code = String(raw == null ? '' : raw).trim();
+    msg.codeDraft = code;
+    if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) { msg.codeStatus = '참여코드 형식을 확인해 주세요.'; msg.codeError = true; render(); return; }
+    msg.codePending = true; msg.codeError = false; msg.codeStatus = '참여코드를 확인하고 있어요…';
+    render();
+    const result = await lookupMemberByCode(code);
+    msg.codePending = false;
+    if (result.ok && result.personalCode) {
+      msg.codeAsk = false; msg.codeDone = true; msg.codeResult = result.personalCode;
+      msg.text = '확인됐어요! 회원번호는 ' + result.personalCode + ' 입니다. 이 번호로 로그인·회원증 확인이 가능하니 꼭 적어 두세요.';
+      msg.chips = []; msg.links = [];
+    } else {
+      msg.codeStatus = result.message || '확인하지 못했어요.';
+      msg.codeError = true;
+    }
+    if (state.open) { render(); }
+  }
+
+  /* ---------- 빠른 선택 동작 ---------- */
+  async function runQuick(act) {
+    if (state.busy) return;
+    if (act === 'lost') { pushUser('회원번호 재발급'); openLostFlow(''); render(); return; }
+    if (act === 'code') {
+      pushUser('참여코드로 회원번호 찾기');
+      pushBot({ text: '참여코드(설문 후 받은 적립코드 또는 예전 개인참여코드)를 알고 계시면 아래에 입력해 주세요. 바로 회원번호를 확인해 드려요.', codeAsk: true, codeStatus: '', codeError: false, codeDraft: '' });
+      render();
+      return;
+    }
+    if (act === 'issue') { pushUser('웹 불편 접수'); openIssueFlow(''); render(); return; }
+    if (act === 'mine') {
+      pushUser('내 접수 상태');
+      const m = openMineFlow();
+      render();
+      await loadStatus();
+      m.pending = false;
+      m.text = '내 접수 상태예요.';
+      render();
+      return;
+    }
+  }
+
+  function askFromComposer() {
+    const text = askInput.value.trim();
+    if (!text) { askInput.focus(); return; }
+    askInput.value = '';
+    state.askText = '';
+    void sendUserText(text);
+  }
+
+  body.addEventListener('click', (event) => {
+    const codeSubmit = event.target.closest('[data-code-submit]');
+    if (codeSubmit) {
+      const idx = Number(codeSubmit.dataset.codeSubmit);
+      const inp = body.querySelector('[data-code-input="' + idx + '"]');
+      void submitCodeForMessage(idx, inp ? inp.value : (state.chat[idx] && state.chat[idx].codeDraft) || '');
+      return;
+    }
+    const cardSubmit = event.target.closest('[data-card-submit]');
+    if (cardSubmit) { void submitCard(Number(cardSubmit.dataset.cardSubmit)); return; }
+    const issueChip = event.target.closest('[data-issue-chip]');
+    if (issueChip) {
+      const idx = Number(issueChip.dataset.issueChip);
+      const m = state.chat[idx];
+      if (m && m.card) { m.card.body = issueChip.dataset.text || ''; render(); }
+      return;
+    }
+    const quick = event.target.closest('[data-quick]');
+    if (quick) { void runQuick(quick.dataset.quick); return; }
+    const question = event.target.closest('[data-question]');
+    if (question) { void sendUserText(question.dataset.question); return; }
+  });
+  body.addEventListener('input', (event) => {
+    const t = event.target;
+    if (!t || !t.dataset) return;
+    if (t.dataset.lostSchool !== undefined) { const m = state.chat[Number(t.dataset.lostSchool)]; if (m && m.card) m.card.school = t.value; }
+    else if (t.dataset.lostDate !== undefined) { const m = state.chat[Number(t.dataset.lostDate)]; if (m && m.card) m.card.date = t.value; }
+    else if (t.dataset.issueText !== undefined) { const m = state.chat[Number(t.dataset.issueText)]; if (m && m.card) m.card.body = t.value; }
+    else if (t.dataset.codeInput !== undefined) { const m = state.chat[Number(t.dataset.codeInput)]; if (m) m.codeDraft = t.value; }
+  });
+  body.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    const t = event.target;
+    if (!t || !t.dataset) return;
+    if (t.dataset.codeInput !== undefined) { event.preventDefault(); void submitCodeForMessage(Number(t.dataset.codeInput), t.value); }
+  });
+  askInput.addEventListener('input', () => { state.askText = askInput.value; });
+  askInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); askFromComposer(); } });
+  root.querySelector('#beaguBwSend').addEventListener('click', askFromComposer);
+
+  function open() {
+    if (state.open) return;
+    state.open = true;
+    root.classList.add('is-used');
+    panel.hidden = false;
+    fab.setAttribute('aria-expanded', 'true');
+    if (!state.chat.length) startChat();
+    render();
+    void loadStatus();
+    try { askInput.focus({ preventScroll: true }); } catch (_) {}
+  }
+  function close() {
+    if (!state.open) return;
+    state.open = false;
+    panel.hidden = true;
+    fab.setAttribute('aria-expanded', 'false');
+    // 개인 기록을 남기지 않는다: 창을 닫으면 대화를 비운다.
+    state.chat = [];
+    lastQuestion = '';
+    state.askText = '';
+    askInput.value = '';
+    try { fab.focus({ preventScroll: true }); } catch (_) {}
+  }
+  fab.addEventListener('click', () => (state.open ? close() : open()));
+  closeBtn.addEventListener('click', close);
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && state.open) close(); });
+  document.addEventListener('click', (event) => {
+    if (!state.open) return;
+    const p = typeof event.composedPath === 'function' ? event.composedPath() : [];
+    if (root.contains(event.target) || p.includes(root)) return;
+    close();
+  });
+
+  ensureCss();
+  const mount = () => {
+    if (!document.body) return;
+    document.body.appendChild(root);
+    // 팝업(dialog)·모달이 열려 있는 동안 위젯이 배경 탭을 가로채지 않도록 inert 처리.
+    const syncDialogs = () => {
+      const hasDialog = !!document.querySelector('dialog[open]');
+      root.style.pointerEvents = hasDialog ? 'none' : '';
+      try { root.inert = hasDialog; } catch (_) {}
+    };
+    try {
+      new MutationObserver(syncDialogs).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
+      syncDialogs();
+    } catch (_) {}
+  };
+  if (document.body) mount();
+  else document.addEventListener('DOMContentLoaded', mount, { once: true });
+})();

@@ -7932,6 +7932,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 352,
+      "version": "v2.02.05",
+      "name": "어디서나 묻는 코트",
+      "scope": "어디서나 묻는 코트 · 모든 화면(기본 채팅방 제외) 우측 하단에 안경 쓴 연필 볼리 위젯을 띄워 「어떤 것이든 물어보세요」로 웹 불편과 회원번호 재발급을 익명 접수하고, 학교·배구지수 질문은 볼리 대화방으로 안내합니다. 회원번호가 기억나지 않으면 설문 학교와 대략적인 시기를 남겨 새 회원번호를 발급받고, 적립코드(공용코드)로 들어온 세션은 회원증에서 「회원번호 만들기」로 회원 전환(Lv.1·배구공 100개 유지)합니다. 홈에는 회원증 오류 해결 안내 팝업을 기존 응답 2만건 돌파보다 먼저 띄웁니다. 서버: beagu-level-api v121 shared_to_member, beagu-web-feedback-v1 v1, web_feedback_v1.",
+      "scope_type": "bolly-widget-member-recovery",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-05-bolly-widget-20261225",
+      "baseline_sha": "7bb5db87f89ec7aa53a27935308e7a5021f76f38",
+      "dependencies": [
+        "v2.02.04"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
