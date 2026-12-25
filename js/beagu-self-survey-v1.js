@@ -468,6 +468,76 @@ async function callSurveyApi(action, payload) {
   return res.json();
 }
 
+// ---------------------------------------------------------------------
+// v2.02.03 — 설문 응답의 회원번호로 회원 세션 자동 연결
+//   설문 1스테이지 제출 응답(participation_code)이나 이어하기 응답(personal_code)에
+//   회원번호가 오면, 이 브라우저에 유효한 회원 세션이 없을 때 beagu-level-api login으로
+//   세션 토큰을 받아 저장한다. 실패는 조용히 무시하고 설문 흐름을 막지 않는다.
+// ---------------------------------------------------------------------
+const LEVEL_SESSION_KEY = "beagu-level-session-v1";
+const MEMBER_SESSION_KEY = "beagu-member-login-session-v2";
+const LEVEL_API_URL = "https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api";
+const MEMBER_CODE_RE = /^(?:BG26-(?:[A-F0-9]{4}-){4}[A-F0-9]{4}|BG26-[A-HJ-NP-Z2-9]{6}-[A-HJ-NP-Z2-9]{6}|[A-HJ-NP-Z2-9]{10})$/;
+
+function hasLocalLevelSession() {
+  try {
+    const token = localStorage.getItem(LEVEL_SESSION_KEY) || localStorage.getItem(MEMBER_SESSION_KEY) || "";
+    return /^[a-f0-9]{64}$/.test(token);
+  } catch (_) {
+    return false;
+  }
+}
+
+let autoLoginInFlight = null;
+const autoLoginTriedCodes = new Set();
+
+async function autoLoginWithSurveyCode(code) {
+  const personalCode = typeof code === "string" ? code.trim().toUpperCase() : "";
+  if (!MEMBER_CODE_RE.test(personalCode)) return false;
+  if (hasLocalLevelSession()) return false;
+  if (autoLoginTriedCodes.has(personalCode)) return false;
+  if (autoLoginInFlight) return autoLoginInFlight;
+  autoLoginTriedCodes.add(personalCode);
+  autoLoginInFlight = (async () => {
+    try {
+      const headers = { "Content-Type": "application/json" };
+      const surveyToken = getSurveyToken();
+      if (/^[a-f0-9]{64}$/.test(surveyToken || "")) headers["X-Beagu-Survey-Token"] = surveyToken;
+      const res = await fetch(LEVEL_API_URL, {
+        method: "POST",
+        cache: "no-store",
+        headers,
+        body: JSON.stringify({ action: "login", code: personalCode }),
+        signal: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(8000) : undefined,
+      });
+      if (!res.ok) return false;
+      const data = await res.json().catch(() => null);
+      const token = typeof data?.token === "string" ? data.token : "";
+      const level = Number(data?.level);
+      if (!/^[a-f0-9]{64}$/.test(token) || !Number.isFinite(level) || level < 1) return false;
+      // 응답을 기다리는 동안 이 기기에 다른 회원 세션이 생겼다면 덮어쓰지 않는다.
+      if (hasLocalLevelSession()) return false;
+      try {
+        localStorage.setItem(LEVEL_SESSION_KEY, token);
+        localStorage.removeItem(MEMBER_SESSION_KEY);
+      } catch (_) {
+        return false;
+      }
+      try {
+        window.dispatchEvent(new Event("beagu:level-state-change"));
+      } catch (_) {
+        // 상태 배지 갱신 실패는 무시한다.
+      }
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      autoLoginInFlight = null;
+    }
+  })();
+  return autoLoginInFlight;
+}
+
 function paintSubjectiveFeedback(box, value, prompt) {
   if (!box) return null;
   const f = buildSubjectiveFeedback(value, prompt);
@@ -513,6 +583,29 @@ function escapeHtmlText(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+// v2.02.03 — 완료 화면 배구공 개수 카운트업(가벼운 연출, reduced-motion이면 즉시).
+function animateCountUp(el, target) {
+  if (!el) return;
+  const value = Math.max(0, Number(target) || 0);
+  const reduced = typeof window !== "undefined" && typeof window.matchMedia === "function"
+    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || typeof requestAnimationFrame !== "function" || value <= 0) {
+    el.textContent = String(value);
+    return;
+  }
+  const started = performance.now();
+  const duration = 700;
+  const tick = (now) => {
+    const p = Math.min(1, Math.max(0, (now - started) / duration));
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = String(Math.round(value * eased));
+    if (p < 1) requestAnimationFrame(tick);
+    else el.textContent = String(value);
+  };
+  el.textContent = "0";
+  requestAnimationFrame(tick);
 }
 
 function freeTextOption(spec) {
@@ -830,6 +923,7 @@ function mountSelfSurvey() {
       answers: {},
       completedStages: [],
       awardedPoints: {},
+      personalCode: null,
       saving: false,
       statusText: "",
       notice: "",
@@ -892,6 +986,7 @@ function mountSelfSurvey() {
       answers: state.answers,
       completedStages: state.completedStages,
       awardedPoints: state.awardedPoints,
+      personalCode: typeof state.personalCode === "string" && state.personalCode ? state.personalCode : null,
     });
     if (!state.saving) setSaveState("임시저장됨 · 이 기기에 보관 중");
   }
@@ -958,6 +1053,7 @@ function mountSelfSurvey() {
       const hadLocalProgress = Object.keys(state.answers || {}).length > 0 || state.step > 0;
       if (state.sessionId && state.sessionId !== sid) return false;
       state.sessionId = sid;
+      if (typeof r.personal_code === "string" && r.personal_code) state.personalCode = r.personal_code;
       const merged = { ...serverAnswers };
       for (const [k, v] of Object.entries(state.answers || {})) {
         if (v !== undefined && v !== null && v !== "") merged[k] = v;
@@ -986,6 +1082,8 @@ function mountSelfSurvey() {
         state.notice = `이전 작성 내역을 불러왔습니다. ${where}부터 바로 이어서 진행합니다.`;
       }
       persist();
+      // v2.02.03 — 이어하기 응답에 회원번호가 있으면 세션이 없을 때만 한 번 자동 로그인한다.
+      if (typeof r.personal_code === "string" && r.personal_code) void autoLoginWithSurveyCode(r.personal_code);
       return true;
     } catch (_) {
       return false;
@@ -1534,6 +1632,9 @@ function mountSelfSurvey() {
       if (!state.completedStages.includes(state.stage)) {
         state.completedStages.push(state.stage);
       }
+      if (res && typeof res.participation_code === "string" && res.participation_code) {
+        state.personalCode = res.participation_code;
+      }
       state.step = -1;
       state.statusText = "";
       state.notice = "";
@@ -1542,6 +1643,14 @@ function mountSelfSurvey() {
         state.levelUp = { from: Math.max(0, (Number(res.level) || 1) - 1), to: Number(res.level) || 1, total: Number(res.total_points) || computeEarnedPoints(state.completedStages, state.awardedPoints) };
       }
       persist();
+      // v2.02.03 — 방금 받은 회원번호로 이 브라우저의 회원 세션을 자동으로 연결한다.
+      // 로그인이 늦어도 완료 화면은 2.5초 안에 보여 주고, 요청은 뒤에서 계속 진행된다.
+      if (state.personalCode) {
+        await Promise.race([
+          autoLoginWithSurveyCode(state.personalCode),
+          new Promise((resolve) => setTimeout(resolve, 2500)),
+        ]);
+      }
     } catch (_) {
       state.statusText = "서버와 연결이 잠시 끊겼어요. 입력한 내용은 이 기기에 임시저장되어 있으니 잠시 후 다시 제출해 주세요.";
       setSaveState("이 기기에만 임시저장됨");
@@ -1573,6 +1682,41 @@ function mountSelfSurvey() {
     const schoolQuery = state.school?.school_id ? `school-report.html?school_id=${encodeURIComponent(state.school.school_id)}` : null;
     const isFirstStage = state.stage === 1;
 
+    // v2.02.03 — 매 완료 화면마다 몇 단계 했고 몇 개 남았는지 보여 준다.
+    const completedSet = new Set(
+      state.completedStages.map(Number).filter((n) => n >= 1 && n <= LAST_STAGE),
+    );
+    completedSet.add(state.stage);
+    const completedCount = completedSet.size;
+    const remainingCount = Math.max(0, LAST_STAGE - completedCount);
+    const completedPct = Math.round((completedCount / LAST_STAGE) * 100);
+    const progressLine = `${completedCount}/${LAST_STAGE} 단계 완료 · 남은 단계 ${remainingCount}개 · `
+      + (nextDef ? `다음: ${nextDef.stage}스테이지(${nextReward})` : "모든 단계 완료");
+    const stepsHtml = Array.from({ length: LAST_STAGE }, (_, i) => {
+      const n = i + 1;
+      const cls = completedSet.has(n) ? " is-done" : nextDef && n === nextDef.stage ? " is-next" : "";
+      return `<span class="bss-done-step${cls}" aria-hidden="true"></span>`;
+    }).join("");
+
+    // v2.02.03 — 완료 화면 맨 위에 내 회원번호를 가장 크게 보여 준다.
+    const personalCode = typeof state.personalCode === "string" && state.personalCode ? state.personalCode : "";
+    const loginReady = hasLocalLevelSession();
+    const memberNote = loginReady
+      ? "이 번호로 내 회원증이 열려요. 이 기기에 자동으로 로그인했어요."
+      : "이 번호로 회원증을 열 수 있어요. 회원증 화면에서 이 번호로 로그인해 주세요.";
+    const memberHtml = personalCode
+      ? `
+          <div class="bss-done-member" id="bssDoneMember">
+            <span class="bss-done-bounce" aria-hidden="true">🏐</span>
+            <span class="bss-done-member-label">내 회원번호</span>
+            <div class="bss-done-member-row">
+              <strong class="bss-done-member-code" id="bssDoneMemberCode">${escapeHtmlText(personalCode)}</strong>
+              <button type="button" class="bss-done-copy" id="bssDoneCopy">복사</button>
+            </div>
+            <p class="bss-done-member-note" id="bssDoneCopyStatus" role="status" aria-live="polite">${memberNote}</p>
+          </div>`
+      : "";
+
     let actions = "";
     if (isFirstStage && nextDef) {
       actions = `
@@ -1600,9 +1744,15 @@ function mountSelfSurvey() {
       <div class="bss-done-stage">
         ${makeBallShower()}
         <div class="bss-done-box">
+          ${memberHtml}
           <span class="bss-reward-pill">🎉 ${state.stage}단계 완료</span>
+          <div class="bss-done-progress" id="bssDoneProgress">
+            <div class="bss-done-steps" aria-hidden="true">${stepsHtml}</div>
+            <div class="bss-progress-track"><div class="bss-progress-fill" style="width:${completedPct}%"></div></div>
+            <p class="bss-done-progress-text" id="bssDoneProgressText">${escapeHtmlText(progressLine)}</p>
+          </div>
           <div class="bss-done-count" aria-label="획득 배구공 ${stageAwarded}개">
-            <span class="bss-done-plus">+</span><strong class="bss-done-num">${stageAwarded}</strong><span class="bss-done-unit">개 획득!</span>
+            <span class="bss-done-plus">+</span><strong class="bss-done-num" id="bssDoneNum">${stageAwarded}</strong><span class="bss-done-unit">개 획득!</span>
           </div>
           <p class="bss-done-cum">누적 배구공 <strong>${earnedPoints}개</strong>${reachedLv2 ? " · Lv.2 달성" : earnedPoints >= 100 ? " · Lv.1 달성" : ""}</p>
           <h2 class="bss-q-title">${title}</h2>
@@ -1616,10 +1766,33 @@ function mountSelfSurvey() {
       </div>
     `;
 
+    animateCountUp(body.querySelector("#bssDoneNum"), stageAwarded);
+    body.querySelector("#bssDoneCopy")?.addEventListener("click", async () => {
+      const status = body.querySelector("#bssDoneCopyStatus");
+      try {
+        await navigator.clipboard.writeText(personalCode);
+        if (status) status.textContent = "회원번호를 복사했어요!";
+      } catch (_) {
+        try {
+          const codeEl = body.querySelector("#bssDoneMemberCode");
+          if (codeEl) {
+            const range = document.createRange();
+            range.selectNodeContents(codeEl);
+            const sel = window.getSelection();
+            sel?.removeAllRanges();
+            sel?.addRange(range);
+          }
+        } catch (_) {
+          // 선택도 안 되면 문구만 남긴다.
+        }
+        if (status) status.textContent = "회원번호를 선택했어요. 길게 눌러 복사해 주세요.";
+      }
+    });
+
     if (state.levelUp) {
       const detail = state.levelUp;
       delete state.levelUp;
-      window.BeaguLevelUp?.celebrate({ ...detail, reason: "survey" });
+      window.BeaguLevelUp?.celebrate({ ...detail, personalCode, reason: "survey" });
     }
     body.querySelector("#bssReviewBtn")?.addEventListener("click", () => {
       state.step = 1;
@@ -1643,6 +1816,33 @@ function mountSelfSurvey() {
 
   refreshStartLabel();
   persist();
+
+  // v2.02.03 — 페이지 로드 시 이어하기 상태에 회원번호가 있으면 회원 세션이 없을 때만
+  // 자동 로그인을 한 번 시도한다(autoLoginWithSurveyCode 내부 중복 가드).
+  (function autoLoginOnLoad() {
+    if (hasLocalLevelSession()) return;
+    if (state.personalCode) {
+      void autoLoginWithSurveyCode(state.personalCode);
+      return;
+    }
+    try {
+      const savedToken = localStorage.getItem(TOKEN_KEY);
+      if (!/^[a-f0-9]{64}$/.test(savedToken || "")) return;
+    } catch (_) {
+      return;
+    }
+    callSurveyApi("resume_session", {})
+      .then((r) => {
+        const code = typeof r?.personal_code === "string" ? r.personal_code : "";
+        if (!code) return false;
+        if (!state.personalCode) {
+          state.personalCode = code;
+          persist();
+        }
+        return autoLoginWithSurveyCode(code);
+      })
+      .catch(() => {});
+  })();
 
   startBtn.addEventListener("click", async () => {
     if (!hydrated) {
