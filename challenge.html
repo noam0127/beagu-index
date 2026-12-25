@@ -184,7 +184,7 @@
 <link rel="stylesheet" href="styles/beagu-auth-journey-v1.css?v=20261120-compact-card1">
 <link rel="stylesheet" href="styles/challenge-access-v1.css?v=20261120-heading-gap12">
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
-<script defer src="js/beagu-participation-auth-v2.js?v=20261224-v20159"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=20261225-v20204"></script>
 <link rel="stylesheet" href="styles/challenge-premium-grid-v1.css?v=112051-member">
 <link rel="stylesheet" href="styles/beagu-clean-v1.css?v=130">
 <link rel="stylesheet" href="styles/challenge-milestone-v1.css?v=150">
@@ -195,8 +195,8 @@
 <link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=20261218-desktop-type1">
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=20261215-season-r1">
-<script defer src="js/beagu-communication-court-v11406.js?v=20261224-v20159"></script>
-<script defer src="js/beagu-pocket-court-v2.js?v=20261224-v20159"></script>
+<script defer src="js/beagu-communication-court-v11406.js?v=20261225-v20204"></script>
+<script defer src="js/beagu-pocket-court-v2.js?v=20261225-v20204"></script>
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261223-menu-unify-r1">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
 <link rel="stylesheet" href="styles/challenge-clean-court-v12303.css?v=12303">
@@ -283,15 +283,23 @@ body.beagu-page-challenge .beagu-home-notice{display:flex;align-items:center;fle
 </style>
 <link rel="stylesheet" href="styles/member-stage1-v1.css?v=20261222-guest-only">
 <style>
-.challenge-membercard-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #bfcee6;border-radius:18px;padding:14px 16px;margin:0 0 4px;box-sizing:border-box}
-.challenge-membercard-banner strong{display:block;font-size:16px;color:#163960;line-height:1.4}
-.challenge-membercard-banner p{margin:4px 0 0;font-size:13px;color:#4a5d75;line-height:1.55}
-.challenge-membercard-banner .action{flex:none;width:auto;min-width:min(240px,100%);text-decoration:none}
+/* v2.02.04 — 회원증 안내 상자를 배구지수 회원증 카드와 같은 결로 다듬음(문구·링크·동작 유지) */
+body.beagu-page-challenge .challenge-membercard-banner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px 18px;flex-wrap:wrap;overflow:hidden;background:linear-gradient(135deg,#17305a 0%,#234a86 55%,#2b62b3 100%);border:1px solid #b7cdf0;border-radius:20px;padding:18px 20px;margin:0 0 10px;box-sizing:border-box;color:#f4f8ff;box-shadow:0 14px 34px rgba(16,41,75,.18),inset 0 1px rgba(255,255,255,.16)}
+body.beagu-page-challenge .challenge-membercard-banner::after{content:"🪪";position:absolute;right:-8px;top:-18px;font-size:98px;line-height:1;opacity:.12;transform:rotate(12deg);pointer-events:none}
+body.beagu-page-challenge .challenge-membercard-banner>div{position:relative;z-index:1;flex:1 1 300px;min-width:0}
+body.beagu-page-challenge .challenge-membercard-banner strong{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:850;letter-spacing:-.02em;color:#fff;line-height:1.4;word-break:keep-all}
+body.beagu-page-challenge .challenge-membercard-banner p{margin:6px 0 0;font-size:13px;color:#c7d9f5;line-height:1.6;word-break:keep-all}
+body.beagu-page-challenge .challenge-membercard-banner .action{position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:46px;width:auto;min-width:min(220px,100%);padding:10px 18px;border-radius:14px;border:1px solid #fff!important;background:#fff!important;color:#17325c!important;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 8px 18px rgba(11,28,54,.18);transition:transform .15s ease,background .15s ease}
+body.beagu-page-challenge .challenge-membercard-banner .action:hover{background:#eef4ff!important}
+body.beagu-page-challenge .challenge-membercard-banner .action:active{transform:scale(.97)}
+body.beagu-page-challenge .challenge-membercard-banner .action:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+@media(max-width:520px){body.beagu-page-challenge .challenge-membercard-banner{padding:16px;border-radius:18px}body.beagu-page-challenge .challenge-membercard-banner .action{width:100%}}
+@media(prefers-reduced-motion:reduce){body.beagu-page-challenge .challenge-membercard-banner .action{transition:none}}
 </style>
 </head>
 <body class="beagu-ui-page beagu-page-challenge">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
-<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="school-qa.html">💬 볼리</a><a href="index.html">🧭 둘러보기</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html" aria-current="page">챌린지</a><a href="member-card.html">회원증</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
+<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="school-qa.html">💬 기본대화</a><a href="index.html">🧭 둘러보기</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html" aria-current="page">챌린지</a><a href="member-card.html">회원증</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
 <div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div>
 <main id="main-content">
   <h1 class="beagu-comfort-page-heading">2026 배구지수 챌린지</h1>
@@ -438,6 +446,7 @@ body.beagu-page-challenge .beagu-home-notice{display:flex;align-items:center;fle
 <script src="js/beagu-levelup-celebration-v1.js?v=20261224-v20159"></script>
 <script src="js/challenge-referral-v1.js?v=20261224-v20159"></script>
 <script src="js/challenge-access-v1.js?v=20261224-v20159"></script>
+<script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
 </body>
 </html>
 

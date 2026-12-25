@@ -100,22 +100,26 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 
 /* v2.01.59 — 회원증 페이지 구성: 비회원 생성 상자 · 현재 위치/레벨업 방법 · 접힘 내역 · 레벨별 혜택 */
 .beagu-mc-guest-title { margin: 0 0 6px; font-size: 19px; letter-spacing: -.03em; color: #163960; }
+.beagu-mc-guest { margin-bottom: 14px; }
+.beagu-mc-lv0 { margin-top: 0; }
 .beagu-mc-guest-steps { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 8px; text-align: left; }
 .beagu-mc-guest-steps li { font-size: 14px; line-height: 1.65; color: #33475f; word-break: keep-all; }
 .beagu-mc-guest-steps .beagu-mc-btn { margin-top: 6px; min-height: 42px; font-size: 14px; }
+.beagu-mc-guest-issue-note { margin: 8px 0 10px; padding: 7px 10px; border-radius: 12px; background: #eef4ff; border: 1px solid #c9d9f5; font-size: 13px; font-weight: 800; color: #17325c; line-height: 1.45; word-break: keep-all; }
 .beagu-mc-guest-foot { margin: 0; font-size: 12px; color: #52647d; }
 .beagu-mc-guest-foot a { color: #1d4ed8; font-weight: 700; }
 .beagu-mc-howto { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 6px; }
 .beagu-mc-howto li { font-size: 13px; line-height: 1.65; color: #33475f; word-break: keep-all; }
 .beagu-mc-howto li strong { color: #17325c; }
-.beagu-mc-ledger-details > summary {
+.beagu-mc-toggle > summary {
   cursor: pointer; list-style: none; font-size: 16px; font-weight: 800; letter-spacing: -.02em; color: #17325c;
   display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px;
 }
-.beagu-mc-ledger-details > summary::-webkit-details-marker { display: none; }
-.beagu-mc-ledger-details > summary::after { content: "펼치기 ▾"; flex: none; font-size: 12px; font-weight: 700; color: #1d4ed8; background: #eaf1ff; border-radius: 999px; padding: 4px 10px; }
-.beagu-mc-ledger-details[open] > summary::after { content: "접기 ▴"; }
-.beagu-mc-ledger-details[open] > summary { margin-bottom: 10px; }
+.beagu-mc-toggle > summary::-webkit-details-marker { display: none; }
+.beagu-mc-toggle > summary::after { content: "펼치기 ▾"; flex: none; font-size: 12px; font-weight: 700; color: #1d4ed8; background: #eaf1ff; border-radius: 999px; padding: 4px 10px; }
+.beagu-mc-toggle[open] > summary::after { content: "접기 ▴"; }
+.beagu-mc-toggle[open] > summary { margin-bottom: 10px; }
+.beagu-mc-toggle > summary:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; border-radius: 10px; }
 .beagu-mc-benefits-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .beagu-mc-benefit { border: 1px solid #d6e2f5; border-radius: 14px; background: #f8fbff; padding: 12px 12px 10px; }
 .beagu-mc-benefit h3 { margin: 0 0 6px; font-size: 14px; letter-spacing: -.02em; color: #17325c; }
@@ -183,3 +187,24 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 .beagu-mc-design-option strong { font-size: 13px; letter-spacing: -.02em; }
 .beagu-mc-design-option small { font-size: 11px; color: #5a6b82; line-height: 1.4; }
 .beagu-mc-design-option .beagu-mc-design-state { font-size: 11px; font-weight: 800; color: #1d4ed8; }
+
+
+/* v2.02.04 — 회원증 페이지 재정비: 최상단 회원증 · 접힌 토글 메뉴 · 회원번호 발급 버튼 */
+.beagu-mc-sr-only { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
+.beagu-mc-toggles { display: grid; gap: 10px; margin: 0 0 14px; }
+.beagu-mc-toggles .beagu-mc-toggle { margin-bottom: 0; }
+.beagu-mc-shared-toggles { margin-top: 0; }
+.beagu-mc-panel .beagu-mc-honors { margin-top: 0; }
+.beagu-mc-panel .beagu-mc-honors span { background: #f1f6ff; border-color: #cfdff7; color: #17325c; }
+.beagu-mc-panel .beagu-mc-primary-actions { margin-bottom: 0; }
+
+.beagu-mc-number[hidden] { display: none !important; }
+.beagu-mc-number.is-checking { font-family: inherit; font-size: clamp(16px, 4.8vw, 20px); letter-spacing: -.01em; color: #c7d9f5; }
+.beagu-mc-issue-btn { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 0 0 12px; padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .16); color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.beagu-mc-issue-btn[hidden] { display: none !important; }
+.beagu-mc-issue-btn:hover { background: rgba(255, 255, 255, .26); }
+.beagu-mc-issue-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.beagu-mc-issue-btn:disabled { opacity: .65; cursor: wait; }
+.beagu-mc-card[data-level="2"] .beagu-mc-issue-btn { color: #ffe9b0; border-color: rgba(233, 200, 141, .6); }
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-issue-btn { color: #0b2f52; border-color: rgba(11, 47, 99, .4); background: rgba(255, 255, 255, .5); }
+.beagu-mc-card[data-skin="card_sky_court"] .beagu-mc-issue-btn:hover { background: rgba(255, 255, 255, .7); }

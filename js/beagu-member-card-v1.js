@@ -20,6 +20,7 @@
   const statusEl = byId('memberCardStatus');
   const levelTag = byId('memberCardLevelTag');
   const numberEl = byId('memberCardNumber');
+  const issueBtn = byId('memberNumberIssueBtn');
   const ballsEl = byId('memberCardBalls');
   const progressEl = byId('memberCardProgress');
   const fillEl = byId('memberCardFill');
@@ -56,7 +57,8 @@
     STORE_SPEND: '스토어 배구공 사용',
   };
 
-  const state = { token: '', verified: null, summary: null, store: null, referralCode: '', busy: false, designBusy: false, generation: 0, level: 0, shareOpen: false };
+  const state = { token: '', verified: null, summary: null, store: null, referralCode: '', busy: false, designBusy: false, generation: 0, level: 0, shareOpen: false,
+    memberNumberCodes: new Map(), memberNumberAutoTried: new Set(), memberNumberBusy: false, memberNumberShowIssue: false };
   const getToken = () => { try { return localStorage.getItem(KEY) || localStorage.getItem(MEMBER_KEY) || ''; } catch (_) { return ''; } };
   const setToken = (token, level) => {
     try {
@@ -87,6 +89,7 @@
 
   function showGuest(text) {
     state.summary = null;
+    state.memberNumberBusy = false;
     app.hidden = true;
     guest.hidden = false;
     if (text) guestText.textContent = text;
@@ -96,6 +99,45 @@
   function showApp() {
     guest.hidden = true;
     app.hidden = false;
+    const statusPanel = byId('memberStatusPanel');
+    if (statusPanel) statusPanel.hidden = true;
+  }
+
+  /* ---- v2.02.04 회원번호 보장(beagu-level-api v119 member_number) ---- */
+  async function requestMemberNumber(token) {
+    try {
+      const res = await api('member_number', {}, token);
+      const code = res.ok && res.data && typeof res.data.personal_code === 'string' ? res.data.personal_code : '';
+      if (code) return { ok: true, code };
+      const err = String(res.data?.error || '');
+      let message = '회원번호를 발급하지 못했어요. 잠시 후 다시 시도해 주세요.';
+      if (res.status === 401 || err === 'AUTH_REQUIRED') message = '인증이 만료됐어요. 회원번호로 다시 로그인해 주세요.';
+      else if (res.status === 403 || err === 'MEMBER_REQUIRED') message = '이 세션에서는 회원번호를 발급할 수 없어요. 회원번호로 다시 로그인해 주세요.';
+      else if (res.status === 503 || err === 'MEMBER_NUMBER_UNAVAILABLE') message = '회원번호 발급이 잠시 지연되고 있어요. 잠시 후 다시 시도해 주세요.';
+      return { ok: false, status: res.status, error: err, message };
+    } catch (_) {
+      return { ok: false, status: 0, error: 'NETWORK', message: '연결을 확인하고 다시 시도해 주세요.' };
+    }
+  }
+
+  function paintNumber(code) {
+    const hasCode = typeof code === 'string' && code.length > 0;
+    if (hasCode) {
+      numberEl.hidden = false;
+      numberEl.classList.remove('is-checking');
+      numberEl.textContent = code;
+      if (issueBtn) { issueBtn.hidden = true; issueBtn.disabled = false; issueBtn.textContent = '회원번호 발급받기'; }
+      return;
+    }
+    const checking = state.memberNumberBusy && !state.memberNumberShowIssue;
+    numberEl.hidden = !checking;
+    numberEl.classList.toggle('is-checking', checking);
+    numberEl.textContent = checking ? '회원번호 확인 중' : '';
+    if (issueBtn) {
+      issueBtn.hidden = checking;
+      issueBtn.disabled = !!state.memberNumberBusy;
+      issueBtn.textContent = state.memberNumberBusy ? '회원번호 발급 중…' : '회원번호 발급받기';
+    }
   }
 
   function honorsFor(summary) {
@@ -121,10 +163,10 @@
     const balls = Number(summary.total_points ?? 0);
     const earned = Number.isFinite(Number(summary.earned_points)) ? Number(summary.earned_points) : balls;
     state.level = level;
-    const code = typeof summary.personal_code === 'string' && summary.personal_code ? summary.personal_code : '';
+    const code = (typeof summary.personal_code === 'string' && summary.personal_code) ? summary.personal_code : (state.memberNumberCodes.get(state.token) || '');
     captureEl.dataset.level = String(level >= 2 ? 2 : 1);
     levelTag.textContent = 'Lv.' + level;
-    numberEl.textContent = code || '회원번호 확인 중';
+    paintNumber(code);
     ballsEl.textContent = fmt(balls) + '개';
 
     const pct = Math.min(100, Math.round((earned / 200) * 100));
@@ -323,7 +365,31 @@
         if (mine !== state.generation) return;
         if (storeRes.ok && storeRes.data && storeRes.data.ok !== false) store = storeRes.data;
       } catch (_) { /* 스토어 요약 실패는 회원증 표시를 막지 않는다 */ }
-      render(summaryRes.data, verified, store);
+      let summary = summaryRes.data || {};
+      let code = typeof summary.personal_code === 'string' ? summary.personal_code : '';
+      if (!code && state.memberNumberCodes.has(token)) code = state.memberNumberCodes.get(token);
+      if (!code && !state.memberNumberAutoTried.has(token)) {
+        // ① 회원번호가 비어 있으면 세션당 1회 자동으로 member_number를 호출한다. 레벨·배구공은 그대로.
+        state.memberNumberAutoTried.add(token);
+        state.memberNumberBusy = true;
+        state.memberNumberShowIssue = false;
+        render(summary, verified, store);
+        const issued = await requestMemberNumber(token);
+        if (mine !== state.generation) return;
+        state.memberNumberBusy = false;
+        if (issued.code) {
+          state.memberNumberCodes.set(token, issued.code);
+          summary = Object.assign({}, summary, { personal_code: issued.code });
+          render(summary, verified, store);
+        } else {
+          // ② 그래도 안 나오면 카드 안 그 자리에 「회원번호 발급받기」 버튼을 보여 준다.
+          render(summary, verified, store);
+          paintStatus(issued.message);
+        }
+        return;
+      }
+      if (code && code !== summary.personal_code) summary = Object.assign({}, summary, { personal_code: code });
+      render(summary, verified, store);
     } catch (_) {
       if (mine !== state.generation) return;
       paintStatus('회원증 정보를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
@@ -523,6 +589,40 @@
       state.busy = false;
       couponBtn.disabled = false;
     }
+  });
+
+  issueBtn?.addEventListener('click', async () => {
+    if (state.memberNumberBusy) return;
+    const token = state.token;
+    if (!/^[a-f0-9]{64}$/.test(token)) { paintStatus('회원번호로 다시 로그인해 주세요.'); return; }
+    state.memberNumberBusy = true;
+    state.memberNumberShowIssue = true;
+    if (state.summary) render(state.summary, state.verified, state.store);
+    paintStatus('회원번호를 발급하고 있어요…');
+    const issued = await requestMemberNumber(token);
+    if (token !== state.token) { state.memberNumberBusy = false; return; }
+    state.memberNumberBusy = false;
+    if (issued.code) {
+      // ③ 성공하면 회원번호를 담아 회원증을 다시 그린다.
+      state.memberNumberCodes.set(token, issued.code);
+      if (state.summary) state.summary.personal_code = issued.code;
+      if (state.summary) render(state.summary, state.verified, state.store);
+      paintStatus('회원번호를 발급받았어요. 본인만 보관해 주세요.');
+    } else {
+      if (state.summary) render(state.summary, state.verified, state.store);
+      paintStatus(issued.message);
+    }
+  });
+
+  const switchBtn = byId('memberCardSwitchBtn');
+  switchBtn?.addEventListener('click', () => window.dispatchEvent(new Event('beagu:participation-open')));
+  const logoutBtn = byId('memberCardLogoutBtn');
+  logoutBtn?.addEventListener('click', () => {
+    const feedback = byId('memberCardAuthFeedback');
+    window.dispatchEvent(new Event('beagu:participation-open'));
+    const logout = document.getElementById('beaguParticipationLogout');
+    if (logout) { logout.click(); if (feedback) feedback.textContent = '이 브라우저의 인증을 해제했어요.'; }
+    else if (feedback) feedback.textContent = '상단 회원번호 배지에서 인증을 해제할 수 있어요.';
   });
 
   loginBtn?.addEventListener('click', () => window.dispatchEvent(new Event('beagu:participation-open')));

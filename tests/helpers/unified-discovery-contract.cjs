@@ -56,7 +56,7 @@ function restoreUnifiedHome(h){
  // v2.01.18 nav redesign: reverse the reviewed static nav additions (first
  // school-qa link and the index label) before older contracts run.
  {
-  const chat='<a href="school-qa.html">💬 볼리</a>';
+  const chat='<a href="school-qa.html">💬 기본대화</a>';
   if(h.includes(chat)){assert.equal(h.split(chat).length,2,'single reviewed school-qa nav link');h=h.replace(chat,'');}
   h=h.replace('<a href="index.html" aria-current="page">🧭 둘러보기</a>','<a href="index.html" aria-current="page">검색</a>');
  }
@@ -164,6 +164,9 @@ function restoreUnifiedHome(h){
  // v2.00.48 topic-shelves: reverse only its two cache revisions.
  h=h.replace('js/beagu-home-topic-rows-v1.js?v=20261219-topic-shelves-r1"','js/beagu-home-topic-rows-v1.js?v=20261217-p0quick-r2"');
  h=h.replace('js/personal-discovery-ui-v1.js?v=20261219-topic-shelves-r1"','js/personal-discovery-ui-v1.js?v=20261216-together-r1"');
+ // v2.02.04 christmas brand: reverse only this release's reviewed home addition.
+ h=h.replace('\n<script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>','');
+ if(h.includes('js/beagu-participation-auth-v2.js?v=20261225-v20204"'))h=h.replace('js/beagu-participation-auth-v2.js?v=20261225-v20204"','js/beagu-participation-auth-v2.js?v=20261224-v20159"');
  // v2.00.47 guide-popup: remove only its exact home insertions.
  for(const exact of ['<link rel="stylesheet" href="styles/beagu-guide-popup-v1.css?v=20261218-guide-popup-v47">\n','<dialog id="beaguGuidePopup" aria-labelledby="beaguGuidePopupTitle">\n  <p class="beagu-guide-popup-brand">BAEGU<b>INDEX</b></p>\n  <p class="beagu-guide-popup-num" id="beaguGuidePopupNum"></p>\n  <p class="beagu-guide-popup-sub" id="beaguGuidePopupSub"></p>\n  <div class="beagu-guide-popup-rule" aria-hidden="true"></div>\n  <h2 id="beaguGuidePopupTitle"></h2>\n  <p id="beaguGuidePopupBody"></p>\n  <p class="beagu-guide-popup-foot" id="beaguGuidePopupFoot"></p>\n  <div class="beagu-guide-popup-actions">\n    <a id="beaguGuidePopupGo" href="challenge.html#challengeReferralPanel">동료 선생님께 추천하기</a>\n    <div class="beagu-guide-popup-dismiss">\n      <button id="beaguGuidePopupDismissDay" type="button">오늘 하루 닫기</button>\n      <button id="beaguGuidePopupClose" type="button">닫기</button>\n    </div>\n  </div>\n</dialog>\n<script defer src="js/beagu-guide-popup-v1.js?v=20261218-guide-popup-v47"></script>\n']){
   if(h.includes(exact)){assert.equal(h.split(exact).length,2,'single guide-popup home insertion');h=h.replace(exact,'');}

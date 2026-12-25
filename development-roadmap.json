@@ -7909,6 +7909,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 351,
+      "version": "v2.02.04",
+      "name": "회원증을 맨 앞에 두는 코트",
+      "scope": "회원증을 맨 앞에 두는 코트 · 회원증(member-card.html)을 페이지 맨 위로 올려 로그인 회원은 회원증 카드, 비회원은 「회원증 만들기」 상자를 먼저 보여 주고, 나머지 메뉴(훈장·배구공 내역·초대 링크·디자인·레벨업 방법·적립코드·로그인/로그아웃·혜택·용어 안내)는 기본 닫힘 토글로 정리했습니다. 회원번호가 비면 beagu-level-api member_number로 자동 1회 발급을 시도하고, 실패하면 카드 안 「회원번호 발급받기」 버튼으로 다시 요청합니다. 좌측 메뉴 라벨 '볼리'를 '기본대화'로 통일하고 레벨 배지는 비회원/Lv.0/Lv.1/Lv.2로 줄였으며, 볼리 대화 기록 UI와 전자책 카드·문구를 화면에서 숨겼습니다. 크리스마스(12/25 KST) 하루 동안 브랜드에 🎄 장식을 더했고, 챌린지 회원증 안내 상자와 설문 완료 화면의 회원번호 보관 안내를 다듬었습니다. 서버 변경 없음.",
+      "scope_type": "member-card-menu-tidy",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-04-membercard-menu-20261225",
+      "baseline_sha": "01651def8eea91f5168280bcedf53ea65d626353",
+      "dependencies": [
+        "v2.02.03"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

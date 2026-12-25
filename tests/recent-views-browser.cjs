@@ -35,7 +35,8 @@ const assets = new Set([
   'styles/beagu-wordmark-v11509.css', 'styles/beagu-participation-auth-v2.css',
   'styles/beagu-page-layout-v1.css', 'styles/beagu-pocket-court-v2.css',
   'js/beagu-level-state-v1.js', 'js/beagu-communication-court-v11406.js',
-  'js/beagu-pocket-court-v2.js', 'js/beagu-participation-auth-v2.js'
+  'js/beagu-pocket-court-v2.js', 'js/beagu-participation-auth-v2.js',
+  'js/beagu-christmas-brand-v1.js'
 ]);
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css' };
 
