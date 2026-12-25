@@ -1,8 +1,9 @@
-/* v2.01.59 · 공통 레벨업 축하 + 회원증 이동 안내
- * 설문 완료, 적립코드 등록, 앞으로의 배구공 적립(배구공 찾기 게임 등) 어디서든
+/* v2.02.14 · 공통 레벨업 축하(레벨별 「지금부터 할 수 있는 것」 안내) + 회원증 안내
+ * 설문 완료, 적립코드 등록, 앞으로의 배구공 적립(게임 등) 어디서든
  * 레벨업(Lv.0→1, Lv.1→2)이 생기면 같은 축하 화면을 띄우고
- * "회원증에서 내 회원번호와 배구공을 확인하세요" 안내와 member-card.html 링크·버튼을 보여 준다.
- * 사용법: window.BeaguLevelUp.celebrate({from, to, total}) 또는
+ * 그 레벨에서 새로 할 수 있는 것을 목록으로 보여 주며
+ * 「바로 쓰러 가기」·「내 회원증 확인하기」 버튼을 함께 제공한다.
+ * 사용법: window.BeaguLevelUp.celebrate({from, to, total, personalCode}) 또는
  *         window.dispatchEvent(new CustomEvent('beagu:level-up',{detail:{...}}))
  */
 (() => {
@@ -10,7 +11,43 @@
   if (typeof window === 'undefined' || window.BeaguLevelUp) return;
 
   const MEMBER_CARD_URL = 'member-card.html';
-  const STYLE_HREF = 'styles/beagu-levelup-celebration-v1.css?v=20261224-v20159';
+  const STYLE_HREF = 'styles/beagu-levelup-celebration-v1.css?v=20261225-v202214';
+
+  /* 레벨별 「지금부터 할 수 있는 것」 — 레벨업 축하 창 전용 문구.
+   * 레벨 이름은 index.html MEMBER_LEVELS(Lv.1 깊이 보기 · Lv.2 함께 넓히기)와 맞춘다. */
+  const LEVEL_UNLOCKS = Object.freeze({
+    1: Object.freeze({
+      name: '깊이 보기',
+      theme: 'blue',
+      unlockTitle: '지금부터 할 수 있는 것',
+      perks: Object.freeze([
+        Object.freeze({ icon: '📍', title: '우리 지역 설문 결과', desc: '우리 시·군·구의 설문 결과를 볼 수 있어요.' }),
+        Object.freeze({ icon: '🏫', title: '개별 학교 문항별 조사값 · 역대 자료', desc: '학교마다 문항별 조사값과 2023~2025 역대 자료까지.' }),
+        Object.freeze({ icon: '📊', title: '2026 분야별 지수 8종 · 학교별 분석보고서', desc: '회원번호를 인증하면 열려요.' }),
+        Object.freeze({ icon: '💬', title: '볼리 AI 하루 15회', desc: '하루 질문 한도가 5회에서 15회로 늘어요.' }),
+      ]),
+      nextLabel: '다음 단계 · Lv.2',
+      nextText: '동료 1명을 초대하거나 설문을 완주해 배구공 200개를 모으면 ‘함께 넓히기’가 열려요.',
+      ctaHref: 'search.html',
+      ctaLabel: '바로 쓰러 가기 →',
+    }),
+    2: Object.freeze({
+      name: '함께 넓히기',
+      theme: 'gold',
+      unlockTitle: '지금부터 할 수 있는 것',
+      perks: Object.freeze([
+        Object.freeze({ icon: '📈', title: '2026 승인 상세자료 · 확장 지표', desc: '공개 가능한 2026 상세자료와 확장 지표까지.' }),
+        Object.freeze({ icon: '🧭', title: '학교 MBTI ‘우리 학교 유형’', desc: '16가지 유형으로 우리 학교를 볼 수 있어요.' }),
+        Object.freeze({ icon: '👍', title: '참여율 · 좋아요', desc: '학교별 참여율을 보고, 좋아요를 누를 수 있어요.' }),
+        Object.freeze({ icon: '🤖', title: 'AI 상담', desc: '나에게 맞춘 AI 상담을 받을 수 있어요.' }),
+        Object.freeze({ icon: '💬', title: '볼리 AI 하루 40회', desc: '하루 질문 한도가 15회에서 40회로 늘어요.' }),
+      ]),
+      nextLabel: '최고 레벨',
+      nextText: 'Lv.2가 지금 열 수 있는 가장 높은 단계예요. 함께해 주셔서 고마워요.',
+      ctaHref: 'search.html',
+      ctaLabel: '바로 쓰러 가기 →',
+    }),
+  });
 
   function ensureStyle() {
     if (document.getElementById('beaguLevelUpStyle')) return;
@@ -41,11 +78,68 @@
     }
   }
 
-  function mount({ tone = 'levelup', title = '', message = '', detail = '', from = null, to = null, total = null, personalCode = '' }) {
+  function perkList(info) {
+    if (!info || !Array.isArray(info.perks) || !info.perks.length) return '';
+    const items = info.perks.map((p) =>
+      `<li class="blv-perk">` +
+        `<span class="blv-perk-icon" aria-hidden="true">${esc(p.icon || '')}</span>` +
+        `<span class="blv-perk-body">` +
+          `<span class="blv-perk-title">${esc(p.title)}</span>` +
+          `<span class="blv-perk-desc">${esc(p.desc || '')}</span>` +
+        `</span>` +
+      `</li>`
+    ).join('');
+    return `
+          <section class="blv-unlock" aria-labelledby="beaguLevelUpUnlockTitle">
+            <h3 class="blv-unlock-title" id="beaguLevelUpUnlockTitle">${esc(info.unlockTitle || '지금부터 할 수 있는 것')}</h3>
+            <ul class="blv-perks">${items}</ul>
+          </section>`;
+  }
+
+  function mount({ mode = 'levelup', tone = 'levelup', title = '', message = '', detail = '', from = null, to = null, total = null, personalCode = '' }) {
     ensureStyle();
     const previous = document.getElementById('beaguLevelUpOverlay');
     if (previous) previous.remove();
     const restoreFocus = document.activeElement;
+
+    const levelUp = mode === 'levelup';
+    const info = levelUp && to !== null && to !== undefined ? (LEVEL_UNLOCKS[to] || null) : null;
+    const theme = info ? info.theme : (tone === 'levelup' ? 'gold' : 'blue');
+
+    const levelBadge = to !== null && to !== undefined ? `Lv.${esc(to)}` : '';
+    const fromTo = from !== null && from !== undefined && Number(from) !== Number(to) ? `Lv.${esc(from)} → Lv.${esc(to)}` : (to !== null && to !== undefined ? `Lv.${esc(to)}` : '');
+    const kicker = levelUp ? `LEVEL UP${fromTo ? ` · ${fromTo}` : ''}` : 'BAEGU INDEX';
+
+    const unlock = levelUp ? perkList(info) : '';
+    const next = info
+      ? `<p class="blv-next"><strong>${esc(info.nextLabel)}</strong> ${esc(info.nextText)}</p>`
+      : '';
+
+    const metaParts = [];
+    if (total !== null && total !== undefined && Number.isFinite(Number(total))) {
+      metaParts.push(`<p class="blv-balls" aria-label="보유 배구공">🏐 배구공 <strong>${esc(fmt(total))}개</strong></p>`);
+    }
+    if (personalCode) {
+      metaParts.push(`<p class="blv-code">내 회원번호 <strong>${esc(personalCode)}</strong></p>`);
+    }
+    const meta = metaParts.length ? `<div class="blv-meta">${metaParts.join('')}</div>` : '';
+
+    const actions = levelUp && info
+      ? `<div class="blv-actions">
+            <a class="blv-primary" id="beaguLevelUpGo" href="${esc(info.ctaHref)}">${esc(info.ctaLabel)}</a>
+            <div class="blv-row">
+              <a class="blv-secondary" id="beaguLevelUpMemberCardLink" href="${MEMBER_CARD_URL}">내 회원증 확인하기</a>
+              <button type="button" class="blv-close" id="beaguLevelUpClose">닫기</button>
+            </div>
+          </div>`
+      : `<div class="blv-actions">
+            <a class="blv-primary" id="beaguLevelUpMemberCardLink" href="${MEMBER_CARD_URL}">내 회원증 확인하기 →</a>
+            <button type="button" class="blv-close" id="beaguLevelUpClose">닫기</button>
+          </div>`;
+
+    const confetti = levelUp
+      ? Array.from({ length: 14 }, (_, i) => `<i class="blv-confetti" style="--i:${i}"></i>`).join('')
+      : '';
 
     const overlay = document.createElement('div');
     overlay.id = 'beaguLevelUpOverlay';
@@ -56,53 +150,51 @@
     overlay.setAttribute('aria-labelledby', 'beaguLevelUpTitle');
     overlay.setAttribute('aria-describedby', 'beaguLevelUpMessage');
 
-    const levelText = to !== null && to !== undefined ? `Lv.${esc(to)}` : '';
-    const fromText = from !== null && from !== undefined && Number(from) !== Number(to) ? `Lv.${esc(from)} → ` : '';
-    const totalText = total !== null && total !== undefined && Number.isFinite(Number(total))
-      ? `<p class="blv-balls" aria-label="보유 배구공">🏐 배구공 <strong>${esc(fmt(total))}개</strong></p>` : '';
-    const codeText = personalCode
-      ? `<p class="blv-code">내 회원번호 <strong>${esc(personalCode)}</strong></p>` : '';
-    const confetti = tone === 'levelup'
-      ? Array.from({ length: 14 }, (_, i) => `<i class="blv-confetti" style="--i:${i}"></i>`).join('')
-      : '';
-
     overlay.innerHTML = `
-      <div class="blv-card" role="document">
+      <div class="blv-card" role="document" data-mode="${levelUp ? 'levelup' : 'notice'}" data-theme="${esc(theme)}"${to !== null && to !== undefined ? ` data-level="${esc(to)}"` : ''}>
         ${confetti}
-        <div class="blv-ball" aria-hidden="true">🏐</div>
-        <p class="blv-kicker">${tone === 'levelup' ? 'LEVEL UP' : 'BAEGU INDEX'}</p>
-        <h2 id="beaguLevelUpTitle" class="blv-title">${esc(title)}</h2>
-        <p id="beaguLevelUpMessage" class="blv-message">${esc(message)}</p>
-        ${detail ? `<p class="blv-detail">${esc(detail)}</p>` : ''}
-        ${totalText}
-        ${codeText}
-        <div class="blv-actions">
-          <a class="blv-primary" id="beaguLevelUpMemberCardLink" href="${MEMBER_CARD_URL}">내 회원증 확인하기 →</a>
-          <button type="button" class="blv-close" id="beaguLevelUpClose">닫기</button>
+        <button type="button" class="blv-x" id="beaguLevelUpCloseX" aria-label="닫기">✕</button>
+        <header class="blv-hero">
+          <div class="blv-badge" aria-hidden="true">
+            <span class="blv-badge-ball">🏐</span>
+            ${levelBadge ? `<span class="blv-badge-lv">${levelBadge}</span>` : ''}
+          </div>
+          <p class="blv-kicker">${esc(kicker)}</p>
+          <h2 id="beaguLevelUpTitle" class="blv-title">${esc(title)}</h2>
+          <p id="beaguLevelUpMessage" class="blv-message">${esc(message)}</p>
+        </header>
+        <div class="blv-body">
+          ${detail ? `<p class="blv-detail">${esc(detail)}</p>` : ''}
+          ${unlock}
+          ${next}
+          ${meta}
+          ${actions}
+          <p class="blv-note">회원증에서 내 회원번호와 배구공을 확인하세요.</p>
         </div>
-        <p class="blv-note">회원증에서 내 회원번호와 배구공을 확인하세요.</p>
       </div>`;
 
     document.body.appendChild(overlay);
     document.documentElement.classList.add('blv-open');
 
     const closeBtn = overlay.querySelector('#beaguLevelUpClose');
-    const link = overlay.querySelector('#beaguLevelUpMemberCardLink');
+    const closeX = overlay.querySelector('#beaguLevelUpCloseX');
+    const primary = overlay.querySelector('.blv-primary');
     overlay.addEventListener('click', (event) => {
       if (event.target === overlay) closeOverlay(overlay, restoreFocus);
     });
     closeBtn?.addEventListener('click', () => closeOverlay(overlay, restoreFocus));
+    closeX?.addEventListener('click', () => closeOverlay(overlay, restoreFocus));
     overlay.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') { event.preventDefault(); closeOverlay(overlay, restoreFocus); }
       if (event.key === 'Tab') {
-        const focusables = [link, closeBtn].filter(Boolean);
+        const focusables = [...overlay.querySelectorAll('a[href], button:not([disabled])')];
         if (focusables.length < 2) return;
         const first = focusables[0], last = focusables[focusables.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       }
     });
-    try { (link || closeBtn)?.focus({ preventScroll: true }); } catch (_) { /* ignore */ }
+    try { (primary || closeBtn || closeX)?.focus({ preventScroll: true }); } catch (_) { /* ignore */ }
     return overlay;
   }
 
@@ -114,10 +206,15 @@
     const from = Number.isFinite(fromRaw) ? fromRaw : Math.max(0, to - 1);
     const total = detail.total ?? detail.total_points ?? detail.totalPoints ?? null;
     const personalCode = typeof detail.personalCode === 'string' ? detail.personalCode : (typeof detail.personal_code === 'string' ? detail.personal_code : '');
+    const info = LEVEL_UNLOCKS[to] || null;
+    const title = info ? `축하합니다! Lv.${to} ${info.name} 달성 🎉` : `축하합니다! Lv.${to} 달성 🎉`;
+    const message = info
+      ? `Lv.${from}에서 Lv.${to}로 올라갔어요. 이제 아래 것들을 바로 할 수 있어요.`
+      : `${from} → Lv.${to}로 올라갔어요. 회원증에서 내 회원번호와 배구공을 확인하세요.`;
     return mount({
+      mode: 'levelup',
       tone: 'levelup',
-      title: `축하합니다! Lv.${to} 달성 🎉`,
-      message: `${from} → Lv.${to}로 올라갔어요. 회원증에서 내 회원번호와 배구공을 확인하세요.`,
+      title, message,
       detail: detail.detail || '',
       from, to, total, personalCode,
     });
@@ -126,6 +223,7 @@
   /** 레벨업이 아닌 결과(이미 등록된 적립코드, 이미 Lv.1 이상 등) 안내. */
   function notice(detail = {}) {
     return mount({
+      mode: 'notice',
       tone: detail.tone || 'notice',
       title: detail.title || '안내',
       message: detail.message || '',
@@ -137,6 +235,7 @@
 
   window.BeaguLevelUp = Object.freeze({
     MEMBER_CARD_URL,
+    LEVEL_UNLOCKS,
     celebrate,
     notice,
     close() { closeOverlay(document.getElementById('beaguLevelUpOverlay'), null); },
