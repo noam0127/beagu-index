@@ -1,13 +1,15 @@
 'use strict';
 /*
- * v2.02.12 홈 예시 질문 — 랜덤 회전 + 데이터 경로 계약 검증
+ * v2.02.12 홈 예시 질문 — 랜덤 회전 + 데이터 경로 계약 검증 (v2.02.16 갱신)
  * (브라우저·네트워크 없음, 정적 + VM)
  *  · index.html·school-qa.html 인라인 앱: 홈 예시 칩을 Supabase 공개 테이블
  *    public.bolly_home_examples_v1(활성 행)에서 불러오고, 웹 재배포 없이 질문을 바꿀 수 있는 경로.
  *  · 방문·새로고침마다 비율(학교1·전보1·안내2·이용법1·지역3)은 지키고 문항·순서는 무작위.
  *  · 항상 보이는 고정 회원증 2개(pinned) + 회전 8개 = 10개.
  *  · Supabase 실패 → data/bolly-home-examples-v1.json → 코드 기본 목록 순으로 폴백.
- *  · 개인 학교명(명주초·유천초)은 데이터·DB·클라이언트 3중 차단, HTML 문자열 주입 없음.
+ *  · v2.02.16: 클라이언트는 승인된 원천(supabase·json·fallback)만 신뢰하고 브라우저 저장소
+ *    목록은 그리지 않는다. 학교 이름 차단 목록은 코드에 두지 않는다(서버 DB CHECK·게시 전 검증).
+ *    HTML 문자열 주입 없음.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -23,7 +25,21 @@ const check = (name, cond, extra) => { assert.ok(cond, name + (extra !== undefin
 
 const dataDoc = JSON.parse(read('data/bolly-home-examples-v1.json'));
 const dataItems = dataDoc.items;
-const FORBIDDEN = ['\uba85\uc8fc\ucd08', '\uc720\ucc9c\ucd08'];
+const SYNTHETIC_SCHOOL = '가온초';
+function hasEscapedHangul(text) {
+  for (const m of String(text).matchAll(/\\u([0-9a-fA-F]{4})/g)) {
+    const code = parseInt(m[1], 16);
+    if (code >= 0xAC00 && code <= 0xD7A3) return true;
+  }
+  for (const m of String(text).matchAll(/\\u\{([0-9a-fA-F]+)\}/g)) {
+    const code = parseInt(m[1], 16);
+    if (code >= 0xAC00 && code <= 0xDFFF) return true;
+  }
+  return false;
+}
+const schoolTokens = (text) => [...new Set(String(text).match(/[가-힣]{1,12}(?:초등학교|초교|초)/g) || [])];
+const approvedSchoolTokens = new Set();
+for (const it of dataItems) if (it.kind === 'school') for (const tok of schoolTokens(it.label + ' ' + it.question)) approvedSchoolTokens.add(tok);
 const PLAN = { school: 1, transfer: 1, tip: 2, guide: 1, region: 3 };
 
 // ── 1. 정적 계약: 두 기본대화 페이지 ─────────────────────────────────────────
@@ -35,10 +51,10 @@ for (const file of pages) {
   for (const token of [
     'const HOME_EXAMPLES_API = "https://snvzwrexuqavnfvzgxqj.supabase.co/rest/v1/bolly_home_examples_v1?select=id,kind,label,question,pinned,sort_order&active=eq.true&order=sort_order.asc,id.asc";',
     'const HOME_EXAMPLES_DATA_URL = "data/bolly-home-examples-v1.json?v=20261225-v202212";',
-    'const HOME_EXAMPLES_CACHE_KEY = "beagu-bolly-home-examples-v1";',
     'const HOME_EXAMPLE_PLAN = [["school", 1], ["transfer", 1], ["tip", 2], ["guide", 1], ["region", 3]];',
+    'const HOME_EXAMPLE_SOURCES = ["supabase", "json", "fallback"];',
     'function normalizeHomeExamples(raw)', 'function pickHomeExampleChips(items)', 'function applyHomeExamples(raw, source, force)',
-    'function readCachedHomeExamples()', 'function writeCachedHomeExamples(items)', 'function fetchHomeExamplesJson(url, options, timeoutMs)',
+    'function fetchHomeExamplesJson(url, options, timeoutMs)',
     'async function refreshHomeExamples()', 'function homeExampleRandomIndex(max)',
     'crypto.getRandomValues(buf)', 'apikey: SUPABASE_PUBLISHABLE_KEY', 'credentials: "omit", cache: "no-store"',
     'dataset.exampleSource = source', 'host.dataset.exampleSource = source',
@@ -46,12 +62,17 @@ for (const file of pages) {
   check(file + ' old date-seeded chips removed', !js.includes('DAILY_CHIP_POOL') && !js.includes('renderDailyExamples') && !js.includes('DAILY_EXAMPLE_THEMES'));
   check(file + ' no html sinks in inline app', !/innerHTML|outerHTML|insertAdjacentHTML/.test(js));
   check(file + ' ratio plan kept', js.includes('HOME_EXAMPLE_PLAN.every(([kind, need]) => (pools[kind] || 0) >= need)'));
-  check(file + ' banned school filter present', js.includes('HOME_EXAMPLE_BLOCKED_SCHOOLS.some((name) => label.includes(name) || question.includes(name))'));
+  check(file + ' no school-name blocklist symbol', !js.includes('BLOCKED_SCHOOLS'));
+  check(file + ' no unicode-escaped Hangul in inline app', !hasEscapedHangul(js));
+  check(file + ' no owner-relation comment', !/석담|개인 학교|본인 학교|내 학교/.test(js));
+  check(file + ' no browser-storage example cache', !js.includes('beagu-bolly-home-examples-v1') && !js.includes('CachedHomeExamples'));
+  check(file + ' source allowlist check in apply', js.includes('if (!HOME_EXAMPLE_SOURCES.includes(source)) return false;'));
+  check(file + ' page school names stay in approved pool', schoolTokens(js).every((tok) => approvedSchoolTokens.has(tok)), schoolTokens(js));
   check(file + ' fallback chain order supabase -> json -> fallback', js.indexOf('applyHomeExamples(remote, "supabase", false)') > 0 &&
     js.indexOf('applyHomeExamples(remote, "supabase", false)') < js.indexOf('applyHomeExamples(local, "json", false)') &&
     js.indexOf('applyHomeExamples(local, "json", false)') < js.indexOf('return "fallback";'));
   check(file + ' same signature does not re-render', js.includes('if (!force && signature === homeExampleSignature) return true;'));
-  check(file + ' refresh fired at boot', js.includes('applyHomeExamples(cachedHomeExamples || HOME_EXAMPLE_FALLBACK_ITEMS, cachedHomeExamples ? "cache" : "fallback", true);\nrefreshHomeExamples();'));
+  check(file + ' boot draws from fallback then refreshes', js.includes('applyHomeExamples(HOME_EXAMPLE_FALLBACK_ITEMS, "fallback", true);\nrefreshHomeExamples();'));
 }
 // 두 페이지 인라인 앱 동기화
 {
@@ -72,7 +93,9 @@ for (const file of pages) {
   check('data keeps pinned member chips', dataItems.filter((it) => it.pinned).length === 2 && dataItems.filter((it) => it.pinned).every((it) => it.kind === 'member'));
   check('data ids unique', new Set(dataItems.map((it) => it.id)).size === dataItems.length);
   check('data questions within length limits', dataItems.every((it) => it.label.length >= 1 && it.label.length <= 60 && it.question.length >= 1 && it.question.length <= 120));
-  check('data has no forbidden school names', dataItems.every((it) => FORBIDDEN.every((name) => !it.label.includes(name) && !it.question.includes(name))));
+  check('data school tokens equal approved pool', approvedSchoolTokens.size === 6 && schoolTokens(JSON.stringify(dataItems)).every((tok) => approvedSchoolTokens.has(tok)));
+  check('data has no unicode-escaped Hangul', !hasEscapedHangul(read('data/bolly-home-examples-v1.json')));
+  check('data carries no injected synthetic school', dataItems.every((it) => !it.label.includes(SYNTHETIC_SCHOOL) && !it.question.includes(SYNTHETIC_SCHOOL)));
   for (const it of dataItems) check('data item kind/label/question: ' + it.id, ['school', 'transfer', 'tip', 'guide', 'region', 'member'].includes(it.kind) && typeof it.label === 'string' && typeof it.question === 'string');
   const html = read('index.html');
   for (const it of dataItems) {
@@ -209,24 +232,23 @@ function samePlan(counts) {
     const result = await context.refreshHomeExamples();
     check('supabase source used', result === 'supabase' && host.dataset.exampleSource === 'supabase', host.dataset.exampleSource);
     check('supabase list keeps ratio and 10 chips', host.children.length === 10 && samePlan(rotatingCounts(chipsOf(host).slice(2))));
-    const cached = JSON.parse(storage.get('beagu-bolly-home-examples-v1'));
-    check('supabase list cached for next visit', Array.isArray(cached.items) && cached.items.length === 46 && cached.savedAt);
+    check('no browser-storage example cache written', ![...storage.keys()].some((k) => k.includes('home-examples')), [...storage.keys()]);
   }
 
-  // 3-3) 다음 방문: 캐시로 먼저 그린다(source=cache). 캐시가 깨졌으면 기본 목록.
+  // 3-3) 브라우저 저장소에 남은 목록은 승인된 원천이 아니므로 그리지 않는다. 처음에는 기본 목록으로 그린다.
   {
-    const cached = JSON.stringify({ savedAt: '2026-12-25T00:00:00.000Z', items: dataItems.map((it) => ({ kind: it.kind, label: it.label, question: it.question, pinned: it.pinned })) });
-    const { elementFor } = boot(() => failJson(500), { 'beagu-bolly-home-examples-v1': cached });
+    const stored = JSON.stringify({ savedAt: '2026-12-25T00:00:00.000Z', items: dataItems.map((it) => ({ kind: it.kind, label: it.label, question: it.question, pinned: it.pinned })) });
+    const { elementFor } = boot(() => failJson(500), { 'beagu-bolly-home-examples-v1': stored });
     const host = elementFor('examples');
-    check('cached list renders first', host.dataset.exampleSource === 'cache' && host.children.length === 10 && samePlan(rotatingCounts(chipsOf(host).slice(2))));
+    check('stored browser list is ignored', host.dataset.exampleSource === 'fallback' && host.children.length === 10 && samePlan(rotatingCounts(chipsOf(host).slice(2))));
     const broken = boot(() => failJson(500), { 'beagu-bolly-home-examples-v1': '{not json' });
-    check('broken cache falls back to default list', broken.elementFor('examples').dataset.exampleSource === 'fallback' && broken.elementFor('examples').children.length === 10);
+    check('broken storage still falls back to default list', broken.elementFor('examples').dataset.exampleSource === 'fallback' && broken.elementFor('examples').children.length === 10);
   }
 
-  // 3-4) Supabase가 이상한 데이터(종류 부족·이름 금지·긴 문장)를 줘도 비율이 깨지지 않는다.
+  // 3-4) Supabase가 이상한 데이터(종류 부족·긴 문장·임의 주입)를 줘도 비율이 깨지지 않는다.
   {
     const bad = [
-      { kind: 'school', label: '\uba85\uc8fc\ucd08는 어떤 학교야?', question: '\uba85\uc8fc\ucd08는 어떤 학교야?', pinned: false },
+      { kind: 'school', label: SYNTHETIC_SCHOOL + '는 어떤 학교야?', question: SYNTHETIC_SCHOOL + '는 어떤 학교야?', pinned: false },
       { kind: 'school', label: '해강초는 어떤 학교야?', question: '해강초는 어떤 학교야?', pinned: false },
       { kind: 'transfer', label: '전보 전에 꼭 봐야 할 지표가 뭐야?', question: '전보 전에 꼭 봐야 할 지표가 뭐야?', pinned: false },
       { kind: 'tip', label: '배구지수 높으면 좋은 학교인가요?', question: '배구지수 높으면 좋은 학교인가요?', pinned: false },
@@ -243,9 +265,11 @@ function samePlan(counts) {
     check('invalid supabase list ignored (json fail -> fallback)', res === 'fallback' && ctx2.elementFor('examples').dataset.exampleSource === 'fallback');
     check('ratio holds after invalid list', ctx2.elementFor('examples').children.length === 10 && samePlan(rotatingCounts(chipsOf(ctx2.elementFor('examples')).slice(2))));
     check('normalize rejects short list', context.normalizeHomeExamples(bad) === null);
-    const filtered = context.normalizeHomeExamples(dataItems.concat([{ kind: 'school', label: '\uba85\uc8fc\ucd08', question: '\uba85\uc8fc\ucd08 질문' }, { kind: 'tip', label: 'x'.repeat(99), question: '질문' }]));
-    check('normalize drops banned school and overlong label', filtered.length === 46 && filtered.every((it) => !it.label.includes('\uba85\uc8fc\ucd08')));
-    check('applyHomeExamples refuses invalid data', context.applyHomeExamples([{ kind: 'school', label: 'a', question: 'b' }], 'test', true) === false);
+    const withSynthetic = dataItems.concat([{ kind: 'school', label: SYNTHETIC_SCHOOL + '는 어떤 학교야?', question: SYNTHETIC_SCHOOL + '는 어떤 학교야?' }, { kind: 'tip', label: 'x'.repeat(99), question: '질문' }]);
+    const filtered = context.normalizeHomeExamples(withSynthetic);
+    check('normalize keeps generic validation only: drops overlong label', filtered.length === 47 && filtered.every((it) => it.label.length <= 60 && it.question.length <= 120));
+    check('applyHomeExamples refuses invalid data', context.applyHomeExamples([{ kind: 'school', label: 'a', question: 'b' }], 'fallback', true) === false);
+    check('applyHomeExamples refuses non-approved source', context.applyHomeExamples(dataItems, 'cache', true) === false && context.applyHomeExamples(withSynthetic, 'injected', true) === false);
     check('applyHomeExamples keeps previous chips after refusal', host.children.length === 10);
   }
 
@@ -258,7 +282,7 @@ function samePlan(counts) {
     const regionPicks = new Set();
     const orders = new Set();
     for (let i = 0; i < 120; i += 1) {
-      context.applyHomeExamples(dataItems, 'test', true);
+      context.applyHomeExamples(dataItems, 'fallback', true);
       const chips = chipsOf(host);
       check('ratio every draw #' + i, samePlan(rotatingCounts(chips.slice(2))), rotatingCounts(chips.slice(2)));
       signatures.add(chips.map((c) => c.kind + '|' + c.question).join('>'));
@@ -299,16 +323,20 @@ function samePlan(counts) {
     check('json data file is second fallback', res === 'json' && elementFor('examples').dataset.exampleSource === 'json' && elementFor('examples').children.length === 10);
   }
 
-  // 3-8) 렌더 결과에 개인 학교명이 절대 없다.
+  // 3-8) 승인된 원천이 아니면 어떤 목록도 그리지 않는다. 주입한 학교 맞춤 예시(합성 가온초)는 화면에 뜨지 않는다.
   {
     const { context, elementFor } = boot(() => failJson(500));
     const host = elementFor('examples');
+    const before = host.children.slice();
+    const injected = dataItems.map((it) => ({ ...it })).concat([{ kind: 'school', label: SYNTHETIC_SCHOOL + '는 어떤 학교야?', question: SYNTHETIC_SCHOOL + '는 어떤 학교야?' }]);
+    check('injected source is refused', context.applyHomeExamples(injected, 'cache', true) === false && context.applyHomeExamples(injected, 'local', true) === false && context.applyHomeExamples(injected, undefined, true) === false);
+    check('refused injection leaves chips unchanged', host.children.length === 10 && host.children.every((c, i) => c === before[i]));
     for (let i = 0; i < 40; i += 1) {
-      context.applyHomeExamples(dataItems, 'test', true);
+      context.applyHomeExamples(dataItems, 'fallback', true);
       const text = chipsOf(host).map((c) => c.label + ' ' + c.question).join(' ');
-      check('no forbidden school in rendered chips #' + i, FORBIDDEN.every((name) => !text.includes(name)));
+      check('rendered chips only use approved school names #' + i, schoolTokens(text).every((tok) => approvedSchoolTokens.has(tok)) && !text.includes(SYNTHETIC_SCHOOL));
     }
   }
 
-  console.log('PASS: bolly home examples v2.02.12 (' + passed + ' checks)');
+  console.log('PASS: bolly home examples v2.02.12/v2.02.16 (' + passed + ' checks)');
 })().catch((err) => { console.error(err); process.exit(1); });

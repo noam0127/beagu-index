@@ -8185,6 +8185,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 363,
+      "version": "v2.02.16",
+      "name": "이름을 지우는 코트",
+      "scope": "이름을 지우는 코트 · 공개 페이지(index.html·school-qa.html)에 유니코드 이스케이프로 숨겨 두었던 홈 예시 질문 차단 목록과 관계 설명 주석, 필터 줄을 지웠습니다. 예시 질문 클라이언트는 승인된 원천(Supabase 공개 테이블 · data/bolly-home-examples-v1.json · 코드 기본 목록)만 신뢰하고 브라우저 저장소에 남은 목록은 그리지 않으며, 개인 관련 학교 제외는 서버 DB CHECK 제약과 게시 전 검증에서 막습니다. 예시 질문 10개·분류 비율·고정 회원증 2개·폴백 순서는 그대로이고, 계약 테스트를 합성 이름으로 바꾸고 새 개인정보 계약 테스트를 더했습니다.",
+      "scope_type": "privacy-cleanup",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-16-quiet-brand-20261225",
+      "baseline_sha": "38a44784a8404f64219dc3120b48b7e0d4937d65",
+      "dependencies": [
+        "v2.02.15"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
