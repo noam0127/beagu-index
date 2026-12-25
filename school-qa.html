@@ -398,6 +398,7 @@
   .msg.bot .msg-links a.map-link:hover { background: rgba(5, 150, 105, .19); }
   .msg.bot .msg-links a.answer-link::after, .msg.bot .msg-links a.map-link::after { content: " \2192"; font-weight: 800; }
   .msg.bot .msg-links.follow-ups, .msg.bot .msg-links.map-links { margin-top: 10px; }
+  .msg.bot .ask-failure-note { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
   /* 후속질문 칩 — 보고서·비교·변화로 이어지는 질문 버튼 */
   .msg.bot button.follow-up-chip {
     display: inline-flex; align-items: center; padding: 6px 12px;
@@ -1109,6 +1110,7 @@
 </style>
 </head>
 <body>
+<noscript><div style="max-width:760px;margin:0 auto;padding:120px 18px 16px;font-family:system-ui,sans-serif;line-height:1.6;color:#173552"><h1 style="font-size:20px">배구지수 — 전보 전에 학교를 미리 아는 곳</h1><p>볼리에게 묻는 대화와 질문 입력창은 JavaScript를 켜야 나타나요. 스크립트 없이도 공개 자료는 아래에서 볼 수 있어요.</p><ul><li><a href="home.html">둘러보기 — 학교·지역 검색</a></li><li><a href="search.html">지역검색</a></li><li><a href="statistics.html">학교 비교</a></li><li><a href="survey.html">참여통계</a></li><li><a href="guide.html">안내 — 실전 가이드</a></li><li><a href="faq.html">자주 묻는 질문</a></li></ul><p>볼리에게 묻는 예: “OO초는 어떤 학교야?”, “전보 전에 꼭 봐야 할 지표가 뭐야?”, “2025년 서울 조퇴 구두보고 비율 알려줘”</p></div></noscript>
 
 <button type="button" class="bolly-menu-toggle" id="bollyMenuToggle" aria-expanded="false" aria-controls="bollySideMenu">☰ 메뉴</button>
 <nav class="bolly-side" id="bollySideMenu" aria-label="주요 메뉴"><a class="brand" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="brand-wordmark" aria-hidden="true">BAEGU<span class="brand-wordmark-accent">INDEX</span></span><strong class="brand-ko">배구지수</strong><small class="brand-sub">BAEGUINDEX</small></a><section><a class="item" href="index.html" data-menu-route="chat" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg>기본대화</a><a class="item" href="home.html" data-menu-route="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/></svg>둘러보기</a></section><section><h3>나의 페이지</h3><a class="item" href="recent-schools.html" data-menu-route="recent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5M12 7v5l4 2"/></svg>나의 기록</a><a class="item" href="challenge.html" data-menu-route="challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg>챌린지</a><a class="item" href="member-card.html" data-menu-route="member"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM8 11a2 2 0 1 0 0 4 2 2 0 0 0 0-4M5.5 17c.4-1.5 4.6-1.5 5 0M13 10h5M13 14h5"/></svg>회원증</a><a class="item" href="store.html" data-menu-route="store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0"/></svg>스토어</a></section><section class="beagu-subscription-section"><h3>구독</h3><div id="bollySubscription"><p>구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.</p><a class="bolly-sub-guide" href="levels.html">레벨 안내 보기</a></div></section><section><a class="item" href="statistics.html" data-menu-route="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7v16H3zM14 4h7v16h-7z"/></svg>비교</a><a class="item" href="survey.html" data-menu-route="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17V9m6 8V3m6 14v-6"/></svg>참여통계</a><a class="item" href="honor-hall.html" data-menu-route="honor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4"/></svg>명예의 전당</a><a class="item" href="school-mbti.html" data-menu-route="mbti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>학교 MBTI</a><a class="item" href="games.html" data-menu-route="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12a4 4 0 0 1 4 4v6a3 3 0 0 1-5 2l-3-2h-4l-3 2a3 3 0 0 1-5-2v-6a4 4 0 0 1 4-4zM8 9v6m-3-3h6m5-1h.01m3 3h.01"/></svg>플레이</a><a class="item" href="culture-reports.html" data-menu-route="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg>리포트</a><a class="item" href="guide.html" data-menu-route="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v6M12 7h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/></svg>안내</a></section></nav>
@@ -1239,8 +1241,8 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
             <button type="button" data-kind="tip" data-question="배구지수 높으면 좋은 학교인가요?"><span class="chip-kind">안내</span>배구지수 높으면 좋은 학교인가요?</button>
             <button type="button" data-kind="tip" data-question="백분위는 어떻게 해석해요?"><span class="chip-kind">안내</span>백분위는 어떻게 해석해요?</button>
             <button type="button" data-kind="guide" data-question="배구지수 어떻게 사용해요?"><span class="chip-kind">이용법</span>배구지수 어떻게 사용해요?</button>
-            <button type="button" data-kind="member" data-question="설문 후 참여코드를 잊어버렸어"><span class="chip-kind">회원증</span>설문 후 참여코드를 잊어버렸어</button>
-            <button type="button" data-kind="member" data-question="설문 후 참여코드를 아는데 회원번호를 모르겠어"><span class="chip-kind">회원증</span>설문 후 참여코드를 아는데 회원번호를 모르겠어</button>
+            <button type="button" data-kind="member" data-question="설문 후 받은 회원번호를 잊어버렸어"><span class="chip-kind">회원증</span>설문 후 받은 회원번호를 잊어버렸어</button>
+            <button type="button" data-kind="member" data-question="예전 참여코드는 아는데 회원번호를 모르겠어"><span class="chip-kind">회원증</span>예전 참여코드는 아는데 회원번호를 모르겠어</button>
             <button type="button" data-kind="region" data-question="2025년 서울 조퇴 구두보고 비율 알려줘"><span class="chip-kind">지역</span>2025 서울 조퇴보고 비율</button>
             <button type="button" data-kind="region" data-question="2025년 강원 방학 중 근무 비율 알려줘"><span class="chip-kind">지역</span>2025 강원 방학근무 비율</button>
             <button type="button" data-kind="region" data-question="2025년 전남 업무분장 비율 알려줘"><span class="chip-kind">지역</span>2025 전남 업무분장 비율</button>
@@ -1284,12 +1286,12 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
           <p>
             볼리는 무료 웹 서비스의 한계 안에서 운영되어, 계정별
             하루 질문 횟수에 제한이 있습니다. 한도는 한국 시간 자정에
-            초기화됩니다. 그전까지는 아래 검색과 통계에서 공개 자료를
+            초기화됩니다. 그전까지는 아래 지역검색과 학교 비교에서 공개 자료를
             직접 확인해 주세요.
           </p>
           <div class="limit-actions">
-            <a href="search.html">학교 검색으로 가기</a>
-            <a class="secondary" href="statistics.html">통계 보러 가기</a>
+            <a href="search.html">지역검색으로 가기</a>
+            <a class="secondary" href="statistics.html">학교 비교로 가기</a>
           </div>
         </div>
 
@@ -2250,6 +2252,39 @@ function appendAnswerLinks(el, data) {
   return true;
 }
 
+/* v2.02.22 볼리 질문 실패 대안 안내 — 답을 받지 못해도 공개 자료로 이어지는 길을 함께 보여 준다. */
+const ASK_FAILURE_ALTERNATIVES = [
+  ["search.html", "지역검색으로 가기"],
+  ["statistics.html", "학교 비교로 가기"],
+  ["home.html", "둘러보기로 가기"],
+];
+function appendAskFailureAlternatives(el) {
+  if (!el || typeof el.appendChild !== "function") return;
+  const note = document.createElement("p");
+  note.className = "ask-failure-note";
+  note.textContent = "대신 공개 자료에서 직접 찾아볼 수 있어요.";
+  el.appendChild(note);
+  const wrap = document.createElement("div");
+  wrap.className = "msg-links answer-links ask-failure-links";
+  for (const [href, label] of ASK_FAILURE_ALTERNATIVES) {
+    const a = document.createElement("a");
+    a.className = "service-link answer-link";
+    a.href = href;
+    a.textContent = label;
+    wrap.appendChild(a);
+  }
+  el.appendChild(wrap);
+}
+function appendAskRetryButton(el, question) {
+  if (!el || typeof el.appendChild !== "function") return;
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.className = "toss-retry";
+  retry.textContent = "다시 물어보기";
+  retry.addEventListener("click", () => { retry.disabled = true; submitQuestion(question); }, { once: true });
+  el.appendChild(retry);
+}
+
 // 지도 칩(v2.01.58) — 서버 map_links(네이버지도·카카오맵 등)를 다음 문단 칩으로 그린다.
 // 허용한 지도 호스트의 https 주소만 그리고 새 창(target=_blank, rel=noopener)으로 연다.
 const MAP_LINK_HOSTS = ["map.naver.com", "map.kakao.com"];
@@ -2623,7 +2658,7 @@ function memberLookupSurveyToken() {
 }
 async function lookupMemberByChatCode(codeRaw) {
   const code = String(codeRaw || "").trim();
-  if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) return { ok: false, message: "참여코드 형식을 확인해 주세요." };
+  if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) return { ok: false, message: "입력한 코드 형식을 확인해 주세요." };
   const post = async (payload, token) => {
     const headers = { "Content-Type": "application/json" };
     if (token) headers["X-Beagu-Session"] = token;
@@ -2639,7 +2674,7 @@ async function lookupMemberByChatCode(codeRaw) {
     const res = await fetch(MEMBER_LOOKUP_API, { method: "POST", cache: "no-store", headers, body: JSON.stringify({ action: "login", code }) });
     const data = (await res.json().catch(() => null)) || {};
     if (!res.ok) {
-      const msg = res.status === 401 || res.status === 403 ? "참여코드를 확인해 주세요. 적립코드나 회원번호를 다시 확인해 주세요."
+      const msg = res.status === 401 || res.status === 403 ? "코드를 확인할 수 없어요. 회원번호나 적립코드를 다시 확인해 주세요."
         : res.status === 429 ? "요청이 많아요. 잠시 후 다시 시도해 주세요." : "지금은 확인할 수 없어요. 잠시 후 다시 시도해 주세요.";
       return { ok: false, message: msg };
     }
@@ -2674,7 +2709,7 @@ function appendMemberCodeCard(el) {
   const card = document.createElement("div");
   card.className = "member-code-card";
   const lead = document.createElement("p");
-  lead.textContent = "참여코드(설문 후 받은 적립코드 또는 예전 개인참여코드)를 입력하면 회원번호를 바로 확인해 드려요.";
+  lead.textContent = "예전 참여코드나 적립코드를 입력하면 회원번호를 바로 확인해 드려요.";
   const row = document.createElement("div");
   row.className = "member-code-row";
   const input = document.createElement("input");
@@ -2683,8 +2718,8 @@ function appendMemberCodeCard(el) {
   input.autocomplete = "off";
   input.autocapitalize = "characters";
   input.spellcheck = false;
-  input.placeholder = "참여코드 입력";
-  input.setAttribute("aria-label", "참여코드");
+  input.placeholder = "회원번호·적립코드 입력";
+  input.setAttribute("aria-label", "회원번호 또는 적립코드");
   const btn = document.createElement("button");
   btn.type = "button";
   btn.textContent = "회원번호 확인";
@@ -2700,10 +2735,10 @@ function appendMemberCodeCard(el) {
   const submit = async () => {
     if (btn.disabled) return;
     const code = String(input.value || "").trim();
-    if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) { status.classList.add("is-error"); status.textContent = "참여코드 형식을 확인해 주세요."; return; }
+    if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) { status.classList.add("is-error"); status.textContent = "입력한 코드 형식을 확인해 주세요."; return; }
     btn.disabled = true;
     status.classList.remove("is-error");
-    status.textContent = "참여코드를 확인하고 있어요…";
+    status.textContent = "회원번호를 확인하고 있어요…";
     const result = await lookupMemberByChatCode(code);
     btn.disabled = false;
     if (result.ok && result.personalCode) {
@@ -3080,7 +3115,7 @@ function appendMemberLostCard(el) {
   const codeBtn = document.createElement("button");
   codeBtn.type = "button";
   codeBtn.className = "member-lost-code";
-  codeBtn.textContent = "참여코드를 알고 있어요";
+  codeBtn.textContent = "예전 참여코드를 알고 있어요";
   const status = document.createElement("p");
   status.className = "member-lost-status";
   status.setAttribute("role", "status");
@@ -3204,7 +3239,7 @@ async function fillFeedbackStatusMessage(el) {
   }
   const items = res.data.items;
   if (!items.length) {
-    appendMessageText(el, "이 브라우저에서 접수한 내용이 없어요. 회원번호 재발급을 원하시면 「설문 후 참여코드를 잊어버렸어」라고 물어봐 주세요.");
+    appendMessageText(el, "이 브라우저에서 접수한 내용이 없어요. 회원번호 재발급을 원하시면 「설문 후 받은 회원번호를 잊어버렸어」라고 물어봐 주세요.");
     return;
   }
   appendMessageText(el, "이 브라우저에서 접수한 내역이에요. 확인되는 대로 상태가 바뀌어요.");
@@ -4143,7 +4178,8 @@ async function submitQuestion(rawText) {
       return;
     }
     if (!data) {
-      addMessage("bot", "서버 응답을 읽지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      const noDataEl = addMessage("bot", "서버 응답을 읽지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      if (noDataEl) { appendAskRetryButton(noDataEl, question); appendAskFailureAlternatives(noDataEl); }
       return;
     }
 
@@ -4166,12 +4202,8 @@ async function submitQuestion(rawText) {
     if (status === 503 && data.status === "provider_unavailable") {
       const lastBot = messagesEl.children[messagesEl.children.length - 1];
       if (lastBot && lastBot.classList.contains("bot")) {
-        const retry = document.createElement("button");
-        retry.type = "button";
-        retry.className = "toss-retry";
-        retry.textContent = "다시 물어보기";
-        retry.addEventListener("click", () => { retry.disabled = true; submitQuestion(question); }, { once: true });
-        lastBot.appendChild(retry);
+        appendAskRetryButton(lastBot, question);
+        appendAskFailureAlternatives(lastBot);
       }
     }
     if (typeof data.remaining === "number" && data.remaining <= 0) {
@@ -4181,7 +4213,8 @@ async function submitQuestion(rawText) {
     if (session !== activeSession || revision !== conversationRevision) return;
     if (stopPendingStages) stopPendingStages();
     if (pendingEl) pendingEl.remove();
-    addMessage("bot", "연결에 실패했습니다. 네트워크를 확인하고 다시 시도해 주세요.");
+    const failEl = addMessage("bot", "연결에 실패했습니다. 네트워크를 확인하고 다시 시도해 주세요.");
+    if (failEl) { appendAskRetryButton(failEl, question); appendAskFailureAlternatives(failEl); }
   } finally {
     if (stopPendingStages) stopPendingStages();
     if (session !== activeSession || revision !== conversationRevision) return;
@@ -4293,8 +4326,8 @@ const HOME_EXAMPLE_PLAN = [["school", 1], ["transfer", 1], ["tip", 2], ["guide",
 const HOME_EXAMPLE_KINDS = Object.keys(CHIP_KIND_LABELS);
 const HOME_EXAMPLE_SOURCES = ["supabase", "json", "fallback"];
 const HOME_EXAMPLE_FALLBACK_ITEMS = [
-  { kind: "member", label: "설문 후 참여코드를 잊어버렸어", question: "설문 후 참여코드를 잊어버렸어", pinned: true },
-  { kind: "member", label: "설문 후 참여코드를 아는데 회원번호를 모르겠어", question: "설문 후 참여코드를 아는데 회원번호를 모르겠어", pinned: true },
+  { kind: "member", label: "설문 후 받은 회원번호를 잊어버렸어", question: "설문 후 받은 회원번호를 잊어버렸어", pinned: true },
+  { kind: "member", label: "예전 참여코드는 아는데 회원번호를 모르겠어", question: "예전 참여코드는 아는데 회원번호를 모르겠어", pinned: true },
   { kind: "school", label: "서울답십리초는 어떤 학교야?", question: "서울답십리초는 어떤 학교야?" },
   { kind: "school", label: "해강초는 어떤 학교야?", question: "해강초는 어떤 학교야?" },
   { kind: "school", label: "한라초는 어떤 학교야?", question: "한라초는 어떤 학교야?" },

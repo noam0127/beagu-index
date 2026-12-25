@@ -119,7 +119,7 @@ check('widget toss engine/css cache v202219', widget.includes('/js/beagu-bolly-t
 check('widget css has issued result + toss host styles', widgetCss.includes('.beagu-bw-issued-head') && widgetCss.includes('.beagu-bw-toss-host{') && widgetCss.includes('.beagu-bw-toss-host .beagu-bw-toss-slot{'));
 {
   let c = 0;
-  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202221')) c += 1;
+  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202222')) c += 1;
   check('41 pages carry v202219 widget key', c === 41);
   let old = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v202215')) old += 1;

@@ -61,7 +61,7 @@ for (const file of pages) {
   check('widget classify order: codeLookup -> member_lost -> 참여코드 school', iCode > 0 && iLost > iCode && iSchool > iLost);
   check('widget memberLostText covers 참여코드 잊', widget.includes('function memberLostText(text)') && widget.includes('if (/적립\\s*코드|공통\\s*참여\\s*코드|응답자|선생님\\s*이름/.test(t)) return false;'));
   check('widget keeps shared device key', widget.includes("const DEVICE_KEY = 'beagu-widget-device-v1';"));
-  for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html']) check('widget cache key v202219 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202221'));
+  for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html']) check('widget cache key v202219 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202222'));
   let old = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v20211')) old += 1;
   check('no page keeps old widget cache key', old === 0);
@@ -211,7 +211,7 @@ check('status: not lost/other', S('설문 후 참여코드를 잊어버렸어') 
   check('lost card appended', !!card);
   check('lost card lead', card.textContent.includes('설문에 참여한 학교와 대략적인 시기를 적어 주시면 확인해서 새 회원번호를 발급해 드려요.'));
   check('lost card privacy note', card.textContent.includes('회원번호와 설문 학교·응답은 서로 연결되지 않아요. 이번에 대조한 내용은 발급 확인 용도로만 쓰이고 따로 기록되지 않아요.'));
-  check('lost card has code-lookup alt button', card.querySelector('.member-lost-code') && card.querySelector('.member-lost-code').textContent === '참여코드를 알고 있어요');
+  check('lost card has code-lookup alt button', card.querySelector('.member-lost-code') && card.querySelector('.member-lost-code').textContent === '예전 참여코드를 알고 있어요');
   context.appendMemberLostCard(bubble);
   check('lost card not duplicated in one bubble', bubble.querySelectorAll('.member-lost-card').length === 1);
   const inputs = card.querySelectorAll('input');

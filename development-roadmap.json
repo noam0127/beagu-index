@@ -8323,6 +8323,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 369,
+      "version": "v2.02.22",
+      "name": "길을 이어 주는 코트",
+      "scope": "길을 이어 주는 코트 · 볼리가 답하지 못했을 때(연결 끊김·응답 없음·AI 서버 장애) 기본대화와 미니볼리 위젯이 「다시 물어보기」와 함께 지역검색·학교 비교·둘러보기로 이어지는 대안 안내를 보여 줍니다. '참여코드' 대신 회원번호·적립코드로 용어를 정리해 회원증 예시 질문·확인 카드·오류 문구를 다듬고, 질문 한도 안내의 링크 이름을 실제 페이지(지역검색·학교 비교)에 맞췄습니다. 자바스크립트 없이 읽어도 첫 화면·둘러보기의 안내와 메뉴 링크가 보이도록 noscript 안내를 넣었습니다. 서버·Edge 정책 변경은 없습니다.",
+      "scope_type": "firstvisit-terms-failure-noscript",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-22-firstvisit-terms-failure-noscript-20261226",
+      "baseline_sha": "e575902356db4af33e84f90627e3222468685527",
+      "dependencies": [
+        "v2.02.21"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
