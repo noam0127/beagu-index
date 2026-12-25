@@ -23,7 +23,7 @@ const pages = ['school-qa.html', 'index.html'];
 for (const file of pages) {
   const html = read(file);
   check(file + ' loads shared toss css', html.includes('styles/beagu-bolly-toss-v1.css?v=20261226-v202219'));
-  check(file + ' loads toss engine before inline app', html.indexOf('js/beagu-bolly-toss-v1.js?v=20261226-v202219') > 0 && html.indexOf('js/beagu-bolly-toss-v1.js?v=20261226-v202219') < html.indexOf('<script>\n"use strict";'));
+  check(file + ' loads toss engine before inline app', html.indexOf('js/beagu-bolly-toss-v1.js?v=20261226-v202221') > 0 && html.indexOf('js/beagu-bolly-toss-v1.js?v=20261226-v202221') < html.indexOf('<script>\n"use strict";'));
   check(file + ' no old fullscreen toss css', !/\.toss-arena\s*\{\s*position:\s*absolute;\s*inset:\s*0/.test(html) && !html.includes('tossHandSvg'));
   check(file + ' wrapper mounts engine into a toss host slot', html.includes('tossCtrl = engine.mount(slot, {'));
   check(file + ' toss host lives outside #messages (stream end)', html.includes('const hostParent = (messagesEl && messagesEl.parentNode) || messagesEl;'));
@@ -41,7 +41,7 @@ check('engine has no hover/mousemove handlers', !/mousemove|mouseover|mouseenter
 // 입력 분리: 데스크탑 click만, 터치 기기 pointerdown(터치)만
 const touchBranch = engine.slice(engine.indexOf('if (touchMode) {'), engine.indexOf('} else {', engine.indexOf('if (touchMode) {'))).replace(/\/\/.*$/gm, '');
 const clickBranch = engine.slice(engine.indexOf('} else {', engine.indexOf('if (touchMode) {')), engine.indexOf('stage.appendChild(el);')).replace(/\/\/.*$/gm, '');
-check('touch mode uses pointerdown only', touchBranch.includes('addEventListener("pointerdown"') && touchBranch.includes('event.pointerType === "mouse"') && !touchBranch.includes('"click"'));
+check('touch mode uses pointerdown and an assistive click fallback', touchBranch.includes('addEventListener("pointerdown"') && touchBranch.includes('event.pointerType === "mouse"') && touchBranch.includes('addEventListener("click"') && touchBranch.includes('event.detail > 0') && touchBranch.includes('TOSS_TOUCH_CLICK_GUARD_MS'));
 check('desktop mode uses click only', clickBranch.includes('addEventListener("click"') && clickBranch.includes('event.pointerType === "touch"') && !clickBranch.includes('pointerdown'));
 // v2.02.19: 한 공(볼리 이미지) — 학생(장갑 양손) 캐릭터 삭제
 check('engine draws one Bolly image svg (not hands)', engine.includes('function bollySvg()') && engine.includes('viewBox: "0 0 120 120"') && engine.includes('toss-bolly-body-'));
@@ -68,12 +68,12 @@ check('shared css has no hand character styles', !css.includes('.toss-hands') &&
 check('shared css keeps retry button style', css.includes('.toss-retry'));
 
 // 위젯: 대화 영역 맨 끝의 compact 게임 호스트 하나
-check('widget loads engine lazily', widget.includes('beagu-bolly-toss-v1.js?v=20261226-v202219') && widget.includes('beagu-bolly-toss-v1.css?v=20261226-v202219'));
+check('widget loads engine lazily', widget.includes('beagu-bolly-toss-v1.js?v=20261226-v202221') && widget.includes('beagu-bolly-toss-v1.css?v=20261226-v202219'));
 check('widget pending ask opens unified toss game', widget.includes("widgetTossOpen({ mode: 'wait', label: '볼리가 답을 찾고 있어요' })") && widget.includes("variant: 'compact'") && widget.includes('widgetTossWaitDone') && !widget.includes('finishWidgetToss'));
 check('widget render re-attaches the single toss host', widget.includes('if (widgetTossHost) body.appendChild(widgetTossHost);') && widget.includes('beagu-bw-toss-host'));
 check('widget stops game on close', widget.includes('widgetTossRemove();'));
 check('widget css makes room for toss host', widgetCss.includes('.beagu-bw-toss-host{') && widgetCss.includes('.beagu-bw-toss-host .beagu-bw-toss-slot{'));
-check('widget script version bumped across pages', read('home.html').includes('beagu-bolly-widget-v1.js?v=20261226-v202220') && read('member-card.html').includes('beagu-bolly-widget-v1.js?v=20261226-v202220'));
+check('widget script version bumped across pages', read('home.html').includes('beagu-bolly-widget-v1.js?v=20261226-v202221') && read('member-card.html').includes('beagu-bolly-widget-v1.js?v=20261226-v202221'));
 
 // school-qa 인라인 스크립트는 innerHTML 금지 계약 유지 (기존 테스트와 같은 기준)
 for (const file of pages) {

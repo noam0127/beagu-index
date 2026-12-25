@@ -29,7 +29,7 @@ const widget = read('js/beagu-bolly-widget-v1.js');
 const widgetCss = read('styles/beagu-bolly-widget-v1.css');
 
 // ── 1. 정적 계약: 한 공 · 볼리 이미지 · 학생 캐릭터 삭제 ─────────────────────────
-check('engine is v2.02.19', engineSrc.includes('BeaguBollyToss = { version: "v2.02.19", mount }'));
+check('engine is v2.02.21', engineSrc.includes('BeaguBollyToss = { version: "v2.02.21", mount }'));
 check('one falling doll only (no extra balls)', !engineSrc.includes('TOSS_MAX_BALLS') && !engineSrc.includes('TOSS_EXTRA_MS') && engineSrc.includes('const doll = { el: null, x: 0, y: 0, vx: 0, vy: 0 };'));
 check('falling object is the Bolly image svg', engineSrc.includes('function bollySvg()') && engineSrc.includes('toss-bolly-body-') && engineSrc.includes('el.append(bollySvg())'));
 check('student hand characters removed (engine + css)', !engineSrc.includes('handsSvg') && !engineSrc.includes('toss-hands') && !tossCss.includes('.toss-hands') && !engineSrc.includes('is-bumping'));
@@ -55,7 +55,7 @@ for (const file of pages) {
   check(file + ' end button closes host (manual adds done line)', js.includes('function tossGameEnded()') && js.includes('if (endedMode === "manual") {\n    addMessage("bot", "토스 게임을 마쳤어요. 또 하고 싶으면 「토스게임」이라고 말해 주세요.");'));
   check(file + ' new conversation closes the game', js.includes('messagesEl.textContent = "";\n  tossGameClose();'));
   check(file + ' host lives outside #messages at stream end', js.includes('const hostParent = (messagesEl && messagesEl.parentNode) || messagesEl;\n  hostParent.appendChild(tossHost);') && html.includes('.toss-host { width: 100%; max-width: 520px; margin: 4px auto 8px; }'));
-  check(file + ' loads v202219 toss assets', html.includes('styles/beagu-bolly-toss-v1.css?v=20261226-v202219') && html.includes('js/beagu-bolly-toss-v1.js?v=20261226-v202219'));
+  check(file + ' loads v202219 toss assets', html.includes('styles/beagu-bolly-toss-v1.css?v=20261226-v202219') && html.includes('js/beagu-bolly-toss-v1.js?v=20261226-v202221'));
   check(file + ' no html sinks', !/innerHTML|outerHTML|insertAdjacentHTML/.test(js));
 }
 {
@@ -66,13 +66,13 @@ for (const file of pages) {
 
 // ── 3. 정적 계약: 상시 위젯 단일 게임 ──────────────────────────────────────────
 check('widget unified toss manager', widget.includes('function widgetTossOpen(opts)') && widget.includes('function widgetTossActive()') && widget.includes('function widgetTossWaitDone()') && widget.includes('function widgetTossEnded()') && widget.includes('function widgetTossRemove()'));
-check('widget reuses active game and never auto-exits on answer', widget.includes('if (widgetTossActive()) {') && !widget.includes('finishWidgetToss') && widget.includes("await askBolly(text, botMsg);\n        // v2.02.19: 답이 도착해도 토스 게임은 끊지 않는다 — 같은 게임을 그대로 이어 간다.\n        widgetTossWaitDone();"));
+check('widget reuses active game and never auto-exits on answer', widget.includes('if (widgetTossActive()) {') && !widget.includes('finishWidgetToss') && widget.includes("if (gen !== chatGen) return;\n        // v2.02.19: 답이 도착해도 토스 게임은 끊지 않는다 — 같은 게임을 그대로 이어 간다.\n        widgetTossWaitDone();"));
 check('widget render re-attaches one toss host at the end', widget.includes("if (widgetTossHost) body.appendChild(widgetTossHost);") && widget.includes("host.className = 'beagu-bw-toss-host'"));
-check('widget v202219 cache keys', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261226-v202219') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261226-v202219') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261226-v202219'));
+check('widget v202219 cache keys', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261226-v202221') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261226-v202219') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261226-v202219'));
 check('widget css styles toss host, old bubble slot css gone', widgetCss.includes('.beagu-bw-toss-host{') && !widgetCss.includes('.beagu-bw-msg.bot.has-toss'));
 {
   let c = 0;
-  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202220')) c += 1;
+  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202221')) c += 1;
   check('41 pages carry v202219 widget key', c === 41);
 }
 
@@ -217,14 +217,21 @@ function runEngine({ touch = false } = {}) {
     check('end button exits, stops and calls onEnd', st4.stopped === true && env.ended === 1 && !env.container.children.includes(env.arena));
   }
 
-  // 4-2) 모바일(터치) — pointerdown만, 마우스/클릭 무시
+  // 4-2) 모바일(터치) — pointerdown(터치)로 토스, 외장 키보드·보조기기 click(detail=0)은 1회, 터치 뒤 호환 click은 무시 (v2.02.21)
   {
     const env = runEngine({ touch: true });
-    check('touch device attaches pointerdown only (no click)', (env.ball.listeners.pointerdown || []).length === 1 && !env.ball.listeners.click);
+    check('touch device attaches pointerdown and an assistive click fallback', (env.ball.listeners.pointerdown || []).length === 1 && (env.ball.listeners.click || []).length === 1);
     (env.ball.listeners.pointerdown || []).forEach((fn) => fn({ pointerType: 'mouse', preventDefault() {} }));
     check('mouse pointerdown ignored on touch device', env.ctrl.getState().state === 'ready' && env.ctrl.getState().hits === 0);
     (env.ball.listeners.pointerdown || []).forEach((fn) => fn({ pointerType: 'touch', preventDefault() {} }));
     check('touch pointerdown bumps the Bolly', env.ctrl.getState().state === 'live' && env.ctrl.getState().hits === 1);
+    // 터치 직후 따라오는 호환 click(포인터 종류 touch·detail 1)은 두 번 세지 않는다
+    (env.ball.listeners.click || []).forEach((fn) => fn({ pointerType: 'touch', detail: 1, preventDefault() {} }));
+    (env.ball.listeners.click || []).forEach((fn) => fn({ pointerType: '', detail: 1, preventDefault() {} }));
+    check('compatibility click after touch does not double count', env.ctrl.getState().hits === 1);
+    env.step(800);
+    (env.ball.listeners.click || []).forEach((fn) => fn({ pointerType: '', detail: 0, preventDefault() {} }));
+    check('assistive click (detail 0) bumps once even on touch device', env.ctrl.getState().hits === 2);
     env.ctrl.stop();
   }
 

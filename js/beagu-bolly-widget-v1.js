@@ -1,4 +1,7 @@
 /* v2.02.15 · 상시 볼리 위젯 — 우측 하단 안경 쓴 연필 볼리(둥둥) + 「어떤 것이든 물어보세요」
+ * v2.02.21: ① 입력칸 Enter는 한글 IME 조합 중(isComposing·keyCode 229)에는 보내지 않는다(조합이 끝난 뒤 Enter만 전송).
+ *   ② 닫기·새 대화마다 대화 세대(chatGen)를 올려, 늦게 도착한 이전 요청 응답은 이전 질문(lastQuestion)·대화·busy를 건드리지 못한다.
+ *   ③ 이전 답변의 👍/👎 투표처럼 기존 내용만 바뀔 때는 읽던 스크롤 위치와 투표 영역 포커스를 지키고, 새 질문·답변이 붙을 때만 맨 아래로 내린다.
  * v2.02.19: 볼리 토스 게임은 위젯 대화창 하나에 게임 하나 — 답 대기(wait) · 직접 요청(manual) · 회원번호 재발급
  *   대기(lost)가 모두 같은 게임 창 하나를 쓴다(이미 열려 있으면 새로 만들지 않고 이어 간다).
  *   답이나 재발급 결과가 도착해도 게임은 끊지 않고, 사용자가 「종료하기」를 누를 때만 닫힌다.
@@ -31,8 +34,8 @@
     : 'styles/beagu-bolly-widget-v1.css?v=20261226-v202219';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261226-v202219')
-    : 'js/beagu-bolly-toss-v1.js?v=20261226-v202219';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261226-v202221')
+    : 'js/beagu-bolly-toss-v1.js?v=20261226-v202221';
   const TOSS_CSS_HREF = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261226-v202219')
     : 'styles/beagu-bolly-toss-v1.css?v=20261226-v202219';
@@ -154,6 +157,8 @@
   const askInput = root.querySelector('#beaguBwAsk');
 
   const state = { open: false, chat: [], busy: false, askText: '', items: null, itemsError: false, statusLoaded: false, seq: 0 };
+  // v2.02.21 대화 세대 — 닫기·새 대화마다 하나씩 올린다. 세대가 다른 늦은 응답은 lastQuestion·대화·busy에 반영하지 않는다.
+  let chatGen = 0;
 
   /* ---------- v2.02.19 볼리 토스 게임 하나로 통일 (위젯) ----------
    * 답 대기(wait) · 직접 요청(manual) · 회원번호 재발급 대기(lost) 모두 이 관리자 하나를 거친다.
@@ -383,9 +388,10 @@
   // v2.02.15: 재발급 대기 중 2.5초 간격으로 상태를 확인한다. issued가 되면 결과를 바로 띄운다(v2.02.19: 게임은 끊지 않는다).
   function pollWidgetLost(m, index, c) {
     const startedAt = Date.now();
+    const gen = chatGen;
     const timer = setInterval(async () => {
       try {
-        if (!state.open || !state.chat.includes(m) || c.done) { clearInterval(timer); return; }
+        if (gen !== chatGen || !state.open || !state.chat.includes(m) || c.done) { clearInterval(timer); return; }
         if (Date.now() - startedAt > LOST_POLL_MAX_MS) {
           clearInterval(timer);
           if (!c.done) {
@@ -395,6 +401,7 @@
           return;
         }
         const res = await api({ action: 'status', device_id: deviceId() });
+        if (gen !== chatGen || !state.open || !state.chat.includes(m)) { clearInterval(timer); return; }
         if (!res.ok || !Array.isArray(res.data.items)) return;
         const it = res.data.items.find((x) => x && x.id === c.pendingId);
         if (it && it.status === 'issued' && it.result_code) {
@@ -528,14 +535,16 @@
     const locked = chosen ? ' disabled' : '';
     const upCls = 'beagu-bw-fb-btn' + (chosen === 'up' ? ' is-chosen' : '');
     const downCls = 'beagu-bw-fb-btn' + (chosen === 'down' ? ' is-chosen' : '');
-    const status = chosen ? '<span class="beagu-bw-fb-status">고마워요!</span>'
-      : (m.fbError ? '<span class="beagu-bw-fb-status is-error">잠시 후 다시 시도해 주세요.</span>' : '');
-    return `<div class="beagu-bw-feedback" data-feedback="${i}"><button type="button" class="${upCls}" data-fb-vote="up" data-fb-index="${i}" aria-pressed="${chosen === 'up'}"${locked}>👍 도움 됐어요</button><button type="button" class="${downCls}" data-fb-vote="down" data-fb-index="${i}" aria-pressed="${chosen === 'down'}"${locked}>👎 아쉬워요</button>${status}</div>`;
+    const status = chosen ? '<span class="beagu-bw-fb-status" role="status" aria-live="polite">고마워요!</span>'
+      : (m.fbError ? '<span class="beagu-bw-fb-status is-error" role="status" aria-live="polite">잠시 후 다시 시도해 주세요.</span>' : '');
+    // v2.02.21: 투표 뒤 다시 그려도 읽던 자리와 키보드 초점을 되찾도록 이 영역을 포커스 대상(tabindex=-1)으로 둔다.
+    return `<div class="beagu-bw-feedback" data-feedback="${i}" tabindex="-1" aria-label="이 답변에 대한 의견"><button type="button" class="${upCls}" data-fb-vote="up" data-fb-index="${i}" aria-pressed="${chosen === 'up'}"${locked}>👍 도움 됐어요</button><button type="button" class="${downCls}" data-fb-vote="down" data-fb-index="${i}" aria-pressed="${chosen === 'down'}"${locked}>👎 아쉬워요</button>${status}</div>`;
   }
   async function voteFeedback(index, vote) {
     const m = state.chat[index];
     if (!m || !m.answerMeta || m.fbVote || m.fbBusy) return;
     if (vote !== 'up' && vote !== 'down') return;
+    const gen = chatGen;
     m.fbBusy = true; m.fbError = false;
     const res = await sendQaFeedback({
       event_type: 'vote', vote,
@@ -546,9 +555,11 @@
       intent: m.answerMeta.intent || null,
     });
     m.fbBusy = false;
+    if (gen !== chatGen) return;
     if (res && res.ok && res.data && res.data.ok !== false) { m.fbVote = vote; m.fbError = false; }
     else m.fbError = true;
-    if (state.open) render();
+    // v2.02.21: 투표는 기존 답변의 상태만 바꾼다 — 맨 아래로 튀지 않고 읽던 스크롤 위치·투표 영역 포커스를 유지한다.
+    if (state.open) render({ keepScroll: true });
   }
   function trackWidgetFollowup(index, followupText) {
     const m = state.chat[index];
@@ -565,12 +576,34 @@
     });
   }
 
-  function render() {
+  function render(opts) {
     if (!state.open) return;
+    const o = opts || {};
+    const keepScroll = o.keepScroll === true;
+    let prevTop = 0, prevLeft = 0, focusFb = null;
+    if (keepScroll) {
+      try {
+        prevTop = body.scrollTop || 0; prevLeft = body.scrollLeft || 0;
+        const ae = document.activeElement;
+        const fb = ae && typeof ae.closest === 'function' ? ae.closest('[data-feedback]') : null;
+        if (fb && body.contains(fb)) focusFb = fb.getAttribute('data-feedback');
+      } catch (_) { prevTop = 0; prevLeft = 0; focusFb = null; }
+    }
     body.innerHTML = state.chat.map((m, i) => messageHtml(m, i)).join('');
     // v2.02.19: 게임 창은 언제나 대화 맨 아래에 하나만 — 다시 그린 뒤에도 같은 게임 창을 맨 끝에 다시 붙인다.
     if (widgetTossHost) body.appendChild(widgetTossHost);
-    body.scrollTop = body.scrollHeight;
+    // v2.02.21: 새 질문·답변이 붙을 때만 맨 아래로. 기존 답변의 투표 결과처럼 상태만 바뀔 때는 읽던 위치와 초점을 지킨다.
+    if (keepScroll) {
+      body.scrollTop = prevTop; body.scrollLeft = prevLeft;
+      if (focusFb !== null) {
+        try {
+          const target = body.querySelector('[data-feedback="' + focusFb + '"]');
+          if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
+        } catch (_) {}
+      }
+    } else {
+      body.scrollTop = body.scrollHeight;
+    }
   }
 
   function pushBot(fields) {
@@ -588,6 +621,8 @@
   ];
 
   function startChat() {
+    chatGen += 1;
+    state.busy = false;
     state.chat = [{ role: 'bot', text: '웹사이트를 이용하다 불편한 점이나 회원증 문제가 있으면 저에게 바로 알려 주세요! (학교·배구지수 질문도 여기서 바로 답해 드려요)', chips: QUICK_CHIPS.slice() }];
   }
 
@@ -614,6 +649,7 @@
   async function sendUserText(raw) {
     const text = String(raw == null ? '' : raw).trim().slice(0, 200);
     if (!text || state.busy) return;
+    const gen = chatGen;
     state.busy = true;
     pushUser(text);
     render();
@@ -635,13 +671,15 @@
         const botMsg = pushBot({ text: '볼리가 생각하는 중이에요…', pending: true });
         render();
         widgetTossOpen({ mode: 'wait', label: '볼리가 답을 찾고 있어요' });
-        await askBolly(text, botMsg);
+        await askBolly(text, botMsg, gen);
+        // v2.02.21: 닫기·새 대화 뒤 늦게 끝난 이전 질문은 새 대화의 게임 표시를 건드리지 않는다.
+        if (gen !== chatGen) return;
         // v2.02.19: 답이 도착해도 토스 게임은 끊지 않는다 — 같은 게임을 그대로 이어 간다.
         widgetTossWaitDone();
       }
     } finally {
-      state.busy = false;
-      render();
+      // v2.02.21: 이전 세대의 늦은 응답이 새 대화의 busy를 풀거나 다시 그리지 않게 세대를 확인한다.
+      if (gen === chatGen) { state.busy = false; render(); }
     }
   }
 
@@ -661,7 +699,7 @@
     } catch (_) {}
     return '';
   }
-  async function askBolly(question, botMsg) {
+  async function askBolly(question, botMsg, gen) {
     try {
       const headers = { 'Content-Type': 'application/json' };
       try { if (window.SUPABASE_PUBLISHABLE_KEY) headers.apikey = window.SUPABASE_PUBLISHABLE_KEY; } catch (_) {}
@@ -673,6 +711,8 @@
       if (lastQuestion) payload.previous_question = lastQuestion;
       const res = await fetch(QA_API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers, body: JSON.stringify(payload) });
       const data = await res.json().catch(() => null);
+      // v2.02.21: 닫기·새 대화(세대 증가) 뒤 도착한 이전 질문의 응답은 버린다 — lastQuestion·대화에 남기지 않는다.
+      if (gen !== chatGen) return;
       lastQuestion = question;
       botMsg.pending = false;
       if (!data) botMsg.text = '답을 받지 못했어요. 잠시 후 다시 물어봐 주세요.';
@@ -695,6 +735,7 @@
         if (needsCodeLookup(question)) { botMsg.codeAsk = true; botMsg.codeStatus = ''; botMsg.codeError = false; botMsg.codeDraft = ''; }
       }
     } catch (_) {
+      if (gen !== chatGen) return;
       botMsg.pending = false;
       botMsg.text = '연결이 잠시 끊겼어요. 잠시 후 다시 물어봐 주세요.';
     }
@@ -704,6 +745,7 @@
     const m = state.chat[index];
     if (!m || !m.card || m.card.busy || m.card.done) return;
     const c = m.card;
+    const gen = chatGen;
     if (c.type === 'lost') {
       const school = String(c.school || '').trim();
       const date = String(c.date || '').trim();
@@ -716,6 +758,7 @@
       widgetTossOpen({ mode: 'lost', label: '설문 참여를 확인하고 있어요 — 끝내려면 「종료하기」' });
       try {
         const res = await api({ action: 'submit', device_id: deviceId(), kind: 'member_lost', page: pageLabel().slice(0, 200), school_text: school, date_text: date });
+        if (gen !== chatGen) return;
         c.busy = false;
         if (res.ok && res.data.ok !== false) {
           const data = res.data;
@@ -752,6 +795,7 @@
           c.error = true; render();
         }
       } catch (_) {
+        if (gen !== chatGen) return;
         c.busy = false;
         widgetTossLabel('연결이 잠시 불안해요 — 계속 토스하거나 「종료하기」로 닫아요', false);
         c.status = '연결을 확인하고 다시 시도해 주세요.'; c.error = true; render();
@@ -764,6 +808,7 @@
       c.busy = true; c.error = false; c.status = '접수하고 있어요…'; render();
       try {
         const res = await api({ action: 'submit', device_id: deviceId(), kind: 'web_issue', page: pageLabel().slice(0, 200), body: text });
+        if (gen !== chatGen) return;
         c.busy = false;
         if (res.ok && res.data.ok !== false) {
           c.done = true;
@@ -777,6 +822,7 @@
           c.error = true; render();
         }
       } catch (_) {
+        if (gen !== chatGen) return;
         c.busy = false; c.status = '연결을 확인하고 다시 시도해 주세요.'; c.error = true; render();
       }
     }
@@ -846,12 +892,14 @@
   async function submitCodeForMessage(index, raw) {
     const msg = state.chat[index];
     if (!msg || msg.codePending) return;
+    const gen = chatGen;
     const code = String(raw == null ? '' : raw).trim();
     msg.codeDraft = code;
     if (!/^[A-Za-z0-9-]{8,120}$/.test(code)) { msg.codeStatus = '참여코드 형식을 확인해 주세요.'; msg.codeError = true; render(); return; }
     msg.codePending = true; msg.codeError = false; msg.codeStatus = '참여코드를 확인하고 있어요…';
     render();
     const result = await lookupMemberByCode(code);
+    if (gen !== chatGen) return;
     msg.codePending = false;
     if (result.ok && result.personalCode) {
       msg.codeAsk = false; msg.codeDone = true; msg.codeResult = result.personalCode;
@@ -877,9 +925,11 @@
     if (act === 'issue') { pushUser('웹 불편 접수'); openIssueFlow(''); render(); return; }
     if (act === 'mine') {
       pushUser('내 접수 상태');
+      const gen = chatGen;
       const m = openMineFlow();
       render();
       await loadStatus();
+      if (gen !== chatGen) return;
       m.pending = false;
       m.text = '내 접수 상태예요.';
       render();
@@ -934,12 +984,21 @@
   });
   body.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter') return;
+    // v2.02.21: 한글 IME 조합 중 Enter(isComposing·keyCode 229)는 입력 확정용이라 보내지 않는다.
+    if (event.isComposing || event.keyCode === 229) return;
     const t = event.target;
     if (!t || !t.dataset) return;
     if (t.dataset.codeInput !== undefined) { event.preventDefault(); void submitCodeForMessage(Number(t.dataset.codeInput), t.value); }
   });
   askInput.addEventListener('input', () => { state.askText = askInput.value; });
-  askInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); askFromComposer(); } });
+  // v2.02.21: 한글 IME 조합 중 Enter는 전송하지 않는다(메인 index.html·school-qa.html과 같은 기준).
+  // 조합이 끝난 뒤의 Enter만 전송한다.
+  askInput.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    if (event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    askFromComposer();
+  });
   root.querySelector('#beaguBwSend').addEventListener('click', askFromComposer);
 
   function open() {
@@ -960,7 +1019,9 @@
     fab.setAttribute('aria-expanded', 'false');
     // 개인 기록을 남기지 않는다: 창을 닫으면 대화를 비운다.
     widgetTossRemove();
+    chatGen += 1; // v2.02.21: 닫기 전에 보낸 요청의 늦은 응답이 새 대화에 섞이지 않게 세대를 올린다.
     state.chat = [];
+    state.busy = false;
     lastQuestion = '';
     state.askText = '';
     askInput.value = '';
