@@ -1127,6 +1127,7 @@ test("71회차: 공유 노트 106 뮤즈 — 학생맞춤통합지원법 선정 
   // 출처 한 줄 고정 공통 규칙 (뮤즈 106 제안)
   assert.match(sys, /\[법·제도 사실 답변 — 출처 한 줄 고정\]/);
   assert.match(sys, /출처 줄이 상담을 끊지 않게 하라/);
+  assert.match(sys, /표·짧은 문장으로 정리해도 다음은 빠뜨리지 마라/);
   const fu = (d.data.follow_ups || []).map((f) => f.question);
   assert.equal(fu.length, 3);
   assert.match(fu[0], /보호자에게 지원 내용·동의 범위·기록 관리/);
@@ -1168,7 +1169,8 @@ test("71회차 추가: 닷 019 보완 4항 — 학부모 대상 메신저 문장
   assert.equal(d.data.support_kind, "career");
   const sys = getAssistantSystems().join("\n");
   assert.match(sys, /\[메신저·문자 초안 — 상대에 맞는 말투\(닷 019\)\]/);
-  assert.match(sys, /학부모에게 보낼 문장이면 기록이 남고 민원 근거가 될 수 있으니 그대로 보내도 된다고 보장하지 말고 공식 창구·관리자 확인을 권하라/);
+  assert.match(sys, /학부모에게 보낼 문장이면 두 줄 초안 뒤에 경계 한 줄만 덧붙여라/);
+  assert.match(sys, /기록이 남고 민원 근거가 될 수 있으니 공식 창구·관리자 확인을 거쳐 보내라고 안내하라/);
   assert.equal(sys.includes("[교원지위법 시행령 — 특별교육·심리치료 불이행 과태료"), false);
   assert.deepEqual((d.data.follow_ups || []).map((f) => f.id), []);
 
