@@ -21,8 +21,25 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261225-v20205')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261225-v20205';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261225-v20207')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261225-v20207';
+  // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
+  const TOSS_JS_SRC = SCRIPT_SRC
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261225-v20207')
+    : 'js/beagu-bolly-toss-v1.js?v=20261225-v20207';
+  const TOSS_CSS_HREF = SCRIPT_SRC
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261225-v20207')
+    : 'styles/beagu-bolly-toss-v1.css?v=20261225-v20207';
+  function ensureTossCss() {
+    try {
+      if (document.querySelector('link[data-beagu-bolly-toss-css]')) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = TOSS_CSS_HREF;
+      link.setAttribute('data-beagu-bolly-toss-css', '1');
+      document.head.appendChild(link);
+    } catch (_) { /* CSS 없이도 게임은 동작 */ }
+  }
 
   function ensureCss() {
     try {
@@ -131,6 +148,60 @@
   const askInput = root.querySelector('#beaguBwAsk');
 
   const state = { open: false, chat: [], busy: false, askText: '', items: null, itemsError: false, statusLoaded: false, seq: 0 };
+
+  /* ---------- 답을 기다리는 동안: 위젯 말풍선(작은 창) 안 볼리 토스 미니게임 (v2.02.07) ---------- */
+  let tossEnginePromise = null;
+  let widgetToss = null;
+  function ensureTossEngine() {
+    if (window.BeaguBollyToss && typeof window.BeaguBollyToss.mount === 'function') return Promise.resolve(window.BeaguBollyToss);
+    if (tossEnginePromise) return tossEnginePromise;
+    ensureTossCss();
+    tossEnginePromise = new Promise((resolve) => {
+      const done = () => resolve(window.BeaguBollyToss && typeof window.BeaguBollyToss.mount === 'function' ? window.BeaguBollyToss : null);
+      try {
+        const s = document.createElement('script');
+        s.src = TOSS_JS_SRC; s.async = true;
+        s.onload = done; s.onerror = done;
+        document.head.appendChild(s);
+      } catch (_) { resolve(null); }
+    });
+    return tossEnginePromise;
+  }
+  function stopWidgetTossRecord(rec) {
+    if (!rec) return;
+    rec.pending = false;
+    if (rec.controller) { try { rec.controller.stop(); } catch (_) {} }
+    rec.controller = null;
+  }
+  function syncWidgetToss() {
+    const idx = state.chat.findIndex((m) => m && m.role === 'bot' && m.pending && m.toss);
+    if (idx < 0) {
+      if (widgetToss) { const rec = widgetToss; widgetToss = null; stopWidgetTossRecord(rec); }
+      return;
+    }
+    const slot = body.querySelector('[data-bw-toss="' + idx + '"]');
+    if (!slot) return;
+    if (widgetToss && widgetToss.slot === slot) return;
+    if (widgetToss) { const old = widgetToss; widgetToss = null; stopWidgetTossRecord(old); }
+    const rec = { slot, controller: null, pending: true, index: idx };
+    widgetToss = rec;
+    ensureTossEngine().then((engine) => {
+      if (!engine || !rec.pending || widgetToss !== rec) return;
+      if (typeof slot.isConnected === 'boolean' && !slot.isConnected) return;
+      try {
+        rec.controller = engine.mount(slot, { variant: 'compact', stageLabel: '볼리가 답을 찾고 있어요' });
+        body.scrollTop = body.scrollHeight;
+      } catch (_) { /* 게임을 못 띄워도 답변 대기는 그대로 이어진다. */ }
+    });
+  }
+  async function finishWidgetToss() {
+    const rec = widgetToss;
+    widgetToss = null;
+    if (!rec) return;
+    rec.pending = false;
+    const c = rec.controller;
+    if (c) { try { await c.exit(); c.stop(); } catch (_) {} }
+  }
 
   const esc = (s) => String(s == null ? '' : s);
   const pageLabel = () => { try { return (location.pathname || '/') + (location.search || ''); } catch (_) { return ''; } };
@@ -266,13 +337,16 @@
       ? `<div class="beagu-bw-code-card"><p>참여코드(적립코드 또는 예전 개인참여코드)를 입력하면 회원번호를 바로 확인해 드려요.</p><div class="beagu-bw-row"><input class="beagu-bw-input" data-code-input="${i}" type="text" maxlength="120" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="참여코드 입력" aria-label="참여코드" value="${esc(m.codeDraft || '')}"><button type="button" class="beagu-bw-btn small primary" data-code-submit="${i}" ${m.codePending ? 'disabled' : ''}>회원번호 확인</button></div><p class="beagu-bw-code-status${m.codeError ? ' is-error' : ''}" role="status" aria-live="polite">${esc(m.codeStatus || '')}</p></div>` : '';
     const codeDone = m.codeResult ? `<div class="beagu-bw-code-result">회원번호 <b>${esc(m.codeResult)}</b> — 꼭 적어 두거나 기억해 주세요.</div>` : '';
     const mineBlock = m.mine ? `<div class="beagu-bw-mine">${mineCardsHtml()}</div>` : '';
-    return `<div class="beagu-bw-row-bot"><span class="beagu-bw-avatar" aria-hidden="true">${MASCOT_MINI}</span><div class="beagu-bw-bubble-col"><div class="beagu-bw-msg bot${m.pending ? ' is-pending' : ''}"><div class="beagu-bw-bot-text">${m.pending ? esc(m.text) : botTextHtml(m.text)}</div>${card}${codeCard}${codeDone}${mineBlock}${links}</div>${chips}</div></div>`;
+    // v2.02.07: 답을 기다리는 볼리 말풍선(작은 창) 안에서 볼리 토스 미니게임을 즐긴다.
+    const tossSlot = (m.pending && m.toss) ? `<div class="beagu-bw-toss-slot" data-bw-toss="${i}"></div>` : '';
+    return `<div class="beagu-bw-row-bot"><span class="beagu-bw-avatar" aria-hidden="true">${MASCOT_MINI}</span><div class="beagu-bw-bubble-col"><div class="beagu-bw-msg bot${m.pending ? ' is-pending' : ''}${tossSlot ? ' has-toss' : ''}"><div class="beagu-bw-bot-text">${m.pending ? esc(m.text) : botTextHtml(m.text)}</div>${card}${codeCard}${codeDone}${mineBlock}${links}${tossSlot}</div>${chips}</div></div>`;
   }
 
   function render() {
     if (!state.open) return;
     body.innerHTML = state.chat.map((m, i) => messageHtml(m, i)).join('');
     body.scrollTop = body.scrollHeight;
+    syncWidgetToss();
   }
 
   function pushBot(fields) {
@@ -328,9 +402,10 @@
         openIssueFlow(text);
         render();
       } else {
-        const botMsg = pushBot({ text: '볼리가 생각하는 중이에요…', pending: true });
+        const botMsg = pushBot({ text: '볼리가 생각하는 중이에요…', pending: true, toss: true });
         render();
         await askBolly(text, botMsg);
+        await finishWidgetToss();
       }
     } finally {
       state.busy = false;
@@ -608,6 +683,7 @@
     panel.hidden = true;
     fab.setAttribute('aria-expanded', 'false');
     // 개인 기록을 남기지 않는다: 창을 닫으면 대화를 비운다.
+    if (widgetToss) { const rec = widgetToss; widgetToss = null; stopWidgetTossRecord(rec); }
     state.chat = [];
     lastQuestion = '';
     state.askText = '';

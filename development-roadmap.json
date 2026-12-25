@@ -7978,6 +7978,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 354,
+      "version": "v2.02.07",
+      "name": "기다리며 토스하는 코트",
+      "scope": "기다리며 토스하는 코트 · 볼리가 답을 찾는 동안 기다리는 말풍선(작은 창) 안에서 바로 즐기는 볼리 토스 미니게임을 새로 만들었습니다. 전체 화면과 좌측 메뉴를 덮지 않아 데스크탑 메뉴는 그대로 보입니다. 배구공은 지름 80~88px(기존 34px의 2.3~2.6배, 면적 약 5.5~6.6배)의 선명한 SVG로 키우고, 손은 얼굴이 있는 귀여운 양손 장갑 캐릭터로 바꿔 토스할 때 살짝 굽혔다 펴집니다. 데스크탑은 클릭(마우스·키보드)으로만, 모바일은 터치로만 토스하고 hover·mousemove로는 공이 튀지 않습니다. 기본대화(school-qa·index)와 상시 볼리 위젯의 답변 대기 창 모두에서 동작하며, 답이 도착하면 진행 중인 적립을 최대 1.4초 기다린 뒤 게임을 접습니다. 하루 5개 적립 한도는 서버 정책 그대로입니다.",
+      "scope_type": "bolly-toss-small-window-game",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-07-bolly-toss-20261225",
+      "baseline_sha": "0c2d489cdcc83eda569b2306f4a711f6a4f67f3d",
+      "dependencies": [
+        "v2.02.06"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
