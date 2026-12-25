@@ -536,6 +536,281 @@ export const KNOWN_REGION_TOKENS = new Set([
   "유성", "대덕", "광산", "울주",
 ]);
 
+
+// ---------------------------------------------------------------------------
+// 다중 지역 비교 (2026-12-25 석담님 지시 · 공유 노트 45·46)
+// 2곳 이상 시·도 / 시군구를 같은 문항으로 나란히 비교하는 표를 첫 답에 바로 보여 준다.
+// - 지역은 입력 순서를 지킨다. 시군구는 운영 초등학교 주소의 두/세 번째 토큰 표로 찾는다.
+// - 공개 범위(레벨)는 Edge가 지킨다. 여기서는 지역·문항·정렬 의도만 해석한다.
+// ---------------------------------------------------------------------------
+const SIGUNGU_TOKENS_BY_SIDO = Object.freeze({
+  서울: "강남구 강동구 강북구 강서구 관악구 광진구 구로구 금천구 노원구 도봉구 동대문구 동작구 마포구 서대문구 서초구 성동구 성북구 송파구 양천구 영등포구 용산구 은평구 종로구 중구 중랑구",
+  부산: "강서구 금정구 기장군 남구 동구 동래구 부산진구 북구 사상구 사하구 서구 수영구 연제구 영도구 중구 해운대구",
+  대구: "군위군 남구 달서구 달성군 동구 북구 서구 수성구 중구",
+  인천: "강화군 검단구 계양구 남동구 미추홀구 부평구 서해구 연수구 영종구 옹진군 제물포구",
+  광주: "광산구 남구 동구 북구 서구",
+  대전: "대덕구 동구 서구 유성구 중구",
+  울산: "남구 동구 북구 울주군 중구",
+  경기: "가평군 고양시 과천시 광명시 광주시 구리시 군포시 권선구 기흥구 김포시 남양주시 단원구 덕양구 동두천시 동안구 동탄구 만세구 만안구 병점구 부천시 분당구 상록구 성남시 소사구 수원시 수정구 수지구 시흥시 안산시 안성시 안양시 양주시 양평군 여주시 연천군 영통구 오산시 용인시 원미구 의왕시 의정부시 이천시 일산동구 일산서구 장안구 중원구 처인구 파주시 팔달구 평택시 포천시 하남시 화성시 효행구",
+  강원: "강릉시 고성군 동해시 삼척시 속초시 양구군 양양군 영월군 원주시 인제군 정선군 철원군 춘천시 태백시 평창군 홍천군 화천군 횡성군",
+  충북: "괴산군 단양군 보은군 상당구 서원구 영동군 옥천군 음성군 제천시 증평군 진천군 청원구 청주시 충주시 흥덕구",
+  충남: "계룡시 공주시 금산군 논산시 당진시 동남구 보령시 부여군 서북구 서산시 서천군 아산시 예산군 천안시 청양군 태안군 홍성군",
+  전북: "고창군 군산시 김제시 남원시 덕진구 무주군 부안군 순창군 완산구 완주군 익산시 임실군 장수군 전주시 정읍시 진안군",
+  전남: "강진군 고흥군 곡성군 광양시 구례군 나주시 담양군 목포시 무안군 보성군 순천시 신안군 여수시 영광군 영암군 완도군 장성군 장흥군 진도군 함평군 해남군 화순군",
+  경북: "경산시 경주시 고령군 구미시 김천시 남구 문경시 봉화군 북구 상주시 성주군 안동시 영덕군 영양군 영주시 영천시 예천군 울릉군 울진군 의성군 청도군 청송군 칠곡군 포항시",
+  경남: "거제시 거창군 고성군 김해시 남해군 마산합포구 마산회원구 밀양시 사천시 산청군 성산구 양산시 의령군 의창구 진주시 진해구 창녕군 창원시 통영시 하동군 함안군 함양군 합천군",
+  제주: "서귀포시 제주시",
+});
+
+const SIGUNGU_TOKEN_INDEX = (() => {
+  const index = new Map();
+  const push = (key, entry) => {
+    if (!key) return;
+    // 한 글자 줄기(중·동·서 등)는 일반 낱말과 겹치므로 쓰지 않는다. '중구' 같은 전체 토큰만 쓴다.
+    if (key.length < 2 && !/(?:시|군|구)$/u.test(key)) return;
+    const arr = index.get(key) ?? [];
+    if (!arr.some((e) => e.sidoStandard === entry.sidoStandard && e.sigungu === entry.sigungu)) arr.push(entry);
+    index.set(key, arr);
+  };
+  for (const [sidoStandard, list] of Object.entries(SIGUNGU_TOKENS_BY_SIDO)) {
+    for (const sg of list.split(" ")) {
+      if (!/^[가-힣]{1,6}(?:시|군|구)$/u.test(sg)) continue;
+      const stem = sg.replace(/(?:시|군|구)$/u, "");
+      push(stem, { sidoStandard, sigungu: sg });
+      push(sg, { sidoStandard, sigungu: sg });
+    }
+  }
+  return index;
+})();
+
+const SIDO_INFO_BY_STANDARD = (() => {
+  const map = new Map();
+  for (const r of DEFAULT_SIDO) {
+    const std = sidoStandardFromName(r.name);
+    if (std) map.set(std, { name: r.name, aliases: r.aliases ?? [] });
+  }
+  return map;
+})();
+
+const REGION_MENTION_PARTICLES = Object.freeze([
+  "에서는", "에서", "에는", "에도", "으로", "부터", "까지", "은", "는", "이", "가",
+  "을", "를", "의", "에", "와", "과", "랑", "하고", "이랑", "도", "만", "로", "쪽",
+]);
+
+function regionBoundaryAfterOk(after) {
+  if (after === "") return true;
+  if (/^[\s,.?!·/()[\]{}~'"-]/u.test(after)) return true;
+  for (const p of REGION_MENTION_PARTICLES) {
+    if (!after.startsWith(p)) continue;
+    const rest = after.slice(p.length);
+    if (rest === "" || !/[가-힣a-z0-9]/u.test(rest[0])) return true;
+  }
+  return false;
+}
+
+function findRegionMentions(raw) {
+  const text = normalizeText(raw);
+  const mentions = [];
+  const upsert = (start, len, base) => {
+    const found = mentions.find((m) => m.index === start);
+    if (found) {
+      if (len > found.text.length) Object.assign(found, base, { text: text.slice(start, start + len) });
+      else if (base.candidates) {
+        found.candidates = found.candidates ?? [];
+        found.candidates.push(...base.candidates);
+      }
+      return;
+    }
+    mentions.push(Object.assign({ index: start, text: text.slice(start, start + len) }, base));
+  };
+  for (const r of DEFAULT_SIDO) {
+    for (const name of [r.name, ...(r.aliases ?? [])]) {
+      const needle = normalizeText(name);
+      let from = 0;
+      for (;;) {
+        const idx = text.indexOf(needle, from);
+        if (idx < 0) break;
+        from = idx + 1;
+        const before = idx === 0 ? "" : text[idx - 1];
+        if (before && /[가-힣a-z0-9]/u.test(before)) continue;
+        if (!regionBoundaryAfterOk(text.slice(idx + needle.length))) continue;
+        upsert(idx, needle.length, { type: "sido", sidoStandard: sidoStandardFromName(r.name), sidoName: r.name });
+      }
+    }
+  }
+  for (const [key, entries] of SIGUNGU_TOKEN_INDEX) {
+    let from = 0;
+    for (;;) {
+      const idx = text.indexOf(key, from);
+      if (idx < 0) break;
+      from = idx + 1;
+      const before = idx === 0 ? "" : text[idx - 1];
+      if (before && /[가-힣a-z0-9]/u.test(before)) continue;
+      if (!regionBoundaryAfterOk(text.slice(idx + key.length))) continue;
+      upsert(idx, key.length, { type: "sigungu", candidates: [...entries] });
+    }
+  }
+  return mentions.sort((a, b) => a.index - b.index);
+}
+
+// 문장에서 지역(시도·시군구)을 입력 순서대로 읽는다.
+// '전북 완주·진안·전주, 충남 서천, 세종과 대전' → [전북 완주군, 전북 진안군, 전북 전주시, 충남 서천군, 세종특별자치시, 대전광역시]
+export function parseRegionMentions(raw) {
+  const text = normalizeText(raw);
+  const mentions = findRegionMentions(raw);
+  const regions = [];
+  let currentSido = null;
+  for (let i = 0; i < mentions.length; i += 1) {
+    const m = mentions[i];
+    if (m.type === "sido") {
+      const next = mentions[i + 1];
+      const between = next ? text.slice(m.index + m.text.length, next.index) : "";
+      // 「전북 완주」「강원도 두 곳(강릉시, 속초시)」처럼 뒤에 시군구가 이어지면 시도는 관할 표시일 뿐
+      // 별도 행이 아니다. 괄호 안 주석 「완주군(전북)」도 관할 문맥으로만 읽는다.
+      if (next && next.type === "sigungu" && between.length <= 8 && !/[,，·/]/u.test(between)) {
+        const hit = (next.candidates ?? []).find((c) => c.sidoStandard === m.sidoStandard);
+        if (hit) {
+          regions.push({ sidoStandard: m.sidoStandard, sidoName: m.sidoName, sigungu: hit.sigungu });
+          currentSido = m.sidoStandard;
+          i += 1;
+          continue;
+        }
+      }
+      const wrapped = text[m.index - 1] === "(" && text[m.index + m.text.length] === ")";
+      if (wrapped) {
+        currentSido = m.sidoStandard;
+        continue;
+      }
+      regions.push({ sidoStandard: m.sidoStandard, sidoName: m.sidoName, sigungu: null });
+      currentSido = m.sidoStandard;
+      continue;
+    }
+    const cands = m.candidates ?? [];
+    let hit = currentSido ? cands.find((c) => c.sidoStandard === currentSido) : null;
+    if (!hit && cands.length === 1) hit = cands[0];
+    // 후보가 여럿이고 시도 문맥이 없으면 지어내지 않고 건너뛴다.
+    if (hit) {
+      regions.push({
+        sidoStandard: hit.sidoStandard,
+        sidoName: SIDO_INFO_BY_STANDARD.get(hit.sidoStandard)?.name ?? hit.sidoStandard,
+        sigungu: hit.sigungu,
+      });
+    }
+  }
+  const seen = new Set();
+  return regions.filter((r) => {
+    const key = `${r.sidoStandard}|${r.sigungu ?? ""}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+// 다중 지역 비교에서 문항을 따로 말하지 않았을 때 보여 주는 핵심 지표.
+export const REGION_MULTI_COMPARE_DEFAULT_ITEM_KEYS = Object.freeze([
+  "leave_verbal_report", "social_club_coercion", "vacation_work", "complaint_response_team",
+]);
+
+function regionMultiItemHits(hay, catalog) {
+  const hits = [];
+  for (const q of catalog ?? []) {
+    if (!isApprovedCatalogItem(q)) continue;
+    let best = 0;
+    let at = -1;
+    for (const k of [...(q.keywords ?? []), ...(COLLOQUIAL_CATALOG_ALIASES[q.key] ?? [])]) {
+      const nk = normalizeText(k);
+      if (!nk || nk.length < 2) continue;
+      const idx = hay.indexOf(nk);
+      if (idx < 0) continue;
+      if (nk.length > best) { best = nk.length; at = idx; }
+      else if (nk.length === best && (at < 0 || idx < at)) at = idx;
+    }
+    if (best > 0) hits.push({ key: q.key, score: best, at });
+  }
+  hits.sort((a, b) => a.at - b.at || b.score - a.score);
+  return hits;
+}
+
+function regionMultiItemKeys(hay, catalog) {
+  const hits = regionMultiItemHits(hay, catalog);
+  const keys = [];
+  for (const h of hits) {
+    if (!keys.includes(h.key)) keys.push(h.key);
+  }
+  // 「친목회」만 말했으면 있다/없다/모름(Q44)보다 선택지가 넓은 「친목회 강제 여부」(Q13)를 보여 준다.
+  const idx = keys.indexOf("social_club");
+  if (idx >= 0 && !keys.includes("social_club_coercion")) keys[idx] = "social_club_coercion";
+  return keys.slice(0, 4);
+}
+
+// 2곳 이상 시·도/시군구 비교 질문, 또는 직전 다지역 비교의 정렬·연도 변경 후속을 읽는다.
+// 반환: { ok:true, regions, itemKeys, year, sort:{key,dir}|null } | { ok:false }
+export function matchRegionMultiCompareQuery(text, options = {}) {
+  const raw = String(text ?? "");
+  if (!raw.trim()) return { ok: false };
+  const catalog = options.catalog ?? FULL_QUESTION_CATALOG;
+  const context = options.context ?? null;
+  const hay = normalizeKoreanQuery(raw);
+  if (!hay) return { ok: false };
+  const { year: explicitYear } = detectQueryYear(raw, options);
+
+  // (A) 직전 다지역 비교 문맥을 잇는 후속 질문 — 정렬 요청 / 연도만 바꾼 질문
+  if (context && context.intent === "region_multi_compare" &&
+      Array.isArray(context.regions) && context.regions.length >= 2) {
+    const ctxRegions = context.regions.filter((r) => r && (r.sidoName || r.sidoStandard));
+    const ctxItems = Array.isArray(context.questionKeys)
+      ? context.questionKeys.filter((k) => (catalog ?? []).some((q) => q.key === k))
+      : [];
+    if (ctxRegions.length >= 2) {
+      const asked = parseRegionMentions(raw);
+      if (asked.length < 2) {
+        const hits = regionMultiItemKeys(hay, catalog);
+        const sortWanted = /정렬|순위|순으로|낮은\s*순|높은\s*순|적은\s*순|많은\s*순|1위|가장\s*(?:적|많|낮|높)/.test(hay);
+        if (sortWanted) {
+          const key = hits.find((k) => ctxItems.includes(k)) ?? hits[0] ?? ctxItems[0] ?? null;
+          if (key) {
+            const asc = /(?:낮은|적은|최소)|(?:낮게|적게)/.test(hay);
+            return {
+              ok: true, source: "context",
+              regions: ctxRegions, itemKeys: ctxItems.length ? ctxItems : [key],
+              year: explicitYear ?? context.year ?? null,
+              sort: { key, dir: asc ? "asc" : "desc" },
+            };
+          }
+        }
+        if (explicitYear && raw.trim().length <= 30) {
+          return {
+            ok: true, source: "context",
+            regions: ctxRegions, itemKeys: ctxItems,
+            year: explicitYear, sort: null,
+          };
+        }
+      }
+    }
+  }
+
+  // (B) 새 질문 — 지역 2곳 이상
+  const regions = parseRegionMentions(raw);
+  if (regions.length < 2) return { ok: false };
+  // 학교 목록·명부 요청(비교 아님)은 기존 지역 명부 경로에 맡긴다.
+  if (/(?:초등학교|학교)\s*(?:목록|명부|어디|뭐가|뭐\s*있|알려|찾아\s*줘)/.test(hay) &&
+      !/비교|비율|지표|문항|통계/.test(hay)) {
+    return { ok: false };
+  }
+  const itemKeys = regionMultiItemKeys(hay, catalog);
+  // 시도 두 곳 + 문항 하나만 말한 전통적 비교 질문은 기존 region_compare 계획(AI 해석)에 맡긴다.
+  if (regions.length === 2 && regions.every((r) => !r.sigungu) && itemKeys.length === 1) {
+    return { ok: false };
+  }
+  return {
+    ok: true, source: "rule",
+    regions,
+    itemKeys: itemKeys.length > 0 ? itemKeys : [...REGION_MULTI_COMPARE_DEFAULT_ITEM_KEYS],
+    year: explicitYear,
+    sort: null,
+  };
+}
+
 export function extractSchoolQuery(text) {
   const raw = String(text ?? "");
   const found = new Map(); // 줄기(초/초등학교 제거) -> 표기가 더 긴 이름
@@ -4029,12 +4304,12 @@ export function planSchoolQaQuestion(text, options = {}) {
 
   // (3) 비교: 두 학교(문장 또는 문맥) + 비교 표현
   const compareWanted = /비교|어느\s*쪽|어디가|더\s*좋|더\s*편|편한\s*곳|적은\s*곳|중\s*어디/.test(hay);
-  let compareSchools = schoolNames.length >= 2 ? schoolNames.slice(0, 2) : [];
+  let compareSchools = schoolNames.length >= 2 ? schoolNames.slice(0, 5) : [];
   if (compareSchools.length < 2 && context && /두\s*학교|그\s*학교|그중|중\s*어디|어느\s*쪽|어디가/.test(hay)) {
-    if (Array.isArray(context.schoolQueries) && context.schoolQueries.length >= 2) compareSchools = context.schoolQueries.slice(0, 2);
+    if (Array.isArray(context.schoolQueries) && context.schoolQueries.length >= 2) compareSchools = context.schoolQueries.slice(0, 5);
     else if (schoolNames.length === 1 && context.schoolQuery) compareSchools = [context.schoolQuery, schoolNames[0]];
   }
-  if (compareWanted && compareSchools.length === 2) {
+  if (compareWanted && compareSchools.length >= 2) {
     const metricWanted = /배구지수|백분위|지수/.test(hay);
     let questionKey = null;
     if (!metricWanted) {
@@ -4437,13 +4712,13 @@ export function validateAiPlan(input, options = {}) {
 
   if (intent === "compare") {
     const rawQueries = parsed.schoolQueries;
-    if (!Array.isArray(rawQueries) || rawQueries.length !== 2) return planClarify("school_queries_invalid");
+    if (!Array.isArray(rawQueries) || rawQueries.length < 2 || rawQueries.length > 5) return planClarify("school_queries_invalid");
     const names = [];
     for (const q of rawQueries) {
       if (!isValidSchoolQuery(q)) return planClarify("school_query_invalid");
       names.push(q.trim().replace(/\s+/g, " "));
     }
-    if (normalizeText(names[0]) === normalizeText(names[1])) return planClarify("school_queries_invalid");
+    if (new Set(names.map(normalizeText)).size !== names.length) return planClarify("school_queries_invalid");
     const metric = parsed.metric ?? "question";
     if (!["question", "percentile"].includes(metric)) return planClarify("metric_not_allowed");
     const year = parsed.year ?? null;
@@ -4656,7 +4931,7 @@ export function sanitizePlanContext(input, options = {}) {
   if (INJECTION_PATTERNS.some((p) => p.test(serialized))) return null;
   const out = {};
   const knownIntents = [...LEGACY_AI_INTENTS, ...AI_PLAN_INTENTS];
-  if (typeof input.intent === "string" && knownIntents.includes(input.intent)) out.intent = input.intent;
+  if (typeof input.intent === "string" && (knownIntents.includes(input.intent) || input.intent === "region_multi_compare")) out.intent = input.intent;
   if (typeof input.questionKey === "string" && catalog.some((q) => q.key === input.questionKey)) out.questionKey = input.questionKey;
   if (Number.isInteger(input.year) && input.year >= 2000 && input.year <= 2100) out.year = input.year;
   if (typeof input.value === "string" && input.value.trim() !== "" && input.value.length <= 80) out.value = input.value.trim();
@@ -4675,6 +4950,21 @@ export function sanitizePlanContext(input, options = {}) {
   if (typeof input.topic === "string" && INTERPRETATION_TOPICS.includes(input.topic)) out.topic = input.topic;
   if (typeof input.fact === "string" && OFFICIAL_FACT_KEYS.includes(input.fact)) out.fact = input.fact;
   if (typeof input.domainKey === "string" && domainIndex2026ByKey(input.domainKey)) out.domainKey = input.domainKey;
+  if (Array.isArray(input.questionKeys)) {
+    const ks = input.questionKeys.filter((k) => typeof k === "string" && catalog.some((q) => q.key === k)).slice(0, 6);
+    if (ks.length > 0) out.questionKeys = ks;
+  }
+  if (Array.isArray(input.regions)) {
+    const rs = [];
+    for (const r of input.regions.slice(0, 8)) {
+      if (!r || typeof r !== "object") continue;
+      const sr = regions.find((x) => x.name === r.sidoName);
+      if (!sr) continue;
+      const sg = typeof r.sigungu === "string" && /^[가-힣]{1,10}(시|군|구)$/u.test(r.sigungu) ? r.sigungu : null;
+      rs.push({ sidoName: sr.name, sidoStandard: sidoStandardFromName(sr.name), sigungu: sg });
+    }
+    if (rs.length > 0) out.regions = rs;
+  }
   return Object.keys(out).length > 0 ? out : null;
 }
 
@@ -4682,7 +4972,7 @@ export function sanitizePlanContext(input, options = {}) {
 export function planContextFromQuery(query) {
   if (!query || typeof query !== "object") return null;
   const out = {};
-  for (const k of ["intent", "questionKey", "year", "value", "sido", "sigungu", "schoolQuery", "schoolQueries", "sidos", "metric", "topic", "fact", "domainKey"]) {
+  for (const k of ["intent", "questionKey", "year", "value", "sido", "sigungu", "schoolQuery", "schoolQueries", "sidos", "metric", "topic", "fact", "domainKey", "questionKeys", "regions"]) {
     const v = query[k];
     if (v === undefined || v === null) continue;
     if (Array.isArray(v) && v.length === 0) continue;

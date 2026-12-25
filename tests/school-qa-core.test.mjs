@@ -31,6 +31,10 @@ import {
   projectAggregateForLevel,
   resolveAiLevel,
   sidoStandardFromName,
+  matchRegionMultiCompareQuery,
+  parseRegionMentions,
+  validateAiPlan,
+  FULL_QUESTION_CATALOG,
 } from "../js/school-qa-core.mjs";
 
 // 테스트용 카탈로그: 허용 선택지까지 주입한 형태
@@ -1253,4 +1257,61 @@ test("64회차: 🧠 배치 59 현장 통찰과 고충 절 다이어트가 반�
   assert.match(src, /\[휴직·육아휴직 제도 — 2026-12-25 확인 기준\]/);
   assert.match(src, /제18조제3항 신설/);
   assert.match(src, /의안 2223748/);
+});
+
+test("65회차: 다중 지역 비교 파서 — 입력 순서·시군구 정식명·문항·연도·후속 정렬", () => {
+  const dot = "전북 완주·진안·전주, 충남 서천, 세종과 대전을 2025년 기준으로 한눈에 비교해 줘. 조퇴 구두보고, 친목회, 방학 근무가 궁금해.";
+  const m = matchRegionMultiCompareQuery(dot, { catalog: FULL_QUESTION_CATALOG });
+  assert.equal(m.ok, true);
+  assert.deepEqual(m.regions.map((r) => `${r.sidoStandard}|${r.sigungu ?? ""}`), [
+    "전북|완주군", "전북|진안군", "전북|전주시", "충남|서천군", "세종|", "대전|",
+  ]);
+  assert.deepEqual(m.itemKeys, ["leave_verbal_report", "social_club_coercion", "vacation_work"]);
+  assert.equal(m.year, 2025);
+  assert.equal(m.sort, null);
+  // 시도 없이 시군구만 나열해도 유일한 토큰이면 찾는다(입력 순서 유지)
+  const bare = parseRegionMentions("완주, 진안, 세종, 전주, 대전, 서천 비교해줘");
+  assert.deepEqual(bare.map((r) => r.sigungu ?? r.sidoName), ["완주군", "진안군", "세종특별자치시", "전주시", "대전광역시", "서천군"]);
+  // 문항을 말하지 않으면 핵심 4지표
+  const dflt = matchRegionMultiCompareQuery("강원도랑 부산 비교해줘", { catalog: FULL_QUESTION_CATALOG });
+  assert.equal(dflt.ok, true);
+  assert.deepEqual(dflt.itemKeys, ["leave_verbal_report", "social_club_coercion", "vacation_work", "complaint_response_team"]);
+  // 전통적 2시도+1문항은 기존 region_compare 경로에 맡긴다 / 지역 명부·단일 지역 질문은 잡지 않는다
+  assert.equal(matchRegionMultiCompareQuery("강원도랑 부산 조퇴 구두보고 비율 비교해줘", { catalog: FULL_QUESTION_CATALOG }).ok, false);
+  assert.equal(matchRegionMultiCompareQuery("부산 연제구 초등학교 알려줘", { catalog: FULL_QUESTION_CATALOG }).ok, false);
+  assert.equal(matchRegionMultiCompareQuery("2025년 서울 조퇴 구두보고 비율 알려줘", { catalog: FULL_QUESTION_CATALOG }).ok, false);
+  // 직전 비교 문맥의 정렬·연도 후속
+  const ctx = { intent: "region_multi_compare", regions: m.regions, questionKeys: m.itemKeys, year: 2025 };
+  const sort = matchRegionMultiCompareQuery("조퇴 구두보고가 적은 순으로 정렬해줘", { catalog: FULL_QUESTION_CATALOG, context: ctx });
+  assert.equal(sort.ok, true);
+  assert.deepEqual(sort.sort, { key: "leave_verbal_report", dir: "asc" });
+  assert.equal(sort.regions.length, 6);
+  const yr = matchRegionMultiCompareQuery("2026년도 보여줘", { catalog: FULL_QUESTION_CATALOG, context: ctx });
+  assert.equal(yr.ok, true);
+  assert.equal(yr.year, 2026);
+  assert.equal(yr.regions.length, 6);
+});
+
+test("65회차: compare 계획은 2~5개 학교를 받고 6개·중복은 거절한다", () => {
+  const base = { intent: "compare", metric: "question", questionKey: "leave_verbal_report", year: null, value: null };
+  assert.equal(validateAiPlan({ ...base, schoolQueries: ["해강초", "한라초", "설악초"] }, { catalog: FULL_QUESTION_CATALOG }).ok, true);
+  assert.equal(validateAiPlan({ ...base, schoolQueries: ["해강초", "한라초", "설악초", "한빛초", "새솔초"] }, { catalog: FULL_QUESTION_CATALOG }).ok, true);
+  assert.equal(validateAiPlan({ ...base, schoolQueries: ["해강초", "한라초", "설악초", "한빛초", "새솔초", "미리초"] }, { catalog: FULL_QUESTION_CATALOG }).reason, "school_queries_invalid");
+  assert.equal(validateAiPlan({ ...base, schoolQueries: ["해강초", "한라초", "해강초"] }, { catalog: FULL_QUESTION_CATALOG }).reason, "school_queries_invalid");
+});
+
+test("65회차: 🧠 배치 60 현장 통찰과 법·제도(법률지원단·전보 평정·학교 선택) 지침이 들어 있다", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /또한 배치 60에서 확인된/);
+  assert.match(src, /'갈아 넣어지는 중'이라는 자조/);
+  assert.match(src, /신규 교사 공개수업 3회·남교사 배구와 남교사 친목회 사실상 강제/);
+  assert.match(src, /'교장만 아니면 괜찮은 학교'/);
+  assert.match(src, /\[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준\]/);
+  assert.match(src, /법제사법위원회·본회의 의결과 공포·시행일이 남아 있어/);
+  assert.match(src, /법률 제21579호/);
+  assert.match(src, /\[전보 평정·점수 — 시도별 인사관리기준\]/);
+  assert.match(src, /과밀학급 담임 경력 월 0\.1점\(상한 3점\)/);
+  assert.match(src, /15학급 이하 적용 예고/);
+  assert.match(src, /\[학교 선택 의사결정 — 조건이 바뀌면 판단도 갱신\]/);
+  assert.match(src, /이전 필터를 고집하지 말고 두 후보를 모두 다시 검토하라/);
 });

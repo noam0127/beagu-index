@@ -24,6 +24,7 @@ import {
   initEdgeHarness,
   resetEdgeHarness,
   setAnswerText,
+  setAiOutput,
 } from "./helpers/school-qa-edge-harness.mjs";
 
 before(initEdgeHarness);
@@ -360,4 +361,138 @@ test("64회차 추가: 민원·교권 질문의 후속 추천은 상담 흐름(�
     assert.equal(r2.data.status, "service_answer", q2);
     assert.equal(r2.data.support_kind, "career", q2);
   }
+});
+
+test("65회차: 다중 지역 비교는 되묻지 않고 첫 답에 마크다운 표·n·소표본 주의·지역 링크·후속 질문으로 답한다(Lv.1)", async () => {
+  const q = "강원 강릉시·태백시·속초시, 부산 연제구·해운대구, 서울 강남구, 제주 서귀포시를 2025년 기준으로 비교해줘. 조퇴 구두보고, 친목회, 방학 근무가 궁금해.";
+  const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+  assert.equal(r.http, 200);
+  assert.equal(r.data.status, "answered");
+  assert.equal(r.data.intent, "region_multi_compare");
+  assert.equal(r.data.year, 2025);
+  const msg = String(r.data.message || "");
+  assert.match(msg, /\| 지역 \| 조퇴 구두보고 \(Q01\) \| 친목회 강제 여부 \(Q13\) \| 방학 중 근무 \(Q05\) \|/);
+  // 입력 순서 유지(강원 강릉시 → … → 제주 서귀포시)
+  const order = ["강원 강릉시", "강원 태백시", "강원 속초시", "부산 연제구", "부산 해운대구", "서울 강남구", "제주 서귀포시"];
+  const idx = order.map((name) => msg.indexOf(`| ${name} |`));
+  assert.ok(idx.every((v) => v >= 0), idx.join(","));
+  assert.deepEqual([...idx].sort((a, b) => a - b), idx);
+  assert.match(msg, /\(n=\d+개교\)/);
+  assert.match(msg, /소표본 비공개\(3개교 미만\)|⚠/);
+  assert.match(msg, /⚠는 유효 응답이 5개교 이하인 칸/);
+  assert.match(msg, /전체 학교가 아니라 응답한 학교 기준이며, 같은 해 같은 문항끼리만 비교할 수 있어요/);
+  // 지역별 search.html 바로가기만 보조로 두고, 통계·비교(학교 비교) 페이지로 잘못 보내지 않는다
+  const links = r.data.answer_links || [];
+  assert.ok(links.some((l) => String(l.href).startsWith("search.html#region-detail=")));
+  assert.equal(links.some((l) => String(l.href).includes("statistics.html")), false);
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /정렬/);
+  assert.equal(fu[1], "2026년도 보여줘");
+  assert.match(fu[2], /초등학교 알려줘/);
+  assert.deepEqual(r.data.plan_context.questionKeys, ["leave_verbal_report", "social_club_coercion", "vacation_work"]);
+  assert.equal(r.data.plan_context.regions.length, 7);
+
+  // 직전 비교 문맥의 정렬 후속 — 정렬 지표·연도·n을 제목에 남기고 소표본 1위는 따로 주의한다
+  const sorted = await askEdge("조퇴 구두보고가 적은 순으로 정렬해줘", { level: 1, aiLevel: "basic", context: r.data.plan_context });
+  assert.equal(sorted.data.status, "answered");
+  assert.equal(sorted.data.intent, "region_multi_compare");
+  assert.match(String(sorted.data.message), /정렬: 「조퇴 구두보고」 강요·부담 신호 비율이 낮은 순 \(2025년 기준, n=유효 응답 학교 수\)/);
+  assert.match(String(sorted.data.message), /정렬 1위인 .+ n=\d+개교로 응답이 적어요/);
+
+  // 연도만 바꾼 후속 — 2026 문항은 공개 승인 전임을 밝히고 2025년 표로 안내한다
+  const y26 = await askEdge("2026년도 보여줘", { level: 1, aiLevel: "basic", context: r.data.plan_context });
+  assert.equal(y26.data.status, "answered");
+  assert.match(String(y26.data.message), /2026년 문항별 결과는 아직 공개 승인 전이에요/);
+  assert.equal(y26.data.year, 2025);
+});
+
+test("65회차: 다중 지역 비교의 공개 범위 — Lv.0은 시도 단위만(시군구는 시도로 강등 안내), Lv.1은 시군구 단위", async () => {
+  const q = "강원 강릉시·태백시, 부산 연제구·해운대구, 서울 강남구, 제주 서귀포시를 2025년 기준으로 비교해줘";
+  const r0 = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r0.data.status, "answered");
+  assert.equal(r0.data.intent, "region_multi_compare");
+  const msg0 = String(r0.data.message || "");
+  assert.match(msg0, /\| 강원특별자치도 \|/);
+  assert.match(msg0, /\| 부산광역시 \|/);
+  assert.match(msg0, /시군구 단위 결과는 Lv\.1\(개인참여코드 인증\)부터 볼 수 있어서 지금은 시도 전체 기준으로 안내했어요/);
+  assert.equal(msg0.includes("| 강원 강릉시 |"), false);
+  assert.equal(msg0.includes("| 부산 연제구 |"), false);
+
+  // Lv.1은 시군구 단위 행으로 같은 질문에 답한다
+  const r1 = await askEdge(q, { level: 1, aiLevel: "basic" });
+  assert.equal(r1.data.status, "answered");
+  assert.match(String(r1.data.message), /\| 부산 연제구 \|/);
+});
+
+test("65회차: 다중 학교 비교(3개교)는 표로, Lv.0은 공시 3종 표로 답한다", async () => {
+  const q3 = "해강초랑 한라초랑 설악초 조퇴 구두보고 비교해줘";
+  setAiOutput(q3, { intent: "compare", schoolQueries: ["해강초", "한라초", "설악초"], metric: "question", questionKey: "leave_verbal_report", year: null, value: null });
+  const r3 = await askEdge(q3, { level: 1, aiLevel: "basic" });
+  assert.equal(r3.data.status, "answered");
+  assert.equal(r3.data.intent, "compare");
+  const msg3 = String(r3.data.message || "");
+  assert.match(msg3, /\| 학교 \| 조퇴 구두보고 \(Q01\) \|/);
+  assert.match(msg3, /\| 해강초등학교 \(부산 동래교육지원청\) \|/);
+  assert.match(msg3, /\| 한라초등학교 \(제주 .*교육지원청\) \|/);
+  assert.match(msg3, /\| 설악초등학교 \(강원 .*교육지원청\) \|/);
+  assert.match(msg3, /n=3개교/);
+
+  // Lv.0은 문항 값 대신 공시 정보(학생 수·2급 정교사 비율·남교사 비율)만 표로 보여 준다
+  resetEdgeHarness();
+  const q2 = "해강초랑 한라초 조퇴 구두보고 비교해줘";
+  setAiOutput(q2, { intent: "compare", schoolQueries: ["해강초", "한라초"], metric: "question", questionKey: "leave_verbal_report", year: null, value: null });
+  const r0 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+  assert.equal(r0.data.status, "answered");
+  assert.equal(r0.data.intent, "compare");
+  const msg0 = String(r0.data.message || "");
+  assert.match(msg0, /\| 학교 \| 학생 수 \| 2급 정교사 비율 \| 남교사 비율 \|/);
+  assert.match(msg0, /문항별 조사 결과와 2025년 공개 백분위는 Lv\.1\(개인참여코드 인증\)부터 열려요/);
+  assert.equal(msg0.includes("강요"), false);
+});
+
+test("65회차: 공유 노트 46(법률지원단)·43(전보 점수)·47(조건이 바뀐 학교 선택) 질문이 career 상담 지침으로 이어진다", async () => {
+  // 46 뮤즈 — 교원 법률지원단(2026.12.2. 교육위 의결, 본회의·공포 전)
+  const law = await askEdge("학부모가 저를 아동학대로 신고했어요. 뉴스에서 변호사 지원이 소송 시작부터 된다던데, 지금 바로 받을 수 있나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(law.data.status, "service_answer");
+  assert.equal(law.data.support_kind, "career");
+  const sysLaw = getAssistantSystems().join("\n");
+  assert.match(sysLaw, /\[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준\]/);
+  assert.match(sysLaw, /2026\.12\.2\. 국회 교육위원회/);
+  assert.match(sysLaw, /법제사법위원회·본회의 의결과 공포·시행일이 남아 있어/);
+  assert.match(sysLaw, /기초학력 보장법 개정안/);
+  assert.match(sysLaw, /법률 제21579호/);
+
+  // 43 뮤즈 — 전보 점수는 시도별 인사관리기준
+  resetEdgeHarness();
+  const tr = await askEdge("전보 점수에서 과밀학급 담임 경력은 몇 점인가요?", { level: 0, aiLevel: "basic" });
+  assert.equal(tr.data.status, "service_answer");
+  assert.equal(tr.data.support_kind, "career");
+  const sysTr = getAssistantSystems().join("\n");
+  assert.match(sysTr, /\[전보 평정·점수 — 시도별 인사관리기준\]/);
+  assert.match(sysTr, /과밀학급 담임 경력 월 0\.1점\(상한 3점\)/);
+  assert.match(sysTr, /전국 단일 규정이 아니라 시도교육청별 인사관리기준/);
+  const fuTr = (tr.data.follow_ups || []).map((f) => f.question);
+  assert.match(fuTr[0], /인사관리기준/);
+
+  // 47 닷 — 조건이 바뀌면 판단도 갱신(2턴)
+  resetEdgeHarness();
+  const t1 = await askEdge("통근 30분 이내가 꼭 지켜져야 합니다. 두 학교 중 어디부터 알아볼까요?", { level: 0, aiLevel: "basic" });
+  assert.equal(t1.data.status, "service_answer");
+  assert.equal(t1.data.support_kind, "career");
+  const sys1 = getAssistantSystems().join("\n");
+  assert.match(sys1, /\[학교 선택 의사결정 — 조건이 바뀐다면 판단도 갱신\]|\[학교 선택 의사결정 — 조건이 바뀌면 판단도 갱신\]/);
+  const fu1 = (t1.data.follow_ups || []).map((f) => f.question);
+  assert.match(fu1[0], /두 학교에서 확인할 질문 3개/);
+
+  resetEdgeHarness();
+  const t2 = await askEdge("통근 제한은 이제 없어요. 이번에는 학년 협의와 신규 업무 인계가 더 중요해요. 앞의 두 곳 중 뭘 확인할까요?", {
+    level: 0, aiLevel: "basic",
+    previousQuestion: "통근 30분 이내가 꼭 지켜져야 합니다. 두 학교 중 어디부터 알아볼까요?",
+  });
+  assert.equal(t2.data.status, "service_answer");
+  assert.equal(t2.data.support_kind, "career");
+  const sys2 = getAssistantSystems().join("\n");
+  assert.match(sys2, /이전 필터를 고집하지 말고 두 후보를 모두 다시 검토하라/);
+  assert.match(sys2, /\[앞선 질문에 이은 답변\]/);
 });
