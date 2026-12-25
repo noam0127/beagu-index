@@ -1,4 +1,8 @@
-/* v2.02.05 · 상시 볼리 위젯 — 우측 하단 안경 쓴 연필 볼리(둥둥) + 「어떤 것이든 물어보세요」
+/* v2.02.15 · 상시 볼리 위젯 — 우측 하단 안경 쓴 연필 볼리(둥둥) + 「어떤 것이든 물어보세요」
+ * v2.02.15: 회원번호 재발급 대기 ↔ 배구 토스 게임 연동 · 직접 게임 요청(「배구토스게임」「게임하고 싶어」)은
+ *   Edge(ask) 호출 없이 「종료하기」 버튼이 있는 인라인 토스 게임 창을 띄운다.
+ *   재발급 접수 응답이 issued면 바로 새 회원번호를, pending이면 게임을 두고 2.5초 간격으로 상태를 확인해
+ *   issued가 되면 진행 중인 게임을 자연스럽게 끝내고(exit) 새 회원번호 결과를 바로 보여 준다.
  * 기본 채팅방(index.html·school-qa.html)과 관리자·종료·리다이렉트 화면에는 넣지 않는다.
  * - 최대한 기본 채팅창처럼: 볼리 첫 말풍선 → 빠른 선택 칩(회원번호 재발급 / 웹 불편 접수 / 내 접수 상태 / 예시 질문)
  *   → 사용자 말풍선 → 볼리 말풍선. 학교·배구지수 질문은 beagu-school-qa-v1(ask)로 답+후속 질문 칩.
@@ -21,15 +25,15 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261225-v20211')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261225-v20211';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261225-v202215')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261225-v202215';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261225-v20207')
-    : 'js/beagu-bolly-toss-v1.js?v=20261225-v20207';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261225-v202215')
+    : 'js/beagu-bolly-toss-v1.js?v=20261225-v202215';
   const TOSS_CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261225-v20207')
-    : 'styles/beagu-bolly-toss-v1.css?v=20261225-v20207';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261225-v202215')
+    : 'styles/beagu-bolly-toss-v1.css?v=20261225-v202215';
   function ensureTossCss() {
     try {
       if (document.querySelector('link[data-beagu-bolly-toss-css]')) return;
@@ -173,8 +177,21 @@
     if (rec.controller) { try { rec.controller.stop(); } catch (_) {} }
     rec.controller = null;
   }
+  // v2.02.15: 토스 창이 필요한 말풍선 — 답 대기(wait) · 직접 게임 요청(manual) · 회원번호 재발급 카드(lost)
+  function widgetTossWanted(m) {
+    if (!m || m.role !== 'bot') return null;
+    if (m.tossMode === 'manual') return 'manual';
+    if (m.card && m.card.toss) return 'lost';
+    if (m.pending && m.toss) return 'wait';
+    return null;
+  }
   function syncWidgetToss() {
-    const idx = state.chat.findIndex((m) => m && m.role === 'bot' && m.pending && m.toss);
+    let idx = -1;
+    let mode = null;
+    for (let k = 0; k < state.chat.length; k += 1) {
+      const w = widgetTossWanted(state.chat[k]);
+      if (w) { idx = k; mode = w; break; }
+    }
     if (idx < 0) {
       if (widgetToss) { const rec = widgetToss; widgetToss = null; stopWidgetTossRecord(rec); }
       return;
@@ -183,13 +200,34 @@
     if (!slot) return;
     if (widgetToss && widgetToss.slot === slot) return;
     if (widgetToss) { const old = widgetToss; widgetToss = null; stopWidgetTossRecord(old); }
-    const rec = { slot, controller: null, pending: true, index: idx };
+    const rec = { slot, controller: null, pending: true, index: idx, mode };
     widgetToss = rec;
+    const msg = state.chat[idx];
     ensureTossEngine().then((engine) => {
       if (!engine || !rec.pending || widgetToss !== rec) return;
       if (typeof slot.isConnected === 'boolean' && !slot.isConnected) return;
       try {
-        rec.controller = engine.mount(slot, { variant: 'compact', stageLabel: '볼리가 답을 찾고 있어요' });
+        if (mode === 'manual') {
+          // 직접 게임 요청 — 「종료하기」 버튼이 있는 인라인 게임 창
+          rec.controller = engine.mount(slot, { manual: true, variant: 'compact', onEnd: () => {
+            if (msg && state.chat[idx] === msg) {
+              msg.tossMode = null; msg.toss = false; msg.pending = false;
+              msg.text = '토스 게임을 마쳤어요. 또 하고 싶으면 「토스게임」이라고 말해 주세요.';
+              if (state.open) render();
+            }
+          } });
+        } else if (mode === 'lost') {
+          // 회원번호 재발급 대기 — 카드 안 게임 창. 「종료하기」를 누르면 게임만 닫고 확인은 계속된다.
+          rec.controller = engine.mount(slot, { manual: true, variant: 'compact', stageLabel: '설문 참여를 확인하고 있어요 — 끝내려면 「종료하기」', onEnd: () => {
+            if (msg && msg.card) {
+              msg.card.toss = false; msg.card.tossEnded = true;
+              if (!msg.card.done) msg.card.status = '확인 중이에요. 확인되는 대로 여기에 새 회원번호를 보여 드려요.';
+              if (state.open) render();
+            }
+          } });
+        } else {
+          rec.controller = engine.mount(slot, { variant: 'compact', stageLabel: '볼리가 답을 찾고 있어요' });
+        }
         body.scrollTop = body.scrollHeight;
       } catch (_) { /* 게임을 못 띄워도 답변 대기는 그대로 이어진다. */ }
     });
@@ -265,6 +303,70 @@
     return /아는데|알고|회원\s*번호|모르|확인|찾/.test(t);
   }
 
+  /* ---------- v2.02.15 직접 게임 요청 · 회원번호 재발급 대기 ↔ 토스 게임 ---------- */
+  const LOST_POLL_MS = 2500;
+  const LOST_POLL_MAX_MS = 5 * 60 * 1000;
+  function widgetAutoNote(note) {
+    if (!note) return '';
+    return note === 'auto_matched' ? '설문 참여 자동 확인' : String(note);
+  }
+  // 「배구토스게임」「토스게임」「게임하고 싶어」「대기중 게임하고 싶어」 등 게임 실행 의도 — Edge(ask)를 부르지 않는다.
+  function tossGameIntentText(text) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t || t.length > 40) return false;
+    if (/(초등학교|중학교|고등학교|전보|승진|급여|월급|설문)/.test(t)) return false;
+    if (/배구\s*토스/.test(t) || /토스\s*(게임|미니|연습|놀이)/.test(t)) return true;
+    if (/(게임|토스).{0,6}(하고\s*싶|하고싶|할래|할\s?래|하자|해\s?줘|해줘|켜\s?줘|켜줘|시작|있어|있나|돼|될까)/.test(t)) return true;
+    if (/(하고\s*싶|하고싶|할래|하자|해줘|켜줘|놀고\s*싶).{0,6}(게임|토스)/.test(t)) return true;
+    if (/(대기\s*중|기다리(면|는|면서|는\s*동안|는\s*중)).{0,8}(게임|토스)/.test(t)) return true;
+    if (/^(게임|토스)$/.test(t)) return true;
+    return false;
+  }
+  function updateWidgetCardStatus(index, c) {
+    try {
+      const el = body.querySelector('[data-bw-status="' + index + '"]');
+      if (!el) return;
+      el.textContent = String(c.status || '');
+      el.classList.toggle('is-error', !!c.error);
+    } catch (_) {}
+  }
+  function showWidgetLostIssued(m, data, duplicate) {
+    if (!m) return;
+    m.card.done = true; m.card.toss = false; m.card.busy = false;
+    m.lostIssued = { code: data.result_code, id: data.id, duplicate: !!duplicate };
+    m.text = duplicate ? '회원번호 재발급 결과예요.' : '회원번호 재발급이 처리됐어요.';
+  }
+  // v2.02.15: 재발급 대기 중 2.5초 간격으로 상태를 확인한다. issued가 되면 진행 중인 게임을 끝내고 결과를 바로 띄운다.
+  function pollWidgetLost(m, index, c) {
+    const startedAt = Date.now();
+    const timer = setInterval(async () => {
+      try {
+        if (!state.open || !state.chat.includes(m) || c.done) { clearInterval(timer); return; }
+        if (Date.now() - startedAt > LOST_POLL_MAX_MS) {
+          clearInterval(timer);
+          if (!c.done && !c.toss) {
+            c.status = '확인 중이에요. 확인되는 대로 「📋 내 접수 상태」에서 새 회원번호를 보여 드려요.';
+            updateWidgetCardStatus(index, c);
+          }
+          return;
+        }
+        const res = await api({ action: 'status', device_id: deviceId() });
+        if (!res.ok || !Array.isArray(res.data.items)) return;
+        const it = res.data.items.find((x) => x && x.id === c.pendingId);
+        if (it && it.status === 'issued' && it.result_code) {
+          clearInterval(timer);
+          if (c.done) return;
+          await finishWidgetToss();
+          showWidgetLostIssued(m, it, false);
+          pushBot({ text: '이 번호로 회원증에서 로그인하면 배구공 200개와 Lv.2 혜택을 바로 받을 수 있어요. 내 접수 상태에서도 다시 볼 수 있어요.', chips: [{ label: '📋 내 접수 상태', act: 'mine' }] });
+          void loadStatus();
+          if (state.open) render();
+        }
+      } catch (_) {}
+    }, LOST_POLL_MS);
+    return timer;
+  }
+
   /* ---------- 말풍선 본문(표 지원) ---------- */
   function splitTableRow(line) {
     return String(line).trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
@@ -301,8 +403,8 @@
         ? esc(it.school_text || '') + (it.date_text ? ' · ' + esc(it.date_text) : '')
         : esc(it.body || '');
       const result = it.status === 'issued' && it.result_code
-        ? `<div class="beagu-bw-result">새 회원번호 <b>${esc(it.result_code)}</b>${it.admin_note ? ' — ' + esc(it.admin_note) : ''}</div>`
-        : (it.admin_note ? `<div class="beagu-bw-result">${esc(it.admin_note)}</div>` : '');
+        ? `<div class="beagu-bw-result">새 회원번호 <b>${esc(it.result_code)}</b>${it.admin_note ? ' — ' + esc(widgetAutoNote(it.admin_note)) : ''}</div>`
+        : (it.admin_note ? `<div class="beagu-bw-result">${esc(widgetAutoNote(it.admin_note))}</div>` : '');
       return `<div class="beagu-bw-card">
         <div class="beagu-bw-card-head"><span class="beagu-bw-card-kind">${KIND[it.kind] || '접수'} · #${esc(it.id)}</span><span class="beagu-bw-card-date">${esc(shortDate(it.created_at))}</span></div>
         <p class="beagu-bw-card-text">${title}</p>
@@ -315,7 +417,7 @@
   function cardHtml(m, i) {
     if (!m.card || m.card.done) return '';
     const c = m.card;
-    const status = `<p class="beagu-bw-status${c.error ? ' is-error' : ''}" role="status" aria-live="polite">${esc(c.status || '')}</p>`;
+    const status = `<p class="beagu-bw-status${c.error ? ' is-error' : ''}" data-bw-status="${i}" role="status" aria-live="polite">${esc(c.status || '')}</p>`;
     if (c.type === 'lost') {
       return `<div class="beagu-bw-inline-card" data-card="lost">
         <label class="beagu-bw-field"><span>① 설문에 참여한 학교</span><input class="beagu-bw-input" data-lost-school="${i}" type="text" maxlength="80" autocomplete="off" placeholder="예: 서울 OO초등학교" value="${esc(c.school || '')}"></label>
@@ -352,8 +454,13 @@
     const codeDone = m.codeResult ? `<div class="beagu-bw-code-result">회원번호 <b>${esc(m.codeResult)}</b> — 꼭 적어 두거나 기억해 주세요.</div>` : '';
     const mineBlock = m.mine ? `<div class="beagu-bw-mine">${mineCardsHtml()}</div>` : '';
     // v2.02.07: 답을 기다리는 볼리 말풍선(작은 창) 안에서 볼리 토스 미니게임을 즐긴다.
-    const tossSlot = (m.pending && m.toss) ? `<div class="beagu-bw-toss-slot" data-bw-toss="${i}"></div>` : '';
-    return `<div class="beagu-bw-row-bot"><span class="beagu-bw-avatar" aria-hidden="true">${MASCOT_MINI}</span><div class="beagu-bw-bubble-col"><div class="beagu-bw-msg bot${m.pending ? ' is-pending' : ''}${tossSlot ? ' has-toss' : ''}"><div class="beagu-bw-bot-text">${m.pending ? esc(m.text) : botTextHtml(m.text)}</div>${card}${codeCard}${codeDone}${mineBlock}${links}${tossSlot}</div>${chips}${feedbackHtml(m, i)}</div></div>`;
+    // v2.02.15: 직접 게임 요청(manual) · 회원번호 재발급 카드(lost)도 같은 작은 창으로 게임을 띄운다.
+    const tossSlot = ((m.pending && m.toss) || m.tossMode === 'manual' || (m.card && m.card.toss)) ? `<div class="beagu-bw-toss-slot" data-bw-toss="${i}"></div>` : '';
+    // v2.02.15: 자동 대조로 받은 새 회원번호 결과(재발급 카드가 결과로 바뀔 때)
+    const lostIssued = m.lostIssued
+      ? `<div class="beagu-bw-result beagu-bw-issued"><div class="beagu-bw-issued-head">${m.lostIssued.duplicate ? '이미 발급된 회원번호가 있어요 ✅' : '설문 참여가 확인돼서 새 회원번호를 바로 발급했어요 ✅'} (접수 #${esc(m.lostIssued.id)}번)</div><div>새 회원번호 <b>${esc(m.lostIssued.code)}</b> · 누적 배구공 200개 · Lv.2</div><div class="beagu-bw-issued-next">이 번호로 회원증에서 로그인하면 배구공 200개와 Lv.2 혜택을 바로 받을 수 있어요. 꼭 적어 두거나 기억해 주세요. 회원번호와 설문 학교·응답은 서로 연결되지 않아요.</div></div>`
+      : '';
+    return `<div class="beagu-bw-row-bot"><span class="beagu-bw-avatar" aria-hidden="true">${MASCOT_MINI}</span><div class="beagu-bw-bubble-col"><div class="beagu-bw-msg bot${m.pending ? ' is-pending' : ''}${tossSlot ? ' has-toss' : ''}"><div class="beagu-bw-bot-text">${m.pending ? esc(m.text) : botTextHtml(m.text)}</div>${card}${lostIssued}${codeCard}${codeDone}${mineBlock}${links}${tossSlot}</div>${chips}${feedbackHtml(m, i)}</div></div>`;
   }
 
   /* ---------- v2.02.11 답변 실전 반응 지표 — 👍 도움 됐어요 / 👎 아쉬워요 · 후속 질문 클릭 ---------- */
@@ -469,7 +576,12 @@
     render();
     const kind = classify(text);
     try {
-      if (kind === 'member_lost') {
+      // v2.02.15: 「배구토스게임」「게임하고 싶어」 등 직접 게임 요청 — Edge(ask)·일일 한도 차감 없이
+      // 「종료하기」 버튼이 있는 인라인 토스 게임 창을 바로 띄운다.
+      if (tossGameIntentText(text)) {
+        pushBot({ text: '좋아요! 볼리와 배구 토스 게임하면서 기다려요. 🏐 10초를 넘기면 배구공 +1개, 끝내고 싶을 때는 「종료하기」를 누르면 돼요.', tossMode: 'manual' });
+        render();
+      } else if (kind === 'member_lost') {
         openLostFlow('');
         render();
       } else if (kind === 'web_issue') {
@@ -551,25 +663,51 @@
       const date = String(c.date || '').trim();
       if (school.length < 2) { c.status = '설문에 참여한 학교 이름을 두 글자 이상 적어 주세요.'; c.error = true; render(); return; }
       if (!date) { c.status = '대략적인 시기(예: 12월, 12월 첫째 주)를 적어 주세요.'; c.error = true; render(); return; }
-      c.busy = true; c.error = false; c.status = '접수하고 있어요…'; render();
+      c.busy = true; c.error = false; c.status = '접수하고 있어요…';
+      c.pendingId = null; c.tossEnded = false;
+      // v2.02.15: 접수·확인을 기다리는 동안 카드 아래 「종료하기」 달린 토스 게임 창을 띄운다.
+      c.toss = true;
+      render();
       try {
         const res = await api({ action: 'submit', device_id: deviceId(), kind: 'member_lost', page: pageLabel().slice(0, 200), school_text: school, date_text: date });
         c.busy = false;
         if (res.ok && res.data.ok !== false) {
-          c.done = true;
-          m.text = res.data.duplicate
-            ? '이미 접수한 내용이에요 (# ' + res.data.id + '번). 같은 내용은 한 번만 접수돼요.'
-            : '접수됐어요 ✅ 회원번호 재발급 접수 #' + res.data.id + '번을 받았어요. 학교와 시기를 확인한 뒤 새 회원번호를 발급해 드려요.';
-          pushBot({ text: '확인되는 대로 이 대화의 「📋 내 접수 상태」에서 새 회원번호와 상태를 보여 드려요. 같은 브라우저에서 이 창을 다시 열어 확인할 수 있어요.', chips: [{ label: '📋 내 접수 상태', act: 'mine' }] });
+          const data = res.data;
+          // ① 서버 자동 대조 성공(또는 이미 발급된 회원번호) → 게임을 접고 새 회원번호를 바로 보여 준다.
+          if (data.status === 'issued' && data.result_code) {
+            await finishWidgetToss();
+            showWidgetLostIssued(m, data, !!data.duplicate || !!data.already_issued);
+            pushBot({ text: '이 번호로 회원증에서 로그인하면 배구공 200개와 Lv.2 혜택을 바로 받을 수 있어요. 내 접수 상태에서도 다시 볼 수 있어요.', chips: [{ label: '📋 내 접수 상태', act: 'mine' }] });
+            void loadStatus();
+            if (state.open) render();
+            return;
+          }
+          // ② 같은 학교·시기로 이미 접수된 건 → 기존 안내.
+          if (data.duplicate) {
+            await finishWidgetToss();
+            c.done = true; c.toss = false;
+            m.text = '이미 접수한 내용이에요 (# ' + data.id + ' 번). 같은 내용은 한 번만 접수돼요.';
+            pushBot({ text: '확인되는 대로 이 대화의 「📋 내 접수 상태」에서 새 회원번호와 상태를 보여 드려요. 같은 브라우저에서 이 창을 다시 열어 확인할 수 있어요.', chips: [{ label: '📋 내 접수 상태', act: 'mine' }] });
+            void loadStatus();
+            if (state.open) render();
+            return;
+          }
+          // ③ 대조 실패·확인 대기 → 카드 안 게임 창을 둔 채 2.5초마다 상태를 확인한다.
+          c.pendingId = data.id;
+          c.status = '설문 참여를 확인하고 있어요… 확인되는 대로 새 회원번호를 여기에 바로 보여 드려요. 토스 게임하면서 기다려도 돼요.';
+          updateWidgetCardStatus(index, c);
+          void pollWidgetLost(m, index, c);
           void loadStatus();
-          render();
+          return;
         } else {
+          await finishWidgetToss();
+          c.toss = false;
           const err = String(res.data && res.data.error || '');
           c.status = err === 'RATE_LIMITED' ? '잠시 접수 요청이 많아요. 몇 분 뒤에 다시 시도해 주세요.' : (res.status === 503 || !res.status ? '지금은 접수할 수 없어요. 잠시 후 다시 시도해 주세요.' : '접수하지 못했어요. 입력한 내용을 확인하고 다시 시도해 주세요.');
           c.error = true; render();
         }
       } catch (_) {
-        c.busy = false; c.status = '연결을 확인하고 다시 시도해 주세요.'; c.error = true; render();
+        c.busy = false; c.toss = false; c.status = '연결을 확인하고 다시 시도해 주세요.'; c.error = true; render();
       }
       return;
     }

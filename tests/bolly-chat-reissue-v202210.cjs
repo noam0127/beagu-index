@@ -61,9 +61,9 @@ for (const file of pages) {
   check('widget classify order: codeLookup -> member_lost -> 참여코드 school', iCode > 0 && iLost > iCode && iSchool > iLost);
   check('widget memberLostText covers 참여코드 잊', widget.includes('function memberLostText(text)') && widget.includes('if (/적립\\s*코드|공통\\s*참여\\s*코드|응답자|선생님\\s*이름/.test(t)) return false;'));
   check('widget keeps shared device key', widget.includes("const DEVICE_KEY = 'beagu-widget-device-v1';"));
-  for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html']) check('widget cache key v20211 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v20211'));
+  for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html']) check('widget cache key v20211 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v202215'));
   let old = 0;
-  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v20207')) old += 1;
+  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v20211')) old += 1;
   check('no page keeps old widget cache key', old === 0);
 }
 
@@ -153,6 +153,7 @@ const fetchStub = async (url, opts) => {
   return { status: 200, ok: true, json: async () => ({ status: 'ok', user_level: 0, auth_kind: 'public', remaining: 5, limit: 5 }) };
 };
 const storage = new Map();
+const intervals = [];
 const windowStub = {
   addEventListener() {}, confirm: () => true,
   dispatchEvent() {}, location: { href: 'https://baeguindex.com/school-qa.html', pathname: '/school-qa.html', search: '' },
@@ -161,6 +162,8 @@ const context = vm.createContext({
   document: documentStub, window: windowStub,
   localStorage: { getItem: (k) => (storage.has(k) ? storage.get(k) : null), setItem: (k, v) => storage.set(k, String(v)), removeItem: (k) => storage.delete(k) },
   fetch: fetchStub, console, setTimeout, clearTimeout, Intl, URL, crypto: webcrypto,
+  setInterval: (fn, ms) => { intervals.push({ fn, ms, cleared: false }); return intervals.length; },
+  clearInterval: (id) => { if (intervals[id - 1]) intervals[id - 1].cleared = true; },
   location: windowStub.location,
   CustomEvent: class CustomEvent { constructor(type, init) { this.type = type; this.detail = init && init.detail; } },
   Event: class Event { constructor(type) { this.type = type; } },
@@ -206,22 +209,50 @@ check('status: not lost/other', S('설문 후 참여코드를 잊어버렸어') 
   await click();
   check('empty date blocked client-side', status.textContent.includes('대략적인 시기') && feedbackCalls.length === 0);
   inputs[1].value = '12월 첫째 주';
-  feedbackReply = { status: 200, body: { ok: true, id: 41, duplicate: false } };
+  // v2.02.15: 대조 실패·확인 대기(pending) → 카드 안 토스 게임(종료하기)을 두고 2.5초마다 상태를 확인한다.
+  feedbackReply = { status: 200, body: { ok: true, id: 41, duplicate: false, status: 'pending' } };
   await click();
   const call = feedbackCalls[feedbackCalls.length - 1];
   check('submit payload member_lost with shared device key', call.action === 'submit' && call.kind === 'member_lost' && call.school_text === '배구지수 테스트초' && call.date_text === '12월 첫째 주' && /^[a-f0-9]{32}$/.test(call.device_id) && call.page.startsWith('/school-qa.html'));
   check('device id stored under beagu-widget-device-v1', storage.get('beagu-widget-device-v1') === call.device_id);
-  check('submitted replaces card with result', bubble.querySelector('.member-lost-card') === null && bubble.querySelector('.member-lost-result') !== null && bubble.textContent.includes('접수 #41번') && bubble.textContent.includes('내 접수 상태 확인'));
-  // 중복
+  check('pending keeps card with toss slot and status', bubble.querySelector('.member-lost-card') !== null && bubble.querySelector('.member-lost-toss') !== null && status.textContent.includes('설문 참여를 확인하고 있어요'));
+  check('pending starts 2.5s poll', intervals.length === 1 && intervals[0].ms === 2500);
+  // 폴링 1회: issued가 되면 게임을 끝내고 새 회원번호 결과 카드를 바로 띄운다.
+  feedbackReply = { status: 200, body: { ok: true, items: [{ id: 41, kind: 'member_lost', status: 'issued', result_code: 'NEWCODE123', admin_note: 'auto_matched', created_at: '2026-12-25T10:00:00Z' }] } };
+  await intervals[0].fn();
+  check('poll issued replaces card with new code', bubble.querySelector('.member-lost-card') === null && bubble.querySelector('.member-lost-result') !== null && bubble.textContent.includes('NEWCODE123') && bubble.textContent.includes('접수 #41번') && bubble.textContent.includes('내 접수 상태 확인'));
+  check('poll stopped after issued', intervals[0].cleared === true);
+
+  // 즉시 자동 대조 발급(issued) → 폴링 없이 바로 결과 카드
+  const bubbleIssued = new El('div');
+  context.appendMemberLostCard(bubbleIssued);
+  const ci = bubbleIssued.querySelector('.member-lost-card');
+  const ii = ci.querySelectorAll('input');
+  ii[0].value = '유천초등학교'; ii[1].value = '10월 30일정도';
+  feedbackReply = { status: 200, body: { ok: true, id: 42, duplicate: false, status: 'issued', result_code: 'ABCD2345EF', admin_note: 'auto_matched', auto_matched: true } };
+  for (const fn of ci.querySelector('.member-lost-submit').listeners.click || []) await fn();
+  check('immediate issued shows new code without poll', bubbleIssued.textContent.includes('ABCD2345EF') && bubbleIssued.textContent.includes('설문 참여가 확인돼서 새 회원번호를 바로 발급했어요') && bubbleIssued.textContent.includes('Lv.2') && bubbleIssued.textContent.includes('내 접수 상태 확인') && intervals.length === 1);
+
+  // 중복(같은 학교·시기 대기 건)
   const bubble2 = new El('div');
   context.appendMemberLostCard(bubble2);
   const c2 = bubble2.querySelector('.member-lost-card');
   const i2 = c2.querySelectorAll('input');
   i2[0].value = '배구지수 테스트초'; i2[1].value = '12월 첫째 주';
   const b2 = c2.querySelector('.member-lost-submit');
-  feedbackReply = { status: 200, body: { ok: true, id: 41, duplicate: true } };
+  feedbackReply = { status: 200, body: { ok: true, id: 41, duplicate: true, status: 'pending' } };
   for (const fn of b2.listeners.click || []) await fn();
   check('duplicate shows existing id message', bubble2.textContent.includes('이미 접수한 내용이에요 (#41번)'));
+
+  // 같은 기기에 이미 발급된 회원번호(기기 1회 제한 안내)
+  const bubbleOld = new El('div');
+  context.appendMemberLostCard(bubbleOld);
+  const co = bubbleOld.querySelector('.member-lost-card');
+  const io = co.querySelectorAll('input');
+  io[0].value = '유천초등학교'; io[1].value = '10월 30일정도';
+  feedbackReply = { status: 200, body: { ok: true, id: 41, duplicate: true, already_issued: true, status: 'issued', result_code: 'OLDCODE123', admin_note: 'auto_matched' } };
+  for (const fn of co.querySelector('.member-lost-submit').listeners.click || []) await fn();
+  check('already issued shows existing code', bubbleOld.textContent.includes('이미 발급된 회원번호가 있어요') && bubbleOld.textContent.includes('OLDCODE123'));
   // 오류(429)
   const bubble3 = new El('div');
   context.appendMemberLostCard(bubble3);
@@ -245,6 +276,10 @@ check('status: not lost/other', S('설문 후 참여코드를 잊어버렸어') 
   check('status list renders items', cards.length === 2 && msg.textContent.includes('이 브라우저에서 접수한 내역이에요'));
   check('issued item shows new member code', cards[0].textContent.includes('회원번호 재발급 · #41') && cards[0].textContent.includes('발급 완료') && cards[0].textContent.includes('새 회원번호') && cards[0].textContent.includes('NEWCODE123') && cards[0].textContent.includes('확인 후 발급'));
   check('pending issue item shows body + badge', cards[1].textContent.includes('웹 불편 · #40') && cards[1].textContent.includes('버튼이 안 눌러져요') && cards[1].textContent.includes('대기중'));
+  feedbackReply = { status: 200, body: { ok: true, items: [{ id: 43, kind: 'member_lost', school_text: '유천초등학교', date_text: '10월', status: 'issued', result_code: 'AUTOCODE12', admin_note: 'auto_matched', created_at: '2026-12-25T10:00:00Z' }] } };
+  const msgAuto = new El('div');
+  await context.fillFeedbackStatusMessage(msgAuto);
+  check('auto_matched note is shown in Korean, not raw', msgAuto.textContent.includes('설문 참여 자동 확인') && !msgAuto.textContent.includes('auto_matched'));
   feedbackReply = { status: 200, body: { ok: true, items: [] } };
   const msgEmpty = new El('div');
   await context.fillFeedbackStatusMessage(msgEmpty);

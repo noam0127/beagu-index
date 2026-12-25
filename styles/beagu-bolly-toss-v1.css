@@ -1,5 +1,6 @@
 /* v2.02.07 · 볼리 토스 미니게임 — 답을 기다리는 작은 창(대기 영역) 안에서 도는 토스 게임
  * - 전체 화면·좌측 메뉴(.bolly-side)를 덮지 않는다. 게임판은 대기 말풍선(.msg.bot.pending.has-toss) 안의 작은 창이다.
+ * - v2.02.15: 수동 실행 모드(manual) — 제목줄 오른쪽 「종료하기」 버튼(.toss-end) 하나를 추가한다.
  * - 배구공 지름 88px(데스크탑)·82px(모바일)·80px(위젯 compact) = 기존 34px의 약 2.3~2.6배(면적 약 5.6~6.7배).
  * - 손은 둥글고 앙증맞은 양손(장갑) SVG. 토스할 때(.is-bumping) 살짝 굽혔다 펴진다.
  * - 데스크탑은 클릭으로만, 모바일은 터치로만 (hover·mousemove 규칙 없음). */
@@ -38,6 +39,16 @@
 .toss-dots i:nth-child(3) { background: #7fd6a3; }
 .toss-title { font-weight: 850; }
 .toss-title-sub { margin-left: auto; font-weight: 650; color: #6c84a6; }
+/* v2.02.15 수동 실행 모드 — 「종료하기」 버튼 */
+.toss-end {
+  margin-left: 8px; flex: none; border: 1px solid #b9d1f5; border-radius: 999px;
+  background: #fff; color: #1d4ed8; padding: 3px 10px; font: inherit; font-size: 11.5px;
+  font-weight: 800; line-height: 1.3; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.toss-end:hover { background: #eaf2ff; }
+.toss-end:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.toss-end:disabled { opacity: .55; cursor: default; }
+.toss-arena .toss-manual-line { justify-content: center; }
 
 .toss-top {
   flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -116,6 +127,10 @@
 
 /* 위젯(미니 볼리 창) 안의 작은 창 — 모바일·데스크탑 모두 같은 크기 */
 .toss-arena--compact { --toss-ball: 80px; --toss-hands-w: 138px; --toss-hands-h: 64px; height: clamp(330px, 52dvh, 360px); max-width: 100%; margin: 4px 0 0; border-radius: 18px; }
+/* v2.02.15: 위젯 compact 창의 「종료하기」 — 좁은 제목줄에서 제목이 줄바꿈되지 않게 부제를 접고 버튼을 오른쪽 끝에 둔다 */
+.toss-arena--compact .toss-titlebar { padding: 6px 8px; gap: 6px; }
+.toss-arena--compact .toss-title-sub { display: none; }
+.toss-arena--compact .toss-end { margin-left: auto; }
 
 @media (max-width: 480px) {
   .toss-arena { --toss-ball: 82px; --toss-hands-w: 142px; --toss-hands-h: 66px; height: clamp(372px, 52vh, 440px); }

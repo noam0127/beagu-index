@@ -107,6 +107,10 @@
 .beagu-bw-badge.wontfix{background:#e9eef7;color:#41587b}
 .beagu-bw-result{margin-top:6px;padding:6px 8px;border-radius:8px;background:#e6f7ec;border:1px solid #a9dcbd;font-size:12px;color:#0f5132}
 .beagu-bw-result b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;letter-spacing:.04em}
+/* v2.02.15 자동 대장으로 발급된 새 회원번호 결과 */
+.beagu-bw-issued-head{font-weight:800;margin-bottom:2px}
+.beagu-bw-issued b{font-size:15px}
+.beagu-bw-issued-next{margin-top:4px;font-size:11.5px;line-height:1.45;color:#166534}
 
 /* 참여코드 → 회원번호 */
 .beagu-bw-code-card{margin-top:8px;padding:10px;border-radius:12px;background:#f8fbff;border:1px solid #c9d9f5}
@@ -141,3 +145,6 @@ body.beagu-report-dock-active .beagu-bw-panel{bottom:calc(146px + env(safe-area-
 .beagu-bw-msg.bot.has-toss .beagu-bw-bot-text{display:none}
 .beagu-bw-toss-slot{display:block;min-width:0}
 .beagu-bw-toss-slot .toss-arena{margin-top:2px}
+/* v2.02.15 직접 게임 요청·재발급 카드의 수동 토스 창 — 카드(.beagu-bw-inline-card) 아래에도 들어온다 */
+.beagu-bw-inline-card + .beagu-bw-toss-slot{margin-top:8px}
+.beagu-bw-msg.bot.has-toss .beagu-bw-toss-slot{width:100%}

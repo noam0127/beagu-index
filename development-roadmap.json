@@ -8162,6 +8162,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 362,
+      "version": "v2.02.15",
+      "name": "바로 찾아 토스하는 코트",
+      "scope": "바로 찾아 토스하는 코트 · 회원번호 재발급이 서버에서 설문 참여를 바로 대조해 새 Lv.2 회원번호(누적 배구공 200개)를 1초 안에 발급합니다. 확인을 기다리거나 「배구토스게임」「게임하고 싶어」라고 말하면 「종료하기」 버튼이 있는 인라인 배구 토스 게임 창이 떠서, 게임하는 동안에도 2.5초마다 상태를 확인해 발급되는 순간 게임을 끝내고 새 회원번호를 보여 줍니다. 서버: beagu-web-feedback-v1 v3 · beagu_private.survey_reissue_index_v1. 위젯·토스 캐시 키를 v202215로 갱신했습니다.",
+      "scope_type": "reissue-toss",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-15-reissue-toss-20261225",
+      "baseline_sha": "fc5d91121438a1985e76ea22794c0fe3d50910de",
+      "dependencies": [
+        "v2.02.14"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
