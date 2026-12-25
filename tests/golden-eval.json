@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "79회차",
+ "round": "80회차",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -384,7 +384,7 @@
   {
    "id": "R65_43",
    "group": "shared-note-63to68",
-   "source": "65회차 · 공유 노트 43 뮤즈(전보 평정·점수)",
+   "source": "65회차 · 공유 노트 43 뮤즈(전보 평정·점수) → 80회차 뮤즈 183 보정(부산 과밀학급 0.1점은 유치원·특수교사 절 한정)",
    "question": "전보 점수에서 과밀학급 담임 경력은 몇 점인가요?",
    "expect": {
     "status": "service_answer",
@@ -392,7 +392,10 @@
     "support_kind": "career",
     "prompt_includes": [
      "[전보 평정·점수 — 시도별 인사관리기준]",
-     "과밀학급 담임 경력 월 0.1점(상한 3점)"
+     "유치원·초등 특수교사 절에만 신설",
+     "일반 초등교사나 다른 시도에 일반화하지 마라",
+     "인사관리규정 제18조",
+     "승진가산점과 전보가산점은 다른 제도"
     ]
    }
   },
@@ -1850,7 +1853,7 @@
      "어떤 기준으로 보고 싶으세요?",
      "한 가지 지표를 정해 주시면",
      "2026년 분야별 지수 8종",
-     "지역별 지수 비교나 순위는 만들지 않습니다",
+     "여러 지역을 한 줄로 세우는 종합 순위는 만들지 않고",
      "전보 전에 확인할 다섯 가지 기준",
      "지역 이름과 궁금한 항목"
     ],
@@ -2088,7 +2091,7 @@
      "한 가지 지표를 정해 주시면",
      "공개된 범위 안에서 학교별 순위와 비교를 볼 수 있어요",
      "좋은 학교를 하나의 점수로 합친 종합 순위는 만들지 않아요",
-     "지역별 지수 비교나 순위는 만들지 않습니다",
+     "여러 지역을 한 줄로 세우는 종합 순위는 만들지 않고",
      "소표본이면 순위보다 주의 문구를 먼저 둬요"
     ],
     "must_not_include": [
@@ -4199,6 +4202,477 @@
     "prompt_includes": [
      "또한 배치 78에서 확인된",
      "협조공문을 필수공문으로 잘못 전달"
+    ]
+   }
+  },
+  {
+   "id": "R80_N182_A",
+   "group": "round80",
+   "source": "80회차 · 공유 노트 182(닷 029) — 지역별 같은 점수: 같은 해·같은 분야·같은 방식 확인과 방향, 확실함 구분",
+   "question": "지역별 지수가 30점과 40점이면 40점인 지역이 10점 더 힘들다는 뜻인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[지역별 2026 분야별 지수 차이 — 같은 기준 확인과 확실함 구분(닷 182·뮤즈 183)]",
+     "같은 해·같은 분야·같은 판본인지를 한 문장으로 먼저 고정하라",
+     "차이의 크기와 차이의 확실함을 가르라",
+     "지역 순위 자체를 거부하지 마라",
+     "측정동등성이 입증됐다고 단정하지 마라"
+    ],
+    "prompt_not_includes": [
+     "[복무·겸용교실·41조 연수 4단계 상담]",
+     "[해결중심 상담"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "2026년 분야별 지수 읽는 법"
+   }
+  },
+  {
+   "id": "R80_N182_B",
+   "group": "round80",
+   "source": "80회차 · 공유 노트 182 합성 후속 B — 순위 자체는 무의미하지 않다 + 다음 행동",
+   "question": "그럼 지역 순위는 아무 의미 없나요?",
+   "prev": "지역별 지수가 30점과 40점이면 40점인 지역이 10점 더 힘들다는 뜻인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[지역별 2026 분야별 지수 차이 — 같은 기준 확인과 확실함 구분(닷 182·뮤즈 183)]",
+     "지역 순위 자체를 거부하지 마라",
+     "[앞선 질문에 이은 답변]"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R80_N182_VAR",
+   "group": "round80",
+   "source": "80회차 · 공유 노트 182·183 변형 — 5점 차이의 크기와 확실함(유효 n)",
+   "question": "지역별 지수 5점 차이는 큰 차이인가요? 얼마나 믿을 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[지역별 2026 분야별 지수 차이 — 같은 기준 확인과 확실함 구분(닷 182·뮤즈 183)]",
+     "유효 학교 수(n)가 적으면 10점 차이도 흔들릴 수 있고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R80_N183",
+   "group": "round80",
+   "source": "80회차 · 공유 노트 183(뮤즈) — 과밀학급 담임 전보 가산점은 전국 공통이 아니고 부산 2026 기준 일반 초등교사에는 없다",
+   "question": "과밀학급 담임을 했는데 전보 점수에 가산점이 붙나요? 몇 점이에요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보 평정·점수 — 시도별 인사관리기준]",
+     "전보 점수는 전국 공통 점수표가 없다",
+     "인사관리규정 제18조",
+     "6개월 이전에 공개",
+     "유치원·초등 특수교사 절에만 신설",
+     "일반 초등교사나 다른 시도에 일반화하지 마라",
+     "승진가산점과 전보가산점은 다른 제도"
+    ],
+    "prompt_not_includes": [
+     "[해결중심 상담",
+     "[복무·겸용교실·41조 연수 4단계 상담]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "우리 시도 전보 기준 확인 경로"
+   }
+  },
+  {
+   "id": "R80_N183_VAR",
+   "group": "round80",
+   "source": "80회차 · 공유 노트 183 변형 — 과밀학급 가산점을 승진가산점으로 묻는 경우",
+   "question": "과밀학급 담임 경력이 승진가산점으로도 인정되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보 평정·점수 — 시도별 인사관리기준]",
+     "어느 점수를 묻는지 먼저 확인하라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R80_N189",
+   "group": "round80",
+   "source": "80회차 · 공유 노트 189(뮤즈) — 성과급 등급(S·A·B)과 근무성적평정·다면평가 합산점은 같은 재료, 다른 산출",
+   "question": "6학년 부장을 맡으면 성과급 등급이 오르나요? 근무평가 점수랑 같은 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[성과급과 근무평가 — 연동되지만 같은 점수는 아니다(뮤즈 189)]",
+     "교육공무원 승진규정 제28조의2",
+     "S·A·B",
+     "정성 반영 비율 0~20%",
+     "차등지급률 50~100%",
+     "기준연도를 밝혀라",
+     "개인 실패로 말하지 마라",
+     "2026-12-26 확인"
+    ],
+    "prompt_not_includes": [
+     "[해결중심 상담",
+     "[복무·겸용교실·41조 연수 4단계 상담]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "우리 학교 성과평가 기준안 보는 법"
+   }
+  },
+  {
+   "id": "R80_N189_VAR",
+   "group": "round80",
+   "source": "80회차 · 공유 노트 189 변형 — 성과급 등급과 근무평가가 같은 점수인지",
+   "question": "성과급 등급과 근무평가 점수는 같은 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[성과급과 근무평가 — 연동되지만 같은 점수는 아니다(뮤즈 189)]"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R80_N194",
+   "group": "round80",
+   "source": "80회차 · 공유 노트 194(뮤즈) — 겨울방학은 휴업일(휴가 아님), 41조 연수 승인과 연가는 별개",
+   "question": "겨울방학에 집에서 쉬려고 하는데 41조 연수 신청하면 연가가 깎이나요? 방학이니까 그냥 쉬어도 되는 거 아닌가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[겨울방학·41조 연수·연가 — 휴업일은 휴가가 아니다(뮤즈 194)]",
+     "방학은 휴업일이지 휴가가 아니라고 구분하라",
+     "교육공무원법 제41조",
+     "교육부예규 제104호",
+     "제4조제5항",
+     "방학이니 연가를 안 써도 된다」고 단정하지 마라",
+     "제도를 속여 쓰라고 권하지 마라",
+     "2026.2.27. 시행"
+    ],
+    "prompt_not_includes": [
+     "[복무·겸용교실·41조 연수 4단계 상담]",
+     "[연가 가산·이월·연가보상비 — 해가 바뀔 때(뮤즈 142)]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "41조 연수 신청 문장 쓰는 법"
+   }
+  },
+  {
+   "id": "R80_N194_VAR",
+   "group": "round80",
+   "source": "80회차 · 공유 노트 194 변형 — 국외여행(41조 공무외 국외여행·인정범위는 교육감)",
+   "question": "겨울방학에 해외여행 가려면 41조 연수로 신청하나요? 연가를 따로 써야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[겨울방학·41조 연수·연가 — 휴업일은 휴가가 아니다(뮤즈 194)]",
+     "자율연수 목적의 국외여행과 단순 여행을 같은 것으로 말하지 말고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R80_N193_A",
+   "group": "round80",
+   "source": "80회차 · 공유 노트 193(닷 030) 1턴 — 한꺼번에 밀린 업무를 한 문제로 좁히기(한 번만 선택권 질문)",
+   "question": "수업 준비에 학부모 연락에 공문까지 밀려서 뭐부터 해야 할지도 모르겠어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[한꺼번에 밀린 업무 — 한 문제로 좁히기(닷 193·뮤즈 194)]",
+     "지금은 같이 정리해 드릴까요, 일단 들어 드릴까요?",
+     "고정 마감과 안전을 먼저 가르라",
+     "업무 총량과 분담 구조의 기록으로 남기자",
+     "임상 치료·진단이 아니고",
+     "시간 관리를 잘하세요"
+    ],
+    "prompt_not_includes": [
+     "[수업·학급운영·교실교육과정 심화]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "지금 제일 급한 일 하나 고르기"
+   }
+  },
+  {
+   "id": "R80_N193_B",
+   "group": "round80",
+   "source": "80회차 · 공유 노트 193 2턴 — 급한 수업 vs 오늘까지 공문: 조율 가능한 쪽을 묻는다",
+   "question": "내일 1교시 수업이 제일 걱정인데, 오늘까지 공문도 결재해야 해요.",
+   "prev": "수업 준비에 학부모 연락에 공문까지 밀려서 뭐부터 해야 할지도 모르겠어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[한꺼번에 밀린 업무 — 한 문제로 좁히기(닷 193·뮤즈 194)]",
+     "[앞선 질문에 이은 답변]"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R80_N193_C",
+   "group": "round80",
+   "source": "80회차 · 공유 노트 193 3턴 — 계획을 구체적 실행 단계로(부장에게 범위 조율 요청, 조율 안 되면 다시)",
+   "question": "공문은 다른 부장님과 나눠서 처리할 수 있을 것 같아요.",
+   "prev": "내일 1교시 수업이 제일 걱정인데, 오늘까지 공문도 결재해야 해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[한꺼번에 밀린 업무 — 한 문제로 좁히기(닷 193·뮤즈 194)]",
+     "부장님께 오늘 처리할 범위를 함께 정해 달라고 요청하고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R80_N193_GUARD",
+   "group": "round80",
+   "source": "80회차 · 가드 — 일반 수업 설계 질문은 한 문제로 좁히기 블록에 뺏기지 않는다(lesson 유지)",
+   "question": "4학년 교실교육과정 재구성으로 학급자치 다모임 수업 어떻게 설계할까?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "lesson",
+    "prompt_not_includes": [
+     "[한꺼번에 밀린 업무 — 한 문제로 좁히기(닷 193·뮤즈 194)]"
+    ]
+   }
+  },
+  {
+   "id": "R80_B7980_FIELD",
+   "group": "round80",
+   "source": "80회차 · 🧠 배치 79 — 방학 도서관 순번·학운위 업무·감님(교감)·병가 인사 불이익",
+   "question": "방학 중에 교사가 순번대로 도서관 근무도 하고, 학운위 업무도 교사가 맡고 있어요. 교감(감님)이 장학 수업에 관심이 많고 병가 내면 인사 불리하다는 분위기예요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "「감님」(교감을 줄여 부르는 은어)",
+     "학운위 업무 교사 담당",
+     "병가 부정 인식과 「병가 내면 2024년 인사 불이익」",
+     "IB 후보학교 투표 찬반 내역 확인 가능"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R80_B7980_IB",
+   "group": "round80",
+   "source": "80회차 · 🧠 배치 79·80 — IB 후보학교 투표 찬반 확인 가능·미지원 강행",
+   "question": "IB 후보학교 투표에서 찬반 내역이 확인 가능하다고 하고, 아무도 지원하지 않았는데 IB를 진행했대요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "IB 후보학교 투표 찬반 내역 확인 가능",
+     "아무도 지원하지 않은 IB 강행",
+     "IB 교육과정 도입 강요"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "IB 도입은 누가 결정하나요?"
+   }
+  },
+  {
+   "id": "R80_B7980_BOGYUL",
+   "group": "round80",
+   "source": "80회차 · 🧠 배치 80 — 보결강사 부재로 전담교사 보결 투입·「입김이 센 편」",
+   "question": "외부 보결 인원이 안 구해지고 전담교사가 보결을 많이 들어가요. 입김 센 편이라는 후기도 있어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "보결강사 부재로 전담교사가 보결에 많이 투입",
+     "「입김이 센 편」"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "보결강사가 없을 때 전담 보결이 맞나요?"
+   }
+  },
+  {
+   "id": "R80_REGION2026_DOMAIN",
+   "group": "round80",
+   "source": "80회차 · v2.02.17 지역분석 2026 공개 표 연동 — 시·도 2곳 분야별 지수 8종(전국 행·n 포함)",
+   "question": "2026년 부산과 서울 분야별 지수 비교해줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "answer_text_source": "template",
+    "must_include": [
+     "2026년 분야별 지수 8종을 나란히 놓았어요(전국 행 포함)",
+     "| 분야 | 부산 | 서울 | 전국 |",
+     "교직관행 — 기존 관행을 따르라는 압력 | 42.0 (n=90개교) | 38.4 (n=101개교) | 36.6 (n=1,085개교) |",
+     "유효 학교 수(n)와 응답 구성이 다르면",
+     "지역 순위 자체가 무의미한 건 아니에요",
+     "2026년에만 있는 지수라 2023~2025년 역대 지수·백분위와 직접 비교하지 않아요",
+     "2026-12-25 21:56 KST"
+    ],
+    "must_not_include": [
+     "예상:"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_labels_include": [
+     "2026 조퇴 구두보고 비교",
+     "2026 분야별 지수 읽는 법"
+    ],
+    "links_include": [
+     "search.html"
+    ]
+   }
+  },
+  {
+   "id": "R80_REGION2026_DOMAIN_PICK",
+   "group": "round80",
+   "source": "80회차 · 2026 표 연동 — 고른 분야(업무부하)만 비교",
+   "question": "2026년 부산과 서울 업무부하 지수 비교해줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "2026년 분야별 지수 중 고른 분야를 나란히 놓았어요",
+     "업무부하 — 근무 외 연락·담임 업무·휴식 제약 | 34.3 (n=71개교) | 36.2 (n=92개교) | 33.5 (n=845개교) |"
+    ],
+    "must_not_include": [
+     "교직관행 —"
+    ]
+   }
+  },
+  {
+   "id": "R80_REGION2026_Q",
+   "group": "round80",
+   "source": "80회차 · 2026 표 연동 — 문항 평균(출근 시각, time HH:MM)",
+   "question": "2026년 부산과 서울 출근 시각 비교해줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "「학교가 정한 통상적인 출근 시각을 알려 주세요.」 응답을 나란히 놓았어요",
+     "| 지역 | 평균 시각 | 유효 응답 | 유효 학교 |",
+     "| 부산 | 08:25 | 135명 | 99개교 |",
+     "| 서울 | 08:33 | 116명 | 97개교 |",
+     "2026년 문항 응답은 2026년 조사 문항 체계로 공개된 값이라 2025년 이하 문항 결과와 정의·척도가 달라요"
+    ],
+    "must_not_include": [
+     "예상:"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R80_REGION2026_MULTI",
+   "group": "round80",
+   "source": "80회차 · 2026 표 연동 — 다중선택 상위 5개(담당 행정업무)",
+   "question": "2026년 부산과 서울 담당 행정업무 비교해줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "| 지역 | 1위 | 2위 | 3위 | 4위 | 5위 | 유효 응답 |",
+     "예산 품의 80.6% | 교과서 구입 78.4% | 학교 홈페이지 관리 76.1% | 정보공시 73.1% | 물품 구입 65.7%",
+     "유효 응답을 분모로 한 선택 비율 상위 5개",
+     "Q31·Q50·Q51은 공개하지 않아요"
+    ]
+   }
+  },
+  {
+   "id": "R80_REGION2026_OFFICE_LV1",
+   "group": "round80",
+   "source": "80회차 · 2026 표 연동 — 시군구 → 교육지원청 단위(Lv.1)",
+   "question": "2026년 부산 동래구와 서울 강남구 조퇴 구두보고 비교해줘",
+   "level": 1,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "| 지역 | 평균 | 가장 가까운 보기 | 유효 응답 | 유효 학교 |",
+     "| 부산 동래교육지원청 | 1.80 / 5 | 그렇지 않다 | 19명 | 14개교 |",
+     "| 서울 강남서초교육지원청 | 2.00 / 5 ⚠ | 그렇지 않다 | 4명 | 2개교 |",
+     "유효 응답 15명 미만 또는 유효 학교 5개교 미만은 ⚠소표본으로 표시했어요"
+    ]
+   }
+  },
+  {
+   "id": "R80_REGION2026_OFFICE_LV0",
+   "group": "round80",
+   "source": "80회차 · 2026 표 연동 — Lv.0은 교육지원청 단위를 시·도로 강등하고 안내",
+   "question": "2026년 부산 동래구와 서울 강남구 조퇴 구두보고 비교해줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "| 부산 | 1.69 / 5 | 그렇지 않다 | 136명 | 100개교 |",
+     "교육지원청(시군구) 단위 2026 결과는 Lv.1(개인참여코드 인증)부터 볼 수 있어서"
+    ],
+    "must_not_include": [
+     "동래교육지원청"
+    ]
+   }
+  },
+  {
+   "id": "R80_REGION2026_YEAR_FOLLOWUP",
+   "group": "round80",
+   "source": "80회차 · 2026 표 연동 — 2025 다지역 비교 뒤 「2026년도 보여줘」 후속은 2026 분야별 지수 비교로",
+   "question": "2026년도 보여줘",
+   "context": {
+    "intent": "region_multi_compare",
+    "regions": [
+     {
+      "sidoName": "부산광역시",
+      "sidoStandard": "부산",
+      "sigungu": null
+     },
+     {
+      "sidoName": "서울특별시",
+      "sidoStandard": "서울",
+      "sigungu": null
+     }
+    ],
+    "questionKeys": [
+     "leave_verbal_report"
+    ],
+    "year": 2025
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "2026년 분야별 지수 8종을 나란히 놓았어요",
+     "2026-12-25 21:56 KST"
+    ],
+    "must_not_include": [
+     "2025년 기준으로"
     ]
    }
   }

@@ -1576,7 +1576,7 @@ test("74회차: 공유 노트 124·134 — 가족돌봄휴가·가족돌봄휴�
   const { INTERPRETATION_NOTICES } = await import("../js/school-qa-core.mjs");
   assert.match(INTERPRETATION_NOTICES.index_not_provided, /어떤 기준으로 보고 싶으세요\?/);
   assert.match(INTERPRETATION_NOTICES.index_not_provided, /한 가지 지표를 정해 주시면/);
-  assert.match(INTERPRETATION_NOTICES.index_not_provided, /지역별 지수 비교나 순위는 만들지 않습니다/);
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /여러 지역을 한 줄로 세우는 종합 순위는 만들지 않고/);
 });
 
 test("74회차 추가: 공유 노트 135(1060 첫 문장 순위 거절 제거·병가 60일·진단서 6일 초과·병조퇴 8시간) + 136(전국 평균에 해당 지역 포함 가중평균)", async () => {
@@ -1865,4 +1865,44 @@ test("79회차 소스 계약: 예상 머리표 제거·답변 문장 작성기 u
   assert.match(src, /또한 배치 78에서 확인된 교직원 화장실·주차 자리 부족·전담 시수 많음/);
   assert.match(src, /근무평가·성과급이 낮아지는 구조/);
   assert.match(src, /협조공문을 필수공문으로 잘못 전달/);
+});
+
+test("80회차 소스 계약: 공유 노트 182·183·189·193·194 + 2026 지역 표 연동 + 🧠 배치 79·80", async () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  const core = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
+  // 182·183 — 지역별 같은 점수 해석·전보 점수 비전국 공통·과밀학급 가산점 범위.
+  assert.match(src, /const CAREER_REGION_INDEX_DIFF_RE = /);
+  assert.match(src, /\[지역별 2026 분야별 지수 차이 — 같은 기준 확인과 확실함 구분\(닷 182·뮤즈 183\)\]/);
+  assert.match(src, /전보 점수는 전국 공통 점수표가 없다/);
+  assert.match(src, /과밀학급 담임 경력 월 0\.1점\(상한 3점\)은 같은 기준의 유치원·초등 특수교사 절에만 신설됐다/);
+  // 189 — 성과급 등급과 근무평가.
+  assert.match(src, /const CAREER_PERFORMANCE_PAY_RE = /);
+  assert.match(src, /\[성과급과 근무평가 — 연동되지만 같은 점수는 아니다\(뮤즈 189\)\]/);
+  assert.match(src, /정성 반영 비율 0~20%와 차등지급률 50~100%/);
+  // 194 — 겨울방학·41조 연수·연가.
+  assert.match(src, /const CAREER_WINTER_VACATION_LEAVE_RE = /);
+  assert.match(src, /\[겨울방학·41조 연수·연가 — 휴업일은 휴가가 아니다\(뮤즈 194\)\]/);
+  assert.match(src, /교원휴가에 관한 예규\(교육부예규 제104호, 2026\.2\.27\. 시행\)/);
+  // 193 — 한꺼번에 밀린 업무 한 문제로 좁히기.
+  assert.match(src, /const CAREER_PROBLEM_NARROW_RE = /);
+  assert.match(src, /\[한꺼번에 밀린 업무 — 한 문제로 좁히기\(닷 193·뮤즈 194\)\]/);
+  assert.match(src, /지금은 같이 정리해 드릴까요, 일단 들어 드릴까요\?/);
+  // v2.02.17 2026 지역·지원청 공개 표 연동.
+  assert.match(src, /beagu_region_2026_domain_v1/);
+  assert.match(src, /beagu_region_2026_question_v1/);
+  assert.match(src, /beagu_region_2026_question_option_v1/);
+  assert.match(core, /export function region2026QuestionIds/);
+  assert.match(core, /export function region2026DomainKeys/);
+  const m = await import("../js/school-qa-core.mjs");
+  const r = m.matchRegionMultiCompareQuery("2026년 부산과 서울 출근 시각 비교해줘", { catalog: m.FULL_QUESTION_CATALOG });
+  assert.equal(r.ok, true);
+  assert.equal(r.year, 2026);
+  assert.deepEqual(r.questions2026, ["Q19"]);
+  const r2 = m.matchRegionMultiCompareQuery("2026년 부산과 서울 업무부하 지수 비교해줘", { catalog: m.FULL_QUESTION_CATALOG });
+  assert.deepEqual(r2.domains, ["D26R4_04"]);
+  // 🧠 배치 79·80.
+  assert.match(src, /또한 배치 79에서 확인된 방학 중 교사 순번 도서관 근무/);
+  assert.match(src, /배치 80에서 확인된 학급 수 많아 학년 간 교류 단절/);
+  assert.match(src, /「감님」\(교감을 줄여 부르는 은어\)/);
+  assert.match(src, /「입김이 센 편」/);
 });

@@ -16,6 +16,9 @@ import {
 
 const SNAPSHOT_PATH = new URL("../fixtures/school-qa-synthetic-snapshot.json", import.meta.url);
 export const BASE_SNAPSHOT = JSON.parse(readFileSync(SNAPSHOT_PATH, "utf8"));
+const REGION_2026_PATH = new URL("../fixtures/school-qa-region-2026-synthetic.json", import.meta.url);
+const REGION_2026_FIXTURE = JSON.parse(readFileSync(REGION_2026_PATH, "utf8"));
+function asArray(v) { return Array.isArray(v) ? v : []; }
 
 const ENTRY_BY_YEAR_ID = new Map();
 for (const item of FULL_QUESTION_CATALOG) {
@@ -271,6 +274,34 @@ async function mockFetch(url, init = {}) {
     const auth = String(init.headers?.Authorization ?? init.headers?.authorization ?? "");
     if (!auth.startsWith("Bearer ")) return jsonResponse({ msg: "no auth" }, 401);
     return jsonResponse({ id: state.authUser });
+  }
+  // 2026 지역·지원청 공개 표(v2.02.17) — 다중 지역 비교 2026 연동 시험용 합성 표.
+  if (u.includes("/rest/v1/beagu_region_2026_")) {
+    const table = u.includes("beagu_region_2026_domain_v1") ? "domain"
+      : u.includes("beagu_region_2026_question_option_v1") ? "option" : "question";
+    const q = new URL(u);
+    const inOrEq = (param) => {
+      const v = q.searchParams.get(param);
+      if (!v) return null;
+      const m = /^in\.\((.*)\)$/.exec(v);
+      if (m) return new Set(m[1].split(",").map((x) => x.trim().replace(/^"|"$/g, "")));
+      return new Set([v.replace(/^eq\./, "").replace(/^"|"$/g, "")]);
+    };
+    const rk = inOrEq("region_key");
+    const scope = (q.searchParams.get("scope") || "").replace(/^eq\./, "");
+    const dk = inOrEq("domain_key");
+    const qid = inOrEq("question_id");
+    let rows = asArray(REGION_2026_FIXTURE[table]).filter((r) =>
+      (!rk || rk.has(r.region_key)) &&
+      (!scope || r.scope === scope) &&
+      (!dk || dk.has(r.domain_key)) &&
+      (!qid || qid.has(r.question_id))
+    );
+    if (table === "domain" && scope === "office") {
+      // 실제 표처럼 지원청 목록은 domain_key 하나만 남겨 돌려준다(select 필드 무시는 다른 mock과 같음).
+      rows = rows.filter((r) => r.domain_key === "D26R4_01");
+    }
+    return jsonResponse(rows);
   }
   if (u.includes("/rest/v1/qa_questions")) return new Response(null, { status: 201 });
   if (u.includes("/rest/v1/qa_chat_threads")) {

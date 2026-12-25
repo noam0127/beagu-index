@@ -794,6 +794,8 @@ export function matchRegionMultiCompareQuery(text, options = {}) {
               regions: ctxRegions, itemKeys: ctxItems.length ? ctxItems : [key],
               year: explicitYear ?? context.year ?? null,
               sort: { key, dir: asc ? "asc" : "desc" },
+              questions2026: region2026QuestionIds(raw),
+              domains: region2026DomainKeys(raw, explicitYear ?? null),
             };
           }
         }
@@ -802,6 +804,8 @@ export function matchRegionMultiCompareQuery(text, options = {}) {
             ok: true, source: "context",
             regions: ctxRegions, itemKeys: ctxItems,
             year: explicitYear, sort: null,
+            questions2026: region2026QuestionIds(raw),
+            domains: region2026DomainKeys(raw, explicitYear),
           };
         }
       }
@@ -825,8 +829,14 @@ export function matchRegionMultiCompareQuery(text, options = {}) {
   const itemKeys = hits.length > 0
     ? hits
     : (ctxItems.length > 0 ? ctxItems : [...REGION_MULTI_COMPARE_DEFAULT_ITEM_KEYS]);
+  // 2026년 문항·분야(공개 표 연동) — 2026년 질문이면 문항 힌트(Q01~Q49)와 분야별 지수 8종을 고른다.
+  const resolvedYear = explicitYear ?? (context && context.intent === "region_multi_compare" ? context.year ?? null : null);
+  const questions2026 = region2026QuestionIds(raw);
+  const domains = region2026DomainKeys(raw, resolvedYear);
   // 선택지 하나를 지정한 2시도×1문항 비교는 기존 AI 계획의 선택지 필터(value) 경로에 맡긴다.
-  if (regions.length === 2 && regions.every((r) => !r.sigungu) && itemKeys.length === 1 &&
+  // (2026년 문항은 선택지 구조가 달라 이 가드를 적용하지 않는다.)
+  if (resolvedYear !== 2026 && questions2026.length === 0 &&
+      regions.length === 2 && regions.every((r) => !r.sigungu) && itemKeys.length === 1 &&
       regionMultiQuestionPicksOption(hay, itemKeys[0])) {
     return { ok: false };
   }
@@ -841,9 +851,70 @@ export function matchRegionMultiCompareQuery(text, options = {}) {
     ok: true, source: "rule",
     regions,
     itemKeys,
-    year: explicitYear ?? (context && context.intent === "region_multi_compare" ? context.year ?? null : null),
+    year: resolvedYear,
     sort,
+    questions2026,
+    domains,
   };
+}
+
+// ---------------------------------------------------------------------------
+// 다중 지역 비교 — 2026 공개 표(beagu_region_2026_domain_v1·question_v1·question_option_v1) 매칭
+// 2026-12-26 80회차 · v2.02.17 「지역을 풀어내는 코트」 공개 표 연동.
+//   - 2026년 분야별 지수 8종(0~100, 높을수록 부담)과 2026년 문항별 응답(순서형 평균·시간 HH:MM·
+//     다중선택/비순서 단일선택 상위 5개)을 2곳 이상 지역·지원청 비교에 바로 쓴다.
+//   - 2025년 이하 공개 승인 문항과 섞지 않는다(문항 체계·척도가 달라 연도 증감으로 읽지 않는다).
+// ---------------------------------------------------------------------------
+export const REGION_2026_QUESTION_HINTS = Object.freeze([
+  ["Q01", /(?:회식|친목|체육|배구)[^.?!\n]{0,16}(?:참여|빠져|빠지|안\s*해|불참|거절)[^.?!\n]{0,12}(?:자연|가능|선택|분위기)|(?:빠져도|안\s*해도)\s*(?:괜찮|되는)|빠지지\s*않아도/],
+  ["Q02", /(?:조퇴|연가)[^.?!\n]{0,14}(?:구두|보고|찾아가|직접)/],
+  ["Q03", /병가[^.?!\n]{0,16}(?:허락|자제|절차|눈치|부정|요구)/],
+  ["Q12", /방학[^.?!\n]{0,14}(?:근무조|당번)/],
+  ["Q13", /(?:성별|나이)[^.?!\n]{0,14}(?:비공식|업무|차별)/],
+  ["Q18", /(?:새\s*학년|새학년)[^.?!\n]{0,12}(?:출근일|지정\s*출근)/],
+  ["Q19", /출근\s*(?:시각|시간)/],
+  ["Q20", /퇴근\s*(?:시각|시간)/],
+  ["Q21", /(?:업무\s*연락|퇴근\s*후[^.?!\n]{0,10}연락|휴일[^.?!\n]{0,10}연락)/],
+  ["Q22", /장기\s*재직\s*휴가/],
+  ["Q23", /(?:주당|정규)\s*수업\s*시수|수업\s*시수/],
+  ["Q24", /공문[^.?!\n]{0,10}(?:건수|몇\s*건|개수|많이)|한\s*달[^.?!\n]{0,8}공문/],
+  ["Q25", /성적표[^.?!\n]{0,10}(?:안내|연간|몇\s*회|횟수)/],
+  ["Q26", /(?:담당|맡는|하는)\s*행정\s*업무|행정\s*업무[^.?!\n]{0,10}(?:담당|상위|많|뭐|무엇|목록|종류)/],
+  ["Q29", /하이톡/],
+  ["Q30", /수업\s*중[^.?!\n]{0,10}학생\s*분리|학생\s*분리가?\s*필요/],
+  ["Q34", /교외\s*체험\s*학습|체험\s*학습[^.?!\n]{0,10}(?:횟수|몇\s*회|회수)/],
+  ["Q37", /스포츠\s*활동/],
+  ["Q38", /(?:업무|근무)\s*중[^.?!\n]{0,10}(?:휴식|쉴|잠시\s*쉬)/],
+  ["Q39", /주차\s*공간|주차\s*(?:난|사정|여건|어때|어떻)/],
+  ["Q43", /교실[^.?!\n]{0,6}(?:기기|전자\s*칠판)/],
+  ["Q49", /종합\s*평가/],
+]);
+
+export function region2026QuestionIds(text) {
+  const hay = normalizeKoreanQuery(text);
+  if (!hay) return [];
+  const out = [];
+  for (const [id, re] of REGION_2026_QUESTION_HINTS) {
+    if (re.test(hay)) out.push(id);
+  }
+  return out.slice(0, 2);
+}
+
+// 2026년 분야별 지수 8종 중 질문이 고른 분야(D26R4_0x). 「지수·점수」·분야별 표시나 2026년 표시가
+// 있어야만 분야 이름 충돌(예: 「학교 환경」)로 엉뚱하게 잡히지 않는다.
+export function region2026DomainKeys(text, year) {
+  const hay = normalizeKoreanQuery(String(text ?? ""));
+  if (!hay) return [];
+  const compact = hay.replace(/\s+/g, "");
+  const cue = DOMAIN_INDEX_CUE_RE.test(hay);
+  if (!cue && !DOMAIN_INDEX_WORD_RE.test(hay) && year !== 2026) return [];
+  const hits = [];
+  for (const d of DOMAIN_INDEX_2026) {
+    if (d.key === "D26R4_03" && /업무\s*[·•,ㆍ]?\s*복무\s*관행|업무복무관행/.test(hay) && !cue) continue;
+    const keys = d.keywords.map((k) => normalizeKoreanQuery(k).replace(/\s+/g, ""));
+    if (keys.some((k) => compact.includes(k))) hits.push(d.key);
+  }
+  return hits;
 }
 
 export function extractSchoolQuery(text) {
@@ -4744,7 +4815,7 @@ export const INTERPRETATION_NOTICES = Object.freeze({
   index_meaning:
     "배구지수는 교사 설문 응답을 종합해 그해 비교 안에서의 상대적 위치를 보여 주는 값입니다. 2025년 백분위는 높을수록 교사 부담이 상대적으로 크다는 방향으로 읽고, 개인에게 맞는 학교인지는 문항별 공개 결과를 함께 봐야 합니다.",
   index_not_provided:
-    "어떤 기준으로 보고 싶으세요? 업무부하가 적은 학교, 복무관행 부담이 적은 학교처럼 한 가지 지표를 정해 주시면, 그 지표의 공개된 범위 안에서 학교별 순위와 비교를 볼 수 있어요(같은 지표·같은 연도의 공개 승인 자료만 쓰고, 기준연도·유효 학교 수·공개 범위와 응답 수(n)를 함께 붙이며, 소표본이면 순위보다 주의 문구를 먼저 둬요). 좋은 학교를 하나의 점수로 합친 종합 순위는 만들지 않아요. Q&A는 2023~2025년 공개 승인된 문항별 대표값·분포와 학교 비교, 2026년 분야별 지수 8종(회원번호 Lv.1 이상, 개별 학교 0~100 참고값)을 안내하고, 지역별 지수 비교나 순위는 만들지 않습니다. 2026년 분야별 지수는 순위·등급이 아니며 높을수록 해당 항목의 교사 부담이 크다는 뜻이고 연도 간 직접 비교할 수 없어요.\n\n근무할 곳을 고르는 기준이 궁금하시다면 ① 2025년 공개 승인된 지역·문항별 비율(조퇴 구두보고·업무분장 원칙·방학 근무 등)과 학교별 문항 결과 비교 ② 전보 전에 확인할 다섯 가지 기준(시간자율형·수업집중형·관계안정형·위기대응형·생활균형형)을 안내해 드려요. 지역 이름과 궁금한 항목을 알려 주시면 그 지역 비율부터 보여 드릴게요.",
+    "어떤 기준으로 보고 싶으세요? 업무부하가 적은 학교, 복무관행 부담이 적은 학교처럼 한 가지 지표를 정해 주시면, 그 지표의 공개된 범위 안에서 학교별 순위와 비교를 볼 수 있어요(같은 지표·같은 연도의 공개 승인 자료만 쓰고, 기준연도·유효 학교 수·공개 범위와 응답 수(n)를 함께 붙이며, 소표본이면 순위보다 주의 문구를 먼저 둬요). 좋은 학교를 하나의 점수로 합친 종합 순위는 만들지 않아요. Q&A는 2023~2025년 공개 승인된 문항별 대표값·분포와 학교 비교, 2026년 분야별 지수 8종(회원번호 Lv.1 이상, 개별 학교 0~100 참고값)과 2026년 지역·지원청 분야별 지수 8종·문항별 응답(지역 집계)을 안내합니다. 여러 지역을 한 줄로 세우는 종합 순위는 만들지 않고, 같은 해·같은 분야 공개 지표 안에서의 비교만 해요. 2026년 분야별 지수는 순위·등급이 아니며 높을수록 해당 항목의 교사 부담이 크다는 뜻이고 연도 간 직접 비교할 수 없어요.\n\n근무할 곳을 고르는 기준이 궁금하시다면 ① 2025년 공개 승인된 지역·문항별 비율(조퇴 구두보고·업무분장 원칙·방학 근무 등)과 학교별 문항 결과 비교 ② 전보 전에 확인할 다섯 가지 기준(시간자율형·수업집중형·관계안정형·위기대응형·생활균형형)을 안내해 드려요. 지역 이름과 궁금한 항목을 알려 주시면 그 지역 비율부터 보여 드릴게요.",
   junior_teacher_ratio:
     "2급 정교사 비율은 교사 자격 통계로, 신규교사 비율이나 기피학교 여부를 뜻하지 않습니다. 2급 정교사 비율로 신규교사 비율을 대신 계산하지 않습니다.",
   privacy:
@@ -4752,7 +4823,7 @@ export const INTERPRETATION_NOTICES = Object.freeze({
   not_surveyed:
     "질문하신 항목은 2023~2026 조사 문항에서 확인되지 않습니다. 조사되지 않은 내용을 '없다'고 단정하지 않으며, 조사된 다른 문항을 물어보시면 공개 승인된 결과로 안내합니다.",
   service_scope:
-    "Q&A는 2023~2025년 공개 승인된 조사 문항(지역 비율·조건별 학교 목록·개별 학교 대표값·학교 비교·연도별 변화·복합 조건)과 공개된 학교 기본정보, 2026년 분야별 지수 8종(회원번호 Lv.1 이상, 개별 학교 단위)을 안내합니다. 2026년 문항별 결과는 아직 공개 전입니다.",
+    "Q&A는 2023~2025년 공개 승인된 조사 문항(지역 비율·조건별 학교 목록·개별 학교 대표값·학교 비교·연도별 변화·복합 조건)과 공개된 학교 기본정보, 2026년 분야별 지수 8종(회원번호 Lv.1 이상, 개별 학교 단위), 2026년 지역·지원청 분야별 지수 8종과 문항별 응답(지역 집계)을 안내합니다. 개별 학교의 2026년 문항별 결과는 아직 공개 전입니다.",
   judgment_limit:
     "조사 결과는 학교의 관행을 보여 주는 참고 자료이며 특정 관리자나 학교를 단정적으로 평가하지 않습니다. 문항별 공개 결과를 함께 확인해 주세요.",
   missing_data:

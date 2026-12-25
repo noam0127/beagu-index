@@ -402,11 +402,12 @@ test("65회차: 다중 지역 비교는 되묻지 않고 첫 답에 마크다운
   assert.match(String(sorted.data.message), /정렬 기준은 「조퇴 구두보고」의 대표값이 「안 하면 누가 하라고 시킨다\(강요\)」 · 「구두보고 없이 조퇴할 수 없다\(강요\)」인 학교의 비율이에요/);
   assert.match(String(sorted.data.message), /정렬 1위인 .+ n=\d+개교로 응답이 적어요/);
 
-  // 연도만 바꾼 후속 — 2026 문항은 공개 승인 전임을 밝히고 2025년 표로 안내한다
+  // 연도만 바꾼 후속 — 2026년은 새 조사 문항 체계라 2025년 문항 표와 섞지 않고, 2026 지역 분야별 지수 8종 비교로 안내한다(80회차 v2.02.17 표 연동).
   const y26 = await askEdge("2026년도 보여줘", { level: 1, aiLevel: "basic", context: r.data.plan_context });
   assert.equal(y26.data.status, "answered");
-  assert.match(String(y26.data.message), /2026년 문항별 결과는 아직 공개 승인 전이에요/);
-  assert.equal(y26.data.year, 2025);
+  assert.equal(y26.data.year, 2026);
+  assert.match(String(y26.data.message), /2026년 분야별 지수 8종을 나란히 놓았어요/);
+  assert.match(String(y26.data.message), /2026년에만 있는 지수라 2023~2025년 역대 지수·백분위와 직접 비교하지 않아요/);
 });
 
 test("65회차: 다중 지역 비교의 공개 범위 — Lv.0은 시도 단위만(시군구는 시도로 강등 안내), Lv.1은 시군구 단위", async () => {
