@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-25T11:16:47.112Z",
- "round": "70회차",
+ "updatedAt": "2026-12-25T11:36:09.800Z",
+ "round": "71회차",
  "passRatePct": 100,
  "passIds": [
   "G001",
@@ -67,6 +67,14 @@
   "R70_N97B",
   "R70_DOM_FU",
   "R70_N98",
-  "R70_N99"
+  "R70_N99",
+  "R71_N106",
+  "R71_N106_FU1",
+  "R71_N106_VAR",
+  "R71_N106_VAR2",
+  "R71_SRC_FINE",
+  "R71_SRC_LEGAL",
+  "R71_SRC_RIGHTS",
+  "R71_N98_PARENT"
  ]
 }

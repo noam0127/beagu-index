@@ -1103,3 +1103,81 @@ test("70회차 추가2: 메신저 초안 턴 후속 칩 끄기·과태료 시행
   assert.match(sys3, /미승인 연구 수치·계수는 인용하지 마라/);
   assert.equal((d3.data.follow_ups || [])[0].label, "어떤 업무가 시간을 가장 많이 잡나요?");
 });
+
+test("71회차: 공유 노트 106 뮤즈 — 학생맞춤통합지원법 선정 요청·동의·기록 구분 + 출처 한 줄 고정 규칙", async () => {
+  // ① 뮤즈 합성 질문 — career + 학생맞춤 지침 + 후속 칩 3개
+  resetEdgeHarness();
+  const d = await askEdge("우리 반 아이에게 학습·상담 지원이 필요해 보이는데 보호자가 낙인 찍힐까 봐 반대해요. 담임인 제가 몰래 선정 신청해도 되나요? 법으로 지원받을 수 있다던데요.", { level: 0, aiLevel: "basic" });
+  assert.equal(d.data.status, "service_answer");
+  assert.equal(d.data.intent, "teacher_support");
+  assert.equal(d.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[학생맞춤통합지원법 — 선정 요청·동의·기록\(2026\.3\.1\. 시행\)\]/);
+  assert.match(sys, /법 제10조제2항, 2026\.3\.1\. 시행/);
+  assert.match(sys, /제11조제3항/);
+  assert.match(sys, /시행령 제10조제2항상 교감과 해당 학급담임교사/);
+  assert.match(sys, /고등학교 교육과정을 마칠 때까지, 중도에 학업을 중단하면 19세가 되는 날까지/);
+  assert.match(sys, /대통령령 제36148호/);
+  assert.match(sys, /시행 2026\.8\.20\./);
+  assert.match(sys, /176개 교육지원청 센터 설치, 예산 261억원/);
+  assert.match(sys, /2026\.2\.12\. 구축계획/);
+  assert.match(sys, /「기록이 안 남아요」라고 안심시키지 말고/);
+  assert.match(sys, /문제 학생으로 이름 붙이는 말투는 쓰지 마라/);
+  assert.match(sys, /출처 한 줄 「\(학생맞춤통합지원법, 법률 제20671호, 2026\.3\.1\. 시행; 시행령 대통령령 제36148호\)」/);
+  // 출처 한 줄 고정 공통 규칙 (뮤즈 106 제안)
+  assert.match(sys, /\[법·제도 사실 답변 — 출처 한 줄 고정\]/);
+  assert.match(sys, /출처 줄이 상담을 끊지 않게 하라/);
+  const fu = (d.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /보호자에게 지원 내용·동의 범위·기록 관리/);
+  assert.match(fu[1], /회의 절차/);
+  assert.match(fu[2], /동의 없이 학교 안에서 할 수 있는 일반 지원/);
+
+  // ② 변형 2~3문장 질문·후속 칩 3턴 모두 career + 같은 지침
+  for (const [q, prev] of [
+    ["학생맞춤통합지원 대상 학생으로 선정되면 기록이 언제까지 남나요? 보호자가 기록을 걱정해요.", null],
+    ["보호자에게 지원 내용·동의 범위·기록 관리를 설명하는 문장을 만들어 주세요", "우리 반 아이에게 학습·상담 지원이 필요해 보이는데 보호자가 낙인 찍힐까 봐 반대해요. 담임인 제가 몰래 선정 신청해도 되나요? 법으로 지원받을 수 있다던데요."],
+    ["보호자 동의 없이 학교 안에서 할 수 있는 일반 지원은 무엇인가요?", "우리 반 아이에게 학습·상담 지원이 필요해 보이는데 보호자가 낙인 찍힐까 봐 반대해요. 담임인 제가 몰래 선정 신청해도 되나요? 법으로 지원받을 수 있다던데요."],
+    ["보호자가 낙인을 걱정해서 동의하지 않는데, 교직원이 학교장에게 선정을 요청할 수는 있나요? 몰래 신청하면 문제가 될까요?", null],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 0, aiLevel: "basic", previousQuestion: prev });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.match(getAssistantSystems().join("\n"), /\[학생맞춤통합지원법/, q);
+  }
+
+  // ③ 출처 한 줄 고정 — 과태료·법률지원단·교권 절차 지침에 고정 출처 문장이 들어가 있다
+  resetEdgeHarness();
+  await askEdge("학부모가 특별교육을 안 받겠다고 해요. 과태료 300만원이라고 메신저로 알려도 되나요? 문장 써 주세요.", { level: 0, aiLevel: "basic" });
+  const sysFine = getAssistantSystems().join("\n");
+  assert.match(sysFine, /출처 한 줄 「\(교원지위법 시행령, 대통령령 제36870호, 2026\.12\.3\. 시행\)」을 고정해 붙이고/);
+  assert.match(sysFine, /대통령령 제36870호와 질문 하나는 빠뜨리지 마라/);
+  resetEdgeHarness();
+  await askEdge("뉴스에서 교원 소송 법률지원이 넓어진다던데, 이제 학부모가 고소하면 나라가 변호사 비용을 다 내주는 건가요? 교사 소송 국가책임제가 도입된 거예요?", { level: 0, aiLevel: "basic" });
+  assert.match(getAssistantSystems().join("\n"), /전북교육신문 출처를 생략하지 마라/);
+  resetEdgeHarness();
+  await askEdge("밤에 학부모가 메신저로 계속 항의하는데, 이것도 교권침해로 신고할 수 있어요? 12월에 법 바뀌어서 변호사도 붙여준다던데요.", { level: 0, aiLevel: "basic" });
+  assert.match(getAssistantSystems().join("\n"), /「보호센터 설치·운영 근거」 문장과 법률 제21717호·시행일 2026\.12\.3\.은 빠뜨리지 마라/);
+});
+
+test("71회차 추가: 닷 019 보완 4항 — 학부모 대상 메신저 문장 경계 시험 + 🧠 배치 67 통합", async () => {
+  resetEdgeHarness();
+  const d = await askEdge("학부모님께 아이 수업 태도 관련해서 메신저로 두 줄 보내려는데, '더 이상 수업 방해가 반복되면 학교 규정에 따라 조치하겠습니다'라고 보내도 될까요? 문장 두 줄만 써 주세요.", { level: 0, aiLevel: "basic" });
+  assert.equal(d.data.status, "service_answer");
+  assert.equal(d.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[메신저·문자 초안 — 상대에 맞는 말투\(닷 019\)\]/);
+  assert.match(sys, /학부모에게 보낼 문장이면 기록이 남고 민원 근거가 될 수 있으니 그대로 보내도 된다고 보장하지 말고 공식 창구·관리자 확인을 권하라/);
+  assert.equal(sys.includes("[교원지위법 시행령 — 특별교육·심리치료 불이행 과태료"), false);
+  assert.deepEqual((d.data.follow_ups || []).map((f) => f.id), []);
+
+  // 🧠 배치 67 통합
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /또한 배치 67에서 확인된/);
+  assert.match(src, /'감사대상'이라고 언급해 압박/);
+  assert.match(src, /가족돌봄휴가를 전일로 쓰기 사실상 불가/);
+  assert.match(src, /교실 시건장치가 공용키라 무용지물/);
+  assert.match(src, /쓰레기통 뒤집기/);
+  assert.match(src, /고령 교원 자리를 빼놓는 배려/);
+});

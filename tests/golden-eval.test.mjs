@@ -30,7 +30,7 @@ test("골든 평가셋 구성: 문항마다 id·질문·기대 라우팅이 있�
     );
   }
   const groups = new Set(SET.cases.map((c) => c.group));
-  for (const g of ["core-golden", "shared-note-63to68", "round69", "round70"]) {
+  for (const g of ["core-golden", "shared-note-63to68", "round69", "round70", "round71"]) {
     assert.equal(groups.has(g), true, `그룹 누락: ${g}`);
   }
 });
