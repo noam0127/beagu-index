@@ -1176,3 +1176,49 @@ test("학교명+지역 붙여쓰기(태장초수원·화성하길초)도 school_
   assert.equal(leading.query.intent, "school_info");
   assert.equal(leading.query.schoolQuery, "화성하길초");
 });
+
+test("63회차: 두세 문장 상담형 글은 일상 위로 응대로 가로채지 않고, 새 상담 신호(교육활동 침해·전보 어려움·버티기)로 Edge 상담에 잇는다", () => {
+  // 1) core: 두세 문장으로 처지를 설명하고 도움을 묻는 글은 small talk가 아니다(Edge 교사 상담 경로로 간다).
+  for (const q of [
+    "전보가 어려워 내년에도 같은 학교에 있어야 해요. 회의 때마다 의견을 말하기가 힘들어요. 어떻게 버티죠?",
+    "학부모가 단톡방에서 매일 밤 민원을 넣어요. 수업 중에도 계속 연락이 와요. 어떻게 해야 할까요?",
+    "조퇴할 때 관리자에게 메시지까지 보내고 사유를 적어야 결재가 나요. 이건 일반적인 복무 절차인가요?",
+  ]) {
+    assert.equal(matchSmallTalk(q).ok, false, q);
+  }
+  // 짧은 한 문장 하소연·회의가 많아 피곤하다는 말은 그대로 위로 응대한다.
+  assert.equal(matchSmallTalk("오늘 좀 피곤해").ok, true);
+  assert.equal(matchSmallTalk("오늘 회의가 많아서 피곤해요. 어떡하죠?").ok, true);
+  assert.equal(matchSmallTalk("볼리야, 오늘 좀 피곤해. 응원 한마디 해줘").ok, true);
+
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 2) CAREER_SIGNAL_RE가 교육활동 침해·전보 어려움·버티기·조퇴 절차를 잡는다.
+  const careerAt = src.indexOf("const CAREER_SIGNAL_RE =");
+  const careerMatch = src.slice(careerAt).match(/\n\s*\/([\s\S]+?)\/u;/);
+  assert.ok(careerMatch, "CAREER_SIGNAL_RE 정규식 추출");
+  const careerRe = new RegExp(careerMatch[1], "u");
+  for (const [label, q] of [
+    ["교육활동 침해", "학부모가 온라인으로 반복 민원을 넣고 비대면 수업까지 방해해요. 이것도 교육활동 침해인가요? 제가 뭘 해야 하죠?"],
+    ["전보 어려움", "전보가 어려워 내년에도 같은 학교에 있어야 해요. 회의 때마다 의견을 말하기가 힘들어요. 어떻게 버티죠?"],
+    ["조퇴 절차", "조퇴할 때 관리자에게 메시지까지 보내고 사유를 '개인 용무'로 적어야 결재가 나요. 이건 일반적인 복무 절차인가요?"],
+    ["장학사 출신", "교장·교감 두 분 모두 장학사 출신이라 학교 실무를 잘 모르는 것 같아요. 결재가 자주 막혀요."],
+  ]) {
+    assert.ok(careerRe.test(q), label);
+  }
+  // 3) 교권 절차 지침에 2026.12.3. 시행 교원지위법 제19조 개정(비대면·현저한 지장 민원)이 들어가고, 확정 단정·법률 자문 대체 금지를 함께 말한다.
+  assert.match(src, /교원지위법\(교원의 지위 향상 및 교육활동 보호를 위한 특별법\) 제19조\(법률 제21717호, 2026\.6\.2\. 일부개정\)/);
+  assert.match(src, /비대면 활동이 포함/);
+  assert.match(src, /현저한 지장을 주는 방식/);
+  assert.match(src, /확정 단정하지 말고 사안별 사실관계와 교육\(지원\)청 교권보호위원회 심의·의결 등 절차/);
+  assert.match(src, /법률 자문을 대신하지 않음을 한 문장으로 밝혀라/);
+  // 4) 해결중심 상담 지침(예외 질문·작은 변화)은 career 상담에만, 교권·민원 질문에는 붙이지 않는다.
+  assert.match(src, /\[해결중심 상담 — 예외 질문과 작은 변화\]/);
+  assert.match(src, /context\.supportKind === "career" && !\/교권\|교보위/);
+  assert.match(src, /상담자 척도\(0~10점\)를 배구지수와 섞지 마라/);
+  assert.match(src, /답변 끝에 한 번에 하나만 던지고, 실제로 있었던 예외를 꾸며내지 마라/);
+  // 5) 🧠 배치 57~58 현장 통찰이 [현장 고충·은어 이해]에 들어 있다.
+  assert.match(src, /배치 57~58에서 확인된/);
+  assert.match(src, /유리문 연구실로 외부 시선 노출/);
+  assert.match(src, /1인 다역\(학년부장·업무부장·담임 겸임\)/);
+  assert.match(src, /교직원 관계 양호·조심스러운 분위기\(배려인지 눈치인지 확인\)/);
+});

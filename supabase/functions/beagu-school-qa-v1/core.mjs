@@ -2571,6 +2571,15 @@ export function matchSmallTalk(text, options = {}) {
       && ["praise", "tired", "comfort", "sick", "sleep", "mood", "celebration"].includes(hit.id)) {
     return { ok: false };
   }
+  // 여러 문장으로 처지를 설명하고 도움을 묻는 상담형 글은 한 줄 위로 응대로 가로채지 않는다.
+  // (「전보가 어려워 내년에도 같은 학교에 있어야 해요. 회의 때마다 의견을 말하기가
+  //  힘들어요. 어떻게 버티죠?」 → Edge 교사 상담 경로가 예외 질문·작은 변화로 답한다)
+  if (["tired", "comfort", "sick", "sleep", "anxious", "frustrated", "lonely", "class_day", "paperwork", "weekday_feel", "affirmation"].includes(hit.id)
+      && /[.?!？]\s*\S[\s\S]*[.?!？]/u.test(raw)
+      && /(?:전보|발령|근무지|업무\s*분장|학부모|민원|교권|관리자|교장|교감|동료|복무|병가|조퇴|연가|방학\s*근무|회의.{0,20}의견|의견.{0,20}회의)/.test(raw)
+      && /(?:어떻게|어떡|버티|버텨|해결|방법|조언|고민)/.test(raw)) {
+    return { ok: false };
+  }
   if (hit.id === "praise" && /\?/.test(raw) && !/볼리/.test(raw)
       && DEFAULT_SIDO.some((r) => [r.name, ...r.aliases]
         .some((n) => containsRegionName(normalizeText(raw), n)))) return { ok: false };
