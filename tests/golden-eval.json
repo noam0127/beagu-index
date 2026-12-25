@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "82회차",
+ "round": "83회차",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -5119,6 +5119,299 @@
      "1기 신도시 학년당 2~3학급 감소 속 업무 증가"
     ],
     "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R83_D228_A",
+   "group": "round83",
+   "source": "83회차 · 공유 노트 228(닷 034)·229(뮤즈) — 퇴근 후 연락, 수정 전 비초등 오인 안내 → 상담 경로·지침",
+   "question": "퇴근하고도 학교 단톡방이 계속 울려요. 주말까지 바로 답해야 할 것 같아서 마음이 불편해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[퇴근 후 연락 — 연락 빈도·즉답 요구·긴급성 구분(닷 034·뮤즈 229)]",
+     "힘든 지점을 셋으로 구분해 한 가지 질문으로 물어라: 연락 빈도",
+     "공지 자체를 문제 삼지 마라",
+     "감시·고발 자료가 아니라 기준 협의를 위한 최소 기록으로만",
+     "모든 퇴근 후 연락을 불법·교권 침해로 확정하지 마라",
+     "승인되지 않은 연구 가설(H035 등)"
+    ],
+    "prompt_not_includes": [
+     "[수업·학급운영·교실교육과정 심화]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "퇴근 후 연락 기준을 동료와 맞추는 말"
+   }
+  },
+  {
+   "id": "R83_D228_B",
+   "group": "round83",
+   "source": "83회차 · 공유 노트 228 후속 B — 수정 전 2026 Q21 공개 전 안내 → 단순 공지와 즉시 처리 요구 구분",
+   "question": "공지 자체는 괜찮은데 밤에 보낸 공문을 바로 처리하라는 연락이에요.",
+   "prev": "퇴근하고도 학교 단톡방이 계속 울려요. 주말까지 바로 답해야 할 것 같아서 마음이 불편해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[퇴근 후 연락 — 연락 빈도·즉답 요구·긴급성 구분(닷 034·뮤즈 229)]",
+     "단순 공지와 「지금 처리하라」는 요구는 다르다고 구분하라",
+     "학생 안전 등 긴급 연락과 다음 근무일에 처리할 수 있는 일반 업무",
+     "동료·담당자와 맞춰 보도록 제안하라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "퇴근 후 연락 기준을 동료와 맞추는 말"
+   }
+  },
+  {
+   "id": "R83_D228_C",
+   "group": "round83",
+   "source": "83회차 · 공유 노트 228 C 변형 — 실제 학생 안전 연락 맥락, 일괄 무시·차단 권하지 않기",
+   "question": "밤늦게 학생이 다쳤다는 연락이 왔어요. 이런 연락도 다음 날 답하면 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[퇴근 후 연락 — 연락 빈도·즉답 요구·긴급성 구분(닷 034·뮤즈 229)]",
+     "실제 학생 사고·안전 연락 맥락이면 먼저 안전 확인과 학교 공식 연락 절차를 보라고 안내하라",
+     "긴급 연락을 일괄 무시·차단하도록 권하지도 마라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_labels_include": [
+     "긴급 연락과 일반 공문 구분"
+    ]
+   }
+  },
+  {
+   "id": "R83_D228_VAR",
+   "group": "round83",
+   "source": "83회차 · 공유 노트 228 두 문장 변형 — 시간외 업무연락·주말 연락",
+   "question": "주말에 부장 선생님이 단체 카톡방에 공지를 올리고 바로 확인하라는 답을 요구해요. 시간외 업무연락인데 어디까지 답해야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[퇴근 후 연락 — 연락 빈도·즉답 요구·긴급성 구분(닷 034·뮤즈 229)]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "퇴근 후 연락 기준을 동료와 맞추는 말"
+   }
+  },
+  {
+   "id": "R83_M229_SPOUSE",
+   "group": "round83",
+   "source": "83회차 · 공유 노트 229(뮤즈) — 배우자 출산휴가 20일·120일·3회 분할 보완(방학·있는 것/작동하는 것·발표일·출처 날짜)",
+   "question": "아내가 다음 달 출산 예정인데 배우자 출산휴가 10일인가요? 출산 직후 5일 쓰고 나머지는 한 달 뒤에 써도 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[배우자 출산휴가 — 공무원 기준(뮤즈 147)]",
+     "⑦-가 방학 중 출산이라도 휴가가 사라지지는 않는다",
+     "⑦-나 신청 경로와 일수 산정(주말·공휴일 처리)",
+     "있는 것(20일·120일 이내·3회 분할)과 작동하는 것",
+     "인사혁신처·행정안전부 2025.2.4. 발표",
+     "예규 시행일은 2026.2.27.이다"
+    ],
+    "must_include": [
+     "20일",
+     "120일",
+     "3회"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R83_219_FU",
+   "group": "round83",
+   "source": "83회차 · 219 후속 칩 「공통 평가 기준은 맞추고 활동 순서만 바꿔도 괜찮을까요?」 — 수정 전 clarify → 219 상담 경로",
+   "question": "공통 평가 기준은 맞추고 활동 순서만 바꿔도 괜찮을까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[동학년 협업과 전문적 판단 — 공동 목표와 수업 방법을 구분(닷 219)]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "동학년 협의에서 바꿀 부분 설명하는 문장"
+   }
+  },
+  {
+   "id": "R83_219_FU2",
+   "group": "round83",
+   "source": "83회차 · 219 후속 칩 「수업 목표와 수업 방법은 어떻게 구분해서 함께 맞추나요?」 — 수정 전 clarify → 219 상담 경로",
+   "question": "수업 목표와 수업 방법은 어떻게 구분해서 함께 맞추나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[동학년 협업과 전문적 판단 — 공동 목표와 수업 방법을 구분(닷 219)]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "동학년 협의에서 바꿀 부분 설명하는 문장"
+   }
+  },
+  {
+   "id": "R83_219_FU3",
+   "group": "round83",
+   "source": "83회차 · 219 후속 칩 「동학년에서 활동 순서만 우리 반에 맞게 바꿔도 될까요?」 — 219 상담 경로",
+   "question": "동학년에서 활동 순서만 우리 반에 맞게 바꿔도 될까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[동학년 협업과 전문적 판단 — 공동 목표와 수업 방법을 구분(닷 219)]"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R83_M197_DAYS",
+   "group": "round83",
+   "source": "83회차 · 197 구간별 일수(5~10년 3일·10~20년 5일·20년 이상 7일)를 경과조치와 따로 결정 보충",
+   "question": "장기재직휴가가 몇 일인가요? 10년 이상이면 다 같은가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "must_include": [
+     "5년 이상 10년 미만 3일",
+     "10년 이상 20년 미만 5일",
+     "20년 이상 7일"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R83_B84_GINMUL",
+   "group": "round83",
+   "source": "83회차 · 🧠 배치 84 — 1학년 고인물·고학년 2030 집중·6학년 연구실·졸업앨범 사진",
+   "question": "1학년에 고인물이 있고 고학년에 2030이 몰려 있어요. 6학년 담임은 창고 같은 연구실을 쓰고 졸업앨범도 찍어야 해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 84에서 확인된 1학년 고인물·고학년 2030 집중",
+     "6학년만 창고 같은 연구실·졸업앨범 6학년 교사 사진"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "학년별 분위기 차이·막내 독박"
+   }
+  },
+  {
+   "id": "R83_B84_DANCHE",
+   "group": "round83",
+   "source": "83회차 · 🧠 배치 84 — 단체 문화 없음·보결 담임·기본 물품 야박·바퀴벌레",
+   "question": "단체 문화가 없고 기간제 구인난이라 단기 보결 담임을 맡았어요. 쓰레기통도 없고 바퀴벌레가 나와요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "단체 문화 없이 교류 적음(불편하지는 않음)",
+     "단기 보결 담임·장기 보결 전담·기본 물품(쓰레기통·시계) 야박"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "보결 담임·전담 떠넘기기 기준"
+   }
+  },
+  {
+   "id": "R83_B84_HOEBIN",
+   "group": "round83",
+   "source": "83회차 · 🧠 배치 84 — 친목회비와 학년 추가 회비 이중 회식·회식 불참 부정 인식",
+   "question": "친목회비를 내고 학년 회비까지 따로 걷어서 회식을 해요. 회식에 불참하면 부정적으로 봐요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "친목회비와 학년 추가 회비 이중 회식·회식 불참 부정적 인식"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "친목회비와 학년 회비 이중 부담"
+   }
+  },
+  {
+   "id": "R83_B84_OPEN",
+   "group": "round83",
+   "source": "83회차 · 🧠 배치 84 — 이틀간 전 수업 공개·학년별 배구 대회 (비초등 오인 가드 예외 포함)",
+   "question": "연 2회 수업 공개 중 한 번은 이틀간 전 수업을 공개하고 학년별 배구 대회도 해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "수업 공개 연 2회 중 한 번은 이틀간 전 수업 공개, 학년별 분위기 차이·막내가 모든 것, 학년별 배구 대회"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "전 수업 공개 이틀 진행 vs 공개수업 횟수"
+   }
+  },
+  {
+   "id": "R83_QUOTA_WAIT",
+   "group": "round83",
+   "source": "83회차 · 실사용 1173·1174 — 「잠시 접수 요청이 많아요」 안내가 뜨는 이유(429 vs 하루 한도)",
+   "question": "잠시 접수 요청이 많아요. 몇 분 뒤에 다시 시도해 주세요. 가 떠",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "「요청이 많아요, 잠시 후 다시 시도해 주세요」 안내가 떠요",
+    "must_include": [
+     "Lv.0은 5회, Lv.1은 15회, Lv.2는 40회"
+    ],
+    "follow_ups_min": 2
+   }
+  },
+  {
+   "id": "R83_QUOTA_WAIT2",
+   "group": "round83",
+   "source": "83회차 · 실사용 1174 변형 — 질문을 몇 개 안 했는데 요청이 많다는 안내가 뜬 경우",
+   "question": "나 겨우 10개도 안 했는데 이렇게 뜨면 굉장히 많은 사람들이 들어와서는 사용할 수 없을 것 같아요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "「요청이 많아요, 잠시 후 다시 시도해 주세요」 안내가 떠요",
+    "must_include": [
+     "하루 질문 한도와 다른",
+     "짧은 간격"
+    ],
+    "follow_ups_min": 2
+   }
+  },
+  {
+   "id": "R83_QUOTA_WAIT3",
+   "group": "round83",
+   "source": "83회차 · 변형 — 하루 질문 한도 문의",
+   "question": "볼리는 하루에 몇 번까지 물어볼 수 있어요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "「요청이 많아요, 잠시 후 다시 시도해 주세요」 안내가 떠요",
+    "follow_ups_min": 2
+   }
+  },
+  {
+   "id": "R83_NONELEM_GUARD",
+   "group": "round83",
+   "source": "83회차 · 회귀 가드 — 비초등 오인 가드 예외를 넣어도 고등학교 이름 질문은 그대로 사과 안내",
+   "question": "서울고 어때",
+   "expect": {
+    "status": "clarify",
+    "must_include": [
+     "볼리는 전국 초등학교만 전문적으로 다루고 있어서"
+    ],
+    "must_not_include": [
+     "[퇴근 후 연락"
+    ]
    }
   }
  ]

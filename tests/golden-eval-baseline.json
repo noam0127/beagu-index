@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-25T18:04:02.024Z",
- "round": "82회차",
+ "updatedAt": "2026-12-25T18:48:08.521Z",
+ "round": "83회차",
  "passRatePct": 100,
  "passIds": [
   "G001",
@@ -279,6 +279,23 @@
   "R82_B83_FIELD",
   "R82_B83_JEONIP",
   "R82_B83_PYEONGGYE",
-  "R82_B83_JANGGAM"
+  "R82_B83_JANGGAM",
+  "R83_D228_A",
+  "R83_D228_B",
+  "R83_D228_C",
+  "R83_D228_VAR",
+  "R83_M229_SPOUSE",
+  "R83_219_FU",
+  "R83_219_FU2",
+  "R83_219_FU3",
+  "R83_M197_DAYS",
+  "R83_B84_GINMUL",
+  "R83_B84_DANCHE",
+  "R83_B84_HOEBIN",
+  "R83_B84_OPEN",
+  "R83_QUOTA_WAIT",
+  "R83_QUOTA_WAIT2",
+  "R83_QUOTA_WAIT3",
+  "R83_NONELEM_GUARD"
  ]
 }

@@ -1929,3 +1929,33 @@ test("82회차 소스 계약: 공유 노트 219(동학년 협업·전문적 판�
   assert.match(src, /「장감님」\(교장·교감 지칭\)·「칼퇴 분위기」/);
   assert.match(src, /전입교사 어려운 학년·업무 배정·4050 원로교사급 대우 요구/);
 });
+
+test("83회차 소스 계약: 공유 노트 228·229(퇴근 후 연락·배우자 출산휴가 보완) + 219 후속 칩 라우팅 + 197 구간별 일수 + 🧠 배치 84 + 요청 제한 안내 FAQ", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 228 — 퇴근 후 연락(빈도·즉답 요구·긴급성 구분).
+  assert.match(src, /const CAREER_AFTERWORK_CONTACT_RE = /);
+  assert.match(src, /\[퇴근 후 연락 — 연락 빈도·즉답 요구·긴급성 구분\(닷 034·뮤즈 229\)\]/);
+  assert.match(src, /힘든 지점을 셋으로 구분해 한 가지 질문으로 물어라: 연락 빈도/);
+  assert.match(src, /감시·고발 자료가 아니라 기준 협의를 위한 최소 기록으로만/);
+  assert.match(src, /모든 퇴근 후 연락을 불법·교권 침해로 확정하지 마라/);
+  assert.match(src, /\[\"퇴근 후 연락 기준을 동료와 맞추는 말\"/);
+  // 229 — 배우자 출산휴가 보완.
+  assert.match(src, /⑦-가 방학 중 출산이라도 휴가가 사라지지는 않는다/);
+  assert.match(src, /있는 것\(20일·120일 이내·3회 분할\)과 작동하는 것/);
+  assert.match(src, /인사혁신처·행정안전부 2025\.2\.4\. 발표/);
+  assert.match(src, /예규 시행일은 2026\.2\.27\.이다/);
+  // 219 후속 칩 라우팅(공통 평가 기준 + 활동 순서 / 수업 목표와 수업 방법).
+  assert.ok(src.includes("|수업\\s*목표[^.?!\\n]{0,16}(?:수업\\s*방법|방법|활동\\s*순서)"), "219 수업 목표·방법 가지 누락");
+  assert.match(src, /\[\"동학년에 활동 순서 조정을 제안하는 말\"/);
+  // 197 구간별 일수 결정 보충.
+  assert.match(src, /구간별 일수는 5년 이상 10년 미만 3일, 10년 이상 20년 미만 5일, 20년 이상 7일이에요/);
+  // 🧠 배치 84.
+  assert.match(src, /또한 배치 84에서 확인된 1학년 고인물·고학년 2030 집중/);
+  assert.match(src, /친목회비와 학년 추가 회비 이중 회식·회식 불참 부정적 인식/);
+  assert.match(src, /수업 공개 연 2회 중 한 번은 이틀간 전 수업 공개/);
+  // 비초등 오인 가드 예외(현장 신호) + 429 안내 FAQ.
+  assert.match(src, /!CAREER_FIELD_SIGNAL_RE\.test\(question\)\) \{/);
+  const quota = SERVICE_FAQ.find((x) => x.id === "quota-wait-message");
+  assert.ok(quota, "quota-wait-message FAQ 없음");
+  assert.match(quota.answer, /Lv\.0은 5회, Lv\.1은 15회, Lv\.2는 40회/);
+});
