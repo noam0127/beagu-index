@@ -777,3 +777,54 @@ test("66회차: 공유 노트 69 — 경기 행정업무 ZERO는 지역·시점�
     assert.equal(r2.data.support_kind, "career", q2);
   }
 });
+
+test("67회차: 공유 노트 74 — 친목회·배구 학교 선택 FAQ가 답하고 후속 칩은 다른 글로 이어지며, 연구학교·업무분장규정·동료장학·화장실 질문이 제 길로 간다", async () => {
+  const q = "친목회나 배구가 있는 학교는 피해야 할까요? 같이 운동하는 건 좋아하지만 빠질 때 눈치 보는 건 싫어요.";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.intent, "service_faq");
+  assert.equal(r.data.title, "친목회·배구가 있는 학교는 피해야 할까요?");
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /친목 활동 자체를 반대/);
+  assert.match(fu[1], /어디서 보나요/);
+  assert.match(fu[2], /전보 전에/);
+  for (const q2 of fu) {
+    resetEdgeHarness();
+    const r2 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+    assert.equal(r2.data.status, "service_answer", q2);
+    assert.notEqual(r2.data.title, "친목회·배구가 있는 학교는 피해야 할까요?", q2);
+  }
+  // 2~3문장 변형들도 같은 FAQ로
+  for (const v of [
+    "친목회가 있는 학교는 거르고 보는 게 맞나요? 저는 운동하는 건 좋아하는데 빠질 때 눈치 보는 게 싫어요.",
+    "친목회가 아예 없는 학교면 자율적인 학교라고 봐도 되나요?",
+    "배구 모임은 있는데 안 나가면 뒷담을 해요. 이런 학교는 피해야 할까요?",
+  ]) {
+    resetEdgeHarness();
+    const rv = await askEdge(v, { level: 1, aiLevel: "basic" });
+    assert.equal(rv.data.status, "service_answer", v);
+    assert.equal(rv.data.title, "친목회·배구가 있는 학교는 피해야 할까요?", v);
+  }
+  // 연구학교 서술 간섭 — 수업 상담(lesson)이 아니라 고충 상담(career)
+  resetEdgeHarness();
+  const r1 = await askEdge("연구학교 관련 수업 계획, 평가, 교과 의견, 행동특성 및 발달 의견까지 서술 방식에 간섭이 너무 심해서 같은 문서를 몇 번씩 다시 씁니다. 사소한 표현까지 지적하는데 어디까지 받아들여야 하나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r1.data.status, "service_answer");
+  assert.equal(r1.data.support_kind, "career");
+  // 업무분장규정 「계속 유지」 조항 — 2026 공개 전 문항으로 새지 않고 고충 상담
+  resetEdgeHarness();
+  const r2 = await askEdge("올해 교감과 교장이 바뀌었는데, 업무분장규정에 '한 번 맡은 업무는 원하면 계속 할 수 있다'고 되어 있어서 기존에 맡은 사람이 계속 가져갑니다. 이 규정이 내년에 바뀔 거라는 기대가 있는데 요구할 수 있을까요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r2.data.status, "service_answer");
+  assert.equal(r2.data.support_kind, "career");
+  // 동료장학 관리자 풀참관 — 시작 FAQ·수업 상담이 아니라 고충 상담
+  resetEdgeHarness();
+  const r3 = await askEdge("동료장학을 할 때 관리자가 처음부터 끝까지 풀참관하고, 사전·사후 협의회도 필수입니다. 세안까지 쓰라고 해서 수업 공개 때마다 부담이 큽니다. 동료장학에 관리자가 다 들어오는 게 보통인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r3.data.status, "service_answer");
+  assert.equal(r3.data.support_kind, "career");
+  // 화장실 결핍 질문 → 쉼·공간 FAQ
+  resetEdgeHarness();
+  const r4 = await askEdge("교직원 화장실이 하나뿐인데 교실에서 멀어서 가기 어려워요. 9개 반 학생이 화장실 5칸과 개수대 5개를 같이 씁니다. 이런 상황에서 근무환경 개선을 요구하는 가장 확실한 방법은 무엇인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r4.data.status, "service_answer");
+  assert.equal(r4.data.intent, "service_faq");
+  assert.match(String(r4.data.answer), /교직원 화장실\(Q37/);
+});

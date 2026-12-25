@@ -1330,3 +1330,57 @@ test("65회차: 🧠 배치 60 현장 통찰과 법·제도(법률지원단·전
   assert.match(src, /\[학교 선택 의사결정 — 조건이 바뀌면 판단도 갱신\]/);
   assert.match(src, /이전 필터를 고집하지 말고 두 후보를 모두 다시 검토하라/);
 });
+
+test("67회차: 친목회·배구가 있는 학교 선택 FAQ — 활동 유무와 참여 자율성을 구분한다(공유 노트 74)", () => {
+  const q = "친목회나 배구가 있는 학교는 피해야 할까요? 같이 운동하는 건 좋아하지만 빠질 때 눈치 보는 건 싫어요.";
+  const r = matchServiceFaq(q);
+  assert.equal(r.ok, true);
+  assert.equal(r.item.id, "social-club-choice");
+  const ans = r.item.answer;
+  assert.match(ans, /참여를 스스로 정할 수 있는지\(거절할 수 있는지\)/);
+  assert.match(ans, /빠진 뒤 관계나 업무에서 불이익이 없는지/);
+  assert.match(ans, /친목회\(Q44\)는 있다·없다·모름만 묻는 유무 문항/);
+  assert.match(ans, /친목회 강제 여부\(Q13\)/);
+  assert.match(ans, /교직원 스포츠활동 강제성\(Q25\)/);
+  assert.match(ans, /2024년 친목회 참여\(Q04\)·스포츠활동 강제 참여\(Q01\)/);
+  assert.match(ans, /2,495건/);
+  assert.match(ans, /14\.5%\(363건\)/);
+  assert.match(ans, /2,564건/);
+  assert.match(ans, /4\.8%\(123건\)/);
+  assert.match(ans, /보장되지 않고/);
+  assert.match(ans, /성향이나 태도 탓으로 추정하지 않아요/);
+  assert.match(ans, /대체 일정이나 후속 모임은 어떻게 되나요/);
+  assert.match(ans, /불참한 교사가 다음 학년 배정·업무 분배·다면평가에서 불이익/);
+  assert.match(ans, /‘친목·체육·회식 불참이 받아들여지는가’\(Q01\)/);
+  assert.match(ans, /결과는 아직 공개 전/);
+  for (const v of [
+    "친목회가 있는 학교는 거르고 보는 게 맞나요? 저는 운동하는 건 좋아하는데 빠질 때 눈치 보는 게 싫어요.",
+    "친목회가 아예 없는 학교면 자율적인 학교라고 봐도 되나요?",
+    "배구 모임은 있는데 안 나가면 뒷담을 해요. 이런 학교는 피해야 할까요?",
+  ]) {
+    assert.equal(matchServiceFaq(v).item?.id, "social-club-choice", v);
+  }
+  // 연도·지역 비율 통계 질문은 이 FAQ가 가로채지 않는다
+  assert.notEqual(matchServiceFaq("2025년 부산 친목회 강제 여부 비율 알려줘").item?.id, "social-club-choice");
+  // 첫 방문 안내 FAQ가 「처음부터」 같은 표현에 가로채이지 않는다(🧠 배치 62 변형 질문)
+  assert.equal(matchServiceFaq("처음인데 어떻게 둘러보나요?").item?.id, "start");
+  assert.equal(matchServiceFaq("동료장학을 할 때 관리자가 처음부터 끝까지 풀참관하고, 사전·사후 협의회도 필수입니다. 세안까지 쓰라고 해서 수업 공개 때마다 부담이 큽니다. 동료장학에 관리자가 다 들어오는 게 보통인가요?").ok, false);
+  // 화장실·정수기 결핍 변형 질문은 쉼·공간 FAQ로
+  const space = matchServiceFaq("교직원 화장실이 하나뿐인데 교실에서 멀어서 가기 어려워요. 9개 반 학생이 화장실 5칸과 개수대 5개를 같이 씁니다. 이런 상황에서 근무환경 개선을 요구하는 가장 확실한 방법은 무엇인가요?");
+  assert.equal(space.item?.id, "snack-and-rest-space");
+  assert.match(space.item.answer, /교직원 화장실\(Q37, 있다·없다·모름\)/);
+  assert.match(space.item.answer, /연구실 정수기\(Q36\)·교사 휴식여건\(Q20\)/);
+  assert.match(space.item.answer, /교육지원청 시설 담당/);
+});
+
+test("67회차: 🧠 배치 62 현장 통찰과 연구학교·업무분장규정·동료장학 신호가 들어 있다", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /또한 배치 62에서 확인된/);
+  assert.match(src, /9개 반이 화장실 5칸·개수대 5개를 함께 쓰는 과밀/);
+  assert.match(src, /'한 번 맡은 업무는 원하면 계속 유지' 조항에 따른 업무 고착/);
+  assert.match(src, /연구학교 수업 계획·평가·교과 의견·행동특성 및 발달 의견 서술 방식까지의 간섭/);
+  assert.match(src, /친목회 재설립과 명목상 의견 수렴/);
+  assert.match(src, /CAREER_RESEARCH_SCHOOL_RE/);
+  assert.match(src, /CAREER_TASK_RULE_RE/);
+  assert.match(src, /CAREER_LESSON_OBSERVATION_RE/);
+});
