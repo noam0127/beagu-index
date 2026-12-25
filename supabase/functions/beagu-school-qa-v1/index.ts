@@ -343,7 +343,7 @@ type QuestionLogEntry = {
 };
 
 // Supabase 함수 배포 버전(main version)과 맞춘다 — 86회차 배포 v231.
-const BOLLY_EDGE_VERSION = 235;
+const BOLLY_EDGE_VERSION = 236;
 
 // v2.02.06 통계 왜곡 방지: 운영자 기기(beagu-owner-device-v1=1)·자동화 브라우저(navigator.webdriver)가
 // 보낸 시험 질문을 실제 이용자 질문과 분리해 public.qa_questions(is_test, source_kind)에 남긴다.
@@ -9048,11 +9048,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
  *   - 정적 문서(guide.html·faq.html·methodology.html·research.html·release-policy.html 등)는
  *     스크립트 없이도 읽힌다.
  *   - 학교 검색·학교 상세·비교·참여 통계·회원증처럼 화면에서 결과를 불러오는 칩은 라벨에
- *     「JavaScript 필요」를 붙이고, 답변 끝에 「JavaScript를 켜고 이용해 주세요」 안내를 한 번 붙인다.
+ *     「JavaScript 필요」를 붙인다. 설명은 SERVICE_FAQ javascript-required가 맡는다
+ *     (88회차 실사용 피드백 1375·1377: 답마다 반복되는 긴 안내 문장은 뺐다).
  * ------------------------------------------------------------------ */
 const JS_REQUIRED_LINK_PAGE_RE = /^(?:search\.html|statistics\.html|survey\.html|member-card\.html|school-report\.html|challenge\.html|recent-schools\.html|honor-hall\.html|region-honor-hall\.html|arcade-history\.html|games\.html|result\.html|school-link\.html)(?:[?#]|$)/;
 const JS_LINK_LABEL_SUFFIX = " (JavaScript 필요)";
-const JS_LINK_NOTICE = "「JavaScript 필요」 표시가 붙은 칩(학교 검색·학교 상세·비교·참여 통계·회원증 등)은 JavaScript를 켜고 이용해 주세요. 안내·자주 묻는 질문·배구지수 읽는 법 같은 문서는 스크립트 없이도 읽을 수 있어요.";
 
 function isJsRequiredLinkHref(href: unknown): boolean {
   return typeof href === "string" && JS_REQUIRED_LINK_PAGE_RE.test(href.trim());
@@ -9073,18 +9073,6 @@ function markJsRequiredLinkLabels(links: unknown): unknown {
   });
 }
 
-function withScriptNoticeText(text: string): string {
-  const t = String(text ?? "");
-  if (!t.trim() || t.includes("JavaScript를 켜고")) return t;
-  // 답 끝 질문("…?")은 마지막 문단으로 남기고, JavaScript 안내는 그 앞 문단에 둔다.
-  const parts = t.split(/\n\n/);
-  const last = parts[parts.length - 1] ?? "";
-  if (parts.length >= 2 && /\?\s*$/.test(last.trim()) && last.trim().length <= 220) {
-    return [...parts.slice(0, -1), JS_LINK_NOTICE, last].join("\n\n");
-  }
-  return `${t}\n\n${JS_LINK_NOTICE}`;
-}
-
 async function withLinkScriptNotice(response: Response): Promise<Response> {
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) return response;
@@ -9098,15 +9086,8 @@ async function withLinkScriptNotice(response: Response): Promise<Response> {
     if (!hasJs) return response;
     if (topLinks.length) payload["answer_links"] = markJsRequiredLinkLabels(topLinks);
     if (resultObj && resultLinks.length) resultObj["answer_links"] = markJsRequiredLinkLabels(resultLinks);
-    if (resultObj && typeof resultObj["message"] === "string" && resultObj["message"].trim()) {
-      resultObj["message"] = withScriptNoticeText(resultObj["message"]);
-    }
-    for (const key of ["answer", "message", "assistant_reply"]) {
-      const value = payload[key];
-      if (typeof value === "string" && value.trim()) {
-        payload[key] = withScriptNoticeText(value);
-      }
-    }
+    // 88회차 실사용 피드백(1375·1377): 긴 안내 문장이 모든 답에 반복되면 방해가 된다 —
+    // 칩 라벨의 「JavaScript 필요」 표시만 남기고, 설명은 javascript-required FAQ가 맡는다.
     return new Response(JSON.stringify(payload), { status: response.status, headers: response.headers });
   } catch (_) {
     return response;

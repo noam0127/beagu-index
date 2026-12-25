@@ -1899,6 +1899,15 @@ export const SERVICE_FAQ = Object.freeze([
     answer: "그해 조사에서 학교 응답을 집계한 값이 비교 대상 학교들 사이에서 어디쯤인지 보여 주는 값이에요. 그해 비교에 포함된 학교 수가 분모가 되고, 0~100 사이의 상대적인 위치로 읽어요.\n\n2025년 백분위는 높을수록 교사 부담·수직성이 상대적으로 크다는 뜻이고, 2026년 분야별 지수(0~100)도 높을수록 부담이 크다는 같은 방향이에요. 다만 해마다 문항과 비교 대상 학교들이 달라 연도를 섞어 단순 비교하기는 어려워요. 응답이 적은 학교는 함께 나온 응답 수를 꼭 확인해 주세요.",
   }),
   Object.freeze({
+    id: "javascript-required",
+    title: "「JavaScript 필요」 표시는 무슨 뜻인가요?",
+    url: "faq.html",
+    urlLabel: "자주 묻는 질문 모음",
+    keywords: ["JavaScript 필요", "JavaScript를 켜고", "자바스크립트", "스크립트 없이", "스크립트가 없", "스크립트 차단", "스크립트 오류"],
+    pattern: /(?:javascript|자바\s*스크립트).{0,10}(?:필요|켜|꺼|차단|안\s*보|안\s*나|계속)|스크립트\s*(?:없이|가\s*없|를\s*켜)|스크립트.{0,6}안\s*나와/,
+    answer: "「JavaScript 필요」 표시는 그 칩의 화면이 결과를 불러오는 기능이라 브라우저의 JavaScript를 켜야 제대로 보인다는 뜻이에요. 학교 검색·학교 상세·학교 비교·참여 통계·회원증 화면이 여기에 해당해요 — JavaScript를 켜고 이용해 주세요.\n\n반면 실전 가이드·자주 묻는 질문·배구지수 읽는 법·조사 현황·연구·자료 공개·열람 기준 같은 정적 문서는 스크립트 없이도 읽을 수 있어요.",
+  }),
+  Object.freeze({
     id: "junior-teacher-ratio",
     title: "2급 정교사 비율은 무슨 뜻인가요?",
     url: "guide-junior-teacher.html",
@@ -2436,6 +2445,7 @@ export const SERVICE_FAQ_EXTRAS = Object.freeze({
   "about": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자료 공개·열람 기준", "release-policy.html"], ["2026 조사 참여 안내", "survey.html"]]), followUps: Object.freeze([["배구지수 어떻게 사용해요?", "배구지수 어떻게 사용해요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
   "start": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["학교·지역 찾기", "search.html"], ["설문 참여하고 Lv.1 열기", "survey.html"]]), followUps: Object.freeze([["배구지수가 뭐예요?", "배구지수가 뭐예요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"]]) }),
   "percentile": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["조사 현황·연구", "research.html"], ["자주 묻는 질문 모음", "faq.html"]]), followUps: Object.freeze([["배구지수가 높으면 좋은 학교인가요?", "배구지수가 높으면 좋은 학교인가요?"], ["2026년 분야별 지수 8종은 어떻게 읽나요?", "2026년 분야별 지수 8종은 어떻게 읽나요?"], ["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"]]) }),
+  "javascript-required": Object.freeze({ links: Object.freeze([["자주 묻는 질문 모음", "faq.html"], ["실전 가이드 모음", "guide.html"]]), followUps: Object.freeze([["배구지수 어떻게 사용해요?", "배구지수 어떻게 사용해요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
   "junior-teacher-ratio": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["배구지수가 높으면 좋은 학교인가요?", "배구지수가 높으면 좋은 학교인가요?"], ["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"]]) }),
   "junior-teacher-ratio-sort": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["실전 가이드 모음", "guide.html"], ["학교·지역 찾기", "search.html"]]), followUps: Object.freeze([["2급 정교사 비율 뜻", "2급 정교사 비율은 무슨 뜻인가요?"], ["전보 전 확인할 것", "전보 전에 뭐부터 확인하면 좋을까?"], ["지표 순위와 줄 세우기", "배구지수는 결국 학교를 평가하고 줄 세우는 거 아닌가요?"]]) }),
   "ratio-reading": Object.freeze({ links: Object.freeze([["자주 묻는 질문 모음", "faq.html"], ["조사 현황·연구", "research.html"], ["학교·지역 찾기", "search.html"]]), followUps: Object.freeze([["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"], ["분야별 지수 8종은 어떻게 읽나요?", "2026년 분야별 지수 8종은 어떻게 읽나요?"]]) }),

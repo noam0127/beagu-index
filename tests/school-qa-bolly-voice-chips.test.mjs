@@ -1455,29 +1455,37 @@ test("74회차 추가: 공유 노트 135 병가(60일·진단서 6일 초과·�
   assert.equal(getUsage().used, 0);
 });
 
-test("88회차: 링크 칩 JavaScript 필요 기능 구분 — JS 필요 칩 라벨·안내 문장, 정적 문서 칩은 그대로, 상담 답의 끝 질문 유지", async () => {
-  // 2026 지역 문항 비교(Lv.0) — search.html 칩이 JS 필요로 표시되고 안내 문장이 붙는다.
+test("88회차: 링크 칩 JavaScript 필요 기능 구분 — JS 필요 칩 라벨만 표시하고 긴 안내 문장은 답마다 반복하지 않는다(실사용 1375·1377)", async () => {
+  // 2026 지역 문항 비교(Lv.0) — search.html 칩이 JS 필요로 표시되고 답 본문에는 반복 안내가 없다.
   let r = await askEdge("2026년 부산과 서울 조퇴 구두보고 비교해줘", { level: 0, aiLevel: "basic" });
   let d = r?.data ?? {};
   const links = d.answer_links ?? [];
   const search = links.find((l) => String(l.href).startsWith("search.html"));
   assert.ok(search && /JavaScript 필요/.test(search.label), JSON.stringify(links));
-  assert.ok(String(d.message).includes("JavaScript를 켜고 이용해 주세요"));
-  assert.ok(String(d.message).includes("스크립트 없이도 읽을 수 있어요"));
-  // 285 분모 질문 — 정적 문서(guide.html)만 있으므로 안내 문장이 붙지 않는다.
+  assert.ok(!String(d.message).includes("JavaScript를 켜고"));
+  // 정적 문서 칩(guide.html)은 라벨이 그대로다.
+  const guide = links.find((l) => String(l.href) === "guide.html");
+  if (guide) assert.ok(!/JavaScript 필요/.test(guide.label));
+  // 285 분모 질문 — 정적 문서(guide.html)만 있으므로 라벨 변화도 없다.
   r = await askEdge("유효응답 30건·집계학교 35개교면 35교의 유효 평균이죠?", { level: 0, aiLevel: "basic" });
   d = r?.data ?? {};
   assert.equal(d.status, "service_answer");
-  assert.ok(!String(d.message).includes("JavaScript를 켜고"));
-  const guide = (d.answer_links ?? []).find((l) => l.href === "guide.html");
-  assert.ok(guide && !/JavaScript 필요/.test(guide.label));
-  // 상담 답변(기본 칩 search.html)은 안내가 끝 질문 앞에 들어가고, 답은 질문으로 끝난다.
+  const guide2 = (d.answer_links ?? []).find((l) => l.href === "guide.html");
+  assert.ok(guide2 && !/JavaScript 필요/.test(guide2.label));
+  // 상담 답변(기본 칩 search.html)은 라벨만 표시되고 답은 질문으로 끝난다.
   r = await askEdge("업무전담팀 있는 학교면 행정업무를 덜 하는 게 맞죠?", { level: 1, aiLevel: "basic" });
   d = r?.data ?? {};
   assert.equal(d.status, "service_answer");
   assert.equal(d.support_kind, "career");
   assert.match(String(d.answer).trim(), /\?\s*$/);
-  assert.ok(String(d.answer).includes("JavaScript를 켜고 이용해 주세요"));
+  assert.ok(!String(d.answer).includes("JavaScript를 켜고"));
   const cSearch = (d.answer_links ?? []).find((l) => String(l.href).startsWith("search.html"));
   assert.ok(cSearch && /JavaScript 필요/.test(cSearch.label));
+  // 「JavaScript 필요」 표시 설명은 전용 FAQ가 맡는다.
+  r = await askEdge("「JavaScript 필요」 표시는 무슨 뜻인가요?", { level: 0, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.intent, "service_faq");
+  assert.equal(d.title, "「JavaScript 필요」 표시는 무슨 뜻인가요?");
+  assert.ok(String(d.answer).includes("JavaScript를 켜고 이용해 주세요"));
 });

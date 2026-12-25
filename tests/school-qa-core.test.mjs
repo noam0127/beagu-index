@@ -2069,7 +2069,7 @@ test("86회차 소스 계약: 공유 노트 248·250(혼자 버티는 교사·�
   assert.ok(src.includes("[\"병가에 병원명 요구 대응\""));
   assert.ok(src.includes("[\"총대 없는 학교의 의사결정\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 235;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 236;"));
   // 난임휴직 질문에 육아휴직 수당 MustSay가 붙지 않는다.
   assert.ok(src.includes("CAREER_PARENTAL_LEAVE_RE.test(q) && !CAREER_INFERTILITY_LEAVE_RE.test(q) && /수당|월급|급여|돈|얼마|지급/.test(q)"));
 });
@@ -2130,7 +2130,7 @@ test("87회차 소스 계약: 공유 노트 261·262(자책과 책임 구분·�
   assert.ok(src.includes("가사휴직은 임용권자가 명할 수 있는 재량 구조이고 승인을 보장하지 마라"));
   assert.ok(src.includes("[\"가사휴직 신청 서류·절차\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 235;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 236;"));
 });
 
 test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교 분모) + 288(고용휴직) + 289(업무전담팀) + 275 보완 1(JavaScript 필요 링크 칩) + 🧠 배치 90·91 + edge_version", () => {
@@ -2171,10 +2171,12 @@ test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교
   // 275 보완 1 — 링크 칩의 JavaScript 필요 기능 구분.
   assert.ok(src.includes("const JS_REQUIRED_LINK_PAGE_RE = "));
   assert.ok(src.includes("const JS_LINK_LABEL_SUFFIX = \" (JavaScript 필요)\""));
-  assert.ok(src.includes("은 JavaScript를 켜고 이용해 주세요. 안내·자주 묻는 질문·배구지수 읽는 법 같은 문서는 스크립트 없이도 읽을 수 있어요."));
   assert.ok(src.includes("function withLinkScriptNotice("));
   assert.ok(src.includes("const finalResponse = await withLinkScriptNotice(dubeolsikResponse);"));
-  assert.ok(src.includes("function withScriptNoticeText("));
+  // 88회차 실사용 피드백(1375·1377): 긴 안내 문장을 답마다 반복하지 않고, 설명은 FAQ가 맡는다.
+  assert.ok(!src.includes("JS_LINK_NOTICE"));
+  assert.ok(SERVICE_FAQ.some((item) => item.id === "javascript-required"));
+  assert.ok(SERVICE_FAQ.find((item) => item.id === "javascript-required").answer.includes("JavaScript를 켜고 이용해 주세요"));
   // 🧠 배치 90·91.
   assert.ok(src.includes("또한 배치 90·91에서 확인된 차량 5부제·주차 공간 부족"));
   assert.ok(src.includes("동료장학을 6교시에 공개·관리자가 동료장학 참관 중 1시간 내내 자리를 지키는지 검사"));
@@ -2183,5 +2185,5 @@ test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교
   assert.ok(src.includes("[\"동료장학 참관 감시 대응\""));
   assert.ok(src.includes("[\"조퇴는 연가인가요 허가사항인가요?\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 235;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 236;"));
 });

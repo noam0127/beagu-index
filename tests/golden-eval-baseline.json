@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25T22:18:17.818Z",
+ "updatedAt": "2026-12-25T22:24:04.697Z",
  "round": "85회차",
  "passRatePct": 100,
  "passIds": [
@@ -385,6 +385,7 @@
   "R88_M275_JS_NOTICE",
   "R88_B90_B91_PARK",
   "R88_B90_B91_EVAL",
-  "R88_B90_B91_LEAVE"
+  "R88_B90_B91_LEAVE",
+  "R88_M275_JS_COMPLAINT"
  ]
 }

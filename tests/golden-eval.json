@@ -7374,12 +7374,14 @@
     "must_include": [
      "업무전담팀이 있다는 것만으로 업무가 적다고 단정하기는 어려워요",
      "팀이 있어도 선생님이 맡는 업무가 줄지 않을 수 있어요",
-     "팀 유무는 학교 선택에 참고할 한 가지 조건이에요",
-     "「JavaScript 필요」 표시가 붙은 칩(학교 검색·학교 상세·비교·참여 통계·회원증 등)은 JavaScript를 켜고 이용해 주세요"
+     "팀 유무는 학교 선택에 참고할 한 가지 조건이에요"
     ],
     "follow_ups_min": 3,
     "follow_ups_first_label": "업무전담팀이 맡는 업무 범위",
-    "daily_used": 0
+    "daily_used": 0,
+    "must_not_include": [
+     "JavaScript를 켜고"
+    ]
    }
   },
   {
@@ -7435,18 +7437,22 @@
   {
    "id": "R88_M275_JS_NOTICE",
    "group": "round88",
-   "source": "88회차 · 275 보완 1 — JS 필요 기능 링크 칩 안내 문장이 답변에 붙고, 정적 문서 안내와 구분한다",
-   "question": "2026년 부산과 서울 조퇴 구두보고 비교해줘",
+   "source": "88회차 · 275 보완 1 + 실사용 1375·1377 — 링크 칩의 「JavaScript 필요」 표시 설명은 FAQ가 맡는다(답마다 긴 문장 반복 제거)",
+   "question": "「JavaScript 필요」 표시는 무슨 뜻인가요?",
    "expect": {
-    "status": "answered",
-    "intent": "region_multi_compare",
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "「JavaScript 필요」 표시는 무슨 뜻인가요?",
     "must_include": [
-     "「JavaScript 필요」 표시가 붙은 칩(학교 검색·학교 상세·비교·참여 통계·회원증 등)은 JavaScript를 켜고 이용해 주세요",
-     "안내·자주 묻는 질문·배구지수 읽는 법 같은 문서는 스크립트 없이도 읽을 수 있어요"
+     "JavaScript를 켜고 이용해 주세요",
+     "정적 문서는 스크립트 없이도 읽을 수 있어요",
+     "학교 검색·학교 상세·학교 비교·참여 통계·회원증 화면"
     ],
-    "must_not_include": [
-     "예상:"
-    ]
+    "links_include": [
+     "faq.html",
+     "guide.html"
+    ],
+    "daily_used": 0
    }
   },
   {
@@ -7496,6 +7502,22 @@
     ],
     "follow_ups_min": 3,
     "follow_ups_first_label": "조퇴는 연가인가요 허가사항인가요?"
+   }
+  },
+  {
+   "id": "R88_M275_JS_COMPLAINT",
+   "group": "round88",
+   "source": "88회차 · 실사용 1377 — 「…이 말이 계속 대답에 나와」라는 항의가 JavaScript FAQ로 간다(수정 전: 백분위 FAQ 오답)",
+   "question": "JavaScript 필요」 표시가 붙은 칩(학교 검색·학교 상세·비교·참여 통계·회원증 등)은 JavaScript를 켜고 이용해 주세요. 안내·자주 묻는 질문·배구지수 읽는 법 같은 문서는 스크립트 없이도 읽을 수 있어요. <- 이 말이 계속 대답에 나와",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "「JavaScript 필요」 표시는 무슨 뜻인가요?",
+    "must_include": [
+     "JavaScript를 켜고 이용해 주세요"
+    ],
+    "daily_used": 0
    }
   }
  ]
