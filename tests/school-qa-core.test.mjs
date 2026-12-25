@@ -1602,3 +1602,46 @@ test("74회차 추가: 공유 노트 135(1060 첫 문장 순위 거절 제거·�
   assert.match(src, /전국 \$\{n1 \+ n2\}개교 평균은 \(\$\{n1\}×\$\{s1\}\+\$\{n2\}×\$\{s2\}\)÷\$\{n1 \+ n2\}=\$\{total\}점이어서/);
   assert.match(src, /응답자 수가 아니라 유효 학교 수/);
 });
+
+test("75회차: 공유 노트 142 — 연가 가산(병가 1일 미만 1일·연가 3일 미만 1일·총 2일 이내)·이월/저축 아님·연가보상비 대상 아님 + 🧠 배치 74 통합", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 142 뮤즈 — 연가 가산·이월·연가보상비 지침.
+  assert.match(src, /const CAREER_ANNUAL_LEAVE_RE = /);
+  assert.match(src, /\[연가 가산·이월·연가보상비 — 해가 바뀔 때\(뮤즈 142\)\]/);
+  assert.match(src, /「병가 1일 미만」 1일/);
+  assert.match(src, /연가 실시 일수가 3일 미만이면 1일/);
+  assert.match(src, /합계 2일 이내만 가산된다/);
+  assert.match(src, /이월하거나 저축할 수 없다/);
+  assert.match(src, /연가보상비 지급 대상이 아니다/);
+  assert.match(src, /연가를 3일 이상 쓰면 두 번째 1일 가산은 없고/);
+  assert.match(src, /일반 병가를 1일 이상 쓰면 첫 번째 1일 가산은 없다/);
+  assert.match(src, /공무상 병가만 쓴 경우는 가산 대상/);
+  assert.match(src, /결근·휴직\(공무상 질병·부상 휴직은 제외\)·정직·강등·직위해제가 있으면 가산 대상이 아니다/);
+  assert.match(src, /8시간 미만일 때 가산 여부는 자료마다 표현이 갈리므로 단정하지 말고/);
+  assert.match(src, /가산은 제도 설명일 뿐, 몸이 아프면 병가가 먼저/);
+  // 연가 가산 후속 칩 3종.
+  assert.match(src, /\["재직기간 기본 연가일수 계산"/);
+  assert.match(src, /\["연가 3일 경계와 반일연가 계산"/);
+  assert.match(src, /\["수업일 연가 승인 사유"/);
+  // 병가 블록·복무 4단계 블록과 배타.
+  assert.match(src, /CAREER_SICK_LEAVE_RE\.test\(question\) && !CAREER_ANNUAL_LEAVE_RE\.test\(question\)/);
+  assert.match(src, /!CAREER_SICK_LEAVE_RE\.test\(question\) && !CAREER_ANNUAL_LEAVE_RE\.test\(question\)/);
+  // 🧠 배치 74 통합.
+  assert.match(src, /또한 배치 74에서 확인된 형식적 교직원회의/);
+  assert.match(src, /배치 74에서 확인된 형식적 교직원회의/);
+  assert.match(src, /친목회 탈퇴 시 1:1 언어적 공격/);
+  assert.match(src, /병가 시 매번 진단서를 새로 제출/);
+  assert.match(src, /공개수업 1년 4회/);
+  // 배치 74 후속 칩.
+  assert.match(src, /\["교직원회의 안건 상정·회의록 몫"/);
+  assert.match(src, /\["친목회 탈퇴 공격 신고 경로"/);
+  assert.match(src, /\["진단서 제출 기준 확인"/);
+  assert.match(src, /\["공개수업 횟수 협의 창구"/);
+  assert.match(src, /\["공무직 업무 범위 확인"/);
+  assert.match(src, /\["보직교사 임용 기준 확인"/);
+  assert.match(src, /\["조퇴와 연가 사용 기록 확인"/);
+  assert.match(src, /\["학부모 출입 절차 확인"/);
+  assert.match(src, /\["시설·위생 개선 요청 절차"/);
+  // 현장 신호가 뚜렷하면 small talk로 새지 않는다.
+  assert.match(src, /const careerContextOverride = .*CAREER_FIELD_SIGNAL_RE\.test\(question\);/);
+});

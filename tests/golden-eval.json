@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "74회차",
+ "round": "75회차",
  "updated_at": "2026-12-25",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -2298,6 +2298,239 @@
     ],
     "follow_ups_min": 3,
     "daily_used": 0
+   }
+  },
+  {
+   "id": "R75_MUSE142_ANNUAL",
+   "group": "round75",
+   "source": "75회차 · 공유 노트 142 뮤즈(연말 연가 가산 2일·이월/저축 아님·연가보상비 대상 아님 구분 시험)",
+   "question": "올해 병가는 하루도 안 썼고 연가는 2일만 썼어요. 결근·휴직도 없었어요. 내년 연가가 2일 더 생기나요? 올해 남은 연가는 내년으로 넘어가거나 돈으로 받나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[연가 가산·이월·연가보상비 — 해가 바뀔 때(뮤즈 142)]",
+     "「병가 1일 미만」 1일",
+     "연가 실시 일수가 3일 미만이면 1일",
+     "합계 2일 이내만 가산된다",
+     "이월하거나 저축할 수 없다",
+     "교원에게 적용되지 않는다(같은 예규 제10조)",
+     "연가보상비 지급 대상이 아니다",
+     "연가를 3일 이상 쓰면 두 번째 1일 가산은 없고",
+     "일반 병가를 1일 이상 쓰면 첫 번째 1일 가산은 없다",
+     "공무상 병가만 쓴 경우는 가산 대상",
+     "결근·휴직(공무상 질병·부상 휴직은 제외)·정직·강등·직위해제가 있으면 가산 대상이 아니다",
+     "8시간 미만일 때 가산 여부는 자료마다 표현이 갈리므로 단정하지 말고",
+     "가산은 제도 설명일 뿐, 몸이 아프면 병가가 먼저",
+     "(교원휴가에 관한 예규, 교육부예규 제104호, 2026.2.27. 시행; 국가공무원 복무규정, 대통령령 제36728호, 2026.10.2. 시행)",
+     "질문 하나 — 내년 연가 일수가 궁금한 것인지, 남은 연가 처리(이월·보상)가 궁금한 것인지"
+    ],
+    "prompt_not_includes": [
+     "[복무·겸용교실·41조 연수 4단계 상담]",
+     "[병가 — 연 60일·진단서 6일 초과·병조퇴 8시간 구분(뮤즈 135)]",
+     "[가족돌봄휴가·가족돌봄휴직 — 휴가와 휴직을 구분(뮤즈 124)]",
+     "[해결중심 상담 — 예외 질문과 작은 변화]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "재직기간 기본 연가일수 계산",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R75_MUSE142_VAR",
+   "group": "round75",
+   "source": "75회차 · 공유 노트 142 변형(연가 3일 썼을 때 두 번째 가산 없음·남은 연가 돈으로 받기 아님)",
+   "question": "연가를 3일 썼어요. 내년 연가가 1일 늘어나나요? 쓰지 않고 남은 연가는 돈으로 받을 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[연가 가산·이월·연가보상비 — 해가 바뀔 때(뮤즈 142)]",
+     "이월하거나 저축할 수 없다"
+    ],
+    "prompt_not_includes": [
+     "[병가 — 연 60일·진단서 6일 초과·병조퇴 8시간 구분(뮤즈 135)]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "재직기간 기본 연가일수 계산",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R75_MUSE142_2TURN",
+   "group": "round75",
+   "source": "75회차 · 공유 노트 142 2턴(직전 연가 질문 문맥에서 연가 3일 경계·반일연가 후속)",
+   "question": "연가 3일 경계는 어떻게 적용되고 반일 연가는 어떻게 계산되나요?",
+   "prev": "올해 병가는 하루도 안 썼고 연가는 2일만 썼어요. 결근·휴직도 없었어요. 내년 연가가 2일 더 생기나요? 올해 남은 연가는 내년으로 넘어가거나 돈으로 받나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[연가 가산·이월·연가보상비 — 해가 바뀔 때(뮤즈 142)]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "재직기간 기본 연가일수 계산",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R75_ANNUAL_GUARD",
+   "group": "round75",
+   "source": "75회차 · 회귀 가드(연가 눈치 상담은 연가 가산 지침을 붙이지 않고 복무 4단계 상담으로 간다)",
+   "question": "연가를 쓰면 눈치가 보여서 제대로 못 쉬겠어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[복무·겸용교실·41조 연수 4단계 상담]"
+    ],
+    "prompt_not_includes": [
+     "[연가 가산·이월·연가보상비 — 해가 바뀔 때(뮤즈 142)]"
+    ]
+   }
+  },
+  {
+   "id": "R75_B74_MEETING",
+   "group": "round75",
+   "source": "75회차 · 🧠 배치 74 대표 현장 표현(형식적 교직원회의·독단 결정·갈등 중재 회피) 상담 라우팅 + 문맥 후속 칩",
+   "question": "교직원회의가 형식적으로 돌아가고, 공식적으로 의견을 나눌 자리가 없어요. 특정 부장이 독단으로 일을 정하는데 이의를 제기할 기회도 없고, 갈등이 생기면 관리자는 중재도 안 해요. 이런 상황에서 교사 의견을 공식적으로 남기려면 어디부터 해야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "배치 74에서 확인된 형식적 교직원회의"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "교직원회의 안건 상정·회의록 몫"
+   }
+  },
+  {
+   "id": "R75_B74_FRIEND",
+   "group": "round75",
+   "source": "75회차 · 🧠 배치 74 현장 표현(친목회 탈퇴 보복·세대 갈등) 상담 라우팅 + 문맥 후속 칩",
+   "question": "나이 많은 교직원이 많고 젊은 교사에 대한 인식이 부정적인데, 친목회를 탈퇴하겠다고 하면 1:1로 찾아와서 말로 공격해요. 친목회는 원래 가입·탈퇴가 자유로운 거 아닌가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "친목회 탈퇴 공격 신고 경로"
+   }
+  },
+  {
+   "id": "R75_B74_SICKCERT",
+   "group": "round75",
+   "source": "75회차 · 🧠 배치 74 현장 표현(병가 매번 진단서) — 병가 규정 지침 유지 + 문맥 후속 칩",
+   "question": "병가를 낼 때마다 진단서를 새로 내야 하고, 교무실에서 동료들끼리 비하 발언이 오가요. 병가 진단서를 매번 새로 내는 게 규정인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[병가 — 연 60일·진단서 6일 초과·병조퇴 8시간 구분(뮤즈 135)]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "진단서 제출 기준 확인"
+   }
+  },
+  {
+   "id": "R75_B74_EXAM",
+   "group": "round75",
+   "source": "75회차 · 🧠 배치 74 현장 표현(공개수업 1년 4회·연구부장 영향력) 상담 라우팅 + 문맥 후속 칩",
+   "question": "공개수업이 1년에 4번이고 연구학교까지 돌아가서 연구부장 영향력이 커요. 공개수업 횟수를 줄이려면 어디에 말해야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "공개수업 횟수 협의 창구"
+   }
+  },
+  {
+   "id": "R75_B74_PUBLIC",
+   "group": "round75",
+   "source": "75회차 · 🧠 배치 74 현장 표현(공무직 교육복지사·교무행정사 업무 미수행) 상담 라우팅 + 문맥 후속 칩",
+   "question": "교육복지사랑 교무행정사가 업무를 안 해서 그 일이 교사들한테 와요. 공개수업도 1년 4번이에요. 어디에 말해야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "공무직 업무 범위 확인"
+   }
+  },
+  {
+   "id": "R75_B74_BUJANG",
+   "group": "round75",
+   "source": "75회차 · 🧠 배치 74 현장 표현(전입 후 3년에 한 번 부장 의무 인사규정) 상담 라우팅 + 문맥 후속 칩",
+   "question": "부장 지원자가 없다고 해서 전입 후 3년에 한 번 부장을 해야 한다는 인사규정이 있어요. 이런 부장 의무 규정은 교육청에서 정한 건가요, 학교에서 정한 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "보직교사 임용 기준 확인"
+   }
+  },
+  {
+   "id": "R75_B74_SNACK",
+   "group": "round75",
+   "source": "75회차 · 🧠 배치 74 현장 표현(조퇴로 연가 소진·연구실 간식 교사 지출·휴게실 없음) 상담 라우팅 + 문맥 후속 칩",
+   "question": "연구실 간식은 다 교사가 사 먹고 교사 휴게실도 없어요. 조퇴로 연가를 다 쓰는 동료도 있고요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "[연가 가산·이월·연가보상비 — 해가 바뀔 때(뮤즈 142)]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "조퇴와 연가 사용 기록 확인"
+   }
+  },
+  {
+   "id": "R75_B74_HAKUBUMO",
+   "group": "round75",
+   "source": "75회차 · 🧠 배치 74 현장 표현(학부모 자유 출입·아동학대 신고 학부모) 상담 라우팅 + 문맥 후속 칩",
+   "question": "학부모가 자유롭게 학교에 출입하고, 교사를 아동학대로 신고한 학부모도 있어요. 어떻게 해야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "학부모 출입 절차 확인"
+   }
+  },
+  {
+   "id": "R75_B74_FACILITY",
+   "group": "round75",
+   "source": "75회차 · 🧠 배치 74 현장 표현(체육관 없음·정수기 2개 학년에 1개·쥐 출현) 상담 라우팅 + 문맥 후속 칩",
+   "question": "우리 학교는 체육관이 없고 정수기도 2개 학년에 1개만 있고 교실에 쥐가 종종 나와요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "시설·위생 개선 요청 절차"
+   }
+  },
+  {
+   "id": "R75_B74_FIELDTRIP",
+   "group": "round75",
+   "source": "75회차 · 🧠 배치 74 현장 표현(외부 체험학습 월 2회·2박 3일 수학여행) 상담 라우팅 + 문맥 후속 칩",
+   "question": "외부 체험학습을 한 달에 2번 나가고 2박 3일 수학여행도 있어서 너무 지쳐요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "체험학습 횟수 협의 절차"
    }
   }
  ]
