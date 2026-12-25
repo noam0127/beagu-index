@@ -183,6 +183,24 @@ test("질문 수집 테이블은 service_role 전용이고 질문 원문의 개�
   assert.match(src, /question_log_failed/);
 });
 
+test("운영자 기기·자동화 시험 질문은 is_test·source_kind로 분리 기록한다 (v2.02.06)", () => {
+  const sourceMigration = readFileSync(
+    new URL("../supabase/migrations/20261225083000_beagu_school_qa_questions_test_source_v1.sql", import.meta.url),
+    "utf8",
+  );
+  assert.match(sourceMigration, /add column if not exists is_test boolean not null default false/i);
+  assert.match(sourceMigration, /add column if not exists source_kind text not null default 'user'/i);
+  assert.match(src, /type QuestionSourceKind = "user" \| "owner" \| "ai_test"/);
+  assert.match(src, /function resolveQuestionSource\(req: Request, body: Record<string, unknown>\): QuestionSourceKind/);
+  assert.match(src, /rawKind === "owner" \|\| rawKind === "ai_test"/);
+  assert.match(src, /x-beagu-test/);
+  assert.match(src, /if \(questionSource !== "user"\) caller\.questionSource = questionSource;/);
+  assert.match(src, /is_test: questionSource !== "user"/);
+  assert.match(src, /source_kind: questionSource/);
+  // 허용 밖 source_kind는 무시하고 user로 남긴다(임의 문자열 저장 금지).
+  assert.match(src, /return "user";/);
+});
+
 test("질문 수집은 결과 상태별로 기록되고 계정 식별자를 남기지 않는다", () => {
   assert.match(src, /outcome: projected\.status/);
   for (const outcome of [

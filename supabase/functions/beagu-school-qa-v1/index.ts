@@ -344,6 +344,21 @@ type QuestionLogEntry = {
 
 const BOLLY_EDGE_VERSION = 126;
 
+// v2.02.06 통계 왜곡 방지: 운영자 기기(beagu-owner-device-v1=1)·자동화 브라우저(navigator.webdriver)가
+// 보낸 시험 질문을 실제 이용자 질문과 분리해 public.qa_questions(is_test, source_kind)에 남긴다.
+// 본문 is_test·source_kind 또는 X-Beagu-Test 헤더만 보고, 허용 밖 값은 무시한다(권한과 무관).
+type QuestionSourceKind = "user" | "owner" | "ai_test";
+
+function resolveQuestionSource(req: Request, body: Record<string, unknown>): QuestionSourceKind {
+  const rawKind = typeof body["source_kind"] === "string" ? body["source_kind"].trim().toLowerCase() : "";
+  if (rawKind === "owner" || rawKind === "ai_test") return rawKind;
+  const header = String(req.headers.get("x-beagu-test") ?? "").trim().toLowerCase();
+  if (header === "owner" || header === "ai_test") return header;
+  const bodyTest = body["is_test"] === true || body["is_test"] === "true";
+  if (bodyTest || header === "1" || header === "true") return "ai_test";
+  return "user";
+}
+
 async function recordQuestion(caller: Caller, entry: QuestionLogEntry): Promise<void> {
   // 공통·혼합 인증은 별도의 질문 개선용 수집표에도 질문을 저장하지 않는다.
   if (caller.history.kind !== "personal" && caller.history.kind !== "admin" &&
@@ -357,6 +372,9 @@ async function flushQuestionLog(caller: Caller, response: Response): Promise<voi
   if (!entry) return;
   holder._pendingQuestionLog = undefined;
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return;
+  const questionSource: QuestionSourceKind = holder.questionSource === "owner" || holder.questionSource === "ai_test"
+    ? holder.questionSource
+    : "user";
   try {
     let answerText: string | null = null;
     let answerTitle: string | null = null;
@@ -404,6 +422,8 @@ async function flushQuestionLog(caller: Caller, response: Response): Promise<voi
         answer_title: answerTitle,
         edge_version: BOLLY_EDGE_VERSION,
         visitor_level: typeof caller.level === "number" ? caller.level : 0,
+        is_test: questionSource !== "user",
+        source_kind: questionSource,
       }),
     });
     if (!res.ok) logEvent("question_log_failed");
@@ -652,6 +672,8 @@ type Caller = {
   authKind: "personal" | "shared" | "admin" | "public" | null;
   tokenSha256: string | null;
   collectGuestQuestion?: true;
+  // v2.02.06: 운영자 기기·자동화 시험 질문 구분(질문 수집 표 기록용, 권한과 무관).
+  questionSource?: "owner" | "ai_test";
 };
 
 type CallerResolution =
@@ -6392,6 +6414,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return jsonResponse(resolved.status, { status: resolved.code, message: resolved.message });
   }
   const caller = resolved.caller;
+  const questionSource = resolveQuestionSource(req, body as Record<string, unknown>);
+  if (questionSource !== "user") caller.questionSource = questionSource;
   const authUser = caller.history.owner;
   if (action === "list_threads" || action === "get_thread" || action === "delete_thread") {
     if (!authUser) {
