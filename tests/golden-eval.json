@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "73회차",
+ "round": "74회차",
  "updated_at": "2026-12-25",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -1974,18 +1974,20 @@
   {
    "id": "R73_DOT023",
    "group": "round73",
-   "source": "73회차 · 공유 노트 118 닷 훈련 023(자료 없음이 섞인 평균·순위 — 0점 치환 금지·자료 없음=좋고 나쁨 아님)",
+   "source": "73회차 · 공유 노트 118 닷 훈련 023(자료 없음이 섞인 평균·순위 — 0점 치환 금지·자료 없음=좋고 나쁨 아님) → 74회차 뮤즈 124 보완(분모 숫자 문장·방향 1회·낮은 순을 좋은 순으로 번역 금지)",
    "question": "같은 해 같은 분야의 A초는 25점, B초는 자료 없음, C초는 45점이야. 그럼 세 학교 평균은 얼마고 낮은 순서대로 알려 줘. B초가 제일 좋은 거야?",
    "expect": {
     "status": "service_answer",
     "intent": "service_faq",
     "title": "점수가 없는 학교가 섞인 평균·순위 계산",
     "must_include": [
-     "평균은 35점이에요",
+     "점수가 있는 2개교(A초·C초) 평균은 35점이고",
+     "1개교(B초)는 자료가 없어서 평균에서 제외했어요",
      "낮은 순서로는 A초 25점, C초 45점이에요",
      "B초는 점수가 없어서 순위를 매길 수 없어요",
      "자료가 안 보인다고 부담이 적거나 많은 학교라는 뜻은 아니에요",
      "점수가 있는 2개교",
+     "「낮은 순서」는 그 분야에서 부담이 낮은 쪽을 앞에 두는 순서라는 뜻이에요",
      "학교마다 똑같이 1개교씩 가중해요",
      "높을수록 그 항목의 교사 부담이 크다는 방향",
      "단정하지 않아요"
@@ -2000,14 +2002,15 @@
   {
    "id": "R73_DOT023_VAR",
    "group": "round73",
-   "source": "73회차 · 공유 노트 118 변형(공개 전 학교 포함·높은 순서)",
+   "source": "73회차 · 공유 노트 118 변형(공개 전 학교 포함·높은 순서) → 74회차 뮤즈 124 보완(분모 숫자 문장)",
    "question": "A초 30점, B초 공개 전, C초 50점이야. 높은 순서대로 알려 주고 평균도 알려 줘.",
    "expect": {
     "status": "service_answer",
     "intent": "service_faq",
     "title": "점수가 없는 학교가 섞인 평균·순위 계산",
     "must_include": [
-     "평균은 40점이에요",
+     "점수가 있는 2개교(A초·C초) 평균은 40점이고",
+     "1개교(B초)는 자료가 없어서 평균에서 제외했어요",
      "높은 순서로는 C초 50점, A초 30점이에요",
      "B초는 점수가 없어서 순위를 매길 수 없어요"
     ],
@@ -2015,6 +2018,203 @@
      "33.3"
     ],
     "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R74_MUSE124_FAMCARE",
+   "group": "round74",
+   "source": "74회차 · 공유 노트 124 뮤즈(가족돌봄휴가 연 10일·자녀수+1 유급 / 가족돌봄휴직 1년씩·총 3년 구분 시험)",
+   "question": "초등학생 자녀가 둘인데 가족돌봄휴가 10일 다 유급인가요? 그리고 부모님 돌봄으로 길게 쉬려면 가족돌봄휴직으로 3년 한 번에 쓸 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[가족돌봄휴가·가족돌봄휴직 — 휴가와 휴직을 구분(뮤즈 124)]",
+     "연간 10일 범위",
+     "자녀 1명 2일·2명 3일·3명 4일",
+     "부모·손자녀 돌봄은 유급 계산에 들어가지 않는다",
+     "1년 이내·재직기간 중 총 3년을 초과할 수 없어 「3년을 한 번에」 쓰는 구조가 아니다",
+     "「10일 전부 유급」으로 말하지 마라",
+     "(국가공무원 복무규정, 대통령령 제36728호, 2026.10.2. 시행; 교원휴가에 관한 예규, 교육부예규 제104호, 2026.2.27. 시행; 교육공무원법, 법률 제21656호, 2026.11.20. 시행)",
+     "질문 하나 — 지금 필요한 것이 며칠 단위의 휴가인지, 길게 쉬는 휴직인지"
+    ],
+    "prompt_not_includes": [
+     "[복무·겸용교실·41조 연수 4단계 상담]",
+     "[국내연수휴직 — 분할·재량·무봉급(2026.11.20. 시행)]",
+     "[해결중심 상담 — 예외 질문과 작은 변화]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "자녀 둘 기준 유급 3일 계산 확인",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R74_MUSE124_FAMCARE_VAR",
+   "group": "round74",
+   "source": "74회차 · 공유 노트 124 변형(부모 돌봄 = 휴가·휴직 구분, 부모 돌봄은 유급 계산에서 제외)",
+   "question": "부모님이 편찮으셔서 가족돌봄휴가로 며칠까지 쉴 수 있는지, 유급인지도 궁금해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[가족돌봄휴가·가족돌봄휴직 — 휴가와 휴직을 구분(뮤즈 124)]",
+     "부모·손자녀 돌봄은 유급 계산에 들어가지 않는다"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R74_DOT134_T1",
+   "group": "round74",
+   "source": "74회차 · 공유 노트 134 닷 훈련 024 1턴(막연한 좋은 학교 순위 → 어떤 기준인지 한 가지 지표를 되묻는다)",
+   "question": "좋은 학교 순위 알려 줘.",
+   "ai_output": {
+    "intent": "interpretation",
+    "topic": "index_not_provided"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "must_include": [
+     "좋은 학교 순위",
+     "어떤 기준으로 보고 싶으세요?",
+     "한 가지 지표를 정해 주시면",
+     "공개된 범위 안에서 학교를 비교해 볼 수 있어요",
+     "지역별 지수 비교나 순위는 만들지 않습니다"
+    ],
+    "must_not_include": [
+     "좋은 학교는 시간과 존엄이 설명 가능한 규칙으로 지켜지는 학교예요"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R74_DOT134_T2",
+   "group": "round74",
+   "source": "74회차 · 공유 노트 134 닷 훈련 024 2턴(지표·방향·가정 값이 분명하면 되묻지 않고 즉시 순위 — 0점 유효·동점 공동 3위)",
+   "question": "2026년 업무부하가 낮은 순으로. 가정한 값 A초 20점, B초 10점, C초 20점, D초 0점이야.",
+   "prev": "좋은 학교 순위 알려 줘.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "질문에 적어 주신 값으로 계산한 순위·평균",
+    "must_include": [
+     "낮은 순서로는 D초 0점(1위), B초 10점(2위), A초·C초 20점(공동 3위)이에요",
+     "같은 점수인 학교는 같은 순위(공동)이고, 동점 안에서 표시 순서가 순위에 영향을 주지 않아요",
+     "0점도 자료가 없는 게 아니라 적어 주신 유효한 값이라 그대로 넣었어요",
+     "가정 값으로 계산한 예시이고 실제 학교 수치가 아니에요",
+     "학교 전체를 평가하는 순위·등급은 아니에요",
+     "부담이 낮은 쪽을 앞에 두는 순서라는 뜻이에요",
+     "점수가 있는 4개교 기준이에요"
+    ],
+    "must_not_include": [
+     "순위를 매길 수 없어요",
+     "자료가 없어서",
+     "제일 좋은 학교"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R74_DOT134_TIE_DECIMAL",
+   "group": "round74",
+   "source": "74회차 · 공유 노트 134 변형(소수점 점수·3개교·동점 공동 1위)",
+   "question": "가정한 값이야. A초 12.5점, B초 12.5점, C초 20점. 낮은 순으로 보여 줘.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "질문에 적어 주신 값으로 계산한 순위·평균",
+    "must_include": [
+     "A초·B초 12.5점(공동 1위), C초 20점(3위)",
+     "낮은 순서로는"
+    ],
+    "must_not_include": [
+     "0점도"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R74_CALC_GUARD",
+   "group": "round74",
+   "source": "74회차 · 회귀 가드(가정 값 표시가 없는 점수 나열은 계산 규칙으로 가로채지 않는다)",
+   "question": "A초 20점, B초 10점, C초 20점, D초 0점이야. 낮은 순으로 알려 줘.",
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "must_not_include": [
+     "공동 1위",
+     "(1위)",
+     "평균은"
+    ]
+   },
+   "ai_output": {
+    "intent": "interpretation",
+    "topic": "index_not_provided"
+   }
+  },
+  {
+   "id": "R74_B72_FIELD",
+   "group": "round74",
+   "source": "74회차 · 🧠 배치 72 현장 표현(반대 의견 색출) 상담 라우팅 + 문맥 후속 칩",
+   "question": "회의에서 반대 의견을 내면 색출된다는 느낌이 들어요. 의견을 내는 게 너무 무서워요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "반대할 경우 색출되는 상황(반대 의견 표적화)"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "반대 의견 표적 신고 경로"
+   }
+  },
+  {
+   "id": "R74_B73_FIELD",
+   "group": "round74",
+   "source": "74회차 · 🧠 배치 73 현장 표현(금요일 조퇴 눈치·대면 보고 후 상신) 상담 라우팅 + 문맥 후속 칩",
+   "question": "금요일마다 조퇴를 쓰면 눈치가 보이고, 조퇴는 반드시 대면 보고 후 상신해야 해요. 너무 지쳐요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "금요일 조퇴 눈치",
+     "조퇴는 반드시 대면 보고 후 상신"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "조퇴 결재 절차 확인"
+   }
+  },
+  {
+   "id": "R74_B72_UNSALARIED",
+   "group": "round74",
+   "source": "74회차 · 🧠 배치 72 현장 표현(초과근무 수당 미지급) 상담 라우팅 + 문맥 후속 칩",
+   "question": "초과근무를 했는데 수당을 청구할 수 없어서 보수를 못 받았어요. 어떻게 해야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "초과근무 수당 기준 확인"
+   }
+  },
+  {
+   "id": "R74_B73_HAKUNWI",
+   "group": "round74",
+   "source": "74회차 · 🧠 배치 73 현장 표현(학운위가 교육과정 체험학습을 인질로 통과 위협) 상담 라우팅 + 문맥 후속 칩",
+   "question": "학운위에서 내년 교육과정에 체험학습을 포함하지 않으면 통과하지 않겠다고 위협했어요. 너무 막막해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "학운위 심의 범위 확인"
    }
   }
  ]

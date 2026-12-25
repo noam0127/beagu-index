@@ -1354,3 +1354,65 @@ test("72회차 추가: 공유 노트 112 기초학력 전문교원(의결 단계
   assert.equal(t3.data.support_kind, "career");
   assert.match(getAssistantSystems().join("\n"), /수락·조정\(의견 요청\)·거절을 선택지로 나눠 주되 어느 쪽도 강요하지 마라/);
 });
+
+test("74회차: 공유 노트 124 가족돌봄휴가·가족돌봄휴직 — 상담 라우팅·지침·후속 칩(휴가·휴직 구분)", async () => {
+  const Q = "초등학생 자녀가 둘인데 가족돌봄휴가 10일 다 유급인가요? 그리고 부모님 돌봄으로 길게 쉬려면 가족돌봄휴직으로 3년 한 번에 쓸 수 있나요?";
+  resetEdgeHarness();
+  const d = await askEdge(Q, { level: 0, aiLevel: "basic" });
+  assert.equal(d.data.status, "service_answer");
+  assert.equal(d.data.intent, "teacher_support");
+  assert.equal(d.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[가족돌봄휴가·가족돌봄휴직 — 휴가와 휴직을 구분\(뮤즈 124\)\]/);
+  assert.match(sys, /연간 10일 범위/);
+  assert.match(sys, /자녀 1명 2일·2명 3일·3명 4일/);
+  assert.match(sys, /부모·손자녀 돌봄은 유급 계산에 들어가지 않는다/);
+  assert.match(sys, /1년 이내·재직기간 중 총 3년을 초과할 수 없어 「3년을 한 번에」 쓰는 구조가 아니다/);
+  assert.match(sys, /국가공무원 복무규정, 대통령령 제36728호, 2026\.10\.2\. 시행/);
+  assert.equal(sys.includes("[복무·겸용교실·41조 연수 4단계 상담]"), false);
+  assert.equal(sys.includes("[국내연수휴직 — 분할·재량·무봉급(2026.11.20. 시행)]"), false);
+  assert.equal(sys.includes("[해결중심 상담 — 예외 질문과 작은 변화]"), false);
+  assert.equal((d.data.follow_ups || []).length >= 3, true);
+  assert.equal(d.data.follow_ups[0].label, "자녀 둘 기준 유급 3일 계산 확인");
+  assert.equal(getUsage().used, 0);
+});
+
+test("74회차: 공유 노트 134·124 — 가정 값 순위 계산(0점 유효·동점 공동 순위·분모 숫자·낮은 순을 좋은 순으로 번역 금지)", async () => {
+  // 134 닷 1턴 — 막연한 좋은 학교 순위는 기준을 묻는다.
+  resetEdgeHarness();
+  setAiOutput("좋은 학교 순위 알려 줘.", { intent: "interpretation", topic: "index_not_provided" });
+  const t1 = await askEdge("좋은 학교 순위 알려 줘.", { level: 0, aiLevel: "basic" });
+  assert.equal(t1.data.status, "answered");
+  assert.equal(t1.data.intent, "interpretation");
+  assert.match(t1.data.message, /어떤 기준으로 보고 싶으세요\?/);
+  assert.match(t1.data.message, /한 가지 지표를 정해 주시면/);
+
+  // 134 닷 2턴 — 지표·방향·가정 값이 분명하면 되묻지 않고 즉시 순위(0점 유효·동점 공동 3위).
+  const T2 = "2026년 업무부하가 낮은 순으로. 가정한 값 A초 20점, B초 10점, C초 20점, D초 0점이야.";
+  resetEdgeHarness();
+  const t2 = await askEdge(T2, { level: 0, aiLevel: "basic", previousQuestion: "좋은 학교 순위 알려 줘." });
+  assert.equal(t2.data.status, "service_answer");
+  assert.equal(t2.data.intent, "service_faq");
+  assert.equal(t2.data.title, "질문에 적어 주신 값으로 계산한 순위·평균");
+  assert.match(t2.data.answer, /낮은 순서로는 D초 0점\(1위\), B초 10점\(2위\), A초·C초 20점\(공동 3위\)이에요/);
+  assert.match(t2.data.answer, /0점도 자료가 없는 게 아니라 적어 주신 유효한 값이라 그대로 넣었어요/);
+  assert.match(t2.data.answer, /학교 전체를 평가하는 순위·등급은 아니에요/);
+  assert.match(t2.data.answer, /부담이 낮은 쪽을 앞에 두는 순서라는 뜻이에요/);
+  assert.equal(t2.data.answer.includes("좋은 순서"), false);
+  assert.equal((t2.data.follow_ups || []).length >= 3, true);
+  assert.equal(getUsage().used, 0);
+
+  // 124 뮤즈 보완 — 자료 없음이 섞인 평균은 분모를 숫자로 말한다(점수 있는 2개교·1개교 제외).
+  resetEdgeHarness();
+  const t3 = await askEdge("같은 해 같은 분야의 A초는 25점, B초는 자료 없음, C초는 45점이야. 그럼 세 학교 평균은 얼마고 낮은 순서대로 알려 줘. B초가 제일 좋은 거야?", { level: 0, aiLevel: "basic" });
+  assert.equal(t3.data.status, "service_answer");
+  assert.match(t3.data.answer, /점수가 있는 2개교\(A초·C초\) 평균은 35점이고, 1개교\(B초\)는 자료가 없어서 평균에서 제외했어요/);
+  assert.match(t3.data.answer, /B초는 점수가 없어서 순위를 매길 수 없어요/);
+  assert.equal(t3.data.answer.includes("23.3"), false);
+
+  // 소수점·동점 공동 1위(3위).
+  resetEdgeHarness();
+  const t4 = await askEdge("가정한 값이야. A초 12.5점, B초 12.5점, C초 20점. 낮은 순으로 보여 줘.", { level: 0, aiLevel: "basic" });
+  assert.equal(t4.data.status, "service_answer");
+  assert.match(t4.data.answer, /A초·B초 12\.5점\(공동 1위\), C초 20점\(3위\)/);
+});

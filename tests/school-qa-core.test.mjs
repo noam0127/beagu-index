@@ -1544,3 +1544,36 @@ test("v2.02.10: 회원번호 분실 FAQ — 기본대화 창 안 입력란 안�
   assert.equal(r.ok, true);
   assert.equal(r.item.id, "member-number-lost");
 });
+
+test("74회차: 공유 노트 124·134 — 가족돌봄휴가·가족돌봄휴직 지침·가정 값 순위 계산(0점 유효·동점)·좋은 학교 순위 FAQ 제외·🧠 배치 72·73 통합", async () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 124 뮤즈 — 가족돌봄휴가와 가족돌봄휴직을 휴가와 휴직으로 구분한다.
+  assert.match(src, /const CAREER_FAMILY_CARE_RE = /);
+  assert.match(src, /\[가족돌봄휴가·가족돌봄휴직 — 휴가와 휴직을 구분\(뮤즈 124\)\]/);
+  assert.match(src, /제20조제14항/);
+  assert.match(src, /제20조제15항/);
+  assert.match(src, /자녀 1명 2일·2명 3일·3명 4일/);
+  assert.match(src, /부모·손자녀 돌봄은 유급 계산에 들어가지 않는다/);
+  assert.match(src, /제44조제1항제9호/);
+  assert.match(src, /제45조제1항제8호/);
+  assert.match(src, /「10일 전부 유급」으로 말하지 마라/);
+  // 134 닷 — 가정 값 순위 계산은 동점 공동 순위·0점 유효·방향 1회·분모 숫자 문장.
+  assert.match(src, /function parseScoreCalc/);
+  assert.match(src, /function buildScoreCalcMessage/);
+  assert.match(src, /공동 \$\{g\.rank\}위/);
+  assert.match(src, /0점도 자료가 없는 게 아니라 적어 주신 유효한 값이라 그대로 넣었어요/);
+  assert.match(src, /점수가 있는 \$\{scored\.length\}개교\(\$\{names\}\)/);
+  // 🧠 배치 72·73 통합.
+  assert.match(src, /또한 배치 72에서 확인된 반대할 경우 색출되는 상황\(반대 의견 표적화\)/);
+  assert.match(src, /또한 배치 73에서 확인된 학운위가 내년 교육과정에 체험학습을 포함하지 않으면 통과하지 않겠다고 위협함/);
+  // 좋은 학교 FAQ는 순위·등수 질문을 배제해 AI 해석(기준 질문)으로 넘긴다.
+  assert.equal(matchServiceFaq("좋은 학교 순위 알려 줘.").ok, false);
+  const gs = matchServiceFaq("좋은 학교는 어떤 학교인가요?");
+  assert.equal(gs.ok, true);
+  assert.equal(gs.item.id, "good-school");
+  // 134 닷 1턴 — 막연한 좋은 학교 순위는 어떤 기준인지 되묻는다(core 고정 문구).
+  const { INTERPRETATION_NOTICES } = await import("../js/school-qa-core.mjs");
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /어떤 기준으로 보고 싶으세요\?/);
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /한 가지 지표를 정해 주시면/);
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /지역별 지수 비교나 순위는 만들지 않습니다/);
+});

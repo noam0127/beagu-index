@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-25T12:44:35.863Z",
- "round": "73회차",
+ "updatedAt": "2026-12-25T13:11:48.195Z",
+ "round": "74회차",
  "passRatePct": 100,
  "passIds": [
   "G001",
@@ -115,6 +115,16 @@
   "R73_B71_FIELD",
   "R73_GOODSCHOOL_GUARD",
   "R73_DOT023",
-  "R73_DOT023_VAR"
+  "R73_DOT023_VAR",
+  "R74_MUSE124_FAMCARE",
+  "R74_MUSE124_FAMCARE_VAR",
+  "R74_DOT134_T1",
+  "R74_DOT134_T2",
+  "R74_DOT134_TIE_DECIMAL",
+  "R74_CALC_GUARD",
+  "R74_B72_FIELD",
+  "R74_B73_FIELD",
+  "R74_B72_UNSALARIED",
+  "R74_B73_HAKUNWI"
  ]
 }
