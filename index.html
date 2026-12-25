@@ -3814,130 +3814,219 @@ function rotateWelcomeBubble() {
 rotateWelcomeBubble();
 
 /* ------------------------------------------------------------------ *
- * 매일 바뀌는 예시 질문 칩(v2.01.54)
- * - 한국 날짜(YYYY-MM-DD)를 씨앗으로 다섯 배지(학교·전보·안내·이용법·지역)의
- *   문장 풀에서 8개(학교1·전보1·안내2·이용법1·지역3)를 골라 붙인다.
- * - 같은 날에는 누구에게나 같은 칩, 날짜가 바뀌면 다른 조합·순서가 된다.
- * - 학교는 공개 학교명부의 대표 학교만 쓰고, 본인 학교명(명주초·유천초)은
- *   넣지 않는다. 문구는 모두 실웹 Edge에서 answered·service_answer를 확인했다.
+ * 홈 예시 질문 칩 — 방문마다 랜덤 회전 + 데이터 경로(v2.02.12)
+ * - 질문 풀은 Supabase 공개 테이블 public.bolly_home_examples_v1 의 활성 행에서
+ *   불러온다. 웹 코드를 다시 배포하지 않고 질문을 추가·수정·비활성화할 수 있다.
+ * - 비율은 HOME_EXAMPLE_PLAN 그대로 유지한다: 학교1·전보1·안내2·이용법1·지역3
+ *   (회전 8개) + 항상 보이는 고정 회원증 2개(pinned).
+ * - 페이지를 열거나 새로고침할 때마다 비율은 지키고 문항과 순서를 새로 무작위로 고른다.
+ * - 순서: 이 기기의 마지막 목록(캐시) → 코드 기본 목록으로 먼저 그린 뒤
+ *   Supabase(2.5초 제한) → data/bolly-home-examples-v1.json → 기본 목록 순으로 확인한다.
+ *   내용이 그대로면 다시 그리지 않아 화면이 깜빡이지 않는다.
+ * - 개인 학교명은 DB 제약에 더해 여기서도 거른다.
+ * - 모든 칩은 createElement/textContent로만 그린다(문자열을 HTML로 넣지 않는다).
  * ------------------------------------------------------------------ */
-const DAILY_CHIP_POOL = {
-  school: [
-    { label: "서울답십리초는 어떤 학교야?", question: "서울답십리초는 어떤 학교야?" },
-    { label: "해강초는 어떤 학교야?", question: "해강초는 어떤 학교야?" },
-    { label: "한라초는 어떤 학교야?", question: "한라초는 어떤 학교야?" },
-    { label: "대구삼육초는 어떤 학교야?", question: "대구삼육초는 어떤 학교야?" },
-    { label: "인천송현초는 어떤 학교야?", question: "인천송현초는 어떤 학교야?" },
-    { label: "광주효동초는 어떤 학교야?", question: "광주효동초는 어떤 학교야?" },
-  ],
-  transfer: [
-    { label: "전보 전에 꼭 봐야 할 지표가 뭐야?", question: "전보 전에 꼭 봐야 할 지표가 뭐야?" },
-    { label: "좋은 학교는 어떤 학교인가요?", question: "좋은 학교는 어떤 학교인가요?" },
-    { label: "신규 발령인데 학교 고를 때 뭐 봐야 해?", question: "신규 발령인데 학교 고를 때 뭐 봐야 해?" },
-    { label: "작은 학교와 큰 학교 중 어디가 더 나을까요?", question: "작은 학교와 큰 학교 중 어디가 더 나을까요?" },
-    { label: "전보 가기 전에 뭐부터 확인하면 좋을까?", question: "전보 가기 전에 학교에서 뭘 먼저 확인하면 좋을까?" },
-    { label: "승진가산점 있는 학교와 단순 연구학교는 뭐가 달라요?", question: "승진가산점이 있는 학교랑 단순 연구학교는 뭐가 달라요?" },
-    { label: "교육실습협력학교는 다 승진가산점을 주나요?", question: "교육실습협력학교는 다 승진가산점을 주나요?" },
-    { label: "연구학교·도서벽지·농어촌 가산점은 어떻게 확인하나요?", question: "연구학교·도서벽지·농어촌 가산점은 어떻게 확인하나요?" },
-  ],
-  tip: [
-    { label: "배구지수 높으면 좋은 학교인가요?", question: "배구지수 높으면 좋은 학교인가요?" },
-    { label: "배구지수가 낮으면 좋은 학교인가요?", question: "배구지수가 낮으면 좋은 학교인가요?" },
-    { label: "백분위는 어떻게 해석해요?", question: "백분위는 어떻게 해석해요?" },
-    { label: "배구지수는 결국 학교를 줄 세우는 건가요?", question: "배구지수는 결국 학교를 평가하고 줄 세우는 거 아닌가요?" },
-    { label: "응답이 1~2명뿐인데 믿을 수 있나요?", question: "응답이 1~2명뿐인데 믿을 수 있나요?" },
-    { label: "모름 비율이 왜 이렇게 높아요?", question: "모름 비율이 왜 이렇게 높아요?" },
-    { label: "교장이 바뀌었는데 작년 자료 참고해도 되나요?", question: "교장 선생님이 바뀌었는데 작년 자료 참고해도 되나요?" },
-    { label: "2026년 분야별 지수 8종은 어떻게 읽나요?", question: "2026년 분야별 지수 8종은 어떻게 읽나요?" },
-    { label: "배구를 안 하는데 왜 배구지수가 있나요?", question: "우리 학교는 배구를 안 하는데 왜 배구지수가 있나요?" },
-  ],
-  guide: [
-    { label: "배구지수 어떻게 사용해요?", question: "배구지수 어떻게 사용해요?" },
-    { label: "배구지수 처음인데 뭐부터 보면 좋아?", question: "배구지수 처음인데 뭐부터 보면 좋아?" },
-    { label: "레벨업은 어떻게 하나요?", question: "레벨업은 어떻게 하나요?" },
-    { label: "회원번호는 어떻게 받나요?", question: "회원번호는 어떻게 받나요?" },
-    { label: "회원번호를 잃어버렸는데 다시 받을 수 있나요?", question: "회원번호를 잃어버렸는데 다시 받을 수 있나요?" },
-  ],
-  region: [
-    { label: "2025 서울 조퇴보고 비율", question: "2025년 서울 조퇴 구두보고 비율 알려줘" },
-    { label: "2025 강원 방학근무 비율", question: "2025년 강원 방학 중 근무 비율 알려줘" },
-    { label: "2025 경기 민원대응팀 비율", question: "2025년 경기 민원대응팀 비율 알려줘" },
-    { label: "2025 전남 업무분장 비율", question: "2025년 전남 업무분장 비율 알려줘" },
-    { label: "2025 제주 친목회 비율", question: "2025년 제주 친목회 비율 알려줘" },
-    { label: "2025 충남 아동학대 신고 비율", question: "2025년 충남 아동학대 신고 횟수 비율 알려줘" },
-    { label: "2025 부산 결재 소요시간 비율", question: "2025년 부산 결재 소요시간 비율 알려줘" },
-    { label: "2025 경북 수업시수 비율", question: "2025년 경북 수업시수 비율 알려줘" },
-    { label: "2025 대구 조퇴보고 비율", question: "2025년 대구 조퇴 구두보고 비율 알려줘" },
-    { label: "2025 인천 방학근무 비율", question: "2025년 인천 방학 중 근무 비율 알려줘" },
-    { label: "2025 대전 업무분장 비율", question: "2025년 대전 업무분장 비율 알려줘" },
-    { label: "2025 광주 민원대응팀 비율", question: "2025년 광주 민원대응팀 비율 알려줘" },
-    { label: "2025 울산 친목회 비율", question: "2025년 울산 친목회 비율 알려줘" },
-    { label: "2025 경남 결재 소요시간 비율", question: "2025년 경남 결재 소요시간 비율 알려줘" },
-    { label: "2025 충북 아동학대 신고 비율", question: "2025년 충북 아동학대 신고 횟수 비율 알려줘" },
-    { label: "2025 세종 수업시수 비율", question: "2025년 세종 수업시수 비율 알려줘" },
-  ],
-};
+const HOME_EXAMPLES_API = "https://snvzwrexuqavnfvzgxqj.supabase.co/rest/v1/bolly_home_examples_v1?select=id,kind,label,question,pinned,sort_order&active=eq.true&order=sort_order.asc,id.asc";
+const HOME_EXAMPLES_DATA_URL = "data/bolly-home-examples-v1.json?v=20261225-v202212";
+const HOME_EXAMPLES_CACHE_KEY = "beagu-bolly-home-examples-v1";
 const CHIP_KIND_LABELS = { school: "학교", transfer: "전보", tip: "안내", guide: "이용법", region: "지역", member: "회원증" };
-  // v2.02.05 날짜와 상관없이 항상 보이는 고정 예시 질문(석담님 지시).
-  const FIXED_EXAMPLE_CHIPS = [
-    { kind: "member", label: "설문 후 참여코드를 잊어버렸어", question: "설문 후 참여코드를 잊어버렸어" },
-    { kind: "member", label: "설문 후 참여코드를 아는데 회원번호를 모르겠어", question: "설문 후 참여코드를 아는데 회원번호를 모르겠어" },
-  ];
-const DAILY_CHIP_PLAN = [["school", 1], ["transfer", 1], ["tip", 2], ["guide", 1], ["region", 3]];
-function chipHash(text) {
-  let h = 2166136261;
-  for (const ch of String(text)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
-  return h >>> 0;
-}
-const DAILY_EXAMPLE_THEMES = [
-  // 날짜마다 주제 묶음이 바뀌어 같은 풀이어도 배열 순서가 달라진다(5개 배지 균형은 유지).
-  ["school", "transfer", "tip", "tip", "guide", "region", "region", "region"],
-  ["tip", "school", "region", "transfer", "tip", "region", "guide", "region"],
-  ["region", "tip", "school", "region", "transfer", "guide", "tip", "region"],
+const HOME_EXAMPLE_PLAN = [["school", 1], ["transfer", 1], ["tip", 2], ["guide", 1], ["region", 3]];
+const HOME_EXAMPLE_KINDS = Object.keys(CHIP_KIND_LABELS);
+const HOME_EXAMPLE_BLOCKED_SCHOOLS = ["\uba85\uc8fc\ucd08", "\uc720\ucc9c\ucd08"]; // 개인 학교명(석담님 학교)은 예시에서 뺀다
+const HOME_EXAMPLE_FALLBACK_ITEMS = [
+  { kind: "member", label: "설문 후 참여코드를 잊어버렸어", question: "설문 후 참여코드를 잊어버렸어", pinned: true },
+  { kind: "member", label: "설문 후 참여코드를 아는데 회원번호를 모르겠어", question: "설문 후 참여코드를 아는데 회원번호를 모르겠어", pinned: true },
+  { kind: "school", label: "서울답십리초는 어떤 학교야?", question: "서울답십리초는 어떤 학교야?" },
+  { kind: "school", label: "해강초는 어떤 학교야?", question: "해강초는 어떤 학교야?" },
+  { kind: "school", label: "한라초는 어떤 학교야?", question: "한라초는 어떤 학교야?" },
+  { kind: "school", label: "대구삼육초는 어떤 학교야?", question: "대구삼육초는 어떤 학교야?" },
+  { kind: "school", label: "인천송현초는 어떤 학교야?", question: "인천송현초는 어떤 학교야?" },
+  { kind: "school", label: "광주효동초는 어떤 학교야?", question: "광주효동초는 어떤 학교야?" },
+  { kind: "transfer", label: "전보 전에 꼭 봐야 할 지표가 뭐야?", question: "전보 전에 꼭 봐야 할 지표가 뭐야?" },
+  { kind: "transfer", label: "좋은 학교는 어떤 학교인가요?", question: "좋은 학교는 어떤 학교인가요?" },
+  { kind: "transfer", label: "신규 발령인데 학교 고를 때 뭐 봐야 해?", question: "신규 발령인데 학교 고를 때 뭐 봐야 해?" },
+  { kind: "transfer", label: "작은 학교와 큰 학교 중 어디가 더 나을까요?", question: "작은 학교와 큰 학교 중 어디가 더 나을까요?" },
+  { kind: "transfer", label: "전보 가기 전에 뭐부터 확인하면 좋을까?", question: "전보 가기 전에 학교에서 뭘 먼저 확인하면 좋을까?" },
+  { kind: "transfer", label: "승진가산점 있는 학교와 단순 연구학교는 뭐가 달라요?", question: "승진가산점이 있는 학교랑 단순 연구학교는 뭐가 달라요?" },
+  { kind: "transfer", label: "교육실습협력학교는 다 승진가산점을 주나요?", question: "교육실습협력학교는 다 승진가산점을 주나요?" },
+  { kind: "transfer", label: "연구학교·도서벽지·농어촌 가산점은 어떻게 확인하나요?", question: "연구학교·도서벽지·농어촌 가산점은 어떻게 확인하나요?" },
+  { kind: "tip", label: "배구지수 높으면 좋은 학교인가요?", question: "배구지수 높으면 좋은 학교인가요?" },
+  { kind: "tip", label: "배구지수가 낮으면 좋은 학교인가요?", question: "배구지수가 낮으면 좋은 학교인가요?" },
+  { kind: "tip", label: "백분위는 어떻게 해석해요?", question: "백분위는 어떻게 해석해요?" },
+  { kind: "tip", label: "배구지수는 결국 학교를 줄 세우는 건가요?", question: "배구지수는 결국 학교를 평가하고 줄 세우는 거 아닌가요?" },
+  { kind: "tip", label: "응답이 1~2명뿐인데 믿을 수 있나요?", question: "응답이 1~2명뿐인데 믿을 수 있나요?" },
+  { kind: "tip", label: "모름 비율이 왜 이렇게 높아요?", question: "모름 비율이 왜 이렇게 높아요?" },
+  { kind: "tip", label: "교장이 바뀌었는데 작년 자료 참고해도 되나요?", question: "교장 선생님이 바뀌었는데 작년 자료 참고해도 되나요?" },
+  { kind: "tip", label: "2026년 분야별 지수 8종은 어떻게 읽나요?", question: "2026년 분야별 지수 8종은 어떻게 읽나요?" },
+  { kind: "tip", label: "배구를 안 하는데 왜 배구지수가 있나요?", question: "우리 학교는 배구를 안 하는데 왜 배구지수가 있나요?" },
+  { kind: "guide", label: "배구지수 어떻게 사용해요?", question: "배구지수 어떻게 사용해요?" },
+  { kind: "guide", label: "배구지수 처음인데 뭐부터 보면 좋아?", question: "배구지수 처음인데 뭐부터 보면 좋아?" },
+  { kind: "guide", label: "레벨업은 어떻게 하나요?", question: "레벨업은 어떻게 하나요?" },
+  { kind: "guide", label: "회원번호는 어떻게 받나요?", question: "회원번호는 어떻게 받나요?" },
+  { kind: "guide", label: "회원번호를 잃어버렸는데 다시 받을 수 있나요?", question: "회원번호를 잃어버렸는데 다시 받을 수 있나요?" },
+  { kind: "region", label: "2025 서울 조퇴보고 비율", question: "2025년 서울 조퇴 구두보고 비율 알려줘" },
+  { kind: "region", label: "2025 강원 방학근무 비율", question: "2025년 강원 방학 중 근무 비율 알려줘" },
+  { kind: "region", label: "2025 경기 민원대응팀 비율", question: "2025년 경기 민원대응팀 비율 알려줘" },
+  { kind: "region", label: "2025 전남 업무분장 비율", question: "2025년 전남 업무분장 비율 알려줘" },
+  { kind: "region", label: "2025 제주 친목회 비율", question: "2025년 제주 친목회 비율 알려줘" },
+  { kind: "region", label: "2025 충남 아동학대 신고 비율", question: "2025년 충남 아동학대 신고 횟수 비율 알려줘" },
+  { kind: "region", label: "2025 부산 결재 소요시간 비율", question: "2025년 부산 결재 소요시간 비율 알려줘" },
+  { kind: "region", label: "2025 경북 수업시수 비율", question: "2025년 경북 수업시수 비율 알려줘" },
+  { kind: "region", label: "2025 대구 조퇴보고 비율", question: "2025년 대구 조퇴 구두보고 비율 알려줘" },
+  { kind: "region", label: "2025 인천 방학근무 비율", question: "2025년 인천 방학 중 근무 비율 알려줘" },
+  { kind: "region", label: "2025 대전 업무분장 비율", question: "2025년 대전 업무분장 비율 알려줘" },
+  { kind: "region", label: "2025 광주 민원대응팀 비율", question: "2025년 광주 민원대응팀 비율 알려줘" },
+  { kind: "region", label: "2025 울산 친목회 비율", question: "2025년 울산 친목회 비율 알려줘" },
+  { kind: "region", label: "2025 경남 결재 소요시간 비율", question: "2025년 경남 결재 소요시간 비율 알려줘" },
+  { kind: "region", label: "2025 충북 아동학대 신고 비율", question: "2025년 충북 아동학대 신고 횟수 비율 알려줘" },
+  { kind: "region", label: "2025 세종 수업시수 비율", question: "2025년 세종 수업시수 비율 알려줘" },
 ];
-function renderDailyExamples() {
-  const host = document.getElementById("examples");
-  if (!host) return;
-  const parts = kstDateParts();
-  const seed = parts.year + "-" + String(parts.month).padStart(2, "0") + "-" + String(parts.day).padStart(2, "0");
-  const dayNumber = dayNumberKst(parts);
-  const theme = DAILY_EXAMPLE_THEMES[dayNumber % DAILY_EXAMPLE_THEMES.length];
-  const taken = new Set();
-  const chosen = [];
-  for (const kind of theme) {
-    const pool = DAILY_CHIP_POOL[kind] || [];
-    if (!pool.length) continue;
-    const ordered = pool
-      .map((chip, i) => ({ chip, key: chipHash(seed + "|" + kind + "|" + i + "|" + chip.question) }))
-      .sort((a, b) => a.key - b.key || a.chip.question.localeCompare(b.chip.question, "ko"));
-    const pick = ordered.find((x) => !taken.has(x.chip.question)) || ordered[0];
-    taken.add(pick.chip.question);
-    chosen.push({ kind, ...pick.chip });
+function homeExampleCleanText(value, max) {
+  if (typeof value !== "string") return "";
+  const text = value.replace(/\s+/g, " ").trim();
+  return text.length > 0 && text.length <= max ? text : "";
+}
+function normalizeHomeExamples(raw) {
+  const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : null);
+  if (!list) return null;
+  const items = [];
+  const seen = new Set();
+  for (const row of list.slice(0, 300)) {
+    if (!row || typeof row !== "object") continue;
+    const kind = typeof row.kind === "string" ? row.kind : "";
+    if (!HOME_EXAMPLE_KINDS.includes(kind)) continue;
+    const label = homeExampleCleanText(row.label, 60);
+    const question = homeExampleCleanText(row.question, 120);
+    if (!label || !question) continue;
+    if (HOME_EXAMPLE_BLOCKED_SCHOOLS.some((name) => label.includes(name) || question.includes(name))) continue;
+    const key = kind + "|" + question;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    items.push({ kind: kind, label: label, question: question, pinned: row.pinned === true });
   }
-  if (!chosen.length) return;
-  host.dataset.dailySeed = seed;
-  const makeChip = (chip) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.kind = chip.kind;
-    button.dataset.question = chip.question;
-    const badge = document.createElement("span");
-    badge.className = "chip-kind";
-    badge.textContent = CHIP_KIND_LABELS[chip.kind] || "질문";
-    const label = typeof document.createTextNode === "function" ? document.createTextNode(chip.label) : { textContent: chip.label };
-    button.appendChild(badge);
-    button.appendChild(label);
-    return button;
-  };
-  const chips = [...FIXED_EXAMPLE_CHIPS.map(makeChip), ...chosen.map(makeChip)];
+  const pools = {};
+  for (const item of items) if (!item.pinned) pools[item.kind] = (pools[item.kind] || 0) + 1;
+  if (!HOME_EXAMPLE_PLAN.every(([kind, need]) => (pools[kind] || 0) >= need)) return null;
+  return items;
+}
+function homeExampleRandomIndex(max) {
+  try {
+    if (typeof crypto !== "undefined" && crypto && typeof crypto.getRandomValues === "function") {
+      const buf = new Uint32Array(1);
+      crypto.getRandomValues(buf);
+      return Math.min(max - 1, Math.floor((buf[0] / 4294967296) * max));
+    }
+  } catch (_) {}
+  return Math.floor(Math.random() * max);
+}
+function pickHomeExampleChips(items) {
+  const pinned = [];
+  const pools = {};
+  for (const item of items) {
+    if (item.pinned) { pinned.push(item); continue; }
+    if (!pools[item.kind]) pools[item.kind] = [];
+    pools[item.kind].push(item);
+  }
+  const chosen = [];
+  const used = new Set();
+  for (const [kind, need] of HOME_EXAMPLE_PLAN) {
+    const pool = (pools[kind] || []).filter((item) => !used.has(item.question));
+    if (pool.length < need) return null;
+    for (let n = 0; n < need; n += 1) {
+      const pick = pool.splice(homeExampleRandomIndex(pool.length), 1)[0];
+      used.add(pick.question);
+      chosen.push(pick);
+    }
+  }
+  for (let i = chosen.length - 1; i > 0; i -= 1) {
+    const j = homeExampleRandomIndex(i + 1);
+    const swap = chosen[i]; chosen[i] = chosen[j]; chosen[j] = swap;
+  }
+  const strip = (item) => ({ kind: item.kind, label: item.label, question: item.question });
+  return { pinned: pinned.map(strip), rotating: chosen.map(strip) };
+}
+let homeExampleSignature = "";
+function homeExamplesFingerprint(items) {
+  return items.map((item) => [item.kind, item.pinned ? "1" : "0", item.label, item.question].join("|")).sort().join("\n");
+}
+function makeExampleChip(chip) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.kind = chip.kind;
+  button.dataset.question = chip.question;
+  const badge = document.createElement("span");
+  badge.className = "chip-kind";
+  badge.textContent = CHIP_KIND_LABELS[chip.kind] || "질문";
+  const label = typeof document.createTextNode === "function" ? document.createTextNode(chip.label) : { textContent: chip.label };
+  button.appendChild(badge);
+  button.appendChild(label);
+  return button;
+}
+function applyHomeExamples(raw, source, force) {
+  const host = document.getElementById("examples");
+  if (!host) return false;
+  const items = normalizeHomeExamples(raw);
+  if (!items) return false;
+  host.dataset.exampleSource = source;
+  const signature = homeExamplesFingerprint(items);
+  if (!force && signature === homeExampleSignature) return true;
+  const picked = pickHomeExampleChips(items);
+  if (!picked) return false;
+  homeExampleSignature = signature;
+  const chips = picked.pinned.concat(picked.rotating).map(makeExampleChip);
   if (typeof host.replaceChildren === "function") {
     host.replaceChildren(...chips);
   } else if (Array.isArray(host.children)) {
     host.children.length = 0;
     for (const chip of chips) host.appendChild(chip);
+  } else {
+    while (host.firstChild) host.removeChild(host.firstChild);
+    for (const chip of chips) host.appendChild(chip);
   }
+  return true;
 }
-renderDailyExamples();
+function readCachedHomeExamples() {
+  try {
+    const raw = localStorage.getItem(HOME_EXAMPLES_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return normalizeHomeExamples(parsed && parsed.items);
+  } catch (_) { return null; }
+}
+function writeCachedHomeExamples(items) {
+  try { localStorage.setItem(HOME_EXAMPLES_CACHE_KEY, JSON.stringify({ savedAt: new Date().toISOString(), items: items })); } catch (_) {}
+}
+function fetchHomeExamplesJson(url, options, timeoutMs) {
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  const init = Object.assign({ credentials: "omit", cache: "no-store" }, options || {});
+  if (controller) init.signal = controller.signal;
+  return Promise.resolve()
+    .then(() => fetch(url, init))
+    .then((res) => (res && res.ok ? res.json() : null))
+    .catch(() => null)
+    .then((data) => { if (timer) clearTimeout(timer); return data; });
+}
+async function refreshHomeExamples() {
+  try {
+    if (typeof SUPABASE_URL === "string" && typeof SUPABASE_PUBLISHABLE_KEY === "string" && SUPABASE_PUBLISHABLE_KEY && typeof fetch === "function") {
+      const rows = await fetchHomeExamplesJson(HOME_EXAMPLES_API, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Accept: "application/json" } }, 2500);
+      const remote = normalizeHomeExamples(rows);
+      if (remote) { writeCachedHomeExamples(remote); applyHomeExamples(remote, "supabase", false); return "supabase"; }
+    }
+  } catch (_) {}
+  try {
+    if (typeof fetch === "function") {
+      const doc = await fetchHomeExamplesJson(HOME_EXAMPLES_DATA_URL, {}, 2500);
+      const local = normalizeHomeExamples(doc);
+      if (local) { applyHomeExamples(local, "json", false); return "json"; }
+    }
+  } catch (_) {}
+  return "fallback";
+}
+const cachedHomeExamples = readCachedHomeExamples();
+applyHomeExamples(cachedHomeExamples || HOME_EXAMPLE_FALLBACK_ITEMS, cachedHomeExamples ? "cache" : "fallback", true);
+refreshHomeExamples();
 
 /* 둘러보기 주제피드에서 「볼리에게 물어보기」로 넘어올 때 질문을 미리 채운다.
  * v2.02.01: ?q=질문&auto=1로 넘어오면 질문을 채우고, 대화창이 열리면 자동으로 전송한다. */
