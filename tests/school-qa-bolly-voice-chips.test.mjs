@@ -338,3 +338,26 @@ test("64회차: 공유 노트 법·제도(육아휴직 12세·교권보호위 �
   const afterStats = await askEdge("그럼 다음 해에는요?", { level: 0, aiLevel: "basic", previousQuestion: "2025년 부산 조퇴 구두보고 비율 알려줘" });
   assert.notEqual(afterStats.data.support_kind, "career");
 });
+
+test("64회차 추가: 민원·교권 질문의 후속 추천은 상담 흐름(힘든 점·기록 방법·보호센터 경로)으로 잇고, 기록을 권하기 전 노출 위험을 먼저 확인한다", async () => {
+  resetEdgeHarness();
+  const q = "온라인 수업 채팅으로 학부모가 계속 항의 메시지를 보내고, 민원도 반복해서 넣어요. 이것도 교육활동 침해인가요?";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.support_kind, "career");
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /반복 메시지인지 민원 대응인지/);
+  assert.match(fu[1], /기록을 남기는 방법/);
+  assert.match(fu[2], /교육활동보호센터 상담 경로/);
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /보복·노출 위험이 없는지 먼저 확인하고 익명을 보장하는 것처럼 말하지 마라/);
+  assert.match(sys, /관할 학교의 교사인 위원이 전체 위원 정수의 10분의 2 이상|\[교권·민원·아동학대 신고 실전 절차\]/);
+  // 후속 질문 칩을 눌러도 같은 상담으로 돌아온다.
+  for (const q2 of fu) {
+    resetEdgeHarness();
+    const r2 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+    assert.equal(r2.data.status, "service_answer", q2);
+    assert.equal(r2.data.support_kind, "career", q2);
+  }
+});
