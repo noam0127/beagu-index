@@ -1,0 +1,398 @@
+{
+  "schema": 1,
+  "version": "v2.02.12",
+  "generated_at": "2026-12-25T20:48:12+09:00",
+  "note": "홈 예시 질문 풀(정적 폴백). 운영값은 Supabase public.bolly_home_examples_v1 이며, 이 파일은 Supabase·캐시를 못 쓸 때만 쓴다.",
+  "plan": [
+    [
+      "school",
+      1
+    ],
+    [
+      "transfer",
+      1
+    ],
+    [
+      "tip",
+      2
+    ],
+    [
+      "guide",
+      1
+    ],
+    [
+      "region",
+      3
+    ]
+  ],
+  "items": [
+    {
+      "id": "school-01",
+      "kind": "school",
+      "label": "서울답십리초는 어떤 학교야?",
+      "question": "서울답십리초는 어떤 학교야?",
+      "pinned": false,
+      "sort_order": 110
+    },
+    {
+      "id": "school-02",
+      "kind": "school",
+      "label": "해강초는 어떤 학교야?",
+      "question": "해강초는 어떤 학교야?",
+      "pinned": false,
+      "sort_order": 120
+    },
+    {
+      "id": "school-03",
+      "kind": "school",
+      "label": "한라초는 어떤 학교야?",
+      "question": "한라초는 어떤 학교야?",
+      "pinned": false,
+      "sort_order": 130
+    },
+    {
+      "id": "school-04",
+      "kind": "school",
+      "label": "대구삼육초는 어떤 학교야?",
+      "question": "대구삼육초는 어떤 학교야?",
+      "pinned": false,
+      "sort_order": 140
+    },
+    {
+      "id": "school-05",
+      "kind": "school",
+      "label": "인천송현초는 어떤 학교야?",
+      "question": "인천송현초는 어떤 학교야?",
+      "pinned": false,
+      "sort_order": 150
+    },
+    {
+      "id": "school-06",
+      "kind": "school",
+      "label": "광주효동초는 어떤 학교야?",
+      "question": "광주효동초는 어떤 학교야?",
+      "pinned": false,
+      "sort_order": 160
+    },
+    {
+      "id": "transfer-01",
+      "kind": "transfer",
+      "label": "전보 전에 꼭 봐야 할 지표가 뭐야?",
+      "question": "전보 전에 꼭 봐야 할 지표가 뭐야?",
+      "pinned": false,
+      "sort_order": 210
+    },
+    {
+      "id": "transfer-02",
+      "kind": "transfer",
+      "label": "좋은 학교는 어떤 학교인가요?",
+      "question": "좋은 학교는 어떤 학교인가요?",
+      "pinned": false,
+      "sort_order": 220
+    },
+    {
+      "id": "transfer-03",
+      "kind": "transfer",
+      "label": "신규 발령인데 학교 고를 때 뭐 봐야 해?",
+      "question": "신규 발령인데 학교 고를 때 뭐 봐야 해?",
+      "pinned": false,
+      "sort_order": 230
+    },
+    {
+      "id": "transfer-04",
+      "kind": "transfer",
+      "label": "작은 학교와 큰 학교 중 어디가 더 나을까요?",
+      "question": "작은 학교와 큰 학교 중 어디가 더 나을까요?",
+      "pinned": false,
+      "sort_order": 240
+    },
+    {
+      "id": "transfer-05",
+      "kind": "transfer",
+      "label": "전보 가기 전에 뭐부터 확인하면 좋을까?",
+      "question": "전보 가기 전에 학교에서 뭘 먼저 확인하면 좋을까?",
+      "pinned": false,
+      "sort_order": 250
+    },
+    {
+      "id": "transfer-06",
+      "kind": "transfer",
+      "label": "승진가산점 있는 학교와 단순 연구학교는 뭐가 달라요?",
+      "question": "승진가산점이 있는 학교랑 단순 연구학교는 뭐가 달라요?",
+      "pinned": false,
+      "sort_order": 260
+    },
+    {
+      "id": "transfer-07",
+      "kind": "transfer",
+      "label": "교육실습협력학교는 다 승진가산점을 주나요?",
+      "question": "교육실습협력학교는 다 승진가산점을 주나요?",
+      "pinned": false,
+      "sort_order": 270
+    },
+    {
+      "id": "transfer-08",
+      "kind": "transfer",
+      "label": "연구학교·도서벽지·농어촌 가산점은 어떻게 확인하나요?",
+      "question": "연구학교·도서벽지·농어촌 가산점은 어떻게 확인하나요?",
+      "pinned": false,
+      "sort_order": 280
+    },
+    {
+      "id": "tip-01",
+      "kind": "tip",
+      "label": "배구지수 높으면 좋은 학교인가요?",
+      "question": "배구지수 높으면 좋은 학교인가요?",
+      "pinned": false,
+      "sort_order": 310
+    },
+    {
+      "id": "tip-02",
+      "kind": "tip",
+      "label": "배구지수가 낮으면 좋은 학교인가요?",
+      "question": "배구지수가 낮으면 좋은 학교인가요?",
+      "pinned": false,
+      "sort_order": 320
+    },
+    {
+      "id": "tip-03",
+      "kind": "tip",
+      "label": "백분위는 어떻게 해석해요?",
+      "question": "백분위는 어떻게 해석해요?",
+      "pinned": false,
+      "sort_order": 330
+    },
+    {
+      "id": "tip-04",
+      "kind": "tip",
+      "label": "배구지수는 결국 학교를 줄 세우는 건가요?",
+      "question": "배구지수는 결국 학교를 평가하고 줄 세우는 거 아닌가요?",
+      "pinned": false,
+      "sort_order": 340
+    },
+    {
+      "id": "tip-05",
+      "kind": "tip",
+      "label": "응답이 1~2명뿐인데 믿을 수 있나요?",
+      "question": "응답이 1~2명뿐인데 믿을 수 있나요?",
+      "pinned": false,
+      "sort_order": 350
+    },
+    {
+      "id": "tip-06",
+      "kind": "tip",
+      "label": "모름 비율이 왜 이렇게 높아요?",
+      "question": "모름 비율이 왜 이렇게 높아요?",
+      "pinned": false,
+      "sort_order": 360
+    },
+    {
+      "id": "tip-07",
+      "kind": "tip",
+      "label": "교장이 바뀌었는데 작년 자료 참고해도 되나요?",
+      "question": "교장 선생님이 바뀌었는데 작년 자료 참고해도 되나요?",
+      "pinned": false,
+      "sort_order": 370
+    },
+    {
+      "id": "tip-08",
+      "kind": "tip",
+      "label": "2026년 분야별 지수 8종은 어떻게 읽나요?",
+      "question": "2026년 분야별 지수 8종은 어떻게 읽나요?",
+      "pinned": false,
+      "sort_order": 380
+    },
+    {
+      "id": "tip-09",
+      "kind": "tip",
+      "label": "배구를 안 하는데 왜 배구지수가 있나요?",
+      "question": "우리 학교는 배구를 안 하는데 왜 배구지수가 있나요?",
+      "pinned": false,
+      "sort_order": 390
+    },
+    {
+      "id": "guide-01",
+      "kind": "guide",
+      "label": "배구지수 어떻게 사용해요?",
+      "question": "배구지수 어떻게 사용해요?",
+      "pinned": false,
+      "sort_order": 410
+    },
+    {
+      "id": "guide-02",
+      "kind": "guide",
+      "label": "배구지수 처음인데 뭐부터 보면 좋아?",
+      "question": "배구지수 처음인데 뭐부터 보면 좋아?",
+      "pinned": false,
+      "sort_order": 420
+    },
+    {
+      "id": "guide-03",
+      "kind": "guide",
+      "label": "레벨업은 어떻게 하나요?",
+      "question": "레벨업은 어떻게 하나요?",
+      "pinned": false,
+      "sort_order": 430
+    },
+    {
+      "id": "guide-04",
+      "kind": "guide",
+      "label": "회원번호는 어떻게 받나요?",
+      "question": "회원번호는 어떻게 받나요?",
+      "pinned": false,
+      "sort_order": 440
+    },
+    {
+      "id": "guide-05",
+      "kind": "guide",
+      "label": "회원번호를 잃어버렸는데 다시 받을 수 있나요?",
+      "question": "회원번호를 잃어버렸는데 다시 받을 수 있나요?",
+      "pinned": false,
+      "sort_order": 450
+    },
+    {
+      "id": "region-01",
+      "kind": "region",
+      "label": "2025 서울 조퇴보고 비율",
+      "question": "2025년 서울 조퇴 구두보고 비율 알려줘",
+      "pinned": false,
+      "sort_order": 510
+    },
+    {
+      "id": "region-02",
+      "kind": "region",
+      "label": "2025 강원 방학근무 비율",
+      "question": "2025년 강원 방학 중 근무 비율 알려줘",
+      "pinned": false,
+      "sort_order": 520
+    },
+    {
+      "id": "region-03",
+      "kind": "region",
+      "label": "2025 경기 민원대응팀 비율",
+      "question": "2025년 경기 민원대응팀 비율 알려줘",
+      "pinned": false,
+      "sort_order": 530
+    },
+    {
+      "id": "region-04",
+      "kind": "region",
+      "label": "2025 전남 업무분장 비율",
+      "question": "2025년 전남 업무분장 비율 알려줘",
+      "pinned": false,
+      "sort_order": 540
+    },
+    {
+      "id": "region-05",
+      "kind": "region",
+      "label": "2025 제주 친목회 비율",
+      "question": "2025년 제주 친목회 비율 알려줘",
+      "pinned": false,
+      "sort_order": 550
+    },
+    {
+      "id": "region-06",
+      "kind": "region",
+      "label": "2025 충남 아동학대 신고 비율",
+      "question": "2025년 충남 아동학대 신고 횟수 비율 알려줘",
+      "pinned": false,
+      "sort_order": 560
+    },
+    {
+      "id": "region-07",
+      "kind": "region",
+      "label": "2025 부산 결재 소요시간 비율",
+      "question": "2025년 부산 결재 소요시간 비율 알려줘",
+      "pinned": false,
+      "sort_order": 570
+    },
+    {
+      "id": "region-08",
+      "kind": "region",
+      "label": "2025 경북 수업시수 비율",
+      "question": "2025년 경북 수업시수 비율 알려줘",
+      "pinned": false,
+      "sort_order": 580
+    },
+    {
+      "id": "region-09",
+      "kind": "region",
+      "label": "2025 대구 조퇴보고 비율",
+      "question": "2025년 대구 조퇴 구두보고 비율 알려줘",
+      "pinned": false,
+      "sort_order": 590
+    },
+    {
+      "id": "region-10",
+      "kind": "region",
+      "label": "2025 인천 방학근무 비율",
+      "question": "2025년 인천 방학 중 근무 비율 알려줘",
+      "pinned": false,
+      "sort_order": 600
+    },
+    {
+      "id": "region-11",
+      "kind": "region",
+      "label": "2025 대전 업무분장 비율",
+      "question": "2025년 대전 업무분장 비율 알려줘",
+      "pinned": false,
+      "sort_order": 610
+    },
+    {
+      "id": "region-12",
+      "kind": "region",
+      "label": "2025 광주 민원대응팀 비율",
+      "question": "2025년 광주 민원대응팀 비율 알려줘",
+      "pinned": false,
+      "sort_order": 620
+    },
+    {
+      "id": "region-13",
+      "kind": "region",
+      "label": "2025 울산 친목회 비율",
+      "question": "2025년 울산 친목회 비율 알려줘",
+      "pinned": false,
+      "sort_order": 630
+    },
+    {
+      "id": "region-14",
+      "kind": "region",
+      "label": "2025 경남 결재 소요시간 비율",
+      "question": "2025년 경남 결재 소요시간 비율 알려줘",
+      "pinned": false,
+      "sort_order": 640
+    },
+    {
+      "id": "region-15",
+      "kind": "region",
+      "label": "2025 충북 아동학대 신고 비율",
+      "question": "2025년 충북 아동학대 신고 횟수 비율 알려줘",
+      "pinned": false,
+      "sort_order": 650
+    },
+    {
+      "id": "region-16",
+      "kind": "region",
+      "label": "2025 세종 수업시수 비율",
+      "question": "2025년 세종 수업시수 비율 알려줘",
+      "pinned": false,
+      "sort_order": 660
+    },
+    {
+      "id": "member-01",
+      "kind": "member",
+      "label": "설문 후 참여코드를 잊어버렸어",
+      "question": "설문 후 참여코드를 잊어버렸어",
+      "pinned": true,
+      "sort_order": 1
+    },
+    {
+      "id": "member-02",
+      "kind": "member",
+      "label": "설문 후 참여코드를 아는데 회원번호를 모르겠어",
+      "question": "설문 후 참여코드를 아는데 회원번호를 모르겠어",
+      "pinned": true,
+      "sort_order": 2
+    }
+  ]
+}
