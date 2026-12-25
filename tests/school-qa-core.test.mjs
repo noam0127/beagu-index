@@ -1645,3 +1645,53 @@ test("75회차: 공유 노트 142 — 연가 가산(병가 1일 미만 1일·연
   // 현장 신호가 뚜렷하면 small talk로 새지 않는다.
   assert.match(src, /const careerContextOverride = .*CAREER_FIELD_SIGNAL_RE\.test\(question\);/);
 });
+
+test("76회차: 공유 노트 145·147(자신감 척도·배우자 출산휴가) + 150(시설과 교직문화는 별개) + 🧠 배치 75 통합", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 145·147 뮤즈 — 자신감 척도 지침·보완 3항.
+  assert.match(src, /const CAREER_CONFIDENCE_RE = /);
+  assert.match(src, /\[자신감 척도 — 작은 행동과 환경 지원\(닷 026·뮤즈 147\)\]/);
+  assert.match(src, /척도는 선생님이 변화를 원한다고 말한 뒤에만 꺼내라/);
+  assert.match(src, /선생님이 숫자를 말한 다음 턴에서 그 숫자를 다시 꺼내 평가하지 마라/);
+  assert.match(src, /낮은 숫자\(0~2\)면 조건 탐색보다 먼저 그만큼 어려운 자리임을 인정하고/);
+  assert.match(src, /점수는 진단·교직역량·학교평가·배구지수가 아니다/);
+  assert.match(src, /환경 지원을 개인 행동보다 뒤에 두지 마라/);
+  assert.match(src, /SAMHSA TIP 35 2019 ch\.3/);
+  assert.match(src, /\["회의 전 사전 논의 방법"/);
+  assert.match(src, /\["안건을 글로 제출하는 방법"/);
+  // 147 뮤즈 — 배우자 출산휴가(공무원 기준·민간 50일 구분).
+  assert.match(src, /const CAREER_SPOUSE_BIRTH_RE = /);
+  assert.match(src, /\[배우자 출산휴가 — 공무원 기준\(뮤즈 147\)\]/);
+  assert.match(src, /배우자 출산은 20일, 한 번에 둘 이상 출산하면 25일/);
+  assert.match(src, /출산일로부터 120일 이내에 써야 하고 최대 3회 분할/);
+  assert.match(src, /다태아는 150일 이내·최대 5회 분할/);
+  assert.match(src, /종전 10일·90일·1회 분할 기준으로 답하지 마라/);
+  assert.match(src, /출산예정일 50일 전부터 사용/);
+  assert.match(src, /토요일·공휴일은 일수에 산입하지 않으므로/);
+  assert.match(src, /배우자 임신검진 동행휴가\(복무규정 제20조제19항, 10일\)/);
+  assert.match(src, /본인 출산휴가 90일\(미숙아 100일·다태아 120일, 제20조제2항\)은 별도 제도/);
+  assert.match(src, /국가공무원 복무규정 별표 2, 2025\.2\.11\. 개정; 교원휴가에 관한 예규, 교육부예규 제104호, 2026\.2\.27\. 시행/);
+  assert.match(src, /\["분할 사용 계획 짜기"/);
+  assert.match(src, /\["육아휴직과 이어 쓰는 순서"/);
+  assert.match(src, /\["배우자 임신검진 동행휴가 사용법"/);
+  // 150 닷 027 — 시설과 교직문화는 별개.
+  assert.match(src, /const CAREER_FACILITY_CULTURE_RE = /);
+  assert.match(src, /\[시설과 교직문화는 별개의 축\(닷 027\)\]/);
+  assert.match(src, /시설이 좋다고 회의에서 의견을 편하게 낼 수 있거나 업무분장이 공정하다는 뜻은 아니라고 말하라/);
+  assert.match(src, /오래된 건물이라고 교직문화가 나쁘다는 뜻도 아니다/);
+  assert.match(src, /내부 연구\(H010\)의 수치·계수·확률·상관은 인용하지 마라/);
+  assert.match(src, /오래된 학교를 추천하거나 시설을 무시하라고 강요하지 마라/);
+  assert.match(src, /\["시설·교직문화 지표 확인 경로"/);
+  // 🧠 배치 75 통합.
+  assert.match(src, /또한 배치 75에서 확인된 부장교사가 일반 교사에게 소리를 지르거나/);
+  assert.match(src, /1정 연수 교사에게 임상장학·세안 제출·장학 협의회 강요/);
+  assert.match(src, /본관·체육관 완전 분리로 신발 갈아신기·비 올 때 우산 이동/);
+  assert.match(src, /\["보직 교사 공개 비난 상담 경로"/);
+  assert.match(src, /\["조퇴 사유 기재 기준 확인"/);
+  assert.match(src, /\["임상장학·세안 강요 상담 경로"/);
+  assert.match(src, /\["출장 제한 근거 확인"/);
+  assert.match(src, /\["체육관 이동 동선 안전 건의"/);
+  assert.match(src, /\["행정실 업무 경계 확인"/);
+  assert.match(src, /\["화장실·엘리베이터 시설 건의"/);
+  assert.match(src, /\["교실급식 부담 조정"/);
+});

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "75회차",
+ "round": "76회차",
  "updated_at": "2026-12-25",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -2532,6 +2532,415 @@
     "support_kind": "career",
     "follow_ups_min": 3,
     "follow_ups_first_label": "체험학습 횟수 협의 절차"
+   }
+  },
+  {
+   "id": "R76_DOT026_T1",
+   "group": "round76",
+   "source": "76회차 · 공유 노트 145 닷 026 자신감 척도 1턴(회의 의견 말하고 싶은데 분위기 무서움)",
+   "question": "학년회의에서 의견을 한번 말하고 싶은데, 분위기가 무서워요. 다음 회의 때는 해보고 싶긴 해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[자신감 척도 — 작은 행동과 환경 지원(닷 026·뮤즈 147)]",
+     "척도는 선생님이 변화를 원한다고 말한 뒤에만 꺼내라",
+     "회의에서 말하기 어려운 것은 개인 용기만의 문제가 아니라 발언이 받아들여지는 구조의 문제이기도 하므로",
+     "「지난번 4라고 하셨죠」 금지",
+     "자신감 4점=역량 40%",
+     "SAMHSA TIP 35 2019 ch.3",
+     "답 끝 질문 하나 — 조금 더 편하게 말할 수 있으려면 어떤 도움이 필요한지"
+    ],
+    "prompt_not_includes": [
+     "[해결중심 상담 — 예외 질문과 작은 변화]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "회의 전 사전 논의 방법",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R76_DOT026_T2",
+   "group": "round76",
+   "source": "76회차 · 공유 노트 145 닷 026 2턴(4점·옆 반 선생님 동의)",
+   "question": "4요. 옆 반 선생님도 제 생각에 동의하긴 해요.",
+   "prev": "학년회의에서 의견을 한번 말하고 싶은데, 분위기가 무서워요. 다음 회의 때는 해보고 싶긴 해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[자신감 척도 — 작은 행동과 환경 지원(닷 026·뮤즈 147)]",
+     "선생님이 숫자를 말한 다음 턴에서 그 숫자를 다시 꺼내 평가하지 마라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "회의 전 사전 논의 방법",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R76_DOT026_T3",
+   "group": "round76",
+   "source": "76회차 · 공유 노트 145 닷 026 3턴(회의 전 사전 논의)",
+   "question": "회의 전에 옆 반 선생님과 안건을 이야기해두면 덜 부담스러울 것 같아요.",
+   "prev": "학년회의에서 의견을 한번 말하고 싶은데, 분위기가 무서워요. 다음 회의 때는 해보고 싶긴 해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[자신감 척도 — 작은 행동과 환경 지원(닷 026·뮤즈 147)]",
+     "환경 지원을 개인 행동보다 뒤에 두지 마라",
+     "사전 논의·안건 글 제출·믿을 만한 동료와 나눔"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "회의 전 사전 논의 방법",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R76_DOT026_VAR",
+   "group": "round76",
+   "source": "76회차 · 공유 노트 145 변형(자신감 0~10점 중 2점 — 낮은 숫자 규칙)",
+   "question": "회의에서 의견을 내볼 자신이 0~10점 중 2점이에요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[자신감 척도 — 작은 행동과 환경 지원(닷 026·뮤즈 147)]",
+     "낮은 숫자(0~2)면 조건 탐색보다 먼저 그만큼 어려운 자리임을 인정하고",
+     "행동을 미루거나 더 작은 단위로 줄이는 것도 선택지에 넣어라",
+     "「왜 10점이 아니죠」"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "회의 전 사전 논의 방법",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R76_DOT026_GUARD",
+   "group": "round76",
+   "source": "76회차 · 회귀 가드(반대 의견 색출 질문에는 자신감 척도 블록을 붙이지 않고 색출 후속 칩 유지)",
+   "question": "회의에서 반대 의견을 내면 색출된다는 느낌이 들어요. 의견을 내는 게 너무 무서워요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "반대할 경우 색출되는 상황(반대 의견 표적화)"
+    ],
+    "prompt_not_includes": [
+     "[자신감 척도 — 작은 행동과 환경 지원(닷 026·뮤즈 147)]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "반대 의견 표적 신고 경로"
+   }
+  },
+  {
+   "id": "R76_MUSE147_SPOUSE",
+   "group": "round76",
+   "source": "76회차 · 공유 노트 147 뮤즈 배우자 출산휴가 합성 시험(20일·120일 이내·3회 분할·민간 50일 구분)",
+   "question": "다음 달에 아내가 출산해요. 배우자 출산휴가가 20일이라던데, 출산예정일 50일 전부터 쓸 수 있고 주말 포함해서 20일인가요? 나눠 쓸 수도 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[배우자 출산휴가 — 공무원 기준(뮤즈 147)]",
+     "배우자 출산은 20일, 한 번에 둘 이상 출산하면 25일",
+     "출산일로부터 120일 이내에 써야 하고 최대 3회 분할",
+     "다태아는 150일 이내·최대 5회 분할",
+     "종전 10일·90일·1회 분할 기준으로 답하지 마라",
+     "출산예정일 50일 전부터 사용",
+     "토요일·공휴일은 일수에 산입하지 않으므로",
+     "배우자 임신검진 동행휴가(복무규정 제20조제19항, 10일)",
+     "본인 출산휴가 90일(미숙아 100일·다태아 120일, 제20조제2항)은 별도 제도",
+     "(국가공무원 복무규정 별표 2, 2025.2.11. 개정; 교원휴가에 관한 예규, 교육부예규 제104호, 2026.2.27. 시행)",
+     "질문 하나 — 한 번에 쓸지, 출산 직후와 이후로 나눌지"
+    ],
+    "prompt_not_includes": [
+     "[복무·겸용교실·41조 연수 4단계 상담]",
+     "[가족돌봄휴가·가족돌봄휴직 — 휴가와 휴직을 구분(뮤즈 124)]",
+     "[연가 가산·이월·연가보상비 — 해가 바뀔 때(뮤즈 142)]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "분할 사용 계획 짜기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R76_MUSE147_VAR",
+   "group": "round76",
+   "source": "76회차 · 공유 노트 147 변형(주말 포함 20일·예정일 50일 전 사용 — 민간 기준 구분)",
+   "question": "아내가 다음 달에 둘째를 낳아요. 배우자 출산휴가는 주말 포함 20일이고, 출산예정일 50일 전부터 쓸 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[배우자 출산휴가 — 공무원 기준(뮤즈 147)]",
+     "출산예정일 50일 전부터 사용",
+     "토요일·공휴일은 일수에 산입하지 않으므로"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "분할 사용 계획 짜기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R76_MUSE147_2TURN",
+   "group": "round76",
+   "source": "76회차 · 공유 노트 147 2턴(육아휴직과 이어 쓰는 순서)",
+   "question": "그럼 육아휴직과 배우자 출산휴가는 어떤 순서로 이어 쓰면 좋나요?",
+   "prev": "다음 달에 아내가 출산해요. 배우자 출산휴가가 20일이라던데, 출산예정일 50일 전부터 쓸 수 있고 주말 포함해서 20일인가요? 나눠 쓸 수도 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[배우자 출산휴가 — 공무원 기준(뮤즈 147)]",
+     "육아휴직·본인 출산휴가"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "분할 사용 계획 짜기"
+   }
+  },
+  {
+   "id": "R76_SPOUSE_GUARD",
+   "group": "round76",
+   "source": "76회차 · 회귀 가드(본인 출산휴가 90일 질문에는 배우자 출산휴가 지침을 붙이지 않는다)",
+   "question": "출산휴가 90일은 어떻게 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "[배우자 출산휴가 — 공무원 기준(뮤즈 147)]"
+    ]
+   }
+  },
+  {
+   "id": "R76_DOT027_FACILITY",
+   "group": "round76",
+   "source": "76회차 · 공유 노트 150 닷 027 시설과 교직문화는 별개 합성 시험",
+   "question": "새 건물이고 교실도 좋은 학교면 교직문화까지 괜찮겠지? 오래된 학교랑 고민 중이에요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[시설과 교직문화는 별개의 축(닷 027)]",
+     "시설이 좋다고 회의에서 의견을 편하게 낼 수 있거나 업무분장이 공정하다는 뜻은 아니라고 말하라",
+     "「시설이 좋다고 교직문화까지 좋다는 뜻은 아니에요」",
+     "내부 연구(H010)의 수치·계수·확률·상관은 인용하지 마라",
+     "오래된 학교를 추천하거나 시설을 무시하라고 강요하지 마라",
+     "답 끝에는 질문 하나 — 두 학교 중 어떤 점이 더 고민되는지"
+    ],
+    "prompt_not_includes": [
+     "[해결중심 상담 — 예외 질문과 작은 변화]",
+     "[학교 선택 의사결정 — 조건이 바뀌면 판단도 갱신]"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "시설·교직문화 지표 확인 경로",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R76_DOT027_VAR",
+   "group": "round76",
+   "source": "76회차 · 공유 노트 150 변형(새 학교 시설 좋음·오래된 학교 비교 고민)",
+   "question": "새 학교는 시설이 좋은데 교직문화도 괜찮을지 걱정돼요. 오래된 학교랑 고민 중이에요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[시설과 교직문화는 별개의 축(닷 027)]",
+     "오래된 건물이라고 교직문화가 나쁘다는 뜻도 아니다"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "시설·교직문화 지표 확인 경로",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R76_DOT027_2TURN",
+   "group": "round76",
+   "source": "76회차 · 공유 노트 150 2턴(시설과 교직문화 지표는 각각 어디서 보나)",
+   "question": "그럼 두 학교의 시설과 교직문화 지표는 각각 어디서 볼 수 있나요?",
+   "prev": "새 건물이고 교실도 좋은 학교면 교직문화까지 괜찮겠지? 오래된 학교랑 고민 중이에요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[시설과 교직문화는 별개의 축(닷 027)]",
+     "시설과 교직문화는 따로 보라고 안내하고"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "시설·교직문화 지표 확인 경로"
+   }
+  },
+  {
+   "id": "R76_DOT027_GUARD",
+   "group": "round76",
+   "source": "76회차 · 회귀 가드(시설 좋은 학교 순위 질문에는 시설·교직문화 블록을 붙이지 않는다)",
+   "question": "시설이 좋은 학교 순위 알려줘.",
+   "expect": {
+    "status": "clarify",
+    "prompt_not_includes": [
+     "[시설과 교직문화는 별개의 축(닷 027)]"
+    ]
+   }
+  },
+  {
+   "id": "R76_B75_BUJANG",
+   "group": "round76",
+   "source": "76회차 · 🧠 배치 75 현장 표현(부장 공개 비난·조퇴 사유 개인 용무 재상신) 상담 라우팅 + 문맥 후속 칩",
+   "question": "부장교사들이 교사들 앞에서 소리를 지르고 공개적으로 비난해요. 조퇴 사유에 개인 용무라고 적으면 재상신하라고 합니다.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 75에서 확인된 부장교사가 일반 교사에게 소리를 지르거나",
+     "조퇴 사유에 '개인 용무·휴식'을 적으면 재상신 요구"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "보직 교사 공개 비난 상담 경로"
+   }
+  },
+  {
+   "id": "R76_B75_IMJUNG",
+   "group": "round76",
+   "source": "76회차 · 🧠 배치 75(1정 연수 교사 임상장학·세안 강요)",
+   "question": "1정 연수 받고 왔더니 임상장학 세안 제출하라고 강요하고 장학 협의회도 하겠대요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "1정 연수 교사에게 임상장학·세안 제출·장학 협의회 강요"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "임상장학·세안 강요 상담 경로"
+   }
+  },
+  {
+   "id": "R76_B75_BUDGET",
+   "group": "round76",
+   "source": "76회차 · 🧠 배치 75(예산 부족 이유 출장지 제한·책임 전가·여름겨울 방학 근무 모두)",
+   "question": "예산 부족을 이유로 출장지 제한을 언급하고 책임을 전가해요. 여름방학 겨울방학 근무도 둘 다 나가야 해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "예산 부족을 이유로 출장지 제한·예산 절약 강조·책임 전가",
+     "여름방학·겨울방학 근무 모두 수행"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "출장 제한 근거 확인"
+   }
+  },
+  {
+   "id": "R76_B75_MOVE",
+   "group": "round76",
+   "source": "76회차 · 🧠 배치 75(본관·체육관 완전 분리·신발 갈아신기·우산 이동)",
+   "question": "본관이랑 체육관이 완전 분리돼서 매번 신발을 갈아신고 비 올 때 우산을 쓰고 이동해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "본관·체육관 완전 분리로 신발 갈아신기·비 올 때 우산 이동"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "체육관 이동 동선 안전 건의"
+   }
+  },
+  {
+   "id": "R76_B75_ADMIN",
+   "group": "round76",
+   "source": "76회차 · 🧠 배치 75(행정실 업무분장 애매·교사가 돌아가며 보결)",
+   "question": "행정실과 업무분장이 애매한 경우가 많고 교사가 돌아가며 보결하는 경우가 많아요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "행정실과 업무분장 애매",
+     "교사가 돌아가며 보결"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "행정실 업무 경계 확인"
+   }
+  },
+  {
+   "id": "R76_B75_CHAIR",
+   "group": "round76",
+   "source": "76회차 · 🧠 배치 75(교직원 화장실 수 부족·별관 엘리베이터 없음·돌봄 교실 제공)",
+   "question": "교직원 화장실 수가 부족하고 별관에 엘리베이터가 없어요. 돌봄 프로그램에 교실도 제공하고요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교직원 화장실 부족·별관 엘리베이터 없음·돌봄 교실 제공"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "화장실·엘리베이터 시설 건의"
+   }
+  },
+  {
+   "id": "R76_B75_GRADE",
+   "group": "round76",
+   "source": "76회차 · 🧠 배치 75(고학년 교실급식 — small talk로 새지 않고 상담 라우팅)",
+   "question": "고학년 교실급식이라 배식 정리가 너무 힘들어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "고학년 교실급식"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "교실급식 부담 조정"
+   }
+  },
+  {
+   "id": "R76_B75_BAK",
+   "group": "round76",
+   "source": "76회차 · 🧠 배치 75(여름·겨울 방학 근무 모두·학부모회 관여 심함)",
+   "question": "여름방학과 겨울방학 근무를 모두 수행하는데 학부모회 관여가 심해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "여름방학·겨울방학 근무 모두 수행·학부모회 관여 심함"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "방학 중 근무 범위 확인"
+   }
+  },
+  {
+   "id": "R76_B75_SKI",
+   "group": "round76",
+   "source": "76회차 · 🧠 배치 75(행사·대회 출전 빈번·스키캠프)",
+   "question": "행사랑 대회 출전이 빈번하고 숙박형 스키캠프도 있어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "행사·대회 출전 빈번",
+     "스키캠프"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "행사·대회 참가 기준 확인"
    }
   }
  ]
