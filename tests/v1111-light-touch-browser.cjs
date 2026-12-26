@@ -369,7 +369,9 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   if(regionFeed){
    await page.locator('#beaguRegionPersonalFeed').waitFor({state:'attached'});
    assert.equal(await page.locator('#beaguRegionPersonalFeed').count(),1,'the actual destination has the replacement feed');
-   assert.equal(await page.locator('#beaguHomeNoticeBody,#beaguTierNotice,#beaguRegionInterest').count(),0,'regional notices and rising list removed');
+   // v2.02.26 — 지역검색 첫 화면 최하단에도 공지사항을 둔다(#107·백로그 38). 옛 급상승 목록은 그대로 없다.
+   assert.equal(await page.locator('#beaguRegionInterest').count(),0,'rising list removed');
+   assert.equal(await page.locator('.beagu-home-notice[data-notice-state]').count(),1,'regional notice restored at the first-screen bottom');
    assert.equal(await page.locator('.light-touch-visit,[data-stat]').count(),0);
   }
   // Keep the actual nonregional page and real notice renderer, while isolating
