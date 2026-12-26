@@ -55,7 +55,7 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
     <div class="beagu-mc-guest-step-main">
      <strong class="beagu-mc-guest-step-title">1. 회원번호 받기</strong>
      <p class="beagu-mc-guest-step-text">설문 1스테이지(13문항)를 마치면 회원번호가 자동 발급되고 배구공 100개(Lv.1)가 쌓여요.</p>
-     <p class="beagu-mc-guest-step-text">적립코드가 있으면 아래 「적립코드 등록」에 입력하세요. 회원번호가 자동 발급되고 배구공 100개가 적립돼요.</p>
+     <p class="beagu-mc-guest-step-text">적립코드가 있으면 아래 「적립코드 등록」에 입력하세요. 회원번호가 자동으로 발급되고, 누적 획득 배구공이 100개 미만이면 Lv.1 기준 100개까지 부족한 만큼만 적립돼요. 적립코드는 회원당 한 번만 사용할 수 있어요.</p>
     </div>
     <a class="beagu-mc-btn beagu-mc-guest-step-btn" id="memberCardSurveyBtn" href="survey.html">설문 참여</a>
    </li>
@@ -205,13 +205,13 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
  <div class="beagu-mc-toggles beagu-mc-shared-toggles" id="memberCardSharedToggles" aria-label="회원증 안내">
  <details class="beagu-mc-panel beagu-mc-toggle" id="couponPanel" aria-labelledby="couponPanelTitle">
   <summary id="couponPanelTitle">적립코드 등록</summary>
-  <p class="beagu-mc-sub">기존에 구글 폼 설문에 응하면 받을 수 있었던 <strong>공용참여코드</strong>는 이제 <strong>적립코드</strong>로 바뀌었으며, 기존 공용참여코드를 입력하시면 레벨 1 기준인 <strong>배구공 100개</strong>가 적립됩니다. 부족한 만큼만 채워 최대 100개(Lv.1)까지 받을 수 있어요.</p>
+  <p class="beagu-mc-sub">기존에 구글 폼 설문에 응하면 받을 수 있었던 <strong>공용참여코드</strong>는 이제 <strong>적립코드</strong>로 바뀌었어요. 적립코드는 회원당 한 번만 사용할 수 있어요. 누적 획득 배구공이 100개 미만이면 Lv.1 기준 100개까지 부족한 만큼만 적립돼요. 예를 들어 누적 60개라면 40개를 받아요. 이미 누적 100개 이상이거나 적립코드를 사용했다면 추가 적립은 없어요. 스토어에서 사용해 잔액이 줄어도 다시 채워지지 않아요.</p>
   <div class="beagu-mc-coupon-row">
    <input id="couponCodeInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="8" maxlength="64" placeholder="적립코드를 입력하세요" aria-label="적립코드">
    <button type="button" class="beagu-mc-btn" id="couponRedeemBtn">적립코드 등록</button>
   </div>
   <p class="beagu-mc-feedback" id="couponStatus" role="status" aria-live="polite"></p>
-  <p class="beagu-mc-coupon-note">· 적립코드는 회원당 1회만 적립됩니다. 이미 Lv.1(배구공 100개) 이상이면 중복 적립되지 않아요.<br>· 로그인하지 않았어도 적립코드를 등록하면 회원번호가 자동 발급되고 회원증이 만들어집니다.</p>
+  <p class="beagu-mc-coupon-note">· 적립코드는 회원당 한 번만 사용할 수 있어요. 이미 누적 100개 이상이거나 적립코드를 사용했다면 추가 적립은 없어요.<br>· 로그인하지 않았어도 적립코드를 등록하면 회원번호가 자동 발급되고 회원증이 만들어집니다.</p>
  </details>
  <details class="beagu-mc-panel beagu-mc-toggle" id="memberCardBenefits" aria-labelledby="memberCardBenefitsTitle">
   <summary id="memberCardBenefitsTitle">레벨별 혜택 한눈에 보기</summary>
@@ -238,7 +238,7 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
    <li>기존 <strong>개인참여코드 → 「회원번호」</strong>로 이름만 바뀌었어요. 예전에 발급받은 코드 그대로 로그인·회원증 확인이 됩니다.</li>
    <li>기존 <strong>포인트(pt) → 「배구공」</strong>으로 이름이 바뀌었어요. 기존 Lv.1·Lv.2 회원도 보유 배구공 개수(100개 / 200개)와 열람 권한이 그대로 유지됩니다.</li>
    <li><strong>회원증 메뉴가 독립했어요.</strong> 이제 <strong>나의 페이지 › 챌린지 아래 회원증</strong> 메뉴에서 회원번호와 배구공을 바로 확인하고 저장할 수 있어요.</li>
-   <li>기존에 구글 폼 설문에 응하면 받을 수 있었던 <strong>공용참여코드</strong>는 이제 <strong>적립코드</strong>로 바뀌었으며, 기존 공용참여코드를 입력하시면 레벨 1 기준인 <strong>배구공 100개</strong>가 적립됩니다. 부족한 만큼만 채워 최대 100개(Lv.1)이고, 회원당 1회이며 이미 Lv.1 이상이면 중복 적립되지 않습니다.</li>
+   <li>기존에 구글 폼 설문에 응하면 받을 수 있었던 <strong>공용참여코드</strong>는 이제 <strong>적립코드</strong>로 바뀌었어요. 적립코드는 회원당 한 번만 사용할 수 있어요. 누적 획득 배구공이 100개 미만이면 Lv.1 기준 100개까지 부족한 만큼만 적립돼요. 예를 들어 누적 60개라면 40개를 받아요. 이미 누적 100개 이상이거나 적립코드를 사용했다면 추가 적립은 없어요. 스토어에서 사용해 잔액이 줄어도 다시 채워지지 않아요.</li>
    <li><strong>레벨업 시 배구공은 소진되지 않으며, 이후 스토어에서 사용해도 레벨은 변하지 않습니다.</strong> 레벨은 누적 획득 배구공(100개=Lv.1, 200개=Lv.2)으로만 정해지고, 보유 배구공은 사용한 만큼 줄어듭니다. Lv.1 이상은 상한 없이 무제한 누적되고, Lv.0에서는 설문·적립코드 외의 적립은 99개까지예요.</li>
   </ul>
   <p class="beagu-mc-terms-foot">기존 참여코드·회원증·열람 권한은 100% 그대로 유지됩니다. 재발급은 필요 없어요.</p>
