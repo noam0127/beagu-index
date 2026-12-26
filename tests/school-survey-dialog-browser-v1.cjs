@@ -91,7 +91,7 @@ async function run(browser,width,id){
   const dialog=page.locator('#schoolSurveyQrDialog'),canvas=dialog.locator('canvas');
   await canvas.waitFor();await fit(dialog);
   assert.ok(await dialog.evaluate(el=>el.scrollHeight<=el.clientHeight+1));
-  assert.equal(await canvas.locator('..').getAttribute('href'),school.url);
+  assert.equal(await canvas.locator('..').getAttribute('href'),qr.schoolURL(id,true)); // v2.02.26: 구글 폼이 아니라 자체설문(survey.html?school=ID&qr)
   if(out){await page.screenshot({path:out+'/screen-'+width+'.png'});await canvas.screenshot({path:out+'/canvas-'+width+'.png'});}
   await button(dialog,'조사 링크 복사').click();assert.equal(await page.evaluate(()=>copied),publicURL);
   await button(dialog,'공유').click();
@@ -99,13 +99,13 @@ async function run(browser,width,id){
   await save(dialog,'QR 이미지 저장','qr',720);
   const popup=page.waitForEvent('popup');
   if(mobile)await canvas.tap();else await canvas.click();
-  const target=await popup;await target.waitForLoadState();assert.equal(target.url(),school.url);await target.close();
+  const target=await popup;await target.waitForLoadState();assert.equal(target.url(),qr.schoolURL(id,true));await target.close();
   await page.bringToFront();
   await page.evaluate(()=>{delete navigator.share;window.copied='';});
   await button(dialog,'공유').click();assert.equal(await page.evaluate(()=>copied),publicURL);
   await button(dialog,'닫기').click();
   await page.locator('#reportDockMore').click();await page.locator('#reportDockMoreQr').click();
-  await canvas.waitFor();assert.equal(await canvas.locator('..').getAttribute('href'),school.url);
+  await canvas.waitFor();assert.equal(await canvas.locator('..').getAttribute('href'),qr.schoolURL(id,true)); // v2.02.26: 구글 폼이 아니라 자체설문(survey.html?school=ID&qr)
   await button(dialog,'닫기').click();
   if(mobile)await page.locator('#reportDockMore').click();
   await page.locator('#reportDockShare').click();
@@ -122,9 +122,17 @@ async function run(browser,width,id){
   await page.goto(publicURL);
   await page.waitForFunction(()=>document.getElementById('surveyFormLink').href.startsWith('https://docs.google.com'));
   assert.equal(await page.locator('#surveyFormLink').getAttribute('href'),school.url);
+  await page.waitForFunction(()=>document.getElementById('schoolSurveyPrefillStatus').textContent.includes('학교 정보가 미리 입력됩니다'));
+  assert.ok((await page.locator('#schoolSurveyPrefillStatus').innerText()).includes(name),'prefill status names the school');
+  const prefillDetail=await page.evaluate(()=>BeaguSchoolSurveyPrefill.landingInfo().then(v=>v&&{id:v.school.id,qr:v.qr}));
+  assert.deepEqual(prefillDetail,{id,qr:false});
+  // v2.02.26: QR(&qr)는 구글 폼으로 이동하지 않고 자체설문 주소에 그대로 머문다(자체설문 JS가 학교를 미리 채운다).
   await page.goto(qr.schoolURL(id,true));
-  await page.waitForURL(school.url);
-  assert.deepEqual(attempts,[school.url,school.url]);
+  await page.waitForTimeout(700);
+  assert.equal(page.url(),qr.schoolURL(id,true));
+  const qrDetail=await page.evaluate(()=>BeaguSchoolSurveyPrefill.landingInfo().then(v=>v&&{id:v.school.id,qr:v.qr}));
+  assert.deepEqual(qrDetail,{id,qr:true});
+  assert.deepEqual(attempts,[]);
   assert.deepEqual(errors,[]);
   console.log('PASS report sharing, real PNGs, QR click/tap, candidate routing, errors, privacy, closure '+width+'px '+id);
  }finally{await ctx.close();}

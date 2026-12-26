@@ -46,31 +46,37 @@ async function get(id){
  const [rows,mapping]=await Promise.all([directory(),config()]);
  return resolve(id,rows,mapping);
 }
+let landingPromise=null;
 function landing(doc){
  const params=new URLSearchParams(root.location.search);if(!params.has('school')||params.has('ref'))return;
  const id=params.get('school'),button=doc.getElementById('surveyFormLink'),notice=doc.getElementById('schoolSurveyPrefillStatus');
  if(!button||!notice)return;
  notice.hidden=false;notice.textContent='학교별 조사 정보를 확인하고 있습니다.';
+ const qr=params.has('qr');
  function disable(message){
   button.removeAttribute('href');button.setAttribute('aria-disabled','true');
   notice.textContent=message;
  }
  const closed='2026년 교직문화 조사가 종료되었습니다.';
- const fail=()=>disable(isOpen()?'학교 정보를 확인하지 못했습니다. 학교 검색에서 학교를 다시 선택해 주세요.':closed);
+ const fail=()=>{disable(isOpen()?'학교 정보를 확인하지 못했습니다. 학교 검색에서 학교를 다시 선택해 주세요.':closed);return null;};
  disable(notice.textContent);
  button.addEventListener('click',event=>{
   if(!isOpen()){event.preventDefault();disable(closed);}
  });
- if(!idOK(id)||params.getAll('school').length!==1||!isOpen()){fail();return;}
- get(id).then(school=>{
-  if(!school||!isOpen()){fail();return;}
+ if(!idOK(id)||params.getAll('school').length!==1||!isOpen()){landingPromise=Promise.resolve(fail());return landingPromise;}
+ // v2.02.26 — v2.02.26부터는 외부 구글 폼이 아니라 배구지수 자체설문(survey.html)에 그 학교를 미리 채운다.
+ // QR(&qr)도 구글 폼으로 이동하지 않고, 자체설문 JS가 이 결과를 받아 학교를 채운 뒤 설문 화면을 연다.
+ landingPromise=get(id).then(school=>{
+  if(!school||!isOpen())return fail();
   button.href=school.url;button.removeAttribute('aria-disabled');
   notice.textContent=school.name+' · '+school.region+' · '+school.office+' — 학교 정보가 미리 입력됩니다. 실제 근무학교와 일치하는지 확인해 주세요.';
-  // A short public QR payload allows expired posters to stop here. Never forward the incoming query.
-  if(params.has('qr'))root.location.replace(school.url);
- }).catch(fail);
+  const detail={school:{id:school.id,name:school.name,region:school.region,office:school.office,establishment:school.establishment},qr};
+  try{root.dispatchEvent(new CustomEvent('beagu:school-survey-prefill',{detail}));}catch(_){/* ignore */}
+  return detail;
+ }).catch(()=>fail());
+ return landingPromise;
 }
-const api=Object.freeze({resolve,get,publicSchool,landing,idOK,isOpen});
+const api=Object.freeze({resolve,get,publicSchool,landing,idOK,isOpen,landingInfo:()=>landingPromise||Promise.resolve(null)});
 if(typeof module==='object'&&module.exports)module.exports=api;
 else{root.BeaguSchoolSurveyPrefill=api;if(root.document.getElementById('schoolSurveyPrefillStatus'))landing(root.document);}
 })(typeof window==='object'?window:null);

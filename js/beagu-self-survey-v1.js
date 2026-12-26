@@ -924,6 +924,7 @@ function mountSelfSurvey() {
       completedStages: [],
       awardedPoints: {},
       personalCode: null,
+      levelUpQueue: [],
       saving: false,
       statusText: "",
       notice: "",
@@ -933,6 +934,9 @@ function mountSelfSurvey() {
   if (!state.awardedPoints || typeof state.awardedPoints !== "object") state.awardedPoints = {};
   if (!Array.isArray(state.completedStages)) state.completedStages = [];
   if (!state.answers || typeof state.answers !== "object") state.answers = {};
+  // v2.02.26 — 설문 진행 중에는 레벨업 축하를 띄우지 않고 여기에 모아 두었다가, 5단계까지 마친 뒤 차례로 연다.
+  if (!Array.isArray(state.levelUpQueue)) state.levelUpQueue = [];
+  state.levelUpQueue = state.levelUpQueue.filter((item) => item && Number.isFinite(Number(item.to)));
   delete state.levelUp;
   state.stage = Math.min(LAST_STAGE, Math.max(1, Number(state.stage) || 1));
   state.step = Number.isInteger(Number(state.step)) ? Number(state.step) : 0;
@@ -942,6 +946,64 @@ function mountSelfSurvey() {
   let attention = null; // { qKey, rowIndex, rows:Set } — 강조·자동 스크롤 대상(임시)
   let hydrated = false;
   let freeTextTimer = null;
+  let levelUpHeld = false;
+
+  // 모든 단계(1~5)를 마쳤는지 — 이때만 보류해 둔 레벨업 축하를 차례로 연다.
+  function surveyAllStagesDone() {
+    const done = new Set(state.completedStages.map(Number).filter((n) => n >= 1 && n <= LAST_STAGE));
+    return done.size >= LAST_STAGE;
+  }
+
+  // 설문을 마치기 전에는 레벨업 축하 창을 보류한다.
+  function holdLevelUpWhileSurveying() {
+    if (levelUpHeld || surveyAllStagesDone()) return;
+    const api = window.BeaguLevelUp;
+    if (api && typeof api.hold === "function") {
+      api.hold();
+      levelUpHeld = true;
+    }
+  }
+
+  function queueLevelUp(detail) {
+    const to = Number(detail?.to);
+    if (!Number.isFinite(to) || to < 1) return;
+    if (!Array.isArray(state.levelUpQueue)) state.levelUpQueue = [];
+    if (state.levelUpQueue.some((item) => Number(item?.to) === to)) return;
+    state.levelUpQueue.push({
+      from: Number.isFinite(Number(detail.from)) ? Number(detail.from) : Math.max(0, to - 1),
+      to,
+      total: Number.isFinite(Number(detail.total)) ? Number(detail.total) : null,
+    });
+  }
+
+  // 5단계 완료 화면에서 보류를 풀고, 쌓아 둔 레벨업 축하를 Lv.1 → Lv.2 순서로 차례로 연다.
+  function flushLevelUpQueue(personalCode) {
+    const api = window.BeaguLevelUp;
+    const queued = (Array.isArray(state.levelUpQueue) ? state.levelUpQueue : [])
+      .slice()
+      .sort((a, b) => Number(a.to) - Number(b.to));
+    state.levelUpQueue = [];
+    persist();
+    if (api && queued.length) {
+      const list = queued.map((item) => ({
+        from: item.from,
+        to: item.to,
+        total: item.total,
+        personalCode: personalCode || "",
+        reason: "survey",
+      }));
+      if (typeof api.queue === "function") {
+        api.queue(list);
+      } else if (typeof api.celebrate === "function") {
+        // 구버전 축하 스크립트가 실려 있으면 한 개만이라도 연다.
+        api.celebrate(list[0]);
+      }
+    }
+    if (levelUpHeld) {
+      levelUpHeld = false;
+      if (api && typeof api.release === "function") api.release();
+    }
+  }
 
   function setSaveState(text) {
     if (saveState) saveState.textContent = text;
@@ -987,6 +1049,7 @@ function mountSelfSurvey() {
       completedStages: state.completedStages,
       awardedPoints: state.awardedPoints,
       personalCode: typeof state.personalCode === "string" && state.personalCode ? state.personalCode : null,
+      levelUpQueue: Array.isArray(state.levelUpQueue) ? state.levelUpQueue : [],
     });
     if (!state.saving) setSaveState("임시저장됨 · 이 기기에 보관 중");
   }
@@ -995,6 +1058,7 @@ function mountSelfSurvey() {
     document.body.classList.add(FOCUS_CLASS);
     root.hidden = false;
     focusBar.hidden = false;
+    holdLevelUpWhileSurveying();
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
@@ -1640,7 +1704,12 @@ function mountSelfSurvey() {
       state.notice = "";
       clearAttention();
       if (res && res.level_up === true) {
-        state.levelUp = { from: Math.max(0, (Number(res.level) || 1) - 1), to: Number(res.level) || 1, total: Number(res.total_points) || computeEarnedPoints(state.completedStages, state.awardedPoints) };
+        // v2.02.26 — 설문 중에는 축하 창을 띄우지 않고 모아 둔다(5단계 완료 뒤 순서대로).
+        queueLevelUp({
+          from: Math.max(0, (Number(res.level) || 1) - 1),
+          to: Number(res.level) || 1,
+          total: Number(res.total_points) || computeEarnedPoints(state.completedStages, state.awardedPoints),
+        });
       }
       persist();
       // v2.02.03 — 방금 받은 회원번호로 이 브라우저의 회원 세션을 자동으로 연결한다.
@@ -1790,11 +1859,9 @@ function mountSelfSurvey() {
       }
     });
 
-    if (state.levelUp) {
-      const detail = state.levelUp;
-      delete state.levelUp;
-      window.BeaguLevelUp?.celebrate({ ...detail, personalCode, reason: "survey" });
-    }
+    // v2.02.26 — 설문 진행 중에는 레벨업 축하 창을 띄우지 않는다. 5단계까지 모두 마쳤을 때만
+    // 보류해 둔 축하(예: Lv.1 → Lv.2)를 차례로 연다.
+    if (completedCount >= LAST_STAGE) flushLevelUpQueue(personalCode);
     body.querySelector("#bssReviewBtn")?.addEventListener("click", () => {
       state.step = 1;
       persist();
@@ -1817,6 +1884,36 @@ function mountSelfSurvey() {
 
   refreshStartLabel();
   persist();
+
+  // v2.02.26 — 학교별 조사 링크(survey.html?school=ID, QR의 &qr)는 그 학교를 자체설문에 미리 채운다.
+  // QR(&qr)로 들어오면 그 학교가 입력된 채로 설문 화면을 바로 연다.
+  (function applyLandingSchoolPrefill() {
+    const prefill = window.BeaguSchoolSurveyPrefill;
+    if (!prefill || typeof prefill.landingInfo !== "function") return;
+    Promise.resolve(prefill.landingInfo()).then(async (info) => {
+      if (!info || !info.school) return;
+      const s = info.school;
+      const sameSchool = state.school && state.school.school_id === s.id;
+      const hasProgress = Boolean(state.sessionId) || state.stage > 1 || state.step > 0
+        || Object.keys(state.answers || {}).length > 0 || state.completedStages.length > 0;
+      // 다른 학교로 이미 진행 중인 초안은 그 초안의 학교를 그대로 둔다.
+      if (!sameSchool && hasProgress) return;
+      let school = { school_id: s.id, school_name: s.name, sido: s.region, support_office: s.office };
+      try {
+        if (typeof supabaseClient !== "undefined" && supabaseClient && typeof supabaseClient.from === "function") {
+          const { data } = await supabaseClient.from("schools").select("school_id,school_name,sido,support_office").eq("school_id", s.id).maybeSingle();
+          if (data && data.school_id === s.id) school = data;
+        }
+      } catch (_) {
+        // schools 표를 못 불러와도 공개 명부의 이름·지역으로 진행한다.
+      }
+      if (!state.school || state.school.school_id !== s.id) {
+        state.school = school;
+        persist();
+      }
+      if (info.qr) startBtn.click();
+    }).catch(() => {});
+  })();
 
   // v2.02.03 — 페이지 로드 시 이어하기 상태에 회원번호가 있으면 회원 세션이 없을 때만
   // 자동 로그인을 한 번 시도한다(autoLoginWithSurveyCode 내부 중복 가드).

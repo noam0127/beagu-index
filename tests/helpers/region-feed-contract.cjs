@@ -27,7 +27,14 @@ function assertRegionFeedPage(html,page){
  assert.match(html,/<p data-region-feed-disclaimer>지역 추천은 최근 탐색 기록과 공개 자료에 기반한 참고 정보이며, 지역별 교직문화의 우열을 뜻하지 않습니다\.<\/p>/,page+' recommendation interpretation retained inside settings');
  assert.ok(html.indexOf('data-region-query')<html.indexOf('id="beaguRegionFeedTitle"')&&html.indexOf('id="beaguRegionFeedTitle"')<html.indexOf('data-region-feed-filters'),page+' search then heading then tags');
  assert.doesNotMatch(html,/>기존 지역별 학교 검색</);
- assert.doesNotMatch(html,/id="beaguRegionInterest"|src="js\/beagu-region-interest-v1\.js|data-notice-state=|id="beaguHomeNoticeBody"|id="beaguTierNotice"|src="js\/beagu-home-notice-public-v1\.js|class="beagu-common-footer"/);
+ assert.doesNotMatch(html,/id="beaguRegionInterest"|src="js\/beagu-region-interest-v1\.js/);
+ // v2.02.26 — 지역검색 첫 화면 최하단에 공지사항을 다시 둔다(#107·백로그 38). 본문 끝(`</main>` 앞)의 표준 공지 푸터·스크립트가 있다.
+ const footerAt=html.indexOf('<footer class="beagu-common-footer"'),mainEnd=html.indexOf('</main>');
+ assert.ok(footerAt>0&&mainEnd>footerAt,page+' notice footer before </main>');
+ assert.ok(html.includes('data-notice-state="loading"'),page+' notice state');
+ assert.ok(html.includes('id="beaguHomeNoticeBody"')&&html.includes('id="beaguTierNotice"'),page+' notice nodes');
+ assert.match(html,/src="js\/beagu-home-notice-public-v1\.js\?v=[^"]+"/,page+' notice script');
+ assert.equal((html.match(/id="beaguHomeNoticeBody"/g)||[]).length,1,page+' single notice');
  assert.match(html,/js\/beagu-regional-stories-v2\.js/);
  return true;
 }

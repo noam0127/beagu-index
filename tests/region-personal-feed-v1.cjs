@@ -84,7 +84,9 @@ check(ui.includes('level>=1&&(!activeToken||activeToken!==session())'),'similar 
 check(css.includes('min-height:22px')&&css.includes('min-height:44px')&&css.includes('.region-scope-chip span'),'compact visible pills with touch hit target');
 check(css.includes('max-width:1240px!important')&&css.includes('repeat(3,minmax(0,1fr))')&&css.includes('@media(max-width:768px)'),'responsive layout');
 for(const p of ['search.html','search-lv1.html']){
- const s=read(p);check(s.includes('id="beaguRegionPersonalFeed"')&&!s.includes('id="beaguRegionInterest"')&&!s.includes('id="beaguHomeNoticeBody"'),'region notice and old ranking removed');
+ const s=read(p);check(s.includes('id="beaguRegionPersonalFeed"')&&!s.includes('id="beaguRegionInterest"'),'old ranking removed');
+ // v2.02.26 — 지역검색 첫 화면 최하단 공지사항(#107·백로그 38)
+ check(s.includes('id="beaguHomeNoticeBody"')&&s.includes('class="beagu-common-footer"')&&s.includes('beagu-home-notice-public-v1.js?v='),'first screen bottom notice restored');
  check(!s.includes('id="beaguInterest"')&&s.includes('id="results"')&&s.includes('js/beagu-regional-stories-v2.js'),'deployed school feed and region stories preserved');
  check(s.includes('예: 강릉, 부산 동래, 강원 전체, 대한민국'),'search examples');
 }
