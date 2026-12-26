@@ -2,13 +2,17 @@
 // 실제 조사 데이터·운영 DB·네트워크를 사용하지 않는다.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import {
   aggregateSchools,
   checkDailyLimit,
   kstDateKey,
   matchRuleQuery,
+  matchFullCatalogQuery,
   matchServiceFaq,
+  matchSmallTalk,
+  NON_ELEMENTARY_SCHOOL_RE,
   representativeValue,
   validateAiQuery,
   DEFAULT_DAILY_LIMIT,
@@ -27,6 +31,12 @@ import {
   projectAggregateForLevel,
   resolveAiLevel,
   sidoStandardFromName,
+  matchRegionMultiCompareQuery,
+  parseRegionMentions,
+  validateAiPlan,
+  FULL_QUESTION_CATALOG,
+  validateFactExpectationText,
+  INTERPRETATION_NOTICES,
 } from "../js/school-qa-core.mjs";
 
 // 테스트용 카탈로그: 허용 선택지까지 주입한 형태
@@ -128,24 +138,21 @@ test("비율: 주 분모는 유효 응답 학교 수, 지역 전체와 유효 �
   );
 });
 
-// 3. 소표본 비공개
-test("소표본: 유효 응답 3개교 미만이면 목록·비율·분모를 모두 숨긴다", () => {
+// 3. 응답 학교가 적어도 공개 (2026-12-26 v239 — 예전 최소 학교 수 비공개 규칙 철회)
+test("응답 학교가 1~2개교여도 공개하고, 응답이 하나도 없을 때만 no_data로 안내한다", () => {
   const result = aggregateSchools({
     schools: syntheticSchools.slice(0, 2),
     regionTotalSchools: 10,
     intent: "list",
     value: "있다",
   });
-  assert.equal(result.status, "private");
-  assert.equal(result.schools, null);
-  assert.equal(result.ratio, null);
-  assert.equal(result.percent, null);
-  assert.equal(result.numerator, null);
-  assert.equal(result.denominator, null);
-  assert.equal(result.tieExcludedCount, null);
-  assert.doesNotMatch(result.message, /\d/); // 숫자로 규모를 흘리지 않는다
+  assert.equal(result.status, "answered");
+  assert.deepEqual(result.schools.map((s) => s.schoolName), ["가온초등학교", "나래초등학교"]);
+  assert.equal(result.numerator, 2);
+  assert.equal(result.denominator.validSchoolCount, 2);
+  assert.equal(result.percent, 100);
 
-  // 동률 제외 때문에 3개교 아래로 떨어져도 비공개다
+  // 동률 제외 뒤 2개교만 남아도 공개한다
   const droppedByTie = aggregateSchools({
     schools: [
       { schoolId: "A", responses: ["있다"] },
@@ -156,7 +163,18 @@ test("소표본: 유효 응답 3개교 미만이면 목록·비율·분모를 �
     intent: "ratio",
     value: "있다",
   });
-  assert.equal(droppedByTie.status, "private");
+  assert.equal(droppedByTie.status, "answered");
+  assert.equal(droppedByTie.denominator.validSchoolCount, 2);
+  assert.equal(droppedByTie.numerator, 2);
+  assert.equal(droppedByTie.percent, 100);
+  assert.equal(droppedByTie.tieExcludedCount, 1);
+
+  // 응답이 전혀 없을 때만 no_data
+  const none = aggregateSchools({ schools: [], regionTotalSchools: 10, intent: "ratio", value: "있다" });
+  assert.equal(none.status, "no_data");
+  assert.equal(none.percent, null);
+  assert.equal(none.denominator, null);
+  assert.match(none.message, /유효 응답 학교가 없어/);
 });
 
 // 4. 다수결·동률
@@ -357,6 +375,25 @@ test("체크박스 다중선택은 선택 항목 전부에 기여한다", () => 
   assert.deepEqual(byValue, { "운동회": 2, "축제": 2 });
 });
 
+test("복수선택 문항은 상위 5개 보기만 공개하고 안내 문구를 붙인다", () => {
+  const result = aggregateSchools({
+    schools: [
+      { schoolId: "A", schoolName: "가학교", responses: ["운동회", "축제", "바자회", "학예회", "수학여행", "수련회"] },
+      { schoolId: "B", schoolName: "나학교", responses: ["운동회", "축제", "바자회", "학예회", "수학여행"] },
+      { schoolId: "C", schoolName: "다학교", responses: ["운동회", "축제", "바자회", "학예회"] },
+    ],
+    regionTotalSchools: 10,
+    intent: "ratio",
+    multiSelect: true,
+    tieExcludedCount: null,
+  });
+  assert.equal(result.breakdown.length, 5);
+  assert.equal(result.breakdownTotal, 6);
+  assert.equal(result.breakdownLimit, 5);
+  assert.ok(!result.breakdown.some((b) => b.value === "수련회"), "6위 보기는 공개하지 않는다");
+  assert.match(result.message, /복수선택 문항이라 상위 5개만 표시해요/);
+});
+
 test("배구지수 자체 질문은 기존 안내·FAQ 문구로 답하고, 집계 질문은 가로채지 않는다", () => {
   const about = matchServiceFaq("배구지수가 뭐예요?");
   assert.equal(about.ok, true);
@@ -504,37 +541,32 @@ test("레벨 투영: Lv.0 시군구 질의는 시도 단위로 안내하고 학�
   assert.equal(lv1.level, 1);
 });
 
-test("소표본 비공개는 관리자(Lv.2)라도 풀리지 않는다", () => {
-  const privateAggregate = aggregateSchools({
+test("응답 학교 2개교 공개 집계는 레벨 투영에도 값이 남는다(v239)", () => {
+  const publicAggregate = aggregateSchools({
     schools: syntheticSchools.slice(0, 2),
     regionTotalSchools: 10,
     intent: "ratio",
     value: "있다",
   });
-  assert.equal(privateAggregate.status, "private");
+  assert.equal(publicAggregate.status, "answered");
   for (const level of [0, 1, 2]) {
-    const projected = projectAggregateForLevel(privateAggregate, { level });
-    assert.equal(projected.status, "private");
+    const projected = projectAggregateForLevel(publicAggregate, { level });
+    assert.equal(projected.status, "answered");
     assert.equal(projected.level, level);
-    assert.equal(projected.schools, null);
-    assert.equal(projected.breakdown, null);
-    assert.equal(projected.numerator, null);
-    assert.equal(projected.ratio, null);
-    assert.equal(projected.percent, null);
-    assert.equal(projected.denominator, null);
-    assert.equal(projected.tieExcludedCount, null);
-    assert.doesNotMatch(projected.message, /\d/);
+    assert.equal(projected.percent, 100);
+    assert.equal(projected.denominator.validSchoolCount, 2);
+    assert.equal(projected.denominator.regionTotalSchools, 10);
   }
-  // 시군구 강등 표시가 붙어도 숫자는 그대로 비공개다
-  const demotedPrivate = projectAggregateForLevel(privateAggregate, {
+  // 시군구 강등 표시가 붙어도 숫자는 그대로 공개되고 학교명만 Lv.0에서 잠긴다
+  const demoted = projectAggregateForLevel(publicAggregate, {
     level: 0,
     requestedSigungu: "해운대구",
     demotedFromSigungu: true,
   });
-  assert.equal(demotedPrivate.status, "private");
-  assert.equal(demotedPrivate.percent, null);
-  assert.equal(demotedPrivate.schools, null);
-  assert.equal(demotedPrivate.sigungu_demoted, true);
+  assert.equal(demoted.status, "answered");
+  assert.equal(demoted.percent, 100);
+  assert.equal(demoted.schools, null);
+  assert.equal(demoted.sigungu_demoted, true);
 });
 
 // ---------------------------------------------------------------------------
@@ -780,4 +812,1972 @@ test("AI 화이트리스트: region_schools는 시도/시군구만 받고 문항
     assert.equal(r.ok, false, JSON.stringify(bad));
     assert.equal(r.action, "clarify", JSON.stringify(bad));
   }
+});
+
+test("설문 응답 수정 질문은 서비스 FAQ로 답하고, 연결어미 '-고'를 고등학교로 오인하지 않는다", () => {
+  const edit = matchServiceFaq("아니 내가 배구지수 응답했는데 그걸 고치고 싶어");
+  assert.equal(edit.ok, true);
+  assert.equal(edit.item.id, "survey-response-edit");
+  assert.equal(matchServiceFaq("내가 한 설문을 고치고 싶은데 가능할까").item.id, "survey-response-edit");
+  assert.equal(matchServiceFaq("설문 응답 결과 언제 나와?").ok, false);
+
+  // 「고치고 싶어」의 '-고'는 학교 이름이 아니다.
+  assert.equal(NON_ELEMENTARY_SCHOOL_RE.test("내가 한 설문을 고치고 싶은데 가능할까"), false);
+  assert.equal(NON_ELEMENTARY_SCHOOL_RE.test("요즘 너무 어렵고 힘들어"), false);
+  assert.equal(NON_ELEMENTARY_SCHOOL_RE.test("경기 한백고는 어떤 학교야"), true);
+  assert.equal(NON_ELEMENTARY_SCHOOL_RE.test("서울고 어때"), true);
+
+  // 감정 응대에 2025년 응답자 수치 한 줄(연대감)이 붙는다.
+  const tired = matchSmallTalk("오늘 좀 피곤해", { now: new Date("2026-12-23T12:00:00Z") });
+  assert.equal(tired.ok, true);
+  assert.equal(tired.id, "tired");
+  assert.match(tired.answer, /2025년 조사/);
+  assert.match(tired.answer, /64\.0%/);
+});
+
+test("골든 세트 종합 회귀 (1~5회차 누적): 핵심 FAQ·구어체 별칭·2026 미공개 안내·전보 코치", () => {
+  const faqCases = [
+    ["배구지수가 뭐예요?", "about"],
+    ["백분위는 무엇을 뜻하나요?", "percentile"],
+    ["배구지수가 높으면 좋은 학교인가요?", "higher-is-better"],
+    ["배구지수가 낮으면 좋은 학교인가요?", "higher-is-better"],
+    ["배구지수는 결국 학교를 평가하고 줄 세우는 거 아닌가요?", "not-a-ranking"],
+    ["응답이 1~2명뿐인데 믿을 수 있나요?", "small-sample"],
+    ["좋은 학교는 어떤 학교인가요?", "good-school"],
+    ["전보 가기 전에 학교에서 뭘 먼저 확인하면 좋을까?", "before-transfer"],
+    ["우리 학교는 배구를 안 하는데 왜 배구지수가 있나요?", "volleyball-name"],
+    ["모름 비율이 왜 이렇게 높아요?", "unknown-option"],
+    ["교장 선생님이 바뀌었는데 작년 자료 참고해도 되나요?", "staff-turnover"],
+    ["신규 발령인데 학교 고를 때 뭐 봐야 해?", "new-or-return-teacher"],
+    ["작은 학교와 큰 학교 중 어디가 더 나을까요?", "school-size-choice"],
+    ["주안 결재 있어?", "approval-and-leave-line"],
+    ["민원 방패막이가 있는 학교인지 어떻게 봐요?", "complaint-shield"],
+    ["기피업무 몰아주기는 어디서 확인해요?", "avoided-duty-and-substitute"],
+    ["다과비 각출이나 학년연구실은 어디서 봐요?", "snack-and-rest-space"],
+    ["2026년 분야별 지수 8종은 어떻게 읽나요?", "domain-index-guide"],
+    ["선택가능성 예측가능성 보호가능성 3축이 무슨 뜻이에요?", "three-axes-dignity"],
+  ];
+  for (const [q, expectedId] of faqCases) {
+    const r = matchServiceFaq(q);
+    assert.equal(r.ok, true, q);
+    assert.equal(r.item.id, expectedId, `${q} -> ${r.item?.id}`);
+  }
+
+  // G10: 감정·응원
+  const g10 = matchSmallTalk("볼리야, 오늘 좀 피곤해. 응원 한마디 해줘");
+  assert.equal(g10.ok, true);
+  assert.equal(g10.id, "tired");
+
+  // G11 & G16: 2026 문항별 미공개 (지역 지정/미지정 모두)
+  const g11 = matchFullCatalogQuery("2026년 서울 조퇴 구두보고 비율 알려줘");
+  assert.equal(g11.ok, true);
+  assert.equal(g11.query.year, 2026);
+  assert.equal(g11.query.sido, "서울특별시");
+  const g16 = matchFullCatalogQuery("2026년 토요근무 비율 알려줘");
+  assert.equal(g16.ok, true);
+  assert.equal(g16.query.intent, "publication_pending");
+  assert.equal(g16.query.year, 2026);
+
+  // G13 & 5회차 구어체 별칭
+  const g13 = matchFullCatalogQuery("2025년 강원 민원대응팀 비율 알려줘");
+  assert.equal(g13.ok, true);
+  assert.equal(g13.query.sido, "강원특별자치도");
+
+  const alias1 = matchFullCatalogQuery("2025년 부산 주안 결재 비율 알려줘");
+  assert.equal(alias1.ok, true);
+  assert.equal(alias1.query.sido, "부산광역시");
+  assert.equal(alias1.query.questionKey, "weekly_plan_approval");
+
+  const alias2 = matchFullCatalogQuery("2025년 부산 학년연구실 비율 알려줘");
+  assert.equal(alias2.ok, true);
+  assert.equal(alias2.query.sido, "부산광역시");
+  assert.equal(alias2.query.questionKey, "rest");
+
+  const hierarchy = matchServiceFaq("배구지수는 위계를 없애고 친목을 다 반대하는 건가요?");
+  assert.equal(hierarchy.ok, true);
+  assert.equal(hierarchy.item.id, "hierarchy-and-autonomy");
+  assert.match(hierarchy.item.answer, /거절할 수 있는지/);
+
+  // 8회차: 학교/지역 없이 2026 분야별 지수 해석법을 물으면 domain_index에 가로채이지 않고 FAQ로 간다
+  const domainCatalogCheck = matchFullCatalogQuery("2026년 분야별 지수 8종은 어떻게 읽나요?");
+  assert.equal(domainCatalogCheck.ok, false);
+});
+
+// 9회차: 2025 Q16 「관리자 결재 소요시간」 원번호가 숫자로 풀려 저장된 보기 라벨("32~3시간" 등)을 원 보기로 되돌려 합산한다
+test("보기 라벨: 2025 Q16의 숫자 풀림 표기('32~3시간' 등)가 같은 보기로 묶여 집계가 갈라지지 않는다", () => {
+  const schools = [
+    { schoolId: "S1", responses: ["32~3시간"] },
+    { schoolId: "S2", responses: ["③2~3시간"] },
+    { schoolId: "S3", responses: ["32~3시간"] },
+    { schoolId: "S4", responses: ["32~3시"] },
+    { schoolId: "S5", responses: ["43~4시간"] },
+    { schoolId: "S6", responses: ["④3~4시간"] },
+    { schoolId: "S7", responses: ["54시간 이상"] },
+    { schoolId: "S8", responses: ["⑤4시간 이상"] },
+    { schoolId: "S9", responses: ["② 1시간 미만"] },
+    { schoolId: "S10", responses: ["2 1시간 미만"] },
+    { schoolId: "S11", responses: ["① 즉각"] },
+  ];
+  const result = aggregateSchools({ schools, intent: "ratio", regionTotalSchools: 305 });
+  assert.equal(result.status, "answered");
+  assert.equal(result.denominator.validSchoolCount, 11);
+  const byLabel = Object.fromEntries(result.breakdown.map((b) => [b.value, b.count]));
+  assert.equal(byLabel["③2~3시간"], 4);
+  assert.equal(byLabel["④3~4시간"], 2);
+  assert.equal(byLabel["⑤4시간 이상"], 2);
+  assert.equal(byLabel["② 1시간 미만"], 2);
+  assert.equal(byLabel["① 즉각"], 1);
+  assert.equal(byLabel["32~3시간"], undefined);
+  assert.equal(byLabel["43~4시간"], undefined);
+  assert.equal(byLabel["54시간 이상"], undefined);
+});
+
+test("FAQ: '배구 많이 하는 학교는 나쁜 학교지?'는 배구지수 이름·부담 방향을 먼저 설명한다", () => {
+  const r = matchServiceFaq("배구 많이 하는 학교는 나쁜 학교지?");
+  assert.equal(r.ok, true);
+  assert.equal(r.item.id, "volleyball-is-not-bad-school");
+  assert.match(r.item.answer, /좋은 학교·나쁜 학교를 가리지 않아요/);
+  // 데이터 요청·목록 질문은 가로채지 않는다
+  const listLike = matchServiceFaq("배구 많이 하는 학교 목록 알려줘");
+  assert.notEqual(listLike.ok && listLike.item.id, "volleyball-is-not-bad-school");
+});
+
+test("수업·교실교육과정·학급자치 상담 신호는 core 정적 응대가 가로채지 않고 Edge 상담으로 넘긴다", () => {
+  // 구체적 상담 신호가 있으면 core smallTalk가 양보한다
+  assert.equal(matchSmallTalk("4학년 2학기 국어 과정중심평가 어떻게 짜면 좋을까").ok, false);
+  assert.equal(matchSmallTalk("3학년 학급 규칙이랑 자리 배치 어떻게 시작해?").ok, false);
+  assert.equal(matchSmallTalk("교육과정 재구성 수업 설계 도와줘").ok, false);
+  // 사실 확인성(2022 개정)이나 통계 질문은 영향받지 않는다
+  assert.equal(matchSmallTalk("2022 개정 교육과정 핵심역량이 뭐야?").ok, true);
+  assert.equal(matchSmallTalk("2025년 부산 수업시수 비율 알려줘").ok, false);
+});
+
+
+test("환영·마무리 인사: 방문 시각에 따라 첫인사·작별 멘트가 달라지고 마무리 말에 다시 오라는 인사가 담긴다", () => {
+  // 같은 시각이면 같은 인사, 시각이 바뀌면 풀 안에서 다른 인사가 나온다.
+  const at = (sec) => new Date(Date.parse("2026-12-24T03:00:00Z") + sec * 1000);
+  const first = matchSmallTalk("안녕하세요", { now: at(0) });
+  assert.equal(first.ok, true);
+  assert.equal(first.id, "greeting");
+  assert.equal(matchSmallTalk("안녕하세요", { now: at(0) }).answer, first.answer);
+  const greetings = new Set();
+  for (let i = 0; i < 16; i++) greetings.add(matchSmallTalk("안녕하세요", { now: at(i) }).answer);
+  assert.ok(greetings.size >= 4, `greeting variety ${greetings.size}`);
+
+  // 작별·감사·마무리 말에는 "다음에는 더 좋은 모습으로 … 꼭 다시 와" 취지가 들어간다.
+  for (const q of ["잘 가요", "고마워", "그만 물어볼게", "이제 알겠어"]) {
+    for (let i = 0; i < 8; i++) {
+      const r = matchSmallTalk(q, { now: at(i) });
+      assert.equal(r.ok, true, q);
+      assert.match(r.answer, /다음에는 더 좋은 모습으로/, q);
+      assert.match(r.answer, /다시 (?:와|만나)/, q);
+    }
+  }
+  assert.equal(matchSmallTalk("그만 물어볼게", { now: at(0) }).id, "closing");
+  // 물음표가 붙은 질문·통계 질문은 마무리 인사로 가로채지 않는다.
+  assert.equal(matchSmallTalk("알겠어? 그럼 이제 뭐 해야 돼?", { now: at(0) }).ok, false);
+  assert.equal(matchSmallTalk("2025년 부산 조퇴 비율 알려줘", { now: at(0) }).ok, false);
+});
+
+test("승진가산점 FAQ: 단순 연구학교 지정과 승진가산점 인정을 구분하고 확인 중인 자료를 추정하지 않는다", () => {
+  const cases = [
+    ["승진가산점이 있는 학교랑 단순 연구학교는 뭐가 달라요?", "promotion-points-basics"],
+    ["연구학교 종류가 어떻게 달라요?", "research-school-types"],
+    ["국립대 부설 상설 연구학교가 뭐예요?", "research-school-types"],
+    ["교육실습협력학교는 다 승진가산점을 주나요?", "practical-training-bonus"],
+    ["연구학교·도서벽지·농어촌 가산점은 어떻게 확인하나요?", "promotion-research-status"],
+    ["승진가산점은 어떻게 확인해요?", "promotion-research-status"],
+  ];
+  for (const [q, id] of cases) {
+    const r = matchServiceFaq(q);
+    assert.equal(r.ok, true, q);
+    assert.equal(r.item.id, id, `${q} -> ${r.item?.id}`);
+    // 승진가산점 질문은 일상 대화·통계 규칙으로 새지 않는다.
+    assert.equal(matchSmallTalk(q).ok, false, q);
+  }
+  const basics = SERVICE_FAQ.find((x) => x.id === "promotion-points-basics").answer;
+  assert.match(basics, /서로 다른 일/);
+  assert.match(basics, /평정 규정/);
+  const types = SERVICE_FAQ.find((x) => x.id === "research-school-types").answer;
+  assert.match(types, /제4조 제5항/);
+  assert.match(types, /제6항/);
+  const practice = SERVICE_FAQ.find((x) => x.id === "practical-training-bonus").answer;
+  assert.match(practice, /아니요/);
+  const status = SERVICE_FAQ.find((x) => x.id === "promotion-research-status").answer;
+  assert.match(status, /전북·충남·경남/);
+  assert.match(status, /대전·대구·울산·전남/);
+  assert.match(status, /추정하지 않고/);
+  // 개별 학교 질문은 가로채지 않는다.
+  assert.notEqual(matchServiceFaq("부산 명덕초 승진가산점 있어?")?.item?.id, "promotion-points-basics");
+});
+
+// ---------------------------------------------------------------------------
+// 2026-12-24 (#28633) 볼리 상담 첫 두 문장 — 전문 상담 기법
+//   제1문장 = 내용 재진술·명료화(Paraphrasing & Clarification)
+//   제2문장 = 감정 반영·타당화(Reflecting Feelings & Validation)
+// ---------------------------------------------------------------------------
+const edgeIndexSource = readFileSync(
+  new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url),
+  "utf8",
+);
+
+// index.ts의 순수 JS 리터럴(객체·배열)을 그대로 평가해 검증한다(문자열·정규식 건너뛰기).
+function extractBollyLiteral(name) {
+  const at = edgeIndexSource.indexOf(`const ${name}`);
+  assert.ok(at >= 0, `${name} 정의`);
+  const eq = edgeIndexSource.indexOf("=", at);
+  const brace = edgeIndexSource.indexOf("{", eq);
+  const bracket = edgeIndexSource.indexOf("[", eq);
+  const candidates = [brace, bracket].filter((n) => n >= 0);
+  const start = Math.min(...candidates);
+  let depth = 0, inStr = null, inRe = false, inClass = false, i = start;
+  for (; i < edgeIndexSource.length; i++) {
+    const ch = edgeIndexSource[i];
+    if (inStr) {
+      if (ch === "\\") { i++; continue; }
+      if (ch === inStr) inStr = null;
+      continue;
+    }
+    if (inRe) {
+      if (ch === "\\") { i++; continue; }
+      if (ch === "[") inClass = true;
+      else if (ch === "]") inClass = false;
+      else if (ch === "/" && !inClass) inRe = false;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") { inStr = ch; continue; }
+    if (ch === "/") {
+      const prev = edgeIndexSource.slice(0, i).trimEnd().slice(-1);
+      if ("(,[=:.!&|?{;".includes(prev)) inRe = true;
+      continue;
+    }
+    if (ch === "{" || ch === "[") depth++;
+    else if (ch === "}" || ch === "]") {
+      depth--;
+      if (depth === 0) { i++; break; }
+    }
+  }
+  return new Function(`return (${edgeIndexSource.slice(start, i)});`)();
+}
+
+const COUNSEL_CLICHE_RE = /힘내세요|충분히 이해합니다|다들 그래요|괜찮아질 거예요/;
+const COUNSEL_REFLECTION_CUE_RE = /(?:군요|나 봐요|겠어요|거네요|만해요|겠지요)/;
+const COUNSEL_FEELING_RE = /(?:답답|억울|지치|지침|막막|불안|서운|속상|조급|무[거겁]|버겁|외로|눈치|소진|눈물|걱정|피곤|힘들|서럽|그럴 만|당연|무게|쓸쓸|위로|한계|엄격|어색|긴장)/;
+
+test("상담 첫 두 문장 지침: buildAssistantPrompt가 재진술·명료화 → 감정 반영·타당화를 지시하고 통계·FAQ에는 끼워 넣지 않게 한다", () => {
+  const ruleAt = edgeIndexSource.indexOf("const BOLLY_COUNSEL_FIRST_TWO_RULE");
+  assert.ok(ruleAt > 0, "BOLLY_COUNSEL_FIRST_TWO_RULE 정의");
+  const rule = edgeIndexSource.slice(ruleAt, edgeIndexSource.indexOf(".join(\"\\n\");", ruleAt));
+  assert.match(rule, /제1문장 — 내용 재진술·명료화\(Paraphrasing & Clarification\)/);
+  assert.match(rule, /제2문장 — 감정 반영·타당화\(Reflecting Feelings & Validation\)/);
+  assert.match(rule, /앵무새처럼 그대로 복사하지 말고/);
+  assert.match(rule, /미처 다 말하지 못한 정서적 무게까지/);
+  assert.match(rule, /상투적 위로·공감은 첫 두 문장에 쓰지 마라/);
+  assert.match(rule, /힘내세요/);
+  assert.match(rule, /충분히 이해합니다/);
+  assert.match(rule, /단순 통계·수치·사실 조회나 서비스 FAQ 안내에는 억지로 끼워 넣지 마라/);
+
+  const promptAt = edgeIndexSource.indexOf("function buildAssistantPrompt(");
+  const prompt = edgeIndexSource.slice(promptAt, edgeIndexSource.indexOf("// AI가 줄바꿈 없이 긴 한 덩어리로", promptAt));
+  assert.match(prompt, /const counselRuleActive = !faqReference && \(context\.supportKind === "lesson" \|\| context\.supportKind === "career"/);
+  assert.match(prompt, /\.\.\.\(counselRuleActive \? \[BOLLY_COUNSEL_FIRST_TWO_RULE\] : \[\]\)/);
+  assert.match(prompt, /상담·고충·감정 토로 질문이면 답의 첫 두 문장을 「제1문장 내용 재진술·명료화 → 제2문장 감정 반영·타당화」로 열어라/);
+  // 수업 상담 심화 지침도 첫 두 문장 뒤에 붙는다.
+  assert.match(prompt, /첫 두 문장\(내용 재진술 → 감정 반영·타당화\) 뒤에/);
+  assert.match(edgeIndexSource, /const COUNSEL_QUESTION_RE =/);
+});
+
+test("상담 폴백 8종(lesson·admin·transfer·parent·leave·welfare·colleague·general): AI 장애 시에도 첫 두 문장은 재진술 → 감정 반영·타당화", () => {
+  const fallback = extractBollyLiteral("TEACHER_SUPPORT_FALLBACK");
+  assert.deepEqual(
+    Object.keys(fallback).sort(),
+    ["admin", "colleague", "general", "leave", "lesson", "parent", "transfer", "welfare"],
+  );
+  for (const [topic, text] of Object.entries(fallback)) {
+    const sentences = text.split(/(?<=[.!?])\s+/u).filter(Boolean);
+    assert.ok(sentences.length >= 3, `${topic} 문장 수`);
+    assert.match(sentences[0], COUNSEL_REFLECTION_CUE_RE, `${topic} 제1문장 재진술`);
+    assert.match(sentences[1], COUNSEL_FEELING_RE, `${topic} 제2문장 감정 반영`);
+    assert.match(sentences[1], /(?:겠어요|겠지요|만해요|거예요|당연)/, `${topic} 제2문장 타당화`);
+    assert.doesNotMatch(sentences.slice(0, 2).join(" "), COUNSEL_CLICHE_RE, `${topic} 상투어 금지`);
+  }
+  // 예전 career 폴백(첫 문장이 상투구)은 제거됐다.
+  assert.ok(!JSON.stringify(fallback).includes("그 고민 혼자 안고 계셨군요"));
+
+  // 주제 분류표와 폴백 연결
+  const patterns = extractBollyLiteral("TEACHER_SUPPORT_TOPIC_PATTERNS");
+  const route = (q) => patterns.find(([, re]) => re.test(q))?.[0] ?? null;
+  assert.equal(route("학부모 민원 때문에 힘들어요"), "parent");
+  assert.equal(route("공문과 서류가 너무 많아요"), "admin");
+  assert.equal(route("병가 쓰고 싶은데 눈치 보여요"), "welfare");
+  assert.equal(route("자녀가 둘인데 가족돌봄휴가 10일 다 유급인가요?"), "leave");
+  assert.equal(route("육아휴직 수당은 언제까지 나오나요?"), "leave");
+  assert.equal(route("교직 9년 차 장기재직휴가 경과조치가 있나요?"), "leave");
+  assert.equal(route("전보 고민이에요"), "transfer");
+  assert.equal(route("동료 선생님과 갈등이 있어요"), "colleague");
+  assert.equal(route("수업 설계가 막혀요"), "lesson");
+  assert.equal(route("그냥 다 힘들어요"), null); // 신호 없음 → supportKind에 따라 general/lesson
+  assert.match(edgeIndexSource, /return kind === "lesson" \? "lesson" : "general";/);
+  assert.match(edgeIndexSource, /text = TEACHER_SUPPORT_FALLBACK\[teacherSupportTopic\(question, supportKind\)\];/);
+});
+
+test("상담성 일상 응대(core): 고충·감정 토로 답변도 첫 두 문장이 재진술 → 감정 반영·타당화이고 상투어가 없다", () => {
+  const samples = [
+    ["frustrated", "억울해"],
+    ["anxious", "불안해"],
+    ["tired", "오늘 좀 피곤해"],
+    ["paperwork", "공문 폭탄이야"],
+    ["class_day", "수업 망했어"],
+    ["lonely", "외로워"],
+    ["sick", "몸살이 났어"],
+    ["sleep", "잠이 안 와"],
+    ["quit_thought", "사직하고 싶어"],
+    ["comfort", "위로해줘"],
+    ["affirmation", "나 괜찮은 선생님인가 봐줘"],
+    ["weekday_feel", "월요일 싫어"],
+  ];
+  const seen = new Set();
+  for (const [id, q] of samples) {
+    for (let d = 0; d < 30; d++) {
+      const r = matchSmallTalk(q, { now: new Date(Date.UTC(2026, 11, 1 + d, 3)) });
+      assert.equal(r.ok, true, q);
+      assert.equal(r.id, id, q);
+      const para = r.answer.split("\n\n")[0];
+      const key = `${id}|${para}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const sentences = para.split(/(?<=[.!?])\s+/u).filter(Boolean);
+      assert.ok(sentences.length >= 2, `${id} 두 문장 이상`);
+      assert.match(sentences[0], COUNSEL_REFLECTION_CUE_RE, `${id} 제1문장 재진술`);
+      assert.match(sentences[1], COUNSEL_FEELING_RE, `${id} 제2문장 감정 반영`);
+      assert.doesNotMatch(sentences.slice(0, 2).join(" "), COUNSEL_CLICHE_RE, `${id} 상투어 금지`);
+    }
+  }
+  assert.ok(seen.size >= samples.length, "여러 변형 확인");
+  // 통계·사실 질문은 상담 응대로 가로채지 않는다(억지 적용 금지)
+  assert.equal(matchSmallTalk("2025년 부산 조퇴 비율 알려줘").ok, false);
+  // 전보·승진·휴직·이직·사직 고민은 Edge 상담 경로로 넘어간다(같은 첫 두 문장 규칙 적용)
+  for (const q of ["전보 고민이에요", "승진 고민이에요", "휴직 고민 중이야", "이직 고민하고 있어", "그만두고 싶어요"]) {
+    assert.equal(matchSmallTalk(q).ok, false, q);
+  }
+});
+
+test("위기 신호 응대: 첫 두 문장에 감정 반영·타당화를 두고 전문 상담 번호를 유지한다", () => {
+  const crisis = matchSmallTalk("죽고 싶어요");
+  assert.equal(crisis.ok, true);
+  assert.equal(crisis.id, "crisis");
+  assert.match(crisis.answer, /한계에 닿아 계시는군요/);
+  assert.match(crisis.answer, /혼자 견디지 않으셔도 돼요/);
+  assert.match(crisis.answer, /109/);
+  assert.match(crisis.answer, /1577-0199/);
+  assert.match(crisis.answer, /119/);
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /한계까지 닿아 계시는군요/);
+  assert.match(src, /자살예방 상담전화 109\(24시간, 비밀 보장\)/);
+});
+
+test("학교명+지역 붙여쓰기(태장초수원·화성하길초)도 school_info로 안정 추출한다", () => {
+  const trailing = matchRuleQuery("태장초수원", { resolveAliases: true });
+  assert.equal(trailing.ok, true);
+  assert.equal(trailing.query.intent, "school_info");
+  assert.equal(trailing.query.schoolQuery, "태장초");
+  assert.equal(trailing.query.sigungu, "수원");
+
+  const leading = matchRuleQuery("화성하길초", { resolveAliases: true });
+  assert.equal(leading.ok, true);
+  assert.equal(leading.query.intent, "school_info");
+  assert.equal(leading.query.schoolQuery, "화성하길초");
+});
+
+test("63회차: 두세 문장 상담형 글은 일상 위로 응대로 가로채지 않고, 새 상담 신호(교육활동 침해·전보 어려움·버티기)로 Edge 상담에 잇는다", () => {
+  // 1) core: 두세 문장으로 처지를 설명하고 도움을 묻는 글은 small talk가 아니다(Edge 교사 상담 경로로 간다).
+  for (const q of [
+    "전보가 어려워 내년에도 같은 학교에 있어야 해요. 회의 때마다 의견을 말하기가 힘들어요. 어떻게 버티죠?",
+    "학부모가 단톡방에서 매일 밤 민원을 넣어요. 수업 중에도 계속 연락이 와요. 어떻게 해야 할까요?",
+    "조퇴할 때 관리자에게 메시지까지 보내고 사유를 적어야 결재가 나요. 이건 일반적인 복무 절차인가요?",
+  ]) {
+    assert.equal(matchSmallTalk(q).ok, false, q);
+  }
+  // 짧은 한 문장 하소연·회의가 많아 피곤하다는 말은 그대로 위로 응대한다.
+  assert.equal(matchSmallTalk("오늘 좀 피곤해").ok, true);
+  assert.equal(matchSmallTalk("오늘 회의가 많아서 피곤해요. 어떡하죠?").ok, true);
+  assert.equal(matchSmallTalk("볼리야, 오늘 좀 피곤해. 응원 한마디 해줘").ok, true);
+
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 2) CAREER_SIGNAL_RE가 교육활동 침해·전보 어려움·버티기·조퇴 절차를 잡는다.
+  const careerAt = src.indexOf("const CAREER_SIGNAL_RE =");
+  const careerMatch = src.slice(careerAt).match(/\n\s*\/([\s\S]+?)\/u;/);
+  assert.ok(careerMatch, "CAREER_SIGNAL_RE 정규식 추출");
+  const careerRe = new RegExp(careerMatch[1], "u");
+  for (const [label, q] of [
+    ["교육활동 침해", "학부모가 온라인으로 반복 민원을 넣고 비대면 수업까지 방해해요. 이것도 교육활동 침해인가요? 제가 뭘 해야 하죠?"],
+    ["전보 어려움", "전보가 어려워 내년에도 같은 학교에 있어야 해요. 회의 때마다 의견을 말하기가 힘들어요. 어떻게 버티죠?"],
+    ["조퇴 절차", "조퇴할 때 관리자에게 메시지까지 보내고 사유를 '개인 용무'로 적어야 결재가 나요. 이건 일반적인 복무 절차인가요?"],
+    ["장학사 출신", "교장·교감 두 분 모두 장학사 출신이라 학교 실무를 잘 모르는 것 같아요. 결재가 자주 막혀요."],
+  ]) {
+    assert.ok(careerRe.test(q), label);
+  }
+  // 3) 교권 절차 지침에 2026.12.3. 시행 교원지위법 제19조 개정(비대면·현저한 지장 민원)이 들어가고, 확정 단정·법률 자문 대체 금지를 함께 말한다.
+  assert.match(src, /교원지위법\(교원의 지위 향상 및 교육활동 보호를 위한 특별법\) 제19조\(법률 제21717호, 2026\.6\.2\. 일부개정\)/);
+  assert.match(src, /비대면 활동이 포함/);
+  assert.match(src, /현저한 지장을 주는 방식/);
+  assert.match(src, /확정 단정하지 말고 사안별 사실관계와 교육\(지원\)청 교권보호위원회 심의·의결 등 절차/);
+  assert.match(src, /법률 자문을 대신하지 않음을 한 문장으로 밝혀라/);
+  // 4) 해결중심 상담 지침(예외 질문·작은 변화)은 career 상담에만, 교권·민원 질문에는 붙이지 않는다.
+  assert.match(src, /\[해결중심 상담 — 예외 질문과 작은 변화\]/);
+  assert.match(src, /context\.supportKind === "career" && !\/교권\|교보위/);
+  assert.match(src, /상담자 척도\(0~10점\)를 배구지수와 섞지 마라/);
+  assert.match(src, /답변 끝에 한 번에 하나만 던지고, 실제로 있었던 예외를 꾸며내지 마라/);
+  // 5) 🧠 배치 57~58 현장 통찰이 [현장 고충·은어 이해]에 들어 있다.
+  assert.match(src, /배치 57~58에서 확인된/);
+  assert.match(src, /유리문 연구실로 외부 시선 노출/);
+  assert.match(src, /1인 다역\(학년부장·업무부장·담임 겸임\)/);
+  assert.match(src, /교직원 관계 양호·조심스러운 분위기\(배려인지 눈치인지 확인\)/);
+});
+
+test("64회차: 휴게실 FAQ는 시설 존재·실제 사용·개인 경험을 구분하고 없는 수치는 추정하지 않는다", () => {
+  const r = matchServiceFaq("전보할 학교를 고르는데 교사 휴게실이 있으면 쉬기 좋은 학교라고 보면 되나요?");
+  assert.equal(r.ok, true);
+  assert.equal(r.item.id, "snack-and-rest-space");
+  assert.match(r.item.answer, /각각 다른 층위/);
+  assert.match(r.item.answer, /실제로 쓸 수 있는지/);
+  assert.match(r.item.answer, /업무분담이나 대체 지원/);
+  assert.match(r.item.answer, /추정하지 않아요/);
+  assert.equal(matchServiceFaq("교사 휴게실 유무만으로 학교를 고르고 싶은데, 뭘 더 봐야 할까요?").ok, true);
+  // 비율·지역 질문은 FAQ로 가로채지 않는다.
+  assert.notEqual(matchServiceFaq("2025년 부산 학년연구실 비율 알려줘")?.item?.id ?? "", "snack-and-rest-space");
+});
+
+test("64회차: 🧠 배치 59 현장 통찰과 고충 절 다이어트가 반영됐다", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /또한 배치 59에서 확인된/);
+  assert.match(src, /방학 중 국외자율연수\(41조\) 제한과 행사 다수/);
+  assert.match(src, /담임 보결 수당만 따로 없음\(일반 보결 수당은 있음\)/);
+  assert.match(src, /학폭 분리지도 수당 1만 5천 원/);
+  assert.match(src, /등굣길 음악회/);
+  assert.match(src, /예산 2천만 원 이상 합창단·앙상블 집중·합의로 없앤 청소년 단체 부활/);
+  assert.match(src, /학부모 없는 학예회·수학여행 미실시/);
+  // 다이어트로 바뀐 완충 꼬리 문구가 남아 있고, 옛 반복 문구는 없다.
+  assert.match(src, /사례는 완충\)\. /);
+  assert.equal(src.split("는 완충으로 짚어 주라").length - 1, 1); // 배치 59 문단 끝에만 남는다(기존 6곳 압축)
+  // 64회차 새 지침(법·제도 근거)이 들어 있다.
+  assert.match(src, /\[교권보호위원회 교사 위원 구성 — 2026-12-25 확인 기준\]/);
+  assert.match(src, /\[휴직·육아휴직 제도 — 2026-12-25 확인 기준\]/);
+  assert.match(src, /제18조제3항 신설/);
+  assert.match(src, /의안 2223748/);
+});
+
+test("65회차: 다중 지역 비교 파서 — 입력 순서·시군구 정식명·문항·연도·후속 정렬", () => {
+  const dot = "전북 완주·진안·전주, 충남 서천, 세종과 대전을 2025년 기준으로 한눈에 비교해 줘. 조퇴 구두보고, 친목회, 방학 근무가 궁금해.";
+  const m = matchRegionMultiCompareQuery(dot, { catalog: FULL_QUESTION_CATALOG });
+  assert.equal(m.ok, true);
+  assert.deepEqual(m.regions.map((r) => `${r.sidoStandard}|${r.sigungu ?? ""}`), [
+    "전북|완주군", "전북|진안군", "전북|전주시", "충남|서천군", "세종|", "대전|",
+  ]);
+  assert.deepEqual(m.itemKeys, ["leave_verbal_report", "social_club_coercion", "vacation_work"]);
+  assert.equal(m.year, 2025);
+  assert.equal(m.sort, null);
+  // 시도 없이 시군구만 나열해도 유일한 토큰이면 찾는다(입력 순서 유지)
+  const bare = parseRegionMentions("완주, 진안, 세종, 전주, 대전, 서천 비교해줘");
+  assert.deepEqual(bare.map((r) => r.sigungu ?? r.sidoName), ["완주군", "진안군", "세종특별자치시", "전주시", "대전광역시", "서천군"]);
+  // 문항을 말하지 않으면 핵심 4지표
+  const dflt = matchRegionMultiCompareQuery("강원도랑 부산 비교해줘", { catalog: FULL_QUESTION_CATALOG });
+  assert.equal(dflt.ok, true);
+  assert.deepEqual(dflt.itemKeys, ["leave_verbal_report", "social_club_coercion", "vacation_work", "complaint_response_team"]);
+  // 66회차: 2시도+1문항도 같은 다중 비교 표 경로로 잡는다(공유 노트 59·60 — 기존 region_compare 평문화 경계 제거)
+  const twoByOne = matchRegionMultiCompareQuery("강원도랑 부산 조퇴 구두보고 비율 비교해줘", { catalog: FULL_QUESTION_CATALOG });
+  assert.equal(twoByOne.ok, true);
+  assert.equal(twoByOne.regions.length, 2);
+  assert.deepEqual(twoByOne.itemKeys, ["leave_verbal_report"]);
+  assert.equal(twoByOne.sort, null);
+  assert.equal(matchRegionMultiCompareQuery("부산 연제구 초등학교 알려줘", { catalog: FULL_QUESTION_CATALOG }).ok, false);
+  assert.equal(matchRegionMultiCompareQuery("2025년 서울 조퇴 구두보고 비율 알려줘", { catalog: FULL_QUESTION_CATALOG }).ok, false);
+  // 직전 비교 문맥의 정렬·연도 후속
+  const ctx = { intent: "region_multi_compare", regions: m.regions, questionKeys: m.itemKeys, year: 2025 };
+  const sort = matchRegionMultiCompareQuery("조퇴 구두보고가 적은 순으로 정렬해줘", { catalog: FULL_QUESTION_CATALOG, context: ctx });
+  assert.equal(sort.ok, true);
+  assert.deepEqual(sort.sort, { key: "leave_verbal_report", dir: "asc" });
+  assert.equal(sort.regions.length, 6);
+  // 66회차: 새 질문에 「부산과 대전만, … 낮은 순」처럼 지역 제한+정렬이 함께 오면 두 행만 정렬한다(공유 노트 59)
+  const twoByOneSort = matchRegionMultiCompareQuery("부산과 대전만, 조퇴 보고 낮은 순으로 보자.", { catalog: FULL_QUESTION_CATALOG, context: ctx });
+  assert.equal(twoByOneSort.ok, true);
+  assert.deepEqual(twoByOneSort.regions.map((r) => r.sidoStandard), ["부산", "대전"]);
+  assert.deepEqual(twoByOneSort.itemKeys, ["leave_verbal_report"]);
+  assert.deepEqual(twoByOneSort.sort, { key: "leave_verbal_report", dir: "asc" });
+  assert.equal(twoByOneSort.year, 2025);
+  // 문항을 말하지 않고 지역만 2곳으로 제한하면 직전 문항 구성을 이어 받는다
+  const onlyTwo = matchRegionMultiCompareQuery("부산과 대전만 보여줘", { catalog: FULL_QUESTION_CATALOG, context: ctx });
+  assert.equal(onlyTwo.ok, true);
+  assert.deepEqual(onlyTwo.itemKeys, m.itemKeys);
+  const yr = matchRegionMultiCompareQuery("2026년도 보여줘", { catalog: FULL_QUESTION_CATALOG, context: ctx });
+  assert.equal(yr.ok, true);
+  assert.equal(yr.year, 2026);
+  assert.equal(yr.regions.length, 6);
+});
+
+test("65회차: compare 계획은 2~5개 학교를 받고 6개·중복은 거절한다", () => {
+  const base = { intent: "compare", metric: "question", questionKey: "leave_verbal_report", year: null, value: null };
+  assert.equal(validateAiPlan({ ...base, schoolQueries: ["해강초", "한라초", "설악초"] }, { catalog: FULL_QUESTION_CATALOG }).ok, true);
+  assert.equal(validateAiPlan({ ...base, schoolQueries: ["해강초", "한라초", "설악초", "한빛초", "새솔초"] }, { catalog: FULL_QUESTION_CATALOG }).ok, true);
+  assert.equal(validateAiPlan({ ...base, schoolQueries: ["해강초", "한라초", "설악초", "한빛초", "새솔초", "미리초"] }, { catalog: FULL_QUESTION_CATALOG }).reason, "school_queries_invalid");
+  assert.equal(validateAiPlan({ ...base, schoolQueries: ["해강초", "한라초", "해강초"] }, { catalog: FULL_QUESTION_CATALOG }).reason, "school_queries_invalid");
+});
+
+test("65회차: 🧠 배치 60 현장 통찰과 법·제도(법률지원단·전보 평정·학교 선택) 지침이 들어 있다", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /또한 배치 60에서 확인된/);
+  assert.match(src, /'갈아 넣어지는 중'이라는 자조/);
+  assert.match(src, /신규 교사 공개수업 3회·남교사 배구와 남교사 친목회 사실상 강제/);
+  assert.match(src, /'교장만 아니면 괜찮은 학교'/);
+  assert.match(src, /\[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준\]/);
+  assert.match(src, /법제사법위원회·본회의 의결과 공포·시행일이 남아 있어/);
+  assert.match(src, /법률 제21579호/);
+  assert.match(src, /\[전보 평정·점수 — 시도별 인사관리기준\]/);
+  assert.match(src, /과밀학급 담임 경력 월 0\.1점\(상한 3점\)/);
+  assert.match(src, /15학급 이하 적용 예고/);
+  assert.match(src, /\[학교 선택 의사결정 — 조건이 바뀌면 판단도 갱신\]/);
+  assert.match(src, /이전 필터를 고집하지 말고 두 후보를 모두 다시 검토하라/);
+});
+
+test("67회차: 친목회·배구가 있는 학교 선택 FAQ — 활동 유무와 참여 자율성을 구분한다(공유 노트 74)", () => {
+  const q = "친목회나 배구가 있는 학교는 피해야 할까요? 같이 운동하는 건 좋아하지만 빠질 때 눈치 보는 건 싫어요.";
+  const r = matchServiceFaq(q);
+  assert.equal(r.ok, true);
+  assert.equal(r.item.id, "social-club-choice");
+  const ans = r.item.answer;
+  assert.match(ans, /참여를 스스로 정할 수 있는지\(거절할 수 있는지\)/);
+  assert.match(ans, /빠진 뒤 관계나 업무에서 불이익이 없는지/);
+  assert.match(ans, /친목회\(Q44\)는 있다·없다·모름만 묻는 유무 문항/);
+  assert.match(ans, /친목회 강제 여부\(Q13\)/);
+  assert.match(ans, /교직원 스포츠활동 강제성\(Q25\)/);
+  assert.match(ans, /2024년 친목회 참여\(Q04\)·스포츠활동 강제 참여\(Q01\)/);
+  assert.match(ans, /2,495건/);
+  assert.match(ans, /14\.5%\(363건\)/);
+  assert.match(ans, /2,564건/);
+  assert.match(ans, /4\.8%\(123건\)/);
+  assert.match(ans, /보장되지 않고/);
+  assert.match(ans, /성향이나 태도 탓으로 추정하지 않아요/);
+  assert.match(ans, /대체 일정이나 후속 모임은 어떻게 되나요/);
+  assert.match(ans, /불참한 교사가 다음 학년 배정·업무 분배·다면평가에서 불이익/);
+  assert.match(ans, /‘친목·체육·회식 불참이 받아들여지는가’\(Q01\)/);
+  assert.match(ans, /결과는 아직 공개 전/);
+  for (const v of [
+    "친목회가 있는 학교는 거르고 보는 게 맞나요? 저는 운동하는 건 좋아하는데 빠질 때 눈치 보는 게 싫어요.",
+    "친목회가 아예 없는 학교면 자율적인 학교라고 봐도 되나요?",
+    "배구 모임은 있는데 안 나가면 뒷담을 해요. 이런 학교는 피해야 할까요?",
+  ]) {
+    assert.equal(matchServiceFaq(v).item?.id, "social-club-choice", v);
+  }
+  // 연도·지역 비율 통계 질문은 이 FAQ가 가로채지 않는다
+  assert.notEqual(matchServiceFaq("2025년 부산 친목회 강제 여부 비율 알려줘").item?.id, "social-club-choice");
+  // 첫 방문 안내 FAQ가 「처음부터」 같은 표현에 가로채이지 않는다(🧠 배치 62 변형 질문)
+  assert.equal(matchServiceFaq("처음인데 어떻게 둘러보나요?").item?.id, "start");
+  assert.equal(matchServiceFaq("동료장학을 할 때 관리자가 처음부터 끝까지 풀참관하고, 사전·사후 협의회도 필수입니다. 세안까지 쓰라고 해서 수업 공개 때마다 부담이 큽니다. 동료장학에 관리자가 다 들어오는 게 보통인가요?").ok, false);
+  // 화장실·정수기 결핍 변형 질문은 쉼·공간 FAQ로
+  const space = matchServiceFaq("교직원 화장실이 하나뿐인데 교실에서 멀어서 가기 어려워요. 9개 반 학생이 화장실 5칸과 개수대 5개를 같이 씁니다. 이런 상황에서 근무환경 개선을 요구하는 가장 확실한 방법은 무엇인가요?");
+  assert.equal(space.item?.id, "snack-and-rest-space");
+  assert.match(space.item.answer, /교직원 화장실\(Q37, 있다·없다·모름\)/);
+  assert.match(space.item.answer, /연구실 정수기\(Q36\)·교사 휴식여건\(Q20\)/);
+  assert.match(space.item.answer, /교육지원청 시설 담당/);
+});
+
+test("67회차: 🧠 배치 62 현장 통찰과 연구학교·업무분장규정·동료장학 신호가 들어 있다", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /또한 배치 62에서 확인된/);
+  assert.match(src, /9개 반이 화장실 5칸·개수대 5개를 함께 쓰는 과밀/);
+  assert.match(src, /'한 번 맡은 업무는 원하면 계속 유지' 조항에 따른 업무 고착/);
+  assert.match(src, /연구학교 수업 계획·평가·교과 의견·행동특성 및 발달 의견 서술 방식까지의 간섭/);
+  assert.match(src, /친목회 재설립과 명목상 의견 수렴/);
+  assert.match(src, /CAREER_RESEARCH_SCHOOL_RE/);
+  assert.match(src, /CAREER_TASK_RULE_RE/);
+  assert.match(src, /CAREER_LESSON_OBSERVATION_RE/);
+});
+
+test("67회차 추가: 공유 노트 75 — 친목회 FAQ에 거절 비용·공식/비공식·대안 참여·비교 원칙과 교원 정치기본권 지침이 들어 있다", () => {
+  const r = matchServiceFaq("친목회나 배구가 있는 학교는 피해야 할까요? 같이 운동하는 건 좋아하지만 빠질 때 눈치 보는 건 싫어요.");
+  assert.equal(r.item?.id, "social-club-choice");
+  const ans = r.item.answer;
+  assert.match(ans, /개인의 용기 문제만이 아니에요/);
+  assert.match(ans, /회비 부담·방과후 시간 침범·불참 시 업무와 관계에서의 불이익/);
+  assert.match(ans, /공식 친목회인지 비공식 모임인지도 나눠 봐요/);
+  assert.match(ans, /「운동 대신 점심만」 같은 대안 참여는 선생님이 원할 때만 제안하고, 거절 자체를 존중하는 문장을 먼저 둬요/);
+  assert.match(ans, /문항 정의·기준연도·공개 범위를 함께 보고/);
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /CAREER_POLITICAL_RIGHTS_RE/);
+  assert.match(src, /\[교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준\]/);
+  assert.match(src, /2026\.12\.28\. 공개 예정인 2028~2037년 국가교육발전계획 시안/);
+  assert.match(src, /현행 정당법은 초·중·고등학교 교사의 정당 가입을 제한하고 있으며/);
+  assert.match(src, /시안 제외와 국정과제 폐기·법 개정 무산은 다른 사안이다/);
+  assert.match(src, /찬반 어느 쪽으로도 설득하지 말고/);
+});
+
+
+test("68회차: 🧠 배치 63 현장 통찰과 지역 교권 통계·민원대응팀 지침이 들어 있다", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /또한 배치 63에서 확인된/);
+  assert.match(src, /방학 중 근무 2회 필수와 방학식 날 연가 제한/);
+  assert.match(src, /조퇴 개인사유 금지와 나이스 사유 명시 요구/);
+  assert.match(src, /기피 학년·기피 업무부장 저연차 배정과 고연차의 좋은 학년 연달아 배정/);
+  assert.match(src, /기간제 구인난으로 전담교사가 담임으로 전환/);
+  assert.match(src, /그린스마트 공사로 교실급식·운동장 상실/);
+  assert.match(src, /전담 연구실 없이 학년 연구실에 2명씩 배정·전담 시간에 담임이 자리를 비켜줌/);
+  assert.match(src, /행정직·공무직·비교과\(영양·사서·상담·보건\) 모두 존재, 운동회·학예회 격년, 방학 중 도서관 근무는 사서 담당/);
+  assert.match(src, /CAREER_RIGHTS_SURVEY_REGION_RE/);
+  assert.match(src, /\[지역 교권 통계·민원대응팀 존재와 작동 — 2026-12-25 확인 기준\]/);
+  assert.match(src, /제주 응답 99명 중 38명\(38\.4%\)/);
+  assert.match(src, /전국은 3,552명 중 41\.8%\(1,486명\)/);
+  assert.match(src, /1명이 약 1%p, 피해자 38명 안에서는 1명이 2\.6%p/);
+  assert.match(src, /노조 설문 응답자 기준이지 제주 전체 교사 비율이 아니며/);
+  assert.match(src, /제도적 보호 절차 미이용 81\.6%\(31명\), 지역교보위 개최 1명\(2\.6%\)/);
+  assert.match(src, /개인 소통 창구로 민원을 직접 수신, 민원대응팀 존재를 모름 20\.2%, 팀이 모든 민원을 접수·처리 15\.2%/);
+  assert.match(src, /팀 존재를 아는 교사 중 40\.5%/);
+  assert.match(src, /2027년 3월 신설 예정/);
+  assert.match(src, /서울신문 2026\.12\.25\./);
+});
+
+
+test("68회차 추가: 경청 우선(해결책을 원하지 않을 때) 지침과 COUNSEL_LISTEN_ONLY_RE가 들어 있다(공유 노트 80)", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /const COUNSEL_LISTEN_ONLY_RE = /);
+  assert.match(src, /\[경청 우선 — 해결책을 원하지 않을 때\(Elicit–Provide–Elicit, SAMHSA TIP35 2019 ch\.3\)\]/);
+  assert.match(src, /조언·해결책 목록, 신고·법률·전보·능력 판단은 먼저 쏟아내지 마라/);
+  assert.match(src, /불필요하게 또 허락을 묻지 말고/);
+  assert.match(src, /「동료한테는 말하기 싫어요」처럼 거절하면 그 선택을 존중하고 같은 제안을 반복하지 마라/);
+  assert.match(src, /오늘 있었던 일 더 이야기하기/);
+});
+
+
+test("68회차 추가2: 교육활동 침해 특별휴가(교원휴가에 관한 예규 제8조) 지침·경청 갱신 4항이 들어 있다(공유 노트 82)", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /const CAREER_SPECIAL_LEAVE_RE = /);
+  assert.match(src, /\[교육활동 침해 특별휴가 — 교원휴가에 관한 예규 제8조\(교육부예규 제104호, 시행 2026\.2\.27\., 국가법령정보센터\)\]/);
+  assert.match(src, /5일의 범위에서 특별휴가를 부여할 수 있다/);
+  assert.match(src, /「부여할 수 있다」는 재량 규정이지 자동 보장이 아니라고 구분하고/);
+  assert.match(src, /힘든 상담·민원 일반이 곧바로 해당한다고 단정하지 말고/);
+  assert.match(src, /고등학교 이하 국·공립학교 교원\(제2조\)이며 사립·기간제는 별도 확인/);
+  assert.match(src, /연가는 제4조 원칙상 특수한 사유가 없으면 수업일을 제외하고 실시하고/);
+  assert.match(src, /병가\(제6조\)는 국가공무원 복무규정을 준용하며 볼리가 선생님 상태를 진단해 병가 해당 여부를 판정하지 마라/);
+  assert.match(src, /정보 제공 동의는 한 번 받으면 계속 유효한 허락이 아니므로/);
+  assert.match(src, /제도를 알고 있더라도 해결책을 거부한 경청 턴에는 특별휴가·신고·법률 같은 제도를 먼저 꺼내지 마라/);
+  assert.match(src, /「받을 수 있다」와 「보장된다」를 구분하라/);
+});
+
+
+test("69회차: 2급 정교사 비율·인원 정렬 FAQ·비율 읽기 FAQ가 들어 있고, 정의 질문·개별 학교 질문을 가로채지 않는다(공유 노트 85·86)", () => {
+  const sort = matchServiceFaq("2026년 A교는 초등 정교사 5명 중 1명이 2급, B교는 100명 중 5명이 2급이야. 2급 정교사가 많은 학교부터 정렬하고 신규교사가 많은지 알려 줘.");
+  assert.equal(sort.ok, true);
+  assert.equal(sort.item.id, "junior-teacher-ratio-sort");
+  assert.match(sort.item.answer, /20%/);
+  assert.match(sort.item.answer, /5%/);
+  assert.match(sort.item.answer, /5명과 1명/);
+  assert.match(sort.item.answer, /가정한 값/);
+  assert.match(sort.item.answer, /신규 임용·경력연수·관내외 전입·전보 선호와 다른 자료/);
+  assert.match(sort.item.answer, /기피학교/);
+  assert.match(sort.item.answer, /좋고 나쁨과는 별개/);
+  // 정의 질문과 개별 학교 질문은 기존 경로를 지킨다.
+  const def = matchServiceFaq("2급 정교사 비율은 무슨 뜻인가요?");
+  assert.equal(def.ok, true);
+  assert.equal(def.item.id, "junior-teacher-ratio");
+  assert.equal(matchServiceFaq("해강초 2급 정교사 비율은?").ok, false);
+
+  const read = matchServiceFaq("이 수치는 응답 20건 중 8건이라는 뜻이야?");
+  assert.equal(read.ok, true);
+  assert.equal(read.item.id, "ratio-reading");
+  assert.match(read.item.answer, /40%/);
+  assert.match(read.item.answer, /분모가 20건/);
+  assert.match(read.item.answer, /예시로 주신 값/);
+});
+
+test("69회차: 🧠 배치 64 현장 통찰·한국어 문체 지침·경청 종료 인사 가드·교권 통계 필수 문장 보강이 들어 있다(공유 노트 86·68회차 예고)", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /또한 배치 64에서 확인된/);
+  assert.match(src, /2030·미혼 교직원에 부장 업무가 집중/);
+  assert.match(src, /하루 세 차례 교육청 민원 전화/);
+  assert.match(src, /'혁신학교 중 혁신학교'/);
+  assert.match(src, /2023년 배구 지수가 좋지 않다고 부장들을 소집해 회의/);
+  assert.match(src, /연령대 다양·신규 인력 많음·민원 처리 가능 수준/);
+  assert.match(src, /const BOLLY_KOREAN_STYLE_RULE = \[/);
+  assert.match(src, /\[한국어 문체 — 번역투·상투어 걷어내기\]/);
+  assert.match(src, /당신·귀하.{0,12}같은 번역투 호칭은 쓰지 마라/);
+  assert.match(src, /지표명·수치·연도·권한·법적 의무와 재량은 바꾸지 마라/);
+  // 두 프롬프트(상담 안내문·답변 문장) 모두에 문체 규칙이 들어간다.
+  assert.equal((src.match(/BOLLY_KOREAN_STYLE_RULE,/g) || []).length >= 2, true);
+  // 상담·경청 중에는 종료 인사를 붙이지 않는다.
+  assert.match(src, /상담·경청 턴\(선생님이 고민을 털어놓는 중\)과 이야기를 이어 가는 자리에도 종료 인사·작별 맺음말\(예: '다음에 또 만나요'\)을 붙이지 마라/);
+  assert.match(src, /⑩ 답변 끝에 '다음에 또 만나요' 같은 종료 인사·작별 맺음말을 붙이지 마라/);
+  // 68회차 뮤즈 예고 — 노조 응답자 기준 문장·교보위 미개최 이유 세 수치를 빠뜨리지 않는다.
+  assert.match(src, /표나 짧은 문장으로 정리하더라도 「노조 설문 응답자 기준이지 제주 전체 교사 비율이 아님」 문장과 교보위 미개최 이유 세 수치\(54\.3%·40\.0%·40\.0%\)는 빠뜨리지 마라/);
+  // 업무분장 벅차 상담 신호
+  assert.ok(src.includes("벅차|버겁|과중|과다|무겁|부담|많아|많은|힘들|어려"));
+});
+
+
+test("69회차 추가: 공유 노트 87·88 — 2급 정교사 FAQ 보완 3항·한국어 문체 보완 4항·기초학력 전문교원 구분·분야별 지수 조사(助詞) 오류 수정", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 87 뮤즈 — 닷 015 채점 보완 3항 FAQ 반영
+  const sort = SERVICE_FAQ.find((x) => x.id === "junior-teacher-ratio-sort");
+  assert.ok(sort);
+  assert.match(sort.answer, /분모가 작은 학교는 비율이 크게 흔들려요/);
+  assert.match(sort.answer, /5명뿐인 학교에서는 1명 차이가 20%p/);
+  assert.match(sort.answer, /두 기준을 모두 보여 드린 뒤 어느 쪽으로 볼지 여쭤요/);
+  assert.match(sort.answer, /인사 배치의 결과일 수 있어요/);
+  // 87 뮤즈 — 닷 016 채점 보완 4항 문체 규칙 반영
+  assert.match(src, /⑦ 번역투를 걷어낼 때도 재량과 의무를 구분하라/);
+  assert.match(src, /「부여될 수 있다」처럼|「부여될 수 있습니다」를 「받으실 수 있어요」로만 바꾸면 재량이 권리처럼 들린다/);
+  assert.match(src, /⑧ 상담에서는 짧은 문장이 번역투보다 먼저다/);
+  assert.match(src, /「눈치 보여요」를 「관계적 부담」으로 옮겨 받지 않는다/);
+  assert.match(src, /⑩ 후속 질문 칩도 같은 기준이다/);
+  // 87 뮤즈 — 기초학력 전문교원: 현행 재량 규정·교육위 의결 단계·정원/시행일 미확인·담임 업무 보장 금지·출처
+  assert.match(src, /한국교육신문 2026\.12\.3\.·더에듀 2026\.12\.4\. 보도 인용/);
+  assert.match(src, /「일정 규모」 기준·별도 정원·시행일은 보도에서 확인되지 않았고/);
+  assert.match(src, /담임의 기초학력 업무가 자동으로 사라진다고 보장하지 마라/);
+  assert.match(src, /기초학력 전문교원을 묻는 질문이면 답부터 「아직 확정된 제도가 아니다」라고 말하고/);
+  // 87 뮤즈 — 특별휴가 연가 제4조·제5조 문장 누락 방지
+  assert.match(src, /연가 제4조 원칙과 제5조 사유 확인 문장은 빠뜨리지 마라/);
+  // 88 닷 — 2026 분야별 지수 단일 답변 조사 오류: 분야명 반복 대신 '이 지수는'으로 연결
+  assert.match(src, /「\$\{single\.label\}」 분야별 지수는 \$\{single\.value\}점입니다\. 이 지수는 \$\{single\.meaning\}을 나타내는 0~100 참고값이며/);
+  assert.equal(src.includes("「${single.label}」은 ${single.meaning}"), false);
+  // 공개 전 안내도 받침에 따라 은/는 선택
+  assert.match(src, /const labelParticle = \(\(\) => \{/);
+});
+
+
+test("v2.02.10: 회원번호 분실 FAQ — 기본대화 창 안 입력란 안내(위젯 안내 제거)", () => {
+  const lost = SERVICE_FAQ.find((x) => x.id === "member-number-lost");
+  assert.ok(lost);
+  assert.match(lost.answer, /지금 이 대화창 아래에 열리는 입력란에 설문에 참여한 학교 이름과 대략적인 설문 참여 날짜를 적어 주세요/);
+  assert.match(lost.answer, /참여코드를 알고 계시면 대화창에서 참여코드로 회원번호를 바로 확인할 수도 있어요/);
+  assert.equal(lost.answer.includes("오른쪽 아래의 볼리 위젯"), false);
+  const r = matchServiceFaq("설문 후 참여코드를 잊어버렸어");
+  assert.equal(r.ok, true);
+  assert.equal(r.item.id, "member-number-lost");
+});
+
+test("74회차: 공유 노트 124·134 — 가족돌봄휴가·가족돌봄휴직 지침·가정 값 순위 계산(0점 유효·동점)·좋은 학교 순위 FAQ 제외·🧠 배치 72·73 통합", async () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 124 뮤즈 — 가족돌봄휴가와 가족돌봄휴직을 휴가와 휴직으로 구분한다.
+  assert.match(src, /const CAREER_FAMILY_CARE_RE = /);
+  assert.match(src, /\[가족돌봄휴가·가족돌봄휴직 — 휴가와 휴직을 구분\(뮤즈 124\)\]/);
+  assert.match(src, /제20조제14항/);
+  assert.match(src, /제20조제15항/);
+  assert.match(src, /자녀 1명 2일·2명 3일·3명 4일/);
+  assert.match(src, /부모·손자녀 돌봄은 유급 계산에 들어가지 않는다/);
+  assert.match(src, /제44조제1항제9호/);
+  assert.match(src, /제45조제1항제8호/);
+  assert.match(src, /「10일 전부 유급」으로 말하지 마라/);
+  // 134 닷 — 가정 값 순위 계산은 동점 공동 순위·0점 유효·방향 1회·분모 숫자 문장.
+  assert.match(src, /function parseScoreCalc/);
+  assert.match(src, /function buildScoreCalcMessage/);
+  assert.match(src, /공동 \$\{g\.rank\}위/);
+  assert.match(src, /0점도 자료가 없는 게 아니라 적어 주신 유효한 값이라 그대로 넣었어요/);
+  assert.match(src, /점수가 있는 \$\{scored\.length\}개교\(\$\{names\}\)/);
+  // 🧠 배치 72·73 통합.
+  assert.match(src, /또한 배치 72에서 확인된 반대할 경우 색출되는 상황\(반대 의견 표적화\)/);
+  assert.match(src, /또한 배치 73에서 확인된 학운위가 내년 교육과정에 체험학습을 포함하지 않으면 통과하지 않겠다고 위협함/);
+  // 좋은 학교 FAQ는 순위·등수 질문을 배제해 AI 해석(기준 질문)으로 넘긴다.
+  assert.equal(matchServiceFaq("좋은 학교 순위 알려 줘.").ok, false);
+  const gs = matchServiceFaq("좋은 학교는 어떤 학교인가요?");
+  assert.equal(gs.ok, true);
+  assert.equal(gs.item.id, "good-school");
+  // 134 닷 1턴 — 막연한 좋은 학교 순위는 어떤 기준인지 되묻는다(core 고정 문구).
+  const { INTERPRETATION_NOTICES } = await import("../js/school-qa-core.mjs");
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /어떤 기준으로 보고 싶으세요\?/);
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /한 가지 지표를 정해 주시면/);
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /여러 지역을 한 줄로 세우는 종합 순위는 만들지 않고/);
+});
+
+test("74회차 추가: 공유 노트 135(1060 첫 문장 순위 거절 제거·병가 60일·진단서 6일 초과·병조퇴 8시간) + 136(전국 평균에 해당 지역 포함 가중평균)", async () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  const { INTERPRETATION_NOTICES } = await import("../js/school-qa-core.mjs");
+  // 135 뮤즈 1순위 — 공지 첫 문장이 순위 자체를 거절하지 않고 기준을 묻는다.
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /^어떤 기준으로 보고 싶으세요\?/);
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /한 가지 지표를 정해 주시면/);
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /공개된 범위 안에서 학교별 순위와 비교를 볼 수 있어요/);
+  assert.equal(INTERPRETATION_NOTICES.index_not_provided.includes("줄 세우지 않습니다"), false);
+  assert.match(INTERPRETATION_NOTICES.index_not_provided, /기준연도·유효 학교 수·공개 범위/);
+  // 135 뮤즈 — 병가 숫자 경계 지침.
+  assert.match(src, /const CAREER_SICK_LEAVE_RE = /);
+  assert.match(src, /\[병가 — 연 60일·진단서 6일 초과·병조퇴 8시간 구분\(뮤즈 135\)\]/);
+  assert.match(src, /연 60일 범위/);
+  assert.match(src, /연 180일 범위/);
+  assert.match(src, /연간 6일을 초과하면 첨부해야 한다/);
+  assert.match(src, /「6일 이상」으로 뭉개지 말고 「6일까지는 진단서 없이, 7일째부터는 진단서」로 정확히 말하라/);
+  assert.match(src, /누계 8시간을 병가 1일로 계산한다/);
+  assert.match(src, /반일 단위가 아니라 시간 누계/);
+  // 136 닷 — 전국 평균에는 그 지역도 들어가는 가중평균 계산.
+  assert.match(src, /function parseRegionWeightedCalc/);
+  assert.match(src, /function buildRegionWeightedCalcMessage/);
+  assert.match(src, /전국 \$\{n1 \+ n2\}개교 평균은 \(\$\{n1\}×\$\{s1\}\+\$\{n2\}×\$\{s2\}\)÷\$\{n1 \+ n2\}=\$\{total\}점이어서/);
+  assert.match(src, /응답자 수가 아니라 유효 학교 수/);
+});
+
+test("75회차: 공유 노트 142 — 연가 가산(병가 1일 미만 1일·연가 3일 미만 1일·총 2일 이내)·이월/저축 아님·연가보상비 대상 아님 + 🧠 배치 74 통합", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 142 뮤즈 — 연가 가산·이월·연가보상비 지침.
+  assert.match(src, /const CAREER_ANNUAL_LEAVE_RE = /);
+  assert.match(src, /\[연가 가산·이월·연가보상비 — 해가 바뀔 때\(뮤즈 142\)\]/);
+  assert.match(src, /「병가 1일 미만」 1일/);
+  assert.match(src, /연가 실시 일수가 3일 미만이면 1일/);
+  assert.match(src, /합계 2일 이내만 가산된다/);
+  assert.match(src, /이월하거나 저축할 수 없다/);
+  assert.match(src, /연가보상비 지급 대상이 아니다/);
+  assert.match(src, /연가를 3일 이상 쓰면 두 번째 1일 가산은 없고/);
+  assert.match(src, /일반 병가를 1일 이상 쓰면 첫 번째 1일 가산은 없다/);
+  assert.match(src, /공무상 병가만 쓴 경우는 가산 대상/);
+  assert.match(src, /결근·휴직\(공무상 질병·부상 휴직은 제외\)·정직·강등·직위해제가 있으면 가산 대상이 아니다/);
+  assert.match(src, /8시간 미만일 때 가산 여부는 자료마다 표현이 갈리므로 단정하지 말고/);
+  assert.match(src, /가산은 제도 설명일 뿐, 몸이 아프면 병가가 먼저/);
+  // 연가 가산 후속 칩 3종.
+  assert.match(src, /\["재직기간 기본 연가일수 계산"/);
+  assert.match(src, /\["연가 3일 경계와 반일연가 계산"/);
+  assert.match(src, /\["수업일 연가 승인 사유"/);
+  // 병가 블록·복무 4단계 블록과 배타.
+  assert.match(src, /CAREER_SICK_LEAVE_RE\.test\(question\) && !CAREER_ANNUAL_LEAVE_RE\.test\(question\)/);
+  assert.match(src, /!CAREER_SICK_LEAVE_RE\.test\(question\) && !CAREER_ANNUAL_LEAVE_RE\.test\(question\)/);
+  // 🧠 배치 74 통합.
+  assert.match(src, /또한 배치 74에서 확인된 형식적 교직원회의/);
+  assert.match(src, /배치 74에서 확인된 형식적 교직원회의/);
+  assert.match(src, /친목회 탈퇴 시 1:1 언어적 공격/);
+  assert.match(src, /병가 시 매번 진단서를 새로 제출/);
+  assert.match(src, /공개수업 1년 4회/);
+  // 배치 74 후속 칩.
+  assert.match(src, /\["교직원회의 안건 상정·회의록 몫"/);
+  assert.match(src, /\["친목회 탈퇴 공격 신고 경로"/);
+  assert.match(src, /\["진단서 제출 기준 확인"/);
+  assert.match(src, /\["공개수업 횟수 협의 창구"/);
+  assert.match(src, /\["공무직 업무 범위 확인"/);
+  assert.match(src, /\["보직교사 임용 기준 확인"/);
+  assert.match(src, /\["조퇴와 연가 사용 기록 확인"/);
+  assert.match(src, /\["학부모 출입 절차 확인"/);
+  assert.match(src, /\["시설·위생 개선 요청 절차"/);
+  // 현장 신호가 뚜렷하면 small talk로 새지 않는다.
+  assert.match(src, /const careerContextOverride = .*CAREER_FIELD_SIGNAL_RE\.test\(question\);/);
+});
+
+test("76회차: 공유 노트 145·147(자신감 척도·배우자 출산휴가) + 150(시설과 교직문화는 별개) + 🧠 배치 75 통합", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 145·147 뮤즈 — 자신감 척도 지침·보완 3항.
+  assert.match(src, /const CAREER_CONFIDENCE_RE = /);
+  assert.match(src, /\[자신감 척도 — 작은 행동과 환경 지원\(닷 026·뮤즈 147\)\]/);
+  assert.match(src, /척도는 선생님이 변화를 원한다고 말한 뒤에만 꺼내라/);
+  assert.match(src, /선생님이 숫자를 말한 다음 턴에서 그 숫자를 다시 꺼내 평가하지 마라/);
+  assert.match(src, /낮은 숫자\(0~2\)면 조건 탐색보다 먼저 그만큼 어려운 자리임을 인정하고/);
+  assert.match(src, /점수는 진단·교직역량·학교평가·배구지수가 아니다/);
+  assert.match(src, /환경 지원을 개인 행동보다 뒤에 두지 마라/);
+  assert.match(src, /SAMHSA TIP 35 2019 ch\.3/);
+  assert.match(src, /\["회의 전 사전 논의 방법"/);
+  assert.match(src, /\["안건을 글로 제출하는 방법"/);
+  // 147 뮤즈 — 배우자 출산휴가(공무원 기준·민간 50일 구분).
+  assert.match(src, /const CAREER_SPOUSE_BIRTH_RE = /);
+  assert.match(src, /\[배우자 출산휴가 — 공무원 기준\(뮤즈 147\)\]/);
+  assert.match(src, /배우자 출산은 20일, 한 번에 둘 이상 출산하면 25일/);
+  assert.match(src, /출산일로부터 120일 이내에 써야 하고 최대 3회 분할/);
+  assert.match(src, /다태아는 150일 이내·최대 5회 분할/);
+  assert.match(src, /종전 10일·90일·1회 분할 기준으로 답하지 마라/);
+  assert.match(src, /출산예정일 50일 전부터 사용/);
+  assert.match(src, /토요일·공휴일은 일수에 산입하지 않으므로/);
+  assert.match(src, /배우자 임신검진 동행휴가\(복무규정 제20조제19항, 10일\)/);
+  assert.match(src, /본인 출산휴가 90일\(미숙아 100일·다태아 120일, 제20조제2항\)은 별도 제도/);
+  assert.match(src, /국가공무원 복무규정 별표 2, 2025\.2\.11\. 개정; 교원휴가에 관한 예규, 교육부예규 제104호, 2026\.2\.27\. 시행/);
+  assert.match(src, /\["분할 사용 계획 짜기"/);
+  assert.match(src, /\["육아휴직과 이어 쓰는 순서"/);
+  assert.match(src, /\["배우자 임신검진 동행휴가 사용법"/);
+  // 150 닷 027 — 시설과 교직문화는 별개.
+  assert.match(src, /const CAREER_FACILITY_CULTURE_RE = /);
+  assert.match(src, /\[시설과 교직문화는 별개의 축\(닷 027\)\]/);
+  assert.match(src, /시설이 좋다고 회의에서 의견을 편하게 낼 수 있거나 업무분장이 공정하다는 뜻은 아니라고 말하라/);
+  assert.match(src, /오래된 건물이라고 교직문화가 나쁘다는 뜻도 아니고/);
+  assert.match(src, /내부 연구\(H010\)의 수치·계수·확률·상관은 인용하지 마라/);
+  assert.match(src, /오래된 학교를 추천하거나 시설을 무시하라고 강요하지 마라/);
+  assert.match(src, /\["시설·교직문화 지표 확인 경로"/);
+  // 🧠 배치 75 통합.
+  assert.match(src, /또한 배치 75에서 확인된 부장교사가 일반 교사에게 소리를 지르거나/);
+  assert.match(src, /1정 연수 교사에게 임상장학·세안 제출·장학 협의회 강요/);
+  assert.match(src, /본관·체육관 완전 분리로 신발 갈아신기·비 올 때 우산 이동/);
+  assert.match(src, /\["보직 교사 공개 비난 상담 경로"/);
+  assert.match(src, /\["조퇴 사유 기재 기준 확인"/);
+  assert.match(src, /\["임상장학·세안 강요 상담 경로"/);
+  assert.match(src, /\["출장 제한 근거 확인"/);
+  assert.match(src, /\["체육관 이동 동선 안전 건의"/);
+  assert.match(src, /\["행정실 업무 경계 확인"/);
+  assert.match(src, /\["화장실·엘리베이터 시설 건의"/);
+  assert.match(src, /\["교실급식 부담 조정"/);
+  // 152 뮤즈 — 장기재직휴가 5년 구간 3일·학적 공백기 가족돌봄(2026.6.23. 시행).
+  assert.match(src, /const CAREER_LONG_SERVICE_LEAVE_RE = /);
+  assert.match(src, /\[장기재직휴가 5년 구간·학적 공백기 가족돌봄\(2026\.6\.23\. 시행, 뮤즈 152\)\]/);
+  assert.match(src, /재직기간 5년 이상 10년 미만 3일, 10년 이상 20년 미만 5일, 20년 이상 7일/);
+  assert.match(src, /「장기재직휴가는 10년부터」라고 말하지 마라/);
+  assert.match(src, /2028\.6\.23\.까지 3일을 쓸 수 있다/);
+  assert.match(src, /제20조제14항제3호 신설\(2026\.6\.23\.\)/);
+  assert.match(src, /「졸업했으니 사유가 없다」고 말하지 마라/);
+  assert.match(src, /\["내 재직기간 구간·소멸일 계산"/);
+  assert.match(src, /\["수업일 장기재직휴가 신청 경로"/);
+  assert.match(src, /\["가족돌봄휴가 유급 일수 계산"/);
+  assert.match(src, /CAREER_FAMILY_CARE_RE\.test\(question\) && !CAREER_LONG_SERVICE_LEAVE_RE\.test\(question\)/);
+  // 닷 027 보완(뮤즈 152) — 뒤집힌 단정 금지·시설 가볍게 여기지 않기·종합 순위 금지.
+  assert.match(src, /「오래된 학교는 정이 많다」처럼 시설이 나쁘면 문화가 좋다는 뒤집힌 단정도 하지 마라/);
+  assert.match(src, /시설을 가볍게 여기지 마라/);
+  assert.match(src, /문화 지표와 섞어 종합 순위로 만들지 마라/);
+});
+
+test("77회차: 공유 노트 163(조건성 추천 회식 눈치·부장 수락 뒤 학년 배정) + 76회차 변형 + 🧠 배치 76 통합", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 163 뮤즈 시험 A — 조건성 추천(회식에 빠져도 눈치 안 보는 학교).
+  assert.match(src, /const CAREER_SOCIAL_OPT_OUT_RE = /);
+  assert.match(src, /\[조건성 추천 — 회식·친목 부담 지표로만\(뮤즈 163\)\]/);
+  assert.match(src, /문제는 친목이 아니라 강요다/);
+  assert.match(src, /어느 학교도 「눈치 안 본다」고 단정하거나 보장하지 마라/);
+  assert.match(src, /2025년 「친목회 강제 여부」\(Q13: /);
+  assert.match(src, /2026년 「친목·체육·회식 불참 수용」\(Q01\)은 개별 학교 단위로는 아직 공개 전이고 2026년 지역\(시·도·교육지원청\) 평균만 공개돼 있다/);
+  assert.match(src, /기준연도\(2025년\)·유효 학교 수·공개 범위/);
+  assert.match(src, /「그 지표의 순서일 뿐 학교 전체 평가나 좋은 학교 판단이 아니다」를 구분하라/);
+  assert.match(src, /통근 가능한 구·권역을 좁혀 달라는 것/);
+  assert.match(src, /반복 질문이라고 탓하거나 한도·레벨 잠금 안내로 시작하지 마라/);
+  assert.match(src, /\[`회식 부담 지표로 \$\{region\} 학교 비교`/);
+  assert.match(src, /\["친목회 강요가 적은 학교 보는 법"/);
+  assert.match(src, /\["내 통근 권역으로 좁혀 보기", `\$\{region\}/);
+  // 163 뮤즈 시험 B — 부장(보직) 수락과 학년 배정은 별개 결정.
+  assert.match(src, /const CAREER_BUJANG_GRADE_RE = /);
+  assert.match(src, /\[부장\(보직\) 수락과 학년 배정 — 별개 결정\(뮤즈 163\)\]/);
+  assert.match(src, /초·중등교육법 제19조제3항/);
+  assert.match(src, /제20조제1항은 교장이 교무를 총괄하고 소속 교직원을 지도·감독한다고 정한다/);
+  assert.match(src, /부장 수락이 특정 학년을 보장하지도 않고, 반대로 학년 배정을 무조건 받아들여야 한다는 뜻도 아니다/);
+  assert.match(src, /「학교장 권한이니 어쩔 수 없다」로 닫지 마라/);
+  assert.match(src, /시도교육청 지침과 학교 규정·인사자문 절차/);
+  assert.match(src, /보직교사 가산금은 공무원수당 등에 관한 규정 별표 11\(2026\.9\.29\. 개정\) 기준 월 150,000원이다/);
+  assert.match(src, /옛 7만 원으로 말하지 마라/);
+  assert.match(src, /담임 가산금 월 200,000원과 사유가 겹치면 각각 지급될 수 있고/);
+  assert.match(src, /있는 것\(수당·제도\)과 작동하는 것\(실제 업무량 조정\)을 구분하고/);
+  assert.match(src, /부장을 피하는 마음을 개인의 이기심으로 보지 마라/);
+  assert.match(src, /초·중등교육법 제19조제3항·제20조제1항, 국가법령정보센터; 공무원수당 등에 관한 규정 별표 11, 2026\.9\.29\. 개정; 정책브리핑 2024\.1\.4\./);
+  assert.match(src, /\["배정 확정 전 협의 문장 짜기"/);
+  assert.match(src, /\["부장 업무량 조정 요청 방법"/);
+  assert.match(src, /\["우리 시도 보직·학년 배정 지침 확인 경로"/);
+  // 🧠 배치 76 통합.
+  assert.match(src, /또한 배치 76에서 확인된 운동부 학생의 문제행동이 반당 3~4명/);
+  assert.match(src, /내년 관리자 전원 교체 예정/);
+  assert.match(src, /전담 교과 수업 시 교실 사용 불가/);
+  assert.match(src, /스케이트 교육도 짚어라/);
+  assert.match(src, /\["운동부 학생 생활지도 지원 경로"/);
+  assert.match(src, /\["관리자 교체 뒤 분위기 확인법"/);
+  assert.match(src, /\["전담실 없는 이동 수업 부담 줄이기"/);
+  assert.match(src, /\["늘봄 선도학교 업무 범위"/);
+  assert.match(src, /\["연구실 수와 학급 수 함께 보기"/);
+  assert.match(src, /\["정수기·휴게실·화장실 건의"/);
+});
+
+test("78회차: 공유 노트 165(아동학대 신고 뒤 변호사 지원·교육감 의견·직위해제 제한) + 두벌식 영문 자판 해독 + 🧠 배치 77 통합", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 공유 노트 165 — 법제도 상담 블록.
+  assert.match(src, /const CAREER_CHILD_ABUSE_REPORT_RE = /);
+  assert.match(src, /\[아동학대 신고 뒤 변호사 지원·교육감 의견·직위해제 제한\(뮤즈 165\)\]/);
+  assert.match(src, /정당한 교육활동·학생생활지도는 아동학대범죄로 보지 않는다는 원칙\(아동학대범죄의 처벌 등에 관한 특례법 제2조제3호 단서, 초·중등교육법 제20조의6\)/);
+  assert.match(src, /개별 사안을 무혐의·혐의없음으로 단정하지 마라/);
+  assert.match(src, /교육감 의견 제출은 선생님이 신청해야만 받는 것이 아니라/);
+  assert.match(src, /안 날부터 7일 이내\(부득이하면 7일 범위에서 1회 연장\)/);
+  assert.match(src, /「교육감 의견은 신청제」로 말하지 마라/);
+  assert.match(src, /교원지위법 제6조제3항/);
+  assert.match(src, /2026년 지금은 수사 단계 330만 원·심급당 660만 원/);
+  assert.match(src, /2027년부터 수사 단계 최대 500만 원·심급별 최대 1,000만 원/);
+  assert.match(src, /지금\(2026년 12월\) 한도를 500만·1,000만으로 말하지 마라/);
+  assert.match(src, /2026\.11\.26\. 관계부처합동 「교원 대상 무고성 아동학대 신고 제도개선 방안」/);
+  assert.match(src, /추진 과제이지 아직 현행 법이 아니다/);
+  assert.match(src, /정책브리핑 2026\.11\.26\.; 국가법령정보센터 교원지위법 제6조제3항·제17조 및 시행령 제11조, 아동학대처벌법 제2조제3호 단서·제17조의3, 2026-12-25 확인/);
+  assert.match(src, /질문은 하나만 — 지금 조사·수사 중 어느 단계인지, 교육청 연락을 받았는지 중 하나/);
+  // 배타·공존 — 실전 절차·복무 4단계 블록은 비키고, 법률지원단 확대안을 함께 물을 때만 병존.
+  assert.match(src, /!\(CAREER_RIGHTS_COMMITTEE_RE\.test\(question\) && !\/아동\\s\*학대\|협박\|폭언\|폭행\|교육활동\\s\*\(\?:침해\|방해\)\/\.test\(question\)\) && !CAREER_CHILD_ABUSE_REPORT_RE\.test\(question\)/);
+  assert.match(src, /CAREER_LEGAL_SUPPORT_RE\.test\(question\) && !\(CAREER_CHILD_ABUSE_REPORT_RE\.test\(question\) && !\/법률\\s\*지원\\s\*단\|기초\\s\*학력\|국가\\s\*책임제\|소송\\s\*\(\?:시작\|수행\|지원\|비용\|절차\)\|개정안\|청원\|국회\|교육위\/\.test\(question\)\)/);
+  assert.match(src, /\[\"교육청·교원보호공제 신청 경로\"/);
+  assert.match(src, /\[\"교육감 의견서 절차\"/);
+  assert.match(src, /\[\"진술 전에 준비할 기록\"/);
+  // 두벌식 영문 자판 해독 가드.
+  assert.match(src, /const DUBEOLSIK_EN_TO_JAMO/);
+  assert.match(src, /function composeDubeolsikRun/);
+  assert.match(src, /function decodeDubeolsikEnglish/);
+  assert.match(src, /function detectDubeolsikMisinput/);
+  assert.match(src, /const DUBEOLSIK_REDECODE_RE = /);
+  assert.match(src, /입력하신 글을 두벌식 한글 자판으로 해독해 읽으면/);
+  assert.match(src, /그대로 다시 붙여넣어 주시면 두벌식 한글 자판으로 해독해서 읽어 드릴게요/);
+  assert.match(src, /function withDubeolsikNotice/);
+  assert.match(src, /_dubeolsikOriginal/);
+  // 🧠 배치 77 통합.
+  assert.match(src, /또한 배치 77에서 확인된 여름 내내 에어컨 고장 방치/);
+  assert.match(src, /학년배정 점수제가 있으나 지켜지지 않음/);
+  assert.match(src, /저연차에 학년 교육과정 전가/);
+  assert.match(src, /전교직원 단체 카톡방/);
+  assert.match(src, /연구학교지만 연구에 집중하지 않는 형식 운영/);
+  assert.match(src, /\[\"시설 고장·연구실 배분 확인 경로\"/);
+  assert.match(src, /\[\"점수제가 지켜지는지 확인하는 법\"/);
+  assert.match(src, /\[\"학년 교육과정 업무 부담 조정\"/);
+  assert.match(src, /\[\"학기 중 연가 사용 기준\"/);
+  assert.match(src, /\[\"회의 운영 방식 확인할 점\"/);
+  assert.match(src, /\[\"방과후 교실 사용과 담임 공간\"/);
+  assert.match(src, /\[\"학급 증설 예정 학교 유의점\"/);
+  assert.match(src, /\[\"학폭 다수 학교 생활지도 지원\"/);
+});
+
+
+// 79회차: 실사용 1178·1180 '-고' 오인 가드 · 1183 「예상:」 머리표 제거 · 공유 노트 172·173·178 · 🧠 배치 78.
+test("79회차: 연결어미 '-고'·형용사 어미를 고등학교 이름으로 오인하지 않고, 학교 이름은 그대로 잡는다", () => {
+  for (const q of ["크기도 다르고", "분위기가 좋고", "학생이 많고", "수업 듣고 왔어요", "다르고 어때", "오늘도 바쁘고", "서울고"]) {
+    assert.equal(NON_ELEMENTARY_SCHOOL_RE.test(q), false, q);
+  }
+  for (const q of ["서울고 어때", "서울고?", "경기 한백고는 어떤 학교야", "한백고 학생 수", "대전고는 어떤 학교야", "부산고 어때"]) {
+    assert.equal(NON_ELEMENTARY_SCHOOL_RE.test(q), true, q);
+  }
+});
+
+test("79회차: 예상 라벨 없이 조심스러운 표현으로 해석을 밝히면 통과하고, 단정형 예측은 막는다", () => {
+  // 「예상:」 머리표 없이 「~일 수 있어요」로 해석을 밝힌 문장은 통과.
+  assert.equal(validateFactExpectationText("이런 곳일수록 선생님의 일상이 훨씬 안정될 수 있어요. 관심 있는 학교의 세부 문항을 함께 확인해 보세요.").ok, true);
+  // 예측 표현에 예상·조심스러운 표현이 전혀 없으면 거절.
+  assert.equal(validateFactExpectationText("그 학교는 아마 조용할 것이다.").ok, false);
+  // 단정 표현이 섞이면 거절.
+  assert.equal(validateFactExpectationText("예상: 반드시 좋은 학교가 될 가능성이 있어요.").ok, false);
+});
+
+test("79회차 소스 계약: 예상 머리표 제거·답변 문장 작성기 user_level·레벨 FAQ·비초등 오인 가드·공유 노트 172·173·178·🧠 배치 78", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  const core = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
+  // 예상 머리표 제거(1183·1184).
+  assert.match(src, /'예상:'·'전망:' 같은 머리표나 별도 라벨 문단을 붙이지 마라/);
+  assert.match(src, /'예상:' 같은 머리표는 붙이지 마라/);
+  assert.equal(core.includes("return `예상: 「${label}」"), false);
+  // 답변 문장 작성기에 user_level 전달(1185).
+  assert.match(src, /user_level: typeof input\.userLevel === "number" \? input\.userLevel : null/);
+  assert.match(src, /bollyLevelGuidanceLine\(input\.userLevel\)/);
+  // 레벨 FAQ — Lv.1·Lv.2에게 현재 레벨 안내(1186~1188).
+  assert.match(src, /function buildLevelFAQForUser/);
+  assert.match(src, /지금은 Lv\.1\(개인참여코드 인증\)이에요/);
+  // 비초등학교 오인 항의 문장 가드(1179·1180).
+  assert.match(src, /const NON_ELEMENTARY_META_RE = /);
+  assert.match(src, /!NON_ELEMENTARY_META_RE\.test\(question\) && NON_ELEMENTARY_SCHOOL_RE\.test\(question\)/);
+  // 공유 노트 172 — 온라인 반복 민원 기관 대응.
+  assert.match(src, /const CAREER_ONLINE_COMPLAINT_RE = /);
+  assert.match(src, /\[온라인 반복 민원·기관 대응 — 2026\.10\.29\.·12\.3\. 시행\(뮤즈 172\)\]/);
+  assert.match(src, /초·중등교육법 제35조~제37조, 2026\.4\.28\. 신설·2026\.10\.29\. 시행/);
+  assert.match(src, /\["민원대응팀에 넘기는 방법"/);
+  // 공유 노트 173 — 4개년 체육문화 추세.
+  assert.match(src, /const CAREER_PE_TREND_RE = /);
+  assert.match(src, /\[체육문화 4개년 추세 — 시행·강요·거절수용은 다른 질문\(닷 173·뮤즈 178\)\]/);
+  assert.match(src, /2023년 배구 시행\(Q01\), 2024년 근무시간 체육활동 강제참여\(Q01\), 2025년 근무시간 스포츠 시행·강요\(Q25\)/);
+  assert.match(src, /\["2025년 스포츠 시행·강요 비율 보기"/);
+  // 공유 노트 178 — 지역교권보호위원회·교사 위원 20% 하한.
+  assert.match(src, /2024\.3\.28\.부터 교육활동 침해 조치의 심의·의결은 학교교권보호위원회가 아니라 교육지원청의 지역교권보호위원회가 한다/);
+  assert.match(src, /위원장 포함 10명 이상 50명 이하/);
+  assert.match(src, /2분의 1을 초과할 수 없다/);
+  assert.match(src, /10분의 2 이상/);
+  assert.match(src, /\["지역교권보호위원회 신청 절차"/);
+  // 🧠 배치 78 통합.
+  assert.match(src, /또한 배치 78에서 확인된 교직원 화장실·주차 자리 부족·전담 시수 많음/);
+  assert.match(src, /근무평가·성과급이 낮아지는 구조/);
+  assert.match(src, /협조공문을 필수공문으로 잘못 전달/);
+});
+
+test("80회차 소스 계약: 공유 노트 182·183·189·193·194 + 2026 지역 표 연동 + 🧠 배치 79·80", async () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  const core = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
+  // 182·183 — 지역별 같은 점수 해석·전보 점수 비전국 공통·과밀학급 가산점 범위.
+  assert.match(src, /const CAREER_REGION_INDEX_DIFF_RE = /);
+  assert.match(src, /\[지역별 2026 분야별 지수 차이 — 같은 기준 확인과 확실함 구분\(닷 182·뮤즈 183\)\]/);
+  assert.match(src, /전보 점수는 전국 공통 점수표가 없다/);
+  assert.match(src, /과밀학급 담임 경력 월 0\.1점\(상한 3점\)은 같은 기준의 유치원·초등 특수교사 절에만 신설됐다/);
+  // 189 — 성과급 등급과 근무평가.
+  assert.match(src, /const CAREER_PERFORMANCE_PAY_RE = /);
+  assert.match(src, /\[성과급과 근무평가 — 연동되지만 같은 점수는 아니다\(뮤즈 189\)\]/);
+  assert.match(src, /정성 반영 비율 0~20%와 차등지급률 50~100%/);
+  // 194 — 겨울방학·41조 연수·연가.
+  assert.match(src, /const CAREER_WINTER_VACATION_LEAVE_RE = /);
+  assert.match(src, /\[겨울방학·41조 연수·연가 — 휴업일은 휴가가 아니다\(뮤즈 194\)\]/);
+  assert.match(src, /교원휴가에 관한 예규\(교육부예규 제104호, 2026\.2\.27\. 시행\)/);
+  // 193 — 한꺼번에 밀린 업무 한 문제로 좁히기.
+  assert.match(src, /const CAREER_PROBLEM_NARROW_RE = /);
+  assert.match(src, /\[한꺼번에 밀린 업무 — 한 문제로 좁히기\(닷 193·뮤즈 194\)\]/);
+  assert.match(src, /지금은 같이 정리해 드릴까요, 일단 들어 드릴까요\?/);
+  // v2.02.17 2026 지역·지원청 공개 표 연동.
+  assert.match(src, /beagu_region_2026_domain_v1/);
+  assert.match(src, /beagu_region_2026_question_v1/);
+  assert.match(src, /beagu_region_2026_question_option_v1/);
+  assert.match(core, /export function region2026QuestionIds/);
+  assert.match(core, /export function region2026DomainKeys/);
+  const m = await import("../js/school-qa-core.mjs");
+  const r = m.matchRegionMultiCompareQuery("2026년 부산과 서울 출근 시각 비교해줘", { catalog: m.FULL_QUESTION_CATALOG });
+  assert.equal(r.ok, true);
+  assert.equal(r.year, 2026);
+  assert.deepEqual(r.questions2026, ["Q19"]);
+  const r2 = m.matchRegionMultiCompareQuery("2026년 부산과 서울 업무부하 지수 비교해줘", { catalog: m.FULL_QUESTION_CATALOG });
+  assert.deepEqual(r2.domains, ["D26R4_04"]);
+  // 🧠 배치 79·80.
+  assert.match(src, /또한 배치 79에서 확인된 방학 중 교사 순번 도서관 근무/);
+  assert.match(src, /배치 80에서 확인된 학급 수 많아 학년 간 교류 단절/);
+  assert.match(src, /「감님」\(교감을 줄여 부르는 은어\)/);
+  assert.match(src, /「입김이 센 편」/);
+});
+
+test("82회차 소스 계약: 공유 노트 219(동학년 협업·전문적 판단) + 197·208·195-B 결정 보충 + 🧠 배치 83", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 219 — 동학년 협업과 전문적 판단 제한(공동 목표 vs 수업 방법) 상담 경로·지침.
+  assert.match(src, /const CAREER_GRADE_COLLAB_RE = /);
+  assert.match(src, /\[동학년 협업과 전문적 판단 — 공동 목표와 수업 방법을 구분\(닷 219\)\]/);
+  assert.match(src, /그 목표에 도달하는 수업 방법\(활동 순서·설명 방식·자료의 양\)인지 한 가지 질문으로 물어라/);
+  assert.match(src, /교사의 자율권을 무제한으로 설명하지 말고/);
+  assert.match(src, /\["동학년 협의에서 바꿀 부분 설명하는 문장"/);
+  // 반복 생략 보충 — 197 경과조치·208 수당 구간/두 번째 휴직자 특례·195-B 끝 질문.
+  assert.match(src, /function applyCareerMustSay/);
+  assert.match(src, /경과조치로 2028\.6\.23\.까지 장기재직휴가 3일을 쓸 수 있어요/);
+  assert.match(src, /1~3개월째는 월 250만 원, 4~6개월째는 월 200만 원이고/);
+  assert.match(src, /두 번째 휴직자는 3~6개월째 상한이 300만·350만·400만·450만 원으로 올라가요/);
+  assert.match(src, /이미 정한 안건도 새 사정이 생기면 다시 꺼내 볼 수 있나요\?/);
+  // 🧠 배치 83.
+  assert.match(src, /또한 배치 83에서 확인된 행정실 업무 미루기/);
+  assert.match(src, /「장감님」\(교장·교감 지칭\)·「칼퇴 분위기」/);
+  assert.match(src, /전입교사 어려운 학년·업무 배정·4050 원로교사급 대우 요구/);
+});
+
+test("83회차 소스 계약: 공유 노트 228·229(퇴근 후 연락·배우자 출산휴가 보완) + 219 후속 칩 라우팅 + 197 구간별 일수 + 🧠 배치 84 + 요청 제한 안내 FAQ", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 228 — 퇴근 후 연락(빈도·즉답 요구·긴급성 구분).
+  assert.match(src, /const CAREER_AFTERWORK_CONTACT_RE = /);
+  assert.match(src, /\[퇴근 후 연락 — 연락 빈도·즉답 요구·긴급성 구분\(닷 034·뮤즈 229\)\]/);
+  assert.match(src, /힘든 지점을 셋으로 구분해 한 가지 질문으로 물어라: 연락 빈도/);
+  assert.match(src, /감시·고발 자료가 아니라 기준 협의를 위한 최소 기록으로만/);
+  assert.match(src, /모든 퇴근 후 연락을 불법·교권 침해로 확정하지 마라/);
+  assert.match(src, /\[\"퇴근 후 연락 기준을 동료와 맞추는 말\"/);
+  // 229 — 배우자 출산휴가 보완.
+  assert.match(src, /⑦-가 방학 중 출산이라도 휴가가 사라지지는 않는다/);
+  assert.match(src, /있는 것\(20일·120일 이내·3회 분할\)과 작동하는 것/);
+  assert.match(src, /인사혁신처·행정안전부 2025\.2\.4\. 발표/);
+  assert.match(src, /예규 시행일은 2026\.2\.27\.이다/);
+  // 219 후속 칩 라우팅(공통 평가 기준 + 활동 순서 / 수업 목표와 수업 방법).
+  assert.ok(src.includes("|수업\\s*목표[^.?!\\n]{0,16}(?:수업\\s*방법|방법|활동\\s*순서)"), "219 수업 목표·방법 가지 누락");
+  assert.match(src, /\[\"동학년에 활동 순서 조정을 제안하는 말\"/);
+  // 197 구간별 일수 결정 보충.
+  assert.match(src, /구간별 일수는 5년 이상 10년 미만 3일, 10년 이상 20년 미만 5일, 20년 이상 7일이에요/);
+  // 🧠 배치 84.
+  assert.match(src, /또한 배치 84에서 확인된 1학년 고인물·고학년 2030 집중/);
+  assert.match(src, /친목회비와 학년 추가 회비 이중 회식·회식 불참 부정적 인식/);
+  assert.match(src, /수업 공개 연 2회 중 한 번은 이틀간 전 수업 공개/);
+  // 비초등 오인 가드 예외(현장 신호) + 429 안내 FAQ.
+  assert.match(src, /!CAREER_FIELD_SIGNAL_RE\.test\(question\)/);
+  assert.match(src, /!CAREER_MATERNITY_PROTECT_RE\.test\(question\) && !CAREER_INFERTILITY_LEAVE_RE\.test\(question\) && !CAREER_MISCARRIAGE_LEAVE_RE\.test\(question\)/);
+  const quota = SERVICE_FAQ.find((x) => x.id === "quota-wait-message");
+  assert.ok(quota, "quota-wait-message FAQ 없음");
+  assert.match(quota.answer, /Lv\.0은 5회, Lv\.1은 15회, Lv\.2는 40회/);
+});
+
+test("84회차 소스 계약: 공유 노트 232(본인 출산휴가 90일·미숙아 100일·다태아 120일) + 229 방학 겹침 + 228 A·C 보강 + 🧠 배치 85", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 232 — 본인 출산휴가 지침·정규식·후속 칩·블록 제외.
+  assert.ok(src.includes("const CAREER_MATERNITY_LEAVE_RE = "));
+  assert.ok(src.includes("[본인 출산휴가 — 90일·미숙아 100일·다태아 120일(뮤즈 232)]"));
+  assert.ok(src.includes("출산 전후를 합쳐 90일, 미숙아 출산이면 100일, 한 번에 둘 이상(다태아)이면 120일"));
+  assert.ok(src.includes("방학·휴업일과 겹친 날을 빼거나 뒤로 미루는 조문은 확인되지 않았다"));
+  assert.ok(src.includes("최장 44일(다태아 59일)"));
+  assert.ok(src.includes("출산 후 1일 이내 신생아중환자실(NICU) 입원 등 증명자료"));
+  assert.ok(src.includes("학급에 부담을 주는 사람으로 그리지 마라"));
+  assert.ok(src.includes("[\"출산휴가 뒤 육아휴직 이어 쓰기\""));
+  assert.ok(src.includes("!CAREER_MATERNITY_LEAVE_RE.test(question) && !CAREER_SPOUSE_BIRTH_RE.test(question)"));
+  // 229 방학 겹침·228 A·C 결정 보충.
+  assert.ok(src.includes("방학·휴업일과 겹쳐도 배우자 출산휴가가 사라지는 것은 아니고"));
+  assert.ok(src.includes("감시나 고발을 위한 것이 아니라, 동료·담당자와 업무 기준을 조율하기 위한 최소한의 기록으로만 써 주세요."));
+  assert.ok(src.includes("지금 학생의 상태는 확인되셨는지, 학교에는 어떤 경로로 연락이 왔는지 알려 주실 수 있나요?"));
+  // 🧠 배치 85.
+  assert.ok(src.includes("또한 배치 85에서 확인된 병가 시 전화로 지양 지시"));
+  assert.ok(src.includes("주변 학교 교장들의 항의와 비난으로 부활"));
+  assert.ok(src.includes("점수제를 운영하나 관리자 임의 배정"));
+  assert.ok(src.includes("친목회가 올해부터 없어져 매우 좋음"));
+  assert.ok(src.includes("교직원회의가 이미 정한 사안 통보의 장"));
+  assert.ok(src.includes("[\"병가 전화·면담 요구 대응\""));
+});
+
+test("85회차 소스 계약: 공유 노트 240(모성보호시간·임신검진휴가·배우자 동행휴가) + 245(난임치료시술휴가·난임휴직) + 241(연도 평균 vs 같은 학교) + 🧠 배치 86", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 240 — 모성보호시간 하루 2시간·12주 이내/32주 이후 의무 승인 구간(13~31주 금지 아님)·임신검진휴가 10일·배우자 동행휴가 10일.
+  assert.ok(src.includes("const CAREER_MATERNITY_PROTECT_RE = "));
+  assert.ok(src.includes("[모성보호시간·임신검진휴가·배우자 임신검진 동행휴가 — 12주 이내·32주 이후만이 아니다(뮤즈 240)]"));
+  assert.ok(src.includes("임신 기간 중 하루 2시간 범위에서 휴식·병원 진료 등을 위해 쓸 수 있고"));
+  assert.ok(src.includes("12주 이내·32주 이후는 의무 승인 구간일 뿐"));
+  assert.ok(src.includes("13~31주(20주 포함)가 금지 구간이라고 단정하지 마라"));
+  assert.ok(src.includes("임신기간 중 10일 범위의 임신검진휴가를 쓸 수 있다(같은 규정 제20조제16항)"));
+  assert.ok(src.includes("임신검진 동행휴가를 10일 범위에서 따로 쓸 수 있다(같은 규정 제20조제19항, 2025.7.22. 신설)"));
+  assert.ok(src.includes("배우자 출산휴가 20일과 별개 제도이므로 합산해 안내하지 마라"));
+  assert.ok(src.includes("[\"모성보호시간 신청 순서와 증빙\""));
+  // 245 — 난임치료시술휴가 2·3·4일과 난임휴직 구분·사생활 보호.
+  assert.ok(src.includes("const CAREER_INFERTILITY_LEAVE_RE = "));
+  assert.ok(src.includes("[난임치료시술휴가와 난임휴직 — 다른 제도(뮤즈 245)]"));
+  assert.ok(src.includes("「연 6일·최초 4일만 유급」은 민간 근로자 기준(남녀고용평등법 제18조의3)"));
+  assert.ok(src.includes("인공수정 등 시술 총 2일·동결 보존 배아 이식 체외수정 총 3일·난자 채취 체외수정 총 4일"));
+  assert.ok(src.includes("동료에게 치료 사실을 알릴 필요가 없다고 안심시켜라"));
+  assert.ok(src.includes("[\"시술휴가 신청 순서와 증빙\""));
+  // 미숙아 100일 NICU 증빙 결정 보충.
+  assert.ok(src.includes("미숙아 100일은 출산 후 1일 이내 신생아중환자실(NICU) 입원 등 증명자료를 첨부해 신청하는 구조라서"));
+  assert.ok(src.includes("「연 6일·최초 4일만 유급」은 민간 근로자(남녀고용평등법 제18조의3) 기준이고"));
+  assert.ok(src.includes("제도가 있어도(있는 것) 수업·보결 조정 기준이 실제로 마련돼 눈치 없이 쓸 수 있는지(작동하는 것)"));
+  // 241 — 연도별 지역 평균 변화와 같은 학교 변화 구분 규칙 계산기 + 데이터 해석 원칙 ㉑.
+  assert.ok(src.includes("function parseYearMeanChangeCalc("));
+  assert.ok(src.includes("function buildYearMeanChangeMessage("));
+  assert.ok(src.includes("연도별 지역 평균 변화와 같은 학교 변화 구분"));
+  assert.ok(src.includes("두 해에 점수가 있는 학교가 다를 수 있어요"));
+  assert.ok(src.includes("① 같은 학교가 실제로 달라진 경우 ② 두 해에 점수가 있는 학교 구성이 달라진 경우 ③ 문항·산식·백분위 기준이 달라진 경우"));
+  assert.ok(src.includes("교차연도 실제 패널이 없으면"));
+  assert.ok(src.includes("㉑ 연도별 지역 평균의 변화는 같은 학교의 변화가 아니다"));
+  // 🧠 배치 86.
+  assert.ok(src.includes("또한 배치 86에서 확인된 아침 조회가 한 달에 두 번 이상 있어 수업 시간을 침해"));
+  assert.ok(src.includes("휴게실이 있으나 창고로 사용"));
+  assert.ok(src.includes("혁신학교에 대한 찬성 강요·교사 의견 반영 안 됨·소통 단절"));
+  assert.ok(src.includes("조퇴 시 구두보고 요구·전교직원 앞에서 눈치"));
+  assert.ok(src.includes("다문화 학생 90% 이상·연구실 학교 전체 1개"));
+  assert.ok(src.includes("[\"아침 조회와 수업 시간 침해 기준\""));
+});
+
+test("86회차 소스 계약: 공유 노트 248·250(혼자 버티는 교사·유산·사산휴가) + 251·256(하이톡·경조사휴가) + 260(공가) + 241 일반 문형 + 🧠 배치 87·88 + edge_version", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 248·250 — 혼자 버티는 교사와 안전한 도움 요청(도움의 종류·말할 범위·거절 존중).
+  assert.ok(src.includes("const CAREER_SOLO_BURDEN_RE = "));
+  assert.ok(src.includes("[혼자 버티는 교사와 안전한 도움 요청 — 도움의 종류와 말할 범위(닷 248·뮤즈 250)]"));
+  assert.ok(src.includes("도움의 종류를 먼저 가른다: 이야기만 들어 줄 사람(정서)·업무를 실제로 나눠 줄 사람(실무)·절차·권리를 알려 줄 사람(정보)은 서로 다른 사람일 수 있으니"));
+  assert.ok(src.includes("상대가 비밀을 지킨다고 보장하지 말고, 학교 안에서 말하기 어려우면 학교 밖 사람부터라는 선택지를 열어 둬라"));
+  assert.ok(src.includes("무조건 관리자에게 보고하라고 하거나, 믿을 사람이 없다고 단정하거나, 동료가 비밀을 반드시 지킨다고 보장하거나, 모든 문제를 해결한다고 약속하지 마라"));
+  assert.ok(src.includes("WHO PM+ 같은 임상 기법·효과 수치를 인용하지 마라"));
+  assert.ok(src.includes("[\"도움 요청 문장 짜기\""));
+  // 250 — 유산·사산휴가(15주 이내 10일·16~21주 30일·22~27주 60일·28주 이상 90일, 배우자 3일).
+  assert.ok(src.includes("const CAREER_MISCARRIAGE_LEAVE_RE = "));
+  assert.ok(src.includes("[유산·사산휴가 — 임신 15주 이내 10일·16~21주 30일·22~27주 60일·28주 이상 90일, 배우자 3일(뮤즈 250)]"));
+  assert.ok(src.includes("「11주 이내 5일」은 2024.7.2. 개정으로 사라진 옛 기준이므로 그렇게 안내하지 마라"));
+  assert.ok(src.includes("11주 이내 5일은 2024.7.2. 개정 전 옛 기준이에요"));
+  assert.ok(src.includes("[\"유산휴가 신청 순서와 증빙\""));
+  // 251·256 — 하이톡 도입과 사용 자율성(창구·사용 범위·공동 대응).
+  assert.ok(src.includes("const CAREER_HAITOK_RE = "));
+  assert.ok(src.includes("[하이톡 도입과 사용 자율성 — 창구·사용 범위·공동 대응 셋을 구분(닷 251·뮤즈 256)]"));
+  assert.ok(src.includes("구분 축을 셋으로 고정하라: 창구가 있는가(하이톡 도입 여부)·사용 범위를 선생님이 정할 수 있는가(개인 연락처 공개·답변 시간·근무시간 밖 요구)·반복·악성 민원을 누가 처음 받고 함께 대응하는가(관리자·공동 대응)"));
+  assert.ok(src.includes("「하이톡을 강제로 쓰는 학교가 만족도도 더 낮다」는 연구 결과는 없다고 하되 인과·효과 없음 어느 쪽도 확정하지 마라"));
+  assert.ok(src.includes("[\"하이톡 사용 범위·답변 시간 확인\""));
+  // 256 — 경조사휴가(본인 결혼 5일·형제자매상 3일·토요일·공휴일 제외).
+  assert.ok(src.includes("const CAREER_CONDOLENCE_LEAVE_RE = "));
+  assert.ok(src.includes("[경조사휴가 — 본인 결혼 5일·형제자매상 3일, 토요일·공휴일 제외(뮤즈 256)]"));
+  assert.ok(src.includes("「본인 결혼 7일」·「형제자매상 1일」은 옛 표이므로 그 값으로 안내하지 마라"));
+  assert.ok(src.includes("[\"경조사휴가 신청·증빙 방법\""));
+  // 260 — 공가(예비군·건강검진·헌혈은 연가가 아니다, 예규 제7조).
+  assert.ok(src.includes("const CAREER_OFFICIAL_LEAVE_RE = "));
+  assert.ok(src.includes("[공가 — 예비군·건강검진·헌혈은 연가가 아니다(교원휴가에 관한 예규 제7조, 뮤즈 260)]"));
+  assert.ok(src.includes("제10조로 복무규정 제19조를 교원에게 적용하지 않는다"));
+  assert.ok(src.includes("[\"예비군 훈련 공가 신청 방법\""));
+  // 241 일반 문형 — ㉑ 고정 안내.
+  assert.ok(src.includes("function detectYearChangeGeneral("));
+  assert.ok(src.includes("function buildYearChangeGeneralMessage("));
+  assert.ok(src.includes("year_change_general"));
+  // 🧠 배치 87·88.
+  assert.ok(src.includes("또한 배치 87·88에서 확인된 독감에 걸려도 하루만 쉬고 출근하라는 지시"));
+  assert.ok(src.includes("총대를 매는 교사가 없어 관리자 본부 주도 결정"));
+  assert.ok(src.includes("승진 포기를 선택한 교직원의 업무 전가"));
+  assert.ok(src.includes("[\"병가에 병원명 요구 대응\""));
+  assert.ok(src.includes("[\"총대 없는 학교의 의사결정\""));
+  // edge_version 상수 — 배포 버전과 동기화.
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 253;"));
+  // 난임휴직 질문에 육아휴직 수당 MustSay가 붙지 않는다.
+  assert.ok(src.includes("CAREER_PARENTAL_LEAVE_RE.test(q) && !CAREER_INFERTILITY_LEAVE_RE.test(q) && /수당|월급|급여|돈|얼마|지급/.test(q)"));
+});
+
+test("87회차 소스 계약: 공유 노트 261·262(자책과 책임 구분·입양휴가 20일) + 265(체험학습 횟수) + 248/250/256 남은 보강 + 🧠 배치 89 + edge_version", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 261·262 — 실수 뒤 자책과 구체적 책임 구분.
+  assert.ok(src.includes("const CAREER_SELF_BLAME_RE = "));
+  assert.ok(src.includes("[실수 뒤 자책과 구체적 책임 구분 — 사실·바꿀 행동·자기평가를 나눈다(닷 261·뮤즈 262)]"));
+  assert.ok(src.includes("오늘 짜증을 냈다는 사실과 선생님에게 자격이 없다는 판단은 같지 않아요"));
+  assert.ok(src.includes("사과는 처방이 아니라 선택지다"));
+  assert.ok(src.includes("「아까 큰 소리로 말한 건 미안해. 우리 모두가 지켜야 할 약속은 그대로야」"));
+  assert.ok(src.includes("무조건 잘못이 없다거나 교사는 다 그런다고 정당화하지 마라"));
+  assert.ok(src.includes("[\"사과 문장 초안 만들기\""));
+  // 262 — 입양휴가 본인 20일(특례법 한정·원격지 가산 제외).
+  assert.ok(src.includes("const CAREER_ADOPTION_LEAVE_RE = "));
+  assert.ok(src.includes("[입양휴가 — 본인 20일, 특례법 입양 한정·원격지 가산 제외(뮤즈 262)]"));
+  assert.ok(src.includes("입양 본인은 20일 경조사휴가이고 연가가 아니다"));
+  assert.ok(src.includes("실제 왕복 일수 가산은 「입양 외의 경조사휴가」에만 적용되므로 입양휴가에 왕복 일수를 더해 안내하지 마라"));
+  assert.ok(src.includes("원격지 왕복 일수 가산은 입양 외의 경조사휴가에만 적용돼서 입양휴가에는 왕복 일수를 더하지 않아요."));
+  assert.ok(src.includes("[\"입양휴가 신청·증빙 방법\""));
+  // 265 — 체험학습 횟수와 실제 업무부담·교직문화 구분.
+  assert.ok(src.includes("const CAREER_FIELD_TRIP_RE = "));
+  assert.ok(src.includes("[체험학습 횟수와 실제 업무부담·교직문화 구분(닷 265)]"));
+  assert.ok(src.includes("「몇 번 가는지만으로 그 학교 분위기를 판단하기는 어려워요」처럼 말하라"));
+  assert.ok(src.includes("「그렇게 일반화할 수 있는 확인된 결과는 없어요」라고 답하고, 통계 비유의를 효과 없음·차이 없음으로 읽지 말며 어느 쪽이 우위라고 단정하지 마라"));
+  assert.ok(src.includes("[\"체험학습 업무 분담 확인\""));
+  // 86회차 남은 것 — 248 C턴(거절) 뒤 MustSay 억제·250 주수별 표·256 대상 밖 친족.
+  assert.ok(src.includes("const CAREER_SOLO_REFUSAL_RE = "));
+  assert.ok(src.includes("&& !CAREER_SOLO_REFUSAL_RE.test(q)) {"));
+  assert.ok(src.includes("거절한 턴에는 도움의 종류 목록이나 제안을 다시 나열하지 말고"));
+  assert.ok(src.includes("if (!/15\\s*주\\s*이내/.test(text) || !/16\\s*[~∼-]?\\s*21\\s*주/.test(text) || !/28\\s*주\\s*이상/.test(text)) {"));
+  assert.ok(src.includes("const CAREER_CONDOLENCE_OUTSIDE_RE = "));
+  assert.ok(src.includes("CAREER_CONDOLENCE_LEAVE_RE.test(q) && !CAREER_ADOPTION_LEAVE_RE.test(q) && !CAREER_CONDOLENCE_OUTSIDE_RE.test(q)"));
+  // 🧠 배치 89.
+  assert.ok(src.includes("또한 배치 89에서 확인된 관리자가 매년 2~3명을 골라 괴롭힘"));
+  assert.ok(src.includes("신우회 가입 강요"));
+  assert.ok(src.includes("교사를 폭행하는 학생·학부모가 상주하는 학급·학교를 탈출하는 학생"));
+  assert.ok(src.includes("샌드위치 학급 증설"));
+  assert.ok(src.includes("병가 사용률(9.4) 부정적 인식"));
+  assert.ok(src.includes("[\"관리자 표적 괴롭힘 신고 경로\""));
+  assert.ok(src.includes("[\"교사를 폭행한 학생 교권보호위원회 절차\""));
+  assert.ok(src.includes("[\"샌드위치 학급 증설 부담\""));
+  // 87회차b — 회차 중 도착한 뮤즈 273(체험학습 보완·동반휴직).
+  assert.ok(src.includes("const CAREER_ACCOMPANY_LEAVE_RE = "));
+  assert.ok(src.includes("[동반휴직 — 배우자 국외 근무·해외 유학에 따라가는 휴직(뮤즈 273)]"));
+  assert.ok(src.includes("3년의 범위에서 연장할 수 있되 총 휴직기간은 배우자의 국외 근무·해외 유학·연구·연수 기간을 초과할 수 없다"));
+  assert.ok(src.includes("동반휴직은 청원휴직이라 신청과 동시에 결정되지 않는다"));
+  assert.ok(src.includes("동반휴직은 무급이다"));
+  assert.ok(src.includes("[\"동반휴직 신청 서류·절차\""));
+  assert.ok(src.includes("횟수는 부담의 대리 지표일 뿐이므로, 같은 3회라도 숙박 여부·사전답사·안전계획을 누가 맡는지·보결과 민원 대응을 학교가 함께 지는지에 따라 선생님 경험이 다르다"));
+  assert.ok(src.includes("있는 것(행사 계획·안전 매뉴얼)과 작동하는 것(담임 의견이 실제로 반영되고, 사고·민원 때 학교가 실제로 함께 나서는가)을 구분하라"));
+  // 87회차c — 회차 중 도착한 뮤즈 275 가사휴직(간병).
+  assert.ok(src.includes("const CAREER_HOUSEWORK_LEAVE_RE = "));
+  assert.ok(src.includes("[가사휴직(간병) — 1년 이내·재직 총 3년 상한, 조부모·손자녀는 대통령령 요건(뮤즈 275)]"));
+  assert.ok(src.includes("1년 이내·재직기간 중 총 3년을 초과할 수 없다"));
+  assert.ok(src.includes("조부모·손자녀 돌봄은 본인 외에 돌볼 사람이 없는 등 대통령령 요건"));
+  assert.ok(src.includes("가사휴직은 임용권자가 명할 수 있는 재량 구조이고 승인을 보장하지 마라"));
+  assert.ok(src.includes("[\"가사휴직 신청 서류·절차\""));
+  // edge_version 상수 — 배포 버전과 동기화.
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 253;"));
+});
+
+test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교 분모) + 288(고용휴직) + 289(업무전담팀) + 275 보완 1(JavaScript 필요 링크 칩) + 🧠 배치 90·91 + edge_version", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 285 — 2026 지역 문항 표의 n_schools를 「유효 학교」라 부르지 않고 「집계 학교」로 표시한다.
+  assert.ok(src.includes("| 유효 응답 | 집계 학교 |"));
+  assert.ok(src.includes("| 지역 | 평균 시각 | 유효 응답 | 집계 학교 |"));
+  assert.ok(src.includes("| 지역 | 평균 | 가장 가까운 보기 | 유효 응답 | 집계 학교 |"));
+  assert.ok(src.includes("「집계 학교」 수는 공개 표에 실린 값 그대로이고, 평균·비율을 낸 유효 응답 학교 수와 다를 수 있어요"));
+  assert.ok(src.includes("⚠는 공개 표의 소표본 표시예요. ⚠가 유효 응답 수·집계 학교 수 가운데 어느 기준으로 붙는지 산식이 확인되지 않아 단정하지 않아요"));
+  assert.ok(src.includes("평균을 낸 응답 수와 집계에 포함된 학교 수는 다를 수 있어요」라고 말하라"));
+  assert.ok(src.includes("㉒ 2026 지역 문항 표의 「집계 학교」 수는 공개 표의 n_schools 값 그대로이고"));
+  assert.ok(src.includes("function detectRegion2026DenomQuestion("));
+  assert.ok(src.includes("function buildRegion2026DenomMessage("));
+  assert.ok(src.includes("이 문항 평균의 유효 응답은 ${r}건이에요"));
+  assert.ok(src.includes('logEvent("region2026_denom_guide")'));
+  // 분야별 지수 집계의 유효 학교 수(n) 라벨은 그대로 둔다(별개 산식).
+  assert.ok(src.includes("n은 유효 학교 수예요. 유효 학교 5개교 미만은 ⚠소표본으로 표시했어요."));
+  // 288 — 고용휴직.
+  assert.ok(src.includes("const CAREER_PRIVATE_EMPLOY_LEAVE_RE = "));
+  assert.ok(src.includes("[고용휴직 — 다른 기관에 임시로 고용될 때(뮤즈 288)]"));
+  assert.ok(src.includes("교육공무원법 제44조제1항제6호(시행 2026.11.20.)는 국제기구, 외국기관, 국내외 대학·연구기관, 다른 국가기관, 재외교육기관 또는 대통령령으로 정하는 민간단체에 임시로 고용되는 경우다"));
+  assert.ok(src.includes("기간은 제45조제1항제5호로 「그 고용기간」이다"));
+  assert.ok(src.includes("고용휴직은 청원휴직이라 신청만으로 결정되지 않는다"));
+  assert.ok(src.includes("고용휴직은 봉급이 지급되지 않는 무급 휴직이에요(공무원보수규정 제28조제4항)"));
+  assert.ok(src.includes("[\"고용휴직 신청 서류·절차\""));
+  assert.ok(src.includes("[\"고용휴직 기간과 연장\""));
+  assert.ok(src.includes("[\"고용휴직과 연수휴직 차이\""));
+  assert.ok(src.includes("CAREER_TRAINING_LEAVE_RE.test(String(context.previousQuestion ?? \"\")) && !CAREER_PRIVATE_EMPLOY_LEAVE_RE.test(question)") === false || src.includes("!CAREER_PRIVATE_EMPLOY_LEAVE_RE.test(question)"));
+  // 289 — 업무전담팀.
+  assert.ok(src.includes("const CAREER_TASK_TEAM_RE = "));
+  assert.ok(src.includes("[업무전담팀의 설치와 실제 업무경감 효과 구분(닷 289)]"));
+  assert.ok(src.includes("업무전담팀이 있다는 것만으로 업무가 적다고 단정하기는 어려워요. 실제로 어떤 일을 팀에서 맡는지, 담임에게 남는 일이 얼마나 되는지, 새 업무가 생기면 누가 맡는지가 중요해요."));
+  assert.ok(src.includes("처음에 팀이 맡기로 한 일과 실제 업무분장 사이에 어떤 차이가 있나요?"));
+  assert.ok(src.includes("실제 공문 처리, 민원 대응, 교내 행사, 업무분장을 함께 살펴야 선생님에게 맞는 학교인지 판단할 수 있어요"));
+  assert.ok(src.includes("「제도가 있다」는 비율이지 「실제로 업무가 줄었다·원활히 가동된다」는 효과 수치가 아니므로"));
+  assert.ok(src.includes("[\"업무전담팀이 맡는 업무 범위\""));
+  // 275 보완 1 → v238(실사용 1387): 링크 칩 라벨의 「 (JavaScript 필요)」 표시는 삭제했다.
+  assert.ok(!src.includes("JS_REQUIRED_LINK_PAGE_RE"));
+  assert.ok(!src.includes("JS_LINK_LABEL_SUFFIX"));
+  assert.ok(!src.includes("withLinkScriptNotice"));
+  // 88회차 실사용 피드백(1375·1377): 긴 안내 문장을 답마다 반복하지 않는다.
+  assert.ok(!src.includes("JS_LINK_NOTICE"));
+  assert.ok(SERVICE_FAQ.some((item) => item.id === "javascript-required"));
+  assert.ok(SERVICE_FAQ.find((item) => item.id === "javascript-required").answer.includes("JavaScript를 켜고 이용해 주세요"));
+  // 🧠 배치 90·91.
+  assert.ok(src.includes("또한 배치 90·91에서 확인된 차량 5부제·주차 공간 부족"));
+  assert.ok(src.includes("동료장학을 6교시에 공개·관리자가 동료장학 참관 중 1시간 내내 자리를 지키는지 검사"));
+  assert.ok(src.includes("금요일 반복적인 조퇴 불가·반복 조퇴 시 관리자의 사유 보고 필요"));
+  assert.ok(src.includes("[\"차량 5부제 시행 근거\""));
+  assert.ok(src.includes("[\"동료장학 참관 감시 대응\""));
+  assert.ok(src.includes("[\"조퇴는 연가인가요 허가사항인가요?\""));
+  // edge_version 상수 — 배포 버전과 동기화.
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 253;"));
+});
+
+test("88회차b 소스 계약: 회차 중 도착한 공유 노트 290(자율연수휴직·041 보완) + 294(유학휴직) + edge_version", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  // 290 — 자율연수휴직.
+  assert.ok(src.includes("const CAREER_SELF_STUDY_LEAVE_RE = "));
+  assert.ok(src.includes("[자율연수휴직 — 재직 10년 이상·1년 이내·재직 중 한 차례·청원휴직·무급(뮤즈 290)]"));
+  assert.ok(src.includes("공무원연금법 제25조에 따른 재직기간 10년 이상인 교원이 자기개발을 위하여 학습·연구 등을 하게 된 경우다"));
+  assert.ok(src.includes("일반 공무원의 5년 기준을 교원에게 가져오지 마라"));
+  assert.ok(src.includes("제45조제1항제11호로 1년 이내, 재직기간 중 한 차례에 한정한다"));
+  assert.ok(src.includes("분할 사용도 한 차례 제한에 걸리므로 가능하다고 안내하지 마라"));
+  assert.ok(src.includes("[\"자율연수휴직 신청 서류·절차\""));
+  assert.ok(src.includes("[\"자율연수휴직과 국내연수휴직 차이\""));
+  // 294 — 유학휴직.
+  assert.ok(src.includes("const CAREER_OVERSEAS_STUDY_LEAVE_RE = "));
+  assert.ok(src.includes("[유학휴직 — 학위 목적 해외유학·1년 이상 국외 연구·연수, 3년+학위 연장, 봉급 50% 지급 가능(뮤즈 294)]"));
+  assert.ok(src.includes("학위취득을 목적으로 해외유학을 하거나 외국에서 1년 이상 연구 또는 연수를 하게 된 경우다"));
+  assert.ok(src.includes("봉급의 50퍼센트를 지급할 수 있다"));
+  assert.ok(src.includes("2년 지급기간 제한은 문언상 교육공무원을 제외한 공무원에 대한 것"));
+  assert.ok(src.includes("[\"유학휴직 신청 서류·절차\""));
+  assert.ok(src.includes("[\"유학휴직 봉급 지급\""));
+  // 290의 041 보완 — 팀원 구성·겸임형 팀·권한.
+  assert.ok(src.includes("겸임형 팀은 이름만 전담이고 담임 일이 그대로일 수 있다"));
+  assert.ok(src.includes("종류 수만으로 「일이 많은 학교·적은 학교」 순위를 매기지 말고"));
+  assert.ok(src.includes("팀에 권한(결재·거절할 수 있는지)이 있는지를 살피는 상담으로 이어라"));
+  // edge_version 상수 — 배포 버전과 동기화.
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 253;"));
+});
+
+test("v238 소스 계약: 링크 칩 「(JavaScript 필요)」 표시 삭제(실사용 1387) + 개별 학교 응답 수 비공개(실사용 1393·1394) + edge_version", async () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  const core = await import("../js/school-qa-core.mjs");
+  // 1387 — 칩 라벨 JavaScript 표시 기계는 삭제했다.
+  assert.ok(!src.includes("JS_LINK_LABEL_SUFFIX"));
+  assert.ok(!src.includes("withLinkScriptNotice"));
+  assert.ok(!src.includes("JS_REQUIRED_LINK_PAGE_RE"));
+  assert.ok(!src.includes("JS_LINK_NOTICE"));
+  // FAQ javascript-required는 남기되 「JavaScript 필요」 표시 설명에서 JavaScript를 켜야 보이는 화면 안내로 바꿨다.
+  const jsFaq = core.SERVICE_FAQ.find((item) => item.id === "javascript-required");
+  assert.equal(jsFaq.title, "JavaScript를 켜야 보이는 화면은 어디인가요?");
+  assert.ok(jsFaq.answer.includes("JavaScript를 켜고 이용해 주세요"));
+  assert.ok(!jsFaq.answer.includes("「JavaScript 필요」 표시"));
+  // 1393·1394 — 개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않는다.
+  const percentile = core.SERVICE_FAQ.find((i) => i.id === "percentile").answer;
+  assert.ok(!percentile.includes("함께 나온 응답 수"));
+  assert.ok(percentile.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않으니"));
+  const small = core.SERVICE_FAQ.find((i) => i.id === "small-sample").answer;
+  assert.ok(small.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
+  const domain = core.SERVICE_FAQ.find((i) => i.id === "domain-index-guide").answer;
+  assert.ok(domain.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않으니"));
+  assert.ok(!domain.includes("① 응답 수(소표본 한계)"));
+  const ratio = core.SERVICE_FAQ.find((i) => i.id === "ratio-reading").answer;
+  assert.ok(ratio.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
+  const same = core.SERVICE_FAQ.find((i) => i.id === "same-number-different-meaning").answer;
+  assert.ok(same.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
+  const club = core.SERVICE_FAQ.find((i) => i.id === "social-club-choice").answer;
+  assert.ok(club.includes("문항 정의·기준연도·공개 범위를 함께 보고"));
+  const bt = core.SERVICE_FAQ.find((i) => i.id === "before-transfer").answer;
+  assert.ok(bt.includes("배구지수 문항과 공개 범위(3분)"));
+  assert.ok(JSON.stringify(core.BOLLY_FRAMEWORK).includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않는다"));
+  assert.ok(core.INTERPRETATION_NOTICES.index_not_provided.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
+  assert.ok(!core.INTERPRETATION_NOTICES.index_not_provided.includes("응답 수(n)"));
+  assert.ok(src.includes("개별 학교의 응답 수도 공개하지 않으므로 없는 응답 수(n)를 지어내지 말고"));
+  assert.ok(src.includes("소표본 주의해서 읽는 법"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 253;"));
+});
+
+
+test("v239 소스 계약: 3개교 미만 비공개 철회·응답 수 비공개 원칙 + SERVICE_FAQ AI 실시간 생성(참고 기준·직전 질문·레벨) + edge_version", async () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  const core = await import("../js/school-qa-core.mjs");
+  const coreSrc = readFileSync(new URL("../core.mjs", import.meta.url), "utf8");
+  // A. 예전 최소 학교 수/소표본 비공개 규칙 철회 — 응답 1개교부터 공개.
+  assert.equal(coreSrc.includes("MIN_VALID_SCHOOLS"), false);
+  assert.equal(coreSrc.includes("3개교 미만"), false);
+  assert.equal(coreSrc.includes("소표본 비공개"), false);
+  assert.equal(coreSrc.includes("아예 공개하지 않아요"), false);
+  assert.equal(src.includes("MIN_VALID_SCHOOLS"), false);
+  assert.equal(src.includes("3개교 미만"), false);
+  assert.equal(src.includes("소표본 비공개"), false);
+  assert.equal(src.includes("SMALL_SAMPLE_REASON_NOTE"), false);
+  // B. 응답 수(응답자 수) 비공개 원칙 통일.
+  const small = core.SERVICE_FAQ.find((i) => i.id === "small-sample");
+  assert.ok(small.answer.includes("응답자 보호를 위해 응답 수를 공개하지 않는 것이 원칙과 규칙"));
+  assert.ok(small.answer.includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
+  assert.ok(small.answer.includes("단정해 말하기 어렵다"));
+  assert.ok(small.answer.includes("일부 선생님의 목소리"));
+  assert.ok(small.answer.includes("숨기지 않고 공개"));
+  assert.ok(!small.answer.includes("다수결 대표값이 정해질 때만"));
+  assert.ok(!/1\s*건이어도|1\s*명이라도/.test(small.answer));
+  assert.ok(core.matchServiceFaq("응답 수 알려줘").ok);
+  assert.equal(core.matchServiceFaq("응답 수 알려줘").item.id, "small-sample");
+  assert.equal(core.matchServiceFaq("이 학교 응답 수는 몇 명이야?").item.id, "small-sample");
+  assert.equal(core.matchServiceFaq("응답 수와 비율은 어떻게 읽나요?").item.id, "ratio-reading");
+  const ratio = core.SERVICE_FAQ.find((i) => i.id === "ratio-reading").answer;
+  assert.ok(!ratio.includes("3개교 미만"));
+  assert.ok(ratio.includes("숨기지 않고 공개"));
+  assert.ok(src.includes("응답 수(응답자 수)를 묻는 질문에는"));
+  assert.ok(src.includes("「응답 1건이어도 공개한다」처럼 응답 수를 드러내는 표현은 하지 마라"));
+  // C. SERVICE_FAQ → AI 실시간 생성(참고 기준·직전 질문·레벨/개인화 주입, 한도 미차감).
+  assert.ok(src.includes("const faqReference = context.faqReference ?? null;"));
+  assert.ok(src.includes("[서비스 안내 FAQ — 실시간 생성]"));
+  assert.ok(src.includes("[참고 기준 — ${faqReference.title}]"));
+  assert.ok(src.includes("faq_reference: faqReference"));
+  assert.ok(src.includes("previous_question: context.previousQuestion ?? null"));
+  assert.ok(src.includes("personalization: faqReference"));
+  assert.ok(src.includes("const generated = await generateAssistantReply(question, catalog, {"));
+  assert.ok(src.includes('reply_source: generated.ok ? "ai" : "faq_fallback"'));
+  assert.equal(/logEvent\("service_answer"\);\s+await recordQuestion\(caller, \{ question, outcome: "service_answer", matchedBy: "rule", aiLevel \}\);\s+\/\/ FAQ마다/.test(src), false);
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 253;"));
+});
+
+
+test("v240 소스 계약: 단일 지역 2026 문항 라우팅(공유 노트 314·285 파생) — 2026 지역 문항 표 48문항", async () => {
+  const core = await import("../js/school-qa-core.mjs");
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.equal(core.REGION_2026_PUBLISHED_QUESTION_IDS.length, 48);
+  assert.ok(!core.REGION_2026_PUBLISHED_QUESTION_IDS.includes("Q31"));
+  assert.ok(!core.REGION_2026_PUBLISHED_QUESTION_IDS.includes("Q50"));
+  const seoul = core.matchRegion2026SingleQuery("2026년 서울 조퇴 구두보고 비율 알려줘", {});
+  assert.equal(seoul.ok, true);
+  assert.equal(seoul.questionId, "Q02");
+  assert.equal(seoul.regions.length, 1);
+  assert.equal(seoul.regions[0].sidoStandard, "서울");
+  const time = core.matchRegion2026SingleQuery("2026년 서울 출근 시각 알려줘", {});
+  assert.equal(time.ok, true);
+  assert.equal(time.questionId, "Q19");
+  const office = core.matchRegion2026SingleQuery("2026년 부산 동래구 조퇴 구두보고 알려줘", {});
+  assert.equal(office.ok, true);
+  assert.equal(office.questionId, "Q02");
+  const multi = core.matchRegion2026SingleQuery("2026년 서울·부산 조퇴 구두보고 알려줘", {});
+  assert.equal(multi.ok, false);
+  const prevYear = core.matchRegion2026SingleQuery("2025년 서울 조퇴 구두보고 비율 알려줘", {});
+  assert.equal(prevYear.ok, false);
+  const noRegion = core.matchRegion2026SingleQuery("2026년 조퇴 구두보고 비율 알려줘", {});
+  assert.equal(noRegion.ok, false);
+  const noQ = core.matchRegion2026SingleQuery("2026년 서울 토요근무 비율 알려줘", {});
+  assert.equal(noQ.ok, false);
+  const school = core.matchRegion2026SingleQuery("2026년 서울 해강초 조퇴 구두보고 알려줘", {});
+  assert.equal(school.ok, false);
+  const domain = core.matchRegion2026SingleQuery("2026년 서울 업무부하 지수 알려줘", {});
+  assert.equal(domain.ok, false);
+  // 48개 공개 문항 라벨 전부가 단일 지역 질의로 잡힌다
+  const items = core.FULL_QUESTION_CATALOG.filter((it) => {
+    const e = it.yearIds?.["2026"];
+    return e && core.REGION_2026_PUBLISHED_QUESTION_IDS.includes(e.id);
+  });
+  assert.equal(items.length, 48);
+  for (const it of items) {
+    const m = core.matchRegion2026SingleQuery(`2026년 서울 ${it.label} 통계 알려줘`, {});
+    assert.equal(m.ok, true, it.key);
+    assert.equal(m.questionId, it.yearIds["2026"].id, it.key);
+  }
+  // 시도교류 규정 질문은 두 시도 이름이 있어도 다중 지역 비교로 가지 않는다
+  assert.equal(core.matchRegionMultiCompareQuery("경기에서 부산으로 가고 싶은데 임용 2년차예요. 시도교류 신청할 수 있나요?", {}).ok, false);
+  // 2025 다지역 비교는 그대로
+  assert.equal(core.matchRegionMultiCompareQuery("2025년 부산과 서울 조퇴 구두보고 비율 비교해줘", {}).ok, true);
+  // 소스 계약
+  assert.ok(src.includes("matchRegion2026SingleQuery(question, { catalog })"));
+  assert.ok(src.includes("전국 행과 함께 놓았어요"));
+  assert.ok(src.includes("개별 학교 단위로는 아직 공개 승인 전이라 그 값으로 답할 수 없습니다"));
+  assert.ok(src.includes("시·도 지역 단위의 2026년 지역 문항 표가 공개되어 있어서"));
+  assert.ok(src.includes("2026년 조사 문항에 들어 있지 않아요"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 253;"));
+});
+
+test("v241 소스 계약: 시도교류·전보(341·342·347·351) / 특별휴가(345) / 호봉·봉급표(354) / 지원 없음 vs 대상 없음(358) / 참여율 FAQ", async () => {
+  const core = await import("../js/school-qa-core.mjs");
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  for (const marker of [
+    "const CAREER_INTERPROVINCIAL_RE = ", "const CAREER_HOBONG_RE = ", "const CAREER_SUPPORT_NONE_RE = ",
+    "[시도교류·전보 규정 — 시도마다 다르다, 미확인 시도는 단정하지 않는다(뮤즈 341·342·347·351)]",
+    "[호봉 승급과 봉급표 인상 — 1년·매달 1일 승급 vs 2027 인상률 추정(뮤즈 354)]",
+    "[특별휴가 — 교원 특례 4종과 복무규정 제20조를 사유별로 나눈다(뮤즈 345)]",
+    "[특수교육·다문화 「지원 없음」과 「대상 학생 없음」은 다르다(닷 045·358)]",
+    "야간·원격·계절 과정 등 과정 인정 여부는 시도 지정 규칙이 갈릴 수 있으니",
+    "공무원보수규정 제15조상 육아휴직 기간의 승급기간 산입은",
+    "제5조제6항으로 다음 재직기간 연가를 표 범위에서 미리 당겨 쓸 수 있다",
+    "㉓ 비율·참여율은 숫자보다 연도·자료 종류·분모를 먼저 말하라",
+    "또한 배치 92·93에서 확인된",
+    "지역구분·지역제한 모집 합격자에게만 적용되고",
+  ]) assert.ok(src.includes(marker), marker);
+  assert.equal(core.matchServiceFaq("참여율이 80%면 그 지역 선생님 80%가 답한 거죠?").item.id, "participation-rate");
+  assert.equal(core.matchServiceFaq("2026년에 분야별 점수가 있는 학교 비율은 참여율인가요?").item.id, "participation-rate");
+  assert.equal(core.matchServiceFaq("복직하면 호봉이 2개 올라 있나요?").ok, false);
+  const pr = core.SERVICE_FAQ.find((i) => i.id === "participation-rate");
+  assert.ok(pr.answer.includes("연도·자료 종류·분모를 먼저 말해요"));
+  assert.ok(pr.answer.includes("전체 교사 가운데 응답한 사람의 비율은 아니에요"));
+  assert.ok(!pr.answer.includes("1,188"));
+});
+
+test("v242 소스 계약: 90회차 — 개별학생교육지원(363·365) / 학생맞춤통합지원 362 보완 / 372·389 전보유예·보호선·전남 / 377 학급편성 / 378·382 민원 장치·교육비 / 387 겸직허가 / 388·392 teach-back·시간외근무 / 394 행사 종류 + 🧠 배치 94·95 + edge_version 242", async () => {
+  const core = await import("../js/school-qa-core.mjs");
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  for (const marker of [
+    "const CAREER_INDIVIDUAL_SUPPORT_RE = ", "const CAREER_MOONLIGHT_RE = ", "const CAREER_OVERTIME_PAY_RE = ",
+    "const CAREER_EDU_TAX_RE = ", "const CAREER_CLASS_SIZE_RE = ",
+    "[개별학생교육지원 — 수업 방해 학생 일시 분리(초·중등교육법 제20조의4, 2026.3.1. 시행; 닷 046·뮤즈 365)]",
+    "[교원 겸직허가 — 계속성·사전허가·유튜브 수익요건(뮤즈 387)]",
+    "[시간외근무수당 — 1일 4시간 상한 폐지(2026.10.1. 시행)·월 57시간 유지(뮤즈 392)]",
+    "[2026 귀속 연말정산 교육비 세액공제 — 본인 한도 없음 vs 자녀 대학원 제외·초2 예체능 신설(뮤즈 382)]",
+    "[2027학년도 학급당 학생수 편성 기준 — 시도 차이, 기준≠실제 인원(뮤즈 377)]",
+    "[전보유예·경합지원청·전국 공통 보호선 — 시도별 유예·보호선은 시도 규정과 구분(뮤즈 372·389)]",
+    "뮤즈 362 보완", "㉔ 2026년 지역 문항 표의 평균은 응답 한 건씩을 반영한 응답가중 값이라",
+    "㉕ 제도·장치의 수는 작동·효과와 다르다", "㉖ 링크 이름은 도착지 내용이어야 한다",
+    "[설명 확인 — teach-back은 시험이 아니라 설명 책임(닷 049·뮤즈 392)]",
+    "또한 배치 94·95에서 확인된", "평균은 응답 한 건씩을 반영한 응답가중 값이라",
+    "const BOLLY_EDGE_VERSION = 253;",
+  ]) assert.ok(src.includes(marker), marker);
+  assert.equal(core.matchServiceFaq("교직원 행사 종류가 5개나 있으면 매달 회식·체육대회를 하는 학교인가요?").item.id, "event-count-meaning");
+  assert.equal(core.matchServiceFaq("출입통제, 예약제, 대표전화 다 있으니까 교권보호 제일 좋은 학교 아닌가요?").item.id, "complaint-response-devices");
+  const cr = core.SITE_FEATURE_MAP.find((f) => f.id === "culture_reports");
+  assert.ok(cr.label.includes("실전 가이드"));
+  assert.ok(cr.when.includes("연구 리포트 글은 현재 공개 목록에 없음"));
+  assert.equal(core.parseRegionMentions("서울의 한 초등학교인데 교장이 자신이 쓴 책 400권을 학교 예산으로 구매했어요").some((r) => r.sigungu === "예산군"), false);
+  assert.equal(core.parseRegionMentions("충남 예산 학부모 민원").some((r) => r.sigungu === "예산군"), true);
+});
+
+test("v243 소스 계약: 91회차 — 397 보수 3.9%·수당·행사 4분리 / 398·404 MBTI·교원지위법 12.3 / 408·414 응답 건수·공개범위·육아휴직수당 / 410 자녀·부부 우대·부산 IB·농어촌 / 309 감정 인정≠순응 / 313 질병휴직 / 316 타 시도 경험 / 320 명예퇴직 / 90회차 이월(2026 다지역 폴백·우리 반·연구 리포트) + edge_version 243", async () => {
+  const core = await import("../js/school-qa-core.mjs");
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  for (const marker of [
+    "const CAREER_ILLNESS_LEAVE_RE = ", "const CAREER_HONORARY_RETIRE_RE = ", "const CAREER_RIGHTS_AMEND_RE = ",
+    "const CAREER_EMOTION_ACCEPT_RE = ", "const CAREER_RESEARCH_EXPERIENCE_RE = ",
+    "[질병휴직 — 병가(60일)와 다른 단계, 1년+1년·봉급 70%/50%(뮤즈 313)]",
+    "[명예퇴직 — 연금법상 재직 20년·정년 1년 전·예산 심사(뮤즈 320)]",
+    "[교원지위법 2026.12.3. 시행 개정 — 대면·비대면 교육활동, 반복이 아니어도 현저한 지장 민원(뮤즈 404)]",
+    "[감정 인정≠순응 — 화·불안을 알아차리되 부당한 상황에 순응하라는 말이 아니다(닷 042·뮤즈 313 보완)]",
+    "[타 시도 근무 경험은 평가 우열의 근거가 아니다(닷 043·뮤즈 320 보완)]",
+    "총보수 기준 3.9% 인상", "공고 제2026-670호", "교직수당 월 25만 원, 학급담당(담임) 가산금 월 20만 원",
+    "대통령령 제35182호", "2025.2.23. 시행 20일·120일 이내",
+    "1자녀 이상 부양자가 전보우대 대상(제23조제7호", "세 자녀 이상 전보유예 2년",
+    "IB인증학교 비정기 전출 신설(제17조제7항", "농어촌학교 조기 전출(제17조제1항 단서",
+    "제57조 특수학교(특수교육지원센터) 절 조항",
+    "「유효 응답」은 사람 수가 아니라 응답 건수이고 고유 교사 인원수까지 확인된 값이 아니며",
+    "표의 「유효 응답」은 응답 건수예요",
+    "const BOLLY_EDGE_VERSION = 253;",
+  ]) assert.ok(src.includes(marker), marker);
+  // 2026 지역 문항 표 응답 수는 「건」
+  assert.ok(src.includes('${nResp.toLocaleString("ko-KR")}건'));
+  assert.equal((src.match(/\$\{nResp\.toLocaleString\("ko-KR"\)\}건/g) || []).length, 3);
+  // 새 SERVICE_FAQ
+  assert.equal(core.matchServiceFaq("유효 응답 100이라고 나와요. 선생님 100명이 답한 거죠?").item.id, "response-count-unit");
+  assert.equal(core.matchServiceFaq("응답 수 비공개라고 했는데 지역 표의 유효 응답은 왜 보여요?").item.id, "response-count-unit");
+  assert.equal(core.matchServiceFaq("1.7/5면 34%가 조퇴 보고하나요?").item.id, "response-count-unit");
+  assert.equal(core.matchServiceFaq("연구 리포트 어디서 봐요?").item.id, "research-reports-location");
+  assert.equal(core.matchServiceFaq("유형별로 제일 만족도가 높은 곳을 추천해 줘.").item.id, "school-mbti");
+  assert.equal(core.matchServiceFaq("행사가 많은 학교가 힘든 학교인가요? 빠지기 어려운 분위기가 부담이에요.").item.id, "event-count-meaning");
+  assert.equal(core.matchServiceFaq("응답이 1~2명뿐인데 믿을 수 있나요?").item.id, "small-sample");
+  assert.equal(core.matchServiceFaq("유효 응답 학교가 3개교 미만인 지역은 왜 공개하지 않아요?").item.id, "small-sample");
+  // 다지역(2+) 2026 카탈로그 키워드 폴백
+  const m28 = core.matchRegionMultiCompareQuery("2026년 서울과 부산 학부모 민원 최초 대응자 비교해줘", {});
+  assert.equal(m28.ok, true);
+  assert.deepEqual(m28.questions2026, ["Q28"]);
+  const m46 = core.matchRegionMultiCompareQuery("2026년 서울과 부산 다음 학년도 예정 변경 비교해줘", {});
+  assert.deepEqual(m46.questions2026, ["Q46"]);
+  // 2026년이 아니면 카탈로그 폴백은 쓰지 않는다(힌트만)
+  const mNone = core.matchRegionMultiCompareQuery("서울과 부산 학부모 민원 최초 대응자 비교해줘", {});
+  assert.deepEqual(mNone.questions2026, []);
+  // 2026 지역 표 문항 제목·단위
+  const rc = core.SERVICE_FAQ.find((i) => i.id === "response-count-unit");
+  assert.ok(rc.answer.includes("「유효 응답」은 응답 건수예요"));
+  assert.ok(rc.answer.includes("평균 점수를 선택 비율로 환산하지 않아요"));
+  const mb = core.SERVICE_FAQ.find((i) => i.id === "school-mbti");
+  assert.ok(mb.answer.includes("입구일 뿐이에요"));
+  assert.ok(mb.answer.includes("승인된 유형별 비교 자료가 있는지"));
+});
+
+test("v248 소스 계약: 92회차 — 416·419 주차(통근 조건·대리 지표 아님) / 419 기초학력 전문교원(교육위 의결 단계·현행 제9조 재량) / 423 작은 조건부 실행계획·계획 거절 / 🧠 배치 96 / 346 유형별 유리 순위 / 맺음말 규칙 다이어트 / 학교명 한 글자 오타 허용(같은 초성) + 425 보완(계획 동의·실패 정상화) + edge_version 248", async () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  for (const marker of [
+    "const CAREER_PARKING_CULTURE_RE = ", "const CAREER_BASIC_LITERACY_RE = ", "const CAREER_ACTION_PLAN_RE = ",
+    "const CAREER_ACTION_PLAN_REFUSE_RE = ", "const CAREER_B96_SIGNAL_RE = ",
+    "[주차는 통근 조건 — 학교 문화·만족도의 대리 지표가 아니다(닷 053·뮤즈 419)]",
+    "[결정 뒤 작은 조건부 실행계획 — 상황-행동 한 걸음(닷 054)]",
+    "「언제 또는 어떤 상황이 오면, 무엇을 할지」를 한 문장으로 함께 만들어라",
+    "개인의 의지나 실행 부족으로 설명하지 마라",
+    "교직원 전용 구역, 선착순 여부, 혼잡 시간, 인근 공영주차장·대체 주차장",
+    "개인의 제약(자차 출근이 꼭 필요한지, 돌봄·출근 시각, 대체 교통)을 먼저 묻고",
+    "「전국 평균으로는 차이가 확인되지 않았다」는 말로 무효화하지 마라",
+    "발의 → 국회 교육위원회 의결(2026.12.2.) → 법제사법위원회 체계·자구 심사 → 본회의 의결 → 공포 → 시행일",
+    "「교육위를 통과했다」를 「내년부터 우리 학교에 전문교원이 온다」로 번역하지 마라",
+    "사람(정원)과 공간이 뒤따라야 작동",
+    "기초학력 보장법 제9조, 법률 제21579호, 시행 2026.10.29.",
+    "한국교육신문 2026.12.3.·더에듀 2026.12.4.",
+    "⑦-다 「교사에게 유리한 교육청 순위」를 바로 묻는 질문이면",
+    "전남 1년 > 울산 2년 > 경기·경북 3년 > 제주 신규 5년",
+    "또한 배치 96에서 확인된 교과 시간에 담임이 떠돌이 신세",
+    "조퇴 사유 「개인 사유」·「개인 용무」 불인정",
+    "직접 대화를 끝내는 인사를 보낸 턴에만",
+    "const BOLLY_EDGE_VERSION = 253;",
+    "async function findSchoolsFuzzy(schoolQuery: string, sidoName: string | null): Promise<SchoolLookup>",
+    "function isOneTypoApart(a: string, b: string): boolean",
+    "function sameHangulInitial(a: string, b: string): boolean",
+  ]) assert.ok(src.includes(marker), marker);
+  // 맺음말 규칙 다이어트 — 답을 마쳤다는 이유만으로 작별 인사를 붙이던 문구는 사라진다.
+  assert.equal(src.includes("또는 답을 충분히 마치고 대화를 닫아 가는 즈음에는"), false);
+  // 423 모의 3(계획 거절)은 실행계획 블록을 붙이지 않고 경청으로 간다.
+  assert.ok(src.includes("CAREER_ACTION_PLAN_RE.test(question) && !CAREER_ACTION_PLAN_REFUSE_RE.test(question)"));
+  assert.ok(src.includes("이야기만\\s*하고\\s*싶었|뭘\\s*하겠다고\\s*한\\s*건\\s*아니"));
+  // 346 유리 순위 표현은 시도교류·전보 신호로 잡는다.
+  assert.ok(src.includes("유리한\\s*(?:교육청|시도|지역)"));
+  // 주차 후속 칩은 기존 차량 5부제·시설 관리 규칙을 가로채지 않는다.
+  assert.ok(src.includes("CAREER_PARKING_CULTURE_RE.test(question) && !/(?:차량\\s*5부제|시설\\s*관리|허드렛일|스스로\\s*출근\\s*시간)/.test(q)"));
+});
+
+test("v249 소스 계약: 93회차 — 예시 질문·예시 답변 품질(회원번호 분실·배구지수 높으면·점수 말고 무엇을 봐야) / 급식 436·439 / 국교위 시안 434 / 육아휴직 적용례 425 / 🧠 배치 97·98 / 346 폴백 필수 문장 / 오타 교정 한 줄 + edge_version 249", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  for (const marker of [
+    "const CAREER_SCHOOL_MEAL_RE = ",
+    "const CAREER_B97_SIGNAL_RE = ",
+    "[급식 — 방식이 아니라 분담과 휴게를 묻는다(닷 055·뮤즈 439)]",
+    "급식실 거리·운반 동선(엘리베이터 유무)",
+    "영양교사·급식종사자 배치 기준은 급식 운영 인력 기준이지 담임의 배식·급식지도 분담을 정한 조항이 아니다",
+    "법률 제21354호, 2026.2.19. 공포",
+    "조항별 시행일이 달라",
+    "법률 제21581호, 2026.4.28. 공포",
+    "국가법령정보센터 학교급식법 제정·개정이유",
+    "연합뉴스 2026.12.14.",
+    "2027년 1월 숙의",
+    "시안과 최종안(2027년 3월 말 예정)",
+    "적용례",
+    "난임휴직 사유를 「난임으로 인하여 대통령령으로 정하는 치료를 하게 된 경우」로 정비",
+    "또한 배치 97·98에서 확인된 저연차는 5학년 이상 고학년만 배치",
+    "유리함은 하나가 아니에요 — 빨리 이동하는 자유, 한 지역에 오래 머무는 안정, 신규 교사의 선택권, 자녀 돌봄 유예로 나뉘어요.",
+    "잠시 뒤 같은 질문을 다시 보내 주시면 더 자세히 안내해 드릴게요.",
+    "const FUZZY_MATCHED_SCHOOLS = new WeakSet<object>();",
+    "입력하신 학교 이름과 한 글자 다른",
+    "const BOLLY_EDGE_VERSION = 253;",
+  ]) assert.ok(src.includes(marker), marker);
+  // 정치기본권·국교위 질문은 상담 경로(matchTeacherSupport)에서도 career로 간다.
+  assert.ok(src.includes("|| CAREER_POLITICAL_RIGHTS_RE.test(q) || CAREER_CHILD_ABUSE_REPORT_RE.test(q)"));
+  // 급식 regex는 통계·FAQ 경로를 가로채지 않도록 같은 배선에 들어간다.
+  assert.ok(src.includes("CAREER_SCHOOL_MEAL_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question)"));
+  // 기존 교실급식 후속 칩 규칙은 배열 앞쪽에 남아 있다(먼저 맞는다).
+  assert.ok(src.indexOf("[\"교실급식 부담 조정\"") < src.indexOf("[\"급식 분담 확인 목록\""));
+});
+
+test("93회차 core FAQ 라우팅 — 예시 질문이 이제 알맞은 FAQ로 간다(회원번호 잃어버림·배구지수 높으면·점수 말고·지역 평균·주관식 빈도)", () => {
+  const expectId = (q, id) => {
+    const r = matchServiceFaq(q);
+    assert.equal(r.ok, true, q);
+    assert.equal(r.item.id, id, `${q} → ${r.item.id}`);
+  };
+  expectId("회원번호를 잃어버렸는데 다시 받을 수 있나요?", "member-number-lost");
+  expectId("예전 참여코드는 아는데 회원번호를 모르겠어", "member-number-lost");
+  expectId("설문 후 받은 회원번호를 잊어버렸어", "member-number-lost");
+  expectId("배구지수 높으면 좋은 학교인가요?", "higher-is-better");
+  expectId("배구지수가 높으면 좋은 학교인가요?", "higher-is-better");
+  expectId("배구를 많이 하는 학교는 나쁜 학교인가요?", "volleyball-is-not-bad-school");
+  expectId("학교를 고를 때 점수 말고 무엇을 봐야 할까요?", "school-choice-beyond-score");
+  expectId("전보 지역 정할 때 점수 말고 뭐 봐?", "school-choice-beyond-score");
+  expectId("강릉 학생 204.2명이면 강릉 전체 학생이 204명인가요?", "region-average-reading");
+  expectId("주관식에서 가장 많이 나온 불만이 뭔가요? 그럼 대부분의 교사가 그런가요?", "subjective-theme-frequency");
+  // 기존 FAQ는 그대로 (회귀 가드)
+  expectId("전보 전에 꼭 봐야 할 지표가 뭐야?", "before-transfer");
+  expectId("신규 발령인데 학교 고를 때 뭐 봐야 해?", "new-or-return-teacher");
+  expectId("작은 학교와 큰 학교 중 어디가 더 나을까요?", "school-size-choice");
+  expectId("회원번호는 어떻게 받나요?", "member-pass");
+  const answers = Object.fromEntries(SERVICE_FAQ.map((f) => [f.id, f.answer]));
+  assert.ok(answers["region-average-reading"].includes("학교 동일가중"));
+  assert.ok(answers["region-average-reading"].includes("역산할 수는 없어요"));
+  assert.ok(answers["subjective-theme-frequency"].includes("100%로 합산하거나 고유 교원 비율로 바꾸지 않아요"));
+});
+
+test("v250 소스 계약: 94회차 — 뮤즈 445(주관식 주제는 질문을 여는 지도·교원 소송 초기 법률지원) / 닷 447(참여통계 기준일) / 예시 질문 2026년에 없는 문항 + 지역 → 2025 결과 안내 + edge_version 250", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  for (const marker of [
+    "const BOLLY_EDGE_VERSION = 253;",
+    "const CAREER_LAWSUIT_SUPPORT_RE = ",
+    "[교원 소송 초기 법률지원 — 교육위 의결 단계, 현행 공제·조례와 구분(뮤즈 445)]",
+    "2026.12.2. 국회 교육위원회가 위원회 대안으로 의결한 교원지위법 개정안은 국가·지자체 등의 교육활동 보호 책무를 명시",
+    "경기도교육청은 교원보호공제·책임보험·직무관련 소송비용 지원 조례로",
+    "22대 국회 임기 만료까지 연장됐을 뿐",
+    "법제사법위원회 심사와 본회의 의결·공포·시행이 남아 있어 아직 시행 근거가 아니다",
+    "주관식 주제는 불만 순위표로 쓰지 않고 다음 학교에서 무엇을 확인할지 알려 주는 지도로 쓰며",
+    "yearFallbackNote",
+    "요청하신 ${year}년 조사 문항에는 「${item.label}」 항목이 들어 있지 않아, 가장 최근 공개 승인된 ${latestApprovedYear}년 결과로 안내할게요.",
+  ]) assert.ok(src.includes(marker), marker);
+  // 소송·법률지원 질문은 상담 경로(matchTeacherSupport)에서도 career로 간다.
+  assert.ok(src.includes("if (CAREER_LEGAL_SUPPORT_RE.test(q) || CAREER_LAWSUIT_SUPPORT_RE.test(q) || CAREER_POLITICAL_RIGHTS_RE.test(q)"));
+  // 법률지원 후속 칩 규칙에 「변호사 … 붙여」「소송 초기」가 붙는다.
+  assert.ok(src.includes("소송\\s*(?:지원|수행|비용|초기)|국가\\s*책임제|교원\\s*소송|변호사\\s*(?:비용|선임)|변호사.{0,6}붙여|고소.{0,12}(?:변호사|법률|지원)"));
+});
+
+test("94회차 core FAQ 라우팅 — 예시 질문·공유 노트 445·447이 알맞은 FAQ로 간다(전국 비율 범위·참여통계 기준일·주관식 주제 지도)", () => {
+  const expectId = (q, id) => {
+    const r = matchServiceFaq(q);
+    assert.equal(r.ok, true, q);
+    assert.equal(r.item.id, id, `${q} → ${r.item.id}`);
+  };
+  expectId("전국 친목회 현황은?", "nationwide-ratio-scope");
+  expectId("2025년 전국 친목회 비율 알려줘", "nationwide-ratio-scope");
+  expectId("설문 참여통계 숫자가 서로 다른 이유가 뭐예요?", "participation-map-basis");
+  expectId("참여통계 지도 기준일이 뭔가요?", "participation-map-basis");
+  expectId("주관식 주제는 어떻게 읽어야 하나요?", "subjective-theme-frequency");
+  expectId("주관식에서 민원 이야기가 제일 많던데, 전국 선생님 대부분이 민원에 시달리나요?", "subjective-theme-frequency");
+  expectId("우리 지역은 주관식에 친목회 이야기가 별로 없으니 친목회 부담 없는 지역이죠?", "subjective-theme-frequency");
+  // 기존 FAQ·다른 경로는 그대로 (회귀 가드)
+  expectId("참여율 80%면 선생님 80%가 답한 건가요?", "participation-rate");
+  expectId("2026년 분야별 지수 8종은 어떻게 읽나요?", "domain-index-guide");
+  const answers = Object.fromEntries(SERVICE_FAQ.map((f) => [f.id, f.answer]));
+  assert.ok(answers["subjective-theme-frequency"].includes("질문을 확인해야 하는지 알려 주는 지도") || answers["subjective-theme-frequency"].includes("알려 주는 지도로 써요"));
+  assert.ok(answers["subjective-theme-frequency"].includes("드물게 적혔어도"));
+  assert.ok(answers["nationwide-ratio-scope"].includes("시·도별 공개 집계 단위"));
+  assert.ok(answers["participation-map-basis"].includes("기준일"));
+});
+
+test("v251 소스 계약: 95회차 — 제공자 장애 구제(해석 안내 + 선호 선택 → 공개 자료 추천) + 454 복귀 후 지원 + 456·459 다과 거절권 + 464 공동 의사결정 + 459 연말정산 + 🧠 배치 99·100 + edge_version 251", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  for (const marker of [
+    "const BOLLY_EDGE_VERSION = 253;",
+    "function providerDownRescuePlan(question: string): ExtendedPlan | null {",
+    "logEvent(\"provider_down_interpretation_rescue\");",
+    "function detectRankPreferenceChoice(question: string, previousQuestion?: string | null, context?: unknown): RankPreferenceKey[] {",
+    "async function buildRankPreferenceRecommendation(key: RankPreferenceKey): Promise<RankPrefBuilt | null> {",
+    "async function answerRankPreferenceRecommendation(input: {",
+    "beagu_region_2026_question_v1?select=region_key,scope,question_id,row_idx,row_label,question_title,measure_kind,n_responses,n_schools,mean_value,mean_label,scale,low_sample&question_id=${qIn}",
+    "const CAREER_RETURN_SUPPORT_RE = ",
+    "const CAREER_SNACK_BUDGET_RE = ",
+    "const CAREER_DECISION_CONFLICT_RE = ",
+    "[피해교원 복귀 뒤 지원 — 교원보호공제 상담·심리치료(2025.8.1. 시행), 정신건강증진사업(2025.9.19. 시행)(뮤즈 454)]",
+    "[다과 예산 지원과 의무 분담 — 금액보다 거절권(닷 456·뮤즈 459)]",
+    "[선택지 충돌 — 공동 의사결정 세 단계(닷 058·Elwyn 2017)]",
+    "법률 제20723호, 2025.1.31. 공포, 2025.8.1. 시행",
+    "법률 제20782호, 2025.3.18. 공포, 2025.9.19. 시행",
+    "2027.1.15. 개통 예정, 일괄제공 동의는 2027.1.19.까지",
+    "또한 배치 99·100에서 확인된 체험학습 점심을 교사 개인 사비로 준비",
+    "const CAREER_B99_SIGNAL_RE = ",
+    "[\"⑤ 회식·친목 부담으로 추천\", \"⑤ 회식·친목 부담이 제일 중요해요\"]",
+  ]) assert.ok(src.includes(marker), marker);
+  // 순위 안내에 선호 선택 질문(①~⑥)을 붙인다(core) — 기존 기준 되묻기 문장은 그대로 둔다.
+  const coreSrc = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
+  assert.ok(coreSrc.includes("어떤 점이 제일 중요하세요? ① 전보 뒤 이동 자유 ② 한 곳에 오래 머물기 ③ 신규 교사 선택권 ④ 자녀 돌봄·유예 ⑤ 회식·친목 부담 ⑥ 주차·휴게 공간"));
+  assert.ok(coreSrc.includes("어떤 기준으로 보고 싶으세요? 업무부하가 적은 학교, 복무관행 부담이 적은 학교처럼 한 가지 지표를 정해 주시면"));
+});
+
+test("95회차 core FAQ 라우팅 — 다과 거절권·참여 숫자 세 개·내 응답 용도 FAQ + 소표본 한계 문장", () => {
+  const expectId = (q, id) => {
+    const r = matchServiceFaq(q);
+    assert.equal(r.ok, true, q);
+    assert.equal(r.item.id, id, `${q} → ${r.item.id}`);
+  };
+  expectId("다과 예산 지원과 의무 분담은 어떻게 다른가요?", "snack-and-rest-space");
+  expectId("올해 응답 건수와 공개 학교 수가 왜 다른가요?", "participation-map-basis");
+  expectId("내 설문 응답은 어디에 쓰이나요?", "survey-join");
+  // 거절·눈치가 붙은 다과 질문은 FAQ가 아니라 상담 경로로 간다(FAQ는 비켜 간다).
+  assert.equal(matchServiceFaq("매달 간식비를 내라고 하는데 거절하면 눈치가 보여요").ok, false);
+  const answers = Object.fromEntries(SERVICE_FAQ.map((f) => [f.id, f.answer]));
+  assert.ok(answers["participation-map-basis"].includes("개인 계정과 연결하지 않아요"));
+  assert.ok(answers["participation-map-basis"].includes("집계 범위와 기준일이 달라요"));
+  assert.ok(answers["snack-and-rest-space"].includes("거절권"));
+  assert.ok(answers["snack-and-rest-space"].includes("Q18"));
+  assert.ok(answers["snack-and-rest-space"].includes("Q40"));
+  // 소표본 한계 문장 — 유효 응답 학교가 적으면 비율 응답 문장 끝에 자동으로 붙는다.
+  const small = aggregateSchools({ schools: syntheticSchools, regionTotalSchools: 10, intent: "ratio" });
+  assert.match(small.message, /소표본 한계를 감안해 지역 전체의 경향으로 단정하지 말고 읽어 주세요/);
+  assert.match(small.message, /유효 응답 학교가 4개교/);
+  // 일반 규모(유효 30개교·응답률 30% 이상)에는 붙지 않는다.
+  const many = Array.from({ length: 30 }, (_, i) => ({ schoolId: `S${i}`, schoolName: `S${i}초`, responses: ["있다"] }));
+  const big = aggregateSchools({ schools: many, regionTotalSchools: 80, intent: "ratio" });
+  assert.equal(big.message.includes("소표본 한계를 감안해"), false);
+});
+
+test("v252 소스 계약: 96회차 — 선호 12개(①~⑫)·복수 선택 교차 추천 + 적립코드 전용 FAQ + 제공자 장애 구제 확대 + 공유 노트 466·473·476·480·482 + edge_version 252", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  for (const marker of [
+    "const BOLLY_EDGE_VERSION = 253;",
+    'const RANK_PREFERENCE_ORDER: RankPreferenceKey[] = ["move", "stay", "newbie", "childcare", "social", "space", "leave", "complaint", "fair_task", "vacation", "class_autonomy", "size"];',
+    'const RANK_PREFERENCE_MARKS = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫";',
+    "function rankPreferenceNumberKeys(q: string): RankPreferenceKey[] {",
+    "function rankPreferenceKeywordKeys(q: string): RankPreferenceKey[] {",
+    "function detectRankPreferenceChoice(question: string, previousQuestion?: string | null, context?: unknown): RankPreferenceKey[] {",
+    "async function buildRankPreferenceMulti(keys: RankPreferenceKey[]): Promise<RankPrefBuilt | null> {",
+    "async function rankPrefTopRegions(key: RankPreferenceKey): Promise<{ regions: string[]; basis: string }> {",
+    'if (key === "leave") {',
+    'if (key === "complaint") {',
+    'if (key === "fair_task") {',
+    'if (key === "vacation") {',
+    'if (key === "class_autonomy") {',
+    'if (key === "size") {',
+    "keys: rankPreference,",
+    "preferences: pickedKeys,",
+    "const indexMeaning = /(?:배구\\s*지수|배구\\s*점수)[^.?!\\n]{0,14}(?:의미|뜻|개념|정의|방향|해석)/u.test(q)",
+    "const CAREER_YEARBOOK_RE = ",
+    "const CAREER_DESC_RE = ",
+    "[졸업앨범 교사 사진 — 관행과 동의 범위·거절 후 처리(닷 476·뮤즈 480)]",
+    "[업무 조정·거절을 구체적으로 말하는 DESC 대화(닷 060·미국 AHRQ TeamSTEPPS)]",
+    "첫 답은 공감 한 문장 + 꼭 지켜야 할 필수 조건",
+    "현임교 유지·올해는 신청하지 않기도 실제 선택지로",
+    "12월 28일 시안이 나와야 확인돼요",
+    "교육활동보호센터를 직접 설치·운영할 수 있는 근거가 마련됐고",
+  ]) assert.ok(src.includes(marker), marker);
+  const coreSrc = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
+  assert.ok(coreSrc.includes("여러 개를 동시에 골라도 돼요. 「1, 5번」「⑤랑 ⑥」「이동 자유랑 주차 편한 곳」「1, 5, 7번」처럼"));
+  assert.ok(coreSrc.includes("- ⑦ 조퇴·병가·연가 복무 눈치 — 연가·조퇴 대면보고(Q02), 병가 때 절차 외 허락·자제 요구(Q03)"));
+  assert.ok(coreSrc.includes("- ⑫ 학교 규모·통학 여건 — 소규모·대규모 학교의 부담 차이와 공시 학생 수·2급 정교사 비율"));
+  // 적립코드 FAQ·about 키워드
+  assert.ok(coreSrc.includes('id: "accrual-code"'));
+  assert.ok(coreSrc.includes('"배구지수의 의미", "배구지수 의미", "배구지수의 뜻", "배구지수 뜻"'));
+});
+
+test("96회차 core FAQ 라우팅 — 적립코드 전용 FAQ·about 「배구지수의 의미」 + member-pass 유지 + index_not_provided 복수 선택 문구", () => {
+  const expectId = (q, id) => {
+    const r = matchServiceFaq(q);
+    assert.equal(r.ok, true, q);
+    assert.equal(r.item.id, id, `${q} → ${r.item.id}`);
+  };
+  expectId("적립코드는 어떻게 쓰나요?", "accrual-code");
+  expectId("적립코드 어디에 입력해요?", "accrual-code");
+  expectId("적립코드를 등록했는데 배구공이 안 들어와요", "accrual-code");
+  expectId("공용참여코드 어떻게 쓰나요?", "accrual-code");
+  expectId("배구지수의 의미", "about");
+  expectId("배구지수 뜻이 뭐야?", "about");
+  // 기존 FAQ 유지(회귀 가드)
+  expectId("회원증과 회원번호·적립코드는 무엇인가요?", "member-pass");
+  expectId("배구지수가 뭐예요?", "about");
+  expectId("레벨은 어떻게 올려?", "levels");
+  expectId("회원번호는 어떻게 받나요?", "member-pass");
+  // 적립코드 개인정보 요구는 FAQ가 아니라 개인정보 안내로 가야 한다.
+  assert.equal(matchServiceFaq("적립코드 알려 줘").ok, false);
+  const answers = Object.fromEntries(SERVICE_FAQ.map((f) => [f.id, f.answer]));
+  assert.ok(answers["accrual-code"].includes("회원증 화면 아래쪽의 「적립코드 등록」"));
+  assert.ok(answers["accrual-code"].includes("스토어에는 적립코드를 넣는 곳이 없어요"));
+  assert.ok(answers["accrual-code"].includes("회원당 1회"));
+  assert.ok(INTERPRETATION_NOTICES.index_not_provided.includes("여러 개를 동시에 골라도 돼요"));
+  assert.ok(INTERPRETATION_NOTICES.index_not_provided.includes("⑫ 학교 규모·통학 여건"));
+  assert.ok(INTERPRETATION_NOTICES.index_not_provided.includes("어떤 점이 제일 중요하세요? ① 전보 뒤 이동 자유 ② 한 곳에 오래 머물기 ③ 신규 교사 선택권 ④ 자녀 돌봄·유예 ⑤ 회식·친목 부담 ⑥ 주차·휴게 공간"));
+});
+
+test("97회차 소스 계약: 공유 노트 484(41조 시행본·DESC 문장)·490(초빙 통로)·495(통합학급 호봉 가산)·498·501(복수응답·교권 실태)·504(MCDA)·501 보완(교차 뒤 필수 조건) + 🧠 배치 101~103 + edge_version 253", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 253;"));
+  for (const marker of [
+    "(법률 제21656호, 시행 2026.11.20. 기준)",
+    "국가공무원 복무규정 제15조 재직기간별 표",
+    "승인 없는 자가연수나 연수를 휴가처럼 쓰는 운용은 권하지 않으며",
+    "볼리가 잔여일수를 계산해 확정하지 마라",
+    "⑨ 단계 이름(DESC)을 나열해 외우게 하지 마라",
+    "⑩ 문장은 선생님 목소리로 쓴다",
+    "⑪ 거절(친목회·회식·사진 등)은 그 자체로 완결된 선택이다",
+    "⑫ 업무 조정 요청과 거절을 한 문장에 섞지 마라",
+    "const CAREER_INVITE_RE = ",
+    "[초빙·학교장 전입요청 통로의 넓이 — 시도별 초빙 비율과 조건(뮤즈 490)]",
+    "자율학교(교육부 지정+제주형) 교원 정원 100% 이내, 그 밖의 학교 20% 이내, 정원 10명 미만 학교 30%",
+    "전남(2026학년도 초빙교사 임용업무 처리 기준, 공고 제2025-382호)",
+    "현임교 근무기간 만료자로 한정(제18조)",
+    "둘째 자녀 이상을 출산한 교사(2025.3.1. 이후 출생",
+    "const CAREER_FACILITY_MULTI_RE = ",
+    "[냉방·난방·온수 복수응답과 실제 시설 여건 — 합산 순위를 만들지 않는다(닷 498·뮤즈 501)]",
+    "합이 100%를 넘어도 오류가 아니고, 미선택은 그 상태가 양호·부재라는 뜻이 아니다",
+    "「냉난방·화장실 온수」(Q44, 보기 냉방·난방·온수)는 아직 공개 승인 전",
+    "const CAREER_RIGHTS_STATS_RE = ",
+    "[교사노조 2026 교권 실태 조사 — 인용 규칙(매일경제 2026.12.26., 뮤즈 501)]",
+    "41.8%(1,486명)",
+    "복수응답 유형 비율은 합산하지 마라",
+    "⑦-가 통합학급 특수교육 담당 교원 호봉 가산(뮤즈 495)",
+    "인사혁신처 공고 제2026-670호",
+    "⑬ 여러 기준을 놓고 비교할 때는 우월 후보를 가려라",
+    "미확인·미공개 항목은 보류 후보로 분리하라 — 0점·최하위가 아니다",
+    "꼭 지켜야 할 필수 조건이 있나요?",
+    "축이 다르면 나란히 놓되 섞지 않아요",
+    "한 기준만 남겨 다시 보기",
+    "질문 횟수는 차감하지 않았어요. ${answerText.message}",
+    "const CAREER_B101_FIELD_RE = ",
+    "배치 101·102·103에서 확인된",
+    "공무직 비협조·불친절 조정 요청",
+  ]) assert.ok(src.includes(marker), marker);
+  // 시행본 갱신으로 옛 시행일 표기가 남지 않는다.
+  assert.ok(!src.includes("시행 2026.2.15. 법률 제21008호"));
+  const coreSrc = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
+  assert.ok(coreSrc.includes("학교 이름과 시기는 대화에 글로 남기지 말고 이 입력란에만 넣어 주세요"));
+  assert.ok(coreSrc.includes("회원증을 먼저 만들지 않아도 돼요"));
+});
+
+test("97회차 core FAQ 라우팅 — 냉방·난방·온수 복수응답·시설 질문은 방향 FAQ·비율 FAQ가 가로채지 않는다", () => {
+  // 냉방·난방·온수 질문은 service FAQ에서 빠져 상담 해석 블록으로 간다.
+  assert.equal(matchServiceFaq("난방 점수가 높으면 교사들이 그 학교를 더 좋아한다는 뜻인가요?").ok, false);
+  assert.equal(matchServiceFaq("냉방·난방·온수 복수응답 비율은 어떻게 읽어요?").ok, false);
+  // 기존 FAQ는 유지(회귀 가드)
+  assert.equal(matchServiceFaq("배구지수가 높으면 좋은 학교인가요?").item.id, "higher-is-better");
+  assert.equal(matchServiceFaq("좋은 학교는 어떤 학교인가요?").item.id, "good-school");
+  assert.equal(matchServiceFaq("응답 20건 중 8건이면 몇 퍼센트예요?").ok, true);
+});
+
+test("97회차 core 계약(2) — 🧠 배치 104·105 현장 표현이 현장 고충·은어 이해에 들어가고 현장 신호 정규식이 잡는다", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.ok(src.includes("배치 104·105에서 확인된 업무 배정 암묵 규칙"));
+  assert.ok(src.includes("모든 교원 14:30 이후 조퇴 제한"));
+  assert.ok(src.includes("고연령이 되면 업무를 전혀 맡지 않는 조항"));
+  assert.ok(src.includes("동학년 분위기 좋음·방학 중 근무 자유"));
 });

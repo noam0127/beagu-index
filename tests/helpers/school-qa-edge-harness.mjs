@@ -16,6 +16,9 @@ import {
 
 const SNAPSHOT_PATH = new URL("../fixtures/school-qa-synthetic-snapshot.json", import.meta.url);
 export const BASE_SNAPSHOT = JSON.parse(readFileSync(SNAPSHOT_PATH, "utf8"));
+const REGION_2026_PATH = new URL("../fixtures/school-qa-region-2026-synthetic.json", import.meta.url);
+const REGION_2026_FIXTURE = JSON.parse(readFileSync(REGION_2026_PATH, "utf8"));
+function asArray(v) { return Array.isArray(v) ? v : []; }
 
 const ENTRY_BY_YEAR_ID = new Map();
 for (const item of FULL_QUESTION_CATALOG) {
@@ -36,8 +39,10 @@ const state = {
   assistantReply: null,
   assistantReplyIndex: 0,
   assistantPrompts: [],
+  assistantPayloads: [],
   assistantSystems: [],
   answerPrompts: [],
+  answerSystems: [],
   calls: [],
   lastPrompt: null,
   sessionLevel: 1,
@@ -166,6 +171,7 @@ async function mockFetch(url, init = {}) {
     // 안내 문장(assistant_reply) 요청은 카탈로그·허용 연도 목록을 담는다 — 고정 대체 문장을 돌려준다.
     if (userPayload && Array.isArray(userPayload.allowedYears)) {
       state.assistantPrompts.push(userPayload.question);
+      state.assistantPayloads.push(userPayload);
       state.assistantSystems.push(body.systemInstruction?.parts?.[0]?.text ?? "");
       const fallbackReply = "질문을 정확히 이해하지 못했어요. 지역과 궁금한 항목을 나눠 다시 적어 주세요.";
       let reply;
@@ -174,8 +180,13 @@ async function mockFetch(url, init = {}) {
           ? state.assistantReply[Math.min(state.assistantReplyIndex, state.assistantReply.length - 1)]
           : fallbackReply;
         state.assistantReplyIndex += 1;
+      } else if (typeof state.assistantReply === "string") {
+        reply = state.assistantReply;
+      } else if (userPayload.faq_reference && typeof userPayload.faq_reference.answer === "string" && userPayload.faq_reference.answer.trim()) {
+        // v239: SERVICE_FAQ 실시간 생성 경로는 모의 AI가 [참고 기준]을 기준으로 새로 쓴 안내문을 돌려준 것으로 시험한다.
+        reply = userPayload.faq_reference.answer;
       } else {
-        reply = state.assistantReply ?? fallbackReply;
+        reply = fallbackReply;
       }
       return jsonResponse({ candidates: [{ content: { parts: [{ text: reply }] }, finishReason: "STOP" }] });
     }
@@ -183,6 +194,7 @@ async function mockFetch(url, init = {}) {
     // 기본은 "{}" — 게이트가 거절해 기존 템플릿 message가 그대로 나간다(기존 시험 불변).
     if (userPayload && typeof userPayload.server_message === "string") {
       state.answerPrompts.push(userPayload);
+      state.answerSystems.push(body.systemInstruction?.parts?.[0]?.text ?? "");
       if (state.answerTextStatus !== 200) {
         return jsonResponse({ error: { status: "UNAVAILABLE" } }, state.answerTextStatus);
       }
@@ -270,6 +282,34 @@ async function mockFetch(url, init = {}) {
     if (!auth.startsWith("Bearer ")) return jsonResponse({ msg: "no auth" }, 401);
     return jsonResponse({ id: state.authUser });
   }
+  // 2026 지역·지원청 공개 표(v2.02.17) — 다중 지역 비교 2026 연동 시험용 합성 표.
+  if (u.includes("/rest/v1/beagu_region_2026_")) {
+    const table = u.includes("beagu_region_2026_domain_v1") ? "domain"
+      : u.includes("beagu_region_2026_question_option_v1") ? "option" : "question";
+    const q = new URL(u);
+    const inOrEq = (param) => {
+      const v = q.searchParams.get(param);
+      if (!v) return null;
+      const m = /^in\.\((.*)\)$/.exec(v);
+      if (m) return new Set(m[1].split(",").map((x) => x.trim().replace(/^"|"$/g, "")));
+      return new Set([v.replace(/^eq\./, "").replace(/^"|"$/g, "")]);
+    };
+    const rk = inOrEq("region_key");
+    const scope = (q.searchParams.get("scope") || "").replace(/^eq\./, "");
+    const dk = inOrEq("domain_key");
+    const qid = inOrEq("question_id");
+    let rows = asArray(REGION_2026_FIXTURE[table]).filter((r) =>
+      (!rk || rk.has(r.region_key)) &&
+      (!scope || r.scope === scope) &&
+      (!dk || dk.has(r.domain_key)) &&
+      (!qid || qid.has(r.question_id))
+    );
+    if (table === "domain" && scope === "office") {
+      // 실제 표처럼 지원청 목록은 domain_key 하나만 남겨 돌려준다(select 필드 무시는 다른 mock과 같음).
+      rows = rows.filter((r) => r.domain_key === "D26R4_01");
+    }
+    return jsonResponse(rows);
+  }
   if (u.includes("/rest/v1/qa_questions")) return new Response(null, { status: 201 });
   if (u.includes("/rest/v1/qa_chat_threads")) {
     const method = (init.method ?? "GET").toUpperCase();
@@ -340,8 +380,10 @@ export function resetEdgeHarness() {
   state.assistantReply = null;
   state.assistantReplyIndex = 0;
   state.assistantPrompts = [];
+  state.assistantPayloads = [];
   state.assistantSystems = [];
   state.answerPrompts = [];
+  state.answerSystems = [];
   state.calls = [];
   state.lastPrompt = null;
   state.sessionLevel = 1;
@@ -378,8 +420,10 @@ export function setAiStatus(status) {
 }
 export function getPrompt() { return state.lastPrompt; }
 export function getAssistantPrompts() { return state.assistantPrompts.slice(); }
+export function getAssistantPayloads() { return state.assistantPayloads.slice(); }
 export function getAssistantSystems() { return state.assistantSystems.slice(); }
 export function getAnswerPrompts() { return state.answerPrompts.slice(); }
+export function getAnswerSystems() { return state.answerSystems.slice(); }
 export function getCalls() { return state.calls.slice(); }
 export function getUsage() { return { ...state.usage }; }
 export function setUsage(used, limit = 5) { state.usage = { used, limit }; }

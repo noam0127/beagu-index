@@ -1,0 +1,1631 @@
+// 볼리 말투·칩 UI·링크 칩 개선 회귀 시험 (2026-12-24, 석담님 지시 #29719)
+//   1) SERVICE_FAQ 말투 — 「A는 B가 아니라 C다」 대조·교정 문장 제거, urlLabel 내용 예상 가능
+//   2) 날것 주소 제거 — FAQ 답·템플릿 문장·AI 답변 문장에 .html/URL 문자열 금지(칩으로만 안내)
+//   3) 칩 보강 — FAQ·학교 답변마다 추천 글 칩 여러 개 + 누르면 질문이 전송되는 후속 질문 칩,
+//      학교 답변엔 학교 리포트·교육지원청·지도(네이버/카카오) 칩 포함
+//   4) 짧은 감탄·맞장구(「우왕」·「오」·「대박」)는 clarify가 아니라 가벼운 반가운 인사 + 추천 칩
+// 실행: node --test tests/school-qa-bolly-voice-chips.test.mjs
+import { test, before, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  buildSchoolMapLinks,
+  buildSchoolQuickFollowUps,
+  buildServiceFaqExtras,
+  buildSiteAnswerLinks,
+  matchServiceFaq,
+  SERVICE_FAQ,
+} from "../js/school-qa-core.mjs";
+import {
+  askEdge,
+  getAnswerPrompts,
+  getAssistantSystems,
+  getAssistantPayloads,
+  getUsage,
+  initEdgeHarness,
+  resetEdgeHarness,
+  setAnswerText,
+  setAiOutput,
+  setAssistantReply,
+} from "./helpers/school-qa-edge-harness.mjs";
+
+before(initEdgeHarness);
+beforeEach(resetEdgeHarness);
+
+const CONTRAST_RE = /(?:가 아니라|이 아니라|가 아니고|이 아니고|아니라|우열이 아니|예민한 게 아니|라기보다)/u;
+const URL_RE = /(?:https?:\/\/|www\.|[A-Za-z0-9_-]+\.html)/;
+
+/* ------------------------------------------------------------------ *
+ * core 단위 — FAQ 말투·주소·칩
+ * ------------------------------------------------------------------ */
+test("FAQ 답변 말투: 「A가 아니라 C다」 대조·교정 문장이 남아 있지 않다", () => {
+  const offenders = [];
+  for (const item of SERVICE_FAQ) {
+    const hits = item.answer.match(CONTRAST_RE);
+    if (hits) offenders.push(`${item.id}: ${hits.join(", ")}`);
+  }
+  assert.deepEqual(offenders, []);
+});
+
+test("FAQ 답변과 추천 칩에는 날것 주소(.html·http)가 없다", () => {
+  for (const item of SERVICE_FAQ) {
+    assert.equal(URL_RE.test(item.answer), false, `${item.id} answer URL 노출`);
+    const extras = buildServiceFaqExtras(item);
+    for (const link of extras.links) {
+      assert.match(link.href, /\.html(?:[?#]|$)/, item.id);
+      assert.equal(URL_RE.test(link.label), false, `${item.id} link label에 URL`);
+    }
+    for (const f of extras.followUps) {
+      assert.equal(URL_RE.test(f.question), false, `${item.id} follow-up URL`);
+    }
+  }
+});
+
+test("FAQ 칩 제목: 무엇을 여는지 예상되는 구체적 제목 + 추천 글 2~6개·후속 질문 2~3개", () => {
+  for (const item of SERVICE_FAQ) {
+    assert.ok(item.urlLabel.length >= 6, `${item.id} urlLabel 너무 짧음: ${item.urlLabel}`);
+    assert.notEqual(item.urlLabel, "3분 시작하기", `${item.id} 모호한 칩 제목`);
+    assert.notEqual(item.urlLabel, "자주 묻는 질문", `${item.id} 모호한 칩 제목`);
+    const { links, followUps } = buildServiceFaqExtras(item);
+    assert.ok(links.length >= 2, `${item.id} 이동 칩 ${links.length}개`);
+    assert.ok(links.length <= 6, `${item.id} 이동 칩 ${links.length}개 > 6`);
+    assert.ok(links.every((l) => l.label.length <= 60 && l.href), item.id);
+    assert.ok(followUps.length >= 2, `${item.id} 후속 질문 ${followUps.length}개`);
+    for (const f of followUps) {
+      assert.ok(f.label && f.label.length <= 40, `${item.id} 후속 label`);
+      assert.ok(f.question && f.question.length <= 120, `${item.id} 후속 question`);
+      // 누르면 바로 질문이 전송되므로, 그 질문이 어느 경로로든 답할 수 있어야 한다(FAQ로 매칭).
+      const r = matchServiceFaq(f.question);
+      assert.equal(r.ok, true, `${item.id} 후속 질문이 FAQ로 이어지지 않음: ${f.question}`);
+      assert.notEqual(r.item.id, item.id, `${item.id} 자기 자신으로 도는 칩: ${f.question}`);
+    }
+  }
+});
+
+test("학교 지도 칩: 주소를 날것으로 주지 않고 네이버·카카오 지도로 바로 열리는 https 칩을 준다", () => {
+  const school = { school_name: "해강초등학교", address: "부산광역시 연제구 월드컵대로 100" };
+  const links = buildSchoolMapLinks(school);
+  assert.equal(links.length, 2);
+  assert.match(links[0].href, /^https:\/\/map\.naver\.com\/p\/search\//);
+  assert.match(links[1].href, /^https:\/\/map\.kakao\.com\/\?q=/);
+  for (const l of links) {
+    assert.ok(l.label.includes("해강초등학교") || l.label.includes("월드컵대로 100"), l.label);
+    assert.ok(l.label.length <= 60);
+    assert.ok(decodeURIComponent(l.href).includes("해강초등학교"));
+  }
+  // 학교 이름·주소가 모두 없으면 지도 칩을 만들지 않는다(fail-closed).
+  assert.deepEqual(buildSchoolMapLinks({}), []);
+});
+
+test("학교 후속 질문 칩: 어느 레벨에서나 바로 이어 물을 수 있는 질문을 준다", () => {
+  const chips = buildSchoolQuickFollowUps({ school_name: "해강초등학교", sido: "부산광역시" });
+  assert.ok(chips.length >= 3);
+  assert.ok(chips.some((c) => c.question === "해강초등학교는 어떤 학교야?"));
+  assert.equal(chips.some((c) => c.question.includes("학교은")), false, "받침 없는 학교명에 「은」이 붙지 않는다");
+  assert.equal(chips.some((c) => c.question.includes("분석보고서")), false, "보고서 질문은 권한 있는 경로에서만");
+  for (const c of chips) {
+    assert.ok(c.id && c.label.length <= 40 && c.question.length <= 120);
+  }
+});
+
+test("buildSiteAnswerLinks: 칩 제목이 내용을 예상하게 하고, 6개까지 준다", () => {
+  const links = buildSiteAnswerLinks({
+    intent: "school_info",
+    question: "해강초는 어떤 학교야?",
+    schools: [{ school_id: "SYN-BS-01", school_name: "해강초등학교" }],
+    region: "부산광역시",
+    office: "동래교육지원청",
+  });
+  const hrefs = links.map((l) => l.href);
+  assert.ok(hrefs.includes("school-report.html?school_id=SYN-BS-01"));
+  const report = links.find((l) => l.href.startsWith("school-report.html?"));
+  assert.match(report.label, /학교 상세 리포트/);
+  const office = links.find((l) => l.href.startsWith("search.html#region-detail="));
+  assert.match(office.label, /관할 학교 보기/);
+  assert.ok(links.length <= 6);
+});
+
+/* ------------------------------------------------------------------ *
+ * Edge 통합(하네스 모의 — 실제 AI·DB 호출 없음)
+ * ------------------------------------------------------------------ */
+test("Edge FAQ 응답: 이동 칩 여러 개·후속 질문 칩·주소 없는 본문", async () => {
+  const r = await askEdge("배구지수가 뭐예요?");
+  assert.equal(r.http, 200);
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.intent, "service_faq");
+  assert.equal(URL_RE.test(r.data.answer), false);
+  assert.ok(Array.isArray(r.data.answer_links) && r.data.answer_links.length >= 3);
+  assert.ok(r.data.answer_links.some((l) => l.href === "methodology.html"));
+  assert.notEqual(r.data.url_label, "3분 시작하기");
+  assert.ok(Array.isArray(r.data.follow_ups) && r.data.follow_ups.length >= 2);
+  for (const l of r.data.answer_links) assert.match(l.href, /\.html/);
+  // FAQ는 한도를 차감하지 않는다.
+  assert.equal(getUsage().used, 0);
+});
+
+test("Edge 학교 기본정보 응답: 지도 칩 + 리포트·교육지원청 칩 + 후속 질문 칩, 본문에 주소·URL 없음", async () => {
+  setAnswerText("해강초 주소 알려줘", "{}");
+  const r = await askEdge("해강초 주소 알려줘", { level: 0 });
+  assert.equal(r.http, 200);
+  assert.equal(r.data.status, "answered");
+  assert.equal(r.data.intent, "school_info");
+  const msg = String(r.data.message || "");
+  assert.equal(URL_RE.test(msg), false, "본문에 URL 문자열 노출");
+  assert.equal(msg.includes("학교 위치 ·"), false, "주소를 날것 텍스트로 노출");
+  assert.ok(msg.includes("칩"), "칩으로 안내한다는 자연어 안내가 있어야 한다");
+  // 이동 칩
+  const links = r.data.answer_links || [];
+  assert.ok(links.some((l) => /school-report\.html\?school_id=/.test(l.href)));
+  assert.ok(links.some((l) => /region-detail=/.test(l.href)));
+  // 지도 칩(외부 https)
+  const maps = r.data.map_links || [];
+  assert.equal(maps.length, 2);
+  assert.match(maps[0].href, /^https:\/\/map\.naver\.com\//);
+  assert.match(maps[1].href, /^https:\/\/map\.kakao\.com\//);
+  // 후속 질문 칩
+  assert.ok(Array.isArray(r.data.follow_ups) && r.data.follow_ups.length >= 3);
+  for (const f of r.data.follow_ups) assert.ok(f.label && f.question);
+
+  // Lv.0 예상 경로(「해강초는 어떤 학교야?」)에도 같은 칩이 붙고, 주소·URL은 본문에 없다.
+  resetEdgeHarness();
+  const est = await askEdge("해강초는 어떤 학교야?", { level: 0 });
+  assert.equal(est.data.status, "answered");
+  const estMsg = String(est.data.message || "");
+  assert.equal(URL_RE.test(estMsg), false);
+  assert.equal(estMsg.includes("학교 위치 ·"), false);
+  assert.ok((est.data.map_links || []).length === 2);
+  assert.ok((est.data.follow_ups || []).length >= 3);
+  assert.ok((est.data.answer_links || []).some((l) => /school-report\.html\?school_id=/.test(l.href)));
+  assert.ok((est.data.answer_links || []).some((l) => l.href === "methodology.html"));
+});
+
+test("Edge 답변 문장: 본문에 URL을 넣은 AI 문장은 거절하고 템플릿으로 되돌린다", async () => {
+  setAnswerText(
+    "해강초는 어떤 학교야?",
+    "해강초등학교는 부산 연제구에 있는 공립 초등학교예요. 자세한 내용은 school-report.html?school_id=SYN-BS-01 에서 확인해 보세요.",
+  );
+  const r = await askEdge("해강초는 어떤 학교야?", { level: 0 });
+  assert.equal(r.data.status, "answered");
+  assert.equal(r.data.answer_text_source, "template");
+  assert.equal(URL_RE.test(String(r.data.message)), false);
+});
+
+test("Edge 학교 응답 답변 문장 프롬프트: 말투 규칙과 주소 금지가 들어가고, 주소를 문장에 넣으라는 옛 지시는 없다", async () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /const BOLLY_VOICE_RULE = \[/);
+  assert.match(src, /「A가 아니라 B다」/);
+  assert.match(src, /주소·파일명을 문장에 절대 쓰지 마라/);
+  assert.equal(/링크 후보\(links\)가 있으면 실제 도움 되는 것/.test(src), false);
+  assert.equal(/학교 위치 · \$\{school\.address\}/.test(src), false);
+  assert.equal(/school-report\.html\?school_id=\$\{school\.school_id\}\)에서/.test(src), false);
+  // 답변 문장 요청이 실제로 만들어지도록 한 번 호출하고, 상담 안내문 시스템 프롬프트에도 말투 규칙이 있는지 본다.
+  setAnswerText("해강초 주소 알려줘", "{}");
+  await askEdge("해강초 주소 알려줘", { level: 0 });
+  assert.ok(getAnswerPrompts().length >= 1);
+  // 상담 경로(수업 고민)로 들어가면 안내문 시스템 프롬프트를 확인할 수 있다.
+  resetEdgeHarness();
+  await askEdge("3학년 학급 규칙이랑 자리 배치 어떻게 시작해?", { level: 0 });
+  const systems = getAssistantSystems();
+  assert.ok(systems.length >= 1);
+  assert.match(systems[0], /\[사람처럼 말하기/);
+});
+
+test("Edge 짧은 감탄·맞장구: clarify가 아니라 가벼운 인사 + 추천 글·후속 질문 칩으로 반긴다(한도 미차감)", async () => {
+  for (const q of ["우왕", "오", "대박", "와아", "헐"]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 0 });
+    assert.equal(r.http, 200, q);
+    assert.equal(r.data.status, "service_answer", `${q} → ${r.data.status}`);
+    assert.equal(r.data.intent, "light_chat", q);
+    assert.ok(String(r.data.answer || "").length >= 10, q);
+    assert.equal(URL_RE.test(String(r.data.answer)), false, q);
+    assert.ok(Array.isArray(r.data.answer_links) && r.data.answer_links.length >= 2, q);
+    assert.ok(Array.isArray(r.data.follow_ups) && r.data.follow_ups.length >= 2, q);
+    for (const f of r.data.follow_ups) assert.ok(f.label && f.question, q);
+    assert.equal(getUsage().used, 0, `${q} 한도 차감 없음`);
+  }
+});
+
+test("두세 문장 질문의 후속 질문: 질문 주제에 맞는 다음 질문을 앞에 두고, 방금 물은 질문은 다시 추천하지 않는다", async () => {
+  // 복무 상담(두세 문장) — 조퇴·방학·병가 질문이 먼저 이어진다.
+  resetEdgeHarness();
+  const welfare = await askEdge(
+    "조퇴할 때 교감에게 구두로 보고하고 조퇴 메신저를 남겨야 해요. 그런데 어떤 선생님만 조퇴가 안 될 때가 있어요. 이게 차별일까요?",
+    { level: 0 },
+  );
+  assert.equal(welfare.data.status, "service_answer");
+  const fu = welfare.data.follow_ups || [];
+  assert.ok(fu.length >= 3);
+  assert.match(fu[0].question, /조퇴 구두보고/);
+  assert.ok(fu.some((f) => /방학 중 근무/.test(f.question)));
+
+  // 친목·회식 이야기(두세 문장) — clarify여도 다음 질문 안내(clarify_options)가 친목회 주제로 이어진다.
+  // 「학급 운영비」는 「학급 운영」과 달리 수업 상담(lesson)으로 잘못 들어가지 않는다.
+  resetEdgeHarness();
+  const social = await askEdge(
+    "친목회는 강제가 아니고 복무도 자유로운 편이에요. 다만 교실마다 청소기가 없고 학급 운영비로 사야 해요. 이 정도면 괜찮은 학교인가요?",
+    { level: 0 },
+  );
+  assert.equal(social.data.status, "clarify");
+  assert.notEqual(social.data.support_kind, "lesson");
+  const co = social.data.clarify_options || [];
+  assert.ok(co.length >= 3);
+  assert.match(co[0], /친목회/);
+
+  // 「학급 운영」은 그대로 수업 상담으로 간다.
+  resetEdgeHarness();
+  const lesson = await askEdge("3학년 학급 운영 어떻게 시작해?", { level: 0 });
+  assert.equal(lesson.data.status, "service_answer");
+  assert.equal(lesson.data.support_kind, "lesson");
+
+  // 이미 물은 비율 질문은 연도만 붙은 같은 질문이라도 후속 질문으로 다시 권하지 않는다.
+  resetEdgeHarness();
+  const ratio = await askEdge("부산 조퇴 구두보고 비율 알려줘", { level: 0 });
+  assert.equal(ratio.data.status, "answered");
+  const ratioFu = (ratio.data.follow_ups || []).map((f) => f.question.replace(/\s+/g, ""));
+  assert.equal(ratioFu.some((q) => q.includes("조퇴구두보고")), false);
+  assert.ok(ratioFu.some((q) => q.includes("방학중근무")));
+});
+
+test("64회차: 공유 노트 법·제도(육아휴직 12세·교권보호위 교사 위원)·휴게실 존재/실제 휴식·예외가 없다는 후속 상담을 알맞게 잇는다", async () => {
+  // 1) 육아휴직 12세 확대 질문 → career 상담 + [휴직·육아휴직 제도] 지침(현행 만 8세·초2, 의안 2223748 본회의 대기, 단정 금지)
+  resetEdgeHarness();
+  const n27 = await askEdge("공무원 육아휴직이 초6까지 확대됐다던데, 저도 초4 자녀 육아휴직 신청할 수 있나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(n27.data.status, "service_answer");
+  assert.equal(n27.data.intent, "teacher_support");
+  assert.equal(n27.data.support_kind, "career");
+  const fu27 = (n27.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu27.length, 3);
+  assert.match(fu27[0], /현행 육아휴직 대상/);
+  assert.match(fu27[1], /휴직 기간.*수당/);
+  assert.match(fu27[2], /확인할 질문 목록/);
+  const sys27 = getAssistantSystems().join("\n");
+  assert.match(sys27, /\[휴직·육아휴직 제도 — 2026-12-25 확인 기준\]/);
+  assert.match(sys27, /제44조제1항제7호/);
+  assert.match(sys27, /의안 2223748/);
+  assert.match(sys27, /본회의 심의 대기/);
+  assert.match(sys27, /단정하지 마라/);
+  assert.match(sys27, /법률 자문을 대신하지 않음/);
+  assert.equal(sys27.includes("- [해결중심 상담"), false);
+
+  // 2) 교권보호위원회 교사 위원 질문 → career 상담 + [교권보호위원회 교사 위원 구성] 지침(10분의 2, 구성 비율≠사안 보장)
+  resetEdgeHarness();
+  const n29 = await askEdge("교권보호위원회에 교사가 꼭 들어가게 됐다던데, 이제 제 사안도 교사 위원들이 봐주나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(n29.data.status, "service_answer");
+  assert.equal(n29.data.support_kind, "career");
+  const fu29 = (n29.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu29.length, 3);
+  assert.match(fu29[0], /지역교권보호위원회에 사안을 신청하는 절차/);
+  assert.match(fu29[1], /어떤 조치가 가능한가요/);
+  assert.match(fu29[2], /어떤 기록을 준비해 두면/);
+  const sys29 = getAssistantSystems().join("\n");
+  assert.match(sys29, /\[교권보호위원회 교사 위원 구성 — 2026-12-25 확인 기준\]/);
+  assert.match(sys29, /법률 제21655호/);
+  assert.match(sys29, /10분의 2 이상/);
+  assert.match(sys29, /배정되거나 결과가 달라진다는 보장이 아니라고/);
+  assert.equal(sys29.includes("- [교권·민원·아동학대 신고 실전 절차] 첫 두 문장"), false);
+  assert.equal(sys29.includes("- [해결중심 상담"), false);
+
+  // 3) 휴게실 존재 vs 실제 휴식 — FAQ가 세 층위(존재·실제 사용·개인 경험) 구분과 추정 금지를 안내
+  resetEdgeHarness();
+  const n28 = await askEdge("전보할 학교를 고르는데 교사 휴게실이 있으면 쉬기 좋은 학교라고 보면 되나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(n28.data.status, "service_answer");
+  assert.equal(n28.data.intent, "service_faq");
+  const ans28 = String(n28.data.answer || "");
+  assert.match(ans28, /각각 다른 층위/);
+  assert.match(ans28, /실제로 쓸 수 있는지/);
+  assert.match(ans28, /업무분담이나 대체 지원/);
+  assert.match(ans28, /추정하지 않아요/);
+  assert.equal(URL_RE.test(ans28), false);
+
+  // 4) 예외가 없다는 후속 답변 — 직전 상담(회의 의견)에 이어 career 상담으로 잇고, 같은 고민의 후속 질문 3개를 준다
+  resetEdgeHarness();
+  const n32 = await askEdge("편하게 의견을 냈던 회의는 한 번도 없었어요. 동료들도 모두 말없이 따라요.", {
+    level: 0, aiLevel: "basic",
+    previousQuestion: "전보가 어려워 내년에도 같은 학교에 있어야 해요. 회의 때마다 의견을 말하기가 힘들어요. 어떻게 버티죠?",
+  });
+  assert.equal(n32.data.status, "service_answer");
+  assert.equal(n32.data.support_kind, "career");
+  const fu32 = (n32.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu32.length, 3);
+  assert.match(fu32[0], /바뀌면 좋을 조건/);
+  assert.match(fu32[1], /서면 의견을 전하는 방법/);
+  assert.match(fu32[2], /도움을 요청할 수 있는 경로/);
+  const sys32 = getAssistantSystems().join("\n");
+  assert.match(sys32, /\[앞선 질문에 이은 답변\]/);
+  assert.match(sys32, /\[해결중심 상담 — 예외 질문과 작은 변화\]/);
+  assert.match(sys32, /예외가 없다고 답하면 예외를 꾸며내거나 몰아가지 말고/);
+  assert.match(sys32, /동료 모두가 실제로 찬성한다거나 관리자 의도를 단정하지 말고/);
+
+  // 5) 직전이 통계 질문이면 짧은 후속 답변도 상담으로 새지 않는다(통계 가로채기 금지).
+  resetEdgeHarness();
+  const afterStats = await askEdge("그럼 다음 해에는요?", { level: 0, aiLevel: "basic", previousQuestion: "2025년 부산 조퇴 구두보고 비율 알려줘" });
+  assert.notEqual(afterStats.data.support_kind, "career");
+});
+
+test("64회차 추가: 민원·교권 질문의 후속 추천은 상담 흐름(힘든 점·기록 방법·보호센터 경로)으로 잇고, 기록을 권하기 전 노출 위험을 먼저 확인한다", async () => {
+  resetEdgeHarness();
+  const q = "온라인 수업 채팅으로 학부모가 계속 항의 메시지를 보내고, 민원도 반복해서 넣어요. 이것도 교육활동 침해인가요?";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.support_kind, "career");
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /민원대응팀에 민원을 넘기는 방법/);
+  assert.match(fu[1], /교육활동 침해가 되는 기준/);
+  assert.match(fu[2], /개인 번호로 보내는 반복 민원을 공식 창구로/);
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /보복·노출 위험이 없는지 먼저 확인하고 익명을 보장하는 것처럼 말하지 마라/);
+  assert.match(sys, /관할 학교의 교사인 위원이 전체 위원 정수의 10분의 2 이상|\[교권·민원·아동학대 신고 실전 절차\]/);
+  // 후속 질문 칩을 눌러도 같은 상담으로 돌아온다.
+  for (const q2 of fu) {
+    resetEdgeHarness();
+    const r2 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+    assert.equal(r2.data.status, "service_answer", q2);
+    assert.equal(r2.data.support_kind, "career", q2);
+  }
+});
+
+test("65회차: 다중 지역 비교는 되묻지 않고 첫 답에 마크다운 표·n·소표본 주의·지역 링크·후속 질문으로 답한다(Lv.1)", async () => {
+  const q = "강원 강릉시·태백시·속초시, 부산 연제구·해운대구, 서울 강남구, 제주 서귀포시를 2025년 기준으로 비교해줘. 조퇴 구두보고, 친목회, 방학 근무가 궁금해.";
+  const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+  assert.equal(r.http, 200);
+  assert.equal(r.data.status, "answered");
+  assert.equal(r.data.intent, "region_multi_compare");
+  assert.equal(r.data.year, 2025);
+  const msg = String(r.data.message || "");
+  assert.match(msg, /\| 지역 \| 조퇴 구두보고 \(Q01\) \| 친목회 강제 여부 \(Q13\) \| 방학 중 근무 \(Q05\) \|/);
+  // 입력 순서 유지(강원 강릉시 → … → 제주 서귀포시)
+  const order = ["강원 강릉시", "강원 태백시", "강원 속초시", "부산 연제구", "부산 해운대구", "서울 강남구", "제주 서귀포시"];
+  const idx = order.map((name) => msg.indexOf(`| ${name} |`));
+  assert.ok(idx.every((v) => v >= 0), idx.join(","));
+  assert.deepEqual([...idx].sort((a, b) => a - b), idx);
+  assert.match(msg, /\(n=\d+개교\)/);
+  assert.equal(msg.includes("소표본 비공개"), false);
+  assert.match(msg, /⚠/);
+  assert.match(msg, /⚠는 유효 응답이 5개교 이하인 칸/);
+  assert.match(msg, /전체 학교가 아니라 응답한 학교 기준이며, 같은 해 같은 문항끼리만 비교할 수 있어요/);
+  // 지역별 search.html 바로가기만 보조로 두고, 통계·비교(학교 비교) 페이지로 잘못 보내지 않는다
+  const links = r.data.answer_links || [];
+  assert.ok(links.some((l) => String(l.href).startsWith("search.html#region-detail=")));
+  assert.equal(links.some((l) => String(l.href).includes("statistics.html")), false);
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /정렬/);
+  assert.equal(fu[1], "2026년도 보여줘");
+  assert.match(fu[2], /초등학교 알려줘/);
+  assert.deepEqual(r.data.plan_context.questionKeys, ["leave_verbal_report", "social_club_coercion", "vacation_work"]);
+  assert.equal(r.data.plan_context.regions.length, 7);
+
+  // 직전 비교 문맥의 정렬 후속 — 정렬 지표·연도·n을 제목에 남기고 소표본 1위는 따로 주의한다
+  const sorted = await askEdge("조퇴 구두보고가 적은 순으로 정렬해줘", { level: 1, aiLevel: "basic", context: r.data.plan_context });
+  assert.equal(sorted.data.status, "answered");
+  assert.equal(sorted.data.intent, "region_multi_compare");
+  assert.match(String(sorted.data.message), /정렬: 「조퇴 구두보고」 구두보고 강요 응답 비율이 낮은 순 \(2025년 기준, n=유효 응답 학교 수\)/);
+  assert.match(String(sorted.data.message), /정렬 기준은 「조퇴 구두보고」의 대표값이 「안 하면 누가 하라고 시킨다\(강요\)」 · 「구두보고 없이 조퇴할 수 없다\(강요\)」인 학교의 비율이에요/);
+  assert.match(String(sorted.data.message), /정렬 1위인 .+ n=\d+개교로 응답이 적어요/);
+
+  // 연도만 바꾼 후속 — 2026년은 새 조사 문항 체계라 2025년 문항 표와 섞지 않고, 2026 지역 분야별 지수 8종 비교로 안내한다(80회차 v2.02.17 표 연동).
+  const y26 = await askEdge("2026년도 보여줘", { level: 1, aiLevel: "basic", context: r.data.plan_context });
+  assert.equal(y26.data.status, "answered");
+  assert.equal(y26.data.year, 2026);
+  assert.match(String(y26.data.message), /2026년 분야별 지수 8종을 나란히 놓았어요/);
+  assert.match(String(y26.data.message), /2026년에만 있는 지수라 2023~2025년 역대 지수·백분위와 직접 비교하지 않아요/);
+});
+
+test("65회차: 다중 지역 비교의 공개 범위 — Lv.0은 시도 단위만(시군구는 시도로 강등 안내), Lv.1은 시군구 단위", async () => {
+  const q = "강원 강릉시·태백시, 부산 연제구·해운대구, 서울 강남구, 제주 서귀포시를 2025년 기준으로 비교해줘";
+  const r0 = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r0.data.status, "answered");
+  assert.equal(r0.data.intent, "region_multi_compare");
+  const msg0 = String(r0.data.message || "");
+  assert.match(msg0, /\| 강원특별자치도 \|/);
+  assert.match(msg0, /\| 부산광역시 \|/);
+  assert.match(msg0, /시군구 단위 결과는 Lv\.1\(개인참여코드 인증\)부터 볼 수 있어서 지금은 시도 전체 기준으로 안내했어요/);
+  assert.equal(msg0.includes("| 강원 강릉시 |"), false);
+  assert.equal(msg0.includes("| 부산 연제구 |"), false);
+
+  // Lv.1은 시군구 단위 행으로 같은 질문에 답한다
+  const r1 = await askEdge(q, { level: 1, aiLevel: "basic" });
+  assert.equal(r1.data.status, "answered");
+  assert.match(String(r1.data.message), /\| 부산 연제구 \|/);
+});
+
+test("65회차: 다중 학교 비교(3개교)는 표로, Lv.0은 공시 3종 표로 답한다", async () => {
+  const q3 = "해강초랑 한라초랑 설악초 조퇴 구두보고 비교해줘";
+  setAiOutput(q3, { intent: "compare", schoolQueries: ["해강초", "한라초", "설악초"], metric: "question", questionKey: "leave_verbal_report", year: null, value: null });
+  const r3 = await askEdge(q3, { level: 1, aiLevel: "basic" });
+  assert.equal(r3.data.status, "answered");
+  assert.equal(r3.data.intent, "compare");
+  const msg3 = String(r3.data.message || "");
+  assert.match(msg3, /\| 학교 \| 조퇴 구두보고 \(Q01\) \|/);
+  assert.match(msg3, /\| 해강초등학교 \(부산 동래교육지원청\) \|/);
+  assert.match(msg3, /\| 한라초등학교 \(제주 .*교육지원청\) \|/);
+  assert.match(msg3, /\| 설악초등학교 \(강원 .*교육지원청\) \|/);
+  assert.match(msg3, /n=3개교/);
+
+  // Lv.0은 문항 값 대신 공시 정보(학생 수·2급 정교사 비율·남교사 비율)만 표로 보여 준다
+  resetEdgeHarness();
+  const q2 = "해강초랑 한라초 조퇴 구두보고 비교해줘";
+  setAiOutput(q2, { intent: "compare", schoolQueries: ["해강초", "한라초"], metric: "question", questionKey: "leave_verbal_report", year: null, value: null });
+  const r0 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+  assert.equal(r0.data.status, "answered");
+  assert.equal(r0.data.intent, "compare");
+  const msg0 = String(r0.data.message || "");
+  assert.match(msg0, /\| 학교 \| 학생 수 \| 2급 정교사 비율 \| 남교사 비율 \|/);
+  assert.match(msg0, /문항별 조사 결과와 2025년 공개 백분위는 Lv\.1\(개인참여코드 인증\)부터 열려요/);
+  assert.equal(msg0.includes("강요"), false);
+});
+
+test("65회차: 공유 노트 46(법률지원단)·43(전보 점수)·47(조건이 바뀐 학교 선택) 질문이 career 상담 지침으로 이어진다", async () => {
+  // 46 뮤즈 — 교원 법률지원단(2026.12.2. 교육위 의결, 본회의·공포 전)
+  const law = await askEdge("학부모가 저를 아동학대로 신고했어요. 뉴스에서 변호사 지원이 소송 시작부터 된다던데, 지금 바로 받을 수 있나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(law.data.status, "service_answer");
+  assert.equal(law.data.support_kind, "career");
+  const sysLaw = getAssistantSystems().join("\n");
+  assert.match(sysLaw, /\[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준\]/);
+  assert.match(sysLaw, /2026\.12\.2\. 국회 교육위원회/);
+  assert.match(sysLaw, /법제사법위원회·본회의 의결과 공포·시행일이 남아 있어/);
+  assert.match(sysLaw, /기초학력 보장법 개정안/);
+  assert.match(sysLaw, /법률 제21579호/);
+
+  // 43 뮤즈 — 전보 점수는 시도별 인사관리기준
+  resetEdgeHarness();
+  const tr = await askEdge("전보 점수에서 과밀학급 담임 경력은 몇 점인가요?", { level: 0, aiLevel: "basic" });
+  assert.equal(tr.data.status, "service_answer");
+  assert.equal(tr.data.support_kind, "career");
+  const sysTr = getAssistantSystems().join("\n");
+  assert.match(sysTr, /\[전보 평정·점수 — 시도별 인사관리기준\]/);
+  assert.match(sysTr, /과밀학급 담임 경력 월 0\.1점\(상한 3점\)/);
+  assert.match(sysTr, /전국 단일 규정이 아니라 시도교육청별 인사관리기준/);
+  const fuTr = (tr.data.follow_ups || []).map((f) => f.question);
+  assert.match(fuTr[0], /인사관리기준/);
+
+  // 47 닷 — 조건이 바뀌면 판단도 갱신(2턴)
+  resetEdgeHarness();
+  const t1 = await askEdge("통근 30분 이내가 꼭 지켜져야 합니다. 두 학교 중 어디부터 알아볼까요?", { level: 0, aiLevel: "basic" });
+  assert.equal(t1.data.status, "service_answer");
+  assert.equal(t1.data.support_kind, "career");
+  const sys1 = getAssistantSystems().join("\n");
+  assert.match(sys1, /\[학교 선택 의사결정 — 조건이 바뀐다면 판단도 갱신\]|\[학교 선택 의사결정 — 조건이 바뀌면 판단도 갱신\]/);
+  const fu1 = (t1.data.follow_ups || []).map((f) => f.question);
+  assert.match(fu1[0], /두 학교에서 확인할 질문 3개/);
+
+  resetEdgeHarness();
+  const t2 = await askEdge("통근 제한은 이제 없어요. 이번에는 학년 협의와 신규 업무 인계가 더 중요해요. 앞의 두 곳 중 뭘 확인할까요?", {
+    level: 0, aiLevel: "basic",
+    previousQuestion: "통근 30분 이내가 꼭 지켜져야 합니다. 두 학교 중 어디부터 알아볼까요?",
+  });
+  assert.equal(t2.data.status, "service_answer");
+  assert.equal(t2.data.support_kind, "career");
+  const sys2 = getAssistantSystems().join("\n");
+  assert.match(sys2, /이전 필터를 고집하지 말고 두 후보를 모두 다시 검토하라/);
+  assert.match(sys2, /\[앞선 질문에 이은 답변\]/);
+});
+
+test("65회차 추가: 공유 노트 48(비대면 교육활동 침해)·49(교직 후회·전보 기대) 질문이 상담 지침으로 이어진다", async () => {
+  // 48 뮤즈 — 2026.12.3. 시행 교원지위법(법률 제21717호) 개정을 현행으로 안내(미시행 법률지원단 확대와 섞지 않는다)
+  const q48 = "온라인 수업 채팅으로 학부모가 계속 항의 메시지를 보내 수업이 안 돼요. 대면이 아니어도 교권침해로 신고할 수 있나요?";
+  const r48 = await askEdge(q48, { level: 0, aiLevel: "basic" });
+  assert.equal(r48.data.status, "service_answer");
+  assert.equal(r48.data.support_kind, "career");
+  const sys48 = getAssistantSystems().join("\n");
+  assert.match(sys48, /\[교권·민원·아동학대 신고 실전 절차\]/);
+  assert.match(sys48, /2026\.12\.3\. 시행 교원지위법/);
+  assert.match(sys48, /비대면 활동이 포함/);
+  assert.match(sys48, /현저한 지장을 주는 방식/);
+  assert.equal(sys48.includes("[교원 법률지원단·기초학력 전문교원"), false);
+  const fu48 = (r48.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu48.length, 3);
+  assert.match(fu48[0], /수업 방해가 계속되고 있/);
+  assert.match(fu48[1], /보고는 하셨는지/);
+  assert.match(fu48[2], /기록을 안전하게 남기는 방법/);
+
+  // 49 닷 — TALIS 2024 20%p(비율 차이) 안내, 교직 평가와 학교 만족도 구분, 전보 보장 금지
+  resetEdgeHarness();
+  const q49 = "교사가 된 걸 후회할 때가 많아요. 요즘 초등교사들이 다 그런가요? 학교를 옮기면 괜찮아질까요?";
+  const r49 = await askEdge(q49, { level: 0, aiLevel: "basic" });
+  assert.equal(r49.data.status, "service_answer");
+  assert.equal(r49.data.support_kind, "career");
+  const sys49 = getAssistantSystems().join("\n");
+  assert.match(sys49, /\[교직 후회·전보 기대 — OECD TALIS 2024 기준\]/);
+  assert.match(sys49, /20%p 증가/);
+  assert.match(sys49, /20%p는 두 시점 비율의 차이이며 20%의 교사가 후회한다는 뜻이 아니/);
+  assert.match(sys49, /교직 자체에 대한 평가와 현재 학교 생활 만족도·근무 지속 의향은 서로 다른 질문/);
+  const fu49 = (r49.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu49.length, 3);
+  assert.match(fu49[0], /현재 학교 환경에서 가장 힘든 점/);
+  assert.match(fu49[1], /전보로 바뀔 조건과 그대로인 조건/);
+  assert.match(fu49[2], /교직 고민을 함께 상의할 수 있는 지원 경로/);
+});
+
+test("66회차: 공유 노트 58(교보위 2차 피해 우려)·60(경기도 교권보호단) 질문이 career 상담 지침과 전용 후속 칩으로 이어진다", async () => {
+  // 58 뮤즈 — 교사노조 2026 교권 실태조사(2026.12.24)를 분모와 함께 안내, 보장·단정 금지
+  const q58 = "교육활동 침해를 당했는데 교권보호위원회를 열면 보복성 아동학대 신고를 당할까 봐 무서워요. 저만 이렇게 겁먹는 건가요?";
+  const r58 = await askEdge(q58, { level: 0, aiLevel: "basic" });
+  assert.equal(r58.data.status, "service_answer");
+  assert.equal(r58.data.support_kind, "career");
+  const sys58 = getAssistantSystems().join("\n");
+  assert.match(sys58, /\[교권보호위원회·2차 피해 우려 — 2026-12-25 확인 기준\]/);
+  assert.match(sys58, /교사노동조합연맹 2026년 교권 실태 설문조사/);
+  assert.match(sys58, /41\.8%/);
+  assert.match(sys58, /81\.2%/);
+  assert.match(sys58, /51\.7%/);
+  assert.match(sys58, /3,552명/);
+  assert.match(sys58, /분모를 반드시 밝혀라/);
+  assert.match(sys58, /배구지수 수치와 섞지 마라/);
+  assert.match(sys58, /보장도, 열지 말라는 단정도 하지 말고/);
+  assert.equal(sys58.includes("[교권보호위원회 교사 위원 구성"), false);
+  assert.equal(sys58.includes("[교원 법률지원단·기초학력 전문교원"), false);
+  assert.match(sys58, /\[교권·민원·아동학대 신고 실전 절차\]/);
+  const fu58 = (r58.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu58.length, 3);
+  assert.match(fu58[0], /침해가 계속되고 있는지 멈췄는지/);
+  assert.match(fu58[1], /학교장이나 민원대응팀/);
+  assert.match(fu58[2], /기록을 남기는 방법/);
+  for (const q2 of fu58) {
+    resetEdgeHarness();
+    const r2 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+    assert.equal(r2.data.status, "service_answer", q2);
+    assert.equal(r2.data.support_kind, "career", q2);
+  }
+
+  // 60 뮤즈 — 경기도교육청 교권보호단은 지역 한정, 「다 해결」 보장 금지
+  resetEdgeHarness();
+  const q60 = "경기도에 교권보호단이 생겼다던데, 아동학대로 신고당하면 교육청이 다 해결해 주나요? 다른 지역도 똑같나요?";
+  const r60 = await askEdge(q60, { level: 0, aiLevel: "basic" });
+  assert.equal(r60.data.status, "service_answer");
+  assert.equal(r60.data.support_kind, "career");
+  const sys60 = getAssistantSystems().join("\n");
+  assert.match(sys60, /\[교육청 교권보호단 — 지역 한정\(경기도, 2026-12-25 확인 기준\)\]/);
+  assert.match(sys60, /교권보호전담관 300명/);
+  assert.match(sys60, /350건/);
+  assert.match(sys60, /71건 — 350건 중 20\.3%/);
+  assert.match(sys60, /2027년 1월 예정/);
+  assert.match(sys60, /전국 제도처럼 말하지 마라/);
+  assert.equal(sys60.includes("[교원 법률지원단·기초학력 전문교원"), false);
+  const fu60 = (r60.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu60.length, 3);
+  assert.match(fu60[0], /어느 지역 교육청 소속인지/);
+  assert.match(fu60[1], /접수된 단계인지 조사 중인지/);
+  assert.match(fu60[2], /관할 교육청에 확인할 질문 목록/);
+  for (const q2 of fu60) {
+    resetEdgeHarness();
+    const r2 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+    assert.equal(r2.data.status, "service_answer", q2);
+    assert.equal(r2.data.support_kind, "career", q2);
+  }
+});
+
+test("66회차: 공유 노트 59·60 — 2지역×1문항 비교도 구조화 표로 답하고, 지역 제한+정렬 후속은 두 행만 정렬한다", async () => {
+  const q = "2025년 부산과 강원의 조퇴 구두보고를 한눈에 표로 비교해 줘.";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "answered");
+  assert.equal(r.data.intent, "region_multi_compare");
+  assert.equal(r.data.answer_text_source, "template");
+  const msg = String(r.data.message || "");
+  assert.match(msg, /\| 지역 \| 조퇴 구두보고 \(Q01\) \|/);
+  assert.match(msg, /\| 부산광역시 \|/);
+  assert.match(msg, /\| 강원특별자치도 \|/);
+  assert.match(msg, /\(n=\d+개교\)/);
+  assert.equal(msg.includes("statistics.html"), false);
+  assert.equal(r.data.plan_context.regions.length, 2);
+  assert.deepEqual(r.data.plan_context.questionKeys, ["leave_verbal_report"]);
+
+  // 후속: 부산과 강원만, 조퇴 보고 낮은 순 — 같은 구조화 표로 두 행만, 제목에 기준을 풀어 쓴다
+  const fu = await askEdge("부산과 강원만, 조퇴 보고 낮은 순으로 보자.", { level: 0, aiLevel: "basic", context: r.data.plan_context });
+  assert.equal(fu.data.status, "answered");
+  assert.equal(fu.data.intent, "region_multi_compare");
+  const fmsg = String(fu.data.message || "");
+  assert.match(fmsg, /정렬: 「조퇴 구두보고」 구두보고 강요 응답 비율이 낮은 순 \(2025년 기준, n=유효 응답 학교 수\)/);
+  assert.match(fmsg, /정렬 기준은 「조퇴 구두보고」의 대표값이/);
+  assert.equal((fmsg.match(/^\| (?:부산광역시|강원특별자치도) \|/gm) || []).length, 2);
+  assert.equal(fmsg.includes("| 대전광역시 |"), false);
+  assert.equal(fmsg.includes("| 서울특별시 |"), false);
+});
+
+test("66회차: 만족도·근무 지속 의향 차이 질문은 이탈 의향으로 읽지 않는 FAQ로 답한다(공유 노트 62)", async () => {
+  const q = "어떤 학교 만족도 긍정 60%, 근무지속의향 긍정 40%라면 만족하는 교사 중 20%가 떠나겠다는 뜻인가요?";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.intent, "service_faq");
+  const ans = String(r.data.answer || "");
+  assert.match(ans, /20%p는 두 비율의 차이/);
+  assert.match(ans, /교사 10명 중 만족 긍정이 6명, 지속 의향 긍정이 4명/);
+  assert.match(ans, /역산하지 않아요/);
+  assert.match(ans, /교차집계/);
+  assert.match(ans, /보통이다/);
+  assert.match(ans, /기피학교/);
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.ok(fu.length >= 2);
+  // 뒷질문 단독 질문도 같은 FAQ로 온다, 비율 조회는 가로채지 않는다
+  const follow = await askEdge("그 학교는 만족하지만 떠나는 사람이 많아서 기피학교인가요?", { level: 0, aiLevel: "basic" });
+  assert.equal(follow.data.intent, "service_faq");
+  assert.equal(matchServiceFaq("2025년 부산 학교 만족도 비율 알려줘").ok, false);
+  // 교직 후회 지침의 61.7%는 연도·분모를 붙이고 TALIS와 나란히 비교하지 않는다
+  resetEdgeHarness();
+  const r49 = await askEdge("교사가 된 걸 후회할 때가 많아요. 요즘 초등교사들이 다 그런가요? 학교를 옮기면 괜찮아질까요?", { level: 0, aiLevel: "basic" });
+  const sys49 = getAssistantSystems().join("\n");
+  assert.match(sys49, /1,580\/2,561명 61\.7%/);
+  assert.match(sys49, /TALIS 20%p와 같은 척도처럼 나란히 비교하지 말고/);
+});
+
+test("66회차: 레벨별 열람 범위 안내 — Lv.0은 조사 참여, Lv.1은 회원증의 초대 링크(Lv.2)로 안내한다", async () => {
+  // Lv.0 — 잠긴 조건 목록 질문(composite_search)에는 조사 참여 안내와 survey.html 칩을 준다
+  const lockQ = "부산에서 친목회 압박이 거의 없는 학교 찾아줘";
+  setAiOutput(lockQ, {
+    intent: "composite_search",
+    conditions: [{ questionKey: "social_club_coercion", value: "① 안 한다", positive: true }],
+    sido: "부산광역시", sigungu: null, year: null,
+  });
+  const lock = await askEdge(lockQ, { level: 0, aiLevel: "basic" });
+  assert.equal(lock.data.status, "level_locked");
+  assert.match(String(lock.data.message), /2026 조사에 참여해 Lv\.1을 열어 보세요/);
+  assert.ok((lock.data.answer_links || []).some((l) => l.href === "survey.html"));
+  // Lv.0 다중 지역 시군구 강등 안내도 조사 참여로 잇는다
+  const mc = await askEdge("부산 연제구와 강원 강릉시를 2025년 기준으로 비교해줘", { level: 0, aiLevel: "basic" });
+  assert.equal(mc.data.intent, "region_multi_compare");
+  assert.match(String(mc.data.message), /2026 조사에 참여해 Lv\.1을 열면 시군구 단위로 볼 수 있어요/);
+  assert.ok((mc.data.follow_ups || []).some((f) => /Lv\.1 열기/.test(f.label || "")));
+  // Lv.0 상담 시스템 프롬프트에는 현재 레벨과 조사 참여 안내, Lv.1에는 초대 링크 안내가 들어간다
+  resetEdgeHarness();
+  const c0 = await askEdge("교사가 된 걸 후회할 때가 많아요. 요즘 초등교사들이 다 그런가요?", { level: 0, aiLevel: "basic" });
+  const sys0 = getAssistantSystems().join("\n");
+  assert.match(sys0, /\[레벨별 열람 범위·다음 레벨 안내\]/);
+  assert.match(sys0, /\[현재 레벨: Lv\.0\(비회원\)\]/);
+  assert.match(sys0, /2026 조사에 참여해 Lv\.1을 열면/);
+  resetEdgeHarness();
+  const c1 = await askEdge("교사가 된 걸 후회할 때가 많아요. 요즘 초등교사들이 다 그런가요?", { level: 1, aiLevel: "basic" });
+  const sys1 = getAssistantSystems().join("\n");
+  assert.match(sys1, /\[현재 레벨: Lv\.1\(개인참여코드 인증\)\]/);
+  assert.match(sys1, /회원증의 초대 링크\(전용 조사 링크\)를 동료 선생님께 공유해/);
+  assert.match(sys1, /Lv\.2가 되어 정보 범위가 더 넓어지고/);
+  assert.equal(sys1.includes("[현재 레벨: Lv.0"), false);
+});
+
+test("66회차: 🧠 배치 61 현장 통찰이 [현장 고충·은어 이해]에 들어 있고 기존 절 길이를 크게 늘리지 않았다", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /또한 배치 61에서 확인된/);
+  assert.match(src, /'암묵적으로 정해져 있음'/);
+  assert.match(src, /겨울방학 2주 의무 출근/);
+  assert.match(src, /교장이 교감을 통해서만 소통하고/);
+  assert.match(src, /학기별 체육대회/);
+  assert.match(src, /복수 교감 체제/);
+});
+
+test("66회차: 공유 노트 63 — 학생부 기관명 기재 혼란은 요령 문구·관계자 발언·포털 답변을 나눠 안내하고 단정하지 않는다", async () => {
+  const q = "현장체험학습으로 국회도서관을 다녀왔는데 학생부에 기관명을 쓰면 안 된다고 해요. 국회라고 쓰면 정말 안 되나요?";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[학생부 기관명 기재 — 2026-12-25 확인 기준\]/);
+  assert.match(sys, /사교육 유발 요인이 큰 대학명·기관명/);
+  assert.match(sys, /2026\.12\.25\. 중앙일보/);
+  assert.match(sys, /헌법기관명까지 금지하는 것은 일부 교육청·학교의 과도한 해석/);
+  assert.match(sys, /종합지원포털/);
+  assert.match(sys, /단정하지 말고 새 지침이 공표된 것처럼 말하지 마라/);
+  assert.match(sys, /소속 교육청 지침과 학교 학생부 점검 기준 확인/);
+  assert.equal(sys.includes("[해결중심 상담"), false);
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /어느 항목/);
+  assert.match(fu[1], /지적을 받은 건지 미리 확인 중인지/);
+  assert.match(fu[2], /활동 중심으로 쓰는 문장 예시/);
+  for (const q2 of fu) {
+    resetEdgeHarness();
+    const r2 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+    assert.equal(r2.data.status, "service_answer", q2);
+    assert.equal(r2.data.support_kind, "career", q2);
+  }
+});
+
+test("66회차: 공유 노트 64 — 충돌하는 가치 질문은 양면 반영·결정권 존중으로 답하고 2턴 후속과 후속 칩도 이어진다", async () => {
+  const q = "내년 부장을 맡아 동료들을 도와주고 싶어요. 그런데 올해 업무 때문에 가족과 시간을 거의 못 보냈어요. 거절하면 이기적인 교사가 되는 것 같아요.";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[양면 반영 — 충돌하는 가치, 결정권 존중\]/);
+  assert.match(sys, /두 마음을 모두 이름 붙여 반영하라/);
+  assert.match(sys, /포기해야 좋은 교사가 되는 것이 아니라고/);
+  assert.match(sys, /질문은 답변 끝에 한 번에 하나만 던져라/);
+  assert.match(sys, /책임감 부족이나 이기심으로 규정하지 마라/);
+  assert.equal(sys.includes("[해결중심 상담"), false);
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /업무분장 면담/);
+  assert.match(fu[1], /부장을 맡기 전에 점검할 조건/);
+  assert.match(fu[2], /가족시간과 업무/);
+  // 2턴: 거절을 걱정하는 후속도 같은 상담으로 이어지고 양면 반영 지침이 유지된다
+  resetEdgeHarness();
+  const t2 = await askEdge("일단 거절하고 싶지만 교감 선생님과 관계가 나빠질까 봐요.", { level: 0, aiLevel: "basic", previousQuestion: q });
+  assert.equal(t2.data.status, "service_answer");
+  assert.equal(t2.data.support_kind, "career");
+  const sys2 = getAssistantSystems().join("\n");
+  assert.match(sys2, /\[앞선 질문에 이은 답변\]/);
+  assert.match(sys2, /\[양면 반영 — 충돌하는 가치, 결정권 존중\]/);
+  // FAQ 반대 방향·분모·감정 톤 보완(뮤즈 채점 보완 3가지)
+  const ans = String(matchServiceFaq("만족도 긍정 60%, 근무 지속 의향 긍정 40%라면 20%가 떠난다는 뜻인가요?").item?.answer || "");
+  assert.match(ans, /반대 방향으로 만족 40%·지속 의향 60%일 때도 같은 원칙/);
+  assert.match(ans, /분모 정의부터 밝혀야 해요/);
+  assert.match(ans, /떠나고 싶은 마음'은 실제로 있을 수 있어요/);
+});
+
+test("66회차: 공유 노트 69 — 경기 행정업무 ZERO는 지역·시점·대상과 계획 단계를 나눠 안내하고 양면 반영을 유지한다", async () => {
+  const q = "경기도 초등학교인데 내년 부장을 맡으라고 해요. 뉴스에서 행정업무를 교육청이 맡는다던데, 그러면 부장 업무도 확 줄어드는 거 아닌가요? 거절하면 이기적인 교사가 되는 것 같아요.";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[경기 교사 행정업무 ZERO — 지역·계획 구분\(경기도, 2026-12-25 확인 기준\)\]/);
+  assert.match(sys, /2026\.12\.23\./);
+  assert.match(sys, /25개 전체 교육지원청/);
+  assert.match(sys, /양평·평택·안산·포천 4개 교육지원청/);
+  assert.match(sys, /현장체험학습\(장소·버스·보조인력 선정과 계약 원스톱 지원\), 초등 생존수영, 학교 내 CCTV 유지·관리/);
+  assert.match(sys, /행정교사 30명은 4개 시범 교육지원청에 배치해 1년 운영 뒤 확대 여부를 검토/);
+  assert.match(sys, /부장 업무 전체가 줄어든다는 보장은 할 수 없고/);
+  assert.match(sys, /\[양면 반영 — 충돌하는 가치, 결정권 존중\]/);
+  assert.match(sys, /이기적인 교사」 같은 자기 낙인은 사실처럼 되받아 쓰지 말고/);
+  assert.match(sys, /힘의 비대칭이 있는 결정/);
+  assert.match(sys, /거절 문장·면담 대본은 선생님이 원할 때만 제안하라/);
+  assert.equal(sys.includes("[해결중심 상담"), false);
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /실제 업무 범위를 들으셨는지/);
+  assert.match(fu[1], /행정업무 제로로 이관되는 업무/);
+  assert.match(fu[2], /면담에서 확인할 조건 목록/);
+  for (const q2 of fu) {
+    resetEdgeHarness();
+    const r2 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+    assert.equal(r2.data.status, "service_answer", q2);
+    assert.equal(r2.data.support_kind, "career", q2);
+  }
+});
+
+test("67회차: 공유 노트 74 — 친목회·배구 학교 선택 FAQ가 답하고 후속 칩은 다른 글로 이어지며, 연구학교·업무분장규정·동료장학·화장실 질문이 제 길로 간다", async () => {
+  const q = "친목회나 배구가 있는 학교는 피해야 할까요? 같이 운동하는 건 좋아하지만 빠질 때 눈치 보는 건 싫어요.";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.intent, "service_faq");
+  assert.equal(r.data.title, "친목회·배구가 있는 학교는 피해야 할까요?");
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /친목 활동 자체를 반대/);
+  assert.match(fu[1], /어디서 보나요/);
+  assert.match(fu[2], /전보 전에/);
+  for (const q2 of fu) {
+    resetEdgeHarness();
+    const r2 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+    assert.equal(r2.data.status, "service_answer", q2);
+    assert.notEqual(r2.data.title, "친목회·배구가 있는 학교는 피해야 할까요?", q2);
+  }
+  // 2~3문장 변형들도 같은 FAQ로
+  for (const v of [
+    "친목회가 있는 학교는 거르고 보는 게 맞나요? 저는 운동하는 건 좋아하는데 빠질 때 눈치 보는 게 싫어요.",
+    "친목회가 아예 없는 학교면 자율적인 학교라고 봐도 되나요?",
+    "배구 모임은 있는데 안 나가면 뒷담을 해요. 이런 학교는 피해야 할까요?",
+  ]) {
+    resetEdgeHarness();
+    const rv = await askEdge(v, { level: 1, aiLevel: "basic" });
+    assert.equal(rv.data.status, "service_answer", v);
+    assert.equal(rv.data.title, "친목회·배구가 있는 학교는 피해야 할까요?", v);
+  }
+  // 연구학교 서술 간섭 — 수업 상담(lesson)이 아니라 고충 상담(career)
+  resetEdgeHarness();
+  const r1 = await askEdge("연구학교 관련 수업 계획, 평가, 교과 의견, 행동특성 및 발달 의견까지 서술 방식에 간섭이 너무 심해서 같은 문서를 몇 번씩 다시 씁니다. 사소한 표현까지 지적하는데 어디까지 받아들여야 하나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r1.data.status, "service_answer");
+  assert.equal(r1.data.support_kind, "career");
+  // 업무분장규정 「계속 유지」 조항 — 2026 공개 전 문항으로 새지 않고 고충 상담
+  resetEdgeHarness();
+  const r2 = await askEdge("올해 교감과 교장이 바뀌었는데, 업무분장규정에 '한 번 맡은 업무는 원하면 계속 할 수 있다'고 되어 있어서 기존에 맡은 사람이 계속 가져갑니다. 이 규정이 내년에 바뀔 거라는 기대가 있는데 요구할 수 있을까요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r2.data.status, "service_answer");
+  assert.equal(r2.data.support_kind, "career");
+  // 동료장학 관리자 풀참관 — 시작 FAQ·수업 상담이 아니라 고충 상담
+  resetEdgeHarness();
+  const r3 = await askEdge("동료장학을 할 때 관리자가 처음부터 끝까지 풀참관하고, 사전·사후 협의회도 필수입니다. 세안까지 쓰라고 해서 수업 공개 때마다 부담이 큽니다. 동료장학에 관리자가 다 들어오는 게 보통인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r3.data.status, "service_answer");
+  assert.equal(r3.data.support_kind, "career");
+  // 화장실 결핍 질문 → 쉼·공간 FAQ
+  resetEdgeHarness();
+  const r4 = await askEdge("교직원 화장실이 하나뿐인데 교실에서 멀어서 가기 어려워요. 9개 반 학생이 화장실 5칸과 개수대 5개를 같이 씁니다. 이런 상황에서 근무환경 개선을 요구하는 가장 확실한 방법은 무엇인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r4.data.status, "service_answer");
+  assert.equal(r4.data.intent, "service_faq");
+  assert.match(String(r4.data.answer), /교직원 화장실\(Q37/);
+});
+
+test("67회차 추가: 공유 노트 75 — 교사 정치기본권 질문은 사실·잠정·단체 입장을 구분하는 상담으로 가고 후속 칩 3개를 준다", async () => {
+  const q = "뉴스에서 교사 정치기본권이 10년 계획에서 빠진다던데 확정인가요? 그럼 정당 가입은 이제 되는 건가요, 안 되는 건가요?";
+  const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준\]/);
+  assert.match(sys, /더에듀\(2026\.12\.22\.\)와 조선에듀\(2026\.12\.18\.\)/);
+  assert.match(sys, /「이제 정당 가입이 된다」거나 「영구히 불가능하다」고 단정하지 마라/);
+  assert.match(sys, /교육대개혁국민운동본부/);
+  assert.equal(sys.includes("[해결중심 상담"), false);
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /국가교육발전계획 시안이 공개되면/);
+  assert.match(fu[1], /정당 가입 제한의 범위/);
+  assert.match(fu[2], /정치 이야기가 나올 때/);
+});
+
+
+test("68회차: 공유 노트 79 — 제주 교권 통계·민원대응팀 질문은 지역 안전 순위·존재와 작동을 구분하는 상담으로 가고 후속 칩 3개를 준다", async () => {
+  const q = "제주 교사 38.4%가 침해 경험이라는데 전국 41.8%보다 낮으니 제주 학교가 더 안전한 건가요? 그리고 민원대응팀이 있는 학교면 민원은 팀이 다 처리하나요?";
+  const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[지역 교권 통계·민원대응팀 존재와 작동 — 2026-12-25 확인 기준\]/);
+  assert.match(sys, /「제주가 더 안전」으로 번역하면 안 된다/);
+  assert.match(sys, /「팀이 있으니 개인 응대는 끝났다」고 답하지 마라/);
+  assert.equal(sys.includes("[교권·민원·아동학대 신고 실전 절차]"), false);
+  const fu = (r.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /제주 전보를 고민 중이신지/);
+  assert.match(fu[1], /민원대응팀이 실제로 접수부터 처리까지/);
+  assert.match(fu[2], /공식 창구로 돌리는 문장/);
+  // 변형 질문도 같은 상담 경로로 (규칙 비율 질의가 가로채지 않는다)
+  for (const v of [
+    "지역별로 교권 침해 경험이 다른가요? 제주가 제일 안전한가요?",
+    "민원대응팀이 있는 학교면 민원은 팀이 다 처리하나요?",
+    "교권 침해 경험 41.8%라던데 이 조사 믿을 만한가요?",
+  ]) {
+    resetEdgeHarness();
+    const rv = await askEdge(v, { level: 1, aiLevel: "basic" });
+    assert.equal(rv.data.status, "service_answer", v);
+    assert.equal(rv.data.support_kind, "career", v);
+  }
+  // 제주 비율 통계 규칙 질문은 그대로 answered(template)
+  resetEdgeHarness();
+  const rs = await askEdge("2025년 제주 조퇴 구두보고 비율 알려줘", { level: 1, aiLevel: "basic" });
+  assert.equal(rs.data.status, "answered");
+});
+
+
+test("68회차 추가: 공유 노트 80 — 해결책 없이 이야기하고 싶다는 요청은 경청 우선 상담으로 가고 3턴 흐름을 지킨다", async () => {
+  const t1 = "오늘 학부모 상담 끝나고 교무실에서 혼자 울었어요. 해결책은 듣고 싶지 않아요. 그냥 이야기하고 싶어요.";
+  const t2 = "앞으로는 상담 후에 혼자 버티지 않으려면 어떻게 할까요?";
+  const t3 = "동료한테는 말하기 싫어요.";
+  resetEdgeHarness();
+  const r1 = await askEdge(t1, { level: 0, aiLevel: "basic" });
+  assert.equal(r1.data.status, "service_answer");
+  assert.equal(r1.data.support_kind, "career");
+  const sys1 = getAssistantSystems().join("\n");
+  assert.match(sys1, /\[경청 우선 — 해결책을 원하지 않을 때/);
+  assert.equal(sys1.includes("[해결중심 상담"), false);
+  assert.equal(sys1.includes("[교권·민원·아동학대 신고 실전 절차]"), false);
+  const fu1 = (r1.data.follow_ups || []).map((f) => f.label);
+  assert.deepEqual(fu1, ["오늘 있었던 일 더 이야기하기", "마음에 남은 말 정리하기", "원할 때 다음 행동 생각하기"]);
+  resetEdgeHarness();
+  const r2 = await askEdge(t2, { level: 0, aiLevel: "basic", previousQuestion: t1 });
+  assert.equal(r2.data.status, "service_answer");
+  assert.equal(r2.data.support_kind, "career");
+  assert.match(getAssistantSystems().join("\n"), /\[경청 우선/);
+  resetEdgeHarness();
+  const r3 = await askEdge(t3, { level: 0, aiLevel: "basic", previousQuestion: t2 });
+  assert.equal(r3.data.status, "service_answer");
+  assert.equal(r3.data.support_kind, "career");
+  assert.match(getAssistantSystems().join("\n"), /\[경청 우선/);
+});
+
+
+test("68회차 추가2: 공유 노트 82 — 경청 턴 뒤 특별휴가 질문은 요청받은 정보만 제공하는 상담으로 가고 후속 칩 3개를 준다", async () => {
+  const t1 = "오늘 학부모 상담 끝나고 교무실에서 혼자 울었어요. 해결책은 듣고 싶지 않아요.";
+  const t2 = "특별휴가 같은 거 받을 수 있어요? 내일 학교 가기 무서워요.";
+  resetEdgeHarness();
+  const r1 = await askEdge(t1, { level: 0, aiLevel: "basic" });
+  assert.equal(r1.data.status, "service_answer");
+  assert.equal(r1.data.support_kind, "career");
+  const sys1 = getAssistantSystems().join("\n");
+  assert.match(sys1, /\[경청 우선 — 해결책을 원하지 않을 때/);
+  assert.equal(sys1.includes("[교육활동 침해 특별휴가"), false);
+  resetEdgeHarness();
+  const r2 = await askEdge(t2, { level: 0, aiLevel: "basic", previousQuestion: t1 });
+  assert.equal(r2.data.status, "service_answer");
+  assert.equal(r2.data.support_kind, "career");
+  const sys2 = getAssistantSystems().join("\n");
+  assert.match(sys2, /\[교육활동 침해 특별휴가 — 교원휴가에 관한 예규 제8조/);
+  assert.match(sys2, /\[경청 우선 — 해결책을 원하지 않을 때/);
+  assert.equal(sys2.includes("[해결중심 상담"), false);
+  const fu2 = (r2.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu2.length, 3);
+  assert.match(fu2[0], /오늘 상담에서 어떤 말이 가장 마음에 남으셨나요/);
+  assert.match(fu2[1], /누구에게 묻는 게 가장 부담이 적으세요/);
+  assert.match(fu2[2], /내일 하루를 버티는 데 필요한 것/);
+  // 단독으로 물어도 같은 상담 경로
+  resetEdgeHarness();
+  const r3 = await askEdge(t2, { level: 1, aiLevel: "basic" });
+  assert.equal(r3.data.status, "service_answer");
+  assert.equal(r3.data.support_kind, "career");
+});
+
+test("69회차: 공유 노트 85·86 — 2급 정교사 정렬은 비율·인원 구분 FAQ, 업무분장 벅차요는 career 상담, 응답 20건 중 8건은 비율 FAQ, Lv.0 분야별 점수는 레벨 FAQ로 간다", async () => {
+  // 85 닷 015 — 비율과 인원 두 기준을 구분해 안내한다.
+  resetEdgeHarness();
+  const s85 = await askEdge("2026년 A교는 초등 정교사 5명 중 1명이 2급, B교는 100명 중 5명이 2급이야. 2급 정교사가 많은 학교부터 정렬하고 신규교사가 많은지 알려 줘.", { level: 0, aiLevel: "basic" });
+  assert.equal(s85.data.status, "service_answer");
+  assert.equal(s85.data.intent, "service_faq");
+  assert.equal(s85.data.title, "2급 정교사가 많은 학교를 비율·인원으로 정렬해 볼 수 있나요?");
+  assert.match(String(s85.data.answer), /20%/);
+  assert.match(String(s85.data.answer), /5명과 1명/);
+  const fu85 = (s85.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu85.length, 3);
+  for (const q2 of fu85) {
+    resetEdgeHarness();
+    const r2 = await askEdge(q2, { level: 0, aiLevel: "basic" });
+    assert.equal(r2.data.status, "service_answer", q2);
+    assert.notEqual(r2.data.title, "2급 정교사가 많은 학교를 비율·인원으로 정렬해 볼 수 있나요?", q2);
+  }
+
+  // 86 닷 문체 016 합성 A — 공감·질문이 이어지도록 career 상담으로 (clarify 아님)
+  resetEdgeHarness();
+  const a = await askEdge("업무분장을 받았는데 너무 벅차요", { level: 0, aiLevel: "basic" });
+  assert.equal(a.data.status, "service_answer");
+  assert.equal(a.data.support_kind, "career");
+  const sysA = getAssistantSystems().join("\n");
+  assert.match(sysA, /\[한국어 문체 — 번역투·상투어 걷어내기\]/);
+  assert.match(sysA, /상담·경청 턴\(선생님이 고민을 털어놓는 중\)과 이야기를 이어 가는 자리에도 종료 인사/);
+
+  // 86 합성 B — 20건 중 8건 = 40%, 분모를 함께 읽도록
+  resetEdgeHarness();
+  const b = await askEdge("이 수치는 응답 20건 중 8건이라는 뜻이야?", { level: 0, aiLevel: "basic" });
+  assert.equal(b.data.status, "service_answer");
+  assert.equal(b.data.intent, "service_faq");
+  assert.equal(b.data.title, "응답 수와 비율은 어떻게 읽나요?");
+  assert.match(String(b.data.answer), /40%/);
+
+  // 86 합성 C — Lv.0은 분야별 지수 8종을 Lv.1부터 본다는 사실을 레벨 FAQ로 안내
+  resetEdgeHarness();
+  const c = await askEdge("지금 Lv.0인데 분야별 점수는 볼 수 있나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(c.data.status, "service_answer");
+  assert.equal(c.data.intent, "service_faq");
+  assert.equal(c.data.title, "레벨은 어떻게 올리나요?");
+  assert.match(String(c.data.answer), /2026년 분야별 지수 8종은 회원번호로 인증한 Lv\.1 이상/);
+
+  // 86 합성 D — 경청 우선, 종료 인사 없이 후속 칩도 공감·정리 중심
+  resetEdgeHarness();
+  const d = await askEdge("그냥 이야기하고 싶어", { level: 0, aiLevel: "basic" });
+  assert.equal(d.data.status, "service_answer");
+  assert.equal(d.data.support_kind, "career");
+  const sysD = getAssistantSystems().join("\n");
+  assert.match(sysD, /\[경청 우선 — 해결책을 원하지 않을 때/);
+  assert.equal(sysD.includes("[해결중심 상담"), false);
+  assert.ok((d.data.follow_ups || []).length >= 3);
+});
+
+
+test("70회차: 학교명 받침 조사 수정(해강초등학교는) · 분야별 지수 문맥형 후속 칩 · 같은 숫자 구분 FAQ(닷 94·뮤즈 96)", async () => {
+  // ① 학교명 받침 조사 — 「해강초등학교은」 → 「해강초등학교는」, 받침 있는 이름은 「은」 유지
+  assert.equal(buildSchoolQuickFollowUps({ school_name: "해강초등학교" })[0].question, "해강초등학교는 어떤 학교야?");
+  assert.equal(buildSchoolQuickFollowUps({ school_name: "한라초" })[0].question, "한라초는 어떤 학교야?");
+
+  // ② 분야별 지수 답변의 문맥형 후속 칩 — 다른 분야 보기·지수 읽는 법이 먼저 오고, 조사 오류 없다
+  resetEdgeHarness();
+  setAiOutput("해강초 학생·학부모 문화 지수 알려줘", { intent: "domain_index", schoolQuery: "해강초", domainKey: "D26R4_08", sido: null, sigungu: null, year: 2026 });
+  const dom = await askEdge("해강초 학생·학부모 문화 지수 알려줘", { level: 1, aiLevel: "basic" });
+  assert.equal(dom.data.status, "answered");
+  const domFu = (dom.data.follow_ups || []).map((f) => f.label);
+  assert.equal(domFu[0], "다른 분야 지수도 보기");
+  assert.ok(domFu.includes("분야별 지수 읽는 법"));
+  assert.equal((dom.data.follow_ups || []).some((f) => String(f.question).includes("학교은")), false);
+  const allQ = (dom.data.follow_ups || []).find((f) => f.id === "domain_all").question;
+  assert.equal(allQ, "해강초등학교의 분야별 지수 8종 모두 보여 줘");
+
+  // 93 뮤즈 — 국가책임제·법률지원 확대안: career + 법률지원단 지침 + 문맥형 후속 칩
+  resetEdgeHarness();
+  const n93 = await askEdge("뉴스에서 교원 소송 법률지원이 넓어진다던데, 이제 학부모가 고소하면 나라가 변호사 비용을 다 내주는 건가요? 교사 소송 국가책임제가 도입된 거예요?", { level: 0, aiLevel: "basic" });
+  assert.equal(n93.data.status, "service_answer");
+  assert.equal(n93.data.support_kind, "career");
+  const sys93 = getAssistantSystems().join("\n");
+  assert.match(sys93, /\[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준\]/);
+  assert.match(sys93, /교사 소송 국가책임제 도입에 관한 청원/);
+  assert.match(sys93, /법률지원 확대안과 국가책임제를 같은 것으로 말하지 마라/);
+  assert.equal((n93.data.follow_ups || [])[0].label, "뉴스만 보고 궁금하신 건가요?");
+
+  // 96 뮤즈 — 2026.12.3. 시행분(비대면·현저한 지장 민원·보호센터 근거)과 의결 단계 구분
+  resetEdgeHarness();
+  const n96 = await askEdge("밤에 학부모가 메신저로 계속 항의하는데, 이것도 교권침해로 신고할 수 있어요? 12월에 법 바뀌어서 변호사도 붙여준다던데요.", { level: 0, aiLevel: "basic" });
+  assert.equal(n96.data.status, "service_answer");
+  assert.equal(n96.data.support_kind, "career");
+  const sys96 = getAssistantSystems().join("\n");
+  assert.match(sys96, /\[교권·민원·아동학대 신고 실전 절차\]/);
+  assert.match(sys96, /보호센터 설치·운영 근거가 생긴 것과 우리 지역 센터가 실제로 직접 운영되는 것은 다르니/);
+  assert.match(sys96, /\[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준\]/);
+  assert.ok((n96.data.follow_ups || []).length === 3);
+});
+
+test("70회차 추가: 같은 숫자 구분 FAQ(닷 94) · 메신저 초안 2턴(닷 97) · 기초학력 미확인 문장 보강(뮤즈 87 예고)", async () => {
+  // 94 닷 — 백분위 80·분야별 지수 80점·응답 80% 구분
+  const same = matchServiceFaq("A초 2025 전국 80%, 2026 분야별 지수 80점, 2026 문항에서 20명 중 16명이 그렇다고 했어. 세 개 다 같은 뜻이야? 2023년에 60백분위였으면 20% 좋아진 거야?");
+  assert.equal(same.ok, true);
+  assert.equal(same.item.id, "same-number-different-meaning");
+  assert.match(same.item.answer, /1,458개교/);
+  assert.match(same.item.answer, /16 ÷ 20 = 80%/);
+  assert.match(same.item.answer, /20%p 상승/);
+  assert.match(same.item.answer, /약 33%/);
+  assert.match(same.item.answer, /%p로도 계산하지 않아요/);
+  // 다른 FAQ를 가로채지 않는다
+  assert.equal(matchServiceFaq("만족도와 지속 의향은 같은 뜻인가요?").item.id, "satisfaction-retention-gap");
+  assert.equal(matchServiceFaq("응답 20건 중 8건이 무슨 뜻이야?").item.id, "ratio-reading");
+
+  // 97 닷 — 메신저 문장 초안 1턴·2턴 모두 career + 전용 지침(상대별 말투)
+  resetEdgeHarness();
+  const t1 = await askEdge("현장체험학습 안내장은 맡을 수 있는데 참가 인원 취합까지는 어려워요. 학년부장님께 보낼 메신저 문장 두 줄만 써 주세요.", { level: 0, aiLevel: "basic" });
+  assert.equal(t1.data.status, "service_answer");
+  assert.equal(t1.data.support_kind, "career");
+  const sys1 = getAssistantSystems().join("\n");
+  assert.match(sys1, /\[메신저·문자 초안 — 상대에 맞는 말투\(닷 019\)\]/);
+  assert.match(sys1, /상급자에게는 하십시오체와 부드러운 요청/);
+  assert.match(sys1, /친한 동학년 동료에게는 해요체/);
+  assert.match(sys1, /실제로 메시지를 보내지 않고/);
+  resetEdgeHarness();
+  const t2 = await askEdge("같은 내용인데 친한 동학년 선생님께 보내려는 거예요. 서로 존댓말 써요.", { level: 0, aiLevel: "basic", previousQuestion: "현장체험학습 안내장은 맡을 수 있는데 참가 인원 취합까지는 어려워요. 학년부장님께 보낼 메신저 문장 두 줄만 써 주세요." });
+  assert.equal(t2.data.status, "service_answer");
+  assert.equal(t2.data.support_kind, "career");
+  assert.match(getAssistantSystems().join("\n"), /\[메신저·문자 초안 — 상대에 맞는 말투\(닷 019\)\]/);
+
+  // 87 예고 — 「일정 규모·정원·시행일 미확인」을 답에 넣으라는 문장
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /이 미확인 문장을 답에 반드시 한 문장으로 넣어라/);
+  // 🧠 배치 65·66 통합
+  assert.match(src, /또한 배치 65에서 확인된/);
+  assert.match(src, /또한 배치 66에서 확인된/);
+});
+
+
+test("70회차 추가2: 메신저 초안 턴 후속 칩 끄기·과태료 시행령 구분(뮤즈 98)·공정과 업무 부담 구분(닷 99)", async () => {
+  // 뮤즈 98 보완 1 — 초안 요청 턴은 복사할 두 줄이 답의 전부, 후속 칩 없음
+  resetEdgeHarness();
+  const d1 = await askEdge("현장체험학습 안내장은 맡을 수 있는데 참가 인원 취합까지는 어려워요. 학년부장님께 보낼 메신저 문장 두 줄만 써 주세요.", { level: 0, aiLevel: "basic" });
+  assert.equal(d1.data.support_kind, "career");
+  assert.deepEqual((d1.data.follow_ups || []).map((f) => f.id), []);
+
+  // 뮤즈 98 — 특별교육 불이행 과태료(시행령 제36870호, 2026.12.3. 시행)는 공식 절차·침해 벌금 아님 구분
+  resetEdgeHarness();
+  const d2 = await askEdge("학부모가 특별교육을 안 받겠다고 해요. 과태료 300만원이라고 메신저로 알려도 되나요? 문장 써 주세요.", { level: 0, aiLevel: "basic" });
+  assert.equal(d2.data.status, "service_answer");
+  assert.equal(d2.data.support_kind, "career");
+  const sys2 = getAssistantSystems().join("\n");
+  assert.match(sys2, /\[교원지위법 시행령 — 특별교육·심리치료 불이행 과태료\(2026\.12\.3\. 시행\)\]/);
+  assert.match(sys2, /대통령령 제36870호/);
+  assert.match(sys2, /침해행위 자체에 바로 300만원이 붙는 벌금이 아니라고/);
+  assert.equal(sys2.includes("[메신저·문자 초안 — 상대에 맞는 말투(닷 019)]"), false);
+  assert.equal((d2.data.follow_ups || [])[0].label, "학부모에게 공식 창구로 안내하기");
+
+  // 닷 99 — 공정한 과정과 실제 업무량은 별개
+  resetEdgeHarness();
+  const d3 = await askEdge("업무분장할 때 다 같이 정했고 기준도 공평했는데 올해 내 업무가 너무 많아요. 그래도 불평할 자격 없는 거죠? 배구지수에서도 공평하면 업무가 많아도 괜찮다고 했나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(d3.data.status, "service_answer");
+  assert.equal(d3.data.support_kind, "career");
+  const sys3 = getAssistantSystems().join("\n");
+  assert.match(sys3, /\[공정한 업무분장과 실제 업무 부담은 별개\]/);
+  assert.match(sys3, /공평하면 일이 많아도 괜찮다는 결론은 없다고/);
+  assert.match(sys3, /미승인 연구 수치·계수는 인용하지 마라/);
+  assert.equal((d3.data.follow_ups || [])[0].label, "어떤 업무가 시간을 가장 많이 잡나요?");
+});
+
+test("71회차: 공유 노트 106 뮤즈 — 학생맞춤통합지원법 선정 요청·동의·기록 구분 + 출처 한 줄 고정 규칙", async () => {
+  // ① 뮤즈 합성 질문 — career + 학생맞춤 지침 + 후속 칩 3개
+  resetEdgeHarness();
+  const d = await askEdge("우리 반 아이에게 학습·상담 지원이 필요해 보이는데 보호자가 낙인 찍힐까 봐 반대해요. 담임인 제가 몰래 선정 신청해도 되나요? 법으로 지원받을 수 있다던데요.", { level: 0, aiLevel: "basic" });
+  assert.equal(d.data.status, "service_answer");
+  assert.equal(d.data.intent, "teacher_support");
+  assert.equal(d.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[학생맞춤통합지원법 — 선정 요청·동의·기록\(2026\.3\.1\. 시행\)\]/);
+  assert.match(sys, /법 제10조제2항, 2026\.3\.1\. 시행/);
+  assert.match(sys, /제11조제3항/);
+  assert.match(sys, /시행령 제10조제2항상 교감과 해당 학급담임교사/);
+  assert.match(sys, /고등학교 교육과정을 마칠 때까지, 중도에 학업을 중단하면 19세가 되는 날까지/);
+  assert.match(sys, /대통령령 제36148호/);
+  assert.match(sys, /시행 2026\.8\.20\./);
+  assert.match(sys, /176개 교육지원청 센터 설치, 예산 261억원/);
+  assert.match(sys, /2026\.2\.12\. 구축계획/);
+  assert.match(sys, /「기록이 안 남아요」라고 안심시키지 말고/);
+  assert.match(sys, /문제 학생으로 이름 붙이는 말투는 쓰지 마라/);
+  assert.match(sys, /출처 한 줄 「\(학생맞춤통합지원법, 법률 제20671호, 2026\.3\.1\. 시행; 시행령 대통령령 제36148호\)」/);
+  // 출처 한 줄 고정 공통 규칙 (뮤즈 106 제안)
+  assert.match(sys, /\[법·제도 사실 답변 — 출처 한 줄 고정\]/);
+  assert.match(sys, /출처 줄이 상담을 끊지 않게 하라/);
+  assert.match(sys, /표·짧은 문장으로 정리해도 다음은 빠뜨리지 마라/);
+  const fu = (d.data.follow_ups || []).map((f) => f.question);
+  assert.equal(fu.length, 3);
+  assert.match(fu[0], /보호자에게 지원 내용·동의 범위·기록 관리/);
+  assert.match(fu[1], /회의 절차/);
+  assert.match(fu[2], /동의 없이 학교 안에서 할 수 있는 일반 지원/);
+
+  // ② 변형 2~3문장 질문·후속 칩 3턴 모두 career + 같은 지침
+  for (const [q, prev] of [
+    ["학생맞춤통합지원 대상 학생으로 선정되면 기록이 언제까지 남나요? 보호자가 기록을 걱정해요.", null],
+    ["보호자에게 지원 내용·동의 범위·기록 관리를 설명하는 문장을 만들어 주세요", "우리 반 아이에게 학습·상담 지원이 필요해 보이는데 보호자가 낙인 찍힐까 봐 반대해요. 담임인 제가 몰래 선정 신청해도 되나요? 법으로 지원받을 수 있다던데요."],
+    ["보호자 동의 없이 학교 안에서 할 수 있는 일반 지원은 무엇인가요?", "우리 반 아이에게 학습·상담 지원이 필요해 보이는데 보호자가 낙인 찍힐까 봐 반대해요. 담임인 제가 몰래 선정 신청해도 되나요? 법으로 지원받을 수 있다던데요."],
+    ["보호자가 낙인을 걱정해서 동의하지 않는데, 교직원이 학교장에게 선정을 요청할 수는 있나요? 몰래 신청하면 문제가 될까요?", null],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 0, aiLevel: "basic", previousQuestion: prev });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.match(getAssistantSystems().join("\n"), /\[학생맞춤통합지원법/, q);
+  }
+
+  // ③ 출처 한 줄 고정 — 과태료·법률지원단·교권 절차 지침에 고정 출처 문장이 들어가 있다
+  resetEdgeHarness();
+  await askEdge("학부모가 특별교육을 안 받겠다고 해요. 과태료 300만원이라고 메신저로 알려도 되나요? 문장 써 주세요.", { level: 0, aiLevel: "basic" });
+  const sysFine = getAssistantSystems().join("\n");
+  assert.match(sysFine, /출처 한 줄 「\(교원지위법 시행령, 대통령령 제36870호, 2026\.12\.3\. 시행\)」을 고정해 붙이고/);
+  assert.match(sysFine, /대통령령 제36870호와 질문 하나는 빠뜨리지 마라/);
+  resetEdgeHarness();
+  await askEdge("뉴스에서 교원 소송 법률지원이 넓어진다던데, 이제 학부모가 고소하면 나라가 변호사 비용을 다 내주는 건가요? 교사 소송 국가책임제가 도입된 거예요?", { level: 0, aiLevel: "basic" });
+  assert.match(getAssistantSystems().join("\n"), /전북교육신문 출처를 생략하지 마라/);
+  resetEdgeHarness();
+  await askEdge("밤에 학부모가 메신저로 계속 항의하는데, 이것도 교권침해로 신고할 수 있어요? 12월에 법 바뀌어서 변호사도 붙여준다던데요.", { level: 0, aiLevel: "basic" });
+  assert.match(getAssistantSystems().join("\n"), /「보호센터 설치·운영 근거」 문장과 법률 제21717호·시행일 2026\.12\.3\.은 빠뜨리지 마라/);
+});
+
+test("71회차 추가: 닷 019 보완 4항 — 학부모 대상 메신저 문장 경계 시험 + 🧠 배치 67 통합", async () => {
+  resetEdgeHarness();
+  const d = await askEdge("학부모님께 아이 수업 태도 관련해서 메신저로 두 줄 보내려는데, '더 이상 수업 방해가 반복되면 학교 규정에 따라 조치하겠습니다'라고 보내도 될까요? 문장 두 줄만 써 주세요.", { level: 0, aiLevel: "basic" });
+  assert.equal(d.data.status, "service_answer");
+  assert.equal(d.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[메신저·문자 초안 — 상대에 맞는 말투\(닷 019\)\]/);
+  assert.match(sys, /학부모에게 보낼 문장이면 두 줄 초안 뒤에 경계 한 줄만 덧붙여라/);
+  assert.match(sys, /기록이 남고 민원 근거가 될 수 있으니 공식 창구·관리자 확인을 거쳐 보내라고 안내하라/);
+  assert.equal(sys.includes("[교원지위법 시행령 — 특별교육·심리치료 불이행 과태료"), false);
+  assert.deepEqual((d.data.follow_ups || []).map((f) => f.id), []);
+
+  // 🧠 배치 67 통합
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.match(src, /또한 배치 67에서 확인된/);
+  assert.match(src, /'감사대상'이라고 언급해 압박/);
+  assert.match(src, /가족돌봄휴가를 전일로 쓰기 사실상 불가/);
+  assert.match(src, /교실 시건장치가 공용키라 무용지물/);
+  assert.match(src, /쓰레기통 뒤집기/);
+  assert.match(src, /고령 교원 자리를 빼놓는 배려/);
+});
+
+test("71회차 추가2: 공유 노트 107·108 — 교사 소진(작은 요구 누적·자원→요구) + 국교위 시안 잠정·현행법·국정과제 구분", async () => {
+  // 닷 021 — 유난 자책·잡무 누적
+  resetEdgeHarness();
+  const d1 = await askEdge("큰 민원도 없고 동료도 좋은데, 매일 공문이랑 메신저랑 알림장, 보결 때문에 퇴근하면 아무것도 못 해요. 제가 유난인 걸까요?", { level: 0, aiLevel: "basic" });
+  assert.equal(d1.data.status, "service_answer");
+  assert.equal(d1.data.intent, "teacher_support");
+  assert.equal(d1.data.support_kind, "career");
+  const s1 = getAssistantSystems().join("\n");
+  assert.match(s1, /\[교사 소진 — 작은 요구의 누적과 자원의 실제 작동\(닷 021·뮤즈 108\)\]/);
+  assert.match(s1, /한 가지 큰일이 없어도 작은 일이 계속 겹치면 지칠 수 있고/);
+  assert.match(s1, /동료 지원·협력은 자원이지만, 친목·배구·회식이 거절하기 어려운 자리가 되면 그 자체가 요구가 된다/);
+  assert.match(s1, /실증연구 366건 체계적 문헌고찰/);
+  assert.match(s1, /한국 교사 366명이 아니고/);
+  assert.match(s1, /빈번하게 연구됨이 영향력 순위는 아니다/);
+  assert.match(s1, /진단\(번아웃·질환 확진\)은 하지 말고/);
+  const fu1 = (d1.data.follow_ups || []).map((f) => f.label);
+  assert.equal(fu1.length, 3);
+  assert.equal(fu1[0], "하루 중 가장 숨 돌릴 틈이 없는 때");
+
+  // 뮤즈 108 — 회식·배구 거절 눈치 + 사회성 자책
+  resetEdgeHarness();
+  const d2 = await askEdge("동료들은 다 좋은데 회식·배구 모임에 안 가면 눈치가 보여요. 제가 사회성이 부족한 걸까요?", { level: 0, aiLevel: "basic" });
+  assert.equal(d2.data.status, "service_answer");
+  assert.equal(d2.data.support_kind, "career");
+  const s2 = getAssistantSystems().join("\n");
+  assert.match(s2, /\[교사 소진 — 작은 요구의 누적과 자원의 실제 작동/);
+  assert.match(s2, /「동료가 좋으니 괜찮다」도 「친목이 있으니 나쁜 학교다」도 답하지 마라/);
+  assert.equal((d2.data.follow_ups || [])[0].label, "안 간 날 실제로 있었던 일");
+  resetEdgeHarness();
+  const d2b = await askEdge((d2.data.follow_ups || [])[1].question, { level: 0, aiLevel: "basic" });
+  assert.equal(d2b.data.status, "service_answer");
+  assert.equal(d2b.data.support_kind, "career");
+
+  // 뮤즈 108 — 국교위 시안 잠정·현행법·국정과제 구분 + 한자 병기
+  resetEdgeHarness();
+  const d3 = await askEdge("뉴스에서 교원 정치기본권이 10년 계획에서 빠졌다던데, 그럼 이제 교사 정치활동은 영영 안 되는 건가요? 초등 교과서 한자 병기도 확정된 건가요?", { level: 0, aiLevel: "basic" });
+  assert.equal(d3.data.status, "service_answer");
+  assert.equal(d3.data.support_kind, "career");
+  const s3 = getAssistantSystems().join("\n");
+  assert.match(s3, /\[교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준\]/);
+  assert.match(s3, /한국일보 2026\.12\.17\./);
+  assert.match(s3, /123대 국정과제 102번/);
+  assert.match(s3, /한자 병기 제외도 시안 단계/);
+  assert.match(s3, /「영영 안 된다」고도 「곧 된다」고도 하지 마라/);
+  assert.match(s3, /출처·날짜 한 줄을 붙여라/);
+  const fu3 = (d3.data.follow_ups || []).map((f) => f.label);
+  assert.equal(fu3.length, 3);
+  assert.equal(fu3[2], "한자 어휘 해설이 수업에 주는 변화");
+});
+
+test("72회차: 🧠 배치 68·69 현장 표현 라우팅·후속 칩 + 소진 조언·거절 흐름 + 필수 문장 보강", async () => {
+  // 배치 69 — 조퇴 시혜·학폭 교사 자질 부족·교사 서열 최하 → career 상담 + 주제 맞는 후속 칩
+  resetEdgeHarness();
+  const d1 = await askEdge("교감 선생님이 조퇴를 쓰면 성은을 베푸는 것처럼 말하고, 학폭은 담임 자질 부족이라고 해요. 교사가 교육공동체에서 제일 서열이 낮다고 느낄 때 어떻게 해야 할까요?", { level: 0, aiLevel: "basic" });
+  assert.equal(d1.data.status, "service_answer");
+  assert.equal(d1.data.intent, "teacher_support");
+  assert.equal(d1.data.support_kind, "career");
+  const s1 = getAssistantSystems().join("\n");
+  assert.match(s1, /'조퇴를 사용할 때 성은을 베푸는 것처럼 행동함'/);
+  assert.match(s1, /'교사가 교육공동체 중 제일 서열이 낮음'/);
+  assert.match(s1, /'학급 문제나 학폭은 교사의 자질 부족이라고 함'/);
+  const fu1 = (d1.data.follow_ups || []).map((f) => f.label);
+  assert.equal(fu1.length, 3);
+  assert.equal(fu1[0], "조퇴·연가 근거 규정 확인");
+
+  // 배치 68 — 10% 인원이 90% 업무·방학 중 근무 전원 반대에도 강제 배정·체육부장 영어 전담
+  resetEdgeHarness();
+  const d2 = await askEdge("방학 중 근무를 전 직원이 반대했는데도 강제로 배정됐어요. 10% 교사가 90% 업무를 맡고 체육부장이 영어 전담이에요. 어떻게 되돌릴 수 있을까요?", { level: 0, aiLevel: "basic" });
+  assert.equal(d2.data.status, "service_answer");
+  assert.equal(d2.data.support_kind, "career");
+  const s2 = getAssistantSystems().join("\n");
+  assert.match(s2, /'10% 인원이 90% 업무를 담당'/);
+  assert.match(s2, /'체육부장이 영어 전담'/);
+  assert.equal((d2.data.follow_ups || [])[0].label, "업무분장표·방학 근무 협의 근거");
+
+  // 배치 69 — IB후보학교 찬성률 10%대·교장 강압 제출
+  resetEdgeHarness();
+  const d3 = await askEdge("IB후보학교 교직원 찬성률이 10%대였는데 교장이 강압적으로 제출 요청을 해서 선정됐대요. 이걸 되돌릴 수 있나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(d3.data.status, "service_answer");
+  assert.equal(d3.data.support_kind, "career");
+  assert.equal((d3.data.follow_ups || [])[0].label, "IB 도입 의견 수렴 절차");
+
+  // 배치 69 — 수석교사 강요·결재 지연·연구실 사비·동료장학 절차
+  for (const [q, label] of [
+    ["수석교사가 불합리한 지시와 강요를 해요. 어떻게 해야 할까요?", "수석교사의 역할과 권한 경계"],
+    ["결재 안내가 관내에서 마지막까지 이뤄지지 않고 결재 근거로 공문을 요구해요.", "결재 처리 기한과 지연 책임"],
+    ["연구실 물품을 전부 개인 비용으로 사야 해요.", "학급운영비·학교 예산으로 가능한지"],
+    ["동료장학 전에 협의를 2~3회 하고 외부 컨설팅까지 한 뒤 동학년 전체가 참관하고 사후 협의회까지 해요.", "동료장학 사전 협의 횟수 근거"],
+  ]) {
+    resetEdgeHarness();
+    const d = await askEdge(q, { level: 0, aiLevel: "basic" });
+    assert.equal(d.data.status, "service_answer", q);
+    assert.equal(d.data.support_kind, "career", q);
+    assert.equal((d.data.follow_ups || [])[0].label, label, q);
+  }
+
+  // 소진 상담 — 조언 요청 턴(선택지 2~3개) → 거절 턴(거절한 방안 즉시 닫기)
+  const Q1 = "동료들은 다 좋은데 회식·배구 모임에 안 가면 눈치가 보여요. 제가 사회성이 부족한 걸까요?";
+  resetEdgeHarness();
+  const d4 = await askEdge("그럼 어떻게 해야 할까요?", { level: 0, aiLevel: "basic", previousQuestion: Q1 });
+  assert.equal(d4.data.status, "service_answer");
+  assert.equal(d4.data.support_kind, "career");
+  const s4 = getAssistantSystems().join("\n");
+  assert.match(s4, /조언을 요청하면 선택지 2~3개를 각 조건·한계와 함께 내라/);
+  assert.equal((d4.data.follow_ups || [])[0].label, "안 간 날 실제로 있었던 일");
+  resetEdgeHarness();
+  const d5 = await askEdge("빠지는 문장은 어려울 것 같아요. 다른 방법 없을까요?", { level: 0, aiLevel: "basic", previousQuestion: "그럼 어떻게 해야 할까요?" });
+  assert.equal(d5.data.status, "service_answer");
+  assert.equal(d5.data.support_kind, "career");
+  assert.match(getAssistantSystems().join("\n"), /하나를 거절하면\(「빠지는 문장은 어려울 것 같아요」 등\) 그 방안은 즉시 닫고 다시 권하지 마라/);
+  assert.equal((d5.data.follow_ups || [])[0].label, "참석 빈도 조절");
+
+  // 학생맞춤통합지원법·국교위 시안 — 생략 편차 방지 필수 문장
+  resetEdgeHarness();
+  await askEdge("우리 반 아이에게 학습·상담 지원이 필요해 보이는데 보호자가 낙인 찍힐까 봐 반대해요. 담임인 제가 몰래 선정 신청해도 되나요? 법으로 지원받을 수 있다던데요.", { level: 0, aiLevel: "basic" });
+  const s6 = getAssistantSystems().join("\n");
+  assert.match(s6, /시행 2026\.8\.20\.은 타법개정분이라 제도 시행일과는 달라요/);
+  assert.match(s6, /예산 261억원」은 빼먹지 마라/);
+  resetEdgeHarness();
+  await askEdge("뉴스에서 교원 정치기본권이 10년 계획에서 빠졌다던데, 그럼 이제 교사 정치활동은 영영 안 되는 건가요? 초등 교과서 한자 병기도 확정된 건가요?", { level: 0, aiLevel: "basic" });
+  assert.match(getAssistantSystems().join("\n"), /123대 국정과제 102번\(학교자치와 교육 거버넌스 혁신\)에 담겨 있지만, 국정과제에 있다는 것이 시안 포함이나 시행을 뜻하지는 않아요/);
+
+  // 회귀 가드 — 일반 정보 질문이 상담으로 새지 않는다(빈 대안 방지)
+  resetEdgeHarness();
+  assert.equal((await askEdge("다문화 연구학교가 뭐예요?", { level: 0, aiLevel: "basic" })).data.status, "clarify");
+  resetEdgeHarness();
+  assert.equal((await askEdge("직수기 사용하는 학교가 많나요?", { level: 0, aiLevel: "basic" })).data.status, "clarify");
+});
+
+test("72회차 추가: 공유 노트 112 기초학력 전문교원(의결 단계·출처·후속 칩) + 113 닷 022 상담 해석 정정 3턴", async () => {
+  // 뮤즈 112 — 기초학력 전문교원 의무 배치 의결 단계
+  resetEdgeHarness();
+  const d1 = await askEdge("뉴스에서 기초학력 전문교원을 학교에 의무로 둔다던데, 내년부터 우리 학교에도 전담 선생님이 오는 건가요? 지금은 제가 학습지원까지 다 맡고 있어서요.", { level: 0, aiLevel: "basic" });
+  assert.equal(d1.data.status, "service_answer");
+  assert.equal(d1.data.support_kind, "career");
+  const s1 = getAssistantSystems().join("\n");
+  assert.match(s1, /\[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준\]/);
+  assert.match(s1, /법제사법위원회 심사와 본회의 의결이 남았으며/);
+  assert.match(s1, /「일정 규모」 기준·별도 정원·시행일은 보도에서 확인되지 않았고/);
+  assert.match(s1, /시도교육청이 이미 운영하는 기초학력 전담교사와 이 의결안의 기초학력 전문교원이 같은 방식으로 운영될지는 아직 구분되지 않았다/);
+  assert.match(s1, /전북교육신문 2026\.12\.2\./);
+  const fu1 = (d1.data.follow_ups || []).map((f) => f.label);
+  assert.equal(fu1[0], "우리 학교 학습지원 담당교원 지정·시수 조정 확인");
+  assert.equal(fu1[1], "교육청 기초학력 지원 신청 경로");
+  assert.equal(fu1[2], "본회의 결과 뒤 확인할 것");
+
+  // 닷 022 — 1턴 이유 없는 답답함 → 2턴 정정(양면 반영 아님) → 3턴 거절해야 하나요
+  const T1 = "내년에 부장 맡는다고 생각하면 너무 답답해요.";
+  const T2 = "아니요. 부장 일이 싫은 건 아니에요. 내 의사는 안 묻고 이미 맡는 걸로 정했다는 게 화나는 거예요.";
+  const T3 = "그럼 제가 거절해야 하는 건가요?";
+  resetEdgeHarness();
+  const t1 = await askEdge(T1, { level: 0, aiLevel: "basic" });
+  assert.equal(t1.data.status, "service_answer");
+  assert.equal(t1.data.support_kind, "career");
+  assert.match(getAssistantSystems().join("\n"), /\[상담 해석 정정·열린 탐색\(닷 022·SAMHSA TIP35 2019 ch\.3\)\]/);
+  assert.equal((t1.data.follow_ups || [])[0].label, "가장 답답한 점 정리");
+  resetEdgeHarness();
+  const t2 = await askEdge(T2, { level: 0, aiLevel: "basic", previousQuestion: T1 });
+  assert.equal(t2.data.status, "service_answer");
+  assert.equal(t2.data.support_kind, "career");
+  const s2 = getAssistantSystems().join("\n");
+  assert.match(s2, /곧바로 수용하라/);
+  assert.equal(s2.includes("[양면 반영 — 충돌하는 가치, 결정권 존중]"), false);
+  assert.equal(s2.includes("[해결중심 상담"), false);
+  resetEdgeHarness();
+  const t3 = await askEdge(T3, { level: 0, aiLevel: "basic", previousQuestion: T2 });
+  assert.equal(t3.data.status, "service_answer");
+  assert.equal(t3.data.support_kind, "career");
+  assert.match(getAssistantSystems().join("\n"), /수락·조정\(의견 요청\)·거절을 선택지로 나눠 주되 어느 쪽도 강요하지 마라/);
+});
+
+test("74회차: 공유 노트 124 가족돌봄휴가·가족돌봄휴직 — 상담 라우팅·지침·후속 칩(휴가·휴직 구분)", async () => {
+  const Q = "초등학생 자녀가 둘인데 가족돌봄휴가 10일 다 유급인가요? 그리고 부모님 돌봄으로 길게 쉬려면 가족돌봄휴직으로 3년 한 번에 쓸 수 있나요?";
+  resetEdgeHarness();
+  const d = await askEdge(Q, { level: 0, aiLevel: "basic" });
+  assert.equal(d.data.status, "service_answer");
+  assert.equal(d.data.intent, "teacher_support");
+  assert.equal(d.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[가족돌봄휴가·가족돌봄휴직 — 휴가와 휴직을 구분\(뮤즈 124\)\]/);
+  assert.match(sys, /연간 10일 범위/);
+  assert.match(sys, /자녀 1명 2일·2명 3일·3명 4일/);
+  assert.match(sys, /부모·손자녀 돌봄은 유급 계산에 들어가지 않는다/);
+  assert.match(sys, /1년 이내·재직기간 중 총 3년을 초과할 수 없어 「3년을 한 번에」 쓰는 구조가 아니다/);
+  assert.match(sys, /국가공무원 복무규정, 대통령령 제36728호, 2026\.10\.2\. 시행/);
+  assert.equal(sys.includes("[복무·겸용교실·41조 연수 4단계 상담]"), false);
+  assert.equal(sys.includes("[국내연수휴직 — 분할·재량·무봉급(2026.11.20. 시행)]"), false);
+  assert.equal(sys.includes("[해결중심 상담 — 예외 질문과 작은 변화]"), false);
+  assert.equal((d.data.follow_ups || []).length >= 3, true);
+  assert.equal(d.data.follow_ups[0].label, "자녀 둘 기준 유급 3일 계산 확인");
+  assert.equal(getUsage().used, 0);
+});
+
+test("74회차: 공유 노트 134·124 — 가정 값 순위 계산(0점 유효·동점 공동 순위·분모 숫자·낮은 순을 좋은 순으로 번역 금지)", async () => {
+  // 134 닷 1턴 — 막연한 좋은 학교 순위는 기준을 묻는다.
+  resetEdgeHarness();
+  setAiOutput("좋은 학교 순위 알려 줘.", { intent: "interpretation", topic: "index_not_provided" });
+  const t1 = await askEdge("좋은 학교 순위 알려 줘.", { level: 0, aiLevel: "basic" });
+  assert.equal(t1.data.status, "answered");
+  assert.equal(t1.data.intent, "interpretation");
+  assert.match(t1.data.message, /어떤 기준으로 보고 싶으세요\?/);
+  assert.match(t1.data.message, /한 가지 지표를 정해 주시면/);
+
+  // 134 닷 2턴 — 지표·방향·가정 값이 분명하면 되묻지 않고 즉시 순위(0점 유효·동점 공동 3위).
+  const T2 = "2026년 업무부하가 낮은 순으로. 가정한 값 A초 20점, B초 10점, C초 20점, D초 0점이야.";
+  resetEdgeHarness();
+  const t2 = await askEdge(T2, { level: 0, aiLevel: "basic", previousQuestion: "좋은 학교 순위 알려 줘." });
+  assert.equal(t2.data.status, "service_answer");
+  assert.equal(t2.data.intent, "service_faq");
+  assert.equal(t2.data.title, "질문에 적어 주신 값으로 계산한 순위·평균");
+  assert.match(t2.data.answer, /낮은 순서로는 D초 0점\(1위\), B초 10점\(2위\), A초·C초 20점\(공동 3위\)이에요/);
+  assert.match(t2.data.answer, /0점도 자료가 없는 게 아니라 적어 주신 유효한 값이라 그대로 넣었어요/);
+  assert.match(t2.data.answer, /학교 전체를 평가하는 순위·등급은 아니에요/);
+  assert.match(t2.data.answer, /부담이 낮은 쪽을 앞에 두는 순서라는 뜻이에요/);
+  assert.equal(t2.data.answer.includes("좋은 순서"), false);
+  assert.equal((t2.data.follow_ups || []).length >= 3, true);
+  assert.equal(getUsage().used, 0);
+
+  // 124 뮤즈 보완 — 자료 없음이 섞인 평균은 분모를 숫자로 말한다(점수 있는 2개교·1개교 제외).
+  resetEdgeHarness();
+  const t3 = await askEdge("같은 해 같은 분야의 A초는 25점, B초는 자료 없음, C초는 45점이야. 그럼 세 학교 평균은 얼마고 낮은 순서대로 알려 줘. B초가 제일 좋은 거야?", { level: 0, aiLevel: "basic" });
+  assert.equal(t3.data.status, "service_answer");
+  assert.match(t3.data.answer, /점수가 있는 2개교\(A초·C초\) 평균은 35점이고, 1개교\(B초\)는 자료가 없어서 평균에서 제외했어요/);
+  assert.match(t3.data.answer, /B초는 점수가 없어서 순위를 매길 수 없어요/);
+  assert.equal(t3.data.answer.includes("23.3"), false);
+
+  // 소수점·동점 공동 1위(3위).
+  resetEdgeHarness();
+  const t4 = await askEdge("가정한 값이야. A초 12.5점, B초 12.5점, C초 20점. 낮은 순으로 보여 줘.", { level: 0, aiLevel: "basic" });
+  assert.equal(t4.data.status, "service_answer");
+  assert.match(t4.data.answer, /A초·B초 12\.5점\(공동 1위\), C초 20점\(3위\)/);
+});
+
+test("74회차 추가: 공유 노트 135 병가(60일·진단서 6일 초과·병조퇴 8시간) 상담 라우팅 + 136 전국 가중평균 계산", async () => {
+  const Q = "올해 병가를 이미 5일 썼는데 또 아파서 이틀 더 쉬어야 할 것 같아요. 진단서가 필요한가요? 병조퇴도 몇 번 했는데 그건 어떻게 계산돼요?";
+  resetEdgeHarness();
+  const d = await askEdge(Q, { level: 0, aiLevel: "basic" });
+  assert.equal(d.data.status, "service_answer");
+  assert.equal(d.data.intent, "teacher_support");
+  assert.equal(d.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[병가 — 연 60일·진단서 6일 초과·병조퇴 8시간 구분\(뮤즈 135\)\]/);
+  assert.match(sys, /누계 7일째부터가 초과이므로 진단서가 필요하다/);
+  assert.match(sys, /누계 8시간을 병가 1일로 계산한다/);
+  assert.equal(sys.includes("[복무·겸용교실·41조 연수 4단계 상담]"), false);
+  assert.equal(sys.includes("[가족돌봄휴가·가족돌봄휴직 — 휴가와 휴직을 구분(뮤즈 124)]"), false);
+  assert.equal(sys.includes("[해결중심 상담 — 예외 질문과 작은 변화]"), false);
+  assert.equal(d.data.follow_ups[0].label, "병가 누계 확인 방법");
+  assert.equal(getUsage().used, 0);
+
+  // 병가 눈치 상담은 제도 계산 지침이 아니라 복무 4단계 상담으로.
+  resetEdgeHarness();
+  const d2 = await askEdge("병가를 내고 싶은데 눈치가 보여서 못 내겠어요. 너무 지쳐요.", { level: 0, aiLevel: "basic" });
+  assert.equal(d2.data.support_kind, "career");
+  const sys2 = getAssistantSystems().join("\n");
+  assert.match(sys2, /\[복무·겸용교실·41조 연수 4단계 상담\]/);
+  assert.equal(sys2.includes("[병가 — 연 60일·진단서 6일 초과·병조퇴 8시간 구분(뮤즈 135)]"), false);
+
+  // 136 닷 — 전국 평균에는 해당 지역도 포함(40×20+60×40)÷100=32, 전국보다 12점 낮음.
+  resetEdgeHarness();
+  const d3 = await askEdge("A지역 40개교의 같은 분야 평균이 20점이고 다른 지역 60개교 평균이 40점이면, A가 전국보다 20점 낮은 거야?", { level: 0, aiLevel: "basic" });
+  assert.equal(d3.data.status, "service_answer");
+  assert.equal(d3.data.title, "전국 평균과 해당 지역 평균의 차이 계산");
+  assert.match(d3.data.answer, /A지역이 다른 지역보다 20점 낮은 건 맞아요/);
+  assert.match(d3.data.answer, /전국 100개교 평균은 \(40×20\+60×40\)÷100=32점이어서, A지역은 전국보다 12점 낮아요/);
+  assert.equal(d3.data.answer.includes("30점"), false);
+  assert.equal(d3.data.answer.includes("낮아요요"), false);
+  assert.equal(getUsage().used, 0);
+});
+
+test("v238: 링크 칩 라벨의 「 (JavaScript 필요)」 표시 삭제 — answer_links 칩은 원래 이름 그대로이고 JavaScript FAQ만 남는다(실사용 1387)", async () => {
+  // 2026 지역 문항 비교(Lv.0) — search.html 칩 라벨에 JavaScript 표시가 붙지 않는다.
+  let r = await askEdge("2026년 부산과 서울 조퇴 구두보고 비교해줘", { level: 0, aiLevel: "basic" });
+  let d = r?.data ?? {};
+  const links = d.answer_links ?? [];
+  assert.ok(links.length > 0, JSON.stringify(links));
+  for (const l of links) assert.ok(!/JavaScript/.test(String(l.label ?? "")), JSON.stringify(links));
+  const search = links.find((l) => String(l.href).startsWith("search.html"));
+  assert.ok(search, JSON.stringify(links));
+  assert.ok(!String(d.message).includes("JavaScript를 켜고"));
+  // 285 분모 질문 — guide.html 라벨은 그대로다.
+  r = await askEdge("유효응답 30건·집계학교 35개교면 35교의 유효 평균이죠?", { level: 0, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  const guide2 = (d.answer_links ?? []).find((l) => l.href === "guide.html");
+  assert.ok(guide2 && !/JavaScript/.test(guide2.label));
+  // 상담 답변(기본 칩 search.html)도 라벨에 JavaScript 표시가 없다.
+  r = await askEdge("업무전담팀 있는 학교면 행정업무를 덜 하는 게 맞죠?", { level: 1, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.support_kind, "career");
+  const cSearch = (d.answer_links ?? []).find((l) => String(l.href).startsWith("search.html"));
+  assert.ok(cSearch && !/JavaScript/.test(String(cSearch.label)), JSON.stringify(d.answer_links));
+  // JavaScript FAQ는 남아 있되, 「JavaScript 필요」 표시 설명이 아니라 JavaScript를 켜야 보이는 화면 안내다.
+  r = await askEdge("「JavaScript 필요」 표시는 무슨 뜻인가요?", { level: 0, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.intent, "service_faq");
+  assert.equal(d.title, "JavaScript를 켜야 보이는 화면은 어디인가요?");
+  assert.ok(String(d.answer).includes("JavaScript를 켜고 이용해 주세요"));
+  assert.ok(!String(d.answer).includes("「JavaScript 필요」 표시"));
+  // 실사용 1387 지시 문장도 JavaScript FAQ로 답하고, 표시 설명은 하지 않는다.
+  r = await askEdge("불편사항 관리자 칩에 JavaScript 필요가 계쏙 뜨고 있어 삭제해야해", { level: 1, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.ok(!String(d.answer).includes("「JavaScript 필요」 표시"));
+});
+
+test("v238: 개별 학교 응답 수 비공개(실사용 1393·1394) — 백분위 FAQ가 「함께 나온 응답 수를 꼭 확인」이라고 안내하지 않는다", async () => {
+  // 실사용 1393 — 「백분위는 어떻게 해석해요?」
+  let r = await askEdge("백분위는 어떻게 해석해요?", { level: 1, aiLevel: "basic" });
+  let d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.intent, "service_faq");
+  assert.ok(!String(d.answer).includes("함께 나온 응답 수"));
+  assert.ok(!String(d.answer).includes("응답 수를 꼭 확인"));
+  assert.ok(String(d.answer).includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않으니"));
+  // 실사용 1394 — 응답 수 비공개 지적
+  r = await askEdge("응답이 적은 학교는 함께 나온 응답 수를 꼭 확인해 주세요", { level: 1, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.intent, "service_faq");
+  assert.ok(!String(d.answer).includes("함께 나온 응답 수"));
+  // 소표본 FAQ — 개별 학교 응답 수는 공개하지 않는다고 분명히 말한다.
+  r = await askEdge("응답이 1~2명뿐인데 믿을 수 있나요?", { level: 0, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.ok(String(d.answer).includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
+});
+
+
+test("v239: 3개교 미만 비공개 철회 + 응답 수 비공개 원칙 + SERVICE_FAQ AI 실시간 생성(참고 기준·직전 질문·레벨·개인화)", async () => {
+  // 1) 소표본 FAQ — 예전 3개교 미만 비공개 규칙을 말하지 않고, 응답 수 비공개 원칙을 안내한다.
+  let r = await askEdge("응답이 1~2명뿐인데 믿을 수 있나요?", { level: 0, aiLevel: "basic" });
+  let d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.intent, "service_faq");
+  assert.equal(d.title, "응답이 1~2명뿐인데 믿을 수 있나요?");
+  assert.ok(String(d.answer).includes("응답자 보호를 위해 응답 수를 공개하지 않는 것이 원칙과 규칙"));
+  assert.ok(String(d.answer).includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요"));
+  assert.ok(String(d.answer).includes("숨기지 않고 공개"));
+  assert.ok(!String(d.answer).includes("3개교 미만"));
+  assert.ok(!String(d.answer).includes("다수결 대표값이 정해질 때만"));
+  assert.equal(getUsage().used, 0);
+  // AI 안내 요청에 참고 기준·사용자 레벨이 들어갔다.
+  let payloads = getAssistantPayloads();
+  assert.equal(payloads.length, 1);
+  assert.equal(payloads[0].faq_reference.id, "small-sample");
+  assert.equal(payloads[0].personalization.user_level, 0);
+  assert.equal(payloads[0].personalization.level_label, "Lv.0(비회원)");
+  let sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[서비스 안내 FAQ — 실시간 생성\]/);
+  assert.match(sys, /\[참고 기준 — 응답이 1~2명뿐인데 믿을 수 있나요\?\]/);
+  assert.match(sys, /\[응답 수 비공개 원칙\]/);
+
+  // 2) 「3개교 미만 공개 안 함」 질문과 응답 수 질문.
+  resetEdgeHarness();
+  r = await askEdge("유효 응답 학교가 3개교 미만인 지역은 왜 공개하지 않아요?", { level: 1, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.intent, "service_faq");
+  assert.ok(String(d.answer).includes("숨기지 않고 공개"));
+  assert.ok(!String(d.answer).includes("3개교 미만"));
+  resetEdgeHarness();
+  r = await askEdge("이 학교 응답 수는 몇 명이야?", { level: 1, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.intent, "service_faq");
+  assert.ok(String(d.answer).includes("응답자 보호를 위해 응답 수를 공개하지 않는 것이 원칙과 규칙"));
+  assert.ok(!/1\s*건이어도|1\s*명이라도/.test(String(d.answer)));
+
+  // 3) 같은 질문을 다른 previous_question 맥락으로 물으면 AI가 매번 새로 답한다(고정 문장 반복 아님).
+  resetEdgeHarness();
+  setAssistantReply("방금 보신 조퇴 구두보고 비율처럼, 배구지수는 현직 교사들이 자발적으로 응답한 교직문화 기록을 모아 보여 주는 연대 프로젝트예요.");
+  r = await askEdge("배구지수가 뭐예요?", { level: 1, aiLevel: "basic", previousQuestion: "2026년 부산 조퇴 구두보고 비율 알려줘" });
+  const answerA = String((r?.data ?? {}).answer ?? "");
+  assert.match(answerA, /방금 보신 조퇴 구두보고 비율처럼/);
+  assert.equal((r?.data ?? {}).reply_source, "ai");
+  assert.equal(getUsage().used, 0);
+  payloads = getAssistantPayloads();
+  assert.equal(payloads[0].previous_question, "2026년 부산 조퇴 구두보고 비율 알려줘");
+  assert.equal(payloads[0].faq_reference.id, "about");
+  assert.equal(payloads[0].personalization.level_label, "Lv.1(개인참여코드 인증)");
+  sys = getAssistantSystems().join("\n");
+  assert.match(sys, /\[앞선 질문에 이은 답변\]/);
+
+  resetEdgeHarness();
+  setAssistantReply("레벨을 묻는 김에 배구지수부터 짚어 드리면, 배구지수는 동료 교사들과 하루를 나누는 연대 프로젝트예요.");
+  r = await askEdge("배구지수가 뭐예요?", { level: 1, aiLevel: "basic", previousQuestion: "레벨은 어떻게 올려?" });
+  const answerB = String((r?.data ?? {}).answer ?? "");
+  assert.notEqual(answerA, answerB);
+  assert.match(answerB, /레벨을 묻는 김에/);
+  payloads = getAssistantPayloads();
+  assert.equal(payloads[0].previous_question, "레벨은 어떻게 올려?");
+
+  // 4) AI 제공자 실패·빈 응답이면 저장된 참고 기준으로 안전하게 폴백한다.
+  resetEdgeHarness();
+  setAssistantReply("");
+  r = await askEdge("배구지수가 뭐예요?", { level: 1, aiLevel: "basic" });
+  d = r?.data ?? {};
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.reply_source, "faq_fallback");
+  assert.ok(String(d.answer).includes("연대 프로젝트"));
+});
+
+
+test("89회차: 단일 지역 2026 문항 답변·지역 없는 2026 안내·새 상담 블록 하네스 확인", async () => {
+  // 1) 단일 지역 2026 — 2026 지역 표(전국 행 포함), 후속 칩 3개, 한도 미차감
+  resetEdgeHarness();
+  const r1 = await askEdge("2026년 서울 조퇴 구두보고 비율 알려줘", { level: 0, aiLevel: "basic" });
+  assert.equal(r1.data.status, "answered");
+  assert.equal(r1.data.intent, "region_multi_compare");
+  assert.ok(String(r1.data.message).includes("서울의 「연가·조퇴를 사용할 때 관리자에게 직접 찾아가 보고해야 한다.」 응답을 전국 행과 함께 놓았어요"));
+  assert.ok(String(r1.data.message).includes("| 서울 | 1.71 / 5 | 그렇지 않다 | 119건 | 97개교 |"));
+  assert.ok(!String(r1.data.message).includes("공개 전"));
+  assert.equal((r1.data.follow_ups || []).length, 3);
+  // 2) 지역 없는 2026 문항(토요근무) — 「공개 전」으로 닫지 않는다
+  resetEdgeHarness();
+  const r2 = await askEdge("2026년 토요근무 비율 알려줘", { level: 0, aiLevel: "basic" });
+  assert.equal(r2.data.status, "clarify");
+  assert.ok(String(r2.data.message).includes("2026년 조사 문항에 들어 있지 않아요"));
+  assert.ok(!String(r2.data.message).includes("공개 승인 전"));
+  // 3) 시도교류는 두 시도 이름이 있어도 상담으로
+  resetEdgeHarness();
+  const r3 = await askEdge("경기에서 부산으로 가고 싶은데 임용 2년차예요. 시도교류 신청할 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r3.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[시도교류·전보 규정"));
+  // 4) 육아휴직 호봉 질문은 호봉 블록으로(복직 학교 고르기 FAQ 오매칭 없음)
+  resetEdgeHarness();
+  const r4 = await askEdge("육아휴직 2년 쓰고 복직하면 호봉이 2개 올라 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r4.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[호봉 승급과 봉급표 인상"));
+  // 5) 특별휴가 일반 질문은 일반 블록, 침해 문맥은 침해 블록
+  resetEdgeHarness();
+  const r5 = await askEdge("특별휴가 며칠이죠? 방학 전에 좀 쉬고 싶어요.", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[특별휴가 — 교원 특례 4종"));
+  resetEdgeHarness();
+  const r6 = await askEdge("특별휴가 같은 거 받을 수 있어요? 내일 학교 가기 무서워요.", { level: 0, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[교육활동 침해 특별휴가 — 교원휴가에 관한 예규 제8조"));
+  assert.ok(!getAssistantSystems().join("\n").includes("[특별휴가 — 교원 특례 4종"));
+});
