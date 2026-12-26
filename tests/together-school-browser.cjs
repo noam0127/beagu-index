@@ -65,7 +65,9 @@ async function verifyHome(page,width,check){
  await page.evaluate(()=>document.fonts.ready);
  await check('home');
  assert.equal(await page.locator('#beaguRecentViews,.recent-row,.beagu-home-report-link,main a[href="culture-reports.html"]').count(),0);
- assert.ok(await page.locator('#beaguHomeHistoryLink').isVisible());
+ // v2.02.25: 「나의 기록」은 회원번호 로그인(Lv.0부터) 회원에게만 보인다 — 비회원 홈에서는 링크가 감춰진다.
+ assert.equal(await page.locator('#beaguHomeHistoryLink').count(), 1);
+ assert.equal(await page.locator('#beaguHomeHistoryLink').isVisible(), false);
  const gap=await page.evaluate(()=>document.querySelector('#beaguUnifiedCards').getBoundingClientRect().top-document.querySelector('#beaguUnifiedToolbar').getBoundingClientRect().bottom);
  assert.ok(gap>=-1&&gap<=16,'feed below toolbar '+gap);
  if(!mobile)return;
