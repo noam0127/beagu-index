@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "round92",
+ "round": "round93",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -4151,24 +4151,30 @@
   {
    "id": "R79_N1183",
    "group": "round79",
-   "source": "79회차 · 실사용 1183 — 해석 답변의 「예상:」 머리표 제거(석담님 downvote 26·1184)",
+   "source": "79회차 → 93회차 갱신 · 실사용 1183·1505·downvote 26 — 「점수 말고 무엇을 봐야」는 해석 안내만 돌려주던 것을 전용 FAQ로 승격(답변 지침 가드는 R79_N1183_PROMPT로 이관)",
    "question": "학교를 고를 때 점수 말고 무엇을 봐야 할까요?",
    "level": 1,
-   "ai_output": {
-    "intent": "interpretation",
-    "topic": "index_meaning"
-   },
    "expect": {
-    "status": "answered",
-    "intent": "interpretation",
-    "answer_prompt_not_includes": [
-     "해석은 반드시 '예상:' 문장으로 분리하라",
-     "예상 표현엔 같은 문장에 '예상' 표시"
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "학교를 고를 때 점수 말고 무엇을 봐야 할까요?",
+    "must_include": [
+     "선택 가능성",
+     "예측 가능성",
+     "보호 가능성",
+     "다섯 가지 렌즈",
+     "감수할 수 있는 단점"
     ],
-    "answer_prompt_includes": [
-     "'예상:'·'전망:' 같은 머리표나 별도 라벨 문단을 붙이지 마라",
-     "user_level\":1"
-    ]
+    "must_not_include": [
+     "http",
+     ".html"
+    ],
+    "follow_ups_min": 3,
+    "links_include": [
+     "guide.html",
+     "methodology.html"
+    ],
+    "daily_used": 0
    }
   },
   {
@@ -10054,6 +10060,372 @@
     "status": "clarify",
     "must_include": [
      "찾지 못했습니다"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R79_N1183_PROMPT",
+   "group": "round79",
+   "source": "79회차 → 93회차 이관 — 해석 답변에 「예상:」 머리표를 붙이지 말라는 답변 지침 가드(질문을 FAQ에 빼앗기지 않는 해석 질문으로 유지)",
+   "question": "배구지수 50이면 어떤 의미인가요?",
+   "level": 1,
+   "ai_output": {
+    "intent": "interpretation",
+    "topic": "index_meaning"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "answer_prompt_not_includes": [
+     "해석은 반드시 '예상:' 문장으로 분리하라",
+     "예상 표현엔 같은 문장에 '예상' 표시"
+    ],
+    "answer_prompt_includes": [
+     "'예상:'·'전망:' 같은 머리표나 별도 라벨 문단을 붙이지 마라",
+     "user_level\":1"
+    ]
+   }
+  },
+  {
+   "id": "R93_FAQ_MEMBER_LOST_LOSE",
+   "group": "round93",
+   "source": "93회차 · 예시 질문 품질 점검 — 홈 예시 「회원번호를 잃어버렸는데 다시 받을 수 있나요?」가 회원증 일반 FAQ로 새던 것을 회원번호 분실 FAQ로",
+   "question": "회원번호를 잃어버렸는데 다시 받을 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "설문에 참여했는데 회원번호(참여코드)가 기억이 안 나요",
+    "follow_ups_min": 3,
+    "links_include": [
+     "member-card.html"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_FAQ_MEMBER_LOST_MOREUGET",
+   "group": "round93",
+   "source": "93회차 · 예시 질문 품질 점검 — 홈 예시 「예전 참여코드는 아는데 회원번호를 모르겠어」가 일반 FAQ로 새던 것을 회원번호 분실 FAQ로",
+   "question": "예전 참여코드는 아는데 회원번호를 모르겠어",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "설문에 참여했는데 회원번호(참여코드)가 기억이 안 나요",
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_FAQ_HIGHER_TIP",
+   "group": "round93",
+   "source": "93회차 · 예시 질문 품질 점검 — 홈 예시 「배구지수 높으면 좋은 학교인가요?」가 배구 활동 FAQ 제목으로 어긋나던 것을 higher-is-better로",
+   "question": "배구지수 높으면 좋은 학교인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "배구지수가 높으면 좋은 학교인가요?",
+    "must_include": [
+     "좋은 학교·나쁜 학교를 가리지 않아요"
+    ],
+    "links_include": [
+     "faq.html",
+     "methodology.html"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_FAQ_HIGHER_VOLUNTEER_REGRESSION",
+   "group": "round93",
+   "source": "93회차 · 회귀 가드 — 「배구를 많이 하는 학교는 나쁜 학교인가요?」는 그대로 배구 활동 FAQ",
+   "question": "배구를 많이 하는 학교는 나쁜 학교인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "배구를 많이 하는 학교는 나쁜 학교인가요?",
+    "must_include": [
+     "배구지수에서 ‘배구’는"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_FAQ_CHOICE_VARIANT",
+   "group": "round93",
+   "source": "93회차 · 1505 파생 — 「전보 지역 정할 때 점수 말고 뭐 봐?」도 같은 FAQ로",
+   "question": "전보 지역 정할 때 점수 말고 뭐 봐?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "학교를 고를 때 점수 말고 무엇을 봐야 할까요?",
+    "must_include": [
+     "세 가지 축",
+     "선택 가능성"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_FAQ_REGION_AVG",
+   "group": "round93",
+   "source": "93회차 · 공유 노트 434(뮤즈) — 지역 카드 숫자는 합계가 아니라 학교당 평균(학교 동일가중), 역산 금지",
+   "question": "강릉 학생 204.2명이면 강릉 전체 학생이 204명인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "지역 카드의 학생·교원 숫자는 합계인가요, 학교당 평균인가요?",
+    "must_include": [
+     "학교 한 곳당 평균",
+     "학교 동일가중",
+     "역산",
+     "204.2"
+    ],
+    "follow_ups_min": 3,
+    "links_include": [
+     "methodology.html"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_FAQ_REGION_AVG2",
+   "group": "round93",
+   "source": "93회차 · 공유 노트 434 — 「지역 카드 학생 수는 합계인가요?」도 같은 FAQ로",
+   "question": "지역 카드 학생 수는 합계인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "지역 카드의 학생·교원 숫자는 합계인가요, 학교당 평균인가요?",
+    "must_include": [
+     "2급 정교사 비율은 자격 구성",
+     "기준연도(2026)"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_FAQ_SUBJ_FREQ",
+   "group": "round93",
+   "source": "93회차 · 공유 노트 440(닷 056) — 주관식 주제의 중요성과 발생 비율은 별개, 언급 횟수≠교사 비율",
+   "question": "주관식에서 가장 많이 나온 불만이 뭔가요? 그럼 대부분의 교사가 그런가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "주관식에서 많이 나온 불만이 전체 교사의 비율인가요?",
+    "must_include": [
+     "집계 단위",
+     "100%",
+     "출현 빈도"
+    ],
+    "must_not_include": [
+     "2,290",
+     "3,893"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_MEAL_DAIRY",
+   "group": "round93",
+   "source": "93회차 · 공유 노트 436·439(닷 055·뮤즈 보완) — 우유급식 실시 여부만으로 교사 일이 늘어난다고 단정하지 않고 분담·휴게를 묻는다",
+   "question": "우유급식 있는 학교는 교사 일이 더 많나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[급식 — 방식이 아니라 분담과 휴게를 묻는다(닷 055·뮤즈 439)]",
+     "배식·우유 배부·회수를 누가 맡는가",
+     "영양교사·급식종사자 배치 기준은 급식 운영 인력 기준이지"
+    ],
+    "must_include": [
+     "점심시간은 급식 방식보다 누가 배식·정리를 맡고"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "급식 분담 확인 목록",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_MEAL_CLASS_TRANSFER",
+   "group": "round93",
+   "source": "93회차 · 공유 노트 439 모의 1 — 교실급식 학교로 전보 가도 점심시간 휴게를 방식만으로 단정하지 않는다(기존 교실급식 후속 칩 유지)",
+   "question": "교실급식 학교로 전보 가면 점심시간에 못 쉬나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[급식 — 방식이 아니라 분담과 휴게를 묻는다(닷 055·뮤즈 439)]",
+     "방식만 보고 기피·선호를 정하지 마라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "교실급식 부담 조정",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_MEAL_LAW",
+   "group": "round93",
+   "source": "93회차 · 공유 노트 439 법·제도 — 학교급식법 개정은 조항별 시행일이 다르고 영양교사 배치 기준은 담임 급식지도 분담 조항이 아니다",
+   "question": "학교급식법이 바뀌어서 영양교사가 2명 되면 담임 급식지도는 없어지나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "법률 제21354호, 2026.2.19. 공포",
+     "조항별 시행일이 달라",
+     "「법이 바뀌어 담임 급식지도가 없어진다」고 말하지 마라",
+     "국가법령정보센터 학교급식법 제정·개정이유"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_MEAL_HARD",
+   "group": "round93",
+   "source": "93회차 · 공유 노트 436 모의 3 — 급식지도가 힘들어 전보를 고민하면 분담·지원 인력·업무분장 확인으로",
+   "question": "급식지도가 가장 힘들어서 전보하려고 해요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[급식 — 방식이 아니라 분담과 휴게를 묻는다(닷 055·뮤즈 439)]",
+     "앉아서 먹는 시간과 쉬는 시간이 실제로 있는가"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_POL_10YR",
+   "group": "round93",
+   "source": "93회차 · 공유 노트 434(뮤즈) — 국교위 2028~2037 시안 12.28 공개 전 단계 구분, 법정계획·대입제도 개편은 1월 숙의·3월 말 최종안",
+   "question": "국교위 10년 계획에서 초등 한자 병기가 확정됐다던데요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교원 정치기본권·국가교육발전계획 시안 — 2026-12-25 확인 기준]",
+     "연합뉴스 2026.12.14.",
+     "2027년 1월 숙의",
+     "시안과 최종안(2027년 3월 말 예정)"
+    ],
+    "follow_ups_first_label": "12.28. 시안 공개 뒤 확인",
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_PARENTAL_APPLY",
+   "group": "round93",
+   "source": "93회차 · 공유 노트 425(뮤즈) — 교육공무원 육아휴직 12세·초6 대안은 본회의 대기, 적용례·난임휴직 사유 정비 포함",
+   "question": "초등학교 4학년 아이 있는데 교육공무원 육아휴직 12세·초6 확대 언제부터 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "적용례",
+     "난임휴직 사유를 「난임으로 인하여 대통령령으로 정하는 치료를 하게 된 경우」로 정비",
+     "의안 2223748"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_B97_CHIP",
+   "group": "round93",
+   "source": "93회차 · 🧠 배치 97·98 — 저연차 고학년 배치·보결 자율 구하기 후속 칩",
+   "question": "저연차 교직원은 5학년 이하로는 배치되지 않고 보결 수업도 자율적으로 구해야 해요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 97·98에서 확인된 저연차는 5학년 이상 고학년만 배치"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "연차별 학년 배치 관행 확인",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_B97_CHIP2",
+   "group": "round93",
+   "source": "93회차 · 🧠 배치 97 — 배구·회식 강요·전교조 갈등·교과 교실 늘봄 대여 후속 칩",
+   "question": "경남의 한 학교는 배구와 회식 참여가 강요되고 전교조가 많아 교사 간 갈등이 빈번하며 교과 교실을 늘봄 교실로 써서 수업이 끝나면 즉시 비워야 한다고 해요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 97·98에서 확인된",
+     "교과 교실을 늘봄 교실로 내주고 즉시 비움"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "교원단체 성향 갈등 상담 경로",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_B97_CHIP3",
+   "group": "round93",
+   "source": "93회차 · 🧠 배치 97·98 — 업무 분장 기준 부재·사서 없는 날 도서관 지기·제비뽑기 부장 후속 칩",
+   "question": "어느 학교는 업무 분장 기준이 없고 사서가 출근하지 않는 날엔 교사가 도서관을 지켜야 하며 부장 지원자가 없으면 제비뽑기로 부장을 정해요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 97·98에서 확인된",
+     "부장 미지원 시 제비뽑기"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "결재 지연 처리 기한 확인",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R93_FUZZY_NOTE",
+   "group": "round93",
+   "source": "93회차 · 공유 노트 434 — 오타로 찾은 학교는 원래 입력과 다르다는 한 줄을 답에 붙인다",
+   "question": "부산 해간초",
+   "level": 1,
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "answer_text_source": "template",
+    "must_include": [
+     "한 글자 다른",
+     "해강초등학교",
+     "이 학교가 맞는지"
     ],
     "daily_used": 0
    }
