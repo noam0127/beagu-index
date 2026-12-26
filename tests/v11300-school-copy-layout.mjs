@@ -31,7 +31,7 @@ const participant=read('search-lv1.html');assert.doesNotMatch(participant,/data-
 assert.match(html,guided?/학교정보와 상담 프롬프트 복사/:/학교정보 제공 · 복사/);assert.match(read('js/level-search.js'),/detail\.prepend\(schoolTools\)/);
 assert.ok(source.includes("addEventListener('click'"));
 const token='a'.repeat(64), expires_at=new Date(Date.now()+60000).toISOString();
-async function exercise(tier,{denied=false,provisional=false,changed=false}={}){
+async function exercise(tier,{denied=false,provisional=false,changed=false,noEdition=false}={}){
  const state={school:{school_id:'1234567',school_name:'테스트초등학교',sido:'부산',support_office:'교육지원청',establishment:'공립'},tier,authLevel:tier,authToken:token,reportSerial:1,demo:false,catalog:{years:{'2025':{items:[{id:'Q01',label:'테스트 문항'}]}}}};
  let handler,output,calls=[];
  const button={disabled:locked&&tier!==2,dataset:{},addEventListener(type,fn){assert.equal(type,'click');handler=fn;}}, status={textContent:''};
@@ -44,7 +44,7 @@ async function exercise(tier,{denied=false,provisional=false,changed=false}={}){
  calls.push(action);
  if(action==='verify'){if(denied)throw Error('denied');return {level:tier,provisional,expires_at};}
  if(changed)state.reportSerial++;
- return {school_id:'1234567',level:tier,edited2026:true,editedPercentile:92,respondents:123456789,raw:'RAW_SECRET',schoolQuestionModes:[{year:2025,questionId:'Q01',modeOption:'승인보기'}],rows:[{year:2025,access_level:2,summary:{metrics:[{group:'편집본 공식 학교정보',factKey:'district_housing_price_mean',label:'공시가격',value:'100원'}]}}]};
+ return {school_id:'1234567',level:tier,edited2026:!noEdition,editedPercentile:noEdition?null:92,respondents:123456789,raw:'RAW_SECRET',schoolQuestionModes:[{year:2025,questionId:'Q01',modeOption:'승인보기'}],rows:[{year:2025,access_level:2,summary:{metrics:[{group:'편집본 공식 학교정보',factKey:'district_housing_price_mean',label:'공시가격',value:'100원'}]}}]};
  },navigator:{clipboard:{writeText:async v=>{output=v;}}}});
  await handler();assert.equal(button.disabled,locked&&tier!==2);
  if(locked&&tier!==2){assert.equal(output,undefined);assert.equal(calls.length,0);return;}
@@ -54,9 +54,9 @@ async function exercise(tier,{denied=false,provisional=false,changed=false}={}){
  if(guided){for(const mode of ['1. 학교 특징 분석','2. 나에게 맞는 학교','3. 다른 학교와 비교','4. 연도별 변화 분석'])assert.ok(output.includes(mode));assert.equal((output.match(/통합 상담 지시/g)||[]).length,1);}
  if(tier===0){assert.equal(calls.length,0);assert.ok(!output.includes('승인보기'));assert.ok(output.includes('AI 분석 지시:'));}
  if(tier===1){assert.ok(output.includes('개인 맞춤형 분석'));assert.ok(output.includes('열람 권한 제한'));assert.ok(output.includes('승인보기'));assert.ok(!output.includes('승인된 2026 문항')&&!output.includes('공시가격'));}
- if(tier===2){assert.ok(output.includes('승인된 2026 문항')&&output.includes('공시가격'));assert.ok(output.indexOf('[공식 학교정보 ·')<output.indexOf('[2023년 자발적 인식조사'));assert.ok(output.includes('점수 해석:'));}
+ if(tier===2){assert.ok(output.includes('[2026 공식 학교 기본정보 · 학교알리미 기반]'));assert.ok(output.includes('[2025 자발적 인식조사 · 공개 종합 백분위]')&&output.includes('80.0백분위'));assert.ok(output.includes('[2026 편집본 기준]')&&output.includes('점수 해석:')&&output.includes('통합 상담 지시'));if(noEdition){assert.ok(output.includes('활성 편집본 미확인')&&!output.includes('종합 백분위: '));}else assert.ok(output.includes('[2026 자발적 인식조사 · 종합 백분위]')&&output.includes('종합 백분위: 92'));for(const excluded of ['[2023년','[2024년','[2025년 자발적 인식조사','[2026년 자발적 인식조사','[공식 학교정보 ·','[2026년 문항별 전국·지역 비교','[세부 조사자료]','승인보기','승인된 2026 문항','공시가격'])assert.ok(!output.includes(excluded),'excluded '+excluded);}
 }
-await exercise(0);await exercise(1);await exercise(2);await exercise(1,{denied:true});await exercise(2,{denied:true});await exercise(2,{provisional:true});await exercise(2,{changed:true});
+await exercise(0);await exercise(1);await exercise(2);await exercise(2,{noEdition:true});await exercise(1,{denied:true});await exercise(2,{denied:true});await exercise(2,{provisional:true});await exercise(2,{changed:true});
 for(const level of [1,2]){
  const result=await resolveSiteAccess({readToken:()=>token,verify:async()=>({ok:true,status:200,json:async()=>({level,provisional:false,expires_at})})});
  assert.equal(result.site2026,level===2);assert.equal(result.externalSurvey,false);assert.equal(result.externalScope,'public');

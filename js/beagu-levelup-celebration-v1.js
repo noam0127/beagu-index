@@ -11,7 +11,7 @@
   if (typeof window === 'undefined' || window.BeaguLevelUp) return;
 
   const MEMBER_CARD_URL = 'member-card.html';
-  const STYLE_HREF = 'styles/beagu-levelup-celebration-v1.css?v=20261226-v202226';
+  const STYLE_HREF = 'styles/beagu-levelup-celebration-v1.css?v=20261226-v202228i';
 
   /* v2.02.26 — 설문 진행 중에는 축하 창을 띄우지 않고 모아 두었다가, 설문을 끝까지 마친 뒤
    * 차례대로(Lv.1 → Lv.2) 연다. hold() 동안의 celebrate()와 닫힌 뒤 다음 차례는 pending에 쌓인다. */
@@ -33,8 +33,6 @@
       ]),
       nextLabel: '다음 단계 · Lv.2',
       nextText: '동료 1명을 초대하거나 설문을 완주해 배구공 200개를 모으면 ‘함께 넓히기’가 열려요.',
-      ctaHref: 'search.html',
-      ctaLabel: '바로 쓰러 가기 →',
     }),
     2: Object.freeze({
       name: '함께 넓히기',
@@ -49,8 +47,6 @@
       ]),
       nextLabel: '최고 레벨',
       nextText: 'Lv.2가 지금 열 수 있는 가장 높은 단계예요. 함께해 주셔서 고마워요.',
-      ctaHref: 'search.html',
-      ctaLabel: '바로 쓰러 가기 →',
     }),
   });
 
@@ -157,13 +153,11 @@
     }
     const meta = metaParts.length ? `<div class="blv-meta">${metaParts.join('')}</div>` : '';
 
+    // v2.02.28i #109: 레벨업 축하 화면에는 버튼을 모두 없애고 하단 「회원증 확인」 하나만 둔다
+    // (닫기는 오른쪽 위 ✕·배경 클릭·Esc로 계속 닫힌다). 안내(notice) 모드는 그대로.
     const actions = levelUp && info
       ? `<div class="blv-actions">
-            <a class="blv-primary" id="beaguLevelUpGo" href="${esc(info.ctaHref)}">${esc(info.ctaLabel)}</a>
-            <div class="blv-row">
-              <a class="blv-secondary" id="beaguLevelUpMemberCardLink" href="${MEMBER_CARD_URL}">내 회원증 확인하기</a>
-              <button type="button" class="blv-close" id="beaguLevelUpClose">닫기</button>
-            </div>
+            <a class="blv-primary" id="beaguLevelUpMemberCardLink" href="${MEMBER_CARD_URL}">회원증 확인</a>
           </div>`
       : `<div class="blv-actions">
             <a class="blv-primary" id="beaguLevelUpMemberCardLink" href="${MEMBER_CARD_URL}">내 회원증 확인하기 →</a>

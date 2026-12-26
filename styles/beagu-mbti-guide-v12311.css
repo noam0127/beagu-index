@@ -79,3 +79,21 @@ body.beagu-page-mbti>.beagu-unified-header .beagu-unified-inner>.beagu-unified-n
 .mbti-evidence.is-level-locked .mbti-kpis dd{color:#475569;min-height:1.4em}
 .mbti-evidence .mbti-note[hidden],#mbtiEvidenceControls[hidden]{display:none!important}
 .mbti-stat-lock{display:inline-block;font-size:14px;white-space:nowrap;color:#324866;line-height:1.4;letter-spacing:0}
+
+/* v2.02.28 유형별 학교 목록 (Lv.2 · 10곳씩 · 시·도·교육지원청·학교명 가나다순) */
+.mbti-type-schools{grid-column:1/-1;border-top:1px solid #e2e8f0;padding-top:12px}
+.mbti-type-schools[hidden]{display:none}
+.mbti-type-schools h3{font-size:16px;margin:0 0 4px;letter-spacing:-.025em}
+.mbti-type-schools .mbti-note{margin:0 0 10px}
+.mbti-type-school-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mbti-type-school-list li{min-width:0}
+.mbti-type-school-link{display:flex;flex-direction:column;gap:2px;padding:9px 11px;border:1px solid #d7e2f2;border-radius:10px;background:#f8fbff;text-decoration:none;color:#172b4d}
+.mbti-type-school-link:hover{background:#eef4ff;border-color:#a9bce5}
+.mbti-type-school-link:focus-visible{outline:2px solid #2458d3;outline-offset:2px}
+.mbti-type-school-region{font-size:11.5px;color:#52647d;font-weight:650}
+.mbti-type-school-name{font-size:14px;font-weight:800}
+.mbti-type-schools-pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.mbti-type-schools-page-btn{min-height:36px;padding:5px 14px;border:1px solid #b9cdea;border-radius:999px;background:#fff;color:#1d4ed8;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+.mbti-type-schools-page-btn:disabled{opacity:.45;cursor:default}
+.mbti-type-schools-page-status{font-size:13px;font-weight:750;color:#334155;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.mbti-type-school-list{grid-template-columns:minmax(0,1fr)}}

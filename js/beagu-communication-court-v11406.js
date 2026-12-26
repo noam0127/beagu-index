@@ -10,8 +10,10 @@ if(!inner)return;
 // Human presentation only; retain every original static crawlable link.
 var primary=['index.html','home.html','statistics.html','games.html','challenge.html','member-card.html'];
 var links=Array.from(nav.querySelectorAll(':scope > a[href]'));
-var chat=links.find(function(a){return a.getAttribute('href')==='school-qa.html';});
-var home=links.find(function(a){return a.getAttribute('href')==='index.html';});
+// v2.02.28f: 정적 내비도 현행 구조(기본대화→index.html, 둘러보기→home.html)로 바로 서므로
+// 링크를 주소만으로 찾지 않고 라벨까지 함께 본다(예전 정적 HTML과도 호환).
+var chat=links.find(function(a){return a.getAttribute('href')==='school-qa.html';})||links.find(function(a){return a.getAttribute('href')==='index.html'&&/기본대화/.test(a.textContent);});
+var home=links.find(function(a){return a.getAttribute('href')==='home.html';})||links.find(function(a){return a.getAttribute('href')==='index.html'&&/둘러보기/.test(a.textContent);});
 var compare=links.find(function(a){return a.getAttribute('href')==='statistics.html';});
 var play=links.find(function(a){return a.getAttribute('href')==='games.html';});
 var challenge=links.find(function(a){return a.getAttribute('href')==='challenge.html';});
@@ -26,7 +28,7 @@ if(play){play.textContent='플레이';play.classList.remove('beagu-human-nav-ext
 
 if(challenge)challenge.textContent='챌린지';
 // Rename existing survey navigation only; keep form CTA and route unchanged.
-links.forEach(function(a){if(a.getAttribute('href')==='survey.html'){a.textContent='참여•통계';a.setAttribute('aria-label','참여•통계');}});
+links.forEach(function(a){if(a.getAttribute('href')==='survey.html'){a.textContent='통계';a.setAttribute('aria-label','통계');}});
 if(community&&!community.querySelector('.beagu-community-text')){
   var label=document.createElement('span');label.className='beagu-community-text';
   var name=document.createElement('span');name.textContent='커뮤니티';
@@ -37,7 +39,7 @@ links.forEach(function(a){a.classList.toggle('beagu-human-nav-extra',!primary.in
 [chat,home,compare,play,challenge,community].filter(Boolean).reverse().forEach(function(a){nav.prepend(a);});
 inner.classList.add('beagu-human-nav');
 /* v1.29.07.02: one menu contract across desktop and mobile. Original secondary links remain crawlable. */
-var mobileRoutes=[['index.html','기본대화'],['home.html','둘러보기'],['recent-schools.html','나의 기록'],['statistics.html','비교'],['games.html','게임'],['challenge.html','챌린지'],['member-card.html','회원증'],['store.html','스토어'],['survey.html','참여•통계'],['culture-reports.html','리포트'],['guide.html','안내']];
+var mobileRoutes=[['index.html','기본대화'],['home.html','둘러보기'],['recent-schools.html','나의 기록'],['statistics.html','비교'],['games.html','플레이'],['challenge.html','챌린지'],['member-card.html','회원증'],['store.html','스토어'],['survey.html','통계'],['culture-reports.html','리포트'],['guide.html','안내']];
 function mobileMenu(){
  inner.dataset.v120Mobile=String(compact());
  if(inner.dataset.beaguMenuUnified==='true')return;
@@ -86,7 +88,7 @@ const doc=document,html=doc.documentElement,roomy=window.matchMedia('(min-width:
 const elem=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
 const paths={chat:'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 10.5h.01M12 10.5h.01M16 10.5h.01',compass:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z',settings:'M4 7h4m4 0h8M4 17h8m4 0h4M8 4v6M16 14v6M4 12h10m4 0h2M14 9v6',menu:'M4 6h16M4 12h16M4 18h16',home:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',history:'M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5M12 7v5l4 2',compare:'M3 4h7v16H3zM14 4h7v16h-7z',chart:'M3 21h18M6 17V9m6 8V3m6 14v-6',report:'M5 3h14v18H5zM8 7h8M8 11h8M8 15h5',trophy:'M8 21h8m-4-4v4M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4',type:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',play:'M6 6h12a4 4 0 0 1 4 4v6a3 3 0 0 1-5 2l-3-2h-4l-3 2a3 3 0 0 1-5-2v-6a4 4 0 0 1 4-4zM8 9v6m-3-3h6m5-1h.01m3 3h.01',check:'M4 4h16v16H4zM8 12l3 3 5-6',card:'M3 5h18v14H3zM8 11a2 2 0 1 0 0 4 2 2 0 0 0 0-4M5.5 17c.4-1.5 4.6-1.5 5 0M13 10h5M13 14h5',info:'M12 11v6M12 7h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',search:'M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16m6 14 4 4',video:'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2m5 4 6 3-6 3z',bag:'M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0'};
 function icon(name){const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v]of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);const p=doc.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',paths[name]||paths.info);svg.append(p);return svg;}
-const routes=[["index.html", "기본대화", "chat"], ["home.html", "둘러보기", "compass"], ["recent-schools.html", "나의 기록", "history"], ["challenge.html", "챌린지", "check"], ["member-card.html", "회원증", "card"], ["store.html", "스토어", "bag"], ["statistics.html", "비교", "compare"], ["survey.html", "참여통계", "chart"], ["honor-hall.html", "명예의 전당", "trophy"], ["school-mbti.html", "학교 MBTI", "type"], ["games.html", "플레이", "play"], ["culture-reports.html", "리포트", "report"], ["guide.html", "안내", "info"]];
+const routes=[["index.html", "기본대화", "chat"], ["home.html", "둘러보기", "compass"], ["recent-schools.html", "나의 기록", "history"], ["challenge.html", "챌린지", "check"], ["member-card.html", "회원증", "card"], ["store.html", "스토어", "bag"], ["statistics.html", "비교", "compare"], ["survey.html", "통계", "chart"], ["honor-hall.html", "명예의 전당", "trophy"], ["school-mbti.html", "학교 MBTI", "type"], ["games.html", "플레이", "play"], ["culture-reports.html", "리포트", "report"], ["guide.html", "안내", "info"]];
 
 const page=location.pathname.split('/').pop()||'index.html';
 function serviceFor(file){
@@ -106,29 +108,45 @@ const services=routes.map(([href,label,key])=>{
  return link;
 });
 // The mobile drawer and desktop sidebar show the same private subscription list.
+// v2.02.28i #1717: 비회원·Lv.0(잠금) 상태에서는 긴 안내문을 없애고, 다른 잠금 항목과 같은
+// 「🔒 Lv.1」 표시 하나만 둔다. 누르면 기존 회원번호 입력(참여 인증) 창을 연다.
+function openSubscriptionLock(){
+ if(document.getElementById('beaguParticipationOverlay')){
+  window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:1}}));
+  return;
+ }
+ // 참여 인증 창을 싣지 않은 읽기 페이지에서는 회원증 화면의 로그인으로 이어 준다.
+ window.location.href='member-card.html';
+}
+function subscriptionLockNode(){
+ const a=elem('a','beagu-home-service-link beagu-sub-lock','🔒 Lv.1');
+ a.href='#subscription-lv1';a.setAttribute('role','button');
+ a.setAttribute('aria-label','구독 · Lv.1 잠금 · 눌러서 회원번호 입력');
+ a.title='구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요.';
+ a.dataset.subscriptionLock='1';
+ a.addEventListener('click',function(event){event.preventDefault();openSubscriptionLock();});
+ return a;
+}
+window.BeaguSubscriptionLock=Object.freeze({open:openSubscriptionLock,node:subscriptionLockNode});
 function subscriptionSection(){
  const section=elem('section','beagu-subscription-section');
  const content=elem('div');section.append(elem('h3','','구독'),content);
  if(window.BeaguSchoolSubscription)window.BeaguSchoolSubscription.mount(content);
  else{
   // Pages without school cards load the private list only on explicit request.
-  const hint=elem('p','','구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.');
-  const guide=elem('a','','레벨 안내 보기');guide.href='levels.html';guide.setAttribute('style','display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:700');
-  content.append(hint,guide);
+  content.append(subscriptionLockNode());
   let signedIn=false;
   try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem('beagu-level-session-v1')||'');}catch{}
+  // v2.02.28: 로그인 상태면 클릭을 기다리지 않고 구독 학교 목록을 바로 불러와 보여 준다.
   if(signedIn){
-   const open=elem('button','','내 구독 보기');open.type='button';
-   content.replaceChildren(open);
-   open.onclick=()=>{
-    if(window.BeaguSchoolSubscription){window.BeaguSchoolSubscription.mount(content);return;}
-    open.disabled=true;
+   if(window.BeaguSchoolSubscription){window.BeaguSchoolSubscription.mount(content);}
+   else{
     const script=document.createElement('script');
-    script.src='js/beagu-school-subscription-v1.js?v=20261224-v20159';
+    script.src='js/beagu-school-subscription-v1.js?v=20261226-v202228i';
     script.onload=()=>window.BeaguSchoolSubscription.mount(content);
-    script.onerror=()=>{open.disabled=false;open.textContent='다시 불러오기';};
+    script.onerror=()=>{content.textContent='구독 목록을 불러오지 못했어요. 새로고침해 주세요.';};
     document.head.append(script);
-   };
+   }
   }
  }
  return section;

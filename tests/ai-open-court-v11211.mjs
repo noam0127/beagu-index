@@ -29,7 +29,7 @@ for(const page of ['school-report.html','statistics.html']){
   assert.equal((html.match(/id="copyCurrentSchool"/g)||[]).length,1);
   const copy=html.slice(html.indexOf("$('copyCurrentSchool').addEventListener('click'"));
   for(const q of ['1. 학교 특징 분석','2. 나에게 맞는 학교','3. 다른 학교와 비교','4. 연도별 변화 분석'])assert.ok(copy.includes(q));
-  assert.match(copy,/r\.school_id!==id\|\|r\.level!==tier/);assert.match(copy,/r8SchoolEdition\(r,tier,id\)/);assert.match(copy,/filterResults\(r\.schoolQuestionResults2026\)/);
+  assert.match(copy,/r\.school_id!==id\|\|r\.level!==tier/);assert.match(copy,/r8SchoolEdition\(r,tier,id\)/);assert.doesNotMatch(copy,/filterResults\(|schoolQuestionResults2026|schoolQuestionModes|schoolGeography2026|append2026Geography/);
   assert.equal((copy.match(/tierCall\('school'/g)||[]).length,1);assert.doesNotMatch(copy,/BeaguRegisteredMBTI\.read/);
  }else if(personalized){
   assert.equal((html.match(/id="compareAiCopy"/g)||[]).length,1);assert.doesNotMatch(html,/data-ai-question=/);
@@ -99,5 +99,5 @@ for(const phrase of ['첫 메뉴 안내','중간 응답에는 추천을 붙이�
 for(const path of ['school-report.html','search.html','statistics.html','survey.html','culture-reports.html','work-environment.html','school-mbti.html','games.html','teacher-volleyball.html','challenge.html','ai-guide.html','teacher-transfer.html','democratic-culture.html','research.html']){assert.ok(returnBlock.includes('https://baeguindex.com/'+path));assert.ok(read(path).length>0,path);}
 assert.ok(returnBlock.includes('https://baeguindex.com/survey.html#tc-region-stories'));
 assert.ok(returnBlock.includes('https://baeguindex.com/survey.html#tc-history'));
-assert.match(read('statistics.html'),/statistics-compare\.js\?v=20261223-menu-unify-r2/);
+assert.match(read('statistics.html'),/statistics-compare\.js\?v=20261226-v202228h/);
 console.log('PASS personalized return-link instructions: shared rule, existing route files, opt-out, privacy and cache key');

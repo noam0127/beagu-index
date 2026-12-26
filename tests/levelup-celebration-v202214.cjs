@@ -2,10 +2,10 @@
 /*
  * v2.02.14 레벨업 축하 창 리뉴얼 — 계약 검증 (정적, 브라우저·네트워크 없음)
  *  · JS: 레벨별 「지금부터 할 수 있는 것」 LEVEL_UNLOCKS(Lv.1 4개 · Lv.2 5개)와 축하 문구
- *  · JS: 축하 모드(primary 바로 쓰러 가기 → search.html + 회원증 확인 + 닫기) / 안내 모드(회원증 확인 + 닫기) 유지
+ *  · JS: 축하 모드(v2.02.28i #109 — 버튼은 하단 「회원증 확인」 하나만, 닫기는 ✕·Esc·배경) / 안내 모드(회원증 확인 + 닫기) 유지
  *  · 마운트 마크업: 배지·축하 헤더(hero)·혜택 목록·다음 단계·배구공/회원번호·버튼·닫기 X·컨페티
  *  · CSS: 레벨 테마(blue/gold)·모바일(≤480px) 압축·넘침 대비 오버레이 스크롤·prefers-reduced-motion
- *  · 캐시 키: 축하 CSS/JS ?v=20261226-v202226 (survey·member-card·levels·challenge·참여 인증 로더)
+ *  · 캐시 키: 축하 CSS/JS ?v=20261226-v202228i (survey·member-card·levels·challenge·참여 인증 로더)
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -25,8 +25,8 @@ assert.doesNotThrow(() => new Script(js, { filename: 'beagu-levelup-celebration-
 check('js parses', true);
 
 // ── 1. 캐시 키 ──────────────────────────────────────────────────────────────
-// v2.02.26 — 축하 JS에 보류·대기열(hold/release/queue)을 넣으며 캐시 키를 20261226-v202226으로 올렸다.
-const REV = '20261226-v202226';
+// v2.02.28i #109 — 레벨업 축하 버튼 정리와 함께 캐시 키를 20261226-v202228i로 올렸다.
+const REV = '20261226-v202228i';
 check('STYLE_HREF cache key', js.includes(`styles/beagu-levelup-celebration-v1.css?v=${REV}`));
 check('js no old celebration key', !js.includes('20261224-v20159'));
 for (const page of ['survey.html', 'member-card.html', 'levels.html']) {
@@ -68,8 +68,7 @@ check('Lv.2 perk order = 5 titles', perkTitles(block2).join('|') === lv2Perks.ma
 check('Lv.1 next step mentions invite / 200 balls', block1.includes('동료 1명을 초대하거나 설문을 완주해 배구공 200개를 모으면'));
 check('Lv.1 theme blue', block1.includes("theme: 'blue'"));
 check('Lv.2 theme gold', block2.includes("theme: 'gold'"));
-check('Lv.1 cta search.html', block1.includes("ctaHref: 'search.html'") && block1.includes("ctaLabel: '바로 쓰러 가기 →'"));
-check('Lv.2 cta search.html', block2.includes("ctaHref: 'search.html'") && block2.includes("ctaLabel: '바로 쓰러 가기 →'"));
+check('#109 levelup CTA fields removed', !block1.includes('ctaHref') && !block1.includes('ctaLabel') && !block2.includes('ctaHref') && !block2.includes('ctaLabel'));
 check('unlock title 지금부터 할 수 있는 것', js.includes("unlockTitle: '지금부터 할 수 있는 것'"));
 check('Lv.1 볼리 한도 5→15', js.includes('하루 질문 한도가 5회에서 15회로 늘어요.'));
 check('Lv.2 참여율 desc 학교별 참여율 (0904 오타 수정)', block2.includes("desc: '학교별 참여율을 보고, 좋아요를 누를 수 있어요.'") && !js.includes('0904 참여율을 보고'));
@@ -88,7 +87,12 @@ check('title/message ids kept', js.includes('id="beaguLevelUpTitle"') && js.incl
 check('member card link id kept', js.includes('id="beaguLevelUpMemberCardLink"') && js.includes('href="${MEMBER_CARD_URL}"'));
 check('close button id kept', js.includes('id="beaguLevelUpClose"') && js.includes('>닫기</button>'));
 check('close X button present', js.includes('id="beaguLevelUpCloseX"') && js.includes('aria-label="닫기"'));
-check('primary CTA only in levelup+info', js.includes('id="beaguLevelUpGo"') && js.includes('levelUp && info'));
+check('#109 levelup actions = 회원증 확인 only', js.includes('id="beaguLevelUpMemberCardLink" href="${MEMBER_CARD_URL}">회원증 확인</a>') && !js.includes('id="beaguLevelUpGo"'));
+{
+  const levelupActions = js.slice(js.indexOf('const actions = levelUp && info'), js.indexOf(': `<div class="blv-actions">'));
+  check('#109 levelup branch has no other buttons', levelupActions.includes('beaguLevelUpMemberCardLink') && !levelupActions.includes('blv-secondary') && !levelupActions.includes('blv-close') && !levelupActions.includes('blv-row'));
+  check('#109 notice branch keeps 닫기', js.slice(js.indexOf(': `<div class="blv-actions">')).includes('id="beaguLevelUpClose"'));
+}
 check('badge + hero markup', js.includes('class="blv-hero"') && js.includes('class="blv-badge"') && js.includes('class="blv-badge-lv"'));
 check('unlock section labelled', js.includes('aria-labelledby="beaguLevelUpUnlockTitle"') && js.includes('class="blv-perks"'));
 check('next + meta markup', js.includes('class="blv-next"') && js.includes('class="blv-meta"') && js.includes('class="blv-balls"') && js.includes('class="blv-code"'));

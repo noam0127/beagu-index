@@ -25,6 +25,7 @@
   const progressEl = byId('memberCardProgress');
   const fillEl = byId('memberCardFill');
   const honorsEl = byId('memberHonors');
+  const honorsWrap = byId('memberCardHonorsWrap');
   const hintEl = byId('memberCardHint');
   const levelAxisEl = byId('memberCardLevelAxis');
   const ledgerEl = byId('memberCardLedger');
@@ -32,6 +33,10 @@
   const inviteLink = byId('memberCardInviteLink');
   const copyInviteBtn = byId('copyMemberInvite');
   const inviteFeedback = byId('memberCardInviteFeedback');
+  // v2.02.28i: 초대 링크를 둘로 나눈다 — 설문 참여 초대(survey) / 사이트 입장 초대(site_invite)
+  const siteInviteLink = byId('memberCardSiteInviteLink');
+  const copySiteInviteBtn = byId('copyMemberSiteInvite');
+  const siteInviteFeedback = byId('memberCardSiteInviteFeedback');
   const captureEl = byId('memberCardCapture');
   const saveBtn = byId('saveMemberCardPNG');
   const copyNumberBtn = byId('copyMemberNumber');
@@ -46,6 +51,7 @@
   const skinNameEl = byId('memberCardSkinName');
   const designList = byId('memberCardDesignList');
   const designStatus = byId('memberCardDesignStatus');
+  const designTip = byId('memberCardDesignTip');
   // v2.02.05 공용코드(공유) 세션 → 회원 전환 상자
   const guestTitle = byId('memberCardGuestTitle');
   const guestIssueNote = byId('memberCardGuestIssueNote');
@@ -71,8 +77,10 @@
     STORE_SPEND: '스토어 배구공 사용',
   };
 
-  const state = { token: '', verified: null, summary: null, store: null, referralCode: '', busy: false, designBusy: false, generation: 0, level: 0, shareOpen: false,
+  const state = { token: '', verified: null, summary: null, store: null, referralCode: '', siteInviteCode: '', busy: false, designBusy: false, generation: 0, level: 0, shareOpen: false,
     memberNumberCodes: new Map(), memberNumberAutoTried: new Set(), memberNumberBusy: false, memberNumberShowIssue: false };
+  let designTipTimer = 0;
+  let designTipOpen = null;
   const getToken = () => { try { return localStorage.getItem(KEY) || localStorage.getItem(MEMBER_KEY) || ''; } catch (_) { return ''; } };
   const setToken = (token, level) => {
     try {
@@ -102,7 +110,8 @@
   }
 
   const GUEST_TITLE_TEXT = '회원증 만들기';
-  const GUEST_GUIDE_TEXT = '회원번호만 받으면 회원증이 자동으로 열려요. 아래 두 단계만 보면 돼요.';
+  // v2.02.28i: 「회원번호만 받으면~ 아래 두 단계만 보면 돼요.」 안내문 삭제 — 상태 문구가 있을 때만 보여 준다.
+  const GUEST_GUIDE_TEXT = '';
   function showGuest(text) {
     state.summary = null;
     state.memberNumberBusy = false;
@@ -110,7 +119,11 @@
     app.hidden = true;
     guest.hidden = false;
     if (guestTitle) guestTitle.textContent = GUEST_TITLE_TEXT;
-    guestText.textContent = text || GUEST_GUIDE_TEXT;
+    const message = text || GUEST_GUIDE_TEXT;
+    if (guestText) {
+      guestText.textContent = message;
+      guestText.hidden = !message;
+    }
     if (guestIssueNote) guestIssueNote.hidden = false;
     if (guestSteps) guestSteps.hidden = false;
     if (guestFoot) guestFoot.hidden = false;
@@ -278,11 +291,14 @@
     }
 
     const honors = honorsFor(summary);
-    honorsEl.replaceChildren(...honors.map((label) => {
-      const span = document.createElement('span');
-      span.textContent = label;
-      return span;
-    }));
+    if (honorsEl) {
+      honorsEl.replaceChildren(...honors.map((label) => {
+        const span = document.createElement('span');
+        span.textContent = label;
+        return span;
+      }));
+    }
+    if (honorsWrap) honorsWrap.hidden = honors.length === 0;
 
     const ledger = Array.isArray(summary.ledger) ? summary.ledger : [];
     ledgerEl.replaceChildren(...ledger.slice(0, 20).map((item) => {
@@ -313,10 +329,52 @@
     state.statusNote = '';
   }
 
-  /* ---- v2.02.01 회원증 디자인(스토어에서 구매한 4종 중 적용) ---- */
+  /* ---- v2.02.01 회원증 디자인(스토어에서 구매한 4종 중 적용)
+   * v2.02.28i: 회원증 바로 아래 한 줄에 5개(기본 + 4종) 작은 상자 · 맨 오른쪽 스토어 아이콘.
+   * 이름·설명·상태 글자는 상자 안에 두지 않고, 커서를 올리거나 초점·터치하면 툴팁으로 보여 준다.
+   * 상태는 상자 모양으로만 구분한다 — 적용 중=테두리 강조, 보유 중=활성 상자, 미보유=비활성 상자. ---- */
   function equippedDesign() {
     const id = state.store && state.store.equipped_item_id;
     return id && catalog ? catalog.design(id) : null;
+  }
+  function designNote(text) {
+    if (designStatus) designStatus.textContent = text;
+    else paintStatus(text);
+  }
+  function showDesignTip(button) {
+    if (!designTip || !button) return;
+    const text = button.dataset.tip || button.getAttribute('aria-label') || '';
+    if (!text) return;
+    designTip.textContent = text;
+    designTip.hidden = false;
+    designTip.dataset.designFor = button.dataset.designId || 'base';
+    clearTimeout(designTipTimer);
+    designTipTimer = setTimeout(hideDesignTip, 2800);
+  }
+  function hideDesignTip() {
+    clearTimeout(designTipTimer);
+    designTipTimer = 0;
+    if (!designTip) return;
+    designTip.hidden = true;
+    designTip.textContent = '';
+    delete designTip.dataset.designFor;
+  }
+  function designOption({ id, name, tip, background, stateKey, unavailable }) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'beagu-mc-design-option';
+    btn.dataset.designId = id || '';
+    btn.dataset.state = stateKey;
+    btn.dataset.tip = name + ' · ' + tip;
+    btn.setAttribute('aria-pressed', String(stateKey === 'equipped'));
+    btn.setAttribute('aria-label', name + ' · ' + tip);
+    if (unavailable || stateKey === 'unowned') btn.setAttribute('aria-disabled', 'true');
+    const swatch = document.createElement('span');
+    swatch.className = 'beagu-mc-design-swatch';
+    swatch.style.background = background;
+    swatch.setAttribute('aria-hidden', 'true');
+    btn.append(swatch);
+    return btn;
   }
   function paintDesign() {
     const design = equippedDesign();
@@ -333,61 +391,44 @@
     items.forEach((item) => { if (item && typeof item.item_id === 'string') itemById[item.item_id] = item; });
     const options = [];
     // 기본 디자인(구매 없이 쓰는 기존 회원증)
-    const baseBtn = document.createElement('button');
-    baseBtn.type = 'button';
-    baseBtn.className = 'beagu-mc-design-option';
-    baseBtn.dataset.designId = '';
-    baseBtn.setAttribute('aria-pressed', String(!design));
-    baseBtn.disabled = state.designBusy || !state.store;
-    const baseSwatch = document.createElement('span');
-    baseSwatch.className = 'beagu-mc-design-swatch';
-    baseSwatch.style.background = 'linear-gradient(135deg, #17305a, #2b62b3)';
-    const baseName = document.createElement('strong'); baseName.textContent = '기본 디자인';
-    const baseState = document.createElement('span'); baseState.className = 'beagu-mc-design-state';
-    baseState.textContent = !design ? '적용 중' : (state.store ? '적용하기' : '로그인 후 선택');
-    baseBtn.append(baseSwatch, baseName, baseState);
-    options.push(baseBtn);
-
+    options.push(designOption({
+      id: '', name: '기본 디자인',
+      tip: '구매 없이 쓰는 기본 회원증 · ' + (!design ? '적용 중' : '눌러서 적용'),
+      background: 'linear-gradient(135deg, #17305a, #2b62b3)',
+      stateKey: !design ? 'equipped' : 'owned',
+      unavailable: state.designBusy || !state.store,
+    }));
     const ordered = catalog.sortedDesigns().map((d) => {
       const item = itemById[d.id];
       return item ? { design: d, owned: !!item.owned, equipped: !!item.equipped, price: Number(item.price_points) } : { design: d, owned: false, equipped: false, price: Number(d.price_points) };
     });
     ordered.forEach(({ design: d, owned, equipped, price }) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'beagu-mc-design-option';
-      btn.dataset.designId = d.id;
-      btn.setAttribute('aria-pressed', String(!!equipped));
-      btn.disabled = state.designBusy || !state.store || !owned;
-      const swatch = document.createElement('span');
-      swatch.className = 'beagu-mc-design-swatch';
-      swatch.style.background = 'linear-gradient(135deg, ' + d.png.bg[0] + ', ' + d.png.bg[1] + ')';
-      const name = document.createElement('strong'); name.textContent = d.name;
-      const small = document.createElement('small');
-      small.textContent = owned ? (equipped ? '지금 내 회원증에 적용 중' : '보유 중 · 눌러서 적용') : ('스토어에서 구매 · ' + fmt(price) + '개');
-      const st = document.createElement('span'); st.className = 'beagu-mc-design-state';
-      st.textContent = equipped ? '적용 중' : owned ? '적용하기' : '미보유';
-      btn.append(swatch, name, small, st);
-      options.push(btn);
+      const tip = (equipped ? '적용 중' : owned ? '보유 중 · 눌러서 적용' : '미보유 · 스토어에서 ' + fmt(price) + '개') + ' · ' + (d.tagline || '');
+      options.push(designOption({
+        id: d.id, name: d.name, tip,
+        background: 'linear-gradient(135deg, ' + d.png.bg[0] + ', ' + d.png.bg[1] + ')',
+        stateKey: equipped ? 'equipped' : owned ? 'owned' : 'unowned',
+        unavailable: state.designBusy || !state.store,
+      }));
     });
     designList.replaceChildren(...options);
   }
   async function applyDesign(designId) {
     if (state.designBusy || !state.store) return;
     state.designBusy = true;
-    if (designStatus) designStatus.textContent = '회원증에 적용하고 있어요…';
+    designNote('회원증에 적용하고 있어요…');
     paintDesign();
     try {
       const res = await api('store_equip', { item_id: designId || null });
       if (res.ok && res.data && res.data.ok !== false) {
         const d = designId && catalog ? catalog.design(designId) : null;
-        if (designStatus) designStatus.textContent = d ? ('「' + d.name + '」을(를) 회원증에 적용했어요. PNG 저장에도 그대로 담겨요.') : '기본 디자인으로 되돌렸어요.';
+        designNote(d ? ('「' + d.name + '」을(를) 회원증에 적용했어요. PNG 저장에도 그대로 담겨요.') : '기본 디자인으로 되돌렸어요.');
         await refreshStore();
       } else {
-        if (designStatus) designStatus.textContent = '적용하지 못했어요. 잠시 후 다시 시도해 주세요.';
+        designNote('적용하지 못했어요. 잠시 후 다시 시도해 주세요.');
       }
     } catch (_) {
-      if (designStatus) designStatus.textContent = '적용하지 못했어요. 연결을 확인하고 다시 시도해 주세요.';
+      designNote('적용하지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
     } finally {
       state.designBusy = false;
       paintDesign();
@@ -401,30 +442,75 @@
   }
   designList?.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-design-id]');
-    if (!button || button.disabled) return;
+    if (!button) return;
+    showDesignTip(button);
+    if (button.dataset.state === 'unowned' || button.getAttribute('aria-disabled') === 'true') return;
     void applyDesign(button.dataset.designId || null);
+  });
+  designList?.addEventListener('pointerover', (event) => {
+    if (event.pointerType === 'touch') return;
+    const button = event.target.closest('button[data-design-id]');
+    if (button) showDesignTip(button);
+  });
+  designList?.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'touch') return;
+    hideDesignTip();
+  });
+  designList?.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse') return;
+    const button = event.target.closest('button[data-design-id]');
+    if (button) showDesignTip(button);
+  });
+  designList?.addEventListener('focusin', (event) => {
+    const button = event.target.closest('button[data-design-id]');
+    if (button) showDesignTip(button);
+  });
+  designList?.addEventListener('focusout', (event) => {
+    if (!designList.contains(event.relatedTarget)) hideDesignTip();
   });
 
   function inviteUrl(code) {
     return code ? window.location.origin + '/survey.html?ref=' + encodeURIComponent(code) : '';
   }
+  // v2.02.28i: 사이트 입장 초대 링크 — 스토어의 site_invite 동선과 같은 주소·형식을 쓴다.
+  function siteInviteUrl(code) {
+    return code ? 'https://baeguindex.com/?site_ref=' + encodeURIComponent(code) : '';
+  }
 
   function paintInvite(level) {
-    if (!inviteLink || !copyInviteBtn) return;
-    if (state.referralCode) {
-      inviteLink.value = inviteUrl(state.referralCode);
-      inviteLink.hidden = false;
-      copyInviteBtn.hidden = false;
-      copyInviteBtn.disabled = false;
-      copyInviteBtn.textContent = '초대 링크 복사';
-    } else if (level >= 1) {
-      inviteLink.hidden = true;
-      copyInviteBtn.hidden = false;
-      copyInviteBtn.disabled = false;
-      copyInviteBtn.textContent = '내 초대 링크 만들기';
-    } else {
-      inviteLink.hidden = true;
-      copyInviteBtn.hidden = true;
+    if (inviteLink && copyInviteBtn) {
+      if (state.referralCode) {
+        inviteLink.value = inviteUrl(state.referralCode);
+        inviteLink.hidden = false;
+        copyInviteBtn.hidden = false;
+        copyInviteBtn.disabled = false;
+        copyInviteBtn.textContent = '설문 초대 링크 복사';
+      } else if (level >= 1) {
+        inviteLink.hidden = true;
+        copyInviteBtn.hidden = false;
+        copyInviteBtn.disabled = false;
+        copyInviteBtn.textContent = '설문 초대 링크 만들기';
+      } else {
+        inviteLink.hidden = true;
+        copyInviteBtn.hidden = true;
+      }
+    }
+    if (siteInviteLink && copySiteInviteBtn) {
+      if (state.siteInviteCode) {
+        siteInviteLink.value = siteInviteUrl(state.siteInviteCode);
+        siteInviteLink.hidden = false;
+        copySiteInviteBtn.hidden = false;
+        copySiteInviteBtn.disabled = false;
+        copySiteInviteBtn.textContent = '사이트 초대 링크 복사';
+      } else if (level >= 1) {
+        siteInviteLink.hidden = true;
+        copySiteInviteBtn.hidden = false;
+        copySiteInviteBtn.disabled = false;
+        copySiteInviteBtn.textContent = '사이트 초대 링크 만들기';
+      } else {
+        siteInviteLink.hidden = true;
+        copySiteInviteBtn.hidden = true;
+      }
     }
   }
 
@@ -594,7 +680,7 @@
     let code = state.referralCode;
     if (!code) {
       copyInviteBtn.disabled = true;
-      inviteFeedback.textContent = '초대 링크를 만드는 중이에요…';
+      inviteFeedback.textContent = '설문 초대 링크를 만드는 중이에요…';
       try {
         const res = await api('referral_code', { issue: true });
         if (res.ok && typeof res.data?.code === 'string' && res.data.code) {
@@ -602,19 +688,50 @@
           state.referralCode = code;
           paintInvite(state.level);
         } else {
-          inviteFeedback.textContent = '초대 링크는 Lv.1(배구공 100개)부터 만들 수 있어요.';
+          inviteFeedback.textContent = '설문 초대 링크는 Lv.1(배구공 100개)부터 만들 수 있어요.';
           copyInviteBtn.disabled = false;
           return;
         }
       } catch (_) {
-        inviteFeedback.textContent = '초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
+        inviteFeedback.textContent = '설문 초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
         copyInviteBtn.disabled = false;
         return;
       }
     }
     const url = inviteUrl(code);
-    try { await navigator.clipboard.writeText(url); inviteFeedback.textContent = '초대 링크를 복사했습니다.'; }
+    try { await navigator.clipboard.writeText(url); inviteFeedback.textContent = '설문 초대 링크를 복사했습니다.'; }
     catch (_) { inviteLink.focus(); inviteLink.select(); inviteFeedback.textContent = '링크를 선택했습니다. 직접 복사해 주세요.'; }
+  });
+
+  // v2.02.28i: 사이트 입장 초대 링크 — 스토어의 site_invite 동선을 그대로 쓴다.
+  copySiteInviteBtn?.addEventListener('click', async () => {
+    let code = state.siteInviteCode;
+    if (!code) {
+      copySiteInviteBtn.disabled = true;
+      siteInviteFeedback.textContent = '사이트 초대 링크를 만드는 중이에요…';
+      try {
+        const res = await api('site_invite', {});
+        const next = res.ok && res.data && res.data.ok !== false && typeof res.data.code === 'string' ? res.data.code : '';
+        if (next) {
+          code = next;
+          state.siteInviteCode = code;
+          paintInvite(state.level);
+        } else {
+          siteInviteFeedback.textContent = String(res.data?.error || '') === 'LV1_REQUIRED'
+            ? '사이트 초대 링크는 Lv.1(배구공 100개)부터 만들 수 있어요.'
+            : '사이트 초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
+          copySiteInviteBtn.disabled = false;
+          return;
+        }
+      } catch (_) {
+        siteInviteFeedback.textContent = '사이트 초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
+        copySiteInviteBtn.disabled = false;
+        return;
+      }
+    }
+    const url = siteInviteUrl(code);
+    try { await navigator.clipboard.writeText(url); siteInviteFeedback.textContent = '사이트 초대 링크를 복사했습니다.'; }
+    catch (_) { siteInviteLink.focus(); siteInviteLink.select(); siteInviteFeedback.textContent = '링크를 선택했습니다. 직접 복사해 주세요.'; }
   });
 
   /* ---- 적립코드 등록(구 공통참여코드) ---- */

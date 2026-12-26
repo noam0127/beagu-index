@@ -3,6 +3,16 @@
 "use strict";
 const API="https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/arcade-leaderboard";
 const games=new Set(["volleyball_25","teacher_run_retirement"]);
+// v2.02.28: 플레이 게임 종료 시 5,000점당 배구공 1개 적립(무제한). 서버가 검증·저장한 경기 점수만 인정한다.
+const ARCADE_POINTS_PER_BALL=5000;
+function arcadeMemberToken(){try{const t=localStorage.getItem("beagu-level-session-v1")||localStorage.getItem("beagu-member-login-session-v2")||"";return /^[a-f0-9]{64}$/.test(t)?t:""}catch(_){return""}}
+async function requestArcadeAward(game,session,score){
+ const token=arcadeMemberToken();if(!token||!session||!(score>=ARCADE_POINTS_PER_BALL))return null;
+ try{
+  const res=await fetch("https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api",{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","X-Beagu-Session":token},body:JSON.stringify({action:"arcade_award",game,session,score})});
+  const data=await res.json().catch(()=>({}));return res.ok?data:null;
+ }catch(_){return null;}
+}
 const fmt=n=>Math.max(0,Math.floor(Number(n)||0)).toLocaleString("ko-KR");
 const displayScore=score=>fmt(score)+"점";
 const fmtTime=n=>{const t=Math.max(0,Math.floor(Number(n)||0));return Math.floor(t/600)+":"+String(Math.floor((t%600)/10)).padStart(2,"0")+"."+(t%10);};
@@ -163,6 +173,18 @@ class ArcadeLeaderboard{
     :data.timeRanked?"⏱ 승리 최단시간 TOP "+data.timeRank+"위 · "+displayScore(finalScore)
     :data.recorded===false?"이번 경기 "+displayScore(finalScore)+" · 상위 100위 밖 · 기록 미등록"
     :"이번 경기 "+displayScore(finalScore)+" · 역대 상위 100위 안에 기록됨";
+   // v2.02.28: 관리자 제외가 아닌 로그인 회원이면 5,000점당 배구공 1개를 서버에 적립 요청한다.
+   if(data.excluded!==true&&data.recorded!==false){
+    const award=await requestArcadeAward(game,session,finalScore);
+    if(generation!==this.playGeneration)return true;
+    if(award&&award.ok!==false&&award.awarded===true&&Number(award.delta)>0){
+     this.arcadeBalls=Number(award.delta)||0;
+     this.notice+=" · 🏐 배구공 +"+fmt(award.delta)+"개 적립";
+     try{window.dispatchEvent(new CustomEvent("beagu:level-state-change"))}catch(_){}
+    }else if(award&&(award.outcome==="already_awarded"||award.outcome==="below_threshold")){
+     this.arcadeBalls=0;
+    }
+   }
     if(data.excluded!==true&&Number.isSafeInteger(data.score)&&data.score>=0){const medals=[];
      if(stats?.victory===true)medals.push(game==="volleyball_25"?"경기 승리":"62세 정년 달성");
      if(data.ranked===true&&Number.isSafeInteger(data.rank)&&data.rank>=1&&data.rank<=10)medals.push("최고 점수 TOP 10");

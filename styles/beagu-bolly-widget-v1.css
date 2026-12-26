@@ -144,3 +144,8 @@ body.beagu-report-dock-active .beagu-bw-panel{bottom:calc(146px + env(safe-area-
 .beagu-bw-toss-host{display:block;min-width:0;width:100%;margin-top:2px}
 .beagu-bw-toss-host .beagu-bw-toss-slot{display:block;min-width:0}
 .beagu-bw-toss-host .toss-arena{margin-top:0}
+
+/* v2.02.28 위젯 토스 — 대화 패널 전체를 배경으로 하는 투명 오버레이 */
+.beagu-bw-toss-host{position:absolute;inset:0;z-index:6;pointer-events:none}
+.beagu-bw-toss-slot{position:absolute;inset:0;pointer-events:none}
+.beagu-bw-toss-host .pending-line{position:absolute;top:8px;left:10px;right:70px;z-index:2;font-size:11.5px;background:rgba(255,255,255,.9);border-radius:999px;padding:4px 10px;pointer-events:none}

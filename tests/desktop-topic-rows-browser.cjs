@@ -10,7 +10,7 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const captureDir=process.env.BEAGU_TOPIC_CAPTURE_DIR||path.join(root,'artifacts/topic-rows');
 const origin='http://desktop-topic-fixture.invalid';
 const scripts=[
- 'js/beagu-communication-court-v11406.js','js/beagu-pocket-court-v2.js','js/personal-discovery-v1.js',
+ 'js/beagu-school-subscription-v1.js','js/beagu-communication-court-v11406.js','js/beagu-pocket-court-v2.js','js/personal-discovery-v1.js',
  'js/school-search-card-v1.js','js/unified-discovery-v1.js','js/beagu-home-navigation-v1.js',
  'js/beagu-home-topic-rows-v1.js','js/beagu-mixed-home-feed-v1.js',
  'js/personal-discovery-ui-v1.js','js/region-personal-feed-v1.js'
@@ -144,6 +144,14 @@ async function fixture(browser,{tier=1,seed=true,holdPercentiles=false,denyPerce
   .replace(/<\/body>/i,scripts.map(p=>'<script src="/'+p+'"></script>').join('\n')+'</body>');
  await context.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url()),p=url.pathname.slice(1);
+  // v2.02.28 사이드 메뉴 구독 자동 로드: 로그인 회원의 구독 목록 조회(고정 운영 엔드포인트)만 받아 준다.
+  if(url.hostname==='snvzwrexuqavnfvzgxqj.supabase.co'&&url.pathname.endsWith('/beagu-level-api')){
+   const cors={'access-control-allow-origin':origin,'access-control-allow-headers':'*','access-control-allow-methods':'POST,OPTIONS','content-type':'application/json'};
+   if(request.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
+   const b=request.postDataJSON();
+   if(b?.action==='school_subscription_list')return route.fulfill({status:200,headers:cors,body:JSON.stringify({schools:[]})});
+   return route.fulfill({status:401,headers:cors,body:'{}'});
+  }
   if(url.origin!==origin){if(['script','fetch','xhr'].includes(request.resourceType()))unexpected.push(url.href);return route.abort();}
   if(p==='home.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
   if(scripts.includes(p))return route.fulfill({contentType:'application/javascript; charset=utf-8',body:read(p)});

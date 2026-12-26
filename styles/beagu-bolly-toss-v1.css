@@ -135,3 +135,28 @@
   .toss-ball.is-ready svg, .toss-ball.is-ready, .toss-ball.is-bumped svg { animation: none !important; }
   .toss-ball.is-exiting { transition: none; }
 }
+
+/* v2.02.28 볼리 토스 — 채팅창 전체를 배경으로 하는 투명 오버레이
+ * 작은 사각형 창을 따로 두지 않고, 질문을 보내 답을 기다리는 동안 채팅 화면 위로 볼리가 떨어진다.
+ * 오버레이는 클릭을 가로막지 않아야 하므로(pointer-events:none) 볼리와 「게임 끄기」만 입력을 받는다. */
+.toss-arena--overlay{position:absolute;inset:0;width:auto;max-width:none;height:auto;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;pointer-events:none;animation:tossOverlayIn .22s ease-out both}
+.toss-arena--overlay.is-exiting{animation:tossOverlayOut .36s ease-in both}
+.toss-arena--overlay .toss-titlebar{position:absolute;top:8px;right:10px;left:auto;z-index:3;padding:0;background:none;border:0;gap:4px;pointer-events:none}
+.toss-arena--overlay .toss-dots,.toss-arena--overlay .toss-title,.toss-arena--overlay .toss-title-sub{display:none}
+.toss-arena--overlay .toss-end{display:inline-flex;align-items:center;min-height:30px;padding:4px 11px;font-size:11.5px;background:rgba(255,255,255,.92);box-shadow:0 4px 12px rgba(23,50,92,.16);pointer-events:auto}
+.toss-arena--overlay .toss-top{position:absolute;top:8px;left:10px;right:96px;z-index:2;padding:0;align-items:flex-start;text-align:left;pointer-events:none}
+.toss-arena--overlay .toss-bubble{display:none}
+.toss-arena--overlay .pending-line{background:rgba(255,255,255,.9);border-radius:999px;padding:4px 10px;box-shadow:0 4px 12px rgba(23,50,92,.12);font-size:11.5px}
+.toss-arena--overlay .toss-stage{position:absolute;inset:0;min-height:0;overflow:hidden}
+.toss-arena--overlay .toss-stage::before{display:none}
+.toss-arena--overlay .toss-floor{left:6px;right:6px;bottom:46px;height:14px;background:transparent;border:0;border-top:2px dashed rgba(37,99,235,.28);border-radius:0;box-shadow:none}
+.toss-arena--overlay .toss-floor-label{font-size:10px;color:rgba(52,80,124,.6);position:absolute;right:4px;top:-14px}
+.toss-arena--overlay .toss-bottom{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:2;padding:0;max-width:92%;pointer-events:none}
+.toss-arena--overlay .toss-hud{background:rgba(255,255,255,.9);border:1px solid #d5e2f5;border-radius:999px;padding:3px 12px;font-size:11.5px;box-shadow:0 4px 12px rgba(23,50,92,.1)}
+.toss-arena--overlay .toss-goal{display:none}
+.toss-arena--overlay .toss-status{font-size:11.5px;text-shadow:0 1px 0 #fff}
+.toss-arena--overlay .toss-restart{pointer-events:auto;min-height:30px;padding:4px 12px;font-size:12px}
+@keyframes tossOverlayIn{from{opacity:0}to{opacity:1}}
+@keyframes tossOverlayOut{to{opacity:0}}
+@media(max-width:480px){.toss-arena--overlay{--toss-ball:74px;height:auto}}
+@media(prefers-reduced-motion:reduce){.toss-arena--overlay,.toss-arena--overlay.is-exiting{animation:none!important}}

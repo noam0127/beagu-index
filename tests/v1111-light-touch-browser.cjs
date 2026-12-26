@@ -7,13 +7,13 @@ const schoolDiscovery=releaseContract.hasFeature('schoolDiscoveryFeed',require('
 const mobileIntegrated=releaseContract.compare(require('../release-info.json').version,'v1.20.10')>=0;
 const unifiedMenu=releaseContract.compare(require('../release-info.json').version,'v1.29.07.02')>=0;
 const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
-const surveyMenuLabel=releaseContract.hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
+const surveyMenuLabel=releaseContract.hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'통계':'조사 참여';
 const mergedDiscovery=require('node:fs').readFileSync('home.html','utf8').includes('id="beaguUnifiedDiscovery"');
 const mobileVisible=['index.html','home.html','recent-schools.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','member-card.html','store.html','survey.html','culture-reports.html','guide.html','https://www.youtube.com/@CaribeManatee/community'];
 // v2.02.25: 「나의 기록」은 회원번호로 로그인한 회원에게만 보이므로 비회원 메뉴의 보이는 목록에서는 빠진다.
 const mobileGuestVisible=mobileVisible.filter(x=>x!=='recent-schools.html');
 const mobileHidden=[...(mergedDiscovery?['search.html']:[]),'faq.html','about.html','ai-guide.html'];
-const menuNames=[...(mergedDiscovery?['기본대화','둘러보기','나의 기록']:['기본대화','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내'];
+const menuNames=[...(mergedDiscovery?['기본대화','둘러보기','나의 기록']:['기본대화','둘러보기','학교검색','나의 기록','지역검색']),'비교','플레이','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내'];
 async function checkMenu(menu,toggle,width,home=false){
  // Only the home page uses the extended mobile drawer.
  const page=menu.page();
@@ -25,10 +25,10 @@ async function checkMenu(menu,toggle,width,home=false){
    assert.equal(await drawer.isVisible(),false);await launcher.click();await drawer.waitFor({state:'visible'});
    assert.equal(await launcher.getAttribute('aria-expanded'),'true');
    assert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
-   assert.equal(await drawer.locator('nav .beagu-subscription-section p').innerText(),'구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.');
+   assert.equal((await drawer.locator('nav .beagu-subscription-section a.beagu-sub-lock').innerText()).trim(),'🔒 Lv.1');assert.equal(await drawer.locator('nav .beagu-subscription-section p').count(),0);
    assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['나의 페이지','구독']);
    assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.getAttribute('href'))),['index.html','home.html','recent-schools.html','challenge.html','member-card.html','store.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html']);
-   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.textContent)),['기본대화','둘러보기','나의 기록','챌린지','회원증','스토어','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트','안내']);
+   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.textContent)),['기본대화','둘러보기','나의 기록','챌린지','회원증','스토어','비교','통계','명예의 전당','학교 MBTI','플레이','리포트','안내']);
    assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
    assert.equal(await drawer.locator('nav a svg').count(),13);
    await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});assert.equal(await launcher.getAttribute('aria-expanded'),'false');assert.ok(await launcher.evaluate(e=>e===document.activeElement));

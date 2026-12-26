@@ -15,6 +15,26 @@
  const ids=()=>status==='ok'?schools.map(item=>item.id):[];
  let lastEmitted='';
  const emit=()=>{const list=ids(),sig=list.join(',');if(sig===lastEmitted)return;lastEmitted=sig;window.dispatchEvent(new CustomEvent('beagu:school-subscription',{detail:{ids:list}}));};
+ // v2.02.28i #1717: 잠금 상태(비회원·적립코드·Lv.0 회원)에는 긴 안내문 대신
+ // 다른 잠금 항목과 같은 「🔒 Lv.1」 하나만 보여 주고, 누르면 기존 회원번호 입력 창을 연다.
+ function openLock(){
+  if(document.getElementById('beaguParticipationOverlay')){
+   window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:1}}));
+   return;
+  }
+  window.location.href='member-card.html';
+ }
+ function lockItem(node){
+  const bolly=!!(node&&node.closest&&node.closest('.bolly-side'));
+  const a=element('a','🔒 Lv.1');
+  a.className=bolly?'item bolly-sub-lock':'beagu-home-service-link beagu-sub-lock';
+  a.href='#subscription-lv1';a.setAttribute('role','button');
+  a.setAttribute('aria-label','구독 · Lv.1 잠금 · 눌러서 회원번호 입력');
+  a.title='구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요.';
+  a.dataset.subscriptionLock='1';
+  a.addEventListener('click',event=>{event.preventDefault();openLock();});
+  return a;
+ }
  function render(){
   for(const [button,{id,name}] of bound){
    if(!button.isConnected){bound.delete(button);continue;}
@@ -27,11 +47,14 @@
   for(const node of sections){
    if(!node.isConnected){sections.delete(node);continue;}
    node.replaceChildren();
+   if(status==='locked'||(status==='idle'&&!getToken())){
+    node.append(lockItem(node));
+    continue;
+   }
    if(status!=='ok'||schools.length===0){
-    node.append(element('p',({idle:'구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.',loading:'구독 확인 중…',locked:'구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.',error:'구독 목록을 불러오지 못했습니다.'})[status]||'구독한 학교가 없습니다.'));
+    node.append(element('p',({idle:'구독 확인 중…',loading:'구독 확인 중…',error:'구독 목록을 불러오지 못했습니다.'})[status]||'구독한 학교가 없습니다.'));
     if(status==='error'){const retry=element('button','다시 불러오기');retry.type='button';retry.onclick=()=>void load(true);node.append(retry);}
     else if(status==='ok'){const find=element('a','학교 찾기');find.href='index.html';find.setAttribute('style','display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:700');node.append(find);}
-    else if(status==='locked'||status==='idle'){const guide=element('a','레벨 안내 보기');guide.href='levels.html';guide.setAttribute('style','display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:700');node.append(guide);}
     continue;
    }
    const list=element('ul');list.setAttribute('style','list-style:none;padding:0;margin:0;max-height:32vh;overflow-y:auto');
@@ -108,4 +131,5 @@
   bind:(button,id,name)=>{if(/^[A-Z0-9]{7}$/.test(id))register(button,bound,{id,name});},
   mount:target=>register(target,sections)
  };
+ reset();
 })();

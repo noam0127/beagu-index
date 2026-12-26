@@ -31,3 +31,16 @@
   .beagu-home-store-entry { padding: 16px; }
   .beagu-home-store-go { width: 100%; }
 }
+
+/* v2.02.28c · 백로그 57 — 둘러보기 하단 「설문참여」 CTA */
+.beagu-home-survey-entry { margin: 18px auto 0; max-width: 1080px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 20px 22px; border-radius: 20px; border: 1px solid #9fc7f2; background: linear-gradient(135deg, #eef7ff 0%, #e8f3ff 55%, #e9fbf4 100%); }
+.beagu-home-survey-eyebrow { display: block; font-size: 11px; font-weight: 800; letter-spacing: .14em; color: #1d4ed8; margin-bottom: 4px; }
+.beagu-home-survey-entry h2 { margin: 0 0 6px; font-size: clamp(18px, 4.2vw, 22px); letter-spacing: -.035em; color: #123461; }
+.beagu-home-survey-entry p { margin: 0; max-width: 640px; font-size: 13px; color: #3d5878; line-height: 1.65; word-break: keep-all; }
+.beagu-home-survey-go { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border-radius: 14px; background: #1d4ed8; color: #fff; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap; box-shadow: 0 8px 18px rgba(29, 78, 216, .25); }
+.beagu-home-survey-go:hover { background: #1a44bd; }
+.beagu-home-survey-go:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+@media (max-width: 390px) {
+  .beagu-home-survey-entry { padding: 16px; }
+  .beagu-home-survey-go { width: 100%; }
+}

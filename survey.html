@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261226-v202220">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
 <link rel="stylesheet" href="styles/beagu-self-survey-v1.css?v=20261226-v202226">
-<link rel="stylesheet" href="styles/beagu-levelup-celebration-v1.css?v=20261226-v202226">
+<link rel="stylesheet" href="styles/beagu-levelup-celebration-v1.css?v=20261226-v202228i">
 <style id="tc-survey-style">
 .beagu-page-survey .survey-shell{max-width:760px;padding:24px 14px 48px}
 .beagu-page-survey .survey-panel{padding:clamp(16px,4vw,30px);box-sizing:border-box}
@@ -127,10 +127,10 @@
 /* v1.28.02: historical aggregate archive; independent of the live 2026 dashboard. */
 #tc-history-archive{min-width:0;margin-top:16px}
 #tc-history-archive[hidden]{display:none!important}
-.tc-ha-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px;background:#eef2f9;border-radius:12px}
+.tc-ha-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px;margin-inline:auto;background:#eef2f9;border-radius:12px}
 .tc-ha-tabs button{min-width:0;min-height:44px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;border:0;border-radius:8px;background:transparent;color:#52647d;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .tc-ha-tabs button[aria-pressed="true"]{color:#fff;background:#3458c8}
-.tc-ha-tabs button:focus-visible,.tc-ha-filter select:focus-visible{outline:3px solid #6987db;outline-offset:2px}
+.tc-ha-tabs button:focus-visible,.tc-ha-filter select:focus-visible,.tc-ha-years button:focus-visible{outline:3px solid #6987db;outline-offset:2px}
 .tc-ha-body{display:grid;gap:12px;margin-top:14px;min-width:0}
 .tc-ha-body h3,.tc-ha-body h4{margin:0;line-height:1.45;word-break:keep-all}
 .tc-ha-body h3{font-size:17px}.tc-ha-body h4{font-size:14px;margin-top:7px}
@@ -141,13 +141,20 @@
 .tc-ha-label span,.tc-ha-label strong{min-width:0;overflow-wrap:anywhere;word-break:keep-all}
 .tc-ha-label strong{text-align:right;color:#243a68;font-variant-numeric:tabular-nums}
 .tc-ha-progress{width:100%;height:9px;accent-color:#3458c8}
-.tc-ha-filter{display:flex;gap:8px;align-items:center;font-size:13px}
+.tc-ha-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:13px}
 .tc-ha-filter select{font:inherit;min-height:44px;max-width:100%;padding:6px 12px;border:1px solid #dce5f1;border-radius:8px;background:#fff;color:#243a68}
+/* v2.02.28i #113 — 연도 선택은 스크롤(회전) 목록 대신 가운데 정렬한 선택 버튼들로 */
+.tc-ha-filter-label{font-weight:700;color:#52647d}
+.tc-ha-years{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.tc-ha-years button{min-width:76px;min-height:44px;padding:8px 14px;border:1px solid #dce5f1;border-radius:10px;background:#fff;color:#405779;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.tc-ha-years button[aria-pressed="true"]{color:#fff;background:#3458c8;border-color:#3458c8}
 @media(max-width:480px){.tc-ha-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-ha-card{padding:11px}.tc-ha-label{font-size:12px}.tc-ha-label span{flex:1}.tc-ha-label strong{max-width:56%}}
 
 /* 2026 participation map; scoped to survey page. */
 #tc-region-map{gap:15px}
 .tc-map-intro{color:#64748b;font-size:14px;line-height:1.75}
+.tc-map-basis{margin:4px 0 0;font-size:12px;line-height:1.55;font-weight:650;color:#3d5a86;word-break:keep-all;font-variant-numeric:tabular-nums}
+#tc-region-map .tc-map-card .tc-map-basis{margin:-5px 0 0;font-size:11.5px;font-weight:600;color:#52647d}
 #tc-region-map .tc-map-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
 #tc-region-map .tc-map-stage{background:#f5f8fd;border:1px solid #e1e9f5;border-radius:18px;min-width:0;padding:10px}
 #tc-region-map .tc-map-svg{width:100%;height:auto;max-height:460px;display:block;margin:auto}
@@ -238,12 +245,12 @@
 <link rel="stylesheet" href="styles/beagu-research-stories-v1.css?v=research-stories-v1">
 <link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary2">
 <script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary2"></script>
-<link rel="stylesheet" href="styles/beagu-survey-desktop-v1.css?v=20261226-v202225">
+<link rel="stylesheet" href="styles/beagu-survey-desktop-v1.css?v=20261226-v202228i">
 <link rel="stylesheet" href="styles/beagu-survey-research-workspace-v1.css?v=20261210-dev0656">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
 </head><body class="beagu-ui-page beagu-page-survey">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
-<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="school-qa.html">💬 기본대화</a><a href="index.html">🧭 둘러보기</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="member-card.html">회원증</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
+<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">💬 기본대화</a><a href="home.html">🧭 둘러보기</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="member-card.html">회원증</a><a href="store.html">스토어</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
 <div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div><div class="survey-shell">
 
 <main class="survey-panel" id="main-content">
@@ -255,7 +262,7 @@
 <div class="tc-actions">
 <button type="button" id="referralRetry" class="tc-subtle" hidden>추천링크 다시 확인</button>
 <button type="button" id="beaguSelfSurveyStart">설문 시작</button>
-<p id="beaguSelfSurveyAnonymityNote" class="tc-privacy-note">학교를 입력하더라도 통계 집계·개별 계정과 연결되지 않으며, 그 밖의 개인정보는 일괄 받지 않습니다.</p>
+<p id="beaguSelfSurveyAnonymityNote" class="tc-privacy-note">입력한 학교는 학교 단위 조사 통계에 쓰이고, 응답 내용은 개인 계정과 연결하지 않습니다. 그 밖의 개인정보는 일괄 받지 않습니다.</p>
 <div class="tc-entry-links">
 <a id="surveyFormLink" href="/go/survey/" class="tc-secondary tc-google-fallback" target="_blank" rel="noopener noreferrer" aria-label="기존 구글 폼으로 이동 (배구공 미적립)">기존 구글 폼 바로가기 ↗</a>
 </div>
@@ -281,6 +288,7 @@
 </section>
 <section class="tc-section tc-regions-section" aria-labelledby="tc-region-map-title">
 <p class="tc-kicker">OUR VOICES · 2026</p><h2 id="tc-region-map-title">목소리가 모여 우리의 이야기가 됩니다</h2>
+<p class="tc-map-basis" id="tc-region-map-basis">기준일 확인 중 · 공개 학교 기준</p>
 <p class="tc-map-intro">한 학교의 기록이 모여 우리 지역의 이야기가 됩니다. 지도에서 참여의 발자취를, 지역 이야기에서 학교와 선생님들의 서로 다른 모습을 만나보세요. 짙은 색은 올해 기록을 함께한 학교의 비율을 뜻해요.</p>
 <div id="tc-region-map" class="tc-ha-body"></div>
 <p id="tc-region-map-status" class="tc-note" role="status">참여의 모습을 불러오고 있습니다.</p>
@@ -302,13 +310,12 @@
 <section class="tc-section tc-deadline" aria-labelledby="tc-date">
 <p class="tc-kicker">조사 종료까지</p><h2 id="tc-date">2027.02.15. 종료 예정</h2>
 <strong id="tc-dday" class="tc-day">—</strong>
-<p id="tc-deadline-note" class="tc-note">종료 후 차기 조사까지 레벨업 불가</p>
 </section>
 <section class="tc-section" aria-labelledby="tc-history">
 <p class="tc-kicker">OUR HISTORY · 2023–2025</p>
 <h2 id="tc-history">함께 쌓아온 시간의 기록</h2>
 <p id="tc-detail" data-enabled="false" class="tc-note">지난 시간에 함께한 학교들의 기록을 모으고 있습니다.</p>
-<p id="tc-historical" class="tc-note">2023~2025 누적 18,797건 · 4,177개교</p>
+<p id="tc-historical" class="tc-note">2023~2025 누적 18,797건 · 4,177개교 (이전 공개 기준)</p>
 <div id="tc-history-archive" hidden></div>
 </section>
 <section class="tc-section tc-research-section" id="tc-research-section" aria-labelledby="tc-research-title" hidden>
@@ -339,13 +346,13 @@ const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
 <script defer src="js/beagu-measurement-v1.js?v=11402"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
-<script defer src="js/beagu-communication-court-v11406.js?v=20261226-v202225"></script>
-<script defer src="js/beagu-pocket-court-v2.js?v=20261226-v202225"></script>
+<script defer src="js/beagu-communication-court-v11406.js?v=20261226-v202228i"></script>
+<script defer src="js/beagu-pocket-court-v2.js?v=20261226-v202228i"></script>
 <script defer src="js/beagu-research-stories-v1.js?v=research-stories-v1"></script>
 <script defer src="js/beagu-regional-stories-v2.js?v=regional-strengths-20261210-r4"></script>
-<script defer src="js/beagu-history-participation-v12802.js?v=regional-headlines-20261209"></script>
-<script type="module" src="js/beagu-self-survey-v1.js?v=20261226-v202226"></script>
-<script defer src="js/beagu-levelup-celebration-v1.js?v=20261226-v202226"></script>
+<script defer src="js/beagu-history-participation-v12802.js?v=20261226-v202228i"></script>
+<script type="module" src="js/beagu-self-survey-v1.js?v=20261226-v202228i"></script>
+<script defer src="js/beagu-levelup-celebration-v1.js?v=20261226-v202228i"></script>
 <script id="tc-survey-script">
 (() => {
 'use strict';
@@ -390,7 +397,7 @@ function renderCounts(row){
  const n=responses-baseResponses,goal=(Math.floor(n/1000)+1)*1000,step=n%1000;
  el('tc-responses').textContent=fmt(n)+'건';el('tc-schools').textContent=fmt(schools)+'개교';
  el('tc-data-status').textContent='한 분 한 분의 응답이 모여 오늘의 기록이 됩니다. (응답 건수 기준)';
- el('tc-historical').textContent='2023~2025 누적 '+fmt(baseResponses)+'건 · '+fmt(baseSchools)+'개교';
+ el('tc-historical').textContent='2023~2025 누적 '+fmt(baseResponses)+'건 · '+fmt(baseSchools)+'개교 (이전 공개 기준)';
  el('tc-milestone').textContent='다음 목표까지 '+fmt(goal-n)+'건의 목소리가 남았습니다.';
  const p=el('tc-progress');p.value=step;p.hidden=false;
  el('tc-progress-note').textContent='현재 구간 '+fmt(n-step)+'~'+fmt(goal)+'건 중 '+Math.floor(step/10)+'% · 현재 '+fmt(n)+'건';
@@ -420,5 +427,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202225"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202228i"></script>
 </body></html>

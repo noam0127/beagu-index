@@ -2,29 +2,37 @@
 const assert = require('node:assert/strict');
 
 const routes = ['index.html', 'home.html', 'recent-schools.html', 'challenge.html', 'member-card.html', 'store.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'culture-reports.html', 'guide.html'];
-const labels = ['기본대화','둘러보기','나의 기록','챌린지','회원증','스토어','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
+const labels = ['기본대화','둘러보기','나의 기록','챌린지','회원증','스토어','비교','통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
 
 // Non-card pages must defer private reads until the signed-in visitor requests the list.
 async function checkSubscriptionMenu(page, section) {
-  const deferred = await page.evaluate(() => !window.BeaguSchoolSubscription &&
-    /^[a-f0-9]{64}$/.test(localStorage.getItem('beagu-level-session-v1') || ''));
+  const signedIn = await page.evaluate(() => /^[a-f0-9]{64}$/.test(localStorage.getItem('beagu-level-session-v1') || ''));
   assert.equal(await section.count(), 1);
-  if (deferred) {
-    const button = section.getByRole('button', { name: '내 구독 보기', exact: true });
-    assert.equal(await button.count(), 1);
-    assert.ok(await button.isVisible());
-    assert.equal(await section.locator('p,a').count(), 0);
+  if (signedIn) {
+    // v2.02.28: 「내 구독 보기」 클릭 없이도 로그인 상태면 구독 학교 목록을 자동으로 불러와 보여 준다.
+    const handle = await section.elementHandle();
+    if (handle) await page.waitForFunction((node) => node && !String(node.textContent || '').includes('구독 확인 중'), handle, { timeout: 8000 }).catch(() => {});
+    const text = await section.innerText();
+    assert.ok(!text.includes('내 구독 보기'), 'subscription loads without click');
+    if (await section.locator('ul li a').count() > 0) {
+      assert.equal(await section.locator('button').count(), 0);
+    } else {
+      // v2.02.28i #1717: 잠금 상태는 긴 안내문 없이 「🔒 Lv.1」 잠금 항목 하나만 보여 준다.
+      assert.match(text, /🔒 Lv\.1|구독 목록을 불러오지 못했어요|구독한 학교가 없습니다/);
+    }
   } else {
     // v2.02.25: 회원 세션(Lv.0 등)으로 메뉴를 연 직후에는 「구독 확인 중…」이 먼저 그려질 수 있으니 상태가 정해질 때까지 기다린다.
     const handle = await section.elementHandle();
     if (handle) await page.waitForFunction((node) => node && !String(node.textContent || '').includes('구독 확인 중'), handle, { timeout: 8000 }).catch(() => {});
-    assert.equal(await section.locator('p').innerText(), '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.');
-    // v2.01.17 quickwins: locked/idle subscription state links to the level guide.
+    // v2.02.28i #1717: 비회원·Lv.0 구독 메뉴 — 긴 안내문 삭제, 다른 잠금 항목과 같은 「🔒 Lv.1」 표시 + 누르면 회원번호 입력 창.
+    assert.equal(await section.locator('p').count(), 0);
     assert.equal(await section.locator('button').count(), 0);
-    const guide = section.locator('a');
-    assert.equal(await guide.count(), 1);
-    assert.equal(await guide.innerText(), '레벨 안내 보기');
-    assert.equal(await guide.getAttribute('href'), 'levels.html');
+    const lock = section.locator('a.beagu-sub-lock');
+    assert.equal(await lock.count(), 1);
+    assert.equal((await lock.innerText()).trim(), '🔒 Lv.1');
+    assert.equal(await lock.getAttribute('href'), '#subscription-lv1');
+    assert.equal(await lock.getAttribute('role'), 'button');
+    assert.equal(await lock.getAttribute('aria-label'), '구독 · Lv.1 잠금 · 눌러서 회원번호 입력');
   }
 }
 async function checkDesktopMenu(page) {

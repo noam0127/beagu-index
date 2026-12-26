@@ -11,7 +11,7 @@ assert.equal(policy('region','강릉').schoolSearch,false);
 assert.equal(policy('all','유천초').schoolFeed,false);
 const js=read('js/beagu-pocket-court-v2.js'),css=read('styles/beagu-pocket-court-v2.css'),home=read('home.html');
 new vm.Script(js);
-assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)'/g)].map(x=>x[2]),['기본대화','둘러보기','나의 기록','챌린지','회원증','스토어','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트','안내']);
+assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)'/g)].map(x=>x[2]),['기본대화','둘러보기','나의 기록','챌린지','회원증','스토어','비교','통계','명예의 전당','학교 MBTI','플레이','리포트','안내']);
 assert.ok(!js.includes('view=search'));
 assert.ok(!js.includes('beaguPocketTitle'),'drawer list has no 배구지수 title text');
 assert.match(css,/\.beagu-pocket-panel\{position:sticky;left:0;top:0;/);
@@ -22,6 +22,6 @@ assert.match(js,/dialog.remove\(\);toggle.remove\(\)/);
 assert.match(css,/^\/\*[^]*?@media\(max-width:768px\), \(pointer:coarse\) and \(orientation:landscape\) and \(max-width:1024px\) and \(max-height:540px\)\{/);
 assert.ok(!css.includes('min-width:769px'));
 assert.match(css,/#beaguPocketDrawer nav section\{padding:0;margin:0;background:transparent;border:0/,'drawer groups stay flat on reading pages');
-for(const p of ['home.html','search.html','search-lv1.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','challenge.html','school-report.html','levels.html','culture-reports.html','faq.html','about.html','ai-guide.html','research.html','methodology.html','release-policy.html'])assert.ok(read(p).includes('js/beagu-pocket-court-v2.js?v=20261226-v202225'),p);
+for(const p of ['home.html','search.html','search-lv1.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','challenge.html','school-report.html','levels.html','culture-reports.html','faq.html','about.html','ai-guide.html','research.html','methodology.html','release-policy.html'])assert.ok(read(p).includes('js/beagu-pocket-court-v2.js?v=20261226-v202228i'),p);
 for(const p of ['home.html','search.html','search-lv1.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','challenge.html','school-report.html','levels.html','culture-reports.html','faq.html','about.html','ai-guide.html','research.html','methodology.html','release-policy.html']){const original=require('./helpers/pocket-court-contract.cjs').stripPocketAssets(read(p));assert.ok(!original.includes('beagu-pocket-court-v2'),p);}
 console.log('PASS: mobile-only shell, original unified search and exact presentation assets');

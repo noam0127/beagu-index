@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles/statistics.css?v=20261031-canonical7">
 <link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
   <link rel="stylesheet" href="styles/statistics-compare.css?v=20261119-results1">
+<link rel="stylesheet" href="styles/beagu-region-compare-v1.css?v=20261226-v202228h">
 <link rel="stylesheet" href="styles/beagu-loading-v1.css?v=20261118-rolling1">
 <script src="js/beagu-loading-v1.js?v=nav-ebbcc35bb017"></script>
 <link rel="stylesheet" href="styles/beagu-ui-refresh-v2.css?v=20261118-compare5">
@@ -33,8 +34,8 @@
 <script defer src="js/beagu-ai-questions-v1.js?v=20261215-season-r1"></script>
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=20261215-season-r1">
-<script defer src="js/beagu-communication-court-v11406.js?v=20261226-v202225"></script>
-<script defer src="js/beagu-pocket-court-v2.js?v=20261226-v202225"></script>
+<script defer src="js/beagu-communication-court-v11406.js?v=20261226-v202228i"></script>
+<script defer src="js/beagu-pocket-court-v2.js?v=20261226-v202228i"></script>
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261226-v202220">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
 <link rel="stylesheet" href="styles/beagu-comparing-court-v11512.css?v=20261215-season-r1">
@@ -50,7 +51,7 @@
 </head>
 <body class="beagu-ui-page beagu-page-compare">
   <a class="skip-link" href="#compareHeading">학교 비교하기로 건너뛰기</a>
-<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="school-qa.html">💬 기본대화</a><a href="index.html">🧭 둘러보기</a><a href="search.html">지역검색</a><a href="statistics.html" aria-current="page">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="member-card.html">회원증</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
+<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">💬 기본대화</a><a href="home.html">🧭 둘러보기</a><a href="search.html">지역검색</a><a href="statistics.html" aria-current="page">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="member-card.html">회원증</a><a href="store.html">스토어</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
 <div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div>
   
 
@@ -64,6 +65,12 @@
       <div class="intro-graphic" aria-hidden="true"><div class="graphic-grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="graphic-line"></div><div class="graphic-label">COMPARE <b>01—05</b></div></div>
     <svg class="beagu-clean-hero-icon" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 80h70M25 69V45h12v24M45 69V23h12v46M65 69V36h12v33"/></svg></section>
 
+
+    <nav id="compareModeSwitch" class="compare-mode-switch" aria-label="비교 종류 선택">
+      <button type="button" id="compareModeSchool" aria-pressed="true">학교 비교</button>
+      <button type="button" id="compareModeRegion" aria-pressed="false">지역 · 교육지원청 비교</button>
+      <p class="compare-mode-hint">지역·교육지원청·전국 통계는 로그인·레벨과 무관하게 누구나 볼 수 있습니다. 개별 학교 자료만 레벨에 따라 열람 범위가 다릅니다.</p>
+    </nav>
 
     <section id="compareLv1AuthPanel" class="content-card compare-auth-card beagu-auth-card beagu-levelup-card" aria-labelledby="compareLv1Title">
       <div class="compare-auth-heading beagu-auth-heading">
@@ -139,7 +146,7 @@
           
         </div>
         <section id="compareAiPanel" class="beagu-ai-panel compare-personal-ai" aria-labelledby="compareAiTitle">
-          <h3 id="compareAiTitle">✨ 맞춤형 AI 상담사 <small id="compareAiLevel">🔒 LV.2</small></h3>
+          <h3 id="compareAiTitle">✨ 맞춤형 AI 상담사 <small id="compareAiLevel">🔒 Lv.2부터</small></h3>
           <p>선생님의 교직 가치관과 성향에 맞는 학교를 찾아보세요.</p>
           <button id="compareAiCopy" type="button" class="compare-ai-primary" aria-describedby="compareAiCopyHint">🔒 AI 학교 비교하기</button>
           <p id="compareAiCopyHint">선택한 0개 학교의 정보와 비교 프롬프트가 복사됩니다. 복사 전에 선택 연도의 교직문화 조사자료를 확인하세요.</p>
@@ -170,8 +177,88 @@
           <table id="compareTable" class="compare-table"></table>
         </div>
         
-        <p class="beagu-survey-limit">본 수치는 익명·자발적 설문 응답을 바탕으로 산출된 인식조사 결과입니다. 응답자의 교원 신분과 실제 학교 소속이 확인되지 않았을 수 있으며, 해당 학교 전체의 교직문화를 대표하지 않습니다. 백분위와 순위는 해당 연도 산출 대상 학교 간 조사값의 상대적 위치이며, 개별 사실의 확인이나 학교·교직원의 우열을 판정한 결과가 아닙니다.</p><details class="beagu-inline-disclosure"><summary>비교 기준</summary><p>공동주택 평균 공시가격은 학교 자체의 가격이 아니라 해당 학교가 위치한 행정동의 공동주택 평균값입니다. 승인된 공식자료가 있는 경우 Lv.2에서만 열람할 수 있습니다.</p><p>자료 없음은 0점이 아닙니다. 세부 통계는 인증 후 표시됩니다.</p><p>연도별 문항과 산식이 달라 백분위만으로 변화를 판단할 수 없습니다. 2026년 결과는 최종 편집본의 값으로 표시되며 공개중단 자료는 제외됩니다.</p></details>
+        <p class="beagu-survey-limit">본 수치는 익명·자발적 설문 응답을 바탕으로 산출된 인식조사 결과입니다. 응답자의 교원 신분과 실제 학교 소속이 확인되지 않았을 수 있으며, 해당 학교 전체의 교직문화를 대표하지 않습니다. 백분위와 순위는 해당 연도 산출 대상 학교 간 조사값의 상대적 위치이며, 개별 사실의 확인이나 학교·교직원의 우열을 판정한 결과가 아닙니다.</p><details class="beagu-inline-disclosure"><summary>비교 기준</summary><p>공동주택 평균 공시가격은 학교 자체의 가격이 아니라 해당 학교가 위치한 행정동의 공동주택 평균값입니다. 승인된 공식자료가 있는 경우 Lv.2에서만 열람할 수 있습니다.</p><p>자료 없음은 0점이 아닙니다. 세부 통계는 인증 후 표시됩니다.</p><p>아직 공개 승인 전인 문항은 「미공개」로, 레벨이 낮아 볼 수 없는 항목은 「🔒 Lv.1부터」·「🔒 Lv.2부터」로 표시합니다. 잠금은 레벨이 모자란 상태이고, 「미공개」는 레벨과 상관없이 아직 공개되지 않았다는 뜻입니다.</p><p>연도별 문항과 산식이 달라 백분위만으로 변화를 판단할 수 없습니다. 2026년 결과는 최종 편집본의 값으로 표시되며 공개중단 자료는 제외됩니다.</p></details>
       </section>
+    </section>
+
+    <section id="regionCompareWorkspace" class="region-compare-workspace" aria-labelledby="regionCompareHeading" hidden>
+      <div class="region-compare-intro content-card">
+        <h2 id="regionCompareHeading">지역 · 교육지원청 비교</h2>
+        <p class="region-compare-lead">전국(1) · 시·도(17) · 교육지원청(177), 모두 195개 단위의 공식 학교정보와 조사 지표를 최대 4개까지 나란히 비교합니다. 지역·교육지원청·전국 통계는 <strong>로그인 없이 누구나</strong> 볼 수 있습니다.</p>
+        <section class="region-picker" aria-labelledby="regionPickerTitle">
+          <h3 id="regionPickerTitle">비교할 지역 찾기</h3>
+          <div class="compare-search-field region-search-field">
+            <label for="regionSearchInput">지역·교육지원청 검색</label>
+            <div class="search-wrap">
+              <input id="regionSearchInput" type="search" placeholder="예: 부산, 동래교육지원청, 전국" autocomplete="off" enterkeyhint="search" autocapitalize="off" spellcheck="false">
+              <button id="regionSearchClear" type="button" class="search-clear" aria-label="검색어 지우기" hidden>지우기 ×</button>
+            </div>
+          </div>
+          <div id="regionScopeFilter" class="region-scope-filter" role="group" aria-label="지역 종류 빠른 필터">
+            <button type="button" data-region-scope="all" aria-pressed="true">전체</button>
+            <button type="button" data-region-scope="national" aria-pressed="false">전국</button>
+            <button type="button" data-region-scope="sido" aria-pressed="false">시·도</button>
+            <button type="button" data-region-scope="office" aria-pressed="false">교육지원청</button>
+          </div>
+          <p id="regionPickerCount" class="region-picker-count" aria-live="polite"></p>
+          <div id="regionSearchResults" class="region-search-results" role="group" aria-label="비교할 지역 목록"></div>
+          <p id="regionPickerStatus" class="compare-feedback" role="status" aria-live="polite"></p>
+          <button id="regionDirectoryRetry" type="button" class="compare-plain-button" hidden>지역 목록 다시 불러오기</button>
+        </section>
+        <section class="region-selected-panel" aria-labelledby="regionSelectedTitle">
+          <div class="region-selected-head">
+            <h3 id="regionSelectedTitle">선택한 지역</h3>
+            <span id="regionCounter" class="compare-counter" aria-live="polite">0 / 4 선택</span>
+            <button id="regionCopyLink" class="compare-plain-button" type="button" disabled>비교 링크 복사</button>
+            <button id="regionClear" class="compare-plain-button" type="button" disabled>전체 제거</button>
+          </div>
+          <div id="regionPicked" class="region-picked" aria-label="비교하기에 추가한 지역" aria-live="polite"></div>
+          <p id="regionFeedback" class="compare-feedback" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+
+      <section id="regionCompareResults" class="region-compare-results" aria-labelledby="regionCompareResultsTitle" hidden>
+        <div class="region-results-head">
+          <h3 id="regionCompareResultsTitle">항목별 비교</h3>
+          <p class="compare-scroll-hint">표를 좌우로 움직여 비교하세요. 항목과 지역명이 고정됩니다.</p>
+        </div>
+        <div id="regionCompareScroll" class="region-compare-scroll" role="region" tabindex="0" aria-label="선택한 지역들의 항목별 비교표, 좌우 스크롤 가능">
+          <table id="regionCompareTable" class="region-compare-table"></table>
+        </div>
+        <p class="region-compare-caption">① 공식 학교정보는 학교알리미 승인 자료의 지역 평균(학교 동일 가중)입니다. ② 2026 분야별 지수는 0~100이며 높을수록 교사 부담이 큽니다. ③ 2023~2025 대표 지표는 연도별로 분리했으며 연도 간 직접 비교하지 않습니다.</p>
+        <section id="regionQuestionsPanel" class="region-questions-panel content-card" aria-labelledby="regionQuestionsTitle">
+          <h4 id="regionQuestionsTitle">④ 문항별 상세 비교</h4>
+          <p class="region-questions-lead">2026 조사 문항 48개와 2025(48문항) · 2024(13문항) · 2023(10문항)을 연도 선택 탭으로 나란히 비교합니다. 문항별 상세 자료(약 4.6MB)는 필요할 때 불러옵니다.</p>
+          <button id="regionQuestionsLoad" type="button" class="compare-plain-button region-questions-load">문항별 상세 불러오기</button>
+          <p id="regionQuestionsStatus" class="compare-feedback" role="status" aria-live="polite"></p>
+          <div id="regionQuestionYearTabs" class="region-question-year-tabs" role="group" aria-label="문항 비교 연도 선택" hidden>
+            <button type="button" data-region-year="2026" aria-pressed="true">2026 · 48문항</button>
+            <button type="button" data-region-year="2025" aria-pressed="false">2025 · 48문항</button>
+            <button type="button" data-region-year="2024" aria-pressed="false">2024 · 13문항</button>
+            <button type="button" data-region-year="2023" aria-pressed="false">2023 · 10문항</button>
+          </div>
+          <p id="regionQuestionNote" class="region-question-note" hidden></p>
+          <div id="regionQuestionScroll" class="region-compare-scroll region-question-scroll" role="region" tabindex="0" aria-label="문항별 상세 비교표, 좌우 스크롤 가능" hidden>
+            <table id="regionQuestionTable" class="region-compare-table region-question-table"></table>
+          </div>
+        </section>
+      </section>
+
+      <details id="regionCompareNotes" class="beagu-inline-disclosure region-compare-notes" open>
+        <summary>비교 기준 · 주의사항</summary>
+        <ul class="region-note-list">
+          <li><strong>연도 간 직접 비교 금지</strong> — 2023·2024(6점 서열 척도 중심, 두 해의 문항 번호·보기·척도가 서로 다름) · 2025(보기형 4~5점) · 2026(5점·4점 서열형 + 시간평균 + 상위 5개 보기)은 조사 문항·척도·공개 기준이 달라 연도 사이 평균을 직접 비교하지 않습니다. 분야별지수는 2026년에만 있습니다.</li>
+          <li><strong>소표본 주의</strong> — 2026 분야지수는 유효 학교가 5개교 미만이면, 2026 문항 셀은 유효 학교 5개교 미만 또는 응답 15명 미만이면 「소표본(low_sample)」으로 표시합니다. 소표본 지역 평균으로 특정 학교나 전체 교직문화를 단정하지 마세요.</li>
+          <li><strong>2023~2025 보기별 학교 평균 비율</strong> — 보기별 선택 비율을 학교 단위로 동등 가중 평균한 값(응답자 수 가중 아님)이며 상위 5개 보기만 수록합니다(전체 보기 수는 각 칸에 표시). 2023~2025에는 원천에 소표본 표지가 없어 n_schools를 그대로 표시합니다.</li>
+          <li><strong>창원 통합</strong> — 창원교육지원청(마산센터)·(진해센터)은 「경남/창원교육지원청」 하나로 통합해 계산했습니다(원천 반올림 값의 가중 평균으로 ≤0.05 수준의 오차 가능).</li>
+          <li><strong>세종</strong> — 세종은 교육지원청이 없어 시·도교육청이 직접 관할합니다. 시·도 「세종」과 교육지원청 「세종특별자치시교육청」은 같은 값이며, 2026 분야·문항 지표는 시·도 「세종」에만 있습니다.</li>
+          <li><strong>2026 분야지수 n_schools와 문항 응답자 수(n_respondents)</strong> — 서로 다른 원천의 값이므로 두 값의 크기 관계를 해석하지 않습니다.</li>
+          <li><strong>대표 지표</strong> — 2023~2025 대표 지표는 해설용으로 고른 문항이며 통계적으로 선별한 것이 아닙니다. 전체 문항은 ④ 문항별 상세 비교에 있습니다.</li>
+          <li><strong>제외 문항</strong> — Q31·Q50·Q51은 모든 연도에서 제외했습니다(2026 비공개 문항과의 ID 일관성). 2025의 Q31·Q50은 그 해에는 일반 보기형 문항이었으나 함께 뺐습니다.</li>
+          <li><strong>공개 범위</strong> — 지역·교육지원청·전국 통계는 로그인·레벨과 무관하게 누구나 봅니다. 개별 학교 자료만 레벨에 따라 열람 범위가 다릅니다. 응답은 익명·자발적이며 해당 지역 전체의 교직문화를 대표하지 않습니다.</li>
+        </ul>
+        <p id="regionNoteDynamic" class="region-note-dynamic"></p>
+      </details>
     </section>
     
     <span id="snapshotLabel" hidden>2023—2026</span>
@@ -191,10 +278,11 @@
 <script src="js/historical-questionnaire-choices.js?v=closed-choice-privacy1"></script>
 <script src="js/2026-approved-question-results.js?v=correct-response-v1"></script>
   <script src="js/school-search-card-v1.js?v=20261223-menu-unify-r2"></script>
-  <script src="js/statistics-compare.js?v=20261223-menu-unify-r2"></script>
+  <script src="js/statistics-compare.js?v=20261226-v202228h"></script>
+  <script src="js/beagu-region-compare-v1.js?v=20261226-v202228h"></script>
   <script src="js/visit-stats.js?v=20261220-owner1"></script>
 <script defer src="js/beagu-survey-fold-v1.js?v=11405"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202225"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202228i"></script>
 </body>
 </html>

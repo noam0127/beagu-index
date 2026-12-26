@@ -48,7 +48,8 @@ Deno.serve(async(req:Request)=>{
   const aggregate=body?.action==='aggregate'&&Object.keys(body).length===1;
   const similar=body?.action==='similar'&&Object.keys(body).length===2&&typeof body.schoolId==='string'&&/^[A-Z0-9]{7}$/.test(body.schoolId);
   const similarCurrent=body?.action==='similar-current'&&Object.keys(body).length===2&&typeof body.schoolId==='string'&&/^[A-Z0-9]{7}$/.test(body.schoolId);
-  if(!aggregate&&!similar&&!similarCurrent&&(body?.action!=='batch'||!Array.isArray(body.schoolIds)||body.schoolIds.length<1||body.schoolIds.length>20||
+  const typeSchools=body?.action==='type_schools'&&Object.keys(body).length===2&&typeof body.type==='string'&&/^[EI][SN][TF][JP]$/.test(body.type);
+  if(!aggregate&&!similar&&!similarCurrent&&!typeSchools&&(body?.action!=='batch'||!Array.isArray(body.schoolIds)||body.schoolIds.length<1||body.schoolIds.length>20||
      body.schoolIds.some((id:any)=>typeof id!=='string'||!/^[A-Z0-9]{7}$/.test(id))||
      new Set(body.schoolIds).size!==body.schoolIds.length))
    return send(origin,{error:'INVALID_SCOPE'},400);
@@ -78,6 +79,19 @@ Deno.serve(async(req:Request)=>{
    if(anchor?.status!=='published')return send(origin,{status:'source_unavailable'});
    const matches=ids.slice(1).filter(id=>result.values?.[id]?.status==='published'&&result.values[id].type===anchor.type).slice(0,5).map(id=>({schoolId:id,type:anchor.type}));
    return send(origin,{status:'ready',level:2,schoolId:body.schoolId,edition:result.edition,type:anchor.type,matches});
+  }
+  // v2.02.28: 유형별 학교 목록(Lv.2 전용) — school_id 목록만 돌려준다(이름·지역·원응답 없음).
+  if(typeSchools){
+   if(Number(session.access_level)!==2||!session.identity_visitor_id)return send(origin,{error:'LEVEL_REQUIRED'},403);
+   const {data,error}=await admin.rpc('beagu_2026_edited_mbti_type_schools_v1',{p_token_sha256:digest,p_type:body.type});
+   if(error)return send(origin,{error:'DATA_UNAVAILABLE'},503);
+   if(!data)return send(origin,{error:'AUTH_REQUIRED'},401);
+   if(data.status!=='ready')return send(origin,{status:'source_unavailable'});
+   if(data.level!==2||data.type!==body.type||typeof data.edition!=='string'||!/^2026:[1-9]\d*:[1-9]\d*$/.test(data.edition)||
+      !Array.isArray(data.schoolIds)||data.schoolIds.length>7000||
+      data.schoolIds.some((id:any)=>typeof id!=='string'||!/^[A-Z0-9]{7}$/.test(id))||new Set(data.schoolIds).size!==data.schoolIds.length)
+    return send(origin,{error:'DATA_UNAVAILABLE'},503);
+   return send(origin,{status:'ready',level:2,edition:data.edition,type:data.type,total:data.schoolIds.length,schoolIds:data.schoolIds});
   }
   if(aggregate){
    if(Number(session.access_level)!==2||!session.identity_visitor_id)return send(origin,{error:'LEVEL_REQUIRED'},403);

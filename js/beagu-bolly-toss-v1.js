@@ -24,10 +24,11 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || typeof document === "undefined") return;
-  if (window.BeaguBollyToss && window.BeaguBollyToss.version === "v2.02.21") return;
+  if (window.BeaguBollyToss && window.BeaguBollyToss.version === "v2.02.28") return;
 
   const NS = "http://www.w3.org/2000/svg";
-  const TOSS_GRAVITY = 900;
+  // v2.02.28i #1718: 발사 높이를 크게 올리고 체공 시간을 주기 위해 중력 900 → 430.
+  const TOSS_GRAVITY = 430;
   const TOSS_SURVIVE_MS = 10000;
   const TOSS_LEVEL_API = "https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api";
   const TOSS_EXIT_AWARD_WAIT_MS = 1400;
@@ -49,6 +50,19 @@
      "상단의 볼리 이미지가 떨어져서 볼리를 때리는" 그 한 마리가 바로 이 볼리다. */
   let bollySeq = 0;
   function bollySvg() {
+    // v2.02.28: 적용한 볼리 캐릭터 스킨이 있으면 토스 게임 볼리도 같은 스킨·표정(toss)으로 그린다.
+    try {
+      const skins = window.BeaguBollySkins;
+      if (skins && typeof skins.current === "function" && typeof skins.svgString === "function" && document.createElement) {
+        const id = skins.current();
+        if (id && id !== "bolly_base") {
+          const wrap = document.createElement("span");
+          wrap.className = "toss-bolly-skin";
+          wrap.innerHTML = skins.svgString(id, "toss");
+          return wrap;
+        }
+      }
+    } catch (_) {}
     bollySeq += 1;
     const gid = "toss-bolly-body-" + bollySeq;
     const root = svgNode("svg", { viewBox: "0 0 120 120", "aria-hidden": "true", focusable: "false" });
@@ -112,10 +126,11 @@
     if (!container || typeof document.createElementNS !== "function") return null;
     const reduced = prefersReducedMotion();
     const touchMode = isTouchDevice();
+    const overlay = opts.overlay === true;
 
     /* --- 게임 창 --- */
     const arena = document.createElement("div");
-    arena.className = "toss-arena" + (opts.variant === "compact" ? " toss-arena--compact" : "");
+    arena.className = "toss-arena" + (opts.variant === "compact" ? " toss-arena--compact" : "") + (overlay ? " toss-arena--overlay" : "");
     arena.dataset.tossArena = "1";
     arena.setAttribute("role", "group");
     arena.setAttribute("aria-label", "볼리 토스 미니게임");
@@ -139,6 +154,7 @@
     endBtn.dataset.tossEnd = "1";
     endBtn.setAttribute("aria-label", "토스 게임 종료하기");
     endBtn.textContent = "종료하기";
+    if (overlay) endBtn.textContent = "게임 끄기";
     titlebar.append(dots, title, titleSub, endBtn);
 
     const top = document.createElement("div");
@@ -238,6 +254,8 @@
     let bumpTimer = 0;
     let resizeObserver = null;
     let endRequested = false;
+    let autoRestartTimer = 0;
+    let returning = false;
 
     function readBallSize() {
       let px = 0;
@@ -271,10 +289,16 @@
         : "볼리를 클릭해서 시작! 하단 채팅창에 닿으면 져요.";
     }
     /* ready: 볼리가 위쪽에 떠서 첫 타격을 기다린다 — 가만히 있어도 지지 않는다. */
+    let serveKeepHits = false;
     function serve() {
       if (!doll.el) return;
+      const keepHits = serveKeepHits === true;
+      serveKeepHits = false;
       state = "ready";
-      hits = 0;
+      if (!keepHits) {
+        hits = 0;
+        hitsEl.textContent = "토스 0회";
+      }
       surviveFrom = 0;
       awardedThisStretch = false;
       doll.vx = 0;
@@ -288,8 +312,29 @@
       restartBtn.disabled = false;
       setReadyStatus();
       timeEl.textContent = "0.0초";
-      hitsEl.textContent = "토스 0회";
       place();
+    }
+    /* v2.02.28: 놓쳐도 잠깐 뒤 자동으로 다시 시작한다 — 누적 토스 횟수는 이어 간다. */
+    function softRestart() {
+      if (stopped || exiting || returning) return;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      serveKeepHits = true;
+      serve();
+      doll.el && doll.el.classList.remove("is-ready");
+      state = "live";
+      surviveFrom = nowMs();
+      awardedThisStretch = false;
+      doll.vx = (Math.random() < 0.5 ? -1 : 1) * (70 + Math.random() * 100);
+      doll.vy = 140;
+      doll.x = Math.round(maxX() * (0.25 + Math.random() * 0.5));
+      doll.y = 0;
+      last = 0;
+      status.classList.remove("is-lost");
+      status.classList.add("is-plain");
+      status.textContent = "다시 시작! 떨어지는 볼리를 쳐서 띄워요.";
+      timeEl.textContent = "0.0초";
+      place();
+      if (!reduced && !raf) raf = requestAnimationFrame(frame);
     }
     function startLive(now) {
       if (state !== "ready") return;
@@ -306,9 +351,12 @@
       hits += 1;
       hitsEl.textContent = "토스 " + hits + "회";
       // 상·좌·우로 불규칙하게 튕긴다 — 좌우 방향과 위로 솟는 힘을 매번 다르게.
+      // v2.02.28i #1718: 위로 상당히 많이 — 천장까지 남은 거리의 82%~122%를 노려 매번 높이·상승 속도가 다르다.
+      // (천장에 닿으면 남은 속도만큼 살짝 튀고 다시 떠오를 시간을 준다.)
       const dir = Math.random() < 0.5 ? -1 : 1;
       doll.vx = dir * (70 + Math.random() * 180);
-      const rise = Math.max(floorY * (0.5 + Math.random() * 0.35), doll.y - floorY * (0.04 + Math.random() * 0.3));
+      const headroom = Math.max(24, doll.y - 1);
+      const rise = Math.max(24, headroom * (0.82 + Math.random() * 0.4));
       doll.vy = -Math.sqrt(2 * TOSS_GRAVITY * Math.max(24, rise));
       if (doll.y < 1) doll.y = 1;
       if (!reduced && doll.el) {
@@ -336,13 +384,21 @@
       }
       status.classList.remove("is-plain");
       status.classList.add("is-lost");
-      status.textContent = "패배! 볼리가 하단 채팅창에 닿았어요. 「다시 도전」을 눌러 한 판 더!";
+      status.textContent = "패배! 볼리가 하단 채팅창에 닿았어요. 「다시 도전」을 눌러 한 판 더! 잠시 뒤 자동으로 다시 시작해요…";
       restartBtn.style.display = "";
       restartBtn.disabled = false;
       if (typeof opts.onLose === "function") { try { opts.onLose(); } catch (_) {} }
+      // v2.02.28: 실패해도 버튼을 기다리지 않고 0.85초 뒤 자동으로 다시 시작한다.
+      clearTimeout(autoRestartTimer);
+      autoRestartTimer = setTimeout(() => {
+        autoRestartTimer = 0;
+        if (!stopped && !exiting && !returning && state === "lost") softRestart();
+      }, 850);
     }
     function restart() {
       if (stopped || exiting || state !== "lost") return;
+      clearTimeout(autoRestartTimer); autoRestartTimer = 0;
+      // 「다시 도전」 버튼은 새 판으로 토스 횟수를 0에서 다시 센다(자동 재시작만 누적을 이어 간다).
       serve();
       if (!reduced && !raf) raf = requestAnimationFrame(frame);
     }
@@ -408,6 +464,7 @@
       if (stopped) return;
       stopped = true;
       exiting = true;
+      clearTimeout(autoRestartTimer); autoRestartTimer = 0;
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       window.removeEventListener("resize", measure);
       if (resizeObserver) { try { resizeObserver.disconnect(); } catch (_) {} resizeObserver = null; }
@@ -483,6 +540,30 @@
     createDoll();
     measure();
     serve();
+    // v2.02.28: 대기 중 자동 시작 — 모바일 키보드를 내리고 바로 떨어지는 볼리로 시작한다.
+    if (opts.autoStart === true) {
+      try {
+        const active = document.activeElement;
+        if (active && active !== endBtn && typeof active.blur === "function" && /^(INPUT|TEXTAREA)$/.test(active.tagName || "")) active.blur();
+      } catch (_) {}
+      const now0 = nowMs();
+      serveKeepHits = true;
+      serve();
+      if (doll.el) doll.el.classList.remove("is-ready");
+      state = "live";
+      surviveFrom = now0;
+      awardedThisStretch = false;
+      last = 0;
+      doll.vx = (Math.random() < 0.5 ? -1 : 1) * (60 + Math.random() * 90);
+      doll.vy = 120;
+      doll.x = Math.round(maxX() * (0.3 + Math.random() * 0.4));
+      doll.y = 0;
+      status.classList.remove("is-lost");
+      status.classList.add("is-plain");
+      status.textContent = touchMode ? "볼리를 톡톡 터치해 띄워요!" : "볼리를 클릭해 띄워요!";
+      timeEl.textContent = "0.0초";
+      place();
+    }
     restartBtn.addEventListener("click", (event) => {
       if (event && typeof event.preventDefault === "function") event.preventDefault();
       restart();
@@ -501,6 +582,7 @@
       if (stopped) return Promise.resolve();
       if (exiting) return exitPromise || Promise.resolve();
       exiting = true;
+      clearTimeout(autoRestartTimer); autoRestartTimer = 0;
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       try {
         if (!status.dataset.awarded) {
@@ -528,6 +610,47 @@
           doll.el.style.transform = "translate(" + tx + "px," + ty + "px) rotate(" + Math.round(dir * 180) + "deg) scale(.75)";
         }
         setTimeout(resolve, TOSS_EXIT_ANIM_MS);
+      }));
+      return exitPromise;
+    }
+    /* v2.02.28: 답이 도착하면 볼리가 갑자기 사라지지 않고 제자리(대화창 헤더 볼리·미니볼리 아이콘)로
+       부드럽게 날아가 안착한 뒤 오버레이가 닫힌다. opts.returnTarget()이 그 자리 요소를 돌려준다. */
+    function finish(targetEl) {
+      if (stopped) return Promise.resolve();
+      if (exiting) return exitPromise || Promise.resolve();
+      exiting = true;
+      returning = true;
+      clearTimeout(autoRestartTimer); autoRestartTimer = 0;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      try {
+        if (!status.dataset.awarded) { status.classList.add("is-plain"); status.classList.remove("is-lost"); status.textContent = "답이 도착했어요!"; }
+      } catch (_) {}
+      const waitAward = awardInFlight
+        ? Promise.race([awardInFlight.catch(() => {}), new Promise((resolve) => setTimeout(resolve, TOSS_EXIT_AWARD_WAIT_MS))])
+        : Promise.resolve();
+      exitPromise = waitAward.then(() => new Promise((resolve) => {
+        if (stopped) { resolve(); return; }
+        let target = targetEl || null;
+        if (!target && typeof opts.returnTarget === "function") { try { target = opts.returnTarget(); } catch (_) { target = null; } }
+        let moved = false;
+        if (doll.el && target && typeof target.getBoundingClientRect === "function" && typeof arena.getBoundingClientRect === "function") {
+          try {
+            const ar = arena.getBoundingClientRect(), tr = target.getBoundingClientRect();
+            if (tr.width > 0 && tr.height > 0 && ar.width > 0 && ar.height > 0) {
+              const tx = Math.round(tr.left + tr.width / 2 - ar.left - ballSize / 2);
+              const ty = Math.round(tr.top + tr.height / 2 - ar.top - ballSize / 2);
+              const scale = Math.max(0.22, Math.min(0.6, Math.round((Math.min(tr.width, tr.height) / Math.max(1, ballSize)) * 100) / 100));
+              doll.el.classList.remove("is-bumped", "is-ready", "is-lost");
+              doll.el.style.transition = reduced ? "none" : "transform .48s cubic-bezier(.35,.05,.2,1), opacity .48s ease-in";
+              void doll.el.offsetWidth;
+              doll.el.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale + ")";
+              doll.el.style.opacity = "0";
+              doll.el.style.pointerEvents = "none";
+              moved = !reduced;
+            }
+          } catch (_) { moved = false; }
+        }
+        if (moved) setTimeout(resolve, 480); else resolve();
       }));
       return exitPromise;
     }
@@ -560,7 +683,7 @@
       const now = nowMs();
       return {
         mode: touchMode ? "touch" : "click",
-        reduced, stopped, exiting, ended: endRequested,
+        reduced, stopped, exiting, returning, ended: endRequested,
         state, lost: state === "lost", hits, waiting,
         stageW, stageH, floorY, ballSize: Math.round(ballSize),
         balls: doll.el ? [{ x: Math.round(doll.x), y: Math.round(doll.y), vx: Math.round(doll.vx), vy: Math.round(doll.vy) }] : [],
@@ -571,10 +694,10 @@
       };
     }
 
-    const controller = { node: arena, exit, stop, setLabel, setWaiting, getState, endManual, restart };
+    const controller = { node: arena, exit, finish, stop, setLabel, setWaiting, getState, endManual, restart };
     arena.beaguToss = controller;
     return controller;
   }
 
-  window.BeaguBollyToss = { version: "v2.02.21", mount };
+  window.BeaguBollyToss = { version: "v2.02.28", mount };
 })();

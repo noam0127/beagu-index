@@ -8,7 +8,7 @@ const DELTAS=Object.freeze([
     "<link rel=\"stylesheet\" href=\"styles/beagu-transfer-court-v11405.css?v=11405\">\n<link rel=\"stylesheet\" href=\"styles/beagu-communication-court-v11406.css?v=11406\">\n<script defer src=\"js/beagu-communication-court-v11406.js?v=13115-light\"></script>\n<link rel=\"alternate\" type=\"application/json\" href=\"https://baeguindex.com/agents/index.json\">\n<link rel=\"stylesheet\" href=\"styles/beagu-harmonious-court-v11500.css?v=13115-light\">"
   ],
   [
-    "<link rel=\"stylesheet\" href=\"styles/beagu-honor-v12311.css?v=20261210-sprout\">\n<link rel=\"stylesheet\" href=\"styles/school-glory-v1.css?v=11210-open-court\">\n<link rel=\"stylesheet\" href=\"styles/beagu-school-card-unified-v1.css?v=20261210-dev0694-r5\">\n<link rel=\"stylesheet\" href=\"styles/region-personal-feed-v1.css?v=20261210-dev0694-merged1\">\n<link rel=\"stylesheet\" href=\"styles/unified-discovery-v1.css?v=20261210-compact-feed1\">\n</head>\n\n<body class=\"beagu-ui-page beagu-page-home beagu-minimal-home\">\n<a class=\"beagu-skip-link\" href=\"#main-content\">본문으로 건너뛰기</a>\n<header class=\"beagu-unified-header\"><div class=\"beagu-unified-inner\"><nav id=\"beagu-primary-nav\" class=\"beagu-unified-nav beagu-core-nav\" aria-label=\"주요 메뉴\"><a href=\"index.html\" aria-current=\"page\">검색</a><a href=\"search.html\">지역검색</a><a href=\"statistics.html\">학교비교</a><a href=\"culture-reports.html\">교직문화 리포트</a><a href=\"faq.html\">Q&amp;A</a><a href=\"challenge.html\">챌린지</a><a href=\"games.html\">플레이</a><a href=\"about.html\">안내</a><a href=\"ai-guide.html\">AI 활용</a><a class=\"beagu-community-link\" href=\"https://www.youtube.com/@CaribeManatee/community\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"커뮤니티 · 카리브해매너티 · YouTube (새 탭)\">커뮤니티</a><a href=\"survey.html\">조사 참여</a><a href=\"methodology.html\">자료 해석</a><a href=\"release-policy.html\">공개 정책</a></nav></div></header>\n<div class=\"beagu-level-state-container\" aria-live=\"polite\"><a id=\"beaguLevelState\" class=\"beagu-level-state\" data-level=\"checking\" href=\"levels.html\" aria-label=\"인증 상태 확인 중\">확인 중</a></div>\n",
+    "<link rel=\"stylesheet\" href=\"styles/beagu-honor-v12311.css?v=20261210-sprout\">\n<link rel=\"stylesheet\" href=\"styles/school-glory-v1.css?v=11210-open-court\">\n<link rel=\"stylesheet\" href=\"styles/beagu-school-card-unified-v1.css?v=20261210-dev0694-r5\">\n<link rel=\"stylesheet\" href=\"styles/region-personal-feed-v1.css?v=20261210-dev0694-merged1\">\n<link rel=\"stylesheet\" href=\"styles/unified-discovery-v1.css?v=20261210-compact-feed1\">\n</head>\n\n<body class=\"beagu-ui-page beagu-page-home beagu-minimal-home\">\n<a class=\"beagu-skip-link\" href=\"#main-content\">본문으로 건너뛰기</a>\n<header class=\"beagu-unified-header\"><div class=\"beagu-unified-inner\"><nav id=\"beagu-primary-nav\" class=\"beagu-unified-nav beagu-core-nav\" aria-label=\"주요 메뉴\"><a href=\"index.html\" aria-current=\"page\">검색</a><a href=\"search.html\">지역검색</a><a href=\"statistics.html\">학교비교</a><a href=\"culture-reports.html\">교직문화 리포트</a><a href=\"faq.html\">Q&amp;A</a><a href=\"challenge.html\">챌린지</a><a href=\"games.html\">플레이</a><a href=\"about.html\">안내</a><a href=\"ai-guide.html\">AI 활용</a><a class=\"beagu-community-link\" href=\"https://www.youtube.com/@CaribeManatee/community\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"커뮤니티 · 카리브해매너티 · YouTube (새 탭)\">커뮤니티</a><a href=\"survey.html\">통계</a><a href=\"methodology.html\">자료 해석</a><a href=\"release-policy.html\">공개 정책</a></nav></div></header>\n<div class=\"beagu-level-state-container\" aria-live=\"polite\"><a id=\"beaguLevelState\" class=\"beagu-level-state\" data-level=\"checking\" href=\"levels.html\" aria-label=\"인증 상태 확인 중\">확인 중</a></div>\n",
     "<link rel=\"stylesheet\" href=\"styles/beagu-honor-v12311.css?v=20261210-sprout\">\n<link rel=\"stylesheet\" href=\"styles/school-glory-v1.css?v=11210-open-court\">\n<link rel=\"stylesheet\" href=\"styles/beagu-school-card-unified-v1.css?v=20261210-unified1\">\n</head>\n\n<body class=\"beagu-ui-page beagu-page-home beagu-minimal-home\">\n<a class=\"beagu-skip-link\" href=\"#main-content\">본문으로 건너뛰기</a>\n<header class=\"beagu-unified-header\"><div class=\"beagu-unified-inner\"><nav id=\"beagu-primary-nav\" class=\"beagu-unified-nav beagu-core-nav\" aria-label=\"주요 메뉴\"><a href=\"index.html\" aria-current=\"page\">홈</a><a href=\"search.html\">지역검색</a><a href=\"statistics.html\">학교비교</a><a href=\"culture-reports.html\">교직문화 리포트</a><a href=\"faq.html\">Q&amp;A</a><a href=\"challenge.html\">챌린지</a><a href=\"games.html\">플레이</a><a href=\"about.html\">안내</a><a href=\"ai-guide.html\">AI 활용</a><a class=\"beagu-community-link\" href=\"https://www.youtube.com/@CaribeManatee/community\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"커뮤니티 · 카리브해매너티 · YouTube (새 탭)\">커뮤니티</a><a href=\"survey.html\">조사 참여</a><a href=\"methodology.html\">자료 해석</a><a href=\"release-policy.html\">공개 정책</a></nav></div></header>\n<div class=\"beagu-level-state-container\" aria-live=\"polite\"><a id=\"beaguLevelState\" class=\"beagu-level-state\" data-level=\"checking\" href=\"levels.html\" aria-label=\"인증 상태 확인 중\">확인 중</a></div>\n"
   ],
   [
@@ -25,6 +25,22 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.28f: 홈에 더한 정책 푸터 링크·스타일시트(제미니 QA P1 privacy·terms)를 되돌린다.
+ {const k='<link rel="stylesheet" href="styles/beagu-policy-footer-v1.css">\n';if(h.includes(k)){assert.equal(h.split(k).length,2,'single policy footer stylesheet');h=h.replace(k,'');}}
+ {const k='\n<footer class="beagu-policy-footer" aria-label="약관 및 정책"><nav class="beagu-policy-links" aria-label="개인정보처리방침 및 이용약관"><a href="/privacy.html">개인정보처리방침</a><span class="beagu-policy-sep" aria-hidden="true">·</span><a href="/terms.html">이용약관</a></nav></footer>';if(h.includes(k)){assert.equal(h.split(k).length,2,'single policy footer');h=h.replace(k,'');}}
+ // v2.02.28i 로컬 배치 8차: 구독 로더 키를 20261226-v202228i로 올렸다 — 이전 검토 판으로 되돌린다.
+ {const k='js/beagu-school-subscription-v1.js?v=20261226-v202228i"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228i subscription reference');h=h.replace(k,'js/beagu-school-subscription-v1.js?v=20261224-v20159"');}}
+ // v2.02.28d 로컬 배치 4차(백로그 58 「학교 찾기」 중복 카드·검색 동선): 올린 캐시 키만 되돌린다.
+ {const k='js/beagu-home-discovery-plus-v1.js?v=20261226-v202228d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228d discovery-plus reference');h=h.replace(k,'js/beagu-home-discovery-plus-v1.js?v=20261220-menu-copy-r1"');}}
+ {const k='styles/beagu-home-discovery-plus-v1.css?v=20261226-v202228d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228d discovery-plus stylesheet');h=h.replace(k,'styles/beagu-home-discovery-plus-v1.css?v=20261217-response-feed-r1"');}}
+ // v2.02.28 후속(지역 카드 학교당 평균 라벨): 피드 카드 스크립트·스타일 캐시 키만 되돌린다.
+ {const k='js/beagu-home-feed-card-v1.js?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b feed card reference');h=h.replace(k,'js/beagu-home-feed-card-v1.js?v=20261222-officename-r1"');}}
+ {const k='styles/beagu-home-feed-card-v1.css?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b feed card stylesheet');h=h.replace(k,'styles/beagu-home-feed-card-v1.css?v=20261217-p0quick-r1"');}}
+ // v2.02.28 후속(배구하는/안 하는 학교·지원청 주제피드): 이번 로컬 배치가 올린 캐시 키만 되돌린다.
+ {const k='js/beagu-home-topic-rows-v1.js?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261226-v202228"');}}
+ {const k='js/region-personal-feed-v1.js?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b region feed reference');h=h.replace(k,'js/region-personal-feed-v1.js?v=20261220-median-r1"');}}
+ // v2.02.28 주제피드(교사 구성 4주제·승진가산점 방문마다 랜덤 회전): 이번 배포가 올린 캐시 키만 되돌린다.
+ {const k='js/beagu-home-topic-rows-v1.js?v=20261226-v202228"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228 topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261225-v20208"');}}
  // v2.02.22 home noscript 안내(첫 화면·둘러보기 텍스트 추출): reviewed 삽입만 되돌린다.
  {
   const nsStart='<noscript><div style="max-width:760px;margin:0 auto;padding:16px 18px;font-family:system-ui,sans-serif;line-height:1.6;color:#173552"><h1 style="font-size:20px">둘러보기 — 전보를 앞두고 다음 학교를 찾는 곳</h1>';
@@ -65,7 +81,7 @@ function restoreUnifiedHome(h){
   const end=' </div>\n';
   const ei=h.indexOf(end,at);assert.ok(ei>at,'home ask store block end');
   h=h.slice(0,at)+h.slice(ei+end.length);
-  const cssLink='<link rel="stylesheet" href="styles/beagu-home-ask-store-v1.css?v=20261224-v20201">\n';
+  const cssLink='<link rel="stylesheet" href="styles/beagu-home-ask-store-v1.css?v=20261226-v202228c">\n';
   assert.equal(h.split(cssLink).length,2,'single home ask store stylesheet');h=h.replace(cssLink,'');
  }
  // v2.01.59 member-card nav: reverse the reviewed nav link before older contracts run.
@@ -79,6 +95,13 @@ function restoreUnifiedHome(h){
  {
   const chat='<a href="school-qa.html">💬 기본대화</a>';
   if(h.includes(chat)){assert.equal(h.split(chat).length,2,'single reviewed school-qa nav link');h=h.replace(chat,'');}
+  // v2.02.28f: 정적 내비가 현행 구조(기본대화→index.html, 둘러보기→home.html)로 바로 서므로
+  // 그 이전 형태로 되돌린다.
+  const chatCurrent='<a href="index.html">💬 기본대화</a>';
+  if(h.includes(chatCurrent)){assert.equal(h.split(chatCurrent).length,2,'single reviewed 기본대화 nav link');h=h.replace(chatCurrent,'');}
+  const storeNav='<a href="store.html">스토어</a>';
+  if(h.includes(storeNav)){assert.equal(h.split(storeNav).length,2,'single reviewed store nav link');h=h.replace(storeNav,'');}
+  h=h.replace('<a href="home.html" aria-current="page">🧭 둘러보기</a>','<a href="index.html" aria-current="page">검색</a>');
   h=h.replace('<a href="index.html" aria-current="page">🧭 둘러보기</a>','<a href="index.html" aria-current="page">검색</a>');
  }
  // v2.01.06 home chat beta: reverse only its exact reviewed home insertion.
@@ -189,9 +212,9 @@ function restoreUnifiedHome(h){
  h=h.replace('\n<script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>','');
  if(h.includes('js/beagu-participation-auth-v2.js?v=20261225-v20204"'))h=h.replace('js/beagu-participation-auth-v2.js?v=20261225-v20204"','js/beagu-participation-auth-v2.js?v=20261224-v20159"');
  // v2.02.05 bolly widget + member-fix popup: reverse only this release's reviewed home additions.
- h=h.replace('\n<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202225"></script>','');
+ h=h.replace(/\n<script defer src="js\/beagu-bolly-widget-v1\.js\?v=[\w-]+"><\/script>/,'');
  if(h.includes('js/beagu-guide-popup-v1.js?v=20261225-v20205"'))h=h.replace('js/beagu-guide-popup-v1.js?v=20261225-v20205"','js/beagu-guide-popup-v1.js?v=20261218-guide-popup-v47"');
- for(const exact of ['<link rel="stylesheet" href="styles/beagu-member-fix-popup-v1.css?v=20261226-v202227">\n','<dialog id="beaguMemberFixPopup" aria-labelledby="beaguMemberFixPopupTitle">\n  <p class="beagu-fix-popup-brand">BAEGU<b>INDEX</b></p>\n  <h2 id="beaguMemberFixPopupTitle">회원증이 안 보이던 문제, 회원번호가 안 보이던 문제 해결했어요</h2>\n  <ul class="beagu-fix-popup-list">\n    <li><strong>회원번호가 기억나지 않을 때</strong> — 볼리에게 설문에 참여한 대략적인 날짜를 알려 주세요. 학교 이름도 함께 알려 주시면 확인해서 알려 드립니다.</li>\n    <li><strong>설문할 때 받은 참여코드(적립코드)를 기억하고 있을 때</strong> — 회원증 메뉴에서 회원증을 만들고 적립코드에 그 번호를 넣으면 배구공 100개, 레벨 1이 됩니다.</li>\n  </ul>\n  <div class="beagu-fix-popup-actions">\n    <a id="beaguMemberFixPopupGo" href="member-card.html">회원증 보기</a>\n    <a id="beaguMemberFixPopupAsk" href="school-qa.html">볼리에게 물어보기</a>\n  </div>\n  <div class="beagu-fix-popup-dismiss">\n    <button id="beaguMemberFixPopupDismissDay" type="button">오늘 하루 닫기</button>\n    <button id="beaguMemberFixPopupClose" type="button">닫기</button>\n  </div>\n</dialog>\n<script defer src="js/beagu-member-fix-popup-v1.js?v=20261225-v20205"></script>\n']){
+ for(const exact of ['<link rel="stylesheet" href="styles/beagu-member-fix-popup-v1.css?v=20261226-v202227">\n','<dialog id="beaguMemberFixPopup" aria-labelledby="beaguMemberFixPopupTitle">\n  <p class="beagu-fix-popup-brand">BAEGU<b>INDEX</b></p>\n  <h2 id="beaguMemberFixPopupTitle">회원증이 안 보이던 문제, 회원번호가 안 보이던 문제 해결했어요</h2>\n  <ul class="beagu-fix-popup-list">\n    <li><strong>회원번호가 기억나지 않을 때</strong> — 볼리 대화창에서 「설문 후 받은 회원번호를 잊어버렸어」라고 물어보면 답변 아래에 재발급 입력란이 열려요. 학교와 대략적인 시기는 그 입력란에만 적으면 되고, 질문 기록과 따로 익명으로 접수돼요.</li>\n    <li><strong>설문할 때 받은 참여코드(적립코드)를 기억하고 있을 때</strong> — 적립코드를 등록하면 Lv.1까지 부족한 배구공을 채울 수 있어요(회원당 1회, 이미 Lv.1 이상은 중복 적립 없음). 회원번호가 없다면 등록할 때 자동으로 만들어져요.</li>\n  </ul>\n  <div class="beagu-fix-popup-actions">\n    <a id="beaguMemberFixPopupGo" href="member-card.html">회원증 보기</a>\n    <a id="beaguMemberFixPopupAsk" href="index.html">볼리에게 물어보기</a>\n  </div>\n  <div class="beagu-fix-popup-dismiss">\n    <button id="beaguMemberFixPopupDismissDay" type="button">오늘 하루 닫기</button>\n    <button id="beaguMemberFixPopupClose" type="button">닫기</button>\n  </div>\n</dialog>\n<script defer src="js/beagu-member-fix-popup-v1.js?v=20261225-v20205"></script>\n']){
   if(h.includes(exact)){assert.equal(h.split(exact).length,2,'single member-fix-popup home insertion');h=h.replace(exact,'');}
  }
  // v2.00.47 guide-popup: remove only its exact home insertions.

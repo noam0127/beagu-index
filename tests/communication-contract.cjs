@@ -2,7 +2,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs');const read=p=>f
 
 const quietHome=read('home.html').includes('js/beagu-home-navigation-v1.js?v=20261216-together-r2')||['20261211-dev0728-r2','20261214-feed-first-r1'].some(rev=>read('home.html').includes('<script defer src="js/beagu-quiet-home-v1.js?v='+rev+'"></script>'));
 function checkHelp(h,p){
- if(quietHome&&['search.html','search-lv1.html','statistics.html','challenge.html'].includes(p)){
+ if(quietHome&&p==='challenge.html'){
+  // v2.02.28 석담님 지시: 챌린지 화면의 플로팅 유튜브 버튼만 제거한다(다른 페이지는 유지).
+  const links=[...h.matchAll(/<a class="light-touch-opinion light-touch-youtube"[^>]*>[\s\S]*?<\/a>/g)];
+  assert.equal(links.length,0,p+' challenge YouTube help button removed');
+  return;
+ }
+ if(quietHome&&['search.html','search-lv1.html','statistics.html'].includes(p)){
   const links=[...h.matchAll(/<a class="light-touch-opinion light-touch-youtube"[^>]*>[\s\S]*?<\/a>/g)].map(m=>m[0]);
   assert.equal(links.length,1,p+' exact direct YouTube help link');
   const help=links[0];

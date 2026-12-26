@@ -114,9 +114,16 @@ const KEY = '20261226-v202225';
 
 // ── 7. 캐시 키 v202225 ──────────────────────────────────────────────────────
 {
-  for (const asset of ['js/beagu-level-state-v1.js', 'js/beagu-communication-court-v11406.js', 'js/beagu-pocket-court-v2.js', 'js/beagu-bolly-widget-v1.js']) {
-    check('캐시 키 v202225 41쪽: ' + asset, htmlFiles.filter((f) => read(f).includes(asset + '?v=' + KEY)).length === 41);
+  // v2.02.28c: 메뉴 이름 「참여통계」→「통계」(백로그 57)로 communication-court·pocket-court 는 새 키로 올렸다.
+  // 나머지 v202225 자산(level-state·bolly-widget·survey-desktop css·recent-views-ui·challenge)은 그대로 KEY.
+  const KEY_NAV = '20261226-v202228c';
+  for (const [asset, assetKey] of [['js/beagu-level-state-v1.js', KEY], ['js/beagu-bolly-widget-v1.js', '20261226-v202228']]) {
+    check('캐시 키 ' + assetKey + ' 43쪽: ' + asset, htmlFiles.filter((f) => read(f).includes(asset + '?v=' + assetKey)).length === 43); // v2.02.28f: privacy·terms 신설
     check('옛 캐시 키 없음: ' + asset, htmlFiles.every((f) => !/(20261224-v20159|20261226-v202220|20261225-v20204|20261226-v202222)/.test((read(f).match(new RegExp(asset.replace(/[.]/g, '\\.') + '\\?v=[^"]+')) || [''])[0])));
+  }
+  for (const asset of ['js/beagu-communication-court-v11406.js', 'js/beagu-pocket-court-v2.js']) {
+    check('캐시 키 v202228c 43쪽: ' + asset, htmlFiles.filter((f) => read(f).includes(asset + '?v=' + KEY_NAV)).length === 43); // v2.02.28f: privacy·terms 신설
+    check('옛 캐시 키 없음(v202228c): ' + asset, htmlFiles.every((f) => !/(20261224-v20159|20261226-v202220|20261225-v20204|20261226-v202222|20261226-v202225)/.test((read(f).match(new RegExp(asset.replace(/[.]/g, '\\.') + '\\?v=[^"]+')) || [''])[0])));
   }
   const challenge = read('challenge.html');
   for (const asset of ['js/challenge.js', 'js/challenge-referral-v1.js', 'js/challenge-access-v1.js']) check('challenge.html 캐시 키 v202225: ' + asset, challenge.includes(asset + '?v=' + KEY));

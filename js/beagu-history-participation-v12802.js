@@ -49,18 +49,21 @@ function renderYear(p,d){
 }
 function renderRegion(p,d){
  heading(p,'지역마다 이어온 이야기','2023~2025년 전국 17개 시도에서 학교별 기록이 공개된 학교 수를 연도별로 살펴봅니다.');
- const filters=make('div','tc-ha-filter'),label=make('label','','연도'),select=make('select','');select.id='tc-ha-year';label.htmlFor=select.id;
- d.years.slice().reverse().forEach(y=>{const opt=make('option','',y.year+'년');opt.value=String(y.year);select.append(opt);});
- filters.append(label,select);p.append(filters);
- const c=panel(p);
+ // v2.02.28i #113: 회전(스크롤) 연도 고르개 대신, 가운데 정렬한 선택 버튼으로 연도를 고른다.
+ const filters=make('div','tc-ha-filter'),label=make('span','tc-ha-filter-label','연도'),group=make('div','tc-ha-years');
+ group.setAttribute('role','group');group.setAttribute('aria-label','연도 선택');
+ const years=d.years.slice().reverse(),buttons=years.map(y=>{const b=make('button','',y.year+'년');b.type='button';b.dataset.year=String(y.year);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>choose(y.year));group.append(b);return b;});
+ filters.append(label,group);p.append(filters);
+ const c=panel(p);let selected=years[0].year;
+ function choose(year){if(year===selected&&c.childElementCount)return;selected=year;buttons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.year)===year)));draw();}
  function draw(){
-  c.replaceChildren();const y=d.years.find(x=>String(x.year)===select.value);if(!y)return;
+  c.replaceChildren();const y=d.years.find(x=>x.year===selected);if(!y)return;
   const sorted=y.regions.slice().sort((a,b)=>b.publishedSchools-a.publishedSchools||a.name.localeCompare(b.name,'ko'));
   const max=Math.max(...sorted.map(r=>r.publishedSchools));
   sorted.forEach(r=>{const rate=r.eligibleSchools===null?null:pct(r.publishedSchools,r.eligibleSchools);line(c,r.name,number(r.publishedSchools)+(rate===null?'':' · '+percent(rate)),rate===null?r.publishedSchools:rate,rate===null?max:100);});
   note(c,'함께 기록한 학교 '+number(y.publishedSchools)+' · 비율은 전체 학교 수를 확인할 수 있을 때 표시해요. 학교 수만 있는 막대는 지역 간 상대적인 크기입니다.');
  }
- select.addEventListener('change',draw);draw();window.BeaguRotary?.attachSelect(select);
+ choose(years[0].year);
 }
 function renderRepeat(p,d){
  heading(p,'함께 걸어온 학교들','한 해를 넘어 이어진 학교의 기록입니다.');
@@ -104,10 +107,63 @@ function validCurrentParticipation(p){
  if(!p||p.schema!==1||p.year!==2026||p.scope!=='registered_2026_public_school_presence_operating_directory_v1'||typeof p.asOf!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(p.asOf)||!Number.isFinite(Date.parse(p.asOf))||!Array.isArray(p.regions)||p.regions.length!==17)return false;
  return Object.keys(p).sort().join(',')==='asOf,regions,schema,scope,year'&&p.regions.every((r,i)=>r&&Object.keys(r).sort().join(',')==='eligible,region,schools'&&r.region===regionNames[i]&&integer(r.schools)&&integer(r.eligible)&&r.eligible>0&&r.schools<=r.eligible);
 }
+// v2.02.28c — 웹 자체설문 5단계 완주(무결성 normal) 추가 집계(백로그 37).
+// 서버 공개 뷰 public.beagu_survey_participation_additions_v1 (없거나 실패하면 기존 정적 기준 그대로).
+const PARTICIPATION_ADDITIONS_URL=(typeof SUPABASE_URL==='string'&&SUPABASE_URL?SUPABASE_URL:'https://snvzwrexuqavnfvzgxqj.supabase.co')+'/rest/v1/beagu_survey_participation_additions_v1?select=scope,sido,responses_added,schools_added,updated_at';
+let mapAdditions=null;
+function validParticipationAdditions(rows){
+ if(!Array.isArray(rows)||rows.length<1||rows.length>18)return null;
+ let national=null;const bySido={};let sidoResponses=0,sidoSchools=0;
+ for(const r of rows){
+  if(!r||typeof r!=='object'||Array.isArray(r))return null;
+  const keys=Object.keys(r).sort().join(',');
+  if(keys!=='responses_added,schools_added,scope,sido'&&keys!=='responses_added,schools_added,scope,sido,updated_at')return null;
+  const scope=r.scope,sido=r.sido,responses=r.responses_added,schools=r.schools_added;
+  if(!integer(responses)||!integer(schools)||responses>100000||schools>responses)return null;
+  if(scope==='national'){
+   if(sido!==''||national)return null;
+   national={responses,schools,updatedAt:typeof r.updated_at==='string'&&Number.isFinite(Date.parse(r.updated_at))?r.updated_at:''};
+  }else if(scope==='sido'){
+   if(!regionNames.includes(sido)||bySido[sido])return null;
+   bySido[sido]={responses,schools};sidoResponses+=responses;sidoSchools+=schools;
+  }else return null;
+ }
+ if(!national||national.responses!==sidoResponses||national.schools!==sidoSchools)return null;
+ return {national,bySido};
+}
+function withParticipationAdditions(p,add){
+ if(!validCurrentParticipation(p)||!add)return p;
+ return {...p,regions:p.regions.map(r=>{const extra=add.bySido[r.region]?.schools||0;return {...r,schools:r.schools+Math.min(extra,Math.max(0,r.eligible-r.schools))};})};
+}
+async function loadParticipationAdditions(){
+ try{
+  if(typeof fetch!=='function')return null;
+  const key=typeof SUPABASE_PUBLISHABLE_KEY==='string'?SUPABASE_PUBLISHABLE_KEY:'';
+  if(!key)return null;
+  const ctrl=typeof AbortController==='function'?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),3500):null;
+  const headers={apikey:key,Accept:'application/json'};
+  try{
+   const res=await fetch(PARTICIPATION_ADDITIONS_URL,ctrl?{signal:ctrl.signal,credentials:'omit',cache:'no-store',headers}:{credentials:'omit',cache:'no-store',headers});
+   if(!res||!res.ok)return null;
+   return validParticipationAdditions(await res.json());
+  }finally{if(timer)clearTimeout(timer);}
+ }catch(_){return null;}
+}
+function participationAdditionsNote(){
+ const n=mapAdditions?.national;
+ if(!n||(n.responses<=0&&n.schools<=0))return '';
+ return ' 웹 자체설문에서 5단계를 마친 응답 '+fmt(n.responses)+'건'+(n.schools>0?'(새 학교 '+fmt(n.schools)+'곳)':'')+'이 함께 더해졌어요.';
+}
 function renderCurrentParticipation(p){
  const host=document.getElementById('tc-region-map'),status=document.getElementById('tc-region-map-status');if(!host||!status)return;
  host.replaceChildren();
  if(!validCurrentParticipation(p)){status.textContent='아직 확인된 지역별 참여 기록이 없어요.';return;}
+ // v2.02.28: 2026 참여 지도는 기준일 스냅샷이며, 학교별 기록이 공개된 학교를 분모로 쓴다.
+ // 핵심 제목·숫자 옆에 기준일과 「공개 학교 기준」을 짧게 붙여 지금 수치로 오인하지 않게 한다.
+ const kstFormat=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'});
+ const asOfText=kstFormat.format(new Date(p.asOf)),basisText='기준일 '+asOfText+' · 공개 학교 기준';
+ const headingBasis=document.getElementById('tc-region-map-basis');if(headingBasis)headingBasis.textContent=basisText;
  const shapes=JSON.parse(document.getElementById('tc-region-shapes')?.textContent||'[]');
  if(!Array.isArray(shapes)||shapes.length!==17||new Set(shapes.map(s=>s.region)).size!==17||shapes.some(s=>!p.regions.some(r=>r.region===s.region)||typeof s.d!=='string'||!/^M[0-9,LMZ]+$/.test(s.d)))throw Error('map geometry');
  const colors=['#e4edfc','#c2d6fa','#90b5f0','#5c88dc','#3458c8','#23429e'];
@@ -115,11 +171,11 @@ function renderCurrentParticipation(p){
  const ns='http://www.w3.org/2000/svg';
  const svg=(tag,attrs)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e;};
  const layout=make('div','tc-map-layout'),stage=make('div','tc-map-stage'),side=make('div','tc-map-side');
- const map=svg('svg',{viewBox:'0 0 540 580',class:'tc-map-svg',role:'group','aria-label':'대한민국 17개 시도 참여 지도'});
+ const map=svg('svg',{viewBox:'0 0 540 580',class:'tc-map-svg',role:'group','aria-label':'대한민국 17개 시도 참여 지도 · '+basisText});
  const registered=sum(p.regions.map(r=>r.schools)),eligible=sum(p.regions.map(r=>r.eligible));
  const overview=make('div','tc-map-card'),nationalRate=pct(registered,eligible);
  const meter=rate=>{const track=make('div','tc-map-meter'),bar=make('progress','tc-map-bar'),goal=make('span','tc-map-goal');bar.max=100;bar.value=rate;bar.setAttribute('aria-label','실제 비율 '+percent(rate));goal.setAttribute('aria-hidden','true');track.append(bar,goal);return track;};
- overview.append(make('div','tc-map-card-title','올해 함께 기록한 학교'),make('div','tc-map-number',percent(nationalRate)),make('div','tc-map-small',fmt(registered)+' / '+fmt(eligible)+'개교'),meter(nationalRate),make('div','tc-map-small','점선은 함께 향하는 목표 30%입니다.'));
+ overview.append(make('div','tc-map-card-title','올해 함께 기록한 학교'),make('div','tc-map-basis',basisText),make('div','tc-map-number',percent(nationalRate)),make('div','tc-map-small',fmt(registered)+' / '+fmt(eligible)+'개교'),meter(nationalRate),make('div','tc-map-small','점선은 함께 향하는 목표 30%입니다.'));
  const detail=make('div','tc-map-card'),select=make('select',''),detailText=make('div','tc-map-detail'),paths=new Map();
  detail.id='tc-region-stories';
  let selectedRegion='',storiesData=null,storiesState='loading';
@@ -193,7 +249,7 @@ function renderCurrentParticipation(p){
  choose(requestedRegion);
  if(requestedRegion&&selectedRegion===requestedRegion&&window.location.hash==='#tc-region-stories')detail.scrollIntoView?.({block:'start'});
  void loadRegionalStories().then(d=>{storiesData=d;storiesState='ready';if(selectedRegion)choose(selectedRegion);}).catch(()=>{storiesState='error';if(selectedRegion)choose(selectedRegion);});
- status.textContent='2026년 기록이 공개된 학교를 기준으로 살펴봅니다. '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(p.asOf))+' 확인 · 설문 전체 참여 수와는 다를 수 있어요. 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.';
+ status.textContent='2026년 기록이 공개된 학교를 기준으로 살펴봅니다. '+asOfText+' 확인 · 설문 전체 참여 수와는 다를 수 있어요.'+participationAdditionsNote()+' 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.';
 }
 async function start(){
  try{
@@ -227,6 +283,9 @@ async function start(){
   }
  }catch(_){root.hidden=true;if(fallback)fallback.hidden=false;const researchSection=document.getElementById('tc-research-section');if(researchSection)researchSection.hidden=true;}
 }
-try{renderCurrentParticipation(JSON.parse(document.getElementById('tc-region-map-data')?.textContent||'null'));}catch(_){renderCurrentParticipation(null);}
+const mapBase=(()=>{try{return JSON.parse(document.getElementById('tc-region-map-data')?.textContent||'null');}catch(_){return null;}})();
+function drawMap(){try{renderCurrentParticipation(withParticipationAdditions(mapBase,mapAdditions));}catch(_){renderCurrentParticipation(null);}}
+drawMap();
+void loadParticipationAdditions().then(add=>{if(!add)return;mapAdditions=add;drawMap();});
 void start();
 })();

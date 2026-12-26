@@ -1,0 +1,7 @@
+/* v2.02.28f — 개인정보처리방침·이용약관 푸터 링크 (공통 푸터 안쪽·독립 푸터 줄) */
+.beagu-policy-links{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:center;margin:10px 0 0;padding:0;font-size:12.5px;line-height:1.7;color:#5b6b82;text-align:center}
+.beagu-policy-links a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.beagu-policy-links a:hover,.beagu-policy-links a:focus-visible{color:#1d4ed8}
+.beagu-policy-links .beagu-policy-sep{opacity:.6}
+.beagu-policy-footer{box-sizing:border-box;display:flex;justify-content:center;width:100%;max-width:100%;margin:20px auto 0;padding:14px 16px 26px;font-size:12.5px;line-height:1.7;color:#5b6b82}
+.beagu-policy-footer .beagu-policy-links{margin:0}

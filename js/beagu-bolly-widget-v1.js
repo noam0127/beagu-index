@@ -8,7 +8,7 @@
  *   직접 게임 요청(「배구토스게임」「게임하고 싶어」)은 Edge(ask) 호출 없이 게임 창을 띄운다.
  *   재발급 접수 응답이 issued면 바로 새 회원번호를, pending이면 2.5초 간격으로 상태를 확인해
  *   issued가 되면 새 회원번호 결과를 바로 보여 준다(게임은 그대로).
- * 기본 채팅방(index.html·school-qa.html)과 관리자·종료·리다이렉트 화면에는 넣지 않는다.
+ * 기본 채팅방(index.html·school-qa.html)·게임 화면 4종(games·teacher-run·teacher-volleyball-duel·teacher-volleyball)과 관리자·종료·리다이렉트 화면에는 넣지 않는다(v2.02.28f).
  * - 최대한 기본 채팅창처럼: 볼리 첫 말풍선 → 빠른 선택 칩(회원번호 재발급 / 웹 불편 접수 / 내 접수 상태 / 예시 질문)
  *   → 사용자 말풍선 → 볼리 말풍선. 학교·배구지수 질문은 beagu-school-qa-v1(ask)로 답+후속 질문 칩.
  * - 회원번호 재발급(학교·시기)·웹 불편은 대화 안의 입력 카드로 받아 beagu-web-feedback-v1 로 익명 접수(public.web_feedback_v1).
@@ -22,7 +22,8 @@
   window.__beaguBollyWidgetV1 = true;
   if (window.self !== window.top) return;
   const path = String(location.pathname || '').toLowerCase();
-  if (path === '/' || /^\/(index|school-qa|admin|admin-updates|admin-enroll)\.html$/.test(path)) return;
+  // v2.02.28f: 게임 화면 4종은 우측 하단 FAB가 모바일 조작부를 가리지 않도록 위젯을 띄우지 않는다.
+  if (path === '/' || /^\/(index|school-qa|admin|admin-updates|admin-enroll|games|teacher-run|teacher-volleyball-duel|teacher-volleyball)\.html$/.test(path)) return;
 
   const API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-web-feedback-v1';
   const QA_API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-school-qa-v1';
@@ -36,15 +37,15 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261226-v202219')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261226-v202219';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261226-v202228')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261226-v202228';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261226-v202221')
-    : 'js/beagu-bolly-toss-v1.js?v=20261226-v202221';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261226-v202228i')
+    : 'js/beagu-bolly-toss-v1.js?v=20261226-v202228i';
   const TOSS_CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261226-v202219')
-    : 'styles/beagu-bolly-toss-v1.css?v=20261226-v202219';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261226-v202228i')
+    : 'styles/beagu-bolly-toss-v1.css?v=20261226-v202228i';
   function ensureTossCss() {
     try {
       if (document.querySelector('link[data-beagu-bolly-toss-css]')) return;
@@ -233,7 +234,7 @@
       // 이미 진행 중인 게임은 그대로 이어 간다 — 새 게임을 만들지 않는다.
       widgetTossMode = mode;
       widgetTossLabel(label, mode === 'wait');
-      if (state.open && widgetTossHost) { body.appendChild(widgetTossHost); body.scrollTop = body.scrollHeight; }
+      if (state.open && widgetTossHost) panel.appendChild(widgetTossHost);
       return;
     }
     widgetTossRemove();
@@ -256,26 +257,38 @@
     line.append(widgetTossLabelEl, widgetTossDotsEl);
     widgetTossHost = host;
     widgetTossMode = mode;
-    if (state.open) { body.appendChild(host); body.scrollTop = body.scrollHeight; }
+    if (state.open) panel.appendChild(host);
     ensureTossEngine().then((engine) => {
       if (!engine || widgetTossHost !== host) return;
       try {
+        // v2.02.28: 위젯도 작은 사각형 창이 아니라 대화 패널 전체를 배경으로 하는 투명 오버레이에서 자동 시작한다.
         widgetTossCtrl = engine.mount(slot, {
-          variant: 'compact',
+          variant: 'overlay',
+          overlay: true,
+          autoStart: true,
           stageLine: line,
           waiting: mode === 'wait',
+          returnTarget: () => fab || null,
           onEnd: () => { widgetTossEnded(); },
         });
-        body.scrollTop = body.scrollHeight;
       } catch (_) { widgetTossCtrl = null; }
     });
   }
+  function widgetTossFinish() {
+    // v2.02.28: 답이 도착하면 볼리가 미니볼리 아이콘(fab) 자리로 날아가 안착한 뒤 닫힌다.
+    if (!widgetTossCtrl) { widgetTossRemove(); return; }
+    const ctrl = widgetTossCtrl;
+    widgetTossMode = 'finishing';
+    if (typeof ctrl.finish !== 'function') { widgetTossRemove(); return; }
+    try {
+      Promise.resolve(ctrl.finish()).then(() => {
+        if (widgetTossCtrl === ctrl) widgetTossRemove();
+      }).catch(() => { if (widgetTossCtrl === ctrl) widgetTossRemove(); });
+    } catch (_) { widgetTossRemove(); }
+  }
   function widgetTossWaitDone() {
-    // 답이 도착해도 게임은 끊지 않는다 — 대기 표시만 끝내고 같은 게임을 계속 이어 간다.
-    if (widgetTossMode === 'wait') {
-      widgetTossMode = 'idle';
-      widgetTossLabel('답이 도착했어요 — 계속 토스하거나 「종료하기」로 닫아요', false);
-    }
+    // v2.02.28: 답이 도착하면 게임 오버레이를 닫고 바로 답을 읽을 수 있게 한다.
+    widgetTossFinish();
   }
 
   const esc = (s) => String(s == null ? '' : s);
@@ -435,7 +448,7 @@
         if (it && it.status === 'issued' && it.result_code) {
           clearInterval(timer);
           if (c.done) return;
-          widgetTossLabel('새 회원번호가 발급됐어요! 계속 토스하거나 「종료하기」로 닫아요', false);
+          widgetTossFinish();
           showWidgetLostIssued(m, it, false);
           pushBot({ text: '이 번호로 회원증에서 로그인하면 배구공 200개와 Lv.2 혜택을 바로 받을 수 있어요. 내 접수 상태에서도 다시 볼 수 있어요.', chips: [{ label: '📋 내 접수 상태', act: 'mine' }] });
           void loadStatus();
@@ -552,7 +565,10 @@
   function sendQaFeedback(payload) {
     try {
       const body = Object.assign({ action: 'qa_feedback', device_id: deviceId(), source_kind: 'widget', is_test: widgetQaFeedbackIsTest() }, payload || {});
-      return fetch(API, { method: 'POST', cache: 'no-store', keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      // v2.02.28f: 시험 요청(is_test)에는 X-Beagu-Test: 1 헤더도 함께 보낸다(beagu-web-feedback-v1 CORS가 x-beagu-test를 허용한다).
+      const fbHeaders = { 'Content-Type': 'application/json' };
+      if (body.is_test === true) fbHeaders['X-Beagu-Test'] = '1';
+      return fetch(API, { method: 'POST', cache: 'no-store', keepalive: true, credentials: 'omit', headers: fbHeaders, body: JSON.stringify(body) })
         .then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, status: res.status, data: data || {} })))
         .catch(() => ({ ok: false, status: 0, data: {} }));
     } catch (_) { return Promise.resolve({ ok: false, status: 0, data: {} }); }
@@ -619,7 +635,7 @@
     }
     body.innerHTML = state.chat.map((m, i) => messageHtml(m, i)).join('');
     // v2.02.19: 게임 창은 언제나 대화 맨 아래에 하나만 — 다시 그린 뒤에도 같은 게임 창을 맨 끝에 다시 붙인다.
-    if (widgetTossHost) body.appendChild(widgetTossHost);
+    if (widgetTossHost) panel.appendChild(widgetTossHost);
     // v2.02.21: 새 질문·답변이 붙을 때만 맨 아래로. 기존 답변의 투표 결과처럼 상태만 바뀔 때는 읽던 위치와 초점을 지킨다.
     if (keepScroll) {
       body.scrollTop = prevTop; body.scrollLeft = prevLeft;
@@ -713,6 +729,20 @@
   }
 
   let lastQuestion = '';
+  // v2.02.28f: 시험 요청(is_test)에는 X-Beagu-Test: 1 헤더도 함께 보낸다. beagu-school-qa-v1 CORS 허용 헤더에
+  // x-beagu-test가 아직 없으면 브라우저가 차단(TypeError)하므로 그때는 헤더 없이 다시 보낸다(Edge CORS에 추가되면 자동으로 실린다).
+  let qaTestHeaderState = '';
+  async function qaAskFetch(headers, payload) {
+    const init = (h) => ({ method: 'POST', cache: 'no-store', credentials: 'omit', headers: h, body: JSON.stringify(payload) });
+    if (!(payload && payload.is_test === true) || qaTestHeaderState === 'unsupported') return fetch(QA_API, init(headers));
+    try {
+      return await fetch(QA_API, init(Object.assign({}, headers, { 'X-Beagu-Test': '1' })));
+    } catch (error) {
+      if (error && error.name === 'AbortError') throw error;
+      qaTestHeaderState = 'unsupported';
+      return fetch(QA_API, init(headers));
+    }
+  }
   function qaSessionToken() {
     try {
       const t = localStorage.getItem('beagu-level-session-v1') || localStorage.getItem('beagu-member-login-session-v2') || '';
@@ -738,7 +768,7 @@
       const testSource = qaTestSource();
       if (testSource) { payload.is_test = true; payload.source_kind = testSource; }
       if (lastQuestion) payload.previous_question = lastQuestion;
-      const res = await fetch(QA_API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers, body: JSON.stringify(payload) });
+      const res = await qaAskFetch(headers, payload);
       const data = await res.json().catch(() => null);
       // v2.02.21: 닫기·새 대화(세대 증가) 뒤 도착한 이전 질문의 응답은 버린다 — lastQuestion·대화에 남기지 않는다.
       if (gen !== chatGen) return;
@@ -796,7 +826,7 @@
           const data = res.data;
           // ① 서버 자동 대조 성공(또는 이미 발급된 회원번호) → 새 회원번호를 바로 보여 준다(게임은 그대로 이어진다).
           if (data.status === 'issued' && data.result_code) {
-            widgetTossLabel('새 회원번호가 발급됐어요! 계속 토스하거나 「종료하기」로 닫아요', false);
+            widgetTossFinish();
             showWidgetLostIssued(m, data, !!data.duplicate || !!data.already_issued);
             pushBot({ text: '이 번호로 회원증에서 로그인하면 배구공 200개와 Lv.2 혜택을 바로 받을 수 있어요. 내 접수 상태에서도 다시 볼 수 있어요.', chips: [{ label: '📋 내 접수 상태', act: 'mine' }] });
             void loadStatus();
@@ -805,7 +835,7 @@
           }
           // ② 같은 학교·시기로 이미 접수된 건 → 기존 안내.
           if (data.duplicate) {
-            widgetTossLabel('이미 접수된 내용이에요 — 계속 토스하거나 「종료하기」로 닫아요', false);
+            widgetTossFinish();
             c.done = true;
             m.text = '이미 접수한 내용이에요 (# ' + data.id + ' 번). 같은 내용은 한 번만 접수돼요.';
             pushBot({ text: '확인되는 대로 이 대화의 「📋 내 접수 상태」에서 새 회원번호와 상태를 보여 드려요. 같은 브라우저에서 이 창을 다시 열어 확인할 수 있어요.', chips: [{ label: '📋 내 접수 상태', act: 'mine' }] });
@@ -1073,6 +1103,16 @@
   const mount = () => {
     if (!document.body) return;
     document.body.appendChild(root);
+    // v2.02.28: 적용한 볼리 캐릭터 스킨을 미니볼리 위젯 아이콘에도 입힌다.
+    try {
+      if (window.BeaguBollySkins) window.BeaguBollySkins.applyToDocument();
+      else {
+        const sk = document.createElement('script');
+        sk.src = 'js/beagu-bolly-skins-v1.js?v=20261226-v202228'; sk.async = true;
+        sk.onload = () => { try { window.BeaguBollySkins && window.BeaguBollySkins.applyToDocument(); } catch (_) {} };
+        document.head.appendChild(sk);
+      }
+    } catch (_) {}
     // 팝업(dialog)·모달이 열려 있는 동안 위젯이 배경 탭을 가로채지 않도록 inert 처리.
     const syncDialogs = () => {
       const hasDialog = !!document.querySelector('dialog[open]');

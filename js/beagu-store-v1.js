@@ -149,17 +149,36 @@
     ebookGrid.replaceChildren(...cards);
   }
 
+  const ballCountEl = document.getElementById('storeBallCount');
   function renderAccount() {
     if (!accountText) return;
     if (!state.summary) {
+      if (ballCountEl) ballCountEl.textContent = '—';
       accountText.textContent = '회원번호로 로그인한 뒤 내 배구공과 보유 디자인을 확인해요. (회원증 화면에서 로그인)';
       return;
     }
     const level = Number(state.summary.level ?? 0);
     const total = Number(state.summary.total_points ?? 0);
-    const earned = Number(state.summary.earned_points ?? total);
-    accountText.textContent = 'Lv.' + level + ' · 보유 배구공 ' + fmt(total) + '개 · 누적 획득 ' + fmt(earned) + '개 (레벨은 누적 획득으로만 정해져요)';
+    if (ballCountEl) ballCountEl.textContent = fmt(total);
+    accountText.textContent = 'Lv.' + level + ' · 보유 배구공 ' + fmt(total) + '개';
   }
+  // v2.02.28: 동료 사이트 초대 링크 발급(1건당 +10개) — Lv.1 이상 회원. 서버 site_invite 액션.
+  const siteInviteBtn = document.getElementById('storeSiteInviteBtn');
+  if (siteInviteBtn) siteInviteBtn.addEventListener('click', async () => {
+    const token = getToken();
+    if (!/^[a-f0-9]{64}$/.test(token)) { setFeedback('동료 사이트 초대 링크는 회원증에서 회원번호로 로그인하면 만들 수 있어요.', true); return; }
+    siteInviteBtn.disabled = true;
+    try {
+      const res = await api('site_invite', {});
+      const code = res.ok && res.data && res.data.ok !== false ? String(res.data.code || '') : '';
+      if (res.data && res.data.error === 'LV1_REQUIRED') { setFeedback('동료 사이트 초대는 Lv.1 이상 회원부터 만들 수 있어요.', true); return; }
+      if (!code) { setFeedback('동료 사이트 초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.', true); return; }
+      const link = 'https://baeguindex.com/?site_ref=' + encodeURIComponent(code);
+      try { await navigator.clipboard.writeText(link); setFeedback('동료 사이트 초대 링크를 복사했어요. 동료가 이 링크로 처음 방문하면 +10개(1명당 1회) 적립돼요.'); }
+      catch (_) { setFeedback('초대 링크: ' + link); }
+    } catch (_) { setFeedback('동료 사이트 초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.', true); }
+    finally { siteInviteBtn.disabled = false; }
+  });
 
   async function load() {
     state.token = getToken();
@@ -175,7 +194,7 @@
       state.summary = null;
       if (res.status === 401) setFeedback('로그인 상태가 만료되었어요. 회원증에서 다시 로그인해 주세요.', true);
     }
-    renderAccount(); renderDesigns();
+    renderAccount(); renderDesigns(); renderBolly();
   }
 
   async function purchase(itemId) {
@@ -237,7 +256,97 @@
     if (button.dataset.storeAction === 'equip') void equip(itemId);
   });
 
+  /* ---------- v2.02.28 볼리 캐릭터 스킨 4종 (표정은 상품 아님 · 기본 세팅) ---------- */
+  const bollyGrid = document.getElementById('storeBollyGrid');
+  const bollyExpr = { current: 'idle' };
+  const exprNames = { idle: '다정한 미소', thinking: '고민·집중', happy: '반짝·윙크', toss: '놀람·화이팅', comfort: '따뜻한 위로' };
+  function bollyEquippedId() {
+    const eq = state.summary && typeof state.summary.equipped_bolly_skin === 'string' ? state.summary.equipped_bolly_skin : '';
+    if (eq) return eq;
+    try { return localStorage.getItem('beagu-bolly-skin-v1') || 'bolly_base'; } catch (_) { return 'bolly_base'; }
+  }
+  function bollyOwned(itemId) {
+    if (itemId === 'bolly_base') return true;
+    const list = Array.isArray(state.summary?.items) ? state.summary.items : [];
+    return list.some((x) => x && x.item_id === itemId && x.owned === true);
+  }
+  function renderBolly() {
+    if (!bollyGrid) return;
+    const skins = catalog.sortedBollySkins ? catalog.sortedBollySkins() : [];
+    const equipped = bollyEquippedId();
+    bollyGrid.replaceChildren(...skins.map((skin) => {
+      const card = el('article', 'beagu-store-bolly-card');
+      card.dataset.bollySkinCard = skin.id;
+      const preview = el('div', 'beagu-store-bolly-preview');
+      const setPreview = () => {
+        preview.replaceChildren();
+        if (window.BeaguBollySkins) preview.innerHTML = window.BeaguBollySkins.svgString(skin.id, bollyExpr.current);
+      };
+      setPreview();
+      const chips = el('div', 'beagu-store-bolly-faces');
+      for (const ex of ['idle', 'thinking', 'happy', 'toss', 'comfort']) {
+        const chip = el('button', 'beagu-store-bolly-face' + (bollyExpr.current === ex ? ' is-on' : ''), exprNames[ex]);
+        chip.type = 'button'; chip.dataset.bollyFace = ex;
+        chip.setAttribute('aria-pressed', String(bollyExpr.current === ex));
+        chip.addEventListener('click', () => { bollyExpr.current = ex; renderBolly(); });
+        chips.append(chip);
+      }
+      const name = el('h3', 'beagu-store-bolly-name', skin.name);
+      const tagline = el('p', 'beagu-store-bolly-tagline', skin.tagline);
+      const price = el('p', 'beagu-store-bolly-price', skin.price_points > 0 ? '🏐 배구공 ' + fmt(skin.price_points) + '개' : '무료 기본');
+      const owned = bollyOwned(skin.id);
+      const isOn = equipped === skin.id || (skin.id === 'bolly_base' && equipped === 'bolly_base');
+      const btn = el('button', 'beagu-store-btn' + (isOn ? ' is-owned' : owned ? ' soft' : ''), isOn ? '적용 중' : owned ? '적용하기' : '구매하기');
+      btn.type = 'button';
+      btn.dataset.storeBollyAction = isOn ? 'equipped' : owned ? 'equip-bolly' : 'purchase-bolly';
+      btn.dataset.itemId = skin.id;
+      btn.disabled = !!state.busy || isOn;
+      card.append(preview, chips, name, tagline, price, btn);
+      return card;
+    }));
+  }
+  async function equipBolly(itemId) {
+    if (state.busy) return;
+    state.busy = true;
+    setFeedback('볼리 캐릭터를 적용하고 있어요…');
+    renderBolly();
+    try {
+      const res = await api('store_equip_bolly', { item_id: itemId === 'bolly_base' ? null : itemId });
+      if (res.ok && res.data?.ok !== false) {
+        if (window.BeaguBollySkins) window.BeaguBollySkins.setSkin(itemId);
+        setFeedback(itemId === 'bolly_base' ? '기본 볼리로 되돌렸어요.' : '볼리 캐릭터를 적용했어요. 홈·대화·위젯·토스 게임 볼리가 바뀌어요.');
+        await load();
+      } else if (res.data?.error === 'NOT_OWNED') {
+        setFeedback('아직 보유하지 않은 볼리 캐릭터예요.', true);
+      } else {
+        setFeedback('볼리 캐릭터를 적용하지 못했어요. 서버 반영 후 다시 시도해 주세요.', true);
+      }
+    } catch (_) { setFeedback('볼리 캐릭터를 적용하지 못했어요. 연결을 확인해 주세요.', true); }
+    finally { state.busy = false; renderBolly(); }
+  }
+  if (bollyGrid) bollyGrid.addEventListener('click', (event) => {
+    const btn = event.target.closest('button[data-store-bolly-action]');
+    if (!btn) return;
+    const act = btn.dataset.storeBollyAction, itemId = btn.dataset.itemId;
+    if (act === 'equip-bolly') void equipBolly(itemId);
+    if (act === 'purchase-bolly') void (async () => {
+      if (state.busy) return;
+      if (!state.summary) { setFeedback('회원번호로 로그인한 뒤 볼리 캐릭터를 구매할 수 있어요.', true); return; }
+      state.busy = true; renderBolly();
+      try {
+        const res = await api('store_purchase', { item_id: itemId });
+        if (res.ok && res.data?.ok !== false) {
+          setFeedback('볼리 캐릭터를 구매했어요. 「적용하기」를 누르면 홈·대화·위젯·토스 게임 볼리가 바뀌어요.');
+          await load();
+        } else if (res.data?.error === 'INSUFFICIENT_POINTS') setFeedback('배구공이 부족해요. 보유 ' + fmt(res.data.total_points ?? 0) + '개', true);
+        else setFeedback('볼리 캐릭터를 구매하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      } catch (_) { setFeedback('볼리 캐릭터를 구매하지 못했어요. 연결을 확인해 주세요.', true); }
+      finally { state.busy = false; renderBolly(); }
+    })();
+  });
+
   renderEbooks();
   renderDesigns();
+  renderBolly();
   void load();
 })();

@@ -431,6 +431,28 @@ function common(){
 function historical(){
  if(!historyPromise)historyPromise=json('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(d=>({index:root.BeaguPublic.buildIndex(d),asOf:day(d.updated)})).catch(e=>{historyPromise=null;throw e;});return historyPromise;
 }
+// v2.02.28: 2026 조사 Q37(교직원 스포츠활동 종목) 배구 공개 집계 — public.beagu_region_2026_volleyball_v1.
+// 홈 주제피드 「배구하는 학교·지원청 / 배구 안 하는 학교·지원청」의 원천이다(anon REST, Lv.0 공개
+// 집계 · 개별 학교 없음). 표가 아직 없거나(자정 배포 전) 조회가 실패하면 null을 돌려주어 주제 행만
+// 나타나지 않고 나머지 피드는 그대로 동작한다.
+const VOLLEYBALL_TABLE='beagu_region_2026_volleyball_v1';
+let volleyballPromise;
+function volleyball(){
+ if(volleyballPromise)return volleyballPromise;
+ volleyballPromise=(async()=>{
+  if(typeof SUPABASE_URL!=='string'||typeof SUPABASE_PUBLISHABLE_KEY!=='string'||!SUPABASE_PUBLISHABLE_KEY||typeof root.fetch!=='function')return null;
+  const ctl=new AbortController(),timer=root.setTimeout(()=>ctl.abort(),4000);
+  try{
+   const url=SUPABASE_URL+'/rest/v1/'+VOLLEYBALL_TABLE+'?select=scope,region_key,sido,office,region_name,n_answered,n_volley,n_no_volley,volley_share_pct,n_no_sports,computed_at&limit=400';
+   const res=await root.fetch(url,{method:'GET',cache:'no-store',credentials:'omit',signal:ctl.signal,headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Accept:'application/json'}});
+   if(!res.ok)return null;
+   const rows=await res.json();
+   return Array.isArray(rows)?rows:null;
+  }catch{return null;}
+  finally{root.clearTimeout(timer);}
+ })();
+ return volleyballPromise;
+}
 async function verify(t,signal){
  if(!t||typeof root.BeaguVerifyLevelSession!=='function')return 0;
  try{const r=await root.BeaguVerifyLevelSession(t);if(!r.ok||signal.aborted||t!==session())return 0;const v=await r.json();if(signal.aborted||t!==session()||!Number.isFinite(Date.parse(v.expires_at))||Date.parse(v.expires_at)<=Date.now())return 0;return v.level===2&&v.provisional!==true?2:v.level===1||v.level===2?1:0;}catch{return 0;}
@@ -478,7 +500,7 @@ function open(r){
  if(r.id!==NATIONAL)h.recordRegion(r.region,r.office);
 }
 function metric(label,value,unit,n,max=100000){const item=node('div','glory-fact');item.append(node('span','glory-fact-label',label),node('strong','glory-fact-value',finite(value,max)?fmt(value,max)+unit:'자료 없음'));if(n!==null&&n!==undefined)item.append(node('small','region-feed-fact-n','유효 '+n+'개교'));return item;}
-function rankText(rank){return rank?rank.place+'위 / '+rank.total+'곳':'—';}
+function rankText(rank){return rank?rank.place+'위('+rank.total+')':'—';}
 // Only request rendered regions. The shared public reader coalesces calls
 // made in one paint, limits batches to six IDs and never sends a session.
 function loadPeriod(target,ids,paint){
@@ -507,8 +529,8 @@ function score(r,compact){
   if(compact)root.BeaguHomeFeedCard.setScopedMean(compact,number.textContent,!!result,PERIOD_LABEL+' · '+(result?count.textContent+' · 학교별 유효 연도 평균을 같은 비중으로 반영합니다.':empty));
  });
  if(r.kind!=='national'&&level>=1){
-  item.append(node('small','region-feed-rank','2023~2025 전국 순위 '+rankText(r.historicRank?.national)));
-  if(r.kind==='office')item.append(node('small','region-feed-rank','2023~2025 지역 순위 '+rankText(r.historicRank?.local)));
+  item.append(node('small','region-feed-rank','전국 순위 '+rankText(r.historicRank?.national)));
+  if(r.kind==='office')item.append(node('small','region-feed-rank','지역 순위 '+rankText(r.historicRank?.local)));
  }
  return item;
 }
@@ -711,8 +733,6 @@ function appendRegionNotes(a,r,interactive){
    }
   }
  }
- a.append(node('p','region-feed-note','공시 2026 · 명부 '+input.asOf+(level>=1?' · 학교별 유효 연도 평균을 학교마다 같은 비중으로 반영합니다. 유효 학교가 5개교 이상일 때 표시합니다.':'')));
- if(level>=1&&r.kind!=='national')a.append(node('p','region-feed-note','순위는 2023~2025년 자료로 같은 단위의 지역끼리 비교합니다. 참여 학교 기록이며 전체 교직문화 평가가 아닙니다.'));
 }
 function card(r,interactive=true){
  if(interactive&&root.BeaguHomeFeedCard&&(!home||!query.value.trim()&&!doc.getElementById('homeSchoolSearch')?.value.trim())){
@@ -744,7 +764,7 @@ function card(r,interactive=true){
  points.append(node('span','glory-fact-label','🏆 게임포인트'),node('strong','glory-fact-value','—'),node('small','region-feed-fact-n','소속학교 총합'));
  paintRegionGamePoints(points,r);coverage.append(points);scores.append(coverage);a.append(scores);
  const facts=node('div','glory-facts');
- for(const [label,k,unit,max] of [['평균 남교사 비율','male_teacher_ratio','%',100],['평균 2급 정교사 비율','second_grade_teacher_ratio','%',100]]){const f=r.facts?.[k];facts.append(metric(label,f?.value,unit,f?.n??0,max));}
+ for(const [label,k,unit,max] of [['평균 남교사 비율','male_teacher_ratio','%',100],['평균 2급 정교사 비율','second_grade_teacher_ratio','%',100]]){const f=r.facts?.[k];facts.append(metric(label,f?.value,unit,null,max));}
  if(interactive)a.append(node('h3','official-school-basics-2026','2026 지역 기본정보'));
  a.append(facts);appendRegionNotes(a,r,interactive);
  if(interactive)a.addEventListener('click',e=>{if(!e.isTrusted||e.defaultPrevented||e.button!==0||e.target.closest('a,button,summary,select,input')||root.getSelection?.()?.toString())return;open(r);});
@@ -790,7 +810,7 @@ function publishTopicRows(){
  const shelves=root.BeaguHomeTopicRows;
  if(!home||!shelves?.isActive()||!input||!data)return false;
  stop();more.hidden=true;status.textContent='';
- const plans=shelves.regionTopics({profiles:data.profiles,directory:data.directory,basics:input.basics,history:h.read(),level,seed:root.BeaguUnifiedDiscovery?.recommendationSeed?.(h.seed())||h.seed()},similar);
+ const plans=shelves.regionTopics({profiles:data.profiles,directory:data.directory,basics:input.basics,volleyball:input.volleyball,history:h.read(),level,seed:root.BeaguUnifiedDiscovery?.recommendationSeed?.(h.seed())||h.seed()},similar);
  const pools=new Map(plans.map(p=>[p.id,{entries:root.BeaguUnifiedDiscovery?.orderRecommendations?.('region',p.entries)||p.entries,cursor:0}]));
  const generation=seq,snapshot=data,signed=activeToken;
  shelves.publish('region',{
@@ -1203,7 +1223,7 @@ function renderAnalysis(r){
   }
   grid.append(node('h3','','2026년 자료'));
   for(const metric of rows)if(metric.key!=='history')grid.append(metricBox(metric,'자료 없음'));
-  analysis.append(node('p','region-detail-note','공시 2026 학교알리미 기본정보 및 2023~2026 역대 지수 · 학교별 동일 가중 평균, 결측 제외. 전국은 국내 학교 기준이며 비교값은 해당 지역을 포함합니다. 역대 지수는 최소 5개 유효 학교의 공개 승인 자료에 한합니다.'),grid);
+  analysis.append(grid);
   const analysis2026=node('div','region-analysis-2026');
   if(r.kind==='office'||r.kind==='province'){
    const basics=root.BeaguRegionBasics?.render({
@@ -1336,9 +1356,10 @@ async function refresh(){
  const deadline=root.setTimeout(()=>{if(n===seq&&busy){ctl.abort();fail('지역 조회 시간이 길어졌어요. 다시 시도해 주세요.');}},20000);
  try{
   const t=session();observedToken=t;const base=await common();if(n!==seq||ctl.signal.aborted||!visible())return;
+  const vball=home?await volleyball():null;if(n!==seq||ctl.signal.aborted||!visible())return;
   const lv=await verify(t,ctl.signal);if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;
   let past={index:new Map(),asOf:'미확인'};if(lv>=1){try{past=await historical();}catch{past.failed=true;}if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;}
-  level=lv;activeToken=lv?t:'';input={...base,historyIndex:past.index,historyAsOf:past.asOf,historyFailed:past.failed===true};const current=h.read();
+  level=lv;activeToken=lv?t:'';input={...base,volleyball:vball,historyIndex:past.index,historyAsOf:past.asOf,historyFailed:past.failed===true};const current=h.read();
   data=model({...base,historyIndex:past.index,history:current,level:lv,seed:home?(root.BeaguUnifiedDiscovery?.recommendationSeed?.(h.seed())||h.seed()):h.seed()});rows=data.ordered;
   pause.textContent=current.paused?'개인화 시작':'개인화 중지';if(restore)scope=restore.scope;busy=false;renderRoute();loadPublicHistory(data);return true;
  }catch(e){if(n===seq&&!ctl.signal.aborted)fail('지역 자료를 불러오지 못했습니다.');}finally{root.clearTimeout(deadline);}

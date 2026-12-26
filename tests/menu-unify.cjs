@@ -6,7 +6,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const ROUTES=['index.html','home.html','recent-schools.html','challenge.html','member-card.html','store.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html'];
-const LABELS=['기본대화','둘러보기','나의 기록','챌린지','회원증','스토어','비교','참여통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
+const LABELS=['기본대화','둘러보기','나의 기록','챌린지','회원증','스토어','비교','통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
 
 const pocket=read('js/beagu-pocket-court-v2.js');
 assert.deepEqual([...pocket.matchAll(/\['(chat|home|recent|compare|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES,'pocket routes');
@@ -21,7 +21,7 @@ const fallbackLine=comm.split('\n').find(l=>l.startsWith('var mobileRoutes='));
 assert.deepEqual([...fallbackLine.matchAll(/\['([^']+)','([^']+)'\]/g)].map(x=>x[1]),
  ['index.html','home.html','recent-schools.html','statistics.html','games.html','challenge.html','member-card.html','store.html','survey.html','culture-reports.html','guide.html'],'fallback card routes');
 assert.deepEqual([...fallbackLine.matchAll(/\['([^']+)','([^']+)'\]/g)].map(x=>x[2]),
- ['기본대화','둘러보기','나의 기록','비교','게임','챌린지','회원증','스토어','참여•통계','리포트','안내'],'fallback card labels');
+ ['기본대화','둘러보기','나의 기록','비교','플레이','챌린지','회원증','스토어','통계','리포트','안내'],'fallback card labels');
 assert.match(read('styles/beagu-harmonious-court-v11500.css'),/#beagu-primary-nav\.beagu-home-service-nav section\{padding:0;margin:0;background:transparent;border:0/,'sidebar groups flat on reading pages');
 
 for(const page of ['index.html','school-qa.html']){
@@ -30,7 +30,9 @@ for(const page of ['index.html','school-qa.html']){
  assert.ok(nav,page+' bolly menu exists');
  assert.deepEqual([...nav.matchAll(/<a class="item" href="([^"]+)"/g)].map(x=>x[1]),ROUTES,page+' bolly routes');
  assert.deepEqual([...nav.matchAll(/<a class="item"[^>]*>(?:<svg[\s\S]*?<\/svg>)([^<]+)<\/a>/g)].map(x=>x[1]),LABELS,page+' bolly labels');
- assert.ok(!/[💬🧭🕘☑]/.test(nav),page+' no emoji menu icons');
+ // v2.02.28i #1717: 구독 잠금 항목만 「🔒 Lv.1」로 바뀌었다 — 다른 메뉴 아이콘은 그대로 선 아이콘.
+ assert.match(nav,/<a class="item bolly-sub-lock"[^>]*>🔒 Lv\.1<\/a>/,page+' subscription lock item');
+ assert.ok(!/[💬🧭🕘☑]/.test(nav.replace(/<a class="item bolly-sub-lock"[\s\S]*?<\/a>/,'')),page+' no emoji menu icons');
  assert.match(nav,/<h3>나의 페이지<\/h3>/,page+' group title');
  assert.match(nav,/<h3>구독<\/h3>/,page+' subscription group');
  assert.equal((nav.match(/<svg /g)||[]).length,ROUTES.length,page+' line icons');

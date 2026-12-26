@@ -38,7 +38,7 @@ check('popup h2 kept', dialog.includes('<h2 id="beaguMemberFixPopupTitle">회원
 check('h2 followed directly by list', dialog.includes('</h2>\n  <ul class="beagu-fix-popup-list">'));
 const liCount = (dialog.match(/<li>/g) || []).length;
 check('two guide list items kept', liCount === 2 && dialog.includes('<strong>회원번호가 기억나지 않을 때</strong>') && dialog.includes('<strong>설문할 때 받은 참여코드(적립코드)를 기억하고 있을 때</strong>'));
-check('actions kept', dialog.includes('<a id="beaguMemberFixPopupGo" href="member-card.html">회원증 보기</a>') && dialog.includes('<a id="beaguMemberFixPopupAsk" href="school-qa.html">볼리에게 물어보기</a>'));
+check('actions kept', dialog.includes('<a id="beaguMemberFixPopupGo" href="member-card.html">회원증 보기</a>') && dialog.includes('<a id="beaguMemberFixPopupAsk" href="index.html">볼리에게 물어보기</a>'));
 check('dismiss buttons kept', dialog.includes('<button id="beaguMemberFixPopupDismissDay" type="button">오늘 하루 닫기</button>') && dialog.includes('<button id="beaguMemberFixPopupClose" type="button">닫기</button>'));
 check('brand line kept', dialog.includes('<p class="beagu-fix-popup-brand">BAEGU<b>INDEX</b></p>'));
 
@@ -62,25 +62,22 @@ check('helper exact dialog keeps h2 and list', helper.includes('</h2>\\n  <ul cl
 // 되돌리기 exact 문자열이 실제 home.html에서 팝업 블록을 정확히 지운다.
 const linkExact = `<link rel="stylesheet" href="styles/beagu-member-fix-popup-v1.css?v=${REV}">\n`;
 check('link exact occurs once in home', home.split(linkExact).length === 2);
-const dlgExact = '<dialog id="beaguMemberFixPopup" aria-labelledby="beaguMemberFixPopupTitle">\n  <p class="beagu-fix-popup-brand">BAEGU<b>INDEX</b></p>\n  <h2 id="beaguMemberFixPopupTitle">회원증이 안 보이던 문제, 회원번호가 안 보이던 문제 해결했어요</h2>\n  <ul class="beagu-fix-popup-list">\n    <li><strong>회원번호가 기억나지 않을 때</strong> — 볼리에게 설문에 참여한 대략적인 날짜를 알려 주세요. 학교 이름도 함께 알려 주시면 확인해서 알려 드립니다.</li>\n    <li><strong>설문할 때 받은 참여코드(적립코드)를 기억하고 있을 때</strong> — 회원증 메뉴에서 회원증을 만들고 적립코드에 그 번호를 넣으면 배구공 100개, 레벨 1이 됩니다.</li>\n  </ul>\n  <div class="beagu-fix-popup-actions">\n    <a id="beaguMemberFixPopupGo" href="member-card.html">회원증 보기</a>\n    <a id="beaguMemberFixPopupAsk" href="school-qa.html">볼리에게 물어보기</a>\n  </div>\n  <div class="beagu-fix-popup-dismiss">\n    <button id="beaguMemberFixPopupDismissDay" type="button">오늘 하루 닫기</button>\n    <button id="beaguMemberFixPopupClose" type="button">닫기</button>\n  </div>\n</dialog>\n';
+const dlgExact = '<dialog id="beaguMemberFixPopup" aria-labelledby="beaguMemberFixPopupTitle">\n  <p class="beagu-fix-popup-brand">BAEGU<b>INDEX</b></p>\n  <h2 id="beaguMemberFixPopupTitle">회원증이 안 보이던 문제, 회원번호가 안 보이던 문제 해결했어요</h2>\n  <ul class="beagu-fix-popup-list">\n    <li><strong>회원번호가 기억나지 않을 때</strong> — 볼리 대화창에서 「설문 후 받은 회원번호를 잊어버렸어」라고 물어보면 답변 아래에 재발급 입력란이 열려요. 학교와 대략적인 시기는 그 입력란에만 적으면 되고, 질문 기록과 따로 익명으로 접수돼요.</li>\n    <li><strong>설문할 때 받은 참여코드(적립코드)를 기억하고 있을 때</strong> — 적립코드를 등록하면 Lv.1까지 부족한 배구공을 채울 수 있어요(회원당 1회, 이미 Lv.1 이상은 중복 적립 없음). 회원번호가 없다면 등록할 때 자동으로 만들어져요.</li>\n  </ul>\n  <div class="beagu-fix-popup-actions">\n    <a id="beaguMemberFixPopupGo" href="member-card.html">회원증 보기</a>\n    <a id="beaguMemberFixPopupAsk" href="index.html">볼리에게 물어보기</a>\n  </div>\n  <div class="beagu-fix-popup-dismiss">\n    <button id="beaguMemberFixPopupDismissDay" type="button">오늘 하루 닫기</button>\n    <button id="beaguMemberFixPopupClose" type="button">닫기</button>\n  </div>\n</dialog>\n';
 const dlgExactJs = dlgExact.replace(/\n/g, '\\n');
 check('helper contains exact dialog string', helper.includes(dlgExactJs));
 check('dialog exact occurs once in home', home.split(dlgExact).length === 2);
 
-// ── 5. 발행 메타데이터 v2.02.27 ────────────────────────────────────────────
-const info = JSON.parse(read('release-info.json'));
-check('release-info v2.02.27', info.version === 'v2.02.27' && info.name === '짧게 안내하는 코트' && String(info.changes[0]).startsWith('짧게 안내하는 코트 · '));
-check('release-info candidate env', info.environment === 'candidate');
-const cand = JSON.parse(read('release-candidate.json'));
-check('release-candidate v2.02.27', cand.version === 'v2.02.27' && String(cand.summary).startsWith('짧게 안내하는 코트 · '));
-const source = JSON.parse(read('scripts/release-manager/candidate-source.json'));
-check('candidate-source v2.02.27', source.version === 'v2.02.27' && source.name === '짧게 안내하는 코트' && source.branch === 'dev/v2-02-27-home-fix-popup-body-20261226');
-check('candidate-source baseline v2.02.26/912d34f1', source.baseline.version === 'v2.02.26' && source.baseline.sha === '912d34f128f2aa2764b83e9fffd3b8212b705e3b');
+// ── 5. 발행 메타데이터 — v2.02.27 발행 기록은 로드맵에 남고, 최신 발행 메타데이터는 서로 같은 버전을 가리킨다 ──
 const roadmap = JSON.parse(read('development-roadmap.json'));
-const last = roadmap.versions[roadmap.versions.length - 1];
-check('roadmap adds v2.02.27', last.version === 'v2.02.27' && last.name === '짧게 안내하는 코트' && last.order === 374 && last.baseline_sha === '912d34f128f2aa2764b83e9fffd3b8212b705e3b');
+const entry = roadmap.versions.find((v) => v.version === 'v2.02.27');
+check('roadmap keeps v2.02.27 entry', !!entry && entry.name === '짧게 안내하는 코트' && entry.order === 374 && entry.baseline_sha === '912d34f128f2aa2764b83e9fffd3b8212b705e3b');
 check('roadmap v2.02.27 unique', roadmap.versions.filter((v) => v.version === 'v2.02.27').length === 1);
 check('roadmap v2.02.26 kept', roadmap.versions.some((v) => v.version === 'v2.02.26'));
+const info = JSON.parse(read('release-info.json'));
+const cand = JSON.parse(read('release-candidate.json'));
+const source = JSON.parse(read('scripts/release-manager/candidate-source.json'));
+check('release metadata agrees on current version', info.version === cand.version && cand.version === source.version && info.name === source.name && info.environment === 'candidate' && String(info.changes[0]).startsWith(info.name + ' · ') && String(cand.summary).startsWith(info.name + ' · '));
+check('roadmap has current release entry', roadmap.versions.some((v) => v.version === info.version && v.name === info.name));
 
 // ── 6. 개인 관련 학교명 비노출 ─────────────────────────────────────────────
 for (const [name, text] of [['home.html', home], ['popup css', css], ['contract helper', helper]]) {

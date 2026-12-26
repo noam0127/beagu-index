@@ -77,13 +77,13 @@ function boot(root,doc,m){
  const form=el("form","hex-search"),input=el("input");input.type="search";input.placeholder="학교·지역·교육지원청 검색";input.maxLength=100;input.autocomplete="off";input.setAttribute("aria-label","학교·지역·교육지원청 검색");input.setAttribute("aria-controls","hex-results");
  const results=el("div","hex-results");results.id="hex-results";results.setAttribute("aria-live","polite");
  const nav=el("nav","hex-nav");nav.setAttribute("aria-label","학교 명예의 전당 범위");
- const scopeBadge=el("div","hex-scope-summary");
+ // v2.02.28i #114: 가장 상단의 「대한민국 역대참여율훈장」 집단 요약 상자를 삭제했다.
  const heading=el("h3","","공개 학교 명부 확인 중"),status=el("p","honor-status","학교 명부 불러오는 중…");status.setAttribute("role","status");
  const mg=el("div","hex-grid"),md=el("div","hex-detail"),tg=el("div","hex-grid"),td=el("div","hex-detail");
  md.setAttribute("aria-live","polite");td.setAttribute("aria-live","polite");
  form.append(input,results);form.addEventListener("submit",e=>{e.preventDefault();results.querySelector("a")?.click();});
  (doc.getElementById("honor-search-panel")||host).append(form);
- host.append(nav,scopeBadge,heading,status,el("h3","","역대참여율훈장"),mg,md,el("h3","","게임기록훈장"),el("p","honor-status","전국 공식 TOP10 획득 학교 중 선택 지역의 학교만 표시합니다. 지역 순위는 별도로 계산하지 않습니다."),tg,td);
+ host.append(nav,heading,status,el("h3","","역대참여율훈장"),mg,md,el("h3","","게임기록훈장"),el("p","honor-status","전국 공식 TOP10 획득 학교 중 선택 지역의 학교만 표시합니다. 지역 순위는 별도로 계산하지 않습니다."),tg,td);
  let d,s,rows=[],groups=null,trophies=null,mp=/^medal-[0-4]$/.test(params.get("kind")||"")?Number(params.get("kind").slice(-1)):0,tp=m.keys.includes(params.get("kind"))?params.get("kind"):"total",busy=false,loader,picked=[],all=false,page=0,medalOpen=false,trophyOpen=false;
  const mb=[],tb=[];
  function list(panel,arr,rank){
@@ -161,12 +161,6 @@ function boot(root,doc,m){
    }
    if(s.type==="invalid"){heading.textContent="검색 범위를 다시 선택해 주세요.";status.textContent="선택한 지역을 공개 명부에서 확인할 수 없습니다.";return;}
    rows=d.schools.filter(r=>m.inScope(r,s));
-   const aggregateId=s.type==="national"?"national":root.BeaguRegionHonor?.key(s.region,s.type==="office"?s.office:"");
-   if(s.type==="national"||s.type==="province"||s.type==="office"){
-    const H=root.BeaguRegionHonor;
-    scopeBadge.replaceChildren();
-    if(H?.mountScopeSummary)H.mountScopeSummary(scopeBadge,s.type,aggregateId,d.byId);
-   }
    heading.textContent=(s.type==="national"?"대한민국":s.type==="province"?s.region:s.office)+" · "+fmt(rows.length)+" (공개 명부 기준)";
    const [a,b]=await Promise.allSettled([Promise.resolve().then(()=>ui.readPublicHistory(true)).then(()=>m.medals(rows,ui.publicParticipation)),Promise.resolve().then(()=>{if(root.BeaguRegionHonor?.loadTrophies)return root.BeaguRegionHonor.loadTrophies();loader??=rankAPI.createLoader(root.BeaguOfficialSchoolRankReader);return loader.load();}).then(v=>m.trophies(d,s,v))]);
    groups=a.status==="fulfilled"?a.value:null;trophies=b.status==="fulfilled"?b.value:null;picked=m.sample(groups?.[mp]||[]);page=0;

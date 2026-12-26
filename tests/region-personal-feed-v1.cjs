@@ -68,7 +68,8 @@ const tiny=new Map(q.profiles),suppressed={...anchor,mean:null,meanN:null};tiny.
 check(M.analysisRows(tiny,suppressed,2).find(x=>x.key==='history').selected===null,'missing historic score remains missing');
 check(M.analysisRows(tiny,suppressed,2).find(x=>x.key==='history').comparisons.every(x=>x.difference===null),'no subtraction from withheld value');
 check(!ui.includes('2026 평균 배구지수 백분위')&&!ui.includes('집계 준비 중'),'2026 regional scores and placeholders excluded from this release');
-check(ui.includes('역대 평균 배구지수 백분위 (2023~2026)')&&ui.includes('if(level>=1)loadPeriod(item,[r.id]')&&ui.includes('2023~2025 전국 순위 ')&&ui.includes('2023~2025 지역 순위 '),'cumulative score is gated and ranking period is explicit');
+check(ui.includes('역대 평균 배구지수 백분위 (2023~2026)')&&ui.includes('if(level>=1)loadPeriod(item,[r.id]')&&ui.includes("'전국 순위 '+rankText(r.historicRank?.national)")&&ui.includes("'지역 순위 '+rankText(r.historicRank?.local)")&&ui.includes("rank.place+'위('+rank.total+')'"),'cumulative score is gated and rank shows compact place(total)');
+check(!ui.includes('region-feed-note')&&!ui.includes('유효 학교가 5개교 이상일 때 표시합니다')&&!ui.includes('참여 학교 기록이며 전체 교직문화 평가가 아닙니다')&&!ui.includes('역대 지수는 최소 5개 유효 학교의 공개 승인 자료에 한합니다'),'v2.02.28 small regional notes removed');
 check(css.includes('.region-feed-scores{display:grid;grid-template-columns:minmax(0,1fr)'),'one historical score spans full card');
 check(ui.includes('Date.parse(v.expires_at)<=Date.now()')&&ui.includes('signal.aborted||t!==session()'),'expired or changed session rejected');
 check(ui.includes("setView(id?'loading'")&&css.includes('html[data-region-feed-view="loading"] #results'),'old school results hidden while verifying');

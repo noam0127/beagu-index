@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const core=require('../js/personal-discovery-v1.js');
 const regional=require('../js/region-personal-feed-v1.js');
-const {schoolTopics,regionTopics,topicSources}=require('../js/beagu-home-topic-rows-v1.js');
+const {schoolTopics,regionTopics,topicSources,mixVisitTopics}=require('../js/beagu-home-topic-rows-v1.js');
 assert.deepEqual(topicSources('all'),['school','region'],'discovery contains both entity sources');
 assert.deepEqual(topicSources('school'),['school'],'school mode excludes all region row sources');
 assert.deepEqual(topicSources('region'),['region'],'region mode excludes all school row sources');
@@ -190,3 +190,58 @@ console.log('DESKTOP TOPIC MODEL PASS: selected sources, genuine dimension order
  assert.ok(promo.entries.every(r=>r.name!=='명주초등학교'&&r.name!=='유천초등학교'));
 }
 console.log('PASS promotion shelf (323 approved statutory designations, Bolly link)');
+
+// v2.02.28 백로그 54 — 2026 조사 Q37(교직원 스포츠활동 종목) 배구 공개 집계 주제 행.
+// 원천은 public.beagu_region_2026_volleyball_v1(교육지원청·전국 집계, 개별 학교 없음).
+// 두 행은 Lv.0 에서도 열리고, 방문(페이지 로드)마다 다른 주제 행들 사이 무작위 자리로 섞인다.
+{
+ const vbModel=regional.model({directory,basics,historyIndex,history,level:0,seed:'volleyball-model'});
+ const vbOffices=[...vbModel.profiles.values()].filter(p=>p.kind==='office');
+ assert.equal(vbOffices.length,8,'synthetic office profiles ready');
+ const VB=[
+  {scope:'national',region_key:'national',sido:'',office:'',n_answered:1120,n_volley:418,n_no_volley:702,volley_share_pct:37.3,n_no_sports:379},
+  {scope:'office',sido:'부산',office:'부산광역시검증0교육지원청',n_answered:20,n_volley:16,volley_share_pct:80.0},
+  {scope:'office',sido:'부산',office:'부산광역시검증1교육지원청',n_answered:14,n_volley:14,volley_share_pct:100.0},
+  {scope:'office',sido:'부산',office:'부산광역시검증2교육지원청',n_answered:12,n_volley:0,volley_share_pct:0.0},
+  {scope:'office',sido:'부산',office:'부산광역시검증3교육지원청',n_answered:10,n_volley:5,volley_share_pct:50.0},
+  {scope:'office',sido:'강원',office:'강원특별자치도검증4교육지원청',n_answered:15,n_volley:12,volley_share_pct:80.0},
+  {scope:'office',sido:'강원',office:'강원특별자치도검증5교육지원청',n_answered:11,n_volley:1,volley_share_pct:9.1},
+  {scope:'office',sido:'강원',office:'강원특별자치도검증6교육지원청',n_answered:9,n_volley:9,volley_share_pct:100.0}, // 10개교 미만 — 제외
+  {scope:'office',sido:'강원',office:'강원특별자치도검증7교육지원청',n_answered:25,n_volley:5,volley_share_pct:20.0},
+  {scope:'office',sido:'부산',office:'없는교육지원청',n_answered:30,n_volley:30,volley_share_pct:100.0}, // 프로필 없음 — 제외
+  {scope:'office',sido:'부산',office:'부산광역시검증0교육지원청',n_answered:10,n_volley:99,volley_share_pct:100.0}, // 잘못된 값 — 제외
+  {scope:'office',sido:'부산',office:'부산광역시검증0교육지원청',n_answered:10,n_volley:10,volley_share_pct:100.0}, // 중복 — 첫 행 유지
+  null,{scope:'sido',sido:'부산',office:'',n_answered:99,n_volley:99,volley_share_pct:100.0}
+ ];
+ const vbTopics=regionTopics({...vbModel,history:{schema:1,paused:true,schools:[],regions:[]},level:0,seed:'vb',volleyball:VB},core,()=>[]);
+ const yes=vbTopics.find(t=>t.id==='region-volleyball-yes'),no=vbTopics.find(t=>t.id==='region-volleyball-no');
+ assert.ok(yes&&no,'both volleyball shelves appear at Lv.0 when the public aggregate is supplied');
+ assert.equal(yes.title,'배구하는 학교·지원청');assert.equal(no.title,'배구 안 하는 학교·지원청');
+ assert.equal(yes.visitRotate,true);assert.equal(no.visitRotate,true);
+ assert.deepEqual(yes.entries.map(r=>r.office),['부산광역시검증1교육지원청','부산광역시검증0교육지원청','강원특별자치도검증4교육지원청','부산광역시검증3교육지원청','강원특별자치도검증7교육지원청','강원특별자치도검증5교육지원청','부산광역시검증2교육지원청'],'yes: 배구 선택 학교 비중 내림차순, 동률은 배구 선택 학교 수·id');
+ assert.deepEqual(no.entries.map(r=>r.office),['부산광역시검증2교육지원청','강원특별자치도검증5교육지원청','강원특별자치도검증7교육지원청','부산광역시검증3교육지원청','부산광역시검증0교육지원청','강원특별자치도검증4교육지원청','부산광역시검증1교육지원청'],'no: 배구 선택 비중 오름차순');
+ assert.ok(yes.entries.every(r=>r.kind==='office'),'only office profile cards, never individual schools');
+ assert.ok(!yes.entries.some(r=>r.office==='강원특별자치도검증6교육지원청'),'under 10 answering schools excluded, never low');
+ assert.match(yes.description,/2026 조사 Q37/);assert.match(yes.description,/전국 Q37 응답 학교 1,120개교 중 배구를 선택한 학교는 418개교\(37\.3%\)/);
+ assert.match(yes.description,/10개교 이상/);assert.match(yes.description,/좋고 나쁨이나 전보 선호를 뜻하지 않아요/);
+ assert.match(no.description,/배구를 선택하지 않은 학교/);assert.match(no.description,/좋고 나쁨이나 전보 선호를 뜻하지 않아요/);
+ assert.ok(!JSON.stringify(vbTopics.filter(t=>t.id.startsWith('region-volleyball'))).includes('초등학교 '),'no individual school name or id leaks into the shelves');
+ // 4개교 미만이면 행을 만들지 않는다(없음은 낮음이 아니다).
+ const few=regionTopics({...vbModel,history:{schema:1,paused:true,schools:[],regions:[]},level:0,seed:'vb',volleyball:VB.filter(r=>r&&r.scope==='office'&&['부산광역시검증0교육지원청','부산광역시검증1교육지원청','부산광역시검증2교육지원청'].includes(r.office))},core,()=>[]);
+ assert.ok(!few.some(t=>t.id.startsWith('region-volleyball')),'fewer than 4 eligible offices yields no shelf');
+ assert.ok(!regionTopics({...vbModel,history:{schema:1,paused:true,schools:[],regions:[]},level:0,seed:'vb'},core,()=>[]).some(t=>t.id.startsWith('region-volleyball')),'missing aggregate (pre-deploy table absent) yields no shelf');
+ // 방문마다 랜덤 회전: 두 행이 다른 주제들 사이의 서로 다른 자리로 들어가고, 전체 집합·다른 행 상대 순서는 유지된다.
+ const fixed=Array.from({length:12},(_,i)=>({id:'other-'+i,order:i*10}));
+ const rot=[{id:'region-volleyball-yes',visitRotate:true,order:53},{id:'region-volleyball-no',visitRotate:true,order:55}];
+ const base=[...fixed,...rot].sort((a,b)=>a.order-b.order);
+ const positions=new Set();
+ for(const salt of ['a1','b2','c3','d4','e5','f6','g7','h8']){
+  const out=mixVisitTopics([...fixed,...rot],salt);
+  assert.equal(out.length,base.length);assert.equal(new Set(out.map(x=>x.id)).size,base.length,'no row lost or duplicated');
+  assert.deepEqual(out.filter(x=>!x.visitRotate).map(x=>x.id),fixed.map(x=>x.id),'other rows keep their relative order');
+  positions.add(out.map(x=>x.id).indexOf('region-volleyball-yes')+':'+out.map(x=>x.id).indexOf('region-volleyball-no'));
+ }
+ assert.ok(positions.size>1,'visit salt rotates the volleyball rows to different positions: '+JSON.stringify([...positions]));
+ assert.deepEqual(mixVisitTopics(fixed,'a1'),fixed,'no rotating rows leaves the order untouched');
+ console.log('PASS volleyball topic rows (Q37 public aggregate, Lv.0, office-only, n>=10, random visit rotation)');
+}
