@@ -47,7 +47,7 @@ function mobileMenu(){
  mobileRoutes.forEach(function(route){
   var a=originalLinks.find(function(link){return link.getAttribute('href')===route[0];});
   if(!a){a=document.createElement('a');a.setAttribute('href',route[0]);if(location.pathname.endsWith('/'+route[0]))a.setAttribute('aria-current','page');}
-  a.textContent=route[1];a.setAttribute('aria-label',route[1]);a.classList.remove('beagu-human-nav-extra');a.dataset.v120Menu='card';
+  a.textContent=route[1];a.setAttribute('aria-label',route[1]);a.classList.remove('beagu-human-nav-extra');a.dataset.v120Menu='card';if(route[0]==='recent-schools.html')a.dataset.beaguMemberOnly='';
   if(route[0]==='recent-schools.html'){
    // The same outline history icon as the mobile drawer; independent of emoji fonts.
    a.style.setProperty('--app-icon','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5M12 7v5l4 2"/></svg>')+'")');
@@ -99,7 +99,7 @@ function serviceFor(file){
 }
 const services=routes.map(([href,label,key])=>{
  const link=elem('a','beagu-home-service-link');
- link.href=href;link.dataset.homeService=key;link.dataset.v120Menu='card';
+ link.href=href;link.dataset.homeService=key;link.dataset.v120Menu='card';if(href==='recent-schools.html')link.dataset.beaguMemberOnly='';
  link.setAttribute('aria-label',label);link.title=label;
  if(href===serviceFor(page))link.setAttribute('aria-current','page');
  link.append(icon(key),elem('span','beagu-home-service-label',label));
@@ -183,6 +183,7 @@ function placeServices(){
   nav.setAttribute('aria-label',mobileLabel);
   nav.replaceChildren(...mobileNodes);
   sync();
+  try{window.BeaguMemberGate?.apply();}catch(_){}
   if(wasDesktop){html.dataset.beaguMenuFocus='1';const focusMenu=()=>{const mt=doc.getElementById('beagu-pocket-toggle')||toggle;mt.focus({preventScroll:true});};focusMenu();requestAnimationFrame(focusMenu);}
  }else{
   inner.classList.remove('beagu-nav-compact');inner.dataset.v120Mobile='false';
@@ -201,6 +202,7 @@ function placeServices(){
  }
  if(!userSized)collapsed=false;
  sidebar();measure();
+ try{window.BeaguMemberGate?.apply();}catch(_){}
 }
 function onChange(media,handler){
  if(media.addEventListener)media.addEventListener('change',handler);else media.addListener(handler);
@@ -213,6 +215,8 @@ onChange(roomy,()=>{sidebar();});
 if(window.ResizeObserver)new ResizeObserver(measure).observe(header);
 else window.addEventListener('resize',measure);
 placeServices();
+// v2.02.25: 「나의 기록」 메뉴는 회원번호 로그인(Lv.0부터)에게만 — 공용 게이트를 적용한다.
+window.BeaguMemberGate?.apply();
 }else if(narrow.addEventListener)narrow.addEventListener('change',sync);else if(narrow.addListener)narrow.addListener(sync);
 })();
 (function(){

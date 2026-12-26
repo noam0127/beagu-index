@@ -126,7 +126,7 @@ for (const file of ['index.html', 'school-qa.html']) {
 
 // ── 5. 캐시 키 v202222 (변경한 위젯 스크립트만) ─────────────────────────────
 {
-  const withWidgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202222'));
+  const withWidgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202225'));
   const withWidgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202221'));
   check('widget cache key v202222 across 41 pages', withWidgetNew.length === 41 && withWidgetOld.length === 0);
   check('unchanged toss engine keeps v202221 key', read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261226-v202221') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20261226-v202221') && widget.includes('/js/beagu-bolly-toss-v1.js?v=20261226-v202221'));

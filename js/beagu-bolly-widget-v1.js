@@ -340,9 +340,31 @@
     if (/회원\s*번호\s*재발급|(?:회원\s*번호|회원증).{0,8}(?:다시\s*(?:발급|받)|새로\s*(?:발급|받))/.test(t)) return true;
     return false;
   }
+  // v2.02.25: 위젯 불편 접수 카드에 채울 본문. 「불편사항 관리자 …」는 접두사 뒤, 문장 끝의 「… 불편접수야 /
+  // 불편ㄴ접수 / 방금은 불편접수였어」는 표지만 떼고 남은 내용을 쓴다. 남는 내용이 없으면 ''(→ 직전 발화 사용).
+  function issueBodyFromText(text) {
+    const raw = String(text || '').replace(/\s+/g, ' ').trim();
+    const t = raw.replace(/([가-힣])[ㄱ-ㅎㅏ-ㅣ]+([가-힣])/g, '$1$2');
+    const manager = t.match(/^["'‘’“”「」]?\s*불편\s*사항\s*관리자\s*["'‘’“”「」]?\s*[:,]?\s*(.*)$/);
+    if (manager) return manager[1].replace(/^["'‘’“”「」]\s*/, '').replace(/["'‘’“”「」]\s*$/, '').trim().slice(0, 1000);
+    const trailing = /(?:^|[\s.!?~,])(?:웹\s*)?(?:불편|오류|버그|건의|문의|제보)\s*(?:사항\s*)?(?:접수|신고|제보|등록)\s*(?:로)?\s*(?:야|이야|이었어|였어|이다|이에요|예요|해\s*줘|해\s*주세요|해줘|해주세요|해\s*줄래|할래|할게|해\s*놔|부탁(?:해|해요|드려|드릴게)?)?\s*[.!?~]*\s*$/;
+    const m = t.match(trailing);
+    if (!m) return raw.slice(0, 1000);
+    const body = t.slice(0, m.index).replace(/(?:방금은|방금|아까는|아까|지금은|지금)\s*$/, '').replace(/[.!?~,]+$/, '').trim();
+    return body.replace(/\s+/g, '').length >= 4 ? body.slice(0, 1000) : '';
+  }
+  function previousUserText() {
+    for (let i = state.chat.length - 2; i >= 0; i -= 1) {
+      const m = state.chat[i];
+      if (m && m.role === 'user' && typeof m.text === 'string' && m.text.trim()) return m.text.trim().slice(0, 1000);
+    }
+    return '';
+  }
   function classify(text) {
     const t = String(text || '').replace(/\s+/g, ' ').trim();
     if (!t) return 'empty';
+    // v2.02.25: 접두사를 정하는 선언(「'불편사항 관리자' 라고 시작할게」)은 접수 카드가 아니라 볼리에게 묻는다.
+    if (/^["'‘’“”「」]?\s*불편\s*사항\s*관리자\s*["'‘’“”「」]?\s*[:,]?\s*/.test(t) && /(?:라고|이라고)\s*(?:치면|하면|부르면|시작|외치|말하|쓰면|생각)|명령이라고/.test(t)) return 'school';
     // v2.02.10: 참여코드를 아는데 회원번호를 모르는 경우(참여코드 확인 카드)가 먼저다.
     if (needsCodeLookup(t)) return 'school';
     // v2.02.10: 회원번호 분실·재발급은 참여코드 규칙보다 먼저 재발급 카드로 간다(「설문 후 참여코드를 잊어버렸어」 포함).
@@ -671,7 +693,8 @@
         openLostFlow('');
         render();
       } else if (kind === 'web_issue') {
-        openIssueFlow(text);
+        // v2.02.25: 문장에 본문이 있으면 그 본문을, 없으면(「방금은 불편접수였어」·「불편접수야」) 직전 내 발화를 채운다.
+        openIssueFlow(issueBodyFromText(text) || previousUserText());
         render();
       } else {
         const botMsg = pushBot({ text: '볼리가 생각하는 중이에요…', pending: true });

@@ -8392,6 +8392,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 372,
+      "version": "v2.02.25",
+      "name": "기록을 여는 코트",
+      "scope": "기록을 여는 코트 · 「나의 기록」을 회원번호로 로그인한 회원(Lv.0부터)에게만 보이고, 챌린지의 전용 조사 링크·유효 추천 횟수가 참여 기록을 확인할 수 없는 회원번호에서 멈추지 않게 이유를 알리며, 살아 있는 Lv.0 회원번호 세션을 만료로 잘못 안내하고 지우던 학교 리포트 인증 처리와 챌린지 로그인 확인을 고칩니다. 스토어·명예의 전당·설문의 요청 문구를 지우고, 설문 첫 화면을 데스크탑에서 가운데로 맞추며, 홈 하단 볼리 카드의 좌우 정렬을 본문에 맞추고, 「불편접수야·불편ㄴ접수·방금은 불편접수였어·불편사항 관리자 …」 같은 오타·정정·관리자 접두사도 웹 불편 접수 카드로 바로 엽니다.",
+      "scope_type": "challenge-auth-records-copy-align-feedback",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-25-challenge-auth-records-copy-align-feedback-20261226",
+      "baseline_sha": "2af6f472c5caa104ac910bfb0659764b358a98d8",
+      "dependencies": [
+        "v2.02.24"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

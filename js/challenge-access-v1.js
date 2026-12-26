@@ -114,6 +114,14 @@
     const level=Number(result?.level);
     return Number.isInteger(level)&&level>=1;
   }
+  // v2.02.25: 만료·해제(401/403)와 구분한다. 인증은 살아 있으나 아직 Lv.1이 아닌 회원(Lv.0)이면
+  // 저장된 회원번호 세션을 지우지 않는다(챌린지 열람은 Lv.1부터).
+  function isValidMemberSession(result){
+    const expiry=Date.parse(result?.expires_at);
+    if(!Number.isFinite(expiry)||expiry<=Date.now())return false;
+    const level=Number(result?.level);
+    return level===0&&result?.authKind==='personal'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(result?.memberId||''));
+  }
   async function verifyStored(){
     const token=session();
     if(!token){lock('');return;}
@@ -128,7 +136,7 @@
       const result=await api('verify',{},token);
       if(serial!==requestSerial||session()!==token)return;
       if(!isLevelOne(result)){
-        clearSaved();
+        if(!isValidMemberSession(result))clearSaved();
         lock('Lv.1 인증이 필요합니다.');
         return;
       }

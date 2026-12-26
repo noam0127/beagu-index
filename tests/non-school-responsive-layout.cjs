@@ -3,8 +3,9 @@ const assert = require('node:assert/strict');
 
 module.exports = async function checkNonSchoolLayout(browser, origin) {
   const games = ['teacher-volleyball.html', 'teacher-volleyball-duel.html', 'teacher-run.html', 'teacher-run-4-preview.html'];
+  // v2.02.25: 「나의 기록」은 회원번호로 로그인한 회원에게만 보이므로 비회원 메뉴 목록에서는 뺀다.
   const gameMenuDestinations = [
-    'index.html', 'home.html', 'recent-schools.html', 'statistics.html', 'games.html', 'challenge.html', 'survey.html', 'culture-reports.html', 'guide.html',
+    'index.html', 'home.html', 'statistics.html', 'games.html', 'challenge.html', 'survey.html', 'culture-reports.html', 'guide.html',
     'https://www.youtube.com/@CaribeManatee/community'
   ];
   const reading = ['about.html', 'ai-guide.html', 'culture-reports.html', 'democratic-culture.html', 'faq.html', 'methodology.html', 'release-policy.html', 'research.html', 'school-culture.html', 'teacher-transfer.html', 'work-environment.html'];

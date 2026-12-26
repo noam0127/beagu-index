@@ -95,6 +95,8 @@
     }
   };
   const setState=(level,label,aria,provisional=false,accountLevel=0,authKind='guest',memberId=null)=>{
+    if(level==='0'||level==='1'||level==='2')memberSignedIn=Number(level)>=1||(authKind!=='guest'&&authKind!=='public');
+    applyMemberGate();
     indicator.dataset.accountLevel=String(accountLevel===3?3:Number(level)||0);
     indicator.dataset.authKind=authKind;
     indicator.dataset.provisional=provisional?'true':'false';
@@ -105,6 +107,19 @@
     syncLevelCards(level,provisional);
     window.dispatchEvent(new CustomEvent('beagu:level-state-updated', {detail:{level:Number.isInteger(Number(level))?Number(level):null,status:level,provisional,authKind,memberId,accountLevel:accountLevel===3?3:Number(level)||0}}));
   };
+  // v2.02.25: 「나의 기록」처럼 회원번호로 로그인한 회원(Lv.0부터)에게만 보여야 하는 메뉴·링크.
+  // 표시만 담당하고 열람 권한은 서버가 그대로 판정한다. 로그아웃·만료·확인 불가 시 숨긴다.
+  let memberSignedIn=false;
+  const applyMemberGate=()=>{
+    try{
+      document.documentElement.dataset.beaguMember=memberSignedIn?'1':'0';
+      for(const el of document.querySelectorAll('[data-beagu-member-only]')){
+        if(memberSignedIn){el.hidden=false;el.style.removeProperty('display');}
+        else{el.hidden=true;el.style.setProperty('display','none','important');}
+      }
+    }catch(_){}
+  };
+  window.BeaguMemberGate=Object.freeze({isMember:()=>memberSignedIn,apply:applyMemberGate});
   async function refresh(){
     if(reloading)return;
     const seq=++generation;

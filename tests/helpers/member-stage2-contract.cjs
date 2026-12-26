@@ -66,6 +66,13 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.25 「나의 기록」 회원 게이트: menu·level-state·challenge 로더 키를 20261226-v202225로 올렸다.
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-communication-court-v11406.js?v=20261226-v202225"').join('js/beagu-communication-court-v11406.js?v=20261226-v202220"');
+  html=html.split('js/beagu-level-state-v1.js?v=20261226-v202225"').join('js/beagu-level-state-v1.js?v=20261224-v20159"');
+  html=html.split('js/beagu-pocket-court-v2.js?v=20261226-v202225"').join('js/beagu-pocket-court-v2.js?v=20261225-v20204"');
+  html=html.split('js/challenge-access-v1.js?v=20261226-v202225"').join('js/challenge-access-v1.js?v=20261224-v20159"');
+ }
  // v2.02.20 menu-brand revision bumped the communication-court loader to 20261226-v202220.
  if(path.endsWith('.html')&&html.includes('js/beagu-communication-court-v11406.js?v=20261226-v202220"')){
   html=html.split('js/beagu-communication-court-v11406.js?v=20261226-v202220"').join('js/beagu-communication-court-v11406.js?v=20261225-v20204"');

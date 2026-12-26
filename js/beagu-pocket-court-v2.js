@@ -19,11 +19,12 @@ for(const [label,items] of groups){
  if(label){
   g.append(elem('h3','',label));
  }
- for(const [key,name,href,path] of items){const a=elem('a');a.href=href;a.dataset.pocketRoute=key;if(active===key)a.setAttribute('aria-current','page');const svg=d.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);const p=d.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);a.append(svg,d.createTextNode(name));g.append(a);}nav.append(g);
+ for(const [key,name,href,path] of items){const a=elem('a');a.href=href;a.dataset.pocketRoute=key;if(key==='recent')a.dataset.beaguMemberOnly='';if(active===key)a.setAttribute('aria-current','page');const svg=d.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);const p=d.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);a.append(svg,d.createTextNode(name));g.append(a);}nav.append(g);
  if(label&&window.BeaguSubscriptionSection)nav.append(window.BeaguSubscriptionSection());
 }
 const brand=elem('a','beagu-pocket-brand');brand.href='index.html';brand.setAttribute('aria-label','배구지수 홈');brand.append(elem('strong','','배구지수'),elem('small','','BAEGUINDEX'));panel.append(brand,nav);
 const dismiss=elem('button','beagu-pocket-dismiss');dismiss.type='button';dismiss.setAttribute('aria-label','메뉴 닫기');dialog.append(panel,dismiss);d.body.append(dialog);
+try{if(window.BeaguMemberGate)window.BeaguMemberGate.apply();}catch(_){}
 const toggle=t.cloneNode(false);toggle.id='beagu-pocket-toggle';toggle.textContent='☰ 메뉴';toggle.removeAttribute('hidden');toggle.setAttribute('aria-controls',dialog.id);toggle.setAttribute('aria-haspopup','dialog');toggle.setAttribute('aria-expanded','false');t.after(toggle);h.dataset.pocketShell='1';if(d.activeElement===t||h.dataset.beaguMenuFocus==='1')toggle.focus({preventScroll:true});delete h.dataset.beaguMenuFocus;
 let lastFocus=null,lastPosition=null,epoch=0;
 function restorePosition(position){if(position)window.scrollTo({left:position.x,top:position.y,behavior:'instant'});}

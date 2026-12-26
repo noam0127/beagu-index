@@ -8,7 +8,7 @@ const LABELS=['기본대화','둘러보기','나의 기록','챌린지','회원�
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
  const asset='js/beagu-communication-court-v11406.js';
- const rev=['20261226-v202220','20261225-v20204','20261224-v20159','20261223-menu-unify-r1'].find(v=>html.includes(asset+'?v='+v+'"'));
+ const rev=['20261226-v202225','20261226-v202220','20261225-v20204','20261224-v20159','20261223-menu-unify-r1'].find(v=>html.includes(asset+'?v='+v+'"'));
  const current=asset+'?v='+(rev||'20261223-menu-unify-r1')+'"';
  if(!rev)return html;
  assert.equal(html.split(asset+'?').length,2,'one reviewed communication loader');
@@ -33,7 +33,7 @@ function stripPocketAssets(html){
  if(html.includes('beagu-card-edge-v1.css')){assert.equal(html.split('styles/beagu-card-edge-v1.css?').length,2,'one card edge reference');assert.equal(html.split(edge).length,2,'one exact card edge stylesheet');html=html.replace(edge+'\n','');}
  if(!html.includes('beagu-pocket-court-v2'))return html;
  // v2.02.04 bumped the pocket loader cache key; earlier auth reversals may still hand us the v20159 key.
- const pocketScriptRe=/<script defer src="js\/beagu-pocket-court-v2\.js\?v=(?:20261225-v20204|20261224-v20159)"><\/script>/g;
+ const pocketScriptRe=/<script defer src="js\/beagu-pocket-court-v2\.js\?v=(?:20261226-v202225|20261225-v20204|20261224-v20159)"><\/script>/g;
  const pocketScripts=html.match(pocketScriptRe)||[];
  assert.equal(pocketScripts.length,1,'one exact reviewed pocket JS asset');
  const pocketScript=pocketScripts[0];

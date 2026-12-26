@@ -246,7 +246,9 @@ async function checkSingleMenuDrawer(page,width){
       if(singleMenu){
        const strayReport=await page.evaluate(()=>[...document.querySelectorAll('.beagu-home-report-link,#beaguRecentViews,main a[href="culture-reports.html"]')].filter(a=>!a.closest('nav')&&!a.classList.contains('beagu-editorial-link')).map(a=>a.outerHTML.slice(0,240)));
        assert.deepEqual(strayReport,[],'report stays in the unified menu only');
-       assert.ok(await page.locator('#beaguHomeHistoryLink').isVisible());
+       // v2.02.25: 「나의 기록」은 회원번호 로그인(Lv.0부터) 회원에게만 보인다 — 비회원 랜딩에서는 링크가 감춰진다.
+       assert.equal(await page.locator('#beaguHomeHistoryLink').count(), 1);
+       assert.equal(await page.locator('#beaguHomeHistoryLink').isVisible(), false, 'guest cannot see 나의 기록 on home');
       }
       // Exercise actual incremental rendering in one representative mobile and desktop case.
       if((width===390||width===1280)&&colorScheme==='light'){

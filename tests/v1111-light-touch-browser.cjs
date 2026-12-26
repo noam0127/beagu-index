@@ -10,6 +10,8 @@ const desktopCommunity=require('./helpers/release-contract.cjs').compare(require
 const surveyMenuLabel=releaseContract.hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
 const mergedDiscovery=require('node:fs').readFileSync('home.html','utf8').includes('id="beaguUnifiedDiscovery"');
 const mobileVisible=['index.html','home.html','recent-schools.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','member-card.html','store.html','survey.html','culture-reports.html','guide.html','https://www.youtube.com/@CaribeManatee/community'];
+// v2.02.25: 「나의 기록」은 회원번호로 로그인한 회원에게만 보이므로 비회원 메뉴의 보이는 목록에서는 빠진다.
+const mobileGuestVisible=mobileVisible.filter(x=>x!=='recent-schools.html');
 const mobileHidden=[...(mergedDiscovery?['search.html']:[]),'faq.html','about.html','ai-guide.html'];
 const menuNames=[...(mergedDiscovery?['기본대화','둘러보기','나의 기록']:['기본대화','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내'];
 async function checkMenu(menu,toggle,width,home=false){
@@ -43,13 +45,16 @@ async function checkMenu(menu,toggle,width,home=false){
  if(home)await toggle.waitFor({state:'visible'});
  if(await toggle.isVisible()){
   await toggle.click();await menu.waitFor({state:'visible'});
+  // v2.02.25: 「나의 기록」 메뉴는 회원번호로 로그인(Lv.0부터)한 회원에게만 보인다.
+  const signedIn = await menu.page().evaluate(() => document.documentElement.dataset.beaguMember === '1');
+  const expectedVisible = signedIn ? mobileVisible : mobileGuestVisible;
   if(mobile||unifiedMenu){
-   assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),mobileVisible);
+   assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),expectedVisible);
    assert.deepEqual(await menu.locator('a[data-v120-menu=card]').evaluateAll(a=>a.map(x=>x.textContent.trim())),menuNames);
    for(const href of [...mobileHidden,...(home?['methodology.html','release-policy.html']:[])])assert.equal(await menu.locator('a[href="'+href+'"]').isVisible(),false);
   }
   await pageEscape(toggle,menu);
- }else {await menu.waitFor({state:'visible'});if(unifiedMenu){assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),(desktopCommunity?mobileVisible:mobileVisible.slice(0,-1)));assert.deepEqual(await menu.locator('a:visible').allTextContents(),(desktopCommunity?[...menuNames,'커뮤니티카리브해매너티 · YouTube']:menuNames));}}
+ }else {await menu.waitFor({state:'visible'});if(unifiedMenu){assert.deepEqual(await menu.locator('a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),(desktopCommunity?expectedVisible:expectedVisible.slice(0,-1)));assert.deepEqual(await menu.locator('a:visible').allTextContents(),(desktopCommunity?[...menuNames,'커뮤니티카리브해매너티 · YouTube']:menuNames));}}
 }
 async function pageEscape(toggle,menu){await toggle.press('Escape');await menu.waitFor({state:'hidden'});}
 

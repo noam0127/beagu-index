@@ -15,6 +15,9 @@ async function checkSubscriptionMenu(page, section) {
     assert.ok(await button.isVisible());
     assert.equal(await section.locator('p,a').count(), 0);
   } else {
+    // v2.02.25: 회원 세션(Lv.0 등)으로 메뉴를 연 직후에는 「구독 확인 중…」이 먼저 그려질 수 있으니 상태가 정해질 때까지 기다린다.
+    const handle = await section.elementHandle();
+    if (handle) await page.waitForFunction((node) => node && !String(node.textContent || '').includes('구독 확인 중'), handle, { timeout: 8000 }).catch(() => {});
     assert.equal(await section.locator('p').innerText(), '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.');
     // v2.01.17 quickwins: locked/idle subscription state links to the level guide.
     assert.equal(await section.locator('button').count(), 0);
@@ -39,11 +42,16 @@ async function checkDesktopMenu(page) {
   // v2.01.17: the subscription section may add its level-guide link inside nav.
   assert.equal(await nav.locator('a').evaluateAll(as => as.filter(a => !a.closest('.beagu-subscription-section') && !a.matches('.beagu-unified-brand,.beagu-menu-brand')).length), routes.length);
   assert.equal(await nav.locator('summary:visible, #beaguUnifiedSettings:visible').count(), 0);
+  // v2.02.25: 「나의 기록」은 회원번호로 로그인(Lv.0부터)한 회원에게만 보인다 — 비회원 메뉴에서는 감춰진다.
+  // 게이트 스크립트를 스텁으로 바꾼 테스트에서는 dataset이 없다 → 게이트가 감추지 않으므로 전체 메뉴를 기대한다.
+  const member = await page.evaluate(() => document.documentElement.dataset.beaguMember !== '0');
+  const visibleRoutes = member ? routes : routes.filter((r) => r !== 'recent-schools.html');
+  const visibleLabels = labels.filter((_, i) => visibleRoutes.includes(routes[i]));
   const links = nav.locator('a[data-home-service]:visible');
-  assert.deepEqual(await links.evaluateAll(as => as.map(a => a.getAttribute('href'))), routes, file);
-  assert.deepEqual(await links.allTextContents(), labels, file);
-  assert.deepEqual(await links.evaluateAll(as => as.map(a => a.getAttribute('aria-label'))), labels, file);
-  assert.equal(await links.locator('svg[stroke="currentColor"]:visible').count(), routes.length);
+  assert.deepEqual(await links.evaluateAll(as => as.map(a => a.getAttribute('href'))), visibleRoutes, file);
+  assert.deepEqual(await links.allTextContents(), visibleLabels, file);
+  assert.deepEqual(await links.evaluateAll(as => as.map(a => a.getAttribute('aria-label'))), visibleLabels, file);
+  assert.equal(await links.locator('svg[stroke="currentColor"]:visible').count(), visibleRoutes.length);
   const current = nav.locator('[aria-current="page"]');
   assert.ok(await current.count() <= 1);
   const expected = routes.includes(file) ? file :

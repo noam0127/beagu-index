@@ -281,7 +281,7 @@
 <link rel="stylesheet" href="styles/beagu-clarity-v1.css?v=20261118-simplify1">
 <link rel="stylesheet" href="styles/school-view-counts-v1.css?v=20261120-mono2">
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=20261121-logo-grid2">
-<script defer src="js/beagu-level-state-v1.js?v=20261224-v20159"></script>
+<script defer src="js/beagu-level-state-v1.js?v=20261226-v202225"></script>
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
 <script defer src="js/beagu-participation-auth-v2.js?v=20261225-v20204"></script>
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=1110-experience">
@@ -339,8 +339,8 @@ body.beagu-page-report .year-card .metric-caption{font-size:10px}
 
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=20261215-season-r1">
-<script defer src="js/beagu-communication-court-v11406.js?v=20261226-v202220"></script>
-<script defer src="js/beagu-pocket-court-v2.js?v=20261225-v20204"></script>
+<script defer src="js/beagu-communication-court-v11406.js?v=20261226-v202225"></script>
+<script defer src="js/beagu-pocket-court-v2.js?v=20261226-v202225"></script>
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261226-v202220">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
 <link rel="stylesheet" href="styles/beagu-understanding-court-v11511.css?v=20261215-season-r1">
@@ -2052,6 +2052,14 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     if(!Number.isFinite(expiry)||expiry<=Date.now())return 0;
     return Number(auth.level)===2?(auth.provisional===false?2:1):Number(auth.level)===1?1:0;
   }
+  // v2.02.25: 인증이 살아 있는데 아직 Lv.1이 아닌 회원(Lv.0 회원번호)인지 구분한다.
+  // 예전에는 이 응답을 '만료(401)'로 처리해 만료 안내를 띄우고 저장된 회원번호 세션을 지웠다.
+  function verifiedMemberBelowLv1(auth){
+    const expiry=Date.parse(auth?.expires_at);
+    if(!Number.isFinite(expiry)||expiry<=Date.now())return false;
+    return Number(auth?.level)===0&&auth?.authKind==='personal'&&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(auth?.memberId||''));
+  }
   const reportAuthLoadingTasks=new Set();
   function lockReportAfterAuthFailure(status,preferred=0,resume=null){
     const unauthorized=status===401,forbidden=status===403;
@@ -2093,7 +2101,15 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
         const check=await tierCall('verify');
         if(!current())return;
         level=verifiedReportTier(check);
-        if(!level){const error=Error('invalid session');error.status=401;throw error;}
+        if(!level){
+          // v2.02.25: 만료·해제가 아니라 살아 있는 Lv.0 회원번호면 세션을 지우지 않고 공개 화면을 유지한다.
+          if(verifiedMemberBelowLv1(check)){
+            state.authLevel=0;state.authToken='';state.tier=0;state.requestedTier=0;
+            state.reportAuthProblem=null;clearTierItems();tierUI();render();
+            return;
+          }
+          const error=Error('invalid session');error.status=401;throw error;
+        }
       }catch(error){
         if(current())lockReportAfterAuthFailure(error.status,preferred,resume);
         return;
@@ -3673,6 +3689,6 @@ function r8EditionLines(selection,receivedAt){
 <script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
 <script defer src="js/beagu-survey-fold-v1.js?v=11405"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202222"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202225"></script>
 </body>
 </html>

@@ -263,6 +263,24 @@
   });
   window.addEventListener('beagu:challenge-identity-reset',()=>{lastIdentity=null;reset();});
   window.addEventListener('beagu:identity-ready', e => {void load(e.detail);});
+  // v2.02.25: 2026 챌린지 참여 기록을 확인할 수 없는 회원번호면 참여 인증서 발급이 막힌다(403 등).
+  // 그때 링크·추천 횟수가 '불러오고 있어요'/'확인 중'에서 멈추지 않도록 이유와 다음 길을 보여 준다.
+  window.addEventListener('beagu:identity-unavailable', () => {
+    if(!active)return;
+    ++generation;
+    currentLink='';lastSnapshot='';countKnown=false;lastReferrals=0;
+    if(linkField){linkField.value='';linkField.hidden=true;}
+    if(copyButton){copyButton.hidden=true;copyButton.disabled=true;}
+    if(share){share.hidden=true;share.disabled=true;}
+    if(progress){progress.hidden=true;progress.textContent='';}
+    if(retry)retry.hidden=true;
+    if(countHint)countHint.textContent='';
+    if(meter){meter.hidden=true;meter.removeAttribute('aria-valuenow');}
+    if(stateLabel){stateLabel.hidden=true;stateLabel.textContent='';}
+    referralCount.textContent='—';
+    panel.dataset.state='unavailable';
+    status.textContent='이 회원번호로는 2026 챌린지 참여 기록을 확인할 수 없어 전용 조사 링크를 만들 수 없어요. 2026 조사에 참여한 회원번호로 인증하시거나, 회원증에서 내 초대 링크를 확인해 주세요.';
+  });
   window.addEventListener('focus', () => {
     if (active && lastIdentity) void load(lastIdentity);
   });
