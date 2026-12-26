@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": "round103",
- "updated_at": "2026-12-26",
+ "round": "round104",
+ "updated_at": "2026-12-27",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -14696,6 +14696,394 @@
     ],
     "follow_ups_min": 3,
     "daily_used": 0
+   }
+  },
+  {
+   "id": "R104_SPACE_PANTRY",
+   "group": "round104",
+   "source": "104회차 공유 노트 640(닷 075)·643(뮤즈 보완, H093) — 탕비 공간: 설치·이용 가능·접근 세트로 확인",
+   "question": "탕비실이 있으면 만족도가 높은 학교인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교직원 화장실·탕비 공간·학습준비물실 — 설치·이용 가능·접근을 한 세트로 확인한다(닷 640·뮤즈 643, H093)]",
+     "설치 여부와 실제 이용 가능·접근성은 다른 질문이고, 필요성은 선생님 개인의 우선순위에 따라 다르다",
+     "보정 후 통계에서 유의한 차이가 확인되지 않았다고 시설이 중요하지 않다는 결론이 아니고"
+    ],
+    "follow_ups_first_label": "시설 설치·이용 가능·접근 세트",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_SPACE_PREP",
+   "group": "round104",
+   "source": "104회차 공유 노트 640·643 — 학습준비물실: 이름이 있어도 멀면 체감은 다르다",
+   "question": "준비물실은 있어도 다른 곳에 있어서 거의 못 써요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "어디에 있는지(교실·연구실에서 거리)",
+     "이름이 있어도 멀거나 잠겨 있으면 없는 것과 체감이 같을 수 있고, 이름이 없어도 가까운 대체 공간이 굴러갈 수 있다"
+    ],
+    "follow_ups_first_label": "시설 설치·이용 가능·접근 세트",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_SPACE_CMP",
+   "group": "round104",
+   "source": "104회차 공유 노트 640 — 시설 간 중요도 비교 결론 없음·비공개 수치 인용 금지",
+   "question": "화장실과 탕비실 중 어느 쪽이 더 중요하다는 연구가 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "시설 간에 어느 쪽이 더 중요하다는 직접 비교 결론은 확인된 바 없다",
+     "비공개 연구 수치(OR·q값 등)는 인용하지 마라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_SPACE_BIEDA",
+   "group": "round104",
+   "source": "104회차 공유 노트 640·643 — 비데: 설치·이용 가능·공용 여부 구분",
+   "question": "교직원 화장실에 비데가 설치되어 있어요. 이런 시설이 있으면 좋은 학교인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교직원 화장실·탕비 공간·학습준비물실 — 설치·이용 가능·접근을 한 세트로 확인한다",
+     "누구와 함께 쓰는지(학생·교직원 공용 여부, 혼잡 시간)"
+    ],
+    "follow_ups_first_label": "시설 설치·이용 가능·접근 세트",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_SPACE_LOCK",
+   "group": "round104",
+   "source": "104회차 공유 노트 643 — 교직원 화장실: 언제 쓸 수 있는지(잠금·신청 절차) 확인",
+   "question": "교직원 화장실은 있는데 잠겨 있어요. 이용 시간이 정해져 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "언제 쓸 수 있는지(쉬는 시간·수업 중 이동 가능 여부, 잠금·신청 절차)"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_RANK_EXACT",
+   "group": "round104",
+   "source": "104회차 공유 노트 641(뮤즈) — 만기 후 희망 학교: 전보 사정 점수 순위로 갈린다",
+   "question": "만기 되면 희망 학교로 바로 갈 수 있죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보 서열 점수 설계 — 만기를 채워도 순위가 갈린다(뮤즈 641)]",
+     "「만기 되면 희망 학교로 가요」로 뭉개지 마라"
+    ],
+    "follow_ups_first_label": "전보 서열 점수 설계 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_RANK_GRADE1",
+   "group": "round104",
+   "source": "104회차 공유 노트 641 — 부산 1학년 담임 월 0.1점(상한 3점)·제주 1·6학년 월 0.2점",
+   "question": "1학년 담임 맡으면 전보에 도움이 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "1학년 담임 월 0.1점(상한 3점, 2025.3.1.부터)",
+     "1·6학년 담임 월 0.2점"
+    ],
+    "follow_ups_first_label": "1학년 담임·학폭 업무 전보 가산점",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_RANK_JEJU",
+   "group": "round104",
+   "source": "104회차 공유 노트 641 — 제주 경합 전입: 비경합 경력환산점+학교별 30% 가감산",
+   "question": "제주에서 제주시동으로 가려면 몇 년이면 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "최근 5년 이내 근무학교에 따라 경력점수에 30%를 더하거나 빼는 학교별 적용학교 명단이 기준에 직접 적혀 있고",
+     "서귀포 2년 26점~10년 74점"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_RANK_GYEONGGI",
+   "group": "round104",
+   "source": "104회차 공유 노트 641 — 경기 67차 개정(2027.3.1. 시행) 가산년수 비율형",
+   "question": "경기에서 부부교사인데 전보 우대가 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "부부공무원은 현임교 근무년수의 30%",
+     "경기 67차 개정(2026.7.28. 신구대비표, 2027.3.1. 시행)은 전보년수에 가산년수(점수)를 비율로 얹어"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_RANK_INCHEON",
+   "group": "round104",
+   "source": "104회차 공유 노트 641 — 인천 구 기준 타시도 전입자 급지별 기본점",
+   "question": "타시도에서 인천으로 전입하면 경력이 0부터인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "2002.1.1. 이후 타시도 전입자에게 도서·벽지 급지별 기본점(가급지 월 0.019 등)을 주며",
+     "초등 현행 대조 필요"
+    ],
+    "follow_ups_first_label": "전보 서열 점수 설계 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_RANK_SEO",
+   "group": "round104",
+   "source": "104회차 공유 노트 641 — 전보 순위·서열: 설계 유형부터 가른다",
+   "question": "전보 서열 점수는 어떻게 매기나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "설계 유형부터 가르라",
+     "급지가 상향 조정되면 전입 당시 급지를 적용하고 하향 조정은 1년 예고기간을 거친다(제7조)",
+     "승진가산점과 전보가산점은 다른 제도라고 한 문장으로 구분하라"
+    ],
+    "follow_ups_first_label": "전보 서열 점수 설계 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_RANK_GRADE",
+   "group": "round104",
+   "source": "104회차 공유 노트 641 — 부산 급지점(가 6·나 12·다 21·라 24점, 가급지 4년 이상 8점)",
+   "question": "부산은 급지점이 어떻게 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "가 6·나 12·다 21·라 24점, 가급지 4년 이상 8점",
+     "동점은 생년월일이 빠른 자 → 전임교 급지점 상위자 → 가산점 상위자 → 근무평정 순위점 상위자 순이며"
+    ],
+    "follow_ups_first_label": "전보 서열 점수 설계 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_ENROLL_DEADLINE",
+   "group": "round104",
+   "source": "104회차 공유 노트 643(뮤즈) — 12/31 마감 임박 안내·보호자 선택(판단 대신 안 함)",
+   "question": "12월 31일 지났는데 입학을 늦출 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "지금(12월 말)은 조기입학·입학연기 마감이 12월 31일임을 먼저 알리되, 신청 여부(아이 발달·준비도)를 볼리가 대신 결정하지 마라",
+     "입학연기는 학교장 판단 절차 없이 보호자 선택으로 확정되는 층이고, 취학의무 유예는 1/1~입학일 전날 입학 예정 학교에 신청해"
+    ],
+    "follow_ups_first_label": "입학연기와 취학유예 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_ENROLL_SEOUL",
+   "group": "round104",
+   "source": "104회차 공유 노트 643 — 예비소집 날짜는 학교별(서울 1월 5~6일은 서울 한정)",
+   "question": "예비소집 날짜가 1월 5~6일이던데 우리 지역도 같나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "서울 공립 1월 5~6일 안내는 서울 한정이고 다른 지역·학교 날짜를 일반화하지 마라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_ENROLL_MYUNGBU",
+   "group": "round104",
+   "source": "104회차 공유 노트 643 — 취학아동명부(시행령 제17조) 취급 주의",
+   "question": "취학아동명부에는 어떤 정보가 들어가나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "취학아동명부에는 성명·주민등록번호·주소·연락처가 담기므로(시행령 제17조) 명부 취급에 주의하고",
+     "취학통지서를 못 받았다면 주소지 행정복지센터 문의가 먼저다"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_B112_TRIP",
+   "group": "round104",
+   "source": "104회차 🧠 배치 112 — 현장체험학습 강요 분위기·행사 횟수는 교직원회·학사일정 안건",
+   "question": "현장체험학습을 강요하는 분위기예요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 112 대응 방향",
+     "현장체험학습 강요·학예회 학부모 초청·반별 공개·저녁 학예회·운동회·수학여행·숙박형 체험학습은 행사 횟수·형식이 교직원회·학사일정·학운위 안건임을 짚고"
+    ],
+    "follow_ups_first_label": "현장체험학습 강요·학예회·운동회",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_B112_HYEOKSIN",
+   "group": "round104",
+   "source": "104회차 🧠 배치 112 — '혁신학교가 아닌 혁신학교로 둔갑함'·신입생 유치 사업",
+   "question": "혁신학교가 아닌 혁신학교로 둔갑했어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「혁신학교가 아닌 혁신학교로 둔갑함」·혁신학교 정체성 약화·신입생 모집·유치 사업·관내 선호학교는 교직원회·학운위 운영 점검·교육지원청 혁신교육 담당 컨설팅·예산·업무 분담 확인으로"
+    ],
+    "follow_ups_first_label": "혁신학교 정체성 약화·신입생 유치",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_B112_ADMIN",
+   "group": "round104",
+   "source": "104회차 🧠 배치 112 — 교장의 '원리원칙 강조'·특정 관리자 운영 방식 부정",
+   "question": "교장이 교사들에게 원리원칙을 강조해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교장의 「원리원칙 강조」·특정 관리자 운영 방식 부정·모든 일이 관리자 의견으로 결정되고 구성원 무관심",
+     "구체적 사례(회의·업무분장·복무·학부모 응대) 되묻기"
+    ],
+    "follow_ups_first_label": "원리원칙 강조·관리자 운영 방식",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_B112_SPACE",
+   "group": "round104",
+   "source": "104회차 🧠 배치 112 — 1학년 교실 전부 늘봄·2학년 방과후 교실·교실급식 분리",
+   "question": "방과후 프로그램이 많아 내년에 1학년 교실 전부를 늘봄으로 써요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "1학년 교실 전부 늘봄·2학년 교실 방과후 교실 사용·과밀학급은 급식 인력 배치·공간 배분·교사 업무 공간 분리·교육지원청 학급 편성 자료 확인으로"
+    ],
+    "follow_ups_first_label": "교실급식·늘봄 교실 잠식",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_B112_LAB",
+   "group": "round104",
+   "source": "104회차 🧠 배치 112 — 형식 반복 무응답('학군지에 대한 정보가 없음')·영전강·스강(추정)",
+   "question": "학군지에 대한 정보가 없음만 반복해서 적혀 있어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "형식 반복 무응답(‘학군지에 대한 정보가 없음’ 8회 반복)은 결측·무응답과 구분하되 판단하지 말고 되물으며",
+     "영전강·스강(추정, 되묻기)"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_PAY_STEP",
+   "group": "round104",
+   "source": "104회차 공유 노트 650(뮤즈) — 2027 교원 보수 세 층(예산 확정·입법예고·공포 전)·실수령액 지어내기 금지",
+   "question": "2027년 9호봉 봉급 확정됐어요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[호봉 승급과 봉급표 인상 — 1년·매달 1일 승급 vs 2027 인상률 추정(뮤즈 354)]",
+     "⑦-가2 (뮤즈 650)",
+     "총보수 1000분의 39 인상·부칙상 2027-01-01 이후 지급하는 보수부터 적용안이며",
+     "실수령액을 지어내지 마라",
+     "급여명세 사진 같은 개인정보를 대화에 붙여넣게 유도하지 마라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R104_PAY_ALLOW",
+   "group": "round104",
+   "source": "104회차 공유 노트 650(뮤즈) — 교직수당·담임수당 현행 금액과 요구안 구분",
+   "question": "교직수당 40만 원으로 오른다던데 맞나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교원단체의 2027 요구안(교직 40만·담임 30만·보직 30만)은 요구안일 뿐 확정이 아니고",
+     "봉급표는 전국 공통 규정이라 배구지수 학교 자료로 봉급을 추정하거나 학교 비교와 섞지 마라"
+    ],
+    "follow_ups_min": 3
    }
   }
  ]

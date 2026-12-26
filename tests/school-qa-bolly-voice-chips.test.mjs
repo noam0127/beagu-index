@@ -2120,3 +2120,122 @@ test("103회차: 백업(Groq) 경량 프롬프트 — 새 근거 카드 5종(샤
     resetEdgeHarness();
   }
 });
+
+
+test("104회차: 교직원 화장실·탕비 공간·학습준비물실(640·643)·전보 서열 점수 설계(641)·🧠 배치 112가 상담 경로로 가고 FAQ가 가로채지 않는다", async () => {
+  for (const [q, blockText, chip] of [
+    ["탕비실이 있으면 만족도가 높은 학교인가요?", "[교직원 화장실·탕비 공간·학습준비물실 — 설치·이용 가능·접근을 한 세트로 확인한다", "시설 설치·이용 가능·접근 세트"],
+    ["준비물실은 있어도 다른 곳에 있어서 거의 못 써요.", "[교직원 화장실·탕비 공간·학습준비물실", "시설 설치·이용 가능·접근 세트"],
+    ["화장실과 탕비실 중 어느 쪽이 더 중요하다는 연구가 있나요?", "[교직원 화장실·탕비 공간·학습준비물실", "시설 설치·이용 가능·접근 세트"],
+    ["교직원 화장실에 비데가 설치되어 있어요. 이런 시설이 있으면 좋은 학교인가요?", "[교직원 화장실·탕비 공간·학습준비물실", "시설 설치·이용 가능·접근 세트"],
+    ["교직원 화장실은 있는데 잠겨 있어요. 이용 시간이 정해져 있나요?", "[교직원 화장실·탕비 공간·학습준비물실", "시설 설치·이용 가능·접근 세트"],
+    ["만기 되면 희망 학교로 바로 갈 수 있죠?", "[전보 서열 점수 설계 — 만기를 채워도 순위가 갈린다", "전보 서열 점수 설계 차이"],
+    ["1학년 담임 맡으면 전보에 도움이 되나요?", "[전보 서열 점수 설계", "1학년 담임·학폭 업무 전보 가산점"],
+    ["전보 서열 점수는 어떻게 매기나요?", "[전보 서열 점수 설계", "전보 서열 점수 설계 차이"],
+    ["부산은 급지점이 어떻게 되나요?", "[전보 서열 점수 설계", "전보 서열 점수 설계 차이"],
+    ["타시도에서 인천으로 전입하면 경력이 0부터인가요?", "[전보 서열 점수 설계", "전보 서열 점수 설계 차이"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.intent, "teacher_support", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes(blockText), q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  for (const [q, blockText] of [
+    ["제주에서 제주시동으로 가려면 몇 년이면 되나요?", "[전보 서열 점수 설계"],
+    ["경기에서 부부교사인데 전보 우대가 있나요?", "[전보 서열 점수 설계"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes(blockText), q);
+  }
+  for (const [q, chip] of [
+    ["현장체험학습을 강요하는 분위기예요", "현장체험학습 강요·학예회·운동회"],
+    ["혁신학교가 아닌 혁신학교로 둔갑했어요", "혁신학교 정체성 약화·신입생 유치"],
+    ["교장이 교사들에게 원리원칙을 강조해요", "원리원칙 강조·관리자 운영 방식"],
+    ["방과후 프로그램이 많아 내년에 1학년 교실 전부를 늘봄으로 써요", "교실급식·늘봄 교실 잠식"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.support_kind, "career", q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+    assert.ok(getAssistantSystems().join("\n").includes("배치 112 대응 방향"), q);
+  }
+  // 기존 골든 분기가 B112보다 우선(무회귀)
+  resetEdgeHarness();
+  const t = await askEdge("중학교 예비소집 때 6학년 담임이 인솔하고 졸업앨범 교사 사진도 강요해요.", { level: 1, aiLevel: "basic" });
+  assert.equal(t.data.support_kind, "career");
+  assert.notEqual((t.data.follow_ups || [])[0]?.label, "현장체험학습 강요·학예회·운동회");
+  // 기존 FAQ(교직원 화장실 하나뿐)는 그대로 FAQ로 남는다
+  resetEdgeHarness();
+  const f = await askEdge("교직원 화장실이 하나뿐인데 교실에서 멀어서 가기 어려워요. 9개 반 학생이 화장실 5칸과 개수대 5개를 같이 씁니다.", { level: 1, aiLevel: "basic" });
+  assert.equal(f.data.intent, "service_faq");
+});
+
+test("104회차: 2027 취학·예비소집 블록 보강(643) — 12/31 마감·통지서 문의·서울 한정·명부 주의", async () => {
+  resetEdgeHarness();
+  const r = await askEdge("12월 31일 지났는데 입학을 늦출 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.ok(sys.includes("지금(12월 말)은 조기입학·입학연기 마감이 12월 31일임을 먼저 알리되"));
+  assert.ok(sys.includes("입학연기는 학교장 판단 절차 없이 보호자 선택으로 확정되는 층이고"));
+  assert.ok(sys.includes("서울 공립 1월 5~6일 안내는 서울 한정"));
+  assert.ok(sys.includes("취학아동명부에는 성명·주민등록번호·주소·연락처가 담기므로(시행령 제17조)"));
+  resetEdgeHarness();
+  const r2 = await askEdge("예비소집에 안 온 아이는 어떻게 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r2.data.support_kind, "career");
+  assert.equal((r2.data.follow_ups || [])[0]?.label, "입학연기와 취학유예 차이");
+});
+
+test("104회차: 백업(Groq) 경량 프롬프트 — 새 근거 카드 2종(교직원 화장실·탕비·학습준비물실·전보 서열 점수 설계)과 취학 카드 보강", async () => {
+  const prevOrder = process.env.QA_AI_PROVIDER_ORDER;
+  process.env.QA_AI_PROVIDER_ORDER = "gemini,groq";
+  process.env.GROQ_API_KEY = "test-groq-key";
+  process.env.GROQ_MODEL = "openai/gpt-oss-120b";
+  try {
+    for (const [q, card] of [
+      ["탕비실이 있으면 만족도가 높은 학교인가요?", "근거 카드 | 교직원 화장실·탕비 공간·학습준비물실"],
+      ["만기 되면 희망 학교로 바로 갈 수 있죠?", "근거 카드 | 전보 서열 점수 설계"],
+      ["1학년 담임 맡으면 전보에 도움이 되나요?", "근거 카드 | 전보 서열 점수 설계"],
+      ["입학연기 신청, 보호자 혼자 가도 되나요?", "12/31 임박 안내"],
+    ]) {
+      resetEdgeHarness();
+      setAssistantStatus(503);
+      const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+      assert.equal(r.data.reply_source, "ai", q);
+      const g = getGroqSystems().at(-1) ?? "";
+      assert.ok(g.includes(card), q + " :: " + g.slice(0, 120));
+      assert.ok(g.length <= 5700, `groq sys ${g.length}`);
+    }
+  } finally {
+    if (prevOrder === undefined) delete process.env.QA_AI_PROVIDER_ORDER; else process.env.QA_AI_PROVIDER_ORDER = prevOrder;
+    delete process.env.GROQ_API_KEY;
+    delete process.env.GROQ_MODEL;
+    resetEdgeHarness();
+  }
+});
+
+
+test("104회차 보강: 2027 교원 보수 세 층(뮤즈 650) — 호봉×봉급 질문이 상담 경로로 가고 실수령·급여명세 유도 금지가 붙는다", async () => {
+  for (const q of ["2027년 9호봉 봉급 확정됐어요?", "교직수당 40만 원으로 오른다던데 맞나요?"]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.support_kind, "career", q);
+    const sys = getAssistantSystems().join("\n");
+    assert.ok(sys.includes("⑦-가2 (뮤즈 650)"), q);
+    assert.ok(sys.includes("총보수 1000분의 39 인상·부칙상 2027-01-01 이후 지급하는 보수부터 적용안이며"), q);
+    assert.ok(sys.includes("급여명세 사진 같은 개인정보를 대화에 붙여넣게 유도하지 마라"), q);
+  }
+  resetEdgeHarness();
+  const r1 = await askEdge("2027년 9호봉 봉급 확정됐어요?", { level: 1, aiLevel: "basic" });
+  assert.equal((r1.data.follow_ups || [])[0]?.label, "2027 호봉별 봉급표 확정 시점");
+  resetEdgeHarness();
+  const r2 = await askEdge("15호봉인데 월급 실수령액은 얼마 정도 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r2.data.support_kind, "career");
+  assert.equal((r2.data.follow_ups || [])[0]?.label, "실수령액 확인 방법");
+  const ans2 = String(r2.data.answer ?? r2.data.message ?? "");
+  assert.ok(/실수령액은 호봉·수당·공제에 따라 사람마다 달라요|실수령액/.test(ans2), ans2.slice(0, 200));
+});
