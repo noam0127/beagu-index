@@ -344,7 +344,7 @@ type QuestionLogEntry = {
 };
 
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v239(2026-12-26).
-const BOLLY_EDGE_VERSION = 246;
+const BOLLY_EDGE_VERSION = 247;
 
 // v2.02.06 통계 왜곡 방지: 운영자 기기(beagu-owner-device-v1=1)·자동화 브라우저(navigator.webdriver)가
 // 보낸 시험 질문을 실제 이용자 질문과 분리해 public.qa_questions(is_test, source_kind)에 남긴다.
@@ -4534,23 +4534,33 @@ function schoolQueryStem(value: string): string {
   return String(value ?? "").replace(/\s+/g, "").replace(/(?:초등학교|초)$/u, "");
 }
 
+function sameHangulInitial(a: string, b: string): boolean {
+  const ca = a.charCodeAt(0);
+  const cb = b.charCodeAt(0);
+  if (!(ca >= 0xac00 && ca <= 0xd7a3) || !(cb >= 0xac00 && cb <= 0xd7a3)) return false;
+  return Math.floor((ca - 0xac00) / 588) === Math.floor((cb - 0xac00) / 588);
+}
+
 function isOneTypoApart(a: string, b: string): boolean {
   if (a === b) return true;
   if (a.length < 2 || b.length < 2) return false;
   if (Math.abs(a.length - b.length) > 1) return false;
-  let i = 0;
-  let j = 0;
-  let diff = 0;
-  while (i < a.length && j < b.length) {
-    if (a[i] === b[j]) { i++; j++; continue; }
-    diff++;
-    if (diff > 1) return false;
-    if (a.length > b.length) i++;
-    else if (b.length > a.length) j++;
-    else { i++; j++; }
+  if (a.length === b.length) {
+    let diff = 0;
+    for (let k = 0; k < a.length; k++) {
+      if (a[k] === b[k]) continue;
+      if (!sameHangulInitial(a[k], b[k])) return false;
+      diff++;
+      if (diff > 1) return false;
+    }
+    return diff === 1;
   }
-  if (i < a.length || j < b.length) diff++;
-  return diff <= 1;
+  const longer = a.length > b.length ? a : b;
+  const shorter = a.length > b.length ? b : a;
+  for (let skip = 0; skip < longer.length; skip++) {
+    if (longer.slice(0, skip) + longer.slice(skip + 1) === shorter) return true;
+  }
+  return false;
 }
 
 async function findSchoolsFuzzy(schoolQuery: string, sidoName: string | null): Promise<SchoolLookup> {
