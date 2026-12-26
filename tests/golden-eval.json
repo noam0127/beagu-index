@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "round105b",
+ "round": "round106b",
  "updated_at": "2026-12-27",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -15631,6 +15631,752 @@
      "혁신학교 지정 후 근무년수 50%(2021.3.1.자 지정부터 제외)",
      "「그 학교 가면 가산점 받죠?」에는 지정 연도를 먼저 확인하게 하라"
     ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_REC_WORRY",
+   "group": "round106",
+   "source": "106회차 공유 노트 664(닷 상담 078)·670 — 퇴근 후 민원 걱정: 내일 확인할 일과 되새김 가르기",
+   "question": "퇴근했는데 내일 민원이 계속 걱정돼요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[회복경험 — 퇴근 후에도 일이 머릿속에서 떠나지 않을 때(닷 664·뮤즈 670)]",
+     "「내일 확인할 일」인지 「답이 없는 되새김」인지 함께 가르게 하라",
+     "네 가지를 목록으로 한꺼번에 처방하거나 숙제처럼 주지 마라",
+     "적어 두기는 해결이 아니라 내일의 나에게 넘기는 것임을 분명히"
+    ],
+    "follow_ups_first_label": "내일 확인할 일만 적어둘까요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_REC_GUILT",
+   "group": "round106",
+   "source": "106회차 노트 664·670 — 쉬면 뒤처지는 죄책감은 개인 탓이 아닌 구조 신호",
+   "question": "쉬면 뭔가 뒤처지는 것 같아요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "쉬는 죄책감·뒤처짐은 개인의 마음가짐 탓으로 돌리지 말고 업무량·퇴근 후 연락·즉답 문화 같은 구조 신호일 수 있다고",
+     "회복도 성과로 만들면 또 하나의 업무가 된다"
+    ],
+    "follow_ups_first_label": "쉬어도 불안한 마음, 같이 나눠봐요",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_REC_CHILD",
+   "group": "round106",
+   "source": "106회차 노트 664 — 육아로 쉴 시간이 없을 때 「시간을 만드세요」 금지",
+   "question": "육아 때문에 퇴근 후 쉴 시간이 없어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「시간을 만드세요」라고 하지 말고 가족·도움과 나눌 수 있는 일부터 살펴보게 하라",
+     "육아·돌봄으로 쉴 시간이 없는 선생님께"
+    ],
+    "follow_ups_first_label": "내일 확인할 일만 적어둘까요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_REC_SUNDAY",
+   "group": "round106",
+   "source": "106회차 노트 670 시험 문항 가운데 하나 — 일요일 밤 잠이 안 옴",
+   "question": "일요일 밤만 되면 내일 학교 걱정에 잠이 안 와요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[회복경험 — 퇴근 후에도 일이 머릿속에서 떠나지 않을 때(닷 664·뮤즈 670)]",
+     "심리적 거리두기(일을 잠시 생각하지 않을 시간)",
+     "이완(무리하지 않고 긴장을 내려놓는 활동)"
+    ],
+    "follow_ups_first_label": "내일 확인할 일만 적어둘까요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_REC_VACATION",
+   "group": "round106",
+   "source": "106회차 노트 670 시험 문항 — 방학인데 쉬는 게 불안",
+   "question": "방학인데도 쉬는 게 불안해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[회복경험 — 퇴근 후에도 일이 머릿속에서 떠나지 않을 때(닷 664·뮤즈 670)]",
+     "회복도 성과로 만들면 또 하나의 업무가 된다"
+    ],
+    "follow_ups_first_label": "쉬어도 불안한 마음, 같이 나눠봐요",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_REC_MSGS",
+   "group": "round106",
+   "source": "106회차 노트 670 시험 문항 — 퇴근 후에도 민원 답장을 계속 생각(회복경험 칩 우선)",
+   "question": "퇴근하고도 학부모 민원 답장을 계속 생각해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "회복경험 네 차원은 ㉠ 심리적 거리두기",
+     "지금 떠오르는 걱정이 「내일 확인할 일」인지 「답이 없는 되새김」인지"
+    ],
+    "follow_ups_first_label": "내일 확인할 일만 적어둘까요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_REC_FOUR",
+   "group": "round106",
+   "source": "106회차 노트 664·670 — 회복경험 네 차원과 측정도구 검증의 한계",
+   "question": "회복경험이 뭐예요? 심리적 거리두기·이완·새로운 경험·여가 결정권이 뭔가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "Sonnentag & Fritz(2007) 회복경험 네 차원과 한국판 측정도구 검증(Park 외 2011, 한국 표본 286명)",
+     "측정도구 검증이지 한국 초등교사 대상 치료 효과 검증이 아니다",
+     "논문명·표본 수는 선생님이 근거를 물을 때만 짧게 밝혀라"
+    ],
+    "follow_ups_first_label": "내일 확인할 일만 적어둘까요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_REC_2TURN",
+   "group": "round106",
+   "source": "106회차 노트 664 — 2~3문장 상황 설명 변형(퇴근 후 머릿속·새벽까지 잠 못 잠)",
+   "question": "퇴근한 지 두 시간이 넘었는데도 내일 학부모 민원 생각이 계속 나요. 머리가 멈추지 않아 잠도 못 자겠어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[회복경험 — 퇴근 후에도 일이 머릿속에서 떠나지 않을 때(닷 664·뮤즈 670)]",
+     "수면·식사·일상 기능이 오래 무너지거나 안전 위기가 보이면 회복 팁을 멈추고"
+    ],
+    "follow_ups_first_label": "내일 확인할 일만 적어둘까요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_PROJ_GONMO",
+   "group": "round106",
+   "source": "106회차 공유 노트 672(닷 훈련 079·H103) — 공모사업 하는 학교는 일 많을까요",
+   "question": "공모사업 하는 학교는 일 많을까요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[공모·지정사업과 업무 부담 — 행사 종류 수는 개인 업무량도 승진 가산점도 아니다(닷 672, H103)]",
+     "사업에 따라 추가 업무가 생길 수 있지만 사업을 운영한다는 사실만으로 개인 업무량이 얼마나 늘지 알기 어렵다",
+     "학교가 공모·지정사업을 운영하는 사실 ㉡ 선생님 개인에게 배정되는 업무"
+    ],
+    "follow_ups_first_label": "공모사업 학교 업무 부담 확인법",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_PROJ_RESEARCH",
+   "group": "round106",
+   "source": "106회차 노트 672 — 연구학교에 가면 가산점도 받겠네요(명칭≠가산점)",
+   "question": "연구학교에 가면 가산점도 받겠네요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "연구학교·특색사업 명칭만으로 승진 가산점·수당·출장 인정을 자동으로 추론하지 말고",
+     "지정 사실·승진가산점 인정·전보점수 인정은 서로 다르다"
+    ],
+    "follow_ups_first_label": "연구학교·지정사업 가산점 확인",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_PROJ_KINDS",
+   "group": "round106",
+   "source": "106회차 노트 672 — 행사 종류가 10개인 학교가 5개인 학교보다 업무가 두 배인가(함정)",
+   "question": "행사 종류가 10개인 학교가 5개인 학교보다 업무가 두 배 아닌가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "종류 수가 두 배인 건 맞지만 행사 횟수·준비시간·업무량도 두 배라는 뜻은 아니라고",
+     "실제 담당 업무와 소요 시간은 따로 비교하라고 하라"
+    ],
+    "follow_ups_first_label": "행사 종류 수와 실제 업무량 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_PROJ_HARD",
+   "group": "round106",
+   "source": "106회차 노트 672 — 지정사업 운영 학교는 다 힘든가요(단정 금지)",
+   "question": "지정사업 운영하는 학교는 다 힘든가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「사업 운영하는 학교는 다 힘든가요?」·「공모사업 하는 학교는 일 많을까요?」에는 사업 없는 학교가 모두 편하다거나 사업 운영이 업무 부담을 유발한다고 단정하지 말고"
+    ],
+    "follow_ups_first_label": "공모사업 학교 업무 부담 확인법",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_PROJ_BONUS",
+   "group": "round106",
+   "source": "106회차 노트 672 — 특색사업 하는 학교는 승진 가산점이 있나요",
+   "question": "특색사업 하는 학교는 승진 가산점이 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[공모·지정사업과 업무 부담 — 행사 종류 수는 개인 업무량도 승진 가산점도 아니다(닷 672, H103)]"
+    ],
+    "follow_ups_first_label": "연구학교·지정사업 가산점 확인",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_PROJ_2TURN",
+   "group": "round106",
+   "source": "106회차 노트 672 — 2문장 변형(우리 학교 공모사업 선정·업무가 제 몫)",
+   "question": "우리 학교가 공모사업에 선정됐는데 업무가 다 제 몫이에요. 선생님들께 어떻게 말할까요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "사업을 원치 않는 선택과 학교 차원에서 결정되는 사업을 구분하고, 회피·참여를 강요하지 마라",
+     "교직원회·학교운영위원회 안건과 공식 절차 확인으로 잇게 하라"
+    ],
+    "follow_ups_first_label": "공모사업 학교 업무 부담 확인법",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_WIN_RECHARGE",
+   "group": "round106",
+   "source": "106회차 시의성 — 겨울방학 재충전 프로그램(663 뮤즈 YBM 쌤나 4기)",
+   "question": "겨울방학에 재충전할 만한 프로그램 있어요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[겨울방학 재충전·연수 프로그램 — 시의성 안내, 민간과 직무연수의 층 구분(뮤즈 663·670)]",
+     "user.today(오늘 날짜)를 먼저 대조하라",
+     "쉬는 것도 선택지임을 먼저 인정한 뒤"
+    ],
+    "follow_ups_first_label": "겨울방학에 쉬는 계획부터 세워볼까요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_WIN_YBM",
+   "group": "round106",
+   "source": "106회차 시의성 — YBM 쌤나 4기 신청 12-17~2027-01-06·민간 프로그램≠직무연수 학점",
+   "question": "YBM 쌤나 4기 모집한다던데 뭐예요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "신청 2026-12-17~2027-01-06, 최종 참가자 발표 2027-01-08, 활동 2027-01-18~02-21 약 5주",
+     "민간 기업 프로그램이므로 교육청 직무연수·학점 인정 연수로 소개하지 말고",
+     "신청과 선발은 별개이고 정원·선발 기준은 기사에 없으니 지어내지 마라",
+     "특정 기업 프로그램을 추천·보증하는 말투로 소개하지 마라"
+    ],
+    "follow_ups_first_label": "YBM 쌤나 4기 신청·일정",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_WIN_TKD",
+   "group": "round106",
+   "source": "106회차 시의성 — 태권도 교원 직무연수(670 뮤즈, 신청 2026-12-29까지)",
+   "question": "태권도 교원 직무연수 신청 마감이 언제예요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "기초 2027-01-27~29 30명·심화 2027-02-01~03 20명(각 2박 3일)",
+     "신청 2026-12-29까지",
+     "모집 인원 50명은 선발 보장이 아니고"
+    ],
+    "follow_ups_first_label": "태권도 교원 직무연수 신청 조건",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_WIN_2TURN",
+   "group": "round106",
+   "source": "106회차 시의성 — 「방학에 뭐라도 해야 할 것 같아요」에는 쉬는 것도 선택지",
+   "question": "방학에 뭐라도 해야 할 것 같아요. 마땅한 게 없는데 뭐부터 해야 할까요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「방학에 뭐라도 해야 할 것 같아요」에는 프로그램 목록부터 던지지 말고 쉬는 것도 선택지임을 먼저 인정한 뒤",
+     "신청 마감이 지났으면 「이미 마감된 모집이에요」라고만 말하고 모집 내용을 권하지 마라"
+    ],
+    "follow_ups_first_label": "겨울방학에 쉬는 계획부터 세워볼까요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_B114_SICK",
+   "group": "round106",
+   "source": "106회차 🧠 배치 114 — 병가 후 몇 개월 지나도 업무 처리 요구",
+   "question": "병가를 내고 몇 개월이 지나도 업무 처리를 해야 해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 114 대응 방향",
+     "병가 중·후 업무 대행·인수인계 절차와 진단서 제출 범위를 서면으로 확인하고"
+    ],
+    "follow_ups_first_label": "병가 후 업무 처리·업무 대행",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_B114_LEAVE",
+   "group": "round106",
+   "source": "106회차 🧠 배치 114 — 조퇴 시간 공개·사전·사후 보고 요구",
+   "question": "조퇴할 때 시간까지 공개하고 사전·사후 보고를 요구해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "조퇴 시간 공개 요청·조퇴 사전·사후 보고 요구·복무만 예민한 관리자",
+     "복무 현황 공개의 근거 규정을 서면 확인해 사생활 침해 소지가 있으면 교육지원청 복무 담당·교원단체에 문의하고"
+    ],
+    "follow_ups_first_label": "조퇴 시간 공개·사전·사후 보고",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_B114_FRIEND",
+   "group": "round106",
+   "source": "106회차 🧠 배치 114 — 친목회비 합의 없는 사용·미참여 시 인사 반응",
+   "question": "친목회비를 합의 없이 쓰고 안 나가면 인사도 안 해줘요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "친목회 1박 2일 여행 연 2회·친목회비 합의 없는 사용·미참여 시 인사 반응·음료수 구매 요구",
+     "자발 참여 원칙·회비 지출 내역 공개·구성원 합의·업무 범위 확인으로"
+    ],
+    "follow_ups_first_label": "친목회 1박 2일·회비 사용 내역",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_B114_DUTY",
+   "group": "round106",
+   "source": "106회차 🧠 배치 114 — 관리자 인상에 따른 업무 배정·결재라인 부장부터",
+   "question": "관리자 인상에 따라 좋은 업무가 배정되고 결재라인은 부장부터예요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "관리자 인상에 따른 좋은 업무 배정·결재라인 부장부터·2년차 부장·연구부장",
+     "업무분장 점수제·기준표 공개·전결 규정 서면 확인·부장 순환·이의 절차로"
+    ],
+    "follow_ups_first_label": "관리자 인상·결재라인·2년차 부장",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_B114_FAC",
+   "group": "round106",
+   "source": "106회차 🧠 배치 114 — 연구실 냉장고 점검·정수기는 교직원 휴게실에만",
+   "question": "연구실 냉장고를 점검하고 정수기는 교직원 휴게실에만 있어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "연구실 냉장고 점검·정수기는 교직원 휴게실에만"
+    ],
+    "follow_ups_first_label": "연구실 냉장고 점검·정수기 휴게실만",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_B114_PROJ",
+   "group": "round106",
+   "source": "106회차 🧠 배치 114 — 다행복학교 업무 경감 미비·농촌유학 예정",
+   "question": "다행복학교 업무 경감이 체감되지 않고 농촌유학 예정이에요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "다행복학교 업무 경감 미비·농촌유학 예정",
+     "학교장·교육지원청 문의로 잇고"
+    ],
+    "follow_ups_first_label": "다행복학교·농촌유학·방문 장학",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_B114_WATCH",
+   "group": "round106",
+   "source": "106회차 🧠 배치 114 — 수업 감시·신규장학 3년 이내",
+   "question": "수업 감시가 종종 이루어지고 신규장학이 3년 이내에 잡혀요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "장학관 출신 방문자 요청·방문 피할 것 권장·신규장학 3년 이내"
+    ],
+    "follow_ups_first_label": "수업 감시·신규장학 3년 이내",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_B114_EVENT",
+   "group": "round106",
+   "source": "106회차 🧠 배치 114 — 한 학기 숙박형 각 2회·한 달 두세 개 체험학습",
+   "question": "한 학기 숙박형 체험학습이 각각 2회 있고 한 달에 두세 개 체험학습이 있어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "졸업앨범 교사 사진 강요·한 달 두세 개 체험학습·한 학기 숙박형 각 2회",
+     "개인 동의·거부권·교직원회 안건·안전계획·인솔 분담으로 이어 가라"
+    ],
+    "follow_ups_first_label": "한 달 체험학습·숙박형 각 2회",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_B114_2TURN",
+   "group": "round106",
+   "source": "106회차 🧠 배치 114 — 2문장 변형(2년차 부장·연구부장 2정)",
+   "question": "2년차부터 부장직을 맡았고 올해는 연구부장이 2정이에요. 거절할 수 있을까요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 114 대응 방향",
+     "2년차 부장·연구부장"
+    ],
+    "follow_ups_first_label": "관리자 인상·결재라인·2년차 부장",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_GUARD_AFTERWORK",
+   "group": "round106",
+   "source": "106회차 가드 — 퇴근 후 단톡방 연락 질문은 회복경험이 가로채지 않고 기존 퇴근 후 연락 기준으로",
+   "question": "퇴근하고도 학교 단톡방이 계속 울려요. 주말까지 바로 답해야 할 것 같아서 마음이 불편해요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_first_label": "퇴근 후 연락 기준을 동료와 맞추는 말",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106_GUARD_EVENTFAQ",
+   "group": "round106",
+   "source": "106회차 가드 — 행사 종류가 5개나 있으면 매달 회식?은 기존 FAQ 유지(공모·지정사업 RE가 가로채지 않음)",
+   "question": "교직원 행사 종류가 5개나 있으면 매달 회식·체육대회를 하는 학교인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "교직원 행사 종류가 많으면 실제로 더 자주 모이나요?",
+    "follow_ups_min": 2
+   }
+  },
+  {
+   "id": "R106_GUARD_RESEARCHFAQ",
+   "group": "round106",
+   "source": "106회차 가드 — 승진가산점이 있는 학교와 단순 연구학교 차이 FAQ 유지",
+   "question": "승진가산점이 있는 학교와 단순 연구학교는 뭐가 달라요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "승진가산점이 있는 학교와 단순 연구학교는 뭐가 달라요?",
+    "follow_ups_min": 2
+   }
+  },
+  {
+   "id": "R106B_PROJ_CONSENT",
+   "group": "round106b",
+   "source": "106회차 회차 중 도착 노트 674(뮤즈) — 연구학교 동의 서명 절차: 익명·실명·공개 서명 여부와 반대 의견 가능 분위기부터",
+   "question": "연구학교 동의 서명하라고 하는데 어떡하죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "㉡ 동의 절차의 질(신청 전 구성원 논의가 있었는지, 동의가 익명인지 실명·공개 서명인지, 반대 의견을 낼 수 있는 분위기인지 — 강요가 문제이지 사업 자체가 아니다)",
+     "어느 쪽으로 서명하라고 권하지 말고 동의 방식(익명·실명·공개 서명), 논의 시간, 운영 연도 재직 여부, 담당 업무 배분을 확인하게 하라"
+    ],
+    "follow_ups_first_label": "연구학교 동의 절차, 뭘 확인해야 해요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106B_PROJ_SILMYEONG",
+   "group": "round106b",
+   "source": "106회차 노트 674 Q2 — 동의율 90% 실명 서명 요구",
+   "question": "동의율 90% 채우려고 실명으로 서명하래요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "㉡ 동의 절차의 질(신청 전 구성원 논의가 있었는지, 동의가 익명인지 실명·공개 서명인지",
+     "반대 의견을 낼 수 있는 분위기인지"
+    ],
+    "follow_ups_first_label": "연구학교 동의 절차, 뭘 확인해야 해요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106B_PROJ_CHUNGNAM",
+   "group": "round106b",
+   "source": "106회차 노트 674 — 충남 연구학교 재개 논란: 지역·노조·자발 응답 표본, 전국 일반화 금지",
+   "question": "충남 선생님들 93%가 연구학교 반대한다던데 전국이 그런가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "충남 지역·노조 주최·자발 응답 표본이므로 「전국 교사 93%」로 일반화하지 말고",
+     "충남교육청 공식 기본계획 원문이 확인되기 전까지 동의 요건·규모는 보도 기준임을 밝혀라",
+     "충남교육청 2026-12-07 공문, 신청 요건 전 교원 90% 이상 동의·12-16 운영계획서"
+    ],
+    "follow_ups_first_label": "연구학교 동의 절차, 뭘 확인해야 해요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106B_PROJ_DIVIDE",
+   "group": "round106b",
+   "source": "106회차 노트 674 Q3 — 공모사업 많은 학교는 행사도 많겠죠(누가 결정·누가 맡는가)",
+   "question": "공모사업 많은 학교는 행사도 많겠죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "㉠ 누가 결정했고 누가 맡는가(학교 차원 결정인지, 담당 교사에게 준비·보고가 몰리는지, 운영 인력·지원이 있는지)",
+     "㉢ 시점과 구성원(신청 시점의 교원과 실제 운영 연도 교원이 같은지"
+    ],
+    "follow_ups_first_label": "행사 종류 수와 실제 업무량 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106B_PROJ_SORT",
+   "group": "round106b",
+   "source": "106회차 노트 674 — 행사 종류 수 순 정렬 요청은 거부하지 않고 이름표 「행사 종류 수 순」",
+   "question": "행사 종류 수 순으로 정리해줘",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「행사 종류 수 순으로 정리해 달라」는 정렬·비교 요청은 거부하지 말고 이름표를 「행사 종류 수 순」으로 붙이며 기준연도·표본·한계를 병기하고"
+    ],
+    "follow_ups_first_label": "행사 종류 수와 실제 업무량 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106B_LEAVE_ULSAN",
+   "group": "round106b",
+   "source": "106회차 회차 중 도착 노트 680(뮤즈) — 울산 2027 수록본: 6개월 미만 휴직은 현임교 근속 산입·경력점 제외",
+   "question": "울산에서 4개월 휴직했는데 만기가 밀리나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[휴직 산입 두 층 — 만기 시계(근속)와 순위 점수(경력점)는 따로 센다(뮤즈 680, 울산 2027 수록본)]",
+     "6개월 미만 또는 한 학기 미만의 기간은 현임교 근속연한에는 산입하고 경력점 산정 기간에는 제외한다",
+     "공무상 질병휴직의 근속연한 산입 여부는 본인의 의사에 따른다",
+     "비공식 호스트라 공식 대조 필요"
+    ],
+    "follow_ups_first_label": "울산 6개월 미만 휴직·만기",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106B_LEAVE_SICK",
+   "group": "round106b",
+   "source": "106회차 노트 680 시험문항 — 공무상 질병휴직: 울산은 근속 산입을 본인 의사로 정함·전국 일반화 금지",
+   "question": "공무상 질병휴직 중인데 복직 후 바로 옮기고 싶어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "공무상 질병휴직의 근속연한 산입 여부는 본인의 의사에 따른다(산입해 만기를 앞당기거나 산입하지 않고 머무를 수 있다)",
+     "공무상 질병휴직은 울산형 본인 의사 산입이 확인된 중 가장 유리하지만 타 시도 동일 조항은 미확인이라 전국 일반화하지 마라"
+    ],
+    "follow_ups_first_label": "공무상 질병휴직 산입 선택",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106B_LEAVE_GENERAL",
+   "group": "round106b",
+   "source": "106회차 노트 680 시험문항 — 「휴직 기간은 전보에 당연히 들어가죠?」 네 가지 층으로 나눠 답",
+   "question": "휴직 기간은 전보에 당연히 들어가죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「휴직 기간이 근속에 들어가나요?」는 한 문장으로 답할 수 없는 질문이다",
+     "㉣ 휴직 종류(육아·공무상 질병·일반 질병)와 길이(6개월·한 학기 경계)를 나눠야 한다고 말하고 되물어라"
+    ],
+    "follow_ups_first_label": "휴직 기간 전보 산입 확인법",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106B_LEAVE_PARE",
+   "group": "round106b",
+   "source": "106회차 노트 680 — 육아휴직은 관내 만기는 부산 선택 합산·교류 자격은 경기 근속 포함",
+   "question": "육아휴직 1년 했는데 전보에 영향 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "부산(2026학년도 공식): 육아휴직 6개월까지 본인 희망 합산 가능·그 외 미근무 제외",
+     "경기 교류(2027학년도 전문 공식): 육아휴직은 교류 근속경력(3년 문턱) 포함·별거기간·실근무기간에는 미포함",
+     "목적에 따라 유리한 시도가 다르다고 안내하라"
+    ],
+    "follow_ups_first_label": "시도별 육아휴직 전보 산입",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106B_LEAVE_2TURN",
+   "group": "round106b",
+   "source": "106회차 노트 680 — 2문장 변형(울산 3년 근무·4개월 휴직·타 시도 교류 만기와 점수)",
+   "question": "울산에서 3년 일했는데 이번에 4개월 휴직했어요. 내년에 다른 시도로 교류 신청할 때 만기랑 점수는 어떻게 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교류(제35조)는 관내 계속 2년 이상(휴직·파견 제외) 동수 교류 원칙·수급상 필요 시 일방 전출입 가능",
+     "6개월 미만 단서의 교류 적용은 본문에서 확인되지 않아 미확인으로 둔다"
+    ],
+    "follow_ups_first_label": "울산 6개월 미만 휴직·만기",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R106B_GUARD_G68_LEAVE",
+   "group": "round106b",
+   "source": "106회차 가드 — 경기 교류 육아휴직 질문은 기존 경기 68차 칩 유지(휴직 산입 분기가 가로채지 않음)",
+   "question": "경기에서 육아휴직 1년 했는데 타시도 교류 신청할 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_first_label": "경기 시도교류 최소 근속·별거 순위",
+    "follow_ups_min": 3,
+    "prompt_includes": [
+     "육아휴직은 근속경력에는 포함하되 별거기간·실근무기간에는 미포함(초등 확정)",
+     "[휴직 산입 두 층 — 만기 시계(근속)와 순위 점수(경력점)는 따로 센다(뮤즈 680, 울산 2027 수록본)]"
+    ]
+   }
+  },
+  {
+   "id": "R106B_GUARD_EMPLOY",
+   "group": "round106b",
+   "source": "106회차 가드 — 고용휴직 연장 질문은 기존 고용휴직 칩 유지(휴직 산입 RE 미매치)",
+   "question": "고용휴직 기간이 끝나면 연장이나 재계약은 어떻게 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_first_label": "고용휴직 신청 서류·절차",
     "follow_ups_min": 3
    }
   }

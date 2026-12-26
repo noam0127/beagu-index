@@ -2388,3 +2388,173 @@ test("105회차b: 백업(Groq) 경량 프롬프트 — 새 근거 카드 2종(�
     resetEdgeHarness();
   }
 });
+
+
+
+test("106회차: 회복경험(664·670)·공모·지정사업(672)·겨울방학 프로그램(663·670)·🧠 배치 114가 상담 경로로 가고 전용 후속 칩이 나온다", async () => {
+  for (const [q, chip] of [
+    ["퇴근했는데 내일 민원이 계속 걱정돼요.", "내일 확인할 일만 적어둘까요?"],
+    ["쉬면 뭔가 뒤처지는 것 같아요.", "쉬어도 불안한 마음, 같이 나눠봐요"],
+    ["육아 때문에 퇴근 후 쉴 시간이 없어요.", "내일 확인할 일만 적어둘까요?"],
+    ["일요일 밤만 되면 내일 학교 걱정에 잠이 안 와요", "내일 확인할 일만 적어둘까요?"],
+    ["방학인데도 쉬는 게 불안해요", "쉬어도 불안한 마음, 같이 나눠봐요"],
+    ["퇴근하고도 학부모 민원 답장을 계속 생각해요", "내일 확인할 일만 적어둘까요?"],
+    ["회복경험이 뭐예요? 심리적 거리두기·이완·새로운 경험·여가 결정권이 뭔가요?", "내일 확인할 일만 적어둘까요?"],
+    ["퇴근한 지 두 시간이 넘었는데도 내일 학부모 민원 생각이 계속 나요. 머리가 멈추지 않아 잠도 못 자겠어요.", "내일 확인할 일만 적어둘까요?"],
+    ["공모사업 하는 학교는 일 많을까요?", "공모사업 학교 업무 부담 확인법"],
+    ["연구학교에 가면 가산점도 받겠네요?", "연구학교·지정사업 가산점 확인"],
+    ["행사 종류가 10개인 학교가 5개인 학교보다 업무가 두 배 아닌가요?", "행사 종류 수와 실제 업무량 차이"],
+    ["지정사업 운영하는 학교는 다 힘든가요?", "공모사업 학교 업무 부담 확인법"],
+    ["특색사업 하는 학교는 승진 가산점이 있나요?", "연구학교·지정사업 가산점 확인"],
+    ["우리 학교가 공모사업에 선정됐는데 업무가 다 제 몫이에요. 선생님들께 어떻게 말할까요?", "공모사업 학교 업무 부담 확인법"],
+    ["겨울방학에 재충전할 만한 프로그램 있어요?", "겨울방학에 쉬는 계획부터 세워볼까요?"],
+    ["YBM 쌤나 4기 모집한다던데 뭐예요?", "YBM 쌤나 4기 신청·일정"],
+    ["태권도 교원 직무연수 신청 마감이 언제예요?", "태권도 교원 직무연수 신청 조건"],
+    ["방학에 뭐라도 해야 할 것 같아요. 마땅한 게 없는데 뭐부터 해야 할까요?", "겨울방학에 쉬는 계획부터 세워볼까요?"],
+    ["병가를 내고 몇 개월이 지나도 업무 처리를 해야 해요", "병가 후 업무 처리·업무 대행"],
+    ["조퇴할 때 시간까지 공개하고 사전·사후 보고를 요구해요", "조퇴 시간 공개·사전·사후 보고"],
+    ["친목회비를 합의 없이 쓰고 안 나가면 인사도 안 해줘요", "친목회 1박 2일·회비 사용 내역"],
+    ["친목회 1박 2일 여행을 연 2회 강요해요", "친목회 1박 2일·회비 사용 내역"],
+    ["관리자 인상에 따라 좋은 업무가 배정되고 결재라인은 부장부터예요", "관리자 인상·결재라인·2년차 부장"],
+    ["연구실 냉장고를 점검하고 정수기는 교직원 휴게실에만 있어요", "연구실 냉장고 점검·정수기 휴게실만"],
+    ["다행복학교 업무 경감이 체감되지 않고 농촌유학 예정이에요", "다행복학교·농촌유학·방문 장학"],
+    ["수업 감시가 종종 이루어지고 신규장학이 3년 이내에 잡혀요", "수업 감시·신규장학 3년 이내"],
+    ["한 학기 숙박형 체험학습이 각각 2회 있고 한 달에 두세 개 체험학습이 있어요", "한 달 체험학습·숙박형 각 2회"],
+    ["2년차부터 부장직을 맡았고 올해는 연구부장이 2정이에요. 거절할 수 있을까요?", "관리자 인상·결재라인·2년차 부장"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.equal(r.data.intent, "teacher_support", q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // 새 블록 확인
+  resetEdgeHarness();
+  await askEdge("퇴근했는데 내일 민원이 계속 걱정돼요.", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[회복경험 — 퇴근 후에도 일이 머릿속에서 떠나지 않을 때(닷 664·뮤즈 670)]"));
+  resetEdgeHarness();
+  await askEdge("행사 종류가 10개인 학교가 5개인 학교보다 업무가 두 배 아닌가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[공모·지정사업과 업무 부담 — 행사 종류 수는 개인 업무량도 승진 가산점도 아니다(닷 672, H103)]"));
+  resetEdgeHarness();
+  await askEdge("YBM 쌤나 4기 모집한다던데 뭐예요?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[겨울방학 재충전·연수 프로그램 — 시의성 안내, 민간과 직무연수의 층 구분(뮤즈 663·670)]"));
+  // 무회귀: 퇴근 후 단톡방 연락 질문은 기존 퇴근 후 연락 기준 칩 유지
+  resetEdgeHarness();
+  const a = await askEdge("퇴근하고도 학교 단톡방이 계속 울려요. 주말까지 바로 답해야 할 것 같아서 마음이 불편해요.", { level: 1, aiLevel: "basic" });
+  assert.equal((a.data.follow_ups || [])[0]?.label, "퇴근 후 연락 기준을 동료와 맞추는 말");
+  // 무회귀: 행사 종류 FAQ는 그대로 service_faq
+  resetEdgeHarness();
+  const f1 = await askEdge("교직원 행사 종류가 5개나 있으면 매달 회식·체육대회를 하는 학교인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(f1.data.intent, "service_faq");
+  assert.equal(f1.data.title, "교직원 행사 종류가 많으면 실제로 더 자주 모이나요?");
+  // 무회귀: 연구학교 가산점 FAQ는 그대로 service_faq
+  resetEdgeHarness();
+  const f2 = await askEdge("승진가산점이 있는 학교와 단순 연구학교는 뭐가 달라요?", { level: 1, aiLevel: "basic" });
+  assert.equal(f2.data.intent, "service_faq");
+  assert.equal(f2.data.title, "승진가산점이 있는 학교와 단순 연구학교는 뭐가 달라요?");
+  // 무회귀: 통계 다중 지역 비교는 그대로 지역 비교 표
+  resetEdgeHarness();
+  const m = await askEdge("2026년 부산과 서울 조퇴 구두보고 비교해줘", { level: 1, aiLevel: "basic" });
+  assert.equal(m.data.intent, "region_multi_compare");
+});
+
+test("106회차: 백업(Groq) 경량 프롬프트 — 새 근거 카드 3종(회복경험·공모·지정사업·겨울방학 프로그램)이 예산 안에 들어간다", async () => {
+  const prevOrder = process.env.QA_AI_PROVIDER_ORDER;
+  process.env.QA_AI_PROVIDER_ORDER = "gemini,groq";
+  process.env.GROQ_API_KEY = "test-groq-key";
+  process.env.GROQ_MODEL = "openai/gpt-oss-120b";
+  try {
+    for (const [q, card] of [
+      ["퇴근했는데 내일 민원이 계속 걱정돼요.", "근거 카드 | 회복경험(퇴근 후 일이 떠나지 않을 때)"],
+      ["공모사업 하는 학교는 일 많을까요?", "근거 카드 | 공모·지정사업과 업무 부담"],
+      ["태권도 교원 직무연수 신청 마감이 언제예요?", "근거 카드 | 겨울방학 재충전·연수 프로그램(시의성)"],
+    ]) {
+      resetEdgeHarness();
+      setAssistantStatus(503);
+      const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+      assert.equal(r.data.reply_source, "ai", q);
+      const g = getGroqSystems().at(-1) ?? "";
+      assert.ok(g.includes(card), q + " :: " + g.slice(0, 120));
+      assert.ok(g.length <= 5700, `groq sys ${g.length}`);
+    }
+  } finally {
+    if (prevOrder === undefined) delete process.env.QA_AI_PROVIDER_ORDER; else process.env.QA_AI_PROVIDER_ORDER = prevOrder;
+    delete process.env.GROQ_API_KEY;
+    delete process.env.GROQ_MODEL;
+    resetEdgeHarness();
+  }
+});
+
+
+
+test("106회차b: 674 보강(연구학교 동의·충남·정렬)·680 휴직 산입 두 층(울산·공무상 질병휴직·네 시도 비교)이 상담 경로로 가고 전용 후속 칩이 나온다", async () => {
+  for (const [q, chip] of [
+    ["연구학교 동의 서명하라고 하는데 어떡하죠?", "연구학교 동의 절차, 뭘 확인해야 해요?"],
+    ["동의율 90% 채우려고 실명으로 서명하래요", "연구학교 동의 절차, 뭘 확인해야 해요?"],
+    ["충남 선생님들 93%가 연구학교 반대한다던데 전국이 그런가요?", "연구학교 동의 절차, 뭘 확인해야 해요?"],
+    ["공모사업 많은 학교는 행사도 많겠죠?", "행사 종류 수와 실제 업무량 차이"],
+    ["행사 종류 수 순으로 정리해줘", "행사 종류 수와 실제 업무량 차이"],
+    ["울산에서 4개월 휴직했는데 만기가 밀리나요?", "울산 6개월 미만 휴직·만기"],
+    ["공무상 질병휴직 중인데 복직 후 바로 옮기고 싶어요.", "공무상 질병휴직 산입 선택"],
+    ["휴직 기간은 전보에 당연히 들어가죠?", "휴직 기간 전보 산입 확인법"],
+    ["육아휴직 1년 했는데 전보에 영향 있나요?", "시도별 육아휴직 전보 산입"],
+    ["울산에서 3년 일했는데 이번에 4개월 휴직했어요. 내년에 다른 시도로 교류 신청할 때 만기랑 점수는 어떻게 되나요?", "울산 6개월 미만 휴직·만기"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.equal(r.data.intent, "teacher_support", q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // 새 블록 확인
+  resetEdgeHarness();
+  await askEdge("울산에서 4개월 휴직했는데 만기가 밀리나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[휴직 산입 두 층 — 만기 시계(근속)와 순위 점수(경력점)는 따로 센다(뮤즈 680, 울산 2027 수록본)]"));
+  resetEdgeHarness();
+  await askEdge("연구학교 동의 서명하라고 하는데 어떡하죠?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("㉡ 동의 절차의 질(신청 전 구성원 논의가 있었는지, 동의가 익명인지 실명·공개 서명인지"));
+  // 무회귀: 경기 교류 육아휴직 질문은 기존 경기 68차 칩 유지
+  resetEdgeHarness();
+  const g = await askEdge("경기에서 육아휴직 1년 했는데 타시도 교류 신청할 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal((g.data.follow_ups || [])[0]?.label, "경기 시도교류 최소 근속·별거 순위");
+  // 무회귀: IB 동의율 질문은 기존 배치 113 IB 칩 유지
+  resetEdgeHarness();
+  const ib = await askEdge("교직원 동의율이 18%밖에 안 됐는데 관리자가 IB 후보학교 신청을 추진해요", { level: 1, aiLevel: "basic" });
+  assert.equal((ib.data.follow_ups || [])[0]?.label, "IB 후보학교 신청·교직원 동의율");
+  // 무회귀: 고용휴직 연장 질문은 기존 고용휴직 칩 유지
+  resetEdgeHarness();
+  const e = await askEdge("고용휴직 기간이 끝나면 연장이나 재계약은 어떻게 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal((e.data.follow_ups || [])[0]?.label, "고용휴직 신청 서류·절차");
+  // 무회귀: 연구학교 가산점 질문은 가산점 칩 유지
+  resetEdgeHarness();
+  const re = await askEdge("연구학교에 가면 가산점도 받겠네요?", { level: 1, aiLevel: "basic" });
+  assert.equal((re.data.follow_ups || [])[0]?.label, "연구학교·지정사업 가산점 확인");
+});
+
+test("106회차b: 백업(Groq) 경량 프롬프트 — 새 근거 카드 1종(휴직 산입 두 층)이 예산 안에 들어간다", async () => {
+  const prevOrder = process.env.QA_AI_PROVIDER_ORDER;
+  process.env.QA_AI_PROVIDER_ORDER = "gemini,groq";
+  process.env.GROQ_API_KEY = "test-groq-key";
+  process.env.GROQ_MODEL = "openai/gpt-oss-120b";
+  try {
+    for (const [q, card] of [
+      ["울산에서 4개월 휴직했는데 만기가 밀리나요?", "근거 카드 | 휴직 산입 두 층(만기 시계·경력점)"],
+      ["공무상 질병휴직 중인데 복직 후 바로 옮기고 싶어요.", "근거 카드 | 휴직 산입 두 층(만기 시계·경력점)"],
+    ]) {
+      resetEdgeHarness();
+      setAssistantStatus(503);
+      const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+      assert.equal(r.data.reply_source, "ai", q);
+      const gs = getGroqSystems().at(-1) ?? "";
+      assert.ok(gs.includes(card), q + " :: " + gs.slice(0, 120));
+      assert.ok(gs.length <= 5700, `groq sys ${gs.length}`);
+    }
+  } finally {
+    if (prevOrder === undefined) delete process.env.QA_AI_PROVIDER_ORDER; else process.env.QA_AI_PROVIDER_ORDER = prevOrder;
+    delete process.env.GROQ_API_KEY;
+    delete process.env.GROQ_MODEL;
+    resetEdgeHarness();
+  }
+});
