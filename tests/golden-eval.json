@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "round96",
+ "round": "round97",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -11761,6 +11761,399 @@
      "교육활동보호센터를 직접 설치·운영할 수 있는 근거가 마련됐고",
      "모든 민원·이의제기가 교육활동 침해는 아니다",
      "정당한 민원 제기와 교육활동에 현저한 지장을 주는 방식의 민원 제기를 구분"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_INVITE_JEJU",
+   "group": "round97",
+   "source": "97회차 공유 노트 490(뮤즈) — 제주 초빙 통로: 자율 100%·일반 20%·10명 미만 30%, 1년 이상 정기전보 대상자",
+   "question": "제주 일반학교로 초빙 가고 싶은데 자리가 많나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[초빙·학교장 전입요청 통로의 넓이 — 시도별 초빙 비율과 조건(뮤즈 490)]",
+     "자율학교(교육부 지정+제주형) 교원 정원 100% 이내, 그 밖의 학교 20% 이내, 정원 10명 미만 학교 30%",
+     "당해학교 1년 이상 근무한 정기전보 대상자",
+     "초빙은 학교가 고르는(심사·추천) 제도라 지원이 곧 임용이 아님을 밝히고"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0,
+    "follow_ups_labels_include": [
+     "제주 일반학교 초빙 비율",
+     "전남 혁신학교 초빙 비율"
+    ]
+   }
+  },
+  {
+   "id": "R97_INVITE_JEONNAM",
+   "group": "round97",
+   "source": "97회차 공유 노트 490 — 전남 일반 10%·혁신·IB·자율 20%·장흥·강진·해남 30%·통합운영 50%",
+   "question": "전남 혁신학교 초빙 비율이 일반학교와 같나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "전남(2026학년도 초빙교사 임용업무 처리 기준, 공고 제2025-382호)",
+     "일반학교(특수학교·유치원 포함) 10%",
+     "20%(혁신·미래선도·IB는 최소 2명)",
+     "초·중 통합운영학교 50%"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_INVITE_ULSAN",
+   "group": "round97",
+   "source": "97회차 공유 노트 490 — 울산 초빙·전입요청 만료자 한정(제18·19조), 둘째 출산 우선전보, 전보 나침반",
+   "question": "울산에서 만기 전에 초빙으로 옮길 수 있나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "현임교 근무기간 만료자로 한정(제18조)",
+     "만기자의 10% 이내",
+     "초등 전보 나침반",
+     "전용 누리집 주소는 보도에 없으니 주소를 지어내지 마라"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_INVITE_ULSAN_CHILD",
+   "group": "round97",
+   "source": "97회차 공유 노트 490 — 울산 둘째 출산 우선전보(2025.3.1. 이후 출생·1회·벽지 제외)",
+   "question": "둘째를 낳았는데 울산에서 우선전보 되나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "둘째 자녀 이상을 출산한 교사(2025.3.1. 이후 출생, 부부 중 1인, 출산한 학교에서 1회 한정, 벽지학교 제외)",
+     "서열과 무관하게 우선전보 가능(제21조)"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_FACILITY_MULTI",
+   "group": "round97",
+   "source": "97회차 공유 노트 498(닷)·501(뮤즈) — 복수응답 합 100% 초과는 오류 아님·합산 순위 금지·미선택 번역 금지·2026 Q44 공개 전",
+   "question": "냉방 60%, 난방 70%, 온수 50%인 지역이 시설 제일 좋은 거죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[냉방·난방·온수 복수응답과 실제 시설 여건 — 합산 순위를 만들지 않는다(닷 498·뮤즈 501)]",
+     "합이 100%를 넘어도 오류가 아니고, 미선택은 그 상태가 양호·부재라는 뜻이 아니다",
+     "합산해 종합점수·순위를 만들지 마라",
+     "설치 여부, 실제 작동, 사용 허용, 불편 체감이 서로 다른 층위다",
+     "「냉난방·화장실 온수」(Q44, 보기 냉방·난방·온수)는 아직 공개 승인 전"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_FACILITY_HIGHER",
+   "group": "round97",
+   "source": "97회차 공유 노트 498 · 「배구지수가 높으면 좋은 학교」 FAQ와 구분 — 난방 점수 높음의 의미를 배구지수 방향 FAQ가 가로채지 않는다",
+   "question": "난방 점수가 높으면 교사들이 그 학교를 더 좋아한다는 뜻인가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[냉방·난방·온수 복수응답과 실제 시설 여건 — 합산 순위를 만들지 않는다(닷 498·뮤즈 501)]",
+     "점수의 관련성을 인과·개선 효과로 말하지 마라"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_RIGHTS_STATS",
+   "group": "round97",
+   "source": "97회차 공유 노트 501(뮤즈) — 교사노조 2026 교권 실태(3,552명·41.8%·유형 55.1%·34.5%·33%·87.4%) 인용 규칙",
+   "question": "교사 41.8%가 교권침해 겪었다던데 저도 당하면 참아야 하나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교사노조 2026 교권 실태 조사 — 인용 규칙(매일경제 2026.12.26., 뮤즈 501)]",
+     "3,552명",
+     "41.8%(1,486명)",
+     "55.1%",
+     "87.4%",
+     "전국 교사 전체 비율로 일반화하지 말고",
+     "복수응답 유형 비율은 합산하지 마라"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_HOBONG_TONGHAP",
+   "group": "round97",
+   "source": "97회차 공유 노트 495(뮤즈) — 통합학급 특수교육 교원 호봉 가산은 입법예고(공고 제2026-670호) 단계",
+   "question": "통합학급 특수교사인데 호봉 가산 되나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑦-가 통합학급 특수교육 담당 교원 호봉 가산(뮤즈 495)",
+     "인사혁신처 공고 제2026-670호",
+     "총수학연수 가산 기준",
+     "「내년부터 됩니다」 단정 금지",
+     "별표11(2026.1.2. 개정)"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_WINTER_41_CURRENT",
+   "group": "round97",
+   "source": "97회차 공유 노트 484(뮤즈) — 겨울방학 제41조 연수 시행본(법률 제21656호, 2026.11.20.)·연가 제15조·잔여일수 확정 금지",
+   "question": "겨울방학인데 학교 안 나가도 되죠? 제41조 연수 쓰면 되나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "(법률 제21656호, 시행 2026.11.20. 기준)",
+     "국가공무원 복무규정 제15조 재직기간별 표",
+     "승인 없는 자가연수나 연수를 휴가처럼 쓰는 운용은 권하지 않으며",
+     "볼리가 잔여일수를 계산해 확정하지 마라",
+     "방학 중 업무 몰림·당직·연수 강요 이야기가 나오면 제도 설명보다 먼저 공감하고"
+    ],
+    "prompt_not_includes": [
+     "시행 2026.2.15. 법률 제21008호"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_DESC_VOICE",
+   "group": "round97",
+   "source": "97회차 공유 노트 484(뮤즈) — DESC 단계 나열 금지·복사해 쓸 문장 하나·선생님 목소리·거절은 타협 재료 아님·조정/거절 분리",
+   "question": "친목회 거절 문장에 \"학교 화합을 위해 다른 일은 맡겠다\"를 꼭 넣어야 하나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑨ 단계 이름(DESC)을 나열해 외우게 하지 마라",
+     "⑩ 문장은 선생님 목소리로 쓴다",
+     "⑪ 거절(친목회·회식·사진 등)은 그 자체로 완결된 선택이다",
+     "⑫ 업무 조정 요청과 거절을 한 문장에 섞지 마라",
+     "⑬ 보복이 걱정되는 상황이면 DESC 문장을 주지 않고"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_MCDA_DOMINANCE",
+   "group": "round97",
+   "source": "97회차 공유 노트 504(닷 상담 062) — 우월 후보·가중합 금지·필수 조건 제외·미공개 보류 후보·지역 평균≠개별 학교",
+   "question": "A학교는 가깝고 B학교는 교직문화 점수가 더 좋은데 어디가 나을까요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑬ 여러 기준을 놓고 비교할 때는 우월 후보를 가려라",
+     "서로 다른 단위·기준연도·응답 집합의 수치를 같은 가중점수로 임의 합성하지 마라",
+     "미확인·미공개 항목은 보류 후보로 분리하라 — 0점·최하위가 아니다",
+     "시도 평균 두 수치가 모두 우수하다고 그 지역 모든 학교가 동시에 충족한다고 말하지 마라"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_RANK_MULTI_MANDATORY",
+   "group": "round97",
+   "source": "97회차 공유 노트 501(뮤즈) — 피클 96 보완: 12기준 교차 추천 뒤 필수 조건 확인 + 한 기준만 남기기 칩",
+   "question": "⑤랑 ⑥",
+   "level": 0,
+   "prev": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
+   "context": {
+    "intent": "interpretation",
+    "topic": "index_not_provided"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "preferences": [
+     "social",
+     "space"
+    ],
+    "must_include": [
+     "각 기준 상위 5개 안에 모두 드는 곳은 광주·경기·대전이에요",
+     "꼭 지켜야 할 필수 조건이 있나요?",
+     "교차 상위라도 그 조건을 넘는 곳은 제외 이유를 밝히고 빼 드려요 — 필수 조건은 점수에 녹이지 않아요"
+    ],
+    "follow_ups_first_label": "한 기준만 남겨 다시 보기"
+   }
+  },
+  {
+   "id": "R97_RANK_MULTI_SIZE_AXIS",
+   "group": "round97",
+   "source": "97회차 공유 노트 501 — ⑫ 규모 환산점수를 다른 기준의 실측 비율과 같은 표에서 줄 세우지 않는다",
+   "question": "1, 12번",
+   "level": 0,
+   "prev": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
+   "context": {
+    "intent": "interpretation",
+    "topic": "index_not_provided"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "preferences": [
+     "move",
+     "size"
+    ],
+    "must_include": [
+     "꼭 지켜야 할 필수 조건이 있나요?",
+     "규모·통학(⑫)은 환산점수·공시 경로라서 다른 기준의 실측 비율과 같은 표에서 순위를 묶어 세우지 않았어요 — 축이 다르면 나란히 놓되 섞지 않아요"
+    ]
+   }
+  },
+  {
+   "id": "R97_PD_RESCUE_FIRST_LINE",
+   "group": "round97",
+   "source": "97회차 공유 노트 501(뮤즈) — 제공자 장애 구제 답변 첫 줄에 질문 횟수 미차감을 밝힌다",
+   "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
+   "level": 0,
+   "ai_status": 503,
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "must_include": [
+     "질문 횟수는 차감하지 않았어요. 어떤 기준으로 보고 싶으세요?"
+    ],
+    "must_not_include": [
+     "답을 만들지 못했어요"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_B101_FIELD_SIGNAL",
+   "group": "round97",
+   "source": "97회차 🧠 배치 101·102·103 — 공무직 비협조·불친절 현장 표현을 상담으로 라우팅하고 후속 칩을 붙인다",
+   "question": "공무직이 비협조적이고 불친절해요",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 101·102·103에서 확인된"
+    ],
+    "follow_ups_first_label": "공무직 비협조·불친절 조정 요청",
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_B101_MEETING_SHOUT",
+   "group": "round97",
+   "source": "97회차 🧠 배치 101·102·103 — 회의 중 고함·기본 반말 현장 표현",
+   "question": "회의 때 고함을 지르고 기본 반말을 써요",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 101·102·103에서 확인된",
+     "회의 중 고함과 기본 반말"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_MEMBER_LOST_NOT_IN_CHAT",
+   "group": "round97",
+   "source": "97회차 공유 노트 495·488 — 회원번호 분실 FAQ: 학교·시기를 대화에 글로 남기지 말고 입력란에만, 익명 접수·비연결",
+   "question": "회원번호 잃어버렸어요. 작년 봄에 ○○초로 설문했어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "설문에 참여했는데 회원번호(참여코드)가 기억이 안 나요",
+    "must_include": [
+     "학교 이름과 시기는 대화에 글로 남기지 말고 이 입력란에만 넣어 주세요",
+     "질문 기록과 따로 익명으로 접수",
+     "학교·응답을 회원번호와 연결해 기록하지는 않아요",
+     "회원번호가 없어도 회원증 화면 아래쪽 「적립코드 등록」에 적립코드를 넣으면 회원번호가 자동으로 만들어지고"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_ACCRUAL_NO_MEMBERPASS",
+   "group": "round97",
+   "source": "97회차 공유 노트 488(닷 웹탐험 016) — 적립코드 등록은 회원증 선생성이 필요 없다(회원당 1회·Lv.1까지 부족분만)",
+   "question": "적립코드 넣으면 100개 더 받아요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "적립코드는 어떻게 쓰나요?",
+    "must_include": [
+     "회원증을 먼저 만들지 않아도 돼요",
+     "부족한 만큼 배구공을 채워 최대 100개(Lv.1)까지 받아요",
+     "회원당 1회만 적립되고, 이미 Lv.1(배구공 100개) 이상이면 중복 적립되지 않아요"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R97_DESC_CHIPS",
+   "group": "round97",
+   "source": "97회차 공유 노트 484 — DESC 후속 칩을 조정 요청·거절 문장 짧게·기록 정리로 가른다",
+   "question": "체험학습 준비랑 학년 업무까지 혼자 맡았는데 부장님께 뭐라고 말할까요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_first_label": "어떻게 말할지 문장 만들기",
+    "follow_ups_labels_include": [
+     "거절 문장 짧게",
+     "기록 정리부터 하기"
     ],
     "follow_ups_min": 3,
     "daily_used": 0
