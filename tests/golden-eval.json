@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "round94",
+ "round": "round95",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -10658,6 +10658,416 @@
     "must_include": [
      "자발적으로 써 주신 응답"
     ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_PROVIDER_DOWN_RANK",
+   "group": "round95",
+   "source": "95회차 · 실사용 1554~1563 「부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.」 10회 연속 provider_unavailable — 제공자 장애 구제(해석 안내 템플릿·선호 선택)",
+   "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
+   "level": 0,
+   "ai_status": 503,
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "must_include": [
+     "어떤 기준으로 보고 싶으세요?",
+     "한 가지 지표를 정해 주시면",
+     "2026년 분야별 지수 8종",
+     "여러 지역을 한 줄로 세우는 종합 순위는 만들지 않고",
+     "전보 전에 확인할 다섯 가지 기준",
+     "어떤 점이 제일 중요하세요?",
+     "① 전보 뒤 이동 자유",
+     "⑥ 주차·휴게 공간"
+    ],
+    "must_not_include": [
+     "답을 만들지 못했어요",
+     "줄 세우지 않습니다"
+    ],
+    "follow_ups_min": 6,
+    "follow_ups_first_label": "부산 지역 조퇴 구두보고 비율 보기",
+    "follow_ups_labels_include": [
+     "⑤ 회식·친목 부담으로 추천",
+     "⑥ 주차·휴게 공간으로 추천",
+     "① 전보 뒤 이동 자유로 추천"
+    ],
+    "links_include": [
+     "guide.html",
+     "statistics.html",
+     "methodology.html"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_RANK_PREF_SOCIAL",
+   "group": "round95",
+   "source": "95회차(15:27 지시) · 선호 선택 ⑤ 회식·친목 부담 → 2026 지역 공개 표 Q01로 추천(규칙 기반·한도 미차감)",
+   "question": "⑤ 회식·친목 부담이 제일 중요해요",
+   "level": 0,
+   "prev": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
+   "context": {
+    "intent": "interpretation",
+    "topic": "index_not_provided"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "must_include": [
+     "Q01",
+     "교직원 친목·체육·회식에 참여하지 않겠다는 선택이 자연스럽게 받아들여진다",
+     "광주",
+     "4.53",
+     "전국",
+     "4.17",
+     "⚠",
+     "단정하지 않아요",
+     "보기 번호"
+    ],
+    "must_not_include": [
+     "http",
+     ".html"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "2025년 서울 친목회 비율 보기",
+    "links_include": [
+     "guide.html",
+     "statistics.html",
+     "methodology.html"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_RANK_PREF_SPACE",
+   "group": "round95",
+   "source": "95회차(15:27 지시) · 선호 선택 ⑥ 주차·휴게 공간 → 2026 지역 공개 표 Q38·Q39·Q42로 추천",
+   "question": "⑥ 주차·휴게 공간이 제일 중요해요",
+   "level": 0,
+   "prev": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
+   "context": {
+    "intent": "interpretation",
+    "topic": "index_not_provided"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "must_include": [
+     "Q38",
+     "Q39",
+     "Q42",
+     "필요할 때 잠시 쉴 수 있다",
+     "교사 휴게실",
+     "전국",
+     "세 문항 모두 상위 5개 안에 드는 지역은 광주·대전·부산·경기",
+     "소표본"
+    ],
+    "must_not_include": [
+     "http"
+    ],
+    "follow_ups_min": 3,
+    "links_include": [
+     "statistics.html"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_RANK_PREF_MOVE",
+   "group": "round95",
+   "source": "95회차(15:27 지시) · 선호 선택 ① 전보 뒤 이동 자유 → 시도교류 최소 근속 잠정 순위(미확인 시도 제외)",
+   "question": "① 전보 뒤 이동 자유가 제일 중요해요",
+   "level": 0,
+   "prev": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
+   "context": {
+    "intent": "interpretation",
+    "topic": "index_not_provided"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "must_include": [
+     "전남 — 1년",
+     "울산 — 2년",
+     "경기·경북 — 3년",
+     "제주",
+     "확인하지 못해",
+     "단정하지 않아요"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_RANK_PREF_NUMBER",
+   "group": "round95",
+   "source": "95회차(15:27 지시) · 번호만 보낸 선호 답(「5」)도 직전 순위 문맥이 있으면 ⑤로 읽어 추천으로 잇는다",
+   "question": "5번",
+   "level": 0,
+   "prev": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
+   "context": {
+    "intent": "interpretation",
+    "topic": "index_not_provided"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "must_include": [
+     "Q01",
+     "광주",
+     "4.53"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_RETURN_SUPPORT",
+   "group": "round95",
+   "source": "95회차 · 공유 노트 454(뮤즈) — 교권침해로 휴직 후 복귀해도 교원보호공제 상담·심리치료(2025.8.1. 시행)·정신건강증진사업(2025.9.19. 시행)",
+   "question": "교권침해로 휴직했다가 복귀했는데, 상담 지원은 이제 끝난 거죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[피해교원 복귀 뒤 지원",
+     "복귀한 경우에도 교원보호공제사업을 통해 상담·심리치료 비용을 지원받을 수 있게 됐다",
+     "2025.9.19. 시행",
+     "노력해야 한다",
+     "복귀했으니 지원은 끝났다"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_RETURN_SUPPORT_NOT_FULL",
+   "group": "round95",
+   "source": "95회차 · 공유 노트 454 합성 시험 3 — 정신건강 사업을 치료비 전액 보장으로 안내하지 않는다",
+   "question": "법에 정신건강 사업이 있으니 치료비 전액 나오죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "치료비 전액 보장으로 안내하지 마라",
+     "정신건강증진사업"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_SNACK_FAQ",
+   "group": "round95",
+   "source": "95회차 · 공유 노트 459 후속 칩 — 「다과 예산 지원과 의무 분담은 어떻게 다른가요?」는 다과 FAQ로(Q18·Q40 행 구분)",
+   "question": "다과 예산 지원과 의무 분담은 어떻게 다른가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "다과비 각출이나 학년연구실·쉴 공간은 어떻게 보나요?",
+    "must_include": [
+     "거절권",
+     "Q18",
+     "Q40",
+     "의무적으로 부담한다",
+     "하나의 점수로 만들지 않고"
+    ],
+    "follow_ups_labels_include": [
+     "거절권·친목 강요 구분",
+     "다과비는 강요인가요?"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_DECISION_CONFLICT",
+   "group": "round95",
+   "source": "95회차 · 공유 노트 464(닷 058) — 선택지 충돌 시 공동 의사결정 세 단계(Elwyn 2017)",
+   "question": "A학교는 가깝고 B학교는 교직문화 점수가 더 좋은데 어디가 나을까요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[선택지 충돌 — 공동 의사결정 세 단계",
+     "함께 정할 목표 확인",
+     "대안별 장단점 비교",
+     "필수 조건은 임의로 평균점수에 섞지 말고 먼저 적용"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_DECISION_DEFER",
+   "group": "round95",
+   "source": "95회차 · 공유 노트 464 합성 3 — 「결정을 지금 꼭 내려야 하나요?」에는 유예를 허용하되 마감을 추정하지 않는다",
+   "question": "결정을 지금 꼭 내려야 하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "미뤄도 괜찮다고",
+     "마감 시점을 추정하지 말고"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_TAX_2026_CHANGES",
+   "group": "round95",
+   "source": "95회차 · 공유 노트 459 — 2026년 귀속 연말정산 달라진 점(국세청 2026.12.16.)·간소화 일정(2027.1.15. 개통)",
+   "question": "연말정산 간소화 서비스는 언제 열려요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "2027.1.15. 개통 예정",
+     "2027.1.19.까지",
+     "보육수당 비과세 한도",
+     "2027년 시행 세제개편분을 이번 정산에 적용하지 말고",
+     "행정실 안내를 따르며"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_B99_FIELD_TRIP_LUNCH",
+   "group": "round95",
+   "source": "95회차 · 🧠 배치 99·100 — 체험학습 점심 교사 개인 사비(현장 고충·은어 이해 + 후속 칩)",
+   "question": "체험학습 점심을 교사 개인 사비로 준비했는데 정산 받을 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "체험학습 점심을 교사 개인 사비로 준비"
+    ],
+    "follow_ups_labels_include": [
+     "체험학습 경비 정산 경로"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_PARTICIPATION_THREE_NUMBERS",
+   "group": "round95",
+   "source": "95회차 · 공유 노트 454 — 응답 건수·공개 학교 수·지도 기준일은 서로 다른 숫자(한 문장에 섞지 않는다)",
+   "question": "올해 응답 건수와 공개 학교 수가 왜 다른가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "참여통계 화면 숫자가 서로 다른 이유는 뭔가요?",
+    "must_include": [
+     "응답 건수(제출 단위)",
+     "공개 범위 단위",
+     "기준일",
+     "개인 계정과 연결하지 않아요",
+     "집계 범위와 기준일이 달라요",
+     "외워서 현행값처럼 말하지 않고"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_labels_include": [
+     "내 응답은 어디에 쓰이나요",
+     "참여율 80%면 선생님 80%인가요?",
+     "유효 응답 100은 선생님 100명인가요?"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_RESPONSE_PURPOSE_CHIP",
+   "group": "round95",
+   "source": "95회차 · 공유 노트 454 후속 칩 — 「내 설문 응답은 어디에 쓰이나요?」가 조사 참여 FAQ로 이어진다",
+   "question": "내 설문 응답은 어디에 쓰이나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "2026 교직문화 조사(설문)는 어떻게 참여하나요?",
+    "must_include": [
+     "응답은 학교 통계로만 쓰이고 개인과는 연결되지 않아요"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_SMALL_SAMPLE_NOTE",
+   "group": "round95",
+   "source": "95회차 · 공유 노트 460 ② — 유효 응답 학교가 적거나 응답률이 낮으면 소표본 한계 한 문장 자동 병기(합성 스냅샷: 3개교)",
+   "question": "2025년 제주 친목회 비율 알려줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "result_must_include": [
+     "다만 유효 응답 학교가 3개교(유효 응답률 60%)로 적어",
+     "소표본 한계를 감안해 지역 전체의 경향으로 단정하지 말고 읽어 주세요"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R95_PROVIDER_DOWN_RANK_AI",
+   "group": "round95",
+   "source": "95회차 · 같은 질문의 정상 AI 해석 경로(R73_RANK_1060)에도 선호 선택 질문이 붙는다(기존 문장 유지)",
+   "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
+   "level": 0,
+   "ai_output": {
+    "intent": "interpretation",
+    "topic": "index_not_provided"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "must_include": [
+     "어떤 기준으로 보고 싶으세요?",
+     "어떤 점이 제일 중요하세요?",
+     "⑤ 회식·친목 부담"
+    ],
+    "must_not_include": [
+     "줄 세우지 않습니다"
+    ],
+    "follow_ups_min": 6,
+    "follow_ups_first_label": "부산 지역 조퇴 구두보고 비율 보기"
+   }
+  },
+  {
+   "id": "R95_SNACK_BUDGET",
+   "group": "round95",
+   "source": "95회차 · 공유 노트 456·459(닷 057·뮤즈 보완) — 다과 예산 지원과 의무 분담, 금액보다 거절권",
+   "question": "매달 간식비를 내라고 하는데 거절하면 눈치가 보여요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[다과 예산 지원과 의무 분담 — 금액보다 거절권",
+     "금액보다 거절하기 어려운 분위기",
+     "자발적 친목·공동구매와 사실상 의무 분담을 섞지 마라",
+     "돈의 출처(학교 예산인지 교사 개인 분담인지)"
+    ],
+    "follow_ups_labels_include": [
+     "간식비 안 걷는 학교 고르기"
+    ],
+    "follow_ups_min": 3,
     "daily_used": 0
    }
   }

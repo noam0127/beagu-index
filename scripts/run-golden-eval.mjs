@@ -22,6 +22,7 @@ import {
   resetEdgeHarness,
   askEdge,
   setAiOutput,
+  setAiStatus,
   setAssistantReply,
   getAssistantSystems,
   getAssistantPayloads,
@@ -105,6 +106,8 @@ export async function runGoldenEval({ write = true, updateBaseline = false, sile
   const t0 = Date.now();
   for (const c of set.cases) {
     resetEdgeHarness();
+    // 95회차 — 제공자 장애 구제(provider_down) 시험: 해석 제공자 호출을 실패(503 등)로 모의한다.
+    if (c.ai_status) setAiStatus(c.ai_status);
     if (c.ai_output) setAiOutput(c.question, c.ai_output);
     if (c.assistant_reply !== undefined) setAssistantReply(c.assistant_reply);
     const started = Date.now();
