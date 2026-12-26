@@ -1,0 +1,130 @@
+/* v2.02.28h · 지역 · 교육지원청 나란히 비교 (web_feedback_v1 #102). Public Lv.0. */
+/* 1. 모드 전환 (학교 비교 | 지역 · 교육지원청 비교) */
+.compare-mode-switch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 14px;padding:8px;border:1px solid #d7e4f4;border-radius:14px;background:linear-gradient(180deg,#fff,#f5f9ff);max-width:100%;min-width:0}
+.compare-mode-switch button{flex:0 1 auto;min-height:42px;padding:10px 16px;border:1px solid #cfdff3;border-radius:10px;background:#fff;color:#2a5588;font-size:13px;font-weight:850;letter-spacing:-.02em;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.compare-mode-switch button:hover:not([aria-pressed="true"]){background:#edf4ff;border-color:#9ab8e3}
+.compare-mode-switch button[aria-pressed="true"]{background:#1d58a6;border-color:#1d58a6;color:#fff;box-shadow:0 4px 12px #1d58a633}
+.compare-mode-hint{margin:0 6px;flex:1 1 200px;min-width:0;font-size:11px;color:#6a809c;line-height:1.55;word-break:keep-all}
+body.beagu-compare-mode-region #compareLv1AuthPanel,
+body.beagu-compare-mode-region #compareLv2Upgrade,
+body.beagu-compare-mode-region .controls.compare-search-only,
+body.beagu-compare-mode-region .comparison-workspace{display:none!important}
+
+/* 학교 비교 페이지의 데스크탑 2단 그리드(style beagu-wide-workspaces)에서 모드 탭과 지역 작업영역은 전체 폭을 쓴다. */
+@media(min-width:1100px){
+  body.beagu-page-compare main.shell > #compareModeSwitch,
+  body.beagu-page-compare main.shell > #regionCompareWorkspace{grid-column:1/-1;min-width:0}
+}
+
+/* 2. 지역 비교 작업영역 */
+.region-compare-workspace{min-width:0;max-width:100%;margin:0 0 24px}
+.region-compare-intro{padding:24px 28px 22px;min-width:0}
+.region-compare-intro h2{margin:0;font-size:24px;letter-spacing:-.05em;color:#183862;line-height:1.3}
+.region-compare-lead{margin:8px 0 0;font-size:12.5px;color:#5e7591;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+.region-compare-lead strong{color:#1d58a6}
+.region-picker{margin-top:20px;min-width:0}
+.region-picker h3,.region-selected-head h3{margin:0;font-size:15px;color:#1d4a82;letter-spacing:-.03em}
+.region-search-field{margin-top:12px;max-width:100%;min-width:0}
+.region-search-field label{display:block;margin-bottom:6px;font-size:11px;font-weight:800;color:#5d7695}
+.region-search-field .search-wrap{position:relative;display:flex;align-items:center;gap:6px;min-width:0}
+.region-search-field input[type="search"]{flex:1 1 auto;min-width:0;width:100%;height:44px;border:1px solid #cfdff3;border-radius:10px;padding:0 12px;font-size:14px;color:#1d3f6d;background:#fff}
+.region-search-field input[type="search"]:focus{border-color:#7ea9e0;outline:3px solid #b6d1f7;outline-offset:1px}
+.region-search-field .search-clear{flex:0 0 auto;min-height:38px;border:1px solid #dae5f2;border-radius:9px;background:#fff;color:#395a81;font-size:12px;font-weight:800;padding:0 10px}
+.region-scope-filter{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.region-scope-filter button{min-height:36px;padding:7px 13px;border:1px solid #d3e1f2;border-radius:999px;background:#fff;color:#395a81;font-size:12px;font-weight:820;line-height:1.3}
+.region-scope-filter button[aria-pressed="true"]{background:#e7f0ff;border-color:#7fa8dd;color:#1b4f96}
+.region-picker-count{margin:10px 2px 0;font-size:11px;color:#6a809c;line-height:1.5}
+.region-search-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:8px;margin-top:8px;padding:8px;max-height:310px;overflow-y:auto;overflow-x:hidden;border:1px solid #dae4f1;border-radius:12px;background:#fbfdff;min-width:0}
+.region-result-empty{grid-column:1/-1;margin:0;padding:14px 8px;font-size:12px;color:#6a809c;text-align:center;line-height:1.6;word-break:keep-all}
+.region-result{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;width:100%;text-align:left;border:1px solid #d7e4f4;background:#fff;border-radius:10px;padding:9px 10px;color:#244f85;line-height:1.4}
+.region-result:hover{border-color:#9ab8e3;background:#f4f9ff}
+.region-result.is-selected{background:#e8f1ff;border-color:#7fa8dd}
+.region-result .region-result-name{font-size:12.5px;font-weight:840;overflow-wrap:anywhere;word-break:keep-all}
+.region-result .region-result-sub{font-size:10.5px;color:#7a8ea7;font-weight:650;overflow-wrap:anywhere}
+.region-scope-badge{display:inline-block;padding:1px 6px;border-radius:6px;background:#e9f1fd;color:#2c62aa;font-size:10px;font-weight:850;line-height:1.5}
+.region-scope-badge.scope-national{background:#e6f4ea;color:#1f6b3a}
+.region-scope-badge.scope-office{background:#eef0fb;color:#474d9c}
+.region-selected-panel{margin-top:20px;min-width:0}
+.region-selected-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.region-selected-head h3{margin-right:auto}
+.region-picked{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.region-pick-card{display:flex;align-items:flex-start;gap:8px;min-width:0;border:1px solid #d7e4f4;background:linear-gradient(180deg,#fff,#f7faff);border-radius:13px;padding:11px 12px;box-shadow:0 5px 16px #1a4f9208}
+.region-pick-index{flex:0 0 auto;display:inline-flex;justify-content:center;align-items:center;min-width:24px;height:24px;border-radius:7px;background:#2563b9;color:#fff;font-size:11px;font-weight:850}
+.region-pick-body{flex:1 1 auto;min-width:0}
+.region-pick-name{margin:2px 0 0;font-size:13px;font-weight:850;color:#183f71;line-height:1.4;overflow-wrap:anywhere;word-break:keep-all}
+.region-pick-sub{margin:3px 0 0;font-size:10.5px;color:#7488a1;line-height:1.45;overflow-wrap:anywhere}
+.region-pick-remove{flex:0 0 auto;min-width:28px;height:28px;border:1px solid #f2d9db;border-radius:7px;background:#fff;color:#ac5260;font-size:13px;font-weight:800;padding:0 6px}
+
+/* 3. 비교 표 */
+.region-compare-results{margin-top:18px;min-width:0;max-width:100%}
+.region-results-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px}
+.region-results-head h3{margin:0;font-size:19px;color:#183862;letter-spacing:-.04em}
+.region-compare-scroll{margin-top:12px;overflow-x:auto;overflow-y:hidden;max-width:100%;border:1px solid #dae4f1;border-radius:13px;background:#fff;scrollbar-color:#cad8eb transparent;-webkit-overflow-scrolling:touch}
+.region-compare-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12px}
+.region-compare-table thead th{position:sticky;top:0;z-index:6;background:#eaf2fd;color:#1e4d86;padding:12px 13px;text-align:left;vertical-align:top;border-bottom:1px solid #cfdff3;min-width:195px;max-width:280px;line-height:1.4}
+.region-compare-table thead th:first-child{left:0;z-index:8;min-width:215px;width:215px;max-width:215px;box-shadow:3px 0 10px #12365a12}
+.region-compare-table tbody th{position:sticky;left:0;z-index:4;background:#f6f9fe;color:#536c8c;font-weight:770;padding:11px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #e1eaf5;min-width:215px;width:215px;max-width:215px;box-shadow:3px 0 10px #12365a12;line-height:1.55;overflow-wrap:anywhere;word-break:keep-all}
+.region-compare-table tbody td{padding:11px 12px;vertical-align:top;border-bottom:1px solid #e8eef7;color:#385475;line-height:1.5;min-width:195px;max-width:280px;overflow-wrap:anywhere;word-break:keep-all}
+.region-compare-table tbody tr:nth-child(even) td{background:#fbfdff}
+.region-compare-table .region-group-row th{position:static;left:auto;z-index:1;background:#e1ecfa;color:#22538e;font-size:11.5px;font-weight:850;letter-spacing:.01em;padding:10px 14px;text-align:left;box-shadow:none;min-width:0;width:auto;max-width:none;white-space:normal;border-bottom:1px solid #ccdcef}
+.region-compare-table .region-subgroup-row th{position:static;left:auto;z-index:1;background:#eef5ff;color:#1d4f91;font-size:12px;font-weight:850;padding:9px 14px;text-align:left;box-shadow:none;min-width:0;width:auto;max-width:none;border-bottom:1px solid #d8e6f7}
+.region-compare-table .region-q-title-row th{position:static;left:auto;z-index:1;background:#f0f6ff;color:#1d4e8c;font-size:12px;font-weight:840;padding:10px 12px;text-align:left;box-shadow:none;min-width:0;width:auto;max-width:none;line-height:1.55;overflow-wrap:anywhere;word-break:keep-all;border-bottom:1px solid #d5e4f6}
+.region-col-head{display:flex;flex-direction:column;gap:4px;min-width:0}
+.region-col-name{font-size:13px;font-weight:860;color:#1b4b89;line-height:1.4;overflow-wrap:anywhere;word-break:keep-all}
+.region-col-sub{font-size:10.5px;font-weight:700;color:#6888b2;line-height:1.45;overflow-wrap:anywhere}
+.region-q-label{display:block;font-size:11.5px;font-weight:780;color:#365b86;line-height:1.55}
+.region-value{display:block;font-size:14px;font-weight:860;color:#173f73;line-height:1.4;overflow-wrap:anywhere}
+.region-q-title-row .region-measure{font-size:10.5px;font-weight:700;color:#6f88a8;margin-left:6px}
+.region-metric-sub{display:block;margin-top:2px;font-size:10.5px;font-weight:650;color:#7589a3;line-height:1.45;overflow-wrap:anywhere}
+.region-opt-label{display:block;font-size:10.5px;font-weight:650;color:#4c6788;line-height:1.45;overflow-wrap:anywhere}
+.region-flag{display:inline-block;margin-top:4px;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:850;line-height:1.5;white-space:normal}
+.region-flag.low{background:#fff3e0;color:#a25a00;border:1px solid #f1d3a6}
+.region-flag.fallback{background:#eef0fb;color:#474d9c;border:1px solid #cfd4f1}
+.region-missing{color:#8fa0b6!important;font-size:11.5px}
+.region-opt-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.region-opt-list li{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.region-opt-list .region-opt-label{flex:1 1 auto;min-width:0}
+.region-opt-list .region-opt-pct{flex:0 0 auto;font-size:10.5px;font-weight:820;color:#1f5394;white-space:nowrap}
+.region-compare-caption{margin:10px 2px 0;font-size:11px;color:#6a809c;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+
+/* 4. 문항별 상세 */
+.region-questions-panel{margin-top:16px;padding:20px 22px;min-width:0;max-width:100%}
+.region-questions-panel h4{margin:0;font-size:16px;color:#183862;letter-spacing:-.03em}
+.region-questions-lead{margin:6px 0 0;font-size:11.5px;color:#6a809c;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.region-questions-load{margin-top:12px}
+.region-question-year-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.region-question-year-tabs button{min-height:38px;padding:8px 14px;border:1px solid #d3e1f2;border-radius:10px;background:#fff;color:#395a81;font-size:12.5px;font-weight:850;line-height:1.3}
+.region-question-year-tabs button[aria-pressed="true"]{background:#1d58a6;border-color:#1d58a6;color:#fff}
+.region-question-note{margin:10px 0 0;font-size:11px;color:#6a809c;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.region-question-scroll{margin-top:10px}
+
+/* 5. 주의사항 */
+.region-compare-notes{margin-top:16px;border:1px solid #dae4f1;border-radius:13px;background:#fbfdff;padding:4px 16px 10px;min-width:0}
+.region-compare-notes summary{cursor:pointer;padding:10px 0;font-size:13px;font-weight:850;color:#1d4a82}
+.region-note-list{margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.region-note-list li{font-size:11.5px;color:#4f6683;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.region-note-list strong{color:#244f85}
+.region-note-dynamic{margin:8px 0 0;font-size:11px;color:#6a809c;line-height:1.6;word-break:keep-all}
+
+/* 6. 반응형 */
+@media(max-width:1120px){.region-picked{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+  .compare-mode-switch{padding:6px;gap:6px}
+  .compare-mode-switch button{flex:1 1 calc(50% - 6px);padding:10px 8px;font-size:12.5px;min-height:44px}
+  .compare-mode-hint{flex:1 1 100%;margin:0 2px 2px}
+  .region-compare-intro{padding:18px 15px 16px}
+  .region-compare-intro h2{font-size:20px}
+  .region-search-results{grid-template-columns:minmax(0,1fr);max-height:260px;padding:6px}
+  .region-picked{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .region-selected-head{gap:6px}
+  .region-selected-head h3{flex:1 1 100%}
+  .region-compare-table thead th:first-child{min-width:132px;width:132px;max-width:132px;padding:10px 9px}
+  .region-compare-table tbody th{min-width:132px;width:132px;max-width:132px;padding:10px 9px;font-size:11px}
+  .region-compare-table thead th,.region-compare-table tbody td{min-width:152px;max-width:210px;padding:10px 9px}
+  .region-compare-table .region-group-row th,.region-compare-table .region-subgroup-row th,.region-compare-table .region-q-title-row th{padding:9px 10px}
+  .region-questions-panel{padding:16px 13px}
+}
+@media(max-width:390px){
+  .region-picked{grid-template-columns:minmax(0,1fr)}
+  .compare-mode-switch button{flex:1 1 100%}
+}

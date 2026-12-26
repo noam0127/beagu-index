@@ -86,7 +86,7 @@ check('methodology unified phrase appears 3 times', meth.split(unified).length -
 check('methodology section 5 keeps lock vs unpublished terms', meth.includes('🔒 잠금은 위 네 가지와 달라요') && meth.includes('<td>미공개</td>'));
 
 // ── 3. statistics.html · statistics-compare.js (백로그 62) ──────────────────
-check('stats compare script rev bumped', stats.includes('<script src="js/statistics-compare.js?v=20261226-v202228g"></script>'));
+check('stats compare script rev bumped', stats.includes('<script src="js/statistics-compare.js?v=20261226-v202228h"></script>'));
 check('stats old compare rev gone', !stats.includes('statistics-compare.js?v=20261223-menu-unify-r2'));
 check('stats ai level locked label', stats.includes('<small id="compareAiLevel">🔒 Lv.2부터</small>'));
 check('stats legend distinguishes 미공개 vs lock', stats.includes('「미공개」로') && stats.includes('「🔒 Lv.1부터」·「🔒 Lv.2부터」'));
