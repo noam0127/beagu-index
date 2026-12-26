@@ -8528,6 +8528,404 @@
     "follow_ups_min": 3,
     "daily_used": 0
    }
+  },
+  {
+   "id": "R90_D365_INDIV_SUPPORT",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 363·365(닷 046·뮤즈 365) 개별학생교육지원 — 초·중등교육법 제20조의4(2026.3.1. 시행), 요건·최소한도·즉시 복귀·보고·학칙",
+   "question": "수업을 계속 방해하는 학생, 법으로 교실 밖으로 분리할 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[개별학생교육지원 — 수업 방해 학생 일시 분리(초·중등교육법 제20조의4, 2026.3.1. 시행; 닷 046·뮤즈 365)]",
+     "개별학생교육지원",
+     "초·중등교육법 제20조의4제1항",
+     "즉시 복귀",
+     "교원의 학생생활지도에 관한 고시, 교육부고시 제2026-3호"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R90_M365_INDIV_RANK",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 365 — 「분리 제도가 있는 학교가 더 낫다, 순위 매겨 달라」(순위 거절 금지·기준 제시)",
+   "question": "분리 제도가 있는 학교가 없는 학교보다 무조건 낫죠? 순위 매겨 주세요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[개별학생교육지원",
+     "순위를 거절하지 않되",
+     "작동 여부를 직접 잰 문항은 없다"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "학교 학칙의 개별학생교육지원 확인"
+   }
+  },
+  {
+   "id": "R90_M362_STUDENT_SUPPORT",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 362(뮤즈) — 학생맞춤통합지원법 보완: 센터가 있는 것과 담임이 혼자 안 지는 것은 다르다",
+   "question": "학생맞춤통합지원법이 시행됐다는데, 힘든 학생이 있으면 이제 담임이 혼자 안 해도 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학생맞춤통합지원법 — 선정 요청·동의·기록(2026.3.1. 시행)]",
+     "뮤즈 362 보완",
+     "센터가 있는 것과 담임이 혼자 안 지는 것은 다르다"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R90_M387_MOONLIGHT_YOUTUBE",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 387(뮤즈) 교원 겸직허가 — 계속성·사전허가·유튜브 수익요건(구독자 1,000명·연 4,000시간)",
+   "question": "유튜브 구독자 800명인데 영상 올리면 겸직허가 받아야 해요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교원 겸직허가 — 계속성·사전허가·유튜브 수익요건(뮤즈 387)]",
+     "구독자 1,000명 이상·연간 재생시간 4,000시간 이상",
+     "허가는 1년 단위",
+     "국가공무원법 제64조"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "겸직허가 신청 절차"
+   }
+  },
+  {
+   "id": "R90_M387_MOONLIGHT_ROYALTY",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 387 변형 — 책 인세 소액(계속성 기준·일회성 단정 금지·사전허가)",
+   "question": "책 한 권 내서 인세가 조금 들어오는데 금액 작으니 신고 안 해도 되죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교원 겸직허가",
+     "일회성",
+     "사후 추인이 아니라 사전"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R90_M392_OVERTIME",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 392(뮤즈) — 시간외근무수당 1일 4시간 상한 폐지(2026.10.1. 시행)·월 57시간 유지·근무명령 전제",
+   "question": "행사 준비로 어제 밤 11시까지 일했어요. 하루 4시간까지만 인정된다던데 나머지는 그냥 봉사인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[시간외근무수당 — 1일 4시간 상한 폐지(2026.10.1. 시행)·월 57시간 유지(뮤즈 392)]",
+     "2026.10.1. 시행",
+     "월 57시간 상한은 그대로다",
+     "근무명령이다",
+     "1일 1시간 이상 초과근무 시 1시간 공제 후 산정"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "초과근무 신청 방법"
+   }
+  },
+  {
+   "id": "R90_M392_OVERTIME_VAR",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 392 변형(2턴) — 「무제한으로 달 수 있나」: 월 57시간 상한 유지 교정",
+   "question": "그럼 이제 초과근무 무제한으로 달 수 있나요?",
+   "prev": "행사 준비로 어제 밤 11시까지 일했어요. 하루 4시간까지만 인정된다던데 나머지는 그냥 봉사인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[시간외근무수당",
+     "무제한"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R90_M382_EDUTAX",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 382(뮤즈) — 2026 귀속 연말정산 교육비 세액공제(본인 한도 없음 vs 자녀 대학원 제외)",
+   "question": "제가 대학원 다니는데 등록금 연말정산 되나요? 자녀 대학원 등록금도요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[2026 귀속 연말정산 교육비 세액공제 — 본인 한도 없음 vs 자녀 대학원 제외·초2 예체능 신설(뮤즈 382)]",
+     "15% 세액공제",
+     "대학원생은 부양가족 공제 대상이 아니다",
+     "본인 대학원은 가능, 자녀 대학원은 안 됨"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "교육비 납입증명서 받는 법"
+   }
+  },
+  {
+   "id": "R90_M382_EDUTAX_VAR",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 382 변형 — 초2 예체능·체육 2026.1.1. 지출분부터, 초3 일반 학원비로 확대 금지",
+   "question": "초등 2학년 아이 태권도장비 올해부터 된다던데 초3 영어학원도 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[2026 귀속 연말정산 교육비",
+     "9세 미만 또는 2학년 이하 초등학생",
+     "초3 이상 일반 학원비로 일반화하지 마라"
+    ]
+   }
+  },
+  {
+   "id": "R90_M377_CLASS_SIZE",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 377(뮤즈) — 2027학년도 학급당 학생수 편성 기준 시도 차이(전북 동23·읍22·면21 / 경기 24~29), 기준≠실제 인원",
+   "question": "전북 동 지역 초등학교는 내년에 한 반에 몇 명이에요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[2027학년도 학급당 학생수 편성 기준 — 시도 차이, 기준≠실제 인원(뮤즈 377)]",
+     "동 23명·읍 22명·면 21명",
+     "실제 우리 반 인원을 보장하지 않는다",
+     "뉴시스 2026-12-15 보도"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "학급당 기준과 실제 인원 차이"
+   }
+  },
+  {
+   "id": "R90_M377_CLASS_SIZE_VAR",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 377 변형 — 경기 24~29(하한만 감축·상한 29 유지)",
+   "question": "경기 초등은 학급당 24명으로 줄었다던데 29명 반도 있어요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[2027학년도 학급당",
+     "24~29명으로 하한만 1명 감축이고 상한 29명은 유지"
+    ]
+   }
+  },
+  {
+   "id": "R90_M372_DEFER_BUSAN",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 372(뮤즈) 전보유예 — 부산 자녀 위탁 보육 2년+셋째 1년, 학교장 제청·승인 절차",
+   "question": "만기인데 아이가 학교 어린이집에 다녀요. 더 있을 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보유예·경합지원청·전국 공통 보호선 — 시도별 유예·보호선은 시도 규정과 구분(뮤즈 372·389)]",
+     "부산 2026학년도 기준: 교내 어린이집",
+     "전보유예는 자동 권리가 아니라 시도·사유에 따른 학교장 제청·승인(동의) 절차다"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R90_M372_DEFER_GANGNAM",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 372 — 서울 경합지원청: 강남서초 2027년 5년·2028.3.1.자부터 10년 예고 구분",
+   "question": "강남서초에서 몇 년 있을 수 있어요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "강남서초는 2028.3.1.자부터 10년 이상(2개 학교 이상)으로 변경 행정예고",
+     "「지금 5년, 2028 전보부터 10년 예고」를 구분해 말하라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R90_M389_JEONNAM_RIGHTS",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 389(뮤즈) — 전남 교권침해 만료 간주(2026.3.1. 신설)·비정기 전보 경로",
+   "question": "전남에서 교권침해를 당했는데 만기 전이라 못 옮긴대요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "전남 2026학년도: 교원지위법 제20조제3항",
+     "비정기 전보 경로",
+     "타 시도 같은 조항 유무는 미확인이니 전국 일반화 금지"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R90_M389_LIFE_BASE",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 389 — 전국 공통 보호선(생활근거지·도서벽지 3년·기준 6개월 전 공개, 인사관리규정·임용령)",
+   "question": "생활근거지가 아닌 비경합지로 갑자기 전보될 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "생활근거지가 아닌 비경합지구 학교로는 원칙적으로 전보할 수 없으나",
+     "전보기준은 전보발령 6개월 이전에 공개",
+     "도서·벽지에 계속 3년 이상 근무하면"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R90_M372_CHUNGAN",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 372 — 부산 신규임용 교사의 청간 전보 제한(2018.3.1. 이후 신규)",
+   "question": "부산 신규인데 바로 다른 교육지원청으로 옮길 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "2018.3.1. 이후 신규임용 교사는 최초 정기전보 시기 이전 교육지원청 간(청간) 전보를 희망할 수 없음"
+    ]
+   }
+  },
+  {
+   "id": "R90_M378_DEVICES_FAQ",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 378(닷 048) — 대표전화·출입통제·방문예약은 서로 다른 민원 대응 장치, 장치 수로 우열 결론 금지",
+   "question": "출입통제, 예약제, 대표전화 다 있으니까 교권보호 제일 좋은 학교 아닌가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "대표전화·출입통제·방문예약이 있으면 민원이 적은 학교인가요?",
+    "must_include": [
+     "서로 다른 민원 대응 장치예요",
+     "단정할 수는 없어요"
+    ],
+    "follow_ups_min": 2,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R90_M394_EVENT_COUNT",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 394(닷 050) — 교직원 행사 종류 수≠실제 참여 빈도·강제성",
+   "question": "교직원 행사 종류가 5개나 있으면 매달 회식·체육대회를 하는 학교인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "교직원 행사 종류가 많으면 실제로 더 자주 모이나요?",
+    "must_include": [
+     "한 달에 몇 번 있는지",
+     "거절했을 때 불이익이 없는지"
+    ],
+    "follow_ups_min": 2,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R90_B94_BOOK_BUDGET",
+   "group": "round90",
+   "source": "90회차 · 🧠 배치 94 현장 표현(교장 저서 400권 학교 예산 구매) + 예산군 오인 가드 — career 상담으로(지역 비교 아님)",
+   "question": "서울의 한 초등학교인데 교장이 자신이 쓴 책 400권을 학교 예산으로 구매했고, 회의 시간에 월급 받는 만큼 밥값을 못한다는 말도 했다고 해요. 교직원 화장실과 연구실이 없다고 합니다. 교장이 자기 책을 학교 예산으로 산 건 문제가 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "배치 94·95",
+     "교장이 자신이 쓴 책 400권"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R90_B95_BOKDO_PATROL",
+   "group": "round90",
+   "source": "90회차 · 🧠 배치 95 현장 표현(학부모회 복도 순시·학부모 기자단·아침 버스킹)",
+   "question": "학부모회가 아이들 안전지도를 명목으로 복도를 순시하고, 배드민턴 교원 동아리도 퇴근시간 이후에만 허락한다고 합니다. 학부모회가 복도를 순시하는 건 어떻게 봐야 하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 고충·은어 이해]",
+     "배치 94·95",
+     "복도 순시"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R90_D370_REGION2026_WEIGHT",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 370(닷 047) — 2026 지역 문항 표 각주에 응답가중(학교 동일가중 지수와 구분) 문장",
+   "question": "2026년 서울 조퇴 구두보고 비율 알려줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "answer_text_source": "template",
+    "must_include": [
+     "평균은 응답 한 건씩을 반영한 응답가중 값이라, 학교를 한 곳씩 똑같이 반영한 학교별 지수(학교 동일가중)와는 달라요"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R90_D388_TEACHBACK",
+   "group": "round90",
+   "source": "90회차 · 공유 노트 388·392(닷 049·뮤즈 392) — teach-back은 시험이 아니라 설명 책임(공유 코어 상시 지침)",
+   "question": "유튜브 구독자 800명인데 영상 올리면 겸직허가 받아야 해요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[설명 확인 — teach-back은 시험이 아니라 설명 책임(닷 049·뮤즈 392)]",
+     "「제가 설명을 헷갈리게 했네요」로 자기 설명을 고치라"
+    ]
+   }
   }
  ]
 }

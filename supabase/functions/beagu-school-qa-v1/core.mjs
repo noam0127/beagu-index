@@ -68,7 +68,7 @@ export const SITE_FEATURE_MAP = Object.freeze([
   Object.freeze({ id: "compare", label: "학교 비교", href: "statistics.html?compare={school_id}:{year}", when: "두 학교 이상 또는 같은 학교 연도 비교" }),
   Object.freeze({ id: "statistics", label: "통계·비교", href: "statistics.html", when: "지역 통계와 학교 비교 시작" }),
   Object.freeze({ id: "guide_hub", label: "실전 가이드", href: "guide.html", when: "사용법·제도·지표 읽는 법" }),
-  Object.freeze({ id: "culture_reports", label: "교직문화 리포트", href: "culture-reports.html", when: "교직문화 해석 글과 실전 가이드 목록" }),
+  Object.freeze({ id: "culture_reports", label: "교직문화 리포트(실전 가이드)", href: "culture-reports.html", when: "지금 공개된 실전 가이드 목록(연구 리포트 글은 현재 공개 목록에 없음)" }),
   Object.freeze({ id: "research", label: "조사 현황·연구", href: "research.html", when: "2023~2026 조사 현황·인용·방법" }),
   Object.freeze({ id: "methodology", label: "배구지수 읽는 법", href: "methodology.html", when: "백분위·산식·해석 기준" }),
   Object.freeze({ id: "faq", label: "자주 묻는 질문", href: "faq.html", when: "자료 없음·잠금·QR·게임포인트" }),
@@ -163,7 +163,7 @@ const SITE_GUIDE_RULES = Object.freeze([
   [/공개\s*기준|공개\s*승인|열람\s*기준|개인정보/u, "자료 공개·열람 기준", "release-policy.html"],
   [/백분위|산식|읽는\s*법|해석\s*기준|방법론/u, "배구지수 읽는 법", "methodology.html"],
   [/조사\s*현황|연구|인용|표본|응답\s*수/u, "조사 현황·연구", "research.html"],
-  [/교직문화\s*리포트|리포트\s*목록|실전\s*가이드/u, "교직문화 리포트", "culture-reports.html"],
+  [/교직문화\s*리포트|리포트\s*목록|실전\s*가이드/u, "교직문화 리포트(실전 가이드 목록)", "culture-reports.html"],
   [/학교\s*mbti|문화\s*유형|16유형/iu, "학교 MBTI", "school-mbti.html"],
   [/훈장|명예의\s*전당|인증샷/u, "명예의 전당", "honor-hall.html"],
   [/게임포인트|게임\s*기록|트로피/u, "역대 게임 기록", "arcade-history.html?rank=total"],
@@ -646,6 +646,9 @@ function findRegionMentions(raw) {
       from = idx + 1;
       const before = idx === 0 ? "" : text[idx - 1];
       if (before && /[가-힣a-z0-9]/u.test(before)) continue;
+      // 90회차(닷 094 예산) — 「학교 예산」「사업 예산」처럼 일반 낱말과 겹치는 지명 줄기(예산→예산군)는
+      // 「예산군」 전체 표기이거나 앞에 충남 관할이 있을 때만 지역으로 읽는다.
+      if (key === "예산" && text[idx + key.length] !== "군" && !/충남|충청남도|충청/u.test(text.slice(Math.max(0, idx - 6), idx))) continue;
       if (!regionBoundaryAfterOk(text.slice(idx + key.length))) continue;
       upsert(idx, key.length, { type: "sigungu", candidates: [...entries] });
     }
@@ -1971,6 +1974,26 @@ export function checkDailyLimit(input = {}) {
 
 export const SERVICE_FAQ = Object.freeze([
   Object.freeze({
+    id: "complaint-response-devices",
+    title: "대표전화·출입통제·방문예약이 있으면 민원이 적은 학교인가요?",
+    url: "methodology.html",
+    urlLabel: "배구지수 읽는 법",
+    keywords: ["대표전화", "출입통제", "방문예약", "방문 예약", "예약제", "민원 대응 장치", "민원 장치"],
+    pattern: /(?:대표전화|출입통제|방문\s*예약|예약제)[^.?!\n]{0,40}(?:민원|교권|효과|좋은\s*학교|나은|적나요|적은|낫|순위|장치|안전|제일)/,
+    exclude: /비율|몇\s*%|통계|알려줘\s*$|[가-힣]{2,}초(?:등학교)?\s/,
+    answer: "대표전화·출입통제·방문예약은 서로 다른 민원 대응 장치예요. 대표전화는 연락 창구를 하나로 모으는 장치, 출입통제는 학교 안 출입 절차를 정하는 장치, 방문예약제는 방문 시간과 절차를 조정하는 장치예요.\n\n제도가 있다는 사실은 확인할 수 있지만, 그것만으로 민원이 적거나 교권보호가 더 잘 된다고 단정할 수는 없어요. 방문이 갑자기 이뤄졌을 때 누가 안내하는지, 민원이 들어오면 누가 함께 대응하는지, 장치가 실제로 작동하는지가 따로 확인할 부분이에요.\n\n여러 장치가 있다는 점을 학교 우열이나 효과로 결론짓지 않고, 전화와 방문 중 어떤 상황이 더 걱정되는지부터 여쭤볼게요.",
+  }),
+  Object.freeze({
+    id: "event-count-meaning",
+    title: "교직원 행사 종류가 많으면 실제로 더 자주 모이나요?",
+    url: "methodology.html",
+    urlLabel: "배구지수 읽는 법",
+    keywords: ["행사 종류", "교직원 행사", "행사 보기", "행사 몇 개", "행사 항목"],
+    pattern: /행사[^.?!\n]{0,10}(?:종류|몇\s*개|보기|항목)|종류가?\s*\d+\s*개(?:나)?[^.?!\n]{0,12}행사/,
+    exclude: /비율|몇\s*%|통계|[가-힣]{2,}초(?:등학교)?\s*행사|행사.*알려줘.*초/,
+    answer: "교직원 행사 보기에 여러 종류가 적혀 있다는 것은, 그만큼 여러 종류의 행사가 있는지를 물은 응답이 있었다는 뜻이에요. 한 달에 몇 번 있는지, 실제로 얼마나 참석하는지와는 다른 값이에요.\n\n비정기 행사인지 정기 행사인지, 참여를 거절했을 때 불이익이 없는지도 따로 확인해야 해요. 행사가 적어도 의무 참석이나 업무 분담 때문에 힘들 수 있고, 원해서 함께하는 행사라면 관계에 도움이 될 수도 있어요.\n\n선생님이 궁금하신 건 행사가 얼마나 자주 있는지인가요, 아니면 빠져도 불이익이 없는지인가요?",
+  }),
+  Object.freeze({
     id: "participation-rate",
     title: "참여율 80%면 선생님 80%가 답한 건가요?",
     url: "methodology.html",
@@ -2551,6 +2574,8 @@ export const SERVICE_FAQ = Object.freeze([
 // 링크는 같은 사이트의 .html 경로만 쓴다(isSafeSiteAnswerLinkHref).
 // ---------------------------------------------------------------------------
 export const SERVICE_FAQ_EXTRAS = Object.freeze({
+  "complaint-response-devices": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자주 묻는 질문 모음", "faq.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["민원 공동 대응 확인", "민원 방패·악성 민원 공동 대응은 어떻게 확인하나요?"], ["전보 전 확인할 것", "전보 전에 학교에서 무엇을 확인하면 좋을까요?"], ["좋은 학교의 기준", "좋은 학교는 어떤 학교인가요?"]]) }),
+  "event-count-meaning": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자주 묻는 질문 모음", "faq.html"], ["통계·비교 열기", "statistics.html"]]), followUps: Object.freeze([["친목회·배구 있는 학교", "친목회·배구가 있는 학교는 피해야 할까요?"], ["2026 분야별 지수 읽는 법", "2026년 분야별 지수 8종은 어떻게 읽나요?"], ["좋은 학교의 기준", "좋은 학교는 어떤 학교인가요?"]]) }),
   "participation-rate": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["통계·비교 열기", "statistics.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"], ["2026년 분야별 지수 8종은 어떻게 읽나요?", "2026년 분야별 지수 8종은 어떻게 읽나요?"]]) }),
   "about": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자료 공개·열람 기준", "release-policy.html"], ["2026 조사 참여 안내", "survey.html"]]), followUps: Object.freeze([["배구지수 어떻게 사용해요?", "배구지수 어떻게 사용해요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
   "start": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["학교·지역 찾기", "search.html"], ["설문 참여하고 Lv.1 열기", "survey.html"]]), followUps: Object.freeze([["배구지수가 뭐예요?", "배구지수가 뭐예요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"]]) }),
