@@ -1976,7 +1976,8 @@ test("102회차: 백업(Groq) 경량 프롬프트 — 새 근거 카드 4종·�
     const g1 = getGroqSystems().at(-1) ?? "";
     assert.ok(g1.includes("근거 카드 | 만기 이전의 첫 배치"));
     assert.ok(g1.includes("제22조"));
-    assert.ok(g1.includes("제목(#)·굵은 글씨(**…**)·번호 목록(1. 2.)·글머리 기호·코드블록 금지"));
+    assert.ok(g1.includes("제목(#)·굵은 글씨(**…**)·글머리 기호·코드블록 금지"));
+    assert.ok(g1.includes("여러 기준·절차·이유를 나열하는 설명은 개괄식 번호(1. 2. 3.)로"));
     assert.ok(g1.includes("그대로 베껴 쓰지 마라"));
     assert.ok(g1.length <= 5700, `groq sys1 ${g1.length}`);
     // 2) 직무 재설계 카드
@@ -2813,4 +2814,160 @@ test("108회차: 백업(Groq) 경량 프롬프트 — 새 근거 카드 6종이 
     delete process.env.GROQ_MODEL;
     resetEdgeHarness();
   }
+});
+
+test("109회차: 업무분장 권한·고충(705)·학급·학생·교원 수 증감(709·712)·지역 평균≠개인 학교(713·719)·전남·광주 통합(716)·지역별 행정업무 선택률(721·723)·교권보호 지원체계 지역차(726·729)·🧠 배치 117·118이 상담 경로로 가고 전용 후속 칩이 나온다", async () => {
+  for (const [q, chip] of [
+    ["업무분장은 교장이 마음대로 정하는 건가요?", "업무분장은 교장이 마음대로 정하나요?"],
+    ["부장 맡으라는데 업무가 너무 몰려요. 어디에 말해요?", "업무분장 조정 요청, 어떻게 말할까요?"],
+    ["교무행정전담팀이 생기면 뭐가 달라져요?", "교무행정전담팀이 생기면 뭐가 달라져요?"],
+    ["고충상담과 소청 차이", "고충상담과 소청 차이"],
+    ["내년 학생 수가 줄면 일이 줄겠죠?", "학생·학급·교원 수 변화의 차이"],
+    ["학급이 줄어든다는 학교에 전보 가면 제가 과원 되나요?", "부산 과원 전출 순서와 경력 합산"],
+    ["아이들 줄고 전담도 없어진다 해서 불안해요.", "내년 학급 편성과 업무 부담 확인"],
+    ["학생 많은 학교가 무조건 힘든가요?", "학생 많은 학교가 무조건 힘든가요?"],
+    ["전북으로 전보 가면 학급당 몇 명이에요?", "과원전보 관련 기준 확인"],
+    ["교사 정원 2천 명 넘게 줄인다던데 우리 학교도 줄어요?", "전국 교원 총정원과 학교 배정 차이"],
+    ["우리 지역 평균 낮으면 이 지역 학교는 전부 수직적이에요?", "지역 평균과 학교별 점수 차이"],
+    ["어느 시도가 제일 좋아요?", "지역 순위 읽는 법"],
+    ["어느 시도가 교사 의견을 제일 존중하는지 순위를 알려줘.", "지역 순위 읽는 법"],
+    ["자료 없는 학교는 지역 평균을 점수로 쓰면 되잖아요?", "자료 없는 학교는 어떻게 보나요?"],
+    ["시도별 전보 기준 확인하는 법", "시도별 전보 기준 확인하는 법"],
+    ["서울 가면 전보 유예 무조건 되죠?", "시도별 전보유예·우선전보 사유 차이"],
+    ["광주 교사인데 통합됐으니 전남으로 발령날 수 있나요?", "전남·광주 통합과 시도교류 차이"],
+    ["전남광주통합특별시 교류 동의", "관할구역 교류 서면 동의"],
+    ["2027년에 전남 초등으로 합격하면 광주로 언제 갈 수 있나요?", "2027 신규 교사 8년 종전 관할 근무"],
+    ["광주 교사랑 전남 교사랑 승진 명부가 같은가요?", "광주·전남 승진 명부가 같은가요?"],
+    ["전남·광주 통합되면 시도교류처럼 자유롭게 갈 수 있나요?", "전남·광주 통합과 시도교류 차이"],
+    ["민방위 업무는 경기 초등교사만 하나요?", "지역에 따라 다른 행정업무"],
+    ["어떤 시도에서 예산품의를 많이 맡는지 순위로 알려줘", "행정업무, 법상 담당과 실제 배정 차이"],
+    ["2025·2026 모두 지역 차이가 있었으니 올해 차이가 더 커졌겠네요?", "두 해 공통 참여 학교 비교의 의미"],
+    ["행정업무 19가지 중 10가지가 선택된 학교는 제가 10개 담당하겠죠?", "지역별 행정업무 선택률 읽는 법"],
+    ["법으로 행정업무는 행정실 일이니 제가 품의 안 해도 되죠?", "행정업무, 법상 담당과 실제 배정 차이"],
+    ["단체가 35개 이관 제안했으니 내년부터 다 넘어가죠?", "교원단체 35개 이관 제안과 확정 계획 차이"],
+    ["경기 가면 행정업무 ZERO라던데요?", "경기 행정업무 ZERO 이관 대상"],
+    ["방문예약을 많이 하는 지역이 교권 보호를 제일 잘하나요?", "지역별 지원체계 비교"],
+    ["방문예약 안 하는 학교는 교권 보호가 안 되는 학교죠?", "방문예약과 실제 교권 보호 차이"],
+    ["민원대응팀, 실제로 누가 맡나요", "민원대응팀, 실제로 누가 맡나요"],
+    ["학부모가 한 번 세게 항의했는데 교권침해인가요?", "부당한 민원과 정당한 의견 경계"],
+    ["교권 보호 지표 높은 곳으로 전보 가면 민원이 줄겠죠?", "전보 전 교권보호 확인 질문"],
+    ["교권보호 지원체계 지역차", "지역별 지원체계 비교"],
+    ["지역 평균이 높으니 그 지역 가면 민원이 줄겠죠?", "지역별 지원체계 비교"],
+    ["물탱크가 옥상에 있어 고장으로 화장실에 물이 안 나와요", "물탱크 단수·계단 기울어짐·바퀴벌레"],
+    ["10분 지연은 허용되지 않아요", "10분 지연 불허·육아시간 아침 불가"],
+    ["공개수업 영상 촬영이 강요돼요", "병가 부정적 인식·조퇴 제한·연가 불가"],
+    ["여자 교직원 화장실이 5층 중 3개 층에 있어요", "교원 연구실 전혀 없음·여자 화장실 일부 층·후동 엘리베이터 없음"],
+    ["돌봄겸용 교실로 인해 1학년 전체 담임교사 개인 교실이 없어요", "교원 연구실 전혀 없음·여자 화장실 일부 층·후동 엘리베이터 없음"],
+    ["수석교사가 담임에게 수업 시간 중 보조교사 역할을 강요해요", "수석교사 보조교사 강요·전입교사 힘든 업무"],
+    ["행정업무를 수행하더라도 초과근무를 할 수 없어요", "업무 폭탄·방학 근무·41조 제한"],
+    ["부장회의에서 결정했으나 특정 관리자의 독단으로 운동회를 진행해요", "다음 회의에서 바뀌면 좋을 조건 정리"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.equal(r.data.intent, "teacher_support", q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // 새 블록 확인
+  for (const [q, mark] of [
+    ["업무분장은 교장이 마음대로 정하는 건가요?", "[업무분장 권한과 조정 경로"],
+    ["내년 학생 수가 줄면 일이 줄겠죠?", "[학급·학생·교원 수 증감 예정"],
+    ["우리 지역 평균 낮으면 이 지역 학교는 전부 수직적이에요?", "[지역 평균과 학교별 차이"],
+    ["광주 교사인데 통합됐으니 전남으로 발령날 수 있나요?", "[전남·광주 통합"],
+    ["민방위 업무는 경기 초등교사만 하나요?", "[지역별 행정업무 선택률"],
+    ["방문예약을 많이 하는 지역이 교권 보호를 제일 잘하나요?", "[교권보호 지원체계 지역차"],
+    ["물탱크가 옥상에 있어 고장으로 화장실에 물이 안 나와요", "또한 배치 117·118 대응 방향"],
+  ]) {
+    resetEdgeHarness();
+    await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.ok(getAssistantSystems().join("\n").includes(mark), q + " :: " + mark);
+  }
+  // 지역 평균·민원 질문은 교권보호 블록으로, 그 외는 새 블록이 새지 않는다(무회귀)
+  for (const [q, chip, notMark] of [
+    ["학부모가 밤마다 개인 번호로 반복 민원을 넣어요", "민원대응팀에 넘기는 방법", "[교권보호 지원체계 지역차"],
+    ["경기에서 육아휴직 1년 했는데 타시도 교류 신청할 수 있나요?", "경기 시도교류 최소 근속·별거 순위", "[전남·광주 통합"],
+    ["업무분장 개편 때 확인할 점", "업무분장 개편 때 확인할 점", "[업무분장 권한과 조정 경로"],
+    ["교권보호위원회는 어떻게 여나요?", "지역교권보호위원회 신청 절차", "[교권보호 지원체계 지역차"],
+    ["두 해 공통 참여 학교 비교의 의미", "두 해 모두 점수 있는 학교만 비교", "[지역별 행정업무 선택률"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+    if (notMark) assert.equal(getAssistantSystems().join("\n").includes(notMark), false, q + " :: " + notMark);
+  }
+  // 지역 평균·민원 질문은 교권보호 블록이, 지역 평균 질문은 지역 블록이 붙는다
+  resetEdgeHarness();
+  await askEdge("지역 평균이 높으니 그 지역 가면 민원이 줄겠죠?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[교권보호 지원체계 지역차"));
+});
+
+test("109회차: 백업(Groq) 경량 프롬프트 — 새 근거 카드 6종 + 개괄식 번호 형식 지침이 예산 안에 들어간다", async () => {
+  const prevOrder = process.env.QA_AI_PROVIDER_ORDER;
+  process.env.QA_AI_PROVIDER_ORDER = "gemini,groq";
+  process.env.GROQ_API_KEY = "test-groq-key";
+  process.env.GROQ_MODEL = "openai/gpt-oss-120b";
+  try {
+    for (const [q, card] of [
+      ["업무분장은 교장이 마음대로 정하는 건가요?", "근거 카드 | 업무분장 권한과 조정 경로"],
+      ["내년 학생 수가 줄면 일이 줄겠죠?", "근거 카드 | 학급·학생·교원 수 증감 예정"],
+      ["우리 지역 평균 낮으면 이 지역 학교는 전부 수직적이에요?", "근거 카드 | 지역 평균과 학교별 차이·지역 선택 3층"],
+      ["광주 교사인데 통합됐으니 전남으로 발령날 수 있나요?", "근거 카드 | 전남·광주 통합과 시도교류·자유 전보 구분"],
+      ["민방위 업무는 경기 초등교사만 하나요?", "근거 카드 | 지역별 행정업무 선택률"],
+      ["방문예약을 많이 하는 지역이 교권 보호를 제일 잘하나요?", "근거 카드 | 교권보호 지원체계 지역차"],
+    ]) {
+      resetEdgeHarness();
+      setAssistantStatus(503);
+      const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+      assert.equal(r.data.reply_source, "ai", q);
+      const g = getGroqSystems().at(-1) ?? "";
+      assert.ok(g.includes(card), q + " :: " + g.slice(0, 120));
+      assert.ok(g.includes("개괄식 번호(1. 2. 3.)"), q);
+      assert.ok(g.length <= 5700, `groq sys ${g.length}`);
+    }
+    // 개괄식 번호 응답은 ** 평문 정리 뒤에도 번호·빈 줄 문단이 그대로 남는다
+    resetEdgeHarness();
+    setAssistantStatus(503);
+    setGroqReply("좋은 학교란 세 가지를 뜻해요.\n1. 교사의 시간을 지키는지\n조퇴·병가·방학이 공식 규칙으로 조정되는지 봐요.\n\n2. 교사의 존엄을 지키는지\n거절해도 불이익이 없는지 봐요.\n\n3. 규칙과 절차가 설명 가능한지\n미리 알 수 있는 절차가 있는지 봐요.");
+    const r2 = await askEdge("좋은 학교란 뭐예요?", { level: 1, aiLevel: "basic" });
+    const ans2 = String(r2.data.answer ?? r2.data.message ?? r2.data.assistant_reply ?? "");
+    assert.ok(ans2.includes("1. 교사의 시간을 지키는지"), ans2.slice(0, 200));
+    assert.ok(ans2.includes("\n\n2. 교사의 존엄을 지키는지"), ans2.slice(0, 200));
+    assert.ok(ans2.includes("\n\n3. 규칙과 절차가 설명 가능한지"), ans2.slice(0, 200));
+  } finally {
+    if (prevOrder === undefined) delete process.env.QA_AI_PROVIDER_ORDER; else process.env.QA_AI_PROVIDER_ORDER = prevOrder;
+    delete process.env.GROQ_API_KEY;
+    delete process.env.GROQ_MODEL;
+    resetEdgeHarness();
+  }
+});
+
+test("109회차: 2026-12-27 04:53 석담님 직접 지시 — 개괄식 번호(1. 2. 3.) + 항목별 설명 + 빈 줄 문단 규칙이 상시 코어·FAQ 프롬프트·「좋은 학교」 FAQ에 반영된다", async () => {
+  resetEdgeHarness();
+  const r = await askEdge("좋은 학교는 어떤 학교인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.intent, "service_faq");
+  assert.equal(r.data.title, "좋은 학교는 어떤 학교인가요?");
+  const ans = String(r.data.answer ?? r.data.message ?? r.data.assistant_reply ?? "");
+  for (const m of [
+    "시간과 존엄이 설명 가능한 규칙",
+    "좋은 학교란 세 가지를 뜻해요.",
+    "1. 교사의 시간을 지키는지",
+    "\n\n2. 교사의 존엄을 지키는지",
+    "\n\n3. 규칙과 절차가 설명 가능한지",
+  ]) assert.ok(ans.includes(m), m + " :: " + ans.slice(0, 200));
+  const sysFaq = getAssistantSystems().join("\n");
+  for (const m of [
+    "[개괄식 번호 설명 — 2026-12-27 석담님 직접 지시]",
+    "「좋은 학교란 세 가지를 뜻해요.」처럼 몇 가지인지 밝히고",
+    "항목마다 빈 줄로 문단을 나눠라",
+  ]) assert.ok(sysFaq.includes(m), m);
+  // 상담(비FAQ) 프롬프트에도 같은 규칙이 있고, FAQ 규칙의 옛 「번호 목록 금지」는 사라졌다
+  resetEdgeHarness();
+  await askEdge("학부모가 한 번 세게 항의했는데 교권침해인가요?", { level: 1, aiLevel: "basic" });
+  const sysCareer = getAssistantSystems().join("\n");
+  assert.ok(sysCareer.includes("[개괄식 번호 설명 — 2026-12-27 석담님 직접 지시]"));
+  assert.ok(sysCareer.includes("여러 기준·절차·이유를 나열하는 설명은 개괄식 번호(1. 2. 3.)로 각 번호 뒤에 설명을 쓰고 빈 줄로 문단을 나눠라"));
+  assert.equal(sysCareer.includes("번호 목록(1. 2.)·소제목·코드블록 없이"), false);
+  assert.equal(sysFaq.includes("번호 목록(1. 2.)·소제목·코드블록 없이"), false);
 });
