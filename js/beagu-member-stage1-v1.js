@@ -112,7 +112,7 @@
       document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
       if(feedback)feedback.textContent='회원증 PNG 다운로드를 요청했습니다.';
     }catch{if(valid(current)&&feedback)feedback.textContent='회원증을 저장하지 못했습니다. 다시 시도해 주세요.';}
-    finally{event.currentTarget.disabled=false;}
+    finally{byId('saveLv0MemberCard').disabled=false;}
   });
   for(const type of ['beagu:participation-authenticated','beagu:challenge-access-granted'])window.addEventListener(type,()=>{generation++;clear();void refresh();});
   window.addEventListener('beagu:level-state-updated',event=>{
