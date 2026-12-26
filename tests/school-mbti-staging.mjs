@@ -13,7 +13,7 @@ const choices=[
 for(const [answer,want] of choices)assert.equal(scope.mbti26_score(answer),want,'보기 채점 불일치 '+answer);
 assert.throws(()=>scope.mbti26_score('미확인 선택지'),/검증되지 않은/);
 assert.equal(scope.mbti26_region('① 강원'), '강원');
-assert.equal(scope.mbti26_norm('유 천 초등학교'), '유천초등학교');
+assert.equal(scope.mbti26_norm('예 시 초등학교'), '예시초등학교');
 assert.equal(scope.mbti26_office('강원특별자치도강릉교육지원청'), '강릉');
 assert.equal(scope.mbti26_office('전남광주통합특별시광주동부교육지원청'), '동부');
 assert.equal(scope.mbti26_parseDay('2026. 10. 3'), '2026-10-03');

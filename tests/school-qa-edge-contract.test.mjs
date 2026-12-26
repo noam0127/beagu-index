@@ -673,10 +673,54 @@ test("region_schools: 공개 명부에서 운영 초등학교 수와 예시 15�
   assert.ok(block.length > 0);
   assert.ok(!block.includes("userLevel < 1"));
   assert.ok(!block.includes("level_locked"));
-  // 예시 문자열에 개인 소속 학교(명주초·유천초)를 쓰지 않는다
-  assert.doesNotMatch(src, /명주초|유천초/);
-  assert.doesNotMatch(coreSource, /명주초|유천초/);
-  assert.doesNotMatch(html, /명주초|유천초/);
+  // 지역 명부의 개인정보 관련 실명 검사는 아래 비공개 검수 경로에서 별도로 실행한다.
+});
+
+// 공개 저장소에는 비공개 검수 대상의 원문이나 복원 가능한 식별값을 보관하지 않는다.
+// 검수 환경에서만 별도 목록을 주입하며 실패 메시지에도 원문을 출력하지 않는다.
+function includesRestrictedExample(source, labels) {
+  const compact = (value) => value.normalize("NFC").replace(/\s+/gu, "");
+  const decoded = source.replace(/\\u(?:\{([0-9a-fA-F]{1,6})\}|([0-9a-fA-F]{4}))/g,
+    (match, braced, fixed) => {
+      const cp = Number.parseInt(braced ?? fixed, 16);
+      return cp <= 0x10ffff ? String.fromCodePoint(cp) : match;
+    });
+  const needles = labels.map(compact);
+  if ([source, decoded].some((value) => needles.some((needle) => compact(value).includes(needle)))) return true;
+  for (const match of source.matchAll(/\[(\d{1,7}(?:\s*,\s*\d{1,7}){1,99})\]/g)) {
+    const codes = match[1].split(",").map(Number);
+    if (codes.every((cp) => cp <= 0x10ffff)) {
+      const value = compact(String.fromCodePoint(...codes));
+      if (needles.some((needle) => value.includes(needle))) return true;
+    }
+  }
+  return false;
+}
+
+test("예시 차단 검사는 합성 표식의 원문·이스케이프·숫자 배열을 감지한다", () => {
+  const marker = "가상검수표식";
+  const escaped = Array.from(marker, (c) => "\\u{" + c.codePointAt(0).toString(16) + "}").join("");
+  const encoded = JSON.stringify(Array.from(marker, (c) => c.codePointAt(0)));
+  assert.equal(includesRestrictedExample("가상 검수 표식", [marker]), true);
+  assert.equal(includesRestrictedExample(escaped, [marker]), true);
+  assert.equal(includesRestrictedExample(encoded, [marker]), true);
+  assert.equal(includesRestrictedExample("일반적인 지역 명부 예시", [marker]), false);
+});
+
+test("비공개 검수 대상이 공개 서비스 소스와 테스트에 남지 않는다", {
+  skip: !process.env.BEAGU_PRIVATE_EXAMPLE_DENYLIST_JSON,
+}, () => {
+  let labels;
+  try { labels = JSON.parse(process.env.BEAGU_PRIVATE_EXAMPLE_DENYLIST_JSON); }
+  catch { assert.fail("비공개 검수 목록의 JSON 형식을 확인하세요."); }
+  assert.ok(Array.isArray(labels) && labels.length > 0 &&
+    labels.every((s) => typeof s === "string" && s.trim().length >= 2),
+    "비공개 검수 목록은 비어 있지 않은 문자열 배열이어야 합니다.");
+  for (const source of [src, coreCopy, coreSource, html,
+    readFileSync(new URL("./school-mbti-staging.mjs", import.meta.url), "utf8"),
+    readFileSync(new URL(import.meta.url), "utf8")]) {
+    assert.equal(includesRestrictedExample(source, labels), false, "금지된 예시 식별값이 공개 파일에 남아 있습니다.");
+  }
 });
 
 test("region_schools는 AI 해석 화이트리스트와 프롬프트에도 있다", () => {
