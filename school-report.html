@@ -3654,33 +3654,6 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     const mode=allowed(-1,metric);
     return ranking(-1,metric,mode)||mode;
   }
-  function append2026Geography(geo,area,tier,catalog,filter){
-    if(tier!==2||!geo||geo.year!==2026||geo.region!==area||!["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주"].includes(area)||!geo.items||typeof geo.items!=='object'||Array.isArray(geo.items)||!catalog||typeof filter!=='function')return [];
-    const kinds={ordinal_mean:'평균에 가까운 보기',time_mean:'평균 시각',most_frequent:'최다 선택 보기'};
-    const ordinal=new Set(["Q01","Q02","Q03","Q04","Q05","Q06","Q07","Q08","Q09","Q10","Q11","Q12","Q13","Q14","Q15","Q16","Q17","Q18","Q21","Q22","Q23","Q24","Q25","Q30","Q34","Q39","Q41","Q42","Q47","Q49"]);
-    const allowed=(qid,row,m,metric)=>{
-      if(!metric||!Object.hasOwn(kinds,metric.kind)||typeof metric.value!=='string')return null;
-      const expected=m.kind==='time'?'time_mean':m.kind==='multi'||qid==='Q45'?'most_frequent':ordinal.has(qid)?'ordinal_mean':'most_frequent';
-      if(metric.kind!==expected)return null;
-      if(metric.kind==='time_mean'&&!new RegExp('^'+(qid==='Q19'?'오전':'오후')+' (?:1[0-2]|[1-9])시 [0-5][0-9]분$').test(metric.value))return null;
-      if(metric.kind!=='time_mean'&&(!(m.kind==='grid'?m.columns:m.options).includes(metric.value)||metric.value==='기타'))return null;
-      const checked=filter([{questionId:qid,row,values:[metric.value]}]);
-      if(!Array.isArray(checked)||checked.length!==1||checked[0].questionId!==qid||checked[0].row!==row||checked[0].values?.length!==1||checked[0].values[0]!==metric.value)return null;
-      return kinds[metric.kind]+' '+metric.value;
-    };
-    const result=[];
-    for(const [qid,m] of Object.entries(catalog)){
-      if(!/^Q\d{2}$/.test(qid)||['Q31','Q50','Q51'].includes(qid)||!m||typeof m.question!=='string'||!Object.hasOwn(geo.items,qid))continue;
-      const item=geo.items[qid];if(!item||typeof item!=='object'||Array.isArray(item))continue;
-      const read=(scope,row)=>{const v=item[scope];if(m.kind!=='grid')return allowed(qid,-1,m,v);if(v?.kind!=='grid'||!Array.isArray(v.rows))return null;const matches=v.rows.filter(x=>x?.row===row);return matches.length===1?allowed(qid,row,m,matches[0]):null;};
-      for(const row of m.kind==='grid'?m.rows.map((_,i)=>i):[-1]){
-        const n=read('national',row),reg=read('regional',row);
-        if(!n&&!reg)continue;
-        result.push(qid+' '+m.question+(row>=0?' / '+m.rows[row]:'')+' | 전국: '+(n||'확인된 비교 자료 없음')+' | '+area+': '+(reg||'확인된 비교 자료 없음'));
-      }
-    }
-    return result;
-  }
   // Publication metadata: do not substitute a client timestamp for the edition date.
   function r8EditionMeta(value){
  if(!value||typeof value.editionId!=='string'||!/^e2026_[0-9a-f]{32}$/.test(value.editionId)||typeof value.registeredAt!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value.registeredAt))return null;
@@ -3731,61 +3704,13 @@ function r8EditionLines(selection,receivedAt){
         if(!stillCurrent()||verifiedReportTier(auth)!==2)throw Error('auth');
         const r=await tierCall('school',{schoolId:id,viewLevel:tier});
         if(!stillCurrent()||r.school_id!==id||r.level!==tier)throw Error('changed');
+        lines.push('', '[2026 자발적 인식조사 · 종합 백분위]');
+        if(r.edited2026===true){const p2026=number(r.editedPercentile);lines.push(p2026===null?'확인된 공개 백분위 없음':'종합 백분위: '+p2026);}
+        else lines.push('활성 편집본 미확인');
         const editionSelection=r8SchoolEdition(r,tier,id);
         const editionNotice=tier===2?r8EditionLines(editionSelection,new Date().toISOString()):[];
         if(editionNotice.length)lines.push('',...editionNotice);
-        const labels=new Set(['학생·학부모 문화','교직원 문화','조직운영','업무부하','교직관행','체험학습 관행','복무관행','학교환경']);
-        const factKeys=new Set(['students','teachers','classes','students_per_class','establishment_type','vice_principals','lead_teachers','classrooms','gym_spaces','cafeterias','teacher_support_spaces','land_area','playground_area','admin_employees','school_employees','meal_place','milk_lunch','junior_teacher_ratio','male_teacher_ratio','september_participation_rate']);
-        if(tier===2)factKeys.add('district_housing_price_mean');
-        const official=new Map();
-        const surveyStart=lines.length;
-        for(const year of [2023,2024,2025,2026]){
-          if(year===2026&&tier!==2){lines.push('', '[2026년 자발적 인식조사]','열람 권한 제한 · 현재 서버 기준 Lv.2 전용');continue;}
-          lines.push('', '['+year+'년 자발적 인식조사 · 서버 승인 자료]');
-          const start=lines.length;
-          if(year<2026){
-            for(const row of Array.isArray(r.rows)?r.rows:[]){
-              if(row.year!==year||![1,2].includes(row.access_level)||row.access_level>tier)continue;
-              for(const m of Array.isArray(row.summary?.metrics)?row.summary.metrics:[]){
-                const label=safe(m.label),value=typeof m.value==='number'&&Number.isFinite(m.value)?String(m.value):safe(m.value);
-                if(!label||!value)continue;
-                if(m.group==='편집본 공식 학교정보'&&factKeys.has(m.factKey)){const reference=Number.isInteger(m.referenceYear)?String(m.referenceYear):'기준 연도 미확인';if(!official.has(reference))official.set(reference,new Set());official.get(reference).add(label+': '+value);continue;}
-                if(year===2025&&labels.has(label)&&/^(?:100(?:\.0)?|[1-9]?\d(?:\.\d)?)점$/.test(value))lines.push(label+': '+value);
-              }
-            }
-            for(const q of Array.isArray(r.schoolQuestionModes)?r.schoolQuestionModes:[]){
-              if(q.year!==year||!/^Q\d{2}$/.test(q.questionId))continue;
-              const value=safe(window.BeaguHistoricalClosedChoice?.(year,q.questionId,q.modeOption));
-              const item=state.catalog?.years?.[String(year)]?.items?.find(x=>x.id===q.questionId);
-              const label=safe(window.BeaguHistoricalOriginalQuestions?.[year]?.[q.questionId]||item?.label);
-              if(value&&label)lines.push(q.questionId+' '+label+': '+value);
-            }
-          }else if(r.edited2026===true){
-            const p=number(r.editedPercentile);if(p!==null)lines.push('종합 백분위: '+p);
-            const catalogue=window.Beagu2026Questionnaire||{};
-            const approved=window.Beagu2026ApprovedResults?.filterResults(r.schoolQuestionResults2026)||[];
-            for(const item of approved){
-              const qid=item.questionId,m=catalogue[qid];
-              if(!/^Q\d{2}$/.test(qid)||['Q31','Q50','Q51'].includes(qid)||!m)continue;
-              const label=safe(m.question),row=item.row>=0?safe(m.rows[item.row]):'';
-              if(!label||(item.row>=0&&!row))continue;
-              for(const raw of item.values){const value=safe(raw);if(value)lines.push(qid+' '+label+(row?' / '+row:'')+': '+value);}
-            }
-          }
-          lines.splice(start,lines.length-start,...new Set(lines.slice(start)));
-          if(lines.length===start)lines.push(year===2026?(r.edited2026===true?'등록 편집본에서 복사 가능한 학교 결과 없음 (미응답·미공개 구분 미확인)':'활성 편집본 미확인'):'복사 가능한 승인 자료 없음 (미응답·미공개 구분 미확인)');
-        }
-        const facts=[];for(const [year,values] of official)facts.push('', '[공식 학교정보 · '+year+(year==='기준 연도 미확인'?'':'년 기준')+']',...values);
-        lines.splice(surveyStart,0,...facts);
-        if(tier===2&&r.edited2026===true&&editionSelection.geo){
-          const area=canonicalRegion(state.school?.sido_standard||state.school?.sido);
-          const geoLines=append2026Geography(r.schoolGeography2026,area,tier,window.Beagu2026Questionnaire,window.Beagu2026ApprovedResults?.filterResults);
-          lines.push('', '[2026년 문항별 전국·지역 비교 · '+area+' · 서버 승인 표시값]',
-            '순서형 평균은 평균에 가까운 보기이며 정확한 평균 수치가 아니다. 범주형·복수선택은 최다 선택 보기, 시각형은 평균 시각, 격자형은 세부항목별 집계이다. 미제공 값은 추정하지 않는다.',
-            ...(geoLines.length?geoLines:['현재 확인된 비교 자료 없음']));
-        }
       }
-      if(tier===0)lines.push('','[세부 조사자료]','열람 권한 제한');
       lines.push('','점수 해석: 백분위는 해당 연도 비교집단 내 상대적 위치이며 99백분위는 점수 순위 상위 약 1%이다. 2025년은 교사 부담 방향, 2026년은 교직존중 평균의 반대인 수직성 방향이다. 높은 백분위는 학교의 객관적 우열을 뜻하지 않는다. 분야별 점수 및 문항 번호·보기 점수는 방향이 확인되지 않으면 좋고 나쁨으로 해석하지 않는다. 2023~2025 선택형은 최빈 보기, 2026은 승인된 대표 보기 또는 집계이다. 응답 수는 공개 확인되지 않으면 추정하지 않는다.','해석 한계: 자발적 응답이며 응답자 신분·소속이 확인되지 않았을 수 있습니다. 학교 전체를 대표하지 않으며 연도별 문항·산식·비교집단이 다릅니다. 학교 또는 개인의 우열을 단정하지 마세요. 미확인 값은 0이 아닙니다.',"AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다.","","AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.","해석 안내: https://baeguindex.com/ai-guide.html","AI 분석 범위: 배구지수는 내가 직접 제공한 현재 레벨 자료와 인증 없이 정상적으로 공개된 자료만 사용하세요. 외부 공식 공개자료는 별도 출처로 구분하세요. 인증정보, 개인 식별정보, 설문 원응답 및 비공개 문항을 요구하거나 추정하지 마세요.");
       if(!stillCurrent())throw Error('changed');
       if(!navigator.clipboard?.writeText)throw Error('clipboard');

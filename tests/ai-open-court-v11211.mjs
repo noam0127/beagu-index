@@ -29,7 +29,7 @@ for(const page of ['school-report.html','statistics.html']){
   assert.equal((html.match(/id="copyCurrentSchool"/g)||[]).length,1);
   const copy=html.slice(html.indexOf("$('copyCurrentSchool').addEventListener('click'"));
   for(const q of ['1. 학교 특징 분석','2. 나에게 맞는 학교','3. 다른 학교와 비교','4. 연도별 변화 분석'])assert.ok(copy.includes(q));
-  assert.match(copy,/r\.school_id!==id\|\|r\.level!==tier/);assert.match(copy,/r8SchoolEdition\(r,tier,id\)/);assert.match(copy,/filterResults\(r\.schoolQuestionResults2026\)/);
+  assert.match(copy,/r\.school_id!==id\|\|r\.level!==tier/);assert.match(copy,/r8SchoolEdition\(r,tier,id\)/);assert.doesNotMatch(copy,/filterResults\(|schoolQuestionResults2026|schoolQuestionModes|schoolGeography2026|append2026Geography/);
   assert.equal((copy.match(/tierCall\('school'/g)||[]).length,1);assert.doesNotMatch(copy,/BeaguRegisteredMBTI\.read/);
  }else if(personalized){
   assert.equal((html.match(/id="compareAiCopy"/g)||[]).length,1);assert.doesNotMatch(html,/data-ai-question=/);
