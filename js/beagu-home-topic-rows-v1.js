@@ -85,10 +85,10 @@ function schoolTopics(args,core){
   addRanked('school-beagu-low',35,'배구지수 하위 학교','2023~2025년 중 유효한 연도의 배구지수 백분위 평균이 낮은 학교예요. '+basis,ranked(meanOf,-1));
  }
  const ratioOf=key=>r=>basics?.get?.(r.id)?.[key];
- addRanked('school-male-high',52,'남교사 비율 상위 학교','2026년 학교알리미 공시 기준 남교사 비율이 높은 학교예요. 분모는 전체 교원 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),1));
- addRanked('school-male-low',54,'남교사 비율 하위 학교','2026년 학교알리미 공시 기준 남교사 비율이 낮은 학교예요. 분모는 전체 교원 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),-1));
- addRanked('school-second-high',56,'2급 정교사 비율 상위 학교','2026년 학교알리미 공시 기준 2급 정교사 비율이 높은 학교예요. 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',ranked(ratioOf('second_grade_teacher_ratio'),1));
- addRanked('school-second-low',58,'2급 정교사 비율 하위 학교','2026년 학교알리미 공시 기준 2급 정교사 비율이 낮은 학교예요. 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',ranked(ratioOf('second_grade_teacher_ratio'),-1));
+ addRanked('school-male-high',52,'남자 선생님이 많은 학교','2026년 학교알리미 공시 기준 남교사 비율이 높은 순서예요. 분모는 전체 교원 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),1));
+ addRanked('school-male-low',54,'여자 선생님이 많은 학교','2026년 학교알리미 공시 기준 남교사 비율이 낮은 순서(여교사 비율이 높은 순)예요. 분모는 전체 교원 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),-1));
+ addRanked('school-second-high',56,'신규·저연차 선생님이 많은 학교','2026년 학교알리미 공시 기준 2급 정교사 비율이 높은 순서예요(자격 구성 기준). 기피학교 분류가 아니며, 실제 경력이나 전보 선호를 측정한 값이 아니에요.',ranked(ratioOf('second_grade_teacher_ratio'),1));
+ addRanked('school-second-low',58,'고경력 선생님이 많은 학교','2026년 학교알리미 공시 기준 2급 정교사 비율이 낮은 순서예요(1정 교사 비율이 상대적으로 높은 쪽). 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',ranked(ratioOf('second_grade_teacher_ratio'),-1));
  // Likes shelf. Preferred source is the server national ranking
  // (args.likeRanking: [{id,likes}], public like_count desc, page 0), because
  // the card-count cache only knows schools already rendered on this device:
@@ -379,6 +379,24 @@ function regionTopics(args,core,similar){
    ?'2026년 학교알리미 공시 기준 학교별 학생 수÷교원 수 비율의 중앙값이 전국 학교 중앙값('+pct(nationalMedian)+'명)과 차이가 큰 교육지원청부터 모았어요. 분모는 각 학교의 교원 수이고, 학교마다 같은 비중으로 반영한 중앙값이라 전체 학생·교원을 합산한 비율이나 학급당 학생 수가 아니에요. '+eligibility+' 비율은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.'
    :'2026년 학교알리미 공시 기준 학교당 평균 학생 수를 학교당 평균 교원 수로 나눈 값이 전국 학교평균 기준('+pct(ratioMean)+'명)과 차이가 큰 교육지원청부터 모았어요. 분모는 교원 수이며, 학급당 학생 수나 학교별 비율의 중앙값이 아니에요. '+eligibility+' 비율은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.',
   entries:ratioEntries});
+ // v2.02.28: 교원 구성 주제 — 교육지원청 남교사 비율 높은/낮은 순, 2급 정교사 비율 높은/낮은 순.
+ // 유효 학교 10개교 이상·관할 학교의 80% 이상 자료가 있는 교육지원청만 비교한다(없음은 0·낮음으로 치지 않음).
+ const officeByRatio=(key,direction)=>{
+  const eligibleOffices=offices.filter(r=>{const f=r.facts?.[key];
+   return valid(f?.value,100)&&Number.isInteger(f.n)&&f.n>=10&&Number.isInteger(r.count)&&r.count>0&&f.n/r.count>=.8;});
+  if(eligibleOffices.length<4)return [];
+  return [...eligibleOffices].sort((a,b)=>direction*(b.facts[key].value-a.facts[key].value)||a.id.localeCompare(b.id));
+ };
+ const officeComposition=[
+  ['region-male-high',43,'남자 선생님이 많은 지원청','2026년 학교알리미 공시 기준 교육지원청별 평균 남교사 비율이 높은 순서예요. '+eligibility+' 교원 구성을 확인하는 자료일 뿐 지역의 좋고 나쁨을 뜻하지 않아요.','male_teacher_ratio',1],
+  ['region-male-low',45,'여자 선생님이 많은 지원청','2026년 학교알리미 공시 기준 교육지원청별 평균 남교사 비율이 낮은 순서(여교사 비율이 높은 쪽)예요. '+eligibility+' 교원 구성을 확인하는 자료일 뿐 지역의 좋고 나쁨을 뜻하지 않아요.','male_teacher_ratio',-1],
+  ['region-second-high',49,'신규·저연차 선생님이 많은 지원청','2026년 학교알리미 공시 기준 교육지원청별 평균 2급 정교사 비율이 높은 순서예요(자격 구성 기준). '+eligibility+' 기피학교 분류가 아니며 실제 경력이나 전보 선호를 측정한 값이 아니에요.','second_grade_teacher_ratio',1],
+  ['region-second-low',51,'고경력 선생님이 많은 지원청','2026년 학교알리미 공시 기준 교육지원청별 평균 2급 정교사 비율이 낮은 순서예요(1정 교사 비율이 상대적으로 높은 쪽 · 자격 구성 기준). '+eligibility+' 기피학교 분류가 아니며 실제 경력이나 전보 선호를 측정한 값이 아니에요.','second_grade_teacher_ratio',-1]
+ ];
+ for(const [id,order,title,description,key,direction] of officeComposition){
+  const entries=officeByRatio(key,direction);
+  if(entries.length>=4)rows.push({id,order,title,description,entries});
+ }
  if(teacherMix)rows.push({id:'region-teacher-mix',order:57,title:'교원 구성이 다른 지역',
   description:'2026년 학교알리미 공시 기준 2급 정교사 비율의 학교평균이 전국 학교평균('+(Math.round(teacherMix.mean*10)/10).toLocaleString('ko-KR')+'%)과 차이가 큰 교육지원청부터 모았어요. 각 학교 비율의 분모는 전체 교원 수이고, 학교평균이라 전체 교원을 합산한 비율과는 달라요. '+eligibility+' 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',
   entries:teacherMix.entries});
@@ -398,7 +416,8 @@ function topicSources(mode){return mode==='all'?['school','region']:mode==='scho
 // 승진가산점 전용 주제 행(school-promotion-points)은 따로 그대로 둔다.
 const PROMOTION_WINDOW=32;
 function mixHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
-function mixPromotion(entries,rows,options){const topicId=options?.topicId||'',seed=String(options?.seed||'');
+const PROMOTION_VISIT_SALT=Math.random().toString(36).slice(2);
+function mixPromotion(entries,rows,options){const topicId=options?.topicId||'',seed=String(options?.seed||'')+'|visit:'+PROMOTION_VISIT_SALT;
  if(!Array.isArray(entries)||!Array.isArray(rows))return entries;
  if(topicId==='school-promotion-points'||/^honor-/.test(topicId)||entries.length<8)return entries;
  const window=Math.min(entries.length,PROMOTION_WINDOW);

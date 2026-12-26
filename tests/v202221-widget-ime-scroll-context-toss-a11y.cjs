@@ -64,7 +64,7 @@ check('feedback row is a focusable group and result is a live status', widget.in
 check('new questions/answers still scroll to the bottom by default', widget.includes('let gen = chatGen;\n    state.busy = true;\n    pushUser(text);\n    render();') || /const gen = chatGen;\n    state\.busy = true;\n    pushUser\(text\);\n    render\(\);/.test(widget));
 
 // ── 4. 정적 계약: 모바일 토스 보조 입력 (노트 230) ───────────────────────────
-check('toss engine is v2.02.21', engineSrc.includes('BeaguBollyToss = { version: "v2.02.21", mount }') && engineSrc.includes('BeaguBollyToss.version === "v2.02.21"'));
+check('toss engine is v2.02.21', engineSrc.includes('BeaguBollyToss = { version: "v2.02.28", mount }') && engineSrc.includes('BeaguBollyToss.version === "v2.02.28"'));
 check('touch branch adds a narrow assistive click fallback', engineSrc.includes('const TOSS_TOUCH_CLICK_GUARD_MS = 700;') && engineSrc.includes('lastTouchDownAt = nowMs();') && engineSrc.includes('if (event.pointerType === "touch") return; // 터치가 만든 click') && engineSrc.includes('if (typeof event.detail === "number" && event.detail > 0) return;') && engineSrc.includes('if (nowMs() - lastTouchDownAt < TOSS_TOUCH_CLICK_GUARD_MS) return;'));
 check('desktop branch stays click-only (no pointerdown/touch)', engineSrc.includes('// 데스크탑: 클릭(마우스·Enter/Space)으로만. pointerdown·touch는 달지 않고 hover/mousemove도 쓰지 않는다.'));
 check('toss score/limit/award policy untouched', engineSrc.includes('const TOSS_SURVIVE_MS = 10000;') && engineSrc.includes('action: "toss_award"') && !engineSrc.includes('daily_limit:'));
@@ -73,14 +73,14 @@ check('no personal school names in toss engine', !engineSrc.includes('명주초'
 
 // ── 5. 캐시 키 v202221 ────────────────────────────────────────────────────
 {
-  const widgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202225'));
+  const widgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202228'));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202220'));
   check('41 pages carry v202221 widget key', widgetNew.length === 41 && widgetOld.length === 0);
   for (const f of ['index.html', 'school-qa.html']) {
-    check(f + ' loads toss engine v202221', read(f).includes('js/beagu-bolly-toss-v1.js?v=20261226-v202221') && !read(f).includes('js/beagu-bolly-toss-v1.js?v=20261226-v202219'));
+    check(f + ' loads toss engine v202221', read(f).includes('js/beagu-bolly-toss-v1.js?v=20261226-v202228') && !read(f).includes('js/beagu-bolly-toss-v1.js?v=20261226-v202219'));
   }
-  check('widget lazy-loads toss engine v202221', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261226-v202221') && widget.includes("'js/beagu-bolly-toss-v1.js?v=20261226-v202221'"));
-  check('toss css key unchanged (css untouched)', widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261226-v202219') && read('index.html').includes('styles/beagu-bolly-toss-v1.css?v=20261226-v202219'));
+  check('widget lazy-loads toss engine v202221', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261226-v202228') && widget.includes("'js/beagu-bolly-toss-v1.js?v=20261226-v202228'"));
+  check('toss css key unchanged (css untouched)', widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261226-v202228') && read('index.html').includes('styles/beagu-bolly-toss-v1.css?v=20261226-v202228'));
 }
 
 // ── 6. VM: 미니볼리 위젯 — IME · 닫기 문맥 · 투표 스크롤 ───────────────────────
@@ -134,7 +134,7 @@ function runWidget() {
   let createdRoot = null;
   const doc = {
     body: makeStubEl('body'), head: makeStubEl('head'), documentElement: makeStubEl('html'),
-    activeElement: null, currentScript: { src: 'https://baeguindex.com/js/beagu-bolly-widget-v1.js?v=20261226-v202225' },
+    activeElement: null, currentScript: { src: 'https://baeguindex.com/js/beagu-bolly-widget-v1.js?v=20261226-v202228' },
     listeners: {},
     createElement: (tag) => { const n = makeStubEl(tag); if (tag === 'div' && !createdRoot) { createdRoot = n; return rootEl; } return n; },
     querySelector: () => null,

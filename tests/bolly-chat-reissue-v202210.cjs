@@ -61,7 +61,7 @@ for (const file of pages) {
   check('widget classify order: codeLookup -> member_lost -> 참여코드 school', iCode > 0 && iLost > iCode && iSchool > iLost);
   check('widget memberLostText covers 참여코드 잊', widget.includes('function memberLostText(text)') && widget.includes('if (/적립\\s*코드|공통\\s*참여\\s*코드|응답자|선생님\\s*이름/.test(t)) return false;'));
   check('widget keeps shared device key', widget.includes("const DEVICE_KEY = 'beagu-widget-device-v1';"));
-  for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html']) check('widget cache key v202219 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202225'));
+  for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html']) check('widget cache key v202219 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202228'));
   let old = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v20211')) old += 1;
   check('no page keeps old widget cache key', old === 0);
@@ -239,7 +239,8 @@ check('status: not lost/other', S('설문 후 참여코드를 잊어버렸어') 
   await intervals[0].fn();
   check('poll issued replaces card with new code', bubble.querySelector('.member-lost-card') === null && bubble.querySelector('.member-lost-result') !== null && bubble.textContent.includes('NEWCODE123') && bubble.textContent.includes('접수 #41번') && bubble.textContent.includes('내 접수 상태 확인'));
   check('poll stopped after issued', intervals[0].cleared === true);
-  check('issued keeps the toss game going (no exit) and updates its label', tossMounts.length === 1 && tossMounts[0].exited === false && tossMounts[0].opts.stageLine.querySelector('.pending-stage').textContent.includes('새 회원번호가 발급됐어요'));
+  // v2.02.28: 새 회원번호 결과가 오면 게임 오버레이를 닫는다(볼리가 제자리로 날아간 뒤 stop).
+  check('issued closes the toss overlay (finish then stop, no manual exit)', tossMounts.length === 1 && tossMounts[0].exited === false && tossMounts[0].stopped === true);
 
   // 즉시 자동 대조 발급(issued) → 폴링 없이 바로 결과 카드
   const bubbleIssued = new El('div');
@@ -281,7 +282,8 @@ check('status: not lost/other', S('설문 후 참여코드를 잊어버렸어') 
   feedbackReply = { status: 429, body: { ok: false, error: 'RATE_LIMITED' } };
   for (const fn of b3.listeners.click || []) await fn();
   check('rate limited message', c3.querySelector('.member-lost-status').textContent.includes('짧은 시간에 접수를 여러 번 보내') && c3.querySelector('.member-lost-status').textContent.includes('다시 시도해 주세요') && c3.querying !== true && bubble3.querySelector('.member-lost-card') !== null);
-  check('all reissue submissions share one toss game instance', tossMounts.length === 1 && tossMounts[0].exited === false && tossMounts[0].stopped === false);
+  // 결과 도착(발급·중복·이미 발급)마다 오버레이를 닫고, 오류(429)에서는 방금 연 게임이 그대로 남는다.
+  check('reissue results close each overlay; error keeps the latest game active', tossMounts.length === 5 && tossMounts.slice(0, 4).every(m => m.stopped === true) && tossMounts[4].exited === false && tossMounts[4].stopped === false);
 
   // 3-3) 내 접수 상태 말풍선
   feedbackReply = { status: 200, body: { ok: true, items: [

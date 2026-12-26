@@ -45,6 +45,16 @@
     { id: 'ebook-culture-report', title: '17개 시·도 교직문화 분석 보고서', price: '30,000원' },
     { id: 'ebook-school-choice-law', title: '선생님들이 선택하는 학교가 되는 법', price: '10,000원' }
   ];
+  // v2.02.28 볼리 캐릭터 스킨 4종(외형 상품 · 표정은 상품 아님) — 회원증 디자인과 같은 가격대(60/90/120/150).
+  var bollySkins = (root.BeaguBollySkins && root.BeaguBollySkins.SKINS ? root.BeaguBollySkins.SKINS : [
+    { id: 'bolly_base', name: '기본 볼리', tagline: '크림빛 배구공 볼리 · 무료 기본', price_points: 0 },
+    { id: 'bolly_rose', name: '리본 로즈 볼리', tagline: '소프트 핑크 · 미니 리본 · 발그레한 볼', price_points: 60 },
+    { id: 'bolly_lavender', name: '라벤더 티타임 볼리', tagline: '파스텔 라벤더 · 진주와 별 반짝임', price_points: 90 },
+    { id: 'bolly_sage', name: '세이지 플로럴 볼리', tagline: '차분한 세이지 민트 · 작은 꽃잎과 잎사귀', price_points: 120 },
+    { id: 'bolly_gold', name: '골드 문라이트 볼리', tagline: '크림·샴페인 골드 · 초승달과 우아한 안경', price_points: 150 }
+  ]).filter(function (x) { return x && x.id; }).map(function (x) { return { id: x.id, name: x.name, tagline: x.tagline, price_points: x.price_points }; });
+  function sortedBollySkins() { return bollySkins.slice().sort(function (a, b) { return b.price_points - a.price_points; }); }
+  function bollySkin(id) { for (var i = 0; i < bollySkins.length; i++) if (bollySkins[i].id === id) return bollySkins[i]; return null; }
   var byId = {};
   designs.forEach(function (d) { byId[d.id] = d; });
   function design(id) { return (typeof id === 'string' && byId[id]) ? byId[id] : null; }
@@ -61,10 +71,13 @@
     };
   }
   root.BeaguStoreCatalog = Object.freeze({
-    version: 'v2.02.01',
+    version: 'v2.02.28',
     designs: designs,
     sortedDesigns: sortedDesigns,
     design: design,
+    bollySkins: bollySkins,
+    sortedBollySkins: sortedBollySkins,
+    bollySkin: bollySkin,
     ebooks: ebooks,
     defaultPng: defaultPng
   });

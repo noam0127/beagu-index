@@ -117,18 +117,16 @@ function subscriptionSection(){
   content.append(hint,guide);
   let signedIn=false;
   try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem('beagu-level-session-v1')||'');}catch{}
+  // v2.02.28: 로그인 상태면 클릭을 기다리지 않고 구독 학교 목록을 바로 불러와 보여 준다.
   if(signedIn){
-   const open=elem('button','','내 구독 보기');open.type='button';
-   content.replaceChildren(open);
-   open.onclick=()=>{
-    if(window.BeaguSchoolSubscription){window.BeaguSchoolSubscription.mount(content);return;}
-    open.disabled=true;
+   if(window.BeaguSchoolSubscription){window.BeaguSchoolSubscription.mount(content);}
+   else{
     const script=document.createElement('script');
     script.src='js/beagu-school-subscription-v1.js?v=20261224-v20159';
     script.onload=()=>window.BeaguSchoolSubscription.mount(content);
-    script.onerror=()=>{open.disabled=false;open.textContent='다시 불러오기';};
+    script.onerror=()=>{content.textContent='구독 목록을 불러오지 못했어요. 새로고침해 주세요.';};
     document.head.append(script);
-   };
+   }
   }
  }
  return section;

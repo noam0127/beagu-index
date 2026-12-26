@@ -254,6 +254,13 @@
 .hq-detail[hidden],.hq-hint[hidden]{display:none}
 .hq-multi-note{font-size:12px;line-height:1.55;color:#4d5f7a;margin:6px 2px 0}
 .hq-cell .hq-choice.hq-more{color:#68788f;font-weight:600}
+/* v2.02.28 다항목(격자형) 비교 카드: 짧은 항목명 + 기호 */
+.hq-grid-row{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:1px 3px;text-align:left}
+.hq-grid-row+.hq-grid-row{border-top:1px solid #dce5f3;margin-top:4px;padding-top:4px}
+.hq-grid-name{flex:1 1 auto;min-width:0;font-weight:650;line-height:1.35;word-break:keep-all}
+.hq-grid-mark{flex:0 0 auto;font-size:10.5px;font-weight:750;line-height:1.4;white-space:nowrap;color:#1d3557}
+.hq-grid-row.is-empty .hq-grid-mark{color:#9aa9bd}
+@media(max-width:720px){.hq-grid-name{flex-basis:100%}.hq-grid-mark{font-size:11px}}
 .db-layout .db-refs .db-size-tip{appearance:none;box-sizing:border-box;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;line-height:inherit;cursor:pointer;white-space:nowrap;text-decoration:underline dotted;text-underline-offset:2px;touch-action:manipulation}
 .db-layout .db-refs .db-size-tip:focus-visible{outline:2px solid #285bb4;outline-offset:1px;border-radius:4px}
 .db-layout .db-refs .db-size-tip[aria-expanded=true]{color:#1b4a8a}
@@ -418,6 +425,18 @@ body.beagu-page-report #mainContent #reportSchoolBasics #accessTag{display:none!
 /* Demo notice remains in regionText; level state remains in tierSelector. */
 body.beagu-page-report #mainContent #reportSchoolBasics .hero-foot{margin-top:4px!important;padding-top:4px!important;gap:3px 6px!important;min-height:0!important}
 body.beagu-page-report #mainContent #reportSchoolBasics .hero-foot:not(:has(> :not([hidden]))){display:none!important}
+/* v2.02.28 기본정보 카드: 게임포인트 줄 바로 위 학교 MBTI 배지 (school-mbti 유형 색) */
+body.beagu-page-report #mainContent #reportSchoolBasics .report-mbti-badge{flex:1 1 100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;align-self:flex-start;box-sizing:border-box;min-height:36px;max-width:100%;padding:4px 12px;border-radius:999px;border:1px solid var(--mbti-line,#c4d9ed);background:var(--mbti-bg,#e4eff8);color:var(--mbti-ink,#315d87);font-size:12.5px;font-weight:800;line-height:1.25;text-decoration:none;white-space:nowrap}
+body.beagu-page-report #mainContent #reportSchoolBasics .report-mbti-badge[hidden]{display:none!important}
+body.beagu-page-report #mainContent #reportSchoolBasics .report-mbti-badge:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+body.beagu-page-report #mainContent #reportSchoolBasics .report-mbti-badge-label{font-size:11px;font-weight:750;opacity:.82}
+body.beagu-page-report #mainContent #reportSchoolBasics .report-mbti-badge-value{font-weight:850}
+body.beagu-page-report #mainContent #reportSchoolBasics .report-mbti-badge-arrow{font-weight:800;opacity:.7}
+body.beagu-page-report #mainContent #reportSchoolBasics .report-mbti-badge[data-mbti-family="nt"]{--mbti-bg:#eee5f6;--mbti-ink:#63418b;--mbti-line:#d9c7ea}
+body.beagu-page-report #mainContent #reportSchoolBasics .report-mbti-badge[data-mbti-family="nf"]{--mbti-bg:#e1f4eb;--mbti-ink:#286650;--mbti-line:#cde9dc}
+body.beagu-page-report #mainContent #reportSchoolBasics .report-mbti-badge[data-mbti-family="sj"]{--mbti-bg:#e2effb;--mbti-ink:#305d91;--mbti-line:#cddff2}
+body.beagu-page-report #mainContent #reportSchoolBasics .report-mbti-badge[data-mbti-family="sp"]{--mbti-bg:#fff2d8;--mbti-ink:#826024;--mbti-line:#efdfb8}
+body.beagu-page-report #mainContent #reportSchoolBasics .hero-foot>.bi-mbti-detail-footer[hidden]{display:none!important}
 body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row:not([hidden]){display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap!important;gap:2px 4px!important;min-width:0;overflow-x:auto;scrollbar-width:thin}
 body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row>.beagu-honor-trophy-slot{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:0;max-width:100%;margin:0!important;padding:0!important;border:0!important}
 body.beagu-page-report #mainContent #reportSchoolBasics .beagu-report-game-row>.beagu-honor-trophy-slot[hidden]{display:none!important}
@@ -513,7 +532,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
         <section id="reportReferenceFacts" class="approved-summary report-reference-facts" aria-live="polite" aria-label="학교 참고정보" hidden></section>
       </div>
       </div><!-- /beagu-report-desktop-overview -->
-    <div class="hero-foot"><span class="bi-mbti-detail-footer"></span><div class="beagu-report-game-row" id="reportGameRow" hidden><span class="beagu-report-game-label">🏆 게임포인트</span><span class="beagu-report-game-value-play"><strong id="reportGamePoints" class="beagu-medal-detail-points" aria-live="polite">—</strong><a id="reportExperienceLink" href="teacher-volleyball.html" class="court-experience-link" hidden>트로피 받기</a></span></div></div></section>
+    <div class="hero-foot"><span class="bi-mbti-detail-footer"></span><a class="report-mbti-badge" id="reportMbtiBadge" hidden></a><div class="beagu-report-game-row" id="reportGameRow" hidden><span class="beagu-report-game-label">🏆 게임포인트</span><span class="beagu-report-game-value-play"><strong id="reportGamePoints" class="beagu-medal-detail-points" aria-live="polite">—</strong><a id="reportExperienceLink" href="teacher-volleyball.html" class="court-experience-link" hidden>트로피 받기</a></span></div></div></section>
     <nav class="beagu-detail-jumps" id="reportDetailJumps" style="display:none!important" data-detail-rail="navigation" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" data-locked="true" aria-label="역대자료 · Lv.1 잠금">🔒 역대자료</a><a href="#schoolAiTools" data-locked="true">🔒 AI 상담</a></nav>
     </div>
     <div id="reportAuthFeedback" class="tier-code-panel" hidden>
@@ -2415,7 +2434,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       const clean=new URL(location.href);clean.searchParams.delete('demo');history.replaceState({},'',clean);
     }
     if(params.has('school_id')){
-      const id=params.get('school_id');if(id&&/^[A-Z0-9]{7}$/.test(id))await selectSchoolById(id);
+      const id=params.get('school_id')||params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id))await selectSchoolById(id);
       else $('searchHelp').textContent='학교를 다시 검색해 주세요.';
     }
     if(params.has('year')){const y=Number(params.get('year'));if([2023,2024,2025,2026].includes(y)){state.selected=y;state.selectedExplicit=true;render()}}
@@ -2707,11 +2726,40 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     if(String(state.school?.school_id)===id)renderHonorMembership();
   }
   let registeredMbtiDetail;
+  // v2.02.28: 게임포인트 줄 바로 위에 학교 MBTI 배지(school-mbti 유형 색)를 보여 준다.
+  // 값은 기존 Lv.2 검증·판정 그대로(.bi-mbti-detail-footer 칩)를 읽어 type일 때만 표시한다(자료 없는 학교는 생략).
+  function syncReportMbtiBadge(){
+    const badge=document.getElementById('reportMbtiBadge');
+    if(!badge)return;
+    const slot=document.querySelector('#reportSchoolBasics .hero-foot > .bi-mbti-detail-footer');
+    const chip=slot?.querySelector('.bi-mbti-detail-footer__chip');
+    const type=chip&&chip.dataset.kind==='type'?(String(chip.textContent||'').match(/\b([EI][SN][TF][JP])\b/)||[])[1]:null;
+    if(!type){badge.hidden=true;badge.removeAttribute('data-mbti-type');badge.removeAttribute('data-mbti-family');badge.removeAttribute('aria-label');badge.replaceChildren();if(slot)slot.hidden=false;return;}
+    const group=type[1]==='N'?(type[2]==='T'?'nt':'nf'):(type[3]==='J'?'sj':'sp');
+    const names=window.BeaguMBTICatalogCandidate?.names||{};
+    badge.href='school-mbti.html#'+type;
+    badge.dataset.mbtiType=type;badge.dataset.mbtiFamily=group;
+    badge.hidden=false;if(slot)slot.hidden=true;
+    badge.setAttribute('aria-label','학교 MBTI '+(names[type]?names[type]+' · ':'')+type+' 유형 설명 보기');
+    const label=document.createElement('span');label.className='report-mbti-badge-label';label.textContent='학교 MBTI';
+    const value=document.createElement('strong');value.className='report-mbti-badge-value';value.textContent=(names[type]?names[type]+' · ':'')+type;
+    const arrow=document.createElement('span');arrow.className='report-mbti-badge-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='›';
+    badge.replaceChildren(label,value,arrow);
+  }
+  (function watchReportMbtiBadge(){
+    const slot=document.querySelector('#reportSchoolBasics .hero-foot > .bi-mbti-detail-footer');
+    if(!slot||typeof MutationObserver!=='function'||slot.__beaguBadgeObs)return;
+    const observer=new MutationObserver(syncReportMbtiBadge);
+    observer.observe(slot,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-kind']});
+    slot.__beaguBadgeObs=observer;
+    syncReportMbtiBadge();
+  })();
   function refreshRegisteredMbti(){
-    if(document.hidden){registeredMbtiDetail?.clear();return;}
+    if(document.hidden){registeredMbtiDetail?.clear();syncReportMbtiBadge();return;}
     if(!window.BeaguRegisteredMBTI?.detailController)return;
     if(!registeredMbtiDetail)registeredMbtiDetail=window.BeaguRegisteredMBTI.detailController({hero:$('reportSchoolBasics'),context:()=>({schoolId:String(state.school?.school_id||''),level:state.demo||state.authToken!==remembered()?0:Math.min(state.tier,state.authLevel||0),session:state.authToken===remembered()?state.authToken:'',generation:state.reportSerial,demo:state.demo}),onUnlock:()=>void chooseTier(2)});
     void registeredMbtiDetail.refresh();
+    syncReportMbtiBadge();
   }
   window.addEventListener('beagu:participation-logged-out',()=>registeredMbtiDetail?.clear());
   window.addEventListener('beagu:level-state-change',()=>{registeredMbtiDetail?.clear();clearHonorMembership();});
@@ -3254,6 +3302,59 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     const found=filtered.find(o=>o.label===bare);
     return found?found.display:bare;
   }
+  // v2.02.28: 2026 다항목(격자형) 문항은 긴 문항 원문 대신 짧은 핵심 항목명 + 기호로 한눈에 읽는다.
+  // 원문 문장과 선택한 보기는 칸을 누르거나 커서를 올리면(hq-tip) 그대로 확인할 수 있다.
+  const HQ_GRID_LABELS=Object.freeze({
+    Q22:['실제 사용 사례','눈치 없이 신청','관리자 승인'],
+    Q27:['주간학습안내 작성','주간학습안내 결재','조퇴 결재 학년부장','토요일 근무','교통·주차 지도'],
+    Q32:['민원 1차 대응팀','업무전담팀','대표번호 응대','늘봄실장','외부인 출입 통제','방문예약제','IB·공모사업 운영'],
+    Q33:['위기학생 지원','특수교육 지원','다문화학생 지원'],
+    Q40:['우유급식','교실급식','다과·간식 지원','다과비 의무 부담','졸업앨범 교사 사진'],
+    Q41:['데스크톱 PC','듀얼 모니터','노트북','개인 사물함'],
+    Q42:['교사 휴게실','학년 연구실','전담 연구실','교직원 화장실','탕비 공간','학습준비물실','샤워 공간','수유 공간','체력단련실','교직원 식당','학부모 상담실','학생 상담실','Wee클래스','전기차 충전','엘리베이터'],
+    Q45:['정수기(얼음 없음)','얼음정수기','냉장고','전자레인지','커피머신','안마의자','운동 기구','흑백 프린터','컬러 프린터','복합기','와이파이(안정)','와이파이(불안정)','업무용 전화(녹음)'],
+    Q46:['교장 변경','교감 변경','학교 이전','건물 공사','시설 개선','업무분장 개편','조직·팀 개편'],
+    Q47:['학급 수','학생 수','교원 수'],
+    Q48:['연구학교','혁신학교','IB 운영','기타 사업'],
+    Q49:['학교 근무 만족','계속 근무 의향']
+  });
+  const HQ_GRID_MARKS=Object.freeze({
+    '있다':'⭕ 있음','없다':'❌ 없음','대상 학생이 없다':'➖ 대상 없음','잘 모르겠다':'❔ 모름',
+    '개인별로 제공':'⭕ 개인별','공동으로 제공':'🤝 공동','제공하지 않음':'❌ 없음',
+    '전용 공간으로 이용 가능':'⭕ 전용','다른 용도와 함께 쓰지만 이용 가능':'👥 함께 이용','공간은 있으나 이용하기 어려움':'⚠️ 어려움','공간 없음':'❌ 없음',
+    '교무실·행정실':'🏢 교무실','학년 연구실':'📚 학년실','교실':'🪑 교실','그 밖의 교내 공간':'📍 교내 기타','이용 가능한 비품·통신시설 없음':'➖ 없음',
+    '변경 예정':'🔄 예정','변경 없음으로 확인':'➖ 없음','미정·잘 모르겠다':'❔ 미정','해당 없음':'· 해당 없음',
+    '증가 예정':'📈 증가','유지 예정':'➡️ 유지','감소 예정':'📉 감소',
+    '새로 시작':'✨ 시작','계속 운영(단계 변경 포함)':'🔄 계속','운영 종료':'⏹ 종료','현재도 없고 도입 계획도 없음':'➖ 없음',
+    '전혀 그렇지 않다':'🙅','그렇지 않다':'✖️','보통이다':'➖','그렇다':'⭕','매우 그렇다':'💚','판단하기 어렵다':'❔'
+  });
+  function hqGridShortLabel(qid,rowLabel,index){
+    const list=HQ_GRID_LABELS[qid];
+    return list&&list.length&&list[index]?list[index]:rowLabel;
+  }
+  function hqGridMark(value){
+    if(typeof value!=='string')return '';
+    const v=value.trim();
+    return HQ_GRID_MARKS[v]||v;
+  }
+  // "행 라벨: 값 / 행 라벨: 값" 문자열을 문항의 행 순서 배열로 되돌린다(값이 없으면 null).
+  function hqGridRows(text,rows){
+    if(typeof text!=='string'||!text.trim())return null;
+    const out=new Array(rows.length).fill(null);
+    let cursor=0;
+    for(let i=0;i<rows.length;i++){
+      const token=rows[i]+': ';
+      const at=text.indexOf(token,cursor);
+      if(at<0)continue;
+      const start=at+token.length;
+      let end=text.length;
+      for(const r of rows){const n=text.indexOf(r+': ',start);if(n>=0&&n<end)end=n;}
+      const raw=text.slice(start,end).replace(/\s*[·/]\s*$/,'').trim();
+      if(raw)out[i]=raw;
+      cursor=Math.max(end,start);
+    }
+    return out.some(Boolean)?out:null;
+  }
   // Native buttons handle touch, Enter and Space. Help occupies normal flow.
   let historyPanelId=0;
   function historyDisclosure(button,panel){
@@ -3293,7 +3394,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       if(panel)panel.hidden=true;
     });
   });
-  function questionComparisonVisual({nation,regional,school,similar,schoolTop,options,year,area,multi,sizeBand,schoolMore}){
+  function questionComparisonVisual({nation,regional,school,similar,schoolTop,options,year,area,multi,sizeBand,schoolMore,grid}){
     const root=document.createElement('section');
     root.className='question-visual hq-table';
     const regionName=area||'지역';
@@ -3321,8 +3422,27 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       const cell=document.createElement('button');
       cell.className='hq-cell hq-tip '+role;cell.dataset.tip=tip;
       historyDisclosure(cell,hint);
+      const gridRows=grid&&Array.isArray(grid.rows)&&grid.rows.length?grid.rows:null;
+      const gridValue=gridRows?hqGridRows(value,gridRows):null;
       const ranked=Array.isArray(value)?value:top;
-      if(Array.isArray(ranked)&&ranked.length){
+      if(gridRows&&gridValue){
+        // v2.02.28 다항목 문항: 짧은 핵심 항목명 + 기호. 원문은 칸을 누르면(hq-tip) 보인다.
+        gridValue.forEach((rowValue,ri)=>{
+          const line=document.createElement('span');line.className='hq-grid-row'+(rowValue?'':' is-empty');
+          const name=document.createElement('span');name.className='hq-grid-name';name.textContent=hqGridShortLabel(grid.qid,gridRows[ri],ri);
+          const mark=document.createElement('span');mark.className='hq-grid-mark';
+          mark.textContent=rowValue?hqGridMark(rowValue):'–';
+          line.append(name,mark);cell.append(line);
+        });
+        const fullText=gridValue.map((v,i)=>v?gridRows[i]+': '+v:'').filter(Boolean).join(' / ');
+        if(fullText)cell.dataset.tip=tip+' '+fullText;
+      }else if(gridRows&&!gridValue){
+        cell.classList.add('hq-empty');cell.textContent='자료 없음';
+        if(role!=='school'){
+          const emptyNote=label+' · 이 연도와 문항에서 제공되는 비교값이 없습니다.';
+          cell.dataset.tip=heading.dataset.tip=role==='similar'?tip+' '+emptyNote:emptyNote;
+        }
+      }else if(Array.isArray(ranked)&&ranked.length){
         ranked.slice(0,5).forEach((name,index)=>{
           const line=document.createElement('span');line.className='hq-choice';
           const clean=window.BeaguHistoryQuestion?.bareLabel(name)??name;
@@ -3474,7 +3594,8 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
         nation:canCompare?national:null,regional:canCompare?regional:null,
         similar:canCompare?similar:null,schoolTop,
         school:itemApproved?contentOnly(majority):null,
-        options,year:state.selected,area,multi:isMulti,sizeBand,schoolMore
+        options,year:state.selected,area,multi:isMulti,sizeBand,schoolMore,
+        grid:state.selected===2026&&full?.kind==='grid'&&Array.isArray(full.rows)?{qid:item.id,rows:full.rows}:null
       });
       if(!canCompare){
         chart.replaceChildren();
@@ -3689,6 +3810,6 @@ function r8EditionLines(selection,receivedAt){
 <script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
 <script defer src="js/beagu-survey-fold-v1.js?v=11405"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202225"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202228"></script>
 </body>
 </html>

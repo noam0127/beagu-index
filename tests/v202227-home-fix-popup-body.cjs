@@ -67,20 +67,17 @@ const dlgExactJs = dlgExact.replace(/\n/g, '\\n');
 check('helper contains exact dialog string', helper.includes(dlgExactJs));
 check('dialog exact occurs once in home', home.split(dlgExact).length === 2);
 
-// ── 5. 발행 메타데이터 v2.02.27 ────────────────────────────────────────────
-const info = JSON.parse(read('release-info.json'));
-check('release-info v2.02.27', info.version === 'v2.02.27' && info.name === '짧게 안내하는 코트' && String(info.changes[0]).startsWith('짧게 안내하는 코트 · '));
-check('release-info candidate env', info.environment === 'candidate');
-const cand = JSON.parse(read('release-candidate.json'));
-check('release-candidate v2.02.27', cand.version === 'v2.02.27' && String(cand.summary).startsWith('짧게 안내하는 코트 · '));
-const source = JSON.parse(read('scripts/release-manager/candidate-source.json'));
-check('candidate-source v2.02.27', source.version === 'v2.02.27' && source.name === '짧게 안내하는 코트' && source.branch === 'dev/v2-02-27-home-fix-popup-body-20261226');
-check('candidate-source baseline v2.02.26/912d34f1', source.baseline.version === 'v2.02.26' && source.baseline.sha === '912d34f128f2aa2764b83e9fffd3b8212b705e3b');
+// ── 5. 발행 메타데이터 — v2.02.27 발행 기록은 로드맵에 남고, 최신 발행 메타데이터는 서로 같은 버전을 가리킨다 ──
 const roadmap = JSON.parse(read('development-roadmap.json'));
-const last = roadmap.versions[roadmap.versions.length - 1];
-check('roadmap adds v2.02.27', last.version === 'v2.02.27' && last.name === '짧게 안내하는 코트' && last.order === 374 && last.baseline_sha === '912d34f128f2aa2764b83e9fffd3b8212b705e3b');
+const entry = roadmap.versions.find((v) => v.version === 'v2.02.27');
+check('roadmap keeps v2.02.27 entry', !!entry && entry.name === '짧게 안내하는 코트' && entry.order === 374 && entry.baseline_sha === '912d34f128f2aa2764b83e9fffd3b8212b705e3b');
 check('roadmap v2.02.27 unique', roadmap.versions.filter((v) => v.version === 'v2.02.27').length === 1);
 check('roadmap v2.02.26 kept', roadmap.versions.some((v) => v.version === 'v2.02.26'));
+const info = JSON.parse(read('release-info.json'));
+const cand = JSON.parse(read('release-candidate.json'));
+const source = JSON.parse(read('scripts/release-manager/candidate-source.json'));
+check('release metadata agrees on current version', info.version === cand.version && cand.version === source.version && info.name === source.name && info.environment === 'candidate' && String(info.changes[0]).startsWith(info.name + ' · ') && String(cand.summary).startsWith(info.name + ' · '));
+check('roadmap has current release entry', roadmap.versions.some((v) => v.version === info.version && v.name === info.name));
 
 // ── 6. 개인 관련 학교명 비노출 ─────────────────────────────────────────────
 for (const [name, text] of [['home.html', home], ['popup css', css], ['contract helper', helper]]) {

@@ -28,7 +28,7 @@ const widget = read('js/beagu-bolly-widget-v1.js');
 const widgetCss = read('styles/beagu-bolly-widget-v1.css');
 
 // ── 1. 토스 엔진 v2.02.19 — 한 공 볼리 · 패배/다시 도전 · 「종료하기」 ─────────────
-check('engine version bumped to v2.02.21', engine.includes('BeaguBollyToss = { version: "v2.02.21", mount }') && engine.includes('BeaguBollyToss.version === "v2.02.21"') && engine.includes('v2.02.21: 모바일 보조 입력'));
+check('engine version bumped to v2.02.21', engine.includes('BeaguBollyToss = { version: "v2.02.28", mount }') && engine.includes('BeaguBollyToss.version === "v2.02.28"') && engine.includes('v2.02.21: 모바일 보조 입력'));
 check('engine end button always present', engine.includes('titlebar.append(dots, title, titleSub, endBtn);') && engine.includes('endBtn.className = "toss-end"') && engine.includes('endBtn.dataset.tossEnd = "1"') && engine.includes('endBtn.textContent = "종료하기"') && engine.includes('aria-label", "토스 게임 종료하기"'));
 check('engine no longer depends on opts.manual', !engine.includes('const manual = opts.manual === true;'));
 check('engine endManual exits then stops then calls onEnd', engine.includes('function endManual()') && engine.includes('exit().then(() => {\n        stop();') && engine.includes('if (typeof opts.onEnd === "function") { try { opts.onEnd(); } catch (_) {} }'));
@@ -44,7 +44,7 @@ check('toss css has end + restart button styles', tossCss.includes('.toss-end {'
 // ── 2. 기본대화 페이지 — 단일 토스 게임 관리자 · 직접 요청 · 재발급 대기 연동 ──────
 for (const file of pages) {
   const html = read(file);
-  check(file + ' loads toss v202219 css/js', html.includes('styles/beagu-bolly-toss-v1.css?v=20261226-v202219') && html.includes('js/beagu-bolly-toss-v1.js?v=20261226-v202221'));
+  check(file + ' loads toss v202219 css/js', html.includes('styles/beagu-bolly-toss-v1.css?v=20261226-v202228') && html.includes('js/beagu-bolly-toss-v1.js?v=20261226-v202228'));
   const m = html.match(/<script>\n"use strict";([\s\S]*?)<\/script>/);
   check(file + ' inline app found', !!m);
   const js = m[1];
@@ -76,7 +76,7 @@ for (const file of pages) {
   // 단일 인스턴스: 이미 활성이면 새로 만들지 않고 같은 게임을 이어 간다.
   check(file + ' reuses active game instead of mounting another', js.includes('if (tossGameActive()) {\n    // 이미 진행 중인 게임은 그대로 이어 간다 — 새 게임을 만들지 않는다.\n    tossMode = mode;\n    tossGameLabel(label, mode === "wait");\n    tossGameScroll();\n    return tossCtrl;\n  }'));
   check(file + ' mounts engine only from tossGameOpen', (js.match(/engine\.mount\(/g) || []).length === 1 && js.includes('function tossGameOpen(opts)') && js.indexOf('engine.mount(slot, {') > js.indexOf('function tossGameOpen(opts)'));
-  check(file + ' toss host is one element outside #messages', js.includes('tossHost.className = "toss-host"') && js.includes('const hostParent = (messagesEl && messagesEl.parentNode) || messagesEl;\n  hostParent.appendChild(tossHost);'));
+  check(file + ' toss host is one element outside #messages', js.includes('tossHost.className = "toss-host"') && js.includes('const hostParent = chatView || (messagesEl && messagesEl.parentNode) || messagesEl;\n  hostParent.appendChild(tossHost);'));
   // 게임 의도는 addMessage("user") 직후, ask(Edge) 호출 전에 빠져나간다.
   const iUser = js.indexOf('addMessage("user", question);');
   const iIntent = js.indexOf('if (tossGameIntentQuestion(question)) {');
@@ -87,11 +87,12 @@ for (const file of pages) {
   check(file + ' pending wait auto-opens toss inside startPendingStages', js.includes('tossGameOpen({ mode: "wait", label: "답이 도착할 때까지 볼리 토스! 「종료하기」로 닫을 수 있어요" });\n  const stop = () => { timers.forEach(clearTimeout); };'));
   // 답이 도착해도 게임을 끝내지 않는다(exit 없음) — 대기 표시만 끝낸다.
   check(file + ' answer arrival keeps the toss game (no exit)', js.includes('tossGameWaitDone();\n    stopPendingStages();\n    pending.remove();') && !js.includes('stopPendingStages.exit'));
-  check(file + ' lost issued keeps the toss game (no toss.exit)', !js.includes('await toss.exit()') && js.includes('tossGameLabel("새 회원번호가 발급됐어요! 계속 토스하거나 「종료하기」로 닫아요", false);'));
+  // v2.02.28: 새 회원번호가 발급돼도 결과 카드가 보이도록 게임 오버레이를 닫는다(강제 exit 대신 finish → 볼리 귀환 애니메이션).
+  check(file + ' lost issued closes the overlay after return animation (no manual toss.exit)', !js.includes('await toss.exit()') && js.includes('tossGameFinish();\n          showMemberLostIssuedResult(el, card, it, {});'));
   check(file + ' poll stops when card leaves view', js.includes('() => card.isConnected === false'));
   check(file + ' new conversation closes the toss game', js.includes('messagesEl.textContent = "";\n  tossGameClose();'));
   check(file + ' no html sinks in inline app', !/innerHTML|outerHTML|insertAdjacentHTML/.test(js));
-  check(file + ' css for toss host + new code', html.includes('.toss-host { width: 100%; max-width: 520px; margin: 4px auto 8px; }') && html.includes('.msg.bot .member-lost-newcode b {'));
+  check(file + ' css for toss host + new code', html.includes('.toss-host { position: absolute; inset: 0; z-index: 30; pointer-events: none; }') && html.includes('.msg.bot .member-lost-newcode b {'));
   check(file + ' old per-bubble toss slots removed', !html.includes('.msg.bot .member-lost-toss') && !html.includes('.msg.bot .toss-manual-slot'));
   check(file + ' widget not loaded on chat page', !html.includes('beagu-bolly-widget-v1.js'));
 }
@@ -106,8 +107,8 @@ for (const token of [
   'function widgetTossWaitDone()',
   'function widgetTossRemove()',
   'function widgetTossEnded()',
-  "variant: 'compact'",
-  "widgetTossLabel('새 회원번호가 발급됐어요! 계속 토스하거나 「종료하기」로 닫아요', false);",
+  "variant: 'overlay'",
+  'widgetTossFinish();',
   'if (gen !== chatGen) return;\n        // v2.02.19: 답이 도착해도 토스 게임은 끊지 않는다 — 같은 게임을 그대로 이어 간다.\n        widgetTossWaitDone();',
   'if (!engine || widgetTossHost !== host) return;',
   'const LOST_POLL_MS = 2500;',
@@ -115,17 +116,17 @@ for (const token of [
 ]) check('widget has ' + token.slice(0, 46), widget.includes(token));
 check('widget game intent escapes before askBolly', widget.indexOf('if (tossGameIntentText(text)) {') > 0 && widget.indexOf('if (tossGameIntentText(text)) {') < widget.indexOf('await askBolly(text, botMsg, gen);'));
 check('widget no longer ends toss on answer or result', !widget.includes('finishWidgetToss') && !widget.includes('syncWidgetToss'));
-check('widget toss engine/css cache v202219', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261226-v202221') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261226-v202219') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261226-v202219'));
+check('widget toss engine/css cache v202219', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261226-v202228') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261226-v202228') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261226-v202228'));
 check('widget css has issued result + toss host styles', widgetCss.includes('.beagu-bw-issued-head') && widgetCss.includes('.beagu-bw-toss-host{') && widgetCss.includes('.beagu-bw-toss-host .beagu-bw-toss-slot{'));
 {
   let c = 0;
-  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202225')) c += 1;
+  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202228')) c += 1;
   check('41 pages carry v202219 widget key', c === 41);
   let old = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v202215')) old += 1;
   check('no page keeps v202215 widget key', old === 0);
   let oldToss = 0;
-  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-toss-v1.js?v=20261225-v202215') || read(f).includes('beagu-bolly-toss-v1.js?v=20261226-v202221') === false && read(f).includes('beagu-bolly-toss-v1.js')) oldToss += 1;
+  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-toss-v1.js?v=20261225-v202215') || read(f).includes('beagu-bolly-toss-v1.js?v=20261226-v202228') === false && read(f).includes('beagu-bolly-toss-v1.js')) oldToss += 1;
   check('pages with toss engine all use v202219', oldToss === 0);
 }
 
@@ -239,7 +240,9 @@ const ctrl = context.openManualTossInChat();
 check('manual toss mounts one unified game window', !!ctrl && captured.mounts.length === 1 && typeof captured.opts.onEnd === 'function');
 check('manual toss passes a stage line without dots', !!captured.opts.stageLine && captured.opts.stageLine.querySelector('.pending-stage').textContent === '끝내려면 오른쪽 위 「종료하기」를 눌러요' && captured.opts.stageLine.querySelector('.pending-dots').style.display === 'none');
 check('manual toss bubble text mentions 종료하기 + losing', captured.slot.parent.className === 'toss-host' && [...messagesEl.children].some((c) => c.textContent.includes('「종료하기」') && c.textContent.includes('하단 채팅창')));
-check('manual toss host is outside #messages (parent fallback = messagesEl here)', messagesEl.children.some((c) => c.className === 'toss-host'));
+// v2.02.28: 호스트는 #messages가 아니라 채팅 화면 전체를 덮는 #chat-view 오버레이에 붙는다.
+{const chatViewEl = vm.runInContext('chatView', context);
+ check('manual toss host overlays the chat view (outside #messages)', (chatViewEl.children || []).some((c) => c && c.className === 'toss-host') && !(messagesEl.children || []).some((c) => c && c.className === 'toss-host'));}
 // 두 번째 요청은 새 게임을 만들지 않고 같은 게임을 이어 간다.
 const ctrl2 = context.openManualTossInChat();
 check('second manual request reuses the same game (no new mount)', captured.mounts.length === 1 && ctrl2 === ctrl);
@@ -247,22 +250,23 @@ check('second manual request reuses the same game (no new mount)', captured.moun
 const waitCtrl = context.tossGameOpen({ mode: 'wait', label: '질문을 읽고 있어요' });
 check('wait open reuses the same game and sets label with dots', captured.mounts.length === 1 && waitCtrl === ctrl && captured.opts.stageLine.querySelector('.pending-stage').textContent === '질문을 읽고 있어요' && captured.opts.stageLine.querySelector('.pending-dots').style.display === '');
 context.tossGameWaitDone();
-check('answer arrival keeps game open and switches to answered label', captured.mounts.length === 1 && ctrl.stopped === false && ctrl.exited === false && captured.opts.stageLine.querySelector('.pending-stage').textContent.includes('답이 도착했어요') && captured.opts.stageLine.querySelector('.pending-dots').style.display === 'none');
-// 재발급 대기도 같은 게임 하나를 쓴다.
+// v2.02.28: 답이 도착하면 오버레이를 닫는다(엔진이 finish를 제공하지 않는 목이면 즉시 제거).
+check('answer arrival closes the overlay (finish then stop, no manual exit)', captured.mounts.length === 1 && ctrl.stopped === true && ctrl.exited === false);
+// 재발급 대기: 닫힌 뒤 새로 하나 열어 쓴다.
 const lostCtrl = context.startLostToss();
-check('lost mode reuses the same single game', captured.mounts.length === 1 && lostCtrl === ctrl && captured.opts.stageLine.querySelector('.pending-stage').textContent.includes('설문 참여를 확인하고 있어요'));
+check('lost mode after answer closes opens one fresh game', captured.mounts.length === 2 && lostCtrl !== ctrl && captured.opts.stageLine.querySelector('.pending-stage').textContent.includes('설문 참여를 확인하고 있어요'));
 // 「종료하기」 → onEnd: 창이 닫힌다(호스트 제거). 재발급 대기 모드는 마침 안내를 붙이지 않는다.
 captured.opts.onEnd();
 check('end removes the toss host (lost mode adds no done line)', !messagesEl.children.some((c) => c.className === 'toss-host') && ![...messagesEl.children].some((c) => c.textContent.includes('토스 게임을 마쳤어요')));
 // 닫힌 뒤 새 요청 → 새 게임을 하나 연다.
 context.openManualTossInChat();
-check('after closing, a new request mounts a fresh single game', captured.mounts.length === 2);
+check('after closing, a new request mounts a fresh single game', captured.mounts.length === 3);
 // 수동 요청에서 「종료하기」 → 마침 안내 한 줄.
 captured.opts.onEnd();
 check('manual end adds a done line', !messagesEl.children.some((c) => c.className === 'toss-host') && [...messagesEl.children].some((c) => c.textContent.includes('토스 게임을 마쳤어요. 또 하고 싶으면 「토스게임」이라고 말해 주세요.')));
 // 새 대화(clearConversation)는 열린 게임을 함께 닫는다.
 context.openManualTossInChat();
-check('reopened game is active before close', captured.mounts.length === 3 && context.tossGameActive() === true);
+check('reopened game is active before close', captured.mounts.length === 4 && context.tossGameActive() === true);
 context.tossGameClose();
 check('tossGameClose removes the host and resets active state', context.tossGameActive() === false && !messagesEl.children.some((c) => c.className === 'toss-host'));
 

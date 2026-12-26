@@ -478,7 +478,7 @@ function open(r){
  if(r.id!==NATIONAL)h.recordRegion(r.region,r.office);
 }
 function metric(label,value,unit,n,max=100000){const item=node('div','glory-fact');item.append(node('span','glory-fact-label',label),node('strong','glory-fact-value',finite(value,max)?fmt(value,max)+unit:'자료 없음'));if(n!==null&&n!==undefined)item.append(node('small','region-feed-fact-n','유효 '+n+'개교'));return item;}
-function rankText(rank){return rank?rank.place+'위 / '+rank.total+'곳':'—';}
+function rankText(rank){return rank?rank.place+'위('+rank.total+')':'—';}
 // Only request rendered regions. The shared public reader coalesces calls
 // made in one paint, limits batches to six IDs and never sends a session.
 function loadPeriod(target,ids,paint){
@@ -507,8 +507,8 @@ function score(r,compact){
   if(compact)root.BeaguHomeFeedCard.setScopedMean(compact,number.textContent,!!result,PERIOD_LABEL+' · '+(result?count.textContent+' · 학교별 유효 연도 평균을 같은 비중으로 반영합니다.':empty));
  });
  if(r.kind!=='national'&&level>=1){
-  item.append(node('small','region-feed-rank','2023~2025 전국 순위 '+rankText(r.historicRank?.national)));
-  if(r.kind==='office')item.append(node('small','region-feed-rank','2023~2025 지역 순위 '+rankText(r.historicRank?.local)));
+  item.append(node('small','region-feed-rank','전국 순위 '+rankText(r.historicRank?.national)));
+  if(r.kind==='office')item.append(node('small','region-feed-rank','지역 순위 '+rankText(r.historicRank?.local)));
  }
  return item;
 }
@@ -711,8 +711,6 @@ function appendRegionNotes(a,r,interactive){
    }
   }
  }
- a.append(node('p','region-feed-note','공시 2026 · 명부 '+input.asOf+(level>=1?' · 학교별 유효 연도 평균을 학교마다 같은 비중으로 반영합니다. 유효 학교가 5개교 이상일 때 표시합니다.':'')));
- if(level>=1&&r.kind!=='national')a.append(node('p','region-feed-note','순위는 2023~2025년 자료로 같은 단위의 지역끼리 비교합니다. 참여 학교 기록이며 전체 교직문화 평가가 아닙니다.'));
 }
 function card(r,interactive=true){
  if(interactive&&root.BeaguHomeFeedCard&&(!home||!query.value.trim()&&!doc.getElementById('homeSchoolSearch')?.value.trim())){
@@ -744,7 +742,7 @@ function card(r,interactive=true){
  points.append(node('span','glory-fact-label','🏆 게임포인트'),node('strong','glory-fact-value','—'),node('small','region-feed-fact-n','소속학교 총합'));
  paintRegionGamePoints(points,r);coverage.append(points);scores.append(coverage);a.append(scores);
  const facts=node('div','glory-facts');
- for(const [label,k,unit,max] of [['평균 남교사 비율','male_teacher_ratio','%',100],['평균 2급 정교사 비율','second_grade_teacher_ratio','%',100]]){const f=r.facts?.[k];facts.append(metric(label,f?.value,unit,f?.n??0,max));}
+ for(const [label,k,unit,max] of [['평균 남교사 비율','male_teacher_ratio','%',100],['평균 2급 정교사 비율','second_grade_teacher_ratio','%',100]]){const f=r.facts?.[k];facts.append(metric(label,f?.value,unit,null,max));}
  if(interactive)a.append(node('h3','official-school-basics-2026','2026 지역 기본정보'));
  a.append(facts);appendRegionNotes(a,r,interactive);
  if(interactive)a.addEventListener('click',e=>{if(!e.isTrusted||e.defaultPrevented||e.button!==0||e.target.closest('a,button,summary,select,input')||root.getSelection?.()?.toString())return;open(r);});
@@ -1203,7 +1201,7 @@ function renderAnalysis(r){
   }
   grid.append(node('h3','','2026년 자료'));
   for(const metric of rows)if(metric.key!=='history')grid.append(metricBox(metric,'자료 없음'));
-  analysis.append(node('p','region-detail-note','공시 2026 학교알리미 기본정보 및 2023~2026 역대 지수 · 학교별 동일 가중 평균, 결측 제외. 전국은 국내 학교 기준이며 비교값은 해당 지역을 포함합니다. 역대 지수는 최소 5개 유효 학교의 공개 승인 자료에 한합니다.'),grid);
+  analysis.append(grid);
   const analysis2026=node('div','region-analysis-2026');
   if(r.kind==='office'||r.kind==='province'){
    const basics=root.BeaguRegionBasics?.render({

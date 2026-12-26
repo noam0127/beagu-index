@@ -25,6 +25,8 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.28 주제피드(교사 구성 4주제·승진가산점 방문마다 랜덤 회전): 이번 배포가 올린 캐시 키만 되돌린다.
+ {const k='js/beagu-home-topic-rows-v1.js?v=20261226-v202228"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228 topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261225-v20208"');}}
  // v2.02.22 home noscript 안내(첫 화면·둘러보기 텍스트 추출): reviewed 삽입만 되돌린다.
  {
   const nsStart='<noscript><div style="max-width:760px;margin:0 auto;padding:16px 18px;font-family:system-ui,sans-serif;line-height:1.6;color:#173552"><h1 style="font-size:20px">둘러보기 — 전보를 앞두고 다음 학교를 찾는 곳</h1>';
@@ -189,7 +191,7 @@ function restoreUnifiedHome(h){
  h=h.replace('\n<script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>','');
  if(h.includes('js/beagu-participation-auth-v2.js?v=20261225-v20204"'))h=h.replace('js/beagu-participation-auth-v2.js?v=20261225-v20204"','js/beagu-participation-auth-v2.js?v=20261224-v20159"');
  // v2.02.05 bolly widget + member-fix popup: reverse only this release's reviewed home additions.
- h=h.replace('\n<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202225"></script>','');
+ h=h.replace('\n<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202228"></script>','');
  if(h.includes('js/beagu-guide-popup-v1.js?v=20261225-v20205"'))h=h.replace('js/beagu-guide-popup-v1.js?v=20261225-v20205"','js/beagu-guide-popup-v1.js?v=20261218-guide-popup-v47"');
  for(const exact of ['<link rel="stylesheet" href="styles/beagu-member-fix-popup-v1.css?v=20261226-v202227">\n','<dialog id="beaguMemberFixPopup" aria-labelledby="beaguMemberFixPopupTitle">\n  <p class="beagu-fix-popup-brand">BAEGU<b>INDEX</b></p>\n  <h2 id="beaguMemberFixPopupTitle">회원증이 안 보이던 문제, 회원번호가 안 보이던 문제 해결했어요</h2>\n  <ul class="beagu-fix-popup-list">\n    <li><strong>회원번호가 기억나지 않을 때</strong> — 볼리에게 설문에 참여한 대략적인 날짜를 알려 주세요. 학교 이름도 함께 알려 주시면 확인해서 알려 드립니다.</li>\n    <li><strong>설문할 때 받은 참여코드(적립코드)를 기억하고 있을 때</strong> — 회원증 메뉴에서 회원증을 만들고 적립코드에 그 번호를 넣으면 배구공 100개, 레벨 1이 됩니다.</li>\n  </ul>\n  <div class="beagu-fix-popup-actions">\n    <a id="beaguMemberFixPopupGo" href="member-card.html">회원증 보기</a>\n    <a id="beaguMemberFixPopupAsk" href="school-qa.html">볼리에게 물어보기</a>\n  </div>\n  <div class="beagu-fix-popup-dismiss">\n    <button id="beaguMemberFixPopupDismissDay" type="button">오늘 하루 닫기</button>\n    <button id="beaguMemberFixPopupClose" type="button">닫기</button>\n  </div>\n</dialog>\n<script defer src="js/beagu-member-fix-popup-v1.js?v=20261225-v20205"></script>\n']){
   if(h.includes(exact)){assert.equal(h.split(exact).length,2,'single member-fix-popup home insertion');h=h.replace(exact,'');}

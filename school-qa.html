@@ -71,7 +71,7 @@
     건너뛰면 같은 신분으로는 이 브라우저 세션에서 다시 띄우지 않는다.
 -->
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
-<link rel="stylesheet" href="styles/beagu-bolly-toss-v1.css?v=20261226-v202219">
+<link rel="stylesheet" href="styles/beagu-bolly-toss-v1.css?v=20261226-v202228">
 <style>
   :root {
     color-scheme: light;
@@ -451,9 +451,10 @@
   /* v2.02.15 회원번호 재발급 대기 — 새 회원번호 강조 */
   .msg.bot .member-lost-newcode { margin: 4px 0 6px; font-size: 13px; font-weight: 800; color: #0f5132; }
   .msg.bot .member-lost-newcode b { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 18px; letter-spacing: .06em; background: #fff; border: 1px solid #6bbf8a; border-radius: 8px; padding: 1px 8px; }
-  /* v2.02.19 토스 게임 하나로 통일 — 대화 스트림 맨 끝의 게임 창 호스트(.toss-host) 하나에 늘 같은 게임이 산다 */
-  .toss-host { width: 100%; max-width: 520px; margin: 4px auto 8px; }
-  .toss-host-slot { display: block; min-width: 0; }
+  /* v2.02.28 볼리 토스 — 채팅 화면(#chat-view) 전체를 배경으로 하는 투명 오버레이(.toss-host) 하나에 늘 같은 게임이 산다 */
+  #chat-view { position: relative; }
+  .toss-host { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+  .toss-host-slot { position: absolute; inset: 0; display: block; min-width: 0; pointer-events: none; }
   .toss-host .toss-arena { margin-top: 0; }
   /* v2.02.10 내 접수 상태 말풍선 */
   .msg.bot .feedback-status-list { display: grid; gap: 8px; margin-top: 10px; }
@@ -1133,7 +1134,7 @@
 /* 구독: 둘러보기 메뉴와 같은 지연 로딩 — 로그인한 기기에서만 명시 요청 시 불러온다. */
 var sub=document.getElementById("bollySubscription"),signedIn=false;
 try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1")||"");}catch(_){}
-if(sub&&signedIn){var open=document.createElement("button");open.type="button";open.className="bolly-sub-open";open.textContent="내 구독 보기";sub.replaceChildren(open);open.addEventListener("click",function(){if(window.BeaguSchoolSubscription){window.BeaguSchoolSubscription.mount(sub);return;}open.disabled=true;var s=document.createElement("script");s.src="js/beagu-school-subscription-v1.js?v=20261224-v20159";s.onload=function(){window.BeaguSchoolSubscription.mount(sub);};s.onerror=function(){open.disabled=false;open.textContent="다시 불러오기";};document.head.append(s);});}
+/* v2.02.28: 클릭을 기다리지 않고 로그인 상태면 구독 학교 목록을 바로 불러온다. */if(sub&&signedIn){(function(){if(window.BeaguSchoolSubscription){window.BeaguSchoolSubscription.mount(sub);return;}var s=document.createElement("script");s.src="js/beagu-school-subscription-v1.js?v=20261224-v20159";s.onload=function(){window.BeaguSchoolSubscription.mount(sub);};s.onerror=function(){sub.textContent="구독 목록을 불러오지 못했어요. 새로고침해 주세요.";};document.head.append(s);})();}
 })();</script>
 <script>/* v2.02.25: 「나의 기록」 메뉴는 회원번호로 로그인한 회원(Lv.0부터)에게만 보인다. */
 (function(){function on(){try{return /^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1")||localStorage.getItem("beagu-member-login-session-v2")||"");}catch(_){return false;}}function apply(){var m=on();var l=document.querySelectorAll('#bollySideMenu a[data-menu-route="recent"]');for(var i=0;i<l.length;i++){l[i].hidden=!m;l[i].style.display=m?"":"none";}}apply();["beagu:level-state-change","beagu:participation-authenticated","beagu:participation-logged-out","storage"].forEach(function(t){window.addEventListener(t,apply);});})();</script>
@@ -1376,7 +1377,8 @@ if(sub&&signedIn){var open=document.createElement("button");open.type="button";o
 <!-- 기존 사이트 로그인(Supabase Auth) 세션과 공개 키 설정. admin-updates.html과 같은 로더. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/beagu-bolly-toss-v1.js?v=20261226-v202221"></script>
+<script src="js/beagu-bolly-skins-v1.js?v=20261226-v202228"></script>
+<script src="js/beagu-bolly-toss-v1.js?v=20261226-v202228"></script>
 <script>
 "use strict";
 
@@ -2993,26 +2995,36 @@ function tossGameOpen(opts) {
   tossDotsEl.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
   tossDotsEl.style.display = mode === "wait" ? "" : "none";
   line.append(tossLabelEl, tossDotsEl);
-  const hostParent = (messagesEl && messagesEl.parentNode) || messagesEl;
+  const hostParent = chatView || (messagesEl && messagesEl.parentNode) || messagesEl;
   hostParent.appendChild(tossHost);
   tossMode = mode;
   try {
     tossCtrl = engine.mount(slot, {
       stageLine: line,
       waiting: mode === "wait",
+      overlay: true,
+      autoStart: true,
+      returnTarget: () => document.getElementById("bolly-avatar") || document.getElementById("bolly-avatar-face") || null,
       onEnd: () => { tossGameEnded(); },
     });
   } catch (_) { tossCtrl = null; }
   if (!tossCtrl) { tossGameRemove(); return null; }
-  tossGameScroll();
   return tossCtrl;
 }
 function tossGameWaitDone() {
-  // 답이 도착해도 게임은 끊지 않는다 — 대기 표시만 끝내고 같은 게임을 계속 이어 간다.
-  if (tossMode === "wait") {
-    tossMode = "idle";
-    tossGameLabel("답이 도착했어요 — 계속 토스하거나 「종료하기」로 닫아요", false);
-  }
+  // v2.02.28: 답이 도착하면 게임을 바로 닫는다 — 볼리가 제자리(대화창 헤더 볼리)로 날아가 안착한 뒤 닫힌다.
+  tossGameFinish();
+}
+function tossGameFinish() {
+  if (!tossCtrl) { tossGameRemove(); return; }
+  const ctrl = tossCtrl;
+  tossMode = "finishing";
+  if (typeof ctrl.finish !== "function") { tossGameRemove(); return; }
+  try {
+    Promise.resolve(ctrl.finish()).then(() => {
+      if (tossCtrl === ctrl) tossGameRemove();
+    }).catch(() => { if (tossCtrl === ctrl) tossGameRemove(); });
+  } catch (_) { tossGameRemove(); }
 }
 function tossGameClose() {
   // 새 대화·대화 전환·로그아웃: 열린 게임도 함께 닫는다.
@@ -3172,13 +3184,13 @@ function appendMemberLostCard(el) {
         const data = res.data;
         // ① 서버 자동 대조 성공(또는 이미 발급된 회원번호) → 새 회원번호를 바로 보여 준다(게임은 그대로 이어진다).
         if (data.status === "issued" && data.result_code) {
-          tossGameLabel("새 회원번호가 발급됐어요! 계속 토스하거나 「종료하기」로 닫아요", false);
+          tossGameFinish();
           showMemberLostIssuedResult(el, card, data, { duplicate: !!data.duplicate || !!data.already_issued });
           return;
         }
         // ② 같은 학교·시기로 이미 접수된 건 → 기존 안내.
         if (data.duplicate) {
-          tossGameLabel("이미 접수된 내용이에요 — 계속 토스하거나 「종료하기」로 닫아요", false);
+          tossGameFinish();
           showMemberLostPendingResult(el, card, data, true);
           return;
         }
@@ -3186,7 +3198,7 @@ function appendMemberLostCard(el) {
         status.dataset.state = "pending";
         status.textContent = "설문 참여를 확인하고 있어요… 확인되는 대로 새 회원번호를 여기에 바로 보여 드려요. 토스 게임하면서 기다려도 돼요.";
         pollMemberLostStatus(feedbackDeviceId(), data.id, (it) => {
-          tossGameLabel("새 회원번호가 발급됐어요! 계속 토스하거나 「종료하기」로 닫아요", false);
+          tossGameFinish();
           showMemberLostIssuedResult(el, card, it, {});
         }, () => card.isConnected === false, () => {
           if (status.dataset.state === "pending") status.textContent = "확인 중이에요. 확인되는 대로 「📋 내 접수 상태」에서 새 회원번호를 보여 드려요.";

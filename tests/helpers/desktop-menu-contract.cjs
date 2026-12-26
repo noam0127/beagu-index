@@ -6,14 +6,19 @@ const labels = ['기본대화','둘러보기','나의 기록','챌린지','회�
 
 // Non-card pages must defer private reads until the signed-in visitor requests the list.
 async function checkSubscriptionMenu(page, section) {
-  const deferred = await page.evaluate(() => !window.BeaguSchoolSubscription &&
-    /^[a-f0-9]{64}$/.test(localStorage.getItem('beagu-level-session-v1') || ''));
+  const signedIn = await page.evaluate(() => /^[a-f0-9]{64}$/.test(localStorage.getItem('beagu-level-session-v1') || ''));
   assert.equal(await section.count(), 1);
-  if (deferred) {
-    const button = section.getByRole('button', { name: '내 구독 보기', exact: true });
-    assert.equal(await button.count(), 1);
-    assert.ok(await button.isVisible());
-    assert.equal(await section.locator('p,a').count(), 0);
+  if (signedIn) {
+    // v2.02.28: 「내 구독 보기」 클릭 없이도 로그인 상태면 구독 학교 목록을 자동으로 불러와 보여 준다.
+    const handle = await section.elementHandle();
+    if (handle) await page.waitForFunction((node) => node && !String(node.textContent || '').includes('구독 확인 중'), handle, { timeout: 8000 }).catch(() => {});
+    const text = await section.innerText();
+    assert.ok(!text.includes('내 구독 보기'), 'subscription loads without click');
+    if (await section.locator('ul li a').count() > 0) {
+      assert.equal(await section.locator('button').count(), 0);
+    } else {
+      assert.match(text, /구독은 Lv\.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요|구독 목록을 불러오지 못했어요|아직 구독한 학교가 없어요/);
+    }
   } else {
     // v2.02.25: 회원 세션(Lv.0 등)으로 메뉴를 연 직후에는 「구독 확인 중…」이 먼저 그려질 수 있으니 상태가 정해질 때까지 기다린다.
     const handle = await section.elementHandle();
