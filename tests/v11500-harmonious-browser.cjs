@@ -336,7 +336,7 @@ const server=http.createServer((req,res)=>{
     assert.ok(await nav.locator('.beagu-home-service-link').evaluateAll(as=>as.every(a=>a.getAttribute('aria-label')?.trim()&&a.title)),'every service icon has an accessible label');
    }else{
     assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),mobileIntegrated&&!robot&&(width<=768||unifiedMenu)?[...mobileHidden(minimal),...mobileVisible]:uiHotfix&&!robot?expectedMenu(minimal):minimal?[...staticLinks,'survey.html','methodology.html','release-policy.html','guide.html']:staticLinks,file+' preserved navigation routes');
-    assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.textContent.trim())),mobileIntegrated&&!robot&&(width<=768||unifiedMenu)?[...mobileHiddenLabels(minimal),...mobileLabels]:uiHotfix&&!robot?[...humanLabels(minimal||width<=768),...(minimal?[surveyMenuLabel,'자료 해석','공개 정책']:[])]:minimal?[...staticLabels(file),'조사 참여','자료 해석','공개 정책','가이드']:staticLabels(file),file+' labels match');
+    assert.deepEqual(await nav.locator('a').evaluateAll(a=>a.map(x=>x.textContent.trim())),mobileIntegrated&&!robot&&(width<=768||unifiedMenu)?[...mobileHiddenLabels(minimal),...mobileLabels]:uiHotfix&&!robot?[...humanLabels(minimal||width<=768),...(minimal?[surveyMenuLabel,'자료 해석','공개 정책']:[])]:minimal?[...staticLabels(file),surveyMenuLabel,'자료 해석','공개 정책','가이드']:staticLabels(file),file+' labels match');
    }
    assert.ok(await nav.locator('[aria-current="page"]').count()<=1,file+' current page');
    // v1.15.06: computed style on all public pages in both rendering modes.

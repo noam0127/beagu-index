@@ -40,6 +40,8 @@ const assets = new Set([
   'js/beagu-bolly-widget-v1.js', 'styles/beagu-bolly-widget-v1.css',
   // v2.02.28 볼리 스킨: 볼리 위젯이 동적으로 읽는 스킨 스크립트
   'js/beagu-bolly-skins-v1.js',
+  // v2.02.28: recent-schools.html 에 visit-stats.js 추가 (자동화 브라우저는 전송 없음)
+  'js/visit-stats.js',
   // v2.02.26 — 첫 화면 최하단 공지사항(#107·백로그 38)
   'js/beagu-home-notice-public-v1.js'
 ]);

@@ -53,6 +53,8 @@ module.exports=async function checkMemberCard(browser){
     CanvasRenderingContext2D.prototype.fillText=function(text,...args){if(this.canvas.width===1200)window.privateFields.push(String(text));return paint.call(this,text,...args);};
    });
    await page.addScriptTag({content:read('js/beagu-levelup-celebration-v1.js')});
+   // v2.02.28i #110: 회원증 바로 아래 디자인 5개 한 줄은 쇼핑 카탈로그(BeaguStoreCatalog)로 그린다.
+   await page.addScriptTag({content:read('js/beagu-store-catalog-v1.js')});
    await page.addScriptTag({content:read('js/beagu-member-card-v1.js')});
 
    // 1) 로그인 전: 회원증 대신 안내 + 적립코드 등록 UI
