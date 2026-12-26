@@ -65,6 +65,8 @@ export function checkCase(c, d, promptText, used, answerPromptText = "", assista
   if (e.answer_text_source !== undefined && d.answer_text_source !== e.answer_text_source) push(`answer_text_source=${d.answer_text_source} (기대 ${e.answer_text_source})`);
   if (e.question_key !== undefined && String(d.question_key ?? d.plan_context?.questionKey ?? "") !== e.question_key) push(`question_key=${d.question_key ?? d.plan_context?.questionKey} (기대 ${e.question_key})`);
   if (e.result_question_key !== undefined && d.result?.question_key !== e.result_question_key) push(`result.question_key=${d.result?.question_key} (기대 ${e.result_question_key})`);
+  // 96회차 — 선호 선택(복수 선택 배열) 기대값.
+  if (e.preferences !== undefined && JSON.stringify(asArray(d.preferences)) !== JSON.stringify(e.preferences)) push(`preferences=${JSON.stringify(d.preferences)} (기대 ${JSON.stringify(e.preferences)})`);
 
   for (const s of asArray(e.must_include)) if (!text.includes(s)) push(`필수 포함 누락: ${s}`);
   for (const s of asArray(e.must_not_include)) if (text.includes(s)) push(`금지 문자열 노출: ${s}`);
