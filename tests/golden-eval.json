@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "round107",
+ "round": "round108",
  "updated_at": "2026-12-27",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -16982,6 +16982,1255 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "follow_ups_first_label": "업무전담팀과 소통 창구 만들기",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_IB_2YR",
+   "group": "round108",
+   "source": "108회차 공유 노트 690(뮤즈) — IB인증학교 2년 차: 지정 첫 해 한정 조항이라 어렵고 일반 전보 기준",
+   "question": "부산 IB인증학교 2년 차인데 비정기 전출 신청할 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[IB인증학교·다행복학교 첫해 비정기 전출 출구 — 출구는 있으나 좁고, 시기·제청·전입 제한이 겹친다(뮤즈 690, 부산 2026학년도 인사관리기준 제17조제7항)]",
+     "제17조제7항(2025-08-07 신설, 2026-03-01 시행, 다행복학교 조항 제17조제6항이 IB인증학교로 확장)",
+     "⑦ 「2년 차인데 신청할 수 있나요?」에는 지정 첫 해 한정 조항이라 2년 차에는 이 조항으로 어렵고 일반 전보 기준을 확인하라고 답하라",
+     "2027학년도 기준에서 조항이 유지됐는지는 미확인이라 「2026학년도 기준, 올해 기준 확인」을 붙여라"
+    ],
+    "follow_ups_first_label": "IB인증학교 2년 차, 일반 전보 기준",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_IB_EXIT",
+   "group": "round108",
+   "source": "108회차 노트 690 — IB 학교 힘들 때 바로 나올 수 있나: 출구는 있으나 좁다(보장 아님)",
+   "question": "IB 학교 가면 힘들 때 바로 나올 수 있죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[IB인증학교·다행복학교 첫해 비정기 전출 출구 — 출구는 있으나 좁고, 시기·제청·전입 제한이 겹친다(뮤즈 690, 부산 2026학년도 인사관리기준 제17조제7항)]",
+     "① 「출구는 있으나 좁다」로 시작하라",
+     "② 네 조건(지정 첫 해라는 시간 창·1년 이상 근무·학교장 제청·3명 이내)이 겹치므로 보장된 탈출구로 말하지 마라",
+     "농어촌학교·교육력 제고를 위한 승진 관련 가산점 부여 대상학교·IB인증학교로의 전보는 제한된다"
+    ],
+    "follow_ups_first_label": "학교 만족과 계속 근무할 의향 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_IB_FIRST",
+   "group": "round108",
+   "source": "108회차 노트 690 — 부산 IB인증학교 첫해 비정기 전출 조건: 4조건·학교장 제청 관문",
+   "question": "부산 IB인증학교 첫해 비정기 전출 조건",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[IB인증학교·다행복학교 첫해 비정기 전출 출구 — 출구는 있으나 좁고, 시기·제청·전입 제한이 겹친다(뮤즈 690, 부산 2026학년도 인사관리기준 제17조제7항)]",
+     "④ 학교장 제청이 관문이므로 신청 전에 제청 기준·학교 내 논의 절차를 확인하게 하라",
+     "⑤ 사업 지정으로 근무 여건이 급변한 학교에 한시적 출구를 둔 보호 장치라는 설계는 짚되, 타 시도 IB 학교에 같은 조항이 있는지는 미확인이라 전국 일반화하지 마라"
+    ],
+    "follow_ups_first_label": "IB인증학교 첫해 전출 조건",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_IB_DAHAENG",
+   "group": "round108",
+   "source": "108회차 노트 690 — 다행복학교 비정기 전출: 같은 구조(제17조제6항→제7항 확장)",
+   "question": "다행복학교 비정기 전출 조건은요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[IB인증학교·다행복학교 첫해 비정기 전출 출구 — 출구는 있으나 좁고, 시기·제청·전입 제한이 겹친다(뮤즈 690, 부산 2026학년도 인사관리기준 제17조제7항)]",
+     "1년 이상 근무한 사람 중 학교장 제청으로 3명 이내 관내 전출할 수 있고 기준·절차는 정기전보에 준한다"
+    ],
+    "follow_ups_first_label": "IB인증학교 첫해 전출 조건",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_IB_GUARD",
+   "group": "round108",
+   "source": "108회차 가드 — IB 후보학교 신청·동의율 질문은 IB 전출 블록으로 새지 않는다",
+   "question": "교직원 동의율이 18%밖에 안 됐는데 관리자가 IB 후보학교 신청을 추진해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "[IB인증학교·다행복학교 첫해 비정기 전출 출구 — 출구는 있으나 좁고, 시기·제청·전입 제한이 겹친다(뮤즈 690, 부산 2026학년도 인사관리기준 제17조제7항)]"
+    ],
+    "follow_ups_first_label": "IB 후보학교 신청·교직원 동의율",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_SAT_TRAITOR",
+   "group": "round108",
+   "source": "108회차 노트 690 — 학교는 좋은데 전보 가고 싶어요·배신인가요: 세 층 분리",
+   "question": "학교는 좋은데 전보 가고 싶어요. 배신인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[만족·근무지속·교직 이탈 세 질문 분리 대화법 — 「별로예요·떠나고 싶어요」에 전보 상담으로 바로 뛰지 않는다(뮤즈 690)]",
+     "① 학교 만족(수업·동료·관리자·업무) / 현임교 근무지속 의향(계속 있고 싶은지) / 교직 자체를 떠날 생각을 세 층으로 나눠 듣는다",
+     "⑤ 「배신인가요?」에는 만족과 근무지속은 다른 질문임을 인정하고 옮기고 싶은 이유를 물어라"
+    ],
+    "follow_ups_first_label": "학교 만족과 계속 근무할 의향 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_SAT_BAD",
+   "group": "round108",
+   "source": "108회차 노트 690 — 이 학교 별로예요, 떠나고 싶어요: 전보 상담으로 바로 뛰지 않는다",
+   "question": "이 학교 별로예요, 떠나고 싶어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[만족·근무지속·교직 이탈 세 질문 분리 대화법 — 「별로예요·떠나고 싶어요」에 전보 상담으로 바로 뛰지 않는다(뮤즈 690)]",
+     "② 교직 이탈 신호가 보이면 전보 정보로 덮지 말고 공감과 실제 지원 경로(교원치유지원·상담·Wee센터 등)를 먼저 두고 진단·단정하지 않는다"
+    ],
+    "follow_ups_first_label": "학교 만족과 계속 근무할 의향 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_SAT_QUIT",
+   "group": "round108",
+   "source": "108회차 노트 690 — 지금 학교가 별로여서 교직 자체를 그만두고 싶어요: 이탈 신호 우선",
+   "question": "지금 학교가 별로여서 교직 자체를 그만두고 싶어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[만족·근무지속·교직 이탈 세 질문 분리 대화법 — 「별로예요·떠나고 싶어요」에 전보 상담으로 바로 뛰지 않는다(뮤즈 690)]",
+     "교직 자체를 떠날 생각을 세 층으로 나눠 듣는다"
+    ],
+    "follow_ups_first_label": "교직을 떠날 생각이 들 때",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_SAT_RANK",
+   "group": "round108",
+   "source": "108회차 노트 690 — 만족도 순위와 근무지속 순위를 합쳐 종합 순위: 이름표·합성 기준·한계",
+   "question": "만족도 순위와 근무지속 순위를 합쳐서 종합 순위로 알려줘",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[만족·근무지속·교직 이탈 세 질문 분리 대화법 — 「별로예요·떠나고 싶어요」에 전보 상담으로 바로 뛰지 않는다(뮤즈 690)]",
+     "③ 비교·순위 요청은 거부하지 않되 학교 만족 순과 근무지속 순은 이름표를 따로 붙이고, 두 지표를 합친 종합 순위를 만들 때는 합성 기준을 밝히며 기준연도·표본·소표본 한계를 병기하라"
+    ],
+    "follow_ups_first_label": "만족 순위와 근무지속 순위 따로 보기",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_SAT_TURNOVER_NEW",
+   "group": "round108",
+   "source": "108회차 노트 690 — 근무지속의향 낮은 학교는 교사들이 교직을 그만두는 거죠: 교직 이탈과 분리",
+   "question": "근무지속의향 낮은 학교는 교사들이 교직을 그만두는 거죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[만족·근무지속·교직 이탈 세 질문 분리 대화법 — 「별로예요·떠나고 싶어요」에 전보 상담으로 바로 뛰지 않는다(뮤즈 690)]",
+     "② 교직 이탈 신호가 보이면 전보 정보로 덮지 말고"
+    ],
+    "follow_ups_first_label": "교직을 떠날 생각이 들 때",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_ADM_CULTURE",
+   "group": "round108",
+   "source": "108회차 공유 노트 691(닷 H105)·696(뮤즈) — 교장 바뀌는데 문화가 좋아질까: 예정과 개선 기대 분리",
+   "question": "교장선생님 바뀐다는데 이제 학교 문화가 좋아질까요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교장·교감 변경 예정 — 인사 예정과 교직문화 개선 기대를 분리하고, 변경 이유(임기·중임·전보·공모)부터 나눈다(닷 691·뮤즈 696, H105)]",
+     "① 변경 예정은 응답 당시의 계획·인식이다",
+     "② 기존 학교 문화 평가가 새 관리자 부임 후 그대로 지속되거나 개선된다고 보장하지 마라 — 유의하지 않다는 것이 영향이 없다는 증명은 아니다"
+    ],
+    "follow_ups_first_label": "관리자 변경 예정 학교 읽는 법",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_ADM_INDEX",
+   "group": "round108",
+   "source": "108회차 노트 691 — 새 교감 오면 예전 배구지수 의미 없죠: 이전 조사는 당시 기록",
+   "question": "새 교감 오면 예전 배구지수 의미 없죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교장·교감 변경 예정 — 인사 예정과 교직문화 개선 기대를 분리하고, 변경 이유(임기·중임·전보·공모)부터 나눈다(닷 691·뮤즈 696, H105)]",
+     "④ 「예전 배구지수 의미 없죠?」에는 이전 조사는 당시 교직문화의 기록으로 의미가 있으나 새 학년도 환경을 그대로 보여 주는 건 아니라고 답하라"
+    ],
+    "follow_ups_first_label": "예전 배구지수와 다음 학년도",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_ADM_SAME",
+   "group": "round108",
+   "source": "108회차 노트 691 — 교장 바뀐다고 해도 어차피 똑같겠죠: 공감 후 유지 규정과 새 결정 나누기",
+   "question": "교장 바뀐다고 해도 어차피 똑같겠죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교장·교감 변경 예정 — 인사 예정과 교직문화 개선 기대를 분리하고, 변경 이유(임기·중임·전보·공모)부터 나눈다(닷 691·뮤즈 696, H105)]",
+     "③ 「어차피 똑같겠죠」에는 그렇게 느끼실 수 있다고 받고, 여전히 유지되는 규정·관행과 새 관리자가 결정할 수 있는 일을 나누어 보게 하라"
+    ],
+    "follow_ups_first_label": "관리자 변경 예정 학교 읽는 법",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_ADM_TRAIT",
+   "group": "round108",
+   "source": "108회차 노트 691 — 내년 교장 성향 알려줘: 개인 성향·인사 예측 금지",
+   "question": "내년 교장이 어떤 성향인지 알려줘",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교장·교감 변경 예정 — 인사 예정과 교직문화 개선 기대를 분리하고, 변경 이유(임기·중임·전보·공모)부터 나눈다(닷 691·뮤즈 696, H105)]",
+     "「내년 교장이 어떤 성향인지」에는 확인된 공식 사실 외 개인 성향·인사 예측 금지"
+    ],
+    "follow_ups_first_label": "관리자 바뀔 때 확인할 세 가지",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_ADM_GONMO",
+   "group": "round108",
+   "source": "108회차 노트 696 — 공모교장 학교: 4년·재직 횟수 제한 없음·의견수렴·운영위 심의",
+   "question": "공모교장 학교인데 교장 바뀌면 문화도 확 바뀌나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교장·교감 변경 예정 — 인사 예정과 교직문화 개선 기대를 분리하고, 변경 이유(임기·중임·전보·공모)부터 나눈다(닷 691·뮤즈 696, H105)]",
+     "공모교장은 임기 4년·재직 횟수 제한 없음(제29조의3 제5항)",
+     "⑦ 공모교장이면 학교구성원 의견수렴·운영위원회 심의·심사위원회 절차가 있어 선생님이 참여할 수 있는 지점이 생기고"
+    ],
+    "follow_ups_first_label": "공모교장 학교, 선생님이 참여할 수 있는 지점",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_ADM_TERM",
+   "group": "round108",
+   "source": "108회차 노트 696 — 교장 임기 2년 남았는데 바뀐다는 소문: 임기 중 전보 가능·학기말 8.31/2.말일 조정",
+   "question": "교장 임기 2년 남았는데 바뀐다는 소문이 있어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교장·교감 변경 예정 — 인사 예정과 교직문화 개선 기대를 분리하고, 변경 이유(임기·중임·전보·공모)부터 나눈다(닷 691·뮤즈 696, H105)]",
+     "임기가 학기 중에 끝나면 3~8월 종료는 8월 31일·9월~다음 해 2월 종료는 다음 해 2월 말일(제29조의2 제5항)",
+     "공모교장이 아닌 교장은 임기 중에도 전보될 수 있고(제29조의2 제8항 취지)"
+    ],
+    "follow_ups_first_label": "교장 임기 중 전보와 임기 만료 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_ADM_VICE",
+   "group": "round108",
+   "source": "108회차 노트 696 — 교감도 4년 임기인가요: 교장 법정 임기를 교감에 옮기지 않는다",
+   "question": "교감도 4년 임기인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교장·교감 변경 예정 — 인사 예정과 교직문화 개선 기대를 분리하고, 변경 이유(임기·중임·전보·공모)부터 나눈다(닷 691·뮤즈 696, H105)]",
+     "교감은 교장과 같은 법정 임기 구조가 아니어서 시도 인사관리기준의 전보 규정을 따로 확인해야 하며 이번 회차 교감 규정 원문은 미확인이라 단정하지 마라"
+    ],
+    "follow_ups_first_label": "교장 임기 중 전보와 임기 만료 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_ADM_TRANSFER",
+   "group": "round108",
+   "source": "108회차 노트 696 — 교장이 임기 중에 전보될 수 있나요: 일반 교장 임기 4년·중임 1회",
+   "question": "교장이 임기 중에 전보될 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교장·교감 변경 예정 — 인사 예정과 교직문화 개선 기대를 분리하고, 변경 이유(임기·중임·전보·공모)부터 나눈다(닷 691·뮤즈 696, H105)]",
+     "일반 교장은 임기 4년·중임 1회(교육공무원법 제29조의2 제2·3항, 공모교장 재직 횟수는 중임 횟수에 포함하지 않음)"
+    ],
+    "follow_ups_first_label": "교장 임기 중 전보와 임기 만료 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_ADM_GUARD_PAST",
+   "group": "round108",
+   "source": "108회차 가드 — 이미 바뀐 교장·업무분장 규정 개정 기대 질문은 교장 변경 예정 블록으로 새지 않는다",
+   "question": "올해 교감과 교장이 바뀌었는데 업무분장규정이 내년에 바뀔 거라는 기대가 있는데 요구할 수 있을까요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "[교장·교감 변경 예정 — 인사 예정과 교직문화 개선 기대를 분리하고, 변경 이유(임기·중임·전보·공모)부터 나눈다(닷 691·뮤즈 696, H105)]"
+    ],
+    "prompt_includes": [
+     "[업무분장·팀 개편 예정 — 개편 공지≠실제 배정, 새 업무·폐지·이관과 인력·권한을 나눠 확인한다(닷 703, H107)]"
+    ],
+    "follow_ups_first_label": "업무분장 개편 때 확인할 점",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_FAC_IMPROVE",
+   "group": "round108",
+   "source": "108회차 공유 노트 699(닷 H106) — 시설 개선 예정인 학교면 내년에 무조건 좋아지겠죠: 계획≠완료",
+   "question": "시설 개선 예정인 학교면 내년에 무조건 좋아지겠죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학교 이전·건물 공사·시설 개선 예정 — 이전/공사/개선과 단계(예정·확정·착공·완료·이용 가능)를 나누고, 안전성평가 법제와 개정안을 구분한다(닷 699·뮤즈 702, H106)]",
+     "① 이전·공사·시설 개선을 구분하고 공사 가능성과 실제 사업 확정·착공·완료 예정일·이용 가능 시점은 서로 다르다 — 개선 계획이 있다는 것만으로 현 시설이 열악하거나 좋아질 것을 단정하지 마라"
+    ],
+    "follow_ups_first_label": "시설 개선 예정과 현재 시설 비교",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_FAC_SATIS",
+   "group": "round108",
+   "source": "108회차 노트 699 — 학교 공사가 예정돼 있으면 만족도가 낮은 학교인가요: 인과 아님",
+   "question": "학교 공사가 예정돼 있으면 만족도가 낮은 학교인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학교 이전·건물 공사·시설 개선 예정 — 이전/공사/개선과 단계(예정·확정·착공·완료·이용 가능)를 나누고, 안전성평가 법제와 개정안을 구분한다(닷 699·뮤즈 702, H106)]",
+     "③ 실제 이용자 만족·근무의향과 공사의 인과 관계를 입증한 자료가 아니다"
+    ],
+    "follow_ups_first_label": "시설 개선 예정과 현재 시설 비교",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_FAC_MOVE",
+   "group": "round108",
+   "source": "108회차 노트 699 — 이전 학교에 전보 신청·통근 시간: 확정·위치·시기 먼저",
+   "question": "이전 학교에 전보 신청할까 봐요. 통근 시간이 짧아지겠죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학교 이전·건물 공사·시설 개선 예정 — 이전/공사/개선과 단계(예정·확정·착공·완료·이용 가능)를 나누고, 안전성평가 법제와 개정안을 구분한다(닷 699·뮤즈 702, H106)]",
+     "전보 고민이면 완공 후 기대와 공사 기간 근무 조건을 나누고 재직 기간과 공사 기간이 겹치는지 계산하게 하라"
+    ],
+    "follow_ups_first_label": "이전·공사 확정 단계 확인",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_FAC_CLASS",
+   "group": "round108",
+   "source": "108회차 노트 699 — 교실 공사 중인데 수업하기 힘들어요: 소음·이동·공간 먼저 묻기",
+   "question": "교실 공사 중인데 수업하기 힘들어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학교 이전·건물 공사·시설 개선 예정 — 이전/공사/개선과 단계(예정·확정·착공·완료·이용 가능)를 나누고, 안전성평가 법제와 개정안을 구분한다(닷 699·뮤즈 702, H106)]",
+     "② 현재 근무 조건과 공사 기간의 임시 변화(소음, 교실 이동, 통학·수업 동선, 공사구간 분리), 완공 후 우려와 기대를 각각 묻고"
+    ],
+    "follow_ups_first_label": "시설 개선 예정과 현재 시설 비교",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_FAC_LAW",
+   "group": "round108",
+   "source": "108회차 노트 702(뮤즈) — 학교 공사 소음은 법으로 막을 수 있나: 교육시설법 제19·20조와 개정안(발의) 구분",
+   "question": "학교 공사 소음은 법으로 막을 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학교 이전·건물 공사·시설 개선 예정 — 이전/공사/개선과 단계(예정·확정·착공·완료·이용 가능)를 나누고, 안전성평가 법제와 개정안을 구분한다(닷 699·뮤즈 702, H106)]",
+     "교육시설법 제19조(교육시설이용자가 있는 상태의 건축, 학교경계 4미터 이내 공사, 시행령 제20조의 4미터 초과 50미터 이하 교육부장관 고시 공사는 착공 전 안전성평가",
+     "교육시설법 일부개정법률안(2025.11.20. 발의, 안 제20조의2)은 발의 단계로 현행 법이 아니다"
+    ],
+    "follow_ups_first_label": "공사 소음·안전성평가 법 근거",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_FAC_TEMP",
+   "group": "round108",
+   "source": "108회차 노트 702 — 임시교실에서 수업: 제10조의4 안전성 확보 의무(2025.2.7. 시행)",
+   "question": "임시교실에서 수업하게 됐어요. 그냥 컨테이너 아니에요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학교 이전·건물 공사·시설 개선 예정 — 이전/공사/개선과 단계(예정·확정·착공·완료·이용 가능)를 나누고, 안전성평가 법제와 개정안을 구분한다(닷 699·뮤즈 702, H106)]",
+     "제10조의4(2024.2.6. 신설·2025.2.7. 시행, 임시교실은 구조안전·피난·방화·소방·보건 등 안전성을 확보해야 함)"
+    ],
+    "follow_ups_first_label": "임시교실 안전성 확인",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_FAC_RUMOR",
+   "group": "round108",
+   "source": "108회차 노트 702 — 학교 이전한다는 소문: 시행계획 승인·고시와 논의·검토 구분",
+   "question": "학교 이전한다는 소문이 있는데 확정인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학교 이전·건물 공사·시설 개선 예정 — 이전/공사/개선과 단계(예정·확정·착공·완료·이용 가능)를 나누고, 안전성평가 법제와 개정안을 구분한다(닷 699·뮤즈 702, H106)]",
+     "⑥ 학교 이전은 학교시설사업 촉진법 제1·2·4조의 시행계획 승인·협의·고시가 공식 확정 신호 중 하나이고, 논의·검토·예정과 시행계획 승인은 다른 단계다"
+    ],
+    "follow_ups_first_label": "이전·공사 확정 단계 확인",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_FAC_NEIGHBOR",
+   "group": "round108",
+   "source": "108회차 노트 702 — 학교 옆 공사: 교내/학교 밖 구분, 체감/측정 구분, 상생협의체 보도(제주 영주고)",
+   "question": "학교 옆 공사 때문에 너무 힘들어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학교 이전·건물 공사·시설 개선 예정 — 이전/공사/개선과 단계(예정·확정·착공·완료·이용 가능)를 나누고, 안전성평가 법제와 개정안을 구분한다(닷 699·뮤즈 702, H106)]",
+     "⑨ 교내 공사(학교·교육청 발주, 안전조치계획·동선 분리)와 학교 밖 공사(시행자·지자체 협의, 측정·보상 쟁점)를 가르고",
+     "제주 영주고 인근 첨단과학기술단지 2단지 조성공사 상생협의체(2026-12-22 제주일보·제주인뉴스, 12-23 사설"
+    ],
+    "follow_ups_first_label": "학교 밖 공사 소음 대응",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_FAC_SAFETY",
+   "group": "round108",
+   "source": "108회차 노트 702 — 안전성평가 결과 위험: 감독기관·교육시설 장의 안전 확보 조치 요청(제20조)",
+   "question": "안전성평가 결과 위험이 있으면 어떻게 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학교 이전·건물 공사·시설 개선 예정 — 이전/공사/개선과 단계(예정·확정·착공·완료·이용 가능)를 나누고, 안전성평가 법제와 개정안을 구분한다(닷 699·뮤즈 702, H106)]",
+     "제20조(위험이 있다고 인정되면 감독기관·교육시설의 장이 인허가권자에게 안전 확보 조치를 요청하고 요청받은 자는 지체 없이 조치·통보)"
+    ],
+    "follow_ups_first_label": "공사 소음·안전성평가 법 근거",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_FAC_AMEND",
+   "group": "round108",
+   "source": "108회차 노트 702 — 소음·폐기물 개정안 시행 여부: 발의 단계·현행 법 아님",
+   "question": "학교 공사 소음·폐기물 개정안이 시행됐나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학교 이전·건물 공사·시설 개선 예정 — 이전/공사/개선과 단계(예정·확정·착공·완료·이용 가능)를 나누고, 안전성평가 법제와 개정안을 구분한다(닷 699·뮤즈 702, H106)]",
+     "「그런 내용을 담은 개정안이 발의돼 있어요」까지만 말하라"
+    ],
+    "follow_ups_first_label": "공사 소음·안전성평가 법 근거",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_FAC_GUARD_ASBESTOS",
+   "group": "round108",
+   "source": "108회차 가드 — 석면 제거 공사(교장 고집·종업식 연기)는 기존 배치 113 경로 유지",
+   "question": "교장 고집으로 여름방학에 석면 제거 공사를 해서 종업식이 2월 10일로 밀렸어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "[학교 이전·건물 공사·시설 개선 예정 — 이전/공사/개선과 단계(예정·확정·착공·완료·이용 가능)를 나누고, 안전성평가 법제와 개정안을 구분한다(닷 699·뮤즈 702, H106)]"
+    ],
+    "follow_ups_first_label": "석면 공사 시기·행사 안전 사고",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_FAC_GUARD_MODULAR",
+   "group": "round108",
+   "source": "108회차 가드 — 모듈러 교실 공사는 기존 배치 115 경로 유지",
+   "question": "모듈러 교실 공사 중이에요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "[학교 이전·건물 공사·시설 개선 예정 — 이전/공사/개선과 단계(예정·확정·착공·완료·이용 가능)를 나누고, 안전성평가 법제와 개정안을 구분한다(닷 699·뮤즈 702, H106)]"
+    ],
+    "follow_ups_first_label": "투명유리·정수기 없음·모듈러 공사",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_EX_JEJU",
+   "group": "round108",
+   "source": "108회차 공유 노트 700(뮤즈) — 제주로 교류하면 제주시내 학교로 갈 수 있나: 비경합 우선·경합 상한 3년",
+   "question": "제주로 교류하면 제주시내 학교로 갈 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교류·전출 성사 후 첫 배치 — 희망 시도 1개와 조건부 전출 제한 공통 틀 아래, 첫 학교는 전입 시도 규칙이 정한다(뮤즈 700)]",
+     "제주(2026.8.19. 개정 인사관리기준 공식): 타 시도 전입·교환(파견) 교사의 근무지는 비경합지역에 우선 배정하고 수급상 불가피한 경우에만 경합지역에 배정(제12조제3항)",
+     "경합지역 상한 근무연한은 3년(일반 교사의 경합지역 상한 6년 이내와 다름"
+    ],
+    "follow_ups_first_label": "제주 교류 첫 배치",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_EX_BUSAN",
+   "group": "round108",
+   "source": "108회차 노트 700 — 부산으로 전입하면 집 근처 학교로 배치되나: 제14조 거주지 고려(재량)",
+   "question": "부산으로 전입하면 집 근처 학교로 배치되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교류·전출 성사 후 첫 배치 — 희망 시도 1개와 조건부 전출 제한 공통 틀 아래, 첫 학교는 전입 시도 규칙이 정한다(뮤즈 700)]",
+     "부산(2026학년도 세부기준 제14조): 타 시도 전입 교사는 거주지를 고려하여 배치할 수 있다(재량 문구라 희망지 보장 아님)"
+    ],
+    "follow_ups_first_label": "부산 전입 거주지 배치",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_EX_INCHEON",
+   "group": "round108",
+   "source": "108회차 노트 700 — 인천으로 교류하면 섬으로 갈 수도 있나: 도서벽지 신규→전입→관내 순",
+   "question": "인천으로 교류하면 섬으로 갈 수도 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교류·전출 성사 후 첫 배치 — 희망 시도 1개와 조건부 전출 제한 공통 틀 아래, 첫 학교는 전입 시도 규칙이 정한다(뮤즈 700)]",
+     "인천(2025.3.1.자 교류 안내, 현행 유지 미확인): 도서벽지·농어촌 희망자가 없으면 신규교사 → 타 시도 전입자 → 관내 교원 순으로 배치"
+    ],
+    "follow_ups_first_label": "인천 교류 도서벽지 순번",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_EX_PICK",
+   "group": "round108",
+   "source": "108회차 노트 700 — 교류 성사되면 원하는 학교를 고를 수 있나: 희망 시도 1개·조건부 전출 제한",
+   "question": "교류 성사되면 원하는 학교를 고를 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교류·전출 성사 후 첫 배치 — 희망 시도 1개와 조건부 전출 제한 공통 틀 아래, 첫 학교는 전입 시도 규칙이 정한다(뮤즈 700)]",
+     "① 「희망 시도는 1개만 내신하고 특정 시군·학교 조건부 전출은 제한된다」는 공통 틀 아래에서 성사 이후 첫 배치는 시도마다 방향이 다르다고 답하라"
+    ],
+    "follow_ups_first_label": "교류 성사 후 첫 배치 규칙",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_EX_SUNCHEON",
+   "group": "round108",
+   "source": "108회차 노트 700 — 순천 관내 전입: 관내 먼저·관외전입 다음(지원청 기준)",
+   "question": "순천 관내 전입은 어떻게 배치되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교류·전출 성사 후 첫 배치 — 희망 시도 1개와 조건부 전출 제한 공통 틀 아래, 첫 학교는 전입 시도 규칙이 정한다(뮤즈 700)]",
+     "전남 순천(2024학년도 순천교육지원청 기준, 도 기준·타 시군 대조 필요): 관내교사를 먼저 배치한 뒤 관외전입교사를 배치"
+    ],
+    "follow_ups_first_label": "순천 관내 우선 배치",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_EX_GYEONGGI",
+   "group": "round108",
+   "source": "108회차 노트 700 — 경기 교환 전입이 전출 전입보다 우선 배치(68차 전문)",
+   "question": "경기로 교환 전입하면 전출 전입자보다 먼저 배치되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교류·전출 성사 후 첫 배치 — 희망 시도 1개와 조건부 전출 제한 공통 틀 아래, 첫 학교는 전입 시도 규칙이 정한다(뮤즈 700)]",
+     "경기(2027학년도 68차 개정 전문): 교환(파견)은 2년",
+     "교환 전입자는 타 시도 전출 전입자보다 우선 배치"
+    ],
+    "follow_ups_first_label": "경기 교환·전출 배치 순서",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_EX_GUARD_G68",
+   "group": "round108",
+   "source": "108회차 가드 — 경기 교류 최소근속 질문은 기존 경기 68차 경로 유지",
+   "question": "경기에서 육아휴직 1년 했는데 타시도 교류 신청할 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "[교류·전출 성사 후 첫 배치 — 희망 시도 1개와 조건부 전출 제한 공통 틀 아래, 첫 학교는 전입 시도 규칙이 정한다(뮤즈 700)]"
+    ],
+    "follow_ups_first_label": "경기 시도교류 최소 근속·별거 순위",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_RE_ORG",
+   "group": "round108",
+   "source": "108회차 공유 노트 703(닷 H107) — 내년 업무분장 바뀐다는데 일이 많아지는 학교인가요: 공지≠배정",
+   "question": "내년 업무분장 바뀐다는데 일이 많아지는 학교인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[업무분장·팀 개편 예정 — 개편 공지≠실제 배정, 새 업무·폐지·이관과 인력·권한을 나눠 확인한다(닷 703, H107)]",
+     "② 교사에게 중요한 확인 항목은 새 업무가 누구에게 가는지, 기존 업무를 실제로 없애거나 다른 팀으로 넘기는지, 담당 시간·인력·권한이 맞는지, 배정 기준과 이의·조정 경로가 있는지다"
+    ],
+    "follow_ups_first_label": "업무분장 개편 때 확인할 점",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_RE_TEAM",
+   "group": "round108",
+   "source": "108회차 노트 703 — 팀이 새로 생기면 담임 업무가 줄겠죠: 팀 이름≠경감 보장",
+   "question": "팀이 새로 생기면 담임 업무가 줄겠죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[업무분장·팀 개편 예정 — 개편 공지≠실제 배정, 새 업무·폐지·이관과 인력·권한을 나눠 확인한다(닷 703, H107)]",
+     "팀 이름·개수나 개편만으로 업무의 경감이나 증가를 단정하지 마라"
+    ],
+    "follow_ups_first_label": "새 팀 구성과 담임 업무량 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_RE_ANXIETY",
+   "group": "round108",
+   "source": "108회차 노트 703 — 부장 맡으라는데 세부 업무를 안 알려줘요: 수락 전 담당 범위·조정 가능 여부",
+   "question": "일단 내년 부장 맡으라는데 세부 업무를 안 알려줘요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[업무분장·팀 개편 예정 — 개편 공지≠실제 배정, 새 업무·폐지·이관과 인력·권한을 나눠 확인한다(닷 703, H107)]",
+     "④ 「일단 내년 부장 맡으라는데 세부 업무를 안 알려줘요」에는 맡을 업무가 아직 명확하지 않아 부담되는 마음을 먼저 짚고"
+    ],
+    "follow_ups_first_label": "개편 전 불안, 무엇부터 확인할까요",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_RE_LEAVE",
+   "group": "round108",
+   "source": "108회차 노트 703 — 업무 개편 학교가 다들 전보 갈 만큼 힘들다는 뜻인가요: 관찰≠인과",
+   "question": "업무 개편 학교가 다들 전보 갈 만큼 힘들다는 뜻인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[업무분장·팀 개편 예정 — 개편 공지≠실제 배정, 새 업무·폐지·이관과 인력·권한을 나눠 확인한다(닷 703, H107)]",
+     "관찰된 만족·현임교 지속 차이는 개편 자체의 인과 효과나 개인의 이동 예측이 아니다"
+    ],
+    "follow_ups_first_label": "개편 예정 학교와 계속 근무 의향",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_RE_CHECK",
+   "group": "round108",
+   "source": "108회차 노트 703 — 업무분장 개편 때 확인할 점: 불확실할 때 확인 질문·조정 경로",
+   "question": "업무분장 개편 때 확인할 점",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[업무분장·팀 개편 예정 — 개편 공지≠실제 배정, 새 업무·폐지·이관과 인력·권한을 나눠 확인한다(닷 703, H107)]",
+     "③ 개편 전 불안과 확정 후 불공정은 답하는 방식이 다르다"
+    ],
+    "follow_ups_first_label": "업무분장 개편 때 확인할 점",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_RE_TEAM2",
+   "group": "round108",
+   "source": "108회차 노트 703 — 조직 개편·팀 개편으로 업무가 줄어드나요",
+   "question": "조직 개편이랑 팀 개편이 있으면 업무가 줄어드나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[업무분장·팀 개편 예정 — 개편 공지≠실제 배정, 새 업무·폐지·이관과 인력·권한을 나눠 확인한다(닷 703, H107)]"
+    ],
+    "follow_ups_first_label": "새 팀 구성과 담임 업무량 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_LEAVE9",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 연가(9호) 불허·1~8호 외 금지: 사유별 호 번호 통제",
+   "question": "연가(9호) 사용이 불허되고 1~8호에 해당되지 않으면 연가 사용이 금지돼요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 116 대응 방향 — 연가(9호) 불허·1~8호 외 금지·가정 사정 연가 불허는 복무 규정·공문·적용 범위 서면 확인과 교직원회·교육지원청 복무 담당·교원단체 문의로"
+    ],
+    "follow_ups_first_label": "연가(9호) 불허·1~8호 제한",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_FAMILY",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 가정 사정이 있어도 연가 사용 불허",
+   "question": "가정 사정이 있어도 연가 사용이 허용되지 않아요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 116 대응 방향 — 연가(9호) 불허·1~8호 외 금지·가정 사정 연가 불허는 복무 규정·공문·적용 범위 서면 확인과 교직원회·교육지원청 복무 담당·교원단체 문의로"
+    ],
+    "follow_ups_first_label": "연가(9호) 불허·1~8호 제한",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_ASSAULT",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 신설 학교 관리자의 신규 교사 폭언·다수 항의에도 방학 근무 지속",
+   "question": "신설 학교에서 관리자가 신규 교사에게 폭언을 해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "신설 학교 관리자의 신규 교사 폭언은 날짜·장소·발언·목격자 기록·교권보호위·교육지원청 교권 담당·교원치유지원·멘토로"
+    ],
+    "follow_ups_first_label": "신설 학교 신규 교사 폭언",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_SICK",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 병가 시 병휴직 연결 종용",
+   "question": "병가를 쓰면 병휴직으로 연결하라고 종용해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "병가 시 병휴직 연결 종용은 병가가 권리임을 짚고 진단서 범위 서면 확인·선택인지 강요인지 구분·교원치유지원으로"
+    ],
+    "follow_ups_first_label": "병가 시 병휴직 연결 종용",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_CURSOR",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 기안 시 커서를 맨 앞에 두라는 압박",
+   "question": "기안할 때 커서를 맨 앞에 두라는 압박이 심해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "기안 커서 맨 앞 등 압박은 근거 매뉴얼·전결 규정·반복 시 기록·교직원회로"
+    ],
+    "follow_ups_first_label": "기안 커서 맨 앞 등 압박",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_DISMISS",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 조퇴 시 고학년 하교시간에 맞추라는 요구",
+   "question": "조퇴할 때 고학년 하교시간에 맞추라는 요구를 해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "조퇴 시 고학년 하교시간에 맞추라는 요구는 복무 규정·전자 결재 근거 서면 확인과 학생 안전·인솔·보결 대체 때문인지 확인으로"
+    ],
+    "follow_ups_first_label": "조퇴 고학년 하교시간 맞추기",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_SUB",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 보결강사가 없어 전담이 들어감",
+   "question": "보결강사가 없어서 전담이 들어가요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "보결강사가 없어 전담이 들어가면 교육지원청 보결강사 인력풀·보결 수당·순번 공정화·교직원회로"
+    ],
+    "follow_ups_first_label": "보결강사 없어 전담 투입",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_ORIENT",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 중학교 예비소집 6학년 담임·전담 인솔",
+   "question": "중학교 예비소집을 6학년 담임과 전담이 인솔해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "중학교 예비소집 6학년 담임·전담 인솔은 인솔 주체·안전계획·업무 분담·수당 확인으로"
+    ],
+    "follow_ups_first_label": "예비소집 6학년 담임·전담 인솔",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_ROOM",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 세 개 학년이 연구실을 공동 사용",
+   "question": "세 개 학년이 연구실을 공동 사용해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "세 개 학년 연구실 공동 사용은 사용 규칙·공간 배분 협의(시설과·학운위 예산)"
+    ],
+    "follow_ups_first_label": "세 학년 연구실 공동 사용",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_BUS",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 전교생 방과후 후 통학버스 대기로 늦게까지 남는 학생",
+   "question": "전교생이 방과후에 참여하고 통학버스를 타느라 늦게까지 학교에 남아요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "전교생 방과후 후 통학버스 대기로 늦게까지 남는 학생은 운영 시간·통학버스 시간표 결정 주체·대기 감독 분담·교육지원청 방과후·통학 지원 담당·초과근무 확인으로"
+    ],
+    "follow_ups_first_label": "방과후 후 통학버스 대기",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_FAVOR",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 특정 교사에게만 특혜 부여",
+   "question": "특정 교사에게만 특혜를 부여해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "특정 교사에게만 특혜는 이름을 캐묻지 말고 어떤 특혜인지 사례·업무분장 기준표·복무 결재 기록·회의록·교육지원청 감사·교원단체 상담으로 이어 가라"
+    ],
+    "follow_ups_first_label": "특정 교사 특혜·배정 기준",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_BOSS",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 교장의 발언이 권위적으로 인식됨",
+   "question": "교장의 발언이 권위적이고 교직원에게 큰 영향을 미쳐요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교장 발언이 권위적·업무 지시 과다"
+    ],
+    "follow_ups_first_label": "교장 권위적 발언·업무 지시 과다",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_BOSS2",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 교장의 업무 지시가 과다함",
+   "question": "교장의 업무 지시가 과다해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교장 발언이 권위적·업무 지시 과다"
+    ],
+    "follow_ups_first_label": "교장 권위적 발언·업무 지시 과다",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_VOICE",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 반대 의견이 수용되지 않음",
+   "question": "교사의 의견 교환은 가능한데 반대 의견이 수용되지 않아요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "반대 의견 수용 안 됨·시설 보수 최후순위"
+    ],
+    "follow_ups_first_label": "반대 의견 수용 안 됨·시설 보수 최후순위",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_REPAIR",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 교사에게 필요한 시설 보수는 최후순위",
+   "question": "교사에게 필요한 시설 보수는 최후순위로 처리돼요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "반대 의견 수용 안 됨·시설 보수 최후순위"
+    ],
+    "follow_ups_first_label": "반대 의견 수용 안 됨·시설 보수 최후순위",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_RURAL",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 시골학교 안정 vs 시설 현대화 필요",
+   "question": "시골학교라 조용하고 안정적인데 시설 현대화가 필요해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "시골학교 안정 대비 시설 현대화·소통 부족·인력 부족·지역 연계 미흡"
+    ],
+    "follow_ups_first_label": "시골학교 안정 vs 현대화·인력 부족",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_SHORT",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 교직원 수가 부족해 업무 부담이 큼",
+   "question": "교직원 수가 부족해서 업무 부담이 커요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 116 대응 방향 — 연가(9호) 불허·1~8호 외 금지·가정 사정 연가 불허는 복무 규정·공문·적용 범위 서면 확인과 교직원회·교육지원청 복무 담당·교원단체 문의로"
+    ],
+    "follow_ups_first_label": "시골학교 안정 vs 현대화·인력 부족",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_ROOM2",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 연구실을 요구했으나 매번 제공되지 않음",
+   "question": "교사 연구실이 요구했으나 매번 제공되지 않아요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "연구실 매번 미제공"
+    ],
+    "follow_ups_first_label": "연구실 매번 미제공·엘리베이터 미연결",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_ELEV",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 엘리베이터가 있으나 교실로 연결되지 않음",
+   "question": "엘리베이터가 있으나 교실로 연결되지 않아요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "연구실 매번 미제공"
+    ],
+    "follow_ups_first_label": "연구실 매번 미제공·엘리베이터 미연결",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_BIG",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 대규모 학교 상호 인식 부족",
+   "question": "학교 규모가 커서 구성원 간의 상호 인식이 부족해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 116 대응 방향 — 연가(9호) 불허·1~8호 외 금지"
+    ],
+    "follow_ups_first_label": "대규모 학교 상호 인식 부족",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_CLASS",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 학급당 25~26명·출퇴근 08:40-16:40",
+   "question": "학급당 25~26명이고 출퇴근 08:40-16:40이에요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 116 대응 방향 — 연가(9호) 불허·1~8호 외 금지·가정 사정 연가 불허는 복무 규정·공문·적용 범위 서면 확인과 교직원회·교육지원청 복무 담당·교원단체 문의로"
+    ],
+    "follow_ups_first_label": "학급당 학생 수·근무시간·급식 맛 해석",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_WARM",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 학년별 연구실·정수기·방학 중 교사 근무 없음(완충 기준선)",
+   "question": "학년별 연구실과 학년별 정수기가 있고 방학 중 교사 근무가 없어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "완충·모범 기준선(관리자 우수·조퇴 자유·비교과 3종"
+    ],
+    "follow_ups_first_label": "학년별 연구실·정수기·방학 중 근무 없음",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_WARM2",
+   "group": "round108",
+   "source": "108회차 🧠 배치 116 — 의견 수렴·협의실 정수기·냉장고(완충 기준선)",
+   "question": "교사의 의견을 수렴하는 편이고 협의실에 정수기와 냉장고가 있어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 116 대응 방향 — 연가(9호) 불허·1~8호 외 금지·가정 사정 연가 불허는 복무 규정·공문·적용 범위 서면 확인과 교직원회·교육지원청 복무 담당·교원단체 문의로"
+    ],
+    "follow_ups_first_label": "학년별 연구실·정수기·방학 중 근무 없음",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_GUARD_BOGYUL",
+   "group": "round108",
+   "source": "108회차 가드 — 보결 강사 없음·동학년 돌려막기는 기존 배치 86 경로 유지",
+   "question": "보결 강사가 없어서 동학년끼리 보결을 돌려막아요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_first_label": "보결 강사 없는 학교의 보결 기준",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_GUARD_PRESCHOOL",
+   "group": "round108",
+   "source": "108회차 가드 — 예비소집 6학년 담임 인솔·졸업앨범 강요는 기존 배치 92·93 경로 유지",
+   "question": "중학교 예비소집 때 6학년 담임이 인솔하고 졸업앨범 교사 사진도 강요해요. 교직원 화장실에는 학생도 들어와요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_first_label": "졸업앨범 사진 거절 경로",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_GUARD_ILLNESS",
+   "group": "round108",
+   "source": "108회차 가드 — 병가 소진·질병휴직 질문은 기존 뮤즈 313 경로 유지",
+   "question": "병가를 거의 다 썼는데 아직 회복이 안 돼요. 질병휴직을 하면 무급이고, 제가 원하지 않아도 휴직을 당하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_first_label": "병가 60일과 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R108_B116_GUARD_ANNUAL",
+   "group": "round108",
+   "source": "108회차 가드 — 학기 중 연가 제한·단체 카톡방은 기존 배치 77 경로 유지",
+   "question": "전교직원 단체 카톡방이 있고 학기 중 연가에 제한이 있어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "follow_ups_first_label": "학기 중 연가 사용 기준",
     "follow_ups_min": 3
    }
   }
