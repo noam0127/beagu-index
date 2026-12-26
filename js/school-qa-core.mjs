@@ -824,6 +824,10 @@ export function matchRegionMultiCompareQuery(text, options = {}) {
   const context = options.context ?? null;
   const hay = normalizeKoreanQuery(raw);
   if (!hay) return { ok: false };
+  // 89회차(뮤즈 341·342·347·351) — 시도교류·전보 규정 질문은 두 시도 이름이 있어도 지역 통계 비교가 아니다.
+  if (/(?:시도|시·도)\s*교류|교류\s*(?:신청|자격|최소|근속|순위)|교환\s*근무|교환(?:으로)?\s*\d+\s*년|전출\s*(?:신청|자격|요건|최소|근속|수속|순위|제한|가능)|전입\s*(?:신청|자격|요건|최소|근속|제한)|지역구분\s*모집|지역\s*제한\s*모집|[한]\s*학교(?:에)?\s*(?:몇\s*년|최대|만기)|(?:학교|지역)\s*만기|8\s*년\s*(?:동안|간)?\s*전보|전보\s*제한/.test(hay)) {
+    return { ok: false };
+  }
   const { year: explicitYear } = detectQueryYear(raw, options);
 
   // (A) 직전 다지역 비교 문맥을 잇는 후속 질문 — 정렬 요청 / 연도만 바꾼 질문
@@ -990,6 +994,98 @@ export function region2026DomainKeys(text, year) {
     if (keys.some((k) => compact.includes(k))) hits.push(d.key);
   }
   return hits;
+}
+
+
+// ---------------------------------------------------------------------------
+// 2026 지역 문항 표 — 단일 지역 질의 (89회차 · 공유 노트 314 닷 점검)
+//   - 2026년 지역 문항 표는 48문항×17시도(Q31·Q50·Q51 제외)가 공개되어 있다.
+//   - 한 지역만 밝힌 「2026년 서울 ○○ 통계」 질문은 「공개 전」이 아니라 그 지역 표와
+//     전국 행을 함께 보여 준다. 2025년 이하 표와 섞지 않고, 2곳 이상은 기존 다중 비교가 맡는다.
+//   - 문항 ID는 ① 2026 문항 힌트(Q01~Q49) ② 2026년 카탈로그 문항 키워드 순으로 고른다.
+// ---------------------------------------------------------------------------
+export const REGION_2026_PUBLISHED_QUESTION_IDS = Object.freeze([
+  "Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08", "Q09", "Q10",
+  "Q11", "Q12", "Q13", "Q14", "Q15", "Q16", "Q17", "Q18", "Q19", "Q20",
+  "Q21", "Q22", "Q23", "Q24", "Q25", "Q26", "Q27", "Q28", "Q29", "Q30",
+  "Q32", "Q33", "Q34", "Q35", "Q36", "Q37", "Q38", "Q39", "Q40", "Q41",
+  "Q42", "Q43", "Q44", "Q45", "Q46", "Q47", "Q48", "Q49",
+]);
+
+function region2026PublishedEntry(item) {
+  const e = (item && item.yearIds ? (item.yearIds["2026"] ?? item.yearIds[2026]) : null) || null;
+  if (!e || !REGION_2026_PUBLISHED_QUESTION_IDS.includes(String(e.id ?? ""))) return null;
+  return e;
+}
+
+function region2026ItemHits(hay, catalog) {
+  const hits = [];
+  for (const q of catalog ?? []) {
+    const e = region2026PublishedEntry(q);
+    if (!e) continue;
+    let best = 0;
+    let at = -1;
+    for (const k of [...(q.keywords ?? []), q.label ?? "", e.label ?? ""]) {
+      const nk = normalizeText(k);
+      if (!nk || nk.length < 2) continue;
+      const idx = hay.indexOf(nk);
+      if (idx < 0) continue;
+      if (nk.length > best) { best = nk.length; at = idx; }
+      else if (nk.length === best && (at < 0 || idx < at)) at = idx;
+    }
+    if (best > 0) hits.push({ key: q.key, qid: String(e.id), score: best, at });
+  }
+  hits.sort((a, b) => a.at - b.at || b.score - a.score);
+  return hits;
+}
+
+// 한 지역만 밝힌 2026년 문항 질문이면 { ok:true, regions:[1], questionId } 를 돌려준다.
+// 학교 이름이 있거나, 지역이 없거나 2곳 이상이거나, 2026 분야별 지수 질문이면 { ok:false }.
+export function matchRegion2026SingleQuery(text, options = {}) {
+  const raw = String(text ?? "");
+  if (!raw.trim()) return { ok: false };
+  const catalog = options.catalog ?? FULL_QUESTION_CATALOG;
+  const hay = normalizeKoreanQuery(raw);
+  if (!hay) return { ok: false };
+  const { year } = detectQueryYear(raw, options);
+  if (year !== 2026) return { ok: false };
+  const school = extractSchoolQuery(raw);
+  if (school && school.ok) return { ok: false };
+  const officeMentions = parseOfficeMentions(raw);
+  const regions = parseRegionMentions(raw);
+  let picked = null;
+  if (officeMentions.length === 1 && regions.length <= 1) {
+    const o = officeMentions[0];
+    picked = [{ sidoStandard: o.sidoStandard ?? "", sidoName: o.sidoName ?? "", sigungu: null, officeName: o.officeName }];
+  } else if (regions.length === 1 && officeMentions.length === 0) {
+    picked = regions;
+  } else {
+    return { ok: false };
+  }
+  if (region2026DomainKeys(raw, 2026).length > 0) return { ok: false };
+  const hintIds = region2026QuestionIds(raw).filter((id) => REGION_2026_PUBLISHED_QUESTION_IDS.includes(id));
+  let qid = hintIds[0] ?? null;
+  if (!qid) {
+    const hits = region2026ItemHits(hay, catalog);
+    if (hits.length === 0) return { ok: false };
+    if (hits.length > 1 && hits[0].score <= hits[1].score) return { ok: false };
+    qid = hits[0].qid;
+  }
+  const item = (catalog ?? []).find((q) => (region2026PublishedEntry(q)?.id ?? null) === qid) ?? null;
+  const sortWanted = /정렬|순위|순으로|낮은\s*순|높은\s*순|적은\s*순|많은\s*순|1위|가장\s*(?:적|많|낮|높)/.test(hay);
+  const asc = /(?:낮은|적은|최소)|(?:낮게|적게)/.test(hay);
+  return {
+    ok: true, source: "rule",
+    regions: picked,
+    itemKeys: item ? [item.key] : [],
+    itemKey: item ? item.key : null,
+    questionId: qid,
+    year: 2026,
+    sort: sortWanted ? { key: item ? item.key : "", dir: asc ? "asc" : "desc" } : null,
+    questions2026: [qid],
+    domains: [],
+    single: true,
+  };
 }
 
 export function extractSchoolQuery(text) {
@@ -1875,6 +1971,16 @@ export function checkDailyLimit(input = {}) {
 
 export const SERVICE_FAQ = Object.freeze([
   Object.freeze({
+    id: "participation-rate",
+    title: "참여율 80%면 선생님 80%가 답한 건가요?",
+    url: "methodology.html",
+    urlLabel: "배구지수 읽는 법",
+    keywords: ["참여율", "참여 율", "조사 참여율", "응답률", "자료 확보율", "참여 학교 비율", "참여한 학교 비율", "참여 학교 수", "참여학교수"],
+    pattern: /참여\s*율|응답\s*률|자료\s*확보율|참여(?:한|하는)?\s*학교(?:의|가|는)?\s*(?:비율|수)|분야별\s*점수가?\s*있는\s*학교/,
+    exclude: /문항\s*(?:비율|평균)|백분위/,
+    answer: "참여율은 무엇을 분자·분모로 잡았는지에 따라 뜻이 달라요. 학교를 기준으로 계산한 값이면 그 지역 학교 가운데 자료가 있는 학교의 비율이지, 전체 교사 가운데 응답한 사람의 비율은 아니에요.\n\n같은 2026 학교 명부라도 공개 집계마다 기준이 달라요 — 2026 승인 편집본이 있는 학교, 분야별 승인 지수가 있는 학교, 지역 문항 스냅샷이 있는 학교는 서로 다른 판본·상태예요. 4년 동안 한 번이라도 참여한 누적 비율은 한 해 참여율과 다르고, 승인 편집본이 있다고 모든 지표가 승인된 것도 아니에요.\n\n그래서 볼리는 숫자보다 연도·자료 종류·분모를 먼저 말해요. 「2026년에 분야별 점수가 있는 학교 비율은…」처럼요. 올해 실제 조사 참여율은 올해 참여 학교 수가 있어야 계산할 수 있어요. 새로 참여한 학교가 늘면 지역 평균도 달라질 수 있지만, 그것만으로 학교 문화가 나빠졌거나 교사가 떠났다고 단정할 수는 없고 같은 학교의 같은 문항을 비교해 봐야 해요.\n\n어느 지역·어느 연도의 어떤 비율이 궁금하신가요?",
+  }),
+  Object.freeze({
     id: "about",
     title: "배구지수는 어떤 서비스인가요?",
     url: "guide-start.html",
@@ -2123,7 +2229,7 @@ export const SERVICE_FAQ = Object.freeze([
     urlLabel: "신규·복직 때 학교 고르는 가이드",
     keywords: ["신규 발령", "신규발령", "신규 교사", "신규교사", "첫 발령", "첫발령", "복직", "복귀", "휴직 후", "학교 고르", "학교 선택", "어디로 쓸까", "지망 학교"],
     pattern: /(?:신규|첫\s*발령|발령|복직|휴직\s*후|복귀).{0,14}(?:학교|어디|고르|선택|기준|추천|팁|준비)|(?:학교|근무지).{0,10}(?:고르|선택|쓰).{0,10}(?:기준|어떻게|팁|우선순위)/,
-    exclude: /비율|몇\s*%|통계|초등학교|[가-힣]{2,}초/,
+    exclude: /비율|몇\s*%|통계|초등학교|[가-힣]{2,}초|호봉|승급|봉급|수당|휴직\s*(?:기간|수당|후)|시도\s*교류|전보\s*(?:제한|규정|연한|년차|대상)|8\s*년/,
     answer: "신규 발령이나 복직을 앞두셨다면, 지금 내 상황에서 가장 먼저 지켜야 할 1가지를 정하고 출발하는 편이 마음이 놓여요.\n\n먼저 다섯 가지 렌즈(시간자율형·수업집중형·관계안정형·위기대응형·생활균형형) 가운데 내 몸과 일상에 맞는 축을 골라 보세요. 복직 직후라면 조퇴·병가·방학근무를 예측하기 쉬운 시간자율형·생활균형형을, 신규라면 학생 분리와 민원 방패가 작동하는 위기대응형·관계안정형을 먼저 보시면 좋아요.\n\n그다음엔 ① 공시(8단계 학교 규모·2급 정교사 비율·남교사 비율)로 학교의 뼈대를 보고 ② 2023~2025년 문항별 흐름과 ③ 2026년 분야별 지수 8종(Lv.1+)을 함께 엮어 보세요. 마지막으로 「내가 감수할 수 있는 단점 한 문장」을 적어 두시면 막막함이 크게 줄어듭니다.",
   }),
   Object.freeze({
@@ -2445,6 +2551,7 @@ export const SERVICE_FAQ = Object.freeze([
 // 링크는 같은 사이트의 .html 경로만 쓴다(isSafeSiteAnswerLinkHref).
 // ---------------------------------------------------------------------------
 export const SERVICE_FAQ_EXTRAS = Object.freeze({
+  "participation-rate": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["통계·비교 열기", "statistics.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"], ["2026년 분야별 지수 8종은 어떻게 읽나요?", "2026년 분야별 지수 8종은 어떻게 읽나요?"]]) }),
   "about": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자료 공개·열람 기준", "release-policy.html"], ["2026 조사 참여 안내", "survey.html"]]), followUps: Object.freeze([["배구지수 어떻게 사용해요?", "배구지수 어떻게 사용해요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
   "start": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["학교·지역 찾기", "search.html"], ["설문 참여하고 Lv.1 열기", "survey.html"]]), followUps: Object.freeze([["배구지수가 뭐예요?", "배구지수가 뭐예요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"]]) }),
   "percentile": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["조사 현황·연구", "research.html"], ["자주 묻는 질문 모음", "faq.html"]]), followUps: Object.freeze([["배구지수가 높으면 좋은 학교인가요?", "배구지수가 높으면 좋은 학교인가요?"], ["2026년 분야별 지수 8종은 어떻게 읽나요?", "2026년 분야별 지수 8종은 어떻게 읽나요?"], ["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"]]) }),
@@ -4285,7 +4392,7 @@ export function matchFullCatalogQuery(text, options = {}) {
     schoolQuery: school.ok ? school.schoolQuery : null,
     year,
   });
-  if (domainHit && !(!school.ok && !sido && matchServiceFaq(raw).ok) && (domainHit.query.domainKey !== null || (qMatch.items.length === 0 && qMatch.pendingKeys.length === 0))) {
+  if (domainHit && !/참여\s*율|응답\s*률|자료\s*확보율|참여(?:한|하는)?\s*학교(?:의|가|는)?\s*(?:비율|수)/.test(hay) && !(!school.ok && !sido && matchServiceFaq(raw).ok) && (domainHit.query.domainKey !== null || (qMatch.items.length === 0 && qMatch.pendingKeys.length === 0))) {
     return domainHit;
   }
 

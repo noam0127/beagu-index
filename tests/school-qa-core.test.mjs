@@ -2072,7 +2072,7 @@ test("86회차 소스 계약: 공유 노트 248·250(혼자 버티는 교사·�
   assert.ok(src.includes("[\"병가에 병원명 요구 대응\""));
   assert.ok(src.includes("[\"총대 없는 학교의 의사결정\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 239;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 241;"));
   // 난임휴직 질문에 육아휴직 수당 MustSay가 붙지 않는다.
   assert.ok(src.includes("CAREER_PARENTAL_LEAVE_RE.test(q) && !CAREER_INFERTILITY_LEAVE_RE.test(q) && /수당|월급|급여|돈|얼마|지급/.test(q)"));
 });
@@ -2133,7 +2133,7 @@ test("87회차 소스 계약: 공유 노트 261·262(자책과 책임 구분·�
   assert.ok(src.includes("가사휴직은 임용권자가 명할 수 있는 재량 구조이고 승인을 보장하지 마라"));
   assert.ok(src.includes("[\"가사휴직 신청 서류·절차\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 239;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 241;"));
 });
 
 test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교 분모) + 288(고용휴직) + 289(업무전담팀) + 275 보완 1(JavaScript 필요 링크 칩) + 🧠 배치 90·91 + edge_version", () => {
@@ -2187,7 +2187,7 @@ test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교
   assert.ok(src.includes("[\"동료장학 참관 감시 대응\""));
   assert.ok(src.includes("[\"조퇴는 연가인가요 허가사항인가요?\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 239;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 241;"));
 });
 
 test("88회차b 소스 계약: 회차 중 도착한 공유 노트 290(자율연수휴직·041 보완) + 294(유학휴직) + edge_version", () => {
@@ -2214,7 +2214,7 @@ test("88회차b 소스 계약: 회차 중 도착한 공유 노트 290(자율연�
   assert.ok(src.includes("종류 수만으로 「일이 많은 학교·적은 학교」 순위를 매기지 말고"));
   assert.ok(src.includes("팀에 권한(결재·거절할 수 있는지)이 있는지를 살피는 상담으로 이어라"));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 239;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 241;"));
 });
 
 test("v238 소스 계약: 링크 칩 「(JavaScript 필요)」 표시 삭제(실사용 1387) + 개별 학교 응답 수 비공개(실사용 1393·1394) + edge_version", async () => {
@@ -2252,7 +2252,7 @@ test("v238 소스 계약: 링크 칩 「(JavaScript 필요)」 표시 삭제(실
   assert.ok(!core.INTERPRETATION_NOTICES.index_not_provided.includes("응답 수(n)"));
   assert.ok(src.includes("개별 학교의 응답 수도 공개하지 않으므로 없는 응답 수(n)를 지어내지 말고"));
   assert.ok(src.includes("소표본 주의해서 읽는 법"));
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 239;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 241;"));
 });
 
 
@@ -2297,5 +2297,84 @@ test("v239 소스 계약: 3개교 미만 비공개 철회·응답 수 비공개 
   assert.ok(src.includes("const generated = await generateAssistantReply(question, catalog, {"));
   assert.ok(src.includes('reply_source: generated.ok ? "ai" : "faq_fallback"'));
   assert.equal(/logEvent\("service_answer"\);\s+await recordQuestion\(caller, \{ question, outcome: "service_answer", matchedBy: "rule", aiLevel \}\);\s+\/\/ FAQ마다/.test(src), false);
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 239;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 241;"));
+});
+
+
+test("v240 소스 계약: 단일 지역 2026 문항 라우팅(공유 노트 314·285 파생) — 2026 지역 문항 표 48문항", async () => {
+  const core = await import("../js/school-qa-core.mjs");
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.equal(core.REGION_2026_PUBLISHED_QUESTION_IDS.length, 48);
+  assert.ok(!core.REGION_2026_PUBLISHED_QUESTION_IDS.includes("Q31"));
+  assert.ok(!core.REGION_2026_PUBLISHED_QUESTION_IDS.includes("Q50"));
+  const seoul = core.matchRegion2026SingleQuery("2026년 서울 조퇴 구두보고 비율 알려줘", {});
+  assert.equal(seoul.ok, true);
+  assert.equal(seoul.questionId, "Q02");
+  assert.equal(seoul.regions.length, 1);
+  assert.equal(seoul.regions[0].sidoStandard, "서울");
+  const time = core.matchRegion2026SingleQuery("2026년 서울 출근 시각 알려줘", {});
+  assert.equal(time.ok, true);
+  assert.equal(time.questionId, "Q19");
+  const office = core.matchRegion2026SingleQuery("2026년 부산 동래구 조퇴 구두보고 알려줘", {});
+  assert.equal(office.ok, true);
+  assert.equal(office.questionId, "Q02");
+  const multi = core.matchRegion2026SingleQuery("2026년 서울·부산 조퇴 구두보고 알려줘", {});
+  assert.equal(multi.ok, false);
+  const prevYear = core.matchRegion2026SingleQuery("2025년 서울 조퇴 구두보고 비율 알려줘", {});
+  assert.equal(prevYear.ok, false);
+  const noRegion = core.matchRegion2026SingleQuery("2026년 조퇴 구두보고 비율 알려줘", {});
+  assert.equal(noRegion.ok, false);
+  const noQ = core.matchRegion2026SingleQuery("2026년 서울 토요근무 비율 알려줘", {});
+  assert.equal(noQ.ok, false);
+  const school = core.matchRegion2026SingleQuery("2026년 서울 해강초 조퇴 구두보고 알려줘", {});
+  assert.equal(school.ok, false);
+  const domain = core.matchRegion2026SingleQuery("2026년 서울 업무부하 지수 알려줘", {});
+  assert.equal(domain.ok, false);
+  // 48개 공개 문항 라벨 전부가 단일 지역 질의로 잡힌다
+  const items = core.FULL_QUESTION_CATALOG.filter((it) => {
+    const e = it.yearIds?.["2026"];
+    return e && core.REGION_2026_PUBLISHED_QUESTION_IDS.includes(e.id);
+  });
+  assert.equal(items.length, 48);
+  for (const it of items) {
+    const m = core.matchRegion2026SingleQuery(`2026년 서울 ${it.label} 통계 알려줘`, {});
+    assert.equal(m.ok, true, it.key);
+    assert.equal(m.questionId, it.yearIds["2026"].id, it.key);
+  }
+  // 시도교류 규정 질문은 두 시도 이름이 있어도 다중 지역 비교로 가지 않는다
+  assert.equal(core.matchRegionMultiCompareQuery("경기에서 부산으로 가고 싶은데 임용 2년차예요. 시도교류 신청할 수 있나요?", {}).ok, false);
+  // 2025 다지역 비교는 그대로
+  assert.equal(core.matchRegionMultiCompareQuery("2025년 부산과 서울 조퇴 구두보고 비율 비교해줘", {}).ok, true);
+  // 소스 계약
+  assert.ok(src.includes("matchRegion2026SingleQuery(question, { catalog })"));
+  assert.ok(src.includes("전국 행과 함께 놓았어요"));
+  assert.ok(src.includes("개별 학교 단위로는 아직 공개 승인 전이라 그 값으로 답할 수 없습니다"));
+  assert.ok(src.includes("시·도 지역 단위의 2026년 지역 문항 표가 공개되어 있어서"));
+  assert.ok(src.includes("2026년 조사 문항에 들어 있지 않아요"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 241;"));
+});
+
+test("v241 소스 계약: 시도교류·전보(341·342·347·351) / 특별휴가(345) / 호봉·봉급표(354) / 지원 없음 vs 대상 없음(358) / 참여율 FAQ", async () => {
+  const core = await import("../js/school-qa-core.mjs");
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  for (const marker of [
+    "const CAREER_INTERPROVINCIAL_RE = ", "const CAREER_HOBONG_RE = ", "const CAREER_SUPPORT_NONE_RE = ",
+    "[시도교류·전보 규정 — 시도마다 다르다, 미확인 시도는 단정하지 않는다(뮤즈 341·342·347·351)]",
+    "[호봉 승급과 봉급표 인상 — 1년·매달 1일 승급 vs 2027 인상률 추정(뮤즈 354)]",
+    "[특별휴가 — 교원 특례 4종과 복무규정 제20조를 사유별로 나눈다(뮤즈 345)]",
+    "[특수교육·다문화 「지원 없음」과 「대상 학생 없음」은 다르다(닷 045·358)]",
+    "야간·원격·계절 과정 등 과정 인정 여부는 시도 지정 규칙이 갈릴 수 있으니",
+    "공무원보수규정 제15조상 육아휴직 기간의 승급기간 산입은",
+    "제5조제6항으로 다음 재직기간 연가를 표 범위에서 미리 당겨 쓸 수 있다",
+    "㉓ 비율·참여율은 숫자보다 연도·자료 종류·분모를 먼저 말하라",
+    "또한 배치 92·93에서 확인된",
+    "지역구분·지역제한 모집 합격자에게만 적용되고",
+  ]) assert.ok(src.includes(marker), marker);
+  assert.equal(core.matchServiceFaq("참여율이 80%면 그 지역 선생님 80%가 답한 거죠?").item.id, "participation-rate");
+  assert.equal(core.matchServiceFaq("2026년에 분야별 점수가 있는 학교 비율은 참여율인가요?").item.id, "participation-rate");
+  assert.equal(core.matchServiceFaq("복직하면 호봉이 2개 올라 있나요?").ok, false);
+  const pr = core.SERVICE_FAQ.find((i) => i.id === "participation-rate");
+  assert.ok(pr.answer.includes("연도·자료 종류·분모를 먼저 말해요"));
+  assert.ok(pr.answer.includes("전체 교사 가운데 응답한 사람의 비율은 아니에요"));
+  assert.ok(!pr.answer.includes("1,188"));
 });

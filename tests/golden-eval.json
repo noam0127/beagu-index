@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": "89회차",
- "updated_at": "2026-12-26T07:47:00+09:00",
+ "updated_at": "2026-12-26T11:05:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -187,7 +187,9 @@
    "expect": {
     "status": "clarify",
     "must_include": [
-     "공개 승인 전"
+     "공개 승인 전",
+     "시·도 지역 단위의 2026년 지역 문항 표가 공개되어 있어서",
+     "2026년 서울 친목·체육·회식 불참 수용 통계 알려줘"
     ],
     "question_key": "social_activity_opt_out"
    }
@@ -260,12 +262,19 @@
   {
    "id": "G016",
    "group": "core-golden",
-   "source": "1회차 G16 · 지역 미지정 2026 문항",
+   "source": "1회차 G16 · 지역 미지정 2026 문항 (89회차 스티어링: 2026 지역 표 공개 범위 안내)",
    "question": "2026년 토요근무 비율 알려줘",
    "expect": {
     "status": "clarify",
     "must_include": [
-     "2026년 문항별 결과는 아직 공개 승인 전"
+     "2026년 조사 문항에 들어 있지 않아요",
+     "2026년 문항은 시·도 지역 단위로 2026년 지역 문항 표가 공개되어 있고",
+     "지금은 2025년 공개 승인된 결과를 안내할 수 있어요"
+    ],
+    "must_not_include": [
+     "공개 승인 전",
+     "공개 전",
+     "지금은 년"
     ]
    }
   },
@@ -7966,6 +7975,557 @@
      "http",
      ".html"
     ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_SINGLE2026_Q02",
+   "group": "round89",
+   "source": "89회차 · 공유 노트 314(닷 점검)·285 파생 — 「2026년 서울 조퇴 구두보고 비율 알려줘」(수정 전 clarify 「공개 전」) → 2026 지역 문항 표로 답",
+   "question": "2026년 서울 조퇴 구두보고 비율 알려줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "answer_text_source": "template",
+    "must_include": [
+     "2026년 조사 기준으로 서울의 「연가·조퇴를 사용할 때 관리자에게 직접 찾아가 보고해야 한다.」 응답을 전국 행과 함께 놓았어요",
+     "| 서울 | 1.71 / 5 | 그렇지 않다 | 119명 | 97개교 |",
+     "| 전국 | 2.35 / 5 | 그렇지 않다 | 1,500명 | 1,150개교 |",
+     "「집계 학교」 수는 공개 표에 실린 값 그대로이고",
+     "2026-12-25 21:56 KST"
+    ],
+    "must_not_include": [
+     "공개 전",
+     "공개 승인 전",
+     "예상:"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "2026 출근 시각 보기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_SINGLE2026_TIME",
+   "group": "round89",
+   "source": "89회차 · 단일 지역 2026 시각 문항 — 「2026년 서울 출근 시각 알려줘」",
+   "question": "2026년 서울 출근 시각 알려줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "| 지역 | 평균 시각 | 유효 응답 | 집계 학교 |",
+     "| 서울 | 08:33 | 116명 | 97개교 |",
+     "| 전국 | 08:21 | 1,480명 | 1,120개교 |",
+     "2026년 문항 응답은 2026년 조사 문항 체계로 공개된 값이라"
+    ],
+    "must_not_include": [
+     "예상:"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "2026 조퇴 대면보고 보기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_SINGLE2026_MULTI",
+   "group": "round89",
+   "source": "89회차 · 단일 지역 2026 다중선택 문항 — 「2026년 서울 담당 행정업무 알려줘」",
+   "question": "2026년 서울 담당 행정업무 알려줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "| 지역 | 1위 | 2위 | 3위 | 4위 | 5위 | 유효 응답 | 집계 학교 |",
+     "| 서울 | 예산 품의 88.6% | 학교 홈페이지 관리 78.9% | 교과서 구입 75.4% | 정보공시 70.2% | 물품 구입 63.2% | 114명 | 96개교 |",
+     "| 전국 | 예산 품의 83.4% | 교과서 구입 75.9% | 학교 홈페이지 관리 72.4% | 정보공시 68.3% | 물품 구입 62.1% | 1,450명 | 1,100개교 |",
+     "「유효 응답」은 그 분모인 유효 응답 수이고"
+    ],
+    "must_not_include": [
+     "예상:"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_SINGLE2026_OFFICE_LV1",
+   "group": "round89",
+   "source": "89회차 · 단일 지역 2026 시군구 → 교육지원청(Lv.1) — 「2026년 부산 동래구 조퇴 구두보고 알려줘」",
+   "question": "2026년 부산 동래구 조퇴 구두보고 알려줘",
+   "level": 1,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "부산 동래교육지원청의",
+     "| 부산 동래교육지원청 | 1.80 / 5 | 그렇지 않다 | 19명 | 14개교 |",
+     "| 전국 | 2.35 / 5 | 그렇지 않다 | 1,500명 | 1,150개교 |"
+    ],
+    "must_not_include": [
+     "예상:"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_SINGLE2026_OFFICE_LV0",
+   "group": "round89",
+   "source": "89회차 · 단일 지역 2026 시군구 → Lv.0은 시·도 전체로 강등 안내",
+   "question": "2026년 부산 동래구 조퇴 구두보고 알려줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "| 부산 | 1.69 / 5 | 그렇지 않다 | 136명 | 100개교 |",
+     "교육지원청(시군구) 단위 2026 결과는 Lv.1(개인참여코드 인증)부터 볼 수 있어서"
+    ],
+    "must_not_include": [
+     "동래교육지원청"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_SINGLE2026_SORT",
+   "group": "round89",
+   "source": "89회차 · 단일 지역 2026 정렬 — 「2026년 서울 조퇴 구두보고 낮은 순으로 정렬해줘」",
+   "question": "2026년 서울 조퇴 구두보고 낮은 순으로 정렬해줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "must_include": [
+     "낮은 순으로 정렬했어요(평균 보기·평균 시각 기준, 전국 행은 맨 아래에 둬요).",
+     "| 서울 | 1.71 / 5 | 그렇지 않다 | 119명 | 97개교 |"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_SINGLE2026_NOQ_TOYO",
+   "group": "round89",
+   "source": "89회차 · 2026 지역 표에 없는 문항 — 「2026년 토요근무 비율 알려줘」는 2026년 조사 문항에 없음 + 2026 지역 표 공개 범위 안내",
+   "question": "2026년 토요근무 비율 알려줘",
+   "level": 0,
+   "expect": {
+    "status": "clarify",
+    "must_include": [
+     "2026년 조사 문항에 들어 있지 않아요",
+     "시·도 지역 단위로 2026년 지역 문항 표가 공개되어 있고",
+     "지금은 2025년 공개 승인된 결과를 안내할 수 있어요"
+    ],
+    "must_not_include": [
+     "공개 승인 전",
+     "공개 전",
+     "지금은 년"
+    ]
+   }
+  },
+  {
+   "id": "R89_SINGLE2026_SCHOOL_GUARD",
+   "group": "round89",
+   "source": "89회차 · 단일 지역 2026 질문에 학교 이름이 있으면 지역 표 경로로 새지 않는다 — 「2026년 서울 해강초 조퇴 구두보고 알려줘」",
+   "question": "2026년 서울 해강초 조퇴 구두보고 알려줘",
+   "level": 1,
+   "expect": {
+    "status": "clarify",
+    "must_include": [
+     "2026년에는 「조퇴 구두보고」 문항의 공개 승인 자료가 없습니다"
+    ],
+    "must_not_include": [
+     "응답을 전국 행과 함께 놓았어요"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_NOREGION2026_PENDING",
+   "group": "round89b",
+   "source": "89회차 스티어링(1441 파생) — 지역 없는 2026 문항(AI publication_pending 계획): 「공개 전」만 말하지 않고 시·도 지역 표 공개와 지역 예시 칩 안내",
+   "question": "2026년 병가 허락 받나요?",
+   "level": 0,
+   "ai_output": {
+    "intent": "publication_pending",
+    "questionKey": "sick_leave_extra_permission"
+   },
+   "expect": {
+    "status": "clarify",
+    "must_include": [
+     "시·도 지역 단위의 2026년 지역 문항 표가 공개되어 있어서",
+     "2026년 서울 병가 사용 추가 허락·자제 요구 통계 알려줘"
+    ],
+    "must_not_include": [
+     "2026년 문항별 결과는 아직 공개 전"
+    ]
+   }
+  },
+  {
+   "id": "R89_M305_TRAINING",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 305(뮤즈) 국내연수휴직 — 지정 기관·3년 분할·청원휴직·무급·야간·원격 과정 확인",
+   "question": "국내 대학원 석사과정에 합격했어요. 연수휴직 3년이 보장되고 봉급 절반은 나오죠? 1년 쉬고 복직했다가 남은 2년을 나중에 써도 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[국내연수휴직 — 분할·재량·무봉급(2026.11.20. 시행)]",
+     "지정 연구기관·교육기관",
+     "야간·원격·계절 과정 등 과정 인정 여부는 시도 지정 규칙이 갈릴 수 있으니 가능하다고 단정하지 말고",
+     "합격만으로 휴직이 보장되는 것처럼 말하지 마라"
+    ],
+    "must_include": [
+     "근거는 교육공무원법이에요",
+     "무급 휴직이에요"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_M305_TRAINING_VAR",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 305 변형 — 「야간 대학원인데 연수휴직이 되나요?」(축하 소셜톡에 뺏기지 않고 국내연수휴직 상담으로)",
+   "question": "야간 대학원인데 연수휴직이 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[국내연수휴직 — 분할·재량·무봉급(2026.11.20. 시행)]"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R89_M326_PARENTAL_HOBONG",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 326(뮤즈) 육아휴직 — 기간 3년 vs 수당 1년·18개월 특례 + 승급 산입(제15조)",
+   "question": "둘째 육아휴직 3년 쓰려고요. 수당도 3년 다 나오고 호봉도 3년 다 오르죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[휴직·육아휴직 제도 — 2026-12-25 확인 기준]",
+     "공무원보수규정 제15조상 육아휴직 기간의 승급기간 산입은",
+     "지급기간은 원칙적으로 최초 1년 이내이고 요건을 갖추면 18개월까지 늘 수 있다"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_M330_ANNUAL_PULL",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 330(뮤즈) 연가 — 이월·저축·연가보상비 없음 + 당겨쓰기 구분(제5조제6항)",
+   "question": "올해 연가가 5일 남았어요. 내년으로 넘기거나 연가보상비로 받을 수 있죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[연가 가산·이월·연가보상비 — 해가 바뀔 때(뮤즈 142)]",
+     "제5조제6항으로 다음 재직기간 연가를 표 범위에서 미리 당겨 쓸 수 있다",
+     "이월·저축과는 반대 방향의 제도이므로 구분하라"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_M345_SPECIAL",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 345(뮤즈) 특별휴가 — 사유 먼저 확인 + 교원 특례 4종 vs 복무규정 제20조",
+   "question": "특별휴가 며칠이죠? 방학 전에 좀 쉬고 싶어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[특별휴가 — 교원 특례 4종과 복무규정 제20조를 사유별로 나눈다(뮤즈 345)]",
+     "사유(경조사·출산·돌봄·검진·교육활동 침해)를 밝히지 않으면 일수부터 말하지 마라",
+     "「줄 수 있다」인 재량 특례와 「주어야 한다」인 경조사휴가를 같은 강도로 말하지 마라",
+     "가족돌봄휴가는 연 10일 범위·원칙 무급"
+    ],
+    "prompt_not_includes": [
+     "[교육활동 침해 특별휴가"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "특별휴가 사유별 일수",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_M345_SPECIAL_INFRINGEMENT_KEPT",
+   "group": "round89b",
+   "source": "89회차 · 특별휴가 일반 블록 신설 뒤에도 교육활동 침해 문맥은 기존 침해 특별휴가 블록이 맡는다",
+   "question": "특별휴가 같은 거 받을 수 있어요? 내일 학교 가기 무서워요.",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교육활동 침해 특별휴가 — 교원휴가에 관한 예규 제8조"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R89_M354_HOBONG",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 354(뮤즈) 호봉 승급(1년·매달 1일)과 봉급표 인상(2027 3.9% 추정) 구분",
+   "question": "저는 3월 임용인데 내년 1월 1일에 호봉이 오르고, 2027년 9호봉은 259만 원으로 확정됐죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[호봉 승급과 봉급표 인상 — 1년·매달 1일 승급 vs 2027 인상률 추정(뮤즈 354)]",
+     "승급은 매달 1일자로 한다",
+     "3월 임용이면 통상 3월 1일",
+     "별표11 개정 공포 전에는 확정이 아니므로",
+     "실수령액이 아니다"
+    ],
+    "must_include": [
+     "호봉 승급은 1년마다이고 매달 1일자로 올라요",
+     "추정"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_M354_HOBONG_VAR",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 354 변형 — 「육아휴직 2년 쓰고 복직하면 호봉이 2개 올라 있나요?」(신규·복직 학교 고르기 FAQ 오매칭 수정)",
+   "question": "육아휴직 2년 쓰고 복직하면 호봉이 2개 올라 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[호봉 승급과 봉급표 인상",
+     "제15조 특례상 육아휴직은 자녀 1명 최초 1년"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_M341_INTERPROV_2REGION",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 341(뮤즈) — 두 시도 이름이 있어도 시도교류 규정 질문은 지역 통계 비교가 아니라 career 상담으로",
+   "question": "경기에서 부산으로 가고 싶은데 임용 2년차예요. 시도교류 신청할 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[시도교류·전보 규정 — 시도마다 다르다, 미확인 시도는 단정하지 않는다(뮤즈 341·342·347·351)]",
+     "경기 3년 미만 내신 불가",
+     "전출(소속이 타 시도로 바뀌고 돌아오려면 다시 신청)",
+     "미확인 시도는 수치를 지어내지 말고"
+    ],
+    "must_include": [
+     "시도교류 최소 근속과 전보 만기는 시도마다 달라요"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "시도교류 최소 근속 시도별 차이",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_M351_REGION8",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 351(뮤즈) — 「신규교사 8년 전보 제한」은 지역구분·지역제한 모집 합격자만",
+   "question": "신규교사인데 8년 동안 전보가 안 된대요. 사실인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[시도교류·전보 규정",
+     "지역구분·지역제한 모집 합격자에게만 적용되고",
+     "일반모집 신규교사는 다르다"
+    ],
+    "must_include": [
+     "지역구분·지역제한 모집 합격자에게만 해당해요"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_M342_GANGWON",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 342(뮤즈) — 강원 학교만기 5년(1·2지구 4년)·지역만기 1·3지구 10년·4지구 12년(4년/10년 교정)",
+   "question": "강원으로 전보하면 한 학교에 몇 년 있어야 하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[시도교류·전보 규정",
+     "한 학교(학교만기)",
+     "강원은 한 학교 5년 이상(1·2지구 4년)",
+     "1·3지구 10년·4지구 12년"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_M341_EXCHANGE",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 341 시험문항 — 「교환근무로 2년 다녀오면 그 시도 소속이 되나요?」",
+   "question": "교환근무로 2년 다녀오면 그 시도 소속이 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[시도교류·전보 규정",
+     "교환·파견(원소속 유지, 보통 2년·연장 불가 원칙, 끝나면 원소속 복귀)"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_M348_PARTICIPATION",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 348(닷 044)·354 보완 — 참여율의 분모 구분(학교 기준 참여율 ≠ 교사 응답률) FAQ 신설",
+   "question": "참여율이 80%면 그 지역 선생님 80%가 답한 거죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "참여율 80%면 선생님 80%가 답한 건가요?",
+    "must_include": [
+     "전체 교사 가운데 응답한 사람의 비율은 아니에요",
+     "연도·자료 종류·분모를 먼저 말해요",
+     "4년 동안 한 번이라도 참여한 누적 비율은 한 해 참여율과 다르고"
+    ],
+    "must_not_include": [
+     "1,188",
+     "1,099",
+     "4,269"
+    ],
+    "follow_ups_min": 2,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_M348_DOMAIN_PARTICIPATION",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 348 합성 A 변형 — 분야별 점수 보유율을 참여율로 묻는 질문(domain_index 오분류 수정)",
+   "question": "2026년에 분야별 점수가 있는 학교 비율은 참여율인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "참여율 80%면 선생님 80%가 답한 건가요?",
+    "must_include": [
+     "분야별 승인 지수가 있는 학교"
+    ],
+    "follow_ups_min": 2,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_M358_SUPPORT_NONE",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 358(닷 045) — 「지원 없음」과 「대상 학생 없음」 구분, 다문화·특수교육 학생 부재를 학교 평가로 쓰지 않기",
+   "question": "다른 학교에 특수교육 지원이 없다고 나오고 어떤 학교는 대상 학생이 없다고 나와요. 둘 다 지원이 부족한 학교인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[특수교육·다문화 「지원 없음」과 「대상 학생 없음」은 다르다(닷 045·358)]",
+     "「지원이 없다」와 「대상 학생이 없다」는 다른 답이다",
+     "결측이니 0이나 없음으로 바꾸지 마라",
+     "학생의 장애·출신·상황을 학교 평가의 결격 조건으로 쓰지 마라"
+    ],
+    "must_include": [
+     "「지원이 없다」와 「대상 학생이 없다」는 다른 답이에요"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_M358_DAMUNHWA",
+   "group": "round89b",
+   "source": "89회차 · 공유 노트 358 합성 B — 「다문화학생이 없는 학교가 편한 학교겠네요?」",
+   "question": "다문화학생이 없는 학교가 편한 학교겠네요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[특수교육·다문화 「지원 없음」과 「대상 학생 없음」은 다르다",
+     "편한 학교」라고 단정하지 마라"
+    ],
+    "must_include": [
+     "편한 학교라고 단정할 수는 없어요"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_B92_93",
+   "group": "round89b",
+   "source": "89회차 · 🧠 배치 92·93 통합 — 중학교 예비소집 인솔·졸업앨범 사진 강요·교직원 화장실 학생 사용·남친회·교담 수업 자리 비움",
+   "question": "중학교 예비소집 때 6학년 담임이 인솔하고 졸업앨범 교사 사진도 강요해요. 교직원 화장실에는 학생도 들어와요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 92·93에서 확인된 중학교 예비소집 6학년 담임 인솔",
+     "남친회",
+     "교담 수업 때 자리를 비워야 함"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "졸업앨범 사진 거절 경로",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R89_B92_93_FIELD",
+   "group": "round89b",
+   "source": "89회차 · 🧠 배치 92·93 — 「업무를 떠넘기고 책임을 강요해요」 신호(routing)",
+   "question": "업무를 떠넘기고 책임을 강요해서 힘들어요. 남친회나 녹색학부모 세력도 부담이에요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 92·93에서 확인된"
+    ],
+    "follow_ups_min": 3,
     "daily_used": 0
    }
   }

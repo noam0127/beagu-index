@@ -1592,3 +1592,40 @@ test("v239: 3개교 미만 비공개 철회 + 응답 수 비공개 원칙 + SERV
   assert.equal(d.reply_source, "faq_fallback");
   assert.ok(String(d.answer).includes("연대 프로젝트"));
 });
+
+
+test("89회차: 단일 지역 2026 문항 답변·지역 없는 2026 안내·새 상담 블록 하네스 확인", async () => {
+  // 1) 단일 지역 2026 — 2026 지역 표(전국 행 포함), 후속 칩 3개, 한도 미차감
+  resetEdgeHarness();
+  const r1 = await askEdge("2026년 서울 조퇴 구두보고 비율 알려줘", { level: 0, aiLevel: "basic" });
+  assert.equal(r1.data.status, "answered");
+  assert.equal(r1.data.intent, "region_multi_compare");
+  assert.ok(String(r1.data.message).includes("서울의 「연가·조퇴를 사용할 때 관리자에게 직접 찾아가 보고해야 한다.」 응답을 전국 행과 함께 놓았어요"));
+  assert.ok(String(r1.data.message).includes("| 서울 | 1.71 / 5 | 그렇지 않다 | 119명 | 97개교 |"));
+  assert.ok(!String(r1.data.message).includes("공개 전"));
+  assert.equal((r1.data.follow_ups || []).length, 3);
+  // 2) 지역 없는 2026 문항(토요근무) — 「공개 전」으로 닫지 않는다
+  resetEdgeHarness();
+  const r2 = await askEdge("2026년 토요근무 비율 알려줘", { level: 0, aiLevel: "basic" });
+  assert.equal(r2.data.status, "clarify");
+  assert.ok(String(r2.data.message).includes("2026년 조사 문항에 들어 있지 않아요"));
+  assert.ok(!String(r2.data.message).includes("공개 승인 전"));
+  // 3) 시도교류는 두 시도 이름이 있어도 상담으로
+  resetEdgeHarness();
+  const r3 = await askEdge("경기에서 부산으로 가고 싶은데 임용 2년차예요. 시도교류 신청할 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r3.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[시도교류·전보 규정"));
+  // 4) 육아휴직 호봉 질문은 호봉 블록으로(복직 학교 고르기 FAQ 오매칭 없음)
+  resetEdgeHarness();
+  const r4 = await askEdge("육아휴직 2년 쓰고 복직하면 호봉이 2개 올라 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r4.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[호봉 승급과 봉급표 인상"));
+  // 5) 특별휴가 일반 질문은 일반 블록, 침해 문맥은 침해 블록
+  resetEdgeHarness();
+  const r5 = await askEdge("특별휴가 며칠이죠? 방학 전에 좀 쉬고 싶어요.", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[특별휴가 — 교원 특례 4종"));
+  resetEdgeHarness();
+  const r6 = await askEdge("특별휴가 같은 거 받을 수 있어요? 내일 학교 가기 무서워요.", { level: 0, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[교육활동 침해 특별휴가 — 교원휴가에 관한 예규 제8조"));
+  assert.ok(!getAssistantSystems().join("\n").includes("[특별휴가 — 교원 특례 4종"));
+});
