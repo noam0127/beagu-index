@@ -1933,24 +1933,23 @@ test("102회차: 직무 재설계(598·603)·첫 배치(599)·인천 기초학�
   assert.ok(getAssistantSystems().join("\n").includes("시행일은 2026-10-29다"));
 });
 
-test("102회차: 적립코드 FAQ는 적립 산식 확정 전 임시 응대 — 어느 쪽도 확정으로 말하지 않고 보유 배구공 확인을 안내한다", async () => {
+test("102회차: 적립코드 FAQ는 적립 산식 확정 전 임시 응대 — 103회차 공유 노트 634·636 확정 문구(부족분만 1회·누적≠잔액)로 갱신", async () => {
   resetEdgeHarness();
   const r = await askEdge("적립코드는 100개가 다 들어오나요? 지금 모은 배구공이 있으면요?", { level: 0, aiLevel: "basic" });
   assert.equal(r.data.status, "service_answer");
   assert.equal(r.data.title, "적립코드는 어떻게 쓰나요?");
   const ans = String(r.data.answer ?? r.data.message ?? "");
-  assert.ok(ans.includes("정확한 적립 개수는 확정 전이에요"), ans.slice(0, 200));
-  assert.ok(ans.includes("등록 전에 회원증에서 지금 모은 배구공 수를 확인해 두시고"), ans.slice(0, 200));
-  assert.ok(ans.includes("이미 일부 배구공을 갖고 계시면 추가로 받는 개수가 안내와 다르게 보일 수 있어요"));
+  assert.ok(ans.includes("처음 등록하면 Lv.1 기준인 누적 획득 배구공 100개까지 부족한 만큼만 적립돼요(예: 누적 60개면 40개)"), ans.slice(0, 200));
+  assert.ok(ans.includes("이미 누적 100개 이상이거나 적립코드를 이미 사용했다면 추가 적립은 없어요"));
+  assert.ok(ans.includes("기준은 누적 획득 배구공 수라서"));
   assert.ok(ans.includes("적립코드 값은 채팅창에 붙여넣지 마시고"));
-  assert.equal(ans.includes("부족한 만큼 배구공을 채워 최대 100개"), false);
-  assert.equal(ans.includes("레벨 1 기준 배구공 100개가 적립"), false);
-  // FAQ AI 재작성이 임시 응대 문장을 줄여 써도 결정적으로 덧붙인다(102회차 실웹 생략 확인).
+  assert.equal(ans.includes("확정 전이에요"), false);
+  // FAQ AI 재작성이 확정 문구를 줄여 써도 결정적으로 덧붙인다(102회차 실웹 생략 확인 → 103회차 문구로 보강).
   resetEdgeHarness();
   setAssistantReply("적립코드는 회원증 화면 아래쪽 「적립코드 등록」에서 입력해요. 회원당 1회 등록할 수 있어요.");
   const r2 = await askEdge("적립코드는 어떻게 쓰나요?", { level: 1, aiLevel: "basic" });
   const ans2 = String(r2.data.answer ?? r2.data.message ?? "");
-  assert.ok(ans2.includes("정확한 적립 개수는 확정 전이에요"), ans2.slice(0, 200));
+  assert.ok(ans2.includes("부족한 만큼만 적립돼요(예: 누적 60개면 40개)"), ans2.slice(0, 200));
   assert.ok(ans2.includes("적립코드 값은 채팅창에 붙여넣지 마시고"), ans2.slice(0, 200));
   // 적립코드 적립 개수 후속 칩은 회원증·회원번호·적립코드 FAQ(member-pass)에 붙는다.
   const mp = SERVICE_FAQ.find((f) => f.id === "member-pass");
@@ -2012,6 +2011,108 @@ test("102회차: 백업(Groq) 경량 프롬프트 — 새 근거 카드 4종·�
     assert.equal(ans5.includes("**"), false, ans5.slice(0, 160));
     assert.ok(ans5.includes("비정기전보는 징계성 기본형과 보호·희망 통로가 있어요"));
     assert.ok((getGroqSystems().at(-1) ?? "").includes("근거 카드 | 비정기전보"));
+  } finally {
+    if (prevOrder === undefined) delete process.env.QA_AI_PROVIDER_ORDER; else process.env.QA_AI_PROVIDER_ORDER = prevOrder;
+    delete process.env.GROQ_API_KEY;
+    delete process.env.GROQ_MODEL;
+    resetEdgeHarness();
+  }
+});
+
+
+test("103회차: 샤워·수유·체력단련 공간(620·625)·소규모학교 통폐합(625)·학년·전담 연구실(626·631)·제주 학생인권참여위원회(631)·재전입·재내신 제한(621)이 상담 경로로 가고 FAQ가 가로채지 않는다", async () => {
+  for (const [q, blockText, chip] of [
+    ["복직하는데 수유 공간 있는 학교를 찾고 싶어요", "[샤워·수유·체력단련 공간 — 평균과 개인에게 꼭 필요한 시설의 가치를 가른다", "수유 공간 있는 학교 찾는 법"],
+    ["체력단련실 있는 학교의 근무지속의향이 무조건 높나요?", "[샤워·수유·체력단련 공간", "수유 공간 있는 학교 찾는 법"],
+    ["수유 공간 없는 학교도 평균 차이 없으면 문제없죠?", "[샤워·수유·체력단련 공간", "수유 공간 있는 학교 찾는 법"],
+    ["교사 샤워실 있는 학교 괜찮을까요?", "[샤워·수유·체력단련 공간", "수유 공간 있는 학교 찾는 법"],
+    ["통폐합 지원금 75억으로 올랐다던데 우리 학교 폐교 확정인가요?", "[소규모학교 통폐합 지원금 확대 — 지원 단위비용≠폐교 결정≠전보 보장", "통폐합되면 전보는 어떻게 되나요?"],
+    ["학교기본운영비 인센티브도 내년부터예요?", "[소규모학교 통폐합 지원금 확대", "통폐합되면 전보는 어떻게 되나요?"],
+    ["작은 학교는 일 편하겠죠?", "[소규모학교 통폐합 지원금 확대", "통폐합되면 전보는 어떻게 되나요?"],
+    ["소규모학교 통폐합되면 전보는 어떻게 되나요?", "[소규모학교 통폐합 지원금 확대", "통폐합되면 전보는 어떻게 되나요?"],
+    ["전담 신청하려는데 학년 연구실이 있으면 저도 쓸 수 있나요?", "[학년·전담 연구실 — 자리·시간·배정 기준을 한 세트로 확인한다", "학년 연구실과 전담 연구실 차이"],
+    ["연구실 없는 학교는 동학년 협력도 나쁘겠죠?", "[학년·전담 연구실", "학년 연구실과 전담 연구실 차이"],
+    ["연구실 비교에서 유의한 차이가 없으니 전담실은 없어도 되나요?", "[학년·전담 연구실", "학년 연구실과 전담 연구실 차이"],
+    ["학년연구실 있어요?", "[학년·전담 연구실", "학년 연구실과 전담 연구실 차이"],
+    ["제주 학생인권참여위원회가 제안하면 교육청이 꼭 따라야 하나요?", "[학생인권참여위원회·학생 참여 기구 — 의견 기구≠결정 기구", "학생자치 규칙은 어떻게 정하나요?"],
+    ["학생인권 때문에 생활지도를 못 하겠어요.", "[학생인권참여위원회·학생 참여 기구", "학생자치 규칙은 어떻게 정하나요?"],
+    ["제주 학생인권참여위원회가 뭔가요?", "[학생인권참여위원회·학생 참여 기구", "학생자치 규칙은 어떻게 정하나요?"],
+    ["학교 생활 규정은 어떻게 정하나요?", "[학생인권참여위원회·학생 참여 기구", "학생자치 규칙은 어떻게 정하나요?"],
+    ["만기로 떠난 학교에 몇 년 뒤 다시 갈 수 있나요?", "[재전입·재내신 제한 — 떠난 학교·지역으로 돌아갈 수 있는가", "만기 뒤 같은 학교로 돌아갈 수 있나요?"],
+    ["제주시동에서 나왔는데 바로 다시 들어가고 싶어요.", "[재전입·재내신 제한", "만기 뒤 같은 학교로 돌아갈 수 있나요?"],
+    ["벽지학교를 또 가고 싶은데 바로 신청되나요?", "[재전입·재내신 제한", "만기 뒤 같은 학교로 돌아갈 수 있나요?"],
+    ["도서학교 다녀오면 지역 만기가 어떻게 되나요?", "[재전입·재내신 제한", "만기 뒤 같은 학교로 돌아갈 수 있나요?"],
+    ["농어촌학교에서 농어촌학교로 계속 옮길 수 있나요?", "[재전입·재내신 제한", "만기 뒤 같은 학교로 돌아갈 수 있나요?"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.intent, "teacher_support", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes(blockText), q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // 🧠 배치 110·111 — 상시 코어 문단 + 전용 칩(다른 분기가 없을 때만)
+  for (const [q, first] of [
+    ["누적 점수제로 업무와 학년을 배정해요", "누적 점수제·업무 배정 기준"],
+    ["교실 환경 검사가 공개수업 전에 있어요", "교실 환경 검사·임상장학 압박"],
+    ["야간 근무가 20:30까지예요", "투표사무원 후 특별휴가 불가"],
+    ["아리수 음수대가 없어서 물을 사 먹어요", "교실 환경 검사·임상장학 압박"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.intent, "teacher_support", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, first, q);
+    assert.ok(getAssistantSystems().join("\n").includes("배치 110·111 대응 방향"), q);
+  }
+  // 기존 주제 분기가 B110보다 우선(무회귀)
+  resetEdgeHarness();
+  const t = await askEdge("투표사무원 하고 나서 특별휴가가 안 돼요", { level: 1, aiLevel: "basic" });
+  assert.equal(t.data.support_kind, "career");
+  assert.notEqual((t.data.follow_ups || [])[0]?.label, "투표사무원 후 특별휴가 불가");
+});
+
+test("103회차: 적립코드 FAQ는 634·636 확정 문구 — 누적 획득 100개까지 부족분만 1회, 누적≠잔액, 직접 입력", async () => {
+  resetEdgeHarness();
+  const r = await askEdge("적립코드는 100개가 다 들어오나요? 지금 모은 배구공이 있으면요?", { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.title, "적립코드는 어떻게 쓰나요?");
+  const ans = String(r.data.answer ?? r.data.message ?? "");
+  assert.ok(ans.includes("처음 등록하면 Lv.1 기준인 누적 획득 배구공 100개까지 부족한 만큼만 적립돼요(예: 누적 60개면 40개)"), ans.slice(0, 200));
+  assert.ok(ans.includes("이미 누적 100개 이상이거나 적립코드를 이미 사용했다면 추가 적립은 없어요"));
+  assert.ok(ans.includes("기준은 누적 획득 배구공 수라서"));
+  assert.ok(ans.includes("적립코드 값은 채팅창에 붙여넣지 마시고"));
+  assert.equal(ans.includes("확정 전이에요"), false);
+  resetEdgeHarness();
+  const r2 = await askEdge("회원증과 회원번호·적립코드는 무엇인가요?", { level: 0, aiLevel: "basic" });
+  assert.equal(r2.data.title, "회원증과 회원번호·적립코드는 무엇인가요?");
+  const a2 = String(r2.data.answer ?? r2.data.message ?? "");
+  assert.ok(a2.includes("부족한 만큼만 적립돼요(예: 누적 60개면 40개)"));
+  assert.ok(a2.includes("기준은 누적 획득 배구공 수라서"));
+});
+
+test("103회차: 백업(Groq) 경량 프롬프트 — 새 근거 카드 5종(샤워·수유·체력단련 공간·소규모학교 통폐합·학년·전담 연구실·학생인권참여위원회·재전입·재내신)", async () => {
+  const prevOrder = process.env.QA_AI_PROVIDER_ORDER;
+  process.env.QA_AI_PROVIDER_ORDER = "gemini,groq";
+  process.env.GROQ_API_KEY = "test-groq-key";
+  process.env.GROQ_MODEL = "openai/gpt-oss-120b";
+  try {
+    for (const [q, card] of [
+      ["복직하는데 수유 공간 있는 학교를 찾고 싶어요", "근거 카드 | 샤워·수유·체력단련 공간"],
+      ["통폐합 지원금 75억으로 올랐다던데 우리 학교 폐교 확정인가요?", "근거 카드 | 소규모학교 통폐합 지원금"],
+      ["전담 신청하려는데 학년 연구실이 있으면 저도 쓸 수 있나요?", "근거 카드 | 학년·전담 연구실"],
+      ["제주 학생인권참여위원회가 제안하면 교육청이 꼭 따라야 하나요?", "근거 카드 | 제주 학생인권참여위원회"],
+      ["만기로 떠난 학교에 몇 년 뒤 다시 갈 수 있나요?", "근거 카드 | 재전입·재내신 제한"],
+    ]) {
+      resetEdgeHarness();
+      setAssistantStatus(503);
+      const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+      assert.equal(r.data.reply_source, "ai", q);
+      const g = getGroqSystems().at(-1) ?? "";
+      assert.ok(g.includes(card), q + " :: " + g.slice(0, 120));
+      assert.ok(g.length <= 5700, `groq sys ${g.length}`);
+    }
   } finally {
     if (prevOrder === undefined) delete process.env.QA_AI_PROVIDER_ORDER; else process.env.QA_AI_PROVIDER_ORDER = prevOrder;
     delete process.env.GROQ_API_KEY;

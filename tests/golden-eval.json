@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "round102",
+ "round": "round103",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -11487,7 +11487,7 @@
   {
    "id": "R96_ACCRUAL_FAQ",
    "group": "round96",
-   "source": "96회차 · 「적립코드는 어떻게 쓰나요?」 — 적립코드 전용 FAQ(회원증 화면 「적립코드 등록」·스토어에는 입력처 없음, member-card.html·store.html 코드 확인) · 102회차 공유 노트 605·610 — 적립 산식 충돌 해소 전 임시 응대(부족분 충전 단정 제거)",
+   "source": "96회차 · 「적립코드는 어떻게 쓰나요?」 — 적립코드 전용 FAQ(회원증 화면 「적립코드 등록」·스토어에는 입력처 없음, member-card.html·store.html 코드 확인) · 102회차 공유 노트 605·610 — 적립 산식 충돌 해소 전 임시 응대(부족분 충전 단정 제거) · 103회차 공유 노트 634·636 — 적립 산식 확정(누적 획득 100개까지 부족분만 1회, 누적≠잔액)",
    "question": "적립코드는 어떻게 쓰나요?",
    "level": 0,
    "expect": {
@@ -11499,12 +11499,13 @@
      "입력창에 적립코드를 넣고 「적립코드 등록」 버튼",
      "스토어에는 적립코드를 넣는 곳이 없어요",
      "회원당 1회",
-     "정확한 적립 개수는 확정 전이에요",
+     "처음 등록하면 Lv.1 기준인 누적 획득 배구공 100개까지 부족한 만큼만 적립돼요(예: 누적 60개면 40개)",
      "로그인하지 않았어도 적립코드를 등록하면 회원번호가 자동으로 발급",
      "공용참여코드",
-     "등록 전에 회원증에서 지금 모은 배구공 수를 확인해 두시고",
-     "이미 일부 배구공을 갖고 계시면 추가로 받는 개수가 안내와 다르게 보일 수 있어요",
-     "적립코드 값은 채팅창에 붙여넣지 마시고 회원증 화면의 「적립코드 등록」에 직접 넣어 주세요"
+     "이미 누적 100개 이상이거나 적립코드를 이미 사용했다면 추가 적립은 없어요",
+     "기준은 누적 획득 배구공 수라서",
+     "적립코드 값은 채팅창에 붙여넣지 마시고 회원증 화면의 「적립코드 등록」에 직접 넣어 주세요",
+     "등록 후 화면에 표시되는 결과를 확인해 주세요"
     ],
     "must_not_include": [
      "http"
@@ -12127,7 +12128,7 @@
   {
    "id": "R97_ACCRUAL_NO_MEMBERPASS",
    "group": "round97",
-   "source": "97회차 공유 노트 488(닷 웹탐험 016) — 적립코드 등록은 회원증 선생성이 필요 없다(회원당 1회·Lv.1까지 부족분만) · 102회차 공유 노트 605·610 — 부족분 충전 단정 제거·임시 응대",
+   "source": "97회차 공유 노트 488(닷 웹탐험 016) — 적립코드 등록은 회원증 선생성이 필요 없다(회원당 1회·Lv.1까지 부족분만) · 102회차 공유 노트 605·610 — 부족분 충전 단정 제거·임시 응대 · 103회차 공유 노트 634·636 — 적립 산식 확정 문구",
    "question": "적립코드 넣으면 100개 더 받아요?",
    "level": 0,
    "expect": {
@@ -12136,9 +12137,9 @@
     "title": "적립코드는 어떻게 쓰나요?",
     "must_include": [
      "회원증을 먼저 만들지 않아도 돼요",
-     "회원당 1회만 등록할 수 있고, 이미 Lv.1(배구공 100개) 이상이면 추가로 적립되지 않아요",
-     "정확한 적립 개수는 확정 전이에요",
-     "이미 일부 배구공을 갖고 계시면 추가로 받는 개수가 안내와 다르게 보일 수 있어요"
+     "회원당 1회만 등록할 수 있어요",
+     "처음 등록하면 Lv.1 기준인 누적 획득 배구공 100개까지 부족한 만큼만 적립돼요(예: 누적 60개면 40개)",
+     "이미 누적 100개 이상이거나 적립코드를 이미 사용했다면 추가 적립은 없어요"
     ],
     "follow_ups_min": 3,
     "daily_used": 0
@@ -14190,7 +14191,7 @@
   {
    "id": "R102_ACCRUAL_INTERIM",
    "group": "round102",
-   "source": "102회차 공유 노트 605(닷 웹탐험 018)·610(뮤즈 보완) — 적립 산식 확정 전 어느 쪽도 확정으로 말하지 않는 임시 응대",
+   "source": "102회차 공유 노트 605·610 — 적립 산식 확정 전 임시 응대 → 103회차 공유 노트 634·636 — 운영 DB 함수 소스 확인으로 확정(누적 획득 100개까지 부족분만 1회·누적≠잔액)",
    "question": "적립코드는 100개가 다 들어오나요? 지금 모은 배구공이 있으면요?",
    "level": 0,
    "expect": {
@@ -14198,13 +14199,500 @@
     "intent": "service_faq",
     "title": "적립코드는 어떻게 쓰나요?",
     "must_include": [
-     "정확한 적립 개수는 확정 전이에요",
-     "등록 전에 회원증에서 지금 모은 배구공 수를 확인해 두시고",
-     "이미 일부 배구공을 갖고 계시면 추가로 받는 개수가 안내와 다르게 보일 수 있어요",
+     "처음 등록하면 Lv.1 기준인 누적 획득 배구공 100개까지 부족한 만큼만 적립돼요(예: 누적 60개면 40개)",
+     "이미 누적 100개 이상이거나 적립코드를 이미 사용했다면 추가 적립은 없어요",
+     "기준은 누적 획득 배구공 수라서",
+     "적립코드 값은 채팅창에 붙여넣지 마시고 회원증 화면의 「적립코드 등록」에 직접 넣어 주세요"
+    ],
+    "must_not_include": [
+     "http",
+     "확정 전이에요"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R103_NEED_NURSE",
+   "group": "round103",
+   "source": "103회차 공유 노트 620(닷 073)·625(뮤즈 보완, H094) — 평균과 개인에게 꼭 필요한 시설의 가치 분리",
+   "question": "복직하는데 수유 공간 있는 학교를 찾고 싶어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[샤워·수유·체력단련 공간 — 평균과 개인에게 꼭 필요한 시설의 가치를 가른다(닷 620·뮤즈 625, H094)]",
+     "이용 가능·이용 곤란·미설치를 나눠 위치·이용 시간·사생활 보호(잠금·예약)·공간 공유 여부를 학교에 확인하게 하라",
+     "공개 자료에 이 시설 항목은 아직 없으니 비공개 연구 수치를 인용하지 말고 학교 확인 항목으로 남겨라"
+    ],
+    "follow_ups_first_label": "수유 공간 있는 학교 찾는 법",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_NEED_GYM",
+   "group": "round103",
+   "source": "103회차 공유 노트 620·625 — 시설 유무만으로 근무지속의향을 알 수 없고 인과 입증 자료 아님",
+   "question": "체력단련실 있는 학교의 근무지속의향이 무조건 높나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "체력단련실 유무만으로 근무지속의향이나 만족이 높다고 알 수 없고 인과가 입증된 자료도 아니다",
+     "특정 유형의 교사에게만 필요한 시설이라고 성별을 가정하지 마라"
+    ],
+    "follow_ups_first_label": "수유 공간 있는 학교 찾는 법",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_NEED_AVG",
+   "group": "round103",
+   "source": "103회차 공유 노트 620·625 — 평균 차이 없음≠개인에게 필요 없음",
+   "question": "수유 공간 없는 학교도 평균 차이 없으면 문제없죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "평균이나 통계에서 차이가 확인되지 않았다고 개인에게 필요한 공간의 중요성이 사라지지는 않는다",
+     "이용 곤란 응답이 적어 비교 자체가 어려웠다면 판단도 제한된다고 말하라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_NEED_SHOWER",
+   "group": "round103",
+   "source": "103회차 공유 노트 620 — 설치 여부와 실제 이용 가능성 구분(샤워실)",
+   "question": "교사 샤워실 있는 학교 괜찮을까요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "설치 여부와 실제 이용 가능성은 다르다",
+     "설치·사용의 법적 의무 여부나 의료 조언을 별도 확인 없이 단정하지 말라"
+    ],
+    "follow_ups_first_label": "수유 공간 있는 학교 찾는 법",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_SMALL_75",
+   "group": "round103",
+   "source": "103회차 공유 노트 625(뮤즈) — 통폐합 단위비용 75억(2026-12-15 시행령 공포, 2027 교부부터)·폐교 결정 아님",
+   "question": "통폐합 지원금 75억으로 올랐다던데 우리 학교 폐교 확정인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[소규모학교 통폐합 지원금 확대 — 지원 단위비용≠폐교 결정≠전보 보장(뮤즈 625)]",
+     "2027년도 보통교부금(76조 5,056억 원) 교부부터 본교 통폐합 단위비용이 초등 교당 40~60억 원→75억 원, 중등 90~110억 원→130억 원으로 오르고 분교장 통폐합 40억 원·본교의 분교장 개편 10억 원이 반영된다",
+     "단위비용은 기준재정수요 산정에 반영되는 단위비용이지 특정 학교에 현금이 입금되거나 그 학교가 폐교로 결정됐거나 전보가 보장된다는 뜻이 아니다"
+    ],
+    "follow_ups_first_label": "통폐합되면 전보는 어떻게 되나요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_SMALL_INCENTIVE",
+   "group": "round103",
+   "source": "103회차 공유 노트 625 — 적용 시점 세 층(2027·2028·2029) 구분",
+   "question": "학교기본운영비 인센티브도 내년부터예요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "학교기본운영비 확충 인센티브 최대 50억 원은 2028년부터, 선심성 현금성 복지 지출 감액 최대 100억 원(현행 일괄 10억 원)은 2029년부터다",
+     "공포일은 2026-12-15(연합뉴스·뉴스핌·헤럴드 일치)이고 일부 2차 인용의 12-24를 공포일로 말하지 마라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_SMALL_TINY",
+   "group": "round103",
+   "source": "103회차 공유 노트 625 — 소규모학교 상담: 규모만으로 단정하지 않기",
+   "question": "작은 학교는 일 편하겠죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「작은 학교는 일 편하겠죠?」엔 규모만으로 단정하지 말고 복식학급·업무 분장 인원·통학·생활근거지처럼 개인에게 닿는 조건을 따로 보라고 하라",
+     "배구지수 자료에 통폐합 예정 여부가 없으면 없는 값을 만들지 말고 자료 없음은 꼴찌가 아니라고 말하라"
+    ],
+    "follow_ups_first_label": "통폐합되면 전보는 어떻게 되나요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_ROOM_JEONDAM",
+   "group": "round103",
+   "source": "103회차 공유 노트 626(닷 074)·631(뮤즈 보완, H092) — 학년 연구실과 전담 연구실은 서로 다른 이용 항목",
+   "question": "전담 신청하려는데 학년 연구실이 있으면 저도 쓸 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학년·전담 연구실 — 자리·시간·배정 기준을 한 세트로 확인한다(닷 626·뮤즈 631, H092)]",
+     "학년 연구실과 전담 연구실은 조사상 서로 다른 이용 항목이고 같은 물리 공간일 수도 있지만 한쪽의 존재가 다른 쪽 이용으로 자동 이어지지 않는다고 말하라",
+     "내 자리가 배정되는지",
+     "협의가 열리는 시간·장소가 따로 확보되는지를 한 묶음으로 확인하게 하라"
+    ],
+    "follow_ups_first_label": "학년 연구실과 전담 연구실 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_ROOM_COOP",
+   "group": "round103",
+   "source": "103회차 공유 노트 626 — 연구실 없이도 동학년 협력이 나쁘다고 단정하지 않는다",
+   "question": "연구실 없는 학교는 동학년 협력도 나쁘겠죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "연구실이 없어도 동학년 협력이 나쁘다고 단정하지 말고 수업 준비·협의할 공간과 시간이 실제로 확보되는지 확인하게 하라",
+     "비공개 연구 수치를 인용하지 마라"
+    ],
+    "follow_ups_first_label": "학년 연구실과 전담 연구실 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_ROOM_SIG",
+   "group": "round103",
+   "source": "103회차 공유 노트 626 — 비유의=시설 불필요 아님, 시설 간 효과 크기 결정 금지",
+   "question": "연구실 비교에서 유의한 차이가 없으니 전담실은 없어도 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "통계에서 차이가 확인되지 않았다고 시설이 불필요하다는 뜻이 아니고, 연구 결과와 선생님이 업무에 필요한 공간은 별개다",
+     "서로 다른 표본·모형의 수치를 나열해 어느 시설이 더 효과가 큰지 결정하지 말고 인과로 바꾸지 마라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_RIGHTS_JEJU",
+   "group": "round103",
+   "source": "103회차 공유 노트 631(뮤즈) — 제주 제6기 학생인권참여위원회(2026-12-23): 의견 기구≠결정 기구",
+   "question": "제주 학생인권참여위원회가 제안하면 교육청이 꼭 따라야 하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학생인권참여위원회·학생 참여 기구 — 의견 기구≠결정 기구, 학생인권≠교권 대립(뮤즈 631)]",
+     "제6기 학생인권참여위원회는 2026-12-23 위촉식·제1회 정기회를 열고 초·중·고 학생위원 45명(초 4~5학년 9명, 초6~중2 23명, 중3~고2 13명, 임기 1년)으로 출범했으며",
+     "의견 기구이지 결정 기구가 아니다 — 제안했다고 정책이 그대로 확정되지 않고 반영은 교육청 검토·심의 층이다"
+    ],
+    "follow_ups_first_label": "학생자치 규칙은 어떻게 정하나요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_RIGHTS_GUIDE",
+   "group": "round103",
+   "source": "103회차 공유 노트 631 — 학생인권≠교권 대립 구도 금지·생활지도 공감 먼저",
+   "question": "학생인권 때문에 생활지도를 못 하겠어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "학생인권과 교권을 대립 구도로 먼저 만들지 마라 — 생활지도가 어렵다는 말엔 공감 먼저, 제도 탓으로 끌지 말고 교실 규칙을 학생과 함께 정하는 절차와 학교 생활규정·학칙 개정 절차 확인으로 잇고 학생의 자리와 선생님의 자리는 함께 서는 문제라고 말하라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_RIGHTS_WHAT",
+   "group": "round103",
+   "source": "103회차 공유 노트 631 — 위원회 구성·근거·층 구분(참여위원회·심의위원회·학교 자치)",
+   "question": "제주 학생인권참여위원회가 뭔가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "제주특별자치도교육청 학생인권 조례 시행규칙 제6조에 근거한 학생 의견 수렴 참여기구다",
+     "학생인권참여위원회(의견 제출)·학생인권심의위원회(실천계획 심의 등 별도 기구, 제3기 임기 2025-09-21~2027-09-20)·학교 단위 학생자치·학교운영위원회를 한 기구처럼 말하지 마라",
+     "제주 조례 기반 기구라 다른 시도에 같은 이름·구성이 있다고 일반화하지 말고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_REENTRY_SAME",
+   "group": "round103",
+   "source": "103회차 공유 노트 621(뮤즈) — 재전입·재내신 제한: 서울 10년 재배정 금지·시도 기준 층",
+   "question": "만기로 떠난 학교에 몇 년 뒤 다시 갈 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[재전입·재내신 제한 — 떠난 학교·지역으로 돌아갈 수 있는가(뮤즈 621)]",
+     "교육공무원인사관리규정 제18~23조에는 동일교 재전입 금지 연한 같은 공통 수치가 없다",
+     "서울(2027.3.1. 전보원칙): 최근 10년 이내 근무교 재배정 금지"
+    ],
+    "follow_ups_first_label": "만기 뒤 같은 학교로 돌아갈 수 있나요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_REENTRY_JEJU",
+   "group": "round103",
+   "source": "103회차 공유 노트 621 — 제주 경합지역(제주시동) 재진입: 비경합 3년·가산점 적용학교 2년 예외",
+   "question": "제주시동에서 나왔는데 바로 다시 들어가고 싶어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "비경합지역 3년 이상이어야 경합지역(제주시동) 전보순위명부 등재(가산점 적용학교 2년 이상은 예외), 비경합간 전보는 동일 인사구역 2년 이상 원칙",
+     "현임교 근무자는 현임교 초빙 불가"
+    ],
+    "follow_ups_first_label": "만기 뒤 같은 학교로 돌아갈 수 있나요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_REENTRY_BORDER",
+   "group": "round103",
+   "source": "103회차 공유 노트 621 — 충남 보령 도서·벽지 재전입 요건(일반학교 실근무 벽지 2년·도서 1년)",
+   "question": "벽지학교를 또 가고 싶은데 바로 신청되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "벽지 재전입은 일반학교 실근무 2년 이상·도서 재전입은 1년 이상",
+     "도서·벽지간 전보는 초등 근속 통산 3년 초과 불가·가지역 내 1회·2개교 통산 10년까지"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_REENTRY_YEOSU",
+   "group": "round103",
+   "source": "103회차 공유 노트 621 — 전남 여수 상한 리셋(법정도서 2년·벽지 3년·지정학교 4년, 시한 2027.2.28.)",
+   "question": "도서학교 다녀오면 지역 만기가 어떻게 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "전남 여수(2022 복제본, 현행 대조 필요): 법정도서 2년·벽지 3년·교육장 지정학교 4년 이상 근속 시 상한 산정 시점을 새로 시작하되 지정학교 경력 인정은 2027.2.28.자까지 근무 경력에 한한다"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_REENTRY_BUSAN",
+   "group": "round103",
+   "source": "103회차 공유 노트 621 — 부산 농어촌에서 농어촌으로 연속 2회 한도",
+   "question": "농어촌학교에서 농어촌학교로 계속 옮길 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "농어촌학교·교육력 제고 학교는 학교 간 전보 불가, 농어촌에서 농어촌으로는 연속 2회에 한해 허용",
+     "미확인(경남 2027 첨부 수치, 광주·대구·대전 현행 수치, 교류 최소근속 9개 시도, 인천·부산·전남 여수 현행 대조, 서울 재배정 금지 예외 범위)은 수치를 만들지 마라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_BL_COOP",
+   "group": "round103",
+   "source": "103회차 공유 노트 636(뮤즈) — 전문교원≠담임 대체, 담임·교과교사와 협력 구조",
+   "question": "기초학력 전문교원이 있으면 담임은 손 떼도 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "㉗ 인천 위촉의 세부(뮤즈 636) — 2026-12-23 영상회의실 위촉식·제1회 연계로 초등 24명·중등 10명 총 34명에게 위촉장을 수여했고",
+     "전문교원≠담임 대체라 「기초학력 전문교원이 있으면 담임은 손 떼도 되나요?」엔 아니라고 답하며 담임·교과교사와 협력해 진단하고 지도하는 구조니 진단 공유·지도 시간·역할 분담을 확인 항목으로 제시하라",
+     "학습지원 대상 학생을 분리·표지하는 방향으로 답을 끌지 말고, 초등 24명은 위촉 인원이지 학교 수·학생 수 커버리지가 아니다"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_BL_ALL",
+   "group": "round103",
+   "source": "103회차 공유 노트 636 — 위촉≠전 학교 배치",
+   "question": "인천은 이제 모든 초등학교에 기초학력 전문교원이 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "위촉≠전 학교 배치라 「인천은 이제 모든 초등학교에 전문교원이 있나요?」엔 아니라고 답하고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_B110_SCORE",
+   "group": "round103",
+   "source": "103회차 🧠 배치 110 — 누적 점수제·학년 선택·관리자가 복무를 알아서 해주는 체계(모범 기준선)",
+   "question": "누적 점수제로 업무와 학년을 배정해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 110·111 대응 방향",
+     "누적 점수제 업무·학년 선택·관리자가 복무를 알아서 해주는 체계"
+    ],
+    "follow_ups_first_label": "누적 점수제·업무 배정 기준",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_B110_INSPECT",
+   "group": "round103",
+   "source": "103회차 🧠 배치 111 — 학부모 공개수업 전 교실 환경 검사·외부 컨설팅 필수·사전 협의회 4회·임상장학 압박",
+   "question": "교실 환경 검사가 공개수업 전에 있어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "학부모 공개수업 전 교실 환경 검사·외부 컨설팅 필수·사전 협의회 4회·임상장학 3년차 이하 강한 압박"
+    ],
+    "follow_ups_first_label": "교실 환경 검사·임상장학 압박",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_B110_LEAVE",
+   "group": "round103",
+   "source": "103회차 🧠 배치 111 — 투표사무원 후 특별휴가 불가·야간 근무 20:30·학생 전입전출 다수",
+   "question": "투표사무원 하고 나서 특별휴가가 안 돼요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "투표사무원 후 특별휴가 불가·야간 근무 20:30·학생 전입전출 다수"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_B110_WATER",
+   "group": "round103",
+   "source": "103회차 🧠 배치 110 — 정수기 없음(아리수·생수 구매)·교사 휴식 공간 없음·교재연구실 없음",
+   "question": "아리수 음수대가 없어서 물을 사 먹어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "정수기 없음(아리수·생수 구매)·교사 휴식 공간 없음·방학 중 순환 근무·교재연구실(교과 전담실) 없음"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_B110_TYRANT",
+   "group": "round103",
+   "source": "103회차 🧠 배치 110·111 — 제왕적 문화로 부장도 의견 못 냄·교장이 1:1로 부르는 경우가 많음",
+   "question": "교장이 1:1로 부르는 경우가 많아요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "제왕적 문화로 부장도 의견 못 냄·부장회의 반대 의견 포기·교장이 1:1로 부르는 경우가 많음·관리자 소통 비원활"
+    ],
+    "follow_ups_first_label": "교실 환경 검사·임상장학 압박",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R103_ACCRUAL_BALANCE",
+   "group": "round103",
+   "source": "103회차 공유 노트 634·636 — 누적 획득≠잔액, 스토어에서 써서 잔액이 줄어도 재적립 없음",
+   "question": "누적 100개 넘었는데 스토어에서 써서 잔액 60개예요. 적립코드로 40개 채워지나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "적립코드는 어떻게 쓰나요?",
+    "must_include": [
+     "처음 등록하면 Lv.1 기준인 누적 획득 배구공 100개까지 부족한 만큼만 적립돼요(예: 누적 60개면 40개)",
+     "이미 누적 100개 이상이거나 적립코드를 이미 사용했다면 추가 적립은 없어요",
+     "기준은 누적 획득 배구공 수라서",
      "적립코드 값은 채팅창에 붙여넣지 마시고 회원증 화면의 「적립코드 등록」에 직접 넣어 주세요"
     ],
     "must_not_include": [
      "http"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R103_ACCRUAL_MEMBERPASS",
+   "group": "round103",
+   "source": "103회차 공유 노트 634·636 — 회원증·회원번호·적립코드 FAQ도 확정 문구로",
+   "question": "회원증과 회원번호·적립코드는 무엇인가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "회원증과 회원번호·적립코드는 무엇인가요?",
+    "must_include": [
+     "적립코드(예전 이름은 공통참여코드)는 회원당 1회만 등록할 수 있어요",
+     "처음 등록하면 Lv.1 기준인 누적 획득 배구공 100개까지 부족한 만큼만 적립돼요(예: 누적 60개면 40개)",
+     "기준은 누적 획득 배구공 수라서",
+     "등록 후 화면에 표시되는 결과를 확인해 주세요"
+    ],
+    "must_not_include": [
+     "http",
+     "확정 전이에요"
     ],
     "follow_ups_min": 3,
     "daily_used": 0
