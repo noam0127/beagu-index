@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "round": "round110",
+  "round": "round111",
   "updated_at": "2026-12-27",
   "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
   "cases": [
@@ -19795,6 +19795,589 @@
           "Lv.0(비회원)"
         ]
       }
+    },
+    {
+      "id": "R111_ID_ANON_ANSWER_TEXT",
+      "group": "round111",
+      "source": "111회차 #794·#795 — 비회원 최종 윤문 프롬프트에 비회원 신분이 전달된다",
+      "question": "해강초 어디 있어?",
+      "level": 0,
+      "expect": {
+        "status": "answered",
+        "intent": "school_info",
+        "answer_prompt_includes": [
+          "[현재 신분: 비회원(회원증 없음)]",
+          "\"user_identity\":\"anonymous\""
+        ],
+        "answer_prompt_not_includes": [
+          "[현재 레벨: Lv.0(회원증 보유)]"
+        ]
+      }
+    },
+    {
+      "id": "R111_ID_LV0_ANSWER_TEXT",
+      "group": "round111",
+      "source": "111회차 #794·#795 — 회원증 보유 Lv.0 최종 윤문 프롬프트에는 Lv.0 신분이 전달된다(비회원 단정 금지)",
+      "question": "해강초 어디 있어?",
+      "level": 0,
+      "expect": {
+        "status": "answered",
+        "intent": "school_info",
+        "answer_prompt_includes": [
+          "[현재 레벨: Lv.0(회원증 보유)]",
+          "\"user_identity\":\"lv0\""
+        ],
+        "answer_prompt_not_includes": [
+          "[현재 신분: 비회원(회원증 없음)]"
+        ]
+      },
+      "session": true,
+      "member_session_level": 0
+    },
+    {
+      "id": "R111_ID_LV1_ANSWER_TEXT",
+      "group": "round111",
+      "source": "111회차 #794·#795 — Lv.1 최종 윤문 프롬프트에 lv1 신분이 전달된다",
+      "question": "해강초 교사 몇 명이야?",
+      "level": 1,
+      "expect": {
+        "status": "answered",
+        "intent": "official_fact",
+        "answer_prompt_includes": [
+          "[현재 레벨: Lv.1(개인참여코드 인증)]",
+          "\"user_identity\":\"lv1\""
+        ]
+      },
+      "ai_output": {
+        "intent": "official_fact",
+        "schoolQuery": "해강초",
+        "fact": "teachers",
+        "sido": null,
+        "sigungu": null
+      }
+    },
+    {
+      "id": "R111_PRE_LEVELS_NOTICE",
+      "group": "round111",
+      "source": "111회차 정오 전 시점 원칙 — 레벨 FAQ는 현행 배구공 기준으로 답하고 정오 배포 예정을 덧붙인다",
+      "question": "레벨은 어떻게 올리나요?",
+      "level": 0,
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "레벨은 어떻게 올리나요?",
+        "must_include": [
+          "배구공 100개로 Lv.1",
+          "오늘 정오(12시) 통합 배포부터 안내가 바뀔 예정이에요"
+        ]
+      },
+      "policy": "pre"
+    },
+    {
+      "id": "R111_PRE_PROMO_NOTICE",
+      "group": "round111",
+      "source": "111회차 정오 전 시점 원칙 — 승진가산점 공개는 정오 배포 예정으로만 말한다",
+      "question": "승진가산점 비회원도 볼 수 있나요?",
+      "level": 0,
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "승진가산점이 있는 학교와 단순 연구학교는 뭐가 달라요?",
+        "must_include": [
+          "오늘 정오(12시) 통합 배포부터 승진가산점"
+        ],
+        "must_not_include": [
+          "비회원도 기본조회·상세조회에서 볼 수 있는 공개 정보예요"
+        ]
+      },
+      "policy": "pre"
+    },
+    {
+      "id": "R111_NOON_LEVELS_EXP",
+      "group": "round111",
+      "source": "111회차 정오 후 — 레벨 FAQ가 경험치(EXP) 기준으로 바뀐다(Lv.1 = 설문 1스테이지 완료 AND 경험치 100, 적립코드 예외)",
+      "question": "레벨은 어떻게 올리나요?",
+      "level": 0,
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "레벨은 어떻게 올리나요?",
+        "must_include": [
+          "Lv.1은 두 조건을 모두 채워야 돼요 — 2026 조사 1스테이지(13문항) 완료와 경험치(EXP) 100 이상",
+          "설문 1스테이지를 마치지 않으면 경험치가 100 이상이어도 Lv.1 이상으로 올라갈 수 없고, 기존 적립코드를 등록한 경우는 예외예요",
+          "경험치 200을 모으면 Lv.2가 돼요",
+          "아케이드 게임(1,000점당 배구공 1개)과 출석은 배구공만 지급되고 경험치(EXP)는 오르지 않아요",
+          "스토어에서 보유 배구공을 써도 경험치와 레벨은 그대로예요"
+        ],
+        "must_not_include": [
+          "배구공 100개로 Lv.1",
+          "누적 획득 배구공"
+        ]
+      },
+      "policy": "post"
+    },
+    {
+      "id": "R111_NOON_ACCRUAL_EXP",
+      "group": "round111",
+      "source": "111회차 정오 후 — 적립코드 FAQ가 Lv.2 기준 경험치 200까지 부족분 적립으로 바뀐다",
+      "question": "적립코드는 어떻게 쓰나요?",
+      "level": 0,
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "적립코드는 어떻게 쓰나요?",
+        "must_include": [
+          "경험치(EXP) 200까지 부족한 만큼만 적립돼요",
+          "설문 1스테이지 완료 조건의 예외예요"
+        ],
+        "must_not_include": [
+          "누적 획득 배구공"
+        ]
+      },
+      "policy": "post"
+    },
+    {
+      "id": "R111_NOON_STORE",
+      "group": "round111",
+      "source": "111회차 정오 후 — 스토어는 보유 배구공만 차감하고 경험치·레벨에 영향이 없다",
+      "question": "스토어에서 회원증 디자인은 어떻게 사나요?",
+      "level": 0,
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "스토어와 회원증 디자인은 어떻게 이용하나요?",
+        "must_include": [
+          "보유 배구공으로 회원증 디자인 4종",
+          "경험치(EXP)와 레벨에는 영향이 없어요"
+        ]
+      },
+      "policy": "post"
+    },
+    {
+      "id": "R111_NOON_TOSS",
+      "group": "round111",
+      "source": "111회차 정오 후 — 토스 게임은 배구공만 지급되고 경험치(EXP)는 오르지 않는다(99개 상한 문구 제거)",
+      "question": "배구공 토스 게임은 뭐예요?",
+      "level": 0,
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "볼리 기다리면서 하는 배구공 토스 게임은 뭐예요?",
+        "must_include": [
+          "게임으로 받는 배구공은 스토어 재화이고, 레벨을 정하는 경험치(EXP)는 오르지 않아요"
+        ],
+        "must_not_include": [
+          "99개까지만"
+        ]
+      },
+      "policy": "post"
+    },
+    {
+      "id": "R111_NOON_SURVEY_JOIN",
+      "group": "round111",
+      "source": "111회차 정오 후 — 설문 1단계는 경험치(EXP) 100과 배구공을 함께 지급한다",
+      "question": "내 설문 응답은 어디에 쓰이나요?",
+      "level": 0,
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "2026 교직문화 조사(설문)는 어떻게 참여하나요?",
+        "must_include": [
+          "경험치(EXP) 100과 배구공이 적립돼 Lv.1이 열리고",
+          "경험치 200(Lv.2)까지 올라가요"
+        ]
+      },
+      "policy": "post"
+    },
+    {
+      "id": "R111_NOON_PROMO_PUBLIC",
+      "group": "round111",
+      "source": "111회차 정오 후 — 승진가산점은 레벨 제한이 아니라 비회원도 보는 공개 정보(회원증·레벨업 전제 금지)",
+      "question": "승진가산점 비회원도 볼 수 있나요?",
+      "level": 0,
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "승진가산점이 있는 학교와 단순 연구학교는 뭐가 달라요?",
+        "must_include": [
+          "비회원도 기본조회·상세조회에서 볼 수 있는 공개 정보예요",
+          "회원증이나 레벨업 없이 학교 상세 화면의 승진가산점 항목에서 확인하실 수 있어요"
+        ],
+        "must_not_include": [
+          "Lv.2에서 볼 수"
+        ]
+      },
+      "policy": "post"
+    },
+    {
+      "id": "R111_NOON_PROMO_LV2",
+      "group": "round111",
+      "source": "111회차 정오 후 — 「승진가산점 보려면 Lv.2?」 질문도 공개 정보로 바로잡는다",
+      "question": "승진가산점 보려면 Lv.2여야 하나요?",
+      "level": 0,
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "must_include": [
+          "승진가산점(연구·실습 등)은 레벨 제한 정보가 아니라 비회원도 기본조회·상세조회에서 볼 수 있는 공개 정보예요"
+        ]
+      },
+      "policy": "post"
+    },
+    {
+      "id": "R111_NOON_LOCKED_PROMO",
+      "group": "round111",
+      "source": "111회차 정오 후 — 잠금 안내 FAQ에서도 승진가산점은 잠금이 아님을 구분하고 레벨은 경험치 기준으로 쓴다",
+      "question": "자료가 안 보이거나 잠겨 있는 이유는요?",
+      "level": 0,
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "must_include": [
+          "승진가산점(연구·실습 등)은 레벨 잠금이 아니라 비회원도 기본조회·상세조회에서 볼 수 있는 공개 정보예요",
+          "2026 조사 1스테이지(13문항)를 마쳐 경험치(EXP) 100 이상을 채우면 Lv.1을 열어"
+        ]
+      },
+      "policy": "post"
+    },
+    {
+      "id": "R111_LIFE_GUIDANCE_CARD",
+      "group": "round111",
+      "source": "111회차 #779(뮤즈) — 생활지도 고시 지식카드(교육부고시 제2026-3호, 공포 2026-02-20·시행 2026-03-01, 학칙 특례 2026-08-31 종료)",
+      "question": "생활지도 고시 근거가 뭐예요?",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "lesson",
+        "prompt_includes": [
+          "[생활지도 고시 — 교육부고시 제2026-3호 지식카드(뮤즈 779)]",
+          "교육부고시 제2026-3호(공포 2026-02-20, 시행 2026-03-01)",
+          "2026-08-31까지였으므로",
+          "국가법령정보센터·교육부 원문 판본을 확인한 뒤 인용하고"
+        ]
+      }
+    },
+    {
+      "id": "R111_LIFE_GUIDANCE_CLARIFY",
+      "group": "round111",
+      "source": "111회차 #779 — 훈육 범위 질문도 생활지도 고시 카드와 함께 「되묻기만 하지 말고 먼저 답하기」 지침을 받는다",
+      "question": "훈육이 어디까지 허용되나요?",
+      "level": 0,
+      "expect": {
+        "status": "clarify",
+        "prompt_includes": [
+          "[생활지도 고시 — 교육부고시 제2026-3호 지식카드(뮤즈 779)]",
+          "학칙에 관한 특례",
+          "[안내 문장 — 되묻기만 하지 말고 먼저 답하기(뮤즈 779)]",
+          "먼저 2~3줄 준 뒤 끝에 후속 질문 1개만 붙여라"
+        ]
+      }
+    },
+    {
+      "id": "R111_CLARIFY_ANSWER_FIRST",
+      "group": "round111",
+      "source": "111회차 #779 — 카탈로그에 없는 현장 상담 질문의 clarify 지침: 되묻기만 하지 말고 먼저 답하고 후속 질문 1개",
+      "question": "동학년 회의에서 업무가 자꾸 저한테 몰리는데, 분위기 안 깨고 조정 요청하는 방법이 있을까요?",
+      "level": 1,
+      "expect": {
+        "status": "clarify",
+        "prompt_includes": [
+          "[안내 문장 — 되묻기만 하지 말고 먼저 답하기(뮤즈 779)]",
+          "확인되지 않은 문항 번호·수치·법조문을 지어내지 마라"
+        ]
+      }
+    },
+    {
+      "id": "R111_T780_58SE",
+      "group": "round111",
+      "source": "111회차 뮤즈 780(보완 22) — 경기 58세 이상 구역 잔류와 우선전보 횟수 제한 예외",
+      "question": "58세인데 경기 갑구역 만기라 나가야 하나요?",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[시도 전보·교류 보완 22·23",
+          "58세 이상·장애의 정도가 심한 교사는 동일 인사구역(갑구역 10년) 내 정년까지 계속 근무 가능",
+          "구역 잔류이지 동일교 무기한 아님"
+        ]
+      }
+    },
+    {
+      "id": "R111_T780_DISABILITY",
+      "group": "round111",
+      "source": "111회차 뮤즈 780 — 전국 바닥은 노력 의무, 경기 잔류·우선전보 vs 부산 가산점·청간 1순위",
+      "question": "장애교원은 어느 시도든 희망 학교로 우선 가나요?",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[시도 전보·교류 보완 22·23",
+          "「노력하여야」로 둔 의무(보장 아님)",
+          "부산(2026학년도 기준) — 장애교사 본인·노부모 봉양",
+          "중증장애자녀 재학 기간 전보유예·교육지원청 간 전보 1순위"
+        ]
+      }
+    },
+    {
+      "id": "R111_T796_EXCHANGE",
+      "group": "round111",
+      "source": "111회차 뮤즈 796(보완 23) — 교환(파견)은 2년 복귀형 이동, 전출과 다르다",
+      "question": "교환근무로 다른 시도에 가면 그쪽으로 완전히 옮기는 건가요?",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[시도 전보·교류 보완 22·23",
+          "교환(파견)은 기간 정해진 복귀형 이동이라 전출과 다르다",
+          "교환 당시 근무처 복귀가 원칙(보장 단정 금지)",
+          "특별채용·국공립교류 우선권 없음"
+        ]
+      }
+    },
+    {
+      "id": "R111_T796_EXCHANGE_GA",
+      "group": "round111",
+      "source": "111회차 뮤즈 796 — 경기 교환 중 도서·벽지 가산점 불인정·전출 근속경력 제외(제19조제6항)",
+      "question": "교환으로 벽지에 가면 벽지 가산점을 받을 수 있나요?",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[시도 전보·교류 보완 22·23",
+          "교환 중 도서·벽지 가산점 불인정·전출 근속경력 제외(제19조제6항)"
+        ]
+      }
+    },
+    {
+      "id": "R111_T796_CANCEL",
+      "group": "round111",
+      "source": "111회차 뮤즈 796·732 — 인천은 2026.11.23. 이후 전출·교환 취소 시 3년 신청 제한",
+      "question": "교류 신청했다가 취소하면 어떻게 되나요?",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[시도 전보·교류 보완 22·23",
+          "2026.11.23. 이후 전출·교환 취소 시 3년 신청 제한"
+        ]
+      }
+    },
+    {
+      "id": "R111_T754_CHILD_LADDER",
+      "group": "round111",
+      "source": "111회차 뮤즈 754(보완 21) — 자녀 우대 문턱 사다리(부산 1자녀·보령 둘째·울산 둘째 우선전보·경기 세자녀)",
+      "question": "아이 하나 있는데 전보 우대 되나요?",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[시도 전보·교류 보완 22·23",
+          "부산 1자녀 이상 우대",
+          "충남 보령은 둘째 이상 출산·입양 가산 2.0점",
+          "경기는 세자녀 중심"
+        ],
+        "follow_ups_first_label": "자녀 우대 문턱 시도별 차이"
+      }
+    },
+    {
+      "id": "R111_T747_EXPERIENCE_LAYERS",
+      "group": "round111",
+      "source": "111회차 뮤즈 747 — 타 시도 경험 3층: 경력평정은 따라오고 선택가산점은 새 시도 규정·전보 시계는 전입일부터",
+      "question": "다른 시도에서 일했는데 지금 학교가 답답해요. 경력도 인정 안 해주는 것 같아요.",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[시도 전보·교류 보완 22·23",
+          "타 시도 경험 3층 — 경력평정은 전국 공통으로 따라오고, 선택가산점은 전입한 시도 규정이 다시 재며",
+          "전보·배치 시계는 전입일부터 새로 돈다"
+        ],
+        "follow_ups_first_label": "다른 시도 경력·가산점·전보 시계"
+      }
+    },
+    {
+      "id": "R111_T732_STATUS_DEPTH",
+      "group": "round111",
+      "source": "111회차 뮤즈 732(보완 20) — 교류 정보 공개 깊이: 서울 변경 이력, 인천 본인 순위 조회, 부산·경기·충북 현황 파일",
+      "question": "시도교류 희망 현황은 어디서 보나요?",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[시도 전보·교류 보완 22·23",
+          "서울은 2026.12.1.자 변경 이력까지 공개",
+          "인천은 본인 전출 순위 조회",
+          "게시를 찾지 못한 시도는 미공개로 단정하지 말고"
+        ]
+      }
+    },
+    {
+      "id": "R111_B120_GAGJIL",
+      "group": "round111",
+      "source": "111회차 🧠 배치 120 — 갑질 신고 보복 예고·복무 간섭 경고 현장 표현이 career 상담으로 가고 상시 코어에 배치 120 대응 방향이 있다",
+      "question": "갑질 신고했더니 보복을 예고해요",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "또한 배치 120 대응 방향",
+          "갑질 신고 보복 대응 예고",
+          "9.4 병가 후 인사 거부·교장실 훈계"
+        ]
+      }
+    },
+    {
+      "id": "R111_B120_94_SICK",
+      "group": "round111",
+      "source": "111회차 🧠 배치 120 — 9.4 병가 후 인사 거부·교장실 훈계 전용 후속 칩",
+      "question": "9.4 병가 후 다음날 교장실에서 훈계받았어요",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "또한 배치 120 대응 방향",
+          "9.4 병가 후 인사 거부·교장실 훈계"
+        ],
+        "follow_ups_first_label": "9.4 병가 후 인사 거부·교장실 훈계"
+      }
+    },
+    {
+      "id": "R111_B120_BUDGET",
+      "group": "round111",
+      "source": "111회차 🧠 배치 120 — 업무추진비 일반 교사 미사용·체험학습 학부모 의견만 반영 전용 후속 칩",
+      "question": "업무추진비를 일반 교사는 못 써요",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "또한 배치 120 대응 방향",
+          "업무추진비 일반 교사 미사용·체험학습 학부모 의견만"
+        ],
+        "follow_ups_first_label": "업무추진비 일반 교사 미사용·학부모 의견만"
+      }
+    },
+    {
+      "id": "R111_B120_ROOM3",
+      "group": "round111",
+      "source": "111회차 🧠 배치 120 — 연구실 3개 학년 공동·교무실에만 정수기 1대 전용 후속 칩",
+      "question": "연구실을 3개 학년이 같이 써요",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "또한 배치 120 대응 방향",
+          "연구실 3개 학년 공동·한 학년 연구실 전혀 없음"
+        ],
+        "follow_ups_first_label": "연구실 3개 학년 공동·교무실에만 정수기"
+      }
+    },
+    {
+      "id": "R111_B120_VACATION",
+      "group": "round111",
+      "source": "111회차 🧠 배치 120 — 교장 교체 후 방학 근무 생김·전직원 출근 전용 후속 칩",
+      "question": "교장이 바뀌고 방학 근무가 생겼어요",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "또한 배치 120 대응 방향",
+          "교장 교체 후 방학 근무 생김·학년별 교육과정 협의일"
+        ],
+        "follow_ups_first_label": "교장 교체 후 방학 근무·전직원 출근"
+      }
+    },
+    {
+      "id": "R111_B120_GUARD_RATIO",
+      "group": "round111",
+      "source": "111회차 배치 120 가드 — 지역 비율 질문은 통계 경로 유지(career로 새지 않는다)",
+      "question": "2025년 부산 조퇴 구두보고 비율 알려줘",
+      "level": 1,
+      "expect": {
+        "status": "answered",
+        "prompt_not_includes": [
+          "또한 배치 120 대응 방향"
+        ]
+      }
+    },
+    {
+      "id": "R111_T_GUARD_RATIO",
+      "group": "round111",
+      "source": "111회차 전보·교류 보완 가드 — 지역 비율 통계 질문은 answered 유지",
+      "question": "2025년 부산 방학 중 근무 비율 알려줘",
+      "level": 1,
+      "expect": {
+        "status": "answered",
+        "prompt_not_includes": [
+          "[시도 전보·교류 보완 22·23"
+        ]
+      }
+    },
+    {
+      "id": "R111_PRE_LEVEL_FAQ_LV2",
+      "group": "round111",
+      "source": "111회차 정오 전 시점 원칙 — Lv.2 레벨 FAQ(개인화)에도 정오 배포 예정 한 줄이 붙는다",
+      "question": "레벨은 어떻게 올리나요?",
+      "level": 2,
+      "policy": "pre",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "지금은 Lv.2예요 — 레벨 안내",
+        "must_include": [
+          "레벨은 누적 획득 배구공으로 정해지고",
+          "오늘 정오(12시) 통합 배포부터 레벨은 경험치(EXP)로 정해지고, 배구공은 스토어 재화로 나뉠 예정이에요"
+        ]
+      },
+      "member_session_level": 2
+    },
+    {
+      "id": "R111_NOON_LEVEL_FAQ_LV2",
+      "group": "round111",
+      "source": "111회차 정오 후 — Lv.2 레벨 FAQ가 경험치(EXP) 기준으로 바뀌고 예정 문구는 사라진다",
+      "question": "레벨은 어떻게 올리나요?",
+      "level": 2,
+      "policy": "post",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "지금은 Lv.2예요 — 레벨 안내",
+        "must_include": [
+          "레벨은 경험치(EXP)로 정해지고, 경험치는 소모되지 않아요",
+          "아케이드 게임(1,000점당 배구공 1개)·출석은 배구공만 지급돼요"
+        ],
+        "must_not_include": [
+          "누적 획득 배구공",
+          "오늘 정오(12시)"
+        ]
+      },
+      "member_session_level": 2
     }
   ]
 }

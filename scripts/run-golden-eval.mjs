@@ -115,6 +115,8 @@ export async function runGoldenEval({ write = true, updateBaseline = false, sile
     if (c.assistant_reply !== undefined) setAssistantReply(c.assistant_reply);
     // 110회차 — 회원증 보유 Lv.0 개인 세션 시험(level 0 + session true + member_session_level 0).
     if (c.member_session_level !== undefined) setSessionLevel(c.member_session_level);
+    // 111회차 — 2026-12-27 정오 정책 시점 시험: 기본은 정오 전(11:00 KST) 고정, c.policy === "post"면 정오 후(12:05 KST)로 본다.
+    process.env.QA_POLICY_NOW = c.policy === "post" ? "2026-12-27T12:05:00+09:00" : "2026-12-27T11:00:00+09:00";
     const started = Date.now();
     let r = null;
     let error = null;
