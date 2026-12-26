@@ -2073,7 +2073,7 @@ test("86회차 소스 계약: 공유 노트 248·250(혼자 버티는 교사·�
   assert.ok(src.includes("[\"병가에 병원명 요구 대응\""));
   assert.ok(src.includes("[\"총대 없는 학교의 의사결정\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
   // 난임휴직 질문에 육아휴직 수당 MustSay가 붙지 않는다.
   assert.ok(src.includes("CAREER_PARENTAL_LEAVE_RE.test(q) && !CAREER_INFERTILITY_LEAVE_RE.test(q) && /수당|월급|급여|돈|얼마|지급/.test(q)"));
 });
@@ -2134,7 +2134,7 @@ test("87회차 소스 계약: 공유 노트 261·262(자책과 책임 구분·�
   assert.ok(src.includes("가사휴직은 임용권자가 명할 수 있는 재량 구조이고 승인을 보장하지 마라"));
   assert.ok(src.includes("[\"가사휴직 신청 서류·절차\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
 });
 
 test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교 분모) + 288(고용휴직) + 289(업무전담팀) + 275 보완 1(JavaScript 필요 링크 칩) + 🧠 배치 90·91 + edge_version", () => {
@@ -2188,7 +2188,7 @@ test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교
   assert.ok(src.includes("[\"동료장학 참관 감시 대응\""));
   assert.ok(src.includes("[\"조퇴는 연가인가요 허가사항인가요?\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
 });
 
 test("88회차b 소스 계약: 회차 중 도착한 공유 노트 290(자율연수휴직·041 보완) + 294(유학휴직) + edge_version", () => {
@@ -2215,7 +2215,7 @@ test("88회차b 소스 계약: 회차 중 도착한 공유 노트 290(자율연�
   assert.ok(src.includes("종류 수만으로 「일이 많은 학교·적은 학교」 순위를 매기지 말고"));
   assert.ok(src.includes("팀에 권한(결재·거절할 수 있는지)이 있는지를 살피는 상담으로 이어라"));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
 });
 
 test("v238 소스 계약: 링크 칩 「(JavaScript 필요)」 표시 삭제(실사용 1387) + 개별 학교 응답 수 비공개(실사용 1393·1394) + edge_version", async () => {
@@ -2253,7 +2253,7 @@ test("v238 소스 계약: 링크 칩 「(JavaScript 필요)」 표시 삭제(실
   assert.ok(!core.INTERPRETATION_NOTICES.index_not_provided.includes("응답 수(n)"));
   assert.ok(src.includes("개별 학교의 응답 수도 공개하지 않으므로 없는 응답 수(n)를 지어내지 말고"));
   assert.ok(src.includes("소표본 주의해서 읽는 법"));
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
 });
 
 
@@ -2298,7 +2298,7 @@ test("v239 소스 계약: 3개교 미만 비공개 철회·응답 수 비공개 
   assert.ok(src.includes("const generated = await generateAssistantReply(question, catalog, {"));
   assert.ok(src.includes('reply_source: generated.ok ? "ai" : "faq_fallback"'));
   assert.equal(/logEvent\("service_answer"\);\s+await recordQuestion\(caller, \{ question, outcome: "service_answer", matchedBy: "rule", aiLevel \}\);\s+\/\/ FAQ마다/.test(src), false);
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
 });
 
 
@@ -2352,7 +2352,7 @@ test("v240 소스 계약: 단일 지역 2026 문항 라우팅(공유 노트 314�
   assert.ok(src.includes("개별 학교 단위로는 아직 공개 승인 전이라 그 값으로 답할 수 없습니다"));
   assert.ok(src.includes("시·도 지역 단위의 2026년 지역 문항 표가 공개되어 있어서"));
   assert.ok(src.includes("2026년 조사 문항에 들어 있지 않아요"));
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
 });
 
 test("v241 소스 계약: 시도교류·전보(341·342·347·351) / 특별휴가(345) / 호봉·봉급표(354) / 지원 없음 vs 대상 없음(358) / 참여율 FAQ", async () => {
@@ -2396,7 +2396,7 @@ test("v242 소스 계약: 90회차 — 개별학생교육지원(363·365) / 학�
     "㉕ 제도·장치의 수는 작동·효과와 다르다", "㉖ 링크 이름은 도착지 내용이어야 한다",
     "[설명 확인 — teach-back은 시험이 아니라 설명 책임(닷 049·뮤즈 392)]",
     "또한 배치 94·95에서 확인된", "평균은 응답 한 건씩을 반영한 응답가중 값이라",
-    "const BOLLY_EDGE_VERSION = 260;",
+    "const BOLLY_EDGE_VERSION = 261;",
   ]) assert.ok(src.includes(marker), marker);
   assert.equal(core.matchServiceFaq("교직원 행사 종류가 5개나 있으면 매달 회식·체육대회를 하는 학교인가요?").item.id, "event-count-meaning");
   assert.equal(core.matchServiceFaq("출입통제, 예약제, 대표전화 다 있으니까 교권보호 제일 좋은 학교 아닌가요?").item.id, "complaint-response-devices");
@@ -2425,7 +2425,7 @@ test("v243 소스 계약: 91회차 — 397 보수 3.9%·수당·행사 4분리 /
     "제57조 특수학교(특수교육지원센터) 절 조항",
     "「유효 응답」은 사람 수가 아니라 응답 건수이고 고유 교사 인원수까지 확인된 값이 아니며",
     "표의 「유효 응답」은 응답 건수예요",
-    "const BOLLY_EDGE_VERSION = 260;",
+    "const BOLLY_EDGE_VERSION = 261;",
   ]) assert.ok(src.includes(marker), marker);
   // 2026 지역 문항 표 응답 수는 「건」
   assert.ok(src.includes('${nResp.toLocaleString("ko-KR")}건'));
@@ -2479,7 +2479,7 @@ test("v248 소스 계약: 92회차 — 416·419 주차(통근 조건·대리 지
     "또한 배치 96에서 확인된 교과 시간에 담임이 떠돌이 신세",
     "조퇴 사유 「개인 사유」·「개인 용무」 불인정",
     "직접 대화를 끝내는 인사를 보낸 턴에만",
-    "const BOLLY_EDGE_VERSION = 260;",
+    "const BOLLY_EDGE_VERSION = 261;",
     "async function findSchoolsFuzzy(schoolQuery: string, sidoName: string | null): Promise<SchoolLookup>",
     "function isOneTypoApart(a: string, b: string): boolean",
     "function sameHangulInitial(a: string, b: string): boolean",
@@ -2517,7 +2517,7 @@ test("v249 소스 계약: 93회차 — 예시 질문·예시 답변 품질(회�
     "잠시 뒤 같은 질문을 다시 보내 주시면 더 자세히 안내해 드릴게요.",
     "const FUZZY_MATCHED_SCHOOLS = new WeakSet<object>();",
     "입력하신 학교 이름과 한 글자 다른",
-    "const BOLLY_EDGE_VERSION = 260;",
+    "const BOLLY_EDGE_VERSION = 261;",
   ]) assert.ok(src.includes(marker), marker);
   // 정치기본권·국교위 질문은 상담 경로(matchTeacherSupport)에서도 career로 간다.
   assert.ok(src.includes("|| CAREER_POLITICAL_RIGHTS_RE.test(q) || CAREER_CHILD_ABUSE_REPORT_RE.test(q)"));
@@ -2557,7 +2557,7 @@ test("93회차 core FAQ 라우팅 — 예시 질문이 이제 알맞은 FAQ로 �
 test("v250 소스 계약: 94회차 — 뮤즈 445(주관식 주제는 질문을 여는 지도·교원 소송 초기 법률지원) / 닷 447(참여통계 기준일) / 예시 질문 2026년에 없는 문항 + 지역 → 2025 결과 안내 + edge_version 250", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   for (const marker of [
-    "const BOLLY_EDGE_VERSION = 260;",
+    "const BOLLY_EDGE_VERSION = 261;",
     "const CAREER_LAWSUIT_SUPPORT_RE = ",
     "[교원 소송 초기 법률지원 — 교육위 의결 단계, 현행 공제·조례와 구분(뮤즈 445)]",
     "2026.12.2. 국회 교육위원회가 위원회 대안으로 의결한 교원지위법 개정안은 국가·지자체 등의 교육활동 보호 책무를 명시",
@@ -2600,7 +2600,7 @@ test("94회차 core FAQ 라우팅 — 예시 질문·공유 노트 445·447이 �
 test("v251 소스 계약: 95회차 — 제공자 장애 구제(해석 안내 + 선호 선택 → 공개 자료 추천) + 454 복귀 후 지원 + 456·459 다과 거절권 + 464 공동 의사결정 + 459 연말정산 + 🧠 배치 99·100 + edge_version 251", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   for (const marker of [
-    "const BOLLY_EDGE_VERSION = 260;",
+    "const BOLLY_EDGE_VERSION = 261;",
     "function providerDownRescuePlan(question: string): ExtendedPlan | null {",
     "logEvent(\"provider_down_interpretation_rescue\");",
     "function detectRankPreferenceChoice(question: string, previousQuestion?: string | null, context?: unknown): RankPreferenceKey[] {",
@@ -2656,7 +2656,7 @@ test("95회차 core FAQ 라우팅 — 다과 거절권·참여 숫자 세 개·�
 test("v252 소스 계약: 96회차 — 선호 12개(①~⑫)·복수 선택 교차 추천 + 적립코드 전용 FAQ + 제공자 장애 구제 확대 + 공유 노트 466·473·476·480·482 + edge_version 252", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   for (const marker of [
-    "const BOLLY_EDGE_VERSION = 260;",
+    "const BOLLY_EDGE_VERSION = 261;",
     'const RANK_PREFERENCE_ORDER: RankPreferenceKey[] = ["move", "stay", "newbie", "childcare", "social", "space", "leave", "complaint", "fair_task", "vacation", "class_autonomy", "size"];',
     'const RANK_PREFERENCE_MARKS = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫";',
     "function rankPreferenceNumberKeys(q: string): RankPreferenceKey[] {",
@@ -2721,7 +2721,7 @@ test("96회차 core FAQ 라우팅 — 적립코드 전용 FAQ·about 「배구�
 
 test("97회차 소스 계약: 공유 노트 484(41조 시행본·DESC 문장)·490(초빙 통로)·495(통합학급 호봉 가산)·498·501(복수응답·교권 실태)·504(MCDA)·501 보완(교차 뒤 필수 조건) + 🧠 배치 101~103 + edge_version 253", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
   for (const marker of [
     "(법률 제21656호, 시행 2026.11.20. 기준)",
     "국가공무원 복무규정 제15조 재직기간별 표",
@@ -2785,7 +2785,7 @@ test("97회차 core 계약(2) — 🧠 배치 104·105 현장 표현이 현장 �
 test("98회차 소스 계약: 공유 노트 508(MCDA 문장 순서)·509·513(잠금·미공개·자료없음 세 상태·정렬 안내·국교위 ⑨)·510·538(시도 교류 배제·유예·우선전보)·524(역대평균 번역 금지)·530·533·541(교부금·교원 수급·진로교육) + 🧠 배치 105 후보 + edge_version 254", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   const coreSrc = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
   for (const marker of [
     "⑱ 답의 순서를 고정하라",
     "⑲ 우월 표현은 범위를 한정하라",
@@ -2864,7 +2864,7 @@ test("98회차 core FAQ 라우팅 — 잠금·미공개·L2·진로교육 질문
 
 test("99회차 소스 계약: 공유 노트 544(기기 제공·비유의≠동등성)·547(2027 취학·예비소집)·549(문제 나누기 PM+)·554(온동네 초등돌봄·정부24)·557·561(오즈비·다중검정·2027 보수)·558(과원전보) + 🧠 배치 106 후보 + edge_version 255", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
   assert.equal(src.includes("const BOLLY_EDGE_VERSION = 254;"), false);
   for (const marker of [
     "const CAREER_DEVICE_PROVISION_RE = ",
@@ -2927,7 +2927,7 @@ test("99회차 core FAQ 무회귀 — 새 주제 질문을 기존 안내 FAQ가 
 
 test("100회차 소스 계약: 공유 노트 563(원칙 중심 협상)·573(학교 안전 강화 방안 발표·법개정·배치 구분)·578(2026 교권 실태 설문 분모·민원대응팀 시행일 2026-10-29) + 574 후속(연속 reply fallback 두 문형 폴백 보강·제공자 일시 실패 재시도) + edge_version 256", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
   assert.equal(src.includes("const BOLLY_EDGE_VERSION = 255;"), false);
   for (const marker of [
     "const CAREER_PRINCIPLED_NEGOTIATION_RE = ",
@@ -2961,7 +2961,7 @@ test("100회차 소스 계약: 공유 노트 563(원칙 중심 협상)·573(학�
 
 test("101회차 소스 계약: 공유 노트 580·584(인터넷 접속 환경·보건지원강사 세 층)·581(비정기전보의 두 얼굴)·592(경북 기초학력 계획안·꼬리표)·595(녹음 전화·민원 공동 대응)·597(AI 출결 증빙 위·변조) + 🧠 배치 107 + 590(백업 제한된 근거 묶음) + edge_version 257", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
   assert.equal(src.includes("const BOLLY_EDGE_VERSION = 256;"), false);
   for (const marker of [
     "const CAREER_WIFI_RE = ",
@@ -3014,7 +3014,7 @@ test("101회차 소스 계약: 공유 노트 580·584(인터넷 접속 환경·�
 
 test("102회차 소스 계약: 공유 노트 598·603(직무 재설계)·599(첫 배치)·610(생기부 AI 세 층)·605·610(적립코드 임시 응대)·612(H090 장비×공문)·614(교권 실태 인용·교원지위법 12.3 부당민원) + 🧠 배치 108 + 백업 카드 4종 + edge_version 258", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
   assert.equal(src.includes("const BOLLY_EDGE_VERSION = 257;"), false);
   for (const marker of [
     "const CAREER_JOB_CRAFTING_RE = ",
@@ -3087,7 +3087,7 @@ test("102회차 소스 계약: 공유 노트 598·603(직무 재설계)·599(첫
 
 test("103회차 소스 계약: 공유 노트 620·625(샤워·수유·체력단련 공간·소규모학교 통폐합 지원금)·626·631(학년·전담 연구실·제주 학생인권참여위원회)·621(재전입·재내신 제한)·634·636(적립코드 확정·인천 전문교원 세부) + 🧠 배치 110·111 + 백업 카드 5종 + edge_version 259", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
   assert.equal(src.includes("const BOLLY_EDGE_VERSION = 258;"), false);
   for (const marker of [
     "const CAREER_FACILITY_NEED_RE = ",
@@ -3150,7 +3150,7 @@ test("103회차 소스 계약: 공유 노트 620·625(샤워·수유·체력단�
 
 test("104회차 소스 계약: 공유 노트 640·643(교직원 화장실·탕비 공간·학습준비물실)·641(전보 서열 점수 설계)·643(2027 취학·예비소집 보강) + 🧠 배치 112 + 백업 카드 2종 + edge_version 260", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 260;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
   assert.equal(src.includes("const BOLLY_EDGE_VERSION = 259;"), false);
   for (const marker of [
     "const CAREER_FACILITY_SPACE_RE = ",
@@ -3202,5 +3202,53 @@ test("104회차 소스 계약: 공유 노트 640·643(교직원 화장실·탕�
     "봉급표는 전국 공통 규정이라 배구지수 학교 자료로 봉급을 추정하거나 학교 비교와 섞지 마라",
     "실수령액은 호봉·수당·공제에 따라 사람마다 달라요 — 급여명세와 소속 교육청 확인이 기준이고, 급여명세 사진 같은 개인정보는 대화에 붙여넣지 마세요.",
     "봉급표는 전국 공통 규정이라 학교마다 다르지 않아요 — 배구지수 학교 자료로 봉급을 추정하지 않아요.",
+  ]) assert.ok(src.includes(marker), marker);
+});
+
+test("105회차 소스 계약: 공유 노트 653·655(학부모 상담실·학생 상담실·Wee클래스) + 🧠 배치 113 + 백업 카드 1종 + edge_version 261", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 261;"));
+  assert.equal(src.includes("const BOLLY_EDGE_VERSION = 260;"), false);
+  for (const marker of [
+    "const CAREER_COUNSEL_SPACE_RE = ",
+    "const CAREER_B113_FIELD_RE = ",
+    "[학부모 상담실·학생 상담실·Wee클래스 — 공간 존재≠상담 인력·실제 지원(닷 653·뮤즈 655, H096)]",
+    "학부모 상담실(설문 문항명 — 보호자 면담 공간 응답)과 전용 민원상담실은 같은 방인지·안전장비·동석 절차가 있는지 그 응답만으로 알 수 없다",
+    "Wee클래스가 있다는 사실만으로 상담 인력이 상주하거나 모든 상담을 맡는다고 볼 수 없다고 답하고 상담 의뢰 절차와 실제 운영 시간을 확인하게 하라",
+    "2,910실(2025-08-31 기준)에 2026년까지 750실 추가 설치가 목표라는 발표 수치이지 2026년 말 실제 설치 완료 수가 아니고",
+    "민원대응팀 법제화는 추진·국회 논의 단계가 섞여 있어 전국 모든 학교에 이미 법적 의무로 시행 중이라고 단정하지 마라",
+    "학생 상담실은 학교폭력예방 및 대책에 관한 법률 제14조(학교장이 대통령령에 따라 상담실 설치)·초·중등교육법 제19조의2(전문상담교사) 구조이고 설치와 인력 배치는 별개 확인 항목이다",
+    "클래스는 단위학교, 센터는 교육(지원)청, 스쿨은 시·도교육청 위탁",
+    "스쿨·가정형은 학교·센터 의뢰·위탁 경로이지 개인이 바로 등록하는 곳으로 안내하지 마라",
+    "전문상담교사 상주·매일 상담 가능·담임 업무 경감을 보장하지 않는다",
+    "전문상담교사(교원 자격)와 전문상담사(교육청 채용 직종)를 같은 자격으로 말하지 마라",
+    "학생맞춤통합지원법(법률 제20671호, 2025-01-21 제정, 2026-03-01 시행)은 학습·복지·건강·진로·상담 통합지원의 법적 틀일 뿐",
+    "「학부모 상담실이 있으면 악성 민원도 안심」은 면담 공간과 민원 대응 체계의 작동이 다르다고 답하라",
+    "두 시설의 효과를 직접 비교해 우열을 결론 낼 근거는 확인하지 못했다고 답하고",
+    "비공개 연구 수치(OR·신뢰구간·q값 등)는 인용하지 마라",
+    "실제 학생 위기나 즉시 안전 문제가 언급되면 시설 비교를 멈추고 학교 내 전문적·공식 지원과 필요한 긴급 도움을 우선하며, 학생 식별 정보는 묻지 마라",
+    "배치 113 대응 방향",
+    "IB 후보학교 신청을 교직원 동의율 18% 같은 낮은 동의로 관리자가 추진하면 동의율이 무엇에 대한 투표·설문인지 되묻고",
+    "동료장학·공개수업 때 관리자 2명 40분 참관·연구회 연수 출장비 부지급·병조퇴 다음날 연수는 참관 인원·시간의 근거 서면 확인·교직원회 조정·교육청 출장·연수 규정 확인·병조퇴는 법령상 권리임을 안내하고",
+    "수학여행 때 남자 특수교사 성별·직종 동원·중증 장애학생 잔류·교장 인솔 회피는 특수교육지원센터·보조인력·안전계획서·관리자 책임 문서화로",
+    "석면 제거 공사·종업식 2월 10일 연기·워터슬라이드 물놀이 미끄럼 사고는 석면 안전·학사일정 교직원회 의견 절차·행사 안전계획·보험·공무상 재해·교원치유지원으로",
+    "회식 때 술을 안 마시면 불만·음주 강요는 개인 선택이며 건강·약·임신·종교 사유를 존중하고 교직원회·관리자 면담으로",
+    "정수기는 교무실·관리자 사무실에만·연구실 정수기 「학생 형평성」 불허·신규 교사 정서행동검사·특정인 업무분장 혜택·문제학생 때 교장·교감 개입 없음·워크샵 결정 미이행·현장학습 모두 진행·야구부 담당 과중·아버지회·녹색학부모회 업무 교사 담당·합창부·오케스트라 담임 배정·방학 중 도서관 근무·보결강사 거점학교·과밀학급 교실 부족",
+    'id: "counsel_space", label: "학부모·학생 상담실·Wee클래스"',
+    "상담실 있는데 상담교사 상주하나요?",
+    "학부모 상담실과 민원상담실 차이",
+    "Wee클래스·센터·스쿨 차이",
+    "민원 면담 동석 절차 확인법",
+    "IB 후보학교 신청·교직원 동의율",
+    "공개수업 40분 참관·연구회 연수 출장비",
+    "수학여행 특수교사 동원·장애학생 잔류",
+    "석면 공사 시기·행사 안전 사고",
+    "회식 음주 강요·정수기 차등",
+    "업무분장 특혜·기피 업무(합창부·야구부)",
+    "문제학생 시 교장·교감 개입 없음·워크샵 미이행",
+    "신규 교사 정서행동검사·과밀 교실 부족",
+    "상담실이나 Wee클래스가 있다는 응답만으로 전문상담교사가 상주하거나 모든 상담을 맡는다고 볼 수는 없어요",
+    "if (CAREER_COUNSEL_SPACE_RE.test(question)) {",
+    "if (CAREER_B113_FIELD_RE.test(question)) {",
   ]) assert.ok(src.includes(marker), marker);
 });

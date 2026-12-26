@@ -2239,3 +2239,89 @@ test("104회차 보강: 2027 교원 보수 세 층(뮤즈 650) — 호봉×봉�
   const ans2 = String(r2.data.answer ?? r2.data.message ?? "");
   assert.ok(/실수령액은 호봉·수당·공제에 따라 사람마다 달라요|실수령액/.test(ans2), ans2.slice(0, 200));
 });
+
+
+test("105회차: 학부모 상담실·학생 상담실·Wee클래스(653·655)가 상담 경로로 가고 공간 존재≠인력 상주 블록·후속 칩이 붙는다", async () => {
+  for (const [q, blockText, chip] of [
+    ["Wee클래스가 있으니 상담은 전부 거기서 맡아 주겠죠?", "[학부모 상담실·학생 상담실·Wee클래스 — 공간 존재≠상담 인력·실제 지원", "Wee클래스·센터·스쿨 차이"],
+    ["학생 상담실 있는 학교가 Wee클래스 있는 학교보다 좋은가요?", "[학부모 상담실·학생 상담실·Wee클래스", "Wee클래스·센터·스쿨 차이"],
+    ["학부모 상담실이 있으면 민원도 안심해도 되나요?", "[학부모 상담실·학생 상담실·Wee클래스", "학부모 상담실과 민원상담실 차이"],
+    ["민원상담실 3,660실이 이미 다 설치됐나요?", "[학부모 상담실·학생 상담실·Wee클래스", "학부모 상담실과 민원상담실 차이"],
+    ["상담실 있는데 상담교사 상주하나요?", "[학부모 상담실·학생 상담실·Wee클래스", "상담실 있는데 상담교사 상주하나요?"],
+    ["Wee클래스가 있으면 전문상담교사가 상주하나요?", "[학부모 상담실·학생 상담실·Wee클래스", "Wee클래스·센터·스쿨 차이"],
+    ["학부모 민원 면담 때 누가 함께하는지 어떻게 확인하나요?", "[학부모 상담실·학생 상담실·Wee클래스", "민원 면담 동석 절차 확인법"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.intent, "teacher_support", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes(blockText), q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // mustSay — 답변에 상주·순회 언급이 없으면 결정 문장을 덧붙인다
+  resetEdgeHarness();
+  setAssistantReply("Wee클래스가 있으면 상담을 신청할 수 있어요. 상담을 원하시면 학교에 여쭤보세요.");
+  const r = await askEdge("Wee클래스가 있으니 상담은 전부 거기서 맡아 주겠죠?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(r.data.answer).includes("상담실이나 Wee클래스가 있다는 응답만으로 전문상담교사가 상주하거나 모든 상담을 맡는다고 볼 수는 없어요"));
+  // 학생 위기·안전 문제는 시설 비교보다 crisis 경로가 우선한다
+  resetEdgeHarness();
+  const c = await askEdge("학생이 자해한다고 말했어요. 지금 어떻게 해야 하나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(c.data.support_kind, "crisis");
+});
+
+test("105회차: 🧠 배치 113 현장 표현이 상담 경로로 가고 전용 후속 칩이 붙는다(FAQ 가로채기 방지)", async () => {
+  for (const [q, chip] of [
+    ["교직원 동의율이 18%밖에 안 됐는데 관리자가 IB 후보학교 신청을 추진해요", "IB 후보학교 신청·교직원 동의율"],
+    ["동료장학 공개수업 때 관리자 2명이 40분씩 참관해요", "공개수업 40분 참관·연구회 연수 출장비"],
+    ["병조퇴 다음날 연수를 하라고 해요.", "공개수업 40분 참관·연구회 연수 출장비"],
+    ["수학여행 때 남자 특수교사에게 따라오라고 해요.", "수학여행 특수교사 동원·장애학생 잔류"],
+    ["교장 고집으로 여름방학에 석면 제거 공사를 해서 종업식이 2월 10일로 밀렸어요", "석면 공사 시기·행사 안전 사고"],
+    ["회식 때 술을 안 마시면 불만을 제기해요.", "회식 음주 강요·정수기 차등"],
+    ["연구실 정수기 설치 요청을 학생과의 형평성 문제로 불허해요", "회식 음주 강요·정수기 차등"],
+    ["신규 교사가 정서행동검사를 수행해요", "신규 교사 정서행동검사·과밀 교실 부족"],
+    ["특정인이 업무분장에서 혜택을 받아요", "업무분장 특혜·기피 업무(합창부·야구부)"],
+    ["문제학생이 생기면 교장·교감은 개입을 안 해요.", "문제학생 시 교장·교감 개입 없음·워크샵 미이행"],
+    ["합창부·오케스트라 방과후 강좌가 담임교사 업무로 배정돼 있어요", "업무분장 특혜·기피 업무(합창부·야구부)"],
+    ["보결강사가 거점학교로 있어요", "업무분장 특혜·기피 업무(합창부·야구부)"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes("배치 113 대응 방향"), q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // 기존 FAQ·분기가 B113보다 우선(무회귀): 업무전담팀은 기존 분기 유지
+  resetEdgeHarness();
+  const t = await askEdge("업무전담팀이 있어요", { level: 1, aiLevel: "basic" });
+  assert.equal(t.data.support_kind, "career");
+  assert.notEqual((t.data.follow_ups || [])[0]?.label, "업무분장 특혜·기피 업무(합창부·야구부)");
+});
+
+test("105회차: 상담실·Wee클래스 백업(Groq) 경량 프롬프트 — 근거 카드 1종(학부모 상담실·학생 상담실·Wee클래스)", async () => {
+  const prevOrder = process.env.QA_AI_PROVIDER_ORDER;
+  process.env.QA_AI_PROVIDER_ORDER = "gemini,groq";
+  process.env.GROQ_API_KEY = "test-groq-key";
+  process.env.GROQ_MODEL = "openai/gpt-oss-120b";
+  try {
+    for (const q of [
+      "Wee클래스가 있으니 상담은 전부 거기서 맡아 주겠죠?",
+      "학부모 상담실이 있으면 민원도 안심해도 되나요?",
+      "상담실 있는데 상담교사 상주하나요?",
+    ]) {
+      resetEdgeHarness();
+      setAssistantStatus(503);
+      const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+      assert.equal(r.data.reply_source, "ai", q);
+      const g = getGroqSystems().at(-1) ?? "";
+      assert.ok(g.includes("근거 카드 | 학부모 상담실·학생 상담실·Wee클래스"), q + " :: " + g.slice(0, 120));
+      assert.ok(g.length <= 5700, `groq sys ${g.length}`);
+    }
+  } finally {
+    if (prevOrder === undefined) delete process.env.QA_AI_PROVIDER_ORDER; else process.env.QA_AI_PROVIDER_ORDER = prevOrder;
+    delete process.env.GROQ_API_KEY;
+    delete process.env.GROQ_MODEL;
+    resetEdgeHarness();
+  }
+});

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "round104",
+ "round": "round105",
  "updated_at": "2026-12-27",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -15083,6 +15083,392 @@
      "교원단체의 2027 요구안(교직 40만·담임 30만·보직 30만)은 요구안일 뿐 확정이 아니고",
      "봉급표는 전국 공통 규정이라 배구지수 학교 자료로 봉급을 추정하거나 학교 비교와 섞지 마라"
     ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_COUNSEL_WEE",
+   "group": "round105",
+   "source": "105회차 공유 노트 653(닷 076·H096)·655 — Wee클래스 존재≠상담 인력 상주·모든 상담 대행",
+   "question": "Wee클래스가 있으니 상담은 전부 거기서 맡아 주겠죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학부모 상담실·학생 상담실·Wee클래스 — 공간 존재≠상담 인력·실제 지원(닷 653·뮤즈 655, H096)]",
+     "Wee클래스가 있다는 사실만으로 상담 인력이 상주하거나 모든 상담을 맡는다고 볼 수 없다고 답하고 상담 의뢰 절차와 실제 운영 시간을 확인하게 하라"
+    ],
+    "follow_ups_first_label": "Wee클래스·센터·스쿨 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_COUNSEL_PARENT",
+   "group": "round105",
+   "source": "105회차 공유 노트 653·655 — 학부모 상담실 있으면 민원도 안심? 면담 공간≠민원 대응 체계",
+   "question": "학부모 상담실이 있으면 민원도 안심해도 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "학부모 상담실(설문 문항명 — 보호자 면담 공간 응답)과 전용 민원상담실은 같은 방인지·안전장비·동석 절차가 있는지 그 응답만으로 알 수 없다",
+     "「학부모 상담실이 있으면 악성 민원도 안심」은 면담 공간과 민원 대응 체계의 작동이 다르다고 답하라"
+    ],
+    "follow_ups_first_label": "학부모 상담실과 민원상담실 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_COUNSEL_CMP",
+   "group": "round105",
+   "source": "105회차 공유 노트 653·655 — 학생 상담실 vs Wee클래스 우열 비교 근거 없음·비공개 수치 인용 금지",
+   "question": "학생 상담실 있는 학교가 Wee클래스 있는 학교보다 좋은가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "두 시설의 효과를 직접 비교해 우열을 결론 낼 근거는 확인하지 못했다고 답하고",
+     "비공개 연구 수치(OR·신뢰구간·q값 등)는 인용하지 마라"
+    ],
+    "follow_ups_first_label": "Wee클래스·센터·스쿨 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_COUNSEL_MINST",
+   "group": "round105",
+   "source": "105회차 공유 노트 655(뮤즈) — 민원상담실 2,910실+2026년 750실 목표는 발표 수치이지 설치 완료 아님",
+   "question": "민원상담실 3,660실이 이미 다 설치됐나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "2,910실(2025-08-31 기준)에 2026년까지 750실 추가 설치가 목표라는 발표 수치이지 2026년 말 실제 설치 완료 수가 아니고",
+     "민원대응팀 법제화는 추진·국회 논의 단계가 섞여 있어 전국 모든 학교에 이미 법적 의무로 시행 중이라고 단정하지 마라"
+    ],
+    "follow_ups_first_label": "학부모 상담실과 민원상담실 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_COUNSEL_STAY",
+   "group": "round105",
+   "source": "105회차 공유 노트 655(뮤즈) — 전문상담교사 상주≠공간 존재·전문상담순회교사·전문상담사 구분",
+   "question": "상담실 있는데 상담교사 상주하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "전문상담교사 상주·매일 상담 가능·담임 업무 경감을 보장하지 않는다",
+     "전문상담교사(교원 자격)와 전문상담사(교육청 채용 직종)를 같은 자격으로 말하지 마라"
+    ],
+    "follow_ups_first_label": "상담실 있는데 상담교사 상주하나요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_COUNSEL_WEE3",
+   "group": "round105",
+   "source": "105회차 공유 노트 655(뮤즈) — Wee클래스=단위학교·센터=교육(지원)청·스쿨=시·도교육청 위탁(정부24 2026-11-04)",
+   "question": "Wee클래스·센터·스쿨 차이",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "클래스는 단위학교, 센터는 교육(지원)청, 스쿨은 시·도교육청 위탁",
+     "스쿨·가정형은 학교·센터 의뢰·위탁 경로이지 개인이 바로 등록하는 곳으로 안내하지 마라"
+    ],
+    "follow_ups_first_label": "Wee클래스·센터·스쿨 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_COUNSEL_MEET",
+   "group": "round105",
+   "source": "105회차 공유 노트 653·655 — 민원 면담 동석·호출·공식 창구 절차 확인",
+   "question": "학부모 민원 면담 때 누가 함께하는지 어떻게 확인하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "학교의 공식 면담 및 지원 절차(전용 공간 여부·동석·호출·공식 창구로 넘기는 절차)를 확인하도록 돕고"
+    ],
+    "follow_ups_first_label": "민원 면담 동석 절차 확인법",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_COUNSEL_2TURN",
+   "group": "round105",
+   "source": "105회차 공유 노트 653·655 — 2문장 상황 설명+부가 질문 변형: 학부모 상담실·Wee클래스 의뢰와 담임 업무 경감",
+   "question": "우리 학교는 학부모 상담실이 따로 있고 Wee클래스도 운영한다고 해요. 아이 상담을 Wee클래스로 의뢰하면 담임인 제 업무도 줄어들까요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학부모 상담실·학생 상담실·Wee클래스 — 공간 존재≠상담 인력·실제 지원",
+     "상담실·Wee클래스가 있다는 응답만으로 전문상담교사 상주·매일 상담 가능·담임 업무 경감을 보장하지 않는다",
+     "실제 학생 위기나 즉시 안전 문제가 언급되면 시설 비교를 멈추고"
+    ],
+    "follow_ups_first_label": "Wee클래스·센터·스쿨 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_COUNSEL_EDULAW",
+   "group": "round105",
+   "source": "105회차 공유 노트 655 — 학생 상담실 설치(학교폭력예방법 제14조)·학생맞춤통합지원법 틀≠대상 선정",
+   "question": "학생 상담실은 의무로 설치하는 건가요? 학생맞춤통합지원이랑 같은 건가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "학생 상담실은 학교폭력예방 및 대책에 관한 법률 제14조(학교장이 대통령령에 따라 상담실 설치)·초·중등교육법 제19조의2(전문상담교사) 구조이고 설치와 인력 배치는 별개 확인 항목이다",
+     "학생맞춤통합지원법(법률 제20671호, 2025-01-21 제정, 2026-03-01 시행)은 학습·복지·건강·진로·상담 통합지원의 법적 틀일 뿐"
+    ],
+    "follow_ups_first_label": "상담실 있는데 상담교사 상주하나요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_B113_IB",
+   "group": "round105",
+   "source": "105회차 🧠 배치 113(한국 주관식 2800~2824) — IB 후보학교 신청 추진·교직원 동의율 18%",
+   "question": "교직원 동의율이 18%밖에 안 됐는데 관리자가 IB 후보학교 신청을 추진해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "IB 후보학교 신청을 교직원 동의율 18% 같은 낮은 동의로 관리자가 추진하면 동의율이 무엇에 대한 투표·설문인지 되묻고"
+    ],
+    "follow_ups_first_label": "IB 후보학교 신청·교직원 동의율",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_B113_OBSERVE",
+   "group": "round105",
+   "source": "105회차 🧠 배치 113 — 동료장학 공개수업 관리자 2명 40분 참관·연구회 연수 출장비 부지급",
+   "question": "동료장학 공개수업 때 관리자 2명이 40분씩 참관해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "동료장학·공개수업 때 관리자 2명 40분 참관·연구회 연수 출장비 부지급·병조퇴 다음날 연수는 참관 인원·시간의 근거 서면 확인"
+    ],
+    "follow_ups_first_label": "공개수업 40분 참관·연구회 연수 출장비",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_B113_TRIP",
+   "group": "round105",
+   "source": "105회차 🧠 배치 113 — 병조퇴 다음날 교감 주최 연수 강행(병조퇴는 법령상 권리)",
+   "question": "병조퇴 다음날 연수를 하라고 해요. 쉬어야 하는데 출근하래요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "병조퇴는 법령상 권리임을 안내하고"
+    ],
+    "follow_ups_first_label": "공개수업 40분 참관·연구회 연수 출장비",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_B113_SPECIAL",
+   "group": "round105",
+   "source": "105회차 🧠 배치 113 — 수학여행 남자 특수교사 따라오라고·중증 장애학생 잔류·교장 인솔 회피",
+   "question": "수학여행 때 남자 특수교사에게 따라오라고 해요. 중증 장애학생들은 학교에 남는다고 해요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "수학여행 때 남자 특수교사 성별·직종 동원·중증 장애학생 잔류·교장 인솔 회피는 특수교육지원센터·보조인력·안전계획서·관리자 책임 문서화로"
+    ],
+    "follow_ups_first_label": "수학여행 특수교사 동원·장애학생 잔류",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_B113_ASBESTOS",
+   "group": "round105",
+   "source": "105회차 🧠 배치 113 — 교장 고집으로 여름 석면 제거 공사·2학기 종업식 2월 10일 연기·워터슬라이드 미끄럼 사고",
+   "question": "교장 고집으로 여름방학에 석면 제거 공사를 해서 종업식이 2월 10일로 밀렸어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "석면 제거 공사·종업식 2월 10일 연기·워터슬라이드 물놀이 미끄럼 사고는 석면 안전·학사일정 교직원회 의견 절차·행사 안전계획·보험·공무상 재해·교원치유지원으로"
+    ],
+    "follow_ups_first_label": "석면 공사 시기·행사 안전 사고",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_B113_DRINK",
+   "group": "round105",
+   "source": "105회차 🧠 배치 113 — 회식 비음주 불만·정수기는 교무실과 관리자 사무실에만",
+   "question": "회식 때 술을 안 마시면 불만을 제기해요. 정수기는 교무실과 관리자 사무실에만 있고요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "회식 때 술을 안 마시면 불만·음주 강요는 개인 선택이며 건강·약·임신·종교 사유를 존중하고 교직원회·관리자 면담으로",
+     "정수기는 교무실·관리자 사무실에만"
+    ],
+    "follow_ups_first_label": "회식 음주 강요·정수기 차등",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_B113_EQUITY",
+   "group": "round105",
+   "source": "105회차 🧠 배치 113 — 연구실 정수기 설치 요청을 '학생 형평성' 문제로 불허",
+   "question": "연구실 정수기 설치 요청을 학생과의 형평성 문제로 불허해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "연구실 정수기 「학생 형평성」 불허"
+    ],
+    "follow_ups_first_label": "회식 음주 강요·정수기 차등",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_B113_TEST",
+   "group": "round105",
+   "source": "105회차 🧠 배치 113 — 신규 교사가 정서행동검사를 수행(FAQ 가로채기 방지)",
+   "question": "신규 교사가 정서행동검사를 수행해요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "신규 교사 정서행동검사"
+    ],
+    "follow_ups_first_label": "신규 교사 정서행동검사·과밀 교실 부족",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_B113_FAVOR",
+   "group": "round105",
+   "source": "105회차 🧠 배치 113 — 특정인이 업무분장에서 혜택을 받음",
+   "question": "특정인이 업무분장에서 혜택을 받아요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "특정인 업무분장 혜택"
+    ],
+    "follow_ups_first_label": "업무분장 특혜·기피 업무(합창부·야구부)",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_B113_NOADMIN",
+   "group": "round105",
+   "source": "105회차 🧠 배치 113 — 문제학생 때 교장·교감 개입 없음·워크샵 결정 미이행(2문장 상황 변형)",
+   "question": "문제학생이 생기면 교장·교감은 개입을 안 해요. 워크샵에서 결정된 사항도 다음 학년도에 이루어지지 않아요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "문제학생 때 교장·교감 개입 없음·워크샵 결정 미이행"
+    ],
+    "follow_ups_first_label": "문제학생 시 교장·교감 개입 없음·워크샵 미이행",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_B113_HALL",
+   "group": "round105",
+   "source": "105회차 🧠 배치 113 — 합창부·오케스트라 방과후 강좌가 담임교사 업무로 배정(폐부 희망 무시)",
+   "question": "합창부·오케스트라 방과후 강좌가 담임교사 업무로 배정돼 있어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "합창부·오케스트라 담임 배정"
+    ],
+    "follow_ups_first_label": "업무분장 특혜·기피 업무(합창부·야구부)",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_B113_COURT",
+   "group": "round105",
+   "source": "105회차 🧠 배치 113 — 과밀학급(교실 수 부족)·야구부 담당 과중(2문장 상황 변형)",
+   "question": "과밀학급이라 교실이 부족하고 야구부 담당 교사의 업무량이 과중해요. 학교에 어떤 지원을 요청할 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "과밀학급 교실 부족",
+     "야구부 담당 과중"
+    ],
+    "follow_ups_first_label": "신규 교사 정서행동검사·과밀 교실 부족",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105_B113_GEOG",
+   "group": "round105",
+   "source": "105회차 🧠 배치 113 — 보결강사 거점학교·아버지회 업무(FAQ 가로채기 방지)",
+   "question": "우리 학교는 보결강사가 거점학교로 있고 작년까지 아버지회 업무가 있었어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "보결강사 거점학교",
+     "아버지회"
+    ],
+    "follow_ups_first_label": "업무분장 특혜·기피 업무(합창부·야구부)",
     "follow_ups_min": 3
    }
   }
