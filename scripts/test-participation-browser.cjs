@@ -252,9 +252,11 @@ async function referralRecovery(page){
     assert.equal(await page.locator('.minimal-notice-toggle,#beagu2026Ranking,[data-stat]').count(),0);
     await view(page,'search.html');await headerState(page,0);
     if(await page.locator('#beaguRegionPersonalFeed').count()){
-     assert.equal(await page.locator('.beagu-home-notice,#beaguHomeNoticeBody,#beaguRegionInterest').count(),0,'regional notice and old ranking intentionally removed');
+     // v2.02.26 — 지역검색 첫 화면 최하단에도 공지사항을 둔다(#107·백로그 38). 옛 순위 목록은 그대로 없다.
+     assert.equal(await page.locator('#beaguRegionInterest').count(),0,'old ranking intentionally removed');
+     assert.equal(await page.locator('.beagu-home-notice[data-notice-state]').count(),1,'regional notice restored at the first-screen bottom');
      const homeSource=await fs.readFile('home.html','utf8');
-     await view(page,homeSource.includes('id="beaguHomeNoticeBody"')?'home.html':'games.html');await headerState(page,0);
+     await view(page,homeSource.includes('id="beaguHomeNoticeBody"')?'home.html':'search.html');await headerState(page,0);
     }
    }
    const notice=page.locator('.beagu-home-notice[data-notice-state]');
