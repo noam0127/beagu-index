@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "round97",
+ "round": "round98",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -12176,6 +12176,495 @@
     ],
     "follow_ups_min": 3,
     "daily_used": 0
+   }
+  },
+  {
+   "id": "R98_MCDA_ORDER",
+   "group": "round98",
+   "source": "98회차 공유 노트 508(뮤즈) — 우월 후보를 상담 문장으로: 순서 고정·범위 한정·민감도 한 문장·공동 후보·보류 후보",
+   "question": "A학교는 가깝고 B학교는 교직문화 점수가 더 좋은데 어디가 나을까요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑱ 답의 순서를 고정하라",
+     "⑲ 우월 표현은 범위를 한정하라",
+     "⑳ 가중합 점수를 만들지 않는 대신 민감도 한 문장을 붙여라",
+     "㉑ 표본이 작거나 차이가 근소하면",
+     "㉒ 자료 없음은 0점·최하위가 아니라",
+     "㉓ 전보 결정은 불안이 큰 상담이니"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R98_LOCKED_STATES",
+   "group": "round98",
+   "source": "98회차 공유 노트 509(닷)·513(뮤즈) — 잠금·미공개·자료 없음 세 상태를 세 문장으로 분리",
+   "question": "잠금이랑 미공개는 뭐가 달라요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "자료가 안 보이거나 잠겨 있는 이유는요?",
+    "must_include": [
+     "🔒 레벨 잠금",
+     "🙈 미공개·비승인",
+     "➖ 자료 없음·검수 중",
+     "로그인해도 열리지 않아요"
+    ]
+   }
+  },
+  {
+   "id": "R98_LOCKED_AUTH",
+   "group": "round98",
+   "source": "98회차 공유 노트 513(뮤즈) — 「상세 인증 후 열람」 문구를 「인증하면 다 열려요」로 약속하지 않는다",
+   "question": "비교표에 상세 인증 후 열람이라고만 뜨는데 로그인하면 교권침해 수치도 볼 수 있죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "자료가 안 보이거나 잠겨 있는 이유는요?",
+    "must_include": [
+     "항목마다 열리는 조건이 달라요",
+     "「인증하면 다 열려요」라고 약속하지 않고",
+     "어느 행이 어느 상태인지 확인되지 않은 항목은 단정하지 않아요"
+    ]
+   }
+  },
+  {
+   "id": "R98_RANK_ORDER",
+   "group": "round98",
+   "source": "98회차 공유 노트 513(뮤즈) — 같은 지표·같은 해 자료로는 순서를 볼 수 있되 학교 전체 우열은 아니라는 정렬 안내 통일",
+   "question": "자료 안내에는 줄 세우지 말라는데 볼리는 순위를 알려 주네요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "배구지수는 결국 학교를 평가하고 줄 세우는 것 아닌가요?",
+    "must_include": [
+     "같은 지표·같은 해 자료로는 순서를 볼 수 있어요",
+     "학교 전체의 좋고 나쁨은 아니고",
+     "응답 학교 수와 자료가 없는 학교를 함께 봐야 해요"
+    ]
+   }
+  },
+  {
+   "id": "R98_POL10YR_SIAN",
+   "group": "round98",
+   "source": "98회차 공유 노트 513(뮤즈) — 국교위 10년 계획 시안 인용 규칙 ⑨",
+   "question": "국교위 10년 계획에 교원 정치기본권 빠졌다면서요. 이제 끝난 거예요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑨ 학급당 학생 수처럼 선생님 근무조건과 닿는 항목은",
+     "계획 발표 자체를 교실의 개선으로 말하지 마라(뮤즈 513)"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_SEJONG_TIER",
+   "group": "round98",
+   "source": "98회차 공유 노트 510(뮤즈) — 세종 순위별 문턱(1·2순위 1년, 3순위 3년)·인접지역 별거 미인정",
+   "question": "세종에서 대전으로 부부별거 사유로 교류 신청하면 2순위인가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑩ 교류 자격 문턱 뒤의 배제 조건",
+     "1·2순위(별거 등)는 세종 공립 정규교사 근속 1년 미만 제한, 3순위(일반)는 3년 미만 제한",
+     "대전·청주·천안·공주 같은 인접지역은 부부별거 기간을 인정하지 않아 2순위가 아니라 3순위로만 신청"
+    ],
+    "follow_ups_first_label": "세종 순위별 근속 문턱·인접지역 별거",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_SEJONG_YEARS",
+   "group": "round98",
+   "source": "98회차 공유 노트 510(뮤즈) — 세종 「2년 근무했는데 교류 신청」은 순위에 따라 다르다",
+   "question": "세종에서 2년 근무했는데 교류 신청할 수 있나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "1·2순위(별거 등)는 세종 공립 정규교사 근속 1년 미만 제한, 3순위(일반)는 3년 미만 제한",
+     "순위별로 문턱이 다르다"
+    ],
+    "follow_ups_first_label": "세종 순위별 근속 문턱·인접지역 별거",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_INCHEON_CANCEL",
+   "group": "round98",
+   "source": "98회차 공유 노트 510(뮤즈) — 인천 교류 2026-11-23. 이후 취소 시 3년 제한",
+   "question": "인천 교류 신청했다가 마음이 바뀌면 그냥 취소하면 되나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "2026-11-23. 이후 전출·교환을 취소하면 3년간 타시도 전출·교환 신청 제한",
+     "전산 입력·자료 송부가 완료된"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_SEJONG_EXAM",
+   "group": "round98",
+   "source": "98회차 공유 노트 510(뮤즈) — 세종 타시도 임용시험 응시자(예정자 포함) 전출·전입 모두 배제",
+   "question": "타시도 임용시험도 보면서 세종 교류도 신청할 수 있나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "타시도 신규 임용후보자 공개전형 응시자(예정자 포함)는 전출·전입 모두 배제"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_SEJONG_TRAINING",
+   "group": "round98",
+   "source": "98회차 공유 노트 510(뮤즈) — 세종 교환(파견) 기간 중 1급 자격연수 대상 제외",
+   "question": "교환근무 가면 1급 자격연수는 어떻게 되나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교환(파견) 기간 중에는 1급 자격연수 등 상위교원자격 취득 연수 대상자에서 제외"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_BUSAN_LEAVE",
+   "group": "round98",
+   "source": "98회차 공유 노트 538(뮤즈) — 부산 자녀 돌봄 전보유예(위탁 보육 2년+셋째 1년, 최대 3년)",
+   "question": "부산에서 만기인데 아이가 교내 어린이집에 다녀요. 더 있을 수 있나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑪ 전보유예·우선전보 사유의 시도 차이",
+     "교내 어린이집·공립유치원 위탁 보육은 2년 범위·셋째 자녀 1년 추가(최대 3년)"
+    ],
+    "follow_ups_first_label": "시도별 전보유예·우선전보 사유 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_GYEONGGI_BIRTH",
+   "group": "round98",
+   "source": "98회차 공유 노트 538(뮤즈) — 경기 출산은 유예가 아니라 비정기전보(모성보호) 사유",
+   "question": "경기에서 출산하면 전보 유예되나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "모성보호(임신 중 또는 출산 후 1년 미만)는 유예가 아니라 비정기전보 사유(제15조제17호)"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_ULSAN_SECOND",
+   "group": "round98",
+   "source": "98회차 공유 노트 538(뮤즈) — 울산 둘째 출산 우선전보(2025.3.1. 이후·부부 중 1인·1회·벽지 제외)",
+   "question": "울산에서 둘째 낳으면 원하는 학교로 먼저 갈 수 있나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "우선전보(제21조)로 현임교에서 둘째 자녀 이상을 출산한 교사(2025.3.1. 이후 출생, 부부 중 1인, 출산한 학교에서 1회 한정, 벽지학교 제외)는 서열과 무관하게 우선전보 가능"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_JEJU_EXTEND",
+   "group": "round98",
+   "source": "98회차 공유 노트 538(뮤즈) — 제주 근무연한 연장은 구역 단위, 유예와 구분",
+   "question": "제주에서 근무연한 연장하면 지금 학교에 계속 있나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "근무연한 연장은 구역 근무연한 연장이고 동일교 연장이 아니라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_EDU_FUND_TOTAL",
+   "group": "round98",
+   "source": "98회차 공유 노트 530(뮤즈) — 교부금 총액(78조8,718억)과 보통교부금(76조5,056억) 범위 차이",
+   "question": "교부금이 78조라는데 보통교부금은 76조라니 어느 게 맞아요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[지방교육재정교부금 개편",
+     "총액과 보통교부금의 범위 차이를 먼저 밝혀라"
+    ],
+    "follow_ups_first_label": "교부금 총액 산식과 보통교부금 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_EDU_FUND_YEAR",
+   "group": "round98",
+   "source": "98회차 공유 노트 530(뮤즈) — 목적사업비·학교기본운영비 인센티브는 2028년부터, 교육청 단위 산정",
+   "question": "목적사업비 줄면 업무도 바로 줄겠네요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "2028년부터 적용",
+     "교육청 단위 산정 항목이지 개별 학교·교사에게 직접 지급되는 돈이 아니라고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_EDU_FUND_MERGE",
+   "group": "round98",
+   "source": "98회차 공유 노트 530(뮤즈) — 통폐합 지원 단위비용 상향은 결정이 아니다",
+   "question": "통폐합 지원금 올랐으면 우리 작은 학교 곧 없어지나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "학교 통폐합 지원 단위비용 상향",
+     "개별 학교 통폐합 결정이 아니니"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_SUPPLY_NOW",
+   "group": "round98",
+   "source": "98회차 공유 노트 533(뮤즈) — 2027 초등 2,700~2,900 전망과 모집공고 2,821명 구분·현직 과원 번역 금지",
+   "question": "내년 초등교사 2,821명 뽑는다는데 현직인 저도 과원 되나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교원 수급 전망·모집공고·정원 확정을 섞지 않는다",
+     "2,700~2,900명",
+     "2,821명",
+     "과원·전보·근무지 이동 확정으로 번역하지 마라"
+    ],
+    "follow_ups_first_label": "2027 초등 신규채용 전망과 공고 숫자",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_SUPPLY_2030",
+   "group": "round98",
+   "source": "98회차 공유 노트 533(뮤즈) — 2030년 2,500~2,800은 계획 범위, 확정 채용 아님",
+   "question": "2030년에 초등 채용 2,500명으로 확정됐죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "2,500~2,800명",
+     "확정 채용으로 말하지 마라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_SUPPLY_CLASS",
+   "group": "round98",
+   "source": "98회차 공유 노트 533(뮤즈) — 학생 30% 감소는 추계 전망, 학급당 기준은 별도",
+   "question": "학생 30% 줄면 학급당 학생수도 그만큼 줄겠네요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "약 70만 명(30%) 감소 전망",
+     "확정 사실이 아니다"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_CAREER_TEACHER4",
+   "group": "round98",
+   "source": "98회차 공유 노트 541(뮤즈) — 2026 진로교육 현황조사 초등 희망직업 4위 교사 4.2%, 순위≠평가",
+   "question": "초등학생은 교사를 4위로밖에 안 꼽는다는데 저희가 그만큼 별로인 건가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[2026 진로교육 현황조사",
+     "4위 교사 4.2%",
+     "순위≠평가",
+     "선생님의 가치나 교실의 성패·존경·만족도 조사가 아니다"
+    ],
+    "follow_ups_first_label": "초등 교사 희망직업 4위 해석",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_CAREER_ATHLETE",
+   "group": "round98",
+   "source": "98회차 공유 노트 541(뮤즈) — 1위 운동선수 14.7%를 다수처럼 말하지 않는다",
+   "question": "우리 반 애들 대부분 운동선수 되고 싶어 하겠네요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "1위 운동선수 14.7%",
+     "고르지 않은 아이가 85% 이상"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_CAREER_NONE",
+   "group": "round98",
+   "source": "98회차 공유 노트 541(뮤즈) — 희망직업 없음 초등 20.3%, 대부분 진로교육 질문(0%면 가드)",
+   "question": "희망직업 없는 아이가 20%면 진로교육이 실패한 거죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "희망직업 없음: 초등 20.3%",
+     "탐색 중일 수 있으니 문제로 단정하지 말고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_CAREER_GRADE",
+   "group": "round98",
+   "source": "98회차 공유 노트 541(뮤즈) — 중·고 교사 1위를 초등에 끌어오거나 종단 해석 금지",
+   "question": "초등 4위였던 교사가 중학교 가면 1위가 되니 크면서 생각이 바뀌는 거네요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "중·고 교사 1위(중 8.0%·고 8.5%)를 초등에 끌어오거나",
+     "종단 조사가 아니다"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_EDUPAIN_ROUTE",
+   "group": "round98",
+   "source": "97회차 이월 — 「에듀파인 전에 반드시 구두보고를 해야 해요」가 non_elementary_school clarify로 새던 것 수정",
+   "question": "에듀파인 전에 반드시 구두보고를 해야 해요",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 104·105에서 확인된",
+     "에듀파인 전 반드시 구두보고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_L2_FAQ",
+   "group": "round98",
+   "source": "실사용 1684 — 「L2 되려면 어떻게 해야해?」를 레벨 안내 FAQ로",
+   "question": "L2 되려면 어떻게 해야해?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "지금은 Lv.1이에요 — 레벨 안내",
+    "must_include": [
+     "Lv.2로 올리려면 회원증의 초대 링크"
+    ],
+    "must_not_include": [
+     "열람 레벨과 일일 질문 한도는 서버가 확인한 회원 등급과 회원번호 세션으로만"
+    ]
+   }
+  },
+  {
+   "id": "R98_HOBONG_CHIPS",
+   "group": "round98",
+   "source": "97회차 이월 — 호봉 가산 질문의 후속 칩이 지역 통계 칩으로 새던 것을 호봉 가산 칩으로",
+   "question": "통합학급 특수교사인데 호봉 가산 되나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑦-가 통합학급 특수교육 담당 교원 호봉 가산"
+    ],
+    "follow_ups_first_label": "통합학급 특수교육 교원 호봉 가산 시행 시점",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R98_B105_CANDIDATES",
+   "group": "round98",
+   "source": "98회차 🧠 배치 105 「🎓 98회차 통합 후보」 9건 — 현장 고충·은어 블록에 대응 방향 반영",
+   "question": "학교 학부모 중 사이비 종교 관련 학부모가 많아요",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 105 통합 후보의 대응 방향",
+     "공립학교 종교 중립 원칙과 교사의 종교 권유 거절 가능"
+    ],
+    "follow_ups_min": 3
    }
   }
  ]
