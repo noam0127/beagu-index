@@ -8415,6 +8415,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 373,
+      "version": "v2.02.26",
+      "name": "끝까지 잇는 코트",
+      "scope": "끝까지 잇는 코트 · 설문을 마치기 전에는 레벨업 축하 창을 미루어 두었다가 다섯 단계를 모두 마친 뒤 Lv.1 → Lv.2 순서로 띄우고, 데스크탑 설문의 보기 줄 폭을 좁혀 보기와 오른쪽 체크 사이 간격을 줄이며, 학교별 조사 QR과 링크가 구글 폼이 아니라 그 학교가 미리 채워진 배구지수 자체설문으로 열리게 하고, 둘러보기를 뺀 모든 메뉴 첫 화면 최하단에서 공지사항을 확인할 수 있게 합니다. 서버·Edge 정책 변경은 없습니다.",
+      "scope_type": "survey-popup-gap-qr-notice",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-26-survey-popup-gap-qr-notice-20261226",
+      "baseline_sha": "c07cf95eaf7891bc6036d6dac6ade84bf687d99a",
+      "dependencies": [
+        "v2.02.25"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

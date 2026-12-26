@@ -5,7 +5,7 @@
  *  · JS: 축하 모드(primary 바로 쓰러 가기 → search.html + 회원증 확인 + 닫기) / 안내 모드(회원증 확인 + 닫기) 유지
  *  · 마운트 마크업: 배지·축하 헤더(hero)·혜택 목록·다음 단계·배구공/회원번호·버튼·닫기 X·컨페티
  *  · CSS: 레벨 테마(blue/gold)·모바일(≤480px) 압축·넘침 대비 오버레이 스크롤·prefers-reduced-motion
- *  · 캐시 키: 축하 CSS/JS ?v=20261225-v202214 (survey·member-card·levels·challenge·참여 인증 로더)
+ *  · 캐시 키: 축하 CSS/JS ?v=20261226-v202226 (survey·member-card·levels·challenge·참여 인증 로더)
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -25,7 +25,8 @@ assert.doesNotThrow(() => new Script(js, { filename: 'beagu-levelup-celebration-
 check('js parses', true);
 
 // ── 1. 캐시 키 ──────────────────────────────────────────────────────────────
-const REV = '20261225-v202214';
+// v2.02.26 — 축하 JS에 보류·대기열(hold/release/queue)을 넣으며 캐시 키를 20261226-v202226으로 올렸다.
+const REV = '20261226-v202226';
 check('STYLE_HREF cache key', js.includes(`styles/beagu-levelup-celebration-v1.css?v=${REV}`));
 check('js no old celebration key', !js.includes('20261224-v20159'));
 for (const page of ['survey.html', 'member-card.html', 'levels.html']) {

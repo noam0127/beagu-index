@@ -11,7 +11,12 @@
   if (typeof window === 'undefined' || window.BeaguLevelUp) return;
 
   const MEMBER_CARD_URL = 'member-card.html';
-  const STYLE_HREF = 'styles/beagu-levelup-celebration-v1.css?v=20261225-v202214';
+  const STYLE_HREF = 'styles/beagu-levelup-celebration-v1.css?v=20261226-v202226';
+
+  /* v2.02.26 — 설문 진행 중에는 축하 창을 띄우지 않고 모아 두었다가, 설문을 끝까지 마친 뒤
+   * 차례대로(Lv.1 → Lv.2) 연다. hold() 동안의 celebrate()와 닫힌 뒤 다음 차례는 pending에 쌓인다. */
+  let holdDepth = 0;
+  const pending = [];
 
   /* 레벨별 「지금부터 할 수 있는 것」 — 레벨업 축하 창 전용 문구.
    * 레벨 이름은 index.html MEMBER_LEVELS(Lv.1 깊이 보기 · Lv.2 함께 넓히기)와 맞춘다. */
@@ -70,12 +75,40 @@
 
   function closeOverlay(overlay, restoreFocus) {
     if (!overlay || !overlay.parentNode) return;
+    const afterClose = overlay.__beaguAfterClose;
     overlay.classList.remove('is-open');
     overlay.remove();
     document.documentElement.classList.remove('blv-open');
     if (restoreFocus && typeof restoreFocus.focus === 'function') {
       try { restoreFocus.focus({ preventScroll: true }); } catch (_) { /* ignore */ }
     }
+    if (typeof afterClose === 'function') {
+      try { afterClose(); } catch (_) { /* ignore */ }
+    }
+  }
+
+  function isOverlayOpen() {
+    return !!document.getElementById('beaguLevelUpOverlay');
+  }
+
+  function enqueue(kind, detail) {
+    pending.push({ kind, detail: detail || {} });
+  }
+
+  /* 대기열에서 다음 하나를 연다. 오버레이가 열려 있거나 보류(hold) 중이면 아무것도 하지 않는다. */
+  function flushQueue() {
+    if (holdDepth > 0 || isOverlayOpen() || !pending.length) return null;
+    // 레벨 순서대로(Lv.1 → Lv.2). 같은 내용은 한 번만 보여 준다.
+    const seq = pending.map((item, index) => ({ item, index })).sort((a, b) => {
+      const level = (Number(a.item.detail.to ?? a.item.detail.level) || 0) - (Number(b.item.detail.to ?? b.item.detail.level) || 0);
+      return level !== 0 ? level : a.index - b.index;
+    });
+    pending.length = 0;
+    pending.push(...seq.map((entry) => entry.item));
+    const next = pending.shift();
+    const afterClose = () => { flushQueue(); };
+    if (next.kind === 'notice') return showNotice(next.detail, { afterClose });
+    return showCelebration(next.detail, { afterClose });
   }
 
   function perkList(info) {
@@ -96,7 +129,7 @@
           </section>`;
   }
 
-  function mount({ mode = 'levelup', tone = 'levelup', title = '', message = '', detail = '', from = null, to = null, total = null, personalCode = '' }) {
+  function mount({ mode = 'levelup', tone = 'levelup', title = '', message = '', detail = '', from = null, to = null, total = null, personalCode = '', afterClose = null }) {
     ensureStyle();
     const previous = document.getElementById('beaguLevelUpOverlay');
     if (previous) previous.remove();
@@ -173,6 +206,7 @@
         </div>
       </div>`;
 
+    if (typeof afterClose === 'function') overlay.__beaguAfterClose = afterClose;
     document.body.appendChild(overlay);
     document.documentElement.classList.add('blv-open');
 
@@ -198,8 +232,8 @@
     return overlay;
   }
 
-  /** 레벨업 축하. detail: {from, to, total, personalCode, reason} */
-  function celebrate(detail = {}) {
+  /** 레벨업 축하(대기열을 거치지 않고 바로 연다 — flushQueue 전용). */
+  function showCelebration(detail = {}, options = {}) {
     const toRaw = Number(detail.to ?? detail.level);
     const to = Number.isFinite(toRaw) && toRaw > 0 ? toRaw : 1;
     const fromRaw = Number(detail.from ?? detail.levelBefore);
@@ -217,11 +251,22 @@
       title, message,
       detail: detail.detail || '',
       from, to, total, personalCode,
+      afterClose: options?.afterClose || null,
     });
   }
 
-  /** 레벨업이 아닌 결과(이미 등록된 적립코드, 이미 Lv.1 이상 등) 안내. */
-  function notice(detail = {}) {
+  /** 레벨업 축하. detail: {from, to, total, personalCode, reason}
+   *  hold 중이거나 다른 창이 열려 있거나 밀린 차례가 있으면 대기열에 넣고 null을 돌려준다. */
+  function celebrate(detail = {}, options = {}) {
+    if (holdDepth > 0 || isOverlayOpen() || pending.length) {
+      enqueue('levelup', detail);
+      return null;
+    }
+    return showCelebration(detail, options);
+  }
+
+  /** 레벨업이 아닌 결과(이미 등록된 적립코드, 이미 Lv.1 이상 등) 안내(대기열을 거치지 않고 바로 연다). */
+  function showNotice(detail = {}, options = {}) {
     return mount({
       mode: 'notice',
       tone: detail.tone || 'notice',
@@ -230,7 +275,37 @@
       detail: detail.detail || '',
       total: detail.total ?? null,
       personalCode: typeof detail.personalCode === 'string' ? detail.personalCode : '',
+      afterClose: options?.afterClose || null,
     });
+  }
+
+  function notice(detail = {}, options = {}) {
+    if (holdDepth > 0 || isOverlayOpen() || pending.length) {
+      enqueue('notice', detail);
+      return null;
+    }
+    return showNotice(detail, options);
+  }
+
+  /** 축하를 잠시 보류한다. release()할 때까지는 창을 띄우지 않고 대기열에만 쌓는다. */
+  function hold() {
+    holdDepth += 1;
+  }
+
+  /** 보류를 풀고 대기 중인 축하를 차례대로 연다. */
+  function release() {
+    if (holdDepth > 0) holdDepth -= 1;
+    if (holdDepth === 0) flushQueue();
+  }
+
+  /** 여러 축하를 대기열에 넣는다(보류 중이 아니고 창이 닫혀 있으면 바로 차례대로 연다). */
+  function queue(list) {
+    const items = Array.isArray(list) ? list : [list];
+    for (const item of items) {
+      if (item && typeof item === 'object') enqueue(item.kind === 'notice' ? 'notice' : 'levelup', item);
+    }
+    if (holdDepth === 0) return flushQueue();
+    return null;
   }
 
   window.BeaguLevelUp = Object.freeze({
@@ -238,6 +313,10 @@
     LEVEL_UNLOCKS,
     celebrate,
     notice,
+    hold,
+    release,
+    queue,
+    pendingCount() { return pending.length; },
     close() { closeOverlay(document.getElementById('beaguLevelUpOverlay'), null); },
   });
   window.addEventListener('beagu:level-up', (event) => celebrate(event?.detail || {}));

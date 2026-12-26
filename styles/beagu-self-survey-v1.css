@@ -435,7 +435,13 @@ body.bss-focus-mode .survey-panel .tc-back,
 body.bss-focus-mode .survey-panel .beagu-common-footer,
 body.bss-focus-mode .beagu-report-action-dock { display: none !important; }
 body.bss-focus-mode .survey-panel > :not(#beagu-self-survey-app) { display: none !important; }
-body.bss-focus-mode .beagu-page-survey .survey-shell { max-width: 760px; padding: 10px 12px 48px; }
+body.bss-focus-mode .beagu-page-survey .survey-shell,
+body.bss-focus-mode.beagu-page-survey .survey-shell { max-width: 760px; padding: 10px 12px 48px; }
+/* v2.02.26 — 데스크탑 보기 간격: 보기 목록이 지나치게 넓어 보기 텍스트와 오른쪽 체크가 멀어 보이던 문제를 줄인다.
+   모바일(≤899px)은 그대로 두고, 집중 모드 설문 카드 안에서만 보기 줄 폭을 제한한다. */
+@media (min-width: 900px) {
+  .bss-options { max-width: 560px; }
+}
 body.bss-focus-mode .survey-panel { padding: 0; border: 0; background: transparent; box-shadow: none; }
 body.bss-focus-mode .beagu-self-survey-app { margin-top: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
 

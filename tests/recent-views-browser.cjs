@@ -37,7 +37,9 @@ const assets = new Set([
   'js/beagu-level-state-v1.js', 'js/beagu-communication-court-v11406.js',
   'js/beagu-pocket-court-v2.js', 'js/beagu-participation-auth-v2.js',
   'js/beagu-christmas-brand-v1.js',
-  'js/beagu-bolly-widget-v1.js', 'styles/beagu-bolly-widget-v1.css'
+  'js/beagu-bolly-widget-v1.js', 'styles/beagu-bolly-widget-v1.css',
+  // v2.02.26 — 첫 화면 최하단 공지사항(#107·백로그 38)
+  'js/beagu-home-notice-public-v1.js'
 ]);
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css' };
 
@@ -59,6 +61,8 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
           const url = new URL(route.request().url()), file = url.pathname.slice(1);
           // The existing shared header imports its optional font. Keep this test offline.
           if (url.hostname === 'fonts.googleapis.com') return route.fulfill({ contentType: 'text/css', body: '' });
+          // v2.02.26 — 첫 화면 최하단 공지사항 스크립트의 공개 조회(빈 공지)
+          if (url.pathname.endsWith('/functions/v1/beagu-notice-audience-v1')) return route.fulfill({ json: { level: 0, notices: [] } });
           if (url.pathname.endsWith('/beagu_home_cumulative_stats')) return route.fulfill({ json: [{participation2026:{scope:'public_valid_school_participation_v1',year:2026,status:'complete',revision:'a'.repeat(32),schoolIds:['7441058']}}] });
           if (url.searchParams.get('school_rank_snapshot')==='1') return route.fulfill({json:{scope:'verified_complete',basis:'retained_official_records',categories:{total:[],volleyFastest:[],volleyScore:[],runScore:[]}}});
           if (file==='data/public-2023-2025-school-records-v2.json') return route.fulfill({ json: { schoolIdsByYear: {2023:['7441058'],2024:[],2025:[]} } });

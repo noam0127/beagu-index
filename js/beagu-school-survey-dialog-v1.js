@@ -90,7 +90,8 @@ async function open(doc,id,isCurrent){
   if(!school)throw Error('UNVERIFIED_SCHOOL');
   const canvas=makePoster(doc,school);if(!canvas)throw Error('QR_UNAVAILABLE');
   active={school,canvas,publicUrl:qr().schoolURL(id),valid:isCurrent};
-  poster.replaceChildren(canvas);poster.href=link.href=school.url;
+  // v2.02.26 — 포스터와 「공식 조사 열기」는 구글 폼이 아니라 그 학교가 미리 채워진 배구지수 자체설문(?school=ID&qr)으로 연다.
+  poster.replaceChildren(canvas);poster.href=link.href=qr().schoolURL(id,true);
   for(const b of [download,copy,share])b.disabled=false;
   status.textContent='누르거나 스캔해 조사에 참여하세요.';
   return true;
