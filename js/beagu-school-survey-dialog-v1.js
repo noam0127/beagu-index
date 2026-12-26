@@ -31,7 +31,7 @@ function makePoster(doc,school){
  label('배구지수 조사 참여 QR코드',117,36,800);
  label(school.name,176,36,800);
  label(school.region+' · '+school.office,221,20,600);
- const cell=12,side=(matrix.length+8)*cell,x=(720-side)/2,y=245;
+ const cell=matrix.length>29?10:12,side=(matrix.length+8)*cell,x=(720-side)/2,y=245;
  c.fillStyle='#fff';c.fillRect(x,y,side,side);
  c.fillStyle='#000';
  matrix.forEach((row,j)=>row.forEach((bit,i)=>{if(bit)c.fillRect(x+(i+4)*cell,y+(j+4)*cell,cell,cell);}));

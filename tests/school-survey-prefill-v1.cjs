@@ -22,10 +22,10 @@ for(const [id,name,region,office] of directory.rows){
 }
 assert.equal(targets.size,n,'same-name schools must yield distinct official form values');
 const qr=require('../js/beagu-school-survey-qr-v13508.js');
-assert.equal(qr.schoolURL('7832070',true),'https://baeguindex.com/survey.html?school=7832070&qr');
-// Reference QR independently decoded with ZXing-C++ from the 320px page, canvas and saved PNG.
+assert.equal(qr.schoolURL('7832070',true),'https://baeguindex.com/participate.html?school=7832070&qr');
+// v2.02.28l QR v4-L matrix hash; decoded independently with OpenCV QRCodeDetector for school / &qr URLs.
 assert.equal(require('node:crypto').createHash('sha256').update(qr.matrix('7832070',true).flat().join('')).digest('hex'),
- '1a8d880bf5a0663efef95d7cf784332a556d0d7f53f4f097cae7c713669da0b3');
+ '12f7e0837524632ace8cad94df9f26e5f4ba941badc955c27b01b0032e661264');
 const id=directory.rows[0][0];
 for(const bad of [null,'ABC1234&ref=x','ZZZZZZZ'])assert.equal(resolve(bad,directory,config,now),null);
 assert.equal(resolve(id,directory,config,Date.parse('2027-02-16T00:00:00+09:00')),null);

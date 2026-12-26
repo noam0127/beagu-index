@@ -29,6 +29,13 @@ Allow: /culture-reports.html?issue=
 Allow: /culture-reports.html?archive=1
 Allow: /culture-reports.html?article=
 Allow: /agents/
+Allow: /guide.html$
+Allow: /guide-*.html$
+Allow: /home.html$
+Allow: /privacy.html$
+Allow: /terms.html$
+Allow: /participate.html$
+Allow: /js/
 
 User-agent: Claude-SearchBot
 Disallow: /
@@ -50,6 +57,13 @@ Allow: /culture-reports.html?issue=
 Allow: /culture-reports.html?archive=1
 Allow: /culture-reports.html?article=
 Allow: /agents/
+Allow: /guide.html$
+Allow: /guide-*.html$
+Allow: /home.html$
+Allow: /privacy.html$
+Allow: /terms.html$
+Allow: /participate.html$
+Allow: /js/
 
 User-agent: *
 Disallow: /
@@ -71,6 +85,13 @@ Allow: /culture-reports.html?issue=
 Allow: /culture-reports.html?archive=1
 Allow: /culture-reports.html?article=
 Allow: /agents/
+Allow: /guide.html$
+Allow: /guide-*.html$
+Allow: /home.html$
+Allow: /privacy.html$
+Allow: /terms.html$
+Allow: /participate.html$
+Allow: /js/
 Allow: /levels.html$
 Allow: /challenge.html$
 Allow: /survey.html$

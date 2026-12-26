@@ -27,7 +27,7 @@ const KEY = '20261226-v202225';
   check('#99 honor-hall: 지역·교육지원청 상자는 유지', honor.includes('id="honor-collective-province"') && honor.includes('id="honor-collective-office"'));
   const survey = read('survey.html');
   check('#101 survey: 포인트·단계 안내 details 삭제', !survey.includes('beaguSelfSurveyPointsDetails') && !survey.includes('포인트·단계 안내 보기') && !survey.includes('beaguEconomyNotice'));
-  check('#101 survey: 설문 시작 버튼은 유지', survey.includes('id="beaguSelfSurveyStart"'));
+  check('#101 participate: 설문 시작 버튼은 유지', read('participate.html').includes('id="beaguSelfSurveyStart"'));
 }
 
 // ── 2. #105 데스크탑 설문 첫 화면 가운데 · #106 홈 하단 볼리 카드 정렬 ──────

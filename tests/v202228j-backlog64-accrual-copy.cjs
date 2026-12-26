@@ -120,7 +120,7 @@ const levels = read('levels.html');
   const guestEnd = member.indexOf('<div id="memberCardApp"');
   const guest = member.slice(guestStart, guestEnd);
   check('guest box exists', guestStart > 0 && guestEnd > guestStart);
-  check('guest step 1 keeps coupon instruction', guest.includes('「적립코드 등록」에 입력하세요'));
+  check('guest step 2 keeps coupon instruction', guest.includes('「적립코드 등록」에 입력해 주세요'));
   check('guest step 1 no longer promises a flat 100 balls', !guest.includes('배구공 100개가 적립돼요'));
   check('guest step 1 says auto-issued member number', guest.includes('회원번호가 자동으로 발급되고'));
   check('guest step 1 uses shortfall policy', guest.includes('누적 획득 배구공이 100개 미만이면 Lv.1 기준 100개까지 부족한 만큼만 적립돼요'));
@@ -173,7 +173,7 @@ const levels = read('levels.html');
   check('levels widget guest hint uses shortfall wording', widget.includes('적립코드는 회원당 1회, 누적 획득 배구공이 100개 미만이면 Lv.1 기준 100개까지 부족분만 적립돼요.'));
   check('levels widget lv0 hint uses shortfall wording', widget.includes('1스테이지 완료 시 ${remain}개를 채워 Lv.1이 바로 열립니다. 적립코드는 회원당 1회, 누적 획득 배구공이 100개 미만이면 Lv.1 기준 100개까지 부족분만 적립돼요.'));
   check('levels widget old fixed-100 hints gone', !widget.includes('적립코드를 등록해도 최대 100개(Lv.1)까지 받을 수 있어요') && !widget.includes('적립코드로도 최대 100개까지 채울 수 있어요'));
-  check('levels points widget cache key bumped', levels.includes('js/beagu-points-widget-v1.js?v=20261227-v202228j') && !levels.includes('js/beagu-points-widget-v1.js?v=20261224-v20159'));
+  check('levels points widget cache key bumped', levels.includes('js/beagu-points-widget-v1.js?v=20261227-v202228l') && !levels.includes('js/beagu-points-widget-v1.js?v=20261224-v20159'));
 }
 
 // ── 4-1. release-policy.html (같은 공용참여코드 문장이 남아 있어 함께 통일) ──

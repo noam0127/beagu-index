@@ -470,7 +470,7 @@
   });
 
   function inviteUrl(code) {
-    return code ? window.location.origin + '/survey.html?ref=' + encodeURIComponent(code) : '';
+    return code ? window.location.origin + '/participate.html?ref=' + encodeURIComponent(code) : '';
   }
   // v2.02.28i: 사이트 입장 초대 링크 — 스토어의 site_invite 동선과 같은 주소·형식을 쓴다.
   function siteInviteUrl(code) {

@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ko" data-beagu-theme="light" data-beagu-theme-preference="light" data-court-layout="browse"><head><meta name="color-scheme" content="only light"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="ko" data-beagu-theme="light" data-beagu-theme-preference="light" data-court-layout="browse"><head><meta name="color-scheme" content="only light"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>(function(){try{var q=new URLSearchParams(location.search),h=location.hash;if(q.get("start")==="1"||q.get("start")==="true"||q.has("school")||q.has("ref")||q.has("qr")||h==="#survey-start"||h==="#survey"){location.replace("participate.html"+location.search+location.hash);}}catch(_){}})();</script>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f7f8fc">
-<title>2026 배구지수 교직문화 조사 | 배구지수</title><script>if(new URLSearchParams(location.search).has('ref'))document.documentElement.classList.add('beagu-referral-pending');</script><style>html.beagu-referral-pending #referralNotice{display:block}#referralRetry[hidden]{display:none!important}</style><link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
+<title>2026 배구지수 교직문화 조사 | 배구지수</title><link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
 <style>body{margin:0;background:#f6f8fc;color:#162642;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 .survey-shell{max-width:700px;margin:auto;padding:38px 20px 65px}.survey-panel{background:#fff;border:1px solid #dce5f1;border-radius:22px;padding:30px 28px;box-shadow:0 10px 30px rgba(30,58,101,.06)}
 .survey-kicker{font-size:12px;font-weight:800;color:#2563eb}h1{font-size:30px;letter-spacing:-.045em;margin:8px 0 12px}
@@ -23,8 +23,6 @@
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261226-v202220">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
-<link rel="stylesheet" href="styles/beagu-self-survey-v1.css?v=20261226-v202226">
-<link rel="stylesheet" href="styles/beagu-levelup-celebration-v1.css?v=20261226-v202228i">
 <style id="tc-survey-style">
 .beagu-page-survey .survey-shell{max-width:760px;padding:24px 14px 48px}
 .beagu-page-survey .survey-panel{padding:clamp(16px,4vw,30px);box-sizing:border-box}
@@ -214,32 +212,6 @@
 .survey-panel .tc-section .tc-note{line-height:1.75}
 @media(max-width:660px){#tc-region-map .tc-map-layout{grid-template-columns:minmax(0,1fr);gap:12px}#tc-region-map .tc-map-svg{max-height:370px}#tc-region-map .tc-map-card{padding:14px}}
 
-/* v2.01.60 — 첫 시작 화면: 설문 시작 버튼(입체감·배구공 포인트) · 우측 정렬 보조 링크 · 익명성 안내 */
-.survey-panel .tc-actions #beaguSelfSurveyStart{
- position:relative;display:flex;align-items:center;justify-content:center;gap:10px;
- /* v2.02.20 설문 시작 버튼 가운데 정렬: 좌우 여백을 같게 해 글자 중심을 버튼 중심에 맞춘다(🏐는 오른쪽 여백 안에) */
- min-height:62px;padding:14px 58px;border:0;border-radius:18px;
- background:linear-gradient(180deg,#5d86f5 0%,#2f57cc 52%,#1f3da0 100%);
- color:#fff;font-size:clamp(19px,4.6vw,22px);font-weight:900;letter-spacing:-.03em;
- box-shadow:0 7px 0 #152c7a,0 16px 30px rgba(31,61,160,.34),inset 0 2px 0 rgba(255,255,255,.42);
- transform:translateY(0);transition:transform .12s ease,box-shadow .12s ease,filter .12s ease;
- overflow:visible;isolation:isolate;
-}
-.survey-panel .tc-actions #beaguSelfSurveyStart::after{
- content:"🏐";position:absolute;right:16px;top:50%;font-size:30px;line-height:1;
- transform:translateY(-50%);filter:drop-shadow(0 3px 4px rgba(10,24,80,.35));
- animation:tcStartBall 2.6s ease-in-out infinite;
-}
-.survey-panel .tc-actions #beaguSelfSurveyStart:hover{filter:brightness(1.06) saturate(1.05);transform:translateY(-1px);box-shadow:0 8px 0 #152c7a,0 20px 34px rgba(31,61,160,.4),inset 0 2px 0 rgba(255,255,255,.5)}
-.survey-panel .tc-actions #beaguSelfSurveyStart:active{transform:translateY(5px);box-shadow:0 2px 0 #152c7a,0 6px 14px rgba(31,61,160,.3),inset 0 2px 0 rgba(255,255,255,.3)}
-@keyframes tcStartBall{0%,100%{transform:translateY(-50%) rotate(0deg)}35%{transform:translateY(-74%) rotate(22deg)}65%{transform:translateY(-36%) rotate(-12deg)}}
-@media(prefers-reduced-motion:reduce){.survey-panel .tc-actions #beaguSelfSurveyStart::after{animation:none}}
-.survey-panel .tc-actions .tc-privacy-note{margin:2px 2px 0;text-align:left;font-size:11.5px;line-height:1.6;color:#6a7a94;font-weight:500;word-break:keep-all}
-.survey-panel .tc-actions .tc-entry-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 14px;margin-top:6px}
-.survey-panel .tc-actions .tc-entry-links details.tc-points-details{margin:0;text-align:right}
-.survey-panel .tc-actions .tc-entry-links details.tc-points-details[open]{flex:1 1 100%}
-.survey-panel .tc-actions .tc-entry-links details.tc-points-details summary{display:inline-block}
-.survey-panel .tc-actions .tc-entry-links a.tc-google-fallback{justify-self:auto;margin:0;text-align:right}
 </style>
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-research-stories-v1.css?v=research-stories-v1">
@@ -250,31 +222,18 @@
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
 </head><body class="beagu-ui-page beagu-page-survey">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
-<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">💬 기본대화</a><a href="home.html">🧭 둘러보기</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="member-card.html">회원증</a><a href="store.html">스토어</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
+<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">💬 기본대화</a><a href="home.html">🧭 둘러보기</a><a href="participate.html">📝 설문참여</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="member-card.html">회원증</a><a href="store.html">스토어</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
 <div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div><div class="survey-shell">
 
 <main class="survey-panel" id="main-content">
 <section class="tc-hero" aria-labelledby="tc-title">
-<p class="tc-kicker">2026 배구지수 교직문화 조사</p>
-<h1 id="tc-title">선생님의 학교는<br>어떤 학교인가요?</h1>
-<p id="tc-intro">선생님의 경험이 누군가에게는 새로운 학교를 선택하는 소중한 길잡이가 됩니다.</p>
-<p id="referralNotice" role="status" aria-live="polite" hidden style="color:#6f4d12;background:#fff8e7;border:1px solid #ead7a7;border-radius:12px;padding:12px 14px">추천 설문으로 연결하고 있어요. 잠시만 기다려 주세요.</p>
+<p class="tc-kicker">2026 배구지수 교직문화 조사 · 참여 통계</p>
+<h1 id="tc-title">함께 모은 목소리로<br>보는 교직문화</h1>
+<p id="tc-intro">2026 배구지수 교직문화 조사의 참여 현황과 지난 기록입니다. 설문참여에서 선생님의 목소리도 함께 더해 주세요.</p>
 <div class="tc-actions">
-<button type="button" id="referralRetry" class="tc-subtle" hidden>추천링크 다시 확인</button>
-<button type="button" id="beaguSelfSurveyStart">설문 시작</button>
-<p id="beaguSelfSurveyAnonymityNote" class="tc-privacy-note">입력한 학교는 학교 단위 조사 통계에 쓰이고, 응답 내용은 개인 계정과 연결하지 않습니다. 그 밖의 개인정보는 일괄 받지 않습니다.</p>
-<div class="tc-entry-links">
-<a id="surveyFormLink" href="/go/survey/" class="tc-secondary tc-google-fallback" target="_blank" rel="noopener noreferrer" aria-label="기존 구글 폼으로 이동 (배구공 미적립)">기존 구글 폼 바로가기 ↗</a>
-</div>
-<p id="schoolSurveyPrefillStatus" role="status" hidden></p>
-<button type="button" id="tc-share" hidden>동료 선생님께 조사 알리기 ↗</button>
-<button type="button" id="tc-auth" class="tc-subtle" hidden>회원번호로 로그인하기</button>
-<p id="tc-duplicate" hidden>이미 참여하셨다면 다시 응답하지 않으셔도 됩니다. 유효 초대 인정에는 회원증의 초대 링크를 이용해 주세요.</p>
-<p id="tc-share-status" role="status" aria-live="polite"></p>
-<input id="tc-share-fallback" type="url" readonly hidden aria-label="복사할 일반 조사 안내 링크">
+<a id="surveyParticipateLink" href="participate.html">📝 설문 참여하기 →</a>
 </div>
 </section>
-<section id="beagu-self-survey-app" class="beagu-self-survey-app" hidden aria-live="polite" aria-label="배구지수 자체 설문"></section>
 <div id="tc-dashboard" data-tier="checking" data-ready="false">
 <section class="tc-section tc-collective-section" aria-labelledby="tc-collective">
 <p class="tc-dashboard-eyebrow tc-lv2-only">BAEGU INDEX · 2026</p>
@@ -340,56 +299,33 @@
 <footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
 </main></div><script>(()=>{const params=new URLSearchParams(location.search);
 const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.getElementById('backToSchool');a.href='school-report.html?school_id='+encodeURIComponent(id);a.textContent='학교 결과로 돌아가기'}})();</script>
-<script src="js/beagu-school-survey-prefill-v1.js?v=20261226-v202226"></script>
-<script src="js/beagu-referral-form-config-v1.js?v=20261120-stage2"></script>
-<script src="js/beagu-referral-form-v1.js?v=visitref20261208"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
 <script defer src="js/beagu-measurement-v1.js?v=11402"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
-<script defer src="js/beagu-communication-court-v11406.js?v=20261226-v202228i"></script>
-<script defer src="js/beagu-pocket-court-v2.js?v=20261226-v202228i"></script>
+<script defer src="js/beagu-communication-court-v11406.js?v=20261227-v202228l"></script>
+<script defer src="js/beagu-pocket-court-v2.js?v=20261227-v202228l"></script>
 <script defer src="js/beagu-research-stories-v1.js?v=research-stories-v1"></script>
 <script defer src="js/beagu-regional-stories-v2.js?v=regional-strengths-20261210-r4"></script>
 <script defer src="js/beagu-history-participation-v12802.js?v=20261226-v202228i"></script>
-<script type="module" src="js/beagu-self-survey-v1.js?v=20261227-v202228k"></script>
-<script defer src="js/beagu-levelup-celebration-v1.js?v=20261226-v202228i"></script>
 <script id="tc-survey-script">
 (() => {
 'use strict';
 const el=id=>document.getElementById(id);
-const form=el('surveyFormLink'),share=el('tc-share'),auth=el('tc-auth'),duplicate=el('tc-duplicate');
 const dayMs=86400000,kst=9*3600000,close=Date.parse('2027-02-16T00:00:00+09:00');
 const baseResponses=18797,baseSchools=4177;
 let closed=false,level='checking',checked=false;
 function daysUntil(now){return Math.max(0,Math.floor((close-1+kst)/dayMs)-Math.floor((now+kst)/dayMs));}
 function paint(){
- const confirmed=level==='1'||level==='2';
+ const t=el('tc-title'),i=el('tc-intro');
  el('tc-dashboard').dataset.tier=level;
- el('tc-title').textContent=closed?'함께해 주셔서 감사합니다.':level==='2'?'한 명의 목소리가 우리의 목소리로.':level==='1'?'선생님의 목소리가 더해졌습니다.':'선생님의 학교는 어떤 학교인가요?';
- el('tc-intro').textContent=closed?'2026년 교직문화 조사 종료 예정일이 지났습니다.':level==='2'?'선생님께서 전해주신 목소리가 대한민국 초등학교의 오늘을 기록하고, 더 나은 내일을 열어갑니다.':level==='1'?'선생님의 소중한 경험을 기록해 주셔서 감사합니다. 더 많은 동료의 목소리를 기다립니다.':'선생님의 경험이 누군가에게는 새로운 학교를 선택하는 소중한 길잡이가 됩니다.';
- form.hidden=closed;form.classList.toggle('tc-secondary',confirmed);form.textContent='기존 구글 폼 바로가기 ↗';
- share.hidden=closed||!confirmed;share.textContent=level==='2'?'더 많은 동료에게 조사 알리기 ↗':'동료 선생님께 조사 알리기 ↗';
- auth.hidden=closed||level!=='0';duplicate.hidden=closed||!confirmed;
- if(closed||!confirmed){el('tc-share-fallback').hidden=true;el('tc-share-status').textContent='';}
+ if(t)t.textContent=closed?'함께해 주셔서 감사합니다.':level==='2'?'한 명의 목소리가 우리의 목소리로.':level==='1'?'선생님의 목소리가 더해졌습니다.':'함께 모은 목소리로 보는 교직문화';
+ if(i)i.textContent=closed?'2026년 교직문화 조사 종료 예정일이 지났습니다.':level==='2'?'선생님께서 전해주신 목소리가 대한민국 초등학교의 오늘을 기록하고, 더 나은 내일을 열어갑니다.':level==='1'?'선생님의 소중한 경험을 기록해 주셔서 감사합니다. 더 많은 동료의 목소리를 기다립니다.':'2026 배구지수 교직문화 조사의 참여 현황과 지난 기록입니다. 설문참여에서 선생님의 목소리도 함께 더해 주세요.';
 }
-function dateRefresh(){const now=Date.now();closed=now>=close;const d=daysUntil(now);el('tc-dday').textContent=closed?'종료 예정일 경과':d===0?'D-DAY':'D-'+d;paint();}
+function dateRefresh(){const now=Date.now();closed=now>=close;const d=daysUntil(now);const dd=el('tc-dday');if(dd)dd.textContent=closed?'종료 예정일 경과':d===0?'D-DAY':'D-'+d;paint();}
 function sync(){const badge=el('beaguLevelState');const raw=badge?.dataset.level;level=/^[012]$/.test(raw||'')?raw:'checking';if(level==='2'&&badge?.dataset.provisional==='true')level='1';dateRefresh();}
 window.addEventListener('beagu:level-state-updated',sync);
 window.addEventListener('beagu:participation-logged-out',()=>{level='0';dateRefresh();});
 window.addEventListener('pageshow',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
-auth.addEventListener('click',()=>window.dispatchEvent(new Event('beagu:participation-open')));
-share.addEventListener('click',async()=>{
- if(closed||!(level==='1'||level==='2'))return;
- const url=new URL('survey.html',location.href);url.search='';url.hash='';
- const status=el('tc-share-status'),fallback=el('tc-share-fallback');fallback.hidden=true;status.textContent='';
- const canShare=()=>!closed&&(level==='1'||level==='2');
- try{
-  if(typeof navigator.share==='function'){await navigator.share({title:'2026 배구지수 교직문화 조사',text:'선생님의 경험을 함께 기록해 주세요.',url:url.href});return;}
- }catch(error){if(error?.name==='AbortError')return;}
- if(!canShare())return;
- try{await navigator.clipboard.writeText(url.href);if(canShare())status.textContent='일반 조사 안내 링크를 복사했습니다.';}
- catch(_){if(!canShare())return;fallback.value=url.href;fallback.hidden=false;fallback.focus();fallback.select();status.textContent='아래 링크를 직접 복사해 주세요.';}
-});
 const fmt=n=>n.toLocaleString('ko-KR');
 function renderCounts(row){
  const responses=row?.total_responses,schools=row?.total_schools;
@@ -411,7 +347,7 @@ function renderCounts(row){
  return true;
 }
 async function loadCounts(){
- if(checked||document.hidden||document.documentElement.classList.contains('beagu-referral-pending'))return;
+ if(checked||document.hidden)return;
  checked=true;
  let timeout;
  try{
@@ -419,7 +355,7 @@ async function loadCounts(){
   const ctrl=new AbortController();timeout=setTimeout(()=>ctrl.abort(),5000);
   const {data,error}=await supabaseClient.from('beagu_home_cumulative_stats').select('total_responses,total_schools').eq('id',1).abortSignal(ctrl.signal).single();
   if(error||!renderCounts(data))throw Error('UNAVAILABLE');
- }catch(_){el('tc-data-status').textContent='참여 현황을 잠시 불러오지 못했어요. 설문에는 계속 참여하실 수 있습니다.';}
+ }catch(_){el('tc-data-status').textContent='참여 현황을 잠시 불러오지 못했어요. 잠시 후 다시 확인해 주세요.';}
  finally{clearTimeout(timeout);}
 }
 sync();

@@ -6,7 +6,7 @@ const server = read('supabase/functions/beagu-referral-link-v1/index.ts');
 const ui = read('js/challenge-referral-v1.js');
 const issued = read('js/challenge.js');
 const html = read('challenge.html');
-const landing = read('survey.html');
+const landing = read('participate.html');
 vm.createScript(ui);
 vm.createScript(issued);
 const safeGate = server.indexOf("Deno.env.get('BEAGU_REFERRAL_LINK_ENABLED') !== 'true'");

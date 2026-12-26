@@ -7,7 +7,7 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const pages=['home.html','search.html','search-lv1.html','challenge.html',
  'statistics.html','levels.html','school-report.html',
  'teacher-run.html','teacher-volleyball.html','arcade-history.html',
- 'survey.html','release-policy.html'];
+ 'participate.html','survey.html','release-policy.html'];
 for(const page of pages){
  const html=read(page);
  assert.match(html,/id="beaguLevelState"/,'Shared status on '+page);

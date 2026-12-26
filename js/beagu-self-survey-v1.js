@@ -1885,9 +1885,9 @@ function mountSelfSurvey() {
   refreshStartLabel();
   persist();
 
-  // v2.02.26 — 학교별 조사 링크(survey.html?school=ID, QR의 &qr)는 그 학교를 자체설문에 미리 채운다.
+  // v2.02.26 — 학교별 조사 링크(participate.html?school=ID, QR의 &qr; 옛 survey.html?school=는 참여 페이지로 이동)는 그 학교를 자체설문에 미리 채운다.
   // QR(&qr)로 들어오면 그 학교가 입력된 채로 설문 화면을 바로 연다.
-  // v2.02.28c — 홈 「설문참여」 CTA(survey.html?start=1) 또는 #survey-start 로 들어오면 설문 화면을 바로 연다.
+  // v2.02.28c — 홈 「설문참여」 CTA(participate.html?start=1) 또는 #survey-start 로 들어오면 설문 화면을 바로 연다.
   // QR(&qr) 자동 열기와 겹치지 않게 한 번만 클릭한다.
   let autoStartClicked = false;
   function autoStartFromQuery() {

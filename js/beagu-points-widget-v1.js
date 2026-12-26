@@ -216,7 +216,7 @@
         setTimeout(() => { copyBtn.textContent = currentReferralCode ? '내 초대 링크 복사' : '내 초대 링크 만들기'; }, 2200);
         return;
       }
-      const shareUrl = `${window.location.origin}/survey.html?ref=${encodeURIComponent(code)}`;
+      const shareUrl = `${window.location.origin}/participate.html?ref=${encodeURIComponent(code)}`;
       try {
         await navigator.clipboard.writeText(shareUrl);
         copyBtn.textContent = '초대 링크 복사됨';

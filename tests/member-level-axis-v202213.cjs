@@ -51,7 +51,7 @@ for (const old of ['beagu-mc-howto', 'memberCardLevelHowto', 'beagu-mc-hint', '�
 check('no legacy howto/hint classes anywhere in page', !/beagu-mc-howto(?!-foot)|memberCardLevelHowto|beagu-mc-hint/.test(html));
 
 // 유지: 버튼 3개 · 뒤집기 패널 · 자동 발급 · 생성기
-check('panel buttons kept', panel.includes('id="memberCardChallengeLink"') && panel.includes('href="survey.html"') && panel.includes('href="levels.html"'));
+check('panel buttons kept', panel.includes('id="memberCardChallengeLink"') && panel.includes('href="participate.html"') && panel.includes('href="levels.html"'));
 check('ledger toggle kept', html.includes('<details class="beagu-mc-panel beagu-mc-toggle beagu-mc-ledger-details" id="memberCardLedgerDetails">') && html.includes('<summary>배구공 변동사항 (적립·사용 내역) 보기</summary>'));
 check('position panel is in member toggles group', html.indexOf('id="memberCardToggles"') < html.indexOf('id="memberCardPosition"') && html.indexOf('id="memberCardPosition"') < html.indexOf('id="memberCardSharedToggles"'));
 check('member number auto-issue toggle/button kept', html.includes('id="memberNumberIssueBtn"') && html.includes('id="createMemberCode"') && html.includes('id="memberCardGuest"'));
@@ -59,7 +59,7 @@ check('toggles unchanged count (6 member toggles)', (html.match(/class="beagu-mc
 
 // 캐시 키
 check('css cache key v202228k', html.includes('styles/beagu-member-card-v1.css?v=20261227-v202228k'));
-check('js cache key v202228k', html.includes('js/beagu-member-card-v1.js?v=20261227-v202228k'));
+check('js cache key v202228l', html.includes('js/beagu-member-card-v1.js?v=20261227-v202228l'));
 check('css key not on store.html contract', read('store.html').includes('styles/beagu-member-card-v1.css?v='));
 
 // ── 2. CSS ──────────────────────────────────────────────────────────────────

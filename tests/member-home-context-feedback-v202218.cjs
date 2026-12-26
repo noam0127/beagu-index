@@ -32,8 +32,8 @@ const pages = ['index.html', 'school-qa.html'];
   check('#108 step 1 is 회원번호 받기', guest.includes('1. 회원번호 받기'));
   check('#108 step 2 is 받은 회원번호로 회원증 열기', guest.includes('2. 받은 회원번호로 회원증 열기'));
   check('#108 step 3 is 설문 참여 하지 않고 회원번호 받기', guest.includes('3. 설문 참여 하지 않고 회원번호 받기'));
-  check('#108 step 1 keeps survey link', guest.includes('href="survey.html">설문 참여</a>') && guest.includes('id="memberCardSurveyBtn"'));
-  check('#108 step 1 keeps coupon instruction', guest.includes('「적립코드 등록」에 입력하세요'));
+  check('#108 step 1 keeps survey link', guest.includes('href="participate.html">설문 참여</a>') && guest.includes('id="memberCardSurveyBtn"'));
+  check('#108 step 2 keeps coupon instruction', guest.includes('「적립코드 등록」에 입력해 주세요'));
   check('#108 step 2 keeps login button', guest.includes('id="memberCardLoginBtn"') && guest.includes('>회원번호 로그인</button>'));
   check('#108 step 3 has 회원번호 만들기 button', guest.includes('id="createMemberCode"') && guest.includes('>회원번호 만들기</button>'));
   check('#108 three steps', (guest.match(/class="beagu-mc-guest-step-title"/g) || []).length === 3);
@@ -64,7 +64,7 @@ const pages = ['index.html', 'school-qa.html'];
   check('issue button kept after box', cap.includes('id="memberNumberIssueBtn"'));
   check('bottom copy button kept', html.includes('<button type="button" class="beagu-mc-btn secondary" id="copyMemberNumber">회원번호 복사</button>'));
   check('no card foot added', !cap.includes('beagu-mc-card-foot'));
-  check('cache keys bumped to v202228k', html.includes('styles/beagu-member-card-v1.css?v=20261227-v202228k') && html.includes('js/beagu-member-card-v1.js?v=20261227-v202228k'));
+  check('cache keys bumped to v202228k/l', html.includes('styles/beagu-member-card-v1.css?v=20261227-v202228k') && html.includes('js/beagu-member-card-v1.js?v=20261227-v202228l'));
   check('store css key bumped too', read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202228k'));
 }
 

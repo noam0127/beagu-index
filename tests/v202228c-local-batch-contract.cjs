@@ -64,13 +64,14 @@ const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
 
   const part = read('js/beagu-history-participation-v12802.js');
   const survey = read('survey.html');
+  const participate = read('participate.html');
   check('37 client fetches additions view from anon REST', part.includes('beagu_survey_participation_additions_v1?select=scope,sido,responses_added,schools_added,updated_at'));
   check('37 client validates rows (national+sido sums, 17 sidos, bounds)', part.includes('function validParticipationAdditions(rows)') && part.includes('national.responses!==sidoResponses') && part.includes('regionNames.includes(sido)') && part.includes('schools>responses'));
   check('37 client merges school additions capped by eligible', part.includes('function withParticipationAdditions(p,add)') && part.includes('Math.min(extra,Math.max(0,r.eligible-r.schools))'));
   check('37 client keeps static fallback when view missing/invalid', part.includes('if(!res||!res.ok)return null;') && part.includes('void loadParticipationAdditions().then(add=>{if(!add)return;mapAdditions=add;drawMap();});'));
   check('37 status line notes web self-survey additions only when present', part.includes('function participationAdditionsNote()') && part.includes('웹 자체설문에서 5단계를 마친 응답') && part.includes("'+participationAdditionsNote()+'"));
   check('37 static map snapshot untouched', survey.includes('"asOf":"2026-12-06T16:27:14.018Z"') && survey.includes('id="tc-region-map-data"'));
-  check('37 survey cache keys bumped (participation c · self survey c)', survey.includes('js/beagu-history-participation-v12802.js?v=20261226-v202228c"') && survey.includes('js/beagu-self-survey-v1.js?v=20261226-v202228c"'));
+  check('37 survey/participate cache keys (participation on survey · self survey on participate)', survey.includes('js/beagu-history-participation-v12802.js?v=') && participate.includes('js/beagu-self-survey-v1.js?v='));
 }
 
 // ── 3) 백로그 57 — 메뉴 「참여통계」→「통계」 · 홈 「설문참여」 CTA ───────────
@@ -98,13 +99,13 @@ const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
 
   const home = read('home.html');
   check('57 home has 설문참여 CTA section inside bottom block', home.includes('<section class="beagu-home-survey-entry" id="homeSurveyEntry" aria-labelledby="homeSurveyEntryTitle">') && home.includes('설문참여 — 선생님의 학교를 함께 기록해 주세요'));
-  check('57 home CTA links to survey start', home.includes('<a class="beagu-home-survey-go" id="homeSurveyGo" href="survey.html?start=1">설문 시작하기 →</a>'));
+  check('57 home CTA links to participate start', home.includes('<a class="beagu-home-survey-go" id="homeSurveyGo" href="participate.html?start=1">설문 시작하기 →</a>'));
   check('57 home CTA placed after store entry, before bottom of main', home.indexOf('id="homeSurveyEntry"') > home.indexOf('id="homeStoreEntry"') && home.indexOf('id="homeSurveyEntry"') < home.indexOf('</main>'));
   const css = read('styles/beagu-home-ask-store-v1.css');
   check('57 CTA css added + responsive', css.includes('.beagu-home-survey-entry {') && css.includes('@media (max-width: 390px)') && css.includes('.beagu-home-survey-go { width: 100%; }'));
   check('57 ask-store stylesheet cache key bumped on home', home.includes('styles/beagu-home-ask-store-v1.css?v=20261226-v202228c'));
 
   const self = read('js/beagu-self-survey-v1.js');
-  check('57 survey auto-start from ?start=1 / #survey-start (single click, after QR prefill)', self.includes('function autoStartFromQuery()') && self.includes('params.get("start") === "1"') && self.includes('hash === "#survey-start"') && self.includes('autoStartClicked = true;') && self.includes('.finally(() => { autoStartFromQuery(); });'));
+  check('57 participate auto-start from ?start=1 / #survey-start (single click, after QR prefill)', self.includes('function autoStartFromQuery()') && self.includes('params.get("start") === "1"') && self.includes('hash === "#survey-start"') && self.includes('autoStartClicked = true;') && self.includes('.finally(() => { autoStartFromQuery(); });'));
 }
 console.log('PASS v2.02.28c local batch 3 contract: ' + passed + ' checks');

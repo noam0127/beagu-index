@@ -30,6 +30,7 @@ const memberJs = read('js/beagu-member-card-v1.js');
 const stage1 = read('js/beagu-member-stage1-v1.js');
 const levelup = read('js/beagu-levelup-celebration-v1.js');
 const survey = read('survey.html');
+const participate = read('participate.html');
 const desktopCss = read('styles/beagu-survey-desktop-v1.css');
 const historyJs = read('js/beagu-history-participation-v12802.js');
 const honorJs = read('js/beagu-honor-explorer-v1.js');
@@ -54,7 +55,7 @@ check('changed scripts parse', true);
   check('#108 old 회원 만들기 box deleted', !memberHtml.includes('id="memberStatusPanel"') && !memberHtml.includes('id="memberEnrollment"') && !memberHtml.includes('memberGuestNotice') && !memberHtml.includes('회원번호 생성</button>'));
   const titles = [...memberHtml.matchAll(/class="beagu-mc-guest-step-title">([^<]+)</g)].map((m) => m[1]);
   check('#108 exactly 3 steps with requested titles', titles.length === 3 && titles.join('|') === '1. 회원번호 받기|2. 받은 회원번호로 회원증 열기|3. 설문 참여 하지 않고 회원번호 받기');
-  check('#108 step 1 button 설문 참여 → survey.html', /id="memberCardStepGet"[\s\S]*?<a class="beagu-mc-btn[^"]*" id="memberCardSurveyBtn" href="survey\.html">설문 참여<\/a>/.test(memberHtml));
+  check('#108 step 1 button 설문 참여 → participate.html', /id="memberCardStepGet"[\s\S]*?<a class="beagu-mc-btn[^"]*" id="memberCardSurveyBtn" href="participate\.html">설문 참여<\/a>/.test(memberHtml));
   check('#108 step 2 button 회원번호 로그인', /id="memberCardStepOpen"[\s\S]*?<button[^>]*id="memberCardLoginBtn">회원번호 로그인<\/button>/.test(memberHtml));
   check('#108 step 3 hint sentence', memberHtml.includes('Lv.0 회원증만 필요하면 「회원번호 만들기」로 바로 발급받아요.'));
   check('#108 step 3 button 회원번호 만들기', /id="memberCardStepCreate"[\s\S]*?<button id="createMemberCode" class="beagu-mc-btn[^"]*" type="button" disabled>회원번호 만들기<\/button>/.test(memberHtml));
@@ -81,7 +82,7 @@ check('changed scripts parse', true);
   check('#109 notice branch unchanged (회원증 확인 + 닫기)', noticeBranch.includes('id="beaguLevelUpMemberCardLink"') && noticeBranch.includes('id="beaguLevelUpClose"'));
   check('#109 X close + Escape + focus trap kept', levelup.includes('id="beaguLevelUpCloseX"') && levelup.includes('aria-label="닫기"') && levelup.includes("event.key === 'Escape'") && levelup.includes("overlay.querySelectorAll('a[href], button:not([disabled])')"));
   check('#109 focus still lands on primary', levelup.includes('(primary || closeBtn || closeX)?.focus({ preventScroll: true })'));
-  check('#109 celebration cache key i in script + 4 pages', levelup.includes(`styles/beagu-levelup-celebration-v1.css?v=${REV}`) && ['survey.html', 'member-card.html', 'levels.html', 'challenge.html'].every((p) => read(p).includes(`js/beagu-levelup-celebration-v1.js?v=${REV}`)));
+  check('#109 celebration cache key i in script + 4 pages', levelup.includes(`styles/beagu-levelup-celebration-v1.css?v=${REV}`) && ['participate.html', 'member-card.html', 'levels.html', 'challenge.html'].every((p) => read(p).includes(`js/beagu-levelup-celebration-v1.js?v=${REV}`)));
   check('#109 auth loader key i', read('js/beagu-participation-auth-v2.js').includes(`js/beagu-levelup-celebration-v1.js?v=${REV}`));
 }
 
@@ -109,10 +110,10 @@ check('changed scripts parse', true);
   check('#110 no 「적용 중/미보유」 visible label nodes created', !/document\.createElement\('(?:small|span)'\);\s*\w+\.className\s*=\s*'beagu-mc-design-state'/.test(memberJs) && !/small\.textContent\s*=/.test(memberJs));
   check('#110 save/copy buttons centered', memberHtml.includes('class="beagu-mc-primary-actions beagu-mc-primary-actions--center" id="memberCardActions"') && memberCss.includes('.beagu-mc-primary-actions--center { justify-content: center; }'));
   check('#110 invite split into survey + site blocks', memberHtml.includes('id="memberCardSurveyInvite"') && memberHtml.includes('id="memberCardSiteInvite"') && memberHtml.includes('>설문 참여 초대 링크</h3>') && memberHtml.includes('>사이트 입장 초대 링크</h3>'));
-  check('#110 survey invite keeps referral flow', memberHtml.includes('id="memberCardInviteLink" type="text" readonly aria-label="설문 참여 초대 링크"') && memberJs.includes("api('referral_code', { issue: true })") && memberJs.includes("'/survey.html?ref='"));
+  check('#110 survey invite keeps referral flow', memberHtml.includes('id="memberCardInviteLink" type="text" readonly aria-label="설문 참여 초대 링크"') && memberJs.includes("api('referral_code', { issue: true })") && memberJs.includes("'/participate.html?ref='"));
   check('#110 site invite uses site_invite + ?site_ref=', memberHtml.includes('id="memberCardSiteInviteLink" type="text" readonly aria-label="사이트 입장 초대 링크"') && memberHtml.includes('id="copyMemberSiteInvite"') && memberJs.includes("api('site_invite', {})") && memberJs.includes("'https://baeguindex.com/?site_ref='"));
   check('#110 both invites Lv.1 gated', memberJs.includes("copyInviteBtn.textContent = '설문 초대 링크 만들기';") && memberJs.includes("copySiteInviteBtn.textContent = '사이트 초대 링크 만들기';") && memberJs.includes('LV1_REQUIRED'));
-  check('#110 member card keys k', memberHtml.includes('styles/beagu-member-card-v1.css?v=20261227-v202228k') && memberHtml.includes('js/beagu-member-card-v1.js?v=20261227-v202228k') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202228k'));
+  check('#110 member card keys k/l', memberHtml.includes('styles/beagu-member-card-v1.css?v=20261227-v202228k') && memberHtml.includes('js/beagu-member-card-v1.js?v=20261227-v202228l') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202228k'));
 }
 
 // ── 4. #111·#112·#113 survey ───────────────────────────────────────────────
@@ -127,7 +128,7 @@ check('changed scripts parse', true);
   check('#113 year filter is centered button group', historyJs.includes("make('div','tc-ha-years')") && historyJs.includes("group.setAttribute('role','group')") && historyJs.includes("b.setAttribute('aria-pressed'") && historyJs.includes('years=d.years.slice().reverse()'));
   check('#113 filter/tabs centered CSS', survey.includes('.tc-ha-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:13px}') && survey.includes('.tc-ha-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px;margin-inline:auto;') && survey.includes('.tc-ha-years{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px}'));
   check('#113 year buttons selected style', survey.includes('.tc-ha-years button[aria-pressed="true"]{color:#fff;background:#3458c8;border-color:#3458c8}'));
-  check('#113 survey history i / self-survey k keys', survey.includes(`js/beagu-history-participation-v12802.js?v=${REV}`) && survey.includes('js/beagu-self-survey-v1.js?v=20261227-v202228k'));
+  check('#113 survey history i / participate self-survey l keys', survey.includes(`js/beagu-history-participation-v12802.js?v=${REV}`) && participate.includes('js/beagu-self-survey-v1.js?v=20261227-v202228l'));
 }
 
 // ── 5. #114 honor-hall 최상단 집단 요약 상자 삭제 ─────────────────────────────
@@ -164,7 +165,7 @@ check('changed scripts parse', true);
   check('#1718 ceiling bounce damped not killed', toss.includes('doll.vy = -doll.vy * 0.45;'));
   check('#1718 toss script/css key i in pages + widget loader', read('index.html').includes(`js/beagu-bolly-toss-v1.js?v=${REV}`) && read('index.html').includes(`styles/beagu-bolly-toss-v1.css?v=${REV}`) && widget.includes(`'/js/beagu-bolly-toss-v1.js?v=${REV}'`) && widget.includes(`'js/beagu-bolly-toss-v1.js?v=${REV}'`) && widget.includes(`styles/beagu-bolly-toss-v1.css?v=${REV}`));
   check('#1718 widget key i in pages', read('home.html').includes(`js/beagu-bolly-widget-v1.js?v=${REV}`) && read('survey.html').includes(`js/beagu-bolly-widget-v1.js?v=${REV}`));
-  check('#1718 menu/pocket keys i on 43 pages', fs.readdirSync(root).filter((f) => f.endsWith('.html')).filter((f) => read(f).includes(`js/beagu-communication-court-v11406.js?v=${REV}`)).length === 43 && fs.readdirSync(root).filter((f) => f.endsWith('.html')).filter((f) => read(f).includes(`js/beagu-pocket-court-v2.js?v=${REV}`)).length === 43);
+  check('#1718 menu/pocket keys l on 44 pages', fs.readdirSync(root).filter((f) => f.endsWith('.html')).filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261227-v202228l')).length === 44 && fs.readdirSync(root).filter((f) => f.endsWith('.html')).filter((f) => read(f).includes('js/beagu-pocket-court-v2.js?v=20261227-v202228l')).length === 44);
   check('#1718 no stale c-key comm/pocket/toss in pages', fs.readdirSync(root).filter((f) => f.endsWith('.html')).every((f) => !read(f).includes('beagu-communication-court-v11406.js?v=20261226-v202228c') && !read(f).includes('beagu-pocket-court-v2.js?v=20261226-v202228c')));
 }
 

@@ -77,7 +77,8 @@ check('changed scripts parse (stage1 · member-card · catalog)', true);
 
   // 자체설문 로더·카탈로그 캐시 키
   check('self-survey imports catalog with k key', selfSurvey.includes('./beagu-survey-catalog-v1.js?v=' + REV + '"'));
-  check('survey.html loads self-survey with k key', surveyHtml.includes('js/beagu-self-survey-v1.js?v=' + REV + '"'));
+  const participateHtml = read('participate.html');
+  check('participate.html loads self-survey with l key', participateHtml.includes('js/beagu-self-survey-v1.js?v=20261227-v202228l"'));
 
   // 공개 화면·스크립트·에이전트 안내·데이터에 「교사용 와이파이」가 남지 않는다.
   const offenders = [];
@@ -180,14 +181,14 @@ check('changed scripts parse (stage1 · member-card · catalog)', true);
   // 1번: 설문 1스테이지 문구 한 줄 요약, 적립코드 문단 제거
   check('step 1 has a single concise text', (s1.match(/beagu-mc-guest-step-text/g) || []).length === 1 && s1.includes('설문 1스테이지(13문항)를 마치면 회원번호가 자동 발급되고 배구공 100개(Lv.1)가 쌓여요.'));
   check('step 1 no longer mentions 적립코드', !s1.includes('적립코드'));
-  check('step 1 title row + 설문 참여 link', /class="beagu-mc-guest-step-row"[\s\S]*?<a class="beagu-mc-btn beagu-mc-guest-step-btn" id="memberCardSurveyBtn" href="survey\.html">설문 참여<\/a>/.test(s1));
+  check('step 1 title row + 설문 참여 link', /class="beagu-mc-guest-step-row"[\s\S]*?<a class="beagu-mc-btn beagu-mc-guest-step-btn" id="memberCardSurveyBtn" href="participate\.html">설문 참여<\/a>/.test(s1));
 
   // 2번: 회원번호 로그인 + 적립코드 등록(#couponPanel) 통합
   check('#couponPanel moved inside step 2', s2.includes('<details class="beagu-mc-panel beagu-mc-toggle" id="couponPanel" aria-labelledby="couponPanelTitle">') && memberHtml.indexOf('id="couponPanel"') < guestEnd);
   check('#couponPanel removed from shared toggles below app', !memberHtml.slice(memberHtml.indexOf('id="memberCardSharedToggles"')).includes('id="couponPanel"'));
   check('#couponPanel stays a collapsed details with full content', s2.includes('<summary id="couponPanelTitle">적립코드 등록</summary>') && s2.includes('id="couponCodeInput"') && s2.includes('id="couponRedeemBtn">적립코드 등록</button>') && s2.includes('id="couponStatus"') && !/<details[^>]*id="couponPanel"[^>]*\bopen\b/.test(s2));
   check('step 2 login button + row', /class="beagu-mc-guest-step-row"[\s\S]*?<button type="button" class="beagu-mc-btn beagu-mc-guest-step-btn" id="memberCardLoginBtn">회원번호 로그인<\/button>/.test(s2));
-  check('step 2 text carries coupon instruction', s2.includes('이미 회원번호가 있으면 입력해 회원증을 열어요.') && s2.includes('적립코드가 있으면 아래 「적립코드 등록」에 입력하세요. 회원번호가 자동으로 발급되고 회원증이 열려요.'));
+  check('step 2 text carries coupon instruction + 12/25 shared-code guide', s2.includes('이미 회원번호가 있으면 입력해 회원증을 열어요.') && s2.includes('12/25 이전에 설문에 참여하시고 공용참여코드(2****)를 받으셨다면 아래 「적립코드 등록」에 입력해 주세요. 회원번호가 자동으로 발급되고 회원증이 열려요.'));
   check('login button still opens existing A1 dialog event', memberJs.includes("loginBtn?.addEventListener('click', () => window.dispatchEvent(new Event('beagu:participation-open')));"));
   check('coupon redeem still uses login action with survey token', memberJs.includes("body: JSON.stringify({ action: 'login', code })") && memberJs.includes("'X-Beagu-Survey-Token': surveyToken()"));
 
@@ -214,7 +215,7 @@ check('changed scripts parse (stage1 · member-card · catalog)', true);
   check('stage1 no longer uses unguarded config?.creationReady lock', !stage1.includes('!config?.creationReady'));
 
   // 캐시 키 k
-  check('member-card CSS/JS/stage1 keys k', memberHtml.includes('styles/beagu-member-card-v1.css?v=' + REV) && memberHtml.includes('js/beagu-member-card-v1.js?v=' + REV) && memberHtml.includes('js/beagu-member-stage1-v1.js?v=' + REV));
+  check('member-card CSS k / JS l / stage1 k keys', memberHtml.includes('styles/beagu-member-card-v1.css?v=' + REV) && memberHtml.includes('js/beagu-member-card-v1.js?v=20261227-v202228l') && memberHtml.includes('js/beagu-member-stage1-v1.js?v=' + REV));
   check('store.html member-card CSS key k', read('store.html').includes('styles/beagu-member-card-v1.css?v=' + REV));
 }
 

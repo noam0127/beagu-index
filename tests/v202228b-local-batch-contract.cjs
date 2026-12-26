@@ -56,9 +56,10 @@ for(const page of ['home.html','recent-schools.html','search.html','search-lv1.h
 
 // ── 3) 백로그 56 — survey.html 참여통계 지도 기준·문구 ──────────────────────
 const survey=read('survey.html');
+const participate=read('participate.html');
 const partJs=read('js/beagu-history-participation-v12802.js');
-check('privacy note: school info used for school-level statistics',survey.includes('id="beaguSelfSurveyAnonymityNote" class="tc-privacy-note">입력한 학교는 학교 단위 조사 통계에 쓰이고, 응답 내용은 개인 계정과 연결하지 않습니다. 그 밖의 개인정보는 일괄 받지 않습니다.</p>'));
-check('old misleading wording removed',!survey.includes('학교를 입력하더라도 통계 집계·개별 계정과 연결되지 않으며'));
+check('privacy note: school info used for school-level statistics',participate.includes('id="beaguSelfSurveyAnonymityNote" class="tc-privacy-note">입력한 학교는 학교 단위 조사 통계에 쓰이고, 응답 내용은 개인 계정과 연결하지 않습니다. 그 밖의 개인정보는 일괄 받지 않습니다.</p>'));
+check('old misleading wording removed',!participate.includes('학교를 입력하더라도 통계 집계·개별 계정과 연결되지 않으며'));
 check('map basis label element next to map title',survey.includes('<h2 id="tc-region-map-title">목소리가 모여 우리의 이야기가 됩니다</h2>\n<p class="tc-map-basis" id="tc-region-map-basis">기준일 확인 중 · 공개 학교 기준</p>'));
 check('map basis computed from asOf in JS',partJs.includes("basisText='기준일 '+asOfText+' · 공개 학교 기준'")&&partJs.includes("headingBasis.textContent=basisText")&&partJs.includes("make('div','tc-map-basis',basisText)"));
 check('map svg aria label linked to basis',partJs.includes("'aria-label':'대한민국 17개 시도 참여 지도 · '+basisText"));

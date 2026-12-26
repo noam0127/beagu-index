@@ -25,6 +25,8 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.28l 로컬 배치 11차: 홈 정적 내비에 추가한 「📝 설문참여」 링크를 되돌린다.
+ {const k='<a href="home.html" aria-current="page">🧭 둘러보기</a><a href="participate.html">📝 설문참여</a>';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228l participate nav link');h=h.replace(k,'<a href="home.html" aria-current="page">🧭 둘러보기</a>');}}
  // v2.02.28f: 홈에 더한 정책 푸터 링크·스타일시트(제미니 QA P1 privacy·terms)를 되돌린다.
  {const k='<link rel="stylesheet" href="styles/beagu-policy-footer-v1.css">\n';if(h.includes(k)){assert.equal(h.split(k).length,2,'single policy footer stylesheet');h=h.replace(k,'');}}
  {const k='\n<footer class="beagu-policy-footer" aria-label="약관 및 정책"><nav class="beagu-policy-links" aria-label="개인정보처리방침 및 이용약관"><a href="/privacy.html">개인정보처리방침</a><span class="beagu-policy-sep" aria-hidden="true">·</span><a href="/terms.html">이용약관</a></nav></footer>';if(h.includes(k)){assert.equal(h.split(k).length,2,'single policy footer');h=h.replace(k,'');}}

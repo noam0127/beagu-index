@@ -59,7 +59,7 @@ async function run(browser,width,id){
    }
    if(u.origin!==base)return route.abort();
    if(p==='school-report.html')return route.fulfill({contentType:'text/html',body:html});
-   if(p==='survey.html')return route.fulfill({contentType:'text/html',body:read(p)});
+   if(p==='participate.html'||p==='survey.html')return route.fulfill({contentType:'text/html',body:read(p)});
    if(p.startsWith('js/')&&!scripts.has(p.slice(3,-3)))return route.fulfill({contentType:'application/javascript',body:''});
    if(/^(js|styles|data|assets)\//.test(p)&&fs.existsSync(p))return route.fulfill({path:p});
    return route.abort();

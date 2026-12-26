@@ -96,7 +96,7 @@ module.exports=async function checkMemberCard(browser){
    assert.equal(await page.locator('#memberCardChallengeLink').isVisible(),true,'challenge link visible after opening its toggle');
    assert.equal(await page.locator('#memberCardBenefits').isVisible(),true,'level benefits toggle is present');
    assert.match(await page.locator('#memberHonors').innerText(),/Lv\.1 회원/);
-   assert.ok((await page.locator('#memberCardInviteLink').inputValue()).includes('survey.html?ref=R2X9K4M7Q1'));
+   assert.ok((await page.locator('#memberCardInviteLink').inputValue()).includes('participate.html?ref=R2X9K4M7Q1'));
    assert.ok(await page.locator('#memberCardCapture').evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+2),'member card fits viewport');
 
    // 3) 회원번호 복사와 거부 안내

@@ -54,7 +54,7 @@
  const route=routeFromPath(root.location.pathname);
  if(!route)return;
  // Only allowlisted source codes are consumed; no arbitrary query or referral proof is forwarded.
- // The existing signed referral flow remains at /survey.html.
+ // The existing signed referral flow remains at /participate.html (old /survey.html?ref= redirects there).
  const status=root.document.getElementById("route-status");
  const fallback=root.document.getElementById("route-fallback");
  const timer=new AbortController();

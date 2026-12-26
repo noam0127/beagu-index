@@ -66,6 +66,11 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.28l 로컬 배치 11차: 메뉴 「설문참여」 추가로 communication-court·pocket-court 로더 키를 20261227-v202228l로 올렸다.
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-communication-court-v11406.js?v=20261227-v202228l"').join('js/beagu-communication-court-v11406.js?v=20261226-v202228i"');
+  html=html.split('js/beagu-pocket-court-v2.js?v=20261227-v202228l"').join('js/beagu-pocket-court-v2.js?v=20261226-v202228i"');
+ }
  // v2.02.28k 로컬 배치 10차: 회원증 비회원 3단계 UI 개편으로 member-stage1 로더 키를 20261227-v202228k로 올렸다.
  if(path.endsWith('.html')){
   html=html.split('js/beagu-member-stage1-v1.js?v=20261227-v202228k"').join('js/beagu-member-stage1-v1.js?v=20261226-v202228i"');
@@ -132,7 +137,8 @@ function beforeAuthCache(path,html){
   }
  }
  if(!path.endsWith('.html')||!html.includes('member20261216login'))return html;
- const baseline=execFileSync('git',['show','e1db5e479ce636942db922b931979eaaed5370aa:'+(path==='home.html'?'index.html':path)],{encoding:'utf8',maxBuffer:4*1024*1024});
+ const baselinePath=path==='home.html'?'index.html':path==='participate.html'?'survey.html':path;
+ const baseline=execFileSync('git',['show','e1db5e479ce636942db922b931979eaaed5370aa:'+baselinePath],{encoding:'utf8',maxBuffer:4*1024*1024});
  const tags=/<script(?: defer)? src="(js\/(?:beagu-level-state-v1|beagu-participation-auth-v2|beagu-member-stage1-v1|challenge-access-v1)\.js)\?v=member20261216login"><\/script>/g;
  return html.replace(tags,(tag,asset)=>{
   const matches=[...baseline.matchAll(/<script(?: defer)? src="(js\/[^"?]+)\?v=([\w-]+)"><\/script>/g)].filter(x=>x[1]===asset);

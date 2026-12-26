@@ -26,7 +26,7 @@ const OUT_OF_SCOPE = new Set([
   'teacher-class-diary-entry.html', 'teacher-class-diary-play.html', 'teacher-run-4-preview.html',
 ]);
 const qaPages = htmlFiles.filter((f) => !OUT_OF_SCOPE.has(f));
-check('44개 QA 페이지(기존 42 + 신설 privacy·terms)', qaPages.length === 44 && qaPages.includes('privacy.html') && qaPages.includes('terms.html'));
+check('45개 QA 페이지(기존 42 + privacy·terms + participate)', qaPages.length === 45 && qaPages.includes('privacy.html') && qaPages.includes('terms.html') && qaPages.includes('participate.html'));
 
 const navRe = /<nav id="beagu-primary-nav"[^>]*>([\s\S]*?)<\/nav>/;
 const navPages = htmlFiles.filter((f) => navRe.test(read(f)));
@@ -218,7 +218,7 @@ const navPages = htmlFiles.filter((f) => navRe.test(read(f)));
 
 // ── 5) [P2] 정적 내비게이션 · 라벨 · 스토어 링크 일관성 ─────────────────────
 {
-  check('P2 43 pages carry the shared static primary nav (41 + privacy·terms)', navPages.length === 43 && navPages.includes('privacy.html') && navPages.includes('terms.html'));
+  check('P2 44 pages carry the shared static primary nav (41 + privacy·terms + participate)', navPages.length === 44 && navPages.includes('privacy.html') && navPages.includes('terms.html') && navPages.includes('participate.html'));
   for (const f of htmlFiles) {
     const html = read(f);
     check('P2 ' + f + ' has no inverted nav anchors', !/<a\b[^>]*href="school-qa\.html"[^>]*>[^<]*기본대화/.test(html) && !/<a\b[^>]*href="index\.html"[^>]*>[^<]*둘러보기/.test(html));
