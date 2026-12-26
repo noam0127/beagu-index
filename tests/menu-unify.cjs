@@ -30,7 +30,9 @@ for(const page of ['index.html','school-qa.html']){
  assert.ok(nav,page+' bolly menu exists');
  assert.deepEqual([...nav.matchAll(/<a class="item" href="([^"]+)"/g)].map(x=>x[1]),ROUTES,page+' bolly routes');
  assert.deepEqual([...nav.matchAll(/<a class="item"[^>]*>(?:<svg[\s\S]*?<\/svg>)([^<]+)<\/a>/g)].map(x=>x[1]),LABELS,page+' bolly labels');
- assert.ok(!/[💬🧭🕘☑]/.test(nav),page+' no emoji menu icons');
+ // v2.02.28i #1717: 구독 잠금 항목만 「🔒 Lv.1」로 바뀌었다 — 다른 메뉴 아이콘은 그대로 선 아이콘.
+ assert.match(nav,/<a class="item bolly-sub-lock"[^>]*>🔒 Lv\.1<\/a>/,page+' subscription lock item');
+ assert.ok(!/[💬🧭🕘☑]/.test(nav.replace(/<a class="item bolly-sub-lock"[\s\S]*?<\/a>/,'')),page+' no emoji menu icons');
  assert.match(nav,/<h3>나의 페이지<\/h3>/,page+' group title');
  assert.match(nav,/<h3>구독<\/h3>/,page+' subscription group');
  assert.equal((nav.match(/<svg /g)||[]).length,ROUTES.length,page+' line icons');

@@ -49,18 +49,21 @@ function renderYear(p,d){
 }
 function renderRegion(p,d){
  heading(p,'지역마다 이어온 이야기','2023~2025년 전국 17개 시도에서 학교별 기록이 공개된 학교 수를 연도별로 살펴봅니다.');
- const filters=make('div','tc-ha-filter'),label=make('label','','연도'),select=make('select','');select.id='tc-ha-year';label.htmlFor=select.id;
- d.years.slice().reverse().forEach(y=>{const opt=make('option','',y.year+'년');opt.value=String(y.year);select.append(opt);});
- filters.append(label,select);p.append(filters);
- const c=panel(p);
+ // v2.02.28i #113: 회전(스크롤) 연도 고르개 대신, 가운데 정렬한 선택 버튼으로 연도를 고른다.
+ const filters=make('div','tc-ha-filter'),label=make('span','tc-ha-filter-label','연도'),group=make('div','tc-ha-years');
+ group.setAttribute('role','group');group.setAttribute('aria-label','연도 선택');
+ const years=d.years.slice().reverse(),buttons=years.map(y=>{const b=make('button','',y.year+'년');b.type='button';b.dataset.year=String(y.year);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>choose(y.year));group.append(b);return b;});
+ filters.append(label,group);p.append(filters);
+ const c=panel(p);let selected=years[0].year;
+ function choose(year){if(year===selected&&c.childElementCount)return;selected=year;buttons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.year)===year)));draw();}
  function draw(){
-  c.replaceChildren();const y=d.years.find(x=>String(x.year)===select.value);if(!y)return;
+  c.replaceChildren();const y=d.years.find(x=>x.year===selected);if(!y)return;
   const sorted=y.regions.slice().sort((a,b)=>b.publishedSchools-a.publishedSchools||a.name.localeCompare(b.name,'ko'));
   const max=Math.max(...sorted.map(r=>r.publishedSchools));
   sorted.forEach(r=>{const rate=r.eligibleSchools===null?null:pct(r.publishedSchools,r.eligibleSchools);line(c,r.name,number(r.publishedSchools)+(rate===null?'':' · '+percent(rate)),rate===null?r.publishedSchools:rate,rate===null?max:100);});
   note(c,'함께 기록한 학교 '+number(y.publishedSchools)+' · 비율은 전체 학교 수를 확인할 수 있을 때 표시해요. 학교 수만 있는 막대는 지역 간 상대적인 크기입니다.');
  }
- select.addEventListener('change',draw);draw();window.BeaguRotary?.attachSelect(select);
+ choose(years[0].year);
 }
 function renderRepeat(p,d){
  heading(p,'함께 걸어온 학교들','한 해를 넘어 이어진 학교의 기록입니다.');

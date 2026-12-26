@@ -60,7 +60,7 @@ check('communication-court builds the wordmark for pages without a header brand 
     htmlFiles.every((f) => !read(f).includes('styles/beagu-harmonious-court-v11500.css?v=20261223-menu-unify-r1')));
 }
 check('communication-court menu brand is v202220 on 41 pages',
-  htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261226-v202228c')).length === 43 && // v2.02.28f: privacy·terms 신설
+  htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261226-v202228i')).length === 43 && // v2.02.28f: privacy·terms 신설
   htmlFiles.every((f) => !read(f).includes('js/beagu-communication-court-v11406.js?v=20261225-v20204')));
 
 // ── 2. 설문 시작 버튼 가운데 정렬 ─────────────────────────────────────────────
@@ -140,7 +140,7 @@ check('widget uses rateLimitNotice(res) in both submit paths', (widget.match(/c\
       '짧은 시간에 접수를 여러 번 보내 잠시 쉬어요. 같은 기기에서 10분에 12건까지 접수할 수 있어요. 약 30초 뒤에 다시 시도해 주세요.');
 }
 check('widget script is v202220 on 41 pages (old v202219 gone)',
-  htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202228')).length === 43 && // v2.02.28f: privacy·terms 신설
+  htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202228i')).length === 43 && // v2.02.28f: privacy·terms 신설
   htmlFiles.every((f) => !read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202219')));
 
 console.log('PASS: v2.02.20 menu brand · survey start centering · privacy sheet a11y · rate-limit notice (' + passed + ' checks)');

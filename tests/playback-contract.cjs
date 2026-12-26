@@ -132,11 +132,11 @@ assert.match(preview,/run4-official-submit/);assert.match(read('js/run4-official
  // v2.02.28f: ?owner-device=on — 게임 페이지에도 visit-stats.js를 싣는다(한 줄).
  source=source.replace('\n<script defer src="js/visit-stats.js?v=20261220-owner1"></script>','');
  // v2.02.05 → v2.02.07: every non-chat screen shares the Bolly widget; reverse only its one reviewed script tag (v2.02.07: 위젯 대기 말풍선 안 토스 미니게임 — 캐시 갱신).
- source=source.replace('\n<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202228"></script>','');
+ source=source.replace(/\n<script defer src="js\/beagu-bolly-widget-v1\.js\?v=[\w-]+"><\/script>/,'');
  if(p.endsWith('.html')&&source.includes('beagu-pocket-court-v2')){
   // v2.01.53: every non-Bolly screen shares the Bolly mobile drawer; reverse only its two reviewed asset tags.
-  const pocketScript='<script defer src="js/beagu-pocket-court-v2.js?v=20261224-v20159"></script>',pocketStyle='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">';
-  assert.equal(source.split(pocketScript).length,2,p+' one reviewed pocket drawer script');
+  const pocketScript=(source.match(/<script defer src="js\/beagu-pocket-court-v2\.js\?v=[\w-]+"><\/script>/)||[])[0],pocketStyle='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">';
+  assert.ok(pocketScript&&source.split(pocketScript).length===2,p+' one reviewed pocket drawer script');
   assert.equal(source.split(pocketStyle).length,2,p+' one reviewed pocket drawer stylesheet');
   source=source.replace('\n'+pocketScript,'').replace(pocketStyle+'\n','');
  }

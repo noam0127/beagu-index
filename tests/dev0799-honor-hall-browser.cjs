@@ -50,9 +50,7 @@ module.exports=async function honorHallBrowser(browser){
    const gold=await participation.locator('.honor-catalog-item').filter({hasText:'금메달'}).boundingBox();
    check((await medals.first().boundingBox()).y<gold.y,'distinctions above gold');
    check(await page.locator('.region-honor-tabs [data-region-honor-tab="national"]').count()===1,'national tab preserved');
-   await school.locator('.hex-scope-summary .region-honor-row').waitFor();
-   check((await school.locator('.hex-scope-summary').innerText()).includes('대한민국'),'national summary preserved at top');
-   check(await school.locator('.hex-scope-summary .region-honor-stack > *').count()===3,'top national summary artwork');
+   check(await school.locator('.hex-scope-summary').count()===0,'v2.02.28i #114 top national scope summary box removed');
    await schoolCards.nth(4).locator('strong').filter({hasText:'14개교'}).waitFor();
    check(await schoolCards.count()===9,'five school medals and four trophy categories');
    check(await schoolCards.nth(0).locator('.beagu-honor-medal').count()===1,'school uses real glyph');
@@ -119,15 +117,13 @@ module.exports=async function honorHallBrowser(browser){
     }
    }
    await boot('?hall_scope=office&hall_region=부산&hall_office=동래교육지원청');
-   await school.locator('.hex-scope-summary .region-honor-row').waitFor();
-   check((await school.locator('.hex-scope-summary').innerText()).includes('동래교육지원청'),'selected collective summary');
+   check(await school.locator('.hex-scope-summary').count()===0,'v2.02.28i #114 no scope summary after office boot');
    await schoolCards.nth(5).locator('strong').filter({hasText:'1개교'}).waitFor();
    check(await school.locator('.hex-detail').last().locator('li').count()===1,'office filters global trophy without reranking');
    await boot('',false);
    await schoolCards.first().locator('strong').filter({hasText:'미확인'}).waitFor();
    check(await school.locator('.hex-detail').first().locator('li').count()===0,'incomplete history cannot create sprout schools');
-   await school.locator('.hex-scope-summary').getByText('선택 범위의 집단 훈장 미확인',{exact:true}).waitFor();
-   check(await school.locator('.hex-scope-summary .region-honor-row').count()===0,'incomplete national summary not graded');
+   check(await school.locator('.hex-scope-summary').count()===0,'incomplete national summary not graded');
    check(await page.locator('#honor-collective-national').count()===0,'national collective box removed from honor-hall (v2.02.25)');
    check(await page.locator('#honor-collective-province .region-honor-overview-card, #honor-collective-office .region-honor-overview-card').count()===0,'incomplete collective not graded');
    check(await medals.count()===2,'medal guide independent of history load');

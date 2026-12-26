@@ -174,8 +174,13 @@ const server=http.createServer((req,res)=>{
      await controls.nth(index).click();
      strictAssert.match(await archive.innerText(),pattern);
      if(index===1){strictAssert.doesNotMatch(await archive.innerText(),/참여율 미확정/);strictAssert.equal(await archive.locator('.tc-ha-label strong').count(),17);for(const value of await archive.locator('.tc-ha-label strong').allTextContents())strictAssert.match(value,/^[\d,]+개교(?: · \d+(?:\.\d+)?%)?$/);
-      const picker=archive.locator('.tc-ha-filter .beagu-rotary-track');
-      if(await picker.count()){await chooseYearControl(picker,picker.locator('[data-rotary-value="2024"]'));strictAssert.equal(await archive.locator('#tc-ha-year').inputValue(),'2024');strictAssert.equal(await archive.locator('.tc-ha-label strong').count(),17);}
+      // v2.02.28i #113: 회전(스크롤) 연도 고르개 대신 가운데 정렬한 선택 버튼
+      const yearButtons=archive.locator('.tc-ha-years button');
+      strictAssert.equal(await yearButtons.count(),3,'three year buttons 2025/2024/2023');
+      await yearButtons.filter({hasText:'2024년'}).click();
+      strictAssert.equal(await yearButtons.filter({hasText:'2024년'}).getAttribute('aria-pressed'),'true');
+      strictAssert.equal(await archive.locator('.tc-ha-label strong').count(),17);
+      strictAssert.equal(await archive.locator('.tc-ha-filter .beagu-rotary-shell, #tc-ha-year').count(),0,'no rotary/scroll year picker');
      }
      strictAssert.equal(await controls.nth(index).getAttribute('aria-pressed'),'true');
      strictAssert.ok(await archive.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'history tab horizontal overflow');

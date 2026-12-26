@@ -27,7 +27,8 @@
   if (window.BeaguBollyToss && window.BeaguBollyToss.version === "v2.02.28") return;
 
   const NS = "http://www.w3.org/2000/svg";
-  const TOSS_GRAVITY = 900;
+  // v2.02.28i #1718: 발사 높이를 크게 올리고 체공 시간을 주기 위해 중력 900 → 430.
+  const TOSS_GRAVITY = 430;
   const TOSS_SURVIVE_MS = 10000;
   const TOSS_LEVEL_API = "https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api";
   const TOSS_EXIT_AWARD_WAIT_MS = 1400;
@@ -350,9 +351,12 @@
       hits += 1;
       hitsEl.textContent = "토스 " + hits + "회";
       // 상·좌·우로 불규칙하게 튕긴다 — 좌우 방향과 위로 솟는 힘을 매번 다르게.
+      // v2.02.28i #1718: 위로 상당히 많이 — 천장까지 남은 거리의 82%~122%를 노려 매번 높이·상승 속도가 다르다.
+      // (천장에 닿으면 남은 속도만큼 살짝 튀고 다시 떠오를 시간을 준다.)
       const dir = Math.random() < 0.5 ? -1 : 1;
       doll.vx = dir * (70 + Math.random() * 180);
-      const rise = Math.max(floorY * (0.5 + Math.random() * 0.35), doll.y - floorY * (0.04 + Math.random() * 0.3));
+      const headroom = Math.max(24, doll.y - 1);
+      const rise = Math.max(24, headroom * (0.82 + Math.random() * 0.4));
       doll.vy = -Math.sqrt(2 * TOSS_GRAVITY * Math.max(24, rise));
       if (doll.y < 1) doll.y = 1;
       if (!reduced && doll.el) {

@@ -78,11 +78,13 @@ module.exports=async function checkMemberCard(browser){
    assert.equal(await page.evaluate(()=>{const m=document.querySelector('main');const vis=[...m.children].filter(el=>!el.hidden&&!el.classList.contains('beagu-mc-sr-only')&&el.getBoundingClientRect().height>0);return vis[0]?.id;}),'memberCardApp','member card is the first visible block for members');
    assert.equal(await page.locator('#memberCardApp').evaluate(el=>el.querySelector('.beagu-mc-card-wrap').firstElementChild.id),'memberCardCapture','card is first inside app');
    assert.equal(await page.evaluate(()=>document.getElementById('memberCardCapture').getBoundingClientRect().top < document.getElementById('memberCardToggles').getBoundingClientRect().top),true,'toggles are below the card');
-   for(const id of ['memberCardHonorsPanel','memberCardLedgerDetails','memberCardInvitePanel','memberCardDesigns','memberCardPosition','memberCardAuthPanel']){
+   for(const id of ['memberCardLedgerDetails','memberCardInvitePanel','memberCardPosition','memberCardAuthPanel']){
     assert.equal(await page.locator('#'+id).getAttribute('open'),null,id+' toggle closed by default');
    }
    assert.equal(await page.locator('#memberCardCapture .beagu-mc-card-foot').count(),0,'card foot text removed');
-   assert.equal(await page.locator('#memberCardCapture #memberHonors').count(),0,'honors moved out of the card into a toggle');
+   assert.equal(await page.locator('#memberCardCapture #memberHonors').count(),1,'v2.02.28i #110: honors sit inside the card on the right');
+   assert.equal(await page.locator('#memberCardHonorsPanel, #memberCardDesigns').count(),0,'v2.02.28i #110: honors/design toggle boxes removed');
+   assert.equal(await page.locator('#memberCardDesignList button').count(),5,'v2.02.28i #110: five design boxes in one row');
    assert.equal((await page.locator('#memberCardBalls').innerText()).trim(),'100개');
    assert.match(await page.locator('#memberCardLevelTag').innerText(),/^Lv\.1$/);
    assert.equal(await page.locator('#memberCardLedgerDetails').getAttribute('open'),null,'ledger collapsed by default');
@@ -91,7 +93,6 @@ module.exports=async function checkMemberCard(browser){
    await page.locator('#memberCardPosition summary').click();
    assert.equal(await page.locator('#memberCardChallengeLink').isVisible(),true,'challenge link visible after opening its toggle');
    assert.equal(await page.locator('#memberCardBenefits').isVisible(),true,'level benefits toggle is present');
-   await page.locator('#memberCardHonorsPanel summary').click();
    assert.match(await page.locator('#memberHonors').innerText(),/Lv\.1 회원/);
    assert.ok((await page.locator('#memberCardInviteLink').inputValue()).includes('survey.html?ref=R2X9K4M7Q1'));
    assert.ok(await page.locator('#memberCardCapture').evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+2),'member card fits viewport');

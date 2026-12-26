@@ -27,22 +27,28 @@ const pages = ['index.html', 'school-qa.html'];
   const m = html.match(/<section class="beagu-mc-guest" id="memberCardGuest"[\s\S]*?<\/section>/);
   check('guest box exists', !!m);
   const guest = m[0];
-  check('guest lead is short', guest.includes('<p id="memberCardGuestText">회원번호만 받으면 회원증이 자동으로 열려요. 아래 두 단계만 보면 돼요.</p>'));
-  check('step 1 is 회원번호 받기', guest.includes('① 회원번호 받기'));
-  check('step 2 is 받은 회원번호로 회원증 열기', guest.includes('② 받은 회원번호로 회원증 열기'));
-  check('step 1 keeps survey link', guest.includes('href="survey.html">설문 참여하기</a>'));
-  check('step 1 keeps coupon instruction', guest.includes('「적립코드 등록」에 입력하세요'));
-  check('step 2 keeps login button', guest.includes('id="memberCardLoginBtn"'));
-  check('two steps only', (guest.match(/class="beagu-mc-guest-step-title"/g) || []).length === 2);
+  // v2.02.28i #108: 상단 안내문 삭제 · 3단계(회원번호 받기 / 회원번호로 회원증 열기 / 설문 참여 하지 않고 회원번호 받기) + 각 설명 우측 버튼
+  check('#108 guest lead removed', guest.includes('<p id="memberCardGuestText" hidden></p>') && !guest.includes('회원번호만 받으면 회원증이 자동으로 열려요'));
+  check('#108 step 1 is 회원번호 받기', guest.includes('1. 회원번호 받기'));
+  check('#108 step 2 is 받은 회원번호로 회원증 열기', guest.includes('2. 받은 회원번호로 회원증 열기'));
+  check('#108 step 3 is 설문 참여 하지 않고 회원번호 받기', guest.includes('3. 설문 참여 하지 않고 회원번호 받기'));
+  check('#108 step 1 keeps survey link', guest.includes('href="survey.html">설문 참여</a>') && guest.includes('id="memberCardSurveyBtn"'));
+  check('#108 step 1 keeps coupon instruction', guest.includes('「적립코드 등록」에 입력하세요'));
+  check('#108 step 2 keeps login button', guest.includes('id="memberCardLoginBtn"') && guest.includes('>회원번호 로그인</button>'));
+  check('#108 step 3 has 회원번호 만들기 button', guest.includes('id="createMemberCode"') && guest.includes('>회원번호 만들기</button>'));
+  check('#108 three steps', (guest.match(/class="beagu-mc-guest-step-title"/g) || []).length === 3);
+  check('#108 step buttons follow each description (right side)', (guest.match(/class="beagu-mc-btn[^"]*beagu-mc-guest-step-btn"/g) || []).length === 3);
+  check('#108 old 회원 만들기 box deleted', !html.includes('id="memberStatusPanel"') && !html.includes('id="memberEnrollment"') && !html.includes('memberGuestNotice'));
   for (const old of [
     '회원증을 만들고 배구공을 모아 보세요. 회원번호는 아래 방법 중 하나로 바로 만들어집니다.',
     '회원증을 만들면 회원번호가 발급됩니다.',
     '기존 공용참여코드를 적립코드에 입력하면 회원번호가 자동 발급되고',
     'Lv.0 회원증이 필요하면 아래 <strong>회원 만들기</strong>',
     'id="memberCardGuestIssueNote"',
+    'id="memberCardGuestFoot"',
   ]) check('guest box removed old text: ' + old.slice(0, 24), !guest.includes(old));
   check('shared conversion box stays', guest.includes('id="memberCardSharedBox"') && guest.includes('id="memberCardConvertBtn"'));
-  check('Lv.0 hint stays', guest.includes('Lv.0 회원증만 필요하면 아래 「회원 만들기」에서 회원번호를 만들 수 있어요.'));
+  check('#108 Lv.0 hint stays under step 3', guest.includes('Lv.0 회원증만 필요하면 「회원번호 만들기」 버튼에서 회원번호를 만들 수 있어요.'));
 }
 
 // ── 2. member-card.html — 회원번호 강조 + 바로 복사 ─────────────────────────
@@ -58,8 +64,8 @@ const pages = ['index.html', 'school-qa.html'];
   check('issue button kept after box', cap.includes('id="memberNumberIssueBtn"'));
   check('bottom copy button kept', html.includes('<button type="button" class="beagu-mc-btn secondary" id="copyMemberNumber">회원번호 복사</button>'));
   check('no card foot added', !cap.includes('beagu-mc-card-foot'));
-  check('cache keys bumped to v202218', html.includes('styles/beagu-member-card-v1.css?v=20261226-v202228') && html.includes('js/beagu-member-card-v1.js?v=20261226-v202218'));
-  check('store css key bumped too', read('store.html').includes('styles/beagu-member-card-v1.css?v=20261226-v202228'));
+  check('cache keys bumped to v202228i', html.includes('styles/beagu-member-card-v1.css?v=20261226-v202228i') && html.includes('js/beagu-member-card-v1.js?v=20261226-v202228i'));
+  check('store css key bumped too', read('store.html').includes('styles/beagu-member-card-v1.css?v=20261226-v202228i'));
 }
 
 // ── 3. CSS — 강조 상자·복사 버튼·피드백 ────────────────────────────────────
@@ -78,7 +84,7 @@ const pages = ['index.html', 'school-qa.html'];
 
 // ── 4. JS — 회원번호 복사·피드백 ────────────────────────────────────────────
 {
-  check('js guest guide text updated', js.includes("const GUEST_GUIDE_TEXT = '회원번호만 받으면 회원증이 자동으로 열려요. 아래 두 단계만 보면 돼요.';"));
+  check('js guest guide text removed (#108)', js.includes("const GUEST_GUIDE_TEXT = '';") && !js.includes("GUEST_GUIDE_TEXT = '회원번호만 받으면"));
   for (const token of [
     "const numberBox = byId('memberCardNumberBox');",
     "const inlineCopyBtn = byId('copyMemberNumberInline');",

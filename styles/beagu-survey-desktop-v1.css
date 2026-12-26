@@ -19,7 +19,8 @@
   .beagu-page-survey .tc-hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(280px, 350px);
-    grid-template-rows: repeat(4, auto);
+    /* v2.02.28i #111: 조사 이름·제목·소개 문구를 왼쪽 열의 세로(수직선) 가운데에 놓는다. */
+    grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
     column-gap: clamp(24px, 4vw, 56px);
     row-gap: 8px;
     align-items: center;
@@ -27,31 +28,31 @@
   }
   .beagu-page-survey .tc-hero > .tc-kicker {
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 2;
     margin-bottom: 0;
-    align-self: end;
+    align-self: center;
   }
   .beagu-page-survey .tc-hero > #tc-title {
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 3;
     margin: 0;
     font-size: clamp(28px, 2.6vw, 37px);
     line-height: 1.28;
   }
   .beagu-page-survey .tc-hero > #tc-intro {
     grid-column: 1;
-    grid-row: 3;
+    grid-row: 4;
     max-width: 55ch;
     margin: 0;
     font-size: 15px;
   }
   .beagu-page-survey .tc-hero > #referralNotice {
     grid-column: 1;
-    grid-row: 4;
+    grid-row: 5;
   }
   .beagu-page-survey .tc-hero > .tc-actions {
     grid-column: 2;
-    grid-row: 1 / 5;
+    grid-row: 1 / 6;
     align-self: center;
     margin-top: 0;
   }
@@ -277,6 +278,8 @@
     text-wrap: balance;
     word-break: keep-all;
   }
+  /* v2.02.28i #111: 왼쪽 열 문구 묶음을 세로 가운데에 맞춰 위·아래 여백을 고르게 한다. */
+  .beagu-page-survey .tc-hero > .tc-kicker { margin-top: 0; }
   .beagu-page-survey .tc-hero > #tc-intro {
     margin-inline: auto;
     max-width: 46ch;
