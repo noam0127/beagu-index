@@ -19,7 +19,8 @@ const currentRunner=await readFile("teacher-run.html","utf8");
 // Current 4.0 lifecycle, physics and replay are independently checked by the
 // actual-page Chromium suite and 4.0 rule contracts, not by 3.0 source regexes.
 const runner=execFileSync("git",["show","8bc306ae6f4633937a84af6b56f0f000c286fa02:teacher-run.html"],{encoding:"utf8",maxBuffer:4*1024*1024});
-assert.equal(releaseContract.stripHonorGame(currentRunner,"teacher-run.html",JSON.parse(await readFile("release-info.json","utf8")).version),await readFile("teacher-run-4-preview.html","utf8"));
+// v2.02.28f: teacher-run.html 에만 더한 visit-stats 한 줄은 4.0 preview 와의 비교에서 제외한다(v1111-light-touch-contract 와 같은 규칙).
+assert.equal(releaseContract.stripHonorGame(currentRunner.replace('<script defer src="js/visit-stats.js?v=20261220-owner1"></script>\n',''),"teacher-run.html",JSON.parse(await readFile("release-info.json","utf8")).version),await readFile("teacher-run-4-preview.html","utf8"));
 assert.match(currentRunner,/<title>험난한 교직생활 — 정년까지 살아남아라 \| 배구지수<\/title>/);
 assert.match(currentRunner,/BeaguRun4Rules/);assert.match(currentRunner,/class="hud" hidden/);
 assert.match(currentRunner,/data-game-lv1-form/);assert.match(currentRunner,/recordPolicy\.save\(localStorage,result\)/);assert.doesNotMatch(currentRunner,/new window\.ArcadeLeaderboard\("teacher_run_retirement"/);
