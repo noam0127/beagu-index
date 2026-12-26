@@ -21,6 +21,9 @@ import {
   getAnswerPrompts,
   getAssistantSystems,
   getAssistantPayloads,
+  getGroqPrompts,
+  getGroqSystems,
+  getGroqUsers,
   getCalls,
   getUsage,
   initEdgeHarness,
@@ -29,6 +32,7 @@ import {
   setAnswerText,
   setAiOutput,
   setAssistantReply,
+  setGroqStatus,
 } from "./helpers/school-qa-edge-harness.mjs";
 
 before(initEdgeHarness);
@@ -1730,4 +1734,129 @@ test("100회차: 상담 문장 제공자 일시 실패(503)는 같은 제공자�
   const gemini = getCalls().filter((c) => c.url.includes("generativelanguage.googleapis.com"));
   assert.equal(gemini.length, 2); // 1차 503 → 같은 제공자 1회 재시도 → 실패 → 폴백
   assert.ok(String(r.data.answer).includes("잠시 뒤 같은 질문을 다시 보내 주시면"));
+});
+
+
+test("101회차: 인터넷 접속 환경(580·584)·보건지원강사(584)·비정기전보(581)·기초학력 경북 계획안(592)·녹음 전화(595)·출결 증빙 위·변조(597)가 상담 경로로 가고 서비스 FAQ가 가로채지 않는다", async () => {
+  // 580·584 — 와이파이(작은 대화·교권 FAQ 아님) · 보건지원강사 · 비정기전보 · 기초학력 · 녹음 전화 · 출결 증빙
+  for (const [q, blockText, chip] of [
+    ["와이파이 있는 학교면 디지털 수업하기 편하죠?", "[인터넷 접속 환경 — 설치·실제 이용 경험·공간별 안정성·만족도를 분리한다", "와이파이 설치와 실제 접속 차이"],
+    ["와이파이 때문에 교직문화가 나쁘다는 말인가요?", "[인터넷 접속 환경", "와이파이 설치와 실제 접속 차이"],
+    ["교무실 인터넷은 좋다는데 교실도 괜찮을까요?", "[인터넷 접속 환경", "와이파이 설치와 실제 접속 차이"],
+    ["법에 보조인력 둘 수 있다던데, 당뇨 학생 있는 우리 반에도 강사가 오나요?", "[보건지원강사·건강취약학생 — 법 근거(재량)·예산·실제 배치를 세 층으로 나눈다", "보건지원강사 법 근거(재량)와 배치 세 층"],
+    ["경기 보건지원강사 예산이 전액 삭감됐다면서요? 전국 다 없어지는 거예요?", "[보건지원강사·건강취약학생", "보건지원강사 법 근거(재량)와 배치 세 층"],
+    ["아나필락시스 학생이 있는데 위급하면 제가 주사 놔야 하나요?", "[보건지원강사·건강취약학생", "보건지원강사 법 근거(재량)와 배치 세 층"],
+    ["비정기전보 신청하면 원하는 학교로 갈 수 있나요?", "[비정기전보의 두 얼굴 — 징계성 기본형과 보호·희망 통로를 섞지 않는다", "비정기전보 기본형은 징계성인가"],
+    ["임신했는데 만기 전이라 못 옮긴대요.", "[비정기전보의 두 얼굴", "비정기전보 기본형은 징계성인가"],
+    ["농어촌학교 3년 됐는데 일찍 나갈 수 있나요?", "[비정기전보의 두 얼굴", "비정기전보 기본형은 징계성인가"],
+    ["교권침해를 겪어서 학기 중에 옮기고 싶어요.", "[비정기전보의 두 얼굴", "비정기전보 기본형은 징계성인가"],
+    ["전보 희망서를 냈는데 취소할 수 있나요?", "[비정기전보의 두 얼굴", "비정기전보 기본형은 징계성인가"],
+    ["법으로 기초학력 전담교사 의무배치 됐죠?", "[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준]", "기초학력 전담교사 의무배치 단계"],
+    ["경북 초등학교는 내년에 다 전담교사 생기나요?", "[교원 법률지원단·기초학력 전문교원", "기초학력 전담교사 의무배치 단계"],
+    ["내년에 기초학력 전담교사가 오면 담임 부담이 줄까요?", "[교원 법률지원단·기초학력 전문교원", "기초학력 전담교사 의무배치 단계"],
+    ["녹음 전화가 있으면 혼자 민원받아도 되겠죠?", "[녹음 전화와 민원 공동 대응 — 장비 접근과 실제 지원을 분리한다", "녹음 전화와 민원 공동 대응"],
+    ["민원 전화 녹음하면 법적으로 효력 있나요?", "[녹음 전화와 민원 공동 대응", "녹음 전화와 민원 공동 대응"],
+    ["AI로 진단서 위조한 초등학생이 730명이라면서요?", "[AI 출결 증빙서류 위·변조(2026-12-21 교육부 발표)", "AI 진단서 위조 219개교·730명 구분"],
+    ["NEIS가 이제 위조 서류를 자동으로 걸러주나요?", "[AI 출결 증빙서류 위·변조", "AI 진단서 위조 219개교·730명 구분"],
+    ["진단서가 수상한데 학부모한테 위조 아니냐고 바로 물어봐도 될까요?", "[AI 출결 증빙서류 위·변조", "AI 진단서 위조 219개교·730명 구분"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.intent, "teacher_support", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes(blockText), q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // 🧠 배치 107 — 조퇴 사유 통제·학운위 월권은 상담 경로와 전용 칩으로(민원·교권 표에 먹히지 않게)
+  for (const [q, first] of [
+    ["조퇴는 교사의 권리가 아니고 허가사항이라며 사유를 다 적으라고 해요", "조퇴 사유 통제·허가사항 프레임 대응"],
+    ["학부모가 학운위 월권 행사로 민원을 계속 넣어요", "학운위 월권 민원 확인·제기 경로"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.support_kind, "career", q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, first, q);
+  }
+  // 기존 기초학력·다문화 가드 무회귀
+  resetEdgeHarness();
+  const bl = await askEdge("기초학력 보장법 제9조가 의무 배치인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal((bl.data.follow_ups || [])[0]?.label, "우리 학교 학습지원 담당교원 지정·시수 조정 확인");
+  resetEdgeHarness();
+  const dm = await askEdge("다문화 연구학교가 뭐예요?", { level: 1, aiLevel: "basic" });
+  assert.equal(dm.data.status, "clarify");
+});
+
+test("101회차: 첫 제공자가 실패하면 백업(Groq)은 제한된 근거 묶음(경량 프롬프트)으로 실제 AI 답을 살린다", async () => {
+  const prevOrder = process.env.QA_AI_PROVIDER_ORDER;
+  process.env.QA_AI_PROVIDER_ORDER = "gemini,groq";
+  process.env.GROQ_API_KEY = "test-groq-key";
+  process.env.GROQ_MODEL = "openai/gpt-oss-120b";
+  try {
+    // 1) 단일 정책(보건지원강사) — 전체 프롬프트는 Gemini에, 경량 프롬프트는 Groq에
+    resetEdgeHarness();
+    setAssistantStatus(503);
+    const r = await askEdge("경기 보건지원강사 예산이 전액 삭감됐다면서요? 전국 다 없어지는 거예요?", { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer");
+    assert.equal(r.data.reply_source, "ai");
+    const fullSys = getAssistantSystems().at(-1) ?? "";
+    const groqSys = getGroqSystems().at(-1) ?? "";
+    assert.ok(fullSys.length > 50000, `full sys ${fullSys.length}`);
+    assert.ok(groqSys.length <= 5700, `groq sys ${groqSys.length}`);
+    assert.ok(groqSys.includes("근거 카드 | 보건지원강사"));
+    assert.ok(groqSys.includes("관할:"));
+    assert.ok(groqSys.includes("경기 한 지역 결정"));
+    assert.equal(groqSys.includes("현장 고충·은어 이해"), false);
+    const gu = JSON.parse(getGroqUsers().at(-1));
+    assert.equal(gu.mode, "backup_limited_evidence");
+    assert.equal(gu.question, "경기 보건지원강사 예산이 전액 삭감됐다면서요? 전국 다 없어지는 거예요?");
+    // 2) 두 정책이 함께 걸리면 카드 둘 다 유지(비정기전보 + 시도교류·전보유예)
+    resetEdgeHarness();
+    setAssistantStatus(503);
+    const r2 = await askEdge("농어촌학교 3년 됐는데 일찍 나갈 수 있나요?", { level: 1, aiLevel: "basic" });
+    assert.equal(r2.data.reply_source, "ai");
+    const g2 = getGroqSystems().at(-1) ?? "";
+    assert.ok(g2.includes("근거 카드 | 비정기전보"));
+    assert.ok(g2.includes("근거 카드 | 시도교류·전보유예"));
+    assert.ok(g2.length <= 5700, `groq sys2 ${g2.length}`);
+    // 3) 근거 카드가 없으면 수치를 지어내지 말라는 안내를 넣는다
+    resetEdgeHarness();
+    setAssistantStatus(503);
+    const r3 = await askEdge("업무분장이 공평하지 않은 것 같아요", { level: 1, aiLevel: "basic" });
+    assert.equal(r3.data.reply_source, "ai");
+    assert.ok((getGroqSystems().at(-1) ?? "").includes("[검색된 근거 카드 없음]"));
+    // 4) FAQ는 참고 기준을 그대로 근거로(카드 없음)
+    resetEdgeHarness();
+    setAssistantStatus(503);
+    const r4 = await askEdge("잠금이랑 미공개는 뭐가 달라요?", { level: 1, aiLevel: "basic" });
+    assert.equal(r4.data.status, "service_answer");
+    assert.equal(r4.data.reply_source, "ai");
+    const g4 = getGroqSystems().at(-1) ?? "";
+    assert.ok(g4.includes("참고 기준"));
+    assert.equal(g4.includes("[검색된 근거 카드 없음]"), false);
+    // 5) 예산을 넘으면 무조건 자르지 않고 초과 사실과 빠진 주제를 밝힌다
+    resetEdgeHarness();
+    setAssistantStatus(503);
+    const r5 = await askEdge("와이파이·보건지원강사·비정기전보·기초학력 전담교사·녹음 전화·진단서 위조·교부금·교원 수급·학교 안전 강화 방안·진로교육 희망직업·교권침해 41.8% 각각 설명해 주세요.", { level: 1, aiLevel: "basic" });
+    assert.equal(r5.data.reply_source, "ai");
+    const g5 = getGroqSystems().at(-1) ?? "";
+    assert.ok(g5.includes("[근거 예산 초과]"));
+    assert.ok(g5.length <= 5900, `groq sys5 ${g5.length}`);
+    // 6) 백업도 실패하면 일반 폴백(거짓 AI 표시 없음)
+    resetEdgeHarness();
+    setAssistantStatus(503);
+    setGroqStatus(503);
+    const r6 = await askEdge("경기 보건지원강사 예산이 전액 삭감됐다면서요? 전국 다 없어지는 거예요?", { level: 1, aiLevel: "basic" });
+    assert.equal(r6.data.reply_source, "fallback");
+    // 7) 첫 제공자가 정상이면 Groq는 불리지 않는다(전체 프롬프트 그대로)
+    resetEdgeHarness();
+    const r7 = await askEdge("경기 보건지원강사 예산이 전액 삭감됐다면서요? 전국 다 없어지는 거예요?", { level: 1, aiLevel: "basic" });
+    assert.equal(r7.data.reply_source, "ai");
+    assert.equal(getGroqSystems().length, 0);
+  } finally {
+    if (prevOrder === undefined) delete process.env.QA_AI_PROVIDER_ORDER; else process.env.QA_AI_PROVIDER_ORDER = prevOrder;
+    delete process.env.GROQ_API_KEY;
+    delete process.env.GROQ_MODEL;
+    resetEdgeHarness();
+  }
 });

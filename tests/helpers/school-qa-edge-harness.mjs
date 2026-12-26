@@ -43,6 +43,12 @@ const state = {
   assistantPrompts: [],
   assistantPayloads: [],
   assistantSystems: [],
+  // 101회차 — 백업 제공자(Groq) 모의 응답 상태. QA_AI_PROVIDER_ORDER에 groq이 들어 있을 때만 불린다.
+  groqStatus: 200,
+  groqReply: null,
+  groqSystems: [],
+  groqUsers: [],
+  groqPrompts: [],
   answerPrompts: [],
   answerSystems: [],
   calls: [],
@@ -163,6 +169,27 @@ async function mockFetch(url, init = {}) {
     method: init.method ?? "GET",
     body: typeof init.body === "string" ? init.body : null,
   });
+  // 101회차 — 백업 제공자(Groq, OpenAI 호환 chat/completions) 모의. 제한된 근거 묶음(경량 프롬프트)이 오는지 기록한다.
+  if (u.includes("api.groq.com")) {
+    const body = JSON.parse(init.body);
+    const msgs = Array.isArray(body.messages) ? body.messages : [];
+    const sys = msgs.find((m) => m.role === "system")?.content ?? "";
+    const usr = msgs.find((m) => m.role === "user")?.content ?? "";
+    state.groqSystems.push(sys);
+    state.groqUsers.push(usr);
+    let usrPayload = {};
+    try { usrPayload = JSON.parse(usr); } catch (_) { /* ignore */ }
+    state.groqPrompts.push(typeof usrPayload.question === "string" ? usrPayload.question : "");
+    if (state.groqStatus !== 200) {
+      return jsonResponse({ error: { message: "rate_limit_exceeded", type: "tokens" } }, state.groqStatus);
+    }
+    const reply = typeof state.groqReply === "string"
+      ? state.groqReply
+      : (typeof usrPayload.faq_reference?.answer === "string" && usrPayload.faq_reference.answer.trim()
+        ? usrPayload.faq_reference.answer
+        : "교무실에서 쓰시는 인터넷이 좋다는 응답만으로 교실까지 잘 된다고 말할 수는 없어요. 교실 자료가 없으면 확인할 항목으로 남기는 게 좋겠어요.");
+    return jsonResponse({ choices: [{ message: { content: reply } }] });
+  }
   if (u.includes("generativelanguage.googleapis.com")) {
     const body = JSON.parse(init.body);
     const promptText = body.contents?.[0]?.parts?.[0]?.text ?? "{}";
@@ -388,6 +415,11 @@ export function resetEdgeHarness() {
   state.assistantPrompts = [];
   state.assistantPayloads = [];
   state.assistantSystems = [];
+  state.groqStatus = 200;
+  state.groqReply = null;
+  state.groqSystems = [];
+  state.groqUsers = [];
+  state.groqPrompts = [];
   state.answerPrompts = [];
   state.answerSystems = [];
   state.calls = [];
@@ -424,6 +456,12 @@ export function setAssistantReply(text) {
 export function setAssistantStatus(status) {
   state.assistantStatus = status;
 }
+// 101회차 — 백업 제공자(Groq) 모의 상태·응답과 기록 열람.
+export function setGroqStatus(status) { state.groqStatus = status; }
+export function setGroqReply(text) { state.groqReply = text; }
+export function getGroqSystems() { return state.groqSystems.slice(); }
+export function getGroqUsers() { return state.groqUsers.slice(); }
+export function getGroqPrompts() { return state.groqPrompts.slice(); }
 // 질문 해석(plan) 요청을 실패시키는 제공자 장애 상태 코드(예: 503).
 export function setAiStatus(status) {
   state.aiStatus = status;
