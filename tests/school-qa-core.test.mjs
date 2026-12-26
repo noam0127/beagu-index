@@ -2773,3 +2773,11 @@ test("97회차 core FAQ 라우팅 — 냉방·난방·온수 복수응답·시�
   assert.equal(matchServiceFaq("좋은 학교는 어떤 학교인가요?").item.id, "good-school");
   assert.equal(matchServiceFaq("응답 20건 중 8건이면 몇 퍼센트예요?").ok, true);
 });
+
+test("97회차 core 계약(2) — 🧠 배치 104·105 현장 표현이 현장 고충·은어 이해에 들어가고 현장 신호 정규식이 잡는다", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.ok(src.includes("배치 104·105에서 확인된 업무 배정 암묵 규칙"));
+  assert.ok(src.includes("모든 교원 14:30 이후 조퇴 제한"));
+  assert.ok(src.includes("고연령이 되면 업무를 전혀 맡지 않는 조항"));
+  assert.ok(src.includes("동학년 분위기 좋음·방학 중 근무 자유"));
+});

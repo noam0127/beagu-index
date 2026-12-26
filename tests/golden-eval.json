@@ -12158,6 +12158,25 @@
     "follow_ups_min": 3,
     "daily_used": 0
    }
+  },
+  {
+   "id": "R97_B104_FIELD_SIGNAL",
+   "group": "round97",
+   "source": "97회차 🧠 배치 104·105 — 14:30 이후 조퇴 제한·암묵적 업무 배정 규칙 같은 현장 표현을 상담 블록에 넣는다",
+   "question": "모든 교원이 14:30 이후에는 조퇴가 제한돼요",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 104·105에서 확인된",
+     "모든 교원 14:30 이후 조퇴 제한",
+     "업무 배정 암묵 규칙"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
   }
  ]
 }

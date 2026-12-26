@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-26T08:45:38.433Z",
+ "updatedAt": "2026-12-26T08:52:49.843Z",
  "round": "round97",
  "passRatePct": 100,
  "passIds": [
@@ -604,6 +604,7 @@
   "R97_B101_MEETING_SHOUT",
   "R97_MEMBER_LOST_NOT_IN_CHAT",
   "R97_ACCRUAL_NO_MEMBERPASS",
-  "R97_DESC_CHIPS"
+  "R97_DESC_CHIPS",
+  "R97_B104_FIELD_SIGNAL"
  ]
 }
