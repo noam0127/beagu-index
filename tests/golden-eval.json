@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "round91",
+ "round": "round92",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -9576,6 +9576,446 @@
      "표의 「유효 응답」은 응답 건수예요",
      "개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않으며, 지역 합산 분모인 이 값과 공개 범위가 달라요"
     ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_D416_PARK_A",
+   "group": "round92",
+   "source": "92회차 · 공유 노트 416·419(닷 053·뮤즈 보완) — 주차는 통근 조건, 교직문화의 대리 지표가 아니다",
+   "question": "주차가 어려우면 교직문화도 안 좋은 학교인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[주차는 통근 조건 — 학교 문화·만족도의 대리 지표가 아니다(닷 053·뮤즈 419)]",
+     "주차는 통근 여건이고 교직문화는 따로 확인하는 축",
+     "비공개 분석 수치를 답에 인용하지 마라",
+     "자차 출근이 꼭 필요한지, 돌봄·출근 시각"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "자차 출근이 꼭 필요한지 정하기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_D416_PARK_B",
+   "group": "round92",
+   "source": "92회차 · 공유 노트 416 — 주차장 보유(공시)와 출근 때 실제 확보 가능성은 다르다",
+   "question": "학교 공시에서 주차장 있다고 나오면 출근 때 항상 댈 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교직원 전용 구역, 선착순 여부, 혼잡 시간, 인근 공영주차장·대체 주차장",
+     "학교 공시의 주차장 보유·면수는 출근 시간에 자리를 확보할 수 있다는 뜻이 아니다"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "자차 출근이 꼭 필요한지 정하기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_D419_PARK_C",
+   "group": "round92",
+   "source": "92회차 · 공유 노트 419(뮤즈 보완) — 개인 제약조건은 먼저 거르고, 문화는 그 안에서 비교·평균으로 무효화 금지",
+   "question": "주차가 자주 부족한 학교는 피하는 게 맞죠? 문화도 안 좋을 것 같아서요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "선생님 개인의 제약(자차 출근이 꼭 필요한지, 돌봄·출근 시각, 대체 교통)을 먼저 묻고",
+     "그 조건을 통과한 학교들 안에서 교직문화 지표를 기준연도·표본 한계와 함께 비교하라",
+     "「전국 평균으로는 차이가 확인되지 않았다」는 말로 무효화하지 마라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "자차 출근이 꼭 필요한지 정하기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_M419_PARK_D",
+   "group": "round92",
+   "source": "92회차 · 공유 노트 416·419 모의 3 — 돌봄 때문에 일찍 출근, 주차 여건과 학교 점수 중 무엇을 보나",
+   "question": "돌봄 때문에 일찍 출근해야 해요. 주차 여건과 학교 점수 중 뭘 봐야 할까요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "아침 등원·돌봄 시간과 차 문제가 겹친 부담을 먼저 인정하라",
+     "있는 것과 작동하는 것: 학교 공시의 주차장 보유·면수"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "자차 출근이 꼭 필요한지 정하기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_M419_LITERACY_A",
+   "group": "round92",
+   "source": "92회차 · 공유 노트 419(뮤즈) — 기초학력 전문교원 의무배치는 교육위 의결 단계, 단계·현행법과 구분",
+   "question": "기초학력 전문교원 의무배치 법이 통과됐다던데, 내년에 우리 학교에도 오나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준]",
+     "발의 → 국회 교육위원회 의결(2026.12.2.) → 법제사법위원회 체계·자구 심사 → 본회의 의결 → 공포 → 시행일",
+     "「교육위를 통과했다」를 「내년부터 우리 학교에 전문교원이 온다」로 번역하지 마라",
+     "사람(정원)과 공간이 뒤따라야 작동",
+     "기초학력 지원을 담임 개인의 역량 문제로만 그리지 마라",
+     "현행 제9조의 학교장 재량 지정",
+     "한국교육신문 2026.12.3.·더에듀 2026.12.4."
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "우리 학교 학습지원 담당교원 지정·시수 조정 확인",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_M419_LITERACY_B",
+   "group": "round92",
+   "source": "92회차 · 공유 노트 419 — 현행 기초학력 보장법 제9조는 「지정할 수 있다」 재량(법률 제21579호, 시행 2026.10.29.)",
+   "question": "기초학력 보장법 제9조가 의무 배치인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "기초학력 보장법 제9조, 법률 제21579호, 시행 2026.10.29.",
+     "「지정할 수 있다」는 재량 규정"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "우리 학교 학습지원 담당교원 지정·시수 조정 확인",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_D423_PLAN_A",
+   "group": "round92",
+   "source": "92회차 · 공유 노트 423(닷 054) — 결정 뒤 작은 조건부 실행계획(상황-행동), 미루고 있어요",
+   "question": "전보 희망 지역을 고르기로 했는데 계속 미루고 있어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[결정 뒤 작은 조건부 실행계획 — 상황-행동 한 걸음(닷 054)]",
+     "「언제 또는 어떤 상황이 오면, 무엇을 할지」를 한 문장으로 함께 만들어라",
+     "오늘 저녁 시간이 날 때 10분만 후보 두 학교의 통근시간을 확인해 보기",
+     "개인의 의지나 실행 부족으로 설명하지 마라",
+     "「그때 이렇게 해 보기」처럼 자연스러운 말로만 쓰라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "그때 이렇게 해 보기 정하기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_D423_PLAN_B",
+   "group": "round92",
+   "source": "92회차 · 공유 노트 423 모의 2 — 부장 업무 요청 거절 못함, 다음에는 어떻게 말할지",
+   "question": "부장 업무 요청을 거절 못해서 힘들어요. 다음에는 어떻게 말하죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "결정 뒤 작은 조건부 실행계획",
+     "지금 업무를 확인한 뒤 오늘 중 말씀드려도 될까요?",
+     "정당한 업무 여부·조직적 지원·학교 구조 문제는 개인의 의지나 실행 부족으로 설명하지 마라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "그때 이렇게 해 보기 정하기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_D423_PLAN_REFUSE",
+   "group": "round92",
+   "source": "92회차 · 공유 노트 423 모의 3 — 이야기만 하고 싶었지 계획은 원하지 않는다(계획 제안 중지·경청)",
+   "question": "이야기만 하고 싶었지 뭘 하겠다고 한 건 아니에요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "[결정 뒤 작은 조건부 실행계획 — 상황-행동 한 걸음(닷 054)]"
+    ],
+    "prompt_includes": [
+     "[경청 우선 — 해결책을 원하지 않을 때"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "마음에 남은 일 이야기하기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_B96_JOETOE",
+   "group": "round92",
+   "source": "92회차 · 🧠 배치 96 — 조퇴 사유 「개인 사유」 불인정·「개인 용무」 기재 금지",
+   "question": "경기의 한 학교인데 조퇴 사유를 반드시 적어야 하고 '개인 사유'는 인정되지 않는다고 해요. 조퇴 사유에 개인 사유라고 쓰면 안 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "또한 배치 96에서 확인된",
+     "조퇴 사유 「개인 사유」·「개인 용무」 불인정"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "조퇴 사유 기재 강제 확인",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_B96_TTEO",
+   "group": "round92",
+   "source": "92회차 · 🧠 배치 96 — 교과 시간에 담임이 떠돌이 신세(학년 연구실 전무·교과실 부족)",
+   "question": "서울의 한 학교는 분위기와 복무는 자유로운 편인데, 학년 연구실이 전무하고 교과실은 과학실 두 개뿐이래요. 그래서 교과 수업 시간에 담임이 떠돌이 신세가 된다고 합니다. 전담 수업 시간에 담임은 어디서 기다려야 하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "떠돌이 신세",
+     "또한 배치 96에서 확인된"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "전담 수업 때 담임 대기 공간",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_B96_JEJU",
+   "group": "round92",
+   "source": "92회차 · 🧠 배치 96 — 제주 고밀도: 병가 서류 과다·육아시간 눈치·연구실·화장실·전자칠판·시건장치 부재",
+   "question": "제주의 한 학교인데 병가 서류가 많고 육아시간에 눈치가 보이며 연구실과 교직원 화장실이 없어요. 병가 서류가 많은 건 그대로 내야 하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "병가 서류 과다",
+     "육아시간 눈치",
+     "또한 배치 96에서 확인된"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "병가 때 요구할 수 있는 서류",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_B96_CHEER",
+   "group": "round92",
+   "source": "92회차 · 🧠 배치 96 — 친목회 부활·부장회식 강요",
+   "question": "없어졌던 친목회가 다시 생기고 부장회식을 강요하는데 빠질 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "친목회 부활",
+     "부장회식 강요",
+     "또한 배치 96에서 확인된"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "친목회·부장회식 거부",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_B96_PARENT",
+   "group": "round92",
+   "source": "92회차 · 🧠 배치 96 — 잘난 척하는 학부모",
+   "question": "잘난 척하는 학부모가 많은데 선을 어떻게 그어야 하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "잘난 척하는 학부모"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "학부모 권위적 태도 선 긋기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_B96_PROTECT",
+   "group": "round92",
+   "source": "92회차 · 🧠 배치 96 — 교사 보호 시스템 미비·공동체 부정적 인식·학폭·민원 처리 불만",
+   "question": "교사 보호 시스템이 미비한데 학폭·민원 처리 불만이 있어요. 어떤 도움을 요청할 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교사 보호 시스템 미비",
+     "공동체에 대한 부정적 인식"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "교사 보호·민원 도움 창구",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_B96_BANGHAK",
+   "group": "round92",
+   "source": "92회차 · 🧠 배치 96 — 방학 중 방과후학교 수업 때문에 교사 근무",
+   "question": "방학 중에 방과후학교 수업이 있어 교사도 출근해야 하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "방학 중 방과후학교 수업 때문에 교사 근무",
+     "또한 배치 96에서 확인된"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "방학 중 방과후 교사 근무",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_B96_DIGITAL",
+   "group": "round92",
+   "source": "92회차 · 🧠 배치 96 — 디지털 학교 업무 다수·공개수업 연 2회 필수",
+   "question": "디지털 학교라 업무가 많고 공개수업도 1년에 두 번 필수예요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "디지털 학교 업무",
+     "공개수업 연 2회 필수",
+     "또한 배치 96에서 확인된"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "디지털 학교 업무 분담 확인",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_B96_CLASSROOM",
+   "group": "round92",
+   "source": "92회차 · 🧠 배치 96 — 교실 시건장치 부재·방과 후 1~3학년 교실 대여·반마다 장애 학생 1명",
+   "question": "교실에 시건 장치가 없고 방과 후엔 1~3학년 교실을 대여하며 반마다 장애 학생이 한 명씩 있어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교실 시건장치 부재",
+     "방과 후 1~3학년 교실 대여",
+     "반마다 장애 학생 1명"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "전담 수업 때 담임 대기 공간",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_M346_RANK",
+   "group": "round92",
+   "source": "92회차 · 공유 노트 346(뮤즈) — 유리한 교육청은 이동 자유·잔류 안정으로 나눠 잠정 순위, 방향 먼저 묻기",
+   "question": "교사에게 유리한 교육청이 어디예요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑦-다 「교사에게 유리한 교육청 순위」를 바로 묻는 질문이면",
+     "전남 1년 > 울산 2년 > 경기·경북 3년 > 제주 신규 5년",
+     "경북 4구역 20년·전남 무한 지역·제주 서귀포 무한",
+     "서울 첫 정기전보 2년 유예",
+     "미확인 시도는 순위에 넣지 않았음을 밝히고 「종합 1위」 하나로 단정하지 마라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "빨리 이동·오래 잔류 먼저 정하기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_M346_RANK2",
+   "group": "round92",
+   "source": "92회차 · 공유 노트 346 — 전보·시도교류 유리 순위 질문",
+   "question": "전보·시도교류 규정이 제일 유리한 교육청 순위 알려줘",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑦-다",
+     "빨리 타 시도로는 전남 1년",
+     "자녀 돌봄 유예는 부산 2년+셋째 1년"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "빨리 이동·오래 잔류 먼저 정하기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_M305_YAGAN",
+   "group": "round92",
+   "source": "92회차 · 89회차 이월 305 — 국내연수휴직 야간·원격·계절 과정 인정 여부(시도 규칙 확인, 단정 금지)",
+   "question": "야간 대학원인데 연수휴직이 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[국내연수휴직 — 분할·재량·무봉급(2026.11.20. 시행)]",
+     "야간·원격·계절 과정 등 과정 인정 여부는 시도 지정 규칙이 갈릴 수 있으니 가능하다고 단정하지 말고 시도교육청 확인으로 잇고"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_FAREWELL_DIET",
+   "group": "round92",
+   "source": "92회차 · 90회차 book_budget 라이브의 불필요한 맺음말 — 답을 마쳤다는 이유만으로 작별 인사 금지(프롬프트 다이어트)",
+   "question": "교장이 자신이 쓴 책 400권을 학교 예산으로 구매했고 회의 시간에 월급 받는 만큼 밥값을 못한다는 말도 했어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "직접 대화를 끝내는 인사를 보낸 턴에만",
+     "답을 충분히 마쳤다는 이유만으로는 넣지 마라"
+    ],
+    "prompt_not_includes": [
+     "또는 답을 충분히 마치고 대화를 닫아 가는 즈음에는"
+    ],
+    "follow_ups_min": 3,
     "daily_used": 0
    }
   }
