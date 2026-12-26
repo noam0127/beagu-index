@@ -4,7 +4,7 @@ const read=p=>fs.readFileSync(p,'utf8');
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
  try{
- const source=read('teacher-run.html');assert.equal(require('./helpers/release-contract.cjs').stripHonorGame(source,'teacher-run.html',JSON.parse(read('release-info.json')).version),read('teacher-run-4-preview.html'));
+ const source=read('teacher-run.html');/* v2.02.28f: teacher-run.html 에만 더한 visit-stats 한 줄은 preview 와의 비교에서 제외(v1111-light-touch-contract 와 같은 규칙) */assert.equal(require('./helpers/release-contract.cjs').stripHonorGame(source.replace('<script defer src="js/visit-stats.js?v=20261220-owner1"></script>\n',''),'teacher-run.html',JSON.parse(read('release-info.json')).version),read('teacher-run-4-preview.html'));
  const take=(start,end)=>{const a=source.indexOf(start),b=source.indexOf(end,a);assert(a>=0&&b>a);return source.slice(a,b);};
  const inventory=take('const inventoryKeys=','function updateLabels(){'),keyboard=take('window.addEventListener("keydown",e=>{','window.addEventListener("keyup"'),damage=take('function damageBoss(amount){','function joinAlly(){');
  for(const mobile of [false,true]){
