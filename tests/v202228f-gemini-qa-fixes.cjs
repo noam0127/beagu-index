@@ -114,8 +114,10 @@ const navPages = htmlFiles.filter((f) => navRe.test(read(f)));
     check('P1 ' + file + ' has no personal school names / operator personal info', !/명주초|유천초|최윤호|석담|5718|choiyunho/.test(html));
   }
   const privacy = read('privacy.html'), terms = read('terms.html');
-  check('P1 privacy covers the service data facts', ['회원번호', '학교 단위 조사 통계', '개인 계정과 연결하지 않습니다', 'beagu-visitor-v1', 'owner-device', '볼리'].every((k) => privacy.includes(k)) &&
+  check('P1 privacy covers the service data facts', ['회원번호', '학교 단위 조사 통계', '개인 계정과 연결하지 않습니다', 'beagu-visitor-v1', 'beagu-widget-device-v1', '볼리'].every((k) => privacy.includes(k)) &&
     privacy.includes('설문 원응답') && privacy.includes('학생 정보') && privacy.includes('이메일·전화번호·주민등록번호') && privacy.includes('release-policy.html'));
+  // v2.02.28k: 내부 운영·집계 제외 규칙(운영자 기기·자동화 브라우저·X-Beagu-Test 등)은 공개 문서에 싣지 않는다.
+  check('P1 privacy hides internal operator rules', !/owner-device|X-Beagu-Test|운영자 기기|자동화 브라우저|webdriver|navigator\.webdriver/.test(privacy));
   check('P1 terms covers service character and rules', ['자발적 인식조사', '공식 학교평가가 아닙니다', '회원번호', '배구공', '적립코드', '공개 승인', '금지행위', '준거법'].every((k) => terms.includes(k)));
   check('P1 privacy/terms do not claim paid checkout is open', !/결제가 가능|유료 결제를 받습니다/.test(privacy + terms));
 

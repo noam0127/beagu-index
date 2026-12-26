@@ -56,11 +56,11 @@ check('changed scripts parse', true);
   check('#108 exactly 3 steps with requested titles', titles.length === 3 && titles.join('|') === '1. 회원번호 받기|2. 받은 회원번호로 회원증 열기|3. 설문 참여 하지 않고 회원번호 받기');
   check('#108 step 1 button 설문 참여 → survey.html', /id="memberCardStepGet"[\s\S]*?<a class="beagu-mc-btn[^"]*" id="memberCardSurveyBtn" href="survey\.html">설문 참여<\/a>/.test(memberHtml));
   check('#108 step 2 button 회원번호 로그인', /id="memberCardStepOpen"[\s\S]*?<button[^>]*id="memberCardLoginBtn">회원번호 로그인<\/button>/.test(memberHtml));
-  check('#108 step 3 hint sentence', memberHtml.includes('Lv.0 회원증만 필요하면 「회원번호 만들기」 버튼에서 회원번호를 만들 수 있어요.'));
+  check('#108 step 3 hint sentence', memberHtml.includes('Lv.0 회원증만 필요하면 「회원번호 만들기」로 바로 발급받아요.'));
   check('#108 step 3 button 회원번호 만들기', /id="memberCardStepCreate"[\s\S]*?<button id="createMemberCode" class="beagu-mc-btn[^"]*" type="button" disabled>회원번호 만들기<\/button>/.test(memberHtml));
   check('#108 bot check + feedback live inside step 3', /id="memberCardStepCreate"[\s\S]*?id="memberBotCheck"[\s\S]*?id="memberEnrollmentFeedback"/.test(memberHtml));
   check('#108 lv0 card stays inside guest box for issuance result', memberHtml.includes('id="lv0MemberCard"') && memberHtml.includes('id="copyLv0MemberCode"') && memberHtml.includes('id="saveLv0MemberCard"'));
-  check('#108 CSS step row: description left, button right', memberCss.includes('.beagu-mc-guest-steps .beagu-mc-guest-step { display: flex; align-items: center; justify-content: space-between;') && memberCss.includes('.beagu-mc-guest-steps { margin: 0 0 10px; padding-left: 0; list-style: none;'));
+  check('#108 CSS step row: title left, button right', memberCss.includes('.beagu-mc-guest-steps .beagu-mc-guest-step-row { display: flex; align-items: center; justify-content: space-between;') && memberCss.includes('.beagu-mc-guest-steps { margin: 0 0 10px; padding-left: 0; list-style: none;'));
   check('#108 JS guide text emptied + hidden when empty', memberJs.includes("const GUEST_GUIDE_TEXT = '';") && memberJs.includes('guestText.hidden = !message;'));
   check('#108 stage1 no memberStatusPanel/memberEnrollment/enrollment panel refs', !stage1.includes('memberStatusPanel') && !stage1.includes('memberEnrollment\'') && !stage1.includes('memberGuestNotice') && stage1.includes("byId('memberCardGuest')"));
   check('#108 stage1 still creates via createMemberCode + turnstile in memberBotCheck', stage1.includes("byId('createMemberCode')") && stage1.includes("render('#memberBotCheck'") && stage1.includes("request('create'"));
@@ -112,7 +112,7 @@ check('changed scripts parse', true);
   check('#110 survey invite keeps referral flow', memberHtml.includes('id="memberCardInviteLink" type="text" readonly aria-label="설문 참여 초대 링크"') && memberJs.includes("api('referral_code', { issue: true })") && memberJs.includes("'/survey.html?ref='"));
   check('#110 site invite uses site_invite + ?site_ref=', memberHtml.includes('id="memberCardSiteInviteLink" type="text" readonly aria-label="사이트 입장 초대 링크"') && memberHtml.includes('id="copyMemberSiteInvite"') && memberJs.includes("api('site_invite', {})") && memberJs.includes("'https://baeguindex.com/?site_ref='"));
   check('#110 both invites Lv.1 gated', memberJs.includes("copyInviteBtn.textContent = '설문 초대 링크 만들기';") && memberJs.includes("copySiteInviteBtn.textContent = '사이트 초대 링크 만들기';") && memberJs.includes('LV1_REQUIRED'));
-  check('#110 member card keys i', memberHtml.includes(`styles/beagu-member-card-v1.css?v=${REV}`) && memberHtml.includes(`js/beagu-member-card-v1.js?v=${REV}`) && read('store.html').includes(`styles/beagu-member-card-v1.css?v=${REV}`));
+  check('#110 member card keys k', memberHtml.includes('styles/beagu-member-card-v1.css?v=20261227-v202228k') && memberHtml.includes('js/beagu-member-card-v1.js?v=20261227-v202228k') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202228k'));
 }
 
 // ── 4. #111·#112·#113 survey ───────────────────────────────────────────────
@@ -127,7 +127,7 @@ check('changed scripts parse', true);
   check('#113 year filter is centered button group', historyJs.includes("make('div','tc-ha-years')") && historyJs.includes("group.setAttribute('role','group')") && historyJs.includes("b.setAttribute('aria-pressed'") && historyJs.includes('years=d.years.slice().reverse()'));
   check('#113 filter/tabs centered CSS', survey.includes('.tc-ha-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:13px}') && survey.includes('.tc-ha-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px;margin-inline:auto;') && survey.includes('.tc-ha-years{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px}'));
   check('#113 year buttons selected style', survey.includes('.tc-ha-years button[aria-pressed="true"]{color:#fff;background:#3458c8;border-color:#3458c8}'));
-  check('#113 survey history/self-survey keys i', survey.includes(`js/beagu-history-participation-v12802.js?v=${REV}`) && survey.includes(`js/beagu-self-survey-v1.js?v=${REV}`));
+  check('#113 survey history i / self-survey k keys', survey.includes(`js/beagu-history-participation-v12802.js?v=${REV}`) && survey.includes('js/beagu-self-survey-v1.js?v=20261227-v202228k'));
 }
 
 // ── 5. #114 honor-hall 최상단 집단 요약 상자 삭제 ─────────────────────────────

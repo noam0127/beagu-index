@@ -117,16 +117,32 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 .beagu-mc-guest-title { margin: 0 0 6px; font-size: 19px; letter-spacing: -.03em; color: #163960; }
 .beagu-mc-guest { margin-bottom: 14px; }
 .beagu-mc-lv0 { margin-top: 0; }
-.beagu-mc-guest-steps { margin: 0 0 10px; padding-left: 0; list-style: none; display: grid; gap: 8px; text-align: left; }
+.beagu-mc-guest-steps { margin: 0 0 10px; padding-left: 0; list-style: none; display: grid; gap: 12px; text-align: left; }
 .beagu-mc-guest-steps li { font-size: 14px; line-height: 1.65; color: #33475f; word-break: keep-all; }
-/* v2.02.28i 비회원 3단계 — 설명은 왼쪽, 그 설명에 맞는 버튼은 오른쪽 */
-.beagu-mc-guest-steps .beagu-mc-guest-step { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.beagu-mc-guest-steps .beagu-mc-guest-step-main { flex: 1 1 auto; min-width: 0; }
-.beagu-mc-guest-steps .beagu-mc-guest-step-btn { flex: 0 0 auto; margin: 0; min-height: 42px; padding: 8px 12px; font-size: 14px; white-space: nowrap; }
-@media (max-width: 420px) { .beagu-mc-guest-steps .beagu-mc-guest-step-btn { padding: 8px 10px; font-size: 13px; } }
-.beagu-mc-guest-steps .beagu-mc-guest-step-title { display: block; margin: 0 0 2px; font-size: 15.5px; font-weight: 850; letter-spacing: -.02em; color: #163960; }
-.beagu-mc-guest-steps .beagu-mc-guest-step-text { margin: 2px 0 6px; font-size: 13.5px; line-height: 1.55; color: #33475f; word-break: keep-all; }
-.beagu-mc-guest-steps .beagu-mc-btn { margin-top: 2px; min-height: 42px; font-size: 14px; }
+/* v2.02.28k 비회원 3단계 — 제목 줄 오른쪽에 버튼, 설명은 아래 전체 너비. 세 버튼(설문 참여·회원번호 로그인·회원번호 만들기)은 같은 모양. */
+.beagu-mc-guest-steps .beagu-mc-guest-step { display: block; padding-top: 12px; border-top: 1px solid #e3ecfa; }
+.beagu-mc-guest-steps .beagu-mc-guest-step:first-child { padding-top: 0; border-top: 0; }
+.beagu-mc-guest-steps .beagu-mc-guest-step-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.beagu-mc-guest-steps .beagu-mc-guest-step-btn { flex: 0 0 auto; margin: 0; width: 112px; min-height: 44px; padding: 8px 10px; font-size: 13.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; border-radius: 12px; border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff; }
+.beagu-mc-guest-steps .beagu-mc-guest-step-btn:hover { background: #1a44bd; border-color: #1a44bd; }
+.beagu-mc-guest-steps .beagu-mc-guest-step-btn.secondary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+.beagu-mc-guest-steps .beagu-mc-guest-step-btn.secondary:hover { background: #1a44bd; border-color: #1a44bd; }
+.beagu-mc-guest-steps .beagu-mc-guest-step-btn:disabled { opacity: .55; cursor: wait; }
+.beagu-mc-guest-steps .beagu-mc-guest-step-title { flex: 1 1 auto; min-width: 0; display: block; margin: 0; font-size: 15.5px; font-weight: 850; letter-spacing: -.02em; line-height: 1.4; color: #163960; }
+.beagu-mc-guest-steps .beagu-mc-guest-step-text { margin: 4px 0 0; font-size: 13.5px; line-height: 1.6; color: #33475f; word-break: keep-all; }
+.beagu-mc-guest-steps #memberBotCheck:empty { display: none; }
+.beagu-mc-guest-steps #memberEnrollmentFeedback { margin: 6px 0 0; }
+.beagu-mc-guest-steps #memberEnrollmentFeedback:empty { display: none; }
+/* v2.02.28k 적립코드 등록 접힘 상자 — 2번 단계 안으로 */
+.beagu-mc-guest-steps #couponPanel { margin: 10px 0 0; padding: 12px 14px; border: 1px solid #d6e2f5; border-radius: 14px; background: #f8fbff; }
+.beagu-mc-guest-steps #couponPanel > summary { font-size: 14.5px; }
+.beagu-mc-guest-steps #couponPanel .beagu-mc-coupon-row input { min-height: 44px; font-size: 14px; }
+@media (max-width: 420px) {
+  .beagu-mc-guest { padding: 18px 12px; }
+  .beagu-mc-guest-steps .beagu-mc-guest-step-row { gap: 8px; }
+  .beagu-mc-guest-steps .beagu-mc-guest-step-btn { width: 96px; padding: 8px 4px; font-size: 12.5px; }
+  .beagu-mc-guest-steps .beagu-mc-guest-step-title { font-size: 14.5px; }
+}
 .beagu-mc-guest-issue-note { margin: 8px 0 10px; padding: 7px 10px; border-radius: 12px; background: #eef4ff; border: 1px solid #c9d9f5; font-size: 13px; font-weight: 800; color: #17325c; line-height: 1.45; word-break: keep-all; }
 .beagu-mc-guest-foot { margin: 0; font-size: 12px; color: #52647d; }
 .beagu-mc-guest-foot a { color: #1d4ed8; font-weight: 700; }

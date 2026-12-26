@@ -24,12 +24,15 @@
   const message=error=>({MEMBER_AUTH_EXPIRED:'회원증 인증 기간이 끝났거나 해제되었습니다. 저장한 회원번호로 다시 로그인해 주세요.',
     AUTH_REQUIRED:'기존 회원번호 인증을 다시 확인해 주세요.',OWNERSHIP_CONFLICT:'서로 다른 회원의 인증 정보가 있습니다. 기존 회원번호로 다시 인증해 주세요.',
     RATE_LIMITED:'현재 발급 요청이 많습니다. 잠시 후 다시 시도해 주세요.',STORAGE_UNAVAILABLE:'회원증을 다시 확인하려면 브라우저 저장 공간을 허용해 주세요.',
-    CHALLENGE_FAILED:'자동 발급 방지 확인을 완료한 뒤 다시 시도해 주세요.'}[error]||'지금은 회원증을 확인하거나 발급할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+    CHALLENGE_FAILED:'자동 발급 방지 확인을 완료한 뒤 다시 시도해 주세요.',
+    CREATION_UNAVAILABLE:'지금은 회원번호를 만들 수 없어요. 잠시 후 다시 시도해 주세요.'}[error]||'지금은 회원증을 확인하거나 발급할 수 없습니다. 잠시 후 다시 시도해 주세요.');
   // 3번 단계의 「회원번호 만들기」 버튼 상태만 맞춘다(안내 상자의 표시·숨김은 회원증 스크립트가 맡는다).
   function syncCreate(){
     if(!create)return;
     create.hidden=!!state||existingMember;
-    create.disabled=busy||!!state||existingMember||!config?.creationReady||!navigator.locks;
+    // v2.02.28k: 상태 확인이 아직 끝나지 않았거나 일시 실패(config 없음)해도 버튼을 잠그지 않는다 —
+    // 누르면 잠금 안에서 status를 다시 확인한다. 서버가 creationReady:false 라고 답한 경우에만 잠근다.
+    create.disabled=busy||!!state||existingMember||!navigator.locks||(!!config&&!config.creationReady);
   }
   async function request(action,extra={}){
     const session=get(levelKey)||get(memberKey),credential=session?'':get(key),visitor=window.beaguVisitor,device=get('beagu-referral-device-secret-v1');
@@ -50,7 +53,7 @@
       state={...data,credential:get(levelKey)||get(memberKey)||get(key)};if(card)card.hidden=false;const code=byId('lv0MemberCode');if(code)code.textContent=data.code;
     }
     paintCurrentLevel();syncCreate();
-    if(feedback)feedback.textContent=state?(state.level===1?'Lv.1 회원증을 확인했습니다. 회원번호를 복사하거나 회원증을 저장해 주세요.':'Lv.0 회원증을 확인했습니다. 회원번호를 복사하거나 회원증을 저장해 주세요. 열람 권한은 비회원과 같습니다.'):existingMember?'':config?.creationReady?'':'회원번호 생성 기능을 준비하고 있습니다.';
+    if(feedback)feedback.textContent=state?(state.level===1?'Lv.1 회원증을 확인했습니다. 회원번호를 복사하거나 회원증을 저장해 주세요.':'Lv.0 회원증을 확인했습니다. 회원번호를 복사하거나 회원증을 저장해 주세요. 열람 권한은 비회원과 같습니다.'):existingMember?'':(config&&!config.creationReady)?'회원번호 생성 기능을 준비하고 있습니다.':'';
     const tag=card&&card.querySelector('.challenge-identity-tag');if(tag&&state)tag.textContent='Lv.'+state.level+' 회원';
     if(state&&card)card.setAttribute('aria-label','나의 Lv.'+state.level+' 회원증');
   }
@@ -58,9 +61,9 @@
     if(busy)return;const mine=++generation;clear();existingMember=false;if(create)create.disabled=true;
     try{const data=await request('status');if(mine!==generation)return;config=data;paint(data);}
     catch(error){if(mine===generation){clear();existingMember=false;paintCurrentLevel();
-      // A stored credential means this browser is (or was) a member: never
-      // flash the guest create flow on a transient status error.
-      if(feedback)feedback.textContent=message(error.message);syncCreate();if(hasLocalCredential()){/* 회원증 스크립트가 비회원 상자를 숨긴다 */}}}
+      // v2.02.28k: 저장된 인증이 있는 브라우저에만 상태 확인 실패를 알린다. 처음 온 비회원은
+      // 3번 단계 아래에 오류 문구를 기본으로 띄우지 않는다(버튼을 누르면 그때 다시 확인·안내).
+      if(feedback)feedback.textContent=hasLocalCredential()?message(error.message):'';syncCreate();}}
   }
   async function challenge(credential){
     if(!scriptLoad)scriptLoad=window.turnstile?Promise.resolve():new Promise((resolve,reject)=>{

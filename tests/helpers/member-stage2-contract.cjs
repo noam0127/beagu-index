@@ -66,6 +66,10 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.28k 로컬 배치 10차: 회원증 비회원 3단계 UI 개편으로 member-stage1 로더 키를 20261227-v202228k로 올렸다.
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-member-stage1-v1.js?v=20261227-v202228k"').join('js/beagu-member-stage1-v1.js?v=20261226-v202228i"');
+ }
  // v2.02.28i 로컬 배치 8차(#108~#114·#1717·#1718): 메뉴·회원증·구독 로더 키를 20261226-v202228i로 올렸다.
  if(path.endsWith('.html')){
   html=html.split('js/beagu-communication-court-v11406.js?v=20261226-v202228i"').join('js/beagu-communication-court-v11406.js?v=20261226-v202228c"');
