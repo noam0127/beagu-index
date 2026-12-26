@@ -3,7 +3,7 @@
 #beaguMemberFixPopup::backdrop{background:rgba(13,30,55,.42)}
 #beaguMemberFixPopup .beagu-fix-popup-brand{margin:0 0 16px;font-size:16px;font-weight:900;letter-spacing:.02em;color:#173858}
 #beaguMemberFixPopup .beagu-fix-popup-brand b{color:#2f6fd0}
-#beaguMemberFixPopup h2{margin:0;font-size:21px;font-weight:850;line-height:1.45;letter-spacing:-.035em;word-break:keep-all;color:#123a6e}
+#beaguMemberFixPopup h2{margin:0 0 16px;font-size:21px;font-weight:850;line-height:1.45;letter-spacing:-.035em;word-break:keep-all;color:#123a6e}
 #beaguMemberFixPopup .beagu-fix-popup-body{margin:14px 0 16px;font-size:14.5px;line-height:1.7;color:#41597a;word-break:keep-all}
 #beaguMemberFixPopup .beagu-fix-popup-list{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px;text-align:left}
 #beaguMemberFixPopup .beagu-fix-popup-list li{padding:10px 12px;border-radius:14px;background:#f3f8ff;border:1px solid #d6e4f8;font-size:13px;line-height:1.65;color:#31496a;word-break:keep-all}

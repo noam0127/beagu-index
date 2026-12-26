@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.02.26",
-  "name": "끝까지 잇는 코트",
-  "summary": "끝까지 잇는 코트 · 설문을 마치기 전에는 레벨업 축하 창을 미루어 두었다가 다섯 단계를 모두 마친 뒤 Lv.1 → Lv.2 순서로 띄우고, 데스크탑 설문의 보기 줄 폭을 좁혀 보기와 오른쪽 체크 사이 간격을 줄이며, 학교별 조사 QR과 링크가 구글 폼이 아니라 그 학교가 미리 채워진 배구지수 자체설문으로 열리게 하고, 둘러보기를 뺀 모든 메뉴 첫 화면 최하단에서 공지사항을 확인할 수 있게 합니다. 서버·Edge 정책 변경은 없습니다.",
-  "branch": "dev/v2-02-26-survey-popup-gap-qr-notice-20261226",
+  "version": "v2.02.27",
+  "name": "짧게 안내하는 코트",
+  "summary": "짧게 안내하는 코트 · 홈 첫 화면의 회원증 오류 해결 안내 팝업에서 길게 덧붙이던 본문 문단을 덜어 내고 제목과 두 가지 안내만 남겨 팝업을 짧고 읽기 쉽게 하며, 본문이 빠진 제목 아래 여백을 맞춥니다. 서버·Edge 정책 변경은 없습니다.",
+  "branch": "dev/v2-02-27-home-fix-popup-body-20261226",
   "baseline": {
-    "version": "v2.02.25",
-    "sha": "c07cf95eaf7891bc6036d6dac6ade84bf687d99a"
+    "version": "v2.02.26",
+    "sha": "912d34f128f2aa2764b83e9fffd3b8212b705e3b"
   },
-  "scope_type": "survey-popup-gap-qr-notice",
+  "scope_type": "home-fix-popup-body-removal",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

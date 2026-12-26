@@ -8438,6 +8438,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 374,
+      "version": "v2.02.27",
+      "name": "짧게 안내하는 코트",
+      "scope": "짧게 안내하는 코트 · 홈 첫 화면의 회원증 오류 해결 안내 팝업에서 길게 덧붙이던 본문 문단을 덜어 내고 제목과 두 가지 안내만 남겨 팝업을 짧고 읽기 쉽게 하며, 본문이 빠진 제목 아래 여백을 맞춥니다. 서버·Edge 정책 변경은 없습니다.",
+      "scope_type": "home-fix-popup-body-removal",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v2-02-27-home-fix-popup-body-20261226",
+      "baseline_sha": "912d34f128f2aa2764b83e9fffd3b8212b705e3b",
+      "dependencies": [
+        "v2.02.26"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
