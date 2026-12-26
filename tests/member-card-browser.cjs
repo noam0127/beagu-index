@@ -80,20 +80,24 @@ module.exports=async function checkMemberCard(browser){
    assert.equal(await page.evaluate(()=>{const m=document.querySelector('main');const vis=[...m.children].filter(el=>!el.hidden&&!el.classList.contains('beagu-mc-sr-only')&&el.getBoundingClientRect().height>0);return vis[0]?.id;}),'memberCardApp','member card is the first visible block for members');
    assert.equal(await page.locator('#memberCardApp').evaluate(el=>el.querySelector('.beagu-mc-card-wrap').firstElementChild.id),'memberCardCapture','card is first inside app');
    assert.equal(await page.evaluate(()=>document.getElementById('memberCardCapture').getBoundingClientRect().top < document.getElementById('memberCardToggles').getBoundingClientRect().top),true,'toggles are below the card');
-   for(const id of ['memberCardLedgerDetails','memberCardInvitePanel','memberCardPosition','memberCardAuthPanel']){
+   for(const id of ['memberCardLedgerDetails','memberCardInvitePanel','memberCardAuthPanel']){
     assert.equal(await page.locator('#'+id).getAttribute('open'),null,id+' toggle closed by default');
    }
+   // v2.02.28o: 현재 위치·레벨업 방법 수직막대는 접지 않고 항상 펼쳐 둔다.
+   assert.equal(await page.locator('#memberCardPosition').isVisible(),true,'position panel always visible without toggle');
+   assert.equal(await page.locator('#memberCardPosition summary').count(),0,'position panel no longer a details toggle');
    assert.equal(await page.locator('#memberCardCapture .beagu-mc-card-foot').count(),0,'card foot text removed');
    assert.equal(await page.locator('#memberCardCapture #memberHonors').count(),1,'v2.02.28i #110: honors sit inside the card on the right');
    assert.equal(await page.locator('#memberCardHonorsPanel, #memberCardDesigns').count(),0,'v2.02.28i #110: honors/design toggle boxes removed');
    assert.equal(await page.locator('#memberCardDesignList button').count(),5,'v2.02.28i #110: five design boxes in one row');
    assert.equal((await page.locator('#memberCardBalls').innerText()).trim(),'100개');
+   assert.equal((await page.locator('#memberCardEarned').innerText()).trim(),'100개','v2.02.28o: 누적 배구공 표시');
+   assert.match((await page.locator('#memberCardBallsNote').innerText()).trim(),/누적 배구공은 레벨업 기준이라 스토어에서 사용해도 줄지 않고/);
    assert.match(await page.locator('#memberCardLevelTag').innerText(),/^Lv\.1$/);
    assert.equal(await page.locator('#memberCardLedgerDetails').getAttribute('open'),null,'ledger collapsed by default');
    await page.locator('#memberCardLedgerDetails summary').click();
    assert.match(await page.locator('#memberCardLedger').innerText(),/적립코드 등록/);
-   await page.locator('#memberCardPosition summary').click();
-   assert.equal(await page.locator('#memberCardChallengeLink').isVisible(),true,'challenge link visible after opening its toggle');
+   assert.equal(await page.locator('#memberCardChallengeLink').isVisible(),true,'challenge link visible in the always-open position panel');
    assert.equal(await page.locator('#memberCardBenefits').isVisible(),true,'level benefits toggle is present');
    assert.match(await page.locator('#memberHonors').innerText(),/Lv\.1 회원/);
    assert.ok((await page.locator('#memberCardInviteLink').inputValue()).includes('participate.html?ref=R2X9K4M7Q1'));

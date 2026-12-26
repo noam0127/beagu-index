@@ -126,7 +126,7 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
   check('levels: 비회원 vs Lv.0 구분 카드 문장', levels.includes('비회원은 회원증이 없어 기본 공개 정보만 볼 수 있어요. 회원번호가 든 회원증(Lv.0)이 있으면 학교 구독·내 대화 저장 같은 개인화 기능을 Lv.0부터 쓸 수 있어요.'));
   check('levels: Lv.2 조건은 설문 참여 우선 + 초대는 필수 아님', levels.includes('설문 참여(2~5스테이지 누적·5스테이지 주관식 최대 +120개)나 유효 초대 1명(+100개)으로 배구공 200개를 모으면 Lv.2예요.') && levels.includes('초대는 꼭 필요한 조건이 아니에요.'));
   check('levels: no invitation-only Lv.2 wording', !levels.includes('동료 1명 참여 시 즉시 Lv.2'));
-  check('guide-levels: 비회원 row + Lv.0/Lv.1/Lv.2 rows', guide.includes('<tr><td>비회원</td><td>회원증 없음</td>') && guide.includes('<td>설문 1스테이지(13문항) 완료 — 배구공 100개</td>') && guide.includes('설문 참여(2~5스테이지 누적) 또는 동료 초대(1명당 +100개) 등으로 <strong>배구공 200개</strong> 달성') && guide.includes('초대 필수 아님'));
+  check('guide-levels: 비회원 row + Lv.0/Lv.1/Lv.2 rows', guide.includes('<tr><td>비회원</td><td>회원증 없음</td>') && guide.includes('<td>설문 1스테이지(13문항) 완료 — 배구공 100개 (설문 1스테이지 참여 또는 적립코드 등록이 필요)</td>') && guide.includes('설문 참여(2~5스테이지 누적) 또는 동료 초대(1명당 +100개) 등으로 <strong>배구공 200개</strong> 달성') && guide.includes('초대 필수 아님'));
   check('guide-levels: Lv.2 heading says survey first, invitation not required', guide.includes('Lv.2는 배구공 200개를 모으면 열려요 — 설문 참여가 먼저예요') && guide.includes('초대는 Lv.2의 필수 조건이 아니에요.'));
   check('faq: 비회원 설명 + Lv.0 회원증 + Lv.2 조건', faq.includes('비회원은 회원증 없이 기본 공개 정보만 볼 수 있어요. 회원증의 「회원번호 즉시 만들기 (Lv.0)」로 회원번호가 든 회원증(Lv.0)을 만들면') && faq.includes('초대는 Lv.2의 필수 조건이 아니에요.') && !faq.includes('Lv.0은 누구나예요'));
   const qa = read('js/school-qa-core.mjs');
@@ -153,7 +153,7 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
   check('member-card css: empty preview styles + hide when app open', css.includes('.beagu-mc-empty{') && css.includes('body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardEmptyPreview{display:none!important}'));
   const js = read('js/beagu-member-card-v1.js');
   check('member-card js: showGuest shows preview, showApp hides preview', js.includes("if (emptyPreview) emptyPreview.hidden = false;") && js.includes("if (emptyPreview) emptyPreview.hidden = true;"));
-  check('member-card keys n (css/js)', mc.includes('styles/beagu-member-card-v1.css?v=20261227-v202228n') && mc.includes('js/beagu-member-card-v1.js?v=20261227-v202228n'));
+  check('member-card keys n (css/js)', mc.includes('styles/beagu-member-card-v1.css?v=20261227-v202228o') && mc.includes('js/beagu-member-card-v1.js?v=20261227-v202228o'));
 }
 
 // ── 6. 볼리 캐릭터 스토어 ───────────────────────────────────────────────────
@@ -168,7 +168,7 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
   check('store js: bolly purchase/equip calls store_purchase/store_equip_bolly', store.includes("api('store_purchase', { item_id: itemId })") && store.includes("api('store_equip_bolly', { item_id: itemId === 'bolly_base' ? null : itemId })") && store.includes('equipped_bolly_skin'));
   const storeHtml = read('store.html');
   check('store.html: bolly hint about double-click/double-tap', storeHtml.includes('홈 화면에서 볼리를 두 번 누르면(더블 클릭·더블 터치) 보유한 디자인을 골라 바꿀 수 있어요.'));
-  check('store keys n (js/css)', storeHtml.includes('js/beagu-store-v1.js?v=20261227-v202228n') && storeHtml.includes('styles/beagu-store-v1.css?v=20261227-v202228n'));
+  check('store keys n (js/css)', storeHtml.includes('js/beagu-store-v1.js?v=20261227-v202228o') && storeHtml.includes('styles/beagu-store-v1.css?v=20261227-v202228o'));
 }
 
 // ── 7. 스토어 초대 버튼 바로 복사 ───────────────────────────────────────────

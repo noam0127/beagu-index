@@ -47,6 +47,52 @@
   margin-left: 2px;
 }
 
+/* v2.02.28o — 보유 배구공(스토어 잔액) · 누적 배구공(레벨업 기준) 나란히 + 구별 안내 */
+.beagu-points-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 24px;
+}
+.beagu-points-total {
+  display: grid;
+  gap: 1px;
+}
+.beagu-points-total-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #475569;
+  letter-spacing: -.01em;
+}
+.beagu-points-total-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 26px;
+  font-weight: 800;
+  color: #1e293b;
+  letter-spacing: -0.02em;
+}
+.beagu-points-total-value strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.beagu-points-total--earned .beagu-points-total-value {
+  color: #0b6aa2;
+}
+.beagu-points-total-note {
+  margin: 8px 0 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #475569;
+  word-break: keep-all;
+}
+@media (max-width: 680px) {
+  .beagu-points-total-value {
+    font-size: 22px;
+  }
+}
+
 .beagu-points-progress-wrap {
   margin: 12px 0 14px;
 }

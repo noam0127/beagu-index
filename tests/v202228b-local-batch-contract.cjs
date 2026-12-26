@@ -36,7 +36,7 @@ check('topic rows: visit rotation mixer + visit salt',topicJs.includes('function
 check('region feed: volleyball public table fetch (anon REST)',regionJs.includes("VOLLEYBALL_TABLE='beagu_region_2026_volleyball_v1'")&&regionJs.includes('/rest/v1/'+String.fromCharCode(39)+'+VOLLEYBALL_TABLE'));
 check('region feed: missing/failed table returns null (feed unaffected)',regionJs.includes('if(!res.ok)return null;')&&regionJs.includes('return Array.isArray(rows)?rows:null;'));
 check('region feed: home only fetch + passed into regionTopics',regionJs.includes('const vball=home?await volleyball():null;')&&regionJs.includes('volleyball:input.volleyball'));
-check('home cache keys bumped for topic rows and region feed',homeHtml.includes('js/beagu-home-topic-rows-v1.js?v=20261226-v202228b')&&homeHtml.includes('js/region-personal-feed-v1.js?v=20261226-v202228b'));
+check('home cache keys bumped for topic rows and region feed',homeHtml.includes('js/beagu-home-topic-rows-v1.js?v=20261226-v202228b')&&homeHtml.includes('js/region-personal-feed-v1.js?v=f88a290444d8'));
 
 // ── 2) 백로그 55 — 지역 카드 학교당 평균 라벨 ───────────────────────────────
 const cardJs=read('js/beagu-home-feed-card-v1.js');

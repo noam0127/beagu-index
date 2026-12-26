@@ -224,13 +224,12 @@ check('self-survey module (type=module) updated to participate.html wording', re
   }
 }
 
-// ── 6. privacy.html 7절 문구 정합성 ─────────────────────────────────────────
+// ── 6. privacy.html 개인정보 관리 중심 간결 개정(v2.02.28o — 내부 웹 구조 제거) ─────────
 {
   const p = read('privacy.html');
-  check('privacy 7절 uses 응답 수(n) 비공개 원칙 wording',
-    p.includes('응답자 보호를 위해 응답 수(n)는 공개하지 않으며, 개인을 알아볼 수 있는 정보나 개별 응답 원문은 공개하지 않으며, 관리자 기능은 권한 있는 계정으로만 접근합니다.'));
-  check('privacy 7절 old 소표본 보호 기준 wording removed', !p.includes('소표본 보호 기준으로 집계를 감추거나 묶으며'));
-  check('privacy section 7 heading kept', p.includes('<h2 id="safety">7. 안전성 확보 조치</h2>'));
+  const article = (p.match(/<main>[\s\S]*?<\/main>/) || [''])[0];
+  check('privacy stays personal-info only without web structure details', !/localStorage|sessionStorage|beagu-visitor-v1|beagu-widget-device-v1|beagu-level-session-v1|beagu-owner-device-v1|owner-device|Supabase|API|소표본 보호 기준/.test(article));
+  check('privacy has five slim sections', (article.match(/<h2 id="/g) || []).length === 5 && article.includes('<h2 id="collect">1. 수집하는 정보와 원칙</h2>') && article.includes('<h2 id="sharing">3. 제3자 제공과 처리 위탁</h2>') && article.includes('<h2 id="rights">4. 이용자의 권리와 문의 방법</h2>') && article.includes('<h2 id="changes">5. 시행일과 개정 안내</h2>'));
 }
 
 // ── 7. member-card 2번 안내 12/25 공용참여코드 통합 ─────────────────────────
@@ -241,8 +240,8 @@ check('self-survey module (type=module) updated to participate.html wording', re
   check('member-card step 2 text integrates 구글폼즈 공용참여코드(2****) → 적립코드 등록',
     s2.includes('<p class="beagu-mc-guest-step-text">이미 회원번호가 있으면 입력해 회원증을 열어요. 구글폼즈로 설문에 참여하시고 공용참여코드(2****)를 받으셨다면 아래 「적립코드 등록」에 입력해 주세요. 회원번호가 자동으로 발급되고 Lv.2 회원증이 열려요.</p>') && !m.includes('12/25 이전에'));
   check('member-card guest box no longer has old step 2 sentence', !m.includes('적립코드가 있으면 아래 「적립코드 등록」에 입력하세요.'));
-  check('member-card JS key n, CSS key n', m.includes('js/beagu-member-card-v1.js?v=20261227-v202228n') && m.includes('styles/beagu-member-card-v1.css?v=20261227-v202228n') || m.includes('styles/beagu-member-card-v1.css?v=20261227-v202228m'));
-  check('levels points widget key l', read('levels.html').includes('js/beagu-points-widget-v1.js?v=20261227-v202228l'));
+  check('member-card JS key o, CSS key o (v2.02.28o)', m.includes('js/beagu-member-card-v1.js?v=20261227-v202228o') && m.includes('styles/beagu-member-card-v1.css?v=20261227-v202228o'));
+  check('levels points widget key l', read('levels.html').includes('js/beagu-points-widget-v1.js?v=20261227-v202228o'));
 }
 
 console.log('PASS v202228l local batch 11 — participate split · menu 설문참여 · robots · privacy n · member-card 2번 (' + passed + ' checks)');

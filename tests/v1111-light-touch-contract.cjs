@@ -108,9 +108,9 @@ assert.equal(require("./helpers/release-contract.cjs").stripHonorGame(read("teac
 if(require('./helpers/release-contract.cjs').compare(JSON.parse(read('release-info.json')).version,'v1.31.03')>=0){
  const card=read('js/school-search-card-v1.js'),report=read('school-report.html'),css=read('styles/school-search-card-v1.css');
  const context=card.slice(card.indexOf('function addSchoolContext('),card.indexOf('// Canonical card tree.'));
- assert.match(context,/if\(level!==2\)\{/);assert.equal((context.match(/🔒 LV\.2/g)||[]).length,2);
+ assert.match(context,/if\(level!==2\)\{/);assert.equal((context.match(/🔒 LV\.2/g)||[]).length,1);// v2.02.28o: 승진 가산점은 공개, 0904 참여율만 Lv.2 잠금
  assert.match(context,/0904 참여율/);assert.doesNotMatch(context,/산출 자료 미확인|연구학교 · 미조사|격오지·도서벽지 · 미확인/);
- assert.match(context,/for\(const row of \[participation,promotion\]\)row\.append\(el\('strong','glory-fact-value glory-context-value','확인 중'\)\)/);
+ assert.match(context,/promotionDesignation2026\(school\?\.school_id\)/);assert.match(context,/promotion\.append\(el\('small','glory-context-note','개인별 가산점 인정 기준은 교육청에 확인하세요\.'\)\)/);
  assert.doesNotMatch(context,/promotion\.hidden=true|participation\.hidden=true|section\.hidden=true/);
  assert.doesNotMatch(context,/school\.(?:participation|research|promotion)/);
  assert.match(card,/facts\.append\(price,section\)/);assert.match(card,/glory-price-locked/);
@@ -118,7 +118,7 @@ if(require('./helpers/release-contract.cjs').compare(JSON.parse(read('release-in
  assert.match(context,/section\.append\(participation,promotion\);return section/);
  assert.match(css,/glory-facts>\.glory-context\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(read('js/public-school-basics-2026-v1.js'),/dataset\.accessLevel==='0'\)window\.BeaguSchoolSearchCard\?\.prependSchoolContext\(facts,\{\},0\)/);
- assert.match(l,/if\(viewerTier!==2\|\|card\.dataset\.accessLevel!=='2'\|\|document\.hidden\)return;/);assert.match(l,/!Object\.hasOwn\(labels,designation\)/);
+ assert.match(l,/if\(document\.hidden\)return;/);assert.match(l,/!Object\.hasOwn\(labels,value\)/);
  assert.match(l,/document\.querySelectorAll\('\[data-beagu-remote-designation\]'\)\.forEach\(hideRemoteDesignation\)/);assert.match(l,/row\.hidden=false;row\.closest\('\.glory-context'\)\.hidden=false/);assert.match(l,/function hideRemoteDesignation\(el\)\{[^}]*el\.remove\(\);[^}]*placeholder\.hidden=false;placeholder\.textContent='확인 중'/);
  assert.match(css,/glory-context-row\[hidden\]\{display:none!important\}/);assert.match(css,/glory-facts>\.glory-context\{order:999\}/);
  assert.match(report,/renderCards\(rows\.filter\(r=>r\.benchmark\)/);assert.match(report,/renderCards\(rows\.filter\(r=>!r\.benchmark\)/);

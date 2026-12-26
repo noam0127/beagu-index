@@ -53,7 +53,12 @@ function approved(read){
  // v2.02.28m 로컬 배치 12차: 구독 Lv.0 허용 · Lv.0 회원번호 즉시 발급(issue_lv0) 마이그레이션 2개를 검토된 서버 소스로 허용한다.
  return new Set([...sources.keys(),...subscriptionFiles.keys(),...r4.paths,
   'supabase/migrations/20261227100000_school_subscription_lv0_v1.sql',
-  'supabase/migrations/20261227100100_member_issue_lv0_v1.sql']);
+  'supabase/migrations/20261227100100_member_issue_lv0_v1.sql',
+  'supabase/migrations/20261227101000_site_invite_v1.sql',
+  'supabase/migrations/20261227101100_coupon_lv2_v1.sql',
+  'supabase/migrations/20261227102000_bolly_skins_store_v1.sql',
+  'supabase/migrations/20261227103000_lv1_stage1_gate_and_game_1000_v1.sql',
+  'supabase/functions/_shared/remote-school-designations-2026.mjs']);
 }
 function beforeUnified(read){
  const r4=verifyChain(read);
@@ -69,6 +74,16 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.28o 로컬 배치 14차: member-card·store·points-widget·볼리토스 css 로더 키를 20261227-v202228o로 올렸다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-member-card-v1.js?v=20261227-v202228o"').join('js/beagu-member-card-v1.js?v=20261227-v202228m"');
+  html=html.split('styles/beagu-member-card-v1.css?v=20261227-v202228o"').join('styles/beagu-member-card-v1.css?v=20261227-v202228m"');
+  html=html.split('js/beagu-store-v1.js?v=20261227-v202228o"').join('js/beagu-store-v1.js?v=20261227-v202228n"');
+  html=html.split('styles/beagu-store-v1.css?v=20261227-v202228o"').join('styles/beagu-store-v1.css?v=20261227-v202228n"');
+  html=html.split('js/beagu-points-widget-v1.js?v=20261227-v202228o"').join('js/beagu-points-widget-v1.js?v=20261227-v202228l"');
+  html=html.split('styles/beagu-points-widget-v1.css?v=20261227-v202228o"').join('styles/beagu-points-widget-v1.css?v=20261227-v202228l"');
+  html=html.split('styles/beagu-bolly-toss-v1.css?v=20261227-v202228o"').join('styles/beagu-bolly-toss-v1.css?v=20261226-v202228"');
+ }
  // v2.02.28m 로컬 배치 12차: 구독 Lv.0 잠금 · 회원번호 생성기 · 참여 인증 모달 Lv.0 구독/생성 — 로더 키를 20261227-v202228m 으로 올렸다.
  if(path.endsWith('.html')){
   html=html.split('js/beagu-communication-court-v11406.js?v=20261227-v202228m"').join('js/beagu-communication-court-v11406.js?v=20261227-v202228l"');

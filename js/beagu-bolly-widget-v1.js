@@ -44,8 +44,8 @@
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261226-v202228i')
     : 'js/beagu-bolly-toss-v1.js?v=20261226-v202228i';
   const TOSS_CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261226-v202228i')
-    : 'styles/beagu-bolly-toss-v1.css?v=20261226-v202228i';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261227-v202228o')
+    : 'styles/beagu-bolly-toss-v1.css?v=20261227-v202228o';
   function ensureTossCss() {
     try {
       if (document.querySelector('link[data-beagu-bolly-toss-css]')) return;

@@ -125,24 +125,17 @@ check('changed scripts parse (stage1 · member-card · catalog)', true);
   const INTERNAL = /owner-device|X-Beagu-Test|운영자 기기|자동화 브라우저|자동화 도구|webdriver/i;
   check('privacy has no internal operator rules', !INTERNAL.test(privacy));
 
-  // 한눈에 보기: 불릿 3개만(운영자 기기 불릿 삭제)
-  const glance = (privacy.match(/<nav class="guide-quicknav"[\s\S]*?<\/nav>/) || [''])[0];
-  check('privacy glance has 3 bullets', (glance.match(/<li>/g) || []).length === 3 && !glance.includes('owner-device') && !glance.includes('5절'));
-
-  // 절 번호 1~10 재정렬(운영자 기기 제외 절 삭제)
-  const headings = [...privacy.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)].map((m) => ({ id: m[1], text: m[2] })).filter((h) => h.id !== 'beagu-common-notice-title');
-  check('privacy has 10 sections', headings.length === 10);
-  check('privacy sections numbered 1..10 in order', headings.every((h, i) => h.text.startsWith((i + 1) + '. ')) && headings.map((h) => h.id).join(',') === 'scope,collect,not-collected,browser,retention,rights,safety,outsourcing,contact,changes');
-  check('privacy section 5 is 보유 기간과 파기', headings[4].text === '5. 보유 기간과 파기' && !privacy.includes('id="owner-device"'));
-  check('privacy section 10 is 방침의 변경', headings[9].text === '10. 방침의 변경');
-
-  // 브라우저 저장소 목록: 운영자 기기 표시 삭제, 나머지 유지
-  const browser = (privacy.match(/<h2 id="browser">[\s\S]*?<\/ul>/) || [''])[0];
-  check('privacy browser storage list drops beagu-owner-device-v1', !browser.includes('beagu-owner-device-v1') && browser.includes('beagu-visitor-v1') && browser.includes('beagu-widget-device-v1') && browser.includes('beagu-level-session-v1'));
-  // 이용자의 권리 목록: 운영자 기기 제외 항목 삭제
-  const rights = (privacy.match(/<h2 id="rights">[\s\S]*?<\/ul>/) || [''])[0];
-  check('privacy rights list drops owner-device toggle', !rights.includes('운영자 기기') && !rights.includes('owner-device') && rights.includes('대화 내역 삭제') && rights.includes('문의·불편 접수'));
-  check('privacy keeps service data facts', ['회원번호', '학교 단위 조사 통계', '개인 계정과 연결하지 않습니다', 'beagu-visitor-v1', '볼리', 'release-policy.html'].every((k) => privacy.includes(k)));
+  // v2.02.28o 석담님 지시: 개인정보 관리에 대해서만 간결하게 — 내부 웹 구조·저장소 키·API 나열 전면 제거.
+  const article = (privacy.match(/<main>[\s\S]*?<\/main>/) || [''])[0];
+  check('privacy has no quicknav/glance block', !privacy.includes('guide-quicknav'));
+  check('privacy removes web structure details', !/localStorage|sessionStorage|beagu-visitor-v1|beagu-widget-device-v1|beagu-level-session-v1|beagu-owner-device-v1|owner-device|Supabase|jsDelivr|GitHub|X-Beagu/i.test(article));
+  const headings = [...article.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)].map((m) => ({ id: m[1], text: m[2] }));
+  check('privacy has 5 personal-info sections', headings.length === 5);
+  check('privacy sections numbered 1..5 in order', headings.every((h, i) => h.text.startsWith((i + 1) + '. ')) && headings.map((h) => h.id).join(',') === 'collect,purpose,sharing,rights,changes');
+  check('privacy section 2 is 보관·파기, section 5 is 시행일·개정', headings[1].text.startsWith('2. 이용 목적과 보관·파기') && headings[4].text.startsWith('5. 시행일과 개정'));
+  const rights = (article.match(/<h2 id="rights">[\s\S]*?<\/ul>/) || [''])[0];
+  check('privacy rights list keeps dialogue delete and contact', rights.includes('대화 내역 삭제') && rights.includes('문의·불편 접수'));
+  check('privacy keeps service data facts', ['회원번호', '학교 단위 조사 통계', '개인 계정과 연결하지 않습니다', '볼리', 'release-policy.html'].every((k) => privacy.includes(k)));
   check('privacy effective date updated to 2026-12-27', privacy.includes('시행일 2026년 12월 27일'));
 
   // 다른 공개 문서·에이전트 안내에도 내부 규칙이 없다 (index.html·school-qa.html 은 위젯 구현 스크립트가 인라인이라 제외 — 기능 코드는 유지)
@@ -221,8 +214,8 @@ check('changed scripts parse (stage1 · member-card · catalog)', true);
   check('stage1 no longer uses unguarded config?.creationReady lock', !stage1.includes('!config?.creationReady'));
 
   // 캐시 키 k
-  check('member-card CSS / JS n keys, stage1 m key', memberHtml.includes('styles/beagu-member-card-v1.css?v=20261227-v202228n') && memberHtml.includes('js/beagu-member-card-v1.js?v=20261227-v202228n') && memberHtml.includes('js/beagu-member-stage1-v1.js?v=' + REV_M));
-  check('store.html member-card CSS key n', read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202228n'));
+  check('member-card CSS / JS n keys, stage1 m key', memberHtml.includes('styles/beagu-member-card-v1.css?v=20261227-v202228o') && memberHtml.includes('js/beagu-member-card-v1.js?v=20261227-v202228o') && memberHtml.includes('js/beagu-member-stage1-v1.js?v=' + REV_M));
+  check('store.html member-card CSS key n', read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202228o'));
 }
 
 // ── 4. VM: 초기/비로그인 상태에서는 상태 확인 실패 문구가 기본 노출되지 않는다 ─

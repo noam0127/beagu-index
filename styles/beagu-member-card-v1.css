@@ -60,6 +60,14 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 .beagu-mc-balls { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; }
 .beagu-mc-balls strong { font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: #ffe08a; }
 .beagu-mc-card[data-level="2"] .beagu-mc-balls strong { color: #f3d391; }
+/* v2.02.28o: 보유 배구공 · 누적 배구공 나란히 + 구별 안내 한 줄 */
+.beagu-mc-balls-row { justify-content: flex-start; gap: 8px 20px; }
+.beagu-mc-balls--earned { font-size: 14px; }
+.beagu-mc-balls--earned strong { color: #cfe0ff; }
+.beagu-mc-card[data-level="2"] .beagu-mc-balls--earned strong { color: #e6d6b1; }
+.beagu-mc-balls-note { position: relative; z-index: 1; margin: 8px 0 0; font-size: 11.5px; line-height: 1.5; color: #d7e6fb; word-break: keep-all; }
+.beagu-mc-card[data-level="2"] .beagu-mc-balls-note { color: #eadcbf; }
+.beagu-mc-position { scroll-margin-top: 90px; }
 .beagu-mc-card-progress { position: relative; z-index: 1; margin-top: 14px; }
 .beagu-mc-track { height: 9px; border-radius: 999px; background: rgba(255, 255, 255, .2); overflow: hidden; }
 .beagu-mc-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #8fb7ff, #ffe08a); transition: width .5s ease; }
@@ -77,6 +85,7 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 /* 패널들 */
 .beagu-mc-panel { border: 1px solid #d9e3f3; background: #fff; border-radius: 18px; padding: 18px 16px; margin-bottom: 14px; }
 .beagu-mc-panel h2 { margin: 0 0 4px; font-size: 17px; letter-spacing: -.03em; }
+.beagu-mc-position h2 { margin: 0 0 8px; }
 .beagu-mc-panel .beagu-mc-sub { margin: 0 0 12px; font-size: 12px; color: #5a6b82; line-height: 1.6; }
 .beagu-mc-axis-now { margin: 0 0 10px; font-size: 14px; font-weight: 800; color: #17325c; line-height: 1.5; word-break: keep-all; }
 .beagu-mc-ledger { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

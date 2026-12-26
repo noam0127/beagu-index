@@ -3,8 +3,8 @@
 "use strict";
 const API="https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/arcade-leaderboard";
 const games=new Set(["volleyball_25","teacher_run_retirement"]);
-// v2.02.28: 플레이 게임 종료 시 5,000점당 배구공 1개 적립(무제한). 서버가 검증·저장한 경기 점수만 인정한다.
-const ARCADE_POINTS_PER_BALL=5000;
+// v2.02.28: 플레이 게임 종료 시 1,000점당 배구공 1개 적립(무제한). 서버가 검증·저장한 경기 점수만 인정한다.
+const ARCADE_POINTS_PER_BALL=1000;
 function arcadeMemberToken(){try{const t=localStorage.getItem("beagu-level-session-v1")||localStorage.getItem("beagu-member-login-session-v2")||"";return /^[a-f0-9]{64}$/.test(t)?t:""}catch(_){return""}}
 async function requestArcadeAward(game,session,score){
  const token=arcadeMemberToken();if(!token||!session||!(score>=ARCADE_POINTS_PER_BALL))return null;
@@ -173,7 +173,7 @@ class ArcadeLeaderboard{
     :data.timeRanked?"⏱ 승리 최단시간 TOP "+data.timeRank+"위 · "+displayScore(finalScore)
     :data.recorded===false?"이번 경기 "+displayScore(finalScore)+" · 상위 100위 밖 · 기록 미등록"
     :"이번 경기 "+displayScore(finalScore)+" · 역대 상위 100위 안에 기록됨";
-   // v2.02.28: 관리자 제외가 아닌 로그인 회원이면 5,000점당 배구공 1개를 서버에 적립 요청한다.
+   // v2.02.28: 관리자 제외가 아닌 로그인 회원이면 1,000점당 배구공 1개를 서버에 적립 요청한다.
    if(data.excluded!==true&&data.recorded!==false){
     const award=await requestArcadeAward(game,session,finalScore);
     if(generation!==this.playGeneration)return true;

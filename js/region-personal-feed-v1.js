@@ -222,7 +222,7 @@ const NATIONAL_REMOTE_SORTS=[
  ['beagu_percentile_2026','2026 배구지수',2,'%',100],
  ['view_count','조회수',1,'회',Number.MAX_SAFE_INTEGER],['game_points','게임포인트',1,'점',Number.MAX_SAFE_INTEGER],
  ['housing_price_won','공동주택 평균 공시가격',2,'원',1e15],
- ['september_participation_rate','0904 참여율',2,'%',100],['promotion_designation','승진 가산점',2,'',1]
+ ['september_participation_rate','0904 참여율',2,'%',100],['promotion_designation','승진 가산점',0,'',1]
 ];
 function aggregateSortRows(directory,basics,historyIndex,lv,requested,direction){
  const def=AGGREGATE_SORTS.find(d=>d[0]===requested&&d[2]<=lv)||AGGREGATE_SORTS[0],key=def[0];

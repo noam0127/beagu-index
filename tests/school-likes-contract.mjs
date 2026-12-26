@@ -19,10 +19,11 @@ for(const p of ['search.html','search-lv1.html']){
  const html=read(p),menu=html.match(/<select id="(?:publicSort|regionSort)"[^>]*>([\s\S]*?)<\/select>/)[1];
  const entries=[...menu.matchAll(/<option value="([^"]+)"([^>]*)>([^<]*)<\/option>/g)];
  assert.equal(entries.length,13);
- const male=entries.findIndex(x=>x[1]==='male_teacher_ratio');assert.deepEqual(entries.slice(male+1,male+3).map(x=>x[1]),['september_participation_rate','promotion_designation']);assert(entries.slice(male+1,male+3).every(x=>x[2].includes('disabled')));
+ const male=entries.findIndex(x=>x[1]==='male_teacher_ratio');assert.deepEqual(entries.slice(male+1,male+3).map(x=>x[1]),['september_participation_rate','game_points']);assert(entries[male+1][2].includes('disabled'));// v2.02.28o: 승진 가산점은 비회원 공개 정렬로 이동
+ assert.deepEqual(entries.slice(1,3).map(x=>x[1]),['school_name','promotion_designation']);assert(!entries.find(x=>x[1]==='promotion_designation')[2].includes('disabled'));
  assert.equal(entries[0][1],'address');
  assert.equal(entries[1][1],'school_name');
- assert.equal(entries.filter(x=>!x[2].includes('disabled')).length,p==='search.html'?3:10);
+ assert.equal(entries.filter(x=>!x[2].includes('disabled')).length,p==='search.html'?4:11);
  assert(!entries.find(x=>x[1]==='like_count')[2].includes('disabled'));
  assert.equal(entries.find(x=>x[1]==='beagu_percentile_2026')[2].includes('disabled'),p==='search.html');assert(entries.find(x=>x[1]==='housing_price_won')[2].includes('disabled'));
  assert(!entries.some(x=>x[1]==='beagu_percentile_2025'));

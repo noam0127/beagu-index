@@ -80,7 +80,7 @@ check('no personal school names in toss engine', !engineSrc.includes('명주초'
     check(f + ' loads toss engine v202221', read(f).includes('js/beagu-bolly-toss-v1.js?v=20261226-v202228i') && !read(f).includes('js/beagu-bolly-toss-v1.js?v=20261226-v202219'));
   }
   check('widget lazy-loads toss engine v202221', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261226-v202228i') && widget.includes("'js/beagu-bolly-toss-v1.js?v=20261226-v202228i'"));
-  check('toss css key unchanged (css untouched)', widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261226-v202228i') && read('index.html').includes('styles/beagu-bolly-toss-v1.css?v=20261226-v202228i'));
+  check('toss css key unchanged (css untouched)', widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261227-v202228o') && read('index.html').includes('styles/beagu-bolly-toss-v1.css?v=20261227-v202228o'));
 }
 
 // ── 6. VM: 미니볼리 위젯 — IME · 닫기 문맥 · 투표 스크롤 ───────────────────────

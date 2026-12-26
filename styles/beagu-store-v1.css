@@ -84,6 +84,14 @@ body.beagu-page-store main#main-content { max-width: 880px; margin-inline: auto;
 .beagu-store-wallet-balance strong{font-size:clamp(40px,11vw,56px);line-height:1.05;font-weight:900;letter-spacing:-.05em;color:#1d4ed8;font-variant-numeric:tabular-nums}
 .beagu-store-wallet-balance span{font-size:20px;font-weight:800;color:#31559a}
 .beagu-store-wallet-text{font-size:13px;color:#42566f;line-height:1.55;word-break:keep-all}
+/* v2.02.28o: 보유 배구공(큰 잔액)과 누적 배구공(레벨업 기준)을 나란히 + 구별 안내 */
+.beagu-store-wallet-stats{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 26px;width:100%}
+.beagu-store-wallet-stat{display:grid;gap:1px;min-width:0}
+.beagu-store-wallet-label{font-size:12.5px;font-weight:800;color:#31559a;letter-spacing:-.01em}
+.beagu-store-wallet-earned{display:flex;align-items:baseline;gap:4px;margin:2px 0 2px}
+.beagu-store-wallet-earned strong{font-size:clamp(24px,7vw,32px);line-height:1.1;font-weight:900;letter-spacing:-.04em;color:#17325c;font-variant-numeric:tabular-nums}
+.beagu-store-wallet-earned span{font-size:15px;font-weight:800;color:#5a6b82}
+.beagu-store-wallet-note{width:100%;margin:4px 0 0;font-size:12px;line-height:1.55;color:#42566f;word-break:keep-all}
 .beagu-store-wallet .beagu-store-account-actions{margin-top:10px}
 .beagu-store-earn{margin:0 0 22px}
 .beagu-store-earn h2{margin:0 0 8px;font-size:17px;letter-spacing:-.03em}

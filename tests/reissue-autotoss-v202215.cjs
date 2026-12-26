@@ -44,7 +44,7 @@ check('toss css has end + restart button styles', tossCss.includes('.toss-end {'
 // ── 2. 기본대화 페이지 — 단일 토스 게임 관리자 · 직접 요청 · 재발급 대기 연동 ──────
 for (const file of pages) {
   const html = read(file);
-  check(file + ' loads toss v202219 css/js', html.includes('styles/beagu-bolly-toss-v1.css?v=20261226-v202228') && html.includes('js/beagu-bolly-toss-v1.js?v=20261226-v202228'));
+  check(file + ' loads toss v202219 css/js', html.includes('styles/beagu-bolly-toss-v1.css?v=20261227-v202228o') && html.includes('js/beagu-bolly-toss-v1.js?v=20261226-v202228'));
   const m = html.match(/<script>\n"use strict";([\s\S]*?)<\/script>/);
   check(file + ' inline app found', !!m);
   const js = m[1];
@@ -116,7 +116,7 @@ for (const token of [
 ]) check('widget has ' + token.slice(0, 46), widget.includes(token));
 check('widget game intent escapes before askBolly', widget.indexOf('if (tossGameIntentText(text)) {') > 0 && widget.indexOf('if (tossGameIntentText(text)) {') < widget.indexOf('await askBolly(text, botMsg, gen);'));
 check('widget no longer ends toss on answer or result', !widget.includes('finishWidgetToss') && !widget.includes('syncWidgetToss'));
-check('widget toss engine/css cache v202219', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261226-v202228') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261226-v202228') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261226-v202228'));
+check('widget toss engine/css cache v202219', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261226-v202228') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261227-v202228o') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261226-v202228'));
 check('widget css has issued result + toss host styles', widgetCss.includes('.beagu-bw-issued-head') && widgetCss.includes('.beagu-bw-toss-host{') && widgetCss.includes('.beagu-bw-toss-host .beagu-bw-toss-slot{'));
 {
   let c = 0;

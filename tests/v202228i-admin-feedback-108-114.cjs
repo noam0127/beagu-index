@@ -115,7 +115,7 @@ check('changed scripts parse', true);
   check('#110 site invite uses site_invite + ?site_ref=', memberHtml.includes('id="memberCardSiteInviteLink" type="text" readonly aria-label="사이트 입장 초대 링크"') && memberHtml.includes('id="copyMemberSiteInvite"') && memberJs.includes("api('site_invite', {})") && memberJs.includes("'https://baeguindex.com/?site_ref='"));
   check('#110 both invites Lv.1 gated', memberJs.includes("copyInviteBtn.textContent = '설문 초대 링크 만들기';") && memberJs.includes("copySiteInviteBtn.textContent = '사이트 초대 링크 만들기';") && memberJs.includes('LV1_REQUIRED'));
   // v2.02.28m: 회원증 CSS·JS 로더 키를 m 으로 올렸다(회원번호 생성기·구독 Lv.0 문구).
-  check('#110 member card keys n', memberHtml.includes('styles/beagu-member-card-v1.css?v=20261227-v202228n') && memberHtml.includes('js/beagu-member-card-v1.js?v=20261227-v202228n') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202228n'));
+  check('#110 member card keys o (v2.02.28o)', memberHtml.includes('styles/beagu-member-card-v1.css?v=20261227-v202228o') && memberHtml.includes('js/beagu-member-card-v1.js?v=20261227-v202228o') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202228o'));
 }
 
 // ── 4. #111·#112·#113 survey ───────────────────────────────────────────────
@@ -166,7 +166,7 @@ check('changed scripts parse', true);
   check('#1718 upward speed formula kept', toss.includes('doll.vy = -Math.sqrt(2 * TOSS_GRAVITY * Math.max(24, rise));'));
   check('#1718 horizontal random kept', toss.includes('const dir = Math.random() < 0.5 ? -1 : 1;') && toss.includes('doll.vx = dir * (70 + Math.random() * 180);'));
   check('#1718 ceiling bounce damped not killed', toss.includes('doll.vy = -doll.vy * 0.45;'));
-  check('#1718 toss script/css key i in pages + widget loader', read('index.html').includes(`js/beagu-bolly-toss-v1.js?v=${REV}`) && read('index.html').includes(`styles/beagu-bolly-toss-v1.css?v=${REV}`) && widget.includes(`'/js/beagu-bolly-toss-v1.js?v=${REV}'`) && widget.includes(`'js/beagu-bolly-toss-v1.js?v=${REV}'`) && widget.includes(`styles/beagu-bolly-toss-v1.css?v=${REV}`));
+  check('#1718 toss script/css key i in pages + widget loader', read('index.html').includes(`js/beagu-bolly-toss-v1.js?v=${REV}`) && read('index.html').includes('styles/beagu-bolly-toss-v1.css?v=20261227-v202228o') && widget.includes(`'/js/beagu-bolly-toss-v1.js?v=${REV}'`) && widget.includes(`'js/beagu-bolly-toss-v1.js?v=${REV}'`) && widget.includes('styles/beagu-bolly-toss-v1.css?v=20261227-v202228o'));
   check('#1718 widget key i in pages', read('home.html').includes(`js/beagu-bolly-widget-v1.js?v=${REV}`) && read('survey.html').includes(`js/beagu-bolly-widget-v1.js?v=${REV}`));
   check('#1718 menu key m / pocket key l on 44 pages', fs.readdirSync(root).filter((f) => f.endsWith('.html')).filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261227-v202228m')).length === 44 && fs.readdirSync(root).filter((f) => f.endsWith('.html')).filter((f) => read(f).includes('js/beagu-pocket-court-v2.js?v=20261227-v202228l')).length === 44);
   check('#1718 no stale c-key comm/pocket/toss in pages', fs.readdirSync(root).filter((f) => f.endsWith('.html')).every((f) => !read(f).includes('beagu-communication-court-v11406.js?v=20261226-v202228c') && !read(f).includes('beagu-pocket-court-v2.js?v=20261226-v202228c')));

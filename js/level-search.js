@@ -25,13 +25,13 @@
   let authGeneration = 0;
   function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();pendingSignedReads.clear();localRankInputs=null;localRankPoints=null;localRankPending=null;} clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
-  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",1],["beagu_percentile_mean","2023~2025 평균 배구지수",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1],["september_participation_rate","0904 참여율",2],["promotion_designation","승진 가산점",2]]],["이용자 반응",[["game_points","게임포인트",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
+  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0],["promotion_designation","승진 가산점",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",1],["beagu_percentile_mean","2023~2025 평균 배구지수",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1],["september_participation_rate","0904 참여율",2]]],["이용자 반응",[["game_points","게임포인트",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
   const sortAllowed=(sort,tier)=>SORT_GROUPS.some(([,items])=>items.some(([key,,min])=>key===sort&&min<=tier));
   function syncSortMenu(){
     const select=$('regionSort'),tier=viewerTier>=2?2:1,previous=select.value;
     if(select.dataset.sortTier!==String(tier)){
       const fragment=document.createDocumentFragment();
-      const inlineLocked=key=>['september_participation_rate','promotion_designation'].includes(key);
+      const inlineLocked=key=>['september_participation_rate'].includes(key);
       const append=(label,items,locked=false)=>{if(!items.length)return;const group=document.createElement('optgroup');group.label=label;for(const [key,text,min] of items){const denied=locked||min>tier;const option=new Option((denied?'🔒 ':'')+text+(denied&&inlineLocked(key)?' (Lv.2)':''),key);option.disabled=denied;group.append(option);}fragment.append(group);};
       for(const [label,items] of SORT_GROUPS)append(label,items.filter(([key,,min])=>min<=tier||inlineLocked(key)));
       for(const locked of [1,2].filter(x=>x>tier))append('🔒 LV.'+locked+' 정렬',SORT_GROUPS.flatMap(([,items])=>items).filter(([key,,min])=>min===locked&&!inlineLocked(key)),true);
@@ -651,7 +651,7 @@
   }
   // National ordering is a bounded read through the existing verified session.
   // Never allow a late response to survive a route or authentication change.
-  const NATIONAL_SORT_LEVELS={address:0,like_count:0,view_count:1,game_points:1,beagu_percentile_2026:2,housing_price_won:2,september_participation_rate:2,promotion_designation:2};
+  const NATIONAL_SORT_LEVELS={address:0,like_count:0,promotion_designation:0,view_count:1,game_points:1,beagu_percentile_2026:2,housing_price_won:2,september_participation_rate:2};
   window.BeaguNationalRank=Object.freeze({read:async(sort,direction,page)=>{
     const onNational=()=>new URLSearchParams(location.hash.slice(1)).get('region-detail')==='national';
     if(!onNational()||!session||session!==localStorage.getItem(key)||!Object.hasOwn(NATIONAL_SORT_LEVELS,sort)||viewerTier<NATIONAL_SORT_LEVELS[sort]||!['asc','desc'].includes(direction)||!Number.isSafeInteger(page)||page<0||page>749)throw Error('ACCESS_DENIED');
@@ -1071,17 +1071,22 @@
   }
   function paintRemoteSchoolDesignation(card,designation,failed=false){
     const old=card.querySelector('[data-beagu-remote-designation]');if(old)hideRemoteDesignation(old);
-    if(viewerTier!==2||card.dataset.accessLevel!=='2'||document.hidden)return;
+    if(document.hidden)return;
     const placeholder=card.querySelector('.beagu-promotion-meta .glory-context-value');
-    if(placeholder){placeholder.hidden=false;placeholder.textContent=failed?'조회 실패':'자료 미확인';}
+    if(!placeholder)return;
     const labels={도서:'도서지역',벽지:'벽지지역',접적:'접적지역'};
-    if(typeof designation!=='string'||!Object.hasOwn(labels,designation))return;
+    // v2.02.28o: 승진 가산점은 비회원 포함 전 레벨 공개 — 서버 응답이 없으면 공개 지정 목록으로 채운다.
+    const local=window.BeaguSchoolSearchCard?.promotionDesignation2026?.(card.dataset.schoolId);
+    const value=typeof designation==='string'?designation:local;
+    placeholder.hidden=false;
+    placeholder.textContent=failed&&!local?'조회 실패':(value?'':'해당 없음');
+    if(typeof value!=='string'||!Object.hasOwn(labels,value))return;
     const facts=card.querySelector('.glory-facts');if(!facts)return;
-    const line=make('p','beagu-remote-designation','승진 가산점 참고 · '+labels[designation]);
+    const line=make('p','beagu-remote-designation','승진 가산점 참고 · '+labels[value]);
     line.dataset.beaguRemoteDesignation='1';
     line.append(make('small','','개인별 인정 기준은 교육청에 확인하세요.'));
     const tags=card.querySelector('.beagu-promotion-meta .glory-context-tags');
-    if(tags){if(placeholder)placeholder.hidden=true;line.classList.add('glory-context-tag');line.textContent=labels[designation];tags.append(line);const row=tags.closest('.glory-context-row');row.hidden=false;row.closest('.glory-context').hidden=false;}
+    if(tags){if(placeholder)placeholder.hidden=true;line.classList.add('glory-context-tag');line.textContent=labels[value];tags.append(line);const row=tags.closest('.glory-context-row');row.hidden=false;row.closest('.glory-context').hidden=false;}
   }
   function hideRemoteDesignation(el){
     const placeholder=el.closest('.glory-context-row')?.querySelector('.glory-context-value');
@@ -1184,7 +1189,7 @@
           if(ids.includes(id)){
             renderOfficial2026(card,result.official2026?.[id]||null,
               result.official2026_status==='UNAVAILABLE'?'UNAVAILABLE':'OK',list.find(s=>String(s.school_id)===id));
-            paintRemoteSchoolDesignation(card,viewerTier===2?result.remoteSchoolDesignations2026?.[id]:undefined,!result.remoteSchoolDesignations2026);
+            paintRemoteSchoolDesignation(card,result.remoteSchoolDesignations2026?.[id],!result.remoteSchoolDesignations2026);
             if(includeSeptember&&honorCurrent())paintSeptemberParticipation(card,result);
           }
         }

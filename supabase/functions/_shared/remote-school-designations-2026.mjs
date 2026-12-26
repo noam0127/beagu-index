@@ -324,10 +324,11 @@ const designationMap=Object.freeze({
   "9296100": "도서",
   "9296105": "도서"
 });
+// v2.02.28o: 승진가산점 지정(도서·벽지·접적)은 비회원 포함 전 레벨 공개.
 export function projectRemoteSchoolDesignations2026(ids,tier){
-  if(tier!==2||!Array.isArray(ids))return {};
+  if(![0,1,2].includes(tier)||!Array.isArray(ids))return {};
   return {remoteSchoolDesignations2026:Object.fromEntries(ids.filter(id=>typeof id==='string'&&Object.hasOwn(designationMap,id)).map(id=>[id,designationMap[id]]))};
 }
 
 // For the service-only nationwide rank query; never include this list in a client response.
-export function approvedRemoteSchoolIds2026(tier){return tier===2?Object.keys(designationMap):[];}
+export function approvedRemoteSchoolIds2026(tier){return [0,1,2].includes(tier)?Object.keys(designationMap):[];}

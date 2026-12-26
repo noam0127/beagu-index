@@ -9,6 +9,8 @@
   if (!panel) return;
 
   const totalEl = document.getElementById('beaguPointsTotal');
+  // v2.02.28o: 보유 배구공(total_points)과 누적 배구공(earned_points)을 나란히 기록한다.
+  const earnedEl = document.getElementById('beaguPointsEarned');
   const barEl = document.getElementById('beaguPointsProgressBar');
   const fillEl = document.getElementById('beaguPointsProgressFill');
   const hintEl = document.getElementById('beaguPointsHint');
@@ -71,15 +73,26 @@
     ).join('');
   }
 
-  function setProgress(points, maxPoints = 200) {
-    const safePts = Math.max(0, Number(points) || 0);
-    const pct = Math.min(100, Math.round((safePts / maxPoints) * 100));
-    if (totalEl) totalEl.innerHTML = `🏐 ${safePts.toLocaleString('ko-KR')}<small>개</small>`;
+  // v2.02.28o: 진행 막대와 레벨업 잔여는 누적 배구공(earned) 기준, 큰 숫자 보유는 스토어 잔액(total).
+  function setPoints(totalPoints, earnedPoints, maxPoints = 200) {
+    const total = Math.max(0, Number(totalPoints) || 0);
+    const earned = Math.max(0, Number(earnedPoints) || 0);
+    const pct = Math.min(100, Math.round((earned / maxPoints) * 100));
+    if (totalEl) totalEl.textContent = total.toLocaleString('ko-KR');
+    if (earnedEl) earnedEl.textContent = earned.toLocaleString('ko-KR');
     if (fillEl) fillEl.style.width = `${pct}%`;
     if (barEl) {
-      barEl.setAttribute('aria-valuenow', String(safePts));
-      barEl.setAttribute('aria-valuetext', `배구공 ${safePts}개 (Lv.2 기준 200개 중 ${pct}%)`);
+      barEl.setAttribute('aria-valuenow', String(earned));
+      barEl.setAttribute('aria-valuetext', `누적 배구공 ${earned}개 (Lv.2 기준 200개 중 ${pct}%)`);
     }
+  }
+
+  // Lv.1 이상으로 올라가려면 설문 1스테이지 완료 또는 적립코드 등록(예외)이 필요하다.
+  const LEVEL_GATE_REASONS = new Set(['SURVEY_STAGE1', 'COUPON_LV1', 'LEGACY_LV1_GRANT', 'LEGACY_LV2_UPGRADE']);
+  function levelGateOpen(data, effLevel) {
+    if (Number(effLevel) >= 1) return true;
+    const ledger = Array.isArray(data && data.ledger) ? data.ledger : [];
+    return ledger.some((item) => LEVEL_GATE_REASONS.has(String(item && (item.reason_code || item.reason) || '')));
   }
 
   function renderLedger(entries) {
@@ -112,7 +125,8 @@
 
   function renderGuest(level) {
     currentLevel = Number(level) || 0;
-    setProgress(level === 2 ? 200 : level === 1 ? 100 : 0);
+    const fallback = level === 2 ? 200 : level === 1 ? 100 : 0;
+    setPoints(fallback, fallback);
     renderLedger([]);
     currentReferralCode = '';
     if (copyBtn) copyBtn.hidden = currentLevel < 1;
@@ -156,17 +170,20 @@
         return;
       }
       const totalPoints = Number(data.total_points ?? data.points ?? (level === 2 ? 200 : level === 1 ? 100 : 0));
-      setProgress(totalPoints);
+      const earnedPoints = Number.isFinite(Number(data.earned_points)) ? Number(data.earned_points) : totalPoints;
+      setPoints(totalPoints, earnedPoints);
       const effLevel = Number(data.effective_level ?? data.level ?? level ?? 0);
       if (hintEl) {
         if (effLevel >= 2) {
-          hintEl.textContent = `현재 Lv.${effLevel}(배구공 ${totalPoints}개)이에요. 공개 가능한 모든 확장 자료와 볼리 AI 상담을 이용할 수 있어요. 5스테이지 주관식 「현장의 목소리」로 최대 +120개를 더 받을 수 있고, 유효 초대는 횟수 제한 없이 1명당 +100개씩 누적됩니다.`;
+          hintEl.textContent = `현재 Lv.${effLevel}(보유 배구공 ${totalPoints}개 · 누적 배구공 ${earnedPoints}개)이에요. 공개 가능한 모든 확장 자료와 볼리 AI 상담을 이용할 수 있어요. 5스테이지 주관식 「현장의 목소리」로 최대 +120개를 더 받을 수 있고, 유효 초대는 횟수 제한 없이 1명당 +100개씩 누적됩니다.`;
         } else if (effLevel === 1) {
-          const remain = Math.max(0, 200 - totalPoints);
-          hintEl.textContent = `현재 Lv.1(배구공 ${totalPoints}개)이에요. Lv.2까지 ${remain}개 남았어요(설문 2~5스테이지 추가 참여 또는 유효 초대 1명). 유효 초대는 횟수 제한 없이 +100개씩 누적되고, 5스테이지 주관식은 최대 +120개!`;
+          const remain = Math.max(0, 200 - earnedPoints);
+          hintEl.textContent = `현재 Lv.1(보유 배구공 ${totalPoints}개 · 누적 배구공 ${earnedPoints}개)이에요. Lv.2까지 누적 배구공 ${remain}개 남았어요(설문 2~5스테이지 추가 참여 또는 유효 초대 1명). 유효 초대는 횟수 제한 없이 +100개씩 누적되고, 5스테이지 주관식은 최대 +120개!`;
+        } else if (earnedPoints >= 100 && !levelGateOpen(data, effLevel)) {
+          hintEl.textContent = `현재 Lv.0(보유 배구공 ${totalPoints}개 · 누적 배구공 ${earnedPoints}개)이에요. 누적 배구공은 100개를 넘었지만, Lv.1이 되려면 설문 1스테이지를 마치거나 적립코드를 등록해야 해요(적립코드 등록은 예외).`;
         } else {
-          const remain = Math.max(0, 100 - totalPoints);
-          hintEl.textContent = `현재 Lv.0(배구공 ${totalPoints}개)이에요. 1스테이지 완료 시 ${remain}개를 채워 Lv.1이 바로 열립니다. 적립코드는 회원당 1회, 누적 획득 배구공이 200개 미만이면 Lv.2 기준 200개까지 부족분만 적립돼요. 5스테이지 주관식은 최대 +120개!`;
+          const remain = Math.max(0, 100 - earnedPoints);
+          hintEl.textContent = `현재 Lv.0(보유 배구공 ${totalPoints}개 · 누적 배구공 ${earnedPoints}개)이에요. 1스테이지 완료 시 ${remain}개를 채워 Lv.1이 바로 열립니다. 적립코드는 회원당 1회, 누적 획득 배구공이 200개 미만이면 Lv.2 기준 200개까지 부족분만 적립돼요. 5스테이지 주관식은 최대 +120개!`;
         }
       }
       currentLevel = effLevel;

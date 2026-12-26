@@ -14,7 +14,8 @@ const rank=(key,direction='desc',tier=1)=>M.aggregateSortRows(schools,basics,his
 test('same thirteen school criteria, with the established national access boundary',()=>{
  const defs=[...M.AGGREGATE_SORTS,...M.NATIONAL_REMOTE_SORTS];
  assert.deepEqual(defs.map(d=>d[0]).sort(),['address','school_name','beagu_percentile_2026','beagu_percentile_mean','student_count','housing_price_won','junior_teacher_ratio','male_teacher_ratio','september_participation_rate','promotion_designation','game_points','view_count','like_count'].sort());
- assert.deepEqual(defs.filter(d=>d[2]===0).map(d=>d[0]).sort(),['school_name','address','like_count'].sort());
+ // v2.02.28o: 승진 가산점은 비회원(0)부터 공개 정렬이다.
+ assert.deepEqual(defs.filter(d=>d[2]===0).map(d=>d[0]).sort(),['school_name','address','like_count','promotion_designation'].sort());
  assert.equal(defs.find(d=>d[0]==='beagu_percentile_2026')[2],2);
 });
 
@@ -108,7 +109,7 @@ test('national reader sends a bounded request through the authenticated API',asy
 
 test('national reader rejects unauthorized criteria, pages, direction and route before sending',async()=>{
  const r=reader(1);
- for(const [sort,direction,page] of [['beagu_percentile_2026','desc',0],['housing_price_won','desc',0],['september_participation_rate','desc',0],['promotion_designation','desc',0],['unexpected','desc',0],['view_count','invalid',0],['view_count','desc',-1],['view_count','desc',750],['view_count','desc',0.5]])await assert.rejects(r.read(sort,direction,page));
+ for(const [sort,direction,page] of [['beagu_percentile_2026','desc',0],['housing_price_won','desc',0],['september_participation_rate','desc',0],['unexpected','desc',0],['view_count','invalid',0],['view_count','desc',-1],['view_count','desc',750],['view_count','desc',0.5]])await assert.rejects(r.read(sort,direction,page));
  r.context.location.hash='#region-detail=강원';await assert.rejects(r.read('view_count','desc',0));
  r.context.location.hash='#region-detail=national';r.state.token='';await assert.rejects(r.read('view_count','desc',0));
  assert.equal(r.context.requests.length,0);

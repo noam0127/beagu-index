@@ -148,9 +148,9 @@ const levels = read('levels.html');
 
   // 목표/상한 표기는 적립 문구와 구분해 유지
   check('threshold hint kept (100 Lv.1 · 200 Lv.2)', member.includes('<p class="beagu-mc-axis-now" id="memberCardHint">배구공을 모으면 레벨이 올라가요. 100개면 Lv.1, 200개면 Lv.2입니다.</p>'));
-  check('level axis Lv.1 desc kept', member.includes('<p class="beagu-mc-axis-desc">1스테이지 설문 완료 · 배구공 100개</p>'));
+  check('level axis Lv.1 desc kept', member.includes('<p class="beagu-mc-axis-desc">1스테이지 설문 완료 · 배구공 100개 · Lv.1은 설문 1스테이지(또는 적립코드 등록)가 조건</p>'));
   // v2.02.28m: 학교 구독은 회원증(회원번호) 보유 시 Lv.0부터 — Lv.1 혜택 문단에서 빼고 Lv.0 혜택 문단에 넣는다.
-  check('Lv.1 benefit ceiling notation kept (학교 구독은 Lv.0 혜택으로 이동)', member.includes('<p>배구공 100개(설문 1스테이지 완료). 2023~2025 공개 조사결과·역대자료·하트 보내기, 내 대화 저장.</p>'));
+  check('Lv.1 benefit ceiling notation kept (학교 구독은 Lv.0 혜택으로 이동)', member.includes('<p>배구공 100개(설문 1스테이지 완료). 2023~2025 공개 조사결과·역대자료·하트 보내기, 내 대화 저장. Lv.1은 설문 1스테이지 참여(또는 적립코드 등록)로 열려요.</p>'));
   check('Lv.0 benefit names school subscription from Lv.0', member.includes('<p>비회원은 회원증 없이 기본 공개 정보만 볼 수 있어요. 회원번호가 든 회원증(Lv.0)이 있으면 학교 구독·내 대화 저장 같은 개인화 기능을 쓸 수 있어요. 설문·적립코드 외의 적립은 99개까지.</p>'));
   check('Lv.0 limit note kept', member.includes('설문·적립코드 외의 적립은 99개까지.'));
   // 회원증 페이지 어디에도 고정 100개 약속이 남지 않는다
@@ -175,7 +175,7 @@ const levels = read('levels.html');
   check('levels widget guest hint uses shortfall wording', widget.includes('적립코드는 회원당 1회, 누적 획득 배구공이 200개 미만이면 Lv.2 기준 200개까지 부족분만 적립돼요.'));
   check('levels widget lv0 hint uses shortfall wording', widget.includes('1스테이지 완료 시 ${remain}개를 채워 Lv.1이 바로 열립니다. 적립코드는 회원당 1회, 누적 획득 배구공이 200개 미만이면 Lv.2 기준 200개까지 부족분만 적립돼요.'));
   check('levels widget old fixed-100 hints gone', !widget.includes('적립코드를 등록해도 최대 100개(Lv.1)까지 받을 수 있어요') && !widget.includes('적립코드로도 최대 100개까지 채울 수 있어요'));
-  check('levels points widget cache key bumped', levels.includes('js/beagu-points-widget-v1.js?v=20261227-v202228l') && !levels.includes('js/beagu-points-widget-v1.js?v=20261224-v20159'));
+  check('levels points widget cache key bumped', levels.includes('js/beagu-points-widget-v1.js?v=20261227-v202228o') && !levels.includes('js/beagu-points-widget-v1.js?v=20261224-v20159'));
 }
 
 // ── 4-1. release-policy.html (같은 공용참여코드 문장이 남아 있어 함께 통일) ──

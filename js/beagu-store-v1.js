@@ -150,17 +150,22 @@
   }
 
   const ballCountEl = document.getElementById('storeBallCount');
+  // v2.02.28o: 누적 배구공(earned_points) — 레벨업 기준이라 스토어에서 써도 줄지 않는다.
+  const earnedEl = document.getElementById('storeBallEarned');
   function renderAccount() {
     if (!accountText) return;
     if (!state.summary) {
       if (ballCountEl) ballCountEl.textContent = '—';
+      if (earnedEl) earnedEl.textContent = '—';
       accountText.textContent = '회원번호로 로그인한 뒤 내 배구공과 보유 디자인을 확인해요. (회원증 화면에서 로그인)';
       return;
     }
     const level = Number(state.summary.level ?? 0);
     const total = Number(state.summary.total_points ?? 0);
+    const earned = Number.isFinite(Number(state.summary.earned_points)) ? Number(state.summary.earned_points) : total;
     if (ballCountEl) ballCountEl.textContent = fmt(total);
-    accountText.textContent = 'Lv.' + level + ' · 보유 배구공 ' + fmt(total) + '개';
+    if (earnedEl) earnedEl.textContent = fmt(earned);
+    accountText.textContent = 'Lv.' + level + ' · 보유 배구공 ' + fmt(total) + '개 · 누적 배구공 ' + fmt(earned) + '개';
   }
   // v2.02.28n: 스토어 「동료 설문 초대」·「동료 사이트 초대」 버튼은 화면 이동 없이 그 자리에서 초대 링크를 만들어
   // 클립보드로 바로 복사한다.
@@ -229,7 +234,7 @@
     const item = serverItem(itemId);
     const price = item ? Number(item.price_points) : design ? Number(design.price_points) : 0;
     if (!design || state.busy) return;
-    if (typeof window.confirm === 'function' && !window.confirm('배구공 ' + fmt(price) + '개를 사용해 「' + design.name + '」 디자인을 구매할까요?\n구매해도 회원 레벨은 내려가지 않고, 디자인은 회원증에 바로 적용돼요.')) return;
+    if (typeof window.confirm === 'function' && !window.confirm('배구공 ' + fmt(price) + '개를 사용해 「' + design.name + '」 디자인을 구매할까요?\n보유 배구공에서 차감되고, 누적 배구공(레벨 기준)은 줄지 않아 회원 레벨도 내려가지 않아요. 디자인은 회원증에 바로 적용돼요.')) return;
     state.busy = true;
     setFeedback('구매를 확인하고 있어요…');
     renderDesigns();
@@ -237,10 +242,10 @@
       const res = await api('store_purchase', { item_id: itemId });
       if (res.ok && res.data?.ok !== false) {
         const d = res.data || {};
-        setFeedback('「' + design.name + '」 디자인을 구매해 회원증에 적용했어요. 보유 배구공 ' + fmt(d.total_points ?? 0) + '개 · Lv.' + Number(d.level ?? 0));
+        setFeedback('「' + design.name + '」 디자인을 구매해 회원증에 적용했어요. 보유 배구공 ' + fmt(d.total_points ?? 0) + '개 · 누적 배구공 ' + fmt(d.earned_points ?? 0) + '개 · Lv.' + Number(d.level ?? 0));
         await load();
       } else if (res.data?.error === 'INSUFFICIENT_POINTS') {
-        setFeedback('배구공이 부족해요. 보유 ' + fmt(res.data.total_points ?? 0) + '개 · 필요한 수 ' + fmt(price) + '개', true);
+        setFeedback('배구공이 부족해요. 보유 배구공 ' + fmt(res.data.total_points ?? 0) + '개 · 필요한 수 ' + fmt(price) + '개 (누적 배구공은 레벨 기준이라 쓰지 않아요)', true);
         await load();
       } else {
         setFeedback('구매하지 못했어요. 잠시 후 다시 시도해 주세요.', true);

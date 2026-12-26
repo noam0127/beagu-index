@@ -31,8 +31,8 @@
 <link rel="stylesheet" href="styles/beagu-policy-footer-v1.css">
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
-<link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261227-v202228n">
-<link rel="stylesheet" href="styles/beagu-store-v1.css?v=20261227-v202228n">
+<link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261227-v202228o">
+<link rel="stylesheet" href="styles/beagu-store-v1.css?v=20261227-v202228o">
 
 </head>
 <body class="beagu-ui-page beagu-page-store">
@@ -50,7 +50,17 @@
    <strong id="storeAccountTitle">내 배구공</strong>
    <span class="beagu-store-wallet-ball" aria-hidden="true">🏐</span>
   </div>
-  <p class="beagu-store-wallet-balance"><strong id="storeBallCount">—</strong><span>개</span></p>
+  <div class="beagu-store-wallet-stats">
+   <div class="beagu-store-wallet-stat">
+    <span class="beagu-store-wallet-label">🏐 보유 배구공</span>
+    <p class="beagu-store-wallet-balance"><strong id="storeBallCount">—</strong><span>개</span></p>
+   </div>
+   <div class="beagu-store-wallet-stat beagu-store-wallet-stat--earned">
+    <span class="beagu-store-wallet-label">🏐 누적 배구공</span>
+    <p class="beagu-store-wallet-earned"><strong id="storeBallEarned">—</strong><span>개</span></p>
+   </div>
+  </div>
+  <p class="beagu-store-wallet-note" id="storeBallNote">누적 배구공은 레벨업 기준이라 스토어에서 사용해도 줄지 않고, 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요.</p>
   <span id="storeAccountText" class="beagu-store-wallet-text">회원번호로 로그인한 뒤 내 배구공과 보유 디자인을 확인해요.</span>
   <div class="beagu-store-account-actions">
    <a class="beagu-store-btn" href="member-card.html">회원증 · 로그인</a>
@@ -63,7 +73,7 @@
    <button type="button" class="beagu-store-earn-btn" id="storeSurveyInviteBtn" data-store-survey-invite><strong>👥 동료 설문 초대</strong><span>+100개/명</span></button>
    <button type="button" class="beagu-store-earn-btn" id="storeSiteInviteBtn" data-store-site-invite><strong>🔗 동료 사이트 초대</strong><span>+10개/명</span></button>
    <a class="beagu-store-earn-btn" href="participate.html"><strong>📝 설문</strong><span>최대 +320개 · 조사 연도별 1회</span></a>
-   <a class="beagu-store-earn-btn" href="games.html"><strong>🎮 게임</strong><span>5,000점당 +1개</span></a>
+   <a class="beagu-store-earn-btn" href="games.html"><strong>🎮 게임</strong><span>1,000점당 +1개</span></a>
    <button type="button" class="beagu-store-earn-btn" disabled aria-disabled="true"><strong>⚡ 기습 설문</strong><span>개발 중 · 준비 중</span></button>
   </div>
  </section>
@@ -105,7 +115,7 @@
 <script defer src="js/beagu-pocket-court-v2.js?v=20261227-v202228l"></script>
 <script defer src="js/beagu-bolly-skins-v1.js?v=20261226-v202228"></script>
 <script defer src="js/beagu-store-catalog-v1.js?v=20261224-v20201"></script>
-<script defer src="js/beagu-store-v1.js?v=20261227-v202228n"></script>
+<script defer src="js/beagu-store-v1.js?v=20261227-v202228o"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
 <script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202228i"></script>
 </body>

@@ -29,10 +29,10 @@
 <link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary2">
 <script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary2"></script>
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
-<link rel="stylesheet" href="styles/beagu-points-widget-v1.css?v=20261224-points-r3">
+<link rel="stylesheet" href="styles/beagu-points-widget-v1.css?v=20261227-v202228o">
 <link rel="stylesheet" href="styles/beagu-levelup-celebration-v1.css?v=20261226-v202228i">
 <style>.beagu-level-terms{border:1px solid #d6e2f5;background:#f4f8ff;border-radius:16px;padding:14px 16px;margin:14px 0 18px}.beagu-level-terms h2{margin:0 0 6px;font-size:15px;letter-spacing:-.02em;color:#17325c}.beagu-level-terms ul{margin:0;padding-left:18px;display:grid;gap:4px}.beagu-level-terms li{font-size:13px;line-height:1.6;color:#33475f;word-break:keep-all}.beagu-level-terms li strong{color:#1d4ed8}.beagu-level-terms a{color:#1d4ed8;font-weight:700}</style>
-<script defer src="js/beagu-points-widget-v1.js?v=20261227-v202228l"></script>
+<script defer src="js/beagu-points-widget-v1.js?v=20261227-v202228o"></script>
 <script defer src="js/beagu-levelup-celebration-v1.js?v=20261226-v202228i"></script>
 </head>
 <body class="beagu-ui-page beagu-page-levels">
@@ -52,7 +52,10 @@
    <li>기존 <strong>포인트(pt) → 배구공(🏐 N개)</strong> · 100개 = Lv.1, 200개 = Lv.2</li>
    <li>기존에 구글 폼 설문에 응하면 받을 수 있었던 <strong>공용참여코드</strong>는 이제 <strong>적립코드</strong>로 바뀌었어요. 적립코드는 회원당 한 번만 사용할 수 있어요. 누적 획득 배구공이 200개 미만이면 Lv.2 기준 200개까지 부족한 만큼만 적립돼요. 예를 들어 누적 60개라면 140개를 받아요. 이미 누적 200개 이상이거나 적립코드를 사용했다면 추가 적립은 없어요. 스토어에서 사용해 잔액이 줄어도 다시 채워지지 않아요. <a href="member-card.html">회원증에서 적립코드 등록하기 →</a></li>
    <li><strong>레벨업 시 배구공은 소진되지 않으며, 이후 스토어에서 사용해도 레벨은 변하지 않습니다.</strong> 레벨은 누적 획득 배구공(100개=Lv.1, 200개=Lv.2)으로 정해지고, Lv.1 이상은 상한 없이 무제한 누적, Lv.0 회원은 설문·적립코드 외의 적립은 99개까지예요.</li>
+   <li><strong>보유 배구공</strong>은 스토어에서 쓸 수 있는 현재 잔액이고, <strong>누적 배구공</strong>은 레벨업 기준이에요. 누적 배구공은 레벨업 기준이라 스토어에서 사용해도 줄지 않고, 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요.</li>
+   <li><strong>Lv.1 이상으로 올라가려면 설문 1스테이지 참여(또는 적립코드 등록)가 필요해요.</strong> 게임·초대 등으로 누적 배구공이 100개를 넘어도 설문 1스테이지를 마치지 않으면 Lv.1이 열리지 않아요. 적립코드 등록은 예외로 Lv.1(또는 Lv.2)까지 열려요. 게임은 1,000점당 배구공 1개가 적립돼요.</li>
    <li><strong>회원증</strong>은 <strong>나의 페이지 › 챌린지 아래 회원증</strong> 메뉴로 독립했어요. <a href="member-card.html">내 회원증 보기 →</a></li>
+   <li><strong>승진 가산점 지정(도서·벽지·접적) 학교 정보는 비회원부터 모든 레벨에서 확인·정렬할 수 있어요.</strong> 승진 가산점은 공개 정보라 레벨 잠금 없이 기본조회·상세조회에서 보여 드려요.</li>
   </ul>
  </section>
  <div class="beagu-level-guide-status" role="status" aria-live="polite">
@@ -65,8 +68,12 @@
     <span class="beagu-points-eyebrow">배구공 &amp; LEVEL UP</span>
     <h2 id="beaguPointsHeading" class="beagu-points-title">내 배구공 · 레벨업 현황</h2>
    </div>
-   <div id="beaguPointsTotal" class="beagu-points-total">🏐 0<small>개</small></div>
+   <div class="beagu-points-totals">
+    <div class="beagu-points-total" aria-label="보유 배구공"><span class="beagu-points-total-label">🏐 보유 배구공</span><span class="beagu-points-total-value"><strong id="beaguPointsTotal">0</strong><small>개</small></span></div>
+    <div class="beagu-points-total beagu-points-total--earned" aria-label="누적 배구공"><span class="beagu-points-total-label">🏐 누적 배구공</span><span class="beagu-points-total-value"><strong id="beaguPointsEarned">0</strong><small>개</small></span></div>
+   </div>
   </div>
+  <p class="beagu-points-total-note" id="beaguPointsTotalNote">누적 배구공은 레벨업 기준이라 스토어에서 사용해도 줄지 않고, 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요. 레벨업 진행 막대는 누적 배구공을 기준으로 해요.</p>
   <div class="beagu-points-progress-wrap">
    <div id="beaguPointsProgressBar" class="beagu-points-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0" aria-label="레벨업 배구공 진행률">
     <div id="beaguPointsProgressFill" class="beagu-points-progress-fill"></div>
@@ -84,7 +91,8 @@
    <li class="beagu-points-rule"><strong>5스테이지 주관식 · 최대 +120개</strong><span>현장의 목소리(Q51) — 입력량과 질에 따라 0 / +30 / +70 / +120개 차등</span></li>
    <li class="beagu-points-rule"><strong>유효 초대 1명 · +100개</strong><span>동료 1명 참여 시 +100개 · 설문 누적과 합쳐 200개가 되면 Lv.2 · 횟수 제한 없이 누적(초대는 Lv.2의 필수 조건이 아니에요)</span></li>
    <li class="beagu-points-rule"><strong>적립코드 등록 · 최대 +200개</strong><span>부족분만 채워 Lv.2(200개) · 회원당 1회 · 이미 누적 200개 이상이거나 사용했으면 추가 없음</span></li>
-   <li class="beagu-points-rule"><strong>레벨은 누적 획득 기준</strong><span>레벨업 시 배구공은 소진되지 않으며, 스토어에서 사용해도 레벨은 변하지 않습니다 · Lv.1 이상 무제한 · Lv.0 회원은 설문·적립코드 외 적립 99개까지</span></li>
+   <li class="beagu-points-rule"><strong>레벨은 누적 획득 기준</strong><span>레벨업 시 배구공은 소진되지 않으며, 스토어에서 사용해도 레벨은 변하지 않습니다 · Lv.1 이상은 설문 1스테이지 참여(또는 적립코드 등록)가 조건 · Lv.1 이상 무제한 · Lv.0 회원은 설문·적립코드 외 적립 99개까지</span></li>
+   <li class="beagu-points-rule"><strong>게임 적립 · 1,000점당 +1개</strong><span>선생님배구·험난한 교직생활 종료 점수 기준(서버 검증) · Lv.1 이상 무제한 / Lv.0은 설문·적립코드 외 적립 99개까지</span></li>
   </ul>
   <h3 class="beagu-points-tier-title">5스테이지 주관식 배구공 기준</h3>
   <ul id="beaguPointsTierList" class="beagu-points-tiers" aria-label="5스테이지 주관식 배구공 기준">
@@ -120,6 +128,7 @@
     <li>비회원: 학교 검색과 공개 배구지수 확인(개인화 불가)</li>
     <li>Lv.0: 회원번호가 든 회원증 보유 · 학교 구독·내 대화 저장 등 개인화 가능</li>
     <li>공개 학교 기본정보 및 홈 급상승 TOP10 게임기록훈장 확인</li>
+    <li>승진 가산점 지정(도서·벽지·접적) 학교 확인·정렬 — 비회원부터 공개</li>
     <li>선생님배구 게임 이용</li>
    </ul>
    <a class="beagu-level-guide-action" href="search.html">공개자료 보기</a>
@@ -127,7 +136,7 @@
   <article class="beagu-level-guide-card" data-tier="1">
    <div class="beagu-level-guide-card-head"><span class="beagu-level-guide-tier">LEVEL 1</span><span class="beagu-level-guide-state" hidden></span></div>
    <h2>깊이 보기</h2>
-   <p class="beagu-level-guide-sentence">1스테이지 설문(배구공 100개)을 마치면 열립니다. 2023~2025 공개 조사결과·역대자료·하트 보내기가 열려요.</p>
+   <p class="beagu-level-guide-sentence">1스테이지 설문(배구공 100개)을 마치면 열립니다. 2023~2025 공개 조사결과·역대자료·하트 보내기가 열려요. 적립코드 등록도 예외로 열려요. 설문 1스테이지 없이 게임·초대로 누적 배구공만 100개를 넘기면 Lv.1은 열리지 않아요.</p>
    <ul class="beagu-level-guide-list">
     <li>2023~2026년 연도별 기록 및 공개 가능한 2026년 상세 조사 결과 열람</li>
     <li>학교 기본정보(학생 수·교원 수·남교사 비율·2급 정교사 비율)와 조사 결과 비교</li>
@@ -139,7 +148,7 @@
    
    <div class="beagu-level-guide-card-head"><span class="beagu-level-guide-tier">LEVEL 2</span><span class="beagu-level-guide-state" hidden></span></div>
    <h2>함께 넓히기</h2>
-   <p class="beagu-level-guide-sentence">설문 참여(2~5스테이지 누적·5스테이지 주관식 최대 +120개)나 유효 초대 1명(+100개)으로 배구공 200개를 모으면 Lv.2예요. 적립코드를 등록해 부족분을 200개까지 채워도 돼요. 초대는 꼭 필요한 조건이 아니에요.</p>
+   <p class="beagu-level-guide-sentence">설문 참여(2~5스테이지 누적·5스테이지 주관식 최대 +120개)나 유효 초대 1명(+100개)으로 배구공 200개를 모으면 Lv.2예요. 적립코드를 등록해 부족분을 200개까지 채워도 돼요. 초대는 꼭 필요한 조건이 아니에요. Lv.1과 같은 조건으로 설문 1스테이지 참여(또는 적립코드 등록)가 필요하고, 게임은 1,000점당 배구공 1개가 적립돼요.</p>
    <ul class="beagu-level-guide-list">
     <li>Lv.1에서 볼 수 있는 정보 모두</li>
     <li>공개 가능한 확장 상세자료(공시가격·학교 MBTI·2023년 9·4 참여율), 좋아요 누르기 및 맞춤형 AI 상담</li>
