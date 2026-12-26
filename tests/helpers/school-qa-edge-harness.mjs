@@ -38,6 +38,8 @@ const state = {
   // 배열이면 호출 순서대로 하나씩 쓰고, 다 소진되면 마지막 값을 계속 돌려준다(재요청 시험용).
   assistantReply: null,
   assistantReplyIndex: 0,
+  // 100회차 — 안내 문장(assistant_reply) 제공자 호출만 실패시키는 모의 상태 코드(예: 503). 기본 200.
+  assistantStatus: 200,
   assistantPrompts: [],
   assistantPayloads: [],
   assistantSystems: [],
@@ -173,6 +175,9 @@ async function mockFetch(url, init = {}) {
       state.assistantPrompts.push(userPayload.question);
       state.assistantPayloads.push(userPayload);
       state.assistantSystems.push(body.systemInstruction?.parts?.[0]?.text ?? "");
+      if (state.assistantStatus !== 200) {
+        return jsonResponse({ error: { status: "UNAVAILABLE" } }, state.assistantStatus);
+      }
       const fallbackReply = "질문을 정확히 이해하지 못했어요. 지역과 궁금한 항목을 나눠 다시 적어 주세요.";
       let reply;
       if (Array.isArray(state.assistantReply)) {
@@ -379,6 +384,7 @@ export function resetEdgeHarness() {
   state.answerTextStatus = 200;
   state.assistantReply = null;
   state.assistantReplyIndex = 0;
+  state.assistantStatus = 200;
   state.assistantPrompts = [];
   state.assistantPayloads = [];
   state.assistantSystems = [];
@@ -413,6 +419,10 @@ export function setAnswerTextStatus(status) {
 export function setAssistantReply(text) {
   state.assistantReply = text;
   state.assistantReplyIndex = 0;
+}
+// 100회차 — 안내 문장(assistant_reply) 제공자 호출만 실패시키는 모의 상태 코드(예: 503).
+export function setAssistantStatus(status) {
+  state.assistantStatus = status;
 }
 // 질문 해석(plan) 요청을 실패시키는 제공자 장애 상태 코드(예: 503).
 export function setAiStatus(status) {

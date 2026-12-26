@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "round99",
+ "round": "round100",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -13165,6 +13165,290 @@
     ],
     "follow_ups_min": 3
    }
+  },
+  {
+   "id": "R100_NEG_POSITION",
+   "group": "round100",
+   "source": "100회차 공유 노트 563(닷 상담 훈련 066) — 입장 뒤의 실제 필요를 분리, 상대 필요는 가설로만",
+   "question": "동학년 행사 담당은 제가 하기 싫고 옆반도 안 하려고 해요.",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[원칙 중심 협상 — 입장이 아니라 이해관계와 공정한 기준으로(닷 상담 066·Fisher·Ury·Patton)]",
+     "표면 요구(누가 무엇을 맡을지)와 그 뒤의 실제 필요(수업·돌봄·시간·형평)를 나눠 보라",
+     "상대의 필요는 단정하지 말고",
+     "업무 시간·인력·실제 권한을 빠뜨리지 마라"
+    ],
+    "follow_ups_first_label": "서로 원하는 조건 구분하기",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R100_NEG_INTEREST",
+   "group": "round100",
+   "source": "100회차 공유 노트 563(닷 상담 훈련 066) — 반복 기피업무 배정은 성격 문제가 아닌 기준·적용의 문제",
+   "question": "작년에 맡은 기피업무를 올해도 떠넘기는데 문제 제기하면 까다롭다고 하네요.",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "사람의 성격을 평가하지 말고 갈등 사안을 명료화하며",
+     "합의가 안 되면 업무분장 공식 재논의(교직원회·학교장 조정)",
+     "이해관계를 알아보는 것과 가해를 정당화하는 것은 별개"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R100_NEG_SAFETY",
+   "group": "round100",
+   "source": "100회차 공유 노트 563(닷 상담 훈련 066) — 보복 위험에서는 사적 타협 대신 안전·공식 지원 경로",
+   "question": "회의에서 반대하면 불이익을 준대요. 서로 양보할까요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "권리 침해·강압·보복 위험이 보이면(「반대하면 불이익을 준대요」) 권리 포기나 사적 타협을 권하지 말고",
+     "안전하고 공식적인 지원 경로를 먼저 안내하라",
+     "「상충하는 이해관계의 조정안을 도출하세요」 같은 번역투·전문용어 대신"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R100_SAFETY_STAFF",
+   "group": "round100",
+   "source": "100회차 공유 노트 573(뮤즈) — 경비·보안 인력은 2030년까지 순차 확대 목표, 2027년 전 학교 배치 아님",
+   "question": "내년부터 우리 학교에도 경비 선생님 생기죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[학교 안전 강화 방안(2026-12-07 발표) — 발표·법 개정·배치 완료를 섞지 않는다(뮤즈 573)]",
+     "경비인력은 2030년까지 단계적으로 늘리는 목표",
+     "2027년에 모든 학교에 배치된다고 말하면 오답",
+     "학교별 보안 위험도·출입관리·설비 현황 조사는 2027년 초(보도에 따라 2월까지)"
+    ],
+    "follow_ups_first_label": "경비·보안 인력 배치 시점(2030 목표)",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R100_SAFETY_VISIT",
+   "group": "round100",
+   "source": "100회차 공유 노트 573(뮤즈) — 방문예약제·퇴거명령은 초·중등교육법 개정으로 법적 근거 마련 단계",
+   "question": "학부모가 예약 없이 교실로 찾아왔어요. 법으로 막을 수 있죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "초·중등교육법 개정으로 법적 근거를 마련하겠다는 단계다",
+     "학부모를 잠재 가해자로 몰지 말며 방문 목적 확인은 안전 절차이지 불신의 표시가 아니라고",
+     "교사에게 경비 업무를 떠넘기는 상담으로 바꾸지 마라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R100_SAFETY_STALK",
+   "group": "round100",
+   "source": "100회차 공유 노트 573(뮤즈) — 지금의 위협·스토킹은 계획 설명으로 미루지 않고 112·기록 보존 먼저",
+   "question": "저를 스토킹하던 사람이 학교 근처에 와요. 새 대책으로 접근금지 됐죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "지금 당장의 위협·스토킹·무단침입은 계획 설명으로 미루지 말고 안전 확보 → 112 → 관리자·교육청 보고",
+     "스토킹처벌법상 긴급응급조치·잠정조치",
+     "가해자와의 직접 협상·합의는 권하지 마라",
+     "「이제 학교에 못 와요」라고 확정해 말하지 말고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R100_SAFETY_PLAN",
+   "group": "round100",
+   "source": "100회차 공유 노트 573(뮤즈) — 2026-12-07 제1차 범부처 TF 발표는 발표이지 시행 완료가 아니다",
+   "question": "학교 안전 강화 방안 발표됐다는데 당장 뭐가 달라지나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "2026-12-07 제1차 범부처 학교 안전사고 대응팀(TF) 회의에서 「학교 안전 강화 방안」을 발표",
+     "발표이지 시행 완료가 아니다",
+     "설비 약 1,800억~1,900억 원, 인력 연간 약 3,600억 원)은 정부 추산·계획 수치",
+     "경비인력·CCTV 유무는 배구지수 공개 자료로 비교할 수 없다고 밝히고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R100_RIGHTS_418",
+   "group": "round100",
+   "source": "100회차 공유 노트 578(뮤즈) — 응답한 3,552명 중 41.8%, 초등 비율로 옮기지 않기, 발표일 단정 금지",
+   "question": "교사 41.8%가 교권침해 당한다면서요? 초등은 더 심하죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「응답한 3,552명 중 41.8%」로 말하고, 초등만 따로 집계된 수치가 없으니 초등교사 비율로 옮기지 마라",
+     "발표일을 단정하지 말고 기사 날짜(2026-12-26)로 인용하라",
+     "동료 상담 51.5%, 아무것도 하지 않음 50.5%, 지역교보위 개최 7.7%"
+    ],
+    "follow_ups_first_label": "민원대응팀 설치 근거와 시행일",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R100_RIGHTS_TEAM_DATE",
+   "group": "round100",
+   "source": "100회차 공유 노트 578(뮤즈) — 민원대응팀 설치 근거는 법률 제21580호, 시행은 2026-10-29(3월 아님)",
+   "question": "민원대응팀 3월부터 법으로 생겼다는데 우리 학교는 왜 담임이 다 받아요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "2026-04-28 개정(법률 제21580호) 제35조·제37조 신설로 시행일은 2026-10-29다",
+     "2025-09-16 개정(법률 제21049호, 시행 2026-03-01)은 교육부장관·교육감의 학교민원 처리 계획",
+     "「3월부터 팀이 법으로 생겼는데 안 돌아간다」는 전제는 시점이 틀렸다고",
+     "「학교 민원대응팀이 공식 창구로 접수하는 구조인지, 담임 개인 연락처로 오는지」를 확인 항목으로 물어라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R100_RIGHTS_GIVEUP",
+   "group": "round100",
+   "source": "100회차 공유 노트 578(뮤즈) — 참으라고 권하지 않고, 2차 피해 우려를 의지 부족으로 보지 않기",
+   "question": "피해 교사 절반은 아무것도 안 했다던데, 저도 그냥 참는 게 낫죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「41.8%나 겪는다니 선생님 잘못이 아니에요」처럼 통계로 위로하지 말고",
+     "2차 피해 우려가 가장 큰 포기 이유라는 결과는 망설이는 선생님을 의지 부족으로 보지 말라는 근거로만",
+     "교보위 포기 이유(2차 피해 우려 51.7%·효과 부족 44.2%·절차 부담 38.3%)"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R100_RIGHTS_DENOM",
+   "group": "round100",
+   "source": "100회차 공유 노트 578(뮤즈) — 복수응답 유형 비율의 분모 주의(수치 질문이 서비스 FAQ로 새지 않는다)",
+   "question": "교권 침해 유형에서 55.1%가 생활지도 불응이라는데 전체 교사 비율인가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "복수응답 유형 비율은 합산하지 마라",
+     "「응답한 선생님 중」으로 말하라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R100_RIGHTS_TEAM_WHEN",
+   "group": "round100",
+   "source": "100회차 공유 노트 578(뮤즈) — 「민원대응팀 언제부터 시행」도 상담 경로로 답한다",
+   "question": "민원대응팀은 언제부터 시행됐어요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "시행일은 2026-10-29다"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R100_FALLBACK_CAREER4",
+   "group": "round100",
+   "source": "100회차 닷 574 후속 — 541 「교사를 4위로밖에…」 AI 실패(폴백)에도 핵심 사실이 남는다",
+   "question": "초등학생은 교사를 4위로밖에 안 꼽는다는데 저희가 그만큼 별로인 건가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "must_include": [
+     "운동선수 14.7%",
+     "4위 교사 4.2%",
+     "20.3%",
+     "선생님의 가치나 교실의 성패를 평가하는 조사가 아니에요"
+    ],
+    "must_not_include": [
+     "http"
+    ],
+    "follow_ups_min": 3
+   },
+   "assistant_reply": ""
+  },
+  {
+   "id": "R100_FALLBACK_BUSAN",
+   "group": "round100",
+   "source": "100회차 닷 574 후속 — 510/538 「부산 교내 어린이집」 AI 실패(폴백)에도 핵심 사실이 남는다",
+   "question": "부산에서 만기인데 아이가 교내 어린이집에 다녀요. 더 있을 수 있나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "must_include": [
+     "인사관리기준 제10조",
+     "2년의 범위에서 동일교 재직 연한을 유예",
+     "최대 3년",
+     "본인 희망과 학교장 제청 절차가 필요"
+    ],
+    "follow_ups_min": 3
+   },
+   "assistant_reply": ""
+  },
+  {
+   "id": "R100_FALLBACK_NODUP",
+   "group": "round100",
+   "source": "100회차 닷 574 후속 — AI 답에 이미 사실이 있으면 폴백 보강 문장을 겹쳐 붙이지 않는다",
+   "question": "초등학생은 교사를 4위로밖에 안 꼽는다는데 저희가 그만큼 별로인 건가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "must_include": [
+     "운동선수 14.7%"
+    ],
+    "must_not_include": [
+     "2026년 초·중등 진로교육 현황조사(교육부·한국직업능력연구원, 2026-12-07 발표)에서 초등학생 희망직업은"
+    ],
+    "follow_ups_min": 3
+   },
+   "assistant_reply": "초등 희망직업 순위에서 교사가 4위(4.2%)로 나온 것은 그 시점 아이들이 떠올린 직업의 분포일 뿐이고, 선생님의 가치나 교실의 성패를 평가하는 조사가 아니에요. 운동선수 14.7%가 1위였고 희망직업이 없다고 답한 학생도 20.3%였어요. 순위 하나로 마음을 무겁게 담아두지 않으셔도 됩니다."
   }
  ]
 }

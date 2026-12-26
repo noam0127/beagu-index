@@ -21,9 +21,11 @@ import {
   getAnswerPrompts,
   getAssistantSystems,
   getAssistantPayloads,
+  getCalls,
   getUsage,
   initEdgeHarness,
   resetEdgeHarness,
+  setAssistantStatus,
   setAnswerText,
   setAiOutput,
   setAssistantReply,
@@ -1628,4 +1630,104 @@ test("89회차: 단일 지역 2026 문항 답변·지역 없는 2026 안내·새
   const r6 = await askEdge("특별휴가 같은 거 받을 수 있어요? 내일 학교 가기 무서워요.", { level: 0, aiLevel: "basic" });
   assert.ok(getAssistantSystems().join("\n").includes("[교육활동 침해 특별휴가 — 교원휴가에 관한 예규 제8조"));
   assert.ok(!getAssistantSystems().join("\n").includes("[특별휴가 — 교원 특례 4종"));
+});
+
+
+test("100회차: 원칙 중심 협상(563)·학교 안전 강화 방안(573)·교권 실태 설문과 민원대응팀 시행일(578)이 상담 경로로 가고 서비스 FAQ가 가로채지 않는다", async () => {
+  // 1) 563 — 기존 FAQ(event-count-meaning·avoided-duty-and-substitute)가 가로채지 않는다
+  for (const [q, blockText, chip] of [
+    ["동학년 행사 담당은 제가 하기 싫고 옆반도 안 하려고 해요.", "[원칙 중심 협상 — 입장이 아니라 이해관계와 공정한 기준으로", "서로 원하는 조건 구분하기"],
+    ["작년에 맡은 기피업무를 올해도 떠넘기는데 문제 제기하면 까다롭다고 하네요.", "[원칙 중심 협상", "서로 원하는 조건 구분하기"],
+    ["회의에서 반대하면 불이익을 준대요. 서로 양보할까요?", "[원칙 중심 협상", "서로 원하는 조건 구분하기"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.intent, "teacher_support", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes(blockText), q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // 2) 573 — 예전에는 제공자 장애 때 clarify로 샜다
+  for (const q of [
+    "내년부터 우리 학교에도 경비 선생님 생기죠?",
+    "학부모가 예약 없이 교실로 찾아왔어요. 법으로 막을 수 있죠?",
+    "저를 스토킹하던 사람이 학교 근처에 와요. 새 대책으로 접근금지 됐죠?",
+    "학교 안전 강화 방안 발표됐다는데 당장 뭐가 달라지나요?",
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    const sys = getAssistantSystems().join("\n");
+    assert.ok(sys.includes("[학교 안전 강화 방안(2026-12-07 발표)"), q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, "경비·보안 인력 배치 시점(2030 목표)", q);
+  }
+  // 3) 578 — 수치 질문(비율 포함)은 서비스 FAQ로 새지 않고 교권 실태 블록으로 간다
+  for (const q of [
+    "교사 41.8%가 교권침해 당한다면서요? 초등은 더 심하죠?",
+    "민원대응팀 3월부터 법으로 생겼다는데 우리 학교는 왜 담임이 다 받아요?",
+    "피해 교사 절반은 아무것도 안 했다던데, 저도 그냥 참는 게 낫죠?",
+    "민원대응팀은 언제부터 시행됐어요?",
+    "교권 침해 유형에서 55.1%가 생활지도 불응이라는데 전체 교사 비율인가요?",
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes("교사노조 2026 교권 실태 조사"), q);
+    assert.ok(getAssistantSystems().join("\n").includes("시행일은 2026-10-29다"), q);
+  }
+  // 4) 기존 방문예약·출입통제 장치 FAQ 무회귀
+  for (const q of [
+    "출입통제, 예약제, 대표전화 다 있으니까 교권보호 제일 좋은 학교 아닌가요?",
+    "대표전화가 있는 학교와 방문예약제가 있는 학교 중 어디가 학부모 민원이 적나요?",
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+    assert.equal(r.data.intent, "service_faq", q);
+    assert.equal(r.data.title, "대표전화·출입통제·방문예약이 있으면 민원이 적은 학교인가요?", q);
+  }
+  // 5) 578 권리통계 질문의 제주·지역 비교는 기존 지역 칩 3개 유지
+  resetEdgeHarness();
+  const rj = await askEdge("제주 교사 38.4%가 침해 경험이라는데 전국 41.8%보다 낮으니 제주 학교가 더 안전한 건가요? 그리고 민원대응팀이 있는 학교면 민원은 팀이 다 처리하나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(rj.data.support_kind, "career");
+  assert.match((rj.data.follow_ups || []).map((f) => f.question).join(" | "), /제주 전보를 고민 중이신지/);
+});
+
+test("100회차: 98·99회차 연속 reply fallback 두 문형은 AI가 실패해도 폴백에 핵심 사실이 남는다", async () => {
+  // 541 — 초등 교사 희망직업 4위
+  resetEdgeHarness();
+  setAssistantReply("");
+  const r1 = await askEdge("초등학생은 교사를 4위로밖에 안 꼽는다는데 저희가 그만큼 별로인 건가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r1.data.reply_source, "fallback");
+  assert.ok(String(r1.data.answer).includes("운동선수 14.7%"));
+  assert.ok(String(r1.data.answer).includes("4위 교사 4.2%"));
+  assert.ok(String(r1.data.answer).includes("선생님의 가치나 교실의 성패를 평가하는 조사가 아니에요"));
+  // 510/538 — 부산 교내 어린이집 전보유예
+  resetEdgeHarness();
+  setAssistantReply("");
+  const r2 = await askEdge("부산에서 만기인데 아이가 교내 어린이집에 다녀요. 더 있을 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r2.data.reply_source, "fallback");
+  assert.ok(String(r2.data.answer).includes("인사관리기준 제10조"));
+  assert.ok(String(r2.data.answer).includes("2년의 범위에서 동일교 재직 연한을 유예"));
+  assert.ok(String(r2.data.answer).includes("최대 3년"));
+  // AI가 정상인데 이미 사실이 있으면 보강 문장을 겹쳐 붙이지 않는다
+  resetEdgeHarness();
+  setAssistantReply("초등 희망직업 순위에서 교사가 4위(4.2%)로 나온 것은 그 시점 아이들이 떠올린 직업의 분포일 뿐이고, 선생님의 가치나 교실의 성패를 평가하는 조사가 아니에요. 운동선수 14.7%가 1위였고 희망직업이 없다고 답한 학생도 20.3%였어요.");
+  const r3 = await askEdge("초등학생은 교사를 4위로밖에 안 꼽는다는데 저희가 그만큼 별로인 건가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r3.data.reply_source, "ai");
+  assert.equal(String(r3.data.answer).includes("2026년 초·중등 진로교육 현황조사(교육부·한국직업능력연구원, 2026-12-07 발표)에서 초등학생 희망직업은"), false);
+});
+
+test("100회차: 상담 문장 제공자 일시 실패(503)는 같은 제공자에 한 번 더 시도하고, 실패하면 폴백한다", async () => {
+  resetEdgeHarness();
+  setAssistantStatus(503);
+  const r = await askEdge("동학년 행사 담당은 제가 하기 싫고 옆반도 안 하려고 해요.", { level: 1, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.support_kind, "career");
+  assert.equal(r.data.reply_source, "fallback");
+  const gemini = getCalls().filter((c) => c.url.includes("generativelanguage.googleapis.com"));
+  assert.equal(gemini.length, 2); // 1차 503 → 같은 제공자 1회 재시도 → 실패 → 폴백
+  assert.ok(String(r.data.answer).includes("잠시 뒤 같은 질문을 다시 보내 주시면"));
 });
