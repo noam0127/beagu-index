@@ -108,21 +108,23 @@ const services=routes.map(([href,label,key])=>{
  return link;
 });
 // The mobile drawer and desktop sidebar show the same private subscription list.
-// v2.02.28i #1717: 비회원·Lv.0(잠금) 상태에서는 긴 안내문을 없애고, 다른 잠금 항목과 같은
-// 「🔒 Lv.1」 표시 하나만 둔다. 누르면 기존 회원번호 입력(참여 인증) 창을 연다.
+// v2.02.28m: 회원증(개인 회원번호)이 있으면 Lv.0부터 구독한다. 잠금 상태(비회원·적립코드)에서는
+// 다른 잠금 항목과 같은 「🔒 Lv.0」 표시 하나만 두고, 누르면 회원번호 입력(참여 인증) 창을 연다.
 function openSubscriptionLock(){
  if(document.getElementById('beaguParticipationOverlay')){
-  window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:1}}));
+  window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:0}}));
   return;
  }
  // 참여 인증 창을 싣지 않은 읽기 페이지에서는 회원증 화면의 로그인으로 이어 준다.
  window.location.href='member-card.html';
 }
 function subscriptionLockNode(){
- const a=elem('a','beagu-home-service-link beagu-sub-lock','🔒 Lv.1');
- a.href='#subscription-lv1';a.setAttribute('role','button');
- a.setAttribute('aria-label','구독 · Lv.1 잠금 · 눌러서 회원번호 입력');
- a.title='구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요.';
+ const a=elem('a','beagu-home-service-link beagu-sub-lock','🔒 Lv.0');
+ a.href='#subscription-lv0';a.setAttribute('role','button');
+ a.setAttribute('aria-label','구독 · Lv.0 잠금 · 눌러서 회원번호 입력');
+ a.title='회원증(회원번호)이 있으면 Lv.0부터 학교를 구독할 수 있어요. 눌러서 로그인하거나 회원번호를 만드세요.';
+ // 일반 메뉴 항목처럼 보이게 한다(파란 글씨·밑줄 링크 금지).
+ a.setAttribute('style','text-decoration:none;color:#222b36');
  a.dataset.subscriptionLock='1';
  a.addEventListener('click',function(event){event.preventDefault();openSubscriptionLock();});
  return a;
@@ -136,13 +138,14 @@ function subscriptionSection(){
   // Pages without school cards load the private list only on explicit request.
   content.append(subscriptionLockNode());
   let signedIn=false;
-  try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem('beagu-level-session-v1')||'');}catch{}
+  // v2.02.28m: Lv.0 개인 회원 세션은 beagu-member-login-session-v2 에 저장된다 — 둘 다 본다.
+  try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem('beagu-level-session-v1')||localStorage.getItem('beagu-member-login-session-v2')||'');}catch{}
   // v2.02.28: 로그인 상태면 클릭을 기다리지 않고 구독 학교 목록을 바로 불러와 보여 준다.
   if(signedIn){
    if(window.BeaguSchoolSubscription){window.BeaguSchoolSubscription.mount(content);}
    else{
     const script=document.createElement('script');
-    script.src='js/beagu-school-subscription-v1.js?v=20261226-v202228i';
+    script.src='js/beagu-school-subscription-v1.js?v=20261227-v202228m';
     script.onload=()=>window.BeaguSchoolSubscription.mount(content);
     script.onerror=()=>{content.textContent='구독 목록을 불러오지 못했어요. 새로고침해 주세요.';};
     document.head.append(script);

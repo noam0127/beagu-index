@@ -46,6 +46,10 @@
     style="width:100%;min-height:44px;border:1px solid #c9d8f1;border-radius:12px;background:#f4f8ff;color:#28599f;font:inherit;font-size:14px;font-weight:700;cursor:pointer">회원증 업로드</button>
    <input id="beaguParticipationCardUpload" type="file" accept="image/png,.png" hidden style="display:none">
    <small id="beaguParticipationCardHint" style="font-size:12px;color:#526680;line-height:1.5;word-break:keep-all">저장한 회원증 PNG에서 이 기기로만 코드를 읽어요. 이미지는 전송되지 않아요.</small>
+   <div id="beaguParticipationCreateRow" style="display:grid;gap:6px;margin-top:2px;padding-top:12px;border-top:1px solid #dbe5f3">
+    <button type="button" id="beaguParticipationCreateLv0" style="width:100%;min-height:46px;border:1px solid #c9d8f1;border-radius:12px;background:#f4f8ff;color:#28599f;font:inherit;font-size:14px;font-weight:800;cursor:pointer">회원번호가 없나요? Lv.0 바로 만들기</button>
+    <small id="beaguParticipationCreateLv0Hint" style="font-size:12px;color:#526680;line-height:1.5;word-break:keep-all">버튼 한 번으로 회원증(회원번호)이 만들어지고 바로 로그인돼요. 회원증이 있으면 Lv.0부터 학교 구독 같은 개인 기능을 쓸 수 있어요. 설문 1스테이지를 마치면 배구공 100개와 Lv.1이 열려요.</small>
+   </div>
   </form>
   <p id="beaguParticipationMessage" role="status" aria-live="polite"></p>
   <button id="beaguParticipationRetry" type="button" hidden>인증 다시 확인</button>
@@ -64,6 +68,8 @@
  const submit=modal.querySelector('#beaguParticipationSubmit');
  const cardInput=modal.querySelector('#beaguParticipationCardUpload');
  const cardButton=modal.querySelector('#beaguParticipationCardButton');
+ // v2.02.28m: 회원번호가 없는 비회원도 이 창에서 Lv.0 회원번호를 바로 만들어 로그인한다.
+ const createLv0=modal.querySelector('#beaguParticipationCreateLv0');
  const message=modal.querySelector('#beaguParticipationMessage');
  const retry=modal.querySelector('#beaguParticipationRetry');
  const detail=modal.querySelector('#beaguParticipationDetail');
@@ -121,6 +127,8 @@
   modal.querySelector('#beaguParticipationChallengeLink').hidden=level<2;
   modal.querySelector('#beaguParticipationGetLv1').hidden=level>=1;
   modal.querySelector('#beaguParticipationGetLv2').hidden=level>=2;
+  // 개인 회원·적립코드 세션이 이미 있으면 새 Lv.0 회원번호 만들기 버튼을 감춘다(비회원에게만 보인다).
+  if(createLv0)createLv0.hidden=!(level===0&&!personal&&!shared);
   // Lv.1 must retain a code field so an earned Lv.2 code can upgrade in place.
   form.hidden=level>=2&&!canRebind;
   heading.textContent=level>=2?'회원번호 인증 정보':'회원번호 입력';
@@ -167,6 +175,7 @@
   modal.querySelector('#beaguParticipationChallengeLink').hidden=true;
   modal.querySelector('#beaguParticipationGetLv1').hidden=true;
   modal.querySelector('#beaguParticipationGetLv2').hidden=true;
+  if(createLv0)createLv0.hidden=true;
   message.textContent=checking?'인증 상태 확인 중…':'서버 연결이 원활하지 않습니다. 기존 인증을 유지한 채 다시 확인해 주세요.';
  }
  function resetCard(){
@@ -874,6 +883,38 @@
   }
  }
  form.addEventListener('submit',e=>{e.preventDefault();return authenticate(code,submit,message);});
+ // v2.02.28m: 비회원이 「회원번호가 없나요? Lv.0 바로 만들기」를 누르면 beagu-level-api issue_lv0 로
+ // 새 Lv.0 회원번호와 30일 세션을 받아 곧바로 로그인한다(저장 키는 Lv.0 전용 MEMBER_KEY).
+ async function createLv0Member(){
+  if(busy)return;
+  const dialog=dialogRevision,revision=authRevision,startToken=stored();
+  busy=true;if(createLv0)createLv0.disabled=true;
+  message.textContent='Lv.0 회원번호를 만들고 있어요.';
+  let issuedToken='',accepted=false;
+  try{
+   const result=await request('issue_lv0',{});
+   if(typeof result?.token!=='string'||!/^[a-f0-9]{64}$/.test(result.token))throw Error('INVALID_SESSION');
+   issuedToken=result.token;
+   const checked=await request('verify',{},result.token);
+   if(!Number.isInteger(checked?.level)||checked.level!==0||checked.authKind!=='personal'||!/^[-a-f0-9]{36}$/i.test(checked.memberId||''))throw Error('INVALID_LEVEL');
+   if(stored()!==startToken||revision!==authRevision||dialog!==dialogRevision)return;
+   try{localStorage.setItem(MEMBER_KEY,result.token);localStorage.removeItem(KEY);}catch(_){throw Error('STORAGE_UNAVAILABLE');}
+   if(stored()!==result.token)throw Error('STORAGE_UNAVAILABLE');
+   accepted=true;
+   verifiedKind='personal';verifiedToken=result.token;verifiedLevel=0;verifiedProvisional=false;verifiedAccount=0;
+   message.textContent='';paint(0);
+   if(!modal.hidden)close();
+   if(startToken&&startToken!==result.token)try{await request('logout',{},startToken)}catch(_){}
+   window.dispatchEvent(new CustomEvent('beagu:participation-authenticated',{detail:{token:result.token,level:0,authKind:'personal',accountLevel:0,provisional:false,memberNumber:typeof result.member_number==='string'?result.member_number:'',createdLv0:true}}));
+   window.dispatchEvent(new Event('beagu:level-state-change'));
+  }catch(err){
+   message.textContent=err?.status===429||err?.message==='RATE_LIMITED'?'잠시 요청이 많아요. 1분 뒤에 다시 시도해 주세요.':err?.message==='STORAGE_UNAVAILABLE'?'브라우저의 저장 기능을 허용해 주세요.':'회원번호를 만들지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.';
+  }finally{
+   if(issuedToken&&!accepted&&stored()!==issuedToken)try{await request('logout',{},issuedToken)}catch(_){}
+   busy=false;if(createLv0)createLv0.disabled=false;
+  }
+ }
+ if(createLv0)createLv0.addEventListener('click',()=>{void createLv0Member();});
  logout.addEventListener('click',async()=>{
   const token=stored();
   try{localStorage.removeItem(KEY);localStorage.removeItem(MEMBER_KEY);sessionStorage.removeItem('beagu-login-code-mask-v1')}catch(_){}

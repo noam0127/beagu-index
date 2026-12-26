@@ -31,6 +31,8 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 let passed = 0;
 const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
 const REV = '20261227-v202228k';
+// v2.02.28m 로컬 배치 12차: 회원증 CSS·JS·stage1 로더 키를 20261227-v202228m 으로 올렸다(회원번호 생성기·구독 Lv.0 문구).
+const REV_M = '20261227-v202228m';
 
 const memberHtml = read('member-card.html');
 const memberCss = read('styles/beagu-member-card-v1.css');
@@ -176,7 +178,8 @@ check('changed scripts parse (stage1 · member-card · catalog)', true);
 
   check('guest box and 3 steps exist', guestStart > 0 && guestEnd > guestStart && s1.length > 0 && s2.length > 0 && s3.length > 0);
   const titles = [...memberHtml.matchAll(/class="beagu-mc-guest-step-title">([^<]+)</g)].map((m) => m[1]);
-  check('3 step titles unchanged', titles.join('|') === '1. 회원번호 받기|2. 받은 회원번호로 회원증 열기|3. 설문 참여 하지 않고 회원번호 받기');
+  // v2.02.28m: 3번 단계는 회원번호 생성기(issue_lv0)로 바뀌었다.
+  check('3 step titles', titles.join('|') === '1. 회원번호 받기|2. 받은 회원번호로 회원증 열기|3. 회원번호 즉시 만들기');
 
   // 1번: 설문 1스테이지 문구 한 줄 요약, 적립코드 문단 제거
   check('step 1 has a single concise text', (s1.match(/beagu-mc-guest-step-text/g) || []).length === 1 && s1.includes('설문 1스테이지(13문항)를 마치면 회원번호가 자동 발급되고 배구공 100개(Lv.1)가 쌓여요.'));
@@ -188,18 +191,21 @@ check('changed scripts parse (stage1 · member-card · catalog)', true);
   check('#couponPanel removed from shared toggles below app', !memberHtml.slice(memberHtml.indexOf('id="memberCardSharedToggles"')).includes('id="couponPanel"'));
   check('#couponPanel stays a collapsed details with full content', s2.includes('<summary id="couponPanelTitle">적립코드 등록</summary>') && s2.includes('id="couponCodeInput"') && s2.includes('id="couponRedeemBtn">적립코드 등록</button>') && s2.includes('id="couponStatus"') && !/<details[^>]*id="couponPanel"[^>]*\bopen\b/.test(s2));
   check('step 2 login button + row', /class="beagu-mc-guest-step-row"[\s\S]*?<button type="button" class="beagu-mc-btn beagu-mc-guest-step-btn" id="memberCardLoginBtn">회원번호 로그인<\/button>/.test(s2));
-  check('step 2 text carries coupon instruction + 12/25 shared-code guide', s2.includes('이미 회원번호가 있으면 입력해 회원증을 열어요.') && s2.includes('12/25 이전에 설문에 참여하시고 공용참여코드(2****)를 받으셨다면 아래 「적립코드 등록」에 입력해 주세요. 회원번호가 자동으로 발급되고 회원증이 열려요.'));
+  // v2.02.28m: 12/25 날짜 기준 → 구글폼즈 설문 기준.
+  check('step 2 text carries coupon instruction + 구글폼즈 shared-code guide', s2.includes('이미 회원번호가 있으면 입력해 회원증을 열어요.') && s2.includes('구글폼즈로 설문에 참여하시고 공용참여코드(2****)를 받으셨다면 아래 「적립코드 등록」에 입력해 주세요. 회원번호가 자동으로 발급되고 회원증이 열려요.') && !s2.includes('12/25'));
   check('login button still opens existing A1 dialog event', memberJs.includes("loginBtn?.addEventListener('click', () => window.dispatchEvent(new Event('beagu:participation-open')));"));
   check('coupon redeem still uses login action with survey token', memberJs.includes("body: JSON.stringify({ action: 'login', code })") && memberJs.includes("'X-Beagu-Survey-Token': surveyToken()"));
 
   // 3번: 문구 한 줄 요약 + 버튼
-  check('step 3 concise text', (s3.match(/beagu-mc-guest-step-text/g) || []).length === 1 && s3.includes('Lv.0 회원증만 필요하면 「회원번호 만들기」로 바로 발급받아요.') && !s3.includes('버튼에서 회원번호를 만들 수 있어요'));
-  check('step 3 title row + 회원번호 만들기 button', /class="beagu-mc-guest-step-row"[\s\S]*?<button id="createMemberCode" class="beagu-mc-btn beagu-mc-guest-step-btn" type="button" disabled>회원번호 만들기<\/button>/.test(s3));
-  check('step 3 keeps bot check + empty feedback', /id="memberBotCheck"><\/div>\s*<p class="beagu-mc-feedback" id="memberEnrollmentFeedback" role="status" aria-live="polite"><\/p>/.test(s3));
+  // v2.02.28m: 3번 = 「회원번호 즉시 만들기 (Lv.0)」 버튼 한 번으로 Lv.0 회원번호 즉시 발급 + 자동 로그인.
+  check('step 3 concise text names generator + survey Lv.1 path', (s3.match(/beagu-mc-guest-step-text/g) || []).length === 1 && s3.includes('버튼 한 번으로 Lv.0 회원번호와 회원증이 바로 만들어지고 로그인돼요. 학교 구독 같은 개인 기능을 Lv.0부터 쓸 수 있어요. 설문 1스테이지(13문항)를 마치면 배구공 100개와 Lv.1 열람 권한이 함께 열려요.'));
+  check('step 3 title row + 회원번호 즉시 만들기 (Lv.0) button', /class="beagu-mc-guest-step-row"[\s\S]*?<button id="issueLv0Btn" class="beagu-mc-btn beagu-mc-guest-step-btn" type="button">회원번호 즉시 만들기 \(Lv\.0\)<\/button>/.test(s3) && !s3.includes('createMemberCode'));
+  check('step 3 keeps feedback live regions (stage1 + generator)', /id="memberBotCheck"><\/div>\s*<p class="beagu-mc-feedback" id="memberEnrollmentFeedback" role="status" aria-live="polite"><\/p>\s*<p class="beagu-mc-feedback" id="issueLv0Feedback" role="status" aria-live="polite"><\/p>/.test(s3));
+  check('generator JS calls issue_lv0 and stores the Lv.0 session', memberJs.includes("JSON.stringify({ action: 'issue_lv0' })") && memberJs.includes('setToken(issuedToken, 0);') && memberJs.includes("issueLv0Btn?.addEventListener('click', () => { void issueLv0Member(); });"));
 
   // 버튼 3개 같은 모양(색·높이·너비·테두리) — 같은 클래스 조합, secondary 없음
   const stepBtns = [...guest.matchAll(/<(?:a|button)[^>]*class="([^"]*beagu-mc-guest-step-btn[^"]*)"[^>]*>([^<]+)</g)].map((m) => ({ cls: m[1], label: m[2] }));
-  check('3 unified step buttons with same class', stepBtns.length === 3 && stepBtns.every((b) => b.cls === 'beagu-mc-btn beagu-mc-guest-step-btn') && stepBtns.map((b) => b.label).join('|') === '설문 참여|회원번호 로그인|회원번호 만들기');
+  check('3 unified step buttons with same class', stepBtns.length === 3 && stepBtns.every((b) => b.cls === 'beagu-mc-btn beagu-mc-guest-step-btn') && stepBtns.map((b) => b.label).join('|') === '설문 참여|회원번호 로그인|회원번호 즉시 만들기 (Lv.0)');
   check('CSS step button unified: width 112 / min-height 44 / same color+border', /\.beagu-mc-guest-steps \.beagu-mc-guest-step-btn \{[^}]*width: 112px;[^}]*min-height: 44px;[^}]*border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff;/.test(memberCss));
   check('CSS step button hover/secondary/disabled same palette', memberCss.includes('.beagu-mc-guest-steps .beagu-mc-guest-step-btn:hover { background: #1a44bd; border-color: #1a44bd; }') && memberCss.includes('.beagu-mc-guest-steps .beagu-mc-guest-step-btn.secondary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }') && memberCss.includes('.beagu-mc-guest-steps .beagu-mc-guest-step-btn:disabled { opacity: .55; cursor: wait; }'));
   check('CSS mobile step button uniform width 96 + title 14.5 (step 3 title fits one line)', memberCss.includes('.beagu-mc-guest-steps .beagu-mc-guest-step-btn { width: 96px; padding: 8px 4px; font-size: 12.5px; }') && memberCss.includes('.beagu-mc-guest-steps .beagu-mc-guest-step-title { font-size: 14.5px; }') && memberCss.includes('.beagu-mc-guest-steps .beagu-mc-guest-step-row { gap: 8px; }'));
@@ -210,21 +216,21 @@ check('changed scripts parse (stage1 · member-card · catalog)', true);
   // 상태 표시 로직: 초기 실패 문구는 저장된 인증이 있을 때만, 버튼은 상태 확인 실패로 잠그지 않는다
   check('stage1 syncCreate only locks on explicit creationReady:false', stage1.includes('create.disabled=busy||!!state||existingMember||!navigator.locks||(!!config&&!config.creationReady);'));
   check('stage1 refresh catch shows status error only with stored credential', stage1.includes("if(feedback)feedback.textContent=hasLocalCredential()?message(error.message):'';syncCreate();"));
-  check('stage1 paint shows ready message only when config says creationReady:false', stage1.includes(":existingMember?'':(config&&!config.creationReady)?'회원번호 생성 기능을 준비하고 있습니다.':'';"));
+  check('stage1 paint shows ready message only when a create button exists and config says creationReady:false', stage1.includes(":existingMember?'':(create&&config&&!config.creationReady)?'회원번호 생성 기능을 준비하고 있습니다.':'';"));
   check('stage1 maps CREATION_UNAVAILABLE to a clear message', stage1.includes("CREATION_UNAVAILABLE:'지금은 회원번호를 만들 수 없어요. 잠시 후 다시 시도해 주세요.'"));
   check('stage1 no longer uses unguarded config?.creationReady lock', !stage1.includes('!config?.creationReady'));
 
   // 캐시 키 k
-  check('member-card CSS k / JS l / stage1 k keys', memberHtml.includes('styles/beagu-member-card-v1.css?v=' + REV) && memberHtml.includes('js/beagu-member-card-v1.js?v=20261227-v202228l') && memberHtml.includes('js/beagu-member-stage1-v1.js?v=' + REV));
-  check('store.html member-card CSS key k', read('store.html').includes('styles/beagu-member-card-v1.css?v=' + REV));
+  check('member-card CSS / JS / stage1 keys m', memberHtml.includes('styles/beagu-member-card-v1.css?v=' + REV_M) && memberHtml.includes('js/beagu-member-card-v1.js?v=' + REV_M) && memberHtml.includes('js/beagu-member-stage1-v1.js?v=' + REV_M));
+  check('store.html member-card CSS key m', read('store.html').includes('styles/beagu-member-card-v1.css?v=' + REV_M));
 }
 
 // ── 4. VM: 초기/비로그인 상태에서는 상태 확인 실패 문구가 기본 노출되지 않는다 ─
 (async () => {
   function runStage1({ storage = {}, status = null, statusThrows = false }) {
+    // v2.02.28m: member-card.html 에 더 이상 #createMemberCode 버튼이 없다(stage1 은 기존 Lv.0 자격 확인만 맡는다).
     const els = {
       memberCardGuest: {},
-      createMemberCode: { hidden: false, disabled: true, addEventListener() {} },
       memberEnrollmentFeedback: { textContent: '' },
       lv0MemberCard: { hidden: true, querySelector: () => null, setAttribute() {} },
       memberCurrentLevel: { hidden: true, textContent: '' },
@@ -248,26 +254,24 @@ check('changed scripts parse (stage1 · member-card · catalog)', true);
     new vm.Script(stage1, { filename: 'beagu-member-stage1-v1.js' }).runInContext(ctx);
     return new Promise((resolve) => setTimeout(() => resolve({
       feedback: els.memberEnrollmentFeedback.textContent,
-      disabled: els.createMemberCode.disabled,
-      hidden: els.createMemberCode.hidden,
       currentLevel: els.memberCurrentLevel.hidden,
     }), 40));
   }
 
   const guestNetworkFail = await runStage1({ statusThrows: true });
-  check('vm guest + status network failure: no error text by default', guestNetworkFail.feedback === '' && guestNetworkFail.disabled === false && guestNetworkFail.currentLevel === true);
+  check('vm guest + status network failure: no error text by default', guestNetworkFail.feedback === '' && guestNetworkFail.currentLevel === true);
 
   const guestServerFail = await runStage1({ status: { ok: false, error: 'UNAVAILABLE' } });
-  check('vm guest + status 5xx: no error text by default', guestServerFail.feedback === '' && guestServerFail.disabled === false);
+  check('vm guest + status 5xx: no error text by default', guestServerFail.feedback === '');
 
   const memberNetworkFail = await runStage1({ statusThrows: true, storage: { 'beagu-member-card-credential-v1': 'a'.repeat(64) } });
-  check('vm stored credential + status failure: error text shown', memberNetworkFail.feedback.includes('지금은 회원증을 확인하거나 발급할 수 없습니다') && memberNetworkFail.disabled === false);
-
-  const ready = await runStage1({ status: { ok: true, available: false, existing: false, creationReady: true } });
-  check('vm status creationReady:true: ready button, empty feedback', ready.feedback === '' && ready.disabled === false);
+  check('vm stored credential + status failure: error text shown', memberNetworkFail.feedback.includes('지금은 회원증을 확인하거나 발급할 수 없습니다'));
 
   const notReady = await runStage1({ status: { ok: true, available: false, existing: false, creationReady: false } });
-  check('vm status creationReady:false: locked button + preparation message', notReady.feedback === '회원번호 생성 기능을 준비하고 있습니다.' && notReady.disabled === true);
+  check('vm creationReady:false without a create button: no preparation message', notReady.feedback === '');
+
+  const ready = await runStage1({ status: { ok: true, available: false, existing: false, creationReady: true } });
+  check('vm creationReady:true: empty feedback', ready.feedback === '');
 
   console.log('PASS v202228k local batch 10 — 와이파이 문구 · 내부 규칙 비공개 · 회원증 만들기 UI (' + passed + ' checks)');
 })().catch((error) => { console.error(error); process.exitCode = 1; });

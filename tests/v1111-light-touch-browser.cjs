@@ -25,7 +25,7 @@ async function checkMenu(menu,toggle,width,home=false){
    assert.equal(await drawer.isVisible(),false);await launcher.click();await drawer.waitFor({state:'visible'});
    assert.equal(await launcher.getAttribute('aria-expanded'),'true');
    assert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
-   assert.equal((await drawer.locator('nav .beagu-subscription-section a.beagu-sub-lock').innerText()).trim(),'🔒 Lv.1');assert.equal(await drawer.locator('nav .beagu-subscription-section p').count(),0);
+   assert.equal((await drawer.locator('nav .beagu-subscription-section a.beagu-sub-lock').innerText()).trim(),'🔒 Lv.0');assert.equal(await drawer.locator('nav .beagu-subscription-section p').count(),0);
    assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['나의 페이지','구독']);
    assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.getAttribute('href'))),['index.html','home.html','recent-schools.html','challenge.html','member-card.html','store.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html']);
    assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.textContent)),['기본대화','둘러보기','나의 기록','챌린지','회원증','스토어','비교','통계','명예의 전당','학교 MBTI','플레이','리포트','안내']);
@@ -566,7 +566,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  const subscribe=searchCard.locator('.school-subscribe');
  await subscribe.evaluate(b=>b.click());
  const notice=embedded.locator('#schoolSubscriptionNotice');await notice.waitFor({state:'attached',timeout:10000});
- assert.equal(await notice.textContent(),'구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.');
+ assert.equal(await notice.textContent(),'학교 구독은 회원증(회원번호)으로 로그인하면 Lv.0부터 쓸 수 있어요. 회원번호로 로그인하거나, 회원번호가 없으면 회원번호 입력 창의 「회원번호가 없나요? Lv.0 바로 만들기」로 만들어 보세요.');
  assert.ok(Math.abs((await notice.boundingBox()).y-(await subscribe.boundingBox()).y)<2,'embedded result shows the notice at the active card');
  assert.equal(new URL(page.url()).pathname,'/home.html');
  // Full search has always kept MBTI in the action row, outside its fact grid.

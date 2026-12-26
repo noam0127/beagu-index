@@ -17,22 +17,22 @@ async function checkSubscriptionMenu(page, section) {
     if (await section.locator('ul li a').count() > 0) {
       assert.equal(await section.locator('button').count(), 0);
     } else {
-      // v2.02.28i #1717: 잠금 상태는 긴 안내문 없이 「🔒 Lv.1」 잠금 항목 하나만 보여 준다.
-      assert.match(text, /🔒 Lv\.1|구독 목록을 불러오지 못했어요|구독한 학교가 없습니다/);
+      // v2.02.28m: 잠금 상태는 긴 안내문 없이 「🔒 Lv.0」 잠금 항목 하나만 보여 준다.
+      assert.match(text, /🔒 Lv\.0|구독 목록을 불러오지 못했어요|구독한 학교가 없습니다/);
     }
   } else {
     // v2.02.25: 회원 세션(Lv.0 등)으로 메뉴를 연 직후에는 「구독 확인 중…」이 먼저 그려질 수 있으니 상태가 정해질 때까지 기다린다.
     const handle = await section.elementHandle();
     if (handle) await page.waitForFunction((node) => node && !String(node.textContent || '').includes('구독 확인 중'), handle, { timeout: 8000 }).catch(() => {});
-    // v2.02.28i #1717: 비회원·Lv.0 구독 메뉴 — 긴 안내문 삭제, 다른 잠금 항목과 같은 「🔒 Lv.1」 표시 + 누르면 회원번호 입력 창.
+    // v2.02.28m: 비회원 구독 메뉴 — 긴 안내문 삭제, 「🔒 Lv.0」 표시 + 누르면 회원번호 입력/회원번호 만들기 창.
     assert.equal(await section.locator('p').count(), 0);
     assert.equal(await section.locator('button').count(), 0);
     const lock = section.locator('a.beagu-sub-lock');
     assert.equal(await lock.count(), 1);
-    assert.equal((await lock.innerText()).trim(), '🔒 Lv.1');
-    assert.equal(await lock.getAttribute('href'), '#subscription-lv1');
+    assert.equal((await lock.innerText()).trim(), '🔒 Lv.0');
+    assert.equal(await lock.getAttribute('href'), '#subscription-lv0');
     assert.equal(await lock.getAttribute('role'), 'button');
-    assert.equal(await lock.getAttribute('aria-label'), '구독 · Lv.1 잠금 · 눌러서 회원번호 입력');
+    assert.equal(await lock.getAttribute('aria-label'), '구독 · Lv.0 잠금 · 눌러서 회원번호 입력');
   }
 }
 async function checkDesktopMenu(page) {

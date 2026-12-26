@@ -78,9 +78,11 @@ LEVEL 0
 
 ## 둘러보기
 
-인증 없이 누구나 시작할 수 있어요.
+인증 없이 누구나 시작할 수 있고, 회원증(회원번호)이 있으면 Lv.0부터 학교 구독 같은 개인 기능을 쓸 수 있어요.
 
 - 학교 검색과 공개 배구지수 확인
+
+- 회원증(회원번호) 만들기 · 회원증 보유 시 학교 구독 같은 개인 기능
 
 - 공개 학교 기본정보 및 홈 급상승 TOP10 게임기록훈장 확인
 
@@ -138,7 +140,7 @@ Lv.2로 두 번 이상 방문한 이용자가 기존 회원번호로 회원증�
 
 - 내 회원증 보기 →: https://baeguindex.com/member-card.html
 
-- 설문 참여로 배구공 받기: https://baeguindex.com/survey.html
+- 설문 참여로 배구공 받기: https://baeguindex.com/participate.html
 
 - 내 회원증 보기: https://baeguindex.com/member-card.html
 

@@ -30,6 +30,8 @@ function restoreUnifiedHome(h){
  // v2.02.28f: 홈에 더한 정책 푸터 링크·스타일시트(제미니 QA P1 privacy·terms)를 되돌린다.
  {const k='<link rel="stylesheet" href="styles/beagu-policy-footer-v1.css">\n';if(h.includes(k)){assert.equal(h.split(k).length,2,'single policy footer stylesheet');h=h.replace(k,'');}}
  {const k='\n<footer class="beagu-policy-footer" aria-label="약관 및 정책"><nav class="beagu-policy-links" aria-label="개인정보처리방침 및 이용약관"><a href="/privacy.html">개인정보처리방침</a><span class="beagu-policy-sep" aria-hidden="true">·</span><a href="/terms.html">이용약관</a></nav></footer>';if(h.includes(k)){assert.equal(h.split(k).length,2,'single policy footer');h=h.replace(k,'');}}
+ // v2.02.28m 로컬 배치 12차: 구독 로더 키를 20261227-v202228m으로 올렸다 — 이전 검토 판으로 되돌린다.
+ {const k='js/beagu-school-subscription-v1.js?v=20261227-v202228m"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228m subscription reference');h=h.replace(k,'js/beagu-school-subscription-v1.js?v=20261226-v202228i"');}}
  // v2.02.28i 로컬 배치 8차: 구독 로더 키를 20261226-v202228i로 올렸다 — 이전 검토 판으로 되돌린다.
  {const k='js/beagu-school-subscription-v1.js?v=20261226-v202228i"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228i subscription reference');h=h.replace(k,'js/beagu-school-subscription-v1.js?v=20261224-v20159"');}}
  // v2.02.28d 로컬 배치 4차(백로그 58 「학교 찾기」 중복 카드·검색 동선): 올린 캐시 키만 되돌린다.

@@ -21,6 +21,9 @@
   const levelTag = byId('memberCardLevelTag');
   const numberEl = byId('memberCardNumber');
   const issueBtn = byId('memberNumberIssueBtn');
+  // v2.02.28m: Lv.0 회원번호 즉시 만들기(회원번호 생성기) — beagu-level-api issue_lv0
+  const issueLv0Btn = byId('issueLv0Btn');
+  const issueLv0Feedback = byId('issueLv0Feedback');
   const ballsEl = byId('memberCardBalls');
   const progressEl = byId('memberCardProgress');
   const fillEl = byId('memberCardFill');
@@ -78,7 +81,7 @@
   };
 
   const state = { token: '', verified: null, summary: null, store: null, referralCode: '', siteInviteCode: '', busy: false, designBusy: false, generation: 0, level: 0, shareOpen: false,
-    memberNumberCodes: new Map(), memberNumberAutoTried: new Set(), memberNumberBusy: false, memberNumberShowIssue: false };
+    memberNumberCodes: new Map(), memberNumberAutoTried: new Set(), memberNumberBusy: false, memberNumberShowIssue: false, issueLv0Busy: false };
   let designTipTimer = 0;
   let designTipOpen = null;
   const getToken = () => { try { return localStorage.getItem(KEY) || localStorage.getItem(MEMBER_KEY) || ''; } catch (_) { return ''; } };
@@ -192,6 +195,47 @@
       issueBtn.textContent = state.memberNumberBusy ? '회원번호 발급 중…' : '회원번호 발급받기';
     }
   }
+
+  /* ---- v2.02.28m Lv.0 회원번호 즉시 만들기(회원번호 생성기) ----
+   * 설문 참여 전이라도 버튼 한 번으로 Lv.0 개인 회원번호와 30일 세션을 발급받는다.
+   * 서버(beagu-level-api issue_lv0)가 회원번호를 정하고, 이 화면은 받은 토큰을 Lv.0 세션 키에 저장해
+   * 곧바로 회원증을 연다(학교 구독 같은 개인 기능을 Lv.0부터 쓸 수 있다). */
+  async function issueLv0Member() {
+    if (state.issueLv0Busy) return;
+    state.issueLv0Busy = true;
+    if (issueLv0Btn) { issueLv0Btn.disabled = true; issueLv0Btn.textContent = '회원번호를 만드는 중…'; }
+    if (issueLv0Feedback) issueLv0Feedback.textContent = '회원번호를 만들고 있어요…';
+    let issuedToken = '';
+    try {
+      const res = await fetch(API, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'issue_lv0' }) });
+      const data = await res.json().catch(() => ({}));
+      const code = typeof data.member_number === 'string' ? data.member_number : '';
+      if (!res.ok || data.error || data.level !== 0 || !/^[a-f0-9]{64}$/.test(data.token || '') || !/^[A-HJ-NP-Z2-9]{10}$/.test(code)) {
+        const err = String(data.error || '');
+        if (issueLv0Feedback) issueLv0Feedback.textContent = res.status === 429 || err === 'RATE_LIMITED'
+          ? '잠시 요청이 많아요. 1분 뒤에 다시 시도해 주세요.'
+          : res.status === 503 || err === 'MEMBER_ISSUE_UNAVAILABLE' ? '지금은 회원번호를 만들 수 없어요. 잠시 후 다시 시도해 주세요.'
+          : '회원번호를 만들지 못했어요. 연결을 확인하고 다시 시도해 주세요.';
+        return;
+      }
+      issuedToken = data.token;
+      setToken(issuedToken, 0);
+      state.token = issuedToken;
+      state.memberNumberCodes.set(issuedToken, code);
+      state.statusNote = '회원번호를 만들었어요. Lv.0 회원번호 ' + code + ' — 꼭 적어 두거나 기억해 주세요.';
+      window.dispatchEvent(new Event('beagu:level-state-change'));
+      window.dispatchEvent(new CustomEvent('beagu:participation-authenticated', { detail: { token: issuedToken, level: 0, authKind: 'personal', accountLevel: 0, provisional: false, memberNumber: code, createdLv0: true } }));
+      if (issueLv0Feedback) issueLv0Feedback.textContent = '';
+      await load(true);
+    } catch (_) {
+      if (issueLv0Feedback) issueLv0Feedback.textContent = '연결을 확인하고 다시 시도해 주세요.';
+    } finally {
+      if (issuedToken && getToken() !== issuedToken) { try { await fetch(API, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-Beagu-Session': issuedToken }, body: JSON.stringify({ action: 'logout' }) }); } catch (_) { /* 저장하지 못한 토큰은 조용히 버린다 */ } }
+      state.issueLv0Busy = false;
+      if (issueLv0Btn) { issueLv0Btn.disabled = false; issueLv0Btn.textContent = '회원번호 즉시 만들기 (Lv.0)'; }
+    }
+  }
+  issueLv0Btn?.addEventListener('click', () => { void issueLv0Member(); });
 
   /* ---- v2.02.18 회원번호 복사 — 카드 안 버튼과 아래 「회원번호 복사」 버튼이 같은 동작을 쓴다 ---- */
   let copyFeedbackTimer = 0;

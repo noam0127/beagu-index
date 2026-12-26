@@ -212,6 +212,20 @@ Deno.serve(async(req:Request)=>{
   if(body.action==='login'){
    const result=await participationAuth(body);return send(result.body,result.status,origin);
   }
+  // v2.02.28m: Lv.0 회원번호 즉시 발급(회원번호 생성기). 설문·로그인 없이 새 토큰과 30일 Lv.0 세션을 만든다.
+  // Only the SHA-256 hash of the fresh session token leaves the Edge; the raw token is returned to the client once.
+  // Rate limit and retry idempotency live in public.beagu_member_issue_lv0_v1 (20261227100100 migration).
+  if(body.action==='issue_lv0'){
+   if(Object.keys(body).some(k=>k!=='action'))return send({error:'INVALID_REQUEST'},400,origin);
+   const session=token();
+   const {data,error}=await admin.rpc('beagu_member_issue_lv0_v1',{p_token_hash:await hash(session)});
+   if(error||!data)return send({error:'MEMBER_ISSUE_UNAVAILABLE'},503,origin);
+   if(data.error)return send({error:data.error},data.error==='RATE_LIMITED'?429:data.error==='INVALID_REQUEST'?400:403,origin);
+   if(data.available!==true||data.level!==0||typeof data.memberId!=='string'||!/^[0-9a-f-]{36}$/i.test(data.memberId)||
+      typeof data.member_number!=='string'||!/^[A-HJ-NP-Z2-9]{10}$/.test(data.member_number)||typeof data.expires_at!=='string')
+    return send({error:'MEMBER_ISSUE_UNAVAILABLE'},503,origin);
+   return send({token:session,member_number:data.member_number,memberId:data.memberId,level:0,accountLevel:0,authKind:'personal',expires_at:data.expires_at},200,origin);
+  }
   // Optional celebration claim runs only after the client has verified and stored its session.
   // No claim during ordinary verify/restore, legacy login, or protected school reads.
   if(body.action==='claim_level2_welcome'){

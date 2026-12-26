@@ -149,7 +149,9 @@ const levels = read('levels.html');
   // 목표/상한 표기는 적립 문구와 구분해 유지
   check('threshold hint kept (100 Lv.1 · 200 Lv.2)', member.includes('<p class="beagu-mc-axis-now" id="memberCardHint">배구공을 모으면 레벨이 올라가요. 100개면 Lv.1, 200개면 Lv.2입니다.</p>'));
   check('level axis Lv.1 desc kept', member.includes('<p class="beagu-mc-axis-desc">1스테이지 설문 또는 적립코드 · 배구공 100개</p>'));
-  check('Lv.1 benefit ceiling notation kept', member.includes('<p>배구공 100개. 2023~2025 공개 조사결과·역대자료·하트 보내기, 학교 구독, 내 대화 저장. 적립코드로도 최대 100개까지.</p>'));
+  // v2.02.28m: 학교 구독은 회원증(회원번호) 보유 시 Lv.0부터 — Lv.1 혜택 문단에서 빼고 Lv.0 혜택 문단에 넣는다.
+  check('Lv.1 benefit ceiling notation kept (학교 구독은 Lv.0 혜택으로 이동)', member.includes('<p>배구공 100개. 2023~2025 공개 조사결과·역대자료·하트 보내기, 내 대화 저장. 적립코드로도 최대 100개까지.</p>'));
+  check('Lv.0 benefit names school subscription from Lv.0', member.includes('<p>회원증(회원번호) 만들기, 학교 검색·공개 기본정보·게임포인트. 회원증이 있으면 학교 구독 같은 개인 기능을 쓸 수 있어요. 설문·적립코드 외의 적립은 99개까지.</p>'));
   check('Lv.0 limit note kept', member.includes('설문·적립코드 외의 적립은 99개까지.'));
   // 회원증 페이지 어디에도 고정 100개 약속이 남지 않는다
   for (const old of OLD_FIXED_100) check('member-card page has no old fixed-100 copy: ' + old.slice(0, 18), !textOf(member).includes(old));

@@ -84,12 +84,13 @@ check('self-survey module (type=module) updated to participate.html wording', re
   check('survey.html still exposes deadline date and stats read only',
     s.includes('2027.02.15. 종료 예정') && (s.match(/supabaseClient\.from\(/g) || []).length === 1);
   check('participate.html shares the unified menu assets (l key) and survey CSS',
-    p.includes('js/beagu-communication-court-v11406.js?v=20261227-v202228l') &&
+    p.includes('js/beagu-communication-court-v11406.js?v=20261227-v202228m') &&
     p.includes('js/beagu-pocket-court-v2.js?v=20261227-v202228l') &&
     p.includes('styles/beagu-harmonious-court-v11500.css?v=20261226-v202220') &&
     p.includes('styles/beagu-self-survey-v1.css?v=20261226-v202226'));
-  check('44 HTML pages share the communication-court + pocket-court l key',
-    htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261227-v202228l')).length === 44 &&
+  // v2.02.28m: communication-court 는 m(구독 Lv.0 잠금), pocket-court 는 l 그대로.
+  check('44 HTML pages share the communication-court m / pocket-court l key',
+    htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261227-v202228m')).length === 44 &&
     htmlFiles.filter((f) => read(f).includes('js/beagu-pocket-court-v2.js?v=20261227-v202228l')).length === 44);
   check('no page keeps the old i menu key', htmlFiles.every((f) => !read(f).includes('beagu-communication-court-v11406.js?v=20261226-v202228i') && !read(f).includes('beagu-pocket-court-v2.js?v=20261226-v202228i')));
 
@@ -236,10 +237,11 @@ check('self-survey module (type=module) updated to participate.html wording', re
 {
   const m = read('member-card.html');
   const s2 = m.slice(m.indexOf('id="memberCardStepOpen"'), m.indexOf('id="memberCardStepCreate"'));
-  check('member-card step 2 text integrates 12/25 공용참여코드(2****) → 적립코드 등록',
-    s2.includes('<p class="beagu-mc-guest-step-text">이미 회원번호가 있으면 입력해 회원증을 열어요. 12/25 이전에 설문에 참여하시고 공용참여코드(2****)를 받으셨다면 아래 「적립코드 등록」에 입력해 주세요. 회원번호가 자동으로 발급되고 회원증이 열려요.</p>'));
+  // v2.02.28m: 12/25 날짜 기준 → 구글폼즈 설문 기준.
+  check('member-card step 2 text integrates 구글폼즈 공용참여코드(2****) → 적립코드 등록',
+    s2.includes('<p class="beagu-mc-guest-step-text">이미 회원번호가 있으면 입력해 회원증을 열어요. 구글폼즈로 설문에 참여하시고 공용참여코드(2****)를 받으셨다면 아래 「적립코드 등록」에 입력해 주세요. 회원번호가 자동으로 발급되고 회원증이 열려요.</p>') && !m.includes('12/25 이전에'));
   check('member-card guest box no longer has old step 2 sentence', !m.includes('적립코드가 있으면 아래 「적립코드 등록」에 입력하세요.'));
-  check('member-card JS key l, CSS key k', m.includes('js/beagu-member-card-v1.js?v=20261227-v202228l') && m.includes('styles/beagu-member-card-v1.css?v=20261227-v202228k'));
+  check('member-card JS key m, CSS key m', m.includes('js/beagu-member-card-v1.js?v=20261227-v202228m') && m.includes('styles/beagu-member-card-v1.css?v=20261227-v202228m'));
   check('levels points widget key l', read('levels.html').includes('js/beagu-points-widget-v1.js?v=20261227-v202228l'));
 }
 

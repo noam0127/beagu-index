@@ -130,7 +130,7 @@ async function desktop(page,file,reference){
  });
  assert.ok(style.marks.every(Boolean)&&new Set(style.marks).size===paths.length);
  assert.deepEqual(await page.locator(nav+' h3').allTextContents(),['나의 페이지','구독']);
- assert.equal((await page.locator(nav+' .beagu-subscription-section a.beagu-sub-lock').innerText()).trim(),'🔒 Lv.1');assert.equal(await page.locator(nav+' .beagu-subscription-section p').count(),0);
+ assert.equal((await page.locator(nav+' .beagu-subscription-section a.beagu-sub-lock').innerText()).trim(),'🔒 Lv.0');assert.equal(await page.locator(nav+' .beagu-subscription-section p').count(),0);
  const userStart=await page.locator(nav+' > h3').evaluate(n=>n.getBoundingClientRect().bottom-n.closest('nav').getBoundingClientRect().top+3);
  const moreStart=await page.locator(nav+' .beagu-subscription-section').evaluate(n=>n.getBoundingClientRect().bottom-n.closest('nav').getBoundingClientRect().top+3);
  assert.ok(style.rows.every((r,i)=>r[0]===44&&r[3]===21&&r[4]&&Math.abs(r[5]-(i<2?14+47*i:i<4?userStart+47*(i-2):moreStart+47*(i-4)))<1),JSON.stringify(style.rows));
@@ -163,7 +163,7 @@ async function mobile(page,file,save){
  assert.equal(await button.getAttribute('aria-expanded'),'true');
  assert.ok(await sheet.evaluate(n=>n.matches(':modal')));
  assert.deepEqual(await sheet.locator('nav h3').allTextContents(),['나의 페이지','구독']);
- assert.equal((await sheet.locator('nav .beagu-subscription-section a.beagu-sub-lock').innerText()).trim(),'🔒 Lv.1');assert.equal(await sheet.locator('nav .beagu-subscription-section p').count(),0);
+ assert.equal((await sheet.locator('nav .beagu-subscription-section a.beagu-sub-lock').innerText()).trim(),'🔒 Lv.0');assert.equal(await sheet.locator('nav .beagu-subscription-section p').count(),0);
  const routes=paths;
  assert.deepEqual(await sheet.locator('nav a').evaluateAll(nodes=>nodes.filter(n=>!n.closest('.beagu-subscription-section')).map(n=>n.getAttribute('href'))),routes);
  if(save)await capture(page,'mobile-drawer');

@@ -59,8 +59,9 @@ check('communication-court builds the wordmark for pages without a header brand 
     htmlFiles.filter((f) => read(f).includes('styles/beagu-harmonious-court-v11500.css?v=20261226-v202220')).length === 44 && // v2.02.28f: privacy·terms 신설 · v2.02.28l: participate 신설
     htmlFiles.every((f) => !read(f).includes('styles/beagu-harmonious-court-v11500.css?v=20261223-menu-unify-r1')));
 }
-check('communication-court menu brand is v202220 on 41 pages',
-  htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261227-v202228l')).length === 44 && // v2.02.28l: participate 신설
+// v2.02.28m: communication-court 로더 키 m(구독 Lv.0 잠금).
+check('communication-court menu brand key m on 44 pages',
+  htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261227-v202228m')).length === 44 && // v2.02.28l: participate 신설
   htmlFiles.every((f) => !read(f).includes('js/beagu-communication-court-v11406.js?v=20261225-v20204')));
 
 // ── 2. 설문 시작 버튼 가운데 정렬 ─────────────────────────────────────────────

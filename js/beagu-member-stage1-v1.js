@@ -53,7 +53,7 @@
       state={...data,credential:get(levelKey)||get(memberKey)||get(key)};if(card)card.hidden=false;const code=byId('lv0MemberCode');if(code)code.textContent=data.code;
     }
     paintCurrentLevel();syncCreate();
-    if(feedback)feedback.textContent=state?(state.level===1?'Lv.1 회원증을 확인했습니다. 회원번호를 복사하거나 회원증을 저장해 주세요.':'Lv.0 회원증을 확인했습니다. 회원번호를 복사하거나 회원증을 저장해 주세요. 열람 권한은 비회원과 같습니다.'):existingMember?'':(config&&!config.creationReady)?'회원번호 생성 기능을 준비하고 있습니다.':'';
+    if(feedback)feedback.textContent=state?(state.level===1?'Lv.1 회원증을 확인했습니다. 회원번호를 복사하거나 회원증을 저장해 주세요.':'Lv.0 회원증을 확인했습니다. 회원번호를 복사하거나 회원증을 저장해 주세요. 열람 권한은 비회원과 같습니다.'):existingMember?'':(create&&config&&!config.creationReady)?'회원번호 생성 기능을 준비하고 있습니다.':'';
     const tag=card&&card.querySelector('.challenge-identity-tag');if(tag&&state)tag.textContent='Lv.'+state.level+' 회원';
     if(state&&card)card.setAttribute('aria-label','나의 Lv.'+state.level+' 회원증');
   }
