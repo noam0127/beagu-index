@@ -1601,7 +1601,7 @@ test("89회차: 단일 지역 2026 문항 답변·지역 없는 2026 안내·새
   assert.equal(r1.data.status, "answered");
   assert.equal(r1.data.intent, "region_multi_compare");
   assert.ok(String(r1.data.message).includes("서울의 「연가·조퇴를 사용할 때 관리자에게 직접 찾아가 보고해야 한다.」 응답을 전국 행과 함께 놓았어요"));
-  assert.ok(String(r1.data.message).includes("| 서울 | 1.71 / 5 | 그렇지 않다 | 119명 | 97개교 |"));
+  assert.ok(String(r1.data.message).includes("| 서울 | 1.71 / 5 | 그렇지 않다 | 119건 | 97개교 |"));
   assert.ok(!String(r1.data.message).includes("공개 전"));
   assert.equal((r1.data.follow_ups || []).length, 3);
   // 2) 지역 없는 2026 문항(토요근무) — 「공개 전」으로 닫지 않는다

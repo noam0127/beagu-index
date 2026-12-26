@@ -854,7 +854,7 @@ export function matchRegionMultiCompareQuery(text, options = {}) {
               regions: ctxRegions, itemKeys: ctxItems.length ? ctxItems : [key],
               year: explicitYear ?? context.year ?? null,
               sort: { key, dir: asc ? "asc" : "desc" },
-              questions2026: region2026QuestionIds(raw),
+              questions2026: region2026QuestionIdsForYear(raw, explicitYear ?? context.year ?? null, catalog),
               domains: region2026DomainKeys(raw, explicitYear ?? null),
             };
           }
@@ -865,7 +865,7 @@ export function matchRegionMultiCompareQuery(text, options = {}) {
               regions: ctxRegions, itemKeys: [],
               year: 2026,
               sort: { key: "", dir: asc ? "asc" : "desc" },
-              questions2026: region2026QuestionIds(raw),
+              questions2026: region2026QuestionIdsForYear(raw, 2026, catalog),
               domains: region2026DomainKeys(raw, explicitYear ?? null),
             };
           }
@@ -875,7 +875,7 @@ export function matchRegionMultiCompareQuery(text, options = {}) {
             ok: true, source: "context",
             regions: ctxRegions, itemKeys: ctxItems,
             year: explicitYear, sort: null,
-            questions2026: region2026QuestionIds(raw),
+            questions2026: region2026QuestionIdsForYear(raw, explicitYear, catalog),
             domains: region2026DomainKeys(raw, explicitYear),
           };
         }
@@ -913,7 +913,7 @@ export function matchRegionMultiCompareQuery(text, options = {}) {
     : (ctxItems.length > 0 ? ctxItems : [...REGION_MULTI_COMPARE_DEFAULT_ITEM_KEYS]);
   // 2026년 문항·분야(공개 표 연동) — 2026년 질문이면 문항 힌트(Q01~Q49)와 분야별 지수 8종을 고른다.
   const resolvedYear = explicitYear ?? (context && context.intent === "region_multi_compare" ? context.year ?? null : null);
-  const questions2026 = region2026QuestionIds(raw);
+  const questions2026 = region2026QuestionIdsForYear(raw, resolvedYear, catalog);
   const domains = region2026DomainKeys(raw, resolvedYear);
   // 선택지 하나를 지정한 2시도×1문항 비교는 기존 AI 계획의 선택지 필터(value) 경로에 맡긴다.
   // (2026년 문항은 선택지 구조가 달라 이 가드를 적용하지 않는다.)
@@ -1019,6 +1019,16 @@ function region2026PublishedEntry(item) {
   const e = (item && item.yearIds ? (item.yearIds["2026"] ?? item.yearIds[2026]) : null) || null;
   if (!e || !REGION_2026_PUBLISHED_QUESTION_IDS.includes(String(e.id ?? ""))) return null;
   return e;
+}
+
+// 91회차 — 2026년 다지역 질문도 단일 지역처럼 48문항 카탈로그 키워드로 문항을 고른다(힌트 우선).
+function region2026QuestionIdsForYear(text, year, catalog) {
+  const ids = region2026QuestionIds(text);
+  if (ids.length > 0 || year !== 2026) return ids;
+  const hay = normalizeKoreanQuery(text);
+  if (!hay) return [];
+  const hits = region2026ItemHits(hay, catalog);
+  return hits.length > 0 ? [hits[0].qid] : [];
 }
 
 function region2026ItemHits(hay, catalog) {
@@ -1974,6 +1984,26 @@ export function checkDailyLimit(input = {}) {
 
 export const SERVICE_FAQ = Object.freeze([
   Object.freeze({
+    id: "response-count-unit",
+    title: "유효 응답 100은 선생님 100명이 답했다는 뜻인가요?",
+    url: "methodology.html",
+    urlLabel: "배구지수 읽는 법",
+    keywords: ["유효 응답", "유효응답", "응답 건수", "응답건수", "명이 답", "사람 수", "사람수", "인원수", "보기 번호 평균", "보기 평균", "선택 비율", "평균 점수", "평균점수"],
+    pattern: /유효\s*응답|응답\s*건수|보기\s*(?:번호\s*)?평균|선택\s*비율|(?:평균|점수)[^.?!\n]{0,10}\d+(?:\.\d+)?\s*\/\s*5|\d+(?:\.\d+)?\s*\/\s*5[^.?!\n]{0,10}(?:%|비율|퍼센트)/,
+    exclude: /3\s*개?(?:교|학교)\s*미만|철회|비공개\s*규칙|백분위|분야별\s*지수|지역\s*순위/,
+    answer: "표에 나오는 「유효 응답」은 응답 건수예요. 서로 다른 선생님이 몇 명인지까지 확인된 인원수는 아니어서, 같은 선생님이 여러 문항에 답했을 수 있어요. 그래서 「유효 응답 100」을 「선생님 100명이 답했다」로 바꿔 말하지 않아요.\n\n지역·시도 공개 표의 유효 응답은 그 지역 응답을 합산한 분모로 공개되는 값이고, 개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요. 두 값은 공개 범위가 달라서 따로 안내해요. 지역 합산 분모와 개별 학교·개인 응답 수를 구분해서 봐 주세요.\n\n「1.7/5」 같은 숫자는 보기 번호(1~5점)의 평균이에요. 특정 보기를 선택한 비율은 그 문항의 선택지 분포를 따로 확인해야 하고, 평균 점수를 선택 비율로 환산하지 않아요.\n\n선생님이 궁금하신 건 응답 건수 자체인가요, 실제로 답한 선생님 수인가요?",
+  }),
+  Object.freeze({
+    id: "research-reports-location",
+    title: "연구 리포트·교직문화 리포트는 어디서 보나요?",
+    url: "culture-reports.html",
+    urlLabel: "교직문화 리포트(실전 가이드 목록)",
+    keywords: ["연구 리포트", "연구리포트", "교직문화 리포트", "교직문화리포트", "리포트 어디", "리포트"],
+    pattern: /(?:연구|교직문화)?\s*리포트[^.?!\n]{0,12}(?:어디|어떻게|보고|볼\s*수|봐|보여|목록|뭐)|리포트\s*(?:어디|목록)/,
+    exclude: /연구\s*학교|승진|가산점|도서\s*벽지|농어촌|비율|몇\s*%|통계|[가-힣]{2,}초|기관\s*보고서/,
+    answer: "「교직문화 리포트」는 지금 공개된 실전 가이드 목록에서 볼 수 있어요. 연구 관련 자료와 조사 현황은 메뉴의 조사 현황·연구에서 확인할 수 있어요.\n\n지금 공개 목록에는 실전 가이드 글만 있고 연구 리포트 글은 아직 없어요. 빠졌다고 단정하지 말고, 메뉴의 교직문화 리포트와 조사 현황·연구를 함께 봐 주세요.",
+  }),
+  Object.freeze({
     id: "complaint-response-devices",
     title: "대표전화·출입통제·방문예약이 있으면 민원이 적은 학교인가요?",
     url: "methodology.html",
@@ -1988,10 +2018,10 @@ export const SERVICE_FAQ = Object.freeze([
     title: "교직원 행사 종류가 많으면 실제로 더 자주 모이나요?",
     url: "methodology.html",
     urlLabel: "배구지수 읽는 법",
-    keywords: ["행사 종류", "교직원 행사", "행사 보기", "행사 몇 개", "행사 항목"],
-    pattern: /행사[^.?!\n]{0,10}(?:종류|몇\s*개|보기|항목)|종류가?\s*\d+\s*개(?:나)?[^.?!\n]{0,12}행사/,
+    keywords: ["행사 종류", "교직원 행사", "행사 보기", "행사 몇 개", "행사 항목", "행사가 많은", "행사 많은", "행사 강제", "빠지기 어려운", "행사 부담"],
+    pattern: /행사[^.?!\n]{0,12}(?:종류|몇\s*개|보기|항목|많|강제|빠지|참석|거절|부담|힘든|싫)|종류가?\s*\d+\s*개(?:나)?[^.?!\n]{0,12}행사/,
     exclude: /비율|몇\s*%|통계|[가-힣]{2,}초(?:등학교)?\s*행사|행사.*알려줘.*초/,
-    answer: "교직원 행사 보기에 여러 종류가 적혀 있다는 것은, 그만큼 여러 종류의 행사가 있는지를 물은 응답이 있었다는 뜻이에요. 한 달에 몇 번 있는지, 실제로 얼마나 참석하는지와는 다른 값이에요.\n\n비정기 행사인지 정기 행사인지, 참여를 거절했을 때 불이익이 없는지도 따로 확인해야 해요. 행사가 적어도 의무 참석이나 업무 분담 때문에 힘들 수 있고, 원해서 함께하는 행사라면 관계에 도움이 될 수도 있어요.\n\n선생님이 궁금하신 건 행사가 얼마나 자주 있는지인가요, 아니면 빠져도 불이익이 없는지인가요?",
+    answer: "교직원 행사 보기에 여러 종류가 적혀 있다는 것은, 그만큼 여러 종류의 행사가 있는지를 물은 응답이 있었다는 뜻이에요. 한 달에 몇 번 있는지, 실제로 얼마나 참석하는지와는 다른 값이에요.\n\n행사 질문은 네 가지로 나눠서 봐요 — 종류(무엇이 있는가), 빈도(얼마나 자주), 강제성(안 가면 어떻게 되는가), 거절권(쉬고 싶을 때 쉴 수 있는가). 종류 수 하나로 나머지 셋을 답하지 않아요. 비정기 행사인지 정기 행사인지, 참여를 거절했을 때 불이익이 없는지도 따로 확인해야 해요.\n\n배구·친목 자체는 문제가 아니에요. 강요가 문제예요. 그래서 행사가 많은 학교가 힘든 학교라고, 행사가 없는 학교가 편한 학교라고 단정하지 않아요. 행사가 적어도 의무 참석이나 업무 분담 때문에 힘들 수 있고, 원해서 함께하는 행사라면 관계에 도움이 될 수도 있어요.\n\n행사가 많은 것 자체가 부담이신가요, 빠지기 어려운 분위기가 부담이신가요?",
   }),
   Object.freeze({
     id: "participation-rate",
@@ -2154,8 +2184,9 @@ export const SERVICE_FAQ = Object.freeze([
     title: "학교 MBTI는 어디서 보나요?",
     url: "guide-mbti.html",
     urlLabel: "학교 MBTI 16유형 안내",
-    keywords: ["mbti", "학교 유형", "학교유형"],
-    answer: "메뉴의 학교 MBTI에서 16유형을 볼 수 있어요. 유형마다 네 가지 축 설명과 '나와 잘 맞을까?' 참고 추천이 있고, 우리 학교 유형과 2026 통계는 Lv.2에서 열려요. 개인 MBTI와는 다른 검사이고, 16유형 사이에 우열을 두지 않아요.",
+    keywords: ["mbti", "학교 유형", "학교유형", "유형별", "잘 맞는 학교", "유형 추천", "유형 궁합", "학교 유형 추천"],
+    pattern: /(?:학교\s*)?mbti[^.?!\n]{0,30}(?:잘\s*맞|추천|궁합|만족도|순위|반대|사이|성격|어울)|유형(?:별|코드)?[^.?!\n]{0,16}(?:만족도|추천|궁합|잘\s*맞|순위)/,
+    answer: "메뉴의 학교 MBTI에서 16유형을 볼 수 있어요. 유형마다 네 가지 축 설명과 '나와 잘 맞을까?' 참고 추천이 있고, 우리 학교 유형과 2026 통계는 Lv.2에서 열려요. 개인 MBTI와는 다른 검사이고, 16유형 사이에 우열을 두지 않아요.\n\n유형 코드는 학교의 몇 가지 문화적 특징을 쉽게 살피는 입구일 뿐이에요. 같은 유형이어도 업무 분담, 관리자 지원, 통근 여건처럼 학교마다 다를 수 있어요. 선생님이 꼭 지키고 싶은 조건 2~3개(업무·관리자 지원·통근·행사 강제성 등)를 먼저 고르시면, 유형은 그 조건을 살피는 단서로만 소개하고 개별 지표로 이어서 확인해 드릴게요.\n\n유형별 만족도 순위를 물으시면 승인된 유형별 비교 자료가 있는지 먼저 확인할게요. 자료가 없으면 유형만으로 순위를 만들 수 없고, 대신 만족도·업무부담처럼 공개된 기준으로 비교할 수 있어요. 학교에서 관찰된 문화 특성과 선생님 개인의 성격은 같지 않아서, 유형이 반대라고 나와도 동료와 사이가 나빠질 거라고 예측할 수는 없어요. 의견을 나누는 방식이나 참여를 거절할 수 있는 분위기처럼 실제 관행을 함께 살펴보는 편이 좋아요.\n\n유형보다 먼저, 다음 학교에서 이것만은 지키고 싶은 조건이 있으세요?",
   }),
   Object.freeze({
     id: "teacher-volleyball",
@@ -2431,7 +2462,7 @@ export const SERVICE_FAQ = Object.freeze([
     keywords: ["1~2명", "1-2명", "1,2명", "1·2명", "한두 명", "한두명", "두 명 응답", "두명 응답", "1명 응답", "한 명 응답", "2명 응답", "응답 1명", "응답 2명", "응답이 1명", "응답이 2명", "응답자 1", "응답자 2", "표본이 적", "표본 적", "표본이 너무", "표본이 작", "표본이 부족", "표본 작", "응답이 너무 적", "응답이 적", "응답 수가 적", "응답수가 적", "응답한 사람이 적", "응답자가 적", "응답이 한두", "소표본", "신뢰하기 어렵", "믿을 수 있", "믿을 수 있나", "신뢰가 떨어", "신뢰도가", "신뢰할 수 있", "응답 수", "응답수", "응답자 수", "응답자수", "응답 건수", "응답건수", "표본 수", "표본수"],
     pattern: /(?:응답\s*수|응답자\s*수|응답\s*건수|응답\s*몇\s*(?:명|건)|몇\s*(?:명|건)(?:이|의|이\s*나)?\s*(?:응답|참여)|참여\s*(?:교사|선생님|인원)\s*수|표본\s*수|n\s*값).{0,24}(?:알려|공개|궁금|뭐|어떻|얼마|몇|비공개|가려|볼\s*수|확인|알\s*수|원칙|규칙)|(?:3|세)\s*개?(?:교|학교)\s*미만|응답\s*수\s*비공개|소표본\s*비공개/,
     exclude: /비율\s*(?:을|은|이)?\s*(?:어떻게|읽|계산)|응답\s*수와\s*비율/,
-    answer: "응답자 보호를 위해 응답 수를 공개하지 않는 것이 원칙과 규칙이에요. 그래서 개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요. 배구지수는 응답이 적더라도 숨기지 않고 공개하는 것이 기본 원칙이고, 응답한 학교 수가 적다는 이유만으로 값을 가리는 규칙은 없어요.\n\n다만 응답이 한 사람일 수도 있어서, 그 학교 수치 하나만으로 학교 전체나 선생님들의 분위기를 단정해 말하기 어렵다는 점을 먼저 알려드려요. 응답이 적다는 건 그 시점 일부 선생님의 목소리라는 뜻이고, 대표값은 응답에서 가장 많이 나온 값이며 응답이 반으로 갈리면 대표값을 정하지 않아요.\n\n교직원과 관리자가 바뀌면 분위기도 달라지니, 숫자와 함께 조퇴·병가·업무분장이 어떤 절차로 움직이는지 직접 물어보시는 편이 더 안전해요.",
+    answer: "응답자 보호를 위해 응답 수를 공개하지 않는 것이 원칙과 규칙이에요. 그래서 개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요. 배구지수는 응답이 적더라도 숨기지 않고 공개하는 것이 기본 원칙이고, 응답한 학교 수가 적다는 이유만으로 값을 가리는 규칙은 없어요.\n\n지역·시도 공개 표에 함께 나오는 「유효 응답」은 그 지역 응답을 합산한 분모이고, 개별 학교·개인의 응답 수와는 공개 범위가 달라요. 표의 유효 응답은 응답 건수예요. 사람 수로 확인된 값이 아니에요. 개별 학교의 응답 수는 비공개라는 원칙과 지역 합산 분모를 공개하는 것은 서로 다른 범위예요.\n\n다만 응답이 한 사람일 수도 있어서, 그 학교 수치 하나만으로 학교 전체나 선생님들의 분위기를 단정해 말하기 어렵다는 점을 먼저 알려드려요. 응답이 적다는 건 그 시점 일부 선생님의 목소리라는 뜻이고, 대표값은 응답에서 가장 많이 나온 값이며 응답이 반으로 갈리면 대표값을 정하지 않아요.\n\n교직원과 관리자가 바뀌면 분위기도 달라지니, 숫자와 함께 조퇴·병가·업무분장이 어떤 절차로 움직이는지 직접 물어보시는 편이 더 안전해요.",
   }),
   Object.freeze({
     id: "unknown-option",
@@ -2574,8 +2605,10 @@ export const SERVICE_FAQ = Object.freeze([
 // 링크는 같은 사이트의 .html 경로만 쓴다(isSafeSiteAnswerLinkHref).
 // ---------------------------------------------------------------------------
 export const SERVICE_FAQ_EXTRAS = Object.freeze({
+  "response-count-unit": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자료 공개·열람 기준", "release-policy.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["유효 응답과 교사 인원의 차이", "응답이 1~2명뿐인데 믿을 수 있나요?"], ["보기 평균과 선택 비율", "응답 수와 비율은 어떻게 읽나요?"], ["공개 범위", "자료가 안 보이거나 잠겨 있는 이유는요?"]]) }),
+  "research-reports-location": Object.freeze({ links: Object.freeze([["교직문화 리포트(실전 가이드 목록)", "culture-reports.html"], ["조사 현황·연구", "research.html"], ["실전 가이드 모음", "guide.html"]]), followUps: Object.freeze([["설문 결과·자료 어디서 보나요", "설문 결과·학교 기본정보·2026 분야별 지수 8종은 어디서 보나요?"], ["예전 연도 자료 보기", "예전 연도 자료는 어디서 보나요?"], ["자료가 안 보이는 이유", "자료가 안 보이거나 잠겨 있는 이유는요?"]]) }),
   "complaint-response-devices": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자주 묻는 질문 모음", "faq.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["민원 공동 대응 확인", "민원 방패·악성 민원 공동 대응은 어떻게 확인하나요?"], ["전보 전 확인할 것", "전보 전에 학교에서 무엇을 확인하면 좋을까요?"], ["좋은 학교의 기준", "좋은 학교는 어떤 학교인가요?"]]) }),
-  "event-count-meaning": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자주 묻는 질문 모음", "faq.html"], ["통계·비교 열기", "statistics.html"]]), followUps: Object.freeze([["친목회·배구 있는 학교", "친목회·배구가 있는 학교는 피해야 할까요?"], ["2026 분야별 지수 읽는 법", "2026년 분야별 지수 8종은 어떻게 읽나요?"], ["좋은 학교의 기준", "좋은 학교는 어떤 학교인가요?"]]) }),
+  "event-count-meaning": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자주 묻는 질문 모음", "faq.html"], ["통계·비교 열기", "statistics.html"]]), followUps: Object.freeze([["친목회·배구 있는 학교", "친목회·배구가 있는 학교는 피해야 할까요?"], ["2026 분야별 지수 읽는 법", "2026년 분야별 지수 8종은 어떻게 읽나요?"], ["전보 전 확인할 질문", "전보 전에 학교에서 무엇을 확인하면 좋을까요?"]]) }),
   "participation-rate": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["통계·비교 열기", "statistics.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["응답이 1~2명뿐인데 믿을 수 있나요?", "응답이 1~2명뿐인데 믿을 수 있나요?"], ["2026년 분야별 지수 8종은 어떻게 읽나요?", "2026년 분야별 지수 8종은 어떻게 읽나요?"]]) }),
   "about": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자료 공개·열람 기준", "release-policy.html"], ["2026 조사 참여 안내", "survey.html"]]), followUps: Object.freeze([["배구지수 어떻게 사용해요?", "배구지수 어떻게 사용해요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
   "start": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["학교·지역 찾기", "search.html"], ["설문 참여하고 Lv.1 열기", "survey.html"]]), followUps: Object.freeze([["배구지수가 뭐예요?", "배구지수가 뭐예요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"]]) }),
@@ -2593,7 +2626,7 @@ export const SERVICE_FAQ_EXTRAS = Object.freeze({
   "subscribe": Object.freeze({ links: Object.freeze([["내 배구공·레벨 현황", "levels.html"], ["나의 기록(최근 본 학교)", "recent-schools.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["회원증과 회원번호·적립코드는 뭐예요?", "회원증과 회원번호는 무엇인가요?"]]) }),
   "honor": Object.freeze({ links: Object.freeze([["명예의 전당", "honor-hall.html"], ["Lv.0~Lv.2 레벨 안내", "guide-levels.html"], ["선생님배구 게임 안내", "guide-game.html"]]), followUps: Object.freeze([["이름 가린 인증샷은 어떻게 만들어?", "이름 가린 인증샷은 어떻게 만드나요?"], ["선생님배구는 어떻게 해?", "선생님배구는 어떻게 하나요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"]]) }),
   "certificate-shot": Object.freeze({ links: Object.freeze([["명예의 전당", "honor-hall.html"], ["훈장·명예의 전당 안내", "guide-honor.html"]]), followUps: Object.freeze([["훈장은 어떻게 받아?", "훈장은 어떻게 받나요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"]]) }),
-  "school-mbti": Object.freeze({ links: Object.freeze([["학교 MBTI 16유형", "school-mbti.html"], ["자료 공개·열람 기준", "release-policy.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["배구지수가 높으면 좋은 학교인가요?", "배구지수가 높으면 좋은 학교인가요?"]]) }),
+  "school-mbti": Object.freeze({ links: Object.freeze([["학교 MBTI 16유형", "school-mbti.html"], ["자료 공개·열람 기준", "release-policy.html"]]), followUps: Object.freeze([["전보 전 확인할 것", "전보 전에 학교에서 무엇을 확인하면 좋을까요?"], ["2026 분야별 지수 읽는 법", "2026년 분야별 지수 8종은 어떻게 읽나요?"], ["좋은 학교의 기준", "좋은 학교는 어떤 학교인가요?"]]) }),
   "teacher-volleyball": Object.freeze({ links: Object.freeze([["플레이(게임) 안내", "guide-game.html"], ["역대 게임 기록", "arcade-history.html?rank=total"]]), followUps: Object.freeze([["게임포인트가 배구지수에 영향을 주나요?", "게임포인트가 배구지수에 영향을 주나요?"], ["훈장은 어떻게 받아?", "훈장은 어떻게 받나요?"]]) }),
   "member-number-lost": Object.freeze({ links: Object.freeze([["회원증·회원번호 확인", "member-card.html"], ["2026 조사 참여하기", "survey.html"], ["레벨 안내", "guide-levels.html"]]), followUps: Object.freeze([["회원증과 회원번호·적립코드는 뭐예요?", "회원증과 회원번호는 무엇인가요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["설문 응답을 고치고 싶어요", "설문 응답을 고치고 싶어요"]]) }),
   "login-session-keeps-dropping": Object.freeze({ links: Object.freeze([["회원증·회원번호 확인", "member-card.html"], ["레벨 안내", "guide-levels.html"], ["2026 조사 참여하기", "survey.html"]]), followUps: Object.freeze([["회원증과 회원번호·적립코드는 뭐예요?", "회원증과 회원번호는 무엇인가요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["설문 응답을 고치고 싶어요", "설문 응답을 고치고 싶어요"]]) }),

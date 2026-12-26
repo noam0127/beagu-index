@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": "89회차",
- "updated_at": "2026-12-26T11:05:00+09:00",
+ "round": "round91",
+ "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -4594,8 +4594,8 @@
     "must_include": [
      "「학교가 정한 통상적인 출근 시각을 알려 주세요.」 응답을 나란히 놓았어요",
      "| 지역 | 평균 시각 | 유효 응답 | 집계 학교 |",
-     "| 부산 | 08:25 | 135명 | 99개교 |",
-     "| 서울 | 08:33 | 116명 | 97개교 |",
+     "| 부산 | 08:25 | 135건 | 99개교 |",
+     "| 서울 | 08:33 | 116건 | 97개교 |",
      "2026년 문항 응답은 2026년 조사 문항 체계로 공개된 값이라 2025년 이하 문항 결과와 정의·척도가 달라요",
      "「집계 학교」 수는 공개 표에 실린 값 그대로이고",
      "⚠가 유효 응답 수·집계 학교 수 가운데 어느 기준으로 붙는지 산식이 확인되지 않아"
@@ -4621,8 +4621,8 @@
      "유효 응답을 분모로 한 선택 비율 상위 5개",
      "Q31·Q50·Q51은 공개하지 않아요",
      "「유효 응답」은 그 분모인 유효 응답 수이고, 「집계 학교」는 공개 표에 집계 학교 수로 실린 값이에요.",
-     "| 134명 | 99개교 |",
-     "| 114명 | 96개교 |"
+     "| 134건 | 99개교 |",
+     "| 114건 | 96개교 |"
     ]
    }
   },
@@ -4637,8 +4637,8 @@
     "intent": "region_multi_compare",
     "must_include": [
      "| 지역 | 평균 | 가장 가까운 보기 | 유효 응답 | 집계 학교 |",
-     "| 부산 동래교육지원청 | 1.80 / 5 | 그렇지 않다 | 19명 | 14개교 |",
-     "| 서울 강남서초교육지원청 | 2.00 / 5 ⚠ | 그렇지 않다 | 4명 | 2개교 |",
+     "| 부산 동래교육지원청 | 1.80 / 5 | 그렇지 않다 | 19건 | 14개교 |",
+     "| 서울 강남서초교육지원청 | 2.00 / 5 ⚠ | 그렇지 않다 | 4건 | 2개교 |",
      "⚠는 공개 표의 소표본 표시예요",
      "⚠가 없어도 유효 응답 수가 적은 칸은 조심해서 읽어 주세요"
     ]
@@ -4654,7 +4654,7 @@
     "status": "answered",
     "intent": "region_multi_compare",
     "must_include": [
-     "| 부산 | 1.69 / 5 | 그렇지 않다 | 136명 | 100개교 |",
+     "| 부산 | 1.69 / 5 | 그렇지 않다 | 136건 | 100개교 |",
      "교육지원청(시군구) 단위 2026 결과는 Lv.1(개인참여코드 인증)부터 볼 수 있어서"
     ],
     "must_not_include": [
@@ -4844,7 +4844,7 @@
     "intent": "region_multi_compare",
     "must_include": [
      "낮은 순으로 정렬했어요",
-     "| 부산 | 08:25 | 135명 | 99개교 |"
+     "| 부산 | 08:25 | 135건 | 99개교 |"
     ]
    }
   },
@@ -7247,11 +7247,11 @@
     "intent": "region_multi_compare",
     "must_include": [
      "| 유효 응답 | 집계 학교 |",
-     "| 134명 | 99개교 |",
+     "| 134건 | 99개교 |",
      "「유효 응답」은 그 분모인 유효 응답 수이고, 「집계 학교」는 공개 표에 집계 학교 수로 실린 값이에요."
     ],
     "must_not_include": [
-     "명 · ",
+     "건 · ",
      "유효 학교 수예요"
     ]
    }
@@ -7990,8 +7990,8 @@
     "answer_text_source": "template",
     "must_include": [
      "2026년 조사 기준으로 서울의 「연가·조퇴를 사용할 때 관리자에게 직접 찾아가 보고해야 한다.」 응답을 전국 행과 함께 놓았어요",
-     "| 서울 | 1.71 / 5 | 그렇지 않다 | 119명 | 97개교 |",
-     "| 전국 | 2.35 / 5 | 그렇지 않다 | 1,500명 | 1,150개교 |",
+     "| 서울 | 1.71 / 5 | 그렇지 않다 | 119건 | 97개교 |",
+     "| 전국 | 2.35 / 5 | 그렇지 않다 | 1,500건 | 1,150개교 |",
      "「집계 학교」 수는 공개 표에 실린 값 그대로이고",
      "2026-12-25 21:56 KST"
     ],
@@ -8016,8 +8016,8 @@
     "intent": "region_multi_compare",
     "must_include": [
      "| 지역 | 평균 시각 | 유효 응답 | 집계 학교 |",
-     "| 서울 | 08:33 | 116명 | 97개교 |",
-     "| 전국 | 08:21 | 1,480명 | 1,120개교 |",
+     "| 서울 | 08:33 | 116건 | 97개교 |",
+     "| 전국 | 08:21 | 1,480건 | 1,120개교 |",
      "2026년 문항 응답은 2026년 조사 문항 체계로 공개된 값이라"
     ],
     "must_not_include": [
@@ -8039,8 +8039,8 @@
     "intent": "region_multi_compare",
     "must_include": [
      "| 지역 | 1위 | 2위 | 3위 | 4위 | 5위 | 유효 응답 | 집계 학교 |",
-     "| 서울 | 예산 품의 88.6% | 학교 홈페이지 관리 78.9% | 교과서 구입 75.4% | 정보공시 70.2% | 물품 구입 63.2% | 114명 | 96개교 |",
-     "| 전국 | 예산 품의 83.4% | 교과서 구입 75.9% | 학교 홈페이지 관리 72.4% | 정보공시 68.3% | 물품 구입 62.1% | 1,450명 | 1,100개교 |",
+     "| 서울 | 예산 품의 88.6% | 학교 홈페이지 관리 78.9% | 교과서 구입 75.4% | 정보공시 70.2% | 물품 구입 63.2% | 114건 | 96개교 |",
+     "| 전국 | 예산 품의 83.4% | 교과서 구입 75.9% | 학교 홈페이지 관리 72.4% | 정보공시 68.3% | 물품 구입 62.1% | 1,450건 | 1,100개교 |",
      "「유효 응답」은 그 분모인 유효 응답 수이고"
     ],
     "must_not_include": [
@@ -8060,8 +8060,8 @@
     "intent": "region_multi_compare",
     "must_include": [
      "부산 동래교육지원청의",
-     "| 부산 동래교육지원청 | 1.80 / 5 | 그렇지 않다 | 19명 | 14개교 |",
-     "| 전국 | 2.35 / 5 | 그렇지 않다 | 1,500명 | 1,150개교 |"
+     "| 부산 동래교육지원청 | 1.80 / 5 | 그렇지 않다 | 19건 | 14개교 |",
+     "| 전국 | 2.35 / 5 | 그렇지 않다 | 1,500건 | 1,150개교 |"
     ],
     "must_not_include": [
      "예상:"
@@ -8079,7 +8079,7 @@
     "status": "answered",
     "intent": "region_multi_compare",
     "must_include": [
-     "| 부산 | 1.69 / 5 | 그렇지 않다 | 136명 | 100개교 |",
+     "| 부산 | 1.69 / 5 | 그렇지 않다 | 136건 | 100개교 |",
      "교육지원청(시군구) 단위 2026 결과는 Lv.1(개인참여코드 인증)부터 볼 수 있어서"
     ],
     "must_not_include": [
@@ -8099,7 +8099,7 @@
     "intent": "region_multi_compare",
     "must_include": [
      "낮은 순으로 정렬했어요(평균 보기·평균 시각 기준, 전국 행은 맨 아래에 둬요).",
-     "| 서울 | 1.71 / 5 | 그렇지 않다 | 119명 | 97개교 |"
+     "| 서울 | 1.71 / 5 | 그렇지 않다 | 119건 | 97개교 |"
     ],
     "daily_used": 0
    }
@@ -8925,6 +8925,657 @@
      "[설명 확인 — teach-back은 시험이 아니라 설명 책임(닷 049·뮤즈 392)]",
      "「제가 설명을 헷갈리게 했네요」로 자기 설명을 고치라"
     ]
+   }
+  },
+  {
+   "id": "R91_M397_PAY_RAISE",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 397(뮤즈) — 2027 보수 3.9%는 총보수·호봉표 미확정, 확정/추정 구분",
+   "question": "내년에 월급 3.9% 오른다던데, 저 15호봉인데 정확히 얼마 받아요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[호봉 승급과 봉급표 인상 — 1년·매달 1일 승급 vs 2027 인상률 추정(뮤즈 354)]",
+     "총보수 기준 3.9% 인상",
+     "공고 제2026-670호",
+     "별표11 개정 공포 전에는 확정이 아니므로",
+     "교직수당 월 25만 원",
+     "요구안일 뿐 확정이 아니고",
+     "추정이라고 밝혀라"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "공포되면 어디서 확인하나요",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M397_ALLOWANCE",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 397(뮤즈) — 담임수당 30만 원 요구안 vs 현행 20만 원",
+   "question": "담임수당 30만 원으로 오른다던데 사실인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[호봉 승급과 봉급표 인상",
+     "교직수당 월 25만 원, 학급담당(담임) 가산금 월 20만 원",
+     "요구안일 뿐 확정이 아니고"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M397_EVENT_SPLIT",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 397(뮤즈) — 행사 상담 4분리(종류·빈도·강제성·거절권)",
+   "question": "행사가 많은 학교가 힘든 학교인가요? 빠지기 어려운 분위기가 부담이에요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "교직원 행사 종류가 많으면 실제로 더 자주 모이나요?",
+    "must_include": [
+     "종류(무엇이 있는가), 빈도(얼마나 자주), 강제성(안 가면 어떻게 되는가), 거절권(쉬고 싶을 때 쉴 수 있는가)",
+     "행사가 많은 것 자체가 부담이신가요",
+     "빠지기 어려운 분위기가 부담이신가요?",
+     "거절했을 때 불이익이 없는지"
+    ],
+    "follow_ups_labels_include": [
+     "친목회·배구 있는 학교"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_D398_MBTI_MATCH",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 398·404(닷 051·뮤즈) — MBTI는 입구, 조건은 선생님이 고른다",
+   "question": "학교 MBTI를 보면 저랑 잘 맞는 학교를 딱 찾을 수 있죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "학교 MBTI는 어디서 보나요?",
+    "must_include": [
+     "입구일 뿐이에요",
+     "조건 2~3개",
+     "개별 지표로 이어서 확인"
+    ],
+    "follow_ups_labels_include": [
+     "전보 전 확인할 것"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M398_MBTI_RANK",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 398(닷 051) — 유형별 만족도 순위: 승인 자료 확인, 없으면 유형만으로 순위 금지",
+   "question": "유형별로 제일 만족도가 높은 곳을 추천해 줘.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "학교 MBTI는 어디서 보나요?",
+    "must_include": [
+     "승인된 유형별 비교 자료가 있는지 먼저 확인할게요",
+     "유형만으로 순위를 만들 수 없고"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_D398_MBTI_OPPOSITE",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 398(닷 051) — 유형 반대≠관계 예측, 실제 관행을 살펴본다",
+   "question": "학교 MBTI가 반대라고 나오면 동료들과 사이가 안 좋을 거란 뜻인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "학교 MBTI는 어디서 보나요?",
+    "must_include": [
+     "개인의 성격은 같지 않아서",
+     "실제 관행을 함께 살펴보는 편이 좋아요"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M404_RIGHTS_ONCE",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 404(뮤즈) — 교원지위법 2026.12.3. 시행: 반복이 아니어도 교육활동에 현저한 지장을 주는 방식",
+   "question": "학부모가 한 번 전화해서 수업 못 하게 오래 붙잡았어요. 반복이 아니라서 교권침해가 아닌가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교원지위법 2026.12.3. 시행 개정 — 대면·비대면 교육활동, 반복이 아니어도 현저한 지장 민원(뮤즈 404)]",
+     "반복적이거나 교육활동에 현저한 지장을 주는 방식으로",
+     "법률 제21717호",
+     "확정 판정하지 마라",
+     "대통령령 제36870호"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "기록 남기는 법",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M404_RIGHTS_ONLINE",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 404(뮤즈) — 대면·비대면 교육활동 모두 보호 범위에 명시",
+   "question": "온라인 수업 중에 학부모가 채팅으로 계속 끼어들어요. 비대면이면 보호 안 되죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "대면 또는 비대면 교육활동 중인",
+     "2026.12.3. 시행"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_D408_RESP_COUNT",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 408·414(닷 052·뮤즈) — 유효 응답은 응답 건수, 고유 교사 인원수 아님",
+   "question": "어떤 문항에 유효 응답 100이라고 나와요. 선생님 100명이 답한 거죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "유효 응답 100은 선생님 100명이 답했다는 뜻인가요?",
+    "must_include": [
+     "「유효 응답」은 응답 건수예요",
+     "확인된 인원수는 아니어서",
+     "같은 선생님이 여러 문항에 답했을 수 있어요"
+    ],
+    "must_not_include": [
+     "100명이 답했습니다"
+    ],
+    "follow_ups_labels_include": [
+     "유효 응답과 교사 인원의 차이"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_D408_RESP_SCOPE",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 408·414(닷 052·뮤즈) — 지역 합산 분모와 개별 학교 응답 수 비공개 구분",
+   "question": "응답 수 비공개라고 했는데 지역 표의 유효 응답은 왜 보여요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "유효 응답 100은 선생님 100명이 답했다는 뜻인가요?",
+    "must_include": [
+     "지역 응답을 합산한 분모",
+     "개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요",
+     "공개 범위가 달라서"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M408_MEAN_VS_RATIO",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 408·414 — 보기 번호 평균을 선택 비율로 환산하지 않는다",
+   "question": "1.7/5면 34%가 조퇴 보고하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "유효 응답 100은 선생님 100명이 답했다는 뜻인가요?",
+    "must_include": [
+     "보기 번호(1~5점)의 평균이에요",
+     "평균 점수를 선택 비율로 환산하지 않아요"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_D414_PARENTAL_PAY",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 414(뮤즈) — 교원 육아휴직수당은 공무원 기준, 민간 고용보험과 구분",
+   "question": "육아휴직 하면 첫 3개월 250만원 다 받나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[휴직·육아휴직 제도",
+     "대통령령 제35182호",
+     "민간 고용보험 육아휴직급여(고용보험법) 기준이 아니라",
+     "부모 모두 3개월 이상 사용",
+     "상한액이 곧 받는 금액이 아니다"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_D414_SPOUSE_BIRTH",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 414(뮤즈) — 배우자 출산휴가 20일, 민간 시행일 구분",
+   "question": "아내가 출산했는데 배우자 출산휴가 며칠 쓸 수 있어요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[배우자 출산휴가 — 공무원 기준(뮤즈 147)]",
+     "2025.2.11. 개정)상 배우자 출산은 20일",
+     "2025.2.23. 시행 20일·120일 이내"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M410_BUSAN_ONE_CHILD",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 410(뮤즈) — 부산 1자녀 이상 전보우대, 전국 하한은 노력 조항",
+   "question": "아이 한 명 있는데 부산에서 전보 우대받을 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[시도교류·전보 규정",
+     "1자녀 이상 부양자가 전보우대 대상(제23조제7호",
+     "「노력하여야 한다」 조항이라",
+     "만2세 미만 자녀 부양도 별도 우대"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "자녀 우대 문턱 시도별 차이",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M410_GYEONGGI_THREE",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 410(뮤즈) — 경기 세 자녀 이상 전보유예 2년·근무년수 50% 가산",
+   "question": "세 자녀인데 경기에서 전보를 미룰 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "세 자녀 이상 전보유예 2년",
+     "현임교 근무년수 50%",
+     "부부공무원(배우자 근무지역 희망) 30% 가산"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M410_BUSAN_IB",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 410(뮤즈) — 부산 IB인증학교 비정기 전출 신설(제17조제7항)",
+   "question": "부산 IB인증학교에서 근무하면 전출 쉬워요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "IB인증학교 비정기 전출 신설(제17조제7항",
+     "3명 이내 관내 전출",
+     "지정 첫 해에 한해"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M410_BUSAN_RURAL",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 410(뮤즈) — 부산 농어촌학교 조기 전출(3년 이상, 만기 4년 전)",
+   "question": "부산 농어촌학교는 3년만 채우면 옮길 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "농어촌학교 조기 전출(제17조제1항 단서",
+     "만기 4년 전이라도"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M410_BUSAN_OVER",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 410(뮤즈) — 부산 과밀학급 담임 가산점은 특수학교 절 조항, 적용 대상 구분",
+   "question": "과밀학급 담임하면 부산 전보 가산점 받나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "과밀학급 담임 가산점(월 0.1점·최대 3점)은 부산 제57조 특수학교(특수교육지원센터) 절 조항",
+     "적용 대상(초등 일반/특수/유치원)을 먼저 확인"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M410_INCHEON_COUPLE",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 410(뮤즈) — 인천 2017 시행본 부부교원 원칙, 현행 미확인",
+   "question": "부부가 같은 인천 관내 교사예요. 가까운 학교로 갈 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "2017.3.1. 시행본에 3자녀 이상+만12세 이하 자녀",
+     "현행 미확인이니 단정 금지"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "자녀 우대 문턱 시도별 차이",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_D309_EMOTION_A",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 309(닷 042) — 감정 인정≠순응, 생각·감정을 없애려 하지 않는 자기돌봄",
+   "question": "어제 회의에서 들은 말이 자꾸 떠올라요. 잊고 싶은데 화가 나서 잠도 안 와요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[감정 인정≠순응",
+     "화가 난 마음을 인정하는 것과 그 상황을 참아야 한다는 말은 다르다고",
+     "들어주기·쉬기·대응 생각하기"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_D309_EMOTION_B",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 309(닷 042) — 화를 인정하라는 말은 참고 넘기라는 뜻이 아니다",
+   "question": "화를 받아들이라니 그냥 참고 넘기라는 거예요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "감정 인정은 부당한 행위를 정당화하거나 신고·도움을 포기하는 뜻이 아니다",
+     "선생님이 지금 원하는 것(들어주기·쉬기·대응 생각하기)을 먼저 묻는다"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_D309_EMOTION_C",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 309(닷 042) — 지금은 얘기하기 싫을 때는 쉬게, 절차로 끌고 가지 않는다",
+   "question": "그냥 내버려 둬도 되나요? 지금은 얘기하기 싫어요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「네, 지금은 쉬고 싶으면 먼저 쉬세요」",
+     "원하지 않으면 상담을 절차로 끌고 가지 마라"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M313_ILLNESS",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 313(뮤즈) — 병가(60일)와 질병휴직(1년+1년·봉급 70%/50%) 구분 전용 블록",
+   "question": "병가를 거의 다 썼는데 아직 회복이 안 돼요. 질병휴직을 하면 무급이고, 제가 원하지 않아도 휴직을 당하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[질병휴직 — 병가(60일)와 다른 단계, 1년+1년·봉급 70%/50%(뮤즈 313)]",
+     "본인 의사와 관계없이 휴직을 명하는 의무 발령 대상",
+     "1년 초과 2년 이하 50%",
+     "「병가 끝나면 무급」은 틀린 안내",
+     "제28조제1항"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "병가 60일과 차이",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M313_SICK_DOC",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 313 변형 — 감기에 이틀, 진단서 기준(질병휴직 블록과 분리)",
+   "question": "감기로 이틀 쉬었는데 진단서가 꼭 필요한가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[병가 — 연 60일·진단서 6일 초과·병조퇴 8시간 구분(뮤즈 135)]",
+     "연간 6일을 초과하면 첨부해야 한다"
+    ],
+    "prompt_not_includes": [
+     "[질병휴직 — 병가(60일)와 다른 단계"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_D316_EXPERIENCE",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 316(닷 043) — 타 시도 근무 경험은 학교 선택의 단서이지 평가 우열의 근거가 아니다",
+   "question": "다른 시도에서 일해 본 교사들이 학교 문화를 더 정확히 보나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[타 시도 근무 경험은 평가 우열의 근거가 아니다(닷 043·뮤즈 320 보완)]",
+     "더 정확하다고 확인된 것은 아니라고 답하라",
+     "「우물 안」으로 낮추지 말고"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M320_RETIRE",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 320(뮤즈) — 명예퇴직: 연금법상 재직 20년·정년 1년 전·예산 심사",
+   "question": "교직 24년차인데 정년이 8개월 남았어요. 명예퇴직수당 받을 수 있죠? 신청하면 바로 확정되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[명예퇴직 — 연금법상 재직 20년·정년 1년 전·예산 심사(뮤즈 320)]",
+     "정년까지 1년 미만이면 대상이 아니다",
+     "신청이 곧 확정이 아니다",
+     "봉급액×68%×0.5×정년잔여월수",
+     "전국 공통 기한을 단정하지 말고"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "명예퇴직수당 산식",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_M320_RETIRE_VAR",
+   "group": "round91",
+   "source": "91회차 · 공유 노트 320 변형 — 정년 6년 남음: 5년 초과 구간 산식",
+   "question": "정년 6년 남았는데 수당은 6년치 다 나오나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[명예퇴직 —",
+     "60개월분+초과분의 절반"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "명예퇴직수당 산식",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_CARRY_WHOLE_CLASS",
+   "group": "round91",
+   "source": "91회차 · 90회차 이월(닷 046 B) — 「우리 반에서 문제가 생기면 제가 다 맡아요」 clarify 해소",
+   "question": "우리 반에서 문제가 생기면 제가 다 맡아요.",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[개별학생교육지원 — 수업 방해 학생 일시 분리",
+     "담임 혼자 지는가"
+    ],
+    "follow_ups_min": 3,
+    "follow_ups_first_label": "실제 수업 지속 여부 확인하기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_CARRY_RESEARCH_REPORT",
+   "group": "round91",
+   "source": "91회차 · 90회차 이월(387 시험 3) — 「연구 리포트 어디서 봐요?」 clarify 해소",
+   "question": "연구 리포트 어디서 봐요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "연구 리포트·교직문화 리포트는 어디서 보나요?",
+    "must_include": [
+     "「교직문화 리포트」는 지금 공개된 실전 가이드 목록에서 볼 수 있어요",
+     "연구 리포트 글은 아직 없어요"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_CARRY_DEVICES_COMPARE",
+   "group": "round91",
+   "source": "91회차 · 90회차 이월 — 「대표전화 학교와 방문예약제 학교 중 어디가 민원이 적나」 비교형",
+   "question": "대표전화가 있는 학교와 방문예약제가 있는 학교 중 어디가 학부모 민원이 적나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "대표전화·출입통제·방문예약이 있으면 민원이 적은 학교인가요?",
+    "must_include": [
+     "대표전화·출입통제·방문예약은 서로 다른 민원 대응 장치예요",
+     "전화와 방문 중 어떤 상황이 더 걱정되는지"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_CARRY_MULTI2026_Q28",
+   "group": "round91",
+   "source": "91회차 · 90회차 이월 — 다지역(2+) 2026 문항 카탈로그 키워드 폴백(닷 052 · 48문항)",
+   "question": "2026년 서울과 부산 학부모 민원 최초 대응자 비교해줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "answer_text_source": "template",
+    "must_include": [
+     "서울 · 부산의 「학부모 민원 최초 대응자」 응답을 나란히 놓았어요",
+     "| 지역 | 1위 | 2위 | 3위 | 4위 | 5위 | 유효 응답 | 집계 학교 |",
+     "| 서울 | 담임 교사 58.4%",
+     "| 112건 | 95개교 |",
+     "| 132건 | 98개교 |",
+     "표의 「유효 응답」은 응답 건수예요"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_CARRY_SINGLE2026_Q36",
+   "group": "round91",
+   "source": "91회차 · 408·414 — 2026 지역 문항 표 응답 수 「건」 단위(단일 지역 48문항 폴백 확인)",
+   "question": "2026년 부산 교직원 행사·모임 비율 알려줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "answer_text_source": "template",
+    "must_include": [
+     "부산의 「교직원 행사·모임(복수선택)」 응답을 전국 행과 함께 놓았어요",
+     "| 부산 | 회식 89.1%",
+     "| 121건 | 90개교 |",
+     "「유효 응답」은 응답 건수이고, 서로 다른 선생님이 몇 명인지까지 확인된 인원수는 아니에요"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R91_D408_TABLE_UNIT",
+   "group": "round91",
+   "source": "91회차 · 408·414 — 2026 지역 표 단위 「건」·표 각주",
+   "question": "2026년 서울 조퇴 구두보고 비율 알려줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "answer_text_source": "template",
+    "must_include": [
+     "| 서울 | 1.71 / 5 | 그렇지 않다 | 119건 | 97개교 |",
+     "표의 「유효 응답」은 응답 건수예요",
+     "개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않으며, 지역 합산 분모인 이 값과 공개 범위가 달라요"
+    ],
+    "daily_used": 0
    }
   }
  ]
