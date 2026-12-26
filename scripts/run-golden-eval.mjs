@@ -29,6 +29,7 @@ import {
   getAnswerPrompts,
   getAnswerSystems,
   getUsage,
+  setSessionLevel,
 } from "../tests/helpers/school-qa-edge-harness.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -112,6 +113,8 @@ export async function runGoldenEval({ write = true, updateBaseline = false, sile
     if (c.ai_status) setAiStatus(c.ai_status);
     if (c.ai_output) setAiOutput(c.question, c.ai_output);
     if (c.assistant_reply !== undefined) setAssistantReply(c.assistant_reply);
+    // 110회차 — 회원증 보유 Lv.0 개인 세션 시험(level 0 + session true + member_session_level 0).
+    if (c.member_session_level !== undefined) setSessionLevel(c.member_session_level);
     const started = Date.now();
     let r = null;
     let error = null;
@@ -121,6 +124,7 @@ export async function runGoldenEval({ write = true, updateBaseline = false, sile
         aiLevel: c.ai_level ?? "basic",
         previousQuestion: c.prev ?? null,
         context: c.context ?? null,
+        session: c.session ?? null,
       });
     } catch (err) {
       error = String(err?.message ?? err);

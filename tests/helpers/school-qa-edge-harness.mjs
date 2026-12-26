@@ -54,6 +54,8 @@ const state = {
   calls: [],
   lastPrompt: null,
   sessionLevel: 1,
+  // 110회차 #761 — 보유 회원의 누적 포인트 레벨(beagu_member_level_v1). 기본 0.
+  memberPointLevel: 0,
   // 참여코드 세션 종류: personal(개인 참여코드) | shared(공통참여코드)
   sessionAuthKind: "personal",
   // 2026 분야별 지수 RPC(beagu_domain50_member_read) 모의 상태: 200이 아니면 HTTP 오류
@@ -159,6 +161,8 @@ function rpcResponse(name, args) {
     return jsonResponse(rows);
   }
   if (name === "beagu_has_earned_challenge_visitor") return jsonResponse(true);
+  if (name === "beagu_member_level_v1") return jsonResponse(state.memberPointLevel);
+  if (name === "beagu_member_for_level_session_v1") return jsonResponse("00000000-0000-4000-8000-000000000010");
   return jsonResponse(null, 400);
 }
 
@@ -252,6 +256,7 @@ async function mockFetch(url, init = {}) {
       expires_at: "2099-01-01T00:00:00Z",
       identity_visitor_id: null,
       identity_campaign: null,
+      member_id: "00000000-0000-4000-8000-000000000010",
     }]);
   }
   if (u.includes("/rest/v1/schools?")) {
@@ -476,15 +481,17 @@ export function getCalls() { return state.calls.slice(); }
 export function getUsage() { return { ...state.usage }; }
 export function setUsage(used, limit = 5) { state.usage = { used, limit }; }
 export function setSessionLevel(level) { state.sessionLevel = level; }
+export function setMemberPointLevel(level) { state.memberPointLevel = level; }
 export function setSessionAuthKind(kind) { state.sessionAuthKind = kind; }
 export function setDomainRpcStatus(status) { state.domainRpcStatus = status; }
 export function setAdminEnabled(enabled) { state.admin = enabled === true; }
 export function snapshotState() { return state.snapshot; }
 
 // level: 0(공개) · 1·2(참여코드 세션). 세션 헤더는 64자리 hex만 형식 검사를 통과한다.
-export async function askEdge(question, { level = 0, aiLevel = "smart", context = null, previousQuestion = null, authUser = null, body: extra = {} } = {}) {
+export async function askEdge(question, { level = 0, aiLevel = "smart", context = null, previousQuestion = null, authUser = null, body: extra = {}, session = null } = {}) {
   const headers = { "content-type": "application/json", Origin: "https://baeguindex.com", apikey: "sb_publishable_test" };
-  if (level >= 1) headers["X-Beagu-Session"] = "a".repeat(64);
+  // 110회차 — session: true 를 주면 level 0(회원증 보유 Lv.0)에도 세션 헤더를 보낸다.
+  if (session ?? level >= 1) headers["X-Beagu-Session"] = "a".repeat(64);
   if (authUser) {
     const payload = Buffer.from(JSON.stringify({ sub: state.authUser, session_id: "s-admin-1", aal: "aal2" })).toString("base64url");
     headers["Authorization"] = `Bearer eyJhbGciOiJIUzI1NiJ9.${payload}.sig`;
