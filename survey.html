@@ -148,6 +148,8 @@
 /* 2026 participation map; scoped to survey page. */
 #tc-region-map{gap:15px}
 .tc-map-intro{color:#64748b;font-size:14px;line-height:1.75}
+.tc-map-basis{margin:4px 0 0;font-size:12px;line-height:1.55;font-weight:650;color:#3d5a86;word-break:keep-all;font-variant-numeric:tabular-nums}
+#tc-region-map .tc-map-card .tc-map-basis{margin:-5px 0 0;font-size:11.5px;font-weight:600;color:#52647d}
 #tc-region-map .tc-map-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
 #tc-region-map .tc-map-stage{background:#f5f8fd;border:1px solid #e1e9f5;border-radius:18px;min-width:0;padding:10px}
 #tc-region-map .tc-map-svg{width:100%;height:auto;max-height:460px;display:block;margin:auto}
@@ -255,7 +257,7 @@
 <div class="tc-actions">
 <button type="button" id="referralRetry" class="tc-subtle" hidden>추천링크 다시 확인</button>
 <button type="button" id="beaguSelfSurveyStart">설문 시작</button>
-<p id="beaguSelfSurveyAnonymityNote" class="tc-privacy-note">학교를 입력하더라도 통계 집계·개별 계정과 연결되지 않으며, 그 밖의 개인정보는 일괄 받지 않습니다.</p>
+<p id="beaguSelfSurveyAnonymityNote" class="tc-privacy-note">입력한 학교는 학교 단위 조사 통계에 쓰이고, 응답 내용은 개인 계정과 연결하지 않습니다. 그 밖의 개인정보는 일괄 받지 않습니다.</p>
 <div class="tc-entry-links">
 <a id="surveyFormLink" href="/go/survey/" class="tc-secondary tc-google-fallback" target="_blank" rel="noopener noreferrer" aria-label="기존 구글 폼으로 이동 (배구공 미적립)">기존 구글 폼 바로가기 ↗</a>
 </div>
@@ -281,6 +283,7 @@
 </section>
 <section class="tc-section tc-regions-section" aria-labelledby="tc-region-map-title">
 <p class="tc-kicker">OUR VOICES · 2026</p><h2 id="tc-region-map-title">목소리가 모여 우리의 이야기가 됩니다</h2>
+<p class="tc-map-basis" id="tc-region-map-basis">기준일 확인 중 · 공개 학교 기준</p>
 <p class="tc-map-intro">한 학교의 기록이 모여 우리 지역의 이야기가 됩니다. 지도에서 참여의 발자취를, 지역 이야기에서 학교와 선생님들의 서로 다른 모습을 만나보세요. 짙은 색은 올해 기록을 함께한 학교의 비율을 뜻해요.</p>
 <div id="tc-region-map" class="tc-ha-body"></div>
 <p id="tc-region-map-status" class="tc-note" role="status">참여의 모습을 불러오고 있습니다.</p>
@@ -308,7 +311,7 @@
 <p class="tc-kicker">OUR HISTORY · 2023–2025</p>
 <h2 id="tc-history">함께 쌓아온 시간의 기록</h2>
 <p id="tc-detail" data-enabled="false" class="tc-note">지난 시간에 함께한 학교들의 기록을 모으고 있습니다.</p>
-<p id="tc-historical" class="tc-note">2023~2025 누적 18,797건 · 4,177개교</p>
+<p id="tc-historical" class="tc-note">2023~2025 누적 18,797건 · 4,177개교 (이전 공개 기준)</p>
 <div id="tc-history-archive" hidden></div>
 </section>
 <section class="tc-section tc-research-section" id="tc-research-section" aria-labelledby="tc-research-title" hidden>
@@ -343,7 +346,7 @@ const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.
 <script defer src="js/beagu-pocket-court-v2.js?v=20261226-v202225"></script>
 <script defer src="js/beagu-research-stories-v1.js?v=research-stories-v1"></script>
 <script defer src="js/beagu-regional-stories-v2.js?v=regional-strengths-20261210-r4"></script>
-<script defer src="js/beagu-history-participation-v12802.js?v=regional-headlines-20261209"></script>
+<script defer src="js/beagu-history-participation-v12802.js?v=20261226-v202228b"></script>
 <script type="module" src="js/beagu-self-survey-v1.js?v=20261226-v202226"></script>
 <script defer src="js/beagu-levelup-celebration-v1.js?v=20261226-v202226"></script>
 <script id="tc-survey-script">
@@ -390,7 +393,7 @@ function renderCounts(row){
  const n=responses-baseResponses,goal=(Math.floor(n/1000)+1)*1000,step=n%1000;
  el('tc-responses').textContent=fmt(n)+'건';el('tc-schools').textContent=fmt(schools)+'개교';
  el('tc-data-status').textContent='한 분 한 분의 응답이 모여 오늘의 기록이 됩니다. (응답 건수 기준)';
- el('tc-historical').textContent='2023~2025 누적 '+fmt(baseResponses)+'건 · '+fmt(baseSchools)+'개교';
+ el('tc-historical').textContent='2023~2025 누적 '+fmt(baseResponses)+'건 · '+fmt(baseSchools)+'개교 (이전 공개 기준)';
  el('tc-milestone').textContent='다음 목표까지 '+fmt(goal-n)+'건의 목소리가 남았습니다.';
  const p=el('tc-progress');p.value=step;p.hidden=false;
  el('tc-progress-note').textContent='현재 구간 '+fmt(n-step)+'~'+fmt(goal)+'건 중 '+Math.floor(step/10)+'% · 현재 '+fmt(n)+'건';

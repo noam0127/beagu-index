@@ -25,6 +25,12 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.28 후속(지역 카드 학교당 평균 라벨): 피드 카드 스크립트·스타일 캐시 키만 되돌린다.
+ {const k='js/beagu-home-feed-card-v1.js?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b feed card reference');h=h.replace(k,'js/beagu-home-feed-card-v1.js?v=20261222-officename-r1"');}}
+ {const k='styles/beagu-home-feed-card-v1.css?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b feed card stylesheet');h=h.replace(k,'styles/beagu-home-feed-card-v1.css?v=20261217-p0quick-r1"');}}
+ // v2.02.28 후속(배구하는/안 하는 학교·지원청 주제피드): 이번 로컬 배치가 올린 캐시 키만 되돌린다.
+ {const k='js/beagu-home-topic-rows-v1.js?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261226-v202228"');}}
+ {const k='js/region-personal-feed-v1.js?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b region feed reference');h=h.replace(k,'js/region-personal-feed-v1.js?v=20261220-median-r1"');}}
  // v2.02.28 주제피드(교사 구성 4주제·승진가산점 방문마다 랜덤 회전): 이번 배포가 올린 캐시 키만 되돌린다.
  {const k='js/beagu-home-topic-rows-v1.js?v=20261226-v202228"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228 topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261225-v20208"');}}
  // v2.02.22 home noscript 안내(첫 화면·둘러보기 텍스트 추출): reviewed 삽입만 되돌린다.

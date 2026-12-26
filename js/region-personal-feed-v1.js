@@ -431,6 +431,28 @@ function common(){
 function historical(){
  if(!historyPromise)historyPromise=json('data/public-lv0-percentiles-v1.2.json?v=20261120-all-regions1').then(d=>({index:root.BeaguPublic.buildIndex(d),asOf:day(d.updated)})).catch(e=>{historyPromise=null;throw e;});return historyPromise;
 }
+// v2.02.28: 2026 조사 Q37(교직원 스포츠활동 종목) 배구 공개 집계 — public.beagu_region_2026_volleyball_v1.
+// 홈 주제피드 「배구하는 학교·지원청 / 배구 안 하는 학교·지원청」의 원천이다(anon REST, Lv.0 공개
+// 집계 · 개별 학교 없음). 표가 아직 없거나(자정 배포 전) 조회가 실패하면 null을 돌려주어 주제 행만
+// 나타나지 않고 나머지 피드는 그대로 동작한다.
+const VOLLEYBALL_TABLE='beagu_region_2026_volleyball_v1';
+let volleyballPromise;
+function volleyball(){
+ if(volleyballPromise)return volleyballPromise;
+ volleyballPromise=(async()=>{
+  if(typeof SUPABASE_URL!=='string'||typeof SUPABASE_PUBLISHABLE_KEY!=='string'||!SUPABASE_PUBLISHABLE_KEY||typeof root.fetch!=='function')return null;
+  const ctl=new AbortController(),timer=root.setTimeout(()=>ctl.abort(),4000);
+  try{
+   const url=SUPABASE_URL+'/rest/v1/'+VOLLEYBALL_TABLE+'?select=scope,region_key,sido,office,region_name,n_answered,n_volley,n_no_volley,volley_share_pct,n_no_sports,computed_at&limit=400';
+   const res=await root.fetch(url,{method:'GET',cache:'no-store',credentials:'omit',signal:ctl.signal,headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Accept:'application/json'}});
+   if(!res.ok)return null;
+   const rows=await res.json();
+   return Array.isArray(rows)?rows:null;
+  }catch{return null;}
+  finally{root.clearTimeout(timer);}
+ })();
+ return volleyballPromise;
+}
 async function verify(t,signal){
  if(!t||typeof root.BeaguVerifyLevelSession!=='function')return 0;
  try{const r=await root.BeaguVerifyLevelSession(t);if(!r.ok||signal.aborted||t!==session())return 0;const v=await r.json();if(signal.aborted||t!==session()||!Number.isFinite(Date.parse(v.expires_at))||Date.parse(v.expires_at)<=Date.now())return 0;return v.level===2&&v.provisional!==true?2:v.level===1||v.level===2?1:0;}catch{return 0;}
@@ -788,7 +810,7 @@ function publishTopicRows(){
  const shelves=root.BeaguHomeTopicRows;
  if(!home||!shelves?.isActive()||!input||!data)return false;
  stop();more.hidden=true;status.textContent='';
- const plans=shelves.regionTopics({profiles:data.profiles,directory:data.directory,basics:input.basics,history:h.read(),level,seed:root.BeaguUnifiedDiscovery?.recommendationSeed?.(h.seed())||h.seed()},similar);
+ const plans=shelves.regionTopics({profiles:data.profiles,directory:data.directory,basics:input.basics,volleyball:input.volleyball,history:h.read(),level,seed:root.BeaguUnifiedDiscovery?.recommendationSeed?.(h.seed())||h.seed()},similar);
  const pools=new Map(plans.map(p=>[p.id,{entries:root.BeaguUnifiedDiscovery?.orderRecommendations?.('region',p.entries)||p.entries,cursor:0}]));
  const generation=seq,snapshot=data,signed=activeToken;
  shelves.publish('region',{
@@ -1334,9 +1356,10 @@ async function refresh(){
  const deadline=root.setTimeout(()=>{if(n===seq&&busy){ctl.abort();fail('지역 조회 시간이 길어졌어요. 다시 시도해 주세요.');}},20000);
  try{
   const t=session();observedToken=t;const base=await common();if(n!==seq||ctl.signal.aborted||!visible())return;
+  const vball=home?await volleyball():null;if(n!==seq||ctl.signal.aborted||!visible())return;
   const lv=await verify(t,ctl.signal);if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;
   let past={index:new Map(),asOf:'미확인'};if(lv>=1){try{past=await historical();}catch{past.failed=true;}if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;}
-  level=lv;activeToken=lv?t:'';input={...base,historyIndex:past.index,historyAsOf:past.asOf,historyFailed:past.failed===true};const current=h.read();
+  level=lv;activeToken=lv?t:'';input={...base,volleyball:vball,historyIndex:past.index,historyAsOf:past.asOf,historyFailed:past.failed===true};const current=h.read();
   data=model({...base,historyIndex:past.index,history:current,level:lv,seed:home?(root.BeaguUnifiedDiscovery?.recommendationSeed?.(h.seed())||h.seed()):h.seed()});rows=data.ordered;
   pause.textContent=current.paused?'개인화 시작':'개인화 중지';if(restore)scope=restore.scope;busy=false;renderRoute();loadPublicHistory(data);return true;
  }catch(e){if(n===seq&&!ctl.signal.aborted)fail('지역 자료를 불러오지 못했습니다.');}finally{root.clearTimeout(deadline);}

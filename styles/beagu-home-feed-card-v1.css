@@ -80,6 +80,8 @@ html body.beagu-ui-page :is(#beaguUnifiedCards,#reportSimilarSchools,#reportNear
 /* Supplemental data shares the affiliation line's trailing space. */
 :is(#beaguRegionPersonalFeed,#beaguRegionDetailTabContent) .beagu-feed-card{position:relative;align-self:start;cursor:pointer}
 :is(#beaguRegionPersonalFeed,#beaguRegionDetailTabContent) .beagu-feed-affiliation{padding-inline-end:68px}
+/* v2.02.28: 지역 카드 숫자가 학교당 평균(2026)임을 같은 줄에 작게 표시 — 줄 높이·카드 높이는 그대로. */
+html body.beagu-ui-page :is(#beaguUnifiedCards,#reportSimilarSchools,#reportNearbySchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .beagu-feed-card .beagu-feed-affiliation .beagu-feed-basis{font-size:10.5px;line-height:inherit;font-weight:600;color:#52647d;letter-spacing:-.01em}
 .beagu-feed-details{min-width:0;font-size:13px;line-height:1.55;overflow-wrap:anywhere;cursor:auto}
 .beagu-feed-details>summary{position:absolute;inset:55px 14px auto auto;padding:6px 0 6px 8px;color:#31598b;font-size:12px;font-weight:650;cursor:pointer}
 .beagu-feed-details[open]{display:grid;gap:10px;border-top:1px solid #dce5ee;padding-top:12px;margin-top:8px}

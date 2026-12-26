@@ -14,6 +14,14 @@ const metricSpecs=Object.freeze([
  {key:'male_teacher_ratio',label:'남교사',full:'남교사 비율',unit:'%',max:100,description:'남성 초등 정교사 수 ÷ 전체 초등 정교사 수 × 100입니다.'},
  {key:'second_grade_teacher_ratio',label:'2급',full:'2급 정교사 비율',unit:'%',max:100,description:'2급 초등 정교사 수 ÷ 전체 초등 정교사 수 × 100입니다. 자격 구성이며 실제 근무 경력을 뜻하지 않습니다.'}
 ]);
+// v2.02.28: 지역 카드(교육지원청·시도교육청·전국)의 네 숫자는 학교별 값을 같은 비중으로
+// 평균한 '학교당 평균'(2026 공시)이다. 합계나 교원 수 가중 비율로 읽히지 않게 카드에
+// 작게 「학교당 평균(2026)」을 붙이고(성별·자격은 학교별 비율 평균), aria-label도 같은
+// 뜻의 이름으로 바꾼다. 숫자·설명·반영 학교 수(n)는 그대로 둔다.
+const regionMetricLabels=Object.freeze({
+ student_count:'학교당 평균 학생 수',teacher_total:'학교당 평균 초등 정교사 수',
+ male_teacher_ratio:'학교별 비율 평균 남교사 비율',second_grade_teacher_ratio:'학교별 비율 평균 2급 정교사 비율'
+});
 let tooltip=null,currentTip=null,pinned=false,hideTimer=0;
 function closeTip(){
  root.clearTimeout(hideTimer);if(tooltip)tooltip.hidden=true;
@@ -84,13 +92,16 @@ function create({id,name,kind='school',region='',office='',facts={},counts={},le
  const trophies=element('span','beagu-feed-trophies');heading.append(open,trophies);
  const affiliation=element('span','beagu-feed-affiliation',school?[region,shortOffice(office,region)].filter(Boolean).join(' · '):kind==='national'?'전국':region);
  affiliation.title=school?[region,office].filter(Boolean).join(' · '):name+' 소속 학교의 평균입니다.';
+ if(!school)affiliation.append(doc.createTextNode(' · '),element('span','beagu-feed-basis','학교당 평균(2026)'));
  header.append(heading,affiliation);card.append(header);
  const metrics=element('div','beagu-feed-metrics');
  for(const spec of metricSpecs){
   const value=facts[spec.key],metric=element('button','beagu-feed-metric');metric.type='button';metric.dataset.feedMetric=spec.key;
-  const display=formatted(value,spec.unit,spec.max),compactDisplay=spec.unit==='명'?display.replace(/명$/,''):display;metric.setAttribute('aria-label',spec.full+' '+display+' · 설명 보기');
+  const display=formatted(value,spec.unit,spec.max),compactDisplay=spec.unit==='명'?display.replace(/명$/,''):display;
+  const full=school?spec.full:(regionMetricLabels[spec.key]||spec.full);
+  metric.setAttribute('aria-label',full+' '+display+' · 설명 보기');
   const basis=school?'':(' 소속 학교별 값을 같은 비중으로 평균했습니다. '+(Number.isInteger(counts[spec.key])?counts[spec.key]+'개교의 유효 자료를 반영합니다.':''));
-  explain(metric,spec.full+' '+display+' · '+spec.description+basis+(display==='—'?' 확인된 자료가 없습니다.':''));
+  explain(metric,full+' '+display+' · '+spec.description+basis+(display==='—'?' 확인된 자료가 없습니다.':''));
   metric.append(element('span','beagu-feed-metric-label',spec.label),element('strong','beagu-feed-metric-value',compactDisplay));metrics.append(metric);
  }
  card.append(metrics);

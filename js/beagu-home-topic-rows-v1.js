@@ -406,6 +406,44 @@ function regionTopics(args,core,similar){
  if(prettyShown.length>=4&&prettyTotal>0)rows.push({id:'region-pretty-name',order:76,title:'이름이 예쁜 학교가 모인 지역',
   description:'무지개·윤슬·다솜·라온처럼 순우리말과 자연 어휘가 들어간 교명이 '+(prettyClustered.length>=4?'2개교 이상 있는':'있는')+' 교육지원청을 많은 순서로 모았어요. 국내 공개 학교명부에서 이름만 보고 고른 학교는 '+prettyTotal.toLocaleString('ko-KR')+'개교이고, 그중 '+prettyTopProvince[0]+'에 '+prettyTopProvince[1].toLocaleString('ko-KR')+'개교가 있어요. 분모는 각 교육지원청의 관할 학교 수이고(관할 10개교 이상만 비교), 이름 기준이라 학교의 좋고 나쁨이나 전보 선호와는 관계없어요.',
   entries:prettyShown.map(x=>x.profile)});
+ // v2.02.28 · 2026 조사 Q37(교직원 스포츠활동 종목) 배구 공개 집계 주제 — 「배구하는 학교·지원청」
+ // / 「배구 안 하는 학교·지원청」. 원천은 public.beagu_region_2026_volleyball_v1 (Lv.0 공개
+ // 집계, 전국·시도·교육지원청, 개별 학교 없음). 이 파일은 교육지원청 프로필 카드만 쓴다
+ // (개별 학교 실명 없음, 개인정보 없음). Q37 응답 학교 10개교 이상인 지원청만 비교하고,
+ // 없음은 0·낮음으로 치지 않는다. 순위는 응답 사실의 설명이며 학교·지역의 우열이나 전보
+ // 선호가 아니다. 두 행은 방문·새로고침마다 다른 주제 행들 사이 무작위 자리로 섞인다
+ // (visitRotate — descriptors의 mixVisitTopics).
+ const canonicalOfficeName=o=>['창원교육지원청(마산센터)','창원교육지원청(진해센터)'].includes(o)?'창원교육지원청':o;
+ const vb=Array.isArray(args.volleyball)?args.volleyball:[];
+ const officeByKey=new Map();
+ for(const p of profiles.values())if(p?.kind==='office'&&p.office)officeByKey.set(p.region+'|'+canonicalOfficeName(p.office),p);
+ const vbRows=new Map();let vbNational=null;
+ for(const row of vb){
+  if(!row||typeof row!=='object')continue;
+  const nA=row.n_answered,nV=row.n_volley;
+  if(!Number.isInteger(nA)||nA<10||!Number.isInteger(nV)||nV<0||nV>nA)continue;
+  const share=Math.round(nV/nA*1000)/10;
+  if(!(share>=0&&share<=100))continue;
+  if(row.scope==='national'){if(!vbNational)vbNational={nA,nV,share};continue;}
+  if(row.scope!=='office')continue;
+  if(typeof row.sido!=='string'||!SCHOOL_PROVINCES.includes(row.sido)||typeof row.office!=='string'||!row.office)continue;
+  const profile=officeByKey.get(row.sido+'|'+canonicalOfficeName(row.office));
+  if(!profile||vbRows.has(profile.id))continue;
+  vbRows.set(profile.id,{profile,nA,nV,share});
+ }
+ if(vbRows.size>=4){
+  const vbList=[...vbRows.values()];
+  const yes=[...vbList].sort((a,b)=>b.share-a.share||b.nV-a.nV||a.profile.id.localeCompare(b.profile.id));
+  const no=[...vbList].sort((a,b)=>a.share-b.share||b.nA-a.nA||a.profile.id.localeCompare(b.profile.id));
+  const nat=vbNational?' 전국 Q37 응답 학교 '+vbNational.nA.toLocaleString('ko-KR')+'개교 중 배구를 선택한 학교는 '+vbNational.nV.toLocaleString('ko-KR')+'개교('+vbNational.share.toLocaleString('ko-KR')+'%)예요.':'';
+  const basis=' 관할 10개교 이상이 응답한 교육지원청만 비교했어요. 응답 비중이며 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.';
+  rows.push({id:'region-volleyball-yes',order:53,visitRotate:true,title:'배구하는 학교·지원청',
+   description:'2026 조사 Q37(학교에서 운영한 교직원 스포츠활동 종목)에 응답한 학교 중 배구를 선택한 학교의 비중이 높은 교육지원청부터 모았어요.'+nat+basis,
+   entries:yes.map(x=>x.profile)});
+  rows.push({id:'region-volleyball-no',order:55,visitRotate:true,title:'배구 안 하는 학교·지원청',
+   description:'2026 조사 Q37에 응답한 학교 중 배구를 선택하지 않은 학교(다른 종목만 골랐거나 ‘운영하지 않는다’·‘잘 모르겠다’를 고른 학교)의 비중이 높은 교육지원청, 즉 배구 선택 비중이 낮은 지원청부터 모았어요.'+nat+basis,
+   entries:no.map(x=>x.profile)});
+ }
  return rows.sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
 }
 function topicSources(mode){return mode==='all'?['school','region']:mode==='school'||mode==='region'?[mode]:[];}
@@ -444,7 +482,22 @@ function mixPromotion(entries,rows,options){const topicId=options?.topicId||'',s
  for(let i=window;i<entries.length;i++)if(!inserted.has(entries[i].id))out.push(entries[i]);
  return out;
 }
-const planners={schoolTopics,regionTopics,topicSources,likedStorageKey:LIKED_KEY,storedLikedIds,mixPromotion,promotionDesignation:PROMOTION_DESIGNATION_2026};
+// v2.02.28: visitRotate 주제 행(「배구하는 학교·지원청」 두 행)을 방문·새로고침마다 다른 주제
+// 행들 사이의 무작위 자리로 섞는다. salt는 페이지 로드마다 한 번 정해지므로 같은 방문
+// 안에서는 자리가 고정되고, 새로고침·새 방문에서 자리가 바뀐다.
+const TOPIC_VISIT_SALT=Math.random().toString(36).slice(2);
+function mixVisitTopics(list,salt=TOPIC_VISIT_SALT){
+ if(!Array.isArray(list))return list;
+ const rotating=list.filter(d=>d?.visitRotate),fixed=list.filter(d=>!d?.visitRotate);
+ if(!rotating.length||!fixed.length)return list;
+ const out=[...fixed];
+ for(const d of rotating){
+  const slot=mixHash(String(salt)+'|'+d.id+'|'+out.length)%(out.length+1);
+  out.splice(slot,0,d);
+ }
+ return out;
+}
+const planners={schoolTopics,regionTopics,topicSources,likedStorageKey:LIKED_KEY,storedLikedIds,mixPromotion,mixVisitTopics,visitSalt:()=>TOPIC_VISIT_SALT,promotionDesignation:PROMOTION_DESIGNATION_2026};
 if(typeof module==='object'&&module.exports)module.exports=planners;
 if(!root?.document||!root.matchMedia||!root.BeaguPersonalFeedCore)return;
 const doc=root.document,html=doc.documentElement,grid=doc.getElementById('beaguUnifiedCards'),host=doc.getElementById('beaguUnifiedDiscovery'),input=doc.getElementById('homeSchoolSearch');
@@ -478,7 +531,7 @@ function sourceDescriptors(source){
  if(source===BOLLY_SOURCE){const n=bollyQuestions().length;return n?[{...bollyProvider.topics[0],source,provider:bollyProvider,total:n}]:[];}
  const p=providers.get(source);return p?p.topics.map(t=>({...t,source,provider:p})):initial.filter(t=>t[1]===source).map(([id,,order,title])=>({id,source,order,title,description:'추천을 준비하고 있어요…',total:0,provider:null}));
 }
-function descriptors(){return activeSources().flatMap(sourceDescriptors).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));}
+function descriptors(){return mixVisitTopics(activeSources().flatMap(sourceDescriptors).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id)));}
 function belongs(item){return active&&activeSources().includes(item.source)&&item.section.isConnected&&items.get(item.id)===item&&item.provider===(item.source===BOLLY_SOURCE?bollyProvider:providers.get(item.source));}
 function controls(item){
  const maximum=Math.max(0,item.track.scrollWidth-item.track.clientWidth),left=item.track.scrollLeft;
@@ -600,7 +653,7 @@ function update(){
  root.dispatchEvent(new CustomEvent('beagu:home-topic-mode',{detail:{active,mode:activeMode}}));
  if(active)render();
 }
-root.BeaguHomeTopicRows=Object.freeze({isActive:source=>active&&(!source||topicSources(activeMode).includes(source)),publish,invalidate,fail,schoolTopics:args=>schoolTopics(args,root.BeaguPersonalFeedCore),regionTopics:(args,similar)=>regionTopics(args,root.BeaguPersonalFeedCore,similar),mixPromotion,promotionDesignation:PROMOTION_DESIGNATION_2026});
+root.BeaguHomeTopicRows=Object.freeze({isActive:source=>active&&(!source||topicSources(activeMode).includes(source)),publish,invalidate,fail,schoolTopics:args=>schoolTopics(args,root.BeaguPersonalFeedCore),regionTopics:(args,similar)=>regionTopics(args,root.BeaguPersonalFeedCore,similar),mixPromotion,mixVisitTopics,promotionDesignation:PROMOTION_DESIGNATION_2026});
 function closeInfo(){for(const row of grid.querySelectorAll('.home-topic-row[data-info-open="1"]')){row.dataset.infoOpen='0';const t=row.querySelector('[data-topic-info-toggle]');if(t)t.setAttribute('aria-expanded','false');}}
 doc.addEventListener('pointerdown',e=>{if(!e.target?.closest?.('.home-topic-row[data-info-open="1"]'))closeInfo();});
 doc.addEventListener('keydown',e=>{if(e.key!=='Escape')return;closeInfo();const a=doc.activeElement;if(a?.matches?.('[data-topic-info-toggle]'))a.blur();});

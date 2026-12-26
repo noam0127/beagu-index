@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const origin='http://compact-home-fixture.invalid';
 const output=process.env.BEAGU_COMPACT_CAPTURE_DIR||path.join(root,'artifacts/compact-feed');
-const scripts=['js/beagu-communication-court-v11406.js','js/personal-discovery-v1.js','js/school-search-card-v1.js','js/school-likes-v1.js','js/school-view-counts-v1.js','js/unified-discovery-v1.js','js/beagu-pocket-court-v2.js','js/beagu-home-navigation-v1.js','js/beagu-home-topic-rows-v1.js','js/beagu-mixed-home-feed-v1.js','js/home-feed-percentile-mean-v1.js','js/beagu-home-feed-card-v1.js','js/personal-discovery-ui-v1.js','js/region-personal-feed-v1.js'];
+const scripts=['js/beagu-school-subscription-v1.js','js/beagu-communication-court-v11406.js','js/personal-discovery-v1.js','js/school-search-card-v1.js','js/school-likes-v1.js','js/school-view-counts-v1.js','js/unified-discovery-v1.js','js/beagu-pocket-court-v2.js','js/beagu-home-navigation-v1.js','js/beagu-home-topic-rows-v1.js','js/beagu-mixed-home-feed-v1.js','js/home-feed-percentile-mean-v1.js','js/beagu-home-feed-card-v1.js','js/personal-discovery-ui-v1.js','js/region-personal-feed-v1.js'];
 const provinces=['부산','강원','충북','경북','경기','전남'],prefixes=['부산광역시','강원특별자치도','충청북도','경상북도','경기도','전라남도'];
 const schoolNames=['해솔','가온','늘봄','푸른','한빛','다솜','누리','새봄','솔빛','별숲','맑은','다온'],officeNames=['동부','서부','남부','북부','중앙','해솔'];
 const rows=Array.from({length:576},(_,i)=>{const office=Math.floor(i/8),province=Math.floor(office/6)%6;return [String(7100000+i),'예시'+schoolNames[i%schoolNames.length]+(Math.floor(i/12)+1)+'초등학교',provinces[province],prefixes[province]+'예시'+officeNames[office%6]+(Math.floor(office/36)+1)+'교육지원청','공립'];});
@@ -46,6 +46,7 @@ async function fixture(browser,{tier=1,width=1440,height=1100,meanFailure=false}
   const req=route.request(),url=new URL(req.url()),p=url.pathname.slice(1);
   if(p==='functions/v1/beagu-level-api'&&(url.origin===origin||url.origin==='https://snvzwrexuqavnfvzgxqj.supabase.co')){
    const body=req.postDataJSON();requests.push({body,headers:req.headers()});
+   if(body.action==='school_subscription_list')return route.fulfill({json:{schools:[]}});
    if(body.action==='public_home_feed_means')return meanFailure?route.fulfill({status:503,json:{error:'HOME_FEED_MEANS_UNAVAILABLE'}}):route.fulfill({json:{schema:1,period:[2023,2026],method:'available-year-mean-then-school-mean',schools:body.schoolIds.map(id=>meanRow(id,true)),regions:body.regionIds.map(id=>meanRow(id,false))}});
    if(body.action==='school_like_state'||body.action==='school_like_set'){if(body.action==='school_like_set')likedSchools[body.liked?'add':'delete'](body.schoolId);const ids=body.schoolIds||[body.schoolId];return route.fulfill({json:{day:'2026-12-15',canLike:tier>=1,schools:ids.map(id=>({school_id:id,likes:12+numberOf(id)%87+(likedSchools.has(id)?1:0),liked:likedSchools.has(id)}))}});}
    if(body.action==='region_engagement_state'||body.action==='region_heart_set'){if(body.action==='region_heart_set')likedRegions[body.liked?'add':'delete'](body.regionId);const ids=body.regionIds||[body.regionId];return route.fulfill({json:{day:'2026-12-15',canLike:tier>=1,regions:ids.map(id=>({region_id:id,likes:8+numberOf(id)%80+(likedRegions.has(id)?1:0),views:100+numberOf(id),liked:likedRegions.has(id)}))}});}
@@ -89,11 +90,18 @@ async function checkSurface(page){
  assert.ok(await page.locator('#beaguUnifiedCards [data-feed-compact="1"]').evaluateAll(cards=>cards.every(c=>{const a=c.querySelector('.school-like-button').getBoundingClientRect(),b=c.querySelector('.school-view-count').getBoundingClientRect();return b.left>=a.right-1&&Math.abs((b.top+b.bottom-a.top-a.bottom)/2)<=3&&c.querySelector('.beagu-feed-mean-label').firstChild.textContent==='역대 평균'&&c.querySelector('.beagu-feed-mean-period').textContent==='2023~2026';})));
  assert.ok(await page.locator('[data-feed-kind="school"] .beagu-honor-medal').count());assert.ok(await page.locator('[data-feed-kind="school"] .beagu-game-medal').count());assert.ok(await page.locator('[data-feed-kind="office"] .region-honor-badge').count());
  const metricLabels={student_count:'학생 수',teacher_total:'교원 수',male_teacher_ratio:'남교사 비율',second_grade_teacher_ratio:'2급 정교사 비율'};
- for(const metric of await page.locator('.beagu-feed-metric').evaluateAll(nodes=>nodes.map(n=>({key:n.dataset.feedMetric,value:n.querySelector('strong').textContent,aria:n.getAttribute('aria-label'),explanation:n.dataset.feedExplanation})))){
+ // v2.02.28: 지역 카드(교육지원청·시도·전국)는 학교별 같은 가중 평균임을 이름과 카드 라벨로 밝힌다.
+ const regionMetricLabels={student_count:'학교당 평균 학생 수',teacher_total:'학교당 평균 초등 정교사 수',male_teacher_ratio:'학교별 비율 평균 남교사 비율',second_grade_teacher_ratio:'학교별 비율 평균 2급 정교사 비율'};
+ assert.ok(await page.locator('[data-feed-kind="school"] .beagu-feed-basis').count()===0,'school cards keep no average basis label');
+ assert.ok(await page.locator('[data-feed-kind="office"] .beagu-feed-basis').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>n.textContent==='학교당 평균(2026)')),'region cards label the school-average basis');
+ assert.ok(await page.locator('[data-feed-kind="office"] .beagu-feed-affiliation').first().innerText().then(t=>t.includes('학교당 평균(2026)')),'basis label sits on the existing affiliation line');
+ for(const metric of await page.locator('.beagu-feed-metric').evaluateAll(nodes=>nodes.map(n=>({kind:n.closest('article')?.dataset.feedKind,key:n.dataset.feedMetric,value:n.querySelector('strong').textContent,aria:n.getAttribute('aria-label'),explanation:n.dataset.feedExplanation})))){
   if(metric.value==='—')continue;
   const count=['student_count','teacher_total'].includes(metric.key),full=metric.value+(count?'명':'');
   if(count)assert.doesNotMatch(metric.value,/명/,'count units are explained without taking numeric column width');else assert.match(metric.value,/%$/,'percent units stay immediately visible');
-  assert.equal(metric.aria,metricLabels[metric.key]+' '+full+' · 설명 보기','complete value and precision remain in the accessible label');assert.ok(metric.explanation.includes(full),'the explanation retains the complete value and unit');
+  const labels=metric.kind==='school'?metricLabels:regionMetricLabels;
+  assert.equal(metric.aria,labels[metric.key]+' '+full+' · 설명 보기','complete value and precision remain in the accessible label');assert.ok(metric.explanation.includes(full),'the explanation retains the complete value and unit');
+  if(metric.kind!=='school')assert.ok(metric.explanation.startsWith(labels[metric.key]+' '),'region explanation opens with the school-average reading');
  }
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'no page overflow');
  const longName=await page.locator('[data-feed-kind="school"] .beagu-feed-name').first().evaluate(name=>{

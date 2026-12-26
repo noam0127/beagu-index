@@ -108,6 +108,11 @@ function renderCurrentParticipation(p){
  const host=document.getElementById('tc-region-map'),status=document.getElementById('tc-region-map-status');if(!host||!status)return;
  host.replaceChildren();
  if(!validCurrentParticipation(p)){status.textContent='아직 확인된 지역별 참여 기록이 없어요.';return;}
+ // v2.02.28: 2026 참여 지도는 기준일 스냅샷이며, 학교별 기록이 공개된 학교를 분모로 쓴다.
+ // 핵심 제목·숫자 옆에 기준일과 「공개 학교 기준」을 짧게 붙여 지금 수치로 오인하지 않게 한다.
+ const kstFormat=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'});
+ const asOfText=kstFormat.format(new Date(p.asOf)),basisText='기준일 '+asOfText+' · 공개 학교 기준';
+ const headingBasis=document.getElementById('tc-region-map-basis');if(headingBasis)headingBasis.textContent=basisText;
  const shapes=JSON.parse(document.getElementById('tc-region-shapes')?.textContent||'[]');
  if(!Array.isArray(shapes)||shapes.length!==17||new Set(shapes.map(s=>s.region)).size!==17||shapes.some(s=>!p.regions.some(r=>r.region===s.region)||typeof s.d!=='string'||!/^M[0-9,LMZ]+$/.test(s.d)))throw Error('map geometry');
  const colors=['#e4edfc','#c2d6fa','#90b5f0','#5c88dc','#3458c8','#23429e'];
@@ -115,11 +120,11 @@ function renderCurrentParticipation(p){
  const ns='http://www.w3.org/2000/svg';
  const svg=(tag,attrs)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e;};
  const layout=make('div','tc-map-layout'),stage=make('div','tc-map-stage'),side=make('div','tc-map-side');
- const map=svg('svg',{viewBox:'0 0 540 580',class:'tc-map-svg',role:'group','aria-label':'대한민국 17개 시도 참여 지도'});
+ const map=svg('svg',{viewBox:'0 0 540 580',class:'tc-map-svg',role:'group','aria-label':'대한민국 17개 시도 참여 지도 · '+basisText});
  const registered=sum(p.regions.map(r=>r.schools)),eligible=sum(p.regions.map(r=>r.eligible));
  const overview=make('div','tc-map-card'),nationalRate=pct(registered,eligible);
  const meter=rate=>{const track=make('div','tc-map-meter'),bar=make('progress','tc-map-bar'),goal=make('span','tc-map-goal');bar.max=100;bar.value=rate;bar.setAttribute('aria-label','실제 비율 '+percent(rate));goal.setAttribute('aria-hidden','true');track.append(bar,goal);return track;};
- overview.append(make('div','tc-map-card-title','올해 함께 기록한 학교'),make('div','tc-map-number',percent(nationalRate)),make('div','tc-map-small',fmt(registered)+' / '+fmt(eligible)+'개교'),meter(nationalRate),make('div','tc-map-small','점선은 함께 향하는 목표 30%입니다.'));
+ overview.append(make('div','tc-map-card-title','올해 함께 기록한 학교'),make('div','tc-map-basis',basisText),make('div','tc-map-number',percent(nationalRate)),make('div','tc-map-small',fmt(registered)+' / '+fmt(eligible)+'개교'),meter(nationalRate),make('div','tc-map-small','점선은 함께 향하는 목표 30%입니다.'));
  const detail=make('div','tc-map-card'),select=make('select',''),detailText=make('div','tc-map-detail'),paths=new Map();
  detail.id='tc-region-stories';
  let selectedRegion='',storiesData=null,storiesState='loading';
@@ -193,7 +198,7 @@ function renderCurrentParticipation(p){
  choose(requestedRegion);
  if(requestedRegion&&selectedRegion===requestedRegion&&window.location.hash==='#tc-region-stories')detail.scrollIntoView?.({block:'start'});
  void loadRegionalStories().then(d=>{storiesData=d;storiesState='ready';if(selectedRegion)choose(selectedRegion);}).catch(()=>{storiesState='error';if(selectedRegion)choose(selectedRegion);});
- status.textContent='2026년 기록이 공개된 학교를 기준으로 살펴봅니다. '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(p.asOf))+' 확인 · 설문 전체 참여 수와는 다를 수 있어요. 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.';
+ status.textContent='2026년 기록이 공개된 학교를 기준으로 살펴봅니다. '+asOfText+' 확인 · 설문 전체 참여 수와는 다를 수 있어요. 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.';
 }
 async function start(){
  try{
