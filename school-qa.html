@@ -1587,9 +1587,9 @@ let lastAskedQuestion = "";   // v2.02.18: 직전에 Edge로 보낸 내 질문 �
  * 레벨별 승급 안내를 연다. 하루 질문 한도 Lv.0 5회 · Lv.1 15회 · Lv.2 40회.
  * ------------------------------------------------------------------ */
 const MEMBER_LEVELS = [
-  { level: 0, name: "Lv.0 둘러보기", scope: "학교 검색과 공개 배구지수, 공개 학교 기본정보를 볼 수 있어요. 볼리 질문은 하루 5회예요.", promotion: "회원증을 만들면 Lv.0 회원번호가 생겨요. 적립코드를 등록하면 배구공 100개로 Lv.1이 열려요." },
-  { level: 1, name: "Lv.1 깊이 보기", scope: "2023~2026 연도별 기록과 공개 가능한 2026 상세 조사 결과, 학교 기본정보와 조사 결과 비교를 볼 수 있어요. 개인회원 Lv.1은 학교별 분석·개선책도 열려요. 볼리 질문은 하루 15회예요.", promotion: "2026 설문에 참여하거나 적립코드를 등록해 배구공 100개를 채우면 Lv.1이 열려요." },
-  { level: 2, name: "Lv.2 함께 넓히기", scope: "Lv.1 정보 모두와 공개 가능한 확장 상세자료(공시가격·학교 MBTI 등), 좋아요와 맞춤형 AI 상담을 이용할 수 있어요. 볼리 질문은 하루 40회예요.", promotion: "챌린지에서 유효 추천 설문 1건을 달성하면 Lv.2로 승급해요." },
+  { level: 0, name: "Lv.0 둘러보기", scope: "학교 검색과 공개 배구지수, 공개 학교 기본정보를 볼 수 있어요. 볼리 질문은 하루 5회예요.", promotion: "회원증을 만들면 Lv.0 회원번호가 생겨요. 적립코드를 등록하면 부족분을 채워 배구공 200개(Lv.2)까지 받을 수 있어요." },
+  { level: 1, name: "Lv.1 깊이 보기", scope: "2023~2026 연도별 기록과 공개 가능한 2026 상세 조사 결과, 학교 기본정보와 조사 결과 비교를 볼 수 있어요. 개인회원 Lv.1은 학교별 분석·개선책도 열려요. 볼리 질문은 하루 15회예요.", promotion: "2026 설문 1스테이지에 참여해 배구공 100개를 채우면 Lv.1이 열려요." },
+  { level: 2, name: "Lv.2 함께 넓히기", scope: "Lv.1 정보 모두와 공개 가능한 확장 상세자료(공시가격·학교 MBTI 등), 좋아요와 맞춤형 AI 상담을 이용할 수 있어요. 볼리 질문은 하루 40회예요.", promotion: "설문 2~5스테이지에 이어 참여해 배구공 200개를 모으면 Lv.2가 돼요. 동료 초대 1명(+100개)이나 적립코드로 채워도 돼요." },
 ];
 let userLevel = 0;
 let authKind = "";
@@ -1665,7 +1665,7 @@ function renderLevelPanel() {
   }
   const foot = document.createElement("div");
   foot.className = "level-menu-foot";
-  foot.textContent = "자물쇠를 누르면 회원번호 입력 창이 열려요. 회원번호를 입력하거나 적립코드를 넣으면 배구공 100개로 Lv.1이 열려요.";
+  foot.textContent = "자물쇠를 누르면 회원번호 입력 창이 열려요. 회원번호로 로그인하거나 적립코드를 넣으면 부족분이 채워져 Lv.2(200개)까지 열려요.";
   levelPanel.appendChild(foot);
 }
 function openLevelPanel() { if (!levelPanel) return; renderLevelPanel(); levelPanel.classList.remove("hidden"); }
@@ -3775,7 +3775,7 @@ function updateCodeCard() {
   } else {
     codeCardTitle.textContent = "회원번호를 입력해 주세요";
     codeCardCopy.textContent =
-      "회원번호나 적립코드를 입력하면 배구공 100개로 Lv.1이 열려요. " +
+      "회원번호나 적립코드를 입력하면 배구공이 채워져 Lv.1·Lv.2가 열려요. " +
       "학교별 분석·개선책과 내 대화 저장이 함께 열립니다.";
     codeCardSubmit.textContent = "회원번호 입력하기";
   }
@@ -4807,5 +4807,29 @@ init();
 <script defer src="js/beagu-chat-example-space-v1.js?v=20261226-v202228c"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
 <script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
+<style id="beagu-bolly-picker-style">
+/* v2.02.28n: 홈 볼리 아바타 더블 클릭·더블 터치 → 보유 볼리 디자인 선택 시트 */
+.beagu-bolly-picker-backdrop{position:fixed;inset:0;z-index:2147482500;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,23,42,.46);padding:16px}
+@media(min-width:640px){.beagu-bolly-picker-backdrop{align-items:center}}
+.beagu-bolly-picker{width:min(560px,100%);max-height:min(82vh,640px);overflow:auto;box-sizing:border-box;background:#fff;border-radius:22px;padding:18px 16px 16px;box-shadow:0 18px 48px rgba(15,23,42,.32);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#162642}
+.beagu-bolly-picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px}
+.beagu-bolly-picker-head h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.03em}
+.beagu-bolly-picker-close{flex:none;width:38px;height:38px;border:0;border-radius:999px;background:#eef3fb;color:#33475f;font-size:22px;line-height:1;cursor:pointer}
+.beagu-bolly-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:520px){.beagu-bolly-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.beagu-bolly-pick-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 12px;border:1px solid #d9e3f3;border-radius:16px;background:#fff;font:inherit;color:#162642;cursor:pointer;min-width:0}
+.beagu-bolly-pick-card.is-current{border-color:#1d4ed8;background:#f4f8ff;box-shadow:0 0 0 2px rgba(29,78,216,.14)}
+.beagu-bolly-pick-card:disabled{opacity:.6;cursor:wait}
+.beagu-bolly-pick-art{display:flex;align-items:center;justify-content:center;width:100%;min-height:76px;border-radius:12px;background:radial-gradient(circle at 50% 45%,#f6f9ff 0%,#e9f1ff 100%);padding:6px}
+.beagu-bolly-pick-art svg{width:64px;height:auto;display:block}
+.beagu-bolly-pick-name{font-size:13px;font-weight:800;line-height:1.35;text-align:center;word-break:keep-all}
+.beagu-bolly-pick-badge{font-size:11.5px;font-weight:750;color:#3458c8}
+.beagu-bolly-pick-card.is-current .beagu-bolly-pick-badge{color:#fff;background:#1d4ed8;border-radius:999px;padding:2px 8px}
+.beagu-bolly-picker-note{margin:12px 2px 0;font-size:12.5px;line-height:1.6;color:#52647d;word-break:keep-all}
+.beagu-bolly-picker-foot{margin-top:8px;display:flex;justify-content:flex-end}
+.beagu-bolly-picker-store{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid #dce5f1;background:#fff;color:#3458c8;font-size:13px;font-weight:750;text-decoration:none}
+.beagu-bolly-picker-store:hover{background:#f4f8ff}
+</style>
+<script defer src="js/beagu-bolly-avatar-picker-v1.js?v=20261227-v202228n"></script>
 </body>
 </html>

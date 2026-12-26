@@ -43,7 +43,7 @@ check('lost: directs to reissue input card', dialog.includes('「설문 후 받�
 check('lost: card-only anonymous intake, not general chat', dialog.includes('그 입력란에만 적으면 되고') && dialog.includes('질문 기록과 따로 익명으로 접수돼요'));
 
 // ② 적립코드 — 회원증 선생성 필수·추가 100개처럼 읽히던 문구 교체
-const accrualExact = '적립코드를 등록하면 Lv.1까지 부족한 배구공을 채울 수 있어요(회원당 1회, 이미 Lv.1 이상은 중복 적립 없음). 회원번호가 없다면 등록할 때 자동으로 만들어져요.';
+const accrualExact = '적립코드를 등록하면 Lv.2까지 부족한 배구공을 채울 수 있어요. 만약 회원번호가 없다면 구글폼즈 설문에 응하고 받은 적립코드를 입력하면 자동으로 레벨2 회원증이 발급돼요.';
 check('accrual: unified sentence present', dialog.includes(accrualExact));
 check('accrual: old pre-create / add-100 wording gone', !dialog.includes('회원증 메뉴에서 회원증을 만들고') && !dialog.includes('배구공 100개, 레벨 1이 됩니다'));
 

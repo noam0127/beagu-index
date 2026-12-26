@@ -115,7 +115,7 @@ check('changed scripts parse', true);
   check('#110 site invite uses site_invite + ?site_ref=', memberHtml.includes('id="memberCardSiteInviteLink" type="text" readonly aria-label="사이트 입장 초대 링크"') && memberHtml.includes('id="copyMemberSiteInvite"') && memberJs.includes("api('site_invite', {})") && memberJs.includes("'https://baeguindex.com/?site_ref='"));
   check('#110 both invites Lv.1 gated', memberJs.includes("copyInviteBtn.textContent = '설문 초대 링크 만들기';") && memberJs.includes("copySiteInviteBtn.textContent = '사이트 초대 링크 만들기';") && memberJs.includes('LV1_REQUIRED'));
   // v2.02.28m: 회원증 CSS·JS 로더 키를 m 으로 올렸다(회원번호 생성기·구독 Lv.0 문구).
-  check('#110 member card keys m', memberHtml.includes('styles/beagu-member-card-v1.css?v=20261227-v202228m') && memberHtml.includes('js/beagu-member-card-v1.js?v=20261227-v202228m') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202228m'));
+  check('#110 member card keys n', memberHtml.includes('styles/beagu-member-card-v1.css?v=20261227-v202228n') && memberHtml.includes('js/beagu-member-card-v1.js?v=20261227-v202228n') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202228n'));
 }
 
 // ── 4. #111·#112·#113 survey ───────────────────────────────────────────────
@@ -130,7 +130,7 @@ check('changed scripts parse', true);
   check('#113 year filter is centered button group', historyJs.includes("make('div','tc-ha-years')") && historyJs.includes("group.setAttribute('role','group')") && historyJs.includes("b.setAttribute('aria-pressed'") && historyJs.includes('years=d.years.slice().reverse()'));
   check('#113 filter/tabs centered CSS', survey.includes('.tc-ha-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:13px}') && survey.includes('.tc-ha-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px;margin-inline:auto;') && survey.includes('.tc-ha-years{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px}'));
   check('#113 year buttons selected style', survey.includes('.tc-ha-years button[aria-pressed="true"]{color:#fff;background:#3458c8;border-color:#3458c8}'));
-  check('#113 survey history i / participate self-survey l keys', survey.includes(`js/beagu-history-participation-v12802.js?v=${REV}`) && participate.includes('js/beagu-self-survey-v1.js?v=20261227-v202228l'));
+  check('#113 survey history i / participate self-survey l keys', survey.includes(`js/beagu-history-participation-v12802.js?v=${REV}`) && participate.includes('js/beagu-self-survey-v1.js?v=20261227-v202228n'));
 }
 
 // ── 5. #114 honor-hall 최상단 집단 요약 상자 삭제 ─────────────────────────────

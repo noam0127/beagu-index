@@ -4,6 +4,10 @@
   const params = new URLSearchParams(location.search);
   const ref = isShortLink ? location.hash.slice(1) : params.get('ref');
   if (!isShortLink && !params.has('ref')) return;
+  // v2.02.28n: 8자리 또는 64hex 레거시 추천 링크만 옛 Google Forms 추천(beagu-referral-checkin-v1) 경로를 탄다.
+  // 10~12자리 설문 참여 초대 코드(?ref=CODE)는 자체설문(beagu-self-survey-v1.js)이 invite_code 로 보낸다.
+  const rawRef = typeof ref === 'string' ? ref.trim() : '';
+  const legacyRef = /^(?:[a-f0-9]{64}|[A-Za-z0-9_-]{8})$/.test(rawRef);
   const notice = document.getElementById('referralNotice');
   const fallback = document.getElementById('referralFallback');
   const feedback = document.getElementById('referralSubmitFeedback');
@@ -11,7 +15,7 @@
   const cfg = window.BEAGU_REFERRAL_FORM_CONFIG || {};
   const CHECKIN_URL = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-referral-checkin-v1';
   const CHECKIN_TIMEOUT_MS = 12000;
-  const validRef = /^(?:[a-f0-9]{64}|[A-Za-z0-9_-]{8})$/.test(ref || '');
+  const validRef = legacyRef;
   const validEntry = /^entry\.\d{3,20}$/.test(cfg.entryName || '');
   let inFlight = false, redirected = false, attempt = 0, respondent = '';
   function show(message) {
@@ -36,7 +40,15 @@
     try { localStorage.setItem(key, created); } catch (_) {}
     return created;
   }
-  if (!validRef) { failure('올바르지 않은 추천 링크입니다. 일반 설문을 이용해 주세요.'); return; }
+  if (!validRef) {
+    // 신규 설문 참여 초대 코드·잘못된 코드는 여기서 멈춘다 — 오류 배너를 띄우지 않는다(자체설문이 invite_code 로 보낸다).
+    document.documentElement.classList.remove('beagu-referral-pending');
+    if (notice) notice.hidden = true;
+    if (fallback) fallback.hidden = true;
+    if (feedback) feedback.textContent = '';
+    if (retry) retry.hidden = true;
+    return;
+  }
   if (!validEntry) { failure('추천 설문 연결을 확인할 수 없습니다. 일반 설문을 이용해 주세요.'); return; }
   let formTarget;
   try {
@@ -64,7 +76,7 @@
           method: 'POST', cache: 'no-store',
           headers: {'Content-Type': 'application/json'},
           ...(controller ? {signal: controller.signal} : {}),
-          body: JSON.stringify({action: 'checkin', ref, respondent})
+          body: JSON.stringify({action: 'checkin', ref: rawRef, respondent})
         });
         const data = await res.json().catch(() => ({}));
         return {res, data};

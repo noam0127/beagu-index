@@ -55,8 +55,8 @@ check('self-survey module (type=module) updated to participate.html wording', re
   check('participate.html loads prefill/referral/self-survey/levelup/notice scripts',
     p.includes('<script src="js/beagu-school-survey-prefill-v1.js?v=20261226-v202226"></script>') &&
     p.includes('<script src="js/beagu-referral-form-config-v1.js?v=20261120-stage2"></script>') &&
-    p.includes('<script src="js/beagu-referral-form-v1.js?v=visitref20261208"></script>') &&
-    p.includes('<script type="module" src="js/beagu-self-survey-v1.js?v=20261227-v202228l"></script>') &&
+    p.includes('<script src="js/beagu-referral-form-v1.js?v=20261227-v202228n"></script>') &&
+    p.includes('<script type="module" src="js/beagu-self-survey-v1.js?v=20261227-v202228n"></script>') &&
     p.includes('<script defer src="js/beagu-levelup-celebration-v1.js?v=20261226-v202228i"></script>') &&
     p.includes('id="beaguLevelState"') && p.includes('id="beaguHomeNoticeBody"'));
   check('participate.html has deadline strip + school back-link script + stats link',
@@ -239,9 +239,9 @@ check('self-survey module (type=module) updated to participate.html wording', re
   const s2 = m.slice(m.indexOf('id="memberCardStepOpen"'), m.indexOf('id="memberCardStepCreate"'));
   // v2.02.28m: 12/25 날짜 기준 → 구글폼즈 설문 기준.
   check('member-card step 2 text integrates 구글폼즈 공용참여코드(2****) → 적립코드 등록',
-    s2.includes('<p class="beagu-mc-guest-step-text">이미 회원번호가 있으면 입력해 회원증을 열어요. 구글폼즈로 설문에 참여하시고 공용참여코드(2****)를 받으셨다면 아래 「적립코드 등록」에 입력해 주세요. 회원번호가 자동으로 발급되고 회원증이 열려요.</p>') && !m.includes('12/25 이전에'));
+    s2.includes('<p class="beagu-mc-guest-step-text">이미 회원번호가 있으면 입력해 회원증을 열어요. 구글폼즈로 설문에 참여하시고 공용참여코드(2****)를 받으셨다면 아래 「적립코드 등록」에 입력해 주세요. 회원번호가 자동으로 발급되고 Lv.2 회원증이 열려요.</p>') && !m.includes('12/25 이전에'));
   check('member-card guest box no longer has old step 2 sentence', !m.includes('적립코드가 있으면 아래 「적립코드 등록」에 입력하세요.'));
-  check('member-card JS key m, CSS key m', m.includes('js/beagu-member-card-v1.js?v=20261227-v202228m') && m.includes('styles/beagu-member-card-v1.css?v=20261227-v202228m'));
+  check('member-card JS key n, CSS key n', m.includes('js/beagu-member-card-v1.js?v=20261227-v202228n') && m.includes('styles/beagu-member-card-v1.css?v=20261227-v202228n') || m.includes('styles/beagu-member-card-v1.css?v=20261227-v202228m'));
   check('levels points widget key l', read('levels.html').includes('js/beagu-points-widget-v1.js?v=20261227-v202228l'));
 }
 

@@ -435,6 +435,26 @@ function getDeviceHashStub() {
   }
 }
 
+// v2.02.28n — 설문 참여 초대 링크(?ref=CODE) 를 자체설문 시작(invite_code)으로 넘긴다.
+//   · URL ?ref= 가 8~12자리 영숫자/하이픈/언더스코어(^[A-Za-z0-9_-]{8,12}$)면 sessionStorage 에 보관하고,
+//     start 요청 본문에 invite_code 로 함께 보낸다(beagu-survey-api v5 → beagu_survey_start_v1).
+//   · 8자리·64hex 레거시 추천 링크는 예전처럼 beagu-referral-form-v1.js 가 맡는다(값이 survey_invite_codes_v1 에 없으면 서버가 조용히 무시).
+const SURVEY_INVITE_KEY = "beagu-survey-invite-ref-v1";
+const SURVEY_INVITE_RE = /^[A-Za-z0-9_-]{8,12}$/;
+function getSurveyInviteCode() {
+  try {
+    const raw = new URLSearchParams(location.search).get("ref");
+    const fromUrl = raw ? String(raw).trim() : "";
+    if (SURVEY_INVITE_RE.test(fromUrl)) {
+      try { sessionStorage.setItem(SURVEY_INVITE_KEY, fromUrl); } catch (_) { /* 저장소를 못 쓰면 이번 시작에만 */ }
+      return fromUrl;
+    }
+    const saved = sessionStorage.getItem(SURVEY_INVITE_KEY) || localStorage.getItem(SURVEY_INVITE_KEY) || "";
+    if (SURVEY_INVITE_RE.test(saved)) return saved;
+  } catch (_) { /* location·저장소 접근 불가 시 초대 코드 없이 진행 */ }
+  return "";
+}
+
 async function callSurveyApi(action, payload) {
   const base = typeof window !== "undefined" && window.SUPABASE_URL
     ? `${window.SUPABASE_URL}/functions/v1/beagu-survey-api`
@@ -1358,7 +1378,8 @@ function mountSelfSurvey() {
       if (!state.sessionId) {
         setSaveState("설문 세션을 준비하고 있어요…");
         try {
-          const started = await callSurveyApi("start", { device_hash: getDeviceHashStub() });
+          const inviteCode = getSurveyInviteCode();
+          const started = await callSurveyApi("start", { device_hash: getDeviceHashStub(), ...(inviteCode ? { invite_code: inviteCode } : {}) });
           const sid = started?.session_id ?? started?.session?.session_id ?? started?.session?.id ?? null;
           if (sid) state.sessionId = sid;
           if (state.sessionId && state.school?.school_id) {

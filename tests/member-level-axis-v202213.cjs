@@ -37,10 +37,10 @@ const stops = [...panel.matchAll(stopRe)].map((m) => ({ level: Number(m[1]), bod
 check('three axis stops in DOM order 0,1,2', stops.length === 3 && stops.map((s) => s.level).join(',') === '0,1,2');
 check('each stop has dot + body + here marker', stops.every((s) => s.body.includes('<span class="beagu-mc-axis-dot" aria-hidden="true"></span>') && s.body.includes('<div class="beagu-mc-axis-body">') && s.body.includes('<span class="beagu-mc-axis-here">지금 여기</span>')));
 check('lv badges', stops.map((s) => (s.body.match(/<span class="beagu-mc-axis-lv">([^<]+)<\/span>/) || [])[1]).join('|') === 'Lv.0|Lv.1|Lv.2');
-check('level keys: 기본 공개 · 설문·코드 100 · 초대 200', stops.map((s) => (s.body.match(/<span class="beagu-mc-axis-key">([^<]+)<\/span>/) || [])[1]).join('|') === '기본 공개|설문·코드 100|초대 200');
-check('level descriptions', stops[0].body.includes('회원번호 만들기 · 학교 검색·기본 정보 · 회원증 보유 시 학교 구독'));
-check('level 1 description', stops[1].body.includes('1스테이지 설문 또는 적립코드 · 배구공 100개'));
-check('level 2 description', stops[2].body.includes('2~5스테이지 누적 또는 유효 초대 1명 · 배구공 200개'));
+check('level keys: 기본 공개 · 설문 1단계 100 · 설문·초대 200', stops.map((s) => (s.body.match(/<span class="beagu-mc-axis-key">([^<]+)<\/span>/) || [])[1]).join('|') === '기본 공개|설문 1단계 100|설문·초대 200');
+check('level descriptions', stops[0].body.includes('회원번호가 든 회원증 보유 · 학교 검색·기본 정보 · 구독·내 대화 저장 등 개인화'));
+check('level 1 description', stops[1].body.includes('1스테이지 설문 완료 · 배구공 100개'));
+check('level 2 description', stops[2].body.includes('설문 2~5스테이지 누적 또는 동료 초대 1명(+100개) · 배구공 200개'));
 check('here marker appears exactly 3 times (hidden unless current)', (panel.match(/beagu-mc-axis-here">지금 여기/g) || []).length === 3);
 
 check('hint is one-line axis-now', panel.includes('<p class="beagu-mc-axis-now" id="memberCardHint">'));
@@ -58,8 +58,8 @@ check('member number auto-issue toggle/button kept', html.includes('id="memberNu
 check('toggles unchanged count (6 member toggles)', (html.match(/class="beagu-mc-panel beagu-mc-toggle(?: |")/g) || []).length >= 6);
 
 // 캐시 키
-check('css cache key v202228m', html.includes('styles/beagu-member-card-v1.css?v=20261227-v202228m'));
-check('js cache key v202228m', html.includes('js/beagu-member-card-v1.js?v=20261227-v202228m'));
+check('css cache key v202228n', html.includes('styles/beagu-member-card-v1.css?v=20261227-v202228n'));
+check('js cache key v202228n', html.includes('js/beagu-member-card-v1.js?v=20261227-v202228n'));
 check('css key not on store.html contract', read('store.html').includes('styles/beagu-member-card-v1.css?v='));
 
 // ── 2. CSS ──────────────────────────────────────────────────────────────────

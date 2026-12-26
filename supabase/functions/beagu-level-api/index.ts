@@ -226,6 +226,34 @@ Deno.serve(async(req:Request)=>{
     return send({error:'MEMBER_ISSUE_UNAVAILABLE'},503,origin);
    return send({token:session,member_number:data.member_number,memberId:data.memberId,level:0,accountLevel:0,authKind:'personal',expires_at:data.expires_at},200,origin);
   }
+  // v2.02.28n 로컬 배치 13차: 사이트 입장 초대 코드(site_invite) — Lv.1 이상 개인 회원 1인 1코드(10자리) 발급/반환.
+  if(body.action==='site_invite'){
+   if(Object.keys(body).some(k=>k!=='action'))return send({error:'INVALID_REQUEST'},400,origin);
+   const cur=await check(req);
+   if(!cur)return send({error:'AUTH_REQUIRED'},401,origin);
+   const mid=(cur as any).member_id||null;
+   if(!mid)return send({error:'MEMBER_REQUIRED'},403,origin);
+   const {data,error}=await admin.rpc('beagu_site_invite_v1',{p_member_id:mid});
+   if(error||!data)return send({error:'SITE_INVITE_UNAVAILABLE'},503,origin);
+   if(data.ok===false){const reason=String(data.error||'SITE_INVITE_UNAVAILABLE');return send(data,reason==='AUTH_REQUIRED'?401:reason==='LV1_REQUIRED'?403:400,origin);}
+   if(typeof data.code!=='string'||!/^[A-HJ-NP-Z2-9]{10}$/.test(data.code))return send({error:'SITE_INVITE_UNAVAILABLE'},503,origin);
+   return send(data,200,origin);
+  }
+  // v2.02.28n 로컬 배치 13차: 사이트 입장 초대 첫 방문(site_visit) — 방문자 1명당 1회 +10 배구공(SITE_INVITE) 멱등 적립.
+  if(body.action==='site_visit'){
+   if(Object.keys(body).some(k=>k!=='action'&&k!=='code'&&k!=='visitor'))return send({error:'INVALID_REQUEST'},400,origin);
+   const code=typeof body.code==='string'?body.code.trim().toUpperCase():'';
+   const visitor=typeof body.visitor==='string'?body.visitor.trim():'';
+   if(!/^[A-HJ-NP-Z2-9]{10}$/.test(code))return send({error:'INVALID_CODE'},400,origin);
+   if(!/^[a-f0-9]{64}$/.test(visitor))return send({error:'INVALID_VISITOR'},400,origin);
+   let visitorMemberId:string|null=null;
+   const raw=(req.headers.get('X-Beagu-Session')||'').trim();
+   if(/^[a-f0-9]{64}$/.test(raw)){try{const cur=await check(req);visitorMemberId=cur?(cur as any).member_id||null:null;}catch(_){visitorMemberId=null;}}
+   const {data,error}=await admin.rpc('beagu_site_invite_visit_v1',{p_code:code,p_visitor_hash:await hash(visitor),p_visitor_member_id:visitorMemberId});
+   if(error||!data)return send({error:'SITE_VISIT_UNAVAILABLE'},503,origin);
+   if(data.ok===false)return send(data,400,origin);
+   return send(data,200,origin);
+  }
   // Optional celebration claim runs only after the client has verified and stored its session.
   // No claim during ordinary verify/restore, legacy login, or protected school reads.
   if(body.action==='claim_level2_welcome'){

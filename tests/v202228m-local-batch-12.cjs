@@ -114,10 +114,10 @@ for (const [name, src] of [
   check('member-card old turnstile create button removed', !html.includes('id="createMemberCode"') && !html.includes('Lv.0 회원증만 필요하면'));
   check('member-card has generator feedback live region', s3.includes('id="issueLv0Feedback" role="status" aria-live="polite"'));
   check('member-card generator CSS widens the longer label', css.includes('.beagu-mc-guest-steps #issueLv0Btn { width: auto; max-width: 64%;'));
-  check('member-card step 2 uses 구글폼즈 wording, not 12/25', html.includes('구글폼즈로 설문에 참여하시고 공용참여코드(2****)를 받으셨다면 아래 「적립코드 등록」에 입력해 주세요. 회원번호가 자동으로 발급되고 회원증이 열려요.') && !html.includes('12/25 이전에'));
-  check('member-card benefits: Lv.0 names 학교 구독, Lv.1 no longer lists it', html.includes('<p>회원증(회원번호) 만들기, 학교 검색·공개 기본정보·게임포인트. 회원증이 있으면 학교 구독 같은 개인 기능을 쓸 수 있어요. 설문·적립코드 외의 적립은 99개까지.</p>') && html.includes('<p>배구공 100개. 2023~2025 공개 조사결과·역대자료·하트 보내기, 내 대화 저장. 적립코드로도 최대 100개까지.</p>'));
-  check('member-card axis Lv.0 desc mentions subscription', html.includes('회원번호 만들기 · 학교 검색·기본 정보 · 회원증 보유 시 학교 구독'));
-  check('member-card loads m keys (member-card JS, stage1 JS, CSS)', html.includes(`js/beagu-member-card-v1.js?v=${M}`) && html.includes(`js/beagu-member-stage1-v1.js?v=${M}`) && html.includes(`styles/beagu-member-card-v1.css?v=${M}`) && read('store.html').includes(`styles/beagu-member-card-v1.css?v=${M}`));
+  check('member-card step 2 uses 구글폼즈 wording, not 12/25', html.includes('구글폼즈로 설문에 참여하시고 공용참여코드(2****)를 받으셨다면 아래 「적립코드 등록」에 입력해 주세요. 회원번호가 자동으로 발급되고 Lv.2 회원증이 열려요.') && !html.includes('12/25 이전에'));
+  check('member-card benefits: Lv.0 names 학교 구독, Lv.1 no longer lists it', html.includes('<p>비회원은 회원증 없이 기본 공개 정보만 볼 수 있어요. 회원번호가 든 회원증(Lv.0)이 있으면 학교 구독·내 대화 저장 같은 개인화 기능을 쓸 수 있어요. 설문·적립코드 외의 적립은 99개까지.</p>') && html.includes('<p>배구공 100개(설문 1스테이지 완료). 2023~2025 공개 조사결과·역대자료·하트 보내기, 내 대화 저장.</p>'));
+  check('member-card axis Lv.0 desc mentions personalization', html.includes('회원번호가 든 회원증 보유 · 학교 검색·기본 정보 · 구독·내 대화 저장 등 개인화'));
+  check('member-card loads n keys (member-card JS, CSS) + m (stage1 JS)', html.includes('js/beagu-member-card-v1.js?v=20261227-v202228n') && html.includes(`js/beagu-member-stage1-v1.js?v=${M}`) && html.includes('styles/beagu-member-card-v1.css?v=20261227-v202228n') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202228n'));
   check('member-card JS posts issue_lv0 and stores the Lv.0 session', js.includes("body: JSON.stringify({ action: 'issue_lv0' })") && js.includes('setToken(issuedToken, 0);') && js.includes("issueLv0Btn?.addEventListener('click', () => { void issueLv0Member(); });"));
   check('member-card JS validates server-issued number/token/level', js.includes('data.level !== 0') && js.includes('/^[a-f0-9]{64}$/.test(data.token || \'\')') && js.includes('/^[A-HJ-NP-Z2-9]{10}$/.test(code)'));
   check('member-card JS shows issued number and announces login events', js.includes("'회원번호를 만들었어요. Lv.0 회원번호 ' + code") && js.includes("new CustomEvent('beagu:participation-authenticated', { detail: { token: issuedToken, level: 0, authKind: 'personal', accountLevel: 0, provisional: false, memberNumber: code, createdLv0: true } })"));
@@ -144,13 +144,13 @@ for (const [name, src] of [
   check('faq no old Lv.1-only subscription wording', !faq.includes('Lv.1 이상 회원번호로 로그인한 뒤') && !faq.includes('적립코드 세션이나 Lv.0 회원번호로는 구독할 수 없어요'));
 
   const gl = read('guide-levels.html');
-  check('guide-levels table Lv.0 mentions 회원증 보유 시 구독 + 생성기', gl.includes('회원증(회원번호)이 있으면 학교 구독 같은 개인 기능') && gl.includes('「회원번호 즉시 만들기 (Lv.0)」'));
+  check('guide-levels table Lv.0 mentions 회원번호가 든 회원증 보유·구독 + 생성기', gl.includes('회원번호가 든 회원증 보유 · 학교 구독·내 대화 저장 등 개인화 가능') && gl.includes('「회원번호 즉시 만들기 (Lv.0)」'));
   check('guide-levels 구독 section rewritten to Lv.0', gl.includes('구독은 회원증(회원번호)으로 로그인한 회원이면 Lv.0부터 쓸 수 있어요.') && gl.includes('Lv.0부터 학교 카드·상세의 <strong>+ 구독</strong>으로 관심 학교를 모을 수 있어요.'));
   check('guide-levels old Lv.0-blocked wording removed', !gl.includes('공통비밀번호나 Lv.0 코드로는 구독할 수 없습니다') && !gl.includes('Lv.1부터 학교 카드'));
 
   const lv = read('levels.html');
   check('levels 회원번호 note mentions generator + Lv.0 subscription', lv.includes('회원증 화면에서 「회원번호 즉시 만들기 (Lv.0)」로 바로 만들 수도 있는 내 전용 번호예요. 학교를 구독하려면 회원번호로 로그인하면 돼요(Lv.0부터).'));
-  check('levels LEVEL 0 card lists 회원증 보유 시 구독', lv.includes('회원증(회원번호) 만들기 · 회원증 보유 시 학교 구독 같은 개인 기능'));
+  check('levels LEVEL 0 card lists Lv.0 회원 개인화', lv.includes('Lv.0: 회원번호가 든 회원증 보유 · 학교 구독·내 대화 저장 등 개인화 가능'));
 
   check('methodology subscription hint Lv.0 (sort criteria stay Lv.1)', read('methodology.html').includes('마음에 드는 학교는 <strong>+ 구독</strong>으로 모아 두세요(Lv.0부터, 회원증 보유 시).') && read('methodology.html').includes('정렬할 수 있어요(Lv.1부터)'));
   check('guide-region-sort subscription hint Lv.0', read('guide-region-sort.html').includes('마음에 드는 학교는 <strong>+ 구독</strong>으로 모아 둘 수 있어요(Lv.0부터, 회원증 보유 시).'));
@@ -168,7 +168,7 @@ for (const [name, src] of [
     const ok = name === 'faq' ? a.includes('회원증(회원번호)만 있으면 Lv.0부터 학교를 구독할 수 있어요.')
       : name === 'methodology' ? a.includes('모아 두세요(Lv.0부터, 회원증 보유 시)')
       : name === 'release-policy' ? a.includes('구독은 회원증(회원번호)이 있으면 Lv.0부터 쓸 수 있어요.')
-      : a.includes('인증 없이 누구나 시작할 수 있고, 회원증(회원번호)이 있으면 Lv.0부터 학교 구독 같은 개인 기능을 쓸 수 있어요.');
+      : a.includes('비회원은 회원증이 없어 기본 공개 정보만 볼 수 있어요. 회원번호가 든 회원증(Lv.0)이 있으면 학교 구독·내 대화 저장 같은 개인화 기능을 Lv.0부터 쓸 수 있어요.');
     check('agent guide regenerated with Lv.0 wording: ' + f, ok);
   }
   check('agents JSON regenerated too', JSON.parse(read('agents/faq.json')).content.includes('회원증(회원번호)만 있으면 Lv.0부터 학교를 구독할 수 있어요.') && JSON.parse(read('agents/release-policy.json')).content.includes('구독은 회원증(회원번호)이 있으면 Lv.0부터 쓸 수 있어요.'));

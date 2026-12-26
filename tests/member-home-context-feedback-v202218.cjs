@@ -65,8 +65,8 @@ const pages = ['index.html', 'school-qa.html'];
   check('issue button kept after box', cap.includes('id="memberNumberIssueBtn"'));
   check('bottom copy button kept', html.includes('<button type="button" class="beagu-mc-btn secondary" id="copyMemberNumber">회원번호 복사</button>'));
   check('no card foot added', !cap.includes('beagu-mc-card-foot'));
-  check('cache keys bumped to v202228m', html.includes('styles/beagu-member-card-v1.css?v=20261227-v202228m') && html.includes('js/beagu-member-card-v1.js?v=20261227-v202228m'));
-  check('store css key bumped too', read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202228m'));
+  check('cache keys bumped to v202228n', html.includes('styles/beagu-member-card-v1.css?v=20261227-v202228n') && html.includes('js/beagu-member-card-v1.js?v=20261227-v202228n'));
+  check('store css key bumped too', read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202228n'));
 }
 
 // ── 3. CSS — 강조 상자·복사 버튼·피드백 ────────────────────────────────────
@@ -114,7 +114,7 @@ for (const file of pages) {
   check(file + ' inline app found', !!m);
   const script = m[1];
 
-  check(file + ' code card copy is one short line', script.includes('"회원번호나 적립코드를 입력하면 배구공 100개로 Lv.1이 열려요. " +') &&
+  check(file + ' code card copy is one short line', script.includes('"회원번호나 적립코드를 입력하면 배구공이 채워져 Lv.1·Lv.2가 열려요. " +') &&
     script.includes('"학교별 분석·개선책과 내 대화 저장이 함께 열립니다.";'));
   for (const old of [
     '비회원·Lv.0으로는 공개 정보까지만 볼 수 있어요',

@@ -15,6 +15,8 @@
   const SURVEY_TOKEN_KEY = 'beagu_self_survey_token_v1';
 
   const guest = byId('memberCardGuest');
+  // v2.02.28n: 회원증이 없을 때만 보이는 빈 회원증 미리보기(#memberCardEmptyPreview)
+  const emptyPreview = byId('memberCardEmptyPreview');
   const guestText = byId('memberCardGuestText');
   const loginBtn = byId('memberCardLoginBtn');
   const statusEl = byId('memberCardStatus');
@@ -121,6 +123,7 @@
     state.shared = false;
     app.hidden = true;
     guest.hidden = false;
+    if (emptyPreview) emptyPreview.hidden = false;
     if (guestTitle) guestTitle.textContent = GUEST_TITLE_TEXT;
     const message = text || GUEST_GUIDE_TEXT;
     if (guestText) {
@@ -149,6 +152,7 @@
 
   function showApp() {
     guest.hidden = true;
+    if (emptyPreview) emptyPreview.hidden = true;
     app.hidden = false;
     const statusPanel = byId('memberStatusPanel');
     if (statusPanel) statusPanel.hidden = true;

@@ -162,23 +162,50 @@
     if (ballCountEl) ballCountEl.textContent = fmt(total);
     accountText.textContent = 'Lv.' + level + ' · 보유 배구공 ' + fmt(total) + '개';
   }
-  // v2.02.28: 동료 사이트 초대 링크 발급(1건당 +10개) — Lv.1 이상 회원. 서버 site_invite 액션.
-  const siteInviteBtn = document.getElementById('storeSiteInviteBtn');
-  if (siteInviteBtn) siteInviteBtn.addEventListener('click', async () => {
+  // v2.02.28n: 스토어 「동료 설문 초대」·「동료 사이트 초대」 버튼은 화면 이동 없이 그 자리에서 초대 링크를 만들어
+  // 클립보드로 바로 복사한다.
+  //   · 동료 설문 초대 → referral_code(issue:true) → https://baeguindex.com/participate.html?ref=<code> (+100개/명)
+  //   · 동료 사이트 초대 → site_invite → https://baeguindex.com/?site_ref=<code> (+10개/명)
+  //   · 비로그인·Lv.0·적립코드(공유) 세션은 「Lv.1 이상 회원번호로 로그인하면 만들 수 있어요.」 안내만 띄운다.
+  const INVITE_LOGIN_NEEDED = 'Lv.1 이상 회원번호로 로그인하면 만들 수 있어요.';
+  function referralInviteUrl(code) {
+    return code ? 'https://baeguindex.com/participate.html?ref=' + encodeURIComponent(code) : '';
+  }
+  function siteInviteUrl(code) {
+    return code ? 'https://baeguindex.com/?site_ref=' + encodeURIComponent(code) : '';
+  }
+  async function copyInviteLink(button, kind) {
+    const isSite = kind === 'site';
     const token = getToken();
-    if (!/^[a-f0-9]{64}$/.test(token)) { setFeedback('동료 사이트 초대 링크는 회원증에서 회원번호로 로그인하면 만들 수 있어요.', true); return; }
-    siteInviteBtn.disabled = true;
+    state.token = token;
+    if (!/^[a-f0-9]{64}$/.test(token)) { setFeedback(INVITE_LOGIN_NEEDED, true); return; }
+    if (!state.summary) {
+      const probe = await api('store_summary').catch(() => null);
+      if (probe && probe.ok && probe.data && probe.data.ok !== false) state.summary = probe.data;
+    }
+    if (state.summary && Number(state.summary.level ?? 0) < 1) { setFeedback(INVITE_LOGIN_NEEDED, true); return; }
+    button.disabled = true;
     try {
-      const res = await api('site_invite', {});
+      const res = isSite ? await api('site_invite', {}) : await api('referral_code', { issue: true });
+      const err = String(res.data?.error || '');
+      if (err === 'LV1_REQUIRED' || err === 'LEVEL1_REQUIRED' || res.status === 403) { setFeedback(INVITE_LOGIN_NEEDED, true); return; }
+      if (res.status === 401 || err === 'AUTH_REQUIRED') { setFeedback('로그인이 만료됐어요. 회원증에서 회원번호로 다시 로그인해 주세요.', true); return; }
       const code = res.ok && res.data && res.data.ok !== false ? String(res.data.code || '') : '';
-      if (res.data && res.data.error === 'LV1_REQUIRED') { setFeedback('동료 사이트 초대는 Lv.1 이상 회원부터 만들 수 있어요.', true); return; }
-      if (!code) { setFeedback('동료 사이트 초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.', true); return; }
-      const link = 'https://baeguindex.com/?site_ref=' + encodeURIComponent(code);
-      try { await navigator.clipboard.writeText(link); setFeedback('동료 사이트 초대 링크를 복사했어요. 동료가 이 링크로 처음 방문하면 +10개(1명당 1회) 적립돼요.'); }
-      catch (_) { setFeedback('초대 링크: ' + link); }
-    } catch (_) { setFeedback('동료 사이트 초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.', true); }
-    finally { siteInviteBtn.disabled = false; }
-  });
+      if (!code) { setFeedback((isSite ? '동료 사이트 초대' : '동료 설문 초대') + ' 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.', true); return; }
+      const link = isSite ? siteInviteUrl(code) : referralInviteUrl(code);
+      try {
+        await navigator.clipboard.writeText(link);
+        setFeedback(isSite
+          ? '동료 사이트 초대 링크를 복사했어요. 동료가 이 링크로 처음 방문하면 +10개(1명당 1회) 적립돼요.'
+          : '동료 설문 초대 링크를 복사했어요. 동료가 이 링크로 참여하면 +100개(1명당) 적립돼요.');
+      } catch (_) { setFeedback('초대 링크: ' + link); }
+    } catch (_) { setFeedback('초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.', true); }
+    finally { button.disabled = false; }
+  }
+  const surveyInviteBtn = document.getElementById('storeSurveyInviteBtn');
+  if (surveyInviteBtn) surveyInviteBtn.addEventListener('click', () => { void copyInviteLink(surveyInviteBtn, 'survey'); });
+  const siteInviteBtn = document.getElementById('storeSiteInviteBtn');
+  if (siteInviteBtn) siteInviteBtn.addEventListener('click', () => { void copyInviteLink(siteInviteBtn, 'site'); });
 
   async function load() {
     state.token = getToken();
