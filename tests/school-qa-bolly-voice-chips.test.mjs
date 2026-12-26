@@ -2558,3 +2558,112 @@ test("106회차b: 백업(Groq) 경량 프롬프트 — 새 근거 카드 1종(�
     resetEdgeHarness();
   }
 });
+
+
+test("107회차: 늘봄지원실장 복귀(682)·지정사업 만족·현임교 근무지속(685)·🧠 배치 115가 상담 경로로 가고 전용 후속 칩이 나온다", async () => {
+  for (const [q, chip] of [
+    ["늘봄지원실장 끝나면 원래 학교로 꼭 돌아가야 하나요?", "늘봄지원실장 복귀하면 원적교 의무인가요?"],
+    ["늘봄지원실장 임기 중에 파견교사 지원할 수 있나요?", "임기 중 파견·초빙 지원 되나요?"],
+    ["늘봄지원실장 복귀할 때 어느 시도가 제일 유리해요?", "복귀 선택권 넓은 시도는 어디인가요?"],
+    ["울산 늘봄지원실장 교단 복귀 인사 불이익", "늘봄지원실장 복귀하면 원적교 의무인가요?"],
+    ["임기제 교육연구사 임기 끝나고 초등교사로 복귀할 때 원적교 복귀 의무인가요?", "늘봄지원실장 복귀하면 원적교 의무인가요?"],
+    ["공모사업 있는 학교는 다 불만이 많고 떠나려고 하나요?", "학교 만족도와 계속 근무할 의향 차이"],
+    ["학교에 만족하는데 전보 가고 싶어요. 이상한가요?", "전보할 학교, 어떤 조건부터 볼까요?"],
+    ["근무지속의향 낮은 학교는 교직 이탈률 높죠?", "학교 만족도와 계속 근무할 의향 차이"],
+    ["사업 유무로 전보할 곳을 골라줘", "전보할 학교, 어떤 조건부터 볼까요?"],
+    ["학교 만족도와 계속 근무할 의향 차이", "학교 만족도와 계속 근무할 의향 차이"],
+    ["공모사업이 있는 학교 확인할 점", "공모사업이 있는 학교 확인할 점"],
+    ["공모사업이 만족도나 근무지속의향에 영향을 주나요?", "학교 만족도와 계속 근무할 의향 차이"],
+    ["학교 만족도가 높아도 전보 가고 싶은 마음이 드는데 괜찮나요?", "전보할 학교, 어떤 조건부터 볼까요?"],
+    ["분위기에 의해 체험학습을 하게 됐어요", "분위기에 의한 체험학습·학폭·민원"],
+    ["최연소 교사가 교장 옆에서 졸업장을 배달해요", "최연소 교사 졸업장 배달·특혜"],
+    ["교사만 특근 매식비 사용이 불가하고 행정실만 가능해요", "교사만 특근 매식비 불가"],
+    ["연수 출장 여비를 지급하지 않는 것을 당연시해요", "출장 여비 미지급 당연시"],
+    ["교실 복도쪽 창문 한 개가 투명유리예요", "투명유리·정수기 없음·모듈러 공사"],
+    ["특정 꿀 보직 및 필수 내정자가 있어요", "꿀 보직·내정자·저연차 부장 업무"],
+    ["재량휴업일이 하루도 없어요", "재량휴업일·상담주간 2회·숙박형 2회"],
+    ["모듈러 교실 공사 중이에요", "투명유리·정수기 없음·모듈러 공사"],
+    ["강도 높은 친목회가 있고 허울뿐인 민주적 문화예요", "강도 높은 친목회·허울뿐인 민주주의"],
+    ["학부모 상담주간이 연 2회 실시돼요", "재량휴업일·상담주간 2회·숙박형 2회"],
+    ["1년 임상에 공개수업 4회, IB 과정 운영, 6학급이에요", "공개수업 4회·임상·IB·오케스트라"],
+    ["의원면직 및 중도 퇴직자가 2명 발생했어요", "의원면직·중도 퇴직자"],
+    ["조퇴를 자유롭게 사용할 수 없고 복무 규정이 엄격해요", "조퇴 자유 못 함·복무 규정 엄격"],
+    ["학부모 상담주간 연 2회·현장체험학습 연 2회·수학여행 1박 2일", "재량휴업일·상담주간 2회·숙박형 2회"],
+    ["동학년에 따라 분위기가 많이 다름", "동학년 분위기·학년 배정"],
+    ["저연차 교사에게 부장 업무가 떠넘겨져요", "꿀 보직·내정자·저연차 부장 업무"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.equal(r.data.intent, "teacher_support", q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // 새 블록 확인
+  resetEdgeHarness();
+  await askEdge("늘봄지원실장 끝나면 원래 학교로 꼭 돌아가야 하나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[늘봄지원실장 교단 복귀 인사 시도 차이 — 원적교 복귀 원칙과 의무근무를 구분한다(뮤즈 682, 2026-12-17 경상일보 보도)]"));
+  resetEdgeHarness();
+  await askEdge("공모사업 있는 학교는 다 불만이 많고 떠나려고 하나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[지정사업과 만족·현임교 근무지속 — 서로 다른 두 결과, 사업 유무로 전보를 결정하지 않는다(닷 685, H102)]"));
+  // 무회귀: 66회차 만족도 60%·근무지속의향 40% FAQ는 service_faq 유지
+  resetEdgeHarness();
+  const f66 = await askEdge("어떤 학교 만족도 긍정 60%, 근무지속의향 긍정 40%라면 만족하는 교사 중 20%가 떠나겠다는 뜻인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(f66.data.intent, "service_faq");
+  assert.equal(f66.data.title, "학교 만족도와 근무 지속 의향의 차이는 이탈 의향인가요?");
+  // 무회귀: 공모·지정사업 업무 부담(672·674) 경로 유지
+  for (const [q, chip] of [
+    ["공모사업 하는 학교는 일 많을까요?", "공모사업 학교 업무 부담 확인법"],
+    ["지정사업 운영하는 학교는 다 힘든가요?", "공모사업 학교 업무 부담 확인법"],
+    ["공모사업 많은 학교는 행사도 많겠죠?", "행사 종류 수와 실제 업무량 차이"],
+    ["연구학교에 가면 가산점도 받겠네요?", "연구학교·지정사업 가산점 확인"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+    assert.equal(getAssistantSystems().join("\n").includes("[지정사업과 만족·현임교 근무지속"), false, q);
+  }
+  // 무회귀: 늘봄선도학교 질문은 682 블록으로 새지 않는다
+  resetEdgeHarness();
+  const nb2 = await askEdge("늘봄선도학교이고 6학년 숙박형 수학여행이 예정되어 있어요", { level: 1, aiLevel: "basic" });
+  assert.equal((nb2.data.follow_ups || [])[0]?.label, "늘봄 선도학교 업무 범위");
+  assert.equal(getAssistantSystems().join("\n").includes("[늘봄지원실장 교단 복귀 인사 시도 차이"), false);
+  // 무회귀: 기존 시설·체험학습 강요 경로 유지
+  for (const [q, chip] of [
+    ["정수기·휴게실·교직원 화장실이 없고 방학 중 근무에 학년 간식비도 없어요", "정수기·휴게실·화장실 건의"],
+    ["현장체험학습을 강요하는 분위기예요", "현장체험학습 강요·학예회·운동회"],
+    ["한 학년이 모듈러 건물을 쓰는데 전자칠판이 없고 교직원 화장실도 층마다 달라요.", "업무전담팀과 소통 창구 만들기"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+});
+
+test("107회차: 백업(Groq) 경량 프롬프트 — 새 근거 카드 2종(늘봄지원실장 복귀·지정사업 만족·근무지속)이 예산 안에 들어간다", async () => {
+  const prevOrder = process.env.QA_AI_PROVIDER_ORDER;
+  process.env.QA_AI_PROVIDER_ORDER = "gemini,groq";
+  process.env.GROQ_API_KEY = "test-groq-key";
+  process.env.GROQ_MODEL = "openai/gpt-oss-120b";
+  try {
+    for (const [q, card] of [
+      ["늘봄지원실장 끝나면 원래 학교로 꼭 돌아가야 하나요?", "근거 카드 | 늘봄지원실장 교단 복귀 인사 시도 차이"],
+      ["늘봄지원실장 임기 중에 파견교사 지원할 수 있나요?", "근거 카드 | 늘봄지원실장 교단 복귀 인사 시도 차이"],
+      ["공모사업 있는 학교는 다 불만이 많고 떠나려고 하나요?", "근거 카드 | 지정사업과 만족·현임교 근무지속"],
+      ["학교에 만족하는데 전보 가고 싶어요. 이상한가요?", "근거 카드 | 지정사업과 만족·현임교 근무지속"],
+    ]) {
+      resetEdgeHarness();
+      setAssistantStatus(503);
+      const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+      assert.equal(r.data.reply_source, "ai", q);
+      const g = getGroqSystems().at(-1) ?? "";
+      assert.ok(g.includes(card), q + " :: " + g.slice(0, 120));
+      assert.ok(g.length <= 5700, `groq sys ${g.length}`);
+    }
+  } finally {
+    if (prevOrder === undefined) delete process.env.QA_AI_PROVIDER_ORDER; else process.env.QA_AI_PROVIDER_ORDER = prevOrder;
+    delete process.env.GROQ_API_KEY;
+    delete process.env.GROQ_MODEL;
+    resetEdgeHarness();
+  }
+});
