@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "round101",
+ "round": "round102",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -11487,7 +11487,7 @@
   {
    "id": "R96_ACCRUAL_FAQ",
    "group": "round96",
-   "source": "96회차 · 「적립코드는 어떻게 쓰나요?」 — 적립코드 전용 FAQ(회원증 화면 「적립코드 등록」·스토어에는 입력처 없음, member-card.html·store.html 코드 확인)",
+   "source": "96회차 · 「적립코드는 어떻게 쓰나요?」 — 적립코드 전용 FAQ(회원증 화면 「적립코드 등록」·스토어에는 입력처 없음, member-card.html·store.html 코드 확인) · 102회차 공유 노트 605·610 — 적립 산식 충돌 해소 전 임시 응대(부족분 충전 단정 제거)",
    "question": "적립코드는 어떻게 쓰나요?",
    "level": 0,
    "expect": {
@@ -11499,9 +11499,12 @@
      "입력창에 적립코드를 넣고 「적립코드 등록」 버튼",
      "스토어에는 적립코드를 넣는 곳이 없어요",
      "회원당 1회",
-     "최대 100개(Lv.1)",
+     "정확한 적립 개수는 확정 전이에요",
      "로그인하지 않았어도 적립코드를 등록하면 회원번호가 자동으로 발급",
-     "공용참여코드"
+     "공용참여코드",
+     "등록 전에 회원증에서 지금 모은 배구공 수를 확인해 두시고",
+     "이미 일부 배구공을 갖고 계시면 추가로 받는 개수가 안내와 다르게 보일 수 있어요",
+     "적립코드 값은 채팅창에 붙여넣지 마시고 회원증 화면의 「적립코드 등록」에 직접 넣어 주세요"
     ],
     "must_not_include": [
      "http"
@@ -12124,7 +12127,7 @@
   {
    "id": "R97_ACCRUAL_NO_MEMBERPASS",
    "group": "round97",
-   "source": "97회차 공유 노트 488(닷 웹탐험 016) — 적립코드 등록은 회원증 선생성이 필요 없다(회원당 1회·Lv.1까지 부족분만)",
+   "source": "97회차 공유 노트 488(닷 웹탐험 016) — 적립코드 등록은 회원증 선생성이 필요 없다(회원당 1회·Lv.1까지 부족분만) · 102회차 공유 노트 605·610 — 부족분 충전 단정 제거·임시 응대",
    "question": "적립코드 넣으면 100개 더 받아요?",
    "level": 0,
    "expect": {
@@ -12133,8 +12136,9 @@
     "title": "적립코드는 어떻게 쓰나요?",
     "must_include": [
      "회원증을 먼저 만들지 않아도 돼요",
-     "부족한 만큼 배구공을 채워 최대 100개(Lv.1)까지 받아요",
-     "회원당 1회만 적립되고, 이미 Lv.1(배구공 100개) 이상이면 중복 적립되지 않아요"
+     "회원당 1회만 등록할 수 있고, 이미 Lv.1(배구공 100개) 이상이면 추가로 적립되지 않아요",
+     "정확한 적립 개수는 확정 전이에요",
+     "이미 일부 배구공을 갖고 계시면 추가로 받는 개수가 안내와 다르게 보일 수 있어요"
     ],
     "follow_ups_min": 3,
     "daily_used": 0
@@ -13805,6 +13809,405 @@
     ],
     "follow_ups_first_label": "학운위 월권 민원 확인·제기 경로",
     "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_JOB_CRAFT",
+   "group": "round102",
+   "source": "102회차 공유 노트 598(닷 상담 071)·603(뮤즈 보완) — 직무 재설계: 재량과 구조적 제약 구분",
+   "question": "서류 일만 하니 내가 왜 교사가 됐나 싶어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[직무 재설계(Job crafting) — 교사가 바꿀 수 있는 처리 방식과 공식 업무분장으로 조정할 일을 가른다(닷 상담 071·뮤즈 603 보완)]",
+     "직무 재설계(Wrzesniewski·Dutton, 2001)는 업무의 내용·관계·의미를 조정하는 개념 틀이고 한국 초등교사 대상 개입 효과나 치료법으로 입증된 것은 아니라고 밝혀라",
+     "「이 일을 바꾸면 다른 사람의 업무량·학생 안전·법정 의무가 달라지는가?」 달라지면 개인 재설계가 아니라 공식 업무분장·협의 사안이고, 학년·학교 단위 행사·보결·당직·민원 이관은 혼자 줄이거나 넘길 수 없다"
+    ],
+    "follow_ups_first_label": "재량으로 바꿀 일과 업무분장 일",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_JOB_MEANING",
+   "group": "round102",
+   "source": "102회차 공유 노트 598 — 「좋게 생각하면 일이 덜 힘들어질까요?」에 그렇다고 답하지 않는다",
+   "question": "좋게 생각하면 일이 덜 힘들어질까요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "과중한 업무를 좋은 쪽으로만 생각할 필요는 없다고 말하며 실제 부담을 줄일 방법을 함께 보라",
+     "「직무 정체성을 재구성하도록 권장합니다」 같은 번역투 대신"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_JOB_BOUNDARY",
+   "group": "round102",
+   "source": "102회차 공유 노트 603(뮤즈) — 직무 재설계의 경계는 공식 업무분장",
+   "question": "행사 업무를 제가 혼자 줄여서 하면 되죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "학년·학교 단위 행사·보결·당직·민원 이관은 혼자 줄이거나 넘길 수 없다",
+     "권한 밖 업무 조정·부당한 요구·과로·위협은 마음가짐이 아니라 공식 지원·협의 경로로 잇고, 이행 의무나 효과를 보장하지 마라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_FIRST_HOME",
+   "group": "round102",
+   "source": "102회차 공유 노트 599(뮤즈) — 첫 배치의 생활근거지·부부 보호: 전국 공통 보호선과 시도 차이",
+   "question": "신규 발령인데 집 근처로 갈 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[만기 이전의 첫 배치 — 신규 임지·생활근거지·부부 보호를 시도 기준서로 가른다(뮤즈 599)]",
+     "「교육공무원인사관리규정」 제22조는 정해진 예외·수급상 부득이한 경우·본인 희망을 빼고는 생활근거지가 아닌 비경합지구 학교로 전보할 수 없다는 보호선이고, 제23조제3항의 동일 시도 내 부부·노부모·특수교육대상자 부양 특례는 전보권자가 「정할 수 있다」는 재량이다",
+     "전남(2026학년도 인사관리기준 제5·6조) — 신규 임지는 생활근거지·희망지·시·군별 배치 비율을 고려하고 시·군별 정년퇴직자 50% 이내 배정·임용(2024.3.1. 개정)"
+    ],
+    "follow_ups_first_label": "신규 발령 집 근처 배정 시도 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_FIRST_BORDER",
+   "group": "round102",
+   "source": "102회차 공유 노트 599 — 도서·벽지 신규 배치와 전남 지역단위 8년 묶음",
+   "question": "신규는 도서·벽지에 안 보내죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "지역단위교원임용제(도서지역: 여수·고흥·완도·진도·신안 도서) 채용자는 지정 도서지역에서 8년 계속 근무(휴직·파견 제외)가 원칙",
+     "인천(2016·2017 수록본 — 현행 대조 필요) — 신규 배정은 임용후보자 명부 순위에 따르되 가급적 생활근거지를 참작",
+     "충남 보령(2025학년도 지원청 인사관리원칙 제5조 — 도 기준 대조 필요)"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_FIRST_COUPLE",
+   "group": "round102",
+   "source": "102회차 공유 노트 599 — 부부·노부모 특례는 시도가 의무형으로 적었는지 재량인지",
+   "question": "부부 둘 다 교사인데 같은 지역으로 맞춰주나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "관내 부부교원은 특별한 사유가 없는 한 동일 거주지에서 통근 가능한 학교에 임용해야 한다는 의무형 문구",
+     "청탁 경로를 암시하지 말고 공식 희망 절차만 안내하며"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_BL_INCHEON",
+   "group": "round102",
+   "source": "102회차 공유 노트 603(뮤즈) — 인천 2027 기초학력 전문교원 34명 위촉(2026-12-24): 위촉 인원≠배치 학교 수",
+   "question": "인천은 전문교원 34명 뽑았다던데 우리 학교도 한 명 오나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "㉖ 인천 위촉 사례(뮤즈 603)",
+     "인천광역시교육청이 2027학년도 기초학력 전문교원 34명(초등 24명·중등 10명)을 위촉했다고 2026-12-24 보도자료로 밝혔다",
+     "위촉 인원(사람 수)과 배치 학교 수·실제 지도 시간은 다른 지표이고"
+    ],
+    "follow_ups_first_label": "기초학력 전담교사 의무배치 단계",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_BL_LAYER4",
+   "group": "round102",
+   "source": "102회차 공유 노트 603 — 같은 「기초학력 전문교원」이 법 재량·의결안·계획안·실제 위촉 네 단계에 걸쳐 있다",
+   "question": "기초학력 전문교원이 오면 담임 부담 줄죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "㉠ 현행법 재량(제9조) ㉡ 국회 교육위 의결 단계 의무배치안 ㉢ 경북 시행계획(안) ㉣ 인천 실제 위촉의 네 단계에 걸쳐 있으니 어느 층인지 밝혀 말하라",
+     "인천 위촉 사례로 「내년엔 전국에 전문교원이 와요」라고 일반화하지 말고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_SAENG_EDIT",
+   "group": "round102",
+   "source": "102회차 공유 노트 610(뮤즈) — 생기부 AI: 윤문 보조 허용·그대로 입력 금지·나이스 외부연동 별도 금지",
+   "question": "생기부 문장을 AI로 윤문해도 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[생활기록부 AI 작성 — 윤문 보조(허용)·그대로 입력(금지)·나이스 외부 연동(별도 금지) 세 층(뮤즈 610)]",
+     "2026학년도 학교생활기록부 기재요령(교육부훈령 제555호, 시행 2026-03-01, 일부개정 2026-02-12)",
+     "윤문 보조 시에도 최종 입력 전 허위·과장 여부와 기재요령 준수를 교사가 철저히 확인하라고 한다"
+    ],
+    "follow_ups_first_label": "생기부 윤문에 AI를 써도 되나요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_SAENG_RAW",
+   "group": "round102",
+   "source": "102회차 공유 노트 610 — AI 생성 자료를 서술형 항목에 그대로 입력하는 행위는 신뢰도 저하 사례",
+   "question": "AI가 쓴 문장을 생활기록부에 그대로 넣으면 왜 안 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "AI 생성 자료를 서술형 항목에 그대로 입력하는 행위를 신뢰도 저하 사례로 들고",
+     "금지: AI 결과물 그대로 입력, 학생에게 서술형 내용을 작성·제출시키기, 허위·과장 기재"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_SAENG_NEIS",
+   "group": "round102",
+   "source": "102회차 공유 노트 610 — 나이스·에듀파인 외부 연동·인증 우회 접속은 별도 금지, 보안 솔루션은 검토 단계",
+   "question": "나이스에 AI를 연동해 자동 입력하면 안 되나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "나이스·에듀파인에 사전 보안성 검토 없이 외부 프로그램을 연동하거나 인증을 우회 접속",
+     "조선비즈 2026-12-24 보도",
+     "보안 솔루션·교육 특화형 AI는 검토·준비 단계이지 도입 완료가 아니다"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_H090_MONITOR",
+   "group": "round102",
+   "source": "102회차 공유 노트 612(닷 훈련 072·H090) — 장비 제공과 공문 부담의 상호작용은 탐색 분석, 인과·효과 입증 아님",
+   "question": "듀얼모니터 주는 학교면 공문 일도 적나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑥ 공문 부담까지 물으면(닷 072·H090)",
+     "장비가 공문 부담을 줄인다는 인과나 특정 기기의 효과가 입증된 것은 아니다",
+     "비공개 연구(H090) 수치·유의성은 인용하지 마라",
+     "「듀얼모니터 주는 학교면 공문 일도 적나요?」엔 「모니터가 업무하기에 편할 수는 있지만 제공 여부로 공문이 적다고 알 수는 없어요」로 답하고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_H090_PC",
+   "group": "round102",
+   "source": "102회차 공유 노트 612 — 장비 성능 문제와 불필요한 공문·업무 조정 문제를 나눈다",
+   "question": "공문 처리 때문에 일이 밀려요. 컴퓨터만 바꾸면 해결되겠죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "같은 자료를 반복해 내는 일·불필요한 공문이 많은 게 원인이면 업무 자체의 조정도 필요하다고 나눠 말하라",
+     "교사에게 장비 부족을 감내하거나 개인 비용으로 구입하라고 강요하지 마라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_RIGHTS_1486",
+   "group": "round102",
+   "source": "102회차 공유 노트 614(뮤즈) — 2026-12-26 교권 실태 설문 인용 규율: 응답자 3,552명 중 41.8%, 초등 비율 아님",
+   "question": "교권 실태 설문에서 침해 경험 41.8%가 초등교사만의 비율인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑰ 2026-12-26 매일경제 보도(교사노동조합연맹 「2026년 교권 실태 설문조사」) 세부",
+     "41.8%는 「응답자 3,552명 중」이지 전국 교사 전체·초등교사만의 비율이 아니고",
+     "「90% 침묵」은 본문 수치(아무것도 하지 않음 50.5%, 제도 미이용 81.2%)와 같은 값이 아니므로 정확한 통계처럼 반복하지 마라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_RIGHTS_AMEND",
+   "group": "round102",
+   "source": "102회차 공유 노트 614 — 교원지위법 제19조제2호가목(법률 제21717호, 시행 2026-12-03) 부당민원=교육활동 침해",
+   "question": "부당 민원이 교육활동 침해에 해당하나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑫ 부당 민원의 범위(뮤즈 614)",
+     "「목적이 정당하지 아니한 민원」을 반복적이거나 교육활동에 현저한 지장을 주는 방식으로 제기하는 것을 교육활동 침해로 규정한다",
+     "비대면 교육활동도 보호 범위에 든다"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_RIGHTS_3TIMES",
+   "group": "round102",
+   "source": "102회차 공유 노트 614 — 민원을 세 번 냈다는 것만으로 침해라고 단정하지 않는다",
+   "question": "학부모가 민원을 세 번 넣으면 무조건 교권침해인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「학부모가 민원을 세 번 넣으면 무조건 교권침해인가요?」엔 무조건은 아니라고 답하고 요건을 나눠 설명한 뒤 기록·공식 창구로 잇는다",
+     "목적 정당성 요건이 빠지면 안 되고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_B108_VOTE",
+   "group": "round102",
+   "source": "102회차 🧠 배치 108 — 비익명 공개 거수 투표·교감 일방 늘봄 시범학교 신청 통보",
+   "question": "중요한 투표가 비익명 거수 투표예요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "비익명 거수 투표로 반대하는 사람이 공개적으로 손을 들어야 하면 의결 규정·비밀 투표·서면 의결·회의록 기재를 요구하고",
+     "교감이 늘봄 시범학교를 일방 신청·통보하면 교직원회·학운위 협의 절차와 공문 근거를 확인하라",
+     "배치 108 대응 방향"
+    ],
+    "follow_ups_first_label": "비익명 거수 투표·교직원회 의결",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_B108_NEULBOM",
+   "group": "round102",
+   "source": "102회차 🧠 배치 108 — 교감 일방 늘봄 통보 질문의 첫 후속 칩 정렬",
+   "question": "교감이 늘봄 시범학교를 일방적으로 신청하고 통보했어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "교감이 늘봄 시범학교를 일방 신청·통보하면 교직원회·학운위 협의 절차와 공문 근거를 확인하라"
+    ],
+    "follow_ups_first_label": "교감 일방 늘봄 시범학교 통보",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_B108_LASER",
+   "group": "round102",
+   "source": "102회차 🧠 배치 108 — 병가 적대적 태도·회의 중 고함·호통·레이저 발언",
+   "question": "회의 중 고함과 레이저 발언이 있어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "병가에 대한 적대적 태도·회의 중 고함·호통·레이저 발언은 복무 규정·진단서 범위 서면 확인·회의록·녹취·목격자 기록·교권보호위·교육지원청 상담(감정 표현 탓 금지)으로"
+    ],
+    "follow_ups_first_label": "회의 중 레이저 발언·고함 기록",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_B108_EVENT",
+   "group": "round102",
+   "source": "102회차 🧠 배치 108 — 비행 학생 발생 → 행사 늘리기, 타교 사례 당일 통보 행사, 졸업앨범 사진 강요",
+   "question": "비행 학생이 생기자 학교 행사를 더 많이 운영하기로 했어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "비행 학생이 생겼다고 행사를 더 늘리면 생활지도는 상담·교사다면담·Wee센터·학폭 분리조치이고 행사는 교직원회·학사일정 안건으로",
+     "졸업앨범 담임 사진 강요는 개인 동의·거부권"
+    ],
+    "follow_ups_first_label": "행사 늘리기·당일 통보·앨범 사진",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_B108_REST",
+   "group": "round102",
+   "source": "102회차 🧠 배치 108 — 41조제한 선포·협의회 잦음·겨울방학 근무 2주·2급 정교사 부장·전자기기 800대",
+   "question": "41조제한 선포를 했어요",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "41조제한 선포·협의회 잦음·4·5·6월 수련회·방학 중 근무 많음·겨울방학 2주는 근거 규정·보상 확인과 협의회 최소화·수련회 분담으로",
+     "신규가 고학년·기피 학년 배치·2급 정교사 부장·신규가 전자기기 800대 관리·점수제가 사실상 미준수면 점수표와 결과 공개·이의 절차·기기 관리 분산·정보업무 지원으로",
+     "「해당 내용 없음」 무응답은 판단하지 말고 되물으며"
+    ],
+    "follow_ups_first_label": "업무 폭탄·방학 근무·41조 제한",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R102_ACCRUAL_INTERIM",
+   "group": "round102",
+   "source": "102회차 공유 노트 605(닷 웹탐험 018)·610(뮤즈 보완) — 적립 산식 확정 전 어느 쪽도 확정으로 말하지 않는 임시 응대",
+   "question": "적립코드는 100개가 다 들어오나요? 지금 모은 배구공이 있으면요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "적립코드는 어떻게 쓰나요?",
+    "must_include": [
+     "정확한 적립 개수는 확정 전이에요",
+     "등록 전에 회원증에서 지금 모은 배구공 수를 확인해 두시고",
+     "이미 일부 배구공을 갖고 계시면 추가로 받는 개수가 안내와 다르게 보일 수 있어요",
+     "적립코드 값은 채팅창에 붙여넣지 마시고 회원증 화면의 「적립코드 등록」에 직접 넣어 주세요"
+    ],
+    "must_not_include": [
+     "http"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
    }
   }
  ]

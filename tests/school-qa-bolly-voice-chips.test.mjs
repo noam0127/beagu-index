@@ -33,6 +33,7 @@ import {
   setAiOutput,
   setAssistantReply,
   setGroqStatus,
+  setGroqReply,
 } from "./helpers/school-qa-edge-harness.mjs";
 
 before(initEdgeHarness);
@@ -1853,6 +1854,164 @@ test("101회차: 첫 제공자가 실패하면 백업(Groq)은 제한된 근거 
     const r7 = await askEdge("경기 보건지원강사 예산이 전액 삭감됐다면서요? 전국 다 없어지는 거예요?", { level: 1, aiLevel: "basic" });
     assert.equal(r7.data.reply_source, "ai");
     assert.equal(getGroqSystems().length, 0);
+  } finally {
+    if (prevOrder === undefined) delete process.env.QA_AI_PROVIDER_ORDER; else process.env.QA_AI_PROVIDER_ORDER = prevOrder;
+    delete process.env.GROQ_API_KEY;
+    delete process.env.GROQ_MODEL;
+    resetEdgeHarness();
+  }
+});
+
+
+test("102회차: 직무 재설계(598·603)·첫 배치(599)·인천 기초학력 위촉(603)·생기부 AI(610)·H090 장비×공문(612)·교권 실태 인용·교원지위법 12.3(614)이 상담 경로로 가고 FAQ가 가로채지 않는다", async () => {
+  for (const [q, blockText, chip] of [
+    ["서류 일만 하니 내가 왜 교사가 됐나 싶어요", "[직무 재설계(Job crafting) — 교사가 바꿀 수 있는 처리 방식과 공식 업무분장으로 조정할 일을 가른다", "재량으로 바꿀 일과 업무분장 일"],
+    ["학교 행사가 너무 많아서 다 그만두고 싶어요", "[직무 재설계(Job crafting)", "재량으로 바꿀 일과 업무분장 일"],
+    ["좋게 생각하면 일이 덜 힘들어질까요?", "[직무 재설계(Job crafting)", "재량으로 바꿀 일과 업무분장 일"],
+    ["행사 업무를 제가 혼자 줄여서 하면 되죠?", "[직무 재설계(Job crafting)", "재량으로 바꿀 일과 업무분장 일"],
+    ["신규 발령인데 집 근처로 갈 수 있나요?", "[만기 이전의 첫 배치 — 신규 임지·생활근거지·부부 보호를 시도 기준서로 가른다", "신규 발령 집 근처 배정 시도 차이"],
+    ["신규는 도서·벽지에 안 보내죠?", "[만기 이전의 첫 배치", "신규 발령 집 근처 배정 시도 차이"],
+    ["부부 둘 다 교사인데 같은 지역으로 맞춰주나요?", "[만기 이전의 첫 배치", "신규 발령 집 근처 배정 시도 차이"],
+    ["지역단위로 합격하면 원하는 학교에 오래 있을 수 있나요?", "[만기 이전의 첫 배치", "신규 발령 집 근처 배정 시도 차이"],
+    ["75세 부모님을 모시는데 신규 배치에 반영되나요?", "[만기 이전의 첫 배치", "신규 발령 집 근처 배정 시도 차이"],
+    ["인천은 전문교원 34명 뽑았다던데 우리 학교도 한 명 오나요?", "[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준]", "기초학력 전담교사 의무배치 단계"],
+    ["생기부 문장을 AI로 윤문해도 되나요?", "[생활기록부 AI 작성 — 윤문 보조(허용)·그대로 입력(금지)·나이스 외부 연동(별도 금지) 세 층(뮤즈 610)]", "생기부 윤문에 AI를 써도 되나요?"],
+    ["AI가 쓴 문장을 생활기록부에 그대로 넣으면 왜 안 되나요?", "[생활기록부 AI 작성", "생기부 윤문에 AI를 써도 되나요?"],
+    ["나이스에 AI를 연동해 자동 입력하면 안 되나요?", "[생활기록부 AI 작성", "생기부 윤문에 AI를 써도 되나요?"],
+    ["이름만 빼면 외부 AI에 올려도 되나요?", "[생활기록부 AI 작성", "생기부 윤문에 AI를 써도 되나요?"],
+    ["듀얼모니터 주는 학교면 공문 일도 적나요?", "[업무용 기기 제공과 교직문화 평가 — 비유의 결과를 동등성의 증거로 읽지 않는다(닷 063·H081)]", "기기 제공 상태와 교직문화 비교"],
+    ["공문 처리 때문에 일이 밀려요. 컴퓨터만 바꾸면 해결되겠죠?", "[업무용 기기 제공과 교직문화 평가", "기기 제공 상태와 교직문화 비교"],
+    ["개인장비가 있으면 공문 부담과 불만의 관계가 약해진 게 증명됐나요?", "[업무용 기기 제공과 교직문화 평가", "기기 제공 상태와 교직문화 비교"],
+    ["교권 실태 설문에서 침해 경험 41.8%가 초등교사만의 비율인가요?", "[교사노조 2026 교권 실태 조사 — 인용 규칙(매일경제 2026.12.26., 뮤즈 501)]", "민원대응팀 설치 근거와 시행일"],
+    ["제목에 교사 90%가 침묵한다던데 정확한 통계인가요?", "[교사노조 2026 교권 실태 조사 — 인용 규칙", "민원대응팀 설치 근거와 시행일"],
+    ["부당 민원이 교육활동 침해에 해당하나요?", "[교원지위법 2026.12.3. 시행 개정 — 대면·비대면 교육활동, 반복이 아니어도 현저한 지장 민원(뮤즈 404)]", "지금 가장 힘든 건 무엇인지 정리"],
+    ["학부모가 민원을 세 번 넣으면 무조건 교권침해인가요?", "[교원지위법 2026.12.3. 시행 개정", "지금 가장 힘든 건 무엇인지 정리"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.intent, "teacher_support", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes(blockText), q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // 🧠 배치 108 — FAQ로 새지 않고 상담 경로·전용 칩으로(서비스 FAQ 가드에 B102 추가)
+  for (const [q, first] of [
+    ["중요한 투표가 비익명 거수 투표예요", "비익명 거수 투표·교직원회 의결"],
+    ["교감이 늘봄 시범학교를 일방적으로 신청하고 통보했어요", "교감 일방 늘봄 시범학교 통보"],
+    ["회의 중 고함과 레이저 발언이 있어요", "회의 중 레이저 발언·고함 기록"],
+    ["비행 학생이 생기자 학교 행사를 더 많이 운영하기로 했어요", "행사 늘리기·당일 통보·앨범 사진"],
+    ["다른 학교에서 했다고 당일 통보받아 아이스크림 나눠줬어요", "행사 늘리기·당일 통보·앨범 사진"],
+    ["마을 사람들이 다수 참여하는 운동회를 담당해요", "행사 늘리기·당일 통보·앨범 사진"],
+    ["참여는 강요하지 않지만 참여하면 긍정적으로 평가되는 토요일 배구대회", "행사 늘리기·당일 통보·앨범 사진"],
+    ["조퇴가 자유로운데 수요일은 제외이래요", "업무 폭탄·방학 근무·41조 제한"],
+    ["병가에 대한 적대적 태도가 있어요", "회의 중 레이저 발언·고함 기록"],
+    ["41조제한 선포를 했어요", "업무 폭탄·방학 근무·41조 제한"],
+    ["겨울방학 근무가 2주예요", "업무 폭탄·방학 근무·41조 제한"],
+    ["교직원 화장실이 1층과 2층에만 있어요", "업무 폭탄·방학 근무·41조 제한"],
+    ["2급 정교사가 부장으로 임명됐어요", "업무 폭탄·방학 근무·41조 제한"],
+    ["신규 교사가 전자기기 800대를 관리해요", "업무 폭탄·방학 근무·41조 제한"],
+    ["행정실에는 얼음정수기가 있는데 연구실 정수기는 얼음이 안 나와요", "업무 폭탄·방학 근무·41조 제한"],
+    ["행정실장이 업무를 수행하지 않아요", "업무 폭탄·방학 근무·41조 제한"],
+    ["14시 이전엔 조퇴 상신이 안 돼요", "업무 폭탄·방학 근무·41조 제한"],
+    ["학부모총회가 저녁 6시에 열려요", "업무 폭탄·방학 근무·41조 제한"],
+    ["개인주의가 나타나며 교류가 없어요", "업무 폭탄·방학 근무·41조 제한"],
+    ["학교 옆 리모델링 단지 공사가 있어요", "업무 폭탄·방학 근무·41조 제한"],
+    ["59학급에 과학실이 2개뿐이에요", "업무 폭탄·방학 근무·41조 제한"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.intent, "teacher_support", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, first, q);
+    assert.ok(getAssistantSystems().join("\n").includes("배치 108 대응 방향"), q);
+  }
+  // 기존 「민원대응팀 3월부터」 시점 정정 무회귀(공유 노트 614에서도 같은 결론)
+  resetEdgeHarness();
+  const tm = await askEdge("민원대응팀은 3월부터 의무였죠?", { level: 1, aiLevel: "basic" });
+  assert.equal(tm.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("시행일은 2026-10-29다"));
+});
+
+test("102회차: 적립코드 FAQ는 적립 산식 확정 전 임시 응대 — 어느 쪽도 확정으로 말하지 않고 보유 배구공 확인을 안내한다", async () => {
+  resetEdgeHarness();
+  const r = await askEdge("적립코드는 100개가 다 들어오나요? 지금 모은 배구공이 있으면요?", { level: 0, aiLevel: "basic" });
+  assert.equal(r.data.status, "service_answer");
+  assert.equal(r.data.title, "적립코드는 어떻게 쓰나요?");
+  const ans = String(r.data.answer ?? r.data.message ?? "");
+  assert.ok(ans.includes("정확한 적립 개수는 확정 전이에요"), ans.slice(0, 200));
+  assert.ok(ans.includes("등록 전에 회원증에서 지금 모은 배구공 수를 확인해 두시고"), ans.slice(0, 200));
+  assert.ok(ans.includes("이미 일부 배구공을 갖고 계시면 추가로 받는 개수가 안내와 다르게 보일 수 있어요"));
+  assert.ok(ans.includes("적립코드 값은 채팅창에 붙여넣지 마시고"));
+  assert.equal(ans.includes("부족한 만큼 배구공을 채워 최대 100개"), false);
+  assert.equal(ans.includes("레벨 1 기준 배구공 100개가 적립"), false);
+  // FAQ AI 재작성이 임시 응대 문장을 줄여 써도 결정적으로 덧붙인다(102회차 실웹 생략 확인).
+  resetEdgeHarness();
+  setAssistantReply("적립코드는 회원증 화면 아래쪽 「적립코드 등록」에서 입력해요. 회원당 1회 등록할 수 있어요.");
+  const r2 = await askEdge("적립코드는 어떻게 쓰나요?", { level: 1, aiLevel: "basic" });
+  const ans2 = String(r2.data.answer ?? r2.data.message ?? "");
+  assert.ok(ans2.includes("정확한 적립 개수는 확정 전이에요"), ans2.slice(0, 200));
+  assert.ok(ans2.includes("적립코드 값은 채팅창에 붙여넣지 마시고"), ans2.slice(0, 200));
+  // 적립코드 적립 개수 후속 칩은 회원증·회원번호·적립코드 FAQ(member-pass)에 붙는다.
+  const mp = SERVICE_FAQ.find((f) => f.id === "member-pass");
+  const mpFu = (buildServiceFaqExtras(mp).followUps || []).map((f) => f.label);
+  assert.ok(mpFu.includes("적립코드 100개가 다 들어오나요?"), mpFu.join(" / "));
+  // 그 칩 질문은 accrual-code FAQ로 이어져 다른 FAQ로 답한다(자기 자신으로 돌지 않음).
+  const chipQ = buildServiceFaqExtras(mp).followUps.find((f) => f.label === "적립코드 100개가 다 들어오나요?").question;
+  const mr = matchServiceFaq(chipQ);
+  assert.equal(mr.ok, true);
+  assert.equal(mr.item.id, "accrual-code");
+});
+
+test("102회차: 백업(Groq) 경량 프롬프트 — 새 근거 카드 4종·형식 지침(굵은 글씨·번호 목록·카드 머리표 에코 금지) + 마크다운 굵은 글씨(**) 평문 정리", async () => {
+  const prevOrder = process.env.QA_AI_PROVIDER_ORDER;
+  process.env.QA_AI_PROVIDER_ORDER = "gemini,groq";
+  process.env.GROQ_API_KEY = "test-groq-key";
+  process.env.GROQ_MODEL = "openai/gpt-oss-120b";
+  try {
+    // 1) 첫 배치 카드 + 형식 지침
+    resetEdgeHarness();
+    setAssistantStatus(503);
+    const r1 = await askEdge("신규 발령인데 집 근처로 갈 수 있나요?", { level: 1, aiLevel: "basic" });
+    assert.equal(r1.data.reply_source, "ai");
+    const g1 = getGroqSystems().at(-1) ?? "";
+    assert.ok(g1.includes("근거 카드 | 만기 이전의 첫 배치"));
+    assert.ok(g1.includes("제22조"));
+    assert.ok(g1.includes("제목(#)·굵은 글씨(**…**)·번호 목록(1. 2.)·글머리 기호·코드블록 금지"));
+    assert.ok(g1.includes("그대로 베껴 쓰지 마라"));
+    assert.ok(g1.length <= 5700, `groq sys1 ${g1.length}`);
+    // 2) 직무 재설계 카드
+    resetEdgeHarness();
+    setAssistantStatus(503);
+    await askEdge("직무 재설계가 뭐예요?", { level: 1, aiLevel: "basic" });
+    assert.ok((getGroqSystems().at(-1) ?? "").includes("근거 카드 | 직무 재설계(Job crafting)"));
+    // 3) 생기부 AI 카드
+    resetEdgeHarness();
+    setAssistantStatus(503);
+    await askEdge("생기부 문장을 AI로 윤문해도 되나요?", { level: 1, aiLevel: "basic" });
+    assert.ok((getGroqSystems().at(-1) ?? "").includes("근거 카드 | 생활기록부 AI 작성"));
+    // 4) 교원지위법 12.3 카드(부당 민원) + 갱신된 교권 실태 카드
+    resetEdgeHarness();
+    setAssistantStatus(503);
+    await askEdge("부당 민원이 교육활동 침해에 해당하나요?", { level: 1, aiLevel: "basic" });
+    assert.ok((getGroqSystems().at(-1) ?? "").includes("근거 카드 | 교원지위법 2026.12.3. 시행 개정"));
+    resetEdgeHarness();
+    setAssistantStatus(503);
+    await askEdge("교권 실태 설문에서 침해 경험 41.8%가 초등교사만의 비율인가요?", { level: 1, aiLevel: "basic" });
+    const g4b = getGroqSystems().at(-1) ?? "";
+    assert.ok(g4b.includes("근거 카드 | 2026 교권 실태 설문"));
+    assert.ok(g4b.includes("1,486명"));
+    assert.ok(g4b.includes("시행 2026-12-03"));
+    // 5) 굵은 글씨(**) 평문 정리 — 백업 응답이 **를 남겨도 최종 답에는 남지 않는다
+    resetEdgeHarness();
+    setAssistantStatus(503);
+    setGroqReply("**비정기전보**는 징계성 기본형과 보호·희망 통로가 있어요. 선생님이 궁금해하시는 부분을 함께 살펴볼게요. 어떤 사유인지 알려 주실 수 있나요?");
+    const r5 = await askEdge("비정기전보 신청하면 원하는 학교로 갈 수 있나요?", { level: 1, aiLevel: "basic" });
+    assert.equal(r5.data.reply_source, "ai");
+    const ans5 = String(r5.data.answer ?? r5.data.message ?? r5.data.assistant_reply ?? "");
+    assert.equal(ans5.includes("**"), false, ans5.slice(0, 160));
+    assert.ok(ans5.includes("비정기전보는 징계성 기본형과 보호·희망 통로가 있어요"));
+    assert.ok((getGroqSystems().at(-1) ?? "").includes("근거 카드 | 비정기전보"));
   } finally {
     if (prevOrder === undefined) delete process.env.QA_AI_PROVIDER_ORDER; else process.env.QA_AI_PROVIDER_ORDER = prevOrder;
     delete process.env.GROQ_API_KEY;
