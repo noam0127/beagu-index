@@ -1887,9 +1887,23 @@ function mountSelfSurvey() {
 
   // v2.02.26 — 학교별 조사 링크(survey.html?school=ID, QR의 &qr)는 그 학교를 자체설문에 미리 채운다.
   // QR(&qr)로 들어오면 그 학교가 입력된 채로 설문 화면을 바로 연다.
+  // v2.02.28c — 홈 「설문참여」 CTA(survey.html?start=1) 또는 #survey-start 로 들어오면 설문 화면을 바로 연다.
+  // QR(&qr) 자동 열기와 겹치지 않게 한 번만 클릭한다.
+  let autoStartClicked = false;
+  function autoStartFromQuery() {
+    if (autoStartClicked) return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const hash = window.location.hash;
+      const wantsStart = params.get("start") === "1" || params.get("start") === "true" || hash === "#survey-start" || hash === "#survey";
+      if (!wantsStart) return;
+      autoStartClicked = true;
+      startBtn.click();
+    } catch (_) {}
+  }
   (function applyLandingSchoolPrefill() {
     const prefill = window.BeaguSchoolSurveyPrefill;
-    if (!prefill || typeof prefill.landingInfo !== "function") return;
+    if (!prefill || typeof prefill.landingInfo !== "function") { autoStartFromQuery(); return; }
     Promise.resolve(prefill.landingInfo()).then(async (info) => {
       if (!info || !info.school) return;
       const s = info.school;
@@ -1911,8 +1925,8 @@ function mountSelfSurvey() {
         state.school = school;
         persist();
       }
-      if (info.qr) startBtn.click();
-    }).catch(() => {});
+      if (info.qr) { autoStartClicked = true; startBtn.click(); }
+    }).catch(() => {}).finally(() => { autoStartFromQuery(); });
   })();
 
   // v2.02.03 — 페이지 로드 시 이어하기 상태에 회원번호가 있으면 회원 세션이 없을 때만

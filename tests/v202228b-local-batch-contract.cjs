@@ -63,7 +63,7 @@ check('map basis label element next to map title',survey.includes('<h2 id="tc-re
 check('map basis computed from asOf in JS',partJs.includes("basisText='기준일 '+asOfText+' · 공개 학교 기준'")&&partJs.includes("headingBasis.textContent=basisText")&&partJs.includes("make('div','tc-map-basis',basisText)"));
 check('map svg aria label linked to basis',partJs.includes("'aria-label':'대한민국 17개 시도 참여 지도 · '+basisText"));
 check('historical heading marked 이전 공개 기준 (static + JS)',survey.includes('id="tc-historical" class="tc-note">2023~2025 누적 18,797건 · 4,177개교 (이전 공개 기준)</p>')&&survey.includes("fmt(baseSchools)+'개교 (이전 공개 기준)'"));
-check('participation script cache key bumped',survey.includes('js/beagu-history-participation-v12802.js?v=20261226-v202228b"'));
+check('participation script cache key bumped',survey.includes('js/beagu-history-participation-v12802.js?v=20261226-v202228c"'));
 // 숫자·범위는 그대로 (기준일 스냅샷 997/6,335, 17개 시도, 2026-12-06T16:27:14.018Z).
 const m=survey.match(/<script type="application\/json" id="tc-region-map-data">([\s\S]*?)<\/script>/);
 const mapData=JSON.parse(m[1]);

@@ -66,6 +66,12 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.28c 메뉴 이름 「참여통계」→「통계」(백로그 57): communication-court·pocket-court 로더 키를 20261226-v202228c로 올렸다.
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-communication-court-v11406.js?v=20261226-v202228c"').join('js/beagu-communication-court-v11406.js?v=20261226-v202225"');
+  html=html.split('js/beagu-pocket-court-v2.js?v=20261226-v202228c"').join('js/beagu-pocket-court-v2.js?v=20261226-v202225"');
+  html=html.split('js/beagu-chat-example-space-v1.js?v=20261226-v202228c"').join('');
+ }
  // v2.02.25 「나의 기록」 회원 게이트: menu·level-state·challenge 로더 키를 20261226-v202225로 올렸다.
  if(path.endsWith('.html')){
   html=html.split('js/beagu-communication-court-v11406.js?v=20261226-v202225"').join('js/beagu-communication-court-v11406.js?v=20261226-v202220"');

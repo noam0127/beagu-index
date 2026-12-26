@@ -104,6 +104,54 @@ function validCurrentParticipation(p){
  if(!p||p.schema!==1||p.year!==2026||p.scope!=='registered_2026_public_school_presence_operating_directory_v1'||typeof p.asOf!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(p.asOf)||!Number.isFinite(Date.parse(p.asOf))||!Array.isArray(p.regions)||p.regions.length!==17)return false;
  return Object.keys(p).sort().join(',')==='asOf,regions,schema,scope,year'&&p.regions.every((r,i)=>r&&Object.keys(r).sort().join(',')==='eligible,region,schools'&&r.region===regionNames[i]&&integer(r.schools)&&integer(r.eligible)&&r.eligible>0&&r.schools<=r.eligible);
 }
+// v2.02.28c — 웹 자체설문 5단계 완주(무결성 normal) 추가 집계(백로그 37).
+// 서버 공개 뷰 public.beagu_survey_participation_additions_v1 (없거나 실패하면 기존 정적 기준 그대로).
+const PARTICIPATION_ADDITIONS_URL=(typeof SUPABASE_URL==='string'&&SUPABASE_URL?SUPABASE_URL:'https://snvzwrexuqavnfvzgxqj.supabase.co')+'/rest/v1/beagu_survey_participation_additions_v1?select=scope,sido,responses_added,schools_added,updated_at';
+let mapAdditions=null;
+function validParticipationAdditions(rows){
+ if(!Array.isArray(rows)||rows.length<1||rows.length>18)return null;
+ let national=null;const bySido={};let sidoResponses=0,sidoSchools=0;
+ for(const r of rows){
+  if(!r||typeof r!=='object'||Array.isArray(r))return null;
+  const keys=Object.keys(r).sort().join(',');
+  if(keys!=='responses_added,schools_added,scope,sido'&&keys!=='responses_added,schools_added,scope,sido,updated_at')return null;
+  const scope=r.scope,sido=r.sido,responses=r.responses_added,schools=r.schools_added;
+  if(!integer(responses)||!integer(schools)||responses>100000||schools>responses)return null;
+  if(scope==='national'){
+   if(sido!==''||national)return null;
+   national={responses,schools,updatedAt:typeof r.updated_at==='string'&&Number.isFinite(Date.parse(r.updated_at))?r.updated_at:''};
+  }else if(scope==='sido'){
+   if(!regionNames.includes(sido)||bySido[sido])return null;
+   bySido[sido]={responses,schools};sidoResponses+=responses;sidoSchools+=schools;
+  }else return null;
+ }
+ if(!national||national.responses!==sidoResponses||national.schools!==sidoSchools)return null;
+ return {national,bySido};
+}
+function withParticipationAdditions(p,add){
+ if(!validCurrentParticipation(p)||!add)return p;
+ return {...p,regions:p.regions.map(r=>{const extra=add.bySido[r.region]?.schools||0;return {...r,schools:r.schools+Math.min(extra,Math.max(0,r.eligible-r.schools))};})};
+}
+async function loadParticipationAdditions(){
+ try{
+  if(typeof fetch!=='function')return null;
+  const key=typeof SUPABASE_PUBLISHABLE_KEY==='string'?SUPABASE_PUBLISHABLE_KEY:'';
+  if(!key)return null;
+  const ctrl=typeof AbortController==='function'?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),3500):null;
+  const headers={apikey:key,Accept:'application/json'};
+  try{
+   const res=await fetch(PARTICIPATION_ADDITIONS_URL,ctrl?{signal:ctrl.signal,credentials:'omit',cache:'no-store',headers}:{credentials:'omit',cache:'no-store',headers});
+   if(!res||!res.ok)return null;
+   return validParticipationAdditions(await res.json());
+  }finally{if(timer)clearTimeout(timer);}
+ }catch(_){return null;}
+}
+function participationAdditionsNote(){
+ const n=mapAdditions?.national;
+ if(!n||(n.responses<=0&&n.schools<=0))return '';
+ return ' 웹 자체설문에서 5단계를 마친 응답 '+fmt(n.responses)+'건'+(n.schools>0?'(새 학교 '+fmt(n.schools)+'곳)':'')+'이 함께 더해졌어요.';
+}
 function renderCurrentParticipation(p){
  const host=document.getElementById('tc-region-map'),status=document.getElementById('tc-region-map-status');if(!host||!status)return;
  host.replaceChildren();
@@ -198,7 +246,7 @@ function renderCurrentParticipation(p){
  choose(requestedRegion);
  if(requestedRegion&&selectedRegion===requestedRegion&&window.location.hash==='#tc-region-stories')detail.scrollIntoView?.({block:'start'});
  void loadRegionalStories().then(d=>{storiesData=d;storiesState='ready';if(selectedRegion)choose(selectedRegion);}).catch(()=>{storiesState='error';if(selectedRegion)choose(selectedRegion);});
- status.textContent='2026년 기록이 공개된 학교를 기준으로 살펴봅니다. '+asOfText+' 확인 · 설문 전체 참여 수와는 다를 수 있어요. 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.';
+ status.textContent='2026년 기록이 공개된 학교를 기준으로 살펴봅니다. '+asOfText+' 확인 · 설문 전체 참여 수와는 다를 수 있어요.'+participationAdditionsNote()+' 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.';
 }
 async function start(){
  try{
@@ -232,6 +280,9 @@ async function start(){
   }
  }catch(_){root.hidden=true;if(fallback)fallback.hidden=false;const researchSection=document.getElementById('tc-research-section');if(researchSection)researchSection.hidden=true;}
 }
-try{renderCurrentParticipation(JSON.parse(document.getElementById('tc-region-map-data')?.textContent||'null'));}catch(_){renderCurrentParticipation(null);}
+const mapBase=(()=>{try{return JSON.parse(document.getElementById('tc-region-map-data')?.textContent||'null');}catch(_){return null;}})();
+function drawMap(){try{renderCurrentParticipation(withParticipationAdditions(mapBase,mapAdditions));}catch(_){renderCurrentParticipation(null);}}
+drawMap();
+void loadParticipationAdditions().then(add=>{if(!add)return;mapAdditions=add;drawMap();});
 void start();
 })();

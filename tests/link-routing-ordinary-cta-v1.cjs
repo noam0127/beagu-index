@@ -16,7 +16,7 @@ for(const p of ["search.html","search-lv1.html"]){
  assert.match(s,/id="lightTouchSurveyLink"[^>]*href="\/go\/survey\/"/);
  assert.ok(s.includes("survey.html?ref='+encodeURIComponent(ref)"));
 }
-assert.match(read("home.html"),/<a href="survey\.html">조사 참여<\/a>/);assert.match(read("survey.html"),/2027\.02\.15\. 종료 예정/);
+assert.match(read("home.html"),/<a href="survey\.html">통계<\/a>/);assert.match(read("survey.html"),/2027\.02\.15\. 종료 예정/);
 const share=read("js/arcade-result-share-v1.js");
 assert.ok(share.includes('survey.href="/go/game-end/?src="+source'));
 assert.ok(share.includes('home.href="/go/?src="+source'));

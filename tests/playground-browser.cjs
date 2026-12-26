@@ -10,7 +10,7 @@ const unifiedMenu=require('./helpers/release-contract.cjs').compare(require('../
 const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
 const entryUnified=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.08')>=0;
 const touchCourt=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.05')>=0;
-const surveyMenuLabel=require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'참여•통계':'조사 참여';
+const surveyMenuLabel=require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'통계':'조사 참여';
 const mergedDiscovery=require('node:fs').readFileSync('home.html','utf8').includes('id="beaguUnifiedDiscovery"');
 const origin='http://playground.invalid';
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json'};
