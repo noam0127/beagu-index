@@ -75,7 +75,7 @@ check('widget css styles toss host, old bubble slot css gone', widgetCss.include
 {
   let c = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202228')) c += 1;
-  check('41 pages carry v202219 widget key', c === 41);
+  check('41 pages carry v202219 widget key', c === 43); // v2.02.28f: privacy·terms 신설로 41→43
 }
 
 // ── 4. VM: 토스 엔진 시뮬레이션 — 준비 → 타격 → 낙하 패배 → 다시 도전 → 생존 적립 → 종료 ──

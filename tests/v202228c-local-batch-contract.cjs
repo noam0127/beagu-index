@@ -94,7 +94,7 @@ const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
   check('57 school-mbti primary nav survey label = 통계', read('school-mbti.html').includes('<a href="survey.html">통계</a>'));
   check('57 no page has old menu anchor text', htmlFiles.every((f) => !/(참여통계|참여•통계)<\/a>/.test(read(f))));
 
-  check('57 nav scripts cache key bumped on 41 pages', htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261226-v202228c')).length === 41 && htmlFiles.filter((f) => read(f).includes('js/beagu-pocket-court-v2.js?v=20261226-v202228c')).length === 41);
+  check('57 nav scripts cache key bumped on 43 pages', htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261226-v202228c')).length === 43 && htmlFiles.filter((f) => read(f).includes('js/beagu-pocket-court-v2.js?v=20261226-v202228c')).length === 43); // v2.02.28f: privacy·terms 신설
 
   const home = read('home.html');
   check('57 home has 설문참여 CTA section inside bottom block', home.includes('<section class="beagu-home-survey-entry" id="homeSurveyEntry" aria-labelledby="homeSurveyEntryTitle">') && home.includes('설문참여 — 선생님의 학교를 함께 기록해 주세요'));

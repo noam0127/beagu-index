@@ -74,6 +74,7 @@
 -->
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
 <link rel="stylesheet" href="styles/beagu-bolly-toss-v1.css?v=20261226-v202228">
+<link rel="stylesheet" href="styles/beagu-policy-footer-v1.css">
 <style>
   :root {
     color-scheme: light;
@@ -1296,7 +1297,7 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
             <p class="code-card-note">건너뛰어도 공개 정보는 바로 물어볼 수 있어요. 건너뛰면 이 창에서는 다시 띄우지 않아요.</p>
           </section>
           <!-- v2.02.26 — 첫 화면(환영) 최하단 공지사항 -->
-          <footer class="beagu-common-footer beagu-chat-notice" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
+          <footer class="beagu-common-footer beagu-chat-notice" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section><nav class="beagu-policy-links" aria-label="개인정보처리방침 및 이용약관"><a href="/privacy.html">개인정보처리방침</a><span class="beagu-policy-sep" aria-hidden="true">·</span><a href="/terms.html">이용약관</a></nav></footer>
         </div>
 
         <div id="messages" aria-live="polite"></div>
@@ -1378,6 +1379,7 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
 <!-- 기존 사이트 로그인(Supabase Auth) 세션과 공개 키 설정. admin-updates.html과 같은 로더. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
+<script defer src="js/visit-stats.js?v=20261220-owner1"></script>
 <script src="js/beagu-bolly-skins-v1.js?v=20261226-v202228"></script>
 <script src="js/beagu-bolly-toss-v1.js?v=20261226-v202228"></script>
 <script>
@@ -1776,6 +1778,8 @@ if (typeof ResizeObserver !== "undefined") {
  * 서버 호출 — 질문 텍스트와 세션 토큰만 보낸다.
  * 등급·한도·날짜는 클라이언트가 주장하지 않는다.
  * ------------------------------------------------------------------ */
+// v2.02.28f: 시험 요청 X-Beagu-Test 헤더를 이 화면에서 보낼 수 있는지 기억한다("" 확인 전 · "unsupported" CORS 차단).
+let qaTestHeaderState = "";
 async function callQa(payload, session, history = false) {
   // 이전 화면에서 만든 질문·문맥을 새 계정의 토큰으로 보내지 않는다.
   if (!await sessionCurrent(session) || session !== activeSession || (history && !session.history)) {
@@ -1787,13 +1791,39 @@ async function callQa(payload, session, history = false) {
   }
   if (session.level) headers["X-Beagu-Session"] = session.level;
   else if (session.standalone) headers["Authorization"] = "Bearer " + session.token;
-  const res = await fetch(QA_ENDPOINT, {
-    method: "POST",
-    cache: "no-store",
-    signal: session.controller?.signal,
-    headers,
-    body: JSON.stringify(payload),
-  });
+  // v2.02.28f: 시험 요청(is_test)에는 X-Beagu-Test: 1 헤더도 함께 보낸다.
+  // beagu-school-qa-v1 CORS 허용 헤더에 x-beagu-test가 아직 없으면 브라우저가 차단(TypeError)하므로
+  // 그때는 이 브라우저에서 헤더 없이 다시 보내 실제 동작에 영향이 없게 한다(Edge CORS에 추가되면 자동으로 실린다).
+  let res;
+  if (payload && payload.is_test === true && qaTestHeaderState !== "unsupported") {
+    try {
+      res = await fetch(QA_ENDPOINT, {
+        method: "POST",
+        cache: "no-store",
+        signal: session.controller?.signal,
+        headers: Object.assign({}, headers, { "X-Beagu-Test": "1" }),
+        body: JSON.stringify(payload),
+      });
+    } catch (error) {
+      if (error && error.name === "AbortError") throw error;
+      qaTestHeaderState = "unsupported";
+      res = await fetch(QA_ENDPOINT, {
+        method: "POST",
+        cache: "no-store",
+        signal: session.controller?.signal,
+        headers,
+        body: JSON.stringify(payload),
+      });
+    }
+  } else {
+    res = await fetch(QA_ENDPOINT, {
+      method: "POST",
+      cache: "no-store",
+      signal: session.controller?.signal,
+      headers,
+      body: JSON.stringify(payload),
+    });
+  }
   let data = null;
   try { data = await res.json(); } catch (_) { /* 본문 없는 응답 허용 */ }
   if (!await sessionCurrent(session) || session !== activeSession) throw new Error("session_changed");
@@ -3490,11 +3520,14 @@ function sendQaFeedback(payload) {
       source_kind: qaFeedbackSource(),
       is_test: qaFeedbackIsTest(),
     }, payload || {});
+    // v2.02.28f: 시험 요청(is_test)에는 X-Beagu-Test: 1 헤더도 함께 보낸다(beagu-web-feedback-v1 CORS가 x-beagu-test를 허용한다).
+    const headers = { "Content-Type": "application/json" };
+    if (body.is_test === true) headers["X-Beagu-Test"] = "1";
     return fetch(WEB_FEEDBACK_API, {
       method: "POST",
       cache: "no-store",
       keepalive: true,
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(body),
     }).then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, status: res.status, data: data || {} })))
       .catch(() => ({ ok: false, status: 0, data: {} }));

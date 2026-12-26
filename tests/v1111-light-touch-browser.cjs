@@ -13,7 +13,7 @@ const mobileVisible=['index.html','home.html','recent-schools.html',...(mergedDi
 // v2.02.25: 「나의 기록」은 회원번호로 로그인한 회원에게만 보이므로 비회원 메뉴의 보이는 목록에서는 빠진다.
 const mobileGuestVisible=mobileVisible.filter(x=>x!=='recent-schools.html');
 const mobileHidden=[...(mergedDiscovery?['search.html']:[]),'faq.html','about.html','ai-guide.html'];
-const menuNames=[...(mergedDiscovery?['기본대화','둘러보기','나의 기록']:['기본대화','둘러보기','학교검색','나의 기록','지역검색']),'비교','게임','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내'];
+const menuNames=[...(mergedDiscovery?['기본대화','둘러보기','나의 기록']:['기본대화','둘러보기','학교검색','나의 기록','지역검색']),'비교','플레이','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내'];
 async function checkMenu(menu,toggle,width,home=false){
  // Only the home page uses the extended mobile drawer.
  const page=menu.page();

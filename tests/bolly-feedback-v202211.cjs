@@ -88,7 +88,7 @@ for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html', 'gui
   check('no page keeps v20210 widget key', oldKey === 0);
   let newKey = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202228')) newKey += 1;
-  check('41 pages carry v20211 widget key', newKey === 41);
+  check('41 pages carry v20211 widget key', newKey === 43); // v2.02.28f: privacy·terms 신설로 41→43
 }
 
 // ── 3. VM: school-qa.html 인라인 앱 — 투표·후속 질문 추적 동작 ────────────────

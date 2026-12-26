@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 const pages=["home.html","search.html","statistics.html","games.html","challenge.html","school-report.html","faq.html","culture-reports.html","search-lv1.html","levels.html","survey.html","release-policy.html","about.html","ai-guide.html","research.html","methodology.html","school-culture.html","teacher-transfer.html","work-environment.html","democratic-culture.html","arcade-history.html"];
-const expected=["school-qa.html","index.html","search.html","statistics.html","culture-reports.html","faq.html","challenge.html","member-card.html","games.html","about.html","ai-guide.html","https://www.youtube.com/@CaribeManatee/community"];
+const expected=["index.html","home.html","search.html","statistics.html","culture-reports.html","faq.html","challenge.html","member-card.html","store.html","games.html","about.html","ai-guide.html","https://www.youtube.com/@CaribeManatee/community"];
 const read=p=>memberStage2Contract.beforeAuthCache(p,readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const memberStage2Files=memberStage2Contract.approved(read);
 const memberStage1Files=memberStage1Sources(read);

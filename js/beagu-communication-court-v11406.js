@@ -10,8 +10,10 @@ if(!inner)return;
 // Human presentation only; retain every original static crawlable link.
 var primary=['index.html','home.html','statistics.html','games.html','challenge.html','member-card.html'];
 var links=Array.from(nav.querySelectorAll(':scope > a[href]'));
-var chat=links.find(function(a){return a.getAttribute('href')==='school-qa.html';});
-var home=links.find(function(a){return a.getAttribute('href')==='index.html';});
+// v2.02.28f: 정적 내비도 현행 구조(기본대화→index.html, 둘러보기→home.html)로 바로 서므로
+// 링크를 주소만으로 찾지 않고 라벨까지 함께 본다(예전 정적 HTML과도 호환).
+var chat=links.find(function(a){return a.getAttribute('href')==='school-qa.html';})||links.find(function(a){return a.getAttribute('href')==='index.html'&&/기본대화/.test(a.textContent);});
+var home=links.find(function(a){return a.getAttribute('href')==='home.html';})||links.find(function(a){return a.getAttribute('href')==='index.html'&&/둘러보기/.test(a.textContent);});
 var compare=links.find(function(a){return a.getAttribute('href')==='statistics.html';});
 var play=links.find(function(a){return a.getAttribute('href')==='games.html';});
 var challenge=links.find(function(a){return a.getAttribute('href')==='challenge.html';});
@@ -37,7 +39,7 @@ links.forEach(function(a){a.classList.toggle('beagu-human-nav-extra',!primary.in
 [chat,home,compare,play,challenge,community].filter(Boolean).reverse().forEach(function(a){nav.prepend(a);});
 inner.classList.add('beagu-human-nav');
 /* v1.29.07.02: one menu contract across desktop and mobile. Original secondary links remain crawlable. */
-var mobileRoutes=[['index.html','기본대화'],['home.html','둘러보기'],['recent-schools.html','나의 기록'],['statistics.html','비교'],['games.html','게임'],['challenge.html','챌린지'],['member-card.html','회원증'],['store.html','스토어'],['survey.html','통계'],['culture-reports.html','리포트'],['guide.html','안내']];
+var mobileRoutes=[['index.html','기본대화'],['home.html','둘러보기'],['recent-schools.html','나의 기록'],['statistics.html','비교'],['games.html','플레이'],['challenge.html','챌린지'],['member-card.html','회원증'],['store.html','스토어'],['survey.html','통계'],['culture-reports.html','리포트'],['guide.html','안내']];
 function mobileMenu(){
  inner.dataset.v120Mobile=String(compact());
  if(inner.dataset.beaguMenuUnified==='true')return;

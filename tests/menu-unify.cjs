@@ -21,7 +21,7 @@ const fallbackLine=comm.split('\n').find(l=>l.startsWith('var mobileRoutes='));
 assert.deepEqual([...fallbackLine.matchAll(/\['([^']+)','([^']+)'\]/g)].map(x=>x[1]),
  ['index.html','home.html','recent-schools.html','statistics.html','games.html','challenge.html','member-card.html','store.html','survey.html','culture-reports.html','guide.html'],'fallback card routes');
 assert.deepEqual([...fallbackLine.matchAll(/\['([^']+)','([^']+)'\]/g)].map(x=>x[2]),
- ['기본대화','둘러보기','나의 기록','비교','게임','챌린지','회원증','스토어','통계','리포트','안내'],'fallback card labels');
+ ['기본대화','둘러보기','나의 기록','비교','플레이','챌린지','회원증','스토어','통계','리포트','안내'],'fallback card labels');
 assert.match(read('styles/beagu-harmonious-court-v11500.css'),/#beagu-primary-nav\.beagu-home-service-nav section\{padding:0;margin:0;background:transparent;border:0/,'sidebar groups flat on reading pages');
 
 for(const page of ['index.html','school-qa.html']){

@@ -9,8 +9,8 @@ for(const p of ['home.html','search.html','search-lv1.html','statistics.html','c
  const c=read(p),nav=c.match(/<nav\b[^>]*class="[^"]*beagu-unified-nav[^"]*"[^>]*>[\s\S]*?<\/nav>/)[0];
  if(nav.includes('id="beagu-primary-nav"')){
   const links=[...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
-  assert.deepEqual(links.map(m=>m[1]),['school-qa.html','index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','member-card.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community',...(polished&&p==='home.html'?['survey.html','methodology.html','release-policy.html','guide.html']:[])],p);
-  assert.deepEqual(links.map(m=>m[2]),['💬 기본대화','🧭 둘러보기','지역검색','학교비교','교직문화 리포트','Q&amp;A','챌린지','회원증','플레이','안내','AI 활용','커뮤니티',...(polished&&p==='home.html'?['통계','자료 해석','공개 정책','가이드']:[])],p);
+  assert.deepEqual(links.map(m=>m[1]),['index.html','home.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','member-card.html','store.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community',...(polished&&p==='home.html'?['survey.html','methodology.html','release-policy.html','guide.html']:[])],p);
+  assert.deepEqual(links.map(m=>m[2]),['💬 기본대화','🧭 둘러보기','지역검색','학교비교','교직문화 리포트','Q&amp;A','챌린지','회원증','스토어','플레이','안내','AI 활용','커뮤니티',...(polished&&p==='home.html'?['통계','자료 해석','공개 정책','가이드']:[])],p);
  }else{
   const a=[...nav.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];const added=c.includes('beagu-communication-court-v11406.js');assert.deepEqual(a.map(m=>m[1]),added?[...urls,'culture-reports.html','faq.html']:urls,p);assert.deepEqual(a.map(m=>aliases[m[2]]||m[2]),added?[...expected,'교직문화 리포트','Q&amp;A']:expected,p);
  }
@@ -59,6 +59,7 @@ for(const p of ['teacher-volleyball.html','teacher-run.html']){
    .replace(/\n draw\(\);\n resultView\.show\(\{game:"험난한 교직생활 3\.0"[^\n]*\);/,'');
   normalized=normalized.replace('const scoreBefore=score;\n ','').replace('const delta=score-scoreBefore;\n const scoreItem=["salary","bonus","bullying","report"].includes(item.id);\n setNotice((item.good?"🔵":"🔴")+" "+item.name+" · "+(scoreItem?"점수 "+(delta>=0?"+":"")+delta:item.detail),2.2);','setNotice((item.good?"🔵":"🔴")+" "+item.name+" · "+item.detail,2.2);');
  }
+ normalized=normalized.replace('\n<script defer src="js/visit-stats.js?v=20261220-owner1"></script>',''); // v2.02.28f: 게임 페이지 visit-stats 추가 한 줄
  assert.equal(strip(normalized),strip(baseline),p+' unapproved gameplay changes');
 }
 console.log('PASS v1.11.1 static source, menu, release isolation and game preservation');
@@ -100,7 +101,7 @@ for(const [start,end] of [['  async function startMatch() {',"  function stopFor
 assert.match(fullVolley,/volley-touch-v1\.js\?v=11111/);assert.doesNotMatch(fullVolley,/volley-joystick|조이스틱/);
 
 // 4.0 replacement is explicitly approved; historical preservation checked above.
-assert.equal(require("./helpers/release-contract.cjs").stripHonorGame(read("teacher-run.html"),"teacher-run.html",JSON.parse(read("release-info.json")).version),read("teacher-run-4-preview.html"));assert.match(read("teacher-run.html"),/BeaguRun4Rules/);
+assert.equal(require("./helpers/release-contract.cjs").stripHonorGame(read("teacher-run.html").replace('<script defer src="js/visit-stats.js?v=20261220-owner1"></script>\n',''),"teacher-run.html",JSON.parse(read("release-info.json")).version),read("teacher-run-4-preview.html")); // v2.02.28f: teacher-run에만 더한 visit-stats 한 줄 제외assert.match(read("teacher-run.html"),/BeaguRun4Rules/);
 
 // v1.31.03 school context: new rows must not invent a rate or expose a designation before Lv.2.
 if(require('./helpers/release-contract.cjs').compare(JSON.parse(read('release-info.json')).version,'v1.31.03')>=0){

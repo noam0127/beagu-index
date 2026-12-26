@@ -121,7 +121,7 @@ check('widget css has issued result + toss host styles', widgetCss.includes('.be
 {
   let c = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261226-v202228')) c += 1;
-  check('41 pages carry v202219 widget key', c === 41);
+  check('41 pages carry v202219 widget key', c === 43); // v2.02.28f: privacy·terms 신설로 41→43
   let old = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v202215')) old += 1;
   check('no page keeps v202215 widget key', old === 0);

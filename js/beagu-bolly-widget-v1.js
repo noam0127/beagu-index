@@ -8,7 +8,7 @@
  *   직접 게임 요청(「배구토스게임」「게임하고 싶어」)은 Edge(ask) 호출 없이 게임 창을 띄운다.
  *   재발급 접수 응답이 issued면 바로 새 회원번호를, pending이면 2.5초 간격으로 상태를 확인해
  *   issued가 되면 새 회원번호 결과를 바로 보여 준다(게임은 그대로).
- * 기본 채팅방(index.html·school-qa.html)과 관리자·종료·리다이렉트 화면에는 넣지 않는다.
+ * 기본 채팅방(index.html·school-qa.html)·게임 화면 4종(games·teacher-run·teacher-volleyball-duel·teacher-volleyball)과 관리자·종료·리다이렉트 화면에는 넣지 않는다(v2.02.28f).
  * - 최대한 기본 채팅창처럼: 볼리 첫 말풍선 → 빠른 선택 칩(회원번호 재발급 / 웹 불편 접수 / 내 접수 상태 / 예시 질문)
  *   → 사용자 말풍선 → 볼리 말풍선. 학교·배구지수 질문은 beagu-school-qa-v1(ask)로 답+후속 질문 칩.
  * - 회원번호 재발급(학교·시기)·웹 불편은 대화 안의 입력 카드로 받아 beagu-web-feedback-v1 로 익명 접수(public.web_feedback_v1).
@@ -22,7 +22,8 @@
   window.__beaguBollyWidgetV1 = true;
   if (window.self !== window.top) return;
   const path = String(location.pathname || '').toLowerCase();
-  if (path === '/' || /^\/(index|school-qa|admin|admin-updates|admin-enroll)\.html$/.test(path)) return;
+  // v2.02.28f: 게임 화면 4종은 우측 하단 FAB가 모바일 조작부를 가리지 않도록 위젯을 띄우지 않는다.
+  if (path === '/' || /^\/(index|school-qa|admin|admin-updates|admin-enroll|games|teacher-run|teacher-volleyball-duel|teacher-volleyball)\.html$/.test(path)) return;
 
   const API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-web-feedback-v1';
   const QA_API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-school-qa-v1';
@@ -564,7 +565,10 @@
   function sendQaFeedback(payload) {
     try {
       const body = Object.assign({ action: 'qa_feedback', device_id: deviceId(), source_kind: 'widget', is_test: widgetQaFeedbackIsTest() }, payload || {});
-      return fetch(API, { method: 'POST', cache: 'no-store', keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      // v2.02.28f: 시험 요청(is_test)에는 X-Beagu-Test: 1 헤더도 함께 보낸다(beagu-web-feedback-v1 CORS가 x-beagu-test를 허용한다).
+      const fbHeaders = { 'Content-Type': 'application/json' };
+      if (body.is_test === true) fbHeaders['X-Beagu-Test'] = '1';
+      return fetch(API, { method: 'POST', cache: 'no-store', keepalive: true, credentials: 'omit', headers: fbHeaders, body: JSON.stringify(body) })
         .then((res) => res.json().catch(() => ({})).then((data) => ({ ok: res.ok, status: res.status, data: data || {} })))
         .catch(() => ({ ok: false, status: 0, data: {} }));
     } catch (_) { return Promise.resolve({ ok: false, status: 0, data: {} }); }
@@ -725,6 +729,20 @@
   }
 
   let lastQuestion = '';
+  // v2.02.28f: 시험 요청(is_test)에는 X-Beagu-Test: 1 헤더도 함께 보낸다. beagu-school-qa-v1 CORS 허용 헤더에
+  // x-beagu-test가 아직 없으면 브라우저가 차단(TypeError)하므로 그때는 헤더 없이 다시 보낸다(Edge CORS에 추가되면 자동으로 실린다).
+  let qaTestHeaderState = '';
+  async function qaAskFetch(headers, payload) {
+    const init = (h) => ({ method: 'POST', cache: 'no-store', credentials: 'omit', headers: h, body: JSON.stringify(payload) });
+    if (!(payload && payload.is_test === true) || qaTestHeaderState === 'unsupported') return fetch(QA_API, init(headers));
+    try {
+      return await fetch(QA_API, init(Object.assign({}, headers, { 'X-Beagu-Test': '1' })));
+    } catch (error) {
+      if (error && error.name === 'AbortError') throw error;
+      qaTestHeaderState = 'unsupported';
+      return fetch(QA_API, init(headers));
+    }
+  }
   function qaSessionToken() {
     try {
       const t = localStorage.getItem('beagu-level-session-v1') || localStorage.getItem('beagu-member-login-session-v2') || '';
@@ -750,7 +768,7 @@
       const testSource = qaTestSource();
       if (testSource) { payload.is_test = true; payload.source_kind = testSource; }
       if (lastQuestion) payload.previous_question = lastQuestion;
-      const res = await fetch(QA_API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers, body: JSON.stringify(payload) });
+      const res = await qaAskFetch(headers, payload);
       const data = await res.json().catch(() => null);
       // v2.02.21: 닫기·새 대화(세대 증가) 뒤 도착한 이전 질문의 응답은 버린다 — lastQuestion·대화에 남기지 않는다.
       if (gen !== chatGen) return;

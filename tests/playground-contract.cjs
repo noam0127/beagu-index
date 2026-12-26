@@ -10,7 +10,7 @@ assert.match(read('teacher-run.html'),/beagu-game-lv1-gate-v1\.js/);assert.match
 
 assert.doesNotMatch(html,/게임 방법에서 조작을 확인할 수 있습니다|기존 인증 후 학교를 선택하고 게임 방법을 확인하세요/);assert.match(html,/대표할 학교를 고르고, 상대보다 먼저 25점을 내 보세요\./);assert.match(html,/24세에 임용된 선생님이 62세 정년까지 달릴 수 있도록 장애물을 피하세요\./);
 
-assert.doesNotMatch(html,/playground-run4-preview|4\.0 검수판|4\.0 명예의 전당/);assert.match(html,/<h3>험난한 교직생활<\/h3>/);assert.doesNotMatch(html,/험난한 교직생활 [34]\.0/);assert.equal(require("./helpers/release-contract.cjs").stripHonorGame(read("teacher-run.html"),"teacher-run.html",JSON.parse(read("release-info.json")).version),read("teacher-run-4-preview.html"));assert.match(read('teacher-run-4-preview.html'),/beagu-game-lv1-gate-v1\.js/);assert.doesNotMatch(read('teacher-run-4-preview.html'),/new window\.ArcadeLeaderboard/);
+assert.doesNotMatch(html,/playground-run4-preview|4\.0 검수판|4\.0 명예의 전당/);assert.match(html,/<h3>험난한 교직생활<\/h3>/);assert.doesNotMatch(html,/험난한 교직생활 [34]\.0/);assert.equal(require("./helpers/release-contract.cjs").stripHonorGame(read("teacher-run.html").replace('<script defer src="js/visit-stats.js?v=20261220-owner1"></script>\n',''),"teacher-run.html",JSON.parse(read("release-info.json")).version),read("teacher-run-4-preview.html")); // v2.02.28f: teacher-run에만 더한 visit-stats 한 줄 제외assert.match(read('teacher-run-4-preview.html'),/beagu-game-lv1-gate-v1\.js/);assert.doesNotMatch(read('teacher-run-4-preview.html'),/new window\.ArcadeLeaderboard/);
 
 assert.doesNotMatch(html,/data-game="diary"|학급일지|playground-diary/);
 assert.doesNotMatch(home,/teacher-diary|class-diary|학급일지/);

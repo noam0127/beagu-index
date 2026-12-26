@@ -25,6 +25,9 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.28f: 홈에 더한 정책 푸터 링크·스타일시트(제미니 QA P1 privacy·terms)를 되돌린다.
+ {const k='<link rel="stylesheet" href="styles/beagu-policy-footer-v1.css">\n';if(h.includes(k)){assert.equal(h.split(k).length,2,'single policy footer stylesheet');h=h.replace(k,'');}}
+ {const k='\n<footer class="beagu-policy-footer" aria-label="약관 및 정책"><nav class="beagu-policy-links" aria-label="개인정보처리방침 및 이용약관"><a href="/privacy.html">개인정보처리방침</a><span class="beagu-policy-sep" aria-hidden="true">·</span><a href="/terms.html">이용약관</a></nav></footer>';if(h.includes(k)){assert.equal(h.split(k).length,2,'single policy footer');h=h.replace(k,'');}}
  // v2.02.28d 로컬 배치 4차(백로그 58 「학교 찾기」 중복 카드·검색 동선): 올린 캐시 키만 되돌린다.
  {const k='js/beagu-home-discovery-plus-v1.js?v=20261226-v202228d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228d discovery-plus reference');h=h.replace(k,'js/beagu-home-discovery-plus-v1.js?v=20261220-menu-copy-r1"');}}
  {const k='styles/beagu-home-discovery-plus-v1.css?v=20261226-v202228d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228d discovery-plus stylesheet');h=h.replace(k,'styles/beagu-home-discovery-plus-v1.css?v=20261217-response-feed-r1"');}}
@@ -90,6 +93,13 @@ function restoreUnifiedHome(h){
  {
   const chat='<a href="school-qa.html">💬 기본대화</a>';
   if(h.includes(chat)){assert.equal(h.split(chat).length,2,'single reviewed school-qa nav link');h=h.replace(chat,'');}
+  // v2.02.28f: 정적 내비가 현행 구조(기본대화→index.html, 둘러보기→home.html)로 바로 서므로
+  // 그 이전 형태로 되돌린다.
+  const chatCurrent='<a href="index.html">💬 기본대화</a>';
+  if(h.includes(chatCurrent)){assert.equal(h.split(chatCurrent).length,2,'single reviewed 기본대화 nav link');h=h.replace(chatCurrent,'');}
+  const storeNav='<a href="store.html">스토어</a>';
+  if(h.includes(storeNav)){assert.equal(h.split(storeNav).length,2,'single reviewed store nav link');h=h.replace(storeNav,'');}
+  h=h.replace('<a href="home.html" aria-current="page">🧭 둘러보기</a>','<a href="index.html" aria-current="page">검색</a>');
   h=h.replace('<a href="index.html" aria-current="page">🧭 둘러보기</a>','<a href="index.html" aria-current="page">검색</a>');
  }
  // v2.01.06 home chat beta: reverse only its exact reviewed home insertion.
