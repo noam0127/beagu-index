@@ -25,6 +25,9 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.28d 로컬 배치 4차(백로그 58 「학교 찾기」 중복 카드·검색 동선): 올린 캐시 키만 되돌린다.
+ {const k='js/beagu-home-discovery-plus-v1.js?v=20261226-v202228d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228d discovery-plus reference');h=h.replace(k,'js/beagu-home-discovery-plus-v1.js?v=20261220-menu-copy-r1"');}}
+ {const k='styles/beagu-home-discovery-plus-v1.css?v=20261226-v202228d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228d discovery-plus stylesheet');h=h.replace(k,'styles/beagu-home-discovery-plus-v1.css?v=20261217-response-feed-r1"');}}
  // v2.02.28 후속(지역 카드 학교당 평균 라벨): 피드 카드 스크립트·스타일 캐시 키만 되돌린다.
  {const k='js/beagu-home-feed-card-v1.js?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b feed card reference');h=h.replace(k,'js/beagu-home-feed-card-v1.js?v=20261222-officename-r1"');}}
  {const k='styles/beagu-home-feed-card-v1.css?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b feed card stylesheet');h=h.replace(k,'styles/beagu-home-feed-card-v1.css?v=20261217-p0quick-r1"');}}

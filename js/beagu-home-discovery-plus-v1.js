@@ -13,7 +13,7 @@
 (function(root){
 'use strict';
 const MENU_NOTES={
- 'index.html':'교육지원청·교육청·대한민국 카드로 지역 학교를 한눈에 봐요.',
+ 'index.html':'학교 이름이나 지역 이름을 검색창에 입력해 바로 찾아보세요.',
  'search.html':'2급 정교사 비율·남교사 비율·학생 수 등으로 정렬해요.',
  'statistics.html':'학교와 연도를 최대 5쌍까지 비교하고 링크로 보내요.',
  'culture-reports.html':'편지·연구·실전 가이드 세 갈래로 모았어요.',
@@ -112,8 +112,17 @@ function responseItems(payload){
   items.push(responseCard('대구',DAEGU_VOLLEYBALL));
  return items;
 }
+// The same destination is one menu item, however many anchors point to it
+// (the desktop sidebar draws the BAEGUINDEX wordmark to index.html beside
+// the 기본대화 link, which used to duplicate the 학교 찾기 card twice).
 function menuItems(links){
+ const seen=new Set();
  return links.filter(l=>l&&typeof l.title==='string'&&l.title.trim()&&typeof l.href==='string'&&l.href)
+  .filter(l=>{
+   const key=l.href.split(/[?#]/)[0].split('/').pop()||l.href;
+   if(seen.has(key))return false;
+   seen.add(key);return true;
+  })
   .map(l=>({kind:'메뉴',title:/youtube\.com\/@CaribeManatee\/community/.test(l.href)?'커뮤니티':l.title.trim(),href:l.href,current:l.current===true,
    description:MENU_NOTES[l.href.split(/[?#]/)[0].split('/').pop()]||'배구지수 메뉴로 이동해요.'}));
 }
@@ -138,7 +147,6 @@ function searchMatches(query,menus,reports){
 // (small category, question title, description, underlined CTA), never the
 // school/office/province/national feed-card form.
 const MENU_GUIDES={
- 'index.html':['학교 탐색','오늘 볼 학교, 지역에서 찾아볼까요?','학교 찾기'],
  'search.html':['지역 탐색','우리 지역 학교를 기준별로 줄 세워 볼까요?','지역 살펴보기'],
  'statistics.html':['학교 탐색','두 학교를 나란히 놓고 볼까요?','학교 비교하기'],
  'culture-reports.html':['교직문화','숫자 뒤의 이야기를 읽어 볼까요?','리포트 읽어보기'],
@@ -160,15 +168,31 @@ const GAME_GUIDES={
  '선생님배구 1.0':['선생님배구, 한 판 해 볼까요?','선생님배구 시작하기'],
  '험난한 교직생활':['정년까지 달려 볼까요?','험난한 교직생활 시작하기']
 };
+// 「학교 찾기」 recommendation: it leads to the home search field
+// (#homeSchoolSearch), which finds schools and regions from public data and
+// never spends a Bolly question. Bolly chat (index.html) stays beside it as
+// a secondary link, so the AI question count is a clear separate choice.
+const SEARCH_RECOMMENDATION=Object.freeze({
+ id:'menu-index.html',group:'menu',kind:'배구지수 · 학교 탐색',
+ title:'오늘 볼 학교, 지역에서 찾아볼까요?',
+ description:'학교 이름이나 지역 이름을 검색창에 입력해 바로 찾아보세요.',
+ href:'#homeSchoolSearch',searchFocus:true,cta:'학교 찾기',
+ searchLabel:'학교 찾기 · 학교·지역 검색창으로 이동',
+ aiHref:'index.html',aiCta:'볼리에게 학교 물어보기',
+ aiLabel:'볼리에게 학교 물어보기 · AI 질문은 질문 횟수를 사용해요'});
 function explorationItems(menus){
+ const seen=new Set();
  const menu=menus.filter(m=>!m.current).map(m=>{
   const file=m.href.split(/[?#]/)[0].split('/').pop();
   const guide=MENU_GUIDES[file];
+  // The basic-chat (index.html) menu card is the school search card: a
+  // 「학교 찾기」 that lands on index.html opened Lv.0 Bolly chat, not search.
+  if(file==='index.html')return {...SEARCH_RECOMMENDATION};
   return {id:'menu-'+(file||m.title),group:'menu',
    kind:'배구지수 · '+(guide?guide[0]:'메뉴 탐색'),
    title:guide?guide[1]:m.title+' 메뉴를 둘러볼까요?',
    description:m.description,href:m.href,cta:guide?guide[2]:m.title+' 바로가기'};
- });
+ }).filter(item=>{if(seen.has(item.id))return false;seen.add(item.id);return true;});
  const games=GAMES.map(g=>{
   const guide=GAME_GUIDES[g.title]||[g.title+' 해 볼까요?',g.title+' 시작하기'];
   return {id:'game-'+g.href,group:'game',kind:'배구지수 · 게임',
@@ -233,8 +257,13 @@ function row(id,title,description,items){
  section.append(header,track);
  return section;
 }
-const menus=menuItems(nav?[...nav.querySelectorAll('a')].map(a=>({
- title:a.textContent,href:a.getAttribute('href')||'',current:a.getAttribute('aria-current')==='page'})):[]);
+// The sidebar's brand wordmark (beagu-menu-brand, 배구지수 BAEGUINDEX 홈으로 이동)
+// is a logo, not a menu destination: leaving it in made index.html a second
+// menu entry beside 기본대화.
+const navLinks=nav?[...nav.querySelectorAll('a')]
+ .filter(a=>!a.classList.contains('beagu-menu-brand')&&!/BAEGUINDEX 홈으로 이동/.test(a.getAttribute('aria-label')||''))
+ .map(a=>({title:a.textContent,href:a.getAttribute('href')||'',current:a.getAttribute('aria-current')==='page'})):[];
+const menus=menuItems(navLinks);
 // A안: 허브 guide.html 카드 1장만 데스크톱 피드 후보에도 남긴다(개별 가이드는 허브·03 보드에서만 노출).
 if(!menus.some(m=>m.href==='guide.html'))menus.push({kind:'메뉴',title:'가이드',href:'guide.html',current:false,description:MENU_NOTES['guide.html']});
 const reportRow=row('reports','실전 가이드','선생님을 위해 다듬은 실전 가이드만 모았어요.',[]);
@@ -262,11 +291,18 @@ function explorationCard(item){
  const link=element('a','beagu-editorial-link',item.cta);
  if(item.region)article.dataset.discoveryPlusRegion=item.region;
  link.href=item.href;
+ if(item.searchFocus){link.dataset.searchFocus='1';if(item.searchLabel)link.setAttribute('aria-label',item.searchLabel);}
  if(/^https?:\/\//.test(item.href)){link.target='_blank';link.rel='noopener noreferrer';}
  article.append(kind,title,body);
  if(item.evidence)article.append(element('p','discovery-plus-evidence',item.evidence));
  if(item.note)article.append(element('p','discovery-plus-note',item.note));
  article.append(link);
+ if(item.aiHref){
+  const ask=element('a','discovery-plus-alt',item.aiCta||'볼리에게 학교 물어보기');
+  ask.href=item.aiHref;
+  if(item.aiLabel)ask.setAttribute('aria-label',item.aiLabel);
+  article.append(ask);
+ }
  if(item.recordHref){
   const record=element('a','discovery-plus-record',item.recordLabel);
   record.href=item.recordHref;
@@ -470,6 +506,20 @@ root.addEventListener('popstate',e=>{
   if(input.value){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));}
   syncVisibility();
  }
+});
+// 「학교 찾기」: move to the home search field and focus it. Typing there
+// searches school and region names from public data at Lv.0 too, without
+// spending any Bolly question.
+function focusHomeSearch(){
+ const reduce=typeof root.matchMedia==='function'&&root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ input.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});
+ input.focus({preventScroll:true});
+}
+doc.addEventListener('click',e=>{
+ const link=e.target?.closest?.('a[data-search-focus]');
+ if(!link)return;
+ e.preventDefault();
+ focusHomeSearch();
 });
 void loadReports();
 void loadResponses();

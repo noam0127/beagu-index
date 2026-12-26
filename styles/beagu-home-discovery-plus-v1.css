@@ -43,11 +43,13 @@ body.beagu-page-home .discovery-plus-card:hover{border-color:#adc0dc;box-shadow:
 .discovery-plus-meta{margin-top:auto;padding-top:6px;font-size:12px;line-height:1.4;color:#345276}
 .discovery-plus-game{display:flex;flex-direction:column;min-width:0;scroll-snap-align:start}
 .discovery-plus-game .discovery-plus-card{flex:1}
-body.beagu-page-home .discovery-plus-record{
+body.beagu-page-home .discovery-plus-record,
+body.beagu-page-home .discovery-plus-alt{
  display:inline-flex;align-items:center;min-height:44px;padding:0 4px;
  font-size:13px;font-weight:700;color:#2458bf;text-decoration:none;
 }
-body.beagu-page-home .discovery-plus-record:hover{text-decoration:underline}
+body.beagu-page-home .discovery-plus-record:hover,
+body.beagu-page-home .discovery-plus-alt:hover{text-decoration:underline}
 /* Confirmed-search group: tinted panel so menu/article hits never read as
    school basic cards. */
 body.beagu-page-home .discovery-plus-search{
@@ -80,7 +82,8 @@ body.beagu-page-home .discovery-plus-search :is(a,button):focus-visible{
  background:var(--landing-surface,#fff);color:var(--landing-ink,#172b4d);
  text-align:start;overflow-wrap:anywhere;word-break:keep-all;scroll-snap-align:start;
 }
-.discovery-plus-editorial .discovery-plus-record{align-self:flex-start}
+.discovery-plus-editorial .discovery-plus-record,
+.discovery-plus-editorial .discovery-plus-alt{align-self:flex-start}
 .discovery-plus-evidence{margin:0;font-size:12px;line-height:1.6;color:#345276;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:keep-all}
 .discovery-plus-note{margin:0;font-size:12px;line-height:1.6;color:#64748b;overflow-wrap:anywhere;word-break:keep-all}
 /* Recommendations also appear in school/region modes; confirmed search
@@ -109,6 +112,7 @@ html:not([data-unified-mode="all"]) #beaguUnifiedCards > .discovery-plus-editori
 .discovery-plus-editorial .beagu-editorial-link::after{
  content:"";position:absolute;inset:0;border-radius:inherit;
 }
-.discovery-plus-editorial .discovery-plus-record{position:relative;z-index:1}
+.discovery-plus-editorial .discovery-plus-record,
+.discovery-plus-editorial .discovery-plus-alt{position:relative;z-index:1}
 .discovery-plus-editorial:focus-within{outline:3px solid #2563eb;outline-offset:2px}
 body.beagu-page-home .discovery-plus-card:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
