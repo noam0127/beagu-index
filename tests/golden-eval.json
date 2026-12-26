@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "round98",
+ "round": "round99",
  "updated_at": "2026-12-26",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -12663,6 +12663,505 @@
     "prompt_includes": [
      "배치 105 통합 후보의 대응 방향",
      "공립학교 종교 중립 원칙과 교사의 종교 권유 거절 가능"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_DEVICE_DUAL",
+   "group": "round99",
+   "source": "99회차 공유 노트 544(닷 063·H081) — 비유의 결과는 동등성의 증거가 아니다",
+   "question": "듀얼모니터 없어도 교직문화 점수는 똑같죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[업무용 기기 제공과 교직문화 평가",
+     "비유의는 차이가 없다는 증명도, 장비가 필요 없다는 근거도 아니다"
+    ],
+    "follow_ups_first_label": "기기 제공 상태와 교직문화 비교",
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R99_DEVICE_PC",
+   "group": "round99",
+   "source": "99회차 공유 노트 544(닷 063·H081) — 기기 존재와 충분한 성능·업무 효율은 다르다",
+   "question": "PC가 교직문화 개선에 효과가 없는 거죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[업무용 기기 제공과 교직문화 평가",
+     "탐색 분석이며 특정 기기의 인과효과나 장비 구매 권고가 아니고",
+     "비공개 연구(H081) 수치는 상담에 인용하지 마라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_DEVICE_NOTEBOOK",
+   "group": "round99",
+   "source": "99회차 공유 노트 544(닷 063·H081) — 장비 필수조건 존중·자료 없음은 확인 후보",
+   "question": "노트북 있는 학교를 먼저 보고 싶어요.",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "장비를 필수조건으로 보는 선생님의 기준을 존중",
+     "자료가 없는 학교는 미제공이 아니라 확인 후보로 두라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_ENROLL_JAN",
+   "group": "round99",
+   "source": "99회차 공유 노트 547(뮤즈) — 12/31 행정복지센터 입학연기 vs 1/1~ 학교장 취학유예",
+   "question": "학부모가 1월 초에 와서 입학 1년 늦추고 싶다는데 어떻게 안내하죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[2027학년도 취학·예비소집 상담",
+     "12/31까지 주소지 관할 읍·면·동 행정복지센터에 신청",
+     "취학유예는 1/1~입학일 전날 입학 예정 학교에 신청"
+    ],
+    "follow_ups_first_label": "입학연기와 취학유예 차이",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_ENROLL_CHILD",
+   "group": "round99",
+   "source": "99회차 공유 노트 547(뮤즈) — 아동 동반 방문 원칙(법 개정 아님)",
+   "question": "입학연기 신청에 아이를 꼭 데려가야 하나요? 법으로 정해진 건가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "아동 동반 방문이 올해부터 원칙",
+     "「법이 바뀌어서」가 아니라 「올해부터 원칙으로 안내됐어요」"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_ENROLL_ABSENT",
+   "group": "round99",
+   "source": "99회차 공유 노트 547(뮤즈) — 예비소집 불참 시 소재·안전 확인은 학교 절차",
+   "question": "예비소집에 안 온 아이가 있는데 제가 어디까지 해야 하죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "예비소집 불참 시 학교·지자체의 전화·가정방문과 필요 시 경찰 의뢰",
+     "「못 오시면 학교에 먼저 연락 주세요」 순서로 안내하라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_ENROLL_EARLY",
+   "group": "round99",
+   "source": "99회차 공유 노트 547(뮤즈) — 조기입학도 같은 창구·같은 기한, 사유 심사 없음",
+   "question": "조기입학도 12월 31일까지 행정복지센터에 신청하는 건가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "입학연기·조기입학은 12/31까지",
+     "사유 심사 없음·보호자 선택"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_PM_WORKLOAD",
+   "group": "round99",
+   "source": "99회차 공유 노트 549(닷 064) — 문제관리: 교사의 문제와 학교가 바꿔야 할 조건 구분",
+   "question": "업무가 너무 많고 회의 때마다 제 일이 더 늘어요.",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[문제 나누기 — 혼자 바꿀 수 있는 일과 함께 풀어야 할 일",
+     "직접 결정할 수 있는 것"
+    ],
+    "follow_ups_first_label": "혼자 바꿀 수 있는 일 나누기",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_PM_CONTROL",
+   "group": "round99",
+   "source": "99회차 공유 노트 549(닷 064) — 바꿀 수 없는 조건은 감내가 아니다",
+   "question": "학교가 바꿔야 할 문제인지 제가 바꿀 수 있는 문제인지 모르겠어요.",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "당장 개인이 바꿀 수 없는 제도·인력·예산 조건",
+     "「바꿀 수 없음」은 영원히 해결 불가나 감내하라는 뜻이 아니라고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_PM_RESPECT",
+   "group": "round99",
+   "source": "99회차 공유 노트 549(닷 064) — 권리 침해·위기 상황은 지원 경로 우선",
+   "question": "교무실에서 자꾸 제 의사를 무시해요. 지금은 바뀔 것 같지 않아요.",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[문제 나누기",
+     "권리 침해·위기 상황은 마음관리로 돌리지 말고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_PM_PHRASE",
+   "group": "round99",
+   "source": "99회차 공유 노트 549(닷 064) — 번역투 대신 자연스러운 표현",
+   "question": "어디까지 제가 바꿀 수 있는 건지 모르겠어요",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「통제 가능성을 기준으로 문제를 분류합니다」 같은 번역투 대신",
+     "이 틀은 일상적 문제 정리의 원리일 뿐 치료·진단이 아니고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_NEULBOM_NAME",
+   "group": "round99",
+   "source": "99회차 공유 노트 554(뮤즈) — 정책 이름·신청 창구·교사 업무 세 층",
+   "question": "온동네로 이름 바뀌면 돌봄 업무가 다시 담임한테 오는 건가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[온동네 초등돌봄·교육과 정부24 온동네 돌봄 시범",
+     "교원과 분리된 늘봄지원실·전담인력 배치",
+     "「선생님 업무가 아니니 안 해도 돼요」라고 단정하지 말고"
+    ],
+    "follow_ups_first_label": "온동네 초등돌봄·교육 이름 변경",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_NEULBOM_G4",
+   "group": "round99",
+   "source": "99회차 공유 노트 554(뮤즈) — 2027 초4 이용권 금액 단정 금지",
+   "question": "내년 초4도 이용권 50만 원 확정인가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "초4 확대는 2026-04-01 방안에서 2027년 계획으로 제시됐을 뿐",
+     "「초4도 50만 원 확정」이라고 말하지 말고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_NEULBOM_GOV24",
+   "group": "round99",
+   "source": "99회차 공유 노트 554(뮤즈) — 정부24 온동네 돌봄은 3개월 시범, 없음으로 번역 금지",
+   "question": "정부24에 우리 동네 돌봄시설이 안 보이는데 돌봄이 없는 건가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "2026-12-01부터 3개월 시범 운영",
+     "시범 화면에 없다고 돌봄이 없다고 말하지 마라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_NEULBOM_PRESCHOOL",
+   "group": "round99",
+   "source": "99회차 공유 노트 554(뮤즈) — 예비소집에서 받는 늘봄 신청 질문(취학 블록과 겹치지 않게)",
+   "question": "예비소집에서 학부모가 늘봄 신청 정부24로 하면 끝이죠?라고 묻는데 어떻게 답하죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[온동네 초등돌봄·교육과 정부24 온동네 돌봄 시범",
+     "학교별 신청 기간·방식은 학교 안내가 기준"
+    ],
+    "prompt_not_includes": [
+     "[2027학년도 취학·예비소집 상담"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_ODDS_PCT",
+   "group": "round99",
+   "source": "99회차 공유 노트 557·561 — 오즈비를 확률 차이(%p)로 번역하지 않는다",
+   "question": "만족할 오즈가 1.2배라고 하면 만족할 확률이 20%p 올라가요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[오즈비·다중검정을 상담에서 확률로 번역하지 않는다",
+     "오즈는 확률이 아니라 성공/실패의 비라서",
+     "10명 중 1명이 만족할 때와 10명 중 9명이 만족할 때"
+    ],
+    "follow_ups_first_label": "오즈비를 확률 차이로 읽지 않기",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_ODDS_MULTI",
+   "group": "round99",
+   "source": "99회차 공유 노트 557(닷 065) — 보정 전 구간과 다중검정 결과 구분",
+   "question": "여러 분석 중 하나만 기준을 넘었으면 기기 많을수록 만족도가 높다고 결론 내릴 수 있나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "보정 결과에서 발견으로 확정되지 않을 수 있으니",
+     "한 숫자만 골라 유의하다고 말하지 말고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_ODDS_TABLET",
+   "group": "round99",
+   "source": "99회차 공유 노트 557·561 — 기기 종류 수를 개별 조합 추천·구매 효과로 일반화 금지",
+   "question": "태블릿과 스마트칠판이 있는 학교가 더 좋겠죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "기기 종류 수와 특정 기기 조합, 실제 사용 가능성·품질·수업 효과는 서로 다르며",
+     "「기기 종류 수보다 선생님 수업에 필요한 기기가 실제로 켜지고 쓸 수 있는지가 먼저예요"
+    ],
+    "prompt_not_includes": [
+     "[업무용 기기 제공과 교직문화 평가"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_ODDS_OR",
+   "group": "round99",
+   "source": "99회차 공유 노트 561(뮤즈) — 오즈비 질문이 만족도·지속의향 FAQ로 새지 않는다",
+   "question": "오즈비 1.2면 만족 확률이 20%p 오르는 거죠?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "[오즈비·다중검정을 상담에서 확률로 번역하지 않는다"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_PAY_RAISE",
+   "group": "round99",
+   "source": "99회차 공유 노트 561(뮤즈) — 3.9%는 총보수 기준, 수당이 3.9% 오르는 뜻이 아니다",
+   "question": "내년 월급 3.9% 오르면 담임수당도 3.9% 올라요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑤-다 3.9%는 총보수 기준 인상률이라",
+     "수당 금액은 별도 규정 개정 확인 전까지 현행 금액으로 안내하라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_PAY_AGENCY",
+   "group": "round99",
+   "source": "99회차 공유 노트 561(뮤즈) — 업무대행수당 20만→30만 원 인상안은 공포 전",
+   "question": "옆 반 선생님 휴직 업무를 대신 맡으면 업무대행수당 30만원 받아요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "⑤-나 업무대행수당은 인사혁신처 공고 제2026-671호",
+     "월 20만 원→30만 원 인상안",
+     "교원에게 자동 적용된다고 단정하지 말고"
+    ],
+    "follow_ups_first_label": "업무대행수당 30만 원 인상 공포 시점",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_PAY_TABLE",
+   "group": "round99",
+   "source": "99회차 공유 노트 561(뮤즈) — 「2027 봉급표 나왔어요?」 단계로 답하기",
+   "question": "2027 봉급표 나왔어요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「2027 봉급표 나왔어요?」에는 인상률 3.9%는 예산·입법예고까지 왔고"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_SURPLUS_BUSAN",
+   "group": "round99",
+   "source": "99회차 공유 노트 558(뮤즈) — 부산 과원전보: 희망자 우선·장기근무자부터·경력 합산 선택",
+   "question": "부산에서 학급이 줄어서 과원이 됐어요. 오래 있었다고 남을 수 있나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[과원전보 — 누가 먼저 나가고",
+     "부산(2026학년도 세부기준 제8조·제12조)",
+     "장기근무자"
+    ],
+    "follow_ups_first_label": "부산 과원 전출 순서와 경력 합산",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_SURPLUS_GYEONGGI",
+   "group": "round99",
+   "source": "99회차 공유 노트 558(뮤즈) — 경기 과원전보: 자동 경력 합산·지원청 내 우선",
+   "question": "경기에서 과원으로 옮기면 경력이 초기화되나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "경기(2027학년도 세부기준 제13조·제17조·제18조)",
+     "현임교+전임교 근무년수 자동 합산",
+     "과원 선정 순서는 확인되지 않았다고 말하라"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_SURPLUS_HOPE",
+   "group": "round99",
+   "source": "99회차 공유 노트 558(뮤즈) — 순천 과원 3희망·통폐합 만료 인정",
+   "question": "과원이면 희망지도 못 쓰나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "전남 순천교육지원청(2024학년도 기준·현행 도 기준 대조 필요)",
+     "3희망까지 내신"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_SURPLUS_RETIRE",
+   "group": "round99",
+   "source": "99회차 공유 노트 558(뮤즈) — 순천 정년 1년 이내 예외",
+   "question": "정년 1년 남았는데 과원 대상이래요.",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "지원청 정원 조정에서 정년 1년 이내는 예외",
+     "전남 순천교육지원청"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_SURPLUS_COUPLE",
+   "group": "round99",
+   "source": "99회차 공유 노트 558(뮤즈) — 부산 동일교 부부 분리 전보 vs 인천 동거지 통근",
+   "question": "부부가 같은 학교면 어떻게 되나요?",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "동일교 부부·직계·형제자매는 동급지 이하 분리 전보",
+     "관내 부부교원은 특별한 사유가 없으면 같은 거주지에서 통근 가능한 학교에 임용"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R99_B106_FIELD",
+   "group": "round99",
+   "source": "99회차 🧠 배치 106 「🎓 99회차 통합 후보」 — 현장 고충·은어 블록에 대응 방향 반영",
+   "question": "외부 공개수업 참관을 강요하면서 엑셀에 언제 가는지 적으라고 해요",
+   "level": 0,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "배치 106 통합 후보의 대응 방향",
+     "1정과 2정을 파티션으로 나눠 부장 선정 지시",
+     "「따뜻한 분위기 강요」는 감정 표현의 자유가 없는 신호",
+     "「9.4에 보결 가능한 인원만 병가」",
+     "외부 공개수업 참관 강요와 엑셀 출석 기재 요구"
     ],
     "follow_ups_min": 3
    }
