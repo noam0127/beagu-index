@@ -10018,6 +10018,41 @@
     "follow_ups_min": 3,
     "daily_used": 0
    }
+  },
+  {
+   "id": "R92_FEEDBACK30_TYPO",
+   "group": "round92",
+   "source": "92회차 · 실사용 피드백 id 30 — 학교 이름 한 글자 오타(예: 답십리초→답실리초)를 같은 시도 안에서 1곳이면 찾아 준다",
+   "question": "부산 해간초",
+   "level": 1,
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "answer_text_source": "template",
+    "must_include": [
+     "해강초등학교",
+     "동래교육지원청"
+    ],
+    "links_include": [
+     "school-report.html?school_id=SYN-BS-01"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R92_FEEDBACK30_TYPO_SIDO",
+   "group": "round92",
+   "source": "92회차 · 실사용 피드백 id 30 — 오타 허용은 같은 시도 안에서만(다른 시도 학교로 넘겨 찾지 않는다)",
+   "question": "서울 해강초",
+   "level": 1,
+   "expect": {
+    "status": "clarify",
+    "must_include": [
+     "찾지 못했습니다"
+    ],
+    "daily_used": 0
+   }
   }
  ]
 }

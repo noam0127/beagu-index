@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-26T04:29:30.060Z",
+ "updatedAt": "2026-12-26T04:35:14.264Z",
  "round": "round92",
  "passRatePct": 100,
  "passIds": [
@@ -507,6 +507,8 @@
   "R92_M346_RANK",
   "R92_M346_RANK2",
   "R92_M305_YAGAN",
-  "R92_FAREWELL_DIET"
+  "R92_FAREWELL_DIET",
+  "R92_FEEDBACK30_TYPO",
+  "R92_FEEDBACK30_TYPO_SIDO"
  ]
 }

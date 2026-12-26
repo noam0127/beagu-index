@@ -344,7 +344,7 @@ type QuestionLogEntry = {
 };
 
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v239(2026-12-26).
-const BOLLY_EDGE_VERSION = 245;
+const BOLLY_EDGE_VERSION = 246;
 
 // v2.02.06 통계 왜곡 방지: 운영자 기기(beagu-owner-device-v1=1)·자동화 브라우저(navigator.webdriver)가
 // 보낸 시험 질문을 실제 이용자 질문과 분리해 public.qa_questions(is_test, source_kind)에 남긴다.
@@ -4529,6 +4529,66 @@ const NO_SPACE_SIDO_PREFIXES: ReadonlyArray<[string, string]> = [
   ["제주", "제주특별자치도"],
 ];
 
+// 2026-12-26 실사용 피드백 id 30 — 학교 이름 오타(예: 답십리초→답실리초)는 한 글자 차이인 이름이 1곳일 때만 후보로 찾아 준다.
+function schoolQueryStem(value: string): string {
+  return String(value ?? "").replace(/\s+/g, "").replace(/(?:초등학교|초)$/u, "");
+}
+
+function isOneTypoApart(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (a.length < 2 || b.length < 2) return false;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  let j = 0;
+  let diff = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    diff++;
+    if (diff > 1) return false;
+    if (a.length > b.length) i++;
+    else if (b.length > a.length) j++;
+    else { i++; j++; }
+  }
+  if (i < a.length || j < b.length) diff++;
+  return diff <= 1;
+}
+
+async function findSchoolsFuzzy(schoolQuery: string, sidoName: string | null): Promise<SchoolLookup> {
+  const raw = String(schoolQuery ?? "").trim();
+  if (!/(?:초등학교|초)$/u.test(raw)) return { kind: "none" };
+  let stem = schoolQueryStem(raw);
+  let sidoStandard = sidoName ? sidoStandardFromName(sidoName) : null;
+  for (const [prefix, fullSido] of NO_SPACE_SIDO_PREFIXES) {
+    if (!raw.startsWith(prefix)) continue;
+    const rest = schoolQueryStem(raw.slice(prefix.length));
+    const mapped = sidoStandardFromName(fullSido);
+    if (rest.length >= 2 && mapped) { stem = rest; sidoStandard = sidoStandard ?? mapped; }
+    break;
+  }
+  if (stem.length < 2 || !sidoStandard) return { kind: "none" };
+  const params = new URLSearchParams();
+  params.set("select", SCHOOL_PUBLIC_COLUMNS);
+  params.set("status", `eq.${SCHOOL_LOOKUP_FILTERS.status}`);
+  params.set("school_kind", `eq.${SCHOOL_LOOKUP_FILTERS.schoolKind}`);
+  params.set("sido_standard", `eq.${sidoStandard}`);
+  params.set("order", "school_name.asc");
+  params.set("limit", "1000");
+  const found = await serviceGetChecked<SchoolPublicRow[]>(`schools?${params.toString()}`);
+  if (!found.ok) return { kind: "none" };
+  const rows = (Array.isArray(found.data) ? found.data : []).filter((row) =>
+    row && typeof row.school_id === "string" && typeof row.school_name === "string"
+  );
+  const matched = rows.filter((row) => {
+    const nameStem = schoolQueryStem(row.school_name);
+    if (isOneTypoApart(stem, nameStem)) return true;
+    if (nameStem.length > stem.length) return isOneTypoApart(stem, nameStem.slice(-stem.length));
+    return false;
+  });
+  if (matched.length === 0) return { kind: "none" };
+  if (matched.length === 1) return { kind: "found", school: matched[0] };
+  return { kind: "multiple", schools: sortSchoolsForClarify(matched).slice(0, MAX_CLARIFY_SCHOOLS) };
+}
+
 async function findSchoolsWithHint(
   schoolQuery: string,
   sidoName: string | null,
@@ -4568,6 +4628,10 @@ async function findSchoolsWithHint(
         if (sgTry.kind !== "none") return sgTry;
       }
     }
+  }
+  if (first.kind === "none") {
+    const fuzzy = await findSchoolsFuzzy(schoolQuery, sidoName);
+    if (fuzzy.kind !== "none") return fuzzy;
   }
   if (first.kind !== "multiple" || sigungu) return first;
   const hint = leadingRegionHint(question, schoolQuery);
