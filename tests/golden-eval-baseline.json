@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-26T15:41:15.598Z",
- "round": "round105",
+ "updatedAt": "2026-12-26T15:55:07.266Z",
+ "round": "round105b",
  "passRatePct": 100,
  "passIds": [
   "G001",
@@ -789,6 +789,15 @@
   "R105_B113_NOADMIN",
   "R105_B113_HALL",
   "R105_B113_COURT",
-  "R105_B113_GEOG"
+  "R105_B113_GEOG",
+  "R105B_FAC_COUNT",
+  "R105B_FAC_CMP",
+  "R105B_FAC_MISS",
+  "R105B_FAC_SORT",
+  "R105B_G68_THREE",
+  "R105B_G68_BYEONG",
+  "R105B_G68_LEAVE",
+  "R105B_G68_SEOUL",
+  "R105B_G68_HYEOK"
  ]
 }

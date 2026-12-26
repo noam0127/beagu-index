@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": "round105",
+ "round": "round105b",
  "updated_at": "2026-12-27",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -15469,6 +15469,168 @@
      "아버지회"
     ],
     "follow_ups_first_label": "업무분장 특혜·기피 업무(합창부·야구부)",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105B_FAC_COUNT",
+   "group": "round105b",
+   "source": "105회차 회차 중 도착 노트 657(닷 077·H098)·663(뮤즈) — 시설 15개 다 있어도 좋은 학교·만족도 순 아님",
+   "question": "시설 15개 다 있는 학교가 제일 좋은 학교겠죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[시설 개수 — 총량으로 만족·지속을 예측하지 않고, 정렬은 이름표를 정확히 붙인다(닷 657·뮤즈 663, H098)]",
+     "「시설 개수가 많다고 선생님들의 만족도가 가장 높다고 볼 수는 없어요」로 답하고"
+    ],
+    "follow_ups_first_label": "꼭 필요한 시설부터 골라볼까요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105B_FAC_CMP",
+   "group": "round105b",
+   "source": "105회차 노트 657·663 — 시설 12개 vs 8개: 개수 비교 후 꼭 필요한 시설부터",
+   "question": "시설이 12개인 학교와 8개인 학교 중 어디가 저한테 좋을까요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[시설 개수 — 총량으로 만족·지속을 예측하지 않고",
+     "개인에게 필수인 시설 하나가 개수 차이 다섯 개보다 클 수 있다"
+    ],
+    "follow_ups_first_label": "꼭 필요한 시설부터 골라볼까요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105B_FAC_MISS",
+   "group": "round105b",
+   "source": "105회차 노트 657·663 — 자료 없는 학교는 시설이 없다는 뜻 아님·결측 0 금지",
+   "question": "자료가 없는 학교는 시설이 없다는 뜻인가요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "자료가 없는 학교를 「시설이 없다」는 뜻으로 답하지 마라",
+     "시설 상태 미확인 학교는 0개로 세어 맨 아래에 넣지 말고 「확인 안 됨」으로 분리하라"
+    ],
+    "follow_ups_first_label": "시설 자료 없는 학교는 0개인가요?",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105B_FAC_SORT",
+   "group": "round105b",
+   "source": "105회차 노트 663 — 시설 개수 순 정렬은 하되 이름표 「시설 개수 순」·임의 가중 점수 금지",
+   "question": "시설 제일 많은 학교 순으로 보여줘",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "시설 개수 순 정렬을 요청하면 훈계로 거부하지 말고 요청한 정렬은 그대로 하되 이름표를 정확히 붙여라",
+     "좋은 학교 순·만족도 순이라고 부르지 마라",
+     "시설 종류에 임의 가중치를 줘 「시설 점수」를 새로 만들지 마라"
+    ],
+    "follow_ups_first_label": "시설 개수 순으로 다시 정렬해줘",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105B_G68_THREE",
+   "group": "round105b",
+   "source": "105회차 회차 중 도착 노트 658(뮤즈) — 경기 2027 세 자녀 50% 가산·갑구역 만기 최대 2년 유예",
+   "question": "경기에서 세 자녀인데 전보 우대가 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[경기 2027학년도(68차 개정, 2026.10.28.) 전보·교류 전문 규정 — 비율형의 실제 크기와 보호 조항(뮤즈 658)]",
+     "세 자녀 이상 50%(18세 이하 자녀 생활근거지 주민등록)",
+     "세 자녀 이상 1년 단위 최대 2년 유예"
+    ],
+    "follow_ups_first_label": "경기 세 자녀·영유아 가산",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105B_G68_BYEONG",
+   "group": "round105b",
+   "source": "105회차 노트 658 — 병구역 가·나급지 현임교 근무년수 100%·현임교 5년 상한",
+   "question": "경기 병구역에서 5년 버티면 전보 순위가 얼마나 오르나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "병구역 가·나급지 현임교 근무년수 100%",
+     "현임교 근무년수 5년 상한·월수 계산·소수점 이하 절사"
+    ],
+    "follow_ups_first_label": "경기 2027 68차 가산표·교류",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105B_G68_LEAVE",
+   "group": "round105b",
+   "source": "105회차 노트 658 — 경기 교류: 육아휴직은 근속경력 포함·별거·실근무 미포함(초등 확정)",
+   "question": "경기에서 육아휴직 1년 했는데 타시도 교류 신청할 수 있나요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "육아휴직은 근속경력에는 포함하되 별거기간·실근무기간에는 미포함(초등 확정)",
+     "본도 공립 근속 3년 미만 내신 불가"
+    ],
+    "follow_ups_first_label": "경기 시도교류 최소 근속·별거 순위",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105B_G68_SEOUL",
+   "group": "round105b",
+   "source": "105회차 노트 658 — 경기→서울 부부별거: 서울 내신자는 별거 인정 제외·지역 비교 표 가로채기 방지",
+   "question": "경기에서 서울로 부부별거 교류 가려는데요?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "서울특별시 내신자는 별거 인정에서 제외(경기→서울 상담에서 별거 순위 그대로 적용 금지)"
+    ],
+    "follow_ups_first_label": "경기 시도교류 최소 근속·별거 순위",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R105B_G68_HYEOK",
+   "group": "round105b",
+   "source": "105회차 노트 658 — 혁신학교 가산은 2021.3.1.자 지정부터 제외(지정 연도 먼저 확인)",
+   "question": "경기에서 혁신학교 가면 전보 가산점 받죠?",
+   "level": 1,
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "혁신학교 지정 후 근무년수 50%(2021.3.1.자 지정부터 제외)",
+     "「그 학교 가면 가산점 받죠?」에는 지정 연도를 먼저 확인하게 하라"
+    ],
     "follow_ups_min": 3
    }
   }

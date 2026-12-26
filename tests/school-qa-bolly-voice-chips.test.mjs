@@ -2325,3 +2325,66 @@ test("105회차: 상담실·Wee클래스 백업(Groq) 경량 프롬프트 — �
     resetEdgeHarness();
   }
 });
+
+
+test("105회차b: 시설 개수(657·663)와 경기 2027 68차 전보·교류(658)가 상담 경로로 가고 전용 후속 칩·다중 지역 비교 가드가 작동한다", async () => {
+  for (const [q, chip] of [
+    ["시설 15개 다 있는 학교가 제일 좋은 학교겠죠?", "꼭 필요한 시설부터 골라볼까요?"],
+    ["시설이 12개인 학교와 8개인 학교 중 어디가 저한테 좋을까요?", "꼭 필요한 시설부터 골라볼까요?"],
+    ["자료가 없는 학교는 시설이 없다는 뜻인가요?", "시설 자료 없는 학교는 0개인가요?"],
+    ["시설 제일 많은 학교 순으로 보여줘", "시설 개수 순으로 다시 정렬해줘"],
+    ["경기에서 세 자녀인데 전보 우대가 있나요?", "경기 세 자녀·영유아 가산"],
+    ["경기 병구역에서 5년 버티면 전보 순위가 얼마나 오르나요?", "경기 2027 68차 가산표·교류"],
+    ["경기에서 육아휴직 1년 했는데 타시도 교류 신청할 수 있나요?", "경기 시도교류 최소 근속·별거 순위"],
+    ["경기에서 서울로 부부별거 교류 가려는데요?", "경기 시도교류 최소 근속·별거 순위"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.equal(r.data.intent, "teacher_support", q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // 새 블록 확인
+  resetEdgeHarness();
+  const a = await askEdge("시설 제일 많은 학교 순으로 보여줘", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[시설 개수 — 총량으로 만족·지속을 예측하지 않고"));
+  assert.equal(a.data.intent, "teacher_support");
+  resetEdgeHarness();
+  const b = await askEdge("경기에서 서울로 부부별거 교류 가려는데요?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[경기 2027학년도(68차 개정, 2026.10.28.) 전보·교류 전문 규정"));
+  // 무회귀: 통계 다중 지역 비교는 그대로 지역 비교 표로 답한다
+  resetEdgeHarness();
+  const m = await askEdge("2026년 부산과 서울 조퇴 구두보고 비교해줘", { level: 1, aiLevel: "basic" });
+  assert.equal(m.data.intent, "region_multi_compare");
+  // 무회귀: 탕비실 질문은 기존 시설 공간 칩 유지
+  resetEdgeHarness();
+  const f = await askEdge("탕비실이 있으면 만족도가 높은 학교인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal((f.data.follow_ups || [])[0]?.label, "시설 설치·이용 가능·접근 세트");
+});
+
+test("105회차b: 백업(Groq) 경량 프롬프트 — 새 근거 카드 2종(시설 개수·경기 2027 68차)이 예산 안에 들어간다", async () => {
+  const prevOrder = process.env.QA_AI_PROVIDER_ORDER;
+  process.env.QA_AI_PROVIDER_ORDER = "gemini,groq";
+  process.env.GROQ_API_KEY = "test-groq-key";
+  process.env.GROQ_MODEL = "openai/gpt-oss-120b";
+  try {
+    for (const [q, card] of [
+      ["시설 15개 다 있는 학교가 제일 좋은 학교겠죠?", "근거 카드 | 시설 개수(총량)"],
+      ["경기에서 세 자녀인데 전보 우대가 있나요?", "근거 카드 | 경기 2027학년도(68차 개정) 전보·교류"],
+    ]) {
+      resetEdgeHarness();
+      setAssistantStatus(503);
+      const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+      assert.equal(r.data.reply_source, "ai", q);
+      const g = getGroqSystems().at(-1) ?? "";
+      assert.ok(g.includes(card), q + " :: " + g.slice(0, 120));
+      assert.ok(g.length <= 5700, `groq sys ${g.length}`);
+    }
+  } finally {
+    if (prevOrder === undefined) delete process.env.QA_AI_PROVIDER_ORDER; else process.env.QA_AI_PROVIDER_ORDER = prevOrder;
+    delete process.env.GROQ_API_KEY;
+    delete process.env.GROQ_MODEL;
+    resetEdgeHarness();
+  }
+});
