@@ -809,7 +809,7 @@ function append(count=PAGE){
  const generation=seq;if(home)root.BeaguHomeFeedCard?.hydrate(drawn,'region',()=>generation===seq&&visible());
  more.textContent='더 많은 지역 둘러보기';more.hidden=cursor>=view.length;status.textContent=!view.length?'검색된 지역이 없습니다. 지역명을 다시 확인해 주세요.':more.hidden&&cursor>PAGE?'지역 '+view.length.toLocaleString('ko-KR')+'곳을 모두 살펴봤어요.':'';arm();
 }
-function publishTopicRows(){
+function publishTopicRows(keep){
  const shelves=root.BeaguHomeTopicRows;
  if(!home||!shelves?.isActive()||!input||!data)return false;
  stop();more.hidden=true;status.textContent='';
@@ -827,13 +827,16 @@ function publishTopicRows(){
    root.BeaguHomeFeedCard?.hydrate(drawn,'region',()=>generation===seq&&snapshot===data&&visible());
    return {added,remaining:pool.entries.slice(pool.cursor).filter(r=>!seen.has(r.id)).length};
   }
- });
+ },keep===true);
  return true;
 }
 function resetCards(){
  view=home?homeMatches(rows,scope,query.value,doc.documentElement.dataset.unifiedMode):filtered(rows,scope,query.value);
  if(home&&!query.value.trim())view=root.BeaguUnifiedDiscovery?.orderRecommendations?.('region',view)||view;
- cursor=0;seen.clear();grid.replaceChildren();const p=restore;restore=null;if(publishTopicRows())return;append(p?Math.max(PAGE,p.count):PAGE);if(p)root.requestAnimationFrame(()=>root.requestAnimationFrame(()=>root.scrollTo(0,p.y)));
+ cursor=0;seen.clear();const p=restore;restore=null;
+ // v2.02.30c: 넓은 화면 주제 행 모드에서는 통합 그리드를 비우지 않는다 — 학교 피드가 그린 행을 깜빡이지 않는다.
+ if(home&&root.BeaguHomeTopicRows?.isActive()){publishTopicRows();return;}
+ grid.replaceChildren();if(publishTopicRows())return;append(p?Math.max(PAGE,p.count):PAGE);if(p)root.requestAnimationFrame(()=>root.requestAnimationFrame(()=>root.scrollTo(0,p.y)));
 }
 function section(title,minimum){
  const s=node('section','region-detail-section'),line=node('div','region-detail-section-title');line.append(node('h2','',title),node('span','region-detail-level','Lv.'+minimum));s.append(line);return s;
@@ -1359,7 +1362,10 @@ async function refresh(){
  const deadline=root.setTimeout(()=>{if(n===seq&&busy){ctl.abort();fail('지역 조회 시간이 길어졌어요. 다시 시도해 주세요.');}},20000);
  try{
   const t=session();observedToken=t;const base=await common();if(n!==seq||ctl.signal.aborted||!visible())return;
-  const vball=home&&!narrowLayout()?await volleyball():(volleyballSettled?volleyballRows:null);if(n!==seq||ctl.signal.aborted||!visible())return;
+  // v2.02.30c: 2026 배구 공개 집계(주제 행 전용)는 첫 화면을 막지 않는다 — 이미 받아 둔 값만 쓰고
+  // 늦게 도착하면 넓은 화면 주제 행을 조용히 다시 발행한다(keep=true).
+  const vball=volleyballSettled?volleyballRows:null;
+  if(home&&!volleyballSettled)void volleyball().then(rows=>{if(!rows||n!==seq||ctl.signal.aborted||!visible()||!input||input.volleyball===rows)return;input.volleyball=rows;if(root.BeaguHomeTopicRows?.isActive()&&data)publishTopicRows(true);}).catch(()=>{});
   const lv=await verify(t,ctl.signal);if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;
   let past={index:new Map(),asOf:'미확인'};if(lv>=1){try{past=await historical();}catch{past.failed=true;}if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;}
   level=lv;activeToken=lv?t:'';input={...base,volleyball:vball,historyIndex:past.index,historyAsOf:past.asOf,historyFailed:past.failed===true};const current=h.read();

@@ -504,6 +504,8 @@ if(!root?.document||!root.matchMedia||!root.BeaguPersonalFeedCore)return;
 const doc=root.document,html=doc.documentElement,grid=doc.getElementById('beaguUnifiedCards'),host=doc.getElementById('beaguUnifiedDiscovery'),input=doc.getElementById('homeSchoolSearch');
 if(!grid||!host||!input||!doc.body.classList.contains('beagu-minimal-home'))return;
 const mobile=root.BeaguMobileLayout||root.matchMedia('(max-width:768px)'),providers=new Map(),items=new Map();
+// v2.02.30c: keep 재발행된 출처(provider)는 이미 그린 행을 버리지 않고 그대로 이어 쓴다.
+const keepProviders=new WeakSet();
 const initial=[['school-size','school',10,'학교 규모 둘러보기'],['school-culture','school',20,'배구지수로 살펴볼 학교'],['region-interest','region',30,'눈여겨볼 지역'],['region-similar','region',40,'닮은 지역 둘러보기']];
 const element=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 // v2.02.02 · 「볼리에게 물어보기」 주제 행: 모바일 인라인과 같은 질문 8개를
@@ -616,8 +618,13 @@ function render(){
  try{
   const all=descriptors(),wanted=all.slice(0,limit),ids=new Set(wanted.map(d=>d.id));
   for(const [id,item]of items)if(!ids.has(id)){item.section.remove();items.delete(id);}
-  for(const d of wanted){let item=items.get(d.id);if(item&&item.provider!==d.provider){item.section.remove();items.delete(d.id);item=null;}
-   if(!item){item=makeRow(d);items.set(d.id,item);grid.append(item.section);if(d.provider)load(item,8);}
+  for(const d of wanted){let item=items.get(d.id);if(item&&item.provider!==d.provider){
+   // v2.02.30c: 늦게 도착한 데이터(명예·좋아요 순위 등)로 같은 출처를 다시 발행할 때는 이미 그린 행과
+   // 카드를 그대로 두고 출처만 바꾼다 — 행이 비었다 다시 그려지는 깜빡임 방지(다음 카드는 draw 가 seen 으로 건너뛴다).
+   if(item.source===d.source&&d.provider&&keepProviders.has(d.provider)&&item.provider){item.provider=d.provider;if(Number.isFinite(d.total))item.remaining=d.total;item.busy=false;item.pending=0;}
+   else{item.section.remove();items.delete(d.id);item=null;}
+  }
+  if(!item){item=makeRow(d);items.set(d.id,item);grid.append(item.section);if(d.provider)load(item,8);}
   }
   // DOM order is also the reading/focus order; existing sections retain nodes.
   let previous=null;for(const d of wanted){const item=items.get(d.id);if(!item){renderAgain=true;continue;}const section=item.section;if(previous){if(previous.nextElementSibling!==section)previous.after(section);}else if(grid.firstElementChild!==section)grid.prepend(section);previous=section;}
@@ -626,10 +633,10 @@ function render(){
   sentinel.hidden=more.hidden;observer?.unobserve(sentinel);if(!more.hidden)observer?.observe(sentinel);
  }finally{rendering=false;if(renderAgain){renderAgain=false;render();}}
 }
-function publish(source,provider){
+function publish(source,provider,keep){
  if(!active||!topicSources(activeMode).includes(source)||!provider||!Array.isArray(provider.topics)||typeof provider.draw!=='function')return;
  if(!provider.topics.every(t=>typeof t.id==='string'&&/^[a-z0-9-]+$/.test(t.id)&&typeof t.title==='string'&&Number.isFinite(t.order)&&Number.isInteger(t.total)&&t.total>=0))return;
- providers.set(source,provider);render();
+ providers.set(source,provider);if(keep===true)keepProviders.add(provider);render();
 }
 function invalidate(source){
  providers.delete(source);

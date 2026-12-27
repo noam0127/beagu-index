@@ -267,7 +267,10 @@ function enqueue(cards){
 function append(){if(root.BeaguHomeTopicRows?.isActive()||busy||queued>=2||!visible()||!currentInput||!batchController)return;if(level>0&&(!activeToken||activeToken!==token())){void refresh();return;}
  let count=0;const cards=[];while(cursor<filtered.length&&count<PAGE){const r=filtered[cursor++];if(seen.has(r.id))continue;seen.add(r.id);const el=card(r);grid.append(el);cards.push({id:r.id,row:r,card:el});count++;}
  more.textContent='더 많은 곳 둘러보기';more.hidden=cursor>=filtered.length;statusText();enqueue(cards);armObserver();}
-function publishTopicRows(){
+// v2.02.30c: 늦게 도착한 데이터(명예 지수·좋아요 순위)로 주제 행을 다시 발행할 때는 keep=true —
+// 이미 그린 행과 카드는 그대로 두고 필요한 행만 더한다(전체가 비었다 다시 그려지지 않게).
+function republishTopicRows(){if(root.BeaguHomeTopicRows?.isActive()&&currentInput)publishTopicRows(true);}
+function publishTopicRows(keep){
  const shelves=root.BeaguHomeTopicRows;
  if(!shelves?.isActive()||!currentInput)return false;
  stopObserving();more.hidden=true;status.textContent='';
@@ -301,7 +304,7 @@ function publishTopicRows(){
    while(pool.cursor<pool.entries.length&&cards.length<take){const row=pool.entries[pool.cursor++];if(seen.has(row.id))continue;seen.add(row.id);const el=card(row);grid.append(el,target);cards.push({id:row.id,row,card:el});}
    enqueue(cards);return {added:cards.length,remaining:remaining(pool)};
   }
- });
+ },keep===true);
  return true;
 }
 function mixHonors(list){
@@ -344,7 +347,11 @@ function mixPromotionRows(list){
 }
 function resetCards(){
  if(discovery?.noSchoolMatches&&!rows.some(row=>row.score>0)){discovery.noSchoolMatches();return;}
- stopBatches();batchController=new AbortController();filtered=mixPromotionRows(mixHonors(recommendationOrder(selectedRows())));cursor=0;seen.clear();grid.replaceChildren();if(!publishTopicRows())append();}
+ stopBatches();batchController=new AbortController();filtered=mixPromotionRows(mixHonors(recommendationOrder(selectedRows())));cursor=0;seen.clear();
+ // v2.02.30c: 넓은 화면 주제 행 모드에서는 통합 그리드를 비우지 않는다 — 지역 피드가 이미 그린 행이
+ // 학교 피드 갱신 때 잠깐 사라졌다 다시 그려지는 깜빡임을 막는다(행은 publishTopicRows 가 다시 맞춘다).
+ if(root.BeaguHomeTopicRows?.isActive()){publishTopicRows();return;}
+ grid.replaceChildren();append();}
 function checkedSession(){return typeof root.BeaguVerifyLevelSession==='function';}
 async function verified(t,signal){if(!t||!checkedSession())return 0;try{const r=await root.BeaguVerifyLevelSession(t);if(!r.ok||signal.aborted||t!==token())return 0;const v=await r.json();return v.level===2&&v.provisional!==true?2:v.level===1||v.level===2?1:0;}catch{return 0;}}
 async function protectedMatches(h,directory,basics,historyIndex,t,signal){
@@ -394,25 +401,24 @@ async function refresh(){clearProtected();const seq=serial;host.hidden=!visible(
   // A denied or mixed-edition read invalidates all protected results.
   if(protectedRows===null){lv=0;protectedRows={matches:new Map(),edition:null};protectedNotice='인증 자료를 다시 확인해 주세요.';}
   else if(lv===2&&protectedRows.matches.size){lv=await verified(t,ctl.signal);if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;if(lv!==2)protectedRows={matches:new Map(),edition:null};}
-  // v2.02.30b: 좁은 화면에서는 참여 이력·수동 참여 집계 조회가 느리면 700ms까지만 기다리고 먼저 그린다.
-  // 넓은 화면(주제 행)은 기존처럼 끝까지 기다려 주제 행 구성이 같게 유지된다.
-  const waitHonors=narrow&&!!honors&&typeof honors.then==='function';
+  // v2.02.30c: 좁은 화면·넓은 화면 모두 참여 이력·수동 참여 집계 조회가 느리면 700ms까지만 기다리고 먼저 그린다.
+  // 넓은 화면에서 명예 행이 늦게 도착하면 republishTopicRows()로 그 행만 조용히 더한다.
+  const waitHonors=!!honors&&typeof honors.then==='function';
   let awardIndex;let honorTimer=0;
   if(waitHonors){try{awardIndex=await Promise.race([honors,new Promise(resolve=>{honorTimer=setTimeout(()=>resolve(undefined),700);})]);}finally{clearTimeout(honorTimer);}}
-  else awardIndex=await honors;
+  else awardIndex=honors;
   if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
   level=lv;activeToken=lv?t:'';activeEdition=lv===2?protectedRows.edition:null;
-  // v2.02.30b: 좋아요 순위는 데스크탑 주제 행 전용이라 좁은 화면의 첫 카드를 막지 않는다.
-  // 좁은 화면은 이미 받아 둔 값(5분 캐시)만 쓰고, 늦게 도착하면 다음 갱신을 위해 저장만 해 둔다.
-  const likeRanking=narrow?likeRankingCache:await likeRankingPromise;
-  if(!narrow&&(seq!==serial||ctl.signal.aborted||t!==token()||!visible()))return;
+  // v2.02.30c: 좋아요 순위는 주제 행 전용이라 첫 화면을 막지 않는다. 이미 받아 둔 값(5분 캐시)만 쓰고,
+  // 늦게 도착하면 저장한 뒤 주제 행을 조용히 다시 발행한다(넓은 화면).
+  const likeRanking=likeRankingCache;
   currentInput={directory,basics,historyIndex,honors:awardIndex,likeRanking};const args={directory,basics,historyIndex,history:h,level,seed:recommendationSeed(),protectedMatches:protectedRows.matches};
   rows=core.rankSchools(args);
   intro.textContent=h.paused?'개인화를 중지했어요.':h.schools.length||h.regions.length?'최근에 둘러본 곳과 닮은 곳을 추천해요.':'학교나 지역을 둘러보면 추천이 더 가까워져요.';
   pause.textContent=h.paused?'개인화 시작':'개인화 중지';setFilters();busy=false;resetCards();
-  if(narrow&&!likeRanking&&likeRankingPromise)void likeRankingPromise.then(ranking=>{if(ranking&&currentInput&&currentInput.likeRanking!==ranking)currentInput.likeRanking=ranking;}).catch(()=>{});
-  if(narrow&&awardIndex&&typeof root.BeaguHonorUI?.recommendationIndex==='function')void root.BeaguHonorUI.recommendationIndex(directory,true).then(full=>{if(full&&currentInput&&currentInput.honors!==full)currentInput.honors=full;}).catch(()=>{});
-  if(waitHonors&&awardIndex===undefined)void honors.then(idx=>{if(!idx||seq!==serial||ctl.signal.aborted||t!==token()||!visible()||!currentInput||currentInput.honors===idx)return;currentInput.honors=idx;const top=(root.scrollY||doc.documentElement?.scrollTop||0)<40;if(top&&cursor<=PAGE)resetCards();}).catch(()=>{});
+  if(!likeRanking&&likeRankingPromise)void likeRankingPromise.then(ranking=>{if(!ranking||seq!==serial||ctl.signal.aborted||t!==token()||!visible()||!currentInput||currentInput.likeRanking===ranking)return;currentInput.likeRanking=ranking;if(root.BeaguHomeTopicRows?.isActive())republishTopicRows();}).catch(()=>{});
+  if(awardIndex&&typeof root.BeaguHonorUI?.recommendationIndex==='function')void root.BeaguHonorUI.recommendationIndex(directory,true).then(full=>{if(!full||seq!==serial||ctl.signal.aborted||t!==token()||!visible()||!currentInput||currentInput.honors===full)return;currentInput.honors=full;if(root.BeaguHomeTopicRows?.isActive())republishTopicRows();}).catch(()=>{});
+  if(waitHonors&&awardIndex===undefined)void honors.then(idx=>{if(!idx||seq!==serial||ctl.signal.aborted||t!==token()||!visible()||!currentInput||currentInput.honors===idx)return;currentInput.honors=idx;if(root.BeaguHomeTopicRows?.isActive()){republishTopicRows();return;}const top=(root.scrollY||doc.documentElement?.scrollTop||0)<40;if(top&&cursor<=PAGE)resetCards();}).catch(()=>{});
   return true;
  }catch(e){console.error('personal discovery refresh failed',e);if(seq===serial&&!ctl.signal.aborted){busy=false;status.textContent='추천을 불러오지 못했습니다.';more.hidden=false;more.textContent='다시 불러오기';root.BeaguHomeTopicRows?.fail('school',status.textContent,()=>void refresh());}}finally{clearTimeout(deadline);}
 }
