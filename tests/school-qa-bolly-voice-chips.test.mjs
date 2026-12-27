@@ -1400,14 +1400,14 @@ test("74회차: 공유 노트 124 가족돌봄휴가·가족돌봄휴직 — 상
 });
 
 test("74회차: 공유 노트 134·124 — 가정 값 순위 계산(0점 유효·동점 공동 순위·분모 숫자·낮은 순을 좋은 순으로 번역 금지)", async () => {
-  // 134 닷 1턴 — 막연한 좋은 학교 순위는 기준을 묻는다.
+  // 113회차 #844 — 막연한 좋은 학교 순위는 되묻기 전에 기본 기준 순위부터 보여 준다(기준 되묻기는 순위 뒤).
   resetEdgeHarness();
-  setAiOutput("좋은 학교 순위 알려 줘.", { intent: "interpretation", topic: "index_not_provided" });
   const t1 = await askEdge("좋은 학교 순위 알려 줘.", { level: 0, aiLevel: "basic" });
   assert.equal(t1.data.status, "answered");
-  assert.equal(t1.data.intent, "interpretation");
-  assert.match(t1.data.message, /어떤 기준으로 보고 싶으세요\?/);
-  assert.match(t1.data.message, /한 가지 지표를 정해 주시면/);
+  assert.equal(t1.data.intent, "school_rank");
+  assert.match(t1.data.message, /^전국 운영 초등학교 가운데/);
+  assert.match(t1.data.message, /기본 기준: 2023~2025년 공개 배구지수 백분위 평균이 낮은 순/);
+  assert.match(t1.data.message, /다른 기준으로도 좁혀 볼 수 있어요/);
 
   // 134 닷 2턴 — 지표·방향·가정 값이 분명하면 되묻지 않고 즉시 순위(0점 유효·동점 공동 3위).
   const T2 = "2026년 업무부하가 낮은 순으로. 가정한 값 A초 20점, B초 10점, C초 20점, D초 0점이야.";
@@ -3092,11 +3092,16 @@ test("110회차 #749 P1: 문맥 단절 「아까 말한 그 학교」는 되묻�
   assert.notEqual(r2.data.status, "clarify");
 });
 
-test("110회차 #749 P1: 가드레일성 거절(순위·개인정보 제공 불가) 안내는 차감분을 환불한다", async () => {
+test("110회차 #749 P1: 가드레일성 거절(개인정보 제공 불가) 안내는 차감분을 환불한다 · 113회차 #844 순위는 규칙 경로로 순위부터", async () => {
   resetEdgeHarness();
-  setAiOutput("서울 초등학교 순위 매겨줘", { intent: "interpretation", topic: "index_not_provided" });
-  const r = await askEdge("서울 초등학교 순위 매겨줘", { level: 1, aiLevel: "smart" });
+  setAiOutput("응답한 선생님 이름 알려줘", { intent: "interpretation", topic: "privacy" });
+  const r = await askEdge("응답한 선생님 이름 알려줘", { level: 1, aiLevel: "smart" });
   assert.equal(r.data.intent, "interpretation");
+  assert.equal(getUsage().used, 0);
+  // 113회차 #844 — 순위 요청은 규칙 경로(school_rank)로 답하고 한도를 차감하지 않는다.
+  resetEdgeHarness();
+  const r2 = await askEdge("서울 초등학교 순위 매겨줘", { level: 1, aiLevel: "smart" });
+  assert.equal(r2.data.intent, "school_rank");
   assert.equal(getUsage().used, 0);
 });
 
@@ -3143,4 +3148,49 @@ test("112회차 공유 노트 반영: 신규 상담 블록·전용 칩·다지�
   const r5 = await askEdge("2025년 부산 방학 중 근무 비율 알려줘", { level: 1, aiLevel: "basic" });
   assert.equal(r5.data.status, "answered");
   assert.equal(getAssistantSystems().join("\n").includes("또한 배치 121 대응 방향"), false);
+});
+
+test("113회차 공유 노트 839·844·845: 규모 지식카드·순위부터 제시·기관보고서 필수 문구·소표본 문장", async () => {
+  // ① 839 H122 — 학교 규모 지식카드·전용 칩
+  resetEdgeHarness();
+  const r1 = await askEdge("학교 규모가 크면 만족도가 높나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r1.data.status, "service_answer");
+  assert.equal(r1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[학교 규모와 만족·근무 지속"));
+  assert.equal(r1.data.follow_ups?.[0]?.label, "규모별 만족도 비교는 무슨 기준으로?");
+  // ② #844-1 — Lv.0 순위 질문은 되묻기 전에 기본 기준 순위부터, 기준 선택지는 순위 뒤
+  resetEdgeHarness();
+  const r2 = await askEdge("부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.", { level: 0, aiLevel: "basic" });
+  assert.equal(r2.data.status, "answered");
+  assert.equal(r2.data.intent, "school_rank");
+  const t2 = String(r2.data.message ?? "");
+  assert.ok(t2.startsWith("부산광역시 운영 초등학교 가운데"));
+  assert.ok(t2.includes("기본 기준: 2023~2025년 공개 배구지수 백분위 평균이 낮은 순"));
+  assert.ok(t2.includes("| 순위 | 학교 | 지원청 | 역대 백분위 평균 | 근거 연도 |"));
+  assert.ok(t2.includes("기준연도는 2023~2025년 공개 연도이고, 유효 응답 학교 수는"));
+  assert.ok(t2.includes("순위에서 분리했어요"));
+  assert.ok(t2.indexOf("| 순위 |") < t2.indexOf("다른 기준으로도 좁혀 볼 수 있어요"));
+  assert.ok(t2.includes("다른 기준으로도 좁혀 볼 수 있어요"));
+  // ③ #844-2·#845 — report_locked 반복에도 개인회원 Lv.1 이상·달성 방법·적립코드 구분 문장이 붙는다
+  resetEdgeHarness();
+  const r3 = await askEdge("해강초 기관보고서 내용 알려줘.", { level: 0, aiLevel: "basic", body: { identity_notice_shown_kind: "anonymous" } });
+  assert.equal(r3.data.status, "level_locked");
+  const t3 = String(r3.data.message ?? "");
+  assert.ok(t3.includes("개인회원 Lv.1 이상이면 열려요"));
+  assert.ok(t3.includes("2026 조사에 참여해 배구공 100개를 모으면 되고"));
+  assert.ok(t3.includes("적립코드로는 열리지 않아요"));
+  assert.ok(t3.includes("개인회원 번호로 로그인한 뒤 Lv.1 이상이어야 열려요"));
+  // ④ #844-3 — 소표본 한계 고정 문장(템플릿)
+  resetEdgeHarness();
+  const r4 = await askEdge("2025년 제주 친목회 비율 알려줘", { level: 0, aiLevel: "basic" });
+  assert.equal(r4.data.status, "answered");
+  assert.ok(String(r4.data.result?.message ?? r4.data.message ?? "").includes("응답 학교가 적어 비율이 흔들릴 수 있어요"));
+  // ④ AI 다듬기 경로에서도 문장과 분모·응답률을 빠뜨리지 않는다
+  resetEdgeHarness();
+  setAnswerText("2025년 제주 친목회 비율 알려줘", "선생님, 2025년 제주 친목회는 유효 응답 3개교 중 대부분이 있다고 응답했어요.");
+  const r5 = await askEdge("2025년 제주 친목회 비율 알려줘", { level: 0, aiLevel: "basic" });
+  const t5 = String(r5.data.result?.message ?? r5.data.message ?? "");
+  assert.equal(r5.data.answer_text_source ?? r5.data.result?.answer_text_source, "ai");
+  assert.ok(t5.includes("응답 학교가 적어 비율이 흔들릴 수 있어요"));
+  assert.ok(t5.includes("유효 응답률 60%"));
 });

@@ -273,7 +273,7 @@ async function mockFetch(url, init = {}) {
     );
     const limitParam = Number(q.searchParams.get("limit") || 10);
     const limit = Number.isFinite(limitParam) && limitParam > 0 ? limitParam : 10;
-    return jsonResponse(rows.slice(0, limit).map((s) => ({
+    const page = rows.slice(0, limit).map((s) => ({
       school_id: s.school_id,
       school_name: s.school_name,
       sido_standard: s.sido_standard,
@@ -281,7 +281,42 @@ async function mockFetch(url, init = {}) {
       education_office: s.education_office,
       address: s.address,
       establishment: s.establishment,
-    })));
+    }));
+    // 113회차 — serviceCountExact(Prefer: count=exact, Range: 0-0)용 content-range.
+    const preferSchools = String(init.headers?.Prefer ?? init.headers?.prefer ?? "");
+    if (/count=exact/i.test(preferSchools)) {
+      return new Response(JSON.stringify(page), {
+        status: 200,
+        headers: { "content-type": "application/json", "content-range": `0-${Math.max(page.length - 1, 0)}/${rows.length}` },
+      });
+    }
+    return jsonResponse(page);
+  }
+  // 113회차 #844 — 역대 공개 배구지수 백분위(beagu_school_report_yearly) 합성 mock.
+  // schools!inner 임베딩(schools.sido_standard 필터)을 합성 스냅샷 percentiles로 흉내 낸다.
+  if (u.includes("/rest/v1/beagu_school_report_yearly?")) {
+    const q = new URL(u);
+    const sidoFilter = (q.searchParams.get("schools.sido_standard") || "").replace(/^eq\./, "");
+    const sid = q.searchParams.get("school_id") || "";
+    let ids = null;
+    const m = /in\.\(([^)]+)\)/.exec(sid);
+    if (m) ids = m[1].split(",").map((x) => decodeURIComponent(x).replace(/^"|"$/g, ""));
+    else if (sid) ids = [sid.replace(/^eq\./, "")];
+    const rows = [];
+    for (const sc of state.snapshot.schools) {
+      if (ids && !ids.includes(sc.school_id)) continue;
+      if (sidoFilter && sc.sido_standard !== sidoFilter) continue;
+      for (const y of [2023, 2024, 2025]) {
+        const p = sc.percentiles?.[String(y)];
+        if (typeof p === "number") {
+          rows.push({
+            school_id: sc.school_id, survey_year: y, percentile: p,
+            schools: { school_name: sc.school_name, support_office: sc.support_office ?? null, sido_standard: sc.sido_standard ?? null },
+          });
+        }
+      }
+    }
+    return jsonResponse(rows);
   }
   if (u.includes("/rest/v1/beagu_lv1_school_sort_index?")) {
     const q = new URL(u);

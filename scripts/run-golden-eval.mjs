@@ -127,6 +127,8 @@ export async function runGoldenEval({ write = true, updateBaseline = false, sile
         previousQuestion: c.prev ?? null,
         context: c.context ?? null,
         session: c.session ?? null,
+        // 113회차 — 요청 본문 추가 필드(예: identity_notice_shown_kind) 시험용.
+        body: c.body ?? {},
       });
     } catch (err) {
       error = String(err?.message ?? err);

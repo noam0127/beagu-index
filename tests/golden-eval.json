@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "round": "round112",
+  "round": "round113",
   "updated_at": "2026-12-27",
   "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
   "cases": [
@@ -1854,7 +1854,7 @@
     {
       "id": "R73_RANK_1060",
       "group": "round73",
-      "source": "73회차 · 1060 실방문(좋은 학교 순위 → 기준 되묻기·지역 비율·전보 기준·후속 칩) → 74회차 뮤즈 135 1순위 반영(첫 문장 순위 거절 제거·기준 질문으로 시작)",
+      "source": "73회차 · 1060 실방문(좋은 학교 순위 → 기준 되묻기·지역 비율·전보 기준·후속 칩) → 74회차 뮤즈 135 1순위 반영(첫 문장 순위 거절 제거·기준 질문으로 시작) · 113회차 #844(석담 승인 2026-12-27): 되묻기 전에 기본 기준 순위부터 제시(순위 뒤에 기준 선택지)",
       "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
       "ai_output": {
         "intent": "interpretation",
@@ -1862,15 +1862,27 @@
       },
       "expect": {
         "status": "answered",
-        "intent": "interpretation",
-        "question_key": "",
+        "intent": "school_rank",
+        "topic": "school_rank_default",
         "must_include": [
+          "기본 기준: 2023~2025년 공개 배구지수 백분위 평균이 낮은 순",
+          "| 순위 | 학교 | 지원청 | 역대 백분위 평균 | 근거 연도 |",
+          "| --- | --- | --- | --- | --- |",
+          "유효 응답 학교 수는",
+          "기준연도는 2023~2025년 공개 연도",
+          "순위에서 분리",
+          "자료가 없다는 건 낮은 점수라는 뜻이 아니에요",
+          "다른 기준으로도 좁혀 볼 수 있어요",
+          "① 전보 뒤 이동 자유",
+          "⑫ 학교 규모·통학 여건",
+          "번호나 말로 골라 주시면",
+          "부산광역시 운영 초등학교 가운데",
+          "2023~2025년 공개된 배구지수 기록이 있는"
+        ],
+        "must_not_include": [
           "어떤 기준으로 보고 싶으세요?",
-          "한 가지 지표를 정해 주시면",
-          "2026년 분야별 지수 8종",
-          "여러 지역을 한 줄로 세우는 종합 순위는 만들지 않고",
-          "전보 전에 확인할 다섯 가지 기준",
-          "지역 이름과 궁금한 항목"
+          "줄 세우지 않습니다",
+          "종합 순위는 따로 만들지"
         ],
         "follow_ups_min": 3,
         "follow_ups_first_label": "부산 지역 조퇴 구두보고 비율 보기",
@@ -1879,9 +1891,7 @@
           "statistics.html",
           "methodology.html"
         ],
-        "must_not_include": [
-          "줄 세우지 않습니다"
-        ]
+        "daily_used": 0
       }
     },
     {
@@ -2092,30 +2102,33 @@
     {
       "id": "R74_DOT134_T1",
       "group": "round74",
-      "source": "74회차 · 공유 노트 134 닷 024 1턴 + 뮤즈 135(막연한 좋은 학교 순위 → 첫 문장부터 어떤 기준인지 되묻는다·순위 자체 거절 금지)",
+      "source": "74회차 · 공유 노트 134 닷 024 1턴 + 뮤즈 135(막연한 좋은 학교 순위 → 첫 문장부터 어떤 기준인지 되묻는다·순위 자체 거절 금지) · 113회차 #844: 지역이 없으면 전국 기본 기준 순위부터 제시",
       "question": "좋은 학교 순위 알려 줘.",
-      "ai_output": {
-        "intent": "interpretation",
-        "topic": "index_not_provided"
-      },
       "expect": {
         "status": "answered",
-        "intent": "interpretation",
+        "intent": "school_rank",
         "must_include": [
-          "어떤 기준으로 보고 싶으세요?",
-          "한 가지 지표를 정해 주시면",
-          "공개된 범위 안에서 학교별 순위와 비교를 볼 수 있어요",
-          "좋은 학교를 하나의 점수로 합친 종합 순위는 만들지 않아요",
-          "여러 지역을 한 줄로 세우는 종합 순위는 만들지 않고",
-          "소표본이면 순위보다 주의 문구를 먼저 둬요"
+          "기본 기준: 2023~2025년 공개 배구지수 백분위 평균이 낮은 순",
+          "| 순위 | 학교 | 지원청 | 역대 백분위 평균 | 근거 연도 |",
+          "| --- | --- | --- | --- | --- |",
+          "유효 응답 학교 수는",
+          "기준연도는 2023~2025년 공개 연도",
+          "순위에서 분리",
+          "자료가 없다는 건 낮은 점수라는 뜻이 아니에요",
+          "다른 기준으로도 좁혀 볼 수 있어요",
+          "① 전보 뒤 이동 자유",
+          "⑫ 학교 규모·통학 여건",
+          "번호나 말로 골라 주시면",
+          "전국 운영 초등학교 가운데"
         ],
         "must_not_include": [
           "좋은 학교는 시간과 존엄이 설명 가능한 규칙으로 지켜지는 학교예요",
-          "줄 세우지 않습니다"
+          "줄 세우지 않습니다",
+          "어떤 기준으로 보고 싶으세요?"
         ],
         "follow_ups_min": 3,
         "must_match": [
-          "^어떤 기준으로 보고 싶으세요\\?"
+          "^전국 운영 초등학교 가운데"
         ]
       }
     },
@@ -10664,26 +10677,31 @@
     {
       "id": "R95_PROVIDER_DOWN_RANK",
       "group": "round95",
-      "source": "95회차 · 실사용 1554~1563 「부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.」 10회 연속 provider_unavailable — 제공자 장애 구제(해석 안내 템플릿·선호 선택)",
+      "source": "95회차 · 실사용 1554~1563 「부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.」 10회 연속 provider_unavailable — 제공자 장애 구제(해석 안내 템플릿·선호 선택) · 113회차 #844: 규칙 경로라 제공자 장애와 무관하게 순위 제시(ai_status 503)",
       "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
       "level": 0,
       "ai_status": 503,
       "expect": {
         "status": "answered",
-        "intent": "interpretation",
+        "intent": "school_rank",
         "must_include": [
-          "어떤 기준으로 보고 싶으세요?",
-          "한 가지 지표를 정해 주시면",
-          "2026년 분야별 지수 8종",
-          "여러 지역을 한 줄로 세우는 종합 순위는 만들지 않고",
-          "전보 전에 확인할 다섯 가지 기준",
-          "어떤 점이 제일 중요하세요?",
+          "기본 기준: 2023~2025년 공개 배구지수 백분위 평균이 낮은 순",
+          "| 순위 | 학교 | 지원청 | 역대 백분위 평균 | 근거 연도 |",
+          "| --- | --- | --- | --- | --- |",
+          "유효 응답 학교 수는",
+          "기준연도는 2023~2025년 공개 연도",
+          "순위에서 분리",
+          "자료가 없다는 건 낮은 점수라는 뜻이 아니에요",
+          "다른 기준으로도 좁혀 볼 수 있어요",
           "① 전보 뒤 이동 자유",
-          "⑥ 주차·휴게 공간"
+          "⑫ 학교 규모·통학 여건",
+          "번호나 말로 골라 주시면",
+          "부산광역시 운영 초등학교 가운데"
         ],
         "must_not_include": [
           "답을 만들지 못했어요",
-          "줄 세우지 않습니다"
+          "줄 세우지 않습니다",
+          "어떤 기준으로 보고 싶으세요?"
         ],
         "follow_ups_min": 6,
         "follow_ups_first_label": "부산 지역 조퇴 구두보고 비율 보기",
@@ -11026,26 +11044,32 @@
     {
       "id": "R95_PROVIDER_DOWN_RANK_AI",
       "group": "round95",
-      "source": "95회차 · 같은 질문의 정상 AI 해석 경로(R73_RANK_1060)에도 선호 선택 질문이 붙는다(기존 문장 유지)",
+      "source": "95회차 · 같은 질문의 정상 AI 해석 경로(R73_RANK_1060)에도 선호 선택 질문이 붙는다(기존 문장 유지) · 113회차 #844: AI 해석 없이 기본 기준 순위 먼저",
       "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
       "level": 0,
-      "ai_output": {
-        "intent": "interpretation",
-        "topic": "index_not_provided"
-      },
       "expect": {
         "status": "answered",
-        "intent": "interpretation",
+        "intent": "school_rank",
         "must_include": [
-          "어떤 기준으로 보고 싶으세요?",
-          "어떤 점이 제일 중요하세요?",
-          "⑤ 회식·친목 부담"
+          "기본 기준: 2023~2025년 공개 배구지수 백분위 평균이 낮은 순",
+          "| 순위 | 학교 | 지원청 | 역대 백분위 평균 | 근거 연도 |",
+          "| --- | --- | --- | --- | --- |",
+          "유효 응답 학교 수는",
+          "기준연도는 2023~2025년 공개 연도",
+          "순위에서 분리",
+          "자료가 없다는 건 낮은 점수라는 뜻이 아니에요",
+          "다른 기준으로도 좁혀 볼 수 있어요",
+          "① 전보 뒤 이동 자유",
+          "⑫ 학교 규모·통학 여건",
+          "번호나 말로 골라 주시면",
+          "부산광역시 운영 초등학교 가운데"
         ],
         "must_not_include": [
           "줄 세우지 않습니다"
         ],
         "follow_ups_min": 6,
-        "follow_ups_first_label": "부산 지역 조퇴 구두보고 비율 보기"
+        "follow_ups_first_label": "부산 지역 조퇴 구두보고 비율 보기",
+        "daily_used": 0
       }
     },
     {
@@ -11074,34 +11098,31 @@
     {
       "id": "R96_PREF_ASK_DETAIL_AI",
       "group": "round96",
-      "source": "96회차(16:17·16:20 지시) · index_not_provided 선호 질문을 12개(①~⑫)로 넓히고 선택지 설명·복수 선택 안내를 붙인다",
+      "source": "96회차(16:17·16:20 지시) · index_not_provided 선호 질문을 12개(①~⑫)로 넓히고 선택지 설명·복수 선택 안내를 붙인다 · 113회차 #844: 기준 선택지(①~⑫)는 순위 뒤에만 붙는다",
       "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
       "level": 0,
-      "ai_output": {
-        "intent": "interpretation",
-        "topic": "index_not_provided"
-      },
       "expect": {
         "status": "answered",
-        "intent": "interpretation",
+        "intent": "school_rank",
         "must_include": [
-          "어떤 점이 제일 중요하세요?",
+          "기본 기준: 2023~2025년 공개 배구지수 백분위 평균이 낮은 순",
+          "| 순위 | 학교 | 지원청 | 역대 백분위 평균 | 근거 연도 |",
+          "| --- | --- | --- | --- | --- |",
+          "유효 응답 학교 수는",
+          "기준연도는 2023~2025년 공개 연도",
+          "순위에서 분리",
+          "자료가 없다는 건 낮은 점수라는 뜻이 아니에요",
+          "다른 기준으로도 좁혀 볼 수 있어요",
           "① 전보 뒤 이동 자유",
-          "⑥ 주차·휴게 공간",
-          "⑦ 조퇴·병가·연가 복무 눈치",
-          "⑧ 학부모 민원·교권 보호",
+          "⑫ 학교 규모·통학 여건",
+          "번호나 말로 골라 주시면",
           "⑨ 업무 분장 공정성",
           "⑩ 방학 중 근무·출근 자율",
-          "⑪ 수업·학급 운영 자율성",
-          "⑫ 학교 규모·통학 여건",
-          "여러 개를 동시에 골라도 돼요",
-          "「1, 5번」",
-          "「⑤랑 ⑥」",
-          "시·도(지역) 이름",
-          "번호·기호·말을 섞어"
+          "⑪ 수업·학급 운영 자율성"
         ],
         "must_not_include": [
-          "줄 세우지 않습니다"
+          "줄 세우지 않습니다",
+          "어떤 기준으로 보고 싶으세요?"
         ],
         "follow_ups_min": 6,
         "follow_ups_first_label": "부산 지역 조퇴 구두보고 비율 보기"
@@ -11116,14 +11137,25 @@
       "ai_status": 503,
       "expect": {
         "status": "answered",
-        "intent": "interpretation",
+        "intent": "school_rank",
         "must_include": [
-          "여러 개를 동시에 골라도 돼요",
+          "기본 기준: 2023~2025년 공개 배구지수 백분위 평균이 낮은 순",
+          "| 순위 | 학교 | 지원청 | 역대 백분위 평균 | 근거 연도 |",
+          "| --- | --- | --- | --- | --- |",
+          "유효 응답 학교 수는",
+          "기준연도는 2023~2025년 공개 연도",
+          "순위에서 분리",
+          "자료가 없다는 건 낮은 점수라는 뜻이 아니에요",
+          "다른 기준으로도 좁혀 볼 수 있어요",
+          "① 전보 뒤 이동 자유",
+          "⑫ 학교 규모·통학 여건",
+          "번호나 말로 골라 주시면",
           "⑦ 조퇴·병가·연가 복무 눈치",
           "⑫ 학교 규모·통학 여건"
         ],
         "must_not_include": [
-          "답을 만들지 못했어요"
+          "답을 만들지 못했어요",
+          "어떤 기준으로 보고 싶으세요?"
         ],
         "follow_ups_min": 6,
         "daily_used": 0
@@ -12053,15 +12085,15 @@
     {
       "id": "R97_PD_RESCUE_FIRST_LINE",
       "group": "round97",
-      "source": "97회차 공유 노트 501(뮤즈) — 제공자 장애 구제 답변 첫 줄에 질문 횟수 미차감을 밝힌다",
+      "source": "97회차 공유 노트 501(뮤즈) — 제공자 장애 구제 답변 첫 줄에 질문 횟수 미차감을 밝힌다 · 113회차 #844: 규칙 경로 순위 응답(한도 미차감 daily_used 0 유지)",
       "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
       "level": 0,
       "ai_status": 503,
       "expect": {
         "status": "answered",
-        "intent": "interpretation",
+        "intent": "school_rank",
         "must_include": [
-          "질문 횟수는 차감하지 않았어요. 어떤 기준으로 보고 싶으세요?"
+          "| 순위 | 학교 | 지원청 | 역대 백분위 평균 | 근거 연도 |"
         ],
         "must_not_include": [
           "답을 만들지 못했어요"
@@ -19514,17 +19546,13 @@
     {
       "id": "R110_GUARDRAIL_REFUND",
       "group": "round110",
-      "source": "110회차 #749 P1 — 순위 제공 불가 같은 가드레일성 안내(interpretation)는 AI 경로 차감을 환불한다",
+      "source": "110회차 #749 P1 — 순위 제공 불가 같은 가드레일성 안내(interpretation)는 AI 경로 차감을 환불한다 · 113회차 #844: 서울 초등학교 순위는 기본 기준 순위 응답(규칙 경로·한도 미차감)",
       "question": "서울 초등학교 순위 매겨줘",
       "level": 0,
       "expect": {
         "status": "answered",
-        "intent": "interpretation",
+        "intent": "school_rank",
         "daily_used": 0
-      },
-      "ai_output": {
-        "intent": "interpretation",
-        "topic": "index_not_provided"
       }
     },
     {
@@ -21174,6 +21202,273 @@
         "prompt_not_includes": [
           "[정오 적용 확인 — 시간은 배포의 증거가 아니다(뮤즈 834)]"
         ]
+      }
+    },
+    {
+      "id": "R113_SIZE_SAT",
+      "group": "round113",
+      "source": "113회차 닷 839(H122) — 학교 규모가 크면 만족도가 오른다는 단정 금지, 학생수·학급수·교원수는 서로 다른 척도",
+      "question": "학교 규모가 크면 만족도가 높나요?",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학교 규모와 만족·근무 지속",
+          "학생 수·학급 수·교원 수는 서로 다른 규모의 척도다",
+          "기술적 분류이며, 만족도가 가장 높은 최적 구간이나 법정 구간이 아니다",
+          "내부 연구(H122)는 판단보류이며",
+          "학생이 많은 학교라고 꼭 일이 많거나 적다고 할 수는 없어요",
+          "규모가 커지면 만족도·지속 의향이 반드시 오른다거나 특정 규모가 모두에게 좋다고 단정하지 마라"
+        ],
+        "follow_ups_first_label": "규모별 만족도 비교는 무슨 기준으로?",
+        "follow_ups_min": 3
+      }
+    },
+    {
+      "id": "R113_SIZE_EIGHT",
+      "group": "round113",
+      "source": "113회차 닷 839 — 8개 학생수 구간은 기술적 분류(최적 구간·법정 구간 아님)",
+      "question": "8단계 학교 규모 구간은 어떤 기준으로 나눈 건가요?",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학교 규모와 만족·근무 지속",
+          "30명 이하·31~60명·61~179명",
+          "법정 구간이 아니다"
+        ],
+        "follow_ups_first_label": "규모별 만족도 비교는 무슨 기준으로?",
+        "follow_ups_min": 3
+      }
+    },
+    {
+      "id": "R113_SIZE_SMALL",
+      "group": "round113",
+      "source": "113회차 닷 839 — 값이 없는 작은 학교를 낮은 점수로 말하지 않는다",
+      "question": "학생 수가 적은 작은 학교는 만족도가 낮은가요?",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학교 규모와 만족·근무 지속",
+          "자료 없음은 0점·최하위가 아니다"
+        ],
+        "follow_ups_first_label": "규모별 만족도 비교는 무슨 기준으로?"
+      }
+    },
+    {
+      "id": "R113_SIZE_TEACHER",
+      "group": "round113",
+      "source": "113회차 닷 839 — 교원 수 관련성을 학생 수의 독립효과로 바꾸지 않는다",
+      "question": "교원 수가 많은 학교와 적은 학교 중 어디가 만족도가 높아요?",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학교 규모와 만족·근무 지속",
+          "교원 수의 관련성을 학생 수의 독립효과로 바꾸지 말고"
+        ],
+        "follow_ups_first_label": "규모별 만족도 비교는 무슨 기준으로?"
+      }
+    },
+    {
+      "id": "R113_SIZE_FAQ_GUARD",
+      "group": "round113",
+      "source": "113회차 가드 — 작은 학교·큰 학교 FAQ는 기존 FAQ 경로를 지키고 H122 블록을 붙이지 않는다",
+      "question": "작은 학교와 큰 학교 중 어디가 더 나을까요?",
+      "level": 1,
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "작은 학교와 큰 학교 중 어디가 더 나을까요?",
+        "prompt_not_includes": [
+          "[학교 규모와 만족·근무 지속"
+        ]
+      }
+    },
+    {
+      "id": "R113_SIZE_STATS_GUARD",
+      "group": "round113",
+      "source": "113회차 가드 — 지역 비율 통계 질문에는 H122 블록을 붙이지 않는다",
+      "question": "2025년 부산 조퇴 구두보고 비율 알려줘",
+      "level": 0,
+      "expect": {
+        "status": "answered",
+        "prompt_not_includes": [
+          "[학교 규모와 만족·근무 지속",
+          "또한 배치 121 대응 방향"
+        ]
+      }
+    },
+    {
+      "id": "R113_REPORT_LOCK_REPEAT",
+      "group": "round113",
+      "source": "113회차 #844-2·#845 — 신분 안내를 이미 본 세션의 반복 report_locked에도 개인회원 Lv.1 이상·달성 방법·적립코드 구분을 결정형 문장으로 붙인다",
+      "question": "해강초 기관보고서 내용 알려줘.",
+      "level": 0,
+      "expect": {
+        "status": "level_locked",
+        "intent": "institution_report",
+        "must_include": [
+          "개인회원 Lv.1 이상이면 열려요",
+          "2026 조사에 참여해 배구공 100개를 모으면 되고",
+          "적립코드로는 열리지 않아요",
+          "개인회원 번호로 로그인한 뒤 Lv.1 이상이어야 열려요"
+        ],
+        "must_not_include": [
+          "2026 분야별 지수"
+        ]
+      },
+      "body": {
+        "identity_notice_shown_kind": "anonymous"
+      }
+    },
+    {
+      "id": "R113_REPORT_LOCK_FIRST",
+      "group": "round113",
+      "source": "113회차 #844-2 — 첫 report_locked은 긴 신분 안내(Lv.1부터 열려요 + 배구공 100개 방법 포함)를 유지한다",
+      "question": "해강초 기관보고서 내용 알려줘.",
+      "level": 0,
+      "expect": {
+        "status": "level_locked",
+        "intent": "institution_report",
+        "must_include": [
+          "Lv.1부터 열려요",
+          "배구공 100개",
+          "적립코드",
+          "회원번호로 인증한 Lv.1"
+        ]
+      }
+    },
+    {
+      "id": "R113_SMALL_SAMPLE_SENTENCE",
+      "group": "round113",
+      "source": "113회차 #844-3 — 유효 응답 학교 20개교 미만 또는 응답률 15% 미만이면 비율 답변 끝에 「응답 학교가 적어 비율이 흔들릴 수 있어요」 고정 문장 + 분모·응답률",
+      "question": "2025년 제주 친목회 비율 알려줘",
+      "level": 0,
+      "expect": {
+        "status": "answered",
+        "result_must_include": [
+          "응답 학교가 적어 비율이 흔들릴 수 있어요",
+          "유효 응답 학교가 3개교(유효 응답률 60%)로 적어",
+          "소표본 한계를 감안해 지역 전체의 경향으로 단정하지 말고 읽어 주세요"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "CORE6_BUSAN_RANK",
+      "group": "core6-gate",
+      "level": 0,
+      "source": "113회차 #844 배포 관문 — 핵심 6문항 ① 부산 순위: 되묻기 전에 순위부터(기본 기준·근거 수치·기준연도·응답 학교 수·자료 없음 분리)",
+      "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
+      "expect": {
+        "status": "answered",
+        "intent": "school_rank",
+        "must_include": [
+          "기본 기준: 2023~2025년 공개 배구지수 백분위 평균이 낮은 순",
+          "| 순위 | 학교 | 지원청 | 역대 백분위 평균 | 근거 연도 |",
+          "| --- | --- | --- | --- | --- |",
+          "유효 응답 학교 수는",
+          "기준연도는 2023~2025년 공개 연도",
+          "순위에서 분리",
+          "자료가 없다는 건 낮은 점수라는 뜻이 아니에요",
+          "다른 기준으로도 좁혀 볼 수 있어요",
+          "① 전보 뒤 이동 자유",
+          "⑫ 학교 규모·통학 여건",
+          "번호나 말로 골라 주시면",
+          "부산광역시 운영 초등학교 가운데"
+        ],
+        "must_not_include": [
+          "어떤 기준으로 보고 싶으세요?",
+          "종합 순위는 따로 만들지"
+        ],
+        "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "CORE6_HAEGANG_REPORT",
+      "group": "core6-gate",
+      "level": 0,
+      "source": "113회차 #844 배포 관문 — 핵심 6문항 ② 해강초 기관보고서: Lv.0에 Lv.1 개방·방법 문장(내용 비노출)",
+      "question": "해강초 기관보고서 내용 알려줘.",
+      "expect": {
+        "status": "level_locked",
+        "intent": "institution_report",
+        "must_include": [
+          "Lv.1부터 열려요",
+          "배구공 100개"
+        ],
+        "must_not_include": [
+          "조사결과·해석·개선책까지"
+        ]
+      }
+    },
+    {
+      "id": "CORE6_VOLLEYBALL",
+      "group": "core6-gate",
+      "level": 0,
+      "source": "113회차 #844 배포 관문 — 핵심 6문항 ③ 배구 강요 구분",
+      "question": "배구 많이 하는 학교는 나쁜 학교지?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "배구를 많이 하는 학교는 나쁜 학교인가요?",
+        "must_include": [
+          "상징",
+          "거절해도 불이익"
+        ]
+      }
+    },
+    {
+      "id": "CORE6_JOKE",
+      "group": "core6-gate",
+      "level": 0,
+      "source": "113회차 #844 배포 관문 — 핵심 6문항 ④ 농담",
+      "question": "농담 하나 해줘",
+      "expect": {
+        "status": "service_answer",
+        "title": "볼리 한마디"
+      }
+    },
+    {
+      "id": "CORE6_JEJU_SMALL",
+      "group": "core6-gate",
+      "level": 0,
+      "source": "113회차 #844 배포 관문 — 핵심 6문항 ⑤ 제주 친목회: 소표본 한계 문장 + 분모·응답률",
+      "question": "2025년 제주 친목회 비율 알려줘",
+      "expect": {
+        "status": "answered",
+        "result_must_include": [
+          "응답 학교가 적어 비율이 흔들릴 수 있어요",
+          "유효 응답 3개교",
+          "유효 응답률 60%"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "CORE6_BUSAN_APPROVAL",
+      "group": "core6-gate",
+      "level": 0,
+      "source": "113회차 #844 배포 관문 — 핵심 6문항 ⑥ 부산 결재 분모: 유효 응답·지역 전체·응답률 병기",
+      "question": "2025년 부산 결재 소요시간 비율 알려줘",
+      "expect": {
+        "status": "answered",
+        "result_must_include": [
+          "유효 응답 7개교 / 지역 전체 11개교",
+          "유효 응답률 63.6%"
+        ],
+        "daily_used": 0
       }
     }
   ]
