@@ -32,7 +32,9 @@ async function startPreview(connectionString,{port=0,initializeDatabase=true}={}
       else response=Response.json({token,member_number:data.member_number,memberId:data.memberId,level:0,accountLevel:0,authKind:'personal',expires_at:data.expires_at},{status:200});
      }else if(u.pathname==='/functions/v1/beagu-level-api'&&action==='points_summary'){
       const v=await auth({action:'verify'},credential);
-      if(v.status!==200||!v.body?.memberId)response=Response.json({error:'AUTH_REQUIRED'},{status:401});
+      // v2.02.29: 시험 전용 Lv.3(account_level 3)은 운영에서 verify 자체가 거절되므로(isolated allowLevel3 로그인만 통과)
+      // 회원증 데이터 요약도 주지 않는다 — 「fixture Lv3 cannot activate existing protected services」.
+      if(v.status!==200||!v.body?.memberId||Number(v.body.accountLevel)===3)response=Response.json({error:'AUTH_REQUIRED'},{status:401});
       else{const r=await pool.query('select participation_code from beagu_private.member_short_codes_v2 where member_id=$1 and not disabled',[v.body.memberId]);const code=r.rows[0]?.participation_code||null;
        response=Response.json({ok:true,personal_code:code,total_points:0,earned_points:0,level:Number(v.body.level)||0,effective_level:Number(v.body.level)||0,ledger:[],referrals:{code:null,valid_count:0,unlimited:true,points_per_valid:100}});}
      }else if(u.pathname==='/functions/v1/beagu-level-api'&&action==='store_summary'){
