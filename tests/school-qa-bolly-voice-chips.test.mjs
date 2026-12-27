@@ -4007,7 +4007,8 @@ test("123회차: #1019 방학근무 없음과 자발적 당번(H143) · #1020 �
   const ts = await askEdge("서울 신규교사인데 첫 학교 만기 때 안 옮길 수 있나요?", { level: 1, aiLevel: "basic" });
   assert.equal(ts.data.support_kind, "career");
   assert.ok(getAssistantSystems().join("\n").includes("⑫ 전보유예 상담 35"));
-  assert.ok(String(ts.data.message ?? "").includes("서울 신규교사 첫 정기전보 2회(2년) 유예는 2027.3.1.자부터예요 — 지금 만기인 교사에게 바로 적용되는지는 첫 만기 연도와 세부 전보원칙(2026년 8월 안내 예정)을 확인해 보세요."));
+  assert.ok(String(ts.data.message ?? "").includes("서울 신규교사 첫 전보유예는 본인이 원한다고 자동으로 2년 미뤄지는 제도는 아니에요 — 2027.3.1.자 원칙에서 서울 공립초 신규임용 뒤 첫 정기전보 대상자는 2회(2년) 한도로 유예될 수 있고, 학교장이 요청하면 해당 교육지원청 교육장이 유예해요."));
+  assert.ok(getAssistantSystems().join("\n").includes("학교장이 요청하면 해당 교육지원청 교육장이 유예할 수 있다(「할 수 있다」 재량)"));
   resetEdgeHarness();
   const tb = await askEdge("부산에서 교내 어린이집에 아이를 맡기고 있는데 만기 유예 되나요?", { level: 1, aiLevel: "basic" });
   assert.equal(tb.data.support_kind, "career");
