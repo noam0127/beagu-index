@@ -151,8 +151,8 @@ function extractFunction(src, name) {
     storeHtml.includes('id="storeInventoryGuest"') && storeHtml.includes('href="member-card.html"') &&
     storeHtml.includes('id="storeInventoryEmpty"') && storeHtml.includes('id="storeInventoryFeedback"'));
   const jumpLinks = (storeHtml.match(/href="#inventory"/g) || []).length;
-  check('store.html: 상단·카드 영역 → 인벤토리 앵커 링크 4개 이상(히어로 I · 지갑 · 볼리 · 회원증 디자인)',
-    storeHtml.includes('id="storeInventoryJump" href="#inventory"') && jumpLinks >= 4 &&
+  check('store.html: 상단·카드 영역 → 인벤토리 앵커 링크 3개 이상(히어로 · 보유 디자인 두 곳) — v2.02.30d 지갑 버튼 삭제',
+    storeHtml.includes('id="storeInventoryJump" href="#inventory"') && jumpLinks >= 3 &&
     (storeHtml.match(/class="beagu-store-section-jump" href="#inventory"/g) || []).length >= 2 &&
     storeHtml.includes('🎒 내 인벤토리</a>') && !storeHtml.includes('내 인벤토리 <kbd>'));
   check('store JS: 보유 아이템 분류 — 회원증 디자인(kind member_card_design / card_*) · 볼리 스킨(kind bolly_skin / bolly_*)',

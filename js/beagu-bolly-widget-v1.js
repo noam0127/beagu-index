@@ -160,6 +160,9 @@
           <span class="beagu-bw-anim" aria-hidden="true">${MASCOT}</span>
         </button>
         <span class="beagu-bw-flag" id="beaguBwFlag" hidden></span>
+        <div class="beagu-bw-catch" id="beaguBwCatch" aria-hidden="true" hidden>
+          <span class="beagu-bw-catch-basket">🧺</span>
+        </div>
       </div>
       <div class="beagu-bw-hud" id="beaguBwHud" hidden aria-label="회원 HUD">
         <div class="beagu-bw-hud-top">
@@ -191,6 +194,8 @@
   const bubbleMute = root.querySelector('#beaguBwBubbleMute');
   const quietToggle = root.querySelector('#beaguBwQuietToggle');
   const gainEl = root.querySelector('#beaguBwGain');
+  const catchEl = root.querySelector('#beaguBwCatch');
+  const fabBox = root.querySelector('.beagu-bw-fabbox');
   const hud = root.querySelector('#beaguBwHud');
   const hudLevel = root.querySelector('#beaguBwHudLevel');
   const hudBallsValue = root.querySelector('#beaguBwHudBallsValue');
@@ -366,6 +371,45 @@
       if (gainQueue.length) showGainQueue();
     }, next.note === true ? 3400 : 2500);
   }
+  /* ---------- v2.02.30d 바구니 받기 연출 (석담님 23:0x 지시) ----------
+   * 배구공을 얻으면 볼리가 바구니(🧺)를 꺼내 아래로 떨어지는 배구공을 받는다.
+   *  · 1~2개: 그 수만큼만 떨어져 바구니에 들어간다.
+   *  · 수십~수백 개(초대 발동 등): 16개가 잇달아 쏟아지는 연출(겹쳐 그려 개수는 +N 말풍선이 알려 준다). */
+  let catchTimer = 0;
+  function playCatch(balls) {
+    const n = Math.max(0, Math.floor(Number(balls) || 0));
+    if (!catchEl || !n) return;
+    let reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) {}
+    if (reduce) return;
+    catchEl.querySelectorAll('.beagu-bw-catch-ball').forEach((b) => b.remove());
+    const shower = n > 2;
+    const shown = shower ? (n > 10 ? 16 : n) : n;
+    catchEl.hidden = false;
+    if (fabBox) { fabBox.classList.remove('is-catching'); void fabBox.offsetWidth; fabBox.classList.add('is-catching'); }
+    const basket = catchEl.querySelector('.beagu-bw-catch-basket');
+    if (basket) { basket.style.animation = 'none'; void basket.offsetWidth; basket.style.animation = ''; }
+    for (let i = 0; i < shown; i++) {
+      const b = document.createElement('span');
+      b.className = 'beagu-bw-catch-ball';
+      b.textContent = '🏐';
+      const dx = Math.round((Math.random() * 2 - 1) * (shower ? 44 : 12));
+      const delay = shower ? i * 85 + Math.round(Math.random() * 60) : i * 340;
+      const dur = shower ? 760 + Math.round(Math.random() * 180) : 700 + Math.round(Math.random() * 120);
+      b.style.setProperty('--dx', dx + 'px');
+      b.style.setProperty('--delay', delay + 'ms');
+      b.style.setProperty('--dur', dur + 'ms');
+      b.style.fontSize = (shower ? 15 + Math.round(Math.random() * 5) : 21) + 'px';
+      catchEl.appendChild(b);
+    }
+    clearTimeout(catchTimer);
+    const total = (shower ? (shown - 1) * 85 + 980 : (shown - 1) * 340 + 900) + 160;
+    catchTimer = setTimeout(() => {
+      catchEl.hidden = true;
+      catchEl.querySelectorAll('.beagu-bw-catch-ball').forEach((b) => b.remove());
+      if (fabBox) fabBox.classList.remove('is-catching');
+    }, total);
+  }
   function announceGain(payload) {
     const d = payload && typeof payload === 'object' ? payload : {};
     const balls = Math.max(0, Math.floor(Number(d.balls) || 0));
@@ -376,6 +420,7 @@
     if (balls) parts.push('+ ' + balls.toLocaleString('ko-KR') + ' 🏐');
     gainQueue.push({ text: parts.join('   ') });
     showGainQueue();
+    if (balls) playCatch(balls);
     return true;
   }
   function announceNote(text) {
@@ -1771,6 +1816,7 @@
     state: () => ({ active: !!stayBallEl, dwellMs: stayDwellMs(), spawns: staySpawns, firstMs: STAY_FIRST_MS, everyMs: STAY_EVERY_MS }),
   };
   window.BeaguBollyWidget = {
+    playCatch,
     announceGain,
     announceNote,
     open: () => open(),

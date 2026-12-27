@@ -744,7 +744,7 @@
       const url = URL.createObjectURL(blob);
       try { link.href = url; link.download = name; link.hidden = true; document.body.append(link); link.click(); }
       finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); }
-      paintStatus('회원증 PNG 다운로드를 요청했습니다.');
+      paintStatus('회원증을 저장했어요.');
     } catch (_) {
       paintStatus('회원증을 저장하지 못했습니다. 다시 시도해 주세요.');
     } finally {

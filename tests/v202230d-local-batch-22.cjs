@@ -45,6 +45,13 @@ check('회원증: 버튼은 배구공 없이 경험치만', earnBlock.length > 5
 check('회원증: 버튼 클릭 위임(data-mc-earn-open)', mcj.includes('data-mc-earn-open') && mc.includes('data-mc-earn-open="memberCardInvitePanel"') && mc.includes('data-mc-earn-open="couponPanel"'));
 check('회원증: /명 표기 없음(1명당)', !mc.includes('/명'));
 
+// 4-2) 위젯 바구니 받기 연출(#53411) · 회원증 버튼 이름(#53434) · 기수별 1회(#53484)
+check('위젯: 바구니 받기 연출 마크업·함수·호출', wj.includes('id="beaguBwCatch"') && wj.includes('function playCatch(') && wj.includes('if (balls) playCatch(balls);'));
+check('위젯: 1~2개는 그 수만큼 · 수십~수백은 쏟아짐(16개)', wj.includes("const shower = n > 2;") && wj.includes('(n > 10 ? 16 : n)') && wj.includes('reduce') );
+check('위젯 CSS: 바구니·낙하·흔들기 키프레임', wc.includes('.beagu-bw-catch-basket') && wc.includes('@keyframes beaguBwCatchFall') && wc.includes('@keyframes beaguBwBasketOut') && wc.includes('.beagu-bw-fabbox.is-catching .beagu-bw-anim'));
+check('회원증: 버튼 이름 「회원증 저장」', mc.includes('id="saveMemberCardPNG">회원증 저장</button>') && !mc.includes('회원증 PNG 저장</button>'));
+check('기수별 1회 표기(연도별 1회 없음)', store.includes('기수별 1회') && mc.includes('기수별 1회') && !store.includes('연도별 1회') && !mc.includes('연도별 1회'));
+
 // 5) 주제 행 설명
 const tr = read('js/beagu-home-topic-rows-v1.js');
 check('주제 행: 교원 구성 설명에 %p 숫자·방향', tr.includes('2급 정교사 비중') && tr.includes('%p') && /region-teacher-mix/.test(tr));

@@ -212,3 +212,15 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
 @media (prefers-reduced-motion:reduce){
   .beagu-bw-hud-exp-fill{transition:none}
 }
+
+/* v2.02.30d 바구니 받기 연출 — 배구공을 얻으면 볼리가 🧺 바구니를 꺼내 떨어지는 배구공을 받는다(1~2개는 그 수만큼, 수십~수백 개는 쏟아지듯). */
+.beagu-bw-fabbox.is-catching .beagu-bw-anim{animation:beaguBwCatchSquash .46s ease-in-out 2}
+.beagu-bw-catch{position:absolute;left:50%;bottom:0;width:0;height:0;pointer-events:none;z-index:6}
+.beagu-bw-catch-basket{position:absolute;left:-25px;bottom:-15px;width:50px;height:34px;line-height:34px;text-align:center;font-size:30px;transform-origin:50% 100%;animation:beaguBwBasketOut .42s cubic-bezier(.2,1.5,.5,1) both;filter:drop-shadow(0 3px 4px rgba(20,40,70,.25))}
+.beagu-bw-catch-ball{position:absolute;left:-10px;bottom:12px;width:20px;height:20px;line-height:20px;text-align:center;will-change:transform,opacity;animation:beaguBwCatchFall var(--dur,720ms) cubic-bezier(.45,.05,.75,1) var(--delay,0ms) both}
+@keyframes beaguBwBasketOut{0%{transform:translateY(18px) scale(.3) rotate(-26deg);opacity:0}62%{transform:translateY(-5px) scale(1.1) rotate(5deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes beaguBwCatchFall{0%{transform:translate3d(calc(var(--dx,0px) * .55),-155px,0) rotate(0deg);opacity:0}10%{opacity:1}68%{transform:translate3d(0,0,0) rotate(300deg);opacity:1}84%{transform:translate3d(0,7px,0) scale(.9) rotate(350deg);opacity:1}100%{transform:translate3d(0,15px,0) scale(.2) rotate(380deg);opacity:0}}
+@keyframes beaguBwCatchSquash{0%,100%{transform:none}45%{transform:translateY(4px) scale(1.05,.94)}}
+@media (prefers-reduced-motion:reduce){
+  .beagu-bw-fabbox.is-catching .beagu-bw-anim{animation:none}
+}
