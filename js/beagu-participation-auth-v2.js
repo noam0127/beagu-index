@@ -553,76 +553,88 @@
   const header=new DataView(await file.slice(0,24).arrayBuffer());
   const height=header.getUint32(20);
   // v2.01.59: challenge.html 카드(280+38n+42k)와 member-card.html 카드(300+40n+42k+34)를 모두 읽는다.
-  // 두 배치는 코드 줄 위치·글자 크기만 다르고 2× 흰 글자 규칙은 같다.
-  const legacyLines=[1,2].find(n=>height>=560+76*n&&(height-560-76*n)%84===0);
-  const lines=legacyLines||[1,2].find(n=>height>=668+80*n&&(height-668-80*n)%84===0);
-  const glyphPx=legacyLines?28:30;
+  // v2.02.28o: member-card.html 카드가 보유 배구공·경험치 안내 두 줄로 높아졌다(340+40n+42k+34).
+  // 코드 줄 위치·글자 크기는 그대로이고 높이만 다르며, 300+2줄과 340+1줄처럼 높이가 겹치는 배치가 있어
+  // 가능한 줄 수 후보를 차례로 시도해 읽히는 하나를 쓴다.
+  const candidates=[];
+  const add=(lines,glyphPx)=>{if(lines&&!candidates.some(c=>c.lines===lines&&c.glyphPx===glyphPx))candidates.push({lines,glyphPx});};
+  add([1,2].find(n=>height>=560+76*n&&(height-560-76*n)%84===0),28);
+  for(const n of [1,2])add(height>=748+80*n&&(height-748-80*n)%84===0?n:0,30);
+  for(const n of [1,2])add(height>=668+80*n&&(height-668-80*n)%84===0?n:0,30);
   if(header.getUint32(0)!==0x89504e47||header.getUint32(4)!==0x0d0a1a0a||
      header.getUint32(8)!==13||header.getUint32(12)!==0x49484452||
-     header.getUint32(16)!==1200||height>2400||!lines)invalid();
+     header.getUint32(16)!==1200||height>2400||!candidates.length)invalid();
+  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
+  const cardCode=/^(?:[A-HJ-NP-Z2-9]{10}|BG26-[A-HJ-NP-Z2-9]{6}-[A-HJ-NP-Z2-9]{6}|BG26-(?:[A-F0-9]{4}-){4}[A-F0-9]{4}|M0-[A-F0-9]{32})$/;
   const canvas=document.createElement('canvas');
-  canvas.width=1024;canvas.height=76*lines;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
   const image=await createImageBitmap(file);
   try{
    if(image.width!==1200||image.height!==height)invalid();
-   ctx.drawImage(image,-80,-380);
-  }finally{image.close?.();}
-  // The card prints at 2× scale in white on a dark background. Ignore medals,
-  // level, badge text and the public certificate. Compare the glyphs locally.
-  function ink(){
-   const {data,width,height}=ctx.getImageData(0,0,canvas.width,canvas.height);
-   const mask=new Uint8Array(width*height);
-   for(let i=0,k=0;i<data.length;i+=4,k++)
-    mask[k]=data[i]>168&&data[i+1]>168&&data[i+2]>168&&data[i+3]>144?1:0;
-   return {mask,width};
-  }
-  const pixels=ink();
-  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
-  canvas.width=64*alphabet.length;canvas.height=68;
-  ctx.scale(2,2);ctx.font='700 '+glyphPx+'px monospace';ctx.fillStyle='#fff';
-  const step=ctx.measureText('A').width*2;
-  if(step<26||step>42)invalid();
-  for(let i=0;i<alphabet.length;i++)ctx.fillText(alphabet[i],i*32,28);
-  const sample=ink();
-  function glyph({mask,width},left,right,top){
-   left++;right--;
-   let x0=right,x1=left,y0=68,y1=0;
-   for(let y=0;y<68;y++)for(let x=left;x<right;x++){
-    if(!mask[(top+y)*width+x])continue;
-    x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+   for(const {lines,glyphPx} of candidates){
+    try{
+     // The card prints at 2× scale in white on a dark background. Ignore medals,
+     // level, badge text and the public certificate. Compare the glyphs locally.
+     canvas.width=1024;canvas.height=76*lines;
+     ctx.setTransform(1,0,0,1,0,0);
+     ctx.drawImage(image,-80,-380);
+     const ink=()=>{
+      const {data,width,height}=ctx.getImageData(0,0,canvas.width,canvas.height);
+      const mask=new Uint8Array(width*height);
+      for(let i=0,k=0;i<data.length;i+=4,k++)
+       mask[k]=data[i]>168&&data[i+1]>168&&data[i+2]>168&&data[i+3]>144?1:0;
+      return {mask,width};
+     };
+     const pixels=ink();
+     canvas.width=64*alphabet.length;canvas.height=68;
+     ctx.setTransform(1,0,0,1,0,0);
+     ctx.scale(2,2);ctx.font='700 '+glyphPx+'px monospace';ctx.fillStyle='#fff';
+     const step=ctx.measureText('A').width*2;
+     if(step<26||step>42)throw Error('INVALID_CARD');
+     for(let i=0;i<alphabet.length;i++)ctx.fillText(alphabet[i],i*32,28);
+     const sample=ink();
+     const glyph=({mask,width},left,right,top)=>{
+      left++;right--;
+      let x0=right,x1=left,y0=68,y1=0;
+      for(let y=0;y<68;y++)for(let x=left;x<right;x++){
+       if(!mask[(top+y)*width+x])continue;
+       x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+      }
+      const w=x1-x0+1,h=y1-y0+1;
+      if(w<4||h<3)throw Error('INVALID_CARD');
+      const shape=new Uint8Array(18*26);
+      for(let y=0;y<26;y++)for(let x=0;x<18;x++)
+       shape[y*18+x]=mask[(top+y0+Math.floor((y+.5)*h/26))*width+x0+Math.floor((x+.5)*w/18)];
+      return {shape,w,h};
+     };
+     const templates=Array.from(alphabet,(_,i)=>glyph(sample,i*64,i*64+Math.round(step),0));
+     const recognize=letter=>{
+      let best=Infinity,second=Infinity,found='';
+      templates.forEach((template,i)=>{
+       let score=4*(Math.abs(letter.w-template.w)+Math.abs(letter.h-template.h));
+       for(let k=0;k<letter.shape.length;k++)score+=letter.shape[k]^template.shape[k];
+       if(score<best){second=best;best=score;found=alphabet[i];}
+       else if(score<second)second=score;
+      });
+      if(best>112||second-best<9)throw Error('INVALID_CARD');
+      return found;
+     };
+     let result='';
+     for(let line=0;line<lines;line++){
+      const top=line*76;
+      let end=0;
+      for(let y=top;y<top+68;y++)for(let x=end;x<pixels.width;x++)if(pixels.mask[y*pixels.width+x])end=x+1;
+      const count=lines===1?(end<14*step?10:18):line===0?24:end<8*step?5:11;
+      if(Math.abs(end-count*step)>step*.7)throw Error('INVALID_CARD');
+      for(let i=0;i<count;i++)
+       result+=recognize(glyph(pixels,Math.round(i*step),Math.round((i+1)*step),top));
+     }
+     if(!cardCode.test(result))throw Error('INVALID_CARD');
+     return result;
+    }catch(_){/* 이 배치가 아니면 다음 줄 수 후보를 시도한다 */}
    }
-   const w=x1-x0+1,h=y1-y0+1;
-   if(w<4||h<3)invalid();
-   const shape=new Uint8Array(18*26);
-   for(let y=0;y<26;y++)for(let x=0;x<18;x++)
-    shape[y*18+x]=mask[(top+y0+Math.floor((y+.5)*h/26))*width+x0+Math.floor((x+.5)*w/18)];
-   return {shape,w,h};
-  }
-  const templates=Array.from(alphabet,(_,i)=>glyph(sample,i*64,i*64+Math.round(step),0));
-  function recognize(letter){
-   let best=Infinity,second=Infinity,found='';
-   templates.forEach((template,i)=>{
-    let score=4*(Math.abs(letter.w-template.w)+Math.abs(letter.h-template.h));
-    for(let k=0;k<letter.shape.length;k++)score+=letter.shape[k]^template.shape[k];
-    if(score<best){second=best;best=score;found=alphabet[i];}
-    else if(score<second)second=score;
-   });
-   if(best>112||second-best<9)invalid();
-   return found;
-  }
-  let result='';
-  for(let line=0;line<lines;line++){
-   const top=line*76;
-   let end=0;
-   for(let y=top;y<top+68;y++)for(let x=end;x<pixels.width;x++)if(pixels.mask[y*pixels.width+x])end=x+1;
-   const count=lines===1?(end<14*step?10:18):line===0?24:end<8*step?5:11;
-   if(Math.abs(end-count*step)>step*.7)invalid();
-   for(let i=0;i<count;i++)
-    result+=recognize(glyph(pixels,Math.round(i*step),Math.round((i+1)*step),top));
-  }
-  if(!/^(?:[A-HJ-NP-Z2-9]{10}|BG26-[A-HJ-NP-Z2-9]{6}-[A-HJ-NP-Z2-9]{6}|BG26-(?:[A-F0-9]{4}-){4}[A-F0-9]{4}|M0-[A-F0-9]{32})$/.test(result))invalid();
-  return result;
+   invalid();
+  }finally{image.close?.();}
  }
  code.addEventListener('input',resetCard);
  cardButton?.addEventListener('click',()=>{if(!busy)cardInput?.click();});
