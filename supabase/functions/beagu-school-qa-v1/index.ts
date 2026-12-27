@@ -348,7 +348,7 @@ type QuestionLogEntry = {
 };
 
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v239(2026-12-26).
-const BOLLY_EDGE_VERSION = 272;
+const BOLLY_EDGE_VERSION = 273;
 
 // v2.02.06 통계 왜곡 방지: 운영자 기기(beagu-owner-device-v1=1)·자동화 브라우저(navigator.webdriver)가
 // 보낸 시험 질문을 실제 이용자 질문과 분리해 public.qa_questions(is_test, source_kind)에 남긴다.
@@ -5178,7 +5178,9 @@ async function serviceGetAllPages<T>(path: string, pageSize = 1000, maxPages = 1
 type SchoolRankDefault = {
   validSchools: number;
   totalSchools: number | null;
-  ranked: Array<{ name: string; office: string; avg: number; years: number[] }>;
+  ranked: Array<{ rank: number; name: string; office: string; avg: number; years: number[] }>;
+  hasTies: boolean;
+  boundaryTied: boolean;
 };
 
 // Lv.1 이상 순위 표에 쓰는 공개 데이터(beagu_school_report_yearly: PUBLISHED·percentile)로
@@ -5216,14 +5218,30 @@ async function fetchSchoolRankingDefault(sidoStandard: string | null): Promise<S
     avg: Math.round((v.sum / v.years.length) * 10) / 10,
     years: [...v.years].sort((a, b) => a - b),
   }));
+  // 114회차 회차 중 도착 뮤즈 #868(닷 #864 ④) — 순위는 표시 정밀도(소수 1자리)와 같은 눈금으로 매긴다.
+  // 표시값이 같으면 같은 순위(공동), 동률 뒤 다음 순위는 건너뛴다(공동 2위 다음은 4위). 경계 동률은 잘라내지 않는다.
   list.sort((a, b) => a.avg - b.avg || a.name.localeCompare(b.name, "ko"));
+  let prevAvg: number | null = null;
+  let prevRank = 0;
+  const rankedAll = list.map((v, i) => {
+    const rank = prevAvg !== null && v.avg === prevAvg ? prevRank : i + 1;
+    prevAvg = v.avg;
+    prevRank = rank;
+    return { ...v, rank };
+  });
+  // 상위 10위 경계에서 표시값이 같은 학교는 임의로 잘라내지 않고 모두 표에 넣는다.
+  let cut = Math.min(SCHOOL_RANK_DEFAULT_TOP_N, rankedAll.length);
+  while (cut < rankedAll.length && rankedAll[cut].avg === rankedAll[cut - 1].avg) cut += 1;
+  const ranked = rankedAll.slice(0, cut);
+  const hasTies = ranked.some((r, i) => i > 0 && r.rank === ranked[i - 1].rank);
+  const boundaryTied = cut > SCHOOL_RANK_DEFAULT_TOP_N;
   const cq = new URLSearchParams();
   cq.set("select", "school_id");
   cq.set("status", "eq.운영");
   cq.set("school_kind", "eq.초등학교");
   if (sidoStandard) cq.set("sido_standard", `eq.${sidoStandard}`);
   const totalSchools = await serviceCountExact(`schools?${cq.toString()}`);
-  return { validSchools: list.length, totalSchools, ranked: list.slice(0, SCHOOL_RANK_DEFAULT_TOP_N) };
+  return { validSchools: list.length, totalSchools, ranked, hasTies, boundaryTied };
 }
 
 type SchoolRankDefaultInput = {
@@ -5273,11 +5291,20 @@ async function answerSchoolRankDefault(input: SchoolRankDefaultInput): Promise<R
   lines.push("");
   lines.push("| 순위 | 학교 | 지원청 | 역대 백분위 평균 | 근거 연도 |");
   lines.push("| --- | --- | --- | --- | --- |");
-  ranking.ranked.forEach((r, i) => {
+  ranking.ranked.forEach((r) => {
     const office = String(r.office || "-").replace(/\|/g, "/");
-    lines.push(`| ${i + 1} | ${String(r.name).replace(/\|/g, "/")} | ${office} | ${r.avg}% | ${r.years.length}개 연도(${r.years.join("·")}) |`);
+    lines.push(`| ${r.rank} | ${String(r.name).replace(/\|/g, "/")} | ${office} | ${r.avg}% | ${r.years.length}개 연도(${r.years.join("·")}) |`);
   });
   lines.push("");
+  // 114회차 #868 — 표시값이 같은 학교는 같은 순위로 묶고(동률 뒤 다음 순위는 건너뜀), 경계 동률은 모두 넣었음을 알린다.
+  if (ranking.hasTies) {
+    lines.push("표시된 값이 같은 학교는 같은 순위로 묶었어요(동률 뒤 다음 순위는 건너뛰어요). 자료가 없는 학교는 순위에 넣지 않고 따로 표시했어요.");
+    lines.push("");
+  }
+  if (ranking.boundaryTied) {
+    lines.push(`표에 담은 학교는 ${ranking.ranked.length}개교이고, 상위 ${SCHOOL_RANK_DEFAULT_TOP_N}위 경계에서 표시값이 같은 학교는 잘라내지 않고 모두 넣었어요.`);
+    lines.push("");
+  }
   const missing = ranking.totalSchools !== null ? Math.max(ranking.totalSchools - ranking.validSchools, 0) : null;
   lines.push(
     `기준연도는 2023~2025년 공개 연도이고, 유효 응답 학교 수는 ${ranking.validSchools}개교예요.` +

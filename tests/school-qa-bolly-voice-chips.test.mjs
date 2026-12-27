@@ -3313,3 +3313,37 @@ test("114회차 개별 학교 Lv.1 잠금: Lv.0 학교 문항·교직문화·분
   assert.equal(f.data.intent, "official_fact");
   assert.ok(String(f.data.message).includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
 });
+
+test("114회차 뮤즈 #868(닷 #864 ④): 순위는 표시 정밀도와 같은 눈금 — 표시값이 같으면 같은 순위(공동), 다음 순위는 건너뛰고, 경계 동률은 모두 넣는다", async () => {
+  // ① 부산: 나래초의 역대 평균을 해강초와 같은 47.2%로 맞추면 2위 동률 → 다음 순위는 4위
+  resetEdgeHarness();
+  const narae = state.snapshot.schools.find((s) => s.school_id === "SYN-BS-03");
+  assert.ok(narae);
+  narae.percentiles = { "2023": 47.2, "2024": 47.2, "2025": 47.2, "2026": null };
+  const r1 = await askEdge("부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.", { level: 1, aiLevel: "basic" });
+  assert.equal(r1.data.status, "answered");
+  const t1 = String(r1.data.message ?? "");
+  assert.ok(t1.includes("| 2 | 해강초등학교 |"));
+  assert.ok(t1.includes("| 2 | 나래초등학교 |"));
+  assert.ok(t1.includes("| 4 | 라온초등학교 |"));
+  assert.equal(t1.includes("| 3 |"), false, "동률 뒤 다음 순위는 건너뛴다");
+  assert.ok(t1.includes("표시된 값이 같은 학교는 같은 순위로 묶었어요"));
+  assert.ok(t1.includes("순위에 넣지 않고 따로 표시했어요"));
+  // ② 전국: 10위 경계에서 표시값이 같은 학교가 여럿이면 잘라내지 않고 모두 표에 넣는다
+  resetEdgeHarness();
+  const all = state.snapshot.schools;
+  let k = 0;
+  for (const s of all) {
+    if (k < 9) { s.percentiles = { "2025": 1 + k, "2023": null, "2024": null, "2026": null }; k += 1; }
+    else s.percentiles = { "2025": 99, "2023": null, "2024": null, "2026": null };
+  }
+  const r2 = await askEdge("좋은 학교 순위 알려 줘.", { level: 1, aiLevel: "basic" });
+  assert.equal(r2.data.status, "answered");
+  const t2 = String(r2.data.message ?? "");
+  assert.ok(t2.includes("| 10 |"));
+  assert.equal(t2.includes("| 11 |"), false, "공동 10위 뒤 11위 없음");
+  assert.ok(t2.includes("상위 10위 경계에서 표시값이 같은 학교는 잘라내지 않고 모두 넣었어요"));
+  const rows = t2.split("\n").filter((l) => /^\| \d+ \| /.test(l));
+  assert.equal(rows.length, all.length, "경계 동률을 모두 포함");
+  assert.ok(rows.every((l) => l.startsWith("| 10 | ") || !l.includes(" 99% ")));
+});
