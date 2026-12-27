@@ -148,6 +148,11 @@
         <button type="button" class="beagu-bw-close" id="beaguBwClose" aria-label="볼리 창 닫기">${ICON_X}</button>
       </div>
       <div class="beagu-bw-body" id="beaguBwBody" role="log" aria-live="polite"></div>
+      <div class="beagu-bw-design" id="beaguBwDesign" hidden>
+        <div class="beagu-bw-design-head"><strong>볼리 디자인</strong><button type="button" class="beagu-bw-design-close" id="beaguBwDesignClose" aria-label="디자인 닫기">${ICON_X}</button></div>
+        <div class="beagu-bw-design-list" id="beaguBwDesignList" role="list"></div>
+        <p class="beagu-bw-design-note" id="beaguBwDesignNote" role="status" aria-live="polite"></p>
+      </div>
       <div class="beagu-bw-composer">
         <input class="beagu-bw-input" id="beaguBwAsk" type="text" maxlength="200" autocomplete="off" placeholder="예: 회원번호를 잊어버렸어요 / 화면이 안 열려요" aria-label="볼리에게 할 말">
         <button type="button" class="beagu-bw-send" id="beaguBwSend" aria-label="보내기" title="보내기">➤</button>
@@ -873,6 +878,16 @@
 
   async function api(payload) {
     const res = await fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data: data || {} };
+  }
+
+  // v2.02.30d(#53888): 회원 세션으로 beagu-level-api 를 부른다(볼리 디자인 목록·적용).
+  async function authApi(payload) {
+    const token = qaSessionToken();
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['X-Beagu-Session'] = token;
+    const res = await fetch(LEVEL_API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers, body: JSON.stringify(payload) });
     const data = await res.json().catch(() => ({}));
     return { ok: res.ok, status: res.status, data: data || {} };
   }
@@ -1877,6 +1892,7 @@
   }
   function close() {
     if (!state.open) return;
+    if (typeof closeDesign === 'function') closeDesign();
     state.open = false;
     panel.hidden = true;
     fab.setAttribute('aria-expanded', 'false');
@@ -1895,7 +1911,92 @@
     scheduleProactive(2500);
     try { fab.focus({ preventScroll: true }); } catch (_) {}
   }
-  fab.addEventListener('click', () => (state.open ? close() : open()));
+  /* ---------- v2.02.30d(#53888) 볼리를 두 번 누르면 디자인이 펼쳐진다 ----------
+   * 한 번 누르면 대화, 두 번 누르면 볼리 디자인 목록(적용 가능한 것만 「적용」, 아니면 스토어로).
+   * 여러 번 누르는 것으로 토스 게임이 시작되던 동작은 없앤다(게임은 말로 요청할 때만). */
+  const designEl = root.querySelector('#beaguBwDesign');
+  const designList = root.querySelector('#beaguBwDesignList');
+  const designNote = root.querySelector('#beaguBwDesignNote');
+  const designClose = root.querySelector('#beaguBwDesignClose');
+  const designState = { open: false, busy: false, items: null };
+  function designSkins() {
+    const mod = window.BeaguBollySkins;
+    return mod && Array.isArray(mod.SKINS) ? mod.SKINS : [];
+  }
+  function renderDesign() {
+    if (!designEl || !designList) return;
+    const mod = window.BeaguBollySkins;
+    const cur = mod && typeof mod.current === 'function' ? mod.current() : 'bolly_base';
+    const owned = designState.items;
+    designList.textContent = '';
+    designSkins().forEach((s) => {
+      const row = document.createElement('div');
+      row.className = 'beagu-bw-design-item'; row.setAttribute('role', 'listitem');
+      const face = document.createElement('span'); face.className = 'beagu-bw-design-face'; face.setAttribute('aria-hidden', 'true');
+      try { face.innerHTML = mod.svgString(s.id, 'idle'); } catch (_) { face.textContent = '🏐'; }
+      const copy = document.createElement('span'); copy.className = 'beagu-bw-design-copy';
+      const nm = document.createElement('strong'); nm.textContent = s.name || '볼리';
+      const sub = document.createElement('small');
+      const isOwned = s.id === 'bolly_base' || !!(owned && owned.has(s.id));
+      sub.textContent = s.id === cur ? '지금 적용 중' : (isOwned ? (s.tagline || '가진 디자인') : ((Number(s.price_points) || 0) + ' 🏐 · 스토어'));
+      copy.appendChild(nm); copy.appendChild(sub);
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'beagu-bw-design-apply';
+      btn.textContent = s.id === cur ? '적용 중' : (isOwned ? '적용' : '스토어');
+      btn.disabled = s.id === cur || designState.busy;
+      btn.addEventListener('click', () => {
+        if (isOwned) void applyDesign(s.id);
+        else { closeDesign(); try { window.location.href = 'store.html#bolly-design'; } catch (_) {} }
+      });
+      row.appendChild(face); row.appendChild(copy); row.appendChild(btn);
+      designList.appendChild(row);
+    });
+  }
+  async function applyDesign(id) {
+    if (designState.busy) return;
+    designState.busy = true;
+    if (designNote) designNote.textContent = '디자인을 바꾸는 중이에요…';
+    try {
+      const res = await authApi({ action: 'store_equip_bolly', item_id: id === 'bolly_base' ? null : id });
+      if (res.ok && res.data && res.data.ok !== false) {
+        if (window.BeaguBollySkins && typeof window.BeaguBollySkins.setSkin === 'function') window.BeaguBollySkins.setSkin(id);
+        if (designNote) designNote.textContent = '바꿨어요. 홈·대화·위젯 볼리가 함께 바뀌어요.';
+      } else if (res.status === 401 || res.data && res.data.error === 'AUTH_REQUIRED') {
+        if (designNote) designNote.textContent = '회원번호로 로그인하면 디자인을 바꿀 수 있어요.';
+      } else {
+        if (designNote) designNote.textContent = '이 디자인은 아직 적용할 수 없어요. 스토어에서 먼저 준비해 주세요.';
+      }
+    } catch (_) { if (designNote) designNote.textContent = '디자인을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'; }
+    designState.busy = false;
+    renderDesign();
+  }
+  async function openDesign() {
+    if (!designEl) return;
+    if (!state.open) open();
+    designState.open = true;
+    if (body) body.hidden = true;
+    designEl.hidden = false;
+    if (designNote) designNote.textContent = '';
+    renderDesign();
+    try {
+      const res = await authApi({ action: 'store_summary' });
+      const items = res.ok && res.data && Array.isArray(res.data.items) ? res.data.items : [];
+      designState.items = new Set(items.filter((it) => it && it.owned && /^bolly_/.test(String(it.item_id || ''))).map((it) => String(it.item_id)));
+      renderDesign();
+    } catch (_) {}
+  }
+  function closeDesign() {
+    if (!designEl || !designState.open) return;
+    designState.open = false; designEl.hidden = true; if (body) body.hidden = false;
+  }
+  if (designClose) designClose.addEventListener('click', closeDesign);
+
+  // 한 번 누르면 바로 대화(지연 없음), 두 번 누르면(event.detail>=2) 디자인 목록이 펼쳐진다.
+  fab.addEventListener('click', (event) => {
+    const d = Number(event && event.detail) || 0;
+    if (d >= 2) { void openDesign(); return; }
+    if (state.open) { if (designState.open) closeDesign(); else close(); }
+    else open();
+  });
   closeBtn.addEventListener('click', close);
   if (bubbleText) bubbleText.addEventListener('click', () => { if (!state.open) open(); });
   if (quietToggle) quietToggle.addEventListener('click', () => setQuiet(!quiet));

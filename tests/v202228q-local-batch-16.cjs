@@ -136,7 +136,7 @@ function extractFunction(src, name) {
     widget.includes("'가끔 페이지에서 돌아다니는 배구공을 잡으면 배구공을 수집할 수 있어요!'") &&
     widget.includes("'나중에는 스토어에서 전자책도 만나볼 수 있어요 📚'"));
   const linesBlock = widget.slice(widget.indexOf('const PROACTIVE_LINES = ['), widget.indexOf('];', widget.indexOf('const PROACTIVE_LINES = [')));
-  check('PROACTIVE_LINES 6줄', (linesBlock.match(/\(\) => /g) || []).length === 6);
+  check('PROACTIVE_LINES 7줄(6 + 스몰토크 pickSmallTalk, #53813)', (linesBlock.match(/\(\) => /g) || []).length === 7);
 }
 
 // ── 4. 스토어 하단 인벤토리 메뉴/섹션 ─────────────────────────────────────────

@@ -68,6 +68,13 @@ check('챌린지: challenge.js 캐시 키 갱신', ch.includes('js/challenge.js?
   check('인삿말·스몰토크에 어색한 외래 표기 없음(學校·번역투 표현)', !wj.includes('學校') && !/를 통해|에 의해|하시기 바랍니다/.test(wj.slice(wj.indexOf('const KR_HOLIDAYS'), wj.indexOf('const QUIET_KEY'))));
 }
 
+// 4-5) HUD 정렬·얇은 바 (#53964) · 위젯 클릭 동작 (#53888)
+check('HUD: EXP% 왼쪽 · 인벤토리 오른쪽(space-between) · 바 높이 6px', /beagu-bw-hud-exp\{[^}]*justify-content:space-between/.test(wc) && /beagu-bw-hud-exp-track\{[^}]*height:6px/.test(wc));
+check('위젯: 한 번 누르면 대화, 두 번 누르면(event.detail>=2) 디자인 펼침', wj.includes("if (d >= 2) { void openDesign(); return; }") && wj.includes("if (state.open) { if (designState.open) closeDesign(); else close(); }") && wj.includes('async function openDesign()'));
+check('위젯 디자인: 목록(store_summary)·적용(store_equip_bolly)·스토어 안내', wj.includes('id="beaguBwDesign"') && wj.includes("action: 'store_summary'") && wj.includes("action: 'store_equip_bolly'") && wj.includes("store.html#bolly-design"));
+check('위젯: 연속 클릭으로 토스 게임을 시작하지 않는다(클릭 핸들러에 widgetTossOpen 없음)', !/fab\.addEventListener\('click'[\s\S]{0,900}widgetTossOpen/.test(wj));
+check('디자인 CSS: 크림·잉크 목록', wc.includes('.beagu-bw-design{') && wc.includes('.beagu-bw-design-item{') && wc.includes('.beagu-bw-design-apply{'));
+
 // 5) 주제 행 설명
 const tr = read('js/beagu-home-topic-rows-v1.js');
 check('주제 행: 교원 구성 설명에 %p 숫자·방향', tr.includes('2급 정교사 비중') && tr.includes('%p') && /region-teacher-mix/.test(tr));
