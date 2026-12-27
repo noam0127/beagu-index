@@ -3765,3 +3765,85 @@ test("120회차: #955 중요하게 여기는 요소 선택≠실제 학교 환�
   assert.ok(String(su.data.message ?? "").includes("「수제」는 점수제의 준말 추정으로 단정하지 말고 업무·학년 배정 기준표·공개·이의 절차를 확인해 보세요."));
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
+
+
+
+test("121회차: #974 학교 연결 실패≠조작 · #975 방학 중 사고(교육활동) · #979 최소 시간 사다리 · #986 응답 건수와 신뢰도 · #992 학교 이름과 공식 학교코드 · 🧠 배치 127 현장 표현", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-27T19:05:00+09:00";
+  // ① #974 H137 — 학교 연결 실패와 응답의 조작 여부는 별개
+  resetEdgeHarness();
+  const lk = await askEdge("학교가 명부에 연결이 안 됐다는데 응답이 조작된 건가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(lk.data.status, "service_answer");
+  assert.equal(lk.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[학교 연결 실패와 응답의 조작 여부는 별개다 — 누락은 0점도 최저도 아니다(닷 훈련 110·H137)]"));
+  assert.ok(String(lk.data.message ?? "").includes("그 학교의 2026년 수치가 비어 있다고 해서 교직문화가 나쁘거나 조사 응답에 문제가 있었다는 뜻은 아니에요."));
+  assert.ok(String(lk.data.message ?? "").includes("수치가 비어 있는 학교를 0점이나 최저로 해석하지 마세요"));
+  assert.equal((lk.data.follow_ups || [])[0]?.label, "학교 연결과 조작 의심 구분");
+  resetEdgeHarness();
+  const lz = await askEdge("연결 실패한 학교는 점수를 0점으로 보나요?", { level: 1, aiLevel: "basic" });
+  assert.equal((lz.data.follow_ups || [])[0]?.label, "누락 학교는 0점인가요");
+  // ② #975 — 방학 중 사고는 날짜가 아니라 교육활동 해당 여부
+  for (const [q, need] of [
+    ["겨울방학에 가족여행 가서 다쳤는데 학교안전공제로 보상되나요?", "가정·개인 여행·사설 학원처럼 학교 교육활동과 무관한 시간의 사고는 학생이라는 신분만으로 학교안전공제 대상이 되지 않아요"],
+    ["방학 중 학교 돌봄교실에서 다쳤어요. 방학이라 보상 안 되죠?", "방학 중이라도 학교가 운영하는 돌봄·행사처럼 학교장 관리·감독 아래 교육활동이었다면 공제급여 대상 검토가 가능해요"],
+    ["현장체험학습 집합 장소로 가는 길에 다쳤고 안경도 깨졌어요. 둘 다 보상되나요?", "안경 같은 개인 물품 파손은 생명·신체 피해 보상과 구분해요"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes("[방학 중 사고 — 날짜가 아니라 교육활동 해당 여부로 갈린다"), q);
+    assert.ok(String(r.data.message ?? "").includes(need), q);
+    assert.ok(String(r.data.message ?? "").includes("학교안전공제는 방학인지 아닌지가 아니라, 그 시간이 학교 교육활동이었는지를 봐요"), q);
+  }
+  // ③ #979 — 떠날 수 있는 최소 시간 사다리
+  for (const [q, chip, need] of [
+    ["인천으로 전입하면 몇 년 뒤에 다시 다른 시도로 갈 수 있나요?", "인천 전입 후 다시 떠날 수 있나요", "인천은 2013.11.20. 개정 교류 기준·2014학년도 초등 인사 관련 지침에서 관내 1년(365일) 이상 근속을 전출 대상으로 두었지만"],
+    ["경기로 전입한 지 2년 됐는데 다시 전출 신청할 수 있나요?", null, "경기는 초등 세부기준 제19조상 본도 공립학교 근속경력 3년 미만이면 타시·도 전출 내신을 낼 수 없어요"],
+    ["지역구분으로 합격했는데 육아 사정으로 8년 전에 옮길 수 있나요?", "지역구분 8년과 2025 예외", "2025.9.16. 개정으로 기구 개편·직제·정원 변경으로 직책 소멸·정원 초과, 모성보호·육아 등 교육감이 정하는 사유 예외가 신설됐고"],
+    ["부산 교류 최소근속은 몇 년인가요?", "부산 교류 최소근속", "부산은 2026학년도 유·초등교원 인사관리기준 제26조가 시·도간 교류 지침에 위임하는 구조라 기준 본문에 최소근속 숫자가 없어요"],
+    ["특수지역 채용은 5년 동안 전보 제한인가요?", "특수지역 5년 전보 제한", "특수지역·근무기관 근무 조건으로 채용된 교사는 「교육공무원임용령」 제13조의3제4항에 따라 임용일부터 5년간 전직·해당 지역 외 기관으로 전보할 수 없어요"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes("[떠날 수 있는 최소 시간 사다리"), q);
+    assert.ok(String(r.data.message ?? "").includes(need), q);
+    if (chip) assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // ④ #986 H138 — 응답이 많은 학교라고 원인이나 신뢰도를 단정하지 않는다
+  resetEdgeHarness();
+  const rc = await askEdge("응답이 많은 학교는 더 신뢰할 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(rc.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[응답이 많은 학교라고 원인이나 신뢰도를 단정하지 않는다 — 응답 행수≠고유 교사 수·참여율(닷 훈련 111·H138)]"));
+  assert.ok(String(rc.data.message ?? "").includes("여러 선생님이 참여한 학교는 한 건인 학교보다 다양한 의견을 반영할 기회는 많아요."));
+  assert.equal((rc.data.follow_ups || [])[0]?.label, "응답 많은 학교가 더 신뢰되나요");
+  resetEdgeHarness();
+  const rc2 = await askEdge("응답이 1~2명뿐인데 믿을 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(rc2.data.intent, "service_faq");
+  assert.ok(!getAssistantSystems().join("\n").includes("[응답이 많은 학교라고 원인이나 신뢰도를 단정하지 않는다"));
+  // ⑤ #992 H139 — 학교 이름과 공식 학교코드의 일치
+  resetEdgeHarness();
+  const sc = await askEdge("학교 이름이 달라도 같은 학교인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(sc.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[학교 이름과 공식 학교코드의 일치 — 이름이 비슷하다는 이유만으로 다른 학교 자료를 합치지 않는다(닷 훈련 112·H139)]"));
+  assert.ok(String(sc.data.message ?? "").includes("공식 학교코드가 같은 것으로 확인되면 같은 학교 자료로 묶지만, 이름이 비슷하다는 이유만으로 다른 학교 자료를 합치지는 않아요."));
+  assert.equal((sc.data.follow_ups || [])[0]?.label, "이름이 달라도 같은 학교인가요");
+  // ⑥ 🧠 배치 127 현장 표현
+  resetEdgeHarness();
+  const md = await askEdge("관리자가 교권을 적극적으로 보호하고 건의사항을 신속하게 수용해요", { level: 1, aiLevel: "basic" });
+  assert.equal(md.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 127 — 완충·모범 기준선"));
+  assert.ok(String(md.data.message ?? "").includes("관리자가 교권을 적극적으로 보호하고 건의사항을 신속하게 수용하며 연가·병가 사용을 권장한다면 완충·모범 기준선으로 먼저 짚어 주세요"));
+  resetEdgeHarness();
+  const ab = await askEdge("교사를 아동학대로 신고하겠다고 협박하는 학부모가 있어요", { level: 1, aiLevel: "basic" });
+  assert.ok(String(ab.data.message ?? "").includes("교사를 아동학대로 신고하겠다는 협박이나 과다 대응 요구는 일시·장소·발화·목격자를 기록하고"));
+  resetEdgeHarness();
+  const to = await askEdge("기안 반려와 번복이 잦고 탑다운식 학교문화예요", { level: 1, aiLevel: "basic" });
+  assert.ok(String(to.data.message ?? "").includes("기안 반려·번복은 사유를 서면으로 확인하고 전자결재 사유란·재결재 이력을 남기며"));
+  resetEdgeHarness();
+  const fc = await askEdge("쉬는 공간이 없어요", { level: 1, aiLevel: "basic" });
+  assert.ok(String(fc.data.message ?? "").includes("교직원 화장실·쉬는 공간·유휴교실·엘리베이터·과학실무사 부족은 시설과·학운위·교육지원청 시설 담당과 학교지원센터에 요청하고 기록해 두세요"));
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+});
