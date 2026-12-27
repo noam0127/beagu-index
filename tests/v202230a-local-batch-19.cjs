@@ -42,7 +42,7 @@ const check = (name, cond, extra) => {
   const store = read('store.html');
   check('#1934 스토어 동료 설문 초대 +100 배지(v2.02.30d 경험치 문구 제거)', store.includes('<span><b class="beagu-reward-badge">1명당 +100 🏐</b></span>'));
   check('#1934 스토어 동료 사이트 초대 +10 배지(v2.02.30d 경험치 문구 제거)', store.includes('<span><b class="beagu-reward-badge">1명당 +10 🏐</b></span>'));
-  check('#1934 스토어 설문 최대 +320 배지(v2.02.30d 경험치 문구 제거)', store.includes('<span><b class="beagu-reward-badge">🏐 최대 +320</b> · 조사 연도별 1회</span>'));
+  check('#1934 스토어 설문 최대 +320 배지(v2.02.30d 경험치 문구 제거)', store.includes('<span><b class="beagu-reward-badge">🏐 최대 +320</b> · 연도별 1회</span>'));
   check('#1934 스토어 옛 모호한 "+100 EXP·🏐/명" 제거', !store.includes('+100 EXP·🏐/명') && !store.includes('+10 EXP·🏐/명') && !store.includes('최대 +320 EXP·🏐'));
 
   const member = read('member-card.html');
