@@ -80,6 +80,10 @@ function beforeAuthCache(path,html){
   html=html.split('styles/beagu-member-card-v1.css?v=20261227-v202230a"').join('styles/beagu-member-card-v1.css?v=20261227-v202228o"');
   html=html.split('js/beagu-self-survey-v1.js?v=20261227-v202230a"').join('js/beagu-self-survey-v1.js?v=20261227-v202228p"');
  }
+ // v2.02.30d 로컬 배치 22차(스토어 경험치 표시 제거): 스토어 로더 JS 키만 20261227-v202230d로 올렸다.
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-store-v1.js?v=20261227-v202230d"').join('js/beagu-store-v1.js?v=20261227-v202228q"');
+ }
  // v2.02.28q 로컬 배치 16차(위젯 하단 HUD·스토어 하단 인벤토리): 볼리 위젯·스토어 로더 키를 20261227-v202228q로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   html=html.split('js/beagu-bolly-widget-v1.js?v=20261227-v202228q"').join('js/beagu-bolly-widget-v1.js?v=20261227-v202228p"');

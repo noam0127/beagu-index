@@ -40,9 +40,9 @@ const check = (name, cond, extra) => {
 // ── 2. #1934 보상 +N 배지 ────────────────────────────────────────────────────
 {
   const store = read('store.html');
-  check('#1934 스토어 동료 설문 초대 +100 배지', store.includes('<span><b class="beagu-reward-badge">🏐 +100</b> · +100 EXP /명</span>'));
-  check('#1934 스토어 동료 사이트 초대 +10 배지', store.includes('<span><b class="beagu-reward-badge">🏐 +10</b> · +10 EXP /명</span>'));
-  check('#1934 스토어 설문 최대 +320 배지', store.includes('<span><b class="beagu-reward-badge">🏐 최대 +320</b> · 최대 +320 EXP · 조사 연도별 1회</span>'));
+  check('#1934 스토어 동료 설문 초대 +100 배지(v2.02.30d 경험치 문구 제거)', store.includes('<span><b class="beagu-reward-badge">🏐 +100</b> /명</span>'));
+  check('#1934 스토어 동료 사이트 초대 +10 배지(v2.02.30d 경험치 문구 제거)', store.includes('<span><b class="beagu-reward-badge">🏐 +10</b> /명</span>'));
+  check('#1934 스토어 설문 최대 +320 배지(v2.02.30d 경험치 문구 제거)', store.includes('<span><b class="beagu-reward-badge">🏐 최대 +320</b> · 조사 연도별 1회</span>'));
   check('#1934 스토어 옛 모호한 "+100 EXP·🏐/명" 제거', !store.includes('+100 EXP·🏐/명') && !store.includes('+10 EXP·🏐/명') && !store.includes('최대 +320 EXP·🏐'));
 
   const member = read('member-card.html');
@@ -141,9 +141,9 @@ const check = (name, cond, extra) => {
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228q'));
   check('캐시 키: 위젯 스크립트 20261227-v202230a 44쪽 · 옛 q 0쪽', widgetPages.length === 44 && widgetOld.length === 0, { n: widgetPages.length, old: widgetOld.length });
   check('캐시 키: 회원증 CSS 20261227-v202230a (member-card.html · store.html)', read('member-card.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202230a') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202230a'));
-  check('캐시 키: 홈 주제 행 JS 20261227-v202230a', read('home.html').includes('js/beagu-home-topic-rows-v1.js?v=20261227-v202230a'));
+  check('캐시 키: 홈 주제 행 JS 20261227-v202230a → 배치 21차 v202230c', read('home.html').includes('js/beagu-home-topic-rows-v1.js?v=20261227-v202230c'));
   check('캐시 키: participate 자체설문 JS 20261227-v202230a', read('participate.html').includes('js/beagu-self-survey-v1.js?v=20261227-v202230a'));
-  check('캐시 키: 스토어 JS/CSS 20261227-v202228q 는 그대로(변경 없음)', read('store.html').includes('js/beagu-store-v1.js?v=20261227-v202228q') && read('store.html').includes('styles/beagu-store-v1.css?v=20261227-v202228q'));
+  check('캐시 키: 스토어 CSS 20261227-v202228q 유지 · JS는 배치 22차에서 20261227-v202230d로 올림', read('store.html').includes('js/beagu-store-v1.js?v=20261227-v202230d') && read('store.html').includes('styles/beagu-store-v1.css?v=20261227-v202228q'));
 }
 
 if (process.exitCode) { console.error('FAIL v202230a local batch 19 — ' + passed + ' passed'); }

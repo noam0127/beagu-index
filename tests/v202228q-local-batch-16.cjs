@@ -154,7 +154,7 @@ function extractFunction(src, name) {
   check('store.html: 상단·카드 영역 → 인벤토리 앵커 링크 4개 이상(히어로 I · 지갑 · 볼리 · 회원증 디자인)',
     storeHtml.includes('id="storeInventoryJump" href="#inventory"') && jumpLinks >= 4 &&
     (storeHtml.match(/class="beagu-store-section-jump" href="#inventory"/g) || []).length >= 2 &&
-    storeHtml.includes('🎒 내 인벤토리 <kbd>I</kbd>'));
+    storeHtml.includes('🎒 내 인벤토리</a>') && !storeHtml.includes('내 인벤토리 <kbd>'));
   check('store JS: 보유 아이템 분류 — 회원증 디자인(kind member_card_design / card_*) · 볼리 스킨(kind bolly_skin / bolly_*)',
     storeJs.includes("const INVENTORY_CARD_KIND = 'member_card_design';") &&
     storeJs.includes("const INVENTORY_BOLLY_KIND = 'bolly_skin';") &&
@@ -210,10 +210,10 @@ function extractFunction(src, name) {
     widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261227-v202230a'") &&
     !widget.includes('beagu-bolly-widget-v1.css?v=20261227-v202228p'));
   check('store.html: 스토어 JS·CSS 키 q · 위젯 키 q',
-    storeHtml.includes('js/beagu-store-v1.js?v=20261227-v202228q') &&
+    storeHtml.includes('js/beagu-store-v1.js?v=20261227-v202230d') &&
     storeHtml.includes('styles/beagu-store-v1.css?v=20261227-v202228q') &&
     storeHtml.includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230a') &&
-    !storeHtml.includes('beagu-store-v1.js?v=20261227-v202228p') &&
+    !storeHtml.includes('beagu-store-v1.js?v=20261227-v202228q') &&
     !storeHtml.includes('beagu-store-v1.css?v=20261227-v202228o'));
   // v2.02.30a 로컬 배치 19차: 위젯 키 20261227-v202230a · 회원증 CSS 키 20261227-v202230a(보상 +N 배지).
   check('store.html: 다른 로더(참여 인증 모달 p · 회원증 CSS v202230a)는 그대로',
