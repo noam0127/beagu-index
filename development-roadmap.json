@@ -8484,6 +8484,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 376,
+      "version": "v2.02.29",
+      "name": "경험치와 배구공을 나누는 코트",
+      "scope": "경험치와 배구공을 나누는 코트 · 레벨을 정하는 경험치(EXP)와 스토어에서 쓰는 보유 배구공을 나누고, 설문 1~5단계·적립코드·동료 초대만 경험치를 올리게 하며 게임은 1,000점당·체류 배구공은 5분마다 배구공만 늘립니다. 우측 하단 비서 볼리가 살아 있는 말풍선과 보상 알림으로 안내하고 말풍선으로 웹 불편을 접수하며, 위젯의 회원 이전 대화 복원·체류 배구공 잡기·옛 초대링크로 회원번호 되찾기를 더합니다. 회원번호 생성기(Lv.0 즉시 발급)·Lv.0 구독·사이트 입장 초대·적립코드 Lv.2(200)·볼리 스킨 스토어·설문 1스테이지 게이트·승진가산점 전 레벨 공개·설문참여 메뉴 분리·privacy 개인정보 관리 중심 개편·우측 하단 YouTube 버튼 제거를 반영합니다. 서버 SQL 7종과 beagu-level-api v124를 함께 올렸습니다.",
+      "scope_type": "local-batch-exp-split-assistant-bolly",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v202229-local-batch",
+      "baseline_sha": "b3b3bbecc983e098bcdb5cf98f3660405ffa3fb8",
+      "dependencies": [
+        "v2.02.28"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -1,7 +1,7 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const read=p=>fs.readFileSync(p,"utf8");
-const general=["statistics.html","search.html","search-lv1.html","challenge.html","school-report.html","survey.html","js/level-search.js","js/beagu-participation-auth-v2.js","js/arcade-school-picker-v1.js"];
+const general=["statistics.html","search.html","search-lv1.html","challenge.html","school-report.html","participate.html","js/level-search.js","js/beagu-participation-auth-v2.js","js/arcade-school-picker-v1.js"];
 for(const p of general){
  const s=read(p);
  assert.ok(s.includes("/go/survey/"),p+" permanent link missing");
@@ -14,7 +14,7 @@ for(const p of ['teacher-class-diary.html','teacher-class-diary-entry.html','tea
 for(const p of ["search.html","search-lv1.html"]){
  const s=read(p);
  assert.match(s,/id="lightTouchSurveyLink"[^>]*href="\/go\/survey\/"/);
- assert.ok(s.includes("survey.html?ref='+encodeURIComponent(ref)"));
+ assert.ok(s.includes("participate.html?ref='+encodeURIComponent(ref)"));
 }
 assert.match(read("home.html"),/<a href="survey\.html">통계<\/a>/);assert.match(read("survey.html"),/2027\.02\.15\. 종료 예정/);
 const share=read("js/arcade-result-share-v1.js");
@@ -27,7 +27,7 @@ assert.match(config,/https:\/\/docs\.google\.com\/forms\/d\/e\/[A-Za-z0-9_-]+\/v
 const referral=read("js/beagu-referral-form-v1.js");
 assert.ok(referral.includes("form.searchParams.set(cfg.entryName, data.proof)"));
 assert.ok(referral.includes("location.replace(form.toString())"));
-assert.ok(read("r/index.html").includes("../survey.html"));
+assert.ok(read("r/index.html").includes("../participate.html"));
 const router=require("../js/beagu-link-router-v1.js");
 assert.equal(router.routeFromPath("/survey.html"),null);
 assert.equal(router.routeFromPath("/go/survey/"),"survey");

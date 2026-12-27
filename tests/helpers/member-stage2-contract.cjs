@@ -50,7 +50,15 @@ function verifyChain(read){
 }
 function approved(read){
  const r4=verifyChain(read);
- return new Set([...sources.keys(),...subscriptionFiles.keys(),...r4.paths]);
+ // v2.02.28m 로컬 배치 12차: 구독 Lv.0 허용 · Lv.0 회원번호 즉시 발급(issue_lv0) 마이그레이션 2개를 검토된 서버 소스로 허용한다.
+ return new Set([...sources.keys(),...subscriptionFiles.keys(),...r4.paths,
+  'supabase/migrations/20261227100000_school_subscription_lv0_v1.sql',
+  'supabase/migrations/20261227100100_member_issue_lv0_v1.sql',
+  'supabase/migrations/20261227101000_site_invite_v1.sql',
+  'supabase/migrations/20261227101100_coupon_lv2_v1.sql',
+  'supabase/migrations/20261227102000_bolly_skins_store_v1.sql',
+  'supabase/migrations/20261227103000_lv1_stage1_gate_and_game_1000_v1.sql',
+  'supabase/functions/_shared/remote-school-designations-2026.mjs']);
 }
 function beforeUnified(read){
  const r4=verifyChain(read);
@@ -66,6 +74,51 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.28q 로컬 배치 16차(위젯 하단 HUD·스토어 하단 인벤토리): 볼리 위젯·스토어 로더 키를 20261227-v202228q로 올렸다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-bolly-widget-v1.js?v=20261227-v202228q"').join('js/beagu-bolly-widget-v1.js?v=20261227-v202228p"');
+  html=html.split('js/beagu-store-v1.js?v=20261227-v202228q"').join('js/beagu-store-v1.js?v=20261227-v202228p"');
+  html=html.split('styles/beagu-store-v1.css?v=20261227-v202228q"').join('styles/beagu-store-v1.css?v=20261227-v202228o"');
+ }
+ // v2.02.28p 로컬 배치 15차(경험치 이원화·비서 볼리·체류 배구공·옛 초대링크 복구):
+ // 볼리 위젯·member-card·store·points-widget·참여 인증 모달·자체설문 로더 키를 20261227-v202228p로 올렸다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-bolly-widget-v1.js?v=20261227-v202228p"').join('js/beagu-bolly-widget-v1.js?v=20261226-v202228i"');
+  html=html.split('js/beagu-member-card-v1.js?v=20261227-v202228p"').join('js/beagu-member-card-v1.js?v=20261227-v202228o"');
+  html=html.split('js/beagu-store-v1.js?v=20261227-v202228p"').join('js/beagu-store-v1.js?v=20261227-v202228o"');
+  html=html.split('js/beagu-points-widget-v1.js?v=20261227-v202228p"').join('js/beagu-points-widget-v1.js?v=20261227-v202228o"');
+  html=html.split('js/beagu-participation-auth-v2.js?v=20261227-v202228p"').join('js/beagu-participation-auth-v2.js?v=20261227-v202228m"');
+  html=html.split('js/beagu-self-survey-v1.js?v=20261227-v202228p"').join('js/beagu-self-survey-v1.js?v=20261227-v202228n"');
+ }
+ // v2.02.28o 로컬 배치 14차: member-card·store·points-widget·볼리토스 css 로더 키를 20261227-v202228o로 올렸다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-member-card-v1.js?v=20261227-v202228o"').join('js/beagu-member-card-v1.js?v=20261227-v202228m"');
+  html=html.split('styles/beagu-member-card-v1.css?v=20261227-v202228o"').join('styles/beagu-member-card-v1.css?v=20261227-v202228m"');
+  html=html.split('js/beagu-store-v1.js?v=20261227-v202228o"').join('js/beagu-store-v1.js?v=20261227-v202228n"');
+  html=html.split('styles/beagu-store-v1.css?v=20261227-v202228o"').join('styles/beagu-store-v1.css?v=20261227-v202228n"');
+  html=html.split('js/beagu-points-widget-v1.js?v=20261227-v202228o"').join('js/beagu-points-widget-v1.js?v=20261227-v202228l"');
+  html=html.split('styles/beagu-points-widget-v1.css?v=20261227-v202228o"').join('styles/beagu-points-widget-v1.css?v=20261227-v202228l"');
+  html=html.split('styles/beagu-bolly-toss-v1.css?v=20261227-v202228o"').join('styles/beagu-bolly-toss-v1.css?v=20261226-v202228"');
+ }
+ // v2.02.28m 로컬 배치 12차: 구독 Lv.0 잠금 · 회원번호 생성기 · 참여 인증 모달 Lv.0 구독/생성 — 로더 키를 20261227-v202228m 으로 올렸다.
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-communication-court-v11406.js?v=20261227-v202228m"').join('js/beagu-communication-court-v11406.js?v=20261227-v202228l"');
+  html=html.split('js/beagu-school-subscription-v1.js?v=20261227-v202228m"').join('js/beagu-school-subscription-v1.js?v=20261226-v202228i"');
+  html=html.split('js/beagu-participation-auth-v2.js?v=20261227-v202228m"').join('js/beagu-participation-auth-v2.js?v=20261225-v20204"');
+  html=html.split('js/beagu-member-card-v1.js?v=20261227-v202228m"').join('js/beagu-member-card-v1.js?v=20261227-v202228l"');
+  html=html.split('js/beagu-member-stage1-v1.js?v=20261227-v202228m"').join('js/beagu-member-stage1-v1.js?v=20261227-v202228k"');
+  html=html.split('js/beagu-recent-views-ui-v1.js?v=20261227-v202228m"').join('js/beagu-recent-views-ui-v1.js?v=20261226-v202225"');
+  html=html.split('styles/beagu-member-card-v1.css?v=20261227-v202228m"').join('styles/beagu-member-card-v1.css?v=20261227-v202228k"');
+ }
+ // v2.02.28l 로컬 배치 11차: 메뉴 「설문참여」 추가로 communication-court·pocket-court 로더 키를 20261227-v202228l로 올렸다.
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-communication-court-v11406.js?v=20261227-v202228l"').join('js/beagu-communication-court-v11406.js?v=20261226-v202228i"');
+  html=html.split('js/beagu-pocket-court-v2.js?v=20261227-v202228l"').join('js/beagu-pocket-court-v2.js?v=20261226-v202228i"');
+ }
+ // v2.02.28k 로컬 배치 10차: 회원증 비회원 3단계 UI 개편으로 member-stage1 로더 키를 20261227-v202228k로 올렸다.
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-member-stage1-v1.js?v=20261227-v202228k"').join('js/beagu-member-stage1-v1.js?v=20261226-v202228i"');
+ }
  // v2.02.28i 로컬 배치 8차(#108~#114·#1717·#1718): 메뉴·회원증·구독 로더 키를 20261226-v202228i로 올렸다.
  if(path.endsWith('.html')){
   html=html.split('js/beagu-communication-court-v11406.js?v=20261226-v202228i"').join('js/beagu-communication-court-v11406.js?v=20261226-v202228c"');
@@ -128,7 +181,8 @@ function beforeAuthCache(path,html){
   }
  }
  if(!path.endsWith('.html')||!html.includes('member20261216login'))return html;
- const baseline=execFileSync('git',['show','e1db5e479ce636942db922b931979eaaed5370aa:'+(path==='home.html'?'index.html':path)],{encoding:'utf8',maxBuffer:4*1024*1024});
+ const baselinePath=path==='home.html'?'index.html':path==='participate.html'?'survey.html':path;
+ const baseline=execFileSync('git',['show','e1db5e479ce636942db922b931979eaaed5370aa:'+baselinePath],{encoding:'utf8',maxBuffer:4*1024*1024});
  const tags=/<script(?: defer)? src="(js\/(?:beagu-level-state-v1|beagu-participation-auth-v2|beagu-member-stage1-v1|challenge-access-v1)\.js)\?v=member20261216login"><\/script>/g;
  return html.replace(tags,(tag,asset)=>{
   const matches=[...baseline.matchAll(/<script(?: defer)? src="(js\/[^"?]+)\?v=([\w-]+)"><\/script>/g)].filter(x=>x[1]===asset);

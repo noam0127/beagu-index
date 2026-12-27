@@ -46,6 +46,19 @@
     style="width:100%;min-height:44px;border:1px solid #c9d8f1;border-radius:12px;background:#f4f8ff;color:#28599f;font:inherit;font-size:14px;font-weight:700;cursor:pointer">회원증 업로드</button>
    <input id="beaguParticipationCardUpload" type="file" accept="image/png,.png" hidden style="display:none">
    <small id="beaguParticipationCardHint" style="font-size:12px;color:#526680;line-height:1.5;word-break:keep-all">저장한 회원증 PNG에서 이 기기로만 코드를 읽어요. 이미지는 전송되지 않아요.</small>
+   <div id="beaguParticipationCreateRow" style="display:grid;gap:6px;margin-top:2px;padding-top:12px;border-top:1px solid #dbe5f3">
+    <button type="button" id="beaguParticipationCreateLv0" style="width:100%;min-height:46px;border:1px solid #c9d8f1;border-radius:12px;background:#f4f8ff;color:#28599f;font:inherit;font-size:14px;font-weight:800;cursor:pointer">회원번호가 없나요? Lv.0 바로 만들기</button>
+    <small id="beaguParticipationCreateLv0Hint" style="font-size:12px;color:#526680;line-height:1.5;word-break:keep-all">버튼 한 번으로 회원증(회원번호)이 만들어지고 바로 로그인돼요. 회원증이 있으면 Lv.0부터 학교 구독 같은 개인 기능을 쓸 수 있어요. 설문 1스테이지를 마치면 경험치 100 EXP와 배구공 100개(Lv.1)가 열려요.</small>
+   </div>
+   <div id="beaguLegacyRecoverRow" style="display:grid;gap:6px;margin-top:2px;padding-top:12px;border-top:1px solid #dbe5f3">
+    <button type="button" id="beaguLegacyRecoverToggle" style="width:100%;min-height:44px;border:1px solid #dbe5f3;border-radius:12px;background:#fff;color:#17325c;font:inherit;font-size:14px;font-weight:700;cursor:pointer">🔗 예전 초대링크로 회원번호 찾기</button>
+    <div id="beaguLegacyRecoverPanel" hidden style="gap:6px">
+     <input id="beaguLegacyRef" type="password" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="옛 초대링크 주소 또는 8자리 코드" aria-label="옛 초대링크 주소 또는 8자리 코드" style="width:100%;min-height:44px;padding:0 12px;border:1px solid #c9d8f1;border-radius:12px;font:inherit;font-size:14px;box-sizing:border-box">
+     <button type="button" id="beaguLegacyRecoverSubmit" style="width:100%;min-height:44px;border:1px solid #28599f;border-radius:12px;background:#28599f;color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer">회원번호 되찾기</button>
+     <button type="button" id="beaguLegacyRecoverDevice" hidden style="width:100%;min-height:44px;border:1px solid #c9d8f1;border-radius:12px;background:#f4f8ff;color:#28599f;font:inherit;font-size:14px;font-weight:700;cursor:pointer">이 기기 기록으로 바로 찾기</button>
+     <small id="beaguLegacyRecoverHint" style="font-size:12px;color:#526680;line-height:1.5;word-break:keep-all">예전에 동료에게 보냈던 초대링크만 알려 주시면 회원번호를 되찾아 드려요. 참여코드·학교 이름은 묻지 않아요. 예전에 쓰던 이 기기라면 링크 없이도 바로 찾아 드려요.</small>
+    </div>
+   </div>
   </form>
   <p id="beaguParticipationMessage" role="status" aria-live="polite"></p>
   <button id="beaguParticipationRetry" type="button" hidden>인증 다시 확인</button>
@@ -64,6 +77,8 @@
  const submit=modal.querySelector('#beaguParticipationSubmit');
  const cardInput=modal.querySelector('#beaguParticipationCardUpload');
  const cardButton=modal.querySelector('#beaguParticipationCardButton');
+ // v2.02.28m: 회원번호가 없는 비회원도 이 창에서 Lv.0 회원번호를 바로 만들어 로그인한다.
+ const createLv0=modal.querySelector('#beaguParticipationCreateLv0');
  const message=modal.querySelector('#beaguParticipationMessage');
  const retry=modal.querySelector('#beaguParticipationRetry');
  const detail=modal.querySelector('#beaguParticipationDetail');
@@ -121,6 +136,8 @@
   modal.querySelector('#beaguParticipationChallengeLink').hidden=level<2;
   modal.querySelector('#beaguParticipationGetLv1').hidden=level>=1;
   modal.querySelector('#beaguParticipationGetLv2').hidden=level>=2;
+  // 개인 회원·적립코드 세션이 이미 있으면 새 Lv.0 회원번호 만들기 버튼을 감춘다(비회원에게만 보인다).
+  if(createLv0)createLv0.hidden=!(level===0&&!personal&&!shared);
   // Lv.1 must retain a code field so an earned Lv.2 code can upgrade in place.
   form.hidden=level>=2&&!canRebind;
   heading.textContent=level>=2?'회원번호 인증 정보':'회원번호 입력';
@@ -167,6 +184,7 @@
   modal.querySelector('#beaguParticipationChallengeLink').hidden=true;
   modal.querySelector('#beaguParticipationGetLv1').hidden=true;
   modal.querySelector('#beaguParticipationGetLv2').hidden=true;
+  if(createLv0)createLv0.hidden=true;
   message.textContent=checking?'인증 상태 확인 중…':'서버 연결이 원활하지 않습니다. 기존 인증을 유지한 채 다시 확인해 주세요.';
  }
  function resetCard(){
@@ -535,76 +553,88 @@
   const header=new DataView(await file.slice(0,24).arrayBuffer());
   const height=header.getUint32(20);
   // v2.01.59: challenge.html 카드(280+38n+42k)와 member-card.html 카드(300+40n+42k+34)를 모두 읽는다.
-  // 두 배치는 코드 줄 위치·글자 크기만 다르고 2× 흰 글자 규칙은 같다.
-  const legacyLines=[1,2].find(n=>height>=560+76*n&&(height-560-76*n)%84===0);
-  const lines=legacyLines||[1,2].find(n=>height>=668+80*n&&(height-668-80*n)%84===0);
-  const glyphPx=legacyLines?28:30;
+  // v2.02.28o: member-card.html 카드가 보유 배구공·경험치 안내 두 줄로 높아졌다(340+40n+42k+34).
+  // 코드 줄 위치·글자 크기는 그대로이고 높이만 다르며, 300+2줄과 340+1줄처럼 높이가 겹치는 배치가 있어
+  // 가능한 줄 수 후보를 차례로 시도해 읽히는 하나를 쓴다.
+  const candidates=[];
+  const add=(lines,glyphPx)=>{if(lines&&!candidates.some(c=>c.lines===lines&&c.glyphPx===glyphPx))candidates.push({lines,glyphPx});};
+  add([1,2].find(n=>height>=560+76*n&&(height-560-76*n)%84===0),28);
+  for(const n of [1,2])add(height>=748+80*n&&(height-748-80*n)%84===0?n:0,30);
+  for(const n of [1,2])add(height>=668+80*n&&(height-668-80*n)%84===0?n:0,30);
   if(header.getUint32(0)!==0x89504e47||header.getUint32(4)!==0x0d0a1a0a||
      header.getUint32(8)!==13||header.getUint32(12)!==0x49484452||
-     header.getUint32(16)!==1200||height>2400||!lines)invalid();
+     header.getUint32(16)!==1200||height>2400||!candidates.length)invalid();
+  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
+  const cardCode=/^(?:[A-HJ-NP-Z2-9]{10}|BG26-[A-HJ-NP-Z2-9]{6}-[A-HJ-NP-Z2-9]{6}|BG26-(?:[A-F0-9]{4}-){4}[A-F0-9]{4}|M0-[A-F0-9]{32})$/;
   const canvas=document.createElement('canvas');
-  canvas.width=1024;canvas.height=76*lines;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
   const image=await createImageBitmap(file);
   try{
    if(image.width!==1200||image.height!==height)invalid();
-   ctx.drawImage(image,-80,-380);
-  }finally{image.close?.();}
-  // The card prints at 2× scale in white on a dark background. Ignore medals,
-  // level, badge text and the public certificate. Compare the glyphs locally.
-  function ink(){
-   const {data,width,height}=ctx.getImageData(0,0,canvas.width,canvas.height);
-   const mask=new Uint8Array(width*height);
-   for(let i=0,k=0;i<data.length;i+=4,k++)
-    mask[k]=data[i]>168&&data[i+1]>168&&data[i+2]>168&&data[i+3]>144?1:0;
-   return {mask,width};
-  }
-  const pixels=ink();
-  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
-  canvas.width=64*alphabet.length;canvas.height=68;
-  ctx.scale(2,2);ctx.font='700 '+glyphPx+'px monospace';ctx.fillStyle='#fff';
-  const step=ctx.measureText('A').width*2;
-  if(step<26||step>42)invalid();
-  for(let i=0;i<alphabet.length;i++)ctx.fillText(alphabet[i],i*32,28);
-  const sample=ink();
-  function glyph({mask,width},left,right,top){
-   left++;right--;
-   let x0=right,x1=left,y0=68,y1=0;
-   for(let y=0;y<68;y++)for(let x=left;x<right;x++){
-    if(!mask[(top+y)*width+x])continue;
-    x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+   for(const {lines,glyphPx} of candidates){
+    try{
+     // The card prints at 2× scale in white on a dark background. Ignore medals,
+     // level, badge text and the public certificate. Compare the glyphs locally.
+     canvas.width=1024;canvas.height=76*lines;
+     ctx.setTransform(1,0,0,1,0,0);
+     ctx.drawImage(image,-80,-380);
+     const ink=()=>{
+      const {data,width,height}=ctx.getImageData(0,0,canvas.width,canvas.height);
+      const mask=new Uint8Array(width*height);
+      for(let i=0,k=0;i<data.length;i+=4,k++)
+       mask[k]=data[i]>168&&data[i+1]>168&&data[i+2]>168&&data[i+3]>144?1:0;
+      return {mask,width};
+     };
+     const pixels=ink();
+     canvas.width=64*alphabet.length;canvas.height=68;
+     ctx.setTransform(1,0,0,1,0,0);
+     ctx.scale(2,2);ctx.font='700 '+glyphPx+'px monospace';ctx.fillStyle='#fff';
+     const step=ctx.measureText('A').width*2;
+     if(step<26||step>42)throw Error('INVALID_CARD');
+     for(let i=0;i<alphabet.length;i++)ctx.fillText(alphabet[i],i*32,28);
+     const sample=ink();
+     const glyph=({mask,width},left,right,top)=>{
+      left++;right--;
+      let x0=right,x1=left,y0=68,y1=0;
+      for(let y=0;y<68;y++)for(let x=left;x<right;x++){
+       if(!mask[(top+y)*width+x])continue;
+       x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+      }
+      const w=x1-x0+1,h=y1-y0+1;
+      if(w<4||h<3)throw Error('INVALID_CARD');
+      const shape=new Uint8Array(18*26);
+      for(let y=0;y<26;y++)for(let x=0;x<18;x++)
+       shape[y*18+x]=mask[(top+y0+Math.floor((y+.5)*h/26))*width+x0+Math.floor((x+.5)*w/18)];
+      return {shape,w,h};
+     };
+     const templates=Array.from(alphabet,(_,i)=>glyph(sample,i*64,i*64+Math.round(step),0));
+     const recognize=letter=>{
+      let best=Infinity,second=Infinity,found='';
+      templates.forEach((template,i)=>{
+       let score=4*(Math.abs(letter.w-template.w)+Math.abs(letter.h-template.h));
+       for(let k=0;k<letter.shape.length;k++)score+=letter.shape[k]^template.shape[k];
+       if(score<best){second=best;best=score;found=alphabet[i];}
+       else if(score<second)second=score;
+      });
+      if(best>112||second-best<9)throw Error('INVALID_CARD');
+      return found;
+     };
+     let result='';
+     for(let line=0;line<lines;line++){
+      const top=line*76;
+      let end=0;
+      for(let y=top;y<top+68;y++)for(let x=end;x<pixels.width;x++)if(pixels.mask[y*pixels.width+x])end=x+1;
+      const count=lines===1?(end<14*step?10:18):line===0?24:end<8*step?5:11;
+      if(Math.abs(end-count*step)>step*.7)throw Error('INVALID_CARD');
+      for(let i=0;i<count;i++)
+       result+=recognize(glyph(pixels,Math.round(i*step),Math.round((i+1)*step),top));
+     }
+     if(!cardCode.test(result))throw Error('INVALID_CARD');
+     return result;
+    }catch(_){/* 이 배치가 아니면 다음 줄 수 후보를 시도한다 */}
    }
-   const w=x1-x0+1,h=y1-y0+1;
-   if(w<4||h<3)invalid();
-   const shape=new Uint8Array(18*26);
-   for(let y=0;y<26;y++)for(let x=0;x<18;x++)
-    shape[y*18+x]=mask[(top+y0+Math.floor((y+.5)*h/26))*width+x0+Math.floor((x+.5)*w/18)];
-   return {shape,w,h};
-  }
-  const templates=Array.from(alphabet,(_,i)=>glyph(sample,i*64,i*64+Math.round(step),0));
-  function recognize(letter){
-   let best=Infinity,second=Infinity,found='';
-   templates.forEach((template,i)=>{
-    let score=4*(Math.abs(letter.w-template.w)+Math.abs(letter.h-template.h));
-    for(let k=0;k<letter.shape.length;k++)score+=letter.shape[k]^template.shape[k];
-    if(score<best){second=best;best=score;found=alphabet[i];}
-    else if(score<second)second=score;
-   });
-   if(best>112||second-best<9)invalid();
-   return found;
-  }
-  let result='';
-  for(let line=0;line<lines;line++){
-   const top=line*76;
-   let end=0;
-   for(let y=top;y<top+68;y++)for(let x=end;x<pixels.width;x++)if(pixels.mask[y*pixels.width+x])end=x+1;
-   const count=lines===1?(end<14*step?10:18):line===0?24:end<8*step?5:11;
-   if(Math.abs(end-count*step)>step*.7)invalid();
-   for(let i=0;i<count;i++)
-    result+=recognize(glyph(pixels,Math.round(i*step),Math.round((i+1)*step),top));
-  }
-  if(!/^(?:[A-HJ-NP-Z2-9]{10}|BG26-[A-HJ-NP-Z2-9]{6}-[A-HJ-NP-Z2-9]{6}|BG26-(?:[A-F0-9]{4}-){4}[A-F0-9]{4}|M0-[A-F0-9]{32})$/.test(result))invalid();
-  return result;
+   invalid();
+  }finally{image.close?.();}
  }
  code.addEventListener('input',resetCard);
  cardButton?.addEventListener('click',()=>{if(!busy)cardInput?.click();});
@@ -874,6 +904,76 @@
   }
  }
  form.addEventListener('submit',e=>{e.preventDefault();return authenticate(code,submit,message);});
+ // v2.02.28m: 비회원이 「회원번호가 없나요? Lv.0 바로 만들기」를 누르면 beagu-level-api issue_lv0 로
+ // 새 Lv.0 회원번호와 30일 세션을 받아 곧바로 로그인한다(저장 키는 Lv.0 전용 MEMBER_KEY).
+ async function createLv0Member(){
+  if(busy)return;
+  const dialog=dialogRevision,revision=authRevision,startToken=stored();
+  busy=true;if(createLv0)createLv0.disabled=true;
+  message.textContent='Lv.0 회원번호를 만들고 있어요.';
+  let issuedToken='',accepted=false;
+  try{
+   const result=await request('issue_lv0',{});
+   if(typeof result?.token!=='string'||!/^[a-f0-9]{64}$/.test(result.token))throw Error('INVALID_SESSION');
+   issuedToken=result.token;
+   const checked=await request('verify',{},result.token);
+   if(!Number.isInteger(checked?.level)||checked.level!==0||checked.authKind!=='personal'||!/^[-a-f0-9]{36}$/i.test(checked.memberId||''))throw Error('INVALID_LEVEL');
+   if(stored()!==startToken||revision!==authRevision||dialog!==dialogRevision)return;
+   try{localStorage.setItem(MEMBER_KEY,result.token);localStorage.removeItem(KEY);}catch(_){throw Error('STORAGE_UNAVAILABLE');}
+   if(stored()!==result.token)throw Error('STORAGE_UNAVAILABLE');
+   accepted=true;
+   verifiedKind='personal';verifiedToken=result.token;verifiedLevel=0;verifiedProvisional=false;verifiedAccount=0;
+   message.textContent='';paint(0);
+   if(!modal.hidden)close();
+   if(startToken&&startToken!==result.token)try{await request('logout',{},startToken)}catch(_){}
+   window.dispatchEvent(new CustomEvent('beagu:participation-authenticated',{detail:{token:result.token,level:0,authKind:'personal',accountLevel:0,provisional:false,memberNumber:typeof result.member_number==='string'?result.member_number:'',createdLv0:true}}));
+   window.dispatchEvent(new Event('beagu:level-state-change'));
+  }catch(err){
+   message.textContent=err?.status===429||err?.message==='RATE_LIMITED'?'잠시 요청이 많아요. 1분 뒤에 다시 시도해 주세요.':err?.message==='STORAGE_UNAVAILABLE'?'브라우저의 저장 기능을 허용해 주세요.':'회원번호를 만들지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.';
+  }finally{
+   if(issuedToken&&!accepted&&stored()!==issuedToken)try{await request('logout',{},issuedToken)}catch(_){}
+   busy=false;if(createLv0)createLv0.disabled=false;
+  }
+ }
+ if(createLv0)createLv0.addEventListener('click',()=>{void createLv0Member();});
+ // v2.02.28p: 예전 초대링크(주소 전체·8자리 코드) 또는 같은 기기 visitor_id 하나로 레거시 회원을 되찾는다.
+ // 학교명·시기·참여코드는 묻지 않고, 성공하면 30일 세션으로 자동 로그인 + 새 10자리 회원번호를 안내한다.
+ const legacyToggle=modal.querySelector('#beaguLegacyRecoverToggle');
+ const legacyPanel=modal.querySelector('#beaguLegacyRecoverPanel');
+ const legacyRef=modal.querySelector('#beaguLegacyRef');
+ const legacySubmit=modal.querySelector('#beaguLegacyRecoverSubmit');
+ const legacyDevice=modal.querySelector('#beaguLegacyRecoverDevice');
+ const legacyVisitor=()=>{try{const v=String(localStorage.getItem('beagu-visitor-v1')||'').trim().toLowerCase();return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v)?v:'';}catch(_){return '';}};
+ const legacyExtract=(text)=>{const raw=String(text||'').trim().slice(0,400);if(!raw)return '';let m=raw.match(/[?&](?:ref|invite)=([A-Za-z0-9_-]{8}|[a-fA-F0-9]{64})(?![A-Za-z0-9_-])/);if(m)return m[1];m=raw.match(/#([A-Za-z0-9_-]{8}|[a-fA-F0-9]{64})(?![A-Za-z0-9_-])/);if(m)return m[1];m=raw.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/);if(m)return m[0].toLowerCase();m=raw.match(/\b[a-fA-F0-9]{64}\b/);if(m)return m[0].toLowerCase();if(/^[A-Za-z0-9_-]{8}$/.test(raw)&&/[0-9]/.test(raw)&&/[A-Za-z]/.test(raw))return raw;return '';};
+ if(legacyToggle&&legacyPanel){legacyToggle.addEventListener('click',()=>{legacyPanel.hidden=!legacyPanel.hidden;legacyPanel.style.display=legacyPanel.hidden?'':'grid';if(legacyDevice)legacyDevice.hidden=!legacyVisitor();if(!legacyPanel.hidden&&legacyRef)try{legacyRef.focus();}catch(_){}});}
+ async function recoverLegacyInModal(payload){
+  if(busy)return;
+  const dialog=dialogRevision,revision=authRevision,startToken=stored();
+  busy=true;if(legacySubmit)legacySubmit.disabled=true;if(legacyDevice)legacyDevice.disabled=true;
+  message.textContent='예전 기록을 찾고 있어요.';
+  try{
+   const res=await fetch(ENDPOINT,{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action:'legacy_recover'},payload))});
+   const data=await res.json().catch(()=>null);
+   if(stored()!==startToken||revision!==authRevision||dialog!==dialogRevision)return;
+   if(!res.ok||!data||data.ok!==true||typeof data.token!=='string'||!/^[a-f0-9]{64}$/.test(data.token)||!data.member_number){throw Object.assign(Error('LEGACY_RECOVER'),{code:String((data&&data.error)||'') ,status:res.status});}
+   const level=Number(data.level)||0;
+   try{if(level>=1){localStorage.setItem(KEY,data.token);localStorage.removeItem(MEMBER_KEY);}else{localStorage.setItem(MEMBER_KEY,data.token);localStorage.removeItem(KEY);}}catch(_){throw Error('STORAGE_UNAVAILABLE');}
+   if(stored()!==data.token)throw Error('STORAGE_UNAVAILABLE');
+   verifiedKind='personal';verifiedToken=data.token;verifiedLevel=level;verifiedProvisional=false;verifiedAccount=Number(data.accountLevel)||level;
+   message.textContent='';paint(level);
+   if(!modal.hidden)close();
+   if(startToken&&startToken!==data.token)try{await request('logout',{},startToken)}catch(_){}
+   window.dispatchEvent(new CustomEvent('beagu:participation-authenticated',{detail:{token:data.token,level,authKind:'personal',accountLevel:Number(data.accountLevel)||level,provisional:false,memberNumber:data.member_number,recoveredLegacy:true,mode:data.mode||'invite_link'}}));
+   window.dispatchEvent(new Event('beagu:level-state-change'));
+   window.alert('옛 초대링크로 회원번호를 되찾았어요.\n새 회원번호 '+data.member_number+' · 경험치 '+Number(data.exp_points??0).toLocaleString('ko-KR')+' EXP · 배구공 '+Number(data.total_points??0).toLocaleString('ko-KR')+'개 · Lv.'+level+'\n이 번호로 바로 로그인됐어요. 꼭 적어 두거나 기억해 주세요.');
+  }catch(err){
+   const code=err?.code||err?.message||'';
+   message.textContent=code==='REF_NOT_FOUND'?'그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지 확인해 주세요.':code==='REF_REQUIRED'?'옛 초대링크 주소나 8자리 코드를 알려 주세요.':code==='RATE_LIMITED'||err?.status===429?'잠시 요청이 많아요. 1분 뒤에 다시 시도해 주세요.':code==='STORAGE_UNAVAILABLE'?'브라우저의 저장 기능을 허용해 주세요.':'지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
+  }finally{busy=false;if(legacySubmit)legacySubmit.disabled=false;if(legacyDevice)legacyDevice.disabled=false;}
+ }
+ if(legacySubmit)legacySubmit.addEventListener('click',()=>{const raw=legacyRef?legacyRef.value:'';const ref=legacyExtract(raw)||String(raw||'').trim();if(!ref){message.textContent='옛 초대링크 주소나 8자리 코드를 알려 주세요.';return;}void recoverLegacyInModal(Object.assign({ref},legacyVisitor()?{visitor_id:legacyVisitor()}:{}));});
+ if(legacyDevice)legacyDevice.addEventListener('click',()=>{const v=legacyVisitor();if(!v){message.textContent='이 기기에는 예전 기록이 없어요. 옛 초대링크를 알려 주세요.';return;}void recoverLegacyInModal({visitor_id:v});});
+ if(legacyRef)legacyRef.addEventListener('keydown',(event)=>{if(event.key==='Enter'){event.preventDefault();if(legacySubmit)legacySubmit.click();}});
  logout.addEventListener('click',async()=>{
   const token=stored();
   try{localStorage.removeItem(KEY);localStorage.removeItem(MEMBER_KEY);sessionStorage.removeItem('beagu-login-code-mask-v1')}catch(_){}

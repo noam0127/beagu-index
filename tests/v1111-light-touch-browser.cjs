@@ -9,11 +9,12 @@ const unifiedMenu=releaseContract.compare(require('../release-info.json').versio
 const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
 const surveyMenuLabel=releaseContract.hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'통계':'조사 참여';
 const mergedDiscovery=require('node:fs').readFileSync('home.html','utf8').includes('id="beaguUnifiedDiscovery"');
-const mobileVisible=['index.html','home.html','recent-schools.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','member-card.html','store.html','survey.html','culture-reports.html','guide.html','https://www.youtube.com/@CaribeManatee/community'];
+// v2.02.28l 배치 11차: 「설문참여」 메뉴가 「둘러보기」 바로 아래에 추가됐다.
+const mobileVisible=['index.html','home.html','participate.html','recent-schools.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','member-card.html','store.html','survey.html','culture-reports.html','guide.html','https://www.youtube.com/@CaribeManatee/community'];
 // v2.02.25: 「나의 기록」은 회원번호로 로그인한 회원에게만 보이므로 비회원 메뉴의 보이는 목록에서는 빠진다.
 const mobileGuestVisible=mobileVisible.filter(x=>x!=='recent-schools.html');
 const mobileHidden=[...(mergedDiscovery?['search.html']:[]),'faq.html','about.html','ai-guide.html'];
-const menuNames=[...(mergedDiscovery?['기본대화','둘러보기','나의 기록']:['기본대화','둘러보기','학교검색','나의 기록','지역검색']),'비교','플레이','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내'];
+const menuNames=[...(mergedDiscovery?['기본대화','둘러보기','설문참여','나의 기록']:['기본대화','둘러보기','설문참여','학교검색','나의 기록','지역검색']),'비교','플레이','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내'];
 async function checkMenu(menu,toggle,width,home=false){
  // Only the home page uses the extended mobile drawer.
  const page=menu.page();
@@ -25,12 +26,13 @@ async function checkMenu(menu,toggle,width,home=false){
    assert.equal(await drawer.isVisible(),false);await launcher.click();await drawer.waitFor({state:'visible'});
    assert.equal(await launcher.getAttribute('aria-expanded'),'true');
    assert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
-   assert.equal((await drawer.locator('nav .beagu-subscription-section a.beagu-sub-lock').innerText()).trim(),'🔒 Lv.1');assert.equal(await drawer.locator('nav .beagu-subscription-section p').count(),0);
+   assert.equal((await drawer.locator('nav .beagu-subscription-section a.beagu-sub-lock').innerText()).trim(),'🔒 Lv.0');assert.equal(await drawer.locator('nav .beagu-subscription-section p').count(),0);
    assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['나의 페이지','구독']);
-   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.getAttribute('href'))),['index.html','home.html','recent-schools.html','challenge.html','member-card.html','store.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html']);
-   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.textContent)),['기본대화','둘러보기','나의 기록','챌린지','회원증','스토어','비교','통계','명예의 전당','학교 MBTI','플레이','리포트','안내']);
+   // v2.02.28l 배치 11차: 「설문참여」 메뉴가 「둘러보기」 바로 아래(나의 페이지 위)에 추가됐다.
+   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.getAttribute('href'))),['index.html','home.html','participate.html','recent-schools.html','challenge.html','member-card.html','store.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html']);
+   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.textContent)),['기본대화','둘러보기','설문참여','나의 기록','챌린지','회원증','스토어','비교','통계','명예의 전당','학교 MBTI','플레이','리포트','안내']);
    assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
-   assert.equal(await drawer.locator('nav a svg').count(),13);
+   assert.equal(await drawer.locator('nav a svg').count(),14);
    await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});assert.equal(await launcher.getAttribute('aria-expanded'),'false');assert.ok(await launcher.evaluate(e=>e===document.activeElement));
    await launcher.click();await drawer.waitFor({state:'visible'});await drawer.locator('.beagu-pocket-dismiss').click();await drawer.waitFor({state:'hidden'});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'closed home drawer has no horizontal overflow');
@@ -107,6 +109,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  if(a==='public_school_like_search'){assert.equal(token,undefined,'national like ranking is sessionless');return route.fulfill({status:200,headers:cors,body:JSON.stringify({scope:'national',sort:'like_count',direction:'desc',page:0,total:fixture.length,valid:fixture.length,schools:fixture.slice(0,20).map((v,i)=>({id:v.school_id,name:v.school_name,region:v.region,office:v.support_office,value:100-i}))})});}
  if(a==='public_school_basics_2026')return route.fulfill({status:200,headers:cors,body:JSON.stringify({official2026:{}})});
  if(a==='login')return route.fulfill({status:200,headers:cors,body:JSON.stringify({level:tier,token:'b'.repeat(64)})});
+ // v2.02.28q 배치 16차: 위젯 볼리 하단 HUD가 로그인 회원의 경험치·보유 배구공을 읽는다.
+ if(a==='points_summary')return route.fulfill({status:tier?200:401,headers:cors,body:JSON.stringify(tier?{ok:true,level:tier,effective_level:tier,total_points:tier>=2?200:100,earned_points:tier>=2?200:100,exp_points:tier>=2?200:100,personal_code:tier?'K7M9Q2X4T8':'',ledger:[],referral_code:null}:{error:'AUTH_REQUIRED'})});
  if(a==='verify')data={level:tier,provisional:false,expires_at:'2027-01-01T00:00:00Z'};
  else if(a==='ranked_schools'){const b=route.request().postDataJSON(),homeEmbed=new URL(route.request().frame().url()).searchParams.get('home_embed')==='1';sorted ||= b.sort==='housing_price_won';data={schools:fixture.map(({housing_price_won,...v})=>tier===2&&!homeEmbed?{...v,housing_price_won}:v),total:fixture.length};}
  else if(a==='school'){
@@ -123,6 +127,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   data={values:{}};
   const b=route.request().postDataJSON();
   const frameUrl=new URL(route.request().frame().url()),homeEmbed=frameUrl.searchParams.get('home_embed')==='1';
+  // v2.02.28o 배치 14차: 승진 가산점 지정은 비회원 포함 전 레벨 공개 — 서버는 Lv.1에도 remoteSchoolDesignations2026을 돌려준다.
+  data.remoteSchoolDesignations2026={};
   if(mergedDiscovery&&(frameUrl.pathname==='/home.html'||homeEmbed)&&b.viewLevel===2&&Array.isArray(b.housingSchoolIds)){
    assert.equal(tier,2);assert.ok(token);assert.deepEqual(b.housingSchoolIds,b.schoolIds);assert.ok(b.schoolIds.length<=(homeEmbed?20:12));assert.equal(b.includeSeptemberParticipation2023,true);
    data={...data,housingPricesStatus:'OK',housingPrices:Object.fromEntries(b.schoolIds.map(id=>[id,120000000])),remoteSchoolDesignations2026:Object.fromEntries(b.schoolIds.map(id=>[id,'벽지'])),septemberParticipationStatus:'OK',septemberParticipationRate2023:Object.fromEntries(b.schoolIds.map(id=>[id,0]))};
@@ -363,9 +369,10 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   await page.goto(origin+'/search.html');
   if(tier)await page.waitForURL(url=>url.pathname==='/search-lv1.html',{waitUntil:'domcontentloaded'});
   else await page.waitForURL(url=>url.pathname==='/search.html',{waitUntil:'domcontentloaded'});
-  const youtube=page.locator('a.light-touch-opinion.light-touch-youtube');
-  await youtube.waitFor({state:'visible'});assert.equal(await youtube.getAttribute('href'),'https://www.youtube.com/@CaribeManatee');assert.equal(await youtube.getAttribute('target'),'_blank');assert.equal(await page.locator('.light-touch-opinion-panel,details.light-touch-opinion').count(),0);
-  const youtubeRect=await youtube.boundingBox();assert.ok(youtubeRect.width>=43.5&&youtubeRect.height>=43.5,'accessible YouTube icon target');
+  // v2.02.28r 석담님 지시: 우측 하단 떠 있는 YouTube 버튼 제거. 헤더 「커뮤니티」 링크는 그대로.
+  assert.equal(await page.locator('a.light-touch-opinion.light-touch-youtube,a[href="https://www.youtube.com/@CaribeManatee"]').count(),0,'floating YouTube button removed from regional search');
+  assert.equal(await page.locator('.light-touch-opinion-panel,details.light-touch-opinion').count(),0);
+  {const ytAnchors=await page.evaluate(()=>[...document.querySelectorAll('a')].filter(a=>/youtube\.com\/@CaribeManatee/.test(a.href)).map(a=>a.getAttribute('href')));assert.ok(ytAnchors.every(h=>h==='https://www.youtube.com/@CaribeManatee/community'),'remaining YouTube anchor must be only the header community link: '+JSON.stringify(ytAnchors));}
   if(regionFeed){
    await page.locator('#beaguRegionPersonalFeed').waitFor({state:'attached'});
    assert.equal(await page.locator('#beaguRegionPersonalFeed').count(),1,'the actual destination has the replacement feed');
@@ -566,7 +573,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  const subscribe=searchCard.locator('.school-subscribe');
  await subscribe.evaluate(b=>b.click());
  const notice=embedded.locator('#schoolSubscriptionNotice');await notice.waitFor({state:'attached',timeout:10000});
- assert.equal(await notice.textContent(),'구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.');
+ assert.equal(await notice.textContent(),'학교 구독은 회원증(회원번호)으로 로그인하면 Lv.0부터 쓸 수 있어요. 회원번호로 로그인하거나, 회원번호가 없으면 회원번호 입력 창의 「회원번호가 없나요? Lv.0 바로 만들기」로 만들어 보세요.');
  assert.ok(Math.abs((await notice.boundingBox()).y-(await subscribe.boundingBox()).y)<2,'embedded result shows the notice at the active card');
  assert.equal(new URL(page.url()).pathname,'/home.html');
  // Full search has always kept MBTI in the action row, outside its fact grid.
@@ -583,7 +590,9 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  }else{
   assert.equal(await searchCard.locator('.glory-actions > .glory-mbti-slot').isVisible(),true);
   assert.equal(await searchCard.locator('[data-fact-key="housing_price_won"]').count(),0);
-  for(const selector of ['.glory-price-locked .glory-fact-value','.beagu-promotion-meta .glory-context-value','[data-beagu-september-participation] .glory-context-value'])assert.match(await searchCard.locator(selector).textContent(),/LV\.2/,'protected search fields remain locked at Lv.1');
+  for(const selector of ['.glory-price-locked .glory-fact-value','[data-beagu-september-participation] .glory-context-value'])assert.match(await searchCard.locator(selector).textContent(),/LV\.2/,'protected search fields remain locked at Lv.1');
+  // v2.02.28o 배치 14차: 승진 가산점 지정은 비회원 포함 전 레벨 공개 — 잠금이 아니라 공개 값(해당 없음)을 보여 준다.
+  assert.equal(await searchCard.locator('.beagu-promotion-meta .glory-context-value').textContent(),'해당 없음','promotion designation is public at every level');
  }
  if(directReport){const link=embedded.locator('#results .school-card a.school-name-link').first();assert.equal(await link.getAttribute('target'),'_top');await checkDirectReport(link);}else{await embedded.locator('.glory-detail-trigger').first().click();await embedded.locator('.school-detail[data-loaded="1"]').first().waitFor({state:'visible'});}assert.equal(await page.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),'b'.repeat(64));}
  if(tier===2){

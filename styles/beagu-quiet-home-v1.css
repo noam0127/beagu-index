@@ -93,11 +93,3 @@
  html[data-home-feed-first="1"] #beaguUnifiedToolbar button:focus-visible,
  html[data-home-feed-first="1"] .beagu-home-topbar-content .beagu-home-search-row:focus-within{outline-color:Highlight}
 }
-a.light-touch-opinion.light-touch-youtube{
- display:grid;place-items:center;box-sizing:border-box;
- width:44px;height:44px;padding:0;border:1px solid #d1dae5;border-radius:50%;
- background:#fff;color:#ff0033;text-decoration:none;box-shadow:0 3px 12px #19344d1c;
-}
-a.light-touch-opinion.light-touch-youtube svg{display:block;width:25px;height:25px}
-a.light-touch-opinion.light-touch-youtube:hover{background:#fff4f4;border-color:#e5a9a9}
-a.light-touch-opinion.light-touch-youtube:focus-visible{outline:3px solid #4476db;outline-offset:3px}

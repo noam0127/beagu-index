@@ -1,12 +1,13 @@
 const assert=require('node:assert/strict');
 const qr=require('../js/beagu-school-survey-qr-v13508.js');
-// Reference matrices generated independently using QR byte mode, version 3-L, mask 0.
+// Reference matrices for QR byte mode, version 4-L, mask 0 (v2.02.28l: /participate.html URL = 57 bytes).
+// Verify with an independent decoder: OpenCV QRCodeDetector decodes all four URLs (school / &qr) exactly.
 const golden={
-  "1234567": "1fc46f7f,10483741,1752305d,1748745d,1749e25d,1047b341,1fd5557f,00119d00,1df0abc4,00380d49,035590e7,1e2dfc02,12d4b9cb,0d2c1dc9,13f08d3b,0993f90a,0f70bbcb,00901ccd,124519b3,0e2bbaea,1178cbf0,00145917,1fdc135b,105ced18,1754f9f1,1744d435,17515739,1050df32,1fd8ff53",
-  "ABC1234": "1fc46f7f,10483741,1752305d,1748745d,1749e25d,1046b341,1fd5557f,00139d00,1df0abc4,12080d49,15c490e7,0b3cfc02,0574b9cb,0c0c1dc9,1cd18d3b,1300f90a,0fe0bbcb,008c1ccd,167819b3,0f82baea,10c0cbf0,00185917,1fd4135b,105ced18,175139f1,174f9435,17555739,1054df32,1fd13f53",
-  "ZZZZZZZ": "1fc46f7f,10483741,1752305d,1748745d,1749e25d,1046b341,1fd5557f,00109d00,1df2abc4,1a1b0d49,096590e7,193cfc02,0466b9cb,0c871dc9,1de98d3b,0f20f90a,037abbcb,00831ccd,125919b3,0d14baea,1142cbf0,00135917,1fd1135b,1054ed18,175639f1,17475435,1751d739,10549f32,1fde3f53"
+  "1234567": "1fc44ee7f,104886a41,17522105d,17499475d,17499e65d,104777241,1fd55557f,0122cc00,1df1198c4,c0bb11c9,de7704cb,09dd8e9a,18f66c9c9,8a665dcd,b58805f3,33a2da3a,19611e8c3,181bbc945,0ff7543b,1c39dfd8a,a7a7fb63,90e6dcc5,10c48c0ab,c3e1bbc2,11d50fbf0,01b8db1b,1fdb5d353,1055dfd13,17564cdf3,17424d139,175c81a3d,105a3ab82,1fd90fbb3",
+  "ABC1234": "1fc44ee7f,104886a41,17522105d,17499475d,17499e65d,104777241,1fd55557f,0122cc00,1df1198c4,139bb11c9,1177704cb,12bdd8e9a,be66c9c9,11be65dcd,1348805f3,11262da3a,3c5128c3,f93b8945,deb7543b,1f01dfd8a,1df273b63,12269cc5,16fc9c0ab,fba3bbc2,17cd03bf0,01789b1b,1fdf4d353,1059cfd13,175a4cdf3,174a4d139,175895a3d,10560eb82,1fd90fbb3",
+  "ZZZZZZZ": "1fc44ee7f,104886a41,17522105d,17499475d,17499e65d,104777241,1fd55557f,0122cc00,1df1198c4,43bb11c9,ee7704cb,183dd8e9a,10666c9c9,68e65dcd,1d0805f3,23a2da3a,145d128c3,387b4945,c7b7d43b,795dbd8a,c4a73b63,d2265cc5,14789c0ab,eb60bbc2,125523bf0,01bb5b1b,1fdb5d353,1055cbd13,175260df3,174675139,17589da3d,10560ab82,1fd523bb3"
 };
-for(const [id,expected] of Object.entries(golden)){assert.equal(qr.matrix(id).map(row=>parseInt(row.join(''),2).toString(16).padStart(8,'0')).join(','),expected);assert.equal(qr.schoolURL(id),'https://baeguindex.com/survey.html?school='+id);}
+for(const [id,expected] of Object.entries(golden)){assert.equal(qr.matrix(id).map(row=>parseInt(row.join(''),2).toString(16).padStart(8,'0')).join(','),expected);assert.equal(qr.schoolURL(id),'https://baeguindex.com/participate.html?school='+id);assert.equal(qr.schoolURL(id,true),'https://baeguindex.com/participate.html?school='+id+'&qr');}
 for(const bad of ['',null,'ABC1234&ref=xxx','abcdefg','ABC1234\n'])assert.equal(qr.matrix(bad),null);
-const doc={createElementNS:(ns,tag)=>({tag,attrs:{},children:[],setAttribute(k,v){this.attrs[k]=v},append(...nodes){this.children.push(...nodes)}})};const svg=qr.makeSvg(doc,'ABC1234');assert.equal(svg.attrs.viewBox,'0 0 37 37');assert.equal(svg.children[0].attrs.fill,'#fff');assert.equal(svg.children[1].attrs.fill,'#000');assert.equal(qr.makeSvg(doc,'bad'),null);
+const doc={createElementNS:(ns,tag)=>({tag,attrs:{},children:[],setAttribute(k,v){this.attrs[k]=v},append(...nodes){this.children.push(...nodes)}})};const svg=qr.makeSvg(doc,'ABC1234');assert.equal(svg.attrs.viewBox,'0 0 41 41');assert.equal(svg.children[0].attrs.fill,'#fff');assert.equal(svg.children[1].attrs.fill,'#000');assert.equal(qr.makeSvg(doc,'bad'),null);
 console.log('PASS fixed school URL QR reference matrices and input validation');

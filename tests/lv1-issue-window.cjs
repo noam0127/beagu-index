@@ -34,7 +34,7 @@ test('볼리 코드카드: 별도 입력란 없이 기존 인증란을 연다',(
     assert.match(html,/id="code-card-submit">회원번호 입력하기/,page);
     assert.match(html,/dispatchEvent\(new CustomEvent\("beagu:participation-open"\)\)/,page);
     // v2.02.18: 「개인회원으로 시작하기」 설명을 짧고 선명한 두 문장으로 정리(백로그 19·qa 1163).
-    assert.match(html,/회원번호나 적립코드를 입력하면 배구공 100개로 Lv\.1이 열려요/,page);
+    assert.match(html,/회원번호나 적립코드를 입력하면 배구공이 채워져 Lv\.1·Lv\.2가 열려요/,page);
     // Bolly header: no back button, lock first at left, Bolly centered by grid.
     assert.doesNotMatch(html,/홈으로 돌아가기/,page);
     assert.match(html,/grid-template-columns: 1fr auto 1fr/,page);

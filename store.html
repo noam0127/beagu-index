@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=11123-ui1">
 <script defer src="js/beagu-level-state-v1.js?v=20261226-v202225"></script>
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
-<script defer src="js/beagu-participation-auth-v2.js?v=20261225-v20204"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=20261227-v202228p"></script>
 <link rel="stylesheet" href="styles/beagu-clean-v1.css?v=130">
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=11113-minimal">
 <link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=20261218-desktop-type1">
@@ -31,18 +31,21 @@
 <link rel="stylesheet" href="styles/beagu-policy-footer-v1.css">
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
-<link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261226-v202228i">
-<link rel="stylesheet" href="styles/beagu-store-v1.css?v=20261226-v202228">
+<link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261227-v202228o">
+<link rel="stylesheet" href="styles/beagu-store-v1.css?v=20261227-v202228q">
 
 </head>
 <body class="beagu-ui-page beagu-page-store">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
-<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">💬 기본대화</a><a href="home.html">🧭 둘러보기</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="member-card.html">회원증</a><a href="store.html">스토어</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
+<header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">💬 기본대화</a><a href="home.html">🧭 둘러보기</a><a href="participate.html">📝 설문참여</a><a href="search.html">지역검색</a><a href="statistics.html">학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="member-card.html">회원증</a><a href="store.html">스토어</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
 <div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div>
 <main id="main-content">
  <div class="beagu-store-hero">
   <span class="beagu-store-eyebrow">BAEGUINDEX STORE</span>
-  <h1>배구지수 스토어</h1>
+  <div class="beagu-store-hero-row">
+   <h1>배구지수 스토어</h1>
+   <a class="beagu-store-inv-jump" id="storeInventoryJump" href="#inventory" aria-label="내 인벤토리로 이동 (단축키 I)">🎒 내 인벤토리 <kbd>I</kbd></a>
+  </div>
  </div>
 
  <section class="beagu-store-account beagu-store-wallet" id="storeAccount" aria-live="polite" aria-labelledby="storeAccountTitle">
@@ -50,20 +53,32 @@
    <strong id="storeAccountTitle">내 배구공</strong>
    <span class="beagu-store-wallet-ball" aria-hidden="true">🏐</span>
   </div>
-  <p class="beagu-store-wallet-balance"><strong id="storeBallCount">—</strong><span>개</span></p>
+  <div class="beagu-store-wallet-stats">
+   <div class="beagu-store-wallet-stat">
+    <span class="beagu-store-wallet-label">🏐 보유 배구공</span>
+    <p class="beagu-store-wallet-balance"><strong id="storeBallCount">—</strong><span>개</span></p>
+   </div>
+   <div class="beagu-store-wallet-stat beagu-store-wallet-stat--earned">
+    <span class="beagu-store-wallet-label">✨ 경험치(EXP)</span>
+    <p class="beagu-store-wallet-earned"><strong id="storeBallEarned">—</strong><span>EXP</span></p>
+   </div>
+  </div>
+  <p class="beagu-store-wallet-note" id="storeBallNote">✨ 경험치(EXP)는 레벨을 정하는 기준이라 스토어에서 사용해도 줄지 않고, 🏐 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요. 스토어에서는 보유 배구공만 차감돼요.</p>
   <span id="storeAccountText" class="beagu-store-wallet-text">회원번호로 로그인한 뒤 내 배구공과 보유 디자인을 확인해요.</span>
   <div class="beagu-store-account-actions">
    <a class="beagu-store-btn" href="member-card.html">회원증 · 로그인</a>
-   <a class="beagu-store-btn soft" href="survey.html">설문으로 배구공 모으기</a>
+   <a class="beagu-store-btn soft" href="#inventory">🎒 인벤토리</a>
+   <a class="beagu-store-btn soft" href="participate.html">설문으로 배구공 모으기</a>
   </div>
  </section>
  <section class="beagu-store-earn" aria-labelledby="storeEarnTitle">
   <h2 id="storeEarnTitle">배구공 모으는 방법</h2>
   <div class="beagu-store-earn-grid">
-   <a class="beagu-store-earn-btn" href="member-card.html#memberCardInvitePanel"><strong>👥 동료 설문 초대</strong><span>+100개/명</span></a>
-   <button type="button" class="beagu-store-earn-btn" id="storeSiteInviteBtn" data-store-site-invite><strong>🔗 동료 사이트 초대</strong><span>+10개/명</span></button>
-   <a class="beagu-store-earn-btn" href="survey.html"><strong>📝 설문</strong><span>최대 +320개 · 조사 연도별 1회</span></a>
-   <a class="beagu-store-earn-btn" href="games.html"><strong>🎮 게임</strong><span>5,000점당 +1개</span></a>
+   <button type="button" class="beagu-store-earn-btn" id="storeSurveyInviteBtn" data-store-survey-invite><strong>👥 동료 설문 초대</strong><span>+100 EXP·🏐/명</span></button>
+   <button type="button" class="beagu-store-earn-btn" id="storeSiteInviteBtn" data-store-site-invite><strong>🔗 동료 사이트 초대</strong><span>+10 EXP·🏐/명</span></button>
+   <a class="beagu-store-earn-btn" href="participate.html"><strong>📝 설문</strong><span>최대 +320 EXP·🏐 · 조사 연도별 1회</span></a>
+   <a class="beagu-store-earn-btn" href="games.html"><strong>🎮 게임</strong><span>1,000점당 +1 🏐 (경험치 없음)</span></a>
+   <button type="button" class="beagu-store-earn-btn" disabled aria-disabled="true"><strong>🏐 체류 배구공</strong><span>페이지 10분 뒤 5분마다 +1개 · 경험치 없음</span></button>
    <button type="button" class="beagu-store-earn-btn" disabled aria-disabled="true"><strong>⚡ 기습 설문</strong><span>개발 중 · 준비 중</span></button>
   </div>
  </section>
@@ -72,6 +87,8 @@
  <section class="beagu-store-section" id="storeBolly" aria-labelledby="storeBollyTitle">
   <div class="beagu-store-section-head">
    <h2 id="storeBollyTitle">볼리 캐릭터</h2>
+   <a class="beagu-store-section-jump" href="#inventory">🎒 보유 아이템 보기 →</a>
+   <p class="beagu-store-bolly-hint" id="storeBollyHint">홈 화면에서 볼리를 두 번 누르면(더블 클릭·더블 터치) 보유한 디자인을 골라 바꿀 수 있어요.</p>
   </div>
   <div class="beagu-store-bolly-grid" id="storeBollyGrid"></div>
  </section>
@@ -79,6 +96,7 @@
  <section class="beagu-store-section" id="storeDesigns" aria-labelledby="storeDesignsTitle">
   <div class="beagu-store-section-head">
    <h2 id="storeDesignsTitle">회원증 디자인</h2>
+   <a class="beagu-store-section-jump" href="#inventory">🎒 보유 아이템 보기 →</a>
   </div>
   <div class="beagu-store-design-grid" id="storeDesignGrid"></div>
  </section>
@@ -93,6 +111,27 @@
   <div class="beagu-store-ebook-grid" id="storeEbookGrid"></div>
  </section>
 
+ <!-- v2.02.28q 스토어 하단 인벤토리(앵커 #inventory · 섹션 #storeInventorySection · 단축키 I) -->
+ <section class="beagu-store-section beagu-store-inventory" id="storeInventorySection" aria-labelledby="storeInventoryTitle" tabindex="-1">
+  <span class="beagu-store-anchor" id="inventory" aria-hidden="true"></span>
+  <div class="beagu-store-section-head">
+   <h2 id="storeInventoryTitle">🎒 인벤토리</h2>
+   <p class="beagu-store-inventory-count" id="storeInventoryCount">보유한 아이템을 불러오는 중이에요…</p>
+  </div>
+  <p class="beagu-store-inventory-hint">스토어에서 구입한 회원증 디자인과 볼리 캐릭터 스킨을 여기에서 확인하고 바로 적용할 수 있어요. 입력창에 타이핑 중이 아닐 때 <kbd>I</kbd> 키를 눌러도 이곳으로 올 수 있어요.</p>
+  <p class="beagu-store-inventory-guest" id="storeInventoryGuest" hidden>회원번호로 로그인하면 스토어에서 구입한 아이템을 여기에서 확인하고 바로 적용할 수 있어요. <a href="member-card.html">회원증 · 로그인 →</a></p>
+  <div class="beagu-store-inventory-group" id="storeInventoryCardGroup" hidden>
+   <h3 class="beagu-store-inventory-group-title">회원증 디자인</h3>
+   <div class="beagu-store-inventory-grid" id="storeInventoryCardGrid"></div>
+  </div>
+  <div class="beagu-store-inventory-group" id="storeInventoryBollyGroup" hidden>
+   <h3 class="beagu-store-inventory-group-title">볼리 캐릭터 스킨</h3>
+   <div class="beagu-store-inventory-grid" id="storeInventoryBollyGrid"></div>
+  </div>
+  <p class="beagu-store-inventory-empty" id="storeInventoryEmpty" hidden>아직 구입한 아이템이 없어요. 위 스토어에서 회원증 디자인이나 볼리 캐릭터를 구매하면 이곳 인벤토리에 모여요.</p>
+  <p class="beagu-store-feedback" id="storeInventoryFeedback" role="status" aria-live="polite"></p>
+ </section>
+
  <footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
 </main>
 <footer class="beagu-policy-footer" aria-label="약관 및 정책"><nav class="beagu-policy-links" aria-label="개인정보처리방침 및 이용약관"><a href="/privacy.html">개인정보처리방침</a><span class="beagu-policy-sep" aria-hidden="true">·</span><a href="/terms.html">이용약관</a></nav></footer>
@@ -100,12 +139,12 @@
 <script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
 <script defer src="js/beagu-measurement-v1.js?v=11402"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
-<script defer src="js/beagu-communication-court-v11406.js?v=20261226-v202228i"></script>
-<script defer src="js/beagu-pocket-court-v2.js?v=20261226-v202228i"></script>
+<script defer src="js/beagu-communication-court-v11406.js?v=20261227-v202228m"></script>
+<script defer src="js/beagu-pocket-court-v2.js?v=20261227-v202228l"></script>
 <script defer src="js/beagu-bolly-skins-v1.js?v=20261226-v202228"></script>
 <script defer src="js/beagu-store-catalog-v1.js?v=20261224-v20201"></script>
-<script defer src="js/beagu-store-v1.js?v=20261226-v202228"></script>
+<script defer src="js/beagu-store-v1.js?v=20261227-v202228q"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202228i"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261227-v202228q"></script>
 </body>
 </html>

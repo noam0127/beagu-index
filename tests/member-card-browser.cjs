@@ -65,7 +65,10 @@ module.exports=async function checkMemberCard(browser){
    assert.equal(await page.locator('#memberCardBenefits').getAttribute('open'),null,'benefits toggle closed by default');
    assert.equal(await page.locator('#memberCardTerms').getAttribute('open'),null,'terms toggle closed by default');
    // v2.02.04: 비회원은 「회원증 만들기」 상자가 페이지 맨 위(첫 본문 요소)에 온다.
-   assert.equal(await page.evaluate(()=>{const m=document.querySelector('main');const vis=[...m.children].filter(el=>!el.hidden&&!el.classList.contains('beagu-mc-sr-only')&&el.getBoundingClientRect().height>0);return vis[0]?.id;}),'memberCardGuest','guest box is the first visible block');
+   // v2.02.28n 배치 13차: 비회원에게는 그 바로 위에 빈 회원증 미리보기(#memberCardEmptyPreview)가 먼저 보인다.
+   assert.equal(await page.evaluate(()=>{const m=document.querySelector('main');const vis=[...m.children].filter(el=>!el.hidden&&!el.classList.contains('beagu-mc-sr-only')&&el.getBoundingClientRect().height>0);return vis[0]?.id;}),'memberCardEmptyPreview','empty card preview is the first visible block for guests');
+   assert.equal(await page.locator('#memberCardEmptyPreview').isVisible(),true,'empty card preview visible before issuing a member number');
+   assert.equal(await page.evaluate(()=>{const m=document.querySelector('main');const vis=[...m.children].filter(el=>!el.hidden&&!el.classList.contains('beagu-mc-sr-only')&&el.getBoundingClientRect().height>0);return vis[1]?.id;}),'memberCardGuest','member card creation box sits right below the empty preview');
    assert.equal(await page.evaluate(()=>!!document.querySelector('main > .beagu-mc-sr-only h1')),true,'page heading stays for screen readers');
    await page.locator('#memberCardTerms summary').click();
    assert.match(await page.locator('#memberCardTerms').innerText(),/기존 개인참여코드 → 「회원번호」/,'terminology notice explains the renamed code');
@@ -76,27 +79,32 @@ module.exports=async function checkMemberCard(browser){
    await page.waitForFunction(()=>document.getElementById('memberCardNumber').textContent==='K7M9Q2X4T8');
    assert.equal(await page.locator('#memberCardApp').isVisible(),true,'member card visible after verification');
    assert.equal(await page.locator('#memberCardGuest').isHidden(),true);
+   assert.equal(await page.locator('#memberCardEmptyPreview').isHidden(),true,'empty preview hides when the member card opens');
    // v2.02.04: 로그인 회원은 회원증 카드가 페이지 첫 눈에 보이는 블록이고, 나머지 메뉴는 접힌 토글·기본 닫힘이다.
    assert.equal(await page.evaluate(()=>{const m=document.querySelector('main');const vis=[...m.children].filter(el=>!el.hidden&&!el.classList.contains('beagu-mc-sr-only')&&el.getBoundingClientRect().height>0);return vis[0]?.id;}),'memberCardApp','member card is the first visible block for members');
    assert.equal(await page.locator('#memberCardApp').evaluate(el=>el.querySelector('.beagu-mc-card-wrap').firstElementChild.id),'memberCardCapture','card is first inside app');
    assert.equal(await page.evaluate(()=>document.getElementById('memberCardCapture').getBoundingClientRect().top < document.getElementById('memberCardToggles').getBoundingClientRect().top),true,'toggles are below the card');
-   for(const id of ['memberCardLedgerDetails','memberCardInvitePanel','memberCardPosition','memberCardAuthPanel']){
+   for(const id of ['memberCardLedgerDetails','memberCardInvitePanel','memberCardAuthPanel']){
     assert.equal(await page.locator('#'+id).getAttribute('open'),null,id+' toggle closed by default');
    }
+   // v2.02.28o: 현재 위치·레벨업 방법 수직막대는 접지 않고 항상 펼쳐 둔다.
+   assert.equal(await page.locator('#memberCardPosition').isVisible(),true,'position panel always visible without toggle');
+   assert.equal(await page.locator('#memberCardPosition summary').count(),0,'position panel no longer a details toggle');
    assert.equal(await page.locator('#memberCardCapture .beagu-mc-card-foot').count(),0,'card foot text removed');
    assert.equal(await page.locator('#memberCardCapture #memberHonors').count(),1,'v2.02.28i #110: honors sit inside the card on the right');
    assert.equal(await page.locator('#memberCardHonorsPanel, #memberCardDesigns').count(),0,'v2.02.28i #110: honors/design toggle boxes removed');
    assert.equal(await page.locator('#memberCardDesignList button').count(),5,'v2.02.28i #110: five design boxes in one row');
    assert.equal((await page.locator('#memberCardBalls').innerText()).trim(),'100개');
+   assert.equal((await page.locator('#memberCardEarned').innerText()).trim(),'100 EXP','v2.02.28p: 경험치(EXP) 표시');
+   assert.match((await page.locator('#memberCardBallsNote').innerText()).trim(),/경험치\(EXP\)는 레벨을 정하는 기준이라 스토어에서 사용해도 줄지 않고/);
    assert.match(await page.locator('#memberCardLevelTag').innerText(),/^Lv\.1$/);
    assert.equal(await page.locator('#memberCardLedgerDetails').getAttribute('open'),null,'ledger collapsed by default');
    await page.locator('#memberCardLedgerDetails summary').click();
    assert.match(await page.locator('#memberCardLedger').innerText(),/적립코드 등록/);
-   await page.locator('#memberCardPosition summary').click();
-   assert.equal(await page.locator('#memberCardChallengeLink').isVisible(),true,'challenge link visible after opening its toggle');
+   assert.equal(await page.locator('#memberCardChallengeLink').isVisible(),true,'challenge link visible in the always-open position panel');
    assert.equal(await page.locator('#memberCardBenefits').isVisible(),true,'level benefits toggle is present');
    assert.match(await page.locator('#memberHonors').innerText(),/Lv\.1 회원/);
-   assert.ok((await page.locator('#memberCardInviteLink').inputValue()).includes('survey.html?ref=R2X9K4M7Q1'));
+   assert.ok((await page.locator('#memberCardInviteLink').inputValue()).includes('participate.html?ref=R2X9K4M7Q1'));
    assert.ok(await page.locator('#memberCardCapture').evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+2),'member card fits viewport');
 
    // 3) 회원번호 복사와 거부 안내
@@ -115,7 +123,8 @@ module.exports=async function checkMemberCard(browser){
    const bytes=fs.readFileSync(await download.path());
    assert.ok(bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))&&bytes.readUInt32BE(16)===1200&&bytes.length>4000,'member card PNG');
    await download.delete();
-   assert.ok(await page.evaluate(()=>['배구지수 회원증','Lv.1','K7M9Q2X4T8','배구공 100개','🏅 Lv.1 회원'].every(t=>privateFields.includes(t))),'PNG draws member number, balls, level and honor');
+   // v2.02.28o/p: PNG에는 보유 배구공과 경험치(EXP)를 나란히 — 「보유 배구공 100개 · 경험치(EXP) 100」 한 줄로 그린다.
+   assert.ok(await page.evaluate(()=>['배구지수 회원증','Lv.1','K7M9Q2X4T8','보유 배구공 100개 · 경험치(EXP) 100','🏅 Lv.1 회원','🎟️ 적립코드 등록'].every(t=>privateFields.includes(t))),'PNG draws member number, balls, level and honor');
    assert.ok(!/K7M9Q2X4T8/.test(page.url()),'no member number in URL');
 
    // 5) iPhone: 공유 시트로 저장, 취소하면 취소 안내

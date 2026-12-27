@@ -4,6 +4,12 @@
  */
 (function(){
  'use strict';
+ // v2.02.28o: 2026-03-01 시행 법정 승진가산점 지정(도서·벽지·접적) 323교 — 비회원 포함 전 레벨 공개.
+ // 서버 supabase/functions/_shared/remote-school-designations-2026.mjs 와 같은 목록(정확 일치).
+ const PROMOTION_DESIGNATION_2026=Object.freeze({"7321012":"접적","7321013":"도서","7321014":"접적","7321015":"접적","7321016":"접적","7321059":"도서","7321060":"도서","7321061":"도서","7321064":"도서","7351008":"접적","7351011":"접적","7351012":"접적","7351013":"접적","7351014":"접적","7351016":"접적","7351017":"접적","7351020":"접적","7351022":"접적","7351025":"접적","7351027":"벽지","7451062":"벽지","7501223":"벽지","7661039":"벽지","7681027":"접적","7681031":"접적","7681035":"접적","7681036":"접적","7681041":"접적","7681044":"접적","7681047":"접적","7681048":"접적","7681050":"접적","7681051":"접적","7681052":"접적","7681057":"접적","7681058":"접적","7681059":"접적","7681064":"접적","7701010":"접적","7701012":"접적","7701014":"접적","7701016":"접적","7701017":"접적","7721014":"벽지","7721024":"벽지","7731038":"벽지","7731075":"벽지","7771016":"접적","7771020":"접적","7771028":"접적","7771031":"접적","7771033":"접적","7771035":"접적","7811048":"벽지","7812073":"벽지","7812091":"벽지","7821042":"벽지","7822104":"벽지","7822124":"벽지","7832094":"벽지","7852012":"벽지","7852013":"벽지","7852014":"벽지","7852015":"벽지","7852016":"벽지","7852017":"벽지","7852018":"벽지","7852019":"벽지","7852020":"벽지","7852021":"벽지","7852022":"벽지","7852023":"벽지","7862040":"벽지","7863049":"벽지","7863050":"벽지","7863052":"벽지","7872020":"벽지","7872028":"벽지","7872030":"벽지","7872034":"벽지","7872036":"벽지","7881025":"벽지","7881035":"벽지","7882032":"벽지","7882036":"벽지","7882038":"벽지","7882044":"벽지","7882045":"벽지","7882048":"벽지","7882053":"벽지","7892018":"벽지","7892021":"벽지","7892027":"벽지","7892031":"벽지","7892033":"벽지","7902017":"벽지","7902019":"벽지","7902020":"벽지","7902021":"벽지","7902027":"벽지","7912020":"벽지","7912021":"벽지","7912022":"벽지","7912024":"벽지","7912025":"벽지","7912029":"벽지","7912031":"벽지","7922018":"벽지","7922019":"벽지","7922020":"벽지","7922021":"벽지","7922022":"벽지","7922023":"벽지","7922024":"벽지","7922025":"벽지","7922026":"벽지","7922027":"벽지","7922028":"벽지","7922030":"벽지","7922031":"벽지","7922032":"벽지","7922033":"벽지","7922036":"벽지","7932014":"접적","7932015":"접적","7932016":"접적","7932017":"접적","7932018":"접적","7932019":"접적","7932023":"접적","7932024":"접적","7932027":"접적","7932028":"접적","7932029":"접적","7942017":"벽지","7942020":"벽지","7942022":"벽지","7952014":"접적","7952019":"접적","7952022":"접적","7961022":"벽지","7961023":"벽지","7962015":"벽지","7962019":"접적","7962021":"벽지","7962023":"벽지","7962028":"벽지","7972018":"접적","7972019":"벽지","8011218":"벽지","8011305":"벽지","8021082":"벽지","8031038":"벽지","8031040":"벽지","8051016":"벽지","8051024":"벽지","8061022":"벽지","8071023":"벽지","8092029":"벽지","8092031":"벽지","8111015":"벽지","8111020":"벽지","8111021":"벽지","8111022":"벽지","8111023":"벽지","8111051":"벽지","8151064":"벽지","8161031":"벽지","8171020":"벽지","8171023":"벽지","8171034":"벽지","8171037":"벽지","8171040":"벽지","8171044":"벽지","8171046":"벽지","8171051":"도서","8171054":"벽지","8171094":"도서","8171103":"도서","8191051":"벽지","8201023":"벽지","8222034":"벽지","8271025":"벽지","8281038":"벽지","8291050":"도서","8342117":"벽지","8362075":"벽지","8392061":"벽지","8402028":"벽지","8412017":"벽지","8412019":"벽지","8412022":"벽지","8422019":"벽지","8442026":"벽지","8442028":"벽지","8452041":"벽지","8462041":"도서","8512033":"도서","8512060":"벽지","8512064":"도서","8512065":"도서","8512066":"도서","8512126":"벽지","8512142":"도서","8522053":"벽지","8522127":"벽지","8552028":"벽지","8592020":"벽지","8592021":"도서","8592031":"벽지","8602019":"벽지","8612022":"벽지","8612023":"벽지","8612024":"벽지","8612025":"벽지","8612028":"벽지","8612047":"벽지","8642022":"도서","8662015":"벽지","8682038":"도서","8702026":"도서","8702027":"도서","8702028":"도서","8702029":"도서","8702030":"도서","8702031":"도서","8702032":"도서","8702033":"도서","8702034":"도서","8702035":"도서","8702036":"도서","8702037":"도서","8702038":"도서","8702039":"도서","8712012":"도서","8712019":"벽지","8712022":"도서","8712023":"도서","8712038":"도서","8722016":"벽지","8722018":"벽지","8722019":"벽지","8722020":"벽지","8722021":"도서","8722022":"도서","8722023":"도서","8722024":"도서","8722028":"도서","8722029":"도서","8722030":"도서","8722032":"도서","8722033":"도서","8722034":"도서","8722035":"벽지","8722036":"벽지","8722037":"벽지","8761148":"벽지","8781102":"벽지","8791057":"벽지","8791078":"벽지","8821054":"벽지","8831073":"벽지","8831076":"벽지","8831080":"벽지","8841033":"벽지","8841035":"벽지","8841036":"벽지","8841037":"벽지","8841039":"벽지","8841042":"벽지","8841045":"벽지","8871045":"벽지","8881016":"벽지","8881018":"벽지","8891015":"벽지","8891020":"벽지","8901034":"벽지","8921017":"벽지","8921026":"벽지","8931049":"벽지","8951019":"벽지","8961034":"벽지","8961035":"벽지","8961036":"벽지","8961037":"벽지","8971031":"벽지","8971041":"벽지","8981012":"도서","8981013":"도서","8981014":"도서","8981015":"도서","9022019":"벽지","9022107":"벽지","9071010":"도서","9071016":"벽지","9071034":"도서","9071093":"도서","9071094":"도서","9091044":"벽지","9101013":"벽지","9101015":"벽지","9111014":"벽지","9111016":"벽지","9111039":"벽지","9111040":"벽지","9121006":"벽지","9121012":"벽지","9121040":"벽지","9141017":"벽지","9151029":"벽지","9181005":"벽지","9181010":"벽지","9181022":"벽지","9191016":"벽지","9191017":"벽지","9201005":"벽지","9201006":"벽지","9211007":"벽지","9221010":"벽지","9296095":"도서","9296096":"도서","9296100":"도서","9296105":"도서"});
+ const PROMOTION_LABELS={도서:'도서지역',벽지:'벽지지역',접적:'접적지역'};
+ const promotionDesignation2026=id=>Object.prototype.hasOwnProperty.call(PROMOTION_DESIGNATION_2026,String(id))?PROMOTION_DESIGNATION_2026[String(id)]:'';
+ const promotionLabel2026=id=>{const d=promotionDesignation2026(id);return d?(PROMOTION_LABELS[d]||d):'';};
  const activationEvents=new WeakMap();
  const valid=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
  function el(tag,cls,value){
@@ -315,24 +321,33 @@
   const price=el('div',level===2?'glory-fact':'glory-fact glory-price-locked');
   if(level===2)price.dataset.factKey='housing_price_won';
   price.append(el('span','glory-fact-label','행정동 공시가격'),level===2?el('strong','glory-fact-value',formatHousingPrice(school.housing_price_won)):lockedValue('glory-fact-value','🔒 LV.2','행정동 공시가격 · 레벨 2 인증 후 열람'));
-  const section=addSchoolContext(level);
+  const section=addSchoolContext(level,school);
   facts.append(price,section);
  }
- function addSchoolContext(level){
+ // v2.02.28o: 승진 가산점은 비회원 포함 전 레벨 공개 — 공개 지정 목록(323교)을 바로 표시한다.
+ function addSchoolContext(level,school){
   const section=el('section','glory-context');section.setAttribute('role','group');section.setAttribute('aria-label','승진 가산점 및 2023년 조사 참고');
   const promotion=el('div','glory-fact glory-context-row beagu-promotion-meta');
+  promotion.dataset.beaguPromotionDesignation='1';
   promotion.append(el('span','glory-fact-label glory-context-label','승진 가산점'));
   const participation=el('div','glory-fact glory-context-row');participation.dataset.beaguSeptemberParticipation='1';
   participation.append(el('span','glory-fact-label glory-context-label','0904 참여율'));
+  const tags=el('div','glory-context-tags');promotion.append(tags);
+  const placeholder=el('strong','glory-fact-value glory-context-value','확인 중');
+  const designation=promotionDesignation2026(school?.school_id);
+  if(designation){
+   const tag=el('span','beagu-remote-designation-tag',PROMOTION_LABELS[designation]||designation);
+   tag.dataset.beaguRemoteDesignation='1';
+   tag.title='2026년 3월 1일 시행 법정 승진가산점 지정 학교';
+   tags.append(tag);placeholder.hidden=true;
+  }else placeholder.textContent='해당 없음';
+  promotion.append(placeholder);
   if(level!==2){
-   promotion.append(lockedValue('glory-fact-value glory-context-value','🔒 LV.2','승진 가산점 · 레벨 2 인증 후 열람'));
    participation.append(lockedValue('glory-fact-value glory-context-value','🔒 LV.2','0904 참여율 · 레벨 2 인증 후 열람'));
   }else{
-   const tags=el('div','glory-context-tags');
-   promotion.append(tags);
-   for(const row of [participation,promotion])row.append(el('strong','glory-fact-value glory-context-value','확인 중'));
+   participation.append(el('strong','glory-fact-value glory-context-value','확인 중'));
   }
-  if(level===2)promotion.append(el('small','glory-context-note','개인별 가산점 인정 기준은 교육청에 확인하세요.'));
+  promotion.append(el('small','glory-context-note','개인별 가산점 인정 기준은 교육청에 확인하세요.'));
   section.append(participation,promotion);return section;
  }
  // Canonical card tree. Lv.0 opens the public report; authenticated tiers
@@ -342,7 +357,7 @@
  function addSortPrimary(card,school,sortBy,level){
   const key=String(sortBy||'school_name').replace(/_(?:asc|desc)$/,'');
   if(level<1&&key==='beagu_percentile_2026')return;
-  if(key==='school_name'||(level>=1&&key==='beagu_percentile_2025')||['student_count','male_teacher_ratio','junior_teacher_ratio'].includes(key)||(level===0&&!['address','like_count'].includes(key))||
+  if(key==='school_name'||(level>=1&&key==='beagu_percentile_2025')||['student_count','male_teacher_ratio','junior_teacher_ratio'].includes(key)||(level===0&&!['address','like_count','promotion_designation'].includes(key))||
      (['housing_price_won','game_points'].includes(key)))return;
   const numeric=(value,suffix,options={})=>{
    if(value===null||value===undefined||value===''||
@@ -372,6 +387,8 @@
     label='남교사 비율';value=numeric(school.male_teacher_ratio,'%',{maximumFractionDigits:2});break;
    case 'housing_price_won':
     label='행정동 공동주택 평균 공시가격';value=formatHousingPrice(school.housing_price_won);break;
+   case 'promotion_designation':
+    label='승진 가산점';value=promotionLabel2026(school.school_id)||'해당 없음';break;
    default:return;
   }
   const primary=el('div','school-sort-primary');
@@ -450,5 +467,5 @@
   window.BeaguFirstParticipation?.decorate(card,String(school.school_id));
   return {card,open,detail,experience};
  }
- window.BeaguSchoolSearchCard=Object.freeze({activationEvent:(trigger,event)=>activationEvents.get(trigger)||event,addHeader,createSubscription,createReportFlag,percentiles,historicalMean,currentResult,currentState,currentLabel,yearChange,createCard,updateRecordedYears,formatHousingPrice,prependSchoolContext,STATES});
+ window.BeaguSchoolSearchCard=Object.freeze({activationEvent:(trigger,event)=>activationEvents.get(trigger)||event,addHeader,createSubscription,createReportFlag,percentiles,historicalMean,currentResult,currentState,currentLabel,yearChange,createCard,updateRecordedYears,formatHousingPrice,prependSchoolContext,promotionDesignation2026,promotionLabel2026,STATES});
 })();

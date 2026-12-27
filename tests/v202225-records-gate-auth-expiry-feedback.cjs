@@ -27,7 +27,7 @@ const KEY = '20261226-v202225';
   check('#99 honor-hall: 지역·교육지원청 상자는 유지', honor.includes('id="honor-collective-province"') && honor.includes('id="honor-collective-office"'));
   const survey = read('survey.html');
   check('#101 survey: 포인트·단계 안내 details 삭제', !survey.includes('beaguSelfSurveyPointsDetails') && !survey.includes('포인트·단계 안내 보기') && !survey.includes('beaguEconomyNotice'));
-  check('#101 survey: 설문 시작 버튼은 유지', survey.includes('id="beaguSelfSurveyStart"'));
+  check('#101 participate: 설문 시작 버튼은 유지', read('participate.html').includes('id="beaguSelfSurveyStart"'));
 }
 
 // ── 2. #105 데스크탑 설문 첫 화면 가운데 · #106 홈 하단 볼리 카드 정렬 ──────
@@ -36,7 +36,8 @@ const KEY = '20261226-v202225';
   const block = css.slice(css.indexOf('/* v2.02.25 — 데스크탑 설문 첫 화면'));
   check('#105 css: 1100px 이상에서만 조사 이름·제목·소개를 가운데', block.includes('@media (min-width: 1100px)') && block.includes('text-align: center') && block.includes('text-wrap: balance'));
   check('#105 css: 모바일(<=1099px) 규칙은 그대로', !block.includes('max-width: 1099px'));
-  check('#105 survey: css 캐시 키 v202225', read('survey.html').includes('styles/beagu-survey-desktop-v1.css?v=' + KEY));
+  // v2.02.28i(로컬 배치 8차)에서 설문 CSS 키가 20261226-v202228i 로 올라갔다.
+  check('#105 survey: css 캐시 키 v202225', read('survey.html').includes('styles/beagu-survey-desktop-v1.css?v=20261226-v202228i'));
   const home = read('home.html');
   check('#106 home: 볼리 카드가 main.container 좌우 여백과 같은 선', home.includes('body.beagu-page-home > .beagu-home-chat-beta { max-width: none; margin: 0 24px 0 256px; padding: 0 0 70px; box-sizing: border-box; }') && home.includes('body.beagu-page-home > .beagu-home-chat-beta { margin: 0 24px 0 232px; padding: 0 0 50px; }') && home.includes('body.beagu-page-home > .beagu-home-chat-beta { margin: 0 12px; padding: 0 0 45px; }'));
   check('#106 home: 옛 가운데 고정(max-width:1152px·padding:0 30px 70px) 블록 제거', !home.includes('max-width: 1152px; margin: 0 auto; padding: 0 30px 70px') && !home.includes('max-width:1152px'));
@@ -65,7 +66,8 @@ const KEY = '20261226-v202225';
   const ui = read('js/beagu-recent-views-ui-v1.js');
   check('#104 recent-views-ui: 회원 판정 함수', ui.includes('const signedInMember = () =>') && ui.includes("badge.dataset.authKind === 'guest'") && ui.includes("if (gate) gate.hidden = !(checking || !member);") && ui.includes("root.dispatchEvent(new CustomEvent('beagu:participation-open'))"));
   check('#104 recent-views-ui: 회원이 아니면 기록을 그리지 않는다', ui.includes('host.hidden = !member || checking;') && ui.includes('if (!member || checking) return;'));
-  check('#104 recent-views-ui: 캐시 키 v202225', rs.includes('js/beagu-recent-views-ui-v1.js?v=' + KEY));
+  // v2.02.28m(로컬 배치 12차): 구독 Lv.0 문구로 recent-views-ui 키를 m 으로 올렸다.
+  check('#104 recent-views-ui: 캐시 키 v202228m', rs.includes('js/beagu-recent-views-ui-v1.js?v=20261227-v202228m'));
 }
 
 // ── 4. #103 school-report: Lv.0 회원번호를 만료로 처리하지 않는다 ───────────

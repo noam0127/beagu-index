@@ -22,7 +22,7 @@ const survey = read('js/beagu-self-survey-v1.js');
 const surveyCss = read('styles/beagu-self-survey-v1.css');
 const prefill = read('js/beagu-school-survey-prefill-v1.js');
 const dialog = read('js/beagu-school-survey-dialog-v1.js');
-const surveyHtml = read('survey.html');
+const surveyHtml = read('participate.html');
 const reportHtml = read('school-report.html');
 const auth = read('js/beagu-participation-auth-v2.js');
 
@@ -35,7 +35,7 @@ for (const [name, src] of [['levelup', levelup], ['prefill', prefill], ['dialog'
 // ── 1. 캐시 키 ─────────────────────────────────────────────────────────────
 check('levelup STYLE_HREF new rev', levelup.includes(`styles/beagu-levelup-celebration-v1.css?v=${REV}`));
 check('levelup no old rev', !levelup.includes('20261225-v202214'));
-for (const page of ['survey.html', 'member-card.html', 'levels.html']) {
+for (const page of ['participate.html', 'member-card.html', 'levels.html']) {
   const html = read(page);
   check(page + ' celebration css rev', html.includes(`styles/beagu-levelup-celebration-v1.css?v=${REV}`));
   check(page + ' celebration js rev', html.includes(`js/beagu-levelup-celebration-v1.js?v=${REV}`));
@@ -83,6 +83,7 @@ check('mobile rule kept (max-width 600 / 390 untouched)', surveyCss.includes('@m
 
 // ── 4. 백로그 36 — QR → 자체설문 ────────────────────────────────────────────
 check('prefill no google redirect on qr', !prefill.includes('location.replace('));
+check('survey.html redirects old ?school=/?start=1 links to participate.html', read('survey.html').includes('location.replace("participate.html"+location.search+location.hash)'));
 check('prefill landingInfo api', prefill.includes('landingInfo:()=>landingPromise||Promise.resolve(null)'));
 check('prefill dispatches event', prefill.includes("beagu:school-survey-prefill"));
 check('prefill returns qr flag', prefill.includes('const qr=params.has(\'qr\');') && prefill.includes('{school:{id:school.id,name:school.name,region:school.region,office:school.office,establishment:school.establishment},qr}'));
@@ -95,9 +96,9 @@ check('self survey keeps other-school draft', survey.includes('if (!sameSchool &
 
 // QR payload stays the public survey URL (no google form, no private ids)
 const qr = require('../js/beagu-school-survey-qr-v13508.js');
-check('qr url is self survey with school+qr', qr.schoolURL('7832070', true) === 'https://baeguindex.com/survey.html?school=7832070&qr');
-check('qr url plain is self survey with school', qr.schoolURL('7832070') === 'https://baeguindex.com/survey.html?school=7832070');
-check('report record link is survey.html?school', reportHtml.includes("'https://baeguindex.com/survey.html?school='+encodeURIComponent(id)"));
+check('qr url is self survey with school+qr', qr.schoolURL('7832070', true) === 'https://baeguindex.com/participate.html?school=7832070&qr');
+check('qr url plain is self survey with school', qr.schoolURL('7832070') === 'https://baeguindex.com/participate.html?school=7832070');
+check('report record link is participate.html?school', reportHtml.includes("'https://baeguindex.com/participate.html?school='+encodeURIComponent(id)"));
 
 // VM: landing() with ?school=ID&qr returns the prefill detail, sets the google-form fallback link, never redirects.
 (async () => {
@@ -156,7 +157,7 @@ check('report record link is survey.html?school', reportHtml.includes("'https://
   }
   check('home.html keeps no common notice (둘러보기 예외)', !/class="beagu-home-notice"|id="beaguHomeNoticeBody"|beagu-home-notice-public-v1\.js/.test(read('home.html')));
   const withNotice = fs.readdirSync(root).filter((f) => f.endsWith('.html')).filter((f) => read(f).includes('beaguHomeNoticeBody'));
-  check('every menu first screen has notice (13 active menu pages)', ['index.html', 'school-qa.html', 'recent-schools.html', 'challenge.html', 'member-card.html', 'store.html', 'statistics.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'culture-reports.html', 'guide.html', 'search.html', 'search-lv1.html'].every((p) => withNotice.includes(p)));
+  check('every menu first screen has notice (13 active menu pages)', ['index.html', 'school-qa.html', 'recent-schools.html', 'challenge.html', 'member-card.html', 'store.html', 'statistics.html', 'participate.html', 'survey.html', 'honor-hall.html', 'school-mbti.html', 'games.html', 'culture-reports.html', 'guide.html', 'search.html', 'search-lv1.html'].every((p) => withNotice.includes(p)));
 
   console.log(`PASS: v202226 survey popup defer / desktop option gap / QR to self survey / notice at menu bottoms (${passed} checks)`);
 })().catch((e) => { console.error(e); process.exitCode = 1; });

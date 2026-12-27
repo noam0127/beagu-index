@@ -25,9 +25,13 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.28l 로컬 배치 11차: 홈 정적 내비에 추가한 「📝 설문참여」 링크를 되돌린다.
+ {const k='<a href="home.html" aria-current="page">🧭 둘러보기</a><a href="participate.html">📝 설문참여</a>';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228l participate nav link');h=h.replace(k,'<a href="home.html" aria-current="page">🧭 둘러보기</a>');}}
  // v2.02.28f: 홈에 더한 정책 푸터 링크·스타일시트(제미니 QA P1 privacy·terms)를 되돌린다.
  {const k='<link rel="stylesheet" href="styles/beagu-policy-footer-v1.css">\n';if(h.includes(k)){assert.equal(h.split(k).length,2,'single policy footer stylesheet');h=h.replace(k,'');}}
  {const k='\n<footer class="beagu-policy-footer" aria-label="약관 및 정책"><nav class="beagu-policy-links" aria-label="개인정보처리방침 및 이용약관"><a href="/privacy.html">개인정보처리방침</a><span class="beagu-policy-sep" aria-hidden="true">·</span><a href="/terms.html">이용약관</a></nav></footer>';if(h.includes(k)){assert.equal(h.split(k).length,2,'single policy footer');h=h.replace(k,'');}}
+ // v2.02.28m 로컬 배치 12차: 구독 로더 키를 20261227-v202228m으로 올렸다 — 이전 검토 판으로 되돌린다.
+ {const k='js/beagu-school-subscription-v1.js?v=20261227-v202228m"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228m subscription reference');h=h.replace(k,'js/beagu-school-subscription-v1.js?v=20261226-v202228i"');}}
  // v2.02.28i 로컬 배치 8차: 구독 로더 키를 20261226-v202228i로 올렸다 — 이전 검토 판으로 되돌린다.
  {const k='js/beagu-school-subscription-v1.js?v=20261226-v202228i"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228i subscription reference');h=h.replace(k,'js/beagu-school-subscription-v1.js?v=20261224-v20159"');}}
  // v2.02.28d 로컬 배치 4차(백로그 58 「학교 찾기」 중복 카드·검색 동선): 올린 캐시 키만 되돌린다.
@@ -38,7 +42,7 @@ function restoreUnifiedHome(h){
  {const k='styles/beagu-home-feed-card-v1.css?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b feed card stylesheet');h=h.replace(k,'styles/beagu-home-feed-card-v1.css?v=20261217-p0quick-r1"');}}
  // v2.02.28 후속(배구하는/안 하는 학교·지원청 주제피드): 이번 로컬 배치가 올린 캐시 키만 되돌린다.
  {const k='js/beagu-home-topic-rows-v1.js?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261226-v202228"');}}
- {const k='js/region-personal-feed-v1.js?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b region feed reference');h=h.replace(k,'js/region-personal-feed-v1.js?v=20261220-median-r1"');}}
+ {const k='js/region-personal-feed-v1.js?v=f88a290444d8"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b region feed reference');h=h.replace(k,'js/region-personal-feed-v1.js?v=20261220-median-r1"');}}
  // v2.02.28 주제피드(교사 구성 4주제·승진가산점 방문마다 랜덤 회전): 이번 배포가 올린 캐시 키만 되돌린다.
  {const k='js/beagu-home-topic-rows-v1.js?v=20261226-v202228"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228 topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261225-v20208"');}}
  // v2.02.22 home noscript 안내(첫 화면·둘러보기 텍스트 추출): reviewed 삽입만 되돌린다.
@@ -214,7 +218,7 @@ function restoreUnifiedHome(h){
  // v2.02.05 bolly widget + member-fix popup: reverse only this release's reviewed home additions.
  h=h.replace(/\n<script defer src="js\/beagu-bolly-widget-v1\.js\?v=[\w-]+"><\/script>/,'');
  if(h.includes('js/beagu-guide-popup-v1.js?v=20261225-v20205"'))h=h.replace('js/beagu-guide-popup-v1.js?v=20261225-v20205"','js/beagu-guide-popup-v1.js?v=20261218-guide-popup-v47"');
- for(const exact of ['<link rel="stylesheet" href="styles/beagu-member-fix-popup-v1.css?v=20261226-v202227">\n','<dialog id="beaguMemberFixPopup" aria-labelledby="beaguMemberFixPopupTitle">\n  <p class="beagu-fix-popup-brand">BAEGU<b>INDEX</b></p>\n  <h2 id="beaguMemberFixPopupTitle">회원증이 안 보이던 문제, 회원번호가 안 보이던 문제 해결했어요</h2>\n  <ul class="beagu-fix-popup-list">\n    <li><strong>회원번호가 기억나지 않을 때</strong> — 볼리 대화창에서 「설문 후 받은 회원번호를 잊어버렸어」라고 물어보면 답변 아래에 재발급 입력란이 열려요. 학교와 대략적인 시기는 그 입력란에만 적으면 되고, 질문 기록과 따로 익명으로 접수돼요.</li>\n    <li><strong>설문할 때 받은 참여코드(적립코드)를 기억하고 있을 때</strong> — 적립코드를 등록하면 Lv.1까지 부족한 배구공을 채울 수 있어요(회원당 1회, 이미 Lv.1 이상은 중복 적립 없음). 회원번호가 없다면 등록할 때 자동으로 만들어져요.</li>\n  </ul>\n  <div class="beagu-fix-popup-actions">\n    <a id="beaguMemberFixPopupGo" href="member-card.html">회원증 보기</a>\n    <a id="beaguMemberFixPopupAsk" href="index.html">볼리에게 물어보기</a>\n  </div>\n  <div class="beagu-fix-popup-dismiss">\n    <button id="beaguMemberFixPopupDismissDay" type="button">오늘 하루 닫기</button>\n    <button id="beaguMemberFixPopupClose" type="button">닫기</button>\n  </div>\n</dialog>\n<script defer src="js/beagu-member-fix-popup-v1.js?v=20261225-v20205"></script>\n']){
+ for(const exact of ['<link rel="stylesheet" href="styles/beagu-member-fix-popup-v1.css?v=20261226-v202227">\n','<dialog id="beaguMemberFixPopup" aria-labelledby="beaguMemberFixPopupTitle">\n  <p class="beagu-fix-popup-brand">BAEGU<b>INDEX</b></p>\n  <h2 id="beaguMemberFixPopupTitle">회원증이 안 보이던 문제, 회원번호가 안 보이던 문제 해결했어요</h2>\n  <ul class="beagu-fix-popup-list">\n    <li><strong>회원번호가 기억나지 않을 때</strong> — 볼리 대화창에서 「설문 후 받은 회원번호를 잊어버렸어」라고 물어보면 답변 아래에 재발급 입력란이 열려요. 학교와 대략적인 시기는 그 입력란에만 적으면 되고, 질문 기록과 따로 익명으로 접수돼요.</li>\n    <li><strong>설문할 때 받은 참여코드(적립코드)를 기억하고 있을 때</strong> — 적립코드를 등록하면 Lv.2까지 부족한 배구공을 채울 수 있어요. 만약 회원번호가 없다면 구글폼즈 설문에 응하고 받은 적립코드를 입력하면 자동으로 레벨2 회원증이 발급돼요.</li>\n  </ul>\n  <div class="beagu-fix-popup-actions">\n    <a id="beaguMemberFixPopupGo" href="member-card.html">회원증 보기</a>\n    <a id="beaguMemberFixPopupAsk" href="index.html">볼리에게 물어보기</a>\n  </div>\n  <div class="beagu-fix-popup-dismiss">\n    <button id="beaguMemberFixPopupDismissDay" type="button">오늘 하루 닫기</button>\n    <button id="beaguMemberFixPopupClose" type="button">닫기</button>\n  </div>\n</dialog>\n<script defer src="js/beagu-member-fix-popup-v1.js?v=20261225-v20205"></script>\n']){
   if(h.includes(exact)){assert.equal(h.split(exact).length,2,'single member-fix-popup home insertion');h=h.replace(exact,'');}
  }
  // v2.00.47 guide-popup: remove only its exact home insertions.

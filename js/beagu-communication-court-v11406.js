@@ -39,7 +39,7 @@ links.forEach(function(a){a.classList.toggle('beagu-human-nav-extra',!primary.in
 [chat,home,compare,play,challenge,community].filter(Boolean).reverse().forEach(function(a){nav.prepend(a);});
 inner.classList.add('beagu-human-nav');
 /* v1.29.07.02: one menu contract across desktop and mobile. Original secondary links remain crawlable. */
-var mobileRoutes=[['index.html','기본대화'],['home.html','둘러보기'],['recent-schools.html','나의 기록'],['statistics.html','비교'],['games.html','플레이'],['challenge.html','챌린지'],['member-card.html','회원증'],['store.html','스토어'],['survey.html','통계'],['culture-reports.html','리포트'],['guide.html','안내']];
+var mobileRoutes=[['index.html','기본대화'],['home.html','둘러보기'],['participate.html','설문참여'],['recent-schools.html','나의 기록'],['statistics.html','비교'],['games.html','플레이'],['challenge.html','챌린지'],['member-card.html','회원증'],['store.html','스토어'],['survey.html','통계'],['culture-reports.html','리포트'],['guide.html','안내']];
 function mobileMenu(){
  inner.dataset.v120Mobile=String(compact());
  if(inner.dataset.beaguMenuUnified==='true')return;
@@ -62,7 +62,7 @@ function mobileMenu(){
 }
 
 // v1.20.02: launcher motion only; no changes to authentication or content visibility.
-if(/^(?:|index\.html|search\.html|search-lv1\.html|school-report\.html|statistics\.html|games\.html|challenge\.html|culture-reports\.html|faq\.html|about\.html|ai-guide\.html|levels\.html|research\.html|methodology\.html|survey\.html|release-policy\.html|school-culture\.html|work-environment\.html|democratic-culture\.html|arcade-history\.html)$/i.test(location.pathname.split('/').pop()||'')){document.body.dataset.beaguMotion='v1';if(!document.body.classList.contains('beagu-minimal-home'))document.body.dataset.beaguHomeTheme='v1';}
+if(/^(?:|index\.html|search\.html|search-lv1\.html|school-report\.html|statistics\.html|games\.html|challenge\.html|culture-reports\.html|faq\.html|about\.html|ai-guide\.html|levels\.html|research\.html|methodology\.html|survey\.html|participate\.html|release-policy\.html|school-culture\.html|work-environment\.html|democratic-culture\.html|arcade-history\.html)$/i.test(location.pathname.split('/').pop()||'')){document.body.dataset.beaguMotion='v1';if(!document.body.classList.contains('beagu-minimal-home'))document.body.dataset.beaguHomeTheme='v1';}
 var minimalHome=document.body.classList.contains('beagu-minimal-home');
 function compact(){return true;}
 var toggle=document.createElement('button');toggle.type='button';toggle.id='beagu-nav-toggle';toggle.className='beagu-nav-toggle';toggle.textContent='☰ 메뉴';toggle.setAttribute('aria-label','메뉴 열기');toggle.setAttribute('aria-controls',nav.id);
@@ -86,9 +86,9 @@ if(!inner.querySelector(':scope > .beagu-level-state-container')){var badgeConta
 if(window.self===window.top){
 const doc=document,html=doc.documentElement,roomy=window.matchMedia('(min-width:1280px)');
 const elem=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
-const paths={chat:'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 10.5h.01M12 10.5h.01M16 10.5h.01',compass:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z',settings:'M4 7h4m4 0h8M4 17h8m4 0h4M8 4v6M16 14v6M4 12h10m4 0h2M14 9v6',menu:'M4 6h16M4 12h16M4 18h16',home:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',history:'M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5M12 7v5l4 2',compare:'M3 4h7v16H3zM14 4h7v16h-7z',chart:'M3 21h18M6 17V9m6 8V3m6 14v-6',report:'M5 3h14v18H5zM8 7h8M8 11h8M8 15h5',trophy:'M8 21h8m-4-4v4M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4',type:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',play:'M6 6h12a4 4 0 0 1 4 4v6a3 3 0 0 1-5 2l-3-2h-4l-3 2a3 3 0 0 1-5-2v-6a4 4 0 0 1 4-4zM8 9v6m-3-3h6m5-1h.01m3 3h.01',check:'M4 4h16v16H4zM8 12l3 3 5-6',card:'M3 5h18v14H3zM8 11a2 2 0 1 0 0 4 2 2 0 0 0 0-4M5.5 17c.4-1.5 4.6-1.5 5 0M13 10h5M13 14h5',info:'M12 11v6M12 7h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',search:'M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16m6 14 4 4',video:'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2m5 4 6 3-6 3z',bag:'M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0'};
+const paths={chat:'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 10.5h.01M12 10.5h.01M16 10.5h.01',compass:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z',settings:'M4 7h4m4 0h8M4 17h8m4 0h4M8 4v6M16 14v6M4 12h10m4 0h2M14 9v6',menu:'M4 6h16M4 12h16M4 18h16',home:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',history:'M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5M12 7v5l4 2',compare:'M3 4h7v16H3zM14 4h7v16h-7z',chart:'M3 21h18M6 17V9m6 8V3m6 14v-6',report:'M5 3h14v18H5zM8 7h8M8 11h8M8 15h5',trophy:'M8 21h8m-4-4v4M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4',type:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',play:'M6 6h12a4 4 0 0 1 4 4v6a3 3 0 0 1-5 2l-3-2h-4l-3 2a3 3 0 0 1-5-2v-6a4 4 0 0 1 4-4zM8 9v6m-3-3h6m5-1h.01m3 3h.01',check:'M4 4h16v16H4zM8 12l3 3 5-6',card:'M3 5h18v14H3zM8 11a2 2 0 1 0 0 4 2 2 0 0 0 0-4M5.5 17c.4-1.5 4.6-1.5 5 0M13 10h5M13 14h5',info:'M12 11v6M12 7h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',ask:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5',search:'M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16m6 14 4 4',video:'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2m5 4 6 3-6 3z',bag:'M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0'};
 function icon(name){const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v]of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);const p=doc.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',paths[name]||paths.info);svg.append(p);return svg;}
-const routes=[["index.html", "기본대화", "chat"], ["home.html", "둘러보기", "compass"], ["recent-schools.html", "나의 기록", "history"], ["challenge.html", "챌린지", "check"], ["member-card.html", "회원증", "card"], ["store.html", "스토어", "bag"], ["statistics.html", "비교", "compare"], ["survey.html", "통계", "chart"], ["honor-hall.html", "명예의 전당", "trophy"], ["school-mbti.html", "학교 MBTI", "type"], ["games.html", "플레이", "play"], ["culture-reports.html", "리포트", "report"], ["guide.html", "안내", "info"]];
+const routes=[["index.html", "기본대화", "chat"], ["home.html", "둘러보기", "compass"], ["participate.html", "설문참여", "ask"], ["recent-schools.html", "나의 기록", "history"], ["challenge.html", "챌린지", "check"], ["member-card.html", "회원증", "card"], ["store.html", "스토어", "bag"], ["statistics.html", "비교", "compare"], ["survey.html", "통계", "chart"], ["honor-hall.html", "명예의 전당", "trophy"], ["school-mbti.html", "학교 MBTI", "type"], ["games.html", "플레이", "play"], ["culture-reports.html", "리포트", "report"], ["guide.html", "안내", "info"]];
 
 const page=location.pathname.split('/').pop()||'index.html';
 function serviceFor(file){
@@ -108,21 +108,23 @@ const services=routes.map(([href,label,key])=>{
  return link;
 });
 // The mobile drawer and desktop sidebar show the same private subscription list.
-// v2.02.28i #1717: 비회원·Lv.0(잠금) 상태에서는 긴 안내문을 없애고, 다른 잠금 항목과 같은
-// 「🔒 Lv.1」 표시 하나만 둔다. 누르면 기존 회원번호 입력(참여 인증) 창을 연다.
+// v2.02.28m: 회원증(개인 회원번호)이 있으면 Lv.0부터 구독한다. 잠금 상태(비회원·적립코드)에서는
+// 다른 잠금 항목과 같은 「🔒 Lv.0」 표시 하나만 두고, 누르면 회원번호 입력(참여 인증) 창을 연다.
 function openSubscriptionLock(){
  if(document.getElementById('beaguParticipationOverlay')){
-  window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:1}}));
+  window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:0}}));
   return;
  }
  // 참여 인증 창을 싣지 않은 읽기 페이지에서는 회원증 화면의 로그인으로 이어 준다.
  window.location.href='member-card.html';
 }
 function subscriptionLockNode(){
- const a=elem('a','beagu-home-service-link beagu-sub-lock','🔒 Lv.1');
- a.href='#subscription-lv1';a.setAttribute('role','button');
- a.setAttribute('aria-label','구독 · Lv.1 잠금 · 눌러서 회원번호 입력');
- a.title='구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요.';
+ const a=elem('a','beagu-home-service-link beagu-sub-lock','🔒 Lv.0');
+ a.href='#subscription-lv0';a.setAttribute('role','button');
+ a.setAttribute('aria-label','구독 · Lv.0 잠금 · 눌러서 회원번호 입력');
+ a.title='회원증(회원번호)이 있으면 Lv.0부터 학교를 구독할 수 있어요. 눌러서 로그인하거나 회원번호를 만드세요.';
+ // 일반 메뉴 항목처럼 보이게 한다(파란 글씨·밑줄 링크 금지).
+ a.setAttribute('style','text-decoration:none;color:#222b36');
  a.dataset.subscriptionLock='1';
  a.addEventListener('click',function(event){event.preventDefault();openSubscriptionLock();});
  return a;
@@ -136,13 +138,14 @@ function subscriptionSection(){
   // Pages without school cards load the private list only on explicit request.
   content.append(subscriptionLockNode());
   let signedIn=false;
-  try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem('beagu-level-session-v1')||'');}catch{}
+  // v2.02.28m: Lv.0 개인 회원 세션은 beagu-member-login-session-v2 에 저장된다 — 둘 다 본다.
+  try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem('beagu-level-session-v1')||localStorage.getItem('beagu-member-login-session-v2')||'');}catch{}
   // v2.02.28: 로그인 상태면 클릭을 기다리지 않고 구독 학교 목록을 바로 불러와 보여 준다.
   if(signedIn){
    if(window.BeaguSchoolSubscription){window.BeaguSchoolSubscription.mount(content);}
    else{
     const script=document.createElement('script');
-    script.src='js/beagu-school-subscription-v1.js?v=20261226-v202228i';
+    script.src='js/beagu-school-subscription-v1.js?v=20261227-v202228m';
     script.onload=()=>window.BeaguSchoolSubscription.mount(content);
     script.onerror=()=>{content.textContent='구독 목록을 불러오지 못했어요. 새로고침해 주세요.';};
     document.head.append(script);
@@ -214,7 +217,7 @@ function placeServices(){
   const brandNode=brandEl||menuBrand||(menuBrand=elem('a','beagu-menu-brand'));
   // v2.02.20 메뉴 상단 브랜드 통일: 머리글에 브랜드가 없는 화면(둘러보기)도 다른 화면과 같은 BAEGUINDEX 워드마크로 그린다.
   if(!brandEl){brandNode.href='index.html';brandNode.setAttribute('aria-label','배구지수 BAEGUINDEX 홈으로 이동');var bWord=elem('span','beagu-menu-wordmark','BAEGU');bWord.append(elem('span','beagu-menu-wordmark-accent','INDEX'));brandNode.replaceChildren(bWord);}
-  nav.replaceChildren(brandNode,group(...services.slice(0,2)),group(heading,...services.slice(2,6)),subscriptionSection(),group(...services.slice(6)));
+  nav.replaceChildren(brandNode,group(...services.slice(0,3)),group(heading,...services.slice(3,7)),subscriptionSection(),group(...services.slice(7)));
   html.dataset.serviceSidebar='1';
   if(active===toggle||active.id==='beagu-pocket-toggle'||active.closest?.('#beaguPocketDrawer'))desktopToggle.focus({preventScroll:true});
  }

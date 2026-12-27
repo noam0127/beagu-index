@@ -1,6 +1,6 @@
 -- =====================================================================
 -- 2026-12-26 v2.02.28 · 플레이 게임(선생님배구·험난한 교직생활) 배구공 적립
---   - 두 게임 종료 시 로그인 회원에게 floor(score / 5000)개 배구공을 제한 없이 적립(5000점 미만 0개).
+--   - 두 게임 종료 시 로그인 회원에게 floor(score / 1000)개 배구공을 제한 없이 적립(1000점 미만 0개).
 --   - 점수의 권위는 서버가 이미 검증해 저장한 public.arcade_game_scores 행이다.
 --     클라이언트가 보낸 점수·게임은 그 행과 정확히 같을 때만 인정한다(추가 검증·위조 불가).
 --   - 원장: point_ledger_v1 reason_code='ARCADE_PLAY', source_type='game',
@@ -17,9 +17,9 @@ alter table beagu_private.point_ledger_v1 add constraint point_ledger_v1_reason_
     'GAME_BALL','STORE_SPEND','REISSUE_LV2','ARCADE_PLAY'
   ]::text[]));
 
--- 2) 정책 값(보기용 · 적립은 고정식 floor(score/5000)) ------------------------------
+-- 2) 정책 값(보기용 · 적립은 고정식 floor(score/1000)) ------------------------------
 insert into beagu_private.point_policy_v1(policy_key, int_value, description)
-values ('arcade_points_per_ball', 5000, 'v2.02.28 플레이 게임 5,000점당 배구공 1개(제한 없음)')
+values ('arcade_points_per_ball', 1000, 'v2.02.28 플레이 게임 1,000점당 배구공 1개(제한 없음)')
 on conflict (policy_key) do update
   set int_value = excluded.int_value, description = excluded.description, updated_at = now();
 
@@ -59,8 +59,8 @@ begin
     return jsonb_build_object('ok', false, 'error', 'INVALID_ROUND');
   end if;
 
-  v_per_ball := coalesce(beagu_private.point_policy_int_v1('arcade_points_per_ball'), 5000);
-  if v_per_ball <= 0 then v_per_ball := 5000; end if;
+  v_per_ball := coalesce(beagu_private.point_policy_int_v1('arcade_points_per_ball'), 1000);
+  if v_per_ball <= 0 then v_per_ball := 1000; end if;
   v_balls := floor(v_row.score::numeric / v_per_ball)::integer;
   if v_balls <= 0 then
     return jsonb_build_object('ok', true, 'awarded', false, 'outcome', 'below_threshold', 'delta', 0, 'balls', 0,
@@ -104,6 +104,6 @@ revoke all on function public.beagu_arcade_award_v1(uuid, text, uuid, text, inte
 grant execute on function public.beagu_arcade_award_v1(uuid, text, uuid, text, integer) to service_role;
 
 comment on function public.beagu_arcade_award_v1(uuid, text, uuid, text, integer) is
-  'v2.02.28 플레이 게임 종료 점수(서버 검증 저장분)로 floor(score/5000) 배구공 적립. 같은 경기 1회 멱등.';
+  'v2.02.28 플레이 게임 종료 점수(서버 검증 저장분)로 floor(score/1000) 배구공 적립. 같은 경기 1회 멱등.';
 
 -- 2026-12-26 끝: 플레이 게임 배구공 적립 v1 (미적용 후보)

@@ -2,21 +2,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs');const read=p=>f
 
 const quietHome=read('home.html').includes('js/beagu-home-navigation-v1.js?v=20261216-together-r2')||['20261211-dev0728-r2','20261214-feed-first-r1'].some(rev=>read('home.html').includes('<script defer src="js/beagu-quiet-home-v1.js?v='+rev+'"></script>'));
 function checkHelp(h,p){
- if(quietHome&&p==='challenge.html'){
-  // v2.02.28 석담님 지시: 챌린지 화면의 플로팅 유튜브 버튼만 제거한다(다른 페이지는 유지).
+ // v2.02.28 챌린지 · v2.02.28r 지역검색·학교비교 석담님 지시: 우측 하단 플로팅 유튜브 버튼 제거. 헤더 「커뮤니티」 링크는 유지.
+ if(quietHome){
   const links=[...h.matchAll(/<a class="light-touch-opinion light-touch-youtube"[^>]*>[\s\S]*?<\/a>/g)];
-  assert.equal(links.length,0,p+' challenge YouTube help button removed');
-  return;
- }
- if(quietHome&&['search.html','search-lv1.html','statistics.html'].includes(p)){
-  const links=[...h.matchAll(/<a class="light-touch-opinion light-touch-youtube"[^>]*>[\s\S]*?<\/a>/g)].map(m=>m[0]);
-  assert.equal(links.length,1,p+' exact direct YouTube help link');
-  const help=links[0];
-  assert.match(help,/^<a class="light-touch-opinion light-touch-youtube" href="https:\/\/www\.youtube\.com\/@CaribeManatee" target="_blank" rel="noopener noreferrer" aria-label="카리브해매너티 YouTube 채널 \(새 탭\)">/);
-  assert.match(help,/<svg[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><\/a>$/);
-  assert.doesNotMatch(help,/mailto:|이메일 작성|\bon[a-z]+\s*=|<p\b|<button\b/);
+  assert.equal(links.length,0,p+' floating YouTube help button removed');
   assert.doesNotMatch(h,/<details class="light-touch-opinion">|class="light-touch-opinion-panel"/);
-  assert.match(h,/href="https:\/\/www\.youtube\.com\/@CaribeManatee\/community" target="_blank" rel="noopener noreferrer"/);
+  if(['search.html','search-lv1.html','statistics.html','challenge.html'].includes(p))assert.match(h,/href="https:\/\/www\.youtube\.com\/@CaribeManatee\/community" target="_blank" rel="noopener noreferrer"/);
   return;
  }
  const help=h.match(/<details class="light-touch-opinion">[\s\S]*?<\/details>/)?.[0];assert.ok(help);assert.match(help,/https:\/\/www\.youtube\.com\/@CaribeManatee\/community/);assert.doesNotMatch(help,/mailto:|이메일 작성/);

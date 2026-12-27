@@ -18,10 +18,13 @@ function verify(){
  execFileSync('node',['tests/culture-stat-notes-v1.cjs'],{stdio:'inherit'});
  return new Set(files.keys());
 }
+// v2.02.28l: 공개 가이드 10편(/guide.html·/guide-*.html), /home.html, /privacy.html, /terms.html,
+// 신설 /participate.html, 정적 /js/ 를 Allow 목록에 추가(검색 유입용 문서만; 최근 페이지 등 비노출 페이지는 제외).
+const DISCOVERY_ALLOW='Allow: /guide.html$\nAllow: /guide-*.html$\nAllow: /home.html$\nAllow: /privacy.html$\nAllow: /terms.html$\nAllow: /participate.html$\nAllow: /js/\n';
 function expectedDiscovery(path,old){
  if(!active)return old;
- if(path==='robots.txt')return old.replaceAll('Allow: /culture-reports.html$\n','Allow: /culture-reports.html$\nAllow: /culture-reports.html?issue=\nAllow: /culture-reports.html?archive=1\nAllow: /culture-reports.html?article=\n');
- if(path==='sitemap.xml')return old.replace('</urlset>','<url><loc>https://baeguindex.com/culture-reports.html?archive=1</loc></url>\n</urlset>');
+ if(path==='robots.txt')return old.replaceAll('Allow: /culture-reports.html$\n','Allow: /culture-reports.html$\nAllow: /culture-reports.html?issue=\nAllow: /culture-reports.html?archive=1\nAllow: /culture-reports.html?article=\n').replaceAll('Allow: /agents/\n','Allow: /agents/\n'+DISCOVERY_ALLOW);
+ if(path==='sitemap.xml')return old.replace('</urlset>','<url><loc>https://baeguindex.com/culture-reports.html?archive=1</loc></url>\n</urlset>').replace('<url><loc>https://baeguindex.com/home.html</loc></url>','<url><loc>https://baeguindex.com/home.html</loc></url>\n<url><loc>https://baeguindex.com/participate.html</loc></url>');
  return old;
 }
 module.exports={verify,expectedDiscovery};

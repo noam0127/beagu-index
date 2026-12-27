@@ -146,6 +146,8 @@ assert.match(preview,/run4-official-submit/);assert.match(read('js/run4-official
  if(releaseContract.compare(manifest.version,'v1.23.09')>=0&&p==='js/run4-official-client-v1.js')assert.match(authCacheOnly,/getToken=\(\)=>localStorage\.getItem\("beagu-level-session-v1"\)/);
  let entryReversed=reviewed;
  if(releaseContract.compare(manifest.version,'v2.00.49')>=0&&p.endsWith('.html')){
+  // v2.02.28o: arcade-leaderboard 캐시 키(1,000점당 1개)를 원래 키로 되돌린다.
+  entryReversed=entryReversed.replaceAll('js/arcade-leaderboard-v1.js?v=20261227-v202228o"',p==='teacher-volleyball.html'?'js/arcade-leaderboard-v1.js?v=11115-outcome"':'js/arcade-leaderboard-v1.js?v=1119"');
   // v2.00.49 game-entry: reverse only its picker cache revisions.
   entryReversed=entryReversed.replaceAll('styles/arcade-school-picker-v1.css?v=20261218-entry1"','styles/arcade-school-picker-v1.css?v=11115-recommend"')
    .replaceAll('js/arcade-school-picker-v1.js?v=20261218-entry1"','js/arcade-school-picker-v1.js?v=11116-recommend-fix-11122-clarity"');

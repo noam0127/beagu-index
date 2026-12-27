@@ -14,7 +14,7 @@ const roadmap=JSON.parse(read('development-roadmap.json'));assert.ok(roadmap.ver
 console.log('clean release source contract passed');
 
 if(require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',m.version)){
- const survey=read('survey.html'),menu=read('js/beagu-communication-court-v11406.js'),worker=read('scripts/beagu-survey-detail-daily-v12308.gs'),receiver=read('supabase/functions/beagu-2026-public-count-ingest/index.ts');
+ const survey=read('survey.html'),participate=read('participate.html'),menu=read('js/beagu-communication-court-v11406.js'),worker=read('scripts/beagu-survey-detail-daily-v12308.gs'),receiver=read('supabase/functions/beagu-2026-public-count-ingest/index.ts');
  assert.match(survey,/id="tc-detail" data-enabled="false"/,'Detail release remains disabled pending verified data and approval');
  assert.equal((survey.match(/supabaseClient\.from\(/g)||[]).length,1,'Only one public count read');
  // v1.27.00 deliberately removes the deferred detail read, not the security gate.
@@ -31,7 +31,7 @@ if(require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDeta
  // Permit this exact reviewed recovery asset revision; keep all survey/auth contracts.
  const authAssetSurvey=survey.replaceAll('js/beagu-participation-auth-v2.js?v=auth20261211stability"','js/beagu-participation-auth-v2.js?v=auth20261208recovery"').replaceAll('js/beagu-participation-auth-v2.js?v=auth20261208recovery"','js/beagu-participation-auth-v2.js?v=12309-session"');
  assert.match(authAssetSurvey,require('./helpers/release-contract.cjs').compare(m.version,'v1.23.09')>=0?/js\/beagu-participation-auth-v2\.js\?v=12309-session/:/js\/beagu-participation-auth-v2\.js\?v=12305-welcome/);
- assert.match(survey,/id="surveyFormLink" href="\/go\/survey\//);
+ assert.match(participate,/id="surveyFormLink" href="\/go\/survey\//);
  assert.ok(menu.includes("['survey.html','통계']"));
  assert.match(worker,/BEAGU_SURVEY_DETAIL_V1_DAY=86400000/);
  assert.doesNotMatch(worker,/ScriptApp\.newTrigger|ScriptApp\.deleteTrigger/);

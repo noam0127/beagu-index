@@ -15,13 +15,20 @@
   const SURVEY_TOKEN_KEY = 'beagu_self_survey_token_v1';
 
   const guest = byId('memberCardGuest');
+  // v2.02.28n: 회원증이 없을 때만 보이는 빈 회원증 미리보기(#memberCardEmptyPreview)
+  const emptyPreview = byId('memberCardEmptyPreview');
   const guestText = byId('memberCardGuestText');
   const loginBtn = byId('memberCardLoginBtn');
   const statusEl = byId('memberCardStatus');
   const levelTag = byId('memberCardLevelTag');
   const numberEl = byId('memberCardNumber');
   const issueBtn = byId('memberNumberIssueBtn');
+  // v2.02.28m: Lv.0 회원번호 즉시 만들기(회원번호 생성기) — beagu-level-api issue_lv0
+  const issueLv0Btn = byId('issueLv0Btn');
+  const issueLv0Feedback = byId('issueLv0Feedback');
   const ballsEl = byId('memberCardBalls');
+  // v2.02.28o: 보유 배구공(total_points)과 누적 배구공(earned_points)을 나란히 기록한다.
+  const earnedEl = byId('memberCardEarned');
   const progressEl = byId('memberCardProgress');
   const fillEl = byId('memberCardFill');
   const honorsEl = byId('memberHonors');
@@ -75,10 +82,22 @@
     COUPON_LV1: '적립코드 등록',
     GAME_BALL: '게임 적립 (배구공 찾기·볼리 토스)',
     STORE_SPEND: '스토어 배구공 사용',
+    ARCADE_PLAY: '플레이 게임 적립 (배구공만)',
+    SITE_INVITE: '사이트 입장 초대',
+    STAY_CATCH: '체류 배구공 잡기 (배구공만)',
+    REISSUE_LV2: '회원번호 재발급',
   };
+  // v2.02.28o: Lv.1 이상으로 올라가려면 설문 1스테이지 완료 또는 적립코드 등록(예외)이 필요하다.
+  // 서버(beagu_member_level_v1 등)가 먼저 거르고, 화면은 그 결과를 그대로 보여 준다.
+  const LEVEL_GATE_REASONS = new Set(['SURVEY_STAGE1', 'COUPON_LV1', 'LEGACY_LV1_GRANT', 'LEGACY_LV2_UPGRADE']);
+  function levelGateOpen(summary, level) {
+    if (Number(level) >= 1) return true;
+    const ledger = Array.isArray(summary && summary.ledger) ? summary.ledger : [];
+    return ledger.some((item) => LEVEL_GATE_REASONS.has(String(item && (item.reason_code || item.reason) || '')));
+  }
 
   const state = { token: '', verified: null, summary: null, store: null, referralCode: '', siteInviteCode: '', busy: false, designBusy: false, generation: 0, level: 0, shareOpen: false,
-    memberNumberCodes: new Map(), memberNumberAutoTried: new Set(), memberNumberBusy: false, memberNumberShowIssue: false };
+    memberNumberCodes: new Map(), memberNumberAutoTried: new Set(), memberNumberBusy: false, memberNumberShowIssue: false, issueLv0Busy: false };
   let designTipTimer = 0;
   let designTipOpen = null;
   const getToken = () => { try { return localStorage.getItem(KEY) || localStorage.getItem(MEMBER_KEY) || ''; } catch (_) { return ''; } };
@@ -118,6 +137,7 @@
     state.shared = false;
     app.hidden = true;
     guest.hidden = false;
+    if (emptyPreview) emptyPreview.hidden = false;
     if (guestTitle) guestTitle.textContent = GUEST_TITLE_TEXT;
     const message = text || GUEST_GUIDE_TEXT;
     if (guestText) {
@@ -146,6 +166,7 @@
 
   function showApp() {
     guest.hidden = true;
+    if (emptyPreview) emptyPreview.hidden = true;
     app.hidden = false;
     const statusPanel = byId('memberStatusPanel');
     if (statusPanel) statusPanel.hidden = true;
@@ -192,6 +213,47 @@
       issueBtn.textContent = state.memberNumberBusy ? '회원번호 발급 중…' : '회원번호 발급받기';
     }
   }
+
+  /* ---- v2.02.28m Lv.0 회원번호 즉시 만들기(회원번호 생성기) ----
+   * 설문 참여 전이라도 버튼 한 번으로 Lv.0 개인 회원번호와 30일 세션을 발급받는다.
+   * 서버(beagu-level-api issue_lv0)가 회원번호를 정하고, 이 화면은 받은 토큰을 Lv.0 세션 키에 저장해
+   * 곧바로 회원증을 연다(학교 구독 같은 개인 기능을 Lv.0부터 쓸 수 있다). */
+  async function issueLv0Member() {
+    if (state.issueLv0Busy) return;
+    state.issueLv0Busy = true;
+    if (issueLv0Btn) { issueLv0Btn.disabled = true; issueLv0Btn.textContent = '회원번호를 만드는 중…'; }
+    if (issueLv0Feedback) issueLv0Feedback.textContent = '회원번호를 만들고 있어요…';
+    let issuedToken = '';
+    try {
+      const res = await fetch(API, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'issue_lv0' }) });
+      const data = await res.json().catch(() => ({}));
+      const code = typeof data.member_number === 'string' ? data.member_number : '';
+      if (!res.ok || data.error || data.level !== 0 || !/^[a-f0-9]{64}$/.test(data.token || '') || !/^[A-HJ-NP-Z2-9]{10}$/.test(code)) {
+        const err = String(data.error || '');
+        if (issueLv0Feedback) issueLv0Feedback.textContent = res.status === 429 || err === 'RATE_LIMITED'
+          ? '잠시 요청이 많아요. 1분 뒤에 다시 시도해 주세요.'
+          : res.status === 503 || err === 'MEMBER_ISSUE_UNAVAILABLE' ? '지금은 회원번호를 만들 수 없어요. 잠시 후 다시 시도해 주세요.'
+          : '회원번호를 만들지 못했어요. 연결을 확인하고 다시 시도해 주세요.';
+        return;
+      }
+      issuedToken = data.token;
+      setToken(issuedToken, 0);
+      state.token = issuedToken;
+      state.memberNumberCodes.set(issuedToken, code);
+      state.statusNote = '회원번호를 만들었어요. Lv.0 회원번호 ' + code + ' — 꼭 적어 두거나 기억해 주세요.';
+      window.dispatchEvent(new Event('beagu:level-state-change'));
+      window.dispatchEvent(new CustomEvent('beagu:participation-authenticated', { detail: { token: issuedToken, level: 0, authKind: 'personal', accountLevel: 0, provisional: false, memberNumber: code, createdLv0: true } }));
+      if (issueLv0Feedback) issueLv0Feedback.textContent = '';
+      await load(true);
+    } catch (_) {
+      if (issueLv0Feedback) issueLv0Feedback.textContent = '연결을 확인하고 다시 시도해 주세요.';
+    } finally {
+      if (issuedToken && getToken() !== issuedToken) { try { await fetch(API, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-Beagu-Session': issuedToken }, body: JSON.stringify({ action: 'logout' }) }); } catch (_) { /* 저장하지 못한 토큰은 조용히 버린다 */ } }
+      state.issueLv0Busy = false;
+      if (issueLv0Btn) { issueLv0Btn.disabled = false; issueLv0Btn.textContent = '회원번호 즉시 만들기 (Lv.0)'; }
+    }
+  }
+  issueLv0Btn?.addEventListener('click', () => { void issueLv0Member(); });
 
   /* ---- v2.02.18 회원번호 복사 — 카드 안 버튼과 아래 「회원번호 복사」 버튼이 같은 동작을 쓴다 ---- */
   let copyFeedbackTimer = 0;
@@ -269,25 +331,32 @@
     showApp();
     const level = Number(summary.effective_level ?? summary.level ?? verified?.level ?? 0);
     const balls = Number(summary.total_points ?? 0);
-    const earned = Number.isFinite(Number(summary.earned_points)) ? Number(summary.earned_points) : balls;
+    // v2.02.28p 이원화: level 기준은 경험치(EXP=exp_points, 호환 earned_points), 보유 배구공은 total_points.
+    const earned = Number.isFinite(Number(summary.exp_points)) ? Number(summary.exp_points)
+      : (Number.isFinite(Number(summary.earned_points)) ? Number(summary.earned_points) : balls);
     state.level = level;
     const code = (typeof summary.personal_code === 'string' && summary.personal_code) ? summary.personal_code : (state.memberNumberCodes.get(state.token) || '');
     captureEl.dataset.level = String(level >= 2 ? 2 : 1);
     levelTag.textContent = 'Lv.' + level;
     paintNumber(code);
     ballsEl.textContent = fmt(balls) + '개';
+    if (earnedEl) earnedEl.textContent = fmt(earned) + ' EXP';
 
     const pct = Math.min(100, Math.round((earned / 200) * 100));
     fillEl.style.width = pct + '%';
     progressEl.setAttribute('aria-valuenow', String(earned));
-    progressEl.setAttribute('aria-valuetext', '누적 획득 배구공 ' + earned + '개 (Lv.2 기준 200개 중 ' + pct + '%)');
+    progressEl.setAttribute('aria-valuetext', '경험치(EXP) ' + earned + ' (Lv.2 기준 200 EXP 중 ' + pct + '%)');
 
     // v2.02.13: 긴 문단 대신 레벨 축(수직선)에 현재 위치를 찍고 한 줄 요약만 보여 준다.
+    // v2.02.28p: 축은 항상 펼쳐 두고, 경험치(EXP) 기준으로 다음 레벨까지 남은 EXP를 보여 준다.
     paintLevelAxis(level);
     if (hintEl) {
       const lv = Math.max(0, Math.min(2, Number(level) || 0));
-      const nextNote = lv >= 2 ? '최고 레벨이에요.' : ('Lv.' + (lv + 1) + '까지 ' + fmt(Math.max(0, (lv === 0 ? 100 : 200) - earned)) + '개 남았어요.');
-      hintEl.textContent = '지금 Lv.' + lv + ' · 누적 획득 배구공 ' + fmt(earned) + '개 · ' + nextNote;
+      let nextNote;
+      if (lv >= 2) nextNote = '최고 레벨(Lv.2)이에요 · Lv.3(400 EXP)은 준비 중이에요.';
+      else if (lv === 0 && earned >= 100 && !levelGateOpen(summary, level)) nextNote = 'Lv.1까지 경험치는 모았지만, 설문 1스테이지를 마치거나 적립코드를 등록해야 Lv.1이 열려요.';
+      else nextNote = 'Lv.' + (lv + 1) + '까지 ' + fmt(Math.max(0, (lv === 0 ? 100 : 200) - earned)) + ' EXP 남았어요.';
+      hintEl.textContent = '지금 Lv.' + lv + ' · 경험치(EXP) ' + fmt(earned) + ' · ' + nextNote;
     }
 
     const honors = honorsFor(summary);
@@ -314,8 +383,12 @@
         reason.appendChild(date);
       }
       const delta = document.createElement('span');
-      delta.className = 'beagu-mc-ledger-delta' + (Number(item.points) < 0 ? ' is-negative' : '');
-      delta.textContent = (Number(item.points) >= 0 ? '+' : '') + fmt(item.points) + '개';
+      const pts = Number(item.points ?? 0);
+      const expPts = Number(item.exp_points ?? 0);
+      delta.className = 'beagu-mc-ledger-delta' + (pts < 0 ? ' is-negative' : '');
+      delta.textContent = pts < 0
+        ? fmt(pts) + ' 🏐'
+        : (expPts > 0 ? '+' + fmt(expPts) + ' EXP · +' + fmt(pts) + ' 🏐' : '+' + fmt(pts) + ' 🏐');
       li.append(reason, delta);
       return li;
     }));
@@ -470,7 +543,7 @@
   });
 
   function inviteUrl(code) {
-    return code ? window.location.origin + '/survey.html?ref=' + encodeURIComponent(code) : '';
+    return code ? window.location.origin + '/participate.html?ref=' + encodeURIComponent(code) : '';
   }
   // v2.02.28i: 사이트 입장 초대 링크 — 스토어의 site_invite 동선과 같은 주소·형식을 쓴다.
   function siteInviteUrl(code) {
@@ -589,7 +662,9 @@
     const code = card.code || '';
     const lines = code ? (code.match(/.{1,24}/g) || [code]) : ['회원번호 확인 중'];
     const honors = Array.isArray(card.honors) ? card.honors : [];
-    const height = 300 + lines.length * 40 + honors.length * 42 + 34;
+    const earned = Number.isFinite(Number(card.earned)) ? Number(card.earned) : Number(card.balls || 0);
+    // v2.02.28o: 보유·누적 배구공과 구별 안내 두 줄을 담는다.
+    const height = 340 + lines.length * 40 + honors.length * 42 + 34;
     canvas.width = 1200; canvas.height = height * 2;
     const ctx = canvas.getContext('2d');
     ctx.scale(2, 2);
@@ -619,9 +694,11 @@
     label('회원번호', 40, 178, 17, gold);
     lines.forEach((line, i) => label(line, 40, 220 + i * 40, 30, textMain, 700, code ? 'monospace' : undefined));
     const ballsY = 232 + lines.length * 40;
-    label('배구공 ' + fmt(card.balls) + '개', 40, ballsY, 24, gold, 800);
+    label('보유 배구공 ' + fmt(card.balls) + '개 · 경험치(EXP) ' + fmt(earned), 40, ballsY, 22, gold, 800);
+    label('보유 배구공: 스토어에서 쓸 수 있는 현재 잔액', 40, ballsY + 24, 12, textSub, 500);
+    label('경험치(EXP): 레벨 기준 · 스토어에서 써도 줄지 않음', 40, ballsY + 42, 12, textSub, 500);
     honors.forEach((title, i) => {
-      const y = ballsY + 44 + i * 42;
+      const y = ballsY + 84 + i * 42;
       ctx.fillStyle = gold; ctx.beginPath(); ctx.arc(54, y - 7, 12, 0, 2 * Math.PI); ctx.fill();
       label('★', 46, y - 1, 16, skin ? skin.ink : '#704614'); label(title, 80, y, 20, textMain);
     });
@@ -634,6 +711,7 @@
     level: Number(card.level) || 0,
     code: String(card.code || card.personal_code || ''),
     balls: Number(card.balls ?? card.total_points ?? 0),
+    earned: Number(card.earned ?? card.exp_points ?? card.earned_points ?? card.balls ?? card.total_points ?? 0),
     honors: Array.isArray(card.medals) ? card.medals.filter(Boolean).map(String) : [],
   });
 
@@ -648,6 +726,7 @@
         level: Number(summary.effective_level ?? summary.level ?? state.level ?? 0),
         code: typeof summary.personal_code === 'string' ? summary.personal_code : '',
         balls: Number(summary.total_points ?? 0),
+        earned: Number.isFinite(Number(summary.exp_points)) ? Number(summary.exp_points) : (Number.isFinite(Number(summary.earned_points)) ? Number(summary.earned_points) : Number(summary.total_points ?? 0)),
         honors: honorsFor(summary),
         skin: applied ? Object.assign({ name: applied.name }, applied.png) : null,
       };

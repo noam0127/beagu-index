@@ -29,7 +29,7 @@ check('js parses', true);
 const REV = '20261226-v202228i';
 check('STYLE_HREF cache key', js.includes(`styles/beagu-levelup-celebration-v1.css?v=${REV}`));
 check('js no old celebration key', !js.includes('20261224-v20159'));
-for (const page of ['survey.html', 'member-card.html', 'levels.html']) {
+for (const page of ['participate.html', 'member-card.html', 'levels.html']) {
   const html = read(page);
   check(page + ' loads celebration css ' + REV, html.includes(`styles/beagu-levelup-celebration-v1.css?v=${REV}`));
   check(page + ' loads celebration js ' + REV, html.includes(`js/beagu-levelup-celebration-v1.js?v=${REV}`));

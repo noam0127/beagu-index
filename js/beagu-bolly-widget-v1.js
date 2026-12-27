@@ -37,15 +37,15 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261226-v202228')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261226-v202228';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261227-v202228q')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261227-v202228q';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261226-v202228i')
     : 'js/beagu-bolly-toss-v1.js?v=20261226-v202228i';
   const TOSS_CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261226-v202228i')
-    : 'styles/beagu-bolly-toss-v1.css?v=20261226-v202228i';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261227-v202228o')
+    : 'styles/beagu-bolly-toss-v1.css?v=20261227-v202228o';
   function ensureTossCss() {
     try {
       if (document.querySelector('link[data-beagu-bolly-toss-css]')) return;
@@ -139,7 +139,8 @@
     <section class="beagu-bw-panel" id="beaguBwPanel" role="dialog" aria-modal="false" aria-labelledby="beaguBwTitle" hidden>
       <div class="beagu-bw-head">
         <span class="beagu-bw-head-avatar" aria-hidden="true">${MASCOT_MINI}</span>
-        <div class="beagu-bw-head-copy"><strong id="beaguBwTitle">볼리</strong><small>회원증 · 웹 불편 문의 접수</small></div>
+        <div class="beagu-bw-head-copy"><strong id="beaguBwTitle">볼리</strong><small>비서 볼리 · 회원증 · 웹 불편 문의</small></div>
+        <button type="button" class="beagu-bw-quiet-toggle" id="beaguBwQuietToggle" aria-pressed="false" aria-label="볼리 말풍선 안내 끄기" title="말풍선 안내 끄기">🔔</button>
         <button type="button" class="beagu-bw-close" id="beaguBwClose" aria-label="볼리 창 닫기">✕</button>
       </div>
       <div class="beagu-bw-body" id="beaguBwBody" role="log" aria-live="polite"></div>
@@ -149,12 +150,36 @@
       </div>
     </section>
     <div class="beagu-bw-fabwrap">
-      <span class="beagu-bw-bubble" aria-hidden="true">회원증 · 웹 불편 문의</span>
-      <button type="button" class="beagu-bw-fab" id="beaguBwFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="beaguBwPanel" aria-label="볼리에게 물어보기 — 회원증 · 웹 불편 문의">
-        <span class="beagu-bw-anim" aria-hidden="true">${MASCOT}</span>
-        <span class="beagu-bw-fab-text">회원증 · 웹 불편 문의</span>
-      </button>
-      <span class="beagu-bw-flag" id="beaguBwFlag" hidden></span>
+      <div class="beagu-bw-bubble" id="beaguBwBubble" hidden>
+        <button type="button" class="beagu-bw-bubble-text" id="beaguBwBubbleText"></button>
+        <button type="button" class="beagu-bw-bubble-mute" id="beaguBwBubbleMute" aria-label="볼리 말풍선 조용히 보기" title="조용히 보기">✕</button>
+      </div>
+      <div class="beagu-bw-gain" id="beaguBwGain" role="status" aria-live="polite" hidden></div>
+      <div class="beagu-bw-fabbox">
+        <button type="button" class="beagu-bw-fab" id="beaguBwFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="beaguBwPanel" aria-label="비서 볼리에게 물어보기 — 회원증 · 웹 불편 문의">
+          <span class="beagu-bw-anim" aria-hidden="true">${MASCOT}</span>
+          <span class="beagu-bw-fab-text">비서 볼리</span>
+        </button>
+        <span class="beagu-bw-flag" id="beaguBwFlag" hidden></span>
+      </div>
+      <div class="beagu-bw-hud" id="beaguBwHud" hidden aria-label="회원 HUD">
+        <div class="beagu-bw-hud-top">
+          <span class="beagu-bw-hud-lv" id="beaguBwHudLevel">Lv.0</span>
+          <span class="beagu-bw-hud-balls" id="beaguBwHudBalls">🏐 보유 배구공 <strong id="beaguBwHudBallsValue">0</strong>개</span>
+          <button type="button" class="beagu-bw-hud-member" id="beaguBwHudMember" title="회원번호 복사">
+            <span class="beagu-bw-hud-member-label" data-hud-field="identity-label" id="beaguBwHudMemberLabel">회원번호</span>
+            <strong class="beagu-bw-hud-member-value" data-hud-field="identity-value" id="beaguBwHudMemberValue">—</strong>
+          </button>
+        </div>
+        <div class="beagu-bw-hud-exp">
+          <span class="beagu-bw-hud-exp-text" id="beaguBwHudExpText">0 / 100 EXP</span>
+          <div class="beagu-bw-hud-exp-track" id="beaguBwHudExpBar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span class="beagu-bw-hud-exp-fill" id="beaguBwHudExpFill"></span>
+          </div>
+        </div>
+        <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory">인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요</a>
+        <span class="beagu-bw-hud-copy-status" id="beaguBwHudCopyStatus" role="status" aria-live="polite"></span>
+      </div>
     </div>`;
   const panel = root.querySelector('#beaguBwPanel');
   const body = root.querySelector('#beaguBwBody');
@@ -162,8 +187,251 @@
   const closeBtn = root.querySelector('#beaguBwClose');
   const flag = root.querySelector('#beaguBwFlag');
   const askInput = root.querySelector('#beaguBwAsk');
+  const bubble = root.querySelector('#beaguBwBubble');
+  const bubbleText = root.querySelector('#beaguBwBubbleText');
+  const bubbleMute = root.querySelector('#beaguBwBubbleMute');
+  const quietToggle = root.querySelector('#beaguBwQuietToggle');
+  const gainEl = root.querySelector('#beaguBwGain');
+  const hud = root.querySelector('#beaguBwHud');
+  const hudLevel = root.querySelector('#beaguBwHudLevel');
+  const hudBallsValue = root.querySelector('#beaguBwHudBallsValue');
+  const hudMember = root.querySelector('#beaguBwHudMember');
+  const hudMemberLabel = root.querySelector('#beaguBwHudMemberLabel');
+  const hudMemberValue = root.querySelector('#beaguBwHudMemberValue');
+  const hudExpText = root.querySelector('#beaguBwHudExpText');
+  const hudExpTrack = root.querySelector('#beaguBwHudExpBar');
+  const hudExpFill = root.querySelector('#beaguBwHudExpFill');
+  const hudCopyStatus = root.querySelector('#beaguBwHudCopyStatus');
 
-  const state = { open: false, chat: [], busy: false, askText: '', items: null, itemsError: false, statusLoaded: false, seq: 0 };
+  /* ---------- v2.02.28q 위젯 하단 HUD (로그인 회원 전용) ----------
+   *  · Lv.X · 🏐 보유 배구공 · 회원번호(복사) + 구간별 EXP 바 + 인벤토리 안내 링크.
+   *  · 비회원(points.loaded=false)은 HUD를 표시하지 않는다.
+   *  · EXP 바 1안(누적 100 / 200 / 400 / 1,000, 구간별 0부터 표시):
+   *      Lv.0 0/100 · Lv.1 0/100(100~200) · Lv.2 0/200(200~400) · Lv.3 0/600(400~1,000, 준비 중)
+   *  · Lv.3 정식 오픈 전이므로 Lv.2에서 200/200을 넘겨도 Lv.2를 유지하고
+   *    「200 / 200 EXP (Lv.3 준비 중)」으로 표시한다.
+   *  · 추후 「회원번호 → 별칭(닉네임)」 전환 예정: 라벨(HUD_IDENTITY_LABEL)과 값(points.memberNumber)을
+   *    data-hud-field 로 분리해 두어 표기·바인딩만 바꾸면 되게 두었다. */
+  const HUD_IDENTITY_LABEL = '회원번호';
+  const HUD_EXP_TIERS = [0, 100, 200, 400, 1000];
+  const HUD_LV3_OPEN = false;
+  function hudExpBar(exp, level) {
+    const total = Math.max(0, Math.floor(Number(exp) || 0));
+    const rawLevel = Math.max(0, Math.min(HUD_EXP_TIERS.length - 2, Math.floor(Number(level) || 0)));
+    const lv = rawLevel >= 3 && !HUD_LV3_OPEN ? 2 : rawLevel;
+    const start = HUD_EXP_TIERS[lv];
+    const end = HUD_EXP_TIERS[lv + 1];
+    const span = end - start;
+    const within = total - start;
+    const shown = Math.max(0, Math.min(span, within));
+    const pct = Math.round((shown / span) * 100);
+    const label = fmtNum(shown) + ' / ' + fmtNum(span) + ' EXP';
+    let note = '';
+    if (lv === 0 && total >= 100) note = '설문 1단계 완료 시 Lv.1';
+    else if (lv === 2 && within >= span) note = 'Lv.3 준비 중';
+    const text = lv === 0 && note ? label + ' · ' + note
+      : lv === 2 && note ? label + ' (' + note + ')'
+        : label;
+    return { level: lv, start: start, end: end, span: span, shown: shown, total: total, pct: pct, label: label, note: note, text: text, full: shown >= span };
+  }
+  let hudCopyTimer = 0;
+  function setHudCopyStatus(text) {
+    if (!hudCopyStatus) return;
+    hudCopyStatus.textContent = text || '';
+  }
+  function renderHud() {
+    if (!hud) return;
+    const show = !!(points.loaded && points.token);
+    if (!show) {
+      hud.hidden = true;
+      root.classList.remove('has-hud');
+      root.style.removeProperty('--beagu-bw-hud-h');
+      return;
+    }
+    const bar = hudExpBar(points.exp, points.level);
+    if (hudLevel) hudLevel.textContent = 'Lv.' + bar.level;
+    if (hudBallsValue) hudBallsValue.textContent = fmtNum(points.balls);
+    if (hudMemberLabel) hudMemberLabel.textContent = HUD_IDENTITY_LABEL;
+    const memberId = String(points.memberNumber || '').trim();
+    if (hudMemberValue) hudMemberValue.textContent = memberId || '—';
+    if (hudMember) {
+      hudMember.disabled = !memberId;
+      hudMember.title = memberId ? HUD_IDENTITY_LABEL + ' 복사' : HUD_IDENTITY_LABEL + ' 없음';
+      hudMember.setAttribute('aria-label', HUD_IDENTITY_LABEL + ' ' + (memberId || '없음') + ' 복사');
+    }
+    if (hudExpText) hudExpText.textContent = bar.text;
+    if (hudExpFill) hudExpFill.style.width = bar.pct + '%';
+    if (hudExpTrack) {
+      hudExpTrack.setAttribute('aria-valuemin', '0');
+      hudExpTrack.setAttribute('aria-valuemax', String(bar.span));
+      hudExpTrack.setAttribute('aria-valuenow', String(bar.shown));
+      hudExpTrack.setAttribute('aria-valuetext', bar.text);
+    }
+    hud.hidden = false;
+    root.classList.add('has-hud');
+    const syncHudHeight = () => {
+      try { root.style.setProperty('--beagu-bw-hud-h', Math.ceil(hud.getBoundingClientRect().height + 6) + 'px'); } catch (_) {}
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(syncHudHeight); else syncHudHeight();
+  }
+  if (hudMember) hudMember.addEventListener('click', () => {
+    const memberId = String(points.memberNumber || '').trim();
+    if (!memberId) return;
+    const done = (ok) => {
+      setHudCopyStatus(ok ? HUD_IDENTITY_LABEL + '를 복사했어요' : '복사하지 못했어요');
+      clearTimeout(hudCopyTimer);
+      hudCopyTimer = setTimeout(() => setHudCopyStatus(''), 1800);
+    };
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(memberId).then(() => done(true), () => done(false));
+      } else done(false);
+    } catch (_) { done(false); }
+  });
+
+  /* ---------- v2.02.28p 비서 볼리 — 살아있는 단문 말풍선 · 보상 획득 알림 ----------
+   * 단문 풀은 여기 한 곳에서 고친다(전자책 홍보 한 줄 등 추가하기 쉽게).
+   * 함수면 그 자리에서 문자열을 계산해 빈 값이면 건너뛴다(로그인 회원의 경험지·배구공 한 줄). */
+  const PROACTIVE_LINES = [
+    () => '선생님의 비서 볼리예요!',
+    () => (points.loaded && Number.isFinite(points.exp) && Number.isFinite(points.balls)
+      ? '지금 경험치는 ' + points.exp.toLocaleString('ko-KR') + ' EXP, 배구공은 ' + points.balls.toLocaleString('ko-KR') + '개예요 🏐' : ''),
+    () => '메뉴의 챌린지에서는 동료 초대와 미션을 할 수 있어요!',
+    () => '가끔 페이지에서 돌아다니는 배구공을 잡으면 배구공을 수집할 수 있어요!',
+    () => '인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요 🎒',
+    () => '나중에는 스토어에서 전자책도 만나볼 수 있어요 📚',
+  ];
+  const QUIET_KEY = 'beagu-bolly-quiet-v1';
+  const points = { token: null, exp: null, balls: null, level: null, memberNumber: '', loaded: false };
+  let quiet = false;
+  try { quiet = localStorage.getItem(QUIET_KEY) === '1'; } catch (_) {}
+  let proactiveIndex = 0, bubbleTimer = 0, bubbleHideTimer = 0;
+  function setQuiet(next) {
+    quiet = next === true;
+    try { if (quiet) localStorage.setItem(QUIET_KEY, '1'); else localStorage.removeItem(QUIET_KEY); } catch (_) {}
+    if (quietToggle) {
+      quietToggle.setAttribute('aria-pressed', String(quiet));
+      quietToggle.textContent = quiet ? '🔕' : '🔔';
+      quietToggle.title = quiet ? '말풍선 안내 켜기' : '말풍선 안내 끄기';
+      quietToggle.setAttribute('aria-label', quietToggle.title);
+    }
+    if (quiet) {
+      clearTimeout(bubbleTimer); clearTimeout(bubbleHideTimer);
+      if (bubble) { bubble.classList.remove('is-show'); bubble.hidden = true; }
+    } else scheduleProactive(2400);
+  }
+  function showProactiveBubble() {
+    if (quiet || state.open || !bubble || !bubbleText) return;
+    const pool = PROACTIVE_LINES.map((f) => { try { return String(typeof f === 'function' ? f() : f || '').trim(); } catch (_) { return ''; } }).filter(Boolean);
+    if (!pool.length) return;
+    const text = pool[proactiveIndex % pool.length];
+    proactiveIndex += 1;
+    bubbleText.textContent = text;
+    bubble.hidden = false;
+    bubble.classList.add('is-show');
+    clearTimeout(bubbleHideTimer);
+    bubbleHideTimer = setTimeout(() => { bubble.classList.remove('is-show'); bubble.hidden = true; }, 4600);
+  }
+  function scheduleProactive(delay) {
+    clearTimeout(bubbleTimer);
+    if (quiet || state.open) return;
+    bubbleTimer = setTimeout(() => {
+      showProactiveBubble();
+      scheduleProactive(12000 + Math.floor(Math.random() * 4000));
+    }, Math.max(0, delay));
+  }
+
+  /* ---------- v2.02.28p 메이플식 보상 획득 말풍선 알림 (+N 🏐 / +N EXP) ----------
+   *  · window.BeaguBollyWidget.announceGain({ balls, exp })
+   *  · CustomEvent('beagu:reward-gain', { detail: { balls, exp } })
+   *  · points_summary 증가분 자동 감지(설문·적립코드·초대·게임 등 어느 페이지에서든) */
+  let gainTimer = 0;
+  const gainQueue = [];
+  function showGainQueue() {
+    if (!gainEl || gainTimer) return;
+    const next = gainQueue.shift();
+    if (!next) return;
+    if (bubble) { bubble.classList.remove('is-show'); bubble.hidden = true; }
+    gainEl.textContent = next.text;
+    gainEl.hidden = false;
+    gainEl.classList.remove('is-show');
+    void gainEl.offsetWidth;
+    gainEl.classList.add('is-show');
+    gainEl.classList.toggle('is-note', next.note === true);
+    gainTimer = setTimeout(() => {
+      gainEl.classList.remove('is-show'); gainEl.hidden = true; gainTimer = 0;
+      if (gainQueue.length) showGainQueue();
+    }, next.note === true ? 3400 : 2500);
+  }
+  function announceGain(payload) {
+    const d = payload && typeof payload === 'object' ? payload : {};
+    const balls = Math.max(0, Math.floor(Number(d.balls) || 0));
+    const exp = Math.max(0, Math.floor(Number(d.exp) || 0));
+    if (!balls && !exp) return false;
+    const parts = [];
+    if (exp) parts.push('+ ' + exp.toLocaleString('ko-KR') + ' EXP');
+    if (balls) parts.push('+ ' + balls.toLocaleString('ko-KR') + ' 🏐');
+    gainQueue.push({ text: parts.join('   ') });
+    showGainQueue();
+    return true;
+  }
+  function announceNote(text) {
+    const t = String(text || '').trim();
+    if (!t) return;
+    gainQueue.push({ text: t.slice(0, 140), note: true });
+    showGainQueue();
+  }
+  window.addEventListener('beagu:reward-gain', (event) => {
+    try { announceGain(event && event.detail ? event.detail : {}); } catch (_) {}
+  });
+
+  function fmtNum(n) { const v = Number(n); return Number.isFinite(v) ? v.toLocaleString('ko-KR') : '0'; }
+  async function fetchPointsSummary() {
+    const token = qaSessionToken();
+    if (!token) return null;
+    try {
+      const res = await fetch(LEVEL_API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json', 'X-Beagu-Session': token }, body: JSON.stringify({ action: 'points_summary' }) });
+      if (!res.ok) return null;
+      const d = await res.json().catch(() => null);
+      if (!d || d.ok === false) return null;
+      return {
+        token,
+        exp: Number.isFinite(Number(d.exp_points)) ? Number(d.exp_points) : Number(d.earned_points ?? 0),
+        balls: Number(d.total_points ?? 0),
+        level: Number(d.effective_level ?? d.level ?? 0),
+        memberNumber: String(d.personal_code ?? d.member_number ?? '').trim(),
+      };
+    } catch (_) { return null; }
+  }
+  // 로그인 회원이면 경험치·배구공을同步해 동적 한 줄과 증가분 알림에 쓴다.
+  let pointsSyncTimer = 0, pointsSyncWanted = false;
+  async function syncPoints(announce) {
+    pointsSyncWanted = false;
+    const next = await fetchPointsSummary();
+    if (!next) {
+      if (!qaSessionToken()) { points.token = ''; points.loaded = false; points.exp = null; points.balls = null; points.memberNumber = ''; renderHud(); }
+      return;
+    }
+    const prev = points.token === next.token && points.loaded ? points : null;
+    const expGain = prev ? Math.max(0, next.exp - prev.exp) : 0;
+    const ballGain = prev ? Math.max(0, next.balls - prev.balls) : 0;
+    Object.assign(points, next, { loaded: true });
+    renderHud();
+    if (announce && prev && (expGain > 0 || ballGain > 0)) announceGain({ balls: ballGain, exp: expGain });
+  }
+  function queuePointsSync(announce) {
+    if (announce) pointsSyncWanted = true;
+    clearTimeout(pointsSyncTimer);
+    pointsSyncTimer = setTimeout(() => { void syncPoints(pointsSyncWanted); }, 350);
+  }
+  for (const ev of ['beagu:level-state-change', 'beagu:level-state-updated', 'beagu:participation-authenticated', 'beagu:participation-logged-out']) {
+    window.addEventListener(ev, () => queuePointsSync(true));
+  }
+  window.addEventListener('focus', () => queuePointsSync(true));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) queuePointsSync(true); });
+
+  const state = { open: false, chat: [], busy: false, askText: '', items: null, itemsError: false, statusLoaded: false, seq: 0,
+    issue: null, threadId: '', historyMember: false, historyLoaded: false };
   // v2.02.21 대화 세대 — 닫기·새 대화마다 하나씩 올린다. 세대가 다른 늦은 응답은 lastQuestion·대화·busy에 반영하지 않는다.
   let chatGen = 0;
 
@@ -380,6 +648,8 @@
     if (/^["'‘’“”「」]?\s*불편\s*사항\s*관리자\s*["'‘’“”「」]?\s*[:,]?\s*/.test(t) && /(?:라고|이라고)\s*(?:치면|하면|부르면|시작|외치|말하|쓰면|생각)|명령이라고/.test(t)) return 'school';
     // v2.02.10: 참여코드를 아는데 회원번호를 모르는 경우(참여코드 확인 카드)가 먼저다.
     if (needsCodeLookup(t)) return 'school';
+    // v2.02.28p: 옛 초대링크를 채팅 입력창에 붙여 넣으면 즉시 계정 복구로 간다.
+    if (legacyInviteIntent(t)) return 'legacy_invite';
     // v2.02.10: 회원번호 분실·재발급은 참여코드 규칙보다 먼저 재발급 카드로 간다(「설문 후 참여코드를 잊어버렸어」 포함).
     if (memberLostText(t)) return 'member_lost';
     if (/참여\s*코드|적립\s*코드/.test(t) && !/등록이\s*안|안\s*돼|안돼|오류|버그/.test(t)) return 'school';
@@ -519,13 +789,13 @@
         ${status}
       </div>`;
     }
-    if (c.type === 'issue') {
-      const chips = ['회원증이 안 보여요', '적립코드 등록이 안 돼요', '버튼이 안 눌러져요'];
-      return `<div class="beagu-bw-inline-card" data-card="issue">
-        <div class="beagu-bw-chips">${chips.map((t) => `<button type="button" class="beagu-bw-chip" data-issue-chip="${i}" data-text="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-        <textarea class="beagu-bw-textarea" data-issue-text="${i}" maxlength="1000" placeholder="어떤 점이 불편했나요?">${esc(c.body || '')}</textarea>
-        <p class="beagu-bw-fine">지금 화면: ${esc(pageLabel())} · 이 화면 주소도 함께 남아요.</p>
-        <button type="button" class="beagu-bw-btn primary" data-card-submit="${i}" ${c.busy ? 'disabled' : ''}>접수하기</button>
+    if (c.type === 'legacy') {
+      const hasDevice = legacyVisitorId() !== '';
+      return `<div class="beagu-bw-inline-card" data-card="legacy">
+        <label class="beagu-bw-field"><span>옛 초대링크 주소 또는 8자리 코드</span><input class="beagu-bw-input" data-legacy-ref="${i}" type="text" maxlength="300" autocomplete="off" placeholder="예: https://baeguindex.com/r/#AbCd1234" value="${esc(c.ref || '')}"></label>
+        <p class="beagu-bw-note">예전에 동료에게 보냈던 초대링크만 알려 주시면 회원번호를 되찾아 드려요. 참여코드·학교 이름은 묻지 않아요.</p>
+        <button type="button" class="beagu-bw-btn primary" data-card-submit="${i}" ${c.busy ? 'disabled' : ''}>회원번호 되찾기</button>
+        ${hasDevice ? `<button type="button" class="beagu-bw-btn" data-legacy-device="${i}" ${c.busy ? 'disabled' : ''}>이 기기 기록으로 바로 찾기</button>` : ''}
         ${status}
       </div>`;
     }
@@ -533,14 +803,15 @@
   }
 
   function messageHtml(m, i) {
-    if (m.role === 'user') return `<div class="beagu-bw-row-user"><div class="beagu-bw-msg user"><p>${esc(m.text)}</p></div></div>`;
+    if (m.role === 'user') return `<div class="beagu-bw-row-user"><div class="beagu-bw-msg user${m.restored ? ' is-restored' : ''}"><p>${esc(m.text)}</p></div></div>`;
     const chips = (m.chips || []).length
       ? `<div class="beagu-bw-followups" aria-label="빠른 선택">${m.chips.map((c, j) => (c.act
-        ? `<button type="button" class="beagu-bw-chip" data-quick="${esc(c.act)}">${esc(c.label)}</button>`
+        ? `<button type="button" class="beagu-bw-chip" data-quick="${esc(c.act)}"${c.text ? ` data-quick-text="${esc(c.text)}"` : ''}>${esc(c.label)}</button>`
         : `<button type="button" class="beagu-bw-chip" data-question="${esc(c.question || c)}" data-followup-index="${i}">${esc(c.label || c.question)}</button>`)).join('')}</div>` : '';
     const links = (m.links || []).length
       ? `<div class="beagu-bw-links">${m.links.map((l) => `<a class="beagu-bw-link" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('')}</div>` : '';
     const card = cardHtml(m, i);
+    const restoredTag = m.restored ? `<span class="beagu-bw-restored-tag">이전 대화${m.at ? ' · ' + esc(shortDate(m.at)) : ''}</span>` : '';
     const codeCard = m.codeAsk && !m.codeDone
       ? `<div class="beagu-bw-code-card"><p>예전 참여코드나 적립코드를 입력하면 회원번호를 바로 확인해 드려요.</p><div class="beagu-bw-row"><input class="beagu-bw-input" data-code-input="${i}" type="text" maxlength="120" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="회원번호·적립코드 입력" aria-label="회원번호 또는 적립코드" value="${esc(m.codeDraft || '')}"><button type="button" class="beagu-bw-btn small primary" data-code-submit="${i}" ${m.codePending ? 'disabled' : ''}>회원번호 확인</button></div><p class="beagu-bw-code-status${m.codeError ? ' is-error' : ''}" role="status" aria-live="polite">${esc(m.codeStatus || '')}</p></div>` : '';
     const codeDone = m.codeResult ? `<div class="beagu-bw-code-result">회원번호 <b>${esc(m.codeResult)}</b> — 꼭 적어 두거나 기억해 주세요.</div>` : '';
@@ -550,7 +821,7 @@
     const lostIssued = m.lostIssued
       ? `<div class="beagu-bw-result beagu-bw-issued"><div class="beagu-bw-issued-head">${m.lostIssued.duplicate ? '이미 발급된 회원번호가 있어요 ✅' : '설문 참여가 확인돼서 새 회원번호를 바로 발급했어요 ✅'} (접수 #${esc(m.lostIssued.id)}번)</div><div>새 회원번호 <b>${esc(m.lostIssued.code)}</b> · 누적 배구공 200개 · Lv.2</div><div class="beagu-bw-issued-next">이 번호로 회원증에서 로그인하면 배구공 200개와 Lv.2 혜택을 바로 받을 수 있어요. 꼭 적어 두거나 기억해 주세요. 회원번호와 설문 학교·응답은 서로 연결되지 않아요.</div></div>`
       : '';
-    return `<div class="beagu-bw-row-bot"><span class="beagu-bw-avatar" aria-hidden="true">${MASCOT_MINI}</span><div class="beagu-bw-bubble-col"><div class="beagu-bw-msg bot${m.pending ? ' is-pending' : ''}"><div class="beagu-bw-bot-text">${m.pending ? esc(m.text) : botTextHtml(m.text)}</div>${card}${lostIssued}${codeCard}${codeDone}${mineBlock}${links}</div>${chips}${feedbackHtml(m, i)}</div></div>`;
+    return `<div class="beagu-bw-row-bot"><span class="beagu-bw-avatar" aria-hidden="true">${MASCOT_MINI}</span><div class="beagu-bw-bubble-col">${restoredTag}<div class="beagu-bw-msg bot${m.pending ? ' is-pending' : ''}${m.restored ? ' is-restored' : ''}"><div class="beagu-bw-bot-text">${m.pending ? esc(m.text) : botTextHtml(m.text)}</div>${card}${lostIssued}${codeCard}${codeDone}${mineBlock}${links}</div>${chips}${feedbackHtml(m, i)}</div></div>`;
   }
 
   /* ---------- v2.02.11 답변 실전 반응 지표 — 👍 도움 됐어요 / 👎 아쉬워요 · 후속 질문 클릭 ---------- */
@@ -659,6 +930,7 @@
 
   const QUICK_CHIPS = [
     { label: '🪪 회원번호 재발급', act: 'lost' },
+    { label: '🔗 옛 초대링크로 찾기', act: 'legacy' },
     { label: '🔑 회원번호 찾기', act: 'code' },
     { label: '🛠️ 웹 불편·문의 남기기', act: 'issue' },
     { label: '📋 내 접수 상태', act: 'mine' }
@@ -667,21 +939,186 @@
   function startChat() {
     chatGen += 1;
     state.busy = false;
-    state.chat = [{ role: 'bot', text: '웹사이트를 이용하다 불편한 점이나 회원증 문제가 있으면 저에게 바로 알려 주세요! (학교·배구지수 질문도 여기서 바로 답해 드려요)', chips: QUICK_CHIPS.slice() }];
+    state.issue = null;
+    const chips = QUICK_CHIPS.slice();
+    // v2.02.28p: 이 기기에 옛 방문 기록(visitor_id)이 있으면 링크 없이도 한 번에 되찾을 수 있게 입구를 띄운다.
+    if (legacyVisitorId()) chips.push({ label: '🔗 이 기기 기록으로 회원번호 찾기', act: 'legacy-device' });
+    state.chat = [{ role: 'bot', text: '웹사이트를 이용하다 불편한 점이나 회원증 문제가 있으면 저에게 바로 알려 주세요! (학교·배구지수 질문도 여기서 바로 답해 드려요)', chips }];
+  }
+
+  /* ---------- v2.02.28p 옛 초대링크 · 같은 기기 기록으로 회원번호 되찾기 ----------
+   *  · 같은 기기(localStorage 'beagu-visitor-v1' UUID)만으로도 복구된다.
+   *  · 다른 기기는 옛 초대링크(주소 전체 · 8자리 short_code · 64hex · UUID) 하나만 넣으면 된다.
+   *  · 설문 학교명·시기·참여코드는 묻지 않는다. */
+  function legacyVisitorId() {
+    try {
+      const v = String(localStorage.getItem('beagu-visitor-v1') || '').trim().toLowerCase();
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v) ? v : '';
+    } catch (_) { return ''; }
+  }
+  // 입력 문장에서 옛 초대링크(URL·#CODE · ?ref=CODE · 64hex · UUID · 8자리 코드)만 뽑아낸다.
+  function extractLegacyInvite(text) {
+    const raw = String(text || '').trim().slice(0, 400);
+    if (!raw) return '';
+    let m = raw.match(/[?&](?:ref|invite)=([A-Za-z0-9_-]{8}|[a-fA-F0-9]{64})(?![A-Za-z0-9_-])/);
+    if (m) return m[1];
+    m = raw.match(/#([A-Za-z0-9_-]{8}|[a-fA-F0-9]{64})(?![A-Za-z0-9_-])/);
+    if (m) return m[1];
+    m = raw.match(/\/(?:r|ref)\/(?:index\.html)?#?([A-Za-z0-9_-]{8})(?![A-Za-z0-9_-])/);
+    if (m) return m[1];
+    m = raw.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/);
+    if (m) return m[0].toLowerCase();
+    m = raw.match(/\b[a-fA-F0-9]{64}\b/);
+    if (m) return m[0].toLowerCase();
+    if (/^[A-Za-z0-9_-]{8}$/.test(raw) && /[0-9]/.test(raw) && /[A-Za-z]/.test(raw)) return raw;
+    return '';
+  }
+  const LEGACY_LINK_HINT = /baeguindex\.com|\/r\/#|\?ref=|초대\s*링크|초대\s*코드|초대링크/;
+  function legacyInviteIntent(text) {
+    const t = String(text || '');
+    if (!t) return false;
+    if (extractLegacyInvite(t) && (LEGACY_LINK_HINT.test(t) || /^[A-Za-z0-9_-]{8}$/.test(t.trim()) || /^[0-9a-fA-F-]{32,36}$/.test(t.trim()) || /^[a-fA-F0-9]{64}$/.test(t.trim()))) return true;
+    return /옛\s*초대|초대\s*링크로|초대링크로/.test(t);
+  }
+  async function legacyRecoverRequest(payload) {
+    try {
+      const res = await fetch(LEVEL_API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ action: 'legacy_recover' }, payload || {})) });
+      const data = await res.json().catch(() => null);
+      return { ok: res.ok, status: res.status, data: data || {} };
+    } catch (_) { return { ok: false, status: 0, data: {} }; }
+  }
+  // 복구 성공: 새 세션을 저장하고 화면에 로그인 상태를 알긴다(다른 스크립트들이 듣는 이벤트).
+  function storeRecoveredSession(data) {
+    const token = typeof data.token === 'string' && /^[a-f0-9]{64}$/.test(data.token) ? data.token : '';
+    const level = Number(data.level) || 0;
+    if (!token) return false;
+    try {
+      if (level >= 1) { localStorage.setItem('beagu-level-session-v1', token); localStorage.removeItem('beagu-member-login-session-v2'); }
+      else { localStorage.setItem('beagu-member-login-session-v2', token); localStorage.removeItem('beagu-level-session-v1'); }
+    } catch (_) {}
+    try {
+      window.dispatchEvent(new Event('beagu:level-state-change'));
+      window.dispatchEvent(new CustomEvent('beagu:participation-authenticated', { detail: { token, level, authKind: 'personal' } }));
+    } catch (_) {}
+    return true;
+  }
+  function recoveredBubble(data, mode) {
+    const via = mode === 'device' ? '이 기기에 남아 있던 예전 기록으로' : '옛 초대링크로';
+    return {
+      text: via + ' 회원번호를 되찾았어요 ✅\n새 회원번호 ' + String(data.member_number || '') + ' · 경험치 ' + fmtNum(data.exp_points ?? 0) + ' EXP · 배구공 ' + fmtNum(data.total_points ?? 0) + '개 · Lv.' + (Number(data.level) || 0) + '\n이 번호로 바로 로그인됐어요. 꼭 적어 두거나 기억해 주세요.' + (data.valid_referrals ? '\n예전 초대 실적 ' + data.valid_referrals + '명도 함께 챙겼어요.' : ''),
+      chips: [{ label: '📋 내 접수 상태', act: 'mine' }, { label: '🪪 회원증에서 보기', act: 'open-card' }],
+      recovered: data.member_number || '',
+    };
+  }
+  async function recoverLegacyFrom(payload, botMsg, gen) {
+    botMsg.pending = true; botMsg.text = '예전 기록을 찾고 있어요…';
+    render();
+    const res = await legacyRecoverRequest(payload);
+    if (gen !== chatGen) return;
+    botMsg.pending = false;
+    if (res.ok && res.data && res.data.ok === true && res.data.member_number) {
+      storeRecoveredSession(res.data);
+      Object.assign(botMsg, { text: '', chips: [] }, recoveredBubble(res.data, res.data.mode));
+      queuePointsSync(false);
+      return;
+    }
+    const err = String(res.data && res.data.error || '');
+    botMsg.text = err === 'REF_NOT_FOUND' ? '그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 예전에 쓰던 기기인지 확인해 주세요.'
+      : err === 'REF_REQUIRED' ? '옛 초대링크 주소나 8자리 코드를 알려 주세요. (예: https://baeguindex.com/r/#AbCd1234)'
+      : err === 'RATE_LIMITED' ? '잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요.'
+      : res.status === 0 ? '연결이 잠시 끊겼어요. 잠시 후 다시 시도해 주세요.'
+      : '지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
+    botMsg.chips = [{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }];
+  }
+
+  /* ---------- v2.02.28p 말풍선 웹 불편 접수 — 볼리가 말풍선으로 묻고 말풍선으로 답한다 ----------
+   *  · 기능(beagu-web-feedback-v1 submit · kind web_issue · 유형 선택 · 완료 안내)은 그대로 유지한다.
+   *  · 입력 폼(긴 textarea) 대신 대화 말풍선 칩과 입력창으로 주고받는다. */
+  const ISSUE_TYPE_CHIPS = ['회원증이 안 보여요', '적립코드 등록이 안 돼요', '버튼이 안 눌러져요', '화면이 잘려 보여요', '글자가 깨져 보여요'];
+  function openIssueFlow(prefillBody) {
+    const body0 = String(prefillBody || '').trim();
+    if (body0) {
+      state.issue = { step: 'detail', body: body0.slice(0, 900), detail: '', busy: false };
+      return pushBot({
+        text: '말풍선으로 받았어요. 「' + body0.slice(0, 160) + '」\n더 알려 주실 내용이 있으면 입력창에 적어 주세요. 바로 접수해도 돼요.',
+        chips: [{ label: '이대로 접수하기', act: 'issue-submit' }, { label: '취소', act: 'issue-cancel' }]
+      });
+    }
+    state.issue = { step: 'describe', body: '', detail: '', busy: false };
+    return pushBot({
+      text: '불편했던 점을 말풍선으로 알려 주세요. 아래 말풍선을 고르거나, 입력창에 직접 적어도 돼요.',
+      chips: ISSUE_TYPE_CHIPS.map((t) => ({ label: t, act: 'issue-pick', text: t })).concat([{ label: '✖ 취소', act: 'issue-cancel' }])
+    });
+  }
+  function issueSetBody(text) {
+    const body0 = String(text || '').trim().slice(0, 900);
+    if (!body0) return;
+    state.issue = { step: 'detail', body: body0, detail: '', busy: false };
+    pushBot({
+      text: '고마워요. 더 알려 주실 내용이 있으면 입력창에 적어 주세요. (예: 어느 화면에서 · 어떤 버튼을 눌렀을 때)\n지금 화면: ' + pageLabel(),
+      chips: [{ label: '이대로 접수하기', act: 'issue-submit' }, { label: '취소', act: 'issue-cancel' }]
+    });
+  }
+  function issueAddDetail(text) {
+    if (!state.issue) return;
+    state.issue.step = 'confirm';
+    state.issue.detail = String(text || '').trim().slice(0, 400);
+    pushBot({
+      text: '이렇게 접수할게요.\n· ' + state.issue.body.slice(0, 300) + (state.issue.detail ? '\n· ' + state.issue.detail : '') + '\n· 화면: ' + pageLabel(),
+      chips: [{ label: '접수하기', act: 'issue-submit' }, { label: '취소', act: 'issue-cancel' }]
+    });
+  }
+  async function submitIssueFlow() {
+    if (!state.issue || state.issue.busy) return;
+    const bodyText = [state.issue.body, state.issue.detail].filter(Boolean).join('\n').slice(0, 1000);
+    if (bodyText.trim().length < 2) {
+      pushBot({ text: '어떤 점이 불편했는지 두 글자 이상 알려 주세요.', chips: ISSUE_TYPE_CHIPS.slice(0, 3).map((t) => ({ label: t, act: 'issue-pick', text: t })) });
+      state.issue.step = 'describe'; state.issue.body = '';
+      render();
+      return;
+    }
+    state.issue.busy = true;
+    const gen = chatGen;
+    const botMsg = pushBot({ text: '접수하고 있어요…', pending: true });
+    render();
+    try {
+      const res = await api({ action: 'submit', device_id: deviceId(), kind: 'web_issue', page: pageLabel().slice(0, 200), body: bodyText });
+      if (gen !== chatGen) return;
+      botMsg.pending = false;
+      if (res.ok && res.data && res.data.ok !== false) {
+        state.issue = null;
+        botMsg.text = '접수됐어요 ✅ 웹 불편 #' + res.data.id + '번으로 받았어요. 확인해서 고치면 「📋 내 접수 상태」에서 알려 드릴게요.';
+        botMsg.chips = [{ label: '📋 내 접수 상태', act: 'mine' }];
+        void loadStatus();
+      } else {
+        if (state.issue) state.issue.busy = false;
+        const err = String(res.data && res.data.error || '');
+        botMsg.text = err === 'RATE_LIMITED' ? rateLimitNotice(res) : (res.status === 503 || !res.status ? '지금은 접수할 수 없어요. 잠시 후 다시 시도해 주세요.' : '접수하지 못했어요. 입력한 내용을 확인하고 다시 시도해 주세요.');
+        botMsg.chips = [{ label: '다시 접수하기', act: 'issue-submit' }];
+      }
+    } catch (_) {
+      if (gen !== chatGen) return;
+      if (state.issue) state.issue.busy = false;
+      botMsg.pending = false;
+      botMsg.text = '연결이 잠시 끊겼어요. 잠시 후 다시 시도해 주세요.';
+      botMsg.chips = [{ label: '다시 접수하기', act: 'issue-submit' }];
+    }
+    if (state.open) render();
   }
 
   /* ---------- 대화 동작 ---------- */
   function openLostFlow(prefillSchool) {
     const m = pushBot({
-      text: '회원번호가 기억나지 않으시군요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 확인해서 새 회원번호를 발급해 드려요.',
+      text: '회원번호가 기억나지 않으시군요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 확인해서 새 회원번호를 발급해 드려요. 예전에 동료에게 보냈던 초대링크가 기억난다면 그 링크로 더 빠르게 되찾을 수도 있어요.',
+      chips: [{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }],
       card: { type: 'lost', school: prefillSchool || '', date: '', status: '', error: false, busy: false, done: false }
     });
     return m;
   }
-  function openIssueFlow(prefillBody) {
+  function openLegacyFlow(prefillRef) {
     const m = pushBot({
-      text: '불편했던 점을 알려 주세요. 아래에 적어 주시면 확인해서 고쳐 볼게요.',
-      card: { type: 'issue', body: prefillBody || '', status: '', error: false, busy: false, done: false }
+      text: '예전에 동료에게 보냈던 초대링크만 알려 주시면 회원번호를 되찾아 드려요. 링크 주소 전체를 그대로 붙여 넣어도 되고, 8자리 코드만 적어도 돼요. 참여코드·학교 이름은 묻지 않아요.',
+      card: { type: 'legacy', ref: prefillRef || '', status: '', error: false, busy: false, done: false }
     });
     return m;
   }
@@ -699,12 +1136,31 @@
     render();
     const kind = classify(text);
     try {
+      // v2.02.28p 말풍선 웹 불편 접수: 진행 중이면 다음 말풍선을 본문·덧붙이기로 받는다.
+      if (state.issue && (state.issue.step === 'describe' || state.issue.step === 'detail')) {
+        if (state.issue.step === 'describe') issueSetBody(text);
+        else issueAddDetail(text);
+        render();
+        return;
+      }
+      // v2.02.28p 옛 초대링크 URL·8자리 코드를 채팅 입력창에 그대로 붙여 넣으면 즉시 복구한다.
+      if (kind === 'legacy_invite') {
+        const ref = extractLegacyInvite(text);
+        const botMsg = pushBot({ text: '예전 기록을 찾고 있어요…', pending: true });
+        render();
+        await recoverLegacyFrom({ ref, ...(legacyVisitorId() ? { visitor_id: legacyVisitorId() } : {}) }, botMsg, gen);
+        render();
+        return;
+      }
       // v2.02.19: 「배구토스게임」「게임하고 싶어」 등 직접 게임 요청 — Edge(ask)·일일 한도 차감 없이
       // 하나뿐인 볼리 토스 게임 창을 바로 띄운다(이미 열린 게임이 있으면 그 게임을 이어 간다).
       if (tossGameIntentText(text)) {
         pushBot({ text: '좋아요! 볼리와 배구 토스 게임하면서 기다려요. 🏐 떨어지는 볼리를 쳐서 띄우고, 하단 채팅창에 닿으면 져요. 끝내고 싶을 때는 「종료하기」를 누르면 돼요.' });
         render();
         widgetTossOpen({ mode: 'manual', label: '끝내려면 오른쪽 위 「종료하기」를 눌러요' });
+      } else if (kind === 'legacy') {
+        openLegacyFlow(extractLegacyInvite(text));
+        render();
       } else if (kind === 'member_lost') {
         openLostFlow('');
         render();
@@ -768,10 +1224,18 @@
       const testSource = qaTestSource();
       if (testSource) { payload.is_test = true; payload.source_kind = testSource; }
       if (lastQuestion) payload.previous_question = lastQuestion;
+      // v2.02.28p: 회원번호로 로그인한 개인 회원의 질문은 대화 기록에 저장한다(다음에 위젯을 열면 이전 대화 복원).
+      // 시험 질문(ai_test·owner)과 비회원은 저장하지 않는다.
+      const historyMember = state.historyMember === true && !!token && !testSource;
+      if (historyMember) {
+        payload.save_history = true;
+        if (state.threadId) payload.thread_id = state.threadId;
+      }
       const res = await qaAskFetch(headers, payload);
       const data = await res.json().catch(() => null);
       // v2.02.21: 닫기·새 대화(세대 증가) 뒤 도착한 이전 질문의 응답은 버린다 — lastQuestion·대화에 남기지 않는다.
       if (gen !== chatGen) return;
+      if (data && typeof data.thread_id === 'string' && /^[0-9a-f-]{36}$/i.test(data.thread_id)) state.threadId = data.thread_id;
       lastQuestion = question;
       botMsg.pending = false;
       if (!data) { botMsg.text = '답을 받지 못했어요. 잠시 후 다시 물어보거나 아래에서 직접 찾아보세요.'; botMsg.links = QA_FAILURE_LINKS; }
@@ -864,30 +1328,54 @@
       }
       return;
     }
-    if (c.type === 'issue') {
-      const text = String(c.body || '').trim();
-      if (text.length < 2) { c.status = '어떤 점이 불편했는지 두 글자 이상 적어 주세요.'; c.error = true; render(); return; }
-      c.busy = true; c.error = false; c.status = '접수하고 있어요…'; render();
-      try {
-        const res = await api({ action: 'submit', device_id: deviceId(), kind: 'web_issue', page: pageLabel().slice(0, 200), body: text });
-        if (gen !== chatGen) return;
-        c.busy = false;
-        if (res.ok && res.data.ok !== false) {
-          c.done = true;
-          m.text = '접수됐어요 ✅ 웹 불편 #' + res.data.id + '번으로 받았어요. 확인해서 고치면 「📋 내 접수 상태」에서 알려 드릴게요.';
-          pushBot({ text: '같은 브라우저에서 이 창을 다시 열면 「📋 내 접수 상태」에서 진행 상황을 볼 수 있어요.', chips: [{ label: '📋 내 접수 상태', act: 'mine' }] });
-          void loadStatus();
-          render();
-        } else {
-          const err = String(res.data && res.data.error || '');
-          c.status = err === 'RATE_LIMITED' ? rateLimitNotice(res) : (res.status === 503 || !res.status ? '지금은 접수할 수 없어요. 잠시 후 다시 시도해 주세요.' : '접수하지 못했어요. 입력한 내용을 확인하고 다시 시도해 주세요.');
-          c.error = true; render();
-        }
-      } catch (_) {
-        if (gen !== chatGen) return;
-        c.busy = false; c.status = '연결을 확인하고 다시 시도해 주세요.'; c.error = true; render();
+    if (c.type === 'legacy') {
+      const ref = extractLegacyInvite(c.ref || '') || String(c.ref || '').trim();
+      if (!ref) { c.status = '옛 초대링크 주소나 8자리 코드를 알려 주세요. (예: https://baeguindex.com/r/#AbCd1234)'; c.error = true; render(); return; }
+      c.busy = true; c.error = false; c.status = '예전 기록을 찾고 있어요…'; render();
+      const res = await legacyRecoverRequest({ ref, ...(legacyVisitorId() ? { visitor_id: legacyVisitorId() } : {}) });
+      if (gen !== chatGen) return;
+      c.busy = false;
+      if (res.ok && res.data && res.data.ok === true && res.data.member_number) {
+        storeRecoveredSession(res.data);
+        c.done = true;
+        Object.assign(m, { text: '', chips: [] }, recoveredBubble(res.data, res.data.mode));
+        queuePointsSync(false);
+        render();
+        return;
       }
+      const err = String(res.data && res.data.error || '');
+      c.error = true;
+      c.status = err === 'REF_NOT_FOUND' ? '그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지 확인해 주세요.'
+        : err === 'RATE_LIMITED' ? '잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요.'
+        : res.status === 0 ? '연결이 잠시 끊겼어요. 잠시 후 다시 시도해 주세요.'
+        : '지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
+      render();
+      return;
     }
+  }
+
+  // 카드 안 「이 기기 기록으로 바로 찾기」 — localStorage 의 옛 visitor_id만으로 복구한다.
+  async function recoverLegacyDevice(index) {
+    const m = state.chat[index];
+    if (!m || !m.card || m.card.busy) return;
+    const gen = chatGen;
+    const visitor = legacyVisitorId();
+    if (!visitor) { m.card.status = '이 기기에는 예전 기록이 없어요. 옛 초대링크를 알려 주세요.'; m.card.error = true; render(); return; }
+    m.card.busy = true; m.card.error = false; m.card.status = '이 기기의 예전 기록을 찾고 있어요…'; render();
+    const res = await legacyRecoverRequest({ visitor_id: visitor });
+    if (gen !== chatGen) return;
+    m.card.busy = false;
+    if (res.ok && res.data && res.data.ok === true && res.data.member_number) {
+      storeRecoveredSession(res.data);
+      m.card.done = true;
+      Object.assign(m, { text: '', chips: [] }, recoveredBubble(res.data, 'device'));
+      queuePointsSync(false);
+      render();
+      return;
+    }
+    m.card.error = true;
+    m.card.status = '이 기기 기록으로는 예전 회원을 찾지 못했어요. 옛 초대링크를 알려 주세요.';
+    render();
   }
 
   /* ---------- 참여코드 → 회원번호 확인 ---------- */
@@ -975,9 +1463,21 @@
   }
 
   /* ---------- 빠른 선택 동작 ---------- */
-  async function runQuick(act) {
+  async function runQuick(act, extraText) {
     if (state.busy) return;
     if (act === 'lost') { pushUser('회원번호 재발급'); openLostFlow(''); render(); return; }
+    if (act === 'legacy') { pushUser('옛 초대링크로 찾기'); openLegacyFlow(''); render(); return; }
+    if (act === 'legacy-device') {
+      pushUser('이 기기 기록으로 회원번호 찾기');
+      const gen = chatGen;
+      const visitor = legacyVisitorId();
+      if (!visitor) { pushBot({ text: '이 기기에는 예전 기록이 없어요. 옛 초대링크를 알려 주시면 되찾아 드럴게요.', chips: [{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }] }); render(); return; }
+      const botMsg = pushBot({ text: '이 기기의 예전 기록을 찾고 있어요…', pending: true });
+      render();
+      await recoverLegacyFrom({ visitor_id: visitor }, botMsg, gen);
+      render();
+      return;
+    }
     if (act === 'code') {
       pushUser('회원번호 찾기');
       pushBot({ text: '예전 참여코드나 적립코드를 알고 계시면 아래에 입력해 주세요. 바로 회원번호를 확인해 드려요.', codeAsk: true, codeStatus: '', codeError: false, codeDraft: '' });
@@ -985,6 +1485,10 @@
       return;
     }
     if (act === 'issue') { pushUser('웹 불편 접수'); openIssueFlow(''); render(); return; }
+    if (act === 'issue-pick') { pushUser(String(extraText || '')); issueSetBody(extraText); render(); return; }
+    if (act === 'issue-submit') { await submitIssueFlow(); return; }
+    if (act === 'issue-cancel') { state.issue = null; pushUser('취소'); pushBot({ text: '접수를 취소했어요. 다른 불편이 있으면 다시 말해 주세요.', chips: [{ label: '🛠️ 웹 불편·문의 남기기', act: 'issue' }] }); render(); return; }
+    if (act === 'open-card') { try { location.href = 'member-card.html'; } catch (_) {} return; }
     if (act === 'mine') {
       pushUser('내 접수 상태');
       const gen = chatGen;
@@ -1017,15 +1521,10 @@
     }
     const cardSubmit = event.target.closest('[data-card-submit]');
     if (cardSubmit) { void submitCard(Number(cardSubmit.dataset.cardSubmit)); return; }
-    const issueChip = event.target.closest('[data-issue-chip]');
-    if (issueChip) {
-      const idx = Number(issueChip.dataset.issueChip);
-      const m = state.chat[idx];
-      if (m && m.card) { m.card.body = issueChip.dataset.text || ''; render(); }
-      return;
-    }
+    const legacyDevice = event.target.closest('[data-legacy-device]');
+    if (legacyDevice) { void recoverLegacyDevice(Number(legacyDevice.dataset.legacyDevice)); return; }
     const quick = event.target.closest('[data-quick]');
-    if (quick) { void runQuick(quick.dataset.quick); return; }
+    if (quick) { void runQuick(quick.dataset.quick, quick.dataset.quickText || ''); return; }
     const fbBtn = event.target.closest('[data-fb-vote]');
     if (fbBtn) { void voteFeedback(Number(fbBtn.dataset.fbIndex), fbBtn.dataset.fbVote); return; }
     const question = event.target.closest('[data-question]');
@@ -1041,7 +1540,7 @@
     if (!t || !t.dataset) return;
     if (t.dataset.lostSchool !== undefined) { const m = state.chat[Number(t.dataset.lostSchool)]; if (m && m.card) m.card.school = t.value; }
     else if (t.dataset.lostDate !== undefined) { const m = state.chat[Number(t.dataset.lostDate)]; if (m && m.card) m.card.date = t.value; }
-    else if (t.dataset.issueText !== undefined) { const m = state.chat[Number(t.dataset.issueText)]; if (m && m.card) m.card.body = t.value; }
+    else if (t.dataset.legacyRef !== undefined) { const m = state.chat[Number(t.dataset.legacyRef)]; if (m && m.card) m.card.ref = t.value; }
     else if (t.dataset.codeInput !== undefined) { const m = state.chat[Number(t.dataset.codeInput)]; if (m) m.codeDraft = t.value; }
   });
   body.addEventListener('keydown', (event) => {
@@ -1051,6 +1550,7 @@
     const t = event.target;
     if (!t || !t.dataset) return;
     if (t.dataset.codeInput !== undefined) { event.preventDefault(); void submitCodeForMessage(Number(t.dataset.codeInput), t.value); }
+    if (t.dataset.legacyRef !== undefined) { event.preventDefault(); void submitCard(Number(t.dataset.legacyRef)); }
   });
   askInput.addEventListener('input', () => { state.askText = askInput.value; });
   // v2.02.21: 한글 IME 조합 중 Enter는 전송하지 않는다(메인 index.html·school-qa.html과 같은 기준).
@@ -1069,9 +1569,13 @@
     root.classList.add('is-used');
     panel.hidden = false;
     fab.setAttribute('aria-expanded', 'true');
+    if (bubble) { bubble.classList.remove('is-show'); bubble.hidden = true; }
+    clearTimeout(bubbleTimer); clearTimeout(bubbleHideTimer);
     if (!state.chat.length) startChat();
     render();
     void loadStatus();
+    void loadHistoryIntoChat(chatGen);
+    queuePointsSync(false);
     try { askInput.focus({ preventScroll: true }); } catch (_) {}
   }
   function close() {
@@ -1079,18 +1583,26 @@
     state.open = false;
     panel.hidden = true;
     fab.setAttribute('aria-expanded', 'false');
-    // 개인 기록을 남기지 않는다: 창을 닫으면 대화를 비운다.
+    // 개인 기록을 남기지 않는다: 창을 닫으면 대화를 비운다(로그인 회원의 이전 대화는 서버에서 다시 불러온다).
     widgetTossRemove();
     chatGen += 1; // v2.02.21: 닫기 전에 보낸 요청의 늦은 응답이 새 대화에 섞이지 않게 세대를 올린다.
     state.chat = [];
     state.busy = false;
+    state.issue = null;
+    state.historyLoaded = false;
+    state.threadId = '';
+    state.historyMember = false;
     lastQuestion = '';
     state.askText = '';
     askInput.value = '';
+    scheduleProactive(2500);
     try { fab.focus({ preventScroll: true }); } catch (_) {}
   }
   fab.addEventListener('click', () => (state.open ? close() : open()));
   closeBtn.addEventListener('click', close);
+  if (bubbleText) bubbleText.addEventListener('click', () => { if (!state.open) open(); });
+  if (bubbleMute) bubbleMute.addEventListener('click', (event) => { event.stopPropagation(); setQuiet(true); });
+  if (quietToggle) quietToggle.addEventListener('click', () => setQuiet(!quiet));
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && state.open) close(); });
   document.addEventListener('click', (event) => {
     if (!state.open) return;
@@ -1099,10 +1611,190 @@
     close();
   });
 
+  /* ---------- v2.02.28p 회원 이전 대화 자동 불러오기 ----------
+   *  로그인 세션(회원번호)이 있으면 위젯을 열 때 beagu-level-api history 로
+   *  본인의 최근 대화(질문·볼리 답변·링크 칩)를 불러와 대화창에 이어 보여 준다.
+   *  비회원은 개인 기록을 저장하지 않고 닫으면 비운다. */
+  async function loadHistoryIntoChat(gen) {
+    const token = qaSessionToken();
+    if (!token || state.historyLoaded) return;
+    try {
+      const res = await fetch(LEVEL_API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json', 'X-Beagu-Session': token }, body: JSON.stringify({ action: 'history' }) });
+      if (!res.ok) return;
+      const d = await res.json().catch(() => null);
+      if (gen !== chatGen || !d || d.ok !== true) return;
+      state.historyLoaded = true;
+      state.historyMember = d.member === true;
+      state.threadId = typeof d.thread_id === 'string' ? d.thread_id : '';
+      const items = Array.isArray(d.items) ? d.items.slice(-12) : [];
+      const restored = items.map((it) => (it && it.role === 'user'
+        ? { role: 'user', text: String(it.text || ''), restored: true, at: it.at }
+        : { role: 'bot', text: String((it && it.text) || ''), restored: true, at: it && it.at, links: Array.isArray(it && it.links) ? it.links : [], chips: Array.isArray(it && it.chips) ? it.chips.map((c) => ({ label: String(c.label || c.question), question: String(c.question || c.label) })) : [] })).filter((m) => m.text);
+      if (!restored.length) return;
+      state.chat = [
+        { role: 'bot', text: '이전에 나눈 대화를 불러왔어요. 이어서 물어보셔도 돼요.' },
+        ...restored,
+        { role: 'bot', text: '이어서 궁금한 점을 물어보세요!', chips: QUICK_CHIPS.slice() },
+      ];
+      if (state.open) render();
+    } catch (_) {}
+  }
+
+  /* ---------- v2.02.28p 체류 배구공 잡기 (위젯이 있는 모든 페이지 공통) ----------
+   *  · 페이지에 10분(600초) 이상 머무르면 그 뒤 5분(300초)마다 배구공이 한 번씩
+   *    상자(카드·패널) 경계를 따라 위에서 아래로 굴러간다.
+   *  · 클릭·터치로 잡으면 beagu-level-api stay_ball_award → 배구공 +1(EXP 0) · 비서 볼리 말풍선에 +1 🏐.
+   *  · 비회원은 로그인 안내만. 서버가 최소 4분 30초 간격·하루 12개를 확인한다.
+   *  · 시험 훅: window.__beaguStayBallTest.spawn() 으로 기다리지 않고 바로 띄운다. */
+  const STAY_FIRST_MS = 600 * 1000;
+  const STAY_EVERY_MS = 300 * 1000;
+  let stayBallEl = null, stayRaf = 0, stayCatchBusy = false, staySpawns = 0, stayAccum = 0, staySince = Date.now(), stayTickTimer = 0;
+  function stayDwellMs() { return stayAccum + (document.hidden ? 0 : Date.now() - staySince); }
+  function stayTrackRect() {
+    const vw = window.innerWidth || 0, vh = window.innerHeight || 0;
+    const selectors = ['main section', 'main article', 'main .beagu-mc-card', 'main table', 'main form', 'main > div', 'main'];
+    for (const sel of selectors) {
+      let best = null, bestArea = 0;
+      for (const el of document.querySelectorAll(sel)) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 220 || r.height < 120) continue;
+        if (r.bottom <= 4 || r.top >= vh - 4) continue;
+        const area = Math.min(r.width, vw) * Math.min(r.height, vh);
+        if (area > bestArea) { bestArea = area; best = r; }
+      }
+      if (best) return { left: Math.max(8, best.left), top: Math.max(8, best.top), right: Math.min(vw - 8, best.right), bottom: Math.min(vh - 8, best.bottom) };
+    }
+    return { left: 16, top: 80, right: Math.max(240, vw - 16), bottom: Math.max(220, vh - 90) };
+  }
+  function removeStayBall() {
+    if (stayRaf) { try { cancelAnimationFrame(stayRaf); } catch (_) {} stayRaf = 0; }
+    if (stayBallEl) { try { stayBallEl.remove(); } catch (_) {} stayBallEl = null; }
+  }
+  function spawnStayBall(opts) {
+    if (stayBallEl) return stayBallEl;
+    void opts;
+    const r = stayTrackRect();
+    const w = Math.max(120, r.right - r.left), h = Math.max(80, r.bottom - r.top), P = 2 * (w + h);
+    const ball = document.createElement('button');
+    ball.type = 'button';
+    ball.className = 'beagu-sb-ball';
+    ball.setAttribute('aria-label', '체류 배구공 잡기 — 누르면 배구공 +1');
+    ball.setAttribute('title', '체류 배구공 잡기 🏐');
+    ball.dataset.track = [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)].join(',');
+    ball.innerHTML = '<span aria-hidden="true">🏐</span>';
+    const size = 34;
+    const place = (s, rot) => {
+      let x, y;
+      if (s <= w) { x = r.left + s; y = r.top; }
+      else if (s <= w + h) { x = r.right; y = r.top + (s - w); }
+      else if (s <= 2 * w + h) { x = r.right - (s - w - h); y = r.bottom; }
+      else { x = r.left; y = r.bottom - (s - (2 * w + h)); }
+      ball.style.transform = 'translate(' + Math.round(x - size / 2) + 'px,' + Math.round(y - size / 2) + 'px) rotate(' + Math.round(rot) + 'deg)';
+    };
+    place(0, 0);
+    document.body.appendChild(ball);
+    stayBallEl = ball;
+    const speed = 150;
+    const startedAt = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+    const maxMs = 20000;
+    const frame = (now) => {
+      if (stayBallEl !== ball) return;
+      const t = Math.max(0, now - startedAt) / 1000;
+      if (t * 1000 > maxMs) { removeStayBall(); return; }
+      const s = (speed * t) % P;
+      place(s, speed * t * 1.8);
+      stayRaf = requestAnimationFrame(frame);
+    };
+    try { stayRaf = requestAnimationFrame(frame); } catch (_) {}
+    ball.addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); void catchStayBall(ball); });
+    return ball;
+  }
+  async function catchStayBall(ball) {
+    if (stayCatchBusy || !ball || stayBallEl !== ball) return;
+    const token = qaSessionToken();
+    if (!token) {
+      removeStayBall();
+      announceNote('회원번호로 로그인하면 체류 배구공을 모을 수 있어요 🏐 (회원증에서 로그인)');
+      return;
+    }
+    stayCatchBusy = true;
+    let roundId = '';
+    try {
+      roundId = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+        ? crypto.randomUUID().toLowerCase()
+        : ('stay-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12)).toLowerCase();
+    } catch (_) { roundId = 'stay-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12); }
+    try {
+      const res = await fetch(LEVEL_API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json', 'X-Beagu-Session': token }, body: JSON.stringify({ action: 'stay_ball_award', round_id: roundId }) });
+      const d = await res.json().catch(() => null);
+      if (res.ok && d && d.ok !== false && d.awarded === true) {
+        ball.classList.add('is-caught');
+        setTimeout(() => { if (stayBallEl === ball) removeStayBall(); }, 240);
+        announceGain({ balls: 1, exp: 0 });
+        if (typeof d.total_points === 'number') { points.balls = d.total_points; points.token = token; points.loaded = true; renderHud(); }
+      } else if (res.ok && d && d.ok !== false && d.awarded === false) {
+        removeStayBall();
+        announceNote(d.outcome === 'daily_limit_reached' ? '오늘은 체류 배구공을 다 모았어요 (하루 ' + (Number(d.daily_limit) || 12) + '개)'
+          : d.outcome === 'too_soon' ? '배구공이 아직 준비 중이에요. 잠시 뒤에 다시 만나요!'
+          : '이미 받은 배구공이에요 🏐');
+      } else {
+        removeStayBall();
+        announceNote(res.status === 401 ? '로그인이 만료됐어요. 회원증에서 다시 로그인해 주세요.' : '배구공을 담지 못했어요. 잠시 후 다시 시도해 주세요.');
+      }
+    } catch (_) {
+      removeStayBall();
+      announceNote('연결이 잠시 끊겼어요. 잠시 후 다시 시도해 주세요.');
+    } finally { stayCatchBusy = false; }
+  }
+  function stayTick() {
+    if (document.hidden) return;
+    const due = STAY_FIRST_MS + STAY_EVERY_MS * staySpawns;
+    if (stayDwellMs() >= due && !stayBallEl) { staySpawns += 1; spawnStayBall(); }
+  }
+  function initStayBall() {
+    staySince = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { stayAccum += Date.now() - staySince; }
+      else { staySince = Date.now(); stayTick(); }
+    });
+    clearInterval(stayTickTimer);
+    stayTickTimer = setInterval(stayTick, 15000);
+  }
+  window.__beaguStayBallTest = {
+    spawn: (opts) => spawnStayBall(opts || {}),
+    remove: () => removeStayBall(),
+    catchBall: () => (stayBallEl ? catchStayBall(stayBallEl) : false),
+    getActive: () => stayBallEl,
+    state: () => ({ active: !!stayBallEl, dwellMs: stayDwellMs(), spawns: staySpawns, firstMs: STAY_FIRST_MS, everyMs: STAY_EVERY_MS }),
+  };
+  window.BeaguBollyWidget = {
+    announceGain,
+    announceNote,
+    open: () => open(),
+    close: () => close(),
+    setQuiet,
+    isQuiet: () => quiet,
+    syncPoints: (announce) => queuePointsSync(announce === true),
+    // v2.02.28p 시험·미리보기용: 지금 상태로 계산한 단문 말풍선 목록을 돌려준다.
+    lines: () => PROACTIVE_LINES.map((f) => { try { return String(typeof f === 'function' ? f() : f || '').trim(); } catch (_) { return ''; } }).filter(Boolean),
+    // v2.02.28q 위젯 HUD: 구간별 EXP 바 계산(1안)과 현재 HUD 상태(시험·미리보기용).
+    hudExpBar: (exp, level) => hudExpBar(exp, level),
+    hudState: () => ({
+      visible: !!(hud && !hud.hidden), level: hudExpBar(points.exp, points.level).level,
+      bar: hudExpBar(points.exp, points.level), balls: points.balls, exp: points.exp,
+      memberNumber: points.memberNumber, identityLabel: HUD_IDENTITY_LABEL,
+    }),
+  };
+
   ensureCss();
   const mount = () => {
     if (!document.body) return;
     document.body.appendChild(root);
+    setQuiet(quiet);
+    renderHud();
+    window.addEventListener('resize', () => { if (points.loaded) renderHud(); });
+    queuePointsSync(false);
+    initStayBall();
     // v2.02.28: 적용한 볼리 캐릭터 스킨을 미니볼리 위젯 아이콘에도 입힌다.
     try {
       if (window.BeaguBollySkins) window.BeaguBollySkins.applyToDocument();

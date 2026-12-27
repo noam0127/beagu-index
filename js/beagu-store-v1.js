@@ -14,6 +14,15 @@
   const ebookGrid = document.getElementById('storeEbookGrid');
   const accountText = document.getElementById('storeAccountText');
   const feedback = document.getElementById('storeFeedback');
+  const inventorySection = document.getElementById('storeInventorySection');
+  const inventoryCount = document.getElementById('storeInventoryCount');
+  const inventoryGuest = document.getElementById('storeInventoryGuest');
+  const inventoryCardGroup = document.getElementById('storeInventoryCardGroup');
+  const inventoryCardGrid = document.getElementById('storeInventoryCardGrid');
+  const inventoryBollyGroup = document.getElementById('storeInventoryBollyGroup');
+  const inventoryBollyGrid = document.getElementById('storeInventoryBollyGrid');
+  const inventoryEmpty = document.getElementById('storeInventoryEmpty');
+  const inventoryFeedback = document.getElementById('storeInventoryFeedback');
   if (!grid || !ebookGrid || !catalog) return;
 
   const state = { token: '', summary: null, guest: false, busy: false };
@@ -28,9 +37,14 @@
     return n;
   };
   function setFeedback(text, isError) {
-    if (!feedback) return;
-    feedback.textContent = text || '';
-    feedback.classList.toggle('is-error', !!isError);
+    if (feedback) {
+      feedback.textContent = text || '';
+      feedback.classList.toggle('is-error', !!isError);
+    }
+    if (inventoryFeedback) {
+      inventoryFeedback.textContent = text || '';
+      inventoryFeedback.classList.toggle('is-error', !!isError);
+    }
   }
 
   async function api(action, payload = {}) {
@@ -150,41 +164,79 @@
   }
 
   const ballCountEl = document.getElementById('storeBallCount');
+  // v2.02.28p 이원화: ✨ 경험치(EXP=exp_points, 호환 earned_points) — 레벨 기준이라 스토어에서 써도 줄지 않는다.
+  const earnedEl = document.getElementById('storeBallEarned');
+  function summaryExp() {
+    const s = state.summary || {};
+    if (Number.isFinite(Number(s.exp_points))) return Number(s.exp_points);
+    if (Number.isFinite(Number(s.earned_points))) return Number(s.earned_points);
+    return Number(s.total_points ?? 0);
+  }
   function renderAccount() {
     if (!accountText) return;
     if (!state.summary) {
       if (ballCountEl) ballCountEl.textContent = '—';
+      if (earnedEl) earnedEl.textContent = '—';
       accountText.textContent = '회원번호로 로그인한 뒤 내 배구공과 보유 디자인을 확인해요. (회원증 화면에서 로그인)';
       return;
     }
     const level = Number(state.summary.level ?? 0);
     const total = Number(state.summary.total_points ?? 0);
+    const earned = summaryExp();
     if (ballCountEl) ballCountEl.textContent = fmt(total);
-    accountText.textContent = 'Lv.' + level + ' · 보유 배구공 ' + fmt(total) + '개';
+    if (earnedEl) earnedEl.textContent = fmt(earned);
+    accountText.textContent = 'Lv.' + level + ' · 보유 배구공 ' + fmt(total) + '개 · 경험치(EXP) ' + fmt(earned);
   }
-  // v2.02.28: 동료 사이트 초대 링크 발급(1건당 +10개) — Lv.1 이상 회원. 서버 site_invite 액션.
-  const siteInviteBtn = document.getElementById('storeSiteInviteBtn');
-  if (siteInviteBtn) siteInviteBtn.addEventListener('click', async () => {
+  // v2.02.28n: 스토어 「동료 설문 초대」·「동료 사이트 초대」 버튼은 화면 이동 없이 그 자리에서 초대 링크를 만들어
+  // 클립보드로 바로 복사한다.
+  //   · 동료 설문 초대 → referral_code(issue:true) → https://baeguindex.com/participate.html?ref=<code> (+100개/명)
+  //   · 동료 사이트 초대 → site_invite → https://baeguindex.com/?site_ref=<code> (+10개/명)
+  //   · 비로그인·Lv.0·적립코드(공유) 세션은 「Lv.1 이상 회원번호로 로그인하면 만들 수 있어요.」 안내만 띄운다.
+  const INVITE_LOGIN_NEEDED = 'Lv.1 이상 회원번호로 로그인하면 만들 수 있어요.';
+  function referralInviteUrl(code) {
+    return code ? 'https://baeguindex.com/participate.html?ref=' + encodeURIComponent(code) : '';
+  }
+  function siteInviteUrl(code) {
+    return code ? 'https://baeguindex.com/?site_ref=' + encodeURIComponent(code) : '';
+  }
+  async function copyInviteLink(button, kind) {
+    const isSite = kind === 'site';
     const token = getToken();
-    if (!/^[a-f0-9]{64}$/.test(token)) { setFeedback('동료 사이트 초대 링크는 회원증에서 회원번호로 로그인하면 만들 수 있어요.', true); return; }
-    siteInviteBtn.disabled = true;
+    state.token = token;
+    if (!/^[a-f0-9]{64}$/.test(token)) { setFeedback(INVITE_LOGIN_NEEDED, true); return; }
+    if (!state.summary) {
+      const probe = await api('store_summary').catch(() => null);
+      if (probe && probe.ok && probe.data && probe.data.ok !== false) state.summary = probe.data;
+    }
+    if (state.summary && Number(state.summary.level ?? 0) < 1) { setFeedback(INVITE_LOGIN_NEEDED, true); return; }
+    button.disabled = true;
     try {
-      const res = await api('site_invite', {});
+      const res = isSite ? await api('site_invite', {}) : await api('referral_code', { issue: true });
+      const err = String(res.data?.error || '');
+      if (err === 'LV1_REQUIRED' || err === 'LEVEL1_REQUIRED' || res.status === 403) { setFeedback(INVITE_LOGIN_NEEDED, true); return; }
+      if (res.status === 401 || err === 'AUTH_REQUIRED') { setFeedback('로그인이 만료됐어요. 회원증에서 회원번호로 다시 로그인해 주세요.', true); return; }
       const code = res.ok && res.data && res.data.ok !== false ? String(res.data.code || '') : '';
-      if (res.data && res.data.error === 'LV1_REQUIRED') { setFeedback('동료 사이트 초대는 Lv.1 이상 회원부터 만들 수 있어요.', true); return; }
-      if (!code) { setFeedback('동료 사이트 초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.', true); return; }
-      const link = 'https://baeguindex.com/?site_ref=' + encodeURIComponent(code);
-      try { await navigator.clipboard.writeText(link); setFeedback('동료 사이트 초대 링크를 복사했어요. 동료가 이 링크로 처음 방문하면 +10개(1명당 1회) 적립돼요.'); }
-      catch (_) { setFeedback('초대 링크: ' + link); }
-    } catch (_) { setFeedback('동료 사이트 초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.', true); }
-    finally { siteInviteBtn.disabled = false; }
-  });
+      if (!code) { setFeedback((isSite ? '동료 사이트 초대' : '동료 설문 초대') + ' 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.', true); return; }
+      const link = isSite ? siteInviteUrl(code) : referralInviteUrl(code);
+      try {
+        await navigator.clipboard.writeText(link);
+        setFeedback(isSite
+          ? '동료 사이트 초대 링크를 복사했어요. 동료가 이 링크로 처음 방문하면 +10개(1명당 1회) 적립돼요.'
+          : '동료 설문 초대 링크를 복사했어요. 동료가 이 링크로 참여하면 +100개(1명당) 적립돼요.');
+      } catch (_) { setFeedback('초대 링크: ' + link); }
+    } catch (_) { setFeedback('초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.', true); }
+    finally { button.disabled = false; }
+  }
+  const surveyInviteBtn = document.getElementById('storeSurveyInviteBtn');
+  if (surveyInviteBtn) surveyInviteBtn.addEventListener('click', () => { void copyInviteLink(surveyInviteBtn, 'survey'); });
+  const siteInviteBtn = document.getElementById('storeSiteInviteBtn');
+  if (siteInviteBtn) siteInviteBtn.addEventListener('click', () => { void copyInviteLink(siteInviteBtn, 'site'); });
 
   async function load() {
     state.token = getToken();
     if (!/^[a-f0-9]{64}$/.test(state.token)) {
       state.summary = null;
-      renderAccount(); renderDesigns();
+      renderAccount(); renderDesigns(); renderBolly(); renderInventory();
       return;
     }
     const res = await api('store_summary');
@@ -194,7 +246,7 @@
       state.summary = null;
       if (res.status === 401) setFeedback('로그인 상태가 만료되었어요. 회원증에서 다시 로그인해 주세요.', true);
     }
-    renderAccount(); renderDesigns(); renderBolly();
+    renderAccount(); renderDesigns(); renderBolly(); renderInventory();
   }
 
   async function purchase(itemId) {
@@ -202,7 +254,7 @@
     const item = serverItem(itemId);
     const price = item ? Number(item.price_points) : design ? Number(design.price_points) : 0;
     if (!design || state.busy) return;
-    if (typeof window.confirm === 'function' && !window.confirm('배구공 ' + fmt(price) + '개를 사용해 「' + design.name + '」 디자인을 구매할까요?\n구매해도 회원 레벨은 내려가지 않고, 디자인은 회원증에 바로 적용돼요.')) return;
+    if (typeof window.confirm === 'function' && !window.confirm('배구공 ' + fmt(price) + '개를 사용해 「' + design.name + '」 디자인을 구매할까요?\n보유 배구공에서 차감되고, 경험치(EXP)와 레벨은 그대로예요. 디자인은 회원증에 바로 적용돼요.')) return;
     state.busy = true;
     setFeedback('구매를 확인하고 있어요…');
     renderDesigns();
@@ -210,10 +262,11 @@
       const res = await api('store_purchase', { item_id: itemId });
       if (res.ok && res.data?.ok !== false) {
         const d = res.data || {};
-        setFeedback('「' + design.name + '」 디자인을 구매해 회원증에 적용했어요. 보유 배구공 ' + fmt(d.total_points ?? 0) + '개 · Lv.' + Number(d.level ?? 0));
+        const expNow = Number.isFinite(Number(d.exp_points)) ? Number(d.exp_points) : Number(d.earned_points ?? 0);
+        setFeedback('「' + design.name + '」 디자인을 구매해 회원증에 적용했어요. 보유 배구공 ' + fmt(d.total_points ?? 0) + '개 · 경험치(EXP) ' + fmt(expNow) + ' · Lv.' + Number(d.level ?? 0));
         await load();
       } else if (res.data?.error === 'INSUFFICIENT_POINTS') {
-        setFeedback('배구공이 부족해요. 보유 ' + fmt(res.data.total_points ?? 0) + '개 · 필요한 수 ' + fmt(price) + '개', true);
+        setFeedback('배구공이 부족해요. 보유 배구공 ' + fmt(res.data.total_points ?? 0) + '개 · 필요한 수 ' + fmt(price) + '개 (스토어에서는 보유 배구공만 쓰고 경험치(EXP)는 그대로예요)', true);
         await load();
       } else {
         setFeedback('구매하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
@@ -230,7 +283,7 @@
     if (state.busy) return;
     state.busy = true;
     setFeedback('회원증에 적용하고 있어요…');
-    renderDesigns();
+    renderDesigns(); renderInventory();
     try {
       const res = await api('store_equip', { item_id: itemId });
       if (res.ok && res.data?.ok !== false) {
@@ -244,7 +297,7 @@
       setFeedback('적용하지 못했어요. 연결을 확인하고 다시 시도해 주세요.', true);
     } finally {
       state.busy = false;
-      renderDesigns();
+      renderDesigns(); renderInventory();
     }
   }
 
@@ -255,6 +308,115 @@
     if (button.dataset.storeAction === 'purchase') void purchase(itemId);
     if (button.dataset.storeAction === 'equip') void equip(itemId);
   });
+
+  /* ---------- v2.02.28q 스토어 하단 인벤토리 (#storeInventorySection · 앵커 #inventory · 단축키 I) ----------
+   *  · store_summary.items 중 owned=true 인 회원증 디자인(kind member_card_design / card_*)과
+   *    볼리 캐릭터 스킨(kind bolly_skin / bolly_*)을 구분해 보여주고, 각 항목에서 바로
+   *    적용(store_equip / store_equip_bolly)한다. 적용 중 배지 표시 · 비회원은 로그인 안내. */
+  const INVENTORY_CARD_KIND = 'member_card_design';
+  const INVENTORY_BOLLY_KIND = 'bolly_skin';
+  const INVENTORY_BASE_BOLLY = { item_id: 'bolly_base', kind: INVENTORY_BOLLY_KIND, name: '기본 볼리', tagline: '크림빛 배구공 볼리 · 무료 기본', owned: true };
+  function inventoryIsCard(item) {
+    return item.kind === INVENTORY_CARD_KIND || /^card_/.test(String(item.item_id || ''));
+  }
+  function inventoryIsBolly(item) {
+    return item.kind === INVENTORY_BOLLY_KIND || /^bolly_/.test(String(item.item_id || ''));
+  }
+  function inventoryCardEquipped(item) {
+    const eq = state.summary && typeof state.summary.equipped_item_id === 'string' ? state.summary.equipped_item_id : '';
+    return (!!eq && eq === item.item_id) || item.equipped === true;
+  }
+  function inventoryBollyEquipped(itemId) {
+    const eq = state.summary && typeof state.summary.equipped_bolly_skin === 'string' && state.summary.equipped_bolly_skin
+      ? state.summary.equipped_bolly_skin : 'bolly_base';
+    return eq === itemId;
+  }
+  function inventoryTile(item, kind) {
+    const isBolly = kind === INVENTORY_BOLLY_KIND;
+    const equipped = isBolly ? inventoryBollyEquipped(item.item_id) : inventoryCardEquipped(item);
+    const article = el('article', 'beagu-store-inventory-item');
+    article.dataset.inventoryKind = kind;
+    article.dataset.itemId = item.item_id;
+    article.dataset.equipped = String(equipped);
+    const preview = el('div', 'beagu-store-inventory-preview');
+    if (isBolly) {
+      if (window.BeaguBollySkins) preview.innerHTML = window.BeaguBollySkins.svgString(item.item_id, 'idle');
+    } else {
+      const design = catalog.design(item.item_id);
+      if (design) preview.append(buildPreview(design));
+    }
+    const name = el('h4', 'beagu-store-inventory-name', item.name || item.item_id);
+    const tagline = el('p', 'beagu-store-inventory-tagline', item.tagline || '');
+    const badges = el('div', 'beagu-store-badges');
+    badges.append(el('span', 'beagu-store-badge owned', '보유 중'));
+    if (equipped) badges.append(el('span', 'beagu-store-badge equipped', '적용 중'));
+    const btn = el('button', 'beagu-store-btn' + (equipped ? ' is-owned' : ' soft'), equipped ? '적용 중' : (item.item_id === 'bolly_base' ? '기본으로 되돌리기' : '적용하기'));
+    btn.type = 'button';
+    btn.dataset.inventoryAction = equipped ? 'equipped' : (isBolly ? 'equip-bolly' : 'equip-card');
+    btn.dataset.itemId = item.item_id;
+    btn.disabled = !!state.busy || equipped;
+    article.append(preview, name, tagline, badges, btn);
+    return article;
+  }
+  function renderInventory() {
+    if (!inventorySection) return;
+    const token = /^[a-f0-9]{64}$/.test(state.token || getToken());
+    if (!state.summary) {
+      if (inventoryGuest) inventoryGuest.hidden = token;
+      if (inventoryCount) inventoryCount.textContent = token ? '보유한 아이템을 불러오는 중이에요…' : '로그인하면 보유 아이템을 확인할 수 있어요.';
+      if (inventoryCardGroup) inventoryCardGroup.hidden = true;
+      if (inventoryBollyGroup) inventoryBollyGroup.hidden = true;
+      if (inventoryEmpty) inventoryEmpty.hidden = true;
+      return;
+    }
+    if (inventoryGuest) inventoryGuest.hidden = true;
+    const list = Array.isArray(state.summary.items) ? state.summary.items : [];
+    const owned = list.filter((x) => x && x.owned === true);
+    const cards = owned.filter(inventoryIsCard);
+    const bolly = [INVENTORY_BASE_BOLLY].concat(owned.filter((x) => inventoryIsBolly(x) && x.item_id !== 'bolly_base'));
+    if (inventoryCount) inventoryCount.textContent = '보유 회원증 디자인 ' + fmt(cards.length) + '개 · 보유 볼리 스킨 ' + fmt(Math.max(0, bolly.length - 1)) + '개';
+    if (inventoryCardGrid) inventoryCardGrid.replaceChildren(...cards.map((it) => inventoryTile(it, INVENTORY_CARD_KIND)));
+    if (inventoryBollyGrid) inventoryBollyGrid.replaceChildren(...bolly.map((it) => inventoryTile(it, INVENTORY_BOLLY_KIND)));
+    if (inventoryCardGroup) inventoryCardGroup.hidden = cards.length === 0;
+    if (inventoryBollyGroup) inventoryBollyGroup.hidden = false;
+    if (inventoryEmpty) inventoryEmpty.hidden = cards.length > 0 || bolly.length > 1;
+  }
+  if (inventorySection) inventorySection.addEventListener('click', (event) => {
+    const btn = event.target.closest('button[data-inventory-action]');
+    if (!btn) return;
+    const act = btn.dataset.inventoryAction, itemId = btn.dataset.itemId;
+    if (act === 'equip-card') void equip(itemId);
+    if (act === 'equip-bolly') void equipBolly(itemId);
+  });
+  // 앵커 #inventory 로 들어온 경우(위젯 HUD 링크) 섹션으로 포커스까지 옮긴다.
+  function focusInventory() {
+    if (!inventorySection) return false;
+    try {
+      const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      inventorySection.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    } catch (_) { try { inventorySection.scrollIntoView(); } catch (_) {} }
+    try { inventorySection.focus({ preventScroll: true }); } catch (_) {}
+    return true;
+  }
+  function isTypingTarget(target) {
+    if (!target) return false;
+    const tag = String(target.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (target.isContentEditable) return true;
+    try { if (typeof target.closest === 'function' && target.closest('input,textarea,select,[contenteditable="true"],[contenteditable=""]')) return true; } catch (_) {}
+    return false;
+  }
+  // v2.02.28q 단축키 I — 입력창에 타이핑 중이 아닐 때 인벤토리 섹션으로 스크롤·포커스.
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key !== 'i' && event.key !== 'I') return;
+    if (isTypingTarget(event.target) || isTypingTarget(document.activeElement)) return;
+    if (document.querySelector('dialog[open]')) return;
+    if (!focusInventory()) return;
+    event.preventDefault();
+  });
+  window.addEventListener('hashchange', () => { if (location.hash === '#inventory') focusInventory(); });
+  if (location.hash === '#inventory') setTimeout(focusInventory, 80);
 
   /* ---------- v2.02.28 볼리 캐릭터 스킨 4종 (표정은 상품 아님 · 기본 세팅) ---------- */
   const bollyGrid = document.getElementById('storeBollyGrid');
@@ -309,7 +471,7 @@
     if (state.busy) return;
     state.busy = true;
     setFeedback('볼리 캐릭터를 적용하고 있어요…');
-    renderBolly();
+    renderBolly(); renderInventory();
     try {
       const res = await api('store_equip_bolly', { item_id: itemId === 'bolly_base' ? null : itemId });
       if (res.ok && res.data?.ok !== false) {
@@ -322,7 +484,7 @@
         setFeedback('볼리 캐릭터를 적용하지 못했어요. 서버 반영 후 다시 시도해 주세요.', true);
       }
     } catch (_) { setFeedback('볼리 캐릭터를 적용하지 못했어요. 연결을 확인해 주세요.', true); }
-    finally { state.busy = false; renderBolly(); }
+    finally { state.busy = false; renderBolly(); renderInventory(); }
   }
   if (bollyGrid) bollyGrid.addEventListener('click', (event) => {
     const btn = event.target.closest('button[data-store-bolly-action]');
@@ -348,5 +510,6 @@
   renderEbooks();
   renderDesigns();
   renderBolly();
+  renderInventory();
   void load();
 })();

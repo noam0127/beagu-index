@@ -138,7 +138,8 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
         await page.locator('[data-my-tab="subscribed"]').click();
         await page.locator('[data-subscribed-empty-title]')
           .getByText('구독 학교는 개인 회원만 볼 수 있어요.').waitFor();
-        assert.match(await page.locator('[data-subscribed-empty-message]').innerText(), /적립코드나 Lv\.0/);
+        // v2.02.28m 배치 12차: 학교 구독은 회원증(회원번호) 로그인으로 Lv.0부터 쓸 수 있다.
+        assert.match(await page.locator('[data-subscribed-empty-message]').innerText(), /학교 구독은 회원증\(회원번호\)으로 로그인하면 Lv\.0부터/);
         assert.equal(await page.locator('[data-subscribed-list] .beagu-feed-card').count(), 0,
           'signed-out visitor sees guidance, never a subscription list');
         // Device-local liked ids (stored from this candidate on) render as feed cards.

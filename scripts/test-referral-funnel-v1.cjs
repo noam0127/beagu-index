@@ -165,7 +165,8 @@ async function test(){
  assert.equal(ordinary.elements.referralNotice.hidden,true);
  assert.doesNotMatch(read('survey.html'),/html\.beagu-referral-pending body\{visibility:hidden\}/,'a stalled recommendation must not hide the survey');
  assert.match(read('r/index.html'),/<main id="referralFallback">/,'short link starts with readable progress');
- for(const file of ['r/index.html','survey.html'])assert.match(read(file),/id="referralRetry"/);
+ for(const file of ['r/index.html','participate.html'])assert.match(read(file),/id="referralRetry"/);
+ assert.match(read('survey.html'),/location\.replace\("participate\.html"\+location\.search\+location\.hash\)/,'old survey.html referral/QR links redirect to participate.html');
  console.log('PASS: signed referral redirect, 503 retry, request/body deadline, late-response isolation, single flight, stable visitor and beacon fallback');
 }
 test().catch(error=>{console.error(error);process.exitCode=1;});

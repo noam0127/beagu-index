@@ -1,4 +1,4 @@
-import { SURVEY_CATALOG } from "./beagu-survey-catalog-v1.js?v=20261224-v20160";
+import { SURVEY_CATALOG } from "./beagu-survey-catalog-v1.js?v=20261227-v202228k";
 
 export const STAGE1_QUESTIONS = ["Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08", "Q09", "Q10", "Q11", "Q12", "Q13"];
 export const STAGE2_QUESTIONS = ["Q14", "Q15", "Q16", "Q17", "Q18", "Q19", "Q20", "Q21", "Q22", "Q23", "Q24", "Q25", "Q26", "Q27"];
@@ -433,6 +433,26 @@ function getDeviceHashStub() {
   } catch (_) {
     return null;
   }
+}
+
+// v2.02.28n — 설문 참여 초대 링크(?ref=CODE) 를 자체설문 시작(invite_code)으로 넘긴다.
+//   · URL ?ref= 가 8~12자리 영숫자/하이픈/언더스코어(^[A-Za-z0-9_-]{8,12}$)면 sessionStorage 에 보관하고,
+//     start 요청 본문에 invite_code 로 함께 보낸다(beagu-survey-api v5 → beagu_survey_start_v1).
+//   · 8자리·64hex 레거시 추천 링크는 예전처럼 beagu-referral-form-v1.js 가 맡는다(값이 survey_invite_codes_v1 에 없으면 서버가 조용히 무시).
+const SURVEY_INVITE_KEY = "beagu-survey-invite-ref-v1";
+const SURVEY_INVITE_RE = /^[A-Za-z0-9_-]{8,12}$/;
+function getSurveyInviteCode() {
+  try {
+    const raw = new URLSearchParams(location.search).get("ref");
+    const fromUrl = raw ? String(raw).trim() : "";
+    if (SURVEY_INVITE_RE.test(fromUrl)) {
+      try { sessionStorage.setItem(SURVEY_INVITE_KEY, fromUrl); } catch (_) { /* 저장소를 못 쓰면 이번 시작에만 */ }
+      return fromUrl;
+    }
+    const saved = sessionStorage.getItem(SURVEY_INVITE_KEY) || localStorage.getItem(SURVEY_INVITE_KEY) || "";
+    if (SURVEY_INVITE_RE.test(saved)) return saved;
+  } catch (_) { /* location·저장소 접근 불가 시 초대 코드 없이 진행 */ }
+  return "";
 }
 
 async function callSurveyApi(action, payload) {
@@ -1262,7 +1282,7 @@ function mountSelfSurvey() {
     const earnedPoints = computeEarnedPoints(state.completedStages, state.awardedPoints);
     body.innerHTML = `
       <div class="bss-header">
-        <div class="bss-stage-row"><span>${stageDef.title}</span><span>누적 배구공 ${earnedPoints}개</span></div>
+        <div class="bss-stage-row"><span>${stageDef.title}</span><span>경험치(EXP) ${earnedPoints}</span></div>
         <div class="bss-progress-track"><div class="bss-progress-fill" style="width:0%"></div></div>
       </div>
       ${noticeHtml()}
@@ -1358,7 +1378,8 @@ function mountSelfSurvey() {
       if (!state.sessionId) {
         setSaveState("설문 세션을 준비하고 있어요…");
         try {
-          const started = await callSurveyApi("start", { device_hash: getDeviceHashStub() });
+          const inviteCode = getSurveyInviteCode();
+          const started = await callSurveyApi("start", { device_hash: getDeviceHashStub(), ...(inviteCode ? { invite_code: inviteCode } : {}) });
           const sid = started?.session_id ?? started?.session?.session_id ?? started?.session?.id ?? null;
           if (sid) state.sessionId = sid;
           if (state.sessionId && state.school?.school_id) {
@@ -1822,9 +1843,9 @@ function mountSelfSurvey() {
             <p class="bss-done-progress-text" id="bssDoneProgressText">${escapeHtmlText(progressLine)}</p>
           </div>
           <div class="bss-done-count" aria-label="획득 배구공 ${stageAwarded}개">
-            <span class="bss-done-plus">+</span><strong class="bss-done-num" id="bssDoneNum">${stageAwarded}</strong><span class="bss-done-unit">개 획득!</span>
+            <span class="bss-done-plus">+</span><strong class="bss-done-num" id="bssDoneNum">${stageAwarded}</strong><span class="bss-done-unit">EXP·🏐 획득!</span>
           </div>
-          <p class="bss-done-cum">누적 배구공 <strong>${earnedPoints}개</strong>${reachedLv2 ? " · Lv.2 달성" : earnedPoints >= 100 ? " · Lv.1 달성" : ""}</p>
+          <p class="bss-done-cum">경험치(EXP) <strong>${earnedPoints}</strong>${reachedLv2 ? " · Lv.2 달성" : earnedPoints >= 100 ? " · Lv.1 달성" : ""}</p>
           <h2 class="bss-q-title">${title}</h2>
           <p class="bss-q-desc">${state.school ? `${escapeHtmlText(state.school.school_name)} 기록이 안전하게 저장되었습니다.` : "응답이 안전하게 저장되었습니다."} ${nextDef ? `이어서 ${nextDef.title}(${nextReward})에 참여할 수 있어요.` : "모든 단계의 응답을 마쳤어요. 감사합니다."}</p>
           ${actions}
@@ -1885,9 +1906,9 @@ function mountSelfSurvey() {
   refreshStartLabel();
   persist();
 
-  // v2.02.26 — 학교별 조사 링크(survey.html?school=ID, QR의 &qr)는 그 학교를 자체설문에 미리 채운다.
+  // v2.02.26 — 학교별 조사 링크(participate.html?school=ID, QR의 &qr; 옛 survey.html?school=는 참여 페이지로 이동)는 그 학교를 자체설문에 미리 채운다.
   // QR(&qr)로 들어오면 그 학교가 입력된 채로 설문 화면을 바로 연다.
-  // v2.02.28c — 홈 「설문참여」 CTA(survey.html?start=1) 또는 #survey-start 로 들어오면 설문 화면을 바로 연다.
+  // v2.02.28c — 홈 「설문참여」 CTA(participate.html?start=1) 또는 #survey-start 로 들어오면 설문 화면을 바로 연다.
   // QR(&qr) 자동 열기와 겹치지 않게 한 번만 클릭한다.
   let autoStartClicked = false;
   function autoStartFromQuery() {

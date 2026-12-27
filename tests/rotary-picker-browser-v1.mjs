@@ -89,7 +89,8 @@ try{
    await shell.waitFor({state:'visible'});
    const cards=page.locator('.beagu-level-guide-card');
    assert.equal(await cards.count(),3);
-   assert.equal(await cards.filter({hasText:'둘러보기'}).isVisible(),true);
+   // v2.02.28n(배치 13차) 레벨 안내 재정비: Lv.0 카드 제목이 「둘러보기」 → 「회원증 보유 · 기본 공개」.
+   assert.equal(await cards.filter({hasText:'회원증 보유 · 기본 공개'}).isVisible(),true);
    await page.evaluate(()=>{document.getElementById('beaguLevelState').dataset.level='2';window.dispatchEvent(new Event('beagu:level-state-updated'));});
    assert.equal(await page.locator('.beagu-level-guide-card[data-tier="2"]').isVisible(),true);
    assert.equal(await page.locator('.beagu-level-guide-card[data-tier="0"]').isVisible(),false);

@@ -10,27 +10,30 @@
  const current=id=>schools.some(item=>item.id===id);
  // Recommendation signal for this page only: ids are exposed in memory and
  // via a same-page event, never persisted to localStorage. Only a verified
- // personal Lv.1·2 list (status 'ok') yields ids; common-password, Lv.0,
- // signed-out and error states all yield an empty list.
+ // personal member list — 회원증(회원번호) 보유, Lv.0부터 (status 'ok') — yields ids;
+ // common-password(shared) and signed-out states yield an empty list.
  const ids=()=>status==='ok'?schools.map(item=>item.id):[];
  let lastEmitted='';
  const emit=()=>{const list=ids(),sig=list.join(',');if(sig===lastEmitted)return;lastEmitted=sig;window.dispatchEvent(new CustomEvent('beagu:school-subscription',{detail:{ids:list}}));};
- // v2.02.28i #1717: 잠금 상태(비회원·적립코드·Lv.0 회원)에는 긴 안내문 대신
- // 다른 잠금 항목과 같은 「🔒 Lv.1」 하나만 보여 주고, 누르면 기존 회원번호 입력 창을 연다.
+ // v2.02.28m: 회원증(개인 회원번호)이 있으면 Lv.0부터 구독을 쓸 수 있다. 잠금 상태(비회원·적립코드)
+ // 에는 다른 잠금 항목과 같은 「🔒 Lv.0」 하나만 보여 주고, 누르면 회원번호 입력/회원번호 만들기 창을 연다.
+ const SUBSCRIPTION_LOCK_MESSAGE='학교 구독은 회원증(회원번호)으로 로그인하면 Lv.0부터 쓸 수 있어요. 회원번호로 로그인하거나, 회원번호가 없으면 회원번호 입력 창의 「회원번호가 없나요? Lv.0 바로 만들기」로 만들어 보세요.';
  function openLock(){
   if(document.getElementById('beaguParticipationOverlay')){
-   window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:1}}));
+   window.dispatchEvent(new CustomEvent('beagu:participation-open',{detail:{targetLevel:0}}));
    return;
   }
   window.location.href='member-card.html';
  }
  function lockItem(node){
   const bolly=!!(node&&node.closest&&node.closest('.bolly-side'));
-  const a=element('a','🔒 Lv.1');
+  const a=element('a','🔒 Lv.0');
   a.className=bolly?'item bolly-sub-lock':'beagu-home-service-link beagu-sub-lock';
-  a.href='#subscription-lv1';a.setAttribute('role','button');
-  a.setAttribute('aria-label','구독 · Lv.1 잠금 · 눌러서 회원번호 입력');
-  a.title='구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요.';
+  a.href='#subscription-lv0';a.setAttribute('role','button');
+  a.setAttribute('aria-label','구독 · Lv.0 잠금 · 눌러서 회원번호 입력');
+  a.title='회원증(회원번호)이 있으면 Lv.0부터 학교를 구독할 수 있어요. 눌러서 로그인하거나 회원번호를 만드세요.';
+  // 메뉴 항목처럼 보이게 한다(파란 글씨·밑줄 링크 모양 금지).
+  a.setAttribute('style','text-decoration:none;color:#222b36');
   a.dataset.subscriptionLock='1';
   a.addEventListener('click',event=>{event.preventDefault();openLock();});
   return a;
@@ -59,8 +62,10 @@
    }
    const list=element('ul');list.setAttribute('style','list-style:none;padding:0;margin:0;max-height:32vh;overflow-y:auto');
    for(const {id,name} of schools){
+    // v2.02.28m: 구독 학교 이름은 하이퍼링크 모양(파란 글씨·밑줄)이 아니라 일반 메뉴 글씨로 보여 준다.
     const li=element('li'),a=element('a',name);
-    a.setAttribute('style','display:flex;align-items:center;min-height:44px;padding:0 12px;white-space:normal;overflow-wrap:anywhere;font-size:14px');
+    a.className='beagu-sub-school-link';
+    a.setAttribute('style','display:flex;align-items:center;min-height:44px;padding:0 12px;white-space:normal;overflow-wrap:anywhere;font-size:14px;font-weight:560;color:#222b36;text-decoration:none;border-radius:24px');
     a.href='school-report.html?school_id='+encodeURIComponent(id);li.append(a);list.append(li);
    }
    node.append(list);
@@ -92,11 +97,11 @@
  }
  async function toggle(id){
   if(token!==getToken())reset();
-  if(!/^[A-Z0-9]{7}$/.test(id)||!token)return '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.';
+  if(!/^[A-Z0-9]{7}$/.test(id)||!token)return SUBSCRIPTION_LOCK_MESSAGE;
   const stamp=generation,t=token;
   await load(status==='error');
   if(stamp!==generation||t!==getToken()||busy)return '';
-  if(status==='locked')return '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.';
+  if(status==='locked')return SUBSCRIPTION_LOCK_MESSAGE;
   if(status!=='ok')return '구독 상태를 불러오지 못했습니다. 다시 시도해 주세요.';
   const active=current(id);busy=true;render();
   try{
@@ -107,7 +112,7 @@
     try{localStorage.setItem('beagu-school-subscription-change',String(Date.now()));}catch{}
     return active?'구독을 해제했어요.':'학교를 구독했어요.';
    }
-   if([401,403].includes(result.status)){schools=[];status='locked';emit();return '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. 적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.'}
+   if([401,403].includes(result.status)){schools=[];status='locked';emit();return SUBSCRIPTION_LOCK_MESSAGE}
    if(result.error==='SUBSCRIPTION_LIMIT')return '최대 100개 학교를 구독할 수 있어요.';
   }catch{}
   finally{if(stamp===generation){busy=false;render();}}
@@ -126,7 +131,7 @@
  document.addEventListener('visibilitychange',refresh);
  // My-records page entry point: load() fetches only the signed-in personal
  // account's own list into memory; state() exposes no ids. Locked states
- // (common password, Lv.0, signed out) keep ids() empty.
+ // (common password, signed out) keep ids() empty. Lv.0 개인 회원은 개인 회원이다.
  window.BeaguSchoolSubscription={toggle,ids,load:force=>load(force===true),state:()=>status,
   bind:(button,id,name)=>{if(/^[A-Z0-9]{7}$/.test(id))register(button,bound,{id,name});},
   mount:target=>register(target,sections)

@@ -26,7 +26,7 @@ const OUT_OF_SCOPE = new Set([
   'teacher-class-diary-entry.html', 'teacher-class-diary-play.html', 'teacher-run-4-preview.html',
 ]);
 const qaPages = htmlFiles.filter((f) => !OUT_OF_SCOPE.has(f));
-check('44개 QA 페이지(기존 42 + 신설 privacy·terms)', qaPages.length === 44 && qaPages.includes('privacy.html') && qaPages.includes('terms.html'));
+check('45개 QA 페이지(기존 42 + privacy·terms + participate)', qaPages.length === 45 && qaPages.includes('privacy.html') && qaPages.includes('terms.html') && qaPages.includes('participate.html'));
 
 const navRe = /<nav id="beagu-primary-nav"[^>]*>([\s\S]*?)<\/nav>/;
 const navPages = htmlFiles.filter((f) => navRe.test(read(f)));
@@ -114,8 +114,12 @@ const navPages = htmlFiles.filter((f) => navRe.test(read(f)));
     check('P1 ' + file + ' has no personal school names / operator personal info', !/명주초|유천초|최윤호|석담|5718|choiyunho/.test(html));
   }
   const privacy = read('privacy.html'), terms = read('terms.html');
-  check('P1 privacy covers the service data facts', ['회원번호', '학교 단위 조사 통계', '개인 계정과 연결하지 않습니다', 'beagu-visitor-v1', 'owner-device', '볼리'].every((k) => privacy.includes(k)) &&
+  // v2.02.28o: 개인정보 관리에 대해서만 간결하게 — 내부 저장소 키·웹 구조 나열은 넣지 않는다.
+  check('P1 privacy covers the service data facts', ['회원번호', '학교 단위 조사 통계', '개인 계정과 연결하지 않습니다', '볼리'].every((k) => privacy.includes(k)) &&
     privacy.includes('설문 원응답') && privacy.includes('학생 정보') && privacy.includes('이메일·전화번호·주민등록번호') && privacy.includes('release-policy.html'));
+  check('P1 privacy omits internal web structure/storage keys', !/localStorage|sessionStorage|beagu-visitor-v1|beagu-widget-device-v1|beagu-level-session-v1|owner-device/.test((privacy.match(/<main>[\s\S]*?<\/main>/) || [''])[0]));
+  // v2.02.28k: 내부 운영·집계 제외 규칙(운영자 기기·자동화 브라우저·X-Beagu-Test 등)은 공개 문서에 싣지 않는다.
+  check('P1 privacy hides internal operator rules', !/owner-device|X-Beagu-Test|운영자 기기|자동화 브라우저|webdriver|navigator\.webdriver/.test(privacy));
   check('P1 terms covers service character and rules', ['자발적 인식조사', '공식 학교평가가 아닙니다', '회원번호', '배구공', '적립코드', '공개 승인', '금지행위', '준거법'].every((k) => terms.includes(k)));
   check('P1 privacy/terms do not claim paid checkout is open', !/결제가 가능|유료 결제를 받습니다/.test(privacy + terms));
 
@@ -216,7 +220,7 @@ const navPages = htmlFiles.filter((f) => navRe.test(read(f)));
 
 // ── 5) [P2] 정적 내비게이션 · 라벨 · 스토어 링크 일관성 ─────────────────────
 {
-  check('P2 43 pages carry the shared static primary nav (41 + privacy·terms)', navPages.length === 43 && navPages.includes('privacy.html') && navPages.includes('terms.html'));
+  check('P2 44 pages carry the shared static primary nav (41 + privacy·terms + participate)', navPages.length === 44 && navPages.includes('privacy.html') && navPages.includes('terms.html') && navPages.includes('participate.html'));
   for (const f of htmlFiles) {
     const html = read(f);
     check('P2 ' + f + ' has no inverted nav anchors', !/<a\b[^>]*href="school-qa\.html"[^>]*>[^<]*기본대화/.test(html) && !/<a\b[^>]*href="index\.html"[^>]*>[^<]*둘러보기/.test(html));

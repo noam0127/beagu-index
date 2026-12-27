@@ -32,8 +32,8 @@
     if (liked) set.add(id); else set.delete(id);
     return [...set].slice(-200);
   }
-  // Only a verified personal Lv.1·2 list ('ok') may show schools. Common
-  // password, Lv.0 and signed-out states resolve to guidance, never a list.
+  // Only a verified personal member list ('ok') may show schools — 회원증(회원번호)
+  // 보유, Lv.0부터. Common password and signed-out states resolve to guidance, never a list.
   function subscriptionView(status, ids, hasToken) {
     const list = [...new Set((ids || []).filter(validId))];
     if (status === 'ok') return { kind: list.length ? 'list' : 'empty', ids: list };
@@ -122,8 +122,9 @@
   const timeFormat = new Intl.DateTimeFormat('ko-KR', {
     timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit'
   });
-  const LOCKED_GUIDE = '구독은 Lv.1 이상 회원번호로 로그인한 회원만 이용할 수 있어요. ' +
-    '적립코드나 Lv.0 코드로는 구독할 수 없으니, 회원번호로 다시 로그인해 주세요.';
+  // v2.02.28m: 회원증(개인 회원번호)이 있으면 Lv.0부터 구독한다. 잠금은 비회원·적립코드 세션만.
+  const LOCKED_GUIDE = '학교 구독은 회원증(회원번호)으로 로그인하면 Lv.0부터 쓸 수 있어요. ' +
+    '회원번호로 로그인하거나, 회원번호가 없으면 회원번호 입력 창의 「회원번호가 없나요? Lv.0 바로 만들기」로 만들어 보세요.';
 
   const node = (tag, cls, text) => {
     const el = doc.createElement(tag);
@@ -417,7 +418,7 @@
       }
     }
 
-    // ---- 구독 학교 (개인 Lv.1·2만, 이 기기에 저장하지 않음) ----
+    // ---- 구독 학교 (개인 회원 Lv.0부터, 이 기기에 저장하지 않음) ----
     {
       const sig = JSON.stringify(['subscribed', assetState, query, lv, subView.kind, subView.ids]);
       const grid = subscribedSection.querySelector('[data-subscribed-list]');

@@ -27,7 +27,7 @@ assert.match(lv1,/\.glory-detail-trigger/);
 assert.match(shell,/history-school-link/);
 for(const school of ['teacher-volleyball.html','teacher-run.html']){
  const page=read(school);
- assert.match(page,/js\/arcade-leaderboard-v1\.js\?v=(?:1119|11115-outcome)/);
+ assert.match(page,/js\/arcade-leaderboard-v1\.js\?v=(?:1119|11115-outcome|20261227-v202228o)/);
 }
 assert.match(read('home.html'),/href="games.html"/);
 if(/href="teacher-volleyball-duel\.html">(?:게임 시작|▶️ PLAY)/.test(read('games.html'))){assert.match(read('games.html'),/href="teacher-volleyball-duel\.html">(?:게임 시작|▶️ PLAY)/);assert.match(read('teacher-volleyball-duel.html'),/href="teacher-volleyball\.html"/);}else assert.match(read('games.html'),/href="teacher-volleyball\.html"/);
