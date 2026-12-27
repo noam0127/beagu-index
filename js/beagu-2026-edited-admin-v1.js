@@ -172,11 +172,76 @@ function domainReviewPanel(g){
  preview.onclick=()=>run("preview");apply.onclick=()=>run("register");undo.onclick=()=>run("retract");
  return panel;
 }
+// The owner must review the private evidence outside this public bundle.
+// No request on mount, no more than one mutation per confirmation.
+function editedBurdenPanel(g){
+ const panel=el("details");panel.className="ranking-card";panel.id="adminBurdenB2026";
+ const status=el("p","서버의 검토 상태를 확인하세요.");status.setAttribute("role","status");
+ const stamp=el("code");stamp.style.overflowWrap="anywhere";
+ const control=(name)=>{const b=el("button",name);b.type="button";b.className="secondary";return b;};
+ const view=control("B안 상태 확인"),stage=control("B안 비공개 등록"),approve=control("B안 공개 승인"),withdraw=control("B안 철회");
+ const review=el("label","검토 기록 SHA-256 "),proof=el("input");
+ proof.autocomplete="off";proof.spellcheck=false;proof.maxLength=64;review.append(proof);
+ panel.append(el("summary","2026 교사 부담 지표 · B안"),el("p","3기준과 8분야를 개인회원 Lv.1·2에 제공합니다. 비공개 등록 뒤 별도로 공개를 승인합니다. 기존 R4와 편집본은 유지합니다."),view,status,stamp,review,stage,approve,withdraw);
+ let batch=null,busy=false;
+ const current=()=>owner&&g===generation&&panel.isConnected;
+ const hash=s=>typeof s==="string"&&/^[a-f0-9]{64}$/.test(s);
+ function sync(){
+  view.disabled=busy;
+  stage.hidden=stage.disabled=busy||batch?.state!=="READY";
+  review.hidden=approve.hidden=busy||batch?.state!=="PENDING";
+  approve.disabled=approve.hidden||!hash(proof.value.trim());
+  withdraw.hidden=withdraw.disabled=busy||!["PENDING","APPROVED"].includes(batch?.state);
+ }
+ async function call(step,pin,evidence){
+  const {data}=await supabaseClient.auth.getSession(),token=data?.session?.access_token;
+  if(!current()||!token)throw Error();
+  const res=await fetch(SUPABASE_URL+"/functions/v1/beagu-2026-review-admin",{
+   method:"POST",cache:"no-store",redirect:"error",headers:{"content-type":"application/json",
+    authorization:"Bearer "+token,apikey:typeof SUPABASE_PUBLISHABLE_KEY==="string"?SUPABASE_PUBLISHABLE_KEY:""},
+   body:JSON.stringify({action:"kr3x8_owner",step,...(pin?{digest:pin}:{}),...(evidence?{review:evidence}:{})})});
+  if(!current()||!res.ok)throw Error();
+  const r=await res.json();
+  if(!current()||!["READY","PENDING","APPROVED","RETRACTED"].includes(r?.state)||
+    !hash(r.digest)||(pin&&r.digest!==pin)||!Number.isSafeInteger(r.schools)||!Number.isSafeInteger(r.items)||
+    (r.state!=="RETRACTED"&&(r.schools<1||r.schools>1188||r.items<r.schools||r.items>11*r.schools))||
+    (r.state==="APPROVED"&&!Number.isFinite(Date.parse(r.visible_after))))throw Error();
+  return r;
+ }
+ async function run(step){
+  if(!current()||busy)return;
+  const prior=batch,write=step!=="preview",key=step==="approve"?proof.value.trim():null;
+  const expect={register:"PENDING",approve:"APPROVED",retract:"RETRACTED"}[step];
+  if(write){
+   if((step==="register"&&prior?.state!=="READY")||(step==="approve"&&(prior?.state!=="PENDING"||!hash(key)))||
+      (step==="retract"&&!["PENDING","APPROVED"].includes(prior?.state)))return;
+   const ask={register:"이 묶음을 비공개로 등록할까요?",approve:"이 검토 기록과 해당 학교·항목의 공개 범위, 소표본과 다른 자료의 결합 노출, 철회 여부를 확인했나요? 승인 후 24시간이 지나야 열람할 수 있습니다.",retract:"이 묶음의 등록 또는 공개 승인을 철회할까요?"};
+   if(!window.confirm(prior.schools+"개교 · "+prior.items+"개 지표\n"+prior.digest+"\n"+ask[step]))return;
+  }
+  busy=true;batch=null;proof.value="";stamp.textContent="";status.textContent="처리 상태를 확인하고 있습니다.";sync();
+  try{
+   if(write){
+    const receipt=await call(step,prior.digest,key);
+    if(receipt.state!==expect)throw Error();
+   }
+   const next=await call("preview");
+   if(write&&(next.digest!==prior.digest||next.state!==expect||next.items!==prior.items||next.schools!==prior.schools))throw Error();
+   if(!current())return;
+   const label={READY:"검토본 준비",PENDING:"비공개 등록 · 승인 대기",APPROVED:"승인 기록 확인",RETRACTED:"철회됨"}[next.state];
+   status.textContent=label+" · "+next.schools+"개교 · "+next.items+"개 지표"+(next.state==="APPROVED"?" · 열람 가능 시각 "+new Date(next.visible_after).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" (한국 시간)":"");
+   stamp.textContent="검토본 지문 "+next.digest;batch=next;
+  }catch{
+   if(current())status.textContent=write?"처리 결과를 확인하지 못했습니다. 다시 실행하기 전에 B안 상태를 확인하세요.":"B안 상태를 확인하지 못했습니다. 소유자 인증과 서버 연결을 확인하세요.";
+  }finally{busy=false;if(current())sync();}
+ }
+ proof.oninput=sync;view.onclick=()=>run("preview");stage.onclick=()=>run("register");
+ approve.onclick=()=>run("approve");withdraw.onclick=()=>run("retract");sync();return panel;
+}
 function mount(role){
  const target=handoff;handoff=null;
  owner=role==="owner";const g=++generation;root.hidden=!owner;root.replaceChildren();if(!owner)return;
  const publication=openCourtStatusPanel(g);root.append(publication.panel);void publication.refresh();
- root.append(domainReviewPanel(g));
+ root.append(domainReviewPanel(g),editedBurdenPanel(g));
  const link=el("input");link.type="url";link.placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0";link.setAttribute("aria-label","2026 최종 스프레드시트 링크");
  const config=el("details"),cid=el("input");cid.type="text";cid.autocomplete="off";cid.setAttribute("aria-label","Google 웹 OAuth 클라이언트 ID");cid.placeholder="…apps.googleusercontent.com";
  let saved="";try{saved=localStorage.getItem(clientKey)||"";}catch{}
