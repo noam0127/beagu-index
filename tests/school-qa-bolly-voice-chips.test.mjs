@@ -45,6 +45,11 @@ import {
   state,
 } from "./helpers/school-qa-edge-harness.mjs";
 
+// 115회차 — 이 파일의 114회차까지 단언은 정오 전 문구(배구공 100개 등)를 전제로 쓰여 있다.
+// 정오(12:00 KST)가 지난 뒤에도 같은 전제로 돌도록 시험 시각을 정오 전(11:00 KST)으로 고정한다.
+// 정오 후 게이트는 core 시험과 골든의 policy:"post" 문항이 시각을 직접 지정해 따로 검증한다.
+process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+
 before(initEdgeHarness);
 beforeEach(resetEdgeHarness);
 
@@ -188,7 +193,7 @@ test("Edge 학교 기본정보 응답: 지도 칩 + 리포트·교육지원청 �
   assert.equal(lv0Culture.data.status, "level_locked");
   assert.equal(lv0Culture.data.intent, "school_culture");
   assert.equal(lv0Culture.data.required_level, 1);
-  assert.ok(String(lv0Culture.data.message || "").includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
+  assert.ok(String(lv0Culture.data.message || "").includes("개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"));
   assert.equal(URL_RE.test(String(lv0Culture.data.message || "")), false);
 
   // Lv.1 교직문화 경로(「해강초는 어떤 학교야?」)에도 같은 칩이 붙고, 주소·URL은 본문에 없다.
@@ -479,7 +484,7 @@ test("65회차: 다중 학교 비교(3개교)는 표로, Lv.0은 공시 3종 표
   assert.equal(r0.data.intent, "compare");
   const msg0 = String(r0.data.message || "");
   assert.match(msg0, /\| 학교 \| 학생 수 \| 2급 정교사 비율 \| 남교사 비율 \|/);
-  assert.match(msg0, /문항별 조사 결과와 2025년 공개 백분위는 Lv\.1\(개인참여코드 인증\)부터 열려요/);
+  assert.match(msg0, /문항별 조사 결과와 2026 분야별 지수·교직문화 요약·순위·예상은 Lv\.1\(개인참여코드 인증\)부터 열려요/);
   assert.equal(msg0.includes("강요"), false);
 });
 
@@ -687,7 +692,7 @@ test("66회차: 레벨별 열람 범위 안내 — Lv.0은 조사 참여, Lv.1�
   const lock = await askEdge(lockQ, { level: 0, aiLevel: "basic" });
   assert.equal(lock.data.status, "level_locked");
   // 114회차 — Lv.0 잠금 안내는 「개별 학교 정보는 Lv.1부터」 + 현행 Lv.1 달성 방법(배구공 100개) 문장으로 통일
-  assert.match(String(lock.data.message), /개별 학교 정보는 Lv\.1부터 볼 수 있어요/);
+  assert.match(String(lock.data.message), /개별 학교의 상세 정보\(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상\)는 Lv\.1부터 볼 수 있어요/);
   assert.match(String(lock.data.message), /2026 조사에 참여해 배구공 100개를 모으면 되고/);
   assert.ok((lock.data.answer_links || []).some((l) => l.href === "survey.html"));
   // Lv.0 다중 지역 시군구 강등 안내도 조사 참여로 잇는다
@@ -1418,7 +1423,7 @@ test("74회차: 공유 노트 134·124 — 가정 값 순위 계산(0점 유효�
   const t0 = await askEdge("좋은 학교 순위 알려 줘.", { level: 0, aiLevel: "basic" });
   assert.equal(t0.data.status, "level_locked");
   assert.equal(t0.data.intent, "school_rank");
-  assert.ok(String(t0.data.message || "").includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
+  assert.ok(String(t0.data.message || "").includes("개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"));
   assert.equal(String(t0.data.message || "").includes("역대 백분위 평균"), false);
   resetEdgeHarness();
   const t1 = await askEdge("좋은 학교 순위 알려 줘.", { level: 1, aiLevel: "basic" });
@@ -3197,7 +3202,7 @@ test("113회차 공유 노트 839·844·845: 규모 지식카드·순위부터 �
   assert.equal(r2b.data.intent, "school_rank");
   assert.equal(r2b.data.required_level, 1);
   const t2b = String(r2b.data.message ?? "");
-  assert.ok(t2b.includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
+  assert.ok(t2b.includes("개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"));
   assert.ok(t2b.includes("2026 조사에 참여해 배구공 100개를 모으면 되고"));
   assert.ok(t2b.includes("적립코드로는 열리지 않아요"));
   assert.ok(t2b.includes("지역·전국 통계"));
@@ -3268,7 +3273,7 @@ test("114회차 개별 학교 Lv.1 잠금: Lv.0 학교 문항·교직문화·분
   assert.equal(a.data.status, "level_locked");
   assert.equal(a.data.intent, "school_item");
   assert.equal(a.data.required_level, 1);
-  assert.ok(String(a.data.message).includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
+  assert.ok(String(a.data.message).includes("개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"));
   assert.equal(JSON.stringify(a.data).includes("대표값"), false);
   assert.equal(JSON.stringify(a.data).includes("Lv.1 예상"), false);
   assert.equal(getUsage().used, 0);
@@ -3286,18 +3291,22 @@ test("114회차 개별 학교 Lv.1 잠금: Lv.0 학교 문항·교직문화·분
   const c = await askEdge("2026년 해강초 교직관행 지수 알려줘", { level: 0, aiLevel: "basic" });
   assert.equal(c.data.status, "level_locked");
   assert.equal(c.data.intent, "domain_index");
-  assert.ok(String(c.data.message).includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
-  // ④ Lv.0 school_info — 학교 기본정보(이름·관할·주소)는 유지하되 예상 표(백분위·학생 수)는 제거
+  assert.ok(String(c.data.message).includes("개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"));
+  // ④ Lv.0 school_info — 115회차 #874: 학교 기본정보 + 피드카드 공개정보(공시 3종·2025 공개 배구지수 백분위·연도별 조사 참여 여부)는
+  //    공개 정보로 남기고, 피드카드에 없는 상세(2026 분야별 지수·교직문화 요약·역대 추세·예상)만 Lv.1 잠금 안내로 닫는다.
   resetEdgeHarness();
   const d = await askEdge("해강초 어디 있어?", { level: 0, aiLevel: "basic" });
   assert.equal(d.data.status, "answered");
   assert.equal(d.data.intent, "school_info");
   const dm = String(d.data.message);
   assert.ok(dm.includes("해강초등학교"));
-  assert.ok(dm.includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
+  assert.ok(dm.includes("공개 정보(피드카드)"));
+  assert.ok(dm.includes("| 학생 수 | 612명 (2024년 공시) |"));
+  assert.ok(dm.includes("| 2025년 공개 배구지수 백분위 | 백분위 52.6% |"));
+  assert.ok(dm.includes("| 조사 참여 여부 | 2023년·2024년·2025년 공개 기록 있음 |"));
+  assert.ok(dm.includes("개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"));
   assert.equal(dm.includes("역대 평균 배구지수"), false);
-  assert.equal(dm.includes("백분위"), false);
-  assert.equal(dm.includes("학생 수"), false);
+  assert.equal(dm.includes("교직관행 지수"), false);
   assert.equal(d.data.lv0_estimate === undefined, true);
   // ⑤ Lv.0 공시 3종(2026-12-23 승인)은 official_fact 경로로 유지 — AI 계획으로 들어온 경우
   resetEdgeHarness();
@@ -3311,7 +3320,7 @@ test("114회차 개별 학교 Lv.1 잠금: Lv.0 학교 문항·교직문화·분
   const f = await askEdge("해강초 학급 수 알려줘", { level: 0, aiLevel: "basic" });
   assert.equal(f.data.status, "level_locked");
   assert.equal(f.data.intent, "official_fact");
-  assert.ok(String(f.data.message).includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
+  assert.ok(String(f.data.message).includes("개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"));
 });
 
 test("114회차 뮤즈 #868(닷 #864 ④): 순위는 표시 정밀도와 같은 눈금 — 표시값이 같으면 같은 순위(공동), 다음 순위는 건너뛰고, 경계 동률은 모두 넣는다", async () => {
@@ -3346,4 +3355,44 @@ test("114회차 뮤즈 #868(닷 #864 ④): 순위는 표시 정밀도와 같은 
   const rows = t2.split("\n").filter((l) => /^\| \d+ \| /.test(l));
   assert.equal(rows.length, all.length, "경계 동률을 모두 포함");
   assert.ok(rows.every((l) => l.startsWith("| 10 | ") || !l.includes(" 99% ")));
+});
+
+test("115회차 #874·지식카드 3종: Lv.0 피드카드 공개 백분위 비교·지역 순위 잠금·새 지식카드 라우팅", async () => {
+  // ① Lv.0 compare(metric=percentile) — 이름 댄 2개교의 2025 공개 배구지수 백분위를 공시 3종과 같은 표로(순위 번호 없음)
+  resetEdgeHarness();
+  setAiOutput("해강초랑 한라초 배구지수 비교해줘", { intent: "compare", metric: "percentile", questionKey: null, schoolQueries: ["해강초", "한라초"], year: null });
+  const c = await askEdge("해강초랑 한라초 배구지수 비교해줘", { level: 0, aiLevel: "basic" });
+  assert.equal(c.data.status, "answered");
+  assert.equal(c.data.intent, "compare");
+  const cm = String(c.data.message ?? "");
+  assert.ok(cm.includes("2025 공개 배구지수 백분위"));
+  assert.ok(cm.includes("| 해강초등학교 (부산 동래교육지원청) | 612명 | 21.1% | 18.4% | 백분위 52.6% |"));
+  assert.equal(cm.includes("| 1 |"), false);
+  // ② Lv.0 지역 전체 상위 10개교 — 되묻지 않고 Lv.1 잠금 + 통계·비교 표 칩
+  resetEdgeHarness();
+  setAiOutput("부산 초등학교 배구지수 상위 10개 알려줘", { intent: "trend", metric: "percentile", questionKey: null, schoolQuery: null, sido: "부산광역시", sigungu: null, year: null });
+  const t = await askEdge("부산 초등학교 배구지수 상위 10개 알려줘", { level: 0, aiLevel: "basic" });
+  assert.equal(t.data.status, "level_locked");
+  assert.equal(t.data.intent, "trend");
+  assert.ok(String(t.data.message ?? "").includes("개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"));
+  assert.ok((t.data.answer_links || []).some((l) => l.href === "statistics.html"));
+  // ③ Lv.0 단일 학교 2025 공개 백분위는 잠금 없이 답한다
+  resetEdgeHarness();
+  setAiOutput("해강초 배구지수 알려줘", { intent: "trend", metric: "percentile", questionKey: null, schoolQuery: "해강초", sido: null, sigungu: null, year: null });
+  const p = await askEdge("해강초 배구지수 알려줘", { level: 0, aiLevel: "basic" });
+  assert.equal(p.data.status, "answered");
+  assert.ok(String(p.data.message ?? "").includes("2025년 공개 백분위는 백분위 52.6%"));
+  // ④ 지식카드 3종 + 🧠 배치 122·123 라우팅·프롬프트
+  for (const [q, tag] of [
+    ["학급당 학생 수가 많으면 퇴근 후 연락이 늘어나나요?", "[학급당 학생 수·학교 학급 수·퇴근 후 연락 부담"],
+    ["선생님 수가 적은 학교는 행정업무가 더 많나요?", "[학교 교원 수와 행정업무 종류·실제 시간 부담"],
+    ["제주 일반학교 초빙 비율은 교사 정원의 몇 %인가요?", "[초빙교사제"],
+    ["금요일마다 조퇴를 쓰면 눈치가 보이고, 조퇴는 반드시 대면 보고 후 상신해야 해요. 너무 지쳐요.", "[현장 표현 배치 122·123"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes(tag), `${q} → ${tag}`);
+  }
 });

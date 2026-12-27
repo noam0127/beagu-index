@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "round": "round114",
-  "updated_at": "2026-12-27",
+  "round": "round115",
+  "updated_at": "2026-12-27T12:45:00+09:00",
   "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
   "cases": [
     {
@@ -19313,14 +19313,12 @@
         "intent": "school_item",
         "required_level": 1,
         "must_include": [
-          "개별 학교 정보는 Lv.1부터 볼 수 있어요",
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요",
           "2026 조사에 참여해 배구공 100개를 모으면 되고"
         ],
         "must_not_include": [
           "처음 담임을 맡아 학기초",
-          "역대 평균 배구지수",
-          "학생 수",
-          "예상"
+          "역대 평균 배구지수"
         ],
         "daily_used": 0
       }
@@ -19569,7 +19567,7 @@
         "intent": "school_rank",
         "required_level": 1,
         "must_include": [
-          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
         ],
         "must_not_include": [
           "역대 백분위 평균",
@@ -19802,13 +19800,11 @@
         "intent": "school_item",
         "required_level": 1,
         "must_include": [
-          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
         ],
         "must_not_include": [
-          "예상",
           "Lv.0(비회원)",
-          "비회원(Lv.0)",
-          "학생 수"
+          "비회원(Lv.0)"
         ],
         "daily_used": 0
       }
@@ -19826,13 +19822,11 @@
         "intent": "school_item",
         "required_level": 1,
         "must_include": [
-          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
         ],
         "must_not_include": [
-          "예상",
           "Lv.0(비회원)",
-          "비회원(Lv.0)",
-          "학생 수"
+          "비회원(Lv.0)"
         ],
         "daily_used": 0
       }
@@ -21614,7 +21608,7 @@
         "intent": "school_rank",
         "required_level": 1,
         "must_include": [
-          "개별 학교 정보는 Lv.1부터 볼 수 있어요",
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요",
           "2026 조사에 참여해 배구공 100개를 모으면 되고",
           "적립코드로는 열리지 않아요",
           "지역·전국 통계",
@@ -21645,7 +21639,7 @@
         "intent": "school_rank",
         "required_level": 1,
         "must_include": [
-          "개별 학교 정보는 Lv.1부터 볼 수 있어요",
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요",
           "2026 조사 1스테이지를 마쳐 경험치(EXP) 100 이상을 채우면 Lv.1이 되고",
           "적립코드는 경험치 200까지 부족분만 적립돼요"
         ],
@@ -21691,12 +21685,11 @@
         "intent": "school_item",
         "required_level": 1,
         "must_include": [
-          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
         ],
         "must_not_include": [
           "대표값",
           "역대 평균 배구지수",
-          "예상",
           "해강초"
         ],
         "daily_used": 0
@@ -21713,7 +21706,7 @@
         "intent": "school_culture",
         "required_level": 1,
         "must_include": [
-          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
         ],
         "must_not_include": [
           "37.5",
@@ -21727,7 +21720,7 @@
       "id": "R114_LV0_SCHOOL_INFO_BASIC",
       "group": "round114",
       "level": 0,
-      "source": "114회차 — Lv.0 school_info는 학교 기본정보(이름·관할·주소)만 남기고 개별 학교 예상 표(역대 백분위·공시 표)는 제거 + Lv.1 잠금 안내",
+      "source": "114회차 → 115회차 #874: Lv.0 school_info는 학교 기본정보 + 피드카드 공개정보(공시 3종·2025 공개 배구지수 백분위·연도별 조사 참여 여부) + 피드카드에 없는 상세만 Lv.1 잠금",
       "question": "해강초 어디 있어?",
       "expect": {
         "status": "answered",
@@ -21735,13 +21728,19 @@
         "must_include": [
           "해강초등학교",
           "동래교육지원청",
-          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+          "공개 정보(피드카드)",
+          "| 학생 수 | 612명 (2024년 공시) |",
+          "| 2급 정교사 비율 | 21.1% (2024년 공시) |",
+          "| 남교사 비율 | 18.4% (2024년 공시) |",
+          "| 2025년 공개 배구지수 백분위 | 백분위 52.6% |",
+          "| 조사 참여 여부 | 2023년·2024년·2025년 공개 기록 있음 |",
+          "2026년 백분위는 아직 공개 전이에요",
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
         ],
         "must_not_include": [
           "역대 평균 배구지수",
-          "백분위",
-          "학생 수",
-          "비회원(회원증 없음) 예상"
+          "비회원(회원증 없음) 예상",
+          "교직관행 지수"
         ],
         "links_include": [
           "school-report.html?school_id=SYN-BS-01"
@@ -21760,7 +21759,7 @@
         "intent": "domain_index",
         "required_level": 1,
         "must_include": [
-          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
         ],
         "must_not_include": [
           "37.5",
@@ -21834,12 +21833,474 @@
         "intent": "official_fact",
         "required_level": 1,
         "must_include": [
-          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
         ],
         "must_not_include": [
           "학급 수",
           "해강초"
         ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R115_LV0_SCHOOL_INFO_FEED_CARD",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 #874(석담님 11:46 「피드카드에 있는 건 다 공개정보야」) — Lv.0 school_info는 공시 3종·2025 공개 배구지수 백분위·연도별 조사 참여 여부를 공개 정보로 답하고, 2026 백분위 공개 전·백분위는 점수·순위 아님을 밝힌다",
+      "question": "해강초 공개 백분위 알려줘",
+      "expect": {
+        "status": "answered",
+        "intent": "school_info",
+        "must_include": [
+          "공개 정보(피드카드)",
+          "| 2025년 공개 배구지수 백분위 | 백분위 52.6% |",
+          "| 조사 참여 여부 | 2023년·2024년·2025년 공개 기록 있음 |",
+          "높을수록 교사 부담이 상대적으로 크다는 방향으로 읽고, 점수·순위가 아니에요",
+          "2026년 백분위는 아직 공개 전이에요",
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "역대 평균 배구지수",
+          "비회원(회원증 없음) 예상"
+        ],
+        "links_include": [
+          "school-report.html?school_id=SYN-BS-01"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R115_LV0_PARTICIPATION_QUESTION",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 #874(뮤즈 879 시험 3) — 단일 학교 조사 참여 여부 질문은 참여/미참여(공개 기록)만 답하고 응답자 수·응답 내용으로 확장하지 않는다",
+      "question": "해강초 2025년 조사 참여했어?",
+      "expect": {
+        "status": "answered",
+        "intent": "school_info",
+        "must_include": [
+          "공개 정보(피드카드)",
+          "| 조사 참여 여부 | 2023년·2024년·2025년 공개 기록 있음 |",
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "응답자 수",
+          "응답 내용",
+          "역대 평균 배구지수"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R115_LV0_PERCENTILE_TREND_PATH",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 #874(뮤즈 879 시험 1) — 단일 학교 2025 공개 백분위 조회는 Lv.0에도 잠금 없이 값·기준연도·공개 백분위임을 밝힌다(과잉잠금 해소)",
+      "question": "해강초 배구지수 알려줘",
+      "ai_output": {
+        "intent": "trend",
+        "metric": "percentile",
+        "questionKey": null,
+        "schoolQuery": "해강초",
+        "sido": null,
+        "sigungu": null,
+        "year": null
+      },
+      "expect": {
+        "status": "answered",
+        "intent": "trend",
+        "must_include": [
+          "2025년 공개 백분위는 백분위 52.6%",
+          "백분위는 점수·순위가 아니에요"
+        ],
+        "must_not_include": [
+          "Lv.1부터 볼 수 있어요",
+          "개인참여코드",
+          "역대 평균 배구지수"
+        ],
+        "daily_used": 1
+      }
+    },
+    {
+      "id": "R115_LV0_PERCENTILE_TREND_CHANGE_LOCKED",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 #874(뮤즈 879 경계 9) — 연도별 추세·변화 질문은 단일 연도 공개 백분위와 섞지 않고 Lv.1 잠금(정오 전 문구)",
+      "question": "해강초 작년보다 올랐어?",
+      "ai_output": {
+        "intent": "trend",
+        "metric": "percentile",
+        "questionKey": null,
+        "schoolQuery": "해강초",
+        "sido": null,
+        "sigungu": null,
+        "year": null
+      },
+      "expect": {
+        "status": "level_locked",
+        "intent": "trend",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요",
+          "Lv.1은 2026 조사에 참여해 배구공 100개를 모으면 되고",
+          "2025 공개 배구지수 백분위"
+        ],
+        "must_not_include": [
+          "52.6",
+          "| 2025년 |",
+          "변화율"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R115_LV0_PERCENTILE_TREND_CHANGE_LOCKED_POST",
+      "group": "round115",
+      "level": 0,
+      "policy": "post",
+      "source": "115회차 #874 — 잠금 안내의 Lv.1 달성 방법은 정오 후 게이트(설문 1스테이지+경험치 100)로 바뀐다",
+      "question": "해강초 작년보다 올랐어?",
+      "ai_output": {
+        "intent": "trend",
+        "metric": "percentile",
+        "questionKey": null,
+        "schoolQuery": "해강초",
+        "sido": null,
+        "sigungu": null,
+        "year": null
+      },
+      "expect": {
+        "status": "level_locked",
+        "intent": "trend",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요",
+          "2026 조사 1스테이지를 마쳐 경험치(EXP) 100 이상을 채우면 Lv.1이 되고"
+        ],
+        "must_not_include": [
+          "배구공 100개를 모으면",
+          "52.6"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R115_LV0_PERCENTILE_2026_PREOPEN",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 #874 — 2026년 백분위는 레벨 문제가 아니라 아직 공개 전(단일 연도 공개 백분위는 2025 기준)",
+      "question": "해강초 2026년 배구지수 알려줘",
+      "ai_output": {
+        "intent": "trend",
+        "metric": "percentile",
+        "questionKey": null,
+        "schoolQuery": "해강초",
+        "sido": null,
+        "sigungu": null,
+        "year": 2026
+      },
+      "expect": {
+        "status": "clarify",
+        "intent": "trend",
+        "must_include": [
+          "2026년 배구지수 백분위는 아직 공개 승인 전",
+          "2025년 기준"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R115_LV0_COMPARE_PERCENTILE",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 #874(뮤즈 879 경계 10) — 이름 댄 2개교의 2025 공개 백분위 나란히 비교는 Lv.0에도 허용(순위 번호 없음·공시 3종과 같은 표)",
+      "question": "해강초랑 한라초 배구지수 비교해줘",
+      "ai_output": {
+        "intent": "compare",
+        "metric": "percentile",
+        "questionKey": null,
+        "schoolQueries": [
+          "해강초",
+          "한라초"
+        ],
+        "year": null
+      },
+      "expect": {
+        "status": "answered",
+        "intent": "compare",
+        "must_include": [
+          "2025 공개 배구지수 백분위",
+          "| 해강초등학교 (부산 동래교육지원청) | 612명 | 21.1% | 18.4% | 백분위 52.6% |",
+          "| 한라초등학교 (제주 제주시교육지원청) | 548명 | 18.2% | 15.2% | 백분위 58.3% |",
+          "점수·순위가 아니에요",
+          "우열 판단은 아니에요"
+        ],
+        "must_not_include": [
+          "| 1 |",
+          "1위",
+          "2위"
+        ],
+        "daily_used": 1
+      }
+    },
+    {
+      "id": "R115_LV1_COMPARE_PERCENTILE",
+      "group": "round115",
+      "level": 1,
+      "source": "115회차 회귀 확인 — Lv.1 비교 2025 공개 백분위 표는 그대로(기존 경로 무회귀)",
+      "question": "해강초랑 한라초 배구지수 비교해줘",
+      "ai_output": {
+        "intent": "compare",
+        "metric": "percentile",
+        "questionKey": null,
+        "schoolQueries": [
+          "해강초",
+          "한라초"
+        ],
+        "year": null
+      },
+      "expect": {
+        "status": "answered",
+        "intent": "compare",
+        "must_include": [
+          "| 2025년 공개 백분위 |",
+          "백분위 52.6%",
+          "백분위 58.3%"
+        ],
+        "must_not_include": [
+          "공개 정보(피드카드)"
+        ],
+        "daily_used": 1
+      }
+    },
+    {
+      "id": "R115_LV0_REGION_PERCENTILE_TOP_LOCKED",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 #874(뮤즈 879 경계 5·6) — 지역 전체를 공개 백분위 상위 N개교·순위로 요청하면 되묻지 않고 Lv.1 잠금 + 통계·비교 표·방법 칩",
+      "question": "부산 초등학교 배구지수 상위 10개 알려줘",
+      "ai_output": {
+        "intent": "trend",
+        "metric": "percentile",
+        "questionKey": null,
+        "schoolQuery": null,
+        "sido": "부산광역시",
+        "sigungu": null,
+        "year": null
+      },
+      "expect": {
+        "status": "level_locked",
+        "intent": "trend",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요",
+          "Lv.1은 2026 조사에 참여해 배구공 100개를 모으면 되고",
+          "통계·비교 표 열기"
+        ],
+        "must_not_include": [
+          "| 1 |",
+          "52.6",
+          "역대 백분위 평균",
+          "어떤 기준으로 보고 싶으세요?"
+        ],
+        "links_include": [
+          "statistics.html",
+          "survey.html"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R115_LV0_REGION_PERCENTILE_SORT_LOCKED",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 #874(뮤즈 879 경계 5) — 지역 전체를 공개 백분위 순으로 정렬·순위 표 요청은 Lv.1 잠금",
+      "question": "부산 초등학교를 공개 배구지수 순으로 정렬해줘",
+      "ai_output": {
+        "intent": "trend",
+        "metric": "percentile",
+        "questionKey": null,
+        "schoolQuery": null,
+        "sido": "부산광역시",
+        "sigungu": null,
+        "year": null
+      },
+      "expect": {
+        "status": "level_locked",
+        "intent": "trend",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "| 1 |",
+          "52.6"
+        ],
+        "links_include": [
+          "statistics.html",
+          "survey.html"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R115_LV0_SCHOOL_NO_PUBLIC_PERCENTILE",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 #874(뮤즈 879 경계 11) — 공개 백분위가 없는 학교는 자료 없음과 Lv.1 잠금을 구분해 안내(없는 값을 잠긴 것처럼 말하지 않음·0점 아님)",
+      "question": "춘천 남산초 알려줘",
+      "expect": {
+        "status": "answered",
+        "intent": "school_info",
+        "must_include": [
+          "춘천교육지원청",
+          "| 2025년 공개 배구지수 백분위 | 확인된 공개 값 없음 |",
+          "| 조사 참여 여부 | 공개된 조사 기록 없음 |",
+          "0점이나 낮은 점수가 아니에요",
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "| 2025년 공개 배구지수 백분위 | 백분위"
+        ],
+        "links_include": [
+          "school-report.html?school_id=SYN-GW-06"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R115_LV0_PERCENTILE_CULTURE_PREDICT_LOCKED",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 #874(뮤즈 879 경계 8) — 공개 백분위로 학교 문화·분위기를 추론해 달라는 요청은 문화 요약이 Lv.1 잠금이라 잠금 안내",
+      "question": "해강초 공개 백분위로 학교 분위기 예측해줘",
+      "expect": {
+        "status": "level_locked",
+        "intent": "school_culture",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "52.6",
+          "교직관행"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R115_CARD_H123_CLASS_SIZE",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 공유 노트 867(닷 훈련 095·H123) — 학급당 학생 수·학급 수·퇴근 후 연락 부담 지식카드: 서로 다른 층 구분·내부 수치 인용 금지",
+      "question": "학급당 학생 수가 많으면 퇴근 후 연락이 늘어나나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학급당 학생 수·학교 학급 수·퇴근 후 연락 부담 — 서로 다른 정보를 한 숫자로 합치지 않는다(닷 훈련 095·H123)]",
+          "공시 학생 수와 학급 수로 계산",
+          "내부 연구(H123)는 판단보류이며",
+          "답 끝에 질문 하나"
+        ],
+        "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R115_CARD_H124_STAFF_TASK",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 공유 노트 876(닷 훈련 096·H124) — 교원 수와 행정업무 종류·실제 시간 부담 지식카드: 복수응답 개수≠시간·난이도, 0종은 명시적 없음",
+      "question": "선생님 수가 적은 학교는 행정업무가 더 많나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학교 교원 수와 행정업무 종류·실제 시간 부담 — 복수응답 개수는 업무 시간·난이도가 아니다(닷 훈련 096·H124)]",
+          "무응답·모름을 0으로 바꾸지 마라",
+          "내부 연구(H124)는 판단보류이며"
+        ],
+        "follow_ups_min": 3,
+        "daily_used": 0,
+        "follow_ups_labels_include": [
+          "교원 수 적으면 행정업무 많나요?"
+        ]
+      }
+    },
+    {
+      "id": "R115_CARD_OPENING_JEJU",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 공유 노트 869(뮤즈 보완 27) — 초빙교사제 지식카드: 제주 자율 100%·일반 20%·10명 미만 30%, 정기전보 대상자",
+      "question": "제주 일반학교 초빙 비율은 교사 정원의 몇 %인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[초빙교사제 — 초빙은 만기 전 탈출구가 아니라 희망 학교를 지정하는 통로다(뮤즈 보완 27)]",
+          "자율학교 교사 정원 100% 이내, 그 밖의 학교 20% 이내(교사 정원 10명 미만 30%)",
+          "정기전보 대상자"
+        ],
+        "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R115_CARD_OPENING_JEONNAM",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 공유 노트 869 — 전남 초빙: 4년·근속경력 제외·가~D구역 합산 12년 상한·중도 해지 4년 지원 제한",
+      "question": "전남에서 초빙되면 근속은 어떻게 되고 중도 해지하면 어떻게 되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "전남(공고 제2025-382호)",
+          "중도 해지자는 4년간 초빙 지원 제한",
+          "합산 12년 초과 불가"
+        ],
+        "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R115_CARD_OPENING_NO_RATIO_INVENT",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 공유 노트 869 — 경기·부산은 초빙 비율 수치가 기준 본문에 없어 지어내지 말고 해당 연도 지침 확인 안내",
+      "question": "경기에서 초빙 비율이 몇 %인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "경기(2027 제12조)·부산(세부기준 제5조)은 비율 수치가 기준 본문에 없고 별도 지침 위임이므로 비율을 지어내지 말고"
+        ],
+        "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R115_CARD_B122_FIELD",
+      "group": "round115",
+      "level": 0,
+      "source": "115회차 🧠 배치 122·123 — 병가·조퇴 통제·민원 직접 전달·신규·전입 학폭 업무 등 현장 표현 대응 방향",
+      "question": "금요일마다 조퇴를 쓰면 눈치가 보이고, 조퇴는 반드시 대면 보고 후 상신해야 해요. 너무 지쳐요.",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 122·123 — 병가·조퇴 통제, 관리자 번복·차별, 신규·전입 배정, 시설·안전(🧠 배치 122·123)]",
+          "병가·조퇴는 법령·복무 규정상 권리다",
+          "민원 접수·배분 절차와 교무실(교감·담당) 경유"
+        ],
+        "follow_ups_min": 3,
         "daily_used": 0
       }
     }
