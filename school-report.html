@@ -490,6 +490,8 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <style id="report-domain-q50">
 body.beagu-page-report .approved-summary [data-kr3x8] .kr-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px 18px;padding:8px 2px}
 body.beagu-page-report .approved-summary [data-kr3x8] .beagu-domain-bar{margin:0}
+body.beagu-page-report .approved-summary [data-kr3x8] .beagu-domain-bar b{min-width:0;flex:1;word-break:keep-all}
+body.beagu-page-report .approved-summary [data-kr3x8] .d50-row p{overflow-wrap:anywhere}
 body.beagu-page-report .approved-summary [data-kr3x8] .db-name svg{vertical-align:-2px;margin-right:5px;color:#697e99}
 body.beagu-page-report .approved-summary [data-kr3x8] strong{color:#214ec0;font-variant-numeric:tabular-nums}
 body.beagu-page-report .approved-summary .d50 {padding:6px 0 0;color:#162947;font-family:Pretendard,sans-serif}
@@ -1918,26 +1920,20 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     const body=visible.map(r=>'<details class="d50-row db-topic"><summary>'+ui.domainTitle(r.label)+
       '<span class="d50-meaning">'+r.meaning+'</span>'+ui.scoreLine(r,2026,cols)+'</summary><p>'+r.help+'</p></details>').join('');
     return body?'<section class="beagu-report-domain-chart d50 db-layout" data-domain26 aria-label="2026년 분야별 지수">'+
-      '<h5>2026년 분야별 지수</h5><p class="d50-intro">점수가 높을수록 교사 부담이 큽니다. 분야를 눌러 해석을 확인하세요.</p>'+
+      '<h5>2026년 분야별 지수 · R4</h5><p class="d50-intro">기존 R4 산식으로 계산한 점수입니다. 점수가 높을수록 교사 부담이 큽니다. 분야를 눌러 해석을 확인하세요.</p>'+
       cols.heading+body+cols.sizeNote+ui.rankNote()+'</section>':'';
   }
   // Only the signed school read chooses a scoring variant. Never fill an
   // empty row from R4, the questionnaire or a different edition.
   const burdenFormula26='KR-3x8-C1-20261227-1643';
-  const criteria26=[['T','시간'],['J','존엄'],['P','설명 가능한 절차']];
+  const criteria26=[['T','시간'],['J','존엄'],['P','설명 가능한 규칙과 절차']];
   const fields26=[['D01','교직관행'],['D02','교직원 문화'],['D03','복무관행'],['D04','업무부하'],
     ['D05','조직운영'],['D06','체험학습 관행'],['D07','학교환경'],['D08','학생·학부모 문화']];
-  function validBurdenDate26(day){
-    if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;
-    // KST calendar date from the server. Never shift it into the viewer's time zone.
-    const stamp=Date.parse(day+'T00:00:00Z');
-    return Number.isFinite(stamp)&&new Date(stamp).toISOString().slice(0,10)===day;
-  }
   function validBurden26(row){
     if(row?.year!==2026||row.school_id!==state.school?.school_id||row.access_level!==1||
        row.status!=='APPROVED'||row.formula!==burdenFormula26||row.variant!=='B'||
-       row.method!=='C1-967-ONEPASS-v1'||!validBurdenDate26(row.computed_on)||
-       typeof row.batch!=='string'||!/^[0-9a-f]{64}$/.test(row.batch)||
+       row.method!=='B-2026-EDIT-20261227-v1'||row.computed_on!=='2026-12-27'||
+       typeof row.batch!=='string'||!/^[0-9a-f]{64}$/.test(row.batch)||row.batch==='0'.repeat(64)||
        row.edition!=='2026:3847:1188'||!Array.isArray(row.items)||!row.items.length||row.items.length>11)return false;
     if(Object.keys(row).some(k=>!['year','school_id','access_level','status','formula','variant','edition','method','batch','computed_on','items'].includes(k)))return false;
     const remaining=new Set([...criteria26,...fields26].map(([key])=>key));
@@ -1958,10 +1954,12 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
         return '<div class="beagu-domain-bar"><div>'+title+'<strong>'+score+'</strong></div>'+bar+'</div>';
       }).join('')+'</div>';
     }
-    return '<section class="beagu-report-domain-chart d50" data-domain26 data-kr3x8 aria-label="2026년 교사 부담 지수">'+
-      '<h5>2026년 교사 부담 지수</h5><p class="d50-intro">우리 학교의 2026년 유효 문항을 기준으로 B안을 적용했습니다. 100점에 가까울수록 교사 부담이 큽니다. —는 자료가 없거나 공개되지 않은 항목입니다.</p>'+
+    const incomplete=values.size<criteria26.length+fields26.length;
+    return '<section class="beagu-report-domain-chart d50" data-domain26 data-kr3x8 aria-label="2026년 교사 부담 지수 · B안">'+
+      '<h5>2026년 교사 부담 지수 · B안</h5><p class="d50-intro">점수가 높을수록 해당 기준이나 분야에서 교사 부담이 큽니다.</p>'+
+      (incomplete?'<p class="d50-intro">일부 지표만 표시합니다. —는 자료가 없거나 공개되지 않은 항목입니다.</p>':'')+
       '<p class="d50-intro">산출일 <time datetime="'+row.computed_on+'">'+row.computed_on+'</time> (한국 시간)</p>'+
-      '<details class="d50-row"><summary>승인판과 산식 보기</summary><p>분야마다 가중치 합을 100%로 맞춘 뒤 유효한 문항을 결합해 세 기준의 점수를 구합니다.'+
+      '<details class="d50-row"><summary>승인판과 산식 보기</summary><p>분야마다 가중치 합을 100%로 맞춘 뒤 각 기준에 해당하는 문항을 모읍니다. 기준별·분야별로 유효한 문항의 가중치 합을 분모로 써서 100점 만점으로 계산합니다.'+
       '<br>승인판 '+row.edition+'<br>산식 '+row.formula+' · B안<br>산출 방식 '+row.method+'</p></details>'+
       group('3가지 기준',criteria26)+group('8개 분야',fields26)+'</section>';
   }
@@ -2184,7 +2182,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
         const check=await tierCall('verify');
         if(!current())return;
         level=verifiedReportTier(check);
-        if(level&&check.authKind==='personal')state.personalUntil26=Date.parse(check.expires_at);
+        if(level&&check.authKind==='personal'&&check.provisional===false)state.personalUntil26=Date.parse(check.expires_at);
         if(!level){
           // v2.02.25: 만료·해제가 아니라 살아 있는 Lv.0 회원번호면 세션을 지우지 않고 공개 화면을 유지한다.
           if(verifiedMemberBelowLv1(check)){

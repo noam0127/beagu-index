@@ -19,8 +19,9 @@ const report=[
 const school='Z000001',formula='KR-3x8-C1-20261227-1643';
 const approved=(key,value)=>({key,value,status:'APPROVED'});
 const scores={year:2026,school_id:school,status:'APPROVED',access_level:1,formula,variant:'B',edition:'2026:3847:1188',
- computed_on:'2026-12-27',method:'C1-967-ONEPASS-v1',batch:'af8b'.repeat(16),
+ computed_on:'2026-12-27',method:'B-2026-EDIT-20261227-v1',batch:'af8b'.repeat(16),
  items:[approved('D08',70.5),approved('D01',22),approved('T',0),approved('P',100)]};
+const full={...scores,items:['T','J','P','D01','D02','D03','D04','D05','D06','D07','D08'].map((key,i)=>approved(key,10*i))};
 const legacy={year:2026,school_id:school,status:'APPROVED',access_level:1,
  formula:'2026-DOMAIN-Q50-BURDEN-R4',items:[approved('D26R4_02',47.3)]};
 const enrollment=`
@@ -49,9 +50,9 @@ const enrollment=`
      schoolQuestionResults2026:[],level:body.viewLevel,...response};
    return response.late?new Promise(done=>{resolveLate=()=>done(reply);}):reply;
  }
- window.show=async({payload,level,kind,lifetime})=>{
+ window.show=async({payload,level,kind,lifetime,provisional})=>{
    stored='offline';
-   verification={level,authKind:kind,provisional:false,expires_at:new Date(Date.now()+lifetime).toISOString()};
+   verification={level,authKind:kind,provisional,expires_at:new Date(Date.now()+lifetime).toISOString()};
    response=payload;request=null;
    await restoreReportTier();
    return request;
@@ -81,10 +82,10 @@ const enrollment=`
   for(const path of ['js/beagu-card-report-analysis-v1.js','js/2026-approved-question-results.js'])await page.addScriptTag({path});
   await page.addScriptTag({content:report+enrollment});
   assert.deepEqual(errors,[]);
-  const show=(payload,level=1,kind='personal',lifetime=60000)=>page.evaluate(x=>show(x),{payload,level,kind,lifetime});
+  const show=(payload,level=1,kind='personal',lifetime=60000,provisional=false)=>page.evaluate(x=>show(x),{payload,level,kind,lifetime,provisional});
   const panel=page.locator('#approvedSummary-2026'),chart=panel.locator('[data-kr3x8]');
   const absent=async()=>assert.equal(await panel.locator('[data-domain26]').count(),0);
-  for(const [width,level,variant] of [[390,1,'B'],[1365,2,'B']]){
+  for(const [width,level,variant] of [[320,1,'B'],[390,1,'B'],[1365,2,'B']]){
     await page.setViewportSize({width,height:850});
     const request=await show({kr3x8:{...scores,variant}},level);
     assert.equal(request.kr3x8Formula,formula);
@@ -94,8 +95,9 @@ const enrollment=`
     assert.deepEqual(await chart.locator('strong').allTextContents(),
       ['0.0점','—','100.0점','22.0점','—','—','—','—','—','—','70.5점']);
     assert.equal(await chart.locator('[role=meter]').count(),4);
-    assert.match(await chart.innerText(),/우리 학교의 2026년 유효 문항.*B안/);
-    assert.match(await chart.innerText(),/설명 가능한 절차/);
+    assert.match(await chart.locator('h5').innerText(),/2026년 교사 부담 지수 · B안/);
+    assert.match(await chart.innerText(),/일부 지표만 표시/);
+    assert.match(await chart.innerText(),/설명 가능한 규칙과 절차/);
     assert.equal(await chart.locator('time').innerText(),scores.computed_on);
     const meta=chart.locator('details');
     assert.equal(await meta.locator('p').isVisible(),false);
@@ -107,15 +109,23 @@ const enrollment=`
     assert.doesNotMatch(await chart.innerText(),/총점|백분위|전국|응답 수|학교규모|R4|Z000001/);
     assert(await chart.evaluate(c=>c.scrollWidth<=c.clientWidth+1&&c.getBoundingClientRect().right<=innerWidth));
     assert.equal(await page.evaluate(()=>state.years[2026].percentile),52);
+    await show({kr3x8:full},level);
+    assert.equal(await chart.locator('[role=meter]').count(),11);
+    assert.doesNotMatch(await chart.innerText(),/일부 지표|—|총점|R4/);
+    assert.equal(await page.locator('#approvedSummary-2025 [data-kr3x8]').count(),0);
     console.log('PASS',width,'px Lv.'+level,variant);
   }
   await show({domains26:legacy});
   assert.match(await panel.innerText(),/47.3점/);
+  assert.match(await panel.locator('h5').innerText(),/분야별 지수 · R4/);
+  assert.doesNotMatch(await panel.innerText(),/B안/);
   assert.equal(await chart.count(),0);
   for(const change of [{status:'WITHDRAWN'},{school_id:'Z000002'},{year:2025},{access_level:2},
       {formula:legacy.formula},{variant:'A'},{variant:'AB'},{edition:'old'},
       {computed_on:'2026-02-29'},{computed_on:'2026-2-02'},{computed_on:'2026-12-27T01:02:03Z'},
-      {computed_on:null},{batch:'a'.repeat(63)},{batch:'a'.repeat(65)},{batch:scores.batch.toUpperCase()},
+      {computed_on:null},{computed_on:'2026-12-26'},{batch:'a'.repeat(63)},{batch:'a'.repeat(65)},
+      {batch:'0'.repeat(64)},{batch:scores.batch.toUpperCase()},
+      {method:'C1-967-ONEPASS-v1'},{cohort:'ONE'},{items:[{...approved('J',8),n:1}]},
       {batch:[scores.batch]},{batch:undefined},{method:'C1-967-ONEPASS-v2'},{method:null},{items:[]},{comparison:{}},
       {items:[...scores.items,approved('J',null)]},{items:[approved('D09',30)]},
       {items:[approved('T',-1)]},{items:[approved('T','22')]},{items:[approved('T',101)]},
@@ -128,6 +138,10 @@ const enrollment=`
     await show(payload);await absent();
   }
   assert.equal((await show({kr3x8:scores},2,'shared')).kr3x8Formula,undefined);await absent();
+  assert.equal((await show({kr3x8:scores},2,'personal',60000,true)).kr3x8Formula,undefined);await absent();
+  assert.equal((await show({kr3x8:scores},1,null)).kr3x8Formula,undefined);await absent();
+  assert.equal((await show({kr3x8:scores},1,'personal',60000,null)).kr3x8Formula,undefined);await absent();
+  assert.equal(await show({kr3x8:scores},1,'personal',-1000),null);await absent();
   await show({kr3x8:scores});await show({});await absent();
   await show({kr3x8:scores});await show({throwStatus:401});await absent();
   assert.equal(await page.locator('[data-domain26-locked]').count(),1);
