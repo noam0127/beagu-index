@@ -1042,7 +1042,8 @@ function mountSelfSurvey() {
       : state.step === 0
         ? "학교 선택"
         : `${state.stage}단계 ${state.step}번 문항(${def.questions[state.step - 1] || ""})`;
-    startBtn.textContent = pts > 0 ? `이어서 설문하기 · ${where} (배구공 ${pts}개)` : `이어서 설문하기 · ${where}`;
+    // v2.02.30a #1938·#1939: 「이어서 설문하기」 다음에 줄바꿈(버튼은 white-space:pre-line·가운데 정렬).
+    startBtn.textContent = pts > 0 ? `이어서 설문하기\n${where} (배구공 ${pts}개)` : `이어서 설문하기\n${where}`;
   }
 
   function syncTimingStage() {

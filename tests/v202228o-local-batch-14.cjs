@@ -19,8 +19,9 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
 // ── 1. 보유·누적 배구공 표시 + 구별 안내 ─────────────────────────────────────
 {
   const member = read('member-card.html'), mcJs = read('js/beagu-member-card-v1.js'), mcCss = read('styles/beagu-member-card-v1.css');
-  check('member-card: 보유+누적 나란히 + 안내문', member.includes('🏐 보유 배구공 <strong id="memberCardBalls">0개</strong>') && member.includes('✨ 경험치(EXP) <strong id="memberCardEarned">0 EXP</strong>') && member.includes('id="memberCardBallsNote">✨ 경험치(EXP)는 레벨을 정하는 기준이라 스토어에서 사용해도 줄지 않고, 🏐 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요.'));
-  check('member-card: CSS balls row/note', mcCss.includes('.beagu-mc-balls-row') && mcCss.includes('.beagu-mc-balls-note') && mcCss.includes('.beagu-mc-balls--earned'));
+  // v2.02.30a #1935: 회원증 카드 아래 설명 텍스트(#memberCardBallsNote) 삭제 — 축 안내(axis-note)는 유지.
+  check('member-card: 보유+누적 나란히 + 축 안내', member.includes('🏐 보유 배구공 <strong id="memberCardBalls">0개</strong>') && member.includes('✨ 경험치(EXP) <strong id="memberCardEarned">0 EXP</strong>') && !member.includes('memberCardBallsNote') && member.includes('<p class="beagu-mc-axis-note">레벨은 ✨ 경험치(EXP)로만 정해지고, 스토어에서는 🏐 보유 배구공만 차감돼요.'));
+  check('member-card: CSS balls row/earned', mcCss.includes('.beagu-mc-balls-row') && !mcCss.includes('.beagu-mc-balls-note') && mcCss.includes('.beagu-mc-balls--earned'));
   check('member-card JS: earnedEl + 누적 기록 + PNG 안내', mcJs.includes("const earnedEl = byId('memberCardEarned');") && mcJs.includes("earnedEl.textContent = fmt(earned) + ' EXP'") && mcJs.includes('보유 배구공: 스토어에서 쓸 수 있는 현재 잔액') && mcJs.includes('경험치(EXP): 레벨 기준 · 스토어에서 써도 줄지 않음'));
 
   const store = read('store.html'), storeJs = read('js/beagu-store-v1.js'), storeCss = read('styles/beagu-store-v1.css');
@@ -32,7 +33,7 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
   check('levels: 보유/누적 totals + 안내 + 게이트/게임 문구', levels.includes('id="beaguPointsTotal"') && levels.includes('id="beaguPointsEarned"') && levels.includes('id="beaguPointsTotalNote">✨ 경험치(EXP)는 레벨을 정하는 기준이라 스토어에서 사용해도 줄지 않고, 🏐 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요.') && levels.includes('설문 1스테이지 참여(또는 적립코드 등록)가 필요해요') && levels.includes('게임은 1,000점당 배구공 1개(경험치 없음)가 적립돼요'));
   check('points widget JS: earnedEl + 게이트 helper + 보유/누적 hint', pw.includes("earnedEl") && pw.includes('LEVEL_GATE_REASONS') && pw.includes('levelGateOpen') && pw.includes('(보유 배구공 ') && pw.includes('경험치(EXP) '));
   check('points widget CSS: totals row', pwCss.includes('.beagu-points-totals') && pwCss.includes('.beagu-points-total-note'));
-  check('cache keys p(JS)/o(CSS) member-card·points-widget · q store', member.includes('styles/beagu-member-card-v1.css?v=20261227-v202228o') && member.includes('js/beagu-member-card-v1.js?v=20261227-v202228p') && store.includes('js/beagu-store-v1.js?v=20261227-v202228q') && store.includes('styles/beagu-store-v1.css?v=20261227-v202228q') && levels.includes('js/beagu-points-widget-v1.js?v=20261227-v202228p') && levels.includes('styles/beagu-points-widget-v1.css?v=20261227-v202228o'));
+  check('cache keys p(JS)/o(CSS) member-card·points-widget · q store', member.includes('styles/beagu-member-card-v1.css?v=20261227-v202230a') && member.includes('js/beagu-member-card-v1.js?v=20261227-v202228p') && store.includes('js/beagu-store-v1.js?v=20261227-v202228q') && store.includes('styles/beagu-store-v1.css?v=20261227-v202228q') && levels.includes('js/beagu-points-widget-v1.js?v=20261227-v202228p') && levels.includes('styles/beagu-points-widget-v1.css?v=20261227-v202228o'));
 }
 
 // ── 2. Lv.1 설문 1스테이지 게이트(적립코드 예외) ─────────────────────────────

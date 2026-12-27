@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
-<link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261227-v202228o">
+<link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261227-v202230a">
 <link rel="stylesheet" href="styles/beagu-levelup-celebration-v1.css?v=20261226-v202228i">
 <style>
 /* v2.01.59 보완: 인증된 회원의 회원증(#memberCardApp)이 열려 있으면 Lv.0 회원 만들기 상자를 겹쳐 보여 주지 않는다. */
@@ -132,7 +132,6 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
      <span class="beagu-mc-balls" aria-label="보유 배구공">🏐 보유 배구공 <strong id="memberCardBalls">0개</strong></span>
      <span class="beagu-mc-balls beagu-mc-balls--earned" aria-label="경험치(EXP)">✨ 경험치(EXP) <strong id="memberCardEarned">0 EXP</strong></span>
     </div>
-    <p class="beagu-mc-balls-note" id="memberCardBallsNote">✨ 경험치(EXP)는 레벨을 정하는 기준이라 스토어에서 사용해도 줄지 않고, 🏐 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요. 경험치는 설문 1~5단계·적립코드·동료 초대에서만 쌓이고, 게임·체류 배구공은 배구공만 늘려요.</p>
     <div class="beagu-mc-card-progress" id="memberCardProgress" role="progressbar" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0" aria-label="다음 레벨까지 경험치(EXP) 진행률">
      <div class="beagu-mc-track"><div class="beagu-mc-fill" id="memberCardFill"></div></div>
      <div class="beagu-mc-track-labels"><span>0 EXP · Lv.0</span><span>100 EXP · Lv.1</span><span>200 EXP · Lv.2</span></div>
@@ -167,6 +166,7 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
    <summary id="memberCardInviteTitle">내 초대 링크</summary>
    <div class="beagu-mc-invite-block" id="memberCardSurveyInvite">
     <h3 class="beagu-mc-invite-title">설문 참여 초대 링크</h3>
+    <p class="beagu-mc-invite-reward"><span class="beagu-reward-badge">🏐 +100 /명</span><span class="beagu-reward-badge">✨ +100 EXP /명</span></p>
     <p class="beagu-mc-sub" id="memberCardInviteHint">동료가 내 초대 링크로 2026 조사에 참여하면 유효 초대 1명당 경험치 100 EXP와 배구공 100개가 상한 없이 쌓여요. 초대 링크는 Lv.1(경험치 100)부터 만들 수 있어요.</p>
     <div class="beagu-mc-invite-row">
      <input id="memberCardInviteLink" type="text" readonly aria-label="설문 참여 초대 링크" hidden spellcheck="false" autocomplete="off">
@@ -176,6 +176,7 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
    </div>
    <div class="beagu-mc-invite-block" id="memberCardSiteInvite">
     <h3 class="beagu-mc-invite-title">사이트 입장 초대 링크</h3>
+    <p class="beagu-mc-invite-reward"><span class="beagu-reward-badge">🏐 +10 /명</span><span class="beagu-reward-badge">✨ +10 EXP /명</span></p>
     <p class="beagu-mc-sub" id="memberCardSiteInviteHint">동료가 내 초대 링크로 배구지수 사이트에 처음 들어오면 1명당 경험치 10 EXP와 배구공 10개가 적립돼요. 사이트 초대 링크는 Lv.1(경험치 100)부터 만들 수 있어요.</p>
     <div class="beagu-mc-invite-row">
      <input id="memberCardSiteInviteLink" type="text" readonly aria-label="사이트 입장 초대 링크" hidden spellcheck="false" autocomplete="off">
@@ -242,11 +243,11 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
    </article>
    <article class="beagu-mc-benefit" data-tier="1">
     <h3>Lv.1 · 깊이 보기</h3>
-    <p>경험치 100 EXP(설문 1스테이지 완료). 2023~2025 공개 조사결과·역대자료·하트 보내기, 내 대화 저장. Lv.1은 설문 1스테이지 참여(또는 적립코드 등록)로 열려요.</p>
+    <p>경험치 100 EXP — 설문 1스테이지(13문항)를 마치면 경험치 100 EXP와 배구공 100개가 적립되고 Lv.1이 열려요. 2023~2025 공개 조사결과·역대자료·하트 보내기, 2026 분야별 지수 8종, 내 대화 저장을 볼 수 있어요.</p>
    </article>
    <article class="beagu-mc-benefit" data-tier="2">
     <h3>Lv.2 · 함께 넓히기</h3>
-    <p>경험치 200 EXP(설문 2~5스테이지, 동료 초대 1명 +100 EXP, 적립코드로 부족분을 200까지). 확장 학교 상세자료·2026 분야별 지수 8종·볼리 AI 상담을 이용할 수 있어요. 경험치 200이 기준이고, Lv.1은 설문 1스테이지 참여(또는 적립코드 등록)로 열려요.</p>
+    <p>경험치 200 EXP — 설문 2~5스테이지 참여(최대 +220 EXP), 동료 초대 1명(+100 EXP), 적립코드로 부족분을 200까지 채우면 열려요. Lv.1 혜택에 더해 확장 학교 상세자료(공시가격·학교 MBTI·2023년 9·4 참여율)·좋아요 누르기·볼리 AI 상담·Lv.2 전용 게임을 이용할 수 있어요.</p>
    </article>
   </div>
   <p class="beagu-mc-howto-foot"><a href="levels.html">자세히: 레벨 안내 →</a></p>
@@ -277,6 +278,6 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
 <script defer src="js/beagu-member-card-v1.js?v=20261227-v202228p"></script>
 <script defer src="js/beagu-member-stage1-v1.js?v=20261227-v202228m"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261227-v202228q"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261227-v202230a"></script>
 </body>
 </html>

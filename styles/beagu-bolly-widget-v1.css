@@ -137,9 +137,12 @@
 /* v2.02.28p 비서 볼리 — 살아있는 단문 말풍선(90~16초마다 4~5초) · 조용히 보기 · 보상 획득 말풍선 */
 .beagu-bw-anim{animation:beaguBwFloat 2.8s ease-in-out infinite,beaguBwBreathe 3.6s ease-in-out infinite}
 @keyframes beaguBwBreathe{0%,100%{filter:drop-shadow(0 0 0 rgba(124,166,255,0))}50%{filter:drop-shadow(0 3px 6px rgba(124,166,255,.45))}}
-.beagu-bw-bubble{display:flex;align-items:center;gap:6px;position:absolute;right:0;bottom:calc(100% + 8px);max-width:min(280px,80vw);padding:5px 6px 5px 12px;border-radius:16px;background:#fff;border:1px solid #d5e2f5;box-shadow:0 8px 20px rgba(18,45,83,.18);opacity:0;transform:translateY(6px);transition:opacity .22s ease,transform .22s ease;pointer-events:none;z-index:3}
+/* v2.02.30a 만화책 말풍선 — 꼬리가 볼리(캐릭터) 머리 바로 위를 가리킨다. 말풍선 너비는 글자에 맞춰 늘고(containing block=버튼 폭에 갇히지 않게 width:max-content), 꼬리 중심은 아래 --bw-tail-x(데스크탑 캐릭터 가운데=오른쪽에서 96px·모바일 28px)에 맞춘 회전 사각형이다. */
+.beagu-bw-bubble{--bw-tail-x:86px;display:flex;align-items:center;gap:6px;position:absolute;right:0;bottom:calc(100% + 15px);width:max-content;max-width:min(280px,calc(100vw - 36px));padding:7px 7px 7px 13px;border-radius:18px;background:#fff;border:1px solid #bfd3f1;box-shadow:0 10px 24px rgba(18,45,83,.2);opacity:0;transform:translateY(8px) scale(.86);transform-origin:calc(100% - var(--bw-tail-x) - 10px) 100%;transition:opacity .22s ease,transform .22s ease;pointer-events:none;z-index:3}
+.beagu-bw-bubble::before{content:"";position:absolute;right:var(--bw-tail-x);bottom:-11px;width:20px;height:20px;background:#fff;border-right:1px solid #bfd3f1;border-bottom:1px solid #bfd3f1;border-bottom-right-radius:6px;transform:rotate(45deg);box-shadow:5px 5px 7px -4px rgba(18,45,83,.18);pointer-events:none}
 .beagu-bw-bubble.is-show{opacity:1;transform:none;pointer-events:auto}
-.beagu-bw-bubble-text{border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;line-height:1.45;color:#17325c;text-align:left;cursor:pointer;word-break:keep-all}
+@media (max-width:600px){.beagu-bw-bubble{--bw-tail-x:18px}}
+.beagu-bw-bubble-text{border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:800;line-height:1.45;color:#17325c;text-align:left;cursor:pointer;word-break:keep-all}
 .beagu-bw-bubble-text:hover{text-decoration:underline}
 .beagu-bw-bubble-mute{flex:none;width:22px;height:22px;border:0;border-radius:50%;background:#eef3fb;color:#5a6b82;font-size:11px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .beagu-bw-bubble-mute:hover{background:#e2ebf8}

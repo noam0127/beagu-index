@@ -115,13 +115,11 @@ async function checkSingleMenuDrawer(page,width){
        assert.equal(layout.full,width>=1280?4:width>=1024?3:2,'responsive cards per themed row');
        assert.ok(layout.visible<=4&&layout.overflow<=2&&layout.scrollable,'bounded native horizontal shelf '+JSON.stringify(layout));
        const allTopics=await page.locator('[data-row-topic]').evaluateAll(es=>es.map(e=>e.dataset.rowTopic));
-       const promotionFirst=allTopics[0]==='school-promotion-points';
        assert.equal(new Set(allTopics).size,allTopics.length,'no duplicate row topics');
-       const rowTopics=allTopics.filter(id=>id!=='school-promotion-points');
-       // The 승진가산점 shelf (order 5) takes one of the four initial row slots when present.
-       const expectedTopics=['school-size','school-culture','region-interest','region-similar'];
-       assert.deepEqual(rowTopics.slice(0,promotionFirst?3:4),expectedTopics.slice(0,promotionFirst?3:4),'topic rows keep the original subject order');
-       if(promotionFirst)assert.equal(rowTopics.includes('region-similar'),false,'region-similar follows after 더 보기 when the promotion shelf is first');
+       // v2.02.30a #1936: 승진가산점 주제 행 상단고정 해제(order 5→51) — 첫 행부터 학교 주제 기본 순서.
+       const expectedTopics=['school-size','school-culture','region-interest'];
+       assert.deepEqual(allTopics.slice(0,3),expectedTopics,'topic rows keep the original subject order');
+       assert.equal(allTopics.includes('school-promotion-points'),false,'승진가산점 주제 행은 초기 주제 행에 고정되지 않는다');
       }else{
        const columns=await grid.evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
        const gridWidth=await grid.evaluate(e=>e.clientWidth);

@@ -181,7 +181,7 @@ console.log('DESKTOP TOPIC MODEL PASS: selected sources, genuine dimension order
  const promo=realTopics.find(t=>t.id==='school-promotion-points');
  assert.ok(promo,'promotion shelf exists with the public directory');
  assert.equal(promo.title,'승진가산점이 있는 학교');
- assert.equal(promo.order,5);
+ assert.equal(promo.order,51,'v2.02.30a #1936: 주제피드 상단고정 해제 — order 5 → 51');
  assert.equal(promo.entries.length,323);
  assert.equal(new Set(promo.entries.map(r=>r.id)).size,323);
  assert.match(promo.description,/단순 연구학교 지정/);
@@ -216,7 +216,7 @@ console.log('PASS promotion shelf (323 approved statutory designations, Bolly li
  const vbTopics=regionTopics({...vbModel,history:{schema:1,paused:true,schools:[],regions:[]},level:0,seed:'vb',volleyball:VB},core,()=>[]);
  const yes=vbTopics.find(t=>t.id==='region-volleyball-yes'),no=vbTopics.find(t=>t.id==='region-volleyball-no');
  assert.ok(yes&&no,'both volleyball shelves appear at Lv.0 when the public aggregate is supplied');
- assert.equal(yes.title,'배구하는 학교·지원청');assert.equal(no.title,'배구 안 하는 학교·지원청');
+ assert.equal(yes.title,'배구하는 지원청');assert.equal(no.title,'배구 안 하는 지원청');
  assert.equal(yes.visitRotate,true);assert.equal(no.visitRotate,true);
  assert.deepEqual(yes.entries.map(r=>r.office),['부산광역시검증1교육지원청','부산광역시검증0교육지원청','강원특별자치도검증4교육지원청','부산광역시검증3교육지원청','강원특별자치도검증7교육지원청','강원특별자치도검증5교육지원청','부산광역시검증2교육지원청'],'yes: 배구 선택 학교 비중 내림차순, 동률은 배구 선택 학교 수·id');
  assert.deepEqual(no.entries.map(r=>r.office),['부산광역시검증2교육지원청','강원특별자치도검증5교육지원청','강원특별자치도검증7교육지원청','부산광역시검증3교육지원청','부산광역시검증0교육지원청','강원특별자치도검증4교육지원청','부산광역시검증1교육지원청'],'no: 배구 선택 비중 오름차순');

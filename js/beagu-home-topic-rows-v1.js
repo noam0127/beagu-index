@@ -178,14 +178,15 @@ addRanked('school-sea',74,'망망대해',
 // 벽지 209·접적 56 = 323 schools, exact school id match). Research-school
 // designation and 교육실습협력학교 assignment are NOT the same fact as
 // 승진가산점 인정, so they are not included here. No score, period or
-// preference is shown or implied. Order 5 is free (known school orders:
+// preference is shown or implied. v2.02.30a #1936: order 5(상단고정)→51. Known orders:
 // 10,20,25,35,50,52,54,56,58,60,64,66,68,69,70,72,74,90,110,140+;
 // honor 45,65,85; region 30,40,42,44,47,48,57,60,62,76,80,100).
 const promotionCounts={도서:0,벽지:0,접적:0};
 for(const v of Object.values(PROMOTION_DESIGNATION_2026))if(v in promotionCounts)promotionCounts[v]++;
 const promotionEntries=ordered.filter(r=>Object.prototype.hasOwnProperty.call(PROMOTION_DESIGNATION_2026,r.id));
 if(promotionEntries.length){
- topics.push({id:'school-promotion-points',order:5,title:'승진가산점이 있는 학교',
+ // v2.02.30a #1936: 주제피드 상단고정 해제 — order 5(맨 위 고정)→51(관심 지역 주제 다음·기본 순서).
+ topics.push({id:'school-promotion-points',order:51,title:'승진가산점이 있는 학교',
   description:'2026년 3월 1일 시행 법정 승진가산점 지정(도서·벽지·접적)이 확인된 초등학교 '+promotionEntries.length.toLocaleString('ko-KR')+'개교예요(도서 '+promotionCounts.도서+'·벽지 '+promotionCounts.벽지+'·접적 '+promotionCounts.접적+'). 단순 연구학교 지정이나 교육실습협력학교 배정은 승진가산점 인정과 다른 사실이라 이 주제에 넣지 않았어요. 학교별 점수·기간·인정 요건은 소속 교육청 평정 규정과 Lv.2 학교 카드에서 확인하세요. 지정 사실은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.',
   link:{label:'볼리에게 승진가산점 물어보기 →',href:'school-qa.html?ask='+encodeURIComponent('승진가산점이 있는 학교는 어떻게 확인하나요?')},
   entries:promotionEntries});
@@ -406,8 +407,8 @@ function regionTopics(args,core,similar){
  if(prettyShown.length>=4&&prettyTotal>0)rows.push({id:'region-pretty-name',order:76,title:'이름이 예쁜 학교가 모인 지역',
   description:'무지개·윤슬·다솜·라온처럼 순우리말과 자연 어휘가 들어간 교명이 '+(prettyClustered.length>=4?'2개교 이상 있는':'있는')+' 교육지원청을 많은 순서로 모았어요. 국내 공개 학교명부에서 이름만 보고 고른 학교는 '+prettyTotal.toLocaleString('ko-KR')+'개교이고, 그중 '+prettyTopProvince[0]+'에 '+prettyTopProvince[1].toLocaleString('ko-KR')+'개교가 있어요. 분모는 각 교육지원청의 관할 학교 수이고(관할 10개교 이상만 비교), 이름 기준이라 학교의 좋고 나쁨이나 전보 선호와는 관계없어요.',
   entries:prettyShown.map(x=>x.profile)});
- // v2.02.28 · 2026 조사 Q37(교직원 스포츠활동 종목) 배구 공개 집계 주제 — 「배구하는 학교·지원청」
- // / 「배구 안 하는 학교·지원청」. 원천은 public.beagu_region_2026_volleyball_v1 (Lv.0 공개
+ // v2.02.28 · 2026 조사 Q37(교직원 스포츠활동 종목) 배구 공개 집계 주제 — 「배구하는 지원청」
+ // / 「배구 안 하는 지원청」. 원천은 public.beagu_region_2026_volleyball_v1 (Lv.0 공개
  // 집계, 전국·시도·교육지원청, 개별 학교 없음). 이 파일은 교육지원청 프로필 카드만 쓴다
  // (개별 학교 실명 없음, 개인정보 없음). Q37 응답 학교 10개교 이상인 지원청만 비교하고,
  // 없음은 0·낮음으로 치지 않는다. 순위는 응답 사실의 설명이며 학교·지역의 우열이나 전보
@@ -437,10 +438,10 @@ function regionTopics(args,core,similar){
   const no=[...vbList].sort((a,b)=>a.share-b.share||b.nA-a.nA||a.profile.id.localeCompare(b.profile.id));
   const nat=vbNational?' 전국 Q37 응답 학교 '+vbNational.nA.toLocaleString('ko-KR')+'개교 중 배구를 선택한 학교는 '+vbNational.nV.toLocaleString('ko-KR')+'개교('+vbNational.share.toLocaleString('ko-KR')+'%)예요.':'';
   const basis=' 관할 10개교 이상이 응답한 교육지원청만 비교했어요. 응답 비중이며 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.';
-  rows.push({id:'region-volleyball-yes',order:53,visitRotate:true,title:'배구하는 학교·지원청',
+  rows.push({id:'region-volleyball-yes',order:53,visitRotate:true,title:'배구하는 지원청',
    description:'2026 조사 Q37(학교에서 운영한 교직원 스포츠활동 종목)에 응답한 학교 중 배구를 선택한 학교의 비중이 높은 교육지원청부터 모았어요.'+nat+basis,
    entries:yes.map(x=>x.profile)});
-  rows.push({id:'region-volleyball-no',order:55,visitRotate:true,title:'배구 안 하는 학교·지원청',
+  rows.push({id:'region-volleyball-no',order:55,visitRotate:true,title:'배구 안 하는 지원청',
    description:'2026 조사 Q37에 응답한 학교 중 배구를 선택하지 않은 학교(다른 종목만 골랐거나 ‘운영하지 않는다’·‘잘 모르겠다’를 고른 학교)의 비중이 높은 교육지원청, 즉 배구 선택 비중이 낮은 지원청부터 모았어요.'+nat+basis,
    entries:no.map(x=>x.profile)});
  }
@@ -482,7 +483,7 @@ function mixPromotion(entries,rows,options){const topicId=options?.topicId||'',s
  for(let i=window;i<entries.length;i++)if(!inserted.has(entries[i].id))out.push(entries[i]);
  return out;
 }
-// v2.02.28: visitRotate 주제 행(「배구하는 학교·지원청」 두 행)을 방문·새로고침마다 다른 주제
+// v2.02.28: visitRotate 주제 행(「배구하는 지원청」 두 행)을 방문·새로고침마다 다른 주제
 // 행들 사이의 무작위 자리로 섞는다. salt는 페이지 로드마다 한 번 정해지므로 같은 방문
 // 안에서는 자리가 고정되고, 새로고침·새 방문에서 자리가 바뀐다.
 const TOPIC_VISIT_SALT=Math.random().toString(36).slice(2);

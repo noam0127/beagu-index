@@ -81,14 +81,14 @@ check('widget tracks chip before sending', widget.indexOf('trackWidgetFollowup(N
 check('widget answerMeta only for answer statuses', widget.includes("const FB_STATUSES = ['answered', 'service_answer', 'clarify', 'tie_hold', 'private'];") && widget.includes('if (FB_STATUSES.includes(data.status) && botMsg.text)'));
 check('widget feedback row rendered after chips', widget.includes('</div>${chips}${feedbackHtml(m, i)}</div></div>'));
 check('widget css feedback styles', widgetCss.includes('.beagu-bw-feedback{') && widgetCss.includes('.beagu-bw-fb-btn{') && widgetCss.includes('.beagu-bw-fb-btn[data-fb-vote="up"].is-chosen') && widgetCss.includes('.beagu-bw-fb-btn:focus-visible'));
-check('widget css cache bumped', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261227-v202228q') && widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261227-v202228q'"));
-for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html', 'guide.html']) check('widget cache key v20211 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261227-v202228q'));
+check('widget css cache bumped', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261227-v202230a') && widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261227-v202230a'"));
+for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html', 'guide.html']) check('widget cache key v20211 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261227-v202230a'));
 {
   let oldKey = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v20210')) oldKey += 1;
   check('no page keeps v20210 widget key', oldKey === 0);
   let newKey = 0;
-  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261227-v202228q')) newKey += 1;
+  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261227-v202230a')) newKey += 1;
   check('44 pages carry v20211 widget key', newKey === 44); // v2.02.28f 41→43 · v2.02.28l participate 44
 }
 

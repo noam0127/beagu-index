@@ -74,6 +74,12 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.30a 로컬 배치 19차(위젯 말풍선 꼬리·회원증 보상 배지·이어서 설문하기 줄바꿈): 올린 키를 이전 판으로 되돌린다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-bolly-widget-v1.js?v=20261227-v202230a"').join('js/beagu-bolly-widget-v1.js?v=20261227-v202228q"');
+  html=html.split('styles/beagu-member-card-v1.css?v=20261227-v202230a"').join('styles/beagu-member-card-v1.css?v=20261227-v202228o"');
+  html=html.split('js/beagu-self-survey-v1.js?v=20261227-v202230a"').join('js/beagu-self-survey-v1.js?v=20261227-v202228p"');
+ }
  // v2.02.28q 로컬 배치 16차(위젯 하단 HUD·스토어 하단 인벤토리): 볼리 위젯·스토어 로더 키를 20261227-v202228q로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   html=html.split('js/beagu-bolly-widget-v1.js?v=20261227-v202228q"').join('js/beagu-bolly-widget-v1.js?v=20261227-v202228p"');
