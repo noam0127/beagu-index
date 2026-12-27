@@ -46,13 +46,13 @@ function extractFunction(src, name) {
   check('HUD 마크업: 기본 hidden · Lv · 🏐 보유 배구공 · 회원번호(복사) · EXP 바 · 인벤토리 링크',
     widget.includes('id="beaguBwHud" hidden aria-label="회원 HUD"') &&
     widget.includes('id="beaguBwHudLevel">Lv.0</span>') &&
-    widget.includes('id="beaguBwHudBalls">🏐 보유 배구공 <strong id="beaguBwHudBallsValue">0</strong>개</span>') &&
+    widget.includes('id="beaguBwHudBalls" title="보유 배구공" aria-label="보유 배구공">🏐 <strong id="beaguBwHudBallsValue">0</strong></span>') &&
     widget.includes('id="beaguBwHudMember"') &&
-    widget.includes('data-hud-field="identity-label" id="beaguBwHudMemberLabel">회원번호</span>') &&
+    widget.includes('data-hud-field="identity-label" id="beaguBwHudMemberLabel" hidden>회원번호</span>') &&
     widget.includes('data-hud-field="identity-value" id="beaguBwHudMemberValue">—</strong>') &&
     widget.includes('role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"') &&
     widget.includes('id="beaguBwHudExpFill"') &&
-    widget.includes('id="beaguBwHudInventory" href="store.html#inventory">인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요</a>'));
+    widget.includes('id="beaguBwHudInventory" href="store.html#inventory" aria-label="인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요">🎒 인벤토리</a>'));
   check('HUD는 FAB 아래(fabbox → hud) · 패널보다 밖(root)에 있다',
     widget.indexOf('class="beagu-bw-fabbox"') > 0 &&
     widget.indexOf('id="beaguBwHud"') > widget.indexOf('class="beagu-bw-fabbox"') &&
@@ -202,17 +202,17 @@ function extractFunction(src, name) {
 
 // ── 5. 캐시 키 — 위젯 20261227-v202230a(배치 19차) · 스토어 20261227-v202228q ─────────────────────────────────────────────
 {
-  const widgetQ = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230a')).length;
+  const widgetQ = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d')).length;
   const widgetP = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228p')).length;
   check('위젯 스크립트 키 202230a (44쪽) · p 잔존 0', widgetQ === 44 && widgetP === 0, { widgetQ, widgetP });
   check('위젯 내 CSS 키 202230a (2곳) · p 잔존 0',
-    widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261227-v202230a') &&
-    widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261227-v202230a'") &&
+    widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261227-v202230d') &&
+    widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261227-v202230d'") &&
     !widget.includes('beagu-bolly-widget-v1.css?v=20261227-v202228p'));
   check('store.html: 스토어 JS·CSS 키 q · 위젯 키 q',
     storeHtml.includes('js/beagu-store-v1.js?v=20261227-v202230d') &&
     storeHtml.includes('styles/beagu-store-v1.css?v=20261227-v202228q') &&
-    storeHtml.includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230a') &&
+    storeHtml.includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d') &&
     !storeHtml.includes('beagu-store-v1.js?v=20261227-v202228q') &&
     !storeHtml.includes('beagu-store-v1.css?v=20261227-v202228o'));
   // v2.02.30a 로컬 배치 19차: 위젯 키 20261227-v202230a · 회원증 CSS 키 20261227-v202230a(보상 +N 배지).

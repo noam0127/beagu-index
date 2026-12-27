@@ -187,22 +187,22 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
 .beagu-bw-toss-host .pending-line{position:absolute;top:8px;left:10px;right:70px;z-index:2;font-size:11.5px;background:rgba(255,255,255,.9);border-radius:999px;padding:4px 10px;pointer-events:none}
 
 /* v2.02.28q 위젯 하단 HUD (로그인 회원 전용 · 비회원은 [hidden]) — Lv.X · 🏐 보유 배구공 · 회원번호 + 구간별 EXP 바 + 인벤토리 안내 */
-.beagu-bw-hud{pointer-events:auto;width:min(304px,calc(100vw - 28px));padding:8px 10px 7px;border:1px solid #cfdcf2;border-radius:14px;background:#fff;box-shadow:0 10px 26px rgba(18,45,83,.22);display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.35;color:#17325c}
-.beagu-bw-hud-top{display:flex;align-items:center;gap:6px;min-width:0}
-.beagu-bw-hud-lv{flex:none;padding:1px 7px;border-radius:999px;background:#18499b;color:#fff;font-size:11.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
-.beagu-bw-hud-balls{flex:none;font-weight:800;color:#17325c;white-space:nowrap}
+.beagu-bw-hud{pointer-events:auto;width:max-content;max-width:min(200px,calc(100vw - 28px));padding:4px 7px 5px;border:1px solid #cfdcf2;border-radius:11px;background:#fff;box-shadow:0 6px 16px rgba(18,45,83,.2);display:flex;flex-direction:column;gap:3px;font-size:10px;line-height:1.25;color:#17325c}
+.beagu-bw-hud-top{display:flex;align-items:center;gap:4px;min-width:0}
+.beagu-bw-hud-lv{flex:none;padding:0 5px;border-radius:999px;background:#18499b;color:#fff;font-size:9.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
+.beagu-bw-hud-balls{flex:none;font-weight:800;font-size:10px;color:#17325c;white-space:nowrap}
 .beagu-bw-hud-balls strong{font-weight:900;font-variant-numeric:tabular-nums}
-.beagu-bw-hud-member{flex:1 1 auto;min-width:0;margin-left:auto;display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border:1px solid #d6e4f8;border-radius:8px;background:#f7faff;color:#28599f;font:inherit;font-size:10px;font-weight:800;cursor:pointer;overflow:hidden;white-space:nowrap}
+.beagu-bw-hud-member{flex:0 1 auto;min-width:0;margin-left:auto;display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border:1px solid #d6e4f8;border-radius:6px;background:#f7faff;color:#28599f;font:inherit;font-size:9px;font-weight:800;cursor:pointer;overflow:hidden;white-space:nowrap}
 .beagu-bw-hud-member:hover{background:#eaf2ff;border-color:#a9c3ef}
 .beagu-bw-hud-member:disabled{cursor:default;opacity:.6}
 .beagu-bw-hud-member:focus-visible,.beagu-bw-hud-inv:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .beagu-bw-hud-member-label{flex:none}
-.beagu-bw-hud-member-value{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.02em;color:#17325c}
-.beagu-bw-hud-exp{display:flex;flex-direction:column;gap:3px}
-.beagu-bw-hud-exp-text{font-size:10.5px;font-weight:800;color:#28599f;letter-spacing:-.005em;word-break:keep-all}
-.beagu-bw-hud-exp-track{display:block;height:7px;border-radius:999px;background:#e6efff;overflow:hidden}
+.beagu-bw-hud-member-value{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:.01em;color:#17325c}
+.beagu-bw-hud-exp{display:flex;flex-direction:column;gap:2px}
+.beagu-bw-hud-exp-text{font-size:9px;font-weight:800;color:#28599f;letter-spacing:-.005em;white-space:nowrap}
+.beagu-bw-hud-exp-track{display:block;height:5px;border-radius:999px;background:#e6efff;overflow:hidden}
 .beagu-bw-hud-exp-fill{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#22c55e);transition:width .3s ease}
-.beagu-bw-hud-inv{display:block;font-size:10.5px;font-weight:700;line-height:1.35;color:#18499b;text-decoration:none;word-break:keep-all}
+.beagu-bw-hud-inv{display:block;font-size:9.5px;font-weight:700;line-height:1.25;color:#18499b;text-decoration:none;word-break:keep-all;white-space:nowrap}
 .beagu-bw-hud-inv:hover{text-decoration:underline}
 .beagu-bw-hud-copy-status{display:block;min-height:0;font-size:10px;font-weight:800;color:#14613a}
 .beagu-bw-hud-copy-status:empty{display:none}

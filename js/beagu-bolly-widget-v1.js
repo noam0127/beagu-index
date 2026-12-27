@@ -37,8 +37,8 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261227-v202230a')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261227-v202230a';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261227-v202230d')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261227-v202230d';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261226-v202228i')
@@ -165,19 +165,19 @@
       <div class="beagu-bw-hud" id="beaguBwHud" hidden aria-label="회원 HUD">
         <div class="beagu-bw-hud-top">
           <span class="beagu-bw-hud-lv" id="beaguBwHudLevel">Lv.0</span>
-          <span class="beagu-bw-hud-balls" id="beaguBwHudBalls">🏐 보유 배구공 <strong id="beaguBwHudBallsValue">0</strong>개</span>
+          <span class="beagu-bw-hud-balls" id="beaguBwHudBalls" title="보유 배구공" aria-label="보유 배구공">🏐 <strong id="beaguBwHudBallsValue">0</strong></span>
           <button type="button" class="beagu-bw-hud-member" id="beaguBwHudMember" title="회원번호 복사">
-            <span class="beagu-bw-hud-member-label" data-hud-field="identity-label" id="beaguBwHudMemberLabel">회원번호</span>
+            <span class="beagu-bw-hud-member-label" data-hud-field="identity-label" id="beaguBwHudMemberLabel" hidden>회원번호</span>
             <strong class="beagu-bw-hud-member-value" data-hud-field="identity-value" id="beaguBwHudMemberValue">—</strong>
           </button>
         </div>
         <div class="beagu-bw-hud-exp">
-          <span class="beagu-bw-hud-exp-text" id="beaguBwHudExpText">0 / 100 EXP</span>
+          <span class="beagu-bw-hud-exp-text" id="beaguBwHudExpText">0/100</span>
           <div class="beagu-bw-hud-exp-track" id="beaguBwHudExpBar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <span class="beagu-bw-hud-exp-fill" id="beaguBwHudExpFill"></span>
           </div>
         </div>
-        <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory">인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요</a>
+        <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory" aria-label="인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요">🎒 인벤토리</a>
         <span class="beagu-bw-hud-copy-status" id="beaguBwHudCopyStatus" role="status" aria-live="polite"></span>
       </div>
     </div>`;
@@ -226,13 +226,16 @@
     const shown = Math.max(0, Math.min(span, within));
     const pct = Math.round((shown / span) * 100);
     const label = fmtNum(shown) + ' / ' + fmtNum(span) + ' EXP';
+    // v2.02.30d(석담님 지시): 위젯 HUD 는 글자를 최대한 줄인다 — 화면에는 「34/100」만 보여 주고,
+    // 전체 문장(label·note)은 aria-valuetext·title 에 남긴다.
+    const short = fmtNum(shown) + '/' + fmtNum(span);
     let note = '';
     if (lv === 0 && total >= 100) note = '설문 1단계 완료 시 Lv.1';
     else if (lv === 2 && within >= span) note = 'Lv.3 준비 중';
     const text = lv === 0 && note ? label + ' · ' + note
       : lv === 2 && note ? label + ' (' + note + ')'
         : label;
-    return { level: lv, start: start, end: end, span: span, shown: shown, total: total, pct: pct, label: label, note: note, text: text, full: shown >= span };
+    return { level: lv, start: start, end: end, span: span, shown: shown, total: total, pct: pct, label: label, note: note, short: short, text: text, full: shown >= span };
   }
   let hudCopyTimer = 0;
   function setHudCopyStatus(text) {
@@ -259,7 +262,7 @@
       hudMember.title = memberId ? HUD_IDENTITY_LABEL + ' 복사' : HUD_IDENTITY_LABEL + ' 없음';
       hudMember.setAttribute('aria-label', HUD_IDENTITY_LABEL + ' ' + (memberId || '없음') + ' 복사');
     }
-    if (hudExpText) hudExpText.textContent = bar.text;
+    if (hudExpText) { hudExpText.textContent = bar.short; hudExpText.title = bar.text; }
     if (hudExpFill) hudExpFill.style.width = bar.pct + '%';
     if (hudExpTrack) {
       hudExpTrack.setAttribute('aria-valuemin', '0');
