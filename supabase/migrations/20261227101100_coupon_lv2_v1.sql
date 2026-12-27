@@ -170,7 +170,7 @@ begin
     'session', v_session,
     'expires_at', v_expiry
   );
-end $function$
+end $function$;
 
 -- 2) 공용코드 Lv.1 세션 → 개인 회원 전환(beagu_shared_to_member_v1) — 같은 목표 200 ---------
 CREATE OR REPLACE FUNCTION public.beagu_shared_to_member_v1(p_session_hash text, p_credential_hash text)
@@ -280,7 +280,7 @@ begin
     'level', v_level, 'earned_points', v_earned, 'total_points', v_total,
     'awarded_points', v_awarded, 'created', v_created, 'promoted', not v_created,
     'expires_at', v_expiry);
-end $function$
+end $function$;
 
 -- 3) 권한·설명 ------------------------------------------------------------------------
 revoke all on function public.beagu_coupon_redeem_v1(text,text,text,text) from public, anon, authenticated;
