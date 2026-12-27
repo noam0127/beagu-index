@@ -6,7 +6,8 @@
 .beagu-bw-root button{font-family:inherit}
 
 /* 닫힌 버튼 */
-.beagu-bw-fabwrap{position:absolute;right:14px;bottom:14px;display:flex;align-items:flex-end;gap:8px;pointer-events:none}
+.beagu-bw-fabwrap{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+.beagu-bw-fabbox{position:relative;display:inline-flex;align-items:center}
 .beagu-bw-fab{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;padding:5px 15px 5px 5px;border-radius:999px;border:1px solid #c9d9f5;background:#fff;box-shadow:0 10px 26px rgba(18,45,83,.24);cursor:pointer;font:inherit;font-size:13px;font-weight:800;color:#17325c;letter-spacing:-.01em}
 .beagu-bw-fab:hover{box-shadow:0 12px 30px rgba(18,45,83,.3)}
 .beagu-bw-fab:focus-visible,.beagu-bw-chip:focus-visible,.beagu-bw-btn:focus-visible,.beagu-bw-send:focus-visible,.beagu-bw-close:focus-visible,.beagu-bw-fb-btn:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
@@ -19,6 +20,8 @@
 
 /* 창 */
 .beagu-bw-panel{position:absolute;right:14px;bottom:86px;width:min(384px,calc(100vw - 20px));height:min(584px,calc(100dvh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid #cfdcf2;border-radius:20px;box-shadow:0 20px 54px rgba(15,35,65,.3);overflow:hidden;pointer-events:auto}
+/* v2.02.28q: 로그인 회원 HUD가 열리면 패널이 HUD 위로 뜬다(JS가 --beagu-bw-hud-h를 설정). */
+.beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc(86px + var(--beagu-bw-hud-h,0px));height:min(584px,calc(100dvh - 110px - var(--beagu-bw-hud-h,0px)))}
 .beagu-bw-head{flex:none;display:flex;align-items:center;gap:9px;padding:10px 12px;background:linear-gradient(180deg,#1e53a6,#163f86);color:#fff}
 .beagu-bw-head-avatar{flex:none;width:32px;height:32px;border-radius:50%;background:#fff7e6;display:grid;place-items:center;overflow:hidden}
 .beagu-bw-head-avatar svg{display:block;width:26px;height:26px}
@@ -168,6 +171,7 @@
 /* 학교 상세 하단 고정 메뉴(report dock)가 떠 있으면 그 위로 올라간다. */
 body.beagu-report-dock-active .beagu-bw-fabwrap{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 body.beagu-report-dock-active .beagu-bw-panel{bottom:calc(146px + env(safe-area-inset-bottom,0px));height:min(560px,calc(100dvh - 170px))}
+body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc(146px + var(--beagu-bw-hud-h,0px) + env(safe-area-inset-bottom,0px));height:min(560px,calc(100dvh - 170px - var(--beagu-bw-hud-h,0px)))}
 
 /* v2.02.19 위젯 대화 영역 맨 끝의 게임 창 호스트 — 볼리 토스 미니게임 하나만 산다 (게임 스타일: styles/beagu-bolly-toss-v1.css) */
 .beagu-bw-toss-host{display:block;min-width:0;width:100%;margin-top:2px}
@@ -178,3 +182,30 @@ body.beagu-report-dock-active .beagu-bw-panel{bottom:calc(146px + env(safe-area-
 .beagu-bw-toss-host{position:absolute;inset:0;z-index:6;pointer-events:none}
 .beagu-bw-toss-slot{position:absolute;inset:0;pointer-events:none}
 .beagu-bw-toss-host .pending-line{position:absolute;top:8px;left:10px;right:70px;z-index:2;font-size:11.5px;background:rgba(255,255,255,.9);border-radius:999px;padding:4px 10px;pointer-events:none}
+
+/* v2.02.28q 위젯 하단 HUD (로그인 회원 전용 · 비회원은 [hidden]) — Lv.X · 🏐 보유 배구공 · 회원번호 + 구간별 EXP 바 + 인벤토리 안내 */
+.beagu-bw-hud{pointer-events:auto;width:min(304px,calc(100vw - 28px));padding:8px 10px 7px;border:1px solid #cfdcf2;border-radius:14px;background:#fff;box-shadow:0 10px 26px rgba(18,45,83,.22);display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.35;color:#17325c}
+.beagu-bw-hud-top{display:flex;align-items:center;gap:6px;min-width:0}
+.beagu-bw-hud-lv{flex:none;padding:1px 7px;border-radius:999px;background:#18499b;color:#fff;font-size:11.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
+.beagu-bw-hud-balls{flex:none;font-weight:800;color:#17325c;white-space:nowrap}
+.beagu-bw-hud-balls strong{font-weight:900;font-variant-numeric:tabular-nums}
+.beagu-bw-hud-member{flex:1 1 auto;min-width:0;margin-left:auto;display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border:1px solid #d6e4f8;border-radius:8px;background:#f7faff;color:#28599f;font:inherit;font-size:10px;font-weight:800;cursor:pointer;overflow:hidden;white-space:nowrap}
+.beagu-bw-hud-member:hover{background:#eaf2ff;border-color:#a9c3ef}
+.beagu-bw-hud-member:disabled{cursor:default;opacity:.6}
+.beagu-bw-hud-member:focus-visible,.beagu-bw-hud-inv:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
+.beagu-bw-hud-member-label{flex:none}
+.beagu-bw-hud-member-value{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.02em;color:#17325c}
+.beagu-bw-hud-exp{display:flex;flex-direction:column;gap:3px}
+.beagu-bw-hud-exp-text{font-size:10.5px;font-weight:800;color:#28599f;letter-spacing:-.005em;word-break:keep-all}
+.beagu-bw-hud-exp-track{display:block;height:7px;border-radius:999px;background:#e6efff;overflow:hidden}
+.beagu-bw-hud-exp-fill{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#22c55e);transition:width .3s ease}
+.beagu-bw-hud-inv{display:block;font-size:10.5px;font-weight:700;line-height:1.35;color:#18499b;text-decoration:none;word-break:keep-all}
+.beagu-bw-hud-inv:hover{text-decoration:underline}
+.beagu-bw-hud-copy-status{display:block;min-height:0;font-size:10px;font-weight:800;color:#14613a}
+.beagu-bw-hud-copy-status:empty{display:none}
+@media (max-width:600px){
+  .beagu-bw-root.has-hud .beagu-bw-panel{right:10px;left:10px;width:auto;bottom:calc(78px + var(--beagu-bw-hud-h,0px));height:min(72dvh,560px);border-radius:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .beagu-bw-hud-exp-fill{transition:none}
+}

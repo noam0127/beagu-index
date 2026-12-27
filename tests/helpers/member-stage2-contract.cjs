@@ -74,6 +74,12 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.28q 로컬 배치 16차(위젯 하단 HUD·스토어 하단 인벤토리): 볼리 위젯·스토어 로더 키를 20261227-v202228q로 올렸다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-bolly-widget-v1.js?v=20261227-v202228q"').join('js/beagu-bolly-widget-v1.js?v=20261227-v202228p"');
+  html=html.split('js/beagu-store-v1.js?v=20261227-v202228q"').join('js/beagu-store-v1.js?v=20261227-v202228p"');
+  html=html.split('styles/beagu-store-v1.css?v=20261227-v202228q"').join('styles/beagu-store-v1.css?v=20261227-v202228o"');
+ }
  // v2.02.28p 로컬 배치 15차(경험치 이원화·비서 볼리·체류 배구공·옛 초대링크 복구):
  // 볼리 위젯·member-card·store·points-widget·참여 인증 모달·자체설문 로더 키를 20261227-v202228p로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){

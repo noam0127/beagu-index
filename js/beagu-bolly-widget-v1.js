@@ -37,8 +37,8 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261227-v202228p')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261227-v202228p';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261227-v202228q')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261227-v202228q';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261226-v202228i')
@@ -155,11 +155,31 @@
         <button type="button" class="beagu-bw-bubble-mute" id="beaguBwBubbleMute" aria-label="볼리 말풍선 조용히 보기" title="조용히 보기">✕</button>
       </div>
       <div class="beagu-bw-gain" id="beaguBwGain" role="status" aria-live="polite" hidden></div>
-      <button type="button" class="beagu-bw-fab" id="beaguBwFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="beaguBwPanel" aria-label="비서 볼리에게 물어보기 — 회원증 · 웹 불편 문의">
-        <span class="beagu-bw-anim" aria-hidden="true">${MASCOT}</span>
-        <span class="beagu-bw-fab-text">비서 볼리</span>
-      </button>
-      <span class="beagu-bw-flag" id="beaguBwFlag" hidden></span>
+      <div class="beagu-bw-fabbox">
+        <button type="button" class="beagu-bw-fab" id="beaguBwFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="beaguBwPanel" aria-label="비서 볼리에게 물어보기 — 회원증 · 웹 불편 문의">
+          <span class="beagu-bw-anim" aria-hidden="true">${MASCOT}</span>
+          <span class="beagu-bw-fab-text">비서 볼리</span>
+        </button>
+        <span class="beagu-bw-flag" id="beaguBwFlag" hidden></span>
+      </div>
+      <div class="beagu-bw-hud" id="beaguBwHud" hidden aria-label="회원 HUD">
+        <div class="beagu-bw-hud-top">
+          <span class="beagu-bw-hud-lv" id="beaguBwHudLevel">Lv.0</span>
+          <span class="beagu-bw-hud-balls" id="beaguBwHudBalls">🏐 보유 배구공 <strong id="beaguBwHudBallsValue">0</strong>개</span>
+          <button type="button" class="beagu-bw-hud-member" id="beaguBwHudMember" title="회원번호 복사">
+            <span class="beagu-bw-hud-member-label" data-hud-field="identity-label" id="beaguBwHudMemberLabel">회원번호</span>
+            <strong class="beagu-bw-hud-member-value" data-hud-field="identity-value" id="beaguBwHudMemberValue">—</strong>
+          </button>
+        </div>
+        <div class="beagu-bw-hud-exp">
+          <span class="beagu-bw-hud-exp-text" id="beaguBwHudExpText">0 / 100 EXP</span>
+          <div class="beagu-bw-hud-exp-track" id="beaguBwHudExpBar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span class="beagu-bw-hud-exp-fill" id="beaguBwHudExpFill"></span>
+          </div>
+        </div>
+        <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory">인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요</a>
+        <span class="beagu-bw-hud-copy-status" id="beaguBwHudCopyStatus" role="status" aria-live="polite"></span>
+      </div>
     </div>`;
   const panel = root.querySelector('#beaguBwPanel');
   const body = root.querySelector('#beaguBwBody');
@@ -172,6 +192,102 @@
   const bubbleMute = root.querySelector('#beaguBwBubbleMute');
   const quietToggle = root.querySelector('#beaguBwQuietToggle');
   const gainEl = root.querySelector('#beaguBwGain');
+  const hud = root.querySelector('#beaguBwHud');
+  const hudLevel = root.querySelector('#beaguBwHudLevel');
+  const hudBallsValue = root.querySelector('#beaguBwHudBallsValue');
+  const hudMember = root.querySelector('#beaguBwHudMember');
+  const hudMemberLabel = root.querySelector('#beaguBwHudMemberLabel');
+  const hudMemberValue = root.querySelector('#beaguBwHudMemberValue');
+  const hudExpText = root.querySelector('#beaguBwHudExpText');
+  const hudExpTrack = root.querySelector('#beaguBwHudExpBar');
+  const hudExpFill = root.querySelector('#beaguBwHudExpFill');
+  const hudCopyStatus = root.querySelector('#beaguBwHudCopyStatus');
+
+  /* ---------- v2.02.28q 위젯 하단 HUD (로그인 회원 전용) ----------
+   *  · Lv.X · 🏐 보유 배구공 · 회원번호(복사) + 구간별 EXP 바 + 인벤토리 안내 링크.
+   *  · 비회원(points.loaded=false)은 HUD를 표시하지 않는다.
+   *  · EXP 바 1안(누적 100 / 200 / 400 / 1,000, 구간별 0부터 표시):
+   *      Lv.0 0/100 · Lv.1 0/100(100~200) · Lv.2 0/200(200~400) · Lv.3 0/600(400~1,000, 준비 중)
+   *  · Lv.3 정식 오픈 전이므로 Lv.2에서 200/200을 넘겨도 Lv.2를 유지하고
+   *    「200 / 200 EXP (Lv.3 준비 중)」으로 표시한다.
+   *  · 추후 「회원번호 → 별칭(닉네임)」 전환 예정: 라벨(HUD_IDENTITY_LABEL)과 값(points.memberNumber)을
+   *    data-hud-field 로 분리해 두어 표기·바인딩만 바꾸면 되게 두었다. */
+  const HUD_IDENTITY_LABEL = '회원번호';
+  const HUD_EXP_TIERS = [0, 100, 200, 400, 1000];
+  const HUD_LV3_OPEN = false;
+  function hudExpBar(exp, level) {
+    const total = Math.max(0, Math.floor(Number(exp) || 0));
+    const rawLevel = Math.max(0, Math.min(HUD_EXP_TIERS.length - 2, Math.floor(Number(level) || 0)));
+    const lv = rawLevel >= 3 && !HUD_LV3_OPEN ? 2 : rawLevel;
+    const start = HUD_EXP_TIERS[lv];
+    const end = HUD_EXP_TIERS[lv + 1];
+    const span = end - start;
+    const within = total - start;
+    const shown = Math.max(0, Math.min(span, within));
+    const pct = Math.round((shown / span) * 100);
+    const label = fmtNum(shown) + ' / ' + fmtNum(span) + ' EXP';
+    let note = '';
+    if (lv === 0 && total >= 100) note = '설문 1단계 완료 시 Lv.1';
+    else if (lv === 2 && within >= span) note = 'Lv.3 준비 중';
+    const text = lv === 0 && note ? label + ' · ' + note
+      : lv === 2 && note ? label + ' (' + note + ')'
+        : label;
+    return { level: lv, start: start, end: end, span: span, shown: shown, total: total, pct: pct, label: label, note: note, text: text, full: shown >= span };
+  }
+  let hudCopyTimer = 0;
+  function setHudCopyStatus(text) {
+    if (!hudCopyStatus) return;
+    hudCopyStatus.textContent = text || '';
+  }
+  function renderHud() {
+    if (!hud) return;
+    const show = !!(points.loaded && points.token);
+    if (!show) {
+      hud.hidden = true;
+      root.classList.remove('has-hud');
+      root.style.removeProperty('--beagu-bw-hud-h');
+      return;
+    }
+    const bar = hudExpBar(points.exp, points.level);
+    if (hudLevel) hudLevel.textContent = 'Lv.' + bar.level;
+    if (hudBallsValue) hudBallsValue.textContent = fmtNum(points.balls);
+    if (hudMemberLabel) hudMemberLabel.textContent = HUD_IDENTITY_LABEL;
+    const memberId = String(points.memberNumber || '').trim();
+    if (hudMemberValue) hudMemberValue.textContent = memberId || '—';
+    if (hudMember) {
+      hudMember.disabled = !memberId;
+      hudMember.title = memberId ? HUD_IDENTITY_LABEL + ' 복사' : HUD_IDENTITY_LABEL + ' 없음';
+      hudMember.setAttribute('aria-label', HUD_IDENTITY_LABEL + ' ' + (memberId || '없음') + ' 복사');
+    }
+    if (hudExpText) hudExpText.textContent = bar.text;
+    if (hudExpFill) hudExpFill.style.width = bar.pct + '%';
+    if (hudExpTrack) {
+      hudExpTrack.setAttribute('aria-valuemin', '0');
+      hudExpTrack.setAttribute('aria-valuemax', String(bar.span));
+      hudExpTrack.setAttribute('aria-valuenow', String(bar.shown));
+      hudExpTrack.setAttribute('aria-valuetext', bar.text);
+    }
+    hud.hidden = false;
+    root.classList.add('has-hud');
+    const syncHudHeight = () => {
+      try { root.style.setProperty('--beagu-bw-hud-h', Math.ceil(hud.getBoundingClientRect().height + 6) + 'px'); } catch (_) {}
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(syncHudHeight); else syncHudHeight();
+  }
+  if (hudMember) hudMember.addEventListener('click', () => {
+    const memberId = String(points.memberNumber || '').trim();
+    if (!memberId) return;
+    const done = (ok) => {
+      setHudCopyStatus(ok ? HUD_IDENTITY_LABEL + '를 복사했어요' : '복사하지 못했어요');
+      clearTimeout(hudCopyTimer);
+      hudCopyTimer = setTimeout(() => setHudCopyStatus(''), 1800);
+    };
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(memberId).then(() => done(true), () => done(false));
+      } else done(false);
+    } catch (_) { done(false); }
+  });
 
   /* ---------- v2.02.28p 비서 볼리 — 살아있는 단문 말풍선 · 보상 획득 알림 ----------
    * 단문 풀은 여기 한 곳에서 고친다(전자책 홍보 한 줄 등 추가하기 쉽게).
@@ -182,10 +298,11 @@
       ? '지금 경험치는 ' + points.exp.toLocaleString('ko-KR') + ' EXP, 배구공은 ' + points.balls.toLocaleString('ko-KR') + '개예요 🏐' : ''),
     () => '메뉴의 챌린지에서는 동료 초대와 미션을 할 수 있어요!',
     () => '가끔 페이지에서 돌아다니는 배구공을 잡으면 배구공을 수집할 수 있어요!',
+    () => '인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요 🎒',
     () => '나중에는 스토어에서 전자책도 만나볼 수 있어요 📚',
   ];
   const QUIET_KEY = 'beagu-bolly-quiet-v1';
-  const points = { token: null, exp: null, balls: null, level: null, loaded: false };
+  const points = { token: null, exp: null, balls: null, level: null, memberNumber: '', loaded: false };
   let quiet = false;
   try { quiet = localStorage.getItem(QUIET_KEY) === '1'; } catch (_) {}
   let proactiveIndex = 0, bubbleTimer = 0, bubbleHideTimer = 0;
@@ -282,6 +399,7 @@
         exp: Number.isFinite(Number(d.exp_points)) ? Number(d.exp_points) : Number(d.earned_points ?? 0),
         balls: Number(d.total_points ?? 0),
         level: Number(d.effective_level ?? d.level ?? 0),
+        memberNumber: String(d.personal_code ?? d.member_number ?? '').trim(),
       };
     } catch (_) { return null; }
   }
@@ -291,13 +409,14 @@
     pointsSyncWanted = false;
     const next = await fetchPointsSummary();
     if (!next) {
-      if (!qaSessionToken()) { points.token = ''; points.loaded = false; points.exp = null; points.balls = null; }
+      if (!qaSessionToken()) { points.token = ''; points.loaded = false; points.exp = null; points.balls = null; points.memberNumber = ''; renderHud(); }
       return;
     }
     const prev = points.token === next.token && points.loaded ? points : null;
     const expGain = prev ? Math.max(0, next.exp - prev.exp) : 0;
     const ballGain = prev ? Math.max(0, next.balls - prev.balls) : 0;
     Object.assign(points, next, { loaded: true });
+    renderHud();
     if (announce && prev && (expGain > 0 || ballGain > 0)) announceGain({ balls: ballGain, exp: expGain });
   }
   function queuePointsSync(announce) {
@@ -1612,7 +1731,7 @@
         ball.classList.add('is-caught');
         setTimeout(() => { if (stayBallEl === ball) removeStayBall(); }, 240);
         announceGain({ balls: 1, exp: 0 });
-        if (typeof d.total_points === 'number') { points.balls = d.total_points; points.token = token; points.loaded = true; }
+        if (typeof d.total_points === 'number') { points.balls = d.total_points; points.token = token; points.loaded = true; renderHud(); }
       } else if (res.ok && d && d.ok !== false && d.awarded === false) {
         removeStayBall();
         announceNote(d.outcome === 'daily_limit_reached' ? '오늘은 체류 배구공을 다 모았어요 (하루 ' + (Number(d.daily_limit) || 12) + '개)'
@@ -1658,6 +1777,13 @@
     syncPoints: (announce) => queuePointsSync(announce === true),
     // v2.02.28p 시험·미리보기용: 지금 상태로 계산한 단문 말풍선 목록을 돌려준다.
     lines: () => PROACTIVE_LINES.map((f) => { try { return String(typeof f === 'function' ? f() : f || '').trim(); } catch (_) { return ''; } }).filter(Boolean),
+    // v2.02.28q 위젯 HUD: 구간별 EXP 바 계산(1안)과 현재 HUD 상태(시험·미리보기용).
+    hudExpBar: (exp, level) => hudExpBar(exp, level),
+    hudState: () => ({
+      visible: !!(hud && !hud.hidden), level: hudExpBar(points.exp, points.level).level,
+      bar: hudExpBar(points.exp, points.level), balls: points.balls, exp: points.exp,
+      memberNumber: points.memberNumber, identityLabel: HUD_IDENTITY_LABEL,
+    }),
   };
 
   ensureCss();
@@ -1665,6 +1791,8 @@
     if (!document.body) return;
     document.body.appendChild(root);
     setQuiet(quiet);
+    renderHud();
+    window.addEventListener('resize', () => { if (points.loaded) renderHud(); });
     queuePointsSync(false);
     initStayBall();
     // v2.02.28: 적용한 볼리 캐릭터 스킨을 미니볼리 위젯 아이콘에도 입힌다.

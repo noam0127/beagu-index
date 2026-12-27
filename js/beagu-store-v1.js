@@ -14,6 +14,15 @@
   const ebookGrid = document.getElementById('storeEbookGrid');
   const accountText = document.getElementById('storeAccountText');
   const feedback = document.getElementById('storeFeedback');
+  const inventorySection = document.getElementById('storeInventorySection');
+  const inventoryCount = document.getElementById('storeInventoryCount');
+  const inventoryGuest = document.getElementById('storeInventoryGuest');
+  const inventoryCardGroup = document.getElementById('storeInventoryCardGroup');
+  const inventoryCardGrid = document.getElementById('storeInventoryCardGrid');
+  const inventoryBollyGroup = document.getElementById('storeInventoryBollyGroup');
+  const inventoryBollyGrid = document.getElementById('storeInventoryBollyGrid');
+  const inventoryEmpty = document.getElementById('storeInventoryEmpty');
+  const inventoryFeedback = document.getElementById('storeInventoryFeedback');
   if (!grid || !ebookGrid || !catalog) return;
 
   const state = { token: '', summary: null, guest: false, busy: false };
@@ -28,9 +37,14 @@
     return n;
   };
   function setFeedback(text, isError) {
-    if (!feedback) return;
-    feedback.textContent = text || '';
-    feedback.classList.toggle('is-error', !!isError);
+    if (feedback) {
+      feedback.textContent = text || '';
+      feedback.classList.toggle('is-error', !!isError);
+    }
+    if (inventoryFeedback) {
+      inventoryFeedback.textContent = text || '';
+      inventoryFeedback.classList.toggle('is-error', !!isError);
+    }
   }
 
   async function api(action, payload = {}) {
@@ -222,7 +236,7 @@
     state.token = getToken();
     if (!/^[a-f0-9]{64}$/.test(state.token)) {
       state.summary = null;
-      renderAccount(); renderDesigns();
+      renderAccount(); renderDesigns(); renderBolly(); renderInventory();
       return;
     }
     const res = await api('store_summary');
@@ -232,7 +246,7 @@
       state.summary = null;
       if (res.status === 401) setFeedback('로그인 상태가 만료되었어요. 회원증에서 다시 로그인해 주세요.', true);
     }
-    renderAccount(); renderDesigns(); renderBolly();
+    renderAccount(); renderDesigns(); renderBolly(); renderInventory();
   }
 
   async function purchase(itemId) {
@@ -269,7 +283,7 @@
     if (state.busy) return;
     state.busy = true;
     setFeedback('회원증에 적용하고 있어요…');
-    renderDesigns();
+    renderDesigns(); renderInventory();
     try {
       const res = await api('store_equip', { item_id: itemId });
       if (res.ok && res.data?.ok !== false) {
@@ -283,7 +297,7 @@
       setFeedback('적용하지 못했어요. 연결을 확인하고 다시 시도해 주세요.', true);
     } finally {
       state.busy = false;
-      renderDesigns();
+      renderDesigns(); renderInventory();
     }
   }
 
@@ -294,6 +308,115 @@
     if (button.dataset.storeAction === 'purchase') void purchase(itemId);
     if (button.dataset.storeAction === 'equip') void equip(itemId);
   });
+
+  /* ---------- v2.02.28q 스토어 하단 인벤토리 (#storeInventorySection · 앵커 #inventory · 단축키 I) ----------
+   *  · store_summary.items 중 owned=true 인 회원증 디자인(kind member_card_design / card_*)과
+   *    볼리 캐릭터 스킨(kind bolly_skin / bolly_*)을 구분해 보여주고, 각 항목에서 바로
+   *    적용(store_equip / store_equip_bolly)한다. 적용 중 배지 표시 · 비회원은 로그인 안내. */
+  const INVENTORY_CARD_KIND = 'member_card_design';
+  const INVENTORY_BOLLY_KIND = 'bolly_skin';
+  const INVENTORY_BASE_BOLLY = { item_id: 'bolly_base', kind: INVENTORY_BOLLY_KIND, name: '기본 볼리', tagline: '크림빛 배구공 볼리 · 무료 기본', owned: true };
+  function inventoryIsCard(item) {
+    return item.kind === INVENTORY_CARD_KIND || /^card_/.test(String(item.item_id || ''));
+  }
+  function inventoryIsBolly(item) {
+    return item.kind === INVENTORY_BOLLY_KIND || /^bolly_/.test(String(item.item_id || ''));
+  }
+  function inventoryCardEquipped(item) {
+    const eq = state.summary && typeof state.summary.equipped_item_id === 'string' ? state.summary.equipped_item_id : '';
+    return (!!eq && eq === item.item_id) || item.equipped === true;
+  }
+  function inventoryBollyEquipped(itemId) {
+    const eq = state.summary && typeof state.summary.equipped_bolly_skin === 'string' && state.summary.equipped_bolly_skin
+      ? state.summary.equipped_bolly_skin : 'bolly_base';
+    return eq === itemId;
+  }
+  function inventoryTile(item, kind) {
+    const isBolly = kind === INVENTORY_BOLLY_KIND;
+    const equipped = isBolly ? inventoryBollyEquipped(item.item_id) : inventoryCardEquipped(item);
+    const article = el('article', 'beagu-store-inventory-item');
+    article.dataset.inventoryKind = kind;
+    article.dataset.itemId = item.item_id;
+    article.dataset.equipped = String(equipped);
+    const preview = el('div', 'beagu-store-inventory-preview');
+    if (isBolly) {
+      if (window.BeaguBollySkins) preview.innerHTML = window.BeaguBollySkins.svgString(item.item_id, 'idle');
+    } else {
+      const design = catalog.design(item.item_id);
+      if (design) preview.append(buildPreview(design));
+    }
+    const name = el('h4', 'beagu-store-inventory-name', item.name || item.item_id);
+    const tagline = el('p', 'beagu-store-inventory-tagline', item.tagline || '');
+    const badges = el('div', 'beagu-store-badges');
+    badges.append(el('span', 'beagu-store-badge owned', '보유 중'));
+    if (equipped) badges.append(el('span', 'beagu-store-badge equipped', '적용 중'));
+    const btn = el('button', 'beagu-store-btn' + (equipped ? ' is-owned' : ' soft'), equipped ? '적용 중' : (item.item_id === 'bolly_base' ? '기본으로 되돌리기' : '적용하기'));
+    btn.type = 'button';
+    btn.dataset.inventoryAction = equipped ? 'equipped' : (isBolly ? 'equip-bolly' : 'equip-card');
+    btn.dataset.itemId = item.item_id;
+    btn.disabled = !!state.busy || equipped;
+    article.append(preview, name, tagline, badges, btn);
+    return article;
+  }
+  function renderInventory() {
+    if (!inventorySection) return;
+    const token = /^[a-f0-9]{64}$/.test(state.token || getToken());
+    if (!state.summary) {
+      if (inventoryGuest) inventoryGuest.hidden = token;
+      if (inventoryCount) inventoryCount.textContent = token ? '보유한 아이템을 불러오는 중이에요…' : '로그인하면 보유 아이템을 확인할 수 있어요.';
+      if (inventoryCardGroup) inventoryCardGroup.hidden = true;
+      if (inventoryBollyGroup) inventoryBollyGroup.hidden = true;
+      if (inventoryEmpty) inventoryEmpty.hidden = true;
+      return;
+    }
+    if (inventoryGuest) inventoryGuest.hidden = true;
+    const list = Array.isArray(state.summary.items) ? state.summary.items : [];
+    const owned = list.filter((x) => x && x.owned === true);
+    const cards = owned.filter(inventoryIsCard);
+    const bolly = [INVENTORY_BASE_BOLLY].concat(owned.filter((x) => inventoryIsBolly(x) && x.item_id !== 'bolly_base'));
+    if (inventoryCount) inventoryCount.textContent = '보유 회원증 디자인 ' + fmt(cards.length) + '개 · 보유 볼리 스킨 ' + fmt(Math.max(0, bolly.length - 1)) + '개';
+    if (inventoryCardGrid) inventoryCardGrid.replaceChildren(...cards.map((it) => inventoryTile(it, INVENTORY_CARD_KIND)));
+    if (inventoryBollyGrid) inventoryBollyGrid.replaceChildren(...bolly.map((it) => inventoryTile(it, INVENTORY_BOLLY_KIND)));
+    if (inventoryCardGroup) inventoryCardGroup.hidden = cards.length === 0;
+    if (inventoryBollyGroup) inventoryBollyGroup.hidden = false;
+    if (inventoryEmpty) inventoryEmpty.hidden = cards.length > 0 || bolly.length > 1;
+  }
+  if (inventorySection) inventorySection.addEventListener('click', (event) => {
+    const btn = event.target.closest('button[data-inventory-action]');
+    if (!btn) return;
+    const act = btn.dataset.inventoryAction, itemId = btn.dataset.itemId;
+    if (act === 'equip-card') void equip(itemId);
+    if (act === 'equip-bolly') void equipBolly(itemId);
+  });
+  // 앵커 #inventory 로 들어온 경우(위젯 HUD 링크) 섹션으로 포커스까지 옮긴다.
+  function focusInventory() {
+    if (!inventorySection) return false;
+    try {
+      const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      inventorySection.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    } catch (_) { try { inventorySection.scrollIntoView(); } catch (_) {} }
+    try { inventorySection.focus({ preventScroll: true }); } catch (_) {}
+    return true;
+  }
+  function isTypingTarget(target) {
+    if (!target) return false;
+    const tag = String(target.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (target.isContentEditable) return true;
+    try { if (typeof target.closest === 'function' && target.closest('input,textarea,select,[contenteditable="true"],[contenteditable=""]')) return true; } catch (_) {}
+    return false;
+  }
+  // v2.02.28q 단축키 I — 입력창에 타이핑 중이 아닐 때 인벤토리 섹션으로 스크롤·포커스.
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key !== 'i' && event.key !== 'I') return;
+    if (isTypingTarget(event.target) || isTypingTarget(document.activeElement)) return;
+    if (document.querySelector('dialog[open]')) return;
+    if (!focusInventory()) return;
+    event.preventDefault();
+  });
+  window.addEventListener('hashchange', () => { if (location.hash === '#inventory') focusInventory(); });
+  if (location.hash === '#inventory') setTimeout(focusInventory, 80);
 
   /* ---------- v2.02.28 볼리 캐릭터 스킨 4종 (표정은 상품 아님 · 기본 세팅) ---------- */
   const bollyGrid = document.getElementById('storeBollyGrid');
@@ -348,7 +471,7 @@
     if (state.busy) return;
     state.busy = true;
     setFeedback('볼리 캐릭터를 적용하고 있어요…');
-    renderBolly();
+    renderBolly(); renderInventory();
     try {
       const res = await api('store_equip_bolly', { item_id: itemId === 'bolly_base' ? null : itemId });
       if (res.ok && res.data?.ok !== false) {
@@ -361,7 +484,7 @@
         setFeedback('볼리 캐릭터를 적용하지 못했어요. 서버 반영 후 다시 시도해 주세요.', true);
       }
     } catch (_) { setFeedback('볼리 캐릭터를 적용하지 못했어요. 연결을 확인해 주세요.', true); }
-    finally { state.busy = false; renderBolly(); }
+    finally { state.busy = false; renderBolly(); renderInventory(); }
   }
   if (bollyGrid) bollyGrid.addEventListener('click', (event) => {
     const btn = event.target.closest('button[data-store-bolly-action]');
@@ -387,5 +510,6 @@
   renderEbooks();
   renderDesigns();
   renderBolly();
+  renderInventory();
   void load();
 })();
