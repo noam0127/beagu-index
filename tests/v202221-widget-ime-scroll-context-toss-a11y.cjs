@@ -229,7 +229,7 @@ function runWidget() {
     // 다시 열기 → 새 대화
     w.openWidget();
     await w.flush();
-    check('reopen starts a fresh conversation without the late answer', !w.body.innerHTML.includes('에이 응답입니다') && w.body.innerHTML.includes('웹사이트를 이용하다'));
+    check('reopen starts a fresh conversation without the late answer', !w.body.innerHTML.includes('에이 응답입니다') && w.body.innerHTML.includes('안녕하세요, 선생님!'));
     // 무관한 B 질문 — A 문맥이 없어야 한다
     w.ask('두번째 질문입니다');
     await w.flush();
