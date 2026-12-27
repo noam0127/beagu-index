@@ -88,7 +88,7 @@ try{
    const shell=page.locator('.beagu-rotary-shell[data-rotary-kind="level"]');
    await shell.waitFor({state:'visible'});
    const cards=page.locator('.beagu-level-guide-card');
-   assert.equal(await cards.count(),3);
+   assert.equal(await cards.count(),4); // v2.02.31: Lv.3(EXP 400) 안내 카드 추가로 4장
    // v2.02.28n(배치 13차) 레벨 안내 재정비: Lv.0 카드 제목이 「둘러보기」 → 「회원증 보유 · 기본 공개」.
    assert.equal(await cards.filter({hasText:'회원증 보유 · 기본 공개'}).isVisible(),true);
    await page.evaluate(()=>{document.getElementById('beaguLevelState').dataset.level='2';window.dispatchEvent(new Event('beagu:level-state-updated'));});
