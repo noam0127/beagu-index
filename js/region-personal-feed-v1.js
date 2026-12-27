@@ -436,7 +436,10 @@ function historical(){
 // 집계 · 개별 학교 없음). 표가 아직 없거나(자정 배포 전) 조회가 실패하면 null을 돌려주어 주제 행만
 // 나타나지 않고 나머지 피드는 그대로 동작한다.
 const VOLLEYBALL_TABLE='beagu_region_2026_volleyball_v1';
-let volleyballPromise;
+let volleyballPromise,volleyballRows=null,volleyballSettled=false;
+// v2.02.30b: 배구 공개 집계는 데스크탑 주제 행 전용이다. 좁은 화면(모바일)에서는
+// 첫 카드를 이 조회의 응답(최대 4초)에 묶지 않는다.
+const narrowLayout=()=>{try{const m=root.BeaguMobileLayout||(typeof root.matchMedia==='function'?root.matchMedia('(max-width:768px)'):null);return m?.matches===true;}catch{return false;}};
 function volleyball(){
  if(volleyballPromise)return volleyballPromise;
  volleyballPromise=(async()=>{
@@ -450,7 +453,7 @@ function volleyball(){
    return Array.isArray(rows)?rows:null;
   }catch{return null;}
   finally{root.clearTimeout(timer);}
- })();
+ })().then(rows=>{volleyballRows=rows;volleyballSettled=true;return rows;});
  return volleyballPromise;
 }
 async function verify(t,signal){
@@ -1356,7 +1359,7 @@ async function refresh(){
  const deadline=root.setTimeout(()=>{if(n===seq&&busy){ctl.abort();fail('지역 조회 시간이 길어졌어요. 다시 시도해 주세요.');}},20000);
  try{
   const t=session();observedToken=t;const base=await common();if(n!==seq||ctl.signal.aborted||!visible())return;
-  const vball=home?await volleyball():null;if(n!==seq||ctl.signal.aborted||!visible())return;
+  const vball=home&&!narrowLayout()?await volleyball():(volleyballSettled?volleyballRows:null);if(n!==seq||ctl.signal.aborted||!visible())return;
   const lv=await verify(t,ctl.signal);if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;
   let past={index:new Map(),asOf:'미확인'};if(lv>=1){try{past=await historical();}catch{past.failed=true;}if(n!==seq||ctl.signal.aborted||!visible()||t!==session())return;}
   level=lv;activeToken=lv?t:'';input={...base,volleyball:vball,historyIndex:past.index,historyAsOf:past.asOf,historyFailed:past.failed===true};const current=h.read();
