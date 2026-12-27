@@ -78,6 +78,7 @@ function beforeAuthCache(path,html){
  if(path.endsWith('.html')){
   html=html.split('js/beagu-bolly-widget-v1.js?v=20261227-v202230d"').join('js/beagu-bolly-widget-v1.js?v=20261227-v202230a"');
   html=html.split('js/beagu-bolly-widget-v1.js?v=20261227-v202230a"').join('js/beagu-bolly-widget-v1.js?v=20261227-v202228q"');
+  html=html.split('styles/beagu-member-card-v1.css?v=20261227-v202230d"').join('styles/beagu-member-card-v1.css?v=20261227-v202230a"');
   html=html.split('styles/beagu-member-card-v1.css?v=20261227-v202230a"').join('styles/beagu-member-card-v1.css?v=20261227-v202228o"');
   html=html.split('js/beagu-self-survey-v1.js?v=20261227-v202230a"').join('js/beagu-self-survey-v1.js?v=20261227-v202228p"');
  }
@@ -95,6 +96,7 @@ function beforeAuthCache(path,html){
  // 볼리 위젯·member-card·store·points-widget·참여 인증 모달·자체설문 로더 키를 20261227-v202228p로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   html=html.split('js/beagu-bolly-widget-v1.js?v=20261227-v202228p"').join('js/beagu-bolly-widget-v1.js?v=20261226-v202228i"');
+  html=html.split('js/beagu-member-card-v1.js?v=20261227-v202230d"').join('js/beagu-member-card-v1.js?v=20261227-v202228p"');
   html=html.split('js/beagu-member-card-v1.js?v=20261227-v202228p"').join('js/beagu-member-card-v1.js?v=20261227-v202228o"');
   html=html.split('js/beagu-store-v1.js?v=20261227-v202228p"').join('js/beagu-store-v1.js?v=20261227-v202228o"');
   html=html.split('js/beagu-points-widget-v1.js?v=20261227-v202228p"').join('js/beagu-points-widget-v1.js?v=20261227-v202228o"');

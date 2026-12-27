@@ -218,7 +218,7 @@ function extractFunction(src, name) {
   // v2.02.30a 로컬 배치 19차: 위젯 키 20261227-v202230a · 회원증 CSS 키 20261227-v202230a(보상 +N 배지).
   check('store.html: 다른 로더(참여 인증 모달 p · 회원증 CSS v202230a)는 그대로',
     storeHtml.includes('js/beagu-participation-auth-v2.js?v=20261227-v202228p') &&
-    storeHtml.includes('styles/beagu-member-card-v1.css?v=20261227-v202230a'));
+    storeHtml.includes('styles/beagu-member-card-v1.css?v=20261227-v202230d'));
 }
 
 console.log('PASS v202228q local batch 16 (' + passed + ' checks)');

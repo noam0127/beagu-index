@@ -398,9 +398,19 @@ function regionTopics(args,core,similar){
   const entries=officeByRatio(key,direction);
   if(entries.length>=4)rows.push({id,order,title,description,entries});
  }
- if(teacherMix)rows.push({id:'region-teacher-mix',order:57,title:'교원 구성이 다른 지역',
-  description:'2026년 학교알리미 공시 기준 2급 정교사 비율의 학교평균이 전국 학교평균('+(Math.round(teacherMix.mean*10)/10).toLocaleString('ko-KR')+'%)과 차이가 큰 교육지원청부터 모았어요. 각 학교 비율의 분모는 전체 교원 수이고, 학교평균이라 전체 교원을 합산한 비율과는 달라요. '+eligibility+' 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',
-  entries:teacherMix.entries});
+ if(teacherMix){
+  // v2.02.30d(석담님 지시): 「교원 구성이 다른 지역」 — 무엇이 어떻게 다른지 숫자로 바로 읽히게 적는다.
+  const mixRef=Math.round(teacherMix.mean*10)/10;
+  const mixDiffs=teacherMix.entries.map(r=>(r.facts?.['second_grade_teacher_ratio']?.value??mixRef)-teacherMix.mean);
+  const mixLo=Math.round(Math.min(0,...mixDiffs)*10)/10,mixHi=Math.round(Math.max(0,...mixDiffs)*10)/10;
+  const mixRange=(mixHi>0?'높은 곳은 전국 평균보다 최대 +'+pct(mixHi)+'%p(2급 정교사 비중이 큰 곳 = 신규·저연차 선생님이 많은 쪽)':'')
+   +(mixHi>0&&mixLo<0?' · ':'')+(mixLo<0?'낮은 곳은 최대 '+pct(mixLo)+'%p(1정 교사 비중이 큰 곳 = 경력 선생님이 많은 쪽)':'');
+  rows.push({id:'region-teacher-mix',order:57,title:'교원 구성이 다른 지역',
+   description:'2026년 학교알리미 공시의 교육지원청별 「학교별 비율 평균 2급 정교사 비율」이 전국 학교평균('+pct(mixRef)+'%)과 차이가 큰 곳부터 모았어요. '
+    +(mixRange?'무엇이 다른지: '+mixRange+'. ':'')
+    +'2급 정교사 비율은 2급 자격 교사 수 ÷ 전체 교원 수예요. 각 학교 비율의 분모는 전체 교원 수이고, 학교평균이라 전체 교원을 합산한 비율과는 달라요. '+eligibility+' 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',
+   entries:teacherMix.entries});
+ }
  if(mixEntries.length>=4)rows.push({id:'region-establishment-mix',order:62,title:'설립유형이 섞인 지역',
   description:'공개 학교명부에서 공립과 사립·국립 학교가 함께 있는 교육지원청을 사립·국립 비중이 높은 순서로 모았어요. 분모는 설립구분이 확인된 학교 수이고(관할 10개교 이상만 비교), 전국 구성은 공립 '+establishment.공립.toLocaleString('ko-KR')+'개교·사립 '+establishment.사립.toLocaleString('ko-KR')+'개교·국립 '+establishment.국립.toLocaleString('ko-KR')+'개교예요. 설립유형은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않으며, 설립구분이 확인되지 않은 학교는 제외했어요.',
   entries:mixEntries.map(x=>x.profile)});

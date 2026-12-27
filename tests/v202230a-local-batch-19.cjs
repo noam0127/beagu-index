@@ -40,16 +40,16 @@ const check = (name, cond, extra) => {
 // ── 2. #1934 보상 +N 배지 ────────────────────────────────────────────────────
 {
   const store = read('store.html');
-  check('#1934 스토어 동료 설문 초대 +100 배지(v2.02.30d 경험치 문구 제거)', store.includes('<span><b class="beagu-reward-badge">🏐 +100</b> /명</span>'));
-  check('#1934 스토어 동료 사이트 초대 +10 배지(v2.02.30d 경험치 문구 제거)', store.includes('<span><b class="beagu-reward-badge">🏐 +10</b> /명</span>'));
+  check('#1934 스토어 동료 설문 초대 +100 배지(v2.02.30d 경험치 문구 제거)', store.includes('<span><b class="beagu-reward-badge">1명당 +100 🏐</b></span>'));
+  check('#1934 스토어 동료 사이트 초대 +10 배지(v2.02.30d 경험치 문구 제거)', store.includes('<span><b class="beagu-reward-badge">1명당 +10 🏐</b></span>'));
   check('#1934 스토어 설문 최대 +320 배지(v2.02.30d 경험치 문구 제거)', store.includes('<span><b class="beagu-reward-badge">🏐 최대 +320</b> · 조사 연도별 1회</span>'));
   check('#1934 스토어 옛 모호한 "+100 EXP·🏐/명" 제거', !store.includes('+100 EXP·🏐/명') && !store.includes('+10 EXP·🏐/명') && !store.includes('최대 +320 EXP·🏐'));
 
   const member = read('member-card.html');
   check('#1934 회원증 설문 초대 제목 아래 🏐 +100 /명 · ✨ +100 EXP /명 배지',
-    member.includes('<p class="beagu-mc-invite-reward"><span class="beagu-reward-badge">🏐 +100 /명</span><span class="beagu-reward-badge">✨ +100 EXP /명</span></p>'));
+    member.includes('<p class="beagu-mc-invite-reward"><span class="beagu-reward-badge">1명당 +100 🏐</span><span class="beagu-reward-badge">1명당 +100 EXP</span></p>'));
   check('#1934 회원증 사이트 입장 초대 제목 아래 🏐 +10 /명 · ✨ +10 EXP /명 배지',
-    member.includes('<p class="beagu-mc-invite-reward"><span class="beagu-reward-badge">🏐 +10 /명</span><span class="beagu-reward-badge">✨ +10 EXP /명</span></p>'));
+    member.includes('<p class="beagu-mc-invite-reward"><span class="beagu-reward-badge">1명당 +10 🏐</span><span class="beagu-reward-badge">1명당 +10 EXP</span></p>'));
   check('#1934 회원증 기존 초대 제목 문자열 유지(다른 계약 호환)', member.includes('<h3 class="beagu-mc-invite-title">설문 참여 초대 링크</h3>') && member.includes('<h3 class="beagu-mc-invite-title">사이트 입장 초대 링크</h3>'));
 
   const mcCss = read('styles/beagu-member-card-v1.css');
@@ -67,7 +67,7 @@ const check = (name, cond, extra) => {
   const challenge = read('challenge.html');
   check('#1934 챌린지 조사 참여 CTA 🏐 최대 +320 · 유효 추천 제목 🏐 +100 /명',
     challenge.includes('2026 배구지수 조사 참여 <span class="beagu-reward-badge">🏐 최대 +320</span></a>') &&
-    challenge.includes('<h3>유효 추천 횟수 <span class="beagu-reward-badge">🏐 +100 /명</span></h3>'));
+    challenge.includes('<h3>유효 추천 횟수 <span class="beagu-reward-badge">1명당 +100 🏐</span></h3>'));
 
   const home = read('home.html');
   check('#1934 둘러보기 설문참여 카드 🏐 최대 +320 배지', home.includes('설문으로 남겨 주세요. 마치면 배구공과 회원번호(Lv.1·Lv.2)가 함께 쌓이고, 모인 목소리는 통계에 반영돼요. <span class="beagu-reward-badge">🏐 최대 +320</span>'));
@@ -140,7 +140,7 @@ const check = (name, cond, extra) => {
   const widgetPages = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d'));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228q'));
   check('캐시 키: 위젯 스크립트 20261227-v202230a 44쪽 · 옛 q 0쪽', widgetPages.length === 44 && widgetOld.length === 0, { n: widgetPages.length, old: widgetOld.length });
-  check('캐시 키: 회원증 CSS 20261227-v202230a (member-card.html · store.html)', read('member-card.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202230a') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202230a'));
+  check('캐시 키: 회원증 CSS 20261227-v202230a (member-card.html · store.html)', read('member-card.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202230d') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202230d'));
   check('캐시 키: 홈 주제 행 JS 20261227-v202230a → 배치 21차 v202230c', read('home.html').includes('js/beagu-home-topic-rows-v1.js?v=20261227-v202230c'));
   check('캐시 키: participate 자체설문 JS 20261227-v202230a', read('participate.html').includes('js/beagu-self-survey-v1.js?v=20261227-v202230a'));
   check('캐시 키: 스토어 CSS 20261227-v202228q 유지 · JS는 배치 22차에서 20261227-v202230d로 올림', read('store.html').includes('js/beagu-store-v1.js?v=20261227-v202230d') && read('store.html').includes('styles/beagu-store-v1.css?v=20261227-v202228q'));
