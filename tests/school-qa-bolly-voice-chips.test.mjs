@@ -4528,3 +4528,107 @@ test("128회차: #1116 전교생 수와 학급당 학생 수 · #1117 부부 합
   assert.ok(getAssistantSystems().join("\n").includes("[지역별 2026 분야별 지수 차이"));
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
+
+
+test("129회차: #1131 반올림 차이 · #1132 행동중재전문가 · #1133 주민등록 시계 · #1136 보기 표기 어긋남 · #1149 저경력 학년 교육과정 · 🧠 배치 133", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-28T03:50:00+09:00";
+  // ① #1131
+  resetEdgeHarness();
+  const r1 = await askEdge("표에서 21.4−40.8은 −19.4인데 차이는 −19.3이라고 써 있어요. 계산 틀린 거 아니에요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r1.data.status, "service_answer");
+  assert.equal(r1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[표에 반올림된 숫자와 원래 정밀값 차이 — 표시값끼리 뺀 차이와 원래 계산한 차이의 표시값은 다를 수 있다(닷 훈련 134)]"));
+  const msgR = String(r1.data.message ?? "");
+  assert.ok(msgR.includes("표는 소수점 한 자리 등으로 반올림해 보여 줄 수 있어, 표시값끼리 뺀 차이와 반올림 전 정밀 평균으로 계산한 차이의 표시값이 소수점 한 자리 정도 다를 수 있어요."));
+  assert.ok(msgR.includes("집계 대상·가중·기준연도·표시 규칙이 같은지, 같은 자료·같은 문항인지 먼저 확인해야 해요."));
+  assert.equal((r1.data.follow_ups || [])[0]?.label, "표시값 뺄셈과 차이 열이 다른 이유");
+  resetEdgeHarness();
+  const r2 = await askEdge("표에 반올림된 숫자와 원래 정밀값 차이를 어떻게 구분하나요?", { level: 1, aiLevel: "basic" });
+  assert.equal((r2.data.follow_ups || [])[0]?.label, "반올림 차이와 계산 오류 구분");
+  resetEdgeHarness();
+  const rg = await askEdge("전국 평균 차이와 규모 보정 차이가 비슷한데 같은 결과인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[표에 반올림된 숫자와 원래 정밀값 차이"));
+  assert.equal((rg.data.follow_ups || [])[0]?.label, "전국 비교와 규모 보정 차이");
+  // ② #1132
+  resetEdgeHarness();
+  const b1 = await askEdge("2027년 1월부터 행동중재전문가가 우리 학교에 오나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(b1.data.status, "service_answer");
+  assert.equal(b1.data.support_kind, "career");
+  const sysB = getAssistantSystems().join("\n");
+  assert.ok(sysB.includes("[행동중재전문가 — 「2027년 1월 시행」 제목만 보고 우리 교실에 온다고 말하지 않는다: 2027년 6월 3일 시행·특수학교·특수교육지원센터 소속(뮤즈 상담·법제도)]"));
+  const msgB = String(b1.data.message ?? "");
+  assert.ok(msgB.includes("행동중재전문가 조항은 2027년 1월이 아니라 2027년 6월 3일부터 시행돼요(장애인 등에 대한 특수교육법 제28조의2·부칙, 법률 제21719호)."));
+  assert.ok(msgB.includes("법이 행동중재전문가를 두는 곳은 특수학교와 특수교육지원센터예요 — 모든 일반 초등학교·통합학급 상주를 뜻하지 않아요."));
+  assert.equal((b1.data.follow_ups || [])[0]?.label, "행동중재전문가 시행일(6월 3일)");
+  resetEdgeHarness();
+  const b2 = await askEdge("행동중재전문가는 어디에 배치되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal((b2.data.follow_ups || [])[0]?.label, "배치 장소(특수학교·지원센터)");
+  resetEdgeHarness();
+  const b3 = await askEdge("그럼 일반학교는 행동중재 지원이 아예 없나요?", { level: 1, aiLevel: "basic" });
+  assert.equal((b3.data.follow_ups || [])[0]?.label, "일반학교·통합학급 지원 경로");
+  // ③ #1133
+  resetEdgeHarness();
+  const c1 = await askEdge("부모님 댁 근처로 전보 가고 싶어요. 노부모 부양 우대 조건이 뭐예요?", { level: 1, aiLevel: "basic" });
+  assert.equal(c1.data.status, "service_answer");
+  assert.equal(c1.data.support_kind, "career");
+  const sysC = getAssistantSystems().join("\n");
+  assert.ok(sysC.includes("[생활근거지·별거 우대는 주민등록 시계로 증명된다 — 노부모 3년 등재·전년도 3월 1일 거주·별거 재시작(뮤즈 시도 전보·교류 보완 41)]"));
+  assert.ok(!sysC.includes("[시도교류·전보 규정 —"));
+  const msgC = String(c1.data.message ?? "");
+  assert.ok(msgC.includes("생활근거지·부양·별거 우대는 현재 주소 한 줄이 아니라 주민등록 등재 시작일, 실제 거주 여부, 세대주 여부로 판정돼요 — 그 세 가지를 먼저 확인해 보세요."));
+  assert.ok(msgC.includes("경기 초등 노부모 부양 우대는 전보일 기준 주민등록 등재 3년 이상, 정기전보일 현재 70세 이상, 전년도 3월 1일 현재 전보희망 시·군 거주·실제 거주가 조건이에요."));
+  assert.equal((c1.data.follow_ups || [])[0]?.label, "경기 노부모·세 자녀 등재 조건");
+  resetEdgeHarness();
+  const c2 = await askEdge("시도교류 별거 기간은 어떻게 계산되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal((c2.data.follow_ups || [])[0]?.label, "시도교류 별거 기간 재시작");
+  resetEdgeHarness();
+  const cg = await askEdge("세종에서 대전으로 부부별거 사유로 교류 신청하면 2순위인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[생활근거지·별거 우대는 주민등록 시계로 증명된다"));
+  assert.equal((cg.data.follow_ups || [])[0]?.label, "세종 순위별 근속 문턱·인접지역 별거");
+  // ④ #1136
+  resetEdgeHarness();
+  const v1 = await askEdge("우리 지역 수치만 나오고 전국 비교표가 없는데 전국에서 가장 좋은 건가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(v1.data.status, "service_answer");
+  assert.equal(v1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[지역 보기와 전국 집계의 보기 표기가 어긋나면 비교하지 않는다 — 같은 해 같은 문항번호여도 일대일 대응 확인 전에는 뺄셈·순위·병합 금지(닷 훈련 135)]"));
+  const msgV = String(v1.data.message ?? "");
+  assert.ok(msgV.includes("같은 해 같은 문항번호여도 집계 판본·보기 코드·문구의 일대일 대응이 확인되지 않으면 뺄셈·순위·전국과의 차이·보기 병합은 하지 않아요."));
+  assert.ok(msgV.includes("전국과 비교할 수 있는지 확인되지 않았으니 전국 순위는 알 수 없어요 — 다만 지역 자체 결과는 확인되는 범위에서 안내할 수 있어요."));
+  assert.equal((v1.data.follow_ups || [])[0]?.label, "전국 비교표 없음과 전국 순위");
+  resetEdgeHarness();
+  const vg = await askEdge("지역별 지수가 30점과 40점이면 40점인 지역이 10점 더 힘들다는 뜻인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[지역 보기와 전국 집계의 보기 표기가 어긋나면"));
+  assert.equal((vg.data.follow_ups || [])[0]?.label, "2026년 분야별 지수 읽는 법");
+  // ⑤ #1149
+  resetEdgeHarness();
+  const l1 = await askEdge("저경력 선생님에게 학년 교육과정 담당을 맡긴다는 답이 많으면 신규교사는 무조건 그 업무를 해야 하나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(l1.data.status, "service_answer");
+  assert.equal(l1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[저경력 교사의 학년 교육과정 담당 — 「있다」는 담당 사례가 있다는 응답의 학교별 평균이지 빈도·강제·직책·업무량이 아니다(닷 훈련 136)]"));
+  const msgL = String(l1.data.message ?? "");
+  assert.ok(msgL.includes("2025년 Q47은 저경력 선생님이 학년 교육과정을 담당하는 경우가 있는지를 물은 문항이고, 보기는 있다·없다·모름이에요."));
+  assert.ok(msgL.includes("얼마나 자주 맡는지, 희망해서 맡았는지, 강제로 맡겼는지, 직책이나 업무량이 얼마인지는 그 문항으로 알 수 없어요."));
+  assert.equal((l1.data.follow_ups || [])[0]?.label, "담당은 의무인가");
+  resetEdgeHarness();
+  const l2 = await askEdge("2025년 저경력 교사 학년 교육과정 담당 문항은 무엇을 물었나요?", { level: 1, aiLevel: "basic" });
+  assert.equal((l2.data.follow_ups || [])[0]?.label, "2025 Q47 문항이 묻는 것");
+  resetEdgeHarness();
+  const lg = await askEdge("저연차에게 학년 교육과정을 맡기고 초과근무도 허락되지 않아요. 커피·간식비 예산이 없어 회비를 걷어요.", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[저경력 교사의 학년 교육과정 담당 —"));
+  // ⑥ B133
+  resetEdgeHarness();
+  const f1 = await askEdge("교직원 회의 때 교장 연설이 끝나면 즉시 퇴장한다고 해요", { level: 1, aiLevel: "basic" });
+  assert.equal(f1.data.status, "service_answer");
+  assert.equal(f1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 133 —"));
+  const msgF = String(f1.data.message ?? "");
+  assert.ok(msgF.includes("교장 연설이 끝나면 즉시 퇴장하는 회의 문화는 교직원회 안건·회의록·의견 제출 창구·교직원회 협의회 규정을 확인해 보세요 — 형식적 회의인지 의견 수렴 구조가 있는지가 핵심이에요."));
+  assert.equal((f1.data.follow_ups || [])[0]?.label, "교장 연설 후 즉시 퇴장·형식적 회의");
+  resetEdgeHarness();
+  const f2 = await askEdge("보결 강사가 거의 없어 담임이 수업을 진행해요", { level: 1, aiLevel: "basic" });
+  assert.equal((f2.data.follow_ups || [])[0]?.label, "보결 강사 부재로 담임 수업");
+  resetEdgeHarness();
+  const fg = await askEdge("보결 강사가 없어서 동학년끼리 보결을 돌려막아요", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[현장 표현 배치 133 —"));
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+});
