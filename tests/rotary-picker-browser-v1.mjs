@@ -95,13 +95,15 @@ try{
    assert.equal(await page.locator('.beagu-level-guide-card[data-tier="2"]').isVisible(),true);
    assert.equal(await page.locator('.beagu-level-guide-card[data-tier="0"]').isVisible(),false);
    assert.equal(await page.locator('.beagu-level-guide-card[data-tier="2"] .beagu-level-guide-action').getAttribute('href'),'challenge.html');
+   // v2.02.31: 카드가 4장(Lv.0~3)이 되면서 회전창은 center·previous·next 3개만 보인다.
+   // 현재 선택(2)에서 previous(1) → previous(0) 두 번 이동해 Lv.0으로 돌아온다.
+   const prevArrow=shell.locator('.beagu-rotary-arrow').first();
    if(touch){
-    // v2.02.31: 카드가 4장(Lv.0~3)이 되면서 회전창은 center·previous·next 3개만 보인다.
-    // 현재 선택(2)에서 next(3) → next(0) 두 번 탭해 Lv.0으로 돌아온다.
-    await shell.locator('.beagu-rotary-track > button[data-rotary-pos="next"]').tap();
-    await shell.locator('.beagu-rotary-track > button[data-rotary-pos="next"]').tap();
+    await prevArrow.tap();
+    await prevArrow.tap();
    }else{
-    await shell.locator('.beagu-rotary-arrow').last().click();
+    await prevArrow.click();
+    await prevArrow.click();
    }
    assert.equal(await page.locator('.beagu-level-guide-card[data-tier="0"]').isVisible(),true);
    assert.equal(await page.locator('#beaguLevelState').getAttribute('data-level'),'2');
