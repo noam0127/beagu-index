@@ -1918,6 +1918,7 @@
   const designList = root.querySelector('#beaguBwDesignList');
   const designNote = root.querySelector('#beaguBwDesignNote');
   const designClose = root.querySelector('#beaguBwDesignClose');
+  const designComposer = root.querySelector('.beagu-bw-composer');
   const designState = { open: false, busy: false, items: null };
   function designSkins() {
     const mod = window.BeaguBollySkins;
@@ -1974,6 +1975,7 @@
     if (!state.open) open();
     designState.open = true;
     if (body) body.hidden = true;
+    if (designComposer) designComposer.hidden = true;
     designEl.hidden = false;
     if (designNote) designNote.textContent = '';
     renderDesign();
@@ -1986,7 +1988,7 @@
   }
   function closeDesign() {
     if (!designEl || !designState.open) return;
-    designState.open = false; designEl.hidden = true; if (body) body.hidden = false;
+    designState.open = false; designEl.hidden = true; if (body) body.hidden = false; if (designComposer) designComposer.hidden = false;
   }
   if (designClose) designClose.addEventListener('click', closeDesign);
 
