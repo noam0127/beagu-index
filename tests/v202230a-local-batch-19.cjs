@@ -139,7 +139,7 @@ const check = (name, cond, extra) => {
 {
   const widgetPages = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d'));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228q'));
-  check('캐시 키: 위젯 스크립트 20261227-v202230a 44쪽 · 옛 q 0쪽', widgetPages.length === 44 && widgetOld.length === 0, { n: widgetPages.length, old: widgetOld.length });
+  check('캐시 키: 위젯 스크립트 20261227-v202230a 45쪽 · 옛 q 0쪽', widgetPages.length === 45 && widgetOld.length === 0, { n: widgetPages.length, old: widgetOld.length });
   check('캐시 키: 회원증 CSS 20261227-v202230a (member-card.html · store.html)', read('member-card.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202230d') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202230d'));
   check('캐시 키: 홈 주제 행 JS 20261227-v202230a → 배치 21차 v202230c', read('home.html').includes('js/beagu-home-topic-rows-v1.js?v=20261227-v202230c'));
   check('캐시 키: participate 자체설문 JS 20261227-v202230a', read('participate.html').includes('js/beagu-self-survey-v1.js?v=20261227-v202230a'));

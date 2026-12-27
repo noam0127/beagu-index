@@ -44,7 +44,7 @@ check('toss css has end + restart button styles', tossCss.includes('.toss-end {'
 // ── 2. 기본대화 페이지 — 단일 토스 게임 관리자 · 직접 요청 · 재발급 대기 연동 ──────
 for (const file of pages) {
   const html = read(file);
-  check(file + ' loads toss v202219 css/js', html.includes('styles/beagu-bolly-toss-v1.css?v=20261227-v202228o') && html.includes('js/beagu-bolly-toss-v1.js?v=20261226-v202228'));
+  check(file + ' loads toss v202219 css/js', html.includes('styles/beagu-bolly-toss-v1.css?v=20261227-v202228o') && html.includes('js/beagu-bolly-toss-v1.js?v=20261227-v202230d'));
   const m = html.match(/<script>\n"use strict";([\s\S]*?)<\/script>/);
   check(file + ' inline app found', !!m);
   const js = m[1];
@@ -116,17 +116,17 @@ for (const token of [
 ]) check('widget has ' + token.slice(0, 46), widget.includes(token));
 check('widget game intent escapes before askBolly', widget.indexOf('if (tossGameIntentText(text)) {') > 0 && widget.indexOf('if (tossGameIntentText(text)) {') < widget.indexOf('await askBolly(text, botMsg, gen);'));
 check('widget no longer ends toss on answer or result', !widget.includes('finishWidgetToss') && !widget.includes('syncWidgetToss'));
-check('widget toss engine/css cache v202219', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261226-v202228') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261227-v202228o') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261227-v202230d'));
+check('widget toss engine/css cache v202219', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261227-v202230d') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261227-v202228o') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261227-v202230d'));
 check('widget css has issued result + toss host styles', widgetCss.includes('.beagu-bw-issued-head') && widgetCss.includes('.beagu-bw-toss-host{') && widgetCss.includes('.beagu-bw-toss-host .beagu-bw-toss-slot{'));
 {
   let c = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261227-v202230d')) c += 1;
-  check('44 pages carry v202219 widget key', c === 44); // v2.02.28f 41→43 · v2.02.28l participate 44
+  check('45 pages carry v202219 widget key', c === 45); // v2.02.28f 41→43 · v2.02.28l participate 44 · v2.02.30d teacher-bolly-toss 45
   let old = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v202215')) old += 1;
   check('no page keeps v202215 widget key', old === 0);
   let oldToss = 0;
-  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-toss-v1.js?v=20261225-v202215') || read(f).includes('beagu-bolly-toss-v1.js?v=20261226-v202228') === false && read(f).includes('beagu-bolly-toss-v1.js')) oldToss += 1;
+  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-toss-v1.js?v=20261225-v202215') || read(f).includes('beagu-bolly-toss-v1.js?v=20261227-v202230d') === false && read(f).includes('beagu-bolly-toss-v1.js')) oldToss += 1;
   check('pages with toss engine all use v202219', oldToss === 0);
 }
 

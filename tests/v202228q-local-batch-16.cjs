@@ -204,7 +204,7 @@ function extractFunction(src, name) {
 {
   const widgetQ = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d')).length;
   const widgetP = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228p')).length;
-  check('위젯 스크립트 키 202230a (44쪽) · p 잔존 0', widgetQ === 44 && widgetP === 0, { widgetQ, widgetP });
+  check('위젯 스크립트 키 202230a (45쪽) · p 잔존 0', widgetQ === 45 && widgetP === 0, { widgetQ, widgetP });
   check('위젯 내 CSS 키 202230a (2곳) · p 잔존 0',
     widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261227-v202230d') &&
     widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261227-v202230d'") &&

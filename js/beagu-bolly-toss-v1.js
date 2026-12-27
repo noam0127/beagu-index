@@ -1,4 +1,5 @@
 /* v2.02.19 · 볼리 토스 미니게임 — 떨어지는 볼리 한 마리를 쳐서 계속 띄우는 한-공 토스 (v2.02.21: 모바일 보조 입력)
+ * v2.02.30d: opts.floorLabel — 독립 게임 페이지(teacher-bolly-toss.html)처럼 채팅창이 없는 화면에서는 바닥 이름을 바꿔 쓴다(기본 "하단 채팅창").
  *
  * - 석담님 지시(2026-12-25, qa 1157·1161):
  *   "배구토스게임에서 공을 하나로 줄여줘. 그 공은 상단의 볼리 이미지가 떨어져서 볼리를 때리는 걸로 하면 재밌을 것 같아.
@@ -127,6 +128,8 @@
     const reduced = prefersReducedMotion();
     const touchMode = isTouchDevice();
     const overlay = opts.overlay === true;
+    // v2.02.30d: 채팅창이 없는 독립 게임 페이지는 opts.floorLabel로 바닥 이름을 바꾼다(기본은 "하단 채팅창").
+    const floorWord = typeof opts.floorLabel === "string" && opts.floorLabel ? opts.floorLabel : "하단 채팅창";
 
     /* --- 게임 창 --- */
     const arena = document.createElement("div");
@@ -200,6 +203,7 @@
     const floorLabel = document.createElement("span");
     floorLabel.className = "toss-floor-label";
     floorLabel.textContent = "하단 채팅창";
+    if (opts.floorLabel) floorLabel.textContent = opts.floorLabel;
     floor.append(floorLabel);
     stage.append(floor);
 
@@ -285,8 +289,8 @@
       status.classList.add("is-plain");
       status.classList.remove("is-lost");
       status.textContent = touchMode
-        ? "볼리를 톡톡 터치해서 시작! 하단 채팅창에 닿으면 져요."
-        : "볼리를 클릭해서 시작! 하단 채팅창에 닿으면 져요.";
+        ? "볼리를 톡톡 터치해서 시작! " + floorWord + "에 닿으면 져요."
+        : "볼리를 클릭해서 시작! " + floorWord + "에 닿으면 져요.";
     }
     /* ready: 볼리가 위쪽에 떠서 첫 타격을 기다린다 — 가만히 있어도 지지 않는다. */
     let serveKeepHits = false;
@@ -385,6 +389,7 @@
       status.classList.remove("is-plain");
       status.classList.add("is-lost");
       status.textContent = "패배! 볼리가 하단 채팅창에 닿았어요. 「다시 도전」을 눌러 한 판 더! 잠시 뒤 자동으로 다시 시작해요…";
+      if (opts.floorLabel) status.textContent = status.textContent.replace("하단 채팅창", floorWord);
       restartBtn.style.display = "";
       restartBtn.disabled = false;
       if (typeof opts.onLose === "function") { try { opts.onLose(); } catch (_) {} }

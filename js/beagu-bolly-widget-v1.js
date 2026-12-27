@@ -8,7 +8,7 @@
  *   직접 게임 요청(「배구토스게임」「게임하고 싶어」)은 Edge(ask) 호출 없이 게임 창을 띄운다.
  *   재발급 접수 응답이 issued면 바로 새 회원번호를, pending이면 2.5초 간격으로 상태를 확인해
  *   issued가 되면 새 회원번호 결과를 바로 보여 준다(게임은 그대로).
- * 기본 채팅방(index.html·school-qa.html)·게임 화면 4종(games·teacher-run·teacher-volleyball-duel·teacher-volleyball)과 관리자·종료·리다이렉트 화면에는 넣지 않는다(v2.02.28f).
+ * 기본 채팅방(index.html·school-qa.html)·게임 화면 5종(games·teacher-run·teacher-volleyball-duel·teacher-volleyball·teacher-bolly-toss)과 관리자·종료·리다이렉트 화면에는 넣지 않는다(v2.02.28f).
  * - 최대한 기본 채팅창처럼: 볼리 첫 말풍선 → 빠른 선택 칩(회원번호 재발급 / 웹 불편 접수 / 내 접수 상태 / 예시 질문)
  *   → 사용자 말풍선 → 볼리 말풍선. 학교·배구지수 질문은 beagu-school-qa-v1(ask)로 답+후속 질문 칩.
  * - 회원번호 재발급(학교·시기)·웹 불편은 대화 안의 입력 카드로 받아 beagu-web-feedback-v1 로 익명 접수(public.web_feedback_v1).
@@ -22,8 +22,8 @@
   window.__beaguBollyWidgetV1 = true;
   if (window.self !== window.top) return;
   const path = String(location.pathname || '').toLowerCase();
-  // v2.02.28f: 게임 화면 4종은 우측 하단 FAB가 모바일 조작부를 가리지 않도록 위젯을 띄우지 않는다.
-  if (path === '/' || /^\/(index|school-qa|admin|admin-updates|admin-enroll|games|teacher-run|teacher-volleyball-duel|teacher-volleyball)\.html$/.test(path)) return;
+  // v2.02.28f: 게임 화면(5종, teacher-bolly-toss 포함)은 우측 하단 FAB가 모바일 조작부를 가리지 않도록 위젯을 띄우지 않는다.
+  if (path === '/' || /^\/(index|school-qa|admin|admin-updates|admin-enroll|games|teacher-run|teacher-volleyball-duel|teacher-volleyball|teacher-bolly-toss)\.html$/.test(path)) return;
 
   const API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-web-feedback-v1';
   const QA_API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-school-qa-v1';
@@ -41,8 +41,8 @@
     : 'styles/beagu-bolly-widget-v1.css?v=20261227-v202230d';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261226-v202228i')
-    : 'js/beagu-bolly-toss-v1.js?v=20261226-v202228i';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261227-v202230d')
+    : 'js/beagu-bolly-toss-v1.js?v=20261227-v202230d';
   const TOSS_CSS_HREF = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261227-v202228o')
     : 'styles/beagu-bolly-toss-v1.css?v=20261227-v202228o';
