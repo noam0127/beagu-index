@@ -152,7 +152,6 @@
     <div class="beagu-bw-fabwrap">
       <div class="beagu-bw-bubble" id="beaguBwBubble" hidden>
         <button type="button" class="beagu-bw-bubble-text" id="beaguBwBubbleText"></button>
-        <button type="button" class="beagu-bw-bubble-mute" id="beaguBwBubbleMute" aria-label="볼리 말풍선 조용히 보기" title="조용히 보기">✕</button>
       </div>
       <div class="beagu-bw-gain" id="beaguBwGain" role="status" aria-live="polite" hidden></div>
       <div class="beagu-bw-fabbox">
@@ -191,7 +190,6 @@
   const askInput = root.querySelector('#beaguBwAsk');
   const bubble = root.querySelector('#beaguBwBubble');
   const bubbleText = root.querySelector('#beaguBwBubbleText');
-  const bubbleMute = root.querySelector('#beaguBwBubbleMute');
   const quietToggle = root.querySelector('#beaguBwQuietToggle');
   const gainEl = root.querySelector('#beaguBwGain');
   const catchEl = root.querySelector('#beaguBwCatch');
@@ -1649,7 +1647,6 @@
   fab.addEventListener('click', () => (state.open ? close() : open()));
   closeBtn.addEventListener('click', close);
   if (bubbleText) bubbleText.addEventListener('click', () => { if (!state.open) open(); });
-  if (bubbleMute) bubbleMute.addEventListener('click', (event) => { event.stopPropagation(); setQuiet(true); });
   if (quietToggle) quietToggle.addEventListener('click', () => setQuiet(!quiet));
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && state.open) close(); });
   document.addEventListener('click', (event) => {
