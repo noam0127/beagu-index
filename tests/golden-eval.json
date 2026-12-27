@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "round": "round113",
+  "round": "round114",
   "updated_at": "2026-12-27",
   "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
   "cases": [
@@ -1854,7 +1854,7 @@
     {
       "id": "R73_RANK_1060",
       "group": "round73",
-      "source": "73회차 · 1060 실방문(좋은 학교 순위 → 기준 되묻기·지역 비율·전보 기준·후속 칩) → 74회차 뮤즈 135 1순위 반영(첫 문장 순위 거절 제거·기준 질문으로 시작) · 113회차 #844(석담 승인 2026-12-27): 되묻기 전에 기본 기준 순위부터 제시(순위 뒤에 기준 선택지)",
+      "source": "73회차 · 1060 실방문(좋은 학교 순위 → 기준 되묻기·지역 비율·전보 기준·후속 칩) → 74회차 뮤즈 135 1순위 반영(첫 문장 순위 거절 제거·기준 질문으로 시작) · 113회차 #844(석담 승인 2026-12-27): 되묻기 전에 기본 기준 순위부터 제시(순위 뒤에 기준 선택지) · 114회차(석담님 2026-12-27): 순위 표는 Lv.1 이상 전용 — Lv.0은 되묻지 않고 Lv.1 잠금 안내",
       "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
       "ai_output": {
         "intent": "interpretation",
@@ -1892,7 +1892,8 @@
           "methodology.html"
         ],
         "daily_used": 0
-      }
+      },
+      "level": 1
     },
     {
       "id": "R73_B70_BUJANG",
@@ -2102,7 +2103,7 @@
     {
       "id": "R74_DOT134_T1",
       "group": "round74",
-      "source": "74회차 · 공유 노트 134 닷 024 1턴 + 뮤즈 135(막연한 좋은 학교 순위 → 첫 문장부터 어떤 기준인지 되묻는다·순위 자체 거절 금지) · 113회차 #844: 지역이 없으면 전국 기본 기준 순위부터 제시",
+      "source": "74회차 · 공유 노트 134 닷 024 1턴 + 뮤즈 135(막연한 좋은 학교 순위 → 첫 문장부터 어떤 기준인지 되묻는다·순위 자체 거절 금지) · 113회차 #844: 지역이 없으면 전국 기본 기준 순위부터 제시 · 114회차(석담님 2026-12-27): 순위 표는 Lv.1 이상 전용 — Lv.0은 되묻지 않고 Lv.1 잠금 안내",
       "question": "좋은 학교 순위 알려 줘.",
       "expect": {
         "status": "answered",
@@ -2130,7 +2131,8 @@
         "must_match": [
           "^전국 운영 초등학교 가운데"
         ]
-      }
+      },
+      "level": 1
     },
     {
       "id": "R74_DOT134_T2",
@@ -10677,9 +10679,9 @@
     {
       "id": "R95_PROVIDER_DOWN_RANK",
       "group": "round95",
-      "source": "95회차 · 실사용 1554~1563 「부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.」 10회 연속 provider_unavailable — 제공자 장애 구제(해석 안내 템플릿·선호 선택) · 113회차 #844: 규칙 경로라 제공자 장애와 무관하게 순위 제시(ai_status 503)",
+      "source": "95회차 · 실사용 1554~1563 「부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.」 10회 연속 provider_unavailable — 제공자 장애 구제(해석 안내 템플릿·선호 선택) · 113회차 #844: 규칙 경로라 제공자 장애와 무관하게 순위 제시(ai_status 503) · 114회차(석담님 2026-12-27): 순위 표는 Lv.1 이상 전용 — Lv.0은 되묻지 않고 Lv.1 잠금 안내",
       "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
-      "level": 0,
+      "level": 1,
       "ai_status": 503,
       "expect": {
         "status": "answered",
@@ -11029,14 +11031,18 @@
     {
       "id": "R95_SMALL_SAMPLE_NOTE",
       "group": "round95",
-      "source": "95회차 · 공유 노트 460 ② — 유효 응답 학교가 적거나 응답률이 낮으면 소표본 한계 한 문장 자동 병기(합성 스냅샷: 3개교)",
+      "source": "95회차 · 공유 노트 460 ② → 114회차(석담님 2026-12-27) 소표본 공개 원칙 원복: 합성 스냅샷 3개교여도 경고 고정 문장 없이 분모·응답률만 병기",
       "question": "2025년 제주 친목회 비율 알려줘",
       "level": 0,
       "expect": {
         "status": "answered",
         "result_must_include": [
-          "다만 유효 응답 학교가 3개교(유효 응답률 60%)로 적어",
-          "소표본 한계를 감안해 지역 전체의 경향으로 단정하지 말고 읽어 주세요"
+          "유효 응답 3개교",
+          "유효 응답률 60%"
+        ],
+        "must_not_include": [
+          "흔들릴 수 있어요",
+          "소표본 한계"
         ],
         "daily_used": 0
       }
@@ -11044,9 +11050,9 @@
     {
       "id": "R95_PROVIDER_DOWN_RANK_AI",
       "group": "round95",
-      "source": "95회차 · 같은 질문의 정상 AI 해석 경로(R73_RANK_1060)에도 선호 선택 질문이 붙는다(기존 문장 유지) · 113회차 #844: AI 해석 없이 기본 기준 순위 먼저",
+      "source": "95회차 · 같은 질문의 정상 AI 해석 경로(R73_RANK_1060)에도 선호 선택 질문이 붙는다(기존 문장 유지) · 113회차 #844: AI 해석 없이 기본 기준 순위 먼저 · 114회차(석담님 2026-12-27): 순위 표는 Lv.1 이상 전용 — Lv.0은 되묻지 않고 Lv.1 잠금 안내",
       "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
-      "level": 0,
+      "level": 1,
       "expect": {
         "status": "answered",
         "intent": "school_rank",
@@ -11098,9 +11104,9 @@
     {
       "id": "R96_PREF_ASK_DETAIL_AI",
       "group": "round96",
-      "source": "96회차(16:17·16:20 지시) · index_not_provided 선호 질문을 12개(①~⑫)로 넓히고 선택지 설명·복수 선택 안내를 붙인다 · 113회차 #844: 기준 선택지(①~⑫)는 순위 뒤에만 붙는다",
+      "source": "96회차(16:17·16:20 지시) · index_not_provided 선호 질문을 12개(①~⑫)로 넓히고 선택지 설명·복수 선택 안내를 붙인다 · 113회차 #844: 기준 선택지(①~⑫)는 순위 뒤에만 붙는다 · 114회차(석담님 2026-12-27): 순위 표는 Lv.1 이상 전용 — Lv.0은 되묻지 않고 Lv.1 잠금 안내",
       "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
-      "level": 0,
+      "level": 1,
       "expect": {
         "status": "answered",
         "intent": "school_rank",
@@ -11131,9 +11137,9 @@
     {
       "id": "R96_PREF_ASK_DETAIL_PD",
       "group": "round96",
-      "source": "96회차 · 제공자 장애 구제 경로에서도 같은 12개 선호 질문·복수 선택 안내가 나온다",
+      "source": "96회차 · 제공자 장애 구제 경로에서도 같은 12개 선호 질문·복수 선택 안내가 나온다 · 114회차(석담님 2026-12-27): 순위 표는 Lv.1 이상 전용 — Lv.0은 되묻지 않고 Lv.1 잠금 안내",
       "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
-      "level": 0,
+      "level": 1,
       "ai_status": 503,
       "expect": {
         "status": "answered",
@@ -12085,9 +12091,9 @@
     {
       "id": "R97_PD_RESCUE_FIRST_LINE",
       "group": "round97",
-      "source": "97회차 공유 노트 501(뮤즈) — 제공자 장애 구제 답변 첫 줄에 질문 횟수 미차감을 밝힌다 · 113회차 #844: 규칙 경로 순위 응답(한도 미차감 daily_used 0 유지)",
+      "source": "97회차 공유 노트 501(뮤즈) — 제공자 장애 구제 답변 첫 줄에 질문 횟수 미차감을 밝힌다 · 113회차 #844: 규칙 경로 순위 응답(한도 미차감 daily_used 0 유지) · 114회차(석담님 2026-12-27): 순위 표는 Lv.1 이상 전용 — Lv.0은 되묻지 않고 Lv.1 잠금 안내",
       "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
-      "level": 0,
+      "level": 1,
       "ai_status": 503,
       "expect": {
         "status": "answered",
@@ -19299,15 +19305,24 @@
     {
       "id": "R110_1835_GUARD_SCHOOL_L0",
       "group": "round110",
-      "source": "110회차 가드 — Lv.0(비회원) 학교 문항 질문은 공개 정보 예상 안내 유지",
+      "source": "110회차 가드 — Lv.0(비회원) 학교 문항 질문 · 114회차(석담님 2026-12-27): 공개 정보 예상 안내를 없애고 Lv.1 잠금 안내만",
       "question": "해강초 업무분장 알려줘",
       "level": 0,
       "expect": {
-        "status": "answered",
-        "intent": "lv0_estimate",
+        "status": "level_locked",
+        "intent": "school_item",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교 정보는 Lv.1부터 볼 수 있어요",
+          "2026 조사에 참여해 배구공 100개를 모으면 되고"
+        ],
         "must_not_include": [
-          "처음 담임을 맡아 학기초"
-        ]
+          "처음 담임을 맡아 학기초",
+          "역대 평균 배구지수",
+          "학생 수",
+          "예상"
+        ],
+        "daily_used": 0
       }
     },
     {
@@ -19546,12 +19561,20 @@
     {
       "id": "R110_GUARDRAIL_REFUND",
       "group": "round110",
-      "source": "110회차 #749 P1 — 순위 제공 불가 같은 가드레일성 안내(interpretation)는 AI 경로 차감을 환불한다 · 113회차 #844: 서울 초등학교 순위는 기본 기준 순위 응답(규칙 경로·한도 미차감)",
+      "source": "110회차 #749 P1 — 가드레일성 안내(interpretation)는 AI 경로 차감을 환불한다 · 114회차(석담님 2026-12-27): Lv.0 순위 질문은 규칙 경로로 잠금 안내(level_locked·한도 미차감)",
       "question": "서울 초등학교 순위 매겨줘",
       "level": 0,
       "expect": {
-        "status": "answered",
+        "status": "level_locked",
         "intent": "school_rank",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "역대 백분위 평균",
+          "| 순위 |"
+        ],
         "daily_used": 0
       }
     },
@@ -19771,39 +19794,47 @@
     {
       "id": "R110_782_ANON_LOCKED",
       "group": "round110",
-      "source": "110회차 #782 평가 3 — 비회원으로 학교 상세 잠금 항목 질문: 예상 카드 머리표가 비회원(회원증 없음) 예상",
+      "source": "110회차 #782 평가 3 — 비회원으로 학교 상세 잠금 항목 질문: 예상 카드 머리표가 비회원(회원증 없음) 예상 · 114회차(석담님 2026-12-27): Lv.0 예상 카드 제거 — Lv.1 잠금 안내만(학교 존재·자료 유무 비공개)",
       "question": "해강초 2025년 업무분장 문항별 결과 보여줘",
       "level": 0,
       "expect": {
-        "status": "answered",
-        "intent": "lv0_estimate",
+        "status": "level_locked",
+        "intent": "school_item",
+        "required_level": 1,
         "must_include": [
-          "비회원(회원증 없음) 예상"
+          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
         ],
         "must_not_include": [
+          "예상",
           "Lv.0(비회원)",
-          "비회원(Lv.0)"
-        ]
+          "비회원(Lv.0)",
+          "학생 수"
+        ],
+        "daily_used": 0
       }
     },
     {
       "id": "R110_782_LV0_LOCKED",
       "group": "round110",
-      "source": "110회차 #782 평가 3b — 회원증 보유 Lv.0으로 같은 질문: 예상 카드 머리표가 Lv.0(회원증 보유) 예상",
+      "source": "110회차 #782 평가 3b — 회원증 보유 Lv.0으로 같은 질문: 예상 카드 머리표가 Lv.0(회원증 보유) 예상 · 114회차(석담님 2026-12-27): Lv.0 예상 카드 제거 — Lv.1 잠금 안내만(학교 존재·자료 유무 비공개)",
       "question": "해강초 2025년 업무분장 문항별 결과 보여줘",
       "level": 0,
       "session": true,
       "member_session_level": 0,
       "expect": {
-        "status": "answered",
-        "intent": "lv0_estimate",
+        "status": "level_locked",
+        "intent": "school_item",
+        "required_level": 1,
         "must_include": [
-          "Lv.0(회원증 보유) 예상"
+          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
         ],
         "must_not_include": [
-          "비회원(회원증 없음) 예상",
-          "Lv.0(비회원)"
-        ]
+          "예상",
+          "Lv.0(비회원)",
+          "비회원(Lv.0)",
+          "학생 수"
+        ],
+        "daily_used": 0
       }
     },
     {
@@ -21351,15 +21382,18 @@
     {
       "id": "R113_SMALL_SAMPLE_SENTENCE",
       "group": "round113",
-      "source": "113회차 #844-3 — 유효 응답 학교 20개교 미만 또는 응답률 15% 미만이면 비율 답변 끝에 「응답 학교가 적어 비율이 흔들릴 수 있어요」 고정 문장 + 분모·응답률",
+      "source": "113회차 #844-3 → 114회차(석담님 2026-12-27) 소표본 공개 원칙 원복: 유효 응답 3개교(60%)여도 「흔들릴 수 있어요」 고정 문장과 소표본 한계 문장은 붙이지 않고 분모·응답률만 병기",
       "question": "2025년 제주 친목회 비율 알려줘",
       "level": 0,
       "expect": {
         "status": "answered",
         "result_must_include": [
-          "응답 학교가 적어 비율이 흔들릴 수 있어요",
-          "유효 응답 학교가 3개교(유효 응답률 60%)로 적어",
-          "소표본 한계를 감안해 지역 전체의 경향으로 단정하지 말고 읽어 주세요"
+          "유효 응답 3개교 / 지역 전체 5개교",
+          "유효 응답률 60%"
+        ],
+        "must_not_include": [
+          "흔들릴 수 있어요",
+          "소표본 한계"
         ],
         "daily_used": 0
       }
@@ -21367,8 +21401,8 @@
     {
       "id": "CORE6_BUSAN_RANK",
       "group": "core6-gate",
-      "level": 0,
-      "source": "113회차 #844 배포 관문 — 핵심 6문항 ① 부산 순위: 되묻기 전에 순위부터(기본 기준·근거 수치·기준연도·응답 학교 수·자료 없음 분리)",
+      "level": 1,
+      "source": "113회차 #844 배포 관문 — 핵심 6문항 ① 부산 순위: 되묻기 전에 순위부터(기본 기준·근거 수치·기준연도·응답 학교 수·자료 없음 분리) · 114회차(석담님 2026-12-27): 순위 표는 Lv.1 이상 전용 — Lv.0은 되묻지 않고 Lv.1 잠금 안내",
       "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
       "expect": {
         "status": "answered",
@@ -21444,14 +21478,17 @@
       "id": "CORE6_JEJU_SMALL",
       "group": "core6-gate",
       "level": 0,
-      "source": "113회차 #844 배포 관문 — 핵심 6문항 ⑤ 제주 친목회: 소표본 한계 문장 + 분모·응답률",
+      "source": "113회차 #844 배포 관문 — 핵심 6문항 ⑤ 제주 친목회 → 114회차: 소표본 경고 문장 미부착·분모·응답률 병기(공개 원칙 원복)",
       "question": "2025년 제주 친목회 비율 알려줘",
       "expect": {
         "status": "answered",
         "result_must_include": [
-          "응답 학교가 적어 비율이 흔들릴 수 있어요",
-          "유효 응답 3개교",
+          "유효 응답 3개교 / 지역 전체 5개교",
           "유효 응답률 60%"
+        ],
+        "must_not_include": [
+          "흔들릴 수 있어요",
+          "소표본 한계"
         ],
         "daily_used": 0
       }
@@ -21564,6 +21601,246 @@
         "prompt_not_includes": [
           "비교과 교사(보건·영양·전문상담·사서·특수) 전보·교류"
         ]
+      }
+    },
+    {
+      "id": "R114_LV0_RANK_LOCKED",
+      "group": "round114",
+      "level": 0,
+      "source": "114회차(석담님 2026-12-27 11:02 지시) — Lv.0 순위 질문은 되묻지 않고 「개별 학교 정보는 Lv.1부터 볼 수 있어요」 + Lv.1 방법(정오 전 배구공 100개) + 지역·전국 통계 안내만",
+      "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
+      "expect": {
+        "status": "level_locked",
+        "intent": "school_rank",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교 정보는 Lv.1부터 볼 수 있어요",
+          "2026 조사에 참여해 배구공 100개를 모으면 되고",
+          "적립코드로는 열리지 않아요",
+          "지역·전국 통계",
+          "통계·비교 표 열기"
+        ],
+        "must_not_include": [
+          "역대 백분위 평균",
+          "| 순위 |",
+          "어떤 기준으로 보고 싶으세요?"
+        ],
+        "links_include": [
+          "statistics.html",
+          "survey.html"
+        ],
+        "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R114_LV0_RANK_LOCKED_POST",
+      "group": "round114",
+      "level": 0,
+      "policy": "post",
+      "source": "114회차 — Lv.0 순위 잠금 안내의 Lv.1 달성 방법은 정오 후 게이트(설문 1스테이지+경험치 100)로 바뀐다(#831·834 유지)",
+      "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
+      "expect": {
+        "status": "level_locked",
+        "intent": "school_rank",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교 정보는 Lv.1부터 볼 수 있어요",
+          "2026 조사 1스테이지를 마쳐 경험치(EXP) 100 이상을 채우면 Lv.1이 되고",
+          "적립코드는 경험치 200까지 부족분만 적립돼요"
+        ],
+        "must_not_include": [
+          "배구공 100개를 모으면",
+          "역대 백분위 평균"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R114_LV1_RANK_TABLE",
+      "group": "round114",
+      "level": 1,
+      "source": "114회차 — 순위는 되묻기 전 제시 원칙을 Lv.1 이상에 유지(113회차 #844 계승): 기본 기준·근거 연도·유효 응답 학교 수·자료 없음 분리·기준 선택지는 순위 뒤",
+      "question": "부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.",
+      "expect": {
+        "status": "answered",
+        "intent": "school_rank",
+        "topic": "school_rank_default",
+        "must_include": [
+          "기본 기준: 2023~2025년 공개 배구지수 백분위 평균이 낮은 순",
+          "| 순위 | 학교 | 지원청 | 역대 백분위 평균 | 근거 연도 |",
+          "유효 응답 학교 수는",
+          "순위에서 분리",
+          "다른 기준으로도 좁혀 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "개별 학교 정보는 Lv.1부터 볼 수 있어요",
+          "어떤 기준으로 보고 싶으세요?"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R114_LV0_SCHOOL_ITEM_LOCKED",
+      "group": "round114",
+      "level": 0,
+      "source": "114회차 — Lv.0 school_item은 학교 존재·자료 유무를 알리지 않고 Lv.1 잠금 안내만(예상 카드 제거)",
+      "question": "해강초 업무분장 알려줘",
+      "expect": {
+        "status": "level_locked",
+        "intent": "school_item",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "대표값",
+          "역대 평균 배구지수",
+          "예상",
+          "해강초"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R114_LV0_SCHOOL_CULTURE_LOCKED",
+      "group": "round114",
+      "level": 0,
+      "source": "114회차 — Lv.0 school_culture(개별 학교 교직문화 프로필)는 Lv.1 잠금",
+      "question": "해강초는 어떤 학교야?",
+      "expect": {
+        "status": "level_locked",
+        "intent": "school_culture",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "37.5",
+          "해강초",
+          "교직관행"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R114_LV0_SCHOOL_INFO_BASIC",
+      "group": "round114",
+      "level": 0,
+      "source": "114회차 — Lv.0 school_info는 학교 기본정보(이름·관할·주소)만 남기고 개별 학교 예상 표(역대 백분위·공시 표)는 제거 + Lv.1 잠금 안내",
+      "question": "해강초 어디 있어?",
+      "expect": {
+        "status": "answered",
+        "intent": "school_info",
+        "must_include": [
+          "해강초등학교",
+          "동래교육지원청",
+          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "역대 평균 배구지수",
+          "백분위",
+          "학생 수",
+          "비회원(회원증 없음) 예상"
+        ],
+        "links_include": [
+          "school-report.html?school_id=SYN-BS-01"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R114_LV0_DOMAIN_INDEX_LOCKED",
+      "group": "round114",
+      "level": 0,
+      "source": "114회차 — Lv.0 2026 분야별 지수(개별 학교 0~100)는 학교 조회 전에 닫고 Lv.1 잠금 안내만",
+      "question": "2026년 해강초 교직관행 지수 알려줘",
+      "expect": {
+        "status": "level_locked",
+        "intent": "domain_index",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "37.5",
+          "해강초",
+          "D26R4"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R114_LV0_SMALL_SAMPLE_NO_WARNING",
+      "group": "round114",
+      "level": 0,
+      "source": "114회차 — 소표본 공개 원칙 원복: 유효 응답 3개교(응답률 60%) 비율 답변에 「흔들릴 수 있어요」 고정 문장 없이 분모·응답률만",
+      "question": "2025년 제주 친목회 비율 알려줘",
+      "expect": {
+        "status": "answered",
+        "must_include": [
+          "유효 응답 3개교 / 지역 전체 5개교",
+          "유효 응답률 60%"
+        ],
+        "must_not_include": [
+          "흔들릴 수 있어요",
+          "소표본 한계"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R114_LV0_PUBLIC_FACT_KEPT",
+      "group": "round114",
+      "level": 0,
+      "source": "114회차 — 공시 3종(학생 수·2급 정교사 비율·남교사 비율)은 2026-12-23 기존 승인 범위로 Lv.0에 유지",
+      "question": "해강초 학생 수 알려줘",
+      "ai_output": {
+        "intent": "official_fact",
+        "schoolQuery": "해강초",
+        "fact": "students",
+        "sido": null,
+        "sigungu": null,
+        "year": null
+      },
+      "expect": {
+        "status": "answered",
+        "intent": "official_fact",
+        "must_include": [
+          "학생 수"
+        ],
+        "must_not_include": [
+          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+        ],
+        "daily_used": 1
+      }
+    },
+    {
+      "id": "R114_LV0_FACT_LOCKED",
+      "group": "round114",
+      "level": 0,
+      "source": "114회차 — 공시 3종 외 개별 학교 지표(학급 수 등)는 Lv.0 잠금",
+      "question": "해강초 학급 수 알려줘",
+      "ai_output": {
+        "intent": "official_fact",
+        "schoolQuery": "해강초",
+        "fact": "classes",
+        "sido": null,
+        "sigungu": null,
+        "year": null
+      },
+      "expect": {
+        "status": "level_locked",
+        "intent": "official_fact",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교 정보는 Lv.1부터 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "학급 수",
+          "해강초"
+        ],
+        "daily_used": 0
       }
     }
   ]

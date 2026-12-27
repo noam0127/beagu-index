@@ -182,9 +182,18 @@ test("Edge 학교 기본정보 응답: 지도 칩 + 리포트·교육지원청 �
   assert.ok(Array.isArray(r.data.follow_ups) && r.data.follow_ups.length >= 3);
   for (const f of r.data.follow_ups) assert.ok(f.label && f.question);
 
-  // Lv.0 예상 경로(「해강초는 어떤 학교야?」)에도 같은 칩이 붙고, 주소·URL은 본문에 없다.
+  // 114회차 — Lv.0·비회원에게는 개별 학교 교직문화(점수·백분위)를 보여 주지 않고 Lv.1 잠금 안내만 준다.
   resetEdgeHarness();
-  const est = await askEdge("해강초는 어떤 학교야?", { level: 0 });
+  const lv0Culture = await askEdge("해강초는 어떤 학교야?", { level: 0 });
+  assert.equal(lv0Culture.data.status, "level_locked");
+  assert.equal(lv0Culture.data.intent, "school_culture");
+  assert.equal(lv0Culture.data.required_level, 1);
+  assert.ok(String(lv0Culture.data.message || "").includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
+  assert.equal(URL_RE.test(String(lv0Culture.data.message || "")), false);
+
+  // Lv.1 교직문화 경로(「해강초는 어떤 학교야?」)에도 같은 칩이 붙고, 주소·URL은 본문에 없다.
+  resetEdgeHarness();
+  const est = await askEdge("해강초는 어떤 학교야?", { level: 1 });
   assert.equal(est.data.status, "answered");
   const estMsg = String(est.data.message || "");
   assert.equal(URL_RE.test(estMsg), false);
@@ -200,7 +209,8 @@ test("Edge 답변 문장: 본문에 URL을 넣은 AI 문장은 거절하고 템�
     "해강초는 어떤 학교야?",
     "해강초등학교는 부산 연제구에 있는 공립 초등학교예요. 자세한 내용은 school-report.html?school_id=SYN-BS-01 에서 확인해 보세요.",
   );
-  const r = await askEdge("해강초는 어떤 학교야?", { level: 0 });
+  // 114회차 — AI 답변 문장 검증 시험은 Lv.1 교직문화 경로로 확인한다(Lv.0은 잠금).
+  const r = await askEdge("해강초는 어떤 학교야?", { level: 1 });
   assert.equal(r.data.status, "answered");
   assert.equal(r.data.answer_text_source, "template");
   assert.equal(URL_RE.test(String(r.data.message)), false);
@@ -676,7 +686,9 @@ test("66회차: 레벨별 열람 범위 안내 — Lv.0은 조사 참여, Lv.1�
   });
   const lock = await askEdge(lockQ, { level: 0, aiLevel: "basic" });
   assert.equal(lock.data.status, "level_locked");
-  assert.match(String(lock.data.message), /2026 조사에 참여해 Lv\.1을 열어 보세요/);
+  // 114회차 — Lv.0 잠금 안내는 「개별 학교 정보는 Lv.1부터」 + 현행 Lv.1 달성 방법(배구공 100개) 문장으로 통일
+  assert.match(String(lock.data.message), /개별 학교 정보는 Lv\.1부터 볼 수 있어요/);
+  assert.match(String(lock.data.message), /2026 조사에 참여해 배구공 100개를 모으면 되고/);
   assert.ok((lock.data.answer_links || []).some((l) => l.href === "survey.html"));
   // Lv.0 다중 지역 시군구 강등 안내도 조사 참여로 잇는다
   const mc = await askEdge("부산 연제구와 강원 강릉시를 2025년 기준으로 비교해줘", { level: 0, aiLevel: "basic" });
@@ -1401,8 +1413,15 @@ test("74회차: 공유 노트 124 가족돌봄휴가·가족돌봄휴직 — 상
 
 test("74회차: 공유 노트 134·124 — 가정 값 순위 계산(0점 유효·동점 공동 순위·분모 숫자·낮은 순을 좋은 순으로 번역 금지)", async () => {
   // 113회차 #844 — 막연한 좋은 학교 순위는 되묻기 전에 기본 기준 순위부터 보여 준다(기준 되묻기는 순위 뒤).
+  // 114회차(석담님 2026-12-27 지시) — 순위 표는 Lv.1 이상 전용. Lv.0은 되묻지 않고 Lv.1 잠금 안내만 받는다.
   resetEdgeHarness();
-  const t1 = await askEdge("좋은 학교 순위 알려 줘.", { level: 0, aiLevel: "basic" });
+  const t0 = await askEdge("좋은 학교 순위 알려 줘.", { level: 0, aiLevel: "basic" });
+  assert.equal(t0.data.status, "level_locked");
+  assert.equal(t0.data.intent, "school_rank");
+  assert.ok(String(t0.data.message || "").includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
+  assert.equal(String(t0.data.message || "").includes("역대 백분위 평균"), false);
+  resetEdgeHarness();
+  const t1 = await askEdge("좋은 학교 순위 알려 줘.", { level: 1, aiLevel: "basic" });
   assert.equal(t1.data.status, "answered");
   assert.equal(t1.data.intent, "school_rank");
   assert.match(t1.data.message, /^전국 운영 초등학교 가운데/);
@@ -3158,9 +3177,9 @@ test("113회차 공유 노트 839·844·845: 규모 지식카드·순위부터 �
   assert.equal(r1.data.support_kind, "career");
   assert.ok(getAssistantSystems().join("\n").includes("[학교 규모와 만족·근무 지속"));
   assert.equal(r1.data.follow_ups?.[0]?.label, "규모별 만족도 비교는 무슨 기준으로?");
-  // ② #844-1 — Lv.0 순위 질문은 되묻기 전에 기본 기준 순위부터, 기준 선택지는 순위 뒤
+  // ② #844-1 — Lv.1 순위 질문은 되묻기 전에 기본 기준 순위부터, 기준 선택지는 순위 뒤(114회차: Lv.1 이상 전용)
   resetEdgeHarness();
-  const r2 = await askEdge("부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.", { level: 0, aiLevel: "basic" });
+  const r2 = await askEdge("부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.", { level: 1, aiLevel: "basic" });
   assert.equal(r2.data.status, "answered");
   assert.equal(r2.data.intent, "school_rank");
   const t2 = String(r2.data.message ?? "");
@@ -3171,6 +3190,20 @@ test("113회차 공유 노트 839·844·845: 규모 지식카드·순위부터 �
   assert.ok(t2.includes("순위에서 분리했어요"));
   assert.ok(t2.indexOf("| 순위 |") < t2.indexOf("다른 기준으로도 좁혀 볼 수 있어요"));
   assert.ok(t2.includes("다른 기준으로도 좁혀 볼 수 있어요"));
+  // ②-가 114회차 — Lv.0 순위 질문은 되묻지 않고 잠금 안내(개별 학교 정보는 Lv.1부터 + Lv.1 방법 + 지역·전국 통계)
+  resetEdgeHarness();
+  const r2b = await askEdge("부산 초등학교 중에서 근무하기 좋은 학교 순위 알려줘.", { level: 0, aiLevel: "basic" });
+  assert.equal(r2b.data.status, "level_locked");
+  assert.equal(r2b.data.intent, "school_rank");
+  assert.equal(r2b.data.required_level, 1);
+  const t2b = String(r2b.data.message ?? "");
+  assert.ok(t2b.includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
+  assert.ok(t2b.includes("2026 조사에 참여해 배구공 100개를 모으면 되고"));
+  assert.ok(t2b.includes("적립코드로는 열리지 않아요"));
+  assert.ok(t2b.includes("지역·전국 통계"));
+  assert.equal(t2b.includes("역대 백분위 평균"), false);
+  assert.equal(t2b.includes("어떤 기준으로 보고 싶으세요?"), false);
+  assert.equal(getUsage().used, 0);
   // ③ #844-2·#845 — report_locked 반복에도 개인회원 Lv.1 이상·달성 방법·적립코드 구분 문장이 붙는다
   resetEdgeHarness();
   const r3 = await askEdge("해강초 기관보고서 내용 알려줘.", { level: 0, aiLevel: "basic", body: { identity_notice_shown_kind: "anonymous" } });
@@ -3180,19 +3213,23 @@ test("113회차 공유 노트 839·844·845: 규모 지식카드·순위부터 �
   assert.ok(t3.includes("2026 조사에 참여해 배구공 100개를 모으면 되고"));
   assert.ok(t3.includes("적립코드로는 열리지 않아요"));
   assert.ok(t3.includes("개인회원 번호로 로그인한 뒤 Lv.1 이상이어야 열려요"));
-  // ④ #844-3 — 소표본 한계 고정 문장(템플릿)
+  // ④ 114회차 — 소표본 공개 원칙 원복: 유효 응답 3개교여도 경고 고정 문장 없이 분모·응답률만 병기
   resetEdgeHarness();
   const r4 = await askEdge("2025년 제주 친목회 비율 알려줘", { level: 0, aiLevel: "basic" });
   assert.equal(r4.data.status, "answered");
-  assert.ok(String(r4.data.result?.message ?? r4.data.message ?? "").includes("응답 학교가 적어 비율이 흔들릴 수 있어요"));
-  // ④ AI 다듬기 경로에서도 문장과 분모·응답률을 빠뜨리지 않는다
+  const t4 = String(r4.data.result?.message ?? r4.data.message ?? "");
+  assert.ok(t4.includes("유효 응답 3개교 / 지역 전체"));
+  assert.ok(t4.includes("유효 응답률 60%"));
+  assert.equal(t4.includes("흔들릴 수 있어요"), false);
+  assert.equal(t4.includes("소표본 한계"), false);
+  // ④ AI 다듬기 경로에서도 소표본 문장·분모를 결정적으로 덧붙이지 않는다
   resetEdgeHarness();
   setAnswerText("2025년 제주 친목회 비율 알려줘", "선생님, 2025년 제주 친목회는 유효 응답 3개교 중 대부분이 있다고 응답했어요.");
   const r5 = await askEdge("2025년 제주 친목회 비율 알려줘", { level: 0, aiLevel: "basic" });
   const t5 = String(r5.data.result?.message ?? r5.data.message ?? "");
   assert.equal(r5.data.answer_text_source ?? r5.data.result?.answer_text_source, "ai");
-  assert.ok(t5.includes("응답 학교가 적어 비율이 흔들릴 수 있어요"));
-  assert.ok(t5.includes("유효 응답률 60%"));
+  assert.equal(t5.includes("응답 학교가 적어 비율이 흔들릴 수 있어요"), false);
+  assert.equal(t5.includes("유효 응답률 60%"), false);
 });
 
 test("113회차 회차 중 도착 852·854: 비교과 교사 전보 지식카드·전용 칩·순위 프롬프트 상충 해소", async () => {
@@ -3212,12 +3249,67 @@ test("113회차 회차 중 도착 852·854: 비교과 교사 전보 지식카드
   assert.ok(sys.includes("근거 수치가 없을 때만 순위를 만들지 말고") || sys.includes("공개된 같은 기준·연도의 수치가 있으면"));
 });
 
-test("113회차 #857(닷): AI 답변이 지역 전체 수·응답률을 빠뜨리면 고정 분모 문구로 복구한다", async () => {
+test("114회차 소표본 공개 원복: AI 답변이 분모·응답률을 빠뜨려도 고정 분모 문구·소표본 문장을 덧붙이지 않는다", async () => {
   resetEdgeHarness();
-  setAnswerText("2025년 제주 친목회 비율 알려줘", "선생님, 2025년 제주 친목회는 유효 응답 3개교 중 60%가 있다고 응답했어요.");
+  const aiText = "선생님, 2025년 제주 친목회는 유효 응답 3개교 중 60%가 있다고 응답했어요.";
+  setAnswerText("2025년 제주 친목회 비율 알려줘", aiText);
   const r = await askEdge("2025년 제주 친목회 비율 알려줘", { level: 0, aiLevel: "basic" });
   const t = String(r.data.result?.message ?? r.data.message ?? "");
   assert.equal(r.data.answer_text_source ?? r.data.result?.answer_text_source, "ai");
-  assert.ok(t.includes("(유효 응답 3개교 / 지역 전체 5개교, 유효 응답률 60%)"));
-  assert.ok(t.includes("응답 학교가 적어 비율이 흔들릴 수 있어요"));
+  assert.equal(t, aiText);
+  assert.equal(t.includes("(유효 응답 3개교 / 지역 전체 5개교, 유효 응답률 60%)"), false);
+  assert.equal(t.includes("응답 학교가 적어 비율이 흔들릴 수 있어요"), false);
+});
+
+test("114회차 개별 학교 Lv.1 잠금: Lv.0 학교 문항·교직문화·분야별 지수·공시 비공개 항목은 잠금 안내, 학교 기본정보는 유지", async () => {
+  // ① Lv.0 school_item — 학교 존재·자료 유무를 알려 주지 않고 잠금 안내만(한도 미차감)
+  resetEdgeHarness();
+  const a = await askEdge("해강초 업무분장 알려줘", { level: 0, aiLevel: "basic" });
+  assert.equal(a.data.status, "level_locked");
+  assert.equal(a.data.intent, "school_item");
+  assert.equal(a.data.required_level, 1);
+  assert.ok(String(a.data.message).includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
+  assert.equal(JSON.stringify(a.data).includes("대표값"), false);
+  assert.equal(JSON.stringify(a.data).includes("Lv.1 예상"), false);
+  assert.equal(getUsage().used, 0);
+  // ② Lv.0 school_culture — 잠금, Lv.1은 응답 유지
+  resetEdgeHarness();
+  const b = await askEdge("해강초는 어떤 학교야?", { level: 0, aiLevel: "basic" });
+  assert.equal(b.data.status, "level_locked");
+  assert.equal(b.data.intent, "school_culture");
+  resetEdgeHarness();
+  const b1 = await askEdge("해강초는 어떤 학교야?", { level: 1, aiLevel: "basic" });
+  assert.equal(b1.data.status, "answered");
+  assert.equal(b1.data.intent, "school_culture");
+  // ③ Lv.0 domain_index — 규칙 경로·AI 계획 경로 모두 학교 조회 전에 잠금
+  resetEdgeHarness();
+  const c = await askEdge("2026년 해강초 교직관행 지수 알려줘", { level: 0, aiLevel: "basic" });
+  assert.equal(c.data.status, "level_locked");
+  assert.equal(c.data.intent, "domain_index");
+  assert.ok(String(c.data.message).includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
+  // ④ Lv.0 school_info — 학교 기본정보(이름·관할·주소)는 유지하되 예상 표(백분위·학생 수)는 제거
+  resetEdgeHarness();
+  const d = await askEdge("해강초 어디 있어?", { level: 0, aiLevel: "basic" });
+  assert.equal(d.data.status, "answered");
+  assert.equal(d.data.intent, "school_info");
+  const dm = String(d.data.message);
+  assert.ok(dm.includes("해강초등학교"));
+  assert.ok(dm.includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
+  assert.equal(dm.includes("역대 평균 배구지수"), false);
+  assert.equal(dm.includes("백분위"), false);
+  assert.equal(dm.includes("학생 수"), false);
+  assert.equal(d.data.lv0_estimate === undefined, true);
+  // ⑤ Lv.0 공시 3종(2026-12-23 승인)은 official_fact 경로로 유지 — AI 계획으로 들어온 경우
+  resetEdgeHarness();
+  setAiOutput("해강초 학생 수 알려줘", { intent: "official_fact", schoolQuery: "해강초", fact: "students", sido: null, sigungu: null, year: null });
+  const e = await askEdge("해강초 학생 수 알려줘", { level: 0, aiLevel: "basic" });
+  assert.equal(e.data.status, "answered");
+  assert.equal(e.data.intent, "official_fact");
+  // ⑥ Lv.0 공시 비공개 항목(학급 수)은 잠금 안내
+  resetEdgeHarness();
+  setAiOutput("해강초 학급 수 알려줘", { intent: "official_fact", schoolQuery: "해강초", fact: "classes", sido: null, sigungu: null, year: null });
+  const f = await askEdge("해강초 학급 수 알려줘", { level: 0, aiLevel: "basic" });
+  assert.equal(f.data.status, "level_locked");
+  assert.equal(f.data.intent, "official_fact");
+  assert.ok(String(f.data.message).includes("개별 학교 정보는 Lv.1부터 볼 수 있어요"));
 });
