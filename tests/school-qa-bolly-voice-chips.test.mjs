@@ -3396,3 +3396,68 @@ test("115회차 #874·지식카드 3종: Lv.0 피드카드 공개 백분위 비�
     assert.ok(getAssistantSystems().join("\n").includes(tag), `${q} → ${tag}`);
   }
 });
+
+
+test("116회차: 아케이드 FAQ 제목 불일치 수정·EXP 이원화 과도기·지식카드 5종·🧠 배치 124", async () => {
+  // ① 아케이드 질문은 전용 FAQ(arcade-rewards)로 — member-pass 제목·답으로 새지 않는다
+  const arc = matchServiceFaq("아케이드 게임 점수는 배구공으로 어떻게 바뀌어?");
+  assert.equal(arc.ok, true);
+  assert.equal(arc.item.id, "arcade-rewards");
+  assert.equal(matchServiceFaq("게임포인트가 배구지수에 영향을 주나요?").item.id, "game-point");
+  // ② EXP 이원화 과도기
+  assert.equal(matchServiceFaq("경험치랑 배구공은 뭐가 달라?").item.id, "exp-vs-balls");
+  resetEdgeHarness();
+  const ex = await askEdge("체류하면 경험치 올라?", { level: 0, aiLevel: "basic" });
+  assert.equal(ex.data.status, "service_answer");
+  assert.equal(ex.data.intent, "service_faq");
+  assert.equal(ex.data.title, "경험치(EXP)와 보유 배구공은 어떻게 다른가요?");
+  const exm = String(ex.data.message ?? "");
+  assert.ok(exm.includes("확인된 바 없어요"));
+  assert.equal((exm.match(/확인된 바 없어요/g) || []).length, 1);
+  assert.ok(getAssistantSystems().join("\n").includes("[EXP 이원화 과도기 — 두 숫자를 분리해 말한다(뮤즈 887 지식카드 v1)]"));
+  // ③ 지식카드 5종 + 🧠 배치 124 라우팅·프롬프트
+  for (const [q, tag] of [
+    ["학생-교원 비율이 높으면 수업시수가 늘어나나요?", "[학생-교원 비율·수업시수·학생 분리 지원"],
+    ["부산에서 학교장 전입요청으로 원하는 학교 갈 수 있나요?", "[전입요청·비전산"],
+    ["회의에서 의견을 내기 어려울 때 어떻게 해야 하나요?", "[회의에서 의견을 내기 어려울 때"],
+    ["작은 학교라고 민원을 혼자 감당해야 하나요?", "[학부모 민원·학생지도 공동 대응"],
+    ["조퇴할 때 관리자와 1시간 면담을 요구하면 거부할 수 있나요?", "[현장 표현 배치 124"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 0, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes(tag), `${q} → ${tag}`);
+  }
+});
+
+test("116회차 스티어링(13:34): Lv.0 역대 평균(2023~2026 공개 배구지수 백분위) 공개 — 연도별 추세·변화 잠금 유지", async () => {
+  // ① school_info 피드카드 — 역대 평균 행(홈 피드카드와 같은 값: 41.2·47.8·52.6 평균 47.2%)
+  resetEdgeHarness();
+  const meanRes = await askEdge("해강초 공개 백분위 알려줘", { level: 0, aiLevel: "basic" });
+  assert.equal(meanRes.data.status, "answered");
+  const meanMsg = String(meanRes.data.message ?? "");
+  assert.ok(meanMsg.includes("| 역대 평균(2023~2026 공개 배구지수 백분위 평균) | 백분위 47.2% (2023·2024·2025년 평균) |"));
+  assert.ok(meanMsg.includes("연도별 추세·변화는 Lv.1에서 확인할 수 있어요"));
+  // ② 역대 평균 질문 — Lv.0에도 잠금 없이 답한다
+  resetEdgeHarness();
+  setAiOutput("해강초 역대 평균 배구지수 알려줘", { intent: "trend", metric: "percentile", questionKey: null, schoolQuery: "해강초", sido: null, sigungu: null, year: null });
+  const meanTrend = await askEdge("해강초 역대 평균 배구지수 알려줘", { level: 0, aiLevel: "basic" });
+  assert.equal(meanTrend.data.status, "answered");
+  assert.ok(String(meanTrend.data.message ?? "").includes("역대 평균(2023~2026 공개 배구지수 백분위 평균)은 백분위 47.2%"));
+  // ③ 연도별 추세·변화 질문은 기존대로 Lv.1 잠금 + 잠금 안내에 역대 평균 공개 정보 문장
+  resetEdgeHarness();
+  setAiOutput("해강초 연도별로 어떻게 변했어?", { intent: "trend", metric: "percentile", questionKey: null, schoolQuery: "해강초", sido: null, sigungu: null, year: null });
+  const changeLock = await askEdge("해강초 연도별로 어떻게 변했어?", { level: 0, aiLevel: "basic" });
+  assert.equal(changeLock.data.status, "level_locked");
+  assert.equal(changeLock.data.intent, "trend");
+  const lockMsg = String(changeLock.data.message ?? "");
+  assert.ok(lockMsg.includes("역대 평균(2023~2026 공개 배구지수 백분위 평균)도 공개 정보로 볼 수 있어요"));
+  assert.equal(lockMsg.includes("47.2"), false);
+  // ④ 공개 백분위 없는 학교 — 역대 평균도 확인된 공개 값 없음(0점 아님)
+  resetEdgeHarness();
+  const missing = await askEdge("춘천 남산초 알려줘", { level: 0, aiLevel: "basic" });
+  const mm = String(missing.data.message ?? "");
+  assert.ok(mm.includes("| 역대 평균(2023~2026 공개 배구지수 백분위 평균) | 확인된 공개 값 없음 |"));
+  assert.ok(mm.includes("역대 평균은 공개된 연도별 백분위가 없어 확인된 값이 없어요"));
+});

@@ -160,6 +160,24 @@ function rpcResponse(name, args) {
       }));
     return jsonResponse(rows);
   }
+  // 116회차(석담님 13:34 확정) — 홈 피드카드 역대 평균 RPC(beagu_home_feed_means_v1) 합성 mock.
+  // 실제 SQL과 같은 의미: 2023~2026 공개 승인(0~100) 연도별 백분위의 연도 균등 평균, 없으면 missing.
+  if (name === "beagu_home_feed_means_v1") {
+    const ids = Array.isArray(args.p_school_ids) ? args.p_school_ids : [];
+    const schools = ids.map((id) => {
+      const sc = state.snapshot.schools.find((x) => x.school_id === id);
+      const vals = []; const years = [];
+      if (sc) {
+        for (const y of [2023, 2024, 2025, 2026]) {
+          const p = sc.percentiles?.[String(y)];
+          if (typeof p === "number" && Number.isFinite(p) && p >= 0 && p <= 100) { vals.push(p); years.push(y); }
+        }
+      }
+      if (vals.length === 0) return { id, mean: null, years: [], schoolCount: 0, status: "missing" };
+      return { id, mean: vals.reduce((a, b) => a + b, 0) / vals.length, years, schoolCount: 1, status: "ready" };
+    });
+    return jsonResponse({ schema: 1, period: [2023, 2026], method: "available-year-mean-then-school-mean", schools, regions: [] });
+  }
   if (name === "beagu_has_earned_challenge_visitor") return jsonResponse(true);
   if (name === "beagu_member_level_v1") return jsonResponse(state.memberPointLevel);
   if (name === "beagu_member_for_level_session_v1") return jsonResponse("00000000-0000-4000-8000-000000000010");

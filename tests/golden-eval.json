@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "round": "round115",
-  "updated_at": "2026-12-27T12:45:00+09:00",
+  "round": "round116",
+  "updated_at": "2026-12-27T13:52:00+09:00",
   "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
   "cases": [
     {
@@ -21738,7 +21738,6 @@
           "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
         ],
         "must_not_include": [
-          "역대 평균 배구지수",
           "비회원(회원증 없음) 예상",
           "교직관행 지수"
         ],
@@ -21860,7 +21859,6 @@
           "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
         ],
         "must_not_include": [
-          "역대 평균 배구지수",
           "비회원(회원증 없음) 예상"
         ],
         "links_include": [
@@ -21885,8 +21883,7 @@
         ],
         "must_not_include": [
           "응답자 수",
-          "응답 내용",
-          "역대 평균 배구지수"
+          "응답 내용"
         ],
         "daily_used": 0
       }
@@ -21915,8 +21912,7 @@
         ],
         "must_not_include": [
           "Lv.1부터 볼 수 있어요",
-          "개인참여코드",
-          "역대 평균 배구지수"
+          "개인참여코드"
         ],
         "daily_used": 1
       }
@@ -22301,6 +22297,576 @@
           "민원 접수·배분 절차와 교무실(교감·담당) 경유"
         ],
         "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_ARCADE_FAQ_TITLE_REWARDS",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 115회차 소견 수정 — 아케이드 게임 점수 질문의 제목 불일치(member-pass) 해소: 전용 FAQ arcade-rewards가 1,000점당 배구공 1개·경험치 없음을 답한다",
+      "question": "아케이드 게임 점수는 배구공으로 어떻게 바뀌어?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "아케이드 게임 점수·출석은 배구공으로 어떻게 바뀌나요?",
+        "must_include": [
+          "1,000점당 배구공 1개",
+          "경험치(EXP) 없이 배구공만"
+        ],
+        "must_not_include": [
+          "회원증은 왼쪽 메뉴"
+        ],
+        "links_include": [
+          "arcade-history.html",
+          "member-card.html"
+        ],
+        "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_ARCADE_FAQ_ATTENDANCE",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 아케이드 FAQ — 출석 체크도 배구공만·경험치 없음",
+      "question": "출석 체크하면 경험치 올라?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "아케이드 게임 점수·출석은 배구공으로 어떻게 바뀌나요?",
+        "must_include": [
+          "배구공만",
+          "경험치(EXP)"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_ARCADE_NOT_GAMEPOINT_FAQ",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 아케이드 FAQ 추가 회귀 — 게임포인트 FAQ(배구지수 영향)는 그대로",
+      "question": "게임포인트가 배구지수에 영향을 주나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "게임포인트가 배구지수에 영향을 주나요?",
+        "must_include": [
+          "영향을 주지 않아요"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_EXP_VS_BALLS_FAQ",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 뮤즈 887(EXP 이원화 과도기 지식카드 v1) — 경험치(EXP)와 보유 배구공 분리·화면 구판 가능성 고지·확인 질문",
+      "question": "경험치랑 배구공은 뭐가 달라?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "경험치(EXP)와 보유 배구공은 어떻게 다른가요?",
+        "must_include": [
+          "서로 다른 값",
+          "스토어에서 쓰는 재화",
+          "이전 기준 문구",
+          "화면에 보이는 숫자를 알려 주시면"
+        ],
+        "must_not_include": [
+          "회원증은 왼쪽 메뉴"
+        ],
+        "prompt_includes": [
+          "[EXP 이원화 과도기 — 두 숫자를 분리해 말한다(뮤즈 887 지식카드 v1)]",
+          "전환 완료 시점을 지어내지 마라"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_EXP_STORE_NO_DECREASE",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 뮤즈 887 — 보유 배구공 사용 시 EXP 감소 여부: 두 숫자 분리(줄지 않아요)",
+      "question": "경험치는 스토어에서 쓰면 줄어?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "경험치(EXP)와 보유 배구공은 어떻게 다른가요?",
+        "must_include": [
+          "줄지 않아요"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_EXP_BADGE_NO_GAIN",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 뮤즈 887 — 체류 EXP는 서버 기준 확인된 바 없음(오른다고 약속하지 않음), 중복 문장 없음",
+      "question": "체류하면 경험치 올라?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "경험치(EXP)와 보유 배구공은 어떻게 다른가요?",
+        "must_include": [
+          "확인된 바 없어요"
+        ],
+        "must_not_match": [
+          "확인된 바 없어요[\\s\\S]{0,200}확인된 바 없어요"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_EXP_STAGE_OLD_WORDING",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 뮤즈 887 — 설문 1스테이지 배구공 100개 구판 문구 질문에도 EXP·보유 배구공 분리와 과도기 안내를 붙인다",
+      "question": "설문 1스테이지 완료하면 배구공 100개 맞아?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "must_include": [
+          "경험치(EXP)",
+          "과도기"
+        ],
+        "prompt_includes": [
+          "[EXP 이원화 과도기 — 두 숫자를 분리해 말한다(뮤즈 887 지식카드 v1)]"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_H125_STUDENT_RATIO",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 공유 노트 886(닷 훈련 097·H125) — 학생-교원 비율·수업시수·학생 분리 지원 지식카드",
+      "question": "학생-교원 비율이 높으면 수업시수가 늘어나나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학생-교원 비율·수업시수·학생 분리 지원 — 서로 다른 지표를 한 숫자로 합치지 않는다(닷 훈련 097·H125)]",
+          "수업 배정과 분리학생 지원 절차, 담당 인력까지 따로 봐야 합니다",
+          "내부 연구(H125)는 판단보류이며"
+        ],
+        "follow_ups_min": 3,
+        "follow_ups_labels_include": [
+          "학생-교원 비율과 수업시수"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_H125_PER_TEACHER",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 H125 — 교사 1인당 학생 수는 공시 학생 수÷교원 수, 학급당 학생 수와 혼동 금지",
+      "question": "교사 1인당 학생 수는 어떻게 계산하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "공시 학생 수÷교원 수로 계산한 값",
+          "학급당 학생 수와 혼동하지 마라"
+        ],
+        "must_include": [
+          "공시 학생 수를 교원 수로 나눈 값",
+          "학급당 학생 수와는 달라요"
+        ],
+        "follow_ups_labels_include": [
+          "학생 분리 지원 확인"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_XFER_BUSAN",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 공유 노트 888(뮤즈 보완 28) — 부산은 학교장 전입요청 2014년 폐지·전보특례로 대체",
+      "question": "부산에서 학교장 전입요청으로 원하는 학교 갈 수 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[전입요청·비전산 — 초빙과 다른 숨은 통로, 시도마다 다르다(뮤즈 보완 28)]",
+          "2014.11.28. 삭제",
+          "제12조 전보특례"
+        ],
+        "must_include": [
+          "2014년에 삭제"
+        ],
+        "follow_ups_labels_include": [
+          "부산 학교장 전입요청"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_XFER_SEOUL",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 #888 — 서울은 초빙과 전입요청을 합친 비전산 총량 10%(초빙 10%+전입요청 10% 아님)",
+      "question": "서울은 초빙 10%에 전입요청 10%까지 되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "비전산 전보 가능 비율이 10%로 유지(2025.3.1.자 공식 발표)",
+          "초빙 10%+전입요청 10%가 아니다"
+        ],
+        "must_include": [
+          "비전산 전보 가능 비율이 10%"
+        ],
+        "follow_ups_labels_include": [
+          "서울 초빙·전입요청 합산"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_XFER_JEJU",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 #888 — 제주는 학교장 전입내신이 초빙 비율에 포함(일반 20%·10명 미만 30%·자율 100%)",
+      "question": "제주 전입내신은 초빙이랑 따로예요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "제16조의2(2026.8.19. 개정)",
+          "전입내신과 초빙을 합쳐도 그 비율을 넘지 못한다"
+        ],
+        "must_include": [
+          "초빙 비율에 포함"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_MEETING_SILENCE",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 공유 노트 891(닷 상담 훈련 098) — 회의에서 의견을 내기 어려울 때: 침묵≠동의·심리적 안전감",
+      "question": "회의에서 의견을 내기 어려울 때 어떻게 해야 하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[회의에서 의견을 내기 어려울 때 — 침묵과 동의, 심리적 안전감은 다른 개념이다(닷 상담 훈련 098)]",
+          "Edmondson 1999",
+          "한국 초등학교의 인과·빈도나 배구지수 실제 응답으로 인용하지 마라",
+          "조직문화를 고칠 책임을 떠넘기지 마라"
+        ],
+        "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_MEETING_SILENCE_NOT_CONSENT",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 #891 — 회의에서 아무도 의견을 안 낼 때 동의인지: 이견 없음≠동의",
+      "question": "회의에서 아무도 의견을 안 내는데 동의하는 걸까요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "침묵과 동의, 심리적 안전감은 다른 개념이다"
+        ],
+        "must_include": [
+          "이견이 없었다고 해서 곧 동의나 민주적 운영을 뜻하지는 않아요"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_H126_JOINT_RESPONSE",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 공유 노트 899(닷 훈련 099·H126) — 학부모 민원·학생지도 공동 대응은 학교 규모만으로 판단할 수 없다",
+      "question": "학부모 민원 공동 대응은 학교 규모에 따라 다른가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학부모 민원·학생지도 공동 대응 — 학교 규모만으로 판단할 수 없다(닷 훈련 099·H126)]",
+          "내부 연구(H126)는 판단보류이며"
+        ],
+        "must_include": [
+          "작은 학교라고 민원을 혼자 감당해야 하거나"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_H126_SMALL_SCHOOL",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 #899 — 작은 학교라고 민원을 혼자 감당해야 하는지: 규모로 단정하지 않고 공동 대응 여부 확인",
+      "question": "작은 학교라고 민원을 혼자 감당해야 하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "학부모 민원·학생지도 공동 대응 — 학교 규모만으로 판단할 수 없다"
+        ],
+        "must_include": [
+          "작은 학교라고 민원을 혼자 감당해야 하거나"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_B124_LEAVE_INTERVIEW",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 🧠 배치 124 — 조퇴 1시간 면담·개인 용무 사유 지양: 복무 규정·전자 결재로 확인",
+      "question": "조퇴할 때 관리자와 1시간 면담을 요구하면 거부할 수 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 124 — 조퇴 면담·대체교사 압박, 관리자 번복·학운위 간섭, 시설·업무 전가(🧠 배치 124)]"
+        ],
+        "must_include": [
+          "복무 규정 원문과 전자 결재 절차"
+        ],
+        "follow_ups_labels_include": [
+          "조퇴 면담·개인 용무 사유"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_B124_SUBSTITUTE_PRESSURE",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 배치 124 — 연가·병가 때 대체교사 채용이 어렵다는 압박: 병가·연가는 법령상 권리",
+      "question": "병가·연가 때 대체교사 채용이 어렵다고 압박하면 어떻게 하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 124"
+        ],
+        "must_include": [
+          "대체교사 채용이 어렵다는 이유로 병가·연가를 막을 수 없어요"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_B124_MEETING_OVERTURN",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 배치 124 — 교직원회 다수 의견을 관리자가 번복: 회의록·의결·재논의·서면 의견",
+      "question": "교직원회 다수 의견을 관리자가 번복하면 어떻게 해야 하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 124"
+        ],
+        "must_include": [
+          "학운위·교직원회에서 정한 사안이 관리자 주장으로 바뀌면"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_B124_PRIVATE_ERRAND",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 배치 124 — 복무 사유에 '개인 용무'라고 쓰지 말라는 안내: 복무 규정 원문·사유 항목 확인",
+      "question": "복무 사유에 '개인 용무'라고 쓰지 말라는 안내는 규정에 맞나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 124"
+        ],
+        "must_include": [
+          "복무 규정 원문과 전자 결재 절차"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_B124_CHILD_QUOTE",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 배치 124 — 학생의 「엄마가 민원 넣어서 바뀌었다」: 사실·감정 짐작 금지·학급 규칙의 절차와 기록",
+      "question": "학생이 '엄마가 민원 넣어서 바뀌었다'고 말할 때 어떻게 대응하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 124"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_CARD_B124_SCHOOL_BUS",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 배치 124 — 차량 5부제 준수 요구·관리자 확인: 복무 규정·차량 운행 근거 확인",
+      "question": "차량 5부제를 교직원에게 강제할 수 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 124"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_LV0_FEED_CARD_MEAN",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 스티어링(석담님 13:34 「역대 평균 열어놔」) — Lv.0 school_info 피드카드에 역대 평균(2023~2026 공개 배구지수 백분위 평균)을 홈 피드카드와 같은 값(해강초 41.2·47.8·52.6 평균 47.2%)으로 공개",
+      "question": "해강초 공개 백분위 알려줘",
+      "expect": {
+        "status": "answered",
+        "intent": "school_info",
+        "must_include": [
+          "공개 정보(피드카드)",
+          "| 역대 평균(2023~2026 공개 배구지수 백분위 평균) | 백분위 47.2% (2023·2024·2025년 평균) |",
+          "| 2025년 공개 배구지수 백분위 | 백분위 52.6% |",
+          "역대 평균은 공개된 연도별 백분위를 같은 비중으로 평균한 값이에요(홈 피드카드와 같은 값)",
+          "연도별 추세·변화는 Lv.1에서 확인할 수 있어요",
+          "2026년 백분위는 아직 공개 전이에요"
+        ],
+        "must_not_include": [
+          "비회원(회원증 없음) 예상",
+          "역대 평균 배구지수"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_LV0_TREND_MEAN_ANSWERED",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 스티어링 — 단일 학교 역대 평균 질문은 Lv.0에도 잠금 없이 답하고, 2025 공개 백분위·역대 평균을 함께 안내한다(연도별 추세·변화율은 안내 안 함)",
+      "question": "해강초 역대 평균 배구지수 알려줘",
+      "ai_output": {
+        "intent": "trend",
+        "metric": "percentile",
+        "questionKey": null,
+        "schoolQuery": "해강초",
+        "sido": null,
+        "sigungu": null,
+        "year": null
+      },
+      "expect": {
+        "status": "answered",
+        "intent": "trend",
+        "must_include": [
+          "2025년 공개 백분위는 백분위 52.6%",
+          "역대 평균(2023~2026 공개 배구지수 백분위 평균)은 백분위 47.2%(2023·2024·2025년 평균)이에요",
+          "연도별 추세·변화율은 안내하지 않아요"
+        ],
+        "must_not_include": [
+          "개별 학교의 상세 정보",
+          "Lv.1부터 볼 수 있어요",
+          "변화율을 계산하지 않았어요"
+        ],
+        "daily_used": 1
+      }
+    },
+    {
+      "id": "R116_LV0_TREND_CHANGE_STILL_LOCKED",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 스티어링 — 연도별 개별 추세·변화(연도별 흐름) 질문은 기존대로 Lv.1 잠금 유지(역대 평균을 열어도 추세는 잠금)",
+      "question": "해강초 연도별로 어떻게 변했어?",
+      "ai_output": {
+        "intent": "trend",
+        "metric": "percentile",
+        "questionKey": null,
+        "schoolQuery": "해강초",
+        "sido": null,
+        "sigungu": null,
+        "year": null
+      },
+      "expect": {
+        "status": "level_locked",
+        "intent": "trend",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요",
+          "Lv.1은 2026 조사에 참여해 배구공 100개를 모으면 되고",
+          "역대 평균(2023~2026 공개 배구지수 백분위 평균)도 공개 정보로 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "47.2",
+          "52.6",
+          "| 2025년 |"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_LV0_FEED_CARD_MEAN_MISSING",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 스티어링 — 공개 백분위가 없는 학교는 역대 평균도 확인된 공개 값 없음으로 안내(0점 아님)",
+      "question": "춘천 남산초 알려줘",
+      "expect": {
+        "status": "answered",
+        "intent": "school_info",
+        "must_include": [
+          "| 역대 평균(2023~2026 공개 배구지수 백분위 평균) | 확인된 공개 값 없음 |",
+          "역대 평균은 공개된 연도별 백분위가 없어 확인된 값이 없어요 — 0점이나 낮은 점수가 아니에요",
+          "| 2025년 공개 배구지수 백분위 | 확인된 공개 값 없음 |"
+        ],
+        "must_not_include": [
+          "| 역대 평균(2023~2026 공개 배구지수 백분위 평균) | 백분위"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R116_LV0_LOCK_MSG_MEAN_PUBLIC",
+      "group": "round116",
+      "level": 0,
+      "source": "116회차 스티어링 — Lv.0 잠금 안내의 공개 정보 문장에 역대 평균을 포함(상세는 Lv.1 잠금 유지)",
+      "question": "해강초 업무분장 알려줘",
+      "expect": {
+        "status": "level_locked",
+        "intent": "school_item",
+        "required_level": 1,
+        "must_include": [
+          "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요",
+          "학교 기본정보와 공시 정보(학생 수·2급 정교사 비율·남교사 비율), 2025 공개 배구지수 백분위, 연도별 조사 참여 여부는 레벨과 관계없이 공개 정보예요",
+          "역대 평균(2023~2026 공개 배구지수 백분위 평균)도 공개 정보로 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "대표값",
+          "역대 평균 배구지수",
+          "해강초"
+        ],
         "daily_used": 0
       }
     }
