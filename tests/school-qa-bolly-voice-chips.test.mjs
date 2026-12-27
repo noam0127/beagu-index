@@ -4953,3 +4953,81 @@ test("132회차: #1180 정부 추진안 네 단계 · #1181 가산점 유통기�
   assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 134 —"));
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
+
+
+test("133회차: #1197 기초학력 전문교원 의무배치 · #1198 징계 이력과 전보·시도교류 · #1202 과거 기록·최신 부재 · #1205 표본 없는 규모 · #1210 경기 교장 관내전보 4년 · 배치 136", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-28T07:30:00+09:00";
+  // ① #1197
+  resetEdgeHarness();
+  const bl1 = await askEdge("경북은 100교 확대라던데 전국 다 그런가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(bl1.data.status, "service_answer");
+  assert.equal(bl1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[기초학력 전문교원 의무배치 — 교육위 의결은 단계이고 현행 배치가 아니다(뮤즈 훈련 1197)]"));
+  const msgBL = String(bl1.data.message ?? "");
+  assert.ok(msgBL.includes("그 안은 2026년 12월 2일 국회 교육위원회에서 의결된 개정안 단계예요 — 아직 현행법이 아니에요."));
+  assert.ok(msgBL.includes("경북의 2027년 기초학력 전담교사 초등 100교 확대는 시도교육청 계획안 단계이고, 전국 모든 학교에 적용되는 제도가 아니에요."));
+  assert.equal((bl1.data.follow_ups || [])[0]?.label, "경북 100교 확대와 전국 제도 구분");
+  resetEdgeHarness();
+  const bl2 = await askEdge("내년이면 우리 학교에도 기초학력 전문교원이 의무로 오죠?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(bl2.data.message ?? "").includes("어느 규모부터인지, 별도 정원으로 오는지, 시행일이 언제인지는 공개 보도에서 아직 정해지지 않았어요."));
+  assert.equal((bl2.data.follow_ups || [])[0]?.label, "우리 학교 학습지원 담당교원 지정·시수 조정 확인");
+  // ② #1198
+  resetEdgeHarness();
+  const dc1 = await askEdge("음주운전 징계 후 몇 년 지나면 인천으로 전입할 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(dc1.data.status, "service_answer");
+  assert.equal(dc1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[징계 이력과 전보·시도교류 — 관내 비정기전보와 시도교류는 방향이 반대다(뮤즈 시도 전보·교류 보완 45)]"));
+  assert.ok(String(dc1.data.message ?? "").includes("인천은 징계처분 기록이 말소되지 않으면 전입·전출이 배제되고, 음주운전 징계는 처분일 기준 5년이 지나지 않으면 전입이 배제돼요."));
+  assert.equal((dc1.data.follow_ups || [])[0]?.label, "인천 기록말소·음주 5년·4대 비위");
+  resetEdgeHarness();
+  const dc2 = await askEdge("사면을 받았으면 4대 비위 징계 이력이 있어도 교류가 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal((dc2.data.follow_ups || [])[0]?.label, "경기 승진제한기간·사면자");
+  // ③ #1202
+  resetEdgeHarness();
+  const or1 = await askEdge("가고 싶은 지역은 올해 정보가 하나도 없고 예전 건 많은데 어떻게 골라요?", { level: 1, aiLevel: "basic" });
+  assert.equal(or1.data.status, "service_answer");
+  assert.equal(or1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[과거 기록은 많고 최신 자료가 없는 지역의 학교 선택 — 최신 부재를 0점이나 현재 평가로 바꾸지 않는다(닷 훈련 146)]"));
+  assert.ok(String(or1.data.message ?? "").includes("올해 자료가 없으면 지금 분위기를 단정하긴 어려워요."));
+  assert.equal((or1.data.follow_ups || [])[0]?.label, "과거 기록에서 볼 수 있는 것");
+  // ④ #1205
+  resetEdgeHarness();
+  const ms1 = await askEdge("학생 50명 정도 되는 강원 학교에 갈 건데 도 학교환경 평균을 보면 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(ms1.data.status, "service_answer");
+  assert.equal(ms1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[지역에 흔한 학생 수 규모가 최신 지수 표본에 없을 때 — 도 평균이 그 규모를 대표하지 않는다(닷 훈련 147)]"));
+  assert.ok(String(ms1.data.message ?? "").includes("도 평균이 있더라도 그 평균을 계산할 때 관심 학교의 학생 수 규모가 포함됐는지 먼저 봐야 해요."));
+  assert.equal((ms1.data.follow_ups || [])[0]?.label, "해당 규모가 표본에 있는지 확인");
+  // ⑤ #1210
+  resetEdgeHarness();
+  const gg1 = await askEdge("경기 초등학교인데 교장선생님이 올해로 3년차예요. 새 기준이면 내년에 무조건 바뀌나요? 그럼 학교 분위기도 달라지겠죠?", { level: 1, aiLevel: "basic" });
+  assert.equal(gg1.data.status, "service_answer");
+  assert.equal(gg1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[경기 교장 관내전보 4년 원칙 — 2027.3.1. 임용 교장부터 적용, 현임 교장·교사에게 소급하지 않는다(뮤즈 훈련 1210)]"));
+  assert.ok(String(gg1.data.message ?? "").includes("지금 재직 중인 교장이 2027년 3월 1일 전에 임용되셨다면 새 4년 원칙을 소급 적용하지 않아요 — 내년 이동을 단정할 수 없어요."));
+  assert.equal((gg1.data.follow_ups || [])[0]?.label, "현임 교장 소급 여부");
+  resetEdgeHarness();
+  const gg2 = await askEdge("교감이나 교사도 경기 교장 관내전보 4년 기준이 적용되나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(gg2.data.message ?? "").includes("이 원칙은 경기 공립 유치원·초등·특수학교(급) 교(원)장의 관내전보에만 적용돼요 — 교사·교감 전보 주기, 시·군간 전보, 다른 시도로 확장하지 않아요."));
+  assert.equal((gg2.data.follow_ups || [])[0]?.label, "교사·교감·시군간 전보로 확장되나");
+  // ⑥ 배치 136
+  resetEdgeHarness();
+  const bf1 = await askEdge("조퇴 횟수를 세어서 직원회의에서 공개적으로 언급하고 조퇴 사유에 개인 업무는 불가라고 해요", { level: 1, aiLevel: "basic" });
+  assert.equal(bf1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 136 —"));
+  assert.ok(String(bf1.data.message ?? "").includes("조퇴 횟수를 직원회의에서 공개하는 것은 복무 사용을 위축시킬 수 있어요"));
+  assert.equal((bf1.data.follow_ups || [])[0]?.label, "조퇴 횟수 공개·사유 제한");
+  resetEdgeHarness();
+  const bf2 = await askEdge("부장을 맡는 교사가 부족해서 2정 교사들이 부장을 담당해요", { level: 1, aiLevel: "basic" });
+  assert.equal((bf2.data.follow_ups || [])[0]?.label, "다면평가 동점·배정 점수표·2정 부장");
+  resetEdgeHarness();
+  const bfg1 = await askEdge("학급당 25~26명이고 출퇴근 08:40-16:40이에요", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[현장 표현 배치 136 —"));
+  resetEdgeHarness();
+  const dcg = await askEdge("비정기전보 신청하면 원하는 학교로 갈 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[징계 이력과 전보·시도교류 —"));
+  resetEdgeHarness();
+  const msg = await askEdge("850명 미만 전체 평균은 소규모 학교 평균인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[지역에 흔한 학생 수 규모가 최신 지수 표본에 없을 때 —"));
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+});
