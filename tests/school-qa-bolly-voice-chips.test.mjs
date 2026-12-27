@@ -3597,3 +3597,87 @@ test("118회차: #937 분교 시설 비교군 미확보 · #922 전보 공개 �
   assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 124"));
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
+
+
+
+test("119회차: #939 읍·면 주소≠도서벽지 · #942 학년말 인수인계 세 층 · #943 내신 되돌리는 비용 · #947 만족도·현임교 근무지속의향(H131) · #950 차이와 차이 방향(H132) · 🧠 배치 125·126 현장 표현", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-27T12:05:00+09:00";
+  // ① #939 읍·면 주소 ≠ 공식 도서벽지
+  resetEdgeHarness();
+  const iso = await askEdge("읍·면에 있는 학교는 도서벽지인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(iso.data.status, "service_answer");
+  assert.equal(iso.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[읍·면·동 주소와 공식 도서벽지 지정은 다르다 — 주소 문자열 분류 ≠ 공식 지정(닷 훈련 104·H130)]"));
+  assert.ok(String(iso.data.message ?? "").includes("주소에 읍·면이 있다고 해서 도서벽지로 지정된 것은 아니에요"));
+  assert.equal((iso.data.follow_ups || [])[0]?.label, "도서벽지 지정 확인 방법");
+  // ② #942 학년말 인수인계 세 층 — holdout H1·H2·H3
+  for (const [q, need] of [
+    ["졸업한 지 8년 지났으니 생기부는 이제 지워진 거죠?", "졸업 후 8년은 기록이 사라지는 시점이 아니에요"],
+    ["다음 담임한테 이 아이 집안 사정이랑 성격까지 솔직히 다 적어 주는 게 도움이 되지 않을까요?", "성격 단정·가정사 추측·학부모 평가는 인수인계 자료로 넘기지 말고"],
+    ["개인정보 걱정돼서 알레르기랑 지원계획도 인수인계에서 빼려고요.", "안전·건강·학습지원처럼 빠지면 학생이 손해 보는 정보는 낙인 방지를 이유로 숨기지 말고 공식 경로로 넘겨야 해요."],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes("[학년말 인수인계 세 층"), q);
+    assert.ok(String(r.data.message ?? "").includes(need), q);
+  }
+  // ③ #943 내신 되돌리는 비용
+  for (const [q, chip, need] of [
+    ["인천 교류 취소하면 3년 제한은 언제부터 기산되나요?", "인천 교류 취소 3년 제한 기산일", "인천은 교류 희망자 전산 입력·자료 송부 완료일인 2026.11.23. 이후 취소하면 3년간 타시도 전출(교환근무) 신청이 제한돼요"],
+    ["보령에서 전보 희망서 냈는데 중도 포기할 수 있나요?", "보령 전보 희망서 효력·중도포기", "보령은 전보 희망서의 효력이 학년도 말까지이고 중도 내신 포기를 원칙적으로 인정하지 않아요"],
+    ["서울은 교류 취소해도 제한이 없나요?", "서울 교류 취소 이력 공개", "서울은 교류 취소·추가 이력이 날짜와 방향 단위로 공개되지만"],
+    ["부부가 같은 학교에 있는데 분리 전보 목적지에 상한이 있나요?", "가족 동일교 분리 목적지 상한", "가족 동일교 분리 전보는 소속 시도 기준에 목적지 급지 상한 문구가 있는지부터 확인해 보세요"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes("[내신 되돌리는 비용"), q);
+    assert.ok(String(r.data.message ?? "").includes(need), q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // ④ #947 H131 만족도 vs 현임교 근무지속의향
+  resetEdgeHarness();
+  const c1 = await askEdge("만족도와 현임교 근무지속의향은 같은 개념인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(c1.data.status, "service_answer");
+  assert.equal(c1.data.support_kind, "career");
+  const sys1 = getAssistantSystems().join("\n");
+  assert.ok(sys1.includes("[만족도와 현임교 근무지속의향 — 비슷해도 같은 개념은 아니다(닷 훈련 105·H131)]"));
+  assert.ok(!sys1.includes("[만족·근무지속의향의 차이와 차이의 방향은 별개"));
+  assert.ok(String(c1.data.message ?? "").includes("학교 만족도와 현임교 근무지속의향은 서로 다른 문항이에요"));
+  assert.equal((c1.data.follow_ups || [])[0]?.label, "만족도와 근무지속의향 차이");
+  resetEdgeHarness();
+  const c2 = await askEdge("만족도가 높으면 근무지속의향도 높은가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[만족도와 현임교 근무지속의향 — 비슷해도"));
+  assert.ok(!getAssistantSystems().join("\n").includes("[만족·근무지속의향의 차이와 차이의 방향은 별개"));
+  // ⑤ #950 H132 차이와 차이 방향은 별개
+  resetEdgeHarness();
+  const g1 = await askEdge("만족도와 근무지속의향 중 어느 쪽이 더 높은가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(g1.data.status, "service_answer");
+  assert.equal(g1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[만족·근무지속의향의 차이와 차이의 방향은 별개 — 방향을 짐작하지 않는다(닷 훈련 106·H132)]"));
+  assert.ok(String(g1.data.message ?? "").includes("차이가 있는지와 차이의 방향은 별개예요."));
+  assert.equal((g1.data.follow_ups || [])[0]?.label, "만족·지속의향 차이의 방향");
+  resetEdgeHarness();
+  const g2 = await askEdge("만족은 높은데 근무지속의향은 낮은가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("상담 문장(방향이 사용자의 말로 확인된 경우만)"));
+  // ⑥ 🧠 배치 125·126 현장 표현
+  resetEdgeHarness();
+  const b1 = await askEdge("친목회에 가입하지 않으면 교육과정 평가회에 참석할 수 없어요", { level: 1, aiLevel: "basic" });
+  assert.equal(b1.data.status, "service_answer");
+  assert.equal(b1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 125·126"));
+  assert.ok(String(b1.data.message ?? "").includes("친목회 가입과 교육과정 평가회 참석을 연계하거나 고연차가 친목행사를 주도해 불참하기 어려우면"));
+  assert.equal((b1.data.follow_ups || [])[0]?.label, "조퇴 제한·병가 눈치 확인");
+  resetEdgeHarness();
+  const b2 = await askEdge("공사 중이라 교직원 화장실과 연구실 등 모든 시설이 없어요", { level: 1, aiLevel: "basic" });
+  assert.equal(b2.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("공사 중 시설 전무·천장 누수·정수기 없음"));
+  resetEdgeHarness();
+  const b3 = await askEdge("축제가 밤 10시까지 하고 주말 학부모 참여 행사도 있어요", { level: 1, aiLevel: "basic" });
+  assert.equal(b3.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("축제가 2~3일, 밤 10시까지 꿈끼 발표회·알뜰 시장·보물 찾기까지 한다"));
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+});

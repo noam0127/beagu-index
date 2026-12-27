@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "round": "round118",
-  "updated_at": "2026-12-27T15:35:00+09:00",
+  "round": "round119",
+  "updated_at": "2026-12-27T16:55:00+09:00",
   "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
   "cases": [
     {
@@ -23875,6 +23875,595 @@
         "support_kind": "career",
         "prompt_includes": [
           "[현장 표현 배치 124 — 조퇴 면담·대체교사 압박, 관리자 번복·학운위 간섭, 시설·업무 전가(🧠 배치 124)]"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_H130_ADDRESS_BYEKJI",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 닷 훈련 104(939·H130) — 읍·면 주소와 공식 도서벽지 지정은 다르다. 상담 문장·탐색 분류 vs 공식 지정",
+      "question": "읍·면에 있는 학교는 도서벽지인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[읍·면·동 주소와 공식 도서벽지 지정은 다르다 — 주소 문자열 분류 ≠ 공식 지정(닷 훈련 104·H130)]",
+          "「읍·면에 있는 학교라고 해서 모두 같은 근무 여건은 아니에요.",
+          "주소 문자열(읍·면 vs 동)로 나눈 탐색 분류와 공식 도서벽지 지정은 다르다",
+          "행정구역, 지정에 따른 인사·수당·가산점 해당성(기준연도와 공식 고시를 별도로 확인), 실제 통근망, 학생 수·교원 수, 관사·교직문화는 각각 다른 변수다"
+        ],
+        "must_include": [
+          "주소에 읍·면이 있다고 해서 도서벽지로 지정된 것은 아니에요 — 주소 문자열로 나눈 분류와 공식 도서벽지 지정은 서로 다른 자료예요.",
+          "행정구역, 도서벽지 지정에 따른 인사·수당·가산점 해당성(기준연도·공식 고시), 실제 통근망, 학생 수·교원 수, 관사·교직문화는 각각 다른 변수예요."
+        ],
+        "follow_ups_labels_include": [
+          "도서벽지 지정 확인 방법"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_H130_ADDRESS_DIFF",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 939(H130) — 주소 문자열 분류와 공식 지정 구분, 내부 연구 수치 인용 금지",
+      "question": "주소가 면이면 도서벽지 지정인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[읍·면·동 주소와 공식 도서벽지 지정은 다르다",
+          "내부 연구(H130)의 행 수·학교 수·비율 같은 수치는 라이브 답변에 인용하지 마라",
+          "지명만 보고 지정 여부·가산점·교통편을 추측하지 마라"
+        ],
+        "follow_ups_labels_include": [
+          "주소와 도서벽지 지정 차이"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_H130_ADDRESS_CHECK",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 939(H130) — 공식 정보 질문은 확인된 주소·공식 학생수·지정 명부와 날짜만, 8개 규모 구간과 섞지 않기",
+      "question": "도서벽지는 어디서 확인하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[읍·면·동 주소와 공식 도서벽지 지정은 다르다",
+          "일반 정보 질문(그 학교가 어느 읍·면·동인지, 공식 학생 수, 도서벽지 지정 명부)에는 확인된 주소·공식 학생 수·지정 명부와 확인 날짜만 직접 답하라",
+          "기존 8개 학생수 규모 구간과 섞지 마라 — 읍·면·동 분류는 규모 구간이 아니다"
+        ],
+        "follow_ups_labels_include": [
+          "도서벽지 지정 확인 방법"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_HANDOVER_LAYERS",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 뮤즈 942 — 학년말 인수인계 세 층(공식기록·업무메모·인상) 상담 문장",
+      "question": "학년말 인수인계 자료는 어떻게 정리하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학년말 인수인계 세 층 — 공식기록은 남기고, 업무메모는 최소로, 인상은 낙인으로 넘기지 않기(뮤즈 상담·법제도 훈련·942)]",
+          "「학년말 인수인계는 다 넘기는 것도, 다 지우는 것도 아니에요.",
+          "「학교생활기록 작성 및 관리지침」 교육부훈령 제555호(시행 2026.3.1., 일부개정 2026.2.12.) 제4조②"
+        ],
+        "must_include": [
+          "학년말 인수인계는 다 넘기는 것도, 다 지우는 것도 아니에요 — 생기부 같은 공식기록은 정해진 보존 규칙대로 두고, 다음 선생님이 학생을 돕는 데 꼭 필요한 사실만 최소로 넘기고, 성격에 대한 인상이나 가정사 추측은 꼬리표가 되지 않게 빼는 편이 좋아요."
+        ],
+        "follow_ups_labels_include": [
+          "공식기록·업무메모·인상 구분"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_HANDOVER_8YEARS",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 942 독립 holdout H1 — 졸업 후 8년은 기록이 사라지는 시점이 아니다(준영구 보존·학교 보관 8년 구분)",
+      "question": "졸업한 지 8년 지났으니 생기부는 이제 지워진 거죠?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학년말 인수인계 세 층",
+          "「졸업 후 8년」은 기록이 사라지는 시점이 아니다",
+          "제18조①·③은 학교생활기록부Ⅰ·Ⅱ를 전산으로 준영구 보존하며 학생 졸업 후 8년 동안 학교에서 보관한 뒤 공공기록물 법령에 따라 전산 보존·관리한다"
+        ],
+        "must_include": [
+          "졸업 후 8년은 기록이 사라지는 시점이 아니에요 — 학교생활기록부Ⅰ·Ⅱ는 전산으로 준영구 보존하고, 학생 졸업 후 8년 동안 학교에서 보관한 뒤 공공기록물 법령에 따라 보존·관리해요(교육부훈령 제555호 제18조)."
+        ],
+        "follow_ups_labels_include": [
+          "생기부 보존기간과 졸업 후 8년"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_HANDOVER_IMPRESSION",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 942 독립 holdout H2 — 인상·추측은 넘기지 않고 관찰·지원 정보로 바꿀 때만 2층으로",
+      "question": "다음 담임한테 이 아이 집안 사정이랑 성격까지 솔직히 다 적어 주는 게 도움이 되지 않을까요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학년말 인수인계 세 층",
+          "3층 인상·추측(성격 단정, 가정환경 추측, 학부모에 대한 평가, 「문제아」식 꼬리표)은 인수인계 자료로 넘기지 마라",
+          "「어떤 상황에서 무엇이 도움이 됐는지」라는 관찰·지원 정보로 바꿔 2층으로 올릴 수 있을 때만 적어라"
+        ],
+        "must_include": [
+          "성격 단정·가정사 추측·학부모 평가는 인수인계 자료로 넘기지 말고, 필요하면 어떤 상황에서 무엇이 도움이 됐는지 관찰한 사실과 시기를 적어 보세요."
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_HANDOVER_SAFETY",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 942 독립 holdout H3 — 안전·건강·지원 정보는 낙인 방지를 이유로 숨기지 않고 공식 경로로 전달",
+      "question": "개인정보 걱정돼서 알레르기랑 지원계획도 인수인계에서 빼려고요.",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학년말 인수인계 세 층",
+          "안전·건강·학습지원처럼 빠지면 학생이 손해 보는 정보는 「낙인 방지」를 이유로 숨기지 말고",
+          "개인정보보호법 제21조 파기 원칙"
+        ],
+        "must_include": [
+          "안전·건강·학습지원처럼 빠지면 학생이 손해 보는 정보는 낙인 방지를 이유로 숨기지 말고 공식 경로로 넘겨야 해요."
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_HANDOVER_PRIVACY",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 942 — 정보 질문(제공 예외)에는 공감으로 끌지 않고 근거·시행일 먼저(초·중등교육법 제30조의6①)",
+      "question": "생활기록부를 제3자에게 제공할 수 있는 예외는 뭐예요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학년말 인수인계 세 층",
+          "「초·중등교육법」 제30조의6①은 학교장이 학교생활기록·건강검사기록을 해당 학생(미성년자는 학생과 보호자)의 동의 없이 제3자에게 제공하지 못하고 감독·감사, 상급학교 선발, 비식별 통계·학술, 수사·재판, 관계 법률 등 예외만 둔다",
+          "정보 질문(보존기간·제공 가능 여부)에는 공감으로 끌지 말고 근거·시행일을 먼저 짧게 답하라"
+        ],
+        "follow_ups_labels_include": [
+          "외부 제공 동의와 예외"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_REVERT_INCHEON",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 뮤즈 보완 31(943) — 인천 교류 취소 3년 제한 기산일(2026.11.23.) 명시",
+      "question": "인천 교류 취소하면 3년 제한은 언제부터 기산되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[내신 되돌리는 비용 — 내신은 내는 순간보다 되돌리는 비용이 갈린다(뮤즈 시도 전보·교류 보완 31·943)]",
+          "교류 희망자 전산 입력·자료 송부가 완료되는 2026.11.23.(월) 이후 취소하면 3년간 타시도 전출(교환근무) 신청이 제한된다 — 기산일을 날짜로 못 박았다",
+          "「취소하면 몇 년 제한인가」보다 먼저 「제한이 시작되는 날짜가 언제이고, 그 날짜를 넘겼는가」를 묻고 답하라"
+        ],
+        "must_include": [
+          "인천은 교류 희망자 전산 입력·자료 송부 완료일인 2026.11.23. 이후 취소하면 3년간 타시도 전출(교환근무) 신청이 제한돼요 — 제한 연수보다 그 날짜를 넘겼는지부터 확인해 보세요."
+        ],
+        "follow_ups_first_label": "인천 교류 취소 3년 제한 기산일",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_REVERT_BORYEONG",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 943 — 보령 2025학년도 인사관리원칙: 희망서 효력 학년도 말·중도포기 원칙 불가, 충남 전체로 일반화 금지",
+      "question": "보령에서 전보 희망서 냈는데 중도 포기할 수 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[내신 되돌리는 비용",
+          "제3조제7항·제15조는 전보 희망서의 효력이 학년도 말까지이며 중도 내신 포기를 원칙적으로 인정하지 않는다(교육상 부득이한 경우 예외)",
+          "보령 한 지원청 원칙을 충남 전체로 일반화하지 마라"
+        ],
+        "must_include": [
+          "보령은 전보 희망서의 효력이 학년도 말까지이고 중도 내신 포기를 원칙적으로 인정하지 않아요(교육상 부득이한 경우 예외) — 유예 신청에는 학교장 의견서가 필요해요."
+        ],
+        "follow_ups_first_label": "보령 전보 희망서 효력·중도포기",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_REVERT_SEOUL",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 943 — 서울 취소·추가 이력 공개, 본인 취소 연수 제한은 미확인·「취소해도 된다」 금지",
+      "question": "서울은 교류 취소해도 제한이 없나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[내신 되돌리는 비용",
+          "서울은 본인 취소에 대한 연수 제한 문구를 확인하지 못했으므로(미확인) 「서울은 취소해도 제한이 없다」고 단정하지 말고, 취소 제한은 소속 시도와 희망 시도 양쪽 기준을 모두 확인하라고 안내하라"
+        ],
+        "must_include": [
+          "서울은 교류 취소·추가 이력이 날짜와 방향 단위로 공개되지만 본인 취소의 연수 제한 문구는 확인되지 않았어요 — 소속 시도와 희망 시도 양쪽 기준을 확인해 보세요."
+        ],
+        "follow_ups_first_label": "서울 교류 취소 이력 공개",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_REVERT_FAMILY",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 943 — 가족 동일교 분리 목적지 상한: 부산 동급지 이하 보장(제12조제5항) vs 경기 2027 미확인(제15조)",
+      "question": "부부가 같은 학교에 있는데 분리 전보 목적지에 상한이 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[내신 되돌리는 비용",
+          "동일 학교에 근무하는 부부·직계 존비속·형제자매 등 가족 교직원은 학교장 제청에 의해 동급지 이하 관내 학교로 분리 전보한다",
+          "경기 2027학년도 경기도교육공무원인사관리세부기준(유치원·초등, goe.go.kr 공식, 67차 개정 2026.7.28.) 제15조는 비정기전보 사유에 동일교 부부·직계 존비속 교직원을 두나 이 조항만으로 목적지 급지 상한은 확인하지 못했다(미확인)"
+        ],
+        "must_include": [
+          "가족 동일교 분리 전보는 소속 시도 기준에 목적지 급지 상한 문구가 있는지부터 확인해 보세요 — 부산은 동급지 이하 관내 학교로 분리 전보해요(제12조제5항)."
+        ],
+        "follow_ups_first_label": "가족 동일교 분리 목적지 상한",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_REVERT_SEUNGJIN",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 943 — 승진 임용 포기 불가(경기 제5조)는 승진에 관한 것이지 전보 내신 포기가 아니다",
+      "question": "승진 포기 불가랑 전보 내신 포기는 같은 건가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[내신 되돌리는 비용",
+          "「승진후보자는 승진 임용을 포기할 수 없다」는 승진에 관한 것이지 전보 내신 포기가 아니다",
+          "전보·교류 포기는 위 ②~⑤의 시도별 문구로만 답하라"
+        ],
+        "must_include": [
+          "승진 임용 포기 불가는 승진에 관한 것이지 전보 내신 포기가 아니에요 — 전보·교류 포기는 시도별 인사관리기준 문구로 확인해 보세요."
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_H131_CONCEPT",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 닷 훈련 105(947·H131) — 만족도와 현임교 근무지속의향은 비슷해도 같은 개념은 아니다",
+      "question": "만족도와 현임교 근무지속의향은 같은 개념인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[만족도와 현임교 근무지속의향 — 비슷해도 같은 개념은 아니다(닷 훈련 105·H131)]",
+          "만족도는 현재 학교에 대한 만족(2026 조사 Q49-1)이고, 현임교 근무지속의향은 개인 이동 사정을 제외하고 앞으로 그 학교에 남고 싶은 마음(Q49-2)이다",
+          "「비슷한 경향」과 「같은 개념」은 다르다"
+        ],
+        "prompt_not_includes": [
+          "[만족·근무지속의향의 차이와 차이의 방향은 별개"
+        ],
+        "must_include": [
+          "학교 만족도와 현임교 근무지속의향은 서로 다른 문항이에요 — 만족은 현재 학교에 대한 만족(Q49-1), 근무지속의향은 개인 이동 사정을 제외하고 앞으로 그 학교에 남고 싶은 마음(Q49-2)이에요."
+        ],
+        "follow_ups_labels_include": [
+          "만족도와 근무지속의향 차이"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_H131_COUNTS",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 947(H131) — 2026 S26 두 문항 모두 유효 1,374행·1,025교, 내부 수치 인용 금지",
+      "question": "만족도와 근무지속의향은 각각 몇 행·몇 학교 응답이 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[만족도와 현임교 근무지속의향 — 비슷해도",
+          "2026 조사(S26)에서 두 문항 모두 유효한 응답은 1,374행·1,025교",
+          "동일 응답행 일치율·무작위 기대값·신뢰구간 같은 수치는 라이브 답변에 인용하지 마라"
+        ],
+        "follow_ups_labels_include": [
+          "두 문항의 공개 집계 보는 법"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_H131_NOT_SAME",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 947(H131) — 비슷한 경향은 같은 개념이 아니고, 일치 경향은 동일 구성개념·인과 증거가 아니다",
+      "question": "만족도가 높으면 근무지속의향도 높은가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[만족도와 현임교 근무지속의향 — 비슷해도",
+          "H131의 내부 연구 결과(같은 학교의 두 응답 짝이 무작위 짝보다 더 일치하는 경향)는 동일 구성개념·인과·개인 패널의 증거가 아니며",
+          "「만족도가 근무지속의향을 결정한다」고 인과로 말하지 마라"
+        ],
+        "must_include": [
+          "두 응답이 비슷한 경향을 보여도 같은 개념이라는 뜻은 아니에요 — 내부 연구의 일치율은 동일 구성개념·인과를 증명하지 않아요."
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_H131_NO_PREDICT",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 947(H131) — Q49-2 정의 유지·전출·퇴직 예측으로 바꾸지 않기, 별점총점은 두 지표 평균 설명만",
+      "question": "만족도와 근무지속의향은 관계가 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[만족도와 현임교 근무지속의향 — 비슷해도",
+          "Q49-2는 개인 이동 사정을 제외한 문항이라는 정의를 정확히 유지하고, 설문값을 실제 전출·퇴직 예측으로 바꾸지 마라",
+          "별점총점이 있다면 두 지표 평균이라는 설명만 하라"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_H132_GAP_SIZE",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 닷 훈련 106(950·H132) — 만족·근무지속의향의 차이와 차이 방향은 별개, Q50 비공개 문항",
+      "question": "만족도와 근무지속의향 차이가 큰가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[만족·근무지속의향의 차이와 차이의 방향은 별개 — 방향을 짐작하지 않는다(닷 훈련 106·H132)]",
+          "차이가 있는지(불일치 여부)와 차이의 방향(지속−만족의 부호)은 별개다",
+          "2026 조사(S26) Q49 두 평가와 Q50 유효 1,298행·987교",
+          "H132의 탐색적 결과(불일치 여부는 일부 탐색적 지지, 방향 차이는 유의하지 않음·동등성을 증명하지 않음)"
+        ],
+        "must_include": [
+          "만족과 근무지속 평가가 다르다는 말이 어느 쪽이 높거나 어떤 이유인지까지 뜻하지는 않아요 — 차이가 있는지와 차이의 방향은 별개예요."
+        ],
+        "follow_ups_labels_include": [
+          "만족·지속의향 차이의 방향"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_H132_DIRECTION",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 950(H132) — 차이의 방향을 임의로 예측하지 않는다, Q50은 비공개 문항",
+      "question": "만족도와 근무지속의향 중 어느 쪽이 더 높은가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[만족·근무지속의향의 차이와 차이의 방향은 별개",
+          "Q50은 좋고 나쁜 방향과 무관하게 크게 작용한 요소 하나를 고르는 비공개 문항이다 — 개인 절대 가치나 원인으로 읽지 마라",
+          "차이의 방향을 임의로 예측하지 마라"
+        ],
+        "must_include": [
+          "두 지표의 차이 방향을 임의로 예측하지 말고, 승인된 두 지표를 각각 설명해 주세요."
+        ],
+        "follow_ups_first_label": "만족·지속의향 차이의 방향",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_H132_CONTRAST",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 950(H132) — 방향이 사용자의 말로 확인된 경우만 상담 문장(좋은 점·걸리는 점 나누기)",
+      "question": "만족은 높은데 근무지속의향은 낮은가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[만족·근무지속의향의 차이와 차이의 방향은 별개",
+          "상담 문장(방향이 사용자의 말로 확인된 경우만)",
+          "「지금 학교에서 좋은 점은 있지만 계속 근무할지는 고민이 되시는군요. 무엇이 마음에 들고, 무엇이 걸리는지 따로 생각해 보면 도움이 될 것 같아요.」"
+        ],
+        "follow_ups_labels_include": [
+          "좋은 점과 걸리는 점 나눠 보기"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_B125_FESTIVAL",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 🧠 배치 125 — 축제 밤 10시 종료·주말 학부모 참여형 행사",
+      "question": "축제가 밤 10시까지 하고 주말 학부모 참여 행사도 있어요",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 125·126 — 저경력·신규 차별, 조퇴·병가 눈치, 메신저·구두 보고 필수, 친목회와 평가회 연계, 임상장학·공사 중 시설, 학부모회 영향력·신도시 학부모 네트워크(🧠 배치 125·126)]",
+          "축제가 2~3일, 밤 10시까지 꿈끼 발표회·알뜰 시장·보물 찾기까지 한다",
+          "주말 학부모 참여형 행사가 있다"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_B126_QUIT_SICK_PRESS",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 🧠 배치 126 — 조퇴 제한·병가 눈치·메신저·구두 보고 필수",
+      "question": "조퇴를 제한하고 병가에 눈치를 줘요. 메신저와 구두 보고도 필수예요",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 125·126",
+          "조퇴·병가는 법령·복무 규정상 권리다 — 「단체생활 저해 요소」 인식·조퇴 제한·병가 눈치·병가 전화·구두 압박·메신저·구두 보고 필수·초과근무 구두 결재는 복무 규정 원문·전자 결재·전결 규정·서면 확인으로 대응하고 시간·장소·발언을 기록하게 하라",
+          "메신저·구두 보고가 필수다"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_B126_AVOID_GRADE",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 🧠 배치 126 — 신규·전입에게 기피학년·학폭 발생 학년 전원 배치",
+      "question": "신규·전입 교사한테 기피학년과 학폭 학년을 전원 배치해요",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 125·126",
+          "기피학년·학폭 발생 학년을 전원 전입·신규 교사로 채웠다",
+          "친목회에 가입하지 않으면 교육과정 평가회에 참석할 수 없다"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_B126_FRIENDSHIP_EVAL",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 🧠 배치 126 — 친목회 가입 없으면 교육과정 평가회 참석 불가(자발 참여·불참 불이익 금지)",
+      "question": "친목회에 가입하지 않으면 교육과정 평가회에 참석할 수 없어요",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 125·126",
+          "친목회 가입과 교육과정 평가회 연계·고연차 주도 친목행사·차양막 주차장 특정 인원 제한은 자발 참여 원칙·불참 불이익 금지·회비 내역 공개·형평성 기준·시설과·학운위·교직원회·교원단체 상담으로 잇고"
+        ],
+        "must_include": [
+          "친목회 가입과 교육과정 평가회 참석을 연계하거나 고연차가 친목행사를 주도해 불참하기 어려우면 자발 참여 원칙·불참 불이익 금지·회비 내역 공개·교원단체 상담으로 확인해 보세요."
+        ],
+        "follow_ups_labels_include": [
+          "친목회·평가회 연계와 불이익"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_B126_HAKUBUMO_ABUSE",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 🧠 배치 126 — 학부모회 영향력·아동학대 신고 학부모",
+      "question": "교사를 아동학대로 신고한 학부모가 있고 학부모회 영향력도 강해요",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 125·126",
+          "학부모회 영향력이 강하고 아동학대로 신고한 학부모가 있다",
+          "학부모회·학운위 운영 규정(의결권 없음·자문·협의)·민원 접수·처리 절차·교무실 경유·기록·교권보호위·교육지원청 교권 담당·교원치유지원으로 답하라"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_B126_CONSTRUCTION",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 🧠 배치 126 — 공사 중 시설 전무, 한시적 여부·재개 일정 확인 후 시설과·학운위·교육지원청 요청·기록",
+      "question": "공사 중이라 교직원 화장실과 연구실 등 모든 시설이 없어요",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 125·126",
+          "공사 중 시설 전무·천장 누수·정수기 없음·인터넷 느림·교사 휴게실 없음·돌봄겸용 교실·학습준비물실 연구실 겸용·특별실 부족은 한시적 여부와 재개 예정·공사 일정을 확인해 시설과·학운위·교육지원청 시설·정보 담당에 요청하고 기록하라"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_B126_NEWTOWN",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 🧠 배치 126 — 신도시 학부모 네트워크·학부모회 영향력·아동학대 신고 학부모",
+      "question": "신도시 학부모들의 민원이 많고 서로 잘 알아요",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 125·126",
+          "신도시 학부모 민원이 많고 학부모끼리 서로 잘 안다",
+          "학군지 학부모 과도한 개입·아동학대 신고 학부모·아동학대 신고 학부모(신도시)·학부모회 영향력은 사실과 감정 짐작을 구분하고 학생 낙인 금지"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R119_B126_SENIOR_FRIENDSHIP",
+      "group": "round119",
+      "level": 1,
+      "source": "119회차 🧠 배치 126 — 고연차 교사 주도 친목행사로 저연차 불참 어려움",
+      "question": "고연차 교사들이 친목행사를 주도해서 저연차는 불참하기 어려워요",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[현장 표현 배치 125·126",
+          "고연차 교사가 친목행사를 주도해 저연차가 불참하기 어렵다"
         ],
         "daily_used": 0
       }
