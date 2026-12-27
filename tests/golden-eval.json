@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "round": "round122",
-  "updated_at": "2026-12-27T19:45:00+09:00",
+  "round": "round123",
+  "updated_at": "2026-12-27T20:50:00+09:00",
   "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
   "cases": [
     {
@@ -26503,6 +26503,691 @@
           "[현장 표현 배치 128"
         ],
         "follow_ups_first_label": "정수기·휴게실·화장실 건의",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H143_GAP",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 닷 훈련 116(1019·H143) — 방학근무 없음과 자발적 당번, 문항 머리글 오류 구분",
+      "question": "방학 당번이 아예 없는 학교와 희망자를 받아 당번을 운영하는 학교는 어떻게 다른가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[방학근무 없음과 자발적 당번",
+          "「방학 근무가 없다」는 응답이 곧 강제 근무가 없다는 뜻도, 당번 활동이 없다는 뜻도 아니다",
+          "내부 연구(H143)의 수치(명시적 방학 근무 부재 %·%p·구간·dz·표본 행·학교 수)는 라이브 답변·검색에 인용하지 마라"
+        ],
+        "must_include": [
+          "방학 당번이 아예 없는 학교와 희망자를 받아 당번을 운영하는 학교는 구분해야 해요 — 자발적으로 맡더라도 시간은 들 수 있지만, 그게 바로 강제근무라는 뜻은 아니에요."
+        ],
+        "follow_ups_labels_include": [
+          "방학 당번 없음과 자발적 당번 차이"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H143_OPTIONAL",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1019(H143) — 희망자만 당번을 해도 강제 근무는 아니다",
+      "question": "방학에 희망자만 당번을 하는데 이건 강제 근무인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[방학근무 없음과 자발적 당번",
+          "활동 존재(있는가)와 강제성(강제인가)을 분리해 말하라"
+        ],
+        "must_include": [
+          "자발적으로 맡더라도 시간은 들 수 있지만, 그게 바로 강제근무라는 뜻은 아니에요."
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H143_HEADER",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1019(H143) — 해당 연도 조사 문항 머리글·보기부터 확인",
+      "question": "방학 당번 문항 머리글이 바뀌었다는데 어떻게 확인하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[방학근무 없음과 자발적 당번",
+          "해당 연도 조사에서 실제로 어떤 질문을 했는지(문항 머리글·보기)부터 확인하게 안내하라"
+        ],
+        "must_include": [
+          "해당 연도 조사에서 실제로 어떤 질문을 했는지 문항 머리글과 보기부터 확인해 볼게요 — 연도마다 문항이 다르면 단순 비교하지 않아요."
+        ],
+        "follow_ups_first_label": "해당 연도 문항 머리글 확인",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H143_VAR2",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1019 2문장 변형 — 당번 없는 우리 학교와 희망자 운영 옆 학교",
+      "question": "우리 학교는 방학 때 당번이 아예 없어요. 그런데 옆 학교는 희망자를 받아 당번을 한다는데 같은 방학근무인가요? 조사에서는 어떻게 구분하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[방학근무 없음과 자발적 당번",
+          "방학 복무의 실제 법제도(휴업일·41조 연수·연가 세 층, 닷 956)는 이 문항 해석 질문과 분리해 안내하라"
+        ],
+        "must_include": [
+          "방학 당번이 아예 없는 학교와 희망자를 받아 당번을 운영하는 학교는 구분해야 해요"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H143_GUARD_956",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1019 가드 — 방학 당번과 41조 연수 질문(닷 956)은 기존 블록 유지(0회귀)",
+      "question": "방학에 당번 근무가 있는데 41조 연수로 빠질 수 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[겨울방학·41조 연수·연가"
+        ],
+        "prompt_not_includes": [
+          "[방학근무 없음과 자발적 당번"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H143_GUARD_FIELD",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1019 가드 — 학년별 연구실·정수기와 방학 중 근무 없음(배치 116)은 기존 블록 유지(0회귀)",
+      "question": "학년별 연구실과 학년별 정수기가 있고 방학 중 교사 근무가 없어요",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_not_includes": [
+          "[방학근무 없음과 자발적 당번"
+        ],
+        "follow_ups_first_label": "학년별 연구실·정수기·방학 중 근무 없음",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_998_YEAREND",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 뮤즈 상담·법제도 훈련(1020) — 교원 연가는 저축·보상 없음, 예규 제10조·제11조",
+      "question": "연말인데 남은 연가를 내년으로 저축할 수 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[연가 가산·이월·연가보상비 — 해가 바뀔 때(뮤즈 142)]",
+          "⑨ 연말 연가 상담 998",
+          "제10조는 「국가공무원 복무규정」 제16조제1항·제4항·제5항과 제16조의2(연가 사용 권장), 제16조의3(연가 저축), 제16조의4(10일 이상 연속 연가 보장), 제19조를 교원에게 적용하지 않고, 제11조는 연가보상비를 제외한다",
+          "금지 안내: 「연가 저축 신청하세요」"
+        ],
+        "must_include": [
+          "교원은 남은 연가를 다음 해로 저축하거나 보상비로 받는 제도가 적용되지 않아요(교원휴가에 관한 예규 제10조·제11조)."
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_998_SORI_DAY",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1020 — 수업일 연가는 사유 호 기재·승인, 휴업일 연가는 사유 기재 없이",
+      "question": "수업일에 연가 쓰려면 사유를 적어야 하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "⑨ 연말 연가 상담 998",
+          "제5조제1항 — 수업일 중 연가 승인 사유는 생일·기일·간호·병가 소진 후 요양·시험·장례·입영·기타 학교장 인정이고",
+          "제5조제3항 — 휴업일 연가는 사유 기재 없이, 수업일 연가는 사유 호를 기재하고 학교장 승인을 받는다"
+        ],
+        "must_include": [
+          "휴업일 연가는 사유를 적지 않아도 되지만, 수업일 연가는 정해진 사유 호를 적고 학교장 승인을 받아요(예규 제5조제1항·제3항)."
+        ],
+        "follow_ups_first_label": "수업일·휴업일 연가 사유와 승인",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_998_CONSEC",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1020 — 10일 이상 연속 연가 보장(제16조의4)은 교원에게 적용 제외",
+      "question": "10일 이상 연속 연가 신청하면 보장되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "⑨ 연말 연가 상담 998",
+          "「10일 연속 연가는 3개월 전에 신청하면 보장돼요」"
+        ],
+        "must_include": [
+          "교원은 남은 연가를 다음 해로 저축하거나 보상비로 받는 제도가 적용되지 않아요"
+        ],
+        "follow_ups_first_label": "남은 연가는 저축·보상 없음",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_998_PULL",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1020 — 연가가 모자라면 다음 재직기간 연가 미리 사용(제5조제6항), 개인 재직기간 확인",
+      "question": "연가가 모자란데 다음 해 연가를 미리 쓸 수 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "⑨ 연말 연가 상담 998",
+          "제5조제6항 — 다음 재직기간 연가 미리 사용은 개인 재직기간에 따라 달라"
+        ],
+        "must_include": [
+          "연가가 모자라면 다음 재직기간 연가를 미리 쓸 수 있어요(예규 제5조제6항)"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_998_VAR2",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1020 2문장 변형 — 12월 말 남은 연가 3일, 내년으로 넘기기·다 못 쓰기",
+      "question": "12월 말인데 연가가 3일 남았어요. 내년으로 넘길 수 있다고 들었는데 사실인가요? 올해 다 못 쓰면 어떻게 되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "⑨ 연말 연가 상담 998",
+          "상담 순서: ① 나이스에서 남은 연가 일수 확인 ② 쓸 수 있는 휴업일 ③ 수업일이면 해당 사유 호"
+        ],
+        "must_include": [
+          "교원은 남은 연가를 다음 해로 저축하거나 보상비로 받는 제도가 적용되지 않아요"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_998_GUARD_956",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1020 가드 — 방학이면 연가 자동 소진 질문(닷 956)은 기존 블록 유지(0회귀)",
+      "question": "방학이면 연가가 자동으로 다 쓰이는 거예요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[겨울방학·41조 연수·연가"
+        ],
+        "prompt_not_includes": [
+          "⑨ 연말 연가 상담 998"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_998_GUARD_SICK",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1020 가드 — 진단서 내고 병가 쓰면 연가 공제 질문(1022·998)은 기존 블록 유지(0회귀)",
+      "question": "진단서 내고 병가 쓰면 연가가 깎이나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[아플 때 세 층"
+        ],
+        "prompt_not_includes": [
+          "⑨ 연말 연가 상담 998"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_1021_SEOUL_NEW",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 뮤즈 보완 35 — 서울 2027.3.1.자 신규교사 첫 정기전보 2년 유예, 지금 만기자 단정 금지",
+      "question": "서울 신규교사인데 첫 학교 만기 때 안 옮길 수 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[전보유예·경합지원청·전국 공통 보호선",
+          "⑫ 전보유예 상담 35",
+          "서울 신규교사 첫 정기전보 2년(2회) 유예는 2027.3.1.자부터이고 지금 만기자에게 「지금 유예 가능」을 단정하지 마라",
+          "서울 기존 유예 사유는 비공식 정리에서만 확인되므로 비율·수치를 확정으로 인용하지 마라"
+        ],
+        "must_include": [
+          "서울 신규교사 첫 정기전보 2회(2년) 유예는 2027.3.1.자부터예요"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_1021_BUSAN",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 보완 35 — 부산 제10조제2항 사유 목록형(본인 희망+학교장 제청), 교내 어린이집 자녀 2년·셋째 +1년",
+      "question": "부산에서 교내 어린이집에 아이를 맡기고 있는데 만기 유예 되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "⑫ 전보유예 상담 35",
+          "부산 제10조제2항 사유 목록형(본인 희망+학교장 제청)"
+        ],
+        "must_include": [
+          "부산은 본인 희망+학교장 제청의 사유 목록형이에요"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_1021_GYEONGGI",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 보완 35 — 경기 전보유예 2년 범위지만 전보년수 현임교 5년 상한",
+      "question": "경기에서 전보유예하면 다음 전보 때 점수가 더 쌓이나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "⑫ 전보유예 상담 35",
+          "전보년수 산정 시 현임교 근무년수 5년 상한 때문에 유예 기간이 다음 전보 서열 점수로 계속 쌓이지 않을 수 있고"
+        ],
+        "must_include": [
+          "경기는 유예해도 전보년수 산정 시 현임교 근무년수가 발령일부터 5년을 넘을 수 없어서, 유예 기간이 다음 전보 서열 점수로 계속 쌓이지 않을 수 있어요."
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_1021_JEJU",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 보완 35 — 제주 임신·영아·난임은 인사구역간 전보 유예 1년 한도",
+      "question": "제주인데 임신 중인데 전보 유예될까요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "⑫ 전보유예 상담 35",
+          "「인사구역간 전보」 유예(1년 한도)로 적혀 있어 같은 구역 안 이동까지 막는지는 조문만으로 미확인이다"
+        ],
+        "must_include": [
+          "제주는 임신·영아(1세 미만)·난임 사유가 「인사구역간 전보」 유예(1년 한도)로 적혀 있어요"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_1021_MANGI",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 보완 35 — 만기인데 더 있고 싶다: 시도·첫 만기부터 묻기, 유예 상담 칩",
+      "question": "만기인데 더 있고 싶어요",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "⑫ 전보유예 상담 35",
+          "「학교 만기인데 올해 안 옮기고 싶어요」라면 먼저 시도와 첫 만기(정기전보 대상이 되는 해)를 묻고"
+        ],
+        "must_include": [
+          "어느 시도이고 첫 만기(정기전보 대상이 되는 해)가 몇 년도인지 알려 주시면 유예 사유와 절차를 더 정확히 안내해 드릴게요."
+        ],
+        "follow_ups_first_label": "전보유예 사유와 첫 만기 확인",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_1021_VAR2",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 보완 35 변형 — 부산 교내 어린이집·만기·셋째·궁금(선호 해석으로 새지 않게)",
+      "question": "부산에서 근무 중인데 아이가 교내 어린이집에 다녀서 만기가 됐는데 더 있고 싶어요. 유예가 되나요? 셋째면 더 되는지도 궁금해요.",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "⑫ 전보유예 상담 35",
+          "③ 교내 어린이집·공립유치원 자녀 위탁 보육·교육(2년 범위, 셋째 자녀 +1년)"
+        ],
+        "must_include": [
+          "부산은 본인 희망+학교장 제청의 사유 목록형이에요"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_1021_GUARD_SEOUL",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1021 가드 — 서울 전보 유예 무조건 질문(109회차)은 기존 칩·블록 유지(0회귀)",
+      "question": "서울 가면 전보 유예 무조건 되죠?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[전보유예·경합지원청·전국 공통 보호선",
+          "⑫ 전보유예 상담 35"
+        ],
+        "follow_ups_first_label": "시도별 전보유예·우선전보 사유 차이",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H144_SCOPE",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 닷 훈련 117(1025·H144) — 학생 행사와 교직원 행사, 스포츠 운영 시간 범위를 구분",
+      "question": "학생 행사와 교직원 행사는 어떻게 다른가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학생 행사와 교직원 행사·스포츠 운영 시간 범위 구분",
+          "학생·학부모 행사(방송조회·바자회·학생회 선거 등)는 교사 업무부하 맥락에서 보고, 교직원 체육활동·친목행사는 참여 방식(배구 여부, 근무시간 포함 여부, 희망자만 하는지)을 따로 봐야 한다",
+          "내부 연구(H144)의 수치(후보 학교 수·%p·구간·dz·FDR 결과·표본 행·학교 수)는 라이브 답변·검색에 인용하지 마라"
+        ],
+        "must_include": [
+          "학생회 행사나 학부모 바자회 같은 행사는 업무부하를 살펴볼 때 도움이 되고, 교직원 체육활동이나 친목행사는 참여 방식이 따로 중요해요.",
+          "배구를 하는지, 근무시간에 하는지, 희망자만 하는지를 각각 봐야 합니다.",
+          "문항의 범위가 바뀌었다면 전년도와 같은 비율로 비교하기는 어려워요."
+        ],
+        "follow_ups_first_label": "학생 행사와 교직원 행사 차이",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H144_HOW",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1025(H144) — 교직원 체육활동은 참여 방식(근무시간·희망자·배구)을 따로",
+      "question": "교직원 체육활동이 근무시간에 포함되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학생 행사와 교직원 행사·스포츠 운영 시간 범위 구분",
+          "참여 방식(배구 여부, 근무시간 포함 여부, 희망자만 하는지)을 따로 봐야 한다"
+        ],
+        "follow_ups_first_label": "교직원 체육활동 참여 방식",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H144_RANGE",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1025(H144) — 문항 범위가 바뀌면 전년도와 같은 비율로 단순 비교 불가",
+      "question": "스포츠클럽 운영 시간 범위가 바뀌어서 전년도와 비교가 되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학생 행사와 교직원 행사·스포츠 운영 시간 범위 구분",
+          "문항의 범위가 바뀌었다면(예: 근무시간 포함 범위 변화) 전년도와 같은 비율로 단순 비교하기 어렵다"
+        ],
+        "must_include": [
+          "문항의 범위가 바뀌었다면 전년도와 같은 비율로 비교하기는 어려워요."
+        ],
+        "follow_ups_first_label": "스포츠 운영 시간 범위와 연도 비교",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H144_VAR2",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1025 2문장 변형 — 학생회 선거·바자회와 근무시간 배구, 같은 업무부하인지",
+      "question": "우리 학교는 학생회 선거랑 학부모 바자회 같은 학생 행사가 많은데, 교직원 체육활동은 근무시간에 배구를 하기도 해요. 두 행사를 같은 업무부하로 봐야 하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학생 행사와 교직원 행사·스포츠 운영 시간 범위 구분",
+          "행사가 존재한다는 것을 곧 강제라는 뜻으로 단정하지 마라"
+        ],
+        "must_include": [
+          "배구를 하는지, 근무시간에 하는지, 희망자만 하는지를 각각 봐야 합니다."
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H144_BAZAAR",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1025 가드 — 방송조회·학생회 선거·학부모 바자회 질문은 배치 128 블록으로 새지 않고 범위 구분 블록",
+      "question": "방송조회·학생회 선거·학부모 바자회는 업무부하에서 어떻게 봐야 하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학생 행사와 교직원 행사·스포츠 운영 시간 범위 구분"
+        ],
+        "prompt_not_includes": [
+          "[현장 표현 배치 128"
+        ],
+        "follow_ups_first_label": "학생 행사와 교직원 행사 차이",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H144_GUARD_H128",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1025 가드 — 행사와 교직문화(H128) 질문은 기존 블록 유지(0회귀)",
+      "question": "학교 행사가 많으면 교직문화가 나쁜가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학교행사 종류 수·횟수·준비 부담과 교직문화"
+        ],
+        "prompt_not_includes": [
+          "[학생 행사와 교직원 행사·스포츠 운영 시간 범위 구분"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H144_GUARD_FRIEND",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1025 가드 — 회식·체육활동 불참 수용(H141) 질문은 기존 블록 유지(0회귀)",
+      "question": "회식·체육활동 부담을 줄이려면 무엇을 봐야 하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[친목활동이 없는 것과 자유롭게 불참하는 것은 다르다"
+        ],
+        "prompt_not_includes": [
+          "[학생 행사와 교직원 행사·스포츠 운영 시간 범위 구분"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H145_CHECK",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 닷 훈련 118(1028·H145) — 체크리스트는 교사 담당 여부 문항, 체크 안 함이 행정실 담당은 아니다",
+      "question": "행정업무 체크리스트에서 체크 안 했으면 행정실이 맡은 건가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[행정업무 선택률·미응답 민감도와 실제 이관 구분",
+          "행정업무 체크리스트는 교사가 그 업무를 맡는지를 묻는 문항이다 — 체크하지 않았다고 반드시 행정실이 맡았다는 뜻은 아니다",
+          "내부 연구(H145)의 수치(후보 학교 수·%p·구간·경계·표본 행)는 라이브 답변·검색에 인용하지 마라"
+        ],
+        "must_include": [
+          "행정업무를 교사가 맡는지를 묻는 문항이에요 — 체크하지 않았다고 반드시 행정실이 맡았다는 뜻은 아니고, 모름이나 응답 누락은 별도로 봐야 합니다."
+        ],
+        "follow_ups_first_label": "체크리스트는 교사 담당 여부 문항",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H145_MISSING",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1028(H145) — 모름·응답 누락은 별도, 미응답을 0/1로 바꾸면 방향이 달라질 수 있어 민감",
+      "question": "행정업무 응답에서 모름이나 누락은 어떻게 처리되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[행정업무 선택률·미응답 민감도와 실제 이관 구분",
+          "미응답을 0이나 1로 바꾸면 선택률 차이의 방향 자체가 달라질 수 있어 민감하다"
+        ],
+        "must_include": [
+          "모름이나 응답 누락은 별도로 봐야 해요 — 미응답을 0이나 1로 바꾸면 선택률 차이의 방향이 달라질 수 있어서 민감합니다."
+        ],
+        "follow_ups_first_label": "모름·응답 누락은 별도로 보기",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H145_ACTUAL",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1028(H145) — 실제 이관·업무량 증가는 별도 자료가 있어야 판단",
+      "question": "행정업무 선택률이 실제 이관 비율인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[행정업무 선택률·미응답 민감도와 실제 이관 구분",
+          "실제로 어떤 업무가 이관됐는지, 업무량이 얼마나 늘었는지는 별도 자료가 있어야 판단할 수 있다"
+        ],
+        "must_include": [
+          "어떤 업무가 실제로 넘어왔는지, 그리고 업무량이 얼마나 늘었는지는 다른 자료가 있어야 판단할 수 있어요."
+        ],
+        "follow_ups_first_label": "실제 이관·업무량은 별도 자료",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H145_VAR2",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1028 2문장 변형 — 2025년 선택률 체크 안 한 업무와 2026년 비교, 실제 이관 여부",
+      "question": "2025년 행정업무 선택률에서 체크 안 한 업무가 있는데 그건 행정실이 맡은 걸까요? 2026년과 비교하면 차이가 큰데 실제로 이관된 걸로 봐야 하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[행정업무 선택률·미응답 민감도와 실제 이관 구분",
+          "4개년 동일 척도·실제 담당업무 이관·인과 확정 불가"
+        ],
+        "must_include": [
+          "어떤 업무가 실제로 넘어왔는지, 그리고 업무량이 얼마나 늘었는지는 다른 자료가 있어야 판단할 수 있어요."
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H145_GUARD_19",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1028 가드 — 19가지 중 10가지 선택 질문(109회차)은 기존 선택률 블록 유지(0회귀)",
+      "question": "행정업무 19가지 중 10가지가 선택된 학교는 제가 10개 담당하겠죠?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[지역별 행정업무 선택률"
+        ],
+        "prompt_not_includes": [
+          "[행정업무 선택률·미응답 민감도와 실제 이관 구분"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H145_GUARD_H124",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1028 가드 — 교원 수와 행정업무 종류(H124) 질문은 기존 블록 유지(0회귀)",
+      "question": "선생님 수가 적은 학교는 행정업무가 더 많나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_not_includes": [
+          "[행정업무 선택률·미응답 민감도와 실제 이관 구분"
+        ],
+        "follow_ups_first_label": "교원 수 적으면 행정업무 많나요?",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R123_H145_GUARD_RATE",
+      "group": "round123",
+      "level": 1,
+      "source": "123회차 1028 가드 — 2025년 부산 행정업무 선택률 질문은 기존 선택률 블록 유지(0회귀)",
+      "question": "2025년 부산 행정업무 선택률 알려줘",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[지역별 행정업무 선택률"
+        ],
+        "prompt_not_includes": [
+          "[행정업무 선택률·미응답 민감도와 실제 이관 구분"
+        ],
         "daily_used": 0
       }
     }
