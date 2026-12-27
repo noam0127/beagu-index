@@ -4147,3 +4147,88 @@ test("124회차: #1033 학교 만족 변화와 업무 변화(H149) · #1036 희�
   assert.ok(!getAssistantSystems().join("\n").includes("[2026 신산식 B안"));
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
+
+
+
+test("125회차: #1056 2023 조사 중 추가문항(H150) · #1057 과원·통폐합 보완 37 · #1058 교사 AI 수업도구·학생 개인정보 · #1065 문항 번호 오매칭 방지 · #1070 학교별 보기 평균·최다 보기 비율", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-27T22:40:00+09:00";
+  // ① #1056 H150 — 2023 조사 중 추가문항, 전체 응답자와 다른 분모
+  resetEdgeHarness();
+  const h1 = await askEdge("2023년 공문 관련 문항은 왜 응답자 수가 다른가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(h1.data.status, "service_answer");
+  assert.equal(h1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[2023 조사 중 추가문항 — 전체 응답자와 다른 분모(닷 훈련 122·H150)]"));
+  assert.ok(String(h1.data.message ?? "").includes("2023년에는 조사 중간에 몇몇 질문이 추가됐어요."));
+  assert.ok(String(h1.data.message ?? "").includes("그래서 당시 조사에 참여한 선생님 전체와 공문·수업시수에 답한 선생님 수는 달라요."));
+  assert.equal((h1.data.follow_ups || [])[0]?.label, "2023 추가문항 분모");
+  resetEdgeHarness();
+  const h2 = await askEdge("2023년 자료는 2024년과 비교할 수 있나요? 추가문항이 있다던데요", { level: 1, aiLevel: "basic" });
+  assert.equal((h2.data.follow_ups || [])[0]?.label, "2024년 자료와 비교");
+  resetEdgeHarness();
+  const hg = await askEdge("2023년부터 2026년까지 만족도 추세가 어떤가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[2023 조사 중 추가문항"));
+  // ② #1057 과원·통폐합 보완 37
+  resetEdgeHarness();
+  const s1 = await askEdge("학급이 줄어서 과원이 됐는데 제가 나가야 하나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(s1.data.status, "service_answer");
+  assert.equal(s1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[과원·통폐합 보완 37 — 과원·통폐합은 내 잘못이 아니다: 밀려나는 순서와 경력 합산 보호의 시도 차이(뮤즈 시도 전보·교류 보완 37)]"));
+  assert.ok(String(s1.data.message ?? "").includes("과원 상담은 먼저 사유(통·폐합·학급감축·정원조정)와 시도·지원청을 확인해야 해요."));
+  assert.equal((s1.data.follow_ups || [])[0]?.label, "과원 시 누가 먼저 나가나");
+  resetEdgeHarness();
+  const s2 = await askEdge("과원으로 옮기면 전임교 경력이 합산되나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(s2.data.message ?? "").includes("경력 합산도 갈려요 — 부산은 본인 희망으로 최초 정기전보 때 1회 선택, 진안은 전후 근무기간 합산이 원칙(교사 5년까지 역순), 순천 통폐합은 만료자와 동일하게 인정해요."));
+  assert.equal((s2.data.follow_ups || [])[0]?.label, "과원 경력 합산 방식");
+  resetEdgeHarness();
+  const s3 = await askEdge("정년이 1년 남았는데 과원이라 옮기래요, 가능한가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(s3.data.message ?? "").includes("정년 보호는 갈려요 — 진안은 과원 시 정년 잔여 2년 미만 전보 제한에서 제외되고, 순천 정원조정은 정년 1년 이내 교사를 예외로 해요."));
+  assert.equal((s3.data.follow_ups || [])[0]?.label, "과원 정년 보호");
+  resetEdgeHarness();
+  const s4 = await askEdge("부산에서 학급이 줄어서 과원이 됐어요. 오래 있었다고 남을 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[과원·통폐합 보완 37"));
+  assert.equal((s4.data.follow_ups || [])[0]?.label, "부산 과원 전출 순서와 경력 합산");
+  // ③ #1058 교사 AI 수업도구
+  resetEdgeHarness();
+  const a1 = await askEdge("AI로 학급 앱을 만들었는데 학생 이름·성적·상담기록을 넣어도 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(a1.data.status, "service_answer");
+  assert.equal(a1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[교사가 AI로 수업도구를 만들 때 — 안내서 발간≠내 앱 승인, 학생 개인정보는 개발 재료가 아니다(뮤즈 상담·시의성 훈련 2026-12-27)]"));
+  assert.ok(String(a1.data.message ?? "").includes("서울교육청 안내서가 나왔다고 선생님 앱까지 승인된 건 아니에요 — 안내서는 개발 원칙을 제시한 자료예요."));
+  assert.ok(String(a1.data.message ?? "").includes("학생 이름이나 성적, 상담 내용은 AI 도구 시험 재료로 넣지 마시고 가짜 자료로 먼저 시험해 보세요."));
+  assert.equal((a1.data.follow_ups || [])[0]?.label, "학생 정보 입력 기준");
+  resetEdgeHarness();
+  const a2 = await askEdge("MCP 자가점검을 통과하면 안전한가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(a2.data.message ?? "").includes("자가점검 도구를 썼다는 사실만으로 안전이 보장됐다고 말할 수 없어요."));
+  assert.equal((a2.data.follow_ups || [])[0]?.label, "사용 전 네 가지 점검");
+  resetEdgeHarness();
+  const ag = await askEdge("생기부 문장을 AI로 윤문해도 되나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[교사가 AI로 수업도구를 만들 때"));
+  // ④ #1065 문항 번호 오매칭 방지
+  resetEdgeHarness();
+  const q1 = await askEdge("2023년 Q12랑 2024년 Q12는 같은 질문인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(q1.data.status, "service_answer");
+  assert.equal(q1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[조사 문항 번호와 연도별 의미 — 같은 번호 ≠ 같은 문항(닷 훈련 123)]"));
+  assert.ok(String(q1.data.message ?? "").includes("번호가 같아도 같은 내용은 아닙니다."));
+  assert.ok(String(q1.data.message ?? "").includes("2023년에는 교직원 사이의 갈등을 묻던 문항이고, 2024년에는 학생 분리 방식을 물었어요."));
+  assert.equal((q1.data.follow_ups || [])[0]?.label, "2023·2024 Q12 차이");
+  resetEdgeHarness();
+  const q2 = await askEdge("2024년 Q12에서 3번 보기는 무슨 뜻인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal((q2.data.follow_ups || [])[0]?.label, "2024 학생 분리 3번 보기");
+  // ⑤ #1070 학교별 보기 평균·최다 보기 비율
+  resetEdgeHarness();
+  const v1 = await askEdge("학교별 보기 비율 평균과 최다 보기 비율이 다른데 왜 그런가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(v1.data.status, "service_answer");
+  assert.equal(v1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[학교별 보기 평균과 학교별 최다 보기의 비율 — 계산 방식이 다른 두 통계(닷 훈련 124)]"));
+  assert.ok(String(v1.data.message ?? "").includes("두 숫자는 계산 방식이 달라요 — 학교마다 선택 비율을 낸 뒤 똑같은 무게로 평균낸 값과, 학교마다 가장 많이 나온 답(최다 보기)을 하나씩 골라 세어 본 비율이에요."));
+  assert.equal((v1.data.follow_ups || [])[0]?.label, "평균과 최다 보기 비율 차이");
+  resetEdgeHarness();
+  const v2 = await askEdge("학교별 평균 비율을 보면 그 일을 하는 학교 비율인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal((v2.data.follow_ups || [])[0]?.label, "학교 보급률과 다른 통계");
+  resetEdgeHarness();
+  const vg = await askEdge("유효응답 30건·집계학교 35개교면 35교의 유효 평균이죠?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[학교별 보기 평균과 학교별 최다 보기의 비율"));
+  assert.equal(vg.data.intent, "service_faq");
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+});
