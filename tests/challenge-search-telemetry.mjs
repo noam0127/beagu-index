@@ -132,7 +132,7 @@ const visitRetrySource=read('js/visit-stats.js');
 assert.match(visitRetrySource,/const current=\{body:\{action:'visit',visitor,event,page,\.\.\.dimensions,entry_page:rawPage\},day:day\(\)\}/,'Capture event and dimensions once');
 assert.match(visitRetrySource,/for\(const item of \[\.\.\.queue\]\)\{\s*for\(let attempt=0;[\s\S]*?await invokeTelemetry\(item\.body\)/,'Reuse queued event body for retries');
 assert.match(read('js/visit-stats.js'),/Number.isSafeInteger/,'Do not invent visit totals');
-assert.match(read('js/challenge.js'),/participantNo\.textContent = '순번 조회 실패'/,'Show a retryable ordinal error');
+assert.match(read('js/challenge.js'),/participantNo\.textContent = error && error\.noChallengeRecord \? '순번 없음' : '순번 조회 실패'/,'Show a retryable ordinal error (v2.02.30d: 참여 기록 없음은 순번 없음)');
 assert.doesNotMatch(home,/방문한 선생님/);
 for(const period of ['today','month','total'])assert.equal(home.includes('data-stat="'+period+'"'),!minimal,'visitor counter visibility '+period);if(minimal)assert.match(read('admin.html'),/data-site="estimated_unique_visitors"/);
 assert.doesNotMatch(read('home.html'),/자료 공개 기준/);

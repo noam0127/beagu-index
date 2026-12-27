@@ -174,11 +174,11 @@
           </button>
         </div>
         <div class="beagu-bw-hud-exp">
-          <div class="beagu-bw-hud-exp-track" id="beaguBwHudExpBar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <span class="beagu-bw-hud-exp-fill" id="beaguBwHudExpFill"></span>
-          </div>
           <span class="beagu-bw-hud-exp-text" id="beaguBwHudExpText">EXP 0.00%</span>
           <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory" aria-label="인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요">🎒 인벤토리</a>
+        </div>
+        <div class="beagu-bw-hud-exp-track" id="beaguBwHudExpBar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="beagu-bw-hud-exp-fill" id="beaguBwHudExpFill"></span>
         </div>
         <span class="beagu-bw-hud-copy-status" id="beaguBwHudCopyStatus" role="status" aria-live="polite"></span>
       </div>

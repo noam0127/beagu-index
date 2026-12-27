@@ -138,11 +138,11 @@
 .beagu-bw-anim{animation:beaguBwFloat 2.8s ease-in-out infinite,beaguBwBreathe 3.6s ease-in-out infinite}
 @keyframes beaguBwBreathe{0%,100%{filter:drop-shadow(0 0 0 rgba(124,166,255,0))}50%{filter:drop-shadow(0 3px 6px rgba(124,166,255,.45))}}
 /* v2.02.30a 만화책 말풍선 — 꼬리가 볼리(캐릭터) 머리 바로 위를 가리킨다. 말풍선 너비는 글자에 맞춰 늘고(containing block=버튼 폭에 갇히지 않게 width:max-content), 꼬리 중심은 아래 --bw-tail-x(데스크탑 캐릭터 가운데=오른쪽에서 96px·모바일 28px)에 맞춘 회전 사각형이다. */
-.beagu-bw-bubble{--bw-tail-x:86px;display:flex;align-items:center;gap:6px;position:absolute;right:0;bottom:calc(100% + 15px);width:max-content;max-width:min(280px,calc(100vw - 36px));padding:7px 7px 7px 13px;border-radius:18px;background:#fff;border:1px solid #bfd3f1;box-shadow:0 10px 24px rgba(18,45,83,.2);opacity:0;transform:translateY(8px) scale(.86);transform-origin:calc(100% - var(--bw-tail-x) - 10px) 100%;transition:opacity .22s ease,transform .22s ease;pointer-events:none;z-index:3}
-.beagu-bw-bubble::before{content:"";position:absolute;right:var(--bw-tail-x);bottom:-11px;width:20px;height:20px;background:#fff;border-right:1px solid #bfd3f1;border-bottom:1px solid #bfd3f1;border-bottom-right-radius:6px;transform:rotate(45deg);box-shadow:5px 5px 7px -4px rgba(18,45,83,.18);pointer-events:none}
+.beagu-bw-bubble{--bw-tail-x:21px;display:flex;align-items:center;gap:6px;position:absolute;right:0;bottom:calc(100% + 18px);width:max-content;max-width:min(268px,calc(100vw - 36px));padding:10px 8px 10px 15px;border-radius:18px 18px 5px 18px;background:#fffdf4;border:2.5px solid #17325c;box-shadow:4px 4px 0 rgba(23,50,92,.22);opacity:0;transform:translateY(8px) scale(.82) rotate(-1.5deg);transform-origin:calc(100% - var(--bw-tail-x)) 100%;transition:opacity .16s ease,transform .24s cubic-bezier(.2,1.6,.4,1);z-index:2;pointer-events:none}
+.beagu-bw-bubble::before{content:"";position:absolute;right:var(--bw-tail-x);bottom:-14px;width:22px;height:22px;background:#fffdf4;border-right:2.5px solid #17325c;border-bottom:2.5px solid #17325c;border-bottom-right-radius:3px;transform:rotate(45deg);pointer-events:none;z-index:-1}
 .beagu-bw-bubble.is-show{opacity:1;transform:none;pointer-events:auto}
-@media (max-width:600px){.beagu-bw-bubble{--bw-tail-x:18px}}
-.beagu-bw-bubble-text{border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:800;line-height:1.45;color:#17325c;text-align:left;cursor:pointer;word-break:keep-all}
+@media (max-width:600px){.beagu-bw-bubble{--bw-tail-x:19px}}
+.beagu-bw-bubble-text{border:0;background:none;padding:0;font:inherit;font-size:13.5px;font-weight:800;line-height:1.4;letter-spacing:-.01em;color:#17325c;text-align:left;cursor:pointer;word-break:keep-all}
 .beagu-bw-bubble-text:hover{text-decoration:underline}
 .beagu-bw-bubble-mute{flex:none;width:22px;height:22px;border:0;border-radius:50%;background:#eef3fb;color:#5a6b82;font-size:11px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .beagu-bw-bubble-mute:hover{background:#e2ebf8}
@@ -198,9 +198,9 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
 .beagu-bw-hud-member:focus-visible,.beagu-bw-hud-inv:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .beagu-bw-hud-member-label{flex:none}
 .beagu-bw-hud-member-value{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:.01em;color:#17325c}
-.beagu-bw-hud-exp{display:flex;flex-direction:row;align-items:center;gap:5px}
+.beagu-bw-hud-exp{display:flex;flex-direction:row;justify-content:flex-end;align-items:center;gap:6px;margin-top:1px}
 .beagu-bw-hud-exp-text{flex:none;font-size:10px;font-weight:900;color:#2b4a1e;letter-spacing:.01em;white-space:nowrap;text-shadow:0 1px 0 #fff}
-.beagu-bw-hud-exp-track{display:block;flex:1 1 44px;width:44px;min-width:30px;height:9px;border-radius:4px;background:#2c3a2a;border:1px solid #16211a;box-shadow:inset 0 1px 2px rgba(0,0,0,.45);overflow:hidden;padding:1px}
+.beagu-bw-hud-exp-track{display:block;width:100%;height:9px;margin-top:2px;border-radius:4px;background:#2c3a2a;border:1px solid #16211a;box-shadow:inset 0 1px 2px rgba(0,0,0,.45);overflow:hidden;padding:1px}
 .beagu-bw-hud-exp-fill{display:block;height:100%;width:0%;border-radius:2px;background:linear-gradient(180deg,#fff36b 0%,#ffe000 48%,#8bd93c 100%);box-shadow:0 0 4px rgba(255,224,0,.7);transition:width .3s ease}
 .beagu-bw-hud-inv{flex:none;display:block;font-size:9.5px;font-weight:700;line-height:1.25;color:#18499b;text-decoration:none;word-break:keep-all;white-space:nowrap}
 .beagu-bw-hud-inv:hover{text-decoration:underline}
