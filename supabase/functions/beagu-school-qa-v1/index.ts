@@ -6980,7 +6980,7 @@ async function buildLv0FeedCardPublicBlock(school: SchoolPublicRow): Promise<str
     lines.push("2025년 공개 배구지수 백분위는 2025년 조사 비교집단 안에서의 상대 위치예요 — 높을수록 교사 부담이 상대적으로 크다는 방향으로 읽고, 점수·순위가 아니에요. 2026년 백분위는 아직 공개 전이에요.");
   }
   if (meanPct) {
-    lines.push("역대 평균은 공개된 연도별 백분위를 같은 비중으로 평균한 값이에요(홈 피드카드와 같은 값). 연도별 추세·변화는 Lv.1에서 확인할 수 있어요.");
+    lines.push("역대 평균은 공개된 연도별 백분위를 같은 비중으로 평균한 값이에요(홈 피드카드와 같은 값 — 2026년 공개 승인 값이 있으면 함께 포함돼요). 연도별 추세·변화는 Lv.1에서 확인할 수 있어요.");
   } else {
     lines.push("역대 평균은 공개된 연도별 백분위가 없어 확인된 값이 없어요 — 0점이나 낮은 점수가 아니에요.");
   }
@@ -13971,6 +13971,33 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
         remaining: usage?.remaining ?? null,
         limit: dailyLimit,
         resets_at: usage?.resets_at ?? null,
+      });
+    }
+  }
+
+  // 4-1-z) 116회차 스티어링(석담님 13:34 확정) — 단일 학교 역대 평균(2023~2026 공개 배구지수 백분위 평균)은
+  //        Lv.0·비회원도 공개 정보. 「해강초 역대 평균 배구지수 알려줘」류가 AI interpretation으로 새어
+  //        "역대 지수는 볼 수 없다"로 닫히지 않게 규칙 경로(trend·metric percentile)로 바로 답한다(한도 미차감).
+  //        연도별 추세·변화 질문은 여기서 잡지 않는다(기존 Lv.1 잠금 유지).
+  if (!rule.ok && !STATISTICS_SIGNAL_RE.test(question)
+      && /(?:역대\s*(?:평균|백분위\s*평균|배구지수\s*평균)|평균\s*배구지수|배구지수\s*역대\s*평균)/u.test(question)
+      && !/(?:변화|추세|시계열|작년|재작년|올랐|올라|떨어|내렸|하락|상승|4년|사년|연도별|어떻게\s*변|달라졌|변했|흐름|개선|악화)/u.test(question)) {
+    const meanSq = extractSchoolQuery(question);
+    if (meanSq.ok && meanSq.schoolQuery) {
+      const meanUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+      const meanFields = { remaining: meanUsage?.remaining ?? null, limit: dailyLimit, resets_at: meanUsage?.resets_at ?? null };
+      return await answerExtendedPlan({
+        question,
+        identityNoticeShownKind,
+        plan: { intent: "trend", metric: "percentile", questionKey: null, schoolQuery: meanSq.schoolQuery, sido: null, sigungu: null, year: null },
+        caller,
+        userLevel,
+        matchedBy: "rule",
+        aiLevel,
+        charged: false,
+        dailyLimit,
+        usageFields: meanFields,
+        basePayload,
       });
     }
   }

@@ -4094,8 +4094,10 @@ test("116회차 소스 계약: ① 아케이드 FAQ 제목 불일치 수정(arca
   assert.ok(src.includes("async function fetchLv0PublishedPercentileMean("));
   assert.ok(src.includes('"beagu_home_feed_means_v1"'));
   assert.ok(src.includes("| 역대 평균(2023~2026 공개 배구지수 백분위 평균) |"));
-  assert.ok(src.includes("역대 평균은 공개된 연도별 백분위를 같은 비중으로 평균한 값이에요(홈 피드카드와 같은 값)"));
+  assert.ok(src.includes("역대 평균은 공개된 연도별 백분위를 같은 비중으로 평균한 값이에요(홈 피드카드와 같은 값 — 2026년 공개 승인 값이 있으면 함께 포함돼요)"));
   assert.ok(src.includes("연도별 추세·변화율은 안내하지 않아요 — 연도별 흐름은 Lv.1에서 확인할 수 있어요"));
+  assert.ok(src.includes("단일 학교 역대 평균(2023~2026 공개 배구지수 백분위 평균)은"));
+  assert.ok(src.includes("plan: { intent: \"trend\", metric: \"percentile\", questionKey: null, schoolQuery: meanSq.schoolQuery"));
   for (const id of ["R116_LV0_FEED_CARD_MEAN", "R116_LV0_TREND_MEAN_ANSWERED", "R116_LV0_TREND_CHANGE_STILL_LOCKED", "R116_LV0_FEED_CARD_MEAN_MISSING", "R116_LV0_LOCK_MSG_MEAN_PUBLIC"]) {
     assert.ok(r116.some((c) => c.id === id), id);
   }

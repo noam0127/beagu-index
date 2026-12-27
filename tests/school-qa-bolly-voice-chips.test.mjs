@@ -3444,7 +3444,9 @@ test("116회차 스티어링(13:34): Lv.0 역대 평균(2023~2026 공개 배구�
   setAiOutput("해강초 역대 평균 배구지수 알려줘", { intent: "trend", metric: "percentile", questionKey: null, schoolQuery: "해강초", sido: null, sigungu: null, year: null });
   const meanTrend = await askEdge("해강초 역대 평균 배구지수 알려줘", { level: 0, aiLevel: "basic" });
   assert.equal(meanTrend.data.status, "answered");
+  assert.equal(meanTrend.data.intent, "trend");
   assert.ok(String(meanTrend.data.message ?? "").includes("역대 평균(2023~2026 공개 배구지수 백분위 평균)은 백분위 47.2%"));
+  assert.equal(getUsage().used, 0); // AI를 부르지 않는 규칙 경로 — 한도 미차감
   // ③ 연도별 추세·변화 질문은 기존대로 Lv.1 잠금 + 잠금 안내에 역대 평균 공개 정보 문장
   resetEdgeHarness();
   setAiOutput("해강초 연도별로 어떻게 변했어?", { intent: "trend", metric: "percentile", questionKey: null, schoolQuery: "해강초", sido: null, sigungu: null, year: null });
