@@ -744,7 +744,7 @@
       const url = URL.createObjectURL(blob);
       try { link.href = url; link.download = name; link.hidden = true; document.body.append(link); link.click(); }
       finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); }
-      paintStatus('회원증 PNG 다운로드를 요청했습니다.');
+      paintStatus('회원증을 저장했어요.');
     } catch (_) {
       paintStatus('회원증을 저장하지 못했습니다. 다시 시도해 주세요.');
     } finally {
@@ -984,6 +984,16 @@
   window.addEventListener('pageshow', (event) => { if (event.persisted) void load(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && state.summary) void load(); });
 
+  // v2.02.30d(석담님 지시): 회원증 아래 「경험치 모으는 방법」 버튼 — 해당 안내 칸(접힌 details)을 열고 그 자리로 이동한다.
+  document.querySelectorAll('[data-mc-earn-open]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const panel = byId(btn.dataset.mcEarnOpen);
+      if (!panel) return;
+      if (panel.tagName === 'DETAILS') panel.open = true;
+      const focus = btn.dataset.mcEarnFocus ? byId(btn.dataset.mcEarnFocus) : null;
+      (focus || panel).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
   // 첫 상태 확인: 토큰이 있으면 배지 검증 이벤트를 기다리지 않고 바로 불러온다.
   void load(true);
 })();

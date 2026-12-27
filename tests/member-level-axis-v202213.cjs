@@ -45,8 +45,10 @@ check('level 2 description', stops[2].body.includes('설문 2~5스테이지 또�
 check('here marker appears exactly 3 times (hidden unless current)', (panel.match(/beagu-mc-axis-here">지금 여기/g) || []).length === 3);
 
 check('hint is one-line axis-now', panel.includes('<p class="beagu-mc-axis-now" id="memberCardHint">'));
-check('note line explains 보유/경험치 distinction', panel.includes('레벨은 ✨ 경험치(EXP)로만 정해지고, 스토어에서는 🏐 보유 배구공만 차감돼요.') && html.includes('✨ 경험치(EXP)는 레벨을 정하는 기준이라 스토어에서 사용해도 줄지 않고, 🏐 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요.'));
-check('balls row shows 보유 + 누적 side by side', html.includes('id="memberCardBalls"') && html.includes('id="memberCardEarned"') && html.includes('id="memberCardBallsNote"'));
+// v2.02.30a #1935: 회원증 카드 아래 설명 텍스트(#memberCardBallsNote) 삭제 — 축 안내(axis-note)는 유지.
+check('note line explains 보유/경험치 distinction', panel.includes('레벨은 ✨ 경험치(EXP)로만 정해지고, 스토어에서는 🏐 보유 배구공만 차감돼요.'));
+check('member-card EXP explanation text removed (#1935)', !html.includes('memberCardBallsNote') && !html.includes('경험치(EXP)는 레벨을 정하는 기준이라 스토어에서 사용해도 줄지 않고, 🏐 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요. 경험치는') && !css.includes('.beagu-mc-balls-note'));
+check('balls row shows 보유 + 누적 side by side', html.includes('id="memberCardBalls"') && html.includes('id="memberCardEarned"'));
 check('gate copy present in panel', panel.includes('설문 1스테이지를 마치거나 적립코드를 등록해야'));
 check('game 1,000-point copy present (terms)', html.includes('1,000점당'));
 check('js gate helper + earned(EXP) display', js.includes('LEVEL_GATE_REASONS') && js.includes('levelGateOpen') && js.includes("earnedEl.textContent = fmt(earned) + ' EXP'"));
@@ -63,8 +65,8 @@ check('member number auto-issue toggle/button kept', html.includes('id="memberNu
 check('toggles unchanged count (6 member toggles)', (html.match(/class="beagu-mc-panel beagu-mc-toggle(?: |")/g) || []).length >= 6);
 
 // 캐시 키
-check('css cache key v202228o', html.includes('styles/beagu-member-card-v1.css?v=20261227-v202228o'));
-check('js cache key v202228p', html.includes('js/beagu-member-card-v1.js?v=20261227-v202228p'));
+check('css cache key v202230a', html.includes('styles/beagu-member-card-v1.css?v=20261227-v202230d'));
+check('js cache key v202228p', html.includes('js/beagu-member-card-v1.js?v=20261227-v202230d'));
 check('css key not on store.html contract', read('store.html').includes('styles/beagu-member-card-v1.css?v='));
 
 // ── 2. CSS ──────────────────────────────────────────────────────────────────

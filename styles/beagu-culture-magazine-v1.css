@@ -51,10 +51,13 @@ body.culture-magazine{background:#f5f8fc;color:#19344f;font-family:system-ui,-ap
 .culture-article-body strong{font-weight:750}
 .culture-article-body blockquote{border-left:3px solid #6292b9;margin:1.3em 0;padding:3px 16px;background:#f6faff;color:#4e677b}
 .culture-article-body hr{border:0;border-top:1px solid #dce5ef;margin:22px 0}
-.culture-table-wrap{max-width:100%;overflow-x:auto;margin:22px 0}
-.culture-article-body table{width:100%;border-collapse:collapse;font-size:.91rem;line-height:1.5}
-.culture-article-body td,.culture-article-body th{text-align:left;border-bottom:1px solid #dce5ef;padding:12px 10px}
-.culture-article-body th{background:#f2f7fc;color:#284e69}
+/* Published tables: Korean words stay whole, short values such as 61.7% never split, and wide tables scroll sideways. */
+.culture-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;margin:22px 0}
+.culture-article-body table{width:100%;border-collapse:collapse;font-size:.91rem;line-height:1.55;overflow-wrap:normal}
+.culture-article-body td,.culture-article-body th{text-align:left;border-bottom:1px solid #dce5ef;padding:11px 12px;vertical-align:top;word-break:keep-all;overflow-wrap:break-word}
+.culture-article-body th{background:#f2f7fc;color:#284e69;font-weight:700;text-wrap:balance}
+.culture-article-body td{font-variant-numeric:tabular-nums}
+@media(max-width:520px){.culture-article-body table{font-size:.86rem}.culture-article-body td,.culture-article-body th{padding:9px 8px}}
 .culture-article-body ul,.culture-article-body ol{padding-left:24px}
 .culture-source{margin:24px 0 0;padding:18px 0 4px;border-top:1px solid #dce6ef}
 .culture-source summary{font-weight:800;cursor:pointer;color:#305977;min-height:40px}

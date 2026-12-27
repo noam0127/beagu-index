@@ -295,6 +295,8 @@ body.beagu-page-challenge .challenge-membercard-banner .action:active{transform:
 body.beagu-page-challenge .challenge-membercard-banner .action:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
 @media(max-width:520px){body.beagu-page-challenge .challenge-membercard-banner{padding:16px;border-radius:18px}body.beagu-page-challenge .challenge-membercard-banner .action{width:100%}}
 @media(prefers-reduced-motion:reduce){body.beagu-page-challenge .challenge-membercard-banner .action{transition:none}}
+/* v2.02.30a #1934: 보상 +N 배지 (설문 최대 +320 · 유효 추천 1명당 +100 🏐). v2.02.30d: /명 → 1명당 */
+.beagu-reward-badge{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:1px 7px;border-radius:999px;background:#eaf2ff;border:1px solid #b9d0f4;color:#16418a;font-size:11px;font-weight:900;line-height:1.5;white-space:nowrap;letter-spacing:-.01em}
 </style>
 </head>
 <body class="beagu-ui-page beagu-page-challenge">
@@ -309,7 +311,7 @@ body.beagu-page-challenge .challenge-membercard-banner .action:focus-visible{out
   </section>
   <section id="challengePublicPreview" hidden aria-labelledby="challengePublicTitle">
     <div class="clean-welcome"><svg class="clean-welcome-icon" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><circle cx="24" cy="17" r="12" fill="none" stroke="#5076ab" stroke-width="3"/><path d="M17 27 13 43 24 37 35 43 31 27" fill="none" stroke="#5076ab" stroke-width="3" stroke-linejoin="round"/></svg><h2 id="challengePublicTitle">선생님의 참여를 기다립니다.</h2><p>조사에 참여하고 나만의 참여 인증서를 받아보세요.</p>
-    <div class="clean-public-actions"><a class="action" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 배구지수 조사 참여</a><button type="button" class="action secondary" id="challengePublicAuth">회원번호 인증</button></div></div>
+    <div class="clean-public-actions"><a class="action" href="/go/survey/" target="_blank" rel="noopener noreferrer">2026 배구지수 조사 참여 <span class="beagu-reward-badge">🏐 최대 +320</span></a><button type="button" class="action secondary" id="challengePublicAuth">회원번호 인증</button></div></div>
     <h3 class="clean-preview-heading">참여 인증서 미리보기</h3><div class="clean-locked-preview" aria-label="잠긴 참여 인증서 미리보기"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="22" width="26" height="20" rx="5" fill="none" stroke="#96a2b5" stroke-width="3"/><path d="M17 22v-7a7 7 0 0 1 14 0v7" fill="none" stroke="#96a2b5" stroke-width="3"/></svg><span>참여순번</span><strong class="clean-locked-ordinal">No. ———</strong><span>회원번호 인증 후 확인할 수 있습니다.</span></div>
   </section>
   <section id="challengeAccessPanel" class="challenge-access-panel beagu-auth-card beagu-levelup-card" aria-labelledby="challengeAccessTitle">
@@ -391,7 +393,7 @@ body.beagu-page-challenge .challenge-membercard-banner .action:focus-visible{out
         <button id="challengeReferralRetry" type="button" class="challenge-identity-copy" hidden>링크 다시 확인</button>
       </div>
       <aside class="challenge-referral-count-card" aria-label="유효 추천 횟수">
-        <h3>유효 추천 횟수</h3>
+        <h3>유효 추천 횟수 <span class="beagu-reward-badge">1명당 +100 🏐</span></h3>
         <strong id="challengeReferralCount" aria-live="polite">확인 중</strong>
         <div id="challengeMilestoneProgress" role="progressbar" aria-label="유효 추천 1건 목표" aria-valuemin="0" aria-valuemax="1"><span></span></div>
         <p id="togetherReferralState" aria-live="polite">추천 확인 중</p>
@@ -399,13 +401,12 @@ body.beagu-page-challenge .challenge-membercard-banner .action:focus-visible{out
       </aside>
     </div>
   </section>
-  <details class="court-box desktop-mission" data-html2canvas-ignore="true">
+  <details class="court-box desktop-mission" id="challengeSiteInvite" data-html2canvas-ignore="true">
     <summary>나의 전용 초대 링크</summary>
-    <p>동료에게 링크를 보내 사이트에 초대할 수 있습니다.</p>
-    <div class="invite-controls"><label>초대 링크 <input disabled value="발급 전"></label><button type="button" disabled>초대권 복사</button></div>
-    <p>사용 횟수 — · 초대 한도 <strong id="inviteLimit">확인 중</strong></p>
-    <p>Lv.0 없음 · Lv.1 3회 · Lv.2 15회 · Lv.3 30회</p>
-    <strong>3.0 업데이트 이후 활성화됩니다.</strong>
+    <p>동료에게 링크를 보내 사이트에 초대할 수 있습니다. 초대받은 동료가 처음 방문하면 <span class="beagu-reward-badge">1명당 +10 🏐</span></p>
+    <div class="invite-controls"><label>초대 링크 <input id="challengeSiteInviteLink" type="text" readonly placeholder="회원번호로 로그인하면 만들어져요" spellcheck="false" autocomplete="off"></label><button id="copyChallengeSiteInvite" type="button" disabled>초대 링크 복사</button></div>
+    <p id="challengeSiteInviteFeedback" class="challenge-identity-feedback" role="status" aria-live="polite">초대 링크를 확인하고 있어요.</p>
+    <p>초대 한도 <strong id="inviteLimit">확인 중</strong> · Lv.0 없음 · Lv.1 3회 · Lv.2 15회 · Lv.3 30회</p>
   </details>
   <details class="court-box desktop-mission">
     <summary>인증수준</summary>
@@ -442,12 +443,13 @@ body.beagu-page-challenge .challenge-membercard-banner .action:focus-visible{out
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="js/challenge-clean-court-v12303.js?v=12603-r7"></script>
 <script src="js/beagu-challenge-shot-v1.js?v=20261210-dev0663"></script>
-<script src="js/challenge.js?v=20261226-v202225"></script>
+<script src="js/challenge.js?v=20261227-v202230d"></script>
 <script src="js/beagu-levelup-celebration-v1.js?v=20261226-v202228i"></script>
 <script src="js/challenge-referral-v1.js?v=20261226-v202225"></script>
+<script src="js/challenge-invite-v1.js?v=20261227-v202230d"></script>
 <script src="js/challenge-access-v1.js?v=20261226-v202225"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261227-v202228q"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261227-v202230d"></script>
 </body>
 </html>
 

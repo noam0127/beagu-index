@@ -8530,6 +8530,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 378,
+      "version": "v2.02.31",
+      "name": "네온과 현장의 기록을 여는 코트",
+      "scope": "네온과 현장의 기록을 여는 코트 · 경험치(EXP) 400을 모으면 Lv.3이 열려 회원증 디자인 «네온 스매시»를 쓰고, 학교 상세 하단에서 역대 주관식 정보를 읽고 댓글을 남길 수 있습니다. 댓글은 저장한 뒤 AI가 한 문장으로 요약·검토해 게시하고 경험치 20·배구공 20을 드립니다. 레벨2 전용 게임 「볼리 토스」를 플레이 메뉴에 더하고, 홈 추천피드와 데스크탑 둘러보기 주제 행이 빨리 뜨게 다듬었습니다.",
+      "scope_type": "level3-neon-subjective-bolly-toss-speed",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v202231-local-batch",
+      "baseline_sha": "3fcb3cab3db7e2c11876d1092f8ce1c2a8c9d8c9",
+      "dependencies": [
+        "v2.02.30"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

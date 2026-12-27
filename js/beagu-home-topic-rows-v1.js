@@ -178,14 +178,15 @@ addRanked('school-sea',74,'망망대해',
 // 벽지 209·접적 56 = 323 schools, exact school id match). Research-school
 // designation and 교육실습협력학교 assignment are NOT the same fact as
 // 승진가산점 인정, so they are not included here. No score, period or
-// preference is shown or implied. Order 5 is free (known school orders:
+// preference is shown or implied. v2.02.30a #1936: order 5(상단고정)→51. Known orders:
 // 10,20,25,35,50,52,54,56,58,60,64,66,68,69,70,72,74,90,110,140+;
 // honor 45,65,85; region 30,40,42,44,47,48,57,60,62,76,80,100).
 const promotionCounts={도서:0,벽지:0,접적:0};
 for(const v of Object.values(PROMOTION_DESIGNATION_2026))if(v in promotionCounts)promotionCounts[v]++;
 const promotionEntries=ordered.filter(r=>Object.prototype.hasOwnProperty.call(PROMOTION_DESIGNATION_2026,r.id));
 if(promotionEntries.length){
- topics.push({id:'school-promotion-points',order:5,title:'승진가산점이 있는 학교',
+ // v2.02.30a #1936: 주제피드 상단고정 해제 — order 5(맨 위 고정)→51(관심 지역 주제 다음·기본 순서).
+ topics.push({id:'school-promotion-points',order:51,title:'승진가산점이 있는 학교',
   description:'2026년 3월 1일 시행 법정 승진가산점 지정(도서·벽지·접적)이 확인된 초등학교 '+promotionEntries.length.toLocaleString('ko-KR')+'개교예요(도서 '+promotionCounts.도서+'·벽지 '+promotionCounts.벽지+'·접적 '+promotionCounts.접적+'). 단순 연구학교 지정이나 교육실습협력학교 배정은 승진가산점 인정과 다른 사실이라 이 주제에 넣지 않았어요. 학교별 점수·기간·인정 요건은 소속 교육청 평정 규정과 Lv.2 학교 카드에서 확인하세요. 지정 사실은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.',
   link:{label:'볼리에게 승진가산점 물어보기 →',href:'school-qa.html?ask='+encodeURIComponent('승진가산점이 있는 학교는 어떻게 확인하나요?')},
   entries:promotionEntries});
@@ -397,17 +398,27 @@ function regionTopics(args,core,similar){
   const entries=officeByRatio(key,direction);
   if(entries.length>=4)rows.push({id,order,title,description,entries});
  }
- if(teacherMix)rows.push({id:'region-teacher-mix',order:57,title:'교원 구성이 다른 지역',
-  description:'2026년 학교알리미 공시 기준 2급 정교사 비율의 학교평균이 전국 학교평균('+(Math.round(teacherMix.mean*10)/10).toLocaleString('ko-KR')+'%)과 차이가 큰 교육지원청부터 모았어요. 각 학교 비율의 분모는 전체 교원 수이고, 학교평균이라 전체 교원을 합산한 비율과는 달라요. '+eligibility+' 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',
-  entries:teacherMix.entries});
+ if(teacherMix){
+  // v2.02.30d(석담님 지시): 「교원 구성이 다른 지역」 — 무엇이 어떻게 다른지 숫자로 바로 읽히게 적는다.
+  const mixRef=Math.round(teacherMix.mean*10)/10;
+  const mixDiffs=teacherMix.entries.map(r=>(r.facts?.['second_grade_teacher_ratio']?.value??mixRef)-teacherMix.mean);
+  const mixLo=Math.round(Math.min(0,...mixDiffs)*10)/10,mixHi=Math.round(Math.max(0,...mixDiffs)*10)/10;
+  const mixRange=(mixHi>0?'높은 곳은 전국 평균보다 최대 +'+pct(mixHi)+'%p(2급 정교사 비중이 큰 곳 = 신규·저연차 선생님이 많은 쪽)':'')
+   +(mixHi>0&&mixLo<0?' · ':'')+(mixLo<0?'낮은 곳은 최대 '+pct(mixLo)+'%p(1정 교사 비중이 큰 곳 = 경력 선생님이 많은 쪽)':'');
+  rows.push({id:'region-teacher-mix',order:57,title:'교원 구성이 다른 지역',
+   description:'2026년 학교알리미 공시의 교육지원청별 「학교별 비율 평균 2급 정교사 비율」이 전국 학교평균('+pct(mixRef)+'%)과 차이가 큰 곳부터 모았어요. '
+    +(mixRange?'무엇이 다른지: '+mixRange+'. ':'')
+    +'2급 정교사 비율은 2급 자격 교사 수 ÷ 전체 교원 수예요. 각 학교 비율의 분모는 전체 교원 수이고, 학교평균이라 전체 교원을 합산한 비율과는 달라요. '+eligibility+' 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',
+   entries:teacherMix.entries});
+ }
  if(mixEntries.length>=4)rows.push({id:'region-establishment-mix',order:62,title:'설립유형이 섞인 지역',
   description:'공개 학교명부에서 공립과 사립·국립 학교가 함께 있는 교육지원청을 사립·국립 비중이 높은 순서로 모았어요. 분모는 설립구분이 확인된 학교 수이고(관할 10개교 이상만 비교), 전국 구성은 공립 '+establishment.공립.toLocaleString('ko-KR')+'개교·사립 '+establishment.사립.toLocaleString('ko-KR')+'개교·국립 '+establishment.국립.toLocaleString('ko-KR')+'개교예요. 설립유형은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않으며, 설립구분이 확인되지 않은 학교는 제외했어요.',
   entries:mixEntries.map(x=>x.profile)});
  if(prettyShown.length>=4&&prettyTotal>0)rows.push({id:'region-pretty-name',order:76,title:'이름이 예쁜 학교가 모인 지역',
   description:'무지개·윤슬·다솜·라온처럼 순우리말과 자연 어휘가 들어간 교명이 '+(prettyClustered.length>=4?'2개교 이상 있는':'있는')+' 교육지원청을 많은 순서로 모았어요. 국내 공개 학교명부에서 이름만 보고 고른 학교는 '+prettyTotal.toLocaleString('ko-KR')+'개교이고, 그중 '+prettyTopProvince[0]+'에 '+prettyTopProvince[1].toLocaleString('ko-KR')+'개교가 있어요. 분모는 각 교육지원청의 관할 학교 수이고(관할 10개교 이상만 비교), 이름 기준이라 학교의 좋고 나쁨이나 전보 선호와는 관계없어요.',
   entries:prettyShown.map(x=>x.profile)});
- // v2.02.28 · 2026 조사 Q37(교직원 스포츠활동 종목) 배구 공개 집계 주제 — 「배구하는 학교·지원청」
- // / 「배구 안 하는 학교·지원청」. 원천은 public.beagu_region_2026_volleyball_v1 (Lv.0 공개
+ // v2.02.28 · 2026 조사 Q37(교직원 스포츠활동 종목) 배구 공개 집계 주제 — 「배구하는 지원청」
+ // / 「배구 안 하는 지원청」. 원천은 public.beagu_region_2026_volleyball_v1 (Lv.0 공개
  // 집계, 전국·시도·교육지원청, 개별 학교 없음). 이 파일은 교육지원청 프로필 카드만 쓴다
  // (개별 학교 실명 없음, 개인정보 없음). Q37 응답 학교 10개교 이상인 지원청만 비교하고,
  // 없음은 0·낮음으로 치지 않는다. 순위는 응답 사실의 설명이며 학교·지역의 우열이나 전보
@@ -437,10 +448,10 @@ function regionTopics(args,core,similar){
   const no=[...vbList].sort((a,b)=>a.share-b.share||b.nA-a.nA||a.profile.id.localeCompare(b.profile.id));
   const nat=vbNational?' 전국 Q37 응답 학교 '+vbNational.nA.toLocaleString('ko-KR')+'개교 중 배구를 선택한 학교는 '+vbNational.nV.toLocaleString('ko-KR')+'개교('+vbNational.share.toLocaleString('ko-KR')+'%)예요.':'';
   const basis=' 관할 10개교 이상이 응답한 교육지원청만 비교했어요. 응답 비중이며 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.';
-  rows.push({id:'region-volleyball-yes',order:53,visitRotate:true,title:'배구하는 학교·지원청',
+  rows.push({id:'region-volleyball-yes',order:53,visitRotate:true,title:'배구하는 지원청',
    description:'2026 조사 Q37(학교에서 운영한 교직원 스포츠활동 종목)에 응답한 학교 중 배구를 선택한 학교의 비중이 높은 교육지원청부터 모았어요.'+nat+basis,
    entries:yes.map(x=>x.profile)});
-  rows.push({id:'region-volleyball-no',order:55,visitRotate:true,title:'배구 안 하는 학교·지원청',
+  rows.push({id:'region-volleyball-no',order:55,visitRotate:true,title:'배구 안 하는 지원청',
    description:'2026 조사 Q37에 응답한 학교 중 배구를 선택하지 않은 학교(다른 종목만 골랐거나 ‘운영하지 않는다’·‘잘 모르겠다’를 고른 학교)의 비중이 높은 교육지원청, 즉 배구 선택 비중이 낮은 지원청부터 모았어요.'+nat+basis,
    entries:no.map(x=>x.profile)});
  }
@@ -482,7 +493,7 @@ function mixPromotion(entries,rows,options){const topicId=options?.topicId||'',s
  for(let i=window;i<entries.length;i++)if(!inserted.has(entries[i].id))out.push(entries[i]);
  return out;
 }
-// v2.02.28: visitRotate 주제 행(「배구하는 학교·지원청」 두 행)을 방문·새로고침마다 다른 주제
+// v2.02.28: visitRotate 주제 행(「배구하는 지원청」 두 행)을 방문·새로고침마다 다른 주제
 // 행들 사이의 무작위 자리로 섞는다. salt는 페이지 로드마다 한 번 정해지므로 같은 방문
 // 안에서는 자리가 고정되고, 새로고침·새 방문에서 자리가 바뀐다.
 const TOPIC_VISIT_SALT=Math.random().toString(36).slice(2);
@@ -503,6 +514,8 @@ if(!root?.document||!root.matchMedia||!root.BeaguPersonalFeedCore)return;
 const doc=root.document,html=doc.documentElement,grid=doc.getElementById('beaguUnifiedCards'),host=doc.getElementById('beaguUnifiedDiscovery'),input=doc.getElementById('homeSchoolSearch');
 if(!grid||!host||!input||!doc.body.classList.contains('beagu-minimal-home'))return;
 const mobile=root.BeaguMobileLayout||root.matchMedia('(max-width:768px)'),providers=new Map(),items=new Map();
+// v2.02.30c: keep 재발행된 출처(provider)는 이미 그린 행을 버리지 않고 그대로 이어 쓴다.
+const keepProviders=new WeakSet();
 const initial=[['school-size','school',10,'학교 규모 둘러보기'],['school-culture','school',20,'배구지수로 살펴볼 학교'],['region-interest','region',30,'눈여겨볼 지역'],['region-similar','region',40,'닮은 지역 둘러보기']];
 const element=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 // v2.02.02 · 「볼리에게 물어보기」 주제 행: 모바일 인라인과 같은 질문 8개를
@@ -615,8 +628,13 @@ function render(){
  try{
   const all=descriptors(),wanted=all.slice(0,limit),ids=new Set(wanted.map(d=>d.id));
   for(const [id,item]of items)if(!ids.has(id)){item.section.remove();items.delete(id);}
-  for(const d of wanted){let item=items.get(d.id);if(item&&item.provider!==d.provider){item.section.remove();items.delete(d.id);item=null;}
-   if(!item){item=makeRow(d);items.set(d.id,item);grid.append(item.section);if(d.provider)load(item,8);}
+  for(const d of wanted){let item=items.get(d.id);if(item&&item.provider!==d.provider){
+   // v2.02.30c: 늦게 도착한 데이터(명예·좋아요 순위 등)로 같은 출처를 다시 발행할 때는 이미 그린 행과
+   // 카드를 그대로 두고 출처만 바꾼다 — 행이 비었다 다시 그려지는 깜빡임 방지(다음 카드는 draw 가 seen 으로 건너뛴다).
+   if(item.source===d.source&&d.provider&&keepProviders.has(d.provider)&&item.provider){item.provider=d.provider;if(Number.isFinite(d.total))item.remaining=d.total;item.busy=false;item.pending=0;}
+   else{item.section.remove();items.delete(d.id);item=null;}
+  }
+  if(!item){item=makeRow(d);items.set(d.id,item);grid.append(item.section);if(d.provider)load(item,8);}
   }
   // DOM order is also the reading/focus order; existing sections retain nodes.
   let previous=null;for(const d of wanted){const item=items.get(d.id);if(!item){renderAgain=true;continue;}const section=item.section;if(previous){if(previous.nextElementSibling!==section)previous.after(section);}else if(grid.firstElementChild!==section)grid.prepend(section);previous=section;}
@@ -625,10 +643,10 @@ function render(){
   sentinel.hidden=more.hidden;observer?.unobserve(sentinel);if(!more.hidden)observer?.observe(sentinel);
  }finally{rendering=false;if(renderAgain){renderAgain=false;render();}}
 }
-function publish(source,provider){
+function publish(source,provider,keep){
  if(!active||!topicSources(activeMode).includes(source)||!provider||!Array.isArray(provider.topics)||typeof provider.draw!=='function')return;
  if(!provider.topics.every(t=>typeof t.id==='string'&&/^[a-z0-9-]+$/.test(t.id)&&typeof t.title==='string'&&Number.isFinite(t.order)&&Number.isInteger(t.total)&&t.total>=0))return;
- providers.set(source,provider);render();
+ providers.set(source,provider);if(keep===true)keepProviders.add(provider);render();
 }
 function invalidate(source){
  providers.delete(source);

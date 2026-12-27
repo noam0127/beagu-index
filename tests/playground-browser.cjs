@@ -47,8 +47,8 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
      const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
      await page.goto(origin+'/games.html');
      await page.waitForFunction(level=>document.querySelector('#beaguLevelState')?.dataset.level===String(level),tier);
-     assert.equal(await page.locator('article[data-game]').count(),3);
-     if(entryUnified){assert.deepEqual(await page.locator('.playground-primary:visible').allTextContents(),['▶️ PLAY','▶️ PLAY']);assert.deepEqual(await page.locator('.playground-secondary:visible').allTextContents(),['🏆 명예의 전당','🏆 명예의 전당']);assert.equal(await page.locator('[data-game="volleyball"] .playground-multiplayer').innerText(),'다른 사람과 대결');assert.equal(await page.locator('[data-game="survival"] .playground-multiplayer').count(),0);}
+     assert.equal(await page.locator('article[data-game]').count(),4);
+     if(entryUnified){assert.deepEqual(await page.locator('.playground-primary:visible').allTextContents(),['▶️ PLAY','▶️ PLAY','▶️ PLAY']);assert.deepEqual(await page.locator('.playground-secondary:visible').allTextContents(),['🏆 명예의 전당','🏆 명예의 전당']);assert.equal(await page.locator('[data-game="volleyball"] .playground-multiplayer').innerText(),'다른 사람과 대결');assert.equal(await page.locator('[data-game="survival"] .playground-multiplayer').count(),0);}
      assert.equal(await page.locator('article[data-game="diary"]').count(),0);
      assert.equal(await page.locator('article[data-status="coming-soon"] a,article[data-status="coming-soon"] button').count(),0);
      if(width>768)await require('./helpers/desktop-menu-contract.cjs').checkDesktopMenu(page);
@@ -83,6 +83,8 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
       await page.locator('[data-game="'+game+'"] .playground-secondary').click();assert.equal(new URL(page.url()).searchParams.get('game'),history);
       await page.goto(origin+'/games.html');
      }
+     await page.locator('[data-game="bollytoss"] .playground-primary').click();assert.equal(new URL(page.url()).pathname,'/teacher-bolly-toss.html');
+     await page.goto(origin+'/games.html');
      await page.goto(origin+'/games.html?school_id=7003915');
      await page.waitForFunction(()=>document.querySelector('#courtExperienceSchool').textContent==='선택 학교 · 검증초등학교');
      for(const game of ['volleyball','survival']){

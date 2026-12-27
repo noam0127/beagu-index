@@ -16,3 +16,7 @@ body.beagu-page-playground{margin:0;background:#f4f7fc;color:#20304a;font-family
 .playground-multiplayer{padding:5px 9px;border-radius:999px;background:#e4f3ec;color:#176447;font-weight:800;white-space:nowrap}
 
 .playground-card .playground-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.playground-card .playground-actions a{min-width:0;min-height:48px;padding:9px 6px;white-space:normal;word-break:keep-all}
+
+/* v2.02.30d: Lv.2 전용 게임 「볼리 토스」 표지 — 다른 게임 카드와 같은 형식, PLAY 버튼 하나는 한 줄 전체 차지 */
+.playground-bollytoss .playground-art{background:linear-gradient(145deg,#fff3d9,#ffe4c0)}
+.playground-bollytoss .playground-actions{grid-template-columns:1fr}

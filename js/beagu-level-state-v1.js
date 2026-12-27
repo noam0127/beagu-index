@@ -94,18 +94,20 @@
 
     }
   };
-  const setState=(level,label,aria,provisional=false,accountLevel=0,authKind='guest',memberId=null)=>{
+  const setState=(level,label,aria,provisional=false,accountLevel=0,authKind='guest',memberId=null,expLevel=0)=>{
     if(level==='0'||level==='1'||level==='2')memberSignedIn=Number(level)>=1||(authKind!=='guest'&&authKind!=='public');
     applyMemberGate();
     indicator.dataset.accountLevel=String(accountLevel===3?3:Number(level)||0);
     indicator.dataset.authKind=authKind;
     indicator.dataset.provisional=provisional?'true':'false';
     indicator.dataset.level=level;
+    // v2.02.28s: 레벨 3(경험치 400 EXP)은 서버 verify 응답의 expLevel 로만 표시한다(열람 권한 등급 level 은 0/1/2 그대로).
+    indicator.dataset.expLevel=String(Number.isInteger(expLevel)&&expLevel>=0?expLevel:0);
     indicator.textContent=label;
     indicator.setAttribute('aria-label',aria);
     indicator.title=aria;
     syncLevelCards(level,provisional);
-    window.dispatchEvent(new CustomEvent('beagu:level-state-updated', {detail:{level:Number.isInteger(Number(level))?Number(level):null,status:level,provisional,authKind,memberId,accountLevel:accountLevel===3?3:Number(level)||0}}));
+    window.dispatchEvent(new CustomEvent('beagu:level-state-updated', {detail:{level:Number.isInteger(Number(level))?Number(level):null,status:level,provisional,authKind,memberId,accountLevel:accountLevel===3?3:Number(level)||0,expLevel:Number.isInteger(expLevel)?expLevel:0}}));
   };
   // v2.02.25: 「나의 기록」처럼 회원번호로 로그인한 회원(Lv.0부터)에게만 보여야 하는 메뉴·링크.
   // 표시만 담당하고 열람 권한은 서버가 그대로 판정한다. 로그아웃·만료·확인 불가 시 숨긴다.
@@ -166,10 +168,11 @@
       lastValidatedToken=token;
       lastVerifiedAt=Date.now();
       const tier=result.level;
+      const expLevel=Number.isInteger(result.expLevel)&&result.expLevel>=0&&result.expLevel<=3?result.expLevel:0;
       const provisional=tier===2&&result.provisional===true;
       const accountLevel=result.accountLevel===3?3:tier;
-      const label='Lv.'+accountLevel;
-      setState(String(tier),label,'현재 '+label+' · 레벨 안내 보기',provisional,accountLevel,result.authKind||'legacy',result.memberId||null);
+      const label='Lv.'+(expLevel>=3?3:accountLevel);
+      setState(String(tier),label,'현재 '+label+' · 레벨 안내 보기',provisional,accountLevel,result.authKind||'legacy',result.memberId||null,expLevel);
     }catch(_){
       if(seq!==generation||getToken()!==token)return;
       lastValidatedToken='';

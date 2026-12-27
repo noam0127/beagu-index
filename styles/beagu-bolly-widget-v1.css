@@ -8,7 +8,7 @@
 /* 닫힌 버튼 */
 .beagu-bw-fabwrap{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
 .beagu-bw-fabbox{position:relative;display:inline-flex;align-items:center}
-.beagu-bw-fab{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;padding:5px 15px 5px 5px;border-radius:999px;border:1px solid #c9d9f5;background:#fff;box-shadow:0 10px 26px rgba(18,45,83,.24);cursor:pointer;font:inherit;font-size:13px;font-weight:800;color:#17325c;letter-spacing:-.01em}
+.beagu-bw-fab{pointer-events:auto;display:inline-flex;align-items:center;gap:0;padding:4px;border-radius:999px;border:1px solid #c9d9f5;background:#fff;box-shadow:0 10px 26px rgba(18,45,83,.24);cursor:pointer;font:inherit;font-size:13px;font-weight:800;color:#17325c;letter-spacing:-.01em}
 .beagu-bw-fab:hover{box-shadow:0 12px 30px rgba(18,45,83,.3)}
 .beagu-bw-fab:focus-visible,.beagu-bw-chip:focus-visible,.beagu-bw-btn:focus-visible,.beagu-bw-send:focus-visible,.beagu-bw-close:focus-visible,.beagu-bw-fb-btn:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .beagu-bw-anim{display:block;width:50px;height:54px;flex:none;animation:beaguBwFloat 2.8s ease-in-out infinite;transform-origin:50% 70%}
@@ -137,9 +137,12 @@
 /* v2.02.28p 비서 볼리 — 살아있는 단문 말풍선(90~16초마다 4~5초) · 조용히 보기 · 보상 획득 말풍선 */
 .beagu-bw-anim{animation:beaguBwFloat 2.8s ease-in-out infinite,beaguBwBreathe 3.6s ease-in-out infinite}
 @keyframes beaguBwBreathe{0%,100%{filter:drop-shadow(0 0 0 rgba(124,166,255,0))}50%{filter:drop-shadow(0 3px 6px rgba(124,166,255,.45))}}
-.beagu-bw-bubble{display:flex;align-items:center;gap:6px;position:absolute;right:0;bottom:calc(100% + 8px);max-width:min(280px,80vw);padding:5px 6px 5px 12px;border-radius:16px;background:#fff;border:1px solid #d5e2f5;box-shadow:0 8px 20px rgba(18,45,83,.18);opacity:0;transform:translateY(6px);transition:opacity .22s ease,transform .22s ease;pointer-events:none;z-index:3}
+/* v2.02.30a 만화책 말풍선 — 꼬리가 볼리(캐릭터) 머리 바로 위를 가리킨다. 말풍선 너비는 글자에 맞춰 늘고(containing block=버튼 폭에 갇히지 않게 width:max-content), 꼬리 중심은 아래 --bw-tail-x(데스크탑 캐릭터 가운데=오른쪽에서 96px·모바일 28px)에 맞춘 회전 사각형이다. */
+.beagu-bw-bubble{--bw-tail-x:22px;display:flex;align-items:center;gap:6px;position:absolute;right:0;bottom:calc(100% + 18px);width:max-content;max-width:min(268px,calc(100vw - 36px));padding:11px 9px 11px 17px;border-radius:22px;background:#fffdf4;border:2.5px solid #17325c;box-shadow:3px 4px 0 rgba(23,50,92,.2);opacity:0;transform:translateY(8px) scale(.82) rotate(-1.5deg);transform-origin:calc(100% - var(--bw-tail-x)) 100%;transition:opacity .16s ease,transform .24s cubic-bezier(.2,1.6,.4,1);z-index:2;pointer-events:none}
+.beagu-bw-bubble::before{content:"";position:absolute;right:var(--bw-tail-x);bottom:-15px;width:22px;height:22px;background:#fffdf4;border-right:2.5px solid #17325c;border-bottom:2.5px solid #17325c;border-bottom-right-radius:13px;transform:rotate(45deg);pointer-events:none;z-index:-1}
 .beagu-bw-bubble.is-show{opacity:1;transform:none;pointer-events:auto}
-.beagu-bw-bubble-text{border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;line-height:1.45;color:#17325c;text-align:left;cursor:pointer;word-break:keep-all}
+@media (max-width:600px){.beagu-bw-bubble{--bw-tail-x:19px}}
+.beagu-bw-bubble-text{border:0;background:none;padding:0;font:inherit;font-size:13.5px;font-weight:800;line-height:1.4;letter-spacing:-.01em;color:#17325c;text-align:left;cursor:pointer;word-break:keep-all}
 .beagu-bw-bubble-text:hover{text-decoration:underline}
 .beagu-bw-bubble-mute{flex:none;width:22px;height:22px;border:0;border-radius:50%;background:#eef3fb;color:#5a6b82;font-size:11px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .beagu-bw-bubble-mute:hover{background:#e2ebf8}
@@ -184,22 +187,22 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
 .beagu-bw-toss-host .pending-line{position:absolute;top:8px;left:10px;right:70px;z-index:2;font-size:11.5px;background:rgba(255,255,255,.9);border-radius:999px;padding:4px 10px;pointer-events:none}
 
 /* v2.02.28q 위젯 하단 HUD (로그인 회원 전용 · 비회원은 [hidden]) — Lv.X · 🏐 보유 배구공 · 회원번호 + 구간별 EXP 바 + 인벤토리 안내 */
-.beagu-bw-hud{pointer-events:auto;width:min(304px,calc(100vw - 28px));padding:8px 10px 7px;border:1px solid #cfdcf2;border-radius:14px;background:#fff;box-shadow:0 10px 26px rgba(18,45,83,.22);display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.35;color:#17325c}
-.beagu-bw-hud-top{display:flex;align-items:center;gap:6px;min-width:0}
-.beagu-bw-hud-lv{flex:none;padding:1px 7px;border-radius:999px;background:#18499b;color:#fff;font-size:11.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
-.beagu-bw-hud-balls{flex:none;font-weight:800;color:#17325c;white-space:nowrap}
+.beagu-bw-hud{pointer-events:auto;width:max-content;max-width:min(200px,calc(100vw - 28px));padding:4px 7px 5px;border:1px solid #cfdcf2;border-radius:11px;background:#fff;box-shadow:0 6px 16px rgba(18,45,83,.2);display:flex;flex-direction:column;gap:3px;font-size:10px;line-height:1.25;color:#17325c}
+.beagu-bw-hud-top{display:flex;align-items:center;gap:4px;min-width:0}
+.beagu-bw-hud-lv{flex:none;padding:0 5px;border-radius:999px;background:#18499b;color:#fff;font-size:9.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
+.beagu-bw-hud-balls{flex:none;font-weight:800;font-size:10px;color:#17325c;white-space:nowrap}
 .beagu-bw-hud-balls strong{font-weight:900;font-variant-numeric:tabular-nums}
-.beagu-bw-hud-member{flex:1 1 auto;min-width:0;margin-left:auto;display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border:1px solid #d6e4f8;border-radius:8px;background:#f7faff;color:#28599f;font:inherit;font-size:10px;font-weight:800;cursor:pointer;overflow:hidden;white-space:nowrap}
+.beagu-bw-hud-member{flex:0 1 auto;min-width:0;margin-left:auto;display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border:1px solid #d6e4f8;border-radius:6px;background:#f7faff;color:#28599f;font:inherit;font-size:9px;font-weight:800;cursor:pointer;overflow:hidden;white-space:nowrap}
 .beagu-bw-hud-member:hover{background:#eaf2ff;border-color:#a9c3ef}
 .beagu-bw-hud-member:disabled{cursor:default;opacity:.6}
 .beagu-bw-hud-member:focus-visible,.beagu-bw-hud-inv:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .beagu-bw-hud-member-label{flex:none}
-.beagu-bw-hud-member-value{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.02em;color:#17325c}
-.beagu-bw-hud-exp{display:flex;flex-direction:column;gap:3px}
-.beagu-bw-hud-exp-text{font-size:10.5px;font-weight:800;color:#28599f;letter-spacing:-.005em;word-break:keep-all}
-.beagu-bw-hud-exp-track{display:block;height:7px;border-radius:999px;background:#e6efff;overflow:hidden}
-.beagu-bw-hud-exp-fill{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#22c55e);transition:width .3s ease}
-.beagu-bw-hud-inv{display:block;font-size:10.5px;font-weight:700;line-height:1.35;color:#18499b;text-decoration:none;word-break:keep-all}
+.beagu-bw-hud-member-value{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:.01em;color:#17325c}
+.beagu-bw-hud-exp{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:6px;margin-top:1px}
+.beagu-bw-hud-exp-text{flex:none;font-size:10px;font-weight:900;color:#2b4a1e;letter-spacing:.01em;white-space:nowrap;text-shadow:0 1px 0 #fff}
+.beagu-bw-hud-exp-track{display:block;width:100%;height:6px;margin-top:2px;border-radius:4px;background:#2c3a2a;border:1px solid #16211a;box-shadow:inset 0 1px 2px rgba(0,0,0,.45);overflow:hidden;padding:1px}
+.beagu-bw-hud-exp-fill{display:block;height:100%;width:0%;border-radius:2px;background:linear-gradient(180deg,#fff36b 0%,#ffe000 48%,#8bd93c 100%);box-shadow:0 0 4px rgba(255,224,0,.7);transition:width .3s ease}
+.beagu-bw-hud-inv{flex:none;display:block;font-size:9.5px;font-weight:700;line-height:1.25;color:#18499b;text-decoration:none;word-break:keep-all;white-space:nowrap}
 .beagu-bw-hud-inv:hover{text-decoration:underline}
 .beagu-bw-hud-copy-status{display:block;min-height:0;font-size:10px;font-weight:800;color:#14613a}
 .beagu-bw-hud-copy-status:empty{display:none}
@@ -209,3 +212,67 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
 @media (prefers-reduced-motion:reduce){
   .beagu-bw-hud-exp-fill{transition:none}
 }
+
+/* v2.02.30d 바구니 받기 연출 — 배구공을 얻으면 볼리가 🧺 바구니를 꺼내 떨어지는 배구공을 받는다(1~2개는 그 수만큼, 수십~수백 개는 쏟아지듯). */
+.beagu-bw-fabbox.is-catching .beagu-bw-anim{animation:beaguBwCatchSquash .46s ease-in-out 2}
+.beagu-bw-catch{position:absolute;left:50%;bottom:0;width:0;height:0;pointer-events:none;z-index:6}
+.beagu-bw-catch-basket{position:absolute;left:-25px;bottom:-15px;width:50px;height:34px;line-height:34px;text-align:center;font-size:30px;transform-origin:50% 100%;animation:beaguBwBasketOut .42s cubic-bezier(.2,1.5,.5,1) both;filter:drop-shadow(0 3px 4px rgba(20,40,70,.25))}
+.beagu-bw-catch-ball{position:absolute;left:-10px;bottom:12px;width:20px;height:20px;line-height:20px;text-align:center;will-change:transform,opacity;animation:beaguBwCatchFall var(--dur,720ms) cubic-bezier(.45,.05,.75,1) var(--delay,0ms) both}
+@keyframes beaguBwBasketOut{0%{transform:translateY(18px) scale(.3) rotate(-26deg);opacity:0}62%{transform:translateY(-5px) scale(1.1) rotate(5deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes beaguBwCatchFall{0%{transform:translate3d(calc(var(--dx,0px) * .55),-155px,0) rotate(0deg);opacity:0}10%{opacity:1}68%{transform:translate3d(0,0,0) rotate(300deg);opacity:1}84%{transform:translate3d(0,7px,0) scale(.9) rotate(350deg);opacity:1}100%{transform:translate3d(0,15px,0) scale(.2) rotate(380deg);opacity:0}}
+@keyframes beaguBwCatchSquash{0%,100%{transform:none}45%{transform:translateY(4px) scale(1.05,.94)}}
+@media (prefers-reduced-motion:reduce){
+  .beagu-bw-fabbox.is-catching .beagu-bw-anim{animation:none}
+}
+
+/* v2.02.30d(#53782) 위젯 볼리 창 — 말풍선의 연장선: 크림색 종이 · 잉크 테두리 · 만화식 그림자 */
+.beagu-bw-panel{background:#fffdf4;border:2.5px solid #17325c;border-radius:22px;box-shadow:5px 6px 0 rgba(23,50,92,.22);overflow:visible}
+.beagu-bw-panel::after{content:"";position:absolute;right:22px;bottom:-15px;width:22px;height:22px;background:#fffdf4;border-right:2.5px solid #17325c;border-bottom:2.5px solid #17325c;border-bottom-right-radius:12px;transform:rotate(45deg);pointer-events:none;z-index:3}
+.beagu-bw-head{background:#fffdf4;color:#17325c;border-bottom:2px solid #17325c;border-radius:19px 19px 0 0;padding:10px 12px 9px}
+.beagu-bw-head-avatar{background:#fff;border:1.5px solid #17325c}
+.beagu-bw-head-copy small{color:#5b6b84;opacity:1}
+.beagu-bw-close{background:#fff;border:1.5px solid #17325c;color:#17325c}
+.beagu-bw-close:hover{background:#fff1d6}
+.beagu-bw-quiet-toggle{background:#fff;border:1.5px solid #17325c;color:#17325c}
+.beagu-bw-quiet-toggle:hover{background:#fff1d6}
+.beagu-bw-body{background:#fff8e6;border-radius:0}
+.beagu-bw-msg{border-radius:17px}
+.beagu-bw-msg.bot{background:#fff;border:2px solid #17325c;color:#17325c;border-bottom-left-radius:6px;box-shadow:2px 2px 0 rgba(23,50,92,.16)}
+.beagu-bw-msg.user{background:#18499b;border:2px solid #17325c;border-bottom-right-radius:6px;box-shadow:2px 2px 0 rgba(23,50,92,.16)}
+.beagu-bw-chip{background:#fff;border:1.5px solid #17325c;color:#17325c;box-shadow:2px 2px 0 rgba(23,50,92,.14)}
+.beagu-bw-chip:hover{background:#fff1d6;border-color:#17325c}
+.beagu-bw-btn{background:#fff;border:1.5px solid #17325c;color:#17325c;box-shadow:2px 2px 0 rgba(23,50,92,.14)}
+.beagu-bw-btn.primary{background:#18499b;border-color:#17325c;color:#fff}
+.beagu-bw-composer{background:#fffdf4;border-top:2px solid #17325c;border-radius:0 0 19px 19px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.beagu-bw-composer .beagu-bw-input{background:#fff;border:2px solid #17325c;color:#17325c}
+.beagu-bw-composer .beagu-bw-input:focus{border-color:#17325c;box-shadow:2px 2px 0 rgba(23,50,92,.2)}
+.beagu-bw-send{background:#18499b;border:2px solid #17325c;box-shadow:2px 2px 0 rgba(23,50,92,.2)}
+.beagu-bw-send:hover{background:#123c86}
+/* v2.02.30d(#53799): 창 머리의 🔔·✕ 가 원 밖으로 나가지 않게 SVG 아이콘을 원 가운데에 고정 */
+.beagu-bw-close,.beagu-bw-quiet-toggle{display:grid;place-items:center;padding:0;line-height:0;overflow:hidden}
+.beagu-bw-close svg,.beagu-bw-quiet-toggle svg{display:block;width:14px;height:14px;margin:0}
+
+/* v2.02.30d(#53888) 볼리를 두 번 누르면 펼쳐지는 볼리 디자인 목록 — 말풍선과 같은 크림·잉크 결 */
+.beagu-bw-design{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff8e6;padding:10px 12px 12px;overflow:auto}
+.beagu-bw-design-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.beagu-bw-design-head strong{font-size:14px;color:#17325c}
+.beagu-bw-design-close{display:grid;place-items:center;width:28px;height:28px;padding:0;line-height:0;border-radius:50%;border:1.5px solid #17325c;background:#fff;color:#17325c;cursor:pointer;overflow:hidden}
+.beagu-bw-design-close svg{display:block;width:12px;height:12px}
+.beagu-bw-design-list{display:flex;flex-direction:column;gap:8px}
+.beagu-bw-design-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:2px solid #17325c;border-radius:14px;background:#fff;box-shadow:2px 2px 0 rgba(23,50,92,.14)}
+.beagu-bw-design-face{flex:none;width:36px;height:36px;display:grid;place-items:center}
+.beagu-bw-design-face svg{width:36px;height:36px;display:block}
+.beagu-bw-design-copy{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.beagu-bw-design-copy strong{font-size:12.5px;color:#17325c}
+.beagu-bw-design-copy small{font-size:11px;color:#5b6b84;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.beagu-bw-design-apply{flex:none;padding:6px 10px;border-radius:999px;border:1.5px solid #17325c;background:#18499b;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer}
+.beagu-bw-design-apply:disabled{background:#e6edf9;color:#5b6b84;border-color:#9fb1c9;cursor:default}
+.beagu-bw-design-note{margin:8px 0 0;min-height:1em;font-size:11.5px;color:#28599f;font-weight:700}
+.beagu-bw-design-note:empty{display:none}
+
+/* v2.02.30d(#54133) 5초 연타 → 화면 전체 배구 토스 — 호스트를 body 에 fixed 로 띄우고 패널 오버레이 무대를 뷰포트 크기로 */
+.beagu-bw-toss-host.beagu-bw-toss-full{position:fixed;inset:0;width:auto;height:auto;margin:0;z-index:2147483000;pointer-events:none}
+.beagu-bw-toss-full .beagu-bw-toss-slot{position:absolute;inset:0;pointer-events:none}
+.beagu-bw-toss-full-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%, rgba(14,34,70,.40), rgba(6,14,32,.68));pointer-events:auto}
+.beagu-bw-toss-full .pending-line{top:10px;left:50%;right:auto;transform:translateX(-50%);max-width:calc(100% - 150px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;z-index:4}
+.beagu-bw-toss-full .toss-arena--overlay .toss-end{z-index:5}

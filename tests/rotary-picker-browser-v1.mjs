@@ -88,17 +88,22 @@ try{
    const shell=page.locator('.beagu-rotary-shell[data-rotary-kind="level"]');
    await shell.waitFor({state:'visible'});
    const cards=page.locator('.beagu-level-guide-card');
-   assert.equal(await cards.count(),3);
+   assert.equal(await cards.count(),4); // v2.02.31: Lv.3(EXP 400) 안내 카드 추가로 4장
    // v2.02.28n(배치 13차) 레벨 안내 재정비: Lv.0 카드 제목이 「둘러보기」 → 「회원증 보유 · 기본 공개」.
    assert.equal(await cards.filter({hasText:'회원증 보유 · 기본 공개'}).isVisible(),true);
    await page.evaluate(()=>{document.getElementById('beaguLevelState').dataset.level='2';window.dispatchEvent(new Event('beagu:level-state-updated'));});
    assert.equal(await page.locator('.beagu-level-guide-card[data-tier="2"]').isVisible(),true);
    assert.equal(await page.locator('.beagu-level-guide-card[data-tier="0"]').isVisible(),false);
    assert.equal(await page.locator('.beagu-level-guide-card[data-tier="2"] .beagu-level-guide-action').getAttribute('href'),'challenge.html');
-   if(touch){
-    await shell.locator('[data-rotary-value="0"]').tap();
-   }else{
-    await shell.locator('.beagu-rotary-arrow').last().click();
+   // v2.02.31: 카드가 4장(Lv.0~3)이 되면서 회전창은 center·previous·next 3개만 보인다.
+   // 현재 선택(2)에서 next(3) → next(0) 두 번 이동해 Lv.0으로 돌아온다(모바일은 화살표 숨김).
+   for(let step=0;step<2;step++){
+    if(touch){
+      await shell.locator('.beagu-rotary-options > button[data-rotary-pos="next"]').first().tap();
+    }else{
+      await shell.locator('.beagu-rotary-arrow').last().click();
+    }
+    await page.waitForTimeout(300);
    }
    assert.equal(await page.locator('.beagu-level-guide-card[data-tier="0"]').isVisible(),true);
    assert.equal(await page.locator('#beaguLevelState').getAttribute('data-level'),'2');

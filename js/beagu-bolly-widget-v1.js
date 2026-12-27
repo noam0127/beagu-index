@@ -8,7 +8,7 @@
  *   직접 게임 요청(「배구토스게임」「게임하고 싶어」)은 Edge(ask) 호출 없이 게임 창을 띄운다.
  *   재발급 접수 응답이 issued면 바로 새 회원번호를, pending이면 2.5초 간격으로 상태를 확인해
  *   issued가 되면 새 회원번호 결과를 바로 보여 준다(게임은 그대로).
- * 기본 채팅방(index.html·school-qa.html)·게임 화면 4종(games·teacher-run·teacher-volleyball-duel·teacher-volleyball)과 관리자·종료·리다이렉트 화면에는 넣지 않는다(v2.02.28f).
+ * 기본 채팅방(index.html·school-qa.html)·게임 화면 5종(games·teacher-run·teacher-volleyball-duel·teacher-volleyball·teacher-bolly-toss)과 관리자·종료·리다이렉트 화면에는 넣지 않는다(v2.02.28f).
  * - 최대한 기본 채팅창처럼: 볼리 첫 말풍선 → 빠른 선택 칩(회원번호 재발급 / 웹 불편 접수 / 내 접수 상태 / 예시 질문)
  *   → 사용자 말풍선 → 볼리 말풍선. 학교·배구지수 질문은 beagu-school-qa-v1(ask)로 답+후속 질문 칩.
  * - 회원번호 재발급(학교·시기)·웹 불편은 대화 안의 입력 카드로 받아 beagu-web-feedback-v1 로 익명 접수(public.web_feedback_v1).
@@ -22,8 +22,8 @@
   window.__beaguBollyWidgetV1 = true;
   if (window.self !== window.top) return;
   const path = String(location.pathname || '').toLowerCase();
-  // v2.02.28f: 게임 화면 4종은 우측 하단 FAB가 모바일 조작부를 가리지 않도록 위젯을 띄우지 않는다.
-  if (path === '/' || /^\/(index|school-qa|admin|admin-updates|admin-enroll|games|teacher-run|teacher-volleyball-duel|teacher-volleyball)\.html$/.test(path)) return;
+  // v2.02.28f: 게임 화면(5종, teacher-bolly-toss 포함)은 우측 하단 FAB가 모바일 조작부를 가리지 않도록 위젯을 띄우지 않는다.
+  if (path === '/' || /^\/(index|school-qa|admin|admin-updates|admin-enroll|games|teacher-run|teacher-volleyball-duel|teacher-volleyball|teacher-bolly-toss)\.html$/.test(path)) return;
 
   const API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-web-feedback-v1';
   const QA_API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-school-qa-v1';
@@ -37,12 +37,12 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261227-v202228q')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261227-v202228q';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261227-v202230d')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261227-v202230d';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261226-v202228i')
-    : 'js/beagu-bolly-toss-v1.js?v=20261226-v202228i';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261227-v202230d')
+    : 'js/beagu-bolly-toss-v1.js?v=20261227-v202230d';
   const TOSS_CSS_HREF = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261227-v202228o')
     : 'styles/beagu-bolly-toss-v1.css?v=20261227-v202228o';
@@ -132,6 +132,10 @@
     <path d="M51 76 Q58 82 65 76" fill="none" stroke="#2f3a4a" stroke-width="4" stroke-linecap="round"/>
   </svg>`;
 
+  // v2.02.30d(#53799): 이모지(🔔·✕)가 원 밖으로 삐져나오던 문제 — 선으로 그린 SVG 아이콘으로 바꾼다(원 안에 꼭 맞게).
+  const ICON_BELL = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 3.7 1.2 5.3 2.2 6.3H4.3c1-1 2.2-2.6 2.2-6.3z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>';
+  const ICON_BELL_OFF = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 3.7 1.2 5.3 2.2 6.3H4.3c1-1 2.2-2.6 2.2-6.3z"/><path d="M10 19a2 2 0 0 0 4 0"/><path d="M4 3.5l16 17"/></svg>';
+  const ICON_X = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const root = document.createElement('div');
   root.className = 'beagu-bw-root';
   root.id = 'beaguBwRoot';
@@ -140,10 +144,15 @@
       <div class="beagu-bw-head">
         <span class="beagu-bw-head-avatar" aria-hidden="true">${MASCOT_MINI}</span>
         <div class="beagu-bw-head-copy"><strong id="beaguBwTitle">볼리</strong><small>비서 볼리 · 회원증 · 웹 불편 문의</small></div>
-        <button type="button" class="beagu-bw-quiet-toggle" id="beaguBwQuietToggle" aria-pressed="false" aria-label="볼리 말풍선 안내 끄기" title="말풍선 안내 끄기">🔔</button>
-        <button type="button" class="beagu-bw-close" id="beaguBwClose" aria-label="볼리 창 닫기">✕</button>
+        <button type="button" class="beagu-bw-quiet-toggle" id="beaguBwQuietToggle" aria-pressed="false" aria-label="볼리 말풍선 안내 끄기" title="말풍선 안내 끄기">${ICON_BELL}</button>
+        <button type="button" class="beagu-bw-close" id="beaguBwClose" aria-label="볼리 창 닫기">${ICON_X}</button>
       </div>
       <div class="beagu-bw-body" id="beaguBwBody" role="log" aria-live="polite"></div>
+      <div class="beagu-bw-design" id="beaguBwDesign" hidden>
+        <div class="beagu-bw-design-head"><strong>볼리 디자인</strong><button type="button" class="beagu-bw-design-close" id="beaguBwDesignClose" aria-label="디자인 닫기">${ICON_X}</button></div>
+        <div class="beagu-bw-design-list" id="beaguBwDesignList" role="list"></div>
+        <p class="beagu-bw-design-note" id="beaguBwDesignNote" role="status" aria-live="polite"></p>
+      </div>
       <div class="beagu-bw-composer">
         <input class="beagu-bw-input" id="beaguBwAsk" type="text" maxlength="200" autocomplete="off" placeholder="예: 회원번호를 잊어버렸어요 / 화면이 안 열려요" aria-label="볼리에게 할 말">
         <button type="button" class="beagu-bw-send" id="beaguBwSend" aria-label="보내기" title="보내기">➤</button>
@@ -152,32 +161,33 @@
     <div class="beagu-bw-fabwrap">
       <div class="beagu-bw-bubble" id="beaguBwBubble" hidden>
         <button type="button" class="beagu-bw-bubble-text" id="beaguBwBubbleText"></button>
-        <button type="button" class="beagu-bw-bubble-mute" id="beaguBwBubbleMute" aria-label="볼리 말풍선 조용히 보기" title="조용히 보기">✕</button>
       </div>
       <div class="beagu-bw-gain" id="beaguBwGain" role="status" aria-live="polite" hidden></div>
       <div class="beagu-bw-fabbox">
         <button type="button" class="beagu-bw-fab" id="beaguBwFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="beaguBwPanel" aria-label="비서 볼리에게 물어보기 — 회원증 · 웹 불편 문의">
           <span class="beagu-bw-anim" aria-hidden="true">${MASCOT}</span>
-          <span class="beagu-bw-fab-text">비서 볼리</span>
         </button>
         <span class="beagu-bw-flag" id="beaguBwFlag" hidden></span>
+        <div class="beagu-bw-catch" id="beaguBwCatch" aria-hidden="true" hidden>
+          <span class="beagu-bw-catch-basket">🧺</span>
+        </div>
       </div>
       <div class="beagu-bw-hud" id="beaguBwHud" hidden aria-label="회원 HUD">
         <div class="beagu-bw-hud-top">
           <span class="beagu-bw-hud-lv" id="beaguBwHudLevel">Lv.0</span>
-          <span class="beagu-bw-hud-balls" id="beaguBwHudBalls">🏐 보유 배구공 <strong id="beaguBwHudBallsValue">0</strong>개</span>
+          <span class="beagu-bw-hud-balls" id="beaguBwHudBalls" title="보유 배구공" aria-label="보유 배구공">🏐 <strong id="beaguBwHudBallsValue">0</strong></span>
           <button type="button" class="beagu-bw-hud-member" id="beaguBwHudMember" title="회원번호 복사">
-            <span class="beagu-bw-hud-member-label" data-hud-field="identity-label" id="beaguBwHudMemberLabel">회원번호</span>
+            <span class="beagu-bw-hud-member-label" data-hud-field="identity-label" id="beaguBwHudMemberLabel" hidden>회원번호</span>
             <strong class="beagu-bw-hud-member-value" data-hud-field="identity-value" id="beaguBwHudMemberValue">—</strong>
           </button>
         </div>
         <div class="beagu-bw-hud-exp">
-          <span class="beagu-bw-hud-exp-text" id="beaguBwHudExpText">0 / 100 EXP</span>
-          <div class="beagu-bw-hud-exp-track" id="beaguBwHudExpBar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <span class="beagu-bw-hud-exp-fill" id="beaguBwHudExpFill"></span>
-          </div>
+          <span class="beagu-bw-hud-exp-text" id="beaguBwHudExpText">EXP 0.00%</span>
+          <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory" aria-label="인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요">🎒 인벤토리</a>
         </div>
-        <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory">인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요</a>
+        <div class="beagu-bw-hud-exp-track" id="beaguBwHudExpBar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="beagu-bw-hud-exp-fill" id="beaguBwHudExpFill"></span>
+        </div>
         <span class="beagu-bw-hud-copy-status" id="beaguBwHudCopyStatus" role="status" aria-live="polite"></span>
       </div>
     </div>`;
@@ -189,9 +199,10 @@
   const askInput = root.querySelector('#beaguBwAsk');
   const bubble = root.querySelector('#beaguBwBubble');
   const bubbleText = root.querySelector('#beaguBwBubbleText');
-  const bubbleMute = root.querySelector('#beaguBwBubbleMute');
   const quietToggle = root.querySelector('#beaguBwQuietToggle');
   const gainEl = root.querySelector('#beaguBwGain');
+  const catchEl = root.querySelector('#beaguBwCatch');
+  const fabBox = root.querySelector('.beagu-bw-fabbox');
   const hud = root.querySelector('#beaguBwHud');
   const hudLevel = root.querySelector('#beaguBwHudLevel');
   const hudBallsValue = root.querySelector('#beaguBwHudBallsValue');
@@ -226,13 +237,17 @@
     const shown = Math.max(0, Math.min(span, within));
     const pct = Math.round((shown / span) * 100);
     const label = fmtNum(shown) + ' / ' + fmtNum(span) + ' EXP';
+    // v2.02.30d(석담님 지시): 위젯 HUD 는 글자를 최대한 줄인다 — 화면에는 「34/100」만 보여 주고,
+    // 전체 문장(label·note)은 aria-valuetext·title 에 남긴다.
+    // v2.02.30d(석담님 지시): HUD 경험치 바는 메이플스토리처럼 「EXP 30.00%」 표기 + 노랑→초록 바.
+    const short = 'EXP ' + ((shown / span) * 100).toFixed(2) + '%';
     let note = '';
     if (lv === 0 && total >= 100) note = '설문 1단계 완료 시 Lv.1';
     else if (lv === 2 && within >= span) note = 'Lv.3 준비 중';
     const text = lv === 0 && note ? label + ' · ' + note
       : lv === 2 && note ? label + ' (' + note + ')'
         : label;
-    return { level: lv, start: start, end: end, span: span, shown: shown, total: total, pct: pct, label: label, note: note, text: text, full: shown >= span };
+    return { level: lv, start: start, end: end, span: span, shown: shown, total: total, pct: pct, label: label, note: note, short: short, text: text, full: shown >= span };
   }
   let hudCopyTimer = 0;
   function setHudCopyStatus(text) {
@@ -259,7 +274,7 @@
       hudMember.title = memberId ? HUD_IDENTITY_LABEL + ' 복사' : HUD_IDENTITY_LABEL + ' 없음';
       hudMember.setAttribute('aria-label', HUD_IDENTITY_LABEL + ' ' + (memberId || '없음') + ' 복사');
     }
-    if (hudExpText) hudExpText.textContent = bar.text;
+    if (hudExpText) { hudExpText.textContent = bar.short; hudExpText.title = bar.text; }
     if (hudExpFill) hudExpFill.style.width = bar.pct + '%';
     if (hudExpTrack) {
       hudExpTrack.setAttribute('aria-valuemin', '0');
@@ -292,8 +307,255 @@
   /* ---------- v2.02.28p 비서 볼리 — 살아있는 단문 말풍선 · 보상 획득 알림 ----------
    * 단문 풀은 여기 한 곳에서 고친다(전자책 홍보 한 줄 등 추가하기 쉽게).
    * 함수면 그 자리에서 문자열을 계산해 빈 값이면 건너뛴다(로그인 회원의 경험지·배구공 한 줄). */
+  /* ---------- v2.02.30d(#53702·#53813) 볼리 첫 인삿말·스몰토크 100 ----------
+   *  · 날짜(KST)에서 요일·주말·공휴일·절기·계절·시간대를 읽고, 날씨(wttr.in, 한국일 때만)와
+   *    개인 상태(회원·레벨·배구공·경험치)를 얹어 그때 맞는 말만 고른다.
+   *  · 문장은 번역투 없이 교사가 쓰는 말투로. 공휴일·절기 날짜는 2026~2027년(KASI 월력요항 기준). */
+  const KR_HOLIDAYS = {
+    '2026-01-01': '신정', '2026-02-16': '설 연휴', '2026-02-17': '설날', '2026-02-18': '설 연휴',
+    '2026-03-01': '삼일절', '2026-03-02': '대체공휴일', '2026-05-05': '어린이날', '2026-05-24': '부처님오신날',
+    '2026-05-25': '대체공휴일', '2026-06-03': '지방선거', '2026-06-06': '현충일', '2026-08-15': '광복절',
+    '2026-08-17': '대체공휴일', '2026-09-24': '추석 연휴', '2026-09-25': '추석', '2026-09-26': '추석 연휴',
+    '2026-10-03': '개천절', '2026-10-05': '대체공휴일', '2026-10-09': '한글날', '2026-12-25': '성탄절',
+    '2027-01-01': '신정', '2027-02-06': '설 연휴', '2027-02-07': '설날', '2027-02-08': '설 연휴',
+    '2027-02-09': '대체공휴일', '2027-03-01': '삼일절', '2027-05-03': '대체공휴일', '2027-05-05': '어린이날',
+    '2027-05-13': '부처님오신날', '2027-06-06': '현충일', '2027-07-17': '제헌절', '2027-07-19': '대체공휴일',
+    '2027-08-15': '광복절', '2027-08-16': '대체공휴일', '2027-09-14': '추석 연휴', '2027-09-15': '추석',
+    '2027-09-16': '추석 연휴', '2027-10-03': '개천절', '2027-10-04': '대체공휴일', '2027-10-09': '한글날',
+    '2027-10-11': '대체공휴일', '2027-12-25': '성탄절', '2027-12-27': '대체공휴일',
+  };
+  const KR_SOLAR_TERMS = [
+    ['소한', 1, 5], ['대한', 1, 20], ['입춘', 2, 4], ['우수', 2, 19], ['경칩', 3, 5], ['춘분', 3, 20],
+    ['청명', 4, 5], ['곡우', 4, 20], ['입하', 5, 5], ['소만', 5, 21], ['망종', 6, 6], ['하지', 6, 21],
+    ['소서', 7, 7], ['대서', 7, 23], ['입추', 8, 7], ['처서', 8, 23], ['백로', 9, 7], ['추분', 9, 23],
+    ['한로', 10, 8], ['상강', 10, 23], ['입동', 11, 7], ['소설', 11, 22], ['대설', 12, 7], ['동지', 12, 22],
+  ];
+  const EDU_TOPICS = [
+    'AI 디지털교과서', '교권 보호', '늘봄학교', '학급당 학생 수', '기간제 교사 수업', '2027학년도 전보',
+    '학생 맞춤형 교육', '학교 안전', '교육과정 개편', '돌봄 교실', '기초학력', '교원 연수',
+  ];
+  // 문자열과 조건만 넘기면 되는 도우미: 조건이 거짓이면 빈 문자열을 돌려 풀에서 빠진다.
+  const ST = (cond, text) => (c) => (cond(c) ? (typeof text === 'function' ? text(c) : text) : '');
+
+  function kstNow() {
+    const now = new Date();
+    return new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+  }
+  function buildDayContext() {
+    const d = kstNow();
+    const ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const dow = d.getDay();
+    const h = d.getHours();
+    const month = d.getMonth() + 1;
+    const dayOfYear = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 86400000);
+    const c = {
+      ymd, dow, month, slot: h < 6 ? 'dawn' : h < 11 ? 'morning' : h < 14 ? 'lunch' : h < 18 ? 'afternoon' : h < 22 ? 'evening' : 'night',
+      isWeekend: dow === 0 || dow === 6, holiday: KR_HOLIDAYS[ymd] || '',
+      season: (month >= 3 && month <= 5) ? 'spring' : (month >= 6 && month <= 8) ? 'summer' : (month >= 9 && month <= 11) ? 'autumn' : 'winter',
+      term: '', nextTerm: '', daysToTerm: 99, weather: '', weatherKind: '',
+      level: 0, balls: 0, exp: 0, hasMember: false, edu: EDU_TOPICS[dayOfYear % EDU_TOPICS.length],
+    };
+    // 절기: 오늘과 ±1일이면 그 절기, 아니면 다음 절기까지 남은 날
+    let best = 99, bestName = '', nextName = '', nextDays = 99;
+    for (const [name, m, dd] of KR_SOLAR_TERMS) {
+      for (const yy of [d.getFullYear(), d.getFullYear() + 1]) {
+        const t = Date.UTC(yy, m - 1, dd);
+        const diff = Math.round((t - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+        if (Math.abs(diff) <= 1 && Math.abs(diff) < best) { best = Math.abs(diff); bestName = name; }
+        if (diff > 0 && diff < nextDays) { nextDays = diff; nextName = name; }
+      }
+    }
+    c.term = bestName; c.nextTerm = nextName; c.daysToTerm = nextDays;
+    return c;
+  }
+  const dayCtx = buildDayContext();
+  function readMemberBits(c) {
+    c.hasMember = !!(points.loaded && points.token);
+    if (!c.hasMember) return;
+    c.level = Number(points.level) || 0;
+    c.balls = Number(points.balls) || 0;
+    c.exp = Number(points.exp) || 0;
+  }
+
+  /* ---------- 스몰토크 100 ---------- */
+  const SMALL_TALK = [
+    // 아침 (8)
+    ST(c => c.slot === 'morning' && !c.isWeekend && !c.holiday, '아침이에요. 오늘 하루도 무리하지 마시고요.'),
+    ST(c => c.slot === 'morning' && c.isWeekend, '주말 아침이에요. 늦잠 자고 커피 한 잔 어때요?'),
+    ST(c => c.slot === 'morning' && c.dow === 1 && !c.holiday, '월요일 아침이에요. 이번 주도 하나씩만 해요.'),
+    ST(c => c.slot === 'morning' && c.dow === 5 && !c.holiday, '금요일 아침이에요. 오늘 하루만 넘기면 주말이에요.'),
+    ST(c => c.slot === 'morning' && c.season === 'winter', '겨울 아침은 해가 늦게 떠요. 서두르지 마세요.'),
+    ST(c => c.slot === 'morning' && !c.isWeekend, '출근길이면 따뜻하게 챙겨 입으세요.'),
+    ST(c => c.slot === 'dawn', '새벽이에요. 아직 꿈속에 있어도 좋아요.'),
+    // 점심 (6)
+    ST(c => c.slot === 'lunch', '점심시간이에요. 밥은 꼭 챙겨 드세요.'),
+    ST(c => c.slot === 'lunch', '점심 드시고 잠깐 걸어 보면 오후가 한결 가벼워요.'),
+    ST(c => c.slot === 'lunch' && c.season === 'winter', '추운 날 점심엔 뜨끈한 국물이 최고죠.'),
+    ST(c => c.slot === 'lunch' && c.season === 'summer', '더운 날 점심엔 시원한 것도 좋아요.'),
+    ST(c => c.slot === 'lunch' && !c.isWeekend, '오전 수업 잘 버티셨어요? 점심 맛있게 드세요.'),
+    // 오후 (6)
+    ST(c => c.slot === 'afternoon', '오후 수업은 유난히 길게 느껴지죠. 잠깐 숨 고르세요.'),
+    ST(c => c.slot === 'afternoon', '오후 3시쯤엔 잠이 쏟아지더라고요. 찬물 한 모금 어때요?'),
+    ST(c => c.slot === 'afternoon' && c.dow === 5, '금요일 오후예요. 맡은 일만 끝내고 일찍 들어가세요.'),
+    ST(c => c.slot === 'afternoon' && !c.isWeekend, '수업 준비하다 지치면 잠깐 창밖도 봐 주세요.'),
+    ST(c => c.slot === 'afternoon', '오후엔 커피보다 물 한 잔이 더 좋아요.'),
+    // 저녁 (7)
+    ST(c => c.slot === 'evening', '저녁이에요. 오늘 하루도 정말 수고 많으셨어요.'),
+    ST(c => c.slot === 'evening', '집에 오시면 제일 먼저 손 씻고 쉬세요.'),
+    ST(c => c.slot === 'evening', '저녁엔 가족과 밥 한 끼라도 같이 드시면 좋아요.'),
+    ST(c => c.slot === 'evening' && c.isWeekend, '주말 저녁이에요. 내일 일 걱정은 잠깐 접어 둬요.'),
+    ST(c => c.slot === 'evening', '오늘도 무사히 하루가 지나갔어요. 그거면 충분해요.'),
+    ST(c => c.slot === 'evening' && c.season === 'winter', '퇴근길 어둡고 미끄러울 수 있어요. 천천히 걸으세요.'),
+    ST(c => c.slot === 'evening', '저녁에 일기 한 줄 써 보는 것도 좋아요.'),
+    // 늦은 밤 (7)
+    ST(c => c.slot === 'night', '늦은 밤이에요. 내일 수업이 있으면 일찍 쉬세요.'),
+    ST(c => c.slot === 'night', '밤새운 날은 다음 날이 더 힘들어요. 오늘은 여기까지!'),
+    ST(c => c.slot === 'night', '잠이 안 오면 휴대폰을 조금 멀리 두고 쉬어 보세요.'),
+    ST(c => c.slot === 'night', '밤에 드는 생각은 낮보다 무거워요. 내일 다시 봐요.'),
+    ST(c => c.slot === 'night' && c.isWeekend, '주말 밤이에요. 밀린 드라마나 영화 한 편 어때요?'),
+    ST(c => c.slot === 'night' && c.season === 'winter', '밤 공기가 차요. 창문 꼭 닫고 주무세요.'),
+    ST(c => c.slot === 'night', '오늘 너무 애썼어요. 내일의 나에게 잘 부탁해요.'),
+    // 주말 (6)
+    ST(c => c.isWeekend && !c.holiday, '주말이에요. 일과 상관없는 일 하나만 해 보세요.'),
+    ST(c => c.dow === 6, '토요일이에요. 밀린 잠부터 채워요.'),
+    ST(c => c.dow === 0 && c.slot === 'afternoon', '일요일 오후예요. 내일 준비는 조금만 하고 쉬세요.'),
+    ST(c => c.isWeekend, '주말에 빨래 돌려 두면 다음 주가 편해요.'),
+    ST(c => c.isWeekend, '주말엔 시장 한 번 돌아보는 것도 기분 전환이 돼요.'),
+    ST(c => c.isWeekend, '주말 시간은 진짜 내 시간이에요. 아무것도 안 해도 괜찮아요.'),
+    // 공휴일·명절 (8)
+    ST(c => !!c.holiday, c => '오늘은 ' + c.holiday + '이에요. 푹 쉬세요.'),
+    ST(c => !!c.holiday, '공휴일인데 일이 생각나면, 잠깐 미뤄도 괜찮아요.'),
+    ST(c => c.holiday === '설날' || c.holiday === '설 연휴', '설이에요. 사람들 사이에선 적당히 빠져나와서 쉬세요.'),
+    ST(c => c.holiday === '추석' || c.holiday === '추석 연휴', '추석이에요. 오랜만에 뵌 분들과 이야기 많이 나눠요.'),
+    ST(c => c.holiday === '어린이날', '어린이날이에요. 우리 반 아이들 얼굴도 한 번 그려 보세요.'),
+    ST(c => c.holiday === '신정', '새해첫날이에요. 올 한 해 부담 갖지 마세요.'),
+    ST(c => c.holiday === '성탄절', '성탄절이에요. 따뜻한 하루 보내세요.'),
+    ST(c => !!c.holiday && c.slot === 'evening', '내일이 평일이면 오늘은 일찍 마무리하세요.'),
+    // 절기·계절 (12)
+    ST(c => c.term === '동지' || c.term === '소한' || c.term === '대한', '한겨울이에요. 손발이 시리면 따뜻한 물 한 잔 어때요?'),
+    ST(c => c.season === 'winter', '겨울엔 해가 짧아요. 오후도 금방 어두워져요.'),
+    ST(c => c.season === 'spring', '봄이 오고 있어요. 봄은 짧으니 눈에 담아 두세요.'),
+    ST(c => c.season === 'spring', '꽃 소식 들리면 가까운 공원이라도 한 번 걸어 보세요.'),
+    ST(c => c.season === 'summer', '여름이에요. 물 자주 드시고 에어컨 바람에 감기 조심하세요.'),
+    ST(c => c.season === 'summer' && c.month === 7, '장마철이에요. 우산 챙기시고 신발 젖지 않게 조심하세요.'),
+    ST(c => c.season === 'autumn', '가을이에요. 하늘이 높아진 만큼 마음도 가벼워지면 좋겠어요.'),
+    ST(c => c.season === 'autumn', '가을엔 걸음하기 좋아요. 점심 뒤 한 바퀴 어때요?'),
+    ST(c => !!c.term, c => '오늘은 ' + c.term + ' 무렵이에요. 절기 한 번 챙겨 보세요.'),
+    ST(c => !c.term && c.daysToTerm <= 7 && !!c.nextTerm, c => '다음 절기는 ' + c.nextTerm + '이에요. 계절이 또 한 걸음 옮겨 가요.'),
+    ST(c => c.month === 2, '새 학년 준비는 2월부터 해도 늦지 않아요.'),
+    ST(c => c.month === 4 || c.month === 9, '학기가 시작되고 한 달쯤 지나면 다들 지쳐요. 물 한 잔 챙기세요.'),
+    // 날씨 (8, 날씨를 받았을 때만)
+    ST(c => c.weatherKind === 'clear', '오늘 하늘 맑아요. 점심시간에 잠깐 나가 보세요.'),
+    ST(c => c.weatherKind === 'cloud', '구름이 조금 있어요. 걷기 좋은 날이에요.'),
+    ST(c => c.weatherKind === 'rain', '비가 와요. 우산 챙기셨어요? 길이 미끄러울 수 있어요.'),
+    ST(c => c.weatherKind === 'snow', '눈이 와요. 미끄러지지 않게 천천히 다니세요.'),
+    ST(c => c.weatherKind === 'cold', '오늘 꽤 추워요. 목도리 하나만 챙기세요.'),
+    ST(c => c.weatherKind === 'hot', '오늘 더워요. 물 자주 드리세요.'),
+    ST(c => c.weatherKind === 'snow', '눈 오는 날엔 아이들이 유난히 신나요. 잠깐 같이 나가 볼래요?'),
+    // 교육 이슈 (10)
+    ST(() => true, c => '요즘은 ' + c.edu + ' 얘기가 많이 들려요.'),
+    ST(c => c.edu === '교권 보호', '교권 보호 얘기는 해가 바뀌어도 끝나지 않아요. 오늘은 푹 쉬세요.'),
+    ST(c => c.edu === '늘봄학교', '늘봄학교 준비로 일손이 부족하시죠. 오늘은 하나만 내려놓으세요.'),
+    ST(c => c.edu === '학급당 학생 수', '학급당 학생 수 얘기가 나오면 예전 학급이 생각나실 거예요.'),
+    ST(c => c.edu === '기간제 교사 수업', '기간제 교사 수업 얘기까지 나오면 머리가 아프실 때가 있어요. 잠깐 숨 고르세요.'),
+    ST(c => c.edu === '2027학년도 전보', '2027학년도 전보 준비는 조금씩 하고 계세요? 서류는 미리 챙겨 두면 마음이 놓여요.'),
+    ST(c => c.edu === 'AI 디지털교과서', 'AI 디지털교과서 쓰시는 느낌은 어때요? 잘 안 맞으면 안 쓰셔도 돼요.'),
+    ST(c => c.edu === '학교 안전', '학교 안전 소식은 마음이 무거워요. 오늘은 따뜻한 한 끼라도 챙기세요.'),
+    ST(c => c.edu === '기초학력', '기초학력은 아이들마다 출발선이 달라요. 선생님 한 학년이면 충분해요.'),
+    // 회원 개인화 (16)
+    ST(c => !c.hasMember, '회원번호가 없어도 기본 정보는 다 볼 수 있어요. 회원증에서 바로 만들 수 있어요.'),
+    ST(c => c.hasMember && c.level === 0, '회원번호를 만드셨네요. 설문 1스테이지를 마치면 Lv.1이 열려요.'),
+    ST(c => c.hasMember && c.level === 1, 'Lv.1이에요. 역대자료가 열려 있어요. 궁금한 학교를 눌러 보세요.'),
+    ST(c => c.hasMember && c.level === 2, 'Lv.2예요. AI 상담과 학교 비교 기능도 쓸 수 있어요.'),
+    ST(c => c.hasMember && c.level === 0 && c.balls >= 100, '배구공이 100개나 모여 있어요. 설문 1스테이지와 함께 확인해 보세요.'),
+    ST(c => c.hasMember, c => '지금 배구공은 ' + fmtNum(c.balls) + '개예요. 스토어에서 쓸 수 있어요.'),
+    ST(c => c.hasMember && c.exp > 0, c => '경험치는 ' + fmtNum(c.exp) + ' EXP예요.'),
+    ST(c => c.hasMember, '오늘은 볼리와 이야기해 봤어요? 궁금한 건 언제든 물어보세요.'),
+    ST(c => c.hasMember, '회원증 화면에서 내 회원번호와 받은 배구공을 볼 수 있어요.'),
+    ST(c => c.hasMember, '동료에게 초대 링크를 보내면 1명당 배구공이 쌓여요.'),
+    ST(c => c.hasMember && c.level === 2, '경험치가 400이 되면 Lv.3이 열려요.'),
+    ST(c => c.hasMember && c.balls === 0, '배구공은 설문 1~5스테이지에서 모을 수 있어요.'),
+    ST(c => c.hasMember, '학교를 구독해 두면 내 목록에서 한 번에 볼 수 있어요.'),
+    ST(c => c.hasMember, '내 접수 상태는 볼리 창의 📋 칩에서 볼 수 있어요.'),
+    ST(c => !c.hasMember, '회원증에서 회원번호를 만들면 구독과 저장이 열려요.'),
+    // 선생님 응원 (12)
+    ST(() => true, '오늘도 교실 버텨 내셨어요. 그거면 충분해요.'),
+    ST(() => true, '수업 준비에 치이셨다면 잠깐 눈 감고 쉬세요.'),
+    ST(() => true, '아이들보다 선생님이 먼저 지치면 안 돼요. 한숨 돌리세요.'),
+    ST(() => true, '어제보다 오늘 조금만 덜 바빴으면 좋겠어요.'),
+    ST(() => true, '일은 끝이 없어요. 오늘의 끝은 오늘 정하세요.'),
+    ST(() => true, '누군가는 선생님 덕분에 학교에 갑니다.'),
+    ST(() => true, '잘하고 계세요. 꼭 그래요.'),
+    ST(() => true, '힘든 날은 볼리에게 한 말이라도 털어놓으세요.'),
+    ST(() => true, '쉬는 것도 일의 일부예요.'),
+    ST(() => true, '오늘 한 일 중에 잘한 것 하나만 꼽아 보세요.'),
+    ST(() => true, '선생님 하루는 남들보다 길어요. 스스로를 너무 몰아붙이지 마세요.'),
+    ST(() => true, '비 오는 날도 맑은 날도 교실은 똑같이 돌아가요. 고생 많으세요.'),
+  ];
+
+  const SMALL_TALK_SEEN_KEY = 'beagu-bolly-smalltalk-seen-v1';
+  let smallTalkCursor = Math.floor(Date.now() / 3600000);
+  function smallTalkSeen() {
+    try { const v = JSON.parse(localStorage.getItem(SMALL_TALK_SEEN_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; }
+  }
+  function rememberSmallTalk(i) {
+    try { const v = smallTalkSeen().filter(x => x !== i); v.push(i); localStorage.setItem(SMALL_TALK_SEEN_KEY, JSON.stringify(v.slice(-24))); } catch (_) {}
+  }
+  function pickSmallTalk(c) {
+    const ctx = c || dayCtx;
+    readMemberBits(ctx);
+    const pool = [];
+    SMALL_TALK.forEach((fn, i) => { let t = ''; try { t = String(fn(ctx) || '').trim(); } catch (_) { t = ''; } if (t) pool.push({ i, t }); });
+    if (!pool.length) return '';
+    const seen = smallTalkSeen();
+    const fresh = pool.filter(p => !seen.includes(p.i));
+    const pick = (fresh.length ? fresh : pool)[(smallTalkCursor++) % (fresh.length || pool.length)];
+    rememberSmallTalk(pick.i);
+    return pick.t;
+  }
+
+  /* ---------- 날씨(한국일 때만) — 실패하면 조용히 건너뛴다 ---------- */
+  let weatherTried = false;
+  async function loadWeatherBrief() {
+    if (weatherTried) return;
+    weatherTried = true;
+    try {
+      const res = await fetch('https://wttr.in/?format=j1', { cache: 'no-store' });
+      if (!res.ok) return;
+      const d = await res.json();
+      const area = (d.nearest_area || [])[0] || {};
+      const country = area.country && area.country[0] ? String(area.country[0].value) : '';
+      if (!/korea|대한민국/i.test(country)) return;
+      const cur = (d.current_condition || [])[0] || {};
+      const t = Math.round(Number(cur.temp_C));
+      if (!Number.isFinite(t)) return;
+      const wc = Number(cur.weatherCode);
+      const kind = wc === 113 ? 'clear' : wc === 116 ? 'cloud' : (wc === 119 || wc === 122) ? 'cloud' : (wc >= 176 && wc <= 302) ? 'rain' : (wc >= 326 && wc <= 395) ? 'snow' : (wc >= 200 && wc <= 232) ? 'rain' : '';
+      const desc = kind === 'clear' ? '맑아요' : kind === 'cloud' ? '구름이 조금 있어요' : kind === 'rain' ? '비가 와요' : kind === 'snow' ? '눈이 와요' : '';
+      dayCtx.weather = desc ? ('지금 바깥은 ' + t + '°C, ' + desc + '.') : ('지금 바깥은 ' + t + '°C예요.');
+      dayCtx.weatherKind = kind || (t <= 0 ? 'cold' : t >= 30 ? 'hot' : '');
+      if (state.open && state.chat.length === 1 && state.chat[0] && state.chat[0].role === 'bot') {
+        state.chat[0].text = dailyGreeting();
+        render();
+      }
+    } catch (_) {}
+  }
+
+  // v2.02.30d(#54102): 첫 인사는 한 줄로 짧게 — 요일(공휴일·주말) 한 마디 + 날씨(있으면) 또는 절기 + 그날의 교육 이슈 한 마디.
+  function dailyGreeting() {
+    const c = dayCtx;
+    const dowName = ['일', '월', '화', '수', '목', '금', '토'][c.dow];
+    const head = c.holiday ? c.holiday : (c.isWeekend ? dowName + '요일 주말' : dowName + '요일');
+    const bits = [head + '이에요.'];
+    if (c.weather) bits.push(c.weather.replace('지금 바깥은 ', '').replace(/\.$/, '') + '.');
+    else if (c.term) bits.push(c.term + ' 무렵이에요.');
+    bits.push('요즘은 ' + c.edu + ' 얘기가 들려요.');
+    return '안녕하세요, 선생님! ' + bits.join(' ');
+  }
+
   const PROACTIVE_LINES = [
     () => '선생님의 비서 볼리예요!',
+    () => pickSmallTalk(),
     () => (points.loaded && Number.isFinite(points.exp) && Number.isFinite(points.balls)
       ? '지금 경험치는 ' + points.exp.toLocaleString('ko-KR') + ' EXP, 배구공은 ' + points.balls.toLocaleString('ko-KR') + '개예요 🏐' : ''),
     () => '메뉴의 챌린지에서는 동료 초대와 미션을 할 수 있어요!',
@@ -311,7 +573,7 @@
     try { if (quiet) localStorage.setItem(QUIET_KEY, '1'); else localStorage.removeItem(QUIET_KEY); } catch (_) {}
     if (quietToggle) {
       quietToggle.setAttribute('aria-pressed', String(quiet));
-      quietToggle.textContent = quiet ? '🔕' : '🔔';
+      quietToggle.innerHTML = quiet ? ICON_BELL_OFF : ICON_BELL;
       quietToggle.title = quiet ? '말풍선 안내 켜기' : '말풍선 안내 끄기';
       quietToggle.setAttribute('aria-label', quietToggle.title);
     }
@@ -363,6 +625,45 @@
       if (gainQueue.length) showGainQueue();
     }, next.note === true ? 3400 : 2500);
   }
+  /* ---------- v2.02.30d 바구니 받기 연출 (석담님 23:0x 지시) ----------
+   * 배구공을 얻으면 볼리가 바구니(🧺)를 꺼내 아래로 떨어지는 배구공을 받는다.
+   *  · 1~2개: 그 수만큼만 떨어져 바구니에 들어간다.
+   *  · 수십~수백 개(초대 발동 등): 16개가 잇달아 쏟아지는 연출(겹쳐 그려 개수는 +N 말풍선이 알려 준다). */
+  let catchTimer = 0;
+  function playCatch(balls) {
+    const n = Math.max(0, Math.floor(Number(balls) || 0));
+    if (!catchEl || !n) return;
+    let reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) {}
+    if (reduce) return;
+    catchEl.querySelectorAll('.beagu-bw-catch-ball').forEach((b) => b.remove());
+    const shower = n > 2;
+    const shown = shower ? (n > 10 ? 16 : n) : n;
+    catchEl.hidden = false;
+    if (fabBox) { fabBox.classList.remove('is-catching'); void fabBox.offsetWidth; fabBox.classList.add('is-catching'); }
+    const basket = catchEl.querySelector('.beagu-bw-catch-basket');
+    if (basket) { basket.style.animation = 'none'; void basket.offsetWidth; basket.style.animation = ''; }
+    for (let i = 0; i < shown; i++) {
+      const b = document.createElement('span');
+      b.className = 'beagu-bw-catch-ball';
+      b.textContent = '🏐';
+      const dx = Math.round((Math.random() * 2 - 1) * (shower ? 44 : 12));
+      const delay = shower ? i * 85 + Math.round(Math.random() * 60) : i * 340;
+      const dur = shower ? 760 + Math.round(Math.random() * 180) : 700 + Math.round(Math.random() * 120);
+      b.style.setProperty('--dx', dx + 'px');
+      b.style.setProperty('--delay', delay + 'ms');
+      b.style.setProperty('--dur', dur + 'ms');
+      b.style.fontSize = (shower ? 15 + Math.round(Math.random() * 5) : 21) + 'px';
+      catchEl.appendChild(b);
+    }
+    clearTimeout(catchTimer);
+    const total = (shower ? (shown - 1) * 85 + 980 : (shown - 1) * 340 + 900) + 160;
+    catchTimer = setTimeout(() => {
+      catchEl.hidden = true;
+      catchEl.querySelectorAll('.beagu-bw-catch-ball').forEach((b) => b.remove());
+      if (fabBox) fabBox.classList.remove('is-catching');
+    }, total);
+  }
   function announceGain(payload) {
     const d = payload && typeof payload === 'object' ? payload : {};
     const balls = Math.max(0, Math.floor(Number(d.balls) || 0));
@@ -373,6 +674,7 @@
     if (balls) parts.push('+ ' + balls.toLocaleString('ko-KR') + ' 🏐');
     gainQueue.push({ text: parts.join('   ') });
     showGainQueue();
+    if (balls) playCatch(balls);
     return true;
   }
   function announceNote(text) {
@@ -469,6 +771,7 @@
     } catch (_) { return false; }
   }
   function widgetTossRemove() {
+    try { root.classList.remove('is-toss-full'); } catch (_) {}
     if (widgetTossCtrl) { try { widgetTossCtrl.stop(); } catch (_) {} }
     widgetTossCtrl = null;
     widgetTossMode = '';
@@ -542,6 +845,48 @@
       } catch (_) { widgetTossCtrl = null; }
     });
   }
+  /* v2.02.30d(#54133) 위젯 볼리를 5초쯤 연달아 누르면 — 화면 전체에 위젯 볼리가 날아다니는 배구 토스.
+   * 패널 안 오버레이(variant overlay)를 그대로 쓰되 호스트를 body 에 fixed 로 띄운다 — 무대가 뷰포트 전체다. */
+  function startFullscreenToss() {
+    if (widgetTossActive()) return;
+    widgetTossRemove();
+    try { closeDesign(); } catch (_) {}
+    const host = document.createElement('div');
+    host.className = 'beagu-bw-toss-host beagu-bw-toss-full';
+    host.setAttribute('data-bw-toss-host', '1');
+    host.setAttribute('data-bw-toss-fullscreen', '1');
+    const dim = document.createElement('div');
+    dim.className = 'beagu-bw-toss-full-dim';
+    dim.setAttribute('aria-hidden', 'true');
+    const slot = document.createElement('div');
+    slot.className = 'beagu-bw-toss-slot';
+    host.append(dim, slot);
+    const line = document.createElement('div');
+    line.className = 'pending-line beagu-bw-toss-full-line';
+    widgetTossLabelEl = document.createElement('span');
+    widgetTossLabelEl.className = 'pending-stage';
+    widgetTossLabelEl.textContent = '화면을 눌러 볼리를 띄워요 · 그만하려면 오른쪽 위 「게임 끄기」';
+    widgetTossDotsEl = document.createElement('span');
+    widgetTossDotsEl.className = 'pending-dots';
+    widgetTossDotsEl.setAttribute('aria-hidden', 'true');
+    widgetTossDotsEl.style.display = 'none';
+    line.append(widgetTossLabelEl, widgetTossDotsEl);
+    host.appendChild(line);
+    widgetTossHost = host;
+    widgetTossMode = 'manual';
+    document.body.appendChild(host);
+    try { root.classList.add('is-toss-full'); } catch (_) {}
+    ensureTossEngine().then((engine) => {
+      if (!engine || widgetTossHost !== host) return;
+      try {
+        widgetTossCtrl = engine.mount(slot, {
+          variant: 'overlay', overlay: true, autoStart: true, stageLine: line, waiting: false,
+          returnTarget: () => fab || null,
+          onEnd: () => { widgetTossEnded(); },
+        });
+      } catch (_) { widgetTossCtrl = null; }
+    });
+  }
   function widgetTossFinish() {
     // v2.02.28: 답이 도착하면 볼리가 미니볼리 아이콘(fab) 자리로 날아가 안착한 뒤 닫힌다.
     if (!widgetTossCtrl) { widgetTossRemove(); return; }
@@ -577,6 +922,16 @@
 
   async function api(payload) {
     const res = await fetch(API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data: data || {} };
+  }
+
+  // v2.02.30d(#53888): 회원 세션으로 beagu-level-api 를 부른다(볼리 디자인 목록·적용).
+  async function authApi(payload) {
+    const token = qaSessionToken();
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['X-Beagu-Session'] = token;
+    const res = await fetch(LEVEL_API, { method: 'POST', cache: 'no-store', credentials: 'omit', headers, body: JSON.stringify(payload) });
     const data = await res.json().catch(() => ({}));
     return { ok: res.ok, status: res.status, data: data || {} };
   }
@@ -943,7 +1298,8 @@
     const chips = QUICK_CHIPS.slice();
     // v2.02.28p: 이 기기에 옛 방문 기록(visitor_id)이 있으면 링크 없이도 한 번에 되찾을 수 있게 입구를 띄운다.
     if (legacyVisitorId()) chips.push({ label: '🔗 이 기기 기록으로 회원번호 찾기', act: 'legacy-device' });
-    state.chat = [{ role: 'bot', text: '웹사이트를 이용하다 불편한 점이나 회원증 문제가 있으면 저에게 바로 알려 주세요! (학교·배구지수 질문도 여기서 바로 답해 드려요)', chips }];
+    state.chat = [{ role: 'bot', text: dailyGreeting(), chips }];
+    void loadWeatherBrief();
   }
 
   /* ---------- v2.02.28p 옛 초대링크 · 같은 기기 기록으로 회원번호 되찾기 ----------
@@ -1580,6 +1936,7 @@
   }
   function close() {
     if (!state.open) return;
+    if (typeof closeDesign === 'function') closeDesign();
     state.open = false;
     panel.hidden = true;
     fab.setAttribute('aria-expanded', 'false');
@@ -1598,10 +1955,111 @@
     scheduleProactive(2500);
     try { fab.focus({ preventScroll: true }); } catch (_) {}
   }
-  fab.addEventListener('click', () => (state.open ? close() : open()));
+  /* ---------- v2.02.30d(#53888) 볼리를 두 번 누르면 디자인이 펼쳐진다 ----------
+   * 한 번 누르면 대화, 두 번 누르면 볼리 디자인 목록(적용 가능한 것만 「적용」, 아니면 스토어로).
+   * 여러 번 누르는 것으로 토스 게임이 시작되던 동작은 없앤다(게임은 말로 요청할 때만). */
+  const designEl = root.querySelector('#beaguBwDesign');
+  const designList = root.querySelector('#beaguBwDesignList');
+  const designNote = root.querySelector('#beaguBwDesignNote');
+  const designClose = root.querySelector('#beaguBwDesignClose');
+  const designComposer = root.querySelector('.beagu-bw-composer');
+  const designState = { open: false, busy: false, items: null };
+  function designSkins() {
+    const mod = window.BeaguBollySkins;
+    return mod && Array.isArray(mod.SKINS) ? mod.SKINS : [];
+  }
+  function renderDesign() {
+    if (!designEl || !designList) return;
+    const mod = window.BeaguBollySkins;
+    const cur = mod && typeof mod.current === 'function' ? mod.current() : 'bolly_base';
+    const owned = designState.items;
+    designList.textContent = '';
+    designSkins().forEach((s) => {
+      const row = document.createElement('div');
+      row.className = 'beagu-bw-design-item'; row.setAttribute('role', 'listitem');
+      const face = document.createElement('span'); face.className = 'beagu-bw-design-face'; face.setAttribute('aria-hidden', 'true');
+      try { face.innerHTML = mod.svgString(s.id, 'idle'); } catch (_) { face.textContent = '🏐'; }
+      const copy = document.createElement('span'); copy.className = 'beagu-bw-design-copy';
+      const nm = document.createElement('strong'); nm.textContent = s.name || '볼리';
+      const sub = document.createElement('small');
+      const isOwned = s.id === 'bolly_base' || !!(owned && owned.has(s.id));
+      sub.textContent = s.id === cur ? '지금 적용 중' : (isOwned ? (s.tagline || '가진 디자인') : ((Number(s.price_points) || 0) + ' 🏐 · 스토어'));
+      copy.appendChild(nm); copy.appendChild(sub);
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'beagu-bw-design-apply';
+      btn.textContent = s.id === cur ? '적용 중' : (isOwned ? '적용' : '스토어');
+      btn.disabled = s.id === cur || designState.busy;
+      btn.addEventListener('click', () => {
+        if (isOwned) void applyDesign(s.id);
+        else { closeDesign(); try { window.location.href = 'store.html#bolly-design'; } catch (_) {} }
+      });
+      row.appendChild(face); row.appendChild(copy); row.appendChild(btn);
+      designList.appendChild(row);
+    });
+  }
+  async function applyDesign(id) {
+    if (designState.busy) return;
+    designState.busy = true;
+    if (designNote) designNote.textContent = '디자인을 바꾸는 중이에요…';
+    try {
+      const res = await authApi({ action: 'store_equip_bolly', item_id: id === 'bolly_base' ? null : id });
+      if (res.ok && res.data && res.data.ok !== false) {
+        if (window.BeaguBollySkins && typeof window.BeaguBollySkins.setSkin === 'function') window.BeaguBollySkins.setSkin(id);
+        if (designNote) designNote.textContent = '바꿨어요. 홈·대화·위젯 볼리가 함께 바뀌어요.';
+      } else if (res.status === 401 || res.data && res.data.error === 'AUTH_REQUIRED') {
+        if (designNote) designNote.textContent = '회원번호로 로그인하면 디자인을 바꿀 수 있어요.';
+      } else {
+        if (designNote) designNote.textContent = '이 디자인은 아직 적용할 수 없어요. 스토어에서 먼저 준비해 주세요.';
+      }
+    } catch (_) { if (designNote) designNote.textContent = '디자인을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'; }
+    designState.busy = false;
+    renderDesign();
+  }
+  async function openDesign() {
+    if (!designEl) return;
+    if (designState.open) return;            // 이미 펼쳐져 있으면 다시 부르지 않는다(연타 때 요청 폭주 방지)
+    if (!state.open) open();
+    designState.open = true;
+    if (body) body.hidden = true;
+    if (designComposer) designComposer.hidden = true;
+    designEl.hidden = false;
+    if (designNote) designNote.textContent = '';
+    renderDesign();
+    try {
+      const res = await authApi({ action: 'store_summary' });
+      const items = res.ok && res.data && Array.isArray(res.data.items) ? res.data.items : [];
+      designState.items = new Set(items.filter((it) => it && it.owned && /^bolly_/.test(String(it.item_id || ''))).map((it) => String(it.item_id)));
+      renderDesign();
+    } catch (_) {}
+  }
+  function closeDesign() {
+    if (!designEl || !designState.open) return;
+    designState.open = false; designEl.hidden = true; if (body) body.hidden = false; if (designComposer) designComposer.hidden = false;
+  }
+  if (designClose) designClose.addEventListener('click', closeDesign);
+
+  // v2.02.30d(#53888·#54133) 한 번 누르면 대화, 두 번 누르면 디자인 목록,
+  // 5초쯤 연달아 누르면 화면 전체에 위젯 볼리가 날아다니는 배구 토스가 시작된다.
+  const fabStreak = { start: 0, last: 0, count: 0 };
+  const TOSS_STREAK_MS = 5000;
+  const TOSS_STREAK_GAP = 900;
+  fab.addEventListener('click', (event) => {
+    const d = Number(event && event.detail) || 0;
+    const now = Date.now();
+    if (now - fabStreak.last > TOSS_STREAK_GAP) { fabStreak.start = now; fabStreak.count = 0; }
+    fabStreak.last = now;
+    fabStreak.count += 1;
+    if (now - fabStreak.start >= TOSS_STREAK_MS && fabStreak.count >= 6) {
+      fabStreak.start = 0; fabStreak.last = 0; fabStreak.count = 0;
+      startFullscreenToss();
+      return;
+    }
+    if (d >= 2) { void openDesign(); return; }       // 두 번 누르면 디자인
+    if (fabStreak.count >= 3) return;                   // 연타 중에는 열고 닫기를 반복하지 않고 세기만 한다
+    if (state.open) { if (designState.open) closeDesign(); else close(); }
+    else open();
+  });
   closeBtn.addEventListener('click', close);
   if (bubbleText) bubbleText.addEventListener('click', () => { if (!state.open) open(); });
-  if (bubbleMute) bubbleMute.addEventListener('click', (event) => { event.stopPropagation(); setQuiet(true); });
   if (quietToggle) quietToggle.addEventListener('click', () => setQuiet(!quiet));
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && state.open) close(); });
   document.addEventListener('click', (event) => {
@@ -1768,6 +2226,7 @@
     state: () => ({ active: !!stayBallEl, dwellMs: stayDwellMs(), spawns: staySpawns, firstMs: STAY_FIRST_MS, everyMs: STAY_EVERY_MS }),
   };
   window.BeaguBollyWidget = {
+    playCatch,
     announceGain,
     announceNote,
     open: () => open(),

@@ -150,7 +150,7 @@ for (const file of ['index.html', 'school-qa.html']) {
 }
 
 // ── 5. 외부 JS·CSS 캐시 키 변경 없음(HTML만 바뀜) ─────────────────────────
-check('widget cache key stays current (v202228q)', read('home.html').includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228q') || !read('home.html').includes('beagu-bolly-widget-v1.js'));
+check('widget cache key stays current (v202228q)', read('home.html').includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d') || !read('home.html').includes('beagu-bolly-widget-v1.js'));
 check('school-qa/home search page keep existing script references', read('home.html').includes('js/unified-discovery-v1.js'));
 
 console.log('PASS: v2.02.24 noscript static docs vs JS features (' + passed + ' checks)');
