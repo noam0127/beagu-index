@@ -1906,7 +1906,7 @@ test("102회차: 직무 재설계(598·603)·첫 배치(599)·인천 기초학�
     ["행사 업무를 제가 혼자 줄여서 하면 되죠?", "[직무 재설계(Job crafting)", "재량으로 바꿀 일과 업무분장 일"],
     ["신규 발령인데 집 근처로 갈 수 있나요?", "[만기 이전의 첫 배치 — 신규 임지·생활근거지·부부 보호를 시도 기준서로 가른다", "신규 발령 집 근처 배정 시도 차이"],
     ["신규는 도서·벽지에 안 보내죠?", "[만기 이전의 첫 배치", "신규 발령 집 근처 배정 시도 차이"],
-    ["부부 둘 다 교사인데 같은 지역으로 맞춰주나요?", "[만기 이전의 첫 배치", "신규 발령 집 근처 배정 시도 차이"],
+    ["부부 둘 다 교사인데 같은 지역으로 맞춰주나요?", "[만기 이전의 첫 배치", "동일교 근무와 합가 구분"],
     ["지역단위로 합격하면 원하는 학교에 오래 있을 수 있나요?", "[만기 이전의 첫 배치", "신규 발령 집 근처 배정 시도 차이"],
     ["75세 부모님을 모시는데 신규 배치에 반영되나요?", "[만기 이전의 첫 배치", "신규 발령 집 근처 배정 시도 차이"],
     ["인천은 전문교원 34명 뽑았다던데 우리 학교도 한 명 오나요?", "[교원 법률지원단·기초학력 전문교원 — 2026-12-25 확인 기준]", "기초학력 전담교사 의무배치 단계"],
@@ -4438,5 +4438,93 @@ test("127회차: #1098 생기부 '국회' 기관명 기재 · #1100 희망이 �
   const dg = await askEdge("민원대응팀이 있는 학교면 민원은 팀이 다 처리하나요?", { level: 1, aiLevel: "basic" });
   assert.ok(!getAssistantSystems().join("\n").includes("[민원 지원의 필요성·대응팀 존재·실제 공동대응"));
   assert.ok(getAssistantSystems().join("\n").includes("[지역 교권 통계·민원대응팀 존재와 작동"));
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+});
+
+
+test("128회차: #1116 전교생 수와 학급당 학생 수 · #1117 부부 합가 · #1118 방과후 이용권 v2 · #1120 결합 보기 · #1127 전국 비교와 규모 보정 기대값", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-28T01:35:00+09:00";
+  // ① #1116
+  resetEdgeHarness();
+  const e1 = await askEdge("전교생 수가 많은 학교가 한 반도 붐비나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(e1.data.status, "service_answer");
+  assert.equal(e1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[전교생 수 기준 학교규모와 학급당 학생 수 — 서로 다른 특성이다(닷 훈련 131)]"));
+  const msgE = String(e1.data.message ?? "");
+  assert.ok(msgE.includes("전교생 수(학교 전체 규모)와 학급당 학생 수(한 반이 붐비는 정도)는 서로 다른 특성이에요 — 한 학급이 붐비는지와 학교가 큰지는 따로 봐야 해요."));
+  assert.ok(msgE.includes("학급을 많이 편성한 학교는 전교생이 많아도 한 반 학생 수는 적을 수 있어요."));
+  assert.ok(msgE.includes("다른 연도의 공시 숫자를 같은 해 자료인 것처럼 연결하지 말고, 어느 연도 숫자인지 먼저 확인하세요."));
+  assert.equal((e1.data.follow_ups || [])[0]?.label, "학급 많이 편성하면 한 반 인원");
+  resetEdgeHarness();
+  const e2 = await askEdge("2024년 학급당 학생 수와 2025년 전교생 수를 같이 봐도 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal((e2.data.follow_ups || [])[0]?.label, "같은 해 자료인지 확인");
+  resetEdgeHarness();
+  const eg = await askEdge("학급당 학생 수가 많으면 퇴근 후 연락이 늘어나나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[전교생 수 기준 학교규모와 학급당 학생 수"));
+  resetEdgeHarness();
+  const eg2 = await askEdge("8단계 학교 규모 구간은 어떤 기준으로 나눈 건가요?", { level: 1, aiLevel: "basic" });
+  assert.equal((eg2.data.follow_ups || [])[0]?.label, "규모별 만족도 비교는 무슨 기준으로?");
+  // ② #1117
+  resetEdgeHarness();
+  const s1 = await askEdge("배우자도 교사인데 같은 학교로 전보 갈 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(s1.data.status, "service_answer");
+  assert.equal(s1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[부부·가족 합가 — 동일교는 갈라놓고 같은 거주지는 붙여주는 방향이 공존한다(뮤즈 시도 전보·교류 보완 40)]"));
+  const msgS = String(s1.data.message ?? "");
+  assert.ok(msgS.includes("동일교 근무를 원하는지 같은 거주지 통근(합가)을 원하는지부터 나눠서 봐야 해요."));
+  assert.ok(msgS.includes("교육공무원 인사관리규정 제23조제3항은 부부교원 특례를 전보권자가 '정할 수 있다'는 재량 규정이라, 부부 합가를 권리로 단정할 수 없어요."));
+  assert.ok(msgS.includes("인천은 2014학년도 기준에서 동일교 근무가 비정기 전보 사유가 될 수 있고 관내 부부교원은 통근 가능한 학교에 임용하여야 한다는 의무형 문구가 있었어요(현행 미확인)."));
+  assert.equal((s1.data.follow_ups || [])[0]?.label, "동일교 근무와 합가 구분");
+  resetEdgeHarness();
+  const s2 = await askEdge("배우자와 별거 중인데 시도교류에서 유리한가요?", { level: 1, aiLevel: "basic" });
+  assert.equal((s2.data.follow_ups || [])[0]?.label, "시도교류 별거 순위 기준");
+  resetEdgeHarness();
+  const sg = await askEdge("세종에서 대전으로 부부별거 사유로 교류 신청하면 2순위인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[부부·가족 합가 —"));
+  assert.equal((sg.data.follow_ups || [])[0]?.label, "세종 순위별 근속 문턱·인접지역 별거");
+  // ③ #1118 방과후 프로그램 이용권 지식카드 v2
+  resetEdgeHarness();
+  const v1 = await askEdge("2027년 초4도 방과후 이용권 50만원 확정인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(v1.data.status, "service_answer");
+  assert.equal(v1.data.support_kind, "career");
+  const sysV = getAssistantSystems().join("\n");
+  assert.ok(sysV.includes("방과후 프로그램 이용권 지식카드 v2 2026-12-28"));
+  assert.ok(sysV.includes("「금액이 아직 발표되지 않았다」고 말하면 낡은 답이다"));
+  assert.ok(sysV.includes("「연 50만 원 상당」은 현금 50만 원을 가정에 주는 말이 아니고"));
+  assert.equal((v1.data.follow_ups || [])[0]?.label, "2027 초3·4 방과후 이용권 v2");
+  resetEdgeHarness();
+  const v2 = await askEdge("1월 1일부터 학원비로 쓸 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("방과후 프로그램 이용권 지식카드 v2"));
+  resetEdgeHarness();
+  const v3 = await askEdge("온동네로 이름 바뀌면 돌봄 업무가 다시 담임한테 오는 건가요?", { level: 1, aiLevel: "basic" });
+  assert.equal((v3.data.follow_ups || [])[0]?.label, "온동네 초등돌봄·교육 이름 변경");
+  // ④ #1120
+  resetEdgeHarness();
+  const t1 = await askEdge("업무분장 원칙이 잘 정해진 학교는 실제로도 공평한가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(t1.data.status, "service_answer");
+  assert.equal(t1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[기준이 분명하다와 실제로 지켜진다 — 결합 보기를 분리해 추론하지 않는다(닷 훈련 132)]"));
+  const msgT = String(t1.data.message ?? "");
+  assert.ok(msgT.includes("2024년 업무분장 원칙 보기 '업무분장 원칙이 분명하고 지켜진다'는 기준의 명확성과 실제 준수 두 조건을 한 문장으로 묶은 보기예요 — 기준 명확성 단독 비율이나 실제 준수 단독 비율로 분리해 역산할 수 없어요."));
+  assert.ok(msgT.includes("이 보기를 고르지 않았다고 나머지를 모두 기준 위반이라고 단정할 수는 없어요."));
+  assert.equal((t1.data.follow_ups || [])[0]?.label, "기준과 실제 준수 구분");
+  resetEdgeHarness();
+  const tg = await askEdge("업무분장할 때 다 같이 정했고 기준도 공평했는데 올해 내 업무가 너무 많아요. 그래도 불평할 자격 없는 거죠? 배구지수에서도 공평하면 업무가 많아도 괜찮다고 했나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[기준이 분명하다와 실제로 지켜진다 —"));
+  assert.ok(getAssistantSystems().join("\n").includes("[공정한 업무분장과 실제 업무 부담은 별개]"));
+  // ⑤ #1127
+  resetEdgeHarness();
+  const n1 = await askEdge("지역 배구지수가 전국보다 낮다는데 학교 규모를 반영해도 낮다는 건 같은 뜻인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(n1.data.status, "service_answer");
+  assert.equal(n1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[전국 비교와 학교규모 구성에 따른 기대값 비교 — 기준집단·가중·기준연도가 달라 서로 대체할 수 없다(닷 훈련 133)]"));
+  const msgN = String(n1.data.message ?? "");
+  assert.ok(msgN.includes("전국 전체 평균과의 차이는 실제 참여 학교들의 평균 차이이고, 학교규모 구성에 따른 기대값 비교는 전국의 규모별 평균을 해당 지역의 학교 규모 구성으로 가중한 조건부 비교예요 — 기준집단·가중·기준연도가 달라 서로 대체하거나 평균 낼 수 없어요."));
+  assert.ok(msgN.includes("수치가 우연히 비슷해도 같은 뜻은 아니에요 — 반올림 문제로 보거나 별개 연구값을 서로 대체하지 않아요."));
+  assert.equal((n1.data.follow_ups || [])[0]?.label, "전국 비교와 규모 보정 차이");
+  resetEdgeHarness();
+  const ng = await askEdge("지역별 지수가 30점과 40점이면 40점인 지역이 10점 더 힘들다는 뜻인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[전국 비교와 학교규모 구성에 따른"));
+  assert.ok(getAssistantSystems().join("\n").includes("[지역별 2026 분야별 지수 차이"));
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
