@@ -347,7 +347,7 @@ type QuestionLogEntry = {
 };
 
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v239(2026-12-26).
-const BOLLY_EDGE_VERSION = 270;
+const BOLLY_EDGE_VERSION = 271;
 
 // v2.02.06 통계 왜곡 방지: 운영자 기기(beagu-owner-device-v1=1)·자동화 브라우저(navigator.webdriver)가
 // 보낸 시험 질문을 실제 이용자 질문과 분리해 public.qa_questions(is_test, source_kind)에 남긴다.
@@ -4312,7 +4312,13 @@ async function finalizeAnswerText(input: AnswerTextInput): Promise<AnswerTextDon
       let aiText = generated.text;
       if (/응답 학교가 적어 비율이 흔들릴 수 있어요/.test(input.templateMessage)) {
         const dm = /유효 응답 (\d+)개교\s*\/\s*지역 전체 (\d+)개교\s*\(유효 응답률 ([\d.]+)%\)/.exec(input.templateMessage);
-        if (dm && !(aiText.includes(`${dm[1]}개교`) && (aiText.includes("응답률") || aiText.includes(`${dm[3]}%`)))) {
+        // 113회차 #857(닷) — 세 값(유효 응답 학교·지역 전체·유효 응답률)과 응답률 라벨을 모두 확인하고,
+        // 하나라도 빠지면 원본의 고정 분모 문구를 그대로 덧붙인다(개인 응답 수는 추가하지 않는다).
+        const dmOk = dm
+          ? (aiText.includes(`${dm[1]}개교`) && aiText.includes(`${dm[2]}개교`) &&
+             (aiText.includes(`${dm[3]}%`) || aiText.includes(`${dm[3]}퍼센트`)) && aiText.includes("응답률"))
+          : true;
+        if (dm && !dmOk) {
           aiText = `${aiText.trimEnd()} (유효 응답 ${dm[1]}개교 / 지역 전체 ${dm[2]}개교, 유효 응답률 ${dm[3]}%)`;
         }
         if (!aiText.includes("응답 학교가 적어 비율이 흔들릴 수 있어요")) {

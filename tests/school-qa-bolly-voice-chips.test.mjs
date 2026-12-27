@@ -3211,3 +3211,13 @@ test("113회차 회차 중 도착 852·854: 비교과 교사 전보 지식카드
   assert.equal(sys.includes("순위·점수·등급·우열(좋은/나쁜 학교)을 묻으면 제공하지 않는다고"), false);
   assert.ok(sys.includes("근거 수치가 없을 때만 순위를 만들지 말고") || sys.includes("공개된 같은 기준·연도의 수치가 있으면"));
 });
+
+test("113회차 #857(닷): AI 답변이 지역 전체 수·응답률을 빠뜨리면 고정 분모 문구로 복구한다", async () => {
+  resetEdgeHarness();
+  setAnswerText("2025년 제주 친목회 비율 알려줘", "선생님, 2025년 제주 친목회는 유효 응답 3개교 중 60%가 있다고 응답했어요.");
+  const r = await askEdge("2025년 제주 친목회 비율 알려줘", { level: 0, aiLevel: "basic" });
+  const t = String(r.data.result?.message ?? r.data.message ?? "");
+  assert.equal(r.data.answer_text_source ?? r.data.result?.answer_text_source, "ai");
+  assert.ok(t.includes("(유효 응답 3개교 / 지역 전체 5개교, 유효 응답률 60%)"));
+  assert.ok(t.includes("응답 학교가 적어 비율이 흔들릴 수 있어요"));
+});
