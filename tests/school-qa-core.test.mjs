@@ -1659,7 +1659,7 @@ test("75회차: 공유 노트 142 — 연가 가산(병가 1일 미만 1일·연
   assert.match(src, /\["시설·위생 개선 요청 절차"/);
   // 현장 신호가 뚜렷하면 small talk로 새지 않는다.
   // 111회차 — 전보·교류 특수 보호·교환·자녀 우대 및 🧠 배치 120 현장 표현이 career 문맥에 더해졌다.
-  assert.match(src, /const careerContextOverride = .*CAREER_B117_FIELD_RE\.test\(question\) \|\| CAREER_B119_FIELD_RE\.test\(question\) \|\| CAREER_TRANSFER_SPECIAL_RE\.test\(question\) \|\| CAREER_B120_FIELD_RE\.test\(question\) \|\| CAREER_SPORT_EVENT_RE\.test\(question\) \|\| CAREER_FACILITY_STOCK_RE\.test\(question\) \|\| CAREER_REGION_EQUIV_RE\.test\(question\) \|\| CAREER_SCHOOL_TYPE_RE\.test\(question\) \|\| CAREER_EXPERIENCE_REGION_RE\.test\(question\) \|\| CAREER_TRANSFER_ANNOUNCE_RE\.test\(question\) \|\| CAREER_NEW_TEACHER_LAW_RE\.test\(question\) \|\| CAREER_B121_FIELD_RE\.test\(question\) \|\| CAREER_SCHOOL_SIZE_RE\.test\(question\) \|\| CAREER_COMPARATIVE_TRACK_RE\.test\(question\) \|\| CAREER_CLASS_SIZE_LOAD_RE\.test\(question\) \|\| CAREER_STAFF_ADMIN_TASK_RE\.test\(question\) \|\| CAREER_OPENING_RE\.test\(question\) \|\| CAREER_B122_FIELD_RE\.test\(question\) \|\| CAREER_STUDENT_RATIO_SUPPORT_RE\.test\(question\) \|\| CAREER_REQUEST_TRANSFER_CHANNEL_RE\.test\(question\) \|\| CAREER_MEETING_SILENCE_RE\.test\(question\) \|\| CAREER_JOINT_RESPONSE_SIZE_RE\.test\(question\) \|\| CAREER_B124_FIELD_RE\.test\(question\) \|\| CAREER_REINSTATEMENT_TRANSFER_RE\.test\(question\) \|\| CAREER_SCHOOL_EVENT_CULTURE_RE\.test\(question\) \|\| CAREER_BRANCH_SCHOOL_FACILITY_RE\.test\(question\) \|\| CAREER_TRANSFER_DISCLOSURE_RE\.test\(question\) \|\| CAREER_TRANSFER_WAIT_ANXIETY_RE\.test\(question\) \|\| CAREER_VOCATION_CONFLICT_RE\.test\(question\) \|\| CAREER_ISOLATED_ADDRESS_RE\.test\(question\) \|\| CAREER_HANDOVER_RECORD_RE\.test\(question\) \|\| CAREER_TRANSFER_REVERT_COST_RE\.test\(question\) \|\| CAREER_SATIS_DURATION_CONCEPT_RE\.test\(question\) \|\| CAREER_SATIS_DURATION_GAP_RE\.test\(question\) \|\| CAREER_B125_FIELD_RE\.test\(question\) \|\| CAREER_B126_FIELD_RE\.test\(question\) \|\| CAREER_IMPORTANCE_CRITERIA_RE\.test\(question\) \|\| CAREER_RESPONSE_DIMENSIONS_RE\.test\(question\) \|\| CAREER_PREDICTION_LIMIT_RE\.test\(question\) \|\| CAREER_NEW_SCHOOL_TRANSFER_RE\.test\(question\) \|\| CAREER_SCHOOL_LINK_VALIDITY_RE\.test\(question\) \|\| CAREER_VACATION_ACCIDENT_RE\.test\(question\) \|\| CAREER_MIN_SERVICE_TRANSFER_RE\.test\(question\) \|\| CAREER_RESPONSE_COUNT_CAUSE_RE\.test\(question\) \|\| CAREER_SCHOOL_CODE_MATCH_RE\.test\(question\) \|\| CAREER_B127_FIELD_RE\.test\(question\) \|\|\ CAREER_SATIS_EXACT_VS_HIGH_RE\.test\(question\) \|\|\ CAREER_SICK_LEAVE_TIERS_RE\.test\(question\) \|\|\ CAREER_SEPT_TRANSFER_RE\.test\(question\) \|\|\ CAREER_FRIENDSHIP_OPT_OUT_RE\.test\(question\) \|\|\ CAREER_SICK_REPORT_TREND_RE\.test\(question\) \|\|\ CAREER_B128_FIELD_RE\.test\(question\) \|\|\ CAREER_VACATION_DUTY_NONE_RE\.test\(question\) \|\|\ CAREER_EVENT_STAFF_SCOPE_RE\.test\(question\) \|\|\ CAREER_ADMIN_TASK_CHECKLIST_RE\.test\(question\) \|\|\ CAREER_SATIS_WORKLOAD_COMPARE_RE\.test\(question\) \|\|\ CAREER_HOPE_UNIT_TRANSFER_RE\.test\(question\) \|\|\ CAREER_GENDER_AGE_DUTY_RE\.test\(question\) \|\|\ CAREER_NEW_FORMULA_B_RE\.test\(question\) \|\|\ CAREER_SURVEY_2023_ADDED_RE\.test\(question\) \|\|\ CAREER_SURPLUS_CONSOLIDATION_37_RE\.test\(question\) \|\|\ CAREER_TEACHER_AI_TOOL_RE\.test\(question\) \|\|\ CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE\.test\(question\) \|\|\ CAREER_SCHOOL_SELECTION_AVG_RE\.test\(question\) \|\| CAREER_RIGHTS_DISPATCH_PLAN_RE\.test\(question\) \|\| CAREER_TRANSFER_TIEBREAK_RE\.test\(question\) \|\| CAREER_SPORT_OPT_OUT_SCOPE_RE\.test\(question\) \|\| CAREER_HOMEROOM_HOURS_BAND_RE\.test\(question\) \|\| CAREER_RECORD_AGENCY_NAMING_RE\.test\(question\) \|\| CAREER_TRANSFER_HOPE_FAILED_RE\.test\(question\) \|\| CAREER_REGION_RECLASSIFY_RE\.test\(question\) \|\| CAREER_TRANSFER_SCHOOL_INQUIRY_RE\.test\(question\) \|\| CAREER_COMPLAINT_SUPPORT_DISTINCT_RE\.test\(question\) \|\| CAREER_ENROLLMENT_VS_CLASS_SIZE_RE\.test\(question\) \|\| CAREER_SPOUSE_REUNION_RE\.test\(question\) \|\| CAREER_TASK_RULE_COMBINED_RE\.test\(question\) \|\| CAREER_NATIONAL_SIZE_EXPECTED_RE\.test\(question\) \|\| CAREER_ROUNDED_DIFF_RE\.test\(question\) \|\| CAREER_BEHAVIOR_SPECIALIST_RE\.test\(question\) \|\| CAREER_RESIDENCE_CLOCK_RE\.test\(question\) \|\| CAREER_VIEW_LABEL_MISMATCH_RE\.test\(question\) \|\| CAREER_LOW_EXP_CURRICULUM_RE\.test\(question\) \|\| CAREER_B133_FIELD_RE\.test\(question\) \|\| CAREER_COMMUNITY_COOP_DIVISION_RE\.test\(question\) \|\| CAREER_ISLAND_BORDER_RE\.test\(question\) \|\| CAREER_SAME_SCHOOL_SET_RE\.test\(question\) \|\| CAREER_PERCENTILE_BACKCALC_RE\.test\(question\) \|\| CAREER_DIFF_BACKCALC_RE\.test\(question\) \|\| CAREER_B134_FIELD_RE\.test\(question\) \|\| CAREER_SEJONG_NO_DISTRICT_RE\.test\(question\) \|\| CAREER_SIMULTANEOUS_TRANSFER_CAP_RE\.test\(question\) \|\| CAREER_SIZE_850_BINARY_RE\.test\(question\) \|\| CAREER_PARTICIPATION_RUN_RE\.test\(question\) \|\| CAREER_BOUNDARY_INCLUSIVE_RE\.test\(question\)\;/);
+  assert.match(src, /const careerContextOverride = .*CAREER_B117_FIELD_RE\.test\(question\) \|\| CAREER_B119_FIELD_RE\.test\(question\) \|\| CAREER_TRANSFER_SPECIAL_RE\.test\(question\) \|\| CAREER_B120_FIELD_RE\.test\(question\) \|\| CAREER_SPORT_EVENT_RE\.test\(question\) \|\| CAREER_FACILITY_STOCK_RE\.test\(question\) \|\| CAREER_REGION_EQUIV_RE\.test\(question\) \|\| CAREER_SCHOOL_TYPE_RE\.test\(question\) \|\| CAREER_EXPERIENCE_REGION_RE\.test\(question\) \|\| CAREER_TRANSFER_ANNOUNCE_RE\.test\(question\) \|\| CAREER_NEW_TEACHER_LAW_RE\.test\(question\) \|\| CAREER_B121_FIELD_RE\.test\(question\) \|\| CAREER_SCHOOL_SIZE_RE\.test\(question\) \|\| CAREER_COMPARATIVE_TRACK_RE\.test\(question\) \|\| CAREER_CLASS_SIZE_LOAD_RE\.test\(question\) \|\| CAREER_STAFF_ADMIN_TASK_RE\.test\(question\) \|\| CAREER_OPENING_RE\.test\(question\) \|\| CAREER_B122_FIELD_RE\.test\(question\) \|\| CAREER_STUDENT_RATIO_SUPPORT_RE\.test\(question\) \|\| CAREER_REQUEST_TRANSFER_CHANNEL_RE\.test\(question\) \|\| CAREER_MEETING_SILENCE_RE\.test\(question\) \|\| CAREER_JOINT_RESPONSE_SIZE_RE\.test\(question\) \|\| CAREER_B124_FIELD_RE\.test\(question\) \|\| CAREER_REINSTATEMENT_TRANSFER_RE\.test\(question\) \|\| CAREER_SCHOOL_EVENT_CULTURE_RE\.test\(question\) \|\| CAREER_BRANCH_SCHOOL_FACILITY_RE\.test\(question\) \|\| CAREER_TRANSFER_DISCLOSURE_RE\.test\(question\) \|\| CAREER_TRANSFER_WAIT_ANXIETY_RE\.test\(question\) \|\| CAREER_VOCATION_CONFLICT_RE\.test\(question\) \|\| CAREER_ISOLATED_ADDRESS_RE\.test\(question\) \|\| CAREER_HANDOVER_RECORD_RE\.test\(question\) \|\| CAREER_TRANSFER_REVERT_COST_RE\.test\(question\) \|\| CAREER_SATIS_DURATION_CONCEPT_RE\.test\(question\) \|\| CAREER_SATIS_DURATION_GAP_RE\.test\(question\) \|\| CAREER_B125_FIELD_RE\.test\(question\) \|\| CAREER_B126_FIELD_RE\.test\(question\) \|\| CAREER_IMPORTANCE_CRITERIA_RE\.test\(question\) \|\| CAREER_RESPONSE_DIMENSIONS_RE\.test\(question\) \|\| CAREER_PREDICTION_LIMIT_RE\.test\(question\) \|\| CAREER_NEW_SCHOOL_TRANSFER_RE\.test\(question\) \|\| CAREER_SCHOOL_LINK_VALIDITY_RE\.test\(question\) \|\| CAREER_VACATION_ACCIDENT_RE\.test\(question\) \|\| CAREER_MIN_SERVICE_TRANSFER_RE\.test\(question\) \|\| CAREER_RESPONSE_COUNT_CAUSE_RE\.test\(question\) \|\| CAREER_SCHOOL_CODE_MATCH_RE\.test\(question\) \|\| CAREER_B127_FIELD_RE\.test\(question\) \|\|\ CAREER_SATIS_EXACT_VS_HIGH_RE\.test\(question\) \|\|\ CAREER_SICK_LEAVE_TIERS_RE\.test\(question\) \|\|\ CAREER_SEPT_TRANSFER_RE\.test\(question\) \|\|\ CAREER_FRIENDSHIP_OPT_OUT_RE\.test\(question\) \|\|\ CAREER_SICK_REPORT_TREND_RE\.test\(question\) \|\|\ CAREER_B128_FIELD_RE\.test\(question\) \|\|\ CAREER_VACATION_DUTY_NONE_RE\.test\(question\) \|\|\ CAREER_EVENT_STAFF_SCOPE_RE\.test\(question\) \|\|\ CAREER_ADMIN_TASK_CHECKLIST_RE\.test\(question\) \|\|\ CAREER_SATIS_WORKLOAD_COMPARE_RE\.test\(question\) \|\|\ CAREER_HOPE_UNIT_TRANSFER_RE\.test\(question\) \|\|\ CAREER_GENDER_AGE_DUTY_RE\.test\(question\) \|\|\ CAREER_NEW_FORMULA_B_RE\.test\(question\) \|\|\ CAREER_SURVEY_2023_ADDED_RE\.test\(question\) \|\|\ CAREER_SURPLUS_CONSOLIDATION_37_RE\.test\(question\) \|\|\ CAREER_TEACHER_AI_TOOL_RE\.test\(question\) \|\|\ CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE\.test\(question\) \|\|\ CAREER_SCHOOL_SELECTION_AVG_RE\.test\(question\) \|\| CAREER_RIGHTS_DISPATCH_PLAN_RE\.test\(question\) \|\| CAREER_TRANSFER_TIEBREAK_RE\.test\(question\) \|\| CAREER_SPORT_OPT_OUT_SCOPE_RE\.test\(question\) \|\| CAREER_HOMEROOM_HOURS_BAND_RE\.test\(question\) \|\| CAREER_RECORD_AGENCY_NAMING_RE\.test\(question\) \|\| CAREER_TRANSFER_HOPE_FAILED_RE\.test\(question\) \|\| CAREER_REGION_RECLASSIFY_RE\.test\(question\) \|\| CAREER_TRANSFER_SCHOOL_INQUIRY_RE\.test\(question\) \|\| CAREER_COMPLAINT_SUPPORT_DISTINCT_RE\.test\(question\) \|\| CAREER_ENROLLMENT_VS_CLASS_SIZE_RE\.test\(question\) \|\| CAREER_SPOUSE_REUNION_RE\.test\(question\) \|\| CAREER_TASK_RULE_COMBINED_RE\.test\(question\) \|\| CAREER_NATIONAL_SIZE_EXPECTED_RE\.test\(question\) \|\| CAREER_ROUNDED_DIFF_RE\.test\(question\) \|\| CAREER_BEHAVIOR_SPECIALIST_RE\.test\(question\) \|\| CAREER_RESIDENCE_CLOCK_RE\.test\(question\) \|\| CAREER_VIEW_LABEL_MISMATCH_RE\.test\(question\) \|\| CAREER_LOW_EXP_CURRICULUM_RE\.test\(question\) \|\| CAREER_B133_FIELD_RE\.test\(question\) \|\| CAREER_COMMUNITY_COOP_DIVISION_RE\.test\(question\) \|\| CAREER_ISLAND_BORDER_RE\.test\(question\) \|\| CAREER_SAME_SCHOOL_SET_RE\.test\(question\) \|\| CAREER_PERCENTILE_BACKCALC_RE\.test\(question\) \|\| CAREER_DIFF_BACKCALC_RE\.test\(question\) \|\| CAREER_B134_FIELD_RE\.test\(question\) \|\| CAREER_SEJONG_NO_DISTRICT_RE\.test\(question\) \|\| CAREER_SIMULTANEOUS_TRANSFER_CAP_RE\.test\(question\) \|\| CAREER_SIZE_850_BINARY_RE\.test\(question\) \|\| CAREER_PARTICIPATION_RUN_RE\.test\(question\) \|\| CAREER_BOUNDARY_INCLUSIVE_RE\.test\(question\) \|\| CAREER_ABUSE_REFORM_PROPOSAL_RE\.test\(question\) \|\| CAREER_SCORE_WINDOW_RE\.test\(question\) \|\| CAREER_NATIONAL_EXCLUDED_RE\.test\(question\) \|\| CAREER_PARTICIPATION_CONCENTRATION_RE\.test\(question\) \|\| CAREER_PARTIAL_TASK_LOAD_RE\.test\(question\) \|\| CAREER_B135_FIELD_RE\.test\(question\)\;/);
 });
 
 test("76회차: 공유 노트 145·147(자신감 척도·배우자 출산휴가) + 150(시설과 교직문화는 별개) + 🧠 배치 75 통합", () => {
@@ -2083,7 +2083,7 @@ test("86회차 소스 계약: 공유 노트 248·250(혼자 버티는 교사·�
   assert.ok(src.includes("[\"병가에 병원명 요구 대응\""));
   assert.ok(src.includes("[\"총대 없는 학교의 의사결정\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   // 난임휴직 질문에 육아휴직 수당 MustSay가 붙지 않는다.
   assert.ok(src.includes("CAREER_PARENTAL_LEAVE_RE.test(q) && !CAREER_INFERTILITY_LEAVE_RE.test(q) && /수당|월급|급여|돈|얼마|지급/.test(q)"));
 });
@@ -2144,7 +2144,7 @@ test("87회차 소스 계약: 공유 노트 261·262(자책과 책임 구분·�
   assert.ok(src.includes("가사휴직은 임용권자가 명할 수 있는 재량 구조이고 승인을 보장하지 마라"));
   assert.ok(src.includes("[\"가사휴직 신청 서류·절차\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
 });
 
 test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교 분모) + 288(고용휴직) + 289(업무전담팀) + 275 보완 1(JavaScript 필요 링크 칩) + 🧠 배치 90·91 + edge_version", () => {
@@ -2198,7 +2198,7 @@ test("88회차 소스 계약: 공유 노트 285(2026 지역 문항 집계 학교
   assert.ok(src.includes("[\"동료장학 참관 감시 대응\""));
   assert.ok(src.includes("[\"조퇴는 연가인가요 허가사항인가요?\""));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
 });
 
 test("88회차b 소스 계약: 회차 중 도착한 공유 노트 290(자율연수휴직·041 보완) + 294(유학휴직) + edge_version", () => {
@@ -2225,7 +2225,7 @@ test("88회차b 소스 계약: 회차 중 도착한 공유 노트 290(자율연�
   assert.ok(src.includes("종류 수만으로 「일이 많은 학교·적은 학교」 순위를 매기지 말고"));
   assert.ok(src.includes("팀에 권한(결재·거절할 수 있는지)이 있는지를 살피는 상담으로 이어라"));
   // edge_version 상수 — 배포 버전과 동기화.
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
 });
 
 test("v238 소스 계약: 링크 칩 「(JavaScript 필요)」 표시 삭제(실사용 1387) + 개별 학교 응답 수 비공개(실사용 1393·1394) + edge_version", async () => {
@@ -2263,7 +2263,7 @@ test("v238 소스 계약: 링크 칩 「(JavaScript 필요)」 표시 삭제(실
   assert.ok(!core.INTERPRETATION_NOTICES.index_not_provided.includes("응답 수(n)"));
   assert.ok(src.includes("개별 학교의 응답 수도 공개하지 않으므로 없는 응답 수(n)를 지어내지 말고"));
   assert.ok(src.includes("소표본 주의해서 읽는 법"));
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
 });
 
 
@@ -2308,7 +2308,7 @@ test("v239 소스 계약: 3개교 미만 비공개 철회·응답 수 비공개 
   assert.ok(src.includes("const generated = await generateAssistantReply(question, catalog, {"));
   assert.ok(src.includes('reply_source: generated.ok ? "ai" : "faq_fallback"'));
   assert.equal(/logEvent\("service_answer"\);\s+await recordQuestion\(caller, \{ question, outcome: "service_answer", matchedBy: "rule", aiLevel \}\);\s+\/\/ FAQ마다/.test(src), false);
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
 });
 
 
@@ -2362,7 +2362,7 @@ test("v240 소스 계약: 단일 지역 2026 문항 라우팅(공유 노트 314�
   assert.ok(src.includes("개별 학교 단위로는 아직 공개 승인 전이라 그 값으로 답할 수 없습니다"));
   assert.ok(src.includes("시·도 지역 단위의 2026년 지역 문항 표가 공개되어 있어서"));
   assert.ok(src.includes("2026년 조사 문항에 들어 있지 않아요"));
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
 });
 
 test("v241 소스 계약: 시도교류·전보(341·342·347·351) / 특별휴가(345) / 호봉·봉급표(354) / 지원 없음 vs 대상 없음(358) / 참여율 FAQ", async () => {
@@ -2406,7 +2406,7 @@ test("v242 소스 계약: 90회차 — 개별학생교육지원(363·365) / 학�
     "㉕ 제도·장치의 수는 작동·효과와 다르다", "㉖ 링크 이름은 도착지 내용이어야 한다",
     "[설명 확인 — teach-back은 시험이 아니라 설명 책임(닷 049·뮤즈 392)]",
     "또한 배치 94·95에서 확인된", "평균은 응답 한 건씩을 반영한 응답가중 값이라",
-    "const BOLLY_EDGE_VERSION = 291;",
+    "const BOLLY_EDGE_VERSION = 292;",
   ]) assert.ok(src.includes(marker), marker);
   assert.equal(core.matchServiceFaq("교직원 행사 종류가 5개나 있으면 매달 회식·체육대회를 하는 학교인가요?").item.id, "event-count-meaning");
   assert.equal(core.matchServiceFaq("출입통제, 예약제, 대표전화 다 있으니까 교권보호 제일 좋은 학교 아닌가요?").item.id, "complaint-response-devices");
@@ -2435,7 +2435,7 @@ test("v243 소스 계약: 91회차 — 397 보수 3.9%·수당·행사 4분리 /
     "제57조 특수학교(특수교육지원센터) 절 조항",
     "「유효 응답」은 사람 수가 아니라 응답 건수이고 고유 교사 인원수까지 확인된 값이 아니며",
     "표의 「유효 응답」은 응답 건수예요",
-    "const BOLLY_EDGE_VERSION = 291;",
+    "const BOLLY_EDGE_VERSION = 292;",
   ]) assert.ok(src.includes(marker), marker);
   // 2026 지역 문항 표 응답 수는 「건」
   assert.ok(src.includes('${nResp.toLocaleString("ko-KR")}건'));
@@ -2489,7 +2489,7 @@ test("v248 소스 계약: 92회차 — 416·419 주차(통근 조건·대리 지
     "또한 배치 96에서 확인된 교과 시간에 담임이 떠돌이 신세",
     "조퇴 사유 「개인 사유」·「개인 용무」 불인정",
     "직접 대화를 끝내는 인사를 보낸 턴에만",
-    "const BOLLY_EDGE_VERSION = 291;",
+    "const BOLLY_EDGE_VERSION = 292;",
     "async function findSchoolsFuzzy(schoolQuery: string, sidoName: string | null): Promise<SchoolLookup>",
     "function isOneTypoApart(a: string, b: string): boolean",
     "function sameHangulInitial(a: string, b: string): boolean",
@@ -2527,7 +2527,7 @@ test("v249 소스 계약: 93회차 — 예시 질문·예시 답변 품질(회�
     "잠시 뒤 같은 질문을 다시 보내 주시면 더 자세히 안내해 드릴게요.",
     "const FUZZY_MATCHED_SCHOOLS = new WeakSet<object>();",
     "입력하신 학교 이름과 한 글자 다른",
-    "const BOLLY_EDGE_VERSION = 291;",
+    "const BOLLY_EDGE_VERSION = 292;",
   ]) assert.ok(src.includes(marker), marker);
   // 정치기본권·국교위 질문은 상담 경로(matchTeacherSupport)에서도 career로 간다.
   assert.ok(src.includes("|| CAREER_POLITICAL_RIGHTS_RE.test(q) || CAREER_CHILD_ABUSE_REPORT_RE.test(q)"));
@@ -2567,7 +2567,7 @@ test("93회차 core FAQ 라우팅 — 예시 질문이 이제 알맞은 FAQ로 �
 test("v250 소스 계약: 94회차 — 뮤즈 445(주관식 주제는 질문을 여는 지도·교원 소송 초기 법률지원) / 닷 447(참여통계 기준일) / 예시 질문 2026년에 없는 문항 + 지역 → 2025 결과 안내 + edge_version 250", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   for (const marker of [
-    "const BOLLY_EDGE_VERSION = 291;",
+    "const BOLLY_EDGE_VERSION = 292;",
     "const CAREER_LAWSUIT_SUPPORT_RE = ",
     "[교원 소송 초기 법률지원 — 교육위 의결 단계, 현행 공제·조례와 구분(뮤즈 445)]",
     "2026.12.2. 국회 교육위원회가 위원회 대안으로 의결한 교원지위법 개정안은 국가·지자체 등의 교육활동 보호 책무를 명시",
@@ -2610,7 +2610,7 @@ test("94회차 core FAQ 라우팅 — 예시 질문·공유 노트 445·447이 �
 test("v251 소스 계약: 95회차 — 제공자 장애 구제(해석 안내 + 선호 선택 → 공개 자료 추천) + 454 복귀 후 지원 + 456·459 다과 거절권 + 464 공동 의사결정 + 459 연말정산 + 🧠 배치 99·100 + edge_version 251", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   for (const marker of [
-    "const BOLLY_EDGE_VERSION = 291;",
+    "const BOLLY_EDGE_VERSION = 292;",
     "function providerDownRescuePlan(question: string): ExtendedPlan | null {",
     "logEvent(\"provider_down_interpretation_rescue\");",
     "function detectRankPreferenceChoice(question: string, previousQuestion?: string | null, context?: unknown): RankPreferenceKey[] {",
@@ -2668,7 +2668,7 @@ test("95회차 core FAQ 라우팅 — 다과 거절권·참여 숫자 세 개·�
 test("v252 소스 계약: 96회차 — 선호 12개(①~⑫)·복수 선택 교차 추천 + 적립코드 전용 FAQ + 제공자 장애 구제 확대 + 공유 노트 466·473·476·480·482 + edge_version 252", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   for (const marker of [
-    "const BOLLY_EDGE_VERSION = 291;",
+    "const BOLLY_EDGE_VERSION = 292;",
     'const RANK_PREFERENCE_ORDER: RankPreferenceKey[] = ["move", "stay", "newbie", "childcare", "social", "space", "leave", "complaint", "fair_task", "vacation", "class_autonomy", "size"];',
     'const RANK_PREFERENCE_MARKS = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫";',
     "function rankPreferenceNumberKeys(q: string): RankPreferenceKey[] {",
@@ -2733,7 +2733,7 @@ test("96회차 core FAQ 라우팅 — 적립코드 전용 FAQ·about 「배구�
 
 test("97회차 소스 계약: 공유 노트 484(41조 시행본·DESC 문장)·490(초빙 통로)·495(통합학급 호봉 가산)·498·501(복수응답·교권 실태)·504(MCDA)·501 보완(교차 뒤 필수 조건) + 🧠 배치 101~103 + edge_version 253", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const marker of [
     "(법률 제21656호, 시행 2026.11.20. 기준)",
     "국가공무원 복무규정 제15조 재직기간별 표",
@@ -2797,7 +2797,7 @@ test("97회차 core 계약(2) — 🧠 배치 104·105 현장 표현이 현장 �
 test("98회차 소스 계약: 공유 노트 508(MCDA 문장 순서)·509·513(잠금·미공개·자료없음 세 상태·정렬 안내·국교위 ⑨)·510·538(시도 교류 배제·유예·우선전보)·524(역대평균 번역 금지)·530·533·541(교부금·교원 수급·진로교육) + 🧠 배치 105 후보 + edge_version 254", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   const coreSrc = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const marker of [
     "⑱ 답의 순서를 고정하라",
     "⑲ 우월 표현은 범위를 한정하라",
@@ -2876,7 +2876,7 @@ test("98회차 core FAQ 라우팅 — 잠금·미공개·L2·진로교육 질문
 
 test("99회차 소스 계약: 공유 노트 544(기기 제공·비유의≠동등성)·547(2027 취학·예비소집)·549(문제 나누기 PM+)·554(온동네 초등돌봄·정부24)·557·561(오즈비·다중검정·2027 보수)·558(과원전보) + 🧠 배치 106 후보 + edge_version 255", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   assert.equal(src.includes("const BOLLY_EDGE_VERSION = 254;"), false);
   for (const marker of [
     "const CAREER_DEVICE_PROVISION_RE = ",
@@ -2939,7 +2939,7 @@ test("99회차 core FAQ 무회귀 — 새 주제 질문을 기존 안내 FAQ가 
 
 test("100회차 소스 계약: 공유 노트 563(원칙 중심 협상)·573(학교 안전 강화 방안 발표·법개정·배치 구분)·578(2026 교권 실태 설문 분모·민원대응팀 시행일 2026-10-29) + 574 후속(연속 reply fallback 두 문형 폴백 보강·제공자 일시 실패 재시도) + edge_version 256", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   assert.equal(src.includes("const BOLLY_EDGE_VERSION = 255;"), false);
   for (const marker of [
     "const CAREER_PRINCIPLED_NEGOTIATION_RE = ",
@@ -2973,7 +2973,7 @@ test("100회차 소스 계약: 공유 노트 563(원칙 중심 협상)·573(학�
 
 test("101회차 소스 계약: 공유 노트 580·584(인터넷 접속 환경·보건지원강사 세 층)·581(비정기전보의 두 얼굴)·592(경북 기초학력 계획안·꼬리표)·595(녹음 전화·민원 공동 대응)·597(AI 출결 증빙 위·변조) + 🧠 배치 107 + 590(백업 제한된 근거 묶음) + edge_version 257", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   assert.equal(src.includes("const BOLLY_EDGE_VERSION = 256;"), false);
   for (const marker of [
     "const CAREER_WIFI_RE = ",
@@ -3026,7 +3026,7 @@ test("101회차 소스 계약: 공유 노트 580·584(인터넷 접속 환경·�
 
 test("102회차 소스 계약: 공유 노트 598·603(직무 재설계)·599(첫 배치)·610(생기부 AI 세 층)·605·610(적립코드 임시 응대)·612(H090 장비×공문)·614(교권 실태 인용·교원지위법 12.3 부당민원) + 🧠 배치 108 + 백업 카드 4종 + edge_version 258", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   assert.equal(src.includes("const BOLLY_EDGE_VERSION = 257;"), false);
   for (const marker of [
     "const CAREER_JOB_CRAFTING_RE = ",
@@ -3101,7 +3101,7 @@ test("102회차 소스 계약: 공유 노트 598·603(직무 재설계)·599(첫
 
 test("103회차 소스 계약: 공유 노트 620·625(샤워·수유·체력단련 공간·소규모학교 통폐합 지원금)·626·631(학년·전담 연구실·제주 학생인권참여위원회)·621(재전입·재내신 제한)·634·636(적립코드 확정·인천 전문교원 세부) + 🧠 배치 110·111 + 백업 카드 5종 + edge_version 259", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   assert.equal(src.includes("const BOLLY_EDGE_VERSION = 258;"), false);
   for (const marker of [
     "const CAREER_FACILITY_NEED_RE = ",
@@ -3164,7 +3164,7 @@ test("103회차 소스 계약: 공유 노트 620·625(샤워·수유·체력단�
 
 test("104회차 소스 계약: 공유 노트 640·643(교직원 화장실·탕비 공간·학습준비물실)·641(전보 서열 점수 설계)·643(2027 취학·예비소집 보강) + 🧠 배치 112 + 백업 카드 2종 + edge_version 260", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   assert.equal(src.includes("const BOLLY_EDGE_VERSION = 259;"), false);
   for (const marker of [
     "const CAREER_FACILITY_SPACE_RE = ",
@@ -3207,7 +3207,7 @@ test("104회차 소스 계약: 공유 노트 640·643(교직원 화장실·탕�
     "원리원칙 강조·관리자 운영 방식",
     "교실급식·늘봄 교실 잠식",
     "if (CAREER_FACILITY_SPACE_RE.test(question)) {",
-    "if (CAREER_TRANSFER_RANKING_RE.test(question) && !CAREER_RESIDENCE_CLOCK_RE.test(question)) {",
+    "if (CAREER_TRANSFER_RANKING_RE.test(question) && !CAREER_RESIDENCE_CLOCK_RE.test(question) && !CAREER_SCORE_WINDOW_RE.test(question)) {",
     "if (CAREER_B112_FIELD_RE.test(question)) {",
     "⑦-가2 (뮤즈 650)",
     "총보수 1000분의 39 인상·부칙상 2027-01-01 이후 지급하는 보수부터 적용안이며",
@@ -3221,7 +3221,7 @@ test("104회차 소스 계약: 공유 노트 640·643(교직원 화장실·탕�
 
 test("105회차 소스 계약: 공유 노트 653·655(학부모 상담실·학생 상담실·Wee클래스) + 🧠 배치 113 + 백업 카드 1종 + edge_version 261", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   assert.equal(src.includes("const BOLLY_EDGE_VERSION = 260;"), false);
   for (const marker of [
     "const CAREER_COUNSEL_SPACE_RE = ",
@@ -3300,14 +3300,14 @@ test("105회차b 소스 계약: 회차 중 도착 노트 657·663(시설 개수 
     "경기 시도교류 최소 근속·별거 순위",
     "if (CAREER_FACILITY_COUNT_RE.test(question)) {",
     "if (CAREER_GYEONGGI_2027_RE.test(question) && !CAREER_TRANSFER_HOPE_FAILED_RE.test(question) && !CAREER_RESIDENCE_CLOCK_RE.test(question)) {",
-    "if (multiRegion.ok && !(CAREER_GYEONGGI_2027_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question)) && !((CAREER_RECOVERY_RE.test(question) || CAREER_PROJECT_BURDEN_RE.test(question) || CAREER_WINTER_PROGRAM_RE.test(question) || CAREER_B114_FIELD_RE.test(question) || CAREER_LEAVE_TENURE_RE.test(question) || CAREER_NEULBOM_CHIEF_RETURN_RE.test(question)|| CAREER_PROJECT_SATISFACTION_RE.test(question)|| CAREER_B115_FIELD_RE.test(question) || CAREER_IB_TRANSFER_RE.test(question)|| CAREER_SATIS_LAYERS_RE.test(question)|| CAREER_ADMIN_CHANGE_RE.test(question)|| CAREER_FACILITY_WORK_RE.test(question)|| CAREER_EXCHANGE_PLACEMENT_RE.test(question)|| CAREER_REORG_RE.test(question)|| CAREER_B116_FIELD_RE.test(question) || CAREER_ASSIGN_AUTHORITY_RE.test(question) || CAREER_ENROLL_CHANGE_RE.test(question) || CAREER_REGION_LAYERS_RE.test(question) || CAREER_JEONNAM_GWANGJU_RE.test(question) || CAREER_ADMIN_TASK_RATE_RE.test(question) || CAREER_RIGHTS_SUPPORT_REGION_RE.test(question) || CAREER_B117_FIELD_RE.test(question) || CAREER_B119_FIELD_RE.test(question) || CAREER_TRANSFER_SPECIAL_RE.test(question) || CAREER_B120_FIELD_RE.test(question) || CAREER_SPORT_EVENT_RE.test(question) || CAREER_FACILITY_STOCK_RE.test(question) || CAREER_REGION_EQUIV_RE.test(question) || CAREER_SCHOOL_TYPE_RE.test(question) || CAREER_EXPERIENCE_REGION_RE.test(question) || CAREER_TRANSFER_ANNOUNCE_RE.test(question) || CAREER_NEW_TEACHER_LAW_RE.test(question) || CAREER_B121_FIELD_RE.test(question) || CAREER_SCHOOL_SIZE_RE.test(question) || CAREER_COMPARATIVE_TRACK_RE.test(question) || CAREER_CLASS_SIZE_LOAD_RE.test(question) || CAREER_STAFF_ADMIN_TASK_RE.test(question) || CAREER_OPENING_RE.test(question) || CAREER_B122_FIELD_RE.test(question) || CAREER_STUDENT_RATIO_SUPPORT_RE.test(question) || CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(question) || CAREER_MEETING_SILENCE_RE.test(question) || CAREER_JOINT_RESPONSE_SIZE_RE.test(question) || CAREER_B124_FIELD_RE.test(question) || CAREER_REINSTATEMENT_TRANSFER_RE.test(question) || CAREER_SCHOOL_EVENT_CULTURE_RE.test(question) || CAREER_BRANCH_SCHOOL_FACILITY_RE.test(question) || CAREER_TRANSFER_DISCLOSURE_RE.test(question) || CAREER_TRANSFER_WAIT_ANXIETY_RE.test(question) || CAREER_VOCATION_CONFLICT_RE.test(question) || CAREER_ISOLATED_ADDRESS_RE.test(question) || CAREER_HANDOVER_RECORD_RE.test(question) || CAREER_TRANSFER_REVERT_COST_RE.test(question) || CAREER_SATIS_DURATION_CONCEPT_RE.test(question) || CAREER_SATIS_DURATION_GAP_RE.test(question) || CAREER_B125_FIELD_RE.test(question) || CAREER_B126_FIELD_RE.test(question) || CAREER_IMPORTANCE_CRITERIA_RE.test(question) || CAREER_RESPONSE_DIMENSIONS_RE.test(question) || CAREER_PREDICTION_LIMIT_RE.test(question) || CAREER_NEW_SCHOOL_TRANSFER_RE.test(question) || CAREER_SCHOOL_LINK_VALIDITY_RE.test(question) || CAREER_VACATION_ACCIDENT_RE.test(question) || CAREER_MIN_SERVICE_TRANSFER_RE.test(question) || CAREER_RESPONSE_COUNT_CAUSE_RE.test(question) || CAREER_SCHOOL_CODE_MATCH_RE.test(question) || CAREER_B127_FIELD_RE.test(question) || CAREER_SATIS_EXACT_VS_HIGH_RE.test(question) || CAREER_SICK_LEAVE_TIERS_RE.test(question) || CAREER_SEPT_TRANSFER_RE.test(question) || CAREER_FRIENDSHIP_OPT_OUT_RE.test(question) || CAREER_SICK_REPORT_TREND_RE.test(question) || CAREER_B128_FIELD_RE.test(question) || CAREER_VACATION_DUTY_NONE_RE.test(question) || CAREER_EVENT_STAFF_SCOPE_RE.test(question) || CAREER_ADMIN_TASK_CHECKLIST_RE.test(question) || CAREER_SATIS_WORKLOAD_COMPARE_RE.test(question) || CAREER_HOPE_UNIT_TRANSFER_RE.test(question) || CAREER_GENDER_AGE_DUTY_RE.test(question) || CAREER_NEW_FORMULA_B_RE.test(question)) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_SURVEY_2023_ADDED_RE.test(question) || CAREER_SURPLUS_CONSOLIDATION_37_RE.test(question) || CAREER_TEACHER_AI_TOOL_RE.test(question) || CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(question) || CAREER_SCHOOL_SELECTION_AVG_RE.test(question)) && !(CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question) || CAREER_TRANSFER_TIEBREAK_RE.test(question) || CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question) || CAREER_HOMEROOM_HOURS_BAND_RE.test(question)) && !(CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question))) {",
+    "if (multiRegion.ok && !(CAREER_GYEONGGI_2027_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question)) && !((CAREER_RECOVERY_RE.test(question) || CAREER_PROJECT_BURDEN_RE.test(question) || CAREER_WINTER_PROGRAM_RE.test(question) || CAREER_B114_FIELD_RE.test(question) || CAREER_LEAVE_TENURE_RE.test(question) || CAREER_NEULBOM_CHIEF_RETURN_RE.test(question)|| CAREER_PROJECT_SATISFACTION_RE.test(question)|| CAREER_B115_FIELD_RE.test(question) || CAREER_IB_TRANSFER_RE.test(question)|| CAREER_SATIS_LAYERS_RE.test(question)|| CAREER_ADMIN_CHANGE_RE.test(question)|| CAREER_FACILITY_WORK_RE.test(question)|| CAREER_EXCHANGE_PLACEMENT_RE.test(question)|| CAREER_REORG_RE.test(question)|| CAREER_B116_FIELD_RE.test(question) || CAREER_ASSIGN_AUTHORITY_RE.test(question) || CAREER_ENROLL_CHANGE_RE.test(question) || CAREER_REGION_LAYERS_RE.test(question) || CAREER_JEONNAM_GWANGJU_RE.test(question) || CAREER_ADMIN_TASK_RATE_RE.test(question) || CAREER_RIGHTS_SUPPORT_REGION_RE.test(question) || CAREER_B117_FIELD_RE.test(question) || CAREER_B119_FIELD_RE.test(question) || CAREER_TRANSFER_SPECIAL_RE.test(question) || CAREER_B120_FIELD_RE.test(question) || CAREER_SPORT_EVENT_RE.test(question) || CAREER_FACILITY_STOCK_RE.test(question) || CAREER_REGION_EQUIV_RE.test(question) || CAREER_SCHOOL_TYPE_RE.test(question) || CAREER_EXPERIENCE_REGION_RE.test(question) || CAREER_TRANSFER_ANNOUNCE_RE.test(question) || CAREER_NEW_TEACHER_LAW_RE.test(question) || CAREER_B121_FIELD_RE.test(question) || CAREER_SCHOOL_SIZE_RE.test(question) || CAREER_COMPARATIVE_TRACK_RE.test(question) || CAREER_CLASS_SIZE_LOAD_RE.test(question) || CAREER_STAFF_ADMIN_TASK_RE.test(question) || CAREER_OPENING_RE.test(question) || CAREER_B122_FIELD_RE.test(question) || CAREER_STUDENT_RATIO_SUPPORT_RE.test(question) || CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(question) || CAREER_MEETING_SILENCE_RE.test(question) || CAREER_JOINT_RESPONSE_SIZE_RE.test(question) || CAREER_B124_FIELD_RE.test(question) || CAREER_REINSTATEMENT_TRANSFER_RE.test(question) || CAREER_SCHOOL_EVENT_CULTURE_RE.test(question) || CAREER_BRANCH_SCHOOL_FACILITY_RE.test(question) || CAREER_TRANSFER_DISCLOSURE_RE.test(question) || CAREER_TRANSFER_WAIT_ANXIETY_RE.test(question) || CAREER_VOCATION_CONFLICT_RE.test(question) || CAREER_ISOLATED_ADDRESS_RE.test(question) || CAREER_HANDOVER_RECORD_RE.test(question) || CAREER_TRANSFER_REVERT_COST_RE.test(question) || CAREER_SATIS_DURATION_CONCEPT_RE.test(question) || CAREER_SATIS_DURATION_GAP_RE.test(question) || CAREER_B125_FIELD_RE.test(question) || CAREER_B126_FIELD_RE.test(question) || CAREER_IMPORTANCE_CRITERIA_RE.test(question) || CAREER_RESPONSE_DIMENSIONS_RE.test(question) || CAREER_PREDICTION_LIMIT_RE.test(question) || CAREER_NEW_SCHOOL_TRANSFER_RE.test(question) || CAREER_SCHOOL_LINK_VALIDITY_RE.test(question) || CAREER_VACATION_ACCIDENT_RE.test(question) || CAREER_MIN_SERVICE_TRANSFER_RE.test(question) || CAREER_RESPONSE_COUNT_CAUSE_RE.test(question) || CAREER_SCHOOL_CODE_MATCH_RE.test(question) || CAREER_B127_FIELD_RE.test(question) || CAREER_SATIS_EXACT_VS_HIGH_RE.test(question) || CAREER_SICK_LEAVE_TIERS_RE.test(question) || CAREER_SEPT_TRANSFER_RE.test(question) || CAREER_FRIENDSHIP_OPT_OUT_RE.test(question) || CAREER_SICK_REPORT_TREND_RE.test(question) || CAREER_B128_FIELD_RE.test(question) || CAREER_VACATION_DUTY_NONE_RE.test(question) || CAREER_EVENT_STAFF_SCOPE_RE.test(question) || CAREER_ADMIN_TASK_CHECKLIST_RE.test(question) || CAREER_SATIS_WORKLOAD_COMPARE_RE.test(question) || CAREER_HOPE_UNIT_TRANSFER_RE.test(question) || CAREER_GENDER_AGE_DUTY_RE.test(question) || CAREER_NEW_FORMULA_B_RE.test(question)) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_SURVEY_2023_ADDED_RE.test(question) || CAREER_SURPLUS_CONSOLIDATION_37_RE.test(question) || CAREER_TEACHER_AI_TOOL_RE.test(question) || CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(question) || CAREER_SCHOOL_SELECTION_AVG_RE.test(question)) && !(CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question) || CAREER_TRANSFER_TIEBREAK_RE.test(question) || CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question) || CAREER_HOMEROOM_HOURS_BAND_RE.test(question)) && !(CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question)) && !(CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question) || CAREER_SCORE_WINDOW_RE.test(question) || CAREER_NATIONAL_EXCLUDED_RE.test(question) || CAREER_PARTICIPATION_CONCENTRATION_RE.test(question) || CAREER_PARTIAL_TASK_LOAD_RE.test(question) || CAREER_B135_FIELD_RE.test(question))) {",
   ]) assert.ok(src.includes(marker), marker);
 });
 
 test("106회차 소스 계약: 공유 노트 664·670(회복경험) + 672(공모·지정사업) + 겨울방학 시의성(663·670) + 🧠 배치 114 + 백업 카드 3종 + edge_version 262", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   for (const marker of [
-    "const BOLLY_EDGE_VERSION = 291;",
+    "const BOLLY_EDGE_VERSION = 292;",
     "const CAREER_RECOVERY_RE = ",
     "const CAREER_PROJECT_BURDEN_RE = ",
     "const CAREER_WINTER_PROGRAM_RE = ",
@@ -3376,7 +3376,7 @@ test("106회차 소스 계약: 공유 노트 664·670(회복경험) + 672(공모
     "&& !(CAREER_PROJECT_BURDEN_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question))",
     "&& !(CAREER_WINTER_PROGRAM_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question))",
     "&& !(CAREER_B114_FIELD_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question))",
-    "if (multiRegion.ok && !(CAREER_GYEONGGI_2027_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question)) && !((CAREER_RECOVERY_RE.test(question) || CAREER_PROJECT_BURDEN_RE.test(question) || CAREER_WINTER_PROGRAM_RE.test(question) || CAREER_B114_FIELD_RE.test(question) || CAREER_LEAVE_TENURE_RE.test(question) || CAREER_NEULBOM_CHIEF_RETURN_RE.test(question)|| CAREER_PROJECT_SATISFACTION_RE.test(question)|| CAREER_B115_FIELD_RE.test(question) || CAREER_IB_TRANSFER_RE.test(question)|| CAREER_SATIS_LAYERS_RE.test(question)|| CAREER_ADMIN_CHANGE_RE.test(question)|| CAREER_FACILITY_WORK_RE.test(question)|| CAREER_EXCHANGE_PLACEMENT_RE.test(question)|| CAREER_REORG_RE.test(question)|| CAREER_B116_FIELD_RE.test(question) || CAREER_ASSIGN_AUTHORITY_RE.test(question) || CAREER_ENROLL_CHANGE_RE.test(question) || CAREER_REGION_LAYERS_RE.test(question) || CAREER_JEONNAM_GWANGJU_RE.test(question) || CAREER_ADMIN_TASK_RATE_RE.test(question) || CAREER_RIGHTS_SUPPORT_REGION_RE.test(question) || CAREER_B117_FIELD_RE.test(question) || CAREER_B119_FIELD_RE.test(question) || CAREER_TRANSFER_SPECIAL_RE.test(question) || CAREER_B120_FIELD_RE.test(question) || CAREER_SPORT_EVENT_RE.test(question) || CAREER_FACILITY_STOCK_RE.test(question) || CAREER_REGION_EQUIV_RE.test(question) || CAREER_SCHOOL_TYPE_RE.test(question) || CAREER_EXPERIENCE_REGION_RE.test(question) || CAREER_TRANSFER_ANNOUNCE_RE.test(question) || CAREER_NEW_TEACHER_LAW_RE.test(question) || CAREER_B121_FIELD_RE.test(question) || CAREER_SCHOOL_SIZE_RE.test(question) || CAREER_COMPARATIVE_TRACK_RE.test(question) || CAREER_CLASS_SIZE_LOAD_RE.test(question) || CAREER_STAFF_ADMIN_TASK_RE.test(question) || CAREER_OPENING_RE.test(question) || CAREER_B122_FIELD_RE.test(question) || CAREER_STUDENT_RATIO_SUPPORT_RE.test(question) || CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(question) || CAREER_MEETING_SILENCE_RE.test(question) || CAREER_JOINT_RESPONSE_SIZE_RE.test(question) || CAREER_B124_FIELD_RE.test(question) || CAREER_REINSTATEMENT_TRANSFER_RE.test(question) || CAREER_SCHOOL_EVENT_CULTURE_RE.test(question) || CAREER_BRANCH_SCHOOL_FACILITY_RE.test(question) || CAREER_TRANSFER_DISCLOSURE_RE.test(question) || CAREER_TRANSFER_WAIT_ANXIETY_RE.test(question) || CAREER_VOCATION_CONFLICT_RE.test(question) || CAREER_ISOLATED_ADDRESS_RE.test(question) || CAREER_HANDOVER_RECORD_RE.test(question) || CAREER_TRANSFER_REVERT_COST_RE.test(question) || CAREER_SATIS_DURATION_CONCEPT_RE.test(question) || CAREER_SATIS_DURATION_GAP_RE.test(question) || CAREER_B125_FIELD_RE.test(question) || CAREER_B126_FIELD_RE.test(question) || CAREER_IMPORTANCE_CRITERIA_RE.test(question) || CAREER_RESPONSE_DIMENSIONS_RE.test(question) || CAREER_PREDICTION_LIMIT_RE.test(question) || CAREER_NEW_SCHOOL_TRANSFER_RE.test(question) || CAREER_SCHOOL_LINK_VALIDITY_RE.test(question) || CAREER_VACATION_ACCIDENT_RE.test(question) || CAREER_MIN_SERVICE_TRANSFER_RE.test(question) || CAREER_RESPONSE_COUNT_CAUSE_RE.test(question) || CAREER_SCHOOL_CODE_MATCH_RE.test(question) || CAREER_B127_FIELD_RE.test(question) || CAREER_SATIS_EXACT_VS_HIGH_RE.test(question) || CAREER_SICK_LEAVE_TIERS_RE.test(question) || CAREER_SEPT_TRANSFER_RE.test(question) || CAREER_FRIENDSHIP_OPT_OUT_RE.test(question) || CAREER_SICK_REPORT_TREND_RE.test(question) || CAREER_B128_FIELD_RE.test(question) || CAREER_VACATION_DUTY_NONE_RE.test(question) || CAREER_EVENT_STAFF_SCOPE_RE.test(question) || CAREER_ADMIN_TASK_CHECKLIST_RE.test(question) || CAREER_SATIS_WORKLOAD_COMPARE_RE.test(question) || CAREER_HOPE_UNIT_TRANSFER_RE.test(question) || CAREER_GENDER_AGE_DUTY_RE.test(question) || CAREER_NEW_FORMULA_B_RE.test(question)) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_SURVEY_2023_ADDED_RE.test(question) || CAREER_SURPLUS_CONSOLIDATION_37_RE.test(question) || CAREER_TEACHER_AI_TOOL_RE.test(question) || CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(question) || CAREER_SCHOOL_SELECTION_AVG_RE.test(question)) && !(CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question) || CAREER_TRANSFER_TIEBREAK_RE.test(question) || CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question) || CAREER_HOMEROOM_HOURS_BAND_RE.test(question)) && !(CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question))) {",
+    "if (multiRegion.ok && !(CAREER_GYEONGGI_2027_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question)) && !((CAREER_RECOVERY_RE.test(question) || CAREER_PROJECT_BURDEN_RE.test(question) || CAREER_WINTER_PROGRAM_RE.test(question) || CAREER_B114_FIELD_RE.test(question) || CAREER_LEAVE_TENURE_RE.test(question) || CAREER_NEULBOM_CHIEF_RETURN_RE.test(question)|| CAREER_PROJECT_SATISFACTION_RE.test(question)|| CAREER_B115_FIELD_RE.test(question) || CAREER_IB_TRANSFER_RE.test(question)|| CAREER_SATIS_LAYERS_RE.test(question)|| CAREER_ADMIN_CHANGE_RE.test(question)|| CAREER_FACILITY_WORK_RE.test(question)|| CAREER_EXCHANGE_PLACEMENT_RE.test(question)|| CAREER_REORG_RE.test(question)|| CAREER_B116_FIELD_RE.test(question) || CAREER_ASSIGN_AUTHORITY_RE.test(question) || CAREER_ENROLL_CHANGE_RE.test(question) || CAREER_REGION_LAYERS_RE.test(question) || CAREER_JEONNAM_GWANGJU_RE.test(question) || CAREER_ADMIN_TASK_RATE_RE.test(question) || CAREER_RIGHTS_SUPPORT_REGION_RE.test(question) || CAREER_B117_FIELD_RE.test(question) || CAREER_B119_FIELD_RE.test(question) || CAREER_TRANSFER_SPECIAL_RE.test(question) || CAREER_B120_FIELD_RE.test(question) || CAREER_SPORT_EVENT_RE.test(question) || CAREER_FACILITY_STOCK_RE.test(question) || CAREER_REGION_EQUIV_RE.test(question) || CAREER_SCHOOL_TYPE_RE.test(question) || CAREER_EXPERIENCE_REGION_RE.test(question) || CAREER_TRANSFER_ANNOUNCE_RE.test(question) || CAREER_NEW_TEACHER_LAW_RE.test(question) || CAREER_B121_FIELD_RE.test(question) || CAREER_SCHOOL_SIZE_RE.test(question) || CAREER_COMPARATIVE_TRACK_RE.test(question) || CAREER_CLASS_SIZE_LOAD_RE.test(question) || CAREER_STAFF_ADMIN_TASK_RE.test(question) || CAREER_OPENING_RE.test(question) || CAREER_B122_FIELD_RE.test(question) || CAREER_STUDENT_RATIO_SUPPORT_RE.test(question) || CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(question) || CAREER_MEETING_SILENCE_RE.test(question) || CAREER_JOINT_RESPONSE_SIZE_RE.test(question) || CAREER_B124_FIELD_RE.test(question) || CAREER_REINSTATEMENT_TRANSFER_RE.test(question) || CAREER_SCHOOL_EVENT_CULTURE_RE.test(question) || CAREER_BRANCH_SCHOOL_FACILITY_RE.test(question) || CAREER_TRANSFER_DISCLOSURE_RE.test(question) || CAREER_TRANSFER_WAIT_ANXIETY_RE.test(question) || CAREER_VOCATION_CONFLICT_RE.test(question) || CAREER_ISOLATED_ADDRESS_RE.test(question) || CAREER_HANDOVER_RECORD_RE.test(question) || CAREER_TRANSFER_REVERT_COST_RE.test(question) || CAREER_SATIS_DURATION_CONCEPT_RE.test(question) || CAREER_SATIS_DURATION_GAP_RE.test(question) || CAREER_B125_FIELD_RE.test(question) || CAREER_B126_FIELD_RE.test(question) || CAREER_IMPORTANCE_CRITERIA_RE.test(question) || CAREER_RESPONSE_DIMENSIONS_RE.test(question) || CAREER_PREDICTION_LIMIT_RE.test(question) || CAREER_NEW_SCHOOL_TRANSFER_RE.test(question) || CAREER_SCHOOL_LINK_VALIDITY_RE.test(question) || CAREER_VACATION_ACCIDENT_RE.test(question) || CAREER_MIN_SERVICE_TRANSFER_RE.test(question) || CAREER_RESPONSE_COUNT_CAUSE_RE.test(question) || CAREER_SCHOOL_CODE_MATCH_RE.test(question) || CAREER_B127_FIELD_RE.test(question) || CAREER_SATIS_EXACT_VS_HIGH_RE.test(question) || CAREER_SICK_LEAVE_TIERS_RE.test(question) || CAREER_SEPT_TRANSFER_RE.test(question) || CAREER_FRIENDSHIP_OPT_OUT_RE.test(question) || CAREER_SICK_REPORT_TREND_RE.test(question) || CAREER_B128_FIELD_RE.test(question) || CAREER_VACATION_DUTY_NONE_RE.test(question) || CAREER_EVENT_STAFF_SCOPE_RE.test(question) || CAREER_ADMIN_TASK_CHECKLIST_RE.test(question) || CAREER_SATIS_WORKLOAD_COMPARE_RE.test(question) || CAREER_HOPE_UNIT_TRANSFER_RE.test(question) || CAREER_GENDER_AGE_DUTY_RE.test(question) || CAREER_NEW_FORMULA_B_RE.test(question)) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_SURVEY_2023_ADDED_RE.test(question) || CAREER_SURPLUS_CONSOLIDATION_37_RE.test(question) || CAREER_TEACHER_AI_TOOL_RE.test(question) || CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(question) || CAREER_SCHOOL_SELECTION_AVG_RE.test(question)) && !(CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question) || CAREER_TRANSFER_TIEBREAK_RE.test(question) || CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question) || CAREER_HOMEROOM_HOURS_BAND_RE.test(question)) && !(CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question)) && !(CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question) || CAREER_SCORE_WINDOW_RE.test(question) || CAREER_NATIONAL_EXCLUDED_RE.test(question) || CAREER_PARTICIPATION_CONCENTRATION_RE.test(question) || CAREER_PARTIAL_TASK_LOAD_RE.test(question) || CAREER_B135_FIELD_RE.test(question))) {",
   ]) assert.ok(src.includes(marker), marker);
 });
 
@@ -3384,7 +3384,7 @@ test("106회차b 소스 계약: 회차 중 도착 노트 674(공모·지정사�
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   for (const marker of [
     "const CAREER_LEAVE_TENURE_RE = ",
-    "const BOLLY_EDGE_VERSION = 291;",
+    "const BOLLY_EDGE_VERSION = 292;",
     "[휴직 산입 두 층 — 만기 시계(근속)와 순위 점수(경력점)는 따로 센다(뮤즈 680, 울산 2027 수록본)]",
     "「휴직 기간이 근속에 들어가나요?」는 한 문장으로 답할 수 없는 질문이다",
     "㉣ 휴직 종류(육아·공무상 질병·일반 질병)와 길이(6개월·한 학기 경계)를 나눠야 한다고 말하고 되물어라",
@@ -3426,7 +3426,7 @@ test("106회차b 소스 계약: 회차 중 도착 노트 674(공모·지정사�
 test("107회차 소스 계약: 공유 노트 682(늘봄지원실장 교단 복귀 인사 시도 차이)·685(지정사업과 만족·현임교 근무지속) + 🧠 배치 115 + 백업 카드 2종 + edge_version 263", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   for (const marker of [
-    "const BOLLY_EDGE_VERSION = 291;",
+    "const BOLLY_EDGE_VERSION = 292;",
     "const CAREER_NEULBOM_CHIEF_RETURN_RE = ",
     "const CAREER_PROJECT_SATISFACTION_RE = ",
     "const CAREER_B115_FIELD_RE = ",
@@ -3484,7 +3484,7 @@ test("107회차 소스 계약: 공유 노트 682(늘봄지원실장 교단 복�
     "CAREER_PROJECT_BURDEN_RE.test(question) && !CAREER_PROJECT_SATISFACTION_RE.test(question)",
     "CAREER_PROJECT_BURDEN_RE.test(q) && !CAREER_PROJECT_SATISFACTION_RE.test(q) && !STATISTICS_SIGNAL_RE.test(q)",
     '|| CAREER_B115_FIELD_RE.test(q) || CAREER_IB_TRANSFER_RE.test(q) || CAREER_SATIS_LAYERS_RE.test(q) || CAREER_ADMIN_CHANGE_RE.test(q) || CAREER_FACILITY_WORK_RE.test(q) || CAREER_EXCHANGE_PLACEMENT_RE.test(q) || CAREER_REORG_RE.test(q) || CAREER_B116_FIELD_RE.test(q) || CAREER_B102_FIELD_RE.test(q) || CAREER_EDU_FUND_RE.test(q) || CAREER_TEACHER_SUPPLY_RE.test(q) || CAREER_DEVICE_PROVISION_RE.test(q) || CAREER_ENROLL_DEFER_RE.test(q) || CAREER_PROBLEM_CONTROL_RE.test(q) || CAREER_ONLINE_NEULBOM_RE.test(q) || CAREER_ODDS_STATS_RE.test(q) || CAREER_PRINCIPLED_NEGOTIATION_RE.test(q) || CAREER_SCHOOL_SAFETY_RE.test(q) || CAREER_WIFI_RE.test(q) || CAREER_BOGUN_SUPPORT_RE.test(q) || CAREER_IRREGULAR_TRANSFER_RE.test(q) || CAREER_RECORD_PHONE_RE.test(q) || CAREER_ATTEND_CERT_FORGE_RE.test(q) || CAREER_JOB_CRAFTING_RE.test(q) || CAREER_FIRST_PLACEMENT_RE.test(q) || CAREER_SAENGGIBU_AI_RE.test(q) || CAREER_FACILITY_NEED_RE.test(q) || CAREER_SMALL_SCHOOL_RE.test(q) || CAREER_STUDY_ROOM_RE.test(q) || CAREER_STUDENT_RIGHTS_RE.test(q) || CAREER_REENTRY_TRANSFER_RE.test(q) || CAREER_B110_FIELD_RE.test(q) || CAREER_FACILITY_SPACE_RE.test(q) || CAREER_TRANSFER_RANKING_RE.test(q) || CAREER_B112_FIELD_RE.test(q) || CAREER_SURPLUS_TRANSFER_RE.test(q) || CAREER_CAREER_EDU_RE.test(q) || COUNSEL_LISTEN_ONLY_RE.test(q) || CAREER_COUNSEL_SPACE_RE.test(q) || CAREER_B113_FIELD_RE.test(q) || CAREER_FACILITY_COUNT_RE.test(q) || CAREER_GYEONGGI_2027_RE.test(q) || CAREER_RECOVERY_RE.test(q) || CAREER_PROJECT_BURDEN_RE.test(q) || CAREER_WINTER_PROGRAM_RE.test(q) || CAREER_B114_FIELD_RE.test(q) || CAREER_LEAVE_TENURE_RE.test(q) || CAREER_NEULBOM_CHIEF_RETURN_RE.test(q)|| CAREER_PROJECT_SATISFACTION_RE.test(q)|| CAREER_B115_FIELD_RE.test(q) || CAREER_IB_TRANSFER_RE.test(q)|| CAREER_SATIS_LAYERS_RE.test(q)|| CAREER_ADMIN_CHANGE_RE.test(q)|| CAREER_FACILITY_WORK_RE.test(q)|| CAREER_EXCHANGE_PLACEMENT_RE.test(q)|| CAREER_REORG_RE.test(q)|| CAREER_B116_FIELD_RE.test(q) || CAREER_ASSIGN_AUTHORITY_RE.test(q) || CAREER_ENROLL_CHANGE_RE.test(q) || CAREER_REGION_LAYERS_RE.test(q) || CAREER_JEONNAM_GWANGJU_RE.test(q) || CAREER_ADMIN_TASK_RATE_RE.test(q) || CAREER_RIGHTS_SUPPORT_REGION_RE.test(q) || CAREER_B117_FIELD_RE.test(q)) return "career";',
-    "|| CAREER_NEULBOM_CHIEF_RETURN_RE.test(question)|| CAREER_PROJECT_SATISFACTION_RE.test(question)|| CAREER_B115_FIELD_RE.test(question) || CAREER_IB_TRANSFER_RE.test(question)|| CAREER_SATIS_LAYERS_RE.test(question)|| CAREER_ADMIN_CHANGE_RE.test(question)|| CAREER_FACILITY_WORK_RE.test(question)|| CAREER_EXCHANGE_PLACEMENT_RE.test(question)|| CAREER_REORG_RE.test(question)|| CAREER_B116_FIELD_RE.test(question) || CAREER_ASSIGN_AUTHORITY_RE.test(question) || CAREER_ENROLL_CHANGE_RE.test(question) || CAREER_REGION_LAYERS_RE.test(question) || CAREER_JEONNAM_GWANGJU_RE.test(question) || CAREER_ADMIN_TASK_RATE_RE.test(question) || CAREER_RIGHTS_SUPPORT_REGION_RE.test(question) || CAREER_B117_FIELD_RE.test(question) || CAREER_B119_FIELD_RE.test(question) || CAREER_TRANSFER_SPECIAL_RE.test(question) || CAREER_B120_FIELD_RE.test(question) || CAREER_SPORT_EVENT_RE.test(question) || CAREER_FACILITY_STOCK_RE.test(question) || CAREER_REGION_EQUIV_RE.test(question) || CAREER_SCHOOL_TYPE_RE.test(question) || CAREER_EXPERIENCE_REGION_RE.test(question) || CAREER_TRANSFER_ANNOUNCE_RE.test(question) || CAREER_NEW_TEACHER_LAW_RE.test(question) || CAREER_B121_FIELD_RE.test(question) || CAREER_SCHOOL_SIZE_RE.test(question) || CAREER_COMPARATIVE_TRACK_RE.test(question) || CAREER_CLASS_SIZE_LOAD_RE.test(question) || CAREER_STAFF_ADMIN_TASK_RE.test(question) || CAREER_OPENING_RE.test(question) || CAREER_B122_FIELD_RE.test(question) || CAREER_STUDENT_RATIO_SUPPORT_RE.test(question) || CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(question) || CAREER_MEETING_SILENCE_RE.test(question) || CAREER_JOINT_RESPONSE_SIZE_RE.test(question) || CAREER_B124_FIELD_RE.test(question) || CAREER_REINSTATEMENT_TRANSFER_RE.test(question) || CAREER_SCHOOL_EVENT_CULTURE_RE.test(question) || CAREER_BRANCH_SCHOOL_FACILITY_RE.test(question) || CAREER_TRANSFER_DISCLOSURE_RE.test(question) || CAREER_TRANSFER_WAIT_ANXIETY_RE.test(question) || CAREER_VOCATION_CONFLICT_RE.test(question) || CAREER_ISOLATED_ADDRESS_RE.test(question) || CAREER_HANDOVER_RECORD_RE.test(question) || CAREER_TRANSFER_REVERT_COST_RE.test(question) || CAREER_SATIS_DURATION_CONCEPT_RE.test(question) || CAREER_SATIS_DURATION_GAP_RE.test(question) || CAREER_B125_FIELD_RE.test(question) || CAREER_B126_FIELD_RE.test(question) || CAREER_IMPORTANCE_CRITERIA_RE.test(question) || CAREER_RESPONSE_DIMENSIONS_RE.test(question) || CAREER_PREDICTION_LIMIT_RE.test(question) || CAREER_NEW_SCHOOL_TRANSFER_RE.test(question) || CAREER_SCHOOL_LINK_VALIDITY_RE.test(question) || CAREER_VACATION_ACCIDENT_RE.test(question) || CAREER_MIN_SERVICE_TRANSFER_RE.test(question) || CAREER_RESPONSE_COUNT_CAUSE_RE.test(question) || CAREER_SCHOOL_CODE_MATCH_RE.test(question) || CAREER_B127_FIELD_RE.test(question) || CAREER_SATIS_EXACT_VS_HIGH_RE.test(question) || CAREER_SICK_LEAVE_TIERS_RE.test(question) || CAREER_SEPT_TRANSFER_RE.test(question) || CAREER_FRIENDSHIP_OPT_OUT_RE.test(question) || CAREER_SICK_REPORT_TREND_RE.test(question) || CAREER_B128_FIELD_RE.test(question) || CAREER_VACATION_DUTY_NONE_RE.test(question) || CAREER_EVENT_STAFF_SCOPE_RE.test(question) || CAREER_ADMIN_TASK_CHECKLIST_RE.test(question) || CAREER_SATIS_WORKLOAD_COMPARE_RE.test(question) || CAREER_HOPE_UNIT_TRANSFER_RE.test(question) || CAREER_GENDER_AGE_DUTY_RE.test(question) || CAREER_NEW_FORMULA_B_RE.test(question)) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_SURVEY_2023_ADDED_RE.test(question) || CAREER_SURPLUS_CONSOLIDATION_37_RE.test(question) || CAREER_TEACHER_AI_TOOL_RE.test(question) || CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(question) || CAREER_SCHOOL_SELECTION_AVG_RE.test(question)) && !(CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question) || CAREER_TRANSFER_TIEBREAK_RE.test(question) || CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question) || CAREER_HOMEROOM_HOURS_BAND_RE.test(question)) && !(CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question))) {",
+    "|| CAREER_NEULBOM_CHIEF_RETURN_RE.test(question)|| CAREER_PROJECT_SATISFACTION_RE.test(question)|| CAREER_B115_FIELD_RE.test(question) || CAREER_IB_TRANSFER_RE.test(question)|| CAREER_SATIS_LAYERS_RE.test(question)|| CAREER_ADMIN_CHANGE_RE.test(question)|| CAREER_FACILITY_WORK_RE.test(question)|| CAREER_EXCHANGE_PLACEMENT_RE.test(question)|| CAREER_REORG_RE.test(question)|| CAREER_B116_FIELD_RE.test(question) || CAREER_ASSIGN_AUTHORITY_RE.test(question) || CAREER_ENROLL_CHANGE_RE.test(question) || CAREER_REGION_LAYERS_RE.test(question) || CAREER_JEONNAM_GWANGJU_RE.test(question) || CAREER_ADMIN_TASK_RATE_RE.test(question) || CAREER_RIGHTS_SUPPORT_REGION_RE.test(question) || CAREER_B117_FIELD_RE.test(question) || CAREER_B119_FIELD_RE.test(question) || CAREER_TRANSFER_SPECIAL_RE.test(question) || CAREER_B120_FIELD_RE.test(question) || CAREER_SPORT_EVENT_RE.test(question) || CAREER_FACILITY_STOCK_RE.test(question) || CAREER_REGION_EQUIV_RE.test(question) || CAREER_SCHOOL_TYPE_RE.test(question) || CAREER_EXPERIENCE_REGION_RE.test(question) || CAREER_TRANSFER_ANNOUNCE_RE.test(question) || CAREER_NEW_TEACHER_LAW_RE.test(question) || CAREER_B121_FIELD_RE.test(question) || CAREER_SCHOOL_SIZE_RE.test(question) || CAREER_COMPARATIVE_TRACK_RE.test(question) || CAREER_CLASS_SIZE_LOAD_RE.test(question) || CAREER_STAFF_ADMIN_TASK_RE.test(question) || CAREER_OPENING_RE.test(question) || CAREER_B122_FIELD_RE.test(question) || CAREER_STUDENT_RATIO_SUPPORT_RE.test(question) || CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(question) || CAREER_MEETING_SILENCE_RE.test(question) || CAREER_JOINT_RESPONSE_SIZE_RE.test(question) || CAREER_B124_FIELD_RE.test(question) || CAREER_REINSTATEMENT_TRANSFER_RE.test(question) || CAREER_SCHOOL_EVENT_CULTURE_RE.test(question) || CAREER_BRANCH_SCHOOL_FACILITY_RE.test(question) || CAREER_TRANSFER_DISCLOSURE_RE.test(question) || CAREER_TRANSFER_WAIT_ANXIETY_RE.test(question) || CAREER_VOCATION_CONFLICT_RE.test(question) || CAREER_ISOLATED_ADDRESS_RE.test(question) || CAREER_HANDOVER_RECORD_RE.test(question) || CAREER_TRANSFER_REVERT_COST_RE.test(question) || CAREER_SATIS_DURATION_CONCEPT_RE.test(question) || CAREER_SATIS_DURATION_GAP_RE.test(question) || CAREER_B125_FIELD_RE.test(question) || CAREER_B126_FIELD_RE.test(question) || CAREER_IMPORTANCE_CRITERIA_RE.test(question) || CAREER_RESPONSE_DIMENSIONS_RE.test(question) || CAREER_PREDICTION_LIMIT_RE.test(question) || CAREER_NEW_SCHOOL_TRANSFER_RE.test(question) || CAREER_SCHOOL_LINK_VALIDITY_RE.test(question) || CAREER_VACATION_ACCIDENT_RE.test(question) || CAREER_MIN_SERVICE_TRANSFER_RE.test(question) || CAREER_RESPONSE_COUNT_CAUSE_RE.test(question) || CAREER_SCHOOL_CODE_MATCH_RE.test(question) || CAREER_B127_FIELD_RE.test(question) || CAREER_SATIS_EXACT_VS_HIGH_RE.test(question) || CAREER_SICK_LEAVE_TIERS_RE.test(question) || CAREER_SEPT_TRANSFER_RE.test(question) || CAREER_FRIENDSHIP_OPT_OUT_RE.test(question) || CAREER_SICK_REPORT_TREND_RE.test(question) || CAREER_B128_FIELD_RE.test(question) || CAREER_VACATION_DUTY_NONE_RE.test(question) || CAREER_EVENT_STAFF_SCOPE_RE.test(question) || CAREER_ADMIN_TASK_CHECKLIST_RE.test(question) || CAREER_SATIS_WORKLOAD_COMPARE_RE.test(question) || CAREER_HOPE_UNIT_TRANSFER_RE.test(question) || CAREER_GENDER_AGE_DUTY_RE.test(question) || CAREER_NEW_FORMULA_B_RE.test(question)) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_SURVEY_2023_ADDED_RE.test(question) || CAREER_SURPLUS_CONSOLIDATION_37_RE.test(question) || CAREER_TEACHER_AI_TOOL_RE.test(question) || CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(question) || CAREER_SCHOOL_SELECTION_AVG_RE.test(question)) && !(CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question) || CAREER_TRANSFER_TIEBREAK_RE.test(question) || CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question) || CAREER_HOMEROOM_HOURS_BAND_RE.test(question)) && !(CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question)) && !(CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question) || CAREER_SCORE_WINDOW_RE.test(question) || CAREER_NATIONAL_EXCLUDED_RE.test(question) || CAREER_PARTICIPATION_CONCENTRATION_RE.test(question) || CAREER_PARTIAL_TASK_LOAD_RE.test(question) || CAREER_B135_FIELD_RE.test(question))) {",
   ]) assert.ok(src.includes(marker), marker);
 });
 
@@ -3492,7 +3492,7 @@ test("107회차 소스 계약: 공유 노트 682(늘봄지원실장 교단 복�
 test("108회차 소스 계약: 공유 노트 690(IB 전출 출구·세 질문 분리)·691·696(교장·교감 변경)·699·702(이전·공사·시설 개선)·700(교류 후 첫 배치)·703(업무분장 개편) + 🧠 배치 116 + 백업 카드 6종 + edge_version 264", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   for (const marker of [
-    "const BOLLY_EDGE_VERSION = 291;",
+    "const BOLLY_EDGE_VERSION = 292;",
     "const CAREER_IB_TRANSFER_RE = ",
     "const CAREER_SATIS_LAYERS_RE = ",
     "const CAREER_ADMIN_CHANGE_RE = ",
@@ -3547,7 +3547,7 @@ test("108회차 소스 계약: 공유 노트 690(IB 전출 출구·세 질문 �
     "if (CAREER_REORG_RE.test(q)) {",
     "&& !(CAREER_B116_FIELD_RE.test(question) && !STATISTICS_SIGNAL_RE.test(question))",
     '|| CAREER_B116_FIELD_RE.test(q) || CAREER_ASSIGN_AUTHORITY_RE.test(q) || CAREER_ENROLL_CHANGE_RE.test(q) || CAREER_REGION_LAYERS_RE.test(q) || CAREER_JEONNAM_GWANGJU_RE.test(q) || CAREER_ADMIN_TASK_RATE_RE.test(q) || CAREER_RIGHTS_SUPPORT_REGION_RE.test(q) || CAREER_B117_FIELD_RE.test(q)) return "career";',
-    "|| CAREER_B116_FIELD_RE.test(question) || CAREER_ASSIGN_AUTHORITY_RE.test(question) || CAREER_ENROLL_CHANGE_RE.test(question) || CAREER_REGION_LAYERS_RE.test(question) || CAREER_JEONNAM_GWANGJU_RE.test(question) || CAREER_ADMIN_TASK_RATE_RE.test(question) || CAREER_RIGHTS_SUPPORT_REGION_RE.test(question) || CAREER_B117_FIELD_RE.test(question) || CAREER_B119_FIELD_RE.test(question) || CAREER_TRANSFER_SPECIAL_RE.test(question) || CAREER_B120_FIELD_RE.test(question) || CAREER_SPORT_EVENT_RE.test(question) || CAREER_FACILITY_STOCK_RE.test(question) || CAREER_REGION_EQUIV_RE.test(question) || CAREER_SCHOOL_TYPE_RE.test(question) || CAREER_EXPERIENCE_REGION_RE.test(question) || CAREER_TRANSFER_ANNOUNCE_RE.test(question) || CAREER_NEW_TEACHER_LAW_RE.test(question) || CAREER_B121_FIELD_RE.test(question) || CAREER_SCHOOL_SIZE_RE.test(question) || CAREER_COMPARATIVE_TRACK_RE.test(question) || CAREER_CLASS_SIZE_LOAD_RE.test(question) || CAREER_STAFF_ADMIN_TASK_RE.test(question) || CAREER_OPENING_RE.test(question) || CAREER_B122_FIELD_RE.test(question) || CAREER_STUDENT_RATIO_SUPPORT_RE.test(question) || CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(question) || CAREER_MEETING_SILENCE_RE.test(question) || CAREER_JOINT_RESPONSE_SIZE_RE.test(question) || CAREER_B124_FIELD_RE.test(question) || CAREER_REINSTATEMENT_TRANSFER_RE.test(question) || CAREER_SCHOOL_EVENT_CULTURE_RE.test(question) || CAREER_BRANCH_SCHOOL_FACILITY_RE.test(question) || CAREER_TRANSFER_DISCLOSURE_RE.test(question) || CAREER_TRANSFER_WAIT_ANXIETY_RE.test(question) || CAREER_VOCATION_CONFLICT_RE.test(question) || CAREER_ISOLATED_ADDRESS_RE.test(question) || CAREER_HANDOVER_RECORD_RE.test(question) || CAREER_TRANSFER_REVERT_COST_RE.test(question) || CAREER_SATIS_DURATION_CONCEPT_RE.test(question) || CAREER_SATIS_DURATION_GAP_RE.test(question) || CAREER_B125_FIELD_RE.test(question) || CAREER_B126_FIELD_RE.test(question) || CAREER_IMPORTANCE_CRITERIA_RE.test(question) || CAREER_RESPONSE_DIMENSIONS_RE.test(question) || CAREER_PREDICTION_LIMIT_RE.test(question) || CAREER_NEW_SCHOOL_TRANSFER_RE.test(question) || CAREER_SCHOOL_LINK_VALIDITY_RE.test(question) || CAREER_VACATION_ACCIDENT_RE.test(question) || CAREER_MIN_SERVICE_TRANSFER_RE.test(question) || CAREER_RESPONSE_COUNT_CAUSE_RE.test(question) || CAREER_SCHOOL_CODE_MATCH_RE.test(question) || CAREER_B127_FIELD_RE.test(question) || CAREER_SATIS_EXACT_VS_HIGH_RE.test(question) || CAREER_SICK_LEAVE_TIERS_RE.test(question) || CAREER_SEPT_TRANSFER_RE.test(question) || CAREER_FRIENDSHIP_OPT_OUT_RE.test(question) || CAREER_SICK_REPORT_TREND_RE.test(question) || CAREER_B128_FIELD_RE.test(question) || CAREER_VACATION_DUTY_NONE_RE.test(question) || CAREER_EVENT_STAFF_SCOPE_RE.test(question) || CAREER_ADMIN_TASK_CHECKLIST_RE.test(question) || CAREER_SATIS_WORKLOAD_COMPARE_RE.test(question) || CAREER_HOPE_UNIT_TRANSFER_RE.test(question) || CAREER_GENDER_AGE_DUTY_RE.test(question) || CAREER_NEW_FORMULA_B_RE.test(question)) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_SURVEY_2023_ADDED_RE.test(question) || CAREER_SURPLUS_CONSOLIDATION_37_RE.test(question) || CAREER_TEACHER_AI_TOOL_RE.test(question) || CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(question) || CAREER_SCHOOL_SELECTION_AVG_RE.test(question)) && !(CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question) || CAREER_TRANSFER_TIEBREAK_RE.test(question) || CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question) || CAREER_HOMEROOM_HOURS_BAND_RE.test(question)) && !(CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question))) {",
+    "|| CAREER_B116_FIELD_RE.test(question) || CAREER_ASSIGN_AUTHORITY_RE.test(question) || CAREER_ENROLL_CHANGE_RE.test(question) || CAREER_REGION_LAYERS_RE.test(question) || CAREER_JEONNAM_GWANGJU_RE.test(question) || CAREER_ADMIN_TASK_RATE_RE.test(question) || CAREER_RIGHTS_SUPPORT_REGION_RE.test(question) || CAREER_B117_FIELD_RE.test(question) || CAREER_B119_FIELD_RE.test(question) || CAREER_TRANSFER_SPECIAL_RE.test(question) || CAREER_B120_FIELD_RE.test(question) || CAREER_SPORT_EVENT_RE.test(question) || CAREER_FACILITY_STOCK_RE.test(question) || CAREER_REGION_EQUIV_RE.test(question) || CAREER_SCHOOL_TYPE_RE.test(question) || CAREER_EXPERIENCE_REGION_RE.test(question) || CAREER_TRANSFER_ANNOUNCE_RE.test(question) || CAREER_NEW_TEACHER_LAW_RE.test(question) || CAREER_B121_FIELD_RE.test(question) || CAREER_SCHOOL_SIZE_RE.test(question) || CAREER_COMPARATIVE_TRACK_RE.test(question) || CAREER_CLASS_SIZE_LOAD_RE.test(question) || CAREER_STAFF_ADMIN_TASK_RE.test(question) || CAREER_OPENING_RE.test(question) || CAREER_B122_FIELD_RE.test(question) || CAREER_STUDENT_RATIO_SUPPORT_RE.test(question) || CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(question) || CAREER_MEETING_SILENCE_RE.test(question) || CAREER_JOINT_RESPONSE_SIZE_RE.test(question) || CAREER_B124_FIELD_RE.test(question) || CAREER_REINSTATEMENT_TRANSFER_RE.test(question) || CAREER_SCHOOL_EVENT_CULTURE_RE.test(question) || CAREER_BRANCH_SCHOOL_FACILITY_RE.test(question) || CAREER_TRANSFER_DISCLOSURE_RE.test(question) || CAREER_TRANSFER_WAIT_ANXIETY_RE.test(question) || CAREER_VOCATION_CONFLICT_RE.test(question) || CAREER_ISOLATED_ADDRESS_RE.test(question) || CAREER_HANDOVER_RECORD_RE.test(question) || CAREER_TRANSFER_REVERT_COST_RE.test(question) || CAREER_SATIS_DURATION_CONCEPT_RE.test(question) || CAREER_SATIS_DURATION_GAP_RE.test(question) || CAREER_B125_FIELD_RE.test(question) || CAREER_B126_FIELD_RE.test(question) || CAREER_IMPORTANCE_CRITERIA_RE.test(question) || CAREER_RESPONSE_DIMENSIONS_RE.test(question) || CAREER_PREDICTION_LIMIT_RE.test(question) || CAREER_NEW_SCHOOL_TRANSFER_RE.test(question) || CAREER_SCHOOL_LINK_VALIDITY_RE.test(question) || CAREER_VACATION_ACCIDENT_RE.test(question) || CAREER_MIN_SERVICE_TRANSFER_RE.test(question) || CAREER_RESPONSE_COUNT_CAUSE_RE.test(question) || CAREER_SCHOOL_CODE_MATCH_RE.test(question) || CAREER_B127_FIELD_RE.test(question) || CAREER_SATIS_EXACT_VS_HIGH_RE.test(question) || CAREER_SICK_LEAVE_TIERS_RE.test(question) || CAREER_SEPT_TRANSFER_RE.test(question) || CAREER_FRIENDSHIP_OPT_OUT_RE.test(question) || CAREER_SICK_REPORT_TREND_RE.test(question) || CAREER_B128_FIELD_RE.test(question) || CAREER_VACATION_DUTY_NONE_RE.test(question) || CAREER_EVENT_STAFF_SCOPE_RE.test(question) || CAREER_ADMIN_TASK_CHECKLIST_RE.test(question) || CAREER_SATIS_WORKLOAD_COMPARE_RE.test(question) || CAREER_HOPE_UNIT_TRANSFER_RE.test(question) || CAREER_GENDER_AGE_DUTY_RE.test(question) || CAREER_NEW_FORMULA_B_RE.test(question)) && !STATISTICS_SIGNAL_RE.test(question)) && !(CAREER_SURVEY_2023_ADDED_RE.test(question) || CAREER_SURPLUS_CONSOLIDATION_37_RE.test(question) || CAREER_TEACHER_AI_TOOL_RE.test(question) || CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(question) || CAREER_SCHOOL_SELECTION_AVG_RE.test(question)) && !(CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question) || CAREER_TRANSFER_TIEBREAK_RE.test(question) || CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question) || CAREER_HOMEROOM_HOURS_BAND_RE.test(question)) && !(CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question)) && !(CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question) || CAREER_SCORE_WINDOW_RE.test(question) || CAREER_NATIONAL_EXCLUDED_RE.test(question) || CAREER_PARTICIPATION_CONCENTRATION_RE.test(question) || CAREER_PARTIAL_TASK_LOAD_RE.test(question) || CAREER_B135_FIELD_RE.test(question))) {",
     '{ id: "ib_transfer", label: "IB인증학교·다행복학교 첫해 전출"',
     '{ id: "satisfaction_layers", label: "만족·근무지속·교직 이탈 세 질문"',
     '{ id: "admin_change", label: "교장·교감 변경 예정"',
@@ -3561,7 +3561,7 @@ test("109회차 소스 계약: 공유 노트 705(업무분장 권한·고충)·7
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   const core = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
   for (const marker of [
-    "const BOLLY_EDGE_VERSION = 291;",
+    "const BOLLY_EDGE_VERSION = 292;",
     "const CAREER_ASSIGN_AUTHORITY_RE = ",
     "const CAREER_ENROLL_CHANGE_RE = ",
     "const CAREER_REGION_LAYERS_RE = ",
@@ -3616,7 +3616,7 @@ test("109회차 소스 계약: 공유 노트 705(업무분장 권한·고충)·7
     "if (CAREER_JEONNAM_GWANGJU_RE.test(q)) {",
     "if (CAREER_ADMIN_TASK_RATE_RE.test(q) && !CAREER_ADMIN_TASK_CHECKLIST_RE.test(q)) {",
     "if (CAREER_RIGHTS_SUPPORT_REGION_RE.test(q) && !CAREER_RIGHTS_DISPATCH_PLAN_RE.test(q)) {",
-    "&& !CAREER_ASSIGN_AUTHORITY_RE.test(q) && !CAREER_ENROLL_CHANGE_RE.test(q) && !CAREER_REGION_LAYERS_RE.test(q) && !CAREER_JEONNAM_GWANGJU_RE.test(q) && !CAREER_ADMIN_TASK_RATE_RE.test(q) && !CAREER_RIGHTS_SUPPORT_REGION_RE.test(q) && !CAREER_B117_FIELD_RE.test(q) && !CAREER_CLASS_SIZE_LOAD_RE.test(q) && !CAREER_STAFF_ADMIN_TASK_RE.test(q) && !CAREER_OPENING_RE.test(q) && !CAREER_B122_FIELD_RE.test(q) && !CAREER_STUDENT_RATIO_SUPPORT_RE.test(q) && !CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(q) && !CAREER_MEETING_SILENCE_RE.test(q) && !CAREER_JOINT_RESPONSE_SIZE_RE.test(q) && !CAREER_B124_FIELD_RE.test(q) && !CAREER_REINSTATEMENT_TRANSFER_RE.test(q) && !CAREER_SCHOOL_EVENT_CULTURE_RE.test(q) && !CAREER_BRANCH_SCHOOL_FACILITY_RE.test(q) && !CAREER_TRANSFER_DISCLOSURE_RE.test(q) && !CAREER_TRANSFER_WAIT_ANXIETY_RE.test(q) && !CAREER_VOCATION_CONFLICT_RE.test(q) && !CAREER_ISOLATED_ADDRESS_RE.test(q) && !CAREER_HANDOVER_RECORD_RE.test(q) && !CAREER_TRANSFER_REVERT_COST_RE.test(q) && !CAREER_SATIS_DURATION_CONCEPT_RE.test(q) && !CAREER_SATIS_DURATION_GAP_RE.test(q) && !CAREER_B125_FIELD_RE.test(q) && !CAREER_B126_FIELD_RE.test(q) && !CAREER_IMPORTANCE_CRITERIA_RE.test(q) && !CAREER_RESPONSE_DIMENSIONS_RE.test(q) && !CAREER_PREDICTION_LIMIT_RE.test(q) && !CAREER_NEW_SCHOOL_TRANSFER_RE.test(q) && !CAREER_SCHOOL_LINK_VALIDITY_RE.test(q) && !CAREER_VACATION_ACCIDENT_RE.test(q) && !CAREER_MIN_SERVICE_TRANSFER_RE.test(q) && !CAREER_RESPONSE_COUNT_CAUSE_RE.test(q) && !CAREER_SCHOOL_CODE_MATCH_RE.test(q) && !CAREER_B127_FIELD_RE.test(q) && !CAREER_SATIS_EXACT_VS_HIGH_RE.test(q) && !CAREER_SICK_LEAVE_TIERS_RE.test(q) && !CAREER_SEPT_TRANSFER_RE.test(q) && !CAREER_FRIENDSHIP_OPT_OUT_RE.test(q) && !CAREER_SICK_REPORT_TREND_RE.test(q) && !CAREER_B128_FIELD_RE.test(q) && !CAREER_VACATION_DUTY_NONE_RE.test(q) && !CAREER_EVENT_STAFF_SCOPE_RE.test(q) && !CAREER_ADMIN_TASK_CHECKLIST_RE.test(q) && !CAREER_SATIS_WORKLOAD_COMPARE_RE.test(q) && !CAREER_HOPE_UNIT_TRANSFER_RE.test(q) && !CAREER_GENDER_AGE_DUTY_RE.test(q) && !CAREER_NEW_FORMULA_B_RE.test(q) && !CAREER_SURVEY_2023_ADDED_RE.test(q) && !CAREER_SURPLUS_CONSOLIDATION_37_RE.test(q) && !CAREER_TEACHER_AI_TOOL_RE.test(q) && !CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(q) && !CAREER_SCHOOL_SELECTION_AVG_RE.test(q) && !CAREER_RIGHTS_DISPATCH_PLAN_RE.test(q) && !CAREER_TRANSFER_TIEBREAK_RE.test(q) && !CAREER_SPORT_OPT_OUT_SCOPE_RE.test(q) && !CAREER_HOMEROOM_HOURS_BAND_RE.test(q) && !CAREER_RECORD_AGENCY_NAMING_RE.test(q) && !CAREER_TRANSFER_HOPE_FAILED_RE.test(q) && !CAREER_REGION_RECLASSIFY_RE.test(q) && !CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(q) && !CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(q) && !CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(q) && !CAREER_SPOUSE_REUNION_RE.test(q) && !CAREER_TASK_RULE_COMBINED_RE.test(q) && !CAREER_NATIONAL_SIZE_EXPECTED_RE.test(q) && !CAREER_ROUNDED_DIFF_RE.test(q) && !CAREER_BEHAVIOR_SPECIALIST_RE.test(q) && !CAREER_RESIDENCE_CLOCK_RE.test(q) && !CAREER_VIEW_LABEL_MISMATCH_RE.test(q) && !CAREER_LOW_EXP_CURRICULUM_RE.test(q) && !CAREER_B133_FIELD_RE.test(q) && !CAREER_COMMUNITY_COOP_DIVISION_RE.test(q) && !CAREER_ISLAND_BORDER_RE.test(q) && !CAREER_SAME_SCHOOL_SET_RE.test(q) && !CAREER_PERCENTILE_BACKCALC_RE.test(q) && !CAREER_DIFF_BACKCALC_RE.test(q) && !CAREER_B134_FIELD_RE.test(q) && !CAREER_SEJONG_NO_DISTRICT_RE.test(q) && !CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(q) && !CAREER_SIZE_850_BINARY_RE.test(q) && !CAREER_PARTICIPATION_RUN_RE.test(q) && !CAREER_BOUNDARY_INCLUSIVE_RE.test(q)) return null;",
+    "&& !CAREER_ASSIGN_AUTHORITY_RE.test(q) && !CAREER_ENROLL_CHANGE_RE.test(q) && !CAREER_REGION_LAYERS_RE.test(q) && !CAREER_JEONNAM_GWANGJU_RE.test(q) && !CAREER_ADMIN_TASK_RATE_RE.test(q) && !CAREER_RIGHTS_SUPPORT_REGION_RE.test(q) && !CAREER_B117_FIELD_RE.test(q) && !CAREER_CLASS_SIZE_LOAD_RE.test(q) && !CAREER_STAFF_ADMIN_TASK_RE.test(q) && !CAREER_OPENING_RE.test(q) && !CAREER_B122_FIELD_RE.test(q) && !CAREER_STUDENT_RATIO_SUPPORT_RE.test(q) && !CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(q) && !CAREER_MEETING_SILENCE_RE.test(q) && !CAREER_JOINT_RESPONSE_SIZE_RE.test(q) && !CAREER_B124_FIELD_RE.test(q) && !CAREER_REINSTATEMENT_TRANSFER_RE.test(q) && !CAREER_SCHOOL_EVENT_CULTURE_RE.test(q) && !CAREER_BRANCH_SCHOOL_FACILITY_RE.test(q) && !CAREER_TRANSFER_DISCLOSURE_RE.test(q) && !CAREER_TRANSFER_WAIT_ANXIETY_RE.test(q) && !CAREER_VOCATION_CONFLICT_RE.test(q) && !CAREER_ISOLATED_ADDRESS_RE.test(q) && !CAREER_HANDOVER_RECORD_RE.test(q) && !CAREER_TRANSFER_REVERT_COST_RE.test(q) && !CAREER_SATIS_DURATION_CONCEPT_RE.test(q) && !CAREER_SATIS_DURATION_GAP_RE.test(q) && !CAREER_B125_FIELD_RE.test(q) && !CAREER_B126_FIELD_RE.test(q) && !CAREER_IMPORTANCE_CRITERIA_RE.test(q) && !CAREER_RESPONSE_DIMENSIONS_RE.test(q) && !CAREER_PREDICTION_LIMIT_RE.test(q) && !CAREER_NEW_SCHOOL_TRANSFER_RE.test(q) && !CAREER_SCHOOL_LINK_VALIDITY_RE.test(q) && !CAREER_VACATION_ACCIDENT_RE.test(q) && !CAREER_MIN_SERVICE_TRANSFER_RE.test(q) && !CAREER_RESPONSE_COUNT_CAUSE_RE.test(q) && !CAREER_SCHOOL_CODE_MATCH_RE.test(q) && !CAREER_B127_FIELD_RE.test(q) && !CAREER_SATIS_EXACT_VS_HIGH_RE.test(q) && !CAREER_SICK_LEAVE_TIERS_RE.test(q) && !CAREER_SEPT_TRANSFER_RE.test(q) && !CAREER_FRIENDSHIP_OPT_OUT_RE.test(q) && !CAREER_SICK_REPORT_TREND_RE.test(q) && !CAREER_B128_FIELD_RE.test(q) && !CAREER_VACATION_DUTY_NONE_RE.test(q) && !CAREER_EVENT_STAFF_SCOPE_RE.test(q) && !CAREER_ADMIN_TASK_CHECKLIST_RE.test(q) && !CAREER_SATIS_WORKLOAD_COMPARE_RE.test(q) && !CAREER_HOPE_UNIT_TRANSFER_RE.test(q) && !CAREER_GENDER_AGE_DUTY_RE.test(q) && !CAREER_NEW_FORMULA_B_RE.test(q) && !CAREER_SURVEY_2023_ADDED_RE.test(q) && !CAREER_SURPLUS_CONSOLIDATION_37_RE.test(q) && !CAREER_TEACHER_AI_TOOL_RE.test(q) && !CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(q) && !CAREER_SCHOOL_SELECTION_AVG_RE.test(q) && !CAREER_RIGHTS_DISPATCH_PLAN_RE.test(q) && !CAREER_TRANSFER_TIEBREAK_RE.test(q) && !CAREER_SPORT_OPT_OUT_SCOPE_RE.test(q) && !CAREER_HOMEROOM_HOURS_BAND_RE.test(q) && !CAREER_RECORD_AGENCY_NAMING_RE.test(q) && !CAREER_TRANSFER_HOPE_FAILED_RE.test(q) && !CAREER_REGION_RECLASSIFY_RE.test(q) && !CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(q) && !CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(q) && !CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(q) && !CAREER_SPOUSE_REUNION_RE.test(q) && !CAREER_TASK_RULE_COMBINED_RE.test(q) && !CAREER_NATIONAL_SIZE_EXPECTED_RE.test(q) && !CAREER_ROUNDED_DIFF_RE.test(q) && !CAREER_BEHAVIOR_SPECIALIST_RE.test(q) && !CAREER_RESIDENCE_CLOCK_RE.test(q) && !CAREER_VIEW_LABEL_MISMATCH_RE.test(q) && !CAREER_LOW_EXP_CURRICULUM_RE.test(q) && !CAREER_B133_FIELD_RE.test(q) && !CAREER_COMMUNITY_COOP_DIVISION_RE.test(q) && !CAREER_ISLAND_BORDER_RE.test(q) && !CAREER_SAME_SCHOOL_SET_RE.test(q) && !CAREER_PERCENTILE_BACKCALC_RE.test(q) && !CAREER_DIFF_BACKCALC_RE.test(q) && !CAREER_B134_FIELD_RE.test(q) && !CAREER_SEJONG_NO_DISTRICT_RE.test(q) && !CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(q) && !CAREER_SIZE_850_BINARY_RE.test(q) && !CAREER_PARTICIPATION_RUN_RE.test(q) && !CAREER_BOUNDARY_INCLUSIVE_RE.test(q) && !CAREER_ABUSE_REFORM_PROPOSAL_RE.test(q) && !CAREER_SCORE_WINDOW_RE.test(q) && !CAREER_NATIONAL_EXCLUDED_RE.test(q) && !CAREER_PARTICIPATION_CONCENTRATION_RE.test(q) && !CAREER_PARTIAL_TASK_LOAD_RE.test(q) && !CAREER_B135_FIELD_RE.test(q)) return null;",
     "|| CAREER_B117_FIELD_RE.test(q)) return \"career\";",
     "if (CAREER_ASSIGN_AUTHORITY_RE.test(question)) {",
     '{ id: "assign_authority", label: "업무분장 권한과 조정 경로"',
@@ -3648,7 +3648,7 @@ test("110회차 소스 계약: 공유 노트 748·749·752·753·755·756·758·
   const core = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
   const edgeCore = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/core.mjs", import.meta.url), "utf8");
   assert.equal(edgeCore, core, "core 3사본 동기화");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const m of [
     "x-beagu-session, x-beagu-test",                                     // 749·771 CORS
     "question_type: classifyQuestionType(entry.question),",             // 772 기록
@@ -3722,7 +3722,7 @@ test("111회차: 정오 정책 게이트 — 2026-12-27 12:00 KST 전후로 레�
 test("111회차 소스 계약: #794·#795 최종 윤문 신분축(필수 userIdentity·미확인 중립 분기) + 정오 게이트(경험치 EXP·승진가산점 공개) + #779 생활지도 고시·clarify 먼저 답하기 + 보완 22·23 + 🧠 배치 120 + edge_version 267", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   const core = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   // ── #794(닷)·#795(뮤즈) — AnswerTextInput→buildAnswerTextPrompt 최종 윤문 신분축 ──
   assert.match(src, /type BollyIdentityKind = "anonymous" \| "lv0" \| "lv1" \| "lv2" \| "admin" \| "unknown";/);
   assert.match(src, /userIdentity: BollyIdentityKind \| null;/);
@@ -3773,7 +3773,7 @@ test("111회차 소스 계약: #794·#795 최종 윤문 신분축(필수 userIde
 test("112회차 소스 계약: H115 행사·체육문화 + H116 물적 여건 + H119·H120 등가성·지원청 + H121 설립구분 + H117 타 시도 경험 + 보완 24 발표 시기 + 759 신규 법·제도 3층 + 🧠 배치 121 + edge_version 268", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   const core = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of [
     "CAREER_SPORT_EVENT_RE", "CAREER_FACILITY_STOCK_RE", "CAREER_REGION_EQUIV_RE", "CAREER_SCHOOL_TYPE_RE",
     "CAREER_EXPERIENCE_REGION_RE", "CAREER_TRANSFER_ANNOUNCE_RE", "CAREER_NEW_TEACHER_LAW_RE", "CAREER_B121_FIELD_RE",
@@ -3810,7 +3810,7 @@ test("112회차 소스 계약: H115 행사·체육문화 + H116 물적 여건 + 
 
 test("112회차b 소스 계약: 회차 중 도착 노트 835(보완 25 취소·소청) + 834(정오 적용 확인 지식카드) + edge_version 268", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   assert.ok(src.includes("⑨ 되돌릴 수 있는 마지막 날(뮤즈 835, 보완 25)"));
   assert.ok(src.includes("인천은 2027.3.1.자 시도간 교원 인사교류 희망자 현황 공지 기준 전산 입력·자료 송부 완료일(2026-11-23.) 이후 타시도 전출(교환근무)을 취소하면 3년간 신청이 제한된다"));
   assert.ok(src.includes("교원지위법 제9조제1항·제10조에 따라 처분을 안 날부터 30일 이내 교원소청심사위원회 소청"));
@@ -3823,7 +3823,7 @@ test("112회차b 소스 계약: 회차 중 도착 노트 835(보완 25 취소·�
 test("113회차 소스 계약: ① 839 H122 학교 규모 ② 844 순위부터 제시·소표본 고정 문장·기관보고서 필수 문구 ③ edge_version 269", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   const core = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   // ① H122 — 학교 규모
   assert.ok(src.includes("const CAREER_SCHOOL_SIZE_RE ="));
   assert.ok(src.includes('if (CAREER_SCHOOL_SIZE_RE.test(q)) return "career";'));
@@ -3920,7 +3920,7 @@ test("114회차 — AI 다듬기 누락 시 소표본 문장·분모 복구 부�
 test("114회차 소스 계약: ① 소표본 공개 원복 ② 개별 학교 정보 Lv.1 잠금(순위·학교 문항·교직문화·분야별 지수·공시) ③ edge_version 273", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   const core = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   // ① 소표본 공개 원칙 원복 — 임계값·경고 고정 문장·AI 다듬기 부착 없음
   assert.equal(core.includes("lowSampleSchoolCount"), false);
   assert.equal(core.includes("lowResponseRate"), false);
@@ -3992,10 +3992,10 @@ test("114회차 개별 학교 Lv.1 잠금 정오 게이트 — 잠금 안내의 
   }
 });
 
-test("115회차 소스 계약: ① #874 피드카드 공개정보 Lv.0 정합(공시 3종·2025 공개 배구지수 백분위·연도별 조사 참여 여부 공개, 상세만 Lv.1) ② 지식카드 3종+🧠 배치 122·123 ③ edge_version 291", () => {
+test("115회차 소스 계약: ① #874 피드카드 공개정보 Lv.0 정합(공시 3종·2025 공개 배구지수 백분위·연도별 조사 참여 여부 공개, 상세만 Lv.1) ② 지식카드 3종+🧠 배치 122·123 ③ edge_version 292", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   const core = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   // ① #874 — core 공개 범위 상수와 새 문구
   assert.ok(core.includes("export const INDIVIDUAL_DETAIL_LOCK_LEAD ="));
   assert.ok(core.includes("export const PUBLIC_FEED_CARD_OPEN_LINE ="));
@@ -4042,10 +4042,10 @@ test("115회차 소스 계약: ① #874 피드카드 공개정보 Lv.0 정합(�
 });
 
 
-test("116회차 소스 계약: ① 아케이드 FAQ 제목 불일치 수정(arcade-rewards 전용 FAQ) ② EXP 이원화 과도기 FAQ·프롬프트·mustKeep(#887) ③ 지식카드 5종+🧠 배치 124 ④ edge_version 291", () => {
+test("116회차 소스 계약: ① 아케이드 FAQ 제목 불일치 수정(arcade-rewards 전용 FAQ) ② EXP 이원화 과도기 FAQ·프롬프트·mustKeep(#887) ③ 지식카드 5종+🧠 배치 124 ④ edge_version 292", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   const core = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   // ① 아케이드 FAQ(115회차 소견: 제목이 member-pass로 나가던 불일치) — 전용 항목
   assert.ok(core.includes('id: "arcade-rewards"'));
   assert.ok(core.includes('title: "아케이드 게임 점수·출석은 배구공으로 어떻게 바뀌나요?"'));
@@ -4105,10 +4105,10 @@ test("116회차 소스 계약: ① 아케이드 FAQ 제목 불일치 수정(arca
 });
 
 
-test("117회차 소스 계약: ① #904 EXP 지식카드 v2(구판 기본값 폐기·적립코드≠Lv.1 설문 대체·분야별 지수 Lv.1·문구 정합 요청 상태) ② #905 보완 29(경기·충북·울산 게시글·복직 배치·경력 합산) ③ #909 H127 공모·지정사업 업무 부담 ④ #916 H128 학교행사·교직문화 ⑤ edge_version 291", () => {
+test("117회차 소스 계약: ① #904 EXP 지식카드 v2(구판 기본값 폐기·적립코드≠Lv.1 설문 대체·분야별 지수 Lv.1·문구 정합 요청 상태) ② #905 보완 29(경기·충북·울산 게시글·복직 배치·경력 합산) ③ #909 H127 공모·지정사업 업무 부담 ④ #916 H128 학교행사·교직문화 ⑤ edge_version 292", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
   const core = readFileSync(new URL("../js/school-qa-core.mjs", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   // ① #904 v2
   assert.ok(core.includes("적립코드가 Lv.1 설문 요건을 대신하는 것은 아니에요"));
   assert.ok(core.includes("문구 정합이 요청된 상태예요"));
@@ -4156,9 +4156,9 @@ test("117회차 소스 계약: ① #904 EXP 지식카드 v2(구판 기본값 폐
 });
 
 
-test("118회차 소스 계약: ① #937 분교 시설 비교군 미확보(H129) ② #922 전보 기준·자료 공개 시점(보완 30) ③ #921 전보 내신 대기 기간 불안 ④ #920 좋은 교사 마음과 학교 요구 충돌(닷 상담 102) ⑤ 117회차 소견 경기 늘봄 출처 구분 ⑥ 🧠 배치 124 잔여 표현 보강 ⑦ edge_version 291", () => {
+test("118회차 소스 계약: ① #937 분교 시설 비교군 미확보(H129) ② #922 전보 기준·자료 공개 시점(보완 30) ③ #921 전보 내신 대기 기간 불안 ④ #920 좋은 교사 마음과 학교 요구 충돌(닷 상담 102) ⑤ 117회차 소견 경기 늘봄 출처 구분 ⑥ 🧠 배치 124 잔여 표현 보강 ⑦ edge_version 292", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of ["CAREER_BRANCH_SCHOOL_FACILITY_RE", "CAREER_TRANSFER_DISCLOSURE_RE", "CAREER_TRANSFER_WAIT_ANXIETY_RE", "CAREER_VOCATION_CONFLICT_RE"]) {
     assert.ok(src.includes(`const ${re} = `), re);
     assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
@@ -4213,9 +4213,9 @@ test("118회차 소스 계약: ① #937 분교 시설 비교군 미확보(H129) 
 
 
 
-test("119회차 소스 계약: ① #939 읍·면·동 주소≠공식 도서벽지(H130) ② #942 학년말 인수인계 세 층 ③ #943 내신 되돌리는 비용(보완 31) ④ #947 만족도·현임교 근무지속의향은 같은 개념?(H131) ⑤ #950 차이와 차이 방향은 별개(H132) ⑥ 🧠 배치 125·126 현장 표현 ⑦ edge_version 291", () => {
+test("119회차 소스 계약: ① #939 읍·면·동 주소≠공식 도서벽지(H130) ② #942 학년말 인수인계 세 층 ③ #943 내신 되돌리는 비용(보완 31) ④ #947 만족도·현임교 근무지속의향은 같은 개념?(H131) ⑤ #950 차이와 차이 방향은 별개(H132) ⑥ 🧠 배치 125·126 현장 표현 ⑦ edge_version 292", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of ["CAREER_ISOLATED_ADDRESS_RE", "CAREER_HANDOVER_RECORD_RE", "CAREER_TRANSFER_REVERT_COST_RE", "CAREER_SATIS_DURATION_CONCEPT_RE", "CAREER_SATIS_DURATION_GAP_RE", "CAREER_B125_FIELD_RE", "CAREER_B126_FIELD_RE"]) {
     assert.ok(src.includes(`const ${re} = `), re);
     assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
@@ -4284,9 +4284,9 @@ test("119회차 소스 계약: ① #939 읍·면·동 주소≠공식 도서벽�
 
 
 
-test("120회차 소스 계약: ① #955 중요하게 여기는 요소 선택≠실제 학교 환경(닷 훈련 107·H133) ② #956 방학 복무 세 층(근무·41조 연수·연가) ③ #960 신설학교 전보(보완 32) ④ #963 문항이 비슷하게 움직여도 독립 요인은 아니다(닷 훈련 108·H134) ⑤ #969 학교 평균으로 개인 만족·전보/퇴직 예측 불가(닷 훈련 109·H136) ⑥ 🧠 배치 126 미반영 표현 보강 ⑦ edge_version 291", () => {
+test("120회차 소스 계약: ① #955 중요하게 여기는 요소 선택≠실제 학교 환경(닷 훈련 107·H133) ② #956 방학 복무 세 층(근무·41조 연수·연가) ③ #960 신설학교 전보(보완 32) ④ #963 문항이 비슷하게 움직여도 독립 요인은 아니다(닷 훈련 108·H134) ⑤ #969 학교 평균으로 개인 만족·전보/퇴직 예측 불가(닷 훈련 109·H136) ⑥ 🧠 배치 126 미반영 표현 보강 ⑦ edge_version 292", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of ["CAREER_IMPORTANCE_CRITERIA_RE", "CAREER_RESPONSE_DIMENSIONS_RE", "CAREER_PREDICTION_LIMIT_RE", "CAREER_NEW_SCHOOL_TRANSFER_RE"]) {
     assert.ok(src.includes(`const ${re} = `), re);
     assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
@@ -4354,9 +4354,9 @@ test("120회차 소스 계약: ① #955 중요하게 여기는 요소 선택≠�
 
 
 
-test("121회차 소스 계약: ① #974 학교 연결 실패≠응답 조작(H137) ② #975 방학 중 사고=교육활동 해당 여부(뮤즈) ③ #979 떠날 수 있는 최소 시간 사다리(보완 33) ④ #986 응답이 많은 학교≠원인·신뢰도(H138) ⑤ #992 학교 이름·공식 학교코드 일치(H139) ⑥ 🧠 배치 127 현장 표현 ⑦ edge_version 291", () => {
+test("121회차 소스 계약: ① #974 학교 연결 실패≠응답 조작(H137) ② #975 방학 중 사고=교육활동 해당 여부(뮤즈) ③ #979 떠날 수 있는 최소 시간 사다리(보완 33) ④ #986 응답이 많은 학교≠원인·신뢰도(H138) ⑤ #992 학교 이름·공식 학교코드 일치(H139) ⑥ 🧠 배치 127 현장 표현 ⑦ edge_version 292", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of ["CAREER_SCHOOL_LINK_VALIDITY_RE", "CAREER_VACATION_ACCIDENT_RE", "CAREER_MIN_SERVICE_TRANSFER_RE", "CAREER_RESPONSE_COUNT_CAUSE_RE", "CAREER_SCHOOL_CODE_MATCH_RE", "CAREER_B127_FIELD_RE"]) {
     assert.ok(src.includes(`const ${re} = `), re);
     assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
@@ -4437,9 +4437,9 @@ test("121회차 소스 계약: ① #974 학교 연결 실패≠응답 조작(H13
 
 
 
-test("122회차 소스 계약: ① #997 만족도 긍정≠최고 만족·근무지속의향(H140) ② #998 아플 때 세 층(병가 60·공무상 180·질병휴직·연가 공제) ③ #999 9월 전보는 교사 정기전보가 아니다(보완 34) ④ #1007 친목활동 없음≠자유롭게 불참(H141) ⑤ #1013 조퇴 구두보고 연도차≠복무 개선(H142) ⑥ 🧠 배치 128 현장 표현 ⑦ edge_version 291", () => {
+test("122회차 소스 계약: ① #997 만족도 긍정≠최고 만족·근무지속의향(H140) ② #998 아플 때 세 층(병가 60·공무상 180·질병휴직·연가 공제) ③ #999 9월 전보는 교사 정기전보가 아니다(보완 34) ④ #1007 친목활동 없음≠자유롭게 불참(H141) ⑤ #1013 조퇴 구두보고 연도차≠복무 개선(H142) ⑥ 🧠 배치 128 현장 표현 ⑦ edge_version 292", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of ["CAREER_SATIS_EXACT_VS_HIGH_RE", "CAREER_SICK_LEAVE_TIERS_RE", "CAREER_SEPT_TRANSFER_RE", "CAREER_FRIENDSHIP_OPT_OUT_RE", "CAREER_SICK_REPORT_TREND_RE", "CAREER_B128_FIELD_RE"]) {
     assert.ok(src.includes(`const ${re} = `), re);
     assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
@@ -4493,9 +4493,9 @@ test("122회차 소스 계약: ① #997 만족도 긍정≠최고 만족·근무
 
 
 
-test("123회차 소스 계약: ① #1019 방학근무 없음과 자발적 당번·문항 머리글(H143) ② #1020 남은 연가는 저축도 보상도 없다(예규 제10조·제11조) ③ #1021 전보유예(보완 35: 서울 2027·부산 목록형·경기 5년 상한·제주 구역) ④ #1025 학생 행사와 교직원 행사·스포츠 운영 시간 범위(H144) ⑤ #1028 행정업무 선택률·미응답 민감도(H145) ⑥ edge_version 291", () => {
+test("123회차 소스 계약: ① #1019 방학근무 없음과 자발적 당번·문항 머리글(H143) ② #1020 남은 연가는 저축도 보상도 없다(예규 제10조·제11조) ③ #1021 전보유예(보완 35: 서울 2027·부산 목록형·경기 5년 상한·제주 구역) ④ #1025 학생 행사와 교직원 행사·스포츠 운영 시간 범위(H144) ⑤ #1028 행정업무 선택률·미응답 민감도(H145) ⑥ edge_version 292", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of ["CAREER_VACATION_DUTY_NONE_RE", "CAREER_EVENT_STAFF_SCOPE_RE", "CAREER_ADMIN_TASK_CHECKLIST_RE"]) {
     assert.ok(src.includes(`const ${re} = `), re);
     assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
@@ -4547,7 +4547,7 @@ test("123회차 소스 계약: ① #1019 방학근무 없음과 자발적 당번
 
 test("124회차 소스 계약: ① #1033 학교 만족 변화와 업무 변화(H149) ② #1036 희망을 적는 단위가 다르다(뮤즈 보완 36) ③ #1043 성별·나이 비공식 업무 부재(H148) ④ #1052 2026 신산식 B안", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of ["CAREER_SATIS_WORKLOAD_COMPARE_RE", "CAREER_HOPE_UNIT_TRANSFER_RE", "CAREER_GENDER_AGE_DUTY_RE", "CAREER_NEW_FORMULA_B_RE"]) {
     assert.ok(src.includes(`const ${re} = `), re);
     assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
@@ -4591,14 +4591,14 @@ test("124회차 소스 계약: ① #1033 학교 만족 변화와 업무 변화(H
 
 test("125회차 소스 계약: ① #1056 2023 조사 중 추가문항(H150) ② #1057 과원·통폐합 보완 37 ③ #1058 교사 AI 수업도구·학생 개인정보 ④ #1065 문항 번호 오매칭 방지 ⑤ #1070 학교별 보기 평균·최다 보기 비율", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of ["CAREER_SURVEY_2023_ADDED_RE", "CAREER_SURPLUS_CONSOLIDATION_37_RE", "CAREER_TEACHER_AI_TOOL_RE", "CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE", "CAREER_SCHOOL_SELECTION_AVG_RE"]) {
     assert.ok(src.includes(`const ${re} = `), re);
     assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
     assert.ok(src.includes(`${re}.test(q)`), `${re} matchTeacherSupport wiring`);
   }
   // FAQ·multiRegion 갈래에서 통계 어휘가 있어도 새 상담 블록을 우선한다(무조건 제외)
-  assert.ok(src.includes(") && !(CAREER_SURVEY_2023_ADDED_RE.test(question) || CAREER_SURPLUS_CONSOLIDATION_37_RE.test(question) || CAREER_TEACHER_AI_TOOL_RE.test(question) || CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(question) || CAREER_SCHOOL_SELECTION_AVG_RE.test(question)) && !(CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question) || CAREER_TRANSFER_TIEBREAK_RE.test(question) || CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question) || CAREER_HOMEROOM_HOURS_BAND_RE.test(question)) && !(CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question))) {"));
+  assert.ok(src.includes(") && !(CAREER_SURVEY_2023_ADDED_RE.test(question) || CAREER_SURPLUS_CONSOLIDATION_37_RE.test(question) || CAREER_TEACHER_AI_TOOL_RE.test(question) || CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(question) || CAREER_SCHOOL_SELECTION_AVG_RE.test(question)) && !(CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question) || CAREER_TRANSFER_TIEBREAK_RE.test(question) || CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question) || CAREER_HOMEROOM_HOURS_BAND_RE.test(question)) && !(CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question)) && !(CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question) || CAREER_SCORE_WINDOW_RE.test(question) || CAREER_NATIONAL_EXCLUDED_RE.test(question) || CAREER_PARTICIPATION_CONCENTRATION_RE.test(question) || CAREER_PARTIAL_TASK_LOAD_RE.test(question) || CAREER_B135_FIELD_RE.test(question))) {"));
   // ① #1056 H150
   assert.ok(src.includes("[2023 조사 중 추가문항 — 전체 응답자와 다른 분모(닷 훈련 122·H150)]"));
   assert.ok(src.includes("2023년 조사에는 중간에 몇몇 질문(Q11~14: 공문·수업시수 등)이 추가돼서"));
@@ -4640,14 +4640,14 @@ test("125회차 소스 계약: ① #1056 2023 조사 중 추가문항(H150) ② 
 
 test("126회차 소스 계약: ① #1076 자연스러운 한국어(추상명사→구체적 동사) ② #1077 전남광주 교권보호 종합대책(발표≠시행·전남광주 한정) ③ #1079 전보 동점 기준(생년월일 첫 칸·마지막 칸) ④ #1085 교직원 스포츠 '안 한다'의 나머지 ⑤ #1095 고학년 담임 수업시수 22~23시간 보기 비중", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of ["CAREER_RIGHTS_DISPATCH_PLAN_RE", "CAREER_TRANSFER_TIEBREAK_RE", "CAREER_SPORT_OPT_OUT_SCOPE_RE", "CAREER_HOMEROOM_HOURS_BAND_RE"]) {
     assert.ok(src.includes(`const ${re} = `), re);
     assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
     assert.ok(src.includes(`${re}.test(q)`), `${re} matchTeacherSupport wiring`);
   }
   // FAQ·multiRegion 갈래에서 통계 어휘가 있어도 새 상담 블록을 우선한다(125회차 묶음 뒤 새 제외 묶음)
-  assert.ok(src.includes(") && !(CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question) || CAREER_TRANSFER_TIEBREAK_RE.test(question) || CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question) || CAREER_HOMEROOM_HOURS_BAND_RE.test(question)) && !(CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question))) {"));
+  assert.ok(src.includes(") && !(CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question) || CAREER_TRANSFER_TIEBREAK_RE.test(question) || CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question) || CAREER_HOMEROOM_HOURS_BAND_RE.test(question)) && !(CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question)) && !(CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question) || CAREER_SCORE_WINDOW_RE.test(question) || CAREER_NATIONAL_EXCLUDED_RE.test(question) || CAREER_PARTICIPATION_CONCENTRATION_RE.test(question) || CAREER_PARTIAL_TASK_LOAD_RE.test(question) || CAREER_B135_FIELD_RE.test(question))) {"));
   // 기존 겹침 블록·mustSay 가드
   assert.ok(src.includes("CAREER_RIGHTS_SUPPORT_REGION_RE.test(question) && !CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question)"));
   assert.ok(src.includes("CAREER_RIGHTS_SUPPORT_REGION_RE.test(q) && !CAREER_RIGHTS_DISPATCH_PLAN_RE.test(q)"));
@@ -4704,14 +4704,14 @@ test("126회차 소스 계약: ① #1076 자연스러운 한국어(추상명사�
 
 test("127회차 소스 계약: ① #1098 생기부 '국회' 기관명 기재(성취기준 용어≠기재 허가) ② #1100 희망이 안 되면 어디로 가나(임의전보·비경합지·차기 우선) ③ #1101 과거 자료의 현재 교육지원청 재분류 통계 ④ #1106 전보·복직 전 학교에 묻기 어려운 현실 ⑤ #1111 민원 지원 필요성·대응팀 존재·실제 공동대응 구분", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of ["CAREER_RECORD_AGENCY_NAMING_RE", "CAREER_TRANSFER_HOPE_FAILED_RE", "CAREER_REGION_RECLASSIFY_RE", "CAREER_TRANSFER_SCHOOL_INQUIRY_RE", "CAREER_COMPLAINT_SUPPORT_DISTINCT_RE"]) {
     assert.ok(src.includes(`const ${re} = `), re);
     assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
     assert.ok(src.includes(`${re}.test(q)`), `${re} matchTeacherSupport wiring`);
   }
   // FAQ·multiRegion 갈래에서 통계 어휘가 있어도 새 상담 블록을 우선한다(126회차 묶음 뒤 새 제외 묶음)
-  assert.ok(src.includes(") && !(CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question))) {"));
+  assert.ok(src.includes(") && !(CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question)) && !(CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question) || CAREER_SCORE_WINDOW_RE.test(question) || CAREER_NATIONAL_EXCLUDED_RE.test(question) || CAREER_PARTICIPATION_CONCENTRATION_RE.test(question) || CAREER_PARTIAL_TASK_LOAD_RE.test(question) || CAREER_B135_FIELD_RE.test(question))) {"));
   // 기존 겹침 블록·mustSay 가드
   assert.ok(src.includes("CAREER_SAENGGIBU_AI_RE.test(question) && !CAREER_RECORD_AGENCY_NAMING_RE.test(question)"));
   assert.ok(src.includes("CAREER_INTERPROVINCIAL_RE.test(question) && !CAREER_SURPLUS_TRANSFER_RE.test(question) && !CAREER_TRANSFER_TIEBREAK_RE.test(question) && !CAREER_TRANSFER_HOPE_FAILED_RE.test(question)"));
@@ -4769,13 +4769,13 @@ test("127회차 소스 계약: ① #1098 생기부 '국회' 기관명 기재(성
 
 test("128회차 소스 계약: ① #1116 전교생 수 기준 학교규모와 학급당 학생 수 ② #1117 부부·가족 합가 축 ③ #1118 방과후 프로그램 이용권 지식카드 v2 ④ #1120 기준이 분명하다와 실제로 지켜진다 ⑤ #1127 전국 비교와 학교규모 구성 기대값 비교 구분", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of ["CAREER_ENROLLMENT_VS_CLASS_SIZE_RE", "CAREER_SPOUSE_REUNION_RE", "CAREER_TASK_RULE_COMBINED_RE", "CAREER_NATIONAL_SIZE_EXPECTED_RE"]) {
     assert.ok(src.includes(`const ${re} = `), re);
     assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
     assert.ok(src.includes(`${re}.test(q)`), `${re} matchTeacherSupport wiring`);
   }
-  assert.ok(src.includes(") && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question))) {"));
+  assert.ok(src.includes(") && !(CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question)) && !(CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question) || CAREER_SCORE_WINDOW_RE.test(question) || CAREER_NATIONAL_EXCLUDED_RE.test(question) || CAREER_PARTICIPATION_CONCENTRATION_RE.test(question) || CAREER_PARTIAL_TASK_LOAD_RE.test(question) || CAREER_B135_FIELD_RE.test(question))) {"));
   // ① #1116
   assert.ok(src.includes("[전교생 수 기준 학교규모와 학급당 학생 수 — 서로 다른 특성이다(닷 훈련 131)]"));
   assert.ok(src.includes("전교생 수(배구지수의 8개 학교규모 구간 기준)는 학교 전체가 큰지 작은지이고, 학급당 학생 수는 한 반이 얼마나 붐비는지(담임의 생활지도 여건)다"));
@@ -4828,13 +4828,13 @@ test("128회차 소스 계약: ① #1116 전교생 수 기준 학교규모와 �
 
 test("129회차 소스 계약: ① #1131 표에 반올림된 숫자와 원래 정밀값 차이 ② #1132 행동중재전문가(2027-06-03·특수학교·지원센터) ③ #1133 생활근거지·별거 주민등록 시계 ④ #1136 지역 보기와 전국 집계 보기 표기 어긋남 ⑤ #1149 저경력 교사의 학년 교육과정 담당 ⑥ 🧠 배치 133", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of ["CAREER_ROUNDED_DIFF_RE", "CAREER_BEHAVIOR_SPECIALIST_RE", "CAREER_RESIDENCE_CLOCK_RE", "CAREER_VIEW_LABEL_MISMATCH_RE", "CAREER_LOW_EXP_CURRICULUM_RE", "CAREER_B133_FIELD_RE"]) {
     assert.ok(src.includes(`const ${re} = `), re);
     assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
     assert.ok(src.includes(`${re}.test(q)`), `${re} matchTeacherSupport wiring`);
   }
-  assert.ok(src.includes(") && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question))) {"));
+  assert.ok(src.includes(") && !(CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question)) && !(CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question) || CAREER_SCORE_WINDOW_RE.test(question) || CAREER_NATIONAL_EXCLUDED_RE.test(question) || CAREER_PARTICIPATION_CONCENTRATION_RE.test(question) || CAREER_PARTIAL_TASK_LOAD_RE.test(question) || CAREER_B135_FIELD_RE.test(question))) {"));
   // ① #1131
   assert.ok(src.includes("[표에 반올림된 숫자와 원래 정밀값 차이 — 표시값끼리 뺀 차이와 원래 계산한 차이의 표시값은 다를 수 있다(닷 훈련 134)]"));
   assert.ok(src.includes("표시값끼리 뺀 차이와 표시된 차이가 소수점 한 자리 정도 다를 수 있다"));
@@ -4890,13 +4890,13 @@ test("129회차 소스 계약: ① #1131 표에 반올림된 숫자와 원래 �
 
 test("130회차 소스 계약: ① #1150 교육공동체협력과 신설 ② #1151 도서·벽지 3년 법정 탈출권 ③ #1155 같은 학교 수≠같은 학교 집합 ④ #1163 종합 백분위 역산 금지 ⑤ #1164 차분 역산 금지 ⑥ 🧠 배치 134", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of ["CAREER_COMMUNITY_COOP_DIVISION_RE", "CAREER_ISLAND_BORDER_RE", "CAREER_SAME_SCHOOL_SET_RE", "CAREER_PERCENTILE_BACKCALC_RE", "CAREER_DIFF_BACKCALC_RE", "CAREER_B134_FIELD_RE"]) {
     assert.ok(src.includes(`const ${re} = `), re);
     assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
     assert.ok(src.includes(`${re}.test(q)`), `${re} matchTeacherSupport wiring`);
   }
-  assert.ok(src.includes("CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question))) {"));
+  assert.ok(src.includes("CAREER_B133_FIELD_RE.test(question)) && !(CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question)) && !(CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question) || CAREER_SCORE_WINDOW_RE.test(question) || CAREER_NATIONAL_EXCLUDED_RE.test(question) || CAREER_PARTICIPATION_CONCENTRATION_RE.test(question) || CAREER_PARTIAL_TASK_LOAD_RE.test(question) || CAREER_B135_FIELD_RE.test(question))) {"));
   // ① #1150
   assert.ok(src.includes("[교육공동체협력과 신설 — 중앙 전담과는 정책 부서이지 개별 사건 접수 창구가 아니다: 입법예고 2026-12-16·시행 예정 2027-01-01·과 단위·증원 5명(11명은 합산 보도)(뮤즈 상담·시의성)]"));
   assert.ok(src.includes("1월부터 교육부에 넣으세요」라는 안내는 금지"));
@@ -4943,13 +4943,13 @@ test("130회차 소스 계약: ① #1150 교육공동체협력과 신설 ② #11
 
 test("131회차 소스 계약: ① #1161 세종 본청 직할 ② #1165 동시전보 상한과 남는 사람 순서 ③ #1170 850명 미만 전체와 8개 규모 구간 ④ #1174 반복·연속·4년 공통 참여 ⑤ #1179 이상과 초과의 경계", () => {
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 291;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
   for (const re of ["CAREER_SEJONG_NO_DISTRICT_RE", "CAREER_SIMULTANEOUS_TRANSFER_CAP_RE", "CAREER_SIZE_850_BINARY_RE", "CAREER_PARTICIPATION_RUN_RE", "CAREER_BOUNDARY_INCLUSIVE_RE"]) {
     assert.ok(src.includes(`const ${re} = `), re);
     assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
     assert.ok(src.includes(`${re}.test(q)`), `${re} matchTeacherSupport wiring`);
   }
-  assert.ok(src.includes("CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question))) {"));
+  assert.ok(src.includes("CAREER_B134_FIELD_RE.test(question)) && !(CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question)) && !(CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question) || CAREER_SCORE_WINDOW_RE.test(question) || CAREER_NATIONAL_EXCLUDED_RE.test(question) || CAREER_PARTICIPATION_CONCENTRATION_RE.test(question) || CAREER_PARTIAL_TASK_LOAD_RE.test(question) || CAREER_B135_FIELD_RE.test(question))) {"));
   // ① #1161
   assert.ok(src.includes("[세종은 본청 직할 구조 — 교육지원청이 없다는 것과 학교 지원이 없다는 것은 다르다(닷 훈련 138)]"));
   assert.ok(src.includes("세종특별자치시교육청은 다른 시도처럼 여러 교육지원청으로 나뉘지 않고 본청이 초등학교를 직접 관할한다"));
@@ -4991,4 +4991,55 @@ test("131회차 소스 계약: ① #1161 세종 본청 직할 ② #1165 동시�
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r131 = golden.cases.filter((c) => c.group === "round131");
   assert.equal(r131.length >= 45, true);
+});
+
+
+test("132회차 소스 계약: ① #1180 정부 추진안 네 단계 ② #1181 가산점 유통기한 ③ #1186 전국·지역 제외 전국·도내 타 지원청 비교 ④ #1192 참여 학교 생활권 집중과 대표성 ⑤ #1196 과도 업무 응답과 전체 업무량 ⑥ 🧠 배치 135 현장 표현", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 292;"));
+  for (const re of ["CAREER_ABUSE_REFORM_PROPOSAL_RE", "CAREER_SCORE_WINDOW_RE", "CAREER_NATIONAL_EXCLUDED_RE", "CAREER_PARTICIPATION_CONCENTRATION_RE", "CAREER_PARTIAL_TASK_LOAD_RE", "CAREER_B135_FIELD_RE"]) {
+    assert.ok(src.includes(`const ${re} = `), re);
+    assert.ok(src.includes(`${re}.test(question)`), `${re} wiring`);
+    assert.ok(src.includes(`${re}.test(q)`), `${re} matchTeacherSupport wiring`);
+  }
+  assert.ok(src.includes("CAREER_BOUNDARY_INCLUSIVE_RE.test(question)) && !(CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question) || CAREER_SCORE_WINDOW_RE.test(question) || CAREER_NATIONAL_EXCLUDED_RE.test(question) || CAREER_PARTICIPATION_CONCENTRATION_RE.test(question) || CAREER_PARTIAL_TASK_LOAD_RE.test(question) || CAREER_B135_FIELD_RE.test(question))) {"));
+  // ① #1180
+  assert.ok(src.includes("[정부 추진안을 현행법으로 답하지 않기 — 발표·국회 개정·공포·시행을 네 단계로 나눈다(뮤즈 훈련 1180)]"));
+  assert.ok(src.includes("2026년 11월 26일 교육부·보건복지부·법무부·경찰청 합동 「교원 대상 무고성 아동학대 신고 제도개선 방안」 발표"));
+  assert.ok(src.includes("시행일 전이면 「아직 현행법은 아닙니다」라고 먼저 밝혀라"));
+  assert.ok(src.includes("그 소식은 정부가 2026년 11월 26일에 발표한 추진안 단계예요 — 아직 현행법으로 시행되는 건 아니에요."));
+  // ② #1181
+  assert.ok(src.includes("[가산점 유통기한 — 현임교 한정형·최근 N년형·취득일 동결형 세 가지 시계로 먼저 가른다(뮤즈 시도 전보·교류 보완 44)]"));
+  assert.ok(src.includes("표창·소년체전 유공은 「현임교 근무기간 중 최상위 1종만」"));
+  assert.ok(src.includes("경력점수 환산은 비경합 구역 근무경력 10년까지만 하며 2년(24점) 이상부터 월 0.5점씩 부여한다"));
+  assert.ok(src.includes("전보 가산점은 평생 쌓이는 자산이 아니라 시도마다 인정 창(현임교 한정·최근 N년·취득일 동결)이 닫히는 방식이 달라요"));
+  // ③ #1186
+  assert.ok(src.includes("[전국 전체·해당 지역 제외 전국·도내 타 지원청 비교를 구별한다 — 비교 기준이 다르면 숫자도 달라진다(닷 훈련 143)]"));
+  assert.ok(src.includes("전국 전체 평균에는 해당 지역(예: 경기)도 포함된다"));
+  assert.ok(src.includes("2024년 청별 비교처럼 「해당 교육지원청을 제외한 경기」 같은 비교군은 도내 다른 지원청 비교이지 전국 비교가 아니다"));
+  assert.ok(src.includes("전국 전체 평균에는 경기도 포함돼요 — 「전국 전체」와 「경기를 뺀 전국」은 서로 다른 비교군이에요."));
+  // ④ #1192
+  assert.ok(src.includes("[참여 학교가 특정 생활권에 집중되면 도 전체 대표성을 과장하지 않는다 — 참여 학교 구성과 참여율은 다른 지표다(닷 훈련 144)]"));
+  assert.ok(src.includes("관할 A 전체 40/100교, 참여 30/50교이면 A 참여율 75%·전체 참여 학교 내 구성비 60%·명부 구성비 40%"));
+  assert.ok(src.includes("자발적 학교 단위 공개 참여이며 당시 관할과 교원 전체 표집확률은 불명"));
+  assert.ok(src.includes("참여 학교가 어느 지역에 모여 있는지도 봐야 해요 — 전체 학교가 고르게 참여하지 않았다면 도 평균만으로 모든 지역의 교직문화를 설명하기 어려워요."));
+  // ⑤ #1196
+  assert.ok(src.includes("[특정 과도 업무를 「안 한다」는 응답과 전체 교사 업무량은 다른 문제다 — 한 항목으로 업무 부담 전체를 말하지 않는다(닷 훈련 145)]"));
+  assert.ok(src.includes("정보기기 관리 같은 과도한 업무를 「안 한다」는 응답은 그 항목 하나에 대한 응답이다"));
+  assert.ok(src.includes("개별 학교나 교사에서 양쪽이 함께 발생했다는 결론·시간과 업무량 산출·교직문화 종합 순위의 직접 근거가 아니다"));
+  assert.ok(src.includes("그 항목만으로는 수업 준비 시간이 충분한지 알 수 없어요 — 수업시수, 학생 생활지도, 다른 행정업무는 따로 봐야 해요."));
+  // ⑥ 배치 135
+  assert.ok(src.includes("[현장 표현 배치 135 —"));
+  assert.ok(src.includes("교무실 공개 비방은 모욕·괴롭힘 소지다"));
+  assert.ok(src.includes("병가는 복무 규정상 권리예요 — 병가 정책의 서면 기준과 가정통신문 내용·목적·개인정보 포함 여부·교직원회 협의 절차를 확인하고"));
+  // 겹침 가드
+  assert.ok(src.includes("CAREER_CHILD_ABUSE_REPORT_RE.test(question) || CAREER_CHILD_ABUSE_REPORT_RE.test(String(context.previousQuestion ?? \"\"))) && !CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question)"));
+  assert.ok(src.includes("CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question) && !CAREER_NATIONAL_EXCLUDED_RE.test(question)"));
+  assert.ok(src.includes("CAREER_INTERPROVINCIAL_RE.test(question) && !CAREER_SURPLUS_TRANSFER_RE.test(question) && !CAREER_TRANSFER_TIEBREAK_RE.test(question) && !CAREER_TRANSFER_HOPE_FAILED_RE.test(question) && !CAREER_RESIDENCE_CLOCK_RE.test(question) && !CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) && !CAREER_SCORE_WINDOW_RE.test(question)"));
+  for (const id of ["abuse_reform_proposal", "score_window", "national_excluded", "participation_concentration", "partial_task_load", "b135_field"]) {
+    assert.ok(src.includes(`id: "${id}"`), id);
+  }
+  const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
+  const r132 = golden.cases.filter((c) => c.group === "round132");
+  assert.equal(r132.length >= 90, true);
 });

@@ -4856,3 +4856,100 @@ test("131회차: #1161 세종 본청 직할 · #1165 동시전보 상한 · #117
   assert.ok(!getAssistantSystems().join("\n").includes("[이상과 초과의 경계 —"));
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
+
+
+
+test("132회차: #1180 정부 추진안 네 단계 · #1181 가산점 유통기한 · #1186 전국·지역 제외 전국 비교 · #1192 참여 학교 생활권 집중 · #1196 과도 업무 응답과 전체 업무량 · 배치 135", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-28T06:30:00+09:00";
+  // ① #1180
+  resetEdgeHarness();
+  const ab1 = await askEdge("이제 정당한 생활지도는 아동학대법 적용이 제외됐죠? 학부모 출입도 6개월 막을 수 있죠?", { level: 1, aiLevel: "basic" });
+  assert.equal(ab1.data.status, "service_answer");
+  assert.equal(ab1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[정부 추진안을 현행법으로 답하지 않기 — 발표·국회 개정·공포·시행을 네 단계로 나눈다(뮤즈 훈련 1180)]"));
+  const msgAB = String(ab1.data.message ?? "");
+  assert.ok(msgAB.includes("그 소식은 정부가 2026년 11월 26일에 발표한 추진안 단계예요 — 아직 현행법으로 시행되는 건 아니에요."));
+  assert.ok(msgAB.includes("학부모 학교 출입 제한(6개월 이내)도 교원지위법 개정을 추진하는 단계라 아직 현행법은 아니에요."));
+  assert.equal((ab1.data.follow_ups || [])[0]?.label, "발표·추진·개정·시행 네 단계");
+  resetEdgeHarness();
+  const ab2 = await askEdge("변호사비 500만원까지 지원되죠?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(ab2.data.message ?? "").includes("변호사비 상향은 2027년 표준약관 조정 예정이에요 — 지금 사건에는 현행 한도(2026년 수사 단계 330만원·심급별 660만원 기준)가 적용돼요."));
+  assert.equal((ab2.data.follow_ups || [])[0]?.label, "변호사비 2027년 예정과 현행 한도");
+  resetEdgeHarness();
+  const abg = await askEdge("학부모가 저를 아동학대로 신고했어요. 뉴스에서 변호사 지원이 소송 시작부터 된다던데, 지금 바로 받을 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[정부 추진안을 현행법으로 답하지 않기 —"));
+  assert.ok(getAssistantSystems().join("\n").includes("[아동학대 신고 뒤 변호사 지원·교육감 의견·직위해제 제한(뮤즈 165)]"));
+  // ② #1181
+  resetEdgeHarness();
+  const sc1 = await askEdge("전 학교에서 받은 교육감 표창, 이번 전보에도 점수가 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(sc1.data.status, "service_answer");
+  assert.equal(sc1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[가산점 유통기한 — 현임교 한정형·최근 N년형·취득일 동결형 세 가지 시계로 먼저 가른다(뮤즈 시도 전보·교류 보완 44)]"));
+  const msgSC = String(sc1.data.message ?? "");
+  assert.ok(msgSC.includes("전보 가산점은 평생 쌓이는 자산이 아니라 시도마다 인정 창(현임교 한정·최근 N년·취득일 동결)이 닫히는 방식이 달라요"));
+  assert.ok(msgSC.includes("부산은 현임교 근무기간 중 최상위 1종 표창만 인정해요 — 전임교에서 받은 표창은 이번 전보 사정에서 점수가 되지 않아요."));
+  assert.equal((sc1.data.follow_ups || [])[0]?.label, "부산 현임교·최근 2년·취득일 동결");
+  resetEdgeHarness();
+  const sc2 = await askEdge("제주에서 서귀포 실적이 몇 년 전까지 인정되나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(sc2.data.message ?? "").includes("제주는 경합지역 전입 시 최근 5년 이내의 가·감산점만 더하고"));
+  assert.equal((sc2.data.follow_ups || [])[0]?.label, "제주 최근 5년·최근 인사구역");
+  resetEdgeHarness();
+  const scg = await askEdge("경기에서 전보유예하면 다음 전보 때 점수가 더 쌓이나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[가산점 유통기한 —"));
+  // ③ #1186
+  resetEdgeHarness();
+  const nt1 = await askEdge("경기와 전국을 비교했는데 왜 다른 표랑 평균이 달라요? 전국 평균에는 경기도 들어가나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(nt1.data.status, "service_answer");
+  assert.equal(nt1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[전국 전체·해당 지역 제외 전국·도내 타 지원청 비교를 구별한다 — 비교 기준이 다르면 숫자도 달라진다(닷 훈련 143)]"));
+  const msgNT = String(nt1.data.message ?? "");
+  assert.ok(msgNT.includes("전국 전체 평균에는 경기도 포함돼요 — 「전국 전체」와 「경기를 뺀 전국」은 서로 다른 비교군이에요."));
+  assert.ok(msgNT.includes("경기와 다른 지역을 비교하려고 경기를 뺀 전국 평균을 따로 계산할 수도 있어요"));
+  assert.equal((nt1.data.follow_ups || [])[0]?.label, "전국 전체·지역 제외 전국 구분");
+  resetEdgeHarness();
+  const nt2 = await askEdge("도내 다른 교육지원청과 비교한 건 전국 비교가 아니죠?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(nt2.data.message ?? "").includes("도내 다른 교육지원청과 비교한 기준(예: 해당 교육지원청을 제외한 도내 비교)은 도내 다른 지원청 비교이지 전국 비교가 아니에요."));
+  assert.equal((nt2.data.follow_ups || [])[0]?.label, "도내 타 지원청 비교는 전국 아님");
+  resetEdgeHarness();
+  const ntg = await askEdge("지역 보기와 전국 집계 보기 표기가 다른데 비교해도 되나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[전국 전체·해당 지역 제외 전국·도내 타 지원청 비교를 구별한다 —"));
+  // ④ #1192
+  resetEdgeHarness();
+  const pc1 = await askEdge("참여 학교가 강릉·원주·춘천에 몰려 있으면 강원 전체를 대표한다고 볼 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(pc1.data.status, "service_answer");
+  assert.equal(pc1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[참여 학교가 특정 생활권에 집중되면 도 전체 대표성을 과장하지 않는다 — 참여 학교 구성과 참여율은 다른 지표다(닷 훈련 144)]"));
+  assert.ok(String(pc1.data.message ?? "").includes("참여 학교가 어느 지역에 모여 있는지도 봐야 해요 — 전체 학교가 고르게 참여하지 않았다면 도 평균만으로 모든 지역의 교직문화를 설명하기 어려워요."));
+  assert.equal((pc1.data.follow_ups || [])[0]?.label, "참여 학교 지역 편중과 대표성");
+  resetEdgeHarness();
+  const pcg = await askEdge("참여율이 80%면 그 지역 선생님 80%가 답한 거죠?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[참여 학교가 특정 생활권에 집중되면 도 전체 대표성을 과장하지 않는다 —"));
+  // ⑤ #1196
+  resetEdgeHarness();
+  const pt1 = await askEdge("정보기기 관리 같은 과도한 업무를 안 한다는 응답이 많으면 그 지역 담임은 수업 준비할 시간이 많겠네요?", { level: 1, aiLevel: "basic" });
+  assert.equal(pt1.data.status, "service_answer");
+  assert.equal(pt1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[특정 과도 업무를 「안 한다」는 응답과 전체 교사 업무량은 다른 문제다 — 한 항목으로 업무 부담 전체를 말하지 않는다(닷 훈련 145)]"));
+  const msgPT = String(pt1.data.message ?? "");
+  assert.ok(msgPT.includes("그 항목만으로는 수업 준비 시간이 충분한지 알 수 없어요 — 수업시수, 학생 생활지도, 다른 행정업무는 따로 봐야 해요."));
+  assert.ok(msgPT.includes("「안 한다」는 응답은 그 항목 하나에 대한 응답이지 전체 교사 업무량을 뜻하지 않아요."));
+  assert.equal((pt1.data.follow_ups || [])[0]?.label, "수업시수·생활지도·다른 업무 구분");
+  resetEdgeHarness();
+  const ptg = await askEdge("2024년 교직원 스포츠에서 '안 한다'를 고르지 않았으면 다 강제 참여인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[특정 과도 업무를 「안 한다」는 응답과 전체 교사 업무량은 다른 문제다 —"));
+  // ⑥ 배치 135
+  resetEdgeHarness();
+  const bf1 = await askEdge("병가를 제출했으나 두 달간 업무가 중단됐어요", { level: 1, aiLevel: "basic" });
+  assert.equal(bf1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 135 —"));
+  assert.ok(String(bf1.data.message ?? "").includes("병가는 복무 규정상 권리예요 — 병가 정책의 서면 기준과 가정통신문 내용·목적·개인정보 포함 여부·교직원회 협의 절차를 확인하고"));
+  assert.equal((bf1.data.follow_ups || [])[0]?.label, "병가 통제(정책 불명확·두 달 업무 중단)");
+  resetEdgeHarness();
+  const bf2 = await askEdge("학부모회 주관으로 운동회가 개최되고 교사가 주말에 근무해요", { level: 1, aiLevel: "basic" });
+  assert.equal((bf2.data.follow_ups || [])[0]?.label, "학부모회 주관 운동회·교사 주말 근무");
+  resetEdgeHarness();
+  const bfg = await askEdge("병가를 사용한 교직원과 개별 면담을 실시해요", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[현장 표현 배치 135 —"));
+  assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 134 —"));
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+});
