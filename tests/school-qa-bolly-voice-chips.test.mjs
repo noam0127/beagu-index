@@ -4346,3 +4346,97 @@ test("126회차: #1076 자연스러운 한국어 ⑪ · #1077 전남광주 교�
   assert.ok(!getAssistantSystems().join("\n").includes("[현장 표현 배치 125·126"));
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
+
+
+
+test("127회차: #1098 생기부 '국회' 기관명 기재 · #1100 희망이 안 되면 어디로 가나 · #1101 현재 교육지원청 재분류 통계 · #1106 전보·복직 전 학교에 묻기 어려운 현실 · #1111 민원 지원 필요성·대응팀·실제 공동대응", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-28T00:45:00+09:00";
+  // ① #1098 생기부 '국회' 기재
+  resetEdgeHarness();
+  const g1 = await askEdge("6학년 사회에서 국회를 배웠는데 생기부에 '국회'라고 써도 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(g1.data.status, "service_answer");
+  assert.equal(g1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[생기부 기관명 기재 — 교과서의 국회·기관명은 성취기준 용어와 기재 허가가 다른 층이다(뮤즈 상담·시의성 훈련 2026-12-27)]"));
+  const msgG = String(g1.data.message ?? "");
+  assert.ok(msgG.includes("교과서나 성취기준에 용어가 나온다는 것과 생기부에 쓸 수 있다는 허가는 다른 층이에요."));
+  assert.ok(msgG.includes("학교생활기록부 종합지원센터는 정규 수업에서 성취기준을 다룬 내용이라도 구체적인 특정 기관명은 입력할 수 없다고 답했어요(2026-11-30 초등·2026-12-05 고교 질의)."));
+  assert.ok(msgG.includes("'국회'는 '입법기관'처럼 역할 중심의 순화 표현으로 바꿔 쓰라는 안내를 받았어요(2026학년도 초등학교 기재요령 19쪽)."));
+  assert.equal((g1.data.follow_ups || [])[0]?.label, "역할 중심 표현으로 다듬기");
+  resetEdgeHarness();
+  const g2 = await askEdge("생기부에 국회라고 쓰면 입법기관으로 바꿔야 하나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(g2.data.message ?? "").includes("2026년 12월 27일 기준 교육부의 별도 지침은 아직 없으니, 곧 풀린다고 전망을 사실처럼 말하지 않을게요."));
+  resetEdgeHarness();
+  const gg = await askEdge("생기부 문장을 AI로 윤문해도 되나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[생기부 기관명 기재 — 교과서의 국회·기관명은"));
+  assert.equal((gg.data.follow_ups || [])[0]?.label, "생기부 윤문에 AI를 써도 되나요?");
+  // ② #1100 희망이 안 되면 어디로 가나
+  resetEdgeHarness();
+  const h1 = await askEdge("만기인데 희망한 곳이 다 안 되면 그냥 남나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(h1.data.status, "service_answer");
+  assert.equal(h1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[희망이 안 되면 어디로 가나 — 임의전보·비경합지·차기 우선은 만기 여부와 시도에 따라 갈린다(뮤즈 시도 전보·교류 보완 39)]"));
+  const msgH = String(h1.data.message ?? "");
+  assert.ok(msgH.includes("먼저 만기(정기전보 대상)인지부터 나눠야 해요 — 만기자는 희망이 모두 빗나가도 남지 못하고 어딘가로 가야 해요."));
+  assert.ok(msgH.includes("경기는 특(갑)구역 만기자가 1~4희망 안 되면 내신카드의 생활근거지를 고려해 임의로 전보할 수 있어요 — 4희망까지 채우고 생활근거지를 정확히 적는 게 방어선이에요."));
+  assert.ok(msgH.includes("보령 지원청은 제1~3희망이 밀리면 비경합지에 배치하고, 전보 희망서 효력은 학년도 말까지라 중도 포기가 안 돼요(충남 전체로 일반화하진 않아요)."));
+  assert.equal((h1.data.follow_ups || [])[0]?.label, "만기면 희망이 빗나가도 남지 못한다");
+  resetEdgeHarness();
+  const h2 = await askEdge("전보 청탁하면 불리한가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(h2.data.message ?? "").includes("전남은 청탁 금지 위반 시 본인의 희망과 관계없이 임의 배치할 수 있어요(제4조) — 부탁하려다 오히려 불리해질 수 있어요."));
+  assert.equal((h2.data.follow_ups || [])[0]?.label, "전보 청탁하면 불리한가요");
+  resetEdgeHarness();
+  const hg = await askEdge("전보 희망학교를 몇 개까지 적을 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[희망이 안 되면 어디로 가나 —"));
+  assert.equal((hg.data.follow_ups || [])[0]?.label, "전보 희망 단위와 개수");
+  // ③ #1101 현재 교육지원청 재분류 통계
+  resetEdgeHarness();
+  const r1 = await askEdge("과거 교직문화 자료를 현재 교육지원청으로 재분류한 통계는 어떻게 읽어야 하나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r1.data.status, "service_answer");
+  assert.equal(r1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[과거 교직문화 자료의 현재 교육지원청 재분류 통계 — 당시 관할 기준 집계와 구분한다(닷 훈련 128)]"));
+  const msgR = String(r1.data.message ?? "");
+  assert.ok(msgR.includes("예전 조사 결과를 지금의 지원청 경계에 맞춰 다시 묶은 자료인지, 그해 실제 관할을 기준으로 집계한 자료인지 먼저 확인해야 해요."));
+  assert.ok(msgR.includes("재분류한 통계는 당시 교육지원청의 정책 효과를 직접 관측한 것도, 당시 관할 전체 학교를 다 담은 전수 조사도 아니에요."));
+  assert.ok(msgR.includes("전보 때 근무경력을 인정받는지는 또 다른 문제라서 해당 연도 공식 인사 기준을 따로 확인해야 해요."));
+  assert.equal((r1.data.follow_ups || [])[0]?.label, "재분류 통계 읽는 법");
+  resetEdgeHarness();
+  const r2 = await askEdge("전보 근무경력 인정도 재분류 기준을 따르나요?", { level: 1, aiLevel: "basic" });
+  assert.equal((r2.data.follow_ups || [])[0]?.label, "전보 경력 인정은 별도");
+  // ④ #1106 전보·복직 전 학교에 묻기 어려운 현실
+  resetEdgeHarness();
+  const i1 = await askEdge("전보 가기 전에 조퇴 구두보고를 하는지 학교에 물어봐도 될까요?", { level: 1, aiLevel: "basic" });
+  assert.equal(i1.data.status, "service_answer");
+  assert.equal(i1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[전보·복직 전 학교에 묻기 어려운 현실 — 학교·관리자에게 전화로 캐묻지 말고 공개 자료로 먼저 좁힌다(닷 훈련 129·석담님 2026-12-27 피드백)]"));
+  const msgI = String(i1.data.message ?? "");
+  assert.ok(msgI.includes("굳이 학교에 먼저 연락해서 확인하실 필요는 없어요."));
+  assert.ok(msgI.includes("배구지수에 해당 학교의 공개된 연도별 문항과 공시부터 찾아볼게요."));
+  assert.ok(msgI.includes("자료가 없거나 오래됐다면 지금도 그 관행이 같다고 말할 수는 없어요."));
+  assert.equal((i1.data.follow_ups || [])[0]?.label, "전보 전 조퇴 관행 확인");
+  resetEdgeHarness();
+  const i2 = await askEdge("복직 전에 학교에 뭐 물어봐야 하나요?", { level: 1, aiLevel: "basic" });
+  assert.equal((i2.data.follow_ups || [])[0]?.label, "복직 전 학교에 물어봐도 될까");
+  resetEdgeHarness();
+  const ig = await askEdge("전보 전에 학교에서 무엇을 확인하면 좋을까요?", { level: 1, aiLevel: "basic" });
+  assert.equal(ig.data.intent, "service_faq");
+  assert.equal(ig.data.title, "전보 전에 학교에서 무엇을 확인하면 좋을까요?");
+  // ⑤ #1111 민원 지원 필요성·대응팀 존재·실제 공동대응
+  resetEdgeHarness();
+  const d1 = await askEdge("민원 지원이 필요한데 실제로 지원이 이루어지고 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(d1.data.status, "service_answer");
+  assert.equal(d1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[민원 지원의 필요성·대응팀 존재·실제 공동대응 — 서로 다른 층의 질문이다(닷 훈련 130)]"));
+  const msgD = String(d1.data.message ?? "");
+  assert.ok(msgD.includes("지원을 원한다는 필요성, 대응팀이 있다는 조직 존재, 어려운 민원을 함께 맡아 주는 실제 공동대응은 서로 다른 질문이에요."));
+  assert.ok(msgD.includes("대응팀이 있다는 응답만으로 실제 공동대응이나 원하는 지원이 충족됐다고 결론내릴 수는 없어요."));
+  assert.ok(msgD.includes("예전에 지원이 필요하다고 답한 수치는 당시 선생님들의 요구를 보여 줄 뿐, 지금 지원이 얼마나 이루어졌는지를 보여 주지는 않아요."));
+  assert.equal((d1.data.follow_ups || [])[0]?.label, "지원 필요성 응답의 뜻");
+  resetEdgeHarness();
+  const d2 = await askEdge("민원 대응팀이 있으면 어려운 민원을 함께 대응해 주는 건가요?", { level: 1, aiLevel: "basic" });
+  assert.equal((d2.data.follow_ups || [])[0]?.label, "대응팀과 실제 공동대응");
+  resetEdgeHarness();
+  const dg = await askEdge("민원대응팀이 있는 학교면 민원은 팀이 다 처리하나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[민원 지원의 필요성·대응팀 존재·실제 공동대응"));
+  assert.ok(getAssistantSystems().join("\n").includes("[지역 교권 통계·민원대응팀 존재와 작동"));
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+});
