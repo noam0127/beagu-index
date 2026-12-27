@@ -96,7 +96,10 @@ try{
    assert.equal(await page.locator('.beagu-level-guide-card[data-tier="0"]').isVisible(),false);
    assert.equal(await page.locator('.beagu-level-guide-card[data-tier="2"] .beagu-level-guide-action').getAttribute('href'),'challenge.html');
    if(touch){
-    await shell.locator('[data-rotary-value="0"]').tap();
+    // v2.02.31: 카드가 4장(Lv.0~3)이 되면서 회전창은 center·previous·next 3개만 보인다.
+    // 현재 선택(2)에서 next(3) → next(0) 두 번 탭해 Lv.0으로 돌아온다.
+    await shell.locator('.beagu-rotary-track > button[data-rotary-pos="next"]').tap();
+    await shell.locator('.beagu-rotary-track > button[data-rotary-pos="next"]').tap();
    }else{
     await shell.locator('.beagu-rotary-arrow').last().click();
    }
