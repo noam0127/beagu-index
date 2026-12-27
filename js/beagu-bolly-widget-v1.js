@@ -541,15 +541,16 @@
     } catch (_) {}
   }
 
+  // v2.02.30d(#54102): 첫 인사는 한 줄로 짧게 — 요일(공휴일·주말) 한 마디 + 날씨(있으면) 또는 절기 + 그날의 교육 이슈 한 마디.
   function dailyGreeting() {
     const c = dayCtx;
     const dowName = ['일', '월', '화', '수', '목', '금', '토'][c.dow];
-    const bits = [];
-    bits.push(c.holiday ? '오늘은 ' + c.holiday + '이에요.' : (c.isWeekend ? '오늘은 ' + dowName + '요일, 주말이에요.' : '오늘은 ' + dowName + '요일이에요.'));
-    if (c.term) bits.push('오늘은 ' + c.term + ' 무렵이에요.');
-    if (c.weather) bits.push(c.weather);
-    bits.push('요즘은 ' + c.edu + ' 얘기가 자주 들려요.');
-    return '안녕하세요, 선생님! ' + bits.join(' ') + ' 웹사이트 이용 중 불편한 점이나 회원증 문제가 있으면 바로 말해 주세요. 학교·배구지수 질문도 여기서 답해 드려요.';
+    const head = c.holiday ? c.holiday : (c.isWeekend ? dowName + '요일 주말' : dowName + '요일');
+    const bits = [head + '이에요.'];
+    if (c.weather) bits.push(c.weather.replace('지금 바깥은 ', '').replace(/\.$/, '') + '.');
+    else if (c.term) bits.push(c.term + ' 무렵이에요.');
+    bits.push('요즘은 ' + c.edu + ' 얘기가 들려요.');
+    return '안녕하세요, 선생님! ' + bits.join(' ');
   }
 
   const PROACTIVE_LINES = [

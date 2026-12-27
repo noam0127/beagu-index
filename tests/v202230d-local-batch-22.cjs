@@ -61,7 +61,7 @@ check('챌린지: challenge.js 캐시 키 갱신', ch.includes('js/challenge.js?
 {
   const stCount = (wj.match(/\bST\(/g) || []).length;
   check('스몰토크 100개 + 조건 함수(ST) 구조', wj.includes('const SMALL_TALK = [') && stCount === 100);
-  check('첫 인삿말이 요일·주말·공휴일·절기·날씨·교육이슈를 반영', wj.includes("bits.push(c.holiday ? '오늘은 ' + c.holiday + '이에요.'") && wj.includes("c.isWeekend ? '오늘은 ' + dowName + '요일, 주말이에요.'") && wj.includes("if (c.term) bits.push('오늘은 ' + c.term + ' 무렵이에요.');") && wj.includes("if (c.weather) bits.push(c.weather);") && wj.includes("요즘은 ' + c.edu + ' 얘기가 자주 들려요.'"));
+  check('첫 인삿말이 한 줄로 짧게 요일(공휴일·주말)·날씨 또는 절기·교육이슈를 반영(#54102)', wj.includes("const head = c.holiday ? c.holiday : (c.isWeekend ? dowName + '요일 주말' : dowName + '요일');") && wj.includes("if (c.weather) bits.push(c.weather.replace('지금 바깥은 ', '').replace(/\\.$/, '') + '.');") && wj.includes("else if (c.term) bits.push(c.term + ' 무렵이에요.');") && wj.includes("'요즘은 ' + c.edu + ' 얘기가 들려요.'") && !wj.slice(wj.indexOf('function dailyGreeting()'), wj.indexOf('const PROACTIVE_LINES')).includes('웹사이트 이용 중 불편한 점'));
   check('공휴일·절기 표(2026~2027) · 날씨는 한국일 때만(wttr.in)', wj.includes('const KR_HOLIDAYS = {') && wj.includes("'2027-02-07': '설날'") && wj.includes('const KR_SOLAR_TERMS = [') && wj.includes("fetch('https://wttr.in/?format=j1'") && wj.includes('/korea|대한민국/i.test(country)'));
   check('개인화: 회원·레벨·배구공·경험치 조건 + 안 본 문장 우선(기억 24개)', wj.includes('function readMemberBits') && wj.includes("c.hasMember && c.level === 1") && wj.includes('SMALL_TALK_SEEN_KEY') && wj.includes('fresh.length ? fresh : pool'));
   check('startChat 이 dailyGreeting() 사용 · 말풍선 풀에 pickSmallTalk()', wj.includes("state.chat = [{ role: 'bot', text: dailyGreeting(), chips }];") && wj.includes('() => pickSmallTalk(),'));
