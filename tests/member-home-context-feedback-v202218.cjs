@@ -49,7 +49,7 @@ const pages = ['index.html', 'school-qa.html'];
     'id="memberCardGuestFoot"',
   ]) check('guest box removed old text: ' + old.slice(0, 24), !guest.includes(old));
   check('shared conversion box stays', guest.includes('id="memberCardSharedBox"') && guest.includes('id="memberCardConvertBtn"'));
-  check('#108 Lv.0 generator hint stays under step 3', guest.includes('버튼 한 번으로 Lv.0 회원번호와 회원증이 바로 만들어지고 로그인돼요. 학교 구독 같은 개인 기능을 Lv.0부터 쓸 수 있어요. 설문 1스테이지(13문항)를 마치면 배구공 100개와 Lv.1 열람 권한이 함께 열려요.'));
+  check('#108 Lv.0 generator hint stays under step 3', guest.includes('버튼 한 번으로 Lv.0 회원번호와 회원증이 바로 만들어지고 로그인돼요. 학교 구독 같은 개인 기능을 Lv.0부터 쓸 수 있어요. 설문 1스테이지(13문항)를 마치면 경험치 100 EXP와 배구공 100개, Lv.1 열람 권한이 함께 열려요.'));
 }
 
 // ── 2. member-card.html — 회원번호 강조 + 바로 복사 ─────────────────────────
@@ -65,7 +65,7 @@ const pages = ['index.html', 'school-qa.html'];
   check('issue button kept after box', cap.includes('id="memberNumberIssueBtn"'));
   check('bottom copy button kept', html.includes('<button type="button" class="beagu-mc-btn secondary" id="copyMemberNumber">회원번호 복사</button>'));
   check('no card foot added', !cap.includes('beagu-mc-card-foot'));
-  check('cache keys bumped to v202228o', html.includes('styles/beagu-member-card-v1.css?v=20261227-v202228o') && html.includes('js/beagu-member-card-v1.js?v=20261227-v202228o'));
+  check('cache keys bumped to v202228p', html.includes('styles/beagu-member-card-v1.css?v=20261227-v202228o') && html.includes('js/beagu-member-card-v1.js?v=20261227-v202228p'));
   check('store css key bumped too', read('store.html').includes('styles/beagu-member-card-v1.css?v=20261227-v202228o'));
 }
 

@@ -38,18 +38,18 @@ const stops = [...panel.matchAll(stopRe)].map((m) => ({ level: Number(m[1]), bod
 check('three axis stops in DOM order 0,1,2', stops.length === 3 && stops.map((s) => s.level).join(',') === '0,1,2');
 check('each stop has dot + body + here marker', stops.every((s) => s.body.includes('<span class="beagu-mc-axis-dot" aria-hidden="true"></span>') && s.body.includes('<div class="beagu-mc-axis-body">') && s.body.includes('<span class="beagu-mc-axis-here">지금 여기</span>')));
 check('lv badges', stops.map((s) => (s.body.match(/<span class="beagu-mc-axis-lv">([^<]+)<\/span>/) || [])[1]).join('|') === 'Lv.0|Lv.1|Lv.2');
-check('level keys: 기본 공개 · 설문 1단계 100 · 설문·초대 200', stops.map((s) => (s.body.match(/<span class="beagu-mc-axis-key">([^<]+)<\/span>/) || [])[1]).join('|') === '기본 공개|설문 1단계 100|설문·초대 200');
+check('level keys: 기본 공개 · 설문·적립코드 100 EXP · 설문·초대 200 EXP', stops.map((s) => (s.body.match(/<span class="beagu-mc-axis-key">([^<]+)<\/span>/) || [])[1]).join('|') === '기본 공개|설문·적립코드 100 EXP|설문·초대 200 EXP');
 check('level descriptions', stops[0].body.includes('회원번호가 든 회원증 보유 · 학교 검색·기본 정보 · 구독·내 대화 저장 등 개인화'));
-check('level 1 description', stops[1].body.includes('1스테이지 설문 완료 · 배구공 100개'));
-check('level 2 description', stops[2].body.includes('설문 2~5스테이지 누적 또는 동료 초대 1명(+100개) · 배구공 200개'));
+check('level 1 description', stops[1].body.includes('1스테이지 설문 완료 · 경험치 100 EXP'));
+check('level 2 description', stops[2].body.includes('설문 2~5스테이지 또는 동료 초대 1명(+100 EXP) · 경험치 200 EXP'));
 check('here marker appears exactly 3 times (hidden unless current)', (panel.match(/beagu-mc-axis-here">지금 여기/g) || []).length === 3);
 
 check('hint is one-line axis-now', panel.includes('<p class="beagu-mc-axis-now" id="memberCardHint">'));
-check('note line explains 보유/누적 distinction', panel.includes('누적 배구공은 레벨업 기준이라 스토어에서 사용해도 줄지 않고, 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요.'));
+check('note line explains 보유/경험치 distinction', panel.includes('레벨은 ✨ 경험치(EXP)로만 정해지고, 스토어에서는 🏐 보유 배구공만 차감돼요.') && html.includes('✨ 경험치(EXP)는 레벨을 정하는 기준이라 스토어에서 사용해도 줄지 않고, 🏐 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요.'));
 check('balls row shows 보유 + 누적 side by side', html.includes('id="memberCardBalls"') && html.includes('id="memberCardEarned"') && html.includes('id="memberCardBallsNote"'));
 check('gate copy present in panel', panel.includes('설문 1스테이지를 마치거나 적립코드를 등록해야'));
 check('game 1,000-point copy present (terms)', html.includes('1,000점당'));
-check('js gate helper + earned display', js.includes('LEVEL_GATE_REASONS') && js.includes('levelGateOpen') && js.includes("earnedEl.textContent = fmt(earned) + '개'"));
+check('js gate helper + earned(EXP) display', js.includes('LEVEL_GATE_REASONS') && js.includes('levelGateOpen') && js.includes("earnedEl.textContent = fmt(earned) + ' EXP'"));
 for (const old of ['beagu-mc-howto', 'memberCardLevelHowto', 'beagu-mc-hint', '경제 원칙', 'Lv.1 이상은 상한 없이 무제한 누적', 'Lv.0에서는 설문·적립코드 외의 적립은 99개까지예요']) {
   check('panel no longer has: ' + old, !panel.includes(old));
 }
@@ -64,7 +64,7 @@ check('toggles unchanged count (6 member toggles)', (html.match(/class="beagu-mc
 
 // 캐시 키
 check('css cache key v202228o', html.includes('styles/beagu-member-card-v1.css?v=20261227-v202228o'));
-check('js cache key v202228o', html.includes('js/beagu-member-card-v1.js?v=20261227-v202228o'));
+check('js cache key v202228p', html.includes('js/beagu-member-card-v1.js?v=20261227-v202228p'));
 check('css key not on store.html contract', read('store.html').includes('styles/beagu-member-card-v1.css?v='));
 
 // ── 2. CSS ──────────────────────────────────────────────────────────────────
@@ -89,9 +89,9 @@ check('js toggles is-reached / is-current', js.includes("stop.classList.toggle('
 check('js sets aria-current=step only on current', js.includes("if (isCurrent) stop.setAttribute('aria-current', 'step');") && js.includes('else stop.removeAttribute(\'aria-current\');'));
 check('js clamps level 0..2', js.includes('Math.max(0, Math.min(2, Number(level) || 0))'));
 check('js writes data-current-level', js.includes('levelAxisEl.dataset.currentLevel = String(current);'));
-check('js hint short format', js.includes("hintEl.textContent = '지금 Lv.' + lv + ' · 누적 배구공 ' + fmt(earned) + '개 · ' + nextNote;"));
+check('js hint short format', js.includes("hintEl.textContent = '지금 Lv.' + lv + ' · 경험치(EXP) ' + fmt(earned) + ' · ' + nextNote;"));
 check('js hint next-level thresholds 100/200', js.includes("(lv === 0 ? 100 : 200) - earned") && js.includes("'Lv.' + (lv + 1) + '까지 '"));
-check('js hint top level text', js.includes("'최고 레벨(Lv.2)이에요 · Lv.3은 준비 중이에요.'"));
+check('js hint top level text', js.includes("'최고 레벨(Lv.2)이에요 · Lv.3(400 EXP)은 준비 중이에요.'"));
 check('js old long hint copy removed', !js.includes('현재 Lv.2예요') && !js.includes('현재 Lv.1이에요') && !js.includes('현재 Lv.0이에요') && !js.includes('경제 원칙') && !js.includes('const economy ='));
 check('js null-safe when axis missing', /function paintLevelAxis\(level\) \{\s*\n\s*if \(!levelAxisEl\) return;/.test(js));
 check('js hint null-safe', js.includes('if (hintEl) {'));

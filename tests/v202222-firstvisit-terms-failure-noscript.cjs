@@ -126,8 +126,8 @@ for (const file of ['index.html', 'school-qa.html']) {
 
 // ── 5. 캐시 키 v202222 (변경한 위젯 스크립트만) ─────────────────────────────
 {
-  const withWidgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202228'));
-  const withWidgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202221'));
+  const withWidgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228p'));
+  const withWidgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202228i'));
   check('widget cache key v202222 across 44 pages', withWidgetNew.length === 44 && withWidgetOld.length === 0); // v2.02.28f: privacy·terms 신설로 41→43 · v2.02.28l: participate 신설 44
   check('unchanged toss engine keeps v202221 key', read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261226-v202228') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20261226-v202228') && widget.includes('/js/beagu-bolly-toss-v1.js?v=20261226-v202228'));
   check('index/school-qa still reference no widget script (widget excluded there)', !read('index.html').includes('beagu-bolly-widget-v1.js') && !read('school-qa.html').includes('beagu-bolly-widget-v1.js'));

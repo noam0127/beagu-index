@@ -1375,7 +1375,7 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
 
 <!-- 사이트 전체에서 사용하는 인증 창을 그대로 쓴다. 회원번호는 Q&A로 보내지 않는다. -->
 <span id="beaguLevelState" data-level="checking" hidden></span>
-<script defer src="js/beagu-participation-auth-v2.js?v=20261227-v202228m"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=20261227-v202228p"></script>
 <!-- 기존 사이트 로그인(Supabase Auth) 세션과 공개 키 설정. admin-updates.html과 같은 로더. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
@@ -2888,6 +2888,186 @@ function memberLostQuestion(text) {
   if (/회원\s*번호\s*재발급|(?:회원\s*번호|회원증).{0,8}(?:다시\s*(?:발급|받)|새로\s*(?:발급|받))/.test(t)) return true;
   return false;
 }
+/* ---------- v2.02.28p 옛 초대링크·같은 기기 기록으로 회원번호 찾기 ----------
+ *  · 같은 기기: localStorage 'beagu-visitor-v1'(옛 visitor_id UUID)만으로 복구한다.
+ *  · 다른 기기: 옛 초대링크 주소 전체(https://baeguindex.com/r/#XXXXXXXX · ?ref=XXXXXXXX)나
+ *    8자리 코드·64hex 추천 토큰·UUID 하나를 채팅 입력창에 그대로 붙여 넣어 보내면 즉시 복구한다.
+ *  · 설문 학교명·시기·참여코드는 묻지 않는다. 성공하면 30일 세션으로 자동 로그인 + 새 10자리 회원번호. */
+function legacyVisitorId() {
+  try {
+    const v = String(localStorage.getItem("beagu-visitor-v1") || "").trim().toLowerCase();
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v) ? v : "";
+  } catch (_) { return ""; }
+}
+function extractLegacyInvite(text) {
+  const raw = String(text || "").trim().slice(0, 500);
+  if (!raw) return "";
+  let m = raw.match(/[?&](?:ref|invite)=([A-Za-z0-9_-]{8}|[a-fA-F0-9]{64})(?![A-Za-z0-9_-])/);
+  if (m) return m[1];
+  m = raw.match(/#([A-Za-z0-9_-]{8}|[a-fA-F0-9]{64})(?![A-Za-z0-9_-])/);
+  if (m) return m[1];
+  m = raw.match(/\/(?:r|ref)\/(?:index\.html)?#?([A-Za-z0-9_-]{8})(?![A-Za-z0-9_-])/);
+  if (m) return m[1];
+  m = raw.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/);
+  if (m) return m[0].toLowerCase();
+  m = raw.match(/\b[a-fA-F0-9]{64}\b/);
+  if (m) return m[0].toLowerCase();
+  if (/^[A-Za-z0-9_-]{8}$/.test(raw) && /[0-9]/.test(raw) && /[A-Za-z]/.test(raw)) return raw;
+  return "";
+}
+function legacyInviteIntent(text) {
+  const t = String(text || "");
+  if (!t) return false;
+  const code = extractLegacyInvite(t);
+  if (code) {
+    const trimmed = t.trim();
+    if (/baeguindex\.com|\/r\/#|\?ref=|초대\s*링크|초대\s*코드|초대링크/i.test(t)) return true;
+    if (trimmed === code) return true;
+  }
+  return /옛\s*초대|초대\s*링크로|초대링크로/.test(t);
+}
+async function legacyRecoverRequest(payload) {
+  try {
+    const res = await fetch(MEMBER_LOOKUP_API, { method: "POST", cache: "no-store", credentials: "omit", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ action: "legacy_recover" }, payload || {})) });
+    const data = await res.json().catch(() => null);
+    return { ok: res.ok, status: res.status, data: data || {} };
+  } catch (_) { return { ok: false, status: 0, data: {} }; }
+}
+function storeRecoveredSession(data, messageText) {
+  const token = typeof data.token === "string" && /^[a-f0-9]{64}$/.test(data.token) ? data.token : "";
+  if (!token) return false;
+  const level = Number(data.level) || 0;
+  try {
+    if (level >= 1) { localStorage.setItem("beagu-level-session-v1", token); localStorage.removeItem("beagu-member-login-session-v2"); }
+    else { localStorage.setItem("beagu-member-login-session-v2", token); localStorage.removeItem("beagu-level-session-v1"); }
+  } catch (_) {}
+  // v2.02.28p: 로그인·인증 이벤트를 받으면 이 페이지는 새 대화를 연다(clearSession→init).
+  // 그래서 복구 안내는 대화 보호 결과처럼 새 대화 첫 볼리 말풍선으로 다시 보여 준다.
+  try { if (messageText) window.__memberCodeResultPending = String(messageText); } catch (_) {}
+  try {
+    window.dispatchEvent(new Event("beagu:level-state-change"));
+    window.dispatchEvent(new CustomEvent("beagu:participation-authenticated", { detail: { token, level, authKind: "personal" } }));
+  } catch (_) {}
+  return true;
+}
+function fillLegacyRecoverResult(el, res) {
+  if (!el) return;
+  el.classList.remove("pending");
+  el.textContent = "";
+  if (res && res.ok && res.data && res.data.ok === true && res.data.member_number) {
+    const d = res.data;
+    const summaryLine = "새 회원번호 " + d.member_number + " · 경험치 " + Number(d.exp_points ?? 0).toLocaleString("ko-KR") + " EXP · 배구공 " + Number(d.total_points ?? 0).toLocaleString("ko-KR") + "개 · Lv." + Number(d.level ?? 0);
+    const noteText = "이 번호로 바로 로그인됐어요. 꼭 적어 두거나 기억해 주세요." + (d.valid_referrals ? " 예전 초대 실적 " + d.valid_referrals + "명도 함께 챙겼어요." : "") + " 참여코드·학교 이름은 묻지 않았어요.";
+    storeRecoveredSession(d, (d.mode === "device" ? "이 기기에 남아 있던 예전 기록으로" : "옛 초대링크로") + " 회원번호를 되찾았어요 ✅\n" + summaryLine + "\n" + noteText);
+    appendMessageText(el, (d.mode === "device" ? "이 기기에 남아 있던 예전 기록으로" : "옛 초대링크로") + " 회원번호를 되찾았어요 ✅");
+    const codeLine = document.createElement("p");
+    codeLine.className = "member-lost-newcode";
+    codeLine.textContent = summaryLine;
+    el.appendChild(codeLine);
+    const note = document.createElement("p");
+    note.className = "member-lost-next";
+    note.textContent = noteText;
+    el.appendChild(note);
+    try { el.scrollIntoView({ block: "nearest" }); } catch (_) {}
+    return;
+  }
+  const err = String((res && res.data && res.data.error) || "");
+  appendMessageText(el, err === "REF_NOT_FOUND" ? "그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 예전에 쓰던 기기인지 확인해 주세요."
+    : err === "REF_REQUIRED" ? "옛 초대링크 주소나 8자리 코드를 함께 보내 주세요. (예: https://baeguindex.com/r/#AbCd1234)"
+    : res && res.status === 429 ? "잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요."
+    : "지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.");
+  const again = document.createElement("button");
+  again.type = "button";
+  again.className = "member-lost-check";
+  again.textContent = "🔗 옛 초대링크로 회원번호 찾기";
+  again.addEventListener("click", () => { appendLegacyRecoverCard(el); });
+  el.appendChild(again);
+  try { el.scrollIntoView({ block: "nearest" }); } catch (_) {}
+}
+function appendLegacyRecoverCard(el) {
+  if (!el || typeof el.appendChild !== "function" || el.querySelector(".legacy-recover-card")) return;
+  const card = document.createElement("div");
+  card.className = "member-lost-card legacy-recover-card";
+  const lead = document.createElement("p");
+  lead.textContent = "예전에 동료에게 보냈던 초대링크 주소나 8자리 코드만 알려 주시면 회원번호를 되찾아 드려요. 참여코드·학교 이름은 묻지 않아요.";
+  const label = document.createElement("label");
+  label.className = "member-lost-field";
+  const title = document.createElement("span");
+  title.textContent = "옛 초대링크 주소 또는 8자리 코드";
+  const input = document.createElement("input");
+  input.type = "text";
+  input.maxLength = 300;
+  input.autocomplete = "off";
+  input.placeholder = "예: https://baeguindex.com/r/#AbCd1234";
+  input.setAttribute("aria-label", "옛 초대링크 주소 또는 8자리 코드");
+  label.appendChild(title);
+  label.appendChild(input);
+  const row = document.createElement("div");
+  row.className = "member-lost-row";
+  const submitBtn = document.createElement("button");
+  submitBtn.type = "button";
+  submitBtn.className = "member-lost-submit";
+  submitBtn.textContent = "회원번호 되찾기";
+  row.appendChild(submitBtn);
+  const visitor = legacyVisitorId();
+  let deviceBtn = null;
+  if (visitor) {
+    deviceBtn = document.createElement("button");
+    deviceBtn.type = "button";
+    deviceBtn.className = "member-lost-code";
+    deviceBtn.textContent = "이 기기 기록으로 바로 찾기";
+    row.appendChild(deviceBtn);
+  }
+  const status = document.createElement("p");
+  status.className = "member-lost-status";
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  let busy = false;
+  const run = async (payload) => {
+    if (busy) return;
+    busy = true;
+    submitBtn.disabled = true;
+    if (deviceBtn) deviceBtn.disabled = true;
+    status.classList.remove("is-error");
+    status.textContent = "예전 기록을 찾고 있어요…";
+    try {
+      const res = await legacyRecoverRequest(payload);
+      busy = false;
+      submitBtn.disabled = false;
+      if (deviceBtn) deviceBtn.disabled = false;
+      if (res.ok && res.data && res.data.ok === true && res.data.member_number) {
+        card.remove();
+        const resultEl = addMessage("bot", "");
+        fillLegacyRecoverResult(resultEl, res);
+        return;
+      }
+      const err = String((res.data && res.data.error) || "");
+      status.classList.add("is-error");
+      status.textContent = err === "REF_NOT_FOUND" ? "그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지 확인해 주세요."
+        : err === "RATE_LIMITED" ? "잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요."
+        : "지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.";
+    } catch (_) {
+      busy = false;
+      submitBtn.disabled = false;
+      if (deviceBtn) deviceBtn.disabled = false;
+      status.classList.add("is-error");
+      status.textContent = "연결을 확인하고 다시 시도해 주세요.";
+    }
+  };
+  submitBtn.addEventListener("click", () => {
+    const ref = extractLegacyInvite(input.value) || input.value.trim();
+    if (!ref) { status.classList.add("is-error"); status.textContent = "옛 초대링크 주소나 8자리 코드를 알려 주세요."; return; }
+    void run({ ref, ...(legacyVisitorId() ? { visitor_id: legacyVisitorId() } : {}) });
+  });
+  if (deviceBtn) deviceBtn.addEventListener("click", () => void run({ visitor_id: legacyVisitorId() }));
+  input.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); submitBtn.click(); } });
+  card.appendChild(lead);
+  card.appendChild(label);
+  card.appendChild(row);
+  card.appendChild(status);
+  appendBeforeFeedback(el, card);
+  try { card.scrollIntoView({ block: "nearest" }); } catch (_) {}
+}
 function feedbackShortDate(iso) {
   const t = Date.parse(iso || "");
   if (!Number.isFinite(t)) return "";
@@ -3129,7 +3309,7 @@ function showMemberLostIssuedResult(el, card, data, opts) {
   const b = document.createElement("b");
   b.textContent = data.result_code;
   codeLine.appendChild(b);
-  codeLine.appendChild(document.createTextNode(" · 누적 배구공 200개 · Lv.2"));
+  codeLine.appendChild(document.createTextNode(" · 경험치 200 EXP · 배구공 200개 · Lv.2"));
   const line2 = document.createElement("p");
   line2.className = "member-lost-next";
   line2.textContent = "이 번호로 회원증에서 로그인하면 배구공 200개와 Lv.2 혜택을 바로 받을 수 있어요. 꼭 적어 두거나 기억해 주세요. 회원번호와 설문 학교·응답은 서로 연결되지 않아요.";
@@ -3254,6 +3434,12 @@ function appendMemberLostCard(el) {
   codeBtn.addEventListener("click", () => { appendMemberCodeCard(el); });
   row.appendChild(submitBtn);
   row.appendChild(codeBtn);
+  const legacyBtn = document.createElement("button");
+  legacyBtn.type = "button";
+  legacyBtn.className = "member-lost-code";
+  legacyBtn.textContent = "🔗 옛 초대링크로 찾기";
+  legacyBtn.addEventListener("click", () => { card.remove(); appendLegacyRecoverCard(el); });
+  row.appendChild(legacyBtn);
   card.appendChild(lead);
   card.appendChild(schoolLabel);
   card.appendChild(dateLabel);
@@ -4181,6 +4367,20 @@ async function submitQuestion(rawText) {
   // 대화창에서 바로 접수 카드를 연다. 앞선 대화에서 내가 한 말이 있으면 모아서 채워 준다.
   if (webFeedbackRequestQuestion(question)) {
     openWebFeedbackCard(question);
+    sending = false;
+    if (limitView.classList.contains("hidden")) setComposerEnabled(true);
+    questionEl.value = "";
+    autoResizeQuestion();
+    questionEl.focus();
+    return;
+  }
+  // v2.02.28p: 옛 초대링크(URL 전체·8자리 코드)를 채팅 입력창에 그대로 붙여 넣어 보내면 즉시 계정을 되찾는다(질문 한도 차감 없음).
+  if (legacyInviteIntent(question)) {
+    const pendingLegacy = addMessage("bot", "예전 기록을 찾고 있어요…");
+    pendingLegacy.classList.add("pending");
+    const rec = await legacyRecoverRequest({ ref: extractLegacyInvite(question), ...(legacyVisitorId() ? { visitor_id: legacyVisitorId() } : {}) });
+    if (session !== activeSession || revision !== conversationRevision) return;
+    fillLegacyRecoverResult(pendingLegacy, rec);
     sending = false;
     if (limitView.classList.contains("hidden")) setComposerEnabled(true);
     questionEl.value = "";

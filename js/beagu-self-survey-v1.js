@@ -1282,7 +1282,7 @@ function mountSelfSurvey() {
     const earnedPoints = computeEarnedPoints(state.completedStages, state.awardedPoints);
     body.innerHTML = `
       <div class="bss-header">
-        <div class="bss-stage-row"><span>${stageDef.title}</span><span>누적 배구공 ${earnedPoints}개</span></div>
+        <div class="bss-stage-row"><span>${stageDef.title}</span><span>경험치(EXP) ${earnedPoints}</span></div>
         <div class="bss-progress-track"><div class="bss-progress-fill" style="width:0%"></div></div>
       </div>
       ${noticeHtml()}
@@ -1843,9 +1843,9 @@ function mountSelfSurvey() {
             <p class="bss-done-progress-text" id="bssDoneProgressText">${escapeHtmlText(progressLine)}</p>
           </div>
           <div class="bss-done-count" aria-label="획득 배구공 ${stageAwarded}개">
-            <span class="bss-done-plus">+</span><strong class="bss-done-num" id="bssDoneNum">${stageAwarded}</strong><span class="bss-done-unit">개 획득!</span>
+            <span class="bss-done-plus">+</span><strong class="bss-done-num" id="bssDoneNum">${stageAwarded}</strong><span class="bss-done-unit">EXP·🏐 획득!</span>
           </div>
-          <p class="bss-done-cum">누적 배구공 <strong>${earnedPoints}개</strong>${reachedLv2 ? " · Lv.2 달성" : earnedPoints >= 100 ? " · Lv.1 달성" : ""}</p>
+          <p class="bss-done-cum">경험치(EXP) <strong>${earnedPoints}</strong>${reachedLv2 ? " · Lv.2 달성" : earnedPoints >= 100 ? " · Lv.1 달성" : ""}</p>
           <h2 class="bss-q-title">${title}</h2>
           <p class="bss-q-desc">${state.school ? `${escapeHtmlText(state.school.school_name)} 기록이 안전하게 저장되었습니다.` : "응답이 안전하게 저장되었습니다."} ${nextDef ? `이어서 ${nextDef.title}(${nextReward})에 참여할 수 있어요.` : "모든 단계의 응답을 마쳤어요. 감사합니다."}</p>
           ${actions}

@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=11123-ui1">
 <script defer src="js/beagu-level-state-v1.js?v=20261226-v202225"></script>
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
-<script defer src="js/beagu-participation-auth-v2.js?v=20261227-v202228m"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=20261227-v202228p"></script>
 <link rel="stylesheet" href="styles/beagu-clean-v1.css?v=130">
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=11113-minimal">
 <link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=20261218-desktop-type1">
@@ -62,7 +62,7 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
   <h2 class="beagu-mc-guest-title" id="memberCardGuestTitle">회원증 만들기</h2>
   <p id="memberCardGuestText" hidden></p>
   <div class="beagu-mc-shared" id="memberCardSharedBox" hidden>
-   <p id="memberCardSharedText"><strong>회원번호 만들기</strong>를 누르면 이 브라우저가 회원으로 전환돼요. 새 회원번호가 발급되고, Lv.1·배구공 100개는 그대로 유지돼요.</p>
+   <p id="memberCardSharedText"><strong>회원번호 만들기</strong>를 누르면 이 브라우저가 회원으로 전환돼요. 새 회원번호가 발급되고, Lv.1·경험치 100·배구공 100개는 그대로 유지돼요.</p>
    <button type="button" class="beagu-mc-btn" id="memberCardConvertBtn">회원번호 만들기</button>
    <p class="beagu-mc-feedback" id="memberCardConvertStatus" role="status" aria-live="polite"></p>
   </div>
@@ -72,7 +72,7 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
      <strong class="beagu-mc-guest-step-title">1. 회원번호 받기</strong>
      <a class="beagu-mc-btn beagu-mc-guest-step-btn" id="memberCardSurveyBtn" href="participate.html">설문 참여</a>
     </div>
-    <p class="beagu-mc-guest-step-text">설문 1스테이지(13문항)를 마치면 회원번호가 자동 발급되고 배구공 100개(Lv.1)가 쌓여요.</p>
+    <p class="beagu-mc-guest-step-text">설문 1스테이지(13문항)를 마치면 회원번호가 자동 발급되고 경험치 100 EXP와 배구공 100개(Lv.1)가 쌓여요.</p>
    </li>
    <li id="memberCardStepOpen" class="beagu-mc-guest-step">
     <div class="beagu-mc-guest-step-row">
@@ -82,13 +82,13 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
     <p class="beagu-mc-guest-step-text">이미 회원번호가 있으면 입력해 회원증을 열어요. 구글폼즈로 설문에 참여하시고 공용참여코드(2****)를 받으셨다면 아래 「적립코드 등록」에 입력해 주세요. 회원번호가 자동으로 발급되고 Lv.2 회원증이 열려요.</p>
     <details class="beagu-mc-panel beagu-mc-toggle" id="couponPanel" aria-labelledby="couponPanelTitle">
      <summary id="couponPanelTitle">적립코드 등록</summary>
-     <p class="beagu-mc-sub">기존에 구글 폼 설문에 응하면 받을 수 있었던 <strong>공용참여코드</strong>는 이제 <strong>적립코드</strong>로 바뀌었어요. 적립코드는 회원당 한 번만 사용할 수 있어요. 누적 획득 배구공이 200개 미만이면 Lv.2 기준 200개까지 부족한 만큼만 적립돼요. 예를 들어 누적 60개라면 140개를 받아요. 이미 누적 200개 이상이거나 적립코드를 사용했다면 추가 적립은 없어요. 스토어에서 사용해 잔액이 줄어도 다시 채워지지 않아요.</p>
+     <p class="beagu-mc-sub">기존에 구글 폼 설문에 응하면 받을 수 있었던 <strong>공용참여코드</strong>는 이제 <strong>적립코드</strong>로 바뀌었어요. 적립코드는 회원당 한 번만 사용할 수 있어요. 경험치(EXP)가 200 미만이면 Lv.2 기준 200까지 부족한 만큼 경험치와 배구공을 함께 적립해요. 예를 들어 경험치 60이라면 140을 받아요. 이미 경험치 200 이상이거나 적립코드를 사용했다면 추가 적립은 없어요. 스토어에서 사용해 잔액이 줄어도 다시 채워지지 않아요.</p>
      <div class="beagu-mc-coupon-row">
       <input id="couponCodeInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="8" maxlength="64" placeholder="적립코드를 입력하세요" aria-label="적립코드">
       <button type="button" class="beagu-mc-btn" id="couponRedeemBtn">적립코드 등록</button>
      </div>
      <p class="beagu-mc-feedback" id="couponStatus" role="status" aria-live="polite"></p>
-     <p class="beagu-mc-coupon-note">· 적립코드는 회원당 한 번만 사용할 수 있어요. 이미 누적 200개 이상이거나 적립코드를 사용했다면 추가 적립은 없어요.<br>· 로그인하지 않았어도 적립코드를 등록하면 회원번호가 자동 발급되고 회원증이 만들어집니다.</p>
+     <p class="beagu-mc-coupon-note">· 적립코드는 회원당 한 번만 사용할 수 있어요. 이미 경험치 200 이상이거나 적립코드를 사용했다면 추가 적립은 없어요.<br>· 로그인하지 않았어도 적립코드를 등록하면 회원번호가 자동 발급되고 회원증이 만들어집니다.</p>
     </details>
    </li>
    <li id="memberCardStepCreate" class="beagu-mc-guest-step">
@@ -96,7 +96,7 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
      <strong class="beagu-mc-guest-step-title">3. 회원번호 즉시 만들기</strong>
      <button id="issueLv0Btn" class="beagu-mc-btn beagu-mc-guest-step-btn" type="button">회원번호 즉시 만들기 (Lv.0)</button>
     </div>
-    <p class="beagu-mc-guest-step-text">버튼 한 번으로 Lv.0 회원번호와 회원증이 바로 만들어지고 로그인돼요. 학교 구독 같은 개인 기능을 Lv.0부터 쓸 수 있어요. 설문 1스테이지(13문항)를 마치면 배구공 100개와 Lv.1 열람 권한이 함께 열려요.</p>
+    <p class="beagu-mc-guest-step-text">버튼 한 번으로 Lv.0 회원번호와 회원증이 바로 만들어지고 로그인돼요. 학교 구독 같은 개인 기능을 Lv.0부터 쓸 수 있어요. 설문 1스테이지(13문항)를 마치면 경험치 100 EXP와 배구공 100개, Lv.1 열람 권한이 함께 열려요.</p>
     <div id="memberBotCheck"></div>
     <p class="beagu-mc-feedback" id="memberEnrollmentFeedback" role="status" aria-live="polite"></p>
     <p class="beagu-mc-feedback" id="issueLv0Feedback" role="status" aria-live="polite"></p>
@@ -130,12 +130,12 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
     <button type="button" class="beagu-mc-issue-btn" id="memberNumberIssueBtn" hidden>회원번호 발급받기</button>
     <div class="beagu-mc-card-row beagu-mc-balls-row">
      <span class="beagu-mc-balls" aria-label="보유 배구공">🏐 보유 배구공 <strong id="memberCardBalls">0개</strong></span>
-     <span class="beagu-mc-balls beagu-mc-balls--earned" aria-label="누적 배구공">🏐 누적 배구공 <strong id="memberCardEarned">0개</strong></span>
+     <span class="beagu-mc-balls beagu-mc-balls--earned" aria-label="경험치(EXP)">✨ 경험치(EXP) <strong id="memberCardEarned">0 EXP</strong></span>
     </div>
-    <p class="beagu-mc-balls-note" id="memberCardBallsNote">누적 배구공은 레벨업 기준이라 스토어에서 사용해도 줄지 않고, 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요.</p>
-    <div class="beagu-mc-card-progress" id="memberCardProgress" role="progressbar" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0" aria-label="다음 레벨까지 배구공 진행률">
+    <p class="beagu-mc-balls-note" id="memberCardBallsNote">✨ 경험치(EXP)는 레벨을 정하는 기준이라 스토어에서 사용해도 줄지 않고, 🏐 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요. 경험치는 설문 1~5단계·적립코드·동료 초대에서만 쌓이고, 게임·체류 배구공은 배구공만 늘려요.</p>
+    <div class="beagu-mc-card-progress" id="memberCardProgress" role="progressbar" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0" aria-label="다음 레벨까지 경험치(EXP) 진행률">
      <div class="beagu-mc-track"><div class="beagu-mc-fill" id="memberCardFill"></div></div>
-     <div class="beagu-mc-track-labels"><span>0개 · Lv.0</span><span>100개 · Lv.1</span><span>200개 · Lv.2</span></div>
+     <div class="beagu-mc-track-labels"><span>0 EXP · Lv.0</span><span>100 EXP · Lv.1</span><span>200 EXP · Lv.2</span></div>
     </div>
     <div class="beagu-mc-honors-wrap" id="memberCardHonorsWrap" hidden>
      <span class="beagu-mc-honors-label">내 훈장</span>
@@ -167,7 +167,7 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
    <summary id="memberCardInviteTitle">내 초대 링크</summary>
    <div class="beagu-mc-invite-block" id="memberCardSurveyInvite">
     <h3 class="beagu-mc-invite-title">설문 참여 초대 링크</h3>
-    <p class="beagu-mc-sub" id="memberCardInviteHint">동료가 내 초대 링크로 2026 조사에 참여하면 유효 초대 1명당 배구공 100개가 상한 없이 쌓여요. 초대 링크는 Lv.1(배구공 100개)부터 만들 수 있어요.</p>
+    <p class="beagu-mc-sub" id="memberCardInviteHint">동료가 내 초대 링크로 2026 조사에 참여하면 유효 초대 1명당 경험치 100 EXP와 배구공 100개가 상한 없이 쌓여요. 초대 링크는 Lv.1(경험치 100)부터 만들 수 있어요.</p>
     <div class="beagu-mc-invite-row">
      <input id="memberCardInviteLink" type="text" readonly aria-label="설문 참여 초대 링크" hidden spellcheck="false" autocomplete="off">
      <button type="button" class="beagu-mc-btn secondary" id="copyMemberInvite" hidden>설문 초대 링크 복사</button>
@@ -176,7 +176,7 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
    </div>
    <div class="beagu-mc-invite-block" id="memberCardSiteInvite">
     <h3 class="beagu-mc-invite-title">사이트 입장 초대 링크</h3>
-    <p class="beagu-mc-sub" id="memberCardSiteInviteHint">동료가 내 초대 링크로 배구지수 사이트에 처음 들어오면 1명당 배구공 10개가 적립돼요. 사이트 초대 링크는 Lv.1(배구공 100개)부터 만들 수 있어요.</p>
+    <p class="beagu-mc-sub" id="memberCardSiteInviteHint">동료가 내 초대 링크로 배구지수 사이트에 처음 들어오면 1명당 경험치 10 EXP와 배구공 10개가 적립돼요. 사이트 초대 링크는 Lv.1(경험치 100)부터 만들 수 있어요.</p>
     <div class="beagu-mc-invite-row">
      <input id="memberCardSiteInviteLink" type="text" readonly aria-label="사이트 입장 초대 링크" hidden spellcheck="false" autocomplete="off">
      <button type="button" class="beagu-mc-btn secondary" id="copyMemberSiteInvite" hidden>사이트 초대 링크 복사</button>
@@ -184,10 +184,10 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
     <p class="beagu-mc-feedback" id="memberCardSiteInviteFeedback" role="status" aria-live="polite"></p>
    </div>
   </details>
-  <!-- v2.02.28o: 레벨 수직 막대는 항상 펼침(접기 없음) · 누적 배구공 기준 다음 레벨까지 남은 개수 표시 -->
+  <!-- v2.02.28p: 레벨 수직 막대는 항상 펼침(접기 없음) · 경험치(EXP) 기준 다음 레벨까지 남은 EXP 표시 -->
   <section class="beagu-mc-panel beagu-mc-position" id="memberCardPosition" aria-labelledby="memberCardInfoTitle">
    <h2 id="memberCardInfoTitle">현재 내 위치 · 레벨업 방법</h2>
-   <p class="beagu-mc-axis-now" id="memberCardHint">배구공을 모으면 레벨이 올라가요. 100개면 Lv.1, 200개면 Lv.2입니다.</p>
+   <p class="beagu-mc-axis-now" id="memberCardHint">경험치(EXP)를 모으면 레벨이 올라가요. 100 EXP면 Lv.1, 200 EXP면 Lv.2입니다.</p>
    <!-- v2.02.13 레벨 축(수직선): DOM은 Lv.0→Lv.2 순서, 화면은 column-reverse로 Lv.2가 위. 현재 레벨 눈금에 「지금 여기」 마커(JS가 is-current 부여). -->
    <ol class="beagu-mc-axis" id="memberCardLevelAxis" aria-label="레벨 축 (Lv.0에서 Lv.2까지)">
     <li class="beagu-mc-axis-stop" data-level="0">
@@ -200,19 +200,19 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
     <li class="beagu-mc-axis-stop" data-level="1">
      <span class="beagu-mc-axis-dot" aria-hidden="true"></span>
      <div class="beagu-mc-axis-body">
-      <p class="beagu-mc-axis-title"><span class="beagu-mc-axis-lv">Lv.1</span><span class="beagu-mc-axis-key">설문 1단계 100</span><span class="beagu-mc-axis-here">지금 여기</span></p>
-      <p class="beagu-mc-axis-desc">1스테이지 설문 완료 · 배구공 100개 · Lv.1은 설문 1스테이지(또는 적립코드 등록)가 조건</p>
+      <p class="beagu-mc-axis-title"><span class="beagu-mc-axis-lv">Lv.1</span><span class="beagu-mc-axis-key">설문·적립코드 100 EXP</span><span class="beagu-mc-axis-here">지금 여기</span></p>
+      <p class="beagu-mc-axis-desc">1스테이지 설문 완료 · 경험치 100 EXP · Lv.1은 설문 1스테이지(또는 적립코드 등록)가 조건</p>
      </div>
     </li>
     <li class="beagu-mc-axis-stop" data-level="2">
      <span class="beagu-mc-axis-dot" aria-hidden="true"></span>
      <div class="beagu-mc-axis-body">
-      <p class="beagu-mc-axis-title"><span class="beagu-mc-axis-lv">Lv.2</span><span class="beagu-mc-axis-key">설문·초대 200</span><span class="beagu-mc-axis-here">지금 여기</span></p>
-      <p class="beagu-mc-axis-desc">설문 2~5스테이지 누적 또는 동료 초대 1명(+100개) · 배구공 200개 (적립코드로도 200개까지) · 누적 배구공 200개</p>
+      <p class="beagu-mc-axis-title"><span class="beagu-mc-axis-lv">Lv.2</span><span class="beagu-mc-axis-key">설문·초대 200 EXP</span><span class="beagu-mc-axis-here">지금 여기</span></p>
+      <p class="beagu-mc-axis-desc">설문 2~5스테이지 또는 동료 초대 1명(+100 EXP) · 경험치 200 EXP (적립코드로도 200까지) · 최고 단계, Lv.3(400 EXP)은 준비 중</p>
      </div>
     </li>
    </ol>
-   <p class="beagu-mc-axis-note">레벨업해도 배구공은 소진되지 않고, 스토어에서 써도 레벨은 그대로예요. 누적 배구공은 레벨업 기준이라 스토어에서 사용해도 줄지 않고, 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요. Lv.1 이상으로 올라가려면 설문 1스테이지를 마치거나 적립코드를 등록해야 해요.</p>
+   <p class="beagu-mc-axis-note">레벨은 ✨ 경험치(EXP)로만 정해지고, 스토어에서는 🏐 보유 배구공만 차감돼요. 경험치는 설문 1~5단계·적립코드·동료 초대에서 쌓이고 게임·체류 배구공은 경험치 없이 배구공만 늘려요. Lv.1 이상으로 올라가려면 설문 1스테이지를 마치거나 적립코드를 등록해야 해요.</p>
    <div class="beagu-mc-primary-actions">
     <a class="beagu-mc-btn" href="challenge.html" id="memberCardChallengeLink">챌린지 가기 →</a>
     <a class="beagu-mc-btn soft" href="participate.html">설문 참여하기</a>
@@ -234,19 +234,19 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
  <div class="beagu-mc-toggles beagu-mc-shared-toggles" id="memberCardSharedToggles" aria-label="회원증 안내">
  <details class="beagu-mc-panel beagu-mc-toggle" id="memberCardBenefits" aria-labelledby="memberCardBenefitsTitle">
   <summary id="memberCardBenefitsTitle">레벨별 혜택 한눈에 보기</summary>
-  <p class="beagu-mc-sub">비회원과 Lv.0(회원번호가 든 회원증 보유) 모두 아래 레벨별 혜택을 미리 볼 수 있어요. 배구공 100개면 Lv.1, 200개면 Lv.2가 열립니다.</p>
+  <p class="beagu-mc-sub">비회원과 Lv.0(회원번호가 든 회원증 보유) 모두 아래 레벨별 혜택을 미리 볼 수 있어요. 경험치(EXP) 100이면 Lv.1, 200이면 Lv.2가 열립니다.</p>
   <div class="beagu-mc-benefits-grid">
    <article class="beagu-mc-benefit" data-tier="0">
     <h3>비회원 · Lv.0</h3>
-    <p>비회원은 회원증 없이 기본 공개 정보만 볼 수 있어요. 회원번호가 든 회원증(Lv.0)이 있으면 학교 구독·내 대화 저장 같은 개인화 기능을 쓸 수 있어요. 설문·적립코드 외의 적립은 99개까지.</p>
+    <p>비회원은 회원증 없이 기본 공개 정보만 볼 수 있어요. 회원번호가 든 회원증(Lv.0)이 있으면 학교 구독·내 대화 저장 같은 개인화 기능을 쓸 수 있어요. 게임·체류 배구공은 경험치 없이 배구공만 쌓여요.</p>
    </article>
    <article class="beagu-mc-benefit" data-tier="1">
     <h3>Lv.1 · 깊이 보기</h3>
-    <p>배구공 100개(설문 1스테이지 완료). 2023~2025 공개 조사결과·역대자료·하트 보내기, 내 대화 저장. Lv.1은 설문 1스테이지 참여(또는 적립코드 등록)로 열려요.</p>
+    <p>경험치 100 EXP(설문 1스테이지 완료). 2023~2025 공개 조사결과·역대자료·하트 보내기, 내 대화 저장. Lv.1은 설문 1스테이지 참여(또는 적립코드 등록)로 열려요.</p>
    </article>
    <article class="beagu-mc-benefit" data-tier="2">
     <h3>Lv.2 · 함께 넓히기</h3>
-    <p>배구공 200개(설문 2~5스테이지 누적, 동료 초대 1명 +100개, 적립코드로 부족분을 200개까지). 확장 학교 상세자료·2026 분야별 지수 8종·볼리 AI 상담을 이용할 수 있어요. 누적 배구공 200개가 기준이고, Lv.1은 설문 1스테이지 참여(또는 적립코드 등록)로 열려요.</p>
+    <p>경험치 200 EXP(설문 2~5스테이지, 동료 초대 1명 +100 EXP, 적립코드로 부족분을 200까지). 확장 학교 상세자료·2026 분야별 지수 8종·볼리 AI 상담을 이용할 수 있어요. 경험치 200이 기준이고, Lv.1은 설문 1스테이지 참여(또는 적립코드 등록)로 열려요.</p>
    </article>
   </div>
   <p class="beagu-mc-howto-foot"><a href="levels.html">자세히: 레벨 안내 →</a></p>
@@ -257,9 +257,9 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
    <li>기존 <strong>개인참여코드 → 「회원번호」</strong>로 이름만 바뀌었어요. 예전에 발급받은 코드 그대로 로그인·회원증 확인이 됩니다.</li>
    <li>기존 <strong>포인트(pt) → 「배구공」</strong>으로 이름이 바뀌었어요. 기존 Lv.1·Lv.2 회원도 보유 배구공 개수(100개 / 200개)와 열람 권한이 그대로 유지됩니다.</li>
    <li><strong>회원증 메뉴가 독립했어요.</strong> 이제 <strong>나의 페이지 › 챌린지 아래 회원증</strong> 메뉴에서 회원번호와 배구공을 바로 확인하고 저장할 수 있어요.</li>
-   <li>기존에 구글 폼 설문에 응하면 받을 수 있었던 <strong>공용참여코드</strong>는 이제 <strong>적립코드</strong>로 바뀌었어요. 적립코드는 회원당 한 번만 사용할 수 있어요. 누적 획득 배구공이 200개 미만이면 Lv.2 기준 200개까지 부족한 만큼만 적립돼요. 예를 들어 누적 60개라면 140개를 받아요. 이미 누적 200개 이상이거나 적립코드를 사용했다면 추가 적립은 없어요. 스토어에서 사용해 잔액이 줄어도 다시 채워지지 않아요.</li>
-   <li><strong>레벨업 시 배구공은 소진되지 않으며, 이후 스토어에서 사용해도 레벨은 변하지 않습니다.</strong> 레벨은 누적 획득 배구공(100개=Lv.1, 200개=Lv.2)으로만 정해지고, 보유 배구공은 사용한 만큼 줄어듭니다. Lv.1 이상은 상한 없이 무제한 누적되고, Lv.0 회원은 설문·적립코드 외의 적립은 99개까지예요.</li>
-   <li><strong>보유 배구공은 스토어에서 쓸 수 있는 잔액, 누적 배구공은 레벨업 기준이에요.</strong> 누적 배구공은 레벨업 기준이라 스토어에서 사용해도 줄지 않고, 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요. Lv.1 이상으로 올라가려면 설문 1스테이지를 마치거나 적립코드를 등록해야 하며(적립코드 등록은 예외), 게임은 1,000점당 배구공 1개가 적립돼요.</li>
+   <li>기존에 구글 폼 설문에 응하면 받을 수 있었던 <strong>공용참여코드</strong>는 이제 <strong>적립코드</strong>로 바뀌었어요. 적립코드는 회원당 한 번만 사용할 수 있어요. 경험치(EXP)가 200 미만이면 Lv.2 기준 200까지 부족한 만큼 경험치와 배구공을 함께 적립해요. 예를 들어 경험치 60이라면 140을 받아요. 이미 경험치 200 이상이거나 적립코드를 사용했다면 추가 적립은 없어요. 스토어에서 사용해 잔액이 줄어도 다시 채워지지 않아요.</li>
+   <li><strong>레벨은 ✨ 경험치(EXP)로만 정해지고, 스토어에서 써도 레벨은 변하지 않습니다.</strong> 경험치 100=Lv.1, 200=Lv.2이고, 게임·체류 배구공은 경험치 없이 🏐 배구공만 늘려요. 스토어에서는 보유 배구공만 사용한 만큼 줄어듭니다.</li>
+   <li><strong>🏐 보유 배구공은 스토어에서 쓸 수 있는 잔액, ✨ 경험치(EXP)는 레벨 기준이에요.</strong> 경험치는 설문 1~5단계·적립코드·동료 초대에서만 쌓이고(스토어에서 써도 줄지 않음), 게임(1,000점당 1개)·체류 배구공은 배구공만 적립돼요. Lv.1 이상으로 올라가려면 설문 1스테이지를 마치거나 적립코드를 등록해야 해요.</li>
   </ul>
   <p class="beagu-mc-terms-foot">기존 참여코드·회원증·열람 권한은 100% 그대로 유지됩니다. 재발급은 필요 없어요.</p>
  </details>
@@ -274,9 +274,9 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
 <script defer src="js/beagu-pocket-court-v2.js?v=20261227-v202228l"></script>
 <script defer src="js/beagu-levelup-celebration-v1.js?v=20261226-v202228i"></script>
 <script defer src="js/beagu-store-catalog-v1.js?v=20261224-v20201"></script>
-<script defer src="js/beagu-member-card-v1.js?v=20261227-v202228o"></script>
+<script defer src="js/beagu-member-card-v1.js?v=20261227-v202228p"></script>
 <script defer src="js/beagu-member-stage1-v1.js?v=20261227-v202228m"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261226-v202228i"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261227-v202228p"></script>
 </body>
 </html>

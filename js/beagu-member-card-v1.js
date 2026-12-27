@@ -82,6 +82,10 @@
     COUPON_LV1: '적립코드 등록',
     GAME_BALL: '게임 적립 (배구공 찾기·볼리 토스)',
     STORE_SPEND: '스토어 배구공 사용',
+    ARCADE_PLAY: '플레이 게임 적립 (배구공만)',
+    SITE_INVITE: '사이트 입장 초대',
+    STAY_CATCH: '체류 배구공 잡기 (배구공만)',
+    REISSUE_LV2: '회원번호 재발급',
   };
   // v2.02.28o: Lv.1 이상으로 올라가려면 설문 1스테이지 완료 또는 적립코드 등록(예외)이 필요하다.
   // 서버(beagu_member_level_v1 등)가 먼저 거르고, 화면은 그 결과를 그대로 보여 준다.
@@ -327,30 +331,32 @@
     showApp();
     const level = Number(summary.effective_level ?? summary.level ?? verified?.level ?? 0);
     const balls = Number(summary.total_points ?? 0);
-    const earned = Number.isFinite(Number(summary.earned_points)) ? Number(summary.earned_points) : balls;
+    // v2.02.28p 이원화: level 기준은 경험치(EXP=exp_points, 호환 earned_points), 보유 배구공은 total_points.
+    const earned = Number.isFinite(Number(summary.exp_points)) ? Number(summary.exp_points)
+      : (Number.isFinite(Number(summary.earned_points)) ? Number(summary.earned_points) : balls);
     state.level = level;
     const code = (typeof summary.personal_code === 'string' && summary.personal_code) ? summary.personal_code : (state.memberNumberCodes.get(state.token) || '');
     captureEl.dataset.level = String(level >= 2 ? 2 : 1);
     levelTag.textContent = 'Lv.' + level;
     paintNumber(code);
     ballsEl.textContent = fmt(balls) + '개';
-    if (earnedEl) earnedEl.textContent = fmt(earned) + '개';
+    if (earnedEl) earnedEl.textContent = fmt(earned) + ' EXP';
 
     const pct = Math.min(100, Math.round((earned / 200) * 100));
     fillEl.style.width = pct + '%';
     progressEl.setAttribute('aria-valuenow', String(earned));
-    progressEl.setAttribute('aria-valuetext', '누적 배구공 ' + earned + '개 (Lv.2 기준 200개 중 ' + pct + '%)');
+    progressEl.setAttribute('aria-valuetext', '경험치(EXP) ' + earned + ' (Lv.2 기준 200 EXP 중 ' + pct + '%)');
 
     // v2.02.13: 긴 문단 대신 레벨 축(수직선)에 현재 위치를 찍고 한 줄 요약만 보여 준다.
-    // v2.02.28o: 축은 항상 펼쳐 두고, 누적 배구공(earned) 기준으로 다음 레벨까지 남은 개수를 보여 준다.
+    // v2.02.28p: 축은 항상 펼쳐 두고, 경험치(EXP) 기준으로 다음 레벨까지 남은 EXP를 보여 준다.
     paintLevelAxis(level);
     if (hintEl) {
       const lv = Math.max(0, Math.min(2, Number(level) || 0));
       let nextNote;
-      if (lv >= 2) nextNote = '최고 레벨(Lv.2)이에요 · Lv.3은 준비 중이에요.';
-      else if (lv === 0 && earned >= 100 && !levelGateOpen(summary, level)) nextNote = 'Lv.1까지 누적 배구공은 모았지만, 설문 1스테이지를 마치거나 적립코드를 등록해야 Lv.1이 열려요.';
-      else nextNote = 'Lv.' + (lv + 1) + '까지 ' + fmt(Math.max(0, (lv === 0 ? 100 : 200) - earned)) + '개 남았어요.';
-      hintEl.textContent = '지금 Lv.' + lv + ' · 누적 배구공 ' + fmt(earned) + '개 · ' + nextNote;
+      if (lv >= 2) nextNote = '최고 레벨(Lv.2)이에요 · Lv.3(400 EXP)은 준비 중이에요.';
+      else if (lv === 0 && earned >= 100 && !levelGateOpen(summary, level)) nextNote = 'Lv.1까지 경험치는 모았지만, 설문 1스테이지를 마치거나 적립코드를 등록해야 Lv.1이 열려요.';
+      else nextNote = 'Lv.' + (lv + 1) + '까지 ' + fmt(Math.max(0, (lv === 0 ? 100 : 200) - earned)) + ' EXP 남았어요.';
+      hintEl.textContent = '지금 Lv.' + lv + ' · 경험치(EXP) ' + fmt(earned) + ' · ' + nextNote;
     }
 
     const honors = honorsFor(summary);
@@ -377,8 +383,12 @@
         reason.appendChild(date);
       }
       const delta = document.createElement('span');
-      delta.className = 'beagu-mc-ledger-delta' + (Number(item.points) < 0 ? ' is-negative' : '');
-      delta.textContent = (Number(item.points) >= 0 ? '+' : '') + fmt(item.points) + '개';
+      const pts = Number(item.points ?? 0);
+      const expPts = Number(item.exp_points ?? 0);
+      delta.className = 'beagu-mc-ledger-delta' + (pts < 0 ? ' is-negative' : '');
+      delta.textContent = pts < 0
+        ? fmt(pts) + ' 🏐'
+        : (expPts > 0 ? '+' + fmt(expPts) + ' EXP · +' + fmt(pts) + ' 🏐' : '+' + fmt(pts) + ' 🏐');
       li.append(reason, delta);
       return li;
     }));
@@ -684,9 +694,9 @@
     label('회원번호', 40, 178, 17, gold);
     lines.forEach((line, i) => label(line, 40, 220 + i * 40, 30, textMain, 700, code ? 'monospace' : undefined));
     const ballsY = 232 + lines.length * 40;
-    label('보유 배구공 ' + fmt(card.balls) + '개 · 누적 배구공 ' + fmt(earned) + '개', 40, ballsY, 22, gold, 800);
+    label('보유 배구공 ' + fmt(card.balls) + '개 · 경험치(EXP) ' + fmt(earned), 40, ballsY, 22, gold, 800);
     label('보유 배구공: 스토어에서 쓸 수 있는 현재 잔액', 40, ballsY + 24, 12, textSub, 500);
-    label('누적 배구공: 레벨업 기준 · 스토어에서 써도 줄지 않음', 40, ballsY + 42, 12, textSub, 500);
+    label('경험치(EXP): 레벨 기준 · 스토어에서 써도 줄지 않음', 40, ballsY + 42, 12, textSub, 500);
     honors.forEach((title, i) => {
       const y = ballsY + 84 + i * 42;
       ctx.fillStyle = gold; ctx.beginPath(); ctx.arc(54, y - 7, 12, 0, 2 * Math.PI); ctx.fill();
@@ -701,7 +711,7 @@
     level: Number(card.level) || 0,
     code: String(card.code || card.personal_code || ''),
     balls: Number(card.balls ?? card.total_points ?? 0),
-    earned: Number(card.earned ?? card.earned_points ?? card.balls ?? card.total_points ?? 0),
+    earned: Number(card.earned ?? card.exp_points ?? card.earned_points ?? card.balls ?? card.total_points ?? 0),
     honors: Array.isArray(card.medals) ? card.medals.filter(Boolean).map(String) : [],
   });
 
@@ -716,7 +726,7 @@
         level: Number(summary.effective_level ?? summary.level ?? state.level ?? 0),
         code: typeof summary.personal_code === 'string' ? summary.personal_code : '',
         balls: Number(summary.total_points ?? 0),
-        earned: Number.isFinite(Number(summary.earned_points)) ? Number(summary.earned_points) : Number(summary.total_points ?? 0),
+        earned: Number.isFinite(Number(summary.exp_points)) ? Number(summary.exp_points) : (Number.isFinite(Number(summary.earned_points)) ? Number(summary.earned_points) : Number(summary.total_points ?? 0)),
         honors: honorsFor(summary),
         skin: applied ? Object.assign({ name: applied.name }, applied.png) : null,
       };

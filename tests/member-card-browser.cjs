@@ -91,8 +91,8 @@ module.exports=async function checkMemberCard(browser){
    assert.equal(await page.locator('#memberCardHonorsPanel, #memberCardDesigns').count(),0,'v2.02.28i #110: honors/design toggle boxes removed');
    assert.equal(await page.locator('#memberCardDesignList button').count(),5,'v2.02.28i #110: five design boxes in one row');
    assert.equal((await page.locator('#memberCardBalls').innerText()).trim(),'100개');
-   assert.equal((await page.locator('#memberCardEarned').innerText()).trim(),'100개','v2.02.28o: 누적 배구공 표시');
-   assert.match((await page.locator('#memberCardBallsNote').innerText()).trim(),/누적 배구공은 레벨업 기준이라 스토어에서 사용해도 줄지 않고/);
+   assert.equal((await page.locator('#memberCardEarned').innerText()).trim(),'100 EXP','v2.02.28p: 경험치(EXP) 표시');
+   assert.match((await page.locator('#memberCardBallsNote').innerText()).trim(),/경험치\(EXP\)는 레벨을 정하는 기준이라 스토어에서 사용해도 줄지 않고/);
    assert.match(await page.locator('#memberCardLevelTag').innerText(),/^Lv\.1$/);
    assert.equal(await page.locator('#memberCardLedgerDetails').getAttribute('open'),null,'ledger collapsed by default');
    await page.locator('#memberCardLedgerDetails summary').click();

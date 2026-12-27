@@ -48,7 +48,16 @@
    <small id="beaguParticipationCardHint" style="font-size:12px;color:#526680;line-height:1.5;word-break:keep-all">저장한 회원증 PNG에서 이 기기로만 코드를 읽어요. 이미지는 전송되지 않아요.</small>
    <div id="beaguParticipationCreateRow" style="display:grid;gap:6px;margin-top:2px;padding-top:12px;border-top:1px solid #dbe5f3">
     <button type="button" id="beaguParticipationCreateLv0" style="width:100%;min-height:46px;border:1px solid #c9d8f1;border-radius:12px;background:#f4f8ff;color:#28599f;font:inherit;font-size:14px;font-weight:800;cursor:pointer">회원번호가 없나요? Lv.0 바로 만들기</button>
-    <small id="beaguParticipationCreateLv0Hint" style="font-size:12px;color:#526680;line-height:1.5;word-break:keep-all">버튼 한 번으로 회원증(회원번호)이 만들어지고 바로 로그인돼요. 회원증이 있으면 Lv.0부터 학교 구독 같은 개인 기능을 쓸 수 있어요. 설문 1스테이지를 마치면 배구공 100개와 Lv.1이 열려요.</small>
+    <small id="beaguParticipationCreateLv0Hint" style="font-size:12px;color:#526680;line-height:1.5;word-break:keep-all">버튼 한 번으로 회원증(회원번호)이 만들어지고 바로 로그인돼요. 회원증이 있으면 Lv.0부터 학교 구독 같은 개인 기능을 쓸 수 있어요. 설문 1스테이지를 마치면 경험치 100 EXP와 배구공 100개(Lv.1)가 열려요.</small>
+   </div>
+   <div id="beaguLegacyRecoverRow" style="display:grid;gap:6px;margin-top:2px;padding-top:12px;border-top:1px solid #dbe5f3">
+    <button type="button" id="beaguLegacyRecoverToggle" style="width:100%;min-height:44px;border:1px solid #dbe5f3;border-radius:12px;background:#fff;color:#17325c;font:inherit;font-size:14px;font-weight:700;cursor:pointer">🔗 예전 초대링크로 회원번호 찾기</button>
+    <div id="beaguLegacyRecoverPanel" hidden style="display:grid;gap:6px">
+     <input id="beaguLegacyRef" type="password" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="옛 초대링크 주소 또는 8자리 코드" aria-label="옛 초대링크 주소 또는 8자리 코드" style="width:100%;min-height:44px;padding:0 12px;border:1px solid #c9d8f1;border-radius:12px;font:inherit;font-size:14px;box-sizing:border-box">
+     <button type="button" id="beaguLegacyRecoverSubmit" style="width:100%;min-height:44px;border:1px solid #28599f;border-radius:12px;background:#28599f;color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer">회원번호 되찾기</button>
+     <button type="button" id="beaguLegacyRecoverDevice" hidden style="width:100%;min-height:44px;border:1px solid #c9d8f1;border-radius:12px;background:#f4f8ff;color:#28599f;font:inherit;font-size:14px;font-weight:700;cursor:pointer">이 기기 기록으로 바로 찾기</button>
+     <small id="beaguLegacyRecoverHint" style="font-size:12px;color:#526680;line-height:1.5;word-break:keep-all">예전에 동료에게 보냈던 초대링크만 알려 주시면 회원번호를 되찾아 드려요. 참여코드·학교 이름은 묻지 않아요. 예전에 쓰던 이 기기라면 링크 없이도 바로 찾아 드려요.</small>
+    </div>
    </div>
   </form>
   <p id="beaguParticipationMessage" role="status" aria-live="polite"></p>
@@ -915,6 +924,44 @@
   }
  }
  if(createLv0)createLv0.addEventListener('click',()=>{void createLv0Member();});
+ // v2.02.28p: 예전 초대링크(주소 전체·8자리 코드) 또는 같은 기기 visitor_id 하나로 레거시 회원을 되찾는다.
+ // 학교명·시기·참여코드는 묻지 않고, 성공하면 30일 세션으로 자동 로그인 + 새 10자리 회원번호를 안내한다.
+ const legacyToggle=modal.querySelector('#beaguLegacyRecoverToggle');
+ const legacyPanel=modal.querySelector('#beaguLegacyRecoverPanel');
+ const legacyRef=modal.querySelector('#beaguLegacyRef');
+ const legacySubmit=modal.querySelector('#beaguLegacyRecoverSubmit');
+ const legacyDevice=modal.querySelector('#beaguLegacyRecoverDevice');
+ const legacyVisitor=()=>{try{const v=String(localStorage.getItem('beagu-visitor-v1')||'').trim().toLowerCase();return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v)?v:'';}catch(_){return '';}};
+ const legacyExtract=(text)=>{const raw=String(text||'').trim().slice(0,400);if(!raw)return '';let m=raw.match(/[?&](?:ref|invite)=([A-Za-z0-9_-]{8}|[a-fA-F0-9]{64})(?![A-Za-z0-9_-])/);if(m)return m[1];m=raw.match(/#([A-Za-z0-9_-]{8}|[a-fA-F0-9]{64})(?![A-Za-z0-9_-])/);if(m)return m[1];m=raw.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/);if(m)return m[0].toLowerCase();m=raw.match(/\b[a-fA-F0-9]{64}\b/);if(m)return m[0].toLowerCase();if(/^[A-Za-z0-9_-]{8}$/.test(raw)&&/[0-9]/.test(raw)&&/[A-Za-z]/.test(raw))return raw;return '';};
+ if(legacyToggle&&legacyPanel){legacyToggle.addEventListener('click',()=>{legacyPanel.hidden=!legacyPanel.hidden;if(legacyDevice)legacyDevice.hidden=!legacyVisitor();if(!legacyPanel.hidden&&legacyRef)try{legacyRef.focus();}catch(_){}});}
+ async function recoverLegacyInModal(payload){
+  if(busy)return;
+  const dialog=dialogRevision,revision=authRevision,startToken=stored();
+  busy=true;if(legacySubmit)legacySubmit.disabled=true;if(legacyDevice)legacyDevice.disabled=true;
+  message.textContent='예전 기록을 찾고 있어요.';
+  try{
+   const res=await fetch(ENDPOINT,{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action:'legacy_recover'},payload))});
+   const data=await res.json().catch(()=>null);
+   if(stored()!==startToken||revision!==authRevision||dialog!==dialogRevision)return;
+   if(!res.ok||!data||data.ok!==true||typeof data.token!=='string'||!/^[a-f0-9]{64}$/.test(data.token)||!data.member_number){throw Object.assign(Error('LEGACY_RECOVER'),{code:String((data&&data.error)||'') ,status:res.status});}
+   const level=Number(data.level)||0;
+   try{if(level>=1){localStorage.setItem(KEY,data.token);localStorage.removeItem(MEMBER_KEY);}else{localStorage.setItem(MEMBER_KEY,data.token);localStorage.removeItem(KEY);}}catch(_){throw Error('STORAGE_UNAVAILABLE');}
+   if(stored()!==data.token)throw Error('STORAGE_UNAVAILABLE');
+   verifiedKind='personal';verifiedToken=data.token;verifiedLevel=level;verifiedProvisional=false;verifiedAccount=Number(data.accountLevel)||level;
+   message.textContent='';paint(level);
+   if(!modal.hidden)close();
+   if(startToken&&startToken!==data.token)try{await request('logout',{},startToken)}catch(_){}
+   window.dispatchEvent(new CustomEvent('beagu:participation-authenticated',{detail:{token:data.token,level,authKind:'personal',accountLevel:Number(data.accountLevel)||level,provisional:false,memberNumber:data.member_number,recoveredLegacy:true,mode:data.mode||'invite_link'}}));
+   window.dispatchEvent(new Event('beagu:level-state-change'));
+   window.alert('옛 초대링크로 회원번호를 되찾았어요.\n새 회원번호 '+data.member_number+' · 경험치 '+Number(data.exp_points??0).toLocaleString('ko-KR')+' EXP · 배구공 '+Number(data.total_points??0).toLocaleString('ko-KR')+'개 · Lv.'+level+'\n이 번호로 바로 로그인됐어요. 꼭 적어 두거나 기억해 주세요.');
+  }catch(err){
+   const code=err?.code||err?.message||'';
+   message.textContent=code==='REF_NOT_FOUND'?'그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지 확인해 주세요.':code==='REF_REQUIRED'?'옛 초대링크 주소나 8자리 코드를 알려 주세요.':code==='RATE_LIMITED'||err?.status===429?'잠시 요청이 많아요. 1분 뒤에 다시 시도해 주세요.':code==='STORAGE_UNAVAILABLE'?'브라우저의 저장 기능을 허용해 주세요.':'지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
+  }finally{busy=false;if(legacySubmit)legacySubmit.disabled=false;if(legacyDevice)legacyDevice.disabled=false;}
+ }
+ if(legacySubmit)legacySubmit.addEventListener('click',()=>{const raw=legacyRef?legacyRef.value:'';const ref=legacyExtract(raw)||String(raw||'').trim();if(!ref){message.textContent='옛 초대링크 주소나 8자리 코드를 알려 주세요.';return;}void recoverLegacyInModal(Object.assign({ref},legacyVisitor()?{visitor_id:legacyVisitor()}:{}));});
+ if(legacyDevice)legacyDevice.addEventListener('click',()=>{const v=legacyVisitor();if(!v){message.textContent='이 기기에는 예전 기록이 없어요. 옛 초대링크를 알려 주세요.';return;}void recoverLegacyInModal({visitor_id:v});});
+ if(legacyRef)legacyRef.addEventListener('keydown',(event)=>{if(event.key==='Enter'){event.preventDefault();if(legacySubmit)legacySubmit.click();}});
  logout.addEventListener('click',async()=>{
   const token=stored();
   try{localStorage.removeItem(KEY);localStorage.removeItem(MEMBER_KEY);sessionStorage.removeItem('beagu-login-code-mask-v1')}catch(_){}

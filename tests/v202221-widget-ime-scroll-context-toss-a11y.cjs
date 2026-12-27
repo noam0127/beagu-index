@@ -52,7 +52,7 @@ check('submitCard / submitCode / lost poll / mine / vote all carry generation gu
   (widget.match(/gen !== chatGen/g) || []).length >= 12 &&
   widget.includes('if (gen !== chatGen || !state.open || !state.chat.includes(m)) { clearInterval(timer); return; }'));
 check('close still clears chat without persisting it (privacy policy unchanged)',
-  widget.includes('개인 기록을 남기지 않는다: 창을 닫으면 대화를 비운다.') && !/localStorage\.setItem\([^)]*chat/i.test(widget));
+  widget.includes('개인 기록을 남기지 않는다: 창을 닫으면 대화를 비운다') && !/localStorage\.setItem\([^)]*chat/i.test(widget));
 check('previous_question is still sent from lastQuestion only', widget.includes('if (lastQuestion) payload.previous_question = lastQuestion;'));
 check('no personal school names in widget', !widget.includes('명주초') && !widget.includes('유천초'));
 
@@ -73,7 +73,7 @@ check('no personal school names in toss engine', !engineSrc.includes('명주초'
 
 // ── 5. 캐시 키 v202221 ────────────────────────────────────────────────────
 {
-  const widgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202228i'));
+  const widgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228p'));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202220'));
   check('44 pages carry v202221 widget key', widgetNew.length === 44 && widgetOld.length === 0); // v2.02.28f 41→43 · v2.02.28l participate 44
   for (const f of ['index.html', 'school-qa.html']) {
@@ -167,10 +167,13 @@ function runWidget() {
     }
     return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
   };
+  // v2.02.28p: 위젯이 마운트 때 비서 말풍선 예약(setTimeout)·체류 배구공 주기(setInterval)를 걸므로
+  // 시험 VM 타이머는 unref해 PASS 뒤 프로세스가 살아남지 않게 한다.
+  const unrefTimer = (fn) => (...args) => { const t = fn(...args); if (t && typeof t.unref === 'function') t.unref(); return t; };
   const ctx = vm.createContext({
     window: win, self: win, top: win, document: doc, location: { pathname: '/faq.html', search: '' },
     navigator: { webdriver: false }, localStorage: { getItem: (k) => (storage.has(k) ? storage.get(k) : null), setItem: (k, v) => storage.set(k, String(v)), removeItem: (k) => storage.delete(k) },
-    crypto: webcrypto, fetch: fetchStub, setTimeout, clearTimeout, setInterval, clearInterval,
+    crypto: webcrypto, fetch: fetchStub, setTimeout: unrefTimer(setTimeout), clearTimeout, setInterval: unrefTimer(setInterval), clearInterval,
     console, Event: class Event { constructor(t) { this.type = t; } }, CustomEvent: class CustomEvent { constructor(t, i) { this.type = t; this.detail = i && i.detail; } },
     navigator_webdriver: false,
   });
