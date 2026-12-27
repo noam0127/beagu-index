@@ -59,7 +59,8 @@
         link.placeholder = '';
         copyBtn.disabled = true;
         const err = String((data && data.error) || '');
-        if (err === 'LV1_REQUIRED' || res.status === 403) feedback.textContent = '초대 링크는 Lv.1부터 만들 수 있어요.';
+        if (err === 'MEMBER_REQUIRED') feedback.textContent = '내 회원번호로 로그인하면 초대 링크가 만들어져요.';
+        else if (err === 'LV1_REQUIRED' || res.status === 403) feedback.textContent = '초대 링크는 Lv.1부터 만들 수 있어요.';
         else if (res.status === 401 || err === 'AUTH_REQUIRED') feedback.textContent = '로그인이 풀렸어요. 회원번호로 다시 로그인해 주세요.';
         else feedback.textContent = '초대 링크를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
       }
