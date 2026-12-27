@@ -185,6 +185,14 @@ html[data-court-layout="reading"] body.beagu-page-policy > .beagu-unified-header
   [data-court-layout="message"] a { border: 1px solid LinkText; }
 }
 
+/* Article tables on reading pages (guide-* and the other published articles).
+   Word-break:anywhere inherited from the article crushed short columns to one
+   character per line on phones, so Korean wraps at word boundaries here, numbers
+   and short values stay whole, and any table wider than the column scrolls sideways. */
+[data-court-layout="reading"] main > article table{display:block;width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;overflow-wrap:normal}
+[data-court-layout="reading"] main > article th,[data-court-layout="reading"] main > article td{word-break:keep-all;overflow-wrap:break-word}
+@media(max-width:640px){[data-court-layout="reading"] main > article :is(th,td){padding:8px 7px}}
+
 /* BEGIN beagu-click-affordance-v1: identical shared entry-point rules. */
 /* Only real interactive elements, never every number or every surface. */
 @media (hover:hover) and (pointer:fine){
