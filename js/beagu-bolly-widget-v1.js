@@ -158,7 +158,6 @@
       <div class="beagu-bw-fabbox">
         <button type="button" class="beagu-bw-fab" id="beaguBwFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="beaguBwPanel" aria-label="비서 볼리에게 물어보기 — 회원증 · 웹 불편 문의">
           <span class="beagu-bw-anim" aria-hidden="true">${MASCOT}</span>
-          <span class="beagu-bw-fab-text">비서 볼리</span>
         </button>
         <span class="beagu-bw-flag" id="beaguBwFlag" hidden></span>
       </div>
@@ -172,7 +171,7 @@
           </button>
         </div>
         <div class="beagu-bw-hud-exp">
-          <span class="beagu-bw-hud-exp-text" id="beaguBwHudExpText">0/100</span>
+          <span class="beagu-bw-hud-exp-text" id="beaguBwHudExpText">EXP 0.00%</span>
           <div class="beagu-bw-hud-exp-track" id="beaguBwHudExpBar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <span class="beagu-bw-hud-exp-fill" id="beaguBwHudExpFill"></span>
           </div>
@@ -228,7 +227,8 @@
     const label = fmtNum(shown) + ' / ' + fmtNum(span) + ' EXP';
     // v2.02.30d(석담님 지시): 위젯 HUD 는 글자를 최대한 줄인다 — 화면에는 「34/100」만 보여 주고,
     // 전체 문장(label·note)은 aria-valuetext·title 에 남긴다.
-    const short = fmtNum(shown) + '/' + fmtNum(span);
+    // v2.02.30d(석담님 지시): HUD 경험치 바는 메이플스토리처럼 「EXP 30.00%」 표기 + 노랑→초록 바.
+    const short = 'EXP ' + ((shown / span) * 100).toFixed(2) + '%';
     let note = '';
     if (lv === 0 && total >= 100) note = '설문 1단계 완료 시 Lv.1';
     else if (lv === 2 && within >= span) note = 'Lv.3 준비 중';
