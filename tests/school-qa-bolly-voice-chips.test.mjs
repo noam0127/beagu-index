@@ -4632,3 +4632,105 @@ test("129회차: #1131 반올림 차이 · #1132 행동중재전문가 · #1133 
   assert.ok(!getAssistantSystems().join("\n").includes("[현장 표현 배치 133 —"));
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
+
+
+test("130회차: #1150 교육공동체협력과 · #1151 도서·벽지 3년 탈출권 · #1155 같은 학교 수≠집합 · #1163 종합 백분위 역산 · #1164 차분 역산 · 🧠 배치 134", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-28T05:20:00+09:00";
+  // ① #1150
+  resetEdgeHarness();
+  const c1 = await askEdge("교육부에 교권보호 전담과가 생긴다던데, 1월부터 거기에 직접 넣으면 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(c1.data.status, "service_answer");
+  assert.equal(c1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[교육공동체협력과 신설 — 중앙 전담과는 정책 부서이지 개별 사건 접수 창구가 아니다"));
+  const msgC = String(c1.data.message ?? "");
+  assert.ok(msgC.includes("최종 공포 전에는 생겼다고 단정하지 않아요."));
+  assert.ok(msgC.includes("선생님 개별 사건을 직접 접수·심의하는 창구가 아니에요."));
+  assert.ok(msgC.includes("교권보호위원회·교육활동보호센터 같은 소속 시도·지원청 절차로 이어가시는 게 실제 경로예요."));
+  assert.equal((c1.data.follow_ups || [])[0]?.label, "신설 단계와 시행일(입법예고·2027-01-01)");
+  resetEdgeHarness();
+  const cg = await askEdge("교육감 직속 교육활동보호담당관이 신설된다는데 언제부터인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[교육공동체협력과 신설 —"));
+  assert.equal((cg.data.follow_ups || [])[0]?.label, "전남광주 대책 내용");
+  // ② #1151
+  resetEdgeHarness();
+  const i1 = await askEdge("섬 학교에 가면 몇 년 있어야 나올 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(i1.data.status, "service_answer");
+  assert.equal(i1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[도서·벽지 3년은 법정 탈출권 —"));
+  assert.ok(!getAssistantSystems().join("\n").includes("[떠날 수 있는 최소 시간 사다리 —"));
+  const msgI = String(i1.data.message ?? "");
+  assert.ok(msgI.includes("3년은 강제 퇴출이 아니라 나가는 선택권이 열리는 시점이에요."));
+  assert.ok(msgI.includes("오래 있고 싶으면 강제로 나가라는 조항이 아니에요 —"));
+  assert.equal((i1.data.follow_ups || [])[0]?.label, "도서·벽지 3년 뒤 본인 희망 전보");
+  resetEdgeHarness();
+  const i2 = await askEdge("벽지 근무 마치고 바로 다시 벽지로 갈 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal((i2.data.follow_ups || [])[0]?.label, "재전입 문턱과 시도별 우대 속도");
+  assert.ok(String(i2.data.message ?? "").includes("충남 보령은 벽지 재전입은 일반학교 실근무 2년 이상"));
+  resetEdgeHarness();
+  const ig = await askEdge("신규는 도서·벽지에 안 보내죠?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[도서·벽지 3년은 법정 탈출권 —"));
+  // ③ #1155
+  resetEdgeHarness();
+  const s1 = await askEdge("수업시수하고 배구지수 둘 다 76개 학교를 조사했으니 같은 학교의 수업시수와 지수를 비교한 거죠?", { level: 1, aiLevel: "basic" });
+  assert.equal(s1.data.status, "service_answer");
+  assert.equal(s1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[같은 학교 수라도 같은 학교 집합이라고 볼 수 없다 —"));
+  const msgS = String(s1.data.message ?? "");
+  assert.ok(msgS.includes("학교 수가 같아도 꼭 같은 학교 집합이라는 뜻은 아니에요"));
+  assert.ok(msgS.includes("사람 단위로 짝지어진 패널이 아니에요."));
+  assert.equal((s1.data.follow_ups || [])[0]?.label, "같은 학교 수와 같은 학교 집합 구분");
+  resetEdgeHarness();
+  const sg = await askEdge("고학년 담임 수업시수 연결 149교와 공개 보기 분포 119교는 같은 학교인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[같은 학교 수라도 같은 학교 집합이라고 볼 수 없다 —"));
+  assert.equal((sg.data.follow_ups || [])[0]?.label, "학교 수 같아도 다른 통계");
+  // ④ #1163
+  resetEdgeHarness();
+  const p1 = await askEdge("세종 2025 배구지수는 보이는데 조사항목 비율이 안 보이면 지수로 역산하면 되죠?", { level: 1, aiLevel: "basic" });
+  assert.equal(p1.data.status, "service_answer");
+  assert.equal(p1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[공개된 종합 백분위에서 미공개 개별 보기 비율을 역산하지 않는다 —"));
+  const msgP = String(p1.data.message ?? "");
+  assert.ok(msgP.includes("종합 백분위만으로는 특정 문항에 어떤 답을 몇 명이 골랐는지 알 수 없어요"));
+  assert.ok(msgP.includes("확인되지 않은 자료는 0이나 없음으로 채우지 않아요."));
+  assert.equal((p1.data.follow_ups || [])[0]?.label, "지수로 원응답 추정 금지");
+  resetEdgeHarness();
+  const pg = await askEdge("배구지수로 제 전보·퇴직을 예측할 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[공개된 종합 백분위에서 미공개 개별 보기 비율을 역산하지 않는다 —"));
+  // ⑤ #1164
+  resetEdgeHarness();
+  const d1 = await askEdge("지역 평균이랑 우리 학교 빼고 계산한 평균이 있으면, 빼서 우리 학교 선생님들 답을 알 수 있죠?", { level: 1, aiLevel: "basic" });
+  assert.equal(d1.data.status, "service_answer");
+  assert.equal(d1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[두 공개 집계의 차이로 특정 학교·응답자를 좁혀 묻는 차분 역산은 도와주지 않는다 —"));
+  const msgD = String(d1.data.message ?? "");
+  assert.ok(msgD.includes("공개된 두 숫자를 빼서 특정 학교나 소수 선생님들이 어떻게 답했는지 좁혀 드리기는 어려워요"));
+  assert.ok(!getAssistantSystems().join("\n").includes("[지역 평균과 학교별 차이 —"));
+  assert.equal((d1.data.follow_ups || [])[0]?.label, "공개 집계끼리 차이로 역산 금지");
+  resetEdgeHarness();
+  const d2 = await askEdge("작년보다 지역 평균이 올랐으니 우리 학교도 좋아진 거죠?", { level: 1, aiLevel: "basic" });
+  assert.equal((d2.data.follow_ups || [])[0]?.label, "연도 차이와 같은 교사 변화 아님");
+  resetEdgeHarness();
+  const dg = await askEdge("지역 자료와 전국 자료의 보기 코드가 안 맞는데 뺄셈해도 되나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[두 공개 집계의 차이로 특정 학교·응답자를 좁혀 묻는 차분 역산은"));
+  assert.equal((dg.data.follow_ups || [])[0]?.label, "지역·전국 보기 코드 대응 확인");
+  // ⑥ B134
+  resetEdgeHarness();
+  const b1 = await askEdge("학교 행사를 학부모의 명을 받아 교장이 마음대로 추가·변경·신규 개설해요", { level: 1, aiLevel: "basic" });
+  assert.equal(b1.data.status, "service_answer");
+  assert.equal(b1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 134 —"));
+  assert.equal((b1.data.follow_ups || [])[0]?.label, "학부모 명의 행사 임의 추가·변경");
+  resetEdgeHarness();
+  const b2 = await askEdge("관리자가 습관적 조퇴를 지양하라고 언급해요", { level: 1, aiLevel: "basic" });
+  assert.ok(String(b2.data.message ?? "").includes("조퇴가 복무 규정상 권리라는 점을 먼저 짚어야 해요"));
+  assert.equal((b2.data.follow_ups || [])[0]?.label, "습관적 조퇴 지양 발언");
+  resetEdgeHarness();
+  const b3 = await askEdge("외부강사 초빙에 대해 부정적인 인식을 보여요", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[초빙·학교장 전입요청 통로의 넓이 —"));
+  assert.equal((b3.data.follow_ups || [])[0]?.label, "외부강사 초빙 부정 인식");
+  resetEdgeHarness();
+  const bg = await askEdge("교직원 회의 때 교장 연설이 끝나면 즉시 퇴장한다고 해요", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[현장 표현 배치 134 —"));
+  assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 133 —"));
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+});
