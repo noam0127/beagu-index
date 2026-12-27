@@ -73,6 +73,8 @@ check('HUD: EXP% 왼쪽 · 인벤토리 오른쪽(space-between) · 바 높이 6
 check('위젯: 한 번 누르면 대화, 두 번 누르면(event.detail>=2) 디자인 펼침', wj.includes("if (d >= 2) { void openDesign(); return; }") && wj.includes("if (state.open) { if (designState.open) closeDesign(); else close(); }") && wj.includes('async function openDesign()'));
 check('위젯 디자인: 목록(store_summary)·적용(store_equip_bolly)·스토어 안내', wj.includes('id="beaguBwDesign"') && wj.includes("action: 'store_summary'") && wj.includes("action: 'store_equip_bolly'") && wj.includes("store.html#bolly-design"));
 check('위젯: 연속 클릭으로 토스 게임을 시작하지 않는다(클릭 핸들러에 widgetTossOpen 없음)', !/fab\.addEventListener\('click'[\s\S]{0,900}widgetTossOpen/.test(wj));
+check('5초 연타 → 화면 전체 배구 토스(#54133): 스트릭 5,000ms·fixed 호스트·엔진 mount', wj.includes('const TOSS_STREAK_MS = 5000;') && wj.includes('function startFullscreenToss()') && wj.includes("host.className = 'beagu-bw-toss-host beagu-bw-toss-full';") && wj.includes("document.body.appendChild(host);") && wj.includes("variant: 'overlay', overlay: true, autoStart: true, stageLine: line, waiting: false"));
+check('전체 화면 토스 CSS: position:fixed·inset:0·딤·말줄임 라벨', wc.includes('.beagu-bw-toss-host.beagu-bw-toss-full{position:fixed;inset:0') && wc.includes('.beagu-bw-toss-full-dim{') && wc.includes('.beagu-bw-toss-full .beagu-bw-toss-slot{position:absolute;inset:0'));
 check('디자인 CSS: 크림·잉크 목록', wc.includes('.beagu-bw-design{') && wc.includes('.beagu-bw-design-item{') && wc.includes('.beagu-bw-design-apply{'));
 
 // 5) 주제 행 설명

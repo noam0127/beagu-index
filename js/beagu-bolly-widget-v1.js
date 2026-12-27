@@ -771,6 +771,7 @@
     } catch (_) { return false; }
   }
   function widgetTossRemove() {
+    try { root.classList.remove('is-toss-full'); } catch (_) {}
     if (widgetTossCtrl) { try { widgetTossCtrl.stop(); } catch (_) {} }
     widgetTossCtrl = null;
     widgetTossMode = '';
@@ -838,6 +839,48 @@
           autoStart: true,
           stageLine: line,
           waiting: mode === 'wait',
+          returnTarget: () => fab || null,
+          onEnd: () => { widgetTossEnded(); },
+        });
+      } catch (_) { widgetTossCtrl = null; }
+    });
+  }
+  /* v2.02.30d(#54133) 위젯 볼리를 5초쯤 연달아 누르면 — 화면 전체에 위젯 볼리가 날아다니는 배구 토스.
+   * 패널 안 오버레이(variant overlay)를 그대로 쓰되 호스트를 body 에 fixed 로 띄운다 — 무대가 뷰포트 전체다. */
+  function startFullscreenToss() {
+    if (widgetTossActive()) return;
+    widgetTossRemove();
+    try { closeDesign(); } catch (_) {}
+    const host = document.createElement('div');
+    host.className = 'beagu-bw-toss-host beagu-bw-toss-full';
+    host.setAttribute('data-bw-toss-host', '1');
+    host.setAttribute('data-bw-toss-fullscreen', '1');
+    const dim = document.createElement('div');
+    dim.className = 'beagu-bw-toss-full-dim';
+    dim.setAttribute('aria-hidden', 'true');
+    const slot = document.createElement('div');
+    slot.className = 'beagu-bw-toss-slot';
+    host.append(dim, slot);
+    const line = document.createElement('div');
+    line.className = 'pending-line beagu-bw-toss-full-line';
+    widgetTossLabelEl = document.createElement('span');
+    widgetTossLabelEl.className = 'pending-stage';
+    widgetTossLabelEl.textContent = '화면을 눌러 볼리를 띄워요 · 그만하려면 오른쪽 위 「게임 끄기」';
+    widgetTossDotsEl = document.createElement('span');
+    widgetTossDotsEl.className = 'pending-dots';
+    widgetTossDotsEl.setAttribute('aria-hidden', 'true');
+    widgetTossDotsEl.style.display = 'none';
+    line.append(widgetTossLabelEl, widgetTossDotsEl);
+    host.appendChild(line);
+    widgetTossHost = host;
+    widgetTossMode = 'manual';
+    document.body.appendChild(host);
+    try { root.classList.add('is-toss-full'); } catch (_) {}
+    ensureTossEngine().then((engine) => {
+      if (!engine || widgetTossHost !== host) return;
+      try {
+        widgetTossCtrl = engine.mount(slot, {
+          variant: 'overlay', overlay: true, autoStart: true, stageLine: line, waiting: false,
           returnTarget: () => fab || null,
           onEnd: () => { widgetTossEnded(); },
         });
@@ -1973,6 +2016,7 @@
   }
   async function openDesign() {
     if (!designEl) return;
+    if (designState.open) return;            // 이미 펼쳐져 있으면 다시 부르지 않는다(연타 때 요청 폭주 방지)
     if (!state.open) open();
     designState.open = true;
     if (body) body.hidden = true;
@@ -1993,10 +2037,24 @@
   }
   if (designClose) designClose.addEventListener('click', closeDesign);
 
-  // 한 번 누르면 바로 대화(지연 없음), 두 번 누르면(event.detail>=2) 디자인 목록이 펼쳐진다.
+  // v2.02.30d(#53888·#54133) 한 번 누르면 대화, 두 번 누르면 디자인 목록,
+  // 5초쯤 연달아 누르면 화면 전체에 위젯 볼리가 날아다니는 배구 토스가 시작된다.
+  const fabStreak = { start: 0, last: 0, count: 0 };
+  const TOSS_STREAK_MS = 5000;
+  const TOSS_STREAK_GAP = 900;
   fab.addEventListener('click', (event) => {
     const d = Number(event && event.detail) || 0;
-    if (d >= 2) { void openDesign(); return; }
+    const now = Date.now();
+    if (now - fabStreak.last > TOSS_STREAK_GAP) { fabStreak.start = now; fabStreak.count = 0; }
+    fabStreak.last = now;
+    fabStreak.count += 1;
+    if (now - fabStreak.start >= TOSS_STREAK_MS && fabStreak.count >= 6) {
+      fabStreak.start = 0; fabStreak.last = 0; fabStreak.count = 0;
+      startFullscreenToss();
+      return;
+    }
+    if (d >= 2) { void openDesign(); return; }       // 두 번 누르면 디자인
+    if (fabStreak.count >= 3) return;                   // 연타 중에는 열고 닫기를 반복하지 않고 세기만 한다
     if (state.open) { if (designState.open) closeDesign(); else close(); }
     else open();
   });
