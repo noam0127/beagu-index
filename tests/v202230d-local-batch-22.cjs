@@ -52,6 +52,11 @@ check('위젯 CSS: 바구니·낙하·흔들기 키프레임', wc.includes('.bea
 check('회원증: 버튼 이름 「회원증 저장」', mc.includes('id="saveMemberCardPNG">회원증 저장</button>') && !mc.includes('회원증 PNG 저장</button>'));
 check('기수별 1회 표기(연도별 1회 없음)', store.includes('기수별 1회') && mc.includes('기수별 1회') && !store.includes('연도별 1회') && !mc.includes('연도별 1회'));
 
+// 4-3) 챌린지 순번 조회 실패(#52855): 2026 조사 참여 기록이 없을 때 「순번 없음」 + 안내, 「순번 조회 실패」는 진짜 오류에만
+const cj2 = read('js/challenge.js');
+check('챌린지: 참여 기록 없음(403)은 「순번 없음」·안내·재시도 숨김', cj2.includes('noChallengeRecord = true') && cj2.includes("'순번 없음' : '순번 조회 실패'") && cj2.includes('2026 배구지수 조사 참여 기록이 확인되지 않았어요') && cj2.includes('retry.hidden = !!(error && error.noChallengeRecord)'));
+check('챌린지: challenge.js 캐시 키 갱신', ch.includes('js/challenge.js?v=20261227-v202230d'));
+
 // 5) 주제 행 설명
 const tr = read('js/beagu-home-topic-rows-v1.js');
 check('주제 행: 교원 구성 설명에 %p 숫자·방향', tr.includes('2급 정교사 비중') && tr.includes('%p') && /region-teacher-mix/.test(tr));

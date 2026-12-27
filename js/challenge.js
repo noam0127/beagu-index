@@ -66,7 +66,7 @@
             {visitor: window.beaguVisitor,deviceSecret:localStorage.getItem('beagu-referral-device-secret-v1')} : {}) })
         }), 15000, '연결이 지연되고 있습니다. 다시 시도해주세요.');
         if (!valid()) return;
-        if (response.status === 403) throw new Error('챌린지 참여 인증서는 2026 챌린지 참여 이력이 확인되는 회원에게 열려요. 내 회원번호와 배구공은 나의 페이지 › 회원증에서 확인할 수 있어요.');
+        if (response.status === 403) { const noRecord = new Error('이 회원번호에는 2026 배구지수 조사 참여 기록이 확인되지 않았어요. 2026 조사에 참여하면 참여 순번과 인증서가 생겨요. 내 회원번호와 배구공은 나의 페이지 › 회원증에서 확인해요.'); noRecord.noChallengeRecord = true; throw noRecord; }
         if (response.status === 401) throw new Error('레벨1 인증이 만료되었습니다. 다시 인증해 주세요.');
         if (!response.ok) throw new Error('고유번호 발급에 실패했습니다. 다시 시도해주세요.');
         const data = await response.json();
@@ -120,7 +120,7 @@
       status.textContent = '';
     } catch (error) {
       if(!valid())return;
-      if (participant === null) participantNo.textContent = '순번 조회 실패';
+      if (participant === null) participantNo.textContent = error && error.noChallengeRecord ? '순번 없음' : '순번 조회 실패';
       if (personalCode === null && identityCode) {
         identityCode.textContent = '고유번호 발급 실패';
         if(copyIdentityCode)copyIdentityCode.disabled = true;
@@ -129,7 +129,7 @@
       status.textContent = error.message === 'STORAGE_UNAVAILABLE'
         ? '브라우저 저장 공간을 허용한 뒤 페이지를 새로고침해주세요.'
         : error.message || '처리하지 못했습니다. 다시 시도해주세요.';
-      retry.hidden = false;
+      retry.hidden = !!(error && error.noChallengeRecord);
       if(requiresPersonal()&&byId('challengeAccessPanel')?.dataset.provisional==='true')retry.textContent='개인 Lv.2 회원번호로 재인증';
       // v2.02.25: 참여 인증서 발급이 막히면(2026 챌린지 참여 기록이 확인되지 않는 회원번호 등)
       // 전용 조사 링크·유효 추천 횟수 패널이 '불러오고 있어요'에서 멈추지 않게 이유를 알린다.
