@@ -57,6 +57,17 @@ const cj2 = read('js/challenge.js');
 check('챌린지: 참여 기록 없음(403)은 「순번 없음」·안내·재시도 숨김', cj2.includes('noChallengeRecord = true') && cj2.includes("'순번 없음' : '순번 조회 실패'") && cj2.includes('2026 배구지수 조사 참여 기록이 확인되지 않았어요') && cj2.includes('retry.hidden = !!(error && error.noChallengeRecord)'));
 check('챌린지: challenge.js 캐시 키 갱신', ch.includes('js/challenge.js?v=20261227-v202230d'));
 
+// 4-4) 볼리 첫 인삿말·스몰토크 100 (#53702·#53813)
+{
+  const stCount = (wj.match(/\bST\(/g) || []).length;
+  check('스몰토크 100개 + 조건 함수(ST) 구조', wj.includes('const SMALL_TALK = [') && stCount === 100);
+  check('첫 인삿말이 요일·주말·공휴일·절기·날씨·교육이슈를 반영', wj.includes("bits.push(c.holiday ? '오늘은 ' + c.holiday + '이에요.'") && wj.includes("c.isWeekend ? '오늘은 ' + dowName + '요일, 주말이에요.'") && wj.includes("if (c.term) bits.push('오늘은 ' + c.term + ' 무렵이에요.');") && wj.includes("if (c.weather) bits.push(c.weather);") && wj.includes("요즘은 ' + c.edu + ' 얘기가 자주 들려요.'"));
+  check('공휴일·절기 표(2026~2027) · 날씨는 한국일 때만(wttr.in)', wj.includes('const KR_HOLIDAYS = {') && wj.includes("'2027-02-07': '설날'") && wj.includes('const KR_SOLAR_TERMS = [') && wj.includes("fetch('https://wttr.in/?format=j1'") && wj.includes('/korea|대한민국/i.test(country)'));
+  check('개인화: 회원·레벨·배구공·경험치 조건 + 안 본 문장 우선(기억 24개)', wj.includes('function readMemberBits') && wj.includes("c.hasMember && c.level === 1") && wj.includes('SMALL_TALK_SEEN_KEY') && wj.includes('fresh.length ? fresh : pool'));
+  check('startChat 이 dailyGreeting() 사용 · 말풍선 풀에 pickSmallTalk()', wj.includes("state.chat = [{ role: 'bot', text: dailyGreeting(), chips }];") && wj.includes('() => pickSmallTalk(),'));
+  check('인삿말·스몰토크에 어색한 외래 표기 없음(學校·번역투 표현)', !wj.includes('學校') && !/를 통해|에 의해|하시기 바랍니다/.test(wj.slice(wj.indexOf('const KR_HOLIDAYS'), wj.indexOf('const QUIET_KEY'))));
+}
+
 // 5) 주제 행 설명
 const tr = read('js/beagu-home-topic-rows-v1.js');
 check('주제 행: 교원 구성 설명에 %p 숫자·방향', tr.includes('2급 정교사 비중') && tr.includes('%p') && /region-teacher-mix/.test(tr));

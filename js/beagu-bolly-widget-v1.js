@@ -302,8 +302,254 @@
   /* ---------- v2.02.28p 비서 볼리 — 살아있는 단문 말풍선 · 보상 획득 알림 ----------
    * 단문 풀은 여기 한 곳에서 고친다(전자책 홍보 한 줄 등 추가하기 쉽게).
    * 함수면 그 자리에서 문자열을 계산해 빈 값이면 건너뛴다(로그인 회원의 경험지·배구공 한 줄). */
+  /* ---------- v2.02.30d(#53702·#53813) 볼리 첫 인삿말·스몰토크 100 ----------
+   *  · 날짜(KST)에서 요일·주말·공휴일·절기·계절·시간대를 읽고, 날씨(wttr.in, 한국일 때만)와
+   *    개인 상태(회원·레벨·배구공·경험치)를 얹어 그때 맞는 말만 고른다.
+   *  · 문장은 번역투 없이 교사가 쓰는 말투로. 공휴일·절기 날짜는 2026~2027년(KASI 월력요항 기준). */
+  const KR_HOLIDAYS = {
+    '2026-01-01': '신정', '2026-02-16': '설 연휴', '2026-02-17': '설날', '2026-02-18': '설 연휴',
+    '2026-03-01': '삼일절', '2026-03-02': '대체공휴일', '2026-05-05': '어린이날', '2026-05-24': '부처님오신날',
+    '2026-05-25': '대체공휴일', '2026-06-03': '지방선거', '2026-06-06': '현충일', '2026-08-15': '광복절',
+    '2026-08-17': '대체공휴일', '2026-09-24': '추석 연휴', '2026-09-25': '추석', '2026-09-26': '추석 연휴',
+    '2026-10-03': '개천절', '2026-10-05': '대체공휴일', '2026-10-09': '한글날', '2026-12-25': '성탄절',
+    '2027-01-01': '신정', '2027-02-06': '설 연휴', '2027-02-07': '설날', '2027-02-08': '설 연휴',
+    '2027-02-09': '대체공휴일', '2027-03-01': '삼일절', '2027-05-03': '대체공휴일', '2027-05-05': '어린이날',
+    '2027-05-13': '부처님오신날', '2027-06-06': '현충일', '2027-07-17': '제헌절', '2027-07-19': '대체공휴일',
+    '2027-08-15': '광복절', '2027-08-16': '대체공휴일', '2027-09-14': '추석 연휴', '2027-09-15': '추석',
+    '2027-09-16': '추석 연휴', '2027-10-03': '개천절', '2027-10-04': '대체공휴일', '2027-10-09': '한글날',
+    '2027-10-11': '대체공휴일', '2027-12-25': '성탄절', '2027-12-27': '대체공휴일',
+  };
+  const KR_SOLAR_TERMS = [
+    ['소한', 1, 5], ['대한', 1, 20], ['입춘', 2, 4], ['우수', 2, 19], ['경칩', 3, 5], ['춘분', 3, 20],
+    ['청명', 4, 5], ['곡우', 4, 20], ['입하', 5, 5], ['소만', 5, 21], ['망종', 6, 6], ['하지', 6, 21],
+    ['소서', 7, 7], ['대서', 7, 23], ['입추', 8, 7], ['처서', 8, 23], ['백로', 9, 7], ['추분', 9, 23],
+    ['한로', 10, 8], ['상강', 10, 23], ['입동', 11, 7], ['소설', 11, 22], ['대설', 12, 7], ['동지', 12, 22],
+  ];
+  const EDU_TOPICS = [
+    'AI 디지털교과서', '교권 보호', '늘봄학교', '학급당 학생 수', '기간제 교사 수업', '2027학년도 전보',
+    '학생 맞춤형 교육', '학교 안전', '교육과정 개편', '돌봄 교실', '기초학력', '교원 연수',
+  ];
+  // 문자열과 조건만 넘기면 되는 도우미: 조건이 거짓이면 빈 문자열을 돌려 풀에서 빠진다.
+  const ST = (cond, text) => (c) => (cond(c) ? (typeof text === 'function' ? text(c) : text) : '');
+
+  function kstNow() {
+    const now = new Date();
+    return new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+  }
+  function buildDayContext() {
+    const d = kstNow();
+    const ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const dow = d.getDay();
+    const h = d.getHours();
+    const month = d.getMonth() + 1;
+    const dayOfYear = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 86400000);
+    const c = {
+      ymd, dow, month, slot: h < 6 ? 'dawn' : h < 11 ? 'morning' : h < 14 ? 'lunch' : h < 18 ? 'afternoon' : h < 22 ? 'evening' : 'night',
+      isWeekend: dow === 0 || dow === 6, holiday: KR_HOLIDAYS[ymd] || '',
+      season: (month >= 3 && month <= 5) ? 'spring' : (month >= 6 && month <= 8) ? 'summer' : (month >= 9 && month <= 11) ? 'autumn' : 'winter',
+      term: '', nextTerm: '', daysToTerm: 99, weather: '', weatherKind: '',
+      level: 0, balls: 0, exp: 0, hasMember: false, edu: EDU_TOPICS[dayOfYear % EDU_TOPICS.length],
+    };
+    // 절기: 오늘과 ±1일이면 그 절기, 아니면 다음 절기까지 남은 날
+    let best = 99, bestName = '', nextName = '', nextDays = 99;
+    for (const [name, m, dd] of KR_SOLAR_TERMS) {
+      for (const yy of [d.getFullYear(), d.getFullYear() + 1]) {
+        const t = Date.UTC(yy, m - 1, dd);
+        const diff = Math.round((t - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+        if (Math.abs(diff) <= 1 && Math.abs(diff) < best) { best = Math.abs(diff); bestName = name; }
+        if (diff > 0 && diff < nextDays) { nextDays = diff; nextName = name; }
+      }
+    }
+    c.term = bestName; c.nextTerm = nextName; c.daysToTerm = nextDays;
+    return c;
+  }
+  const dayCtx = buildDayContext();
+  function readMemberBits(c) {
+    c.hasMember = !!(points.loaded && points.token);
+    if (!c.hasMember) return;
+    c.level = Number(points.level) || 0;
+    c.balls = Number(points.balls) || 0;
+    c.exp = Number(points.exp) || 0;
+  }
+
+  /* ---------- 스몰토크 100 ---------- */
+  const SMALL_TALK = [
+    // 아침 (8)
+    ST(c => c.slot === 'morning' && !c.isWeekend && !c.holiday, '아침이에요. 오늘 하루도 무리하지 마시고요.'),
+    ST(c => c.slot === 'morning' && c.isWeekend, '주말 아침이에요. 늦잠 자고 커피 한 잔 어때요?'),
+    ST(c => c.slot === 'morning' && c.dow === 1 && !c.holiday, '월요일 아침이에요. 이번 주도 하나씩만 해요.'),
+    ST(c => c.slot === 'morning' && c.dow === 5 && !c.holiday, '금요일 아침이에요. 오늘 하루만 넘기면 주말이에요.'),
+    ST(c => c.slot === 'morning' && c.season === 'winter', '겨울 아침은 해가 늦게 떠요. 서두르지 마세요.'),
+    ST(c => c.slot === 'morning' && !c.isWeekend, '출근길이면 따뜻하게 챙겨 입으세요.'),
+    ST(c => c.slot === 'dawn', '새벽이에요. 아직 꿈속에 있어도 좋아요.'),
+    // 점심 (6)
+    ST(c => c.slot === 'lunch', '점심시간이에요. 밥은 꼭 챙겨 드세요.'),
+    ST(c => c.slot === 'lunch', '점심 드시고 잠깐 걸어 보면 오후가 한결 가벼워요.'),
+    ST(c => c.slot === 'lunch' && c.season === 'winter', '추운 날 점심엔 뜨끈한 국물이 최고죠.'),
+    ST(c => c.slot === 'lunch' && c.season === 'summer', '더운 날 점심엔 시원한 것도 좋아요.'),
+    ST(c => c.slot === 'lunch' && !c.isWeekend, '오전 수업 잘 버티셨어요? 점심 맛있게 드세요.'),
+    // 오후 (6)
+    ST(c => c.slot === 'afternoon', '오후 수업은 유난히 길게 느껴지죠. 잠깐 숨 고르세요.'),
+    ST(c => c.slot === 'afternoon', '오후 3시쯤엔 잠이 쏟아지더라고요. 찬물 한 모금 어때요?'),
+    ST(c => c.slot === 'afternoon' && c.dow === 5, '금요일 오후예요. 맡은 일만 끝내고 일찍 들어가세요.'),
+    ST(c => c.slot === 'afternoon' && !c.isWeekend, '수업 준비하다 지치면 잠깐 창밖도 봐 주세요.'),
+    ST(c => c.slot === 'afternoon', '오후엔 커피보다 물 한 잔이 더 좋아요.'),
+    // 저녁 (7)
+    ST(c => c.slot === 'evening', '저녁이에요. 오늘 하루도 정말 수고 많으셨어요.'),
+    ST(c => c.slot === 'evening', '집에 오시면 제일 먼저 손 씻고 쉬세요.'),
+    ST(c => c.slot === 'evening', '저녁엔 가족과 밥 한 끼라도 같이 드시면 좋아요.'),
+    ST(c => c.slot === 'evening' && c.isWeekend, '주말 저녁이에요. 내일 일 걱정은 잠깐 접어 둬요.'),
+    ST(c => c.slot === 'evening', '오늘도 무사히 하루가 지나갔어요. 그거면 충분해요.'),
+    ST(c => c.slot === 'evening' && c.season === 'winter', '퇴근길 어둡고 미끄러울 수 있어요. 천천히 걸으세요.'),
+    ST(c => c.slot === 'evening', '저녁에 일기 한 줄 써 보는 것도 좋아요.'),
+    // 늦은 밤 (7)
+    ST(c => c.slot === 'night', '늦은 밤이에요. 내일 수업이 있으면 일찍 쉬세요.'),
+    ST(c => c.slot === 'night', '밤새운 날은 다음 날이 더 힘들어요. 오늘은 여기까지!'),
+    ST(c => c.slot === 'night', '잠이 안 오면 휴대폰을 조금 멀리 두고 쉬어 보세요.'),
+    ST(c => c.slot === 'night', '밤에 드는 생각은 낮보다 무거워요. 내일 다시 봐요.'),
+    ST(c => c.slot === 'night' && c.isWeekend, '주말 밤이에요. 밀린 드라마나 영화 한 편 어때요?'),
+    ST(c => c.slot === 'night' && c.season === 'winter', '밤 공기가 차요. 창문 꼭 닫고 주무세요.'),
+    ST(c => c.slot === 'night', '오늘 너무 애썼어요. 내일의 나에게 잘 부탁해요.'),
+    // 주말 (6)
+    ST(c => c.isWeekend && !c.holiday, '주말이에요. 일과 상관없는 일 하나만 해 보세요.'),
+    ST(c => c.dow === 6, '토요일이에요. 밀린 잠부터 채워요.'),
+    ST(c => c.dow === 0 && c.slot === 'afternoon', '일요일 오후예요. 내일 준비는 조금만 하고 쉬세요.'),
+    ST(c => c.isWeekend, '주말에 빨래 돌려 두면 다음 주가 편해요.'),
+    ST(c => c.isWeekend, '주말엔 시장 한 번 돌아보는 것도 기분 전환이 돼요.'),
+    ST(c => c.isWeekend, '주말 시간은 진짜 내 시간이에요. 아무것도 안 해도 괜찮아요.'),
+    // 공휴일·명절 (8)
+    ST(c => !!c.holiday, c => '오늘은 ' + c.holiday + '이에요. 푹 쉬세요.'),
+    ST(c => !!c.holiday, '공휴일인데 일이 생각나면, 잠깐 미뤄도 괜찮아요.'),
+    ST(c => c.holiday === '설날' || c.holiday === '설 연휴', '설이에요. 사람들 사이에선 적당히 빠져나와서 쉬세요.'),
+    ST(c => c.holiday === '추석' || c.holiday === '추석 연휴', '추석이에요. 오랜만에 뵌 분들과 이야기 많이 나눠요.'),
+    ST(c => c.holiday === '어린이날', '어린이날이에요. 우리 반 아이들 얼굴도 한 번 그려 보세요.'),
+    ST(c => c.holiday === '신정', '새해첫날이에요. 올 한 해 부담 갖지 마세요.'),
+    ST(c => c.holiday === '성탄절', '성탄절이에요. 따뜻한 하루 보내세요.'),
+    ST(c => !!c.holiday && c.slot === 'evening', '내일이 평일이면 오늘은 일찍 마무리하세요.'),
+    // 절기·계절 (12)
+    ST(c => c.term === '동지' || c.term === '소한' || c.term === '대한', '한겨울이에요. 손발이 시리면 따뜻한 물 한 잔 어때요?'),
+    ST(c => c.season === 'winter', '겨울엔 해가 짧아요. 오후도 금방 어두워져요.'),
+    ST(c => c.season === 'spring', '봄이 오고 있어요. 봄은 짧으니 눈에 담아 두세요.'),
+    ST(c => c.season === 'spring', '꽃 소식 들리면 가까운 공원이라도 한 번 걸어 보세요.'),
+    ST(c => c.season === 'summer', '여름이에요. 물 자주 드시고 에어컨 바람에 감기 조심하세요.'),
+    ST(c => c.season === 'summer' && c.month === 7, '장마철이에요. 우산 챙기시고 신발 젖지 않게 조심하세요.'),
+    ST(c => c.season === 'autumn', '가을이에요. 하늘이 높아진 만큼 마음도 가벼워지면 좋겠어요.'),
+    ST(c => c.season === 'autumn', '가을엔 걸음하기 좋아요. 점심 뒤 한 바퀴 어때요?'),
+    ST(c => !!c.term, c => '오늘은 ' + c.term + ' 무렵이에요. 절기 한 번 챙겨 보세요.'),
+    ST(c => !c.term && c.daysToTerm <= 7 && !!c.nextTerm, c => '다음 절기는 ' + c.nextTerm + '이에요. 계절이 또 한 걸음 옮겨 가요.'),
+    ST(c => c.month === 2, '새 학년 준비는 2월부터 해도 늦지 않아요.'),
+    ST(c => c.month === 4 || c.month === 9, '학기가 시작되고 한 달쯤 지나면 다들 지쳐요. 물 한 잔 챙기세요.'),
+    // 날씨 (8, 날씨를 받았을 때만)
+    ST(c => c.weatherKind === 'clear', '오늘 하늘 맑아요. 점심시간에 잠깐 나가 보세요.'),
+    ST(c => c.weatherKind === 'cloud', '구름이 조금 있어요. 걷기 좋은 날이에요.'),
+    ST(c => c.weatherKind === 'rain', '비가 와요. 우산 챙기셨어요? 길이 미끄러울 수 있어요.'),
+    ST(c => c.weatherKind === 'snow', '눈이 와요. 미끄러지지 않게 천천히 다니세요.'),
+    ST(c => c.weatherKind === 'cold', '오늘 꽤 추워요. 목도리 하나만 챙기세요.'),
+    ST(c => c.weatherKind === 'hot', '오늘 더워요. 물 자주 드리세요.'),
+    ST(c => c.weatherKind === 'snow', '눈 오는 날엔 아이들이 유난히 신나요. 잠깐 같이 나가 볼래요?'),
+    // 교육 이슈 (10)
+    ST(() => true, c => '요즘은 ' + c.edu + ' 얘기가 많이 들려요.'),
+    ST(c => c.edu === '교권 보호', '교권 보호 얘기는 해가 바뀌어도 끝나지 않아요. 오늘은 푹 쉬세요.'),
+    ST(c => c.edu === '늘봄학교', '늘봄학교 준비로 일손이 부족하시죠. 오늘은 하나만 내려놓으세요.'),
+    ST(c => c.edu === '학급당 학생 수', '학급당 학생 수 얘기가 나오면 예전 학급이 생각나실 거예요.'),
+    ST(c => c.edu === '기간제 교사 수업', '기간제 교사 수업 얘기까지 나오면 머리가 아프실 때가 있어요. 잠깐 숨 고르세요.'),
+    ST(c => c.edu === '2027학년도 전보', '2027학년도 전보 준비는 조금씩 하고 계세요? 서류는 미리 챙겨 두면 마음이 놓여요.'),
+    ST(c => c.edu === 'AI 디지털교과서', 'AI 디지털교과서 쓰시는 느낌은 어때요? 잘 안 맞으면 안 쓰셔도 돼요.'),
+    ST(c => c.edu === '학교 안전', '학교 안전 소식은 마음이 무거워요. 오늘은 따뜻한 한 끼라도 챙기세요.'),
+    ST(c => c.edu === '기초학력', '기초학력은 아이들마다 출발선이 달라요. 선생님 한 학년이면 충분해요.'),
+    // 회원 개인화 (16)
+    ST(c => !c.hasMember, '회원번호가 없어도 기본 정보는 다 볼 수 있어요. 회원증에서 바로 만들 수 있어요.'),
+    ST(c => c.hasMember && c.level === 0, '회원번호를 만드셨네요. 설문 1스테이지를 마치면 Lv.1이 열려요.'),
+    ST(c => c.hasMember && c.level === 1, 'Lv.1이에요. 역대자료가 열려 있어요. 궁금한 학교를 눌러 보세요.'),
+    ST(c => c.hasMember && c.level === 2, 'Lv.2예요. AI 상담과 학교 비교 기능도 쓸 수 있어요.'),
+    ST(c => c.hasMember && c.level === 0 && c.balls >= 100, '배구공이 100개나 모여 있어요. 설문 1스테이지와 함께 확인해 보세요.'),
+    ST(c => c.hasMember, c => '지금 배구공은 ' + fmtNum(c.balls) + '개예요. 스토어에서 쓸 수 있어요.'),
+    ST(c => c.hasMember && c.exp > 0, c => '경험치는 ' + fmtNum(c.exp) + ' EXP예요.'),
+    ST(c => c.hasMember, '오늘은 볼리와 이야기해 봤어요? 궁금한 건 언제든 물어보세요.'),
+    ST(c => c.hasMember, '회원증 화면에서 내 회원번호와 받은 배구공을 볼 수 있어요.'),
+    ST(c => c.hasMember, '동료에게 초대 링크를 보내면 1명당 배구공이 쌓여요.'),
+    ST(c => c.hasMember && c.level === 2, '경험치가 400이 되면 Lv.3이 열려요.'),
+    ST(c => c.hasMember && c.balls === 0, '배구공은 설문 1~5스테이지에서 모을 수 있어요.'),
+    ST(c => c.hasMember, '학교를 구독해 두면 내 목록에서 한 번에 볼 수 있어요.'),
+    ST(c => c.hasMember, '내 접수 상태는 볼리 창의 📋 칩에서 볼 수 있어요.'),
+    ST(c => !c.hasMember, '회원증에서 회원번호를 만들면 구독과 저장이 열려요.'),
+    // 선생님 응원 (12)
+    ST(() => true, '오늘도 교실 버텨 내셨어요. 그거면 충분해요.'),
+    ST(() => true, '수업 준비에 치이셨다면 잠깐 눈 감고 쉬세요.'),
+    ST(() => true, '아이들보다 선생님이 먼저 지치면 안 돼요. 한숨 돌리세요.'),
+    ST(() => true, '어제보다 오늘 조금만 덜 바빴으면 좋겠어요.'),
+    ST(() => true, '일은 끝이 없어요. 오늘의 끝은 오늘 정하세요.'),
+    ST(() => true, '누군가는 선생님 덕분에 학교에 갑니다.'),
+    ST(() => true, '잘하고 계세요. 꼭 그래요.'),
+    ST(() => true, '힘든 날은 볼리에게 한 말이라도 털어놓으세요.'),
+    ST(() => true, '쉬는 것도 일의 일부예요.'),
+    ST(() => true, '오늘 한 일 중에 잘한 것 하나만 꼽아 보세요.'),
+    ST(() => true, '선생님 하루는 남들보다 길어요. 스스로를 너무 몰아붙이지 마세요.'),
+    ST(() => true, '비 오는 날도 맑은 날도 교실은 똑같이 돌아가요. 고생 많으세요.'),
+  ];
+
+  const SMALL_TALK_SEEN_KEY = 'beagu-bolly-smalltalk-seen-v1';
+  let smallTalkCursor = Math.floor(Date.now() / 3600000);
+  function smallTalkSeen() {
+    try { const v = JSON.parse(localStorage.getItem(SMALL_TALK_SEEN_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; }
+  }
+  function rememberSmallTalk(i) {
+    try { const v = smallTalkSeen().filter(x => x !== i); v.push(i); localStorage.setItem(SMALL_TALK_SEEN_KEY, JSON.stringify(v.slice(-24))); } catch (_) {}
+  }
+  function pickSmallTalk(c) {
+    const ctx = c || dayCtx;
+    readMemberBits(ctx);
+    const pool = [];
+    SMALL_TALK.forEach((fn, i) => { let t = ''; try { t = String(fn(ctx) || '').trim(); } catch (_) { t = ''; } if (t) pool.push({ i, t }); });
+    if (!pool.length) return '';
+    const seen = smallTalkSeen();
+    const fresh = pool.filter(p => !seen.includes(p.i));
+    const pick = (fresh.length ? fresh : pool)[(smallTalkCursor++) % (fresh.length || pool.length)];
+    rememberSmallTalk(pick.i);
+    return pick.t;
+  }
+
+  /* ---------- 날씨(한국일 때만) — 실패하면 조용히 건너뛴다 ---------- */
+  let weatherTried = false;
+  async function loadWeatherBrief() {
+    if (weatherTried) return;
+    weatherTried = true;
+    try {
+      const res = await fetch('https://wttr.in/?format=j1', { cache: 'no-store' });
+      if (!res.ok) return;
+      const d = await res.json();
+      const area = (d.nearest_area || [])[0] || {};
+      const country = area.country && area.country[0] ? String(area.country[0].value) : '';
+      if (!/korea|대한민국/i.test(country)) return;
+      const cur = (d.current_condition || [])[0] || {};
+      const t = Math.round(Number(cur.temp_C));
+      if (!Number.isFinite(t)) return;
+      const wc = Number(cur.weatherCode);
+      const kind = wc === 113 ? 'clear' : wc === 116 ? 'cloud' : (wc === 119 || wc === 122) ? 'cloud' : (wc >= 176 && wc <= 302) ? 'rain' : (wc >= 326 && wc <= 395) ? 'snow' : (wc >= 200 && wc <= 232) ? 'rain' : '';
+      const desc = kind === 'clear' ? '맑아요' : kind === 'cloud' ? '구름이 조금 있어요' : kind === 'rain' ? '비가 와요' : kind === 'snow' ? '눈이 와요' : '';
+      dayCtx.weather = desc ? ('지금 바깥은 ' + t + '°C, ' + desc + '.') : ('지금 바깥은 ' + t + '°C예요.');
+      dayCtx.weatherKind = kind || (t <= 0 ? 'cold' : t >= 30 ? 'hot' : '');
+      if (state.open && state.chat.length === 1 && state.chat[0] && state.chat[0].role === 'bot') {
+        state.chat[0].text = dailyGreeting();
+        render();
+      }
+    } catch (_) {}
+  }
+
+  function dailyGreeting() {
+    const c = dayCtx;
+    const dowName = ['일', '월', '화', '수', '목', '금', '토'][c.dow];
+    const bits = [];
+    bits.push(c.holiday ? '오늘은 ' + c.holiday + '이에요.' : (c.isWeekend ? '오늘은 ' + dowName + '요일, 주말이에요.' : '오늘은 ' + dowName + '요일이에요.'));
+    if (c.term) bits.push('오늘은 ' + c.term + ' 무렵이에요.');
+    if (c.weather) bits.push(c.weather);
+    bits.push('요즘은 ' + c.edu + ' 얘기가 자주 들려요.');
+    return '안녕하세요, 선생님! ' + bits.join(' ') + ' 웹사이트 이용 중 불편한 점이나 회원증 문제가 있으면 바로 말해 주세요. 학교·배구지수 질문도 여기서 답해 드려요.';
+  }
+
   const PROACTIVE_LINES = [
     () => '선생님의 비서 볼리예요!',
+    () => pickSmallTalk(),
     () => (points.loaded && Number.isFinite(points.exp) && Number.isFinite(points.balls)
       ? '지금 경험치는 ' + points.exp.toLocaleString('ko-KR') + ' EXP, 배구공은 ' + points.balls.toLocaleString('ko-KR') + '개예요 🏐' : ''),
     () => '메뉴의 챌린지에서는 동료 초대와 미션을 할 수 있어요!',
@@ -993,7 +1239,8 @@
     const chips = QUICK_CHIPS.slice();
     // v2.02.28p: 이 기기에 옛 방문 기록(visitor_id)이 있으면 링크 없이도 한 번에 되찾을 수 있게 입구를 띄운다.
     if (legacyVisitorId()) chips.push({ label: '🔗 이 기기 기록으로 회원번호 찾기', act: 'legacy-device' });
-    state.chat = [{ role: 'bot', text: '웹사이트를 이용하다 불편한 점이나 회원증 문제가 있으면 저에게 바로 알려 주세요! (학교·배구지수 질문도 여기서 바로 답해 드려요)', chips }];
+    state.chat = [{ role: 'bot', text: dailyGreeting(), chips }];
+    void loadWeatherBrief();
   }
 
   /* ---------- v2.02.28p 옛 초대링크 · 같은 기기 기록으로 회원번호 되찾기 ----------
