@@ -69,7 +69,14 @@ function nearbyPage(ordered,offset,manual=false){
  if(!Number.isSafeInteger(offset)||offset<0||(!manual&&offset>=240))return [];
  return ordered.slice(offset,manual?offset+12:Math.min(240,offset+12));
 }
-const API=Object.freeze({nearbyRows,nearbyPage,recommendSize,recommendPct,directoryIndex,minLevel,modeAllowed,historicalScore,recommendHistorical,recommendationRows});
+// v2.02.28s: 학교 상세 하단은 주변학교 2개만 미리 보여 주고 무한스크롤을 없앤다.
+const NEARBY_PREVIEW=2;
+function nearbyPreview(ordered,limit=NEARBY_PREVIEW){
+ if(!Array.isArray(ordered))return [];
+ const n=Number.isSafeInteger(limit)&&limit>=0?limit:NEARBY_PREVIEW;
+ return ordered.slice(0,n);
+}
+const API=Object.freeze({nearbyRows,nearbyPage,nearbyPreview,NEARBY_PREVIEW,recommendSize,recommendPct,directoryIndex,minLevel,modeAllowed,historicalScore,recommendHistorical,recommendationRows});
 if(typeof module==='object'&&module.exports){module.exports=API;return;}
 const root=window,doc=document,reportHost=doc.getElementById('reportSimilarSchools');
 const host=reportHost|| (doc.getElementById('beaguRegionPersonalFeed')?doc.createElement('section'):null);
@@ -313,56 +320,48 @@ async function refresh(){
 // Desktop detail only. Keep the right-hand recommendation stream independent.
 const desktop=column&&root.matchMedia('(min-width: 1024px)');
 let nearbyStop=()=>{};
+// v2.02.28s: 학교 상세 하단 개편 — 주변학교 무한스크롤을 없애고 2개만 보여 준다.
+// 나머지는 오른쪽 「닮은 학교」 추천과 검색으로 안내한다(링크는 아래 「학교 더 찾아보기」).
 function showNearby(){
  nearbyStop();
  if(!desktop?.matches||!input||!reportHost||doc.hidden)return;
  const seq=serial,source=input,{snapshot,directory,generatedAt}=source;
- let offset=0,loading=false,ordered,stopped=false,watcher;
+ let loading=false,stopped=false;
  const section=el('section','nearby-schools'),heading=el('h3','','주변학교');
  section.id='reportNearbySchools';heading.id='nearbyHeading';section.setAttribute('aria-labelledby',heading.id);
  const note=el('p','discovery-status','같은 시군구와 교육지원청의 학교부터 보여드립니다.'),
-       list=el('div','discovery-card-grid'),next=el('button','discovery-more','주변학교 더 보기');
- next.type='button';next.setAttribute('aria-controls','nearbyCards');list.id='nearbyCards';
- section.append(heading,note,list,next);
+       list=el('div','discovery-card-grid'),more=el('a','nearby-more','학교 더 찾아보기');
+ more.href='search.html';more.hidden=true;list.id='nearbyCards';
+ section.append(heading,note,list,more);
  column.insertBefore(section,footer);
  const still=()=>!stopped&&source===input&&desktop.matches&&section.isConnected&&current(seq,snapshot);
- nearbyStop=()=>{stopped=true;watcher?.disconnect();section.remove();};
- async function load(manual){
-  if(loading||!still()||(!manual&&offset>=240))return;
-  loading=true;next.disabled=true;watcher?.disconnect();
+ nearbyStop=()=>{stopped=true;section.remove();};
+ async function load(){
+  if(loading||!still())return;
+  loading=true;
   try{
-   if(!ordered){
-    const area=await root.BeaguPublicMetricCompare?.directoryAreas?.(generatedAt).catch(()=>null);
-    if(!still())return;
-    ordered=nearbyRows(snapshot.id,directory,area);
-    const district=area?.school(snapshot.id)?.district;
-    if(!district||district==='기초자치단체 없음 · 전체 학교')note.textContent='교육지원청과 시도 기준으로 학교를 보여드립니다.';
-   }
+   const area=await root.BeaguPublicMetricCompare?.directoryAreas?.(generatedAt).catch(()=>null);
+   if(!still())return;
+   const ordered=nearbyRows(snapshot.id,directory,area);
+   const district=area?.school(snapshot.id)?.district;
+   if(!district||district==='기초자치단체 없음 · 전체 학교')note.textContent='교육지원청과 시도 기준으로 학교를 보여드립니다.';
    if(snapshot.level){
     const verified=await verify(snapshot);
     if(!still())return;
     if(verified!==snapshot.level){publicFallback();return;}
    }
-   const batch=nearbyPage(ordered,offset,manual).map(row=>({id:row.id,card:card({...row,kind:'nearby'},snapshot)}));
+   const batch=nearbyPreview(ordered).map(row=>({id:row.id,card:card({...row,kind:'nearby'},snapshot)}));
    if(!still())return;
-   list.append(...batch.map(x=>x.card));offset+=batch.length;
-   next.hidden=offset>=ordered.length;
+   list.append(...batch.map(x=>x.card));
    if(!batch.length)return;
+   more.hidden=false;
    publicBatch(batch,still,list);
    await root.BeaguHomeFeedCard.hydrate(batch,'school',still);
   }catch{
-   if(still())next.textContent='주변학교 다시 불러오기';
-   return;
-  }finally{loading=false;next.disabled=false;}
-  if(still()&&!next.hidden&&offset<240)watcher?.observe(next);
+   if(still())note.textContent='주변학교를 불러오지 못했습니다.';
+  }finally{loading=false;}
  }
- next.addEventListener('click',()=>void load(true));
- if(typeof IntersectionObserver==='function'){
-  watcher=new IntersectionObserver(entries=>{
-   if(entries.some(e=>e.isIntersecting))void load(false);
-  },{rootMargin:'240px 0px'});
-  watcher.observe(section);
- }else void load(false);
+ void load();
 }
 desktop?.addEventListener('change',showNearby);
 more.addEventListener('click',()=>input?void append():void refresh());

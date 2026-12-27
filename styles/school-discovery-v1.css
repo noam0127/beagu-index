@@ -64,3 +64,8 @@ body.beagu-page-report #reportSimilarSchools .discovery-card-grid>.school-card.b
  #reportNearbySchools .discovery-more:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
  body.beagu-page-report #reportNearbySchools #nearbyCards>.school-card.beagu-feed-card[data-feed-compact]{content-visibility:auto;contain-intrinsic-size:auto 220px}
 }
+
+/* v2.02.28s: 주변학교는 2개 미리보기만 — 무한스크롤 없음, 검색 링크만 아래에 둔다 */
+#reportNearbySchools .nearby-more{display:inline-block;margin:10px 2px 0;font-size:13px;font-weight:700;color:#244477;text-decoration:none}
+#reportNearbySchools .nearby-more:hover{text-decoration:underline}
+#reportNearbySchools .nearby-more:focus-visible{outline:3px solid #2563eb;outline-offset:2px;border-radius:4px}

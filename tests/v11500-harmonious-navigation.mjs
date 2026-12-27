@@ -307,13 +307,14 @@ assert.ok(panelClicks.includes("else target.scrollIntoView({block:'start',behavi
 assert.doesNotMatch(panelClicks,/history\.replaceState/);
 
 
- // Lv3 preview is informational only. Existing verified tiers and their rotary picker remain unchanged.
+ // v2.02.28s: Lv.3(경험치 400 EXP) open — fourth level card + agent guides regenerated.
  {
   const html=read('levels.html'),agent=JSON.parse(read('agents/levels.json')),markdown=read('agents/levels.md');
-  const preview=html.match(/<section class="beagu-level-guide-flow" data-guide-planned="3"[\s\S]*?<\/section>/)?.[0];
-  assert.ok(preview,'standalone Lv3 preview');
-  assert.deepEqual([...html.matchAll(/<article class="beagu-level-guide-card" data-tier="([0-9]+)"/g)].map(m=>m[1]),['0','1','2']);
-  assert.match(preview,/LEVEL 3 · 개발 중/);assert.match(preview,/현재 열람 권한은 Lv\.0~2 그대로/);
-  assert.doesNotMatch(preview,/<(?:a|button|input|form)\b|\bdata-tier=/);
-  for(const label of ['LEVEL 3 · 개발 중','관심 프로필','기습설문','제공 시점은 확정되지 않았습니다']){assert.ok(agent.content.includes(label));assert.ok(markdown.includes(label));}
+  assert.deepEqual([...html.matchAll(/<article class="beagu-level-guide-card" data-tier="([0-9]+)"/g)].map(m=>m[1]),['0','1','2','3']);
+  const lv3=html.match(/<article class="beagu-level-guide-card" data-tier="3"[\s\S]*?<\/article>/)?.[0];
+  assert.ok(lv3,'Lv.3 card');
+  assert.match(lv3,/LEVEL 3/);assert.match(lv3,/경험치\(EXP\) 400/);assert.match(lv3,/네온/);assert.match(lv3,/역대 주관식 정보/);assert.match(lv3,/댓글/);
+  assert.doesNotMatch(html,/LEVEL 3 · 개발 중|현재 열람 권한은 Lv\.0~2 그대로/);
+  assert.ok(html.includes('<span>400 EXP · Lv.3</span>'));
+  for(const label of ['LEVEL 3','400','네온','역대 주관식 정보']){assert.ok(agent.content.includes(label));assert.ok(markdown.includes(label));}
  }
