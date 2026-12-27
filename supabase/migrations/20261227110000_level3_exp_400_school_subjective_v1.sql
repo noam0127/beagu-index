@@ -372,9 +372,9 @@ begin
   if s ~ '[0-9<>@]' or s ~ 'https?://|www\.' then return false; end if;
   if s ~ '["'']|[()\[\]{}]' then return false; end if;
   -- 특정인 호칭(이름+선생님/쌤), 학교명, 1인칭, 시점·사건 단서 금지
-  if s ~ '[가-힣]{1,4}\s?(선생님|쌤|교사)' then return false; end if;
+  if s ~ '[가-힣]{2,4}(선생님|쌤)' then return false; end if;
   if s ~ '[가-힣]{2,6}(초등학교|중학교|고등학교|초교|유치원)' or s ~ '[가-힣]{2,4}초([^등]|$)' then return false; end if;
-  if s ~ '제가|저는|내가|나는|우리 반|담임' then return false; end if;
+  if s ~ '(^|[^가-힣])(제가|저는|내가|나는)([^가-힣]|$)|우리 반|담임' then return false; end if;
   if s ~ '어제|오늘|그날|지난주|이번 주|지난달' then return false; end if;
   return true;
 end $$;

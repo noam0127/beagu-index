@@ -168,7 +168,7 @@
       var item = items[i];
       var li = el('li', 'school-notes-item');
       var year = el('span', 'school-notes-year', String(item.year));
-      var dash = el('span', 'school-notes-dash', '-');
+      var dash = el('span', 'school-notes-dash', ' - ');
       dash.setAttribute('aria-hidden', 'true');
       var sentence = el('span', 'school-notes-sentence', item.sentence);
       li.append(year, dash, sentence);

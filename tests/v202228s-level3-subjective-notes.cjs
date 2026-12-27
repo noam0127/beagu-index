@@ -59,7 +59,7 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
   const js = read('js/school-subjective-notes-v1.js');
   const css = read('styles/school-subjective-notes-v1.css');
   check('notes js: 별도 파일 · 엔드포인트 beagu-school-subjective-v1', js.includes("functions/v1/beagu-school-subjective-v1") && js.includes("SECTION_ID = 'reportSchoolNotes'"));
-  check('notes js: 한 줄 형식 「연도 - 요약」', js.includes("el('span', 'school-notes-year', String(item.year))") && js.includes("el('span', 'school-notes-dash', '-')") && js.includes("el('span', 'school-notes-sentence', item.sentence)") && js.includes("text: year + ' - ' + sentence"));
+  check('notes js: 한 줄 형식 「연도 - 요약」', js.includes("el('span', 'school-notes-year', String(item.year))") && js.includes("el('span', 'school-notes-dash', ' - ')") && js.includes("el('span', 'school-notes-sentence', item.sentence)") && js.includes("text: year + ' - ' + sentence"));
   check('notes js: 안내 한 줄(자연스러운 한국어)', js.includes('남긴 내용은 먼저 저장한 뒤 AI가 요약하고 검토해서 게시해요.') && !js.includes('하게 됩니다') && !js.includes('바랍니다'));
   check('notes js: Lv.3 잠금 안내 + 레벨업 안내 링크', js.includes('역대 주관식 정보와 댓글은 Lv.3부터 볼 수 있어요.') && js.includes('lockLink.href = \'levels.html\'') && js.includes("'LEVEL3_REQUIRED'"));
   check('notes js: 서버 게이팅 응답 + 미배포/실패 폴백(안내만)', js.includes("parsed.error === 'LEVEL3_REQUIRED'") && js.includes('res.status === 404') && js.includes('지금은 역대 주관식 정보를 불러올 수 없어요. 잠시 뒤 다시 확인해 주세요.'));
