@@ -52,7 +52,7 @@
    </div>
    <div id="beaguLegacyRecoverRow" style="display:grid;gap:6px;margin-top:2px;padding-top:12px;border-top:1px solid #dbe5f3">
     <button type="button" id="beaguLegacyRecoverToggle" style="width:100%;min-height:44px;border:1px solid #dbe5f3;border-radius:12px;background:#fff;color:#17325c;font:inherit;font-size:14px;font-weight:700;cursor:pointer">🔗 예전 초대링크로 회원번호 찾기</button>
-    <div id="beaguLegacyRecoverPanel" hidden style="display:grid;gap:6px">
+    <div id="beaguLegacyRecoverPanel" hidden style="gap:6px">
      <input id="beaguLegacyRef" type="password" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="옛 초대링크 주소 또는 8자리 코드" aria-label="옛 초대링크 주소 또는 8자리 코드" style="width:100%;min-height:44px;padding:0 12px;border:1px solid #c9d8f1;border-radius:12px;font:inherit;font-size:14px;box-sizing:border-box">
      <button type="button" id="beaguLegacyRecoverSubmit" style="width:100%;min-height:44px;border:1px solid #28599f;border-radius:12px;background:#28599f;color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer">회원번호 되찾기</button>
      <button type="button" id="beaguLegacyRecoverDevice" hidden style="width:100%;min-height:44px;border:1px solid #c9d8f1;border-radius:12px;background:#f4f8ff;color:#28599f;font:inherit;font-size:14px;font-weight:700;cursor:pointer">이 기기 기록으로 바로 찾기</button>
@@ -933,7 +933,7 @@
  const legacyDevice=modal.querySelector('#beaguLegacyRecoverDevice');
  const legacyVisitor=()=>{try{const v=String(localStorage.getItem('beagu-visitor-v1')||'').trim().toLowerCase();return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v)?v:'';}catch(_){return '';}};
  const legacyExtract=(text)=>{const raw=String(text||'').trim().slice(0,400);if(!raw)return '';let m=raw.match(/[?&](?:ref|invite)=([A-Za-z0-9_-]{8}|[a-fA-F0-9]{64})(?![A-Za-z0-9_-])/);if(m)return m[1];m=raw.match(/#([A-Za-z0-9_-]{8}|[a-fA-F0-9]{64})(?![A-Za-z0-9_-])/);if(m)return m[1];m=raw.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/);if(m)return m[0].toLowerCase();m=raw.match(/\b[a-fA-F0-9]{64}\b/);if(m)return m[0].toLowerCase();if(/^[A-Za-z0-9_-]{8}$/.test(raw)&&/[0-9]/.test(raw)&&/[A-Za-z]/.test(raw))return raw;return '';};
- if(legacyToggle&&legacyPanel){legacyToggle.addEventListener('click',()=>{legacyPanel.hidden=!legacyPanel.hidden;if(legacyDevice)legacyDevice.hidden=!legacyVisitor();if(!legacyPanel.hidden&&legacyRef)try{legacyRef.focus();}catch(_){}});}
+ if(legacyToggle&&legacyPanel){legacyToggle.addEventListener('click',()=>{legacyPanel.hidden=!legacyPanel.hidden;legacyPanel.style.display=legacyPanel.hidden?'':'grid';if(legacyDevice)legacyDevice.hidden=!legacyVisitor();if(!legacyPanel.hidden&&legacyRef)try{legacyRef.focus();}catch(_){}});}
  async function recoverLegacyInModal(payload){
   if(busy)return;
   const dialog=dialogRevision,revision=authRevision,startToken=stored();

@@ -55,8 +55,8 @@ const trusting=require('./helpers/release-contract.cjs').hasFeature('trustAndPri
 const pages=['home.html','search.html','statistics.html','games.html','challenge.html','school-report.html','faq.html','culture-reports.html','search-lv1.html','levels.html','survey.html','release-policy.html','about.html','ai-guide.html','research.html','methodology.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','arcade-history.html'];
 const links=['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
 const labels=['둘러보기','지역검색','학교비교','교직문화 리포트','Q&A','챌린지','플레이','안내','AI 활용','커뮤니티'];
-const staticMenuLabels=['💬 기본대화','🧭 둘러보기',...labels.slice(1,6),'회원증','스토어',...labels.slice(6)];
-const staticLinks=['index.html','home.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','member-card.html','store.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community']; // v2.02.28f: 정적 내비 현행화
+const staticMenuLabels=['💬 기본대화','🧭 둘러보기','📝 설문참여',...labels.slice(1,6),'회원증','스토어',...labels.slice(6)];
+const staticLinks=['index.html','home.html','participate.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','member-card.html','store.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community']; // v2.02.28s: 설문참여 메뉴(배치 11차) 정적 내비 현행화
 // v1.18.00 approved human navigation; robots retain the original static routes and labels.
 const uiHotfix=require('./helpers/release-contract.cjs').compare(JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version,'v1.18.00')>=0;
 const mobileIntegrated=require('./helpers/release-contract.cjs').compare(JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version,'v1.20.10')>=0;
@@ -64,10 +64,10 @@ const unifiedMenu=require('./helpers/release-contract.cjs').compare(require('../
 const unifiedLauncher=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.31.01')>=0;
 const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
 const surveyMenuLabel=require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'통계':'조사 참여';
-const mobileVisible=['index.html','home.html','recent-schools.html',...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'member-card.html','store.html','survey.html',links[3],'guide.html',links[9]];
+const mobileVisible=['index.html','home.html','participate.html','recent-schools.html',...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'member-card.html','store.html','survey.html',links[3],'guide.html',links[9]];
 // v2.02.25: 「나의 기록」은 회원번호로 로그인한 회원에게만 보이므로 비회원 메뉴의 보이는 목록에서는 빠진다.
 const mobileGuestVisible=mobileVisible.filter(x=>x!=='recent-schools.html');
-const mobileLabels=[...(mergedDiscovery?['기본대화','둘러보기','나의 기록']:['기본대화','둘러보기','학교검색','나의 기록','지역검색']),'비교','플레이','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내','커뮤니티카리브해매너티 · YouTube'];
+const mobileLabels=[...(mergedDiscovery?['기본대화','둘러보기','설문참여','나의 기록']:['기본대화','둘러보기','설문참여','학교검색','나의 기록','지역검색']),'비교','플레이','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내','커뮤니티카리브해매너티 · YouTube'];
 const mobileHidden=minimal=>[...(mergedDiscovery?[links[1]]:[]),links[4],links[7],links[8],...(minimal?['methodology.html','release-policy.html']:[])];
 const mobileHiddenLabels=minimal=>[...(mergedDiscovery?[labels[1]]:[]),labels[4],labels[7],labels[8],...(minimal?['자료 해석','공개 정책']:[])];
 const staticLabels=file=>staticMenuLabels;
@@ -655,7 +655,8 @@ const server=http.createServer((req,res)=>{
    }
    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),true,'public percentile stays visible in basics');
    strictAssert.equal(await page.locator('#reportReferenceFacts .report-reference-value').count(),3,'Lv0 has three fixed locked rows');
-   strictAssert.deepEqual(await page.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 LV.2','🔒 LV.2','🔒 LV.2']);
+   // v2.02.28o 배치 14차: 승진 가산점 참고는 전 레벨 공개(공개 지정 목록 기준) — 행정동 공시가격·0904 참여율만 Lv.2 잠금.
+   strictAssert.deepEqual(await page.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 LV.2','🔒 LV.2','해당 없음']);
    strictAssert.ok(await page.evaluate(()=>{
     const hero=document.getElementById('reportSchoolBasics'),basic=document.getElementById('reportBasicCard'),
      facts=document.getElementById('reportPublicBasics2026'),reference=document.getElementById('reportReferenceFacts'),
@@ -888,7 +889,7 @@ const server=http.createServer((req,res)=>{
        await p.locator('#reportDockBasic').click();
        await p.locator('#tier0').click();
        strictAssert.equal(await facilities.locator('[data-facility-year], [data-facility-key="vice"]').count(),0,'downgrade removes protected icon and vice data');
-       strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 LV.2','🔒 LV.2','🔒 LV.2'],'downgrade clears protected values');
+       strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 LV.2','🔒 LV.2','해당 없음'],'downgrade clears protected values');
        strictAssert.equal(await p.locator('#historyYears .report-body').count(),0,'downgrade clears protected 2026 year plot data from DOM');
        holdReference=true;
        const requested=p.waitForRequest(request=>request.url().endsWith('/beagu-level-api')&&request.method()==='POST'&&request.postDataJSON()?.includeSeptemberParticipation2023===true);
@@ -896,8 +897,8 @@ const server=http.createServer((req,res)=>{
        // Release a response after the viewer has switched back to Lv0.
        await p.locator('#tier0').click();
        holdReference=false;if(releaseReference)releaseReference();
-       await p.waitForFunction(()=>[...document.querySelectorAll('#reportReferenceFacts .report-reference-value')].every(el=>el.textContent==='🔒 LV.2'));
-       strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 LV.2','🔒 LV.2','🔒 LV.2'],'late signed response cannot restore downgraded facts');
+       await p.waitForFunction(()=>[...document.querySelectorAll('#reportReferenceFacts .report-reference-value')].map(el=>el.textContent).join('|')==='🔒 LV.2|🔒 LV.2|해당 없음');
+       strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 LV.2','🔒 LV.2','해당 없음'],'late signed response cannot restore downgraded facts');
      }
      console.log('PASS detail navigation, multi-year disclosure and authenticated scope Lv.'+tier+' '+width+'px');
     }finally{if(releaseReference)releaseReference();await fixture.close()}
@@ -924,8 +925,10 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#schoolTab').getAttribute('aria-selected'),'false');
    assert.equal(await region.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
    assert.equal(await region.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(36, 88, 211)');
-   const prompt=page.locator('#publicSortLevelHelp');assert.equal(await prompt.isVisible(),true);assert.ok((await prompt.innerText()).includes('Lv.1 정렬 7종 · Lv.2 정렬 3종 추가'));assert.equal(await prompt.locator('a').getAttribute('href'),'search-lv1.html');assert.equal(await page.locator('#publicSort option:disabled').count(),10);
-   const publicSortOptions=await page.locator('#publicSort option').evaluateAll(options=>options.map(o=>({key:o.value,disabled:o.disabled,group:o.parentElement.label})));strictAssert.equal(publicSortOptions.length,13);strictAssert.deepEqual(publicSortOptions.filter(o=>!o.disabled).map(o=>o.key),['address','school_name','like_count']);strictAssert.deepEqual(publicSortOptions.filter(o=>o.disabled&&o.group.includes('LV.1')&&!['september_participation_rate','promotion_designation'].includes(o.key)).map(o=>o.key),['beagu_percentile_2026','beagu_percentile_mean','student_count','junior_teacher_ratio','male_teacher_ratio','game_points','view_count']);strictAssert.deepEqual(publicSortOptions.filter(o=>o.disabled&&(o.group.includes('LV.2')||['september_participation_rate','promotion_designation'].includes(o.key))).map(o=>o.key),['september_participation_rate','promotion_designation','housing_price_won']);strictAssert.deepEqual(publicSortOptions.slice(publicSortOptions.findIndex(o=>o.key==='male_teacher_ratio'),publicSortOptions.findIndex(o=>o.key==='male_teacher_ratio')+3).map(o=>o.key),['male_teacher_ratio','september_participation_rate','promotion_designation']);
+   const prompt=page.locator('#publicSortLevelHelp');assert.equal(await prompt.isVisible(),true);assert.ok((await prompt.innerText()).includes('Lv.1 정렬 7종 · Lv.2 정렬 2종 추가 · 승진 가산점은 비회원부터 공개'));assert.equal(await prompt.locator('a').getAttribute('href'),'search-lv1.html');assert.equal(await page.locator('#publicSort option:disabled').count(),9);
+   const publicSortOptions=await page.locator('#publicSort option').evaluateAll(options=>options.map(o=>({key:o.value,disabled:o.disabled,group:o.parentElement.label})));strictAssert.equal(publicSortOptions.length,13);
+   // v2.02.28o 배치 14차: 승진 가산점 정렬은 비회원(0단계)부터 사용 가능.
+   strictAssert.deepEqual(publicSortOptions.filter(o=>!o.disabled).map(o=>o.key),['address','school_name','promotion_designation','like_count']);strictAssert.deepEqual(publicSortOptions.filter(o=>o.disabled&&o.group.includes('LV.1')&&!['september_participation_rate','promotion_designation'].includes(o.key)).map(o=>o.key),['beagu_percentile_2026','beagu_percentile_mean','student_count','junior_teacher_ratio','male_teacher_ratio','game_points','view_count']);strictAssert.deepEqual(publicSortOptions.filter(o=>o.disabled&&(o.group.includes('LV.2')||['september_participation_rate','promotion_designation'].includes(o.key))).map(o=>o.key),['september_participation_rate','housing_price_won']);strictAssert.deepEqual(publicSortOptions.slice(publicSortOptions.findIndex(o=>o.key==='male_teacher_ratio'),publicSortOptions.findIndex(o=>o.key==='male_teacher_ratio')+3).map(o=>o.key),['male_teacher_ratio','september_participation_rate','game_points']);
    const compact=await prompt.evaluate(el=>({height:el.getBoundingClientRect().height,padding:getComputedStyle(el).paddingTop,border:getComputedStyle(el).borderTopWidth,font:parseFloat(getComputedStyle(el).fontSize)}));assert.ok(compact.height<=64&&compact.padding==='0px'&&compact.border==='0px'&&compact.font>=12,'compact upgrade '+JSON.stringify(compact));
    const layout=await page.locator('#regionPanel').evaluate(el=>({display:getComputedStyle(el).display,cols:getComputedStyle(el).gridTemplateColumns.trim().split(' ').length,width:el.clientWidth,scroll:el.scrollWidth,selectWidths:[...el.querySelectorAll(':scope > .field-group select')].map(x=>x.getBoundingClientRect().width),sticky:getComputedStyle(el).position}));
    if(width>=1100){assert.equal(layout.display,'flex','desktop region navigator is a single-column flex panel');assert.equal(layout.sticky,'sticky','desktop region navigator follows scroll');assert.ok(layout.selectWidths.every(w=>w>=Math.min(170,layout.width-60)),'search selects retain readable width');}

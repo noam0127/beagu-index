@@ -187,7 +187,8 @@ async function search(page,level){
   await waitText(page,'#memberCardNumber',code);
   assert.equal(await page.locator('#memberCardLevelTag').innerText(),'Lv.1');
   assert.equal((await page.locator('#memberCardBalls').innerText()).trim(),'100개');
-  assert.equal(await page.locator('#memberCardInviteLink').inputValue(),origin+'/survey.html?ref=OWNR1CODE');
+  // v2.02.28l 배치 11차: 회원증 설문 초대 링크는 participate.html?ref= 로 만든다.
+  assert.equal(await page.locator('#memberCardInviteLink').inputValue(),origin+'/participate.html?ref=OWNR1CODE');
   await fit(page);
   await page.screenshot({path:path.join(out,cfg.name+'-member-card-lv1.png'),fullPage:true});
   await goto(page,'challenge.html');
@@ -275,7 +276,7 @@ async function search(page,level){
     await goto(second,'member-card.html');
     await waitText(second,'#memberCardNumber',code);
     assert.equal(await second.locator('#memberCardLevelTag').innerText(),'Lv.2');
-    assert.equal(await second.locator('#memberCardInviteLink').inputValue(),origin+'/survey.html?ref=OWNR2CODE');
+    assert.equal(await second.locator('#memberCardInviteLink').inputValue(),origin+'/participate.html?ref=OWNR2CODE');
     await goto(second,'challenge.html');
     await second.waitForFunction(()=>document.querySelector('#beaguLevelState')?.dataset.level==='2');
     await second.locator('#beaguLevelState').click();await second.locator('#beaguParticipationLogout').click();
