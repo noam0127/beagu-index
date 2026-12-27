@@ -132,6 +132,10 @@
     <path d="M51 76 Q58 82 65 76" fill="none" stroke="#2f3a4a" stroke-width="4" stroke-linecap="round"/>
   </svg>`;
 
+  // v2.02.30d(#53799): 이모지(🔔·✕)가 원 밖으로 삐져나오던 문제 — 선으로 그린 SVG 아이콘으로 바꾼다(원 안에 꼭 맞게).
+  const ICON_BELL = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 3.7 1.2 5.3 2.2 6.3H4.3c1-1 2.2-2.6 2.2-6.3z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>';
+  const ICON_BELL_OFF = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 3.7 1.2 5.3 2.2 6.3H4.3c1-1 2.2-2.6 2.2-6.3z"/><path d="M10 19a2 2 0 0 0 4 0"/><path d="M4 3.5l16 17"/></svg>';
+  const ICON_X = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const root = document.createElement('div');
   root.className = 'beagu-bw-root';
   root.id = 'beaguBwRoot';
@@ -140,8 +144,8 @@
       <div class="beagu-bw-head">
         <span class="beagu-bw-head-avatar" aria-hidden="true">${MASCOT_MINI}</span>
         <div class="beagu-bw-head-copy"><strong id="beaguBwTitle">볼리</strong><small>비서 볼리 · 회원증 · 웹 불편 문의</small></div>
-        <button type="button" class="beagu-bw-quiet-toggle" id="beaguBwQuietToggle" aria-pressed="false" aria-label="볼리 말풍선 안내 끄기" title="말풍선 안내 끄기">🔔</button>
-        <button type="button" class="beagu-bw-close" id="beaguBwClose" aria-label="볼리 창 닫기">✕</button>
+        <button type="button" class="beagu-bw-quiet-toggle" id="beaguBwQuietToggle" aria-pressed="false" aria-label="볼리 말풍선 안내 끄기" title="말풍선 안내 끄기">${ICON_BELL}</button>
+        <button type="button" class="beagu-bw-close" id="beaguBwClose" aria-label="볼리 창 닫기">${ICON_X}</button>
       </div>
       <div class="beagu-bw-body" id="beaguBwBody" role="log" aria-live="polite"></div>
       <div class="beagu-bw-composer">
@@ -317,7 +321,7 @@
     try { if (quiet) localStorage.setItem(QUIET_KEY, '1'); else localStorage.removeItem(QUIET_KEY); } catch (_) {}
     if (quietToggle) {
       quietToggle.setAttribute('aria-pressed', String(quiet));
-      quietToggle.textContent = quiet ? '🔕' : '🔔';
+      quietToggle.innerHTML = quiet ? ICON_BELL_OFF : ICON_BELL;
       quietToggle.title = quiet ? '말풍선 안내 켜기' : '말풍선 안내 끄기';
       quietToggle.setAttribute('aria-label', quietToggle.title);
     }

@@ -224,3 +224,30 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
 @media (prefers-reduced-motion:reduce){
   .beagu-bw-fabbox.is-catching .beagu-bw-anim{animation:none}
 }
+
+/* v2.02.30d(#53782) 위젯 볼리 창 — 말풍선의 연장선: 크림색 종이 · 잉크 테두리 · 만화식 그림자 */
+.beagu-bw-panel{background:#fffdf4;border:2.5px solid #17325c;border-radius:22px;box-shadow:5px 6px 0 rgba(23,50,92,.22);overflow:visible}
+.beagu-bw-panel::after{content:"";position:absolute;right:22px;bottom:-15px;width:22px;height:22px;background:#fffdf4;border-right:2.5px solid #17325c;border-bottom:2.5px solid #17325c;border-bottom-right-radius:12px;transform:rotate(45deg);pointer-events:none;z-index:3}
+.beagu-bw-head{background:#fffdf4;color:#17325c;border-bottom:2px solid #17325c;border-radius:19px 19px 0 0;padding:10px 12px 9px}
+.beagu-bw-head-avatar{background:#fff;border:1.5px solid #17325c}
+.beagu-bw-head-copy small{color:#5b6b84;opacity:1}
+.beagu-bw-close{background:#fff;border:1.5px solid #17325c;color:#17325c}
+.beagu-bw-close:hover{background:#fff1d6}
+.beagu-bw-quiet-toggle{background:#fff;border:1.5px solid #17325c;color:#17325c}
+.beagu-bw-quiet-toggle:hover{background:#fff1d6}
+.beagu-bw-body{background:#fff8e6;border-radius:0}
+.beagu-bw-msg{border-radius:17px}
+.beagu-bw-msg.bot{background:#fff;border:2px solid #17325c;color:#17325c;border-bottom-left-radius:6px;box-shadow:2px 2px 0 rgba(23,50,92,.16)}
+.beagu-bw-msg.user{background:#18499b;border:2px solid #17325c;border-bottom-right-radius:6px;box-shadow:2px 2px 0 rgba(23,50,92,.16)}
+.beagu-bw-chip{background:#fff;border:1.5px solid #17325c;color:#17325c;box-shadow:2px 2px 0 rgba(23,50,92,.14)}
+.beagu-bw-chip:hover{background:#fff1d6;border-color:#17325c}
+.beagu-bw-btn{background:#fff;border:1.5px solid #17325c;color:#17325c;box-shadow:2px 2px 0 rgba(23,50,92,.14)}
+.beagu-bw-btn.primary{background:#18499b;border-color:#17325c;color:#fff}
+.beagu-bw-composer{background:#fffdf4;border-top:2px solid #17325c;border-radius:0 0 19px 19px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.beagu-bw-composer .beagu-bw-input{background:#fff;border:2px solid #17325c;color:#17325c}
+.beagu-bw-composer .beagu-bw-input:focus{border-color:#17325c;box-shadow:2px 2px 0 rgba(23,50,92,.2)}
+.beagu-bw-send{background:#18499b;border:2px solid #17325c;box-shadow:2px 2px 0 rgba(23,50,92,.2)}
+.beagu-bw-send:hover{background:#123c86}
+/* v2.02.30d(#53799): 창 머리의 🔔·✕ 가 원 밖으로 나가지 않게 SVG 아이콘을 원 가운데에 고정 */
+.beagu-bw-close,.beagu-bw-quiet-toggle{display:grid;place-items:center;padding:0;line-height:0;overflow:hidden}
+.beagu-bw-close svg,.beagu-bw-quiet-toggle svg{display:block;width:14px;height:14px;margin:0}
