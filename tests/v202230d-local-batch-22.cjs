@@ -1,0 +1,53 @@
+/* v2.02.30d 로컬 배치 22차(2/2) — 석담님 22:44~23:00 지시 검증
+ *  1) 스토어 지갑: 「차감돼요」 안내문·「회원증·로그인 / 인벤토리 / 설문으로 배구공 모으기」 버튼 삭제
+ *  2) 위젯 볼리: FAB '비서 볼리' 글자 제거 · HUD 경험치 바 메이플식(EXP 30.00% + 노랑→초록 바)
+ *  3) 챌린지 「나의 전용 초대 링크」 복구(3.0 기다리지 않음) — js/challenge-invite-v1.js
+ *  4) 회원증 「경험치 모으는 방법」 버튼 4개 · 「1명당 +N」 배지
+ *  5) 주제 행 「교원 구성이 다른 지역」 설명에 숫자 근거
+ */
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+let pass = 0, fail = 0;
+const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + name); } else { fail++; console.log('  FAIL ' + name + (detail ? ' — ' + JSON.stringify(detail).slice(0, 300) : '')); } };
+
+// 1) 스토어
+const store = read('store.html');
+check('스토어: 지갑 안내문(차감돼요) 삭제', !store.includes('storeBallNote') && !store.includes('차감돼요'));
+check('스토어: 지갑 버튼 3개 묶음 삭제', !store.includes('beagu-store-account-actions') && !store.includes('설문으로 배구공 모으기') && !store.includes('>회원증 · 로그인<'));
+check('스토어: 남은 것 — 보유 배구공 칸·로그인 안내·모으는 방법', store.includes('id="storeBallCount"') && store.includes('id="storeAccountText"') && store.includes('배구공 모으는 방법'));
+check('스토어: 1명당 표기 · EXP 없음', store.includes('1명당 +100 🏐') && store.includes('1명당 +10 🏐') && !store.includes('경험치(EXP)'));
+
+// 2) 위젯
+const wj = read('js/beagu-bolly-widget-v1.js');
+const wc = read('styles/beagu-bolly-widget-v1.css');
+check('위젯: FAB 「비서 볼리」 글자 제거(마스코트만)', !/<span class="beagu-bw-fab-text">/.test(wj) && wj.includes('id="beaguBwFab"'));
+check('위젯: HUD 경험치 「EXP NN.NN%」', wj.includes("const short = 'EXP ' + ((shown / span) * 100).toFixed(2) + '%';") && wj.includes('>EXP 0.00%</span>'));
+check('위젯 CSS: 메이플식 바(노랑→초록·어두운 테두리)', /beagu-bw-hud-exp-fill\{[^}]*linear-gradient\(180deg,#fff36b/.test(wc) && /beagu-bw-hud-exp-track\{[^}]*background:#2c3a2a/.test(wc));
+check('위젯 CSS: FAB 좌우 패딩 축소(gap:0;padding:4px)', wc.includes('.beagu-bw-fab{pointer-events:auto;display:inline-flex;align-items:center;gap:0;padding:4px;'));
+
+// 3) 챌린지 초대 링크
+const ch = read('challenge.html');
+const cj = read('js/challenge-invite-v1.js');
+check('챌린지: 3.0 안내·비활성 자리표시 삭제', !ch.includes('3.0 업데이트 이후 활성화됩니다.') && !ch.includes('value="발급 전"'));
+check('챌린지: 초대 링크 블록 마크업', ch.includes('id="challengeSiteInvite"') && ch.includes('id="challengeSiteInviteLink"') && ch.includes('id="copyChallengeSiteInvite"') && ch.includes('id="challengeSiteInviteFeedback"'));
+check('챌린지: 스크립트 연결 · inviteLimit 유지', ch.includes('js/challenge-invite-v1.js?v=20261227-v202230d') && ch.includes('id="inviteLimit"'));
+check('challenge-invite-v1.js: site_invite 호출 · site_ref URL · 상태 문구', cj.includes("action: 'site_invite'") && cj.includes("'https://baeguindex.com/?site_ref='") && cj.includes('Lv.1부터 만들 수 있어요') && cj.includes('회원번호로 로그인하면'));
+check('challenge-invite-v1.js: details 열 때만 호출 + 클립보드 복사', cj.includes("block.addEventListener('toggle'") && cj.includes('navigator.clipboard.writeText'));
+
+// 4) 회원증
+const mc = read('member-card.html');
+const mcj = read('js/beagu-member-card-v1.js');
+check('회원증: 「경험치 모으는 방법」 블록 + 버튼 4개', mc.includes('id="memberCardExpEarn"') && mc.includes('설문 1~5스테이지') && mc.includes('최대 +320 EXP') && mc.includes('1명당 +100 EXP') && mc.includes('1명당 +10 EXP') && mc.includes('최대 +200 EXP'));
+const earnBlock = mc.slice(mc.indexOf('id="memberCardExpEarn"'), mc.indexOf('id="memberCardKeepNote"'));
+check('회원증: 버튼은 배구공 없이 경험치만', earnBlock.length > 500 && !earnBlock.includes('🏐'));
+check('회원증: 버튼 클릭 위임(data-mc-earn-open)', mcj.includes('data-mc-earn-open') && mc.includes('data-mc-earn-open="memberCardInvitePanel"') && mc.includes('data-mc-earn-open="couponPanel"'));
+check('회원증: /명 표기 없음(1명당)', !mc.includes('/명'));
+
+// 5) 주제 행 설명
+const tr = read('js/beagu-home-topic-rows-v1.js');
+check('주제 행: 교원 구성 설명에 %p 숫자·방향', tr.includes('2급 정교사 비중') && tr.includes('%p') && /region-teacher-mix/.test(tr));
+
+console.log(`\n${fail === 0 ? 'PASS' : 'FAIL'} v202230d local batch 22 (${pass + fail} checks, fail ${fail})`);
+process.exit(fail === 0 ? 0 : 1);

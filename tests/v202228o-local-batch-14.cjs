@@ -25,7 +25,7 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
   check('member-card JS: earnedEl + 누적 기록 + PNG 안내', mcJs.includes("const earnedEl = byId('memberCardEarned');") && mcJs.includes("earnedEl.textContent = fmt(earned) + ' EXP'") && mcJs.includes('보유 배구공: 스토어에서 쓸 수 있는 현재 잔액') && mcJs.includes('경험치(EXP): 레벨 기준 · 스토어에서 써도 줄지 않음'));
 
   const store = read('store.html'), storeJs = read('js/beagu-store-v1.js'), storeCss = read('styles/beagu-store-v1.css');
-  check('store(v2.02.30d 경험치 표시 제거): 보유 배구공 칸 · 안내 · 게임 1,000', store.includes('id="storeBallCount"') && !store.includes('storeBallEarned') && store.includes('id="storeBallNote">🏐 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요. 스토어에서는 보유 배구공만 차감돼요.</p>') && store.includes('1,000점당 +1 🏐</span>') && !store.includes('5,000점당'));
+  check('store(v2.02.30d 경험치 표시 제거): 보유 배구공 칸 · 안내 · 게임 1,000', store.includes('id="storeBallCount"') && !store.includes('storeBallEarned') && !store.includes('storeBallNote') && store.includes('1,000점당 +1 🏐</span>') && !store.includes('5,000점당'));
   check('store JS(v2.02.30d): 보유 배구공만 표시 · 경험치 문구 없음', storeJs.includes("accountText.textContent = 'Lv.' + level + ' · 보유 배구공 ' + fmt(total) + '개';") && !storeJs.includes(' · 경험치(EXP) ') && !storeJs.includes('earnedEl'));
   check('store CSS: wallet stats', storeCss.includes('.beagu-store-wallet-stats') && storeCss.includes('.beagu-store-wallet-note'));
 

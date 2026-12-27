@@ -401,13 +401,12 @@ body.beagu-page-challenge .challenge-membercard-banner .action:focus-visible{out
       </aside>
     </div>
   </section>
-  <details class="court-box desktop-mission" data-html2canvas-ignore="true">
+  <details class="court-box desktop-mission" id="challengeSiteInvite" data-html2canvas-ignore="true">
     <summary>나의 전용 초대 링크</summary>
-    <p>동료에게 링크를 보내 사이트에 초대할 수 있습니다.</p>
-    <div class="invite-controls"><label>초대 링크 <input disabled value="발급 전"></label><button type="button" disabled>초대권 복사</button></div>
-    <p>사용 횟수 — · 초대 한도 <strong id="inviteLimit">확인 중</strong></p>
-    <p>Lv.0 없음 · Lv.1 3회 · Lv.2 15회 · Lv.3 30회</p>
-    <strong>3.0 업데이트 이후 활성화됩니다.</strong>
+    <p>동료에게 링크를 보내 사이트에 초대할 수 있습니다. 초대받은 동료가 처음 방문하면 <span class="beagu-reward-badge">1명당 +10 🏐</span></p>
+    <div class="invite-controls"><label>초대 링크 <input id="challengeSiteInviteLink" type="text" readonly placeholder="회원번호로 로그인하면 만들어져요" spellcheck="false" autocomplete="off"></label><button id="copyChallengeSiteInvite" type="button" disabled>초대 링크 복사</button></div>
+    <p id="challengeSiteInviteFeedback" class="challenge-identity-feedback" role="status" aria-live="polite">초대 링크를 확인하고 있어요.</p>
+    <p>초대 한도 <strong id="inviteLimit">확인 중</strong> · Lv.0 없음 · Lv.1 3회 · Lv.2 15회 · Lv.3 30회</p>
   </details>
   <details class="court-box desktop-mission">
     <summary>인증수준</summary>
@@ -447,6 +446,7 @@ body.beagu-page-challenge .challenge-membercard-banner .action:focus-visible{out
 <script src="js/challenge.js?v=20261226-v202225"></script>
 <script src="js/beagu-levelup-celebration-v1.js?v=20261226-v202228i"></script>
 <script src="js/challenge-referral-v1.js?v=20261226-v202225"></script>
+<script src="js/challenge-invite-v1.js?v=20261227-v202230d"></script>
 <script src="js/challenge-access-v1.js?v=20261226-v202225"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
 <script defer src="js/beagu-bolly-widget-v1.js?v=20261227-v202230d"></script>

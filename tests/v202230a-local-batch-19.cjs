@@ -91,7 +91,7 @@ const check = (name, cond, extra) => {
   check('#1935 #memberCardBallsNote 요소·문구 제거', !member.includes('memberCardBallsNote') && !member.includes('경험치(EXP)는 레벨을 정하는 기준이라 스토어에서 사용해도 줄지 않고, 🏐 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요. 경험치는'));
   check('#1935 .beagu-mc-balls-note CSS 제거 · 축 안내(.beagu-mc-axis-note) 유지', !mcCss.includes('.beagu-mc-balls-note') && member.includes('<p class="beagu-mc-axis-note">레벨은 ✨ 경험치(EXP)로만 정해지고, 스토어에서는 🏐 보유 배구공만 차감돼요.'));
   check('#1935 보유 배구공·경험치 칸 유지', member.includes('🏐 보유 배구공 <strong id="memberCardBalls">0개</strong>') && member.includes('✨ 경험치(EXP) <strong id="memberCardEarned">0 EXP</strong>'));
-  check('#1935 다른 화면(stores·levels 등)의 같은 계열 안내문은 그대로', read('store.html').includes('id="storeBallNote"') && read('levels.html').includes('id="beaguPointsTotalNote"'));
+  check('#1935 다른 화면(stores·levels 등)의 같은 계열 안내문은 그대로', !read('store.html').includes('storeBallNote') && read('levels.html').includes('id="beaguPointsTotalNote"'));
 }
 
 // ── 4. #1936 승진가산점 주제 행 상단고정 해제 ────────────────────────────────
