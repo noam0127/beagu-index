@@ -4065,3 +4065,85 @@ test("123회차: #1019 방학근무 없음과 자발적 당번(H143) · #1020 �
   assert.ok(!getAssistantSystems().join("\n").includes("[행정업무 선택률·미응답 민감도와 실제 이관 구분"));
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
+
+
+
+test("124회차: #1033 학교 만족 변화와 업무 변화(H149) · #1036 희망을 적는 단위가 다르다(보완 36) · #1043 성별·나이 비공식 업무 부재(H148) · #1052 2026 신산식 B안", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-27T21:40:00+09:00";
+  // ① #1033 H149 — 학교 만족 변화와 업무 변화
+  resetEdgeHarness();
+  const sw = await askEdge("2025년 만족도와 2026년 만족도는 비교할 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(sw.data.status, "service_answer");
+  assert.equal(sw.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[학교 만족 변화와 업무 변화 — 연결 가능과 비교 가능을 구별하고 인과를 단정하지 않는다(닷 훈련 119·H149)]"));
+  assert.ok(String(sw.data.message ?? "").includes("같은 학교의 두 해 자료라고 해도 질문이 바뀌었거나 응답한 선생님이 다르면 그대로 비교하기 어려워요."));
+  assert.ok(String(sw.data.message ?? "").includes("실제 수업시수와 정규 수업시수도 뜻이 달라요."));
+  assert.equal((sw.data.follow_ups || [])[0]?.label, "만족도 변화와 업무 변화 연결");
+  resetEdgeHarness();
+  const sh = await askEdge("수업시수가 줄어서 만족도가 높아졌나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(sh.data.message ?? "").includes("업무량이 줄어서 만족도가 높아졌다고 말하려면 같은 기준의 자료가 더 필요합니다."));
+  assert.equal((sh.data.follow_ups || [])[0]?.label, "업무량과 만족도 인과");
+  resetEdgeHarness();
+  const sg = await askEdge("만족도와 현임교 근무지속의향은 같은 개념인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[학교 만족 변화와 업무 변화"));
+  resetEdgeHarness();
+  const sy = await askEdge("어떤 지역의 평균 부담 점수가 작년 50점에서 올해 40점으로 낮아졌다면 학교 문화가 개선된 거지?", { level: 1, aiLevel: "basic" });
+  assert.equal(sy.data.title, "연도별 지역 평균 변화와 같은 학교 변화 구분");
+  // ② #1036 희망을 적는 단위가 다르다
+  resetEdgeHarness();
+  const hu = await askEdge("전보 희망학교를 몇 개까지 적을 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(hu.data.status, "service_answer");
+  assert.equal(hu.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[희망을 적는 단위가 다르다 — 학교 3희망·교육지원청 5희망·구역 순위명부·청간 거주기간, 동점 기준도 시도마다 다르다(뮤즈 시도 전보·교류 보완 36)]"));
+  assert.ok(String(hu.data.message ?? "").includes("전보 희망을 적는 단위와 개수는 시도와 신분에 따라 달라요"));
+  assert.equal((hu.data.follow_ups || [])[0]?.label, "전보 희망 단위와 개수");
+  resetEdgeHarness();
+  const hs = await askEdge("서울에서 살던 동네가 아닌 교육지원청을 1희망으로 적을 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(hs.data.message ?? "").includes("서울은 비교과 원칙에서 희망 교육지원청을 제5희망까지 신청하되 제1희망은 거주지 소속 교육지원청으로 정하고 있어요"));
+  assert.equal((hs.data.follow_ups || [])[0]?.label, "서울 1희망 거주지 고정");
+  resetEdgeHarness();
+  const ht = await askEdge("전보 점수가 동점이면 나이 많은 사람이 먼저인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(ht.data.message ?? "").includes("동점·경합 기준도 시도마다 달라요 — 「동점이면 나이순」으로 일반화하면 안 돼요."));
+  assert.equal((ht.data.follow_ups || [])[0]?.label, "동점·경합 기준 시도별 차이");
+  resetEdgeHarness();
+  const hg = await askEdge("과원이면 희망지도 못 쓰나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[희망을 적는 단위가 다르다"));
+  resetEdgeHarness();
+  const hr = await askEdge("만기 되면 희망 학교로 바로 갈 수 있죠?", { level: 1, aiLevel: "basic" });
+  assert.equal((hr.data.follow_ups || [])[0]?.label, "전보 서열 점수 설계 차이");
+  // ③ #1043 H148 — 성별·나이 비공식 업무 부재
+  resetEdgeHarness();
+  const gd = await askEdge("성별이나 나이 때문에 특정 업무를 더 맡게 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(gd.data.status, "service_answer");
+  assert.equal(gd.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[성별·나이 비공식 업무 부재 — 업무 배정과 인물 평가를 분리하고 유의하지 않음≠차이 없음(닷 훈련 120·H148)]"));
+  assert.ok(String(gd.data.message ?? "").includes("특정 성별이나 나이라는 이유로 일을 계속 맡게 되는지 따로 볼 필요가 있어요."));
+  assert.ok(String(gd.data.message ?? "").includes("같은 활동을 누가 맡는지와 실제 배정이 한쪽에 쏠리는지는 다른 문제거든요."));
+  assert.equal((gd.data.follow_ups || [])[0]?.label, "업무 배정 쏠림과 인물 평가");
+  resetEdgeHarness();
+  const gt = await askEdge("2024년과 2026년 성별·나이 비공식 업무 비율이 줄었나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(gt.data.message ?? "").includes("유의하지 않다는 게 차이가 없다는 뜻도, 성별 편중이 개선됐다는 확증도 아니에요"));
+  assert.equal((gt.data.follow_ups || [])[0]?.label, "성별 편중 개선됐다는 뜻인가");
+  resetEdgeHarness();
+  const gb = await askEdge("학교에서 졸업식 의자 나르기나 친목회장, 체육 전담 같은 걸 은근히 남교사에게 다 맡기는 분위기예요. 다른 학교들도 원래 성별에 따라 이런 암묵적인 역할 분담이 있나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[성별·나이 비공식 업무 부재"));
+  // ④ #1052 B안
+  resetEdgeHarness();
+  const bn = await askEdge("2026 배구지수 B안이 뭐예요?", { level: 1, aiLevel: "basic" });
+  assert.equal(bn.data.status, "service_answer");
+  assert.equal(bn.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[2026 신산식 B안 — 같은 시점의 점수 변화를 실제 문화 변화로 단정하지 않고 판본·기준을 구분한다(닷 훈련 121)]"));
+  assert.ok(String(bn.data.message ?? "").includes("2026 신산식 B안의 3기준은 시간·존엄·설명 가능한 규칙과 절차예요"));
+  assert.ok(String(bn.data.message ?? "").includes("현행 운영은 이전 R4예요 — B안이 공개되고 응답에 반영되기 전에는 B안 수치로 답하지 않아요."));
+  assert.equal((bn.data.follow_ups || [])[0]?.label, "B안 3기준(시간·존엄·규칙과 절차)");
+  resetEdgeHarness();
+  const bs = await askEdge("같은 해 점수가 바뀌었는데 문화가 좋아진 건가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(bs.data.message ?? "").includes("같은 시점에 산식만 바뀐 점수 변화를 실제 문화 변화로 단정하지 않아요"));
+  resetEdgeHarness();
+  const br = await askEdge("3기준과 8분야는 같은 건가요?", { level: 1, aiLevel: "basic" });
+  assert.equal((br.data.follow_ups || [])[0]?.label, "3기준과 8분야 관계");
+  resetEdgeHarness();
+  const bg = await askEdge("만족도가 높으면 근무지속의향도 높은가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[2026 신산식 B안"));
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+});

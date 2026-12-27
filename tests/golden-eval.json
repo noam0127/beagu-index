@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "round": "round123",
-  "updated_at": "2026-12-27T20:50:00+09:00",
+  "round": "round124",
+  "updated_at": "2026-12-27T21:40:00+09:00",
   "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
   "cases": [
     {
@@ -27190,6 +27190,680 @@
         "prompt_not_includes": [
           "[행정업무 선택률·미응답 민감도와 실제 이관 구분"
         ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_H149_COMPARE",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 닷 훈련 119(1033·H149) — 2025 Q17 별점 vs 2026 Q49-1 만족 동의, 비교 가능과 연결 가능 구분",
+      "question": "2025년 만족도와 2026년 만족도는 비교할 수 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학교 만족 변화와 업무 변화 — 연결 가능과 비교 가능을 구별하고 인과를 단정하지 않는다(닷 훈련 119·H149)]",
+          "2025 Q17 별점",
+          "2025년 실제 주당 수업시수(Q07)",
+          "내부 연구(H149)의 수치(연결 가능 학교 수·후보쌍·425/500=85.0%·60/425=14.12%·표본 행·학교 수)는 라이브 답변·검색에 인용하지 마라"
+        ],
+        "must_include": [
+          "같은 학교의 두 해 자료라고 해도 질문이 바뀌었거나 응답한 선생님이 다르면 그대로 비교하기 어려워요.",
+          "실제 수업시수와 정규 수업시수도 뜻이 달라요.",
+          "업무량이 줄어서 만족도가 높아졌다고 말하려면 같은 기준의 자료가 더 필요합니다."
+        ],
+        "follow_ups_first_label": "만족도 변화와 업무 변화 연결",
+        "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_H149_HOURS",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1033 H149 — 수업시수가 줄어서 만족도가 높아졌나요(인과 단정 금지)",
+      "question": "수업시수가 줄어서 만족도가 높아졌나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학교 만족 변화와 업무 변화 — 연결 가능과 비교 가능을 구별하고 인과를 단정하지 않는다(닷 훈련 119·H149)]",
+          "「업무량이 줄어서 만족도가 높아졌다」 같은 인과를 단정하지 마라"
+        ],
+        "must_include": [
+          "실제 수업시수와 정규 수업시수도 뜻이 달라요.",
+          "업무량이 줄어서 만족도가 높아졌다고 말하려면 같은 기준의 자료가 더 필요합니다."
+        ],
+        "follow_ups_first_label": "업무량과 만족도 인과",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_H149_VAR2",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1033 H149 2문장 변형 — 별점·동의 척도 차이 + 업무량 인과 + 같은 학교 비교",
+      "question": "2025년 별점과 2026년 만족 동의가 다른데 업무량이 줄어서 만족도가 올라간 걸로 봐야 하나요? 같은 학교끼리 비교할 수 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학교 만족 변화와 업무 변화 — 연결 가능과 비교 가능을 구별하고 인과를 단정하지 않는다(닷 훈련 119·H149)]"
+        ],
+        "must_include": [
+          "같은 학교의 두 해 자료라고 해도 질문이 바뀌었거나 응답한 선생님이 다르면 그대로 비교하기 어려워요.",
+          "실제 수업시수와 정규 수업시수도 뜻이 달라요.",
+          "업무량이 줄어서 만족도가 높아졌다고 말하려면 같은 기준의 자료가 더 필요합니다."
+        ],
+        "follow_ups_first_label": "업무량과 만족도 인과",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_H149_TREND",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1033 H149 — 4개년 지속 추세 불가(2023~24 만족 문항 부재·2025 지속 부재)",
+      "question": "2023년부터 2026년까지 만족도 추세가 어떤가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학교 만족 변화와 업무 변화 — 연결 가능과 비교 가능을 구별하고 인과를 단정하지 않는다(닷 훈련 119·H149)]",
+          "4개년 지속 추세를 말하지 마라"
+        ],
+        "must_include": [
+          "같은 학교의 두 해 자료라고 해도 질문이 바뀌었거나 응답한 선생님이 다르면 그대로 비교하기 어려워요.",
+          "업무량이 줄어서 만족도가 높아졌다고 말하려면 같은 기준의 자료가 더 필요합니다."
+        ],
+        "follow_ups_first_label": "같은 학교 두 해 비교 주의",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_H149_TEACHER",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1033 H149 — 같은 학교코드라도 같은 교사 추적이 아니다",
+      "question": "같은 학교 만족도 변화가 같은 선생님들의 변화인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학교 만족 변화와 업무 변화 — 연결 가능과 비교 가능을 구별하고 인과를 단정하지 않는다(닷 훈련 119·H149)]",
+          "같은 학교의 변화와 같은 사람의 변화를 구분하라"
+        ],
+        "must_include": [
+          "같은 학교의 두 해 자료라고 해도 질문이 바뀌었거나 응답한 선생님이 다르면 그대로 비교하기 어려워요."
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_H149_GUARD_CONCEPT",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1033 가드 — 만족도·근무지속의향 개념 질문은 기존 H131 블록 유지(0회귀)",
+      "question": "만족도와 현임교 근무지속의향은 같은 개념인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_not_includes": [
+          "[학교 만족 변화와 업무 변화 — 연결 가능과 비교 가능을 구별하고 인과를 단정하지 않는다(닷 훈련 119·H149)]"
+        ],
+        "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_H149_GUARD_YEAR",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1033 가드 — 가정 값 연도 평균 변화(닷 241) 규칙 경로는 그대로(0회귀)",
+      "question": "어떤 지역의 평균 부담 점수가 작년 50점에서 올해 40점으로 낮아졌다면 학교 문화가 개선된 거지?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "연도별 지역 평균 변화와 같은 학교 변화 구분",
+        "must_include": [
+          "작년 50점에서 올해 40점으로 10점 낮아진 것은 맞아요"
+        ],
+        "prompt_not_includes": [
+          "[학교 만족 변화와 업무 변화 — 연결 가능과 비교 가능을 구별하고 인과를 단정하지 않는다(닷 훈련 119·H149)]",
+          "[2026 신산식 B안 — 같은 시점의 점수 변화를 실제 문화 변화로 단정하지 않고 판본·기준을 구분한다(닷 훈련 121)]"
+        ],
+        "follow_ups_min": 3
+      }
+    },
+    {
+      "id": "R124_H149_GUARD_EVENT",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1033 가드 — 행사 수와 만족도(H128) 질문은 기존 블록 유지(0회귀)",
+      "question": "행사가 5개 늘면 만족도가 떨어지나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_not_includes": [
+          "[학교 만족 변화와 업무 변화 — 연결 가능과 비교 가능을 구별하고 인과를 단정하지 않는다(닷 훈련 119·H149)]"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_1036_UNIT",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 뮤즈 보완 36(1036) — 전보 희망 단위와 개수: 보령 3/1희망·서울 청 5희망·제주 구역 명부·부산 청간 거주기간",
+      "question": "전보 희망학교를 몇 개까지 적을 수 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[희망을 적는 단위가 다르다 — 학교 3희망·교육지원청 5희망·구역 순위명부·청간 거주기간, 동점 기준도 시도마다 다르다(뮤즈 시도 전보·교류 보완 36)]",
+          "충남 보령(보령교육지원청 2025학년도 유·초등교원 인사관리원칙 제9조)",
+          "제24조제3항",
+          "제12조의2",
+          "「동점이면 나이순」으로 일반화하지 마라"
+        ],
+        "must_include": [
+          "전보 희망을 적는 단위와 개수는 시도와 신분에 따라 달라요 — 보령은 만기·과원 학교 3희망, 일반 희망 1희망이고, 서울은 청 단위 5희망(제1희망은 거주지 소속 고정, 비교과 원칙에서 확인·초등 일반교사 미확인), 제주는 구역 순위명부, 부산 청간 이동은 거주기간 서열이에요.",
+          "동점·경합 기준도 시도마다 달라요 — 「동점이면 나이순」으로 일반화하면 안 돼요."
+        ],
+        "follow_ups_first_label": "전보 희망 단위와 개수",
+        "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_1036_SEOUL",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1036 — 서울 교육지원청 5희망·제1희망 거주지 소속 고정(비교과 확인·초등 일반 미확인)",
+      "question": "서울에서 살던 동네가 아닌 교육지원청을 1희망으로 적을 수 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[희망을 적는 단위가 다르다 — 학교 3희망·교육지원청 5희망·구역 순위명부·청간 거주기간, 동점 기준도 시도마다 다르다(뮤즈 시도 전보·교류 보완 36)]",
+          "제5·6·11조, 비공식 복제본",
+          "초등 일반교사 원칙에 같은 구조가 적용되는지는 미확인이라 단정하지 말고"
+        ],
+        "must_include": [
+          "서울은 비교과 원칙에서 희망 교육지원청을 제5희망까지 신청하되 제1희망은 거주지 소속 교육지원청으로 정하고 있어요 — 초등 일반교사 원칙에 같은 적용인지는 해당 연도 원칙을 확인해 보세요."
+        ],
+        "follow_ups_first_label": "서울 1희망 거주지 고정",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_1036_TIE",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1036 — 동점이면 나이순 일반화 금지(부산·보령 생년월일, 제주 연구실적, 서울 거주기간·보직경력)",
+      "question": "전보 점수가 동점이면 나이 많은 사람이 먼저인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[희망을 적는 단위가 다르다 — 학교 3희망·교육지원청 5희망·구역 순위명부·청간 거주기간, 동점 기준도 시도마다 다르다(뮤즈 시도 전보·교류 보완 36)]",
+          "동점·경합 기준은 시도별로 갈라 말하고 「동점이면 나이순」으로 일반화하지 마라"
+        ],
+        "must_include": [
+          "동점·경합 기준도 시도마다 달라요 — 「동점이면 나이순」으로 일반화하면 안 돼요."
+        ],
+        "follow_ups_first_label": "동점·경합 기준 시도별 차이",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_1036_BORYEONG",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1036 — 충남 보령: 만기·과원 3희망, 일반 희망 1희망(보령 지원청 관내 원칙·충남 전체 일반화 금지)",
+      "question": "보령은 만기면 희망학교 3개까지 되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[희망을 적는 단위가 다르다 — 학교 3희망·교육지원청 5희망·구역 순위명부·청간 거주기간, 동점 기준도 시도마다 다르다(뮤즈 시도 전보·교류 보완 36)]",
+          "기타 전보 희망자는 제1희망교만 적는다",
+          "보령 지원청 관내 원칙이므로 충남 전체·다른 지원청은 미확인"
+        ],
+        "must_include": [
+          "전보 희망을 적는 단위와 개수는 시도와 신분에 따라 달라요 — 보령은 만기·과원 학교 3희망, 일반 희망 1희망이고, 서울은 청 단위 5희망(제1희망은 거주지 소속 고정, 비교과 원칙에서 확인·초등 일반교사 미확인), 제주는 구역 순위명부, 부산 청간 이동은 거주기간 서열이에요."
+        ],
+        "follow_ups_first_label": "전보 희망 단위와 개수",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_1036_JEJU",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1036 — 제주 구역 순위명부·서귀포 경력점수 2점 우대·동점은 장기근속·교육경력·연구실적",
+      "question": "제주는 구역 순위명부인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[희망을 적는 단위가 다르다 — 학교 3희망·교육지원청 5희망·구역 순위명부·청간 거주기간, 동점 기준도 시도마다 다르다(뮤즈 시도 전보·교류 보완 36)]",
+          "제주시동(상한 6년, 경합지역)",
+          "연구·지도실적이 많은 자 순이다(제22조)"
+        ],
+        "must_include": [
+          "제주는 경합지역 전입이 구역 순위명부에 따르고, 경력점수는 같은 2년이라도 제주시읍면 24점·서귀포시 26점(서귀포 2점 우대)으로 갈려요."
+        ],
+        "follow_ups_first_label": "전보 희망 단위와 개수",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_1036_BUSAN",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1036 — 부산 청간 명부: 3자녀 이상·중증 장애 자녀 부양자→관내 계속 장기거주자→관내 장기근속자→생년월일",
+      "question": "부산 청간 전보 명부는 거주기간 순인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[희망을 적는 단위가 다르다 — 학교 3희망·교육지원청 5희망·구역 순위명부·청간 거주기간, 동점 기준도 시도마다 다르다(뮤즈 시도 전보·교류 보완 36)]",
+          "청간 이동은 근무 점수보다 거주 기간이 앞선다"
+        ],
+        "must_include": [
+          "부산 교육지원청간 전보대상자 명부는 3자녀 이상·중증 장애 자녀 부양자 → 관내 계속 장기거주자 → 관내 장기근속자 → 생년월일이 빠른 자 순이에요(제24조제3항)."
+        ],
+        "follow_ups_first_label": "전보 희망 단위와 개수",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_1036_VAR2",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1036 2문장 변형 — 서울 1희망 거주지 고정 + 희망 개수",
+      "question": "서울 신규교사인데 살던 동네가 아닌 교육지원청을 1희망으로 쓸 수 있나요? 희망 교육지원청은 몇 개까지 적나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[희망을 적는 단위가 다르다 — 학교 3희망·교육지원청 5희망·구역 순위명부·청간 거주기간, 동점 기준도 시도마다 다르다(뮤즈 시도 전보·교류 보완 36)]"
+        ],
+        "must_include": [
+          "전보 희망을 적는 단위와 개수는 시도와 신분에 따라 달라요 — 보령은 만기·과원 학교 3희망, 일반 희망 1희망이고, 서울은 청 단위 5희망(제1희망은 거주지 소속 고정, 비교과 원칙에서 확인·초등 일반교사 미확인), 제주는 구역 순위명부, 부산 청간 이동은 거주기간 서열이에요.",
+          "서울은 비교과 원칙에서 희망 교육지원청을 제5희망까지 신청하되 제1희망은 거주지 소속 교육지원청으로 정하고 있어요 — 초등 일반교사 원칙에 같은 적용인지는 해당 연도 원칙을 확인해 보세요."
+        ],
+        "follow_ups_first_label": "서울 1희망 거주지 고정",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_1036_GUARD_SURPLUS",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1036 가드 — 과원이면 희망지도 못 쓰나요(순천 과원 3희망)는 기존 블록 유지(0회귀)",
+      "question": "과원이면 희망지도 못 쓰나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "전남 순천교육지원청(2024학년도 기준·현행 도 기준 대조 필요)",
+          "3희망까지 내신"
+        ],
+        "prompt_not_includes": [
+          "[희망을 적는 단위가 다르다 — 학교 3희망·교육지원청 5희망·구역 순위명부·청간 거주기간, 동점 기준도 시도마다 다르다(뮤즈 시도 전보·교류 보완 36)]"
+        ],
+        "follow_ups_min": 3
+      }
+    },
+    {
+      "id": "R124_1036_GUARD_RANK",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1036 가드 — 만기 되면 희망 학교로 바로 갈 수 있죠(R104 전보 서열 점수 설계)는 기존 블록 유지(0회귀)",
+      "question": "만기 되면 희망 학교로 바로 갈 수 있죠?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[전보 서열 점수 설계 — 만기를 채워도 순위가 갈린다(뮤즈 641)]"
+        ],
+        "prompt_not_includes": [
+          "[희망을 적는 단위가 다르다 — 학교 3희망·교육지원청 5희망·구역 순위명부·청간 거주기간, 동점 기준도 시도마다 다르다(뮤즈 시도 전보·교류 보완 36)]"
+        ],
+        "follow_ups_first_label": "전보 서열 점수 설계 차이"
+      }
+    },
+    {
+      "id": "R124_1036_GUARD_DEFER",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1036 가드 — 서울 신규교사 첫 학교 만기 유예(123회차 보완 35)는 기존 블록 유지(0회귀)",
+      "question": "서울 신규교사인데 첫 학교 만기 때 안 옮길 수 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "⑫ 전보유예 상담 35"
+        ],
+        "prompt_not_includes": [
+          "[희망을 적는 단위가 다르다 — 학교 3희망·교육지원청 5희망·구역 순위명부·청간 거주기간, 동점 기준도 시도마다 다르다(뮤즈 시도 전보·교류 보완 36)]"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_H148_DUTY",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 닷 훈련 120(1043·H148) — 2024 Q06 vs 2026 Q13, 업무 배정과 인물 평가 분리",
+      "question": "성별이나 나이 때문에 특정 업무를 더 맡게 되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[성별·나이 비공식 업무 부재 — 업무 배정과 인물 평가를 분리하고 유의하지 않음≠차이 없음(닷 훈련 120·H148)]",
+          "2024 Q06(성별·나이 특정 집단만 맡는 비공식 업무)과 2026 Q13(성별·나이를 이유로 맡기는 업무)은 질문 의미가 달라 같은 척도로 이어 비교하지 마라",
+          "내부 연구(H148)의 수치(41.84→45.60%, +3.76%p, 39.71→44.80%, +5.10, 692교, 530교 등)는 라이브 답변·검색에 인용하지 마라"
+        ],
+        "must_include": [
+          "특정 성별이나 나이라는 이유로 일을 계속 맡게 되는지 따로 볼 필요가 있어요.",
+          "같은 활동을 누가 맡는지와 실제 배정이 한쪽에 쏠리는지는 다른 문제거든요.",
+          "유의하지 않다는 게 차이가 없다는 뜻도, 성별 편중이 개선됐다는 확증도 아니에요 — 질문 의미가 다른 두 해 문항을 같은 척도로 비교하지 않아요."
+        ],
+        "follow_ups_first_label": "업무 배정 쏠림과 인물 평가",
+        "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_H148_TREND",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1043 H148 — 유의하지 않음≠차이 없음·성별 편중 개선 확증 아님·다중비교 미보정",
+      "question": "2024년과 2026년 성별·나이 비공식 업무 비율이 줄었나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[성별·나이 비공식 업무 부재 — 업무 배정과 인물 평가를 분리하고 유의하지 않음≠차이 없음(닷 훈련 120·H148)]",
+          "「유의하지 않음」은 「차이 없음」도 「성별 편중 개선 확증」도 아니다"
+        ],
+        "must_include": [
+          "유의하지 않다는 게 차이가 없다는 뜻도, 성별 편중이 개선됐다는 확증도 아니에요 — 질문 의미가 다른 두 해 문항을 같은 척도로 비교하지 않아요."
+        ],
+        "follow_ups_first_label": "성별 편중 개선됐다는 뜻인가",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_H148_SURVEY",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1043 H148 — 2026년 성별·나이별 비공식 업무 문항 조사 방식 질문",
+      "question": "2026년 성별·나이별 비공식 업무는 어떻게 조사했나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[성별·나이 비공식 업무 부재 — 업무 배정과 인물 평가를 분리하고 유의하지 않음≠차이 없음(닷 훈련 120·H148)]"
+        ],
+        "must_include": [
+          "특정 성별이나 나이라는 이유로 일을 계속 맡게 되는지 따로 볼 필요가 있어요."
+        ],
+        "follow_ups_first_label": "2026 성별·나이 비공식 업무 문항",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_H148_SHARE",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1043 H148 — 특정 성별만 맡는 비공식 업무: 집단 전체 평가·일반화 금지",
+      "question": "특정 성별만 맡는 비공식 업무가 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[성별·나이 비공식 업무 부재 — 업무 배정과 인물 평가를 분리하고 유의하지 않음≠차이 없음(닷 훈련 120·H148)]",
+          "특정 성별·나이 집단 전체에 대한 평가나 학교문화 일반화를 하지 마라"
+        ],
+        "must_include": [
+          "같은 활동을 누가 맡는지와 실제 배정이 한쪽에 쏠리는지는 다른 문제거든요."
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_H148_VAR2",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1043 H148 2문장 변형 — 나이 어린 교사에게 업무 쏠림 + 다른 학교도 이런가요",
+      "question": "우리 학교에서 나이 어린 교사한테 힘든 업무가 몰려요. 성별이나 나이로 업무를 맡기는 게 다른 학교도 이런가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[성별·나이 비공식 업무 부재 — 업무 배정과 인물 평가를 분리하고 유의하지 않음≠차이 없음(닷 훈련 120·H148)]"
+        ],
+        "must_include": [
+          "특정 성별이나 나이라는 이유로 일을 계속 맡게 되는지 따로 볼 필요가 있어요.",
+          "같은 활동을 누가 맡는지와 실제 배정이 한쪽에 쏠리는지는 다른 문제거든요."
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_H148_GUARD_B82",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1043 가드 — 남교사 암묵적 역할 전가(배치 82) 질문은 기존 경로 유지(0회귀)",
+      "question": "학교에서 졸업식 의자 나르기나 친목회장, 체육 전담 같은 걸 은근히 남교사에게 다 맡기는 분위기예요. 다른 학교들도 원래 성별에 따라 이런 암묵적인 역할 분담이 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "남교사 암묵적 역할(졸업식 의자 이동·친목회장·체육 전담)"
+        ],
+        "prompt_not_includes": [
+          "[성별·나이 비공식 업무 부재 — 업무 배정과 인물 평가를 분리하고 유의하지 않음≠차이 없음(닷 훈련 120·H148)]"
+        ],
+        "follow_ups_min": 3
+      }
+    },
+    {
+      "id": "R124_BAN_WHAT",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 닷 훈련 121(1052) — 2026 신산식 B안 3기준·0~100·유효 중립 50·없는 입력 0 아님·70% 제한 없음·현행 R4",
+      "question": "2026 배구지수 B안이 뭐예요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[2026 신산식 B안 — 같은 시점의 점수 변화를 실제 문화 변화로 단정하지 않고 판본·기준을 구분한다(닷 훈련 121)]",
+          "3기준은 시간·존엄·설명 가능한 규칙과 절차다",
+          "유효 중립은 50, 없는 입력은 0이 아니다",
+          "70% 제한은 없다",
+          "현행 운영은 이전 R4다",
+          "내부 수치(794교·752교·318교·28.93→35.51·ρ 0.9683·49교 등)는 공개 확인 전 라이브 답변·검색에 인용하지 마라"
+        ],
+        "must_include": [
+          "2026 신산식 B안의 3기준은 시간·존엄·설명 가능한 규칙과 절차예요 — 부담 점수는 0~100(높을수록 부담), 유효 중립은 50이고 없는 입력은 0이 아니에요.",
+          "3기준과 8분야는 같은 문항을 다른 관점에서 보는 것이라 다시 합치거나 독립 요인으로 확증하지 않아요.",
+          "현행 운영은 이전 R4예요 — B안이 공개되고 응답에 반영되기 전에는 B안 수치로 답하지 않아요.",
+          "같은 시점에 산식만 바뀐 점수 변화를 실제 문화 변화로 단정하지 않아요 — 먼저 설문 응답 자체가 바뀐 건지, 계산에 들어가는 문항과 비중이 달라진 건지 확인해야 해요."
+        ],
+        "follow_ups_first_label": "B안 3기준(시간·존엄·규칙과 절차)",
+        "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_BAN_SCORE",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1052 — 같은 해 점수가 바뀌어도 문화 변화로 단정하지 않는다",
+      "question": "같은 해 점수가 바뀌었는데 문화가 좋아진 건가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[2026 신산식 B안 — 같은 시점의 점수 변화를 실제 문화 변화로 단정하지 않고 판본·기준을 구분한다(닷 훈련 121)]",
+          "같은 시점(2026년)에 산식만 바뀐 점수 변화를 실제 문화 변화로 단정하지 마라"
+        ],
+        "must_include": [
+          "현행 운영은 이전 R4예요 — B안이 공개되고 응답에 반영되기 전에는 B안 수치로 답하지 않아요.",
+          "같은 시점에 산식만 바뀐 점수 변화를 실제 문화 변화로 단정하지 않아요 — 먼저 설문 응답 자체가 바뀐 건지, 계산에 들어가는 문항과 비중이 달라진 건지 확인해야 해요."
+        ],
+        "follow_ups_first_label": "B안 3기준(시간·존엄·규칙과 절차)",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_BAN_RELATION",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1052 — 3기준과 8분야는 같은 문항을 다른 관점으로 본 것(독립 요인 확증 금지)",
+      "question": "3기준과 8분야는 같은 건가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[2026 신산식 B안 — 같은 시점의 점수 변화를 실제 문화 변화로 단정하지 않고 판본·기준을 구분한다(닷 훈련 121)]",
+          "3기준과 8분야는 같은 문항을 다른 관점에서 보는 것이다"
+        ],
+        "must_include": [
+          "3기준과 8분야는 같은 문항을 다른 관점에서 보는 것이라 다시 합치거나 독립 요인으로 확증하지 않아요."
+        ],
+        "follow_ups_first_label": "3기준과 8분야 관계",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_BAN_ZERO",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1052 — 없는 입력은 0이 아니다",
+      "question": "없는 입력은 0으로 계산되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[2026 신산식 B안 — 같은 시점의 점수 변화를 실제 문화 변화로 단정하지 않고 판본·기준을 구분한다(닷 훈련 121)]",
+          "없는 입력은 0이 아니다"
+        ],
+        "must_include": [
+          "2026 신산식 B안의 3기준은 시간·존엄·설명 가능한 규칙과 절차예요 — 부담 점수는 0~100(높을수록 부담), 유효 중립은 50이고 없는 입력은 0이 아니에요."
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_BAN_70",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1052 — 8분야별 설계 가중합 100% 환산 후 기준별 유효가중 결합, 70% 제한 없음",
+      "question": "70% 제한이 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[2026 신산식 B안 — 같은 시점의 점수 변화를 실제 문화 변화로 단정하지 않고 판본·기준을 구분한다(닷 훈련 121)]",
+          "70% 제한은 없다"
+        ],
+        "must_include": [
+          "3기준과 8분야는 같은 문항을 다른 관점에서 보는 것이라 다시 합치거나 독립 요인으로 확증하지 않아요."
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_BAN_VAR2",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1052 2문장 변형 — 신산식 B안으로 점수가 달라지는 이유",
+      "question": "신산식 B안으로 바뀌면 점수가 달라지나요? 같은 자료인데 왜 바뀌는 건가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[2026 신산식 B안 — 같은 시점의 점수 변화를 실제 문화 변화로 단정하지 않고 판본·기준을 구분한다(닷 훈련 121)]"
+        ],
+        "must_include": [
+          "2026 신산식 B안의 3기준은 시간·존엄·설명 가능한 규칙과 절차예요 — 부담 점수는 0~100(높을수록 부담), 유효 중립은 50이고 없는 입력은 0이 아니에요.",
+          "같은 시점에 산식만 바뀐 점수 변화를 실제 문화 변화로 단정하지 않아요 — 먼저 설문 응답 자체가 바뀐 건지, 계산에 들어가는 문항과 비중이 달라진 건지 확인해야 해요."
+        ],
+        "follow_ups_first_label": "B안 3기준(시간·존엄·규칙과 절차)",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_BAN_R4",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1052 — R4와 B안 차이: 현행 R4·공개 전 수치 답변 금지",
+      "question": "R4랑 B안 차이",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[2026 신산식 B안 — 같은 시점의 점수 변화를 실제 문화 변화로 단정하지 않고 판본·기준을 구분한다(닷 훈련 121)]",
+          "B안이 공개되고 응답에 반영되기 전에는 B안 수치로 답하지 마라"
+        ],
+        "must_include": [
+          "현행 운영은 이전 R4예요 — B안이 공개되고 응답에 반영되기 전에는 B안 수치로 답하지 않아요."
+        ],
+        "follow_ups_first_label": "B안 공개 시점과 현행 기준",
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R124_BAN_GUARD_CONCEPT",
+      "group": "round124",
+      "level": 1,
+      "source": "124회차 1052 가드 — 만족도·근무지속의향 관계 질문은 기존 H131 블록 유지(0회귀)",
+      "question": "만족도가 높으면 근무지속의향도 높은가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_not_includes": [
+          "[2026 신산식 B안 — 같은 시점의 점수 변화를 실제 문화 변화로 단정하지 않고 판본·기준을 구분한다(닷 훈련 121)]"
+        ],
+        "follow_ups_min": 3,
         "daily_used": 0
       }
     }
