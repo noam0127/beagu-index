@@ -3681,3 +3681,87 @@ test("119회차: #939 읍·면 주소≠도서벽지 · #942 학년말 인수인
   assert.ok(getAssistantSystems().join("\n").includes("축제가 2~3일, 밤 10시까지 꿈끼 발표회·알뜰 시장·보물 찾기까지 한다"));
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
+
+
+
+test("120회차: #955 중요하게 여기는 요소 선택≠실제 학교 환경 · #956 방학 복무 세 층 · #960 신설학교 전보 · #963 문항이 비슷하게 움직여도 독립 요인은 아니다 · #969 학교 평균으로 개인 만족 예측 불가 · 🧠 배치 126 미반영 표현", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-27T12:05:00+09:00";
+  // ① #955 H133 — 방향 없는 중요도 응답, 구체 조건 되묻기
+  resetEdgeHarness();
+  const imp = await askEdge("관리자가 가장 중요하다고 하는데 무슨 뜻이에요?", { level: 1, aiLevel: "basic" });
+  assert.equal(imp.data.status, "service_answer");
+  assert.equal(imp.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[중요하게 여기는 요소 선택 ≠ 실제 학교 환경 — 방향 없는 중요도 응답(닷 훈련 107·H133)]"));
+  assert.ok(String(imp.data.message ?? "").includes("어떤 요인이 가장 큰 영향을 줬다는 선택은 긍정/부정 방향이 없는 중요도 응답이에요"));
+  assert.ok(String(imp.data.message ?? "").includes("관리자와의 관계에서 어떤 점이 가장 중요하세요? 민원이 생겼을 때 함께 대응해 주는지, 업무를 공정하게 나누는지처럼 구체적인 조건을 정하면 학교를 비교하기 한결 쉬워요."));
+  assert.equal((imp.data.follow_ups || [])[0]?.label, "관리자와 중요한 조건 세우기");
+  // ⑥ 좋은 학교 FAQ로 새지 않고 중요도 카드로
+  resetEdgeHarness();
+  const imp2 = await askEdge("중요도가 높다는 게 좋은 학교라는 뜻인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(imp2.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[중요하게 여기는 요소 선택 ≠ 실제 학교 환경"));
+  // ② #956 방학 복무 세 층 — holdout H1·H2·H3
+  for (const [q, need] of [
+    ["겨울방학인데 그냥 여행 가도 되죠? 41조 연수로 신청하면 되나요?", "여행·휴식을 41조 연수로 신청하라고 권하지 않아요"],
+    ["방학이면 연가가 자동으로 다 쓰이는 거예요?", "연가 일수·소진 여부와 국외여행 세부 서류는 현행 원문으로 확인하지 못한 부분이 있어 단정하지 않아요"],
+    ["학기 중에 수업 없는 날 오후에 41조 연수로 일찍 나가도 돼요?", "41조 연수는 ① 수업에 지장을 주지 않는 범위 ② 소속 기관장(학교장) 승인 ③ 연수 목적 세 요건이 모두 있어야 해요"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes("[120회차 956 보강 — 방학 복무 세 층]"), q);
+    assert.ok(String(r.data.message ?? "").includes(need), q);
+  }
+  // ③ #960 신설학교 전보 — 경기·부산·세종·서울
+  for (const [q, chip, need] of [
+    ["경기에서 만기 전인데 신설학교로 옮길 수 있나요?", "경기 신설학교 비정기전보", "경기는 초등 세부기준 제15조 비정기전보 사유에 신설학교 희망이 들어 있어 만기 전에도 시도할 수 있지만"],
+    ["부산에서 개교업무 추진위원을 하면 전보에 도움이 되나요?", "부산 개교위원 전보특례·우대", "부산은 개교업무 추진위원이 신설교 전보특례·전보우대 대상이지만, 승진 관련 가산점을 받은 경우 우대 대상에서 빠지는 택일 구조예요"],
+    ["세종에서 개교 TF에 참여하면 가산점이 있나요?", "세종 개교 TF 가산점", "세종은 2025.3.1.자부터 개교 TF 참여 교원 전보 가산점이 신설됐다는 보도가 있지만"],
+    ["서울 신설 초등학교에 희망하면 우선 배정되나요?", "서울 신설교 우선 배정", "서울은 신설 공립 유치원 희망자 우선 배정만 공식 소식으로 확인되고, 초등 신설교 적용은 아직 확인되지 않았어요."],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes("[신설학교는 만기 전 이동 통로이자"), q);
+    assert.ok(String(r.data.message ?? "").includes(need), q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // ④ #963 H134 — 문항이 비슷하게 움직여도 독립 요인은 아니다
+  resetEdgeHarness();
+  const rd = await askEdge("학부모 민원 공동 대응과 학생지도 공동 대응은 같은 건가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(rd.data.support_kind, "career");
+  const sysd = getAssistantSystems().join("\n");
+  assert.ok(sysd.includes("[문항이 비슷하게 움직여도 독립 요인이라는 뜻은 아니다 — 민원 공동 대응과 학생지도 공동 대응은 별도 질문(닷 훈련 108·H134)]"));
+  assert.ok(!sysd.includes("[녹음 전화와 민원 공동 대응"));
+  assert.ok(String(rd.data.message ?? "").includes("관련되지만 별도 질문이에요"));
+  assert.equal((rd.data.follow_ups || [])[0]?.label, "민원·학생지도 공동 대응 차이");
+  resetEdgeHarness();
+  const rd2 = await askEdge("민원 공동 대응이 좋으면 관리자 인격도 좋은가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(rd2.data.message ?? "").includes("한 값으로 다른 경험이나 관리자의 인격을 추정하지 마세요"));
+  resetEdgeHarness();
+  const rd3 = await askEdge("학부모 민원 공동 대응은 학교 규모에 따라 다른가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[학부모 민원·학생지도 공동 대응 — 학교 규모만으로 판단할 수 없다(닷 훈련 099·H126)]"));
+  assert.ok(!getAssistantSystems().join("\n").includes("[문항이 비슷하게 움직여도 독립 요인"));
+  // ⑤ #969 H136 — 학교 평균으로 개인 만족·전보/퇴직 예측 불가
+  resetEdgeHarness();
+  const pr = await askEdge("만족도가 낮은 학교로 옮기면 제가 불행해질까요?", { level: 1, aiLevel: "basic" });
+  assert.equal(pr.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[학교 평균 수치로 개인의 만족·전보/퇴직 결과를 예측할 수는 없다 — 복잡한 예측모형이 언제나 더 정확하지는 않다(닷 훈련 109·H136)]"));
+  assert.ok(String(pr.data.message ?? "").includes("그 수치는 학교에 답한 선생님들의 평균이어서 선생님 개인의 만족을 예측할 수는 없어요. 중요한 조건이 업무량인지 동료 관계인지 먼저 짚고 참고할 수 있는 학교 정보를 나눠 보죠."));
+  assert.equal((pr.data.follow_ups || [])[0]?.label, "개인 만족 예측이 어려운 이유");
+  resetEdgeHarness();
+  const pr2 = await askEdge("복잡한 예측 모형이 더 정확한가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(pr2.data.message ?? "").includes("복잡한 예측모형이 언제나 더 정확하지는 않아요"));
+  // 6 🧠 배치 126 미반영 표현
+  resetEdgeHarness();
+  const bus = await askEdge("노란 버스 논란 때 수학여행 진행하라는 압박을 받았어요", { level: 1, aiLevel: "basic" });
+  assert.equal(bus.data.support_kind, "career");
+  assert.ok(String(bus.data.message ?? "").includes("노란 버스 논란 같은 수학여행 안전 의문·진행 압박은 안전계획·차량 점검·교직원회 심의·관리자 책임 문서화로 확인해 보세요."));
+  resetEdgeHarness();
+  const su = await askEdge("학년 배정이 수제래요", { level: 1, aiLevel: "basic" });
+  assert.equal(su.data.status, "service_answer");
+  assert.ok(String(su.data.message ?? "").includes("「수제」는 점수제의 준말 추정으로 단정하지 말고 업무·학년 배정 기준표·공개·이의 절차를 확인해 보세요."));
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+});
