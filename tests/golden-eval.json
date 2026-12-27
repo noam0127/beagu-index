@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "round": "round116",
-  "updated_at": "2026-12-27T13:52:00+09:00",
+  "round": "round117",
+  "updated_at": "2026-12-27T14:50:00+09:00",
   "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
   "cases": [
     {
@@ -22362,7 +22362,7 @@
       "id": "R116_EXP_VS_BALLS_FAQ",
       "group": "round116",
       "level": 0,
-      "source": "116회차 뮤즈 887(EXP 이원화 과도기 지식카드 v1) — 경험치(EXP)와 보유 배구공 분리·화면 구판 가능성 고지·확인 질문",
+      "source": "116회차 뮤즈 887 → 117회차 뮤즈 904 지식카드 v2로 갱신 — EXP/보유 배구공 분리, 화면 정합 확인(구판 기본값 폐기), 적립코드≠Lv.1 설문 대체, 남은 혜택 문구는 문구 정합 요청 상태",
       "question": "경험치랑 배구공은 뭐가 달라?",
       "expect": {
         "status": "service_answer",
@@ -22371,18 +22371,26 @@
         "must_include": [
           "서로 다른 값",
           "스토어에서 쓰는 재화",
-          "이전 기준 문구",
-          "화면에 보이는 숫자를 알려 주시면"
+          "지금 스토어·회원증 화면도 이 기준과 같아요",
+          "설문 1스테이지 완료는 경험치 100으로 가는 Lv.1 경로이고, 적립코드는 경험치 200까지 부족분을 채우는 별도의 Lv.2 경로예요",
+          "적립코드가 Lv.1 설문 요건을 대신하는 것은 아니에요",
+          "문구 정합이 요청된 상태예요",
+          "2026 분야별 지수 8종은 Lv.1에서도 볼 수 있어요",
+          "확인된 바 없어요"
         ],
         "must_not_include": [
+          "이전 기준 문구가 남아 있을 수 있어요",
+          "구판일 수",
           "회원증은 왼쪽 메뉴"
         ],
         "prompt_includes": [
-          "[EXP 이원화 과도기 — 두 숫자를 분리해 말한다(뮤즈 887 지식카드 v1)]",
-          "전환 완료 시점을 지어내지 마라"
+          "[EXP 이원화 — 두 숫자를 분리해 말한다(뮤즈 904 지식카드 v2)]",
+          "「화면이 구판일 수 있다」를 기본값으로 말하지 마라",
+          "문구 정합이 요청된 상태」까지만 말하고 수정 완료·배포 시점을 지어내지 마라"
         ],
         "daily_used": 0
-      }
+      },
+      "policy": "post"
     },
     {
       "id": "R116_EXP_STORE_NO_DECREASE",
@@ -22423,20 +22431,25 @@
       "id": "R116_EXP_STAGE_OLD_WORDING",
       "group": "round116",
       "level": 0,
-      "source": "116회차 뮤즈 887 — 설문 1스테이지 배구공 100개 구판 문구 질문에도 EXP·보유 배구공 분리와 과도기 안내를 붙인다",
+      "source": "116회차 뮤즈 887 → 117회차 904 v2 갱신 — 구판 문구 기본 고지 폐기, 경험치(EXP) 기준으로 답한다",
       "question": "설문 1스테이지 완료하면 배구공 100개 맞아?",
       "expect": {
         "status": "service_answer",
         "intent": "service_faq",
         "must_include": [
           "경험치(EXP)",
-          "과도기"
+          "경험치는 스토어에서 써도 줄지 않아요"
+        ],
+        "must_not_include": [
+          "과도기",
+          "구판"
         ],
         "prompt_includes": [
-          "[EXP 이원화 과도기 — 두 숫자를 분리해 말한다(뮤즈 887 지식카드 v1)]"
+          "[EXP 이원화 — 두 숫자를 분리해 말한다(뮤즈 904 지식카드 v2)]"
         ],
         "daily_used": 0
-      }
+      },
+      "policy": "post"
     },
     {
       "id": "R116_CARD_H125_STUDENT_RATIO",
@@ -22877,6 +22890,445 @@
         ],
         "must_not_include": [
           "역대 지수나 상세 결과를 직접 보실 수 없어요"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R117_EXP_V2_ACCRUAL_NOT_LV1",
+      "group": "round117",
+      "level": 0,
+      "source": "117회차 뮤즈 904 지식카드 v2 — 적립코드는 Lv.1 설문 요건의 대체재가 아니다(EXP 200까지 부족분을 채우는 별도의 Lv.2 경로). levels FAQ가 두 경로를 분리해 답한다",
+      "question": "적립코드로 Lv.1이 되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "레벨은 어떻게 올리나요?",
+        "must_include": [
+          "Lv.1은 두 조건을 모두 채워야 돼요 — 2026 조사 1스테이지(13문항) 완료와 경험치(EXP) 100 이상",
+          "적립코드는 Lv.2 기준인 경험치 200까지 부족분을 채우는 별도의 Lv.2 경로예요 — 설문 1스테이지 완료(경험치 100)로 가는 Lv.1 경로를 「또는」으로 대신하지 않아요",
+          "2026년 분야별 지수 8종은 회원번호로 인증한 Lv.1 이상에서 개별 학교 단위로 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "(또는 적립코드 등록)",
+          "설문 1스테이지 참여(또는"
+        ],
+        "daily_used": 0
+      },
+      "policy": "post"
+    },
+    {
+      "id": "R117_EXP_V2_ACCRUAL_FAQ",
+      "group": "round117",
+      "level": 0,
+      "source": "117회차 뮤즈 904 v2 — accrual-code FAQ의 「예외」 표현을 기존 적립코드로 한정하고 별도 Lv.2 경로임을 명시",
+      "question": "적립코드를 쓰면 레벨 1이 되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "적립코드는 어떻게 쓰나요?",
+        "must_include": [
+          "적립코드는 Lv.2 기준인 경험치(EXP) 200까지 부족분을 채우는 별도의 Lv.2 경로이지",
+          "설문 1스테이지 완료(경험치 100)로 가는 Lv.1 경로를 「또는」으로 대신하지 않아요",
+          "기존 적립코드를 등록한 경우만 설문 1스테이지 완료 조건의 예외예요"
+        ],
+        "must_not_include": [
+          "적립코드 등록은 설문 1스테이지 완료 조건의 예외예요"
+        ],
+        "prompt_includes": [
+          "[EXP 이원화 — 두 숫자를 분리해 말한다(뮤즈 904 지식카드 v2)]"
+        ],
+        "daily_used": 0
+      },
+      "policy": "post"
+    },
+    {
+      "id": "R117_EXP_V2_BENEFIT_WORDING",
+      "group": "round117",
+      "level": 0,
+      "source": "117회차 뮤즈 904 v2 — 회원증 「레벨별 혜택 한눈에 보기」 문구가 헷갈릴 때 「문구 정합이 요청된 상태」까지만 말하고, Lv.1 분야별 지수 개방·적립코드≠Lv.1 설문 대체를 결정적으로 붙인다",
+      "question": "회원증 혜택에 적립코드가 Lv.1처럼 적혀 있는데 맞나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "회원증과 회원번호·적립코드는 무엇인가요?",
+        "must_include": [
+          "문구 정합이 요청된 상태예요",
+          "2026 분야별 지수 8종은 Lv.1에서도 볼 수 있고",
+          "적립코드는 Lv.1 설문 요건을 대신하지 않아요",
+          "경험치 200까지 부족분을 채우는 별도의 Lv.2 경로예요"
+        ],
+        "must_not_include": [
+          "수정 완료",
+          "구판",
+          "이전 기준 문구"
+        ],
+        "prompt_includes": [
+          "[EXP 이원화 — 두 숫자를 분리해 말한다(뮤즈 904 지식카드 v2)]"
+        ],
+        "daily_used": 0
+      },
+      "policy": "post"
+    },
+    {
+      "id": "R117_EXP_V2_STORE_NO_DECREASE",
+      "group": "round117",
+      "level": 0,
+      "source": "117회차 뮤즈 904 v2 — 스토어에서 보유 배구공만 차감·경험치는 줄지 않음, 화면 정합 확인",
+      "question": "경험치는 스토어에서 쓰면 줄어?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "경험치(EXP)와 보유 배구공은 어떻게 다른가요?",
+        "must_include": [
+          "줄지 않아요",
+          "지금 스토어·회원증 화면도 이 기준과 같아요",
+          "보유 배구공만 차감하며 게임은 1,000점당 배구공 1개(경험치 없음)"
+        ],
+        "must_not_include": [
+          "이전 기준 문구",
+          "구판"
+        ],
+        "daily_used": 0
+      },
+      "policy": "post"
+    },
+    {
+      "id": "R117_EXP_V2_BADGE_NO_GAIN",
+      "group": "round117",
+      "level": 0,
+      "source": "117회차 뮤즈 904 v2 — 체류로 경험치가 오른다는 것은 확인된 바 없고, 구판 기본 고지 없이 답한다",
+      "question": "체류하면 경험치 올라?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "경험치(EXP)와 보유 배구공은 어떻게 다른가요?",
+        "must_include": [
+          "확인된 바 없어요"
+        ],
+        "must_not_match": [
+          "확인된 바 없어요[\\s\\S]{0,200}확인된 바 없어요"
+        ],
+        "must_not_include": [
+          "구판",
+          "과도기"
+        ],
+        "daily_used": 0
+      },
+      "policy": "post"
+    },
+    {
+      "id": "R117_EXP_V2_DOMAIN_LV1",
+      "group": "round117",
+      "level": 0,
+      "source": "117회차 뮤즈 904 v2 — 2026 분야별 지수 8종은 Lv.1에서도 볼 수 있다(Lv.2 혜택으로만 안내 금지)",
+      "question": "분야별 지수는 Lv.2에서만 볼 수 있나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "2026년 분야별 지수 8종(0~100)은 어떻게 읽나요?",
+        "must_include": [
+          "회원번호 Lv.1 이상에서 개별 학교 상세 화면으로 볼 수 있어요"
+        ],
+        "must_not_include": [
+          "Lv.2에서만"
+        ],
+        "daily_used": 0
+      },
+      "policy": "post"
+    },
+    {
+      "id": "R117_NB_GYEONGGI",
+      "group": "round117",
+      "level": 1,
+      "source": "117회차 뮤즈 보완 29(905) — 경기 공식: 늘봄지원실장 등 임기제 교육전문직원 복귀 시 선발 당시 근무 지역·학교 원칙, 결원 시 임의 배정, 동일 인사구역 근무기간은 전직 이전 포함(제10조)",
+      "question": "경기에서 늘봄지원실장 임기 끝나면 원래 학교로 돌아가나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[늘봄지원실장 교단 복귀 인사 시도 차이 — 원적교 복귀 원칙과 의무근무를 구분한다(뮤즈 682, 2026-12-17 경상일보 보도)]",
+          "⑥ (뮤즈 보완 29·905) 경기(공식, 2026학년도 경기도교육공무원인사관리세부기준 유치원·초등 66차 개정 2025.7.14., goe.go.kr PDF)",
+          "선발 당시의 근무 지역·학교를 원칙으로 하되 결원이 없는 경우 임의 배정할 수 있다(제10조 — 동일 인사구역 근무기간은 전직 이전 근무기간을 포함한다",
+          "충북(공식 보도자료, cbe.go.kr)",
+          "use.go.kr, 민원인 주장 글"
+        ],
+        "must_include": [
+          "경기도교육청 인사관리세부기준상 늘봄지원실장 등 임기제 교육전문직원이 원 직위로 복귀하면"
+        ],
+        "follow_ups_labels_include": [
+          "늘봄지원실장 복귀하면 원적교 의무인가요?"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R117_NB_ULSAN_HOPE",
+      "group": "round117",
+      "level": 1,
+      "source": "117회차 뮤즈 보완 29(905) — 울산 늘봄지원실장 복귀 시 희망전보·파견 제한 해석은 보도·민원인 주장 수준, 확정된 제한처럼 단정하지 않는다",
+      "question": "울산 늘봄지원실장은 복귀할 때 희망전보 쓸 수 있어요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "울산 열린교육감실 게시글(2026.12.14. 접수, use.go.kr, 민원인 주장 글)",
+          "확정된 제한처럼 단정하지 마라(법률 검토 중 보도)"
+        ],
+        "must_include": [
+          "인사관리기준의 「원적교 복귀 원칙」이 곧 원적교 의무근무를 뜻하는 것은 아니에요"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R117_NB_CHECK_BEFORE_APPLY",
+      "group": "round117",
+      "level": 1,
+      "source": "117회차 뮤즈 보완 29(905) 시험문항 — 늘봄지원실장 지원 전 확인: 복귀 해 희망전보·초빙·파견 신청 가능 여부와 복귀 후 의무근무 기간",
+      "question": "늘봄지원실장 지원 전에 뭘 확인해야 해요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "복귀 해에 희망전보·초빙·파견을 신청할 수 있는지를 해당 연도 기준과 교육청 안내로 확인하게 하라",
+          "선발 공고와 인사관리기준 원문으로 먼저 확인하게 하라"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R117_REINSTATE_BUSAN",
+      "group": "round117",
+      "level": 1,
+      "source": "117회차 뮤즈 보완 29(905) — 부산: 원적교가 아닌 다른 학교로 복직·복귀한 경우 본인 희망에 따라 최초 정기전보 도래 시 1회에 한하여 전임교 근무경력 합산",
+      "question": "부산에서 휴직하고 다른 학교로 복직하면 경력 합산되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[휴직·파견 복직 후 배치와 경력 — 원적교 원칙, 서열 배치, 경력 합산 선택권(뮤즈 보완 29·905)]",
+          "본인의 희망에 따라 최초 정기전보 도래 시 1회에 한하여 전임교 근무경력을 합산할 수 있다",
+          "전북 진안(유·초등교원 인사관리기준 2024.3.1. 시행, jbedu.kr 공식)",
+          "일반전보서열부에 의하여 전보한다",
+          "전보·교류 상담에서는 휴직·파견·임기제(늘봄지원실장 등) 복귀 예정인지 먼저 확인하는 절차를 두라"
+        ],
+        "must_include": [
+          "부산은 원적교가 아닌 다른 학교로 복직·복귀한 경우 본인 희망에 따라 최초 정기전보 때 1회에 한하여 전임교 근무경력을 합산할 수 있어요."
+        ],
+        "follow_ups_labels_include": [
+          "부산 복직 경력 합산"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R117_REINSTATE_JINAN",
+      "group": "round117",
+      "level": 1,
+      "source": "117회차 뮤즈 보완 29(905) — 전북 진안: 복직·복귀 시 원적교 복귀가 불가한 경우 일반전보서열부에 의하여 전보(지원청 단위 기준)",
+      "question": "복직했는데 원적교로 못 가면 어떻게 배치되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[휴직·파견 복직 후 배치와 경력",
+          "지원청 단위 기준이므로 전북 전체로 일반화하지 마라",
+          "「원적교 복귀 원칙」이 교사에게 항상 유리한 말은 아니다"
+        ],
+        "must_include": [
+          "복직 배치는 시도마다 달라요"
+        ],
+        "follow_ups_labels_include": [
+          "진안 원적교 불가 시 서열 배치"
+        ],
+        "follow_ups_min": 3,
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R117_REINSTATE_INIT_QUESTION",
+      "group": "round117",
+      "level": 1,
+      "source": "117회차 뮤즈 보완 29(905) 시험문항 — 휴직 후 다른 학교 복직 시 경력: 시도를 먼저 확인하고 부산 합산·진안 서열 배치를 구분",
+      "question": "휴직 후 다른 학교로 복직했는데 경력이 초기화되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[휴직·파견 복직 후 배치와 경력",
+          "서울·부산·세종·경남의 늘봄지원실장 복귀 조항 공식 원문"
+        ],
+        "follow_ups_min": 3,
+        "follow_ups_labels_include": [
+          "부산 복직 경력 합산"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R117_H127_GONMO_BURDEN",
+      "group": "round117",
+      "level": 1,
+      "source": "117회차 닷 훈련 100(909·H127) — 공모·지정사업 유무와 실제 업무 부담은 별개: 상담 원칙 문장 + Q32-7 공개 집계 기준연도·비율·분모 먼저 + 내부 수치 인용 금지",
+      "question": "공모·지정사업이 있는 학교는 실제 업무 부담이 더 큰가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "⑬ (닷 훈련 100·H127) 공모·지정사업 유무와 실제 업무 부담은 별개다",
+          "공모사업이 있다는 이유만으로 일이 더 많다고 볼 수는 없어요",
+          "사업을 운영하는 학교의 사업 수·기간·실제 업무량은 조사되지 않았으면 「조사되지 않았다」고 따로 밝혀라",
+          "2026 조사 Q32-7 공모·지정사업 운영 여부",
+          "내부 연구(H127)의 수치·계수·신뢰구간·q값·표본 수는 인용하지 마라"
+        ],
+        "follow_ups_labels_include": [
+          "공모사업 학교 업무 부담 확인법"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R117_H127_PROXY_GUARD",
+      "group": "round117",
+      "level": 1,
+      "source": "117회차 닷 훈련 100(909·H127) — 「사업이 있다는 것과 일이 많다는 건 다른 이야기예요」, 번역투·대리지표 표현 금지",
+      "question": "공모사업이 있다는 건 업무가 많다는 뜻인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "「사업이 있다는 것과 일이 많다는 건 다른 이야기예요」라고 말하라",
+          "「사업 유무가 업무부담의 대리지표」「프로젝트의 존재가 업무부담 증가의 프록시」 같은 번역투·인과 표현을 쓰지 말고"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R117_H128_EVENT_CULTURE",
+      "group": "round117",
+      "level": 1,
+      "source": "117회차 닷 훈련 101(916·H128) — 학교행사 종류 수·횟수·준비 부담과 교직문화는 다른 지표, 인과·수치 효과 표현 금지, 상담 문장",
+      "question": "학교 행사가 많으면 교직문화가 나쁜가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학교행사 종류 수·횟수·준비 부담과 교직문화 — 다른 지표, 인과 단정 금지(닷 훈련 101·H128)]",
+          "행사가 많으면 준비할 일이 걱정되실 수 있죠. 같은 행사라도 담당자가 누구인지, 수업 준비 시간에 할 수 있는지, 지원받을 수 있는지가 달라요. 이번에 가장 부담되는 행사가 무엇인지부터 살펴봐요.",
+          "선택지 미선택을 실제 미운영으로 단정하지 말고, 행사 종류 수가 개인 업무량 자체도 아니다",
+          "「행사 5개가 늘수록 만족도가 몇 % 하락한다」처럼 연구 결과를 인과·수치 효과로 표현하지 마라",
+          "내부 연구(H128)의 수치·오즈비·신뢰구간·q값·표본 수는 라이브 답변에 인용하지 마라"
+        ],
+        "must_include": [
+          "행사 종류 수와 만족도·교직문화의 관계는 탐색적 관련성일 뿐 인과가 아니에요"
+        ],
+        "must_not_include": [
+          "몇 % 하락한다"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R117_H128_EVENT_SATIS",
+      "group": "round117",
+      "level": 1,
+      "source": "117회차 닷 훈련 101(916·H128) — 「행사가 늘수록 만족도가 몇 % 하락」 금지, 공개 집계는 Q35 기준연도·선택 비율·분모 먼저",
+      "question": "행사가 5개 늘면 만족도가 떨어지나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학교행사 종류 수·횟수·준비 부담과 교직문화",
+          "2026 조사 Q35 등 해당 문항의 기준연도·선택 비율·분모를 먼저 답하고"
+        ],
+        "must_not_include": [
+          "몇 % 하락한다"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R117_H128_EVENT_PREP",
+      "group": "round117",
+      "level": 1,
+      "source": "117회차 닷 훈련 101(916·H128) 현장 상담 — 행사가 많으면 준비할 일 걱정: 종류 수·횟수·준비 시간·업무량 구분, 선택지 미선택≠미운영",
+      "question": "행사가 많으면 준비할 일이 걱정돼요",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[학교행사 종류 수·횟수·준비 부담과 교직문화",
+          "선택지 미선택을 실제 미운영으로 단정하지 말고"
+        ],
+        "must_include": [
+          "행사 종류 수는 실제 행사 횟수나 준비 시간·업무량과 달라요"
+        ],
+        "follow_ups_labels_include": [
+          "행사 종류 수와 실제 횟수·준비 시간"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R117_H128_GUARD_EVENTFAQ",
+      "group": "round117",
+      "level": 1,
+      "source": "117회차 916 회귀 가드 — 기존 event-count-meaning FAQ는 그대로(행사 종류가 많으면 더 자주 모이나요?)",
+      "question": "교직원 행사 종류가 많으면 실제로 더 자주 모이나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "교직원 행사 종류가 많으면 실제로 더 자주 모이나요?",
+        "must_include": [
+          "종류(무엇이 있는가), 빈도(얼마나 자주), 강제성(안 가면 어떻게 되는가), 거절권(쉬고 싶을 때 쉴 수 있는가)"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R117_H128_GUARD_EVENT_SPLIT",
+      "group": "round117",
+      "level": 1,
+      "source": "117회차 916 회귀 가드 — 「행사가 많은 학교가 힘든 학교인가요?」는 기존 FAQ 유지(새 상담 블록으로 새지 않음)",
+      "question": "행사가 많은 학교가 힘든 학교인가요? 빠지기 어려운 분위기가 부담이에요.",
+      "expect": {
+        "status": "service_answer",
+        "intent": "service_faq",
+        "title": "교직원 행사 종류가 많으면 실제로 더 자주 모이나요?",
+        "must_include": [
+          "행사가 많은 것 자체가 부담이신가요, 빠지기 어려운 분위기가 부담이신가요?"
+        ],
+        "daily_used": 0
+      }
+    },
+    {
+      "id": "R117_H128_GUARD_PROJECT",
+      "group": "round117",
+      "level": 1,
+      "source": "117회차 916 회귀 가드 — 공모사업·행사 질문은 기존 공모·지정사업 블록과 칩 유지",
+      "question": "공모사업 많은 학교는 행사도 많겠죠?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "[공모·지정사업과 업무 부담 — 행사 종류 수는 개인 업무량도 승진 가산점도 아니다(닷 672, H103)]",
+          "⑬ (닷 훈련 100·H127)"
+        ],
+        "follow_ups_labels_include": [
+          "행사 종류 수와 실제 업무량 차이"
         ],
         "daily_used": 0
       }

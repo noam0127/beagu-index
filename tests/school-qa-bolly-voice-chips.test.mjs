@@ -3414,7 +3414,7 @@ test("116회차: 아케이드 FAQ 제목 불일치 수정·EXP 이원화 과도�
   const exm = String(ex.data.message ?? "");
   assert.ok(exm.includes("확인된 바 없어요"));
   assert.equal((exm.match(/확인된 바 없어요/g) || []).length, 1);
-  assert.ok(getAssistantSystems().join("\n").includes("[EXP 이원화 과도기 — 두 숫자를 분리해 말한다(뮤즈 887 지식카드 v1)]"));
+  assert.ok(getAssistantSystems().join("\n").includes("[EXP 이원화 — 두 숫자를 분리해 말한다(뮤즈 904 지식카드 v2)]"));
   // ③ 지식카드 5종 + 🧠 배치 124 라우팅·프롬프트
   for (const [q, tag] of [
     ["학생-교원 비율이 높으면 수업시수가 늘어나나요?", "[학생-교원 비율·수업시수·학생 분리 지원"],
@@ -3462,4 +3462,61 @@ test("116회차 스티어링(13:34): Lv.0 역대 평균(2023~2026 공개 배구�
   const mm = String(missing.data.message ?? "");
   assert.ok(mm.includes("| 역대 평균(2023~2026 공개 배구지수 백분위 평균) | 확인된 공개 값 없음 |"));
   assert.ok(mm.includes("역대 평균은 공개된 연도별 백분위가 없어 확인된 값이 없어요"));
+});
+
+
+test("117회차: #904 EXP v2 · #905 복직 배치·경력 합산 · #909 H127 · #916 H128 라우팅·프롬프트·FAQ", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-27T12:05:00+09:00"; // 정오 이후 기준(현재 라이브 상태)
+  // ① #904 — 적립코드로 Lv.1 질문은 levels FAQ로 가 별도 Lv.2 경로를 안내한다
+  const lv = matchServiceFaq("적립코드로 Lv.1이 되나요?");
+  assert.equal(lv.ok, true);
+  assert.equal(lv.item.id, "levels");
+  resetEdgeHarness();
+  const lvRes = await askEdge("적립코드로 Lv.1이 되나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(lvRes.data.status, "service_answer");
+  assert.equal(lvRes.data.title, "레벨은 어떻게 올리나요?");
+  assert.ok(String(lvRes.data.message ?? "").includes("적립코드는 Lv.2 기준인 경험치 200까지 부족분을 채우는 별도의 Lv.2 경로예요"));
+  // 혜택 문구 질문 — 「문구 정합이 요청된 상태」까지만, 구판 기본 고지 없음
+  resetEdgeHarness();
+  const ben = await askEdge("회원증 혜택에 적립코드가 Lv.1처럼 적혀 있는데 맞나요?", { level: 0, aiLevel: "basic" });
+  const benMsg = String(ben.data.message ?? "");
+  assert.ok(benMsg.includes("문구 정합이 요청된 상태예요"));
+  assert.ok(benMsg.includes("2026 분야별 지수 8종은 Lv.1에서도 볼 수 있고"));
+  assert.equal(benMsg.includes("이전 기준 문구"), false);
+  // ② #905 · #916 라우팅·프롬프트·칩
+  for (const [q, tag, chip] of [
+    ["경기에서 늘봄지원실장 임기 끝나면 원래 학교로 돌아가나요?", "[늘봄지원실장 교단 복귀 인사 시도 차이", "늘봄지원실장 복귀하면 원적교 의무인가요?"],
+    ["휴직 후 다른 학교로 복직했는데 경력이 초기화되나요?", "[휴직·파견 복직 후 배치와 경력", "부산 복직 경력 합산"],
+    ["부산에서 휴직하고 다른 학교로 복직하면 경력 합산되나요?", "[휴직·파견 복직 후 배치와 경력", "부산 복직 경력 합산"],
+    ["복직했는데 원적교로 못 가면 어떻게 배치되나요?", "[휴직·파견 복직 후 배치와 경력", "진안 원적교 불가 시 서열 배치"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes(tag), `${q} → ${tag}`);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // ③ #909 H127
+  resetEdgeHarness();
+  const h127 = await askEdge("공모·지정사업이 있는 학교는 실제 업무 부담이 더 큰가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(h127.data.status, "service_answer");
+  assert.equal(h127.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("⑬ (닷 훈련 100·H127) 공모·지정사업 유무와 실제 업무 부담은 별개다"));
+  // ④ #916 H128
+  resetEdgeHarness();
+  const h128 = await askEdge("학교 행사가 많으면 교직문화가 나쁜가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(h128.data.status, "service_answer");
+  assert.equal(h128.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[학교행사 종류 수·횟수·준비 부담과 교직문화 — 다른 지표, 인과 단정 금지(닷 훈련 101·H128)]"));
+  assert.ok(String(h128.data.message ?? "").includes("탐색적 관련성일 뿐 인과가 아니에요"));
+  // 무회귀 — 행사 종류 FAQ·공모사업 칩 유지
+  resetEdgeHarness();
+  const faq = await askEdge("교직원 행사 종류가 많으면 실제로 더 자주 모이나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(faq.data.intent, "service_faq");
+  assert.equal(faq.data.title, "교직원 행사 종류가 많으면 실제로 더 자주 모이나요?");
+  resetEdgeHarness();
+  const guard = await askEdge("공모사업 많은 학교는 행사도 많겠죠?", { level: 1, aiLevel: "basic" });
+  assert.equal((guard.data.follow_ups || [])[0]?.label, "행사 종류 수와 실제 업무량 차이");
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
