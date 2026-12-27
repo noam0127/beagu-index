@@ -376,6 +376,15 @@ begin
   if s ~ '[가-힣]{2,6}(초등학교|중학교|고등학교|초교|유치원)' or s ~ '[가-힣]{2,4}초([^등]|$)' then return false; end if;
   if s ~ '(^|[^가-힣])(제가|저는|내가|나는)([^가-힣]|$)|우리 반|담임' then return false; end if;
   if s ~ '어제|오늘|그날|지난주|이번 주|지난달' then return false; end if;
+  -- v2.02.30d(#54271): 연령·성별·신원을 유추할 수 있는 단어가 하나라도 있으면 부적합(지우지 않고 통째로 보류)
+  if s ~ '나이|연세|연령|젊|어린(?!이집)|어리|최연소|최고령|고령|노년|중년|장년|정년|퇴직|은퇴|신규\s*(교사|교원|선생|임용)|새내기|초임|저연차|고연차|연차가\s*(높|낮|많|적)' then return false; end if;
+  if s ~ '남자|여자|남성|여성|남교사|여교사|남선생|여선생|남쌤|여쌤|남교원|여교원|그녀|아저씨|아줌마|할머니|할아버지' then return false; end if;
+  if s ~ '아빠|엄마|아버지|어머니|부친|모친|남편|아내|배우자|부인|결혼|미혼|비혼|기혼|이혼|자녀|아들|딸|임신|출산|육아|산전|산후' then return false; end if;
+  if s ~ '종교|기독|불교|천주교|가톨릭|개신교|교회|성당|법당|목사|신부님|스님|신자|전도' then return false; end if;
+  if s ~ '출신|동문|모교|학벌|고향|향토|국적|귀화|탈북|다문화\s*가정' then return false; end if;
+  if s ~ '정치|좌파|우파|당원|지지자|보수적|진보적|보수\s*성향|진보\s*성향|시위' then return false; end if;
+  if s ~ '병원|진단|질환|질병|장애|수술|투병|우울|공황|요양|간병' then return false; end if;
+  if s ~ '외모|못생|예쁘|잘생|뚱뚱|날씬|키가\s*(크|작)' then return false; end if;
   return true;
 end $$;
 revoke all on function beagu_private.school_note_sentence_ok_v1(text) from public, anon, authenticated;

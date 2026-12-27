@@ -30,6 +30,14 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
   check('sql: 네온 장착도 Lv.3 미만 차단', sql.includes("if p_item_id = 'card_neon_smash'") && sql.includes('beagu_store_equip_v1'));
   check('sql: 주관식 정보·댓글 테이블', sql.includes('beagu_private.school_subjective_notes_v1') && sql.includes('beagu_private.school_subjective_comments_v1') && sql.includes("status       text not null default 'pending'"));
   check('sql: 문장 안전 검사(한 문장·숫자 금지·학교명/인명 금지)', sql.includes('school_note_sentence_ok_v1') && sql.includes("s ~ '[0-9<>@]'") && sql.includes('char_length(s) > 80'));
+
+  {
+    const helper=fs.readFileSync('supabase/functions/_shared/school-subjective-summary-v1.mjs','utf8');
+    check('신원 유추 필터(Edge): 연령·성별·가족·종교·출신·정치·건강·외모 패턴(#54271)', helper.includes("{ key: 'age', re:") && helper.includes("{ key: 'gender', re:") && helper.includes("{ key: 'family', re:") && helper.includes("{ key: 'religion', re:") && helper.includes("{ key: 'origin', re:") && helper.includes("{ key: 'politics', re:") && helper.includes("{ key: 'health', re:") && helper.includes("{ key: 'looks', re:") && helper.includes('어린(?!이집)'));
+    check('신원 유추 필터(SQL): 같은 규칙이 school_note_sentence_ok_v1 에 있다', sql.includes('연령·성별·신원') && sql.includes('남교사|여교사') && sql.includes('출신|동문|모교') && sql.includes('병원|진단|질환') && sql.includes('어린(?!이집)'));
+    check('신원 유추 필터: AI 요약 프롬프트에도 금지 항목 나열', helper.includes('연령·성별·신원을 유추할 수 있는 말은 남기지 않는다'));
+    check('댓글 안내문에 신원 표현 제외 한 줄', read('js/school-subjective-notes-v1.js').includes('나이·성별·신원을 짐작하게 하는 표현은 빼고 게시해요'));
+  }
   check('sql: 목록 RPC Lv.3 게이트 + 연도/문장만', sql.includes('public.beagu_school_subjective_notes_v1') && sql.includes("'LEVEL3_REQUIRED'") && sql.includes("jsonb_build_object('year', n.year, 'sentence', n.sentence)"));
   check('sql: 댓글 RPC 저장만·상한(하루 3·학교당 1)·최소 10자', sql.includes('public.beagu_school_subjective_comment_v1') && sql.includes("'subjective_comment_daily_limit', 3") && sql.includes("'subjective_comment_school_daily_limit', 1") && sql.includes("'subjective_comment_min_chars', 10") && sql.includes("'DUPLICATE_COMMENT'"));
   check('sql: finalize 게시 + EXP·배구공 보상(멱등 source school_note:<id>)', sql.includes('public.beagu_school_subjective_finalize_v1') && sql.includes("'school_note:' || c.comment_id::text") && sql.includes("'awarded'") && sql.includes("status = 'published'"));

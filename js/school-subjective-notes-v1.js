@@ -133,7 +133,7 @@
     submit.type = 'submit';
     submit.id = 'schoolNotesSubmit';
     row.append(yearLabel, yearSelect, submit);
-    var notice = el('p', 'school-notes-notice', '남긴 내용은 먼저 저장한 뒤 AI가 요약하고 검토해서 게시해요.');
+    var notice = el('p', 'school-notes-notice', '남긴 내용은 먼저 저장한 뒤 AI가 요약하고 검토해서 게시해요. 나이·성별·신원을 짐작하게 하는 표현은 빼고 게시해요.');
     notice.id = 'schoolNotesNotice';
     form.append(label, textarea, row, notice);
 
