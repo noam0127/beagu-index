@@ -26,12 +26,12 @@ const check = (name, cond, extra) => {
 {
   const css = read('styles/beagu-bolly-widget-v1.css');
   const widget = read('js/beagu-bolly-widget-v1.js');
-  check('#1933 말풍선 CSS(v2.02.30d 만화 말풍선): 21px 꼬리 · 잉크 테두리 2.5px · 크림 바탕 · 비뚤어진 그림자 · 꼬리 기준 transform-origin',
-    /\.beagu-bw-bubble\{--bw-tail-x:21px;display:flex;[^}]*width:max-content;[^}]*padding:10px 8px 10px 15px;border-radius:18px 18px 5px 18px;background:#fffdf4;border:2\.5px solid #17325c;box-shadow:4px 4px 0 rgba\(23,50,92,\.22\)[^}]*transform-origin:calc\(100% - var\(--bw-tail-x\)\) 100%/.test(css));
-  check('#1933 말풍선 꼬리 ::before: 회전 사각형 · 잉크 테두리 · 꼬리 위치 var(--bw-tail-x)',
-    /\.beagu-bw-bubble::before\{content:"";position:absolute;right:var\(--bw-tail-x\);bottom:-14px;width:22px;height:22px;background:#fffdf4;border-right:2\.5px solid #17325c;border-bottom:2\.5px solid #17325c;border-bottom-right-radius:3px;transform:rotate\(45deg\)/.test(css));
-  check('#1933 꼬리 위치: 데스크탑 21px · 모바일(≤600px) 19px',
-    /--bw-tail-x:21px/.test(css) && /@media \(max-width:600px\)\{\.beagu-bw-bubble\{--bw-tail-x:19px\}\}/.test(css));
+  check('#1933 말풍선 CSS(v2.02.30d 둥근 만화 말풍선): 22px 꼬리 · 둥근 모서리 22px · 잉크 테두리 2.5px · 크림 바탕',
+    /\.beagu-bw-bubble\{--bw-tail-x:22px;display:flex;[^}]*width:max-content;[^}]*padding:11px 9px 11px 17px;border-radius:22px;background:#fffdf4;border:2\.5px solid #17325c;box-shadow:3px 4px 0 rgba\(23,50,92,\.2\)[^}]*transform-origin:calc\(100% - var\(--bw-tail-x\)\) 100%/.test(css));
+  check('#1933 말풍선 꼬리 ::before: 둥글게 굽은 꼬리(회전 사각형 · border-bottom-right-radius 13px · 잉크 테두리)',
+    /\.beagu-bw-bubble::before\{content:"";position:absolute;right:var\(--bw-tail-x\);bottom:-15px;width:22px;height:22px;background:#fffdf4;border-right:2\.5px solid #17325c;border-bottom:2\.5px solid #17325c;border-bottom-right-radius:13px;transform:rotate\(45deg\)/.test(css));
+  check('#1933 꼬리 위치: 데스크탑 22px · 모바일(≤600px) 19px',
+    /--bw-tail-x:22px/.test(css) && /@media \(max-width:600px\)\{\.beagu-bw-bubble\{--bw-tail-x:19px\}\}/.test(css));
   check('#1933 말풍선은 옛 5px 6px 5px 12px 16px·8px 간격 규칙을 대체', !css.includes('bottom:calc(100% + 8px);max-width:min(280px,80vw);padding:5px 6px 5px 12px;border-radius:16px'));
   check('#1933 위젯 JS 가 내부 CSS 키 20261227-v202230a 를 쓴다(2곳)',
     widget.includes("'/styles/beagu-bolly-widget-v1.css?v=20261227-v202230d'") && widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261227-v202230d'"));
