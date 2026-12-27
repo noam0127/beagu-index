@@ -24,6 +24,7 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
    });
    const count=async()=>Number((await fixture.pool.query('select count(*) n from beagu_private.members_v1')).rows[0].n);
    const issueCalls=()=>fixture.requests.filter(r=>r.action==='issue_lv0').length;
+   const issueBase=issueCalls(); // 한 fixture 를 너비(390→1440)마다 함께 쓰므로 이전 반복의 발급 호출은 빼고 센다
    const before=await count();
    await page.goto(fixture.origin+'/member-card.html');
    // 비회원: 빈 회원증 미리보기 + 「회원증 만들기」 3단계(새 Lv.0 생성기)가 보이고 실제 회원증 앱은 숨겨진다.
@@ -33,12 +34,12 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
    assert.equal(await page.locator('#createMemberCode').count(),0,'old Turnstile create button is removed');
    await page.locator('#issueLv0Btn').waitFor({state:'visible'});
    assert.equal(await page.locator('#issueLv0Btn').isDisabled(),false,'Lv.0 generator is enabled for guests');
-   assert.equal(issueCalls(),0,'visit must not issue');
+   assert.equal(issueCalls()-issueBase,0,'visit must not issue');
    assert.equal(await count(),before,'visit must not create a member');
    // 한 번 누르면 Lv.0 회원번호가 발급되고 회원증이 열린다.
    await page.locator('#issueLv0Btn').click();
    await page.locator('#memberCardApp').waitFor({state:'visible'});
-   assert.equal(issueCalls(),1,'one issue_lv0 call');
+   assert.equal(issueCalls()-issueBase,1,'one issue_lv0 call');
    assert.equal(await count(),before+1,'one Lv.0 member created');
    await page.locator('#memberCardGuest').waitFor({state:'hidden'});
    assert.ok(await page.locator('#memberCardEmptyPreview').isHidden(),'empty preview hides once the member card is open');
@@ -60,7 +61,7 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
    // 새로고침해도 같은 회원증(다시 발급하지 않는다)
    await page.reload();await page.locator('#memberCardApp').waitFor({state:'visible'});
    assert.equal((await page.locator('#memberCardNumber').innerText()).trim(),code,'reload reuses same membership');
-   assert.equal(issueCalls(),1,'reload must not issue again');
+   assert.equal(issueCalls()-issueBase,1,'reload must not issue again');
    assert.equal(await count(),before+1);
    assert.ok(await page.locator('#memberCardEmptyPreview').isHidden());
    // 로그아웃하면 다시 비회원 화면(빈 회원증 미리보기 + 회원증 만들기)으로 돌아간다.
