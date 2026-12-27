@@ -3111,3 +3111,36 @@ test("110회차 #749: 오탈자 정규화 — 성과상려금→성과상여금"
   assert.ok(normalizeKoreanQuery("성과상려금은 어떻게 정해지나요").includes("성과상여금"));
   assert.ok(normalizeKoreanQuery("성과상려금").includes("성과상여금"));
 });
+
+test("112회차 공유 노트 반영: 신규 상담 블록·전용 칩·다지역 비교 가드가 동작한다", async () => {
+  // H115 — 행사·체육문화(학교스포츠클럽 지도수당)
+  resetEdgeHarness();
+  const r1 = await askEdge("학교스포츠클럽 맡으면 수당 나와요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r1.data.status, "service_answer");
+  assert.equal(r1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[행사·체육문화의 지역차와 만족·학교 선택의 분리"));
+  assert.equal(r1.data.follow_ups?.[0]?.label, "학교스포츠클럽 전담교사 수당");
+  // H116 — 전자칠판 보급률
+  resetEdgeHarness();
+  const r2 = await askEdge("전자칠판이 있는 학교가 많은 지역은 어디예요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r2.data.status, "service_answer");
+  assert.ok(getAssistantSystems().join("\n").includes("[학교 물적 여건의 지역차"));
+  assert.equal(r2.data.follow_ups?.[0]?.label, "전자칠판 보급률 읽는 법");
+  // 보완 24 — 전보 발표 시기
+  resetEdgeHarness();
+  const r3 = await askEdge("전보 발표는 언제 나나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r3.data.status, "service_answer");
+  assert.ok(getAssistantSystems().join("\n").includes("[시도 전보·교류 보완 24"));
+  assert.equal(r3.data.follow_ups?.[0]?.label, "전보 발표일과 기준 공개 차이");
+  // 🧠 배치 121 — 비 새는 교실
+  resetEdgeHarness();
+  const r4 = await askEdge("비가 새는 교실에서 수업해요", { level: 1, aiLevel: "basic" });
+  assert.equal(r4.data.status, "service_answer");
+  assert.ok(getAssistantSystems().join("\n").includes("또한 배치 121 대응 방향"));
+  assert.equal(r4.data.follow_ups?.[0]?.label, "비 새는 교실·석면 천장·온수·바퀴벌레");
+  // 가드 — 지역 비율 통계 질문은 새 상담 블록이 붙지 않는다.
+  resetEdgeHarness();
+  const r5 = await askEdge("2025년 부산 방학 중 근무 비율 알려줘", { level: 1, aiLevel: "basic" });
+  assert.equal(r5.data.status, "answered");
+  assert.equal(getAssistantSystems().join("\n").includes("또한 배치 121 대응 방향"), false);
+});
