@@ -363,9 +363,10 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   await page.goto(origin+'/search.html');
   if(tier)await page.waitForURL(url=>url.pathname==='/search-lv1.html',{waitUntil:'domcontentloaded'});
   else await page.waitForURL(url=>url.pathname==='/search.html',{waitUntil:'domcontentloaded'});
-  const youtube=page.locator('a.light-touch-opinion.light-touch-youtube');
-  await youtube.waitFor({state:'visible'});assert.equal(await youtube.getAttribute('href'),'https://www.youtube.com/@CaribeManatee');assert.equal(await youtube.getAttribute('target'),'_blank');assert.equal(await page.locator('.light-touch-opinion-panel,details.light-touch-opinion').count(),0);
-  const youtubeRect=await youtube.boundingBox();assert.ok(youtubeRect.width>=43.5&&youtubeRect.height>=43.5,'accessible YouTube icon target');
+  // v2.02.28r 석담님 지시: 우측 하단 떠 있는 YouTube 버튼 제거. 헤더 「커뮤니티」 링크는 그대로.
+  assert.equal(await page.locator('a.light-touch-opinion.light-touch-youtube,a[href="https://www.youtube.com/@CaribeManatee"]').count(),0,'floating YouTube button removed from regional search');
+  assert.equal(await page.locator('.light-touch-opinion-panel,details.light-touch-opinion').count(),0);
+  {const ytAnchors=await page.evaluate(()=>[...document.querySelectorAll('a')].filter(a=>/youtube\.com\/@CaribeManatee/.test(a.href)).map(a=>a.getAttribute('href')));assert.ok(ytAnchors.every(h=>h==='https://www.youtube.com/@CaribeManatee/community'),'remaining YouTube anchor must be only the header community link: '+JSON.stringify(ytAnchors));}
   if(regionFeed){
    await page.locator('#beaguRegionPersonalFeed').waitFor({state:'attached'});
    assert.equal(await page.locator('#beaguRegionPersonalFeed').count(),1,'the actual destination has the replacement feed');
