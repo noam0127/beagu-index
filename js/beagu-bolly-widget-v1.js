@@ -183,7 +183,7 @@
         </div>
         <div class="beagu-bw-hud-exp">
           <span class="beagu-bw-hud-exp-text" id="beaguBwHudExpText">EXP 0.00%</span>
-          <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory" aria-label="인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요">🎒 인벤토리</a>
+          <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory" aria-label="스토어에서 산 아이템을 보는 인벤토리로 이동">🎒 인벤토리</a>
         </div>
         <div class="beagu-bw-hud-exp-track" id="beaguBwHudExpBar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <span class="beagu-bw-hud-exp-fill" id="beaguBwHudExpFill"></span>
@@ -218,14 +218,14 @@
    *  · Lv.X · 🏐 보유 배구공 · 회원번호(복사) + 구간별 EXP 바 + 인벤토리 안내 링크.
    *  · 비회원(points.loaded=false)은 HUD를 표시하지 않는다.
    *  · EXP 바 1안(누적 100 / 200 / 400 / 1,000, 구간별 0부터 표시):
-   *      Lv.0 0/100 · Lv.1 0/100(100~200) · Lv.2 0/200(200~400) · Lv.3 0/600(400~1,000, 준비 중)
-   *  · Lv.3 정식 오픈 전이므로 Lv.2에서 200/200을 넘겨도 Lv.2를 유지하고
-   *    「200 / 200 EXP (Lv.3 준비 중)」으로 표시한다.
+   *      Lv.0 0/100 · Lv.1 0/100(100~200) · Lv.2 0/200(200~400) · Lv.3 0/600(400~1,000)
+   *  · v2.02.31a Lv.3(경험치 400 EXP) 정식 오픈 — HUD_LV3_OPEN=true로 Lv.3 구간을 그대로 보여 주고
+   *    옛 「Lv.3 준비」 안내 문구는 더 이상 쓰지 않는다(서버 verify 의 expLevel 0..3과 같음).
    *  · 추후 「회원번호 → 별칭(닉네임)」 전환 예정: 라벨(HUD_IDENTITY_LABEL)과 값(points.memberNumber)을
    *    data-hud-field 로 분리해 두어 표기·바인딩만 바꾸면 되게 두었다. */
   const HUD_IDENTITY_LABEL = '회원번호';
   const HUD_EXP_TIERS = [0, 100, 200, 400, 1000];
-  const HUD_LV3_OPEN = false;
+  const HUD_LV3_OPEN = true;
   function hudExpBar(exp, level) {
     const total = Math.max(0, Math.floor(Number(exp) || 0));
     const rawLevel = Math.max(0, Math.min(HUD_EXP_TIERS.length - 2, Math.floor(Number(level) || 0)));
@@ -243,10 +243,7 @@
     const short = 'EXP ' + ((shown / span) * 100).toFixed(2) + '%';
     let note = '';
     if (lv === 0 && total >= 100) note = '설문 1단계 완료 시 Lv.1';
-    else if (lv === 2 && within >= span) note = 'Lv.3 준비 중';
-    const text = lv === 0 && note ? label + ' · ' + note
-      : lv === 2 && note ? label + ' (' + note + ')'
-        : label;
+    const text = lv === 0 && note ? label + ' · ' + note : label;
     return { level: lv, start: start, end: end, span: span, shown: shown, total: total, pct: pct, label: label, note: note, short: short, text: text, full: shown >= span };
   }
   let hudCopyTimer = 0;
@@ -423,12 +420,12 @@
     ST(c => c.isWeekend, '주말엔 시장 한 번 돌아보는 것도 기분 전환이 돼요.'),
     ST(c => c.isWeekend, '주말 시간은 진짜 내 시간이에요. 아무것도 안 해도 괜찮아요.'),
     // 공휴일·명절 (8)
-    ST(c => !!c.holiday, c => '오늘은 ' + c.holiday + '이에요. 푹 쉬세요.'),
+    ST(c => !!c.holiday, c => '오늘은 ' + c.holiday + copulaEoyo(c.holiday) + '. 푹 쉬세요.'),
     ST(c => !!c.holiday, '공휴일인데 일이 생각나면, 잠깐 미뤄도 괜찮아요.'),
     ST(c => c.holiday === '설날' || c.holiday === '설 연휴', '설이에요. 사람들 사이에선 적당히 빠져나와서 쉬세요.'),
     ST(c => c.holiday === '추석' || c.holiday === '추석 연휴', '추석이에요. 오랜만에 뵌 분들과 이야기 많이 나눠요.'),
     ST(c => c.holiday === '어린이날', '어린이날이에요. 우리 반 아이들 얼굴도 한 번 그려 보세요.'),
-    ST(c => c.holiday === '신정', '새해첫날이에요. 올 한 해 부담 갖지 마세요.'),
+    ST(c => c.holiday === '신정', '새해 첫날이에요. 올 한 해 부담 갖지 마세요.'),
     ST(c => c.holiday === '성탄절', '성탄절이에요. 따뜻한 하루 보내세요.'),
     ST(c => !!c.holiday && c.slot === 'evening', '내일이 평일이면 오늘은 일찍 마무리하세요.'),
     // 절기·계절 (12)
@@ -441,7 +438,7 @@
     ST(c => c.season === 'autumn', '가을이에요. 하늘이 높아진 만큼 마음도 가벼워지면 좋겠어요.'),
     ST(c => c.season === 'autumn', '가을엔 걸음하기 좋아요. 점심 뒤 한 바퀴 어때요?'),
     ST(c => !!c.term, c => '오늘은 ' + c.term + ' 무렵이에요. 절기 한 번 챙겨 보세요.'),
-    ST(c => !c.term && c.daysToTerm <= 7 && !!c.nextTerm, c => '다음 절기는 ' + c.nextTerm + '이에요. 계절이 또 한 걸음 옮겨 가요.'),
+    ST(c => !c.term && c.daysToTerm <= 7 && !!c.nextTerm, c => '다음 절기는 ' + c.nextTerm + copulaEoyo(c.nextTerm) + '. 계절이 또 한 걸음 옮겨 가요.'),
     ST(c => c.month === 2, '새 학년 준비는 2월부터 해도 늦지 않아요.'),
     ST(c => c.month === 4 || c.month === 9, '학기가 시작되고 한 달쯤 지나면 다들 지쳐요. 물 한 잔 챙기세요.'),
     // 날씨 (8, 날씨를 받았을 때만)
@@ -541,12 +538,20 @@
     } catch (_) {}
   }
 
+  // 받침에 따라 「이에요/예요」를 고른다 — 받침이 없으면 '예요'(설 연휴예요 · 추석 연휴예요 · 지방선거예요).
+  function copulaEoyo(word) {
+    const last = String(word || '').slice(-1);
+    const code = last.charCodeAt(0);
+    const hasBatchim = code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 !== 0;
+    return hasBatchim ? '이에요' : '예요';
+  }
+
   // v2.02.30d(#54102): 첫 인사는 한 줄로 짧게 — 요일(공휴일·주말) 한 마디 + 날씨(있으면) 또는 절기 + 그날의 교육 이슈 한 마디.
   function dailyGreeting() {
     const c = dayCtx;
     const dowName = ['일', '월', '화', '수', '목', '금', '토'][c.dow];
     const head = c.holiday ? c.holiday : (c.isWeekend ? dowName + '요일 주말' : dowName + '요일');
-    const bits = [head + '이에요.'];
+    const bits = [head + copulaEoyo(head) + '.'];
     if (c.weather) bits.push(c.weather.replace('지금 바깥은 ', '').replace(/\.$/, '') + '.');
     else if (c.term) bits.push(c.term + ' 무렵이에요.');
     bits.push('요즘은 ' + c.edu + ' 얘기가 들려요.');
@@ -554,14 +559,14 @@
   }
 
   const PROACTIVE_LINES = [
-    () => '선생님의 비서 볼리예요!',
+    () => '선생님 곁을 돕는 비서, 볼리예요!',
     () => pickSmallTalk(),
     () => (points.loaded && Number.isFinite(points.exp) && Number.isFinite(points.balls)
       ? '지금 경험치는 ' + points.exp.toLocaleString('ko-KR') + ' EXP, 배구공은 ' + points.balls.toLocaleString('ko-KR') + '개예요 🏐' : ''),
-    () => '메뉴의 챌린지에서는 동료 초대와 미션을 할 수 있어요!',
-    () => '가끔 페이지에서 돌아다니는 배구공을 잡으면 배구공을 수집할 수 있어요!',
-    () => '인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요 🎒',
-    () => '나중에는 스토어에서 전자책도 만나볼 수 있어요 📚',
+    () => '메뉴에서 챌린지를 열면 동료를 초대하고 미션을 할 수 있어요!',
+    () => '가끔 페이지를 떠도는 배구공을 잡아 모아 보세요!',
+    () => '스토어에서 산 아이템은 인벤토리에서 볼 수 있어요 🎒',
+    () => '스토어에서 전자책도 곧 만나요 📚',
   ];
   const QUIET_KEY = 'beagu-bolly-quiet-v1';
   const points = { token: null, exp: null, balls: null, level: null, memberNumber: '', loaded: false };
@@ -1809,7 +1814,7 @@
     msg.codePending = false;
     if (result.ok && result.personalCode) {
       msg.codeAsk = false; msg.codeDone = true; msg.codeResult = result.personalCode;
-      msg.text = '확인됐어요! 회원번호는 ' + result.personalCode + ' 입니다. 이 번호로 로그인·회원증 확인이 가능하니 꼭 적어 두세요.';
+      msg.text = '확인됐어요! 회원번호는 ' + result.personalCode + '예요. 이 번호로 로그인하고 회원증도 확인하니 꼭 적어 두세요.';
       msg.chips = []; msg.links = [];
     } else {
       msg.codeStatus = result.message || '확인하지 못했어요.';

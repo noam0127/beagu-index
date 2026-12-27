@@ -53,6 +53,7 @@ body.beagu-page-store main#main-content { max-width: 880px; margin-inline: auto;
 .beagu-store-badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #eef4ff; color: #1d4ed8; border: 1px solid #d5e2fb; }
 .beagu-store-badge.owned { background: #e7f6ec; color: #14613a; border-color: #b9e2c6; }
 .beagu-store-badge.equipped { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+.beagu-store-badge.locked { background: #fff4e6; color: #9a5b00; border-color: #f1d3a6; }
 .beagu-store-design-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
 .beagu-store-design-actions .beagu-store-btn { flex: 1 1 120px; }
 .beagu-store-design-short { margin: 0; font-size: 12px; color: #b42318; min-height: 16px; }

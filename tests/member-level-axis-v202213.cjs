@@ -30,19 +30,21 @@ const panel = panelMatch[0];
 
 check('panel heading kept', panel.includes('<h2 id="memberCardInfoTitle">현재 내 위치 · 레벨업 방법</h2>'));
 check('position panel always open (no details/summary toggle)', !html.includes('<details class="beagu-mc-panel beagu-mc-toggle" id="memberCardPosition"') && !panel.includes('<summary') && !/<section[^>]*id="memberCardPosition"[^>]*\bhidden\b/.test(html));
-check('axis is an ordered list with label', /<ol class="beagu-mc-axis" id="memberCardLevelAxis" aria-label="레벨 축 \(Lv\.0에서 Lv\.2까지\)">/.test(panel));
+check('axis is an ordered list with label', /<ol class="beagu-mc-axis" id="memberCardLevelAxis" aria-label="레벨 축 \(Lv\.0에서 Lv\.3까지\)">/.test(panel));
 
-// 눈금 3개 — DOM 순서 Lv.0 → Lv.1 → Lv.2
-const stopRe = /<li class="beagu-mc-axis-stop" data-level="([012])">([\s\S]*?)<\/li>/g;
+// v2.02.31a: 눈금 4개 — DOM 순서 Lv.0 → Lv.1 → Lv.2 → Lv.3(경험치 400 EXP)
+const stopRe = /<li class="beagu-mc-axis-stop" data-level="([0123])">([\s\S]*?)<\/li>/g;
 const stops = [...panel.matchAll(stopRe)].map((m) => ({ level: Number(m[1]), body: m[2] }));
-check('three axis stops in DOM order 0,1,2', stops.length === 3 && stops.map((s) => s.level).join(',') === '0,1,2');
+check('four axis stops in DOM order 0,1,2,3', stops.length === 4 && stops.map((s) => s.level).join(',') === '0,1,2,3');
 check('each stop has dot + body + here marker', stops.every((s) => s.body.includes('<span class="beagu-mc-axis-dot" aria-hidden="true"></span>') && s.body.includes('<div class="beagu-mc-axis-body">') && s.body.includes('<span class="beagu-mc-axis-here">지금 여기</span>')));
-check('lv badges', stops.map((s) => (s.body.match(/<span class="beagu-mc-axis-lv">([^<]+)<\/span>/) || [])[1]).join('|') === 'Lv.0|Lv.1|Lv.2');
-check('level keys: 기본 공개 · 설문·적립코드 100 EXP · 설문·초대 200 EXP', stops.map((s) => (s.body.match(/<span class="beagu-mc-axis-key">([^<]+)<\/span>/) || [])[1]).join('|') === '기본 공개|설문·적립코드 100 EXP|설문·초대 200 EXP');
+check('lv badges', stops.map((s) => (s.body.match(/<span class="beagu-mc-axis-lv">([^<]+)<\/span>/) || [])[1]).join('|') === 'Lv.0|Lv.1|Lv.2|Lv.3');
+check('level keys: 기본 공개 · 설문·적립코드 100 EXP · 설문·초대 200 EXP · 네온·역대 주관식 400 EXP', stops.map((s) => (s.body.match(/<span class="beagu-mc-axis-key">([^<]+)<\/span>/) || [])[1]).join('|') === '기본 공개|설문·적립코드 100 EXP|설문·초대 200 EXP|네온·역대 주관식 400 EXP');
 check('level descriptions', stops[0].body.includes('회원번호가 든 회원증 보유 · 학교 검색·기본 정보 · 구독·내 대화 저장 등 개인화'));
 check('level 1 description', stops[1].body.includes('1스테이지 설문 완료 · 경험치 100 EXP'));
 check('level 2 description', stops[2].body.includes('설문 2~5스테이지 또는 동료 초대 1명(+100 EXP) · 경험치 200 EXP'));
-check('here marker appears exactly 3 times (hidden unless current)', (panel.match(/beagu-mc-axis-here">지금 여기/g) || []).length === 3);
+check('level 2 description no longer says Lv.3 준비 중', !stops[2].body.includes('준비 중') && !stops[2].body.includes('최고 단계'));
+check('level 3 description: 네온 스매시 · 역대 주관식 정보·댓글', stops[3].body.includes('경험치 400 EXP') && stops[3].body.includes('네온 회원증 디자인(네온 스매시)') && stops[3].body.includes('역대 주관식 정보·댓글'));
+check('here marker appears exactly 4 times (hidden unless current)', (panel.match(/beagu-mc-axis-here">지금 여기/g) || []).length === 4);
 
 check('hint is one-line axis-now', panel.includes('<p class="beagu-mc-axis-now" id="memberCardHint">'));
 // v2.02.30a #1935: 회원증 카드 아래 설명 텍스트(#memberCardBallsNote) 삭제 — 축 안내(axis-note)는 유지.
@@ -65,8 +67,8 @@ check('member number auto-issue toggle/button kept', html.includes('id="memberNu
 check('toggles unchanged count (6 member toggles)', (html.match(/class="beagu-mc-panel beagu-mc-toggle(?: |")/g) || []).length >= 6);
 
 // 캐시 키
-check('css cache key v202230a', html.includes('styles/beagu-member-card-v1.css?v=20261227-v202230d'));
-check('js cache key v202228p', html.includes('js/beagu-member-card-v1.js?v=20261227-v202230d'));
+check('css cache key v202230a', html.includes('styles/beagu-member-card-v1.css?v=20261228-v202231a'));
+check('js cache key v202228p', html.includes('js/beagu-member-card-v1.js?v=20261228-v202231a'));
 check('css key not on store.html contract', read('store.html').includes('styles/beagu-member-card-v1.css?v='));
 
 // ── 2. CSS ──────────────────────────────────────────────────────────────────
@@ -89,11 +91,12 @@ check('js has paintLevelAxis', js.includes('function paintLevelAxis(level) {'));
 check('js calls paintLevelAxis in render', js.includes('paintLevelAxis(level);'));
 check('js toggles is-reached / is-current', js.includes("stop.classList.toggle('is-reached', stopLevel <= current);") && js.includes("stop.classList.toggle('is-current', isCurrent);"));
 check('js sets aria-current=step only on current', js.includes("if (isCurrent) stop.setAttribute('aria-current', 'step');") && js.includes('else stop.removeAttribute(\'aria-current\');'));
-check('js clamps level 0..2', js.includes('Math.max(0, Math.min(2, Number(level) || 0))'));
+check('js clamps level 0..3', js.includes('Math.max(0, Math.min(3, Number(level) || 0))'));
 check('js writes data-current-level', js.includes('levelAxisEl.dataset.currentLevel = String(current);'));
 check('js hint short format', js.includes("hintEl.textContent = '지금 Lv.' + lv + ' · 경험치(EXP) ' + fmt(earned) + ' · ' + nextNote;"));
-check('js hint next-level thresholds 100/200', js.includes("(lv === 0 ? 100 : 200) - earned") && js.includes("'Lv.' + (lv + 1) + '까지 '"));
-check('js hint top level text', js.includes("'최고 레벨(Lv.2)이에요 · Lv.3(400 EXP)은 준비 중이에요.'"));
+check('js hint next-level thresholds 100/200/400', js.includes('nextThreshold - earned') && js.includes('lv === 0 ? 100 : lv === 1 ? 200 : 400') && js.includes("'Lv.' + (lv + 1) + '까지 '"));
+check('js hint top level text', js.includes("'최고 레벨(Lv.3)이에요 · 네온 회원증 디자인과 역대 주관식 정보·댓글이 열려 있어요.'"));
+check('js no longer says Lv.3 준비 중', !js.includes('준비 중이에요') && !js.includes('Lv.3(400 EXP)은 준비 중'));
 check('js old long hint copy removed', !js.includes('현재 Lv.2예요') && !js.includes('현재 Lv.1이에요') && !js.includes('현재 Lv.0이에요') && !js.includes('경제 원칙') && !js.includes('const economy ='));
 check('js null-safe when axis missing', /function paintLevelAxis\(level\) \{\s*\n\s*if \(!levelAxisEl\) return;/.test(js));
 check('js hint null-safe', js.includes('if (hintEl) {'));
@@ -114,28 +117,28 @@ const makeStop = (level) => {
   };
 };
 const makeAxis = () => {
-  const stops = [makeStop(0), makeStop(1), makeStop(2)];
+  const stops = [makeStop(0), makeStop(1), makeStop(2), makeStop(3)];
   return { dataset: {}, stops, querySelectorAll: (sel) => (sel === '.beagu-mc-axis-stop' ? stops : []) };
 };
 const makePaint = (axisEl) => {
   const factory = new Function('levelAxisEl', 'return function paintLevelAxis(level) {' + fnMatch[1] + '\n};');
   return factory(axisEl);
 };
-for (const lv of [0, 1, 2]) {
+for (const lv of [0, 1, 2, 3]) {
   const axis = makeAxis();
   makePaint(axis)(lv);
   const cur = axis.stops.map((s) => s.classList.contains('is-current'));
   const reached = axis.stops.map((s) => s.classList.contains('is-reached'));
   const aria = axis.stops.map((s) => s.attrs['aria-current'] || null);
-  check('vm Lv.' + lv + ' current', cur.join(',') === [0, 1, 2].map((n) => n === lv).join(','));
-  check('vm Lv.' + lv + ' reached', reached.join(',') === [0, 1, 2].map((n) => n <= lv).join(','));
+  check('vm Lv.' + lv + ' current', cur.join(',') === [0, 1, 2, 3].map((n) => n === lv).join(','));
+  check('vm Lv.' + lv + ' reached', reached.join(',') === [0, 1, 2, 3].map((n) => n <= lv).join(','));
   check('vm Lv.' + lv + ' aria-current=step once', aria.filter((x) => x === 'step').length === 1 && aria[lv] === 'step');
   check('vm Lv.' + lv + ' data-current-level', axis.dataset.currentLevel === String(lv));
 }
 {
   const axis = makeAxis();
   makePaint(axis)(5);
-  check('vm level>2 clamps to Lv.2', axis.dataset.currentLevel === '2' && axis.stops[2].classList.contains('is-current'));
+  check('vm level>3 clamps to Lv.3', axis.dataset.currentLevel === '3' && axis.stops[3].classList.contains('is-current'));
   const axis2 = makeAxis();
   makePaint(axis2)('x');
   check('vm NaN clamps to Lv.0', axis2.dataset.currentLevel === '0' && axis2.stops[0].classList.contains('is-current'));

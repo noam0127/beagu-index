@@ -27,6 +27,17 @@
 
   const state = { token: '', summary: null, guest: false, busy: false };
   const fmt = (n) => Number(n || 0).toLocaleString('ko-KR');
+  // v2.02.31a: 네온 스매시(card_neon_smash)는 Lv.3(경험치 400 EXP)부터 구매·적용할 수 있다.
+  // 서버(beagu_store_purchase_v1 · beagu_store_equip_v1)가 LEVEL3_REQUIRED로 막고, 화면은 그 응답과 레벨을 그대로 안내한다.
+  const NEON_ITEM_ID = 'card_neon_smash';
+  const NEON_MIN_LEVEL = 3;
+  function neonLocked() {
+    return Number(state.summary?.level ?? 0) < NEON_MIN_LEVEL;
+  }
+  function level3RequiredMessage(name, action, level) {
+    const lv = Number.isFinite(Number(level)) ? Number(level) : Number(state.summary?.level ?? 0);
+    return '「' + (name || '네온 스매시') + '」는 Lv.3(경험치 400 EXP)부터 ' + action + ' 수 있어요. 지금은 Lv.' + lv + '이에요.';
+  }
   const getToken = () => {
     try { return localStorage.getItem(KEY) || localStorage.getItem(MEMBER_KEY) || ''; } catch (_) { return ''; }
   };
@@ -101,6 +112,7 @@
     const badges = el('div', 'beagu-store-badges');
     if (owned) badges.append(el('span', 'beagu-store-badge owned', '보유 중'));
     if (equipped) badges.append(el('span', 'beagu-store-badge equipped', '적용 중'));
+    if (design.id === NEON_ITEM_ID && state.summary && neonLocked()) badges.append(el('span', 'beagu-store-badge locked', 'Lv.3 필요'));
     if (!owned && state.summary) {
       const have = Number(state.summary.total_points ?? 0);
       if (have < price) badges.append(el('span', 'beagu-store-badge', '배구공 ' + fmt(price - have) + '개 더 필요'));
@@ -244,6 +256,10 @@
     const item = serverItem(itemId);
     const price = item ? Number(item.price_points) : design ? Number(design.price_points) : 0;
     if (!design || state.busy) return;
+    if (itemId === NEON_ITEM_ID && state.summary && neonLocked()) {
+      setFeedback(level3RequiredMessage(design.name, '구매할'), true);
+      return;
+    }
     if (typeof window.confirm === 'function' && !window.confirm('배구공 ' + fmt(price) + '개를 사용해 「' + design.name + '」 디자인을 구매할까요?\n보유 배구공에서 차감되고, 디자인은 회원증에 바로 적용돼요.')) return;
     state.busy = true;
     setFeedback('구매를 확인하고 있어요…');
@@ -256,6 +272,9 @@
         await load();
       } else if (res.data?.error === 'INSUFFICIENT_POINTS') {
         setFeedback('배구공이 부족해요. 보유 배구공 ' + fmt(res.data.total_points ?? 0) + '개 · 필요한 수 ' + fmt(price) + '개', true);
+        await load();
+      } else if (res.data?.error === 'LEVEL3_REQUIRED') {
+        setFeedback(level3RequiredMessage(design.name, '구매할', res.data.level), true);
         await load();
       } else {
         setFeedback('구매하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
@@ -270,6 +289,11 @@
 
   async function equip(itemId) {
     if (state.busy) return;
+    if (itemId === NEON_ITEM_ID && state.summary && neonLocked()) {
+      const neon = catalog.design(itemId);
+      setFeedback(level3RequiredMessage(neon ? neon.name : '네온 스매시', '적용할'), true);
+      return;
+    }
     state.busy = true;
     setFeedback('회원증에 적용하고 있어요…');
     renderDesigns(); renderInventory();
@@ -278,6 +302,10 @@
       if (res.ok && res.data?.ok !== false) {
         const design = catalog.design(itemId);
         setFeedback('「' + (design ? design.name : '디자인') + '」을(를) 회원증에 적용했어요.');
+        await load();
+      } else if (res.data?.error === 'LEVEL3_REQUIRED') {
+        const neon = catalog.design(itemId);
+        setFeedback(level3RequiredMessage(neon ? neon.name : '네온 스매시', '적용할', res.data.level), true);
         await load();
       } else {
         setFeedback('적용하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
@@ -339,6 +367,7 @@
     const badges = el('div', 'beagu-store-badges');
     badges.append(el('span', 'beagu-store-badge owned', '보유 중'));
     if (equipped) badges.append(el('span', 'beagu-store-badge equipped', '적용 중'));
+    if (!isBolly && item.item_id === NEON_ITEM_ID && neonLocked()) badges.append(el('span', 'beagu-store-badge locked', 'Lv.3 필요'));
     const btn = el('button', 'beagu-store-btn' + (equipped ? ' is-owned' : ' soft'), equipped ? '적용 중' : (item.item_id === 'bolly_base' ? '기본으로 되돌리기' : '적용하기'));
     btn.type = 'button';
     btn.dataset.inventoryAction = equipped ? 'equipped' : (isBolly ? 'equip-bolly' : 'equip-card');

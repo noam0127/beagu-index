@@ -33,7 +33,7 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
   check('levels: 보유/누적 totals + 안내 + 게이트/게임 문구', levels.includes('id="beaguPointsTotal"') && levels.includes('id="beaguPointsEarned"') && levels.includes('id="beaguPointsTotalNote">✨ 경험치(EXP)는 레벨을 정하는 기준이라 스토어에서 사용해도 줄지 않고, 🏐 보유 배구공은 스토어에서 쓸 수 있는 잔액이에요.') && levels.includes('설문 1스테이지 참여(또는 적립코드 등록)가 필요해요') && levels.includes('게임은 1,000점당 배구공 1개(경험치 없음)가 적립돼요'));
   check('points widget JS: earnedEl + 게이트 helper + 보유/누적 hint', pw.includes("earnedEl") && pw.includes('LEVEL_GATE_REASONS') && pw.includes('levelGateOpen') && pw.includes('(보유 배구공 ') && pw.includes('경험치(EXP) '));
   check('points widget CSS: totals row', pwCss.includes('.beagu-points-totals') && pwCss.includes('.beagu-points-total-note'));
-  check('cache keys p(JS)/o(CSS) member-card·points-widget · q store', member.includes('styles/beagu-member-card-v1.css?v=20261227-v202230d') && member.includes('js/beagu-member-card-v1.js?v=20261227-v202230d') && store.includes('js/beagu-store-v1.js?v=20261227-v202230d') && store.includes('styles/beagu-store-v1.css?v=20261227-v202228q') && levels.includes('js/beagu-points-widget-v1.js?v=20261227-v202228p') && levels.includes('styles/beagu-points-widget-v1.css?v=20261227-v202228o'));
+  check('cache keys p(JS)/o(CSS) member-card·points-widget · q store', member.includes('styles/beagu-member-card-v1.css?v=20261228-v202231a') && member.includes('js/beagu-member-card-v1.js?v=20261228-v202231a') && store.includes('js/beagu-store-v1.js?v=20261228-v202231a') && store.includes('styles/beagu-store-v1.css?v=20261228-v202231a') && levels.includes('js/beagu-points-widget-v1.js?v=20261228-v202231a') && levels.includes('styles/beagu-points-widget-v1.css?v=20261227-v202228o'));
 }
 
 // ── 2. Lv.1 설문 1스테이지 게이트(적립코드 예외) ─────────────────────────────
@@ -64,7 +64,7 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
 {
   const member = read('member-card.html'), js = read('js/beagu-member-card-v1.js');
   check('member-card: section 항상 펼침 (details 아님)', member.includes('<section class="beagu-mc-panel beagu-mc-position" id="memberCardPosition" aria-labelledby="memberCardInfoTitle">') && member.includes('<h2 id="memberCardInfoTitle">현재 내 위치 · 레벨업 방법</h2>') && !member.includes('<details class="beagu-mc-panel beagu-mc-toggle" id="memberCardPosition"'));
-  check('member-card JS: 누적 기준 잔여 + 최고 레벨 문구', js.includes("(lv === 0 ? 100 : 200) - earned") && js.includes("'최고 레벨(Lv.2)이에요 · Lv.3(400 EXP)은 준비 중이에요.'") && js.includes('설문 1스테이지를 마치거나 적립코드를 등록해야 Lv.1이 열려요.'));
+  check('member-card JS: 누적 기준 잔여 + 최고 레벨 문구(Lv.3)', js.includes('nextThreshold - earned') && js.includes('lv === 0 ? 100 : lv === 1 ? 200 : 400') && js.includes("'최고 레벨(Lv.3)이에요 · 네온 회원증 디자인과 역대 주관식 정보·댓글이 열려 있어요.'") && js.includes('설문 1스테이지를 마치거나 적립코드를 등록해야 Lv.1이 열려요.'));
   check('member-card CSS: position section style', read('styles/beagu-member-card-v1.css').includes('.beagu-mc-position'));
 }
 
