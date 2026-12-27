@@ -21470,6 +21470,101 @@
         ],
         "daily_used": 0
       }
+    },
+    {
+      "id": "R113_COMP_BUSAN_HEALTH",
+      "group": "round113",
+      "level": 1,
+      "source": "113회차 회차 중 도착 뮤즈 854(보완 26) — 부산 보건교사 별도 절(라급지 2년 이상, 초등교사와 1년 차이)",
+      "question": "부산 보건교사는 라급지에서 몇 년 근무하면 전보 대상인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "비교과 교사(보건·영양·전문상담·사서·특수) 전보·교류",
+          "라급지 2년 이상",
+          "가·나급지 4년 이상·다급지 3년 이상",
+          "2025학년도 지침 기준",
+          "3개월 이내 휴직·파견은 근속 포함",
+          "비교과도 초등교사와 같다고 단정하지 말고"
+        ],
+        "follow_ups_first_label": "보건교사 부산 라급지 만기",
+        "follow_ups_min": 3
+      }
+    },
+    {
+      "id": "R113_COMP_GYEONGGI_NUTRITION",
+      "group": "round113",
+      "level": 1,
+      "source": "113회차 뮤즈 854 — 경기 영양교사 통합 기준형(초·중·고·특수, 동일교 2~5년·갑구역 10년, 유치원 별도)",
+      "question": "경기 영양교사는 학교급이 달라도 같은 기준으로 전보되나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "비교과 교사(보건·영양·전문상담·사서·특수) 전보·교류",
+          "경기 영양교사 통합 기준형",
+          "공립 초·중·고·특수학교 영양교사 전체 적용",
+          "동일교 2~5년·같은 인사구역 갑구역 10년",
+          "43학급 이상 현임교 실제 근무년수 50% 가산",
+          "유치원 영양교사는 별도 기준"
+        ],
+        "follow_ups_min": 3
+      }
+    },
+    {
+      "id": "R113_COMP_SEOUL_RULE",
+      "group": "round113",
+      "level": 1,
+      "source": "113회차 뮤즈 854 — 서울 별도 원칙형(정기 전보 5년, 강동송파 10년·강남서초 5년, 복제본 확인 표기)",
+      "question": "서울 보건·영양·사서·상담교사 정기 전보 주기는 몇 년인가요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "비교과 교사(보건·영양·전문상담·사서·특수) 전보·교류",
+          "서울 별도 원칙형",
+          "정기 전보 주기 5년·초등 전보 원칙 준용",
+          "강동송파 10년 이상·강남서초 5년 이상 뒤 타 지원청 전출",
+          "공식 누리집이 아닌 복제본 확인이라 연도 공식 전보 원칙 확인을 붙인다"
+        ],
+        "follow_ups_first_label": "보건교사 부산 라급지 만기"
+      }
+    },
+    {
+      "id": "R113_COMP_SPECIAL",
+      "group": "round113",
+      "level": 1,
+      "source": "113회차 뮤즈 854 — 특수교사 직렬도 비교과 블록(단수 특수학급 3년 1회 정기 전보)",
+      "question": "특수교사도 초등교사랑 전보 만기가 같아요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_includes": [
+          "비교과 교사(보건·영양·전문상담·사서·특수) 전보·교류",
+          "단수 특수학급 담당 특수교사는 희망 시 3년 이상 되는 해 1회 정기 전보 가능"
+        ],
+        "follow_ups_first_label": "보건교사 부산 라급지 만기"
+      }
+    },
+    {
+      "id": "R113_COMP_GUARD",
+      "group": "round113",
+      "level": 0,
+      "source": "113회차 가드 — 직렬만 있는 상담교사 상주 질문은 기존 FAQ 경로 유지(비교과 전보 블록 미부착)",
+      "question": "상담실 있는데 상담교사 상주하나요?",
+      "expect": {
+        "status": "service_answer",
+        "intent": "teacher_support",
+        "support_kind": "career",
+        "prompt_not_includes": [
+          "비교과 교사(보건·영양·전문상담·사서·특수) 전보·교류"
+        ]
+      }
     }
   ]
 }

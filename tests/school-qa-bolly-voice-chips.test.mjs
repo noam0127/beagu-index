@@ -3194,3 +3194,20 @@ test("113회차 공유 노트 839·844·845: 규모 지식카드·순위부터 �
   assert.ok(t5.includes("응답 학교가 적어 비율이 흔들릴 수 있어요"));
   assert.ok(t5.includes("유효 응답률 60%"));
 });
+
+test("113회차 회차 중 도착 852·854: 비교과 교사 전보 지식카드·전용 칩·순위 프롬프트 상충 해소", async () => {
+  resetEdgeHarness();
+  const r1 = await askEdge("부산 보건교사는 라급지에서 몇 년 근무하면 전보 대상인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(r1.data.status, "service_answer");
+  assert.equal(r1.data.support_kind, "career");
+  const sys = getAssistantSystems().join("\n");
+  assert.ok(sys.includes("[비교과 교사(보건·영양·전문상담·사서·특수) 전보·교류"));
+  assert.equal(r1.data.follow_ups?.[0]?.label, "보건교사 부산 라급지 만기");
+  resetEdgeHarness();
+  const r2 = await askEdge("서울 보건·영양·사서·상담교사 정기 전보 주기는 몇 년인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("서울 별도 원칙형"));
+  assert.equal(r2.data.support_kind, "career");
+  // #852 — 백업 코어·안내 문장에 포괄 순위 금지가 남아 있지 않다.
+  assert.equal(sys.includes("순위·점수·등급·우열(좋은/나쁜 학교)을 묻으면 제공하지 않는다고"), false);
+  assert.ok(sys.includes("근거 수치가 없을 때만 순위를 만들지 말고") || sys.includes("공개된 같은 기준·연도의 수치가 있으면"));
+});
