@@ -3847,3 +3847,114 @@ test("121회차: #974 학교 연결 실패≠조작 · #975 방학 중 사고(�
   assert.ok(String(fc.data.message ?? "").includes("교직원 화장실·쉬는 공간·유휴교실·엘리베이터·과학실무사 부족은 시설과·학운위·교육지원청 시설 담당과 학교지원센터에 요청하고 기록해 두세요"));
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
+
+
+
+test("122회차: #997 만족도 긍정≠최고 만족·근무지속의향 · #998 아플 때 세 층 · #999 9월 전보≠교사 정기전보 · #1007 친목활동 없음≠자유롭게 불참 · #1013 조퇴 구두보고 연도차≠복무 개선 · 🧠 배치 128 현장 표현", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-27T19:35:00+09:00";
+  // ① #997 H140 — 만족도 긍정·최고 만족·근무지속의향은 각각 다른 질문
+  resetEdgeHarness();
+  const sh = await askEdge("전반적으로 만족한다는 답과 매우 만족한다는 답은 다른가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(sh.data.status, "service_answer");
+  assert.equal(sh.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[만족도 긍정·최고 만족·근무지속의향은 각각 다른 질문이다 — 예측력 차이≠개별 교사 만족 확률·인과·학교 우수성(닷 훈련 113·H140)]"));
+  assert.ok(String(sh.data.message ?? "").includes("관리자가 민원에 함께 대응해 주는 환경은 학교를 고를 때 중요한 단서가 될 수 있어요. 다만 전반적으로 만족한다는 답과 매우 만족한다는 답, 그 학교에 계속 근무하고 싶다는 답은 뜻이 달라요."));
+  assert.ok(String(sh.data.message ?? "").includes("예측력 차이가 개별 교사의 만족 확률이나 인과관계, 학교 전체의 우수성을 뜻하지는 않아요."));
+  assert.equal((sh.data.follow_ups || [])[0]?.label, "전반적 만족과 매우 만족의 차이");
+  resetEdgeHarness();
+  const sm = await askEdge("관리자가 민원에 함께 대응해 주는 게 만족도에 중요한가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(sm.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[만족도 긍정·최고 만족·근무지속의향은 각각 다른 질문이다"));
+  assert.ok(String(sm.data.message ?? "").includes("관리자가 민원에 함께 대응해 주는 환경은 학교를 고를 때 중요한 단서가 될 수 있어요."));
+  resetEdgeHarness();
+  const sg = await askEdge("만족도와 현임교 근무지속의향은 같은 개념인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[만족도와 현임교 근무지속의향 — 비슷해도 같은 개념은 아니다(닷 훈련 105·H131)]"));
+  assert.ok(!getAssistantSystems().join("\n").includes("[만족도 긍정·최고 만족·근무지속의향은 각각 다른 질문이다"));
+  // ② #998 — 아플 때 세 층
+  for (const [q, need] of [
+    ["병가·공무상 병가·질병휴직은 어떻게 다른가요?", "일반 병가는 연 60일 범위예요(국가공무원 복무규정 제18조, 대통령령 제36728호 시행 2026.10.2.)."],
+    ["병가를 띄엄띄엄 6일 썼는데 또 하루 쉬려면 진단서가 필요한가요?", "진단서는 연간 누계 6일을 초과하는 병가부터 첨부해요 — 연속 일수만으로 세지 않아요."],
+    ["공무상 병가 180일은 일반 병가 60일에 더해지나요?", "공무상 질병·부상이면 공무상 병가로 연 180일 범위를 따로 검토할 수 있어요 — 일반 병가 60일에 자동으로 더해지는 것은 아니에요."],
+    ["진단서 내고 병가 쓰면 연가가 깎이나요?", "연가 공제는 연간 6일 초과분이 원칙이지만, 의사 진단서가 첨부된 병가 일수는 연가에서 빼지 않아요(복무규정 제17조제5항)."],
+    ["병가 60일이 끝나면 질병휴직으로 가나요?", "오래 요양이 필요하면 질병휴직 단계가 있어요 — 일반은 1년 이내(부득이하면 1년 연장), 공무상 재해보상 인정 시 3년 이내(2년 범위 연장 가능)예요."],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes("[아플 때 세 층"), q);
+    assert.ok(String(r.data.message ?? "").includes(need), q);
+  }
+  resetEdgeHarness();
+  const skg = await askEdge("올해 병가를 이미 5일 썼는데 또 아파서 이틀 더 쉬어야 할 것 같아요. 진단서가 필요한가요? 병조퇴도 몇 번 했는데 그건 어떻게 계산돼요?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[병가 — 연 60일·진단서 6일 초과·병조퇴 8시간 구분(뮤즈 135)]"));
+  assert.ok(!getAssistantSystems().join("\n").includes("[아플 때 세 층"));
+  // ③ #999 — 9월 전보는 교사 정기전보가 아니다
+  for (const [q, chip, need] of [
+    ["9월에도 전보 신청할 수 있나요?", "9월 전보와 교사 정기전보", "교사 정기전보는 3월 1일 원칙이고, 9월 1일자 인사는 교장·교감·교육전문직·신규·결원 보충 중심이에요."],
+    ["9월 인사 명단에 초등교사가 있던데 희망전보인가요?", "9월 인사 명단 해석", "교사 정기전보는 3월 1일 원칙이고, 9월 1일자 인사는 교장·교감·교육전문직·신규·결원 보충 중심이에요."],
+    ["학기 중에 다른 학교로 옮길 수 있나요?", "학기 중 이동 세 갈래", "학기 중 이동은 희망이 아니라 사유가 문을 열어요 — 결원 보충형, 비정기전보형(교육공무원 인사관리규정 제21조), 긴급전보형 세 갈래로 나눠 보세요."],
+    ["학기 중에 교권침해를 당했는데 바로 옮길 수 있나요?", null, "교권침해 학기 중 이동은 시도별 조항 유무가 갈려요(부산 중등 명시·초등 미확인, 전남 만료 간주·비정기) — 소속 시도 기준을 확인해 보세요."],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes("[9월 전보는 교사 정기전보가 아니다"), q);
+    assert.ok(String(r.data.message ?? "").includes(need), q);
+    if (chip) assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // ④ #1007 H141 — 친목활동이 없는 것과 자유롭게 불참하는 것은 다르다
+  resetEdgeHarness();
+  const fo = await askEdge("회식·체육활동 부담을 줄이려면 무엇을 봐야 하나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(fo.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[친목활동이 없는 것과 자유롭게 불참하는 것은 다르다 — 활동 유무와 참여 거절·불참 수용을 따로 보고 연도별 문항·보기가 다르면 추세 비교 금지(닷 훈련 114·H141)]"));
+  assert.ok(String(fo.data.message ?? "").includes("친목활동을 하지 않는 학교와 친목활동은 하지만 빠져도 편하게 받아들이는 학교는 달라요. 회식이나 체육활동의 부담을 줄이고 싶다면 활동이 있는지뿐 아니라 참여를 거절할 수 있는지도 따로 살펴보세요."));
+  assert.equal((fo.data.follow_ups || [])[0]?.label, "회식·체육활동 부담 줄이는 체크");
+  resetEdgeHarness();
+  const fy = await askEdge("연도별 친목 문항이 달라 비교할 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(fy.data.message ?? "").includes("연도별 문항이나 보기가 다르면 같은 지표처럼 이어서 비교하지 않겠습니다."));
+  assert.equal((fy.data.follow_ups || [])[0]?.label, "연도별 문항이 달라 비교 불가");
+  resetEdgeHarness();
+  const fr = await askEdge("서울에서 회식에 빠져도 눈치 안 보는 학교는?", { level: 1, aiLevel: "basic" });
+  assert.ok(getAssistantSystems().join("\n").includes("[조건성 추천 — 회식·친목 부담 지표로만(뮤즈 163)]"));
+  assert.ok(!getAssistantSystems().join("\n").includes("[친목활동이 없는 것과 자유롭게 불참하는 것은 다르다"));
+  // ⑤ #1013 H142 — 조퇴 구두보고 연도차≠복무 개선
+  resetEdgeHarness();
+  const st = await askEdge("조퇴 구두보고 비율이 예전보다 높아졌는데 복무가 좋아진 건가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(st.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[조퇴 구두보고 선택률의 연도차를 실제 복무 개선으로 단정하지 않는다 — 보기 정의에 따라 방향이 바뀔 수 있다(닷 훈련 115·H142)]"));
+  assert.ok(String(st.data.message ?? "").includes("조퇴할 때 직접 찾아가 보고하는 것, 병가를 쓰려면 별도로 허락받으라는 것, 실제 사용을 막는 것은 서로 다른 관행이에요."));
+  assert.ok(String(st.data.message ?? "").includes("연도별 조사 문구와 보기가 달랐다면 같은 비율로 놓고 좋아졌는지 나빠졌는지 단정하기 어렵습니다."));
+  assert.equal((st.data.follow_ups || [])[0]?.label, "조퇴 구두보고 연도차 해석");
+  resetEdgeHarness();
+  const sk = await askEdge("조퇴할 때 직접 보고하는 것과 병가 별도 허락, 실제 사용 자제는 같은 관행인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal((sk.data.follow_ups || [])[0]?.label, "조퇴 보고·병가 허락·사용 자제 구분");
+  resetEdgeHarness();
+  const sr = await askEdge("2025년 부산 조퇴 구두보고 비율 알려줘", { level: 1, aiLevel: "basic" });
+  assert.equal(sr.data.status, "answered");
+  assert.ok(!getAssistantSystems().join("\n").includes("[조퇴 구두보고 선택률의 연도차를 실제 복무 개선으로 단정하지 않는다"));
+  // ⑥ 🧠 배치 128 현장 표현
+  resetEdgeHarness();
+  const fd = await askEdge("민원 창구가 교무실로 일원화되어 있고, 조퇴 사유를 자세하게 적어야 하며 개인 용무는 금지되어 있어요", { level: 1, aiLevel: "basic" });
+  assert.equal(fd.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 128 — 민원 창구 교무실 일원화"));
+  assert.ok(String(fd.data.message ?? "").includes("민원 창구가 교무실로 일원화되어 있으면 민원 대응 주체·역할 분담·기록·관리자 경유 원칙을 확인해 보세요"));
+  resetEdgeHarness();
+  const fp = await askEdge("교장실이 있는 층은 교장실에만 정수기가 있어 사비로 물통을 구매하고 있어요", { level: 1, aiLevel: "basic" });
+  assert.ok(String(fp.data.message ?? "").includes("교장실 층 정수기 편중·사비 물통·과밀학급 진입·토요근무교사 순번·관악부·부장직 기피는 시설과·학운위·교육지원청 시설·편성 담당에 확인하고"));
+  assert.equal((fp.data.follow_ups || [])[0]?.label, "교장실 층 정수기 편중·사비 물통");
+  resetEdgeHarness();
+  const fl = await askEdge("병가·연가 사용 시 수업 계획서를 작성해야 하고 병가 중에도 관리자의 요구가 있어요", { level: 1, aiLevel: "basic" });
+  assert.ok(String(fl.data.message ?? "").includes("병가·연가는 법령·복무 규정상 권리예요 — 수업 계획서 요구가 공식 규정·서식인지 근거를 확인하고"));
+  resetEdgeHarness();
+  const fe = await askEdge("북크닉데이, 캠핑데이, 버스킹, 학예회, 운동회 등 행사가 많고 학부모 초대를 자주 해요", { level: 1, aiLevel: "basic" });
+  assert.ok(String(fe.data.message ?? "").includes("북크닉데이·캠핑데이·버스킹·바자회·학예회·운동회 같은 행사는"));
+  resetEdgeHarness();
+  const fm = await askEdge("경력 높은 교직원들이 의견을 제시해 분위기가 개선됐어요", { level: 1, aiLevel: "basic" });
+  assert.ok(String(fm.data.message ?? "").includes("완충·모범 요소는 먼저 짚되, 한 줄 완충만으로 좋은 학교를 단정하지 말고 규정·교직원회·회의록·예산으로 유지되는지 확인해 보세요."));
+  resetEdgeHarness();
+  const fg = await askEdge("부장교사들이 교사들 앞에서 소리를 지르고 공개적으로 비난해요. 조퇴 사유에 개인 용무라고 적으면 재상신하라고 합니다.", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[현장 표현 배치 128"));
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+});
