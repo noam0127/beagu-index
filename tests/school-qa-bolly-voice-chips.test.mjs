@@ -3520,3 +3520,80 @@ test("117회차: #904 EXP v2 · #905 복직 배치·경력 합산 · #909 H127 �
   assert.equal((guard.data.follow_ups || [])[0]?.label, "행사 종류 수와 실제 업무량 차이");
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
+
+
+test("118회차: #937 분교 시설 비교군 미확보 · #922 전보 공개 시점 · #921 대기 기간 불안 · #920 가치 충돌 · 경기 늘봄 출처 구분 · 🧠 배치 124 잔여 표현", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-27T12:05:00+09:00";
+  // ① #937 분교
+  resetEdgeHarness();
+  const br = await askEdge("분교는 시설이 열악한가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(br.data.status, "service_answer");
+  assert.equal(br.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[분교 시설 비교 — 자료 없음은 열악함도 차이 없음도 아니다(닷 훈련 103·H129)]"));
+  assert.ok(String(br.data.message ?? "").includes("지금 가진 조사 자료로는 본교와 분교의 시설 여건을 비교하기 어려워요"));
+  assert.equal((br.data.follow_ups || [])[0]?.label, "분교와 본교 시설 비교 자료");
+  // ② #922 공개 시점
+  for (const [q, chip, need] of [
+    ["전보기준이 갑자기 바뀌어 올해부터 불리해졌어요", "전보 기준 변경 적용 시점", "전보 기준은 교육공무원 인사관리규정 제19조에 따라 전보발령 6개월 이전에 공개하는 것이 원칙이고"],
+    ["인천에서 전보 내신 쓰는데 경쟁 상황을 알 수 있나요?", "인천 만기자 현황 공개", "인천은 「초등교원 만기자 현황」을 사전정보공표로 매년 게시해요"],
+    ["울산은 전보 서열을 공개하나요?", "울산 전보 서열 공개", "울산은 2020년 공식 보도자료와 2023년 보도에서 서열 명부·전입 가능 자리 수 사전 공개가 확인돼요"],
+    ["우리 지원청은 만기자 현황을 언제 공개하나요?", "지원청 만기자 공개 시점", "지원청마다 공개 시점이 달라요"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes("[전보 기준·자료 공개 시점 — 공개 시점이 숨은 유리함이다(뮤즈 시도 전보·교류 보완 30·922)]"), q);
+    assert.ok(String(r.data.message ?? "").includes(need), q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  // ③ #921 대기 기간 불안
+  for (const [q, chip] of [
+    ["전보 내신 냈는데 결과 기다리는 동안 불안해요", "기다리는 동안 정할 수 있는 것"],
+    ["내신 넣고 나서 자꾸 학교 정보를 찾아보게 돼요", "기다리는 동안 정할 수 있는 것"],
+    ["전보 결과 나올 때까지 뭘 해야 할지 모르겠어요", "기다리는 동안 정할 수 있는 것"],
+    ["전보 떨어질까 봐 불안해요", "기다리는 동안 정할 수 있는 것"],
+  ]) {
+    resetEdgeHarness();
+    const r = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(r.data.status, "service_answer", q);
+    assert.equal(r.data.support_kind, "career", q);
+    assert.ok(getAssistantSystems().join("\n").includes("[전보 내신 제출 후 결과를 기다리는 기간 — 정보 찾기가 불안을 키울 수 있다(뮤즈 상담 훈련·921)]"), q);
+    assert.equal((r.data.follow_ups || [])[0]?.label, chip, q);
+  }
+  resetEdgeHarness();
+  const scan = await askEdge("내신 넣고 나서 자꾸 학교 정보를 찾아보게 돼요", { level: 1, aiLevel: "basic" });
+  assert.ok(String(scan.data.message ?? "").includes("확인해도 달라지지 않는 정보를 반복해 보는 일은 불안을 키울 수 있어요"));
+  // ④ #920 가치 충돌
+  resetEdgeHarness();
+  const voc = await askEdge("아이들을 잘 돌보고 싶은데 업무가 밀려서 죄책감이 들어요. 전보를 가면 아이들을 버리는 것 같아요.", { level: 1, aiLevel: "basic" });
+  assert.equal(voc.data.status, "service_answer");
+  assert.equal(voc.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[좋은 교사가 되고 싶은 마음과 학교 요구가 충돌할 때 — 가치와 제약을 나눈다(닷 상담 훈련 102·920)]"));
+  const vocMsg = String(voc.data.message ?? "");
+  assert.ok(vocMsg.includes("아이들에게 마음을 다하고 싶으신데, 지금은 그만큼 해 주기 어려운 상황이라 더 힘드신 것 같아요"));
+  assert.ok(vocMsg.includes("본인이 결정할 수 있는 일과 동료와 협의할 일, 학교·교육청이 지원할 일로 나눠"));
+  assert.ok(vocMsg.includes("옮기고 싶다는 마음과 교직을 그만두고 싶은 마음은 달라요"));
+  // ⑤ 경기 늘봄 출처 구분 — AI가 「시도교육청 인사관리기준 보도, 2026-12-17」로 묶어 쓴 경우
+  resetEdgeHarness();
+  setAssistantReply("경기 교육청 인사관리기준에 따르면 선발 당시 근무 지역·학교가 원칙이고 결원이 없으면 임의 배정될 수 있어요. (시도교육청 인사관리기준 보도, 2026-12-17)");
+  const nb = await askEdge("경기에서 늘봄지원실장 임기 끝나면 원래 학교로 돌아가나요?", { level: 1, aiLevel: "basic" });
+  const nbMsg = String(nb.data.message ?? "");
+  assert.ok(nbMsg.includes("경기 내용은 2026학년도 경기도교육공무원인사관리세부기준(유치원·초등, 66차 개정, goe.go.kr 공식 PDF) 기준이에요"));
+  assert.ok(nbMsg.includes("출처 표기는 경기 기준은 공식 PDF(경기도교육공무원인사관리세부기준), 보도는 경상일보 2026-12-17 기준으로 나눠 적어 주세요."));
+  // 무회귀 — 경기가 아닌 늘봄 질문은 기존 경상일보 보도 문장 유지
+  resetEdgeHarness();
+  const nbU = await askEdge("울산 늘봄지원실장은 복귀할 때 희망전보 쓸 수 있어요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(nbU.data.message ?? "").includes("지금 정리한 기준은 2026-12-17 경상일보 보도 기준이에요"));
+  // ⑥ 🧠 배치 124 잔여 표현
+  resetEdgeHarness();
+  const ov = await askEdge("교직원회에서 교외체험학습 폐지로 의견이 모였는데 관리자가 주장을 굽히지 않아요", { level: 1, aiLevel: "basic" });
+  assert.equal(ov.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 124"));
+  assert.ok(String(ov.data.message ?? "").includes("학운위·교직원회에서 정한 사안이 관리자 주장으로 바뀌면 회의록·의결 사항을 확인하고 재논의·서면 의견 제출 절차를 살펴보세요."));
+  resetEdgeHarness();
+  const sp = await askEdge("운동회를 업체 없이 진행해요", { level: 1, aiLevel: "basic" });
+  assert.equal(sp.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 124"));
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+});
