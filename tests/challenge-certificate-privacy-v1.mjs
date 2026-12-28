@@ -102,7 +102,8 @@ assert.doesNotMatch(capture,/sessionStorage\.getItem\('beagu-login-code-mask-v1'
 assert.match(capture,/activeSession!==currentSession\(\)/);
 assert.doesNotMatch(html,/<details id="togetherIdentityDetails"/);
 assert.ok(publicCertificate.includes('id="certificateThanks"'));
-const order=['id="certificate"','id="capture"','id="challengeReferralPanel"','id="inviteLimit"','id="courtLevels"','class="together-benefits"','beagu-common-notice-title'];
+// v2.02.33c(배치 34차): 초대 한도 표시(id="inviteLimit") 삭제 — 순서 목록에서 뺀다.
+const order=['id="certificate"','id="capture"','id="challengeReferralPanel"','id="courtLevels"','class="together-benefits"','beagu-common-notice-title'];
 let previous=-1;for(const key of order){const i=html.indexOf(key);assert.ok(i>previous,'Challenge layout order violated: '+key);previous=i;}
 assert.match(capture,/html2canvas\(root,\s*\{/);
 assert.match(capture,/root\.querySelector\('#identityCode,#challengeReferralLink/);

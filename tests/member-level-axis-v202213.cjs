@@ -68,7 +68,7 @@ check('toggles unchanged count (6 member toggles)', (html.match(/class="beagu-mc
 
 // 캐시 키
 check('css cache key v202230a', html.includes('styles/beagu-member-card-v1.css?v=20261228-v202233b'));
-check('js cache key v202228p', html.includes('js/beagu-member-card-v1.js?v=20261228-v202233b'));
+check('js cache key v202233c', html.includes('js/beagu-member-card-v1.js?v=20261228-v202233c'));
 check('css key not on store.html contract', read('store.html').includes('styles/beagu-member-card-v1.css?v='));
 
 // ── 2. CSS ──────────────────────────────────────────────────────────────────

@@ -80,6 +80,8 @@ body.beagu-page-store main#main-content { max-width: 880px; margin-inline: auto;
 .beagu-store-wallet{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;justify-items:start;padding:18px 18px 16px;border:2px solid #b9d1f5;border-radius:20px;background:linear-gradient(160deg,#eef5ff 0%,#f8fbff 55%,#e9f2ff 100%);box-shadow:0 10px 24px rgba(37,99,235,.10),inset 0 1px 0 #fff;margin:0 0 18px}
 .beagu-store-wallet-head{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px}
 .beagu-store-wallet-head strong{font-size:15px;color:#17325c;letter-spacing:-.02em}
+/* v2.02.33c: 「내 배구공」 제목 삭제 뒤 🏐 만 오른쪽에 둔다 */
+.beagu-store-wallet-head.is-titleless{justify-content:flex-end}
 .beagu-store-wallet-ball{font-size:26px;line-height:1}
 .beagu-store-wallet-balance{display:flex;align-items:baseline;gap:6px;margin:2px 0 2px}
 .beagu-store-wallet-balance strong{font-size:clamp(40px,11vw,56px);line-height:1.05;font-weight:900;letter-spacing:-.05em;color:#1d4ed8;font-variant-numeric:tabular-nums}

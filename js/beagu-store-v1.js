@@ -197,20 +197,24 @@
     if (!accountText) return;
     if (!state.summary) {
       if (ballCountEl) ballCountEl.textContent = '—';
-      accountText.textContent = '회원번호로 로그인한 뒤 내 배구공과 보유 디자인을 확인해요. (회원증 화면에서 로그인)';
+      accountText.hidden = false;
+      accountText.textContent = '회원번호로 로그인한 뒤 보유 배구공과 보유 디자인을 확인해요. (회원증 화면에서 로그인)';
       return;
     }
-    const level = Number(state.summary.level ?? 0);
     const total = Number(state.summary.total_points ?? 0);
     if (ballCountEl) ballCountEl.textContent = fmt(total);
-    accountText.textContent = 'Lv.' + level + ' · 보유 배구공 ' + fmt(total) + '개';
+    // v2.02.33c(로컬 배치 34차 #121 · 석담님 지시): 「Lv.X · 보유 배구공 N개」 줄 삭제 —
+    // 위 「🏐 보유 배구공 N개」와 중복이라 로그인 회원에게는 표시하지 않는다.
+    accountText.textContent = '';
+    accountText.hidden = true;
   }
   // v2.02.28n: 스토어 「동료 설문 초대」·「동료 사이트 초대」 버튼은 화면 이동 없이 그 자리에서 초대 링크를 만들어
   // 클립보드로 바로 복사한다.
   //   · 동료 설문 초대 → referral_code(issue:true) → https://baeguindex.com/participate.html?ref=<code> (+100개/명)
   //   · 동료 사이트 초대 → site_invite → https://baeguindex.com/?site_ref=<code> (+10개/명)
-  //   · 비로그인·Lv.0·적립코드(공유) 세션은 「Lv.1 이상 회원번호로 로그인하면 만들 수 있어요.」 안내만 띄운다.
-  const INVITE_LOGIN_NEEDED = 'Lv.1 이상 회원번호로 로그인하면 만들 수 있어요.';
+  //   · v2.02.33c(#117·#120 · 석담님 지시): 초대 한도·Lv.1 조건 철회 — 회원번호가 있으면 Lv.0부터 누구나 만든다.
+  //     비로그인(회원번호 없음)만 「회원증에서 회원번호를 만들거나 로그인하면 만들 수 있어요.」 안내.
+  const INVITE_LOGIN_NEEDED = '회원증에서 회원번호를 만들거나 로그인하면 만들 수 있어요.';
   function referralInviteUrl(code) {
     return code ? 'https://baeguindex.com/participate.html?ref=' + encodeURIComponent(code) : '';
   }
@@ -222,16 +226,11 @@
     const token = getToken();
     state.token = token;
     if (!/^[a-f0-9]{64}$/.test(token)) { setFeedback(INVITE_LOGIN_NEEDED, true); return; }
-    if (!state.summary) {
-      const probe = await api('store_summary').catch(() => null);
-      if (probe && probe.ok && probe.data && probe.data.ok !== false) state.summary = probe.data;
-    }
-    if (state.summary && Number(state.summary.level ?? 0) < 1) { setFeedback(INVITE_LOGIN_NEEDED, true); return; }
     button.disabled = true;
     try {
       const res = isSite ? await api('site_invite', {}) : await api('referral_code', { issue: true });
       const err = String(res.data?.error || '');
-      if (err === 'LV1_REQUIRED' || err === 'LEVEL1_REQUIRED' || res.status === 403) { setFeedback(INVITE_LOGIN_NEEDED, true); return; }
+      if (err === 'MEMBER_REQUIRED') { setFeedback(INVITE_LOGIN_NEEDED, true); return; }
       if (res.status === 401 || err === 'AUTH_REQUIRED') { setFeedback('로그인이 만료됐어요. 회원증에서 회원번호로 다시 로그인해 주세요.', true); return; }
       const code = res.ok && res.data && res.data.ok !== false ? String(res.data.code || '') : '';
       if (!code) { setFeedback((isSite ? '동료 사이트 초대' : '동료 설문 초대') + ' 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.', true); return; }

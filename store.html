@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
 <link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261228-v202233b">
-<link rel="stylesheet" href="styles/beagu-store-v1.css?v=20261228-v202233b">
+<link rel="stylesheet" href="styles/beagu-store-v1.css?v=20261228-v202233c">
 <link rel="stylesheet" href="styles/beagu-feed-card-deco-v1.css?v=20261228-v202233b">
 
 </head>
@@ -49,9 +49,9 @@
   </div>
  </div>
 
- <section class="beagu-store-account beagu-store-wallet" id="storeAccount" aria-live="polite" aria-labelledby="storeAccountTitle">
-  <div class="beagu-store-wallet-head">
-   <strong id="storeAccountTitle">내 배구공</strong>
+ <section class="beagu-store-account beagu-store-wallet" id="storeAccount" aria-live="polite" aria-label="보유 배구공">
+  <!-- v2.02.33c(로컬 배치 34차 #121): 「내 배구공」 제목 문구 삭제 -->
+  <div class="beagu-store-wallet-head is-titleless">
    <span class="beagu-store-wallet-ball" aria-hidden="true">🏐</span>
   </div>
   <div class="beagu-store-wallet-stats">
@@ -60,7 +60,8 @@
     <p class="beagu-store-wallet-balance"><strong id="storeBallCount">—</strong><span>개</span></p>
    </div>
   </div>
-  <span id="storeAccountText" class="beagu-store-wallet-text">회원번호로 로그인한 뒤 내 배구공과 보유 디자인을 확인해요.</span>
+  <!-- v2.02.33c(#121): 로그인 회원에게는 「Lv.X · 보유 배구공 N개」 줄을 표시하지 않는다(이미 위 「🏐 보유 배구공 N개」와 중복). 비회원 안내만 남김. -->
+  <span id="storeAccountText" class="beagu-store-wallet-text">회원번호로 로그인한 뒤 보유 배구공과 보유 디자인을 확인해요.</span>
  </section>
  <section class="beagu-store-earn" aria-labelledby="storeEarnTitle">
   <h2 id="storeEarnTitle">배구공 모으는 방법</h2>
@@ -178,7 +179,7 @@
 <script defer src="js/beagu-pocket-court-v2.js?v=20261227-v202228l"></script>
 <script defer src="js/beagu-bolly-skins-v1.js?v=20261228-v202232b"></script>
 <script defer src="js/beagu-store-catalog-v1.js?v=20261228-v202233b"></script>
-<script defer src="js/beagu-store-v1.js?v=20261228-v202233b"></script>
+<script defer src="js/beagu-store-v1.js?v=20261228-v202233c"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
 <script defer src="js/beagu-bolly-widget-v1.js?v=20261228-v202233b"></script>
 </body>

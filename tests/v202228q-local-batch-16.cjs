@@ -209,9 +209,10 @@ function extractFunction(src, name) {
     widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233b') &&
     widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261228-v202233b'") &&
     !widget.includes('beagu-bolly-widget-v1.css?v=20261227-v202228p'));
-  check('store.html: 스토어 JS·CSS 키 q · 위젯 키 q',
-    storeHtml.includes('js/beagu-store-v1.js?v=20261228-v202233b') &&
-    storeHtml.includes('styles/beagu-store-v1.css?v=20261228-v202233b') &&
+  // v2.02.33c(배치 34차): 스토어 JS·CSS 키만 20261228-v202233c 로 올렸다(위젯은 v202233b 유지).
+  check('store.html: 스토어 JS·CSS 키 v202233c · 위젯 키 v202233b',
+    storeHtml.includes('js/beagu-store-v1.js?v=20261228-v202233c') &&
+    storeHtml.includes('styles/beagu-store-v1.css?v=20261228-v202233c') &&
     storeHtml.includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233b') &&
     !storeHtml.includes('beagu-store-v1.js?v=20261227-v202228q') &&
     !storeHtml.includes('beagu-store-v1.css?v=20261227-v202228o'));

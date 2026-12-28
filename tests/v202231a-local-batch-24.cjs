@@ -65,8 +65,9 @@ function extractFunction(src, name) {
     mcJs.includes('Math.max(0, Math.min(3, Number(level) || 0))') &&
     mcJs.includes('lv === 0 ? 100 : lv === 1 ? 200 : 400') &&
     mcJs.includes("'최고 레벨(Lv.3)이에요 · 네온 회원증 디자인과 역대 주관식 정보·댓글이 열려 있어요.'"));
+  // v2.02.33c(배치 34차 #119): Lv.3 명칭을 「내게 맞는 배구지수」로 통일.
   check('회원증: 혜택 카드 Lv.3(data-tier=3) + 안내문 400이면 Lv.3', member.includes('<article class="beagu-mc-benefit" data-tier="3">') &&
-    member.includes('<h3>Lv.3 · 네온과 현장의 기록</h3>') && member.includes('400이면 Lv.3이 열립니다.'));
+    member.includes('<h3>Lv.3 · 내게 맞는 배구지수</h3>') && member.includes('400이면 Lv.3이 열립니다.'));
   check('회원증 CSS: 혜택 2열 그리드 · tier 3 색 · 눈금 라벨 비율 위치(25%/50%)',
     mcCss.includes('.beagu-mc-benefits-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }') &&
     mcCss.includes('.beagu-mc-benefit[data-tier="3"] { background: #f5f1ff; border-color: #c9b8f0; }') &&
@@ -160,6 +161,7 @@ function extractFunction(src, name) {
 // ── 5. 캐시 키 20261228-v202233b ──────────────────────────────────────────────
 {
   const KEY = '20261228-v202233b';
+  const NEW = '20261228-v202233c'; // v2.02.33c(배치 34차): 회원증 JS·스토어 JS/CSS 키만 올림
   // v2.02.31d(2026-12-28): 볼리 위젯 로더만 20261228-v202231d 로 올렸다(승급 인증 유지·옛 초대링크 잠금·토스 「종료하기」 통일). 나머지 6종은 v202231a 유지.
   // v2.02.33a 로컬 배치 32차: 위젯 로더 키를 20261228-v202233b 로 올렸다.
   const WKEY = '20261228-v202233b';
@@ -167,17 +169,17 @@ function extractFunction(src, name) {
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d'));
   check('위젯 스크립트 키 ' + WKEY + ' 45쪽 · 옛 키 잔존 0', widgetPages.length === 45 && widgetOld.length === 0, { n: widgetPages.length, old: widgetOld.length });
   check('위젯 내 CSS 키는 유지(20261227-v202230d)', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233b'));
-  check('member-card.html: 회원증 CSS·JS·카탈로그·위젯 키 ' + KEY,
-    memberRaw.includes('styles/beagu-member-card-v1.css?v=' + KEY) && memberRaw.includes('js/beagu-member-card-v1.js?v=' + KEY) &&
+  check('member-card.html: 회원증 CSS·JS(NEW)·카탈로그·위젯 키',
+    memberRaw.includes('styles/beagu-member-card-v1.css?v=' + KEY) && memberRaw.includes('js/beagu-member-card-v1.js?v=' + NEW) &&
     memberRaw.includes('js/beagu-store-catalog-v1.js?v=' + KEY) && memberRaw.includes('js/beagu-bolly-widget-v1.js?v=' + WKEY));
-  check('store.html: 회원증 CSS·스토어 CSS·JS·카탈로그·위젯 키 ' + KEY,
-    storeHtml.includes('styles/beagu-member-card-v1.css?v=' + KEY) && storeHtml.includes('styles/beagu-store-v1.css?v=' + KEY) &&
-    storeHtml.includes('js/beagu-store-v1.js?v=' + KEY) && storeHtml.includes('js/beagu-store-catalog-v1.js?v=' + KEY) &&
+  check('store.html: 회원증 CSS·스토어 CSS(NEW)·JS(NEW)·카탈로그·위젯 키',
+    storeHtml.includes('styles/beagu-member-card-v1.css?v=' + KEY) && storeHtml.includes('styles/beagu-store-v1.css?v=' + NEW) &&
+    storeHtml.includes('js/beagu-store-v1.js?v=' + NEW) && storeHtml.includes('js/beagu-store-catalog-v1.js?v=' + KEY) &&
     storeHtml.includes('js/beagu-bolly-widget-v1.js?v=' + WKEY));
   check('levels.html: 포인트 위젯 키 ' + KEY, levelsHtml.includes('js/beagu-points-widget-v1.js?v=' + KEY));
-  check('helper 복원 규칙: 새 키 7종을 이전 키로 되돌린다',
-    ['js/beagu-bolly-widget-v1.js?v=' + WKEY, 'js/beagu-store-v1.js?v=' + KEY, 'js/beagu-store-catalog-v1.js?v=' + KEY,
-      'js/beagu-member-card-v1.js?v=' + KEY, 'styles/beagu-member-card-v1.css?v=' + KEY, 'styles/beagu-store-v1.css?v=' + KEY,
+  check('helper 복원 규칙: 새 키 7종(배치34 NEW 3종 포함)을 이전 키로 되돌린다',
+    ['js/beagu-bolly-widget-v1.js?v=' + WKEY, 'js/beagu-store-v1.js?v=' + NEW, 'js/beagu-store-catalog-v1.js?v=' + KEY,
+      'js/beagu-member-card-v1.js?v=' + NEW, 'styles/beagu-member-card-v1.css?v=' + KEY, 'styles/beagu-store-v1.css?v=' + NEW,
       'js/beagu-points-widget-v1.js?v=' + KEY].every((k) => helper.includes(k)));
 }
 

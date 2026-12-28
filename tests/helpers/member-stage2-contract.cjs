@@ -65,6 +65,8 @@ function approved(read){
   'supabase/migrations/20261228120000_survey_lv0_member_resume_v1.sql',
   // v2.02.33b(2026-12-28 로컬 배치 33차): 신규 스토어 3종(비교 칸 확장권 · 볼리 질문권 · 피드카드 은은한 꾸미기) SQL 후보.
   'supabase/migrations/20261228150000_batch33_store3_v1.sql',
+  // v2.02.33c(2026-12-28 로컬 배치 34차): 승급 로그인 세션 브리지(#117·#118·#120·#122) · 초대 한도/확산 방지 철회 SQL 후보.
+  'supabase/migrations/20261228230000_batch34_promoted_sessions_and_invite_open_v1.sql',
   'supabase/functions/_shared/bot-defense-v1.mjs',
   'supabase/functions/_shared/remote-school-designations-2026.mjs']);
 }
@@ -82,6 +84,12 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.33c 로컬 배치 34차(2026-12-28): 승급 세션 브리지·초대 철회·Lv.3 명칭·스토어 문구 — 회원증 JS·스토어 JS/CSS 키를 20261228-v202233c로 올렸다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-store-v1.js?v=20261228-v202233c\"').join('js/beagu-store-v1.js?v=20261228-v202233b\"');
+  html=html.split('styles/beagu-store-v1.css?v=20261228-v202233c\"').join('styles/beagu-store-v1.css?v=20261228-v202233b\"');
+  html=html.split('js/beagu-member-card-v1.js?v=20261228-v202233c\"').join('js/beagu-member-card-v1.js?v=20261228-v202233b\"');
+ }
  // v2.02.33a 로컬 배치 32차(2026-12-28): 위젯·공지 스크립트·home 팝업·토스 엔진·자체설문 로더 키를 20261228-v202233b로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202233b"').join('js/beagu-bolly-widget-v1.js?v=20261228-v202232b"');

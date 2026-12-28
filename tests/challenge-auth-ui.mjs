@@ -44,6 +44,7 @@ const elems=Object.fromEntries(required.map(id=>[id,{
 for(const el of Object.values(elems))el.classList.owner=el;
 let level=0;
 let token='';const storage=new Map();
+let memberToken=''; // v2.02.33c: 회원증과 같이 두 번째 저장 키(beagu-member-login-session-v2)도 읽는다
 const eventNames=[];
 const calls=[];
 const handlers={};
@@ -62,9 +63,11 @@ runInNewContext(code,{
   document:{getElementById:id=>elems[id],createElement:()=>({listeners:{},addEventListener(name,fn){this.listeners[name]=fn}})},
   Event:class{constructor(type){this.type=type;}},
   localStorage:{
-    getItem(key){assert.equal(key,'beagu-level-session-v1');return token||null;},
+    getItem(key){assert.ok(key==='beagu-level-session-v1'||key==='beagu-member-login-session-v2','unexpected storage key '+key);
+      return (key==='beagu-level-session-v1'?token:memberToken)||null;},
     setItem(key,value){assert.equal(key,'beagu-level-session-v1');token=value;},
-    removeItem(key){assert.equal(key,'beagu-level-session-v1');token='';}
+    removeItem(key){assert.ok(key==='beagu-level-session-v1'||key==='beagu-member-login-session-v2','unexpected storage key '+key);
+      if(key==='beagu-level-session-v1')token='';else memberToken='';}
   },
   sessionStorage:{
     getItem(key){assert.notEqual(key,'beagu-level-session-v1');return storage.get(key)||null;},
