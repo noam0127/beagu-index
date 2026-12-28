@@ -357,7 +357,7 @@ type QuestionLogEntry = {
 };
 
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v301(2026-12-28).
-const BOLLY_EDGE_VERSION = 313;
+const BOLLY_EDGE_VERSION = 314;
 
 // v2.02.06 통계 왜곡 방지: 운영자 기기(beagu-owner-device-v1=1)·자동화 브라우저(navigator.webdriver)가
 // 보낸 시험 질문을 실제 이용자 질문과 분리해 public.qa_questions(is_test, source_kind)에 남긴다.
@@ -10180,6 +10180,46 @@ function buildSchoolRankLockFollowUps(question: string): Array<{ id: string; lab
   return withRegionStatsOpenChip(list, { index: 1, max: 10 });
 }
 
+// 151회차 #1568(뮤즈) — school_rank Lv.0 잠금 본문. 화면 칩 자리가 다섯 개라 기준 칩 6종 가운데 일부만 보이므로
+//   전체 기준 선택지 6가지(번호·이름)를 본문에 적고, 안 보이는 기준도 글로 말하면 알아듣는다는 것을 숨기지 않는다.
+//   (Lv.0 순위 표 개방 금지 — 석담 확정 #873·#874 유지. 기준을 골라도 순위 표는 Lv.1부터.)
+const SCHOOL_RANK_LOCK_CRITERIA_KEYS: RankPreferenceKey[] = ["move", "stay", "newbie", "childcare", "social", "space"];
+function schoolRankCriteriaListText(keys: RankPreferenceKey[]): string {
+  return keys.map((k) => RANK_PREFERENCE_LABELS[k]).join(" · ");
+}
+const SCHOOL_RANK_LOCK_CRITERIA_LINE =
+  `기준 선택지는 6가지예요 — ${schoolRankCriteriaListText(SCHOOL_RANK_LOCK_CRITERIA_KEYS)}. ` +
+  "화면 칩 자리가 다섯 개라 지금 화면에는 ⑤·⑥·① 세 기준 칩만 보이고 ②·③·④는 칩으로 안 보여요 — ② 한 곳에 오래 머물기처럼 번호나 이름을 글로 적어 주시면 그 기준의 공개 자료로 안내해 드려요. 학교별 순위 표는 Lv.1부터 열려요.";
+function buildSchoolRankLockMessage(): string {
+  return `${individualSchoolLockedMessage()}\n\n${SCHOOL_RANK_LOCK_CRITERIA_LINE}`;
+}
+function buildSchoolRankCriteriaCountMessage(userLevel: number): string {
+  const six = schoolRankCriteriaListText(SCHOOL_RANK_LOCK_CRITERIA_KEYS);
+  if (userLevel >= 1) {
+    return `순위 기준 선택지는 모두 12가지예요 — ${schoolRankCriteriaListText(RANK_PREFERENCE_ORDER)}. 번호나 말로 골라 주시면 그 기준으로 다시 비교해 드려요.`;
+  }
+  const rest = RANK_PREFERENCE_ORDER.slice(6).map((k) => RANK_PREFERENCE_LABELS[k]).join(" · ");
+  return (
+    "순위 기준 선택지는 모두 12가지예요. 지금 보고 계시는 Lv.0 화면에서는 그중 6가지를 안내해요 — " + six + ".\n\n" +
+    "화면 칩 자리가 다섯 개라 이 6가지 가운데 ⑤·⑥·① 세 개만 칩으로 보이고 ②·③·④는 칩으로 안 보여요 — 번호나 이름을 글로 적어 주시면 그 기준의 공개 자료로 안내해 드려요.\n\n" +
+    "Lv.1 이상 순위 화면에서는 " + rest + "까지 12가지 기준으로 좁혀 볼 수 있고, 학교별 순위 표는 Lv.1부터 열려요."
+  );
+}
+// 151회차 #1568 — Lv.0 순위 잠금 뒤 기준을 글로 말한 경우(기준 목록 밖의 기준 포함)를 알아듣고 잠금·Lv.1 안내로 닫는다.
+const SCHOOL_RANK_CRITERION_PHRASE_RE = /(?:기준|조건)\s*(?:으로|로)?\s*(?:요|용)?\s*(?:볼래|볼게|볼까|보여|봐|보고|알려|골라|찾아|정리|추천|다시|하자|할래|좁혀)|(?:기준|조건)\s*(?:으로|로)\s*(?:요|용)?\s*[?.!]*$|(?:으로|로)\s*(?:볼래|볼게|볼까)(?:요)?\s*[?.!]*$|기준(?:이|은|을)?\s*(?:뭐|무엇|뭘|어떤)\s*(?:있|야|예요|인가요)?\s*[?.!]*$/u;
+function buildSchoolRankCriterionLockMessage(question: string): string {
+  const raw = String(question ?? "").replace(/\s+/g, " ").trim();
+  const quoted = Array.from(raw.replace(/[?？!.]/g, "")).slice(0, 40).join("");
+  const six = schoolRankCriteriaListText(SCHOOL_RANK_LOCK_CRITERIA_KEYS);
+  return (
+    `「${quoted}」 — 말씀하신 기준으로 학교 순위를 보시려는 거군요.\n\n` +
+    "개별 학교를 기준별로 줄 세운 순위 표와 학교별 수치는 Lv.0에서는 열리지 않고 Lv.1부터 볼 수 있어요. " +
+    `지금 이 화면에서 안내하는 기준 선택지는 6가지예요 — ${six}. 말씀하신 기준이 이 6가지 밖에 있으면 Lv.1 이상에서 문항별 결과·2026 분야별 지수로 확인할 수 있어요.\n\n` +
+    individualSchoolLockedMessage()
+  );
+}
+const SCHOOL_RANK_CRITERIA_COUNT_RE = /(?:기준|선택지|고를\s*수\s*있는\s*기준|기준지).{0,12}(?:몇\s*(?:가지|개|종))|(?:몇\s*(?:가지|개|종))[^.?!\n]{0,8}(?:기준|선택지)/u;
+
 // ---------------------------------------------------------------------------
 // 113회차 공유 노트 844(뮤즈, 석담 승인 2026-12-27) — 순위 질문은 되묻기 전에 순위부터 제시한다.
 // 「지역 초등학교에서 근무하기 좋은 학교 순위」처럼 기준이 없는 순위 질문이면 기본 기준을 한 줄로
@@ -12065,6 +12105,8 @@ const RESPONSE_COUNT_PRIVACY_RULE = "응답자 보호를 위해 응답 수는 �
 function detectParticipationOnlyQuestion(question: string): boolean {
   const q = String(question ?? "").replace(/\s+/g, " ").trim();
   if (!q) return false;
+  // 151회차(뮤즈 1580 holdout) — 「기록이 없으면 참여 안 한 거죠?」처럼 기록 없음+미참여 해석 변형도 같은 규칙으로 받는다.
+  if (/(?:참여\s*기록|조사\s*기록|기록)[^.?!\n]{0,14}없/u.test(q) && /(?:참여\s*안\s*한|참여\s*안\s*했|참여하지\s*않|참여\s*못|미참여)/u.test(q) && /(?:뜻|건가|인가|아닌|인지|해석|의미|거죠|거예요|건가요|맞나요|말인가요)/u.test(q) && !/(?:비율|응답\s*수|명단|목록|순위|통계)/u.test(q)) return true;
   // 「참여 기록이 없는 해는 참여하지 않았다는 뜻인가요?」 — 공개된 기록 없음의 해석 질문(미참여 단정 금지).
   if (/(?:참여\s*기록|조사\s*기록)[^.?!\n]{0,14}없/u.test(q) && /(?:뜻|건가|인가|아닌|인지|해석|의미|참여하지\s*않)/u.test(q) && !/(?:비율|응답\s*수|명단|목록|순위|통계)/u.test(q)) return true;
   if (PARTICIPATION_STATUS_EXCLUDE_RE.test(q)) return false;
@@ -12094,14 +12136,44 @@ async function fetchPublishedParticipationYears(schoolId: string): Promise<numbe
   return [];
 }
 
+// 151회차 #1574(닷 훈련 210) — 2026년 조사 참여 여부는 공개용 승인 참여 기록(beagu_home_cumulative_stats.survey_detail_v1.participation2026)에
+//   있을 때만 공개한다. 없거나 조회 실패면 「현재 공개된 기록에서 2026년 참여 여부를 확인할 수 없어요.」로 구분하고,
+//   미공개 원자료만으로 참여를 추정하지 않는다(응답 수·최소 인원·분모·역산 금지, 레벨 잠금·업셀 없음).
+const PARTICIPATION_2026_YES = "공개 기록으로는 2026년 조사에 참여한 학교예요.";
+const PARTICIPATION_2026_UNKNOWN = "현재 공개된 기록에서 2026년 참여 여부를 확인할 수 없어요.";
+// 151회차 #1575(뮤즈) — 「참여 기록이 없는 해는 참여하지 않았다는 뜻인가요?」 답변 규칙(세 경우 구분·그해 학교 사정 추정 금지).
+const PARTICIPATION_NO_RECORD_RULE = "공개된 참여 기록이 없는 해는 세 경우를 구분해요 — ① 공개된 참여 기록이 없음 ② 아직 공개 전 연도(예: 2026년 조사 결과·백분위) ③ 자료 없음. 기록이 없다는 이유만으로 조사에 참여하지 않았다고 단정하지 않고, 그해 학교 사정도 추정하지 않아요.";
+async function fetchPublicParticipation2026Ids(): Promise<Set<string> | null> {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return null;
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/beagu_home_cumulative_stats?select=participation2026:survey_detail_v1->participation2026&id=eq.1`,
+      {
+        headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`, Accept: "application/json" },
+        signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+      },
+    );
+    if (!res.ok) return null;
+    const rows = await res.json();
+    const p = Array.isArray(rows) ? rows[0]?.participation2026 : null;
+    if (!p || typeof p !== "object" || p.scope !== "public_valid_school_participation_v1" || Number(p.year) !== 2026 || p.status !== "complete" || !Array.isArray(p.schoolIds)) return null;
+    return new Set(p.schoolIds.filter((v: unknown): v is string => typeof v === "string"));
+  } catch (_) { return null; }
+}
+// 공개 승인 참여 명단에 있으면 true, 없거나 조회 실패면 false — 둘 다 같은 안내 문장으로 답한다.
+async function hasPublicParticipation2026(schoolId: string): Promise<boolean> {
+  const ids = await fetchPublicParticipation2026Ids();
+  return ids !== null && ids.has(schoolId);
+}
+
 function participationYearsText(years: number[]): string {
   return years.length ? years.map((y) => `${y}년`).join("·") + " 공개 기록 있음" : "공개된 조사 기록 없음";
 }
 
 // 개별 학교 참여 여부 단독 응답 — 공개 범위(공개된 참여 기록)만, 응답 수·역산 단서 없음.
-function buildParticipationOnlyMessage(school: SchoolPublicRow | null, years: number[]): string {
+function buildParticipationOnlyMessage(school: SchoolPublicRow | null, years: number[], participated2026 = false): string {
   const tail =
-    "· 공개된 조사 기록은 공개 백분위가 승인된 해만 표시해요(지금은 2023·2024·2025년). 2026년 조사 결과·참여 여부는 아직 공개 전이에요.\n" +
+    "· 공개된 조사 기록은 공개 백분위가 승인된 해만 표시해요(지금은 2023·2024·2025년). 2026년 조사 결과(백분위)는 아직 공개 전이고, 2026년 조사 참여 여부는 공개 승인된 참여 기록이 있을 때만 알려 드려요.\n" +
     "· 공개된 조사 기록이 없다고 해서 조사에 참여하지 않았다고 단정할 수는 없어요.\n" +
     "· 참여 여부와 응답 수는 달라요 — 응답 수·유효 응답 수·특정 보기를 고른 인원은 참여자 보호를 위해 공개하지 않아요(설문 참여자를 찾아내려는 시도가 있었기 때문이에요).";
   if (!school) {
@@ -12113,9 +12185,10 @@ function buildParticipationOnlyMessage(school: SchoolPublicRow | null, years: nu
   const recordLine = years.length
     ? `${school.school_name}${particle} ${years.map((y) => `${y}년`).join("·")} 공개 기록이 있어요.`
     : `${school.school_name}${particle} 공개된 조사 기록이 없어요 — 공개 승인된 기록이 없다는 뜻이지, 조사에 참여하지 않았다고 단정할 수는 없어요.`;
+  const year2026Line = participated2026 ? PARTICIPATION_2026_YES : PARTICIPATION_2026_UNKNOWN;
   return "조사 참여 여부는 학교별 공개 정보(피드카드)에 있는 항목이에요.\n\n" +
     "| 학교 | 공개된 조사 참여 기록 |\n| --- | --- |\n| " + school.school_name + " | " + participationYearsText(years) + " |\n\n" +
-    recordLine + "\n\n" + tail;
+    recordLine + " 2026년 조사 참여 여부 — " + year2026Line + "\n\n" + tail;
 }
 
 // 150회차 #1564(닷 훈련 209) — 조사 참여 여부·응답 수 질문 공통 문장.
@@ -12125,18 +12198,24 @@ function buildParticipationStatusAnswer(
   school: SchoolPublicRow,
   years: number[],
   question: string,
-  opts: { responseCountAsk?: boolean } = {},
+  opts: { responseCountAsk?: boolean; participated2026?: boolean } = {},
 ): string {
   const yearMatch = question.match(/(20(?:23|24|25|26))\s*년/u);
   const askedYear = yearMatch ? Number(yearMatch[1]) : null;
+  // 151회차 #1574(닷 훈련 210) — 2026년 참여 여부는 공개 승인 참여 기록이 있을 때만「공개 기록으로는 2026년 조사에 참여한 학교예요.」,
+  //   없거나 조회 실패면「현재 공개된 기록에서 2026년 참여 여부를 확인할 수 없어요.」로 구분한다(4상태 동일 문장).
+  const p2026 = opts.participated2026 === true;
+  const line2026 = p2026 ? PARTICIPATION_2026_YES : PARTICIPATION_2026_UNKNOWN;
   const statusLine =
     "조사 참여 여부(공개 정보) — " + school.school_name + ": " + participationYearsText(years) +
-    ". 공개된 조사 기록은 공개 백분위가 승인된 해만 표시해요(지금은 2023·2024·2025년). 2026년 조사 결과·참여 여부는 아직 공개 전이에요." +
+    ". 공개된 조사 기록은 공개 백분위가 승인된 해만 표시해요(지금은 2023·2024·2025년)." +
+    (askedYear === 2026 ? "" : " " + line2026) +
+    " 2026년 조사 결과(백분위)는 아직 공개 전이에요." +
     (years.length ? "" : " 공개된 조사 기록이 없다고 조사에 참여하지 않았다고 단정할 수는 없어요.") +
     " 응답 수·유효 응답 수·특정 보기를 고른 인원은 참여자 보호를 위해 공개하지 않아요.";
   let direct = "";
   if (askedYear === 2026) {
-    direct = "2026년 조사 결과·참여 여부는 아직 공개 전이에요. ";
+    direct = line2026 + " ";
   } else if (askedYear) {
     direct = years.includes(askedYear)
       ? `${askedYear}년 조사에는 참여한 학교예요. `
@@ -12339,13 +12418,16 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
     // 150회차 #1564(닷 훈련 209) — 조사 참여 여부·응답 수 질문은 비회원·Lv.0·Lv.1·Lv.2 모두 같은 문장으로 직접 안내한다.
     //   참여 여부는 피드카드 공개 정보(#874)라 레벨에 따라 달라지면 안 되고, 응답 수 비공개 원칙은
     //   권한이 아니라 참여자 보호 문제라 레벨 안내·업셀·추정치(예상 표)를 붙이지 않는다.
-    const responseCountAsk = RESPONSE_COUNT_ASK_RE.test(question);
+    // 151회차 #1574(뮤즈 1580 holdout) — 「2026년에 참여했어요? 몇 명이에요?」처럼 짧은 인원 질문(몇 명이에요)도 응답 수 혼합으로 본다.
+    const responseCountAsk = RESPONSE_COUNT_ASK_RE.test(question)
+      || (PARTICIPATION_STATUS_ASK_RE.test(question) && /(?:몇\s*(?:명|사람|건)|인원)/u.test(question));
     const participationAsk = detectParticipationOnlyQuestion(question) || (responseCountAsk && PARTICIPATION_STATUS_ASK_RE.test(question));
     if (participationAsk || responseCountAsk) {
       const partYears = participationAsk ? await fetchPublishedParticipationYears(school.school_id) : [];
+      const part2026 = participationAsk ? await hasPublicParticipation2026(school.school_id) : false;
       const shortName = school.school_name.replace(/초등학교$/, "초");
       const partMsg = participationAsk
-        ? buildParticipationStatusAnswer(school, partYears, question, { responseCountAsk })
+        ? buildParticipationStatusAnswer(school, partYears, question, { responseCountAsk, participated2026: part2026 })
         : RESPONSE_COUNT_PRIVACY_RULE + "\n\n" +
           `조사 참여 여부는 공개 정보(피드카드)의 「조사 참여 여부」 항목에서 확인할 수 있어요. 「${shortName} 2025년 조사 참여했어요?」처럼 물어 주시면 공개된 참여 기록을 바로 안내해 드려요.`;
       logEvent("answered_school_participation");
@@ -13633,6 +13715,20 @@ function schoolQuickFollowUpsOf(
     ...(report.notice && followUps.length === 0 ? { follow_up_notice: report.notice } : {}),
     ...(report.noticeKind ? { identity_notice_kind: report.noticeKind } : {}),
   };
+}
+
+// 151회차 #1575(뮤즈) — 피드카드 공개 정보(공시 3종) 단독 답변의 후속 칩. 레벨과 무관하게 같은 칩을 주고,
+// 회원 유도(「설문 참여하고 Lv.1 열기」) 칩은 붙이지 않는다.
+function buildPublicFactFollowUps(school: { school_name?: string | null; sido_standard?: string | null }): Array<{ id: string; label: string; question: string }> {
+  const name = String(school.school_name ?? "");
+  const region = regionShortName(String(school.sido_standard ?? ""));
+  const rows: Array<[string, string, string]> = [
+    ["pf_info", "학교 기본정보·위치 보기", `${name} 위치 알려줘`],
+    ["pf_stats", REGION_STATS_OPEN_CHIP.label, REGION_STATS_OPEN_CHIP.question],
+    ...(region ? [["pf_region", `${region} 조퇴 구두보고 비율 보기`, `2025년 ${region} 조퇴 구두보고 비율 알려줘`] as [string, string, string]] : []),
+    ["pf_read", "배구지수 읽는 법 알려줘", "백분위는 어떻게 해석해요?"],
+  ];
+  return rows.map(([id, label, question]) => ({ id, label: label.slice(0, 40), question: question.slice(0, 120) }));
 }
 
 // 일반·해석·비교 답변 아래에 붙는 추천 후속 질문 칩(기존 예시 질문 풀에서 고른다).
@@ -20147,6 +20243,8 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       return await finishLocked(individualSchoolLockedMessage());
     }
     const fact = typeof plan.fact === "string" ? plan.fact : "";
+    // 151회차 #1575(뮤즈) — 공시 3종(피드카드 공개 정보) 단독 질문은 비회원·Lv.0·Lv.1·Lv.2 같은 문장·같은 칩으로 답한다(Lv.1 예상 표·업셀 칩 없음).
+    const publicFeedFact = PUBLIC_FACT_KEYS.includes(fact);
     const factMeta = (OFFICIAL_FACT_META as Record<string, { label: string; unit: string }>)[fact];
     if (!OFFICIAL_FACT_KEYS.includes(fact) || !factMeta) {
       return await finishClarify("확인할 공식 학교정보 항목을 다시 적어 주세요.");
@@ -20225,8 +20323,9 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       links: schoolAnswerLinks([school], { question, region: school.sido_standard, office: school.support_office ?? "" }),
     });
     // Lv.1·Lv.2에는 공시 수치 답변에도 Lv.0과 같은 4단계 예상을 덧붙인다.
+    // 151회차 #1575 — 공시 3종(피드카드 공개 정보)은 레벨이 달라도 같은 문장으로 답하므로 예상 표를 덧붙이지 않는다.
     let officialMessage = answerText.message;
-    if (userLevel >= 1) {
+    if (userLevel >= 1 && !publicFeedFact) {
       const [estRpc, officialDomainItems] = await Promise.all([
         callRpc<Lv0Estimate | Lv0Estimate[]>("beagu_lv0_school_estimate", { p_school_id: school.school_id }),
         fetchDomainItemsForLevel(input.caller, userLevel, school.school_id),
@@ -20265,7 +20364,9 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
         { label: "배구지수 읽는 법", href: "methodology.html" },
       ]),
       map_links: schoolMapLinksOf(school),
-      ...schoolQuickFollowUpsOf(school, input.caller, userLevel, input.identityNoticeShownKind),
+      ...(publicFeedFact
+        ? { follow_ups: buildPublicFactFollowUps(school) }
+        : schoolQuickFollowUpsOf(school, input.caller, userLevel, input.identityNoticeShownKind)),
       ...contextField,
       ...usageFields,
     });
@@ -20640,7 +20741,7 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
         return await finishLocked(individualSchoolLockedMessage());
       }
       if (planYear !== null && planYear > 2025) {
-        return await finishClarify(`${planYear}년 배구지수 백분위는 아직 공개 승인 전이라 답할 수 없습니다. Q&A에서 안내하는 공개 백분위는 2025년 기준입니다.`, { metric: "percentile", year: planYear });
+        return await finishClarify(`${planYear}년 배구지수 백분위는 아직 공개 승인 전이라 공개된 기록이 없어요. 볼리가 안내하는 공개 백분위는 2025년 기준입니다.`, { metric: "percentile", year: planYear });
       }
       const lookup = await findSchoolsWithHintForRequest(input.caller, schoolQuery, null, null, question);
       if (lookup.kind === "error") return await finishError("school_lookup_unavailable", "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
@@ -20667,12 +20768,19 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
       const meanLine = meanPct
         ? `역대 평균(2023~2026 공개 배구지수 백분위 평균)은 ${pctText(meanPct.mean)}(${meanPct.years.join("·")}년 평균)이에요.`
         : "역대 평균(2023~2026 공개 배구지수 백분위 평균)은 확인된 공개 값이 없어요.";
-      const message = `Q&A에서 안내하는 공개 백분위는 2025년 기준이에요. ${school.school_name}의 2025년 공개 백분위는 ${pctText(value)}예요. ${meanLine} 연도별 추세·변화율은 안내하지 않아요 — 연도별 흐름은 Lv.1에서 확인할 수 있어요. 백분위는 점수·순위가 아니에요.`;
+      // 151회차 #1575(뮤즈) — 4상태 같은 문장: 기준연도(2025)·비교집단(2025년 조사 비교집단 안에서의 상대 위치) 병기, Lv.1 안내 문구 없음.
+      const message = `Q&A에서 안내하는 공개 백분위는 2025년 기준이에요. ${school.school_name}의 2025년 공개 백분위는 ${pctText(value)}예요 — 2025년 조사 비교집단 안에서의 상대 위치이고, 높을수록 교사 부담이 상대적으로 크다는 방향이에요. ${meanLine} 연도별 추세·변화율은 안내하지 않아요. 백분위는 점수·순위가 아니에요.`;
       return await finishAnswered({
         metric: "percentile", school_id: school.school_id, school_name: school.school_name,
         ...resolvedSchoolMeta(school),
         series: { "2023": null, "2024": null, "2025": value, "2026": null },
         evidence: { source: "beagu_lv1_school_sort_index.beagu_percentile_2025" },
+        // 151회차 #1575 — 공개 백분위·역대 평균 답변 뒤 관련 해석 칩으로 잇는다(무관한 지역 칩 대신).
+        follow_ups: [
+          { id: "pct_1", label: "백분위는 어떻게 해석해요?", question: "백분위는 어떻게 해석해요?" },
+          { id: "pct_2", label: "2026년 분야별 지수 8종은 어떻게 읽나요?", question: "2026년 분야별 지수 8종은 어떻게 읽나요?" },
+          { id: "pct_3", label: "응답 1~2명 학교 읽는 법", question: "응답이 1~2명뿐인데 믿을 수 있나요?" },
+        ],
         message,
       }, { year: 2025, sido: school.sido_standard }, {
         school_name: school.school_name,
@@ -21298,6 +21406,52 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     });
   }
 
+  // 3-b-3) 151회차 #1575(뮤즈) — 공개 항목 + 상세 항목 혼합 질문(Lv.0·비회원): 피드카드 공개 정보는 먼저 직접 답하고,
+  //        잠긴 부분(분야별 지수·개별 문항·순위·기관보고서·학급 수 등)만 잠금 안내로 닫는다(한도 미차감).
+  const PUBLIC_ITEM_ASK_RE = /(?:학생\s*수|2급\s*정교사|정교사\s*비율|남교사|공시|공개\s*백분위|공개\s*배구지수|배구지수\s*백분위|역대\s*평균|공개\s*정보|조사\s*참여)/u;
+  const LOCKED_DETAIL_ASK_RE = /(?:분야별\s*지수|2026\s*분야|문항별|개별\s*문항|순위|랭킹|기관\s*보고서|기관보고서|분석\s*보고서|분석보고서|교직문화\s*요약|연도별\s*변화|추세|예상|학급\s*수|교원\s*수|교사\s*수|학급당)/u;
+  if (userLevel < 1 && PUBLIC_ITEM_ASK_RE.test(question) && LOCKED_DETAIL_ASK_RE.test(question)) {
+    const mixSq = extractSchoolQuery(question);
+    if (mixSq.ok && mixSq.schoolQuery) {
+      const mixLookup = await findSchoolsWithHintForRequest(caller, mixSq.schoolQuery, detectSidoName(question), null, question);
+      if (mixLookup.kind === "found") {
+        const mixSchool = mixLookup.school;
+        const mixUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+        const mixBlock = await buildLv0FeedCardPublicBlock(mixSchool);
+        const mixMsg = `${mixBlock}\n\n${individualSchoolDetailLockMessage()}`;
+        logEvent("public_mixed_lock");
+        await recordQuestion(caller, { question, outcome: "level_locked", matchedBy: "rule", aiLevel, sido: mixSchool.sido_standard });
+        return jsonResponse(200, {
+          status: "level_locked",
+          intent: "school_info",
+          ...basePayload,
+          ai_level: aiLevel,
+          required_level: 1,
+          school_id: mixSchool.school_id,
+          school_name: mixSchool.school_name,
+          region: mixSchool.sido_standard,
+          ...resolvedSchoolMeta(mixSchool),
+          message: mixMsg,
+          answer: mixMsg,
+          assistant_reply: mixMsg,
+          answer_text_source: "template",
+          reply_source: "fixed",
+          answer_links: mergeAnswerLinks(
+            schoolAnswerLinks([mixSchool], { intent: "school_info", question, region: mixSchool.sido_standard, office: mixSchool.support_office ?? "" }),
+            [{ label: "배구지수 읽는 법", href: "methodology.html" }],
+          ),
+          follow_ups: withRegionStatsOpenChip([
+            { id: "counsel_1", label: "학교 기본정보·위치 보기", question: `${mixSchool.school_name} 위치 알려줘` },
+          ], { index: 1, max: 5 }),
+          plan_context: planContextFromQuery({ intent: "school_info", schoolQuery: mixSchool.school_name, sido: mixSchool.sido_standard }),
+          remaining: mixUsage?.remaining ?? null,
+          limit: dailyLimit,
+          resets_at: mixUsage?.resets_at ?? null,
+        });
+      }
+    }
+  }
+
   // 3-c) 2027 기관 보고서 — 개인회원 Lv.1+만. 게이트는 핸들러 안에서 학교 조회 전에 닫는다.
   const reportQuery = matchInstitutionReportQuery(matcherQuestion);
   if (reportQuery.ok) {
@@ -21424,6 +21578,36 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     });
   }
 
+  // 3-g-3) 151회차 #1568(뮤즈) — 순위 기준 선택지 수 안내(「기준이 몇 가지예요?」). 실제 제공 기준 수·이름을 정확히 답하고,
+  //        화면 칩 자리가 다섯 개라 다 안 보이면 그 사실까지 숨기지 않는다(한도 미차감).
+  if (SCHOOL_RANK_CRITERIA_COUNT_RE.test(question)
+      && !/(?:지역|시도|연도|문항|비율|통계|백분위|점수|레벨|회원|모집|학급|반\s*편성|지원금|구간|등급|가중치|산식|기관|보고서)/u.test(question)
+      && question.replace(/\s+/g, "").length <= 30) {
+    const countUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+    const countMsg = buildSchoolRankCriteriaCountMessage(userLevel);
+    logEvent("school_rank_criteria_count");
+    await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+    return jsonResponse(200, {
+      status: "service_answer",
+      intent: "school_rank",
+      title: "배구지수 순위 기준 선택지",
+      answer: countMsg,
+      message: countMsg,
+      assistant_reply: countMsg,
+      reply_source: "fixed",
+      answer_links: [
+        { label: "통계·비교 표 열기", href: "statistics.html" },
+        { label: "배구지수 읽는 법", href: "methodology.html" },
+      ],
+      follow_ups: buildSchoolRankLockFollowUps(previousForPrompt || question),
+      ...basePayload,
+      ai_level: aiLevel,
+      remaining: countUsage?.remaining ?? null,
+      limit: dailyLimit,
+      resets_at: countUsage?.resets_at ?? null,
+    });
+  }
+
   // 3-g-2) 114회차(석담님 2026-12-27 11:02 지시) — 막연한 「지역 초등학교 좋은 학교 순위」는 Lv.1 이상에서만
   //        되묻기 전에 기본 기준으로 순위부터 제시한다(113회차 #844 원칙은 Lv.1 이상에 유지).
   //        Lv.0(비회원 포함)에게는 정렬된 순위 표(피드카드에 없는 상세)를 보여 주지 않고, 되묻지도 않고
@@ -21443,7 +21627,8 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
         ...basePayload,
         ai_level: aiLevel,
         required_level: 1,
-        message: individualSchoolLockedMessage(),
+        // 151회차 #1568(뮤즈) — 실제 보이는 칩(⑤·⑥·①)과 본문 기준 목록 6가지를 일치시키고, 안 보이는 ②·③·④도 글로 말하면 알아듣는다.
+        message: buildSchoolRankLockMessage(),
         answer_links: [
           ...levelLockedLinks(1),
           { label: "통계·비교 표 열기", href: "statistics.html" },
@@ -21467,6 +21652,60 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       basePayload,
       usage: rankUsage ?? null,
     });
+  }
+
+  // 3-g-4) 151회차 #1568(뮤즈) — Lv.0 순위 잠금 뒤 기준을 글로 말한 후속(「수업 부담 기준으로 볼래요」 등).
+  //        알아듣는 기준(①~⑥ 등)은 3-i 추천 경로가 맡고, 목록 밖 기준은 순위 표를 열지 않고 잠금·Lv.1 안내로 닫는다.
+  if (userLevel < 1 && previousForPrompt && matchSchoolRankQuery(previousForPrompt).ok
+      && SCHOOL_RANK_CRITERION_PHRASE_RE.test(question)
+      && detectRankPreferenceChoice(question, previousForPrompt, contextForPrompt).length === 0) {
+    const critUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+    const critMsg = buildSchoolRankCriterionLockMessage(question);
+    logEvent("level_locked");
+    await recordQuestion(caller, { question, outcome: "level_locked", matchedBy: "rule", aiLevel });
+    return jsonResponse(200, {
+      status: "level_locked",
+      intent: "school_rank",
+      ...basePayload,
+      ai_level: aiLevel,
+      required_level: 1,
+      message: critMsg,
+      answer_links: [
+        ...levelLockedLinks(1),
+        { label: "통계·비교 표 열기", href: "statistics.html" },
+        { label: "배구지수 읽는 법", href: "methodology.html" },
+      ].filter((link, i, arr) => arr.findIndex((x) => x.href === link.href) === i),
+      follow_ups: buildSchoolRankLockFollowUps(previousForPrompt),
+      plan_context: { intent: "interpretation", topic: "index_not_provided" },
+      remaining: critUsage?.remaining ?? null,
+      limit: dailyLimit,
+      resets_at: critUsage?.resets_at ?? null,
+    });
+  }
+
+  // 3-g-5) 151회차 #1575(뮤즈) — 단일 학교의 공개 백분위·역대 평균 단독 질문은 비회원·Lv.0·Lv.1·Lv.2가 같은 문장으로 답한다.
+  //        (실웹 피드카드에 「역대 평균 2023~2026」이 모든 레벨에 노출됨을 확인 — 공개 정보 분류. 공개 백분위는 기준연도·비교집단 병기.)
+  //        변화·추세·비교·혼합 질문은 기존 경로(레벨 잠금 등)에 맡긴다.
+  const PUBLIC_PERCENTILE_ASK_RE = /(?:공개\s*백분위|공개\s*배구지수|배구지수\s*백분위|종합\s*백분위|역대\s*(?:평균|백분위\s*평균|배구지수\s*평균)|평균\s*배구지수|배구지수\s*역대\s*평균)/u;
+  const PUBLIC_PERCENTILE_EXCLUDE_RE = /(?:변화|추세|시계열|작년|재작년|올랐|올라|떨어|내렸|하락|상승|4년|사년|연도별|어떻게\s*변|달라졌|변했|흐름|개선|악화|비교|순위|상위|하위|정렬|문항|비율|무슨\s*뜻|뜻인가|뜻이야|의미|어떻게\s*해석|계산|분위기|예측|문화|성향|기관\s*보고서|기관보고서|분석\s*보고서|분석보고서|분야별|보고서)/u;
+  if (PUBLIC_PERCENTILE_ASK_RE.test(question) && !PUBLIC_PERCENTILE_EXCLUDE_RE.test(question)) {
+    const pctSq = extractSchoolQuery(question);
+    if (pctSq.ok && pctSq.schoolQuery) {
+      const pctUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+      return await answerExtendedPlan({
+        question,
+        identityNoticeShownKind,
+        plan: { intent: "trend", metric: "percentile", questionKey: null, schoolQuery: pctSq.schoolQuery, sido: null, sigungu: null, year: detectQueryYear(question).year ?? null },
+        caller,
+        userLevel,
+        matchedBy: "rule",
+        aiLevel,
+        charged: false,
+        dailyLimit,
+        usageFields: { remaining: pctUsage?.remaining ?? null, limit: dailyLimit, resets_at: pctUsage?.resets_at ?? null },
+        basePayload,
+      });
+    }
   }
 
   // 3-h) 짧은 감탄·맞장구(「우왕」「오」「대박」 등) — clarify로 보내지 않고 사람처럼
@@ -21727,6 +21966,35 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
   //   「A초등학교는 설문에 참여했어요?」·「우리 학교 참여했는지 알 수 있나요?」처럼 학교 이름이 없거나
   //   명부에서 찾지 못한 참여 여부 질문이 일반 되묻기(clarify)·조사 참여 방법 FAQ로 새지 않게,
   //   공개 정보(피드카드)의 「조사 참여 여부」 원칙과 확인 경로만 안내한다(응답 수·역산 단서 없음).
+  // 4-0-z) 151회차 #1575(뮤즈) — 「응답 수는 왜 공개하지 않나요?」: 응답자 색출·역산 방지 원칙만 짧게 안내한다
+  //        (업셀·최소 인원·분모 힌트 금지, 레벨과 무관하게 같은 문장, 한도 미차감).
+  const RESPONSE_COUNT_WHY_RE = /(?:(?:응답\s*(?:수|자\s*수|인원|건수)|유효\s*응답\s*수?).{0,14}(?:왜|어째서|무슨\s*이유|이유가\s*(?:뭐|뭔|있|궁금)|이유는).{0,12}(?:공개|비공개|숨기|안\s*알려|안\s*보여|가리|알려\s*주지|알려\s*주\s*않)|(?:왜|어째서).{0,10}응답\s*(?:수|자\s*수|인원).{0,12}(?:공개하지\s*않|비공개|숨기|안\s*알려|알려\s*주지\s*않)|응답\s*(?:수|자\s*수|인원).{0,8}비공개.{0,8}(?:이유|왜))/u;
+  if (!rule.ok && RESPONSE_COUNT_WHY_RE.test(question) && !/(?:지역|시도|시·도|지원청|교육청|3\s*개교|세\s*개교|소표본|참여율|학교\s*수)/u.test(question)) {
+    const whyUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+    logEvent("response_count_why");
+    await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+    return jsonResponse(200, {
+      status: "service_answer",
+      intent: "service_faq",
+      title: "학교별 응답 수 비공개 이유",
+      answer: RESPONSE_COUNT_PRIVACY_RULE,
+      message: RESPONSE_COUNT_PRIVACY_RULE,
+      assistant_reply: RESPONSE_COUNT_PRIVACY_RULE,
+      reply_source: "fixed",
+      answer_links: buildSiteAnswerLinks({ intent: "service_faq", question }),
+      follow_ups: [
+        { id: "why_1", label: "참여 여부는 어떻게 확인하나요?", question: "해강초 2025년 조사 참여했어요?" },
+        { ...REGION_STATS_OPEN_CHIP },
+        { id: "why_3", label: "참여 기록이 없는 해는?", question: "참여 기록이 없는 해는 참여하지 않았다는 뜻인가요?" },
+      ],
+      ...basePayload,
+      ai_level: aiLevel,
+      remaining: whyUsage?.remaining ?? null,
+      limit: dailyLimit,
+      resets_at: whyUsage?.resets_at ?? null,
+    });
+  }
+
   const partStigmaAsk = CAREER_PARTICIPATION_STIGMA_RE.test(question);
   const partTrustAsk = CAREER_PARTICIPATION_TRUST_RE.test(question);
   if (!rule.ok && (partStigmaAsk || partTrustAsk || detectParticipationOnlyQuestion(question))) {
@@ -21769,12 +22037,14 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       partFound = contextSchoolRow;
     }
     const partYears = partFound ? await fetchPublishedParticipationYears(partFound.school_id) : [];
-    let partText = buildParticipationOnlyMessage(partFound, partYears);
+    const part2026 = partFound ? await hasPublicParticipation2026(partFound.school_id) : false;
+    let partText = buildParticipationOnlyMessage(partFound, partYears, part2026);
     if (partAsk.ok && !partFound) {
       partText = "그 이름으로는 초등학교를 찾지 못했어요 — 정식 학교명을 알려 주시면 공개된 조사 참여 기록을 바로 확인해 드릴게요.\n\n" + partText;
     }
-    if (/(?:참여\s*기록|조사\s*기록)[^.?!\n]{0,14}없/u.test(question)) {
-      partText = "아니요. 공개된 조사 기록이 없다는 것은 공개 승인된 기록이 없다는 뜻이지, 조사에 참여하지 않았다는 뜻은 아니에요.\n\n" + partText;
+    if (/(?:(?:참여|조사)\s*기록|기록)[^.?!\n]{0,14}없/u.test(question)) {
+      // 151회차 #1575(뮤즈) — 공개된 참여 기록이 없음 / 아직 공개 전 연도 / 자료 없음 구분 + 그해 학교 사정 추정 금지.
+      partText = "아니요. 공개된 조사 기록이 없다는 것은 공개 승인된 기록이 없다는 뜻이지, 조사에 참여하지 않았다는 뜻은 아니에요.\n\n" + PARTICIPATION_NO_RECORD_RULE + "\n\n" + partText;
     }
     if (partStigmaAsk) {
       partText = "아니요. 참여 여부는 자료가 있는지 없는지를 알려 주는 공개 기록일 뿐, 학교를 평가하는 지표가 아니에요. 조사에 참여하지 않은 학교를 문제가 있는 학교로 읽지 않아요 — 공개된 피드카드 정보(공시 3종·2025 공개 배구지수 백분위)와 시도·지역 통계로 살펴볼 수 있어요.\n\n" + partText;
@@ -21831,7 +22101,8 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     let followMsg = RESPONSE_COUNT_PRIVACY_RULE;
     if (contextSchoolRow) {
       const followYears = await fetchPublishedParticipationYears(contextSchoolRow.school_id);
-      followMsg += "\n\n" + buildParticipationStatusAnswer(contextSchoolRow, followYears, previousForPrompt);
+      const follow2026 = await hasPublicParticipation2026(contextSchoolRow.school_id);
+      followMsg += "\n\n" + buildParticipationStatusAnswer(contextSchoolRow, followYears, previousForPrompt, { participated2026: follow2026 });
     }
     logEvent("response_count_followup");
     await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });

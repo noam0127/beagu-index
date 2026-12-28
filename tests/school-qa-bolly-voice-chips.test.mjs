@@ -3434,7 +3434,7 @@ test("116회차: 아케이드 FAQ 제목 불일치 수정·EXP 이원화 과도�
 test("116회차 스티어링(13:34): Lv.0 역대 평균(2023~2026 공개 배구지수 백분위) 공개 — 연도별 추세·변화 잠금 유지", async () => {
   // ① school_info 피드카드 — 역대 평균 행(홈 피드카드와 같은 값: 41.2·47.8·52.6 평균 47.2%)
   resetEdgeHarness();
-  const meanRes = await askEdge("해강초 공개 백분위 알려줘", { level: 0, aiLevel: "basic" });
+  const meanRes = await askEdge("해강초 알려줘", { level: 0, aiLevel: "basic" });
   assert.equal(meanRes.data.status, "answered");
   const meanMsg = String(meanRes.data.message ?? "");
   assert.ok(meanMsg.includes("| 역대 평균(2023~2026 공개 배구지수 백분위 평균) | 백분위 47.2% (2023·2024·2025년 평균) |"));

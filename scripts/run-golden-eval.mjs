@@ -122,6 +122,8 @@ export async function runGoldenEval({ write = true, updateBaseline = false, sile
         if (target && patch && typeof patch === "object") Object.assign(target, patch);
       }
     }
+    // 151회차 #1574 — 2026년 공개 참여 명단 합성 조건(배열 / [] 표시 없음 / null 조회 실패).
+    if (c.participation_2026 !== undefined) state.snapshot.participation_2026 = c.participation_2026;
     // 95회차 — 제공자 장애 구제(provider_down) 시험: 해석 제공자 호출을 실패(503 등)로 모의한다.
     if (c.ai_status) setAiStatus(c.ai_status);
     if (c.ai_output) setAiOutput(c.question, c.ai_output);

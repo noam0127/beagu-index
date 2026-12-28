@@ -350,6 +350,13 @@ async function mockFetch(url, init = {}) {
       .map((s) => ({ school_id: s.school_id, school_name: s.school_name, beagu_percentile_2025: s.percentiles?.["2025"] ?? null })));
   }
   // 공식 학교정보(학생·교원·학급 수, 2급 정교사·남교사 비율) — 합성 스냅샷의 official_facts를 APPROVED 행으로 돌려준다.
+  // 151회차 #1574 — 2026년 공개 참여 명단(beagu_home_cumulative_stats.survey_detail_v1.participation2026) 합성 mock.
+  //   state.snapshot.participation_2026: 배열(공개 참여 school_id) / [](표시 없음) / null(조회 실패, HTTP 500).
+  if (u.includes("/rest/v1/beagu_home_cumulative_stats")) {
+    const p = state.snapshot.participation_2026;
+    if (p === null || p === "error") return jsonResponse({ message: "error" }, 500);
+    return jsonResponse([{ participation2026: { scope: "public_valid_school_participation_v1", year: 2026, status: "complete", revision: "0e534ac9bfa46f6aab7078edd37ff757", schoolIds: Array.isArray(p) ? p : [] } }]);
+  }
   if (u.includes("/rest/v1/beagu_school_report_official_facts?")) {
     const q = new URL(u);
     const sid = (q.searchParams.get("school_id") || "").replace(/^eq\./, "");
