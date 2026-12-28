@@ -3262,7 +3262,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       const note=document.createElement('p');note.className='school-survey-snapshot__note';
       note.textContent=year===2025?'참여 응답으로 산출한 종합 백분위입니다. 응답 기록이 적은 학교도 포함되며, 학교 전체 교사의 의견을 대표하는 값은 아닙니다.':'';
       if(note.textContent)host.append(note);
-      const metadata=document.createElement('p');metadata.className='beagu-survey-meta';metadata.textContent=year===2025?'유효 응답 건수: 공개 자료에서 확인되지 않음 · 백분위 비교 모집단: 1,458개교':'';if(metadata.textContent)host.append(metadata);
+      const metadata=document.createElement('p');metadata.className='beagu-survey-meta';metadata.textContent=year===2025?'학교별 응답 건수 비공개 · 백분위 비교 모집단: 1,458개교':'';if(metadata.textContent)host.append(metadata);
     }else{
       const empty=document.createElement('p');empty.className='school-survey-snapshot__empty';
       empty.textContent=recorded?'조사 기록은 확인됐지만, 학교별 종합 백분위는 공개되지 않았습니다.'
@@ -3799,7 +3799,7 @@ function r8EditionLines(selection,receivedAt){
         const editionNotice=tier===2?r8EditionLines(editionSelection,new Date().toISOString()):[];
         if(editionNotice.length)lines.push('',...editionNotice);
       }
-      lines.push('','점수 해석: 백분위는 해당 연도 비교집단 내 상대적 위치이며 99백분위는 점수 순위 상위 약 1%이다. 2025년은 교사 부담 방향, 2026년은 교직존중 평균의 반대인 수직성 방향이다. 높은 백분위는 학교의 객관적 우열을 뜻하지 않는다. 분야별 점수 및 문항 번호·보기 점수는 방향이 확인되지 않으면 좋고 나쁨으로 해석하지 않는다. 2023~2025 선택형은 최빈 보기, 2026은 승인된 대표 보기 또는 집계이다. 응답 수는 공개 확인되지 않으면 추정하지 않는다.','해석 한계: 자발적 응답이며 응답자 신분·소속이 확인되지 않았을 수 있습니다. 학교 전체를 대표하지 않으며 연도별 문항·산식·비교집단이 다릅니다. 학교 또는 개인의 우열을 단정하지 마세요. 미확인 값은 0이 아닙니다.',"AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다.","","AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.","해석 안내: https://baeguindex.com/ai-guide.html","AI 분석 범위: 배구지수는 내가 직접 제공한 현재 레벨 자료와 인증 없이 정상적으로 공개된 자료만 사용하세요. 외부 공식 공개자료는 별도 출처로 구분하세요. 인증정보, 개인 식별정보, 설문 원응답 및 비공개 문항을 요구하거나 추정하지 마세요.");
+      lines.push('','점수 해석: 백분위는 해당 연도 비교집단 내 상대적 위치이며 99백분위는 점수 순위 상위 약 1%이다. 2025년은 교사 부담 방향, 2026년은 교직존중 평균의 반대인 수직성 방향이다. 높은 백분위는 학교의 객관적 우열을 뜻하지 않는다. 분야별 점수 및 문항 번호·보기 점수는 방향이 확인되지 않으면 좋고 나쁨으로 해석하지 않는다. 2023~2025 선택형은 최빈 보기, 2026은 승인된 대표 보기 또는 집계이다. 개별 학교의 응답 건수와 문항별 인원은 제공하거나 추정하지 않는다.','해석 한계: 자발적 응답이며 응답자 신분·소속이 확인되지 않았을 수 있습니다. 학교 전체를 대표하지 않으며 연도별 문항·산식·비교집단이 다릅니다. 학교 또는 개인의 우열을 단정하지 마세요. 미확인 값은 0이 아닙니다.',"AI 활용 안내: 이 자료는 이용자의 인증 레벨에 따라 제공되며, ChatGPT, Gemini, Claude 등 외부 AI를 활용한 개인 맞춤형 분석에 사용할 수 있습니다. 다만 무단 대량 수집, 인증 권한 우회 및 인증 제한 자료의 불특정 다수를 대상으로 한 재배포는 금지합니다.","","AI는 조사 연도, 문항의 의미, 점수 방향, 비교집단 및 대표성의 한계를 고려하여 분석해야 합니다. 확인되지 않은 정보를 추정하거나 학교 및 개인의 우열을 단정하지 마세요.","해석 안내: https://baeguindex.com/ai-guide.html","AI 분석 범위: 배구지수는 내가 직접 제공한 현재 레벨 자료와 인증 없이 정상적으로 공개된 자료만 사용하세요. 외부 공식 공개자료는 별도 출처로 구분하세요. 인증정보, 개인 식별정보, 설문 원응답 및 비공개 문항을 요구하거나 추정하지 마세요.");
       if(!stillCurrent())throw Error('changed');
       if(!navigator.clipboard?.writeText)throw Error('clipboard');
       lines.push('', "AI 분석 지시:");

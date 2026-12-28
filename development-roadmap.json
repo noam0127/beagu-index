@@ -8622,6 +8622,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 382,
+      "version": "v2.02.35",
+      "name": "참여자를 지키는 코트",
+      "scope": "참여자를 지키는 코트 · 학교별 응답 건수는 공개하지 않습니다. 지역 비교 자료에서 학교 한 곳의 응답 건수를 알아낼 수 있는 항목을 제외하고, 참여 학교 수와 공개된 학교 평균 점수는 유지합니다. 조사 방법 안내에 비공개 이유를 명시했습니다.",
+      "scope_type": "regional-survey-privacy",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v202235-response-privacy",
+      "baseline_sha": "201a10363179f5cd54e97e3bb54faf402df0f3da",
+      "dependencies": [
+        "v2.02.34"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

@@ -363,17 +363,25 @@ function analysis2026QuestionModel(questions,options){
   if(!an2026int(q.row_idx,-1,60)||!an2026int(q.stage,1,4)||!an2026str(q.question_title,240))continue;
   if(q.row_idx>=0?!an2026str(q.row_label,200):!(q.row_label===null||q.row_label===undefined))continue;
   if(!['ordinal','time','multi','choice'].includes(q.measure_kind))continue;
-  if(!an2026int(q.n_responses,0,1000000)||!an2026int(q.n_answered,0,1000000)||!an2026int(q.n_schools,0,20000))continue;
-  if(typeof q.low_sample!=='boolean')continue;
+  if(!an2026int(q.n_schools,0,20000))continue;
+  if([q.n_responses,q.n_answered].some(n=>n!=null&&!an2026int(n,0,1000000)))continue;
   const numeric=q.measure_kind==='ordinal'||q.measure_kind==='time';
+  // Never join option percentages or counts back onto a protected question.
+  const schoolsOnly=q.n_schools<2||q.n_responses==null||q.n_answered==null||(numeric&&q.mean_value==null);
+  const k=q.question_id+'|'+q.row_idx;
+  if(out.has(k))continue;
+  const base={questionId:q.question_id,rowIdx:q.row_idx,rowLabel:q.row_idx>=0?q.row_label:null,stage:q.stage,title:q.question_title,
+   measure:q.measure_kind,nSchools:q.n_schools};
+  if(schoolsOnly){
+   out.set(k,{...base,schoolsOnly:true,options:[]});
+   continue;
+  }
+  if(typeof q.low_sample!=='boolean')continue;
   if(numeric){
    if(typeof q.mean_value!=='number'||!Number.isFinite(q.mean_value)||q.mean_value<0||q.mean_value>1440||!an2026str(q.mean_label,80))continue;
   }else if(q.mean_value!==null||q.mean_label!==null)continue;
   if(q.measure_kind==='ordinal'?!an2026int(q.scale,2,7):q.scale!==null)continue;
-  const k=q.question_id+'|'+q.row_idx;
-  if(out.has(k))continue;
-  out.set(k,{questionId:q.question_id,rowIdx:q.row_idx,rowLabel:q.row_idx>=0?q.row_label:null,stage:q.stage,title:q.question_title,
-   measure:q.measure_kind,n:q.n_responses,nAnswered:q.n_answered,nSchools:q.n_schools,mean:numeric?q.mean_value:null,
+  out.set(k,{...base,n:q.n_responses,nAnswered:q.n_answered,mean:numeric?q.mean_value:null,
    meanLabel:numeric?q.mean_label:null,scale:q.measure_kind==='ordinal'?q.scale:null,lowSample:q.low_sample,
    options:(q.measure_kind==='multi'||q.measure_kind==='choice')?(byRow.get(k)||[]):[]});
  }
@@ -1053,6 +1061,7 @@ function analysis2026Fetch(kind,params){
  return job;
 }
 function questionBadge2026(row){
+ if(row.schoolsOnly)return '유효 '+fmt(row.nSchools)+'개교';
  if(row.measure==='ordinal')return '평균 '+row.mean.toFixed(1)+'점';
  if(row.measure==='time')return '평균 '+row.meanLabel;
  const top=row.options[0];
@@ -1060,6 +1069,7 @@ function questionBadge2026(row){
 }
 function rowDetail2026(row){
  const detail=node('div','region-q-detail');
+ if(row.schoolsOnly)return detail;
  if(row.measure==='ordinal'){
   const line=node('p','region-q-meanline');
   line.append(node('strong','','평균 '+row.mean.toFixed(1)+'점'),node('span','',' / '+row.scale+'점 만점'));

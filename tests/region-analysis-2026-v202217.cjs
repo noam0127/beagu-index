@@ -99,7 +99,17 @@ check(!stages.some(s=>s.questions.some(q=>['Q02','Q03','Q04','Q05','Q06','Q31','
 check(JSON.stringify(stage1.questions.map(q=>q.questionId))===JSON.stringify(['Q01','Q07']),'questions sorted by id within stage');
 const q1=stage1.questions[0].rows[0];
 check(q1.measure==='ordinal'&&q1.mean===3.74&&q1.meanLabel==='그렇다'&&q1.scale===5&&q1.n===136&&q1.nSchools===100&&q1.lowSample===false,'ordinal row fields');
-check(stage1.questions[1].rows[0].lowSample===true,'low sample flag carried');
+const schoolsOnly=row=>row.schoolsOnly===true&&row.options.length===0&&
+ ['n','nAnswered','mean','meanLabel','lowSample'].every(key=>!(key in row));
+check(schoolsOnly(stage1.questions[1].rows[0]),'stale single-school row retains only school coverage');
+const optionFixture=qRows.find(q=>q?.question_id==='Q26');
+for(const overrides of [{n_schools:1},{n_answered:null},{n_responses:undefined}]){
+ const masked=M.analysis2026QuestionModel([{...optionFixture,...overrides}],oRows)[0].questions[0].rows[0];
+ check(schoolsOnly(masked)&&masked.nSchools===(overrides.n_schools??optionFixture.n_schools),'protected row cannot recover stale option metadata');
+}
+check(M.analysis2026QuestionModel([{...optionFixture,n_schools:null}],oRows).length===0,'missing school base rejected');
+const safeSmall=M.analysis2026QuestionModel([{...optionFixture,n_schools:4,low_sample:true}],oRows)[0].questions[0].rows[0];
+check(safeSmall.lowSample===true&&safeSmall.options.length>0,'safe multi-school aggregate keeps its low sample flag');
 const q22=stage2.questions.find(q=>q.questionId==='Q22');
 check(q22.rows.length===3&&JSON.stringify(q22.rows.map(r=>r.rowIdx))===JSON.stringify([0,1,2]),'grid rows grouped and sorted');
 check(q22.rows[0].rowLabel.includes('장기재직휴가를 실제로 사용한 사례')&&q22.rows[2].mean===4.5,'grid row label and mean');
