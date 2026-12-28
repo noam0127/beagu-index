@@ -49,6 +49,8 @@ async function fixture(width=390,height=844,options={}){
           }
         })
       </script>`});
+    if(file==="js/supabase-config.js")return route.fulfill({contentType:"application/javascript",
+      body:'const SUPABASE_URL="https://semester.test", SUPABASE_PUBLISHABLE_KEY="";'});
     if(config.missing===file)return route.fulfill({status:404,body:""});
     const resolved=path.resolve(file);
     if(url.origin===origin&&resolved.startsWith(process.cwd()+path.sep)&&
@@ -214,7 +216,7 @@ async function touch(){
   await p.waitForTimeout(150);
   assert.equal((await match(p)).x,released.x);
   await send("touchStart",[{x:205,y:535,id:9}]);
-  await send("touchMove",[{x:140,y:535,id:9}]);await p.waitForTimeout(290);
+  await send("touchMove",[{x:140,y:535,id:9}]);await p.waitForFunction(x=>matchState.s.x<x-22,released.x,{timeout:1800});
   await send("touchEnd",[]);
   assert.ok((await match(p)).x<released.x-22);
   await f.shot("touch");
@@ -308,14 +310,14 @@ async function controlled(){
   const frozen=await match(p);await advance(p,20000,100);
   await p.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event("visibilitychange"));});
   assert.deepEqual(await match(p),frozen);
-  await ctl(p,"go").click();await advance(p,11500,100);
+  await ctl(p,"go").click();await advance(p,20000,100);
   let over=await match(p);assert.ok(over.done&&!over.win&&over.hits>0);
   assert.match(await ctl(p,"desc").innerText(),/저장할 수 없어요/);
   await f.shot("over");
   for(let i=0;i<3;i++){
     await ctl(p,"go").click();assert.equal((await match(p)).tick,0);
     await advance(p,1050,50);assert.equal((await match(p)).tick,60);
-    await advance(p,12000,100);assert.deepEqual(await match(p),over);
+    await advance(p,20000,100);assert.deepEqual(await match(p),over);
   }
   await f.done();
   log("PASS 120Hz, delayed frame, visibility return, hit/over, storage failure, 3 restarts");
@@ -346,9 +348,9 @@ async function retire(){
     if([26,75,124,174,187].includes(target)){
       assert.equal(await p.evaluate(()=>matchState.s.phase.boss && matchState.s.shots.length>0),true);
       const snapshot=await match(p);
-      await ctl(p,"pause").click();await ctl(p,"book").click();await advance(p,5000,100);
+      await ctl(p,"pause").click();await advance(p,5000,100);
       assert.deepEqual(await match(p),snapshot);
-      await ctl(p,"return").click();await ctl(p,"go").click();
+      await ctl(p,"go").click();
     }
     if([2,5,19,29,131,135,181,183,187].includes(target)){
      const line=await p.evaluate(()=>TeacherCast.storyFrame(matchState.s.phase,matchState.s.time)?.line);
@@ -366,13 +368,13 @@ async function retire(){
   await f.done();
 }
 async function faculty(){
- const names=["지민 선생님","현우 선생님","수경 선생님","민서 선생님","준호 선생님","은정 선생님"];
+ const names=["지민 선생님","현우 선생님","민서 선생님","은정 선생님"];
  for(const [width,height] of [[320,568],[568,320],[390,844],[844,390],[1366,768]]){
   const f=await fixture(width,height,{tier:"extreme",manual:true}),p=f.page;
   await p.goto(ready);await p.locator("#semester-entry").tap();
   const choices=p.locator(".faculty-grid button");
   assert.deepEqual(await choices.allTextContents(),names);
-  for(let i=0;i<6;i++){
+  for(let i=0;i<4;i++){
    const who=await p.evaluate(i=>TeacherCast.teachers[i],i);
    if(width<1000)await choices.nth(i).tap();else await choices.nth(i).click();
    assert.equal(await p.locator('.faculty-grid [aria-pressed=true]').textContent(),names[i]);
@@ -386,25 +388,27 @@ async function faculty(){
     });
    });
    assert.ok(fits,JSON.stringify({width,height,i}));
-   if(i===0||i===2||i===5)await f.shot("choose-"+width+"-"+i);
-   await ctl(p,"book").click();
-   assert.equal(await p.locator("#cast-title").innerText(),who.n);
-   await ctl(p,"return").click();
+   if(i===0||i===3)await f.shot("choose-"+width+"-"+i);
+
+   assert.equal(await p.locator("#cast-link,[data-id=book],.term-catalog").count(),0);
+
   }
   await ctl(p,"go").click();await advance(p,2100,50);
   await ctl(p,"pause").click();assert.match(await ctl(p,"tag").textContent(),/은정 선생님/);
-  await ctl(p,"go").click();await advance(p,12000,50);
+  await ctl(p,"go").click();await advance(p,20000,50);
   assert.ok((await match(p)).done);
   await ctl(p,"go").click();await advance(p,300,50);
-  assert.equal(await ctl(p,"player").textContent(),names[5]);
+  assert.equal(await ctl(p,"player").textContent(),names[3]);
   assert.ok(!(await match(p)).done);
-  await f.done();log("PASS six choices, bios, teacher-specific gallery, pause and retry",width);
+  await f.done();log("PASS four choices, bios, no gallery, pause and retry",width);
  }
 }
-async function gallery(){
-  for(const [width,height] of [[320,568],[568,320],[390,844],[1366,768]]){
-   const f=await fixture(width,height),p=f.page;
-   await p.goto(ready);
+async function schools(){
+ const names=["쉬움","보통","어려움","매우 어려움","극한"];
+ for(const [i,tier] of ["easy","normal","hard","very_hard","extreme"].entries()){
+   const mobile=i%2===0, f=await fixture(mobile?390:1366,mobile?844:768,{tier,manual:true}),p=f.page;
+   await p.goto(url);
+   await p.locator(".arcade-school-input").fill("별빛");await p.locator(".arcade-school-option").first().click();
    await p.locator("#semester-entry").waitFor();
    const first=p.locator("#choices button").first();
    assert.equal(await first.getAttribute("id"),"semester-entry");
@@ -412,44 +416,34 @@ async function gallery(){
    assert.equal(await classic.count(),1);
    assert.ok(await classic.locator("#classic-mode").isVisible());
    assert.ok(await classic.evaluate(n=>n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1));
-   await f.shot("entry"+width);
-   await first.tap(); await ctl(p,"book").tap();
+   await p.evaluate(key=>localStorage.setItem(key,"123456"),"beagu.teacher.semester.v2."+tier);
+   await first.tap();
    assert.ok((await p.title()).includes("별빛교직"));
    assert.ok((await first.innerText()).includes("별빛교직"));
-   const titles=new Set();
-   for(let i=0;i<11;i++){
-     const name=await p.locator("#cast-title").innerText();
-     titles.add(name);
-     const expected=await p.evaluate(i=>TeacherCast.book[i],i);
-     assert.equal(name,expected.n);
-     assert.equal(await ctl(p,"tale").innerText(),expected.card);
-     assert.equal(await ctl(p,"role").innerText(),expected.role);
-     assert.equal(await ctl(p,"hobby").innerText(),expected.human?"취미: "+expected.hobby:"움직임: "+expected.move);
-     assert.equal(await ctl(p,"like").innerText(),expected.human?"좋아하는 것: "+expected.like:expected.hint);
-     const checks=await p.evaluate(()=>{
-       const root=document.querySelector(".term-catalog");
-       const rect=q=>root.querySelector(q).getBoundingClientRect();
-       const inside=[root,...root.querySelectorAll("button,h2,.cast-heading,.cast-portrait,.cast-text,p")].every(el=>{
-         const r=el.getBoundingClientRect();
-         return r.top>=-.5&&r.bottom<=innerHeight+.5&&r.left>=-.5&&r.right<=innerWidth+.5&&r.width>0&&r.height>0&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1;
-       });
-       return {inside,text:root.querySelectorAll("p").length,
-        noOverlap:rect('[data-id="tale"]').bottom<=rect('[data-id="hobby"]').top&&(rect('[data-id="hobby"]').bottom<=rect('[data-id="like"]').top||rect('[data-id="hobby"]').right<=rect('[data-id="like"]').left)&&rect('[data-id="like"]').bottom<=rect('.term-actions').top,
-        multi:!!document.querySelector("#bell-duo,#bell-team,[data-id=duo]")};
-     });
-     assert.deepEqual(checks,{inside:true,text:3,noOverlap:true,multi:false},JSON.stringify({width,height,name,checks}));
-     await f.shot("card-"+width+"-"+i);
-     await ctl(p,"next").tap();
-   }
-   assert.equal(titles.size,11);
-   await p.keyboard.press("Escape");await ctl(p,"go").tap();await fits(p);
-   await f.done();log("PASS latest name, default first, 11 compact profiles, no overlap or network option",width);
-  }
+   assert.equal(await ctl(p,"tier").textContent(),names[i]);
+   assert.equal(await p.locator("#bell-duo,#bell-team,[data-id=duo],#cast-link,.term-catalog").count(),0);
+   await ctl(p,"go").tap();await advance(p,3750,50);await fits(p);
+   assert.equal(await p.evaluate(()=>matchState.s.tier),tier);
+   assert.equal(await p.evaluate(()=>matchState.s.shots[0].form),i);
+   await f.shot("school-"+tier);
+   const delta=await p.evaluate(()=>matchState.s.drop.x-matchState.s.x);
+   const btn=delta<0?"ArrowLeft":"ArrowRight";
+   await p.keyboard.down(btn);await advance(p,Math.abs(delta)/224*1000,1000/60);await p.keyboard.up(btn);
+   await advance(p,1700,50);
+   const n=await p.evaluate(()=>matchState.s.picked);
+   assert.equal(n,1,tier);
+   assert.equal(await p.evaluate(key=>localStorage.getItem(key),"beagu.teacher.semester.v2."+tier),"123456");
+   await ctl(p,"pause").tap();await advance(p,4000,50);
+   assert.equal(await p.evaluate(()=>matchState.s.picked),1);
+   await ctl(p,"back").tap();await start(p);
+   assert.equal(await p.evaluate(()=>matchState.s.picked),0);
+   await f.done();log("PASS school tier, opening pattern, pickup, existing score, pause, reset",tier);
+ }
 }
 async function run(){
   browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,headless:true,args:["--disable-gpu","--disable-dev-shm-usage"]});
   try{
-    for(const job of [faculty,gallery,routes,mobileHome,touch,access,fallback,embed,controlled,retire]){
+    for(const job of [faculty,schools,routes,mobileHome,touch,access,fallback,embed,controlled,retire]){
       if(process.argv[2]&& !process.argv.slice(2).includes(job.name))continue;
       try{await job();}catch(e){console.error("FAIL",job.name,e);process.exitCode=1;}
     }

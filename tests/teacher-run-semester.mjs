@@ -100,13 +100,13 @@ for(const tier of levels){
 }
 
 const cast=globalThis.TeacherCast;
-assert.equal(cast.book.length,11);
-assert.deepEqual(cast.book.map(b=>b.n),["지민 선생님","현우 선생님","밀린 공문","수경 선생님","추가 안건","민서 선생님","부재중 전화","준호 선생님","인원 점검","은정 선생님","생기부 마감"]);
-assert.deepEqual(cast.book.map(b=>b.index),[5,0,0,1,1,2,2,3,3,4,4]);
-assert.equal(cast.people.length,6);
-assert.equal(cast.teachers.length,6);
+assert.equal(cast.book.length,9);
+assert.deepEqual(cast.book.map(b=>b.n),["지민 선생님","현우 선생님","밀린 공문","추가 안건","민서 선생님","부재중 전화","인원 점검","은정 선생님","생기부 마감"]);
+assert.deepEqual(cast.book.map(b=>b.index),[5,0,0,1,2,2,3,4,4]);
+assert.equal(cast.people.length,4);
+assert.equal(cast.teachers.length,4);
 for(const key of ["n","role","hobby","like","goal","last","index"]){
- assert.equal(new Set(cast.teachers.map(b=>b[key])).size,6,key);
+ assert.equal(new Set(cast.teachers.map(b=>b[key])).size,4,key);
 }
 for(const b of cast.teachers){
  assert.match(b.n,/^[가-힣]{2} 선생님$/);
@@ -119,17 +119,17 @@ for(const b of cast.teachers){
    assert.equal(second.heading,second.who.n);
  }
 }
-console.log("PASS six teachers, distinct profiles and 30 two-speaker scenes");
+console.log("PASS four teachers, distinct profiles and 20 two-speaker scenes");
 assert.equal(cast.chapters.length,5);
-assert.equal(new Set(cast.book.flatMap(x=>[x.enter,x.exit])).size,22);
+assert.equal(new Set(cast.book.flatMap(x=>[x.enter,x.exit])).size,18);
 const seen=new Set();
 for(let i=0;i<END;i++){
  const frame=cast.storyFrame(phase(i/60),i/60);
  if(frame)seen.add(frame.line);
 }
-for(const b of cast.book.slice(1)){
+for(const b of cast.chapters){
  assert.ok(seen.has(b.enter),b.n);
- if(b.reply)assert.ok(seen.has(b.reply));
+ for(const line of b.lines.slice(0,b.index===4?2:3))assert.ok(seen.has(line),line);
 }
 for(const b of cast.book){
  assert.match(b.card,/^[^.!?\n]{1,40}\.$/);
@@ -138,4 +138,39 @@ for(const b of cast.book){
  assert.ok(!("long" in b || "bridge" in b));
 }
 assert.equal(seen.size>=19,true);
-console.log("PASS cast 11, unique opening and closing lines, 10 entrances, 5 replies, every tick checked");
+console.log("PASS cast 9, unique opening and closing lines, 10 entrances, 5 replies, every tick checked");
+
+// One school per difficulty. Intercept a moving item under normal input limits.
+const starts=new Set(), sets=new Set();
+for(const tier of levels){
+ const g=create(tier), {s,step,path}=g;
+ const boss=new Set(), drops=new Set();let lead=-1;
+ while(!s.done){
+   const d=s.drop;
+   if(d)drops.add(d.id);
+   const steer=d && d.y>=325 && d.y<=403;
+   const n=s.picked;
+   step((steer?d.x:path(s.time))-s.x);
+   if(s.shots.length && lead<0){lead=s.shots[0].form;starts.add(lead);}
+   if(s.phase.boss)boss.add(s.phase.index+"."+s.form);
+   if(s.picked>n){assert.equal(s.picked,n+1);assert.equal(s.drop,null);}
+   if(s.phase.rest||s.phase.warning)assert.equal(s.drop,null);
+ }
+ assert.ok(s.picked>0 && s.win,tier+" pickups "+s.picked+" t "+s.time);
+ assert.equal(drops.size,4);
+ sets.add([...boss].join(","));
+ console.log("PASS",tier,"forms",boss.size,"pickups",s.picked,"of",s.spawned,"hits",s.hits);
+}
+assert.equal(starts.size,5);assert.equal(sets.size,5);
+const check=create("normal");
+const take=(id)=>{
+ const s=check.s,n=s.picked;
+ s.drop={id,x:s.x,y:s.y-30,v:3600};check.step();check.step();
+ assert.equal(s.picked,n+1);assert.equal(s.drop,null);
+};
+check.s.hp=50;take("coffee");assert.equal(check.s.hp,67);assert.equal(check.s.coffee,359);
+take("snack");assert.equal(check.s.hp,92);
+take("shield");take("shield");assert.equal(check.s.shield,1);
+take("vacation");assert.equal(check.s.inv,299);
+assert.deepEqual([create("normal").s.picked,create("normal").s.coffee,create("normal").s.inv],[0,0,0]);
+console.log("PASS swept pickups, cap, buffs, consumption and reset");
