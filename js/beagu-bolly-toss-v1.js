@@ -45,6 +45,45 @@
   const TOSS_SAVE_RATIO = 0.28; // 바닥 경계까지 남은 틈이 볼 지름의 28% 이내면 아슬아슬 세이브
   const TOSS_GLOW_HITS = 20; // 20타 이상(또는 10초 생존)이면 빛 테두리
   const TOSS_BEST_KEY = "beagu-bolly-toss-best-v1"; // 기기별 내 최고 기록(토스 횟수)
+  // v2.02.32(석담님 2026-12-28 11:49): 볼리 토스 명예의 전당 + 트로피 — 이 기기의 최고 토스 기록 TOP 10 을 저장하고
+  // 기록에 따라 트로피(20·40·70·100회)를 준다. 같은 화면(teacher-bolly-toss.html)과 기록 페이지(arcade-history.html?game=bolly_toss)가 이 키를 읽는다.
+  const TOSS_HALL_KEY = "beagu-bolly-toss-hall-v1";
+  const TOSS_HALL_LIMIT = 10;
+  const TOSS_TROPHIES = [
+    { at: 20, key: "bronze", icon: "🥉", name: "동메달 트로피" },
+    { at: 40, key: "silver", icon: "🥈", name: "은메달 트로피" },
+    { at: 70, key: "gold", icon: "🥇", name: "금메달 트로피" },
+    { at: 100, key: "legend", icon: "🏆", name: "전설의 트로피" }
+  ];
+  function tossTrophy(hits) {
+    const n = Math.max(0, Math.floor(Number(hits) || 0));
+    let earned = null;
+    for (const t of TOSS_TROPHIES) if (n >= t.at) earned = t;
+    return earned;
+  }
+  function readTossHall() {
+    try {
+      const list = JSON.parse(localStorage.getItem(TOSS_HALL_KEY) || "[]");
+      if (!Array.isArray(list)) return [];
+      return list.filter((x) => x && Number.isSafeInteger(x.hits) && x.hits >= 1)
+        .map((x) => ({ hits: x.hits, at: typeof x.at === "string" ? x.at : "" }))
+        .sort((a, b) => b.hits - a.hits || String(a.at).localeCompare(String(b.at)))
+        .slice(0, TOSS_HALL_LIMIT);
+    } catch (_) { return []; }
+  }
+  // 한 판이 끝(바닥에 닿음)났을 때 그 판의 토스 횟수를 이 기기의 명예의 전당 TOP 10 에 남긴다.
+  // 1회 미만은 남기지 않고, 순위권 밖이면 저장하지 않는다(저장된 기록은 최고 기록의 내림차순).
+  function recordTossRound(hits, at) {
+    const n = Math.floor(Number(hits) || 0);
+    if (n < 1) return null;
+    const hall = readTossHall();
+    const entry = { hits: n, at: typeof at === "string" && at ? at : new Date().toISOString() };
+    const next = hall.concat(entry).sort((a, b) => b.hits - a.hits || String(a.at).localeCompare(String(b.at))).slice(0, TOSS_HALL_LIMIT);
+    const rank = next.findIndex((x) => x === entry) + 1;
+    if (!rank) return null;
+    try { localStorage.setItem(TOSS_HALL_KEY, JSON.stringify(next)); } catch (_) {}
+    return { rank, best: next[0].hits, isBest: rank === 1 && next[0].hits === n, trophy: tossTrophy(next[0].hits), hall: next };
+  }
   const TOSS_LEVEL_API = "https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api";
   const TOSS_EXIT_AWARD_WAIT_MS = 1400;
   const TOSS_EXIT_ANIM_MS = 360;
@@ -533,6 +572,13 @@
       restartBtn.style.display = "";
       restartBtn.disabled = false;
       if (typeof opts.onLose === "function") { try { opts.onLose(); } catch (_) {} }
+      // v2.02.32: 그 판의 토스 횟수를 이 기기의 볼리 토스 명예의 전당(TOP 10)에 남기고 화면에 알린다.
+      try {
+        const result = recordTossRound(hits);
+        if (result) {
+          try { window.dispatchEvent(new CustomEvent("beagu:bolly-toss-record", { detail: result })); } catch (_) {}
+        }
+      } catch (_) {}
       // v2.02.28: 실패해도 버튼을 기다리지 않고 0.85초 뒤 자동으로 다시 시작한다.
       clearTimeout(autoRestartTimer);
       autoRestartTimer = setTimeout(() => {
@@ -850,5 +896,5 @@
     return controller;
   }
 
-  window.BeaguBollyToss = { version: "v2.02.28", mount };
+  window.BeaguBollyToss = { version: "v2.02.28", mount, tossTrophy, readTossHall, recordTossRound, TOSS_HALL_KEY, TOSS_HALL_LIMIT, TOSS_TROPHIES };
 })();

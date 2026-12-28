@@ -56,6 +56,21 @@ body{margin:0;background:#10223d;color:#f6fbff;font-family:-apple-system,BlinkMa
 #teacher-bolly-toss-protected[hidden],#teacher-bolly-toss-lv2-gate[hidden]{display:none!important}
 @media(max-width:480px){.bolly-toss-shell{padding:8px 8px 24px}.bolly-toss-play{padding:8px 8px 12px;border-radius:16px}.bolly-toss-mount .toss-arena{height:clamp(400px,62dvh,560px)}.bolly-toss-lv2-gate{padding:20px 14px;margin:20px auto}.bolly-toss-head h1{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.bolly-toss-actions a:hover,.bolly-toss-actions button:hover{filter:none}}
+/* v2.02.32(석담님 2026-12-28 11:49): 볼리 토스 명예의 전당(이 기기 최고 기록 TOP 10) + 트로피 */
+.bolly-toss-hall{margin:16px 0 0;padding:14px;border:1px solid #456385;border-radius:18px;background:#15314f;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.bolly-toss-hall h2{margin:0 0 4px;font-size:18px;letter-spacing:-.03em;color:#f6fbff}
+.bolly-toss-hall-lead{margin:0 0 10px;font-size:12.5px;line-height:1.55;color:#b8cde6}
+.bolly-toss-trophy{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:9px 11px;border-radius:12px;border:1px solid #3d5f80;background:#10223d;font-size:13px;color:#dbeaf9}
+.bolly-toss-trophy strong{font-size:14px;color:#fff}
+.bolly-toss-trophy .toss-trophy-icon{font-size:20px;line-height:1}
+.bolly-toss-trophy .toss-trophy-next{font-size:11.5px;color:#9db6d6}
+.bolly-toss-hall-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.bolly-toss-hall-list li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:#1b3a5a;font-size:13px;color:#e7f5ff}
+.bolly-toss-hall-list li:first-child{background:#22496e;border:1px solid #7be3ca}
+.bolly-toss-hall-list .hall-rank{font-weight:900;color:#7be3ca;text-align:center}
+.bolly-toss-hall-list .hall-when{font-size:11px;color:#9db6d6}
+.bolly-toss-hall-list .hall-hits{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bolly-toss-hall-empty{margin:0;font-size:12.5px;line-height:1.6;color:#9db6d6}
 </style>
 </head>
 <body class="arcade-body beagu-ui-page beagu-page-game beagu-toss-page">
@@ -85,12 +100,18 @@ body{margin:0;background:#10223d;color:#f6fbff;font-family:-apple-system,BlinkMa
     </div>
     <p class="bolly-toss-note">볼리가 바닥에 닿으면 한 판이 끝나요. 10초를 넘기면 배구공 +1 (하루 5개까지, 서버 확인) · Lv.2 전용</p>
   </section>
+  <section class="bolly-toss-hall" id="bollyTossHall" aria-labelledby="bollyTossHallTitle">
+    <h2 id="bollyTossHallTitle">🏆 볼리 토스 명예의 전당</h2>
+    <p class="bolly-toss-hall-lead">이 기기에서 세운 최고 토스 기록 TOP 10이에요. 기록은 이 기기에만 저장돼요.</p>
+    <div class="bolly-toss-trophy" id="bollyTossTrophyBox" aria-live="polite"></div>
+    <ol class="bolly-toss-hall-list" id="bollyTossHallList"></ol>
+  </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
 <script src="js/beagu-bolly-skins-v1.js?v=20261226-v202228"></script>
-<script src="js/beagu-bolly-toss-v1.js?v=20261228-v202231d"></script>
+<script src="js/beagu-bolly-toss-v1.js?v=20261228-v202232"></script>
 <script>
 (function(){
   'use strict';
@@ -117,11 +138,40 @@ body{margin:0;background:#10223d;color:#f6fbff;font-family:-apple-system,BlinkMa
   });
   if (restartBtn) restartBtn.addEventListener('click', () => { stop(); start(); });
   window.addEventListener('pagehide', stop);
+
+  // v2.02.32: 볼리 토스 명예의 전당 — 이 기기의 최고 토스 기록 TOP 10 + 트로피(20·40·70·100회).
+  (function(){
+    const list=document.getElementById('bollyTossHallList'),box=document.getElementById('bollyTossTrophyBox');
+    if(!list||!box)return;
+    const TROPHIES=[{at:20,icon:'🥉',name:'동메달 트로피'},{at:40,icon:'🥈',name:'은메달 트로피'},{at:70,icon:'🥇',name:'금메달 트로피'},{at:100,icon:'🏆',name:'전설의 트로피'}];
+    const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    function when(iso){const d=new Date(iso);if(isNaN(d.getTime()))return '';return new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);}
+    function render(){
+      const api=window.BeaguBollyToss;
+      const hall=api&&typeof api.readTossHall==='function'?api.readTossHall():[];
+      const best=hall.length?hall[0].hits:0;
+      let earned=null,next=null;
+      for(const t of TROPHIES){if(best>=t.at)earned=t;else if(!next)next=t;}
+      box.replaceChildren();
+      const icon=document.createElement('span');icon.className='toss-trophy-icon';icon.setAttribute('aria-hidden','true');icon.textContent=earned?earned.icon:'🏐';
+      const text=document.createElement('span');
+      text.appendChild(document.createTextNode(earned?'최고 기록 트로피 · ':'아직 트로피가 없어요 · '));
+      const strong=document.createElement('strong');strong.textContent=earned?earned.name:'최고 '+best+'회';text.appendChild(strong);
+      if(!earned){const s=document.createElement('span');s.className='toss-trophy-next';s.textContent=' 첫 트로피 '+TROPHIES[0].at+'회까지 '+(TROPHIES[0].at-best)+'회 남았어요';text.appendChild(s);}
+      else if(next){const s=document.createElement('span');s.className='toss-trophy-next';s.textContent=' 다음 트로피 '+next.at+'회까지 '+Math.max(0,next.at-best)+'회';text.appendChild(s);}
+      box.append(icon,text);
+      list.replaceChildren();
+      if(!hall.length){const p=document.createElement('p');p.className='bolly-toss-hall-empty';p.textContent='아직 기록이 없어요. 볼리를 한 번이라도 쳐서 한 판을 끝내면 여기에 남아요.';list.appendChild(p);return;}
+      hall.forEach((r,i)=>{const li=document.createElement('li');li.innerHTML='<span class="hall-rank">'+(i+1)+'</span><span class="hall-when">'+esc(when(r.at))+'</span><span class="hall-hits">'+Number(r.hits).toLocaleString('ko-KR')+'회</span>';li.querySelector('.hall-when').insertAdjacentText('afterbegin','토스 ');list.appendChild(li);});
+    }
+    render();
+    window.addEventListener('beagu:bolly-toss-record',render);
+  })();
 })();
 </script>
 <script defer src="js/beagu-game-lv2-gate-v1.js?v=20261227-v202230d"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261228-v202231d"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261228-v202232"></script>
 </body>
 </html>

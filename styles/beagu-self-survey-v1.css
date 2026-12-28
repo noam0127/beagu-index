@@ -523,6 +523,15 @@ body.bss-focus-mode .beagu-self-survey-app { margin-top: 0; padding: 0; border: 
 .bss-grid-multi-note { margin: 0; font-size: 11.5px; color: #5a6b82; line-height: 1.5; }
 .bss-grid-multi-note strong { color: #1c3aa8; }
 .bss-grid-row.is-missing { border-color: #e07a5f; background: #fff6f2; box-shadow: 0 0 0 3px rgba(224, 122, 95, 0.18); animation: bssShake 0.32s ease; }
+/* v2.02.32(석담님 2026-12-28) — 그리드 문항(Q45 등) 제출 실패: 카드 맨 위의 눈에 띄는 안내 배너 + 첫 누락 행 강조 */
+.bss-attention-banner { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; padding: 11px 13px; border: 2px solid #e07a5f; border-radius: 14px; background: #fff2ed; color: #9a3412; font-size: 13.5px; font-weight: 800; line-height: 1.5; box-shadow: 0 6px 18px rgba(224, 122, 95, 0.18); animation: bssPopIn 220ms ease; scroll-margin-top: 90px; }
+.bss-attention-banner:focus { outline: none; }
+.bss-attention-icon { flex: none; font-size: 16px; line-height: 1; }
+.bss-attention-text { flex: 1 1 170px; min-width: 0; word-break: keep-all; }
+.bss-attention-jump { flex: none; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #c2410c; background: #fff; color: #9a3412; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.bss-attention-jump:hover { background: #ffe6da; }
+.bss-grid-row.is-missing { scroll-margin-top: 96px; }
+.bss-grid-row.is-missing .bss-row-num { background: #e07a5f; color: #fff; }
 .bss-card.is-attention { outline: 3px solid #e07a5f; outline-offset: 3px; }
 @keyframes bssShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 

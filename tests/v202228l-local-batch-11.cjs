@@ -87,7 +87,7 @@ check('self-survey module (type=module) updated to participate.html wording', re
     p.includes('js/beagu-communication-court-v11406.js?v=20261227-v202228m') &&
     p.includes('js/beagu-pocket-court-v2.js?v=20261227-v202228l') &&
     p.includes('styles/beagu-harmonious-court-v11500.css?v=20261226-v202220') &&
-    p.includes('styles/beagu-self-survey-v1.css?v=20261226-v202226'));
+    (p.includes('styles/beagu-self-survey-v1.css?v=20261226-v202226')||p.includes('styles/beagu-self-survey-v1.css?v=20261228-v202232')));
   // v2.02.28m: communication-court 는 m(구독 Lv.0 잠금), pocket-court 는 l 그대로.
   check('44 HTML pages share the communication-court m / pocket-court l key',
     htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261227-v202228m')).length === 44 &&

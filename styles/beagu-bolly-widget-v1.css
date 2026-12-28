@@ -213,6 +213,12 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
   .beagu-bw-hud-exp-fill{transition:none}
 }
 
+/* v2.02.32(석담님 2026-12-28 11:46 IMG_7754): 모바일에서는 우측 하단 동그란 볼리 위젯 이미지만 띄우고
+   하단 상태 박스(Lv · 배구공 · 회원번호 · EXP · 인벤토리 HUD)는 표시하지 않는다. 데스크탑 HUD 는 그대로. */
+@media (max-width:640px){
+  .beagu-bw-hud{display:none!important}
+}
+
 /* v2.02.30d 바구니 받기 연출 — 배구공을 얻으면 볼리가 🧺 바구니를 꺼내 떨어지는 배구공을 받는다(1~2개는 그 수만큼, 수십~수백 개는 쏟아지듯). */
 .beagu-bw-fabbox.is-catching .beagu-bw-anim{animation:beaguBwCatchSquash .46s ease-in-out 2}
 .beagu-bw-catch{position:absolute;left:50%;bottom:0;width:0;height:0;pointer-events:none;z-index:6}

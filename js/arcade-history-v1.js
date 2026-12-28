@@ -2,7 +2,7 @@
 (function(){
  "use strict";
  const API="https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/arcade-leaderboard";
- const GAMES={volleyball_25:"🏐 선생님배구 역대 기록",teacher_run_retirement:"🎒 험난한 교직생활 기록"};
+ const GAMES={volleyball_25:"🏐 선생님배구 역대 기록",teacher_run_retirement:"🎒 험난한 교직생활 기록",bolly_toss:"🐱 볼리 토스 최고 기록"};
  const DIFFICULTIES={easy:"EASY",normal:"NORMAL",hard:"HARD",very_hard:"VERY HARD",extreme:"EXTREME"};
  const params=new URLSearchParams(window.location.search);
  const game=Object.prototype.hasOwnProperty.call(GAMES,params.get("game"))?params.get("game"):"volleyball_25";
@@ -12,7 +12,7 @@
  const list=$("recordList"),selector=$("difficulty"),prev=$("older"),next=$("newer");
  $("historyTitle").textContent=GAMES[game];
  document.title=GAMES[game]+" | 배구지수";
- (game==="volleyball_25"?$("tabVolley"):$("tabRun")).setAttribute("aria-current","page");
+ (game==="volleyball_25"?$("tabVolley"):game==="teacher_run_retirement"?$("tabRun"):$("tabToss")).setAttribute("aria-current","page");
  selector.value=difficulty;
  const number=n=>Number.isFinite(Number(n))?Math.max(0,Math.floor(Number(n))).toLocaleString("ko-KR"):"—";
  const time=t=>{
@@ -106,7 +106,24 @@
   else nextUrl.searchParams.delete("page");
   window.history.replaceState(null,"",nextUrl);
  }
+ // v2.02.32: 볼리 토스는 서버 순위가 아니라 이 기기에 저장된 최고 토스 기록(TOP 10)을 명예의 전당으로 보여 준다.
+ function tossHall(){try{const a=JSON.parse(localStorage.getItem("beagu-bolly-toss-hall-v1")||"[]");if(!Array.isArray(a))return[];return a.filter(x=>x&&Number.isSafeInteger(x.hits)&&x.hits>=1).map(x=>({hits:x.hits,at:typeof x.at==="string"?x.at:""})).sort((p,q)=>q.hits-p.hits||String(p.at).localeCompare(String(q.at))).slice(0,10);}catch(_){return[];}}
+ function loadTossHall(){
+  const toolbar=selector?selector.closest(".history-toolbar"):null;if(toolbar)toolbar.hidden=true;
+  $("historyScope").textContent="이 기기의 기록 · 높은 토스 순";$("pageInfo").textContent="이 기기 기록";prev.disabled=true;next.disabled=true;
+  list.replaceChildren();const rows=tossHall();
+  if(!rows.length){list.append(el("div","history-empty","아직 이 기기에 저장된 볼리 토스 기록이 없어요. 「플레이 → 볼리 토스」에서 한 판을 끝내면 여기에 쌓여요."));return;}
+  for(const [i,r] of rows.entries()){
+   const card=el("article","history-record"),head=el("div","history-record-head"),about=el("div"),score=el("div","history-score",number(r.hits)+"회");
+   about.append(el("span","history-status","이 기기 기록 "+(i+1)+"위"),el("h2","history-school","볼리 토스"),el("div","history-meta",date(r.at)));
+   head.append(about,score);card.append(head);
+   const details=el("details"),summary=el("summary","","기록 상세 보기"),stats=el("div","history-details");
+   statistic(stats,"토스 횟수",number(r.hits)+"회");statistic(stats,"기록 시각",date(r.at));
+   details.append(summary);if(stats.childElementCount)details.append(stats);card.append(details);list.append(card);
+  }
+ }
  async function load(){
+  if(game==="bolly_toss"){syncUrl();loadTossHall();return;}
   const token=++requestId;
   syncUrl();
   $("pageInfo").textContent=page+" 페이지";

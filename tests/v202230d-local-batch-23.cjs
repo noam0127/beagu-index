@@ -47,8 +47,8 @@ check('카드: 표지 형식 비교 — survival 카드와 같은 구조(장르�
     .replace(/<div class="playground-actions">[\s\S]*?<\/div>/, 'ACTIONS');
   return surv && skeleton(surv) === skeleton(card);
 })());
-check('CSS: level2 배지 스타일 존재 · 볼리 토스 PLAY 한 줄 전체', css.includes('.level2{background:#f0e8ff;color:#6339a6}') && css.includes('.playground-bollytoss .playground-actions{grid-template-columns:1fr}'));
-check('games.html: playground css 캐시 키 갱신 20261228-v202231b(배치 25차)', games.includes('styles/beagu-playground-v1.css?v=20261228-v202231b') && !games.includes('beagu-playground-v1.css?v=1290708'));
+check('CSS: level2 배지 스타일 존재 · 볼리 토스 PLAY 2칸(PLAY + 명예의 전당)', css.includes('.level2{background:#f0e8ff;color:#6339a6}') && css.includes('.playground-bollytoss .playground-actions{grid-template-columns:repeat(2,minmax(0,1fr))}'));
+check('games.html: playground css 캐시 키 갱신 20261228-v202232(배치 30차)', games.includes('styles/beagu-playground-v1.css?v=20261228-v202232') && !games.includes('beagu-playground-v1.css?v=1290708'));
 check('levels.html: 「Lv.2 전용 게임 이용」 문구 그대로', levels.includes('<li>Lv.2 전용 게임 이용</li>'));
 
 // ── 2) teacher-bolly-toss.html 페이지 ────────────────────────────────
@@ -56,8 +56,8 @@ check('페이지 존재 · 문법 기본(doctype/html/head/body 닫힘)', fs.exi
 check('페이지: 제목·설명', /<title>볼리 토스[^<]*\| 배구지수<\/title>/.test(page) && page.includes('<meta name="description" content="'));
 check('페이지: 헤더·주 메뉴 게임 페이지와 동일(aria-current=플레이)', page.includes('<header class="beagu-unified-header">') && page.includes('<nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴">') && page.includes('<a href="games.html" aria-current="page">플레이</a>'));
 check('페이지: 레벨 상태 배지 + 스크립트', page.includes('id="beaguLevelState"') && page.includes('js/beagu-level-state-v1.js?v=20261226-v202225'));
-check('페이지: 공통 스크립트(참여 인증·메뉴·위젯·방문통계·크리스마스)', page.includes('js/beagu-participation-auth-v2.js?v=20261228-v202231d') && page.includes('js/beagu-communication-court-v11406.js?v=20261227-v202228m') && page.includes('js/beagu-pocket-court-v2.js?v=20261227-v202228l') && page.includes('js/beagu-bolly-widget-v1.js?v=20261228-v202231d') && page.includes('js/visit-stats.js?v=20261220-owner1') && page.includes('js/beagu-christmas-brand-v1.js?v=20261225-xmas1'));
-check('페이지: 토스 CSS·엔진·스킨 로드', page.includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && page.includes('js/beagu-bolly-toss-v1.js?v=20261228-v202231d') && page.includes('js/beagu-bolly-skins-v1.js?v=20261226-v202228'));
+check('페이지: 공통 스크립트(참여 인증·메뉴·위젯·방문통계·크리스마스)', page.includes('js/beagu-participation-auth-v2.js?v=20261228-v202231d') && page.includes('js/beagu-communication-court-v11406.js?v=20261227-v202228m') && page.includes('js/beagu-pocket-court-v2.js?v=20261227-v202228l') && page.includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232') && page.includes('js/visit-stats.js?v=20261220-owner1') && page.includes('js/beagu-christmas-brand-v1.js?v=20261225-xmas1'));
+check('페이지: 토스 CSS·엔진·스킨 로드', page.includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && page.includes('js/beagu-bolly-toss-v1.js?v=20261228-v202232') && page.includes('js/beagu-bolly-skins-v1.js?v=20261226-v202228'));
 check('페이지: Lv.2 안내 블록 — 제목·문구·levels.html 링크', page.includes('id="teacher-bolly-toss-lv2-gate"') && page.includes('Lv.2 인증이 필요합니다') && page.includes('data-lv2-gate-message role="status">Lv.2 인증 후 이용할 수 있습니다.') && /<a class="bolly-toss-levels" href="levels\.html">/.test(page));
 check('페이지: 인라인 회원번호 폼(데이터 속성 4종) + 자동완성 끔', ['data-game-lv2-form', 'data-game-lv2-code', 'data-game-lv2-submit', 'data-game-lv2-message', 'type="password"', 'autocomplete="off"'].every(k => page.includes(k)));
 const gateBlock = page.slice(page.indexOf('id="teacher-bolly-toss-lv2-gate"'), page.indexOf('<main id="teacher-bolly-toss-protected"'));
@@ -87,7 +87,7 @@ check('게이트: 잠금 시 게임을 직접 불러오지 않는다(iframe·mou
 check('위젯: 게임 화면 목록에 teacher-bolly-toss 추가(FAB 미표시)', /\(index\|school-qa\|admin\|admin-updates\|admin-enroll\|games\|teacher-run\|teacher-volleyball-duel\|teacher-volleyball\|teacher-bolly-toss\)\\\.html\$/.test(widget));
 check('엔진: opts.floorLabel(기본 「하단 채팅창」 유지)', engine.includes('const floorWord = typeof opts.floorLabel === "string" && opts.floorLabel ? opts.floorLabel : "하단 채팅창";') && engine.includes('floorLabel.textContent = "하단 채팅창";\n    if (opts.floorLabel) floorLabel.textContent = opts.floorLabel;') && engine.includes('+ floorWord +') && engine.includes('if (opts.floorLabel) status.textContent = status.textContent.replace("하단 채팅창", floorWord);'));
 check('엔진: 10초 생존 배구공·다시 도전·종료하기 그대로', engine.includes('TOSS_SURVIVE_MS = 10000') && engine.includes('action: "toss_award"') && engine.includes('restartBtn.textContent = "다시 도전"') && engine.includes('endBtn.textContent = "종료하기"'));
-check('엔진: 3쪽(index·school-qa·teacher-bolly-toss) 모두 새 키 20261227-v202230d', read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202231d') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202231d') && page.includes('js/beagu-bolly-toss-v1.js?v=20261228-v202231d') && widget.includes("beagu-bolly-toss-v1.js?v=20261228-v202231d"));
+check('엔진: 3쪽(index·school-qa·teacher-bolly-toss) 모두 새 키 20261227-v202230d', read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202232') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202232') && page.includes('js/beagu-bolly-toss-v1.js?v=20261228-v202232') && widget.includes("beagu-bolly-toss-v1.js?v=20261228-v202232"));
 
 console.log('PASS v202230d local batch 23 — 레벨2 전용 게임 볼리 토스 (' + pass + ' checks, fail ' + fail + ')');
 if (fail) process.exit(1);

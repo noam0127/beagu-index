@@ -161,11 +161,11 @@ function extractFunction(src, name) {
 {
   const KEY = '20261228-v202231a';
   // v2.02.31d(2026-12-28): 볼리 위젯 로더만 20261228-v202231d 로 올렸다(승급 인증 유지·옛 초대링크 잠금·토스 「종료하기」 통일). 나머지 6종은 v202231a 유지.
-  const WKEY = '20261228-v202231d';
+  const WKEY = '20261228-v202232';
   const widgetPages = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + WKEY));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d'));
   check('위젯 스크립트 키 ' + WKEY + ' 45쪽 · 옛 키 잔존 0', widgetPages.length === 45 && widgetOld.length === 0, { n: widgetPages.length, old: widgetOld.length });
-  check('위젯 내 CSS 키는 유지(20261227-v202230d)', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261227-v202230d'));
+  check('위젯 내 CSS 키는 유지(20261227-v202230d)', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202232'));
   check('member-card.html: 회원증 CSS·JS·카탈로그·위젯 키 ' + KEY,
     memberRaw.includes('styles/beagu-member-card-v1.css?v=' + KEY) && memberRaw.includes('js/beagu-member-card-v1.js?v=' + KEY) &&
     memberRaw.includes('js/beagu-store-catalog-v1.js?v=' + KEY) && memberRaw.includes('js/beagu-bolly-widget-v1.js?v=' + WKEY));

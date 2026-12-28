@@ -50,7 +50,7 @@ function extractFunction(src, name) {
     html.includes('<script defer src="js/beagu-playground-level-lock-v1.js?v=20261228-v202231b"></script>') &&
     html.indexOf('js/beagu-level-state-v1.js') < html.indexOf('js/beagu-playground-level-lock-v1.js') &&
     (html.match(/beagu-playground-level-lock-v1\.js/g) || []).length === 1);
-  check('playground CSS 캐시 키 20261228-v202231b(이전 키 없음)', html.includes('styles/beagu-playground-v1.css?v=20261228-v202231b') && !html.includes('beagu-playground-v1.css?v=20261227-v202230d'));
+  check('playground CSS 캐시 키 20261228-v202232(이전 키 없음)', html.includes('styles/beagu-playground-v1.css?v=20261228-v202232') && !html.includes('beagu-playground-v1.css?v=20261227-v202230d'));
   check('playground CSS: level3 배지 · 학급일지 표지 · 잠금(자물쇠·흐림·안내·비활성 PLAY) 스타일',
     css.includes('.level3{background:#fff2ce;color:#7a5200}') &&
     css.includes('.playground-classdiary .playground-art{background:linear-gradient(145deg,#ffe9ef,#ffd1de)}') &&

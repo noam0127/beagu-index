@@ -37,12 +37,12 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261227-v202230d')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261227-v202230d';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261228-v202232')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261228-v202232';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261228-v202231d')
-    : 'js/beagu-bolly-toss-v1.js?v=20261228-v202231d';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261228-v202232')
+    : 'js/beagu-bolly-toss-v1.js?v=20261228-v202232';
   const TOSS_CSS_HREF = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c')
     : 'styles/beagu-bolly-toss-v1.css?v=20261228-v202231c';
@@ -246,6 +246,12 @@
     const text = lv === 0 && note ? label + ' · ' + note : label;
     return { level: lv, start: start, end: end, span: span, shown: shown, total: total, pct: pct, label: label, note: note, short: short, text: text, full: shown >= span };
   }
+  // v2.02.32(석담님 2026-12-28 11:46 IMG_7754): 모바일(≤640px)에서는 우측 하단 동그란 볼리 이미지만 띄우고
+  // 하단 상태 박스(HUD · Lv · 배구공 · 회원번호 · EXP · 인벤토리)는 보여 주지 않는다. 데스크탑은 그대로.
+  const HUD_MOBILE_MEDIA = '(max-width: 640px)';
+  function hudHiddenOnMobile() {
+    try { return typeof window.matchMedia === 'function' && window.matchMedia(HUD_MOBILE_MEDIA).matches; } catch (_) { return false; }
+  }
   let hudCopyTimer = 0;
   function setHudCopyStatus(text) {
     if (!hudCopyStatus) return;
@@ -253,7 +259,7 @@
   }
   function renderHud() {
     if (!hud) return;
-    const show = !!(points.loaded && points.token);
+    const show = !!(points.loaded && points.token) && !hudHiddenOnMobile();
     if (!show) {
       hud.hidden = true;
       root.classList.remove('has-hud');
@@ -567,6 +573,10 @@
     () => '가끔 페이지를 떠도는 배구공을 잡아 모아 보세요!',
     () => '스토어에서 산 아이템은 인벤토리에서 볼 수 있어요 🎒',
     () => '스토어에서 전자책도 곧 만나요 📚',
+    // v2.02.32(석담님 2026-12-28): 레벨이 높을수록 볼리가 더 똑똑해진다는 혼잣말 3줄.
+    () => '레벨이 높을수록 저도 더 똑똑해져요!',
+    () => '레벨이 오르면 제가 더 깊고 정확하게 답해 드려요 ✨',
+    () => '설문에 참여하거나 동료를 초대하면 레벨이 올라요. 레벨이 높을수록 제 답도 깊어져요!',
   ];
   const QUIET_KEY = 'beagu-bolly-quiet-v1';
   const points = { token: null, exp: null, balls: null, level: null, memberNumber: '', loaded: false };
@@ -1468,11 +1478,12 @@
   }
 
   /* ---------- 대화 동작 ---------- */
-  function openLostFlow(prefillSchool) {
+  function openLostFlow(prefillSchool, prefillDate) {
     const m = pushBot({
       text: '회원번호가 기억나지 않으시군요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 확인해서 새 회원번호를 발급해 드려요. 같은 기기에서 예전에 동료에게 보냈던 초대링크가 기억난다면, 이 기기에 남은 예전 기록과 링크가 일치할 때만 그 링크로 기존 회원번호를 되찾을 수도 있어요.',
       chips: [{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }],
-      card: { type: 'lost', school: prefillSchool || '', date: '', status: '', error: false, busy: false, done: false }
+      // v2.02.32: 「회원번호 찾기」 창(2번 참여 학교·시기)에서 넘어오면 학교·시기를 미리 채운다.
+      card: { type: 'lost', school: prefillSchool || '', date: prefillDate || '', status: '', error: false, busy: false, done: false }
     });
     return m;
   }
@@ -1836,6 +1847,16 @@
       return;
     }
   }
+
+  // v2.02.32: 「회원번호 찾기」 창의 2번(참여 학교·시기)에서 볼리 대화창으로 바로 연결된다.
+  window.addEventListener('beagu:bolly-open-lost', (event) => {
+    const d = (event && event.detail) || {};
+    if (!state.open) open();
+    if (!state.open) return;
+    pushUser('회원번호 재발급');
+    openLostFlow(String(d.school || '').slice(0, 80), String(d.date || '').slice(0, 60));
+    render();
+  });
 
   function askFromComposer() {
     const text = askInput.value.trim();
@@ -2218,6 +2239,7 @@
       visible: !!(hud && !hud.hidden), level: hudExpBar(points.exp, points.level).level,
       bar: hudExpBar(points.exp, points.level), balls: points.balls, exp: points.exp,
       memberNumber: points.memberNumber, identityLabel: HUD_IDENTITY_LABEL,
+      mobile: hudHiddenOnMobile(),
     }),
   };
 

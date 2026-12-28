@@ -78,6 +78,15 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.32 로컬 배치 30차(2026-12-28): 모바일 위젯 HUD 숨김·볼리 토스 명예의 전당·카드 트로피 축소·회원번호 찾기 창 —
+ // 위젯·토스 엔진·공지 스크립트·home 회원번호 찾기 팝업 로더 키를 20261228-v202232로 올렸다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202232"').join('js/beagu-bolly-widget-v1.js?v=20261228-v202231d"');
+  html=html.split('js/beagu-self-survey-v1.js?v=20261228-v202232"').join('js/beagu-self-survey-v1.js?v=20261228-v202231d"');
+  html=html.split('js/beagu-bolly-toss-v1.js?v=20261228-v202232"').join('js/beagu-bolly-toss-v1.js?v=20261228-v202231d"');
+  html=html.split('js/beagu-home-notice-public-v1.js?v=20261228-v202232"').join('js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"');
+  html=html.split('js/beagu-member-fix-popup-v1.js?v=20261228-v202232"').join('js/beagu-member-fix-popup-v1.js?v=20261225-v20205"');
+ }
  // v2.02.31d 로컬 배치 27차(2026-12-28): 승급 인증 유지·옛 초대링크 잠금·볼리 토스 「종료하기」 통일 — 수정한 로더 키를 20261228-v202231d로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202231d"').join('js/beagu-bolly-widget-v1.js?v=20261228-v202231a"');
