@@ -37,8 +37,8 @@ const qs = JSON.parse(qRaw);
 const byKey = new Map(dir.regions.map((r) => [r.region_key, r]));
 
 // ── 1. 데이터 배치(1단계 검증 산출물) ─────────────────────────────────────
-check('directory sha256 = 감사 빌드(581629633a02…)', sha(dirRaw) === '581629633a02b63729d0a3946c83fd76c88de41905afeba36238e3f83aaa65b0');
-check('questions sha256 = 감사 빌드(5c00582a4449…)', sha(qRaw) === '5c00582a4449c5df2a07179577967d01f893701dd65ca68c70265041e923b3b8');
+check('directory sha256 = 보호 빌드(be984ed3c2ea…)', sha(dirRaw) === 'be984ed3c2ea74f991af096877485512229d365c57cf3d889721547c153f7394');
+check('questions sha256 = 보호 빌드(b7550f9c2346…)', sha(qRaw) === 'b7550f9c2346b3d6f3e894c6a700506fb35ba820276419d6d41d63423ef7b2c6');
 check('directory schema v1 · counts 195 = 1 + 17 + 177', dir.schema_version === 1 && dir.version === 'public-compare-region-directory-v1' && dir.counts.total === 195 && dir.counts.national === 1 && dir.counts.sido === 17 && dir.counts.office === 177 && dir.regions.length === 195);
 check('scope 분포 national 1 · sido 17 · office 177', dir.regions.filter((r) => r.scope === 'national').length === 1 && dir.regions.filter((r) => r.scope === 'sido').length === 17 && dir.regions.filter((r) => r.scope === 'office').length === 177);
 check('region_key 195개 중복 0 · national/시도/시도·지원청 형식', byKey.size === 195 && dir.regions.every((r) => r.region_key === 'national' ? r.scope === 'national' : r.scope === 'sido' ? !r.region_key.includes('/') : r.region_key === r.sido + '/' + r.office));
@@ -51,7 +51,8 @@ check('창원 통합: 경남/창원교육지원청 1곳 · 마산/진해센터 �
 check('세종 office 미러(시·도 세종과 같은 값 · 2026 분야 없음)', byKey.get('세종/세종특별자치시교육청').mirror_of === '세종' && byKey.get('세종/세종특별자치시교육청').domain2026 === null && byKey.get('세종/세종특별자치시교육청').official.students === byKey.get('세종').official.students);
 check('요약 지표 카탈로그: 2025·2024·2023 각 5문항', [2025, 2024, 2023].every((y) => dir.summary_indicator_catalog[String(y)].length === 5));
 check('연도 기준: comparable_across_years=false · 직접 비교 금지 문구', dir.year_basis.comparable_across_years === false && dir.year_basis.comparability_note.includes('직접 비교하지 않는다') && dir.field_notes.comparability.includes('직접 비교'));
-check('대표 지표: 2025 Q01 66.6% · 대체 지표(fallback) 2곳', byKey.get('national').summary2025.indicators[0].question_id === 'Q01' && byKey.get('national').summary2025.indicators[0].share_pct === 66.6 && dir.regions.filter((r) => r.summary2025 && r.summary2025.indicators.some((i) => i.fallback)).map((r) => r.region_key).sort().join(',') === '경남/합천교육지원청,충북/충청북도보은교육지원청');
+check('대표 지표: 2025 Q01 66.6% · 보호한 대체 지표 메타데이터 없음', byKey.get('national').summary2025.indicators[0].question_id === 'Q01' && byKey.get('national').summary2025.indicators[0].share_pct === 66.6 &&
+  dir.regions.every(r => (r.summary2025?.indicators || []).every(i => i.share_pct !== null || (i.mode_option === null && !i.fallback))));
 
 // ── 2. 문항별 상세 데이터 ─────────────────────────────────────────────────
 check('문항 수: 2026 48 · 2025 48 · 2024 13 · 2023 10', qs['2026'].questions.length === 48 && qs['2025'].questions.length === 48 && qs['2023_2024']['2024'].questions.length === 13 && qs['2023_2024']['2023'].questions.length === 10);
@@ -59,7 +60,19 @@ const allQids = [...qs['2026'].questions, ...qs['2025'].questions, ...qs['2023_2
 check('Q31·Q50·Q51 전 연도 제외', !['Q31', 'Q50', 'Q51'].some((id) => allQids.includes(id)) && JSON.stringify(qs.excluded_question_ids) === JSON.stringify(['Q31', 'Q50', 'Q51']));
 check('2026 Q01 전국 값 [4.17, 그렇다, 1150, 1628, 1583, false]', JSON.stringify(qs['2026'].questions[0].rows[0].values.national) === JSON.stringify([4.17, '그렇다', 1150, 1628, 1583, false]));
 check('2026 Q19(시간) 전국 08:33 · Q27(선택) 전국 없다 48.5%(765명)', (() => { const t = qs['2026'].questions.find((q) => q.question_id === 'Q19'); const c = qs['2026'].questions.find((q) => q.question_id === 'Q27'); return t.measure_kind === 'time' && t.rows[0].values.national[1] === '08:33' && c.measure_kind === 'choice' && JSON.stringify(c.rows[0].options.national[0]) === JSON.stringify(['없다', 48.5, 765]); })());
-check('2026 문항별 low_sample 셀 존재(10,707개) · 값 컬럼 순서', (() => { let low = 0; let total = 0; for (const q of qs['2026'].questions) for (const r of q.rows) for (const v of Object.values(r.values)) { total += 1; if (v[5] === true) low += 1; } return low === 10707 && total === 16195 && JSON.stringify(qs['2026'].value_columns) === JSON.stringify(['mean', 'mean_label', 'n_schools', 'n_answered', 'n_responses', 'low_sample']); })());
+check('응답수 보호 계약은 두 파일에 함께 적용', dir.school_response_counts === 'protected-v1' && qs.school_response_counts === 'protected-v1');
+const regionalCells = qs['2026'].questions.flatMap(q => q.rows.flatMap(row =>
+  Object.entries(row.values).map(([key, v]) => ({v, options: row.options?.[key]}))));
+check('2026 문항별 저표본 표시는 공개 가능 셀에만 유지', regionalCells.length === 16195 &&
+  regionalCells.filter(({v}) => v[5] === true).length === 2508 &&
+  regionalCells.filter(({v}) => v[5] === null).length === 10833 &&
+  JSON.stringify(qs['2026'].value_columns) === JSON.stringify(['mean', 'mean_label', 'n_schools', 'n_answered', 'n_responses', 'low_sample']));
+check('보호한 문항은 학교 수만 남기고 분모·평균·보기·소표본 표지를 제거', regionalCells.every(({v, options}) =>
+  Number.isSafeInteger(v[2]) && (v[2] > 1 && v[3] != null && v[4] != null
+    ? typeof v[5] === 'boolean'
+    : [0, 1, 3, 4, 5].every(i => v[i] === null) && options === undefined)));
+check('이전 연도 단일 학교 문항의 보기 분포 제거', [qs['2025'], ...Object.values(qs['2023_2024'])].every(y =>
+  y.questions.every(q => Object.values(q.regions).every(v => v.n_schools > 1 || (v.option_count === null && !v.options.length)))));
 check('2025 Q01 전국 보기 상위 5개(66.6% 첫 보기)', qs['2025'].questions[0].regions.national.n_schools === 1408 && qs['2025'].questions[0].regions.national.options.length === 5 && qs['2025'].questions[0].regions.national.options[0][1] === 66.6);
 check('2023·2024 문항 번호 체계 분리(Q02 서로 다른 문항)', qs['2023_2024']['2023'].questions.find((q) => q.question_id === 'Q02').title !== qs['2023_2024']['2024'].questions.find((q) => q.question_id === 'Q02').title);
 check('문항 주의문: 연도 간 직접 평균 비교 금지 · 학교 평균(응답자 가중 아님) 대비', qs.comparability_notes.cross_year.includes('연도 간 직접 평균 비교 금지') && qs.comparability_notes['2025'].includes('학교 평균') && qs.comparability_notes['2026'].includes('low_sample'));
@@ -71,7 +84,8 @@ check('SQL은 all/sido/office 행만(필터 2곳) · school/size_band 행 없음
 
 // ── 4. statistics.html — 모드 탭 · 지역 작업영역 ─────────────────────────
 check('캐시 키: statistics-compare.js = v20261226-v202228h', html.includes('<script src="js/statistics-compare.js?v=20261226-v202228h"></script>'));
-check('캐시 키: beagu-region-compare-v1.js = v20261226-v202228h (비교 스크립트 뒤)', html.includes('<script src="js/beagu-region-compare-v1.js?v=20261226-v202228h"></script>') && html.indexOf('js/statistics-compare.js?v=20261226-v202228h') < html.indexOf('js/beagu-region-compare-v1.js?v=20261226-v202228h'));
+const compareSrc = 'js/beagu-region-compare-v1.js?v=' + sha(js).slice(0, 12);
+check('캐시 키: 지역 비교 스크립트의 파일 지문과 순서', html.includes('<script src="' + compareSrc + '"></script>') && html.indexOf('js/statistics-compare.js?v=20261226-v202228h') < html.indexOf(compareSrc));
 check('구 캐시 키 v20261226-v202228g 없음', !html.includes('v20261226-v202228g'));
 check('지역 비교 CSS 연결 v20261226-v202228h', html.includes('<link rel="stylesheet" href="styles/beagu-region-compare-v1.css?v=20261226-v202228h">'));
 check('모드 전환 탭: 학교 비교 | 지역 · 교육지원청 비교 (기본 학교 비교)', html.includes('id="compareModeSwitch"') && html.includes('id="compareModeSchool" aria-pressed="true">학교 비교</button>') && html.includes('id="compareModeRegion" aria-pressed="false">지역 · 교육지원청 비교</button>'));
@@ -112,7 +126,7 @@ check('CSS: 데스크탑 2단 그리드에서 모드 탭·지역 작업영역 �
 
 // ── 6. JS 정적 계약 ──────────────────────────────────────────────────────
 check('JS 구문 유효', (() => { new vm.Script(js); return true; })());
-check('JS 데이터 URL 2개만 · fetch 2회(디렉터리 + 문항 지연 로드)', js.includes("const DIRECTORY_URL = 'data/public-compare-region-directory-v1.json';") && js.includes("const QUESTIONS_URL = 'data/public-compare-region-questions-v1.json';") && (js.match(/\bfetch\(/g) || []).length === 2 && js.includes('fetch(DIRECTORY_URL') && js.includes('fetch(QUESTIONS_URL'));
+check('JS 데이터 URL 2개만 · fetch 2회(디렉터리 + 문항 지연 로드)', js.includes("const DIRECTORY_URL = 'data/public-compare-region-directory-v1.json?v=protected-v1';") && js.includes("const QUESTIONS_URL = 'data/public-compare-region-questions-v1.json?v=protected-v1';") && (js.match(/\bfetch\(/g) || []).length === 2 && js.includes('fetch(DIRECTORY_URL') && js.includes('fetch(QUESTIONS_URL'));
 check('JS 인증·레벨·저장소 접근 없음(Lv.0 공개)', !/beagu-level-api|authLevel|localStorage|sessionStorage|supabase/i.test(js) && !js.includes('🔒'));
 check('JS 최대 4개 · 연도 [2026, 2025, 2024, 2023]', js.includes('const LIMIT = 4;') && js.includes('const YEARS = [2026, 2025, 2024, 2023];'));
 check('JS URL 모드: ?mode=region · #region-compare · regions 파라미터', js.includes("params.get('mode') === 'region'") && js.includes("window.location.hash === '#region-compare'") && js.includes("url.searchParams.set('mode', 'region')") && js.includes("url.searchParams.set('regions'") && js.includes("new URLSearchParams(window.location.search).get('regions')"));
@@ -178,7 +192,8 @@ state.selected = ['national'];
 check('VM yearSummary/indicatorFor: 2025 Q01 = 66.6%', api.yearSummary(byKey.get('national'), 2025).n_schools === 1408 && api.indicatorFor(api.yearSummary(byKey.get('national'), 2025), 'Q01').share_pct === 66.6 && api.yearSummary(byKey.get('national'), 2023).n_schools !== api.yearSummary(byKey.get('national'), 2024).n_schools);
 check('VM indicatorRowsFor(2025) 전국: 카탈로그 5행', api.indicatorRowsFor(2025).length === 5 && api.indicatorRowsFor(2025)[0].label === 'Q01 · 조퇴 구두보고 강제 여부');
 state.selected = ['충북/충청북도보은교육지원청'];
-check('VM indicatorRowsFor(2025) 보은: 대체 지표 Q30 행 추가', api.indicatorRowsFor(2025).some((row) => row.question_id === 'Q30' && row.label.includes('대체 지표')) && api.yearSummary(byKey.get('충북/충청북도보은교육지원청'), 2025).indicators[0].fallback === true);
+check('VM 보호된 대체 지표는 응답 비율과 보기 없이 학교 수만 보존', api.indicatorRowsFor(2025).some(row => row.question_id === 'Q30') &&
+  api.yearSummary(byKey.get(state.selected[0]), 2025).indicators.every(i => i.share_pct === null && i.mode_option === null && !i.fallback && Number.isInteger(i.n_schools)));
 state.selected = ['경북/경상북도울릉교육지원청'];
 check('VM 자료 없는 지역(울릉): official·summary null → 자료 없음 처리 경로', api.yearSummary(byKey.get('경북/경상북도울릉교육지원청'), 2025) === null && api.yearSummary(byKey.get('경북/경상북도울릉교육지원청'), 2024) === null && byKey.get('경북/경상북도울릉교육지원청').official === null && byKey.get('경북/경상북도울릉교육지원청').domain2026 === null);
 

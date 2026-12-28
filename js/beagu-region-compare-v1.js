@@ -4,8 +4,15 @@
    - 네트워크 쓰기·인증 호출 없음. */
 (() => {
   'use strict';
-  const DIRECTORY_URL = 'data/public-compare-region-directory-v1.json';
-  const QUESTIONS_URL = 'data/public-compare-region-questions-v1.json';
+  const DIRECTORY_URL = 'data/public-compare-region-directory-v1.json?v=protected-v1';
+  const QUESTIONS_URL = 'data/public-compare-region-questions-v1.json?v=protected-v1';
+  const protectedAsset = data => data?.school_response_counts === 'protected-v1';
+  const validCount = n => Number.isSafeInteger(n) && n >= 0;
+  function schoolCountOnly(td, nSchools) {
+    if (!validCount(nSchools)) return missingCell(td);
+    td.appendChild(el('span', 'region-metric-sub', 'n_schools=' + fmtInt(nSchools)));
+    return td;
+  }
   const LIMIT = 4;
   const YEARS = [2026, 2025, 2024, 2023];
   const SCOPES = { national: '전국', sido: '시·도', office: '교육지원청' };
@@ -113,7 +120,7 @@
     if (elements.pickerStatus) elements.pickerStatus.textContent = '지역 목록을 불러오는 중…';
     if (elements.directoryRetry) elements.directoryRetry.hidden = true;
     try {
-      const response = await fetch(DIRECTORY_URL, { cache: 'default' });
+      const response = await fetch(DIRECTORY_URL, { cache: 'no-store' });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
       if (!data || !Array.isArray(data.regions) || !data.regions.length) throw new Error('INVALID_DIRECTORY');
@@ -346,7 +353,8 @@
       td.appendChild(el('span', 'region-metric-sub', '분야지수 8종 유효 학교 수 최대'));
       return td;
     }
-    if (domain.n_respondents === null || domain.n_respondents === undefined) return missingCell(td);
+    // The respondent maximum and the domain school maximum have different bases.
+    if (!protectedAsset(state.directory) || !validCount(domain.n_respondents)) return missingCell(td);
     td.appendChild(el('strong', 'region-value', fmtInt(domain.n_respondents) + '명'));
     td.appendChild(el('span', 'region-metric-sub', '문항별 n_answered 최대'));
     return td;
@@ -405,6 +413,8 @@
     if (!summary) return missingCell(td);
     const indicator = indicatorFor(summary, questionId);
     if (!indicator) return missingCell(td);
+    if (!protectedAsset(state.directory) || !validCount(indicator.n_schools) || indicator.n_schools < 2 ||
+        !Number.isFinite(indicator.share_pct) || !indicator.mode_option) return schoolCountOnly(td, indicator.n_schools);
     td.appendChild(el('strong', 'region-value', (fmtDec(indicator.share_pct, 1) || '—') + '%'));
     td.appendChild(el('span', 'region-opt-label', indicator.mode_option));
     td.appendChild(el('span', 'region-metric-sub', 'n_schools=' + fmtInt(indicator.n_schools)));
@@ -480,8 +490,12 @@
   function question2026Cell(row, region, question) {
     const td = document.createElement('td');
     const value = row.values ? row.values[region.region_key] : null;
-    if (!value) return missingCell(td);
-    const mean = value[0], meanLabel = value[1], nSchools = value[2], nAnswered = value[3], lowSample = value[5];
+    if (!Array.isArray(value)) return missingCell(td);
+    const [mean, meanLabel, nSchools, nAnswered, nResponses, lowSample] = value;
+    if (!protectedAsset(state.questions) || !validCount(nSchools) || nSchools < 2 ||
+        !validCount(nAnswered) || !validCount(nResponses)) return schoolCountOnly(td, nSchools);
+    if ((question.measure_kind === 'ordinal' || question.measure_kind === 'time') && !Number.isFinite(mean))
+      return schoolCountOnly(td, nSchools);
     if (question.measure_kind === 'ordinal') {
       if (mean !== null && mean !== undefined) {
         td.appendChild(el('strong', 'region-value', fmtDec(mean, 2) + (meanLabel ? ' · ' + meanLabel : '')));
@@ -504,6 +518,8 @@
     const td = document.createElement('td');
     const cell = question.regions ? question.regions[region.region_key] : null;
     if (!cell) return missingCell(td);
+    if (!protectedAsset(state.questions) || !validCount(cell.n_schools) || cell.n_schools < 2 ||
+        !validCount(cell.option_count)) return schoolCountOnly(td, cell.n_schools);
     const options = cell.options || [];
     if (options.length) appendOptionList(td, options, false);
     else missingSpan(td, '보기 없음');
@@ -604,7 +620,7 @@
     if (elements.questionsLoad) elements.questionsLoad.disabled = true;
     if (elements.questionsStatus) elements.questionsStatus.textContent = '문항별 상세 자료를 불러오는 중…';
     try {
-      const response = await fetch(QUESTIONS_URL, { cache: 'default' });
+      const response = await fetch(QUESTIONS_URL, { cache: 'no-store' });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
       if (!data || !data['2026'] || !data['2025'] || !data['2023_2024']) throw new Error('INVALID_QUESTIONS');

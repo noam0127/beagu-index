@@ -55,6 +55,7 @@ function restoreUnifiedHome(h){
  {const s='<script defer src="js/promotion-designation-extended-v1.js?v=20261228-v202231f"></script>\n';if(h.includes(s)){assert.equal(h.split(s).length,2,'single v202231f promotion extended script');h=h.replace(s,'');}}
  {const k='js/personal-discovery-ui-v1.js?v=20261227-v202230c"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202230c personal feed reference');h=h.replace(k,'js/personal-discovery-ui-v1.js?v=20261227-v202230b"');}}
  {const k='js/beagu-home-topic-rows-v1.js?v=20261227-v202230c"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202230c topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261227-v202230a"');}}
+ {const k='js/region-personal-feed-v1.js?v=54eda471d176"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single protected region feed reference');h=h.replace(k,'js/region-personal-feed-v1.js?v=0f0a88b60b18"');}}
  {const k='js/region-personal-feed-v1.js?v=0f0a88b60b18"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202230c region feed reference');h=h.replace(k,'js/region-personal-feed-v1.js?v=c50e23715638"');}}
  // v2.02.30b 로컬 배치 20차(홈 추천피드 첫 카드 지연 제거): 피드 스크립트 캐시 키만 되돌린다.
  {const k='js/personal-discovery-ui-v1.js?v=20261227-v202230b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202230b personal feed reference');h=h.replace(k,'js/personal-discovery-ui-v1.js?v=20261225-v20208"');}}

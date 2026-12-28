@@ -10,11 +10,15 @@ assert.ok(read('js/statistics-compare.js').includes('1,458개교'));
 const releaseVersion=JSON.parse(read('release-info.json')).version;
 const personal=releaseContract.hasFeature('personalSchoolFeed',releaseVersion);
 assert.ok(releaseContract.hasFeature('surveyDisclosure',releaseVersion),'Supported disclosure-preserving release');
+// Refuse a fresh export that puts protected survey denominators back into Pages.
+require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'helpers/region-response-privacy.mjs'),'--check'],{stdio:'inherit'});
 console.log('survey disclosure static contract passed');
 const snapshot=JSON.parse(read('data/public-lv0-percentiles-v1.2.json'));
 assert.match(snapshot.percentile_methods['2025'],/1,458개교/);
 if(polished){if(!personal)assert.match(read('home.html'),/관심도 집계이며 학교의 교직문화 평가나 우열을 뜻하지 않습니다/);assert.match(read('home.html'),/href="methodology.html"/);}else assert.ok(read('home.html').includes('교육부·교육청의 공식 평가가 아닙니다'));
-for(const p of ['js/statistics-compare.js','school-report.html'])assert.ok(read(p).includes('공개 자료에서 확인되지 않음'),p);
+assert.ok(read('js/statistics-compare.js').includes('공개 자료에서 확인되지 않음'));
+assert.match(read('school-report.html'),/학교별 응답 건수 비공개 · 백분위 비교 모집단/);
+assert.equal(read('methodology.html').split('설문 참여자를 찾아내려는 시도가 있었기 때문에, 참여한 선생님들을 보호하기 위해 개별 학교의 응답 건수는 공개하지 않습니다.').length,2);
 for(const p of ['js/school-search-card-v1.js','js/beagu-home-schools-v1.js']){if(releaseContract.hasFeature('surveyCardMetadata',releaseVersion)){assert.doesNotMatch(read(p),/유효 응답 건수: 공개 자료에서 확인되지 않음/,p);if(p!=='js/school-search-card-v1.js'||!releaseContract.hasFeature('compactSurveyCardMetadata',releaseVersion))assert.match(read(p),/1,458개교/,p);}else assert.ok(read(p).includes('공개 자료에서 확인되지 않음'),p);}
 if(releaseContract.hasFeature('compactSurveyCardMetadata',releaseVersion)){
  assert.doesNotMatch(read('js/school-search-card-v1.js'),/card\.append\(el\('p','beagu-survey-meta'/);
