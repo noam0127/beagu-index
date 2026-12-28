@@ -210,7 +210,7 @@ function beforeAuthCache(path,html){
   assert.equal(html.split(tag).length,2,path+' reviewed subscription loader');
   // v2.00.55 quickwins bumped only the school-search-card cache key on
   // index/search/search-lv1; school-report keeps the subscriptions key.
-  const cardRev=['subscriptions-20261223-menu-unify-r2','20261223-menu-unify-r2'].find(x=>html.includes(tag+'<script src="js/school-search-card-v1.js?v='+x+'"></script>'));
+  const cardRev=['20261228-v202231f','subscriptions-20261223-menu-unify-r2','20261223-menu-unify-r2'].find(x=>html.includes(tag+'<script src="js/school-search-card-v1.js?v='+x+'"></script>'));
   assert.ok(cardRev,path+' reviewed school-search-card loader');
   html=html.replace(tag,'');
   for(const [asset,rev,from] of [['beagu-communication-court-v11406','r2','subscriptions-20261223-menu-unify-r1'],['school-search-card-v1','r4',cardRev]]){

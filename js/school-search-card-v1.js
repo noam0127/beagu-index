@@ -409,6 +409,8 @@
   if(!percentile||!percentile.classList?.contains('percentile-panel'))throw Error('INVALID_PERCENTILE_PANEL');
   card.append(percentile,el('div','glory-record-years'));
   addFacts(card,school,level);
+  // v2.02.31f: Lv.1 이상에게만 승진가산점 확정 추가 자료(연구학교 🔬26/🔬27 · 교육실습 🎓 · 추가 지역가산점)를 붙인다.
+  window.BeaguPromotionExtended?.decorateCard?.(card);
   const actions=el('div','school-actions glory-actions');
   const mbti=el('div',compactFacts?'glory-fact glory-mbti-slot':'glory-mbti-slot');
   const badge=el('div','beagu-mbti-badge');

@@ -41,6 +41,10 @@ function restoreUnifiedHome(h){
  {const k='js/beagu-home-feed-card-v1.js?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b feed card reference');h=h.replace(k,'js/beagu-home-feed-card-v1.js?v=20261222-officename-r1"');}}
  {const k='styles/beagu-home-feed-card-v1.css?v=20261226-v202228b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228b feed card stylesheet');h=h.replace(k,'styles/beagu-home-feed-card-v1.css?v=20261217-p0quick-r1"');}}
  // v2.02.30c 로컬 배치 21차(데스크탑 주제 행 첫 그리기 지연·깜빡임 제거): 주제 행·피드 스크립트 캐시 키만 되돌린다.
+ // v2.02.31f 로컬 배치 29차(승진가산점 확정 추가 자료 Lv.1): 주제 행·피드 스크립트 캐시 키와 새 스크립트 한 줄을 되돌린다.
+ {const k='js/personal-discovery-ui-v1.js?v=20261228-v202231f"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202231f personal feed reference');h=h.replace(k,'js/personal-discovery-ui-v1.js?v=20261227-v202230c"');}}
+ {const k='js/beagu-home-topic-rows-v1.js?v=20261228-v202231f"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202231f topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261227-v202230c"');}}
+ {const s='<script defer src="js/promotion-designation-extended-v1.js?v=20261228-v202231f"></script>\n';if(h.includes(s)){assert.equal(h.split(s).length,2,'single v202231f promotion extended script');h=h.replace(s,'');}}
  {const k='js/personal-discovery-ui-v1.js?v=20261227-v202230c"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202230c personal feed reference');h=h.replace(k,'js/personal-discovery-ui-v1.js?v=20261227-v202230b"');}}
  {const k='js/beagu-home-topic-rows-v1.js?v=20261227-v202230c"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202230c topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261227-v202230a"');}}
  {const k='js/region-personal-feed-v1.js?v=0f0a88b60b18"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202230c region feed reference');h=h.replace(k,'js/region-personal-feed-v1.js?v=c50e23715638"');}}
