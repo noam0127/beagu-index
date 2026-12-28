@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-28T17:54:06.346Z",
+ "updatedAt": "2026-12-28T18:10:22.859Z",
  "round": 148,
  "passRatePct": 100,
  "passIds": [
@@ -2829,6 +2829,10 @@
   "R148_1544_WHY",
   "R148_1545_STIGMA",
   "R148_1545_TRUST",
-  "R148_1545_MIN_VARIANT"
+  "R148_1545_MIN_VARIANT",
+  "R148_1548_ADMIN",
+  "R148_1548_FOLLOW",
+  "R148_1548_VARIANT",
+  "R148_1548_GUARD_PUBLICITY"
  ]
 }

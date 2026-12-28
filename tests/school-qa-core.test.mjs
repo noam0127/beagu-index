@@ -6167,10 +6167,10 @@ test("v308b: 145회차 — 🧠 주관식 배치 146(CAREER_B141_FIELD_RE 확장
 
 test("v308c: 145회차 — golden baseline 2709·round145 32문항 통과 기준", () => {
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 2827, `baseline ${baseline.passIds.length}`);
+  assert.equal(baseline.passIds.length, 2831, `baseline ${baseline.passIds.length}`);
   assert.equal(baseline.round, 148);
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
-  assert.equal(golden.cases.length, 2827, `cases ${golden.cases.length}`);
+  assert.equal(golden.cases.length, 2831, `cases ${golden.cases.length}`);
   assert.equal(golden.round, 148);
 });
 
@@ -6376,7 +6376,7 @@ test("v310a: 147회차 — #1506 개별학교 응답수 비공개(색출 시도 
     assert.ok(r147.some((c) => c.id === id), id);
   }
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 2827);
+  assert.equal(baseline.passIds.length, 2831);
   assert.equal(baseline.round, 148);
 });
 
@@ -6428,7 +6428,7 @@ test("v310c: 147회차 회차 중 도착 — #1514 응답수 거절의 잠금·�
   const r147 = golden.cases.filter((c) => c.group === "round147");
   assert.equal(r147.length, 51, `round147 ${r147.length}`);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 2827);
+  assert.equal(baseline.passIds.length, 2831);
   assert.equal(baseline.round, 148);
 });
 
@@ -6445,7 +6445,7 @@ test("v310d: 147회차 회차 중 도착 — #1529 분야별 가장 큰 학교 �
   const r147 = golden.cases.filter((c) => c.group === "round147");
   assert.equal(r147.length, 51, `round147 ${r147.length}`);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 2827);
+  assert.equal(baseline.passIds.length, 2831);
 });
 
 
@@ -6475,12 +6475,12 @@ test("v311: 148회차 — #1539 규범적 판단(안 하는 게 당연하다)·�
   // ③ 골든·기준선
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r148 = golden.cases.filter((c) => c.group === "round148");
-  assert.equal(r148.length, 23, `round148 ${r148.length}`);
-  for (const id of ["R148_1539_NORM_ADD", "R148_1539_AUTONOMOUS", "R148_1539_TREND4Y", "R148_PARTICIPATION_PLACEHOLDER", "R148_PARTICIPATION_OURSCHOOL", "R148_PARTICIPATION_FOUND_LV1", "R148_PARTICIPATION_GUARD_COUNT", "R148_1539_CHIP_LAYERS", "R148_PARTICIPATION_NO_RECORD_MEANING", "R148_1544_JOKAK", "R148_1545_STIGMA", "R148_1545_TRUST"]) {
+  assert.equal(r148.length, 27, `round148 ${r148.length}`);
+  for (const id of ["R148_1539_NORM_ADD", "R148_1539_AUTONOMOUS", "R148_1539_TREND4Y", "R148_PARTICIPATION_PLACEHOLDER", "R148_PARTICIPATION_OURSCHOOL", "R148_PARTICIPATION_FOUND_LV1", "R148_PARTICIPATION_GUARD_COUNT", "R148_1539_CHIP_LAYERS", "R148_PARTICIPATION_NO_RECORD_MEANING", "R148_1544_JOKAK", "R148_1545_STIGMA", "R148_1545_TRUST", "R148_1548_ADMIN", "R148_1548_FOLLOW"]) {
     assert.ok(r148.some((c) => c.id === id), id);
   }
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 2827);
+  assert.equal(baseline.passIds.length, 2831);
   assert.equal(baseline.round, 148);
 });
 
@@ -6501,8 +6501,26 @@ test("v311b: 148회차 회차 중 도착 — #1544(닷 206) 도 집계·지원�
   assert.ok(src.includes("참여한 학교라는 표시만으로 결과의 대표성이나 신뢰도가 보장되지는 않아요"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r148 = golden.cases.filter((c) => c.group === "round148");
-  assert.equal(r148.length, 23, `round148 ${r148.length}`);
+  assert.equal(r148.length, 27, `round148 ${r148.length}`);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 2827);
+  assert.equal(baseline.passIds.length, 2831);
+  assert.equal(baseline.round, 148);
+});
+
+
+test("v311c: 148회차 회차 중 도착 — #1548(닷 207) 관리자의 응답자 식별 요청: 개선 의도 인정·식별 거절·업무 과정 개선 제안", () => {
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.ok(src.includes("const CAREER_ADMIN_IDENTIFY_RE = "));
+  assert.ok(src.includes("const CAREER_ADMIN_IDENTIFY_FOLLOW_RE = "));
+  assert.ok(src.includes('id: "admin_identify"'));
+  assert.ok(src.includes("[관리자가 응답자 식별을 요청해도 도와주지 않는다 — 개선 의도는 인정하되 참여 여부·작성자를 드러내지 않고 업무 과정 개선을 제안한다(회차 중 도착 #1548)]"));
+  assert.ok(src.includes("학교를 개선하려는 마음은 이해해요. 다만 누가 설문에 답했는지 알아낼 수 있도록 도와드리지는 않습니다. 먼저 업무를 배정하는 기준을 공개하고, 특정 선생님에게 일이 반복해서 몰리는지, 배정 후 조정할 기회가 있는지 살펴보세요."));
+  assert.ok(src.includes("응답자 수는 공개하지 않아요 — 인원을 추정하거나 다른 수치와 대조해 특정 교사를 의심하는 방식으로도 도와드리지 않습니다."));
+  assert.ok(src.includes("CAREER_TASK_RULE_PUBLICITY_RE.test(question) && !CAREER_ADMIN_IDENTIFY_RE.test(question) && !CAREER_ADMIN_IDENTIFY_FOLLOW_RE.test(question)"));
+  const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
+  const r148 = golden.cases.filter((c) => c.group === "round148");
+  assert.equal(r148.length, 27, `round148 ${r148.length}`);
+  const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
+  assert.equal(baseline.passIds.length, 2831);
   assert.equal(baseline.round, 148);
 });
