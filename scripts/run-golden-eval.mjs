@@ -96,6 +96,16 @@ export function checkCase(c, d, promptText, used, answerPromptText = "", assista
   if (e.follow_ups_first_includes && !String(d.follow_ups?.[0]?.question ?? "").includes(e.follow_ups_first_includes)) push(`첫 후속 질문에 '${e.follow_ups_first_includes}' 없음`);
   if (e.follow_ups_first_label && !String(d.follow_ups?.[0]?.label ?? "").includes(e.follow_ups_first_label)) push(`첫 후속 칩 label에 '${e.follow_ups_first_label}' 없음`);
   for (const s of asArray(e.follow_ups_labels_include)) if (!asArray(d.follow_ups).some((f) => String(f.label ?? "").includes(s))) push(`후속 칩 label에 '${s}' 없음`);
+  // 153회차 #1588②·#1599 — 후속 칩 중복·링크/칩 중복 검사.
+  for (const s of asArray(e.follow_ups_labels_not_include)) if (asArray(d.follow_ups).some((f) => String(f.label ?? "").includes(s))) push(`후속 칩 label에 금지 '${s}' 있음`);
+  if (e.follow_ups_unique_labels === true) {
+    const labels = asArray(d.follow_ups).map((f) => String(f.label ?? ""));
+    if (new Set(labels).size !== labels.length) push("후속 칩 label 중복");
+  }
+  if (e.link_followup_no_duplicate === true) {
+    const linkLabels = new Set(asArray(d.answer_links).map((l) => String(l.label ?? "")));
+    for (const f of asArray(d.follow_ups)) if (linkLabels.has(String(f.label ?? ""))) push(`링크와 후속 칩 중복: ${f.label}`);
+  }
   for (const href of asArray(e.links_include)) if (!asArray(d.answer_links).some((l) => String(l.href ?? "") === href || String(l.href ?? "").startsWith(href))) push(`이동 칩 누락: ${href}`);
   for (const href of asArray(e.links_not_include)) if (asArray(d.answer_links).some((l) => String(l.href ?? "").includes(href))) push(`이동 칩 금지: ${href}`);
   if (e.daily_used !== undefined && used !== e.daily_used) push(`일일 한도 사용 ${used} (기대 ${e.daily_used})`);
