@@ -9,7 +9,8 @@ if(!root||!root.document)return;
 const LEVEL_KEY='beagu-level-session-v1',MEMBER_KEY='beagu-member-login-session-v2';
 let state={token:'',schools:null,loading:null,loadingToken:''};
 const tokenOf=()=>{try{const a=root.localStorage.getItem(LEVEL_KEY)||'';if(/^[a-f0-9]{64}$/.test(a))return a;const b=root.localStorage.getItem(MEMBER_KEY)||'';return /^[a-f0-9]{64}$/.test(b)?b:'';}catch{return'';}};
-const endpoint=()=>typeof root.SUPABASE_URL==='string'?root.SUPABASE_URL+'/functions/v1/beagu-level-api':'';
+// v2.02.33: supabase-config.js의 SUPABASE_URL은 최상위 const(lexical)이라 window에 붙지 않는다 — 전역 식별자 우선, fallback은 정확한 프로젝트 주소.
+const endpoint=()=>{const u=(typeof SUPABASE_URL==='string'&&SUPABASE_URL)||(typeof root.SUPABASE_URL==='string'&&root.SUPABASE_URL)||'https://snvzwrexuqavnfvzgxqj.supabase.co';return u+'/functions/v1/beagu-level-api';};
 function emit(loaded){try{root.dispatchEvent(new CustomEvent('beagu:promotion-extended',{detail:{loaded:!!loaded}}));}catch(_){}}
 function removeTags(doc){
  if(!doc||!doc.querySelectorAll)return;

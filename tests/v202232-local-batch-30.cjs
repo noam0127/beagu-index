@@ -101,7 +101,8 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
   const popup = read('js/beagu-member-fix-popup-v1.js');
   const home = read('home.html');
   check('home 팝업 스크립트: 기존 긴 목록 안내 제거 · 「회원번호 찾기 →」 버튼으로 전용 창 열기', !popup.includes('회원증이 안 보이던 문제') && popup.includes('회원번호를 잊으셨나요?') && popup.includes('id="beaguMemberFixPopupFind"') && popup.includes('openFinder()'));
-  check('home.html: 팝업 스크립트 키 20261228-v202232 (dialog 정적 마크업은 유지)', home.includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202232') && home.includes('<dialog id="beaguMemberFixPopup"'));
+  check('home.html: 팝업 스크립트 키 20261228-v202233 (dialog 정적 마크업은 유지)', home.includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202233') && home.includes('<dialog id="beaguMemberFixPopup"'));
+  check('v2.02.33: 팝업 「회원번호 찾기 →」는 guide popup을 겹쳐 띄우지 않는다(openingFinder 플래그)', popup.includes('let finished = false, openingFinder = false;') && popup.includes('if (openingFinder) return;') && popup.includes('find?.addEventListener(\'click\', () => { openingFinder = true; shut(); openFinder(); });'));
 
   const widget = read('js/beagu-bolly-widget-v1.js');
   check('위젯: beagu:bolly-open-lost 수신 → 재발급 카드에 학교·시기 미리 채움', widget.includes("addEventListener('beagu:bolly-open-lost'") && widget.includes('function openLostFlow(prefillSchool, prefillDate)') && widget.includes("date: prefillDate || ''"));

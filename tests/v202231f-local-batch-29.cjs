@@ -115,6 +115,10 @@ const PUB = JSON.parse(read('data/promotion-designation-2026-v1.json')).designat
   check('client: only decorates cards with accessLevel>=1', js.includes('if(level<1||!id)return false;'));
   check('client: exposes BeaguPromotionExtended', js.includes('root.BeaguPromotionExtended=Object.freeze('));
   check('client: titleFor joins entry titles per badge', js.includes('function titleFor(record,badge)'));
+  // v2.02.33 핫픽스: supabase-config.js의 SUPABASE_URL은 lexical const(window에 없음) — 전역 식별자 우선 + 정확한 fallback URL.
+  check('v2.02.33 client: endpoint prefers global lexical SUPABASE_URL', js.includes("typeof SUPABASE_URL==='string'&&SUPABASE_URL"));
+  check('v2.02.33 client: endpoint falls back to exact project URL', js.includes("'https://snvzwrexuqavnfvzgxqj.supabase.co'") && js.includes("u+'/functions/v1/beagu-level-api'"));
+  check('v2.02.33 client: no empty endpoint bailout on real site', !js.includes("typeof root.SUPABASE_URL==='string'?root.SUPABASE_URL+'/functions/v1/beagu-level-api':''"));
 }
 
 // ── 5. 학교 카드 (js/school-search-card-v1.js) ─────────────────────────────────
@@ -162,15 +166,15 @@ const PUB = JSON.parse(read('data/promotion-designation-2026-v1.json')).designat
   check('report: keeps public-promotion key and promotionLabel2026 fallback string', report.includes("publicKey='public-promotion:'+schoolId+':'+state.tier+':'+extBadges.join(',')") && report.includes("promotionLabel2026(schoolId)||'해당 없음'"));
   check('report: Lv.2 branch appends ext badges to remoteLabel', report.includes('const extBadges2=(window.BeaguPromotionExtended?.get?.(schoolId)?.badges)||[];'));
   check('report: re-renders on beagu:promotion-extended', report.includes("window.addEventListener('beagu:promotion-extended',()=>{if(state.school&&state.tier>=1)renderReportReferenceFacts();});"));
-  check('report: loads promotion module script', report.includes('<script src="js/promotion-designation-extended-v1.js?v=20261228-v202231f"></script>'));
+  check('report: loads promotion module script', report.includes('<script src="js/promotion-designation-extended-v1.js?v=20261228-v202233"></script>'));
 }
 
 // ── 10. 페이지 캐시 키 · 스크립트 태그 ─────────────────────────────────────────
 {
   const home = read('home.html'), lv1 = read('search-lv1.html'), search = read('search.html'), stats = read('statistics.html');
-  check('home loads promotion extended script (defer, before personal-discovery-ui)', home.includes('<script defer src="js/promotion-designation-extended-v1.js?v=20261228-v202231f"></script>\n<script defer src="js/personal-discovery-ui-v1.js?v=20261228-v202231f"></script>'));
+  check('home loads promotion extended script (defer, before personal-discovery-ui)', home.includes('<script defer src="js/promotion-designation-extended-v1.js?v=20261228-v202233"></script>\n<script defer src="js/personal-discovery-ui-v1.js?v=20261228-v202231f"></script>'));
   check('home cache keys: topic rows + school-search-card bumped', home.includes('js/beagu-home-topic-rows-v1.js?v=20261228-v202231f') && home.includes('js/school-search-card-v1.js?v=20261228-v202231f'));
-  check('search-lv1: promotion script + card/level-search keys', lv1.includes('<script src="js/promotion-designation-extended-v1.js?v=20261228-v202231f"></script>') && lv1.includes('js/level-search.js?v=20261228-v202231f') && lv1.includes('js/school-search-card-v1.js?v=20261228-v202231f'));
+  check('search-lv1: promotion script + card/level-search keys', lv1.includes('<script src="js/promotion-designation-extended-v1.js?v=20261228-v202233"></script>') && lv1.includes('js/level-search.js?v=20261228-v202231f') && lv1.includes('js/school-search-card-v1.js?v=20261228-v202231f'));
   check('search/statistics: school-search-card key bumped', search.includes('js/school-search-card-v1.js?v=20261228-v202231f') && stats.includes('js/school-search-card-v1.js?v=20261228-v202231f'));
   for (const p of ['home.html', 'search.html', 'search-lv1.html', 'school-report.html', 'statistics.html']) {
     check(p + ': old school-search-card key gone', !read(p).includes('school-search-card-v1.js?v=20261223-menu-unify-r2'));
