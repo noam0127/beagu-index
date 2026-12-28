@@ -18,7 +18,8 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
  const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.BEAGU_CHROMIUM_PATH?{executablePath:process.env.BEAGU_CHROMIUM_PATH}:{})});
  try{
   for(const width of [320,390,768,1440]){
-   for(const tier of [0,1,2]){
+   for(const tier of [0,1,2,3]){
+    // tier 3은 서버 verify의 expLevel 3(경험치 400 EXP → Lv.3) 응답으로 연출한다.
     const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1});
     try{
      await context.addInitScript(({origin,tier})=>{if(location.origin===origin&&tier)localStorage.setItem('beagu-level-session-v1','a'.repeat(64))},{origin,tier});
@@ -28,7 +29,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
        const headers={'access-control-allow-origin':origin,'access-control-allow-headers':'content-type,x-beagu-session','access-control-allow-methods':'POST,OPTIONS','content-type':'application/json'};
        if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
        const action=route.request().postDataJSON()?.action;
-       if(action==='verify'&&tier&&route.request().headers()['x-beagu-session']==='a'.repeat(64))return route.fulfill({status:200,headers,body:JSON.stringify({level:tier,provisional:false})});
+       if(action==='verify'&&tier&&route.request().headers()['x-beagu-session']==='a'.repeat(64))return route.fulfill({status:200,headers,body:JSON.stringify(tier===3?{level:2,accountLevel:3,expLevel:3,provisional:false}:{level:tier,provisional:false})});
        return route.fulfill({status:401,headers,body:'{}'});
       }
       if(url.pathname.endsWith('/functions/v1/arcade-leaderboard')&&url.hostname.endsWith('.supabase.co')){
@@ -45,12 +46,25 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
       try{return route.fulfill({status:200,contentType:mime[path.extname(relative)]||'application/octet-stream',body:await fs.readFile(path.join(process.cwd(),relative))})}catch{return route.fulfill({status:404,body:''})}
      });
      const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+     const ready=()=>page.waitForFunction(({level,expLevel})=>{const d=document.querySelector('#beaguLevelState')?.dataset;return !!d&&d.level===String(level)&&d.expLevel===String(expLevel)},{level:tier===3?2:tier,expLevel:tier===3?3:0});
      await page.goto(origin+'/games.html');
-     await page.waitForFunction(level=>document.querySelector('#beaguLevelState')?.dataset.level===String(level),tier);
-     assert.equal(await page.locator('article[data-game]').count(),4);
-     if(entryUnified){assert.deepEqual(await page.locator('.playground-primary:visible').allTextContents(),['▶️ PLAY','▶️ PLAY','▶️ PLAY']);assert.deepEqual(await page.locator('.playground-secondary:visible').allTextContents(),['🏆 명예의 전당','🏆 명예의 전당']);assert.equal(await page.locator('[data-game="volleyball"] .playground-multiplayer').innerText(),'다른 사람과 대결');assert.equal(await page.locator('[data-game="survival"] .playground-multiplayer').count(),0);}
+     await ready();
+     // v2.02.31b: 자신의 레벨보다 높은 게임은 🔒 잠금·비활성, 레벨 이하는 ▶️ PLAY 활성, 학급일지는 Lv.3 전용 개발 중 비활성 카드다.
+     const currentLevel=tier===3?3:tier;
+     const locked={survival:currentLevel<1,bollytoss:currentLevel<2};
+     assert.equal(await page.locator('article[data-game]').count(),5);
+     assert.equal(await page.locator('article[data-game]:visible').count(),4);
+     if(entryUnified){assert.deepEqual(await page.locator('.playground-primary:visible').allTextContents(),['▶️ PLAY',locked.survival?'🔒 Lv.1 필요':'▶️ PLAY',locked.bollytoss?'🔒 Lv.2 필요':'▶️ PLAY']);assert.deepEqual(await page.locator('.playground-secondary:visible').allTextContents(),['🏆 명예의 전당','🏆 명예의 전당']);assert.equal(await page.locator('[data-game="volleyball"] .playground-multiplayer').innerText(),'다른 사람과 대결');assert.equal(await page.locator('[data-game="survival"] .playground-multiplayer').count(),0);}
+     for(const [game,req,route] of [['volleyball',0,touchCourt?'teacher-volleyball-duel.html':'teacher-volleyball.html'],['survival',1,'teacher-run.html'],['bollytoss',2,'teacher-bolly-toss.html']]){
+      const card=page.locator('[data-game="'+game+'"]'),isLocked=req>currentLevel;
+      assert.equal(await card.locator('.playground-primary').getAttribute('aria-disabled'),isLocked?'true':null,'lock aria-disabled '+game);
+      assert.equal(await card.locator('.playground-primary').getAttribute('href'),route,'lock href '+game);
+      assert.equal(await card.locator('.playground-lock-hint').count(),isLocked?1:0,'lock hint '+game);
+      assert.equal(await card.locator('.playground-lock-icon').count(),isLocked?1:0,'lock icon '+game);
+     }
      assert.equal(await page.locator('article[data-game="diary"]').count(),0);
-     assert.equal(await page.locator('article[data-status="coming-soon"] a,article[data-status="coming-soon"] button').count(),0);
+     assert.equal(await page.locator('article[data-status="coming-soon"] a,article[data-status="coming-soon"] button:not([disabled])').count(),0);
+     {const diary=page.locator('[data-game="classdiary"]');assert.equal(await diary.locator('.playground-level.level3').innerText(),'Lv.3 이상');assert.equal(await diary.locator('button').isDisabled(),true);assert.equal(await diary.locator('a').count(),0);assert.match(await diary.innerText(),/나의 학급일지[\s\S]*개발 중 · 입장 불가/);}
      if(width>768)await require('./helpers/desktop-menu-contract.cjs').checkDesktopMenu(page);
      else if(await checkPocketMenu(page,width,{active:'play',resize:width===390&&tier===0})){/* new mobile navigation exercised by the shared contract */}
      else if(await page.locator('#beagu-primary-nav').count()){
@@ -73,28 +87,29 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
      assert.ok(dims.scroll<=dims.width+1,'horizontal overflow '+JSON.stringify(dims));assert.equal(dims.columns,width<=600?1:2);
      await page.locator('#beaguLevelState').click();
      await page.locator('#beaguParticipationOverlay').waitFor({state:'visible'});
-     assert.equal(await page.locator('#beaguParticipationTitle').innerText(),tier===2?'회원번호 인증 정보':'회원번호 입력');
+     assert.equal(await page.locator('#beaguParticipationTitle').innerText(),(tier===2||tier===3)?'회원번호 인증 정보':'회원번호 입력');
      await page.keyboard.press('Escape');
      await page.locator('#beaguParticipationOverlay').waitFor({state:'hidden'});
-     for(const [game,route,history] of [['volleyball',touchCourt?'teacher-volleyball-duel.html':'teacher-volleyball.html','volleyball_25'],['survival','teacher-run.html','teacher_run_retirement']]){
+     for(const [game,route,history,minTier] of [['volleyball',touchCourt?'teacher-volleyball-duel.html':'teacher-volleyball.html','volleyball_25',0],['survival','teacher-run.html','teacher_run_retirement',1]]){
       const card=page.locator('[data-game="'+game+'"]');
-      await card.locator('.playground-primary').click();assert.equal(new URL(page.url()).pathname,'/'+route);
-      await page.goto(origin+'/games.html');
+      if(tier<minTier)await card.locator('.playground-primary').click({force:true});else await card.locator('.playground-primary').click();assert.equal(new URL(page.url()).pathname,tier>=minTier?'/'+route:'/games.html');
+      await page.goto(origin+'/games.html');await ready();
       await page.locator('[data-game="'+game+'"] .playground-secondary').click();assert.equal(new URL(page.url()).searchParams.get('game'),history);
-      await page.goto(origin+'/games.html');
+      await page.goto(origin+'/games.html');await ready();
      }
-     await page.locator('[data-game="bollytoss"] .playground-primary').click();assert.equal(new URL(page.url()).pathname,'/teacher-bolly-toss.html');
-     await page.goto(origin+'/games.html');
+     if(tier<2)await page.locator('[data-game="bollytoss"] .playground-primary').click({force:true});else await page.locator('[data-game="bollytoss"] .playground-primary').click();assert.equal(new URL(page.url()).pathname,tier>=2?'/teacher-bolly-toss.html':'/games.html');
+     await page.goto(origin+'/games.html');await ready();
      await page.goto(origin+'/games.html?school_id=7003915');
+     await ready();
      await page.waitForFunction(()=>document.querySelector('#courtExperienceSchool').textContent==='선택 학교 · 검증초등학교');
-     for(const game of ['volleyball','survival']){
+     for(const game of ['volleyball',...(tier>=1?['survival']:[])]){
       const card=page.locator('[data-game="'+game+'"]');
       await card.locator('.playground-primary').click();assert.equal(new URL(page.url()).searchParams.get('school_id'),'7003915');
       await page.waitForFunction(()=>window.selected?.school_id==='7003915');
       assert.equal(await page.locator('#picker').getAttribute('data-school-id'),'7003915');
-      await page.goto(origin+'/games.html?school_id=7003915');
+      await page.goto(origin+'/games.html?school_id=7003915');await ready();
      }
-     await page.goto(origin+'/games.html?school_id=invalid');
+     await page.goto(origin+'/games.html?school_id=invalid');await ready();
      assert.equal(await page.locator('#courtExperienceSchool').isVisible(),false);
      assert.equal(new URL(await page.locator('[data-game="volleyball"] .playground-primary').getAttribute('href'),origin).searchParams.has('school_id'),false);
      assert.deepEqual(errors,[]);console.log('PASS viewport='+width+' tier='+tier);

@@ -20,3 +20,16 @@ body.beagu-page-playground{margin:0;background:#f4f7fc;color:#20304a;font-family
 /* v2.02.30d: Lv.2 전용 게임 「볼리 토스」 표지 — 다른 게임 카드와 같은 형식, PLAY 버튼 하나는 한 줄 전체 차지 */
 .playground-bollytoss .playground-art{background:linear-gradient(145deg,#fff3d9,#ffe4c0)}
 .playground-bollytoss .playground-actions{grid-template-columns:1fr}
+
+/* v2.02.31b: Lv.3 전용 「나의 학급일지」(개발 중) 표지 — 다른 게임 카드와 같은 형식, 입장 버튼은 비활성 */
+.level3{background:#fff2ce;color:#7a5200}
+.playground-classdiary .playground-art{background:linear-gradient(145deg,#ffe9ef,#ffd1de)}
+.playground-content button.playground-pending{width:100%;min-height:44px;border:0;font-family:inherit;font-size:14px;font-weight:700;cursor:not-allowed}
+
+/* v2.02.31b: 자신의 레벨보다 높은 게임 카드 — 자물쇠 아이콘·흐린 표지·잠긴 PLAY·레벨 올리기 안내 */
+.playground-card.is-level-locked{background:#fbfcfe}
+.playground-card.is-level-locked .playground-art{position:relative;opacity:.62;filter:grayscale(.45)}
+.playground-lock-icon{position:absolute;inset:0;display:grid;place-items:center;font-size:46px;line-height:1;filter:none;opacity:.95}
+.playground-content .playground-lock-hint{margin:0;padding:9px 11px;border-radius:10px;background:#f3f6fa;color:#56687f;font-size:12.5px;line-height:1.55;word-break:keep-all}
+.playground-content .playground-lock-hint a{color:#2356b8;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.playground-actions .playground-primary[aria-disabled="true"]{background:#dfe6ef;color:#5b6b80;cursor:not-allowed}

@@ -29,7 +29,7 @@ const levels = read('levels.html');
 const cardMatch = games.match(/<article[^>]*data-game="bollytoss"[\s\S]*?<\/article>/);
 check('games.html: 볼리 토스 카드 1장', !!cardMatch && (games.match(/data-game="bollytoss"/g) || []).length === 1);
 const card = cardMatch ? cardMatch[0] : '';
-check('카드: 다른 게임과 같은 playground-card 형식 + available', card.startsWith('<article class="playground-card playground-bollytoss" data-game="bollytoss" data-status="available">'));
+check('카드: 다른 게임과 같은 playground-card 형식 + available', card.startsWith('<article class="playground-card playground-bollytoss" data-game="bollytoss" data-status="available" data-required-level="2">'));
 check('카드: 표지 구성(art → content → tags → h3 → p → actions)', /^<article[^>]*><div class="playground-art" aria-hidden="true">[^<]+<\/div><div class="playground-content"><div class="playground-tags">/.test(card) && /<\/div><h3>볼리 토스<\/h3><p>[^<]+<\/p><div class="playground-actions">/.test(card) && card.endsWith('</div></div></article>'));
 check('카드: 장르 「스포츠 · 토스」', card.includes('<span class="playground-genre">스포츠 · 토스</span>'));
 check('카드: Lv.2 배지(playground-level level2 「Lv.2 이상」) + 인증 필요', card.includes('<span class="playground-level level2">Lv.2 이상</span><span>인증 필요</span>'));
@@ -48,7 +48,7 @@ check('카드: 표지 형식 비교 — survival 카드와 같은 구조(장르�
   return surv && skeleton(surv) === skeleton(card);
 })());
 check('CSS: level2 배지 스타일 존재 · 볼리 토스 PLAY 한 줄 전체', css.includes('.level2{background:#f0e8ff;color:#6339a6}') && css.includes('.playground-bollytoss .playground-actions{grid-template-columns:1fr}'));
-check('games.html: playground css 캐시 키 갱신 20261227-v202230d', games.includes('styles/beagu-playground-v1.css?v=20261227-v202230d') && !games.includes('beagu-playground-v1.css?v=1290708'));
+check('games.html: playground css 캐시 키 갱신 20261228-v202231b(배치 25차)', games.includes('styles/beagu-playground-v1.css?v=20261228-v202231b') && !games.includes('beagu-playground-v1.css?v=1290708'));
 check('levels.html: 「Lv.2 전용 게임 이용」 문구 그대로', levels.includes('<li>Lv.2 전용 게임 이용</li>'));
 
 // ── 2) teacher-bolly-toss.html 페이지 ────────────────────────────────

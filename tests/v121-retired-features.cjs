@@ -14,10 +14,12 @@ const publicFiles=archive.filter(p=>/^(?:[^/]+\.html|js\/[^/]+\.(?:js|html)|go\/
 const violations=[];
 for(const p of publicFiles){
  const s=read(p);
- const patterns=[/teacher-diary|playground-diary|data-game=["']diary["']|학급일지/i,/(?:src|href)\s*=\s*["'][^"']*(?:js\/(?:postit|class-diary|challenge-level3-v1|challenge-member-auth-v1|beagu-admin-members-v1)|styles\/(?:postit|class-diary|challenge-member-auth-v1)|postit\.html|teacher-class-diary[^"']*\.html|challenge\.html#level3)[^"']*["']/i,/\bsignInWithOAuth\s*\(|\bsignUp\s*\(/,/\/functions\/v1\/(?:beagu-postit-api-v1|beagu-admin-members-v1|class-diary-[\w-]+)/i,/\bid=["'](?:comparePostit|reportPostitLink|level3-account|level3Form|beaguAccountEntry|postitSmsPhone|challengeMemberSmsPhone)["']/i];
+ const patterns=[/teacher-diary|playground-diary|data-game=["']diary["']/i,/(?:src|href)\s*=\s*["'][^"']*(?:js\/(?:postit|class-diary|challenge-level3-v1|challenge-member-auth-v1|beagu-admin-members-v1)|styles\/(?:postit|class-diary|challenge-member-auth-v1)|postit\.html|teacher-class-diary[^"']*\.html|challenge\.html#level3)[^"']*["']/i,/\bsignInWithOAuth\s*\(|\bsignUp\s*\(/,/\/functions\/v1\/(?:beagu-postit-api-v1|beagu-admin-members-v1|class-diary-[\w-]+)/i,/\bid=["'](?:comparePostit|reportPostitLink|level3-account|level3Form|beaguAccountEntry|postitSmsPhone|challengeMemberSmsPhone)["']/i];
  for(const pattern of patterns){const m=s.match(pattern);if(m)violations.push({path:p,match:m[0].slice(0,180)});}
 }
 assert.deepEqual(violations,[],'retired entry point or collection code survives');
+// v2.02.31b: 플레이 허브의 「나의 학급일지」는 Lv.3 전용 개발 중(입장 불가) 카드 한 장뿐이다 — 종료된 학급일지 진입점·자산은 되살아나지 않는다.
+{const mentions=publicFiles.filter(p=>/학급일지/.test(read(p)));assert.deepEqual(mentions,['games.html'],'only the play hub names the new class diary card');const card=(read('games.html').match(/<article[^>]*data-game="classdiary"[\s\S]*?<\/article>/)||[''])[0];assert.match(card,/data-status="coming-soon"/);assert.match(card,/data-required-level="3"/);assert.doesNotMatch(card,/<a\b|<iframe\b|teacher-class-diary/);}
 for(const p of ['challenge.html','school-report.html','statistics.html','index.html','teacher-run.html','teacher-volleyball.html']){
  assert.match(read(p),/beagu-participation-auth-v2\.js/,'shared participation code lost '+p);
 }
