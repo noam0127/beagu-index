@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-28T11:20:00.000Z",
- "round": "round142",
+ "updatedAt": "2026-12-28T11:32:47.372Z",
+ "round": "round143",
  "passRatePct": 100,
  "passIds": [
   "G001",
@@ -2574,6 +2574,26 @@
   "R142_G_US_NOT_SC4",
   "R142_G_US_NOT_SICK1",
   "R142_G_US_NOT_SICK2",
-  "R142_G_US_NOT_SICK3"
+  "R142_G_US_NOT_SICK3",
+  "R143_SC_Q01",
+  "R143_SC_Q02",
+  "R143_SC_Q03",
+  "R143_SC_Q04",
+  "R143_SC_Q05",
+  "R143_SC_Q06",
+  "R143_SC_Q07",
+  "R143_SC_Q08",
+  "R143_SC_Q09",
+  "R143_SC_Q10",
+  "R143_SC_Q11",
+  "R143_SC_Q12",
+  "R143_SC_Q13",
+  "R143_SC_Q14",
+  "R143_G_SC_NOT_RATIO1",
+  "R143_G_SC_NOT_SIZE1",
+  "R143_G_SC_NOT_TABLE1",
+  "R143_SC_Q15",
+  "R143_SC_Q16",
+  "R143_SC_Q17"
  ]
 }
