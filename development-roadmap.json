@@ -8553,6 +8553,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 379,
+      "version": "v2.02.32",
+      "name": "별빛교직을 달리는 코트",
+      "scope": "별빛교직을 달리는 코트 · 험난한 교직생활에서 학교를 고르면 ‘별빛교직’ 개인전이 먼저 보입니다. 담임 여울과 함께 다섯 고비를 넘어 62세 정년까지 달려 보세요. 한 손가락이나 방향키·WASD로 움직입니다. 인물 도감에 여섯 사람과 보스 다섯의 취미를 담았습니다. 기존 티쳐런도 그대로 즐길 수 있습니다. 별빛교직은 기기에 최고점만 저장하며 공식 순위·경험치·배구공 보상과 연결되지 않습니다.",
+      "scope_type": "teacher-run-starlight-local",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v202232-teacher-run-starlight-solo",
+      "baseline_sha": "fa0707f0e72b96efe4fad519bd4224e76af3d22b",
+      "dependencies": [
+        "v2.02.31"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
