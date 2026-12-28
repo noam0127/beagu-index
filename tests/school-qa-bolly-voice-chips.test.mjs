@@ -5101,3 +5101,59 @@ test("134회차: #1211 부담 학급 담임 가산 속도·상한 · #1212 연�
   assert.ok(!getAssistantSystems().join("\n").includes("[부담 학급 담임 가산의 속도와 상한 —"));
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
+
+
+
+test("135회차: #1226 지역 평균≠전형적 학교 경험 · #1229 늘봄지원실장 복귀 처우 · 🧠 배치 138 현장 표현 · #1251/#1254 Lv.1 잠금 안내 · 토스 종료하기 FAQ", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-28T10:30:00+09:00";
+  // ① #1226
+  resetEdgeHarness();
+  const avg1 = await askEdge("이 지역 평균이 70점이면 대부분 학교가 70점 근처겠죠? 제가 갈 학교도 그쯤일까요?", { level: 1, aiLevel: "basic" });
+  assert.equal(avg1.data.status, "service_answer");
+  assert.equal(avg1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[지역 평균은 전형적인 학교의 경험이 아니다 — 평균·중앙값·분포를 나눠 읽는다(뮤즈 훈련 2026-12-28 07:31)]"));
+  assert.ok(String(avg1.data.message ?? "").includes("평균은 소수 학교의 아주 높거나 낮은 값에 끌려갈 수 있어서"));
+  assert.ok(String(avg1.data.message ?? "").includes("평균은 값들의 합을 개수로 나눈 값이고, 중앙값은 크기순으로 놓았을 때 가운데 값이에요."));
+  assert.equal(avg1.data.follow_ups?.[0]?.label, "평균과 중앙값의 차이");
+  // ② #1229
+  resetEdgeHarness();
+  const nb1 = await askEdge("전남에서 늘봄전담실장 2년 하고 돌아오는데 부가점도 받고 유예도 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(nb1.data.status, "service_answer");
+  assert.equal(nb1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[늘봄지원실장(늘봄전담실장) 복귀 처우 — 시도마다 정반대다"));
+  assert.ok(String(nb1.data.message ?? "").includes("전남은 임기만료자 중 전보 유예를 하지 않은 사람에게 부가점"));
+  assert.equal(nb1.data.follow_ups?.[0]?.label, "전남 부가점·유예 택일");
+  resetEdgeHarness();
+  const nb2 = await askEdge("경기 늘봄전담실장 끝나면 원하는 학교로 바로 전보되나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(nb2.data.message ?? "").includes("경기는 2027학년도부터 임기를 마치고 원 직위로 전직한 늘봄전담실장에게 근무년수 50%를 전보 가산으로 주고"));
+  // ③ 🧠 배치 138
+  resetEdgeHarness();
+  const b1 = await askEdge("경기의 한 학교는 교사 의견 반영이 부족하고 수직적 학교 문화가 존재하며 학교 민주주의가 역행하고 있다고 적었어요. 학교장 주도의 교육과정이 운영되고 있다고 합니다.", { level: 1, aiLevel: "basic" });
+  assert.equal(b1.data.status, "service_answer");
+  assert.equal(b1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 138 — 학교 민주주의 역행·수직적 문화·학교장 주도 교육과정"));
+  assert.ok(String(b1.data.message ?? "").includes("의견 반영 부족·수직적 학교 문화·일방적 운영·학교 민주주의 역행은"));
+  assert.equal(b1.data.follow_ups?.[0]?.label, "수직적 문화·민주주의 역행 확인");
+  resetEdgeHarness();
+  const b2 = await askEdge("서울의 한 학교는 동료 분위기는 양호하지만 학부모의 악성 민원이 다수 발생하고, 업무량이 많으며 부장과 소수의 계원이 과도한 업무를 처리합니다. 교실 급식이 이루어지고 1·2학년은 돌봄 교실 사용으로 인해 방과후 교실을 제공해야 합니다.", { level: 1, aiLevel: "basic" });
+  assert.ok(String(b2.data.message ?? "").includes("악성 민원·학생·학부모 민원·학교폭력 신고가 많으면"));
+  assert.equal(b2.data.follow_ups?.[0]?.label, "악성 민원 응대 분담");
+  // ④ Lv.1 잠금 안내(정오 후)
+  resetEdgeHarness();
+  const r1 = await askEdge("해강초 기관보고서 내용 알려줘", { level: 0, aiLevel: "basic" });
+  assert.equal(r1.data.status, "level_locked");
+  assert.ok(String(r1.data.message ?? "").includes("개인회원 Lv.1부터 열려요(회원증을 만드는 것만으로는 Lv.1이 열리지 않아요)"));
+  assert.ok(String(r1.data.message ?? "").includes("2026 조사 1스테이지(13문항)를 마쳐 경험치(EXP) 100 이상을 채우면 Lv.1이 되고"));
+  assert.ok(!String(r1.data.message ?? "").includes("교사 인증"));
+  resetEdgeHarness();
+  const r2 = await askEdge("해강초 기관보고서 내용 알려줘", { level: 0, aiLevel: "basic", body: { identity_notice_shown_kind: "anonymous" } });
+  assert.equal(r2.data.status, "level_locked");
+  assert.ok(String(r2.data.message ?? "").includes("회원증(회원번호)을 만들면 Lv.0으로 시작하고, 회원증 발급만으로는 Lv.1이 열리지 않아요."));
+  assert.ok(String(r2.data.message ?? "").includes("설문 1스테이지 13문항 완료 시 경험치 100·배구공 100 적립"));
+  // ⑤ 토스 종료하기 FAQ
+  resetEdgeHarness();
+  const t1 = await askEdge("종료하기 버튼이 모바일에서는 안보여", { level: 2, aiLevel: "smart" });
+  assert.equal(t1.data.status, "service_answer");
+  assert.equal(t1.data.title, "토스 게임 종료하기 버튼이 모바일에서 안 보여요");
+  assert.ok(String(t1.data.message ?? "").includes("「종료하기」 버튼"));
+});
