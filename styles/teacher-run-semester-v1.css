@@ -190,3 +190,35 @@ html body #teacher-run-protected #semester .term-catalog .cast-portrait{
  #semester .cast-facts{flex-direction:column}
  #semester .cast-facts p+p::before{display:none}
 }
+
+/* A selection affects the portrait and dialogue only. */
+#semester [data-id="player"]{font-style:normal;white-space:nowrap}
+#semester .choosing{width:min(100%,464px);padding:20px}
+#semester .choosing h2{font-size:25px;margin:4px 0 14px}
+#semester .faculty-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#semester .faculty-grid button{transition:none!important;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:5px 0 9px;min-width:0;font-size:14px;background:#152441;border:2px solid #435577;letter-spacing:-.025em}
+html body #semester .faculty-grid canvas{display:block;width:68px!important;height:68px!important;margin:0!important;border:0!important;box-shadow:none!important;background:none!important;pointer-events:none}
+#semester .faculty-grid button[aria-pressed=true]{color:var(--person);border-color:var(--person);background:#24365d}
+#semester .faculty-grid button[aria-pressed=true]::after{content:"✓";position:absolute;right:5px;top:3px;font-size:15px}
+#semester .faculty-bio{margin:12px 0 9px;min-height:78px;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:14px;background:#101d39;color:#eef3ff;padding:9px 12px;border-radius:12px;line-height:1.45}
+#semester .faculty-bio strong{color:var(--person);font-size:14px}
+#semester .choosing p{line-height:1.55;font-size:13px;margin-bottom:14px}
+@media(max-width:365px),(max-height:660px){
+ #semester .choosing{padding:12px}
+ #semester .choosing h2{font-size:20px;margin:3px 0 9px}
+ #semester .faculty-grid{gap:5px}
+ #semester .faculty-grid button{font-size:12px;padding:3px 0 5px}
+ html body #semester .faculty-grid canvas{width:49px!important;height:49px!important}
+ #semester .faculty-bio{min-height:72px;font-size:13px;margin:7px 0;padding:6px}
+ #semester .choosing p{font-size:12px;margin:0 0 9px}
+}
+@media(max-height:500px) and (min-width:500px){
+ #semester .choosing{width:min(100%,740px);display:grid;grid-template-columns:1.25fr 1fr;column-gap:12px;align-items:center;padding:10px}
+ #semester .choosing>span,#semester .choosing h2,#semester .choosing p,#semester .choosing .term-actions,#semester .choosing #cast-link{grid-column:2}
+ #semester .faculty{grid-column:1;grid-row:1/6}
+ #semester .faculty-bio{margin:6px 0 0}
+ #semester .choosing>span{font-size:11px;letter-spacing:0}
+ #semester .choosing #cast-link{margin-top:4px}
+ #semester .choosing h2{margin:0 0 4px}
+}
+#semester .faculty-bio span,#semester .cast-text [data-id="tale"],#semester .term-card [data-id="desc"]{text-wrap:balance}

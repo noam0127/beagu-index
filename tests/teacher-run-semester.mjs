@@ -101,9 +101,25 @@ for(const tier of levels){
 
 const cast=globalThis.TeacherCast;
 assert.equal(cast.book.length,11);
-assert.deepEqual(cast.book.map(b=>b.n),["우리 반 담임","만년 6부장","밀린 공문","교감 선생님","추가 안건","학부모","부재중 전화","우리 반 반장","인원 점검","옆 반 선생님","생기부 마감"]);
+assert.deepEqual(cast.book.map(b=>b.n),["지민 선생님","현우 선생님","밀린 공문","수경 선생님","추가 안건","민서 선생님","부재중 전화","준호 선생님","인원 점검","은정 선생님","생기부 마감"]);
 assert.deepEqual(cast.book.map(b=>b.index),[5,0,0,1,1,2,2,3,3,4,4]);
 assert.equal(cast.people.length,6);
+assert.equal(cast.teachers.length,6);
+for(const key of ["n","role","hobby","like","goal","last","index"]){
+ assert.equal(new Set(cast.teachers.map(b=>b[key])).size,6,key);
+}
+for(const b of cast.teachers){
+ assert.match(b.n,/^[가-힣]{2} 선생님$/);
+ assert.ok(b.human && b.goal.length<=34 && b.last.length<=30);
+ for(const [t,answer] of [[2,5],[32,35],[82,85],[132,135],[183,187]]){
+   const first=cast.storyFrame(phase(t),t,b),second=cast.storyFrame(phase(answer),answer,b);
+   assert.notEqual(first.who,second.who);
+   assert.ok([first.who,second.who].includes(b));
+   assert.equal(first.heading,first.who.n);
+   assert.equal(second.heading,second.who.n);
+ }
+}
+console.log("PASS six teachers, distinct profiles and 30 two-speaker scenes");
 assert.equal(cast.chapters.length,5);
 assert.equal(new Set(cast.book.flatMap(x=>[x.enter,x.exit])).size,22);
 const seen=new Set();

@@ -91,23 +91,7 @@
       canvas.style.setProperty("height", (H*css)+"px", "important");
       return css;
     }
-    const sprite = [
-      "     aaaaaa    ",
-      "   aabbbbbaa   ",
-      "  abbbbbbbbba  ",
-      "  abbbaabbbaa  ",
-      "  abaaccaacba  ",
-      "  abcccccceca  ",
-      "  accecccceca  ",
-      "   accccccca   ",
-      "  ddaafffaad   ",
-      " ddggfffffgga  ",
-      " adggfffffgga  ",
-      " accgaaaaagca  ",
-      "  aahhhhhhaa   "
-    ];
-    const ink = {a:"#0b1430",b:"#553551",c:"#ffd5b2",d:"#ff8659",e:"#2a1734",f:"#fff7d5",g:"#63e3dc",h:"#335589"};
-    function teacher(s) {
+    function teacher(s,hero) {
       const c = ctx;
       c.save(); c.translate(s.x,s.y);
       if (s.shield || s.inv) {
@@ -120,11 +104,7 @@
       for (let i=0;i<3;i++) c.fillRect(-4+i*4,16+((i===1?6:0)+stride),1.5,6);
       c.fillStyle="#ffeecc"; c.fillRect(-6,7+stride,4,5);c.fillRect(2,7-stride,4,5);
       if (s.inv) c.globalAlpha = .65;
-      sprite.forEach((row,y)=>{
-        for(let x=0;x<row.length;x++) if(row[x]!==" ") {
-          c.fillStyle=ink[row[x]]; c.fillRect(x*2-15,y*2-19,2.1,2.1);
-        }
-      });
+      root.TeacherCast.paint(c,hero.index,0,-8,37,true);
       c.globalAlpha=1;
       circle(c,0,0,6,"#061831"); circle(c,0,0,4.6,"#65ffe4");
       circle(c,0,0,3.7,"#03434f"); circle(c,0,0,3,"#fff");
@@ -158,7 +138,7 @@
       }
       c.restore();
     }
-    function draw(game) {
+    function draw(game,hero=root.TeacherCast.teachers[0]) {
       const {s,path} = game, p=s.phase,c=ctx;
       if(lastSky!==p.index){backdrop=sky(p.index);lastSky=p.index;}
       c.setTransform(1,0,0,1,0,0);c.drawImage(backdrop,0,0);
@@ -172,7 +152,7 @@
         c.fillStyle="#70d7ed58"; c.fillRect(2,y,2,10);c.fillRect(W-4,y,2,10);
       }
       const cast=root.TeacherCast, member=cast.chapters[p.index];
-      const frame=cast.storyFrame(p,s.time);
+      const frame=cast.storyFrame(p,s.time,hero);
       if(frame || p.boss){
         c.save();
         if(frame){
@@ -215,7 +195,7 @@
         }
       }
       c.globalAlpha=1;
-      teacher(s);
+      teacher(s,hero);
     }
     return {draw,resize};
   }

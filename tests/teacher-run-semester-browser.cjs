@@ -352,7 +352,7 @@ async function retire(){
     }
     if([2,5,19,29,131,135,181,183,187].includes(target)){
      const line=await p.evaluate(()=>TeacherCast.storyFrame(matchState.s.phase,matchState.s.time)?.line);
-     if(target===183)assert.equal(await p.evaluate(()=>TeacherCast.storyFrame(matchState.s.phase,matchState.s.time).heading),"옆 반 선생님");
+     if(target===183)assert.equal(await p.evaluate(()=>TeacherCast.storyFrame(matchState.s.phase,matchState.s.time).heading),"은정 선생님");
      assert.ok(line);log("PASS story",target,line);
     }
     await f.shot("phase"+target);
@@ -360,10 +360,46 @@ async function retire(){
   const result=await match(p);
   assert.ok(result.win&&result.age===62&&result.tick===11400);
   assert.match(await p.locator("#term-title").textContent(),/정년 달성/);
-  assert.match(await ctl(p,"desc").innerText(),/옆 반 선생님/);
+  assert.match(await ctl(p,"desc").innerText(),/지민 선생님/);
   assert.equal(await p.evaluate(()=>Number(localStorage.getItem("beagu.teacher.semester.v2.hard"))),result.score);
   log("PASS 190s retirement via relative moves",result);
   await f.done();
+}
+async function faculty(){
+ const names=["지민 선생님","현우 선생님","수경 선생님","민서 선생님","준호 선생님","은정 선생님"];
+ for(const [width,height] of [[320,568],[568,320],[390,844],[844,390],[1366,768]]){
+  const f=await fixture(width,height,{tier:"extreme",manual:true}),p=f.page;
+  await p.goto(ready);await p.locator("#semester-entry").tap();
+  const choices=p.locator(".faculty-grid button");
+  assert.deepEqual(await choices.allTextContents(),names);
+  for(let i=0;i<6;i++){
+   const who=await p.evaluate(i=>TeacherCast.teachers[i],i);
+   if(width<1000)await choices.nth(i).tap();else await choices.nth(i).click();
+   assert.equal(await p.locator('.faculty-grid [aria-pressed=true]').textContent(),names[i]);
+   assert.equal(await ctl(p,"post").innerText(),who.role);
+   assert.equal(await ctl(p,"reason").innerText(),"“"+who.goal+"”");
+   assert.equal(await ctl(p,"player").textContent(),who.n);
+   const fits=await p.evaluate(()=>{
+    const items=document.querySelectorAll(".choosing,.choosing button,.faculty-bio,.choosing p,.faculty-grid canvas");
+    return [...items].every(n=>{const r=n.getBoundingClientRect();
+     return r.left>=-.5&&r.top>=-.5&&r.right<=innerWidth+.5&&r.bottom<=innerHeight+.5&&r.width>0&&r.height>0&&n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1;
+    });
+   });
+   assert.ok(fits,JSON.stringify({width,height,i}));
+   if(i===0||i===2||i===5)await f.shot("choose-"+width+"-"+i);
+   await ctl(p,"book").click();
+   assert.equal(await p.locator("#cast-title").innerText(),who.n);
+   await ctl(p,"return").click();
+  }
+  await ctl(p,"go").click();await advance(p,2100,50);
+  await ctl(p,"pause").click();assert.match(await ctl(p,"tag").textContent(),/은정 선생님/);
+  await ctl(p,"go").click();await advance(p,12000,50);
+  assert.ok((await match(p)).done);
+  await ctl(p,"go").click();await advance(p,300,50);
+  assert.equal(await ctl(p,"player").textContent(),names[5]);
+  assert.ok(!(await match(p)).done);
+  await f.done();log("PASS six choices, bios, teacher-specific gallery, pause and retry",width);
+ }
 }
 async function gallery(){
   for(const [width,height] of [[320,568],[568,320],[390,844],[1366,768]]){
@@ -413,7 +449,7 @@ async function gallery(){
 async function run(){
   browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,headless:true,args:["--disable-gpu","--disable-dev-shm-usage"]});
   try{
-    for(const job of [gallery,routes,mobileHome,touch,access,fallback,embed,controlled,retire]){
+    for(const job of [faculty,gallery,routes,mobileHome,touch,access,fallback,embed,controlled,retire]){
       if(process.argv[2]&& !process.argv.slice(2).includes(job.name))continue;
       try{await job();}catch(e){console.error("FAIL",job.name,e);process.exitCode=1;}
     }

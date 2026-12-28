@@ -1,29 +1,33 @@
-/* 별빛교직 · 학교 사람들과 다섯 고비. Original vector puppets, no images or font glyphs. */
+/* 별빛교직 · 여섯 초등교사의 정년 도전. Original vector puppets, no images or font glyphs. */
 (function(root){
  "use strict";
  const book=[
   {
-    "n": "우리 반 담임",
-    "role": "24세 임용",
-    "card": "첫해엔 종례만 무사히 마쳐도 뿌듯했다.",
-    "prop": "머그잔",
-    "hobby": "교실 꾸미기",
-    "like": "종례 후 커피",
-    "enter": "얘들아, 반가워!",
-    "exit": "마지막 종례를 마쳤어요.",
+    "n": "지민 선생님",
+    "role": "신규 교사 · 1학년 담임",
+    "card": "아직은 종례만 무사히 마쳐도 한숨 돌린다.",
+    "prop": "그림책",
+    "hobby": "그림책 고르기",
+    "like": "아침 독서",
+    "goal": "해마다 아이들이 한글을 떼는 걸 지켜보고 싶어요.",
+    "enter": "오늘은 누가 읽어 볼까?",
+    "exit": "잘 읽었어. 다음 쪽도 읽어 볼까?",
+    "last": "마지막 책은 아이들이 읽어 줬어요.",
     "human": true,
     "index": 5
   },
   {
-    "n": "만년 6부장",
-    "role": "동학년",
-    "card": "해마다 저학년을 써 내도 또 6학년이다.",
-    "prop": "출석부",
+    "n": "현우 선생님",
+    "role": "만년 6부장 · 6학년 담임",
+    "card": "희망 학년에 늘 저학년을 써 내지만 또 6학년이다.",
+    "prop": "졸업 앨범",
     "hobby": "학급 사진 찍기",
-    "like": "졸업식",
-    "enter": "공문 보셨어요?",
-    "reply": "제가 취합할게요.",
-    "exit": "기한 안에 보냈네요.",
+    "like": "졸업생의 방문",
+    "goal": "졸업한 아이들이 찾아오면 제가 맞아 주고 싶어요.",
+    "enter": "졸업 앨범 사진, 다 모였어요?",
+    "reply": "한 반만 더 받으면 돼요.",
+    "exit": "마감 전에 보냈네요.",
+    "last": "첫 제자가 꽃을 들고 왔어요.",
     "human": true,
     "index": 0
   },
@@ -42,15 +46,17 @@
     "index": 0
   },
   {
-    "n": "교감 선생님",
-    "role": "공개 수업",
-    "card": "신규 선생님 공개 수업엔 꼭 맨 뒤에 앉는다.",
-    "prop": "수업 참관록",
-    "hobby": "동화 구연",
-    "like": "아침 독서",
-    "enter": "공개 수업은 금요일 어때요?",
-    "reply": "그날은 두 반이 겹쳐요.",
-    "exit": "그럼 목요일로 하죠.",
+    "n": "수경 선생님",
+    "role": "선배 교사 · 연구부장",
+    "card": "후배의 첫 공개 수업 땐 맨 뒤에서 고개를 끄덕여 준다.",
+    "prop": "수업 수첩",
+    "hobby": "수업 일지 쓰기",
+    "like": "수업 나눔",
+    "goal": "신규 때 받은 도움을 후배들에게 돌려주고 싶어요.",
+    "enter": "공개 수업, 어느 반부터 할까요?",
+    "reply": "제가 먼저 해 볼게요.",
+    "exit": "그날 맨 뒤에 앉아 있을게요.",
+    "last": "오늘은 후배가 제 수업을 보러 왔어요.",
     "human": true,
     "index": 1
   },
@@ -69,15 +75,17 @@
     "index": 1
   },
   {
-    "n": "학부모",
-    "role": "상담 주간",
-    "card": "담임에게 보낼 문자는 꼭 소리 내 읽어 본다.",
-    "prop": "알림장",
-    "hobby": "그림책 읽어 주기",
-    "like": "하굣길 대화",
-    "enter": "지금 통화 괜찮으세요?",
-    "reply": "네, 말씀하세요.",
-    "exit": "상담 때 뵐게요.",
+    "n": "민서 선생님",
+    "role": "첫 보직 · 생활부장",
+    "card": "부탁을 거절 못 해 덜컥 생활부장을 맡았다.",
+    "prop": "상담 수첩",
+    "hobby": "학급 놀이 찾기",
+    "like": "쉬는 시간",
+    "goal": "다퉜던 아이들이 다시 어울려 놀면 힘이 나요.",
+    "enter": "상담할 때 같이 있을까요?",
+    "reply": "네, 옆에 계셔 주세요.",
+    "exit": "내일 두 아이와 얘기해 봐요.",
+    "last": "그때 다툰 둘이 나란히 찾아왔어요.",
     "human": true,
     "index": 2
   },
@@ -96,15 +104,17 @@
     "index": 2
   },
   {
-    "n": "우리 반 반장",
-    "role": "6학년",
-    "card": "버스에 탄 친구들을 세다 늘 자기를 빼먹는다.",
-    "prop": "체험학습 명단",
-    "hobby": "학급 신문 만들기",
-    "like": "자리 바꾸기",
-    "enter": "한 명이 안 탔어요!",
-    "reply": "너까지 세면?",
-    "exit": "저까지 스물넷이에요!",
+    "n": "준호 선생님",
+    "role": "체육 전담 첫해",
+    "card": "아침잠이 많아 늘 지각을 간신히 면한다.",
+    "prop": "호루라기",
+    "hobby": "교직원 배구",
+    "like": "운동장 수업",
+    "goal": "체육을 싫어하던 아이가 먼저 공을 잡으면 신나요.",
+    "enter": "버스마다 인원 확인하셨죠?",
+    "reply": "한 번 더 세어 볼게요.",
+    "exit": "다 탔습니다. 출발하죠!",
+    "last": "마지막 수업은 아이들과 한 팀으로 뛰었어요.",
     "human": true,
     "index": 3
   },
@@ -123,15 +133,17 @@
     "index": 3
   },
   {
-    "n": "옆 반 선생님",
-    "role": "동학년 교사",
-    "card": "수업이 끝나면 옆 반 몫까지 커피를 두 잔 내린다.",
+    "n": "은정 선생님",
+    "role": "복직한 3학년 담임",
+    "card": "종례 후엔 옆 반 몫까지 커피를 두 잔 내린다.",
     "prop": "커피 두 잔",
     "hobby": "교실 화분 가꾸기",
     "like": "동학년 수다",
+    "goal": "동학년과 다음 수업을 짜는 게 아직도 재밌어요.",
     "enter": "커피 한잔하세요.",
     "reply": "고마워요. 곧 끝나요.",
-    "exit": "그동안 애쓰셨어요.",
+    "exit": "오늘은 제가 커피 살게요.",
+    "last": "오늘은 옆 반에서 커피를 가져왔네요.",
     "human": true,
     "index": 4
   },
@@ -150,20 +162,23 @@
     "index": 4
   }
 ];
+ const teachers=book.filter(c=>c.human);
  const people=book.filter(c=>c.human).sort((a,b)=>a.index-b.index).map(c=>[c.n,c.role,c.enter,c.exit]);
  const chapters=book.filter(c=>!c.human).map((b,i)=>({...b,name:b.n,quote:b.enter,friend:people[i],partner:book[2*i+1]}));
- function storyFrame(p,t){
+ function storyFrame(p,t,hero=teachers[0]){
    const i=p.index,b=chapters[i],a=b.partner,age=t-p.start;
+   // A teacher can lead their own scene. A colleague then answers.
+   const responder=hero===a?teachers[0]:hero;
    if(p.warning)return {who:b,heading:"!  "+b.n+"  ·  "+b.move,line:b.enter};
    if(p.boss&&i===4&&age<8.5){
      if(age<5)return {who:a,heading:a.n,line:a.enter};
-     return {who:book[0],heading:"담임",line:a.reply};
+     return {who:responder,heading:responder.n,line:a.reply};
    }
    if(p.boss)return null;
    if(p.rest&&p.end-t<=2.5)return {who:a,heading:a.n,line:a.exit};
-   if(p.rest)return {who:book[0],heading:"담임",line:["","이제 운동장에 나가 볼까?","물 한 모금 마실게요.","다 탔네요. 출발해 주세요."][i]};
+   if(p.rest)return {who:hero,heading:hero.n,line:["","회의 전에 물 좀 마실게요.","상담 기록부터 정리할게요.","명단은 제가 챙길게요."][i]};
    if(age<3.4)return {who:a,heading:a.n,line:a.enter};
-   if(age<6.9)return {who:book[0],heading:"담임",line:a.reply};
+   if(age<6.9)return {who:responder,heading:responder.n,line:a.reply};
    return null;
  }
  const tints=["#ff906a","#fb89be","#65d6f0","#ffcb60","#c897ff","#60e3c4"];
@@ -193,7 +208,8 @@
   if(human){
    const hair=["#773e4c","#554569","#30274b","#672e44","#382847","#51314e"][i];
    const skin=["#ffd4a6","#ffdcbd","#db936a","#ffca90","#f6b37a","#ffd5b2"][i];
-   if(i===0||i===5)disk(-19,-26,13,hair);
+   if(i===5)disk(-19,-26,13,hair);
+   if(i===0)disk(0,-13,30,hair,ink,25);
    if(i===2)disk(0,-1,29,hair,ink,34);
    if(i===4)disk(21,-19,13,hair,ink,18);
    disk(0,30,33,dark,ink,13);
@@ -206,17 +222,24 @@
    eyes(-3);arc(ink,-4,6,0,10,4,6);
    if(i===1){pair(()=>disk(10,-3,7,null,ink));arc(ink,-3,-3,0,-5,3,-3);}
    if(i===3){disk(0,-30,26,a,ink,11);poly(gold,-25,-26,5,-29,33,-24,4,-20,-25,-21);}
-   if(i===2||i===0)disk(19,-21,5,a);
-   if(i===4||i===5){
+   if(i===2)disk(19,-21,5,a);
+   if(i===0){poly(hair,-24,-16,-18,-36,-7,-31,2,-40,12,-31,25,-31,24,-15,4,-21,-9,-14);}
+   if(i===3){arc(ivory,-11,17,0,43,11,17);disk(0,32,5,"#f4f7fa");poly(ivory,0,28,11,26,11,30,3,33);}
+   else if(i===4){
     function mug(x,y){
       disk(x+7,y,4,null,ivory);
       poly(ivory,x-8,y-6,x+7,y-6,x+5,y+7,x-6,y+7);
       disk(x,y-6,7,"#92563a",ink,2);
     }
-    if(i===4){mug(-14,29);mug(12,29);}
-    else mug(0,31);
+    mug(-14,29);mug(12,29);
    }
-   else {poly(ivory,3,29,22,20,26,33,6,39);arc(dark,10,31,15,29,20,27);}
+   else if(i===5){
+    pair(()=>poly(ivory,0,24,19,19,19,34,0,39));
+    disk(-10,28,3,"#ec7559",null);arc(dark,4,29,10,26,15,26);
+   }else if(i===0){
+    poly(dark,-16,21,15,21,15,40,-16,40);
+    poly(ivory,-11,24,10,24,10,36,-11,36);disk(0,28,3,a,null);
+   }else {poly(ivory,3,29,22,20,26,33,6,39);arc(dark,10,31,15,29,20,27);}
   }else if(i===0){
    // Incoming documents. The two outer sheets fold along the same axis as the first wave.
    pair(()=>{c.rotate(beat*.08);poly(a,6,11,26,-23,46,-25,40,12,20,25);poly(ivory,15,12,30,-17,41,-19,35,6);});
@@ -262,5 +285,5 @@
   }
   c.restore();
  }
- root.TeacherCast=Object.freeze({people,chapters,tints,paint,book,storyFrame});
+ root.TeacherCast=Object.freeze({teachers,people,chapters,tints,paint,book,storyFrame});
 })(globalThis);

@@ -14,7 +14,7 @@
     area.innerHTML = `
       <header class="term-top">
         <div class="term-career">
-          <span>별빛교직 <b data-id="tier"></b></span>
+          <span><i data-id="player"></i> <b data-id="tier"></b></span>
           <strong><b data-id="age">24</b>세 <small> / 62세</small></strong>
           <div class="term-track"><i data-id="progress"></i></div>
         </div>
@@ -25,7 +25,7 @@
         </div>
       </header>
       <div class="term-field" data-id="field">
-        <div class="term-path" aria-hidden="true">24세 임용　→　62세 정년</div>
+        <div class="term-path" aria-hidden="true">게임 목표　·　62세 정년</div>
         <canvas tabindex="0" aria-label="별빛교직. 한 손가락으로 끌거나 방향키 또는 WASD로 흰 점을 움직이세요."></canvas>
         <div class="term-pad" aria-hidden="true">↔　여기서도 드래그</div>
       </div>
@@ -42,18 +42,25 @@
         <div class="term-card">
           <canvas class="cast-art" data-id="portrait" width="600" height="200" aria-hidden="true"></canvas>
           <span data-id="tag"></span><h2 id="term-title"></h2>
+          <div class="faculty" data-id="choose">
+            <div class="faculty-grid" data-id="staff" role="group" aria-label="플레이할 초등교사 선택"></div>
+            <div class="faculty-bio" aria-live="polite" aria-atomic="true">
+              <strong data-id="post"></strong>
+              <span data-id="reason"></span>
+            </div>
+          </div>
           <p data-id="desc"></p><div class="term-actions">
             <button data-id="go" type="button"></button>
             <button data-id="back" type="button">학교 선택</button>
           </div>
-          <button type="button" id="cast-link" data-id="book">인물 도감</button>
+          <button type="button" id="cast-link" data-id="book">교사와 고비 도감</button>
         </div>
         <div class="term-card term-catalog" data-id="catalog" hidden>
           <div class="cast-heading">
             <canvas class="cast-portrait" data-id="art" width="240" height="240" aria-hidden="true"></canvas>
             <div><span data-id="number"></span><h2 id="cast-title" aria-live="polite"></h2><span data-id="role"></span></div>
           </div>
-          <div class="cast-text" data-id="reader" tabindex="0" role="region" aria-label="인물 소개">
+          <div class="cast-text" data-id="reader" tabindex="0" role="region" aria-label="교사와 고비 소개">
             <p data-id="tale"></p>
             <div class="cast-facts">
               <p data-id="hobby"></p>
@@ -61,9 +68,9 @@
             </div>
           </div>
           <div class="term-actions">
-            <button data-id="prev" type="button" aria-label="이전 인물">‹</button>
+            <button data-id="prev" type="button" aria-label="이전 카드">‹</button>
             <button data-id="return" type="button">돌아가기</button>
-            <button data-id="next" type="button" aria-label="다음 인물">›</button>
+            <button data-id="next" type="button" aria-label="다음 카드">›</button>
           </div>
         </div>
       </div>`;
@@ -115,7 +122,30 @@
       painted = false;
     }
     const mainCard=veil.firstElementChild;
-    let page=0;
+    const teachers=cast.teachers;
+    let hero=teachers[0],page=0;
+    const choices=teachers.map(person=>{
+      const btn=document.createElement("button"),art=document.createElement("canvas");
+      btn.type="button";
+      art.width=art.height=144;
+      art.setAttribute("aria-hidden","true");
+      cast.paint(art.getContext("2d"),person.index,72,72,142,true);
+      btn.style.setProperty("--person",cast.tints[person.index]);
+      btn.append(art,document.createTextNode(person.n));
+      el("staff").append(btn);
+      listen(btn,"click",()=>choose(person));
+      return btn;
+    });
+    function choose(person){
+      if(status!=="intro"||!el("catalog").hidden)return;
+      hero=person;
+      for(let i=0;i<choices.length;i++)choices[i].setAttribute("aria-pressed",String(teachers[i]===hero));
+      set("player",hero.n);
+      set("post",hero.role);
+      set("reason","“"+hero.goal+"”");
+      el("choose").style.setProperty("--person",cast.tints[hero.index]);
+      painted=false;
+    }
     function showPage(index){
       const count=cast.book.length;
       page=(index+count)%count;
@@ -123,7 +153,7 @@
       c.clearRect(0,0,240,240);
       cast.paint(c,b.index,120,120,233,b.human);
       el("catalog").style.setProperty("--ink",cast.tints[b.index]);
-      set("number",(b.human?"인물":"고비")+" · "+(page+1)+"/"+count);
+      set("number",(b.human?"초등교사":"고비")+" · "+(page+1)+"/"+count);
       area.querySelector("#cast-title").textContent=b.n;
       set("role",b.role);
       set("tale",b.card);
@@ -137,7 +167,7 @@
       veil.setAttribute("aria-labelledby",on?"cast-title":"term-title");
       if(on){
         const p=game.s.phase;
-        showPage(status==="intro"?0:p.index*2+(p.warning||p.boss?2:1));
+        showPage(status==="intro"||status==="result"?cast.book.indexOf(hero):p.index*2+(p.warning||p.boss?2:1));
       }
       el(on?"return":"book").focus({preventScroll:true});
       veil.scrollTop=0;
@@ -145,15 +175,13 @@
     function panel(tag, title, desc, label) {
       area.classList.add("term-stopped");
       const icon=el("portrait"), c=icon.getContext("2d");
-      icon.hidden=status==="pause";
+      icon.hidden=status!=="result";
+      mainCard.classList.toggle("choosing",status==="intro");
+      el("choose").hidden=status!=="intro";
       c.clearRect(0,0,600,200);
-      if(status==="intro"){
-        cast.paint(c,0,130,104,142,false);
-        cast.paint(c,5,300,102,213,true);
-        cast.paint(c,4,470,104,142,false);
-      }else{
-        cast.paint(c,5,220,100,190,true);
-        cast.paint(c,game.s.phase.index,380,100,190,game.s.win);
+      if(status==="result"){
+        cast.paint(c,hero.index,game.s.win?300:220,100,190,true);
+        if(!game.s.win)cast.paint(c,game.s.phase.index,380,100,190,false);
       }
       set("tag",tag);
       area.querySelector("h2").textContent = title;
@@ -167,7 +195,7 @@
       if (status !== "play" || closed) return;
       status = "pause";
       reset(); music(false,0);
-      panel("별빛교직 · "+game.s.age+"세", "잠시 멈춤",
+      panel(hero.n+" · "+game.s.age+"세", "잠시 멈춤",
         "드래그 · 방향키 · WASD\n흰 점이 닿으면 체력이 줄어요.\n스침 12회로 한 번 막아요.", "계속");
     }
     function start() {
@@ -192,7 +220,7 @@
       } catch (_) { record = "이 기기에 저장할 수 없어요"; }
       panel((s.win ? "정년 보너스 ×2" : s.age+"세 · "+Math.floor(s.time)+"초 생존")+"  /  "+labels[s.rank],
         s.win ? "62세 정년 달성!" : "오늘의 수업 끝",
-        (s.win?cast.book[0].exit+"\n"+cast.book[9].n+"  “"+cast.book[9].exit+"”":cast.chapters[s.phase.index].retry)+"\n"+
+        (s.win?hero.n+"\n“"+hero.last+"”":cast.chapters[s.phase.index].retry)+"\n"+
         format(s.score)+"점 · 스침 "+s.graze+"회 · 고비 "+s.cleared+"/5\n"+record+"\n공식 순위·보상 제외", "다시 하기");
     }
     function hud() {
@@ -231,7 +259,7 @@
         if (game.s.done) finish();
         else music(true,game.s.phase.index);
       } else if (painted) return;
-      view.draw(game);
+      view.draw(game,hero);
       hud(); painted=true;
     }
 
@@ -246,6 +274,7 @@
     resizeObserver?.observe(field);
     listen(root,"resize",layout);
     if (root.visualViewport) listen(root.visualViewport,"resize",layout);
+    choose(hero);
     listen(el("book"),"click",()=>catalog(true));
     listen(el("return"),"click",()=>catalog(false));
     listen(el("prev"),"click",()=>showPage(page-1));
@@ -268,7 +297,7 @@
     listen(root,"keydown",e=>{
       if(e.isComposing || e.altKey || e.ctrlKey || e.metaKey)return;
       if(e.code==="Tab"){
-        const focus = (status==="play" ? [canvas,el("pause"),el("full")] : el("catalog").hidden ? [el("go"),el("back"),el("book")] : [el("reader"),el("prev"),el("return"),el("next")]);
+        const focus = (status==="play" ? [canvas,el("pause"),el("full")] : el("catalog").hidden ? [...(status==="intro"?choices:[]),el("go"),el("back"),el("book")] : [el("reader"),el("prev"),el("return"),el("next")]);
         const n = focus.indexOf(document.activeElement);
         e.preventDefault();
         focus[(n+(e.shiftKey?-1:1)+focus.length)%focus.length].focus({preventScroll:true});
@@ -302,8 +331,8 @@
     for(const name of ["pointerup","pointercancel","lostpointercapture"])listen(root,name,release);
     listen(area,"contextmenu",e=>e.preventDefault());
     layout();
-    panel("24세 임용 → 62세 정년","별빛교직",
-      "드래그 · 방향키 · WASD\n흰 점으로 장애물을 피하세요.\n기기 최고점만 저장 · 공식 순위·보상 제외","혼자 하기");
+    panel("별빛교직 · 24세 임용 → 62세 정년","초등교사 선택",
+      "흰 점 이동 · 드래그 / 방향키 / WASD\n기기 최고점만 저장 · 공식 순위·보상 제외","혼자 하기");
     return {frame,close};
   }
   root.TeacherSemesterUI = {open};
