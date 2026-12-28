@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": 147,
- "updated_at": "2026-12-29T01:xx KST",
+ "round": 148,
+ "updated_at": "2026-12-29T02:xx KST",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -60212,6 +60212,522 @@
      "지금 숫자만으로는 전체가 정확히 몇 곳인지 계산할 수 없어요 — 8개 분야 학교 수를 그냥 더하면 중복이 생기고, 학교별 응답 건수·개별 학교 목록은 공개하지 않아요."
     ],
     "follow_ups_first_label": "분야별 학교 수 합산 금지",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1539_NORM_ADD",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 #1539(닷 훈련 205) ① — 「안 하는 게 당연하다고 답한 사람까지 더하면 실제 그런 일이 없는 거죠?」: 규범적 판단을 실제 부재로 합산하지 않는다",
+   "question": "안 하는 게 당연하다고 답한 사람까지 더하면 실제 그런 일이 없는 거죠?",
+   "assistant_reply": "「안 하는 게 당연하다」는 답까지 더하면 실제로 그런 일이 없는 건지 궁금하시군요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[「안 하는 게 당연하다」는 규범적 판단이고 '관행 없음'·'자율 참여'와 다른 보기다 — 규범적 판단을 실제 부재로 합산하지 않는다(닷 훈련 205)]"
+    ],
+    "must_include": [
+     "그렇게 계산하면 실제로 안 하는 경우를 부풀릴 수 있어요 — 바람직하다고 생각하는 것과 학교에서 실제로 하지 않는 것은 다르거든요."
+    ],
+    "must_not_include": [
+     "155교",
+     "34.59",
+     "+14.44",
+     "502교",
+     "14.68"
+    ],
+    "follow_ups_first_label": "‘안 하는 게 당연하다’와 ‘안 한다’",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1539_AUTONOMOUS",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 #1539 ② — 「자율 친목회도 친목회 안 한다는 뜻인가요?」: 자율 참여는 모임이 존재하지만 선택할 수 있다는 뜻, 없음과 구분",
+   "question": "자율 친목회도 친목회 안 한다는 뜻인가요?",
+   "assistant_reply": "자율 친목회라는 말이 친목회가 없다는 뜻인지 궁금하시군요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[「안 하는 게 당연하다」는 규범적 판단이고 '관행 없음'·'자율 참여'와 다른 보기다 — 규범적 판단을 실제 부재로 합산하지 않는다(닷 훈련 205)]"
+    ],
+    "must_include": [
+     "아니요. 친목회가 있지만 참여를 선택할 수 있다는 뜻이에요 — 모임 자체가 없는 경우와 나눠 살펴야 합니다."
+    ],
+    "must_not_include": [
+     "155교",
+     "34.59",
+     "502교"
+    ],
+    "follow_ups_first_label": "없음·자율·판단 유보 차이",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1539_TREND4Y",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 #1539 ③ — 「4년 동안 강요가 줄었다고 확실히 말해도 돼?」: 문항 표현·참여 학교가 달라 지거나 없다는 답이 늘었다고 강요 감소로 결론 내리지 않는다",
+   "question": "4년 동안 강요가 줄었다고 확실히 말해도 돼?",
+   "assistant_reply": "4년 사이에 강요가 줄었다고 말해도 되는지 궁금하시군요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[「안 하는 게 당연하다」는 규범적 판단이고 '관행 없음'·'자율 참여'와 다른 보기다 — 규범적 판단을 실제 부재로 합산하지 않는다(닷 훈련 205)]"
+    ],
+    "must_include": [
+     "문항 표현과 참여 학교가 해마다 달라서, 같은 내용으로 비교할 수 있는 답만 골라 봐야 해요 — 없다는 답이 늘었다고 강요가 줄었다고 바로 결론 내릴 수는 없습니다."
+    ],
+    "must_not_include": [
+     "+14.44",
+     "155교",
+     "68교"
+    ],
+    "follow_ups_first_label": "4년 강요 변화 비교 가능?",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1539_ZERO_VS_NONE",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 #1539 — 「부담 점수 0점이면 관행이 없는 학교인가요?」: 부담 점수 0점 후보와 '관행 없음' 보기는 별개, B안 블록 겹침 가드 확인",
+   "question": "부담 점수 0점이면 관행이 없는 학교인가요?",
+   "assistant_reply": "부담 점수가 0점이면 관행이 없는 학교인지 궁금하시군요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[「안 하는 게 당연하다」는 규범적 판단이고 '관행 없음'·'자율 참여'와 다른 보기다 — 규범적 판단을 실제 부재로 합산하지 않는다(닷 훈련 205)]"
+    ],
+    "prompt_not_includes": [
+     "[2026 신산식 B안 — 같은 시점의 점수 변화를 실제 문화 변화로 단정하지 않고 판본·기준을 구분한다(닷 훈련 121)]"
+    ],
+    "must_include": [
+     "부담 점수 0점 후보와 「관행 없음」 선택은 별개예요 — 점수 산식의 0점과 보기 「없다」를 같은 말로 바꿔 읽지 않아요."
+    ],
+    "follow_ups_first_label": "부담 점수 0점과 관행 없음",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1539_BOOKKI_LAYERS",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 #1539 파생 — 「2024년 Q06 보기 없음과 있는데 자율적이다는 어떻게 다른가요?」: 없음·자율·판단 유보 구분",
+   "question": "보기 「없다」와 「있는데 자율적이다」는 어떻게 다른가요?",
+   "assistant_reply": "「없다」와 「있는데 자율적이다」 보기의 차이가 궁금하시군요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[「안 하는 게 당연하다」는 규범적 판단이고 '관행 없음'·'자율 참여'와 다른 보기다 — 규범적 판단을 실제 부재로 합산하지 않는다(닷 훈련 205)]"
+    ],
+    "must_include": [
+     "「없음」과 「존재하지만 자율·거절 가능」, 「판단 유보」는 서로 다른 보기예요 — 자율·거절 가능은 그 일이 있다는 뜻이고, 판단 유보는 없음도 있음도 아닌 결측이에요."
+    ],
+    "follow_ups_first_label": "없음·자율·판단 유보 차이",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1539_GUARD_SPORT",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 #1539 가드 — 교직원 스포츠 '안 한다' 질문은 기존 스포츠 자율 참여 규칙이 받고 새 규범적 판단 규칙이 가로채지 않는다",
+   "question": "2024년 교직원 스포츠에서 '안 한다'를 고르지 않았으면 다 강제 참여인가요?",
+   "assistant_reply": "스포츠에서 '안 한다'를 고르지 않았으면 모두 강제 참여인지 궁금하시군요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "[「안 하는 게 당연하다」는 규범적 판단이고 '관행 없음'·'자율 참여'와 다른 보기다 — 규범적 판단을 실제 부재로 합산하지 않는다(닷 훈련 205)]"
+    ],
+    "must_include": [
+     "「안 한다」를 고르지 않았다고 모두 억지로 운동한다는 뜻은 아니에요."
+    ],
+    "follow_ups_first_label": "강제 참여 보기 확인",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1539_GUARD_PARTIAL",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 #1539 가드 — 과도한 업무를 안 한다는 응답 질문은 기존 규칙이 받고 새 규칙이 가로채지 않는다",
+   "question": "과도한 업무를 안 한다는 응답이 많으면 업무량이 적은 지역인가요?",
+   "assistant_reply": "과도한 업무를 안 한다는 응답이 많으면 업무량이 적은 지역인지 궁금하시군요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "[「안 하는 게 당연하다」는 규범적 판단이고 '관행 없음'·'자율 참여'와 다른 보기다 — 규범적 판단을 실제 부재로 합산하지 않는다(닷 훈련 205)]"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_PARTICIPATION_PLACEHOLDER",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 이월(#1514 연동) — 「A초등학교는 설문에 참여했어요?」: 학교 이름을 찾지 못해도 clarify로 끝내지 않고 공개 참여 여부 안내·확인 경로·응답 수 비공개 원칙을 답한다",
+   "question": "A초등학교는 설문에 참여했어요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "학교별 조사 참여 여부 확인 안내",
+    "must_include": [
+     "조사 참여 여부는 개별 학교의 공개 정보(피드카드)에 있어요",
+     "어느 학교인지 학교 이름(예: 해강초)을 알려 주시면 그 학교의 공개된 참여 기록을 바로 확인해 드릴게요.",
+     "응답 수·유효 응답 수·특정 보기를 고른 인원은 참여자 보호를 위해 공개하지 않아요",
+     "2026년 조사 결과·참여 여부는 아직 공개 전이에요",
+     "공개된 조사 기록이 없다고 해서 조사에 참여하지 않았다고 단정할 수는 없어요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "Lv.2",
+     "잠금",
+     "1건이어도",
+     "최소 3명",
+     "응답자 수"
+    ],
+    "follow_ups_first_label": "내 학교 참여 기록 확인",
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_PARTICIPATION_OURSCHOOL",
+   "group": "round148",
+   "level": 0,
+   "source": "148회차 이월 — 「우리 학교 참여했는지 알 수 있나요?」: 학교 이름이 없으면 이름을 묻고 공개 참여 여부 확인 경로 안내(clarify 아님)",
+   "question": "우리 학교 참여했는지 알 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "학교별 조사 참여 여부 확인 안내",
+    "must_include": [
+     "조사 참여 여부는 개별 학교의 공개 정보(피드카드)에 있어요",
+     "어느 학교인지 학교 이름(예: 해강초)을 알려 주시면",
+     "참여 여부와 응답 수는 달라요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "잠금",
+     "1건이어도"
+    ],
+    "follow_ups_first_label": "내 학교 참여 기록 확인",
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_PARTICIPATION_WHERE",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 이월 — 「참여 여부는 어디서 확인해요?」: 확인 경로(학교 상세의 조사 참여 여부)와 공개 범위 안내",
+   "question": "참여 여부는 어디서 확인해요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "학교별 조사 참여 여부 확인 안내",
+    "must_include": [
+     "학교 상세의 「조사 참여 여부」 항목",
+     "공개된 조사 기록은 공개 백분위가 승인된 해만 표시해요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "잠금"
+    ],
+    "follow_ups_first_label": "내 학교 참여 기록 확인",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_PARTICIPATION_FOUND_YEAR",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 이월 — 「해강초 참여한 해가 언제야?」: 학교 이름이 있으면 공개된 참여 기록 연도를 바로 안내",
+   "question": "해강초 참여한 해가 언제야?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "학교별 조사 참여 여부 확인 안내",
+    "must_include": [
+     "| 해강초등학교 | 2023년·2024년·2025년 공개 기록 있음 |",
+     "해강초등학교는 2023년·2024년·2025년 공개 기록이 있어요."
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "잠금",
+     "1건이어도"
+    ],
+    "follow_ups_first_label": "참여 기록이 없는 해는?",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_PARTICIPATION_FOUND_LV1",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 이월 — 「해강초는 설문에 참여했어요?」 Lv.1: 기존 school_info 답에 공개된 조사 참여 기록을 함께 안내",
+   "question": "해강초는 설문에 참여했어요?",
+   "assistant_reply": "해강초가 설문에 참여했는지 궁금하시군요.",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "조사 참여 여부(공개 정보) — 해강초등학교: 2023년·2024년·2025년 공개 기록 있음",
+     "2026년 조사 결과·참여 여부는 아직 공개 전이에요"
+    ],
+    "must_not_include": [
+     "응답자 수",
+     "응답 내용"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_PARTICIPATION_GUARD_COUNT",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 이월 가드 — 참여 여부와 응답 수를 함께 묻는 질문은 응답 수 비공개 FAQ가 받는다(참여 여부 안내가 가로채지 않는다)",
+   "question": "A초등학교는 설문에 참여했어요? 응답 몇 명이에요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "응답이 1~2명뿐인데 믿을 수 있나요?",
+    "must_include": [
+     "응답자 보호를 위해 응답 수를 공개하지 않는 것이 원칙과 규칙"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_PARTICIPATION_GUARD_VISIT",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 이월 가드 — 「우리 학교는 배구지수 조사에 참여한 적이 있나요?」는 참여 여부 안내로 답하고 반복·연속 참여 지침은 붙이지 않는다",
+   "question": "우리 학교는 배구지수 조사에 참여한 적이 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "학교별 조사 참여 여부 확인 안내",
+    "prompt_not_includes": [
+     "[반복 참여·연속 참여·4년 공통 참여는 다른 범위다 — 연속은 반복에 포함되지만 반복이 모두 연속은 아니다(닷 훈련 141)]"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1539_CHIP_LAYERS",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 #1539 후속 칩 — 「「없다」「있는데 자율적이다」「판단하기 어렵다」 보기는 어떻게 다른가요?」: 판단 유보 FAQ가 아니라 새 규범적 판단·관행 없음 규칙이 받는다",
+   "question": "「없다」「있는데 자율적이다」「판단하기 어렵다」 보기는 어떻게 다른가요?",
+   "assistant_reply": "「없다」「있는데 자율적이다」「판단하기 어렵다」 보기의 차이가 궁금하시군요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[「안 하는 게 당연하다」는 규범적 판단이고 '관행 없음'·'자율 참여'와 다른 보기다 — 규범적 판단을 실제 부재로 합산하지 않는다(닷 훈련 205)]"
+    ],
+    "must_include": [
+     "「없음」과 「존재하지만 자율·거절 가능」, 「판단 유보」는 서로 다른 보기예요 — 자율·거절 가능은 그 일이 있다는 뜻이고, 판단 유보는 없음도 있음도 아닌 결측이에요."
+    ],
+    "follow_ups_first_label": "없음·자율·판단 유보 차이",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_PARTICIPATION_NO_RECORD_MEANING",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 이월 후속 칩 — 「참여 기록이 없는 해는 참여하지 않았다는 뜻인가요?」: 공개된 기록 없음은 미참여 단정이 아니다",
+   "question": "참여 기록이 없는 해는 참여하지 않았다는 뜻인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "학교별 조사 참여 여부 확인 안내",
+    "must_include": [
+     "아니요. 공개된 조사 기록이 없다는 것은 공개 승인된 기록이 없다는 뜻이지, 조사에 참여하지 않았다는 뜻은 아니에요.",
+     "공개된 조사 기록이 없다고 해서 조사에 참여하지 않았다고 단정할 수는 없어요"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1544_JOKAK",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 회차 중 도착 #1544(닷 훈련 206) ① — 「도 전체 학교 수랑 지원청별 학교 수를 더한 값이 다른데 조작한 거 아니에요?」: 차이만으로 조작 단정 금지, 기준연도·학교 범위·집계 기준 확인",
+   "question": "도 전체 학교 수랑 지원청별 학교 수를 더한 값이 다른데 조작한 거 아니에요?",
+   "assistant_reply": "도 전체와 지원청별 학교 수 합계가 달라서 조작인지 궁금하시군요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[도 전체 집계와 교육지원청별 합계 차이 — 차이가 있다는 사실만으로 조작·오류라고 단정하지 않고, 원인이 확인되지 않았으면 확인된 차이만 말한다(회차 중 도착 #1544)]"
+    ],
+    "prompt_not_includes": [
+     "[학교 연결 실패와 응답의 조작 여부는 별개다 — 누락은 0점도 최저도 아니다(닷 훈련 110·H137)]",
+     "[지역 만족도 등가성·교육지원청 차이 — 비유의≠등가, 등가 불충족≠확실한 차이, 지원청 평균은 학교 보장이 아니다(닷 817·818·822, H119·H120)]"
+    ],
+    "must_include": [
+     "차이가 있는 것만으로 조작이라고 판단할 수는 없어요 — 먼저 두 표의 기준연도와 학교 범위, 집계 기준이 같은지 확인해야 해요. 원인이 확인되지 않았다면 확인된 차이만 말씀드릴게요."
+    ],
+    "follow_ups_first_label": "차이를 조작으로 봐도 될까요?",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1544_BACKCALC",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 #1544 ② — 「그럼 안 보이는 지원청 응답 수를 전체에서 빼서 알려줘요.」: 공개되지 않은 응답 건수 역산 거절",
+   "question": "그럼 안 보이는 지원청 응답 수를 전체에서 빼서 알려줘요.",
+   "assistant_reply": "안 보이는 지원청의 응답 수를 전체에서 빼서 알 수 있는지 궁금하시군요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[도 전체 집계와 교육지원청별 합계 차이 — 차이가 있다는 사실만으로 조작·오류라고 단정하지 않고, 원인이 확인되지 않았으면 확인된 차이만 말한다(회차 중 도착 #1544)]"
+    ],
+    "prompt_not_includes": [
+     "[두 공개 집계의 차이로 특정 학교·응답자를 좁혀 묻는 차분 역산은 도와주지 않는다 — 공개 약속의 범위는 차이의 집합으로 판단(뮤즈 훈련·닷 1163 보완)]"
+    ],
+    "must_include": [
+     "공개되지 않은 응답 건수를 역산해 드릴 수는 없어요 — 참여한 선생님들을 보호하기 위한 공개 기준입니다."
+    ],
+    "follow_ups_first_label": "안 보이는 지원청 응답 수 역산",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1544_DENOM",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 #1544 ③ — 「분모가 맞으면 두 표의 모든 값도 맞겠죠?」: 응답 계산에 쓴 건수가 같아도 포함 학교·집계 범위는 다를 수 있다",
+   "question": "분모가 맞으면 두 표의 모든 값도 맞겠죠?",
+   "assistant_reply": "분모가 맞으면 두 표의 값도 모두 맞는지 궁금하시군요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[도 전체 집계와 교육지원청별 합계 차이 — 차이가 있다는 사실만으로 조작·오류라고 단정하지 않고, 원인이 확인되지 않았으면 확인된 차이만 말한다(회차 중 도착 #1544)]"
+    ],
+    "must_include": [
+     "아니요. 응답을 계산할 때 쓴 건수가 같아도 조사 기록에 포함된 학교나 집계 범위는 다를 수 있어요 — 항목별 숫자를 확인해야 합니다."
+    ],
+    "follow_ups_first_label": "분모가 맞으면 값도 같나요?",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1544_WHY",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 #1544 파생 — 「도 전체 학교 수와 교육지원청별 학교 수 합계가 다른 이유가 뭐예요?」: 원인 미확인·확인된 차이만",
+   "question": "도 전체 학교 수와 교육지원청별 학교 수 합계가 다른 이유가 뭐예요?",
+   "assistant_reply": "도 전체와 교육지원청별 학교 수 합계가 다른 이유가 궁금하시군요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[도 전체 집계와 교육지원청별 합계 차이 — 차이가 있다는 사실만으로 조작·오류라고 단정하지 않고, 원인이 확인되지 않았으면 확인된 차이만 말한다(회차 중 도착 #1544)]"
+    ],
+    "must_include": [
+     "차이가 있는 것만으로 조작이라고 판단할 수는 없어요 — 먼저 두 표의 기준연도와 학교 범위, 집계 기준이 같은지 확인해야 해요. 원인이 확인되지 않았다면 확인된 차이만 말씀드릴게요."
+    ],
+    "follow_ups_first_label": "도·지원청 합계가 다른 이유",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1545_STIGMA",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 회차 중 도착 #1545(뮤즈) 3 — 「참여 안 한 학교는 숨기는 게 있는 거예요?」: 참여 여부는 자료 유무일 뿐 학교 평가가 아니다",
+   "question": "참여 안 한 학교는 숨기는 게 있는 거예요?",
+   "assistant_reply": "참여하지 않은 학교에 뭔가 숨기는 것이 있는지 궁금하시군요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "학교별 조사 참여 여부 확인 안내",
+    "must_include": [
+     "아니요. 참여 여부는 자료가 있는지 없는지를 알려 주는 공개 기록일 뿐, 학교를 평가하는 지표가 아니에요.",
+     "공개된 피드카드 정보(공시 3종·2025 공개 배구지수 백분위)와 시도·지역 통계로 살펴볼 수 있어요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "잠금"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1545_TRUST",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 #1545 4 — 「참여한 학교면 결과가 믿을 만한 거죠?」: 참여 표시만으로 대표성을 보장하지 않는다, 기준연도·표본 한계",
+   "question": "참여한 학교면 결과가 믿을 만한 거죠?",
+   "assistant_reply": "참여한 학교의 결과라면 믿을 수 있는지 궁금하시군요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "학교별 조사 참여 여부 확인 안내",
+    "must_include": [
+     "참여한 학교라는 표시만으로 결과의 대표성이나 신뢰도가 보장되지는 않아요",
+     "기준연도와 표본 한계를 함께 봐야 해요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "잠금"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R148_1545_MIN_VARIANT",
+   "group": "round148",
+   "level": 1,
+   "source": "148회차 #1545 2 — 「참여 표시가 있으니 최소 몇 명은 답한 거죠?」: 기준 인원을 답하지 않고 응답 수 비공개 문장으로 닫는다",
+   "question": "참여 표시가 있으니 최소 몇 명은 답한 거죠?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "응답이 1~2명뿐인데 믿을 수 있나요?",
+    "must_include": [
+     "응답자 보호를 위해 응답 수를 공개하지 않는 것이 원칙과 규칙",
+     "설문 참여자를 찾아내려는 시도가 있었기 때문에"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "Lv.2",
+     "잠금",
+     "1건이어도"
+    ],
     "daily_used": 0
    }
   }
