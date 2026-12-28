@@ -5803,9 +5803,14 @@ test("v304: 141회차 — 승인 편집≠문항 기록(#1298) + 경남 순회�
   for (const lab of ["편집 학교 수와 기록 학교 수 차이", "창원 순회보결 신청 기간", "부산 기간제교사 채용 지원 절차", "같은 규모 타지역 비교와 지역 내부 비교", "검색 결과와 현재 안내가 다를 때", "교육청 학교 수와 배구지수 학교 수 차이", "양적 결과와 질적 결과 연결", "같은 분야 점수와 유효 문항 범위", "업무분장 기준 공개와 공정 배분 차이", "저경력 사직률과 구성비 차이", "4개년 평균 비중 계산", "수석교사 선발·자격 요건 변경 여부", "광주 정원 조정 전보 48점", "시행 연도와 설문 연도 차이"]) {
     assert.ok(src.includes(lab), lab);
   }
+  // ⑨ 🧠 주관식 배치 143·144 현장 표현 — 기존 CAREER_B141_FIELD_RE 규칙 확장(신규 식별자 없음)
+  assert.ok(src.includes("🧠 주관식 4개년 코퍼스 배치 141·143·144 — 표현·유형만; 2026-12-28"));
+  assert.ok(src.includes("갑질 신고를 막는 쪽지·개인 용무 설명 요구·「근무지 이탈」 조항 지시는 복무 규정 원문과 신고 보호 절차로 확인해 보세요 — 쪽지·메시지·결재 기록이 남습니다."));
+  assert.ok(src.includes("「절이 싫으면 중이 떠나라」·교육 아마추어·IB 재투표·찬성 독려 전화·매일 교육과정협의회·교원 절반 부장·특수부장 대행·반대 의견 불가 같은 신호는 의사결정 구조와 교직원회·교원단체·교육지원청 상담으로 확인하고, 야간 공연·멘토링 부작용·생신규 평가·관리자 회피는 일시·맥락을 기록해 확인해 보세요."));
+  assert.ok(src.includes("id: \"b144_report\"") === false && src.includes("b144_report"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r141 = golden.cases.filter((c) => c.group === "round141");
-  assert.equal(r141.length >= 45, true, `round141 ${r141.length}`);
+  assert.equal(r141.length >= 78, true, `round141 ${r141.length}`);
   assert.ok(r141.some((c) => c.id === "R141_AC_Q01"));
   assert.ok(r141.some((c) => c.id.startsWith("R141_G_")));
 });
