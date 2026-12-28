@@ -73,7 +73,7 @@
     건너뛰면 같은 신분으로는 이 브라우저 세션에서 다시 띄우지 않는다.
 -->
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
-<link rel="stylesheet" href="styles/beagu-bolly-toss-v1.css?v=20261227-v202228o">
+<link rel="stylesheet" href="styles/beagu-bolly-toss-v1.css?v=20261228-v202231c">
 <link rel="stylesheet" href="styles/beagu-policy-footer-v1.css">
 <style>
   :root {
@@ -459,6 +459,8 @@
   .toss-host { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
   .toss-host-slot { position: absolute; inset: 0; display: block; min-width: 0; pointer-events: none; }
   .toss-host .toss-arena { margin-top: 0; }
+  /* v2.02.31c: 오버레이 게임판을 상단바·하단 입력창에 가리지 않는 보이는 영역으로 맞춘다 — HUD(최고 기록)·세이브 한 줄·신기록 배지·게임 끄기 버튼이 보이고 눌린다 */
+  .toss-host .toss-arena--overlay { --toss-overlay-top: calc(128px + env(safe-area-inset-top, 0px)); --toss-overlay-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
   /* v2.02.10 내 접수 상태 말풍선 */
   .msg.bot .feedback-status-list { display: grid; gap: 8px; margin-top: 10px; }
   .msg.bot .feedback-status-card { padding: 10px 12px; border: 1px solid #d6e4f8; border-radius: 12px; background: #f8fbff; text-align: left; }
@@ -1382,7 +1384,7 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
 <script src="js/supabase-config.js"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
 <script src="js/beagu-bolly-skins-v1.js?v=20261226-v202228"></script>
-<script src="js/beagu-bolly-toss-v1.js?v=20261227-v202230d"></script>
+<script src="js/beagu-bolly-toss-v1.js?v=20261228-v202231c"></script>
 <script>
 "use strict";
 

@@ -77,10 +77,10 @@ check('no personal school names in toss engine', !engineSrc.includes('명주초'
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202220'));
   check('45 pages carry v202221 widget key', widgetNew.length === 45 && widgetOld.length === 0); // v2.02.28f 41→43 · v2.02.28l participate 44 · v2.02.30d teacher-bolly-toss 45
   for (const f of ['index.html', 'school-qa.html']) {
-    check(f + ' loads toss engine v202221', read(f).includes('js/beagu-bolly-toss-v1.js?v=20261227-v202230d') && !read(f).includes('js/beagu-bolly-toss-v1.js?v=20261226-v202219'));
+    check(f + ' loads toss engine v202221', read(f).includes('js/beagu-bolly-toss-v1.js?v=20261228-v202231c') && !read(f).includes('js/beagu-bolly-toss-v1.js?v=20261226-v202219'));
   }
-  check('widget lazy-loads toss engine v202221', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261227-v202230d') && widget.includes("'js/beagu-bolly-toss-v1.js?v=20261227-v202230d'"));
-  check('toss css key unchanged (css untouched)', widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261227-v202228o') && read('index.html').includes('styles/beagu-bolly-toss-v1.css?v=20261227-v202228o'));
+  check('widget lazy-loads toss engine v202221', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202231c') && widget.includes("'js/beagu-bolly-toss-v1.js?v=20261228-v202231c'"));
+  check('toss css key unchanged (css untouched)', widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && read('index.html').includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c'));
 }
 
 // ── 6. VM: 미니볼리 위젯 — IME · 닫기 문맥 · 투표 스크롤 ───────────────────────

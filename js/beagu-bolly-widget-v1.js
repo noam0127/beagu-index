@@ -41,11 +41,11 @@
     : 'styles/beagu-bolly-widget-v1.css?v=20261227-v202230d';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261227-v202230d')
-    : 'js/beagu-bolly-toss-v1.js?v=20261227-v202230d';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261228-v202231c')
+    : 'js/beagu-bolly-toss-v1.js?v=20261228-v202231c';
   const TOSS_CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261227-v202228o')
-    : 'styles/beagu-bolly-toss-v1.css?v=20261227-v202228o';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c')
+    : 'styles/beagu-bolly-toss-v1.css?v=20261228-v202231c';
   function ensureTossCss() {
     try {
       if (document.querySelector('link[data-beagu-bolly-toss-css]')) return;

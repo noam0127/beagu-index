@@ -89,16 +89,67 @@
 .toss-ball svg { display: block; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 6px 6px rgba(23, 50, 92, .22)); }
 .toss-ball:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 4px; }
 .toss-ball.is-ready svg { animation: tossBollyBob 1.5s ease-in-out infinite; }
-.toss-ball.is-bumped svg { animation: tossBollyBump .22s ease-out; }
+/* v2.02.31c: 누르면 납작해졌다가(찌부) 길게 늘어난 뒤(늘임) 제자리로 돌아오는 squash & stretch */
+.toss-ball.is-bumped svg { animation: tossBollyBump .3s cubic-bezier(.3, .7, .4, 1); }
 .toss-ball.is-lost svg { animation: none; opacity: .82; filter: drop-shadow(0 4px 5px rgba(23, 50, 92, .18)) grayscale(.35); }
 .toss-ball.is-exiting { transition: transform .34s cubic-bezier(.3, -.2, .6, 1), opacity .34s ease-in; opacity: 0; pointer-events: none; }
 @keyframes tossBollyBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
-@keyframes tossBollyBump { 0% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes tossBollyBump {
+  0% { transform: scale(1.16, .8); }
+  38% { transform: scale(.93, 1.12); }
+  70% { transform: scale(1.04, .97); }
+  100% { transform: scale(1, 1); }
+}
+/* v2.02.31c: 10초 생존·20타 이상이면 볼리 둘레에 옅은 빛 테두리 */
+.toss-ball.is-glow::before {
+  content: ""; position: absolute; inset: -7px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, rgba(255, 208, 92, 0), rgba(255, 208, 92, .9), rgba(125, 211, 252, .85), rgba(255, 208, 92, 0));
+  filter: blur(4px); opacity: .8;
+  animation: tossGlowSpin 2.4s linear infinite;
+}
+.toss-ball.is-glow svg { filter: drop-shadow(0 0 9px rgba(255, 206, 84, .85)) drop-shadow(0 6px 6px rgba(23, 50, 92, .22)); }
+@keyframes tossGlowSpin { to { transform: rotate(360deg); } }
+/* v2.02.31c: 아슬아슬 세이브 한 줄 — 볼리 위에 잠깐 떴다 사라진다 */
+.toss-save {
+  position: absolute; left: 0; top: 0; z-index: 2;
+  transform: translate(-50%, -100%);
+  padding: 2px 9px; border-radius: 999px;
+  border: 1px solid #f0cf73; background: rgba(255, 250, 226, .97);
+  color: #8a5a00; font-size: 12px; font-weight: 850; line-height: 1.5; letter-spacing: -.01em;
+  white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden;
+  box-shadow: 0 4px 10px rgba(180, 130, 20, .18);
+}
+.toss-save.is-show { visibility: visible; animation: tossSavePop .9s ease-out both; }
+@keyframes tossSavePop {
+  0% { opacity: 0; transform: translate(-50%, -85%) scale(.72); }
+  18% { opacity: 1; transform: translate(-50%, -118%) scale(1.06); }
+  65% { opacity: 1; transform: translate(-50%, -128%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -165%) scale(.96); }
+}
 
 .toss-bottom { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 12px 9px; }
 .toss-hud { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 8px; font-size: 12.5px; font-weight: 700; color: #42566f; }
 .toss-time { font-weight: 850; color: #1d4ed8; font-variant-numeric: tabular-nums; }
 .toss-hits { font-weight: 850; color: #1d4ed8; font-variant-numeric: tabular-nums; }
+/* v2.02.31c: 최고 기록 한 줄 + 기존 최고를 처음 넘을 때 잠깐 뜨는 「신기록!」 배지 */
+.toss-best { font-size: 11.5px; font-weight: 650; color: #5a6b82; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.toss-record {
+  position: absolute; left: 50%; top: 10px; z-index: 2;
+  display: none; align-items: center; white-space: nowrap;
+  padding: 2px 10px; border-radius: 999px;
+  border: 1px solid #edc65a; background: linear-gradient(180deg, #fff6d6, #ffe49a);
+  color: #7a4f00; font-size: 12px; font-weight: 900; letter-spacing: -.01em;
+  box-shadow: 0 4px 12px rgba(190, 140, 20, .22); pointer-events: none;
+  transform: translateX(-50%);
+}
+.toss-record.is-show { display: inline-flex; animation: tossRecordPop 1.5s ease-out both; }
+@keyframes tossRecordPop {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); }
+  15% { opacity: 1; transform: translate(-50%, 0) scale(1.08); }
+  30% { transform: translate(-50%, 0) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -4px) scale(.98); }
+}
 .toss-goal { color: #5a6b82; font-weight: 600; }
 .toss-status { margin: 0; min-height: 16px; font-size: 12px; font-weight: 750; color: #14613a; text-align: center; }
 .toss-status.is-plain { color: #52647d; font-weight: 600; }
@@ -133,28 +184,33 @@
 @media (prefers-reduced-motion: reduce) {
   .toss-arena, .toss-arena.is-exiting,
   .toss-ball.is-ready svg, .toss-ball.is-ready, .toss-ball.is-bumped svg { animation: none !important; }
+  .toss-ball.is-glow::before, .toss-save.is-show, .toss-record.is-show { animation: none !important; }
+  .toss-save.is-show { opacity: 1; }
+  .toss-record.is-show { opacity: 1; }
   .toss-ball.is-exiting { transition: none; }
 }
 
 /* v2.02.28 볼리 토스 — 채팅창 전체를 배경으로 하는 투명 오버레이
  * 작은 사각형 창을 따로 두지 않고, 질문을 보내 답을 기다리는 동안 채팅 화면 위로 볼리가 떨어진다.
  * 오버레이는 클릭을 가로막지 않아야 하므로(pointer-events:none) 볼리와 「게임 끄기」만 입력을 받는다. */
-.toss-arena--overlay{position:absolute;inset:0;width:auto;max-width:none;height:auto;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;pointer-events:none;animation:tossOverlayIn .22s ease-out both}
+/* v2.02.31c: --toss-overlay-top/bottom — 페이지가 상단바·하단 입력창 높이를 알려 주면 게임판이 그 사이 보이는 영역에만 놓인다(기본 0). */
+.toss-arena--overlay{--toss-overlay-top:0px;--toss-overlay-bottom:0px;position:absolute;inset:0;width:auto;max-width:none;height:auto;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;pointer-events:none;animation:tossOverlayIn .22s ease-out both}
 .toss-arena--overlay.is-exiting{animation:tossOverlayOut .36s ease-in both}
-.toss-arena--overlay .toss-titlebar{position:absolute;top:8px;right:10px;left:auto;z-index:3;padding:0;background:none;border:0;gap:4px;pointer-events:none}
+.toss-arena--overlay .toss-titlebar{position:absolute;top:calc(8px + var(--toss-overlay-top));right:10px;left:auto;z-index:3;padding:0;background:none;border:0;gap:4px;pointer-events:none}
 .toss-arena--overlay .toss-dots,.toss-arena--overlay .toss-title,.toss-arena--overlay .toss-title-sub{display:none}
 .toss-arena--overlay .toss-end{display:inline-flex;align-items:center;min-height:30px;padding:4px 11px;font-size:11.5px;background:rgba(255,255,255,.92);box-shadow:0 4px 12px rgba(23,50,92,.16);pointer-events:auto}
-.toss-arena--overlay .toss-top{position:absolute;top:8px;left:10px;right:96px;z-index:2;padding:0;align-items:flex-start;text-align:left;pointer-events:none}
+.toss-arena--overlay .toss-top{position:absolute;top:calc(8px + var(--toss-overlay-top));left:10px;right:96px;z-index:2;padding:0;align-items:flex-start;text-align:left;pointer-events:none}
 .toss-arena--overlay .toss-bubble{display:none}
 .toss-arena--overlay .pending-line{background:rgba(255,255,255,.9);border-radius:999px;padding:4px 10px;box-shadow:0 4px 12px rgba(23,50,92,.12);font-size:11.5px}
 .toss-arena--overlay .toss-ball{pointer-events:auto} /* v2.02.28o: 오버레이에서도 공 클릭·터치(토스)가 되도록 */
-.toss-arena--overlay .toss-stage{position:absolute;inset:0;min-height:0;overflow:hidden}
+.toss-arena--overlay .toss-stage{position:absolute;inset:var(--toss-overlay-top) 0 var(--toss-overlay-bottom) 0;min-height:0;overflow:hidden}
 .toss-arena--overlay .toss-stage::before{display:none}
 .toss-arena--overlay .toss-floor{left:6px;right:6px;bottom:46px;height:14px;background:transparent;border:0;border-top:2px dashed rgba(37,99,235,.28);border-radius:0;box-shadow:none}
 .toss-arena--overlay .toss-floor-label{font-size:10px;color:rgba(52,80,124,.6);position:absolute;right:4px;top:-14px}
-.toss-arena--overlay .toss-bottom{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:2;padding:0;max-width:92%;pointer-events:none}
+.toss-arena--overlay .toss-bottom{position:absolute;left:50%;bottom:calc(8px + var(--toss-overlay-bottom));transform:translateX(-50%);z-index:2;padding:0;max-width:92%;pointer-events:none}
 .toss-arena--overlay .toss-hud{background:rgba(255,255,255,.9);border:1px solid #d5e2f5;border-radius:999px;padding:3px 12px;font-size:11.5px;box-shadow:0 4px 12px rgba(23,50,92,.1)}
 .toss-arena--overlay .toss-goal{display:none}
+.toss-arena--overlay .toss-record{top:auto;bottom:84px}
 .toss-arena--overlay .toss-status{font-size:11.5px;text-shadow:0 1px 0 #fff}
 .toss-arena--overlay .toss-restart{pointer-events:auto;min-height:30px;padding:4px 12px;font-size:12px}
 @keyframes tossOverlayIn{from{opacity:0}to{opacity:1}}

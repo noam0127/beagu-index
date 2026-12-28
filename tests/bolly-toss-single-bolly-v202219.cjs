@@ -31,7 +31,7 @@ const widgetCss = read('styles/beagu-bolly-widget-v1.css');
 // ── 1. 정적 계약: 한 공 · 볼리 이미지 · 학생 캐릭터 삭제 ─────────────────────────
 check('engine is v2.02.21', engineSrc.includes('BeaguBollyToss = { version: "v2.02.28", mount }'));
 check('one falling doll only (no extra balls)', !engineSrc.includes('TOSS_MAX_BALLS') && !engineSrc.includes('TOSS_EXTRA_MS') && engineSrc.includes('const doll = { el: null, x: 0, y: 0, vx: 0, vy: 0 };'));
-check('falling object is the Bolly image svg', engineSrc.includes('function bollySvg()') && engineSrc.includes('toss-bolly-body-') && engineSrc.includes('el.append(bollySvg())'));
+check('falling object is the Bolly image svg', engineSrc.includes('function bollySvg(') && engineSrc.includes('toss-bolly-body-') && engineSrc.includes('el.append(bollySvg())'));
 check('student hand characters removed (engine + css)', !engineSrc.includes('handsSvg') && !engineSrc.includes('toss-hands') && !tossCss.includes('.toss-hands') && !engineSrc.includes('is-bumping'));
 check('floor is the bottom chat boundary', engineSrc.includes('floorLabel.textContent = "하단 채팅창"') && engineSrc.includes('toss-floor-label') && tossCss.includes('.toss-floor {') && tossCss.includes('.toss-floor-label {'));
 check('touching the bottom loses the game', engineSrc.includes('if (doll.y >= floorY) { doll.y = floorY; place(); lose(); return; }') && engineSrc.includes('패배! 볼리가 하단 채팅창에 닿았어요.'));
@@ -57,7 +57,7 @@ for (const file of pages) {
   check(file + ' new conversation closes the game', js.includes('messagesEl.textContent = "";\n  tossGameClose();'));
   // v2.02.28: 호스트는 #chat-view(채팅 화면 전체)를 덮는 투명 오버레이 — #messages 바깥.
   check(file + ' host overlays the chat view outside #messages', js.includes('const hostParent = chatView || (messagesEl && messagesEl.parentNode) || messagesEl;\n  hostParent.appendChild(tossHost);') && html.includes('.toss-host { position: absolute; inset: 0; z-index: 30; pointer-events: none; }'));
-  check(file + ' loads v202219 toss assets', html.includes('styles/beagu-bolly-toss-v1.css?v=20261227-v202228o') && html.includes('js/beagu-bolly-toss-v1.js?v=20261227-v202230d'));
+  check(file + ' loads v202219 toss assets', html.includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && html.includes('js/beagu-bolly-toss-v1.js?v=20261228-v202231c'));
   check(file + ' no html sinks', !/innerHTML|outerHTML|insertAdjacentHTML/.test(js));
 }
 {
@@ -70,7 +70,7 @@ for (const file of pages) {
 check('widget unified toss manager', widget.includes('function widgetTossOpen(opts)') && widget.includes('function widgetTossActive()') && widget.includes('function widgetTossWaitDone()') && widget.includes('function widgetTossEnded()') && widget.includes('function widgetTossRemove()'));
 check('widget reuses active game and never auto-exits on answer', widget.includes('if (widgetTossActive()) {') && !widget.includes('finishWidgetToss') && widget.includes("if (gen !== chatGen) return;\n        // v2.02.19: 답이 도착해도 토스 게임은 끊지 않는다 — 같은 게임을 그대로 이어 간다.\n        widgetTossWaitDone();"));
 check('widget render re-attaches one toss host at the end', widget.includes("if (widgetTossHost) panel.appendChild(widgetTossHost);") && widget.includes("host.className = 'beagu-bw-toss-host'"));
-check('widget v202219 cache keys', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261227-v202230d') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261227-v202228o') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261227-v202230d'));
+check('widget v202219 cache keys', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202231c') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261227-v202230d'));
 check('widget css styles toss host, old bubble slot css gone', widgetCss.includes('.beagu-bw-toss-host{') && !widgetCss.includes('.beagu-bw-msg.bot.has-toss'));
 {
   let c = 0;

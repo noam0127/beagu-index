@@ -74,6 +74,11 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.31c 로컬 배치 26차(볼리 토스 손맛·표정·최고 기록): 볼리 토스 엔진·CSS 로더 키를 20261228-v202231c로 올렸다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-bolly-toss-v1.js?v=20261228-v202231c"').join('js/beagu-bolly-toss-v1.js?v=20261227-v202230d"');
+  html=html.split('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c"').join('styles/beagu-bolly-toss-v1.css?v=20261227-v202228o"');
+ }
  // v2.02.31a 로컬 배치 24차(Lv.3 UI 문구·스토어 LEVEL3_REQUIRED·위젯 번역투): 수정한 로더 키를 이전 판으로 되돌린다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202231a"').join('js/beagu-bolly-widget-v1.js?v=20261227-v202230d"');

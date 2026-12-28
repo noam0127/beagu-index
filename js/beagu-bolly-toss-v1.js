@@ -1,5 +1,12 @@
 /* v2.02.19 · 볼리 토스 미니게임 — 떨어지는 볼리 한 마리를 쳐서 계속 띄우는 한-공 토스 (v2.02.21: 모바일 보조 입력)
  * v2.02.30d: opts.floorLabel — 독립 게임 페이지(teacher-bolly-toss.html)처럼 채팅창이 없는 화면에서는 바닥 이름을 바꿔 쓴다(기본 "하단 채팅창").
+ * v2.02.31c: 손맛 얇은 업그레이드 — 조작(터치/클릭 한 번)·규칙·적립 계약은 그대로 두고 연출만 얹는다.
+ *   · 아슬아슬 세이브: 바닥 경계 코앞에서 받아내면 볼리 위에 「나이스 세이브!」 한 줄이 잠깐 떴다 사라진다.
+ *   · 템포: 랠리 타수(토스 10타마다 +4%, 최대 +20% 상한)가 오를수록 중력·가로 속도가 완만하게 빨라진다.
+ *   · 찌부·표정: 칠 때마다 눌렸다 튕기는 squash & stretch 와 표정(idle → happy, 세이브는 놀란 toss)이 바뀐다
+ *     (BeaguBollySkins 스킨이 적용돼 있으면 같은 스킨의 svgString(id, 표정)으로 그린다).
+ *   · 빛 테두리: 10초 생존(배구공 기준) 또는 20타 이상이면 볼리 둘레에 옅은 글로우가 돈다.
+ *   · 최고 기록: HUD에 「최고 N회」를 한 줄로 작게 보여 주고 localStorage에 저장, 기존 최고(1회 이상)를 처음 넘으면 「신기록!」 배지.
  *
  * - 석담님 지시(2026-12-25, qa 1157·1161):
  *   "배구토스게임에서 공을 하나로 줄여줘. 그 공은 상단의 볼리 이미지가 떨어져서 볼리를 때리는 걸로 하면 재밌을 것 같아.
@@ -31,6 +38,13 @@
   // v2.02.28i #1718: 발사 높이를 크게 올리고 체공 시간을 주기 위해 중력 900 → 430.
   const TOSS_GRAVITY = 430;
   const TOSS_SURVIVE_MS = 10000;
+  // v2.02.31c: 손맛 업그레이드 상수 — 모두 상한이 있는 완만한 값(모바일에서 억울하지 않게).
+  const TOSS_TEMPO_STEP_HITS = 10; // 토스 10타마다
+  const TOSS_TEMPO_STEP = 0.04; // 4%씩
+  const TOSS_TEMPO_MAX_STEPS = 5; // 최대 +20% 상한
+  const TOSS_SAVE_RATIO = 0.28; // 바닥 경계까지 남은 틈이 볼 지름의 28% 이내면 아슬아슬 세이브
+  const TOSS_GLOW_HITS = 20; // 20타 이상(또는 10초 생존)이면 빛 테두리
+  const TOSS_BEST_KEY = "beagu-bolly-toss-best-v1"; // 기기별 내 최고 기록(토스 횟수)
   const TOSS_LEVEL_API = "https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api";
   const TOSS_EXIT_AWARD_WAIT_MS = 1400;
   const TOSS_EXIT_ANIM_MS = 360;
@@ -50,8 +64,10 @@
   /* 둥근 볼리 이미지 — 채팅 상단의 볼리와 같은 얼굴(크림색 몸통·발그레한 볼·작은 미소)에 배구공 실밥을 옅게 넣었다.
      "상단의 볼리 이미지가 떨어져서 볼리를 때리는" 그 한 마리가 바로 이 볼리다. */
   let bollySeq = 0;
-  function bollySvg() {
-    // v2.02.28: 적용한 볼리 캐릭터 스킨이 있으면 토스 게임 볼리도 같은 스킨·표정(toss)으로 그린다.
+  function bollySvg(mood) {
+    // v2.02.31c: 표정 — idle(가만히 웃는 얼굴) · happy(윙크+활짝, 타격 순간) · toss(동그란 눈+입 벌림, 아슬아슬 세이브 순간).
+    // v2.02.28: 적용한 볼리 캐릭터 스킨이 있으면 토스 게임 볼리도 같은 스킨·표정으로 그린다.
+    const expr = mood === "happy" ? "happy" : (mood === "toss" ? "toss" : "idle");
     try {
       const skins = window.BeaguBollySkins;
       if (skins && typeof skins.current === "function" && typeof skins.svgString === "function" && document.createElement) {
@@ -59,7 +75,7 @@
         if (id && id !== "bolly_base") {
           const wrap = document.createElement("span");
           wrap.className = "toss-bolly-skin";
-          wrap.innerHTML = skins.svgString(id, "toss");
+          wrap.innerHTML = skins.svgString(id, expr);
           return wrap;
         }
       }
@@ -75,6 +91,32 @@
       svgNode("stop", { offset: "100%", "stop-color": "#ecdcc0" })
     );
     defs.append(grad);
+    // v2.02.31c: 표정 3종 — 기본 볼리도 스킨(skins.svgString)의 idle/happy/toss 와 같은 얼굴로 그린다.
+    let face;
+    if (expr === "happy") {
+      face = [
+        svgNode("circle", { cx: 47, cy: 59, r: 4, fill: "#4a3f30" }),
+        svgNode("circle", { cx: 48.6, cy: 57.4, r: 1.4, fill: "#ffffff" }),
+        svgNode("path", { d: "M65 60 Q73 52 81 60", fill: "none", stroke: "#4a3f30", "stroke-width": 3.4, "stroke-linecap": "round" }),
+        svgNode("path", { d: "M50 70 Q60 83 70 70 Q60 74 50 70Z", fill: "#4a3f30" })
+      ];
+    } else if (expr === "toss") {
+      face = [
+        svgNode("circle", { cx: 46, cy: 58, r: 5.2, fill: "#4a3f30" }),
+        svgNode("circle", { cx: 74, cy: 58, r: 5.2, fill: "#4a3f30" }),
+        svgNode("circle", { cx: 48, cy: 56, r: 1.6, fill: "#ffffff" }),
+        svgNode("circle", { cx: 76, cy: 56, r: 1.6, fill: "#ffffff" }),
+        svgNode("ellipse", { cx: 60, cy: 73, rx: 5, ry: 6, fill: "#4a3f30" })
+      ];
+    } else {
+      face = [
+        svgNode("circle", { cx: 47, cy: 59, r: 3.6, fill: "#4a3f30" }),
+        svgNode("circle", { cx: 73, cy: 59, r: 3.6, fill: "#4a3f30" }),
+        svgNode("circle", { cx: 48.3, cy: 57.7, r: 1.2, fill: "#ffffff" }),
+        svgNode("circle", { cx: 74.3, cy: 57.7, r: 1.2, fill: "#ffffff" }),
+        svgNode("path", { d: "M54 70 Q60 75.5 66 70", fill: "none", stroke: "#4a3f30", "stroke-width": 2.8, "stroke-linecap": "round" })
+      ];
+    }
     root.append(
       defs,
       svgNode("circle", { cx: 60, cy: 60, r: 52, fill: "url(#" + gid + ")" }),
@@ -82,11 +124,7 @@
       svgNode("path", { d: "M46 8 Q64 34 108 28", fill: "none", stroke: "#d9c8a6", "stroke-width": 2.4, "stroke-linecap": "round", opacity: ".55" }),
       svgNode("ellipse", { cx: 40, cy: 34, rx: 17, ry: 10, fill: "#ffffff", opacity: ".55", transform: "rotate(-24 40 34)" }),
       svgNode("circle", { cx: 60, cy: 60, r: 52, fill: "none", stroke: "#e3d3b4", "stroke-width": 2 }),
-      svgNode("circle", { cx: 47, cy: 59, r: 3.6, fill: "#4a3f30" }),
-      svgNode("circle", { cx: 73, cy: 59, r: 3.6, fill: "#4a3f30" }),
-      svgNode("circle", { cx: 48.3, cy: 57.7, r: 1.2, fill: "#ffffff" }),
-      svgNode("circle", { cx: 74.3, cy: 57.7, r: 1.2, fill: "#ffffff" }),
-      svgNode("path", { d: "M54 70 Q60 75.5 66 70", fill: "none", stroke: "#4a3f30", "stroke-width": 2.8, "stroke-linecap": "round" }),
+      ...face,
       svgNode("ellipse", { cx: 37, cy: 68, rx: 6, ry: 4, fill: "#f4b8c4", opacity: ".8" }),
       svgNode("ellipse", { cx: 83, cy: 68, rx: 6, ry: 4, fill: "#f4b8c4", opacity: ".8" })
     );
@@ -206,6 +244,12 @@
     if (opts.floorLabel) floorLabel.textContent = opts.floorLabel;
     floor.append(floorLabel);
     stage.append(floor);
+    // v2.02.31c: 아슬아슬 세이브 한 줄 — 바닥 경계 코앞에서 받아낼 때만 볼리 위에 잠깐 뜬다.
+    const saveEl = document.createElement("span");
+    saveEl.className = "toss-save";
+    saveEl.setAttribute("aria-hidden", "true");
+    saveEl.textContent = "나이스 세이브!";
+    stage.append(saveEl);
 
     const bottom = document.createElement("div");
     bottom.className = "toss-bottom";
@@ -217,10 +261,18 @@
     const hitsEl = document.createElement("span");
     hitsEl.className = "toss-hits";
     hitsEl.textContent = "토스 0회";
+    // v2.02.31c: 내 최고 기록(토스 횟수) 한 줄 — localStorage에 저장, 기존 최고를 넘으면 「신기록!」 배지.
+    const bestEl = document.createElement("span");
+    bestEl.className = "toss-best";
+    bestEl.textContent = "최고 0회";
     const goalEl = document.createElement("span");
     goalEl.className = "toss-goal";
     goalEl.textContent = "· 10초 넘기면 배구공 +1";
-    hud.append(timeEl, document.createTextNode(" / 10초 · "), hitsEl, document.createTextNode(" "), goalEl);
+    hud.append(timeEl, document.createTextNode(" / 10초 · "), hitsEl, document.createTextNode(" · "), bestEl, document.createTextNode(" "), goalEl);
+    const recordEl = document.createElement("span");
+    recordEl.className = "toss-record";
+    recordEl.setAttribute("aria-hidden", "true");
+    recordEl.textContent = "신기록!";
     const status = document.createElement("p");
     status.className = "toss-status is-plain";
     status.setAttribute("role", "status");
@@ -233,6 +285,7 @@
     restartBtn.textContent = "다시 도전";
     restartBtn.style.display = "none";
     bottom.append(hud, status, restartBtn);
+    stage.append(recordEl);
 
     arena.append(titlebar, top, stage, bottom);
     container.appendChild(arena);
@@ -260,6 +313,61 @@
     let endRequested = false;
     let autoRestartTimer = 0;
     let returning = false;
+    // v2.02.31c: 손맛 업그레이드 상태 — 최고 기록 · 신기록 배지(한 판에 한 번) · 글로우 · 세이브 수
+    let best = 0;
+    try {
+      const saved = parseInt(localStorage.getItem(TOSS_BEST_KEY), 10);
+      if (isFinite(saved) && saved > 0) best = saved;
+    } catch (_) {}
+    bestEl.textContent = "최고 " + best + "회";
+    let recordShown = false;
+    let glowLit = false;
+    let saves = 0;
+    let saveTimer = 0;
+    let recordTimer = 0;
+    let currentMood = "idle";
+
+    function tempoScale() {
+      const steps = Math.min(TOSS_TEMPO_MAX_STEPS, Math.floor(hits / TOSS_TEMPO_STEP_HITS));
+      return 1 + steps * TOSS_TEMPO_STEP;
+    }
+    function saveZone() {
+      return Math.max(18, Math.round(ballSize * TOSS_SAVE_RATIO));
+    }
+    function setGlow(on) {
+      glowLit = on === true;
+      if (!doll.el) return;
+      if (glowLit) doll.el.classList.add("is-glow");
+      else doll.el.classList.remove("is-glow");
+    }
+    /* v2.02.31c: 표정 바꿈 — 볼리를 다시 그리지 않고 같은 버튼 안의 얼굴만 갈아 끼운다(스킨 호환). */
+    function setMood(mood) {
+      if (!doll.el) return;
+      currentMood = mood === "happy" ? "happy" : (mood === "toss" ? "toss" : "idle");
+      doll.el.textContent = "";
+      doll.el.append(bollySvg(mood));
+    }
+    function showSave(cx) {
+      saves += 1;
+      if (saveEl) {
+        const left = Math.min(stageW - 48, Math.max(48, Math.round(cx)));
+        saveEl.style.left = left + "px";
+        saveEl.style.top = Math.round(Math.max(26, doll.y - 4)) + "px";
+        saveEl.classList.remove("is-show");
+        void saveEl.offsetWidth;
+        saveEl.classList.add("is-show");
+      }
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => { if (saveEl) saveEl.classList.remove("is-show"); }, 1000);
+    }
+    function showRecord() {
+      if (!recordEl) return;
+      recordEl.classList.remove("is-show");
+      void recordEl.offsetWidth;
+      recordEl.classList.add("is-show");
+      clearTimeout(recordTimer);
+      recordTimer = setTimeout(() => { if (recordEl) recordEl.classList.remove("is-show"); }, 1600);
+    }
 
     function readBallSize() {
       let px = 0;
@@ -302,9 +410,14 @@
       if (!keepHits) {
         hits = 0;
         hitsEl.textContent = "토스 0회";
+        recordShown = false;
       }
       surviveFrom = 0;
       awardedThisStretch = false;
+      setGlow(false);
+      setMood("idle");
+      clearTimeout(saveTimer);
+      if (saveEl) saveEl.classList.remove("is-show");
       doll.vx = 0;
       doll.vy = 0;
       doll.x = Math.round(maxX() * (0.3 + Math.random() * 0.4));
@@ -351,9 +464,21 @@
     }
     function bump() {
       if (stopped || exiting || state === "lost") return;
+      const wasLive = state === "live";
       if (state === "ready") startLive(nowMs());
       hits += 1;
       hitsEl.textContent = "토스 " + hits + "회";
+      // v2.02.31c: 최고 기록 — 기존 최고(1회 이상)를 처음 넘어선 순간에만 「신기록!」 배지를 잠깐 띄운다.
+      if (hits > best) {
+        if (best >= 1 && !recordShown) { recordShown = true; showRecord(); }
+        best = hits;
+        bestEl.textContent = "최고 " + best + "회";
+        try { localStorage.setItem(TOSS_BEST_KEY, String(best)); } catch (_) {}
+      }
+      // v2.02.31c: 20타 이상(또는 10초 생존, frame에서)이면 볼리 둘레에 옅은 빛 테두리
+      if (hits >= TOSS_GLOW_HITS && !glowLit) setGlow(true);
+      // v2.02.31c: 바닥 경계 코앞에서 받아내면 「나이스 세이브!」 (첫 타격·대기 상태는 제외)
+      const isSave = wasLive && (floorY - doll.y) <= saveZone();
       // 상·좌·우로 불규칙하게 튕긴다 — 좌우 방향과 위로 솟는 힘을 매번 다르게.
       // v2.02.28i #1718: 위로 상당히 많이 — 천장까지 남은 거리의 82%~122%를 노려 매번 높이·상승 속도가 다르다.
       // (천장에 닿으면 남은 속도만큼 살짝 튀고 다시 떠오를 시간을 준다.)
@@ -362,13 +487,27 @@
       const headroom = Math.max(24, doll.y - 1);
       const rise = Math.max(24, headroom * (0.82 + Math.random() * 0.4));
       doll.vy = -Math.sqrt(2 * TOSS_GRAVITY * Math.max(24, rise));
+      // v2.02.31c: 랠리 타수가 오를수록 완만하게 빨라진다(+4%/10타 · 최대 +20%). 포물선 높이는 유지하도록 상승 속도만 √배.
+      const tempo = tempoScale();
+      if (tempo > 1) {
+        doll.vx *= tempo;
+        doll.vy *= Math.sqrt(tempo);
+      }
       if (doll.y < 1) doll.y = 1;
-      if (!reduced && doll.el) {
-        doll.el.classList.remove("is-bumped");
-        void doll.el.offsetWidth;
-        doll.el.classList.add("is-bumped");
+      if (doll.el) {
+        // v2.02.31c: 타격 순간 표정(세이브는 놀란 얼굴) + 짧게 눌렸다 튕기는 찌부·늘임
+        if (isSave) { showSave(doll.x + ballSize / 2); setMood("toss"); }
+        else setMood("happy");
+        if (!reduced) {
+          doll.el.classList.remove("is-bumped");
+          void doll.el.offsetWidth;
+          doll.el.classList.add("is-bumped");
+        }
         clearTimeout(bumpTimer);
-        bumpTimer = setTimeout(() => { if (doll.el) doll.el.classList.remove("is-bumped"); }, 230);
+        bumpTimer = setTimeout(() => {
+          if (doll.el) doll.el.classList.remove("is-bumped");
+          setMood("idle");
+        }, isSave ? 520 : 300);
       }
       place();
     }
@@ -380,6 +519,7 @@
       if (stopped || exiting || state === "lost") return;
       state = "lost";
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      setGlow(false);
       doll.vx = 0;
       doll.vy = 0;
       if (doll.el) {
@@ -481,7 +621,7 @@
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
       if (state === "live") {
-        doll.vy += TOSS_GRAVITY * dt;
+        doll.vy += TOSS_GRAVITY * tempoScale() * dt;
         doll.x += doll.vx * dt;
         doll.y += doll.vy * dt;
         // 좌·우 벽: 튕겨 돌아온다
@@ -494,6 +634,8 @@
         place();
         const survive = Math.max(0, now - surviveFrom);
         timeEl.textContent = (survive / 1000).toFixed(1) + "초";
+        // v2.02.31c: 10초 생존(배구공 기준) 또는 20타 이상이면 빛 테두리
+        if (!glowLit && (hits >= TOSS_GLOW_HITS || survive >= TOSS_SURVIVE_MS)) setGlow(true);
         if (survive >= TOSS_SURVIVE_MS && !awardedThisStretch) {
           awardedThisStretch = true;
           resetSurvival(now);
@@ -662,6 +804,8 @@
     function stop() {
       autoStop();
       clearTimeout(bumpTimer);
+      clearTimeout(saveTimer);
+      clearTimeout(recordTimer);
       if (arena.parentNode) arena.parentNode.removeChild(arena);
     }
     function endManual() {
@@ -694,6 +838,8 @@
         balls: doll.el ? [{ x: Math.round(doll.x), y: Math.round(doll.y), vx: Math.round(doll.vx), vy: Math.round(doll.vy) }] : [],
         surviveMs: state === "live" && surviveFrom ? Math.max(0, Math.round(now - surviveFrom)) : 0,
         awards: awardCount, awardedThisStretch, dailyExhausted,
+        // v2.02.31c: 손맛 업그레이드 상태(추가 필드 — 기존 필드는 그대로)
+        best, recordShown, saves, glow: glowLit, tempo: Math.round(tempoScale() * 100) / 100, saveZone: saveZone(), mood: currentMood,
         label: labelEl ? labelEl.textContent : "",
         connected: typeof arena.isConnected === "boolean" ? arena.isConnected : true,
       };

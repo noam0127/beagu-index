@@ -101,7 +101,7 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
 
   const css = read('styles/beagu-bolly-toss-v1.css');
   check('toss CSS: overlay ball pointer-events auto', css.includes('.toss-arena--overlay .toss-ball{pointer-events:auto}'));
-  check('toss CSS key o in index/school-qa/widget', read('index.html').includes('styles/beagu-bolly-toss-v1.css?v=20261227-v202228o') && read('school-qa.html').includes('styles/beagu-bolly-toss-v1.css?v=20261227-v202228o') && read('js/beagu-bolly-widget-v1.js').includes('styles/beagu-bolly-toss-v1.css?v=20261227-v202228o'));
+  check('toss CSS key o in index/school-qa/widget', read('index.html').includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && read('school-qa.html').includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && read('js/beagu-bolly-widget-v1.js').includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c'));
 }
 
 console.log('PASS v202228o local batch 14 (' + passed + ' checks)');
