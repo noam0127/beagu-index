@@ -214,4 +214,10 @@ test("제공자 장애여도 학교명+공식 수치가 분명한 질문은 규�
   const d = await ask("해강초 배구지수 순위는?");
   assert.equal(d.status, "provider_unavailable");
   assert.equal(getUsage().used, 0);
+  // 150회차 #1559 — 원인·복구 시간·한도 차감·저장 여부를 단정하지 않는 실패 문구, 재시도 칩 1개, 한도 안내로 바꾸지 않음.
+  assert.equal(d.message, "지금 AI 답변을 불러오지 못했어요. 잠시 후 다시 시도해 주세요. 확인하지 못한 내용을 대신 지어내지는 않을게요.");
+  assert.equal(/질문 횟수는 줄지|한도|공급자|점검|초$/.test(d.message), false);
+  assert.equal(Array.isArray(d.follow_ups) && d.follow_ups.length, 1);
+  assert.equal(d.follow_ups[0].label, "같은 질문 다시 보내기");
+  assert.equal(d.follow_ups[0].question, "해강초 배구지수 순위는?");
 });

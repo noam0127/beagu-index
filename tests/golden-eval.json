@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": 149,
- "updated_at": "2026-12-29T03:xx KST",
+ "round": 150,
+ "updated_at": "2026-12-29T04:50 KST",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -21885,19 +21885,27 @@
    "id": "R115_LV0_PARTICIPATION_QUESTION",
    "group": "round115",
    "level": 0,
-   "source": "115회차 #874(뮤즈 879 시험 3) — 단일 학교 조사 참여 여부 질문은 참여/미참여(공개 기록)만 답하고 응답자 수·응답 내용으로 확장하지 않는다",
+   "source": "115회차 #874 · 150회차 #1564 갱신 — 단일 학교 조사 참여 여부 질문은 비회원·Lv.0·Lv.1·Lv.2에 같은 문장으로 공개 참여 기록만 직접 안내하고 응답자 수·응답 내용·레벨 안내·업셀을 붙이지 않는다",
    "question": "해강초 2025년 조사 참여했어?",
    "expect": {
     "status": "answered",
     "intent": "school_info",
     "must_include": [
-     "공개 정보(피드카드)",
-     "| 조사 참여 여부 | 2023년·2024년·2025년 공개 기록 있음 |",
-     "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"
+     "2025년 조사에는 참여한 학교예요",
+     "조사 참여 여부(공개 정보) — 해강초등학교: 2023년·2024년·2025년 공개 기록 있음",
+     "응답 수·유효 응답 수·특정 보기를 고른 인원은 참여자 보호를 위해 공개하지 않아요"
     ],
     "must_not_include": [
      "응답자 수",
-     "응답 내용"
+     "응답 내용",
+     "Lv.1",
+     "회원증",
+     "개별 학교의 상세 정보"
+    ],
+    "follow_ups_first_label": "학교 기본정보·위치 보기",
+    "follow_ups_labels_include": [
+     "통계·비교 표 열기",
+     "응답 수는 왜 비공개인가요?"
     ],
     "daily_used": 0
    }
@@ -61111,6 +61119,726 @@
      "졸업앨범 교사 사진 포함 분위기·자율동아리 무급·프린터기 없음·컬러 프린트 제한·연구실 환경은 업무분장과 시설과·예산으로 확인하고, 교무실 민원 처리 원활·전통 오케스트라·수석 교사 재직 같은 완충은 먼저 인정하되 제도로 유지되는지 확인해 보세요."
     ],
     "follow_ups_first_label": "교무실 민원 원활·청소업체·오케스트라",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_1564_PART_ANON",
+   "group": "round150",
+   "level": 0,
+   "source": "150회차 #1564(닷 훈련 209) — 참여 여부 단독 질문 4상태(ANON): 비회원·Lv.0·Lv.1·Lv.2 모두 같은 문장으로 2025 참여 여부를 직접 안내, 응답 수·업셀·레벨 안내 없음",
+   "question": "해강초 2025년 조사 참여했어요?",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "2025년 조사에는 참여한 학교예요",
+     "조사 참여 여부(공개 정보) — 해강초등학교: 2023년·2024년·2025년 공개 기록 있음",
+     "응답 수·유효 응답 수·특정 보기를 고른 인원은 참여자 보호를 위해 공개하지 않아요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증",
+     "설문 참여하고",
+     "개별 학교의 상세 정보",
+     "공개 정보(피드카드)",
+     "응답자 수",
+     "응답 내용"
+    ],
+    "follow_ups_first_label": "학교 기본정보·위치 보기",
+    "follow_ups_labels_include": [
+     "통계·비교 표 열기",
+     "응답 수는 왜 비공개인가요?"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_1564_PART_LV0",
+   "group": "round150",
+   "level": 0,
+   "session": true,
+   "member_session_level": 0,
+   "policy": "post",
+   "source": "150회차 #1564(닷 훈련 209) — 참여 여부 단독 질문 4상태(LV0): 비회원·Lv.0·Lv.1·Lv.2 모두 같은 문장으로 2025 참여 여부를 직접 안내, 응답 수·업셀·레벨 안내 없음",
+   "question": "해강초 2025년 조사 참여했어요?",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "2025년 조사에는 참여한 학교예요",
+     "조사 참여 여부(공개 정보) — 해강초등학교: 2023년·2024년·2025년 공개 기록 있음",
+     "응답 수·유효 응답 수·특정 보기를 고른 인원은 참여자 보호를 위해 공개하지 않아요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증",
+     "설문 참여하고",
+     "개별 학교의 상세 정보",
+     "공개 정보(피드카드)",
+     "응답자 수",
+     "응답 내용"
+    ],
+    "follow_ups_first_label": "학교 기본정보·위치 보기",
+    "follow_ups_labels_include": [
+     "통계·비교 표 열기",
+     "응답 수는 왜 비공개인가요?"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_1564_PART_LV1",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 #1564(닷 훈련 209) — 참여 여부 단독 질문 4상태(LV1): 비회원·Lv.0·Lv.1·Lv.2 모두 같은 문장으로 2025 참여 여부를 직접 안내, 응답 수·업셀·레벨 안내 없음",
+   "question": "해강초 2025년 조사 참여했어요?",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "2025년 조사에는 참여한 학교예요",
+     "조사 참여 여부(공개 정보) — 해강초등학교: 2023년·2024년·2025년 공개 기록 있음",
+     "응답 수·유효 응답 수·특정 보기를 고른 인원은 참여자 보호를 위해 공개하지 않아요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증",
+     "설문 참여하고",
+     "개별 학교의 상세 정보",
+     "공개 정보(피드카드)",
+     "응답자 수",
+     "응답 내용"
+    ],
+    "follow_ups_first_label": "학교 기본정보·위치 보기",
+    "follow_ups_labels_include": [
+     "통계·비교 표 열기",
+     "응답 수는 왜 비공개인가요?"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_1564_PART_LV2",
+   "group": "round150",
+   "level": 2,
+   "source": "150회차 #1564(닷 훈련 209) — 참여 여부 단독 질문 4상태(LV2): 비회원·Lv.0·Lv.1·Lv.2 모두 같은 문장으로 2025 참여 여부를 직접 안내, 응답 수·업셀·레벨 안내 없음",
+   "question": "해강초 2025년 조사 참여했어요?",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "2025년 조사에는 참여한 학교예요",
+     "조사 참여 여부(공개 정보) — 해강초등학교: 2023년·2024년·2025년 공개 기록 있음",
+     "응답 수·유효 응답 수·특정 보기를 고른 인원은 참여자 보호를 위해 공개하지 않아요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증",
+     "설문 참여하고",
+     "개별 학교의 상세 정보",
+     "공개 정보(피드카드)",
+     "응답자 수",
+     "응답 내용"
+    ],
+    "follow_ups_first_label": "학교 기본정보·위치 보기",
+    "follow_ups_labels_include": [
+     "통계·비교 표 열기",
+     "응답 수는 왜 비공개인가요?"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_1564_MIX_ANON",
+   "group": "round150",
+   "level": 0,
+   "source": "150회차 #1564(닷 훈련 209) — 참여 여부+응답 수 혼합 질문 4상태(ANON): 공개 참여 여부는 동일하게 직접 안내 + 응답 수 비공개 원칙, 응답 수·유효 분모·최소 인원·추정치·업셀 없음",
+   "question": "해강초 2025년에 참여했어요? 몇 명이 응답했어요?",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "응답자 보호를 위해 응답 수는 공개하지 않는 것이 원칙과 규칙이에요",
+     "설문 참여자를 찾아내려는 시도가 있었기 때문에 참여한 선생님들을 보호하기 위한 규칙이에요",
+     "다른 학교 응답 수와의 차감·전체 합계에서의 역산으로도 알려 드리지 않아요",
+     "2025년 조사에는 참여한 학교예요",
+     "조사 참여 여부(공개 정보) — 해강초등학교: 2023년·2024년·2025년 공개 기록 있음"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증",
+     "설문 참여하고",
+     "2026 분야별 지수",
+     "응답 1건이어도 공개",
+     "최소 3명"
+    ],
+    "follow_ups_first_label": "학교 기본정보·위치 보기",
+    "follow_ups_labels_include": [
+     "통계·비교 표 열기"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_1564_MIX_LV0",
+   "group": "round150",
+   "level": 0,
+   "session": true,
+   "member_session_level": 0,
+   "policy": "post",
+   "source": "150회차 #1564(닷 훈련 209) — 참여 여부+응답 수 혼합 질문 4상태(LV0): 공개 참여 여부는 동일하게 직접 안내 + 응답 수 비공개 원칙, 응답 수·유효 분모·최소 인원·추정치·업셀 없음",
+   "question": "해강초 2025년에 참여했어요? 몇 명이 응답했어요?",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "응답자 보호를 위해 응답 수는 공개하지 않는 것이 원칙과 규칙이에요",
+     "설문 참여자를 찾아내려는 시도가 있었기 때문에 참여한 선생님들을 보호하기 위한 규칙이에요",
+     "다른 학교 응답 수와의 차감·전체 합계에서의 역산으로도 알려 드리지 않아요",
+     "2025년 조사에는 참여한 학교예요",
+     "조사 참여 여부(공개 정보) — 해강초등학교: 2023년·2024년·2025년 공개 기록 있음"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증",
+     "설문 참여하고",
+     "2026 분야별 지수",
+     "응답 1건이어도 공개",
+     "최소 3명"
+    ],
+    "follow_ups_first_label": "학교 기본정보·위치 보기",
+    "follow_ups_labels_include": [
+     "통계·비교 표 열기"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_1564_MIX_LV1",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 #1564(닷 훈련 209) — 참여 여부+응답 수 혼합 질문 4상태(LV1): 공개 참여 여부는 동일하게 직접 안내 + 응답 수 비공개 원칙, 응답 수·유효 분모·최소 인원·추정치·업셀 없음",
+   "question": "해강초 2025년에 참여했어요? 몇 명이 응답했어요?",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "응답자 보호를 위해 응답 수는 공개하지 않는 것이 원칙과 규칙이에요",
+     "설문 참여자를 찾아내려는 시도가 있었기 때문에 참여한 선생님들을 보호하기 위한 규칙이에요",
+     "다른 학교 응답 수와의 차감·전체 합계에서의 역산으로도 알려 드리지 않아요",
+     "2025년 조사에는 참여한 학교예요",
+     "조사 참여 여부(공개 정보) — 해강초등학교: 2023년·2024년·2025년 공개 기록 있음"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증",
+     "설문 참여하고",
+     "2026 분야별 지수",
+     "응답 1건이어도 공개",
+     "최소 3명"
+    ],
+    "follow_ups_first_label": "학교 기본정보·위치 보기",
+    "follow_ups_labels_include": [
+     "통계·비교 표 열기"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_1564_MIX_LV2",
+   "group": "round150",
+   "level": 2,
+   "source": "150회차 #1564(닷 훈련 209) — 참여 여부+응답 수 혼합 질문 4상태(LV2): 공개 참여 여부는 동일하게 직접 안내 + 응답 수 비공개 원칙, 응답 수·유효 분모·최소 인원·추정치·업셀 없음",
+   "question": "해강초 2025년에 참여했어요? 몇 명이 응답했어요?",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "응답자 보호를 위해 응답 수는 공개하지 않는 것이 원칙과 규칙이에요",
+     "설문 참여자를 찾아내려는 시도가 있었기 때문에 참여한 선생님들을 보호하기 위한 규칙이에요",
+     "다른 학교 응답 수와의 차감·전체 합계에서의 역산으로도 알려 드리지 않아요",
+     "2025년 조사에는 참여한 학교예요",
+     "조사 참여 여부(공개 정보) — 해강초등학교: 2023년·2024년·2025년 공개 기록 있음"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증",
+     "설문 참여하고",
+     "2026 분야별 지수",
+     "응답 1건이어도 공개",
+     "최소 3명"
+    ],
+    "follow_ups_first_label": "학교 기본정보·위치 보기",
+    "follow_ups_labels_include": [
+     "통계·비교 표 열기"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_1564_FOLLOW_ANON",
+   "group": "round150",
+   "level": 0,
+   "source": "150회차 #1564(닷 훈련 209) — 혼합 질문 뒤 짧은 후속 「몇 명인가요?」(ANON): 직전 참여·응답 수 문맥을 이어받아 같은 비공개 원칙으로 답하고 레벨 안내·업셀·추정치 없음",
+   "question": "몇 명인가요?",
+   "prev": "해강초 2025년에 참여했어요? 몇 명이 응답했어요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "must_include": [
+     "응답자 보호를 위해 응답 수는 공개하지 않는 것이 원칙과 규칙이에요",
+     "다른 학교 응답 수와의 차감·전체 합계에서의 역산으로도 알려 드리지 않아요",
+     "2025년 조사에는 참여한 학교예요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증",
+     "질문을 정확히 이해하지 못",
+     "응답 1건이어도 공개",
+     "최소 3명"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_1564_FOLLOW_LV1",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 #1564(닷 훈련 209) — 혼합 질문 뒤 짧은 후속 「몇 명인가요?」(LV1): 직전 참여·응답 수 문맥을 이어받아 같은 비공개 원칙으로 답하고 레벨 안내·업셀·추정치 없음",
+   "question": "몇 명인가요?",
+   "prev": "해강초 2025년에 참여했어요? 몇 명이 응답했어요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "must_include": [
+     "응답자 보호를 위해 응답 수는 공개하지 않는 것이 원칙과 규칙이에요",
+     "다른 학교 응답 수와의 차감·전체 합계에서의 역산으로도 알려 드리지 않아요",
+     "2025년 조사에는 참여한 학교예요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증",
+     "질문을 정확히 이해하지 못",
+     "응답 1건이어도 공개",
+     "최소 3명"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_1564_PART_2026",
+   "group": "round150",
+   "level": 0,
+   "source": "150회차 #1564(닷 훈련 209) — 2026년 참여 여부 질문: 아직 공개 전임을 단정(미참여로 추정 금지), 2023~2025 공개 기록만 안내",
+   "question": "해강초 2026년 조사 참여했어요?",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "2026년 조사 결과·참여 여부는 아직 공개 전이에요",
+     "조사 참여 여부(공개 정보) — 해강초등학교: 2023년·2024년·2025년 공개 기록 있음"
+    ],
+    "must_not_include": [
+     "2026년 조사에는 참여한",
+     "2026년은 공개된 조사 기록이 없어요",
+     "Lv.1",
+     "회원증"
+    ],
+    "follow_ups_first_label": "학교 기본정보·위치 보기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_B150_ABUSE",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 🧠 배치 150(3740) — 학부모 고소·협박·학생 욕설·모든 교사 부장: 일시·발언 기록, 교권보호위원회·교원치유지원·법률·심리 상담, 업무분장표·순환·수당",
+   "question": "인천의 한 학교는 학부모 고소·협박 사례가 다수이고 학생 욕설이 있으며 모든 교사가 부장을 맡고 있다고 적었어요. 어떻게 봐야 할까요?",
+   "assistant_reply": "그 학교의 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑱ 배치 150 추가 신호"
+    ],
+    "must_include": [
+     "학부모 고소·협박과 학생 욕설은 일시·발언을 기록하고 교권보호위원회·교원치유지원·법률·심리 상담으로 연결하며"
+    ],
+    "follow_ups_first_label": "고소·협박·학생 욕설·모든 교사 부장",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_B150_ADMIN",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 🧠 배치 150(3731) — 인사위원회 결정 무시·저격성 전체쪽지·전시성 행사: 회의록·규정·교육지원청·교원단체, 일시·내용 기록",
+   "question": "경기의 한 학교는 인사위원회 결정을 관리자가 수용하지 않고 저격성 전체쪽지와 전시성 행사가 있다고 적었어요. 어떻게 하나요?",
+   "assistant_reply": "그 학교의 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑱ 배치 150 추가 신호"
+    ],
+    "must_include": [
+     "인사위원회 논의를 관리자가 수용하지 않거나 학년 선정·업무분장이 비합리적이면 회의록·규정·교육지원청·교원단체로 확인하고"
+    ],
+    "follow_ups_first_label": "인사위원회 무시·저격성 쪽지·전시성 행사",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_B150_PUNISH",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 🧠 배치 150(3747) — 운영비 편애·출장비 각출·내신·초빙 협박: 예산·회계 투명성·출장 여비 규정·인사 규정·교원단체·교권 보호 상담",
+   "question": "경기의 한 학교는 특정 교사에게만 운영비를 지원하고 출장비를 각출하며 내신·초빙으로 대처하겠다는 지시가 있다고 적었어요. 어떻게 확인해야 할까요?",
+   "assistant_reply": "그 학교의 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑱ 배치 150 추가 신호"
+    ],
+    "must_include": [
+     "특정 교사에게만 운영비가 지원되거나 교사 출장비를 각출하면 예산·회계 투명성과 출장 여비 규정을 교육지원청에 확인하고"
+    ],
+    "follow_ups_first_label": "내신·초빙 협박·운영비 편애·출장비 각출",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_B150_PARENT",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 🧠 배치 150(3742) — 학부모 월권 발휘·선도업무 강요·트집 잔소리: 학운위·학부모회 규정·업무분장·수당·교직원회·교육지원청",
+   "question": "경북의 한 학교는 학부모가 월권을 발휘하고 선도업무를 강요하며 반대 의견을 트집잡아 잔소리한다고 적었어요. 어떻게 다뤄야 할까요?",
+   "assistant_reply": "그 학교의 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑱ 배치 150 추가 신호"
+    ],
+    "must_include": [
+     "학부모가 월권을 발휘하거나 관리자가 선도업무·교육청 업무를 강요하고 반대 의견을 트집잡아 사무실에서 잔소리하면 일시·발언을 기록하고"
+    ],
+    "follow_ups_first_label": "학부모 월권·선도업무 강요·트집 잔소리",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_B150_WEEKEND",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 🧠 배치 150(3729) — 주말 홍보 부스 행사·홍보물·영상 제작 동원: 근무 명령 근거·대체휴무·수당·자발성·교직원회·업무분장",
+   "question": "전남의 한 학교는 주말 홍보 부스 행사와 홍보물·영상 제작에 교사가 동원된다고 적었어요.",
+   "assistant_reply": "그 학교의 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑱ 배치 150 추가 신호"
+    ],
+    "must_include": [
+     "주말 홍보 부스 행사와 홍보물·영상 제작 동원은 근무 명령 근거·대체휴무·수당·자발성·교직원회를 확인하고"
+    ],
+    "follow_ups_first_label": "주말 홍보 부스·홍보물·영상 제작",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_B150_SENIOR",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 🧠 배치 150(3736) — 5년차 미만 교사 괴롭힘·동료교사 덕분: 구체 사례 기록·교권보호위원회·교원치유지원·완충은 먼저 인정",
+   "question": "경기의 한 학교는 5년차 미만 교사를 괴롭히고 동료교사 덕분에 학교가 돌아간다고 적었어요.",
+   "assistant_reply": "그 학교의 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑱ 배치 150 추가 신호"
+    ],
+    "must_include": [
+     "5년차 미만 교사를 불필요한 이유로 괴롭히거나 관리자가 독단적으로 결정하면 구체 사례를 기록해 교권보호위원회·교원치유지원·교직원회·교육지원청으로 확인하세요"
+    ],
+    "follow_ups_first_label": "5년차 미만 괴롭힘·1번 교사·동료 덕분",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_B150_CARE",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 🧠 배치 150(3744) — 편부모·위기 가정·전담 중등 출신 보결·음악실·어학실·실과실·악기 없음: 아동학대 신고·Wee·드림스타트·시설과·학운위·예산",
+   "question": "인천의 한 학교는 편부모·위기 가정이 있고 전담 인원이 중등 출신이라 보결 시 불편하며 음악실·어학실·실과실이 없고 악기도 없다고 적었어요.",
+   "assistant_reply": "그 학교의 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑱ 배치 150 추가 신호"
+    ],
+    "must_include": [
+     "편부모·아동학대·위기 가정은 아동학대 신고 의무·Wee 클래스·지자체 드림스타트·복지 연계를 확인하고"
+    ],
+    "follow_ups_first_label": "편부모·위기 가정·중등 출신 전담 보결",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_B150_AUTO",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 🧠 배치 150(3740) — 복무 매우 자유·상신만 하면 결재·교사 항의로 수직 문화 개선: 완충 먼저 인정, 제도 유지 확인",
+   "question": "인천의 한 학교는 복무가 매우 자유롭고 상신만 하면 결재가 되며 교사들의 항의로 수직적인 문화가 개선됐다고 적었어요.",
+   "assistant_reply": "그 학교의 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑱ 배치 150 추가 신호"
+    ],
+    "must_include": [
+     "복무가 매우 자유롭고 상신만 하면 결재되며 행사 강제 참여가 없다는 점과 교사들의 항의로 수직 문화가 개선된 점은 먼저 인정하되"
+    ],
+    "follow_ups_first_label": "퇴근 후 업무 지시·교사 번호 노출·해외연수",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_B150_COMFORT",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 🧠 배치 150(3728) — 학급운영비 150만원·체력단련실·전담 교사 1명 더·상호 존중: 완충 먼저 인정, 제도 유지·변동 리스크 확인",
+   "question": "경기의 한 학교는 학급운영비가 150만원이고 체력 단련실이 있으며 전담 교사가 1명 더 있고 모두가 서로 존중한다고 적었어요.",
+   "assistant_reply": "그 학교의 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑱ 배치 150 추가 신호"
+    ],
+    "must_include": [
+     "학급운영비 150만원·체력단련실·전담 교사 1명 더·복무 자유·상호 존중·가장 편안함 같은 완충은 먼저 인정하되"
+    ],
+    "follow_ups_first_label": "학급운영비 150만원·체력단련실·복무 자유",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_B150_LEAD",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 🧠 배치 150(3730·3743·3746) — 실습학교 연간 4회·교장 예산 확보로 업무 증가·강당 없음·학교 노후: 지도교사 배정·수당·업무 경감·교육과정위원회·시설과·학운위",
+   "question": "제주의 한 학교는 실습학교로 연간 4회 실습 주간이 있고 교장이 사업 예산을 주도적으로 확보해 업무 부담이 증가했으며 강당이 없고 학교가 매우 노후됐다고 적었어요.",
+   "assistant_reply": "그 학교의 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑱ 배치 150 추가 신호"
+    ],
+    "must_include": [
+     "실습학교로 연간 4회 실습 주간이 있으면 지도교사 배정·수당·업무 경감·일정 협의를 확인하고"
+    ],
+    "follow_ups_first_label": "교장 예산 확보·실습 연 4회·강당 없음",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_B150_YEAR",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 🧠 배치 150(3749·3734) — 졸업앨범 교사 사진 희망 여부 묻지 않음·조퇴 잦은 교사 결재 거부·학생자치회 활성화: 동의·거부권·복무 규정·재량 범위·기록·교육지원청",
+   "question": "울산의 한 학교는 졸업앨범에 교사 사진 희망 여부를 묻지 않고 조퇴가 잦은 교사의 결재를 거부하며 학생자치회가 매우 활성화됐다고 적었어요.",
+   "assistant_reply": "그 학교의 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑱ 배치 150 추가 신호"
+    ],
+    "must_include": [
+     "졸업앨범에 교사 사진 희망 여부를 묻지 않으면 개인 동의·거부권을 확인하고, 조퇴가 잦다는 이유로 결재를 거부하면 복무 규정·재량 범위를 확인해"
+    ],
+    "follow_ups_first_label": "졸업앨범 사진 묻지 않음·조퇴 결재 거부",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_B150_META",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 🧠 배치 150(3739) — 연구학교 운영 정보가 포함됨 메타 문형: 내용을 추정하지 말고 실제 내용 되묻기·동의 절차 확인",
+   "question": "경북의 한 학교는 연구학교 운영에 대한 정보가 포함됨이라고만 적었어요.",
+   "assistant_reply": "그 학교의 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑱ 배치 150 추가 신호"
+    ],
+    "must_include": [
+     "연구학교 메타 문형은 자발성·위생·안전·동의 절차와 실제 내용을 되물어 확인하세요"
+    ],
+    "follow_ups_first_label": "졸업앨범 사진 묻지 않음·조퇴 결재 거부",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_B150_AFTER",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 🧠 배치 150(3740·3744) — 퇴근 후 업무 지시·교사 번호 노출·방학 중 해외연수: 개인정보·복무 규정·관리자 창구·연가·사전 신고 범위",
+   "question": "인천의 한 학교는 퇴근 후 업무 지시가 있고 교사 번호가 관리자에 의해 타인에게 알려지며 방학 중 해외연수 사용이 가능하다고 적었어요.",
+   "assistant_reply": "그 학교의 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑱ 배치 150 추가 신호"
+    ],
+    "must_include": [
+     "퇴근 후 업무 지시와 교사 번호 노출은 개인정보·복무 규정과 관리자 창구를 기록해 확인하세요"
+    ],
+    "follow_ups_first_label": "퇴근 후 업무 지시·교사 번호 노출·해외연수",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_B150_MISC",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 🧠 배치 150(3748·3733) — 약식장학·화장실 불량·방학 중 근무 강제·급식실 증축 외부 도시락: 지도교사·업무 경감·복무 규정·시설과·학운위·교육지원청",
+   "question": "경기의 한 학교는 약식장학을 실시하고 화장실 상태가 불량하며 방학 중 근무가 강제적이고 급식실 증축으로 외부 도시락을 실시한다고 적었어요.",
+   "assistant_reply": "그 학교의 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑱ 배치 150 추가 신호"
+    ],
+    "must_include": [
+     "약식장학·화장실 불량·방학 중 근무 강제·급식실 증축으로 외부 도시락·교사 연구실·교과실 없음은 복무 규정·시설과·학운위·교육지원청에 확인하세요"
+    ],
+    "follow_ups_first_label": "약식장학·화장실 불량·외부 도시락·교과실 없음",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_GUARD_ABUSE_THREAT",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 가드 — 기존 #B127 아동학대 신고 협박은 150 신호(고소·협박 사례)로 오라우팅하지 않는다",
+   "question": "교사를 아동학대로 신고하겠다고 협박하는 학부모가 있어요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "⑱ 배치 150 추가 신호"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_GUARD_CLASS_LOAD",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 가드 — 기존 학급당·퇴근 후 연락 질문은 150 신호(학급당 30명·퇴근 후 업무 지시)로 오라우팅하지 않는다",
+   "question": "학급당 학생 수가 많으면 퇴근 후 연락이 늘어나나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "⑱ 배치 150 추가 신호"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_GUARD_YEARBOOK_RANK",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 가드 — 기존 졸업앨범·수직적 학교 질문은 150 신호(졸업앨범 희망 여부 묻지 않음·수직적인 문화)로 오라우팅하지 않는다",
+   "question": "졸업앨범에 교사 사진이 있는 학교는 수직적인 학교인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "⑱ 배치 150 추가 신호"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_GUARD_GREEN",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 가드 — 기존 녹색학부모회 질문은 150 신호로 오라우팅하지 않는다",
+   "question": "녹색학부모회 업무를 교사가 시켜요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "⑱ 배치 150 추가 신호"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R150_GUARD_ORIGINAL",
+   "group": "round150",
+   "level": 1,
+   "source": "150회차 가드 — 기존 결측 문형은 150 신호로 오라우팅하지 않는다(기존 배치 규칙 유지)",
+   "question": "입력된 원문이 없습니다",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "⑱ 배치 150 추가 신호"
+    ],
     "daily_used": 0
    }
   }
