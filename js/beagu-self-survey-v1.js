@@ -455,6 +455,34 @@ function getSurveyInviteCode() {
   return "";
 }
 
+// v2.02.31d(2026-12-28) 봇 방어: 화면 밖 허니팟 입력칸(사람은 비워 둔다 — 봇이 폼을 채우면 값이 들어온다).
+let __beaguBotTrap = null;
+function botTrapValue() {
+  try {
+    if (typeof document === "undefined" || !document.body) return "";
+    if (!__beaguBotTrap || !__beaguBotTrap.isConnected) {
+      const el = document.createElement("input");
+      el.type = "text"; el.name = "beagu_contact_url"; el.id = "beaguBotTrap"; el.tabIndex = -1;
+      el.autocomplete = "off"; el.setAttribute("aria-hidden", "true");
+      el.style.cssText = "position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0;pointer-events:none";
+      document.body.appendChild(el);
+      __beaguBotTrap = el;
+    }
+    return typeof __beaguBotTrap.value === "string" ? __beaguBotTrap.value.slice(0, 120) : "";
+  } catch (_) { return ""; }
+}
+// Cloudflare Turnstile: participate.html 에서 window.BEAGU_TURNSTILE_SITEKEY 와 위젯(window.BeaguTurnstile)을 붙인 배포에서만 시작 토큰을 보낸다.
+async function botTurnstileToken(action) {
+  if (action !== "start") return "";
+  try {
+    if (typeof window !== "undefined" && window.BeaguTurnstile && typeof window.BeaguTurnstile.getToken === "function") {
+      const token = await window.BeaguTurnstile.getToken();
+      return typeof token === "string" ? token.slice(0, 2048) : "";
+    }
+  } catch (_) {}
+  return "";
+}
+
 async function callSurveyApi(action, payload) {
   const base = typeof window !== "undefined" && window.SUPABASE_URL
     ? `${window.SUPABASE_URL}/functions/v1/beagu-survey-api`
@@ -480,10 +508,12 @@ async function callSurveyApi(action, payload) {
   } catch (_) {
     // proceed without bearer if unavailable
   }
+  const botExtras = { hp: botTrapValue() };
+  if (action === "start") { const tsToken = await botTurnstileToken(action); if (tsToken) botExtras.turnstile_token = tsToken; }
   const res = await fetch(base, {
     method: "POST",
     headers,
-    body: JSON.stringify({ action, ...payload }),
+    body: JSON.stringify({ action, ...payload, ...botExtras }),
   });
   return res.json();
 }
@@ -1181,13 +1211,17 @@ function mountSelfSurvey() {
 
   function applyAttention() {
     if (!attention) return;
-    const firstRow = attention.rowIndex != null ? body.querySelector(`.bss-grid-row[data-row-index="${attention.rowIndex}"]`) : null;
-    const target = firstRow || body.querySelector(".bss-card");
-    if (target) {
+    // v2.02.32: body.innerHTML 을 바꾼 직후라 레이아웃이 아직 자리 잡기 전이다 — 두 프레임 뒤에
+    // 첫 누락 행(attention.rowIndex)을 화면 가운데로 확실히 스크롤하고, 그 행의 첫 버튼에 초점을 둔다.
+    const run = () => {
+      if (!attention) return;
+      const firstRow = attention.rowIndex != null ? body.querySelector(`.bss-grid-row[data-row-index="${attention.rowIndex}"]`) : null;
+      const target = firstRow || body.querySelector(".bss-card");
+      if (!target) return;
       try {
         target.scrollIntoView({ behavior: "smooth", block: firstRow ? "center" : "start" });
       } catch (_) {
-        // ignore
+        try { target.scrollIntoView(); } catch (_) {}
       }
       const focusable = target.querySelector("button, select, textarea, input");
       if (focusable) {
@@ -1197,7 +1231,12 @@ function mountSelfSurvey() {
           // ignore
         }
       }
-    }
+    };
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => requestAnimationFrame(run));
+      // 스크롤이 부드러운 동작을 지원하지 않는 환경에서도 한 번 더 자리를 맞춘다.
+      setTimeout(run, 60);
+    } else run();
   }
 
   function validateStageLocal(stageDef) {
@@ -1230,9 +1269,12 @@ function mountSelfSurvey() {
       : check.error
         ? `${check.qKey} 문항: ${ANSWER_ERROR_LABELS[check.error] || "응답을 다시 확인해 주세요."}`
         : `${check.qKey} 문항${check.rows?.length ? `의 ${check.rows.length}개 행` : ""}에 답하지 않았어요. 강조된 곳에서 답을 골라 주세요.`;
-    attention = { qKey: check.qKey, rowIndex: check.rows && check.rows.length ? check.rows[0] : null };
+    // v2.02.32: 빠진 행 전체(rows)와 첫 누락 행(rowIndex)을 함께 기억해 안내 배너·강조·스크롤에 쓴다.
+    const rows = Array.isArray(check.rows) ? check.rows.filter((n) => Number.isInteger(n) && n >= 0) : [];
+    attention = { qKey: check.qKey, rowIndex: rows.length ? rows[0] : null, rows };
     persist();
     render();
+    applyAttention();
   }
 
   function handleSubmitError(res) {
@@ -1251,7 +1293,16 @@ function mountSelfSurvey() {
         const r = spec.rows.indexOf(firstInvalid.row);
         if (r >= 0) rowIndex = r;
       }
-      attention = { qKey, rowIndex };
+      // v2.02.32: 서버가 행을 알려 주지 않아도(빠진 문항) 그리드 문항이면 아직 답하지 않은 행을 직접 찾아
+      // 첫 누락 행으로 스크롤하고, 빠진 행 모두를 강조한다(배타 열 충돌처럼 답은 있으나 틀린 행은 firstInvalid.row).
+      let rows = [];
+      if (spec?.kind === "grid") {
+        const val = state.answers[qKey];
+        const mapVal = val && typeof val === "object" && !Array.isArray(val) ? val : {};
+        rows = (spec.rows || []).map((r, i) => (isGridRowAnswered(spec, mapVal[r]) ? -1 : i)).filter((i) => i >= 0);
+      }
+      if (rowIndex == null && rows.length) rowIndex = rows[0];
+      attention = { qKey, rowIndex, rows };
       if (firstInvalid) {
         const rowText = firstInvalid.row ? ` ‘${firstInvalid.row}’ 행` : "";
         state.statusText = `${qKey} 문항${rowText}: ${ANSWER_ERROR_LABELS[firstInvalid.error] || "응답을 다시 확인해 주세요."}`;
@@ -1423,9 +1474,19 @@ function mountSelfSurvey() {
       : Math.min(100, Math.round((answeredCount / (requiredQuestions.length || totalSteps)) * 100));
     const earnedPoints = computeEarnedPoints(state.completedStages, state.awardedPoints);
     const timeProblem = (qKey === "Q19" || qKey === "Q20") ? timeOrderProblem(state.answers) : "";
-    const attentionRows = attention && attention.qKey === qKey && spec.kind === "grid"
-      ? new Set((spec.rows || []).map((row, idx) => (isGridRowAnswered(spec, currentVal && typeof currentVal === "object" ? currentVal[row] : undefined) ? -1 : idx)).filter((idx) => idx >= 0))
+    const attentionActive = !!(attention && attention.qKey === qKey);
+    const attentionRows = attentionActive && spec.kind === "grid"
+      ? new Set([
+          ...(spec.rows || []).map((row, idx) => (isGridRowAnswered(spec, currentVal && typeof currentVal === "object" && !Array.isArray(currentVal) ? currentVal[row] : undefined) ? -1 : idx)).filter((idx) => idx >= 0),
+          ...(Array.isArray(attention.rows) ? attention.rows : []),
+          ...(attention.rowIndex != null ? [attention.rowIndex] : []),
+        ])
       : null;
+    // v2.02.32: 제출 실패로 강조할 때 카드 맨 위에 눈에 띄는 안내 배너를 띄운다.
+    const attentionRowCount = attentionActive ? Math.max(attentionRows ? attentionRows.size : 0, attention.rowIndex != null ? 1 : 0) : 0;
+    const attentionMessage = !attentionActive ? "" : (attention.rows && attention.rows.length
+      ? `답하지 않은 행이 ${attention.rows.length}개 있어요. ${attention.rows[0] + 1}번째 행부터 답을 골라 주세요.`
+      : (state.statusText || (attention.rowIndex != null ? `${attention.rowIndex + 1}번째 행을 다시 확인해 주세요.` : "강조된 곳에서 답을 골라 주세요.")));
     const baseAnswered = isQuestionAnswered(qKey, currentVal);
     const localCheck = baseAnswered ? validateAnswerValue(qKey, currentVal) : { ok: false };
     const canProceed = baseAnswered && localCheck.ok && !timeProblem;
@@ -1469,7 +1530,8 @@ function mountSelfSurvey() {
         <div class="bss-progress-track"><div class="bss-progress-fill" style="width:${pct}%"></div></div>
       </div>
       ${noticeHtml()}
-      <div class="bss-card${attention && attention.qKey === qKey && attention.rowIndex == null ? " is-attention" : ""}">
+      ${attentionActive ? `<div class="bss-attention-banner" id="bssAttentionBanner" role="alert" tabindex="-1"><span class="bss-attention-icon" aria-hidden="true">⚠️</span><span class="bss-attention-text">${escapeHtmlText(attentionMessage)}</span>${attentionRowCount > 0 ? `<button type="button" class="bss-attention-jump" id="bssAttentionJump">첫 누락 행으로 이동</button>` : ""}</div>` : ""}
+      <div class="bss-card${attentionActive && attention.rowIndex == null ? " is-attention" : ""}">
         <span class="bss-q-kicker">${qKey} · ${isSubjective ? "5스테이지 주관식 · " : ""}${escapeHtmlText(state.school?.school_name || "")}</span>
         <h2 class="bss-q-title">${escapeHtmlText(spec.question)}</h2>
         ${spec.description ? `<p class="bss-q-desc">${escapeHtmlText(spec.description)}</p>` : ""}
@@ -1580,12 +1642,19 @@ function mountSelfSurvey() {
 
     body.querySelector("#bssJumpMissing")?.addEventListener("click", () => {
       const mapVal = state.answers[qKey] && typeof state.answers[qKey] === "object" ? state.answers[qKey] : {};
-      const idx = (spec.rows || []).findIndex((r) => !isGridRowAnswered(spec, mapVal[r]));
-      if (idx >= 0) {
-        attention = { qKey, rowIndex: idx };
-        flashStatus(`아직 답하지 않은 행이 있어요. ${idx + 1}번째 행부터 확인해 주세요.`);
+      const missing = (spec.rows || []).map((r, i) => (isGridRowAnswered(spec, mapVal[r]) ? -1 : i)).filter((i) => i >= 0);
+      const idx = missing[0];
+      if (idx !== undefined) {
+        attention = { qKey, rowIndex: idx, rows: missing };
+        flashStatus(`아직 답하지 않은 행이 ${missing.length}개 있어요. ${idx + 1}번째 행부터 확인해 주세요.`);
         render();
+        applyAttention();
       }
+    });
+    body.querySelector("#bssAttentionJump")?.addEventListener("click", () => {
+      if (!attention) return;
+      if (Array.isArray(attention.rows) && attention.rows.length) attention.rowIndex = attention.rows[0];
+      applyAttention();
     });
 
     // 시각 선택
@@ -1637,7 +1706,7 @@ function mountSelfSurvey() {
         const rows = spec.kind === "grid"
           ? (spec.rows || []).map((r, i) => (isGridRowAnswered(spec, val && typeof val === "object" ? val[r] : undefined) ? -1 : i)).filter((i) => i >= 0)
           : [];
-        attention = { qKey, rowIndex: rows.length ? rows[0] : null };
+        attention = { qKey, rowIndex: rows.length ? rows[0] : null, rows };
         if (spec.kind === "grid") flashStatus(`아직 답하지 않은 행이 ${rows.length}개 있어요. 강조된 행부터 답을 골라 주세요.`);
         else if (spec.kind === "time") flashStatus("시각을 골라 주세요.");
         else if (spec.kind === "multi") flashStatus("보기를 하나 이상 골라 주세요.");
@@ -1647,7 +1716,8 @@ function mountSelfSurvey() {
       }
       const checkOne = validateAnswerValue(qKey, val);
       if (!checkOne.ok) {
-        attention = { qKey, rowIndex: checkOne.row ? spec.rows.indexOf(checkOne.row) : null };
+        const badRow = checkOne.row ? spec.rows.indexOf(checkOne.row) : null;
+        attention = { qKey, rowIndex: badRow != null && badRow >= 0 ? badRow : null, rows: badRow != null && badRow >= 0 ? [badRow] : [] };
         flashStatus(`${qKey} 문항: ${ANSWER_ERROR_LABELS[checkOne.error] || "응답을 다시 확인해 주세요."}`);
         render();
         return;
@@ -1702,8 +1772,6 @@ function mountSelfSurvey() {
         if (res && res.error) {
           state.saving = false;
           handleSubmitError(res);
-          render();
-          applyAttention();
           return;
         }
       }
@@ -1748,7 +1816,11 @@ function mountSelfSurvey() {
     } finally {
       state.saving = false;
       render();
-      window.scrollTo({ top: 0, behavior: "auto" });
+      // v2.02.32: 제출 실패로 강조할 곳(attention)이 있으면 맨 위로 되돌리지 않는다 —
+      // 예전에는 이 scrollTo(top:0)가 방금 시작한 "첫 누락 행으로 스크롤"을 곧바로 취소해 Q45 같은
+      // 그리드 문항에서 누락 행이 화면 밖에 남았다. attention 이 있을 때는 applyAttention 이 스크롤을 맡는다.
+      if (attention) applyAttention();
+      else window.scrollTo({ top: 0, behavior: "auto" });
     }
   }
 

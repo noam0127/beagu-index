@@ -34,7 +34,7 @@ for(const path of pages){
 }
 // Each route must load exactly one copy of each reviewed revision.
 // v2.02.28m: 참여 인증 모달에 Lv.0 회원번호 바로 만들기 버튼 추가 → dialogRev m.
-const cacheRev='20261226-v202225',dialogRev='20261227-v202228p';
+const cacheRev='20261226-v202225',dialogRev='20261228-v202231d';
 for(const path of [...pages,'games.html','honor-hall.html','recent-schools.html','region-honor-hall.html','teacher-run-4-preview.html','school-mbti.html']){
  const html=read(path);
  const levelRefs=[...html.matchAll(/js\/beagu-level-state-v1\.js(?:\?v=[^"'\s<>]+)?/g)].map(m=>m[0]);

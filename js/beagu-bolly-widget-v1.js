@@ -37,15 +37,19 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261227-v202230d')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261227-v202230d';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261228-v202232b')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261228-v202232b';
+  // v2.02.32b(석담님 steer 2026-12-28 IMG_7756): 「회원번호 찾기」 전용 창(#beaguMemberFinder)을 위젯에서도 필요할 때만 불러온다.
+  const FINDER_JS_SRC = SCRIPT_SRC
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-member-finder-v1.js?v=20261228-v202232b')
+    : 'js/beagu-member-finder-v1.js?v=20261228-v202232b';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261227-v202230d')
-    : 'js/beagu-bolly-toss-v1.js?v=20261227-v202230d';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261228-v202232')
+    : 'js/beagu-bolly-toss-v1.js?v=20261228-v202232';
   const TOSS_CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261227-v202228o')
-    : 'styles/beagu-bolly-toss-v1.css?v=20261227-v202228o';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c')
+    : 'styles/beagu-bolly-toss-v1.css?v=20261228-v202231c';
   function ensureTossCss() {
     try {
       if (document.querySelector('link[data-beagu-bolly-toss-css]')) return;
@@ -91,6 +95,8 @@
     }
   }
 
+  // v2.02.32b(석담님 2026-12-28 IMG_7755): 생각 중(is-thinking)일 때만 펼쳐 보이는 작은 노트북 — 화면·타이핑 줄·받침대.
+  const LAPTOP_SVG = `<g class="bolly-laptop" aria-hidden="true"><g class="beagu-bw-laptop-inner"><rect x="43" y="76" width="30" height="18" rx="3.5" fill="#3b5578" stroke="#17325c" stroke-width="2"/><rect x="46.4" y="79.4" width="23.2" height="11.2" rx="1.6" fill="#e6f4ff"/><g fill="none" stroke="#2c6bd1" stroke-width="1.6" stroke-linecap="round"><path class="beagu-bw-code-line b1" d="M49.5 82.6h8"/><path class="beagu-bw-code-line b2" d="M49.5 85.6h13"/><path class="beagu-bw-code-line b3" d="M49.5 88.6h6"/></g><path d="M39.5 94h37l4.2 4.4a1.6 1.6 0 0 1-1.2 2.1H36.5a1.6 1.6 0 0 1-1.2-2.1z" fill="#eef3fa" stroke="#17325c" stroke-width="1.8" stroke-linejoin="round"/></g></g>`;
   const MASCOT = `
   <svg viewBox="0 0 120 124" aria-hidden="true" focusable="false">
     <defs>
@@ -105,11 +111,11 @@
     </g>
     <ellipse cx="40" cy="32" rx="13" ry="7.5" fill="#fff" opacity=".5" transform="rotate(-24 40 32)"/>
     <g fill="none" stroke="#2f3a4a" stroke-width="3">
-      <circle cx="43" cy="58" r="11.5" fill="#ffffffd9"/><circle cx="72" cy="58" r="11.5" fill="#ffffffd9"/>
+      <g class="bw-eye"><circle cx="43" cy="58" r="11.5" fill="#ffffffd9"/><circle cx="72" cy="58" r="11.5" fill="#ffffffd9"/></g>
       <path d="M54.5 58 h6"/><path d="M31.5 56 l-6.5 -2.6"/><path d="M83.5 56 l6.5 -2.6"/>
     </g>
-    <circle cx="43" cy="58" r="3" fill="#2f3a4a"/><circle cx="72" cy="58" r="3" fill="#2f3a4a"/>
-    <circle cx="44.2" cy="56.8" r="1" fill="#fff"/><circle cx="73.2" cy="56.8" r="1" fill="#fff"/>
+    <g class="bw-eye"><circle cx="43" cy="58" r="3" fill="#2f3a4a"/><circle cx="72" cy="58" r="3" fill="#2f3a4a"/>
+    <circle cx="44.2" cy="56.8" r="1" fill="#fff"/><circle cx="73.2" cy="56.8" r="1" fill="#fff"/></g>
     <path d="M52 75 Q58 80.5 64 75" fill="none" stroke="#2f3a4a" stroke-width="2.6" stroke-linecap="round"/>
     <ellipse cx="31" cy="72" rx="5" ry="3.3" fill="#f4b8c4" opacity=".8"/>
     <ellipse cx="84" cy="72" rx="5" ry="3.3" fill="#f4b8c4" opacity=".8"/>
@@ -120,22 +126,27 @@
       <rect x="90" y="88" width="11" height="7" rx="2" fill="#f08a8a" stroke="#c99a1f" stroke-width="1.4"/>
     </g>
     <circle cx="91" cy="86" r="7" fill="#fffaf0" stroke="#e3d3b4" stroke-width="2"/>
+    ${LAPTOP_SVG}
   </svg>`;
   const MASCOT_MINI = `
   <svg viewBox="0 0 120 124" aria-hidden="true" focusable="false">
     <circle cx="58" cy="58" r="46" fill="#fff7e6" stroke="#e3d3b4" stroke-width="5"/>
     <g fill="none" stroke="#2f3a4a" stroke-width="5">
-      <circle cx="43" cy="58" r="12" fill="#ffffffd9"/><circle cx="72" cy="58" r="12" fill="#ffffffd9"/>
+      <g class="bw-eye"><circle cx="43" cy="58" r="12" fill="#ffffffd9"/><circle cx="72" cy="58" r="12" fill="#ffffffd9"/></g>
       <path d="M55 58 h5"/>
     </g>
-    <circle cx="43" cy="58" r="3.6" fill="#2f3a4a"/><circle cx="72" cy="58" r="3.6" fill="#2f3a4a"/>
+    <g class="bw-eye"><circle cx="43" cy="58" r="3.6" fill="#2f3a4a"/><circle cx="72" cy="58" r="3.6" fill="#2f3a4a"/></g>
     <path d="M51 76 Q58 82 65 76" fill="none" stroke="#2f3a4a" stroke-width="4" stroke-linecap="round"/>
+    ${LAPTOP_SVG}
   </svg>`;
 
   // v2.02.30d(#53799): 이모지(🔔·✕)가 원 밖으로 삐져나오던 문제 — 선으로 그린 SVG 아이콘으로 바꾼다(원 안에 꼭 맞게).
   const ICON_BELL = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 3.7 1.2 5.3 2.2 6.3H4.3c1-1 2.2-2.6 2.2-6.3z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>';
   const ICON_BELL_OFF = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 3.7 1.2 5.3 2.2 6.3H4.3c1-1 2.2-2.6 2.2-6.3z"/><path d="M10 19a2 2 0 0 0 4 0"/><path d="M4 3.5l16 17"/></svg>';
   const ICON_X = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+  // v2.02.32b(석담님 2026-12-28): 전송 버튼의 유니코드 ➤ 는 baseline 때문에 동그라미 안에서 쏠려 보였다 —
+  // 정중앙에 꼭 맞는 인라인 SVG 종이비행기로 바꾼다(.beagu-bw-send inline-flex + SVG display:block).
+  const ICON_SEND = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 2 15 22 11 13 2 9Z"/><path d="M22 2 11 13"/></svg>';
   const root = document.createElement('div');
   root.className = 'beagu-bw-root';
   root.id = 'beaguBwRoot';
@@ -147,6 +158,7 @@
         <button type="button" class="beagu-bw-quiet-toggle" id="beaguBwQuietToggle" aria-pressed="false" aria-label="볼리 말풍선 안내 끄기" title="말풍선 안내 끄기">${ICON_BELL}</button>
         <button type="button" class="beagu-bw-close" id="beaguBwClose" aria-label="볼리 창 닫기">${ICON_X}</button>
       </div>
+      <div class="beagu-bw-status-line" id="beaguBwStatusLine" role="status" aria-live="polite" hidden></div>
       <div class="beagu-bw-body" id="beaguBwBody" role="log" aria-live="polite"></div>
       <div class="beagu-bw-design" id="beaguBwDesign" hidden>
         <div class="beagu-bw-design-head"><strong>볼리 디자인</strong><button type="button" class="beagu-bw-design-close" id="beaguBwDesignClose" aria-label="디자인 닫기">${ICON_X}</button></div>
@@ -155,7 +167,7 @@
       </div>
       <div class="beagu-bw-composer">
         <input class="beagu-bw-input" id="beaguBwAsk" type="text" maxlength="200" autocomplete="off" placeholder="예: 회원번호를 잊어버렸어요 / 화면이 안 열려요" aria-label="볼리에게 할 말">
-        <button type="button" class="beagu-bw-send" id="beaguBwSend" aria-label="보내기" title="보내기">➤</button>
+        <button type="button" class="beagu-bw-send" id="beaguBwSend" aria-label="보내기" title="보내기">${ICON_SEND}</button>
       </div>
     </section>
     <div class="beagu-bw-fabwrap">
@@ -183,7 +195,7 @@
         </div>
         <div class="beagu-bw-hud-exp">
           <span class="beagu-bw-hud-exp-text" id="beaguBwHudExpText">EXP 0.00%</span>
-          <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory" aria-label="인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요">🎒 인벤토리</a>
+          <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory" aria-label="스토어에서 산 아이템을 보는 인벤토리로 이동">🎒 인벤토리</a>
         </div>
         <div class="beagu-bw-hud-exp-track" id="beaguBwHudExpBar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <span class="beagu-bw-hud-exp-fill" id="beaguBwHudExpFill"></span>
@@ -192,6 +204,7 @@
       </div>
     </div>`;
   const panel = root.querySelector('#beaguBwPanel');
+  const statusLineEl = root.querySelector('#beaguBwStatusLine');
   const body = root.querySelector('#beaguBwBody');
   const fab = root.querySelector('#beaguBwFab');
   const closeBtn = root.querySelector('#beaguBwClose');
@@ -214,18 +227,49 @@
   const hudExpFill = root.querySelector('#beaguBwHudExpFill');
   const hudCopyStatus = root.querySelector('#beaguBwHudCopyStatus');
 
+  /* ---------- v2.02.32b(석담님 2026-12-28 IMG_7755) 위젯 생각 중 상태 ----------
+   *  · 답을 기다리는 동안 root/panel 에 is-thinking → FAB·패널 머리 볼리가 노트북을 펼치고 타이핑한다(볼리 눈은 늘 깜빡인다).
+   *  · 패널 머리 바로 아래 1줄 상태 요약(#beaguBwStatusLine): 「생각 중이에요」→「학교 기록을 찾고 있어요」→「사실과 예상을 구별하고 있어요」.
+   *  · 답이 끝나면 stopWidgetThinking 이 숨긴다(기본 상태 문구는 없다). */
+  const THINK_STAGES = [['생각 중이에요', 0], ['학교 기록을 찾고 있어요', 1500], ['사실과 예상을 구별하고 있어요', 4200], ['조금 더 걸리고 있어요', 9000]];
+  let thinkTimers = [];
+  function setWidgetStatusLine(text) {
+    if (!statusLineEl) return;
+    const t = String(text || '').trim();
+    if (!t) { statusLineEl.hidden = true; statusLineEl.textContent = ''; return; }
+    if (statusLineEl.textContent !== t) statusLineEl.textContent = t;
+    statusLineEl.hidden = false;
+  }
+  function stopWidgetThinking() {
+    thinkTimers.forEach(clearTimeout);
+    thinkTimers = [];
+    root.classList.remove('is-thinking');
+    panel.classList.remove('is-thinking');
+    setWidgetStatusLine('');
+  }
+  function startWidgetThinking(stages) {
+    stopWidgetThinking();
+    const list = Array.isArray(stages) && stages.length ? stages : THINK_STAGES;
+    root.classList.add('is-thinking');
+    panel.classList.add('is-thinking');
+    setWidgetStatusLine(list[0][0]);
+    list.slice(1).forEach(([text, delay]) => {
+      thinkTimers.push(setTimeout(() => { if (root.classList.contains('is-thinking')) setWidgetStatusLine(text); }, delay));
+    });
+  }
+
   /* ---------- v2.02.28q 위젯 하단 HUD (로그인 회원 전용) ----------
    *  · Lv.X · 🏐 보유 배구공 · 회원번호(복사) + 구간별 EXP 바 + 인벤토리 안내 링크.
    *  · 비회원(points.loaded=false)은 HUD를 표시하지 않는다.
    *  · EXP 바 1안(누적 100 / 200 / 400 / 1,000, 구간별 0부터 표시):
-   *      Lv.0 0/100 · Lv.1 0/100(100~200) · Lv.2 0/200(200~400) · Lv.3 0/600(400~1,000, 준비 중)
-   *  · Lv.3 정식 오픈 전이므로 Lv.2에서 200/200을 넘겨도 Lv.2를 유지하고
-   *    「200 / 200 EXP (Lv.3 준비 중)」으로 표시한다.
+   *      Lv.0 0/100 · Lv.1 0/100(100~200) · Lv.2 0/200(200~400) · Lv.3 0/600(400~1,000)
+   *  · v2.02.31a Lv.3(경험치 400 EXP) 정식 오픈 — HUD_LV3_OPEN=true로 Lv.3 구간을 그대로 보여 주고
+   *    옛 「Lv.3 준비」 안내 문구는 더 이상 쓰지 않는다(서버 verify 의 expLevel 0..3과 같음).
    *  · 추후 「회원번호 → 별칭(닉네임)」 전환 예정: 라벨(HUD_IDENTITY_LABEL)과 값(points.memberNumber)을
    *    data-hud-field 로 분리해 두어 표기·바인딩만 바꾸면 되게 두었다. */
   const HUD_IDENTITY_LABEL = '회원번호';
   const HUD_EXP_TIERS = [0, 100, 200, 400, 1000];
-  const HUD_LV3_OPEN = false;
+  const HUD_LV3_OPEN = true;
   function hudExpBar(exp, level) {
     const total = Math.max(0, Math.floor(Number(exp) || 0));
     const rawLevel = Math.max(0, Math.min(HUD_EXP_TIERS.length - 2, Math.floor(Number(level) || 0)));
@@ -243,11 +287,14 @@
     const short = 'EXP ' + ((shown / span) * 100).toFixed(2) + '%';
     let note = '';
     if (lv === 0 && total >= 100) note = '설문 1단계 완료 시 Lv.1';
-    else if (lv === 2 && within >= span) note = 'Lv.3 준비 중';
-    const text = lv === 0 && note ? label + ' · ' + note
-      : lv === 2 && note ? label + ' (' + note + ')'
-        : label;
+    const text = lv === 0 && note ? label + ' · ' + note : label;
     return { level: lv, start: start, end: end, span: span, shown: shown, total: total, pct: pct, label: label, note: note, short: short, text: text, full: shown >= span };
+  }
+  // v2.02.32(석담님 2026-12-28 11:46 IMG_7754): 모바일(≤640px)에서는 우측 하단 동그란 볼리 이미지만 띄우고
+  // 하단 상태 박스(HUD · Lv · 배구공 · 회원번호 · EXP · 인벤토리)는 보여 주지 않는다. 데스크탑은 그대로.
+  const HUD_MOBILE_MEDIA = '(max-width: 640px)';
+  function hudHiddenOnMobile() {
+    try { return typeof window.matchMedia === 'function' && window.matchMedia(HUD_MOBILE_MEDIA).matches; } catch (_) { return false; }
   }
   let hudCopyTimer = 0;
   function setHudCopyStatus(text) {
@@ -256,7 +303,7 @@
   }
   function renderHud() {
     if (!hud) return;
-    const show = !!(points.loaded && points.token);
+    const show = !!(points.loaded && points.token) && !hudHiddenOnMobile();
     if (!show) {
       hud.hidden = true;
       root.classList.remove('has-hud');
@@ -423,12 +470,12 @@
     ST(c => c.isWeekend, '주말엔 시장 한 번 돌아보는 것도 기분 전환이 돼요.'),
     ST(c => c.isWeekend, '주말 시간은 진짜 내 시간이에요. 아무것도 안 해도 괜찮아요.'),
     // 공휴일·명절 (8)
-    ST(c => !!c.holiday, c => '오늘은 ' + c.holiday + '이에요. 푹 쉬세요.'),
+    ST(c => !!c.holiday, c => '오늘은 ' + c.holiday + copulaEoyo(c.holiday) + '. 푹 쉬세요.'),
     ST(c => !!c.holiday, '공휴일인데 일이 생각나면, 잠깐 미뤄도 괜찮아요.'),
     ST(c => c.holiday === '설날' || c.holiday === '설 연휴', '설이에요. 사람들 사이에선 적당히 빠져나와서 쉬세요.'),
     ST(c => c.holiday === '추석' || c.holiday === '추석 연휴', '추석이에요. 오랜만에 뵌 분들과 이야기 많이 나눠요.'),
     ST(c => c.holiday === '어린이날', '어린이날이에요. 우리 반 아이들 얼굴도 한 번 그려 보세요.'),
-    ST(c => c.holiday === '신정', '새해첫날이에요. 올 한 해 부담 갖지 마세요.'),
+    ST(c => c.holiday === '신정', '새해 첫날이에요. 올 한 해 부담 갖지 마세요.'),
     ST(c => c.holiday === '성탄절', '성탄절이에요. 따뜻한 하루 보내세요.'),
     ST(c => !!c.holiday && c.slot === 'evening', '내일이 평일이면 오늘은 일찍 마무리하세요.'),
     // 절기·계절 (12)
@@ -441,7 +488,7 @@
     ST(c => c.season === 'autumn', '가을이에요. 하늘이 높아진 만큼 마음도 가벼워지면 좋겠어요.'),
     ST(c => c.season === 'autumn', '가을엔 걸음하기 좋아요. 점심 뒤 한 바퀴 어때요?'),
     ST(c => !!c.term, c => '오늘은 ' + c.term + ' 무렵이에요. 절기 한 번 챙겨 보세요.'),
-    ST(c => !c.term && c.daysToTerm <= 7 && !!c.nextTerm, c => '다음 절기는 ' + c.nextTerm + '이에요. 계절이 또 한 걸음 옮겨 가요.'),
+    ST(c => !c.term && c.daysToTerm <= 7 && !!c.nextTerm, c => '다음 절기는 ' + c.nextTerm + copulaEoyo(c.nextTerm) + '. 계절이 또 한 걸음 옮겨 가요.'),
     ST(c => c.month === 2, '새 학년 준비는 2월부터 해도 늦지 않아요.'),
     ST(c => c.month === 4 || c.month === 9, '학기가 시작되고 한 달쯤 지나면 다들 지쳐요. 물 한 잔 챙기세요.'),
     // 날씨 (8, 날씨를 받았을 때만)
@@ -541,12 +588,20 @@
     } catch (_) {}
   }
 
+  // 받침에 따라 「이에요/예요」를 고른다 — 받침이 없으면 '예요'(설 연휴예요 · 추석 연휴예요 · 지방선거예요).
+  function copulaEoyo(word) {
+    const last = String(word || '').slice(-1);
+    const code = last.charCodeAt(0);
+    const hasBatchim = code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 !== 0;
+    return hasBatchim ? '이에요' : '예요';
+  }
+
   // v2.02.30d(#54102): 첫 인사는 한 줄로 짧게 — 요일(공휴일·주말) 한 마디 + 날씨(있으면) 또는 절기 + 그날의 교육 이슈 한 마디.
   function dailyGreeting() {
     const c = dayCtx;
     const dowName = ['일', '월', '화', '수', '목', '금', '토'][c.dow];
     const head = c.holiday ? c.holiday : (c.isWeekend ? dowName + '요일 주말' : dowName + '요일');
-    const bits = [head + '이에요.'];
+    const bits = [head + copulaEoyo(head) + '.'];
     if (c.weather) bits.push(c.weather.replace('지금 바깥은 ', '').replace(/\.$/, '') + '.');
     else if (c.term) bits.push(c.term + ' 무렵이에요.');
     bits.push('요즘은 ' + c.edu + ' 얘기가 들려요.');
@@ -554,14 +609,18 @@
   }
 
   const PROACTIVE_LINES = [
-    () => '선생님의 비서 볼리예요!',
+    () => '선생님 곁을 돕는 비서, 볼리예요!',
     () => pickSmallTalk(),
     () => (points.loaded && Number.isFinite(points.exp) && Number.isFinite(points.balls)
       ? '지금 경험치는 ' + points.exp.toLocaleString('ko-KR') + ' EXP, 배구공은 ' + points.balls.toLocaleString('ko-KR') + '개예요 🏐' : ''),
-    () => '메뉴의 챌린지에서는 동료 초대와 미션을 할 수 있어요!',
-    () => '가끔 페이지에서 돌아다니는 배구공을 잡으면 배구공을 수집할 수 있어요!',
-    () => '인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요 🎒',
-    () => '나중에는 스토어에서 전자책도 만나볼 수 있어요 📚',
+    () => '메뉴에서 챌린지를 열면 동료를 초대하고 미션을 할 수 있어요!',
+    () => '가끔 페이지를 떠도는 배구공을 잡아 모아 보세요!',
+    () => '스토어에서 산 아이템은 인벤토리에서 볼 수 있어요 🎒',
+    () => '스토어에서 전자책도 곧 만나요 📚',
+    // v2.02.32(석담님 2026-12-28): 레벨이 높을수록 볼리가 더 똑똑해진다는 혼잣말 3줄.
+    () => '레벨이 높을수록 저도 더 똑똑해져요!',
+    () => '레벨이 오르면 제가 더 깊고 정확하게 답해 드려요 ✨',
+    () => '설문에 참여하거나 동료를 초대하면 레벨이 올라요. 레벨이 높을수록 제 답도 깊어져요!',
   ];
   const QUIET_KEY = 'beagu-bolly-quiet-v1';
   const points = { token: null, exp: null, balls: null, level: null, memberNumber: '', loaded: false };
@@ -865,7 +924,7 @@
     line.className = 'pending-line beagu-bw-toss-full-line';
     widgetTossLabelEl = document.createElement('span');
     widgetTossLabelEl.className = 'pending-stage';
-    widgetTossLabelEl.textContent = '화면을 눌러 볼리를 띄워요 · 그만하려면 오른쪽 위 「게임 끄기」';
+    widgetTossLabelEl.textContent = '화면을 눌러 볼리를 띄워요 · 그만하려면 오른쪽 위 「종료하기」';
     widgetTossDotsEl = document.createElement('span');
     widgetTossDotsEl.className = 'pending-dots';
     widgetTossDotsEl.setAttribute('aria-hidden', 'true');
@@ -996,6 +1055,16 @@
     }
     return '';
   }
+  // v2.02.32b(석담님 steer 2026-12-28 IMG_7756): 「회원번호 찾기」·「회원번호 확인」 같은 질문 — 단순 코드 입력 카드가 아니라
+  // 3갈래(적립코드·옛 초대링크+같은 기기·참여 학교·시기 새 발급) 안내와 「회원번호 찾기」 전용 창으로 연결한다.
+  function memberFindText(text) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return false;
+    if (memberLostText(t)) return false;
+    if (/(?:회원\s*번호|내\s*번호|회원\s*번호가).{0,10}(?:찾기|찾아\s*(?:줘|주세요|볼래|볼게)?|찾고\s*싶|찾을\s*수|확인|뭐였|뭐지|기억이\s*안\s*나)/.test(t)) return true;
+    if (/^(?:회원\s*번호\s*)?(?:찾기|확인)$/.test(t)) return true;
+    return false;
+  }
   function classify(text) {
     const t = String(text || '').replace(/\s+/g, ' ').trim();
     if (!t) return 'empty';
@@ -1007,6 +1076,7 @@
     if (legacyInviteIntent(t)) return 'legacy_invite';
     // v2.02.10: 회원번호 분실·재발급은 참여코드 규칙보다 먼저 재발급 카드로 간다(「설문 후 참여코드를 잊어버렸어」 포함).
     if (memberLostText(t)) return 'member_lost';
+    if (memberFindText(t)) return 'member_find';
     if (/참여\s*코드|적립\s*코드/.test(t) && !/등록이\s*안|안\s*돼|안돼|오류|버그/.test(t)) return 'school';
     if (/회원증|적립코드|로그인|로그아웃|오류|버그|안\s*보|안보|안\s*떠|안떠|안\s*돼|안돼|안\s*열|안열|깨져|이상해|불편|비어|빈칸|사라|눌러|클릭|메뉴|화면|글씨|글자가|잘려|멈춰|느려|로딩|저장이\s*안|등록이\s*안/.test(t)) return 'web_issue';
     return 'school';
@@ -1148,9 +1218,8 @@
       const hasDevice = legacyVisitorId() !== '';
       return `<div class="beagu-bw-inline-card" data-card="legacy">
         <label class="beagu-bw-field"><span>옛 초대링크 주소 또는 8자리 코드</span><input class="beagu-bw-input" data-legacy-ref="${i}" type="text" maxlength="300" autocomplete="off" placeholder="예: https://baeguindex.com/r/#AbCd1234" value="${esc(c.ref || '')}"></label>
-        <p class="beagu-bw-note">예전에 동료에게 보냈던 초대링크만 알려 주시면 회원번호를 되찾아 드려요. 참여코드·학교 이름은 묻지 않아요.</p>
-        <button type="button" class="beagu-bw-btn primary" data-card-submit="${i}" ${c.busy ? 'disabled' : ''}>회원번호 되찾기</button>
-        ${hasDevice ? `<button type="button" class="beagu-bw-btn" data-legacy-device="${i}" ${c.busy ? 'disabled' : ''}>이 기기 기록으로 바로 찾기</button>` : ''}
+        <p class="beagu-bw-note">${hasDevice ? '같은 기기에 남아 있는 예전 참여 기록과 그때 동료에게 보냈던 옛 초대링크가 모두 일치할 때만 기존 회원번호와 추천 실적을 되찾아 드려요. 참여코드·학교 이름은 묻지 않아요.' : '이 기기에는 예전 참여 기록이 남아 있지 않아 예전 회원번호를 되찾을 수 없어요. 기기를 바꾸셨거나 기록을 지우셨다면 설문에 참여한 학교와 대략적인 시기로 새 회원번호를 발급받아 주세요.'}</p>
+        ${hasDevice ? `<button type="button" class="beagu-bw-btn primary" data-card-submit="${i}" ${c.busy ? 'disabled' : ''}>회원번호 되찾기</button>` : `<button type="button" class="beagu-bw-btn primary" data-quick="lost">🪪 회원번호 재발급</button>`}
         ${status}
       </div>`;
     }
@@ -1296,16 +1365,17 @@
     state.busy = false;
     state.issue = null;
     const chips = QUICK_CHIPS.slice();
-    // v2.02.28p: 이 기기에 옛 방문 기록(visitor_id)이 있으면 링크 없이도 한 번에 되찾을 수 있게 입구를 띄운다.
-    if (legacyVisitorId()) chips.push({ label: '🔗 이 기기 기록으로 회원번호 찾기', act: 'legacy-device' });
     state.chat = [{ role: 'bot', text: dailyGreeting(), chips }];
     void loadWeatherBrief();
   }
 
   /* ---------- v2.02.28p 옛 초대링크 · 같은 기기 기록으로 회원번호 되찾기 ----------
-   *  · 같은 기기(localStorage 'beagu-visitor-v1' UUID)만으로도 복구된다.
-   *  · 다른 기기는 옛 초대링크(주소 전체 · 8자리 short_code · 64hex · UUID) 하나만 넣으면 된다.
-   *  · 설문 학교명·시기·참여코드는 묻지 않는다. */
+   *  · v2.02.31d(2026-12-28) 잠금: 같은 기기(localStorage 'beagu-visitor-v1' UUID)와 그때
+   *    동료에게 보냈던 옛 초대링크(주소 전체 · 8자리 short_code · 64hex · UUID)가 모두 있고
+   *    서버에서 같은 사람으로 확인될 때만 복구한다.
+   *  · 기기를 바꿨거나 기록이 지워졌으면 옛 회원번호는 되찾을 수 없고,
+   *    설문에 참여한 학교·대략적인 시기로 새 회원번호를 재발급받는다.
+   *  · 복구 과정에서 설문 학교명·시기·참여코드는 묻지 않는다. */
   function legacyVisitorId() {
     try {
       const v = String(localStorage.getItem('beagu-visitor-v1') || '').trim().toLowerCase();
@@ -1359,7 +1429,7 @@
     return true;
   }
   function recoveredBubble(data, mode) {
-    const via = mode === 'device' ? '이 기기에 남아 있던 예전 기록으로' : '옛 초대링크로';
+    const via = mode === 'device_link' ? '이 기기의 예전 기록과 옛 초대링크가 일치해서' : mode === 'device' ? '이 기기에 남아 있던 예전 기록으로' : '옛 초대링크로';
     return {
       text: via + ' 회원번호를 되찾았어요 ✅\n새 회원번호 ' + String(data.member_number || '') + ' · 경험치 ' + fmtNum(data.exp_points ?? 0) + ' EXP · 배구공 ' + fmtNum(data.total_points ?? 0) + '개 · Lv.' + (Number(data.level) || 0) + '\n이 번호로 바로 로그인됐어요. 꼭 적어 두거나 기억해 주세요.' + (data.valid_referrals ? '\n예전 초대 실적 ' + data.valid_referrals + '명도 함께 챙겼어요.' : ''),
       chips: [{ label: '📋 내 접수 상태', act: 'mine' }, { label: '🪪 회원증에서 보기', act: 'open-card' }],
@@ -1379,12 +1449,12 @@
       return;
     }
     const err = String(res.data && res.data.error || '');
-    botMsg.text = err === 'REF_NOT_FOUND' ? '그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 예전에 쓰던 기기인지 확인해 주세요.'
-      : err === 'REF_REQUIRED' ? '옛 초대링크 주소나 8자리 코드를 알려 주세요. (예: https://baeguindex.com/r/#AbCd1234)'
+    botMsg.text = err === 'REF_NOT_FOUND' ? '그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 이 기기가 그때 쓰던 기기인지 확인해 주세요. 기기를 바꾸셨거나 기록을 지우셨다면 「🪪 회원번호 재발급」으로 설문에 참여한 학교와 시기를 알려 주세요.'
+      : err === 'REF_REQUIRED' ? '옛 회원번호를 되찾으려면 옛 초대링크와 이 기기에 남아 있던 예전 참여 기록이 모두 있어야 해요. 기기를 바꾸셨다면 「🪪 회원번호 재발급」으로 새 회원번호를 발급받아 주세요.'
       : err === 'RATE_LIMITED' ? '잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요.'
       : res.status === 0 ? '연결이 잠시 끊겼어요. 잠시 후 다시 시도해 주세요.'
       : '지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
-    botMsg.chips = [{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }];
+    botMsg.chips = [{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }, { label: '🪪 회원번호 재발급', act: 'lost' }];
   }
 
   /* ---------- v2.02.28p 말풍선 웹 불편 접수 — 볼리가 말풍선으로 묻고 말풍선으로 답한다 ----------
@@ -1463,17 +1533,22 @@
   }
 
   /* ---------- 대화 동작 ---------- */
-  function openLostFlow(prefillSchool) {
+  function openLostFlow(prefillSchool, prefillDate) {
     const m = pushBot({
-      text: '회원번호가 기억나지 않으시군요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 확인해서 새 회원번호를 발급해 드려요. 예전에 동료에게 보냈던 초대링크가 기억난다면 그 링크로 더 빠르게 되찾을 수도 있어요.',
+      text: '회원번호가 기억나지 않으시군요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 확인해서 새 Lv.2 회원번호를 발급해 드려요. 같은 기기에서 예전에 동료에게 보냈던 초대링크가 기억난다면, 이 기기에 남은 예전 기록과 링크가 일치할 때만 그 링크로 기존 회원번호를 되찾을 수도 있어요.',
       chips: [{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }],
-      card: { type: 'lost', school: prefillSchool || '', date: '', status: '', error: false, busy: false, done: false }
+      // v2.02.32: 「회원번호 찾기」 창(③ 참여 학교·시기)에서 넘어오면 학교·시기를 미리 채운다.
+      card: { type: 'lost', school: prefillSchool || '', date: prefillDate || '', status: '', error: false, busy: false, done: false }
     });
     return m;
   }
   function openLegacyFlow(prefillRef) {
+    const hasDevice = legacyVisitorId() !== '';
     const m = pushBot({
-      text: '예전에 동료에게 보냈던 초대링크만 알려 주시면 회원번호를 되찾아 드려요. 링크 주소 전체를 그대로 붙여 넣어도 되고, 8자리 코드만 적어도 돼요. 참여코드·학교 이름은 묻지 않아요.',
+      text: hasDevice
+        ? '같은 기기에 남아 있는 예전 참여 기록과 그때 동료에게 보냈던 옛 초대링크가 모두 일치할 때만 기존 회원번호를 되찾아 드려요. 링크 주소 전체를 그대로 붙여 넣어도 되고, 8자리 코드만 적어도 돼요.'
+        : '이 기기에는 예전 참여 기록이 남아 있지 않아 예전 회원번호를 되찾을 수 없어요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 새 회원번호를 발급해 드려요.',
+      chips: [{ label: '🪪 회원번호 재발급', act: 'lost' }],
       card: { type: 'legacy', ref: prefillRef || '', status: '', error: false, busy: false, done: false }
     });
     return m;
@@ -1502,9 +1577,10 @@
       // v2.02.28p 옛 초대링크 URL·8자리 코드를 채팅 입력창에 그대로 붙여 넣으면 즉시 복구한다.
       if (kind === 'legacy_invite') {
         const ref = extractLegacyInvite(text);
+        const visitor = legacyVisitorId();
         const botMsg = pushBot({ text: '예전 기록을 찾고 있어요…', pending: true });
         render();
-        await recoverLegacyFrom({ ref, ...(legacyVisitorId() ? { visitor_id: legacyVisitorId() } : {}) }, botMsg, gen);
+        await recoverLegacyFrom({ ref, ...(visitor ? { visitor_id: visitor } : {}) }, botMsg, gen);
         render();
         return;
       }
@@ -1517,6 +1593,10 @@
       } else if (kind === 'legacy') {
         openLegacyFlow(extractLegacyInvite(text));
         render();
+      } else if (kind === 'member_find') {
+        openMemberFindGuide();
+        render();
+        openMemberFinderWindow('code');
       } else if (kind === 'member_lost') {
         openLostFlow('');
         render();
@@ -1528,7 +1608,12 @@
         const botMsg = pushBot({ text: '볼리가 생각하는 중이에요…', pending: true });
         render();
         widgetTossOpen({ mode: 'wait', label: '볼리가 답을 찾고 있어요' });
-        await askBolly(text, botMsg, gen);
+        startWidgetThinking();
+        try {
+          await askBolly(text, botMsg, gen);
+        } finally {
+          stopWidgetThinking();
+        }
         // v2.02.21: 닫기·새 대화 뒤 늦게 끝난 이전 질문은 새 대화의 게임 표시를 건드리지 않는다.
         if (gen !== chatGen) return;
         // v2.02.19: 답이 도착해도 토스 게임은 끊지 않는다 — 같은 게임을 그대로 이어 간다.
@@ -1686,9 +1771,11 @@
     }
     if (c.type === 'legacy') {
       const ref = extractLegacyInvite(c.ref || '') || String(c.ref || '').trim();
+      const visitor = legacyVisitorId();
+      if (!visitor) { c.status = '이 기기에는 예전 참여 기록이 남아 있지 않아 예전 회원번호를 되찾을 수 없어요. 「🪪 회원번호 재발급」으로 설문에 참여한 학교와 시기를 알려 주시면 새 회원번호를 발급해 드려요.'; c.error = true; render(); return; }
       if (!ref) { c.status = '옛 초대링크 주소나 8자리 코드를 알려 주세요. (예: https://baeguindex.com/r/#AbCd1234)'; c.error = true; render(); return; }
       c.busy = true; c.error = false; c.status = '예전 기록을 찾고 있어요…'; render();
-      const res = await legacyRecoverRequest({ ref, ...(legacyVisitorId() ? { visitor_id: legacyVisitorId() } : {}) });
+      const res = await legacyRecoverRequest({ ref, visitor_id: visitor });
       if (gen !== chatGen) return;
       c.busy = false;
       if (res.ok && res.data && res.data.ok === true && res.data.member_number) {
@@ -1701,37 +1788,14 @@
       }
       const err = String(res.data && res.data.error || '');
       c.error = true;
-      c.status = err === 'REF_NOT_FOUND' ? '그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지 확인해 주세요.'
+      c.status = err === 'REF_NOT_FOUND' ? '그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 이 기기가 그때 쓰던 기기인지 확인해 주세요. 기기를 바꾸셨다면 「🪪 회원번호 재발급」으로 새 회원번호를 발급받아 주세요.'
+        : err === 'REF_REQUIRED' ? '옛 초대링크와 이 기기에 남아 있던 예전 참여 기록이 모두 있어야 되찾을 수 있어요. 기기를 바꾸셨다면 「🪪 회원번호 재발급」을 골라 주세요.'
         : err === 'RATE_LIMITED' ? '잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요.'
         : res.status === 0 ? '연결이 잠시 끊겼어요. 잠시 후 다시 시도해 주세요.'
         : '지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
       render();
       return;
     }
-  }
-
-  // 카드 안 「이 기기 기록으로 바로 찾기」 — localStorage 의 옛 visitor_id만으로 복구한다.
-  async function recoverLegacyDevice(index) {
-    const m = state.chat[index];
-    if (!m || !m.card || m.card.busy) return;
-    const gen = chatGen;
-    const visitor = legacyVisitorId();
-    if (!visitor) { m.card.status = '이 기기에는 예전 기록이 없어요. 옛 초대링크를 알려 주세요.'; m.card.error = true; render(); return; }
-    m.card.busy = true; m.card.error = false; m.card.status = '이 기기의 예전 기록을 찾고 있어요…'; render();
-    const res = await legacyRecoverRequest({ visitor_id: visitor });
-    if (gen !== chatGen) return;
-    m.card.busy = false;
-    if (res.ok && res.data && res.data.ok === true && res.data.member_number) {
-      storeRecoveredSession(res.data);
-      m.card.done = true;
-      Object.assign(m, { text: '', chips: [] }, recoveredBubble(res.data, 'device'));
-      queuePointsSync(false);
-      render();
-      return;
-    }
-    m.card.error = true;
-    m.card.status = '이 기기 기록으로는 예전 회원을 찾지 못했어요. 옛 초대링크를 알려 주세요.';
-    render();
   }
 
   /* ---------- 참여코드 → 회원번호 확인 ---------- */
@@ -1809,7 +1873,7 @@
     msg.codePending = false;
     if (result.ok && result.personalCode) {
       msg.codeAsk = false; msg.codeDone = true; msg.codeResult = result.personalCode;
-      msg.text = '확인됐어요! 회원번호는 ' + result.personalCode + ' 입니다. 이 번호로 로그인·회원증 확인이 가능하니 꼭 적어 두세요.';
+      msg.text = '확인됐어요! 회원번호는 ' + result.personalCode + '예요. 이 번호로 로그인하고 회원증도 확인하니 꼭 적어 두세요.';
       msg.chips = []; msg.links = [];
     } else {
       msg.codeStatus = result.message || '확인하지 못했어요.';
@@ -1818,28 +1882,65 @@
     if (state.open) { render(); }
   }
 
+  /* ---------- v2.02.32b(석담님 steer 2026-12-28 IMG_7756) 「회원번호 찾기」 3갈래 안내 + 전용 창 ----------
+   *  석담님 지적: 「회원번호 찾기」를 눌렀을 때 「예전 참여코드나 적립코드를 알고 계시면…」 카드만 뜨는 건 틀렸다 —
+   *  초대링크가 아니면 예전 번호를 찾아 주는 게 아니라 새로 발급하는 것이다. 그래서 세 길을 정확히 가른다.
+   *   ① 적립코드(2로 시작) → 적립코드로 확인·로그인(전용 창 ① 탭)
+   *   ② 옛 초대링크 + 같은 기기·브라우저 → 기존 회원번호 찾기(전용 창 ② 탭, 이 조건에서만 가능)
+   *   ③ 참여 학교·시기 → 확인 후 새 Lv.2 회원번호 발급(전용 창 ③ 탭 · 볼리 재발급 카드) */
+  let memberFinderPromise = null;
+  function ensureMemberFinderScript() {
+    if (window.BeaguMemberFinder && typeof window.BeaguMemberFinder.open === 'function') return Promise.resolve(true);
+    if (!memberFinderPromise) {
+      memberFinderPromise = new Promise((resolve) => {
+        try {
+          const s = document.createElement('script');
+          s.src = FINDER_JS_SRC;
+          s.async = true;
+          s.setAttribute('data-beagu-member-finder', '1');
+          s.onload = () => resolve(!!(window.BeaguMemberFinder && typeof window.BeaguMemberFinder.open === 'function'));
+          s.onerror = () => { memberFinderPromise = null; resolve(false); };
+          document.head.appendChild(s);
+        } catch (_) { memberFinderPromise = null; resolve(false); }
+      });
+    }
+    return memberFinderPromise;
+  }
+  function openMemberFinderWindow(tab) {
+    const name = tab === 'school' || tab === 'legacy' ? tab : 'code';
+    const openNow = () => { try { if (window.BeaguMemberFinder) window.BeaguMemberFinder.open(name); } catch (_) {} };
+    if (window.BeaguMemberFinder && typeof window.BeaguMemberFinder.open === 'function') { openNow(); return; }
+    ensureMemberFinderScript().then((ok) => { if (ok) openNow(); });
+  }
+  function openMemberFindGuide() {
+    return pushBot({
+      text: '회원번호를 찾는 방법은 세 가지예요.\n' +
+        '① 적립코드(2로 시작하는 번호)를 알고 있다면 → 적립코드로 바로 로그인하고 내 회원번호를 확인해요.\n' +
+        '② 예전 회원번호를 되찾는다면 → 그때 보낸 옛 초대링크를 같은 기기·브라우저에서 입력할 때만 기존 번호를 찾을 수 있어요.\n' +
+        '③ 번호를 기억하지 못해 새로 받는다면 → 설문에 참여한 학교·시기를 확인한 뒤 새 Lv.2 회원번호를 발급해 드려요.',
+      chips: [
+        { label: '① 🔑 적립코드로 로그인', act: 'find-code' },
+        { label: '② 🔗 옛 초대링크로 기존 번호 찾기', act: 'find-legacy' },
+        { label: '③ 🪪 참여 학교·시기로 새 발급', act: 'find-school' }
+      ]
+    });
+  }
+
   /* ---------- 빠른 선택 동작 ---------- */
   async function runQuick(act, extraText) {
     if (state.busy) return;
     if (act === 'lost') { pushUser('회원번호 재발급'); openLostFlow(''); render(); return; }
     if (act === 'legacy') { pushUser('옛 초대링크로 찾기'); openLegacyFlow(''); render(); return; }
-    if (act === 'legacy-device') {
-      pushUser('이 기기 기록으로 회원번호 찾기');
-      const gen = chatGen;
-      const visitor = legacyVisitorId();
-      if (!visitor) { pushBot({ text: '이 기기에는 예전 기록이 없어요. 옛 초대링크를 알려 주시면 되찾아 드럴게요.', chips: [{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }] }); render(); return; }
-      const botMsg = pushBot({ text: '이 기기의 예전 기록을 찾고 있어요…', pending: true });
-      render();
-      await recoverLegacyFrom({ visitor_id: visitor }, botMsg, gen);
-      render();
-      return;
-    }
     if (act === 'code') {
       pushUser('회원번호 찾기');
-      pushBot({ text: '예전 참여코드나 적립코드를 알고 계시면 아래에 입력해 주세요. 바로 회원번호를 확인해 드려요.', codeAsk: true, codeStatus: '', codeError: false, codeDraft: '' });
+      openMemberFindGuide();
       render();
+      openMemberFinderWindow('code');
       return;
     }
+    if (act === 'find-code') { openMemberFinderWindow('code'); return; }
+    if (act === 'find-legacy') { openMemberFinderWindow('legacy'); return; }
+    if (act === 'find-school') { pushUser('참여 학교·시기로 새 회원번호 발급'); openLostFlow(''); render(); return; }
     if (act === 'issue') { pushUser('웹 불편 접수'); openIssueFlow(''); render(); return; }
     if (act === 'issue-pick') { pushUser(String(extraText || '')); issueSetBody(extraText); render(); return; }
     if (act === 'issue-submit') { await submitIssueFlow(); return; }
@@ -1859,6 +1960,16 @@
     }
   }
 
+  // v2.02.32: 「회원번호 찾기」 창의 ③ 참여 학교·시기에서 볼리 대화창으로 바로 연결된다.
+  window.addEventListener('beagu:bolly-open-lost', (event) => {
+    const d = (event && event.detail) || {};
+    if (!state.open) open();
+    if (!state.open) return;
+    pushUser('회원번호 재발급');
+    openLostFlow(String(d.school || '').slice(0, 80), String(d.date || '').slice(0, 60));
+    render();
+  });
+
   function askFromComposer() {
     const text = askInput.value.trim();
     if (!text) { askInput.focus(); return; }
@@ -1877,8 +1988,6 @@
     }
     const cardSubmit = event.target.closest('[data-card-submit]');
     if (cardSubmit) { void submitCard(Number(cardSubmit.dataset.cardSubmit)); return; }
-    const legacyDevice = event.target.closest('[data-legacy-device]');
-    if (legacyDevice) { void recoverLegacyDevice(Number(legacyDevice.dataset.legacyDevice)); return; }
     const quick = event.target.closest('[data-quick]');
     if (quick) { void runQuick(quick.dataset.quick, quick.dataset.quickText || ''); return; }
     const fbBtn = event.target.closest('[data-fb-vote]');
@@ -1937,6 +2046,7 @@
   function close() {
     if (!state.open) return;
     if (typeof closeDesign === 'function') closeDesign();
+    stopWidgetThinking();
     state.open = false;
     panel.hidden = true;
     fab.setAttribute('aria-expanded', 'false');
@@ -2061,9 +2171,17 @@
   closeBtn.addEventListener('click', close);
   if (bubbleText) bubbleText.addEventListener('click', () => { if (!state.open) open(); });
   if (quietToggle) quietToggle.addEventListener('click', () => setQuiet(!quiet));
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && state.open) close(); });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !state.open) return;
+    const finder = typeof document.getElementById === 'function' ? document.getElementById('beaguMemberFinder') : null;
+    if (finder && !finder.hidden) return; // v2.02.32b: 「회원번호 찾기」 창이 열려 있으면 그 창만 닫는다
+    close();
+  });
   document.addEventListener('click', (event) => {
     if (!state.open) return;
+    // v2.02.32b: 「회원번호 찾기」 전용 창(#beaguMemberFinder) 안의 클릭은 위젯 바깥 클릭으로 치지 않는다
+    const finder = typeof document.getElementById === 'function' ? document.getElementById('beaguMemberFinder') : null;
+    if (finder && finder.contains(event.target)) return;
     const p = typeof event.composedPath === 'function' ? event.composedPath() : [];
     if (root.contains(event.target) || p.includes(root)) return;
     close();
@@ -2242,6 +2360,7 @@
       visible: !!(hud && !hud.hidden), level: hudExpBar(points.exp, points.level).level,
       bar: hudExpBar(points.exp, points.level), balls: points.balls, exp: points.exp,
       memberNumber: points.memberNumber, identityLabel: HUD_IDENTITY_LABEL,
+      mobile: hudHiddenOnMobile(),
     }),
   };
 

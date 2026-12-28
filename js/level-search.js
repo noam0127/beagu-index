@@ -243,6 +243,7 @@
     $('loginPanel').hidden = true;
     $('searchPanel').hidden = false;
     showUpgrade();
+    if(typeof loadPromotionExtended==='function')loadPromotionExtended();
     if(restoreHonorSearch())return;
     if(arcadeTargetValid)void openArcadeTarget();
     else if(homeSearchQuery && $('searchInput').value.trim())void search(page===0,homeEmbed&&new URLSearchParams(location.search).get('confirm')==='1',false);
@@ -1087,12 +1088,23 @@
     line.append(make('small','','개인별 인정 기준은 교육청에 확인하세요.'));
     const tags=card.querySelector('.beagu-promotion-meta .glory-context-tags');
     if(tags){if(placeholder)placeholder.hidden=true;line.classList.add('glory-context-tag');line.textContent=labels[value];tags.append(line);const row=tags.closest('.glory-context-row');row.hidden=false;row.closest('.glory-context').hidden=false;}
+    // v2.02.31f: Lv.1 이상이면 확정 추가 자료 배지(🔬26/🔬27 · 🎓 · 추가 지역가산점)를 다시 붙인다.
+    window.BeaguPromotionExtended?.decorateCard?.(card);
   }
   function hideRemoteDesignation(el){
     const placeholder=el.closest('.glory-context-row')?.querySelector('.glory-context-value');
     el.remove();
     if(placeholder){placeholder.hidden=false;placeholder.textContent='확인 중';}
   }
+  // v2.02.31f: Lv.1 이상이면 승진가산점 확정 추가 자료(연구학교 🔬26/🔬27 · 교육실습 🎓 · 추가 지역가산점)를
+  // 서버 게이트(beagu-level-api promotion_extended)로 받아 카드에 붙인다. Lv.0·비회원은 받지 않는다.
+  function loadPromotionExtended(){
+    const helper=window.BeaguPromotionExtended;
+    if(!helper||viewerTier<1||!session)return;
+    if(helper.isLoaded?.()){helper.decorateCards?.(document);return;}
+    void helper.load(session).then(ok=>{if(ok&&session===localStorage.getItem(key))helper.decorateCards?.(document);}).catch(()=>{});
+  }
+  window.addEventListener('beagu:promotion-extended',()=>window.BeaguPromotionExtended?.decorateCards?.(document));
   function paintSeptemberParticipation(card,result){
     if(viewerTier!==2||card.dataset.accessLevel!=='2'||document.hidden)return;
     const row=card.querySelector('[data-beagu-september-participation]');if(!row)return;

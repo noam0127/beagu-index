@@ -47,6 +47,7 @@
     SITE_INVITE: '사이트 입장 초대 (1명당 +10)',
     STAY_CATCH: '체류 배구공 잡기 (배구공만)',
     REISSUE_LV2: '회원번호 재발급',
+    SUBJECTIVE_COMMENT: '역대 주관식 정보 댓글 보상',
     survey_stage_1: '1스테이지 설문 완료',
     survey_stage_2: '2스테이지 설문 완료',
     survey_stage_3: '3스테이지 설문 완료',

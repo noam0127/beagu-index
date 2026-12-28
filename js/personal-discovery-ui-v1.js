@@ -91,14 +91,22 @@ function decoratePromotion(card,row){
  if(!row?.id)return card;
  const map=root.BeaguHomeTopicRows?.promotionDesignation;
  const designation=row.promotionDesignation||(map&&Object.prototype.hasOwnProperty.call(map,row.id)?map[row.id]:'');
- if(!designation)return card;
- card.dataset.promotionDesignation=designation;
+ // v2.02.31f: Lv.1 이상에게만 승진가산점 확정 추가 자료(연구학교 🔬26/🔬27 · 교육실습 🎓 · 추가 지역가산점)를 붙인다.
+ const ext=level>=1&&root.BeaguPromotionExtended?.badges?root.BeaguPromotionExtended.badges(row.id):[];
+ if(!designation&&!(ext&&ext.length))return card;
+ if(designation)card.dataset.promotionDesignation=designation;
+ if(ext&&ext.length)card.dataset.promotionExtended=ext.join(',');
  if(row.mixedPromotion)card.dataset.mixedPromotion='1';
  const area=card.querySelector('.beagu-feed-affiliation');
  if(area){
   area.append(node('span','beagu-feed-promotion-sep',' · '));
-  const tag=node('span','beagu-feed-promotion-tag','승진가산점 '+(PROMOTION_LABELS[designation]||designation));
-  tag.title='2026년 3월 1일 시행 법정 승진가산점 지정 학교예요. 단순 연구학교 지정과는 다른 사실이며, 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.';
+  const labels=[];if(designation)labels.push(PROMOTION_LABELS[designation]||designation);
+  for(const b of ext||[])if(!labels.includes(b))labels.push(b);
+  const tag=node('span','beagu-feed-promotion-tag','승진가산점 '+labels.join(' · '));
+  const titles=[];if(designation)titles.push('2026년 3월 1일 시행 법정 승진가산점 지정 학교예요. 단순 연구학교 지정과는 다른 사실이며, 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.');
+  const rec=level>=1?root.BeaguPromotionExtended?.get?.(row.id):null;
+  for(const b of ext||[])titles.push(root.BeaguPromotionExtended?.titleFor?.(rec,b)||'승진가산점 확정 추가 자료');
+  tag.title=titles.join(' / ');
   area.append(tag);
  }
  return card;
@@ -288,7 +296,7 @@ function publishTopicRows(keep){
  const pools=new Map(plans.map(p=>{
   const ordered=(p.id==='school-likes'?p.entries:recommendationOrder(p.entries)).filter(r=>!reserved.has(r.id)||reserved.get(r.id)===p.id);
   // v2.02.08: mix 승진가산점 designated schools into general school topic rows.
-  const entries=shelves.mixPromotion?.(ordered,rows,{topicId:p.id,seed:recommendationSeed()})||ordered;
+  const entries=shelves.mixPromotion?.(ordered,rows,{topicId:p.id,seed:recommendationSeed(),level,promotionExtended:currentInput.promotionExtended})||ordered;
   return [p.id,{entries,cursor:0}];
  }));
  const generation=serial,painting=paintSerial,signed=activeToken;
@@ -330,7 +338,8 @@ function mixPromotionRows(list){
  const window=Math.min(list.length,30);
  const head=list.slice(0,window),headIds=new Set(head.map(r=>r.id));
  const pool=[],taken=new Set();
- const add=r=>{if(r&&!headIds.has(r.id)&&!taken.has(r.id)&&Object.prototype.hasOwnProperty.call(map,r.id)){taken.add(r.id);pool.push(r);}};
+ const extOf=r=>level>=1?root.BeaguPromotionExtended?.badges?.(r.id)||[]:[];
+ const add=r=>{if(r&&!headIds.has(r.id)&&!taken.has(r.id)&&(Object.prototype.hasOwnProperty.call(map,r.id)||extOf(r).length)){taken.add(r.id);pool.push(r);}};
  for(const r of list.slice(window))add(r);
  if(Array.isArray(rows))for(const r of rows)add(r);
  if(!pool.length)return list;
@@ -340,7 +349,7 @@ function mixPromotionRows(list){
  const out=[],inserted=new Set();let next=0;
  for(let i=0;i<head.length;i++){
   out.push(head[i]);
-  if((i+1)%4===3&&next<ordered.length&&inserted.size<max){const row=ordered[next++];inserted.add(row.id);out.push({...row,promotionDesignation:map[row.id],mixedPromotion:true,reason:'승진가산점이 있는 학교'});}
+  if((i+1)%4===3&&next<ordered.length&&inserted.size<max){const row=ordered[next++];inserted.add(row.id);const ext=extOf(row);out.push({...row,promotionDesignation:map[row.id],...(ext.length?{promotionExtended:ext}:{}),mixedPromotion:true,reason:'승진가산점이 있는 학교'});}
  }
  for(let i=window;i<list.length;i++)if(!inserted.has(list[i].id))out.push(list[i]);
  return out;
@@ -409,10 +418,16 @@ async function refresh(){clearProtected();const seq=serial;host.hidden=!visible(
   else awardIndex=honors;
   if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
   level=lv;activeToken=lv?t:'';activeEdition=lv===2?protectedRows.edition:null;
+  // v2.02.31f: Lv.1 이상이면 승진가산점 확정 추가 자료를 서버 게이트(beagu-level-api promotion_extended)로 받아 온다.
+  // 첫 화면을 기다리게 하지 않도록 900ms까지만 기다리고, 늦게 도착하면 beagu:promotion-extended 이벤트로 다시 그린다.
+  let promotionExtended=null;
+  if(level>=1&&root.BeaguPromotionExtended){try{await Promise.race([root.BeaguPromotionExtended.load(t),new Promise(resolve=>setTimeout(resolve,900))]);}catch(_){}
+   if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
+   promotionExtended=root.BeaguPromotionExtended.isLoaded()?root.BeaguPromotionExtended.all():null;}
   // v2.02.30c: 좋아요 순위는 주제 행 전용이라 첫 화면을 막지 않는다. 이미 받아 둔 값(5분 캐시)만 쓰고,
   // 늦게 도착하면 저장한 뒤 주제 행을 조용히 다시 발행한다(넓은 화면).
   const likeRanking=likeRankingCache;
-  currentInput={directory,basics,historyIndex,honors:awardIndex,likeRanking};const args={directory,basics,historyIndex,history:h,level,seed:recommendationSeed(),protectedMatches:protectedRows.matches};
+  currentInput={directory,basics,historyIndex,honors:awardIndex,likeRanking,promotionExtended};const args={directory,basics,historyIndex,history:h,level,seed:recommendationSeed(),protectedMatches:protectedRows.matches,promotionExtended};
   rows=core.rankSchools(args);
   intro.textContent=h.paused?'개인화를 중지했어요.':h.schools.length||h.regions.length?'최근에 둘러본 곳과 닮은 곳을 추천해요.':'학교나 지역을 둘러보면 추천이 더 가까워져요.';
   pause.textContent=h.paused?'개인화 시작':'개인화 중지';setFilters();busy=false;resetCards();
@@ -432,6 +447,12 @@ root.addEventListener('beagu:home-topic-mode',()=>{if(currentInput&&visible())re
 root.addEventListener('beagu:personal-feed-history',queue);
 root.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-visitor-v1'||e.key==='beagu-level-session-v1'||history.ownsKey(e.key)){clearProtected();queue();}});
 for(const e of ['beagu:participation-logged-out','beagu:level-state-change','beagu:participation-authenticated'])root.addEventListener(e,()=>{clearProtected();queue();});
+root.addEventListener('beagu:promotion-extended',()=>{
+ if(!currentInput)return;
+ currentInput.promotionExtended=level>=1&&root.BeaguPromotionExtended?.isLoaded?.()?root.BeaguPromotionExtended.all():null;
+ if(!visible())return;
+ if(root.BeaguHomeTopicRows?.isActive())republishTopicRows();else resetCards();
+});
 root.addEventListener('beagu:level-state-updated',e=>{const t=token(),badge=JSON.stringify([t,e.detail?.status,e.detail?.level,e.detail?.provisional===true]);if(badge===lastBadge&&t===observedToken)return;lastBadge=badge;const raw=Number(e.detail?.level),lv=raw===2&&e.detail?.provisional!==true?2:raw===1||raw===2?1:0;if(t!==observedToken||lv!==level){clearProtected();queue();}});
 root.addEventListener('pagehide',clearProtected);root.addEventListener('pageshow',e=>{if(e.persisted)queue();});doc.addEventListener('visibilitychange',()=>{if(doc.hidden)clearProtected();else queue();});
 discovery?.registerRefresh?.('school',{snapshot:()=>[...seen],refresh});

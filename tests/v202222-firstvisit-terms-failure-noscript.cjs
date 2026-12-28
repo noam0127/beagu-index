@@ -64,7 +64,7 @@ check('widget input placeholder uses 회원번호', widget.includes('placeholder
 check('widget code card copy updated', widget.includes('예전 참여코드나 적립코드를 입력하면 회원번호를 바로 확인해 드려요.') && widget.includes('placeholder="회원번호·적립코드 입력"') && widget.includes('aria-label="회원번호 또는 적립코드"'));
 check('widget quick chip renamed', widget.includes("{ label: '🔑 회원번호 찾기', act: 'code' },") && !widget.includes('참여코드로 회원번호 찾기'));
 check('widget code errors no longer say 참여코드', widget.includes("message: '입력한 코드 형식을 확인해 주세요.'") && widget.includes("'코드를 확인할 수 없어요. 회원번호나 적립코드를 다시 확인해 주세요.'") && widget.includes("msg.codeStatus = '회원번호를 확인하고 있어요…';") && !widget.includes("'참여코드 형식을 확인해 주세요.'"));
-check('widget code prompt copy updated', widget.includes('예전 참여코드나 적립코드를 알고 계시면 아래에 입력해 주세요. 바로 회원번호를 확인해 드려요.'));
+check('widget code prompt copy updated', widget.includes('회원번호를 찾는 방법은 세 가지예요.') && widget.includes('① 적립코드(2로 시작하는 번호)를 알고 있다면') && widget.includes('② 예전 회원번호를 되찾는다면') && widget.includes('③ 번호를 기억하지 못해 새로 받는다면') && !widget.includes('예전 참여코드나 적립코드를 알고 계시면 아래에 입력해 주세요.'));
 {
   const data = JSON.parse(read('data/bolly-home-examples-v1.json'));
   const m1 = data.items.find((x) => x.id === 'member-01'), m2 = data.items.find((x) => x.id === 'member-02');
@@ -126,10 +126,10 @@ for (const file of ['index.html', 'school-qa.html']) {
 
 // ── 5. 캐시 키 v202222 (변경한 위젯 스크립트만) ─────────────────────────────
 {
-  const withWidgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d'));
+  const withWidgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232'));
   const withWidgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202228i'));
   check('widget cache key v202222 across 45 pages', withWidgetNew.length === 45 && withWidgetOld.length === 0); // v2.02.28f: privacy·terms 신설로 41→43 · v2.02.28l: participate 신설 44
-  check('unchanged toss engine keeps v202221 key', read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261227-v202230d') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20261227-v202230d') && widget.includes('/js/beagu-bolly-toss-v1.js?v=20261227-v202230d'));
+  check('unchanged toss engine keeps v202221 key', read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202232') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202232') && widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202232'));
   check('index/school-qa still reference no widget script (widget excluded there)', !read('index.html').includes('beagu-bolly-widget-v1.js') && !read('school-qa.html').includes('beagu-bolly-widget-v1.js'));
 }
 check('no personal school names in changed chat markup', !read('index.html').includes('명주초') && !read('index.html').includes('유천초') && !read('school-qa.html').includes('명주초') && !read('school-qa.html').includes('유천초'));

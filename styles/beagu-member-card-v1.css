@@ -69,7 +69,13 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 .beagu-mc-card-progress { position: relative; z-index: 1; margin-top: 14px; }
 .beagu-mc-track { height: 9px; border-radius: 999px; background: rgba(255, 255, 255, .2); overflow: hidden; }
 .beagu-mc-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #8fb7ff, #ffe08a); transition: width .5s ease; }
-.beagu-mc-track-labels { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11px; color: #c7d9f5; }
+.beagu-mc-track-labels { position: relative; height: 16px; margin-top: 5px; font-size: 11px; line-height: 16px; color: #c7d9f5; }
+/* v2.02.31a Lv.3(400 EXP) 눈금 추가 — 0/100/200/400 자리를 누적 EXP 비율(0/25/50/100%)에 맞춘다. */
+.beagu-mc-track-labels span { position: absolute; top: 0; white-space: nowrap; }
+.beagu-mc-track-labels span:nth-child(1) { left: 0; }
+.beagu-mc-track-labels span:nth-child(2) { left: 25%; }
+.beagu-mc-track-labels span:nth-child(3) { left: 50%; }
+.beagu-mc-track-labels span:nth-child(4) { right: 0; }
 .beagu-mc-card[data-level="2"] .beagu-mc-track-labels { color: #e3d2ab; }
 .beagu-mc-card-foot { position: relative; z-index: 1; margin: 12px 0 0; font-size: 11px; color: #b9cdea; }
 .beagu-mc-card[data-level="2"] .beagu-mc-card-foot { color: #d9c59b; }
@@ -186,12 +192,13 @@ body.beagu-page-member-card main#main-content { max-width: 720px; margin-inline:
 .beagu-mc-toggle[open] > summary::after { content: "접기 ▴"; }
 .beagu-mc-toggle[open] > summary { margin-bottom: 10px; }
 .beagu-mc-toggle > summary:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; border-radius: 10px; }
-.beagu-mc-benefits-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.beagu-mc-benefits-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .beagu-mc-benefit { border: 1px solid #d6e2f5; border-radius: 14px; background: #f8fbff; padding: 12px 12px 10px; }
 .beagu-mc-benefit h3 { margin: 0 0 6px; font-size: 14px; letter-spacing: -.02em; color: #17325c; }
 .beagu-mc-benefit p { margin: 0; font-size: 12px; line-height: 1.6; color: #42566f; word-break: keep-all; }
 .beagu-mc-benefit[data-tier="1"] { background: #f2f8ff; border-color: #bcd4f6; }
 .beagu-mc-benefit[data-tier="2"] { background: #fffdf4; border-color: #e7d19a; }
+.beagu-mc-benefit[data-tier="3"] { background: #f5f1ff; border-color: #c9b8f0; }
 .beagu-mc-howto-foot { margin: 10px 0 0; font-size: 13px; font-weight: 700; }
 .beagu-mc-howto-foot a { color: #1d4ed8; }
 @media (max-width: 640px) {

@@ -20,7 +20,8 @@
       tagline: '네온 스트라이프가 흐르는 코트 스타일',
       price_points: 120,
       png: { bg: ['#0b0b26', '#4c1687'], accent: '#7df9ff', text: '#eafcff', sub: '#b7eefc', ink: '#16062b' },
-      preview: { level: 'Lv.2', balls: '210개' }
+      // v2.02.31a: 네온 스매시는 Lv.3(경험치 400 EXP)부터 구매·적용할 수 있다(서버 LEVEL3_REQUIRED 게이트).
+      preview: { level: 'Lv.3', balls: '210개' }
     },
     {
       id: 'card_court_classic',
@@ -71,7 +72,7 @@
     };
   }
   root.BeaguStoreCatalog = Object.freeze({
-    version: 'v2.02.28',
+    version: 'v2.02.31a',
     designs: designs,
     sortedDesigns: sortedDesigns,
     design: design,

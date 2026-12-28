@@ -87,7 +87,7 @@ check('self-survey module (type=module) updated to participate.html wording', re
     p.includes('js/beagu-communication-court-v11406.js?v=20261227-v202228m') &&
     p.includes('js/beagu-pocket-court-v2.js?v=20261227-v202228l') &&
     p.includes('styles/beagu-harmonious-court-v11500.css?v=20261226-v202220') &&
-    p.includes('styles/beagu-self-survey-v1.css?v=20261226-v202226'));
+    (p.includes('styles/beagu-self-survey-v1.css?v=20261226-v202226')||p.includes('styles/beagu-self-survey-v1.css?v=20261228-v202232')));
   // v2.02.28m: communication-court 는 m(구독 Lv.0 잠금), pocket-court 는 l 그대로.
   check('44 HTML pages share the communication-court m / pocket-court l key',
     htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261227-v202228m')).length === 44 &&
@@ -203,10 +203,10 @@ check('self-survey module (type=module) updated to participate.html wording', re
     const ua = (b.match(/^User-agent: (.+)$/m) || [, ''])[1].trim();
     return { ua, allow: [...b.matchAll(/^Allow: (.+)$/gm)].map((x) => x[1].trim()), disallow: [...b.matchAll(/^Disallow: (.+)$/gm)].map((x) => x[1].trim()) };
   });
-  const needed = ['/guide.html$', '/guide-*.html$', '/home.html$', '/privacy.html$', '/terms.html$', '/participate.html$', '/js/'];
+  const needed = ['/guide.html$', '/guide-start.html$', '/guide-school-card.html$', '/guide-region-sort.html$', '/guide-junior-teacher.html$', '/guide-mbti.html$', '/guide-levels.html$', '/guide-honor.html$', '/guide-invite.html$', '/guide-game.html$', '/home.html$', '/privacy.html$', '/terms.html$', '/participate.html$', '/js/'];
   for (const ua of ['OAI-SearchBot', 'Claude-SearchBot', '*']) {
     const blk = blocks.find((b) => b.ua === ua);
-    check('robots ' + ua + ': all 7 new Allows present under Disallow: /', !!blk && blk.disallow.includes('/') && needed.every((n) => blk.allow.includes(n)), blk && blk.allow.slice(-12));
+    check('robots ' + ua + ': all 15 new Allows present under Disallow: /', !!blk && blk.disallow.includes('/') && needed.every((n) => blk.allow.includes(n)), blk && blk.allow.slice(-12));
     check('robots ' + ua + ': keeps previous allows (index · faq · agents' + (ua === '*' ? ' · survey · styles · assets' : '') + ')', !!blk && ['/index.html$', '/faq.html$', '/agents/', ...(ua === '*' ? ['/survey.html$', '/styles/', '/assets/'] : [])].every((n) => blk.allow.includes(n)));
   }
   for (const ua of ['GPTBot', 'ClaudeBot', 'Google-Extended']) {

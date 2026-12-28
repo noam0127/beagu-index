@@ -5,8 +5,8 @@
  *     + 구간별 EXP 바 + 인벤토리 안내 링크(store.html#inventory)
  *  2) EXP 바 1안 — 누적 100 / 200 / 400 / 1,000, 구간별 0부터 표시
  *     · Lv.0 0/100 (설문 1단계 미통과로 exp >= 100 Lv.0이면 100/100 · 설문 1단계 완료 시 Lv.1)
- *     · Lv.1 0/100 (exp-100) · Lv.2 0/200 (exp-200, 400+여도 Lv.2 유지 · 200/200 EXP (Lv.3 준비 중))
- *     · Lv.3(추후) 0/600 (400 → 1,000) 호환
+ *     · Lv.1 0/100 (exp-100) · Lv.2 0/200 (exp-200)
+ *     · Lv.3(v2.02.31a 오픈) 0/600 (400 → 1,000) — HUD_LV3_OPEN=true, 「Lv.3 준비 중」 제거
  *  3) 스토어 하단 인벤토리(#storeInventorySection · 앵커 #inventory) — 보유 회원증 디자인(card_*)·볼리 스킨(bolly_*)
  *     구분 표시 · 바로 적용(store_equip / store_equip_bolly) · 적용 중 배지 · 비회원 로그인 안내
  *     · 상단/카드 영역 앵커 링크 · 입력창 포커스 중이 아닐 때 단축키 I → 인벤토리 스크롤·포커스
@@ -52,13 +52,13 @@ function extractFunction(src, name) {
     widget.includes('data-hud-field="identity-value" id="beaguBwHudMemberValue">—</strong>') &&
     widget.includes('role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"') &&
     widget.includes('id="beaguBwHudExpFill"') &&
-    widget.includes('id="beaguBwHudInventory" href="store.html#inventory" aria-label="인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요">🎒 인벤토리</a>'));
+    widget.includes('id="beaguBwHudInventory" href="store.html#inventory" aria-label="스토어에서 산 아이템을 보는 인벤토리로 이동">🎒 인벤토리</a>'));
   check('HUD는 FAB 아래(fabbox → hud) · 패널보다 밖(root)에 있다',
     widget.indexOf('class="beagu-bw-fabbox"') > 0 &&
     widget.indexOf('id="beaguBwHud"') > widget.indexOf('class="beagu-bw-fabbox"') &&
     widget.indexOf('id="beaguBwHud"') > widget.indexOf('</section>'));
   check('HUD 회원 전용: points.loaded && points.token 일 때만 표시 · 아니면 hidden + has-hud 제거',
-    widget.includes('const show = !!(points.loaded && points.token);') &&
+    (widget.includes('const show = !!(points.loaded && points.token) && !hudHiddenOnMobile();') && widget.includes("const HUD_MOBILE_MEDIA = '(max-width: 640px)';") && widget.includes('function hudHiddenOnMobile()')) &&
     widget.includes('hud.hidden = true;') && widget.includes("root.classList.remove('has-hud');") &&
     widget.includes("root.classList.add('has-hud');") && widget.includes('hud.hidden = false;'));
   check('HUD 데이터 바인딩: points_summary 의 personal_code(호환 member_number) · 실패/로그아웃 시 초기화',
@@ -94,16 +94,16 @@ function extractFunction(src, name) {
 
 // ── 2. EXP 바 1안(누적 100 / 200 / 400 / 1,000 · 구간별 0부터) ──────────────────
 {
-  check('EXP 구간 상수 1안 [0, 100, 200, 400, 1000] · Lv.3 오픈 전(HUD_LV3_OPEN=false)',
+  check('EXP 구간 상수 1안 [0, 100, 200, 400, 1000] · v2.02.31a Lv.3 오픈(HUD_LV3_OPEN=true)',
     widget.includes('const HUD_EXP_TIERS = [0, 100, 200, 400, 1000];') &&
-    widget.includes('const HUD_LV3_OPEN = false;'));
+    widget.includes('const HUD_LV3_OPEN = true;'));
   const tiersMatch = widget.match(/const HUD_EXP_TIERS = \[([^\]]+)\];/);
   const tiers = tiersMatch[1].split(',').map((x) => Number(x.trim()));
   const fnSrc = extractFunction(widget, 'hudExpBar');
   check('hudExpBar 함수 추출 가능', fnSrc.includes('const span = end - start;') && fnSrc.includes('Math.max(0, Math.min(span, within))'));
   const fmt = (n) => Number(n).toLocaleString('ko-KR');
-  const bar = new Function('fmtNum', 'HUD_EXP_TIERS', 'HUD_LV3_OPEN', fnSrc + '; return hudExpBar;')(fmt, tiers, false);
-  const barLv3 = new Function('fmtNum', 'HUD_EXP_TIERS', 'HUD_LV3_OPEN', fnSrc + '; return hudExpBar;')(fmt, tiers, true);
+  const bar = new Function('fmtNum', 'HUD_EXP_TIERS', 'HUD_LV3_OPEN', fnSrc + '; return hudExpBar;')(fmt, tiers, true);
+  const barLv3 = bar;
 
   const b0 = bar(40, 0);
   check('Lv.0: 구간 0/100 · 40 → 40 / 100 EXP (40%)', b0.level === 0 && b0.span === 100 && b0.shown === 40 && b0.pct === 40 && b0.text === '40 / 100 EXP', b0);
@@ -116,11 +116,11 @@ function extractFunction(src, name) {
   const b2 = bar(250, 2);
   check('Lv.2: 구간 0/200 = clamp(exp-200) · 250 → 50 / 200 EXP (25%)', b2.level === 2 && b2.start === 200 && b2.span === 200 && b2.shown === 50 && b2.pct === 25 && b2.text === '50 / 200 EXP', b2);
   const b2f = bar(450, 2);
-  check('Lv.2 400+ 초과: Lv.2 유지 · 200 / 200 EXP (Lv.3 준비 중) · 100%', b2f.level === 2 && b2f.shown === 200 && b2f.pct === 100 && b2f.text === '200 / 200 EXP (Lv.3 준비 중)', b2f);
+  check('Lv.2 400+ 초과: Lv.2 유지 · 200 / 200 EXP · 「Lv.3 준비 중」 없음', b2f.level === 2 && b2f.shown === 200 && b2f.pct === 100 && b2f.text === '200 / 200 EXP', b2f);
   const b3c = bar(450, 3);
-  check('Lv.3 오픈 전(level 3 응답도): 표시상 Lv.2 유지 · 200 / 200 EXP (Lv.3 준비 중)', b3c.level === 2 && b3c.text === '200 / 200 EXP (Lv.3 준비 중)', b3c);
+  check('Lv.3(exp 450): 구간 0/600 (400→1,000) · 450 → 50 / 600 EXP (8%)', b3c.level === 3 && b3c.start === 400 && b3c.span === 600 && b3c.shown === 50 && b3c.pct === 8 && b3c.text === '50 / 600 EXP', b3c);
   const b3 = barLv3(500, 3);
-  check('Lv.3 호환(오픈 시): 구간 0/600 (400→1,000) · 500 → 100 / 600 EXP (17%)', b3.level === 3 && b3.start === 400 && b3.end === 1000 && b3.span === 600 && b3.shown === 100 && b3.pct === 17 && b3.text === '100 / 600 EXP', b3);
+  check('Lv.3: 구간 0/600 (400→1,000) · 500 → 100 / 600 EXP (17%)', b3.level === 3 && b3.start === 400 && b3.end === 1000 && b3.span === 600 && b3.shown === 100 && b3.pct === 17 && b3.text === '100 / 600 EXP', b3);
   const b3f = barLv3(1500, 3);
   check('Lv.3 MAX: clamp 600 / 600 EXP (100%)', b3f.shown === 600 && b3f.pct === 100, b3f);
   const b2l = bar(120, 2);
@@ -129,14 +129,14 @@ function extractFunction(src, name) {
 
 // ── 3. 비서 볼리 말풍선 인벤토리 안내 ─────────────────────────────────────────
 {
-  check('PROACTIVE_LINES 에 인벤토리 안내 한 줄 추가(🎒) · 기존 5줄 유지',
-    widget.includes("() => '인벤토리에서 스토어에서 구입한 아이템을 확인할 수 있어요 🎒',") &&
-    widget.includes("'선생님의 비서 볼리예요!'") &&
-    widget.includes("'메뉴의 챌린지에서는 동료 초대와 미션을 할 수 있어요!'") &&
-    widget.includes("'가끔 페이지에서 돌아다니는 배구공을 잡으면 배구공을 수집할 수 있어요!'") &&
-    widget.includes("'나중에는 스토어에서 전자책도 만나볼 수 있어요 📚'"));
+  check('PROACTIVE_LINES 에 인벤토리 안내 한 줄 추가(🎒) · 번역투 개선 8건 반영',
+    widget.includes("() => '스토어에서 산 아이템은 인벤토리에서 볼 수 있어요 🎒',") &&
+    widget.includes("'선생님 곁을 돕는 비서, 볼리예요!'") &&
+    widget.includes("'메뉴에서 챌린지를 열면 동료를 초대하고 미션을 할 수 있어요!'") &&
+    widget.includes("'가끔 페이지를 떠도는 배구공을 잡아 모아 보세요!'") &&
+    widget.includes("'스토어에서 전자책도 곧 만나요 📚'"));
   const linesBlock = widget.slice(widget.indexOf('const PROACTIVE_LINES = ['), widget.indexOf('];', widget.indexOf('const PROACTIVE_LINES = [')));
-  check('PROACTIVE_LINES 7줄(6 + 스몰토크 pickSmallTalk, #53813)', (linesBlock.match(/\(\) => /g) || []).length === 7);
+  check('PROACTIVE_LINES 10줄(6 + 스몰토크 pickSmallTalk + 배치 30차 레벨 혼잣말 3줄, #53813)', (linesBlock.match(/\(\) => /g) || []).length === 10);
 }
 
 // ── 4. 스토어 하단 인벤토리 메뉴/섹션 ─────────────────────────────────────────
@@ -202,23 +202,23 @@ function extractFunction(src, name) {
 
 // ── 5. 캐시 키 — 위젯 20261227-v202230a(배치 19차) · 스토어 20261227-v202228q ─────────────────────────────────────────────
 {
-  const widgetQ = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d')).length;
+  const widgetQ = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232')).length;
   const widgetP = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228p')).length;
   check('위젯 스크립트 키 202230a (45쪽) · p 잔존 0', widgetQ === 45 && widgetP === 0, { widgetQ, widgetP });
   check('위젯 내 CSS 키 202230a (2곳) · p 잔존 0',
-    widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261227-v202230d') &&
-    widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261227-v202230d'") &&
+    widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202232b') &&
+    widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261228-v202232b'") &&
     !widget.includes('beagu-bolly-widget-v1.css?v=20261227-v202228p'));
   check('store.html: 스토어 JS·CSS 키 q · 위젯 키 q',
-    storeHtml.includes('js/beagu-store-v1.js?v=20261227-v202230d') &&
-    storeHtml.includes('styles/beagu-store-v1.css?v=20261227-v202228q') &&
-    storeHtml.includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d') &&
+    storeHtml.includes('js/beagu-store-v1.js?v=20261228-v202231a') &&
+    storeHtml.includes('styles/beagu-store-v1.css?v=20261228-v202231a') &&
+    storeHtml.includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232') &&
     !storeHtml.includes('beagu-store-v1.js?v=20261227-v202228q') &&
     !storeHtml.includes('beagu-store-v1.css?v=20261227-v202228o'));
   // v2.02.30a 로컬 배치 19차: 위젯 키 20261227-v202230a · 회원증 CSS 키 20261227-v202230a(보상 +N 배지).
   check('store.html: 다른 로더(참여 인증 모달 p · 회원증 CSS v202230a)는 그대로',
-    storeHtml.includes('js/beagu-participation-auth-v2.js?v=20261227-v202228p') &&
-    storeHtml.includes('styles/beagu-member-card-v1.css?v=20261227-v202230d'));
+    storeHtml.includes('js/beagu-participation-auth-v2.js?v=20261228-v202231d') &&
+    storeHtml.includes('styles/beagu-member-card-v1.css?v=20261228-v202231a'));
 }
 
 console.log('PASS v202228q local batch 16 (' + passed + ' checks)');

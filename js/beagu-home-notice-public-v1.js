@@ -19,6 +19,13 @@ function refresh(force=false){
  void operation.finally(()=>{if(pending===request)pending=null;});
  return operation;
 }
+// v2.02.32: 공지 본문의 [회원번호 찾기 →](beagu:member-finder) 같은 안전한 링크 토큰만 버튼으로 바꾼다.
+// 나머지 글자는 그대로 텍스트 노드다(HTML 주입 없음 · 링크가 없으면 예전처럼 textContent).
+const NOTICE_LINK=/\[([^\[\]\n]{1,60})\]\((beagu:[a-z-]+)\)/g;
+let finderLoader=null;
+function openMemberFinder(){if(window.BeaguMemberFinder){try{window.BeaguMemberFinder.open();}catch(_){}return;}if(!finderLoader){finderLoader=document.createElement("script");finderLoader.src="js/beagu-member-finder-v1.js?v=20261228-v202232b";finderLoader.defer=true;finderLoader.setAttribute("data-beagu-member-finder","1");finderLoader.onload=function(){if(window.BeaguMemberFinder)window.BeaguMemberFinder.open();};document.head.appendChild(finderLoader);}else setTimeout(openMemberFinder,120);}
+function ensureNoticeLinkStyle(){if(document.getElementById("beaguNoticeLinkStyle"))return;const st=document.createElement("style");st.id="beaguNoticeLinkStyle";st.textContent=".beagu-notice-link{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;font-weight:800;color:#1d4ed8!important;text-decoration:underline;text-underline-offset:2px;cursor:pointer;display:inline}.beagu-notice-link:focus-visible{outline:2px solid #2563eb;outline-offset:2px}";document.head.appendChild(st);}
+function paintNotice(node,text){if(!NOTICE_LINK.test(text)){node.textContent=text;return;}NOTICE_LINK.lastIndex=0;ensureNoticeLinkStyle();const frag=document.createDocumentFragment();let last=0,m;while((m=NOTICE_LINK.exec(text))){if(m.index>last)frag.appendChild(document.createTextNode(text.slice(last,m.index)));const b=document.createElement("button");b.type="button";b.className="beagu-notice-link";b.textContent=m[1];const act=m[2];b.addEventListener("click",()=>{if(act==="beagu:member-finder")openMemberFinder();});frag.appendChild(b);last=m.index+m[0].length;}if(last<text.length)frag.appendChild(document.createTextNode(text.slice(last)));node.replaceChildren(frag);}
 async function load(){
  const seq=++generation,start=token();controller?.abort();controller=new AbortController();const requestController=controller,signal=requestController.signal;const startedAt=Date.now(),timer=setTimeout(()=>requestController.abort(),10000);clear();
  const current=()=>seq===generation&&token()===start&&!signal.aborted;
@@ -35,7 +42,7 @@ async function load(){
  }
  if(!res.ok)throw Error("notice");const data=await res.json();if(!current())return;
  if(![0,1,2].includes(data.level)||!Array.isArray(data.notices)||(!start&&data.level!==0))throw Error("response");
- const render=(audience,node)=>{const n=data.notices.find(x=>x.audience===audience&&typeof x.body==="string"&&x.body.trim());node.textContent=n?.body||"";return !!n;};
+ const render=(audience,node)=>{const n=data.notices.find(x=>x.audience===audience&&typeof x.body==="string"&&x.body.trim());paintNotice(node,n?.body||"");return !!n;};
  const hasCommon=render("all",common),hasTier=render(String(data.level),body);common.hidden=!hasCommon;tier.hidden=!hasTier;
  if(hasTier){label.textContent="Lv."+data.level+" 공지사항";tier.dataset.level=String(data.level);}
  section.hidden=false;error.textContent=hasCommon||hasTier?"":"등록된 공지사항이 없습니다.";error.hidden=hasCommon||hasTier;section.dataset.noticeState=hasCommon||hasTier?"published":"empty";

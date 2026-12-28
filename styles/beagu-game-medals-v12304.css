@@ -372,3 +372,24 @@ body.beagu-page-report #reportSchoolBasics #reportExperienceLink:not([hidden])::
  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2021%2015%22%3E%3Cpath%20d%3D%22M4%202H12V6C12%209%2010%2010%208%2010S4%209%204%206Z%22%20fill%3D%22%23e9b84a%22%20stroke%3D%22%23987023%22%20stroke-width%3D%220.85%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4%203H1.5V5C1.5%207%203%208%205%208M12%203H14.5V5C14.5%207%2013%208%2011%208%22%20fill%3D%22none%22%20stroke%3D%22%23987023%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M8%2010V13M5%2013H11%22%20fill%3D%22none%22%20stroke%3D%22%23987023%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M18%205V11M15%208H21%22%20fill%3D%22none%22%20stroke%3D%22%23286c49%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
  pointer-events:none;
 }
+
+/* v2.02.32 (석담님 2026-12-28 11:49): 카드 트로피를 작고 부담 없게 — 숫자 칸(게임포인트 숫자)·긴 라벨은 보이지 않게 하고 작은 트로피만 둔다.
+   추천·홈 피드 카드(.feed-game-points) · 기본 학교 카드(.glory-points) · 학교 상세(#reportGameRow) 공통. */
+/* 1) 추천·홈 피드 카드: 🏆 + 「게임포인트」 + 숫자 → 작은 🏆 하나만 */
+html body.beagu-ui-page :is(#beaguUnifiedCards,#reportSimilarSchools,#reportNearbySchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .beagu-feed-card .feed-game-points,
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .feed-game-points.feed-game-points{display:flex!important;align-items:center;justify-content:flex-end;gap:0!important;font-size:0!important;line-height:1!important;min-height:0;padding:0}
+html body.beagu-ui-page :is(#beaguUnifiedCards,#reportSimilarSchools,#reportNearbySchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .beagu-feed-card .feed-game-points > span:first-child,
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .feed-game-points.feed-game-points > span:first-child{font-size:14px!important;line-height:1!important;opacity:.78}
+html body.beagu-ui-page :is(#beaguUnifiedCards,#reportSimilarSchools,#reportNearbySchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .beagu-feed-card .feed-game-points strong,
+html[data-home-navigation="1"] body.beagu-page-home #beaguUnifiedCards .beagu-feed-card .feed-game-points strong{display:none!important}
+html body.beagu-ui-page :is(#beaguUnifiedCards,#reportSimilarSchools,#reportNearbySchools,#beaguRegionDetailTabContent) .beagu-feed-card .feed-game-points > a{font-size:12px!important;line-height:1.2!important}
+/* 2) 기본 학교 카드: 🏆 게임포인트 + 숫자 + 「트로피 받기」 → 작은 🏆 + 「트로피 받기」 (숫자 칸 없음) */
+body.beagu-ui-page .school-card.school-glory-card .glory-points > .glory-points-label{font-size:0!important;line-height:1!important;flex:0 0 auto!important;overflow:visible!important}
+body.beagu-ui-page .school-card.school-glory-card .glory-points > .glory-points-label > span{font-size:14px!important;line-height:1!important;opacity:.78}
+body.beagu-ui-page .school-card.school-glory-card .glory-points > .glory-points-value{display:none!important}
+/* 3) 학교 상세: 🏆 게임포인트 + 숫자 → 작은 🏆 (트로피 받기 링크는 그대로) */
+body.beagu-page-report #reportSchoolBasics .beagu-report-game-label{font-size:0!important;line-height:1!important;gap:0!important}
+body.beagu-page-report #reportSchoolBasics .beagu-report-game-label > .beagu-report-game-trophy{font-size:15px!important;line-height:1!important;opacity:.78}
+body.beagu-page-report #reportSchoolBasics .beagu-report-game-label > .beagu-report-game-label-text{display:none!important}
+body.beagu-page-report #reportSchoolBasics #reportGamePoints{display:none!important}
+body.beagu-page-report #reportSchoolBasics .beagu-report-game-value-play{gap:0!important}

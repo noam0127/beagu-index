@@ -73,7 +73,7 @@
     건너뛰면 같은 신분으로는 이 브라우저 세션에서 다시 띄우지 않는다.
 -->
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
-<link rel="stylesheet" href="styles/beagu-bolly-toss-v1.css?v=20261227-v202228o">
+<link rel="stylesheet" href="styles/beagu-bolly-toss-v1.css?v=20261228-v202231c">
 <link rel="stylesheet" href="styles/beagu-policy-footer-v1.css">
 <style>
   :root {
@@ -459,6 +459,8 @@
   .toss-host { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
   .toss-host-slot { position: absolute; inset: 0; display: block; min-width: 0; pointer-events: none; }
   .toss-host .toss-arena { margin-top: 0; }
+  /* v2.02.31c: 오버레이 게임판을 상단바·하단 입력창에 가리지 않는 보이는 영역으로 맞춘다 — HUD(최고 기록)·세이브 한 줄·신기록 배지·게임 끄기 버튼이 보이고 눌린다 */
+  .toss-host .toss-arena--overlay { --toss-overlay-top: calc(128px + env(safe-area-inset-top, 0px)); --toss-overlay-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
   /* v2.02.10 내 접수 상태 말풍선 */
   .msg.bot .feedback-status-list { display: grid; gap: 8px; margin-top: 10px; }
   .msg.bot .feedback-status-card { padding: 10px 12px; border: 1px solid #d6e4f8; border-radius: 12px; background: #f8fbff; text-align: left; }
@@ -995,6 +997,22 @@
     display: inline-flex; align-items: center; gap: 7px;
   }
   .bolly-role { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  /* v2.02.32b(2026-12-28 IMG_7755): 볼리 눈 깜빡임 · 생각 중 노트북 · 바로 아래 1줄 상태 요약 */
+  .bolly-status { margin-top: 4px; max-width: min(76vw, 340px); display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; background: #eef4ff; border: 1px solid #cfe0fa; color: #1d4ed8; font-size: 11.5px; font-weight: 750; line-height: 1.45; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: bolly-status-in .18s ease; }
+  .bolly-status[hidden] { display: none; }
+  .bolly-status::before { content: "💭"; font-size: 11px; line-height: 1; }
+  @keyframes bolly-status-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+  .bolly-eye { transform-box: fill-box; transform-origin: center; animation: bolly-blink 4.4s ease-in-out infinite; }
+  @keyframes bolly-blink { 0%, 91%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.12); } 96.5% { transform: scaleY(1); } }
+  .bolly-laptop { display: none; }
+  .topbar.bolly-thinking .bolly-laptop, .topbar.is-thinking .bolly-laptop { display: block; }
+  .topbar.bolly-thinking .bolly-laptop-inner, .topbar.is-thinking .bolly-laptop-inner { transform-box: fill-box; transform-origin: 50% 100%; animation: bolly-laptop-bob .9s ease-in-out infinite; }
+  @keyframes bolly-laptop-bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-1.6px) rotate(1.5deg); } }
+  .bolly-code-line { opacity: .35; }
+  .topbar.bolly-thinking .bolly-code-line, .topbar.is-thinking .bolly-code-line { animation: bolly-typing .6s steps(1) infinite; }
+  .topbar.bolly-thinking .bolly-code-line.b2, .topbar.is-thinking .bolly-code-line.b2 { animation-delay: .2s; }
+  .topbar.bolly-thinking .bolly-code-line.b3, .topbar.is-thinking .bolly-code-line.b3 { animation-delay: .4s; }
+  @keyframes bolly-typing { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .3; } }
   /* 생각 중: 공이 통통 튀듯 눌렸다 오르는 움직임 */
   .topbar.bolly-thinking .bolly-avatar { animation: bolly-bounce .72s ease-in-out infinite; }
   @keyframes bolly-bounce {
@@ -1025,6 +1043,7 @@
     .topbar.bolly-thinking .bolly-avatar,
     .topbar.bolly-laughing .bolly-avatar,
     .think-bubble,
+    .bolly-eye, .bolly-laptop-inner, .bolly-code-line, .bolly-status,
     .msg, .resume-card, .today-card, .examples button, .code-card, .personal-welcome, .welcome-bubble,
     .pending-dots i, .level-menu, .privacy-sheet { animation: none !important; }
     .examples button:hover { transform: none; }
@@ -1159,14 +1178,14 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
   <circle cx="60" cy="60" r="52" fill="none" stroke="#e3d3b4" stroke-width="2"/>
 </g>
 <g id="face-hello">
-  <circle cx="47" cy="59" r="3.4" fill="#4a3f30"/><circle cx="73" cy="59" r="3.4" fill="#4a3f30"/>
-  <circle cx="48.2" cy="57.8" r="1.1" fill="#fff"/><circle cx="74.2" cy="57.8" r="1.1" fill="#fff"/>
+  <g class="bolly-eye"><circle cx="47" cy="59" r="3.4" fill="#4a3f30"/><circle cx="73" cy="59" r="3.4" fill="#4a3f30"/>
+  <circle cx="48.2" cy="57.8" r="1.1" fill="#fff"/><circle cx="74.2" cy="57.8" r="1.1" fill="#fff"/></g>
   <path d="M55 70 Q60 74.5 65 70" fill="none" stroke="#4a3f30" stroke-width="2.8" stroke-linecap="round"/>
   <ellipse cx="37" cy="68" rx="6" ry="4" fill="#f4b8c4" opacity=".8"/><ellipse cx="83" cy="68" rx="6" ry="4" fill="#f4b8c4" opacity=".8"/>
 </g>
 <g id="face-think">
-  <circle cx="47" cy="57" r="3.4" fill="#4a3f30"/><circle cx="73" cy="57" r="3.4" fill="#4a3f30"/>
-  <circle cx="48.2" cy="55.8" r="1.1" fill="#fff"/><circle cx="74.2" cy="55.8" r="1.1" fill="#fff"/>
+  <g class="bolly-eye"><circle cx="47" cy="57" r="3.4" fill="#4a3f30"/><circle cx="73" cy="57" r="3.4" fill="#4a3f30"/>
+  <circle cx="48.2" cy="55.8" r="1.1" fill="#fff"/><circle cx="74.2" cy="55.8" r="1.1" fill="#fff"/></g>
   <circle cx="60" cy="72" r="2.6" fill="none" stroke="#4a3f30" stroke-width="2.4"/>
   <ellipse cx="37" cy="66" rx="6" ry="4" fill="#f4b8c4" opacity=".65"/><ellipse cx="83" cy="66" rx="6" ry="4" fill="#f4b8c4" opacity=".65"/>
   <circle class="think-bubble" cx="93" cy="30" r="2.6" fill="#b9d8cd"/><circle class="think-bubble b2" cx="101" cy="21" r="3.8" fill="#b9d8cd"/>
@@ -1196,11 +1215,12 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
         </svg>
       </button>
       <div class="bolly-center">
-        <button type="button" class="bolly-avatar" id="bolly-avatar" aria-label="볼리에게 인사하기" title="볼리를 눌러보세요"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#bolly-ball"/><use id="bolly-face" href="#face-hello"/></svg></button>
+        <button type="button" class="bolly-avatar" id="bolly-avatar" aria-label="볼리에게 인사하기" title="볼리를 눌러보세요"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#bolly-ball"/><use id="bolly-face" href="#face-hello"/><g class="bolly-laptop" aria-hidden="true"><g class="bolly-laptop-inner"><rect x="43" y="78" width="34" height="20" rx="4" fill="#3b5578" stroke="#17325c" stroke-width="2.2"/><rect x="46.8" y="81.8" width="26.4" height="12.4" rx="1.8" fill="#e6f4ff"/><g fill="none" stroke="#2c6bd1" stroke-width="1.8" stroke-linecap="round"><path class="bolly-code-line b1" d="M50 85h9"/><path class="bolly-code-line b2" d="M50 88.5h15"/><path class="bolly-code-line b3" d="M50 92h7"/></g><path d="M39 98h42l4.8 5a1.8 1.8 0 0 1-1.4 2.4H35.6a1.8 1.8 0 0 1-1.4-2.4z" fill="#eef3fa" stroke="#17325c" stroke-width="2" stroke-linejoin="round"/></g></g></svg></button>
         <div class="bolly-namepill">볼리
           <span id="user-level-chip" class="level-chip" title="서버가 확인한 내 회원 레벨">Lv.0</span>
         </div>
         <div class="bolly-role">배구지수 AI</div>
+        <div class="bolly-status" id="bolly-status" role="status" aria-live="polite" hidden></div>
       </div>
     </div>
   </header>
@@ -1376,13 +1396,13 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
 
 <!-- 사이트 전체에서 사용하는 인증 창을 그대로 쓴다. 회원번호는 Q&A로 보내지 않는다. -->
 <span id="beaguLevelState" data-level="checking" hidden></span>
-<script defer src="js/beagu-participation-auth-v2.js?v=20261227-v202228p"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=20261228-v202231d"></script>
 <!-- 기존 사이트 로그인(Supabase Auth) 세션과 공개 키 설정. admin-updates.html과 같은 로더. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
-<script src="js/beagu-bolly-skins-v1.js?v=20261226-v202228"></script>
-<script src="js/beagu-bolly-toss-v1.js?v=20261227-v202230d"></script>
+<script src="js/beagu-bolly-skins-v1.js?v=20261228-v202232b"></script>
+<script src="js/beagu-bolly-toss-v1.js?v=20261228-v202232"></script>
 <script>
 "use strict";
 
@@ -2890,10 +2910,12 @@ function memberLostQuestion(text) {
   return false;
 }
 /* ---------- v2.02.28p 옛 초대링크·같은 기기 기록으로 회원번호 찾기 ----------
- *  · 같은 기기: localStorage 'beagu-visitor-v1'(옛 visitor_id UUID)만으로 복구한다.
- *  · 다른 기기: 옛 초대링크 주소 전체(https://baeguindex.com/r/#XXXXXXXX · ?ref=XXXXXXXX)나
- *    8자리 코드·64hex 추천 토큰·UUID 하나를 채팅 입력창에 그대로 붙여 넣어 보내면 즉시 복구한다.
- *  · 설문 학교명·시기·참여코드는 묻지 않는다. 성공하면 30일 세션으로 자동 로그인 + 새 10자리 회원번호. */
+ *  · v2.02.31d(2026-12-28) 잠금: 같은 기기(localStorage 'beagu-visitor-v1' UUID)와 그때 동료에게
+ *    보냈던 옛 초대링크(주소 전체 · ?ref=CODE · 8자리 short_code · 64hex · UUID)가 모두 있고
+ *    서버에서 같은 사람으로 확인될 때만 기존 회원번호·추천 실적을 되찾는다.
+ *  · 기기를 바꿨거나 기록이 지워졌으면 예전 회원번호는 되찾을 수 없고, 설문 학교·대략 시기로
+ *    새 회원번호를 재발급받는다(appendMemberLostCard).
+ *  · 복구 과정에서 설문 학교명·시기·참여코드는 묻지 않는다. 성공하면 30일 세션으로 자동 로그인 + 새 10자리 회원번호. */
 function legacyVisitorId() {
   try {
     const v = String(localStorage.getItem("beagu-visitor-v1") || "").trim().toLowerCase();
@@ -2959,8 +2981,9 @@ function fillLegacyRecoverResult(el, res) {
     const d = res.data;
     const summaryLine = "새 회원번호 " + d.member_number + " · 경험치 " + Number(d.exp_points ?? 0).toLocaleString("ko-KR") + " EXP · 배구공 " + Number(d.total_points ?? 0).toLocaleString("ko-KR") + "개 · Lv." + Number(d.level ?? 0);
     const noteText = "이 번호로 바로 로그인됐어요. 꼭 적어 두거나 기억해 주세요." + (d.valid_referrals ? " 예전 초대 실적 " + d.valid_referrals + "명도 함께 챙겼어요." : "") + " 참여코드·학교 이름은 묻지 않았어요.";
-    storeRecoveredSession(d, (d.mode === "device" ? "이 기기에 남아 있던 예전 기록으로" : "옛 초대링크로") + " 회원번호를 되찾았어요 ✅\n" + summaryLine + "\n" + noteText);
-    appendMessageText(el, (d.mode === "device" ? "이 기기에 남아 있던 예전 기록으로" : "옛 초대링크로") + " 회원번호를 되찾았어요 ✅");
+    const viaText = d.mode === "device_link" ? "이 기기의 예전 기록과 옛 초대링크가 일치해서" : d.mode === "device" ? "이 기기에 남아 있던 예전 기록으로" : "옛 초대링크로";
+    storeRecoveredSession(d, viaText + " 회원번호를 되찾았어요 ✅\n" + summaryLine + "\n" + noteText);
+    appendMessageText(el, viaText + " 회원번호를 되찾았어요 ✅");
     const codeLine = document.createElement("p");
     codeLine.className = "member-lost-newcode";
     codeLine.textContent = summaryLine;
@@ -2973,8 +2996,8 @@ function fillLegacyRecoverResult(el, res) {
     return;
   }
   const err = String((res && res.data && res.data.error) || "");
-  appendMessageText(el, err === "REF_NOT_FOUND" ? "그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 예전에 쓰던 기기인지 확인해 주세요."
-    : err === "REF_REQUIRED" ? "옛 초대링크 주소나 8자리 코드를 함께 보내 주세요. (예: https://baeguindex.com/r/#AbCd1234)"
+  appendMessageText(el, err === "REF_NOT_FOUND" ? "그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 이 기기가 그때 쓰던 기기인지 확인해 주세요. 기기를 바꾸셨다면 「회원번호 재발급」으로 설문에 참여한 학교와 시기를 알려 주세요."
+    : err === "REF_REQUIRED" ? "옛 회원번호를 되찾으려면 옛 초대링크와 이 기기에 남아 있던 예전 참여 기록이 모두 있어야 해요. 기기를 바꾸셨다면 「회원번호 재발급」으로 새 회원번호를 발급받아 주세요."
     : res && res.status === 429 ? "잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요."
     : "지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.");
   const again = document.createElement("button");
@@ -2987,83 +3010,84 @@ function fillLegacyRecoverResult(el, res) {
 }
 function appendLegacyRecoverCard(el) {
   if (!el || typeof el.appendChild !== "function" || el.querySelector(".legacy-recover-card")) return;
+  const visitor = legacyVisitorId();
   const card = document.createElement("div");
   card.className = "member-lost-card legacy-recover-card";
   const lead = document.createElement("p");
-  lead.textContent = "예전에 동료에게 보냈던 초대링크 주소나 8자리 코드만 알려 주시면 회원번호를 되찾아 드려요. 참여코드·학교 이름은 묻지 않아요.";
-  const label = document.createElement("label");
-  label.className = "member-lost-field";
-  const title = document.createElement("span");
-  title.textContent = "옛 초대링크 주소 또는 8자리 코드";
-  const input = document.createElement("input");
-  input.type = "text";
-  input.maxLength = 300;
-  input.autocomplete = "off";
-  input.placeholder = "예: https://baeguindex.com/r/#AbCd1234";
-  input.setAttribute("aria-label", "옛 초대링크 주소 또는 8자리 코드");
-  label.appendChild(title);
-  label.appendChild(input);
+  lead.textContent = visitor
+    ? "같은 기기에 남아 있는 예전 참여 기록과 그때 동료에게 보냈던 옛 초대링크가 모두 일치할 때만 기존 회원번호를 되찾아 드려요. 옛 초대링크 주소나 8자리 코드를 알려 주세요. 참여코드·학교 이름은 묻지 않아요."
+    : "이 기기에는 예전 참여 기록이 남아 있지 않아 예전 회원번호를 되찾을 수 없어요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 새 회원번호를 발급해 드려요.";
   const row = document.createElement("div");
   row.className = "member-lost-row";
-  const submitBtn = document.createElement("button");
-  submitBtn.type = "button";
-  submitBtn.className = "member-lost-submit";
-  submitBtn.textContent = "회원번호 되찾기";
-  row.appendChild(submitBtn);
-  const visitor = legacyVisitorId();
-  let deviceBtn = null;
-  if (visitor) {
-    deviceBtn = document.createElement("button");
-    deviceBtn.type = "button";
-    deviceBtn.className = "member-lost-code";
-    deviceBtn.textContent = "이 기기 기록으로 바로 찾기";
-    row.appendChild(deviceBtn);
-  }
   const status = document.createElement("p");
   status.className = "member-lost-status";
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
-  let busy = false;
-  const run = async (payload) => {
-    if (busy) return;
-    busy = true;
-    submitBtn.disabled = true;
-    if (deviceBtn) deviceBtn.disabled = true;
-    status.classList.remove("is-error");
-    status.textContent = "예전 기록을 찾고 있어요…";
-    try {
-      const res = await legacyRecoverRequest(payload);
-      busy = false;
-      submitBtn.disabled = false;
-      if (deviceBtn) deviceBtn.disabled = false;
-      if (res.ok && res.data && res.data.ok === true && res.data.member_number) {
-        card.remove();
-        const resultEl = addMessage("bot", "");
-        fillLegacyRecoverResult(resultEl, res);
-        return;
+  let label = null, input = null;
+  if (!visitor) {
+    const reissueBtn = document.createElement("button");
+    reissueBtn.type = "button";
+    reissueBtn.className = "member-lost-submit";
+    reissueBtn.textContent = "🪪 회원번호 재발급";
+    reissueBtn.addEventListener("click", () => { card.remove(); appendMemberLostCard(el); });
+    row.appendChild(reissueBtn);
+  } else {
+    label = document.createElement("label");
+    label.className = "member-lost-field";
+    const title = document.createElement("span");
+    title.textContent = "옛 초대링크 주소 또는 8자리 코드";
+    input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 300;
+    input.autocomplete = "off";
+    input.placeholder = "예: https://baeguindex.com/r/#AbCd1234";
+    input.setAttribute("aria-label", "옛 초대링크 주소 또는 8자리 코드");
+    label.appendChild(title);
+    label.appendChild(input);
+    const submitBtn = document.createElement("button");
+    submitBtn.type = "button";
+    submitBtn.className = "member-lost-submit";
+    submitBtn.textContent = "회원번호 되찾기";
+    row.appendChild(submitBtn);
+    let busy = false;
+    const run = async (payload) => {
+      if (busy) return;
+      busy = true;
+      submitBtn.disabled = true;
+      status.classList.remove("is-error");
+      status.textContent = "예전 기록을 찾고 있어요…";
+      try {
+        const res = await legacyRecoverRequest(payload);
+        busy = false;
+        submitBtn.disabled = false;
+        if (res.ok && res.data && res.data.ok === true && res.data.member_number) {
+          card.remove();
+          const resultEl = addMessage("bot", "");
+          fillLegacyRecoverResult(resultEl, res);
+          return;
+        }
+        const err = String((res.data && res.data.error) || "");
+        status.classList.add("is-error");
+        status.textContent = err === "REF_NOT_FOUND" ? "그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 이 기기가 그때 쓰던 기기인지 확인해 주세요. 기기를 바꾸셨다면 「회원번호 재발급」으로 설문 학교와 시기를 알려 주세요."
+          : err === "REF_REQUIRED" ? "옛 초대링크와 이 기기에 남아 있던 예전 참여 기록이 모두 있어야 되찾을 수 있어요. 기기를 바꾸셨다면 「회원번호 재발급」을 눌러 주세요."
+          : err === "RATE_LIMITED" ? "잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요."
+          : "지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.";
+      } catch (_) {
+        busy = false;
+        submitBtn.disabled = false;
+        status.classList.add("is-error");
+        status.textContent = "연결을 확인하고 다시 시도해 주세요.";
       }
-      const err = String((res.data && res.data.error) || "");
-      status.classList.add("is-error");
-      status.textContent = err === "REF_NOT_FOUND" ? "그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지 확인해 주세요."
-        : err === "RATE_LIMITED" ? "잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요."
-        : "지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.";
-    } catch (_) {
-      busy = false;
-      submitBtn.disabled = false;
-      if (deviceBtn) deviceBtn.disabled = false;
-      status.classList.add("is-error");
-      status.textContent = "연결을 확인하고 다시 시도해 주세요.";
-    }
-  };
-  submitBtn.addEventListener("click", () => {
-    const ref = extractLegacyInvite(input.value) || input.value.trim();
-    if (!ref) { status.classList.add("is-error"); status.textContent = "옛 초대링크 주소나 8자리 코드를 알려 주세요."; return; }
-    void run({ ref, ...(legacyVisitorId() ? { visitor_id: legacyVisitorId() } : {}) });
-  });
-  if (deviceBtn) deviceBtn.addEventListener("click", () => void run({ visitor_id: legacyVisitorId() }));
-  input.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); submitBtn.click(); } });
+    };
+    submitBtn.addEventListener("click", () => {
+      const ref = extractLegacyInvite(input.value) || input.value.trim();
+      if (!ref) { status.classList.add("is-error"); status.textContent = "옛 초대링크 주소나 8자리 코드를 알려 주세요."; return; }
+      void run({ ref, visitor_id: visitor });
+    });
+    input.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); submitBtn.click(); } });
+  }
   card.appendChild(lead);
-  card.appendChild(label);
+  if (label) card.appendChild(label);
   card.appendChild(row);
   card.appendChild(status);
   appendBeforeFeedback(el, card);
@@ -4254,12 +4278,23 @@ questionEl.addEventListener("input", autoResizeQuestion);
 const bollyFace = document.getElementById("bolly-face");
 const bollyTopbar = document.querySelector(".topbar");
 let bollyFaceTimer = null;
+const bollyStatusLine = document.getElementById("bolly-status");
+/* v2.02.32b: 볼리 바로 아래 1줄 상태 요약 — 답을 기다리는 생각 중에만 잠깐 보여 준다. */
+function setBollyStatusLine(text) {
+  if (!bollyStatusLine) return;
+  const t = String(text || "").trim();
+  if (!t) { bollyStatusLine.hidden = true; bollyStatusLine.textContent = ""; return; }
+  if (bollyStatusLine.textContent !== t) bollyStatusLine.textContent = t;
+  bollyStatusLine.hidden = false;
+}
 function setBollyFace(face, thinking) {
   if (bollyFace) bollyFace.setAttribute("href", face);
   if (bollyTopbar) {
     bollyTopbar.classList.toggle("bolly-thinking", !!thinking);
+    bollyTopbar.classList.toggle("is-thinking", !!thinking);
     if (thinking) bollyTopbar.classList.remove("bolly-laughing");
   }
+  setBollyStatusLine(thinking ? "생각 중이에요" : "");
 }
 function bollyLaughBriefly() {
   setBollyFace("#face-laugh", false);
@@ -4300,10 +4335,16 @@ function qaShouldRetry(status, data) {
  *   js/beagu-bolly-toss-v1.js 엔진이 맡는다.
  * ------------------------------------------------------------------ */
 function startPendingStages(pending, question) {
-  const stages = SMALLTALK_HINT.test(question)
+  const smalltalk = SMALLTALK_HINT.test(question);
+  const stages = smalltalk
     ? ["볼리가 듣고 있어요", "답을 고르고 있어요", "조금만 더 기다려 주세요"]
     : ["질문을 읽고 있어요", "공개된 조사 자료에서 관련 항목을 찾고 있어요",
        "사실과 예상을 나눠 정리하고 있어요", "조금 더 걸리고 있어요. 창을 닫지 말고 기다려 주세요"];
+  // v2.02.32b: 볼리 바로 아래 1줄 상태 요약 — 위 단계 문구를 짧게 줄인 것
+  const statusLines = smalltalk
+    ? ["생각 중이에요", "답을 고르고 있어요", "조금만 더 기다려 주세요"]
+    : ["생각 중이에요", "학교 기록을 찾고 있어요", "사실과 예상을 구별하고 있어요", "조금 더 걸리고 있어요"];
+  setBollyStatusLine(statusLines[0]);
   const delays = [0, 1500, 4200, 9000];
   pending.textContent = "";
   const srLabel = document.createElement("span");
@@ -4327,11 +4368,12 @@ function startPendingStages(pending, question) {
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   stages.slice(1).forEach((text, i) => {
     timers.push(setTimeout(() => {
-      if (reducedMotion) { label.textContent = text; return; }
+      if (reducedMotion) { label.textContent = text; setBollyStatusLine(statusLines[i + 1] || text); return; }
       label.classList.add("is-swapping");
       timers.push(setTimeout(() => {
         label.textContent = text;
         label.classList.remove("is-swapping");
+        setBollyStatusLine(statusLines[i + 1] || text);
       }, 240));
     }, delays[i + 1]));
   });
@@ -4341,6 +4383,7 @@ function startPendingStages(pending, question) {
   const stop = () => { timers.forEach(clearTimeout); };
   stop.setLabel = (text) => {
     label.textContent = text;
+    setBollyStatusLine(/연결/.test(text) ? "연결을 다시 확인하고 있어요" : "다시 찾고 있어요");
   };
   return stop;
 }
@@ -4376,12 +4419,18 @@ async function submitQuestion(rawText) {
     return;
   }
   // v2.02.28p: 옛 초대링크(URL 전체·8자리 코드)를 채팅 입력창에 그대로 붙여 넣어 보내면 즉시 계정을 되찾는다(질문 한도 차감 없음).
+  // v2.02.31d: 같은 기기 기록(visitor_id)과 링크가 모두 일치할 때만 복구, 아니면 학교·시기 재발급 카드를 연다.
   if (legacyInviteIntent(question)) {
-    const pendingLegacy = addMessage("bot", "예전 기록을 찾고 있어요…");
-    pendingLegacy.classList.add("pending");
-    const rec = await legacyRecoverRequest({ ref: extractLegacyInvite(question), ...(legacyVisitorId() ? { visitor_id: legacyVisitorId() } : {}) });
-    if (session !== activeSession || revision !== conversationRevision) return;
-    fillLegacyRecoverResult(pendingLegacy, rec);
+    const visitor = legacyVisitorId();
+    const pendingLegacy = addMessage("bot", visitor ? "예전 기록을 찾고 있어요…" : "이 기기에는 예전 참여 기록이 남아 있지 않아 예전 회원번호를 되찾을 수 없어요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 새 회원번호를 발급해 드려요.");
+    if (visitor) {
+      pendingLegacy.classList.add("pending");
+      const rec = await legacyRecoverRequest({ ref: extractLegacyInvite(question), visitor_id: visitor });
+      if (session !== activeSession || revision !== conversationRevision) return;
+      fillLegacyRecoverResult(pendingLegacy, rec);
+    } else {
+      appendMemberLostCard(pendingLegacy);
+    }
     sending = false;
     if (limitView.classList.contains("hidden")) setComposerEnabled(true);
     questionEl.value = "";
@@ -5007,7 +5056,7 @@ init();
 </script>
 <script defer src="js/beagu-chat-example-space-v1.js?v=20261226-v202228c"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202232b"></script>
 <script defer src="js/beagu-site-visit-v1.js?v=20261227-v202228n"></script>
 <style id="beagu-bolly-picker-style">
 /* v2.02.28n: 홈 볼리 아바타 더블 클릭·더블 터치 → 보유 볼리 디자인 선택 시트 */

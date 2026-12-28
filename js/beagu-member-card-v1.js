@@ -86,6 +86,7 @@
     SITE_INVITE: '사이트 입장 초대',
     STAY_CATCH: '체류 배구공 잡기 (배구공만)',
     REISSUE_LV2: '회원번호 재발급',
+    SUBJECTIVE_COMMENT: '역대 주관식 정보 댓글 보상',
   };
   // v2.02.28o: Lv.1 이상으로 올라가려면 설문 1스테이지 완료 또는 적립코드 등록(예외)이 필요하다.
   // 서버(beagu_member_level_v1 등)가 먼저 거르고, 화면은 그 결과를 그대로 보여 준다.
@@ -298,7 +299,7 @@
   /* ---- v2.02.13 레벨 축(수직선): 현재 레벨 눈금에 「지금 여기」 마커, 지나온 눈금은 채운다 ---- */
   function paintLevelAxis(level) {
     if (!levelAxisEl) return;
-    const current = Math.max(0, Math.min(2, Number(level) || 0));
+    const current = Math.max(0, Math.min(3, Number(level) || 0));
     levelAxisEl.dataset.currentLevel = String(current);
     levelAxisEl.querySelectorAll('.beagu-mc-axis-stop').forEach((stop) => {
       const stopLevel = Number(stop.dataset.level);
@@ -342,20 +343,23 @@
     ballsEl.textContent = fmt(balls) + '개';
     if (earnedEl) earnedEl.textContent = fmt(earned) + ' EXP';
 
-    const pct = Math.min(100, Math.round((earned / 200) * 100));
+    // v2.02.31a: Lv.3(경험치 400 EXP)이 열려 진행 막대 기준을 400 EXP로 올렸다.
+    const pct = Math.min(100, Math.round((earned / 400) * 100));
     fillEl.style.width = pct + '%';
+    progressEl.setAttribute('aria-valuemax', '400');
     progressEl.setAttribute('aria-valuenow', String(earned));
-    progressEl.setAttribute('aria-valuetext', '경험치(EXP) ' + earned + ' (Lv.2 기준 200 EXP 중 ' + pct + '%)');
+    progressEl.setAttribute('aria-valuetext', '경험치(EXP) ' + earned + ' (Lv.3 기준 400 EXP 중 ' + pct + '%)');
 
     // v2.02.13: 긴 문단 대신 레벨 축(수직선)에 현재 위치를 찍고 한 줄 요약만 보여 준다.
     // v2.02.28p: 축은 항상 펼쳐 두고, 경험치(EXP) 기준으로 다음 레벨까지 남은 EXP를 보여 준다.
     paintLevelAxis(level);
     if (hintEl) {
-      const lv = Math.max(0, Math.min(2, Number(level) || 0));
+      const lv = Math.max(0, Math.min(3, Number(level) || 0));
+      const nextThreshold = lv === 0 ? 100 : lv === 1 ? 200 : 400;
       let nextNote;
-      if (lv >= 2) nextNote = '최고 레벨(Lv.2)이에요 · Lv.3(400 EXP)은 준비 중이에요.';
+      if (lv >= 3) nextNote = '최고 레벨(Lv.3)이에요 · 네온 회원증 디자인과 역대 주관식 정보·댓글이 열려 있어요.';
       else if (lv === 0 && earned >= 100 && !levelGateOpen(summary, level)) nextNote = 'Lv.1까지 경험치는 모았지만, 설문 1스테이지를 마치거나 적립코드를 등록해야 Lv.1이 열려요.';
-      else nextNote = 'Lv.' + (lv + 1) + '까지 ' + fmt(Math.max(0, (lv === 0 ? 100 : 200) - earned)) + ' EXP 남았어요.';
+      else nextNote = 'Lv.' + (lv + 1) + '까지 ' + fmt(Math.max(0, nextThreshold - earned)) + ' EXP 남았어요.';
       hintEl.textContent = '지금 Lv.' + lv + ' · 경험치(EXP) ' + fmt(earned) + ' · ' + nextNote;
     }
 

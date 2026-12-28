@@ -191,6 +191,16 @@ if(promotionEntries.length){
   link:{label:'볼리에게 승진가산점 물어보기 →',href:'school-qa.html?ask='+encodeURIComponent('승진가산점이 있는 학교는 어떻게 확인하나요?')},
   entries:promotionEntries});
 }
+// v2.02.31f: Lv.1 이상 전용 — 정보공개청구·교육청 확정 추가 자료(연구학교·교육실습학교·추가 지역가산점).
+// 비회원·Lv.0 은 이 행을 받지 않고, 서버(beagu-level-api promotion_extended)도 Lv.1 미만에는 데이터를 주지 않는다.
+if(level>=1&&args.promotionExtended&&typeof args.promotionExtended==='object'){
+ const extMap=args.promotionExtended;
+ const extEntries=ordered.filter(r=>Object.prototype.hasOwnProperty.call(extMap,r.id));
+ if(extEntries.length)topics.push({id:'school-promotion-extended',order:52,title:'연구학교·교육실습학교 승진가산점',
+  description:'정보공개청구와 시도교육청 공개자료로 확정된 2026·2027학년도 연구학교·교육실습협력학교·추가 지역가산점 대상 학교 '+extEntries.length.toLocaleString('ko-KR')+'개교예요. 🔬26은 2026학년도까지, 🔬27은 2027학년도까지 계속되는 연구학교이고, 🎓는 교육실습협력학교·교육실습 대용학교예요. Lv.1 이상 회원부터 볼 수 있어요. 지정 사실은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요. 학교별 점수·기간·인정 요건은 소속 교육청 평정 규정에서 확인하세요.',
+  link:{label:'볼리에게 연구학교 승진가산점 물어보기 →',href:'school-qa.html?ask='+encodeURIComponent('연구학교 승진가산점은 어떻게 확인하나요?')},
+  entries:extEntries});
+}
 if(args.honors&&root?.BeaguHonorCore)topics.push(...root.BeaguHonorCore.honorTopics(ordered,args.honors,core.hash(seed)));
  SCHOOL_PROVINCES.forEach((region,i)=>topics.push({id:'school-province-'+i,order:140+i*10,title:region+'의 학교 둘러보기',description:region+'의 공개 학교명부에서 새로운 학교를 이어서 살펴보세요.',entries:ordered.filter(r=>r.region===region)}));
  return topics.filter(t=>t.order<=40||t.entries.length);
@@ -467,15 +477,17 @@ const PROMOTION_WINDOW=32;
 function mixHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 const PROMOTION_VISIT_SALT=Math.random().toString(36).slice(2);
 function mixPromotion(entries,rows,options){const topicId=options?.topicId||'',seed=String(options?.seed||'')+'|visit:'+PROMOTION_VISIT_SALT;
+ const level=Number(options?.level||0),extMap=level>=1&&options?.promotionExtended&&typeof options.promotionExtended==='object'?options.promotionExtended:null;
+ const extendedOf=id=>extMap&&Object.prototype.hasOwnProperty.call(extMap,id)&&Array.isArray(extMap[id]?.badges)&&extMap[id].badges.length?extMap[id].badges:null;
  if(!Array.isArray(entries)||!Array.isArray(rows))return entries;
- if(topicId==='school-promotion-points'||/^honor-/.test(topicId)||entries.length<8)return entries;
+ if(topicId==='school-promotion-points'||topicId==='school-promotion-extended'||/^honor-/.test(topicId)||entries.length<8)return entries;
  const window=Math.min(entries.length,PROMOTION_WINDOW);
  const head=entries.slice(0,window),headIds=new Set(head.map(r=>r?.id));
  // 이 주제의 순서에서 눈에 보이는 앞 32장 밖에 있는 지정 학교를 우선 쓰고,
  // 없으면 공개 학교명부(rows)의 지정 학교로 채운다. 지정 학교는 같은 행에
- // 두 번 나오지 않는다.
+ // 두 번 나오지 않는다. (Lv.1 이상은 확정 추가 자료 학교도 섞는다)
  const pool=[],taken=new Set();
- const add=r=>{if(r&&!headIds.has(r.id)&&!taken.has(r.id)&&Object.prototype.hasOwnProperty.call(PROMOTION_DESIGNATION_2026,r.id)){taken.add(r.id);pool.push(r);}};
+ const add=r=>{if(r&&!headIds.has(r.id)&&!taken.has(r.id)&&(Object.prototype.hasOwnProperty.call(PROMOTION_DESIGNATION_2026,r.id)||extendedOf(r.id))){taken.add(r.id);pool.push(r);}};
  for(const r of entries.slice(window))add(r);
  for(const r of rows)add(r);
  if(!pool.length)return entries;
@@ -487,7 +499,8 @@ function mixPromotion(entries,rows,options){const topicId=options?.topicId||'',s
   const placed=i+1;
   if(placed%3===0&&next<ordered.length&&inserted.size<maxInsert){
    const row=ordered[next++];inserted.add(row.id);
-   out.push({...row,promotionDesignation:PROMOTION_DESIGNATION_2026[row.id],mixedPromotion:true,reason:'승진가산점이 있는 학교'});
+   const ext=extendedOf(row.id);
+   out.push({...row,promotionDesignation:PROMOTION_DESIGNATION_2026[row.id],...(ext?{promotionExtended:ext}:{}),mixedPromotion:true,reason:'승진가산점이 있는 학교'});
   }
  }
  for(let i=window;i<entries.length;i++)if(!inserted.has(entries[i].id))out.push(entries[i]);

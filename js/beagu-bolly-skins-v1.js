@@ -38,11 +38,13 @@
   };
   function eyes(kind, accent) {
     if (kind === 'closed') return '<path d="M38 58 Q47 64 56 58" fill="none" stroke="#4a3f30" stroke-width="3.4" stroke-linecap="round"/><path d="M64 58 Q73 64 82 58" fill="none" stroke="#4a3f30" stroke-width="3.4" stroke-linecap="round"/>';
-    if (kind === 'wink') return '<circle cx="47" cy="59" r="4" fill="#4a3f30"/><circle cx="48.6" cy="57.4" r="1.4" fill="#fff"/><path d="M65 60 Q73 52 81 60" fill="none" stroke="#4a3f30" stroke-width="3.4" stroke-linecap="round"/>';
-    if (kind === 'wide') return '<circle cx="46" cy="58" r="5.2" fill="#4a3f30"/><circle cx="74" cy="58" r="5.2" fill="#4a3f30"/><circle cx="48" cy="56" r="1.6" fill="#fff"/><circle cx="76" cy="56" r="1.6" fill="#fff"/>';
-    if (kind === 'think') return '<circle cx="49" cy="59" r="3.8" fill="#4a3f30"/><circle cx="73" cy="59" r="3.8" fill="#4a3f30"/><path d="M40 46 Q47 42 54 45" fill="none" stroke="#4a3f30" stroke-width="2.6" stroke-linecap="round"/><path d="M68 45 Q75 42 82 46" fill="none" stroke="#4a3f30" stroke-width="2.6" stroke-linecap="round"/>';
-    return '<circle cx="47" cy="59" r="3.8" fill="#4a3f30"/><circle cx="73" cy="59" r="3.8" fill="#4a3f30"/><circle cx="48.4" cy="57.5" r="1.3" fill="#fff"/><circle cx="74.4" cy="57.5" r="1.3" fill="#fff"/>';
+    if (kind === 'wink') return '<g class="bolly-eye"><circle cx="47" cy="59" r="4" fill="#4a3f30"/><circle cx="48.6" cy="57.4" r="1.4" fill="#fff"/><path d="M65 60 Q73 52 81 60" fill="none" stroke="#4a3f30" stroke-width="3.4" stroke-linecap="round"/></g>';
+    if (kind === 'wide') return '<g class="bolly-eye"><circle cx="46" cy="58" r="5.2" fill="#4a3f30"/><circle cx="74" cy="58" r="5.2" fill="#4a3f30"/><circle cx="48" cy="56" r="1.6" fill="#fff"/><circle cx="76" cy="56" r="1.6" fill="#fff"/></g>';
+    if (kind === 'think') return '<g class="bolly-eye"><circle cx="49" cy="59" r="3.8" fill="#4a3f30"/><circle cx="73" cy="59" r="3.8" fill="#4a3f30"/></g><path d="M40 46 Q47 42 54 45" fill="none" stroke="#4a3f30" stroke-width="2.6" stroke-linecap="round"/><path d="M68 45 Q75 42 82 46" fill="none" stroke="#4a3f30" stroke-width="2.6" stroke-linecap="round"/>';
+    return '<g class="bolly-eye"><circle cx="47" cy="59" r="3.8" fill="#4a3f30"/><circle cx="73" cy="59" r="3.8" fill="#4a3f30"/><circle cx="48.4" cy="57.5" r="1.3" fill="#fff"/><circle cx="74.4" cy="57.5" r="1.3" fill="#fff"/></g>';
   }
+  // v2.02.32b(석담님 2026-12-28 IMG_7755): 생각 중(is-thinking / bolly-thinking)에만 펼쳐지는 작은 노트북 — 기본 볼리·스킨 모두 같은 모양.
+  var LAPTOP_SVG = '<g class="bolly-laptop" aria-hidden="true"><g class="beagu-bw-laptop-inner bolly-laptop-inner"><rect x="43" y="78" width="34" height="20" rx="4" fill="#3b5578" stroke="#17325c" stroke-width="2.2"/><rect x="46.8" y="81.8" width="26.4" height="12.4" rx="1.8" fill="#e6f4ff"/><g fill="none" stroke="#2c6bd1" stroke-width="1.8" stroke-linecap="round"><path class="beagu-bw-code-line bolly-code-line b1" d="M50 85h9"/><path class="beagu-bw-code-line bolly-code-line b2" d="M50 88.5h15"/><path class="beagu-bw-code-line bolly-code-line b3" d="M50 92h7"/></g><path d="M39 98h42l4.8 5a1.8 1.8 0 0 1-1.4 2.4H35.6a1.8 1.8 0 0 1-1.4-2.4z" fill="#eef3fa" stroke="#17325c" stroke-width="2" stroke-linejoin="round"/></g></g>';
   function mouth(kind) {
     if (kind === 'big') return '<path d="M50 70 Q60 83 70 70 Q60 74 50 70Z" fill="#4a3f30"/>';
     if (kind === 'o') return '<ellipse cx="60" cy="73" rx="5" ry="6" fill="#4a3f30"/>';
@@ -71,7 +73,7 @@
       eyes(ex.eye, s.accent) + glasses + mouth(ex.mouth) +
       '<ellipse cx="37" cy="68" rx="6" ry="4" fill="' + s.blush + '" opacity=".8"/>' +
       '<ellipse cx="83" cy="68" rx="6" ry="4" fill="' + s.blush + '" opacity=".8"/>' +
-      ornament(s) + '</svg>';
+      ornament(s) + LAPTOP_SVG + '</svg>';
   }
   function svg(skinId, expression) {
     var d = root.document; if (!d) return null;
