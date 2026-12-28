@@ -211,7 +211,80 @@ function reverseMenuBootPins(h,v){
   ['<script src="js/beagu-loading-v1.js?v=nav-ebbcc35bb017"></script>','<script src="js/beagu-loading-v1.js?v=20261118-koreanbrand1"></script>']
  ]);
 }
-function stripTrophyHud(h,p,v){h=reverseMenuBootPins(h,v);h=priorGameLayout(h,p,v);h=stripHonorGame(h,p,v);return hasFeature('schoolGameTrophies',v)?TROPHY_HUD[p].reduce(stripExact,h):h;}
+// Teacher Run keeps the original game and the official recording path intact.
+// Check the complete five insertions with their adjacent lines, including the
+// CSS before </head>. The existing layout and whole-file checks run afterwards.
+function reverseSemesterEntry(h,p,v){
+ if(!['teacher-run.html','teacher-run-4-preview.html'].includes(p)||compare(v,'v2.02.32')<0)return h;
+ const insertions=[
+  ["<link rel=\"stylesheet\" href=\"styles/beagu-page-layout-v1.css\">\n", [
+   "<link rel=\"stylesheet\" href=\"styles/teacher-run-semester-v1.css?v=1\">"
+  ].join('\n')+'\n', "</head>\n"],
+  ["<script src=\"js/run4-official-client-v1.js?v=12309-session\"></script>\n", [
+   "<script src=\"js/teacher-run-semester-v1.js?v=1\"></script>",
+   "<script src=\"js/teacher-run-stars-v1.js?v=1\"></script>",
+   "<script src=\"js/teacher-run-semester-ui-v1.js?v=1\"></script>"
+  ].join('\n')+'\n', "<script>\n"],
+  ["}\n", [
+   "let semester = null;",
+   "function enterSemester(){",
+   " const gate = $(\"teacher-run-protected\"), school = schoolPicker.get();",
+   " if (gate.hidden || recordingMode || state !== \"ready\" || !school?.eligible || semester) return;",
+   " const full = document.querySelector(\"[data-arcade-fullscreen-button]\");",
+   " const stage = canvas.closest(\".stage\");",
+   " if(!full || !stage || !document.createElement(\"canvas\").getContext(\"2d\")){",
+   "  $(\"overlayDesc\").textContent=\"이 브라우저에서는 별빛 학기를 열 수 없어요. 기본 게임을 이용해 주세요.\";",
+   "  return;",
+   " }",
+   " state = \"semester\";",
+   " schoolPicker.setLocked(true);",
+   " $(\"how\").disabled = true;",
+   " if(soundOn) bgm.unlock();",
+   " semester = window.TeacherSemesterUI.open({",
+   "  stage,gate,school,full,",
+   "  music(active,index){bgm.setStage(index);bgm.setBoss(null);bgm.sync(active && soundOn);},",
+   "  leave(){",
+   "   semester = null;",
+   "   $(\"how\").disabled = false;",
+   "   last = performance.now();",
+   "   intro();",
+   "   if(!gate.hidden) $(\"semester-entry\")?.focus({preventScroll:true});",
+   "  }",
+   " });",
+   "}"
+  ].join('\n')+'\n', "function intro(){\n"],
+  [" schoolPicker.attachRecommendation($(\"choices\"));\n", [
+   " if(!recordingMode && window.TeacherSemesterUI && getComputedStyle(document.documentElement).getPropertyValue(\"--semester-ready\").trim()===\"1\"){",
+   "  const option = document.createElement(ready?\"button\":\"span\");",
+   "  option.className = ready?\"term-entry\":\"term-teaser\";",
+   "  option.textContent = ready?\"✦ 별빛 학기 · 탄막 생존 시작\":\"✦ 학교를 고르면 새 탄막 모드 ‘별빛 학기’가 열려요\";",
+   "  if(ready){",
+   "   option.type = \"button\";",
+   "   option.id = \"semester-entry\";",
+   "   option.addEventListener(\"click\",enterSemester);",
+   "  }",
+   "  $(\"choices\").append(option);",
+   " }"
+  ].join('\n')+'\n', "}\n"],
+  ["function tick(t){\n", [
+   " if(semester){",
+   "  try {semester.frame(t);}",
+   "  catch(error){",
+   "   console.error(\"별빛 학기 화면 오류\",error);",
+   "   semester?.close();",
+   "   $(\"overlayDesc\").textContent=\"화면을 표시할 수 없어 별빛 학기를 종료했어요. 기본 게임을 이용할 수 있어요.\";",
+   "  }",
+   "  requestAnimationFrame(tick);return;",
+   " }"
+  ].join('\n')+'\n', " bgm.setStage(state===\"starting\"||state===\"ready\"?0:stage);\n"]
+ ];
+ return reverseExact(h,insertions.map(([left,addition,right])=>[left+addition+right,left+right]));
+}
+function stripTrophyHud(h,p,v){
+ h=reverseSemesterEntry(h,p,v);
+ h=reverseMenuBootPins(h,v);h=priorGameLayout(h,p,v);h=stripHonorGame(h,p,v);
+ return hasFeature('schoolGameTrophies',v)?TROPHY_HUD[p].reduce(stripExact,h):h;
+}
 function stripHonorHome(h,v){if(hasFeature('schoolHonorHall',v))h=reverseExact(reverseClearCourtAssets(h,'home',v),HONOR_HOME_REVERSE);return hasFeature('schoolParticipationHonor',v)?["<link rel=\"stylesheet\" href=\"styles/beagu-honor-v12311.css?v=12310-split1\">\n","<script src=\"js/beagu-honor-core-v12310.js?v=12310-split1\"></script>\n","<script src=\"js/beagu-honor-data-v12311.js?v=12310-split1\"></script>\n","<script src=\"js/beagu-honor-ui-v12311.js?v=12310-split1\"></script>\n"].reduce(stripExact,h):h;}
 function stripTrophyHome(h,v){h=reverseMenuBootPins(h,v);h=stripHonorHome(h,v);if(!hasFeature('schoolGameTrophies',v))return h;h=stripExact(h,"<link rel=\"stylesheet\" href=\"styles/beagu-game-medals-v12304.css?v=12304\">\n");const block="  <script src=\"js/beagu-game-rank-reader-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-rank-snapshot-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-medals-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-medal-placement-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-rank-ui-v12304.js?v=12304\"></script>\n<script src=\"js/school-search-card-v1.js?v=12304\"></script>";assert.equal(h.split(block).length,2);return h.replace(block,"  <script src=\"js/school-search-card-v1.js?v=11800-ui1\"></script>");}
 function schoolTrophyServerSource(p,v){return hasFeature('schoolGameTrophies',v)&&p==='supabase/functions/arcade-leaderboard/index.ts';}
