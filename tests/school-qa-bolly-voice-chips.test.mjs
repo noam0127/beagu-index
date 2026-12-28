@@ -5432,3 +5432,60 @@ test("v310c: 147회차 회차 중 도착 동작 — #1514 응답수 거절에 �
   assert.ok(String(y3.message ?? "").includes("확인한 공식 조문이 없어 미확인"));
   assert.equal(y3.follow_ups?.[0]?.label, "연구년 후 교류 가능?");
 });
+
+
+test("v317: 154회차 동작 — #1602 초등→중등 전직(전보 아님·전남 평정 승계·교류 직렬 배제·1년 바닥) + 겹침 가드(보건·특수·국교위) + 신규 첫 발령 예시 질문", async () => {
+  resetEdgeHarness();
+  setAssistantReply("중등 자격증으로 옮기려는 마음이 있으시군요.");
+  const a1 = (await askEdge("중등 자격증이 있는데 중학교로 전보 신청하면 되나요?", { level: 1, aiLevel: "basic" })).data;
+  assert.equal(a1.support_kind, "career");
+  assert.ok(String(a1.message ?? "").includes("전보가 아니라 전직이에요"));
+  assert.ok(String(a1.message ?? "").includes("① 교원수급상 필요 ② 본인 희망 ③ 소지 자격증과 관련 있는 학교급"));
+  assert.ok(String(a1.message ?? "").includes("가장 근접한 중등학교에 근무한 것으로 간주해 산출해요"));
+  assert.equal(a1.follow_ups?.[0]?.label, "전직과 전보의 차이");
+  // 전남 지역평정점
+  resetEdgeHarness();
+  setAssistantReply("전남에서 전직하면 경력이 어떻게 되는지 궁금하시군요.");
+  const a2 = (await askEdge("전남에서 초등에서 중등으로 전직하면 경력이 사라지나요?", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(String(a2.message ?? "").includes("2024.3.1. 개정"));
+  assert.equal(a2.follow_ups?.[0]?.label, "전남 전직 후 지역평정점");
+  // 교류 + 전직 동시
+  resetEdgeHarness();
+  setAssistantReply("교류로 타 시도 중학교로 가는 길이 궁금하시군요.");
+  const a3 = (await askEdge("교류로 타 시도 중학교로 가면서 초등에서 중등으로 바꿀 수 있어요?", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(String(a3.message ?? "").includes("「임용 직렬이 서로 다른 자」를 전입 배제 조건으로 적고 있어요"));
+  assert.ok(String(a3.message ?? "").includes("두 단계가 되고"));
+  assert.equal(a3.follow_ups?.[0]?.label, "교류와 전직 두 단계");
+  // 전직 후 1년 바닥
+  resetEdgeHarness();
+  setAssistantReply("전직 다음 해에 또 옮길 수 있는지 궁금하시군요.");
+  const a4 = (await askEdge("전직하고 바로 다음 해에 또 옮길 수 있나요?", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(String(a4.message ?? "").includes("제21조의 1년 바닥이 적용돼요"));
+  assert.equal(a4.follow_ups?.[0]?.label, "전직 후 1년 바닥");
+  // 가드 — 비교과(보건)·특수·국교위는 새 규칙이 가로채지 않는다
+  resetEdgeHarness();
+  setAssistantReply("보건교사의 전보 기준이 궁금하시군요.");
+  const g1 = (await askEdge("보건교사인데 중학교로 전보 신청할 수 있나요?", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(!String(g1.message ?? "").includes("전보가 아니라 전직이에요"));
+  resetEdgeHarness();
+  setAssistantReply("특수교사로 중학교에 가고 싶으시군요.");
+  const g2 = (await askEdge("특수교사인데 중학교로 가고 싶어요", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(!String(g2.message ?? "").includes("전보가 아니라 전직이에요"));
+  assert.equal(g2.follow_ups?.[0]?.label, "제주·인천 특수학교 전입·순환");
+  resetEdgeHarness();
+  setAssistantReply("국교위 시안의 산업체 연수가 궁금하시군요.");
+  const g3 = (await askEdge("국교위 시안대로면 초등교사도 산업체 연수 6개월 받으면 중학교 과학 가르칠 수 있는 거예요? 준비해 두면 전보에 유리할까요?", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(!String(g3.message ?? "").includes("전보가 아니라 전직이에요"));
+  // 예시 질문 품질 — 신규 첫 발령은 전입·교류 후 배치 규칙이 아니라 첫 배치 규칙으로
+  resetEdgeHarness();
+  setAssistantReply("신규교사 첫 발령이 어떻게 정해지는지 궁금하시군요.");
+  const f1 = (await askEdge("신규교사 첫 발령은 희망지 고려되나요?", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(String(f1.message ?? "").includes("첫 학교 배치는 본인이 고르는 구조가 어느 시도에도 없어요"));
+  assert.ok(!String(f1.message ?? "").includes("전입·교류가 성사돼도 첫 학교가 희망지로 보장되지는 않아요"));
+  assert.equal(f1.follow_ups?.[0]?.label, "신규 희망지·도서벽지 원칙(제3조)");
+  resetEdgeHarness();
+  setAssistantReply("신규 첫 발령이 어떻게 정해지는지 궁금하시군요.");
+  const f2 = (await askEdge("신규 첫 발령은 어떻게 정해지나요?", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(String(f2.message ?? "").includes("첫 학교 배치는 본인이 고르는 구조가 어느 시도에도 없어요"));
+  assert.equal(f2.follow_ups?.[0]?.label, "신규 발령 집 근처 배정 시도 차이");
+});

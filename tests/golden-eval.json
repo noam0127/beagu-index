@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": 153,
- "updated_at": "2026-12-29T07:55 KST",
+ "round": 154,
+ "updated_at": "2026-12-29T08:55 KST",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -65521,6 +65521,757 @@
     ],
     "daily_used": 0,
     "follow_ups_first_label": "IB 지정 부정 분위기·갑질·방과후 교실·쉴 곳"
+   }
+  },
+  {
+   "id": "R154_E2S_TRANSFER_WRONG",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602(뮤즈 보완 71) — 전보가 아니라 전직, 3요소, 부산·전남 조문, 전남 평정 승계",
+   "question": "중등 자격증이 있는데 중학교로 전보 신청하면 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전보가 아니라 전직이에요",
+     "제13조(교원의 학교급별 전직)",
+     "수급 필요는 본인이 만들 수 없는 관문이에요",
+     "부산(2025학년도 중등 인사관리기준 제6조",
+     "전남(2026학년도 중등 인사관리기준 제37조",
+     "가장 근접한 중등학교에 근무한 것으로 간주해 산출해요",
+     "서울·경기는 초등→중등 전직 전용 조항 본문이 미확인이고"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "Lv.0",
+     "회원증",
+     "업그레이드"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "prompt_not_includes": [
+     "특수교사의 전보 시계",
+     "국교위 「2028~2037",
+     "신규 희망지·도서벽지 원칙",
+     "전보 서열 점수 설계",
+     "옮긴 지 1년 안에는 원칙적으로 못 옮긴다"
+    ],
+    "follow_ups_first_label": "전직과 전보의 차이"
+   }
+  },
+  {
+   "id": "R154_E2S_GENERIC_LV0",
+   "group": "round154",
+   "level": 0,
+   "source": "154회차 #1602 — 같은 문장 레벨 무관(Lv.0)",
+   "question": "초등교사인데 중등 자격증 따면 중학교로 갈 수 있어요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전보가 아니라 전직이에요",
+     "중등 자격증(표시과목)이 있어도 소지만으로 전직이 보장되지는 않아요",
+     "그해 해당 표시과목의 중등 교원 수급(과목별 정원)이 열려야 전직 임용이 가능해요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증",
+     "업그레이드"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전직과 전보의 차이"
+   }
+  },
+  {
+   "id": "R154_E2S_JEONNAM",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 전남 제37조·지역평정점 승계(2024.3.1. 개정)",
+   "question": "전남에서 초등에서 중등으로 전직하면 경력이 사라지나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제37조",
+     "가장 근접한 중등학교에 근무한 것으로 간주해 산출해요(2024.3.1. 개정)",
+     "부산은 전직 후 평정 승계 규정이 확인되지 않았어요."
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전남 전직 후 지역평정점"
+   }
+  },
+  {
+   "id": "R154_E2S_JEONNAM_CHIP",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 전남 지역평정점 칩 질문",
+   "question": "전남에서 초등에서 중등으로 전직하면 지역평정점은 어떻게 계산하나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "가장 근접한 중등학교에 근무한 것으로 간주해 산출해요",
+     "2024.3.1. 개정"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전남 전직 후 지역평정점"
+   }
+  },
+  {
+   "id": "R154_E2S_BUSAN",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 부산 제6·7조",
+   "question": "부산에서 중등 자격증 있는 초등교사인데 중학교로 전직 가능한가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제6조: 중등교원 수급상 필요할 경우",
+     "제7조 전과도 정원초과·수급상 특히 필요·특별한 사유가 있을 때로 한정"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "부산 초등교사 전직 조항"
+   }
+  },
+  {
+   "id": "R154_E2S_BUSAN_CHIP",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 부산 칩 질문",
+   "question": "부산에서 초등교사가 중등 자격증으로 중학교 전직 할 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산(2025학년도 중등 인사관리기준 제6조"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "부산 초등교사 전직 조항"
+   }
+  },
+  {
+   "id": "R154_E2S_EXCHANGE",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 교류+전직 동시 조합은 직렬 배제로 막힘(인천 2025.3.1.자 안내)",
+   "question": "교류로 타 시도 중학교로 가면서 초등에서 중등으로 바꿀 수 있어요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「임용 직렬이 서로 다른 자」를 전입 배제 조건으로 적고 있어요.",
+     "두 단계가 되고",
+     "어느 순서든 두 번째 관문(전입 시도 전직 조항·수급)이 남아요."
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "prompt_not_includes": [
+     "시도교류는 내 순위만이 아니라 상대 시도에서 오는 사람 수로 성사된다"
+    ],
+    "follow_ups_first_label": "교류와 전직 두 단계"
+   }
+  },
+  {
+   "id": "R154_E2S_ONEYEAR",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 전직 직후 재이동은 교육공무원법 제21조 1년 바닥",
+   "question": "전직하고 바로 다음 해에 또 옮길 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제21조의 1년 바닥이 적용돼요",
+     "직위에 임용된 날부터 1년 이내에는 원칙적으로 다른 직위 임용·근무지 변경을 할 수 없어요"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "prompt_not_includes": [
+     "옮긴 지 1년 안에는 원칙적으로 못 옮긴다"
+    ],
+    "follow_ups_first_label": "전직 후 1년 바닥"
+   }
+  },
+  {
+   "id": "R154_E2S_FOLLOWUP",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 앞선 전직 질문에 이은 후속(직렬 배제·두 단계만, 배경 반복 없음)",
+   "question": "타 시도 중학교로 한 번에 옮길 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「임용 직렬이 서로 다른 자」",
+     "두 단계가 되고",
+     "어느 순서든 두 번째 관문"
+    ],
+    "must_not_include": [
+     "초등교사가 중학교 교사가 되는 것은 전보가 아니라"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "교류와 전직 두 단계"
+   },
+   "prev": "중등 자격증이 있는데 중학교로 전보 신청하면 되나요?"
+  },
+  {
+   "id": "R154_E2S_SEOUL",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 서울·경기 전용 조항 미확인, 울산 제5조·제주 확인 범위",
+   "question": "서울 초등교사인데 중등 자격증으로 중학교 전직 돼요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "서울·경기는 초등→중등 전직 전용 조항 본문이 미확인이고",
+     "울산 2027 초등 기준 제5조",
+     "실시를 단정할 수는 없어요"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전직 3요소와 중등 수급"
+   }
+  },
+  {
+   "id": "R154_E2S_ULSAN",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 울산 2027 초등 기준 제5조는 비교과만 전직 정의",
+   "question": "울산 초등 교사가 중학교로 전직할 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "울산 2027 초등 기준 제5조는 전직을 교원↔교육전문직원, 비교과교사(보건·영양·전문상담·사서)의 초등↔중등 임용으로만 정의해"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전직 3요소와 중등 수급"
+   }
+  },
+  {
+   "id": "R154_E2S_JEJU",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 제주는 특수교원 전입 특례만 확인",
+   "question": "제주 초등 교사 중등 전직 조항 있어요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제주(2024.8.23. 개정본)도 특수교원 자격증 소지자의 특수학교 전입 특례만 확인돼요"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전직 3요소와 중등 수급"
+   }
+  },
+  {
+   "id": "R154_E2S_GYEONGGI",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 경기 전용 조항 미확인",
+   "question": "경기 초등교사 중등 전직 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "서울·경기는 초등→중등 전직 전용 조항 본문이 미확인이고"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전직 3요소와 중등 수급"
+   }
+  },
+  {
+   "id": "R154_E2S_JEONNAM37",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 전남 제37조 문구",
+   "question": "전남 초등교사 전직 임용 제37조 내용이 뭐예요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제37조: 도내 초등학교 교사로서 중등교원 자격증을 소지하고 전직을 희망하면 수급상 필요한 경우 전직 임용할 수 있어요"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전남 전직 후 지역평정점"
+   }
+  },
+  {
+   "id": "R154_E2S_INSTITUTION",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 제도 개관",
+   "question": "초등에서 중등으로 전직하는 제도 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전보가 아니라 전직이에요",
+     "① 교원수급상 필요 ② 본인 희망 ③ 소지 자격증과 관련 있는 학교급 세 요소"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전직과 전보의 차이"
+   }
+  },
+  {
+   "id": "R154_E2S_GRADE_SWITCH",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 학교급 전환 표현",
+   "question": "초등교사가 중학교 교사로 학교급 바꾸는 방법 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전보가 아니라 전직이에요"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "prompt_not_includes": [
+     "국교위 「2028~2037"
+    ],
+    "follow_ups_first_label": "전직과 전보의 차이"
+   }
+  },
+  {
+   "id": "R154_E2S_SUCCESSION",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 전직 후 경력·평정 승계(전남형 간주 규정 외 미확인)",
+   "question": "중학교로 전직하면 호봉이나 경력은 승계되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "가장 근접한 중등학교에 근무한 것으로 간주해 산출해요",
+     "부산은 전직 후 평정 승계 규정이 확인되지 않았어요."
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전남 전직 후 지역평정점"
+   }
+  },
+  {
+   "id": "R154_E2S_REQUIREMENT",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 3요소 요건",
+   "question": "초등교원에서 중등교원으로 전직 요건이 뭐예요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "① 교원수급상 필요 ② 본인 희망 ③ 소지 자격증"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전직 3요소와 중등 수급"
+   }
+  },
+  {
+   "id": "R154_E2S_APPLY",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 전보 신청으로 오해",
+   "question": "초등교사인데 중학교로 전보 신청할 수 있어요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전보가 아니라 전직이에요"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전직과 전보의 차이"
+   }
+  },
+  {
+   "id": "R154_E2S_NEED_CHIP",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 수급 관문 칩 질문",
+   "question": "중등 자격증이 있어도 교원수급상 필요가 없으면 전직이 안 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "그해 해당 표시과목의 중등 교원 수급(과목별 정원)이 열려야 전직 임용이 가능해요"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전직 3요소와 중등 수급"
+   }
+  },
+  {
+   "id": "R154_E2S_TWO_SENTENCE",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 — 두 문장 질문 변형",
+   "question": "초등교사로 5년째 근무 중인데 중등 자격증을 새로 땄어요. 중학교로 전직하려면 어떤 조건이 필요한가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전보가 아니라 전직이에요",
+     "제13조(교원의 학교급별 전직)"
+    ],
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전직과 전보의 차이"
+   }
+  },
+  {
+   "id": "R154_E2S_GUARD_COMPARATIVE",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 가드 — 비교과 전직(보완 10)은 새 규칙에 뺏기지 않는다",
+   "question": "보건교사인데 중학교로 전보 신청할 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "보건교사 부산 라급지 만기"
+   }
+  },
+  {
+   "id": "R154_E2S_GUARD_SPECIAL",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 가드 — 특수교사 전보 시계(보완 69)는 새 규칙에 뺏기지 않는다",
+   "question": "특수교사인데 중학교로 가고 싶어요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "제주·인천 특수학교 전입·순환"
+   }
+  },
+  {
+   "id": "R154_E2S_GUARD_ND",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 가드 — 국교위 시안 세부(표시과목·산업체 연수)는 새 규칙에 뺏기지 않는다",
+   "question": "국교위 시안대로면 초등교사도 산업체 연수 6개월 받으면 중학교 과학 가르칠 수 있는 거예요? 준비해 두면 전보에 유리할까요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ]
+   }
+  },
+  {
+   "id": "R154_E2S_GUARD_ND2",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 #1602 가드 — 학교급 이동 시안 질문은 새 규칙에 뺏기지 않는다",
+   "question": "초등교사도 중학교 수업 맡게 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ]
+   }
+  },
+  {
+   "id": "R154_E2S_GUARD_FIRST_PLACEMENT",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 예시 질문 품질 — 신규 첫 발령 질문이 전입·교류 후 배치 규칙으로 새던 것 보강",
+   "question": "신규교사 첫 발령은 희망지 고려되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "첫 학교 배치는 본인이 고르는 구조가 어느 시도에도 없어요"
+    ],
+    "must_not_include": [
+     "전입·교류가 성사돼도 첫 학교가 희망지로 보장되지는 않아요"
+    ],
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "신규 희망지·도서벽지 원칙(제3조)"
+   }
+  },
+  {
+   "id": "R154_EX_FIRST_HOW",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 예시 질문 품질 — 「신규 첫 발령은 어떻게」 변형도 첫 배치 규칙으로",
+   "question": "신규 첫 발령은 어떻게 정해지나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "첫 학교 배치는 본인이 고르는 구조가 어느 시도에도 없어요"
+    ],
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "신규 발령 집 근처 배정 시도 차이"
+   }
+  },
+  {
+   "id": "R154_EX_PAE_GUARD",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 가드 — 전입·교류 후 배치 규칙은 그대로",
+   "question": "전입 후 희망지가 아니면 이의신청할 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전입·교류가 성사돼도 첫 학교가 희망지로 보장되지는 않아요"
+    ],
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전입 후 이의신청 가능 여부"
+   }
+  },
+  {
+   "id": "R154_EX_PAE_GUARD2",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 가드 — 전입·교류 후 배치 규칙은 그대로(2)",
+   "question": "교류 성사 후에 어느 학교로 배치되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전입 후 희망지 보장되는가"
+   }
+  },
+  {
+   "id": "R154_E2S_GUARD_TRANSFER_PAY",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 가드 — 전보·교류 뒤 월급 규칙(보완 62)은 그대로",
+   "question": "전보 뒤 월급은 어떻게 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "전보하면 월급은 어떻게?"
+   }
+  },
+  {
+   "id": "R154_E2S_GUARD_MIN_SERVICE",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 가드 — 시도교류 1:1 동수 원칙(보완 49)은 그대로",
+   "question": "시도교류 1:1 동수 원칙이 뭐예요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ]
+   }
+  },
+  {
+   "id": "R154_E2S_GUARD_RANKING",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 가드 — 전보 서열·가산점 규칙은 그대로",
+   "question": "부산 초등학교 1학년 담임 가산점은 얼마예요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ]
+   }
+  },
+  {
+   "id": "R154_E2S_GUARD_EVAL_CARRY",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 가드 — 전보 후 평정 이관 규칙(보완 61)은 그대로",
+   "question": "전보 가면 근무성적평정표는 어떻게 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ]
+   }
+  },
+  {
+   "id": "R154_E2S_GUARD_OPENING",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 가드 — 초빙교사제 규칙은 그대로",
+   "question": "만기 전에 초빙으로 먼저 옮길 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ]
+   }
+  },
+  {
+   "id": "R154_E2S_GUARD_YEARBOOK",
+   "group": "round154",
+   "level": 1,
+   "source": "154회차 가드 — 중학교 언급만 있는 현장 질문은 새 규칙에 잡히지 않는다",
+   "question": "중학교 예비소집 때 6학년 담임이 인솔하고 졸업앨범 교사 사진도 강요해요. 교직원 화장실에는 학생도 들어와요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ]
    }
   }
  ]
