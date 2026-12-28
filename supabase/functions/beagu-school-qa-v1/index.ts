@@ -10351,7 +10351,7 @@ function schoolRankCriteriaListText(keys: RankPreferenceKey[]): string {
   return keys.map((k) => RANK_PREFERENCE_LABELS[k]).join(" · ");
 }
 const SCHOOL_RANK_LOCK_CRITERIA_LINE =
-  `기준 선택지는 6가지예요 — ${schoolRankCriteriaListText(SCHOOL_RANK_LOCK_CRITERIA_KEYS)}. ` +
+  `전체 기준은 12가지이고, 지금 Lv.0에서는 그중 6가지를 안내해 드려요 — ${schoolRankCriteriaListText(SCHOOL_RANK_LOCK_CRITERIA_KEYS)}. ` +
   "원하시는 기준을 번호나 이름으로 말씀해 주세요. 학교별 순위 표는 Lv.1부터 열려요.";
 function buildSchoolRankLockMessage(): string {
   // 153회차 #1599 — 순위 질문에서 기준 목록에 먼저 닿도록 기준 안내를 앞에 둔다(내용 동일).
@@ -10381,7 +10381,7 @@ function buildSchoolRankCriterionLockMessage(question: string): string {
   return (
     `「${quoted}」 — 말씀하신 기준으로 학교 순위를 보시려는 거군요.\n\n` +
     "개별 학교를 기준별로 줄 세운 순위 표와 학교별 수치는 Lv.0에서는 열리지 않고 Lv.1부터 볼 수 있어요. " +
-    `지금 이 화면에서 안내하는 기준 선택지는 6가지예요 — ${six}. 말씀하신 기준이 이 6가지 밖에 있으면 Lv.1 이상에서 문항별 결과·2026 분야별 지수로 확인할 수 있어요.\n\n` +
+    `전체 기준은 12가지이고, 지금 이 화면(Lv.0)에서는 그중 6가지를 안내해 드려요 — ${six}. 말씀하신 기준이 이 6가지 밖에 있으면 Lv.1 이상에서 문항별 결과·2026 분야별 지수로 확인할 수 있어요.\n\n` +
     "학교 기본정보와 공시 정보(학생 수·2급 정교사 비율·남교사 비율), 2025 공개 배구지수 백분위, 연도별 조사 참여 여부, 역대 평균(2023~2026)은 레벨과 관계없이 공개 정보예요. " +
     levelHint + "\n\n" +
     REGION_STATS_OPEN_GUIDE
@@ -10405,7 +10405,7 @@ function buildSchoolRankCriteriaButtonHelpMessage(question = ""): string {
   const six = schoolRankCriteriaListText(SCHOOL_RANK_LOCK_CRITERIA_KEYS);
   const asked = extractSchoolRankAskedCriterion(question);
   const near = asked && /(?:수업|학급)/.test(asked)
-    ? " 가까운 기준은 ⑪ 수업·학급 운영 자율성(Lv.1 이상)이에요."
+    ? " 전체 12가지 기준에 있는 ⑪ 수업·학급 운영 자율성도 Lv.1 이상에서 볼 수 있어요."
     : "";
   const lead = asked
     ? `「${asked}」 기준은 지금 Lv.0 화면에서 안내하는 6가지 기준 밖에 있어요.` + near + " "

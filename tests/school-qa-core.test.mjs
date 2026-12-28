@@ -6755,7 +6755,8 @@ test("v316: 153회차 — #1590 참여 기록 가정형 직접 답변(층위 구
   assert.ok(src.includes("function buildSchoolRankCriteriaButtonHelpMessage(question = \"\"): string {"));
   assert.ok(src.includes("순위 기준 선택지는 모두 12가지이고, 지금 보고 계시는 Lv.0 화면에서는 그중 6가지를 안내해요"));
   assert.ok(src.includes("기준은 지금 Lv.0 화면에서 안내하는 6가지 기준 밖에 있어요."));
-  assert.ok(src.includes("가까운 기준은 ⑪ 수업·학급 운영 자율성(Lv.1 이상)이에요."));
+  assert.ok(src.includes("전체 기준은 12가지이고, 지금 Lv.0에서는 그중 6가지를 안내해 드려요"));
+  assert.ok(src.includes("전체 12가지 기준에 있는 ⑪ 수업·학급 운영 자율성도 Lv.1 이상에서 볼 수 있어요."));
   assert.ok(src.includes("buildSchoolRankCriteriaButtonHelpMessage(question)"));
   // 잠금 본문 순서(기준 목록이 먼저)
   assert.ok(src.includes("return `${SCHOOL_RANK_LOCK_CRITERIA_LINE}\\n\\n${individualSchoolLockedMessage()}`;"));
