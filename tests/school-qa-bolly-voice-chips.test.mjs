@@ -5157,3 +5157,68 @@ test("135회차: #1226 지역 평균≠전형적 학교 경험 · #1229 늘봄�
   assert.equal(t1.data.title, "토스 게임 종료하기 버튼이 모바일에서 안 보여요");
   assert.ok(String(t1.data.message ?? "").includes("「종료하기」 버튼"));
 });
+
+
+
+test("136회차: #1233 같은 학교≠같은 교사 · #1236 업무전담팀 vs 학교업무지원센터 · #1242 비교집단 민감도 · #1245 백분위 간격≠원점수 간격 · #1246 이중 보상 금지 · #1249 지수 0곳≠문항 기록 없음 · 불편·오류 제보 감사 인사", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-28T10:30:00+09:00";
+  // ① #1233
+  resetEdgeHarness();
+  const st1 = await askEdge("시수와 공문 기안 자료가 같은 학교 84곳에서 나왔으니 수업 많은 선생님이 공문도 많이 쓰는지 알 수 있겠죠?", { level: 1, aiLevel: "basic" });
+  assert.equal(st1.data.status, "service_answer");
+  assert.equal(st1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[같은 학교에 포함됐다고 같은 교사가 답한 것은 아니다 — 학교 수준과 개인 수준을 나눈다(닷 훈련 152)]"));
+  assert.ok(String(st1.data.message ?? "").includes("같은 학교의 자료인지 확인한 것과 같은 선생님이 두 질문에 답했는지는 다른 문제예요."));
+  assert.equal(st1.data.follow_ups?.[0]?.label, "같은 선생님인지 확인하는 방법");
+  // ② #1236
+  resetEdgeHarness();
+  const tt1 = await askEdge("전북에 업무전담팀 없는 곳이 많다는데 교육지원청에서도 아무것도 안 도와주나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(tt1.data.status, "service_answer");
+  assert.equal(tt1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[교내 업무전담팀과 교육지원청 학교업무지원센터는 서로 다른 조직이다(닷 훈련 153)]"));
+  assert.ok(String(tt1.data.message ?? "").includes("학교 안에서 업무를 나눠 맡는 교내 업무전담팀과 교육지원청에서 여러 학교의 일을 지원하는 학교업무지원센터는 서로 달라요."));
+  assert.equal(tt1.data.follow_ups?.[0]?.label, "학교업무지원센터 업무 범위");
+  // ③ #1242
+  resetEdgeHarness();
+  const cs1 = await askEdge("어느 지역이 더 부담이 낮아요? 전체 순위와 제가 원하는 학교만 골랐을 때 순위가 반대인데요.", { level: 1, aiLevel: "basic" });
+  assert.equal(cs1.data.status, "service_answer");
+  assert.equal(cs1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[비교하는 학교 집단을 바꾸면 차이의 방향이 달라질 수 있다 — 비교집단 선택 민감도(닷 훈련 154)]"));
+  assert.ok(String(cs1.data.message ?? "").includes("전체 학교를 비교한 결과와 선생님께서 고르신 조건에 맞는 학교만 비교한 결과는 서로 다를 수 있어요."));
+  assert.equal(cs1.data.follow_ups?.[0]?.label, "비교집단이 바뀌면 왜 달라져?");
+  // ④ #1245
+  resetEdgeHarness();
+  const pg1 = await askEdge("B학교가 백분위 85라 A학교 70보다 훨씬 좋은 학교죠? C학교는 90이라 B랑 별 차이 없겠네요?", { level: 1, aiLevel: "basic" });
+  assert.equal(pg1.data.status, "service_answer");
+  assert.equal(pg1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[백분위는 위치, 원점수는 간격 — 백분위 간격과 실제 원점수 간격은 비례하지 않는다(뮤즈 훈련)]"));
+  assert.ok(String(pg1.data.message ?? "").includes("백분위는 같은 연도·같은 지표·같은 비교집단 안에서의 상대 위치이고, 원점수 간격을 그대로 재는 자가 아니에요."));
+  assert.equal(pg1.data.follow_ups?.[0]?.label, "지표 방향 확인");
+  // ⑤ #1246
+  resetEdgeHarness();
+  const dr1 = await askEdge("부산에서 연구학교 2년 했고 승진 가산도 받았는데 전보 가산도 2점 받나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(dr1.data.status, "service_answer");
+  assert.equal(dr1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[같은 경력을 전보와 승진에 두 번 보상하지 않는다 — 부산은 승진 가산 미수령자에게만 전보 가산, 승진 상한은 시도별 차이(뮤즈 시도 전보·교류 보완 48)]"));
+  assert.ok(String(dr1.data.message ?? "").includes("부산은 승진과 관련된 가산점을 부여받지 않은 사람에게만 전보 가산을 줘요 — 같은 경력을 전보와 승진에 두 번 보상하지 않는 구조예요."));
+  assert.equal(dr1.data.follow_ups?.[0]?.label, "승진 연구학교 가산 상한");
+  // ⑥ #1249
+  resetEdgeHarness();
+  const iz1 = await askEdge("30명 이하 학교 점수가 한 곳도 없으면 작은 학교 선생님은 설문에 아무도 참여 안 한 거죠?", { level: 1, aiLevel: "basic" });
+  assert.equal(iz1.data.status, "service_answer");
+  assert.equal(iz1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[지수 산출 학교 0곳 ≠ 문항 기록 없음 — 지수와 문항 집계는 다른 데이터 제품이다(닷 훈련 155)]"));
+  assert.ok(String(iz1.data.message ?? "").includes("분야별 점수를 낸 학교가 없다는 뜻이지, 개별 문항에 응답한 기록까지 모두 없다는 뜻은 아니에요."));
+  assert.equal(iz1.data.follow_ups?.[0]?.label, "30명 이하 학교 자료 읽는 법");
+  // ⑦ 불편·오류 제보 FAQ — 첫머리 감사 인사
+  resetEdgeHarness();
+  const th1 = await askEdge("자꾸 로그인이 풀려 비회원으로 바뀌어요", { level: 1, aiLevel: "basic" });
+  assert.equal(th1.data.status, "service_answer");
+  assert.equal(th1.data.intent, "service_faq");
+  assert.ok(String(th1.data.message ?? "").startsWith("소중한 불편 알려 주셔서 정말 감사해요!"));
+  assert.ok(getAssistantSystems().join("\n").includes("소중한 불편 알려 주셔서 정말 감사해요!"));
+  resetEdgeHarness();
+  const th2 = await askEdge("종료하기 버튼이 모바일에서 안 보여요", { level: 1, aiLevel: "basic" });
+  assert.equal(th2.data.intent, "service_faq");
+  assert.ok(String(th2.data.message ?? "").startsWith("소중한 불편 알려 주셔서 정말 감사해요!"));
+});
