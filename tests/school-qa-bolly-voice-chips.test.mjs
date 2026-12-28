@@ -5215,16 +5215,16 @@ test("136회차: #1233 같은 학교≠같은 교사 · #1236 업무전담팀 vs
   const th1 = await askEdge("자꾸 로그인이 풀려 비회원으로 바뀌어요", { level: 1, aiLevel: "basic" });
   assert.equal(th1.data.status, "service_answer");
   assert.equal(th1.data.intent, "service_faq");
-  assert.ok(String(th1.data.message ?? "").startsWith("불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!"));
-  assert.ok(getAssistantSystems().join("\n").includes("불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!"));
+  assert.ok(String(th1.data.message ?? "").startsWith("불편을 드려 정말 죄송해요. 불편한 점을 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!"));
+  assert.ok(getAssistantSystems().join("\n").includes("불편을 드려 정말 죄송해요. 불편한 점을 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!"));
   resetEdgeHarness();
   const th2 = await askEdge("종료하기 버튼이 모바일에서 안 보여요", { level: 1, aiLevel: "basic" });
   assert.equal(th2.data.intent, "service_faq");
-  assert.ok(String(th2.data.message ?? "").startsWith("불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!"));
+  assert.ok(String(th2.data.message ?? "").startsWith("불편을 드려 정말 죄송해요. 불편한 점을 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!"));
 });
 
 test("v298: 불편 제보 FAQ — 사과·감사·빠른 조치 약속 첫머리 + #2380 설문 제출 45번·#2381 다른 브라우저", async () => {
-  const LEAD = "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!";
+  const LEAD = "불편을 드려 정말 죄송해요. 불편한 점을 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!";
   resetEdgeHarness();
   const s1 = await askEdge("설문 완료했는데 자꾸 제출이 안되고 45번 문항으로 돌아가", { level: 1, aiLevel: "basic" });
   assert.equal(s1.data.status, "service_answer");
