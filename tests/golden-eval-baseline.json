@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-28T16:51:52.813Z",
+ "updatedAt": "2026-12-28T17:00:22.626Z",
  "round": 147,
  "passRatePct": 100,
  "passIds": [
@@ -2803,6 +2803,9 @@
   "R147_1516_QUAL_YEAR",
   "R147_1516_WHERE",
   "R147_1516_EXCHANGE",
-  "R147_1516_NAMES"
+  "R147_1516_NAMES",
+  "R147_1529_UNION_SYNTH",
+  "R147_1529_NATIONAL_MAX",
+  "R147_1529_SUM_GUARD"
  ]
 }
