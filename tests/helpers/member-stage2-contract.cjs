@@ -61,6 +61,7 @@ function approved(read){
   // v2.02.31d(2026-12-28) 긴급: 승급 인증 유지(auth_v2) · 옛 초대링크 AND 잠금+공지 개정.
   'supabase/migrations/20261228020000_participation_auth_v2_promotion_keep_session_v1.sql',
   'supabase/migrations/20261228021000_legacy_invite_recover_lock_and_notice_v1.sql',
+  'supabase/functions/_shared/bot-defense-v1.mjs',
   'supabase/functions/_shared/remote-school-designations-2026.mjs']);
 }
 function beforeUnified(read){
