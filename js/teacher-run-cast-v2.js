@@ -1,4 +1,4 @@
-/* 별빛교직 · 여섯 초등교사의 정년 도전. Original vector puppets, no images or font glyphs. */
+/* 별빛교직 · 네 초등교사의 정년 도전. Original vector puppets, no images or font glyphs. */
 (function(root){
  "use strict";
  const book=[
@@ -6,28 +6,29 @@
     "n": "지민 선생님",
     "role": "신규 교사 · 1학년 담임",
     "card": "아직은 종례만 무사히 마쳐도 한숨 돌린다.",
-    "prop": "그림책",
-    "hobby": "그림책 고르기",
-    "like": "아침 독서",
-    "goal": "해마다 아이들이 한글을 떼는 걸 지켜보고 싶어요.",
-    "enter": "오늘은 누가 읽어 볼까?",
-    "exit": "잘 읽었어. 다음 쪽도 읽어 볼까?",
-    "last": "마지막 책은 아이들이 읽어 줬어요.",
+    "prop": "업무 수첩",
+    "hobby": "수첩 꾸미기",
+    "like": "제때 오는 공문",
+    "goal": "신규라 업무 적다더니, 작년엔 둘이 했대요.",
+    "enter": "인수인계 파일 어디 있어요?",
+    "exit": "내년엔 제가 적어 둘게요.",
+    "last": "인수인계서는 책상 위에 뒀어요.",
     "human": true,
-    "index": 5
+    "index": 5,
+    "reply": "저도 작년에 못 받았어요."
   },
   {
     "n": "현우 선생님",
     "role": "만년 6부장 · 6학년 담임",
     "card": "희망 학년에 늘 저학년을 써 내지만 또 6학년이다.",
-    "prop": "졸업 앨범",
-    "hobby": "학급 사진 찍기",
-    "like": "졸업생의 방문",
-    "goal": "졸업한 아이들이 찾아오면 제가 맞아 주고 싶어요.",
-    "enter": "졸업 앨범 사진, 다 모였어요?",
-    "reply": "한 반만 더 받으면 돼요.",
-    "exit": "마감 전에 보냈네요.",
-    "last": "첫 제자가 꽃을 들고 왔어요.",
+    "prop": "업무분장표",
+    "hobby": "교직원 배구",
+    "like": "빈 시간표",
+    "goal": "희망 학년은 왜 쓰죠? 어차피 또 6학년인데.",
+    "enter": "올해도 제가 6부장이래요.",
+    "reply": "희망은 2학년 쓰셨잖아요.",
+    "exit": "내년엔 1학년 써 볼까요?",
+    "last": "드디어 6학년에서 졸업하네요.",
     "human": true,
     "index": 0
   },
@@ -44,21 +45,6 @@
     "retry": "봉투 사이로 지나세요.",
     "human": false,
     "index": 0
-  },
-  {
-    "n": "수경 선생님",
-    "role": "선배 교사 · 연구부장",
-    "card": "후배의 첫 공개 수업 땐 맨 뒤에서 고개를 끄덕여 준다.",
-    "prop": "수업 수첩",
-    "hobby": "수업 일지 쓰기",
-    "like": "수업 나눔",
-    "goal": "신규 때 받은 도움을 후배들에게 돌려주고 싶어요.",
-    "enter": "공개 수업, 어느 반부터 할까요?",
-    "reply": "제가 먼저 해 볼게요.",
-    "exit": "그날 맨 뒤에 앉아 있을게요.",
-    "last": "오늘은 후배가 제 수업을 보러 왔어요.",
-    "human": true,
-    "index": 1
   },
   {
     "n": "추가 안건",
@@ -79,13 +65,13 @@
     "role": "첫 보직 · 생활부장",
     "card": "부탁을 거절 못 해 덜컥 생활부장을 맡았다.",
     "prop": "상담 수첩",
-    "hobby": "학급 놀이 찾기",
-    "like": "쉬는 시간",
-    "goal": "다퉜던 아이들이 다시 어울려 놀면 힘이 나요.",
-    "enter": "상담할 때 같이 있을까요?",
-    "reply": "네, 옆에 계셔 주세요.",
-    "exit": "내일 두 아이와 얘기해 봐요.",
-    "last": "그때 다툰 둘이 나란히 찾아왔어요.",
+    "hobby": "교무실 간식 고르기",
+    "like": "안건 없는 회의",
+    "goal": "회의 때 고개만 끄덕였는데 제가 맡았어요.",
+    "enter": "상담 끝나면 퇴근해도 되죠?",
+    "reply": "기록은 오늘까지래요.",
+    "exit": "일지까지 다 썼어요.",
+    "last": "이번엔 딱 잘라 거절했어요.",
     "human": true,
     "index": 2
   },
@@ -102,21 +88,6 @@
     "retry": "고리가 벌어질 때 움직이세요.",
     "human": false,
     "index": 2
-  },
-  {
-    "n": "준호 선생님",
-    "role": "체육 전담 첫해",
-    "card": "아침잠이 많아 늘 지각을 간신히 면한다.",
-    "prop": "호루라기",
-    "hobby": "교직원 배구",
-    "like": "운동장 수업",
-    "goal": "체육을 싫어하던 아이가 먼저 공을 잡으면 신나요.",
-    "enter": "버스마다 인원 확인하셨죠?",
-    "reply": "한 번 더 세어 볼게요.",
-    "exit": "다 탔습니다. 출발하죠!",
-    "last": "마지막 수업은 아이들과 한 팀으로 뛰었어요.",
-    "human": true,
-    "index": 3
   },
   {
     "n": "인원 점검",
@@ -139,11 +110,11 @@
     "prop": "커피 두 잔",
     "hobby": "교실 화분 가꾸기",
     "like": "동학년 수다",
-    "goal": "동학년과 다음 수업을 짜는 게 아직도 재밌어요.",
-    "enter": "커피 한잔하세요.",
-    "reply": "고마워요. 곧 끝나요.",
-    "exit": "오늘은 제가 커피 살게요.",
-    "last": "오늘은 옆 반에서 커피를 가져왔네요.",
+    "goal": "육아 시간 쓰는 날마다 회의를 잡네요.",
+    "enter": "오늘은 일찍 가시죠?",
+    "reply": "퇴근 직전에 결재가 돌아왔어요.",
+    "exit": "남은 일은 내일 해요.",
+    "last": "오늘은 제시간에 퇴근해요.",
     "human": true,
     "index": 4
   },
@@ -163,22 +134,29 @@
   }
 ];
  const teachers=book.filter(c=>c.human);
- const people=book.filter(c=>c.human).sort((a,b)=>a.index-b.index).map(c=>[c.n,c.role,c.enter,c.exit]);
- const chapters=book.filter(c=>!c.human).map((b,i)=>({...b,name:b.n,quote:b.enter,friend:people[i],partner:book[2*i+1]}));
+ const people=teachers.map(c=>[c.n,c.role,c.enter,c.exit]);
+ // Chapter positions and portrait IDs are independent of the four menu slots.
+ const partners=[teachers[1],teachers[0],teachers[2],teachers[1],teachers[3]];
+ const scenes=[["회의 자료는 다 읽으셨죠?","방금 단톡방에 올라왔는데요.","다음 회의 날짜만 잡았네요."],["버스 결재가 또 반려됐어요.","견적서도 다시 받아야 해요?","이제야 출발하겠네요."]];
+ const chapters=book.filter(c=>!c.human).map((b,i)=>{
+   const partner=partners[i], lines=i===1?scenes[0]:i===3?scenes[1]:[partner.enter,partner.reply,partner.exit];
+   return {...b,name:b.n,quote:b.enter,partner,lines};
+ });
  function storyFrame(p,t,hero=teachers[0]){
    const i=p.index,b=chapters[i],a=b.partner,age=t-p.start;
    // A teacher can lead their own scene. A colleague then answers.
-   const responder=hero===a?teachers[0]:hero;
+   const responder=hero===a?teachers.find(x=>x!==a):hero;
+   const [opening,reply,closing]=b.lines;
    if(p.warning)return {who:b,heading:"!  "+b.n+"  ·  "+b.move,line:b.enter};
    if(p.boss&&i===4&&age<8.5){
-     if(age<5)return {who:a,heading:a.n,line:a.enter};
-     return {who:responder,heading:responder.n,line:a.reply};
+     if(age<5)return {who:a,heading:a.n,line:opening};
+     return {who:responder,heading:responder.n,line:reply};
    }
    if(p.boss)return null;
-   if(p.rest&&p.end-t<=2.5)return {who:a,heading:a.n,line:a.exit};
-   if(p.rest)return {who:hero,heading:hero.n,line:["","회의 전에 물 좀 마실게요.","상담 기록부터 정리할게요.","명단은 제가 챙길게요."][i]};
-   if(age<3.4)return {who:a,heading:a.n,line:a.enter};
-   if(age<6.9)return {who:responder,heading:responder.n,line:a.reply};
+   if(p.rest&&p.end-t<=2.5)return {who:a,heading:a.n,line:closing};
+   if(p.rest)return {who:hero,heading:hero.n,line:["","회의 전에 물 좀 마실게요.","상담 기록부터 정리할게요.","결재는 제가 올릴게요."][i]};
+   if(age<3.4)return {who:a,heading:a.n,line:opening};
+   if(age<6.9)return {who:responder,heading:responder.n,line:reply};
    return null;
  }
  const tints=["#ff906a","#fb89be","#65d6f0","#ffcb60","#c897ff","#60e3c4"];
@@ -217,15 +195,11 @@
    poly(ivory,-12,13,0,27,12,13);
    disk(0,-10,29,hair);disk(0,-4,24,skin,ink,23);
    pair(()=>disk(24,-1,4,skin));
-   if(i===1){poly(hair,-26,-5,-22,-28,6,-35,25,-22,25,-9,4,-22,-11,-14);arc("#bca1ad",-20,-17,-16,-24,-5,-26);}
-   else poly(hair,-26,-7,-24,-24,-13,-32,8,-32,24,-23,26,-5,14,-13,8,-21,-1,-13,-1,-19,-11,-12,-18,-12);
+   poly(hair,-26,-7,-24,-24,-13,-32,8,-32,24,-23,26,-5,14,-13,8,-21,-1,-13,-1,-19,-11,-12,-18,-12);
    eyes(-3);arc(ink,-4,6,0,10,4,6);
-   if(i===1){pair(()=>disk(10,-3,7,null,ink));arc(ink,-3,-3,0,-5,3,-3);}
-   if(i===3){disk(0,-30,26,a,ink,11);poly(gold,-25,-26,5,-29,33,-24,4,-20,-25,-21);}
    if(i===2)disk(19,-21,5,a);
    if(i===0){poly(hair,-24,-16,-18,-36,-7,-31,2,-40,12,-31,25,-31,24,-15,4,-21,-9,-14);}
-   if(i===3){arc(ivory,-11,17,0,43,11,17);disk(0,32,5,"#f4f7fa");poly(ivory,0,28,11,26,11,30,3,33);}
-   else if(i===4){
+   if(i===4){
     function mug(x,y){
       disk(x+7,y,4,null,ivory);
       poly(ivory,x-8,y-6,x+7,y-6,x+5,y+7,x-6,y+7);

@@ -8645,6 +8645,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 383,
+      "version": "v2.02.36",
+      "name": "별빛 사이로 달리는 코트",
+      "scope": "별빛 사이로 달리는 코트 · 별빛교직에서 학교 난이도에 따라 평소와 고비 때의 탄막이 달라집니다. 지민·현우·민서·은정 선생님 중 한 명을 고르고 ＋ 표시가 있는 커피·간식·교권 보호막·방학을 주워 정년까지 달려 보세요. 기존 티쳐런과 공식 보상은 그대로입니다.",
+      "scope_type": "teacher-run-starlight-local",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v202236-starlight-patterns",
+      "baseline_sha": "9a49827d8b172f34ff200b73f9171b4d72782b1d",
+      "dependencies": [
+        "v2.02.35"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

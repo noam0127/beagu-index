@@ -138,6 +138,31 @@
       }
       c.restore();
     }
+    function supply(c,d){
+      c.save();c.translate(d.x,d.y);
+      const ink="#08333b",mint="#8effd6",cream="#fff4ce";
+      circle(c,0,0,20,"#67ffcd26");
+      polygon(c,[-9,-15,9,-15,16,-8,16,8,9,15,-9,15,-16,8,-16,-8],ink,mint,2);
+      if(d.id==="shield"){
+        polygon(c,[-9,-6,0,-10,9,-6,8,2,5,7,0,11,-5,7,-8,2],mint,cream);
+        polygon(c,[0,-7,6,-4,5,2,0,8],"#2b98ad");
+      }else if(d.id==="coffee"){
+        circle(c,7,0,5,cream);circle(c,7,0,3,ink);
+        polygon(c,[-10,-5,6,-5,4,7,-7,7],cream);
+        c.fillStyle="#bb6945";c.fillRect(-8,-4,12,3);
+        c.fillStyle=mint;c.fillRect(-6,-10,2,4);c.fillRect(0,-11,2,4);
+      }else if(d.id==="snack"){
+        circle(c,0,0,10,"#ffc476");
+        for(const [x,y] of [[0,-5],[-4,1],[5,1],[1,6]])circle(c,x,y,1.9,"#7a3932");
+      }else{
+        circle(c,0,-1,7,"#ffce63");
+        for(let j=0;j<8;j++){c.rotate(Math.PI/4);c.fillStyle=cream;c.fillRect(-1,-11,2,2);}
+        c.fillStyle=mint;c.fillRect(-9,7,18,2);
+      }
+      circle(c,12,-12,7,mint);c.fillStyle=ink;
+      c.fillRect(8,-13,8,2);c.fillRect(11,-16,2,8);
+      c.restore();
+    }
     function draw(game,hero=root.TeacherCast.teachers[0]) {
       const {s,path} = game, p=s.phase,c=ctx;
       if(lastSky!==p.index){backdrop=sky(p.index);lastSky=p.index;}
@@ -181,6 +206,13 @@
         const x=path(s.time);
         for(const d of [-1,1])polygon(c,[x+d*14,HOME,x+d*20,HOME-4,x+d*20,HOME+4],"#9cffdf");
       }
+      if(s.cue){
+        c.save();c.translate(s.cue.x,86);
+        c.strokeStyle="#ffb788";c.setLineDash([5,5]);c.lineWidth=1.5;
+        c.beginPath();c.moveTo(0,9);c.lineTo(0,99);c.stroke();
+        polygon(c,[-7,-6,7,-6,0,5],"#ffb37d");c.restore();
+      }
+      if(s.drop)supply(c,s.drop);
       for(const b of s.shots)if(b.x>-10&&b.x<W+10&&b.y>-10&&b.y<H+10) {
         if(b.y < 63 && (frame || (p.boss && Math.abs(b.x-180)<38))) c.globalAlpha=.22;
         stationery(b,s.time);c.globalAlpha=1;
@@ -188,7 +220,9 @@
       for(const f of s.sparks){
         const age=(s.tick-f.start)/28;
         c.globalAlpha=1-age;
-        if(f.kind==="graze")star(c,f.x,f.y-age*13,7,"#fff0a6");
+        if(f.kind==="pickup"){
+          for(let i=0;i<6;i++)star(c,f.x+(18+age*23)*Math.cos(i*TAU/6),f.y+(18+age*23)*Math.sin(i*TAU/6),4,"#89ffdf");
+        }else if(f.kind==="graze")star(c,f.x,f.y-age*13,7,"#fff0a6");
         else{
           c.strokeStyle=f.kind==="hit"?"#ff837a":"#8bffeb";c.lineWidth=3;
           c.beginPath();c.arc(f.x,f.y,8+age*30,0,TAU);c.stroke();

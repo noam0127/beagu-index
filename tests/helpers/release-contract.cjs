@@ -219,13 +219,13 @@ function reverseSemesterEntry(h,p,v){
  if(!['teacher-run.html','teacher-run-4-preview.html'].includes(p)||compare(v,'v2.02.34')<0)return h;
  const edits=[
   ["<link rel=\"stylesheet\" href=\"styles/beagu-page-layout-v1.css\">\n", [
-   "<link rel=\"stylesheet\" href=\"styles/teacher-run-semester-v1.css?v=6\">\n"
+   "<link rel=\"stylesheet\" href=\"styles/teacher-run-semester-v1.css?v=8\">\n"
   ].join(""), "", "</head>\n"],
   ["<script src=\"js/run4-official-client-v1.js?v=12309-session\"></script>\n", [
-   "<script src=\"js/teacher-run-cast-v2.js?v=6\"></script>\n",
-   "<script src=\"js/teacher-run-semester-v1.js?v=5\"></script>\n",
-   "<script src=\"js/teacher-run-stars-v1.js?v=6\"></script>\n",
-   "<script src=\"js/teacher-run-semester-ui-v1.js?v=6\"></script>\n"
+   "<script src=\"js/teacher-run-cast-v2.js?v=8\"></script>\n",
+   "<script src=\"js/teacher-run-semester-v1.js?v=8\"></script>\n",
+   "<script src=\"js/teacher-run-stars-v1.js?v=8\"></script>\n",
+   "<script src=\"js/teacher-run-semester-ui-v1.js?v=8\"></script>\n"
   ].join(""), "", "<script>\n"],
   ["}\n", [
    "const classicTitle = document.title;\n",
