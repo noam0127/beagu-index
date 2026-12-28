@@ -41,11 +41,13 @@
   };
   if (dismissedToday()) { window.__beaguMemberFixPopupPending = false; return; }
   window.__beaguMemberFixPopupPending = true;
-  let finished = false;
+  let finished = false, openingFinder = false;
   const finish = () => {
     if (finished) return;
     finished = true;
     window.__beaguMemberFixPopupPending = false;
+    // v2.02.33: 「회원번호 찾기 →」로 닫을 때는 다음 안내 팝업(beaguGuidePopup)을 겹쳐 띄우지 않는다.
+    if (openingFinder) return;
     window.dispatchEvent(new Event('beagu:member-fix-popup-done'));
   };
   const shut = () => { if (dialog.open) dialog.close(); };
@@ -72,7 +74,7 @@
       setTimeout(openFinder, 120);
     }
   }
-  find?.addEventListener('click', () => { shut(); openFinder(); });
+  find?.addEventListener('click', () => { openingFinder = true; shut(); openFinder(); });
   dialog.addEventListener('close', finish);
   // 배경(바깥) 탭으로도 닫는다 — 팝업이 뒤의 링크 탭을 가로채지 않도록.
   dialog.addEventListener('click', (event) => { if (event.target === dialog) shut(); });

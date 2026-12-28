@@ -25,6 +25,8 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.33 핫픽스: home 회원번호 찾기 팝업 스크립트 캐시 키를 20261228-v202233으로 올렸다 — 이전 키로 되돌린다.
+ {const k='js/beagu-member-fix-popup-v1.js?v=20261228-v202233"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233 member-fix-popup reference');h=h.replace(k,'js/beagu-member-fix-popup-v1.js?v=20261228-v202232b"');}}
  // v2.02.32b 로컬 배치 31차: home 회원번호 찾기 팝업 스크립트 캐시 키를 20261228-v202232b로 올렸다 — 이전 키로 되돌린다.
  {const k='js/beagu-member-fix-popup-v1.js?v=20261228-v202232b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202232b member-fix-popup reference');h=h.replace(k,'js/beagu-member-fix-popup-v1.js?v=20261228-v202232"');}}
  // v2.02.32 로컬 배치 30차: home 회원번호 찾기 팝업 스크립트 캐시 키만 되돌린다.
@@ -48,6 +50,8 @@ function restoreUnifiedHome(h){
  // v2.02.31f 로컬 배치 29차(승진가산점 확정 추가 자료 Lv.1): 주제 행·피드 스크립트 캐시 키와 새 스크립트 한 줄을 되돌린다.
  {const k='js/personal-discovery-ui-v1.js?v=20261228-v202231f"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202231f personal feed reference');h=h.replace(k,'js/personal-discovery-ui-v1.js?v=20261227-v202230c"');}}
  {const k='js/beagu-home-topic-rows-v1.js?v=20261228-v202231f"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202231f topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261227-v202230c"');}}
+ // v2.02.33 핫픽스: 승진가산점 확정 추가 자료 스크립트 캐시 키를 20261228-v202233으로 올렸다 — 이전 키로 되돌린 뒤, 아래 v202231f 단계가 다시 제거한다.
+ {const s='<script defer src="js/promotion-designation-extended-v1.js?v=20261228-v202233"></script>\n';if(h.includes(s)){assert.equal(h.split(s).length,2,'single v202233 promotion extended script');h=h.replace(s,'<script defer src="js/promotion-designation-extended-v1.js?v=20261228-v202231f"></script>\n');}}
  {const s='<script defer src="js/promotion-designation-extended-v1.js?v=20261228-v202231f"></script>\n';if(h.includes(s)){assert.equal(h.split(s).length,2,'single v202231f promotion extended script');h=h.replace(s,'');}}
  {const k='js/personal-discovery-ui-v1.js?v=20261227-v202230c"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202230c personal feed reference');h=h.replace(k,'js/personal-discovery-ui-v1.js?v=20261227-v202230b"');}}
  {const k='js/beagu-home-topic-rows-v1.js?v=20261227-v202230c"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202230c topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261227-v202230a"');}}

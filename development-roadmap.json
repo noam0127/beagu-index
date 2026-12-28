@@ -8576,6 +8576,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 380,
+      "version": "v2.02.33",
+      "name": "승진의 길을 잇는 코트",
+      "scope": "승진의 길을 잇는 코트 · 승진가산점 확정 추가 자료 496개교 Lv.1 게이트가 실웹에서도 동작하도록 확정 자료 스크립트가 전역 SUPABASE_URL을 우선 읽고 정확한 프로젝트 주소로 연결되게 고칩니다. 홈 첫 팝업에서 「회원번호 찾기 →」를 눌러 전용 창을 열 때 다음 안내 팝업이 그 위에 겹쳐 뜨지 않도록 했으며, 두 스크립트의 캐시 키를 20261228-v202233으로 올렸습니다. 서버·DB 변경은 없습니다.",
+      "scope_type": "hotfix-promotion-extended-lv1-url-guide-popup",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v202233-hotfix",
+      "baseline_sha": "f0d8b50bc191d514163e39d850d19018201ff437",
+      "dependencies": [
+        "v2.02.32"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

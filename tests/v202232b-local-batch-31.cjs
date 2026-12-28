@@ -86,8 +86,8 @@ for (const page of ['school-qa.html', 'index.html']) {
 {
   const withWidget = htmlFiles.filter(f => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232b'));
   const withNotice = htmlFiles.filter(f => read(f).includes('js/beagu-home-notice-public-v1.js?v=20261228-v202232b'));
-  check('캐시 키: 위젯 JS 로더 45쪽 · 공지 스크립트 40쪽 · home 팝업 1쪽', withWidget.length === 45 && withNotice.length === 40 && read('home.html').includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202232b'), { withWidget: withWidget.length, withNotice: withNotice.length });
-  check('캐시 키: 옛 키(위젯 JS·공지·팝업) 남지 않음', !htmlFiles.some(f => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232"') || read(f).includes('js/beagu-home-notice-public-v1.js?v=20261228-v202232"') || read(f).includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202232"')));
+  check('캐시 키: 위젯 JS 로더 45쪽 · 공지 스크립트 40쪽 · home 팝업 1쪽(v202233 핫픽스)', withWidget.length === 45 && withNotice.length === 40 && read('home.html').includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202233'), { withWidget: withWidget.length, withNotice: withNotice.length });
+  check('캐시 키: 옛 키(위젯 JS·공지·팝업) 남지 않음', !htmlFiles.some(f => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232"') || read(f).includes('js/beagu-home-notice-public-v1.js?v=20261228-v202232"') || read(f).includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202232"') || read(f).includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202232b"')));
 }
 
 console.log('PASS v202232b local batch 31 — 볼리 깜빡임·노트북·상태 요약·모바일 만화 대화창·종이비행기·회원번호 찾기 3갈래 (' + pass + ' checks, fail ' + fail + ')');
