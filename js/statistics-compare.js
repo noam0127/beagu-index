@@ -2,14 +2,22 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const LIMIT = 5;
+  // v2.02.33b(로컬 배치 33차): 비교 칸은 기본 2칸 · 스토어 「비교 칸 확장권」(1칸 80개 · 최대 3회)으로 최대 5칸(학교/지역 공용).
+  const BASE_LIMIT = 2;
+  const MAX_LIMIT = 5;
+  function slotLimit(){
+    const api=window.BeaguCompareSlots;
+    const n=api&&Number(api.slots);
+    return Number.isFinite(n)?Math.max(BASE_LIMIT,Math.min(MAX_LIMIT,n)):BASE_LIMIT;
+  }
+  function slotStoreHint(){ return '스토어의 「비교 칸 확장권」(1칸 80개)으로 최대 5칸까지 늘릴 수 있어요.'; }
   const YEARS = [2023, 2024, 2025, 2026];
   const collator = new Intl.Collator('ko-KR', { numeric:true, sensitivity:'base' });
   const state = { directory:new Map(), schools:[], snapshot:new Map(), snapshotReady:false,
     ready:false, selected:[], restored:false, questionCatalog:null,
     public2026:new Map(), public2026Checked:new Set(), public2026Loading:new Set(), public2026Error:new Set(),
     approvedBySchool:new Map(), approvedLoading:new Set(), sessionToken:'',
-    authLevel:0, authProvisional:false, authEpoch:0 };
+    authLevel:0, authProvisional:false, authEpoch:0, pendingUrlTokens:[] };
   const elements = {
     search:$('searchInput'), suggestions:$('compareSuggestions'),
     selections:$('compareSelections'), table:$('compareTable'),
@@ -179,13 +187,26 @@
     if (state.restored) return;
     state.restored=true;
     const raw=new URLSearchParams(window.location.search).get('compare') || '';
-    for (const token of raw.split(',').slice(0,LIMIT)) {
+    state.pendingUrlTokens = raw.split(',').filter(Boolean).slice(0,MAX_LIMIT);
+    applyPendingUrlTokens();
+  }
+  // 현재 칸 수(slotLimit)만큼만 URL의 비교 대상을 되살린다. 확장권으로 칸이 늘면 남은 토큰을 이어서 되살린다.
+  function applyPendingUrlTokens(){
+    if(!state.ready || !state.pendingUrlTokens.length) return;
+    const limit=slotLimit();
+    const left=[];
+    for (const token of state.pendingUrlTokens) {
       const pair=/^([A-Z0-9]{7}):(2023|2024|2025|2026)$/.exec(token);
       if (!pair || !state.directory.has(pair[1]) || selectedPair(pair[1],Number(pair[2]))) continue;
+      if (state.selected.length>=limit) { left.push(token); continue; }
       state.selected.push({id:pair[1], year:Number(pair[2])});
     }
+    state.pendingUrlTokens = left;
     // Discard unknown school IDs / invalid years instead of reflecting untrusted URL content.
-    if (raw && encodeSelection()!==raw) updateUrl();
+    if (!left.length) {
+      const raw=new URLSearchParams(window.location.search).get('compare') || '';
+      if (raw && encodeSelection()!==raw) updateUrl();
+    }
   }
   function addSchool(schoolId, preferredYear) {
     if (!state.ready) { notice('학교 목록을 불러온 뒤 추가할 수 있습니다.'); return false; }
@@ -194,7 +215,7 @@
     const year=YEARS.includes(Number(preferredYear)) ? Number(preferredYear) : currentYear();
     if (!school) { notice('학교 목록에서 해당 학교를 찾을 수 없습니다.'); return false; }
     if (selectedPair(id,year)) { notice('이미 같은 학교·연도가 비교표에 있습니다. 다른 연도를 선택할 수 있습니다.'); return false; }
-    if (state.selected.length>=LIMIT) { notice('비교표에는 최대 5개의 학교·연도 조합을 추가할 수 있습니다.'); return false; }
+    if (state.selected.length>=slotLimit()) { notice('비교표는 지금 '+slotLimit()+'칸까지예요. '+slotStoreHint()); return false; }
     state.selected.push({id,year});
     notice(school.school_name+' ('+year+'년)을 비교표에 추가했습니다.');
     sync();
@@ -261,10 +282,23 @@
         make('div',labelForSchool(school),'compare-selection-subtitle'),yearLabel);
       fragment.append(card);
     });
+    // v2.02.33b: 아직 안 열린 3~5번째 칸은 스토어 확장권 안내 카드로 잠가 둔다.
+    const limit=slotLimit();
+    for (let slot=limit+1; slot<=MAX_LIMIT; slot++) {
+      const locked=make('article',null,'compare-selection compare-selection-locked');
+      locked.dataset.compareLockedSlot=String(slot);
+      locked.append(
+        make('strong','🔒 '+(slot)+'번째 비교 칸','compare-locked-title'),
+        make('p','스토어의 「비교 칸 확장권」(+1칸 · 80개)으로 열 수 있어요.','compare-locked-note'));
+      const link=make('a','스토어에서 비교 칸 늘리기 →','compare-locked-link');
+      link.href='store.html#storeSlots';
+      locked.append(link);
+      fragment.append(locked);
+    }
     // Show only schools the user actually selected; no empty slot cards.
     elements.selections.append(fragment);
     elements.selections.querySelectorAll('.compare-selection-year select').forEach(select=>window.BeaguRotary?.attachSelect(select));
-    elements.count.textContent=state.selected.length+' / '+LIMIT+' 선택';
+    elements.count.textContent=state.selected.length+' / '+limit+' 선택';
     elements.clear.disabled=!state.selected.length;
     elements.copy.disabled=!state.selected.length;
   }
@@ -809,14 +843,14 @@
       for (const school of matches) {
         const year=nextAvailableYear(school.school_id);
         const already=year===null;
-        const full=state.selected.length>=LIMIT;
+        const full=state.selected.length>=slotLimit();
         const item=button(null,'compare-suggestion',()=>{
           if(year!==null && addSchool(school.school_id,year)){ elements.suggestions.hidden=true; }
         },school.school_name+(year!==null?' '+year+'년':'')+' 비교에 추가');
         item.disabled=already||full;
         const title=make('span',null,'compare-suggestion-main');
         title.append(make('strong',school.school_name),make('small',labelForSchool(school)));
-        const action=make('span',already?'모든 연도 추가됨':full?'5개 선택됨':'＋ '+year+'년 추가','compare-suggestion-add');
+        const action=make('span',already?'모든 연도 추가됨':full?(slotLimit()+'칸 선택됨 · 스토어에서 확장'):'＋ '+year+'년 추가','compare-suggestion-add');
         item.append(title,action);
         elements.suggestions.append(item);
       }
@@ -837,7 +871,13 @@
   }
   document.addEventListener('visibilitychange',refreshVisible2026);
   window.setInterval(refreshVisible2026,60000);
-  window.BeaguStatisticsCompare={ add:addSchool };
+  window.BeaguStatisticsCompare={ add:addSchool, slotLimit, maxSlots:MAX_LIMIT };
+  // 스토어 확장권 구매·로그인 변화로 칸 수가 바뀌면 잠긴 칸 카드와 URL 대기 토큰을 다시 그린다.
+  window.addEventListener('beagu:compare-slots',()=>{
+    if(!state.ready)return;
+    applyPendingUrlTokens();
+    sync();
+  });
   function consumeStatisticsReady(event){
     const detail=event.detail||{};
     if(detail.snapshotOnly===true){

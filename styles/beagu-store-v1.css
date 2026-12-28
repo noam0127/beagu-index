@@ -158,3 +158,28 @@ body.beagu-page-store main#main-content { max-width: 880px; margin-inline: auto;
 .beagu-store-inventory-item .beagu-store-btn{width:100%;margin-top:auto;min-height:38px;font-size:13px;padding:6px 10px}
 .beagu-store-inventory-empty{margin:0;padding:12px 14px;border:1px dashed #c5d6f3;border-radius:14px;background:#f8fbff;font-size:13px;line-height:1.6;color:#42566f;word-break:keep-all}
 .beagu-store-inventory .beagu-store-feedback{margin:8px 0 0}
+
+/* v2.02.33b(로컬 배치 33차) 신규 스토어 3종 — 비교 칸 확장권 · 볼리 질문권 · 피드카드 은은한 꾸미기 */
+.beagu-store-extras-grid{display:flex;flex-direction:column;gap:18px}
+.beagu-store-extras-group{display:flex;flex-direction:column;gap:10px}
+.beagu-store-extra-card .beagu-store-preview{align-items:stretch}
+.beagu-store-extra-preview{display:flex;align-items:center;justify-content:center;gap:6px;min-height:78px;padding:12px;border-radius:12px;background:linear-gradient(180deg,#f7faff,#eef4fc);border:1px solid #dde7f4;flex-wrap:wrap;text-align:center}
+.beagu-store-slot-preview .beagu-store-slot-pip{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;border:1px dashed #b9c9de;background:#fff;color:#8797ad;font-size:12px;font-weight:750}
+.beagu-store-slot-preview .beagu-store-slot-pip.is-open{border:1px solid #2f65c8;background:#2f65c8;color:#fff}
+.beagu-store-slot-caption{flex:1 1 100%;font-size:11.5px;font-weight:650;color:#52657a}
+.beagu-store-ticket-preview{flex-direction:column;gap:2px}
+.beagu-store-ticket-count{font-size:20px;font-weight:800;color:#183153;letter-spacing:-.02em}
+.beagu-store-ticket-note{font-size:11.5px;font-weight:650;color:#52657a}
+.beagu-store-deco-apply{margin-top:12px;padding:12px;border:1px solid #d9e4f3;border-radius:12px;background:#f8fbff}
+.beagu-store-deco-apply-label{display:block;margin:0 0 6px;font-size:12.5px;font-weight:750;color:#24466f}
+.beagu-store-deco-search{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #c9d8ec;border-radius:10px;font:inherit;font-size:14px;background:#fff;color:#172b4d;min-height:44px}
+.beagu-store-deco-search-results{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.beagu-store-deco-result{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #d7e3f2;border-radius:10px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:#183153}
+.beagu-store-deco-result:hover{border-color:#a9c0e2;background:#f4f8ff}
+.beagu-store-deco-result-name{font-size:13.5px;font-weight:750}
+.beagu-store-deco-result-sub{font-size:11.5px;color:#61738c}
+.beagu-store-deco-search-empty{margin:2px 0 0;font-size:12px;color:#61738c}
+.beagu-store-deco-active{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.beagu-store-deco-active-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 10px;border:1px solid #dce6f3;border-radius:10px;background:#fff}
+.beagu-store-deco-active-school{font-size:13px;font-weight:750;color:#183153}
+.beagu-store-deco-active-meta{font-size:11.5px;color:#52657a}

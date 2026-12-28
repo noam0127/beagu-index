@@ -23,9 +23,25 @@
   const inventoryBollyGrid = document.getElementById('storeInventoryBollyGrid');
   const inventoryEmpty = document.getElementById('storeInventoryEmpty');
   const inventoryFeedback = document.getElementById('storeInventoryFeedback');
+  // v2.02.33b(로컬 배치 33차) 신규 스토어 3종 — 비교 칸 확장권 · 볼리 질문권 · 피드카드 은은한 꾸미기
+  const extrasGrid = document.getElementById('storeExtras');
+  const compareSlotGrid = document.getElementById('storeCompareSlotGrid');
+  const ticketGrid = document.getElementById('storeTicketGrid');
+  const decoGrid = document.getElementById('storeDecoGrid');
+  const inventorySlotGroup = document.getElementById('storeInventorySlotGroup');
+  const inventorySlotsNote = document.getElementById('storeInventorySlotsNote');
+  const inventoryTicketGroup = document.getElementById('storeInventoryTicketGroup');
+  const inventoryTicketGrid = document.getElementById('storeInventoryTicketGrid');
+  const inventoryDecoGroup = document.getElementById('storeInventoryDecoGroup');
+  const inventoryDecoGrid = document.getElementById('storeInventoryDecoGrid');
+  const decoApplyPanel = document.getElementById('storeDecoApplyPanel');
+  const decoApplyFor = document.getElementById('storeDecoApplyFor');
+  const decoSearchInput = document.getElementById('storeDecoSearchInput');
+  const decoSearchResults = document.getElementById('storeDecoSearchResults');
+  const decoActiveList = document.getElementById('storeDecoActiveList');
   if (!grid || !ebookGrid || !catalog) return;
 
-  const state = { token: '', summary: null, guest: false, busy: false };
+  const state = { token: '', summary: null, guest: false, busy: false, decoItemId: '', schoolDirectory: [], schoolDirectoryPromise: null };
   const fmt = (n) => Number(n || 0).toLocaleString('ko-KR');
   // v2.02.31a: 네온 스매시(card_neon_smash)는 Lv.3(경험치 400 EXP)부터 구매·적용할 수 있다.
   // 서버(beagu_store_purchase_v1 · beagu_store_equip_v1)가 LEVEL3_REQUIRED로 막고, 화면은 그 응답과 레벨을 그대로 안내한다.
@@ -238,7 +254,7 @@
     state.token = getToken();
     if (!/^[a-f0-9]{64}$/.test(state.token)) {
       state.summary = null;
-      renderAccount(); renderDesigns(); renderBolly(); renderInventory();
+      renderAccount(); renderDesigns(); renderBolly(); renderExtras(); renderInventory();
       return;
     }
     const res = await api('store_summary');
@@ -248,7 +264,7 @@
       state.summary = null;
       if (res.status === 401) setFeedback('로그인 상태가 만료되었어요. 회원증에서 다시 로그인해 주세요.', true);
     }
-    renderAccount(); renderDesigns(); renderBolly(); renderInventory();
+    renderAccount(); renderDesigns(); renderBolly(); renderExtras(); renderInventory();
   }
 
   async function purchase(itemId) {
@@ -385,6 +401,7 @@
       if (inventoryCardGroup) inventoryCardGroup.hidden = true;
       if (inventoryBollyGroup) inventoryBollyGroup.hidden = true;
       if (inventoryEmpty) inventoryEmpty.hidden = true;
+      renderInventoryExtras();
       return;
     }
     if (inventoryGuest) inventoryGuest.hidden = true;
@@ -397,7 +414,8 @@
     if (inventoryBollyGrid) inventoryBollyGrid.replaceChildren(...bolly.map((it) => inventoryTile(it, INVENTORY_BOLLY_KIND)));
     if (inventoryCardGroup) inventoryCardGroup.hidden = cards.length === 0;
     if (inventoryBollyGroup) inventoryBollyGroup.hidden = false;
-    if (inventoryEmpty) inventoryEmpty.hidden = cards.length > 0 || bolly.length > 1;
+    if (inventoryEmpty) inventoryEmpty.hidden = cards.length > 0 || bolly.length > 1 || compareSlotUnlocks() > 0 || questionTicketCount() > 0 || ownedDecoIds().length > 0;
+    renderInventoryExtras();
   }
   if (inventorySection) inventorySection.addEventListener('click', (event) => {
     const btn = event.target.closest('button[data-inventory-action]');
@@ -405,6 +423,9 @@
     const act = btn.dataset.inventoryAction, itemId = btn.dataset.itemId;
     if (act === 'equip-card') void equip(itemId);
     if (act === 'equip-bolly') void equipBolly(itemId);
+    // v2.02.33b: 질문권 사용 · 꾸미기 학교 적용 고르기
+    if (act === 'use-ticket') void useQuestionTicket();
+    if (act === 'pick-deco') pickDecoItem(itemId);
   });
   // 앵커 #inventory 로 들어온 경우(위젯 HUD 링크) 섹션으로 포커스까지 옮긴다.
   function focusInventory() {
@@ -525,9 +546,434 @@
     })();
   });
 
+
+  /* ---------- v2.02.33b(로컬 배치 33차) 신규 스토어 3종 ----------
+   *  ① 비교 칸 확장권: 학교·지역 비교 공용 2→5칸 (1칸 80개 · 최대 3회)
+   *  ② 볼리 질문권: 보관형 · 「사용하기」로 오늘 볼리 질문 한도 +5회 (30개)
+   *  ③ 피드카드 은은한 꾸미기: 인벤토리 보관 → 학교 검색·적용 → 모두의 피드 7일 (50/50/80개)
+   *  권위는 서버(store_summary · store_purchase · store_use_question_ticket · store_apply_card_deco)다. */
+  const SCHOOL_DIRECTORY_URL = 'data/public-compare-school-directory-v1.json';
+  function compareSlotUnlocks() {
+    const raw = state.summary ? (state.summary.compare_slot_unlocks ?? (typeof state.summary.compare_slots === 'number' ? state.summary.compare_slots - 2 : 0)) : 0;
+    const n = Number(raw);
+    return Number.isFinite(n) ? Math.max(0, Math.min(3, n)) : 0;
+  }
+  function compareSlotCount() { return 2 + compareSlotUnlocks(); }
+  function questionTicketCount() {
+    const n = Number(state.summary ? (state.summary.question_tickets ?? 0) : 0);
+    return Number.isFinite(n) ? Math.max(0, n) : 0;
+  }
+  function decoPlacements() {
+    const list = state.summary && Array.isArray(state.summary.feed_card_decoration_placements) ? state.summary.feed_card_decoration_placements : [];
+    return list.filter((p) => p && typeof p.school_id === 'string' && typeof p.deco_id === 'string' && (!p.expires_at || Date.parse(p.expires_at) > Date.now()));
+  }
+  function decoPlacementFor(itemId) { return decoPlacements().find((p) => p.deco_id === itemId) || null; }
+  function ownedDecoIds() { return catalog.feedDecos.filter((d) => serverItem(d.id)?.owned === true).map((d) => d.id); }
+  function daysLeftText(expiresAt) {
+    const t = Date.parse(expiresAt);
+    if (!Number.isFinite(t)) return '';
+    const days = Math.max(0, Math.ceil((t - Date.now()) / 86400000));
+    const until = new Date(t);
+    const dateText = until.getFullYear() + '-' + String(until.getMonth() + 1).padStart(2, '0') + '-' + String(until.getDate()).padStart(2, '0');
+    return 'D-' + days + ' · ' + dateText + '까지';
+  }
+  function newRequestId() {
+    try { if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID(); } catch (_) {}
+    return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+  function buildDecoDemo(deco, lineText) {
+    const demo = el('div', 'beagu-card-deco-preview');
+    demo.setAttribute('data-card-deco', deco.id);
+    demo.append(el('span', 'beagu-card-deco-preview-name', deco.name), el('span', 'beagu-card-deco-preview-sub', lineText || '2026 종합 84.2점'));
+    const box = el('span', 'beagu-card-deco');
+    box.setAttribute('aria-hidden', 'true');
+    demo.append(box);
+    return demo;
+  }
+
+  async function purchaseExtra(itemId) {
+    if (state.busy) return;
+    if (!state.summary) { setFeedback('회원번호로 로그인한 뒤 구매할 수 있어요.', true); return; }
+    const isSlot = itemId === 'compare_slot';
+    const isTicket = itemId === 'question_ticket';
+    const deco = !isSlot && !isTicket ? catalog.feedDeco(itemId) : null;
+    const def = isSlot ? catalog.compareSlot : isTicket ? catalog.questionTicket : deco;
+    if (!def) return;
+    const price = Number(def.price_points);
+    if (isSlot && compareSlotUnlocks() >= 3) { setFeedback('비교 칸은 이미 최대 5칸이에요.', true); return; }
+    const ask = isSlot
+      ? '배구공 ' + fmt(price) + '개를 사용해 「비교 칸 확장권」을 구매할까요?\n학교 비교·지역 비교가 함께 +1칸 늘어나요 (최대 5칸).'
+      : isTicket
+        ? '배구공 ' + fmt(price) + '개를 사용해 「볼리 질문권」을 구매할까요?\n인벤토리에 보관되고, 「사용하기」를 누르면 오늘 볼리 질문 한도가 +5회 늘어나요.'
+        : '배구공 ' + fmt(price) + '개를 사용해 「' + def.name + '」을 구매할까요?\n인벤토리에 보관되고, 넣고 싶은 학교를 골라 모두의 피드에 7일간 적용할 수 있어요.';
+    if (typeof window.confirm === 'function' && !window.confirm(ask)) return;
+    state.busy = true;
+    setFeedback('구매를 확인하고 있어요…');
+    renderExtras(); renderInventory();
+    try {
+      const res = await api('store_purchase', { item_id: itemId, request_id: newRequestId() });
+      if (res.ok && res.data?.ok !== false) {
+        const d = res.data || {};
+        await load();
+        if (d.purchased === false && d.outcome === 'max_reached') setFeedback('비교 칸은 이미 최대 5칸이에요.');
+        else if (d.purchased === false && d.outcome === 'already_owned') setFeedback('이미 보유한 꾸미기예요. 인벤토리에서 학교를 골라 적용할 수 있어요.');
+        else if (isSlot) setFeedback('비교 칸 확장권을 구매했어요. 이제 비교 칸이 ' + compareSlotCount() + '칸이에요. 보유 배구공 ' + fmt(d.total_points ?? state.summary?.total_points ?? 0) + '개');
+        else if (isTicket) setFeedback('볼리 질문권을 인벤토리에 보관했어요. 「사용하기」를 누르면 오늘 볼리 질문 한도가 +5회 늘어나요. (보관 ' + questionTicketCount() + '장)');
+        else setFeedback('「' + def.name + '」을 구매해 인벤토리에 보관했어요. 인벤토리에서 학교를 검색해 적용하세요. 보유 배구공 ' + fmt(d.total_points ?? state.summary?.total_points ?? 0) + '개');
+      } else if (res.data?.error === 'INSUFFICIENT_POINTS') {
+        setFeedback('배구공이 부족해요. 보유 배구공 ' + fmt(res.data.total_points ?? 0) + '개 · 필요한 수 ' + fmt(price) + '개', true);
+        await load();
+      } else if (res.status === 401 || res.data?.error === 'AUTH_REQUIRED' || res.data?.error === 'MEMBER_REQUIRED') {
+        setFeedback('로그인이 만료됐어요. 회원증에서 회원번호로 다시 로그인해 주세요.', true);
+      } else {
+        setFeedback('구매하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      }
+    } catch (_) {
+      setFeedback('구매하지 못했어요. 연결을 확인하고 다시 시도해 주세요.', true);
+    } finally {
+      state.busy = false;
+      renderExtras(); renderInventory();
+    }
+  }
+
+  async function useQuestionTicket() {
+    if (state.busy) return;
+    if (questionTicketCount() < 1) { setFeedback('보관 중인 볼리 질문권이 없어요.', true); return; }
+    if (typeof window.confirm === 'function' && !window.confirm('볼리 질문권 1장을 사용할까요?\n오늘(한국 시간 자정까지) 볼리 질문 한도가 +5회 늘어나요.')) return;
+    state.busy = true;
+    setFeedback('볼리 질문권을 사용하고 있어요…');
+    renderExtras(); renderInventory();
+    try {
+      const res = await api('store_use_question_ticket', {});
+      if (res.ok && res.data?.ok !== false) {
+        const d = res.data || {};
+        await load();
+        setFeedback('볼리 질문권을 사용했어요. 오늘 볼리 질문 한도가 +5회 늘어났어요. (오늘 추가 ' + fmt(d.bonus_today ?? 5) + '회 · 남은 질문권 ' + fmt(d.tickets_left ?? questionTicketCount()) + '장)');
+      } else if (res.data?.error === 'NOT_OWNED') {
+        setFeedback('보관 중인 볼리 질문권이 없어요.', true);
+        await load();
+      } else if (res.status === 401 || res.data?.error === 'AUTH_REQUIRED' || res.data?.error === 'MEMBER_REQUIRED') {
+        setFeedback('로그인이 만료됐어요. 회원증에서 회원번호로 다시 로그인해 주세요.', true);
+      } else {
+        setFeedback('볼리 질문권을 사용하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      }
+    } catch (_) {
+      setFeedback('볼리 질문권을 사용하지 못했어요. 연결을 확인해 주세요.', true);
+    } finally {
+      state.busy = false;
+      renderExtras(); renderInventory();
+    }
+  }
+
+  function pickDecoItem(itemId) {
+    state.decoItemId = state.decoItemId === itemId ? '' : itemId;
+    renderInventoryExtras();
+    if (state.decoItemId) {
+      focusInventory();
+      if (decoApplyPanel) {
+        try { decoApplyPanel.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+      }
+      try { decoSearchInput?.focus({ preventScroll: true }); } catch (_) {}
+      void renderDecoSearchResults();
+    }
+  }
+
+  function loadSchoolDirectory() {
+    if (state.schoolDirectory.length) return Promise.resolve(state.schoolDirectory);
+    if (!state.schoolDirectoryPromise) {
+      state.schoolDirectoryPromise = fetch(SCHOOL_DIRECTORY_URL, { cache: 'default' })
+        .then((r) => { if (!r.ok) throw new Error('DIRECTORY'); return r.json(); })
+        .then((data) => {
+          const rows = Array.isArray(data?.rows) ? data.rows : [];
+          state.schoolDirectory = rows
+            .filter((r) => Array.isArray(r) && /^[A-Z0-9]{7}$/.test(String(r[0])) && typeof r[1] === 'string')
+            .map((r) => ({ id: String(r[0]), name: String(r[1]), region: String(r[2] || ''), office: String(r[3] || '') }));
+          return state.schoolDirectory;
+        })
+        .catch(() => { state.schoolDirectoryPromise = null; return []; });
+    }
+    return state.schoolDirectoryPromise;
+  }
+  function normalizeSchoolQuery(value) { return String(value ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, ''); }
+  async function renderDecoSearchResults() {
+    if (!decoSearchResults || !decoSearchInput) return;
+    if (!state.decoItemId) { decoSearchResults.replaceChildren(); return; }
+    const q = normalizeSchoolQuery(decoSearchInput.value);
+    if (q.length < 2) {
+      decoSearchResults.replaceChildren(el('p', 'beagu-store-deco-search-empty', '학교 이름을 두 글자 이상 입력해 주세요.'));
+      return;
+    }
+    decoSearchResults.replaceChildren(el('p', 'beagu-store-deco-search-empty', '학교를 찾고 있어요…'));
+    const dir = await loadSchoolDirectory();
+    if (!state.decoItemId || normalizeSchoolQuery(decoSearchInput.value) !== q) return;
+    const list = dir.filter((s) => normalizeSchoolQuery(s.name).includes(q))
+      .sort((a, b) => (normalizeSchoolQuery(b.name).startsWith(q) ? 1 : 0) - (normalizeSchoolQuery(a.name).startsWith(q) ? 1 : 0) || a.name.localeCompare(b.name, 'ko'))
+      .slice(0, 8);
+    if (!list.length) {
+      decoSearchResults.replaceChildren(el('p', 'beagu-store-deco-search-empty', '검색 결과가 없어요. 학교 이름을 확인해 주세요.'));
+      return;
+    }
+    decoSearchResults.replaceChildren(...list.map((school) => {
+      const btn = el('button', 'beagu-store-deco-result');
+      btn.type = 'button';
+      btn.dataset.decoSchoolId = school.id;
+      btn.setAttribute('role', 'option');
+      btn.append(el('strong', 'beagu-store-deco-result-name', school.name), el('span', 'beagu-store-deco-result-sub', [school.region, school.office].filter(Boolean).join(' · ') || school.id));
+      return btn;
+    }));
+  }
+  async function applyCardDeco(schoolId) {
+    if (state.busy || !state.decoItemId) return;
+    const itemId = state.decoItemId;
+    const deco = catalog.feedDeco(itemId);
+    state.busy = true;
+    setFeedback('피드카드 꾸미기를 적용하고 있어요…');
+    renderInventory();
+    try {
+      const res = await api('store_apply_card_deco', { item_id: itemId, school_id: schoolId });
+      if (res.ok && res.data?.ok !== false) {
+        const d = res.data || {};
+        const until = typeof d.expires_at === 'string' ? ' (' + daysLeftText(d.expires_at) + ')' : '';
+        await load();
+        setFeedback('「' + (deco ? deco.name : '꾸미기') + '」을(를) ' + (d.school_name || schoolId) + '에 적용했어요. 모두의 피드에서 7일간' + until + ' 보여요.');
+        state.decoItemId = '';
+        if (decoSearchInput) decoSearchInput.value = '';
+        if (decoSearchResults) decoSearchResults.replaceChildren();
+      } else if (res.data?.error === 'NOT_OWNED') {
+        setFeedback('아직 보유하지 않은 꾸미기예요.', true);
+      } else if (res.data?.error === 'INVALID_SCHOOL') {
+        setFeedback('학교를 찾을 수 없어요. 다른 학교를 검색해 주세요.', true);
+      } else if (res.status === 401 || res.data?.error === 'AUTH_REQUIRED' || res.data?.error === 'MEMBER_REQUIRED') {
+        setFeedback('로그인이 만료됐어요. 회원증에서 회원번호로 다시 로그인해 주세요.', true);
+      } else {
+        setFeedback('꾸미기를 적용하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      }
+    } catch (_) {
+      setFeedback('꾸미기를 적용하지 못했어요. 연결을 확인해 주세요.', true);
+    } finally {
+      state.busy = false;
+      renderExtras(); renderInventory();
+    }
+  }
+
+  function extraCardShell(itemId, preview, meta, actions) {
+    const article = el('article', 'beagu-store-design-card beagu-store-extra-card');
+    article.dataset.itemId = itemId;
+    article.append(preview, meta, actions);
+    return article;
+  }
+  function extraPriceEl(price) {
+    const priceEl = el('span', 'beagu-store-price');
+    priceEl.append(document.createTextNode('🏐 ' + fmt(price)), el('small', null, '배구공'));
+    return priceEl;
+  }
+
+  function renderExtras() {
+    if (!extrasGrid) return;
+    const slot = catalog.compareSlot;
+    const ticket = catalog.questionTicket;
+    // ① 비교 칸 확장권
+    if (compareSlotGrid) {
+      const unlocks = state.summary ? compareSlotUnlocks() : 0;
+      const slots = 2 + unlocks;
+      const preview = el('div', 'beagu-store-extra-preview beagu-store-slot-preview');
+      for (let i = 1; i <= 5; i++) {
+        const pip = el('span', 'beagu-store-slot-pip' + (i <= slots ? ' is-open' : ''), String(i));
+        pip.title = i <= slots ? i + '번째 비교 칸 (열림)' : i + '번째 비교 칸 (스토어에서 열기)';
+        preview.append(pip);
+      }
+      preview.append(el('span', 'beagu-store-slot-caption', state.summary ? '지금 ' + slots + ' / 5칸' : '기본 2칸 · 최대 5칸'));
+      const meta = el('div', 'beagu-store-design-meta');
+      const nameRow = el('div', 'beagu-store-design-name-row');
+      nameRow.append(el('h3', 'beagu-store-design-name', slot.name), extraPriceEl(slot.price_points));
+      meta.append(nameRow, el('p', 'beagu-store-design-tagline', slot.tagline));
+      const badges = el('div', 'beagu-store-badges');
+      badges.append(el('span', 'beagu-store-badge' + (unlocks ? ' owned' : ''), '학교·지역 공용 +1칸'));
+      if (state.summary && unlocks < 3) {
+        const have = Number(state.summary.total_points ?? 0);
+        if (have < Number(slot.price_points)) badges.append(el('span', 'beagu-store-badge', '배구공 ' + fmt(Number(slot.price_points) - have) + '개 더 필요'));
+      }
+      meta.append(badges);
+      const actions = el('div', 'beagu-store-design-actions');
+      if (!state.summary) {
+        const link = el('a', 'beagu-store-btn secondary', '회원번호로 로그인'); link.href = 'member-card.html'; actions.append(link);
+      } else if (unlocks >= 3) {
+        const done = el('button', 'beagu-store-btn is-owned', '최대 5칸 열림'); done.type = 'button'; done.disabled = true; actions.append(done);
+      } else {
+        const buy = el('button', 'beagu-store-btn', '+1칸 구매하기 · ' + fmt(slot.price_points) + '개');
+        buy.type = 'button'; buy.dataset.extraAction = 'purchase'; buy.dataset.itemId = slot.id; buy.disabled = !!state.busy;
+        actions.append(buy);
+      }
+      compareSlotGrid.replaceChildren(extraCardShell(slot.id, preview, meta, actions));
+    }
+    // ② 볼리 질문권
+    if (ticketGrid) {
+      const count = state.summary ? questionTicketCount() : 0;
+      const preview = el('div', 'beagu-store-extra-preview beagu-store-ticket-preview');
+      preview.append(el('strong', 'beagu-store-ticket-count', '🎫 ×' + count), el('span', 'beagu-store-ticket-note', '보관형 · 사용 시 오늘 +5회'));
+      const meta = el('div', 'beagu-store-design-meta');
+      const nameRow = el('div', 'beagu-store-design-name-row');
+      nameRow.append(el('h3', 'beagu-store-design-name', ticket.name), extraPriceEl(ticket.price_points));
+      meta.append(nameRow, el('p', 'beagu-store-design-tagline', ticket.tagline));
+      const badges = el('div', 'beagu-store-badges');
+      if (count > 0) badges.append(el('span', 'beagu-store-badge owned', '보관 중 ' + fmt(count) + '장'));
+      if (state.summary && count === 0) {
+        const have = Number(state.summary.total_points ?? 0);
+        if (have < Number(ticket.price_points)) badges.append(el('span', 'beagu-store-badge', '배구공 ' + fmt(Number(ticket.price_points) - have) + '개 더 필요'));
+      }
+      meta.append(badges);
+      const actions = el('div', 'beagu-store-design-actions');
+      if (!state.summary) {
+        const link = el('a', 'beagu-store-btn secondary', '회원번호로 로그인'); link.href = 'member-card.html'; actions.append(link);
+      } else {
+        const buy = el('button', 'beagu-store-btn', '구매하기 · ' + fmt(ticket.price_points) + '개');
+        buy.type = 'button'; buy.dataset.extraAction = 'purchase'; buy.dataset.itemId = ticket.id; buy.disabled = !!state.busy;
+        actions.append(buy);
+        if (count > 0) {
+          const use = el('button', 'beagu-store-btn soft', '보관 ' + fmt(count) + '장 · 사용하기 (+5회)');
+          use.type = 'button'; use.dataset.extraAction = 'use-ticket'; use.disabled = !!state.busy;
+          actions.append(use);
+        }
+      }
+      ticketGrid.replaceChildren(extraCardShell(ticket.id, preview, meta, actions));
+    }
+    // ③ 피드카드 은은한 꾸미기
+    if (decoGrid) {
+      decoGrid.replaceChildren(...catalog.feedDecos.map((deco) => {
+        const item = serverItem(deco.id);
+        const owned = item?.owned === true;
+        const placed = state.summary ? decoPlacementFor(deco.id) : null;
+        const preview = el('div', 'beagu-store-preview');
+        preview.append(buildDecoDemo(deco, '2026 종합 84.2점'));
+        const meta = el('div', 'beagu-store-design-meta');
+        const nameRow = el('div', 'beagu-store-design-name-row');
+        nameRow.append(el('h3', 'beagu-store-design-name', deco.name), extraPriceEl(deco.price_points));
+        meta.append(nameRow, el('p', 'beagu-store-design-tagline', deco.tagline));
+        const badges = el('div', 'beagu-store-badges');
+        badges.append(el('span', 'beagu-store-badge', '모두의 피드 7일'));
+        if (owned) badges.append(el('span', 'beagu-store-badge owned', '보유 중'));
+        if (placed) badges.append(el('span', 'beagu-store-badge equipped', '적용 중 · ' + (placed.school_name || placed.school_id)));
+        if (state.summary && !owned) {
+          const have = Number(state.summary.total_points ?? 0);
+          if (have < Number(deco.price_points)) badges.append(el('span', 'beagu-store-badge', '배구공 ' + fmt(Number(deco.price_points) - have) + '개 더 필요'));
+        }
+        meta.append(badges);
+        const actions = el('div', 'beagu-store-design-actions');
+        if (!state.summary) {
+          const link = el('a', 'beagu-store-btn secondary', '회원번호로 로그인'); link.href = 'member-card.html'; actions.append(link);
+        } else if (owned) {
+          const pick = el('button', 'beagu-store-btn soft', placed ? '다른 학교로 옮기기' : '학교에 적용하기');
+          pick.type = 'button'; pick.dataset.extraAction = 'pick-deco'; pick.dataset.itemId = deco.id; pick.disabled = !!state.busy;
+          actions.append(pick);
+        } else {
+          const buy = el('button', 'beagu-store-btn', '구매하기 · ' + fmt(deco.price_points) + '개');
+          buy.type = 'button'; buy.dataset.extraAction = 'purchase'; buy.dataset.itemId = deco.id; buy.disabled = !!state.busy;
+          actions.append(buy);
+        }
+        return extraCardShell(deco.id, preview, meta, actions);
+      }));
+    }
+  }
+
+  function renderInventoryExtras() {
+    if (!inventorySection) return;
+    const loggedIn = !!state.summary;
+    if (!loggedIn) {
+      if (inventorySlotGroup) inventorySlotGroup.hidden = true;
+      if (inventoryTicketGroup) inventoryTicketGroup.hidden = true;
+      if (inventoryDecoGroup) inventoryDecoGroup.hidden = true;
+      return;
+    }
+    // 비교 칸
+    if (inventorySlotGroup && inventorySlotsNote) {
+      const unlocks = compareSlotUnlocks();
+      inventorySlotGroup.hidden = false;
+      inventorySlotsNote.textContent = '지금 ' + compareSlotCount() + ' / 5칸 · 비교 칸 확장권 ' + unlocks + '회 구매함' + (unlocks < 3 ? ' (스토어의 「비교 칸 확장권」으로 +1칸씩 늘릴 수 있어요)' : ' · 최대 5칸');
+    }
+    // 볼리 질문권
+    if (inventoryTicketGroup && inventoryTicketGrid) {
+      const count = questionTicketCount();
+      inventoryTicketGroup.hidden = count === 0;
+      if (count > 0) {
+        const article = el('article', 'beagu-store-inventory-item');
+        article.dataset.inventoryKind = 'question_ticket';
+        article.dataset.itemId = 'question_ticket';
+        const preview = el('div', 'beagu-store-inventory-preview');
+        preview.append(el('div', 'beagu-store-extra-preview beagu-store-ticket-preview', '🎫 ×' + count));
+        const badges = el('div', 'beagu-store-badges');
+        badges.append(el('span', 'beagu-store-badge owned', '보관 중 ' + fmt(count) + '장'));
+        const btn = el('button', 'beagu-store-btn soft', '사용하기 (+5회)');
+        btn.type = 'button'; btn.dataset.inventoryAction = 'use-ticket'; btn.dataset.itemId = 'question_ticket'; btn.disabled = !!state.busy;
+        article.append(preview, el('h4', 'beagu-store-inventory-name', '볼리 질문권 ×' + count), el('p', 'beagu-store-inventory-tagline', '사용하면 오늘(한국 시간 자정까지) 볼리 질문 한도가 +5회 늘어나요.'), badges, btn);
+        inventoryTicketGrid.replaceChildren(article);
+      } else {
+        inventoryTicketGrid.replaceChildren();
+      }
+    }
+    // 피드카드 꾸미기
+    if (inventoryDecoGroup && inventoryDecoGrid) {
+      const ownedIds = ownedDecoIds();
+      const placements = decoPlacements();
+      inventoryDecoGroup.hidden = ownedIds.length === 0 && placements.length === 0;
+      inventoryDecoGrid.replaceChildren(...ownedIds.map((id) => {
+        const deco = catalog.feedDeco(id);
+        const placed = placements.find((p) => p.deco_id === id) || null;
+        const article = el('article', 'beagu-store-inventory-item');
+        article.dataset.inventoryKind = 'feed_card_deco';
+        article.dataset.itemId = id;
+        const preview = el('div', 'beagu-store-inventory-preview');
+        preview.append(buildDecoDemo(deco));
+        const badges = el('div', 'beagu-store-badges');
+        badges.append(el('span', 'beagu-store-badge owned', '보유 중'));
+        if (placed) badges.append(el('span', 'beagu-store-badge equipped', '적용 중 · ' + (placed.school_name || placed.school_id)));
+        const btn = el('button', 'beagu-store-btn' + (state.decoItemId === id ? '' : ' soft'), state.decoItemId === id ? '학교 고르는 중…' : (placed ? '다른 학교로 옮기기' : '학교에 적용하기'));
+        btn.type = 'button'; btn.dataset.inventoryAction = 'pick-deco'; btn.dataset.itemId = id; btn.disabled = !!state.busy;
+        article.append(preview, el('h4', 'beagu-store-inventory-name', deco.name), el('p', 'beagu-store-inventory-tagline', deco.tagline), badges, btn);
+        return article;
+      }));
+      if (decoApplyPanel) {
+        decoApplyPanel.hidden = !state.decoItemId;
+        if (decoApplyFor) decoApplyFor.textContent = state.decoItemId ? '— ' + (catalog.feedDeco(state.decoItemId)?.name || '') : '';
+      }
+      if (decoActiveList) {
+        const rows = placements.map((p) => {
+          const d = catalog.feedDeco(p.deco_id);
+          const row = el('div', 'beagu-store-deco-active-row');
+          row.dataset.decoActiveSchool = p.school_id;
+          row.append(el('strong', 'beagu-store-deco-active-school', p.school_name || p.school_id), el('span', 'beagu-store-deco-active-meta', (d ? d.name : p.deco_id) + ' · ' + daysLeftText(p.expires_at)));
+          return row;
+        });
+        decoActiveList.replaceChildren(...rows);
+      }
+    }
+  }
+  if (extrasGrid) extrasGrid.addEventListener('click', (event) => {
+    const btn = event.target.closest('button[data-extra-action]');
+    if (!btn) return;
+    const act = btn.dataset.extraAction, itemId = btn.dataset.itemId;
+    if (act === 'purchase') void purchaseExtra(itemId);
+    if (act === 'use-ticket') void useQuestionTicket();
+    if (act === 'pick-deco') pickDecoItem(itemId);
+  });
+  if (decoSearchInput) {
+    let decoSearchTimer = 0;
+    decoSearchInput.addEventListener('input', () => {
+      clearTimeout(decoSearchTimer);
+      decoSearchTimer = setTimeout(() => { void renderDecoSearchResults(); }, 120);
+    });
+    decoSearchInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') { decoSearchInput.value = ''; void renderDecoSearchResults(); }
+    });
+  }
+  if (decoSearchResults) decoSearchResults.addEventListener('click', (event) => {
+    const btn = event.target.closest('button[data-deco-school-id]');
+    if (btn) void applyCardDeco(btn.dataset.decoSchoolId);
+  });
+
   renderEbooks();
   renderDesigns();
   renderBolly();
+  renderExtras();
   renderInventory();
   void load();
 })();

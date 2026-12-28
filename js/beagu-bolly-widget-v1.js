@@ -37,16 +37,16 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261228-v202233a')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261228-v202233a';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261228-v202233b')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261228-v202233b';
   // v2.02.32b(석담님 steer 2026-12-28 IMG_7756): 「회원번호 찾기」 전용 창(#beaguMemberFinder)을 위젯에서도 필요할 때만 불러온다.
   const FINDER_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-member-finder-v1.js?v=20261228-v202233a')
-    : 'js/beagu-member-finder-v1.js?v=20261228-v202233a';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-member-finder-v1.js?v=20261228-v202233b')
+    : 'js/beagu-member-finder-v1.js?v=20261228-v202233b';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261228-v202233a')
-    : 'js/beagu-bolly-toss-v1.js?v=20261228-v202233a';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261228-v202233b')
+    : 'js/beagu-bolly-toss-v1.js?v=20261228-v202233b';
   const TOSS_CSS_HREF = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c')
     : 'styles/beagu-bolly-toss-v1.css?v=20261228-v202231c';
@@ -1367,6 +1367,7 @@
     chatGen += 1;
     state.busy = false;
     state.issue = null;
+    resetChatContextMemory();
     const chips = QUICK_CHIPS.slice();
     state.chat = [{ role: 'bot', text: dailyGreeting(), chips }];
     void loadWeatherBrief();
@@ -1629,6 +1630,30 @@
   }
 
   let lastQuestion = '';
+  // v2.02.33b(로컬 배치 33차) 같은 대화방 대화 문맥 — 최근 6턴(history)과 직전 확정 학교(last_school_*)를 ask 요청에 함께 보낸다.
+  //  닫기·새 대화(close/startChat) 때 비우고, 창을 닫으면 메모리와 함께 사라진다.
+  let chatTurnHistory = [];
+  let lastResolvedSchool = null;
+  const CHAT_HISTORY_MAX_TURNS = 6;
+  const CHAT_HISTORY_TEXT_MAX = 360;
+  function resetChatContextMemory() { chatTurnHistory = []; lastResolvedSchool = null; }
+  function pushChatTurn(role, text) {
+    const clean = String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, CHAT_HISTORY_TEXT_MAX);
+    if (!clean) return;
+    chatTurnHistory.push({ role: role === 'assistant' ? 'assistant' : 'user', text: clean });
+    if (chatTurnHistory.length > CHAT_HISTORY_MAX_TURNS) chatTurnHistory = chatTurnHistory.slice(-CHAT_HISTORY_MAX_TURNS);
+  }
+  function resolvedSchoolFromPayload(data) {
+    if (!data || typeof data !== 'object') return null;
+    const id = typeof data.resolved_school_id === 'string' ? data.resolved_school_id
+      : (typeof data.school_id === 'string' ? data.school_id : '');
+    const name = typeof data.resolved_school_name === 'string' ? data.resolved_school_name
+      : (typeof data.school_name === 'string' ? data.school_name : '');
+    const sido = typeof data.resolved_sido === 'string' ? data.resolved_sido
+      : (typeof data.sido === 'string' ? data.sido : (typeof data.region === 'string' ? data.region : ''));
+    if (!/^[A-Z0-9]{7}$/.test(id) || !name.trim()) return null;
+    return { id, name: name.trim().slice(0, 80), sido: String(sido || '').trim().slice(0, 40) };
+  }
   // v2.02.28f: 시험 요청(is_test)에는 X-Beagu-Test: 1 헤더도 함께 보낸다. beagu-school-qa-v1 CORS 허용 헤더에
   // x-beagu-test가 아직 없으면 브라우저가 차단(TypeError)하므로 그때는 헤더 없이 다시 보낸다(Edge CORS에 추가되면 자동으로 실린다).
   let qaTestHeaderState = '';
@@ -1668,6 +1693,13 @@
       const testSource = qaTestSource();
       if (testSource) { payload.is_test = true; payload.source_kind = testSource; }
       if (lastQuestion) payload.previous_question = lastQuestion;
+      // v2.02.33b 같은 대화방 최근 4~6턴(history)과 직전 확정 학교(last_school_*)를 함께 보낸다 — 길이 제한으로 토큰 비대화 방지.
+      if (chatTurnHistory.length) payload.history = chatTurnHistory.slice(-CHAT_HISTORY_MAX_TURNS).map((turn) => ({ role: turn.role, text: turn.text.slice(0, CHAT_HISTORY_TEXT_MAX) }));
+      if (lastResolvedSchool) {
+        payload.last_school_id = lastResolvedSchool.id;
+        payload.last_school_name = lastResolvedSchool.name;
+        if (lastResolvedSchool.sido) payload.last_sido = lastResolvedSchool.sido;
+      }
       // v2.02.28p: 회원번호로 로그인한 개인 회원의 질문은 대화 기록에 저장한다(다음에 위젯을 열면 이전 대화 복원).
       // 시험 질문(ai_test·owner)과 비회원은 저장하지 않는다.
       const historyMember = state.historyMember === true && !!token && !testSource;
@@ -1681,6 +1713,14 @@
       if (gen !== chatGen) return;
       if (data && typeof data.thread_id === 'string' && /^[0-9a-f-]{36}$/i.test(data.thread_id)) state.threadId = data.thread_id;
       lastQuestion = question;
+      // v2.02.33b 대화 문맥 기억 — 이번 질문·답변을 history에 쌓고, 응답이 확정한 학교를 저장한다.
+      pushChatTurn('user', question);
+      {
+        const resolvedSchool = resolvedSchoolFromPayload(data);
+        if (resolvedSchool) lastResolvedSchool = resolvedSchool;
+        const assistantText = data && typeof data === 'object' ? (data.message || data.answer || data.assistant_reply || '') : '';
+        if (assistantText) pushChatTurn('assistant', assistantText);
+      }
       botMsg.pending = false;
       if (!data) { botMsg.text = '답을 받지 못했어요. 잠시 후 다시 물어보거나 아래에서 직접 찾아보세요.'; botMsg.links = QA_FAILURE_LINKS; }
       else if (res.status === 429 || data.status === 'limit_exceeded' || data.status === 'burst_limited') { botMsg.text = data.message || '질문이 너무 빠르거나 오늘 한도를 모두 사용했어요. 잠시 뒤에 다시 물어봐 주세요.'; botMsg.links = QA_FAILURE_LINKS; }
@@ -2063,6 +2103,7 @@
     state.threadId = '';
     state.historyMember = false;
     lastQuestion = '';
+    resetChatContextMemory();
     state.askText = '';
     askInput.value = '';
     scheduleProactive(2500);

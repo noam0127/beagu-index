@@ -1409,7 +1409,7 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
 <script src="js/supabase-config.js"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
 <script src="js/beagu-bolly-skins-v1.js?v=20261228-v202232b"></script>
-<script src="js/beagu-bolly-toss-v1.js?v=20261228-v202233a"></script>
+<script src="js/beagu-bolly-toss-v1.js?v=20261228-v202233b"></script>
 <script>
 "use strict";
 
@@ -1607,6 +1607,30 @@ let limitReached = false;     // 오늘 질문 한도 소진 여부
 let threadsCache = [];        // list_threads 결과
 let lastPlanContext = null;   // 직전 응답의 plan_context — 같은 대화의 후속 질문 context로만 돌려준다
 let lastAskedQuestion = "";   // v2.02.18: 직전에 Edge로 보낸 내 질문 — 같은 대화의 다음 질문에 previous_question으로 넘긴다
+// v2.02.33b(로컬 배치 33차) 같은 대화방 대화 문맥 — 최근 6턴(history)과 직전 확정 학교(last_school_*)를 Edge에 함께 보낸다.
+//  새 대화·대화 전환·로그아웃(clearConversation) 때 비우고, 창을 닫으면 메모리와 함께 사라진다.
+let chatTurnHistory = [];      // [{ role: "user"|"assistant", text }] 최근 CHAT_HISTORY_MAX_TURNS턴 · 길이 제한
+let lastResolvedSchool = null; // { id, name, sido } — 직전 응답이 확정한 학교(Edge resolved_school_* 또는 기존 메타에서 추출)
+const CHAT_HISTORY_MAX_TURNS = 6;
+const CHAT_HISTORY_TEXT_MAX = 360;
+function resetChatContextMemory() { chatTurnHistory = []; lastResolvedSchool = null; }
+function pushChatTurn(role, text) {
+  const clean = String(text ?? "").replace(/\s+/g, " ").trim().slice(0, CHAT_HISTORY_TEXT_MAX);
+  if (!clean) return;
+  chatTurnHistory.push({ role: role === "assistant" ? "assistant" : "user", text: clean });
+  if (chatTurnHistory.length > CHAT_HISTORY_MAX_TURNS) chatTurnHistory = chatTurnHistory.slice(-CHAT_HISTORY_MAX_TURNS);
+}
+function resolvedSchoolFromPayload(data) {
+  if (!data || typeof data !== "object") return null;
+  const id = typeof data.resolved_school_id === "string" ? data.resolved_school_id
+    : (typeof data.school_id === "string" ? data.school_id : "");
+  const name = typeof data.resolved_school_name === "string" ? data.resolved_school_name
+    : (typeof data.school_name === "string" ? data.school_name : "");
+  const sido = typeof data.resolved_sido === "string" ? data.resolved_sido
+    : (typeof data.sido === "string" ? data.sido : (typeof data.region === "string" ? data.region : ""));
+  if (!/^[A-Z0-9]{7}$/.test(id) || !name.trim()) return null;
+  return { id, name: name.trim().slice(0, 80), sido: String(sido || "").trim().slice(0, 40) };
+}
 
 /* ------------------------------------------------------------------ *
  * 레벨 표시 — 우측 상단에 Lv.0·Lv.1·Lv.2 세 단계를 보여준다.
@@ -2870,7 +2894,7 @@ function appendMemberCodeCard(el) {
  *   ① 적립코드(구글폼즈 설문 후 받은 2로 시작하는 번호) ② 옛 초대링크+같은 기기 ③ 참여 학교·시기 새 Lv.2 발급.
  * - 전용 창 스크립트(js/beagu-member-finder-v1.js)는 눌렀을 때만 불러온다(위젯·공지·home 팝업과 같은 창).
  * ------------------------------------------------------------------ */
-const MEMBER_FINDER_SRC = "js/beagu-member-finder-v1.js?v=20261228-v202233a";
+const MEMBER_FINDER_SRC = "js/beagu-member-finder-v1.js?v=20261228-v202233b";
 let memberFinderScriptPromise = null;
 function ensureMemberFinderScript() {
   if (window.BeaguMemberFinder && typeof window.BeaguMemberFinder.open === "function") return Promise.resolve(true);
@@ -4216,6 +4240,7 @@ function clearConversation() {
   chatView.classList.remove("has-messages");
   lastPlanContext = null;
   lastAskedQuestion = "";
+  resetChatContextMemory();
   sending = false;
   questionEl.value = "";
   autoResizeQuestion();
@@ -4552,6 +4577,13 @@ async function submitQuestion(rawText) {
     if (lastPlanContext) askPayload.context = lastPlanContext;
     // v2.02.18 같은 채팅방 문맥 유지 — 직전 질문을 Edge previous_question으로 넘긴다(위젯과 같은 필드).
     if (lastAskedQuestion) askPayload.previous_question = lastAskedQuestion;
+    // v2.02.33b 같은 대화방 최근 4~6턴(history)과 직전 확정 학교(last_school_*)를 함께 보낸다 — 토큰 비대화 방지로 길이 제한.
+    if (chatTurnHistory.length) askPayload.history = chatTurnHistory.slice(-CHAT_HISTORY_MAX_TURNS).map((turn) => ({ role: turn.role, text: turn.text.slice(0, CHAT_HISTORY_TEXT_MAX) }));
+    if (lastResolvedSchool) {
+      askPayload.last_school_id = lastResolvedSchool.id;
+      askPayload.last_school_name = lastResolvedSchool.name;
+      if (lastResolvedSchool.sido) askPayload.last_sido = lastResolvedSchool.sido;
+    }
     if (historyAllowed && currentThreadId) askPayload.thread_id = currentThreadId;
     // v2.02.01 무포기: 서버가 답을 만들지 못했거나 연결이 잠시 끊기면 자동으로 다시 시도한다(최대 3회).
     let qaResult = null;
@@ -4595,6 +4627,16 @@ async function submitQuestion(rawText) {
       // 로그인 회원이면 서버가 질문·답변을 대화 기록에 저장하고 thread_id를 싣는다.
       currentThreadId = data.thread_id;
       if (!historyPanel.classList.contains("hidden")) void refreshThreads();
+    }
+    // v2.02.33b 대화 문맥 기억 — 이번 질문·답변을 history에 쌓고, 응답이 확정한 학교를 저장한다.
+    pushChatTurn("user", question);
+    {
+      const resolvedSchool = resolvedSchoolFromPayload(data);
+      if (resolvedSchool) lastResolvedSchool = resolvedSchool;
+      const assistantText = data && typeof data === "object"
+        ? (data.message || data.answer || data.assistant_reply || "")
+        : "";
+      if (assistantText) pushChatTurn("assistant", assistantText);
     }
 
     if (status === 403 && data && data.error === "level_required") {
@@ -5141,7 +5183,7 @@ init();
 </script>
 <script defer src="js/beagu-chat-example-space-v1.js?v=20261226-v202228c"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202233a"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202233b"></script>
 <style id="beagu-bolly-picker-style">
 /* v2.02.28n: 홈 볼리 아바타 더블 클릭·더블 터치 → 보유 볼리 디자인 선택 시트 */
 .beagu-bolly-picker-backdrop{position:fixed;inset:0;z-index:2147482500;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,23,42,.46);padding:16px}

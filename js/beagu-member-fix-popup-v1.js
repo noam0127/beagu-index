@@ -11,7 +11,7 @@
   const dialog = document.getElementById('beaguMemberFixPopup');
   if (!dialog || typeof dialog.showModal !== 'function') { window.__beaguMemberFixPopupPending = false; return; }
   // v2.02.32: 팝업 내용을 「회원번호 찾기」 입구로 바꾼다(기존 긴 목록 안내 제거).
-  const FINDER_SRC = 'js/beagu-member-finder-v1.js?v=20261228-v202233a';
+  const FINDER_SRC = 'js/beagu-member-finder-v1.js?v=20261228-v202233b';
   dialog.setAttribute('aria-labelledby', 'beaguMemberFixPopupTitle');
   dialog.innerHTML =
     '<p class="beagu-fix-popup-brand">BAEGU<b>INDEX</b></p>' +

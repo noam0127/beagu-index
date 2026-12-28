@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f6f8fc">
-  <meta name="description" content="2023~2026년 학교별 배구지수와 승인된 설문 항목을 최대 5개까지 비교합니다">
+  <meta name="description" content="2023~2026년 학교별 배구지수와 승인된 설문 항목을 기본 2개, 스토어 확장으로 최대 5개까지 비교합니다">
   <title>학교 비교 | 배구지수</title>
   <link rel="stylesheet" href="styles/statistics.css?v=20261031-canonical7">
 <link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
-  <link rel="stylesheet" href="styles/statistics-compare.css?v=20261119-results1">
-<link rel="stylesheet" href="styles/beagu-region-compare-v1.css?v=20261226-v202228h">
+  <link rel="stylesheet" href="styles/statistics-compare.css?v=20261228-v202233b">
+<link rel="stylesheet" href="styles/beagu-region-compare-v1.css?v=20261228-v202233b">
 <link rel="stylesheet" href="styles/beagu-loading-v1.css?v=20261118-rolling1">
 <script src="js/beagu-loading-v1.js?v=nav-ebbcc35bb017"></script>
 <link rel="stylesheet" href="styles/beagu-ui-refresh-v2.css?v=20261118-compare5">
@@ -129,11 +129,11 @@
         <div class="comparison-head">
           <div>
             
-            <h2 id="compareHeading">학교 비교하기</h2><p class="compare-selection-help">학교와 연도를 한 쌍으로, 최대 5쌍까지 선택하세요.</p><p class="compare-selection-help" id="compareTrustNote">공식 학교정보와 자발적 인식조사를 구분합니다. 2025년은 교사 부담 방향, 2026년은 수직성 방향의 백분위입니다. 연도별 산식과 비교집단이 다릅니다. <a href="methodology.html">자료 해석 안내</a></p>
+            <h2 id="compareHeading">학교 비교하기</h2><p class="compare-selection-help">학교와 연도를 한 쌍으로, 기본 2쌍부터 시작해 스토어의 「비교 칸 확장권」으로 한 칸씩 늘려 최대 5쌍까지 선택하세요.</p><p class="compare-selection-help" id="compareTrustNote">공식 학교정보와 자발적 인식조사를 구분합니다. 2025년은 교사 부담 방향, 2026년은 수직성 방향의 백분위입니다. 연도별 산식과 비교집단이 다릅니다. <a href="methodology.html">자료 해석 안내</a></p>
             
           </div>
           <div class="comparison-head-actions">
-            <span id="compareCounter" class="compare-counter" aria-live="polite">0 / 5 선택</span>
+            <span id="compareCounter" class="compare-counter" aria-live="polite">0 / 2 선택</span>
             <button id="copyCompareLink" class="compare-plain-button" type="button" disabled>비교 링크 복사</button>
             <button id="clearCompare" class="compare-plain-button" type="button" disabled>전체 제거</button>
           </div>
@@ -184,7 +184,7 @@
     <section id="regionCompareWorkspace" class="region-compare-workspace" aria-labelledby="regionCompareHeading" hidden>
       <div class="region-compare-intro content-card">
         <h2 id="regionCompareHeading">지역 · 교육지원청 비교</h2>
-        <p class="region-compare-lead">전국(1) · 시·도(17) · 교육지원청(177), 모두 195개 단위의 공식 학교정보와 조사 지표를 최대 4개까지 나란히 비교합니다. 지역·교육지원청·전국 통계는 <strong>로그인 없이 누구나</strong> 볼 수 있습니다.</p>
+        <p class="region-compare-lead">전국(1) · 시·도(17) · 교육지원청(177), 모두 195개 단위의 공식 학교정보와 조사 지표를 기본 2개부터 스토어의 「비교 칸 확장권」으로 한 칸씩 늘려 최대 5개까지 나란히 비교합니다. 지역·교육지원청·전국 통계는 <strong>로그인 없이 누구나</strong> 볼 수 있습니다.</p>
         <section class="region-picker" aria-labelledby="regionPickerTitle">
           <h3 id="regionPickerTitle">비교할 지역 찾기</h3>
           <div class="compare-search-field region-search-field">
@@ -208,7 +208,7 @@
         <section class="region-selected-panel" aria-labelledby="regionSelectedTitle">
           <div class="region-selected-head">
             <h3 id="regionSelectedTitle">선택한 지역</h3>
-            <span id="regionCounter" class="compare-counter" aria-live="polite">0 / 4 선택</span>
+            <span id="regionCounter" class="compare-counter" aria-live="polite">0 / 2 선택</span>
             <button id="regionCopyLink" class="compare-plain-button" type="button" disabled>비교 링크 복사</button>
             <button id="regionClear" class="compare-plain-button" type="button" disabled>전체 제거</button>
           </div>
@@ -268,7 +268,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202233a"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202233b"></script>
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
 <script src="js/beagu-page-performance-v1.js?v=12300-load2"></script>
   <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
@@ -277,11 +277,12 @@
 <script src="js/historical-questionnaire-choices.js?v=closed-choice-privacy1"></script>
 <script src="js/2026-approved-question-results.js?v=correct-response-v1"></script>
   <script src="js/school-search-card-v1.js?v=20261228-v202231f"></script>
-  <script src="js/statistics-compare.js?v=20261226-v202228h"></script>
-  <script src="js/beagu-region-compare-v1.js?v=20261226-v202228h"></script>
+  <script src="js/beagu-compare-slots-v1.js?v=20261228-v202233b"></script>
+  <script src="js/statistics-compare.js?v=20261228-v202233b"></script>
+  <script src="js/beagu-region-compare-v1.js?v=20261228-v202233b"></script>
   <script src="js/visit-stats.js?v=20261220-owner1"></script>
 <script defer src="js/beagu-survey-fold-v1.js?v=11405"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261228-v202233a"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261228-v202233b"></script>
 </body>
 </html>

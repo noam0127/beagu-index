@@ -126,10 +126,10 @@ for (const file of ['index.html', 'school-qa.html']) {
 
 // ── 5. 캐시 키 v202222 (변경한 위젯 스크립트만) ─────────────────────────────
 {
-  const withWidgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233a'));
+  const withWidgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233b'));
   const withWidgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202228i'));
   check('widget cache key v202222 across 45 pages', withWidgetNew.length === 45 && withWidgetOld.length === 0); // v2.02.28f: privacy·terms 신설로 41→43 · v2.02.28l: participate 신설 44
-  check('unchanged toss engine keeps v202221 key', read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233a') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233a') && widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202233a'));
+  check('unchanged toss engine keeps v202221 key', read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233b') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233b') && widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202233b'));
   check('index/school-qa still reference no widget script (widget excluded there)', !read('index.html').includes('beagu-bolly-widget-v1.js') && !read('school-qa.html').includes('beagu-bolly-widget-v1.js'));
 }
 check('no personal school names in changed chat markup', !read('index.html').includes('명주초') && !read('index.html').includes('유천초') && !read('school-qa.html').includes('명주초') && !read('school-qa.html').includes('유천초'));

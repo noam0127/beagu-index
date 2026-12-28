@@ -61,6 +61,10 @@ function approved(read){
   // v2.02.31d(2026-12-28) 긴급: 승급 인증 유지(auth_v2) · 옛 초대링크 AND 잠금+공지 개정.
   'supabase/migrations/20261228020000_participation_auth_v2_promotion_keep_session_v1.sql',
   'supabase/migrations/20261228021000_legacy_invite_recover_lock_and_notice_v1.sql',
+  // v2.02.33a(2026-12-28 로컬 배치 32차): 설문 자동 Lv.0 · 다른 브라우저 이어받기 SQL 후보.
+  'supabase/migrations/20261228120000_survey_lv0_member_resume_v1.sql',
+  // v2.02.33b(2026-12-28 로컬 배치 33차): 신규 스토어 3종(비교 칸 확장권 · 볼리 질문권 · 피드카드 은은한 꾸미기) SQL 후보.
+  'supabase/migrations/20261228150000_batch33_store3_v1.sql',
   'supabase/functions/_shared/bot-defense-v1.mjs',
   'supabase/functions/_shared/remote-school-designations-2026.mjs']);
 }
@@ -78,13 +82,13 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
- // v2.02.33a 로컬 배치 32차(2026-12-28): 위젯·공지 스크립트·home 팝업·토스 엔진·자체설문 로더 키를 20261228-v202233a로 올렸다(뒤 단계 역순 적용).
+ // v2.02.33a 로컬 배치 32차(2026-12-28): 위젯·공지 스크립트·home 팝업·토스 엔진·자체설문 로더 키를 20261228-v202233b로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
-  html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202233a"').join('js/beagu-bolly-widget-v1.js?v=20261228-v202232b"');
-  html=html.split('js/beagu-home-notice-public-v1.js?v=20261228-v202233a"').join('js/beagu-home-notice-public-v1.js?v=20261228-v202232b"');
-  html=html.split('js/beagu-member-fix-popup-v1.js?v=20261228-v202233a"').join('js/beagu-member-fix-popup-v1.js?v=20261228-v202233"');
-  html=html.split('js/beagu-bolly-toss-v1.js?v=20261228-v202233a"').join('js/beagu-bolly-toss-v1.js?v=20261228-v202232"');
-  html=html.split('js/beagu-self-survey-v1.js?v=20261228-v202233a"').join('js/beagu-self-survey-v1.js?v=20261228-v202232"');
+  html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202233b"').join('js/beagu-bolly-widget-v1.js?v=20261228-v202232b"');
+  html=html.split('js/beagu-home-notice-public-v1.js?v=20261228-v202233b"').join('js/beagu-home-notice-public-v1.js?v=20261228-v202232b"');
+  html=html.split('js/beagu-member-fix-popup-v1.js?v=20261228-v202233b"').join('js/beagu-member-fix-popup-v1.js?v=20261228-v202233"');
+  html=html.split('js/beagu-bolly-toss-v1.js?v=20261228-v202233b"').join('js/beagu-bolly-toss-v1.js?v=20261228-v202232"');
+  html=html.split('js/beagu-self-survey-v1.js?v=20261228-v202233b"').join('js/beagu-self-survey-v1.js?v=20261228-v202232"');
  }
  // v2.02.33 핫픽스(2026-12-28): home 회원번호 찾기 팝업에서 회원번호 찾기 창을 열 때 guide popup을 겹쳐 띄우지 않는다 —
  // home 회원번호 찾기 팝업 로더 키를 20261228-v202233으로 올렸다(뒤 단계 역순 적용).
@@ -109,7 +113,7 @@ function beforeAuthCache(path,html){
  }
  // v2.02.31d 로컬 배치 27차(2026-12-28): 승급 인증 유지·옛 초대링크 잠금·볼리 토스 「종료하기」 통일 — 수정한 로더 키를 20261228-v202231d로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
-  html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202231d"').join('js/beagu-bolly-widget-v1.js?v=20261228-v202231a"');
+  html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202231d"').join('js/beagu-bolly-widget-v1.js?v=20261228-v202233b"');
   html=html.split('js/beagu-participation-auth-v2.js?v=20261228-v202231d"').join('js/beagu-participation-auth-v2.js?v=20261227-v202228p"');
   html=html.split('js/beagu-bolly-toss-v1.js?v=20261228-v202231d"').join('js/beagu-bolly-toss-v1.js?v=20261228-v202231c"');
   html=html.split('js/beagu-self-survey-v1.js?v=20261228-v202231d"').join('js/beagu-self-survey-v1.js?v=20261227-v202230a"');
@@ -121,13 +125,13 @@ function beforeAuthCache(path,html){
  }
  // v2.02.31a 로컬 배치 24차(Lv.3 UI 문구·스토어 LEVEL3_REQUIRED·위젯 번역투): 수정한 로더 키를 이전 판으로 되돌린다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
-  html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202231a"').join('js/beagu-bolly-widget-v1.js?v=20261227-v202230d"');
-  html=html.split('js/beagu-store-v1.js?v=20261228-v202231a"').join('js/beagu-store-v1.js?v=20261227-v202230d"');
-  html=html.split('js/beagu-store-catalog-v1.js?v=20261228-v202231a"').join('js/beagu-store-catalog-v1.js?v=20261224-v20201"');
-  html=html.split('js/beagu-member-card-v1.js?v=20261228-v202231a"').join('js/beagu-member-card-v1.js?v=20261227-v202230d"');
-  html=html.split('styles/beagu-member-card-v1.css?v=20261228-v202231a"').join('styles/beagu-member-card-v1.css?v=20261227-v202230d"');
-  html=html.split('styles/beagu-store-v1.css?v=20261228-v202231a"').join('styles/beagu-store-v1.css?v=20261227-v202228q"');
-  html=html.split('js/beagu-points-widget-v1.js?v=20261228-v202231a"').join('js/beagu-points-widget-v1.js?v=20261227-v202228p"');
+  html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202233b"').join('js/beagu-bolly-widget-v1.js?v=20261227-v202230d"');
+  html=html.split('js/beagu-store-v1.js?v=20261228-v202233b"').join('js/beagu-store-v1.js?v=20261227-v202230d"');
+  html=html.split('js/beagu-store-catalog-v1.js?v=20261228-v202233b"').join('js/beagu-store-catalog-v1.js?v=20261224-v20201"');
+  html=html.split('js/beagu-member-card-v1.js?v=20261228-v202233b"').join('js/beagu-member-card-v1.js?v=20261227-v202230d"');
+  html=html.split('styles/beagu-member-card-v1.css?v=20261228-v202233b"').join('styles/beagu-member-card-v1.css?v=20261227-v202230d"');
+  html=html.split('styles/beagu-store-v1.css?v=20261228-v202233b"').join('styles/beagu-store-v1.css?v=20261227-v202228q"');
+  html=html.split('js/beagu-points-widget-v1.js?v=20261228-v202233b"').join('js/beagu-points-widget-v1.js?v=20261227-v202228p"');
  }
  // v2.02.30a 로컬 배치 19차(위젯 말풍선 꼬리·회원증 보상 배지·이어서 설문하기 줄바꿈): 올린 키를 이전 판으로 되돌린다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){

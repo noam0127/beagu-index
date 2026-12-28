@@ -366,3 +366,10 @@ body.beagu-page-compare .compare-basic-reference{
   line-height:1.4;
 }
 
+
+/* v2.02.33b(로컬 배치 33차) 비교 칸 확장권 — 잠긴 3~5번째 칸은 스토어 안내 카드 */
+.compare-selection.compare-selection-locked{border:1px dashed #c9d7ea;background:repeating-linear-gradient(135deg,#f7faff 0 10px,#f1f5fb 10px 20px);box-shadow:none;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.compare-selection-locked .compare-locked-title{font-size:12.5px;font-weight:750;color:#50627c;letter-spacing:-.02em}
+.compare-selection-locked .compare-locked-note{margin:0;font-size:11.5px;line-height:1.5;color:#65778f;word-break:keep-all}
+.compare-selection-locked .compare-locked-link{font-size:11.5px;font-weight:750;color:#2457b5;text-decoration:none}
+.compare-selection-locked .compare-locked-link:hover{text-decoration:underline}

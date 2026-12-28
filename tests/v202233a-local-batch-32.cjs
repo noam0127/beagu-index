@@ -14,7 +14,7 @@ const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 let pass = 0, fail = 0;
 const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + name); } else { fail++; console.log('  FAIL ' + name + (detail !== undefined ? ' — ' + JSON.stringify(detail).slice(0, 300) : '')); } };
 const htmlFiles = fs.readdirSync(ROOT).filter(f => f.endsWith('.html'));
-const NEW = '20261228-v202233a';
+const NEW = '20261228-v202233b';
 
 // ── ① 볼리 토스 상단 안내 문구 ─────────────────────────────────────────────
 {

@@ -7,7 +7,7 @@
  *  2) 스토어 LEVEL3_REQUIRED 잠금 안내 + 카탈로그 card_neon_smash 프리뷰 Lv.3
  *  3) REASON_LABELS.SUBJECTIVE_COMMENT (회원증 · 포인트 위젯)
  *  4) 위젯 JS 번역투 개선 8건(W1~W8) + 받침에 따른 이에요/예요 + HUD_LV3_OPEN=true
- *  5) 캐시 키 20261228-v202231a (위젯 45쪽 · 회원증 CSS/JS · 스토어 CSS/JS · 카탈로그 · 포인트 위젯)
+ *  5) 캐시 키 20261228-v202233b (위젯 45쪽 · 회원증 CSS/JS · 스토어 CSS/JS · 카탈로그 · 포인트 위젯)
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -157,16 +157,16 @@ function extractFunction(src, name) {
   }
 }
 
-// ── 5. 캐시 키 20261228-v202231a ──────────────────────────────────────────────
+// ── 5. 캐시 키 20261228-v202233b ──────────────────────────────────────────────
 {
-  const KEY = '20261228-v202231a';
+  const KEY = '20261228-v202233b';
   // v2.02.31d(2026-12-28): 볼리 위젯 로더만 20261228-v202231d 로 올렸다(승급 인증 유지·옛 초대링크 잠금·토스 「종료하기」 통일). 나머지 6종은 v202231a 유지.
-  // v2.02.33a 로컬 배치 32차: 위젯 로더 키를 20261228-v202233a 로 올렸다.
-  const WKEY = '20261228-v202233a';
+  // v2.02.33a 로컬 배치 32차: 위젯 로더 키를 20261228-v202233b 로 올렸다.
+  const WKEY = '20261228-v202233b';
   const widgetPages = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + WKEY));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d'));
   check('위젯 스크립트 키 ' + WKEY + ' 45쪽 · 옛 키 잔존 0', widgetPages.length === 45 && widgetOld.length === 0, { n: widgetPages.length, old: widgetOld.length });
-  check('위젯 내 CSS 키는 유지(20261227-v202230d)', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233a'));
+  check('위젯 내 CSS 키는 유지(20261227-v202230d)', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233b'));
   check('member-card.html: 회원증 CSS·JS·카탈로그·위젯 키 ' + KEY,
     memberRaw.includes('styles/beagu-member-card-v1.css?v=' + KEY) && memberRaw.includes('js/beagu-member-card-v1.js?v=' + KEY) &&
     memberRaw.includes('js/beagu-store-catalog-v1.js?v=' + KEY) && memberRaw.includes('js/beagu-bolly-widget-v1.js?v=' + WKEY));
