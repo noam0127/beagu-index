@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-28T11:10:00.000Z",
+ "updatedAt": "2026-12-28T11:20:00.000Z",
  "round": "round142",
  "passRatePct": 100,
  "passIds": [
@@ -2557,6 +2557,23 @@
   "R142_G_SI_NOT_SAENG_NEIS",
   "R142_G_SI_NOT_PCT_TOTAL",
   "R142_G_SI_NOT_HOPE_BORYEONG",
-  "R142_G_SI_NOT_OVERCLASS"
+  "R142_G_SI_NOT_OVERCLASS",
+  "R142_US_Q01",
+  "R142_US_Q02",
+  "R142_US_Q03",
+  "R142_US_Q04",
+  "R142_US_Q05",
+  "R142_US_Q06",
+  "R142_US_Q07",
+  "R142_US_Q08",
+  "R142_G_US_NOT_GN1",
+  "R142_G_US_NOT_GN2",
+  "R142_G_US_NOT_GN3",
+  "R142_G_US_NOT_GN4",
+  "R142_G_US_NOT_SC1",
+  "R142_G_US_NOT_SC4",
+  "R142_G_US_NOT_SICK1",
+  "R142_G_US_NOT_SICK2",
+  "R142_G_US_NOT_SICK3"
  ]
 }
