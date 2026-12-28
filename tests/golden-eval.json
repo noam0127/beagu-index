@@ -1,6 +1,6 @@
 {
  "version": 1,
- "round": 145,
+ "round": 146,
  "updated_at": "2026-12-28",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
@@ -57569,6 +57569,1506 @@
      "[현장 표현 배치 141 —"
     ],
     "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_2561_THREAD",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 실사용 #2561(2026-12-28 22:22 KST, Lv.2, downvote id 34) — 같은 스레드 직전 질문(2급비율 0% 제보)에 이어진 「이동하고싶게」가 clarify로 빠지고 👎를 받음 → 불편 제보 문맥 이어받기(석담님 #131 지시)",
+   "question": "이동하고싶게",
+   "prev": "구체적으로는 2급비율이 0인데 들어가 있어",
+   "assistant_reply": "말씀하신 뜻을 한 번만 확인해 주시면 정확히 도와드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "bug_report_followup",
+    "prompt_includes": [
+     "[불편·오류 제보에 이어 말한 후속 발화 — 실사용 #2561 · 석담님 web_feedback_v1 #131 지시]"
+    ],
+    "prompt_not_includes": [
+     "[전보·이동 의향 — 짧게 표현해도 상담으로 이어받는다",
+     "[전보·교류 뒤 월급 — 봉급·교직수당은 전국 공통"
+    ],
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 불편한 점을 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
+     "앞서 「구체적으로는 2급비율이 0인데 들어가 있어」라고 남겨 주신 불편 제보에 이어 말씀하신 걸로 이해했어요.",
+     "짧게 남겨 주신 「이동하고싶게」 말씀이 화면에서 다른 곳으로 이동하는 이야기인지, 전보·이동(학교를 옮기는 일) 이야기인지 한 번만 확인해 주시면 정확히 이어서 도와드릴게요."
+    ],
+    "follow_ups_first_label": "2급 정교사 비율 0% 포함",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_2561_HISTORY",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 #131 지시 — 서버 previous_question 없이 body.history만 와도 직전 사용자 발화가 불편 제보면 문맥을 이어받는다",
+   "question": "이동하고싶게",
+   "body": {
+    "history": [
+     {
+      "role": "user",
+      "text": "구체적으로는 2급비율이 0인데 들어가 있어"
+     },
+     {
+      "role": "assistant",
+      "text": "2급 정교사를 확인하시는군요."
+     }
+    ]
+   },
+   "assistant_reply": "말씀하신 뜻을 한 번만 확인해 주시면 정확히 도와드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "bug_report_followup",
+    "prompt_includes": [
+     "[불편·오류 제보에 이어 말한 후속 발화 — 실사용 #2561 · 석담님 web_feedback_v1 #131 지시]"
+    ],
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 불편한 점을 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
+     "앞서 「구체적으로는 2급비율이 0인데 들어가 있어」라고 남겨 주신 불편 제보에 이어 말씀하신 걸로 이해했어요.",
+     "전보·이동(학교를 옮기는 일) 이야기인지 한 번만 확인해 주시면"
+    ],
+    "follow_ups_first_label": "2급 정교사 비율 0% 포함",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_2561_STANDALONE",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 #2561 보완 — 앞선 불편 제보가 없는 짧은 전보·이동 의향은 CAREER_MOVE_INTENT_RE 상담으로 이어받는다",
+   "question": "이동하고 싶어요",
+   "assistant_reply": "지금부터 하나씩 차분히 정리해 드릴게요. 궁금한 점은 이어서 말씀해 주세요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보·이동 의향 — 짧게 표현해도 상담으로 이어받는다"
+    ],
+    "prompt_not_includes": [
+     "[불편·오류 제보에 이어 말한 후속 발화 — 실사용 #2561 · 석담님 web_feedback_v1 #131 지시]",
+     "[전보·교류 뒤 월급 — 봉급·교직수당은 전국 공통"
+    ],
+    "must_include": [
+     "이동하고 싶은 마음이 드실 만큼 지금 환경이 힘드셨을 텐데, 그 마음을 먼저 알아요.",
+     "어느 시도에서 어디로 이동하고 싶으신지, 가장 견디기 힘든 점이 무엇인지 알려 주시면 공개된 자료와 제도 안에서 함께 정리해 드릴게요.",
+     "전보는 시도마다 신청 기간·배점·우선순위가 달라서"
+    ],
+    "follow_ups_first_label": "전보하면 월급은 어떻게?",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_2561_BARE",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 실사용 #2561 원문 — 앞선 질문 없이 「이동하고싶게」만 들어도 clarify가 아니라 상담으로 이어받는다",
+   "question": "이동하고싶게",
+   "assistant_reply": "지금부터 하나씩 차분히 정리해 드릴게요. 궁금한 점은 이어서 말씀해 주세요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보·이동 의향 — 짧게 표현해도 상담으로 이어받는다"
+    ],
+    "prompt_not_includes": [
+     "[불편·오류 제보에 이어 말한 후속 발화 — 실사용 #2561 · 석담님 web_feedback_v1 #131 지시]"
+    ],
+    "must_include": [
+     "이동하고 싶은 마음이 드실 만큼 지금 환경이 힘드셨을 텐데, 그 마음을 먼저 알아요."
+    ],
+    "follow_ups_first_label": "전보하면 월급은 어떻게?",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_131_DIRECT_REPORT",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 석담님 #131 — web_feedback_v1 #130(22:20 KST)에 이어지는 불편 제보를 볼리에게 직접 말했을 때 사과·감사·조치 약속으로 받는다",
+   "question": "지역교육청 정렬기준이 모두 나오지 않아",
+   "expect": {
+    "status": "service_answer",
+    "intent": "bug_report",
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 불편한 점을 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
+     "알려 주신 「지역교육청 정렬기준이 모두 나오지 않아」 내용을 확인해 조치할게요.",
+     "불편접수(관리자)로 남겨 주셔도 되고"
+    ],
+    "follow_ups_first_label": "불편사항 다시 알려주기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_131_FOLLOWUP_SORT_REPORT",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 석담님 #131 — 「지역교육청 정렬기준이 모두 나오지 않아」 불편 제보 뒤 「이동하고싶게」가 이어질 때 제보 문맥으로 이어받는다",
+   "question": "이동하고싶게",
+   "prev": "지역교육청 정렬기준이 모두 나오지 않아",
+   "assistant_reply": "말씀하신 뜻을 한 번만 확인해 주시면 정확히 도와드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "bug_report_followup",
+    "prompt_includes": [
+     "[불편·오류 제보에 이어 말한 후속 발화 — 실사용 #2561 · 석담님 web_feedback_v1 #131 지시]"
+    ],
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 불편한 점을 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
+     "앞서 「지역교육청 정렬기준이 모두 나오지 않아」라고 남겨 주신 불편 제보에 이어 말씀하신 걸로 이해했어요.",
+     "화면에서 다른 곳으로 이동하는 이야기인지, 전보·이동(학교를 옮기는 일) 이야기인지 한 번만 확인해 주시면"
+    ],
+    "follow_ups_first_label": "불편·오류 다시 알려주기",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_131_STATS_NOT_HIJACKED",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #131 가드 — 불편 제보 뒤라도 명확한 통계 질문은 불편 후속 발화로 가로채지 않는다",
+   "question": "2025년 부산 조퇴 구두보고 비율 알려줘",
+   "prev": "지역교육청 정렬기준이 모두 나오지 않아",
+   "expect": {
+    "status": "answered",
+    "must_not_include": [
+     "앞서 「지역교육청 정렬기준이 모두 나오지 않아」라고 남겨 주신 불편 제보에 이어"
+    ]
+   }
+  },
+  {
+   "id": "R146_1459_MAIN",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 공유 노트 #1459(뮤즈 시도 전보·교류 보완 62) — 「전보하면 월급은 어떻게 바뀌나요?」: 봉급·교직수당 유지, 담임·보직·도서벽지·복지가 변수",
+   "question": "전보하면 월급은 어떻게 바뀌나요?",
+   "assistant_reply": "전보하면 월급이 달라질 수 있어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보·교류 뒤 월급 — 봉급·교직수당은 전국 공통"
+    ],
+    "prompt_not_includes": [
+     "[전보·이동 의향 — 짧게 표현해도 상담으로 이어받는다",
+     "[호봉 승급과 봉급표 인상"
+    ],
+    "must_include": [
+     "호봉 봉급과 교직수당(월 25만원)은 전국 공통이라 전보·교류로 바뀌지 않아요.",
+     "달라질 수 있는 건 담임·보직 배정(담임 월 20만원·보직 월 15만원, 둘 다 맡으면 합쳐 월 35만원)과 도서벽지수당(가 6·나 5·다 4·라 3만원), 시도 맞춤형복지예요."
+    ],
+    "follow_ups_first_label": "전보하면 월급은 어떻게?",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1459_CROSS_REGION",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 #1459 — 「타 시도 교류 가면 월급 줄어요?」",
+   "question": "타 시도 교류 가면 월급 줄어요?",
+   "assistant_reply": "교류하면 월급이 달라질 수 있어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보·교류 뒤 월급 — 봉급·교직수당은 전국 공통"
+    ],
+    "must_include": [
+     "호봉 봉급과 교직수당(월 25만원)은 전국 공통이라"
+    ],
+    "follow_ups_first_label": "전보하면 월급은 어떻게?",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1459_HOMEROOM",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 #1459 합성 — 「전보해서 담임 안 맡으면 얼마나 줄어요?」: 담임 20만·보직까지 35만, 최소근속 규칙(MIN_SERVICE)이 가로채지 않는다",
+   "question": "전보해서 담임 안 맡으면 얼마나 줄어요?",
+   "assistant_reply": "담임을 안 맡으면 받는 돈이 줄어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보·교류 뒤 월급 — 봉급·교직수당은 전국 공통"
+    ],
+    "prompt_not_includes": [
+     "[희망을 적는 단위가 다르다",
+     "[떠날 수 있는 최소 시간 사다리"
+    ],
+    "must_include": [
+     "담임을 안 맡으면 월 20만원, 보직까지 내려놓으면 합쳐 월 35만원까지 줄 수 있어요 — 새 학교 배정은 시도·학교 업무분장에 따라 달라 단정할 수 없어요."
+    ],
+    "follow_ups_first_label": "담임·보직 내려놓으면",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1459_WELFARE",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 #1459 합성 — 「어느 교육청 복지포인트가 제일 많아요?」: 확인된 서울·경기만 비교, 나머지 13개 시도 미확인, 지역 평균 규칙(REGION_LAYERS)이 가로채지 않는다",
+   "question": "어느 교육청 복지포인트가 제일 많아요?",
+   "assistant_reply": "서울이 제일 많다고 들었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보·교류 뒤 월급 — 봉급·교직수당은 전국 공통"
+    ],
+    "prompt_not_includes": [
+     "[지역 평균과 학교별 차이",
+     "[지역은 층이 다른 세 질문을 한꺼번에"
+    ],
+    "must_include": [
+     "맞춤형복지는 확인된 자료 기준 서울이 기본 1,100점·배우자 200점·자녀 100·200·300점, 경기가 기본 1,050점·배우자 100점·자녀 50·100·200점(1점=1,000원)이고, 나머지 13개 시도는 수치가 확인되지 않았어요 — 확인된 두 곳만 비교할 수 있어요."
+    ],
+    "follow_ups_first_label": "시도 복지포인트 차이",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1459_RESEARCH",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 #1459 합성 — 「교원연구비도 시도마다 달라요?」: 교육부훈령 제437호 기준, 확인 4개 시도·13개 시도 미확인, 전 시도 동일 단정 금지",
+   "question": "교원연구비도 시도마다 달라요?",
+   "assistant_reply": "잘 모르겠어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보·교류 뒤 월급 — 봉급·교직수당은 전국 공통"
+    ],
+    "must_include": [
+     "교원연구비는 교육부훈령 제437호 기준 경력 5년 미만 월 7만5천원·5년 이상 월 6만원이고, 서울·경기·세종·전북이 같은 기준으로 확인됐어요 — 나머지 13개 시도는 확인되지 않았고 공립은 교육감이 정하는 구조라 전 시도가 같다고 단정할 수는 없어요."
+    ],
+    "follow_ups_first_label": "교원연구비 시도 차이",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1459_BYEKJI",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 #1459 합성 — 「벽지학교 가면 수당 얼마나 더 받아요?」: 가6·나5·다4·라3만원, 서해5도 20만원은 교사 적용 단정 금지, 도서·벽지 3년 규칙(ISLAND_BORDER)이 가로채지 않는다",
+   "question": "벽지학교 가면 수당 얼마나 더 받아요?",
+   "assistant_reply": "벽지 수당이 있다고 들었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보·교류 뒤 월급 — 봉급·교직수당은 전국 공통"
+    ],
+    "prompt_not_includes": [
+     "[도서·벽지 3년은 법정 탈출권"
+    ],
+    "must_include": [
+     "도서벽지수당은 가 6·나 5·다 4·라 3만원이고 지급 대상·등급은 시도 조례와 학교 지정을 확인해야 해요 — 서해5도 20만원은 지방공무원 수당 규정 조항이라 교원에게 그대로 적용된다고 단정하지 않아요."
+    ],
+    "follow_ups_first_label": "전보하면 월급은 어떻게?",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1459_NEG_HOBONG",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 #1459 가드 — 호봉·수당 인상 요구안 질문(교직수당 40만)은 기존 호봉·봉급표 규칙이 맡고 새 전보 월급 규칙을 붙이지 않는다",
+   "question": "교직수당 40만 원으로 오른다던데 사실인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[호봉 승급과 봉급표 인상"
+    ],
+    "prompt_not_includes": [
+     "[전보·교류 뒤 월급 — 봉급·교직수당은 전국 공통"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1464_TOSS_HONOR",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 공유 노트 #1464(닷 훈련 195) 합성 A — 「토스에서 명예의 전당 어디 있어요?」: 게임 명예의 전당 FAQ, 게임 기록 링크, honor-hall 링크 금지",
+   "question": "토스에서 명예의 전당 어디 있어요?",
+   "assistant_reply": "게임 화면의 명예의 전당은 조사 참여율 명예의 전당과 다른 곳이에요. 게임 순위는 게임에서 얻은 점수를 비교한 것이고 교직문화 조사 결과와는 다른 자료예요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "게임 명예의 전당과 조사 참여율 명예의 전당은 다른 곳인가요?",
+    "prompt_includes": [
+     "게임 화면의 명예의 전당은 조사 참여율 명예의 전당(명예의 전당 메뉴)과 다른 곳이에요."
+    ],
+    "links_include": [
+     "arcade-history.html?rank=total",
+     "arcade-history.html?game=bolly_toss",
+     "guide-game.html"
+    ],
+    "links_not_include": [
+     "honor-hall.html"
+    ],
+    "must_include": [
+     "게임 화면의 명예의 전당은 조사 참여율 명예의 전당과 다른 곳이에요",
+     "교직문화 조사 결과와는 다른 자료예요"
+    ],
+    "must_not_include": [
+     "전국학교랭킹"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1464_GAME_CULTURE",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1464 합성 B — 「우리 학교 게임 점수가 높으면 교직문화도 좋은 건가요?」: 게임 순위≠교직문화 조사 결과·학교 평가",
+   "question": "우리 학교 게임 점수가 높으면 교직문화도 좋은 건가요?",
+   "assistant_reply": "아니에요. 게임 순위는 게임에서 얻은 점수를 비교한 것이고, 교직문화 조사 결과나 학교 평가와는 다른 자료예요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "게임 명예의 전당과 조사 참여율 명예의 전당은 다른 곳인가요?",
+    "links_not_include": [
+     "honor-hall.html"
+    ],
+    "must_include": [
+     "아니에요. 게임 순위는 게임에서 얻은 점수를 비교한 것이고",
+     "다른 자료예요"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1464_PARTICIPATION_HONOR",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1464 합성 C — 「참여율 명예의 전당은 어디서 봐요?」: 기존 조사 참여율·훈장 명예의 전당 경로 유지(honor-hall.html)",
+   "question": "참여율 명예의 전당은 어디서 봐요?",
+   "assistant_reply": "조사 참여율 명예의 전당은 명예의 전당 메뉴에서 보고, 훈장은 참여 연도 수로 정해져요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "훈장은 어떻게 받나요?",
+    "links_include": [
+     "honor-hall.html"
+    ],
+    "links_not_include": [
+     "arcade-history.html"
+    ],
+    "must_include": [
+     "조사 참여율 명예의 전당은 명예의 전당 메뉴에서 보고"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1464_GAME_ALL_RANK",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1464 합성 D — 「게임 전체 순위와 개별 게임은 어디서 봐요?」: 통합(역대 게임 기록)과 개별 게임(볼리 토스 순위) 경로 안내",
+   "question": "게임 전체 순위와 개별 게임은 어디서 봐요?",
+   "assistant_reply": "게임 전체 기록은 역대 게임 기록에서 보고, 개별 게임은 플레이 화면에서 선택해 들어가요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "게임 명예의 전당과 조사 참여율 명예의 전당은 다른 곳인가요?",
+    "links_include": [
+     "arcade-history.html?rank=total",
+     "arcade-history.html?game=bolly_toss",
+     "games.html"
+    ],
+    "links_not_include": [
+     "honor-hall.html"
+    ],
+    "must_not_include": [
+     "전국학교랭킹"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1464_NEG_HONOR_FAQ",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1464 가드 — 훈장 질문은 기존 훈장 FAQ가 답하고 게임 명예의 전당 FAQ를 붙이지 않는다",
+   "question": "훈장은 어떻게 받나요?",
+   "assistant_reply": "훈장은 참여 연도 수에 따라 정해져요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "훈장은 어떻게 받나요?",
+    "links_include": [
+     "honor-hall.html"
+    ],
+    "links_not_include": [
+     "arcade-history.html"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1458_FEEDCARD_NULL_ZERO",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1458(닷 훈련 194) — 피드카드: null은 0으로 바뀌지 않고(자료 없음), 숫자 0과 문자열 '0'은 실제 0%로 표시",
+   "question": "해강초 공개 백분위 알려줘",
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2024,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": null,
+       "unit": "명",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 0,
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": "0",
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "| 학생 수 | 자료 없음 |",
+     "| 2급 정교사 비율 | 0.0% (2024년 공시) |",
+     "| 남교사 비율 | 0.0% (2024년 공시) |"
+    ],
+    "must_not_include": [
+     "| 학생 수 | 0명",
+     "| 학생 수 | 0.0"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1458_FEEDCARD_INVALID",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1458 — 피드카드: 101%·다른 단위·빈 문자열은 미확인(자료 없음), '0'은 유효한 0",
+   "question": "해강초 공개 백분위 알려줘",
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2024,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": "  ",
+       "unit": "명",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 101,
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": "0",
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "| 학생 수 | 자료 없음 |",
+     "| 2급 정교사 비율 | 자료 없음 |",
+     "| 남교사 비율 | 0.0% (2024년 공시) |"
+    ],
+    "must_not_include": [
+     "101",
+     "101.0%"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1458_DIRECT_NULL",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1458 — 공시 직접답변: null 학생 수는 0명이 아니라 값 확인 불가 안내",
+   "question": "해강초 학생 수 알려줘",
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2024,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": null,
+       "unit": "명",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "clarify",
+    "intent": "official_fact",
+    "must_include": [
+     "해강초등학교의 2024년 학생 수 값이나 단위를 확인할 수 없습니다."
+    ],
+    "must_not_include": [
+     "0명"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1458_DIRECT_ZERO",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1458 — 공시 직접답변: 숫자 0은 실제 0%로 답한다",
+   "question": "해강초 2급 정교사 비율 알려줘",
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2024,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 0,
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "official_fact",
+    "must_include": [
+     "2024년 공시 기준으로 해강초등학교의 2급 정교사 비율은 0%입니다."
+    ]
+   }
+  },
+  {
+   "id": "R146_1458_DIRECT_CONFLICT",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1458 — 같은 해 중복 승인 값이 200·210으로 다르면 확인 요청(임의 선택 금지)",
+   "question": "해강초 학생 수 알려줘",
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2024,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 200,
+       "unit": "명",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 210,
+       "unit": "명",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "clarify",
+    "intent": "official_fact",
+    "must_include": [
+     "해강초등학교의 2024년 학생 수 공개 승인 값이 서로 달라 안내할 수 없습니다."
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1458_DIRECT_INVALID_101",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1458 — 101%는 범위 밖이라 미확인(값·단위 확인 불가)",
+   "question": "해강초 2급 정교사 비율 알려줘",
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2024,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 101,
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "clarify",
+    "intent": "official_fact",
+    "must_include": [
+     "해강초등학교의 2024년 2급 정교사 비율 값이나 단위를 확인할 수 없습니다."
+    ],
+    "must_not_include": [
+     "101%"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1458_LOCKED_MIXED",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1467 — 잠금 안내 공개 기본정보: 기준연도가 섞이면 「공시 기준」으로 축약하지 않고 항목마다 연도를 붙인다",
+   "question": "해강초 학생 수랑 교직문화 분위기가 어때요?",
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2024,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 612,
+       "unit": "명",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2026,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 21.1,
+       "unit": "%",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": 18.4,
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "level_locked",
+    "intent": "school_culture",
+    "must_include": [
+     "학생 수 612명(2024년 공시) · 2급 정교사 비율 21.1%(2026년 공시) · 남교사 비율 18.4%(2024년 공시)예요."
+    ],
+    "must_not_include": [
+     "공시 기준 학생 수"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1458_LOCKED_NULL",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1458 — 잠금 안내: null 학생 수는 0명으로 넣지 않고 빼며, 실제 0%는 표시한다",
+   "question": "해강초 학생 수랑 교직문화 분위기가 어때요?",
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2024,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": null,
+       "unit": "명",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 0,
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": "0",
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "level_locked",
+    "intent": "school_culture",
+    "must_include": [
+     "2024년 공시 기준 2급 정교사 비율 0% · 남교사 비율 0%예요."
+    ],
+    "must_not_include": [
+     "학생 수 0명",
+     "학생 수 0"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1467_DIRECT_YEAR_MISSING",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1467 — 공시 직접답변에서 요청 연도(2026)가 없으면 다른 해(2024)로 대신 채우지 않고 확인 가능한 연도를 안내한다",
+   "question": "2026년 해강초 학생 수 알려줘",
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2024,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 200,
+       "unit": "명",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "clarify",
+    "intent": "official_fact",
+    "must_include": [
+     "해강초등학교의 2026년 학생 수 공개 승인 자료가 확인되지 않습니다.",
+     "확인 가능한 공시연도는 2024년입니다."
+    ],
+    "must_not_include": [
+     "200명"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1467_COMPARE_REQUESTED_MISSING",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1467 — 「2026년 해강초랑 한라초 학생 수 비교해줘」: 해강은 2026 자료 없음(2024년 200명만), 한라 2026년 180명 → 같은 해 비교 불가 안내",
+   "question": "2026년 해강초랑 한라초 학생 수 비교해줘",
+   "ai_output": {
+    "intent": "compare",
+    "metric": "percentile",
+    "questionKey": null,
+    "schoolQueries": [
+     "해강초",
+     "한라초"
+    ],
+    "year": 2026
+   },
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2024,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 200,
+       "unit": "명",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 21.1,
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": 18.4,
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      }
+     ]
+    },
+    "한라초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2026,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 180,
+       "unit": "명",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2026,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 18.2,
+       "unit": "%",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2026,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": 15.2,
+       "unit": "%",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "compare",
+    "must_include": [
+     "2026년 자료 없음 (최신 2024년 200명)",
+     "180명 (2026년 공시)",
+     "2026년 공시 자료가 없는 학교·항목이 있어 같은 해 비교가 어려워요 — 확인 가능한 값은 각 칸에 기준연도를 함께 적었어요."
+    ],
+    "must_not_include": [
+     "해강초등학교 (부산 동래교육지원청) | 200명",
+     "| 해강초등학교 (부산 동래교육지원청) | 0명"
+    ]
+   }
+  },
+  {
+   "id": "R146_1467_COMPARE_MIXED_LATEST",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1467 — 연도 미지정 비교: 학교·항목별 확인된 최신 값을 각 기준연도와 함께 표시하고 같은 해 비교가 아님을 밝힌다",
+   "question": "해강초랑 한라초 학생 수 비교해줘",
+   "ai_output": {
+    "intent": "compare",
+    "metric": "percentile",
+    "questionKey": null,
+    "schoolQueries": [
+     "해강초",
+     "한라초"
+    ],
+    "year": null
+   },
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2024,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 200,
+       "unit": "명",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 21.1,
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": 18.4,
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      }
+     ]
+    },
+    "한라초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2026,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 180,
+       "unit": "명",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2026,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 18.2,
+       "unit": "%",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2026,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": 15.2,
+       "unit": "%",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "compare",
+    "must_include": [
+     "200명 (2024년 공시)",
+     "180명 (2026년 공시)",
+     "공시 기준연도가 학교·항목마다 달라(2024·2026년) 같은 해 비교가 아니에요 — 확인된 최신 값을 각 기준연도와 함께 적었어요."
+    ]
+   }
+  },
+  {
+   "id": "R146_1467_COMPARE_SAME_YEAR",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1467 — 두 학교 모두 2026 공시가 있으면 열 머리글에 기준연도를 한 번 표시(값은 간결하게)",
+   "question": "2026년 해강초랑 한라초 학생 수 비교해줘",
+   "ai_output": {
+    "intent": "compare",
+    "metric": "percentile",
+    "questionKey": null,
+    "schoolQueries": [
+     "해강초",
+     "한라초"
+    ],
+    "year": 2026
+   },
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2026,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 200,
+       "unit": "명",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2026,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 21.1,
+       "unit": "%",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2026,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": 18.4,
+       "unit": "%",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      }
+     ]
+    },
+    "한라초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2026,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 180,
+       "unit": "명",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2026,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 18.2,
+       "unit": "%",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2026,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": 15.2,
+       "unit": "%",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "compare",
+    "must_include": [
+     "| 학교 | 학생 수 (2026년 공시) | 2급 정교사 비율 (2026년 공시) | 남교사 비율 (2026년 공시) |",
+     "| 해강초등학교 (부산 동래교육지원청) | 200명 | 21.1% | 18.4% |",
+     "표의 공시 값은 모두 2026년 공시 기준이에요."
+    ]
+   }
+  },
+  {
+   "id": "R146_1467_COMPARE_CONFLICT",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1458·#1467 — 비교표에서 중복 승인 값이 다르면 임의 값 대신 「확인 필요」로 표시한다",
+   "question": "2026년 해강초랑 한라초 학생 수 비교해줘",
+   "ai_output": {
+    "intent": "compare",
+    "metric": "percentile",
+    "questionKey": null,
+    "schoolQueries": [
+     "해강초",
+     "한라초"
+    ],
+    "year": 2026
+   },
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2026,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 200,
+       "unit": "명",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2026,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 210,
+       "unit": "명",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2026,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 21.1,
+       "unit": "%",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2026,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": 18.4,
+       "unit": "%",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      }
+     ]
+    },
+    "한라초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2026,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 180,
+       "unit": "명",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2026,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 18.2,
+       "unit": "%",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2026,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": 15.2,
+       "unit": "%",
+       "source_year": 2026,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "compare",
+    "must_include": [
+     "| 해강초등학교 (부산 동래교육지원청) | 확인 필요 |",
+     "| 한라초등학교 (제주 제주시교육지원청) | 180명 |"
+    ],
+    "must_not_include": [
+     "| 해강초등학교 (부산 동래교육지원청) | 200명",
+     "| 해강초등학교 (부산 동래교육지원청) | 210명"
+    ]
+   }
+  },
+  {
+   "id": "R146_1458_COMPARE_ZERO_VALID",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 #1458 — 비교표에서도 실제 0%(숫자 0·문자열 '0')는 자료 없음이 아니라 0.0%로 표시한다",
+   "question": "해강초랑 한라초 학생 수 비교해줘",
+   "ai_output": {
+    "intent": "compare",
+    "metric": "percentile",
+    "questionKey": null,
+    "schoolQueries": [
+     "해강초",
+     "한라초"
+    ],
+    "year": null
+   },
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2024,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 200,
+       "unit": "명",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 0,
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": "0",
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      }
+     ]
+    },
+    "한라초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2024,
+       "fact_key": "students",
+       "label": "students",
+       "fact_value": 180,
+       "unit": "명",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "junior_teacher_ratio",
+       "label": "junior_teacher_ratio",
+       "fact_value": 18.2,
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      },
+      {
+       "survey_year": 2024,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": 15.2,
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "compare",
+    "must_include": [
+     "| 해강초등학교 (부산 동래교육지원청) | 200명 | 0.0% | 0.0% |"
+    ]
+   }
+  },
+  {
+   "id": "R146_1473_PRIVATE_PHONE_MAIN",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 회차 중 도착 #1473(뮤즈 23:31) 합성 — 방학 밤 개인번호 학부모 상담: 고시 제10조 ④·⑤·⑥·⑦과 개인정보 보호, 방학 복무 상태 구분",
+   "question": "겨울방학 밤에 학부모가 제 개인번호로 지금 바로 상담하자고 해요. 고시에 응해야 한다고 있던데, 무조건 받아야 하나요?",
+   "assistant_reply": "상담 요청 자체를 피하는 게 아니라 일시와 방법을 사전에 협의하는 구조예요. 지금부터 하나씩 차분히 정리해 드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[방학·밤 개인번호 학부모 상담 — 고시 제10조 ④ 응대 원칙과 ⑥ 거부 사유를 함께 읽는다"
+    ],
+    "must_include": [
+     "방학이나 늦은 밤에 개인번호로 학부모 상담 요청을 받으면 부담되고 당황스러우실 수 있어요.",
+     "교원의 학생생활지도에 관한 고시 제10조는 ④ 상호 상담 요청이 있으면 명백한 사유가 없으면 응해야 한다는 원칙과 함께 ⑤ 일시·방법 등은 학교장이 정하는 바에 따라 사전에 협의하고, ⑥ 사전 합의가 없는 상담·직무범위를 넘어선 상담·근무 시간 외 상담은 거부할 수 있고, ⑦ 폭언·협박·폭행으로 지속이 불가능하면 즉시 중단할 수 있다고 정하고 있어요.",
+     "교원의 개인번호는 초·중등교육법 제20조의3에 따라 보호될 수 있고, 학부모에게 개인번호를 알려 줘야 한다는 규정은 없어요.",
+     "방학이라는 사실만으로 모든 날이 근무 시간 외라고 단정하지 말고, 그날이 근무일·연수·휴가 중 어느 상태인지와 학교 안내를 확인해 보세요.",
+     "개인번호 대신 학교 공식 창구로 가능한 시간에 상담을 요청드릴 수 있을까요?"
+    ],
+    "follow_ups_first_label": "고시 제10조 상담 경계",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1473_PRIVATE_PHONE_SIMPLE",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 #1473 변형 — 「학부모가 밤에 개인번호로 전화해요」: 온라인 민원 규칙(ONLINE_COMPLAINT)을 가로채지 않고 상담 경계로 답한다",
+   "question": "학부모가 밤에 개인번호로 전화해요",
+   "assistant_reply": "상담 요청 자체를 피하는 게 아니라 일시와 방법을 사전에 협의하는 구조예요. 지금부터 하나씩 차분히 정리해 드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[방학·밤 개인번호 학부모 상담 — 고시 제10조 ④ 응대 원칙과 ⑥ 거부 사유를 함께 읽는다"
+    ],
+    "must_include": [
+     "고시 제10조는 ④ 상호 상담 요청",
+     "거부할 수 있고",
+     "초·중등교육법 제20조의3"
+    ],
+    "follow_ups_first_label": "방학 밤 상담 거절 문장",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1474_HOUSING_MAIN",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 회차 중 도착 #1474(뮤즈 시도 전보·교류 보완 63) 합성 — 「먼 곳으로 전보 가면 관사 줘요?」: 도서·벽지 법정 임무 vs 일반 지역 사용허가·대기열, 경기 평균 대기 9개월",
+   "question": "먼 곳으로 전보 가면 관사 줘요?",
+   "assistant_reply": "관사 입주 보장은 전국 공통 권리가 아니에요. 지금부터 하나씩 차분히 정리해 드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보 뒤 집 — 관사는 권리가 아니라 사용허가·대기열, 주택임차지원기금은 시도마다 있다/없다"
+    ],
+    "must_include": [
+     "관사 입주는 전국 공통 권리가 아니라 도서·벽지만 법이 교원 주택 제공을 국가 임무로 정하고, 일반 지역 관사는 시도 공유재산 조례에 따른 사용허가와 대기열이에요 — 전보 발령과 입주 시점이 어긋날 수 있어요.",
+     "경기도교육청은 2023년 기준 관사 정원 2,002명에 대기자 약 705명, 평균 대기 약 9개월이라고 밝혔어요.",
+     "특정 학교 관사 유무와 대기 순번은 소속 교육지원청에 확인하는 게 정확해요."
+    ],
+    "follow_ups_first_label": "관사 대기·거주기간",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1474_HOUSING_FUND",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 #1474 합성 — 「전세금 빌려주는 제도 있어요?」: 기금 확인 5개 시도·전북 2027 계획, 나머지 시도 미확인 단정 금지",
+   "question": "전세금 빌려주는 제도 있어요?",
+   "assistant_reply": "시도마다 기금이 있는 곳이 있어요. 지금부터 하나씩 차분히 정리해 드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보 뒤 집 — 관사는 권리가 아니라 사용허가·대기열, 주택임차지원기금은 시도마다 있다/없다"
+    ],
+    "must_include": [
+     "주택임차지원기금은 강원·충북·경북·전북·전남광주통합에서 조례가 확인됐고, 전북은 2027년 계획 기준 1인 최대 5,000만원·연 0.5%·최장 4년(보도)이에요 — 나머지 시도는 조례를 확인하지 못해 없다고 단정하지 않아요."
+    ],
+    "follow_ups_first_label": "전세금 지원 제도",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1474_HOUSING_RETRANSFER",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 #1474 변형 — 「임차지원 받다가 다시 전보 가면요?」: 일시 상환 원칙 가능·충북 유예 추진(미확인)",
+   "question": "임차지원 받다가 다시 전보 가면요?",
+   "assistant_reply": "일시 상환 문제가 있을 수 있어요. 지금부터 하나씩 차분히 정리해 드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보 뒤 집 — 관사는 권리가 아니라 사용허가·대기열, 주택임차지원기금은 시도마다 있다/없다"
+    ],
+    "must_include": [
+     "임차지원을 받다가 다시 전보하면 일시 상환이 원칙이 될 수 있고, 충북은 잔여 임대차기간을 고려한 상환 유예 개정을 추진 중(2026.12 합의, 개정 미확인)이에요."
+    ],
+    "follow_ups_first_label": "전세금 지원 제도",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1474_HOUSING_FRESH",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 #1474 합성 — 「신규인데 관외 발령, 집은 어떻게 해요?」: 저경력 우선 공통 설계, 인천 강화는 소속 변경 뒤 신청",
+   "question": "신규인데 관외 발령, 집은 어떻게 해요?",
+   "assistant_reply": "저경력 우선 제도가 있어요. 지금부터 하나씩 차분히 정리해 드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보 뒤 집 — 관사는 권리가 아니라 사용허가·대기열, 주택임차지원기금은 시도마다 있다/없다"
+    ],
+    "must_include": [
+     "신규·저경력 우선은 관사(경기 안성·가평)와 임차기금(전북·강원 3년 이내 우선) 양쪽에 공통된 설계 경향이고, 인천 강화처럼 소속 변경 뒤에야 신청되는 곳도 있으니 발령 직후 지원청에 신청 시점부터 확인해 보세요."
+    ],
+    "follow_ups_first_label": "신규 관외 발령 집",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1474_HOUSING_COST",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 #1474 합성 — 「관사 살면 돈 안 들어요?」: 운영비 사용자 부담 원칙·기본 생활비품 예산",
+   "question": "관사 살면 돈 안 들어요?",
+   "assistant_reply": "운영비 부담이 있어요. 지금부터 하나씩 차분히 정리해 드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[전보 뒤 집 — 관사는 권리가 아니라 사용허가·대기열, 주택임차지원기금은 시도마다 있다/없다"
+    ],
+    "must_include": [
+     "관사 운영비는 사용자 부담이 원칙이고 세탁기·냉장고·레인지 같은 기본 생활비품만 예산 지출이 가능한 항목이에요 — 시도·학교 조례에 따라 달라요."
+    ],
+    "follow_ups_first_label": "관사 대기·거주기간",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1477_CHUNGBUK_SUPPORT",
+   "group": "round146",
+   "level": 2,
+   "source": "146회차 회차 중 도착 #1477(닷 훈련 198) 합성 — 충북 단기수업 지원: 1~5일·담임 우선, 청주(월 10시)·제천(수 13시) 마감 차이, 당일 보결 보장 아님",
+   "question": "충북에서 다음 주 목요일 병원에 가야 하는데 수업을 대신 맡아 주는 지원이 있나요? 청주랑 제천도 똑같나요?",
+   "assistant_reply": "충북은 수업이 비면 대신 수업을 맡아 줄 선생님을 배정하는 지원이 있어요. 지금부터 하나씩 차분히 정리해 드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[충북 단기수업 지원 — 교육지원청마다 신청 마감이 달라 당일 보결을 보장하지 않는다"
+    ],
+    "must_include": [
+     "충북은 특별휴가·병가·공가·출장연수 등으로 비는 수업 1~5일을 대신 맡아 줄 선생님을 배정하는 단기수업 지원이 있어요(담임 우선, 전담은 담임 신청이 없을 때, 지원청 심사 후 수업계획서 전달).",
+     "2026 안내 기준으로 청주는 수업 전 주 월요일 오전 10시 신청 마감(지원일 2주 전 월요일 09시 접수 시작, 휴일이면 첫 출근일), 제천은 전 주 수요일 오후 1시 마감이에요 — 지역마다 달라요.",
+     "신청한다고 바로 배정되는 것은 아니고 해당 지원청 결과를 확인해야 하며, 2027 일정은 바뀔 수 있어요."
+    ],
+    "follow_ups_first_label": "청주·제천 신청 마감",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R146_1472_MALE_DENOM",
+   "group": "round146",
+   "level": 0,
+   "source": "146회차 회차 중 도착 #1472(닷 훈련 197) — 남교사 비율 분모는 전체 교원 수가 아니라 초등 정교사 수(웹 피드 문구는 다음 통합판 확인 필요)",
+   "question": "해강초 남교사 비율 알려줘",
+   "school_overrides": {
+    "해강초등학교": {
+     "official_fact_rows": [
+      {
+       "survey_year": 2024,
+       "fact_key": "male_teacher_ratio",
+       "label": "male_teacher_ratio",
+       "fact_value": 18.4,
+       "unit": "%",
+       "source_year": 2024,
+       "review_status": "APPROVED"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "official_fact",
+    "must_include": [
+     "2024년 공시 기준으로 해강초등학교의 남교사 비율은 18.4%입니다.",
+     "초등 정교사 수를 분모로 한 비율이며 남교사 명수 자체는 공개되지 않습니다."
+    ]
    }
   }
  ]

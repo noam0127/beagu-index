@@ -483,7 +483,7 @@ test("65회차: 다중 학교 비교(3개교)는 표로, Lv.0은 공시 3종 표
   assert.equal(r0.data.status, "answered");
   assert.equal(r0.data.intent, "compare");
   const msg0 = String(r0.data.message || "");
-  assert.match(msg0, /\| 학교 \| 학생 수 \| 2급 정교사 비율 \| 남교사 비율 \|/);
+  assert.match(msg0, /\| 학교 \| 학생 수 \(2024년 공시\) \| 2급 정교사 비율 \(2024년 공시\) \| 남교사 비율 \(2024년 공시\) \|/);
   assert.match(msg0, /문항별 조사 결과와 2026 분야별 지수·교직문화 요약·순위·예상은 Lv\.1\(개인참여코드 인증\)부터 열려요/);
   assert.equal(msg0.includes("강요"), false);
 });

@@ -357,6 +357,12 @@ async function mockFetch(url, init = {}) {
     const review = (q.searchParams.get("review_status") || "").replace(/^eq\./, "");
     if (review && review !== "APPROVED") return jsonResponse([]);
     const school = state.snapshot.schools.find((s) => s.school_id === sid);
+    // 146회차 #1458·#1467 — 시험별 합성 공시 행(여러 해·null·충돌·단위 오류)이 있으면 그대로 돌려준다.
+    if (school?.official_fact_rows && Array.isArray(school.official_fact_rows)) {
+      const rows = school.official_fact_rows.filter((r) =>
+        r && r.fact_key === fk && (!review || (r.review_status ?? "APPROVED") === review));
+      return jsonResponse(rows);
+    }
     const facts = school?.official_facts ?? null;
     if (!school || !facts || !(fk in facts)) return jsonResponse([]);
     const labels = {

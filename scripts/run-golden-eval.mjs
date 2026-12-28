@@ -30,6 +30,7 @@ import {
   getAnswerSystems,
   getUsage,
   setSessionLevel,
+  state,
 } from "../tests/helpers/school-qa-edge-harness.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -114,6 +115,13 @@ export async function runGoldenEval({ write = true, updateBaseline = false, sile
   const t0 = Date.now();
   for (const c of set.cases) {
     resetEdgeHarness();
+    // 146회차 #1458·#1467 — 시험별 학교 합성 속성 치환(공시 official_fact_rows 등).
+    if (c.school_overrides && typeof c.school_overrides === "object") {
+      for (const [schoolName, patch] of Object.entries(c.school_overrides)) {
+        const target = state.snapshot.schools.find((s) => s.school_name === schoolName);
+        if (target && patch && typeof patch === "object") Object.assign(target, patch);
+      }
+    }
     // 95회차 — 제공자 장애 구제(provider_down) 시험: 해석 제공자 호출을 실패(503 등)로 모의한다.
     if (c.ai_status) setAiStatus(c.ai_status);
     if (c.ai_output) setAiOutput(c.question, c.ai_output);
