@@ -155,6 +155,7 @@ async function routes(){
   await ctl(p,"pause").click();await ctl(p,"back").click();
   assert.equal(await p.locator("#semester").count(),0);
   await p.locator("#classic-entry").click();
+  assert.equal(await p.title(),"험난한 교직생활 — 정년까지 살아남아라 | 배구지수");
   await p.locator("#pause").click();
   assert.equal(await p.locator("#overlay").isVisible(),true);
   assert.ok(await p.locator("#overlay").innerText().then(t=>t.includes("계속")));
@@ -187,6 +188,7 @@ async function mobileHome(){
   await summary.click();await summary.click();
   assert.equal(await history.count(),1);
   await p.locator("#classic-entry").tap();
+  assert.equal(await p.title(),"험난한 교직생활 — 정년까지 살아남아라 | 배구지수");
   await p.locator("#pause").tap();
   assert.ok((await p.locator("#overlay").innerText()).includes("계속"));
   await f.done();log("PASS mobile home menu to game, EASY, return, existing history opens once");
@@ -251,6 +253,7 @@ async function access(){
   const r=await fixture();
   await r.page.goto(ready+"&recording=1");
   await r.page.getByText("▶ 이 학교로 시작",{exact:true}).waitFor();
+  assert.equal(await r.page.title(),"험난한 교직생활 — 정년까지 살아남아라 | 배구지수");
   assert.equal(await r.page.locator("#semester-entry").count(),0);await r.done();
   log("PASS recommendation, in-play expiry closes, replay isolation");
 }

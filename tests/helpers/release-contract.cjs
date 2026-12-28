@@ -211,16 +211,11 @@ function reverseMenuBootPins(h,v){
   ['<script src="js/beagu-loading-v1.js?v=nav-ebbcc35bb017"></script>','<script src="js/beagu-loading-v1.js?v=20261118-koreanbrand1"></script>']
  ]);
 }
-// Restore only the six reviewed Teacher Run changes, including both adjacent
+// Restore only the five reviewed Teacher Run changes, including both adjacent
 // lines. Keep the historical header, layout and whole-file checks unchanged.
 function reverseSemesterEntry(h,p,v){
  if(!['teacher-run.html','teacher-run-4-preview.html'].includes(p)||compare(v,'v2.02.32')<0)return h;
  const edits=[
-  ["<meta name=\"theme-color\" content=\"#142841\">\n", [
-   "<title>별빛교직 · 험난한 교직생활 — 정년까지 살아남아라 | 배구지수</title>\n"
-  ].join(""), [
-   "<title>험난한 교직생활 — 정년까지 살아남아라 | 배구지수</title>\n"
-  ].join(""), "<style>\n"],
   ["<link rel=\"stylesheet\" href=\"styles/beagu-page-layout-v1.css\">\n", [
    "<link rel=\"stylesheet\" href=\"styles/teacher-run-semester-v1.css?v=4\">\n"
   ].join(""), "", "</head>\n"],
@@ -231,6 +226,7 @@ function reverseSemesterEntry(h,p,v){
    "<script src=\"js/teacher-run-semester-ui-v1.js?v=4\"></script>\n"
   ].join(""), "", "<script>\n"],
   ["}\n", [
+   "const classicTitle = document.title;\n",
    "let semester = null;\n",
    "function enterSemester(){\n",
    " const gate = $(\"teacher-run-protected\"), school = schoolPicker.get();\n",
@@ -260,8 +256,9 @@ function reverseSemesterEntry(h,p,v){
   ].join(""), "", "function intro(){\n"],
   ["   selected?\"2026년 조사 참여 후 시작 가능\":\"\";\n", [
    " const latest = !recordingMode && window.TeacherSemesterUI && getComputedStyle(document.documentElement).getPropertyValue(\"--semester-ready\").trim()===\"2\";\n",
+   " document.title = latest ? \"별빛교직 · 험난한 교직생활 | 배구지수\" : classicTitle;\n",
    " const primary = {label:ready?\"▶ 이 학교로 시작\":selected?\"🏫 다른 학교 검색\":\"🏫 학교 선택하기\",\n",
-   "   action:()=>ready?start():schoolPicker.focus()};\n",
+   "   action:()=>{if(!ready)return schoolPicker.focus();document.title=classicTitle;return start();}};\n",
    " const actions = latest && ready ? [\n",
    "   {label:\"✦ 별빛교직 · 최신\",action:enterSemester},\n",
    "   {label:\"기존 티쳐런\",action:primary.action}\n",
