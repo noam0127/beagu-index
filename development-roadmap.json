@@ -8553,6 +8553,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 379,
+      "version": "v2.02.32",
+      "name": "승진의 길을 찾아주는 코트",
+      "scope": "승진의 길을 찾아주는 코트 · 승진가산점 확정 추가 자료 496개교(연구학교 🔬26·🔬27, 교육실습협력·대용학교 🎓, 농어촌·준벽지·인사특구·한국어학급·소규모·농촌지역)를 Lv.1 이상 회원의 추천피드·학교 카드·상세에 열고, 「회원번호 찾기」 전용 창을 적립코드·옛 초대링크(같은 기기)·참여 학교·시기 3갈래로 엽니다. 공지 1·2번은 [회원번호 찾기] 링크로 잇고, 모바일 볼리 위젯은 만화 대화창·HUD 숨김, 볼리는 눈 깜빡임·생각 중 노트북·한 줄 상태 요약을 보여 줍니다. 볼리 토스 명예의 전당·트로피, 카드 🏆만 남기기, 게임 레벨 잠금·플레이 안내, Lv.3 회원증·스토어 문구, Q45 그리드 미응답 행 자동 스크롤, robots.txt 안내 9개 주소를 반영합니다.",
+      "scope_type": "promotion-extended-lv1-member-finder-manga-widget",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v202232-local-batch",
+      "baseline_sha": "fa0707f0e72b96efe4fad519bd4224e76af3d22b",
+      "dependencies": [
+        "v2.02.31"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
