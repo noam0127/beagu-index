@@ -1,0 +1,185 @@
+/* Scoped to the optional mode. Keep the classic cabinet and its fullscreen host. */
+#choices.arcade-school-action-row > .term-entry {
+  grid-column:1 / -1;
+  grid-row:1;
+  border:1px solid #b7c8ff;
+  color:#fff8db;
+  background:radial-gradient(circle at 80% -70%,#bb617e,transparent 58%),linear-gradient(110deg,#354095,#632f72);
+  box-shadow:0 3px 0 #070d2a;
+  font-weight:900;
+}
+#choices.arcade-school-action-row > .term-teaser {
+  grid-column:1 / -1;
+  text-align:center;
+  font-size:12px;
+  color:#ffdfa0;
+  font-weight:700;
+}
+html.term-locked,html.term-locked body {overflow:hidden!important;overscroll-behavior:none}
+html.term-locked body #teacher-run-protected .stage.term-open {
+  position:fixed!important;inset:0!important;display:block!important;
+  width:100%!important;height:100vh!important;height:100dvh!important;
+  max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+  background:#0b1229!important;border:0!important;border-radius:0!important;
+  z-index:2147483646!important;overflow:hidden!important;
+}
+html.term-locked body #teacher-run-protected .stage.term-open > :not(#semester),
+html.term-locked body #teacher-run-protected .stage.term-open::after {display:none!important}
+#semester {
+  --gold:#ffda91;--mint:#7ff5dc;--soft:#b3c2e3;
+  position:absolute;inset:0;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  gap:8px;background:radial-gradient(ellipse at 55% 0,#283867,transparent 78%),#080f23;
+  color:#fbfbff;isolation:isolate;
+  font:600 14px/1.4 -apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;
+  font-variant-numeric:tabular-nums;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+#semester * {box-sizing:border-box;font-family:inherit}
+#semester [hidden] {display:none!important}
+#semester .term-top,#semester .term-info {
+  margin:0 auto;width:100%;max-width:600px;display:flex;gap:10px;align-items:center;
+  background:transparent;border:0;padding:0;color:inherit;position:static;text-align:left;
+}
+#semester button {
+  display:inline-grid;place-items:center;cursor:pointer;
+  border:1px solid #64789e;background:#233361;color:white;border-radius:12px;
+  margin:0;padding:0;min-width:44px;min-height:44px;
+  font-size:18px;font-weight:800;line-height:1.3;touch-action:manipulation;
+}
+#semester button:focus-visible {outline:3px solid var(--gold);outline-offset:2px}
+#semester .term-career {flex:1}
+#semester .term-career span,#semester .term-points span {font-size:11px;color:var(--soft);display:block}
+#semester .term-career span b {color:var(--mint);white-space:nowrap}
+#semester .term-career strong,#semester .term-points strong {display:block;font-size:21px;letter-spacing:-.03em}
+#semester small {color:var(--soft);font-size:13px}
+#semester .term-points {text-align:right;min-width:52px;color:var(--gold)}
+#semester .term-keys {display:flex;gap:6px}
+#semester .term-field {min-width:0;min-height:0;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+html body #teacher-run-protected .term-open #semester .term-field canvas {
+  display:block;min-width:0!important;min-height:0!important;
+  max-width:100%!important;max-height:100%!important;
+  aspect-ratio:4/5!important;border:0!important;padding:0!important;
+  outline:1px solid #718eb976;outline-offset:0;border-radius:12px;
+  box-shadow:0 10px 42px #0006;cursor:crosshair;touch-action:none;
+}
+#semester .term-info {display:grid;gap:5px;font-size:13px}
+#semester .term-life,#semester .term-phase,#semester .term-skill {display:flex;gap:10px;align-items:center;justify-content:space-between}
+#semester .term-life span {letter-spacing:2px;color:#ff889d;font-size:16px}
+#semester .term-track {background:#3a4864;height:5px;flex:1;border-radius:6px;overflow:hidden}
+#semester .term-track i {display:block;height:100%;background:var(--gold)}
+#semester .term-life .term-track {height:8px}
+#semester .term-life .term-track i {background:var(--mint)}
+#semester .term-phase {color:var(--soft)}
+#semester .term-phase strong {color:#fff;font-size:15px}
+#semester[data-phase="crisis"] .term-phase strong {color:var(--gold)}
+#semester[data-phase="rest"] .term-phase strong,#semester .term-skill b {color:var(--mint)}
+#semester .term-skill span {font-size:12px;color:var(--soft)}
+#semester .term-veil {
+  position:absolute;z-index:5;inset:0;background:#040c23a8;
+  display:flex;overflow:auto;overscroll-behavior:contain;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+#semester .term-card {
+  width:min(100%,410px);margin:auto;
+  text-align:center;word-break:keep-all;border:1px solid #7389b8;
+  background:linear-gradient(160deg,#2f3968,#111a39 64%);border-radius:22px;
+  padding:clamp(18px,4.2vw,32px) clamp(14px,4vw,25px);box-shadow:0 20px 60px #040b24a3;
+}
+#semester .term-card > span {color:var(--gold);font-size:12px;letter-spacing:.08em}
+#semester h2 {color:white;margin:8px auto 12px;font-size:clamp(24px,6vw,34px);font-weight:900;line-height:1.3;letter-spacing:-.05em}
+#semester p {white-space:pre-line;color:#e0e9ff;font-size:14px;line-height:1.75;margin:0 0 20px}
+#semester .term-actions {display:flex;gap:8px}
+#semester .term-actions button {font-size:14px;flex:1;padding:8px 2px}
+#semester .term-actions button:first-child {background:var(--mint);border-color:var(--mint);color:#082e3b}
+@media (min-aspect-ratio: 6/5) and (min-width:520px) {
+  #semester {grid-template-columns:minmax(126px,1fr) minmax(0,min(80dvh,52vw)) minmax(126px,1fr);grid-template-rows:minmax(0,1fr);gap:12px}
+  #semester .term-top,#semester .term-info {
+    display:flex;align-self:center;flex-direction:column;align-items:stretch;
+    width:clamp(118px,18vw,225px);gap:clamp(12px,4vh,32px);
+  }
+  #semester .term-top {margin:0 0 0 auto}
+  #semester .term-info {margin:0 auto 0 0}
+  #semester .term-career span,#semester .term-points span {font-size:13px}
+  #semester .term-career strong,#semester .term-points strong {font-size:clamp(26px,3.4vw,50px)}
+  #semester .term-points {text-align:left}
+  #semester .term-phase,#semester .term-skill {flex-direction:column;align-items:flex-start;gap:4px}
+  #semester .term-phase strong {font-size:clamp(15px,1.6vw,24px);word-break:keep-all}
+  #semester .term-life {display:grid;grid-template-columns:1fr auto;gap:3px;font-size:12px}
+  #semester .term-life .term-track {grid-column:1 / -1;grid-row:2}
+}
+@media (max-height:380px) {
+  #semester .term-card {padding:12px}
+  #semester h2 {margin:3px auto 6px;font-size:23px}
+  #semester p {margin-bottom:10px;font-size:13px;line-height:1.5}
+}
+
+:root {--semester-ready:2}
+/* The site's content containment would anchor fixed gameplay below navigation. */
+html.term-locked body main#teacher-run-protected {contain:none!important;transform:none!important}
+html.term-locked body {margin:0!important}
+html.term-locked body > .beagu-unified-header {visibility:hidden!important}
+@media (max-width:480px) {
+  #choices.arcade-school-action-row {grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)!important}
+  #choices.arcade-school-action-row > select {font-size:11px!important;padding-inline:3px!important}
+}
+#semester .term-field {position:relative}
+#semester .term-path,#semester .term-pad {display:none}
+#semester .term-tall .term-path,#semester .term-tall .term-pad {
+  position:absolute;display:grid;place-items:center;height:42px;
+  color:#b1c7eb;font-size:12px;letter-spacing:.02em;pointer-events:none;
+}
+#semester .term-tall .term-path {top:3px;color:var(--gold)}
+#semester .term-tall .term-pad {
+  bottom:4px;border:1px dashed #52668c;border-radius:14px;
+  background:#1f33543d;width:min(90%,320px);
+}
+
+#semester:not(.term-stopped){touch-action:none}
+#semester .term-card{max-width:100%}
+#semester .term-card canvas.cast-art{display:block;width:100%!important;max-width:300px!important;height:auto!important;aspect-ratio:3/1!important;background:none!important;margin:0 auto 8px;border:0;box-shadow:none}
+#semester #cast-link{width:100%;font-size:14px;margin-top:9px;background:transparent;color:#ffe1a0}
+
+#semester .term-card p{overflow-wrap:anywhere}
+#semester .term-card,#semester .term-veil{touch-action:pan-y}
+#semester .term-skill span{text-align:right;word-break:keep-all}
+#semester .term-catalog{
+ width:min(100%,460px);max-height:100%;min-height:0;
+ display:flex;flex-direction:column;gap:12px;text-align:left;
+ padding:clamp(13px,4.5vw,26px);overflow:hidden;
+ border-top:3px solid var(--ink);background:linear-gradient(165deg,#283766,#101933 70%);
+}
+#semester .cast-heading{display:flex;align-items:center;gap:14px}
+html body #teacher-run-protected #semester .term-catalog .cast-portrait{
+ width:clamp(66px,22vw,120px)!important;height:auto!important;aspect-ratio:1!important;
+ flex:none;box-shadow:none!important;border:0!important;outline:0!important;padding:0!important;
+ border-radius:50%;background:#111e3d!important;pointer-events:none;
+}
+#semester .cast-heading h2{font-size:clamp(20px,5.8vw,30px);margin:4px 0;letter-spacing:-.035em;text-align:left;color:white}
+#semester .cast-heading span{color:var(--ink);font-size:13px}
+#semester .cast-heading [data-id="role"]{color:#c6d4f7}
+#semester .cast-text{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px 8px 6px 0;scrollbar-color:#7892be #1b2644;scrollbar-width:thin}
+#semester .cast-text:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+#semester .cast-text p{font-size:clamp(15px,3.8vw,17px);line-height:1.62;text-align:left;margin:0 0 14px;color:#edf2ff;letter-spacing:-.01em}
+#semester .cast-facts{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 10px;padding:10px;background:#101d3a;border-radius:14px;border-left:3px solid var(--ink)}
+#semester .cast-facts p{font-size:14px;margin:0;color:#efeefe;line-height:1.55}
+#semester .cast-facts p+p::before{content:"/";color:var(--ink);margin-right:10px}
+#semester .term-catalog .term-actions button{min-width:44px;font-size:16px;background:#243559;color:#fff;border:1px solid #64789e}
+#semester .term-catalog .term-actions button:nth-child(2){flex:2;background:var(--mint);color:#112b3c}
+@media(max-height:500px) and (min-width:500px){
+ #semester .term-card:not(.term-catalog) canvas.cast-art{display:none}
+ #semester .term-catalog{width:min(100%,740px);display:grid;grid-template-columns:32% minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px 16px;padding:10px 14px}
+ #semester .cast-heading{grid-column:1;grid-row:1;flex-direction:column;justify-content:center;gap:3px;text-align:center}
+ #semester .cast-heading h2{text-align:center;font-size:18px}
+ #semester .cast-heading span{font-size:12px}
+ #semester .term-catalog .cast-text{grid-column:2;grid-row:1;align-self:center}
+ #semester .term-catalog .term-actions{grid-column:1/3;grid-row:2}
+ html body #teacher-run-protected #semester .term-catalog .cast-portrait{width:clamp(52px,22vh,85px)!important}
+ #semester .term-info{gap:8px}
+}
+@media(max-width:365px){#semester .term-card{padding:12px}#semester .term-skill{font-size:12px}#semester .term-skill span{font-size:11px}#semester .term-catalog{gap:8px}#semester .cast-heading{gap:9px}#semester .cast-heading span{font-size:12px}}
+
+@media(max-width:365px){
+ #semester .cast-facts{flex-direction:column}
+ #semester .cast-facts p+p::before{display:none}
+}
