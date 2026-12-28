@@ -154,7 +154,10 @@ async function routes(){
   await p.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector(".arcade-fullscreen-fallback"));
   await ctl(p,"pause").click();await ctl(p,"back").click();
   assert.equal(await p.locator("#semester").count(),0);
-  await p.locator("#classic-entry").click();
+  const original=p.getByRole("button",{name:"▶ 이 학교로 시작",exact:true});
+  assert.equal(await original.getAttribute("id"),"classic-entry");
+  assert.equal(await original.locator("small").innerText(),"기존 티쳐런");
+  await original.click();
   assert.equal(await p.title(),"험난한 교직생활 — 정년까지 살아남아라 | 배구지수");
   await p.locator("#pause").click();
   assert.equal(await p.locator("#overlay").isVisible(),true);
@@ -367,6 +370,10 @@ async function gallery(){
    await p.locator("#semester-entry").waitFor();
    const first=p.locator("#choices button").first();
    assert.equal(await first.getAttribute("id"),"semester-entry");
+   const classic=p.getByRole("button",{name:"▶ 이 학교로 시작",exact:true});
+   assert.equal(await classic.count(),1);
+   assert.ok(await classic.locator("#classic-mode").isVisible());
+   assert.ok(await classic.evaluate(n=>n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1));
    await f.shot("entry"+width);
    await first.tap(); await ctl(p,"book").tap();
    assert.ok((await p.title()).includes("별빛교직"));

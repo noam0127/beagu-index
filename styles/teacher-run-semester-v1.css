@@ -8,6 +8,13 @@
   box-shadow:0 3px 0 #070d2a;
   font-weight:900;
 }
+#choices.arcade-school-action-row > #classic-entry {gap:2px}
+#choices.arcade-school-action-row > #classic-entry small {
+  order:-1;
+  color:#fff;
+  font-size:13px;
+  font-weight:850;
+}
 #choices.arcade-school-action-row > .term-teaser {
   grid-column:1 / -1;
   text-align:center;

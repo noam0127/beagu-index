@@ -603,7 +603,7 @@ function intro(){
    action:()=>{if(!ready)return schoolPicker.focus();document.title=classicTitle;return start();}};
  const actions = latest && ready ? [
    {label:"✦ 별빛교직 · 최신",action:enterSemester},
-   {label:"기존 티쳐런",action:primary.action}
+   {...primary,detail:"기존 티쳐런"}
  ] : [primary];
  message(latest?"험난한 교직생활 · 별빛교직":"험난한 교직생활 — 정년까지 살아남아라",desc,actions,"🏫");
  const choices=$("choices");
@@ -612,7 +612,11 @@ function intro(){
   first.id="semester-entry";
   first.classList.add("term-entry");
   first.setAttribute("aria-label","별빛교직 · 최신 기본 게임 열기");
-  choices.children[1].id="classic-entry";
+  const classic=choices.children[1];
+  classic.id="classic-entry";
+  classic.querySelector("small").id="classic-mode";
+  classic.setAttribute("aria-label",primary.label);
+  classic.setAttribute("aria-describedby","classic-mode");
  }
  schoolPicker.attachRecommendation(choices);
  if(latest && !ready){
