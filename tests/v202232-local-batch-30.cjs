@@ -20,7 +20,7 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
   check('JS: HUD_MOBILE_MEDIA 640 · hudHiddenOnMobile · show 에서 모바일 제외', w.includes("const HUD_MOBILE_MEDIA = '(max-width: 640px)';") && w.includes('function hudHiddenOnMobile()') && w.includes('const show = !!(points.loaded && points.token) && !hudHiddenOnMobile();'));
   check('JS: hudState().mobile 노출', w.includes('mobile: hudHiddenOnMobile(),'));
   check('CSS: 데스크탑 has-hud 패널 규칙 유지', css.includes('.beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc(86px + var(--beagu-bw-hud-h,0px))'));
-  check('위젯 CSS/JS 로더 키 20261228-v202232', w.includes('styles/beagu-bolly-widget-v1.css?v=20261228-v202233b') && read('home.html').includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233d'));
+  check('위젯 CSS/JS 로더 키 20261228-v202232', w.includes('styles/beagu-bolly-widget-v1.css?v=20261228-v202233e') && read('home.html').includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233e'));
 }
 
 // ── 2. 볼리 토스 명예의 전당 + 트로피 + 카드 트로피 축소 ─────────────────────

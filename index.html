@@ -322,6 +322,10 @@
   .examples button:nth-child(8) { animation-delay: .28s; }
   .examples button:hover { background: #fff; border-color: rgba(37, 99, 235, .3); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 23, 42, .09); }
   .examples button:active { transform: scale(.97); }
+  /* v2.02.33e(관리자 지시 #2608): 토스 게임이 도는 동안 채팅방의 추천·후속 질문 칩은 잠근다 — 실수로 눌리지 않게 */
+  .chat.toss-active .examples button,
+  .chat.toss-active .follow-up-chip,
+  .chat.toss-active #today-ask { pointer-events: none; opacity: .45; filter: grayscale(.35); }
   .chip-kind {
     flex: none; font-size: 10.5px; font-weight: 800; line-height: 1.5;
     border-radius: 999px; padding: 1px 7px; color: #374151; background: rgba(107, 114, 128, .13);
@@ -1223,7 +1227,7 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
         </svg>
       </button>
       <div class="bolly-center">
-        <button type="button" class="bolly-avatar" id="bolly-avatar" aria-label="볼리에게 인사하기" title="볼리를 눌러보세요"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#bolly-ball"/><use id="bolly-face" href="#face-hello"/><g class="bolly-laptop" aria-hidden="true"><g class="bolly-laptop-inner"><rect x="43" y="78" width="34" height="20" rx="4" fill="#3b5578" stroke="#17325c" stroke-width="2.2"/><rect x="46.8" y="81.8" width="26.4" height="12.4" rx="1.8" fill="#e6f4ff"/><g fill="none" stroke="#2c6bd1" stroke-width="1.8" stroke-linecap="round"><path class="bolly-code-line b1" d="M50 85h9"/><path class="bolly-code-line b2" d="M50 88.5h15"/><path class="bolly-code-line b3" d="M50 92h7"/></g><path d="M39 98h42l4.8 5a1.8 1.8 0 0 1-1.4 2.4H35.6a1.8 1.8 0 0 1-1.4-2.4z" fill="#eef3fa" stroke="#17325c" stroke-width="2" stroke-linejoin="round"/></g></g></svg></button>
+        <button type="button" class="bolly-avatar" id="bolly-avatar" aria-label="볼리에게 인사하기" title="볼리를 눌러보세요"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#bolly-ball"/><use id="bolly-face" href="#face-hello"/><g class="bolly-laptop" aria-hidden="true"><g class="bolly-laptop-inner"><path d="M36.5 66h47a5 5 0 0 1 4.9 4.3l5.6 26.1a4 4 0 0 1-3.9 4.9H31.9a4 4 0 0 1-3.9-4.9l5.6-26.1A5 5 0 0 1 36.5 66z" fill="#3b5578" stroke="#17325c" stroke-width="2.2" stroke-linejoin="round"/><g fill="none" stroke="#8fc4ff" stroke-width="2" stroke-linecap="round"><path class="bolly-code-line b1" d="M45 72.5h11"/><path class="bolly-code-line b2" d="M45 76.5h18"/><path class="bolly-code-line b3" d="M45 80.5h7"/></g><circle cx="65" cy="91" r="5.2" fill="#eef3fa" stroke="#17325c" stroke-width="1.4"/><path d="M60 89.6c3.3 2.3 6.7 2.3 10 0M65 86.2c-1.5 3.1-1.5 6.2 0 9.3" fill="none" stroke="#3b5578" stroke-width="1.2" stroke-linecap="round"/><path d="M29.5 99.5h61l5.2 6.3a2.3 2.3 0 0 1-1.8 3.8H26.1a2.3 2.3 0 0 1-1.8-3.8z" fill="#eef3fa" stroke="#17325c" stroke-width="2" stroke-linejoin="round"/></g></g></svg></button>
         <div class="bolly-namepill">볼리
           <span id="user-level-chip" class="level-chip" title="서버가 확인한 내 회원 레벨">Lv.0</span>
         </div>
@@ -1409,7 +1413,7 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
-<script src="js/beagu-bolly-skins-v1.js?v=20261228-v202232b"></script>
+<script src="js/beagu-bolly-skins-v1.js?v=20261228-v202233e"></script>
 <script src="js/beagu-bolly-toss-v1.js?v=20261228-v202233d"></script>
 <script>
 "use strict";
@@ -2730,9 +2734,11 @@ function appendFollowUps(el, data, live = false, meta = null) {
       btn.className = "follow-up-chip";
       btn.textContent = item.label.trim().slice(0, 40);
       btn.addEventListener("click", () => {
+        if (chatChipsTossLocked) return;
         if (meta) trackFollowupClick(meta, item.question.trim());
         submitQuestion(item.question.trim().slice(0, 120));
       });
+      applyChatChipTossLock(btn);
       wrap.appendChild(btn);
     }
     el.appendChild(wrap);
@@ -3275,6 +3281,27 @@ function tossGameActive() {
     return !st || (!st.stopped && !st.exiting);
   } catch (_) { return false; }
 }
+/* v2.02.33e(관리자 지시 #2608): 토스 게임이 도는 동안 채팅방의 추천·후속 질문 칩을 잠가 실수로 눌리지 않게 한다.
+   게임이 닫히면(종료하기·답 도착·새 대화) 다시 풀고, 게임 중 새로 그려진 칩에도 잠금을 적용한다. */
+let chatChipsTossLocked = false;
+function setChatChipsTossLocked(locked) {
+  const on = locked === true;
+  chatChipsTossLocked = on;
+  if (chatView) chatView.classList.toggle("toss-active", on);
+  try {
+    const chips = document.querySelectorAll("#chat-view .examples button, #chat-view .follow-up-chip, #chat-view #today-ask");
+    for (let i = 0; i < chips.length; i += 1) {
+      if (on) { chips[i].disabled = true; chips[i].setAttribute("aria-disabled", "true"); }
+      else { chips[i].disabled = false; chips[i].removeAttribute("aria-disabled"); }
+    }
+  } catch (_) {}
+}
+function applyChatChipTossLock(button) {
+  if (!button || !chatChipsTossLocked) return button;
+  button.disabled = true;
+  button.setAttribute("aria-disabled", "true");
+  return button;
+}
 function tossGameScroll() {
   if (!tossHost) return;
   try { tossHost.scrollIntoView({ block: "nearest" }); } catch (_) {}
@@ -3287,6 +3314,7 @@ function tossGameRemove() {
   tossDotsEl = null;
   if (tossHost) { try { tossHost.remove(); } catch (_) {} }
   tossHost = null;
+  setChatChipsTossLocked(false);
 }
 function tossGameEnded() {
   const endedMode = tossMode;
@@ -3299,6 +3327,7 @@ function tossGameEnded() {
   if (endedMode === "manual") {
     addMessage("bot", "토스 게임을 마쳤어요. 또 하고 싶으면 「토스게임」이라고 말해 주세요.");
   }
+  setChatChipsTossLocked(false);
 }
 function tossGameLabel(text, waiting) {
   if (tossLabelEl && typeof text === "string") tossLabelEl.textContent = text;
@@ -3308,6 +3337,7 @@ function tossGameOpen(opts) {
   const o = opts || {};
   const mode = o.mode || "manual";
   const label = typeof o.label === "string" ? o.label : "";
+  setChatChipsTossLocked(true);
   if (tossGameActive()) {
     // 이미 진행 중인 게임은 그대로 이어 간다 — 새 게임을 만들지 않는다.
     tossMode = mode;
@@ -3349,6 +3379,7 @@ function tossGameOpen(opts) {
     });
   } catch (_) { tossCtrl = null; }
   if (!tossCtrl) { tossGameRemove(); return null; }
+  setChatChipsTossLocked(true);
   return tossCtrl;
 }
 function tossGameWaitDone() {
@@ -4415,7 +4446,11 @@ function bollyLaughBriefly() {
   }, 2600);
 }
 const bollyAvatarButton = document.getElementById("bolly-avatar");
-if (bollyAvatarButton) bollyAvatarButton.addEventListener("click", bollyLaughBriefly);
+if (bollyAvatarButton) bollyAvatarButton.addEventListener("click", () => {
+  // v2.02.33e(관리자 지시 #2608): 토스 게임 중에는 생각 중인 볼리(노트북)를 눌러도 공이 튕기지 않고 게임·생각 중 상태를 방해하지 않는다.
+  if (tossGameActive()) return;
+  bollyLaughBriefly();
+});
 
 const SMALLTALK_HINT = /(농담|웃긴|안녕|고마워|감사|심심|피곤|힘들|응원|잘\s?자|잘\s?가|바이|너\s?누구|볼리야)/;
 
@@ -4441,11 +4476,8 @@ function qaShouldRetry(status, data) {
  * ------------------------------------------------------------------ */
 function startPendingStages(pending, question) {
   const smalltalk = SMALLTALK_HINT.test(question);
-  const stages = smalltalk
-    ? ["볼리가 듣고 있어요", "답을 고르고 있어요", "조금만 더 기다려 주세요"]
-    : ["질문을 읽고 있어요", "공개된 조사 자료에서 관련 항목을 찾고 있어요",
-       "사실과 예상을 나눠 정리하고 있어요", "조금 더 걸리고 있어요. 창을 닫지 말고 기다려 주세요"];
-  // v2.02.32b: 볼리 바로 아래 1줄 상태 요약 — 위 단계 문구를 짧게 줄인 것
+  // v2.02.33e(관리자 지시 #2608): 응답을 기다리는 동안 말은 볼리(상단 1줄 상태 요약)가 하고,
+  // 채팅 말풍선에는 글자 없이 점(…) 애니메이션만 띄운다 — 같은 말이 두 곳에 동시에 보이지 않게.
   const statusLines = smalltalk
     ? ["생각 중이에요", "답을 고르고 있어요", "조금만 더 기다려 주세요"]
     : ["생각 중이에요", "학교 기록을 찾고 있어요", "사실과 예상을 구별하고 있어요", "조금 더 걸리고 있어요"];
@@ -4458,37 +4490,24 @@ function startPendingStages(pending, question) {
   pending.appendChild(srLabel);
   const line = document.createElement("div");
   line.className = "pending-line";
-  const label = document.createElement("span");
-  label.className = "pending-stage";
-  label.setAttribute("aria-hidden", "true");
-  label.textContent = stages[0];
   const dots = document.createElement("span");
   dots.className = "pending-dots";
   dots.setAttribute("aria-hidden", "true");
   dots.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
-  line.append(label, dots);
+  line.append(dots);
   pending.append(line);
   const timers = [];
-  const reducedMotion = typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  stages.slice(1).forEach((text, i) => {
+  statusLines.slice(1).forEach((text, i) => {
     timers.push(setTimeout(() => {
-      if (reducedMotion) { label.textContent = text; setBollyStatusLine(statusLines[i + 1] || text); return; }
-      label.classList.add("is-swapping");
-      timers.push(setTimeout(() => {
-        label.textContent = text;
-        label.classList.remove("is-swapping");
-        setBollyStatusLine(statusLines[i + 1] || text);
-      }, 240));
+      setBollyStatusLine(statusLines[i + 1] || text);
     }, delays[i + 1]));
   });
   // v2.02.19: 답을 기다리는 동안 볼리 토스 게임 창이 자동으로 열린다. 이미 게임이 있으면 그 게임을 이어 간다.
-  // 진행 단계 문구는 대화 말풍선이 맡고, 게임 창 안 줄은 대기 안내를 보여 준다(같은 문구가 두 번 보이지 않게).
+  // 진행 단계 문구는 볼리 상태 요약이 맡고, 게임 창 안 줄은 대기 안내를 보여 준다(같은 문구가 두 번 보이지 않게).
   // v2.02.33a(2026-12-28 13:00): 토스 게임 상단 안내 문구
   tossGameOpen({ mode: "wait", label: "볼리가 생각하는 동안 볼리가 떨어지지 않게 토스해주세요" });
   const stop = () => { timers.forEach(clearTimeout); };
   stop.setLabel = (text) => {
-    label.textContent = text;
     setBollyStatusLine(/연결/.test(text) ? "연결을 다시 확인하고 있어요" : "다시 찾고 있어요");
   };
   return stop;
@@ -4934,6 +4953,7 @@ function makeExampleChip(chip) {
   const label = typeof document.createTextNode === "function" ? document.createTextNode(chip.label) : { textContent: chip.label };
   button.appendChild(badge);
   button.appendChild(label);
+  applyChatChipTossLock(button);
   return button;
 }
 function applyHomeExamples(raw, source, force) {

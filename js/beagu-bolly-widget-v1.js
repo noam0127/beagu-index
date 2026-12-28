@@ -37,8 +37,8 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261228-v202233b')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261228-v202233b';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261228-v202233e')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261228-v202233e';
   // v2.02.32b(석담님 steer 2026-12-28 IMG_7756): 「회원번호 찾기」 전용 창(#beaguMemberFinder)을 위젯에서도 필요할 때만 불러온다.
   const FINDER_JS_SRC = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-member-finder-v1.js?v=20261228-v202233b')
@@ -96,7 +96,7 @@
   }
 
   // v2.02.32b(석담님 2026-12-28 IMG_7755): 생각 중(is-thinking)일 때만 펼쳐 보이는 작은 노트북 — 화면·타이핑 줄·받침대.
-  const LAPTOP_SVG = `<g class="bolly-laptop" aria-hidden="true"><g class="beagu-bw-laptop-inner"><rect x="43" y="76" width="30" height="18" rx="3.5" fill="#3b5578" stroke="#17325c" stroke-width="2"/><rect x="46.4" y="79.4" width="23.2" height="11.2" rx="1.6" fill="#e6f4ff"/><g fill="none" stroke="#2c6bd1" stroke-width="1.6" stroke-linecap="round"><path class="beagu-bw-code-line b1" d="M49.5 82.6h8"/><path class="beagu-bw-code-line b2" d="M49.5 85.6h13"/><path class="beagu-bw-code-line b3" d="M49.5 88.6h6"/></g><path d="M39.5 94h37l4.2 4.4a1.6 1.6 0 0 1-1.2 2.1H36.5a1.6 1.6 0 0 1-1.2-2.1z" fill="#eef3fa" stroke="#17325c" stroke-width="1.8" stroke-linejoin="round"/></g></g>`;
+  const LAPTOP_SVG = `<g class="bolly-laptop" aria-hidden="true"><g class="beagu-bw-laptop-inner"><path d="M38 70h40a5 5 0 0 1 4.9 4.3l4.6 22.4a4 4 0 0 1-3.9 4.9H32.4a4 4 0 0 1-3.9-4.9l4.6-22.4A5 5 0 0 1 38 70z" fill="#3b5578" stroke="#17325c" stroke-width="2" stroke-linejoin="round"/><g fill="none" stroke="#8fc4ff" stroke-width="1.8" stroke-linecap="round"><path class="beagu-bw-code-line b1" d="M44.5 75.8h10"/><path class="beagu-bw-code-line b2" d="M44.5 79.4h16"/><path class="beagu-bw-code-line b3" d="M44.5 83h7"/></g><circle cx="61" cy="92" r="4.8" fill="#eef3fa" stroke="#17325c" stroke-width="1.3"/><path d="M56.4 90.7c3 2.2 6.2 2.2 9.2 0M61 87.4c-1.4 2.8-1.4 5.6 0 8.4" fill="none" stroke="#3b5578" stroke-width="1.1" stroke-linecap="round"/><path d="M30.5 99.5h55l4.6 5.7a2.2 2.2 0 0 1-1.7 3.6H27.6a2.2 2.2 0 0 1-1.7-3.6z" fill="#eef3fa" stroke="#17325c" stroke-width="2" stroke-linejoin="round"/></g></g>`;
   const MASCOT = `
   <svg viewBox="0 0 120 124" aria-hidden="true" focusable="false">
     <defs>
@@ -849,6 +849,7 @@
   }
   function widgetTossRemove() {
     try { root.classList.remove('is-toss-full'); } catch (_) {}
+    try { root.classList.remove('is-toss-on'); } catch (_) {}
     if (widgetTossCtrl) { try { widgetTossCtrl.stop(); } catch (_) {} }
     widgetTossCtrl = null;
     widgetTossMode = '';
@@ -863,6 +864,7 @@
   }
   function widgetTossEnded() {
     const endedMode = widgetTossMode;
+    try { root.classList.remove('is-toss-on'); } catch (_) {}
     widgetTossCtrl = null;
     widgetTossMode = '';
     widgetTossLabelEl = null;
@@ -882,6 +884,7 @@
       // 이미 진행 중인 게임은 그대로 이어 간다 — 새 게임을 만들지 않는다.
       widgetTossMode = mode;
       widgetTossLabel(label, mode === 'wait');
+      try { root.classList.add('is-toss-on'); } catch (_) {}
       if (state.open && widgetTossHost) panel.appendChild(widgetTossHost);
       return;
     }
@@ -905,6 +908,7 @@
     line.append(widgetTossLabelEl, widgetTossDotsEl);
     widgetTossHost = host;
     widgetTossMode = mode;
+    try { root.classList.add('is-toss-on'); } catch (_) {}
     if (state.open) panel.appendChild(host);
     ensureTossEngine().then((engine) => {
       if (!engine || widgetTossHost !== host) return;
@@ -1263,7 +1267,12 @@
     const lostIssued = m.lostIssued
       ? `<div class="beagu-bw-result beagu-bw-issued"><div class="beagu-bw-issued-head">${m.lostIssued.duplicate ? '이미 발급된 회원번호가 있어요 ✅' : '설문 참여가 확인돼서 새 회원번호를 바로 발급했어요 ✅'} (접수 #${esc(m.lostIssued.id)}번)</div><div>새 회원번호 <b>${esc(m.lostIssued.code)}</b> · 누적 배구공 200개 · Lv.2</div><div class="beagu-bw-issued-next">이 번호로 회원증에서 로그인하면 배구공 200개와 Lv.2 혜택을 바로 받을 수 있어요. ${MEMBER_NUMBER_REMINDER} 회원번호와 설문 학교·응답은 서로 연결되지 않아요.</div></div>`
       : '';
-    return `<div class="beagu-bw-row-bot"><span class="beagu-bw-avatar" aria-hidden="true">${MASCOT_MINI}</span><div class="beagu-bw-bubble-col">${restoredTag}<div class="beagu-bw-msg bot${m.pending ? ' is-pending' : ''}${m.restored ? ' is-restored' : ''}"><div class="beagu-bw-bot-text">${m.pending ? esc(m.text) : botTextHtml(m.text)}</div>${card}${lostIssued}${codeCard}${codeDone}${mineBlock}${links}</div>${chips}${feedbackHtml(m, i)}</div></div>`;
+    // v2.02.33e(석담님 지시 #2608): 답을 기다리는 동안 말은 볼리 머리 아래 상태 요약이 하고,
+    // 말풍선에는 글자 없이 점(…) 애니메이션만 띄운다(같은 말이 두 곳에 동시에 보이지 않게).
+    const botText = m.pending && m.thinking
+      ? '<span class="beagu-bw-typing" aria-hidden="true"><i></i><i></i><i></i></span><span class="beagu-bw-sr-only">볼리가 답변을 준비하고 있어요</span>'
+      : (m.pending ? esc(m.text) : botTextHtml(m.text));
+    return `<div class="beagu-bw-row-bot"><span class="beagu-bw-avatar" aria-hidden="true">${MASCOT_MINI}</span><div class="beagu-bw-bubble-col">${restoredTag}<div class="beagu-bw-msg bot${m.pending ? ' is-pending' : ''}${m.restored ? ' is-restored' : ''}"><div class="beagu-bw-bot-text">${botText}</div>${card}${lostIssued}${codeCard}${codeDone}${mineBlock}${links}</div>${chips}${feedbackHtml(m, i)}</div></div>`;
   }
 
   /* ---------- v2.02.11 답변 실전 반응 지표 — 👍 도움 됐어요 / 👎 아쉬워요 · 후속 질문 클릭 ---------- */
@@ -1624,7 +1633,7 @@
         openIssueFlow(issueBodyFromText(text) || previousUserText());
         render();
       } else {
-        const botMsg = pushBot({ text: '볼리가 생각하는 중이에요…', pending: true });
+        const botMsg = pushBot({ text: '볼리가 생각하는 중이에요…', pending: true, thinking: true });
         render();
         widgetTossOpen({ mode: 'wait', label: '볼리가 생각하는 동안 볼리가 떨어지지 않게 토스해주세요' });
         startWidgetThinking();
@@ -2038,6 +2047,8 @@
   }
 
   body.addEventListener('click', (event) => {
+    // v2.02.33e(석담님 지시 #2608): 토스 게임이 도는 동안 추천·후속 질문 칩은 잠근다.
+    if (widgetTossActive() && event.target.closest('.beagu-bw-chip')) return;
     const codeSubmit = event.target.closest('[data-code-submit]');
     if (codeSubmit) {
       const idx = Number(codeSubmit.dataset.codeSubmit);
@@ -2443,7 +2454,7 @@
       if (window.BeaguBollySkins) window.BeaguBollySkins.applyToDocument();
       else {
         const sk = document.createElement('script');
-        sk.src = 'js/beagu-bolly-skins-v1.js?v=20261226-v202228'; sk.async = true;
+        sk.src = 'js/beagu-bolly-skins-v1.js?v=20261228-v202233e'; sk.async = true;
         sk.onload = () => { try { window.BeaguBollySkins && window.BeaguBollySkins.applyToDocument(); } catch (_) {} };
         document.head.appendChild(sk);
       }

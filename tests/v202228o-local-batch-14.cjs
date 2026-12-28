@@ -35,7 +35,7 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
   check('points widget JS: earnedEl + 게이트 helper + 보유/누적 hint', pw.includes("earnedEl") && pw.includes('LEVEL_GATE_REASONS') && pw.includes('levelGateOpen') && pw.includes('(보유 배구공 ') && pw.includes('경험치(EXP) '));
   check('points widget CSS: totals row', pwCss.includes('.beagu-points-totals') && pwCss.includes('.beagu-points-total-note'));
   // v2.02.33c(배치 34차): 회원증 JS·스토어 JS/CSS 키는 v202233c(회원증 CSS·포인트 위젯은 v202233b 유지).
-  check('cache keys v202233b/v202233c member-card·points-widget·store', member.includes('styles/beagu-member-card-v1.css?v=20261228-v202233b') && member.includes('js/beagu-member-card-v1.js?v=20261228-v202233c') && store.includes('js/beagu-store-v1.js?v=20261228-v202233c') && store.includes('styles/beagu-store-v1.css?v=20261228-v202233c') && levels.includes('js/beagu-points-widget-v1.js?v=20261228-v202233b') && levels.includes('styles/beagu-points-widget-v1.css?v=20261227-v202228o'));
+  check('cache keys v202233b/v202233c member-card·points-widget·store', member.includes('styles/beagu-member-card-v1.css?v=20261228-v202233e') && member.includes('js/beagu-member-card-v1.js?v=20261228-v202233c') && store.includes('js/beagu-store-v1.js?v=20261228-v202233c') && store.includes('styles/beagu-store-v1.css?v=20261228-v202233c') && levels.includes('js/beagu-points-widget-v1.js?v=20261228-v202233b') && levels.includes('styles/beagu-points-widget-v1.css?v=20261227-v202228o'));
 }
 
 // ── 2. Lv.1 설문 1스테이지 게이트(적립코드 예외) ─────────────────────────────

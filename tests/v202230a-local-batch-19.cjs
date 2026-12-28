@@ -34,7 +34,7 @@ const check = (name, cond, extra) => {
     /--bw-tail-x:22px/.test(css) && /@media \(max-width:600px\)\{\.beagu-bw-bubble\{--bw-tail-x:19px\}\}/.test(css));
   check('#1933 말풍선은 옛 5px 6px 5px 12px 16px·8px 간격 규칙을 대체', !css.includes('bottom:calc(100% + 8px);max-width:min(280px,80vw);padding:5px 6px 5px 12px;border-radius:16px'));
   check('#1933 위젯 JS 가 내부 CSS 키 20261227-v202230a 를 쓴다(2곳)',
-    widget.includes("'/styles/beagu-bolly-widget-v1.css?v=20261228-v202233b'") && widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261228-v202233b'"));
+    widget.includes("'/styles/beagu-bolly-widget-v1.css?v=20261228-v202233e'") && widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261228-v202233e'"));
 }
 
 // ── 2. #1934 보상 +N 배지 ────────────────────────────────────────────────────
@@ -137,10 +137,10 @@ const check = (name, cond, extra) => {
 
 // ── 8. 캐시 키 20261227-v202230a ─────────────────────────────────────────────
 {
-  const widgetPages = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233d'));
+  const widgetPages = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233e'));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228q'));
   check('캐시 키: 위젯 스크립트 20261227-v202230a 45쪽 · 옛 q 0쪽', widgetPages.length === 45 && widgetOld.length === 0, { n: widgetPages.length, old: widgetOld.length });
-  check('캐시 키: 회원증 CSS 20261227-v202230a (member-card.html · store.html)', read('member-card.html').includes('styles/beagu-member-card-v1.css?v=20261228-v202233b') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261228-v202233b'));
+  check('캐시 키: 회원증 CSS 20261227-v202230a (member-card.html · store.html)', read('member-card.html').includes('styles/beagu-member-card-v1.css?v=20261228-v202233e') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261228-v202233e'));
   check('캐시 키: 홈 주제 행 JS 20261227-v202230a → 배치 21차 v202230c', read('home.html').includes('js/beagu-home-topic-rows-v1.js?v=20261228-v202233d'));
   check('캐시 키: participate 자체설문 JS 20261227-v202230a', read('participate.html').includes('js/beagu-self-survey-v1.js?v=20261228-v202233b'));
   // v2.02.33c(배치 34차): 스토어 JS·CSS 키를 20261228-v202233c 로 올렸다.

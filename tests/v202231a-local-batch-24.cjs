@@ -168,7 +168,7 @@ function extractFunction(src, name) {
   const widgetPages = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + WKEY));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d'));
   check('위젯 스크립트 키 ' + WKEY + ' 45쪽 · 옛 키 잔존 0', widgetPages.length === 45 && widgetOld.length === 0, { n: widgetPages.length, old: widgetOld.length });
-  check('위젯 내 CSS 키는 유지(20261227-v202230d)', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233b'));
+  check('위젯 내 CSS 키는 유지(20261227-v202230d)', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233e'));
   check('member-card.html: 회원증 CSS·JS(NEW)·카탈로그·위젯 키',
     memberRaw.includes('styles/beagu-member-card-v1.css?v=' + KEY) && memberRaw.includes('js/beagu-member-card-v1.js?v=' + NEW) &&
     memberRaw.includes('js/beagu-store-catalog-v1.js?v=' + KEY) && memberRaw.includes('js/beagu-bolly-widget-v1.js?v=' + WKEY));
