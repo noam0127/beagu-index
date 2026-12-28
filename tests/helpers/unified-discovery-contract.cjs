@@ -25,6 +25,8 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.34a 로컬 배치 37차: 주제 행 캐시 키만 되돌린다(뒤따르는 v202233d 단계가 이전 키로 다시 돌린다).
+ {const k='js/beagu-home-topic-rows-v1.js?v=20261229-v202234a"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202234a topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261228-v202233d"');}}
  // v2.02.33d 로컬 배치 35차(#125·#129·#130): 주제 행·피드·지역 피드·승진 확정 추가 키와 새 교감 스크립트를 되돌린다.
  {const s='<script defer src="js/vice-principals-2026-v1.js?v=20261228-v202233d"></script>\n';if(h.includes(s)){assert.equal(h.split(s).length,2,'single v202233d vice principals script');h=h.replace(s,'');}}
  {const k='js/promotion-designation-extended-v1.js?v=20261228-v202233d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233d promotion extended reference');h=h.replace(k,'js/promotion-designation-extended-v1.js?v=20261228-v202233"');}}

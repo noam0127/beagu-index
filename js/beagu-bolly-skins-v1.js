@@ -84,12 +84,57 @@
   function expressionFromFace(href) {
     var h = String(href || '');
     if (/think/.test(h)) return 'thinking';
-    if (/happy|wink|spark/.test(h)) return 'happy';
+    if (/happy|wink|spark|laugh/.test(h)) return 'happy';
     if (/comfort|hug|soft/.test(h)) return 'comfort';
     if (/toss/.test(h)) return 'toss';
     return 'idle';
   }
   var applied = new WeakSet();
+  // v2.02.34a(로컬 배치 37차): 스킨 적용 시 페이지의 <svg> 안에 <svg>를 다시 넣으면(중첩 svg)
+  // 스케일이 한 번 더 먹어 아바타가 작게 어긋나 그려진다. svgString()의 바깥 <svg>는 벗겨 내고
+  // 안쪽 그림만 페이지 <svg>(viewBox 0 0 120 120)에 옮겨 그린다. 표정(#bolly-face href 변경)은
+  // 원래 use 노드를 MutationObserver로 지켜보다가 다시 그리고, 기본 볼리로 돌아오면 원래 노드를 그대로 되돌린다.
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var avatarStates = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function skinFragment(d, skinId, expression) {
+    var holder = d.createElementNS(SVG_NS, 'svg');
+    holder.innerHTML = svgString(skinId, expression);
+    var rootSvg = holder.firstChild, frag = d.createDocumentFragment();
+    while (rootSvg && rootSvg.firstChild) frag.appendChild(rootSvg.firstChild);
+    return frag;
+  }
+  function bindAvatar(svgEl) {
+    if (!svgEl || !avatarStates) return null;
+    var st = avatarStates.get(svgEl);
+    if (st) return st;
+    st = { base: Array.prototype.slice.call(svgEl.childNodes), use: null, observer: null, rendered: null };
+    for (var i = 0; i < st.base.length; i++) {
+      var n = st.base[i];
+      if (n && n.nodeType === 1 && n.id === 'bolly-face') { st.use = n; break; }
+    }
+    avatarStates.set(svgEl, st);
+    if (st.use && typeof MutationObserver === 'function') {
+      st.observer = new MutationObserver(function () {
+        var sk = current();
+        if (sk === 'bolly_base') return;
+        paintAvatar(svgEl, st, sk, expressionFromFace(st.use.getAttribute('href')));
+      });
+      st.observer.observe(st.use, { attributes: true, attributeFilter: ['href'] });
+    }
+    return st;
+  }
+  function paintAvatar(svgEl, st, skin, expression) {
+    svgEl.textContent = '';
+    svgEl.appendChild(skinFragment(root.document, skin, expression));
+    st.rendered = skin;
+    svgEl.classList.add('beagu-bolly-skin-active');
+  }
+  function restoreAvatar(svgEl, st) {
+    svgEl.textContent = '';
+    for (var i = 0; i < st.base.length; i++) svgEl.appendChild(st.base[i]);
+    st.rendered = null;
+    svgEl.classList.remove('beagu-bolly-skin-active');
+  }
   function applyAvatar(svgEl, host) {
     if (!svgEl || !svgEl.parentNode) return;
     if (host && applied.has(host)) return;
@@ -112,8 +157,17 @@
     var skin = current();
     var avatarSvg = d.querySelector('#bolly-avatar > svg');
     if (avatarSvg) {
-      avatarSvg.classList.toggle('beagu-bolly-skin-active', skin !== 'bolly_base');
-      if (skin !== 'bolly_base') { avatarSvg.innerHTML = svgString(skin, 'idle'); }
+      var st = bindAvatar(avatarSvg);
+      if (skin === 'bolly_base') {
+        if (st) restoreAvatar(avatarSvg, st);
+        else avatarSvg.classList.remove('beagu-bolly-skin-active');
+      } else if (st) {
+        paintAvatar(avatarSvg, st, skin, expressionFromFace(st.use ? st.use.getAttribute('href') : ''));
+      } else {
+        avatarSvg.textContent = '';
+        avatarSvg.appendChild(skinFragment(d, skin, 'idle'));
+        avatarSvg.classList.add('beagu-bolly-skin-active');
+      }
     }
     var fabAnim = d.querySelector('#beaguBwFab .beagu-bw-anim');
     if (fabAnim) { fabAnim.innerHTML = svgString(skin === 'bolly_base' ? 'bolly_base' : skin, 'idle'); fabAnim.dataset.bollySkin = skin; }

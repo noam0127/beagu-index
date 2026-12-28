@@ -78,7 +78,7 @@ for (const page of ['school-qa.html', 'index.html']) {
   const skins = read('js/beagu-bolly-skins-v1.js');
   check('스킨: 눈 .bolly-eye 그룹 + 생각 중 노트북 LAPTOP_SVG', skins.includes("return '<g class=\"bolly-eye\"><circle cx=\"47\" cy=\"59\" r=\"3.8\"") && skins.includes('var LAPTOP_SVG =') && skins.includes('ornament(s) + LAPTOP_SVG'));
   for (const p of ['school-qa.html', 'index.html', 'store.html', 'teacher-bolly-toss.html']) {
-    check(p + ': 스킨 로더 키 20261228-v202232b', read(p).includes('js/beagu-bolly-skins-v1.js?v=20261228-v202233e') && !read(p).includes('beagu-bolly-skins-v1.js?v=20261226-v202228'));
+    check(p + ': 스킨 로더 키 20261228-v202232b', read(p).includes('js/beagu-bolly-skins-v1.js?v=20261229-v202234a') && !read(p).includes('beagu-bolly-skins-v1.js?v=20261226-v202228'));
   }
 }
 

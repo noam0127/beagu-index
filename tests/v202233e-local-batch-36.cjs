@@ -10,6 +10,7 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 let pass = 0, fail = 0;
 const check = (name, ok, detail) => { if (ok) { pass++; } else { fail++; console.log('FAIL ' + name + (detail !== undefined ? ' :: ' + String(detail).slice(0, 300) : '')); } };
 const KEY = '20261228-v202233e';
+const SKIN_KEY = '20261229-v202234a';
 
 const pages = ['school-qa.html', 'index.html'];
 const mc = read('member-card.html');
@@ -108,7 +109,7 @@ check('캐시 키: 위젯 JS ' + KEY + ' — 45쪽', htmlFiles.filter((f) => rea
 check('캐시 키: 위젯 CSS ' + KEY + ' — 위젯 JS 안 2곳(절대·상대 경로)', widget.includes('/styles/beagu-bolly-widget-v1.css?v=' + KEY) && widget.includes("'styles/beagu-bolly-widget-v1.css?v=" + KEY + "'"));
 check('캐시 키: 회원증 CSS ' + KEY + ' — member-card.html·store.html', mc.includes('styles/beagu-member-card-v1.css?v=' + KEY) && read('store.html').includes('styles/beagu-member-card-v1.css?v=' + KEY));
 check('캐시 키: 스킨 JS ' + KEY + ' — index·school-qa·store·teacher-bolly-toss + 위젯 지연 로더',
-  ['index.html', 'school-qa.html', 'store.html', 'teacher-bolly-toss.html'].every((p) => read(p).includes('js/beagu-bolly-skins-v1.js?v=' + KEY)) &&
+  ['index.html', 'school-qa.html', 'store.html', 'teacher-bolly-toss.html'].every((p) => read(p).includes('js/beagu-bolly-skins-v1.js?v=' + SKIN_KEY)) &&
   widget.includes("sk.src = 'js/beagu-bolly-skins-v1.js?v=" + KEY + "'") &&
   !widget.includes('beagu-bolly-skins-v1.js?v=20261226-v202228'));
 check('캐시 키: 토스 엔진·CSS 는 변경 없음(20261228-v202233d / 20261228-v202231c)',

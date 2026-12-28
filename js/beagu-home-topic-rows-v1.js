@@ -85,8 +85,8 @@ function schoolTopics(args,core){
   addRanked('school-beagu-low',35,'배구지수 하위 학교','2023~2025년 중 유효한 연도의 배구지수 백분위 평균이 낮은 학교예요. '+basis,ranked(meanOf,-1));
  }
  const ratioOf=key=>r=>basics?.get?.(r.id)?.[key];
- addRanked('school-male-high',52,'남자 선생님이 많은 학교','2026년 학교알리미 공시 기준 남교사 비율이 높은 순서예요. 분모는 전체 교원 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),1));
- addRanked('school-male-low',54,'여자 선생님이 많은 학교','2026년 학교알리미 공시 기준 남교사 비율이 낮은 순서(여교사 비율이 높은 순)예요. 분모는 전체 교원 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),-1));
+ addRanked('school-male-high',52,'남자 선생님이 많은 학교','2026년 학교알리미 공시 기준 초등 정교사 가운데 남자 선생님 비율이 높은 순서예요. 분모는 초등 정교사 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),1));
+ addRanked('school-male-low',54,'여자 선생님이 많은 학교','2026년 학교알리미 공시 기준 초등 정교사 가운데 남자 선생님 비율이 낮은 순서(여교사 비율이 높은 순)예요. 분모는 초등 정교사 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),-1));
  addRanked('school-second-high',56,'신규·저연차 선생님이 많은 학교','2026년 학교알리미 공시 기준 2급 정교사 비율이 높은 순서예요(자격 구성 기준). 기피학교 분류가 아니며, 실제 경력이나 전보 선호를 측정한 값이 아니에요.',ranked(ratioOf('second_grade_teacher_ratio'),1));
  addRanked('school-second-low',58,'고경력 선생님이 많은 학교','2026년 학교알리미 공시 기준 2급 정교사 비율이 낮은 순서예요(1정 교사 비율이 상대적으로 높은 쪽). 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',ranked(ratioOf('second_grade_teacher_ratio'),-1));
  // Likes shelf. Preferred source is the server national ranking
@@ -431,7 +431,7 @@ function regionTopics(args,core,similar){
   rows.push({id:'region-teacher-mix',order:57,title:'교원 구성이 다른 지역',
    description:'2026년 학교알리미 공시의 교육지원청별 「학교별 비율 평균 2급 정교사 비율」이 전국 학교평균('+pct(mixRef)+'%)과 차이가 큰 곳부터 모았어요. '
     +(mixRange?'무엇이 다른지: '+mixRange+'. ':'')
-    +'2급 정교사 비율은 2급 자격 교사 수 ÷ 전체 교원 수예요. 각 학교 비율의 분모는 전체 교원 수이고, 학교평균이라 전체 교원을 합산한 비율과는 달라요. '+eligibility+' 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',
+    +'2급 정교사 비율은 2급 자격 교사 수 ÷ 초등 정교사 수예요. 각 학교의 초등 정교사 중 2급 정교사인 비율을 구하고, 학교마다 같은 비중으로 평균했어요. 학교평균이라 초등 정교사를 합산한 비율과는 달라요. '+eligibility+' 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',
    entries:teacherMix.entries});
  }
  if(mixEntries.length>=4)rows.push({id:'region-establishment-mix',order:62,title:'설립유형이 섞인 지역',

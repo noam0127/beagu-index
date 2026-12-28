@@ -9,7 +9,7 @@ const school=read('js/personal-discovery-ui-v1.js'),region=read('js/region-perso
 
 // 캐시 키
 check(home.includes('js/personal-discovery-ui-v1.js?v=20261228-v202233d'),'home personal discovery key v202230c');
-check(home.includes('js/beagu-home-topic-rows-v1.js?v=20261228-v202233d'),'home topic rows key v202230c');
+check(home.includes('js/beagu-home-topic-rows-v1.js?v=20261229-v202234a'),'home topic rows key v202230c -> v202234a');
 for(const [name,h] of [['home',home],['search',search],['search-lv1',lv1]])check(h.includes('js/region-personal-feed-v1.js?v='+sha12('js/region-personal-feed-v1.js')),'region feed key = sha12 on '+name);
 
 // 1) 늦게 온 명예·좋아요 순위로 주제 행을 다시 발행할 때는 keep=true — 그리드/행을 비우지 않는다.
