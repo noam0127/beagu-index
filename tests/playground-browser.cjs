@@ -54,7 +54,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
      const locked={survival:currentLevel<1,bollytoss:currentLevel<2};
      assert.equal(await page.locator('article[data-game]').count(),5);
      assert.equal(await page.locator('article[data-game]:visible').count(),4);
-     if(entryUnified){assert.deepEqual(await page.locator('.playground-primary:visible').allTextContents(),['▶️ PLAY',locked.survival?'🔒 Lv.1 필요':'▶️ PLAY',locked.bollytoss?'🔒 Lv.2 필요':'▶️ PLAY']);assert.deepEqual(await page.locator('.playground-secondary:visible').allTextContents(),['🏆 명예의 전당','🏆 명예의 전당']);assert.equal(await page.locator('[data-game="volleyball"] .playground-multiplayer').innerText(),'다른 사람과 대결');assert.equal(await page.locator('[data-game="survival"] .playground-multiplayer').count(),0);}
+     if(entryUnified){assert.deepEqual(await page.locator('.playground-primary:visible').allTextContents(),['▶️ PLAY',locked.survival?'🔒 Lv.1 필요':'▶️ PLAY',locked.bollytoss?'🔒 Lv.2 필요':'▶️ PLAY']);assert.deepEqual(await page.locator('.playground-secondary:visible').allTextContents(),['🏆 명예의 전당','🏆 명예의 전당','🏆 명예의 전당']);assert.equal(await page.locator('[data-game="volleyball"] .playground-multiplayer').innerText(),'다른 사람과 대결');assert.equal(await page.locator('[data-game="survival"] .playground-multiplayer').count(),0);}
      for(const [game,req,route] of [['volleyball',0,touchCourt?'teacher-volleyball-duel.html':'teacher-volleyball.html'],['survival',1,'teacher-run.html'],['bollytoss',2,'teacher-bolly-toss.html']]){
       const card=page.locator('[data-game="'+game+'"]'),isLocked=req>currentLevel;
       assert.equal(await card.locator('.playground-primary').getAttribute('aria-disabled'),isLocked?'true':null,'lock aria-disabled '+game);
