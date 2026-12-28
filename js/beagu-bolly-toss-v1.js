@@ -194,8 +194,8 @@
     endBtn.className = "toss-end";
     endBtn.dataset.tossEnd = "1";
     endBtn.setAttribute("aria-label", "토스 게임 종료하기");
+    // v2.02.31d(2026-12-28): 오버레이(기본대화·AI대화)에서도 다른 안내 문구와 같은 「종료하기」로 통일한다.
     endBtn.textContent = "종료하기";
-    if (overlay) endBtn.textContent = "게임 끄기";
     titlebar.append(dots, title, titleSub, endBtn);
 
     const top = document.createElement("div");

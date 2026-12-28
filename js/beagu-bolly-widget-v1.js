@@ -41,8 +41,8 @@
     : 'styles/beagu-bolly-widget-v1.css?v=20261227-v202230d';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261228-v202231c')
-    : 'js/beagu-bolly-toss-v1.js?v=20261228-v202231c';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261228-v202231d')
+    : 'js/beagu-bolly-toss-v1.js?v=20261228-v202231d';
   const TOSS_CSS_HREF = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c')
     : 'styles/beagu-bolly-toss-v1.css?v=20261228-v202231c';
@@ -870,7 +870,7 @@
     line.className = 'pending-line beagu-bw-toss-full-line';
     widgetTossLabelEl = document.createElement('span');
     widgetTossLabelEl.className = 'pending-stage';
-    widgetTossLabelEl.textContent = '화면을 눌러 볼리를 띄워요 · 그만하려면 오른쪽 위 「게임 끄기」';
+    widgetTossLabelEl.textContent = '화면을 눌러 볼리를 띄워요 · 그만하려면 오른쪽 위 「종료하기」';
     widgetTossDotsEl = document.createElement('span');
     widgetTossDotsEl.className = 'pending-dots';
     widgetTossDotsEl.setAttribute('aria-hidden', 'true');
@@ -1153,9 +1153,8 @@
       const hasDevice = legacyVisitorId() !== '';
       return `<div class="beagu-bw-inline-card" data-card="legacy">
         <label class="beagu-bw-field"><span>옛 초대링크 주소 또는 8자리 코드</span><input class="beagu-bw-input" data-legacy-ref="${i}" type="text" maxlength="300" autocomplete="off" placeholder="예: https://baeguindex.com/r/#AbCd1234" value="${esc(c.ref || '')}"></label>
-        <p class="beagu-bw-note">예전에 동료에게 보냈던 초대링크만 알려 주시면 회원번호를 되찾아 드려요. 참여코드·학교 이름은 묻지 않아요.</p>
-        <button type="button" class="beagu-bw-btn primary" data-card-submit="${i}" ${c.busy ? 'disabled' : ''}>회원번호 되찾기</button>
-        ${hasDevice ? `<button type="button" class="beagu-bw-btn" data-legacy-device="${i}" ${c.busy ? 'disabled' : ''}>이 기기 기록으로 바로 찾기</button>` : ''}
+        <p class="beagu-bw-note">${hasDevice ? '같은 기기에 남아 있는 예전 참여 기록과 그때 동료에게 보냈던 옛 초대링크가 모두 일치할 때만 기존 회원번호와 추천 실적을 되찾아 드려요. 참여코드·학교 이름은 묻지 않아요.' : '이 기기에는 예전 참여 기록이 남아 있지 않아 예전 회원번호를 되찾을 수 없어요. 기기를 바꾸셨거나 기록을 지우셨다면 설문에 참여한 학교와 대략적인 시기로 새 회원번호를 발급받아 주세요.'}</p>
+        ${hasDevice ? `<button type="button" class="beagu-bw-btn primary" data-card-submit="${i}" ${c.busy ? 'disabled' : ''}>회원번호 되찾기</button>` : `<button type="button" class="beagu-bw-btn primary" data-quick="lost">🪪 회원번호 재발급</button>`}
         ${status}
       </div>`;
     }
@@ -1301,16 +1300,17 @@
     state.busy = false;
     state.issue = null;
     const chips = QUICK_CHIPS.slice();
-    // v2.02.28p: 이 기기에 옛 방문 기록(visitor_id)이 있으면 링크 없이도 한 번에 되찾을 수 있게 입구를 띄운다.
-    if (legacyVisitorId()) chips.push({ label: '🔗 이 기기 기록으로 회원번호 찾기', act: 'legacy-device' });
     state.chat = [{ role: 'bot', text: dailyGreeting(), chips }];
     void loadWeatherBrief();
   }
 
   /* ---------- v2.02.28p 옛 초대링크 · 같은 기기 기록으로 회원번호 되찾기 ----------
-   *  · 같은 기기(localStorage 'beagu-visitor-v1' UUID)만으로도 복구된다.
-   *  · 다른 기기는 옛 초대링크(주소 전체 · 8자리 short_code · 64hex · UUID) 하나만 넣으면 된다.
-   *  · 설문 학교명·시기·참여코드는 묻지 않는다. */
+   *  · v2.02.31d(2026-12-28) 잠금: 같은 기기(localStorage 'beagu-visitor-v1' UUID)와 그때
+   *    동료에게 보냈던 옛 초대링크(주소 전체 · 8자리 short_code · 64hex · UUID)가 모두 있고
+   *    서버에서 같은 사람으로 확인될 때만 복구한다.
+   *  · 기기를 바꿨거나 기록이 지워졌으면 옛 회원번호는 되찾을 수 없고,
+   *    설문에 참여한 학교·대략적인 시기로 새 회원번호를 재발급받는다.
+   *  · 복구 과정에서 설문 학교명·시기·참여코드는 묻지 않는다. */
   function legacyVisitorId() {
     try {
       const v = String(localStorage.getItem('beagu-visitor-v1') || '').trim().toLowerCase();
@@ -1364,7 +1364,7 @@
     return true;
   }
   function recoveredBubble(data, mode) {
-    const via = mode === 'device' ? '이 기기에 남아 있던 예전 기록으로' : '옛 초대링크로';
+    const via = mode === 'device_link' ? '이 기기의 예전 기록과 옛 초대링크가 일치해서' : mode === 'device' ? '이 기기에 남아 있던 예전 기록으로' : '옛 초대링크로';
     return {
       text: via + ' 회원번호를 되찾았어요 ✅\n새 회원번호 ' + String(data.member_number || '') + ' · 경험치 ' + fmtNum(data.exp_points ?? 0) + ' EXP · 배구공 ' + fmtNum(data.total_points ?? 0) + '개 · Lv.' + (Number(data.level) || 0) + '\n이 번호로 바로 로그인됐어요. 꼭 적어 두거나 기억해 주세요.' + (data.valid_referrals ? '\n예전 초대 실적 ' + data.valid_referrals + '명도 함께 챙겼어요.' : ''),
       chips: [{ label: '📋 내 접수 상태', act: 'mine' }, { label: '🪪 회원증에서 보기', act: 'open-card' }],
@@ -1384,12 +1384,12 @@
       return;
     }
     const err = String(res.data && res.data.error || '');
-    botMsg.text = err === 'REF_NOT_FOUND' ? '그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 예전에 쓰던 기기인지 확인해 주세요.'
-      : err === 'REF_REQUIRED' ? '옛 초대링크 주소나 8자리 코드를 알려 주세요. (예: https://baeguindex.com/r/#AbCd1234)'
+    botMsg.text = err === 'REF_NOT_FOUND' ? '그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 이 기기가 그때 쓰던 기기인지 확인해 주세요. 기기를 바꾸셨거나 기록을 지우셨다면 「🪪 회원번호 재발급」으로 설문에 참여한 학교와 시기를 알려 주세요.'
+      : err === 'REF_REQUIRED' ? '옛 회원번호를 되찾으려면 옛 초대링크와 이 기기에 남아 있던 예전 참여 기록이 모두 있어야 해요. 기기를 바꾸셨다면 「🪪 회원번호 재발급」으로 새 회원번호를 발급받아 주세요.'
       : err === 'RATE_LIMITED' ? '잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요.'
       : res.status === 0 ? '연결이 잠시 끊겼어요. 잠시 후 다시 시도해 주세요.'
       : '지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
-    botMsg.chips = [{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }];
+    botMsg.chips = [{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }, { label: '🪪 회원번호 재발급', act: 'lost' }];
   }
 
   /* ---------- v2.02.28p 말풍선 웹 불편 접수 — 볼리가 말풍선으로 묻고 말풍선으로 답한다 ----------
@@ -1470,15 +1470,19 @@
   /* ---------- 대화 동작 ---------- */
   function openLostFlow(prefillSchool) {
     const m = pushBot({
-      text: '회원번호가 기억나지 않으시군요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 확인해서 새 회원번호를 발급해 드려요. 예전에 동료에게 보냈던 초대링크가 기억난다면 그 링크로 더 빠르게 되찾을 수도 있어요.',
+      text: '회원번호가 기억나지 않으시군요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 확인해서 새 회원번호를 발급해 드려요. 같은 기기에서 예전에 동료에게 보냈던 초대링크가 기억난다면, 이 기기에 남은 예전 기록과 링크가 일치할 때만 그 링크로 기존 회원번호를 되찾을 수도 있어요.',
       chips: [{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }],
       card: { type: 'lost', school: prefillSchool || '', date: '', status: '', error: false, busy: false, done: false }
     });
     return m;
   }
   function openLegacyFlow(prefillRef) {
+    const hasDevice = legacyVisitorId() !== '';
     const m = pushBot({
-      text: '예전에 동료에게 보냈던 초대링크만 알려 주시면 회원번호를 되찾아 드려요. 링크 주소 전체를 그대로 붙여 넣어도 되고, 8자리 코드만 적어도 돼요. 참여코드·학교 이름은 묻지 않아요.',
+      text: hasDevice
+        ? '같은 기기에 남아 있는 예전 참여 기록과 그때 동료에게 보냈던 옛 초대링크가 모두 일치할 때만 기존 회원번호를 되찾아 드려요. 링크 주소 전체를 그대로 붙여 넣어도 되고, 8자리 코드만 적어도 돼요.'
+        : '이 기기에는 예전 참여 기록이 남아 있지 않아 예전 회원번호를 되찾을 수 없어요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 새 회원번호를 발급해 드려요.',
+      chips: [{ label: '🪪 회원번호 재발급', act: 'lost' }],
       card: { type: 'legacy', ref: prefillRef || '', status: '', error: false, busy: false, done: false }
     });
     return m;
@@ -1507,9 +1511,10 @@
       // v2.02.28p 옛 초대링크 URL·8자리 코드를 채팅 입력창에 그대로 붙여 넣으면 즉시 복구한다.
       if (kind === 'legacy_invite') {
         const ref = extractLegacyInvite(text);
+        const visitor = legacyVisitorId();
         const botMsg = pushBot({ text: '예전 기록을 찾고 있어요…', pending: true });
         render();
-        await recoverLegacyFrom({ ref, ...(legacyVisitorId() ? { visitor_id: legacyVisitorId() } : {}) }, botMsg, gen);
+        await recoverLegacyFrom({ ref, ...(visitor ? { visitor_id: visitor } : {}) }, botMsg, gen);
         render();
         return;
       }
@@ -1691,9 +1696,11 @@
     }
     if (c.type === 'legacy') {
       const ref = extractLegacyInvite(c.ref || '') || String(c.ref || '').trim();
+      const visitor = legacyVisitorId();
+      if (!visitor) { c.status = '이 기기에는 예전 참여 기록이 남아 있지 않아 예전 회원번호를 되찾을 수 없어요. 「🪪 회원번호 재발급」으로 설문에 참여한 학교와 시기를 알려 주시면 새 회원번호를 발급해 드려요.'; c.error = true; render(); return; }
       if (!ref) { c.status = '옛 초대링크 주소나 8자리 코드를 알려 주세요. (예: https://baeguindex.com/r/#AbCd1234)'; c.error = true; render(); return; }
       c.busy = true; c.error = false; c.status = '예전 기록을 찾고 있어요…'; render();
-      const res = await legacyRecoverRequest({ ref, ...(legacyVisitorId() ? { visitor_id: legacyVisitorId() } : {}) });
+      const res = await legacyRecoverRequest({ ref, visitor_id: visitor });
       if (gen !== chatGen) return;
       c.busy = false;
       if (res.ok && res.data && res.data.ok === true && res.data.member_number) {
@@ -1706,37 +1713,14 @@
       }
       const err = String(res.data && res.data.error || '');
       c.error = true;
-      c.status = err === 'REF_NOT_FOUND' ? '그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지 확인해 주세요.'
+      c.status = err === 'REF_NOT_FOUND' ? '그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 이 기기가 그때 쓰던 기기인지 확인해 주세요. 기기를 바꾸셨다면 「🪪 회원번호 재발급」으로 새 회원번호를 발급받아 주세요.'
+        : err === 'REF_REQUIRED' ? '옛 초대링크와 이 기기에 남아 있던 예전 참여 기록이 모두 있어야 되찾을 수 있어요. 기기를 바꾸셨다면 「🪪 회원번호 재발급」을 골라 주세요.'
         : err === 'RATE_LIMITED' ? '잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요.'
         : res.status === 0 ? '연결이 잠시 끊겼어요. 잠시 후 다시 시도해 주세요.'
         : '지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
       render();
       return;
     }
-  }
-
-  // 카드 안 「이 기기 기록으로 바로 찾기」 — localStorage 의 옛 visitor_id만으로 복구한다.
-  async function recoverLegacyDevice(index) {
-    const m = state.chat[index];
-    if (!m || !m.card || m.card.busy) return;
-    const gen = chatGen;
-    const visitor = legacyVisitorId();
-    if (!visitor) { m.card.status = '이 기기에는 예전 기록이 없어요. 옛 초대링크를 알려 주세요.'; m.card.error = true; render(); return; }
-    m.card.busy = true; m.card.error = false; m.card.status = '이 기기의 예전 기록을 찾고 있어요…'; render();
-    const res = await legacyRecoverRequest({ visitor_id: visitor });
-    if (gen !== chatGen) return;
-    m.card.busy = false;
-    if (res.ok && res.data && res.data.ok === true && res.data.member_number) {
-      storeRecoveredSession(res.data);
-      m.card.done = true;
-      Object.assign(m, { text: '', chips: [] }, recoveredBubble(res.data, 'device'));
-      queuePointsSync(false);
-      render();
-      return;
-    }
-    m.card.error = true;
-    m.card.status = '이 기기 기록으로는 예전 회원을 찾지 못했어요. 옛 초대링크를 알려 주세요.';
-    render();
   }
 
   /* ---------- 참여코드 → 회원번호 확인 ---------- */
@@ -1828,17 +1812,6 @@
     if (state.busy) return;
     if (act === 'lost') { pushUser('회원번호 재발급'); openLostFlow(''); render(); return; }
     if (act === 'legacy') { pushUser('옛 초대링크로 찾기'); openLegacyFlow(''); render(); return; }
-    if (act === 'legacy-device') {
-      pushUser('이 기기 기록으로 회원번호 찾기');
-      const gen = chatGen;
-      const visitor = legacyVisitorId();
-      if (!visitor) { pushBot({ text: '이 기기에는 예전 기록이 없어요. 옛 초대링크를 알려 주시면 되찾아 드럴게요.', chips: [{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }] }); render(); return; }
-      const botMsg = pushBot({ text: '이 기기의 예전 기록을 찾고 있어요…', pending: true });
-      render();
-      await recoverLegacyFrom({ visitor_id: visitor }, botMsg, gen);
-      render();
-      return;
-    }
     if (act === 'code') {
       pushUser('회원번호 찾기');
       pushBot({ text: '예전 참여코드나 적립코드를 알고 계시면 아래에 입력해 주세요. 바로 회원번호를 확인해 드려요.', codeAsk: true, codeStatus: '', codeError: false, codeDraft: '' });
@@ -1882,8 +1855,6 @@
     }
     const cardSubmit = event.target.closest('[data-card-submit]');
     if (cardSubmit) { void submitCard(Number(cardSubmit.dataset.cardSubmit)); return; }
-    const legacyDevice = event.target.closest('[data-legacy-device]');
-    if (legacyDevice) { void recoverLegacyDevice(Number(legacyDevice.dataset.legacyDevice)); return; }
     const quick = event.target.closest('[data-quick]');
     if (quick) { void runQuick(quick.dataset.quick, quick.dataset.quickText || ''); return; }
     const fbBtn = event.target.closest('[data-fb-vote]');

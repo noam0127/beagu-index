@@ -455,6 +455,34 @@ function getSurveyInviteCode() {
   return "";
 }
 
+// v2.02.31d(2026-12-28) 봇 방어: 화면 밖 허니팟 입력칸(사람은 비워 둔다 — 봇이 폼을 채우면 값이 들어온다).
+let __beaguBotTrap = null;
+function botTrapValue() {
+  try {
+    if (typeof document === "undefined" || !document.body) return "";
+    if (!__beaguBotTrap || !__beaguBotTrap.isConnected) {
+      const el = document.createElement("input");
+      el.type = "text"; el.name = "beagu_contact_url"; el.id = "beaguBotTrap"; el.tabIndex = -1;
+      el.autocomplete = "off"; el.setAttribute("aria-hidden", "true");
+      el.style.cssText = "position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0;pointer-events:none";
+      document.body.appendChild(el);
+      __beaguBotTrap = el;
+    }
+    return typeof __beaguBotTrap.value === "string" ? __beaguBotTrap.value.slice(0, 120) : "";
+  } catch (_) { return ""; }
+}
+// Cloudflare Turnstile: participate.html 에서 window.BEAGU_TURNSTILE_SITEKEY 와 위젯(window.BeaguTurnstile)을 붙인 배포에서만 시작 토큰을 보낸다.
+async function botTurnstileToken(action) {
+  if (action !== "start") return "";
+  try {
+    if (typeof window !== "undefined" && window.BeaguTurnstile && typeof window.BeaguTurnstile.getToken === "function") {
+      const token = await window.BeaguTurnstile.getToken();
+      return typeof token === "string" ? token.slice(0, 2048) : "";
+    }
+  } catch (_) {}
+  return "";
+}
+
 async function callSurveyApi(action, payload) {
   const base = typeof window !== "undefined" && window.SUPABASE_URL
     ? `${window.SUPABASE_URL}/functions/v1/beagu-survey-api`
@@ -480,10 +508,12 @@ async function callSurveyApi(action, payload) {
   } catch (_) {
     // proceed without bearer if unavailable
   }
+  const botExtras = { hp: botTrapValue() };
+  if (action === "start") { const tsToken = await botTurnstileToken(action); if (tsToken) botExtras.turnstile_token = tsToken; }
   const res = await fetch(base, {
     method: "POST",
     headers,
-    body: JSON.stringify({ action, ...payload }),
+    body: JSON.stringify({ action, ...payload, ...botExtras }),
   });
   return res.json();
 }

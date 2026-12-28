@@ -94,7 +94,6 @@ Allow: /participate.html$
 Allow: /js/
 Allow: /levels.html$
 Allow: /challenge.html$
-Allow: /survey.html$
 Allow: /games.html$
 Allow: /styles/
 Allow: /assets/

@@ -1378,13 +1378,13 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
 
 <!-- 사이트 전체에서 사용하는 인증 창을 그대로 쓴다. 회원번호는 Q&A로 보내지 않는다. -->
 <span id="beaguLevelState" data-level="checking" hidden></span>
-<script defer src="js/beagu-participation-auth-v2.js?v=20261227-v202228p"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=20261228-v202231d"></script>
 <!-- 기존 사이트 로그인(Supabase Auth) 세션과 공개 키 설정. admin-updates.html과 같은 로더. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
 <script src="js/beagu-bolly-skins-v1.js?v=20261226-v202228"></script>
-<script src="js/beagu-bolly-toss-v1.js?v=20261228-v202231c"></script>
+<script src="js/beagu-bolly-toss-v1.js?v=20261228-v202231d"></script>
 <script>
 "use strict";
 
@@ -2892,10 +2892,12 @@ function memberLostQuestion(text) {
   return false;
 }
 /* ---------- v2.02.28p 옛 초대링크·같은 기기 기록으로 회원번호 찾기 ----------
- *  · 같은 기기: localStorage 'beagu-visitor-v1'(옛 visitor_id UUID)만으로 복구한다.
- *  · 다른 기기: 옛 초대링크 주소 전체(https://baeguindex.com/r/#XXXXXXXX · ?ref=XXXXXXXX)나
- *    8자리 코드·64hex 추천 토큰·UUID 하나를 채팅 입력창에 그대로 붙여 넣어 보내면 즉시 복구한다.
- *  · 설문 학교명·시기·참여코드는 묻지 않는다. 성공하면 30일 세션으로 자동 로그인 + 새 10자리 회원번호. */
+ *  · v2.02.31d(2026-12-28) 잠금: 같은 기기(localStorage 'beagu-visitor-v1' UUID)와 그때 동료에게
+ *    보냈던 옛 초대링크(주소 전체 · ?ref=CODE · 8자리 short_code · 64hex · UUID)가 모두 있고
+ *    서버에서 같은 사람으로 확인될 때만 기존 회원번호·추천 실적을 되찾는다.
+ *  · 기기를 바꿨거나 기록이 지워졌으면 예전 회원번호는 되찾을 수 없고, 설문 학교·대략 시기로
+ *    새 회원번호를 재발급받는다(appendMemberLostCard).
+ *  · 복구 과정에서 설문 학교명·시기·참여코드는 묻지 않는다. 성공하면 30일 세션으로 자동 로그인 + 새 10자리 회원번호. */
 function legacyVisitorId() {
   try {
     const v = String(localStorage.getItem("beagu-visitor-v1") || "").trim().toLowerCase();
@@ -2961,8 +2963,9 @@ function fillLegacyRecoverResult(el, res) {
     const d = res.data;
     const summaryLine = "새 회원번호 " + d.member_number + " · 경험치 " + Number(d.exp_points ?? 0).toLocaleString("ko-KR") + " EXP · 배구공 " + Number(d.total_points ?? 0).toLocaleString("ko-KR") + "개 · Lv." + Number(d.level ?? 0);
     const noteText = "이 번호로 바로 로그인됐어요. 꼭 적어 두거나 기억해 주세요." + (d.valid_referrals ? " 예전 초대 실적 " + d.valid_referrals + "명도 함께 챙겼어요." : "") + " 참여코드·학교 이름은 묻지 않았어요.";
-    storeRecoveredSession(d, (d.mode === "device" ? "이 기기에 남아 있던 예전 기록으로" : "옛 초대링크로") + " 회원번호를 되찾았어요 ✅\n" + summaryLine + "\n" + noteText);
-    appendMessageText(el, (d.mode === "device" ? "이 기기에 남아 있던 예전 기록으로" : "옛 초대링크로") + " 회원번호를 되찾았어요 ✅");
+    const viaText = d.mode === "device_link" ? "이 기기의 예전 기록과 옛 초대링크가 일치해서" : d.mode === "device" ? "이 기기에 남아 있던 예전 기록으로" : "옛 초대링크로";
+    storeRecoveredSession(d, viaText + " 회원번호를 되찾았어요 ✅\n" + summaryLine + "\n" + noteText);
+    appendMessageText(el, viaText + " 회원번호를 되찾았어요 ✅");
     const codeLine = document.createElement("p");
     codeLine.className = "member-lost-newcode";
     codeLine.textContent = summaryLine;
@@ -2975,8 +2978,8 @@ function fillLegacyRecoverResult(el, res) {
     return;
   }
   const err = String((res && res.data && res.data.error) || "");
-  appendMessageText(el, err === "REF_NOT_FOUND" ? "그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 예전에 쓰던 기기인지 확인해 주세요."
-    : err === "REF_REQUIRED" ? "옛 초대링크 주소나 8자리 코드를 함께 보내 주세요. (예: https://baeguindex.com/r/#AbCd1234)"
+  appendMessageText(el, err === "REF_NOT_FOUND" ? "그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 이 기기가 그때 쓰던 기기인지 확인해 주세요. 기기를 바꾸셨다면 「회원번호 재발급」으로 설문에 참여한 학교와 시기를 알려 주세요."
+    : err === "REF_REQUIRED" ? "옛 회원번호를 되찾으려면 옛 초대링크와 이 기기에 남아 있던 예전 참여 기록이 모두 있어야 해요. 기기를 바꾸셨다면 「회원번호 재발급」으로 새 회원번호를 발급받아 주세요."
     : res && res.status === 429 ? "잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요."
     : "지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.");
   const again = document.createElement("button");
@@ -2989,83 +2992,84 @@ function fillLegacyRecoverResult(el, res) {
 }
 function appendLegacyRecoverCard(el) {
   if (!el || typeof el.appendChild !== "function" || el.querySelector(".legacy-recover-card")) return;
+  const visitor = legacyVisitorId();
   const card = document.createElement("div");
   card.className = "member-lost-card legacy-recover-card";
   const lead = document.createElement("p");
-  lead.textContent = "예전에 동료에게 보냈던 초대링크 주소나 8자리 코드만 알려 주시면 회원번호를 되찾아 드려요. 참여코드·학교 이름은 묻지 않아요.";
-  const label = document.createElement("label");
-  label.className = "member-lost-field";
-  const title = document.createElement("span");
-  title.textContent = "옛 초대링크 주소 또는 8자리 코드";
-  const input = document.createElement("input");
-  input.type = "text";
-  input.maxLength = 300;
-  input.autocomplete = "off";
-  input.placeholder = "예: https://baeguindex.com/r/#AbCd1234";
-  input.setAttribute("aria-label", "옛 초대링크 주소 또는 8자리 코드");
-  label.appendChild(title);
-  label.appendChild(input);
+  lead.textContent = visitor
+    ? "같은 기기에 남아 있는 예전 참여 기록과 그때 동료에게 보냈던 옛 초대링크가 모두 일치할 때만 기존 회원번호를 되찾아 드려요. 옛 초대링크 주소나 8자리 코드를 알려 주세요. 참여코드·학교 이름은 묻지 않아요."
+    : "이 기기에는 예전 참여 기록이 남아 있지 않아 예전 회원번호를 되찾을 수 없어요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 새 회원번호를 발급해 드려요.";
   const row = document.createElement("div");
   row.className = "member-lost-row";
-  const submitBtn = document.createElement("button");
-  submitBtn.type = "button";
-  submitBtn.className = "member-lost-submit";
-  submitBtn.textContent = "회원번호 되찾기";
-  row.appendChild(submitBtn);
-  const visitor = legacyVisitorId();
-  let deviceBtn = null;
-  if (visitor) {
-    deviceBtn = document.createElement("button");
-    deviceBtn.type = "button";
-    deviceBtn.className = "member-lost-code";
-    deviceBtn.textContent = "이 기기 기록으로 바로 찾기";
-    row.appendChild(deviceBtn);
-  }
   const status = document.createElement("p");
   status.className = "member-lost-status";
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
-  let busy = false;
-  const run = async (payload) => {
-    if (busy) return;
-    busy = true;
-    submitBtn.disabled = true;
-    if (deviceBtn) deviceBtn.disabled = true;
-    status.classList.remove("is-error");
-    status.textContent = "예전 기록을 찾고 있어요…";
-    try {
-      const res = await legacyRecoverRequest(payload);
-      busy = false;
-      submitBtn.disabled = false;
-      if (deviceBtn) deviceBtn.disabled = false;
-      if (res.ok && res.data && res.data.ok === true && res.data.member_number) {
-        card.remove();
-        const resultEl = addMessage("bot", "");
-        fillLegacyRecoverResult(resultEl, res);
-        return;
+  let label = null, input = null;
+  if (!visitor) {
+    const reissueBtn = document.createElement("button");
+    reissueBtn.type = "button";
+    reissueBtn.className = "member-lost-submit";
+    reissueBtn.textContent = "🪪 회원번호 재발급";
+    reissueBtn.addEventListener("click", () => { card.remove(); appendMemberLostCard(el); });
+    row.appendChild(reissueBtn);
+  } else {
+    label = document.createElement("label");
+    label.className = "member-lost-field";
+    const title = document.createElement("span");
+    title.textContent = "옛 초대링크 주소 또는 8자리 코드";
+    input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 300;
+    input.autocomplete = "off";
+    input.placeholder = "예: https://baeguindex.com/r/#AbCd1234";
+    input.setAttribute("aria-label", "옛 초대링크 주소 또는 8자리 코드");
+    label.appendChild(title);
+    label.appendChild(input);
+    const submitBtn = document.createElement("button");
+    submitBtn.type = "button";
+    submitBtn.className = "member-lost-submit";
+    submitBtn.textContent = "회원번호 되찾기";
+    row.appendChild(submitBtn);
+    let busy = false;
+    const run = async (payload) => {
+      if (busy) return;
+      busy = true;
+      submitBtn.disabled = true;
+      status.classList.remove("is-error");
+      status.textContent = "예전 기록을 찾고 있어요…";
+      try {
+        const res = await legacyRecoverRequest(payload);
+        busy = false;
+        submitBtn.disabled = false;
+        if (res.ok && res.data && res.data.ok === true && res.data.member_number) {
+          card.remove();
+          const resultEl = addMessage("bot", "");
+          fillLegacyRecoverResult(resultEl, res);
+          return;
+        }
+        const err = String((res.data && res.data.error) || "");
+        status.classList.add("is-error");
+        status.textContent = err === "REF_NOT_FOUND" ? "그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 이 기기가 그때 쓰던 기기인지 확인해 주세요. 기기를 바꾸셨다면 「회원번호 재발급」으로 설문 학교와 시기를 알려 주세요."
+          : err === "REF_REQUIRED" ? "옛 초대링크와 이 기기에 남아 있던 예전 참여 기록이 모두 있어야 되찾을 수 있어요. 기기를 바꾸셨다면 「회원번호 재발급」을 눌러 주세요."
+          : err === "RATE_LIMITED" ? "잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요."
+          : "지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.";
+      } catch (_) {
+        busy = false;
+        submitBtn.disabled = false;
+        status.classList.add("is-error");
+        status.textContent = "연결을 확인하고 다시 시도해 주세요.";
       }
-      const err = String((res.data && res.data.error) || "");
-      status.classList.add("is-error");
-      status.textContent = err === "REF_NOT_FOUND" ? "그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지 확인해 주세요."
-        : err === "RATE_LIMITED" ? "잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요."
-        : "지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.";
-    } catch (_) {
-      busy = false;
-      submitBtn.disabled = false;
-      if (deviceBtn) deviceBtn.disabled = false;
-      status.classList.add("is-error");
-      status.textContent = "연결을 확인하고 다시 시도해 주세요.";
-    }
-  };
-  submitBtn.addEventListener("click", () => {
-    const ref = extractLegacyInvite(input.value) || input.value.trim();
-    if (!ref) { status.classList.add("is-error"); status.textContent = "옛 초대링크 주소나 8자리 코드를 알려 주세요."; return; }
-    void run({ ref, ...(legacyVisitorId() ? { visitor_id: legacyVisitorId() } : {}) });
-  });
-  if (deviceBtn) deviceBtn.addEventListener("click", () => void run({ visitor_id: legacyVisitorId() }));
-  input.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); submitBtn.click(); } });
+    };
+    submitBtn.addEventListener("click", () => {
+      const ref = extractLegacyInvite(input.value) || input.value.trim();
+      if (!ref) { status.classList.add("is-error"); status.textContent = "옛 초대링크 주소나 8자리 코드를 알려 주세요."; return; }
+      void run({ ref, visitor_id: visitor });
+    });
+    input.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); submitBtn.click(); } });
+  }
   card.appendChild(lead);
-  card.appendChild(label);
+  if (label) card.appendChild(label);
   card.appendChild(row);
   card.appendChild(status);
   appendBeforeFeedback(el, card);
@@ -4378,12 +4382,18 @@ async function submitQuestion(rawText) {
     return;
   }
   // v2.02.28p: 옛 초대링크(URL 전체·8자리 코드)를 채팅 입력창에 그대로 붙여 넣어 보내면 즉시 계정을 되찾는다(질문 한도 차감 없음).
+  // v2.02.31d: 같은 기기 기록(visitor_id)과 링크가 모두 일치할 때만 복구, 아니면 학교·시기 재발급 카드를 연다.
   if (legacyInviteIntent(question)) {
-    const pendingLegacy = addMessage("bot", "예전 기록을 찾고 있어요…");
-    pendingLegacy.classList.add("pending");
-    const rec = await legacyRecoverRequest({ ref: extractLegacyInvite(question), ...(legacyVisitorId() ? { visitor_id: legacyVisitorId() } : {}) });
-    if (session !== activeSession || revision !== conversationRevision) return;
-    fillLegacyRecoverResult(pendingLegacy, rec);
+    const visitor = legacyVisitorId();
+    const pendingLegacy = addMessage("bot", visitor ? "예전 기록을 찾고 있어요…" : "이 기기에는 예전 참여 기록이 남아 있지 않아 예전 회원번호를 되찾을 수 없어요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 새 회원번호를 발급해 드려요.");
+    if (visitor) {
+      pendingLegacy.classList.add("pending");
+      const rec = await legacyRecoverRequest({ ref: extractLegacyInvite(question), visitor_id: visitor });
+      if (session !== activeSession || revision !== conversationRevision) return;
+      fillLegacyRecoverResult(pendingLegacy, rec);
+    } else {
+      appendMemberLostCard(pendingLegacy);
+    }
     sending = false;
     if (limitView.classList.contains("hidden")) setComposerEnabled(true);
     questionEl.value = "";

@@ -55,8 +55,7 @@
     <div id="beaguLegacyRecoverPanel" hidden style="gap:6px">
      <input id="beaguLegacyRef" type="password" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="옛 초대링크 주소 또는 8자리 코드" aria-label="옛 초대링크 주소 또는 8자리 코드" style="width:100%;min-height:44px;padding:0 12px;border:1px solid #c9d8f1;border-radius:12px;font:inherit;font-size:14px;box-sizing:border-box">
      <button type="button" id="beaguLegacyRecoverSubmit" style="width:100%;min-height:44px;border:1px solid #28599f;border-radius:12px;background:#28599f;color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer">회원번호 되찾기</button>
-     <button type="button" id="beaguLegacyRecoverDevice" hidden style="width:100%;min-height:44px;border:1px solid #c9d8f1;border-radius:12px;background:#f4f8ff;color:#28599f;font:inherit;font-size:14px;font-weight:700;cursor:pointer">이 기기 기록으로 바로 찾기</button>
-     <small id="beaguLegacyRecoverHint" style="font-size:12px;color:#526680;line-height:1.5;word-break:keep-all">예전에 동료에게 보냈던 초대링크만 알려 주시면 회원번호를 되찾아 드려요. 참여코드·학교 이름은 묻지 않아요. 예전에 쓰던 이 기기라면 링크 없이도 바로 찾아 드려요.</small>
+     <small id="beaguLegacyRecoverHint" style="font-size:12px;color:#526680;line-height:1.5;word-break:keep-all">같은 기기에 남아 있는 예전 참여 기록과 그때 동료에게 보냈던 옛 초대링크가 모두 일치할 때만 기존 회원번호를 되찾을 수 있어요. 기기를 바꾸셨거나 브라우저 기록을 지우셨다면 예전 회원번호는 되찾을 수 없고, 설문에 참여한 학교와 대략적인 시기를 알려 주시면 새 회원번호를 발급해 드려요. (볼리에게 「회원번호 재발급」이라고 말해 보세요.)</small>
     </div>
    </div>
   </form>
@@ -936,20 +935,20 @@
   }
  }
  if(createLv0)createLv0.addEventListener('click',()=>{void createLv0Member();});
- // v2.02.28p: 예전 초대링크(주소 전체·8자리 코드) 또는 같은 기기 visitor_id 하나로 레거시 회원을 되찾는다.
- // 학교명·시기·참여코드는 묻지 않고, 성공하면 30일 세션으로 자동 로그인 + 새 10자리 회원번호를 안내한다.
+ // v2.02.31d(2026-12-28) 잠금: 같은 기기 visitor_id(UUID)와 옛 초대링크(주소 전체·8자리 코드)가
+ // 모두 있고 서버에서 일치할 때만 레거시 회원을 되찾는다. 기기를 바꿨거나 기록을 지웠으면
+ // 예전 회원번호는 되찾을 수 없고 설문 학교·시기로 새 회원번호를 재발급받는다.
  const legacyToggle=modal.querySelector('#beaguLegacyRecoverToggle');
  const legacyPanel=modal.querySelector('#beaguLegacyRecoverPanel');
  const legacyRef=modal.querySelector('#beaguLegacyRef');
  const legacySubmit=modal.querySelector('#beaguLegacyRecoverSubmit');
- const legacyDevice=modal.querySelector('#beaguLegacyRecoverDevice');
  const legacyVisitor=()=>{try{const v=String(localStorage.getItem('beagu-visitor-v1')||'').trim().toLowerCase();return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v)?v:'';}catch(_){return '';}};
  const legacyExtract=(text)=>{const raw=String(text||'').trim().slice(0,400);if(!raw)return '';let m=raw.match(/[?&](?:ref|invite)=([A-Za-z0-9_-]{8}|[a-fA-F0-9]{64})(?![A-Za-z0-9_-])/);if(m)return m[1];m=raw.match(/#([A-Za-z0-9_-]{8}|[a-fA-F0-9]{64})(?![A-Za-z0-9_-])/);if(m)return m[1];m=raw.match(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/);if(m)return m[0].toLowerCase();m=raw.match(/\b[a-fA-F0-9]{64}\b/);if(m)return m[0].toLowerCase();if(/^[A-Za-z0-9_-]{8}$/.test(raw)&&/[0-9]/.test(raw)&&/[A-Za-z]/.test(raw))return raw;return '';};
- if(legacyToggle&&legacyPanel){legacyToggle.addEventListener('click',()=>{legacyPanel.hidden=!legacyPanel.hidden;legacyPanel.style.display=legacyPanel.hidden?'':'grid';if(legacyDevice)legacyDevice.hidden=!legacyVisitor();if(!legacyPanel.hidden&&legacyRef)try{legacyRef.focus();}catch(_){}});}
+ if(legacyToggle&&legacyPanel){legacyToggle.addEventListener('click',()=>{legacyPanel.hidden=!legacyPanel.hidden;legacyPanel.style.display=legacyPanel.hidden?'':'grid';if(!legacyPanel.hidden&&legacyRef)try{legacyRef.focus();}catch(_){}});}
  async function recoverLegacyInModal(payload){
   if(busy)return;
   const dialog=dialogRevision,revision=authRevision,startToken=stored();
-  busy=true;if(legacySubmit)legacySubmit.disabled=true;if(legacyDevice)legacyDevice.disabled=true;
+  busy=true;if(legacySubmit)legacySubmit.disabled=true;
   message.textContent='예전 기록을 찾고 있어요.';
   try{
    const res=await fetch(ENDPOINT,{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action:'legacy_recover'},payload))});
@@ -965,14 +964,13 @@
    if(startToken&&startToken!==data.token)try{await request('logout',{},startToken)}catch(_){}
    window.dispatchEvent(new CustomEvent('beagu:participation-authenticated',{detail:{token:data.token,level,authKind:'personal',accountLevel:Number(data.accountLevel)||level,provisional:false,memberNumber:data.member_number,recoveredLegacy:true,mode:data.mode||'invite_link'}}));
    window.dispatchEvent(new Event('beagu:level-state-change'));
-   window.alert('옛 초대링크로 회원번호를 되찾았어요.\n새 회원번호 '+data.member_number+' · 경험치 '+Number(data.exp_points??0).toLocaleString('ko-KR')+' EXP · 배구공 '+Number(data.total_points??0).toLocaleString('ko-KR')+'개 · Lv.'+level+'\n이 번호로 바로 로그인됐어요. 꼭 적어 두거나 기억해 주세요.');
+   window.alert('이 기기 기록과 옛 초대링크가 일치해서 회원번호를 되찾았어요.\n새 회원번호 '+data.member_number+' · 경험치 '+Number(data.exp_points??0).toLocaleString('ko-KR')+' EXP · 배구공 '+Number(data.total_points??0).toLocaleString('ko-KR')+'개 · Lv.'+level+'\n이 번호로 바로 로그인됐어요. 꼭 적어 두거나 기억해 주세요.');
   }catch(err){
    const code=err?.code||err?.message||'';
-   message.textContent=code==='REF_NOT_FOUND'?'그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지 확인해 주세요.':code==='REF_REQUIRED'?'옛 초대링크 주소나 8자리 코드를 알려 주세요.':code==='RATE_LIMITED'||err?.status===429?'잠시 요청이 많아요. 1분 뒤에 다시 시도해 주세요.':code==='STORAGE_UNAVAILABLE'?'브라우저의 저장 기능을 허용해 주세요.':'지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
-  }finally{busy=false;if(legacySubmit)legacySubmit.disabled=false;if(legacyDevice)legacyDevice.disabled=false;}
+   message.textContent=code==='REF_NOT_FOUND'?'그 링크로는 예전 기록을 찾지 못했어요. 옛 초대링크가 맞는지, 이 기기가 그때 쓰던 기기인지 확인해 주세요. 기기를 바꾸셨다면 설문에 참여한 학교와 시기로 새 회원번호를 재발급받아 주세요.':code==='REF_REQUIRED'?'옛 회원번호를 되찾으려면 옛 초대링크와 이 기기에 남아 있던 예전 참여 기록이 모두 있어야 해요. 기기를 바꾸셨다면 설문에 참여한 학교와 시기로 새 회원번호를 발급받아 주세요.':code==='RATE_LIMITED'||err?.status===429?'잠시 요청이 많아요. 1분 뒤에 다시 시도해 주세요.':code==='STORAGE_UNAVAILABLE'?'브라우저의 저장 기능을 허용해 주세요.':'지금은 예전 기록을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
+  }finally{busy=false;if(legacySubmit)legacySubmit.disabled=false;}
  }
- if(legacySubmit)legacySubmit.addEventListener('click',()=>{const raw=legacyRef?legacyRef.value:'';const ref=legacyExtract(raw)||String(raw||'').trim();if(!ref){message.textContent='옛 초대링크 주소나 8자리 코드를 알려 주세요.';return;}void recoverLegacyInModal(Object.assign({ref},legacyVisitor()?{visitor_id:legacyVisitor()}:{}));});
- if(legacyDevice)legacyDevice.addEventListener('click',()=>{const v=legacyVisitor();if(!v){message.textContent='이 기기에는 예전 기록이 없어요. 옛 초대링크를 알려 주세요.';return;}void recoverLegacyInModal({visitor_id:v});});
+ if(legacySubmit)legacySubmit.addEventListener('click',()=>{const raw=legacyRef?legacyRef.value:'';const ref=legacyExtract(raw)||String(raw||'').trim();const visitor=legacyVisitor();if(!visitor){message.textContent='이 기기에는 예전 참여 기록이 남아 있지 않아 예전 회원번호를 되찾을 수 없어요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 새 회원번호를 발급해 드려요. (볼리에게 「회원번호 재발급」이라고 말해 보세요.)';return;}if(!ref){message.textContent='옛 초대링크 주소나 8자리 코드를 알려 주세요.';return;}void recoverLegacyInModal({ref,visitor_id:visitor});});
  if(legacyRef)legacyRef.addEventListener('keydown',(event)=>{if(event.key==='Enter'){event.preventDefault();if(legacySubmit)legacySubmit.click();}});
  logout.addEventListener('click',async()=>{
   const token=stored();

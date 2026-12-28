@@ -23,7 +23,8 @@ function verify(){
 const DISCOVERY_ALLOW='Allow: /guide.html$\nAllow: /guide-*.html$\nAllow: /home.html$\nAllow: /privacy.html$\nAllow: /terms.html$\nAllow: /participate.html$\nAllow: /js/\n';
 function expectedDiscovery(path,old){
  if(!active)return old;
- if(path==='robots.txt')return old.replaceAll('Allow: /culture-reports.html$\n','Allow: /culture-reports.html$\nAllow: /culture-reports.html?issue=\nAllow: /culture-reports.html?archive=1\nAllow: /culture-reports.html?article=\n').replaceAll('Allow: /agents/\n','Allow: /agents/\n'+DISCOVERY_ALLOW);
+ // v2.02.31d(2026-12-28): 설문 페이지(/survey.html$) 검색 로봇 허용을 제거했다(참여 설문은 participate.html 로 안내).
+ if(path==='robots.txt')return old.replaceAll('Allow: /culture-reports.html$\n','Allow: /culture-reports.html$\nAllow: /culture-reports.html?issue=\nAllow: /culture-reports.html?archive=1\nAllow: /culture-reports.html?article=\n').replaceAll('Allow: /agents/\n','Allow: /agents/\n'+DISCOVERY_ALLOW).replace('Allow: /survey.html$\n','');
  if(path==='sitemap.xml')return old.replace('</urlset>','<url><loc>https://baeguindex.com/culture-reports.html?archive=1</loc></url>\n</urlset>').replace('<url><loc>https://baeguindex.com/home.html</loc></url>','<url><loc>https://baeguindex.com/home.html</loc></url>\n<url><loc>https://baeguindex.com/participate.html</loc></url>');
  return old;
 }
