@@ -5960,11 +5960,17 @@ test("v306: 143회차 — 대전서부 학교지원센터 지원 인력 106명�
   // ⑤ 겹침 가드 — 학생-교원 비율·학생 분리 지원 규칙이 「지원 인력 … 연인원」을 가로채지 않게
   assert.ok(src.includes("CAREER_STUDENT_RATIO_SUPPORT_RE.test(question) && !CAREER_SUPPORT_CENTER_STAFF_RE.test(question)"));
   assert.ok(src.includes("if (CAREER_STUDENT_RATIO_SUPPORT_RE.test(q) && !CAREER_SUPPORT_CENTER_STAFF_RE.test(q)) {"));
+  // ⑥ 실사용 2518 대응 FAQ — 주관식(자유서술)은 비공개 항목이라 학교별 목록 없음(core 3사본 동일)
+  const coreMjs = readFileSync(new URL("../core.mjs", import.meta.url), "utf8");
+  assert.ok(coreMjs.includes('id: "subjective-item-school-list"'));
+  assert.ok(coreMjs.includes("2026 설문의 자유서술(Q51)은 비공개 항목이라 공개 문항 카탈로그와 볼리 안내에서 빠져 있고"));
+  assert.ok(coreMjs.includes('"subjective-item-school-list": Object.freeze'));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r143 = golden.cases.filter((c) => c.group === "round143");
-  assert.equal(r143.length >= 20, true, `round143 ${r143.length}`);
+  assert.equal(r143.length >= 23, true, `round143 ${r143.length}`);
   assert.ok(r143.some((c) => c.id === "R143_SC_Q01"));
   assert.ok(r143.some((c) => c.id === "R143_G_SC_NOT_RATIO1"));
+  assert.ok(r143.some((c) => c.id === "R143_FAQ_SUBJ_Q01"));
   const q01 = r143.find((c) => c.id === "R143_SC_Q01");
   assert.ok(q01.expect.must_not_include.includes("연인원 기준"));
 });

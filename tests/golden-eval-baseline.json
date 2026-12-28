@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-28T11:32:47.372Z",
+ "updatedAt": "2026-12-28T11:41:10.187Z",
  "round": "round143",
  "passRatePct": 100,
  "passIds": [
@@ -2594,6 +2594,9 @@
   "R143_G_SC_NOT_TABLE1",
   "R143_SC_Q15",
   "R143_SC_Q16",
-  "R143_SC_Q17"
+  "R143_SC_Q17",
+  "R143_FAQ_SUBJ_Q01",
+  "R143_FAQ_SUBJ_Q02",
+  "R143_FAQ_SUBJ_Q03"
  ]
 }
