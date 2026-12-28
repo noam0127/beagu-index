@@ -244,7 +244,8 @@
     const who = document.createElement("span");
     who.className = "toss-bubble-who";
     who.textContent = "볼리";
-    bubble.append(who, document.createTextNode(" 떨어지는 볼리를 쳐서 계속 띄워요!"));
+    // v2.02.33a(석담님 2026-12-28 13:00): 토스 게임 상단 안내 문구 — 「볼리가 생각하는 동안 볼리가 떨어지지 않게 토스해주세요」
+    bubble.append(who, document.createTextNode("가 생각하는 동안 볼리가 떨어지지 않게 토스해주세요"));
     top.append(bubble);
 
     /* 진행 문구 — 대기 중이면 점(…)을 함께 보여 준다. 부르는 쪽이 만든 stageLine이 있으면 그걸 쓴다. */

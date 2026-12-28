@@ -23,7 +23,7 @@ check('스토어: 1명당 표기 · EXP 없음', store.includes('1명당 +100 �
 const wj = read('js/beagu-bolly-widget-v1.js');
 const wc = read('styles/beagu-bolly-widget-v1.css');
 check('위젯: FAB 「비서 볼리」 글자 제거(마스코트만)', !/<span class="beagu-bw-fab-text">/.test(wj) && wj.includes('id="beaguBwFab"'));
-check('위젯: HUD 경험치 「EXP NN.NN%」', wj.includes("const short = 'EXP ' + ((shown / span) * 100).toFixed(2) + '%';") && wj.includes('>EXP 0.00%</span>'));
+check('위젯: HUD 경험치 「EXP NN%」 (v2.02.33a 배치 32차 정수 % — 소수점 제거)', wj.includes("const short = 'EXP ' + Math.round((shown / span) * 100) + '%';") && wj.includes('>EXP 0%</span>'));
 check('위젯 CSS: 메이플식 바(노랑→초록·어두운 테두리)', /beagu-bw-hud-exp-fill\{[^}]*linear-gradient\(180deg,#fff36b/.test(wc) && /beagu-bw-hud-exp-track\{[^}]*background:#2c3a2a/.test(wc));
 check('위젯 CSS: FAB 좌우 패딩 축소(gap:0;padding:4px)', wc.includes('.beagu-bw-fab{pointer-events:auto;display:inline-flex;align-items:center;gap:0;padding:4px;'));
 

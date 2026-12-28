@@ -78,6 +78,14 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.33a 로컬 배치 32차(2026-12-28): 위젯·공지 스크립트·home 팝업·토스 엔진·자체설문 로더 키를 20261228-v202233a로 올렸다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202233a"').join('js/beagu-bolly-widget-v1.js?v=20261228-v202232b"');
+  html=html.split('js/beagu-home-notice-public-v1.js?v=20261228-v202233a"').join('js/beagu-home-notice-public-v1.js?v=20261228-v202232b"');
+  html=html.split('js/beagu-member-fix-popup-v1.js?v=20261228-v202233a"').join('js/beagu-member-fix-popup-v1.js?v=20261228-v202233"');
+  html=html.split('js/beagu-bolly-toss-v1.js?v=20261228-v202233a"').join('js/beagu-bolly-toss-v1.js?v=20261228-v202232"');
+  html=html.split('js/beagu-self-survey-v1.js?v=20261228-v202233a"').join('js/beagu-self-survey-v1.js?v=20261228-v202232"');
+ }
  // v2.02.33 핫픽스(2026-12-28): home 회원번호 찾기 팝업에서 회원번호 찾기 창을 열 때 guide popup을 겹쳐 띄우지 않는다 —
  // home 회원번호 찾기 팝업 로더 키를 20261228-v202233으로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){

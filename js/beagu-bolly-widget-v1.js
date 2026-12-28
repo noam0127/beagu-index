@@ -37,16 +37,16 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261228-v202232b')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261228-v202232b';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261228-v202233a')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261228-v202233a';
   // v2.02.32b(석담님 steer 2026-12-28 IMG_7756): 「회원번호 찾기」 전용 창(#beaguMemberFinder)을 위젯에서도 필요할 때만 불러온다.
   const FINDER_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-member-finder-v1.js?v=20261228-v202232b')
-    : 'js/beagu-member-finder-v1.js?v=20261228-v202232b';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-member-finder-v1.js?v=20261228-v202233a')
+    : 'js/beagu-member-finder-v1.js?v=20261228-v202233a';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261228-v202232')
-    : 'js/beagu-bolly-toss-v1.js?v=20261228-v202232';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261228-v202233a')
+    : 'js/beagu-bolly-toss-v1.js?v=20261228-v202233a';
   const TOSS_CSS_HREF = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c')
     : 'styles/beagu-bolly-toss-v1.css?v=20261228-v202231c';
@@ -187,14 +187,14 @@
       <div class="beagu-bw-hud" id="beaguBwHud" hidden aria-label="회원 HUD">
         <div class="beagu-bw-hud-top">
           <span class="beagu-bw-hud-lv" id="beaguBwHudLevel">Lv.0</span>
-          <span class="beagu-bw-hud-balls" id="beaguBwHudBalls" title="보유 배구공" aria-label="보유 배구공">🏐 <strong id="beaguBwHudBallsValue">0</strong></span>
           <button type="button" class="beagu-bw-hud-member" id="beaguBwHudMember" title="회원번호 복사">
             <span class="beagu-bw-hud-member-label" data-hud-field="identity-label" id="beaguBwHudMemberLabel" hidden>회원번호</span>
             <strong class="beagu-bw-hud-member-value" data-hud-field="identity-value" id="beaguBwHudMemberValue">—</strong>
           </button>
         </div>
         <div class="beagu-bw-hud-exp">
-          <span class="beagu-bw-hud-exp-text" id="beaguBwHudExpText">EXP 0.00%</span>
+          <span class="beagu-bw-hud-exp-text" id="beaguBwHudExpText">EXP 0%</span>
+          <span class="beagu-bw-hud-balls" id="beaguBwHudBalls" title="보유 배구공" aria-label="보유 배구공">🏐 <strong id="beaguBwHudBallsValue">0</strong></span>
           <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory" aria-label="스토어에서 산 아이템을 보는 인벤토리로 이동">🎒 인벤토리</a>
         </div>
         <div class="beagu-bw-hud-exp-track" id="beaguBwHudExpBar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -259,7 +259,9 @@
   }
 
   /* ---------- v2.02.28q 위젯 하단 HUD (로그인 회원 전용) ----------
-   *  · Lv.X · 🏐 보유 배구공 · 회원번호(복사) + 구간별 EXP 바 + 인벤토리 안내 링크.
+   *  · 윗줄: Lv.X · 회원번호(복사) / 아랫줄: EXP NN% · 🏐 보유 배구공 · 🎒 인벤토리 + 구간별 EXP 바.
+   *    v2.02.33a(석담님 2026-12-28 13:08 IMG_7757): 배구공을 EXP 와 인벤토리 사이로 옮기고,
+   *    EXP 소수점을 없애(정수 %, Math.round) 가로 폭을 줄였다.
    *  · 비회원(points.loaded=false)은 HUD를 표시하지 않는다.
    *  · EXP 바 1안(누적 100 / 200 / 400 / 1,000, 구간별 0부터 표시):
    *      Lv.0 0/100 · Lv.1 0/100(100~200) · Lv.2 0/200(200~400) · Lv.3 0/600(400~1,000)
@@ -284,7 +286,8 @@
     // v2.02.30d(석담님 지시): 위젯 HUD 는 글자를 최대한 줄인다 — 화면에는 「34/100」만 보여 주고,
     // 전체 문장(label·note)은 aria-valuetext·title 에 남긴다.
     // v2.02.30d(석담님 지시): HUD 경험치 바는 메이플스토리처럼 「EXP 30.00%」 표기 + 노랑→초록 바.
-    const short = 'EXP ' + ((shown / span) * 100).toFixed(2) + '%';
+    // v2.02.33a(석담님 2026-12-28 13:08 IMG_7757): 소수점을 없애 정수 %로만 표시한다 — 진행 바 pct 와 같은 Math.round 기준.
+    const short = 'EXP ' + Math.round((shown / span) * 100) + '%';
     let note = '';
     if (lv === 0 && total >= 100) note = '설문 1단계 완료 시 Lv.1';
     const text = lv === 0 && note ? label + ' · ' + note : label;
@@ -1607,7 +1610,7 @@
       } else {
         const botMsg = pushBot({ text: '볼리가 생각하는 중이에요…', pending: true });
         render();
-        widgetTossOpen({ mode: 'wait', label: '볼리가 답을 찾고 있어요' });
+        widgetTossOpen({ mode: 'wait', label: '볼리가 생각하는 동안 볼리가 떨어지지 않게 토스해주세요' });
         startWidgetThinking();
         try {
           await askBolly(text, botMsg, gen);

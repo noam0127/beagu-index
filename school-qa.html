@@ -431,6 +431,14 @@
   .msg.bot .member-code-card .member-code-status.is-error { color: #b42318; }
   .msg.bot .member-code-result { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #e6f7ec; border: 1px solid #a9dcbd; font-size: 13px; color: #0f5132; }
   .msg.bot .member-code-result b { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; letter-spacing: .04em; }
+  /* v2.02.33a(2026-12-28): 홈 볼리 회원번호 찾기 — 3갈래 「회원번호 찾기」 전용 창 열기 카드 */
+  .msg.bot .member-finder-card { margin-top: 12px; padding: 12px; border: 1.5px solid #c9d9f5; border-radius: 12px; background: #f8fbff; text-align: left; }
+  .msg.bot .member-finder-card p { margin: 0 0 8px; font-size: 13px; line-height: 1.55; color: #31496a; word-break: keep-all; }
+  .msg.bot .member-finder-card .member-finder-options { display: grid; gap: 6px; }
+  .msg.bot .member-finder-card button.member-finder-open { display: block; width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #17325c; border-radius: 10px; background: #fff; color: #17325c; font: inherit; font-size: 13px; font-weight: 800; line-height: 1.35; text-align: left; cursor: pointer; }
+  .msg.bot .member-finder-card button.member-finder-open:hover { background: #eaf2ff; }
+  .msg.bot .member-finder-card button.member-finder-open:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+  .msg.bot .member-finder-card button.member-finder-open small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 600; color: #5b6b82; }
   /* v2.02.10 회원번호 재발급 접수 카드 — 기본대화 창 안에서 바로 접수 */
   .msg.bot .member-lost-card { margin-top: 12px; padding: 12px; border: 1px solid #d6e4f8; border-radius: 12px; background: #f8fbff; text-align: left; }
   .msg.bot .member-lost-card p { margin: 0 0 8px; font-size: 13px; color: #31496a; }
@@ -1401,7 +1409,7 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
 <script src="js/supabase-config.js"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
 <script src="js/beagu-bolly-skins-v1.js?v=20261228-v202232b"></script>
-<script src="js/beagu-bolly-toss-v1.js?v=20261228-v202232"></script>
+<script src="js/beagu-bolly-toss-v1.js?v=20261228-v202233a"></script>
 <script>
 "use strict";
 
@@ -2853,6 +2861,78 @@ function appendMemberCodeCard(el) {
   appendBeforeFeedback(el, card);
   try { card.scrollIntoView({ block: "nearest" }); } catch (_) {}
   try { input.focus({ preventScroll: true }); } catch (_) {}
+}
+
+/* ------------------------------------------------------------------ *
+ * v2.02.33a(2026-12-28) 홈 볼리 회원번호 찾기 — 「회원번호 찾기」 3갈래 전용 창(beagu:member-finder)
+ * - 기본대화(index.html·school-qa.html)에는 상시 위젯이 없다. 회원번호 찾기 관련 질문(회원번호 잊어버렸어 ·
+ *   회원번호 찾기 · 적립코드 로그인 등)이 오면 답변 카드에서 세 갈래로 바로 전용 창을 연다.
+ *   ① 적립코드(구글폼즈 설문 후 받은 2로 시작하는 번호) ② 옛 초대링크+같은 기기 ③ 참여 학교·시기 새 Lv.2 발급.
+ * - 전용 창 스크립트(js/beagu-member-finder-v1.js)는 눌렀을 때만 불러온다(위젯·공지·home 팝업과 같은 창).
+ * ------------------------------------------------------------------ */
+const MEMBER_FINDER_SRC = "js/beagu-member-finder-v1.js?v=20261228-v202233a";
+let memberFinderScriptPromise = null;
+function ensureMemberFinderScript() {
+  if (window.BeaguMemberFinder && typeof window.BeaguMemberFinder.open === "function") return Promise.resolve(true);
+  if (!memberFinderScriptPromise) {
+    memberFinderScriptPromise = new Promise((resolve) => {
+      try {
+        const s = document.createElement("script");
+        s.src = MEMBER_FINDER_SRC;
+        s.defer = true;
+        s.setAttribute("data-beagu-member-finder", "1");
+        s.onload = () => resolve(!!(window.BeaguMemberFinder && typeof window.BeaguMemberFinder.open === "function"));
+        s.onerror = () => { memberFinderScriptPromise = null; resolve(false); };
+        document.head.appendChild(s);
+      } catch (_) { memberFinderScriptPromise = null; resolve(false); }
+    });
+  }
+  return memberFinderScriptPromise;
+}
+function openHomeMemberFinder(tab) {
+  const name = tab === "school" || tab === "legacy" ? tab : "code";
+  const openNow = () => { try { if (window.BeaguMemberFinder) window.BeaguMemberFinder.open(name); } catch (_) {} };
+  if (window.BeaguMemberFinder && typeof window.BeaguMemberFinder.open === "function") { openNow(); return; }
+  ensureMemberFinderScript().then((ok) => { if (ok) openNow(); });
+}
+function memberFinderQuestion(text) {
+  const t = String(text || "").replace(/\s+/g, " ").trim();
+  if (!t) return false;
+  if (memberLostQuestion(t) || memberCodeLookupQuestion(t)) return true;
+  if (/(?:회원\s*번호|내\s*번호|회원증).{0,12}(?:찾기|찾아\s*(?:줘|주세요|볼래|볼게)?|찾고\s*싶|찾을\s*수|확인|잊|분실|기억이?\s*안|생각이?\s*안|뭐였|뭐지|모르)/.test(t)) return true;
+  if (/적립\s*코드.{0,10}(?:로그인|확인|찾|아는데|알고)/.test(t)) return true;
+  if (/^(?:회원\s*번호\s*)?(?:찾기|확인)$/.test(t)) return true;
+  return false;
+}
+function appendMemberFinderCard(el) {
+  if (!el || typeof el.appendChild !== "function" || el.querySelector(".member-finder-card")) return;
+  const card = document.createElement("div");
+  card.className = "member-finder-card";
+  const lead = document.createElement("p");
+  lead.textContent = "회원번호를 찾는 방법은 세 가지예요. 아래에서 「회원번호 찾기」 창을 바로 열어 확인해 보세요.";
+  const list = document.createElement("div");
+  list.className = "member-finder-options";
+  const options = [
+    { tab: "code", label: "① 🔑 적립코드로 로그인", hint: "구글폼즈 설문 후 받은 적립코드(2로 시작하는 번호)" },
+    { tab: "legacy", label: "② 🔗 옛 초대링크로 기존 번호 찾기", hint: "같은 기기·브라우저에서만" },
+    { tab: "school", label: "③ 🪪 참여 학교·시기로 새 Lv.2 회원번호 발급", hint: "기존 번호를 찾는 것이 아니라 새로 발급" }
+  ];
+  for (const opt of options) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "member-finder-open";
+    btn.dataset.mfTab = opt.tab;
+    btn.textContent = opt.label;
+    const small = document.createElement("small");
+    small.textContent = opt.hint;
+    btn.appendChild(small);
+    btn.addEventListener("click", () => openHomeMemberFinder(opt.tab));
+    list.appendChild(btn);
+  }
+  card.appendChild(lead);
+  card.appendChild(list);
+  appendBeforeFeedback(el, card);
+  try { card.scrollIntoView({ block: "nearest" }); } catch (_) {}
 }
 
 /* ------------------------------------------------------------------ *
@@ -4378,7 +4458,8 @@ function startPendingStages(pending, question) {
   });
   // v2.02.19: 답을 기다리는 동안 볼리 토스 게임 창이 자동으로 열린다. 이미 게임이 있으면 그 게임을 이어 간다.
   // 진행 단계 문구는 대화 말풍선이 맡고, 게임 창 안 줄은 대기 안내를 보여 준다(같은 문구가 두 번 보이지 않게).
-  tossGameOpen({ mode: "wait", label: "답이 도착할 때까지 볼리 토스! 「종료하기」로 닫을 수 있어요" });
+  // v2.02.33a(2026-12-28 13:00): 토스 게임 상단 안내 문구
+  tossGameOpen({ mode: "wait", label: "볼리가 생각하는 동안 볼리가 떨어지지 않게 토스해주세요" });
   const stop = () => { timers.forEach(clearTimeout); };
   stop.setLabel = (text) => {
     label.textContent = text;
@@ -4540,6 +4621,11 @@ async function submitQuestion(rawText) {
     if (!session.ambiguous) rememberPlanContext(data);
     renderRemaining(data);
     renderAssistantPayload(data, true, question);
+    // v2.02.33a(2026-12-28): 회원번호 찾기 관련 질문이면 답변 카드에서 3갈래 「회원번호 찾기」 전용 창으로 바로 연결한다.
+    if (memberFinderQuestion(question)) {
+      const lastBotEl = messagesEl.children[messagesEl.children.length - 1];
+      if (lastBotEl && lastBotEl.classList.contains("bot")) appendMemberFinderCard(lastBotEl);
+    }
     // v2.02.05 참여코드를 아는데 회원번호를 모르는 질문이면, 대화 안에서 참여코드를 받아 회원번호를 확인해 준다.
     if (memberCodeLookupQuestion(question)) {
       const lastBotEl = messagesEl.children[messagesEl.children.length - 1];
@@ -5055,7 +5141,7 @@ init();
 </script>
 <script defer src="js/beagu-chat-example-space-v1.js?v=20261226-v202228c"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202232b"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202233a"></script>
 <style id="beagu-bolly-picker-style">
 /* v2.02.28n: 홈 볼리 아바타 더블 클릭·더블 터치 → 보유 볼리 디자인 선택 시트 */
 .beagu-bolly-picker-backdrop{position:fixed;inset:0;z-index:2147482500;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,23,42,.46);padding:16px}

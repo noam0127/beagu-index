@@ -187,7 +187,8 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
 .beagu-bw-toss-slot{position:absolute;inset:0;pointer-events:none}
 .beagu-bw-toss-host .pending-line{position:absolute;top:8px;left:10px;right:70px;z-index:2;font-size:11.5px;background:rgba(255,255,255,.9);border-radius:999px;padding:4px 10px;pointer-events:none}
 
-/* v2.02.28q 위젯 하단 HUD (로그인 회원 전용 · 비회원은 [hidden]) — Lv.X · 🏐 보유 배구공 · 회원번호 + 구간별 EXP 바 + 인벤토리 안내 */
+/* v2.02.28q 위젯 하단 HUD (로그인 회원 전용 · 비회원은 [hidden]) — 윗줄: Lv.X · 회원번호 / 아랫줄: EXP NN% · 🏐 보유 배구공 · 🎒 인벤토리 + 구간별 EXP 바
+   v2.02.33a(석담님 2026-12-28 13:08 IMG_7757): 배구공을 EXP 와 인벤토리 사이로 옮기고 EXP 소수점을 없애 가로 폭을 줄였다. */
 .beagu-bw-hud{pointer-events:auto;width:max-content;max-width:min(200px,calc(100vw - 28px));padding:4px 7px 5px;border:1px solid #cfdcf2;border-radius:11px;background:#fff;box-shadow:0 6px 16px rgba(18,45,83,.2);display:flex;flex-direction:column;gap:3px;font-size:10px;line-height:1.25;color:#17325c}
 .beagu-bw-hud-top{display:flex;align-items:center;gap:4px;min-width:0}
 .beagu-bw-hud-lv{flex:none;padding:0 5px;border-radius:999px;background:#18499b;color:#fff;font-size:9.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
@@ -199,7 +200,7 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
 .beagu-bw-hud-member:focus-visible,.beagu-bw-hud-inv:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .beagu-bw-hud-member-label{flex:none}
 .beagu-bw-hud-member-value{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:.01em;color:#17325c}
-.beagu-bw-hud-exp{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:6px;margin-top:1px}
+.beagu-bw-hud-exp{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:5px;margin-top:1px}
 .beagu-bw-hud-exp-text{flex:none;font-size:10px;font-weight:900;color:#2b4a1e;letter-spacing:.01em;white-space:nowrap;text-shadow:0 1px 0 #fff}
 .beagu-bw-hud-exp-track{display:block;width:100%;height:6px;margin-top:2px;border-radius:4px;background:#2c3a2a;border:1px solid #16211a;box-shadow:inset 0 1px 2px rgba(0,0,0,.45);overflow:hidden;padding:1px}
 .beagu-bw-hud-exp-fill{display:block;height:100%;width:0%;border-radius:2px;background:linear-gradient(180deg,#fff36b 0%,#ffe000 48%,#8bd93c 100%);box-shadow:0 0 4px rgba(255,224,0,.7);transition:width .3s ease}

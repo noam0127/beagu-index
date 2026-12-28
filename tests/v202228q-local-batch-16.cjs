@@ -202,17 +202,17 @@ function extractFunction(src, name) {
 
 // ── 5. 캐시 키 — 위젯 20261227-v202230a(배치 19차) · 스토어 20261227-v202228q ─────────────────────────────────────────────
 {
-  const widgetQ = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232')).length;
+  const widgetQ = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233a')).length;
   const widgetP = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228p')).length;
   check('위젯 스크립트 키 202230a (45쪽) · p 잔존 0', widgetQ === 45 && widgetP === 0, { widgetQ, widgetP });
   check('위젯 내 CSS 키 202230a (2곳) · p 잔존 0',
-    widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202232b') &&
-    widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261228-v202232b'") &&
+    widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233a') &&
+    widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261228-v202233a'") &&
     !widget.includes('beagu-bolly-widget-v1.css?v=20261227-v202228p'));
   check('store.html: 스토어 JS·CSS 키 q · 위젯 키 q',
     storeHtml.includes('js/beagu-store-v1.js?v=20261228-v202231a') &&
     storeHtml.includes('styles/beagu-store-v1.css?v=20261228-v202231a') &&
-    storeHtml.includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232') &&
+    storeHtml.includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233a') &&
     !storeHtml.includes('beagu-store-v1.js?v=20261227-v202228q') &&
     !storeHtml.includes('beagu-store-v1.css?v=20261227-v202228o'));
   // v2.02.30a 로컬 배치 19차: 위젯 키 20261227-v202230a · 회원증 CSS 키 20261227-v202230a(보상 +N 배지).

@@ -24,12 +24,14 @@
     '.beagu-mf-dialog{box-sizing:border-box;width:min(420px,100%);max-height:min(90dvh,720px);overflow:auto;border-radius:20px;border:2.5px solid #17325c;background:#fffdf4;color:#17325c;box-shadow:5px 6px 0 rgba(23,50,92,.22);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.5;text-align:left}',
     '.beagu-mf-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 10px;border-bottom:2px solid #17325c}',
     '.beagu-mf-head h2{margin:0;font-size:18px;letter-spacing:-.02em}',
-    '.beagu-mf-close{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid #17325c;background:#fff;color:#17325c;font-size:15px;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center}',
+    '.beagu-mf-close{flex:none;width:32px;height:32px;box-sizing:border-box;padding:0;border-radius:50%;border:1.5px solid #17325c;background:#fff;color:#17325c;font-size:15px;font-weight:800;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;appearance:none}',
     '.beagu-mf-body{padding:12px 14px 16px;display:grid;gap:10px}',
     '.beagu-mf-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}',
-    '.beagu-mf-tab{min-height:44px;padding:6px 4px;border-radius:11px;border:1.5px solid #c9d9f5;background:#fff;color:#1d3f72;font:inherit;font-size:12px;font-weight:800;line-height:1.25;cursor:pointer;word-break:keep-all}',
+    // v2.02.33a(석담님 2026-12-28): 활성 탭 강조가 흐려 보이지 않도록 탭은 전환 효과 없이 즉시 바꾸고, 1·2·3번 탭 모두 같은 진한 파랑으로 강조한다.
+    '.beagu-mf-tab{min-height:44px;padding:6px 4px;border-radius:11px;border:1.5px solid #c9d9f5;background:#fff;color:#1d3f72;font:inherit;font-size:12px;font-weight:800;line-height:1.25;cursor:pointer;word-break:keep-all;transition:none!important}',
     '.beagu-mf-tab small{display:block;margin-top:2px;font-size:9.5px;font-weight:700;line-height:1.2;opacity:.78}',
-    '.beagu-mf-tab[aria-selected="true"]{background:#18499b;border-color:#17325c;color:#fff}',
+    '.beagu-mf-tab[aria-selected="true"]{background:#18499b!important;border-color:#17325c!important;color:#fff!important;box-shadow:2px 2px 0 rgba(23,50,92,.22)}',
+    '.beagu-mf-tab[aria-selected="true"] small{opacity:.92}',
     '.beagu-mf-pane{display:grid;gap:8px;padding:12px;border-radius:14px;border:1.5px solid #d6e4f8;background:#f8fbff}',
     '.beagu-mf-pane[hidden]{display:none!important}',
     '.beagu-mf-pane p{margin:0;font-size:13px;line-height:1.6;color:#31506f;word-break:keep-all}',
@@ -85,7 +87,7 @@
           '</div>' +
 
           '<div class="beagu-mf-pane" id="beaguMfPaneCode" role="tabpanel" aria-labelledby="beaguMfTabCode">' +
-            '<p><b>① 적립코드로 확인·로그인</b> — 설문 뒤에 받은 <b>적립코드(2로 시작하는 번호)</b>를 입력하면 바로 로그인되고, 내 회원번호를 확인할 수 있어요.</p>' +
+            '<p><b>① 적립코드로 확인·로그인</b> — <b>구글폼즈로 설문에 참여한 뒤 받은 적립코드(2로 시작하는 번호)</b>를 입력하면 바로 로그인되고, 내 회원번호를 확인할 수 있어요. (배구지수웹 설문에서 받은 적립코드도 사용할 수 있어요.)</p>' +
             '<label for="beaguMfCode">적립코드<input id="beaguMfCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="120" placeholder="예: 2************"></label>' +
             '<button type="button" class="beagu-mf-btn" id="beaguMfCodeSubmit">적립코드로 바로 로그인</button>' +
             '<p class="beagu-mf-status" id="beaguMfCodeStatus" role="status" aria-live="polite"></p>' +

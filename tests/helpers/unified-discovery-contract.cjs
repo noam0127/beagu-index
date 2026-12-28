@@ -25,6 +25,8 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.33a 로컬 배치 32차: home 회원번호 찾기 팝업 스크립트 캐시 키를 20261228-v202233a로 올렸다 — 이전 키로 되돌린다.
+ {const k='js/beagu-member-fix-popup-v1.js?v=20261228-v202233a"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233a member-fix-popup reference');h=h.replace(k,'js/beagu-member-fix-popup-v1.js?v=20261228-v202233"');}}
  // v2.02.33 핫픽스: home 회원번호 찾기 팝업 스크립트 캐시 키를 20261228-v202233으로 올렸다 — 이전 키로 되돌린다.
  {const k='js/beagu-member-fix-popup-v1.js?v=20261228-v202233"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233 member-fix-popup reference');h=h.replace(k,'js/beagu-member-fix-popup-v1.js?v=20261228-v202232b"');}}
  // v2.02.32b 로컬 배치 31차: home 회원번호 찾기 팝업 스크립트 캐시 키를 20261228-v202232b로 올렸다 — 이전 키로 되돌린다.

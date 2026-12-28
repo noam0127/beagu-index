@@ -23,7 +23,7 @@ const pages = ['school-qa.html', 'index.html'];
 for (const file of pages) {
   const html = read(file);
   check(file + ' loads shared toss css', html.includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c'));
-  check(file + ' loads toss engine before inline app', html.indexOf('js/beagu-bolly-toss-v1.js?v=20261228-v202232') > 0 && html.indexOf('js/beagu-bolly-toss-v1.js?v=20261228-v202232') < html.indexOf('<script>\n"use strict";'));
+  check(file + ' loads toss engine before inline app', html.indexOf('js/beagu-bolly-toss-v1.js?v=20261228-v202233a') > 0 && html.indexOf('js/beagu-bolly-toss-v1.js?v=20261228-v202233a') < html.indexOf('<script>\n"use strict";'));
   check(file + ' no old fullscreen toss css', !/\.toss-arena\s*\{\s*position:\s*absolute;\s*inset:\s*0/.test(html) && !html.includes('tossHandSvg'));
   check(file + ' wrapper mounts engine into a toss host slot', html.includes('tossCtrl = engine.mount(slot, {'));
   check(file + ' toss host lives outside #messages (stream end)', html.includes('const hostParent = chatView || (messagesEl && messagesEl.parentNode) || messagesEl;'));
@@ -68,13 +68,13 @@ check('shared css has no hand character styles', !css.includes('.toss-hands') &&
 check('shared css keeps retry button style', css.includes('.toss-retry'));
 
 // 위젯: 대화 영역 맨 끝의 compact 게임 호스트 하나
-check('widget loads engine lazily', widget.includes('beagu-bolly-toss-v1.js?v=20261228-v202232') && widget.includes('beagu-bolly-toss-v1.css?v=20261228-v202231c'));
+check('widget loads engine lazily', widget.includes('beagu-bolly-toss-v1.js?v=20261228-v202233a') && widget.includes('beagu-bolly-toss-v1.css?v=20261228-v202231c'));
 // v2.02.28: 위젯도 패널 전체를 덮는 투명 오버레이에서 자동 시작하고, 답이 도착하면 볼리가 fab으로 돌아간 뒤 닫힌다.
-check('widget pending ask opens unified toss game', widget.includes("widgetTossOpen({ mode: 'wait', label: '볼리가 답을 찾고 있어요' })") && widget.includes("variant: 'overlay'") && widget.includes('overlay: true') && widget.includes('autoStart: true') && widget.includes('widgetTossWaitDone') && !widget.includes('finishWidgetToss'));
+check('widget pending ask opens unified toss game', widget.includes("widgetTossOpen({ mode: 'wait', label: '볼리가 생각하는 동안 볼리가 떨어지지 않게 토스해주세요' })") && widget.includes("variant: 'overlay'") && widget.includes('overlay: true') && widget.includes('autoStart: true') && widget.includes('widgetTossWaitDone') && !widget.includes('finishWidgetToss'));
 check('widget render re-attaches the single toss host', widget.includes('if (widgetTossHost) panel.appendChild(widgetTossHost);') && widget.includes('beagu-bw-toss-host'));
 check('widget stops game on close', widget.includes('widgetTossRemove();'));
 check('widget css makes room for toss host', widgetCss.includes('.beagu-bw-toss-host{') && widgetCss.includes('.beagu-bw-toss-host .beagu-bw-toss-slot{'));
-check('widget script version bumped across pages', read('home.html').includes('beagu-bolly-widget-v1.js?v=20261228-v202232') && read('member-card.html').includes('beagu-bolly-widget-v1.js?v=20261228-v202232'));
+check('widget script version bumped across pages', read('home.html').includes('beagu-bolly-widget-v1.js?v=20261228-v202233a') && read('member-card.html').includes('beagu-bolly-widget-v1.js?v=20261228-v202233a'));
 
 // school-qa 인라인 스크립트는 innerHTML 금지 계약 유지 (기존 테스트와 같은 기준)
 for (const file of pages) {
