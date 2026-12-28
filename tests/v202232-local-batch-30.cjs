@@ -86,7 +86,7 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
 // ── 4. 회원번호 찾기 전용 창 · 공지 하이퍼링크 · home 팝업 · SQL ──────────────
 {
   const finder = read('js/beagu-member-finder-v1.js');
-  check('finder: 3갈래 탭(적립코드·참여 학교/시기·예전 회원번호)', finder.includes('1. 적립코드') && finder.includes('2. 참여 학교·시기') && finder.includes('3. 예전 회원번호'));
+  check('finder: 3갈래 탭(① 적립코드·② 옛 초대링크·③ 새 회원번호)', finder.includes('① 적립코드') && finder.includes('② 옛 초대링크') && finder.includes('③ 새 회원번호') && finder.includes('같은 기기에서만 기존 번호') && finder.includes('새 발급'));
   check('finder①: 적립코드(2로 시작) → login → 개인 회원번호 발급·자동 로그인', finder.includes('적립코드로 바로 로그인') && finder.includes("action: 'login', code: code") && finder.includes('data.coupon.personal_code') && finder.includes('storeSession(token, level)'));
   check('finder②: 참여 학교·시기 → 볼리 대화창(beagu:bolly-open-lost · 위젯 없으면 index.html?q=&auto=1)', finder.includes('볼리에게 물어보기') && finder.includes("beagu:bolly-open-lost") && finder.includes("'index.html?q=' + encodeURIComponent(question) + '&auto=1'"));
   check('finder③: 옛 초대링크 + visitor UUID(beagu-visitor-v1) → legacy_recover', finder.includes("action: 'legacy_recover', ref: ref, visitor_id: visitor") && finder.includes("root.localStorage.getItem('beagu-visitor-v1')"));

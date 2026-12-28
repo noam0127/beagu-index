@@ -34,7 +34,7 @@ const check = (name, cond, extra) => {
     /--bw-tail-x:22px/.test(css) && /@media \(max-width:600px\)\{\.beagu-bw-bubble\{--bw-tail-x:19px\}\}/.test(css));
   check('#1933 말풍선은 옛 5px 6px 5px 12px 16px·8px 간격 규칙을 대체', !css.includes('bottom:calc(100% + 8px);max-width:min(280px,80vw);padding:5px 6px 5px 12px;border-radius:16px'));
   check('#1933 위젯 JS 가 내부 CSS 키 20261227-v202230a 를 쓴다(2곳)',
-    widget.includes("'/styles/beagu-bolly-widget-v1.css?v=20261228-v202232'") && widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261228-v202232'"));
+    widget.includes("'/styles/beagu-bolly-widget-v1.css?v=20261228-v202232b'") && widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261228-v202232b'"));
 }
 
 // ── 2. #1934 보상 +N 배지 ────────────────────────────────────────────────────

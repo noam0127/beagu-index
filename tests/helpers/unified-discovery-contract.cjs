@@ -25,6 +25,8 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.32b 로컬 배치 31차: home 회원번호 찾기 팝업 스크립트 캐시 키를 20261228-v202232b로 올렸다 — 이전 키로 되돌린다.
+ {const k='js/beagu-member-fix-popup-v1.js?v=20261228-v202232b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202232b member-fix-popup reference');h=h.replace(k,'js/beagu-member-fix-popup-v1.js?v=20261228-v202232"');}}
  // v2.02.32 로컬 배치 30차: home 회원번호 찾기 팝업 스크립트 캐시 키만 되돌린다.
  {const k='js/beagu-member-fix-popup-v1.js?v=20261228-v202232"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202232 member-fix-popup reference');h=h.replace(k,'js/beagu-member-fix-popup-v1.js?v=20261225-v20205"');}}
  // v2.02.28l 로컬 배치 11차: 홈 정적 내비에 추가한 「📝 설문참여」 링크를 되돌린다.

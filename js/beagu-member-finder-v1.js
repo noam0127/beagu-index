@@ -1,12 +1,13 @@
-/* v2.02.32 (석담님 2026-12-28 11:54~11:56) · 「회원번호 찾기」 전용 창
- * 공지사항의 링크([회원번호 찾기 →](beagu:member-finder))와 home.html 첫 팝업에서 이 창을 연다.
- * 석담님 확정 3갈래 —
+/* v2.02.32 (석담님 2026-12-28 11:54~11:56) · v2.02.32b(2026-12-28 IMG_7756) · 「회원번호 찾기」 전용 창
+ * 공지사항의 링크([회원번호 찾기 →](beagu:member-finder))·home.html 첫 팝업·볼리 위젯의 「회원번호 찾기」에서 이 창을 연다.
+ * 석담님 확정 3갈래 — 초대링크가 아니면 찾아주는 게 아니라 새 발급이다.
  *  ① 적립코드(2로 시작 · 구글폼즈 설문 후 번호)를 아는 경우: 적립코드 입력 → 바로 로그인(beagu-level-api login).
  *     서버가 개인 회원번호를 새로 발급하면(coupon) 바로 그 번호를 보여 주고 세션을 저장한다.
- *  ② 적립코드를 잊었거나 배구지수웹 설문에 참여한 경우: 참여 학교·시기 입력 → 볼리 대화창의 재발급 흐름으로 연결.
- *  ③ 예전 회원번호를 찾는 경우: 옛 초대링크 입력 + 이 기기의 visitor UUID(beagu-visitor-v1)로 beagu_legacy_invite_recover_v1(legacy_recover) 호출.
- *     UUID가 없거나 일치하지 않으면 「설문에 응했던 기기와 브라우저로 접속해 주세요.」라고 안내한다.
- * 이 스크립트는 공지 스크립트·home 팝업 스크립트가 클릭할 때 동적으로 불러온다(모든 페이지에 <script> 를 더하지 않는다).
+ *  ② 옛 초대링크 + 같은 기기·브라우저(visitor UUID · beagu-visitor-v1)일 때만 기존 회원번호를 찾는다
+ *     (beagu_legacy_invite_recover_v1 · legacy_recover). 조건이 맞지 않으면 「설문에 응했던 기기와 브라우저로 접속해 주세요.」
+ *  ③ 적립코드를 잊었거나 배구지수웹 설문에 참여한 경우: 참여 학교·시기 입력 → 확인 후 **새 Lv.2 회원번호 발급**
+ *     (기존 번호 찾기가 아니다) — 볼리 대화창의 재발급 흐름으로 연결.
+ * 이 스크립트는 공지 스크립트·home 팝업 스크립트·볼리 위젯이 필요할 때 동적으로 불러온다(모든 페이지에 <script> 를 더하지 않는다).
  */
 (function (root) {
   'use strict';
@@ -27,6 +28,7 @@
     '.beagu-mf-body{padding:12px 14px 16px;display:grid;gap:10px}',
     '.beagu-mf-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}',
     '.beagu-mf-tab{min-height:44px;padding:6px 4px;border-radius:11px;border:1.5px solid #c9d9f5;background:#fff;color:#1d3f72;font:inherit;font-size:12px;font-weight:800;line-height:1.25;cursor:pointer;word-break:keep-all}',
+    '.beagu-mf-tab small{display:block;margin-top:2px;font-size:9.5px;font-weight:700;line-height:1.2;opacity:.78}',
     '.beagu-mf-tab[aria-selected="true"]{background:#18499b;border-color:#17325c;color:#fff}',
     '.beagu-mf-pane{display:grid;gap:8px;padding:12px;border-radius:14px;border:1.5px solid #d6e4f8;background:#f8fbff}',
     '.beagu-mf-pane[hidden]{display:none!important}',
@@ -77,13 +79,13 @@
           '<button type="button" class="beagu-mf-close" data-mf-close aria-label="회원번호 찾기 닫기">✕</button></div>' +
         '<div class="beagu-mf-body">' +
           '<div class="beagu-mf-tabs" role="tablist" aria-label="회원번호를 찾는 방법">' +
-            '<button type="button" class="beagu-mf-tab" role="tab" id="beaguMfTabCode" aria-controls="beaguMfPaneCode" aria-selected="true">1. 적립코드</button>' +
-            '<button type="button" class="beagu-mf-tab" role="tab" id="beaguMfTabSchool" aria-controls="beaguMfPaneSchool" aria-selected="false">2. 참여 학교·시기</button>' +
-            '<button type="button" class="beagu-mf-tab" role="tab" id="beaguMfTabLegacy" aria-controls="beaguMfPaneLegacy" aria-selected="false">3. 예전 회원번호</button>' +
+            '<button type="button" class="beagu-mf-tab" role="tab" id="beaguMfTabCode" aria-controls="beaguMfPaneCode" aria-selected="true">① 적립코드<small>확인·로그인</small></button>' +
+            '<button type="button" class="beagu-mf-tab" role="tab" id="beaguMfTabLegacy" aria-controls="beaguMfPaneLegacy" aria-selected="false">② 옛 초대링크<small>같은 기기에서만 기존 번호</small></button>' +
+            '<button type="button" class="beagu-mf-tab" role="tab" id="beaguMfTabSchool" aria-controls="beaguMfPaneSchool" aria-selected="false">③ 새 회원번호<small>참여 학교·시기 · 새 발급</small></button>' +
           '</div>' +
 
           '<div class="beagu-mf-pane" id="beaguMfPaneCode" role="tabpanel" aria-labelledby="beaguMfTabCode">' +
-            '<p>설문 뒤에 받은 <b>적립코드(2로 시작하는 번호)</b>를 입력하면 바로 로그인되고, 새 회원번호가 발급돼요.</p>' +
+            '<p><b>① 적립코드로 확인·로그인</b> — 설문 뒤에 받은 <b>적립코드(2로 시작하는 번호)</b>를 입력하면 바로 로그인되고, 내 회원번호를 확인할 수 있어요.</p>' +
             '<label for="beaguMfCode">적립코드<input id="beaguMfCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="120" placeholder="예: 2************"></label>' +
             '<button type="button" class="beagu-mf-btn" id="beaguMfCodeSubmit">적립코드로 바로 로그인</button>' +
             '<p class="beagu-mf-status" id="beaguMfCodeStatus" role="status" aria-live="polite"></p>' +
@@ -91,21 +93,21 @@
             '<div class="beagu-mf-links" id="beaguMfCodeLinks" hidden><a href="member-card.html">회원증 보기 →</a></div>' +
           '</div>' +
 
-          '<div class="beagu-mf-pane" id="beaguMfPaneSchool" role="tabpanel" aria-labelledby="beaguMfTabSchool" hidden>' +
-            '<p>적립코드를 잊었거나 <b>배구지수웹 설문</b>에 참여하셨다면, 참여한 학교와 시기를 적어 볼리에게 물어보세요. 확인해서 새 회원번호를 발급해 드려요.</p>' +
-            '<label for="beaguMfSchool">참여 학교<input id="beaguMfSchool" type="text" autocomplete="off" maxlength="80" placeholder="예: 서울 OO초등학교"></label>' +
-            '<label for="beaguMfWhen">참여 시기<input id="beaguMfWhen" type="text" autocomplete="off" maxlength="60" placeholder="예: 2025년 3월 · 지난 학기"></label>' +
-            '<button type="button" class="beagu-mf-btn" id="beaguMfSchoolSubmit">볼리에게 물어보기</button>' +
-            '<p class="beagu-mf-status" id="beaguMfSchoolStatus" role="status" aria-live="polite"></p>' +
-          '</div>' +
-
           '<div class="beagu-mf-pane" id="beaguMfPaneLegacy" role="tabpanel" aria-labelledby="beaguMfTabLegacy" hidden>' +
-            '<p>예전 회원번호는 <b>설문에 응했던 이 기기·브라우저</b>에서, 그때 보냈던 옛 초대링크를 함께 입력할 때만 되찾을 수 있어요.</p>' +
+            '<p><b>② 옛 초대링크 + 같은 기기 — 기존 회원번호 찾기</b><br>예전 회원번호는 <b>설문에 응했던 이 기기·브라우저</b>에서, 그때 보냈던 옛 초대링크를 함께 입력할 때만 되찾을 수 있어요. 기기를 바꿨거나 기록이 없으면 기존 번호는 찾을 수 없어요.</p>' +
             '<label for="beaguMfLegacy">옛 초대링크 주소 또는 8자리 코드<input id="beaguMfLegacy" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="예: https://baeguindex.com/r/#AbCd1234"></label>' +
             '<button type="button" class="beagu-mf-btn" id="beaguMfLegacySubmit">예전 회원번호 찾기</button>' +
             '<p class="beagu-mf-status" id="beaguMfLegacyStatus" role="status" aria-live="polite"></p>' +
             '<p class="beagu-mf-result" id="beaguMfLegacyResult" hidden></p>' +
-            '<p class="beagu-mf-fine">기기 기록이 없거나 링크가 일치하지 않으면 예전 회원번호는 되찾을 수 없어요. 위 2번(참여 학교·시기)으로 새 회원번호를 발급받아 주세요.</p>' +
+            '<p class="beagu-mf-fine">기기 기록이 없거나 링크가 일치하지 않으면 예전 회원번호는 되찾을 수 없어요. ③ 새 회원번호(참여 학교·시기)로 발급받아 주세요.</p>' +
+          '</div>' +
+
+          '<div class="beagu-mf-pane" id="beaguMfPaneSchool" role="tabpanel" aria-labelledby="beaguMfTabSchool" hidden>' +
+            '<p><b>③ 참여 학교·시기 — 새 Lv.2 회원번호 발급</b><br>적립코드를 잊었거나 <b>배구지수웹 설문</b>에 참여하셨다면, 참여한 학교와 시기를 적어 볼리에게 물어보세요. 확인해서 <b>새 Lv.2 회원번호를 발급</b>해 드려요. (기존 번호를 찾는 것이 아니라 새로 발급해요.)</p>' +
+            '<label for="beaguMfSchool">참여 학교<input id="beaguMfSchool" type="text" autocomplete="off" maxlength="80" placeholder="예: 서울 OO초등학교"></label>' +
+            '<label for="beaguMfWhen">참여 시기<input id="beaguMfWhen" type="text" autocomplete="off" maxlength="60" placeholder="예: 2025년 3월 · 지난 학기"></label>' +
+            '<button type="button" class="beagu-mf-btn" id="beaguMfSchoolSubmit">볼리에게 물어보기</button>' +
+            '<p class="beagu-mf-status" id="beaguMfSchoolStatus" role="status" aria-live="polite"></p>' +
           '</div>' +
         '</div>' +
       '</section>';
