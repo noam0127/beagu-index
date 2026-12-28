@@ -91,8 +91,16 @@ import {
   validateFactExpectationText,
   valueOptionsForYear,
   NON_ELEMENTARY_SCHOOL_RE,
+  matchSchoolPromotionQuery,
+  buildSchoolPromotionReplyText,
+  PROMOTION_EXTENDED_LOCK_MESSAGE,
   // @ts-ignore
 } from "./core.mjs";
+// @ts-ignore Deno는 상대 경로 ESM 사본을 그대로 번들한다. 승진가산점 확정 추가 자료(496교)는
+// 서버(Edge) 전용이다 — 비회원·Lv.0 비공개이므로 core.mjs·js/ 사본에는 넣지 않는다.
+import { PROMOTION_EXTENDED_V1 } from "./promotion-designation-extended-v1.mjs";
+// @ts-ignore 법정 승진가산점(도서·벽지·접적 323교) — 비회원·Lv.0 포함 전 레벨 공개.
+import { PROMOTION_BASE_2026_V1 } from "./promotion-designation-base-2026-v1.mjs";
 
 /* ------------------------------------------------------------------ *
  * 설정 — 전부 환경변수. 키가 없으면 해당 AI 제공자는 건너뛴다.
@@ -349,7 +357,7 @@ type QuestionLogEntry = {
 };
 
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v239(2026-12-26).
-const BOLLY_EDGE_VERSION = 296;
+const BOLLY_EDGE_VERSION = 297;
 
 // v2.02.06 통계 왜곡 방지: 운영자 기기(beagu-owner-device-v1=1)·자동화 브라우저(navigator.webdriver)가
 // 보낸 시험 질문을 실제 이용자 질문과 분리해 public.qa_questions(is_test, source_kind)에 남긴다.
@@ -1514,7 +1522,7 @@ function bollyLevelGuidanceLine(userLevel: number | null | undefined, userIdenti
   if (typeof userLevel !== "number") return "";
   // 111회차 — 2026-12-27 정오 배포부터 레벨은 경험치(EXP)로 정해진다(배구공 ↔ 경험치 이원화).
   const noon = isNoonPolicyLive();
-  const noonPromoNote = noon ? " 승진가산점(연구·실습 등)은 레벨 제한이 아니라 회원증 없이도 기본조회·상세조회에서 볼 수 있는 공개 정보다." : "";
+  const noonPromoNote = noon ? " 승진가산점은 법정 승진가산점(도서·벽지·접적 323교)만 비회원·Lv.0을 포함한 모든 레벨에 공개되고, 연구학교·교육실습학교·추가 지역가산점 상세 정보(확정 496교)는 Lv.1 이상부터 열람할 수 있다. 그 상세 정보를 물으면 「연구학교·교육실습학교·추가 지역가산점 상세 정보는 Lv.1 이상부터 열람할 수 있어요. 1단계 설문(13문항)에 참여하시면 바로 Lv.1로 올라갑니다!」로만 안내하고, 포함 여부·🔬26/🔬27·지정 기간을 노출하지 마라." : "";
   if (userLevel < 1) {
     if (userIdentity === "lv0") {
       return "- [현재 레벨: Lv.0(회원증 보유)] 이 이용자는 회원번호가 있는 Lv.0 회원이다. 시도 단위 공개 집계·지역 학교 명부·학교 기본정보·공시 3종(학생 수·2급 정교사 비율·남교사 비율)·2025 공개 배구지수 백분위·연도별 조사 참여 여부와 2026년 지역(시·도·전국) 분야별 지수 8종·2026 문항별 응답(지역 집계, 시·도 단위)을 볼 수 있고, 학교 구독 같은 개인화 기능은 Lv.0 회원번호로 이미 쓸 수 있다. 시군구(교육지원청) 단위 2026 결과·개별 학교 문항별 조사 결과·개별 학교 순위·2026 분야별 지수 8종(개별 학교)·교직문화 요약·역대 백분위 추세·예상·공시 3종 외 학교 지표·분석보고서 등 더 깊은 정보를 요구하거나 되물으면 지금 범위에서 볼 수 있는 것을 먼저 답한 뒤 「2026 조사에 참여해 Lv.1을 열면 시·군·구 단위와 개별 학교 문항별 결과·2026 분야별 지수 8종까지 볼 수 있어요」(" + (noon ? "2026 조사 1스테이지를 마쳐 경험치(EXP) 100 이상을 채우면 Lv.1 — 설문 1스테이지 완료와 경험치 100 이상 두 조건을 모두 채워야 하고 기존 적립코드 등록은 예외, 적립코드 등록 시 Lv.2 기준인 경험치 200까지 부족분 적립" : "1스테이지 13문항만 마쳐도 배구공 100개로 Lv.1, 적립코드 등록 시 누적 200개까지 부족분 적립") + ")라고 안내하라." + noonPromoNote + LV1_PATH_GUARD + " 잠긴 수치를 추측하지 마라.";
@@ -2193,7 +2201,7 @@ const CAREER_B114_FIELD_RE = /병가[^.?!\n]{0,12}(?:몇\s*(?:개월|달)|(?:개
 // 볼 수 있는 공개 정보다(뮤즈 807·810, 닷 812). 정오 전에는 예정으로만 말한다.
 function bollyPromotionRuleForNow(): string {
   if (isNoonPolicyLive()) {
-    return BOLLY_PROMOTION_RULE + " 승진가산점(연구·실습 등)은 레벨 제한 정보가 아니라 비회원도 기본조회·상세조회에서 볼 수 있는 공개 정보다. 승진가산점을 묻는 비회원에게 회원증 발급·Lv.1·Lv.2 승급을 전제로 안내하지 말고, 바로 볼 수 있는 곳(기본조회·상세조회)을 안내하라. 이 공개는 승진가산점 항목에 한하며 다른 항목의 레벨별 열람 범위는 그대로다. 특정 학교의 가산점 유무·점수는 화면에 표시된 값과 기준을 그대로 전하고, 표시가 없으면 확인되지 않은 것으로 안내하며 추정하지 마라.";
+    return BOLLY_PROMOTION_RULE + " 2026-12-28 v297 승진가산점 열람 범위는 두 갈래다: ① 법정 승진가산점(도서 58·벽지 209·접적 56 = 323교, 2026.3.1. 시행)은 비회원·Lv.0을 포함한 모든 레벨에 공개한다. ② 2026·2027학년도 확정 추가 자료(연구학교·교육실습학교·추가 지역가산점, 496교)는 Lv.1 이상 회원부터 열람한다. 비회원·Lv.0이 특정 학교의 연구학교·교육실습학교·추가 지역가산점 여부를 물으면 포함 여부·🔬26/🔬27 표시·지정 기간을 절대 말하지 말고 「연구학교·교육실습학교·추가 지역가산점 상세 정보는 Lv.1 이상부터 열람할 수 있어요. 1단계 설문(13문항)에 참여하시면 바로 Lv.1로 올라갑니다!」라고만 안내하라. 법정 승진가산점(도서·벽지·접적 323교)만은 비회원·Lv.0에게도 안내할 수 있다. Lv.1 이상에게는 확정 496교에 포함된 경우에만 유형(🔬26은 2026학년도까지 · 🔬27은 2027학년도까지 계속 · 🎓는 교육실습협력학교·교육실습 대용학교 · 농어촌·준벽지·인사특구·한국어학급·소규모·농촌지역 추가 지역가산점)과 지정 기간·근거를 말하고, 미확인 자료(경기·대전·제주·강원 연구학교 등)는 절대 확정으로 말하지 마라.";
   }
   return BOLLY_PROMOTION_RULE + " 승진가산점의 열람 범위·공개 여부를 묻는 질문에는 지금 기준으로 답하되, 오늘 정오(12시) 통합 배포부터 승진가산점(연구·실습 등)이 비회원도 기본조회·상세조회에서 볼 수 있게 공개될 예정이라고 예정으로만 덧붙여라(이미 공개됐다고 말하지 마라).";
 }
@@ -10183,6 +10191,153 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
 }
 
 /* ------------------------------------------------------------------ *
+ * 2026-12-28 (v297) — 학교별 승진가산점 조회 (석담님 지시: 확정 추가분 496교는 Lv.1 이상만).
+ *
+ *   * 법정 승진가산점(도서 58·벽지 209·접적 56 = 323교)은 비회원·Lv.0 포함 전 레벨 공개.
+ *   * 2026·2027학년도 확정 추가 자료(연구학교·교육실습학교·추가 지역가산점, 496교)는 Lv.1 이상만.
+ *     - 비회원·Lv.0이 특정 학교의 연구학교·교육실습학교·추가 지역가산점 여부를 물으면,
+ *       학교가 496교에 있는지조차 밝히지 않고(🔬26/🔬27·기간·근거 무엇도 노출하지 않음)
+ *       법정 323교 공개 여부 + PROMOTION_EXTENDED_LOCK_MESSAGE만 안내한다(level_locked, 한도 미차감).
+ *     - Lv.1·Lv.2는 496교에 포함된 경우에만 유형·지정 기간·근거·점수를 정확히 안내하고,
+ *       아니면 「확정 자료에서 확인되지 않음」(없다가 아님)과 미확인 자료(경기·대전·제주·강원 연구학교 등)
+ *       주의를 붙인다. 데이터는 서버(Edge) 전용 모듈에서만 읽는다.
+ * ------------------------------------------------------------------ */
+
+type SchoolPromotionMatch = {
+  schoolQuery: string;
+  regionHint?: string | null;
+  sidoName?: string | null;
+  sigungu?: string | null;
+};
+
+type SchoolPromotionAnswerInput = {
+  question: string;
+  match: SchoolPromotionMatch;
+  caller: Caller;
+  userLevel: number;
+  aiLevel: "basic" | "smart" | "deep";
+  usageFields: UsageFields;
+  basePayload: Record<string, unknown>;
+  identityNoticeShownKind?: string | null;
+};
+
+async function answerSchoolPromotionQuery(input: SchoolPromotionAnswerInput): Promise<Response> {
+  const { question, match, caller, userLevel, aiLevel, basePayload, usageFields } = input;
+  const logBase = {
+    question,
+    matchedBy: "rule" as const,
+    questionKey: null,
+    year: null,
+    sido: match.sidoName ?? null,
+    sigungu: match.sigungu ?? null,
+    aiLevel,
+  };
+  const lookup = await findSchoolsWithHint(
+    match.schoolQuery,
+    match.sidoName ?? null,
+    match.sigungu ?? null,
+    question,
+  );
+  if (lookup.kind === "error") {
+    logEvent("school_lookup_unavailable");
+    await recordQuestion(caller, { ...logBase, outcome: "school_lookup_unavailable" });
+    return jsonResponse(503, {
+      status: "error",
+      ...basePayload,
+      message: "학교 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      ...usageFields,
+    });
+  }
+  if (lookup.kind === "none") {
+    const msg = "해당 이름의 초등학교를 찾지 못했습니다. 학교 전체 이름을 확인해 주세요.";
+    await recordQuestion(caller, { ...logBase, outcome: "clarify" });
+    return jsonResponse(200, {
+      status: "clarify",
+      intent: "school_promotion",
+      ...basePayload,
+      ai_level: aiLevel,
+      message: msg,
+      clarify_question: msg,
+      ...usageFields,
+    });
+  }
+  if (lookup.kind === "multiple") {
+    const { message, options } = multipleSchoolClarify(lookup.schools, match.sidoName ?? null);
+    await recordQuestion(caller, { ...logBase, outcome: "clarify" });
+    return jsonResponse(200, {
+      status: "clarify",
+      intent: "school_promotion",
+      ...basePayload,
+      ai_level: aiLevel,
+      message,
+      clarify_question: message,
+      clarify_options: options,
+      ...usageFields,
+    });
+  }
+
+  const school = lookup.school;
+  const hasOwn = Object.prototype.hasOwnProperty;
+  const extendedEntry = hasOwn.call(PROMOTION_EXTENDED_V1.schools, school.school_id)
+    ? PROMOTION_EXTENDED_V1.schools[school.school_id]
+    : null;
+  const baseDesignation = hasOwn.call(PROMOTION_BASE_2026_V1.designations, school.school_id)
+    ? PROMOTION_BASE_2026_V1.designations[school.school_id]
+    : null;
+  const text = buildSchoolPromotionReplyText({
+    schoolName: school.school_name,
+    level: userLevel,
+    extendedEntry,
+    baseDesignation,
+  });
+  const schoolLinks = schoolAnswerLinks([school], {
+    intent: "school_info",
+    question,
+    region: school.sido_standard,
+    office: school.support_office ?? "",
+  });
+  const dedupe = (links: AnswerTextLink[]) =>
+    links.filter((link, i, arr) => arr.findIndex((x) => x.href === link.href) === i).slice(0, 6);
+
+  // 비회원·Lv.0 — 496교 포함 여부·연구/실습/추가 지역가산점 상세는 어떤 것도 노출하지 않는다.
+  if (userLevel < 1) {
+    logEvent("level_locked");
+    await recordQuestion(caller, { ...logBase, sido: school.sido_standard, outcome: "level_locked" });
+    return jsonResponse(200, {
+      status: "level_locked",
+      intent: "school_promotion",
+      ...basePayload,
+      ai_level: aiLevel,
+      required_level: 1,
+      school_id: school.school_id,
+      school_name: school.school_name,
+      region: school.sido_standard,
+      message: text,
+      answer_links: dedupe([...levelLockedLinks(1), ...schoolLinks]),
+      ...usageFields,
+    });
+  }
+
+  logEvent("answered_school_promotion");
+  await recordQuestion(caller, { ...logBase, sido: school.sido_standard, outcome: "answered" });
+  return jsonResponse(200, {
+    status: "answered",
+    intent: "school_promotion",
+    ...basePayload,
+    ai_level: aiLevel,
+    school_id: school.school_id,
+    school_name: school.school_name,
+    region: school.sido_standard,
+    support_office: school.support_office ?? null,
+    message: text,
+    answer_text_source: "template",
+    answer_links: dedupe(schoolLinks),
+    ...schoolQuickFollowUpsOf(school, caller, userLevel, input.identityNoticeShownKind),
+    ...usageFields,
+  });
+}
+
+/* ------------------------------------------------------------------ *
  * 2026 「분야별 지수」 8종 — 개별 학교 0~100 참고값 (A안, 2026-12-22)
  *
  * - 값은 이미 공개 승인(APPROVED, access_level 1)된 beagu_domain50_member_read(p_token_hash,
@@ -17488,6 +17643,28 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       remaining: usage?.remaining ?? null,
       limit: dailyLimit,
       resets_at: usage?.resets_at ?? null,
+    });
+  }
+
+  // 3-b-2) 2026-12-28 v297 — 학교별 승진가산점(연구학교·교육실습학교·추가 지역가산점) 결정적 조회.
+  //        확정 추가분 496교는 Lv.1 이상만(비회원·Lv.0은 법정 323교 공개 여부 + Lv.1 잠금 안내만).
+  //        규칙 경로라 일일 AI 한도를 차감하지 않는다. 상담·통계·목록 질문은 matchSchoolPromotionQuery가 거른다.
+  const schoolPromotion = matchSchoolPromotionQuery(question);
+  if (schoolPromotion.ok) {
+    const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+    return await answerSchoolPromotionQuery({
+      question,
+      match: schoolPromotion as unknown as SchoolPromotionMatch,
+      caller,
+      userLevel,
+      aiLevel,
+      usageFields: {
+        remaining: usage?.remaining ?? null,
+        limit: dailyLimit,
+        resets_at: usage?.resets_at ?? null,
+      },
+      basePayload,
+      identityNoticeShownKind,
     });
   }
 

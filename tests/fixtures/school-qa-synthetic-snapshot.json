@@ -6048,5 +6048,176 @@
     "SYN-SE-01": {
       "D26R4_04": "88.0"
     }
-  }
+  },
+  "_promotion_fixture_note": "v297 승진가산점 확정 추가 자료(496교) Lv.1 제한 시험용. 실제 승진가산점 확정 자료의 공개 school_id를 그대로 쓴 시험 행이며 회원 데이터가 아니다. harness가 불러올 때 schools에 합친다.",
+  "promotion_fixture_schools": [
+    {
+      "school_id": "7171046",
+      "school_name": "구덕초등학교",
+      "sido_standard": "부산",
+      "sido_name": "부산광역시",
+      "sigungu": "서구",
+      "support_office": "서부교육지원청",
+      "education_office": "부산광역시교육청",
+      "address": "부산광역시 서구 구덕로 100",
+      "establishment": "공립",
+      "status": "운영",
+      "school_kind": "초등학교",
+      "_promotion_fixture": true,
+      "official_facts": {
+        "reference_year": 2024,
+        "students": null,
+        "teachers": null,
+        "classes": null,
+        "junior_teacher_ratio": null,
+        "male_teacher_ratio": null
+      },
+      "percentiles": {
+        "2023": null,
+        "2024": null,
+        "2025": null,
+        "2026": null
+      }
+    },
+    {
+      "school_id": "7171048",
+      "school_name": "낙동초등학교",
+      "sido_standard": "부산",
+      "sido_name": "부산광역시",
+      "sigungu": "사상구",
+      "support_office": "서부교육지원청",
+      "education_office": "부산광역시교육청",
+      "address": "부산광역시 사상구 낙동대로 100",
+      "establishment": "공립",
+      "status": "운영",
+      "school_kind": "초등학교",
+      "_promotion_fixture": true,
+      "official_facts": {
+        "reference_year": 2024,
+        "students": null,
+        "teachers": null,
+        "classes": null,
+        "junior_teacher_ratio": null,
+        "male_teacher_ratio": null
+      },
+      "percentiles": {
+        "2023": null,
+        "2024": null,
+        "2025": null,
+        "2026": null
+      }
+    },
+    {
+      "school_id": "7321012",
+      "school_name": "대청초등학교",
+      "sido_standard": "인천",
+      "sido_name": "인천광역시",
+      "sigungu": "옹진군",
+      "support_office": "남부교육지원청",
+      "education_office": "인천광역시교육청",
+      "address": "인천광역시 옹진군 대청면 대청로 1",
+      "establishment": "공립",
+      "status": "운영",
+      "school_kind": "초등학교",
+      "_promotion_fixture": true,
+      "official_facts": {
+        "reference_year": 2024,
+        "students": null,
+        "teachers": null,
+        "classes": null,
+        "junior_teacher_ratio": null,
+        "male_teacher_ratio": null
+      },
+      "percentiles": {
+        "2023": null,
+        "2024": null,
+        "2025": null,
+        "2026": null
+      }
+    },
+    {
+      "school_id": "7812050",
+      "school_name": "가산초등학교",
+      "sido_standard": "강원",
+      "sido_name": "강원특별자치도",
+      "sigungu": "춘천시",
+      "support_office": "춘천교육지원청",
+      "education_office": "강원특별자치도교육청",
+      "address": "강원특별자치도 춘천시 가산로 1",
+      "establishment": "공립",
+      "status": "운영",
+      "school_kind": "초등학교",
+      "_promotion_fixture": true,
+      "official_facts": {
+        "reference_year": 2024,
+        "students": null,
+        "teachers": null,
+        "classes": null,
+        "junior_teacher_ratio": null,
+        "male_teacher_ratio": null
+      },
+      "percentiles": {
+        "2023": null,
+        "2024": null,
+        "2025": null,
+        "2026": null
+      }
+    },
+    {
+      "school_id": "8151086",
+      "school_name": "천안부성초등학교",
+      "sido_standard": "충남",
+      "sido_name": "충청남도",
+      "sigungu": "천안시",
+      "support_office": "천안교육지원청",
+      "education_office": "충청남도교육청",
+      "address": "충청남도 천안시 서북구 부성로 1",
+      "establishment": "공립",
+      "status": "운영",
+      "school_kind": "초등학교",
+      "_promotion_fixture": true,
+      "official_facts": {
+        "reference_year": 2024,
+        "students": null,
+        "teachers": null,
+        "classes": null,
+        "junior_teacher_ratio": null,
+        "male_teacher_ratio": null
+      },
+      "percentiles": {
+        "2023": null,
+        "2024": null,
+        "2025": null,
+        "2026": null
+      }
+    },
+    {
+      "school_id": "7812058",
+      "school_name": "남춘천초등학교",
+      "sido_standard": "강원",
+      "sido_name": "강원특별자치도",
+      "sigungu": "춘천시",
+      "support_office": "춘천교육지원청",
+      "education_office": "강원특별자치도교육청",
+      "address": "강원특별자치도 춘천시 남춘천로 1",
+      "establishment": "공립",
+      "status": "운영",
+      "school_kind": "초등학교",
+      "_promotion_fixture": true,
+      "official_facts": {
+        "reference_year": 2024,
+        "students": null,
+        "teachers": null,
+        "classes": null,
+        "junior_teacher_ratio": null,
+        "male_teacher_ratio": null
+      },
+      "percentiles": {
+        "2023": null,
+        "2024": null,
+        "2025": null,
+        "2026": null
+      }
+    }
+  ]
 }

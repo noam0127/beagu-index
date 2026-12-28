@@ -463,6 +463,10 @@ export async function initEdgeHarness() {
 
 export function resetEdgeHarness() {
   state.snapshot = structuredClone(BASE_SNAPSHOT);
+  // v297 — 승진가산점 확정 추가 자료(496교) Lv.1 제한 시험용 행(공개 school_id)을 schools에 합친다.
+  if (Array.isArray(state.snapshot.promotion_fixture_schools) && state.snapshot.promotion_fixture_schools.length > 0) {
+    state.snapshot.schools = state.snapshot.schools.concat(state.snapshot.promotion_fixture_schools);
+  }
   state.aiOutputs.clear();
   state.answerTexts.clear();
   state.aiStatus = 200;

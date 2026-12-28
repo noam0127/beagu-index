@@ -2816,7 +2816,7 @@ export const AFTER_NOON_FAQ_ANSWERS = Object.freeze({
     "회원번호를 받으시면 나의 페이지 › 회원증에서 회원증을 PNG로 저장해 둘 수 있어요.",
   "locked-data":
     "자료가 보이지 않는 이유는 세 상태로 나뉘어요 — 어느 쪽도 0점이나 부정적 평가를 뜻하지 않아요.\n\n" +
-    "🔒 레벨 잠금 — 「이 항목은 Lv.1(또는 Lv.2)부터 열려요」. 화면에 레벨 표시가 있으면 그 레벨이 되면 열려요. 2026년은 분야별 지수 8종(교직관행·교직원 문화·복무관행·업무부하·조직운영·체험학습 관행·학교환경·학생·학부모 문화)만 회원번호로 인증한 Lv.1 이상에서 개별 학교 단위로 공개돼요. 승진가산점(연구·실습 등)은 레벨 잠금이 아니라 비회원도 기본조회·상세조회에서 볼 수 있는 공개 정보예요.\n\n" +
+    "🔒 레벨 잠금 — 「이 항목은 Lv.1(또는 Lv.2)부터 열려요」. 화면에 레벨 표시가 있으면 그 레벨이 되면 열려요. 2026년은 분야별 지수 8종(교직관행·교직원 문화·복무관행·업무부하·조직운영·체험학습 관행·학교환경·학생·학부모 문화)만 회원번호로 인증한 Lv.1 이상에서 개별 학교 단위로 공개돼요. 승진가산점은 법정 승진가산점(도서·벽지·접적 323교)만 비회원·Lv.0을 포함한 모든 레벨에 공개되고, 연구학교·교육실습학교·추가 지역가산점 상세 정보(확정 496교)는 Lv.1 이상 회원부터 열려요.\n\n" +
     "🙈 미공개·비승인 — 「이 항목은 공개 범위에 들어 있지 않아 로그인해도 열리지 않아요」. 2026년 문항별 결과는 아직 공개 전이에요. 공개 승인이 나지 않은 항목이라 레벨을 올려도 지금은 보이지 않아요.\n\n" +
     "➖ 자료 없음·검수 중 — 「아직 자료가 없어요 / 검수 중이에요」. 조사에 참여하지 않았거나 지표를 계산할 수 없을 때이고, 0점이나 최하위, 나쁜 학교라는 뜻이 아니에요.\n\n" +
     "항목마다 열리는 조건이 달라요 — 화면에 Lv 표시가 있으면 그 레벨부터, 미공개로 적힌 항목은 로그인해도 열리지 않아요. 그래서 「인증하면 다 열려요」라고 약속하지 않고, 어느 행이 어느 상태인지 확인되지 않은 항목은 단정하지 않아요.\n\n" +
@@ -2825,11 +2825,11 @@ export const AFTER_NOON_FAQ_ANSWERS = Object.freeze({
     "중요한 구분이 있어요, 선생님. ① 학교가 연구학교로 지정된 사실, ② 그 학교 경력이 승진가산점으로 인정되는 사실, ③ 전보점수로 인정되는 사실은 서로 다른 일이에요.\n\n" +
     "그래서 볼리는 교육청의 승진가산점 평정 규정과 학교 지정이 실제로 연결된 경우만 승진가산점이 확인된 학교로 봐요. 연구학교 지정 명단만으로 승진가산점이 있다고 말하지 않아요. 점수·기간·인정 요건도 교육청과 학년도마다 달라요.\n\n" +
     "지금은 2026·2027학년도 교육청 공개 자료와 정보공개 회신을 정리하고 있는 중이라, 확인되지 않은 학교나 점수는 추정하지 않고 확인 중이라고 안내해요.\n\n" +
-    "승진가산점(연구·실습 등)은 레벨 제한 정보가 아니라 비회원도 기본조회·상세조회에서 볼 수 있는 공개 정보예요 — 회원증이나 레벨업 없이 학교 상세 화면의 승진가산점 항목에서 확인하실 수 있어요. 다만 화면에 표시된 값과 기준연도·적용 학년도를 그대로 봐 주시고, 표시가 없으면 확인되지 않은 것으로 안내해요. 없는 점수나 명단을 추정하지 않아요.",
+    "승진가산점 학교 정보는 두 갈래예요. ① 법정 승진가산점(도서 58·벽지 209·접적 56 = 323교, 2026.3.1. 시행)은 비회원·Lv.0을 포함한 모든 레벨에서 학교별로 볼 수 있는 공개 정보예요. ② 2026·2027학년도 확정 추가 자료(연구학교·교육실습학교·추가 지역가산점, 496교)는 Lv.1 이상 회원부터 열람할 수 있어요 — 🔬26은 2026학년도까지, 🔬27은 2027학년도까지 계속, 🎓는 교육실습협력학교·교육실습 대용학교예요. 비회원·Lv.0이 특정 학교의 연구학교·교육실습학교·추가 지역가산점 여부를 물으면 「연구학교·교육실습학교·추가 지역가산점 상세 정보는 Lv.1 이상부터 열람할 수 있어요. 1단계 설문(13문항)에 참여하시면 바로 Lv.1로 올라갑니다!」로 안내하고, 포함 여부나 🔬26/🔬27 표시는 알려 주지 않아요. 확정 자료에 없는 학교(경기·대전·제주·강원 연구학교 등 미확인 자료)는 확정으로 말하지 않아요.",
   "promotion-research-status":
     "확인 경로는 세 가지예요, 선생님. ① 소속 교육청의 승진가산점 평정 규정과 해당 학년도 인사업무 처리요령(추록) 원문에서 대상 학교·점수·상한·인정 요건을 봐요. ② 공개 경로가 없으면 정보공개청구로 그 학년도의 대상 학교 명단과 근거 규정을 요청해요. ③ 볼리에게는 2026·2027학년도 17개 시도교육청 조사분 가운데 확정으로 연결된 자료만 요약해 줄 수 있어요.\n\n" +
     "2026-12-23 기준으로 2026학년도 자료가 완료된 곳은 전북·충남·경남이고, 부산·충북·세종·경북·인천·광주·강원·경기·제주·서울은 부분 확보, 대전·대구·울산·전남은 정보공개청구 회신을 기다리는 중이에요. 2027학년도는 전북 등 일부만 확인됐어요. 확인되지 않은 학교나 점수는 추정하지 않고 확인 중이라고 안내해요. 학교 이름을 붙여 물어보시면 확인된 범위 안에서만 답해 드려요.\n\n" +
-    "승진가산점(연구·실습 등)은 비회원도 기본조회·상세조회에서 볼 수 있는 공개 정보예요 — 회원증·레벨 조건 없이 학교 상세 화면의 승진가산점 항목을 확인해 보세요. 표시가 없으면 확인되지 않은 것으로 안내하고 점수를 추정하지 않아요.",
+    "승진가산점 학교 정보의 열람 범위는 법정 승진가산점(도서·벽지·접적 323교)은 비회원·Lv.0을 포함한 모든 레벨에 공개, 연구학교·교육실습학교·추가 지역가산점 확정 추가 자료(496교)는 Lv.1 이상 회원부터 열람이에요. 비회원·Lv.0이 특정 학교의 연구학교·교육실습학교·추가 지역가산점 여부를 물으면 「연구학교·교육실습학교·추가 지역가산점 상세 정보는 Lv.1 이상부터 열람할 수 있어요. 1단계 설문(13문항)에 참여하시면 바로 Lv.1로 올라갑니다!」로 안내해요. 학교 이름과 함께 물으면 확정된 범위 안에서만 답하고, 표시가 없으면 확인되지 않은 것으로 안내하며 점수를 추정하지 않아요.",
 });
 
 // FAQ 항목에 정오 정책을 입힌 사본을 돌려준다(정오 전: 현행 답변 + 예정 안내, 정오 후: 새 답변).
@@ -2841,6 +2841,98 @@ export function resolveNoonServiceFaq(item, nowMs) {
   if (noon) return noonAnswer ? { ...item, answer: noonAnswer } : item;
   const note = NOON_PRE_NOTICES[id];
   return note ? { ...item, answer: `${item.answer}\n\n${note}` } : item;
+}
+
+// ---------------------------------------------------------------------------
+// 2026-12-28 (v297) — 학교별 승진가산점 확정 추가 자료(496교) Lv.1 제한.
+//   * 기존 법정 승진가산점(도서 58·벽지 209·접적 56 = 323교)은 비회원·Lv.0 포함 전 레벨 공개.
+//   * 2026·2027학년도 확정 추가분(연구학교·교육실습학교·추가 지역가산점, 496교)은 Lv.1 이상만.
+//     비회원·Lv.0이 특정 학교의 연구학교·교육실습학교·추가 지역가산점 여부를 물으면
+//     포함 여부·🔬26/🔬27·지정 기간을 어떤 것도 노출하지 않고 PROMOTION_EXTENDED_LOCK_MESSAGE만 안내한다.
+//   * 미확인 자료(경기·대전·제주·강원 연구학교 등)는 확정으로 말하지 않는다.
+// ---------------------------------------------------------------------------
+export const PROMOTION_EXTENDED_LOCK_MESSAGE =
+  "연구학교·교육실습학교·추가 지역가산점 상세 정보는 Lv.1 이상부터 열람할 수 있어요. 1단계 설문(13문항)에 참여하시면 바로 Lv.1로 올라갑니다!";
+export const PROMOTION_EXTENDED_BADGE_LEGEND =
+  "표시: 🔬26 = 연구학교(2026학년도까지) · 🔬27 = 연구학교(2027학년도까지 계속) · 🎓 = 교육실습협력학교·교육실습 대용학교";
+export const PROMOTION_BASE_PUBLIC_LABEL = "법정 승진가산점(도서·벽지·접적 323교)";
+
+const PROMOTION_SCHOOL_TOPIC_RE = /(?:승진\s*가산점|승진\s*점수|승진\s*가산|가산점|연구\s*학교|교육\s*실습|교생\s*실습|실습\s*(?:협력|대용)\s*학교|지역\s*가산점|농어촌|준벽지|인사\s*특구|한국어\s*학급|소규모\s*학교|농촌\s*지역|도서\s*[·,]?\s*벽지|접적(?:지)?\s*(?:가산점|지정|지역|학교))/u;
+const PROMOTION_SCHOOL_EXCLUDE_RE = /(?:비율|몇\s*%|퍼센트|통계|지수|백분위|순위|비교|추세|변화|어때|분위기|만족|근무\s*환경|문화|연봉|월급|급여|수당|시간표|학생\s*수|교사\s*수|학급\s*수|친목회|조퇴|병가|연가|복무|했는데|했고|했어|다녔|근무했|가면|갈까|가려|지원|전보\s*가산|시도\s*교류|승급|이직|퇴직|고민|상담|이중|두\s*번|목록|명단|전체|학교들|어느\s*학교|몇\s*개교|수업|계획|평가|의견|행발|행동특성|서류|부장|동의|서명|업무|프로그램|체험|연수|행사|예산|실습생|다녀|과밀|담임|보직|개교|성과급|전보)/u;
+
+// 특정 학교의 승진가산점(연구학교·교육실습학교·추가 지역가산점) 조회 질문인지 판별한다.
+// 학교 이름이 있고 승진가산점 주제가 분명한 짧은 조회 질문만 잡는다(상담·통계·목록 질문은 제외).
+export function matchSchoolPromotionQuery(text) {
+  const raw = String(text ?? "").trim();
+  if (!raw || raw.length > 70) return { ok: false };
+  const school = extractSchoolQuery(raw);
+  if (!school.ok || !school.schoolQuery) return { ok: false };
+  if (!PROMOTION_SCHOOL_TOPIC_RE.test(raw)) return { ok: false };
+  if (PROMOTION_SCHOOL_EXCLUDE_RE.test(raw)) return { ok: false };
+  const mentions = parseRegionMentions(raw);
+  if (mentions.length > 1) return { ok: false };
+  const first = mentions[0] ?? null;
+  return {
+    ok: true,
+    schoolQuery: school.schoolQuery,
+    regionHint: school.regionHint ?? null,
+    sidoName: first?.sidoName ?? null,
+    sigungu: first?.sigungu ?? null,
+  };
+}
+
+// 확정 추가 자료의 항목 한 줄(유형·지정 기간·근거·점수).
+export function formatPromotionExtendedEntry(entry) {
+  if (!entry || typeof entry !== "object") return "";
+  const kind = String(entry.kind ?? "");
+  const period = String(entry.period ?? "");
+  const point = String(entry.point ?? "");
+  const item = String(entry.item ?? "");
+  const subject = String(entry.subject ?? "");
+  let head = "";
+  if (kind === "research") {
+    const mark = entry.mark === "27" || entry.badge === "🔬27" ? "🔬27" : "🔬26";
+    head = mark === "🔬27"
+      ? "🔬27 연구학교(2027학년도까지 계속)"
+      : "🔬26 연구학교(2026학년도까지)";
+  } else if (kind === "practice") {
+    head = `🎓 ${String(entry.label ?? "교육실습학교")}`;
+  } else {
+    const label = String(entry.label ?? "지역");
+    const grade = entry.gradeLabel ? ` · ${entry.gradeLabel}` : "";
+    head = `추가 지역가산점(${label}${grade})`;
+  }
+  const detail = [period, point, item, subject].filter(Boolean).join(" · ");
+  return detail ? `${head} — ${detail}` : head;
+}
+
+// 학교별 승진가산점 답변 문구.
+//   level<1: 법정 승진가산점(323교) 공개 여부만 말하고, 확정 추가 자료(496교)는 포함 여부조차 밝히지 않은 채 잠금 안내만.
+//   level>=1: 496교에 포함되면 유형·기간·근거를, 아니면 "확정 자료에서 확인되지 않음"(없다가 아님)을 안내.
+export function buildSchoolPromotionReplyText(input = {}) {
+  const schoolName = String(input.schoolName ?? "").trim() || "해당 학교";
+  const level = Number(input.level ?? 0);
+  const entry = input.extendedEntry && typeof input.extendedEntry === "object" ? input.extendedEntry : null;
+  const base = typeof input.baseDesignation === "string" && input.baseDesignation ? input.baseDesignation : null;
+  const baseLinePublic = base
+    ? `${PROMOTION_BASE_PUBLIC_LABEL} 공개 정보: 「${schoolName}」는 ${base} 학교로 확인돼요.`
+    : `「${schoolName}」는 ${PROMOTION_BASE_PUBLIC_LABEL} 공개 정보에서 확인되지 않아요.`;
+  if (!(level >= 1)) {
+    return `${baseLinePublic}\n\n${PROMOTION_EXTENDED_LOCK_MESSAGE}`;
+  }
+  const entries = Array.isArray(entry?.entries) ? entry.entries.map(formatPromotionExtendedEntry).filter(Boolean) : [];
+  const lines = [];
+  if (entries.length > 0) {
+    lines.push(`「${schoolName}」는 2026·2027학년도 승진가산점 확정 추가 자료(496교)에 포함된 학교예요.`);
+    lines.push(entries.map((t) => `• ${t}`).join("\n"));
+    lines.push(PROMOTION_EXTENDED_BADGE_LEGEND);
+  } else {
+    lines.push(`「${schoolName}」는 2026·2027학년도 승진가산점 확정 추가 자료(496교)에서 확인되지 않아요.`);
+    lines.push("확인되지 않았다고 해서 승진가산점이 없다는 뜻은 아니에요 — 경기·대전·제주·강원 연구학교 등 아직 미확인인 자료는 확정으로 안내하지 않아요. 소속 교육청의 해당 학년도 승진가산점 평정 규정과 인사업무 처리요령 원문에서 확인해 주세요.");
+  }
+  if (base) lines.push(`${PROMOTION_BASE_PUBLIC_LABEL}: ${base} (비회원·Lv.0도 볼 수 있는 공개 정보)`);
+  if (entries.length > 0) lines.push("지정과 승진가산점 인정은 다른 사실이에요 — 해당 학년도 평정 규정·인사업무 처리요령의 인정 요건과 상한을 함께 확인해 주세요. 확정 자료(496교)에 없는 학교는 미확인 자료(경기·대전·제주·강원 연구학교 등)를 포함해 확정으로 안내하지 않아요.");
+  return lines.join("\n\n");
 }
 
 // ---------------------------------------------------------------------------
