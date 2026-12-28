@@ -64,6 +64,11 @@ export function checkCase(c, d, promptText, used, answerPromptText = "", assista
   if (e.title !== undefined && d.title !== e.title) push(`title=${d.title} (기대 ${e.title})`);
   if (e.title_includes && !String(d.title ?? "").includes(e.title_includes)) push(`title에 '${e.title_includes}' 없음 (${d.title})`);
   if (e.answer_text_source !== undefined && d.answer_text_source !== e.answer_text_source) push(`answer_text_source=${d.answer_text_source} (기대 ${e.answer_text_source})`);
+  // v301 — 학교가 특정된 응답의 문맥 메타(resolved_school_*).
+  if (e.resolved_school_id !== undefined && d.resolved_school_id !== e.resolved_school_id) push(`resolved_school_id=${d.resolved_school_id} (기대 ${e.resolved_school_id})`);
+  if (e.resolved_school_name !== undefined && d.resolved_school_name !== e.resolved_school_name) push(`resolved_school_name=${d.resolved_school_name} (기대 ${e.resolved_school_name})`);
+  if (e.resolved_sido !== undefined && d.resolved_sido !== e.resolved_sido) push(`resolved_sido=${d.resolved_sido} (기대 ${e.resolved_sido})`);
+  if (e.resolved_absent === true && (d.resolved_school_id !== undefined || d.resolved_school_name !== undefined || d.resolved_sido !== undefined)) push(`resolved_school_* 없어야 함 (${d.resolved_school_id}/${d.resolved_school_name}/${d.resolved_sido})`);
   if (e.question_key !== undefined && String(d.question_key ?? d.plan_context?.questionKey ?? "") !== e.question_key) push(`question_key=${d.question_key ?? d.plan_context?.questionKey} (기대 ${e.question_key})`);
   if (e.result_question_key !== undefined && d.result?.question_key !== e.result_question_key) push(`result.question_key=${d.result?.question_key} (기대 ${e.result_question_key})`);
   // 96회차 — 선호 선택(복수 선택 배열) 기대값.

@@ -282,10 +282,12 @@ async function mockFetch(url, init = {}) {
     const ilike = q.searchParams.get("school_name") || "";
     const needle = ilike.replace(/^ilike\.\*?/, "").replace(/\*?$/, "");
     const sido = (q.searchParams.get("sido_standard") || "").replace(/^eq\./, "");
+    const schoolIdEq = (q.searchParams.get("school_id") || "").replace(/^eq\./, "");
     const address = q.searchParams.get("address") || "";
     const sigungu = address.replace(/^ilike\.\*?/, "").replace(/\*?$/, "");
     const rows = state.snapshot.schools.filter((s) =>
       s.school_name.includes(needle) &&
+      (!schoolIdEq || s.school_id === schoolIdEq) &&
       (!sido || s.sido_standard === sido) &&
       (!sigungu || String(s.address).includes(sigungu))
     );

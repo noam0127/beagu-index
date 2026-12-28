@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": "round138",
- "updated_at": "2026-12-28T15:05:00+09:00",
+ "round": "round301",
+ "updated_at": "2026-12-28T15:40:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -48006,6 +48006,304 @@
      "이 규칙은 불편·오류 제보에만 적용한다"
     ],
     "daily_used": 0
+   }
+  },
+  {
+   "id": "R301_TURN1_RESOLVED_META",
+   "group": "round301",
+   "level": 1,
+   "source": "v301 문맥 이어받기 — 1턴 응답 resolved_school_* 메타",
+   "question": "부산 동래구 중앙초등학교",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "resolved_school_id": "SYN-BS-07",
+    "resolved_school_name": "중앙초등학교",
+    "resolved_sido": "부산"
+   }
+  },
+  {
+   "id": "R301_TURN2_LASTSCHOOL",
+   "group": "round301",
+   "level": 1,
+   "source": "v301 문맥 이어받기 — 실사용 #2435→#2436: last_school_*로 동명이교 분석보고서 잇기",
+   "question": "중앙초등학교 분석보고서 내용 알려줘",
+   "body": {
+    "last_school_id": "SYN-BS-07",
+    "last_school_name": "중앙초등학교",
+    "last_sido": "부산",
+    "history": [
+     {
+      "role": "user",
+      "text": "부산 동래구 중앙초등학교"
+     },
+     {
+      "role": "assistant",
+      "text": "중앙초등학교는 동래교육지원청 관할 공립 초등학교입니다."
+     }
+    ]
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "institution_report",
+    "resolved_school_id": "SYN-BS-07",
+    "resolved_school_name": "중앙초등학교",
+    "resolved_sido": "부산",
+    "must_include": [
+     "중앙초등학교"
+    ],
+    "must_not_include": [
+     "같은 이름의 학교가 여러 곳"
+    ]
+   }
+  },
+  {
+   "id": "R301_TURN2_HISTORY_ONLY",
+   "group": "round301",
+   "level": 1,
+   "source": "v301 문맥 이어받기 — last_school_* 없이 history만",
+   "question": "중앙초등학교 분석보고서 내용 알려줘",
+   "body": {
+    "history": [
+     {
+      "role": "user",
+      "text": "부산 동래구 중앙초등학교"
+     },
+     {
+      "role": "assistant",
+      "text": "중앙초등학교는 동래교육지원청 관할 공립 초등학교입니다."
+     }
+    ]
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "institution_report",
+    "resolved_school_id": "SYN-BS-07",
+    "resolved_school_name": "중앙초등학교",
+    "resolved_sido": "부산",
+    "must_not_include": [
+     "같은 이름의 학교가 여러 곳"
+    ]
+   }
+  },
+  {
+   "id": "R301_TURN2_NAME_SIDO_ONLY",
+   "group": "round301",
+   "level": 1,
+   "source": "v301 문맥 이어받기 — last_school_name + last_sido만",
+   "question": "중앙초등학교 분석보고서 내용 알려줘",
+   "body": {
+    "last_school_name": "중앙초등학교",
+    "last_sido": "부산"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "institution_report",
+    "resolved_school_id": "SYN-BS-07",
+    "resolved_school_name": "중앙초등학교",
+    "resolved_sido": "부산"
+   }
+  },
+  {
+   "id": "R301_CONTROL_NO_CONTEXT",
+   "group": "round301",
+   "level": 1,
+   "source": "v301 하위호환 대조군 — 문맥 필드가 없으면 기존처럼 동명이교 clarify",
+   "question": "중앙초등학교 분석보고서 내용 알려줘",
+   "expect": {
+    "status": "clarify",
+    "intent": "institution_report",
+    "must_include": [
+     "같은 이름의 학교가 여러 곳"
+    ],
+    "resolved_absent": true
+   }
+  },
+  {
+   "id": "R301_FOLLOWUP_PRONOUN_CULTURE",
+   "group": "round301",
+   "level": 1,
+   "source": "v301 후속 질문 — 학교 이름 없는 「거기 업무분장 어때?」",
+   "question": "거기 업무분장 어때?",
+   "body": {
+    "last_school_id": "SYN-BS-07",
+    "last_school_name": "중앙초등학교",
+    "last_sido": "부산",
+    "history": [
+     {
+      "role": "user",
+      "text": "부산 동래구 중앙초등학교"
+     },
+     {
+      "role": "assistant",
+      "text": "중앙초등학교는 동래교육지원청 관할 공립 초등학교입니다."
+     }
+    ]
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "school_culture",
+    "resolved_school_id": "SYN-BS-07",
+    "resolved_school_name": "중앙초등학교",
+    "resolved_sido": "부산",
+    "must_not_include": [
+     "같은 이름의 학교가 여러 곳"
+    ]
+   }
+  },
+  {
+   "id": "R301_FOLLOWUP_PRONOUN_ITEM",
+   "group": "round301",
+   "level": 1,
+   "source": "v301 후속 질문 — 학교 이름 없는 「그 학교 조퇴 구두보고 비율 알려줘」",
+   "question": "그 학교 조퇴 구두보고 비율 알려줘",
+   "body": {
+    "last_school_id": "SYN-BS-07",
+    "last_school_name": "중앙초등학교",
+    "last_sido": "부산",
+    "history": [
+     {
+      "role": "user",
+      "text": "부산 동래구 중앙초등학교"
+     },
+     {
+      "role": "assistant",
+      "text": "중앙초등학교는 동래교육지원청 관할 공립 초등학교입니다."
+     }
+    ]
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "school_item",
+    "resolved_school_id": "SYN-BS-07",
+    "resolved_school_name": "중앙초등학교",
+    "resolved_sido": "부산",
+    "must_include": [
+     "중앙초등학교(부산)"
+    ]
+   }
+  },
+  {
+   "id": "R301_SAME_NAME_INFO",
+   "group": "round301",
+   "level": 1,
+   "source": "v301 동명이교 이름 재언급 — 「중앙초등학교 주소 알려줘」",
+   "question": "중앙초등학교 주소 알려줘",
+   "body": {
+    "last_school_id": "SYN-BS-07",
+    "last_school_name": "중앙초등학교",
+    "last_sido": "부산"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "resolved_school_id": "SYN-BS-07",
+    "resolved_school_name": "중앙초등학교",
+    "resolved_sido": "부산",
+    "must_include": [
+     "부산광역시 동래구"
+    ]
+   }
+  },
+  {
+   "id": "R301_SAME_NAME_ITEM",
+   "group": "round301",
+   "level": 1,
+   "source": "v301 동명이교 이름 재언급 — 「중앙초등학교 조퇴 구두보고 비율 알려줘」",
+   "question": "중앙초등학교 조퇴 구두보고 비율 알려줘",
+   "body": {
+    "last_school_id": "SYN-BS-07",
+    "last_school_name": "중앙초등학교",
+    "last_sido": "부산"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "school_item",
+    "resolved_school_id": "SYN-BS-07",
+    "resolved_school_name": "중앙초등학교",
+    "resolved_sido": "부산",
+    "must_include": [
+     "중앙초등학교(부산)"
+    ]
+   }
+  },
+  {
+   "id": "R301_SWITCH_REGION",
+   "group": "round301",
+   "level": 1,
+   "source": "v301 새 지역 명시 — 서울 중앙초로 전환(이어받지 않음)",
+   "question": "서울 중앙초등학교 조퇴 구두보고 비율 알려줘",
+   "body": {
+    "last_school_id": "SYN-BS-07",
+    "last_school_name": "중앙초등학교",
+    "last_sido": "부산"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "school_item",
+    "resolved_school_id": "SYN-SE-05",
+    "resolved_school_name": "중앙초등학교",
+    "resolved_sido": "서울",
+    "must_include": [
+     "중앙초등학교(서울)"
+    ]
+   }
+  },
+  {
+   "id": "R301_SWITCH_SCHOOL",
+   "group": "round301",
+   "level": 1,
+   "source": "v301 새 학교 이름 명시 — 해강초로 전환",
+   "question": "해강초등학교 분석보고서 내용 알려줘",
+   "body": {
+    "last_school_id": "SYN-BS-07",
+    "last_school_name": "중앙초등학교",
+    "last_sido": "부산"
+   },
+   "expect": {
+    "status": "answered",
+    "intent": "institution_report",
+    "resolved_school_id": "SYN-BS-01",
+    "resolved_school_name": "해강초등학교",
+    "resolved_sido": "부산"
+   }
+  },
+  {
+   "id": "R301_GUARD_MISMATCH_ID",
+   "group": "round301",
+   "level": 1,
+   "source": "v301 가드 — 다른 학교 id(해강초)로 중앙초를 물으면 이어받지 않고 clarify",
+   "question": "중앙초등학교 분석보고서 내용 알려줘",
+   "body": {
+    "last_school_id": "SYN-BS-01",
+    "last_school_name": "해강초등학교",
+    "last_sido": "부산"
+   },
+   "expect": {
+    "status": "clarify",
+    "intent": "institution_report",
+    "must_include": [
+     "같은 이름의 학교가 여러 곳"
+    ],
+    "resolved_absent": true
+   }
+  },
+  {
+   "id": "R301_GUARD_BAD_ID_FALLBACK",
+   "group": "round301",
+   "level": 1,
+   "source": "v301 가드 — 없는 last_school_id는 무시하고 기존처럼 동명이교 clarify",
+   "question": "중앙초등학교 분석보고서 내용 알려줘",
+   "body": {
+    "last_school_id": "NO-SUCH-ID"
+   },
+   "expect": {
+    "status": "clarify",
+    "intent": "institution_report",
+    "must_include": [
+     "같은 이름의 학교가 여러 곳"
+    ],
+    "resolved_absent": true
    }
   }
  ]
