@@ -142,6 +142,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   data={status:'ready',level:2,year:2026,schoolId,scope:'bounded_shortlist',matches:[]};
  }
  else if(a==='claim_level2_welcome'){assert.equal(tier,2);assert.equal(route.request().postDataJSON().welcomeVersion,1);data={firstLevelUp:false};}
+ // v2.02.33 핫픽스: Lv.1 이상 홈 추천피드가 승진가산점 확정 추가 자료를 서버 게이트(promotion_extended)로 받는다.
+ else if(a==='promotion_extended'){assert.ok(tier>=1&&token);data={schools:{},count:0};}
  else if(a==='logout')data={ok:true};
  else if(a==='survey_comparisons'){comparisonRequested=true;const b=route.request().postDataJSON();data={year:b.year,region:b.region,items:{}};}
  else throw Error('Unexpected level API fixture action: '+a);
