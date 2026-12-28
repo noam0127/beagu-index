@@ -19,8 +19,9 @@ function verify(){
  return new Set(files.keys());
 }
 // v2.02.28l: 공개 가이드 10편(/guide.html·/guide-*.html), /home.html, /privacy.html, /terms.html,
+// v2.02.31e(2026-12-28): 와일드카드 /guide-*.html$ 를 sitemap.xml 순서의 9개 가이드 경로로 명시.
 // 신설 /participate.html, 정적 /js/ 를 Allow 목록에 추가(검색 유입용 문서만; 최근 페이지 등 비노출 페이지는 제외).
-const DISCOVERY_ALLOW='Allow: /guide.html$\nAllow: /guide-*.html$\nAllow: /home.html$\nAllow: /privacy.html$\nAllow: /terms.html$\nAllow: /participate.html$\nAllow: /js/\n';
+const DISCOVERY_ALLOW='Allow: /guide.html$\nAllow: /guide-start.html$\nAllow: /guide-school-card.html$\nAllow: /guide-region-sort.html$\nAllow: /guide-junior-teacher.html$\nAllow: /guide-mbti.html$\nAllow: /guide-levels.html$\nAllow: /guide-honor.html$\nAllow: /guide-invite.html$\nAllow: /guide-game.html$\nAllow: /home.html$\nAllow: /privacy.html$\nAllow: /terms.html$\nAllow: /participate.html$\nAllow: /js/\n';
 function expectedDiscovery(path,old){
  if(!active)return old;
  // v2.02.31d(2026-12-28): 설문 페이지(/survey.html$) 검색 로봇 허용을 제거했다(참여 설문은 participate.html 로 안내).
