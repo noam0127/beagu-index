@@ -131,12 +131,12 @@ function extractFunction(src, name) {
 {
   check('PROACTIVE_LINES 에 인벤토리 안내 한 줄 추가(🎒) · 번역투 개선 8건 반영',
     widget.includes("() => '스토어에서 산 아이템은 인벤토리에서 볼 수 있어요 🎒',") &&
-    widget.includes("'선생님 곁을 돕는 비서, 볼리예요!'") &&
+    widget.includes("'선생님 곁에서 돕는 비서, 볼리예요!'") &&
     widget.includes("'메뉴에서 챌린지를 열면 동료를 초대하고 미션을 할 수 있어요!'") &&
     widget.includes("'가끔 페이지를 떠도는 배구공을 잡아 모아 보세요!'") &&
     widget.includes("'스토어에서 전자책도 곧 만나요 📚'"));
   const linesBlock = widget.slice(widget.indexOf('const PROACTIVE_LINES = ['), widget.indexOf('];', widget.indexOf('const PROACTIVE_LINES = [')));
-  check('PROACTIVE_LINES 10줄(6 + 스몰토크 pickSmallTalk + 배치 30차 레벨 혼잣말 3줄, #53813)', (linesBlock.match(/\(\) => /g) || []).length === 10);
+  check('PROACTIVE_LINES 11줄(6 + 스몰토크 pickSmallTalk + 배치 30차 레벨 혼잣말 3줄 + #126 회원번호 안내 1줄, #53813)', (linesBlock.match(/\(\) => /g) || []).length === 11);
 }
 
 // ── 4. 스토어 하단 인벤토리 메뉴/섹션 ─────────────────────────────────────────
@@ -202,7 +202,7 @@ function extractFunction(src, name) {
 
 // ── 5. 캐시 키 — 위젯 20261227-v202230a(배치 19차) · 스토어 20261227-v202228q ─────────────────────────────────────────────
 {
-  const widgetQ = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233b')).length;
+  const widgetQ = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233d')).length;
   const widgetP = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228p')).length;
   check('위젯 스크립트 키 202230a (45쪽) · p 잔존 0', widgetQ === 45 && widgetP === 0, { widgetQ, widgetP });
   check('위젯 내 CSS 키 202230a (2곳) · p 잔존 0',
@@ -213,7 +213,7 @@ function extractFunction(src, name) {
   check('store.html: 스토어 JS·CSS 키 v202233c · 위젯 키 v202233b',
     storeHtml.includes('js/beagu-store-v1.js?v=20261228-v202233c') &&
     storeHtml.includes('styles/beagu-store-v1.css?v=20261228-v202233c') &&
-    storeHtml.includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233b') &&
+    storeHtml.includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233d') &&
     !storeHtml.includes('beagu-store-v1.js?v=20261227-v202228q') &&
     !storeHtml.includes('beagu-store-v1.css?v=20261227-v202228o'));
   // v2.02.30a 로컬 배치 19차: 위젯 키 20261227-v202230a · 회원증 CSS 키 20261227-v202230a(보상 +N 배지).

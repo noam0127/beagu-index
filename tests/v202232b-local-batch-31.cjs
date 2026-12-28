@@ -84,8 +84,8 @@ for (const page of ['school-qa.html', 'index.html']) {
 
 // ── 캐시 키 ───────────────────────────────────────────────────────────────
 {
-  const withWidget = htmlFiles.filter(f => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233b'));
-  const withNotice = htmlFiles.filter(f => read(f).includes('js/beagu-home-notice-public-v1.js?v=20261228-v202233b'));
+  const withWidget = htmlFiles.filter(f => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233d'));
+  const withNotice = htmlFiles.filter(f => read(f).includes('js/beagu-home-notice-public-v1.js?v=20261228-v202233d'));
   check('캐시 키: 위젯 JS 로더 45쪽 · 공지 스크립트 40쪽 · home 팝업 1쪽(v202233 핫픽스)', withWidget.length === 45 && withNotice.length === 40 && read('home.html').includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202233b'), { withWidget: withWidget.length, withNotice: withNotice.length });
   check('캐시 키: 옛 키(위젯 JS·공지·팝업) 남지 않음', !htmlFiles.some(f => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232b"') || read(f).includes('js/beagu-home-notice-public-v1.js?v=20261228-v202232b"') || read(f).includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202233"') || read(f).includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202232b"')));
 }

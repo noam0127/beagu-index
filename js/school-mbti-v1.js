@@ -1,5 +1,5 @@
 (function(){'use strict';let generation=0;const active=new WeakMap();const key='beagu-level-session-v1';
- const remembered=()=>{try{return localStorage.getItem(key)||''}catch{return ''}};
+ const remembered=()=>{try{return localStorage.getItem(key)||localStorage.getItem('beagu-member-login-session-v2')||''}catch{return ''}};
  function invalidateCache(){generation++;document.querySelectorAll('.beagu-mbti-badge').forEach(n=>{
   // Never retain a rendered type when session or edition changes.
   if(n.closest('.school-card[data-access-level="2"]'))n.remove();

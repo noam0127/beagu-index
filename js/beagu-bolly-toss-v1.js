@@ -720,9 +720,22 @@
           bump();
         });
       } else {
-        // 데스크탑: 클릭(마우스·Enter/Space)으로만. pointerdown·touch는 달지 않고 hover/mousemove도 쓰지 않는다.
+        // v2.02.33d(석담님 지시 #131): 데스크탑은 마우스로 누르는 순간(pointerdown) 토스한다.
+        //   click 은 누르는 동안 공이 움직여 mousedown·mouseup 이 다른 요소에서 나면 아예 발생하지 않아
+        //   노트북에서 빠르게 떨어지는 공을 눌러도 토스가 안 되는 일이 생겼다.
+        //   키보드 Enter/Space·보조기기의 합성 click(detail=0)만 따로 받고, hover/mousemove 는 쓰지 않는다.
+        let lastMouseDownAt = -1e9;
+        el.addEventListener("pointerdown", (event) => {
+          if (event.pointerType === "touch") return;
+          if (event.pointerType === "mouse" && typeof event.button === "number" && event.button !== 0) return;
+          event.preventDefault();
+          lastMouseDownAt = nowMs();
+          bump();
+        }, { passive: false });
         el.addEventListener("click", (event) => {
           if (event.pointerType === "touch") return;
+          if (typeof event.detail === "number" && event.detail > 0) return; // 마우스·펜 포인터 클릭은 pointerdown 이 이미 셌다
+          if (nowMs() - lastMouseDownAt < TOSS_TOUCH_CLICK_GUARD_MS) return;
           event.preventDefault();
           bump();
         });

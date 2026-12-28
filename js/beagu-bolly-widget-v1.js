@@ -45,8 +45,8 @@
     : 'js/beagu-member-finder-v1.js?v=20261228-v202233b';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261228-v202233b')
-    : 'js/beagu-bolly-toss-v1.js?v=20261228-v202233b';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261228-v202233d')
+    : 'js/beagu-bolly-toss-v1.js?v=20261228-v202233d';
   const TOSS_CSS_HREF = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c')
     : 'styles/beagu-bolly-toss-v1.css?v=20261228-v202231c';
@@ -611,11 +611,15 @@
     return '안녕하세요, 선생님! ' + bits.join(' ');
   }
 
+  // v2.02.33d(석담님 지시 #126): 회원번호를 보여 줄 때 함께 말하는 안내 — HUD(제 아래) 회원번호를 누르면 복사된다.
+  const MEMBER_NUMBER_REMINDER = '회원번호를 꼭 기록해 주세요. 제 아래 회원번호를 클릭하면 복사할 수 있어요!';
   const PROACTIVE_LINES = [
-    () => '선생님 곁을 돕는 비서, 볼리예요!',
+    () => '선생님 곁에서 돕는 비서, 볼리예요!',
     () => pickSmallTalk(),
     () => (points.loaded && Number.isFinite(points.exp) && Number.isFinite(points.balls)
       ? '지금 경험치는 ' + points.exp.toLocaleString('ko-KR') + ' EXP, 배구공은 ' + points.balls.toLocaleString('ko-KR') + '개예요 🏐' : ''),
+    // v2.02.33d(#126): 회원번호가 있는 로그인 회원에게 기록·클릭 복사 안내를 한 줄 더 말한다.
+    () => (points.loaded && String(points.memberNumber || '').trim() ? MEMBER_NUMBER_REMINDER : ''),
     () => '메뉴에서 챌린지를 열면 동료를 초대하고 미션을 할 수 있어요!',
     () => '가끔 페이지를 떠도는 배구공을 잡아 모아 보세요!',
     () => '스토어에서 산 아이템은 인벤토리에서 볼 수 있어요 🎒',
@@ -796,6 +800,17 @@
 
   const state = { open: false, chat: [], busy: false, askText: '', items: null, itemsError: false, statusLoaded: false, seq: 0,
     issue: null, threadId: '', historyMember: false, historyLoaded: false };
+  // v2.02.33d(석담님 지시 #127): 위젯 입력창에 쓰던 글은 보내기 전까지 지우지 않는다.
+  //   화면을 터치해 창이 닫히거나 페이지를 옮겨도 localStorage 에 남아 다시 열면 그대로 복원된다.
+  const DRAFT_KEY = 'beagu-bw-draft-v1';
+  function readDraft() {
+    try { const v = String(localStorage.getItem(DRAFT_KEY) || ''); return v.length <= 200 ? v : v.slice(0, 200); } catch (_) { return ''; }
+  }
+  function writeDraft(v) {
+    try { const t = String(v == null ? '' : v); if (t) localStorage.setItem(DRAFT_KEY, t.slice(0, 200)); else localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+  }
+  state.askText = readDraft();
+  askInput.value = state.askText;
   // v2.02.21 대화 세대 — 닫기·새 대화마다 하나씩 올린다. 세대가 다른 늦은 응답은 lastQuestion·대화·busy에 반영하지 않는다.
   let chatGen = 0;
 
@@ -1241,12 +1256,12 @@
     const restoredTag = m.restored ? `<span class="beagu-bw-restored-tag">이전 대화${m.at ? ' · ' + esc(shortDate(m.at)) : ''}</span>` : '';
     const codeCard = m.codeAsk && !m.codeDone
       ? `<div class="beagu-bw-code-card"><p>예전 참여코드나 적립코드를 입력하면 회원번호를 바로 확인해 드려요.</p><div class="beagu-bw-row"><input class="beagu-bw-input" data-code-input="${i}" type="text" maxlength="120" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="회원번호·적립코드 입력" aria-label="회원번호 또는 적립코드" value="${esc(m.codeDraft || '')}"><button type="button" class="beagu-bw-btn small primary" data-code-submit="${i}" ${m.codePending ? 'disabled' : ''}>회원번호 확인</button></div><p class="beagu-bw-code-status${m.codeError ? ' is-error' : ''}" role="status" aria-live="polite">${esc(m.codeStatus || '')}</p></div>` : '';
-    const codeDone = m.codeResult ? `<div class="beagu-bw-code-result">회원번호 <b>${esc(m.codeResult)}</b> — 꼭 적어 두거나 기억해 주세요.</div>` : '';
+    const codeDone = m.codeResult ? `<div class="beagu-bw-code-result">회원번호 <b>${esc(m.codeResult)}</b> — 꼭 적어 두거나 기억해 주세요.<br>${MEMBER_NUMBER_REMINDER}</div>` : '';
     const mineBlock = m.mine ? `<div class="beagu-bw-mine">${mineCardsHtml()}</div>` : '';
     // v2.02.19: 토스 게임 창은 말풍선 안이 아니라 대화 영역 맨 끝의 .beagu-bw-toss-host 하나에 산다(render() 참고).
     // v2.02.15: 자동 대조로 받은 새 회원번호 결과(재발급 카드가 결과로 바뀔 때)
     const lostIssued = m.lostIssued
-      ? `<div class="beagu-bw-result beagu-bw-issued"><div class="beagu-bw-issued-head">${m.lostIssued.duplicate ? '이미 발급된 회원번호가 있어요 ✅' : '설문 참여가 확인돼서 새 회원번호를 바로 발급했어요 ✅'} (접수 #${esc(m.lostIssued.id)}번)</div><div>새 회원번호 <b>${esc(m.lostIssued.code)}</b> · 누적 배구공 200개 · Lv.2</div><div class="beagu-bw-issued-next">이 번호로 회원증에서 로그인하면 배구공 200개와 Lv.2 혜택을 바로 받을 수 있어요. 꼭 적어 두거나 기억해 주세요. 회원번호와 설문 학교·응답은 서로 연결되지 않아요.</div></div>`
+      ? `<div class="beagu-bw-result beagu-bw-issued"><div class="beagu-bw-issued-head">${m.lostIssued.duplicate ? '이미 발급된 회원번호가 있어요 ✅' : '설문 참여가 확인돼서 새 회원번호를 바로 발급했어요 ✅'} (접수 #${esc(m.lostIssued.id)}번)</div><div>새 회원번호 <b>${esc(m.lostIssued.code)}</b> · 누적 배구공 200개 · Lv.2</div><div class="beagu-bw-issued-next">이 번호로 회원증에서 로그인하면 배구공 200개와 Lv.2 혜택을 바로 받을 수 있어요. ${MEMBER_NUMBER_REMINDER} 회원번호와 설문 학교·응답은 서로 연결되지 않아요.</div></div>`
       : '';
     return `<div class="beagu-bw-row-bot"><span class="beagu-bw-avatar" aria-hidden="true">${MASCOT_MINI}</span><div class="beagu-bw-bubble-col">${restoredTag}<div class="beagu-bw-msg bot${m.pending ? ' is-pending' : ''}${m.restored ? ' is-restored' : ''}"><div class="beagu-bw-bot-text">${m.pending ? esc(m.text) : botTextHtml(m.text)}</div>${card}${lostIssued}${codeCard}${codeDone}${mineBlock}${links}</div>${chips}${feedbackHtml(m, i)}</div></div>`;
   }
@@ -1435,7 +1450,7 @@
   function recoveredBubble(data, mode) {
     const via = mode === 'device_link' ? '이 기기의 예전 기록과 옛 초대링크가 일치해서' : mode === 'device' ? '이 기기에 남아 있던 예전 기록으로' : '옛 초대링크로';
     return {
-      text: via + ' 회원번호를 되찾았어요 ✅\n새 회원번호 ' + String(data.member_number || '') + ' · 경험치 ' + fmtNum(data.exp_points ?? 0) + ' EXP · 배구공 ' + fmtNum(data.total_points ?? 0) + '개 · Lv.' + (Number(data.level) || 0) + '\n이 번호로 바로 로그인됐어요. 꼭 적어 두거나 기억해 주세요.' + (data.valid_referrals ? '\n예전 초대 실적 ' + data.valid_referrals + '명도 함께 챙겼어요.' : ''),
+      text: via + ' 회원번호를 되찾았어요 ✅\n새 회원번호 ' + String(data.member_number || '') + ' · 경험치 ' + fmtNum(data.exp_points ?? 0) + ' EXP · 배구공 ' + fmtNum(data.total_points ?? 0) + '개 · Lv.' + (Number(data.level) || 0) + '\n이 번호로 바로 로그인됐어요. ' + MEMBER_NUMBER_REMINDER + (data.valid_referrals ? '\n예전 초대 실적 ' + data.valid_referrals + '명도 함께 챙겼어요.' : ''),
       chips: [{ label: '📋 내 접수 상태', act: 'mine' }, { label: '🪪 회원증에서 보기', act: 'open-card' }],
       recovered: data.member_number || '',
     };
@@ -1916,7 +1931,7 @@
     msg.codePending = false;
     if (result.ok && result.personalCode) {
       msg.codeAsk = false; msg.codeDone = true; msg.codeResult = result.personalCode;
-      msg.text = '확인됐어요! 회원번호는 ' + result.personalCode + '예요. 이 번호로 로그인하고 회원증도 확인하니 꼭 적어 두세요.';
+      msg.text = '확인됐어요! 회원번호는 ' + result.personalCode + '예요. 이 번호로 로그인하고 회원증도 확인하니 꼭 적어 두세요. ' + MEMBER_NUMBER_REMINDER;
       msg.chips = []; msg.links = [];
     } else {
       msg.codeStatus = result.message || '확인하지 못했어요.';
@@ -2018,6 +2033,7 @@
     if (!text) { askInput.focus(); return; }
     askInput.value = '';
     state.askText = '';
+    writeDraft('');
     void sendUserText(text);
   }
 
@@ -2060,7 +2076,7 @@
     if (t.dataset.codeInput !== undefined) { event.preventDefault(); void submitCodeForMessage(Number(t.dataset.codeInput), t.value); }
     if (t.dataset.legacyRef !== undefined) { event.preventDefault(); void submitCard(Number(t.dataset.legacyRef)); }
   });
-  askInput.addEventListener('input', () => { state.askText = askInput.value; });
+  askInput.addEventListener('input', () => { state.askText = askInput.value; writeDraft(askInput.value); });
   // v2.02.21: 한글 IME 조합 중 Enter는 전송하지 않는다(메인 index.html·school-qa.html과 같은 기준).
   // 조합이 끝난 뒤의 Enter만 전송한다.
   askInput.addEventListener('keydown', (event) => {
@@ -2074,6 +2090,9 @@
   function open() {
     if (state.open) return;
     state.open = true;
+    // v2.02.33d(#127): 닫아 두었던 입력 초안을 다시 열 때 그대로 복원한다.
+    if (!askInput.value) askInput.value = readDraft();
+    state.askText = askInput.value;
     root.classList.add('is-used');
     panel.hidden = false;
     fab.setAttribute('aria-expanded', 'true');
@@ -2104,6 +2123,8 @@
     state.historyMember = false;
     lastQuestion = '';
     resetChatContextMemory();
+    // v2.02.33d(#127): 창을 닫아도 입력 초안은 지우지 않고 저장해 둔다(전송 완료 때만 비움).
+    writeDraft(askInput.value || state.askText || '');
     state.askText = '';
     askInput.value = '';
     scheduleProactive(2500);

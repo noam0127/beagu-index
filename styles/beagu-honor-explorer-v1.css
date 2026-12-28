@@ -36,5 +36,12 @@
 
 /* Ten-school lists start folded. */
 .hex-fold{display:grid;gap:8px;min-width:0}
-.hex-fold-summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:700;overflow-wrap:anywhere;word-break:keep-all}
+.hex-fold-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:10px 12px;border:1px solid #d7e3f4;border-radius:12px;background:#f7faff;cursor:pointer;font-weight:700;overflow-wrap:anywhere;word-break:keep-all;list-style:none}
+.hex-fold-summary::-webkit-details-marker{display:none}
 .hex-fold-summary:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+/* v2.02.33d(#128): 명단 펼치기 — 상자 모양 토글(펼치기 ▾ / 접기 ▴) */
+.hex-fold-label{min-width:0}
+.hex-fold-toggle{flex:none;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid #c7d8f2;border-radius:999px;background:#fff;color:#2456b8;font-size:12px;font-weight:800;line-height:1.4}
+.hex-fold-chevron{display:inline-block;transition:transform .15s ease}
+.hex-fold[open] .hex-fold-summary{border-color:#b9cff0;background:#eef5ff}
+.hex-fold[open] .hex-fold-chevron{transform:rotate(180deg)}

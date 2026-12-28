@@ -31,7 +31,7 @@
  }
  let epoch=0;
  const counts=new Map(),mine=new Set(),pending=new Set(),days=new Map(),readVersion=new Map(),dirty=new Set();
- const token=()=>{try{const t=localStorage.getItem(key)||'';return /^[a-f0-9]{64}$/.test(t)?t:'';}catch{return '';}};
+ const token=()=>{try{const t=localStorage.getItem(key)||localStorage.getItem('beagu-member-login-session-v2')||'';return /^[a-f0-9]{64}$/.test(t)?t:'';}catch{return '';}};
  const kst=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
  async function call(action,args,t=token()){
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),9000);

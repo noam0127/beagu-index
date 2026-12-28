@@ -96,11 +96,14 @@ function boot(root,doc,m){
  }
  // Ten-school lists start folded; the summary expands them in place and
  // the open state survives reshuffle/full-list re-renders.
+ // v2.02.33d(석담님 지시 #128): 「…명단 펼쳐보기」 문장 대신, 상자 모양 토글(펼치기 ▾ / 접기 ▴)로 명단을 연다.
  function fold(label,open,onToggle){
   const details=el("details","hex-fold"),summary=el("summary","hex-fold-summary");
-  const paint=()=>{summary.textContent=label+(details.open?" 접기":" 펼쳐보기");};
+  const text=el("span","hex-fold-label",label),toggleBox=el("span","hex-fold-toggle"),toggleText=el("span","hex-fold-toggle-text","펼치기"),chev=el("span","hex-fold-chevron","▾");
+  toggleBox.setAttribute("aria-hidden","true");toggleBox.append(toggleText,chev);
+  const paint=()=>{details.dataset.open=details.open?"1":"0";toggleText.textContent=details.open?"접기":"펼치기";};
   details.open=open;details.addEventListener("toggle",()=>{onToggle(details.open);paint();});
-  details.append(summary);paint();return details;
+  details.append(summary);summary.append(text,toggleBox);paint();return details;
  }
  function medalRender(){
   mb.forEach((b,i)=>{b.setAttribute("aria-pressed",String(i===mp));b.querySelector("strong").textContent=groups?fmt(groups[i].length):"미확인";});
@@ -115,7 +118,6 @@ function boot(root,doc,m){
    const p=el("div","hex-nav"),prev=button("이전",()=>{page--;medalRender();}),next=button("다음",()=>{page++;medalRender();});
    prev.disabled=page===0;next.disabled=page+1>=pages;p.append(prev,el("span","",(page+1)+" / "+pages),next);body.append(p);
   }else list(body,picked,false);
-  body.append(el("p","honor-status","무작위 추출은 순위나 학교 평가가 아닙니다."));
  }
  function trophyRender(){
   tb.forEach((b,i)=>{const k=m.keys[i];b.setAttribute("aria-pressed",String(k===tp));b.querySelector("strong").textContent=trophies?fmt(trophies[k].rows.length):"미확인";});
@@ -161,10 +163,12 @@ function boot(root,doc,m){
    }
    if(s.type==="invalid"){heading.textContent="검색 범위를 다시 선택해 주세요.";status.textContent="선택한 지역을 공개 명부에서 확인할 수 없습니다.";return;}
    rows=d.schools.filter(r=>m.inScope(r,s));
-   heading.textContent=(s.type==="national"?"대한민국":s.type==="province"?s.region:s.office)+" · "+fmt(rows.length)+" (공개 명부 기준)";
+   // v2.02.33d(#128): 「N개교 (공개 명부 기준)」 긴 안내 문구 삭제 — 범위 이름만 적는다.
+   heading.textContent=s.type==="national"?"대한민국":s.type==="province"?s.region:s.office;
    const [a,b]=await Promise.allSettled([Promise.resolve().then(()=>ui.readPublicHistory(true)).then(()=>m.medals(rows,ui.publicParticipation)),Promise.resolve().then(()=>{if(root.BeaguRegionHonor?.loadTrophies)return root.BeaguRegionHonor.loadTrophies();loader??=rankAPI.createLoader(root.BeaguOfficialSchoolRankReader);return loader.load();}).then(v=>m.trophies(d,s,v))]);
    groups=a.status==="fulfilled"?a.value:null;trophies=b.status==="fulfilled"?b.value:null;picked=m.sample(groups?.[mp]||[]);page=0;
-   status.textContent=groups&&trophies?"2023~2026년 공개 조사 참여 및 공식 게임 기록 확인 완료.":"일부 공개 기록 미확인. 확인된 항목만 표시합니다.";medalRender();trophyRender();
+   // v2.02.33d(#128): 「2023~2026년 공개 조사 참여 및 공식 게임 기록 확인 완료.」 문구 삭제 — 성공이면 상태 줄을 비운다.
+   status.textContent=groups&&trophies?"":"일부 공개 기록 미확인. 확인된 항목만 표시합니다.";medalRender();trophyRender();
   }catch{status.textContent="공개 학교 명부를 불러오지 못했습니다.";status.append(" ",button("다시 확인",refresh));for(const placeholder of doc.querySelectorAll("[data-collective-placeholder]"))placeholder.textContent="공개 학교 명부 미확인 · 다시 확인 후 표시됩니다.";}
   finally{busy=false;}
  }

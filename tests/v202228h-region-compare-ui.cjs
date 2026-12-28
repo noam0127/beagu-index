@@ -70,8 +70,8 @@ check('SQL 공개 뷰: all/sido/office만 · 공개 SELECT · 쓰기 회수', sq
 check('SQL은 all/sido/office 행만(필터 2곳) · school/size_band 행 없음', (sql.match(/group_type in \('all', 'sido', 'office'\)/g) || []).length === 2);
 
 // ── 4. statistics.html — 모드 탭 · 지역 작업영역 ─────────────────────────
-check('캐시 키: statistics-compare.js = v20261228-v202233b', html.includes('<script src="js/statistics-compare.js?v=20261228-v202233b"></script>'));
-check('캐시 키: beagu-region-compare-v1.js = v20261228-v202233b (비교 스크립트 뒤)', html.includes('<script src="js/beagu-region-compare-v1.js?v=20261228-v202233b"></script>') && html.indexOf('js/statistics-compare.js?v=20261228-v202233b') < html.indexOf('js/beagu-region-compare-v1.js?v=20261228-v202233b'));
+check('캐시 키: statistics-compare.js = v20261228-v202233b', html.includes('<script src="js/statistics-compare.js?v=20261228-v202233d"></script>'));
+check('캐시 키: beagu-region-compare-v1.js = v20261228-v202233b (비교 스크립트 뒤)', html.includes('<script src="js/beagu-region-compare-v1.js?v=20261228-v202233b"></script>') && html.indexOf('js/statistics-compare.js?v=20261228-v202233d') < html.indexOf('js/beagu-region-compare-v1.js?v=20261228-v202233b'));
 check('구 캐시 키 v20261226-v202228g 없음', !html.includes('v20261226-v202228g'));
 check('지역 비교 CSS 연결 v20261228-v202233b', html.includes('<link rel="stylesheet" href="styles/beagu-region-compare-v1.css?v=20261228-v202233b">'));
 check('모드 전환 탭: 학교 비교 | 지역 · 교육지원청 비교 (기본 학교 비교)', html.includes('id="compareModeSwitch"') && html.includes('id="compareModeSchool" aria-pressed="true">학교 비교</button>') && html.includes('id="compareModeRegion" aria-pressed="false">지역 · 교육지원청 비교</button>'));

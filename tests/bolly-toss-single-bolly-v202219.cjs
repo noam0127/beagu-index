@@ -57,7 +57,7 @@ for (const file of pages) {
   check(file + ' new conversation closes the game', js.includes('messagesEl.textContent = "";\n  tossGameClose();'));
   // v2.02.28: 호스트는 #chat-view(채팅 화면 전체)를 덮는 투명 오버레이 — #messages 바깥.
   check(file + ' host overlays the chat view outside #messages', js.includes('const hostParent = chatView || (messagesEl && messagesEl.parentNode) || messagesEl;\n  hostParent.appendChild(tossHost);') && html.includes('.toss-host { position: absolute; inset: 0; z-index: 30; pointer-events: none; }'));
-  check(file + ' loads v202219 toss assets', html.includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && html.includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233b'));
+  check(file + ' loads v202219 toss assets', html.includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && html.includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233d'));
   check(file + ' no html sinks', !/innerHTML|outerHTML|insertAdjacentHTML/.test(js));
 }
 {
@@ -70,11 +70,11 @@ for (const file of pages) {
 check('widget unified toss manager', widget.includes('function widgetTossOpen(opts)') && widget.includes('function widgetTossActive()') && widget.includes('function widgetTossWaitDone()') && widget.includes('function widgetTossEnded()') && widget.includes('function widgetTossRemove()'));
 check('widget reuses active game and never auto-exits on answer', widget.includes('if (widgetTossActive()) {') && !widget.includes('finishWidgetToss') && widget.includes("if (gen !== chatGen) return;\n        // v2.02.19: 답이 도착해도 토스 게임은 끊지 않는다 — 같은 게임을 그대로 이어 간다.\n        widgetTossWaitDone();"));
 check('widget render re-attaches one toss host at the end', widget.includes("if (widgetTossHost) panel.appendChild(widgetTossHost);") && widget.includes("host.className = 'beagu-bw-toss-host'"));
-check('widget v202219 cache keys', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202233b') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233b'));
+check('widget v202219 cache keys', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202233d') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233b'));
 check('widget css styles toss host, old bubble slot css gone', widgetCss.includes('.beagu-bw-toss-host{') && !widgetCss.includes('.beagu-bw-msg.bot.has-toss'));
 {
   let c = 0;
-  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261228-v202233b')) c += 1;
+  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261228-v202233d')) c += 1;
   check('45 pages carry v202219 widget key', c === 45); // v2.02.28f 41→43 · v2.02.28l participate 44 · v2.02.30d teacher-bolly-toss 45
 }
 
@@ -176,7 +176,7 @@ function runEngine({ touch = false } = {}) {
     check('engine initial state is ready', s0.state === 'ready' && s0.lost === false && s0.hits === 0 && s0.balls.length === 1);
     check('engine has exactly one ball element', env.created.filter((n) => hasCls(n, 'toss-ball')).length === 1);
     check('engine has no hand elements', !env.created.some((n) => hasCls(n, 'toss-hands')));
-    check('desktop attaches click only (no pointerdown)', (env.ball.listeners.click || []).length === 1 && !env.ball.listeners.pointerdown);
+    check('desktop attaches pointerdown (mouse) and keyboard click fallback (#131)', (env.ball.listeners.pointerdown || []).length === 1 && (env.ball.listeners.click || []).length === 1);
     check('engine always has the end button', !!env.endBtn && env.endBtn.textContent === '종료하기');
     for (let i = 0; i < 120; i += 1) env.step(16); // ~1.9초 방치
     check('idle ready state never loses', env.ctrl.getState().state === 'ready' && env.ctrl.getState().lost === false);

@@ -371,7 +371,7 @@ function installSearchEntry(f,protectedMode){
   const LIMIT=20,PAGE_SIZE=20,SORTS=new Set(),sortAllowed=()=>true,checkedRankPage=value=>value;
   const searchInput={value:'가학교'},regionSelect={value:''},officeSelect={value:''},publicSort={value:'address'},resultCount={},pager={},searchPanel={hidden:false};
   const nodes={searchInput,regionSelect,officeSelect,regionSort:publicSort,resultCount,pager,searchPanel,results};
-  const $=id=>nodes[id],localStorage={getItem:()=>session},loaded=Promise.resolve(),basicsReady=Promise.resolve(),percentileReady=Promise.resolve();
+  const $=id=>nodes[id],localStorage={getItem:()=>session},memberKey='beagu-member-login-session-v2',storedToken=()=>localStorage.getItem(key)||localStorage.getItem(memberKey)||'',loaded=Promise.resolve(),basicsReady=Promise.resolve(),percentileReady=Promise.resolve();
   const api=async action=>{assert.equal(action,'ranked_schools');state.requests++;return {schools:[state.school],total:1};};
   const supabaseClient={from:()=>{const query={};for(const name of ['select','eq','ilike','order'])query[name]=()=>query;query.range=async()=>{state.requests++;return {data:[state.school],count:1,error:null};};return query;}};
   const render=paint,renderSchools=paint,refreshCardAuxiliary=()=>{};

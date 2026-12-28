@@ -172,9 +172,9 @@ const PUB = JSON.parse(read('data/promotion-designation-2026-v1.json')).designat
 // ── 10. 페이지 캐시 키 · 스크립트 태그 ─────────────────────────────────────────
 {
   const home = read('home.html'), lv1 = read('search-lv1.html'), search = read('search.html'), stats = read('statistics.html');
-  check('home loads promotion extended script (defer, before personal-discovery-ui)', home.includes('<script defer src="js/promotion-designation-extended-v1.js?v=20261228-v202233"></script>\n<script defer src="js/personal-discovery-ui-v1.js?v=20261228-v202231f"></script>'));
-  check('home cache keys: topic rows + school-search-card bumped', home.includes('js/beagu-home-topic-rows-v1.js?v=20261228-v202231f') && home.includes('js/school-search-card-v1.js?v=20261228-v202231f'));
-  check('search-lv1: promotion script + card/level-search keys', lv1.includes('<script src="js/promotion-designation-extended-v1.js?v=20261228-v202233"></script>') && lv1.includes('js/level-search.js?v=20261228-v202231f') && lv1.includes('js/school-search-card-v1.js?v=20261228-v202231f'));
+  check('home loads promotion extended script (defer, before personal-discovery-ui)', home.includes('<script defer src="js/promotion-designation-extended-v1.js?v=20261228-v202233"></script>\n<script defer src="js/personal-discovery-ui-v1.js?v=20261228-v202233d"></script>'));
+  check('home cache keys: topic rows + school-search-card bumped', home.includes('js/beagu-home-topic-rows-v1.js?v=20261228-v202233d') && home.includes('js/school-search-card-v1.js?v=20261228-v202231f'));
+  check('search-lv1: promotion script + card/level-search keys', lv1.includes('<script src="js/promotion-designation-extended-v1.js?v=20261228-v202233"></script>') && lv1.includes('js/level-search.js?v=20261228-v202233d') && lv1.includes('js/school-search-card-v1.js?v=20261228-v202231f'));
   check('search/statistics: school-search-card key bumped', search.includes('js/school-search-card-v1.js?v=20261228-v202231f') && stats.includes('js/school-search-card-v1.js?v=20261228-v202231f'));
   for (const p of ['home.html', 'search.html', 'search-lv1.html', 'school-report.html', 'statistics.html']) {
     check(p + ': old school-search-card key gone', !read(p).includes('school-search-card-v1.js?v=20261223-menu-unify-r2'));

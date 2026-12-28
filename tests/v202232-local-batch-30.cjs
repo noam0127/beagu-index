@@ -20,7 +20,7 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
   check('JS: HUD_MOBILE_MEDIA 640 · hudHiddenOnMobile · show 에서 모바일 제외', w.includes("const HUD_MOBILE_MEDIA = '(max-width: 640px)';") && w.includes('function hudHiddenOnMobile()') && w.includes('const show = !!(points.loaded && points.token) && !hudHiddenOnMobile();'));
   check('JS: hudState().mobile 노출', w.includes('mobile: hudHiddenOnMobile(),'));
   check('CSS: 데스크탑 has-hud 패널 규칙 유지', css.includes('.beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc(86px + var(--beagu-bw-hud-h,0px))'));
-  check('위젯 CSS/JS 로더 키 20261228-v202232', w.includes('styles/beagu-bolly-widget-v1.css?v=20261228-v202233b') && read('home.html').includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233b'));
+  check('위젯 CSS/JS 로더 키 20261228-v202232', w.includes('styles/beagu-bolly-widget-v1.css?v=20261228-v202233b') && read('home.html').includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233d'));
 }
 
 // ── 2. 볼리 토스 명예의 전당 + 트로피 + 카드 트로피 축소 ─────────────────────
@@ -51,7 +51,7 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
   const teacher = read('teacher-bolly-toss.html');
   check('teacher-bolly-toss: 명예의 전당 섹션·트로피 상자·목록', teacher.includes('id="bollyTossHall"') && teacher.includes('id="bollyTossTrophyBox"') && teacher.includes('id="bollyTossHallList"') && teacher.includes('볼리 토스 명예의 전당'));
   check('teacher-bolly-toss: 트로피 20·40·70·100 · beagu:bolly-toss-record 재렌더', teacher.includes("at:20,icon:'🥉'") && teacher.includes("at:100,icon:'🏆'") && teacher.includes("addEventListener('beagu:bolly-toss-record',render)"));
-  check('teacher-bolly-toss: 토스 엔진 키 20261228-v202232', teacher.includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233b') && read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233b') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233b'));
+  check('teacher-bolly-toss: 토스 엔진 키 20261228-v202232', teacher.includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233d') && read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233d') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233d'));
 
   const hist = read('arcade-history.html'), histJs = read('js/arcade-history-v1.js');
   check('arcade-history.html: 볼리 토스 탭(tabToss) + 3열 탭', hist.includes('<a id="tabToss" class="history-tab" href="arcade-history.html?game=bolly_toss">🐱 볼리 토스 기록</a>') && hist.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));
@@ -96,7 +96,7 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
   const notice = read('js/beagu-home-notice-public-v1.js');
   check('공지 스크립트: 안전한 링크 토큰 렌더(paintNotice · createElement button · textContent) + 링크 없으면 기존 textContent', notice.includes('function paintNotice(node,text)') && notice.includes('beagu-notice-link') && notice.includes('beagu:[a-z-]+') && notice.includes('node.textContent=text;return;'));
   check('공지 스크립트: 클릭 → 회원번호 찾기 스크립트 지연 로드 후 open()', notice.includes('function openMemberFinder()') && notice.includes('js/beagu-member-finder-v1.js?v=20261228-v202233b') && notice.includes("if(act===\"beagu:member-finder\")openMemberFinder();"));
-  check('공지 스크립트 키 20261228-v202232(40쪽)', read('index.html').includes('js/beagu-home-notice-public-v1.js?v=20261228-v202233b') && read('school-report.html').includes('js/beagu-home-notice-public-v1.js?v=20261228-v202233b'));
+  check('공지 스크립트 키 20261228-v202232(40쪽)', read('index.html').includes('js/beagu-home-notice-public-v1.js?v=20261228-v202233d') && read('school-report.html').includes('js/beagu-home-notice-public-v1.js?v=20261228-v202233d'));
 
   const popup = read('js/beagu-member-fix-popup-v1.js');
   const home = read('home.html');
@@ -124,7 +124,7 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
 {
   const w = read('js/beagu-bolly-widget-v1.js');
   const linesBlock = w.slice(w.indexOf('const PROACTIVE_LINES = ['), w.indexOf('];', w.indexOf('const PROACTIVE_LINES = [')));
-  check('위젯 볼리 혼잣말: 레벨=똑똑 3줄 추가', linesBlock.includes("'레벨이 높을수록 저도 더 똑똑해져요!'") && linesBlock.includes("'레벨이 오르면 제가 더 깊고 정확하게 답해 드려요 ✨'") && linesBlock.includes('레벨이 높을수록 제 답도 깊어져요!') && (linesBlock.match(/\(\) => /g) || []).length === 10);
+  check('위젯 볼리 혼잣말: 레벨=똑똑 3줄 추가', linesBlock.includes("'레벨이 높을수록 저도 더 똑똑해져요!'") && linesBlock.includes("'레벨이 오르면 제가 더 깊고 정확하게 답해 드려요 ✨'") && linesBlock.includes('레벨이 높을수록 제 답도 깊어져요!') && (linesBlock.match(/\(\) => /g) || []).length === 11);
   const sv = read('js/beagu-self-survey-v1.js'), svCss = read('styles/beagu-self-survey-v1.css'), part = read('participate.html');
   check('설문: 제출 실패 finally 가 attention 일 때 맨 위로 되돌리지 않음(스크롤 취소 버그 수정)', sv.includes('if (attention) applyAttention();\n      else window.scrollTo({ top: 0, behavior: "auto" });'));
   check('설문: applyAttention 이 requestAnimationFrame 두 번 뒤 scrollIntoView(center) + 초점', sv.includes('requestAnimationFrame(() => requestAnimationFrame(run));') && sv.includes('target.scrollIntoView({ behavior: "smooth", block: firstRow ? "center" : "start" })'));

@@ -93,7 +93,7 @@ async function exerciseSearchRecovery(){
  const $=id=>{if(!nodes.has(id))nodes.set(id,recoveryElement());return nodes.get(id)};
  const firstToken='a'.repeat(64),otherToken='b'.repeat(64);
  let stored=firstToken,reply=async()=>({level:2}),calls=0,redirects=0,searches=0;
- const context={$,key,session:firstToken,authRecoveryToken:'',authGeneration:0,viewerTier:2,
+ const context={$,key,storedToken:()=>stored,session:firstToken,authRecoveryToken:'',authGeneration:0,viewerTier:2,
   arcadeTargetOpened:false,visiblePageSchools:[],geographyComparisons:new Map(),
   homeEmbed:false,homeSearchQuery:'',arcadeTargetValid:false,level:1,
   document:{createElement:()=>recoveryElement()},

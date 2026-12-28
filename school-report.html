@@ -486,7 +486,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 <link rel="stylesheet" href="styles/beagu-card-edge-v1.css?v=20261216-together-r3">
 <link rel="stylesheet" href="styles/beagu-report-action-dock-v1.css?v=20261216-together-r2">
 <link rel="stylesheet" href="styles/beagu-first-participation-v1.css?v=20261215-season-r1">
-<link rel="stylesheet" href="styles/beagu-region-honor-v1.css?v=20261215-season-r1">
+<link rel="stylesheet" href="styles/beagu-region-honor-v1.css?v=20261228-v202233d">
 <style id="report-domain-q50">
 body.beagu-page-report .approved-summary [data-kr3x8] .kr-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px 18px;padding:8px 2px}
 body.beagu-page-report .approved-summary [data-kr3x8] .beagu-domain-bar{margin:0}
@@ -691,7 +691,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/beagu-recent-views-v1.js?v=20261213-r2"></script>
 <script src="js/search-telemetry-v1.js?v=20261220-owner1"></script>
 <link rel="stylesheet" href="styles/school-likes-v1.css?v=20261215-season-r1">
-<script src="js/school-likes-v1.js?v=20261215-season-r1"></script>
+<script src="js/school-likes-v1.js?v=20261228-v202233d"></script>
 <script src="js/beagu-game-rank-reader-v12304.js?v=12304"></script>
 <script src="js/beagu-game-rank-snapshot-v12304.js?v=12304"></script>
 <script src="js/beagu-game-medals-v12304.js?v=20261215-season-r1"></script>
@@ -703,7 +703,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/school-game-points-v1.js?v=111181-court1"></script>
 <script src="js/beagu-game-rank-ui-v12304.js?v=12312-r6"></script>
 <script src="js/beagu-first-participation-v1.js?v=20261215-season-r1"></script>
-<script src="js/beagu-region-honor-v1.js?v=20261215-season-r1"></script>
+<script src="js/beagu-region-honor-v1.js?v=20261228-v202233d"></script>
 <script src="js/beagu-school-subscription-v1.js?v=20261227-v202228m"></script>
 <script src="js/school-search-card-v1.js?v=20261228-v202231f"></script>
 <script src="js/promotion-designation-extended-v1.js?v=20261228-v202233"></script>
@@ -1641,7 +1641,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1"></script>
 <script src="js/beagu-home-feed-card-v1.js?v=20261226-v202228b"></script>
 <script src="js/beagu-feed-card-deco-v1.js?v=20261228-v202233b"></script>
-<script src="js/school-discovery-v1.js?v=nearby-lv3a1"></script>
+<script src="js/school-discovery-v1.js?v=20261228-v202233d"></script>
 <link rel="stylesheet" href="styles/school-subjective-notes-v1.css?v=20261227-lv3a1">
 <script src="js/school-subjective-notes-v1.js?v=20261227-lv3a1"></script>
 <link rel="stylesheet" href="styles/mbti-detail-footer.css?v=13106">
@@ -1715,7 +1715,8 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
   }
   function client(){return typeof supabaseClient !== 'undefined'?supabaseClient:window.supabaseClient;}
 
-  const TIER_SESSION_KEY='beagu-level-session-v1';
+  // v2.02.33d(#129): 승급한 회원 세션은 beagu-member-login-session-v2 에 있다 — 두 저장 키를 모두 읽는다.
+  const TIER_SESSION_KEY='beagu-level-session-v1',MEMBER_TIER_KEY='beagu-member-login-session-v2';
   const geographyComparisonCache={}; // Only server-reviewed, non-identifying regional and national aggregate choices
   const historicalComparisonState=new Map();
   function clearHistoricalComparisonState(){
@@ -1728,8 +1729,8 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
   const viItem=q=>/^Q(0[1-9]|1[0-3])$/.test(q);
   // Existing teacher survey questions remain restricted until individually reviewed.
   const requiredTier=item=>1; // Only server-reviewed question aggregates can unlock at unified Lv.1.
-  const remembered=()=>{try{return localStorage.getItem(TIER_SESSION_KEY)||''}catch{return ''}};
-  const saveToken=t=>{try{if(t)localStorage.setItem(TIER_SESSION_KEY,t);else localStorage.removeItem(TIER_SESSION_KEY)}catch{}window.dispatchEvent(new Event('beagu:level-state-change'));};
+  const remembered=()=>{try{return localStorage.getItem(TIER_SESSION_KEY)||localStorage.getItem(MEMBER_TIER_KEY)||''}catch{return ''}};
+  const saveToken=t=>{try{if(t){localStorage.setItem(TIER_SESSION_KEY,t);localStorage.removeItem(MEMBER_TIER_KEY)}else{localStorage.removeItem(TIER_SESSION_KEY);localStorage.removeItem(MEMBER_TIER_KEY)}}catch{}window.dispatchEvent(new Event('beagu:level-state-change'));};
   // R2: deduplicate concurrent reads within one school, tier and session.
   // Do not cache completed protected data or deduplicate mutations.
   const pendingReportReads=new Map();
@@ -2540,7 +2541,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     document.addEventListener('visibilitychange',()=>reportActionDock?.sync());
     window.addEventListener('pagehide',()=>reportActionDock?.suspend());
     window.addEventListener('pageshow',()=>reportActionDock?.resume());
-    window.addEventListener('storage',event=>{if(event.key===TIER_SESSION_KEY||event.key===null)reportActionDock?.sync();});
+    window.addEventListener('storage',event=>{if(event.key===TIER_SESSION_KEY||event.key===MEMBER_TIER_KEY||event.key===null)reportActionDock?.sync();});
     window.addEventListener('beagu:level-state-change',()=>reportActionDock?.sync());
     window.addEventListener('beagu:participation-logged-out',()=>reportActionDock?.sync());
     $('retryReportAuth').addEventListener('click',()=>{
@@ -3822,9 +3823,9 @@ function r8EditionLines(selection,receivedAt){
 </script>
 <link rel="stylesheet" href="styles/beagu-2026-civic-v1.css?v=20261216-together-r1">
 <script defer src="js/beagu-2026-civic-v1.js?v=20261216-together-r1"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202233b"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202233d"></script>
 <script defer src="js/beagu-survey-fold-v1.js?v=11405"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261228-v202233b"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261228-v202233d"></script>
 </body>
 </html>

@@ -123,13 +123,13 @@ function extractFunction(src, name) {
 {
   const w = widget;
   check('W1 새해 첫날 띄어쓰기', w.includes("'새해 첫날이에요. 올 한 해 부담 갖지 마세요.'") && !w.includes('새해첫날이에요'));
-  check('W2 선생님 곁을 돕는 비서, 볼리예요!', w.includes("() => '선생님 곁을 돕는 비서, 볼리예요!',") && !w.includes('선생님의 비서 볼리예요'));
+  check('W2 선생님 곁에서 돕는 비서, 볼리예요!', w.includes("() => '선생님 곁에서 돕는 비서, 볼리예요!',") && !w.includes('선생님의 비서 볼리예요'));
   check('W3 챌린지 문장', w.includes("() => '메뉴에서 챌린지를 열면 동료를 초대하고 미션을 할 수 있어요!',") && !w.includes('메뉴의 챌린지에서는'));
   check('W4 배구공 잡아 모아 보세요', w.includes("() => '가끔 페이지를 떠도는 배구공을 잡아 모아 보세요!',") && !w.includes('페이지에서 돌아다니는 배구공'));
   check('W5 스토어에서 산 아이템은 인벤토리에서', w.includes("() => '스토어에서 산 아이템은 인벤토리에서 볼 수 있어요 🎒',") && !w.includes('인벤토리에서 스토어에서 구입한'));
   check('W5 HUD 인벤토리 링크 aria-label 정리', w.includes('aria-label="스토어에서 산 아이템을 보는 인벤토리로 이동"'));
   check('W6 스토어에서 전자책도 곧 만나요', w.includes("() => '스토어에서 전자책도 곧 만나요 📚',") && !w.includes('나중에는 스토어에서 전자책도'));
-  check('W7 회원번호 확인 문장 해요체', w.includes("'예요. 이 번호로 로그인하고 회원증도 확인하니 꼭 적어 두세요.'") && !w.includes('이 번호로 로그인·회원증 확인이 가능하니'));
+  check('W7 회원번호 확인 문장 해요체', w.includes("'예요. 이 번호로 로그인하고 회원증도 확인하니 꼭 적어 두세요. ' + MEMBER_NUMBER_REMINDER;") && !w.includes('이 번호로 로그인·회원증 확인이 가능하니'));
   check('W8 받침 도우미 copulaEoyo + dailyGreeting 적용', w.includes('function copulaEoyo(word)') &&
     w.includes("return hasBatchim ? '이에요' : '예요';") && w.includes("const bits = [head + copulaEoyo(head) + '.'];") &&
     !w.includes("const bits = [head + '이에요.'];"));
