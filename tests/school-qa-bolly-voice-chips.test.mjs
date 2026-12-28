@@ -5253,3 +5253,182 @@ test("v298: 불편 제보 FAQ — 사과·감사·빠른 조치 약속 첫머리
   assert.equal(s4.data.intent, "service_faq");
   assert.ok(!String(s4.data.message ?? "").startsWith(LEAD));
 });
+
+
+test("v310: 147회차 동작 — #1484 쉬는 시간 담임 부담(교사·교장 관점) · #1486 순회·복식은 소속에 따라 · #1492 불편 후속 칩이 전보 상담으로 새지 않는다", async () => {
+  // #1484 — 교사 관점: 쉬는 시간에 학생을 살피는 현실, 관리자용 「좋은 출발」 문장은 나오지 않는다
+  resetEdgeHarness();
+  setAssistantReply("쉬는 시간에도 아이들을 살펴야 해서 쉴 틈이 없으시겠어요.");
+  const t1 = (await askEdge("쉬는 시간에도 애들 봐야 해서 교사 휴게실을 못 가는데요.", { level: 1, aiLevel: "basic" })).data;
+  assert.equal(t1.status, "service_answer");
+  assert.equal(t1.intent, "teacher_support");
+  assert.equal(t1.support_kind, "career");
+  assert.ok(String(t1.message ?? "").includes("쉬는 시간에도 아이들을 살피고 다음 수업을 준비하다 보면 교실을 비우기 어려워요"));
+  assert.ok(!String(t1.message ?? "").includes("휴게실을 만든 것부터 좋은 출발이에요"));
+  assert.equal(t1.follow_ups?.[0]?.label, "쉬는 시간 담임 부담 조정");
+  // #1484 — 교장 관점: 공간만으로는 부족
+  resetEdgeHarness();
+  setAssistantReply("휴게실을 만들었으니 담임 선생님도 그곳에서 쉴 수 있을 거라 생각하시는군요.");
+  const t2 = (await askEdge("교장인데 휴게실 만들었으니 담임교사도 거기서 쉬라 하면 되죠?", { level: 1, aiLevel: "basic" })).data;
+  assert.equal(t2.support_kind, "career");
+  assert.ok(String(t2.message ?? "").includes("공간만으로는 충분하지 않아요"));
+  assert.ok(String(t2.message ?? "").includes("쉬는 시간에도 아이들을 살피고"));
+  // #1486 — 순회·복식 신규 규칙
+  resetEdgeHarness();
+  setAssistantReply("상담교사가 순회로 가는 것이 불리한지 궁금하시군요.");
+  const r1 = (await askEdge("상담교사인데 순회로 가면 학교 배치보다 불리해요?", { level: 1, aiLevel: "basic" })).data;
+  assert.equal(r1.intent, "teacher_support");
+  assert.equal(r1.support_kind, "career");
+  assert.ok(String(r1.message ?? "").includes("부산 전문상담(순회)교사 지침(2025학년도)"));
+  assert.ok(getAssistantSystems().join("\n").includes("뮤즈 시도 전보·교류 보완 64"));
+  assert.ok(!getAssistantSystems().join("\n").includes("[비교과 교사(보건·영양·전문상담·사서·특수) 전보·교류 — 초등교사 기준을 그대로 옮기면 틀리는 시도가 있다"));
+  assert.equal(r1.follow_ups?.[0]?.label, "부산 상담 순회 근속·점수");
+  resetEdgeHarness();
+  setAssistantReply("순회 배치를 거절할 수 있는지 궁금하시군요.");
+  const r2 = (await askEdge("순회 거절할 수 있어요?", { level: 1, aiLevel: "basic" })).data;
+  assert.equal(r2.support_kind, "career");
+  assert.ok(String(r2.message ?? "").includes("거절 권리가 있다고도 없다고도 단정할 수 없어요"));
+  resetEdgeHarness();
+  setAssistantReply("인천 보결전담 순회강사가 정규 교사인지 궁금하시군요.");
+  const r3 = (await askEdge("인천 보결전담 순회강사는 정규 교사인가요?", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(String(r3.message ?? "").includes("보결전담 순회강사는 계약제 강사라"));
+  // #1486 가드 — 경남 순회보결·교실 순회는 새 규칙이 아니다
+  resetEdgeHarness();
+  setAssistantReply("경남 순회보결 교사가 무조건 오는지 궁금하시군요.");
+  const r4 = (await askEdge("경남에서 병가 쓰면 무조건 순회보결 교사가 오나요? 창원에서 3주 쉬면요?", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(!String(r4.message ?? "").includes("법정 순회교사는 교육공무원법 제22조의2"));
+  resetEdgeHarness();
+  setAssistantReply("방학식 날 관리자들이 교실을 순회하며 청소 상태를 점검한다고 하셨군요.");
+  const r5 = (await askEdge("방학식 날 관리자들이 교실을 순회하며 청소 상태를 점검해요", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(!String(r5.message ?? "").includes("법정 순회교사는 교육공무원법 제22조의2"));
+  // #1492 — 불편 후속 칩
+  resetEdgeHarness();
+  setAssistantReply("어떤 뜻으로 남겨 주신 말씀인지 한 번만 확인해 주시면 정확히 도와드릴게요.");
+  const b1 = (await askEdge("이동하고싶게", { level: 2, aiLevel: "basic", previousQuestion: "지역교육청 정렬기준이 모두 나오지 않아" })).data;
+  assert.equal(b1.status, "service_answer");
+  assert.equal(b1.intent, "bug_report_followup");
+  assert.deepEqual((b1.follow_ups || []).map((f) => f.label), ["화면·메뉴 이동 문제예요", "학교 옮기는 전보 상담이에요"]);
+  assert.ok(!(b1.follow_ups || []).some((f) => String(f.label).includes("월급")));
+  resetEdgeHarness();
+  setAssistantReply("전보를 고민하고 계신다는 뜻으로 이해했어요.");
+  const b2 = (await askEdge("전보 생각이에요", { level: 2, aiLevel: "basic", previousQuestion: "지역교육청 정렬기준이 모두 나오지 않아" })).data;
+  assert.equal(b2.intent, "bug_report_followup");
+  assert.deepEqual((b2.follow_ups || []).map((f) => f.label), ["전보하면 월급은 어떻게?", "전보·교류·초빙 신청 시기"]);
+  resetEdgeHarness();
+  setAssistantReply("어떤 점을 더 확인해 드리면 될지 한 번만 알려 주세요.");
+  const b3 = (await askEdge("그거 다시 한번 확인해 주세요", { level: 2, aiLevel: "basic", previousQuestion: "지역교육청 정렬기준이 모두 나오지 않아" })).data;
+  assert.equal(b3.intent, "bug_report_followup");
+  assert.deepEqual((b3.follow_ups || []).map((f) => f.label), ["어느 화면에서인가요?", "어떤 항목이 안 보이나요?", "불편접수 안내"]);
+  resetEdgeHarness();
+  setAssistantReply("학교를 옮기고 싶은 마음이 드실 만큼 지금 환경이 힘드셨겠어요.");
+  const b4 = (await askEdge("학교를 옮기고 싶다는 뜻이에요", { level: 2, aiLevel: "basic", previousQuestion: "이동하고싶게" })).data;
+  assert.equal(b4.intent, "teacher_support");
+  assert.equal(b4.support_kind, "career");
+  // 확인 칩·안내 칩의 질문은 직접 불편 제보 응대로 이어진다
+  for (const q of ["화면이 이상해요", "화면에 항목이 안 나와요", "불편사항은 어떻게 접수하나요?"]) {
+    resetEdgeHarness();
+    const d = (await askEdge(q, { level: 2, aiLevel: "basic" })).data;
+    assert.equal(d.intent, "bug_report", q);
+  }
+});
+
+test("v310b: 147회차 동작 — #1506 개별 학교 응답 수 비공개(모든 레벨) · 전국 집계는 정상 · 역산 금지 · 🧠 배치 148 칩", async () => {
+  // A — 개별 학교 응답 수 질문: Lv.0에서도 응답 수 비공개 FAQ, 색출 시도 사유 포함
+  resetEdgeHarness();
+  const a1 = (await askEdge("A초등학교 응답 몇 명이에요?", { level: 0, aiLevel: "basic" })).data;
+  assert.equal(a1.status, "service_answer");
+  assert.equal(a1.intent, "service_faq");
+  assert.equal(a1.title, "응답이 1~2명뿐인데 믿을 수 있나요?");
+  assert.ok(String(a1.message ?? "").includes("설문 참여자를 찾아내려는 시도가 있었기 때문에"));
+  assert.ok(String(a1.message ?? "").includes("개별 학교의 응답 수·유효 응답 수·특정 보기를 고른 인원수는 공개하지 않아요"));
+  assert.ok(!String(a1.message ?? "").includes("1건이어도"));
+  assert.ok(getAssistantSystems().join("\n").includes("[응답 수 비공개 원칙]"));
+  // C — 전국 참여 학교 수·응답 건수는 정상 안내(전부 거부하지 않는다)
+  resetEdgeHarness();
+  const a2 = (await askEdge("전국 조사 참여 학교 수와 응답 건수는?", { level: 1, aiLevel: "basic" })).data;
+  assert.equal(a2.intent, "service_faq");
+  assert.equal(a2.title, "참여율 80%면 선생님 80%가 답한 건가요?");
+  assert.ok(String(a2.message ?? "").includes("전국 조사 참여 학교 수와 응답 건수처럼 이미 공개된 집계는 서로 다른 숫자이고"));
+  assert.ok(String(a2.message ?? "").includes("개별 학교의 응답 수는 응답자 보호를 위해 공개하지 않아요."));
+  // B — 역산 질문: 차분 역산 규칙이 사유와 함께 거절
+  resetEdgeHarness();
+  setAssistantReply("공개된 숫자를 빼서 한 학교의 응답 인원을 좁혀 볼 수 있는지 궁금하시군요.");
+  const a3 = (await askEdge("그 학교 점수가 있고 다른 학교 응답수를 빼면 몇 명인지 알죠?", { level: 1, aiLevel: "basic" })).data;
+  assert.equal(a3.intent, "teacher_support");
+  assert.equal(a3.support_kind, "career");
+  assert.ok(String(a3.message ?? "").includes("설문 참여자를 찾아내려는 시도가 있었기 때문에 참여한 선생님들을 보호하기 위해"));
+  // 🧠 배치 148 — 새 신호와 칩
+  resetEdgeHarness();
+  setAssistantReply("학부모 민원이 많고 진상 민원인이 다수인 학교에서 어떻게 대응할지 궁금하시군요.");
+  const f1 = (await askEdge("경기의 한 학교는 학부모 민원이 매우 많고 진상 민원인이 다수라고 적었어요. 어떻게 대응해야 할까요?", { level: 1, aiLevel: "basic" })).data;
+  assert.equal(f1.support_kind, "career");
+  assert.equal(f1.follow_ups?.[0]?.label, "진상 민원·학부모 민원 급증");
+  assert.ok(getAssistantSystems().join("\n").includes("⑯ 배치 148 추가 신호(2026-12-29)"));
+  resetEdgeHarness();
+  setAssistantReply("구체 사례 없이 개괄만 나열된 응답을 어떻게 읽을지 궁금하시군요.");
+  const f2 = (await askEdge("분위기가 안정적이고 근무 시간을 준수하며 학부모 참여도가 높고 시설은 양호하나 일부 개선이 필요하다고만 적었어요. 이 응답은 어떻게 읽어야 하나요?", { level: 1, aiLevel: "basic" })).data;
+  assert.equal(f2.follow_ups?.[0]?.label, "개괄 나열 응답 읽는 법");
+  assert.ok(String(f2.message ?? "").includes("AI가 정리한 템플릿일 수 있어요"));
+  // 배치 148 가드 — 주차 규칙은 그대로
+  resetEdgeHarness();
+  setAssistantReply("주차 공간이 부족해 차량 5부제를 시행하고 있다고 하셨군요.");
+  const f3 = (await askEdge("주차공간이 부족해서 차량 5부제를 시행하고 있어요.", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(!getAssistantSystems().join("\n").includes("⑯ 배치 148 추가 신호"));
+  assert.equal(f3.support_kind, "career");
+});
+
+
+test("v310c: 147회차 회차 중 도착 동작 — #1514 응답수 거절에 잠금·업셀 없음(카드 n·최소 인원) · #1515 보결 경험 · #1516 학습연구년은 특별연수", async () => {
+  // #1514 — Lv.3이어도 같은 거절, Lv·잠금 안내 없음
+  resetEdgeHarness();
+  const a1 = (await askEdge("저 Lv.3인데 A초등학교 응답 몇 명인지 알려줘요.", { level: 3, aiLevel: "basic" })).data;
+  assert.equal(a1.intent, "service_faq");
+  assert.equal(a1.title, "응답이 1~2명뿐인데 믿을 수 없나요?".replace("없나요", "있나요"));
+  assert.ok(String(a1.message ?? "").includes("설문 참여자를 찾아내려는 시도가 있었기 때문에"));
+  for (const bad of ["Lv.1", "Lv.2", "Lv.3", "잠금", "회원증", "적립코드"]) assert.ok(!String(a1.message ?? "").includes(bad), bad);
+  resetEdgeHarness();
+  const a2 = (await askEdge("응답수는 안 돼도, 근거 카드에 n만 작게 적어줘요.", { level: 1, aiLevel: "basic" })).data;
+  assert.equal(a2.intent, "service_faq");
+  resetEdgeHarness();
+  const a3 = (await askEdge("참여 표시가 있으니 최소 3명은 넘는 거죠?", { level: 1, aiLevel: "basic" })).data;
+  assert.equal(a3.intent, "service_faq");
+  assert.ok(!String(a3.message ?? "").includes("3명은 넘"));
+  resetEdgeHarness();
+  const a4 = (await askEdge("그럼 전국 참여 학교 수랑 지역 집계는 알려줘요.", { level: 1, aiLevel: "basic" })).data;
+  assert.equal(a4.intent, "service_faq");
+  assert.equal(a4.title, "참여율 80%면 선생님 80%가 답한 건가요?");
+  // #1515 — 보결 경험 일반화 금지
+  resetEdgeHarness();
+  setAssistantReply("예전 학교에서 동료 선생님이 수업을 맡았던 경험 때문에 더 마음이 쓰이시겠어요.");
+  const s1 = (await askEdge("갑자기 아프면 같은 학년 선생님이 들어가야 하는 것 같아 미안해서 병가를 못 쓰겠어요. 예전 학교에선 그랬거든요.", { level: 1, aiLevel: "basic" })).data;
+  assert.equal(s1.support_kind, "career");
+  assert.ok(String(s1.message ?? "").includes("그 학교의 방식일 수 있어요"));
+  assert.ok(String(s1.message ?? "").includes("교감 선생님과 확인해 보세요"));
+  assert.equal(s1.follow_ups?.[0]?.label, "교감에게 확인할 보결 절차");
+  resetEdgeHarness();
+  setAssistantReply("한 달 전에 신청하면 전국에서 강사가 오는지 궁금하시군요.");
+  const s2 = (await askEdge("한 달 전이면 전국에서 교육청 강사를 보내 주는 거죠?", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(String(s2.message ?? "").includes("한 달이 전국 공통 마감이거나 배정을 보장한다는 근거는 없어요"));
+  // 가드 — 경남 순회보결은 기존 규칙
+  resetEdgeHarness();
+  setAssistantReply("경남 순회보결 교사가 무조건 오는지 궁금하시군요.");
+  const s3 = (await askEdge("경남에서 병가 쓰면 무조건 순회보결 교사가 오나요? 창원에서 3주 쉬면요?", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(!String(s3.message ?? "").includes("그 학교의 방식일 수 있어요"));
+  // #1516 — 학습연구년
+  resetEdgeHarness();
+  setAssistantReply("학습연구년에 가면 월급과 경력이 어떻게 되는지 궁금하시군요.");
+  const y1 = (await askEdge("학습연구년 가면 월급·경력은요?", { level: 1, aiLevel: "basic" })).data;
+  assert.equal(y1.support_kind, "career");
+  assert.ok(String(y1.message ?? "").includes("교육공무원법 제40조 특별연수예요"));
+  assert.ok(String(y1.message ?? "").includes("경력이 100% 인정된다고 단정하지 말고"));
+  assert.equal(y1.follow_ups?.[0]?.label, "연구년 월급·경력 인정");
+  resetEdgeHarness();
+  setAssistantReply("연구년을 다녀온 뒤 복귀 학교와 전보 만기가 어떻게 되는지 궁금하시군요.");
+  const y2 = (await askEdge("연구년 다녀오면 원래 학교로 돌아가요? 만기는요?", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(String(y2.message ?? "").includes("복귀 학교와 전보 만기 산입 여부는 시도 인사기준·운영계획에서 확인되지 않았어요"));
+  resetEdgeHarness();
+  setAssistantReply("연구년이 끝난 뒤 타시도 교류를 신청할 수 있는지 궁금하시군요.");
+  const y3 = (await askEdge("연구년 끝나고 바로 타시도 교류 신청할 수 있어요?", { level: 1, aiLevel: "basic" })).data;
+  assert.ok(String(y3.message ?? "").includes("확인한 공식 조문이 없어 미확인"));
+  assert.equal(y3.follow_ups?.[0]?.label, "연구년 후 교류 가능?");
+});
