@@ -213,7 +213,102 @@ function reverseMenuBootPins(h,v){
   ['<script src="js/beagu-loading-v1.js?v=nav-ebbcc35bb017"></script>','<script src="js/beagu-loading-v1.js?v=20261118-koreanbrand1"></script>']
  ]);
 }
-function stripTrophyHud(h,p,v){h=reverseMenuBootPins(h,v);h=priorGameLayout(h,p,v);h=stripHonorGame(h,p,v);return hasFeature('schoolGameTrophies',v)?TROPHY_HUD[p].reduce(stripExact,h):h;}
+// Restore only the five reviewed Teacher Run changes, including both adjacent
+// lines. Keep the historical header, layout and whole-file checks unchanged.
+function reverseSemesterEntry(h,p,v){
+ if(!['teacher-run.html','teacher-run-4-preview.html'].includes(p)||compare(v,'v2.02.34')<0)return h;
+ const edits=[
+  ["<link rel=\"stylesheet\" href=\"styles/beagu-page-layout-v1.css\">\n", [
+   "<link rel=\"stylesheet\" href=\"styles/teacher-run-semester-v1.css?v=6\">\n"
+  ].join(""), "", "</head>\n"],
+  ["<script src=\"js/run4-official-client-v1.js?v=12309-session\"></script>\n", [
+   "<script src=\"js/teacher-run-cast-v2.js?v=6\"></script>\n",
+   "<script src=\"js/teacher-run-semester-v1.js?v=5\"></script>\n",
+   "<script src=\"js/teacher-run-stars-v1.js?v=6\"></script>\n",
+   "<script src=\"js/teacher-run-semester-ui-v1.js?v=6\"></script>\n"
+  ].join(""), "", "<script>\n"],
+  ["}\n", [
+   "const classicTitle = document.title;\n",
+   "let semester = null;\n",
+   "function enterSemester(){\n",
+   " const gate = $(\"teacher-run-protected\"), school = schoolPicker.get();\n",
+   " if (gate.hidden || recordingMode || state !== \"ready\" || !school?.eligible || semester) return;\n",
+   " const full = document.querySelector(\"[data-arcade-fullscreen-button]\");\n",
+   " const stage = canvas.closest(\".stage\");\n",
+   " if(!full || !stage || !document.createElement(\"canvas\").getContext(\"2d\")){\n",
+   "  $(\"overlayDesc\").textContent=\"이 브라우저에서는 별빛교직을 열 수 없어요. 기본 게임을 이용해 주세요.\";\n",
+   "  return;\n",
+   " }\n",
+   " state = \"semester\";\n",
+   " schoolPicker.setLocked(true);\n",
+   " $(\"how\").disabled = true;\n",
+   " if(soundOn) bgm.unlock();\n",
+   " semester = window.TeacherSemesterUI.open({\n",
+   "  stage,gate,school,full,\n",
+   "  music(active,index){bgm.setStage(index);bgm.setBoss(null);bgm.sync(active && soundOn);},\n",
+   "  leave(){\n",
+   "   semester = null;\n",
+   "   $(\"how\").disabled = false;\n",
+   "   last = performance.now();\n",
+   "   intro();\n",
+   "   if(!gate.hidden) $(\"semester-entry\")?.focus({preventScroll:true});\n",
+   "  }\n",
+   " });\n",
+   "}\n"
+  ].join(""), "", "function intro(){\n"],
+  ["   selected?\"2026년 조사 참여 후 시작 가능\":\"\";\n", [
+   " const latest = !recordingMode && window.TeacherSemesterUI && getComputedStyle(document.documentElement).getPropertyValue(\"--semester-ready\").trim()===\"2\";\n",
+   " document.title = latest ? \"별빛교직 · 험난한 교직생활 | 배구지수\" : classicTitle;\n",
+   " const primary = {label:ready?\"▶ 이 학교로 시작\":selected?\"🏫 다른 학교 검색\":\"🏫 학교 선택하기\",\n",
+   "   action:()=>{if(!ready)return schoolPicker.focus();document.title=classicTitle;return start();}};\n",
+   " const actions = latest && ready ? [\n",
+   "   {label:\"✦ 별빛교직 · 최신\",action:enterSemester},\n",
+   "   {...primary,detail:\"기존 티쳐런\"}\n",
+   " ] : [primary];\n",
+   " message(latest?\"험난한 교직생활 · 별빛교직\":\"험난한 교직생활 — 정년까지 살아남아라\",desc,actions,\"🏫\");\n",
+   " const choices=$(\"choices\");\n",
+   " if(latest && ready){\n",
+   "  const first=choices.firstElementChild;\n",
+   "  first.id=\"semester-entry\";\n",
+   "  first.classList.add(\"term-entry\");\n",
+   "  first.setAttribute(\"aria-label\",\"별빛교직 · 최신 기본 게임 열기\");\n",
+   "  const classic=choices.children[1];\n",
+   "  classic.id=\"classic-entry\";\n",
+   "  classic.querySelector(\"small\").id=\"classic-mode\";\n",
+   "  classic.setAttribute(\"aria-label\",primary.label);\n",
+   "  classic.setAttribute(\"aria-describedby\",\"classic-mode\");\n",
+   " }\n",
+   " schoolPicker.attachRecommendation(choices);\n",
+   " if(latest && !ready){\n",
+   "  const option = document.createElement(\"span\");\n",
+   "  option.className=\"term-teaser\";\n",
+   "  option.textContent=\"학교를 고르면 별빛교직과 기존 티쳐런을 즐길 수 있어요.\";\n",
+   "  choices.append(option);\n",
+   " }\n"
+  ].join(""), [
+   " message(\"험난한 교직생활 — 정년까지 살아남아라\",desc,[\n",
+   "  {label:ready?\"▶ 이 학교로 시작\":selected?\"🏫 다른 학교 검색\":\"🏫 학교 선택하기\",\n",
+   "   action:()=>ready?start():schoolPicker.focus()}\n",
+   " ],\"🏫\");\n",
+   " schoolPicker.attachRecommendation($(\"choices\"));\n"
+  ].join(""), "}\n"],
+  ["function tick(t){\n", [
+   " if(semester){\n",
+   "  try {semester.frame(t);}\n",
+   "  catch(error){\n",
+   "   console.error(\"별빛교직 화면 오류\",error);\n",
+   "   semester?.close();\n",
+   "   $(\"overlayDesc\").textContent=\"화면을 표시할 수 없어 별빛교직을 종료했어요. 기본 게임을 이용할 수 있어요.\";\n",
+   "  }\n",
+   "  requestAnimationFrame(tick);return;\n",
+   " }\n"
+  ].join(""), "", " bgm.setStage(state===\"starting\"||state===\"ready\"?0:stage);\n"]
+ ];
+ return reverseExact(h,edits.map(([left,current,prior,right])=>[left+current+right,left+prior+right]));
+}
+function stripTrophyHud(h,p,v){
+ h=reverseSemesterEntry(h,p,v);
+ h=reverseMenuBootPins(h,v);h=priorGameLayout(h,p,v);h=stripHonorGame(h,p,v);return hasFeature('schoolGameTrophies',v)?TROPHY_HUD[p].reduce(stripExact,h):h;}
 function stripHonorHome(h,v){if(hasFeature('schoolHonorHall',v))h=reverseExact(reverseClearCourtAssets(h,'home',v),HONOR_HOME_REVERSE);return hasFeature('schoolParticipationHonor',v)?["<link rel=\"stylesheet\" href=\"styles/beagu-honor-v12311.css?v=12310-split1\">\n","<script src=\"js/beagu-honor-core-v12310.js?v=12310-split1\"></script>\n","<script src=\"js/beagu-honor-data-v12311.js?v=12310-split1\"></script>\n","<script src=\"js/beagu-honor-ui-v12311.js?v=12310-split1\"></script>\n"].reduce(stripExact,h):h;}
 function stripTrophyHome(h,v){h=reverseMenuBootPins(h,v);h=stripHonorHome(h,v);if(!hasFeature('schoolGameTrophies',v))return h;h=stripExact(h,"<link rel=\"stylesheet\" href=\"styles/beagu-game-medals-v12304.css?v=12304\">\n");const block="  <script src=\"js/beagu-game-rank-reader-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-rank-snapshot-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-medals-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-medal-placement-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-rank-ui-v12304.js?v=12304\"></script>\n<script src=\"js/school-search-card-v1.js?v=12304\"></script>";assert.equal(h.split(block).length,2);return h.replace(block,"  <script src=\"js/school-search-card-v1.js?v=11800-ui1\"></script>");}
 function schoolTrophyServerSource(p,v){return hasFeature('schoolGameTrophies',v)&&p==='supabase/functions/arcade-leaderboard/index.ts';}

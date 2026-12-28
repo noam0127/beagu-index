@@ -8599,6 +8599,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 381,
+      "version": "v2.02.34",
+      "name": "별빛교직을 달리는 코트",
+      "scope": "별빛교직을 달리는 코트 · 험난한 교직생활에서 초등교사 여섯 명 중 한 명을 골라 정년까지 달려 보세요. 밀린 공문부터 생기부 마감까지 다섯 고비를 한 손가락이나 방향키·WASD로 피합니다. 모든 교사의 능력은 같습니다. 학교를 고르면 별빛교직이 먼저 보이며 기존 티쳐런도 그대로 즐길 수 있습니다. 별빛교직은 기기 최고점만 저장하며 공식 순위·경험치·배구공 보상과 연결되지 않습니다.",
+      "scope_type": "teacher-run-starlight-local",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "dev/v202234-teacher-run-classroom-solo",
+      "baseline_sha": "a78d942e34af84e884f75a2d39770bef19295088",
+      "dependencies": [
+        "v2.02.33"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
