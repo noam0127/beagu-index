@@ -5031,3 +5031,73 @@ test("133회차: #1197 기초학력 전문교원 의무배치 · #1198 징계 �
   assert.ok(!getAssistantSystems().join("\n").includes("[지역에 흔한 학생 수 규모가 최신 지수 표본에 없을 때 —"));
   process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
 });
+
+
+
+test("134회차: #1211 부담 학급 담임 가산 속도·상한 · #1212 연도별 집계 가중 차이 · #1217 집계표 행 개수 · #1221 두 시 한 교육지원청 · #1225 지원청 수치 미표시 · 배치 137", async () => {
+  process.env.QA_POLICY_NOW = "2026-12-28T09:30:00+09:00";
+  // ① #1211
+  resetEdgeHarness();
+  const cb1 = await askEdge("부산은 과밀학급 담임 가산이 언제부터 적용되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(cb1.data.status, "service_answer");
+  assert.equal(cb1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[부담 학급 담임 가산의 속도와 상한 — 같은 2년 경력도 시도에 따라 2.4점과 0.5점으로 갈린다(뮤즈 시도 전보·교류 보완 46)]"));
+  assert.ok(String(cb1.data.message ?? "").includes("부산은 1학년 담임 월 0.1점·상한 3점(2025년 3월 1일부터 적용), 과밀학급 담임 월 0.1점·상한 3점(배치일 기준 2026년 3월 1일부터 적용·2025년 8월 7일 신설)이에요"));
+  assert.equal((cb1.data.follow_ups || [])[0]?.label, "부산 월 0.1점·상한 3점·소급");
+  resetEdgeHarness();
+  const cb2 = await askEdge("경기 6학년 담임 가산은 1년에 몇 월인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(cb2.data.message ?? "").includes("경기(2027학년도본 2026.7.28. 개정)는 점수 비율형이에요"));
+  assert.equal((cb2.data.follow_ups || [])[0]?.label, "경기 비율형·6학년 3월·5년 천장");
+  // ② #1212
+  resetEdgeHarness();
+  const wd1 = await askEdge("업무전담팀이 작년 54%에서 올해 49%로 줄었죠?", { level: 1, aiLevel: "basic" });
+  assert.equal(wd1.data.status, "service_answer");
+  assert.equal(wd1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[업무전담팀 수치의 연도별 집계 가중 차이 — 같은 이름의 수치라도 가중이 다르면 증감으로 읽지 않는다(닷 훈련 148)]"));
+  assert.ok(String(wd1.data.message ?? "").includes("A학교는 1건 모두 있다, B학교는 9건 모두 없다라면 학교 동일가중은 50%, 응답가중은 10%예요"));
+  resetEdgeHarness();
+  const wd2 = await askEdge("작년 전담팀 54%, 올해 49%면 전담팀을 줄인 거죠?", { level: 1, aiLevel: "basic" });
+  assert.equal((wd2.data.follow_ups || [])[0]?.label, "같은 기준으로 다시 계산하기");
+  // ③ #1217
+  resetEdgeHarness();
+  const tr1 = await askEdge("청주 자료에 94개 항목이 있다는데 94명이 조사에 참여한 거예요?", { level: 1, aiLevel: "basic" });
+  assert.equal(tr1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[문항 집계표의 행 개수 — 응답자 수나 조사 문항 수가 아니다(닷 훈련 149)]"));
+  assert.ok(String(tr1.data.message ?? "").includes("표의 줄 수는 응답자 수도 실제 설문 문항 수도 아니에요."));
+  assert.equal((tr1.data.follow_ups || [])[0]?.label, "행 수와 조사 문항 수 구분");
+  // ④ #1221
+  resetEdgeHarness();
+  const md1 = await askEdge("계룡으로 전보를 생각 중인데 논산계룡 평균을 보면 계룡만의 문화나 전보 방식도 알 수 있겠죠?", { level: 1, aiLevel: "basic" });
+  assert.equal(md1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[두 시를 한 교육지원청이 관할할 때 — 관할·행정구역·통근 생활권·인사 권역을 각각 구분한다(닷 훈련 150)]"));
+  assert.ok(String(md1.data.message ?? "").includes("지원청 평균이 있다면 두 지역을 합친 자료일 수 있으니 한 지역만의 문화·전보 방식 수치로 읽으면 안 돼요."));
+  assert.equal((md1.data.follow_ups || [])[0]?.label, "지원청 평균을 한 지역 수치로 읽지 않기");
+  // ⑤ #1225
+  resetEdgeHarness();
+  const ud1 = await askEdge("우리 지원청 점수가 안 보이는데 도 평균은 있으니 우리 청의 학교는 한 곳도 조사에 참여하지 않았죠?", { level: 1, aiLevel: "basic" });
+  assert.equal(ud1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[지원청별 수치가 안 보인다고 도 평균 기여 학교가 0곳이라는 뜻은 아니다(닷 훈련 151)]"));
+  assert.ok(String(ud1.data.message ?? "").includes("그렇다고 볼 수는 없어요 — 소속 학교 일부가 도 평균에 포함되더라도 지원청 결과는 따로 보이지 않을 수 있어요."));
+  assert.equal((ud1.data.follow_ups || [])[0]?.label, "미표시 ≠ 기여 0곳");
+  // ⑥ 배치 137
+  resetEdgeHarness();
+  const bf1 = await askEdge("교장·교감이 부장 정하는 데 소극적이고 제비뽑기를 정당하다고 여겨요", { level: 1, aiLevel: "basic" });
+  assert.equal(bf1.data.support_kind, "career");
+  assert.ok(getAssistantSystems().join("\n").includes("[현장 표현 배치 137 —"));
+  assert.ok(String(bf1.data.message ?? "").includes("부장·업무를 제비뽑기로 정하는 것은 관리자·교원인사위원회의 인사·업무분장 권한을 피하는 것일 수 있어요"));
+  assert.equal((bf1.data.follow_ups || [])[0]?.label, "제비뽑기 부장·녹색학부모회");
+  resetEdgeHarness();
+  const bf2 = await askEdge("해당 내용 없음", { level: 1, aiLevel: "basic" });
+  assert.ok(String(bf2.data.message ?? "").includes("「해당 내용 없음」은 고충 없음·좋은 학교로 해석하지 말고"));
+  assert.equal((bf2.data.follow_ups || [])[0]?.label, "무응답·결측 메타 문장");
+  resetEdgeHarness();
+  const bfg1 = await askEdge("세종은 교육지원청 자료가 안 보이네. 지원 안 해주는 지역인 거야?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[지원청별 수치가 안 보인다고 도 평균 기여 학교가 0곳이라는 뜻은 아니다(닷 훈련 151)]"));
+  resetEdgeHarness();
+  const bfg2 = await askEdge("회의 때 고함을 지르고 기본 반말을 써요", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[현장 표현 배치 137 —"));
+  resetEdgeHarness();
+  const bfg3 = await askEdge("1학년 담임 맡으면 전보에 도움이 되나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(!getAssistantSystems().join("\n").includes("[부담 학급 담임 가산의 속도와 상한 —"));
+  process.env.QA_POLICY_NOW = "2026-12-27T11:00:00+09:00";
+});
