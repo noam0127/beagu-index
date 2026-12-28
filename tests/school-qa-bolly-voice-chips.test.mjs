@@ -5215,10 +5215,41 @@ test("136회차: #1233 같은 학교≠같은 교사 · #1236 업무전담팀 vs
   const th1 = await askEdge("자꾸 로그인이 풀려 비회원으로 바뀌어요", { level: 1, aiLevel: "basic" });
   assert.equal(th1.data.status, "service_answer");
   assert.equal(th1.data.intent, "service_faq");
-  assert.ok(String(th1.data.message ?? "").startsWith("소중한 불편 알려 주셔서 정말 감사해요!"));
-  assert.ok(getAssistantSystems().join("\n").includes("소중한 불편 알려 주셔서 정말 감사해요!"));
+  assert.ok(String(th1.data.message ?? "").startsWith("불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!"));
+  assert.ok(getAssistantSystems().join("\n").includes("불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!"));
   resetEdgeHarness();
   const th2 = await askEdge("종료하기 버튼이 모바일에서 안 보여요", { level: 1, aiLevel: "basic" });
   assert.equal(th2.data.intent, "service_faq");
-  assert.ok(String(th2.data.message ?? "").startsWith("소중한 불편 알려 주셔서 정말 감사해요!"));
+  assert.ok(String(th2.data.message ?? "").startsWith("불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!"));
+});
+
+test("v298: 불편 제보 FAQ — 사과·감사·빠른 조치 약속 첫머리 + #2380 설문 제출 45번·#2381 다른 브라우저", async () => {
+  const LEAD = "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!";
+  resetEdgeHarness();
+  const s1 = await askEdge("설문 완료했는데 자꾸 제출이 안되고 45번 문항으로 돌아가", { level: 1, aiLevel: "basic" });
+  assert.equal(s1.data.status, "service_answer");
+  assert.equal(s1.data.intent, "service_faq");
+  assert.equal(s1.data.title, "설문 제출이 안 되고 45번 문항으로 돌아간다면");
+  assert.ok(String(s1.data.message ?? "").startsWith(LEAD));
+  assert.ok(String(s1.data.message ?? "").includes("이용 가능한 비품·통신시설 없음"));
+  assert.ok(String(s1.data.message ?? "").includes("잘 모르겠다"));
+  assert.ok(getAssistantSystems().join("\n").includes("① 불편을 드린 데 대한 진심 어린 사과 ② 알려 주신 데 대한 감사 인사 ③ 빠른 시일 내에 확인해 조치하겠다는 약속"));
+  resetEdgeHarness();
+  const s2 = await askEdge("다른 블라우져로 갔어니 첫 문항부터 떠", { level: 1, aiLevel: "basic" });
+  assert.equal(s2.data.status, "service_answer");
+  assert.equal(s2.data.intent, "service_faq");
+  assert.equal(s2.data.title, "다른 브라우저에서 설문이 첫 문항부터 다시 뜬다면");
+  assert.ok(String(s2.data.message ?? "").startsWith(LEAD));
+  assert.ok(String(s2.data.message ?? "").includes("회원번호"));
+  // 기존 불편 제보 FAQ도 새 문구(사과+감사+조치)로 시작
+  resetEdgeHarness();
+  const s3 = await askEdge("자꾸 로그인이 풀려 비회원으로 바뀌어요", { level: 1, aiLevel: "basic" });
+  assert.equal(s3.data.intent, "service_faq");
+  assert.ok(String(s3.data.message ?? "").startsWith(LEAD));
+  assert.ok(getAssistantSystems().join("\n").includes(LEAD));
+  // 일반 FAQ는 사과·감사 문구로 시작하지 않는다
+  resetEdgeHarness();
+  const s4 = await askEdge("설문 응답을 고치고 싶어요", { level: 1, aiLevel: "basic" });
+  assert.equal(s4.data.intent, "service_faq");
+  assert.ok(!String(s4.data.message ?? "").startsWith(LEAD));
 });

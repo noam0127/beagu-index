@@ -357,7 +357,7 @@ type QuestionLogEntry = {
 };
 
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v239(2026-12-26).
-const BOLLY_EDGE_VERSION = 297;
+const BOLLY_EDGE_VERSION = 298;
 
 // v2.02.06 통계 왜곡 방지: 운영자 기기(beagu-owner-device-v1=1)·자동화 브라우저(navigator.webdriver)가
 // 보낸 시험 질문을 실제 이용자 질문과 분리해 public.qa_questions(is_test, source_kind)에 남긴다.
@@ -1509,11 +1509,11 @@ function bollyLevelLabel(userLevel: number | null | undefined, userIdentity?: st
 const BOLLY_IDENTITY_UNKNOWN_GUIDANCE =
   "- [현재 레벨: Lv.0 이하 · 신분 확인되지 않음] 이 이용자의 신분(회원증 보유 Lv.0인지, 회원증이 없는 비회원인지)은 확인되지 않았다. 「비회원」 또는 「Lv.0(회원증 보유)」 중 어느 쪽으로도 단정하지 말고, 회원증 발급·Lv.0 회원번호 만들기처럼 신분을 전제하는 안내를 붙이지 마라. 레벨·회원증 안내가 필요하면 「회원증이 있으면 Lv.0 회원번호로 시작하고, 회원증이 없어도 시도 단위 공개 집계·학교 기본정보는 볼 수 있어요」처럼 중립적으로만 말하고, 화면의 회원증 상태를 확인해 달라고 안내하라. 시도 단위 공개 집계·지역 학교 명부·학교 기본정보·2026 지역 분야별 지수 8종·2026 문항별 응답(시·도 단위)은 어느 신분이든 볼 수 있다. 잠긴 수치를 추측하지 마라.";
 
-// 136회차 석담님 지시(2026-12-28 10:57) — 이용자가 불편·오류를 제보하면 FAQ와 AI 답변 첫머리에 진심 어린 감사 인사를 먼저 넣는다.
-const BUG_REPORT_THANKS_RULE = " 이용자가 불편함·오류(로그인 풀림, 버튼이 안 보임, 화면·스크립트 오류, 요청 대기 안내가 뜸, 자료 오류·오작동 등 사이트 이용 불편 제보)를 말하면 답변 첫머리에 「소중한 불편 알려 주셔서 정말 감사해요!」 같은 진심 어린 감사 인사를 먼저 넣고, 그다음 사과·공감과 안내를 이어 가라. 감사 인사를 빼거나 뒤로 미루지 마라.";
-const BUG_REPORT_SIGNAL_RE = /(?:불편|오류|에러|버그|풀려|풀림|풀리|만료|끊겨|끊김|멈춰|멈춤|튕겨|튕김|깨져|로딩|요청이\s*많|다시\s*시도해\s*주세요|버튼이?[^.?!\n]{0,8}안\s*보|화면이?[^.?!\n]{0,8}(?:이상|깨|하얗|빈|안\s*나와|안\s*떠|안\s*보여)|(?:사이트|페이지|앱|홈페이지|설문)[^.?!\n]{0,8}(?:안\s*열|안\s*돼|오류|에러|멈|튕))/u;
-const BUG_REPORT_FAQ_IDS = new Set(["login-session-keeps-dropping", "toss-end-button", "javascript-required", "quota-wait-message", "wrong-data"]);
-const BUG_REPORT_THANKS_LEAD = "소중한 불편 알려 주셔서 정말 감사해요!";
+// 136회차 석담님 지시(2026-12-28 10:57) → 298회차 지시(12:30) — 이용자가 불편·오류를 제보하면 FAQ와 AI 답변 첫머리에 ① 사과 ② 감사 ③ 빠른 시일 내 조치 약속을 먼저 넣는다.
+const BUG_REPORT_THANKS_RULE = " 이용자가 불편함·오류(로그인 풀림, 버튼이 안 보임, 화면·스크립트 오류, 요청 대기 안내가 뜸, 자료 오류·오작동, 설문 제출이 안 되어 특정 문항으로 되돌아감, 다른 브라우저에서 설문이 처음부터 뜸 등 사이트 이용 불편 제보)를 말하면 답변 첫머리에 「불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!」처럼 ① 불편을 드린 데 대한 진심 어린 사과 ② 알려 주신 데 대한 감사 인사 ③ 빠른 시일 내에 확인해 조치하겠다는 약속을 모두 먼저 넣고, 그다음에 안내를 이어 가라. 사과·감사·조치 약속 중 하나라도 빼거나 뒤로 미루지 마라.";
+const BUG_REPORT_SIGNAL_RE = /(?:불편|오류|에러|버그|풀려|풀림|풀리|만료|끊겨|끊김|멈춰|멈춤|튕겨|튕김|깨져|로딩|요청이\s*많|다시\s*시도해\s*주세요|버튼이?[^.?!\n]{0,8}안\s*보|화면이?[^.?!\n]{0,8}(?:이상|깨|하얗|빈|안\s*나와|안\s*떠|안\s*보여)|(?:사이트|페이지|앱|홈페이지|설문)[^.?!\n]{0,8}(?:안\s*열|안\s*돼|오류|에러|멈|튕)|제출[^.?!\n]{0,10}(?:안\s*(?:되|돼|넘)|못\s*(?:하|마치|끝)|실패|자꾸)|(?:문항|질문)[^.?!\n]{0,6}(?:으로|로)\s*(?:돌아|되돌|튕)|(?:첫|첫번째)\s*문항[^.?!\n]{0,8}(?:부터|떠|나와|나오|시작)|(?:다른|새)\s*(?:브라우저|블라우저|블라우져|브라우져)[^.?!\n]{0,16}(?:설문|처음|첫|다시)|설문[^.?!\n]{0,12}(?:처음부터|첫\s*문항|초기화|리셋|자꾸\s*돌아))/u;
+const BUG_REPORT_FAQ_IDS = new Set(["login-session-keeps-dropping", "toss-end-button", "javascript-required", "quota-wait-message", "wrong-data", "survey-submit-returns-question", "survey-different-browser-restarts"]);
+const BUG_REPORT_THANKS_LEAD = "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!";
 
 // 135회차 #1251·#1254 — Lv.1 경로 안내 후퇴 방지(회원증 발급=Lv.0, 설문 1스테이지 13문항=경험치 100·배구공 100→Lv.1).
 const LV1_PATH_GUARD = " Lv.1 승급 경로를 말할 때는 반드시 「회원증(회원번호)을 만들면 Lv.0으로 시작 → 2026 조사 1스테이지(13문항)를 마쳐 경험치(EXP) 100 이상(배구공 100개 적립) → Lv.1」 순서로 말하라. 「회원증이 생기면 Lv.1」「회원증을 만들면 바로 Lv.1」「교사 인증·선생님 인증 뒤 발급」「회원번호만 만들면 Lv.1」 같은 표현은 절대 쓰지 마라. 적립코드는 Lv.2 기준인 경험치 200까지 부족분만 적립하는 별도 경로로 Lv.1 경로를 대신하지 않는다. Lv.0 회원을 비회원이라고 부르지 마라.";
@@ -7015,10 +7015,14 @@ function serviceFaqMustKeep(faqId: string, text: string, question = ""): string 
       out = insertBeforeClosingQuestion(out, "적립코드 값은 채팅창에 붙여넣지 마시고 회원증 화면의 「적립코드 등록」에 직접 넣어 주세요.");
     }
   }
-  // 136회차 석담님 지시(2026-12-28 10:57) — 불편·오류 제보 FAQ는 답변 첫머리에 진심 어린 감사 인사를 꼭 넣는다.
+  // 136회차 석담님 지시(2026-12-28 10:57) → 298회차 지시(12:30): 불편·오류 제보 FAQ는 답변 첫머리에 ① 사과 ② 감사 ③ 빠른 시일 내 조치 약속을 꼭 넣는다.
   if (BUG_REPORT_FAQ_IDS.has(faqId)) {
     const trimmed = out.trimStart();
-    if (!/감사/.test(trimmed.slice(0, 40))) out = `${BUG_REPORT_THANKS_LEAD} ${trimmed}`;
+    const head = trimmed.slice(0, 160);
+    const hasThanks = /감사/.test(trimmed.slice(0, 60));
+    const hasApology = /(?:죄송|사과)/.test(trimmed.slice(0, 60));
+    const hasAction = /(?:빠른|곧|신속|조속|바로)[^.?!\n]{0,18}(?:조치|확인|수정|고치|해결)|조치하겠|확인해\s*(?:조치|고치|수정|해결)|조치할게요|조치하도록/.test(head);
+    if (!hasThanks || !hasApology || !hasAction) out = `${BUG_REPORT_THANKS_LEAD} ${trimmed}`;
   }
   return applyExpDualKeep(out);
 }

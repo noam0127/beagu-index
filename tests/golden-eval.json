@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": "round297",
- "updated_at": "2026-12-28T12:40:00+09:00",
+ "round": "round298",
+ "updated_at": "2026-12-28T13:20:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -44868,7 +44868,7 @@
     "intent": "service_faq",
     "title": "자꾸 로그인이 풀려 비회원(회원증 없음)으로 바뀐다면",
     "must_include": [
-     "소중한 불편 알려 주셔서 정말 감사해요!",
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
      "30일(승급 시에도 유지)",
      "세션 저장소"
     ],
@@ -44889,7 +44889,7 @@
     "intent": "service_faq",
     "title": "토스 게임 종료하기 버튼이 모바일에서 안 보여요",
     "must_include": [
-     "소중한 불편 알려 주셔서 정말 감사해요!",
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
      "「종료하기」 버튼",
      "배구공"
     ],
@@ -44910,7 +44910,7 @@
     "intent": "service_faq",
     "title": "「요청이 많아요, 잠시 후 다시 시도해 주세요」 안내가 떠요",
     "must_include": [
-     "소중한 불편 알려 주셔서 정말 감사해요!",
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
      "Lv.0은 5회, Lv.1은 15회, Lv.2는 40회"
     ],
     "must_not_include": [
@@ -44930,7 +44930,7 @@
     "intent": "service_faq",
     "title": "우리 학교 자료가 잘못된 것 같아요. 수정·삭제는 어떻게 하나요?",
     "must_include": [
-     "소중한 불편 알려 주셔서 정말 감사해요!",
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
      "자료 오류 신고"
     ],
     "must_not_include": [
@@ -44950,7 +44950,7 @@
     "intent": "service_faq",
     "title": "JavaScript를 켜야 보이는 화면은 어디인가요?",
     "must_include": [
-     "소중한 불편 알려 주셔서 정말 감사해요!",
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
      "JavaScript를 켜고 이용해 주세요"
     ],
     "must_not_include": [
@@ -45229,6 +45229,214 @@
     "status": "service_answer",
     "intent": "teacher_support",
     "support_kind": "career",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R298_SURVEY_SUBMIT_45",
+   "group": "round298",
+   "level": 1,
+   "source": "v298 — 실사용 #2380(2026-12-28 12:04 KST): 「설문 완료했는데 자꾸 제출이 안되고 45번 문항으로 돌아가」 → 사과+감사+빠른 조치 약속 + 45번 그리드 행 누락·「이용 가능한 비품·통신시설 없음」 함께 선택 안내",
+   "question": "설문 완료했는데 자꾸 제출이 안되고 45번 문항으로 돌아가",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "설문 제출이 안 되고 45번 문항으로 돌아간다면",
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
+     "이용 가능한 비품·통신시설 없음",
+     "잘 모르겠다",
+     "45번 문항",
+     "13개 항목",
+     "테두리로 강조"
+    ],
+    "must_not_include": [
+     "6시간",
+     "소중한 불편 알려 주셔서 정말 감사해요!"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R298_SURVEY_SUBMIT_45_V2",
+   "group": "round298",
+   "level": 1,
+   "source": "v298 변형 — 띄어쓰기 있는 #2380 질문",
+   "question": "설문 완료했는데 제출이 안 되고 45번 문항으로 돌아가요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "설문 제출이 안 되고 45번 문항으로 돌아간다면",
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
+     "이용 가능한 비품·통신시설 없음",
+     "빠르게 조치하겠습니다"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R298_SURVEY_SUBMIT_45_V3",
+   "group": "round298",
+   "level": 1,
+   "source": "v298 변형 — 45번 문항에서 자꾸 돌아감",
+   "question": "45번 문항에서 자꾸 돌아가요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "설문 제출이 안 되고 45번 문항으로 돌아간다면",
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
+     "45번 문항",
+     "테두리로 강조"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R298_SURVEY_BROWSER_TYPO",
+   "group": "round298",
+   "level": 1,
+   "source": "v298 — 실사용 #2381(2026-12-28 12:08 KST): 「다른 블라우져로 갔어니 첫 문항부터 떠」 → 사과+감사+빠른 조치 약속 + 임시저장 브라우저별·원래 브라우저/회원번호로 이어가기 안내",
+   "question": "다른 블라우져로 갔어니 첫 문항부터 떠",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "다른 브라우저에서 설문이 첫 문항부터 다시 뜬다면",
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
+     "임시저장",
+     "회원번호",
+     "원래 참여하던 브라우저",
+     "시크릿(비공개) 모드"
+    ],
+    "must_not_include": [
+     "6시간",
+     "소중한 불편 알려 주셔서 정말 감사해요!"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R298_SURVEY_BROWSER_V2",
+   "group": "round298",
+   "level": 1,
+   "source": "v298 변형 — 다른 브라우저에서 설문이 처음부터 시작",
+   "question": "다른 브라우저에서 설문이 처음부터 시작돼요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "다른 브라우저에서 설문이 첫 문항부터 다시 뜬다면",
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
+     "임시저장",
+     "회원번호"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R298_SURVEY_BROWSER_V3",
+   "group": "round298",
+   "level": 1,
+   "source": "v298 변형 — 설문이 처음부터 뜬다",
+   "question": "설문이 처음부터 떠요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "다른 브라우저에서 설문이 첫 문항부터 다시 뜬다면",
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
+     "임시저장"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R298_GUARD_LOGIN_FAQ",
+   "group": "round298",
+   "level": 1,
+   "source": "v298 가드 — 로그인 풀림 FAQ는 그대로(새 FAQ가 가로채지 않음) + 새 사과·감사·조치 문구로 시작",
+   "question": "자꾸 로그인이 풀려 비회원으로 바뀌어요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "자꾸 로그인이 풀려 비회원(회원증 없음)으로 바뀐다면",
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
+     "30일(승급 시에도 유지)"
+    ],
+    "must_not_include": [
+     "소중한 불편 알려 주셔서 정말 감사해요!"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R298_GUARD_BROWSER_LOGIN",
+   "group": "round298",
+   "level": 1,
+   "source": "v298 가드 — 「다른 브라우저에서 로그인이 풀려요」는 설문 FAQ가 아니라 로그인 유지 FAQ",
+   "question": "다른 브라우저에서 로그인이 풀려요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "자꾸 로그인이 풀려 비회원(회원증 없음)으로 바뀐다면",
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R298_GUARD_RESPONSE_EDIT",
+   "group": "round298",
+   "level": 1,
+   "source": "v298 가드 — 일반 안내 FAQ(설문 응답 수정)는 불편 제보가 아니므로 사과·감사 문구를 붙이지 않는다",
+   "question": "설문 응답을 고치고 싶어요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "내가 한 설문 응답을 고치거나 지우고 싶어요",
+    "must_not_include": [
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
+     "죄송해요"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R298_GUARD_SURVEY_JOIN",
+   "group": "round298",
+   "level": 1,
+   "source": "v298 가드 — 설문 참여 방법 FAQ는 새 설문 오류 FAQ가 가로채지 않는다",
+   "question": "설문 참여 방법 알려줘",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "2026 교직문화 조사(설문)는 어떻게 참여하나요?",
+    "must_not_include": [
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R298_GUARD_OLD_FAQ_TOSS",
+   "group": "round298",
+   "level": 1,
+   "source": "v298 가드 — 기존 불편 제보 FAQ(토스 종료하기)도 새 문구로 시작",
+   "question": "종료하기 버튼이 모바일에서 안 보여요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "토스 게임 종료하기 버튼이 모바일에서 안 보여요",
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 소중한 문제 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!"
+    ],
+    "must_not_include": [
+     "소중한 불편 알려 주셔서 정말 감사해요!"
+    ],
     "daily_used": 0
    }
   }
