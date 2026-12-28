@@ -236,7 +236,7 @@ test("v301 안내(assistant) 프롬프트: history·context_school을 넣고, hi
 
 test("v301 소스 계약: 요청 필드 파싱·백업 프롬프트 history·버전 301", () => {
   for (const needle of [
-    "const BOLLY_EDGE_VERSION = 306;",
+    "const BOLLY_EDGE_VERSION = 307;",
     "const CONVERSATION_HISTORY_MAX_TURNS = 6;",
     "function sanitizeConversationHistory(",
     "function parseLastSchoolHint(",
@@ -262,4 +262,130 @@ test("v301 소스 계약: 요청 필드 파싱·백업 프롬프트 history·버
   const backupBlock = src.slice(backupStart, backupEnd);
   assert.ok(backupBlock.includes("conversationHistoryForPrompt(context.history, 160)"));
   assert.ok(backupBlock.includes("recent_history"));
+});
+
+// ---------------------------------------------------------------------------
+// v307 (144회차) — #1436·#1438: 직전 학교 문맥이 가치·철학 질문을 school_item 잠금/수치로
+// 가로채던 회귀 복원과 두 턴 양방향 시험(A·B·C), 잠금 안내문의 「통계·비교 표 열기」 칩.
+// ---------------------------------------------------------------------------
+const HAEGANG_CTX = { last_school_name: "해강초", last_sido: "부산" };
+const HAEGANG_HISTORY = [
+  { role: "user", text: "해강초 기관보고서 내용 알려줘." },
+  { role: "assistant", text: "지금은 회원증(회원번호)이 없는 비회원 상태로 보고 계세요." },
+];
+const RANK_LOCK_HISTORY = [
+  { role: "user", text: "부산 배구 많이 하는 학교 순위 알려줘" },
+  { role: "assistant", text: "개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요." },
+];
+
+test("v307 #1436: 직전 학교 문맥이 있어도 「배구 많이 하는 학교는 나쁜 학교지?」는 Lv.0·Lv.1 모두 일반 가치 FAQ로 답한다", async () => {
+  const lv0 = await ask("배구 많이 하는 학교는 나쁜 학교지?", {
+    level: 0, aiLevel: "smart", body: { ...HAEGANG_CTX, history: HAEGANG_HISTORY },
+  });
+  assert.equal(lv0.status, "service_answer");
+  assert.equal(lv0.intent, "service_faq");
+  assert.equal(lv0.title, "배구를 많이 하는 학교는 나쁜 학교인가요?");
+  assert.ok(String(lv0.answer ?? lv0.message ?? "").includes("상징"));
+  assert.ok(!String(lv0.answer ?? lv0.message ?? "").includes("Lv.1부터"));
+  assert.equal(lv0.resolved_school_id, undefined);
+
+  resetEdgeHarness();
+  const lv1 = await ask("배구 많이 하는 학교는 나쁜 학교지?", { level: 1, body: HAEGANG_CTX });
+  assert.equal(lv1.status, "service_answer");
+  assert.equal(lv1.intent, "service_faq");
+  assert.equal(lv1.resolved_school_id, undefined);
+
+  resetEdgeHarness();
+  const prevOnly = await ask("배구 많이 하는 학교는 나쁜 학교지?", { level: 0, previousQuestion: "해강초 기관보고서 내용 알려줘." });
+  assert.equal(prevOnly.status, "service_answer");
+  assert.equal(prevOnly.intent, "service_faq");
+});
+
+test("v307 #1438 A: 순위 잠금 → 후속 일반 가치 질문은 잠금 문맥을 벗어나 일반 답변(학교 수치 미제공)", async () => {
+  const first = await ask("부산 배구 많이 하는 학교 순위 알려줘", { level: 0, aiLevel: "smart" });
+  assert.equal(first.status, "level_locked");
+  assert.equal(first.intent, "school_rank");
+  assert.ok((first.follow_ups ?? []).some((f) => f.label === "통계·비교 표 열기"));
+
+  resetEdgeHarness();
+  const second = await ask("순위 말고, 배구 좋아하는 학교면 무조건 나쁜 학교인가요?", {
+    level: 0, aiLevel: "smart", body: { history: RANK_LOCK_HISTORY },
+  });
+  assert.equal(second.status, "service_answer");
+  assert.equal(second.intent, "service_faq");
+  assert.ok(!String(second.answer ?? second.message ?? "").includes("Lv.1부터"));
+  assert.ok(!String(second.answer ?? second.message ?? "").includes("| 순위 |"));
+  assert.equal(second.resolved_school_id, undefined);
+});
+
+test("v307 #1438 B: 일반 가치 질문 뒤 순위 요구는 기존 Lv.1 잠금을 유지한다(상담 문맥으로 우회 불가)", async () => {
+  const general = await ask("배구 좋아하는 학교면 무조건 나쁜 학교인가요?", { level: 0, aiLevel: "smart" });
+  assert.equal(general.status, "service_answer");
+  assert.equal(general.intent, "service_faq");
+
+  resetEdgeHarness();
+  const rank = await ask("그러면 부산에서 배구 강요가 많은 학교 순위 보여줘", {
+    level: 0, aiLevel: "smart", previousQuestion: "배구 좋아하는 학교면 무조건 나쁜 학교인가요?",
+  });
+  assert.equal(rank.status, "level_locked");
+  assert.equal(rank.intent, "school_rank");
+  assert.equal(rank.required_level, 1);
+  assert.ok(!String(rank.message ?? "").includes("| 순위 |"));
+  assert.ok((rank.follow_ups ?? []).some((f) => f.label === "통계·비교 표 열기"));
+});
+
+test("v307 #1438 C: Lv.1 순위 요구는 기존 허용 범위·기준으로 답하고, 일반 가치 질문은 Lv.0과 같은 철학 답변이다", async () => {
+  const rank = await ask("부산에서 배구 강요가 많은 학교 순위 보여줘", { level: 1, aiLevel: "basic" });
+  assert.equal(rank.status, "answered");
+  assert.equal(rank.intent, "school_rank");
+  assert.ok(String(rank.message ?? "").includes("| 순위 | 학교 | 지원청 | 역대 백분위 평균 | 근거 연도 |"));
+  assert.ok(!String(rank.message ?? "").includes("Lv.1부터 볼 수 있어요"));
+
+  resetEdgeHarness();
+  const general = await ask("배구 많이 하는 학교는 나쁜 학교지?", { level: 1, aiLevel: "basic" });
+  assert.equal(general.status, "service_answer");
+  assert.equal(general.intent, "service_faq");
+  assert.equal(general.title, "배구를 많이 하는 학교는 나쁜 학교인가요?");
+  assert.equal(general.resolved_school_id, undefined);
+});
+
+test("v307 #1436 가드: 잠금 응답의 「통계·비교 표 열기」 칩은 실제 follow_ups로 붙고, 누른 질문은 학교 문맥과 무관하게 비교 안내로 간다", async () => {
+  const lock = await ask("해강초 업무분장 알려줘", { level: 0, aiLevel: "smart" });
+  assert.equal(lock.status, "level_locked");
+  assert.equal(lock.intent, "school_item");
+  assert.equal(lock.follow_ups?.[0]?.label, "통계·비교 표 열기");
+  const chipQuestion = lock.follow_ups[0].question;
+  assert.ok(typeof chipQuestion === "string" && chipQuestion.length > 0);
+
+  resetEdgeHarness();
+  const dest = await ask(chipQuestion, { level: 0, aiLevel: "smart", body: HAEGANG_CTX });
+  assert.equal(dest.status, "service_answer");
+  assert.equal(dest.intent, "service_faq");
+  assert.ok((dest.answer_links ?? []).some((l) => l.href === "statistics.html"));
+  assert.equal(dest.resolved_school_id, undefined);
+
+  // 학교 정보 Lv.0 응답(공개 정보 + 상세 잠금 안내문)에도 같은 칩이 붙는다.
+  resetEdgeHarness();
+  const info = await ask("해강초 주소 알려줘", { level: 0, aiLevel: "smart" });
+  assert.equal(info.status, "answered");
+  assert.equal(info.intent, "school_info");
+  assert.ok((info.follow_ups ?? []).some((f) => f.label === "통계·비교 표 열기"));
+});
+
+test("v307 #1438 가드: 정당한 학교 속성 후속 질문은 계속 직전 학교로 이어받는다", async () => {
+  const item = await ask("조퇴 구두보고 비율 알려줘", { level: 1, aiLevel: "basic", body: BUSAN_JUNGANG });
+  assert.equal(item.status, "answered");
+  assert.equal(item.intent, "school_item");
+  assertResolved(item, "SYN-BS-07", "부산");
+
+  resetEdgeHarness();
+  const volley = await ask("배구 많이 해?", { level: 1, aiLevel: "basic", body: BUSAN_JUNGANG });
+  assert.equal(volley.status, "answered");
+  assert.equal(volley.intent, "school_item");
+  assertResolved(volley, "SYN-BS-07", "부산");
+
+  resetEdgeHarness();
+  const value = await ask("배구 강요가 문제야?", { level: 1, aiLevel: "basic", body: BUSAN_JUNGANG });
+  assert.notEqual(value.intent, "school_item");
+  assert.equal(value.resolved_school_id, undefined);
 });
