@@ -131,12 +131,12 @@ function extractFunction(src, name) {
 {
   check('PROACTIVE_LINES 에 인벤토리 안내 한 줄 추가(🎒) · 번역투 개선 8건 반영',
     widget.includes("() => '스토어에서 산 아이템은 인벤토리에서 볼 수 있어요 🎒',") &&
-    widget.includes("'선생님 곁을 돕는 비서, 볼리예요!'") &&
+    widget.includes("'선생님 곁에서 돕는 비서, 볼리예요!'") &&
     widget.includes("'메뉴에서 챌린지를 열면 동료를 초대하고 미션을 할 수 있어요!'") &&
     widget.includes("'가끔 페이지를 떠도는 배구공을 잡아 모아 보세요!'") &&
     widget.includes("'스토어에서 전자책도 곧 만나요 📚'"));
   const linesBlock = widget.slice(widget.indexOf('const PROACTIVE_LINES = ['), widget.indexOf('];', widget.indexOf('const PROACTIVE_LINES = [')));
-  check('PROACTIVE_LINES 10줄(6 + 스몰토크 pickSmallTalk + 배치 30차 레벨 혼잣말 3줄, #53813)', (linesBlock.match(/\(\) => /g) || []).length === 10);
+  check('PROACTIVE_LINES 11줄(6 + 스몰토크 pickSmallTalk + 배치 30차 레벨 혼잣말 3줄 + #126 회원번호 안내 1줄, #53813)', (linesBlock.match(/\(\) => /g) || []).length === 11);
 }
 
 // ── 4. 스토어 하단 인벤토리 메뉴/섹션 ─────────────────────────────────────────
@@ -174,7 +174,7 @@ function extractFunction(src, name) {
     storeJs.includes("inventoryGuest.hidden = token;") &&
     storeJs.includes("inventoryCount.textContent = '보유 회원증 디자인 ' + fmt(cards.length) + '개 · 보유 볼리 스킨 ' + fmt(Math.max(0, bolly.length - 1)) + '개';") &&
     storeJs.includes("const INVENTORY_BASE_BOLLY = { item_id: 'bolly_base'") &&
-    storeJs.includes("inventoryEmpty.hidden = cards.length > 0 || bolly.length > 1;"));
+    storeJs.includes("inventoryEmpty.hidden = cards.length > 0 || bolly.length > 1 || compareSlotUnlocks() > 0 || questionTicketCount() > 0 || ownedDecoIds().length > 0;"));
   check('store JS: 단축키 I — 입력창 포커스 중 아닐 때만 · 수정키·조합·dialog 열림 무시 → 스크롤·포커스',
     storeJs.includes('function focusInventory()') && storeJs.includes('function isTypingTarget(target)') &&
     storeJs.includes("if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;") &&
@@ -202,23 +202,24 @@ function extractFunction(src, name) {
 
 // ── 5. 캐시 키 — 위젯 20261227-v202230a(배치 19차) · 스토어 20261227-v202228q ─────────────────────────────────────────────
 {
-  const widgetQ = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232')).length;
+  const widgetQ = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233e')).length;
   const widgetP = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228p')).length;
   check('위젯 스크립트 키 202230a (45쪽) · p 잔존 0', widgetQ === 45 && widgetP === 0, { widgetQ, widgetP });
   check('위젯 내 CSS 키 202230a (2곳) · p 잔존 0',
-    widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202232b') &&
-    widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261228-v202232b'") &&
+    widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233e') &&
+    widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261228-v202233e'") &&
     !widget.includes('beagu-bolly-widget-v1.css?v=20261227-v202228p'));
-  check('store.html: 스토어 JS·CSS 키 q · 위젯 키 q',
-    storeHtml.includes('js/beagu-store-v1.js?v=20261228-v202231a') &&
-    storeHtml.includes('styles/beagu-store-v1.css?v=20261228-v202231a') &&
-    storeHtml.includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232') &&
+  // v2.02.33c(배치 34차): 스토어 JS·CSS 키만 20261228-v202233c 로 올렸다(위젯은 v202233b 유지).
+  check('store.html: 스토어 JS·CSS 키 v202233c · 위젯 키 v202233b',
+    storeHtml.includes('js/beagu-store-v1.js?v=20261228-v202233c') &&
+    storeHtml.includes('styles/beagu-store-v1.css?v=20261228-v202233c') &&
+    storeHtml.includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233e') &&
     !storeHtml.includes('beagu-store-v1.js?v=20261227-v202228q') &&
     !storeHtml.includes('beagu-store-v1.css?v=20261227-v202228o'));
   // v2.02.30a 로컬 배치 19차: 위젯 키 20261227-v202230a · 회원증 CSS 키 20261227-v202230a(보상 +N 배지).
   check('store.html: 다른 로더(참여 인증 모달 p · 회원증 CSS v202230a)는 그대로',
     storeHtml.includes('js/beagu-participation-auth-v2.js?v=20261228-v202231d') &&
-    storeHtml.includes('styles/beagu-member-card-v1.css?v=20261228-v202231a'));
+    storeHtml.includes('styles/beagu-member-card-v1.css?v=20261228-v202233e'));
 }
 
 console.log('PASS v202228q local batch 16 (' + passed + ' checks)');

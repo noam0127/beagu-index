@@ -8668,6 +8668,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 384,
+      "version": "v2.02.37",
+      "name": "별빛 관현악이 흐르는 코트",
+      "scope": "별빛 관현악이 흐르는 코트 · 별빛교직에 190초 관현악 반주와 다섯 난이도(쉬움·보통·어려움·매우 어려움·극한), 교직생활 패턴 20종을 더했습니다. 난이도별 탄막·아이템·점수 계약은 기존 티쳐런·보상과 분리되고, 음악이 막혀도 게임은 그대로 진행됩니다.",
+      "scope_type": "integrated-local-batch-starlight",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v2.02.37",
+      "baseline_sha": "01d4dd33690deeda56e659bdf07da52987cf80fa",
+      "dependencies": [
+        "v2.02.36"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

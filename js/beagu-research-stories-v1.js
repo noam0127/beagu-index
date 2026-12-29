@@ -81,10 +81,13 @@ function renderCard(item,longitudinal){
 function mount(parent){
  const instance=++mountNumber,host=make('section','tc-research-stories');host.setAttribute('aria-label','연구로 만나는 학교의 모습');
  const intro=make('p','tc-rs-intro','지난 교실의 풍경과 해마다 이어진 변화를, 선생님의 하루에 가까운 이야기로 만나보세요.');
- const choices=make('div','tc-rs-choices');choices.setAttribute('role','group');choices.setAttribute('aria-label','연구 이야기 선택');
+ // v2.02.33d(#132): 과거 조사 탭(.tc-ha-tabs)·연도 버튼(.tc-ha-years)과 같은 선택 항목 UI로 통일한다.
+ const choices=make('div','tc-ha-tabs tc-rs-choices');choices.setAttribute('role','group');choices.setAttribute('aria-label','연구 이야기 선택');
  const body=make('div','tc-rs-body');body.id='tc-rs-content-'+instance;
  const status=make('p','tc-rs-status','연구 이야기를 불러오고 있어요.');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
- const yearNav=make('div','tc-rs-years');yearNav.setAttribute('role','group');yearNav.setAttribute('aria-label','그때의 모습 연도 선택');
+ const yearFilter=make('div','tc-ha-filter'),yearLabel=make('span','tc-ha-filter-label','연도');
+ const yearNav=make('div','tc-ha-years tc-rs-years');yearNav.setAttribute('role','group');yearNav.setAttribute('aria-label','그때의 모습 연도 선택');
+ yearFilter.append(yearLabel,yearNav);
  let selected=0,year=2025,data=null,failed=false,pending=false;
  const descriptions=['그해의 목소리에서 돌아본 학교생활','같은 학교의 기록을 이어 읽는 변화'];
  const buttons=LABELS.map((label,i)=>{
@@ -93,12 +96,12 @@ function mount(parent){
   button.addEventListener('click',()=>{if(selected!==i){selected=i;draw();}});choices.append(button);return button;
  });
  const yearButtons=YEARS.map(y=>{
-  const button=make('button','',String(y));button.type='button';button.setAttribute('aria-label',y+'년 이야기');button.setAttribute('aria-pressed',String(y===year));button.setAttribute('aria-controls',body.id);
+  const button=make('button','',y+'년');button.type='button';button.setAttribute('aria-label',y+'년 이야기');button.setAttribute('aria-pressed',String(y===year));button.setAttribute('aria-controls',body.id);
   button.addEventListener('click',()=>{if(year!==y){year=y;draw();}});yearNav.append(button);return button;
  });
  function draw(){
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
-  yearButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(YEARS[i]===year)));yearNav.hidden=selected!==0;window.BeaguRotary?.attachButtons(yearNav);
+  yearButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(YEARS[i]===year)));yearFilter.hidden=selected!==0;
   body.replaceChildren();
   if(!data){
    status.textContent=failed?'연구 이야기를 잠시 불러오지 못했어요. 아래의 기존 핵심 분석은 계속 읽을 수 있습니다.':'연구 이야기를 불러오고 있어요.';
@@ -119,7 +122,7 @@ function mount(parent){
   catch(_){failed=true;}
   finally{pending=false;host.removeAttribute('aria-busy');draw();}
  }
- host.append(intro,choices,yearNav,status,body);parent.append(host);void fill();return host;
+ host.append(intro,choices,yearFilter,status,body);parent.append(host);void fill();return host;
 }
 window.BeaguResearchStories=Object.freeze({mount});
 })();

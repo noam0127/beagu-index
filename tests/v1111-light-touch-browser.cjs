@@ -144,6 +144,10 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  else if(a==='claim_level2_welcome'){assert.equal(tier,2);assert.equal(route.request().postDataJSON().welcomeVersion,1);data={firstLevelUp:false};}
  // v2.02.33 핫픽스: Lv.1 이상 홈 추천피드가 승진가산점 확정 추가 자료를 서버 게이트(promotion_extended)로 받는다.
  else if(a==='promotion_extended'){assert.ok(tier>=1&&token);data={schools:{},count:0};}
+ // v2.02.37 로컬 배치 35차: Lv.1 추천피드 교감 2명 이상 학교 지도(빈 결과)
+ else if(a==='vice_principals_2026')data={schools:{}};
+ // v2.02.37 로컬 배치 33차: 모두의 피드 카드 꾸미기 공개 조회(공개 액션 · 빈 결과)
+ else if(a==='public_feed_card_decos')data={ok:true,decos:[]};
  else if(a==='logout')data={ok:true};
  else if(a==='survey_comparisons'){comparisonRequested=true;const b=route.request().postDataJSON();data={year:b.year,region:b.region,items:{}};}
  else throw Error('Unexpected level API fixture action: '+a);
@@ -279,14 +283,23 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
     // The original Lv.2 housing/promotion/participation assertions move to the
     // actual protected search iframe below, whose full-card renderer is retained.
     const compact=page.locator('#beaguUnifiedCards [data-feed-card="school"][data-feed-compact="1"]').first();
+    // v2.02.37: Lv.1 홈 첫 화면은 승진가산점·교감 지도를 기다리느라 시작 안내가 늦게 보인다 — 안내나 카드 중 하나가 보일 때까지 기다린다.
+    await Promise.race([page.locator('#beaguFeedStart').waitFor({state:'visible',timeout:20000}),compact.waitFor({state:'visible',timeout:20000})]).catch(()=>{});
     if(await page.locator('#beaguFeedStart').isVisible()){
        assert.equal(await page.locator('#beaguFeedStart strong').textContent(),'검색을 시작하세요');
        assert.equal(await page.locator('#beaguUnifiedCards .school-card').count(),0);
        await page.evaluate(()=>{
         if(!localStorage.getItem('beagu-visitor-v1'))localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');
         BeaguPersonalFeedHistory.recordRegion('부산');
+        // 고정 시계(page.clock)에서는 직전 기록과 같은 시각이라 1초 중복 방지에 걸려 이벤트가 생략될 수 있다 — 기록 알림을 직접 보낸다.
+        window.dispatchEvent(new Event('beagu:personal-feed-history'));
        });
       }
+    // 고정 시계에서는 기록 이벤트가 한 번에 반영되지 않을 수 있다 — 준비될 때까지 기록 알림을 다시 보낸다.
+    for(let attempt=0;attempt<15&&!(await compact.isVisible());attempt++){
+      await page.evaluate(()=>window.dispatchEvent(new Event('beagu:personal-feed-history')));
+      await page.waitForTimeout(400);
+    }
     await compact.waitFor({state:'visible'});
     assert.deepEqual(await compact.locator('[data-feed-metric]').evaluateAll(a=>a.map(e=>e.dataset.feedMetric)),['student_count','teacher_total','male_teacher_ratio','second_grade_teacher_ratio']);
     await compact.locator('[data-feed-mean][data-mean-state="ready"]').waitFor();

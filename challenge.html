@@ -403,10 +403,10 @@ body.beagu-page-challenge .challenge-membercard-banner .action:focus-visible{out
   </section>
   <details class="court-box desktop-mission" id="challengeSiteInvite" data-html2canvas-ignore="true">
     <summary>나의 전용 초대 링크</summary>
-    <p>동료에게 링크를 보내 사이트에 초대할 수 있습니다. 초대받은 동료가 처음 방문하면 <span class="beagu-reward-badge">1명당 +10 🏐</span></p>
-    <div class="invite-controls"><label>초대 링크 <input id="challengeSiteInviteLink" type="text" readonly placeholder="회원번호로 로그인하면 만들어져요" spellcheck="false" autocomplete="off"></label><button id="copyChallengeSiteInvite" type="button" disabled>초대 링크 복사</button></div>
+    <p>동료에게 링크를 보내 사이트에 초대할 수 있습니다. 초대받은 동료가 이 링크로 들어오면 <span class="beagu-reward-badge">1명당 +10 🏐</span></p>
+    <div class="invite-controls"><label>초대 링크 <input id="challengeSiteInviteLink" type="text" readonly placeholder="회원증에서 회원번호를 만들면 만들어져요" spellcheck="false" autocomplete="off"></label><button id="copyChallengeSiteInvite" type="button" disabled>초대 링크 복사</button></div>
     <p id="challengeSiteInviteFeedback" class="challenge-identity-feedback" role="status" aria-live="polite">초대 링크를 확인하고 있어요.</p>
-    <p>초대 한도 <strong id="inviteLimit">확인 중</strong> · Lv.0 없음 · Lv.1 3회 · Lv.2 15회 · Lv.3 30회</p>
+    <!-- v2.02.33c(로컬 배치 34차 · 석담님 지시 #117·#120): 레벨별 초대 횟수 표시(3회·15회·30회) 삭제 — 횟수 제한 없음 -->
   </details>
   <details class="court-box desktop-mission">
     <summary>인증수준</summary>
@@ -414,7 +414,7 @@ body.beagu-page-challenge .challenge-membercard-banner .action:focus-visible{out
       <li>Lv.0 둘러보기<span></span><p>↓ 설문 1스테이지 참여(또는 적립코드 등록) 후 Lv.1</p></li>
       <li>Lv.1 깊이 보기<span></span><p>↓ 유효 추천 조사 참여 1명 <strong id="missionCount"></strong></p></li>
       <li>Lv.2 함께 넓히기<span></span><p>↓ Lv.2로 2회 이상 방문, 관심 정보 확인 및 동의</p></li>
-      <li>Lv.3 내게 맞는 배구지수 (개발 예정)<span></span></li>
+      <li>Lv.3 내게 맞는 배구지수<span></span></li>
     </ol>
   </details>
   <details class="court-box">
@@ -435,7 +435,7 @@ body.beagu-page-challenge .challenge-membercard-banner .action:focus-visible{out
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202232b"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202233d"></script>
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
 <script src="js/beagu-page-performance-v1.js?v=12300-load2"></script>
 <script src="js/visit-stats.js?v=20261220-owner1"></script>
@@ -443,13 +443,13 @@ body.beagu-page-challenge .challenge-membercard-banner .action:focus-visible{out
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="js/challenge-clean-court-v12303.js?v=12603-r7"></script>
 <script src="js/beagu-challenge-shot-v1.js?v=20261210-dev0663"></script>
-<script src="js/challenge.js?v=20261227-v202230d"></script>
+<script src="js/challenge.js?v=20261228-v202233c"></script>
 <script src="js/beagu-levelup-celebration-v1.js?v=20261226-v202228i"></script>
-<script src="js/challenge-referral-v1.js?v=20261226-v202225"></script>
-<script src="js/challenge-invite-v1.js?v=20261227-v202230d"></script>
-<script src="js/challenge-access-v1.js?v=20261226-v202225"></script>
+<script src="js/challenge-referral-v1.js?v=20261228-v202233c"></script>
+<script src="js/challenge-invite-v1.js?v=20261228-v202233c"></script>
+<script src="js/challenge-access-v1.js?v=20261228-v202233c"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261228-v202232b"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261228-v202233e"></script>
 </body>
 </html>
 

@@ -9,6 +9,7 @@
   const setText=(el,text)=>{if(el)el.textContent=text;};
   const identityEndpoint = SUPABASE_URL + '/functions/v1/beagu-challenge-identity';
   const levelSessionKey = 'beagu-level-session-v1';
+  const memberSessionKey = 'beagu-member-login-session-v2'; // v2.02.33c(배치 34차): 회원증과 같이 두 저장 키를 모두 읽는다
   let imageUrl = null, imageBlob = null, participant = null, personalCode = null, busy = false, accessGranted = false, certificateRefreshPending = false;
   let epoch=0, certificateRevision=0, activeSession="", boundIdentity=false, referralVerified=false, earnedVerified=false;
   let personalVerified=false;
@@ -22,7 +23,7 @@
     const code=loggedCode();target.textContent=code;
     const unavailable=byId('challengeLoginCodeUnavailable');if(unavailable)unavailable.hidden=!!code;
   }
-  const currentSession=()=>{try{return localStorage.getItem(levelSessionKey)||"";}catch(_){return "";}};
+  const currentSession=()=>{try{return localStorage.getItem(levelSessionKey)||localStorage.getItem(memberSessionKey)||"";}catch(_){return "";}};
   function renderMilestone(n){
     const card=byId("certificateMilestone"),title=byId("certificateMilestoneTitle");
     const medals=window.BeaguChallengeClean?.medals(n)||[];
@@ -55,7 +56,7 @@
         status.textContent = '참여 순번을 확인하고 있습니다.';
         setText(identityCode,'고유번호 확인 중');
         let sessionToken = '';
-        try { sessionToken = localStorage.getItem(levelSessionKey) || ''; } catch (_) {}
+        try { sessionToken = localStorage.getItem(levelSessionKey) || localStorage.getItem(memberSessionKey) || ''; } catch (_) {}
         if (!sessionToken) throw new Error('레벨1 인증이 필요합니다. 다시 인증해 주세요.');
         const personal=requiresPersonal();
         if(personal&&byId('challengeAccessPanel')?.dataset.provisional==='true')throw new Error('기존 개인 Lv.2 회원번호로 다시 인증해 주세요.');

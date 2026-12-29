@@ -31,8 +31,9 @@
 <link rel="stylesheet" href="styles/beagu-policy-footer-v1.css">
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
-<link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261228-v202231a">
-<link rel="stylesheet" href="styles/beagu-store-v1.css?v=20261228-v202231a">
+<link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261228-v202233e">
+<link rel="stylesheet" href="styles/beagu-store-v1.css?v=20261228-v202233c">
+<link rel="stylesheet" href="styles/beagu-feed-card-deco-v1.css?v=20261228-v202233b">
 
 </head>
 <body class="beagu-ui-page beagu-page-store">
@@ -48,9 +49,9 @@
   </div>
  </div>
 
- <section class="beagu-store-account beagu-store-wallet" id="storeAccount" aria-live="polite" aria-labelledby="storeAccountTitle">
-  <div class="beagu-store-wallet-head">
-   <strong id="storeAccountTitle">내 배구공</strong>
+ <section class="beagu-store-account beagu-store-wallet" id="storeAccount" aria-live="polite" aria-label="보유 배구공">
+  <!-- v2.02.33c(로컬 배치 34차 #121): 「내 배구공」 제목 문구 삭제 -->
+  <div class="beagu-store-wallet-head is-titleless">
    <span class="beagu-store-wallet-ball" aria-hidden="true">🏐</span>
   </div>
   <div class="beagu-store-wallet-stats">
@@ -59,7 +60,8 @@
     <p class="beagu-store-wallet-balance"><strong id="storeBallCount">—</strong><span>개</span></p>
    </div>
   </div>
-  <span id="storeAccountText" class="beagu-store-wallet-text">회원번호로 로그인한 뒤 내 배구공과 보유 디자인을 확인해요.</span>
+  <!-- v2.02.33c(#121): 로그인 회원에게는 「Lv.X · 보유 배구공 N개」 줄을 표시하지 않는다(이미 위 「🏐 보유 배구공 N개」와 중복). 비회원 안내만 남김. -->
+  <span id="storeAccountText" class="beagu-store-wallet-text">회원번호로 로그인한 뒤 보유 배구공과 보유 디자인을 확인해요.</span>
  </section>
  <section class="beagu-store-earn" aria-labelledby="storeEarnTitle">
   <h2 id="storeEarnTitle">배구공 모으는 방법</h2>
@@ -92,6 +94,30 @@
   <div class="beagu-store-design-grid" id="storeDesignGrid"></div>
  </section>
 
+ <!-- v2.02.33b(로컬 배치 33차) 신규 스토어 3종: 비교 칸 확장권 · 볼리 질문권 · 피드카드 은은한 꾸미기 -->
+ <span class="beagu-store-anchor" id="storeSlots" aria-hidden="true"></span>
+ <section class="beagu-store-section" id="storeExtras" aria-labelledby="storeExtrasTitle">
+  <div class="beagu-store-section-head">
+   <h2 id="storeExtrasTitle">비교 칸 · 볼리 질문권 · 피드카드 꾸미기</h2>
+   <a class="beagu-store-section-jump" href="#inventory">🎒 보유 아이템 보기 →</a>
+   <p class="beagu-store-bolly-hint" id="storeExtrasHint">비교 칸 확장권은 학교 비교와 지역 비교에 함께(공용) 적용되고, 피드카드 꾸미기는 고른 학교 카드를 모두의 피드에서 7일간 은은하게 꾸며요.</p>
+  </div>
+  <div class="beagu-store-extras-grid">
+   <div class="beagu-store-extras-group" id="storeCompareSlotGroup">
+    <h3 class="beagu-store-inventory-group-title">비교 칸 확장권</h3>
+    <div class="beagu-store-design-grid" id="storeCompareSlotGrid"></div>
+   </div>
+   <div class="beagu-store-extras-group" id="storeTicketGroup">
+    <h3 class="beagu-store-inventory-group-title">볼리 질문권</h3>
+    <div class="beagu-store-design-grid" id="storeTicketGrid"></div>
+   </div>
+   <div class="beagu-store-extras-group" id="storeDecoGroup">
+    <h3 class="beagu-store-inventory-group-title">피드카드 꾸미기 (모두의 피드 7일)</h3>
+    <div class="beagu-store-design-grid" id="storeDecoGrid"></div>
+   </div>
+  </div>
+ </section>
+
  <!-- v2.02.04: 전자책 노출 전체 숨김(석담님 지시). 다시 열 때는 hidden만 빼고 beagu-store-v1.js의 EBOOKS_ENABLED를 true로. -->
  <section class="beagu-store-section" id="storeEbooks" aria-labelledby="storeEbooksTitle" hidden>
   <div class="beagu-store-section-head">
@@ -119,6 +145,25 @@
    <h3 class="beagu-store-inventory-group-title">볼리 캐릭터 스킨</h3>
    <div class="beagu-store-inventory-grid" id="storeInventoryBollyGrid"></div>
   </div>
+  <div class="beagu-store-inventory-group" id="storeInventorySlotGroup" hidden>
+   <h3 class="beagu-store-inventory-group-title">비교 칸</h3>
+   <p class="beagu-store-inventory-hint" id="storeInventorySlotsNote"></p>
+  </div>
+  <div class="beagu-store-inventory-group" id="storeInventoryTicketGroup" hidden>
+   <h3 class="beagu-store-inventory-group-title">볼리 질문권</h3>
+   <div class="beagu-store-inventory-grid" id="storeInventoryTicketGrid"></div>
+  </div>
+  <div class="beagu-store-inventory-group" id="storeInventoryDecoGroup" hidden>
+   <h3 class="beagu-store-inventory-group-title">피드카드 꾸미기</h3>
+   <p class="beagu-store-inventory-hint">보유한 꾸미기를 고른 뒤, 넣고 싶은 학교를 검색해 적용하세요. 적용한 학교 카드는 모두의 피드에서 7일간 은은하게 꾸며져요.</p>
+   <div class="beagu-store-inventory-grid" id="storeInventoryDecoGrid"></div>
+   <div class="beagu-store-deco-apply" id="storeDecoApplyPanel" hidden>
+    <label class="beagu-store-deco-apply-label" for="storeDecoSearchInput">넣고 싶은 학교 검색 <span id="storeDecoApplyFor"></span></label>
+    <input id="storeDecoSearchInput" class="beagu-store-deco-search" type="search" placeholder="학교 이름을 두 글자 이상 입력하세요 (예: 해강초)" autocomplete="off" enterkeyhint="search">
+    <div class="beagu-store-deco-search-results" id="storeDecoSearchResults" role="listbox" aria-label="학교 검색 결과"></div>
+   </div>
+   <div class="beagu-store-deco-active" id="storeDecoActiveList"></div>
+  </div>
   <p class="beagu-store-inventory-empty" id="storeInventoryEmpty" hidden>아직 구입한 아이템이 없어요. 위 스토어에서 회원증 디자인이나 볼리 캐릭터를 구매하면 이곳 인벤토리에 모여요.</p>
   <p class="beagu-store-feedback" id="storeInventoryFeedback" role="status" aria-live="polite"></p>
  </section>
@@ -127,15 +172,15 @@
 </main>
 <footer class="beagu-policy-footer" aria-label="약관 및 정책"><nav class="beagu-policy-links" aria-label="개인정보처리방침 및 이용약관"><a href="/privacy.html">개인정보처리방침</a><span class="beagu-policy-sep" aria-hidden="true">·</span><a href="/terms.html">이용약관</a></nav></footer>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202232b"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202233d"></script>
 <script defer src="js/beagu-measurement-v1.js?v=11402"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
 <script defer src="js/beagu-communication-court-v11406.js?v=20261227-v202228m"></script>
 <script defer src="js/beagu-pocket-court-v2.js?v=20261227-v202228l"></script>
-<script defer src="js/beagu-bolly-skins-v1.js?v=20261228-v202232b"></script>
-<script defer src="js/beagu-store-catalog-v1.js?v=20261228-v202231a"></script>
-<script defer src="js/beagu-store-v1.js?v=20261228-v202231a"></script>
+<script defer src="js/beagu-bolly-skins-v1.js?v=20261229-v202234a"></script>
+<script defer src="js/beagu-store-catalog-v1.js?v=20261228-v202233b"></script>
+<script defer src="js/beagu-store-v1.js?v=20261228-v202233c"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261228-v202232b"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261228-v202233e"></script>
 </body>
 </html>

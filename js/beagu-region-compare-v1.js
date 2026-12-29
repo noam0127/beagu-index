@@ -13,7 +13,16 @@
     td.appendChild(el('span', 'region-metric-sub', 'n_schools=' + fmtInt(nSchools)));
     return td;
   }
-  const LIMIT = 4;
+  // v2.02.33b(로컬 배치 33차): 비교 칸은 기본 2칸 · 스토어 「비교 칸 확장권」(1칸 80개 · 최대 3회)으로 최대 5칸(학교/지역 공용).
+  //   칸 수는 공용 모듈 BeaguCompareSlots(window.BeaguCompareSlots.slots)가 알려 준다 — 여기서는 네트워크·저장소를 직접 만지지 않는다.
+  const BASE_LIMIT = 2;
+  const MAX_LIMIT = 5;
+  function slotLimit() {
+    const api = window.BeaguCompareSlots;
+    const n = api && Number(api.slots);
+    return Number.isFinite(n) ? Math.max(BASE_LIMIT, Math.min(MAX_LIMIT, n)) : BASE_LIMIT;
+  }
+  function slotStoreHint() { return '스토어의 「비교 칸 확장권」(1칸 80개)으로 최대 5칸까지 늘릴 수 있습니다.'; }
   const YEARS = [2026, 2025, 2024, 2023];
   const SCOPES = { national: '전국', sido: '시·도', office: '교육지원청' };
   const OFFICIAL_UNITS = { students: '명', teachers: '명', male_teacher_ratio: '%', junior_teacher_ratio: '%' };
@@ -22,7 +31,7 @@
   const state = {
     mode: 'school', directory: null, directoryStatus: 'idle', directoryError: '',
     byKey: new Map(), selected: [], query: '', scope: 'all',
-    questions: null, questionsStatus: 'idle', detailYear: 2026, hero: null
+    questions: null, questionsStatus: 'idle', detailYear: 2026, hero: null, pendingUrlRegions: []
   };
   const elements = {};
 
@@ -129,13 +138,9 @@
       state.directoryStatus = 'ready';
       if (elements.pickerStatus) elements.pickerStatus.textContent = '';
       const requested = readUrlRegions();
-      const picked = [];
-      for (const key of requested) {
-        if (state.byKey.has(key) && !picked.includes(key) && picked.length < LIMIT) picked.push(key);
-      }
-      if (picked.length) state.selected = picked;
-      else if (!state.selected.length && state.byKey.has('national')) state.selected = ['national'];
-      if (requested.length && state.selected.join(',') !== requested.slice(0, LIMIT).join(',')) updateUrl();
+      state.pendingUrlRegions = requested.slice(0, MAX_LIMIT);
+      applyPendingRegions();
+      if (!state.selected.length && state.byKey.has('national')) state.selected = ['national'];
       if (elements.noteDynamic && data.year_basis?.comparability_note) elements.noteDynamic.textContent = data.year_basis.comparability_note;
       renderAll();
     } catch (error) {
@@ -148,6 +153,23 @@
     }
   }
 
+  // 현재 칸 수(slotLimit)만큼만 URL의 지역을 되살린다. 확장권으로 칸이 늘면 남은 지역을 이어서 되살린다.
+  function applyPendingRegions() {
+    if (state.directoryStatus !== 'ready' || !state.pendingUrlRegions.length) return;
+    const limit = slotLimit();
+    const left = [];
+    for (const key of state.pendingUrlRegions) {
+      if (!state.byKey.has(key) || state.selected.includes(key)) continue;
+      if (state.selected.length >= limit) { left.push(key); continue; }
+      state.selected.push(key);
+    }
+    state.pendingUrlRegions = left;
+    if (!left.length) {
+      const requested = readUrlRegions();
+      if (requested.length && state.selected.join(',') !== requested.slice(0, MAX_LIMIT).join(',')) updateUrl();
+    }
+  }
+
   /* ── 선택 ─────────────────────────────────────────────────── */
   function addRegion(key) {
     const region = state.byKey.get(String(key));
@@ -156,8 +178,8 @@
       setFeedback(shortLabel(region) + '은(는) 이미 비교표에 있습니다.');
       return false;
     }
-    if (state.selected.length >= LIMIT) {
-      setFeedback('지역은 최대 ' + LIMIT + '개까지 나란히 비교할 수 있습니다.');
+    if (state.selected.length >= slotLimit()) {
+      setFeedback('지역 비교는 지금 ' + slotLimit() + '칸까지입니다. ' + slotStoreHint());
       return false;
     }
     state.selected.push(region.region_key);
@@ -224,7 +246,7 @@
     elements.searchResults.replaceChildren(fragment);
     if (elements.pickerCount) {
       const total = state.directory.regions.length;
-      elements.pickerCount.textContent = '총 ' + total + '개 단위(전국 1 · 시·도 17 · 교육지원청 177) 중 ' + list.length + '개 표시 · 선택 ' + state.selected.length + ' / ' + LIMIT;
+      elements.pickerCount.textContent = '총 ' + total + '개 단위(전국 1 · 시·도 17 · 교육지원청 177) 중 ' + list.length + '개 표시 · 선택 ' + state.selected.length + ' / ' + slotLimit();
     }
   }
   function renderPicked() {
@@ -248,8 +270,21 @@
       card.append(indexBadge, body, remove);
       fragment.appendChild(card);
     });
+    // v2.02.33b: 아직 안 열린 3~5번째 칸은 스토어 확장권 안내 카드로 잠가 둔다.
+    const limit = slotLimit();
+    for (let slot = limit + 1; slot <= MAX_LIMIT; slot++) {
+      const locked = el('div', 'region-pick-card region-pick-locked');
+      locked.dataset.regionLockedSlot = String(slot);
+      const body = el('div', 'region-pick-body');
+      body.appendChild(el('p', 'region-pick-name', '잠긴 ' + slot + '번째 비교 칸'));
+      body.appendChild(el('p', 'region-pick-sub', '스토어의 「비교 칸 확장권」(+1칸 · 80개)으로 열 수 있어요.'));
+      const link = el('a', 'region-pick-store-link', '스토어에서 늘리기 →');
+      link.href = 'store.html#storeSlots';
+      locked.append(el('span', 'region-pick-index', String(slot)), body, link);
+      fragment.appendChild(locked);
+    }
     elements.picked.replaceChildren(fragment);
-    if (elements.counter) elements.counter.textContent = state.selected.length + ' / ' + LIMIT + ' 선택';
+    if (elements.counter) elements.counter.textContent = state.selected.length + ' / ' + limit + ' 선택';
     if (elements.clear) elements.clear.disabled = !state.selected.length;
     if (elements.copyLink) elements.copyLink.disabled = !state.selected.length;
   }
@@ -745,9 +780,15 @@
     setMode(readUrlMode(), { url: true });
   }
 
+  window.addEventListener('beagu:compare-slots', () => {
+    if (state.directoryStatus !== 'ready') return;
+    applyPendingRegions();
+    renderAll();
+  });
+
   window.BeaguRegionCompare = {
     setMode, addRegion, removeRegion, clearRegions, loadQuestions, setDetailYear,
-    selectedRegions, filteredRegions, state
+    selectedRegions, filteredRegions, state, slotLimit, maxSlots: MAX_LIMIT
   };
 
   init();

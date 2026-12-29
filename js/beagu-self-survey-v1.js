@@ -588,6 +588,58 @@ async function autoLoginWithSurveyCode(code) {
   return autoLoginInFlight;
 }
 
+// ---------------------------------------------------------------------
+// v2.02.33a(석담님 2026-12-28) — 설문 시작 자동 Lv.0 회원번호 발급
+//   비회원이 「설문 시작」을 누르면 beagu-level-api issue_lv0 를 불러 새 Lv.0 회원번호(30일 세션)를 만들고
+//   이 브라우저에 로그인해 둔다(Lv.0 전용 키 MEMBER_SESSION_KEY).
+//   이후 beagu-survey-api 요청이 X-Beagu-Session 으로 이 세션을 보내 설문 세션이 그 회원(member_id)에 묶이고,
+//   설문에서 얻는 경험치(EXP)와 배구공이 그 회원번호에 쌓인다.
+//   발급에 실패해도 설문 흐름은 막지 않는다(예전처럼 설문 1단계 제출 때 회원이 만들어짐).
+// ---------------------------------------------------------------------
+let surveyLv0InFlight = null;
+async function ensureSurveyLv0Member() {
+  if (hasLocalLevelSession()) return { ok: true, skipped: true };
+  if (surveyLv0InFlight) return surveyLv0InFlight;
+  surveyLv0InFlight = (async () => {
+    try {
+      const res = await fetch(LEVEL_API_URL, {
+        method: "POST",
+        cache: "no-store",
+        credentials: "omit",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "issue_lv0" }),
+        signal: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(8000) : undefined,
+      });
+      const data = await res.json().catch(() => null);
+      const token = typeof data?.token === "string" ? data.token : "";
+      const code = typeof data?.member_number === "string" ? data.member_number : "";
+      if (!res.ok || data?.error || data?.level !== 0 || !/^[a-f0-9]{64}$/.test(token) || !/^[A-HJ-NP-Z2-9]{10}$/.test(code)) {
+        return { ok: false, status: res.status, error: String(data?.error || "") };
+      }
+      // 응답을 기다리는 동안 이 기기에 다른 회원 세션이 생겼다면 덮어쓰지 않는다.
+      if (hasLocalLevelSession()) return { ok: false, superseded: true };
+      try {
+        localStorage.setItem(MEMBER_SESSION_KEY, token);
+        localStorage.removeItem(LEVEL_SESSION_KEY);
+      } catch (_) {
+        return { ok: false, error: "STORAGE_UNAVAILABLE" };
+      }
+      try {
+        window.dispatchEvent(new Event("beagu:level-state-change"));
+        window.dispatchEvent(new CustomEvent("beagu:participation-authenticated", { detail: { token, level: 0, authKind: "personal", accountLevel: 0, provisional: false, memberNumber: code, createdLv0: true } }));
+      } catch (_) {
+        // 상태 배지 갱신 실패는 무시한다.
+      }
+      return { ok: true, token, memberNumber: code };
+    } catch (_) {
+      return { ok: false, error: "NETWORK" };
+    } finally {
+      surveyLv0InFlight = null;
+    }
+  })();
+  return surveyLv0InFlight;
+}
+
 function paintSubjectiveFeedback(box, value, prompt) {
   if (!box) return null;
   const f = buildSubjectiveFeedback(value, prompt);
@@ -974,6 +1026,7 @@ function mountSelfSurvey() {
       completedStages: [],
       awardedPoints: {},
       personalCode: null,
+      lv0Notice: "",
       levelUpQueue: [],
       saving: false,
       statusText: "",
@@ -1326,7 +1379,13 @@ function mountSelfSurvey() {
   }
 
   function noticeHtml() {
-    return state.notice ? `<p class="bss-resume-notice" role="status">↩ ${escapeHtmlText(state.notice)}</p>` : "";
+    const parts = [];
+    const lv0Line = state.lv0Notice || (state.personalCode && !(state.completedStages && state.completedStages.length)
+      ? `Lv.0 회원번호 ${state.personalCode}로 시작해요. 설문에서 얻는 경험치와 배구공이 이 번호에 쌓여요.`
+      : "");
+    if (lv0Line) parts.push(`<p class="bss-resume-notice" role="status">🪪 ${escapeHtmlText(lv0Line)}</p>`);
+    if (state.notice) parts.push(`<p class="bss-resume-notice" role="status">↩ ${escapeHtmlText(state.notice)}</p>`);
+    return parts.join("");
   }
 
   function renderSchool() {
@@ -1792,6 +1851,7 @@ function mountSelfSurvey() {
       state.step = -1;
       state.statusText = "";
       state.notice = "";
+      state.lv0Notice = "";
       clearAttention();
       if (res && res.level_up === true) {
         // v2.02.26 — 설문 중에는 축하 창을 띄우지 않고 모아 둔다(5단계 완료 뒤 순서대로).
@@ -2050,25 +2110,42 @@ function mountSelfSurvey() {
       .catch(() => {});
   })();
 
+  let startClickBusy = false;
   startBtn.addEventListener("click", async () => {
-    if (!hydrated) {
-      hydrated = true;
-      await hydrateFromServer();
-    }
-    if (!state.notice && (state.sessionId || state.step > 0 || Object.keys(state.answers || {}).length > 0)) {
-      if (!(state.stage === 1 && state.step === 0 && !state.school)) {
-        const def = STAGE_DEFS[state.stage] || STAGE_DEFS[1];
-        const where = state.step === -1
-          ? `${state.stage}단계 완료 화면`
-          : state.step === 0
-            ? "학교 선택"
-            : `${state.stage}단계 ${state.step}번 문항(${def.questions[state.step - 1] || ""})`;
-        state.notice = `이전 작성 내역을 불러왔습니다. ${where}부터 바로 이어서 진행합니다.`;
+    if (startClickBusy) return;
+    startClickBusy = true;
+    try {
+      // v2.02.33a: 비회원은 설문 시작과 동시에 Lv.0 회원번호를 자동으로 발급받아 로그인한다.
+      if (!hasLocalLevelSession()) {
+        setSaveState("Lv.0 회원번호를 준비하고 있어요…");
+        const issued = await ensureSurveyLv0Member();
+        if (issued && issued.ok && issued.token) {
+          state.personalCode = issued.memberNumber;
+          state.lv0Notice = `Lv.0 회원번호 ${issued.memberNumber}로 시작해요. 설문에서 얻는 경험치와 배구공이 이 번호에 쌓여요.`;
+          persist();
+        }
       }
+      if (!hydrated) {
+        hydrated = true;
+        await hydrateFromServer();
+      }
+      if (!state.notice && (state.sessionId || state.step > 0 || Object.keys(state.answers || {}).length > 0)) {
+        if (!(state.stage === 1 && state.step === 0 && !state.school)) {
+          const def = STAGE_DEFS[state.stage] || STAGE_DEFS[1];
+          const where = state.step === -1
+            ? `${state.stage}단계 완료 화면`
+            : state.step === 0
+              ? "학교 선택"
+              : `${state.stage}단계 ${state.step}번 문항(${def.questions[state.step - 1] || ""})`;
+          state.notice = `이전 작성 내역을 불러왔습니다. ${where}부터 바로 이어서 진행합니다.`;
+        }
+      }
+      enterFocus();
+      render();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } finally {
+      startClickBusy = false;
     }
-    enterFocus();
-    render();
-    window.scrollTo({ top: 0, behavior: "auto" });
   });
 
   // 창을 숨기거나 나가기 전에 임시저장

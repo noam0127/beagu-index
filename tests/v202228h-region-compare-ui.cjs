@@ -83,11 +83,12 @@ check('SQL 공개 뷰: all/sido/office만 · 공개 SELECT · 쓰기 회수', sq
 check('SQL은 all/sido/office 행만(필터 2곳) · school/size_band 행 없음', (sql.match(/group_type in \('all', 'sido', 'office'\)/g) || []).length === 2);
 
 // ── 4. statistics.html — 모드 탭 · 지역 작업영역 ─────────────────────────
-check('캐시 키: statistics-compare.js = v20261226-v202228h', html.includes('<script src="js/statistics-compare.js?v=20261226-v202228h"></script>'));
+check('캐시 키: statistics-compare.js = v20261228-v202233d', html.includes('<script src="js/statistics-compare.js?v=20261228-v202233d"></script>'));
 const compareSrc = 'js/beagu-region-compare-v1.js?v=' + sha(js).slice(0, 12);
-check('캐시 키: 지역 비교 스크립트의 파일 지문과 순서', html.includes('<script src="' + compareSrc + '"></script>') && html.indexOf('js/statistics-compare.js?v=20261226-v202228h') < html.indexOf(compareSrc));
+check('캐시 키: 지역 비교 스크립트의 파일 지문과 순서', html.includes('<script src="' + compareSrc + '"></script>') && html.indexOf('js/statistics-compare.js?v=20261228-v202233d') < html.indexOf(compareSrc));
+check('캐시 키: 비교 칸 확장 스크립트가 비교 스크립트 앞', html.includes('<script src="js/beagu-compare-slots-v1.js?v=20261228-v202233b"></script>') && html.indexOf('js/beagu-compare-slots-v1.js?v=20261228-v202233b') < html.indexOf('js/statistics-compare.js?v=20261228-v202233d'));
 check('구 캐시 키 v20261226-v202228g 없음', !html.includes('v20261226-v202228g'));
-check('지역 비교 CSS 연결 v20261226-v202228h', html.includes('<link rel="stylesheet" href="styles/beagu-region-compare-v1.css?v=20261226-v202228h">'));
+check('지역 비교 CSS 연결 v20261228-v202233b', html.includes('<link rel="stylesheet" href="styles/beagu-region-compare-v1.css?v=20261228-v202233b">'));
 check('모드 전환 탭: 학교 비교 | 지역 · 교육지원청 비교 (기본 학교 비교)', html.includes('id="compareModeSwitch"') && html.includes('id="compareModeSchool" aria-pressed="true">학교 비교</button>') && html.includes('id="compareModeRegion" aria-pressed="false">지역 · 교육지원청 비교</button>'));
 check('모드 탭 위치: 히어로 뒤 · 회원번호 카드 앞', html.indexOf('id="compareModeSwitch"') > html.indexOf('id="headingTitle"') && html.indexOf('id="compareModeSwitch"') < html.indexOf('id="compareLv1AuthPanel"'));
 check('모드 안내: 지역 통계는 로그인·레벨과 무관하게 누구나', html.includes('지역·교육지원청·전국 통계는 로그인·레벨과 무관하게 누구나 볼 수 있습니다'));
@@ -101,7 +102,7 @@ const wsStart = html.indexOf('<section id="regionCompareWorkspace"');
 const wsEnd = html.indexOf('<span id="snapshotLabel"', wsStart);
 const regionHtml = html.slice(wsStart, wsEnd);
 check('지역 영역에 🔒 잠금 표기 없음(Lv.0 공개)', !regionHtml.includes('🔒') && !regionHtml.includes('Lv.1부터') && !regionHtml.includes('Lv.2부터'));
-check('지역 공개 안내: 로그인 없이 누구나 · 195개 단위', regionHtml.includes('로그인 없이 누구나') && regionHtml.includes('195개 단위') && regionHtml.includes('최대 4개'));
+check('지역 공개 안내: 로그인 없이 누구나 · 195개 단위', regionHtml.includes('로그인 없이 누구나') && regionHtml.includes('195개 단위') && regionHtml.includes('최대 5개') && regionHtml.includes('비교 칸 확장권'));
 check('주의 문구 1: 연도 간 직접 비교 금지 · 2023·2024 문항 번호 다름 · 2026년에만', regionHtml.includes('연도 간 직접 비교 금지') && regionHtml.includes('문항 번호·보기·척도가 서로 다름') && regionHtml.includes('분야별지수는 2026년에만 있습니다'));
 check('주의 문구 2: 소표본(low_sample) — 5개교 미만/응답 15명 미만', regionHtml.includes('소표본(low_sample)') && regionHtml.includes('5개교 미만') && regionHtml.includes('응답 15명 미만'));
 check('주의 문구 3: 2023~2025 보기별 학교 평균 비율 · 응답자 수 가중 아님 · 상위 5개', regionHtml.includes('보기별 학교 평균 비율') && regionHtml.includes('응답자 수 가중 아님') && regionHtml.includes('상위 5개 보기만'));
@@ -128,7 +129,7 @@ check('CSS: 데스크탑 2단 그리드에서 모드 탭·지역 작업영역 �
 check('JS 구문 유효', (() => { new vm.Script(js); return true; })());
 check('JS 데이터 URL 2개만 · fetch 2회(디렉터리 + 문항 지연 로드)', js.includes("const DIRECTORY_URL = 'data/public-compare-region-directory-v1.json?v=protected-v1';") && js.includes("const QUESTIONS_URL = 'data/public-compare-region-questions-v1.json?v=protected-v1';") && (js.match(/\bfetch\(/g) || []).length === 2 && js.includes('fetch(DIRECTORY_URL') && js.includes('fetch(QUESTIONS_URL'));
 check('JS 인증·레벨·저장소 접근 없음(Lv.0 공개)', !/beagu-level-api|authLevel|localStorage|sessionStorage|supabase/i.test(js) && !js.includes('🔒'));
-check('JS 최대 4개 · 연도 [2026, 2025, 2024, 2023]', js.includes('const LIMIT = 4;') && js.includes('const YEARS = [2026, 2025, 2024, 2023];'));
+check('JS 기본 2칸 · 최대 5칸(스토어 확장) · 연도 [2026, 2025, 2024, 2023]', js.includes('const BASE_LIMIT = 2;') && js.includes('const MAX_LIMIT = 5;') && js.includes('const YEARS = [2026, 2025, 2024, 2023];'));
 check('JS URL 모드: ?mode=region · #region-compare · regions 파라미터', js.includes("params.get('mode') === 'region'") && js.includes("window.location.hash === '#region-compare'") && js.includes("url.searchParams.set('mode', 'region')") && js.includes("url.searchParams.set('regions'") && js.includes("new URLSearchParams(window.location.search).get('regions')"));
 check('JS 딥링크 보존: 디렉터리 로드 전 regions 파라미터 삭제 금지', js.includes("if (state.directoryStatus === 'ready') {") && js.indexOf("url.searchParams.set('regions'") > js.indexOf("if (state.directoryStatus === 'ready') {"));
 check('JS 히어로 전환: 지역을 + 나란히 비교 · 원복 보존', js.includes("document.createTextNode('지역을 ')") && js.includes("hero.heading.replaceChildren(...hero.nodes)"));

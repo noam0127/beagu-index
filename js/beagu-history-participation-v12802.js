@@ -52,7 +52,8 @@ function renderRegion(p,d){
  // v2.02.28i #113: 회전(스크롤) 연도 고르개 대신, 가운데 정렬한 선택 버튼으로 연도를 고른다.
  const filters=make('div','tc-ha-filter'),label=make('span','tc-ha-filter-label','연도'),group=make('div','tc-ha-years');
  group.setAttribute('role','group');group.setAttribute('aria-label','연도 선택');
- const years=d.years.slice().reverse(),buttons=years.map(y=>{const b=make('button','',y.year+'년');b.type='button';b.dataset.year=String(y.year);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>choose(y.year));group.append(b);return b;});
+ // v2.02.33d(석담님 지시 #132): 연도 버튼을 오래된 해부터 2023년→2024년→2025년 순으로 보여 준다(기본 선택 2023년).
+ const years=d.years.slice(),buttons=years.map(y=>{const b=make('button','',y.year+'년');b.type='button';b.dataset.year=String(y.year);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>choose(y.year));group.append(b);return b;});
  filters.append(label,group);p.append(filters);
  const c=panel(p);let selected=years[0].year;
  function choose(year){if(year===selected&&c.childElementCount)return;selected=year;buttons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.year)===year)));draw();}

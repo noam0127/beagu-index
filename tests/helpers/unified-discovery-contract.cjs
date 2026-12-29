@@ -25,6 +25,26 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.37 통합 배포: 보호(v2.02.35)와 비교 칸 확장(v2.02.33b) 병합 뒤 region feed 키(파일 sha12)를 되돌린다.
+ {const k='js/region-personal-feed-v1.js?v=11fd0fd016cf"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202237 region feed reference');h=h.replace(k,'js/region-personal-feed-v1.js?v=20261228-v202233d"');}}
+ // v2.02.34a 로컬 배치 37차: 주제 행 캐시 키만 되돌린다(뒤따르는 v202233d 단계가 이전 키로 다시 돌린다).
+ {const k='js/beagu-home-topic-rows-v1.js?v=20261229-v202234a"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202234a topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261228-v202233d"');}}
+ // v2.02.33d 로컬 배치 35차(#125·#129·#130): 주제 행·피드·지역 피드·승진 확정 추가 키와 새 교감 스크립트를 되돌린다.
+ {const s='<script defer src="js/vice-principals-2026-v1.js?v=20261228-v202233d"></script>\n';if(h.includes(s)){assert.equal(h.split(s).length,2,'single v202233d vice principals script');h=h.replace(s,'');}}
+ {const k='js/promotion-designation-extended-v1.js?v=20261228-v202233d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233d promotion extended reference');h=h.replace(k,'js/promotion-designation-extended-v1.js?v=20261228-v202233"');}}
+ {const k='js/personal-discovery-ui-v1.js?v=20261228-v202233d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233d personal feed reference');h=h.replace(k,'js/personal-discovery-ui-v1.js?v=20261228-v202231f"');}}
+ {const k='js/beagu-home-topic-rows-v1.js?v=20261228-v202233d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233d topic rows reference');h=h.replace(k,'js/beagu-home-topic-rows-v1.js?v=20261228-v202231f"');}}
+ {const k='js/region-personal-feed-v1.js?v=20261228-v202233d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233d region feed reference');h=h.replace(k,'js/region-personal-feed-v1.js?v=0f0a88b60b18"');}}
+ {const k='styles/beagu-region-honor-v1.css?v=20261228-v202233d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233d region honor css reference');h=h.replace(k,'styles/beagu-region-honor-v1.css?v=20261215-season-r1"');}}
+ {const k='js/beagu-region-honor-v1.js?v=20261228-v202233d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233d region honor js reference');h=h.replace(k,'js/beagu-region-honor-v1.js?v=20261215-season-r1"');}}
+ {const k='js/school-likes-v1.js?v=20261228-v202233d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233d school likes reference');h=h.replace(k,'js/school-likes-v1.js?v=20261216-discovery-plus-r1"');}}
+ {const k='js/beagu-home-school-search-v1.js?v=20261228-v202233d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233d home school search reference');h=h.replace(k,'js/beagu-home-school-search-v1.js?v=20261222-recent-terms-r1"');}}
+ {const k='js/beagu-bolly-widget-v1.js?v=20261228-v202233d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233d bolly widget reference');h=h.replace(k,'js/beagu-bolly-widget-v1.js?v=20261228-v202233b"');}}
+ // v2.02.33b 로컬 배치 33차: home 의 피드카드 꾸미기 스타일시트·스크립트 한 줄씩을 먼저 되돌린다(뒤 단계 역순 적용).
+ {const l='<link rel="stylesheet" href="styles/beagu-feed-card-deco-v1.css?v=20261228-v202233b">\n';if(h.includes(l)){assert.equal(h.split(l).length,2,'single batch33 feed deco stylesheet');h=h.replace(l,'');}}
+ {const s='<script defer src="js/beagu-feed-card-deco-v1.js?v=20261228-v202233b"></script>\n';if(h.includes(s)){assert.equal(h.split(s).length,2,'single batch33 feed deco script');h=h.replace(s,'');}}
+ // v2.02.33a 로컬 배치 32차: home 회원번호 찾기 팝업 스크립트 캐시 키를 20261228-v202233b로 올렸다 — 이전 키로 되돌린다.
+ {const k='js/beagu-member-fix-popup-v1.js?v=20261228-v202233b"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233a member-fix-popup reference');h=h.replace(k,'js/beagu-member-fix-popup-v1.js?v=20261228-v202233"');}}
  // v2.02.33 핫픽스: home 회원번호 찾기 팝업 스크립트 캐시 키를 20261228-v202233으로 올렸다 — 이전 키로 되돌린다.
  {const k='js/beagu-member-fix-popup-v1.js?v=20261228-v202233"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202233 member-fix-popup reference');h=h.replace(k,'js/beagu-member-fix-popup-v1.js?v=20261228-v202232b"');}}
  // v2.02.32b 로컬 배치 31차: home 회원번호 찾기 팝업 스크립트 캐시 키를 20261228-v202232b로 올렸다 — 이전 키로 되돌린다.

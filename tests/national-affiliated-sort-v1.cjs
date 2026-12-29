@@ -96,7 +96,7 @@ function reader(tier=2){
  const state={token:'a'.repeat(64),resolve:null};
  const context=vm.createContext({window:{},URLSearchParams,location:{hash:'#region-detail=national'},localStorage:{getItem:()=>state.token},requests:[],
   api:async(action,payload)=>{context.requests.push({action,payload});return new Promise(resolve=>{state.resolve=resolve;});}});
- vm.runInContext(`let session='${state.token}',key='beagu-level-session-v1',authGeneration=0,viewerTier=${tier};\n`+fragment,context);
+ vm.runInContext(`let session='${state.token}',key='beagu-level-session-v1',memberKey='beagu-member-login-session-v2',storedToken=()=>localStorage.getItem(key)||localStorage.getItem(memberKey)||'',authGeneration=0,viewerTier=${tier};\n`+fragment,context);
  return {context,state,read:context.window.BeaguNationalRank.read};
 }
 

@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.02.36",
-  "name": "별빛 사이로 달리는 코트",
-  "summary": "별빛 사이로 달리는 코트 · 별빛교직에서 학교 난이도에 따라 평소와 고비 때의 탄막이 달라집니다. 지민·현우·민서·은정 선생님 중 한 명을 고르고 ＋ 표시가 있는 커피·간식·교권 보호막·방학을 주워 정년까지 달려 보세요. 기존 티쳐런과 공식 보상은 그대로입니다.",
-  "branch": "dev/v202236-starlight-patterns",
+  "version": "v2.02.37",
+  "name": "별빛 관현악이 흐르는 코트",
+  "summary": "별빛 관현악이 흐르는 코트 · 별빛교직에 190초 관현악 반주와 다섯 난이도(쉬움·보통·어려움·매우 어려움·극한), 교직생활 패턴 20종을 더했습니다. 난이도별 탄막·아이템·점수 계약은 기존 티쳐런·보상과 분리되고, 음악이 막혀도 게임은 그대로 진행됩니다.",
+  "branch": "release/v2.02.37",
   "baseline": {
-    "version": "v2.02.35",
-    "sha": "9a49827d8b172f34ff200b73f9171b4d72782b1d"
+    "version": "v2.02.36",
+    "sha": "01d4dd33690deeda56e659bdf07da52987cf80fa"
   },
-  "scope_type": "teacher-run-starlight-local",
+  "scope_type": "integrated-local-batch-starlight",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",

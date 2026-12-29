@@ -44,7 +44,7 @@
     return '<g class="bolly-eye"><circle cx="47" cy="59" r="3.8" fill="#4a3f30"/><circle cx="73" cy="59" r="3.8" fill="#4a3f30"/><circle cx="48.4" cy="57.5" r="1.3" fill="#fff"/><circle cx="74.4" cy="57.5" r="1.3" fill="#fff"/></g>';
   }
   // v2.02.32b(석담님 2026-12-28 IMG_7755): 생각 중(is-thinking / bolly-thinking)에만 펼쳐지는 작은 노트북 — 기본 볼리·스킨 모두 같은 모양.
-  var LAPTOP_SVG = '<g class="bolly-laptop" aria-hidden="true"><g class="beagu-bw-laptop-inner bolly-laptop-inner"><rect x="43" y="78" width="34" height="20" rx="4" fill="#3b5578" stroke="#17325c" stroke-width="2.2"/><rect x="46.8" y="81.8" width="26.4" height="12.4" rx="1.8" fill="#e6f4ff"/><g fill="none" stroke="#2c6bd1" stroke-width="1.8" stroke-linecap="round"><path class="beagu-bw-code-line bolly-code-line b1" d="M50 85h9"/><path class="beagu-bw-code-line bolly-code-line b2" d="M50 88.5h15"/><path class="beagu-bw-code-line bolly-code-line b3" d="M50 92h7"/></g><path d="M39 98h42l4.8 5a1.8 1.8 0 0 1-1.4 2.4H35.6a1.8 1.8 0 0 1-1.4-2.4z" fill="#eef3fa" stroke="#17325c" stroke-width="2" stroke-linejoin="round"/></g></g>';
+  var LAPTOP_SVG = '<g class="bolly-laptop" aria-hidden="true"><g class="beagu-bw-laptop-inner bolly-laptop-inner"><path d="M36.5 66h47a5 5 0 0 1 4.9 4.3l5.6 26.1a4 4 0 0 1-3.9 4.9H31.9a4 4 0 0 1-3.9-4.9l5.6-26.1A5 5 0 0 1 36.5 66z" fill="#3b5578" stroke="#17325c" stroke-width="2.2" stroke-linejoin="round"/><g fill="none" stroke="#8fc4ff" stroke-width="2" stroke-linecap="round"><path class="beagu-bw-code-line bolly-code-line b1" d="M45 72.5h11"/><path class="beagu-bw-code-line bolly-code-line b2" d="M45 76.5h18"/><path class="beagu-bw-code-line bolly-code-line b3" d="M45 80.5h7"/></g><circle cx="65" cy="91" r="5.2" fill="#eef3fa" stroke="#17325c" stroke-width="1.4"/><path d="M60 89.6c3.3 2.3 6.7 2.3 10 0M65 86.2c-1.5 3.1-1.5 6.2 0 9.3" fill="none" stroke="#3b5578" stroke-width="1.2" stroke-linecap="round"/><path d="M29.5 99.5h61l5.2 6.3a2.3 2.3 0 0 1-1.8 3.8H26.1a2.3 2.3 0 0 1-1.8-3.8z" fill="#eef3fa" stroke="#17325c" stroke-width="2" stroke-linejoin="round"/></g></g>';
   function mouth(kind) {
     if (kind === 'big') return '<path d="M50 70 Q60 83 70 70 Q60 74 50 70Z" fill="#4a3f30"/>';
     if (kind === 'o') return '<ellipse cx="60" cy="73" rx="5" ry="6" fill="#4a3f30"/>';
@@ -84,12 +84,57 @@
   function expressionFromFace(href) {
     var h = String(href || '');
     if (/think/.test(h)) return 'thinking';
-    if (/happy|wink|spark/.test(h)) return 'happy';
+    if (/happy|wink|spark|laugh/.test(h)) return 'happy';
     if (/comfort|hug|soft/.test(h)) return 'comfort';
     if (/toss/.test(h)) return 'toss';
     return 'idle';
   }
   var applied = new WeakSet();
+  // v2.02.34a(로컬 배치 37차): 스킨 적용 시 페이지의 <svg> 안에 <svg>를 다시 넣으면(중첩 svg)
+  // 스케일이 한 번 더 먹어 아바타가 작게 어긋나 그려진다. svgString()의 바깥 <svg>는 벗겨 내고
+  // 안쪽 그림만 페이지 <svg>(viewBox 0 0 120 120)에 옮겨 그린다. 표정(#bolly-face href 변경)은
+  // 원래 use 노드를 MutationObserver로 지켜보다가 다시 그리고, 기본 볼리로 돌아오면 원래 노드를 그대로 되돌린다.
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var avatarStates = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function skinFragment(d, skinId, expression) {
+    var holder = d.createElementNS(SVG_NS, 'svg');
+    holder.innerHTML = svgString(skinId, expression);
+    var rootSvg = holder.firstChild, frag = d.createDocumentFragment();
+    while (rootSvg && rootSvg.firstChild) frag.appendChild(rootSvg.firstChild);
+    return frag;
+  }
+  function bindAvatar(svgEl) {
+    if (!svgEl || !avatarStates) return null;
+    var st = avatarStates.get(svgEl);
+    if (st) return st;
+    st = { base: Array.prototype.slice.call(svgEl.childNodes), use: null, observer: null, rendered: null };
+    for (var i = 0; i < st.base.length; i++) {
+      var n = st.base[i];
+      if (n && n.nodeType === 1 && n.id === 'bolly-face') { st.use = n; break; }
+    }
+    avatarStates.set(svgEl, st);
+    if (st.use && typeof MutationObserver === 'function') {
+      st.observer = new MutationObserver(function () {
+        var sk = current();
+        if (sk === 'bolly_base') return;
+        paintAvatar(svgEl, st, sk, expressionFromFace(st.use.getAttribute('href')));
+      });
+      st.observer.observe(st.use, { attributes: true, attributeFilter: ['href'] });
+    }
+    return st;
+  }
+  function paintAvatar(svgEl, st, skin, expression) {
+    svgEl.textContent = '';
+    svgEl.appendChild(skinFragment(root.document, skin, expression));
+    st.rendered = skin;
+    svgEl.classList.add('beagu-bolly-skin-active');
+  }
+  function restoreAvatar(svgEl, st) {
+    svgEl.textContent = '';
+    for (var i = 0; i < st.base.length; i++) svgEl.appendChild(st.base[i]);
+    st.rendered = null;
+    svgEl.classList.remove('beagu-bolly-skin-active');
+  }
   function applyAvatar(svgEl, host) {
     if (!svgEl || !svgEl.parentNode) return;
     if (host && applied.has(host)) return;
@@ -112,8 +157,17 @@
     var skin = current();
     var avatarSvg = d.querySelector('#bolly-avatar > svg');
     if (avatarSvg) {
-      avatarSvg.classList.toggle('beagu-bolly-skin-active', skin !== 'bolly_base');
-      if (skin !== 'bolly_base') { avatarSvg.innerHTML = svgString(skin, 'idle'); }
+      var st = bindAvatar(avatarSvg);
+      if (skin === 'bolly_base') {
+        if (st) restoreAvatar(avatarSvg, st);
+        else avatarSvg.classList.remove('beagu-bolly-skin-active');
+      } else if (st) {
+        paintAvatar(avatarSvg, st, skin, expressionFromFace(st.use ? st.use.getAttribute('href') : ''));
+      } else {
+        avatarSvg.textContent = '';
+        avatarSvg.appendChild(skinFragment(d, skin, 'idle'));
+        avatarSvg.classList.add('beagu-bolly-skin-active');
+      }
     }
     var fabAnim = d.querySelector('#beaguBwFab .beagu-bw-anim');
     if (fabAnim) { fabAnim.innerHTML = svgString(skin === 'bolly_base' ? 'bolly_base' : skin, 'idle'); fabAnim.dataset.bollySkin = skin; }

@@ -54,6 +54,17 @@
     { id: 'bolly_sage', name: '세이지 플로럴 볼리', tagline: '차분한 세이지 민트 · 작은 꽃잎과 잎사귀', price_points: 120 },
     { id: 'bolly_gold', name: '골드 문라이트 볼리', tagline: '크림·샴페인 골드 · 초승달과 우아한 안경', price_points: 150 }
   ]).filter(function (x) { return x && x.id; }).map(function (x) { return { id: x.id, name: x.name, tagline: x.tagline, price_points: x.price_points }; });
+  // v2.02.33b(로컬 배치 33차) 신규 스토어 3종 — 가격·보유·적용의 권위는 서버(store_items_v1).
+  //  ① 비교 칸 확장권(공용 · 2→5칸 · 1칸 80개 · 최대 3회)  ② 볼리 질문권(보관형 · +5회 · 30개)
+  //  ③ 피드카드 은은한 꾸미기 3종(7일 · 50/50/80개) — 2차 은은한 시안(card-deco-preview-subtle.png) 기준.
+  var compareSlot = { id: 'compare_slot', kind: 'compare_slot', name: '비교 칸 확장권', tagline: '학교·지역 비교 공용 · +1칸씩 최대 5칸', price_points: 80, max_unlocks: 3 };
+  var questionTicket = { id: 'question_ticket', kind: 'question_ticket', name: '볼리 질문권', tagline: '보관 후 사용 · 오늘 볼리 질문 한도 +5회', price_points: 30, bonus: 5 };
+  var feedDecos = [
+    { id: 'feed_deco_ribbon', kind: 'feed_card_deco', name: '은은한 리본', tagline: '모두의 피드 카드 모서리에 얇은 새틴 리본 · 7일', price_points: 50, days: 7, previewTitle: '은은한 리본' },
+    { id: 'feed_deco_sparkle', kind: 'feed_card_deco', name: '은은한 반짝임', tagline: '작은 별 포인트와 미세한 빛 결 테두리 · 7일', price_points: 50, days: 7, previewTitle: '은은한 반짝임' },
+    { id: 'feed_deco_gold', kind: 'feed_card_deco', name: '은은한 샴페인 골드', tagline: '리본과 빛 결을 함께 · 모두의 피드 7일', price_points: 80, days: 7, previewTitle: '은은한 샴페인 골드' }
+  ];
+  function feedDeco(id) { for (var i = 0; i < feedDecos.length; i++) if (feedDecos[i].id === id) return feedDecos[i]; return null; }
   function sortedBollySkins() { return bollySkins.slice().sort(function (a, b) { return b.price_points - a.price_points; }); }
   function bollySkin(id) { for (var i = 0; i < bollySkins.length; i++) if (bollySkins[i].id === id) return bollySkins[i]; return null; }
   var byId = {};
@@ -72,13 +83,17 @@
     };
   }
   root.BeaguStoreCatalog = Object.freeze({
-    version: 'v2.02.31a',
+    version: 'v2.02.33b',
     designs: designs,
     sortedDesigns: sortedDesigns,
     design: design,
     bollySkins: bollySkins,
     sortedBollySkins: sortedBollySkins,
     bollySkin: bollySkin,
+    compareSlot: compareSlot,
+    questionTicket: questionTicket,
+    feedDecos: feedDecos,
+    feedDeco: feedDeco,
     ebooks: ebooks,
     defaultPng: defaultPng
   });

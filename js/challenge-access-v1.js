@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const SESSION_KEY='beagu-level-session-v1';
+  const MEMBER_SESSION_KEY='beagu-member-login-session-v2'; // v2.02.33c(배치 34차): 회원증과 같이 두 저장 키를 모두 읽는다
   const endpoint=`${SUPABASE_URL}/functions/v1/beagu-level-api`;
   const panel=document.getElementById('challengeAccessPanel');
   const form=document.getElementById('challengeAccessForm');
@@ -16,10 +17,15 @@
   let requestSerial=0;
 
   const session=()=>{
-    try{return localStorage.getItem(SESSION_KEY)||'';}catch(_){return '';}
+    try{return localStorage.getItem(SESSION_KEY)||localStorage.getItem(MEMBER_SESSION_KEY)||'';}catch(_){return '';}
   };
-  const clearSaved=()=>{
-    try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem('beagu-login-code-mask-v1');}catch(_){}
+  // v2.02.33c: 지금 확인하던 토큰과 같은 저장 키만 지운다(다른 키의 살아 있는 세션은 건드리지 않음).
+  const clearSaved=(tok='')=>{
+    try{
+      if(!tok||localStorage.getItem(SESSION_KEY)===tok)localStorage.removeItem(SESSION_KEY);
+      if(!tok||localStorage.getItem(MEMBER_SESSION_KEY)===tok)localStorage.removeItem(MEMBER_SESSION_KEY);
+      sessionStorage.removeItem('beagu-login-code-mask-v1');
+    }catch(_){}
   };
   const save=(token)=>{
     try{localStorage.setItem(SESSION_KEY,token);}catch(_){}
@@ -136,7 +142,7 @@
       const result=await api('verify',{},token);
       if(serial!==requestSerial||session()!==token)return;
       if(!isLevelOne(result)){
-        if(!isValidMemberSession(result))clearSaved();
+        if(!isValidMemberSession(result))clearSaved(token);
         lock('Lv.1 인증이 필요합니다.');
         return;
       }
@@ -144,7 +150,7 @@
     }catch(error){
       if(serial!==requestSerial||session()!==token)return;
       if(error.status===401||error.status===403){
-        clearSaved();
+        clearSaved(token);
         lock('인증이 만료되었습니다. 회원번호를 입력해 주세요.');
       }else{
         lock('인증 상태를 확인할 수 없습니다. 기존 인증은 유지됩니다. 연결을 확인하고 다시 시도해 주세요.',true);
@@ -193,7 +199,7 @@
     }
   });
   window.addEventListener('storage',event=>{
-    if(event.key!==SESSION_KEY&&event.key!==null)return;
+    if(event.key!==SESSION_KEY&&event.key!==MEMBER_SESSION_KEY&&event.key!==null)return;
     if(session()===activeToken)return;
     ++requestSerial;lock('');if(session())void verifyStored();
   });

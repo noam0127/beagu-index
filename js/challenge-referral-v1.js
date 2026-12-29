@@ -28,6 +28,10 @@
 
   const endpoint = SUPABASE_URL + '/functions/v1/beagu-referral-link-v1';
   const sessionKey = 'beagu-level-session-v1';
+  const memberSessionKey = 'beagu-member-login-session-v2';
+  // v2.02.33c(배치 34차 #117·#120): 회원증과 같이 두 저장 키를 모두 읽는다(Lv.0 저장 키에 있던 승급 회원 포함).
+  const tokenNow = () => { try { return localStorage.getItem(sessionKey) || localStorage.getItem(memberSessionKey) || ''; } catch (_) { return ''; } };
+  const levelApi = SUPABASE_URL + '/functions/v1/beagu-level-api';
   const deviceKey = 'beagu-referral-device-secret-v1';
   let active = false;
   let generation = 0;
@@ -71,9 +75,9 @@
     // A Lv.1 session upgraded through verified referrals may retain its earned card.
     let upgradedFromLv1=false;
     try{const saved=JSON.parse(sessionStorage.getItem('beagu-login-code-mask-v1')||'null');upgradedFromLv1=saved?.token===activeToken&&saved.level===1;}catch(_){}
-    const limit=get('inviteLimit'),steps=get('courtLevels');
+    const steps=get('courtLevels');
     const current=account3?3:verifiedLoginLevel>=2||upgraded?2:verifiedLoginLevel===1?1:0;
-    if(limit)limit.textContent=['없음','3회','15회','30회'][current];
+    // v2.02.33c(배치 34차 · 석담님 지시 #117): 초대 한도 표시(3회·15회·30회) 삭제 — 초대 한도 없음.
     if(steps){
       Array.from(steps.children).forEach((step,i)=>{
         step.dataset.state=i<current?'달성':i===current?'현재':'잠금';
@@ -145,7 +149,7 @@
   async function load(detail) {
     if (!active) return;
     const seq = ++generation;
-    const token = localStorage.getItem(sessionKey) || '';
+    const token = tokenNow();
     if (!/^[a-f0-9]{64}$/.test(token)||token!==activeToken) return;
     if (!detail || typeof detail.visitor !== 'string' ||
         typeof detail.code !== 'string') return;
@@ -162,9 +166,9 @@
           ...(!detail.bound?{deviceSecret:(()=>{try{return deviceSecret();}catch{return '';}})()}:{})
         })
       });
-      if (!active || seq !== generation || localStorage.getItem(sessionKey)!==token) return;
+      if (!active || seq !== generation || tokenNow()!==token) return;
       const payload = await response.json().catch(() => ({}));
-      if (!active || seq !== generation || localStorage.getItem(sessionKey)!==token) return;
+      if (!active || seq !== generation || tokenNow()!==token) return;
       if (response.status === 503 && payload.error === 'REFERRAL_NOT_READY') {
         if(detail.bound===true){reset();window.dispatchEvent(new CustomEvent('beagu:referral-status-changed',{detail:{verified:false}}));}
         else clearUnverifiedGratitude();
@@ -197,7 +201,7 @@
       lastReferrals=count;countKnown=true;
       renderState(promoted,count);
       if (newlyPromoted) window.dispatchEvent(new Event('beagu:level-state-change'));
-      if(!active||seq!==generation||localStorage.getItem(sessionKey)!==token)return;
+      if(!active||seq!==generation||tokenNow()!==token)return;
       progress.hidden=true;
       progress.textContent = promoted?'Lv.2 달성 · 누적 유효 추천 '+count.toLocaleString('ko-KR')+'건':'유효한 추천 '+count.toLocaleString('ko-KR')+' / 1건 · '+(count>=1?'활성화 확인 중':'1건부터 Lv.2 활성화');
       const snapshot=(detail.bound?'bound:':'device:')+(promoted?'2':'1')+':'+count;
@@ -213,7 +217,7 @@
           ? '동료의 설문 참여가 확인되면 추천이 누적됩니다.'
           : '동료에게 링크를 보내 1명 이상 참여하면 Lv.2로 레벨업됩니다.';
     } catch (error) {
-      if (!active || seq !== generation || localStorage.getItem(sessionKey)!==token) return;
+      if (!active || seq !== generation || tokenNow()!==token) return;
       if(error?.status===401||error?.status===403||detail.bound===true){reset();window.dispatchEvent(new CustomEvent('beagu:referral-status-changed',{detail:{verified:false}}));}
       else {if(countHint&&lastSnapshot)countHint.textContent='마지막으로 확인된 실적 · 새로고침 필요';clearUnverifiedGratitude();}
       if(retry)retry.hidden=false;
@@ -224,7 +228,7 @@
   }
   retry?.addEventListener('click',()=>{if(active&&lastIdentity)void load(lastIdentity)});
   copyButton.addEventListener('click', async () => {
-    if (!active || !currentLink || localStorage.getItem(sessionKey)!==activeToken) return;
+    if (!active || !currentLink || tokenNow()!==activeToken) return;
     try {
       await navigator.clipboard.writeText(currentLink);
       status.textContent = '전용 조사 링크를 복사했습니다.';
@@ -235,9 +239,9 @@
     }
   });
   share?.addEventListener('click',async()=>{
-    if(!active||!currentLink||localStorage.getItem(sessionKey)!==activeToken)return;
+    if(!active||!currentLink||tokenNow()!==activeToken)return;
     const url=currentLink,token=activeToken;
-    const stillCurrent=()=>active&&currentLink===url&&activeToken===token&&localStorage.getItem(sessionKey)===token;
+    const stillCurrent=()=>active&&currentLink===url&&activeToken===token&&tokenNow()===token;
     const text='2026 배구지수 조사에 함께해 주세요!\n\n선생님들의 참여로 전국 초등학교의 근무환경을 함께 기록하고 있습니다.\n\n아래 링크를 통해 조사에 참여하실 수 있습니다.\n\n'+url;
     try{
       if(!navigator.clipboard?.writeText)throw Error('UNAVAILABLE');
@@ -251,12 +255,12 @@
       status.textContent='공유 문구를 선택했습니다. 직접 복사해 주세요.';
     }
   });
-  window.addEventListener('beagu:challenge-access-granted', () => {const token=localStorage.getItem(sessionKey)||'';if(token!==activeToken){lastIdentity=null;activeToken=token;reset();}active=true;renderState(upgraded,lastReferrals);});
+  window.addEventListener('beagu:challenge-access-granted', () => {const token=tokenNow();if(token!==activeToken){lastIdentity=null;activeToken=token;reset();}active=true;renderState(upgraded,lastReferrals);});
   window.addEventListener('beagu:challenge-access-revoked', () => {
     active = false; activeToken=''; lastIdentity = null; reset();
   });
   window.addEventListener('beagu:challenge-verified-level-changed',()=>{
-    if(!active||localStorage.getItem(sessionKey)!==activeToken)return;
+    if(!active||tokenNow()!==activeToken)return;
     const before=certificate?.dataset.level;
     renderState(upgraded,lastReferrals);
     if(before!==certificate?.dataset.level)window.dispatchEvent(new Event('beagu:referral-status-changed'));
@@ -265,6 +269,32 @@
   window.addEventListener('beagu:identity-ready', e => {void load(e.detail);});
   // v2.02.25: 2026 챌린지 참여 기록을 확인할 수 없는 회원번호면 참여 인증서 발급이 막힌다(403 등).
   // 그때 링크·추천 횟수가 '불러오고 있어요'/'확인 중'에서 멈추지 않도록 이유와 다음 길을 보여 준다.
+  // v2.02.33c(배치 34차 #117·#120): 2026 챌린지 참여 기록(레거시 visitor·identity)이 없는 개인 회원도
+  // 회원증과 같은 회원번호 기반 설문 초대 링크(beagu-level-api referral_code)를 「나의 전용 조사 링크」로 받는다.
+  async function loadMemberInvite(token) {
+    try {
+      const res = await fetch(levelApi, {
+        method: 'POST', cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'X-Beagu-Session': token },
+        body: JSON.stringify({ action: 'referral_code', issue: true })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data || data.ok === false) return '';
+      const code = typeof data.code === 'string' ? data.code : '';
+      return /^[A-HJ-NP-Z2-9]{10}$/.test(code) ? code : '';
+    } catch (_) { return ''; }
+  }
+  function showMemberInvite(code) {
+    currentLink = 'https://baeguindex.com/participate.html?ref=' + encodeURIComponent(code);
+    linkField.value = currentLink;
+    linkField.hidden = false;
+    copyButton.hidden = false;
+    copyButton.disabled = false;
+    if (share) { share.hidden = false; share.disabled = false; }
+    if (retry) retry.hidden = true;
+    panel.dataset.state = 'member_link';
+    status.textContent = '동료가 이 링크로 2026 조사에 참여하면 유효 추천으로 확인돼요.';
+  }
   window.addEventListener('beagu:identity-unavailable', () => {
     if(!active)return;
     ++generation;
@@ -279,6 +309,17 @@
     if(stateLabel){stateLabel.hidden=true;stateLabel.textContent='';}
     referralCount.textContent='—';
     panel.dataset.state='unavailable';
+    const token = tokenNow();
+    const seq = generation;
+    if (token === activeToken && /^[a-f0-9]{64}$/.test(token)) {
+      status.textContent = '회원번호 설문 초대 링크를 준비하고 있어요.';
+      void loadMemberInvite(token).then((code) => {
+        if (!active || seq !== generation || tokenNow() !== token) return;
+        if (code) { showMemberInvite(code); return; }
+        status.textContent='이 회원번호로는 2026 챌린지 참여 기록을 확인할 수 없어 전용 조사 링크를 만들 수 없어요. 2026 조사에 참여한 회원번호로 인증하시거나, 회원증에서 내 초대 링크를 확인해 주세요.';
+      });
+      return;
+    }
     status.textContent='이 회원번호로는 2026 챌린지 참여 기록을 확인할 수 없어 전용 조사 링크를 만들 수 없어요. 2026 조사에 참여한 회원번호로 인증하시거나, 회원증에서 내 초대 링크를 확인해 주세요.';
   });
   window.addEventListener('focus', () => {

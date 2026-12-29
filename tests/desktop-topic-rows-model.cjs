@@ -92,7 +92,16 @@ for(const [id,key,dir]of[['school-male-high','male_teacher_ratio',1],['school-ma
  assert.ok(values.every((v,i)=>!i||dir*(values[i-1]-v)>=0),id+' ordered by 2026 ratio');
  assert.match(topic(id).description,/2026년 학교알리미 공시/);
 }
-assert.match(topic('school-male-high').description,/분모는 전체 교원 수/);
+assert.match(topic('school-male-high').description,/초등 정교사 가운데 남자 선생님 비율/);
+assert.match(topic('school-male-high').description,/분모는 초등 정교사 수/);
+assert.ok(!topic('school-male-high').description.includes('전체 교원 수'),'school-male-high denominator is elementary certified teachers');
+assert.ok(!topic('school-male-low').description.includes('전체 교원 수'),'school-male-low denominator is elementary certified teachers');
+const mixTopic=t34.find(t=>t.id==='region-teacher-mix');
+if(mixTopic){
+ assert.ok(!mixTopic.description.includes('전체 교원 수'),'region-teacher-mix denominator is elementary certified teachers');
+ assert.match(mixTopic.description,/2급 자격 교사 수 ÷ 초등 정교사 수/);
+ assert.match(mixTopic.description,/학교마다 같은 비중으로 평균/);
+}
 assert.match(topic('school-male-high').description,/구성을 확인/);
 assert.match(topic('school-second-high').description,/기피학교 분류가 아니며/);
 assert.match(topic('school-second-high').description,/전보 선호를 측정한 값이 아니/);

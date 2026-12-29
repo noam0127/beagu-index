@@ -53,7 +53,9 @@ const fmt=(n,max=100000)=>finite(n,max)?n.toLocaleString('ko-KR',{maximumFractio
 const visible=()=>!doc.hidden&&doc.documentElement.dataset.unifiedSchoolFeed!=='0';
 // v2.02.30b: 좁은 화면에서는 게임 기록 스냅숏을 기다리지 않고 참여 훈장만으로 첫 카드를 그린다.
 const narrowLayout=()=>{try{const m=root.BeaguMobileLayout||(typeof root.matchMedia==='function'?root.matchMedia('(max-width:768px)'):null);return m?.matches===true;}catch{return false;}};
-const token=()=>{try{const t=localStorage.getItem('beagu-level-session-v1');return /^[a-f0-9]{64}$/.test(t||'')?t:'';}catch{return '';}};
+// v2.02.33d(#129): 승급한 회원은 세션이 beagu-member-login-session-v2 에 있다 — 두 저장 키를 모두 읽는다.
+const MEMBER_SESSION_KEY='beagu-member-login-session-v2';
+const token=()=>{try{const t=localStorage.getItem('beagu-level-session-v1')||localStorage.getItem(MEMBER_SESSION_KEY)||'';return /^[a-f0-9]{64}$/.test(t)?t:'';}catch{return '';}};
 let serial=0,rows=[],filtered=[],cursor=0,filter='all',level=0,activeToken='',observedToken='',busy=false,assetPromise=null,controller=null,seen=new Set(),currentInput=null,io=null,observeFrame=null,lastBadge=null;
 let paintSerial=0,batchController=null,batchTail=Promise.resolve(),queued=0,activeEdition=null,publicHistoryRead=null,publicHistory=null,protectedNotice='';
 let likeRankingCache=null,likeRankingAt=0,likeRankingFlight=null;
@@ -89,6 +91,8 @@ function clearProtected(){serial++;controller?.abort();controller=null;stopObser
 const PROMOTION_LABELS={도서:'도서지역',벽지:'벽지지역',접적:'접적지역'};
 function decoratePromotion(card,row){
  if(!row?.id)return card;
+ // v2.02.33d(#124): 지표 순위 행 카드에는 승진가산점 꼬리표를 달지 않는다(행의 순위 기준과 어긋난 꼬리표 방지).
+ if(row.hidePromotionTag)return card;
  const map=root.BeaguHomeTopicRows?.promotionDesignation;
  const designation=row.promotionDesignation||(map&&Object.prototype.hasOwnProperty.call(map,row.id)?map[row.id]:'');
  // v2.02.31f: Lv.1 이상에게만 승진가산점 확정 추가 자료(연구학교 🔬26/🔬27 · 교육실습 🎓 · 추가 지역가산점)를 붙인다.
@@ -309,7 +313,7 @@ function publishTopicRows(keep){
    if(level>0&&(!signed||signed!==activeToken||signed!==token())){void refresh();return {added:0,remaining:0};}
    if(queued>=2||busy)return {added:0,remaining:remaining(pool),busy:true};
    const cards=[],take=Math.max(1,Math.min(12,Math.floor(count)||4));
-   while(pool.cursor<pool.entries.length&&cards.length<take){const row=pool.entries[pool.cursor++];if(seen.has(row.id))continue;seen.add(row.id);const el=card(row);grid.append(el,target);cards.push({id:row.id,row,card:el});}
+   while(pool.cursor<pool.entries.length&&cards.length<take){const row=pool.entries[pool.cursor++];if(seen.has(row.id))continue;seen.add(row.id);const el=card(shelves.promotionRankedSkip?.has?.(id)?{...row,hidePromotionTag:true}:row);grid.append(el,target);cards.push({id:row.id,row,card:el});}
    enqueue(cards);return {added:cards.length,remaining:remaining(pool)};
   }
  },keep===true);
@@ -428,6 +432,13 @@ async function refresh(){clearProtected();const seq=serial;host.hidden=!visible(
   // 늦게 도착하면 저장한 뒤 주제 행을 조용히 다시 발행한다(넓은 화면).
   const likeRanking=likeRankingCache;
   currentInput={directory,basics,historyIndex,honors:awardIndex,likeRanking,promotionExtended};const args={directory,basics,historyIndex,history:h,level,seed:recommendationSeed(),protectedMatches:protectedRows.matches,promotionExtended};
+  // v2.02.33d(#125): Lv.1 이상이면 교감 2명 이상 학교 지도(beagu-level-api vice_principals_2026)도 받아 추천피드 주제 행에 넣는다.
+  if(level>=1&&root.BeaguVicePrincipals2026){
+   try{await Promise.race([root.BeaguVicePrincipals2026.load(t),new Promise(resolve=>setTimeout(resolve,900))]);}catch(_){}
+   if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
+   const vp=root.BeaguVicePrincipals2026.isLoaded()?root.BeaguVicePrincipals2026.all():null;
+   if(vp){currentInput.vicePrincipals=vp;args.vicePrincipals=vp;}
+  }
   rows=core.rankSchools(args);
   intro.textContent=h.paused?'개인화를 중지했어요.':h.schools.length||h.regions.length?'최근에 둘러본 곳과 닮은 곳을 추천해요.':'학교나 지역을 둘러보면 추천이 더 가까워져요.';
   pause.textContent=h.paused?'개인화 시작':'개인화 중지';setFilters();busy=false;resetCards();
@@ -445,11 +456,17 @@ let scheduled=false;function queue(){if(scheduled)return;scheduled=true;queueMic
 const enabled=()=>doc.documentElement.dataset.unifiedSchoolFeed!=='0';let wasVisible=enabled();root.addEventListener('beagu:unified-state',()=>{const next=enabled();if(next!==wasVisible){wasVisible=next;if(!next){clearProtected();host.hidden=true;}else queue();}});
 root.addEventListener('beagu:home-topic-mode',()=>{if(currentInput&&visible())resetCards();});
 root.addEventListener('beagu:personal-feed-history',queue);
-root.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-visitor-v1'||e.key==='beagu-level-session-v1'||history.ownsKey(e.key)){clearProtected();queue();}});
+root.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-visitor-v1'||e.key==='beagu-level-session-v1'||e.key===MEMBER_SESSION_KEY||history.ownsKey(e.key)){clearProtected();queue();}});
 for(const e of ['beagu:participation-logged-out','beagu:level-state-change','beagu:participation-authenticated'])root.addEventListener(e,()=>{clearProtected();queue();});
 root.addEventListener('beagu:promotion-extended',()=>{
  if(!currentInput)return;
  currentInput.promotionExtended=level>=1&&root.BeaguPromotionExtended?.isLoaded?.()?root.BeaguPromotionExtended.all():null;
+ if(!visible())return;
+ if(root.BeaguHomeTopicRows?.isActive())republishTopicRows();else resetCards();
+});
+root.addEventListener('beagu:vice-principals',()=>{
+ if(!currentInput)return;
+ currentInput.vicePrincipals=level>=1&&root.BeaguVicePrincipals2026?.isLoaded?.()?root.BeaguVicePrincipals2026.all():null;
  if(!visible())return;
  if(root.BeaguHomeTopicRows?.isActive())republishTopicRows();else resetCards();
 });

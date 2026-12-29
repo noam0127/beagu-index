@@ -9,6 +9,8 @@
   const base = `${SUPABASE_URL}/functions/v1/beagu-level-api`;
   const $ = id => document.getElementById(id);
   const key = 'beagu-level-session-v1';
+  const memberKey = 'beagu-member-login-session-v2'; // v2.02.33d(#129): 승급한 회원 세션은 이 키에 있다
+  const storedToken = () => { try { return localStorage.getItem(key) || localStorage.getItem(memberKey) || ''; } catch (_) { return ''; } };
   const homeEmbed=window.parent!==window&&document.documentElement.dataset.homeSearchEmbed==='1';
   const arcadeTargetId = new URLSearchParams(window.location.search).get('school_id');
   const homeSearchQuery=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);
@@ -20,7 +22,7 @@
   if(homeSearchQuery)$('searchInput').value=homeSearchQuery;
   const arcadeTargetValid = typeof arcadeTargetId==='string'&&/^[A-Z0-9]{7}$/.test(arcadeTargetId);
   let arcadeTargetOpened = false;
-  let session = localStorage.getItem(key) || '';
+  let session = storedToken() || '';
   let authRecoveryToken = '';
   let authGeneration = 0;
   function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();pendingSignedReads.clear();localRankInputs=null;localRankPoints=null;localRankPending=null;} clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
@@ -64,7 +66,7 @@
   const OFFICE_DIRECTORY_TTL=5*60*1000;
   function readOfficeDirectory(region){
     const generation=authGeneration,token=session;
-    const current=()=>generation===authGeneration&&token===session&&localStorage.getItem(key)===token;
+    const current=()=>generation===authGeneration&&token===session&&storedToken()===token;
     const stale=()=>{const e=Error('STALE_OFFICES');e.stale=true;return e;};
     if(!token||!region||!current())return Promise.reject(stale());
     const entry=officeDirectoryCache.get(region);
@@ -202,7 +204,7 @@
   }
 
   function loggedOut(message = '',removeStored=true) {
-    const recoveryToken=removeStored?'':localStorage.getItem(key)||'';
+    const recoveryToken=removeStored?'':storedToken()||'';
     ++authGeneration;
     invalidateSearch();
     session = '';
@@ -210,6 +212,7 @@
     $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true;
     geographyComparisons.clear();
     visiblePageSchools=[];
+    // v2.02.33d(#129): 저장 키 정리는 level 키만 — Lv.0 회원의 memberKey 세션은 지우지 않는다.
     if(removeStored)localStorage.removeItem(key);
     if(removeStored)window.dispatchEvent(new Event('beagu:level-state-change'));
     $('loginPanel').hidden = false;
@@ -224,7 +227,7 @@
       const recoveryGeneration=authGeneration;
       const retry=document.createElement('button');retry.type='button';retry.textContent='인증 다시 확인';
       retry.addEventListener('click',()=>{
-        if(recoveryGeneration!==authGeneration||authRecoveryToken!==recoveryToken||localStorage.getItem(key)!==recoveryToken)return;
+        if(recoveryGeneration!==authGeneration||authRecoveryToken!==recoveryToken||storedToken()!==recoveryToken)return;
         retry.disabled=true;session=recoveryToken;
         window.dispatchEvent(new Event('beagu:level-state-change'));void restoreSession();
       },{once:true});
@@ -365,7 +368,7 @@
     let task=requestKey?pendingSignedReads.get(requestKey):null;
     if(!task){
       task=(async()=>{
-        const current=()=>scopeCurrent()&&requestTier===viewerTier&&generation===authGeneration&&requestToken===session&&(!requestToken||requestToken===localStorage.getItem(key));
+        const current=()=>scopeCurrent()&&requestTier===viewerTier&&generation===authGeneration&&requestToken===session&&(!requestToken||requestToken===storedToken());
         const transmit=async()=>{
           const response=action==='verify'&&requestToken&&Object.keys(payload).length===0&&typeof window.BeaguVerifyLevelSession==='function'
             ?await window.BeaguVerifyLevelSession(requestToken):await fetch(base,{
@@ -385,7 +388,7 @@
       }
     }
     const {response,data}=await task;
-    if(!scopeCurrent()||requestTier!==viewerTier||generation!==authGeneration||requestToken!==session||(requestToken&&requestToken!==localStorage.getItem(key))){const stale=new Error('이전 인증 요청 종료');stale.stale=true;throw stale;}
+    if(!scopeCurrent()||requestTier!==viewerTier||generation!==authGeneration||requestToken!==session||(requestToken&&requestToken!==storedToken())){const stale=new Error('이전 인증 요청 종료');stale.stale=true;throw stale;}
     if (response.status === 401 || (response.status === 403 && data.error !== 'LEVEL2_REQUIRED' && data.error !== 'ACCESS_DENIED')) {
       const error = new Error('인증 만료'); error.unauthorized = true; throw error;
     }
@@ -411,7 +414,7 @@
       session = data.token;
       viewerTier=Number(data.level)>=2?2:1;
       geographyComparisons.clear();
-      localStorage.setItem(key, session);
+      localStorage.setItem(key, session);localStorage.removeItem(memberKey);
       $('levelCode').value = '';
       loggedIn();
       $('searchInput').focus();
@@ -422,7 +425,7 @@
       window.BeaguLoading?.finish(loginTask);
     }
   });
-  $('logoutButton').addEventListener('click', () => loggedOut());
+  $('logoutButton').addEventListener('click', () => { try{if(localStorage.getItem(memberKey)===session)localStorage.removeItem(memberKey);}catch(_){} loggedOut(); });
   window.addEventListener('beagu:participation-authenticated',event=>{
     const next=event.detail;
     if(!next||![1,2].includes(Number(next.level))||Number(next.level)<level||!/^[a-f0-9]{64}$/.test(String(next.token||'')))return;
@@ -438,7 +441,7 @@
   window.addEventListener('beagu:participation-logged-out',()=>loggedOut());
   window.addEventListener('beagu:level-state-updated',event=>{
     const verified=event.detail?.level;
-    const saved=localStorage.getItem(key)||'';
+    const saved=storedToken()||'';
     if(session && event.detail?.status==='error'){loggedOut('서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',false);return;}
     if((session||authRecoveryToken) && verified===0 && !saved){loggedOut('인증이 만료되었습니다. 다시 로그인해주세요.');return;}
     // A successful server check can restore the same temporarily locked session.
@@ -471,7 +474,7 @@
       if(!response.ok||Number(checked.level)!==2){
         message.textContent='아직 Lv.2 권한이 없습니다. 기존 Lv.1 인증은 유지됩니다.';return;
       }
-      localStorage.setItem(key,result.token);
+      localStorage.setItem(key,result.token);localStorage.removeItem(memberKey);
       ++authGeneration;invalidateSearch();
       session=result.token;viewerTier=2;showUpgrade();
       window.dispatchEvent(new CustomEvent('beagu:participation-authenticated',
@@ -515,7 +518,7 @@
     clearTimeout(timer);
     if(target!==null)invalidateSearch(false);
     const run=++officeLoadSerial,generation=authGeneration,token=session;
-    const current=()=>run===officeLoadSerial&&generation===authGeneration&&session===token&&localStorage.getItem(key)===token&&$('regionSelect').value===region&&mode==='region';
+    const current=()=>run===officeLoadSerial&&generation===authGeneration&&session===token&&storedToken()===token&&$('regionSelect').value===region&&mode==='region';
     select.disabled=true;
     select.replaceChildren(new Option(region?'교육지원청 불러오는 중…':'시도를 먼저 선택하세요',''));
     if(target===null&&!onlyOffices)void search(true);
@@ -655,10 +658,23 @@
   const NATIONAL_SORT_LEVELS={address:0,like_count:0,promotion_designation:0,view_count:1,game_points:1,beagu_percentile_2026:2,housing_price_won:2,september_participation_rate:2};
   window.BeaguNationalRank=Object.freeze({read:async(sort,direction,page)=>{
     const onNational=()=>new URLSearchParams(location.hash.slice(1)).get('region-detail')==='national';
-    if(!onNational()||!session||session!==localStorage.getItem(key)||!Object.hasOwn(NATIONAL_SORT_LEVELS,sort)||viewerTier<NATIONAL_SORT_LEVELS[sort]||!['asc','desc'].includes(direction)||!Number.isSafeInteger(page)||page<0||page>749)throw Error('ACCESS_DENIED');
+    if(!onNational()||!session||session!==storedToken()||!Object.hasOwn(NATIONAL_SORT_LEVELS,sort)||viewerTier<NATIONAL_SORT_LEVELS[sort]||!['asc','desc'].includes(direction)||!Number.isSafeInteger(page)||page<0||page>749)throw Error('ACCESS_DENIED');
     const generation=authGeneration,token=session,tier=viewerTier;
     const result=await api('ranked_schools',{scope:'national',sort,direction,page,summary:false});
-    if(generation!==authGeneration||token!==session||token!==localStorage.getItem(key)||tier!==viewerTier||!onNational())throw Error('STALE_NATIONAL');
+    if(generation!==authGeneration||token!==session||token!==storedToken()||tier!==viewerTier||!onNational())throw Error('STALE_NATIONAL');
+    return result;
+  }});
+  // v2.02.33d(#130): 지역 청/교육지원청(시도·지원청) 소속학교도 전국과 같은 정렬 기준을 쓸 수 있게,
+  // 검증 세션으로 ranked_schools(region·office 범위)를 읽는 어댑터를 공개한다.
+  // 지역 범위의 ranked_schools 는 검증 세션(Lv.1 이상)이 필요하므로 Lv.0 에서는 못 쓴다.
+  const REGION_SORT_LEVELS={address:1,like_count:1,promotion_designation:1,view_count:1,game_points:1,beagu_percentile_2026:2,housing_price_won:2,september_participation_rate:2};
+  window.BeaguRegionRank=Object.freeze({read:async(region,office,sort,direction,page)=>{
+    const regionOk=typeof region==='string'&&region.length>=1&&region.length<=24&&/^[가-힣A-Za-z·\s]+$/.test(region);
+    const officeOk=office===undefined||office===null||typeof office==='string'&&office.length<=100&&!/[\x00-\x1f]/.test(office);
+    if(!regionOk||!officeOk||!session||session!==storedToken()||!Object.hasOwn(REGION_SORT_LEVELS,sort)||viewerTier<REGION_SORT_LEVELS[sort]||!['asc','desc'].includes(direction)||!Number.isSafeInteger(page)||page<0||page>500)throw Error('ACCESS_DENIED');
+    const generation=authGeneration,token=session,tier=viewerTier;
+    const result=await api('ranked_schools',{searchText:'',region,office:office||'',sort,direction,page});
+    if(generation!==authGeneration||token!==session||token!==storedToken()||tier!==viewerTier)throw Error('STALE_REGION_RANK');
     return result;
   }});
   function verifiedOptions(year,questionId){
@@ -1102,7 +1118,7 @@
     const helper=window.BeaguPromotionExtended;
     if(!helper||viewerTier<1||!session)return;
     if(helper.isLoaded?.()){helper.decorateCards?.(document);return;}
-    void helper.load(session).then(ok=>{if(ok&&session===localStorage.getItem(key))helper.decorateCards?.(document);}).catch(()=>{});
+    void helper.load(session).then(ok=>{if(ok&&session===storedToken())helper.decorateCards?.(document);}).catch(()=>{});
   }
   window.addEventListener('beagu:promotion-extended',()=>window.BeaguPromotionExtended?.decorateCards?.(document));
   function paintSeptemberParticipation(card,result){
@@ -1128,19 +1144,19 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clearRemoteSchoolDesignations();});
   window.addEventListener('beagu:level-state-change',clearRemoteSchoolDesignations);
   window.addEventListener('pagehide',clearRemoteSchoolDesignations);
-  window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&(e.key===key||e.key===null))clearRemoteSchoolDesignations();});
+  window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&(e.key===key||e.key===memberKey||e.key===null))clearRemoteSchoolDesignations();});
   let honorBatchGeneration=0;
   function invalidateHonorBatch(){honorBatchGeneration++;document.querySelectorAll('[data-beagu-participation][data-beagu-honor-protected]').forEach(n=>n.remove());}
   window.addEventListener('pagehide',invalidateHonorBatch);
   window.addEventListener('beagu:level-state-change',invalidateHonorBatch);
-  window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&(e.key===key||e.key===null))invalidateHonorBatch();});
+  window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&(e.key===key||e.key===memberKey||e.key===null))invalidateHonorBatch();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)invalidateHonorBatch();});
   // Hydrate only missing Lv.2 prices on the visible page. Never cache protected prices in directory data.
   function searchHousingIds(list,tier){
     return tier===2?[...new Set(list.filter(s=>!Object.prototype.hasOwnProperty.call(s,'housing_price_won')).map(s=>String(s.school_id)).filter(id=>/^[A-Z0-9]{7}$/.test(id)))].slice(0,20):[];
   }
   function paintSearchHousing(ids,result,requestId,generation,token){
-    if(!ids.length||viewerTier!==2||serial!==requestId||authGeneration!==generation||session!==token||localStorage.getItem(key)!==token)return;
+    if(!ids.length||viewerTier!==2||serial!==requestId||authGeneration!==generation||session!==token||storedToken()!==token)return;
     const ok=result?.housingPricesStatus==='OK'&&result.housingPrices&&typeof result.housingPrices==='object'&&!Array.isArray(result.housingPrices);
     const values=ok?result.housingPrices:{};
     for(const card of $('results').querySelectorAll('.school-card')){
@@ -1163,8 +1179,8 @@
     const housingIds=includeHousing?searchHousingIds(list,viewerTier):[];
     // A late response must not resurrect an older released value after a
     // newer check (including a failed check) has superseded this batch.
-    const batchCurrent=()=>batchGeneration===pagePercentileGeneration&&serial===requestId&&authGeneration===housingGeneration&&session===honorToken&&localStorage.getItem(key)===honorToken;
-    const honorCurrent=()=>honorGeneration===honorBatchGeneration&&serial===requestId&&session===honorToken&&localStorage.getItem(key)===honorToken&&!document.hidden;
+    const batchCurrent=()=>batchGeneration===pagePercentileGeneration&&serial===requestId&&authGeneration===housingGeneration&&session===honorToken&&storedToken()===honorToken;
+    const honorCurrent=()=>honorGeneration===honorBatchGeneration&&serial===requestId&&session===honorToken&&storedToken()===honorToken&&!document.hidden;
     const refresh=()=>{
       if(serial!==requestId)return;
       for(const school of list){
@@ -1278,7 +1294,7 @@
     let historyStatus=initialResponse?.scope==='latest'?'idle':initialResponse?.historyStatus==='UNAVAILABLE'?'error':initialResponse?.historyStatus==='PARTIAL'?'partial':'ready';
     let historyErrors=initialResponse?.historyErrors||{},historyRead=null;
     const detailSerial=serial,detailGeneration=authGeneration,detailToken=session;
-    const detailCurrent=()=>detailSerial===serial&&detailGeneration===authGeneration&&detailToken===session&&detailToken===localStorage.getItem(key)&&host.isConnected&&section.isConnected&&!host.hidden;
+    const detailCurrent=()=>detailSerial===serial&&detailGeneration===authGeneration&&detailToken===session&&detailToken===storedToken()&&host.isConnected&&section.isConnected&&!host.hidden;
     function loadHistory(){
       if(historyRead)return historyRead;
       historyStatus='loading';
@@ -1515,7 +1531,7 @@
         detail.replaceChildren(make('p','beagu-detail-feedback','상세 결과를 불러오는 중…'));
         const detailTask=window.BeaguLoading?.start('역대 조사결과를 불러오는 중…');
         const generation=authGeneration,requestId=serial,requestToken=session,requestTier=viewerTier;
-        const current=()=>read===detailRead&&generation===authGeneration&&requestId===serial&&requestTier===viewerTier&&requestToken===session&&requestToken===localStorage.getItem(key)&&detail.isConnected&&!detail.hidden;
+        const current=()=>read===detailRead&&generation===authGeneration&&requestId===serial&&requestTier===viewerTier&&requestToken===session&&requestToken===storedToken()&&detail.isConnected&&!detail.hidden;
         try{
           const data=await readSchoolDetail(school.school_id,requestId,current);
           // The signed-session API enforces access rights and release status.
@@ -1564,7 +1580,7 @@
     void window.BeaguSchoolGamePoints?.refreshCards(host);
   }
   function refreshCardPublicData(list,requestId){
-    if(requestId!==serial||!session||session!==localStorage.getItem(key))return;
+    if(requestId!==serial||!session||session!==storedToken())return;
     const schools=new Map(list.map(s=>[String(s.school_id),s]));
     for(const card of $('results').querySelectorAll('.school-card')){
       const id=card.dataset.schoolId,school=schools.get(id);
@@ -1600,7 +1616,7 @@
   }
   async function localPublicRank(q,region,office,sort,direction,request,requestedPage){
     const token=session,generation=authGeneration,tier=viewerTier;
-    const current=()=>request===serial&&generation===authGeneration&&token===session&&token===localStorage.getItem(key)&&tier===viewerTier;
+    const current=()=>request===serial&&generation===authGeneration&&token===session&&token===storedToken()&&tier===viewerTier;
     const ensureCurrent=()=>{if(!current()){const e=Error('STALE_SEARCH');e.stale=true;throw e;}};
     const checked=await api('verify');
     ensureCurrent();
@@ -1622,7 +1638,7 @@
         pending={scope,token,promise:null};
         const entry=pending;
         const ensureScope=()=>{
-          if(localRankPending!==entry||generation!==authGeneration||token!==session||token!==localStorage.getItem(key)||tier!==viewerTier){const e=Error('STALE_DIRECTORY');e.stale=true;throw e;}
+          if(localRankPending!==entry||generation!==authGeneration||token!==session||token!==storedToken()||tier!==viewerTier){const e=Error('STALE_DIRECTORY');e.stale=true;throw e;}
         };
         localRankPending=entry;
         entry.promise=Promise.resolve().then(async()=>{
@@ -1675,7 +1691,7 @@
       mode==='region'?$('regionSort').value:'',
       mode==='region'?sortDirection:'asc']);
     if(activeSearch&&activeSearch.key===searchKey&&activeSearch.token===session&&
-       activeSearch.request===serial&&session===localStorage.getItem(key)){
+       activeSearch.request===serial&&session===storedToken()){
       activeSearch.explicitEnter ||= explicitEnter;
       activeSearch.retryPublicHistory ||= retryPublicHistory;
       return activeSearch.promise;
@@ -1709,7 +1725,7 @@
       const sort=sortValue.replace(/_(?:asc|desc)$/,'');
       const direction=sortValue.endsWith('_desc')?'desc':'asc';
       const requestToken=session,requestGeneration=authGeneration,requestTier=viewerTier;
-      const stillCurrent=()=>request===serial&&requestToken===session&&requestToken===localStorage.getItem(key)&&requestGeneration===authGeneration&&requestTier===viewerTier;
+      const stillCurrent=()=>request===serial&&requestToken===session&&requestToken===storedToken()&&requestGeneration===authGeneration&&requestTier===viewerTier;
       const local=sort==='game_points'||['student_count','junior_teacher_ratio','male_teacher_ratio'].includes(sort);
       const readPage=async requestedPage=>checkedRankPage(local?await localPublicRank(q,region,office,sort,direction,request,requestedPage):await api('ranked_schools',{searchText:q,region,office,sort,direction,page:requestedPage},request),requestedPage);
       let requestedPage=page,response=await readPage(requestedPage);
@@ -1830,8 +1846,8 @@
       const state = await api('verify');
       if(generation!==authGeneration||session!==verifyingToken)return;
       if ([1,2].includes(Number(state.level)) && Number(state.level) >= level) {viewerTier=Number(state.level);loggedIn(false,!!authRecoveryToken);}
-      else loggedOut('현재 코드가 이 등급에 미달합니다.');
-    } catch (error) { if(generation===authGeneration&&session===verifyingToken)loggedOut(error.unauthorized?'인증을 다시 진행해주세요.':'서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',error.unauthorized===true); }
+      else loggedOut('현재 코드가 이 등급에 미달합니다.',localStorage.getItem(key)===verifyingToken);
+    } catch (error) { if(generation===authGeneration&&session===verifyingToken){if(error.unauthorized===true){try{if(localStorage.getItem(memberKey)===verifyingToken)localStorage.removeItem(memberKey);}catch(_){}}loggedOut(error.unauthorized?'인증을 다시 진행해주세요.':'서버 연결을 확인해 주세요. 기존 인증정보는 유지됩니다.',error.unauthorized===true);} }
   }
   void restoreSession();
 })();

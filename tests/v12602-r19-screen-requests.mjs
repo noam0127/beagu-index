@@ -28,7 +28,7 @@ assert.equal(await overload.submit(()=>77,()=>true),77);resume();assert.equal((a
 const api=ui.slice(ui.indexOf('  async function api(action, payload'),ui.indexOf("  $('loginForm').addEventListener"));
 assert.ok(api.includes('screenReads.submit(transmit,current):transmit()'));
 assert.ok(api.indexOf('pendingSignedReads.get(requestKey)')<api.indexOf('screenReads.submit'));
-assert.ok(api.includes("requestToken&&requestToken!==localStorage.getItem(key)"));
+assert.ok(api.includes("requestToken&&requestToken!==storedToken()"));
 const refresh=ui.slice(ui.indexOf('  async function refreshApproved2026OnScreen()'),ui.indexOf('  // Google Forms responses'));
 assert.ok(refresh.includes('Math.min(2,details.length)'));
 assert.ok(refresh.includes('await refreshDetail(card)'));

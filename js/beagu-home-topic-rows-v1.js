@@ -85,8 +85,8 @@ function schoolTopics(args,core){
   addRanked('school-beagu-low',35,'배구지수 하위 학교','2023~2025년 중 유효한 연도의 배구지수 백분위 평균이 낮은 학교예요. '+basis,ranked(meanOf,-1));
  }
  const ratioOf=key=>r=>basics?.get?.(r.id)?.[key];
- addRanked('school-male-high',52,'남자 선생님이 많은 학교','2026년 학교알리미 공시 기준 남교사 비율이 높은 순서예요. 분모는 전체 교원 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),1));
- addRanked('school-male-low',54,'여자 선생님이 많은 학교','2026년 학교알리미 공시 기준 남교사 비율이 낮은 순서(여교사 비율이 높은 순)예요. 분모는 전체 교원 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),-1));
+ addRanked('school-male-high',52,'남자 선생님이 많은 학교','2026년 학교알리미 공시 기준 초등 정교사 가운데 남자 선생님 비율이 높은 순서예요. 분모는 초등 정교사 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),1));
+ addRanked('school-male-low',54,'여자 선생님이 많은 학교','2026년 학교알리미 공시 기준 초등 정교사 가운데 남자 선생님 비율이 낮은 순서(여교사 비율이 높은 순)예요. 분모는 초등 정교사 수이며, 교원 구성을 확인하는 자료일 뿐 학교의 좋고 나쁨을 뜻하지 않아요.',ranked(ratioOf('male_teacher_ratio'),-1));
  addRanked('school-second-high',56,'신규·저연차 선생님이 많은 학교','2026년 학교알리미 공시 기준 2급 정교사 비율이 높은 순서예요(자격 구성 기준). 기피학교 분류가 아니며, 실제 경력이나 전보 선호를 측정한 값이 아니에요.',ranked(ratioOf('second_grade_teacher_ratio'),1));
  addRanked('school-second-low',58,'고경력 선생님이 많은 학교','2026년 학교알리미 공시 기준 2급 정교사 비율이 낮은 순서예요(1정 교사 비율이 상대적으로 높은 쪽). 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',ranked(ratioOf('second_grade_teacher_ratio'),-1));
  // Likes shelf. Preferred source is the server national ranking
@@ -200,6 +200,19 @@ if(level>=1&&args.promotionExtended&&typeof args.promotionExtended==='object'){
   description:'정보공개청구와 시도교육청 공개자료로 확정된 2026·2027학년도 연구학교·교육실습협력학교·추가 지역가산점 대상 학교 '+extEntries.length.toLocaleString('ko-KR')+'개교예요. 🔬26은 2026학년도까지, 🔬27은 2027학년도까지 계속되는 연구학교이고, 🎓는 교육실습협력학교·교육실습 대용학교예요. Lv.1 이상 회원부터 볼 수 있어요. 지정 사실은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요. 학교별 점수·기간·인정 요건은 소속 교육청 평정 규정에서 확인하세요.',
   link:{label:'볼리에게 연구학교 승진가산점 물어보기 →',href:'school-qa.html?ask='+encodeURIComponent('연구학교 승진가산점은 어떻게 확인하나요?')},
   entries:extEntries});
+}
+// v2.02.33d(#125): Lv.1 이상 전용 — 2026년 학교알리미 공시 교감 수 2명 이상 학교 주제 행.
+// 비회원·Lv.0 은 이 행을 받지 않고, 서버(beagu-level-api vice_principals_2026)도 Lv.1 미만에는 데이터를 주지 않는다.
+if(level>=1&&args.vicePrincipals&&typeof args.vicePrincipals==='object'){
+ const vpMap=args.vicePrincipals;
+ const vpEntries=ordered.filter(r=>Object.prototype.hasOwnProperty.call(vpMap,r.id));
+ if(vpEntries.length){
+  const vp3=vpEntries.filter(r=>Number(vpMap[r.id])>=3).length;
+  topics.push({id:'school-vice-principals',order:53,title:'교감 2명 이상 학교',
+   description:'2026년 학교알리미 공시 기준 교감 수가 2명 이상인 초등학교 '+vpEntries.length.toLocaleString('ko-KR')+'개교예요(교감 2명 '+ (vpEntries.length-vp3).toLocaleString('ko-KR')+'개교'+(vp3?' · 3명 이상 '+vp3.toLocaleString('ko-KR')+'개교':'')+'). 교감 수는 학교 규모·조직을 보여 주는 공시 정보이며 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요. Lv.1 이상 회원부터 볼 수 있어요.',
+   link:{label:'볼리에게 교감 2명 이상 학교 물어보기 →',href:'school-qa.html?ask='+encodeURIComponent('교감이 2명 이상인 학교는 어떻게 확인하나요?')},
+   entries:vpEntries});
+ }
 }
 if(args.honors&&root?.BeaguHonorCore)topics.push(...root.BeaguHonorCore.honorTopics(ordered,args.honors,core.hash(seed)));
  SCHOOL_PROVINCES.forEach((region,i)=>topics.push({id:'school-province-'+i,order:140+i*10,title:region+'의 학교 둘러보기',description:region+'의 공개 학교명부에서 새로운 학교를 이어서 살펴보세요.',entries:ordered.filter(r=>r.region===region)}));
@@ -418,7 +431,7 @@ function regionTopics(args,core,similar){
   rows.push({id:'region-teacher-mix',order:57,title:'교원 구성이 다른 지역',
    description:'2026년 학교알리미 공시의 교육지원청별 「학교별 비율 평균 2급 정교사 비율」이 전국 학교평균('+pct(mixRef)+'%)과 차이가 큰 곳부터 모았어요. '
     +(mixRange?'무엇이 다른지: '+mixRange+'. ':'')
-    +'2급 정교사 비율은 2급 자격 교사 수 ÷ 전체 교원 수예요. 각 학교 비율의 분모는 전체 교원 수이고, 학교평균이라 전체 교원을 합산한 비율과는 달라요. '+eligibility+' 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',
+    +'2급 정교사 비율은 2급 자격 교사 수 ÷ 초등 정교사 수예요. 각 학교의 초등 정교사 중 2급 정교사인 비율을 구하고, 학교마다 같은 비중으로 평균했어요. 학교평균이라 초등 정교사를 합산한 비율과는 달라요. '+eligibility+' 기피학교 분류가 아니며, 경력이나 전보 선호를 측정한 값이 아니에요.',
    entries:teacherMix.entries});
  }
  if(mixEntries.length>=4)rows.push({id:'region-establishment-mix',order:62,title:'설립유형이 섞인 지역',
@@ -474,13 +487,20 @@ function topicSources(mode){return mode==='all'?['school','region']:mode==='scho
 // 카드에 '승진가산점' 표시가 붙는다. 주제 행의 원래 순서·설명은 그대로이고
 // 승진가산점 전용 주제 행(school-promotion-points)은 따로 그대로 둔다.
 const PROMOTION_WINDOW=32;
+// v2.02.33d(#124): 지표 순위 행에서는 승진가산점 학교를 섞지 않고, 카드의 승진가산점 꼬리표도 달지 않는다.
+// 「신규·저연차 선생님이 많은 학교」(2급 정교사 비율 순)에 벽지지역 지정 학교·꼬리표가 어울리지 않는다는 지적.
+const PROMOTION_RANKED_SKIP=new Set(['school-beagu-high','school-beagu-low','school-male-high','school-male-low','school-second-high','school-second-low','school-likes']);
 function mixHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 const PROMOTION_VISIT_SALT=Math.random().toString(36).slice(2);
 function mixPromotion(entries,rows,options){const topicId=options?.topicId||'',seed=String(options?.seed||'')+'|visit:'+PROMOTION_VISIT_SALT;
  const level=Number(options?.level||0),extMap=level>=1&&options?.promotionExtended&&typeof options.promotionExtended==='object'?options.promotionExtended:null;
  const extendedOf=id=>extMap&&Object.prototype.hasOwnProperty.call(extMap,id)&&Array.isArray(extMap[id]?.badges)&&extMap[id].badges.length?extMap[id].badges:null;
  if(!Array.isArray(entries)||!Array.isArray(rows))return entries;
- if(topicId==='school-promotion-points'||topicId==='school-promotion-extended'||/^honor-/.test(topicId)||entries.length<8)return entries;
+ // v2.02.33d(#124): 지표 순위 행에는 승진가산점 학교를 섞지 않는다.
+ // 「신규·저연차 선생님이 많은 학교」(2급 정교사 비율 순)에 벽지지역 지정 학교가 끼어들어
+ // 순위 기준과 주제가 어긋난다는 지적 — 배구지수·남교사·2급 정교사·좋아요 순위 행도 같이 뺀다.
+ // 승진가산점 학교는 전용 주제 행(school-promotion-points · school-promotion-extended)에 그대로 있다.
+ if(topicId==='school-promotion-points'||topicId==='school-promotion-extended'||PROMOTION_RANKED_SKIP.has(topicId)||/^honor-/.test(topicId)||entries.length<8)return entries;
  const window=Math.min(entries.length,PROMOTION_WINDOW);
  const head=entries.slice(0,window),headIds=new Set(head.map(r=>r?.id));
  // 이 주제의 순서에서 눈에 보이는 앞 32장 밖에 있는 지정 학교를 우선 쓰고,
@@ -684,7 +704,7 @@ function update(){
  root.dispatchEvent(new CustomEvent('beagu:home-topic-mode',{detail:{active,mode:activeMode}}));
  if(active)render();
 }
-root.BeaguHomeTopicRows=Object.freeze({isActive:source=>active&&(!source||topicSources(activeMode).includes(source)),publish,invalidate,fail,schoolTopics:args=>schoolTopics(args,root.BeaguPersonalFeedCore),regionTopics:(args,similar)=>regionTopics(args,root.BeaguPersonalFeedCore,similar),mixPromotion,mixVisitTopics,promotionDesignation:PROMOTION_DESIGNATION_2026});
+root.BeaguHomeTopicRows=Object.freeze({isActive:source=>active&&(!source||topicSources(activeMode).includes(source)),publish,invalidate,fail,schoolTopics:args=>schoolTopics(args,root.BeaguPersonalFeedCore),regionTopics:(args,similar)=>regionTopics(args,root.BeaguPersonalFeedCore,similar),mixPromotion,mixVisitTopics,promotionDesignation:PROMOTION_DESIGNATION_2026,promotionRankedSkip:PROMOTION_RANKED_SKIP});
 function closeInfo(){for(const row of grid.querySelectorAll('.home-topic-row[data-info-open="1"]')){row.dataset.infoOpen='0';const t=row.querySelector('[data-topic-info-toggle]');if(t)t.setAttribute('aria-expanded','false');}}
 doc.addEventListener('pointerdown',e=>{if(!e.target?.closest?.('.home-topic-row[data-info-open="1"]'))closeInfo();});
 doc.addEventListener('keydown',e=>{if(e.key!=='Escape')return;closeInfo();const a=doc.activeElement;if(a?.matches?.('[data-topic-info-toggle]'))a.blur();});

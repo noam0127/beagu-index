@@ -360,4 +360,3 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardEmptyPr
 .beagu-mc-earn-btn strong{display:block;font-size:12.5px;font-weight:900;letter-spacing:-.01em;color:#17325c}
 .beagu-mc-earn-btn>span{font-size:10.5px;font-weight:700;color:#52627a}
 .beagu-mc-earn-btn .beagu-reward-badge{font-size:10.5px;padding:0 6px}
-.beagu-mc-earn-note{margin:0;font-size:10.5px;font-weight:700;color:#64748b}

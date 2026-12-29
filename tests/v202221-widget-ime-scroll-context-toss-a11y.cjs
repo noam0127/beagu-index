@@ -66,20 +66,20 @@ check('new questions/answers still scroll to the bottom by default', widget.incl
 // ── 4. 정적 계약: 모바일 토스 보조 입력 (노트 230) ───────────────────────────
 check('toss engine is v2.02.21', engineSrc.includes('BeaguBollyToss = { version: "v2.02.28", mount, tossTrophy, readTossHall, recordTossRound') && engineSrc.includes('BeaguBollyToss.version === "v2.02.28"'));
 check('touch branch adds a narrow assistive click fallback', engineSrc.includes('const TOSS_TOUCH_CLICK_GUARD_MS = 700;') && engineSrc.includes('lastTouchDownAt = nowMs();') && engineSrc.includes('if (event.pointerType === "touch") return; // 터치가 만든 click') && engineSrc.includes('if (typeof event.detail === "number" && event.detail > 0) return;') && engineSrc.includes('if (nowMs() - lastTouchDownAt < TOSS_TOUCH_CLICK_GUARD_MS) return;'));
-check('desktop branch stays click-only (no pointerdown/touch)', engineSrc.includes('// 데스크탑: 클릭(마우스·Enter/Space)으로만. pointerdown·touch는 달지 않고 hover/mousemove도 쓰지 않는다.'));
+check('#131 데스크탑은 pointerdown(마우스) + 키보드 click(detail=0) 보조', engineSrc.includes('el.addEventListener("pointerdown", (event) => {\n          if (event.pointerType === "touch") return;\n          if (event.pointerType === "mouse" && typeof event.button === "number" && event.button !== 0) return;') && engineSrc.includes('if (typeof event.detail === "number" && event.detail > 0) return; // 마우스·펜 포인터 클릭은 pointerdown 이 이미 셌다'));
 check('toss score/limit/award policy untouched', engineSrc.includes('const TOSS_SURVIVE_MS = 10000;') && engineSrc.includes('action: "toss_award"') && !engineSrc.includes('daily_limit:'));
 check('no hover/mousemove added', !/mousemove|mouseover|mouseenter|pointermove|onmousemove/.test(engineSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')));
 check('no personal school names in toss engine', !engineSrc.includes('명주초') && !engineSrc.includes('유천초'));
 
 // ── 5. 캐시 키 v202221 ────────────────────────────────────────────────────
 {
-  const widgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232'));
+  const widgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233e'));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202220'));
   check('45 pages carry v202221 widget key', widgetNew.length === 45 && widgetOld.length === 0); // v2.02.28f 41→43 · v2.02.28l participate 44 · v2.02.30d teacher-bolly-toss 45
   for (const f of ['index.html', 'school-qa.html']) {
-    check(f + ' loads toss engine v202221', read(f).includes('js/beagu-bolly-toss-v1.js?v=20261228-v202232') && !read(f).includes('js/beagu-bolly-toss-v1.js?v=20261226-v202219'));
+    check(f + ' loads toss engine v202221', read(f).includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233d') && !read(f).includes('js/beagu-bolly-toss-v1.js?v=20261226-v202219'));
   }
-  check('widget lazy-loads toss engine v202221', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202232') && widget.includes("'js/beagu-bolly-toss-v1.js?v=20261228-v202232'"));
+  check('widget lazy-loads toss engine v202221', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202233d') && widget.includes("'js/beagu-bolly-toss-v1.js?v=20261228-v202233d'"));
   check('toss css key unchanged (css untouched)', widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && read('index.html').includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c'));
 }
 
@@ -430,14 +430,17 @@ function runWidget() {
       check('assistive click works after the touch guard window', env.ctrl.getState().hits === 2);
       env.ctrl.stop();
     }
-    // 7-3) 데스크탑 정책 그대로: click만, 터치 pointerType click 무시, pointerdown 없음, 보조 click·마우스 click 모두 1 bump
+    // 7-3) 데스크탑(#131): 마우스는 pointerdown 즉시, 키보드(click detail 0)는 보조로 한 번, 터치·마우스 click은 무시
     {
       const env = runEngine({ touch: false });
-      check('desktop attaches click only', (env.ball.listeners.click || []).length === 1 && !(env.ball.listeners.pointerdown || []).length);
-      fire(env.ball, 'click', { pointerType: 'touch', detail: 1, preventDefault() {} });
-      check('desktop ignores touch-type click', env.ctrl.getState().hits === 0);
+      check('desktop attaches pointerdown and keyboard click fallback (#131)', (env.ball.listeners.pointerdown || []).length === 1 && (env.ball.listeners.click || []).length === 1);
+      fire(env.ball, 'pointerdown', { pointerType: 'touch', detail: 1, preventDefault() {} });
+      check('desktop ignores touch pointerdown', env.ctrl.getState().hits === 0);
+      fire(env.ball, 'pointerdown', { pointerType: 'mouse', button: 0, detail: 1, preventDefault() {} });
+      check('desktop mouse pointerdown bumps once', env.ctrl.getState().hits === 1);
       fire(env.ball, 'click', { pointerType: 'mouse', detail: 1, preventDefault() {} });
-      check('desktop mouse click bumps once', env.ctrl.getState().hits === 1);
+      check('mouse click after pointerdown does not double count', env.ctrl.getState().hits === 1);
+      env.step(800);
       fire(env.ball, 'click', { pointerType: '', detail: 0, preventDefault() {} });
       check('desktop keyboard click (detail 0) bumps once', env.ctrl.getState().hits === 2);
       check('toss_award server policy untouched (no fetch before 10s)', env.fetches.length === 0);

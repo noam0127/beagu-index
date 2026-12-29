@@ -23,7 +23,7 @@ check('스토어: 1명당 표기 · EXP 없음', store.includes('1명당 +100 �
 const wj = read('js/beagu-bolly-widget-v1.js');
 const wc = read('styles/beagu-bolly-widget-v1.css');
 check('위젯: FAB 「비서 볼리」 글자 제거(마스코트만)', !/<span class="beagu-bw-fab-text">/.test(wj) && wj.includes('id="beaguBwFab"'));
-check('위젯: HUD 경험치 「EXP NN.NN%」', wj.includes("const short = 'EXP ' + ((shown / span) * 100).toFixed(2) + '%';") && wj.includes('>EXP 0.00%</span>'));
+check('위젯: HUD 경험치 「EXP NN%」 (v2.02.33a 배치 32차 정수 % — 소수점 제거)', wj.includes("const short = 'EXP ' + Math.round((shown / span) * 100) + '%';") && wj.includes('>EXP 0%</span>'));
 check('위젯 CSS: 메이플식 바(노랑→초록·어두운 테두리)', /beagu-bw-hud-exp-fill\{[^}]*linear-gradient\(180deg,#fff36b/.test(wc) && /beagu-bw-hud-exp-track\{[^}]*background:#2c3a2a/.test(wc));
 check('위젯 CSS: FAB 좌우 패딩 축소(gap:0;padding:4px)', wc.includes('.beagu-bw-fab{pointer-events:auto;display:inline-flex;align-items:center;gap:0;padding:4px;'));
 
@@ -32,8 +32,9 @@ const ch = read('challenge.html');
 const cj = read('js/challenge-invite-v1.js');
 check('챌린지: 3.0 안내·비활성 자리표시 삭제', !ch.includes('3.0 업데이트 이후 활성화됩니다.') && !ch.includes('value="발급 전"'));
 check('챌린지: 초대 링크 블록 마크업', ch.includes('id="challengeSiteInvite"') && ch.includes('id="challengeSiteInviteLink"') && ch.includes('id="copyChallengeSiteInvite"') && ch.includes('id="challengeSiteInviteFeedback"'));
-check('챌린지: 스크립트 연결 · inviteLimit 유지', ch.includes('js/challenge-invite-v1.js?v=20261227-v202230d') && ch.includes('id="inviteLimit"'));
-check('challenge-invite-v1.js: site_invite 호출 · site_ref URL · 상태 문구', cj.includes("action: 'site_invite'") && cj.includes("'https://baeguindex.com/?site_ref='") && cj.includes('Lv.1부터 만들 수 있어요') && cj.includes('회원번호로 로그인하면'));
+// v2.02.33c(배치 34차 #117·#120): 초대 한도 표시(inviteLimit) 삭제 · 스크립트 키 v202233c · 초대 링크 Lv.1 제한 안내 삭제.
+check('챌린지: 스크립트 연결(v202233c) · inviteLimit 삭제', ch.includes('js/challenge-invite-v1.js?v=20261228-v202233c') && !ch.includes('id="inviteLimit"'));
+check('challenge-invite-v1.js: site_invite 호출 · site_ref URL · 두 저장 키 · 상태 문구', cj.includes("action: 'site_invite'") && cj.includes("'https://baeguindex.com/?site_ref='") && cj.includes("const MEMBER_KEY = 'beagu-member-login-session-v2'") && cj.includes('회원증에서 회원번호를 만들거나 로그인하면 초대 링크가 만들어져요.'));
 check('challenge-invite-v1.js: details 열 때만 호출 + 클립보드 복사', cj.includes("block.addEventListener('toggle'") && cj.includes('navigator.clipboard.writeText'));
 
 // 4) 회원증
@@ -55,7 +56,8 @@ check('기수별 1회 표기(연도별 1회 없음)', store.includes('기수별 
 // 4-3) 챌린지 순번 조회 실패(#52855): 2026 조사 참여 기록이 없을 때 「순번 없음」 + 안내, 「순번 조회 실패」는 진짜 오류에만
 const cj2 = read('js/challenge.js');
 check('챌린지: 참여 기록 없음(403)은 「순번 없음」·안내·재시도 숨김', cj2.includes('noChallengeRecord = true') && cj2.includes("'순번 없음' : '순번 조회 실패'") && cj2.includes('2026 배구지수 조사 참여 기록이 확인되지 않았어요') && cj2.includes('retry.hidden = !!(error && error.noChallengeRecord)'));
-check('챌린지: challenge.js 캐시 키 갱신', ch.includes('js/challenge.js?v=20261227-v202230d'));
+// v2.02.33c(배치 34차): challenge.js·referral·invite·access 키를 v202233c 로 올렸다.
+check('챌린지: challenge.js 캐시 키 갱신(v202233c)', ch.includes('js/challenge.js?v=20261228-v202233c'));
 
 // 4-4) 볼리 첫 인삿말·스몰토크 100 (#53702·#53813)
 {

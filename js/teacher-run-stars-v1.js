@@ -163,6 +163,63 @@
       c.fillRect(8,-13,8,2);c.fillRect(11,-16,2,8);
       c.restore();
     }
+    function drawCue(c,cue,s,path){
+      c.save();
+      if(cue.kind==="fork"){
+        const dangerX=2*path(s.time)-cue.x;
+        c.strokeStyle="#ff9d7a";c.lineWidth=1.5;
+        c.beginPath();
+        for(let i=0;i<4;i++){const y=82+i*15;c.moveTo(dangerX-9,y);c.lineTo(dangerX+9,y+9);}
+        c.stroke();
+        polygon(c,[cue.x,76,cue.x-9,92,cue.x+9,92],"#9cffdf");
+        c.strokeStyle="#9cffdf";c.lineWidth=1.4;c.setLineDash([4,4]);
+        c.beginPath();c.moveTo(cue.x,92);c.lineTo(cue.x,HOME-12);c.stroke();
+      }else if(cue.kind==="candidates"){
+        c.strokeStyle="#ffd27f";c.lineWidth=1.5;c.setLineDash(reduce?[]:[5,4]);
+        for(const d of [-1,1]){
+          const x=cue.x+d*(cue.mag||32);
+          c.strokeRect(x-15,68,30,28);
+          c.beginPath();c.moveTo(x,96);c.lineTo(x,150);c.stroke();
+        }
+      }else if(cue.kind==="hand"){
+        c.strokeStyle="#ffb37d";c.fillStyle="#ffb37d";c.lineWidth=1.6;
+        c.beginPath();c.moveTo(cue.x-10,70);c.lineTo(cue.x+10,70);c.lineTo(cue.x+10,82);c.lineTo(cue.x+4,82);
+        c.lineTo(cue.x+4,100);c.lineTo(cue.x-4,100);c.lineTo(cue.x-4,82);c.lineTo(cue.x-10,82);c.closePath();
+        c.fill();c.stroke();
+        c.strokeStyle="rgba(255,179,125,.6)";c.setLineDash(reduce?[]:[3,6]);
+        c.beginPath();c.moveTo(cue.x,102);c.lineTo(cue.x,HOME-10);c.stroke();c.setLineDash([]);
+        if(cue.x2!=null)polygon(c,[cue.x2,76,cue.x2-9,92,cue.x2+9,92],"#9cffdf");
+      }else if(cue.kind==="return"){
+        c.strokeStyle="#9cffdf";c.fillStyle="#9cffdf";c.lineWidth=1.5;c.setLineDash(reduce?[]:[4,4]);
+        c.beginPath();c.moveTo(cue.x,88);c.lineTo(cue.x,HOME-14);c.stroke();c.setLineDash([]);
+        for(let i=0;i<2;i++)polygon(c,[cue.x,72+i*8,cue.x-8,86+i*8,cue.x+8,86+i*8],"#9cffdf");
+      }else{
+        c.translate(cue.x,86);
+        c.strokeStyle="#ffb788";c.setLineDash([5,5]);c.lineWidth=1.5;
+        c.beginPath();c.moveTo(0,9);c.lineTo(0,99);c.stroke();
+        polygon(c,[-7,-6,7,-6,0,5],"#ffb37d");
+      }
+      c.restore();
+    }
+    function itemLane(c,s,path){
+      const d=s.drop,tArr=s.time+(HOME-d.y)/d.v;
+      if(tArr-s.time>1.05)return;
+      const x0=path(tArr),x1=d.x,y1=Math.max(d.y+16,140);
+      c.save();
+      c.strokeStyle=d.far?"#8be7ff":"#8effd6";c.lineWidth=1.4;
+      c.setLineDash(reduce?[]:[3,5]);
+      if(d.far){
+        for(const off of [-1.8,1.8]){
+          c.beginPath();c.moveTo(x0+off,HOME);c.lineTo(x1+off*1.5,y1);c.stroke();
+        }
+      }else{
+        c.beginPath();c.moveTo(x0,HOME);c.lineTo(x1,y1);c.stroke();
+      }
+      c.setLineDash([]);
+      const dir=Math.sign(x0-x1)||1;
+      polygon(c,[x0-dir*2,HOME,x0-dir*10,HOME-4,x0-dir*10,HOME+4],"#8effd6");
+      c.restore();
+    }
     function draw(game,hero=root.TeacherCast.teachers[0]) {
       const {s,path} = game, p=s.phase,c=ctx;
       if(lastSky!==p.index){backdrop=sky(p.index);lastSky=p.index;}
@@ -206,13 +263,8 @@
         const x=path(s.time);
         for(const d of [-1,1])polygon(c,[x+d*14,HOME,x+d*20,HOME-4,x+d*20,HOME+4],"#9cffdf");
       }
-      if(s.cue){
-        c.save();c.translate(s.cue.x,86);
-        c.strokeStyle="#ffb788";c.setLineDash([5,5]);c.lineWidth=1.5;
-        c.beginPath();c.moveTo(0,9);c.lineTo(0,99);c.stroke();
-        polygon(c,[-7,-6,7,-6,0,5],"#ffb37d");c.restore();
-      }
-      if(s.drop)supply(c,s.drop);
+      if(s.cue)drawCue(c,s.cue,s,path);
+      if(s.drop){itemLane(c,s,path);supply(c,s.drop);}
       for(const b of s.shots)if(b.x>-10&&b.x<W+10&&b.y>-10&&b.y<H+10) {
         if(b.y < 63 && (frame || (p.boss && Math.abs(b.x-180)<38))) c.globalAlpha=.22;
         stationery(b,s.time);c.globalAlpha=1;
