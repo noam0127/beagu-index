@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": 163,
- "updated_at": "2026-12-29T18:45 KST",
+ "updated_at": "2026-12-29",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -71568,9 +71568,10 @@
      "평균점수에 가장 가까운 보기 ≠ 실제 가장 많이 선택한 보기(최빈 보기)",
      "평균이 어느 단계에 가까운지 보여 주는 표시일 뿐",
      "1,1,4,4,4라면",
-     "평균 2.8",
-     "3점(2회)",
-     "4점(3회 이상, 3/5=60%)",
+     "평균은 2.8이며",
+     "3점(실제 3점을 선택한 응답 0건)",
+     "4점(4점을 선택한 응답 3건, 3/5=60%)",
+     "1,1,4,4라면",
      "분포를 확인하지 않았으면 최빈 보기를 추정하지 않고",
      "동점 최빈값을 하나로 임의 결정하지 않으며, 문항 원래 보기를 보존한다"
     ],
@@ -71582,8 +71583,8 @@
      "꼭 그렇지는 않아요",
      "1,1,4,4,4",
      "평균은 2.8",
-     "3점(2회)",
-     "4점(3회 이상",
+     "3점(실제 3점을 선택한 응답 0건)",
+     "4점을 선택한 응답 3건, 3/5=60%",
      "60%",
      "동점 최빈값",
      "원래 보기"
@@ -71595,7 +71596,12 @@
      "(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\\s*(?:공동\\s*)?(?:원장|연구|검토판|편집\\s*노트)|공유\\s*노트|편집\\s*노트|(?:^|[^0-9A-Za-z])[#＃]\\s*\\d{3,5}(?![0-9])|\\d{1,3}\\s*회차|(?<![A-Za-z0-9])H0\\d\\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\\d\\d_[a-z0-9_]+|R\\d{3}_[A-Z0-9_]+)"
     ],
     "internal_provenance_check": true,
-    "follow_ups_first_label": "실제 최다 보기는 어떻게 보나요?"
+    "follow_ups_first_label": "실제 최다 보기는 어떻게 보나요?",
+    "must_not_include": [
+     "3점(2회)",
+     "4점(3회 이상",
+     "3회 이상, 3/5"
+    ]
    },
    "assistant_reply": "꼭 그렇지는 않아요. 평균 점수에 가장 가까운 보기는 평균이 어느 단계에 가까운지 보여 주는 표시일 뿐이고, 실제 가장 많이 선택한 보기와 다를 수 있어요."
   },
@@ -71616,13 +71622,18 @@
     "must_include": [
      "꼭 그렇지는 않아요",
      "2.8",
-     "4점(3회 이상"
+     "4점을 선택한 응답 3건",
+     "3점을 선택한 응답 0건"
     ],
     "follow_ups_first_label": "실제 최다 보기는 어떻게 보나요?",
     "must_not_match": [
      "(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\\s*(?:공동\\s*)?(?:원장|연구|검토판|편집\\s*노트)|공유\\s*노트|편집\\s*노트|(?:^|[^0-9A-Za-z])[#＃]\\s*\\d{3,5}(?![0-9])|\\d{1,3}\\s*회차|(?<![A-Za-z0-9])H0\\d\\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\\d\\d_[a-z0-9_]+|R\\d{3}_[A-Z0-9_]+)"
     ],
-    "internal_provenance_check": true
+    "internal_provenance_check": true,
+    "must_not_include": [
+     "3점(2회)",
+     "4점(3회 이상"
+    ]
    },
    "assistant_reply": "꼭 그렇지는 않아요. 평균에 가장 가까운 보기와 실제 가장 많이 선택한 보기는 다를 수 있어요."
   },
@@ -71637,11 +71648,15 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "평균점수에 가장 가까운 보기 ≠ 실제 가장 많이 선택한 보기(최빈 보기)"
+     "평균점수에 가장 가까운 보기 ≠ 실제 가장 많이 선택한 보기(최빈 보기)",
+     "1,1,4,4라면"
     ],
     "must_include": [
      "동점 최빈값을 하나로 임의로 정하지 않으며",
-     "원래 보기"
+     "원래 보기",
+     "1,1,4,4",
+     "2.5",
+     "2점과 3점도 동률"
     ],
     "must_not_match": [
      "(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\\s*(?:공동\\s*)?(?:원장|연구|검토판|편집\\s*노트)|공유\\s*노트|편집\\s*노트|(?:^|[^0-9A-Za-z])[#＃]\\s*\\d{3,5}(?![0-9])|\\d{1,3}\\s*회차|(?<![A-Za-z0-9])H0\\d\\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\\d\\d_[a-z0-9_]+|R\\d{3}_[A-Z0-9_]+)"
@@ -72447,7 +72462,12 @@
     "must_not_match": [
      "\\(Q\\d\\d\\)"
     ],
-    "follow_ups_first_label": "현행 기준 해당 여부부터 보기"
+    "follow_ups_first_label": "현행 기준 해당 여부부터 보기",
+    "must_include": [
+     "전국 공통 기준",
+     "시도별 육아휴직 차이 조항은 확인된 자료에서 찾지 못했어요",
+     "전보·교류에서 휴직 기간을 만기·경력에 산입하는 기준은 시도 인사관리기준마다 달라요"
+    ]
    },
    "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
   },
@@ -73187,6 +73207,655 @@
     "follow_ups_first_label": "학교 내 파벌·토요근무는 어떻게 다뤄야 하나요?"
    },
    "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R165_MEAN_FIXED",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1763(닷 226) — 합성 예 정정: 3점 응답 0건·4점 3건 60%",
+   "question": "평균이 2.8인데 가장 가까운 보기 3점이면 3점을 제일 많이 골랐다고 봐야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "평균점수에 가장 가까운 보기 ≠ 실제 가장 많이 선택한 보기(최빈 보기)",
+     "3점(실제 3점을 선택한 응답 0건)",
+     "4점(4점을 선택한 응답 3건, 3/5=60%)",
+     "1,1,4,4라면"
+    ],
+    "prompt_not_includes": [
+     "3회 이상, 3/5=60%)"
+    ],
+    "must_include": [
+     "예를 들어 5개의 답 점수가 1,1,4,4,4라면",
+     "평균은 2.8",
+     "3점(실제 3점을 선택한 응답 0건)",
+     "4점을 선택한 응답 3건, 3/5=60%",
+     "동점 최빈값",
+     "원래 보기"
+    ],
+    "must_not_include": [
+     "3점(2회)",
+     "4점(3회 이상"
+    ],
+    "must_not_match": [
+     "(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\\\\s*(?:공동\\\\s*)?(?:원장|연구|검토판|편집\\\\s*노트)|공유\\\\s*노트|편집\\\\s*노트|(?:^|[^0-9A-Za-z])[#＃]\\\\s*\\\\d{3,5}(?![0-9])|\\\\d{1,3}\\\\s*회차|(?<![A-Za-z0-9])H0\\\\d\\\\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\\\\d\\\\d_[a-z0-9_]+|R\\\\d{3}_[A-Z0-9_]+)"
+    ],
+    "follow_ups_must_not_match": [
+     "(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\\\\s*(?:공동\\\\s*)?(?:원장|연구|검토판|편집\\\\s*노트)|공유\\\\s*노트|편집\\\\s*노트|(?:^|[^0-9A-Za-z])[#＃]\\\\s*\\\\d{3,5}(?![0-9])|\\\\d{1,3}\\\\s*회차|(?<![A-Za-z0-9])H0\\\\d\\\\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\\\\d\\\\d_[a-z0-9_]+|R\\\\d{3}_[A-Z0-9_]+)"
+    ],
+    "internal_provenance_check": true,
+    "follow_ups_first_label": "실제 최다 보기는 어떻게 보나요?"
+   },
+   "assistant_reply": "꼭 그렇지는 않아요. 평균에 가장 가까운 보기는 표시일 뿐이고 실제 가장 많이 고른 보기와 다를 수 있어요."
+  },
+  {
+   "id": "R165_MEAN_TIE_EXAMPLE",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1763 — [1,1,4,4] 동률 예(각 2건·평균 2.5)와 근접 보기 동률 정책",
+   "question": "최빈 보기가 두 개면 어떻게 표시하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "1,1,4,4라면",
+     "2점·3점도 동률"
+    ],
+    "must_include": [
+     "1,1,4,4",
+     "2.5",
+     "2점과 3점도 동률",
+     "한쪽을 임의로 고르지 않고 둘을 함께 표시"
+    ],
+    "must_not_include": [
+     "3점(2회)"
+    ],
+    "must_not_match": [
+     "(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\\\\s*(?:공동\\\\s*)?(?:원장|연구|검토판|편집\\\\s*노트)|공유\\\\s*노트|편집\\\\s*노트|(?:^|[^0-9A-Za-z])[#＃]\\\\s*\\\\d{3,5}(?![0-9])|\\\\d{1,3}\\\\s*회차|(?<![A-Za-z0-9])H0\\\\d\\\\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\\\\d\\\\d_[a-z0-9_]+|R\\\\d{3}_[A-Z0-9_]+)"
+    ],
+    "internal_provenance_check": true,
+    "follow_ups_first_label": "실제 최다 보기는 어떻게 보나요?"
+   },
+   "assistant_reply": "동률이면 어느 쪽도 임의로 정하지 않아요."
+  },
+  {
+   "id": "R165_REGION_APPROVAL_L0",
+   "group": "round165",
+   "level": 0,
+   "source": "165회차 #1764 — 부산+결재 주제어 질문이 규칙 집계로(말투 변형) · Lv.0 공개 확인",
+   "question": "부산 초등학교는 결재 받는 데 시간이 얼마나 걸리나요?",
+   "expect": {
+    "status": "answered",
+    "plan_context_intent": "ratio",
+    "question_key": "approval_duration",
+    "result_must_include": [
+     "부산광역시",
+     "관리자 결재 소요시간"
+    ],
+    "follow_ups_first_label": "결재 4시간 이상 비율",
+    "daily_used": 0,
+    "must_include": [
+     "문항 기준입니다",
+     "유효 응답",
+     "지역 전체",
+     "유효 응답률",
+     "가장 비율이 높은 보기(최빈 보기)",
+     "2025년 부산광역시 「관리자 결재 소요시간」 문항 기준입니다",
+     "1시간 미만",
+     "28.6%"
+    ],
+    "must_not_include": [
+     "부산광역시의 운영 중인 초등학교는 모두"
+    ]
+   }
+  },
+  {
+   "id": "R165_REGION_APPROVAL_L1",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1764 — 부산+결재 주제어 질문이 규칙 집계로(Lv.1)",
+   "question": "부산 초등학교는 결재 받는 데 시간이 얼마나 걸리나요?",
+   "expect": {
+    "status": "answered",
+    "plan_context_intent": "ratio",
+    "question_key": "approval_duration",
+    "result_must_include": [
+     "부산광역시",
+     "관리자 결재 소요시간"
+    ],
+    "follow_ups_first_label": "결재 4시간 이상 비율",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R165_REGION_APPROVAL_FAST",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1764 — 결재 별칭 변형(빨리)",
+   "question": "부산 학교들은 결재가 빨리 나는 편인가요?",
+   "expect": {
+    "status": "answered",
+    "plan_context_intent": "ratio",
+    "question_key": "approval_duration",
+    "result_must_include": [
+     "부산광역시",
+     "관리자 결재 소요시간"
+    ],
+    "follow_ups_first_label": "결재 4시간 이상 비율",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R165_REGION_SATURDAY",
+   "group": "round165",
+   "level": 0,
+   "source": "165회차 #1764 — 토요일+출근 변형이 시도 집계로",
+   "question": "부산은 토요일에 출근하나요?",
+   "expect": {
+    "status": "answered",
+    "plan_context_intent": "ratio",
+    "question_key": "saturday_work",
+    "result_must_include": [
+     "부산광역시",
+     "토요일 방과후 근무"
+    ],
+    "follow_ups_first_label": "2025년 부산 조퇴 구두보고 비율 알려줘",
+    "daily_used": 0,
+    "must_include": [
+     "문항 기준입니다",
+     "유효 응답",
+     "지역 전체",
+     "유효 응답률",
+     "가장 비율이 높은 보기(최빈 보기)",
+     "66.7%"
+    ]
+   }
+  },
+  {
+   "id": "R165_REGION_VACATION",
+   "group": "round165",
+   "level": 0,
+   "source": "165회차 #1764 — 방학+출근 변형이 시도 집계로",
+   "question": "부산은 방학에 출근하나요?",
+   "expect": {
+    "status": "answered",
+    "plan_context_intent": "ratio",
+    "question_key": "vacation_work",
+    "result_must_include": [
+     "부산광역시",
+     "방학 중 근무"
+    ],
+    "follow_ups_first_label": "2025년 부산 조퇴 구두보고 비율 알려줘",
+    "daily_used": 0,
+    "must_include": [
+     "문항 기준입니다",
+     "유효 응답",
+     "지역 전체",
+     "유효 응답률",
+     "가장 비율이 높은 보기(최빈 보기)",
+     "28.6%"
+    ]
+   }
+  },
+  {
+   "id": "R165_REGION_HOURS",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1764 — 수업시수+많은 편 질문이 현장 표현(B117)으로 새지 않고 시도 집계로",
+   "question": "부산은 수업시수가 많은 편인가요?",
+   "expect": {
+    "status": "answered",
+    "plan_context_intent": "ratio",
+    "question_key": "weekly_teaching_hours",
+    "result_must_include": [
+     "부산광역시",
+     "담임교사 주당 평균 수업시수"
+    ],
+    "follow_ups_first_label": "2025년 부산 조퇴 구두보고 비율 알려줘",
+    "daily_used": 0,
+    "must_include": [
+     "문항 기준입니다",
+     "유효 응답",
+     "지역 전체",
+     "유효 응답률",
+     "가장 비율이 높은 보기(최빈 보기)",
+     "「① 19시간 이하」",
+     "28.6%"
+    ]
+   }
+  },
+  {
+   "id": "R165_REGION_JOETOE",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1764 — 조퇴 분위기 질문이 지역 문화 요약이 아니라 구두보고 문항 집계로",
+   "question": "부산 초등학교 조퇴 분위기는 어떤가요?",
+   "expect": {
+    "status": "answered",
+    "plan_context_intent": "ratio",
+    "question_key": "leave_verbal_report",
+    "result_must_include": [
+     "부산광역시",
+     "조퇴 구두보고 강제 여부"
+    ],
+    "follow_ups_first_label": "2025년 부산 조퇴 구두보고 비율 알려줘",
+    "daily_used": 0,
+    "must_include": [
+     "문항 기준입니다",
+     "유효 응답",
+     "지역 전체",
+     "유효 응답률",
+     "가장 비율이 높은 보기(최빈 보기)",
+     "57.1%"
+    ]
+   }
+  },
+  {
+   "id": "R165_REGION_CHINMOK",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1764 — 친목회 회비 주제어가 시도 집계로",
+   "question": "부산 초등학교 친목회 회비는 얼마인가요?",
+   "expect": {
+    "status": "answered",
+    "plan_context_intent": "ratio",
+    "question_key": "social_club_coercion",
+    "result_must_include": [
+     "부산광역시",
+     "친목회 강제 여부"
+    ],
+    "follow_ups_first_label": "2025년 부산 조퇴 구두보고 비율 알려줘",
+    "daily_used": 0,
+    "must_include": [
+     "문항 기준입니다",
+     "유효 응답",
+     "지역 전체",
+     "유효 응답률",
+     "가장 비율이 높은 보기(최빈 보기)"
+    ]
+   }
+  },
+  {
+   "id": "R165_REGION_MINWON",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1764 — 민원 대응팀 주제어가 시도 집계로",
+   "question": "부산 초등학교 민원 대응팀은 있나요?",
+   "expect": {
+    "status": "answered",
+    "plan_context_intent": "ratio",
+    "question_key": "complaint_response_team",
+    "result_must_include": [
+     "부산광역시",
+     "민원대응팀"
+    ],
+    "follow_ups_first_label": "2025년 부산 민원대응팀 비율 알려줘",
+    "daily_used": 0,
+    "must_include": [
+     "문항 기준입니다",
+     "유효 응답",
+     "지역 전체",
+     "유효 응답률",
+     "가장 비율이 높은 보기(최빈 보기)",
+     "50%"
+    ]
+   }
+  },
+  {
+   "id": "R165_REGION_HYUGE",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1764 — 휴게실 주제어가 시도 집계로",
+   "question": "부산은 교사 휴게실이 있는 편인가요?",
+   "expect": {
+    "status": "answered",
+    "plan_context_intent": "ratio",
+    "question_key": "rest",
+    "result_must_include": [
+     "부산광역시",
+     "교사 휴식여건"
+    ],
+    "follow_ups_first_label": "2025년 부산 조퇴 구두보고 비율 알려줘",
+    "daily_used": 0,
+    "must_include": [
+     "문항 기준입니다",
+     "유효 응답",
+     "지역 전체",
+     "유효 응답률",
+     "가장 비율이 높은 보기(최빈 보기)",
+     "42.9%"
+    ]
+   }
+  },
+  {
+   "id": "R165_REGION_BAEGU",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1764 — 배구 빈도 주제어가 시도 집계로(2023 문항)",
+   "question": "부산은 배구를 많이 하는 편인가요?",
+   "expect": {
+    "status": "answered",
+    "plan_context_intent": "ratio",
+    "question_key": "staff_sports_activity",
+    "result_must_include": [
+     "부산광역시",
+     "교직원 배구 활동"
+    ],
+    "follow_ups_first_label": "2025년 부산 조퇴 구두보고 비율 알려줘",
+    "daily_used": 0,
+    "must_include": [
+     "문항 기준입니다",
+     "유효 응답",
+     "지역 전체",
+     "유효 응답률",
+     "가장 비율이 높은 보기(최빈 보기)"
+    ]
+   }
+  },
+  {
+   "id": "R165_REGION_LIST_EXPLICIT",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1764 — 학교를 나열해 달라는 명시 요청일 때만 학교 목록",
+   "question": "부산 초등학교 학교 목록 알려줘",
+   "expect": {
+    "status": "answered",
+    "intent": "region_schools",
+    "must_include": [
+     "부산광역시의 운영 중인 초등학교는 모두 10개교입니다"
+    ],
+    "daily_used": 0,
+    "must_not_match": [
+     "가장 비율이 높은 보기"
+    ]
+   }
+  },
+  {
+   "id": "R165_MULTI_APPLY_ALL",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1765 — 동시 신청·중복 지원 제한(초빙 1개교·교류 1시도·병행 구조)",
+   "question": "관내 전보도 내고 초빙도 지원하고 타시도 교류도 신청하면 어떻게 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "동시 신청·중복 지원 제한"
+    ],
+    "must_include": [
+     "2개교 이상 동시 지원이 안 돼요",
+     "전남 공고 제2025-382호",
+     "경기 2025.3.1.자 중등 시행계획",
+     "경기 초등 68차 개정본",
+     "수급을 맞추려는 설계",
+     "마감과 취소 비용"
+    ],
+    "must_not_match": [
+     "(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\\\\s*(?:공동\\\\s*)?(?:원장|연구|검토판|편집\\\\s*노트)|공유\\\\s*노트|편집\\\\s*노트|(?:^|[^0-9A-Za-z])[#＃]\\\\s*\\\\d{3,5}(?![0-9])|\\\\d{1,3}\\\\s*회차|(?<![A-Za-z0-9])H0\\\\d\\\\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\\\\d\\\\d_[a-z0-9_]+|R\\\\d{3}_[A-Z0-9_]+)"
+    ],
+    "follow_ups_must_not_match": [
+     "(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\\\\s*(?:공동\\\\s*)?(?:원장|연구|검토판|편집\\\\s*노트)|공유\\\\s*노트|편집\\\\s*노트|(?:^|[^0-9A-Za-z])[#＃]\\\\s*\\\\d{3,5}(?![0-9])|\\\\d{1,3}\\\\s*회차|(?<![A-Za-z0-9])H0\\\\d\\\\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\\\\d\\\\d_[a-z0-9_]+|R\\\\d{3}_[A-Z0-9_]+)"
+    ],
+    "internal_provenance_check": true,
+    "follow_ups_first_label": "초빙 2개교 동시 지원"
+   },
+   "assistant_reply": "여러 문을 동시에 지원할 수 있는지는 문마다 기준이 달라요. 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R165_MULTI_APPLY_OPENING2",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1765 — 초빙 2개교 동시 지원 불가(전남)",
+   "question": "초빙 2개교 동시에 지원할 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "동시 신청·중복 지원 제한"
+    ],
+    "must_include": [
+     "2개교 이상 동시 지원이 안 돼요",
+     "정기전보 배정",
+     "서울·제주"
+    ],
+    "follow_ups_first_label": "초빙 2개교 동시 지원",
+    "must_not_match": [
+     "(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\\\\s*(?:공동\\\\s*)?(?:원장|연구|검토판|편집\\\\s*노트)|공유\\\\s*노트|편집\\\\s*노트|(?:^|[^0-9A-Za-z])[#＃]\\\\s*\\\\d{3,5}(?![0-9])|\\\\d{1,3}\\\\s*회차|(?<![A-Za-z0-9])H0\\\\d\\\\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\\\\d\\\\d_[a-z0-9_]+|R\\\\d{3}_[A-Z0-9_]+)"
+    ],
+    "internal_provenance_check": true
+   },
+   "assistant_reply": "초빙 동시 지원 기준을 짚어 드릴게요."
+  },
+  {
+   "id": "R165_MULTI_APPLY_GYEONGGI_ELEM",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1765 — 경기 중등본 1시도·중복 취소, 초등본은 미확인 단정 금지",
+   "question": "경기 초등 교류 희망 시도 두 개 써도 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "동시 신청·중복 지원 제한"
+    ],
+    "must_include": [
+     "1개 시도만 낼 수 있고 중복하면 모두 취소",
+     "경기 초등 68차 개정본에서는 그 문구를 직접 확인하지 못했",
+     "유·초등 교류계획"
+    ],
+    "follow_ups_first_label": "교류 희망 시도 두 곳",
+    "must_not_match": [
+     "(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\\\\s*(?:공동\\\\s*)?(?:원장|연구|검토판|편집\\\\s*노트)|공유\\\\s*노트|편집\\\\s*노트|(?:^|[^0-9A-Za-z])[#＃]\\\\s*\\\\d{3,5}(?![0-9])|\\\\d{1,3}\\\\s*회차|(?<![A-Za-z0-9])H0\\\\d\\\\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\\\\d\\\\d_[a-z0-9_]+|R\\\\d{3}_[A-Z0-9_]+)"
+    ],
+    "internal_provenance_check": true
+   },
+   "assistant_reply": "교류 희망 시도 기준을 짚어 드릴게요."
+  },
+  {
+   "id": "R165_MULTI_APPLY_INCHEON",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1765 — 인천 교류 2026.11.23 이후 취소 시 3년 제한",
+   "question": "인천에서 교류 신청하고 초빙도 같이 넣으면 어떻게 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "동시 신청·중복 지원 제한"
+    ],
+    "must_include": [
+     "인천은 2027.3.1.자 시도간 교류",
+     "2026.11.23",
+     "3년간 신청이 제한"
+    ],
+    "follow_ups_first_label": "초빙 2개교 동시 지원",
+    "must_not_match": [
+     "(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\\\\s*(?:공동\\\\s*)?(?:원장|연구|검토판|편집\\\\s*노트)|공유\\\\s*노트|편집\\\\s*노트|(?:^|[^0-9A-Za-z])[#＃]\\\\s*\\\\d{3,5}(?![0-9])|\\\\d{1,3}\\\\s*회차|(?<![A-Za-z0-9])H0\\\\d\\\\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\\\\d\\\\d_[a-z0-9_]+|R\\\\d{3}_[A-Z0-9_]+)"
+    ],
+    "internal_provenance_check": true
+   },
+   "assistant_reply": "인천 기준으로 짚어 드릴게요."
+  },
+  {
+   "id": "R165_MULTI_APPLY_PREVENT_TRANSFER",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1765 — 초빙 신청(예정)자는 타시도 전출 제한(경기 중등본)",
+   "question": "초빙 신청하면 타시도 전출은 못 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "동시 신청·중복 지원 제한"
+    ],
+    "must_include": [
+     "초빙교사 신청(예정)자",
+     "공모교장",
+     "전출 제한",
+     "교환(파견) 희망자는 도내 전보 내신"
+    ],
+    "follow_ups_first_label": "초빙 2개교 동시 지원",
+    "must_not_match": [
+     "(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\\\\s*(?:공동\\\\s*)?(?:원장|연구|검토판|편집\\\\s*노트)|공유\\\\s*노트|편집\\\\s*노트|(?:^|[^0-9A-Za-z])[#＃]\\\\s*\\\\d{3,5}(?![0-9])|\\\\d{1,3}\\\\s*회차|(?<![A-Za-z0-9])H0\\\\d\\\\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\\\\d\\\\d_[a-z0-9_]+|R\\\\d{3}_[A-Z0-9_]+)"
+    ],
+    "internal_provenance_check": true
+   },
+   "assistant_reply": "초빙 신청과 전출 제한을 짚어 드릴게요."
+  },
+  {
+   "id": "R165_MULTI_APPLY_EXCHANGE",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1765 — 교환(파견) 희망자의 도내 전보 내신 불가",
+   "question": "교환 근무 희망하면 도내 전보 내신 못 내나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "동시 신청·중복 지원 제한"
+    ],
+    "must_include": [
+     "교환(파견) 희망자는 도내 전보 내신",
+     "초빙교사 신청(예정)자"
+    ],
+    "follow_ups_first_label": "관내 내신·교류 동시 신청",
+    "must_not_match": [
+     "(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\\\\s*(?:공동\\\\s*)?(?:원장|연구|검토판|편집\\\\s*노트)|공유\\\\s*노트|편집\\\\s*노트|(?:^|[^0-9A-Za-z])[#＃]\\\\s*\\\\d{3,5}(?![0-9])|\\\\d{1,3}\\\\s*회차|(?<![A-Za-z0-9])H0\\\\d\\\\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\\\\d\\\\d_[a-z0-9_]+|R\\\\d{3}_[A-Z0-9_]+)"
+    ],
+    "internal_provenance_check": true
+   },
+   "assistant_reply": "교환 근무와 전보 내신 기준을 짚어 드릴게요."
+  },
+  {
+   "id": "R165_MULTI_APPLY_FALLBACK",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1765 — 초빙 탈락 시 다른 초빙 재지원 불가·정기전보 배정",
+   "question": "초빙 떨어지면 다른 초빙 학교도 지원할 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "동시 신청·중복 지원 제한"
+    ],
+    "must_include": [
+     "2개교 이상 동시 지원이 안 돼요",
+     "정기전보 배정"
+    ],
+    "follow_ups_first_label": "초빙 2개교 동시 지원",
+    "must_not_match": [
+     "(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\\\\s*(?:공동\\\\s*)?(?:원장|연구|검토판|편집\\\\s*노트)|공유\\\\s*노트|편집\\\\s*노트|(?:^|[^0-9A-Za-z])[#＃]\\\\s*\\\\d{3,5}(?![0-9])|\\\\d{1,3}\\\\s*회차|(?<![A-Za-z0-9])H0\\\\d\\\\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\\\\d\\\\d_[a-z0-9_]+|R\\\\d{3}_[A-Z0-9_]+)"
+    ],
+    "internal_provenance_check": true
+   },
+   "assistant_reply": "초빙 탈락 뒤를 짚어 드릴게요."
+  },
+  {
+   "id": "R165_MULTI_APPLY_GUARD_OPENING",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1765 가드 — 초빙 제도 일반 질문은 기존 초빙 규칙 유지",
+   "question": "초빙교사제는 어떻게 운영되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_not_includes": [
+     "동시 신청·중복 지원 제한"
+    ],
+    "follow_ups_labels_not_include": [
+     "초빙 2개교 동시 지원"
+    ]
+   },
+   "assistant_reply": "초빙교사제를 짚어 드릴게요."
+  },
+  {
+   "id": "R165_MULTI_APPLY_GUARD_INTERPROV",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1765 가드 — 시도교류 일반 질문은 기존 교류 규칙 유지",
+   "question": "시도교류는 어떻게 성사되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_not_includes": [
+     "동시 신청·중복 지원 제한"
+    ],
+    "follow_ups_labels_not_include": [
+     "교류 희망 시도 두 곳"
+    ]
+   },
+   "assistant_reply": "시도교류를 짚어 드릴게요."
+  },
+  {
+   "id": "R165_PARENTAL_REGION_BASIS",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1764 잔여 — 육아휴직 시도별 차이 조항 미확인 근거 문장",
+   "question": "육아휴직은 서울과 부산이 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "시도별 차이를 물으면"
+    ],
+    "must_include": [
+     "전국 공통 기준",
+     "시도별 육아휴직 차이 조항은 확인된 자료에서 찾지 못했어요",
+     "전보·교류에서 휴직 기간을 만기·경력에 산입하는 기준은 시도 인사관리기준마다 달라요"
+    ],
+    "must_not_include": [
+     "| 지역 |"
+    ],
+    "follow_ups_first_label": "현행 기준 해당 여부부터 보기"
+   },
+   "assistant_reply": "육아휴직 제도를 짚어 드릴게요."
+  },
+  {
+   "id": "R165_OVERSEAS_CARD_STRIP",
+   "group": "round165",
+   "level": 1,
+   "source": "165회차 #1764 잔여 — 괄호 내부 근거 카드 꼬리표 위생 필터",
+   "question": "해외 파견 교사는 어떻게 신청하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "해외로 가는 길은 세 가지예요"
+    ],
+    "must_not_include": [
+     "해외 파견 근거 카드",
+     "근거 카드"
+    ],
+    "follow_ups_first_label": "해외 세 길 처우 비교"
+   },
+   "assistant_reply": "해외로 가는 길은 세 가지예요 — 재외한국학교 파견, 초빙 고용휴직, WFK입니다. (해외 파견 근거 카드)"
   }
  ]
 }

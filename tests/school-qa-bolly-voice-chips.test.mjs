@@ -5597,7 +5597,8 @@ test("163회차 — provenance 차단·전보 다투기 3길·평균 근접 보�
   setAssistantReply("꼭 그렇지는 않아요. 평균에 가장 가까운 보기는 표시일 뿐이에요.");
   const near = await askEdge("평균에 가까운 보기가 2회면 선생님들이 2회를 제일 많이 답했다는 뜻이죠?", { level: 1, aiLevel: "basic" });
   const nearText = String(near.data?.answer ?? "");
-  for (const need of ["꼭 그렇지는 않아요", "1,1,4,4,4", "평균은 2.8", "3점(2회)", "4점(3회 이상", "60%", "동점 최빈값", "원래 보기"]) assert.ok(nearText.includes(need), need);
+  for (const need of ["꼭 그렇지는 않아요", "1,1,4,4,4", "평균은 2.8", "3점(실제 3점을 선택한 응답 0건)", "4점을 선택한 응답 3건, 3/5=60%", "60%", "동점 최빈값", "원래 보기"]) assert.ok(nearText.includes(need), need);
+  assert.equal(nearText.includes("3점(2회)"), false);
   assert.ok(getAssistantSystems().join("\n").includes("평균점수에 가장 가까운 보기 ≠ 실제 가장 많이 선택한 보기"));
   assert.ok(near.data?.follow_ups?.[0]?.label?.includes("실제 최다 보기는 어떻게 보나요?"));
   // 겹침 가드: #1348 순서척도 평균·#1357 두 최빈 보기 결합 규칙은 유지
