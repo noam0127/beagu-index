@@ -7372,7 +7372,7 @@ test("v330: 167회차 — #1787 육아휴직 지역 차이 3층 분리(법령 �
     "보건교사는 장애가족 1점, 1자녀 0.5점, 2자녀 1점, 3자녀 이상 1.5점, 고령자 1점, 노부모 봉양자 0.5점",
     "전입교사의 50% 상한이 있어 자격과 성사를 구분해야 해요",
     "if (CAREER_PREFERENCE_WEIGHT_RE.test(q)) return \"career\";",
-    "const systemGuarded = (context.supportKind === \"career\" && (CAREER_PREFERENCE_WEIGHT_RE.test(question) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(question)))",
+    "const systemGuarded = (context.supportKind === \"career\" && ((CAREER_PREFERENCE_WEIGHT_RE.test(question) && !CAREER_GRADE_TEACHER_POINTS_RE.test(question)) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(question)))",
     // #1791
     "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요.",
     "const socialClubAmountAsk = projected.status === \"answered\" && (query.questionKey === \"social_club_coercion\" || query.questionKey === \"social_club\")",
@@ -7419,7 +7419,7 @@ test("v331: 168회차 — #1801 학교 급지가 바뀌면 내 점수는 옛 급
     "경기도 인사구역 경과조치로 개교 학교 적용 시점 수준만 확인되고",
     "if (CAREER_SCHOOL_GRADE_CHANGE_RE.test(q)) return \"career\";",
     "if (CAREER_PREFERENCE_WEIGHT_RE.test(q) || CAREER_PARENTAL_LEAVE_REGION_RE.test(q) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(q) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(q) || CAREER_DEADLINE_CUTOFF_RE.test(q) || CAREER_GYEONGGI_AWARD_RE.test(q) || CAREER_OVERCROWDED_SCHOOL_RE.test(q) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(q) || CAREER_SOCIAL_CLUB_COUNSEL_RE.test(q) || CAREER_GRADE_TEACHER_POINTS_RE.test(q)) return true;",
-    "const systemGuarded = (context.supportKind === \"career\" && (CAREER_PREFERENCE_WEIGHT_RE.test(question) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(question)))",
+    "const systemGuarded = (context.supportKind === \"career\" && ((CAREER_PREFERENCE_WEIGHT_RE.test(question) && !CAREER_GRADE_TEACHER_POINTS_RE.test(question)) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(question)))",
     "const serviceFaqBlocked = CAREER_PREFERENCE_WEIGHT_RE.test(question) || CAREER_PARENTAL_LEAVE_REGION_RE.test(question) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(question) || CAREER_DEADLINE_CUTOFF_RE.test(question) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(question) || CAREER_GYEONGGI_AWARD_RE.test(question) || CAREER_OVERCROWDED_SCHOOL_RE.test(question) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(question) || CAREER_GRADE_TEACHER_POINTS_RE.test(question);",
   ]) assert.ok(src.includes(marker), marker);
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
