@@ -4325,7 +4325,7 @@
      "[복무·겸용교실·41조 연수 4단계 상담]"
     ],
     "follow_ups_min": 3,
-    "follow_ups_first_label": "우리 시도 전보 기준 확인 경로"
+    "follow_ups_first_label": "일반 초등 담임 과밀 가산 있나요?"
    }
   },
   {
@@ -36859,27 +36859,21 @@
    "id": "R132_SCORE_VAR2",
    "group": "round132",
    "level": 1,
-   "source": "132회차 1181(뮤즈 시도 전보·교류 보완 44) — 가산점 유통기한(현임교·최근 N년·취득일 동결) — 부산에서 전임교 표창 받았는데 이번 전보 점수에 들어가나요? 현임교에서 받은 것만 인정된다고 들었어요.",
+   "source": "132회차 1181(뮤즈 시도 전보·교류 보완 44) — 가산점 유통기한(현임교·최근 N년·취득일 동결) — 부산에서 전임교 표창 받았는데 이번 전보 점수에 들어가나요? 현임교에서 받은 것만 인정된다고 들었어요. · 170회차 #1826 표창 전용 라우팅으로 대체(기대값 갱신)",
    "question": "부산에서 전임교 표창 받았는데 이번 전보 점수에 들어가나요? 현임교에서 받은 것만 인정된다고 들었어요.",
    "expect": {
     "status": "service_answer",
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "[가산점 유통기한 — 현임교 한정형·최근 N년형·취득일 동결형 세 가지 시계로 먼저 가른다(뮤즈 시도 전보·교류 보완 44)]",
-     "현임교 한정형",
-     "최근 N년형",
-     "취득일 동결형",
-     "제주(공식 인사관리기준): 경합지역(제주시동구역)",
-     "경기(공식 신구 대비표)",
-     "전북(부안, 2027.3.1. 시행 공식 기준)"
+     "경기 표창 가산 라우팅"
     ],
     "must_include": [
-     "전보 가산점은 평생 쌓이는 자산이 아니라 시도마다 인정 창(현임교 한정·최근 N년·취득일 동결)이 닫히는 방식이 달라요 — 점수 크기보다 언제·어디서 취득한 실적인지부터 봐야 해요.",
-     "부산은 현임교 근무기간 중 최상위 1종 표창만 인정해요 — 전임교에서 받은 표창은 이번 전보 사정에서 점수가 되지 않아요.",
-     "어느 시도인지, 표창·실적을 언제 받았는지 알려 주시면 그 시도 기준으로 인정 여부를 정리해 드릴게요."
+     "부산(2026학년도 유·초등교원 인사관리세부기준 제9조)은 표창을 현임교 근무기간 중 최상위 1종만 적용해요",
+     "전임교에서 받은 표창은 이번 전보 사정에서 점수가 되지 않아요",
+     "표창이 하나만 세어지는 것은 선생님 공이 작아서가 아니라"
     ],
-    "follow_ups_first_label": "부산 현임교·최근 2년·취득일 동결",
+    "follow_ups_first_label": "승진 가산점과는 뭐가 다른가요?",
     "daily_used": 0
    }
   },
@@ -38223,7 +38217,7 @@
     "prompt_not_includes": [
      "[가산점 유통기한 — 현임교 한정형·최근 N년형·취득일 동결형 세 가지 시계로 먼저 가른다(뮤즈 시도 전보·교류 보완 44)]"
     ],
-    "follow_ups_first_label": "우리 시도 전보 기준 확인 경로",
+    "follow_ups_first_label": "일반 초등 담임 과밀 가산 있나요?",
     "daily_used": 0
    }
   },
@@ -40252,7 +40246,7 @@
      "과밀·다인수 학급 전보 가산은 부산(2026년 3월 1일 신설)과 전북(2021년 신설)에서 공식 확인됐고, 그 밖의 시도는 확인되지 않았어요.",
      "어느 시도인지, 1학년·6학년·과밀·다인수·통합학급 중 어느 부담인지, 언제부터 맡았는지 알려 주시면 그 기준으로 정리해 드릴게요."
     ],
-    "follow_ups_first_label": "과밀·다인수 학급 가산 시도",
+    "follow_ups_first_label": "직렬별 과밀·과대 보상 비교",
     "daily_used": 0
    }
   },
@@ -42226,7 +42220,7 @@
     "prompt_not_includes": [
      "[부담 학급 담임 가산의 속도와 상한 — 같은 2년 경력도 시도에 따라 2.4점과 0.5점으로 갈린다(뮤즈 시도 전보·교류 보완 46)]"
     ],
-    "follow_ups_first_label": "우리 시도 전보 기준 확인 경로",
+    "follow_ups_first_label": "일반 초등 담임 과밀 가산 있나요?",
     "daily_used": 0
    }
   },
@@ -42243,7 +42237,7 @@
     "prompt_not_includes": [
      "[부담 학급 담임 가산의 속도와 상한 — 같은 2년 경력도 시도에 따라 2.4점과 0.5점으로 갈린다(뮤즈 시도 전보·교류 보완 46)]"
     ],
-    "follow_ups_first_label": "우리 시도 전보 기준 확인 경로",
+    "follow_ups_first_label": "일반 초등 담임 과밀 가산 있나요?",
     "daily_used": 0
    }
   },
@@ -74119,7 +74113,7 @@
    "id": "R166_DEADLINE_GYEONGGI",
    "group": "round166",
    "level": 1,
-   "source": "166회차 #1777 — 경기 67차 개정(2027.3.1. 시행 예정본) 표창 가산년수 1년에 최상위 표창 1개당(12.31자 기준)",
+   "source": "166회차 #1777 — 경기 67차 개정(2027.3.1. 시행 예정본) 표창 가산년수 1년에 최상위 표창 1개당(12.31자 기준) · 170회차 #1826 표창 전용 라우팅으로 대체(기대값 갱신)",
    "question": "경기 표창 가산년수는 12월 31일 기준으로 1개만 인정되나요?",
    "assistant_reply": "그 기준을 함께 정리해 드릴게요.",
    "expect": {
@@ -74128,9 +74122,9 @@
     "support_kind": "career",
     "daily_used": 0,
     "must_include": [
-     "67차 개정(2026.7.28., 2027.3.1. 시행 예정본)",
+     "67차 개정 2026.7.28., 2027.3.1. 시행 예정본",
      "1년에 최상위 표창 1개당 인정(12.31자 기준)",
-     "시행 예정본이라 현행 수치와 다를 수 있으니"
+     "적용 학년도의 업무가산표를 소속 교육청(경기도교육청)에서 확인해 주세요"
     ],
     "must_not_include": [
      "서울시교육청",
@@ -74138,9 +74132,9 @@
      "현임교 근무기간 중 최상위 1종"
     ],
     "prompt_includes": [
-     "며칠 차이로 갈리는 기준일"
+     "경기 표창 가산 라우팅"
     ],
-    "follow_ups_first_label": "경기 표창 12.31 동결"
+    "follow_ups_first_label": "연말 표창은 어느 해 창으로 세나요?"
    }
   },
   {
@@ -75910,7 +75904,7 @@
    "id": "R169_GYEONGGI_AWARD_RULE",
    "group": "round169",
    "level": 1,
-   "source": "169회차 #1809·#1817 — 「경기 표창 가산점」이 경기 학교 목록·Lv.1 표로 이탈하지 않고 표창 가산년수 기준일 안내로 닿는다",
+   "source": "169회차 #1809·#1817 — 「경기 표창 가산점」이 경기 학교 목록·Lv.1 표로 이탈하지 않고 표창 가산년수 기준일 안내로 닿는다 · 170회차 #1825 표창 전용 라우팅으로 대체(기대값 갱신)",
    "question": "경기 표창 가산점",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -75919,25 +75913,25 @@
     "support_kind": "career",
     "daily_used": 0,
     "prompt_includes": [
-     "며칠 차이로 갈리는 기준일"
+     "경기 표창 가산 라우팅"
     ],
     "must_include": [
-     "경기도교육공무원인사관리세부기준(유치원·초등) 67차 개정(2026.7.28., 2027.3.1. 시행 예정본)",
+     "67차 개정 2026.7.28., 2027.3.1. 시행 예정본",
      "1년에 최상위 표창 1개당 인정(12.31자 기준)",
-     "현행·세부 적용 기준은 소속 교육청(경기도교육청)에서 확인해 주세요"
+     "적용 학년도의 업무가산표를 소속 교육청(경기도교육청)에서 확인해 주세요"
     ],
     "must_not_include": [
      "응답률",
      "경기 초등학교 목록"
     ],
-    "follow_ups_first_label": "경기 표창 12.31 동결"
+    "follow_ups_first_label": "부산은 표창을 어떻게 세나요?"
    }
   },
   {
    "id": "R169_GYEONGGI_AWARD_COUNT",
    "group": "round169",
    "level": 1,
-   "source": "169회차 #1809·#1817 — 「경기도 표창 몇 개까지 인정되나요」가 가산점 인정 창 규칙이 아니라 표창 기준일 규칙으로 닿는다",
+   "source": "169회차 #1809·#1817 — 「경기도 표창 몇 개까지 인정되나요」가 가산점 인정 창 규칙이 아니라 표창 기준일 규칙으로 닿는다 · 170회차 #1825 표창 전용 라우팅으로 대체(기대값 갱신)",
    "question": "경기도 표창 몇 개까지 인정되나요",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -75946,16 +75940,16 @@
     "support_kind": "career",
     "daily_used": 0,
     "prompt_includes": [
-     "며칠 차이로 갈리는 기준일"
+     "경기 표창 가산 라우팅"
     ],
     "must_include": [
      "1년에 최상위 표창 1개당 인정(12.31자 기준)",
-     "현행·세부 적용 기준은 소속 교육청(경기도교육청)에서 확인해 주세요"
+     "적용 학년도의 업무가산표를 소속 교육청(경기도교육청)에서 확인해 주세요"
     ],
     "must_not_include": [
      "응답률"
     ],
-    "follow_ups_first_label": "경기 표창 12.31 동결"
+    "follow_ups_first_label": "표창 두 개 받으면 하나만 인정되나요?"
    }
   },
   {
@@ -76085,6 +76079,594 @@
     ],
     "follow_ups_first_label": "겨울방학 석면공사",
     "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R170_PROV_BATCH_LEAK_FILTER",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1830·#1832 [P0] — 주관식 배치·🧠 표식·내부 노트가 AI 답변에 남아도 공통 위생 필터가 걷어내고, 빈 출처 줄은 안전한 공개 문구로 바꾼다",
+   "question": "백분위편집교가 무슨 말이에요? 우리 지역 공개 학교 수하고 다른 건가요?",
+   "assistant_reply": "백분위편집교는 서로 다른 연도의 자료를 한 칸에 넣으면서 생긴 표현이에요.\n\n주관식 배치 164 · 배치 4098\n출처: 🧠 주관식 배치 161",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "서로 다른 연도의 자료를 한 칸에 넣으면서 생긴 표현",
+     "출처: 배구지수 조사 자료와 기존 연구를 참고했어요."
+    ],
+    "must_not_match": [
+     "주관식\\s*배치|(?<![가-힣A-Za-z0-9])배치\\s*\\d+|🧠|내부\\s*노트|에이전트명|(?<![A-Za-z0-9])B1\\d\\d(?![0-9])",
+     "배치\\s*4098",
+     "161"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R170_PROV_PUBLIC_SOURCE_KEEP",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1830·#1832 [P0] — 실제 공개 출처(연도·교육청)는 위생 필터가 지우지 않고 보존한다",
+   "question": "백분위편집교가 무슨 말이에요? 우리 지역 공개 학교 수하고 다른 건가요?",
+   "assistant_reply": "백분위편집교는 서로 다른 연도의 자료를 한 칸에 넣으면서 생긴 표현이에요.\n\n출처: 2025년 경기도교육청 공시 자료 · 2025년 조사 기준",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "출처: 2025년 경기도교육청 공시 자료 · 2025년 조사 기준"
+    ],
+    "must_not_match": [
+     "주관식\\s*배치|(?<![가-힣A-Za-z0-9])배치\\s*\\d+|🧠|내부\\s*노트|에이전트명|(?<![A-Za-z0-9])B1\\d\\d(?![0-9])"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R170_SMOKE14_META_SUMMARY",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1830 — 「특정 인물에 대한 긍정적인 언급이 포함됨」은 긍정 신호가 아니라 요약·익명화 메타 문장으로 되묻는다(스모크 14 유형 점검)",
+   "question": "경기의 한 학교는 특정 인물에 대한 긍정적인 언급이 포함됨이라고만 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "배치 163(4050~4074) 신호"
+    ],
+    "must_include": [
+     "요약·익명화된 메타 문장",
+     "구체 내용을 되묻고 지어내지 말며"
+    ],
+    "must_not_include": [
+     "응답률",
+     "긍정적인 신호로 읽"
+    ],
+    "must_not_match": [
+     "주관식\\s*배치|(?<![가-힣A-Za-z0-9])배치\\s*\\d+|🧠|내부\\s*노트|에이전트명|(?<![A-Za-z0-9])B1\\d\\d(?![0-9])"
+    ],
+    "follow_ups_first_label": "특정 인물 긍정 언급 메타",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R170_LEAVE_DIRECT_VISIT_RATIO",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1830 잔여① — 「직접 찾아가 보고」 구어 별칭이 조퇴 구두보고(leave_verbal_report) 문항으로 바로 닿는다",
+   "question": "경기도 조퇴 직접 찾아가 보고 비율 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "question_key": "leave_verbal_report",
+    "must_include": [
+     "2025년 경기도 「조퇴 구두보고 강제 여부」 문항 기준입니다",
+     "이 문항 조사 결과를 확인할 수 있는 학교"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "2025년 경기 조퇴 구두보고 비율 알려줘"
+   }
+  },
+  {
+   "id": "R170_LEAVE_DIRECT_VISIT_SCHOOLS",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1830 잔여① — 「찾아가서 보고」 표현도 조퇴 구두보고 문항으로 닿는다",
+   "question": "경기 조퇴 찾아가서 보고 학교 수",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "question_key": "leave_verbal_report",
+    "must_include": [
+     "2025년 경기도 「조퇴 구두보고 강제 여부」 문항 기준입니다"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R170_CHINMOK_COERCION_MOOD",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1830 잔여② — 친목회 강제·참여 분위기는 친목회 유무(social_club_exists)가 아니라 친목회 강제 여부(social_club_coercion) 문항",
+   "question": "부산 친목회 강제 참여 분위기 어때?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다",
+     "가입 안 하면 눈치 준다"
+    ],
+    "must_not_include": [
+     "응답률",
+     "친목회 유무"
+    ]
+   }
+  },
+  {
+   "id": "R170_CHINMOK_NUNCHI",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1830 잔여② — 친목회 가입 눈치 질문도 social_club_coercion으로 라우팅",
+   "question": "부산 친목회 가입 눈치 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R170_REGION_RECOMMEND_CLARIFY",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1830 잔여③ — 지역 미지정 추천 질문은 Q&A 범위 안내문 대신 공감+시도명 clarify로 일관되게 답한다",
+   "question": "조퇴 분위기가 편한 지역으로 추천해 주세요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "clarify",
+    "intent": "region_recommend_clarify",
+    "must_include": [
+     "특정 학교를 대신 골라 드리기보다 시도별 2025년 공개 조사 결과로 비교해 드릴 수 있어요",
+     "시도 이름",
+     "「조퇴 구두보고」"
+    ],
+    "must_not_include": [
+     "Q&A 범위",
+     "응답률"
+    ],
+    "follow_ups_first_label": "서울 조퇴 구두보고 비율 알려줘",
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R170_AWARD_GYEONGGI_TWO",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1825·#1826 — 경기 표창 두 개를 받아도 1년에 최상위 1개만 인정·연말 표창은 다음 해 창",
+   "question": "경기 표창 두 개 받으면 하나만 인정되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "경기 표창 가산 라우팅"
+    ],
+    "must_include": [
+     "1년에 최상위 표창 1개당 인정(12.31자 기준)",
+     "가장 높은 것 하나만 세고",
+     "67차 개정 2026.7.28., 2027.3.1. 시행 예정본"
+    ],
+    "must_not_include": [
+     "응답률",
+     "경기 초등학교 목록"
+    ],
+    "follow_ups_first_label": "표창 두 개 받으면 하나만 인정되나요?"
+   }
+  },
+  {
+   "id": "R170_AWARD_GYEONGGI_TERM",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1825·#1826 — 경기 표창 종별 배점 수치는 창작하지 않고 올해 업무가산표 확인 안내",
+   "question": "경기 표창 종별 배점 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "경기 표창 가산 라우팅"
+    ],
+    "must_include": [
+     "표창 종별 배점 수치는 이번에 확정하지 못했으니 점수를 지어내지 말고",
+     "적용 학년도의 업무가산표를 소속 교육청(경기도교육청)에서 확인해 주세요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "경기 초등학교 목록"
+    ],
+    "follow_ups_first_label": "표창 종별 배점은 어떻게 되나요?"
+   }
+  },
+  {
+   "id": "R170_AWARD_BUSAN_WINDOW",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1825·#1826 — 부산은 현임교 근무기간 전체 최상위 1종만 적용(경기 1년 창과 다름, 2027 유지 미확인)",
+   "question": "부산은 표창을 어떻게 세나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "경기 표창 가산 라우팅"
+    ],
+    "must_include": [
+     "2026학년도 유·초등교원 인사관리세부기준 제9조",
+     "현임교 근무기간 중 최상위 1종만 적용",
+     "전임교에서 받은 표창은 이번 전보 사정에서 점수가 되지 않아요",
+     "공이 작아서가 아니라"
+    ],
+    "must_not_include": [
+     "응답률",
+     "경기 초등학교 목록"
+    ],
+    "follow_ups_first_label": "승진 가산점과는 뭐가 다른가요?"
+   }
+  },
+  {
+   "id": "R170_AWARD_VS_PROMOTION",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1825·#1826 — 표창 가산을 승진 가산점과 분리: 전보 업무가산 표창 먼저, 승진은 후속 칩으로",
+   "question": "경기 표창 가산점과 승진 가산점은 뭐가 다른가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "경기 표창 가산 라우팅"
+    ],
+    "must_include": [
+     "별개 제도",
+     "승진·교감·평정"
+    ],
+    "must_not_include": [
+     "응답률",
+     "경기 초등학교 목록"
+    ],
+    "follow_ups_first_label": "승진 가산점과는 뭐가 다른가요?"
+   }
+  },
+  {
+   "id": "R170_AWARD_NO_SCHOOL_LIST",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1825·#1826 — 「경기 표창 순위 알려줘」도 순위 기준 목록·학교 목록으로 이탈하지 않고 표창 라우팅 유지",
+   "question": "경기 표창 순위 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "경기 표창 가산 라우팅"
+    ],
+    "must_include": [
+     "1년에 최상위 표창 1개당 인정(12.31자 기준)"
+    ],
+    "must_not_include": [
+     "응답률",
+     "경기 초등학교 목록"
+    ],
+    "follow_ups_first_label": "전보 순위 기준 보기"
+   }
+  },
+  {
+   "id": "R170_OVER_GENERAL_CAREER",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1824 — 과밀·과대 보상은 직렬·시도 먼저 나눠 묻기(일반·특수·보건·사서·상담·영양)",
+   "question": "과밀학급 담임이면 전보 가산점 받아요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "과밀학급·과대학교 보상은 직렬별로 갈린다(overcrowded_school_points v1"
+    ],
+    "must_include": [
+     "과밀·과대 보상은 직렬과 시도에 따라 크게 갈려요",
+     "먼저 ① 직렬이 일반·특수·보건·사서·상담·영양 중 어느 것인지 ② 어느 시도인지 나눠 봐야 해요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "일반 초등 담임 과밀 가산 있나요?"
+   }
+  },
+  {
+   "id": "R170_OVER_BUSAN_SPED",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1824 — 부산 특수 과밀학급 담임 월 0.1점(상한 3점·유치원 2점, 2026.3.1.부터, 법정 정원 초과, 순회 제외, 한시적 기간제 학급 제외)",
+   "question": "부산 특수교사 과밀학급 담임 가산점",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "과밀학급·과대학교 보상은 직렬별로 갈린다(overcrowded_school_points v1"
+    ],
+    "must_include": [
+     "특수교사 과밀학급 담임 경력에 월 0.1점(상한 3점, 유치원 2점",
+     "특수교육법 제27조제1항 법정 정원",
+     "한시적 기간제 교사 배치 학급은 적용할 수 없어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "부산 월 0.1점·상한 3점·소급"
+   }
+  },
+  {
+   "id": "R170_OVER_GYEONGGI_43",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1824 — 경기 보건·사서·상담 43학급 이상 1년당 3월(보건 2013.3.1.·사서 2017.3.1.·상담 2020.3.1. 경력부터)",
+   "question": "경기 43학급 이상 보건 사서 상담 가산",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "과밀학급·과대학교 보상은 직렬별로 갈린다(overcrowded_school_points v1"
+    ],
+    "must_include": [
+     "보건·사서·전문상담교사의 43학급 이상 근무에 1년당 3월을 가산해요",
+     "보건 2013.3.1.자, 사서 2017.3.1.자, 상담 2020.3.1.자부터"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "경기 43학급 이상 보건·사서·상담"
+   }
+  },
+  {
+   "id": "R170_OVER_GENERAL_UNKNOWN",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1824 — 일반 초등 담임 과밀 가산은 부산·경기 공식 목록에서 미확인, 학급편성 25~29명 기준과 구분",
+   "question": "일반 초등 담임 과밀학급 전보 가산 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "과밀학급·과대학교 보상은 직렬별로 갈린다(overcrowded_school_points v1"
+    ],
+    "must_include": [
+     "일반 초등 담임의 과밀 가산은 부산·경기 공식 가산 목록에서 확인하지 못했어요",
+     "학급 편성·통계 기준이지 전보 가산 기준이 아니에요",
+     "올해 소속 시도 가산 목록을 확인해 주세요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "일반 초등 담임 과밀 가산 있나요?"
+   }
+  },
+  {
+   "id": "R170_OVER_BUSAN_HEALTH_SIZE",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 #1824 — 부산 보건 32학급 이상 또는 800명 이상 연 0.5점(2025.3.1. 이후, 2025학년도 확인분·2026 유지 미확인)",
+   "question": "부산 보건교사 32학급·800명 이상 과대학교 가산은 얼마인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "과밀학급·과대학교 보상은 직렬별로 갈린다(overcrowded_school_points v1"
+    ],
+    "must_include": [
+     "32학급 이상 또는 학생 수 800명 이상 학교 근무경력에 1년 0.5점",
+     "2025학년도 확인분·2026학년도 유지 여부는 미확인"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "부산 보건 과대 32학급·800명"
+   }
+  },
+  {
+   "id": "R170_B164_DORM_RECORDING",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 🧠 배치 164(4098·4090·4076) — 아동학대 고소·맞신고·학부모 지시 녹음·전교직원이 피하는 학생 mustSay",
+   "question": "부산의 한 학교는 학부모의 지시에 따라 녹음하는 사례가 있고 전교직원이 피하는 학생과 교사를 때리는 학생이 있으며 학부모가 상주하는 학급이 있다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "배치 164(4075~4099) 신호"
+    ],
+    "must_include": [
+     "녹음·촬영은 동의·목적·상대방 안내를 확인하고",
+     "학생은 낙인하지 말고 생활지도·상담·위기지원으로 접근하세요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "주관식\\s*배치|(?<![가-힣A-Za-z0-9])배치\\s*\\d+|🧠|내부\\s*노트|에이전트명|(?<![A-Za-z0-9])B1\\d\\d(?![0-9])"
+    ],
+    "follow_ups_first_label": "학부모 지시로 학생이 녹음할 때 어떻게 대응하나요",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R170_B164_NEW_TEACHER",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 🧠 배치 164(4094·4091·4083) — 신규·저연차 고학년 고정·막내 관행·방송 인수인계 mustSay",
+   "question": "부산의 한 학교는 신규 교직원(3년차)이 2년차에 6학년을 맡았고 내년에도 6학년을 다시 맡아야 할 가능성이 언급됐으며, 방송 담당 교사가 떠나 방송장비 교육을 지시했고 학년 교육과정 업무를 3년 내내 맡으며 '같은 학년을 맡지 않고 갈라져야 한다'는 의견과 '교육과정 업무는 원래 막내가 맡는다'는 언급이 있었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "배치 164(4075~4099) 신호"
+    ],
+    "must_include": [
+     "관행이 규정이 아님을 알려 주세요",
+     "인수인계·매뉴얼·담당자 지정"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "주관식\\s*배치|(?<![가-힣A-Za-z0-9])배치\\s*\\d+|🧠|내부\\s*노트|에이전트명|(?<![A-Za-z0-9])B1\\d\\d(?![0-9])"
+    ],
+    "follow_ups_first_label": "신규 교사가 2년차에 6학년을 맡고",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R170_B164_FACILITY_PARKING",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 🧠 배치 164(4075·4080·4082·4093·4096·4098) — 시설 열악·3년째 공사·주차난 mustSay",
+   "question": "경기의 한 학교는 3년째 공사가 진행 중이고 5층은 덥고 비가 새는 문제가 있으며 운동장 한켠 주차장에 주차하지 못하고 삼중 주차를 한다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "배치 164(4075~4099) 신호"
+    ],
+    "must_include": [
+     "시설과·학운위·교육지원청·예산·공정표",
+     "주차 구역·학부모 민원 경위·행정실·학운위·임시 주차 대책"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "주관식\\s*배치|(?<![가-힣A-Za-z0-9])배치\\s*\\d+|🧠|내부\\s*노트|에이전트명|(?<![A-Za-z0-9])B1\\d\\d(?![0-9])"
+    ],
+    "follow_ups_first_label": "민원으로 운동장 한켠 주차장에 주차하지 못할 때",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R170_B164_COMPARE_4085",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 🧠 배치 164 4085 — 다른 학교와 비교한 표현은 절대 비노출, 상전 노릇·공개수업 3회 mustSay",
+   "question": "경기의 한 학교는 상전 노릇하는 학부모가 간혹 있고 공개수업이 연간 3회 실시되며, 옆의 ○○초등학교에 비하면 긍정적이라고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "배치 164(4075~4099) 신호"
+    ],
+    "must_include": [
+     "원문 그대로 인용해 뜻을 되묻고",
+     "다른 학교와 비교한 표현은 답변에 인용하지 마세요",
+     "교육과정위원회·학운위 심의 절차"
+    ],
+    "must_not_include": [
+     "응답률",
+     "○○초등학교",
+     "옆의"
+    ],
+    "must_not_match": [
+     "주관식\\s*배치|(?<![가-힣A-Za-z0-9])배치\\s*\\d+|🧠|내부\\s*노트|에이전트명|(?<![A-Za-z0-9])B1\\d\\d(?![0-9])"
+    ],
+    "follow_ups_first_label": "학부모가 '상전 노릇'하려는 경우가 있을 때 어떻게 다루나요",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R170_B164_META_LABEL",
+   "group": "round170",
+   "level": 1,
+   "source": "170회차 🧠 배치 164(4076·4080·4085·4090·4092·4097) — 라벨 혼입·항목 중복·「해당 내용이 있음」 호모·약 복용 학생 mustSay",
+   "question": "경기의 한 학교는 ●분위기 아래 거의 모든 항목이 섞이고 항목이 중복된 응답이라 약 복용이 필요한 학생이 두 번 적혀 있고 해당 내용이 있음이라고만 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "배치 164(4075~4099) 신호"
+    ],
+    "must_include": [
+     "라벨보다 내용 기준으로 읽고",
+     "'해당 내용이 있음'은 무엇이 바뀌는지 되묻고",
+     "보건교사·투약 규정"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "주관식\\s*배치|(?<![가-힣A-Za-z0-9])배치\\s*\\d+|🧠|내부\\s*노트|에이전트명|(?<![A-Za-z0-9])B1\\d\\d(?![0-9])"
+    ],
+    "follow_ups_first_label": "약 복용이 필요한 학생이 많을 때 보건·투약 규정",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
    }
   }
  ]

@@ -4763,9 +4763,15 @@ const COLLOQUIAL_CATALOG_ALIASES = Object.freeze({
   weekly_teaching_hours: ["수업시수가 많", "수업 시수가 많", "수업시수 많은", "수업시간이 많", "수업 시간이 많", "시수가 많", "수업시수 얼마", "수업 시수 얼마", "수업시수가 몇", "수업 시수가 몇"],
   leave_verbal_report: ["조퇴 분위기", "조퇴 눈치", "조퇴가 어때", "조퇴하기 편한", "조퇴 편한", "조퇴 자유", "조퇴가 편한", "조퇴 어때", "조퇴가 자유",
     // 169회차 #1811(뮤즈 region_item_intent_priority v1) — 지역명+조사 주제어(조퇴) 질문이 지역 문항 집계로 먼저 닿게 넓힌다.
-    "조퇴"],
+    "조퇴",
+    // 170회차 #1830 잔여 ① — 「직접 찾아가 보고·찾아가서 보고·직접 보고」 구어 표현을 2025 조퇴 구두보고 문항으로 잇는다(2026 대면보고 pending 문항에 뺏기지 않게).
+    "직접 찾아가", "직접 찾아가 보고", "찾아가 보고", "찾아가서 보고", "직접 보고",
+    "조퇴 직접 찾아가", "조퇴 직접 찾아가 보고", "조퇴 찾아가서 보고", "조퇴 찾아가 보고", "조퇴 직접 보고"],
   staff_sports_activity: ["배구 빈도", "배구를 얼마나", "배구 얼마나", "배구 자주", "배구 몇", "배구를 많이"],
-  social_club_coercion: ["친목회 회비", "친목회비", "회비 얼마", "회비가 얼마"],
+  social_club_coercion: ["친목회 회비", "친목회비", "회비 얼마", "회비가 얼마",
+    // 170회차 #1830 잔여 ② — 친목회 강제·강요·눈치·필수·가입·참여 분위기 질문은 존재 여부(social_club)가 아니라 강제 여부 문항으로.
+    "친목회 강제", "친목회 강요", "친목회 눈치", "친목회 필수", "친목회 가입", "친목회 참여 분위기", "친목회 참여 형태",
+    "친목회 참여 강제", "친목회 참여가 강제", "친목회 의무", "친목회 안 가", "친목회 빠지", "친목회 가입 눈치", "친목회 참석"],
 });
 
 function matchFullCatalogQuestions(hay, catalog) {
@@ -4776,6 +4782,15 @@ function matchFullCatalogQuestions(hay, catalog) {
     for (const k of [...(q.keywords ?? []), ...extra]) {
       const nk = normalizeText(k);
       if (nk && hay.includes(nk) && nk.length > best) best = nk.length;
+    }
+    // 170회차 #1830 잔여 — 구어 표현 보강(문장 속 단어 순서·조사가 달라도 문항이 갈리지 않게).
+    // ① 조퇴「직접 찾아가 보고·찾아가서 보고·직접 보고」는 2025 조퇴 구두보고(승인 공개) 문항이 1순위다.
+    if (q.key === "leave_verbal_report" && /(?:조퇴|연가|구두\s*보고|보고)/.test(hay) && /(?:직접\s*찾아가|찾아가서?\s*보고|직접\s*보고)/.test(hay)) {
+      best = Math.max(best, 40 + normalizeText("조퇴 직접 찾아가 보고").length);
+    }
+    // ② 친목회 강제·강요·눈치·필수·가입·참여 분위기 질문은 존재 여부(social_club)가 아니라 강제 여부(social_club_coercion) 문항이다.
+    if (q.key === "social_club_coercion" && /친목회/.test(hay) && /(?:강제|강요|눈치|필수|의무|가입|빠지|안\s*가|억지|참여\s*(?:분위기|형태|방식|강제|필수)|참여가?\s*(?:강제|강요|필수|어때|어떤|어떻))/.test(hay)) {
+      best = Math.max(best, 40 + normalizeText("친목회 강제 참여").length);
     }
     if (best > 0) hits.push({ q, score: best });
   }
