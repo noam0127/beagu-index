@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": 155,
- "updated_at": "2026-12-29T10:20 KST",
+ "round": 156,
+ "updated_at": "2026-12-29T11:55 KST",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -56928,13 +56928,25 @@
    "id": "R144_1449_G_NOT_GANGNEUNG",
    "group": "round144",
    "level": 1,
-   "source": "144회차 #1449 가드 — 정선 등 다른 시군 질문에 강릉 기준을 복사하지 않는다",
+   "source": "144회차 #1449 가드 — 정선 등 다른 시군 질문에 강릉 기준을 복사하지 않는다 · 156회차: 전국 체험학습 안전요원·보조인력 규칙으로 전환(강릉 에듀버스 규칙 가드 유지)",
    "question": "정선에서 체험학습 버스 지원 받으면 인솔도 교육청에서 해줘요?",
    "expect": {
-    "status": "clarify",
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "체험학습 안전요원·보조인력 지역별 지원 — 부산·대전·그 외 시도(2026-12-29)"
+    ],
     "prompt_not_includes": [
      "강릉교육지원청 에듀버스 — 차량 지원과 인솔·안전 책임은 구분한다",
      "버스는 지원받을 수 있지만, 아이들을 지도하고 안전을 살피는 일까지 교육청이 대신 맡는 것은 아니에요 — 차량 안 학생 지도·안전관리와 주차비·통행료는 신청 학교 부담이에요."
+    ],
+    "must_include": [
+     "지역마다 달라"
+    ],
+    "must_not_include": [
+     "강릉",
+     "에듀버스"
     ],
     "daily_used": 0
    }
@@ -66814,18 +66826,30 @@
    "id": "R155_DAEGU_AID_GUARD_OTHER_REGION",
    "group": "round155",
    "level": 1,
-   "source": "155회차 #1617 가드 — 대구 지역 한정 규칙",
+   "source": "155회차 #1617 가드 — 대구 지역 한정 규칙 · 156회차: 타 시도 체험학습 질문 전국 규칙으로 전환(대구 카드 비노출 가드 유지)",
    "question": "서울에서 체험학습 갈 때 안전요원 구하기가 힘들어요. 교육청에서 사람을 보내 주나요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
     "status": "service_answer",
-    "title": "볼리 한마디",
-    "must_not_include": [
-     "대구학교지원센터 사업"
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "체험학습 안전요원·보조인력 지역별 지원 — 부산·대전·그 외 시도(2026-12-29)"
     ],
     "prompt_not_includes": [
      "대구 체험학습 외부 보조인력 배치 지원(닷 훈련 212)"
-    ]
+    ],
+    "must_include": [
+     "지역마다 달라",
+     "확인해 보셔야 해요"
+    ],
+    "must_not_include": [
+     "대구학교지원센터 사업",
+     "부산시교육청",
+     "대전동부교육지원청"
+    ],
+    "daily_used": 0
    }
   },
   {
@@ -66878,6 +66902,829 @@
      "상담 교사 수업 미진행·유치원 방과후 전담사 갑질처럼 직종 간 경계 문제는 개인 탓으로 돌리지 말고"
     ]
    }
+  },
+  {
+   "id": "R156_FIRST_GJ_NO_LEAK",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1636 잔여 1 — 경기/제주 분리 mustSay 내부 지시문(붙이지 마세요) 노출 제거",
+   "question": "신규교사 첫 발령은 희망지 고려되나요? 경기와 제주는 경합 상한 3년이 있다던데요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "경기는 2024.7.16. 개정으로",
+     "재량 문구가 됐어요"
+    ],
+    "must_not_include": [
+     "붙이지 마세요",
+     "붙이지 말라"
+    ]
+   }
+  },
+  {
+   "id": "R156_NATL_BUSEO_PLAN",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1636 잔여 5 — 국립 부설초 답변에 시도 전보계획 포함 여부 보강(전보계획이 없으면 mustSay)",
+   "question": "국립 부설초로 전보 신청하면 되나요?",
+   "assistant_reply": "국립부설초 전보는 3배수 추천으로 선발돼요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "국립학교 교원은 시도 전보계획 안에 있어요",
+     "제18조제3항",
+     "3배수"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증"
+    ]
+   }
+  },
+  {
+   "id": "R156_CREDIT_FULL_SENTENCE",
+   "group": "round156",
+   "level": 0,
+   "source": "156회차 #1636 잔여 3 — 부산 순위 Lv.0 잠금 안내 적립코드 문장이 한 문장으로 온전히 보인다",
+   "question": "부산 좋은 학교 순위 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "level_locked",
+    "daily_used": 0,
+    "must_include": [
+     "적립코드로는 Lv.1이 열리지 않아요 — 적립코드는 Lv.1 설문 요건을 대신하지 않고 Lv.2 기준인 누적 200개까지 부족분만 적립하는 별도 경로예요."
+    ]
+   }
+  },
+  {
+   "id": "R156_BUSAN_AID",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1638 — 부산 체험학습 안전요원 지원(2026-12-14 발표 대책·미확인 신청 세부)",
+   "question": "부산에서 체험학습 갈 때 안전요원 구하기가 너무 힘들어요. 교육청에서 사람을 보내 주나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산시교육청이 2026-12-14 발표한 대책",
+     "학생 50명당 1명",
+     "3,283명 배치 지원",
+     "25명당 1명으로 강화",
+     "차량 안전점검 대행",
+     "법률지원단",
+     "5개 교육지원청에 전담인력",
+     "아직 확인되지 않았어요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증"
+    ],
+    "prompt_includes": [
+     "체험학습 안전요원·보조인력 지역별 지원 — 부산·대전·그 외 시도(2026-12-29)"
+    ],
+    "prompt_not_includes": [
+     "대구 체험학습 외부 보조인력 배치 지원(닷 훈련 212)"
+    ],
+    "follow_ups_first_label": "부산 안전요원 신청 경로"
+   }
+  },
+  {
+   "id": "R156_BUSAN_CAR_CHIP",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1638 — 부산 차량 안전점검 대행 후속 칩",
+   "question": "부산에서 체험학습 차량 안전점검도 교육청이 대신 해 주나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "출발 당일 차량 안전점검 대행도 전체 학교로 확대돼요"
+    ],
+    "prompt_includes": [
+     "체험학습 안전요원·보조인력 지역별 지원 — 부산·대전·그 외 시도(2026-12-29)"
+    ],
+    "follow_ups_first_label": "차량 안전점검 대행"
+   }
+  },
+  {
+   "id": "R156_DAEJEON_AID",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1640 — 대전 관할별 차량 지원·행사 보조 인력풀 구분(37회·106명 재사용 금지)",
+   "question": "대전에서 체험학습 안전요원을 구하기 힘든데 교육지원청에서 보내 주나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "대전동부교육지원청은 행정서비스헌장에서 현장체험학습 차량 지원",
+     "대전서부교육지원청 학교지원센터의 통합지원 인력풀은 교내 행사 보조·특별실 정리·생존수영",
+     "인력풀 등록이 배치 확정은 아니고",
+     "확인되지 않았어요"
+    ],
+    "must_not_include": [
+     "37회",
+     "106명"
+    ],
+    "prompt_includes": [
+     "체험학습 안전요원·보조인력 지역별 지원 — 부산·대전·그 외 시도(2026-12-29)"
+    ],
+    "prompt_not_includes": [
+     "대구 체험학습 외부 보조인력 배치 지원(닷 훈련 212)"
+    ],
+    "follow_ups_labels_include": [
+     "동부 차량·서부 행사 보조 구분",
+     "인력풀 등록은 배치 확정?"
+    ]
+   }
+  },
+  {
+   "id": "R156_OTHER_REGION_AID",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1638 — 그 외 시도: 지어내지 않고 지역별 기준 확인 안내(위로로만 끝내지 않음)",
+   "question": "광주에서 체험학습 갈 때 안전요원 구하기가 힘들어요. 교육청에서 사람을 보내 주나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "지역마다 달라 올해 소속 교육청·교육지원청 기준을 확인해 보셔야 해요",
+     "어느 지역·교육지원청인지"
+    ],
+    "must_not_include": [
+     "부산시교육청",
+     "대구학교지원센터 사업",
+     "대전동부교육지원청",
+     "Lv.1"
+    ],
+    "prompt_includes": [
+     "체험학습 안전요원·보조인력 지역별 지원 — 부산·대전·그 외 시도(2026-12-29)"
+    ],
+    "prompt_not_includes": [
+     "대구 체험학습 외부 보조인력 배치 지원(닷 훈련 212)",
+     "부산 초등 현장체험학습 안전요원 배치 지원(2026-12-14 발표 대책)"
+    ]
+   }
+  },
+  {
+   "id": "R156_DAEGU_GUARD_AGAIN",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 — 대구 기존 카드·블록 유지(전국 블록 비부착)",
+   "question": "대구에서 체험학습 갈 때 안전요원 구하기가 너무 힘들어요. 교육청에서 사람을 보내 주나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "대구학교지원센터 사업",
+     "계약과 수당 지급은 신청한 학교가 맡아요"
+    ],
+    "prompt_includes": [
+     "대구 체험학습 외부 보조인력 배치 지원(닷 훈련 212)"
+    ],
+    "prompt_not_includes": [
+     "체험학습 안전요원·보조인력 지역별 지원 — 부산·대전·그 외 시도(2026-12-29)"
+    ]
+   }
+  },
+  {
+   "id": "R156_HOURS_SUM22",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1624 — 22시간 이상 비율은 최빈 구간이 아니라 해당 구간을 모두 합쳐 답한다",
+   "question": "22시간 이상 비율은?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "가장 많은 보기 하나가 아니라",
+     "22시간 이상에 해당하는 보기 구간을 모두 합쳐서 계산해요",
+     "학교 동일가중"
+    ],
+    "prompt_includes": [
+     "긴 근무·수업시수 비율 구간 해석 — 최빈 구간만 답하지 않는다(2026-12-29)"
+    ],
+    "follow_ups_first_label": "22시간 이상 비율 합산"
+   }
+  },
+  {
+   "id": "R156_HOURS_SYNTH",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1624 — 합성 수치 회귀(실제 조사 수치 아님: A 30%·B 60%·동일가중 45%)",
+   "question": "두 학교 합성 예시로 22시간 이상 비율은 얼마인가요?",
+   "assistant_reply": "A학교는 22~23시간 20%와 24~25시간 10%를 합쳐 30%, B학교는 20%와 40%를 합쳐 60%예요. 두 학교를 같은 무게로 평균(학교 동일가중)하면 45%예요. 실제 조사 수치가 아닌 합성 예시예요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "30%",
+     "60%",
+     "45%",
+     "실제 조사 수치가 아닌 합성 예시",
+     "해당 구간을 모두 합쳐서"
+    ],
+    "prompt_includes": [
+     "긴 근무·수업시수 비율 구간 해석 — 최빈 구간만 답하지 않는다(2026-12-29)"
+    ]
+   }
+  },
+  {
+   "id": "R156_HOURS_LONG_AMBIG",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1624 — 「긴」 기준이 불명확하면 정해진 기준을 밝히거나 되묻는다(최빈 구간만 답하지 않기)",
+   "question": "긴 근무·수업시수 비율은?",
+   "assistant_reply": "가장 많은 구간은 20~21시간으로 55%예요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「긴」의 기준이 몇 시간부터인지는 정해져 있지 않아요",
+     "먼저 밝히거나 한 번 여쭤보고 합산"
+    ],
+    "prompt_includes": [
+     "긴 근무·수업시수 비율 구간 해석 — 최빈 구간만 답하지 않는다(2026-12-29)"
+    ]
+   }
+  },
+  {
+   "id": "R156_HOURS_SPLIT23",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1624 — 가운데 구간 내부 기준(23시간 이상)은 분할 불가, 22~23 전체를 넣지 않는다",
+   "question": "23시간 이상 비율은?",
+   "assistant_reply": "23시간 이상은 22~23시간 보기 전체를 넣어 계산했어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "22~23시간처럼 묶여 있어 23시간 이상만 따로 나누기는 어려워요",
+     "보기 전체를 23시간 이상으로 넣어 대신 계산하지는 않아요"
+    ]
+   }
+  },
+  {
+   "id": "R156_HOURS_MODE_SCHOOL",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1624 — 최다 보기인 학교 비율은 다른 통계·공동 최다 처리 규칙 필요",
+   "question": "22시간 이상이 최다 보기인 학교 비율은?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「이상이 최다 보기인 학교 비율」은 이상 비율 합계와 다른 통계예요",
+     "공동 최다 처리 규칙"
+    ],
+    "follow_ups_first_label": "최다 보기 학교 비율과 차이"
+   }
+  },
+  {
+   "id": "R156_HOURS_TEACHER_SHARE",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1624 — 교사 응답 중 비율은 원응답 분모가 없으면 계산하지 않는다",
+   "question": "22시간 이상 교사 응답 중 비율은?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "교사 응답 하나하나를 분모로 한 비율은 원응답 원자료가 없으면 다시 계산할 수 없어요"
+    ]
+   }
+  },
+  {
+   "id": "R156_HOURS_GUARD_2025",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1624 가드 — 기존 연도·지역 비율 질문은 비율 규칙 유지(시간 비율 규칙 비부착)",
+   "question": "2025년 부산 수업시수 비율 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "daily_used": 0,
+    "prompt_not_includes": [
+     "긴 근무·수업시수 비율 구간 해석 — 최빈 구간만 답하지 않는다(2026-12-29)"
+    ]
+   }
+  },
+  {
+   "id": "R156_HOURS_GUARD_BAND",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1624 가드 — 기존 22~23시간 보기 비중 규칙 유지",
+   "question": "2024 고학년 담임 주당 수업시수 22~23시간 보기 비율이 학교 규모별로 다른가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "주당 22~23시간이라는 보기를 고른 비율이 얼마나 다른지를 나타낸 값이에요"
+    ],
+    "prompt_not_includes": [
+     "긴 근무·수업시수 비율 구간 해석 — 최빈 구간만 답하지 않는다(2026-12-29)"
+    ]
+   }
+  },
+  {
+   "id": "R156_MT_TERM",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1627 — 수석교사 두 시계: 4년 임기·재심사 vs 현임교 근속",
+   "question": "수석교사 되면 그 학교에 오래 있을 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "임기는 최초 임용부터 4년마다 재심사",
+     "현임교 근속 시계는 별개",
+     "부산은 가·나 급지 4년 이상",
+     "제주는 경합지역 4년·비경합지역 2년이에요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증",
+     "블리"
+    ],
+    "prompt_includes": [
+     "수석교사 두 시계 — 4년 임기·재심사 시계와 현임교 근속 시계, 탈락·해지 뒤 처리(2026-12-29)"
+    ],
+    "follow_ups_first_label": "4년 임기·재심사 시계"
+   }
+  },
+  {
+   "id": "R156_MT_FAIL",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1627 — 재심사 탈락 시 경기 종전 직위 복귀+타교 내신, 제주 내신 의무+구역 경력 산입",
+   "question": "수석교사 재심사에 떨어지면 어떻게 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "종전 직위로 복귀하고 타교로 전보 내신",
+     "제주는 재심사에서 탈락하면 관내 또는 청간 전보내신서",
+     "인사구역 근무경력에 포함"
+    ],
+    "prompt_includes": [
+     "수석교사 두 시계 — 4년 임기·재심사 시계와 현임교 근속 시계, 탈락·해지 뒤 처리(2026-12-29)"
+    ],
+    "follow_ups_first_label": "재심사 탈락·해지 뒤 처리"
+   }
+  },
+  {
+   "id": "R156_MT_BUSAN",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1627 — 부산 가·나 4년/다·라 3년·정년 1년 6월 이내 유예",
+   "question": "부산 수석교사는 몇 년 만기인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "가·나 급지 4년 이상, 다·라 급지 3년 이상이면 전보 대상이에요",
+     "정년 1년 6월 이내면 본인 희망과 학교장 제청으로 전보유예를 할 수 있어요"
+    ],
+    "prompt_includes": [
+     "수석교사 두 시계 — 4년 임기·재심사 시계와 현임교 근속 시계, 탈락·해지 뒤 처리(2026-12-29)"
+    ]
+   }
+  },
+  {
+   "id": "R156_MT_JEJU",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1627 — 제주 경합 4년·비경합 2년, 탈락 시 경력 산입",
+   "question": "제주 수석교사 근무연한은 경합과 비경합이 어떻게 다른가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "경합지역(제주시동) 4년, 비경합지역(제주시읍면·서귀포시) 2년이 수석교사 근무연한이에요",
+     "수급상황에 따라 유예신청을 할 수 있어요"
+    ],
+    "prompt_includes": [
+     "수석교사 두 시계 — 4년 임기·재심사 시계와 현임교 근속 시계, 탈락·해지 뒤 처리(2026-12-29)"
+    ]
+   }
+  },
+  {
+   "id": "R156_MT_VICE",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1627 — 임기 중 교장·교감 자격 취득 불가(교육공무원법 제29조의4)",
+   "question": "수석교사 하면서 교감 자격 딸 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "임기 중에는 교장·교감 자격을 취득할 수 없어요",
+     "승진 경로가 아니라 교수·연구 전문직 경로"
+    ],
+    "prompt_includes": [
+     "수석교사 두 시계 — 4년 임기·재심사 시계와 현임교 근속 시계, 탈락·해지 뒤 처리(2026-12-29)"
+    ],
+    "follow_ups_first_label": "임기 중 교감 자격 취득 불가"
+   }
+  },
+  {
+   "id": "R156_MT_RETIRE",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1627 — 경기 2027 계획 정년 잔여 4년 이상 자격 문턱(전국 공통 아님)",
+   "question": "정년이 3년 남았는데 수석교사 지원할 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "정년 잔여기간 4년 이상을 지원 자격",
+     "정년이 3년 남았다면 경기 기준으로는 지원 요건에 걸려요",
+     "시도 계획 확인 필요"
+    ],
+    "prompt_includes": [
+     "수석교사 두 시계 — 4년 임기·재심사 시계와 현임교 근속 시계, 탈락·해지 뒤 처리(2026-12-29)"
+    ]
+   }
+  },
+  {
+   "id": "R156_MT_GUARD_SYSTEM",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1627 가드 — 국교위 내실화 방향 질문은 기존 수석교사제 내실화 규칙 유지",
+   "question": "수석교사제 내실화로 선발 인원이나 자격 요건이 바뀌나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "선발 인원이나 자격 요건이 바뀌는지는 확정되지 않았어요"
+    ],
+    "prompt_includes": [
+     "수석교사제 내실화 방향은 선발 확대·자격 완화·처우 개선 확정이 아니다"
+    ],
+    "prompt_not_includes": [
+     "수석교사 두 시계 — 4년 임기·재심사 시계와 현임교 근속 시계, 탈락·해지 뒤 처리(2026-12-29)"
+    ]
+   }
+  },
+  {
+   "id": "R156_EDU_ENTRY",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1637 — 교육전문직은 전보가 아니라 전직, 최초는 추천+공개경쟁시험",
+   "question": "장학사는 전보 내신으로 가나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전보가 아니라 직렬이 바뀌는 전직",
+     "추천을 받아 공개경쟁시험을 거쳐 임용",
+     "경력경쟁채용 시험"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증"
+    ],
+    "prompt_includes": [
+     "교육전문직 전직 — 전보가 아니라 전직: 추천+공개경쟁시험, 복귀는 전직 당시 직위 원칙"
+    ],
+    "follow_ups_first_label": "전직 진입 — 추천+공개경쟁시험"
+   }
+  },
+  {
+   "id": "R156_EDU_3Y",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1637 — 교사 출신 5년·교감 출신 2년 문턱(3년은 원래 직위 교사 복귀 원칙)",
+   "question": "장학사 3년 하고 교감으로 돌아올 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "교육전문직원으로 5년 이상, 교감 출신은 2년 이상",
+     "3년만 근무하고 돌아오면 5년 문턱에 못 미쳐 원래 직위인 교사 복귀가 원칙"
+    ],
+    "prompt_includes": [
+     "교육전문직 전직 — 전보가 아니라 전직: 추천+공개경쟁시험, 복귀는 전직 당시 직위 원칙"
+    ],
+    "follow_ups_first_label": "교사 출신 5년·교감 출신 2년"
+   }
+  },
+  {
+   "id": "R156_EDU_GYEONGGI",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1637 — 경기 경력 총량 교감 20년·교장 22년 추가",
+   "question": "경기에서 장학사가 교감·교장으로 돌아오는 경력 요건은 얼마인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "교감 20년·교장 22년 경력 총량 요건",
+     "경력 총량 문턱"
+    ]
+   }
+  },
+  {
+   "id": "R156_EDU_JEONNAM",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1637 — 전남 기관 상한 4년·보직 장학관 임기 2년·인사위 예외",
+   "question": "전남 장학사·교육연구사는 한 기관에 몇 년까지 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "근속상한연한을 4년",
+     "임기는 2년",
+     "인사위원회 심의로 배치하는 예외"
+    ]
+   }
+  },
+  {
+   "id": "R156_EDU_AGAIN",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1637 — 재전직은 교원 근속 2년 뒤·단계별 1회 제한",
+   "question": "전문직에서 교사로 돌아왔다가 다시 장학사 갈 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "2년 이상 근속하면 교육전문직원으로 재전직",
+     "각 단계에서 1회로 제한"
+    ],
+    "follow_ups_first_label": "재전직은 교원 2년 뒤·단계별 1회"
+   }
+  },
+  {
+   "id": "R156_EDU_GUARD_MASTER",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 #1637 가드 — 수석교사 질문은 교육전문직 전직 규칙과 겹치지 않는다",
+   "question": "수석교사 하면서 교감 자격 딸 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "수석교사 임기 중에는 교장·교감 자격을 취득할 수 없어요"
+    ],
+    "prompt_not_includes": [
+     "교육전문직 전직 — 전보가 아니라 전직: 추천+공개경쟁시험, 복귀는 전직 당시 직위 원칙"
+    ]
+   }
+  },
+  {
+   "id": "R156_B154_3830",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 🧠 배치 154(3830) — 병가 한 달 전 신청 요구·IB·하이러닝 강요·표창장·리더십 캠프",
+   "question": "경기의 한 학교는 교사들이 무기력함을 느끼고 병가를 한 달 전에 신청하라고 요구한다고 적었어요. 어떻게 읽어야 할까요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "병가를 한 달 전에 신청하라는 요구",
+     "복무 규정과 근무 명령 근거",
+     "교직원회 동의"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "병가 한 달 전 신청·IB·하이러닝 강요"
+   }
+  },
+  {
+   "id": "R156_B154_3831",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 🧠 배치 154(3831) — 아동학대 무고·1박2일 워크숍·혼성 활동 뜻 확인·연구실 공동",
+   "question": "경기의 한 학교는 아동학대 무고로 신고된 교사가 있었으나 다른 교사들이 모를 만큼 조용했고, 교장이 워크숍을 선호해 부장단이 1박 2일로 다녀오며, 혼성 활동을 선호하고 연구실을 2개 학년이 공동으로 사용한다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "아동학대 무고 신고는 특정인 언급 없이 무혐의 기록",
+     "부장단 1박 2일 워크숍",
+     "「혼성 활동」처럼 뜻이 불명확한 표현은 단정하지 말고 의미를 되묻고"
+    ],
+    "follow_ups_first_label": "아동학대 무고·1박2일 워크숍·혼성 활동"
+   }
+  },
+  {
+   "id": "R156_B154_3843",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 🧠 배치 154(3843) — 소규모 업무·공문 5~6개·취약계층 지원·감사·실습학교 미확정",
+   "question": "충북의 한 학교는 학교 규모가 작아 교사들이 업무에 치여 있고 하루에 공문이 5~6개 접수되며, 차상위·조손·한부모 가정 학생이 많고 4~5월 감사가 예정돼 있으며 실습학교 신청이 확정되지 않았다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "하루 공문이 5~6개라면 1인당 업무 분담",
+     "기초학력 지원·교육복지사·Wee센터",
+     "4~5월 감사",
+     "실습학교 신청이 미확정"
+    ],
+    "follow_ups_first_label": "소규모 업무 치여·공문 5~6개·취약계층"
+   }
+  },
+  {
+   "id": "R156_B154_3828",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 🧠 배치 154(3828) — 송별회·환영회·3시 40분 복무·방과후 강사 결근 대체",
+   "question": "경남의 한 학교는 송별회와 환영회가 빈번하고 3시 40분까지 학생이 학교에 있어 복무 사용이 자유롭지 않으며, 방과후 강사가 결근하면 교사가 그 시간을 채워야 한다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "보결 강사 인력풀·보결 수당",
+     "3시 40분까지 학생이 있으면 근무 시간·초과근무",
+     "송별회·환영회·자잘한 행사는 연간 행사 목록"
+    ],
+    "follow_ups_first_label": "송별회·3시40분 복무·방과후 강사 결근"
+   }
+  },
+  {
+   "id": "R156_B154_3825",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 🧠 배치 154(3825) — 조퇴 부정·체험학습 많음·남교직원용 화장실·배구 참여 압박 구분",
+   "question": "부산의 한 학교는 조퇴에 부정적이고 체험학습이 많으며 남교직원용 화장실이 없고 배구를 매우 열심히 한다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "조퇴에 대한 부정적 인식은 복무 규정 원문과 전자 결재 절차",
+     "남교직원용 화장실 부족",
+     "자발적 분위기인지 참여 압박인지"
+    ],
+    "follow_ups_first_label": "조퇴 부정·체험학습 많음·남교직원 화장실"
+   }
+  },
+  {
+   "id": "R156_B154_3848_3844",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 🧠 배치 154(3844·3848) — 방학 근무 설득 강요·온정적 업무 배정·주차장 부족",
+   "question": "대구의 한 학교는 방학 중 근무에 대한 설득이 강요로 느껴지고 업무 배정이 온정적으로 이루어지며 주차장이 매우 부족하다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "방학 중 근무 설득 강요와 온정적 업무 배정은 복무·근무 명령 근거와 점수제·공개표·교직원회·이의 절차"
+    ],
+    "follow_ups_first_label": "방학 근무 설득 강요·온정적 업무 배정"
+   }
+  },
+  {
+   "id": "R156_B154_3835",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 🧠 배치 154(3835) — 아파트 입주 대혼란·엘리베이터 이용 불가",
+   "question": "경남의 한 학교는 내년에 주변에 아파트가 입주해 대혼란이 예상되고 엘리베이터를 이용하지 못한다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "아파트 입주 예정은 학급 증설·교원 충원·교실·통학·업무 증가",
+     "엘리베이터 이용 불가는 시설과·학운위·예산·안전·이동 지원"
+    ],
+    "follow_ups_first_label": "아파트 입주 대혼란·엘리베이터 이용 불가"
+   }
+  },
+  {
+   "id": "R156_B154_LOW",
+   "group": "round156",
+   "level": 1,
+   "source": "156회차 🧠 배치 154 저정보 — 장학사 출신 업무 증가·종료 10분 후 조퇴",
+   "question": "울산의 한 학교는 장학사 출신으로 업무 증가가 예상되고 일과시간 종료 10분 후 조퇴가 가능하다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "장학사 출신 업무 증가·일과시간 종료 10분 후 조퇴는 업무분장과 복무 규정으로"
+    ],
+    "follow_ups_first_label": "장학사 출신 업무 증가·종료 10분 후 조퇴"
+   }
+  },
+  {
+   "id": "R156_CREDIT_FULL_SENTENCE_NOON",
+   "group": "round156",
+   "level": 0,
+   "source": "156회차 #1636 잔여 3 — 정오 정책 이후 부산 순위 Lv.0 잠금 안내 적립코드 문장(정오 문구)이 온전히 보인다",
+   "question": "부산 좋은 학교 순위 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "level_locked",
+    "daily_used": 0,
+    "must_include": [
+     "적립코드로는 Lv.1이 열리지 않아요 — 적립코드는 경험치 200까지 부족분만 적립돼요. Lv.1 설문 요건을 대신하지 않고 Lv.2로 가는 별도 경로예요."
+    ]
+   },
+   "policy": "post"
   }
  ]
 }
