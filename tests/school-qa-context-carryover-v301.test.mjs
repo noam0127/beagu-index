@@ -14,9 +14,12 @@ import {
   resetEdgeHarness,
   setAiOutput,
   setAssistantReply,
+  setSessionLevel,
+  setSessionAuthKind,
   getPrompt,
   getAssistantSystems,
   getAssistantPayloads,
+  state,
 } from "./helpers/school-qa-edge-harness.mjs";
 
 const src = readFileSync(
@@ -236,7 +239,7 @@ test("v301 안내(assistant) 프롬프트: history·context_school을 넣고, hi
 
 test("v301 소스 계약: 요청 필드 파싱·백업 프롬프트 history·버전 301", () => {
   for (const needle of [
-    "const BOLLY_EDGE_VERSION = 333;",
+    "const BOLLY_EDGE_VERSION = 334;",
     "const CONVERSATION_HISTORY_MAX_TURNS = 6;",
     "function sanitizeConversationHistory(",
     "function parseLastSchoolHint(",
@@ -388,4 +391,25 @@ test("v307 #1438 가드: 정당한 학교 속성 후속 질문은 계속 직전 
   const value = await ask("배구 강요가 문제야?", { level: 1, aiLevel: "basic", body: BUSAN_JUNGANG });
   assert.notEqual(value.intent, "school_item");
   assert.equal(value.resolved_school_id, undefined);
+});
+
+test("v334 171회차 #1843: 볼리 질문권 보너스(qa_get_question_bonus_v1)는 개인 참여코드 세션의 유효 일일 한도에만 더해진다", async () => {
+  state.questionBonus = 5;
+  const personal = await askEdge("x", { level: 1, body: { action: "session" } });
+  assert.equal(personal.data.limit, 20, "Lv.1 기본 15 + 5");
+  resetEdgeHarness(); state.questionBonus = 5; setSessionLevel(2);
+  const lv2 = await askEdge("x", { level: 1, body: { action: "session" } });
+  assert.equal(lv2.data.limit, 45, "Lv.2 기본 40 + 5");
+  resetEdgeHarness(); state.questionBonus = 5; setSessionAuthKind("shared");
+  const shared = await askEdge("x", { level: 1, body: { action: "session" } });
+  assert.equal(shared.data.limit, 15, "공통 참여코드 세션은 보너스 없음");
+  resetEdgeHarness(); state.questionBonus = 5;
+  const pub = await askEdge("x", { level: 0, body: { action: "session" } });
+  assert.equal(pub.data.limit, 5, "공개 Lv.0은 보너스 없음");
+  resetEdgeHarness(); state.questionBonus = -1;
+  const bad = await askEdge("x", { level: 1, body: { action: "session" } });
+  assert.equal(bad.data.limit, 15, "비정상 값은 0으로 무시");
+  assert.ok(src.includes("async function questionBonusFor(caller: Caller): Promise<number>"));
+  assert.ok(src.includes('callRpc<number>("qa_get_question_bonus_v1", { p_token_sha256: token })'));
+  assert.ok(src.includes("const dailyLimit = dailyLimitFor(caller) + questionBonus;"));
 });

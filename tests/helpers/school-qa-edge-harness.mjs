@@ -64,6 +64,8 @@ const state = {
   admin: false,
   usage: { used: 0, limit: 5 },
   burstAllowed: true,
+  // 171회차 #1843 — qa_get_question_bonus_v1 합성 반환값(오늘의 질문권 보너스 횟수). 기본 0.
+  questionBonus: 0,
   handler: null,
   imported: false,
   authUser: "user-A",
@@ -123,6 +125,10 @@ function rpcResponse(name, args) {
   if (name === "beagu_admin_active_mfa_session") return jsonResponse(state.admin === true);
   if (name.endsWith("_burst")) {
     return jsonResponse([{ allowed: state.burstAllowed, used_count: 1, retry_after_seconds: state.burstAllowed ? 0 : 30 }]);
+  }
+  if (name === "qa_get_question_bonus_v1") {
+    // 171회차 #1843 —질문권 보너스 RPC. 실제 SQL처럼 정수(없으면 0)를 돌려준다.
+    return jsonResponse(Number.isInteger(state.questionBonus) && state.questionBonus > 0 ? state.questionBonus : 0);
   }
   if (name === "qa_get_subject_daily_usage") {
     return jsonResponse([usageRow(state.usage.used < state.usage.limit)]);
@@ -507,6 +513,7 @@ export function resetEdgeHarness() {
   state.admin = false;
   state.usage = { used: 0, limit: 5 };
   state.burstAllowed = true;
+  state.questionBonus = 0;
   state.threads = [];
   state.threadMessages = [];
   state.messageSeq = 0;

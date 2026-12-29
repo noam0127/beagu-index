@@ -358,7 +358,7 @@ type QuestionLogEntry = {
 };
 
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v301(2026-12-28).
-const BOLLY_EDGE_VERSION = 333;
+const BOLLY_EDGE_VERSION = 334;
 
 // v2.02.06 통계 왜곡 방지: 운영자 기기(beagu-owner-device-v1=1)·자동화 브라우저(navigator.webdriver)가
 // 보낸 시험 질문을 실제 이용자 질문과 분리해 public.qa_questions(is_test, source_kind)에 남긴다.
@@ -905,6 +905,22 @@ function dailyLimitFor(caller: Caller): number {
   if (caller.level >= 2) return DAILY_LIMIT_LV2;
   if (caller.level >= 1) return DAILY_LIMIT_LV1;
   return DAILY_LIMIT_LV0;
+}
+
+// 171회차 #1843(닷 1844) — 볼리 질문권으로 받은 오늘(KST)의 추가 질문 한도(+5회씩, RPC qa_get_question_bonus_v1).
+// 서버 검증된 개인 참여코드 세션의 토큰 해시로만 조회한다. 토큰 해시는 로그·AI·응답에 남기지 않는다.
+// 실패·미보유·미지원 신분은 0으로 돌려 기존 한도 흐름에 영향이 없게 한다.
+async function questionBonusFor(caller: Caller): Promise<number> {
+  if (caller.kind !== "session" || caller.authKind !== "personal") return 0;
+  const token = caller.tokenSha256;
+  if (typeof token !== "string" || !/^[0-9a-f]{64}$/.test(token)) return 0;
+  const raw = await callRpc<number>("qa_get_question_bonus_v1", { p_token_sha256: token });
+  const n = typeof raw === "number" ? raw : (typeof raw === "string" && /^\d+$/.test(raw) ? Number(raw) : NaN);
+  if (!Number.isInteger(n) || n < 0) {
+    logEvent("question_bonus_lookup_failed");
+    return 0;
+  }
+  return Math.min(n, 100);
 }
 
 async function getDailyUsage(caller: Caller, limit: number): Promise<UsageRow | null> {
@@ -2554,7 +2570,7 @@ function isInstitutionalRegionAsk(question: string): boolean {
   const q = String(question ?? "");
   // 167회차 #1788·#1787 — 우대의 무게·육아휴직 지역 차이 질문은 제도 상담이므로 두 지역 비교표로 보내지 않는다.
   // 168회차 #1801 — 급지 변경 질문은 제도 상담이므로 두 지역 비교표로 보내지 않는다.
-  if (CAREER_PREFERENCE_WEIGHT_RE.test(q) || CAREER_PARENTAL_LEAVE_REGION_RE.test(q) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(q) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(q) || CAREER_DEADLINE_CUTOFF_RE.test(q) || CAREER_GYEONGGI_AWARD_RE.test(q) || CAREER_OVERCROWDED_SCHOOL_RE.test(q)) return true;
+  if (CAREER_PREFERENCE_WEIGHT_RE.test(q) || CAREER_PARENTAL_LEAVE_REGION_RE.test(q) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(q) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(q) || CAREER_DEADLINE_CUTOFF_RE.test(q) || CAREER_GYEONGGI_AWARD_RE.test(q) || CAREER_OVERCROWDED_SCHOOL_RE.test(q) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(q) || CAREER_SOCIAL_CLUB_COUNSEL_RE.test(q)) return true;
   return CAREER_INSTITUTION_ASK_RE.test(q) && CAREER_INSTITUTION_TOPIC_RE.test(q) && !CAREER_REGION_STAT_COMPARE_RE.test(q);
 }
 // 164회차 #1746(뮤즈 시도 전보·교류 보완 82) — 발령 뒤 2월, 새 학교에 미리 가는 날의 복무: 3.1. 발령 원칙, 서울 겸임(3~5일), 경기 현임교 출장(기관장 판단), 휴직·신규는 본인 동의(의무 출근 금지), 인천은 3월 학생살핌집중기간.
@@ -2586,12 +2602,21 @@ const CAREER_GYEONGGI_AWARD_RE = /^(?![\s\S]*(?:(?:비율\s*알려|몇\s*%\s*알
 // 170회차 #1824(뮤즈 시도 전보·교류 보완 88) — 과밀학급·과대학교 보상은 직렬별로 갈린다(overcrowded_school_points v1).
 // 부산 특수 과밀 월 0.1점(2026.3.1.부터)·보건 과대 32학급/800명 연 0.5점, 경기 보건·사서·상담 43학급 이상 1년 3월, 일반 초등 담임 과밀 가산은 공식 목록에서 미확인.
 const CAREER_OVERCROWDED_SCHOOL_RE = /^(?![\s\S]*(?:(?:비율\s*알려|몇\s*%\s*알려|퍼센트|백분위\s*알려|통계표|정렬|표로\s*(?:보여|만들|정리)|조사\s*결과|지수\s*알려|학교\s*목록|명단|승진)))(?=[\s\S]*(?:과밀\s*학급|과밀학급|과대\s*학교|과대학교|다인수\s*학급|다인수학급|다인수|32\s*학급|43\s*학급|800\s*명|큰\s*학교|대규모\s*학교|학급\s*수\s*많))(?=[\s\S]*(?:전보|가산|평정|보상|우대|반영|점수))/u;
+// 171회차 #1838(뮤즈 시도 전보·교류 보완 90) — 교과전담 경력은 지금도 전보 점수가 되는가(subject_teacher_points v1).
+// 부산은 2024.2.29.까지의 경력만 인정하는 일몰형, 경기는 <2018.3.1.자 경력부터 삭제> 표기, 전북 부안은 2022~2025 공백 뒤 2025.3.1.부터 다시 쌓이는 재개형.
+const CAREER_SUBJECT_TEACHER_POINTS_RE = /^(?![\s\S]*(?:(?:비율\s*알려|몇\s*%\s*알려|퍼센트|백분위\s*알려|통계표|정렬|표로\s*(?:보여|만들|정리)|순위\s*알려|명단|목록|만족도?\s*알려|조사\s*결과|지수\s*알려|학교\s*목록)))(?![\s\S]*(?:교담\s*(?:수업|시간)|수업\s*때|자리\s*비움|커피믹스|청소))(?!(?=[\s\S]*승진\s*(?:가산점|점수|평정))(?![^]*전보))(?=[\s\S]*(?:교과\s*전담|교과전담|교담))(?=[\s\S]*(?:전보|가산|점수|유리|도움|인정|쌓|상한|천장|특례|옮|평정|년수|월\s*0\.1|연\s*0\.25|30\s*%|50\s*%|경력))/u;
+// 171회차 #1836·#1837(닷 234·뮤즈) — 친목회 강제/존재/금액 세 갈래 분리(social_club_coercion_vs_existence v1)의 상담형(가입 망설임·관계 걱정).
+const CAREER_SOCIAL_CLUB_COUNSEL_RE = /^(?![\s\S]*(?:비율|몇\s*%\s*알려|퍼센트|백분위|통계표|정렬|표로\s*(?:보여|만들|정리)|순위\s*알려|명단|목록|조사\s*결과|몇\s*개교))(?![\s\S]*(?:뜻인가|뜻이야|뜻이에요|의미인가|차이인가|다른가요|없는\s*것과|유무|안\s*하는\s*게\s*당연))(?![\s\S]*(?:한\s*학교|우리\s*학교|학교[는은가]|적었|썼|라고\s*(?:해요|했|한다)|합니다|배구|회식|동아리|부장|학년|업무|복무|행사|연수|연구|평가|관리자|교장|교감|완충))(?!.{61})(?=[\s\S]*(?:친목회|친목\s*모임))(?=[\s\S]*(?:망설|고민|걱정|두려|무서|어색|어떡|어떻게\s*(?:해야|할까|하지|하면)|조언|상담|싫|관계[가를는은]?\s*(?:걱정|힘들|불편|어색|나빠|틀어)|눈치가?\s*보|부담(?:돼|스럽|이|되)|힘들|괜찮을까|해야\s*할지|들어야\s*할지))/u;
 
 const BACKUP_EVIDENCE_CARDS: BackupEvidenceCard[] = [
   { id: "gyeonggi_award_transfer", label: "경기 표창 가산 라우팅 — 1년에 최상위 표창 1개(12.31 기준)·부산은 현임교 기간 전체 최상위 1종 — 보완 89", re: CAREER_GYEONGGI_AWARD_RE, exclude: CAREER_OVERCROWDED_SCHOOL_RE,
     card: "- [근거 카드 | 경기 표창 가산 라우팅(gyeonggi_award_transfer_routing v1) — 전보 업무가산의 표창 항목 | 관할: 경기도교육공무원인사관리세부기준(유치원·초등) 업무가산표 67차 개정(2026.7.28., 2027.3.1. 시행 예정본), 부산광역시교육청 2026학년도 유·초등교원 인사관리세부기준 제9조 | 단계: 경기 67차는 시행 예정본, 부산은 2026학년도 확인분(2027 유지 미확인) | 기준일: 2026-12-30 확인 | 출처: goe.go.kr 경기도교육청 자료실 2027 기준 게시(2026-08-05·2026-10-29), pen.go.kr 부산 2026학년도 유·초등교원 인사관리세부기준 제9조] ① 의도 판정: 지역명(경기)+표창+가산·개수·몇 개·기준일·인정·순위 질문은 전보 업무가산의 표창 항목이 1순위다 — 순위 기준 전체 목록·Lv.1 순위 표·학교 목록 안내로 대체하지 않는다. 「가산점」이라는 말만으로 승진 가산점으로 보내지 않고, 승진·교감·평정 표현이 함께 있을 때만 승진 쪽으로 나눈다(둘 다 가능하면 전보 표창을 먼저 답하고 승진은 후속 칩). ② 경기: 표창 가산년수는 「1년에 최상위 표창 1개당 인정(12.31자 기준)」 — 같은 해에 여러 개 받아도 가장 높은 것 하나만 세고, 연말 직후에 받은 표창은 다음 해 창으로 넘어간다. 표창 종별 배점 수치는 이번에 확정하지 못했으니 점수를 지어내지 않는다. ③ 부산 대조: 2026학년도 유·초등교원 인사관리세부기준 제9조는 표창을 현임교 근무기간 중 최상위 1종만 적용한다 — 경기의 1년 단위 창과 부산의 현임교 단위 창을 섞지 않는다(2027 유지 미확인). ④ 나머지 시도는 표창 창 미확인 — 경기·부산 규칙을 이식하지 말고 올해 소속 교육청 기준 확인을 안내한다. ⑤ 위로 한 줄: 표창이 하나만 세어지는 것은 선생님 공이 작아서가 아니라 세는 창이 그렇게 설계된 것이다. ⑥ 금지: 「가산점」만으로 승진 가산점 안내, 표창 점수·배점 창작, 경기 67차 시행 예정본을 현행으로 단정, 개별 학교 상세를 제도 질문에 Lv.1 잠금으로 돌리기." },
   { id: "overcrowded_school_points", label: "과밀학급·과대학교 보상은 직렬별로 갈린다 — 부산 특수 과밀 월 0.1점(2026.3.1.부터)·보건 과대 32학급/800명 연 0.5점, 경기 보건·사서·상담 43학급 이상 1년 3월, 일반 초등 담임 과밀 가산 미확인 — 보완 88", re: CAREER_OVERCROWDED_SCHOOL_RE, exclude: CAREER_GYEONGGI_AWARD_RE,
     card: "- [근거 카드 | 과밀학급·과대학교 보상은 직렬별로 갈린다(overcrowded_school_points v1) | 관할: 부산광역시교육청 2026학년도 유·초등교원 인사관리기준·세부기준(특수 과밀 2025.8.7. 신설·2026.3.1. 시행), 부산 2025학년도 유·초등 인사관리세부기준(보건 과대학교), 경기도교육청 2026학년도 경기도교육공무원인사관리세부기준(유치원·초등), 경기도교육청 2026학년도 초·중학교 학급편성 지침 | 단계: 부산 2026 확인(보건은 2025 확인분·2026 유지 미확인), 경기 2026 확인 | 기준일: 2026-12-30 확인 | 출처: pen.go.kr 부산 2026·2025학년도 유·초등교원 인사관리기준, goe.go.kr 경기 2026학년도 세부기준·학급편성 지침] ① 먼저 직렬(일반·특수·보건·사서·상담·영양)과 시도를 나눠 묻는다. ② 부산 특수: 과밀학급 담임교사 경력 월 0.1점(상한 3점, 유치원 2점, 배치일 기준, 2026.3.1.부터 적용) — 과밀은 일반학급 28명 기준이 아니라 특수교육법 제27조제1항 법정 정원을 초과한 학급이고, 순회 학생은 학생 수에서 제외하며 한시적 기간제 교사 배치 학급은 적용할 수 없다. 2026.3.1. 이전 과밀 담임 경력이 소급되는지는 문구상 확인되지 않는다(미확인). ③ 부산 보건: 32학급 이상 또는 학생 수 800명 이상 학교 근무경력 1년에 0.5점(2025.3.1. 이후 근무 교사부터, 2025학년도 확인분·2026학년도 유지 미확인). ④ 경기: 보건·사서·전문상담 43학급 이상 근무에 1년당 3월 가산 — 적용 시작 경력은 보건 2013.3.1.자, 사서 2017.3.1.자, 상담 2020.3.1.자부터. ⑤ 일반 초등 담임: 과밀 가산은 부산·경기 공식 가산 목록에서 확인하지 못했다 — 교육 통계의 학급당 28명 기준이나 경기 학급편성 지침의 25~29명은 학급 편성·통계 기준이지 전보 가산 기준이 아니다(없다고 단정하지 않는다). ⑥ 영양교사와 나머지 시도는 미확인. ⑦ 위로 한 줄: 학생이 많은 교실의 부담이 점수로 돌아오지 않는 구조라면, 그건 선생님 탓이 아니라 보상 설계의 빈틈이다. ⑧ 금지: 「과밀학급 담임이면 전보 가산점 받아요」 단정, 28명 기준을 전보 기준으로 옮기기, 특수·보건 기준을 일반 초등에 이식, 미확인 직렬·시도 수치 창작." },
+  { id: "subject_teacher_points", label: "교과전담 경력은 지금도 전보 점수가 되는가 — 부산은 2024.2.29까지 일몰형·경기 2018.3.1자 삭제 표기·전북 부안은 2025.3.1부터 재개 — 보완 90", re: CAREER_SUBJECT_TEACHER_POINTS_RE,
+    card: "- [근거 카드 | 교과전담 경력은 지금도 전보 점수가 되는가(subject_teacher_points v1) | 관할: 부산광역시교육청 2026학년도 유·초등교원 인사관리세부기준(pen.go.kr), 경기도교육청 2027학년도 경기도교육공무원인사관리세부기준 유치원·초등 67차 개정(2026.7.28., goe.go.kr), 전북 부안교육지원청 2027.3.1. 시행 유초등교원 인사관리기준(office.jbedu.kr) | 단계: 부산은 2026학년도 확인분(2027학년도 기준 2026-10-30 게시 첨부의 유지 여부 미확인), 경기 67차 개정본, 부안 2027.3.1. 시행본 | 기준일: 2026-12-30 확인 | 출처: pen.go.kr 부산 2026 유·초등 인사관리세부기준, goe.go.kr 경기 2027 기준, office.jbedu.kr 부안 기준] ① 먼저 시도와 경력 시점을 나눠 묻는다 — 「교과전담 경력은 전보 가산점이 돼요」라고 현재형으로 단정하지 않는다. ② 부산(2026학년도 유·초등교원 인사관리세부기준): 「2022.3.1.~2024.2.29. 교과전담교사만 적용」 월 0.1점(상한 2점), 「2022.2.28. 이전 교과전담교사 경력」 월 0.1점(상한 3점) — 2024.3.1. 이후 교과전담 경력은 인정 구간 밖(일몰형)으로 읽힌다. 2027학년도 기준(2026-10-30 게시) 첨부에서 이 항목이 되살아났는지는 미확인. 같은 문서에서 1학년 담임 경력은 2025.3.1.부터 월 0.1점(상한 3점)으로 신설됐다 — 보상 방향이 담임 부담 쪽으로 옮겨 간 것으로 읽히나 이는 해석이다. ③ 영어 교과전담 예정자는 가산이 아니라 전보특례 사유다 — 「'가' 급지에서 '가' 급지로의 전보특례 금지」(2023.3.1. 전보자부터 적용). ④ 경기(2027학년도 유치원·초등 67차 개정): 업무가산표 교과전담교사 비율형 일반 30%·체육 50%(2014.3.1.자 체육교담부터 인정), 비고 「<2018.3.1.자 경력부터 삭제>」 표기 — 삭제 범위가 체육 50%만인지 교과전담 행 전체인지는 표 배치상 미확인. 본인 경력이 2018.3.1. 이전인지와 삭제 범위를 소속 교육청에서 확인하라고 안내한다. ⑤ 전북 부안(2027.3.1. 시행, 부안군 관내 기준): [별표Ⅰ] 우대 가산점 「차. 교과 전담교사」 1년 0.25점(월 환산 0.021), 담당년수 1~5년 0.25~1.25점, 적용시기 2015.3.1.~2022.2.28. 및 2025.3.1.~(2022.3.1.~2025.2.28. 공백 뒤 재개형). 도서 [별표Ⅱ]는 1999.3.1.~2015.2.28. 월 환산 0.042·상한 2.5점. 부안군 관내 기준이지 전북 도 단위 전체와 같은지는 미확인. ⑥ 시도 간 점수 크기를 직접 비교하지 않는다(부산 월 0.1점과 부안 연 0.25점 비교 금지). 광주·대구·대전·서울·제주는 미확인 — 지어내지 않고 소속 교육청 올해 기준 확인을 안내한다. ⑦ 위로 한 줄: 구간이 닫혔다고 해서 이미 쌓은 경력이 사라지는 건 아니니, 언제 맡았는지가 먼저다. ⑧ 금지: 「교과전담 경력은 전보 가산점이 돼요」 현재형 단정, 시도 간 점수 크기 비교, 미확인 시도 수치 창작." },
+  { id: "social_club_coercion_vs_existence", label: "친목회 강제 vs 존재 vs 금액 3갈래 분리 — 강제(Q13)·존재(Q44)·금액 미집계, 상담형은 공감 먼저와 자료·실제 분위기 구분 — #1836·#1837", re: CAREER_SOCIAL_CLUB_COUNSEL_RE,
+    card: "- [근거 카드 | 친목회 강제 vs 존재 vs 금액 3갈래 분리(social_club_coercion_vs_existence v1) | 관할: 배구지수 2025 공개 문항(「친목회 강제 여부」 Q13·「친목회」 Q44) | 단계: 2025년 공개 승인 집계 기준 | 기준일: 2026-12-30 확인] ① 문제는 친목 자체가 아니라 강요다 — 존재와 강제는 다른 질문이고, 존재 비율을 강제 여부의 답처럼 내놓지 않는다. ② 강제 갈래가 1순위: 친목회와 함께 강제·강요·꼭 가입·안 들면 눈치·빠지면 불이익·자율이라는데 실제로는 같은 표현이 있으면 2025년 「친목회 강제 여부」(① 안 한다·② 회비 없는 친목회(자율)·③ 매달 회비 걷는 친목회(자율)·④ 가입 안 하면 눈치 준다(강요)·⑤ 1박 2일 여행도 간다(강요)) 문항으로 답한다. ③ 존재 갈래(있다/없다만 묻는 질문)는 2025년 「친목회」 문항을 답하고 「강제·자율 분위기는 별도 문항으로 조사했어요」 한 줄 안내를 붙인다. ④ 금액 갈래는 원 단위 월 회비를 묻지 않았음을 먼저 밝힌다(평균 회비 창작 금지). ⑤ 혼합(존재+강제)은 두 문항 값을 각각 구분해 모두 답한다. ⑥ 상담형(가입 망설임·관계 걱정)은 공감 한 줄을 먼저 두고, 자료가 말하는 분위기와 개별 학교의 실제 분위기는 다를 수 있음을 구분한다. ⑦ 있다=강요한다 동일시·근거 없는 평균 회비·교사 응답률 표현·내부 표기 금지. 후속 칩: 「가입 안 하면 눈치 주는 학교는 얼마나 되나요?」「회비는 얼마인지 알 수 있나요?」." },
   { id: "wifi", label: "인터넷 접속 환경", re: CAREER_WIFI_RE, card: "- [근거 카드 | 인터넷 접속 환경 | 관할: 학교(비공개 탐색 연구 H088) | 단계: 공개 승인 전·내부 검토만 | 기준일: 2026-12-26 확인 | 출처: 비공개 연구 아카이브(수치 인용 금지)] 교내 와이파이 설치는 실제 교실·교무실의 안정적 접속과 다른 문항이다. 응답자 보고의 안정성은 실제 회선 속도·고장률 측정치가 아니다. 공간별 응답이 없다고 접속이 안 된다고 단정하지 말고 한 공간(교무실) 자료로 학교 전체를 일반화하지 마라. 탐색 결과로 만족도·교직문화와 무관하다거나 개선 효과가 입증됐다고 말하지 마라. 배구지수 공개 자료에는 인터넷 항목이 없으니 학교 비교는 확인 항목으로 전환하라." },
   { id: "bogun", label: "보건지원강사", re: CAREER_BOGUN_SUPPORT_RE, card: "- [근거 카드 | 보건지원강사 | 관할: 전국 법 + 경기도 예산 | 단계: 법은 현행 시행 중(재량)·경기 2027 예산 삭감은 보도·개정안은 의결 단계 | 기준일: 2026-12-26 확인 | 출처: 학교보건법·시행규칙(법령 원문), 더팩트 2026-12-24(언론 보도), 교원단체 성명] 「학교보건법」 제15조의2제3항: 학교장이 보조인력을 「둘 수 있다」는 재량 근거(의무 아님), 시행규칙 제11조 간호사 면허 필요. 같은 조 제1항: 저혈당쇼크·아나필락시스 쇼크 등 응급처치는 사전 학부모 동의와 처방 의사 자문을 받아 보건교사·순회보건교사가 제공한다(담임 임의 투약 구조 아님). 실제 배치는 교육청 사업·예산 → 학교 신청·선정·채용의 세 층이 모두 있어야 한다. 경기도의회 12-23 2027년 본예산서 보건지원강사 예산 삭감(전액인지 일부인지 미확정, 경기 한 지역 결정, 전국 일반화 금지). 100개 학교 9개월 약 13억 8,000만 원은 전교조 경기지부 주장 수치. 2026-12-02 국회 교육위원회 보조인력 경비 국가·지자체 보조 의결은 의결 단계(법사위·본회의 남음)." },
   { id: "irregular_transfer", label: "비정기전보", re: CAREER_IRREGULAR_TRANSFER_RE, card: "- [근거 카드 | 비정기전보 | 관할: 전국 규정 + 시도별 인사관리기준 | 단계: 현행 시행 중(시행 학년도 기준) | 기준일: 2026-12-26 확인 | 출처: 교육공무원인사관리규정(법령 원문), 시도교육청 인사관리기준·지원청 기준] 전국 공통 기본형은 징계성: 「교육공무원인사관리규정」 제21조는 학교장 전보요청 등 교육상 불가피하면 정기전보 기간 이내라도 전보 가능(사유: 직무수행능력 부족·근무성적 저조·징계·주의경고·3회 이상 주의경고 등). 보호·희망 사유는 시도별:「제주(2026.8.19. 개정)」 임신·영아(3.1. 기준 1세 미만)·난임 치료(1년 이내)는 순위 무관 전보 또는 1년 유예의 선택권, 「부산(2026학년도 제17조·제73조)」 가·나급지 농어촌학교 3년 이상 본인 희망 비정기 전보, 다행복·IB인증학교(2025.8.7. 신설) 지정 첫 해 1년 이상 근무자 중 학교장 제청 3명 이내 관내 전출(농어촌·승진가산점 대상·같은 유형 학교로의 전보 제한), 교권침해 피해 교원 희망 시 학기 중 희망지 우선 긴급전보, 임신·만 2세 미만 자녀는 전보우대 항목(제23조), 「경기」 모성보호를 비정기전보 사유로(2027 세부기준 제15조제17호), 「전남 순천(지원청 기준)」 교권보호위원회 권고+인사위원회 심의의 심의형, 「충남 보령(지원청 기준)」 전보 희망서 효력은 학년도 말까지·중도 포기 불인정. 미확인 시도는 수치를 만들지 마라." },
@@ -4560,6 +4585,16 @@ function buildAssistantPrompt(
         "- [과밀학급·과대학교 보상은 직렬별로 갈린다(overcrowded_school_points v1, 뮤즈 시도 전보·교류 보완 88·#1824, 2026-12-30)] 「과밀학급 담임이면 전보 가산점 받아요?」「부산 특수교사 과밀학급 담임 가산점」「보건교사 과대학교 가산점」「경기 43학급 이상 보건 사서 상담 가산」「일반 초등 담임 과밀학급 전보 가산」처럼 물으면 ① 먼저 직렬(일반·특수·보건·사서·상담·영양)과 시도를 나눠 묻는다 — 직렬과 시도에 따라 갈린다. ② 부산 특수(2026학년도 유·초등교원 인사관리기준·세부기준): 과밀학급 담임교사 경력 월 0.1점(상한 3점·유치원 2점, 배치일 기준, 2026.3.1.부터) — 과밀은 특수교육법 제27조제1항 법정 정원을 초과한 학급, 순회 학생 제외, 한시적 기간제 교사 배치 학급 제외, 소급 여부 미확인. ③ 부산 보건: 32학급 이상 또는 학생 수 800명 이상 학교 근무경력 1년에 0.5점(2025.3.1. 이후, 2025학년도 확인분·2026 유지 미확인). ④ 경기(2026학년도 세부기준 유치원·초등): 보건·사서·전문상담 43학급 이상 근무 1년당 3월(보건 2013.3.1.·사서 2017.3.1.·상담 2020.3.1. 경력부터). ⑤ 일반 초등 담임 과밀 가산은 부산·경기 공식 목록에서 미확인 — 통계 28명·경기 학급편성 25~29명 기준은 학급편성·통계 기준이지 전보 가산 기준이 아니다(없다고 단정하지 않는다). ⑥ 영양·나머지 시도 미확인. ⑦ 위로 한 줄: 부담이 점수로 돌아오지 않는 구조라면 보상 설계의 빈틈이다. ⑧ 금지: 「과밀학급 담임이면 전보 가산점 받아요」 단정, 28명 기준을 전보 기준으로 옮기기, 특수·보건 기준을 일반 초등에 이식, 미확인 수치 창작. \\",
       ]
       : []),
+    ...(context.supportKind === "career" && CAREER_SUBJECT_TEACHER_POINTS_RE.test(question)
+      ? [
+        "- [교과전담 경력은 지금도 전보 점수가 되는가(subject_teacher_points v1, 뮤즈 시도 전보·교류 보완 90·#1838, 2026-12-30)] 「교과전담 하면 전보 유리해요?」「부산에서 올해 교과전담 맡으면 전보 점수 쌓이나요?」「경기 교과전담은 경력 30% 가산이라던데 지금도 돼요?」「부안에서 2023년에 교과전담 했는데 점수 되나요?」「영어 교과전담으로 학교 옮길 수 있나요?」처럼 물으면 ① 먼저 시도와 경력 시점을 나눠 묻는다 — 「교과전담 경력은 전보 가산점이 돼요」라고 현재형으로 단정하지 않는다. ② 부산(2026학년도 유·초등교원 인사관리세부기준, pen.go.kr): 「2022.3.1.~2024.2.29. 교과전담교사만 적용」 월 0.1점(상한 2점), 「2022.2.28. 이전 교과전담교사 경력」 월 0.1점(상한 3점) — 2024.3.1. 이후 교과전담 경력은 인정 구간 밖(일몰형)으로 읽힌다. 2027학년도 기준(2026-10-30 게시) 첨부 유지 여부는 미확인. 같은 문서에서 1학년 담임 경력은 2025.3.1.부터 월 0.1점(상한 3점) 신설(해석: 보상 방향이 담임 부담 쪽으로 이동). ③ 영어 교과전담 예정자는 가산이 아니라 전보특례 사유 — 「'가' 급지에서 '가' 급지로의 전보특례 금지」(2023.3.1. 전보자부터). ④ 경기(2027학년도 유치원·초등 67차 개정, goe.go.kr): 업무가산표 교과전담교사 비율형 일반 30%·체육 50%(2014.3.1.자 체육교담부터), 비고 「<2018.3.1.자 경력부터 삭제>」 표기 — 삭제 범위가 체육만인지 행 전체인지는 표 배치상 미확인. 본인 경력 2018.3.1. 이전 여부와 삭제 범위 확인을 안내한다. ⑤ 전북 부안(2027.3.1. 시행, office.jbedu.kr): [별표Ⅰ] 우대 가산점 「차. 교과 전담교사」 1년 0.25점(월 환산 0.021), 담당년수 1~5년 0.25~1.25점, 적용시기 2015.3.1.~2022.2.28. 및 2025.3.1.~(재개형 — 2022.3.1.~2025.2.28. 공백). 도서 [별표Ⅱ]는 1999.3.1.~2015.2.28. 월 환산 0.042·상한 2.5점. 부안군 관내 기준이며 전북 도 단위 동일 여부 미확인. ⑥ 시도 간 점수 크기 직접 비교 금지(부산 월 0.1점 vs 부안 연 0.25점 비교 금지). 광주·대구·대전·서울·제주 미확인 명시. ⑦ 위로 한 줄: 구간이 닫혔다고 해도 이미 쌓은 경력이 사라지는 건 아니니, 언제 맡았는지가 먼저예요. ⑧ 금지: 「교과전담 경력은 전보 가산점이 돼요」 현재형 단정, 시도 간 점수 비교, 미확인 시도 수치 창작.."
+      ]
+      : []),
+    ...(context.supportKind === "career" && CAREER_SOCIAL_CLUB_COUNSEL_RE.test(question)
+      ? [
+        "- [친목회 강제 vs 존재 vs 금액 3갈래 분리 — 상담형(social_club_coercion_vs_existence v1, #1836·#1837, 2026-12-30)] 「친목회 가입을 망설이고 있어요」「친목회 들어야 할지 고민돼요」「친목회 안 들면 관계가 걱정돼요」처럼 친목회 가입·관계를 상담하면 ① 공감 한 줄을 먼저 두라 — 그 망설임이 오래된 마음을 건드린다는 점을 인정하라 ② 자료가 말하는 분위기와 개별 학교의 실제 분위기는 다를 수 있음을 구분하라 — 2025년 「친목회 강제 여부」 문항은 학교별 대표값의 분포이고, 선생님 학교의 실제 분위기는 다를 수 있다 ③ 「친목회가 있는지」(2025년 「친목회」 문항: 있다·없다·모름)와 「강제·자율 분위기」(2025년 「친목회 강제 여부」 문항: ① 안 한다·② 회비 없는 친목회(자율)·③ 매달 회비 걷는 친목회(자율)·④ 가입 안 하면 눈치 준다(강요)·⑤ 1박 2일 여행도 간다(강요))는 서로 다른 문항이다 — 있다=강요한다고 동일시하지 마라 ④ 근거 없는 평균 회비·교사 응답률 표현·내부 표기를 쓰지 마라 ⑤ 자료 수치로 개인의 가입 결정을 단정하지 말고, 「가입 안 하면 눈치 주는 학교는 얼마나 되나요?」「회비는 얼마인지 알 수 있나요?」 같은 자연 문장형 후속 칩으로 이어라.."
+      ]
+      : []),
     ...(context.supportKind === "career" && CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(question)
       ? [
         "- [교권침해 피해 교원의 전보·재배정 보호(시도 전보·교류 보완 87, 2026-12-29)] 「교권침해 당하면 전보 우대받아요?」「교권침해 피해 교사는 전보되나요?」「아동학대 신고 뒤 그 학생과 다시 만나지 않게 할 수 있나요?」「교권침해로 옮기면 점수·경력 불이익 있나요?」「전남은 같은 시군에 안 보내준다던데요?」「부산은 교권침해 피해 교사 전보 우대되나요?」처럼 물으면 ① 첫 줄에 위로 한 줄 ② 「교권침해 당하면 전보 우대받아요」라고 단정하지 말고(시도마다 다르다) 먼저 세 가지를 나눠 묻는다 — 지금 옮기고 싶은지 / 침해 학생과 다시 만날까 걱정인지 / 이동으로 점수·경력이 깎일까 걱정인지 ③ 전국 바닥(교원지위법 제20조, law.go.kr): 침해 사실을 알면 즉시 심리상담·치료·요양·그 밖에 치유와 교권 회복에 필요한 조치 의무, 특별한 사유 없으면 즉시 가해자와 피해교원 분리 의무. 보호조치 목록에 「전보」 명시는 없음 — 경기 예방교육 자료(goe.go.kr)가 「그 밖에」 조치의 예로 비정기 전보 요청을 든 것은 시도 운영 예시이지 전국 법의 전보 권리가 아님. 시행령은 전학 학생 배정에서 충분한 거리를 고려하고 추후 같은 학교에 배정되지 않도록 「노력」(절대 금지 아님) ④ 전남(2026학년도 유·초등 인사관리기준, jne.go.kr 공식): 전학 학생과 동일학교 배정 금지 + 피해교원 희망 시 동일 시·군 배정 제외 — 조번호는 옛 번호 인용이라 내용으로 안내, 2027학년도 유지 미확인 ⑤ 부산(2026학년도 유·초등교원 인사관리기준 제23조, pen.go.kr 공식): 전보우대 목록에 피해교원 없음 — 우대 점수가 아니라 별도 보호조치 협의로 풀어야 함을 솔직히 안내 ⑥ 인천(초등 기준 ice.go.kr, 옛 판본·현행 미확인): 「교권침해 등으로 … 인정되어 전보가 불가피한 자」 비정기전보 사유(판단형) ⑦ 울산: 복제본에 본인 요청 비정기·우선전보·경력 4년 보호 문구가 있으나 공식 use.go.kr 원문 미확인 → 단정 금지, 올해 기준 확인 안내. 광주·대구·대전 등 나머지 시도 미확인 ⑧ 위로 한 줄: 옮기는 것이 도망이 아니라 보호조치의 하나이며, 다시 만나지 않을 권리까지 함께 챙기자 ⑨ 출처 한 줄: 「(교원지위법 제20조·시행령, law.go.kr; 전남 2026학년도 유·초등 인사관리기준, jne.go.kr; 부산 2026학년도 유·초등교원 인사관리기준 제23조, pen.go.kr — 2026-12-29 확인)」 ⑩ 답 끝에 지금 옮기고 싶으신지·다시 만날까 걱정이신지·점수·경력 걱정이신지 묻는 질문 하나.",
@@ -4762,7 +4797,10 @@ function buildAssistantPrompt(
     : (context.supportKind === "career" && CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(question))
       // 169회차 #1812 겹침 가드 — 교권침해 전보 질문에서는 일반 시도교류·전보 블록을 빼되, 비정기전보 블록(교권침해 학기 중 긴급전보 사유)과 이번 보완 87 블록은 남긴다.
       ? system.split("\n").filter((line) => !/^- \[(?:시도교류·전보 규정|전보유예·경합지원청|전보 서열 점수 설계|경기 2027학년도|시도 전보·교류 보완 22|떠날 수 있는 최소 시간 사다리|희망을 적는 단위가 다르다|희망이 안 되면 어디로 가나|한 학교에서 한꺼번에 몇 명까지 나가나|시도교류는 내 순위만이 아니라|재전입·재내신 제한|초빙교사제|전입요청·비전산|신설학교는 만기 전|도서·벽지 3년은 법정 탈출권|학교장이 막을 수 있는 문|전보 신청 시계는 세 개다|시도 전보·교류 보완 (?!87))/.test(line)).join("\n")
-      : system;
+      : (context.supportKind === "career" && CAREER_SUBJECT_TEACHER_POINTS_RE.test(question))
+        // 171회차 #1838 겹침 가드 — 교과전담 경력 전보 가산점 질문에서는 일반 전보·교류 블록과 가산점 유통기한·부담 학급·경기 2027·과밀·표창·초빙·특례 블록을 빼고 전용 블록만 남긴다.
+        ? system.split("\n").filter((line) => !/^- \[(?:시도교류·전보 규정|전보유예·경합지원청|전보 서열 점수 설계|전보 평정·점수|경기 2027학년도|시도 전보·교류 보완|떠날 수 있는 최소 시간 사다리|희망을 적는 단위가 다르다|희망이 안 되면 어디로 가나|한 학교에서 한꺼번에 몇 명까지 나가나|시도교류는 내 순위만이 아니라|비정기전보의 두 얼굴|재전입·재내신 제한|초빙교사제|전입요청·비전산|신설학교는 만기 전|도서·벽지 3년은 법정 탈출권|학교장이 막을 수 있는 문|전보 신청 시계는 세 개다|가산점 유통기한|부담 학급 담임 가산의 속도와 상한|과밀학급·과대학교 보상은 직렬별로 갈린다|경기 표창 가산 라우팅)/.test(line)).join("\n")
+        : system;
   const assistantHistoryLines = conversationHistoryForPrompt(context.history, 300);
   const user = JSON.stringify({
     question,
@@ -7471,7 +7509,7 @@ function careerMustSaySentences(question: string, previousQuestion: string | nul
     }
   }
   // 132회차 #1181(뮤즈 시도 전보·교류 보완 44) — 가산점 유통기한(현임교·최근 N년·취득일 동결).
-  if (CAREER_SCORE_WINDOW_RE.test(q)) {
+  if (CAREER_SCORE_WINDOW_RE.test(q) && !CAREER_SUBJECT_TEACHER_POINTS_RE.test(q)) {
     if (!/(?:현임교|전임교|최근\s*\d+\s*년|동결|인정\s*창|유통\s*기한|천장|상한)/.test(text)) {
       adds.push("전보 가산점은 평생 쌓이는 자산이 아니라 시도마다 인정 창(현임교 한정·최근 N년·취득일 동결)이 닫히는 방식이 달라요 — 점수 크기보다 언제·어디서 취득한 실적인지부터 봐야 해요.");
     }
@@ -7753,7 +7791,7 @@ function careerMustSaySentences(question: string, previousQuestion: string | nul
     }
   }
   // 134회차 #1211(뮤즈 시도 전보·교류 보완 46) — 부담 학급 담임 가산의 속도·상한.
-  if (CAREER_CLASS_BURDEN_ACCEL_RE.test(q)) {
+  if (CAREER_CLASS_BURDEN_ACCEL_RE.test(q) && !CAREER_SUBJECT_TEACHER_POINTS_RE.test(q)) {
     if (!/어느\s*시도|시도인지|시도마다|시도가/.test(text) && !/(?:부산|전북|부안|경기)/.test(q)) {
       adds.push("같은 부담 학급 경력도 시도마다 가산이 쌓이는 속도와 상한이 달라요 — 어느 시도인지부터 알려 주시면 기준을 가려 볼게요.");
     }
@@ -10809,6 +10847,63 @@ function careerMustSaySentences(question: string, previousQuestion: string | nul
       adds.push("학생이 많은 교실의 부담이 점수로 돌아오지 않는 구조라면, 그건 선생님 탓이 아니라 보상 설계의 빈틈이에요.");
     }
   }
+
+  // 171회차 #1838(뮤즈 시도 전보·교류 보완 90) — 교과전담 경력은 지금도 전보 점수가 되는가(subject_teacher_points v1).
+  if (CAREER_SUBJECT_TEACHER_POINTS_RE.test(q)) {
+    if (!/(?:시도와\s*경력\s*시점)/.test(text)) {
+      adds.push("교과전담 경력이 전보 가산점이 되는지는 시도와 경력 시점에 따라 갈려요 — 「교과전담이면 가산점이 붙는다」고 현재형으로 단정하기 어려워요. 어느 시도이고 언제 교과전담을 맡으셨는지 먼저 나눠 봐야 해요.");
+    }
+    if (/부산/.test(q) && !/(?:2024\.?\s*2\.?\s*29\.?까지|2022\.?\s*3\.?\s*1\.?[~∼-]\s*2024\.?\s*2\.?\s*29)/.test(text)) {
+      adds.push("부산(2026학년도 유·초등교원 인사관리세부기준)은 교과전담 경력을 「2022.3.1.~2024.2.29. 교과전담교사만 적용」 월 0.1점(상한 2점)과 「2022.2.28. 이전 교과전담교사 경력」 월 0.1점(상한 3점)으로 나눠 두었어요 — 2024.3.1. 이후 맡은 교과전담 경력은 이 항목의 인정 구간 밖(일몰형)으로 읽혀요. 2027학년도 기준(2026-10-30 게시) 첨부에서 이 항목이 되살아났는지는 확인하지 못했으니 올해 기준을 다시 확인해 보세요.");
+    }
+    if (/부산/.test(q) && !/(?:1\s*학년\s*담임[^.?!\n]{0,30}2025\.?\s*3\.?\s*1|2025\.?\s*3\.?\s*1\.?부터[^.?!\n]{0,16}1\s*학년)/.test(text)) {
+      adds.push("같은 부산 문서에서 1학년 담임 경력은 2025.3.1.부터 월 0.1점(상한 3점)으로 신설돼 있어요 — 보상의 방향이 교과전담에서 담임 부담 쪽으로 옮겨 간 것으로 읽히지만, 이는 해석이에요.");
+    }
+    if ((/영어|특례/.test(q) || /부산/.test(q)) && !/(?:영어\s*교과전담\s*예정자)/.test(text)) {
+      adds.push("교과전담의 길이 부산에서 완전히 사라진 건 아니에요 — 가산이 아니라 전보특례 사유로 「영어 교과전담 예정자」가 있고, 「'가' 급지에서 '가' 급지로의 전보특례 금지」(2023.3.1. 전보자부터 적용)라는 제한이 붙어요.");
+    }
+    if (/경기/.test(q) && !/(?:2018\.?\s*3\.?\s*1\.?자?\s*경력부터\s*삭제)/.test(text)) {
+      adds.push("경기(2027학년도 유치원·초등 67차 개정, 2026.7.28.)는 업무가산표 교과전담교사 비율형이 일반 30%·체육 50%(2014.3.1.자 체육교담부터 인정)인데, 비고에 「<2018.3.1.자 경력부터 삭제>」 표기가 붙어 있어요 — 삭제 범위가 체육 50%만인지 교과전담 행 전체인지는 표 배치만으로 확인하지 못했으니, 본인 경력이 2018.3.1. 이전인지와 삭제 범위를 소속 교육청 기준으로 확인해 보세요.");
+    }
+    if (/(?:전북|부안)/.test(q) && !/(?:2015\.?\s*3\.?\s*1\.?[~∼-]\s*2022\.?\s*2\.?\s*28)/.test(text)) {
+      adds.push("전북 부안(2027.3.1. 시행, 부안교육지원청 기준)은 [별표Ⅰ] 우대 가산점 「차. 교과 전담교사」가 1년 0.25점(월 환산 0.021), 담당년수 1~5년 0.25~1.25점이고 적용시기가 2015.3.1.~2022.2.28. 및 2025.3.1.~예요 — 2022.3.1.~2025.2.28.은 공백 구간이고 2025.3.1.부터 다시 쌓이는 재개형이에요. 도서학교 [별표Ⅱ]는 1999.3.1.~2015.2.28. 월 환산 0.042·상한 2.5점이고요. 부안군 관내 기준이지 전북 도 단위 전체와 같은지는 확인하지 못했어요.");
+    }
+    if (!/(?:광주|대구|대전|서울|제주)[^.?!\n]{0,40}미확인/.test(text)) {
+      adds.push("광주·대구·대전·서울·제주는 이번에 교과전담 가산 항목을 확인하지 못했어요 — 수치를 지어내지 말고 소속 교육청의 올해 인사관리기준에서 확인해 보세요.");
+    }
+    if (!/(?:시도\s*간|시도끼리|숫자만\s*놓고)[^.?!\n]{0,20}비교/.test(text)) {
+      adds.push("부산 월 0.1점과 부안 연 0.25점처럼 시도별 점수는 각 시도 서열 총점 체계 안의 값이에요 — 숫자만 놓고 시도 간 크기를 비교하지 않아요.");
+    }
+    if (!/(?:쌓은\s*경력|언제\s*맡았는지|구간이\s*닫)/.test(text)) {
+      adds.push("구간이 닫혔다고 해도 이미 쌓은 경력이 사라지는 건 아니에요 — 언제 맡았는지가 먼저예요.");
+    }
+    if (!/[?？]\s*$/u.test(text.trim())) {
+      adds.push("어느 시도이고, 교과전담을 언제(몇 학년도에) 맡으셨는지 알려 주시면 그 기준으로 인정 구간을 더 짚어 드릴게요.");
+    }
+  }
+
+  // 171회차 #1836·#1837(닷 234·뮤즈) — 친목회 강제/존재/금액 3갈래 분리 상담형(가입 망설임·관계 걱정).
+  if (CAREER_SOCIAL_CLUB_COUNSEL_RE.test(q)) {
+    if (!/(?:망설이거나\s*관계가\s*걱정|그럴\s*수\s*있어요)/.test(text)) {
+      adds.push("친목회 가입을 앞두고 망설이거나 관계가 걱정되는 마음은 충분히 그럴 수 있어요 — 먼저 그 마음을 인정하고 함께 살펴볼게요.");
+    }
+    if (!/(?:실제\s*분위기와?\s*(?:다를|같다고\s*단정)|대표값의?\s*분포)/.test(text)) {
+      adds.push("다만 2025년 「친목회 강제 여부」 문항 자료가 말하는 분위기는 시도 학교들의 대표값 분포이지, 선생님 학교의 실제 분위기와 같다고 단정할 수 없어요.");
+    }
+    if (!/(?:서로\s*다른\s*문항|있는지\s*없는지)/.test(text)) {
+      adds.push("친목회는 ① 있는지 없는지(2025년 「친목회」 문항: 있다·없다·모름)와 ② 강제·자율 분위기(2025년 「친목회 강제 여부」 문항: ① 안 한다·② 회비 없는 친목회(자율)·③ 매달 회비 걷는 친목회(자율)·④ 가입 안 하면 눈치 준다(강요)·⑤ 1박 2일 여행도 간다(강요))가 서로 다른 문항이에요 — 있다고 해서 강요한다는 뜻은 아니에요.");
+    }
+    if (!/(?:회비\s*금액은|평균\s*회비)/.test(text)) {
+      adds.push("회비 금액은 이 조사에서 묻지 않아 알 수 없고, 평균 회비를 지어내지 않아요.");
+    }
+    if (!/(?:가입\s*여부를\s*정해\s*줄\s*수는|함께\s*확인해\s*볼\s*수)/.test(text)) {
+      adds.push("자료 수치로 가입 여부를 정해 줄 수는 없지만, 선생님 학교가 있는 시도의 「친목회 강제 여부」 문항 결과가 어떻게 나왔는지는 함께 확인해 볼 수 있어요.");
+    }
+    if (!/[?？]\s*$/u.test(text.trim())) {
+      adds.push("어느 시도이고, 가입을 망설이는 이유가 관계인지 분위기인지 알려 주시면 그 기준으로 더 짚어 드릴게요.");
+    }
+  }
+
 
   // 170회차 🧠 배치 164(4075..4099) 현장 표현 mustSay.
   if (/(?:(?:맞신고|아동학대로?\s*고소|아동학대[^.?!\n]{0,8}고소))/.test(q) && !/(?:(?:즉시\s*관리자·교권보호위원회·교원치유지원센터))/.test(text)) {
@@ -17056,6 +17151,30 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/경기/.test(question)) rows = [gyeonggi, spl, general, busan_sped];
     return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
   }
+  // 171회차 #1838(뮤즈 보완 90) — 교과전담 경력 전보 가산점(subject_teacher_points v1) 후속 칩.
+  if (CAREER_SUBJECT_TEACHER_POINTS_RE.test(question)) {
+    const busan: [string, string] = ["부산 교과전담 월 0.1점·상한", "부산 교과전담 경력 가산은 월 0.1점이고 상한이 2점인가요?"];
+    const gyeonggi: [string, string] = ["경기 교과전담 30% 지금도 인정?", "경기 교과전담 가산 30%는 2018.3.1. 이후 경력부터 삭제된 건가요?"];
+    const buan: [string, string] = ["부안 교과전담 2025.3.1부터 재개", "부안에서 교과전담 경력은 2025.3.1부터 다시 쌓이나요?"];
+    const english: [string, string] = ["영어 교과전담 전보특례", "영어 교과전담 예정자는 전보특례가 되나요?"];
+    let rows: Array<[string, string]> = [busan, gyeonggi, buan, english];
+    if (/부산/.test(question)) rows = [busan, english, gyeonggi, buan];
+    else if (/경기/.test(question)) rows = [gyeonggi, busan, buan, english];
+    else if (/전북|부안/.test(question)) rows = [buan, busan, gyeonggi, english];
+    else if (/영어|특례/.test(question)) rows = [english, busan, gyeonggi, buan];
+    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+  }
+  // 171회차 #1836·#1837(닷 234·뮤즈) — 친목회 강제/존재/금액 3갈래 분리 상담형 후속 칩.
+  if (CAREER_SOCIAL_CLUB_COUNSEL_RE.test(question)) {
+    const nunchi: [string, string] = ["가입 안 하면 눈치 주는 학교는 얼마나 되나요?", "부산 친목회 가입 안 하면 눈치 주는 학교는 얼마나 되나요?"];
+    const fee: [string, string] = ["회비는 얼마인지 알 수 있나요?", "부산 초등학교 친목회 회비는 얼마인가요?"];
+    const busan: [string, string] = ["부산 친목회 강제 여부 비율", "2025년 부산 친목회 강제 여부 비율 알려줘"];
+    const exist: [string, string] = ["부산 친목회가 있는지 궁금해요", "2025년 부산 친목회 비율 알려줘"];
+    let rows: Array<[string, string]> = [nunchi, fee, busan, exist];
+    if (/서울/.test(question)) rows = [nunchi, fee, ["서울 친목회 강제 여부 비율", "2025년 서울 친목회 강제 여부 비율 알려줘"], exist];
+    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+  }
+
   // 169회차 #1812(뮤즈 시도 전보·교류 보완 87) — 교권침해 피해 교원 전보·재배정 보호 후속 칩.
   if (CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(question) && !CAREER_IRREGULAR_TRANSFER_RE.test(question)) {
     const now: [string, string] = ["지금 옮기고 싶어요? 지금 전보 가능한가요", "교권침해 피해인데 지금 전보를 신청할 수 있나요?"];
@@ -21675,6 +21794,8 @@ function matchTeacherSupport(question: string, previousQuestion?: string | null)
   if (CAREER_RETRO_INDEX_RE.test(q)) return "career";
   if (CAREER_GYEONGGI_AWARD_RE.test(q)) return "career";
   if (CAREER_OVERCROWDED_SCHOOL_RE.test(q)) return "career";
+  if (CAREER_SUBJECT_TEACHER_POINTS_RE.test(q)) return "career";
+  if (CAREER_SOCIAL_CLUB_COUNSEL_RE.test(q)) return "career";
   if (CAREER_MULTI_APPLY_LIMIT_RE.test(q)) return "career";
   if (CAREER_DEADLINE_CUTOFF_RE.test(q)) return "career";
   if (CAREER_PARENTAL_LEAVE_REGION_RE.test(q)) return "career";
@@ -24674,7 +24795,10 @@ async function withDubeolsikNotice(response: Response, decoded: string): Promise
 async function runQaAction(body: Record<string, unknown>, caller: Caller): Promise<Response> {
   const authUser = caller.history.owner;
   const userLevel = caller.level;
-  const dailyLimit = dailyLimitFor(caller);
+  // 171회차 #1843 — 질문권 보너스(+5회)를 session/init·ask 공통 effective dailyLimit에 한 번만 더한다(실패 시 0).
+  const questionBonus = await questionBonusFor(caller);
+  const dailyLimit = dailyLimitFor(caller) + questionBonus;
+  if (questionBonus > 0) logEvent("question_bonus_applied");
   const basePayload = {
     user_level: userLevel,
     level: userLevel,
@@ -25368,14 +25492,19 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
   // 상담형 질문(충돌 가치 양면 반영·학생부 기재 혼란)이 문항 키워드(예: 「부장」) 때문에
   // 통계 문항 규칙으로 샜을 때는 상담 경로로 돌린다(공유 노트 63·64).
   // 170회차 #1830 잔여 — 시도명+조사 문항+분위기·비율·통계 의도가 분명한 지역 집계 질문은 상담 규칙(친목회 강제·조퇴 직접 보고 등)이 가로채지 않는다.
-  const regionItemStatPriority = rule.ok && (rule as any).query?.intent === "ratio" && !!(rule as any).query?.questionKey && !!(rule as any).query?.sido
+  // 171회차 #1836·#1837 — 시도명+친목회 강제 신호(회비만 내고 안 가도 되나요? 등)는 상담 규칙이 가로채지 않고 강제 문항 집계로 답한다.
+  const socialClubCoercionStatAsk = rule.ok && (rule as any).query?.questionKey === "social_club_coercion" && /친목회/.test(question)
+    && question.length <= 60 && !/(?:한\s*학교|우리\s*학교|학교[는은가]|적었|썼|라고\s*(?:해요|했|한다)|합니다|배구|회식|동아리|방학|근무|업무|학년|부장|완충)/.test(question)
+    && /(?:강제|강요|눈치|꼭|필수|의무|불이익|가입해야|들어야|안\s*들|불참|숙박|안\s*가도|억지|빠지|실제로는)/.test(question)
+    && !CAREER_SOCIAL_CLUB_COUNSEL_RE.test(question);
+  const regionItemStatPriority = socialClubCoercionStatAsk || (rule.ok && (rule as any).query?.intent === "ratio" && !!(rule as any).query?.questionKey && !!(rule as any).query?.sido
     && question.length <= 60 && !/(?:한\s*학교|학교(?:는|가|의|에서|를|에)|우리\s*학교)/.test(question)
     && /비율|분위기|어때|어떻|현황|실태|통계|얼마나|많아|많은\s*편|적은\s*편|높아|낮아|어떤\s*편|편인가|편이야|정도|몇\s*%|퍼센트|개교|학교\s*수/.test(question)
-    && !/(?:어떻게\s*(?:대응|해야|하나|할까|말)|대응\s*(?:방법|어떻게)|상담|조언|기록|신고|해결)/.test(question);
+    && !/(?:어떻게\s*(?:대응|해야|하나|할까|말)|대응\s*(?:방법|어떻게)|상담|조언|기록|신고|해결)/.test(question));
   if (rule.ok && !regionItemStatPriority && (CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(question) || CAREER_DOUBLE_SIDED_RE.test(question) || CAREER_STUDENT_RECORD_RE.test(question) ||
       CAREER_VALUE_CONFLICT_RE.test(question) || CAREER_ADMIN_ZERO_RE.test(question) ||
       CAREER_RESEARCH_SCHOOL_RE.test(question) || CAREER_TASK_RULE_RE.test(question) ||
-      CAREER_POLITICAL_RIGHTS_RE.test(question) || CAREER_RIGHTS_SURVEY_REGION_RE.test(question) || CAREER_SPECIAL_LEAVE_RE.test(question) || CAREER_CHILD_ABUSE_REPORT_RE.test(question) || CAREER_MESSAGE_DRAFT_RE.test(question) || CAREER_FINE_RE.test(question) || CAREER_FAIR_TASK_RE.test(question) || CAREER_STUDENT_SUPPORT_RE.test(question) || CAREER_BURNOUT_RE.test(question) || CAREER_FIELD_SIGNAL_RE.test(question) || CAREER_CORRECTION_RE.test(question) || CAREER_LEGAL_SUPPORT_RE.test(question) || CAREER_LAWSUIT_SUPPORT_RE.test(question) || CAREER_FAMILY_CARE_RE.test(question) || CAREER_SICK_LEAVE_RE.test(question) || CAREER_ANNUAL_LEAVE_RE.test(question) || CAREER_SPOUSE_BIRTH_RE.test(question) || CAREER_MATERNITY_LEAVE_RE.test(question) || CAREER_MATERNITY_PROTECT_RE.test(question) || CAREER_INFERTILITY_LEAVE_RE.test(question) || CAREER_CONFIDENCE_RE.test(question) || CAREER_FACILITY_CULTURE_RE.test(question) || CAREER_LONG_SERVICE_LEAVE_RE.test(question) || CAREER_SOCIAL_OPT_OUT_RE.test(question) || CAREER_BUJANG_GRADE_RE.test(question) || CAREER_ONLINE_COMPLAINT_RE.test(question) || CAREER_PE_TREND_RE.test(question) || CAREER_REGION_INDEX_DIFF_RE.test(question) || CAREER_PERFORMANCE_PAY_RE.test(question) || CAREER_WINTER_VACATION_LEAVE_RE.test(question) || CAREER_PROBLEM_NARROW_RE.test(question) || CAREER_DELIBERATION_RE.test(question) || CAREER_GRADE_COLLAB_RE.test(question) || CAREER_AFTERWORK_CONTACT_RE.test(question) || CAREER_MATERNITY_LEAVE_RE.test(question) || CAREER_MATERNITY_PROTECT_RE.test(question) || CAREER_INFERTILITY_LEAVE_RE.test(question) || CAREER_TRANSFER_SCORE_RE.test(question) || CAREER_MISCARRIAGE_LEAVE_RE.test(question) || CAREER_CONDOLENCE_LEAVE_RE.test(question) || CAREER_OFFICIAL_LEAVE_RE.test(question) || CAREER_HAITOK_RE.test(question) || CAREER_SOLO_BURDEN_RE.test(question) || CAREER_SELF_BLAME_RE.test(question) || CAREER_ADOPTION_LEAVE_RE.test(question) || CAREER_FIELD_TRIP_RE.test(question) || CAREER_ACCOMPANY_LEAVE_RE.test(question) || CAREER_HOUSEWORK_LEAVE_RE.test(question) || CAREER_PRIVATE_EMPLOY_LEAVE_RE.test(question) || CAREER_TASK_TEAM_RE.test(question) || CAREER_SELF_STUDY_LEAVE_RE.test(question) || CAREER_OVERSEAS_STUDY_LEAVE_RE.test(question) || CAREER_INTERPROVINCIAL_RE.test(question) || CAREER_HOBONG_RE.test(question) || CAREER_SUPPORT_NONE_RE.test(question) || CAREER_INDIVIDUAL_SUPPORT_RE.test(question) || CAREER_MOONLIGHT_RE.test(question) || CAREER_OVERTIME_PAY_RE.test(question) || CAREER_EDU_TAX_RE.test(question) || CAREER_CLASS_SIZE_RE.test(question) || CAREER_ILLNESS_LEAVE_RE.test(question) || CAREER_HONORARY_RETIRE_RE.test(question) || CAREER_RIGHTS_AMEND_RE.test(question) || CAREER_EMOTION_ACCEPT_RE.test(question) || CAREER_RESEARCH_EXPERIENCE_RE.test(question) || CAREER_SCHOOL_MEAL_RE.test(question) || CAREER_PARKING_CULTURE_RE.test(question) || CAREER_BASIC_LITERACY_RE.test(question) || CAREER_ACTION_PLAN_RE.test(question) || CAREER_RETURN_SUPPORT_RE.test(question) || CAREER_SNACK_BUDGET_RE.test(question) || CAREER_DECISION_CONFLICT_RE.test(question) || CAREER_YEARBOOK_RE.test(question) || CAREER_DEVICE_PROVISION_RE.test(question) || CAREER_ENROLL_DEFER_RE.test(question) || CAREER_PROBLEM_CONTROL_RE.test(question) || CAREER_ONLINE_NEULBOM_RE.test(question) || CAREER_ODDS_STATS_RE.test(question) || CAREER_SURPLUS_TRANSFER_RE.test(question) || CAREER_PRINCIPLED_NEGOTIATION_RE.test(question) || CAREER_WIFI_RE.test(question) || CAREER_BOGUN_SUPPORT_RE.test(question) || CAREER_IRREGULAR_TRANSFER_RE.test(question) || CAREER_RECORD_PHONE_RE.test(question) || CAREER_ATTEND_CERT_FORGE_RE.test(question) || CAREER_JOB_CRAFTING_RE.test(question) || CAREER_FIRST_PLACEMENT_RE.test(question) || CAREER_SAENGGIBU_AI_RE.test(question) || CAREER_FACILITY_NEED_RE.test(question) || CAREER_SMALL_SCHOOL_RE.test(question) || CAREER_STUDY_ROOM_RE.test(question) || CAREER_STUDENT_RIGHTS_RE.test(question) || CAREER_REENTRY_TRANSFER_RE.test(question) || CAREER_B110_FIELD_RE.test(question) || CAREER_FACILITY_SPACE_RE.test(question) || CAREER_TRANSFER_RANKING_RE.test(question) || CAREER_COUNSEL_SPACE_RE.test(question) || CAREER_B113_FIELD_RE.test(question) || CAREER_FACILITY_COUNT_RE.test(question) || CAREER_GYEONGGI_2027_RE.test(question) || CAREER_RECOVERY_RE.test(question) || CAREER_PROJECT_BURDEN_RE.test(question) || CAREER_WINTER_PROGRAM_RE.test(question) || CAREER_B114_FIELD_RE.test(question) || CAREER_LEAVE_TENURE_RE.test(question) || CAREER_NEULBOM_CHIEF_RETURN_RE.test(question) || CAREER_PROJECT_SATISFACTION_RE.test(question) || CAREER_B115_FIELD_RE.test(question) || CAREER_IB_TRANSFER_RE.test(question) || CAREER_SATIS_LAYERS_RE.test(question) || CAREER_ADMIN_CHANGE_RE.test(question) || CAREER_FACILITY_WORK_RE.test(question) || CAREER_EXCHANGE_PLACEMENT_RE.test(question) || CAREER_REORG_RE.test(question) || CAREER_B116_FIELD_RE.test(question) || CAREER_B112_FIELD_RE.test(question) || CAREER_SCHOOL_SAFETY_RE.test(question) || CAREER_DESC_RE.test(question) || COUNSEL_LISTEN_ONLY_RE.test(question) || CAREER_ASSIGN_AUTHORITY_RE.test(question) || CAREER_ENROLL_CHANGE_RE.test(question) || CAREER_REGION_LAYERS_RE.test(question) || CAREER_JEONNAM_GWANGJU_RE.test(question) || CAREER_ADMIN_TASK_RATE_RE.test(question) || CAREER_RIGHTS_SUPPORT_REGION_RE.test(question) || CAREER_B117_FIELD_RE.test(question) || CAREER_B119_FIELD_RE.test(question) || CAREER_TRANSFER_SPECIAL_RE.test(question) || CAREER_B120_FIELD_RE.test(question) || CAREER_SPORT_EVENT_RE.test(question) || CAREER_FACILITY_STOCK_RE.test(question) || CAREER_REGION_EQUIV_RE.test(question) || CAREER_SCHOOL_TYPE_RE.test(question) || CAREER_EXPERIENCE_REGION_RE.test(question) || CAREER_TRANSFER_ANNOUNCE_RE.test(question) || CAREER_NEW_TEACHER_LAW_RE.test(question) || CAREER_B121_FIELD_RE.test(question) || CAREER_SCHOOL_SIZE_RE.test(question) || CAREER_COMPARATIVE_TRACK_RE.test(question) || CAREER_CLASS_SIZE_LOAD_RE.test(question) || CAREER_STAFF_ADMIN_TASK_RE.test(question) || CAREER_OPENING_RE.test(question) || CAREER_B122_FIELD_RE.test(question) || CAREER_STUDENT_RATIO_SUPPORT_RE.test(question) || CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(question) || CAREER_MEETING_SILENCE_RE.test(question) || CAREER_JOINT_RESPONSE_SIZE_RE.test(question) || CAREER_B124_FIELD_RE.test(question) || CAREER_REINSTATEMENT_TRANSFER_RE.test(question) || CAREER_SCHOOL_EVENT_CULTURE_RE.test(question) || CAREER_IMPORTANCE_CRITERIA_RE.test(question) || CAREER_RESPONSE_DIMENSIONS_RE.test(question) || CAREER_PREDICTION_LIMIT_RE.test(question) || CAREER_NEW_SCHOOL_TRANSFER_RE.test(question) || CAREER_SCHOOL_LINK_VALIDITY_RE.test(question) || CAREER_VACATION_ACCIDENT_RE.test(question) || CAREER_MIN_SERVICE_TRANSFER_RE.test(question) || CAREER_RESPONSE_COUNT_CAUSE_RE.test(question) || CAREER_SCHOOL_CODE_MATCH_RE.test(question) || CAREER_B127_FIELD_RE.test(question) || CAREER_SATIS_EXACT_VS_HIGH_RE.test(question) || CAREER_SICK_LEAVE_TIERS_RE.test(question) || CAREER_SEPT_TRANSFER_RE.test(question) || CAREER_FRIENDSHIP_OPT_OUT_RE.test(question) || CAREER_SICK_REPORT_TREND_RE.test(question) || CAREER_B128_FIELD_RE.test(question) || CAREER_VACATION_DUTY_NONE_RE.test(question) || CAREER_EVENT_STAFF_SCOPE_RE.test(question) || CAREER_ADMIN_TASK_CHECKLIST_RE.test(question) || CAREER_SATIS_WORKLOAD_COMPARE_RE.test(question) || CAREER_HOPE_UNIT_TRANSFER_RE.test(question) || CAREER_GENDER_AGE_DUTY_RE.test(question) || CAREER_NEW_FORMULA_B_RE.test(question) || CAREER_SURVEY_2023_ADDED_RE.test(question) || CAREER_SURPLUS_CONSOLIDATION_37_RE.test(question) || CAREER_TEACHER_AI_TOOL_RE.test(question) || CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(question) || CAREER_SCHOOL_SELECTION_AVG_RE.test(question) || CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question) || CAREER_TRANSFER_TIEBREAK_RE.test(question) || CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question) || CAREER_HOMEROOM_HOURS_BAND_RE.test(question) || CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question) || CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question) || CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question) || CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question) || CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question) || CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question) || CAREER_SCORE_WINDOW_RE.test(question) || CAREER_NATIONAL_EXCLUDED_RE.test(question) || CAREER_PARTICIPATION_CONCENTRATION_RE.test(question) || CAREER_PARTIAL_TASK_LOAD_RE.test(question) || CAREER_B135_FIELD_RE.test(question) || CAREER_BASIC_LITERACY_MANDATE_RE.test(question) || CAREER_DISCIPLINE_TRANSFER_RE.test(question) || CAREER_OLD_RECORD_CHOICE_RE.test(question) || CAREER_MISSING_SIZE_SAMPLE_RE.test(question) || CAREER_GYEONGGI_PRINCIPAL_4Y_RE.test(question) || CAREER_B136_FIELD_RE.test(question) || CAREER_CLASS_BURDEN_ACCEL_RE.test(question) || CAREER_YEAR_WEIGHT_DIFF_RE.test(question) || CAREER_TABLE_ROWS_RE.test(question) || CAREER_MERGED_DISTRICT_RE.test(question) || CAREER_UNDISPLAYED_DISTRICT_RE.test(question) || CAREER_B137_FIELD_RE.test(question) || CAREER_REGION_AVG_MEDIAN_RE.test(question) || CAREER_NEULBOM_RETURN_RE.test(question) || CAREER_B138_FIELD_RE.test(question) || CAREER_SAME_SCHOOL_SAME_TEACHER_RE.test(question) || CAREER_TASK_TEAM_VS_SUPPORT_CENTER_RE.test(question) || CAREER_COMPARISON_SET_SENSITIVE_RE.test(question) || CAREER_PERCENTILE_GAP_DENSITY_RE.test(question) || CAREER_DOUBLE_REWARD_TRANSFER_RE.test(question) || CAREER_INDEX_ZERO_SCHOOL_RECORD_RE.test(question) || CAREER_ROUNDED_ENROLL_RE.test(question) || CAREER_EXCHANGE_QUOTA_RE.test(question) || CAREER_OVERLAP_SUBGROUP_RE.test(question) || CAREER_PLACEMENT_AFTER_ENTRY_RE.test(question) || CAREER_B139_FIELD_RE.test(question) || CAREER_PRINCIPAL_GATE_RE.test(question) || CAREER_MOVING_ALLOWANCE_RE.test(question) || CAREER_PROTECTED_RANGE_RE.test(question) || CAREER_NATL_EDU_PLAN_2026_RE.test(question) || CAREER_B140_FIELD_RE.test(question) || CAREER_PROMOTION_POINT_CARRY_RE.test(question) || CAREER_NATL_EDU_DETAIL_RE.test(question) || CAREER_B141_FIELD_RE.test(question) || CAREER_NET_FLOW_TURNOVER_RE.test(question) || CAREER_MODE_COMBINATION_RE.test(question) || CAREER_SIMPSON_COMPOSITION_RE.test(question) || CAREER_ORDINAL_MEAN_RE.test(question) || CAREER_CAREER_STAY_LEAVE_RE.test(question) || CAREER_RELATION_LOAD_BOTH_RE.test(question) || CAREER_HANJA_LITERACY_RE.test(question) || CAREER_ONE_YEAR_FLOOR_RE.test(question) || CAREER_APPROVAL_COUNT_MISMATCH_RE.test(question) || CAREER_GYEONGNAM_SUBSTITUTE_RE.test(question) || CAREER_BUSAN_SUBSTITUTE_RE.test(question) || CAREER_SIZE_COMPARE_LAYERS_RE.test(question) || CAREER_SEARCH_INDEX_STALE_RE.test(question) || CAREER_SCHOOL_COUNT_SCOPE_RE.test(question) || CAREER_QUANT_QUAL_INTEGRATION_RE.test(question) || CAREER_VALID_ITEM_RANGE_RE.test(question) || CAREER_TASK_RULE_PUBLICITY_RE.test(question) || CAREER_EARLY_CAREER_ATTRITION_RE.test(question) || CAREER_MULTIYEAR_WEIGHTING_RE.test(question) || CAREER_MASTER_TEACHER_SYSTEM_RE.test(question) || CAREER_GWANGJU_48_POINTS_RE.test(question) || CAREER_POLICY_YEAR_EFFECT_RE.test(question) || CAREER_SUPPORT_CENTER_STAFF_RE.test(question) || CAREER_NATL_EDU_WORKLOAD_RE.test(question) || CAREER_TRANSFER_APPLICATION_WINDOW_RE.test(question) || CAREER_ROUNDED_INPUT_RATE_RE.test(question) || CAREER_EXPLORATORY_CI_RE.test(question) || CAREER_CONSTANT_SCORE_CORRELATION_RE.test(question) || CAREER_NATL_EDU_RIGHTS_PROTECT_RE.test(question) || CAREER_TRANSFER_SELF_INPUT_RE.test(question) || CAREER_ULSAN_SUBSTITUTE_RE.test(question) || CAREER_JUNIOR_AGE_PROXY_RE.test(question) || CAREER_TRANSFER_RESULT_CHECK_RE.test(question) || CAREER_SEJONG_EDU_PROTECT_RE.test(question) || CAREER_SEJONG_ACT41_NOTICE_RE.test(question) || CAREER_TRANSFER_EVAL_CARRY_RE.test(question) || CAREER_GANGNEUNG_EDUBUS_RE.test(question) || CAREER_JUNIOR_RATIO_ZERO_RE.test(question) || CAREER_ADMIN_REST_IMPROVE_RE.test(question) || CAREER_TRANSFER_PAY_RE.test(question) || CAREER_MOVE_INTENT_RE.test(question) || CAREER_PRIVATE_PHONE_COUNSEL_RE.test(question) || CAREER_TRANSFER_HOUSING_RE.test(question) || CAREER_CHUNGBUK_SHORT_SUPPORT_RE.test(question) || CAREER_RANK_DIFF_UNCERTAIN_RE.test(question) || CAREER_ROTATION_MULTIGRADE_RE.test(question) || CAREER_SUBSTITUTE_EXPERIENCE_RE.test(question) || (CAREER_STUDY_YEAR_RE.test(question) || CAREER_SPECIAL_ED_TRANSFER_RE.test(question) || CAREER_ELEM_TO_SEC_RE.test(question)) || CAREER_DOMAIN_UNION_MAX_RE.test(question) || CAREER_GYEONGGI_AWARD_RE.test(question) || CAREER_OVERCROWDED_SCHOOL_RE.test(question)) &&
+      CAREER_POLITICAL_RIGHTS_RE.test(question) || CAREER_RIGHTS_SURVEY_REGION_RE.test(question) || CAREER_SPECIAL_LEAVE_RE.test(question) || CAREER_CHILD_ABUSE_REPORT_RE.test(question) || CAREER_MESSAGE_DRAFT_RE.test(question) || CAREER_FINE_RE.test(question) || CAREER_FAIR_TASK_RE.test(question) || CAREER_STUDENT_SUPPORT_RE.test(question) || CAREER_BURNOUT_RE.test(question) || CAREER_FIELD_SIGNAL_RE.test(question) || CAREER_CORRECTION_RE.test(question) || CAREER_LEGAL_SUPPORT_RE.test(question) || CAREER_LAWSUIT_SUPPORT_RE.test(question) || CAREER_FAMILY_CARE_RE.test(question) || CAREER_SICK_LEAVE_RE.test(question) || CAREER_ANNUAL_LEAVE_RE.test(question) || CAREER_SPOUSE_BIRTH_RE.test(question) || CAREER_MATERNITY_LEAVE_RE.test(question) || CAREER_MATERNITY_PROTECT_RE.test(question) || CAREER_INFERTILITY_LEAVE_RE.test(question) || CAREER_CONFIDENCE_RE.test(question) || CAREER_FACILITY_CULTURE_RE.test(question) || CAREER_LONG_SERVICE_LEAVE_RE.test(question) || CAREER_SOCIAL_OPT_OUT_RE.test(question) || CAREER_BUJANG_GRADE_RE.test(question) || CAREER_ONLINE_COMPLAINT_RE.test(question) || CAREER_PE_TREND_RE.test(question) || CAREER_REGION_INDEX_DIFF_RE.test(question) || CAREER_PERFORMANCE_PAY_RE.test(question) || CAREER_WINTER_VACATION_LEAVE_RE.test(question) || CAREER_PROBLEM_NARROW_RE.test(question) || CAREER_DELIBERATION_RE.test(question) || CAREER_GRADE_COLLAB_RE.test(question) || CAREER_AFTERWORK_CONTACT_RE.test(question) || CAREER_MATERNITY_LEAVE_RE.test(question) || CAREER_MATERNITY_PROTECT_RE.test(question) || CAREER_INFERTILITY_LEAVE_RE.test(question) || CAREER_TRANSFER_SCORE_RE.test(question) || CAREER_MISCARRIAGE_LEAVE_RE.test(question) || CAREER_CONDOLENCE_LEAVE_RE.test(question) || CAREER_OFFICIAL_LEAVE_RE.test(question) || CAREER_HAITOK_RE.test(question) || CAREER_SOLO_BURDEN_RE.test(question) || CAREER_SELF_BLAME_RE.test(question) || CAREER_ADOPTION_LEAVE_RE.test(question) || CAREER_FIELD_TRIP_RE.test(question) || CAREER_ACCOMPANY_LEAVE_RE.test(question) || CAREER_HOUSEWORK_LEAVE_RE.test(question) || CAREER_PRIVATE_EMPLOY_LEAVE_RE.test(question) || CAREER_TASK_TEAM_RE.test(question) || CAREER_SELF_STUDY_LEAVE_RE.test(question) || CAREER_OVERSEAS_STUDY_LEAVE_RE.test(question) || CAREER_INTERPROVINCIAL_RE.test(question) || CAREER_HOBONG_RE.test(question) || CAREER_SUPPORT_NONE_RE.test(question) || CAREER_INDIVIDUAL_SUPPORT_RE.test(question) || CAREER_MOONLIGHT_RE.test(question) || CAREER_OVERTIME_PAY_RE.test(question) || CAREER_EDU_TAX_RE.test(question) || CAREER_CLASS_SIZE_RE.test(question) || CAREER_ILLNESS_LEAVE_RE.test(question) || CAREER_HONORARY_RETIRE_RE.test(question) || CAREER_RIGHTS_AMEND_RE.test(question) || CAREER_EMOTION_ACCEPT_RE.test(question) || CAREER_RESEARCH_EXPERIENCE_RE.test(question) || CAREER_SCHOOL_MEAL_RE.test(question) || CAREER_PARKING_CULTURE_RE.test(question) || CAREER_BASIC_LITERACY_RE.test(question) || CAREER_ACTION_PLAN_RE.test(question) || CAREER_RETURN_SUPPORT_RE.test(question) || CAREER_SNACK_BUDGET_RE.test(question) || CAREER_DECISION_CONFLICT_RE.test(question) || CAREER_YEARBOOK_RE.test(question) || CAREER_DEVICE_PROVISION_RE.test(question) || CAREER_ENROLL_DEFER_RE.test(question) || CAREER_PROBLEM_CONTROL_RE.test(question) || CAREER_ONLINE_NEULBOM_RE.test(question) || CAREER_ODDS_STATS_RE.test(question) || CAREER_SURPLUS_TRANSFER_RE.test(question) || CAREER_PRINCIPLED_NEGOTIATION_RE.test(question) || CAREER_WIFI_RE.test(question) || CAREER_BOGUN_SUPPORT_RE.test(question) || CAREER_IRREGULAR_TRANSFER_RE.test(question) || CAREER_RECORD_PHONE_RE.test(question) || CAREER_ATTEND_CERT_FORGE_RE.test(question) || CAREER_JOB_CRAFTING_RE.test(question) || CAREER_FIRST_PLACEMENT_RE.test(question) || CAREER_SAENGGIBU_AI_RE.test(question) || CAREER_FACILITY_NEED_RE.test(question) || CAREER_SMALL_SCHOOL_RE.test(question) || CAREER_STUDY_ROOM_RE.test(question) || CAREER_STUDENT_RIGHTS_RE.test(question) || CAREER_REENTRY_TRANSFER_RE.test(question) || CAREER_B110_FIELD_RE.test(question) || CAREER_FACILITY_SPACE_RE.test(question) || CAREER_TRANSFER_RANKING_RE.test(question) || CAREER_COUNSEL_SPACE_RE.test(question) || CAREER_B113_FIELD_RE.test(question) || CAREER_FACILITY_COUNT_RE.test(question) || CAREER_GYEONGGI_2027_RE.test(question) || CAREER_RECOVERY_RE.test(question) || CAREER_PROJECT_BURDEN_RE.test(question) || CAREER_WINTER_PROGRAM_RE.test(question) || CAREER_B114_FIELD_RE.test(question) || CAREER_LEAVE_TENURE_RE.test(question) || CAREER_NEULBOM_CHIEF_RETURN_RE.test(question) || CAREER_PROJECT_SATISFACTION_RE.test(question) || CAREER_B115_FIELD_RE.test(question) || CAREER_IB_TRANSFER_RE.test(question) || CAREER_SATIS_LAYERS_RE.test(question) || CAREER_ADMIN_CHANGE_RE.test(question) || CAREER_FACILITY_WORK_RE.test(question) || CAREER_EXCHANGE_PLACEMENT_RE.test(question) || CAREER_REORG_RE.test(question) || CAREER_B116_FIELD_RE.test(question) || CAREER_B112_FIELD_RE.test(question) || CAREER_SCHOOL_SAFETY_RE.test(question) || CAREER_DESC_RE.test(question) || COUNSEL_LISTEN_ONLY_RE.test(question) || CAREER_ASSIGN_AUTHORITY_RE.test(question) || CAREER_ENROLL_CHANGE_RE.test(question) || CAREER_REGION_LAYERS_RE.test(question) || CAREER_JEONNAM_GWANGJU_RE.test(question) || CAREER_ADMIN_TASK_RATE_RE.test(question) || CAREER_RIGHTS_SUPPORT_REGION_RE.test(question) || CAREER_B117_FIELD_RE.test(question) || CAREER_B119_FIELD_RE.test(question) || CAREER_TRANSFER_SPECIAL_RE.test(question) || CAREER_B120_FIELD_RE.test(question) || CAREER_SPORT_EVENT_RE.test(question) || CAREER_FACILITY_STOCK_RE.test(question) || CAREER_REGION_EQUIV_RE.test(question) || CAREER_SCHOOL_TYPE_RE.test(question) || CAREER_EXPERIENCE_REGION_RE.test(question) || CAREER_TRANSFER_ANNOUNCE_RE.test(question) || CAREER_NEW_TEACHER_LAW_RE.test(question) || CAREER_B121_FIELD_RE.test(question) || CAREER_SCHOOL_SIZE_RE.test(question) || CAREER_COMPARATIVE_TRACK_RE.test(question) || CAREER_CLASS_SIZE_LOAD_RE.test(question) || CAREER_STAFF_ADMIN_TASK_RE.test(question) || CAREER_OPENING_RE.test(question) || CAREER_B122_FIELD_RE.test(question) || CAREER_STUDENT_RATIO_SUPPORT_RE.test(question) || CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(question) || CAREER_MEETING_SILENCE_RE.test(question) || CAREER_JOINT_RESPONSE_SIZE_RE.test(question) || CAREER_B124_FIELD_RE.test(question) || CAREER_REINSTATEMENT_TRANSFER_RE.test(question) || CAREER_SCHOOL_EVENT_CULTURE_RE.test(question) || CAREER_IMPORTANCE_CRITERIA_RE.test(question) || CAREER_RESPONSE_DIMENSIONS_RE.test(question) || CAREER_PREDICTION_LIMIT_RE.test(question) || CAREER_NEW_SCHOOL_TRANSFER_RE.test(question) || CAREER_SCHOOL_LINK_VALIDITY_RE.test(question) || CAREER_VACATION_ACCIDENT_RE.test(question) || CAREER_MIN_SERVICE_TRANSFER_RE.test(question) || CAREER_RESPONSE_COUNT_CAUSE_RE.test(question) || CAREER_SCHOOL_CODE_MATCH_RE.test(question) || CAREER_B127_FIELD_RE.test(question) || CAREER_SATIS_EXACT_VS_HIGH_RE.test(question) || CAREER_SICK_LEAVE_TIERS_RE.test(question) || CAREER_SEPT_TRANSFER_RE.test(question) || CAREER_FRIENDSHIP_OPT_OUT_RE.test(question) || CAREER_SICK_REPORT_TREND_RE.test(question) || CAREER_B128_FIELD_RE.test(question) || CAREER_VACATION_DUTY_NONE_RE.test(question) || CAREER_EVENT_STAFF_SCOPE_RE.test(question) || CAREER_ADMIN_TASK_CHECKLIST_RE.test(question) || CAREER_SATIS_WORKLOAD_COMPARE_RE.test(question) || CAREER_HOPE_UNIT_TRANSFER_RE.test(question) || CAREER_GENDER_AGE_DUTY_RE.test(question) || CAREER_NEW_FORMULA_B_RE.test(question) || CAREER_SURVEY_2023_ADDED_RE.test(question) || CAREER_SURPLUS_CONSOLIDATION_37_RE.test(question) || CAREER_TEACHER_AI_TOOL_RE.test(question) || CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(question) || CAREER_SCHOOL_SELECTION_AVG_RE.test(question) || CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question) || CAREER_TRANSFER_TIEBREAK_RE.test(question) || CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question) || CAREER_HOMEROOM_HOURS_BAND_RE.test(question) || CAREER_RECORD_AGENCY_NAMING_RE.test(question) || CAREER_TRANSFER_HOPE_FAILED_RE.test(question) || CAREER_REGION_RECLASSIFY_RE.test(question) || CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) || CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question) || CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) || CAREER_SPOUSE_REUNION_RE.test(question) || CAREER_TASK_RULE_COMBINED_RE.test(question) || CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question) || CAREER_ROUNDED_DIFF_RE.test(question) || CAREER_BEHAVIOR_SPECIALIST_RE.test(question) || CAREER_RESIDENCE_CLOCK_RE.test(question) || CAREER_VIEW_LABEL_MISMATCH_RE.test(question) || CAREER_LOW_EXP_CURRICULUM_RE.test(question) || CAREER_B133_FIELD_RE.test(question) || CAREER_COMMUNITY_COOP_DIVISION_RE.test(question) || CAREER_ISLAND_BORDER_RE.test(question) || CAREER_SAME_SCHOOL_SET_RE.test(question) || CAREER_PERCENTILE_BACKCALC_RE.test(question) || CAREER_DIFF_BACKCALC_RE.test(question) || CAREER_B134_FIELD_RE.test(question) || CAREER_SEJONG_NO_DISTRICT_RE.test(question) || CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) || CAREER_SIZE_850_BINARY_RE.test(question) || CAREER_PARTICIPATION_RUN_RE.test(question) || CAREER_BOUNDARY_INCLUSIVE_RE.test(question) || CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question) || CAREER_SCORE_WINDOW_RE.test(question) || CAREER_NATIONAL_EXCLUDED_RE.test(question) || CAREER_PARTICIPATION_CONCENTRATION_RE.test(question) || CAREER_PARTIAL_TASK_LOAD_RE.test(question) || CAREER_B135_FIELD_RE.test(question) || CAREER_BASIC_LITERACY_MANDATE_RE.test(question) || CAREER_DISCIPLINE_TRANSFER_RE.test(question) || CAREER_OLD_RECORD_CHOICE_RE.test(question) || CAREER_MISSING_SIZE_SAMPLE_RE.test(question) || CAREER_GYEONGGI_PRINCIPAL_4Y_RE.test(question) || CAREER_B136_FIELD_RE.test(question) || CAREER_CLASS_BURDEN_ACCEL_RE.test(question) || CAREER_YEAR_WEIGHT_DIFF_RE.test(question) || CAREER_TABLE_ROWS_RE.test(question) || CAREER_MERGED_DISTRICT_RE.test(question) || CAREER_UNDISPLAYED_DISTRICT_RE.test(question) || CAREER_B137_FIELD_RE.test(question) || CAREER_REGION_AVG_MEDIAN_RE.test(question) || CAREER_NEULBOM_RETURN_RE.test(question) || CAREER_B138_FIELD_RE.test(question) || CAREER_SAME_SCHOOL_SAME_TEACHER_RE.test(question) || CAREER_TASK_TEAM_VS_SUPPORT_CENTER_RE.test(question) || CAREER_COMPARISON_SET_SENSITIVE_RE.test(question) || CAREER_PERCENTILE_GAP_DENSITY_RE.test(question) || CAREER_DOUBLE_REWARD_TRANSFER_RE.test(question) || CAREER_INDEX_ZERO_SCHOOL_RECORD_RE.test(question) || CAREER_ROUNDED_ENROLL_RE.test(question) || CAREER_EXCHANGE_QUOTA_RE.test(question) || CAREER_OVERLAP_SUBGROUP_RE.test(question) || CAREER_PLACEMENT_AFTER_ENTRY_RE.test(question) || CAREER_B139_FIELD_RE.test(question) || CAREER_PRINCIPAL_GATE_RE.test(question) || CAREER_MOVING_ALLOWANCE_RE.test(question) || CAREER_PROTECTED_RANGE_RE.test(question) || CAREER_NATL_EDU_PLAN_2026_RE.test(question) || CAREER_B140_FIELD_RE.test(question) || CAREER_PROMOTION_POINT_CARRY_RE.test(question) || CAREER_NATL_EDU_DETAIL_RE.test(question) || CAREER_B141_FIELD_RE.test(question) || CAREER_NET_FLOW_TURNOVER_RE.test(question) || CAREER_MODE_COMBINATION_RE.test(question) || CAREER_SIMPSON_COMPOSITION_RE.test(question) || CAREER_ORDINAL_MEAN_RE.test(question) || CAREER_CAREER_STAY_LEAVE_RE.test(question) || CAREER_RELATION_LOAD_BOTH_RE.test(question) || CAREER_HANJA_LITERACY_RE.test(question) || CAREER_ONE_YEAR_FLOOR_RE.test(question) || CAREER_APPROVAL_COUNT_MISMATCH_RE.test(question) || CAREER_GYEONGNAM_SUBSTITUTE_RE.test(question) || CAREER_BUSAN_SUBSTITUTE_RE.test(question) || CAREER_SIZE_COMPARE_LAYERS_RE.test(question) || CAREER_SEARCH_INDEX_STALE_RE.test(question) || CAREER_SCHOOL_COUNT_SCOPE_RE.test(question) || CAREER_QUANT_QUAL_INTEGRATION_RE.test(question) || CAREER_VALID_ITEM_RANGE_RE.test(question) || CAREER_TASK_RULE_PUBLICITY_RE.test(question) || CAREER_EARLY_CAREER_ATTRITION_RE.test(question) || CAREER_MULTIYEAR_WEIGHTING_RE.test(question) || CAREER_MASTER_TEACHER_SYSTEM_RE.test(question) || CAREER_GWANGJU_48_POINTS_RE.test(question) || CAREER_POLICY_YEAR_EFFECT_RE.test(question) || CAREER_SUPPORT_CENTER_STAFF_RE.test(question) || CAREER_NATL_EDU_WORKLOAD_RE.test(question) || CAREER_TRANSFER_APPLICATION_WINDOW_RE.test(question) || CAREER_ROUNDED_INPUT_RATE_RE.test(question) || CAREER_EXPLORATORY_CI_RE.test(question) || CAREER_CONSTANT_SCORE_CORRELATION_RE.test(question) || CAREER_NATL_EDU_RIGHTS_PROTECT_RE.test(question) || CAREER_TRANSFER_SELF_INPUT_RE.test(question) || CAREER_ULSAN_SUBSTITUTE_RE.test(question) || CAREER_JUNIOR_AGE_PROXY_RE.test(question) || CAREER_TRANSFER_RESULT_CHECK_RE.test(question) || CAREER_SEJONG_EDU_PROTECT_RE.test(question) || CAREER_SEJONG_ACT41_NOTICE_RE.test(question) || CAREER_TRANSFER_EVAL_CARRY_RE.test(question) || CAREER_GANGNEUNG_EDUBUS_RE.test(question) || CAREER_JUNIOR_RATIO_ZERO_RE.test(question) || CAREER_ADMIN_REST_IMPROVE_RE.test(question) || CAREER_TRANSFER_PAY_RE.test(question) || CAREER_MOVE_INTENT_RE.test(question) || CAREER_PRIVATE_PHONE_COUNSEL_RE.test(question) || CAREER_TRANSFER_HOUSING_RE.test(question) || CAREER_CHUNGBUK_SHORT_SUPPORT_RE.test(question) || CAREER_RANK_DIFF_UNCERTAIN_RE.test(question) || CAREER_ROTATION_MULTIGRADE_RE.test(question) || CAREER_SUBSTITUTE_EXPERIENCE_RE.test(question) || (CAREER_STUDY_YEAR_RE.test(question) || CAREER_SPECIAL_ED_TRANSFER_RE.test(question) || CAREER_ELEM_TO_SEC_RE.test(question)) || CAREER_DOMAIN_UNION_MAX_RE.test(question) || CAREER_GYEONGGI_AWARD_RE.test(question) || CAREER_OVERCROWDED_SCHOOL_RE.test(question) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(question) || CAREER_SOCIAL_CLUB_COUNSEL_RE.test(question)) &&
       matchTeacherSupport(question, previousForPrompt)) {
     Object.assign(rule, { ok: false, reason: "counsel_priority" });
   }
@@ -25918,7 +26047,7 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     const serviceFaq = matchServiceFaq(question);
     // 167회차 #1788·#1787 — 우대의 무게·육아휴직 지역 차이 질문은 승진가산점 FAQ 등이 가로채지 않는다.
     // 168회차 #1801 — 급지 변경 질문은 가산점 FAQ가 가로채지 않는다.
-    const serviceFaqBlocked = CAREER_PREFERENCE_WEIGHT_RE.test(question) || CAREER_PARENTAL_LEAVE_REGION_RE.test(question) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(question) || CAREER_DEADLINE_CUTOFF_RE.test(question) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(question) || CAREER_GYEONGGI_AWARD_RE.test(question) || CAREER_OVERCROWDED_SCHOOL_RE.test(question);
+    const serviceFaqBlocked = CAREER_PREFERENCE_WEIGHT_RE.test(question) || CAREER_PARENTAL_LEAVE_REGION_RE.test(question) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(question) || CAREER_DEADLINE_CUTOFF_RE.test(question) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(question) || CAREER_GYEONGGI_AWARD_RE.test(question) || CAREER_OVERCROWDED_SCHOOL_RE.test(question) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(question);
     if (serviceFaq.ok && !serviceFaqBlocked) {
       const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
       // FAQ마다 ① 내용이 예상되는 제목의 이동 칩(추천 글) 여러 개와 ② 누르면 바로 질문이
@@ -26706,16 +26835,36 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
   // 167회차 #1791(닷 228) — 친목회 회비 금액(원)을 묻는 질문: 이 조사가 회비 금액을 묻지 않았음을 첫머리에 밝히고, 자율·강요 문항 집계는 보조로 안내한다.
   // 168회차 #1800 정리 — 금액 표현을 넓혀 「어느 정도」·「월 회비 알려줘」류와 친목회 문항(Q44)으로 간 금액 질문에도 미집계 한 줄을 첫머리에 붙인다.
   // (「회비를 내야 하나요?」 같은 강제 여부 질문은 금액 표현이 없어 이 조건에 걸리지 않는다.)
-  const socialClubAmountAsk = projected.status === "answered" && (query.questionKey === "social_club_coercion" || query.questionKey === "social_club") && /(?:얼마|금액|회비액|몇\s*원|비용|어느\s*정도|정도인가|월\s*회비|한\s*달[^.?!\n]{0,6}회비|회비[^.?!\n]{0,6}(?:알려|받|걷|부담|궁금))/.test(question);
+  const socialClubAmountAsk = projected.status === "answered" && (query.questionKey === "social_club_coercion" || query.questionKey === "social_club") && /(?:얼마(?!나)|금액|회비액|몇\s*원|비용|어느\s*정도|정도인가|월\s*회비|한\s*달[^.?!\n]{0,6}회비|회비[^.?!\n]{0,6}(?:알려|받|걷|부담|궁금))/.test(question);
   const socialClubAmountLead = socialClubAmountAsk
     ? "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요."
+    : "";
+  // 171회차 #1836·#1837(social_club_coercion_vs_existence v1) — 존재+강제 혼합 질문은 두 문항 값을 각각 구분해 모두 답한다.
+  const socialClubExistenceAsk = /(?:친목회(?:가|는|도)?\s*(?:있(?:나요|어요|는지|는가|고|는데|음|으면|습니까|대요|대)|없(?:나요|어요|는지|는가|고|는데|음|으면|습니까|대요|대)|존재|유무|운영(?:하나요|해요|중인가요|을|하는))|(?:친목회[^.?!\n]{0,8}있(?:으면서|는\s*편|는지|는데)[^.?!\n]{0,16}(?:강제|강요|필수|눈치|의무)))/.test(question);
+  let socialClubMixedNote = "";
+  if (projected.status === "answered" && query.questionKey === "social_club_coercion" && !socialClubAmountAsk && socialClubExistenceAsk) {
+    const exItem = QUESTION_CATALOG.find((c) => c.key === "social_club");
+    const exYear = exItem ? defaultYearForQuestion(exItem, DEFAULT_YEAR) : null;
+    const exEntry = exItem && exYear ? exItem.yearIds?.[exYear] : null;
+    if (exItem && exYear && exEntry?.id) {
+      const exAgg = await fetchAndAggregate({ ...effectiveQuery, questionKey: "social_club", value: null }, exYear, exEntry.id);
+      const exProj = exAgg ? projectAggregateForLevel(exAgg, { level: userLevel, requestedSigungu: query.sigungu, demotedFromSigungu }) : null;
+      if (exProj && exProj.status === "answered" && Array.isArray(exProj.breakdown) && exProj.breakdown.length > 0) {
+        const parts = (exProj.breakdown as Array<Record<string, unknown>>).map((b) => `「${b.value}」 ${b.percent}%(${b.count}개교)`).join(" · ");
+        socialClubMixedNote = ` ${exYear}년 「친목회」 문항(있는지 없는지)에서는 ${parts}예요(이 문항 조사 결과를 확인할 수 있는 학교 ${exProj.denominator?.validSchoolCount ?? "?"}개교 기준). 있다는 답과 강제·자율 분위기는 서로 다른 문항이니 각각 따로 봐 주세요.`;
+      }
+    }
+  }
+  // 171회차 #1836·#1837 — 단순 존재(있다/없다) 질문에는 강제·자율 분위기가 별도 문항임을 한 줄 안내한다.
+  const socialClubExistenceNote = projected.status === "answered" && query.questionKey === "social_club"
+    ? " 강제·자율 분위기는 별도 문항(2025년 「친목회 강제 여부」)으로 조사했어요."
     : "";
   // 169회차 #1811 — 조퇴·연가·병가처럼 법적 권리와 실제 관행이 갈리는 주제는 조사 수치가 관행의 보고이지 권리 유무가 아님을 밝힌다.
   const leavePracticeNote = projected.status === "answered" && ["leave_verbal_report", "leave_approval_grade_head", "sick_leave_availability", "sick_leave_teacher_rights_violation"].includes(String(query.questionKey ?? ""))
     ? " 이 조사 결과는 실제 관행에 대한 응답 보고이지, 조퇴·연가·병가 같은 법적 권리의 유무를 묻는 값이 아니에요."
     : "";
   const basisMessage = projected.status === "answered"
-    ? `${socialClubAmountLead ? `${socialClubAmountLead}\n\n` : ""}${yearFallbackNote ? `${yearFallbackNote}\n\n` : ""}${year}년 ${regionLabelText} 「${yearItem.label}」 문항 기준입니다. ${projected.message}${longDurationNote}${modeNote}${leavePracticeNote}`
+    ? `${socialClubAmountLead ? `${socialClubAmountLead}\n\n` : ""}${yearFallbackNote ? `${yearFallbackNote}\n\n` : ""}${year}년 ${regionLabelText} 「${yearItem.label}」 문항 기준입니다. ${projected.message}${longDurationNote}${modeNote}${leavePracticeNote}${socialClubExistenceNote}${socialClubMixedNote}`
     : projected.message;
   let answerText: AnswerTextDone = {
     message: basisMessage,
@@ -26782,8 +26931,17 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       { id: "rec_region", label: `${String(yearItem.label).split(" ")[0]} 편하게 쓰는 지역도 찾아볼까요?`, question: `${String(yearItem.label).split(" ")[0]} 편하게 쓰는 지역 찾아볼까요?` },
     ]
     : [];
-  const ratioFollowUpsMerged = regionItemRecChips.length > 0
-    ? [...(ratioFollowUps ?? []), ...regionItemRecChips.filter((c) => !(ratioFollowUps ?? []).some((f) => f.label === c.label))].slice(0, 6)
+  // 171회차 #1836·#1837 — 친목회 강제·존재 답(금액 질문 제외)에는 강제 분포와 회비 안내로 이어지는 후속 칩을 먼저 둔다.
+  const socialClubChips: Array<{ id: string; label: string; question: string }> = projected.status === "answered" && !socialClubAmountAsk
+    && (query.questionKey === "social_club_coercion" || query.questionKey === "social_club")
+    ? [
+      { id: "social_club_nunchi", label: "가입 안 하면 눈치 주는 학교는 얼마나 되나요?", question: `2025년 ${regionShortName(effectiveQuery.sido) ?? effectiveQuery.sido} 친목회 강제 여부 비율 알려줘` },
+      { id: "social_club_fee", label: "회비는 얼마인지 알 수 있나요?", question: `${regionShortName(effectiveQuery.sido) ?? effectiveQuery.sido} 초등학교 친목회 회비는 얼마인가요?` },
+    ]
+    : [];
+  const ratioExtraChips = [...socialClubChips, ...regionItemRecChips];
+  const ratioFollowUpsMerged = ratioExtraChips.length > 0
+    ? [...ratioExtraChips, ...(ratioFollowUps ?? [])].filter((c, i, arr) => arr.findIndex((x) => x.label === c.label) === i).slice(0, 6)
     : ratioFollowUps;
   return jsonResponse(200, {
     status: projected.status,

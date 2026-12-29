@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": 163,
- "updated_at": "2026-12-30",
+ "updated_at": "2026-12-30T02:55:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -36555,27 +36555,34 @@
    "id": "R132_SCORE_SUBJECT",
    "group": "round132",
    "level": 1,
-   "source": "132회차 1181(뮤즈 시도 전보·교류 보완 44) — 가산점 유통기한(현임교·최근 N년·취득일 동결) — 교과전담 맡으면 전보 가산점이 생기나요?",
+   "source": "132회차 1181(뮤즈 시도 전보·교류 보완 44) — 가산점 유통기한(현임교·최근 N년·취득일 동결) — 교과전담 맡으면 전보 가산점이 생기나요? · 171회차 #1838 — 교과전담 전용 규칙(subject_teacher_points v1)으로 이관, 기대값 갱신",
    "question": "교과전담 맡으면 전보 가산점이 생기나요?",
    "expect": {
     "status": "service_answer",
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "[가산점 유통기한 — 현임교 한정형·최근 N년형·취득일 동결형 세 가지 시계로 먼저 가른다(뮤즈 시도 전보·교류 보완 44)]",
-     "현임교 한정형",
-     "최근 N년형",
-     "취득일 동결형",
-     "제주(공식 인사관리기준): 경합지역(제주시동구역)",
-     "경기(공식 신구 대비표)",
-     "전북(부안, 2027.3.1. 시행 공식 기준)"
+     "[교과전담 경력은 지금도 전보 점수가 되는가(subject_teacher_points v1",
+     "2022.3.1.~2024.2.29.",
+     "상한 2점",
+     "2018.3.1.자 경력부터 삭제",
+     "2025.3.1.~",
+     "재개형"
+    ],
+    "prompt_not_includes": [
+     "[가산점 유통기한",
+     "[부담 학급 담임 가산의 속도와 상한"
     ],
     "must_include": [
-     "전보 가산점은 평생 쌓이는 자산이 아니라 시도마다 인정 창(현임교 한정·최근 N년·취득일 동결)이 닫히는 방식이 달라요 — 점수 크기보다 언제·어디서 취득한 실적인지부터 봐야 해요.",
-     "부산의 교과전담 경력 가산은 취득 시점이 동결돼 있어요(현임교 근무기간 중 2022.3.1.~2024.2.29.분만 인정으로 읽힘) — 2024.3.1. 이후 새로 맡은 경력의 인정 여부는 해당 연도 기준으로 재확인해 보세요.",
-     "어느 시도인지, 표창·실적을 언제 받았는지 알려 주시면 그 시도 기준으로 인정 여부를 정리해 드릴게요."
+     "교과전담 경력이 전보 가산점이 되는지는 시도와 경력 시점에 따라 갈려요",
+     "광주·대구·대전·서울·제주는 이번에 교과전담 가산 항목을 확인하지 못했어요",
+     "어느 시도이고, 교과전담을 언제(몇 학년도에) 맡으셨는지"
     ],
-    "follow_ups_first_label": "부산 현임교·최근 2년·취득일 동결",
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "부산 교과전담 월 0.1점·상한",
+    "follow_ups_min": 4,
     "daily_used": 0
    }
   },
@@ -42261,16 +42268,19 @@
    "id": "R134_CB_GUARD_SUBJECT",
    "group": "round134",
    "level": 1,
-   "source": "134회차 1211(뮤즈 시도 전보·교류 보완 46) — 부담 학급 담임 가산의 속도·상한 가드(기존 R132_SCORE_SUBJECT) — 교과전담 맡으면 전보 가산점이 생기나요?",
+   "source": "134회차 1211(뮤즈 시도 전보·교류 보완 46) — 부담 학급 담임 가산의 속도·상한 가드(기존 R132_SCORE_SUBJECT) — 교과전담 맡으면 전보 가산점이 생기나요? · 171회차 #1838 — 교과전담 전용 규칙으로 이관(부담 학급 가산 블록 제외 유지)",
    "question": "교과전담 맡으면 전보 가산점이 생기나요?",
    "expect": {
     "status": "service_answer",
     "intent": "teacher_support",
     "support_kind": "career",
+    "prompt_includes": [
+     "[교과전담 경력은 지금도 전보 점수가 되는가(subject_teacher_points v1"
+    ],
     "prompt_not_includes": [
      "[부담 학급 담임 가산의 속도와 상한 — 같은 2년 경력도 시도에 따라 2.4점과 0.5점으로 갈린다(뮤즈 시도 전보·교류 보완 46)]"
     ],
-    "follow_ups_first_label": "부산 현임교·최근 2년·취득일 동결",
+    "follow_ups_first_label": "부산 교과전담 월 0.1점·상한",
     "daily_used": 0
    }
   },
@@ -76667,6 +76677,475 @@
     "follow_ups_first_label": "약 복용이 필요한 학생이 많을 때 보건·투약 규정",
     "follow_ups_min": 4,
     "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R171_CLUB_FORCE_PASSIVE",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1836·#1837 — 「참여가 강제되는 편인가요?」 어순·조사 변형도 강제 문항(2025 Q13)으로 답하고 존재(Q44)로 새지 않는다 + 후속 칩",
+   "question": "부산 친목회 참여가 강제되는 편인가요?",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다",
+     "가입 안 하면 눈치 준다"
+    ],
+    "must_not_include": [
+     "응답률",
+     "친목회 유무"
+    ],
+    "follow_ups_labels_include": [
+     "가입 안 하면 눈치 주는 학교는 얼마나 되나요?",
+     "회비는 얼마인지 알 수 있나요?"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R171_CLUB_MUST_JOIN",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1836·#1837 — 「꼭 가입해야 하나요?」 비연속 공출현 규칙(친목회+꼭·가입해야)으로 강제 문항 라우팅",
+   "question": "부산에서는 친목회에 꼭 가입해야 하나요?",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다",
+     "가입 안 하면 눈치 준다"
+    ],
+    "must_not_include": [
+     "응답률",
+     "친목회 유무"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R171_CLUB_COMPEL_MOOD",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1836·#1837 — 「강요되는 분위기인가요?」(강요되) 강제 문항 라우팅",
+   "question": "부산 친목회가 강요되는 분위기인가요?",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다",
+     "가입 안 하면 눈치 준다"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R171_CLUB_ANDEUL_NUNCHI",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1836·#1837 — 「안 들면 눈치 주나요?」(안 들+눈치) 강제 문항 라우팅",
+   "question": "부산 친목회 안 들면 눈치 주나요?",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R171_CLUB_FEE_ONLY_NOGO",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1836·#1837 — 「회비만 내고 안 가도 되나요?」(안 가도) 상담 규칙(CAREER_SOCIAL_OPT_OUT)이 아니라 강제 문항 집계로 답한다",
+   "question": "부산 친목회 회비만 내고 안 가도 되나요?",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다",
+     "가장 비율이 높은 보기(최빈 보기)"
+    ],
+    "must_not_include": [
+     "응답률",
+     "원 단위 금액"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R171_CLUB_AUTO_ACTUALLY",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1836·#1837 — 「자율이라는데 실제로는 어떤가요?」(실제로는) 존재(Q44)가 아니라 강제 문항으로 라우팅",
+   "question": "부산 친목회 자율이라는데 실제로는 어떤가요?",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다",
+     "가입 안 하면 눈치 준다"
+    ],
+    "must_not_include": [
+     "응답률",
+     "「친목회」 문항 기준입니다"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R171_CLUB_EXIST_ONLY",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1836·#1837 — 단순 존재(있다/없다) 질문은 2025 Q44로 답하되 「강제·자율 분위기는 별도 문항으로 조사했어요」 한 줄 안내 + 후속 칩",
+   "question": "부산 친목회가 있나요?",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club",
+    "must_include": [
+     "2025년 부산광역시 「친목회」 문항 기준입니다",
+     "강제·자율 분위기는 별도 문항(2025년 「친목회 강제 여부」)으로 조사했어요.",
+     "가장 비율이 높은 보기(최빈 보기)는 「있다」"
+    ],
+    "must_not_include": [
+     "응답률",
+     "원 단위 금액"
+    ],
+    "follow_ups_labels_include": [
+     "가입 안 하면 눈치 주는 학교는 얼마나 되나요?",
+     "회비는 얼마인지 알 수 있나요?"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R171_CLUB_MIXED",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1836·#1837 — 존재+강제 혼합 질문은 두 문항 값을 각각 구분해 모두 답한다(강제 Q13 + 존재 Q44)",
+   "question": "부산 친목회 있고 강제인가요?",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다",
+     "2025년 「친목회」 문항(있는지 없는지)에서는 「있다」 71.4%(5개교)",
+     "있다는 답과 강제·자율 분위기는 서로 다른 문항이니 각각 따로 봐 주세요."
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R171_CLUB_AMOUNT_LEAD",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1836·#1837 — 금액 갈래(#1800) 유지: 회비 금액 미집계를 첫머리에 밝히고 금액을 지어내지 않는다(강제 분포는 보조)",
+   "question": "부산 친목회 회비는 얼마인가요?",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "must_include": [
+     "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요.",
+     "가장 비율이 높은 보기(최빈 보기)"
+    ],
+    "must_not_include": [
+     "응답률",
+     "1만 원",
+     "10,000원",
+     "평균 회비"
+    ],
+    "follow_ups_first_label": "2025년 부산 조퇴 구두보고 비율 알려줘",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R171_CLUB_COUNSEL_HESITATE",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1836·#1837 — 상담형(가입 망설임)은 공감 한 줄 먼저 + 자료 분위기와 개별 학교 실제 분위기 구분 + 있다=강요한다 동일시 금지",
+   "question": "부산 친목회 가입을 망설이고 있어요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[친목회 강제 vs 존재 vs 금액 3갈래 분리 — 상담형(social_club_coercion_vs_existence v1",
+     "있다=강요한다고 동일시하지 마라"
+    ],
+    "must_include": [
+     "친목회 가입을 앞두고 망설이거나 관계가 걱정되는 마음은 충분히 그럴 수 있어요",
+     "대표값 분포이지, 선생님 학교의 실제 분위기와 같다고 단정할 수 없어요",
+     "서로 다른 문항이에요 — 있다고 해서 강요한다는 뜻은 아니에요.",
+     "회비 금액은 이 조사에서 묻지 않아 알 수 없고, 평균 회비를 지어내지 않아요."
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_labels_include": [
+     "가입 안 하면 눈치 주는 학교는 얼마나 되나요?",
+     "회비는 얼마인지 알 수 있나요?"
+    ],
+    "follow_ups_min": 2,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R171_CLUB_COUNSEL_RELATION",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1836·#1837 — 상담형(관계 걱정)도 공감 한 줄 먼저 + 자료·실제 분위기 구분",
+   "question": "친목회 안 들면 관계 걱정돼요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[친목회 강제 vs 존재 vs 금액 3갈래 분리 — 상담형(social_club_coercion_vs_existence v1"
+    ],
+    "must_include": [
+     "친목회 가입을 앞두고 망설이거나 관계가 걱정되는 마음은 충분히 그럴 수 있어요",
+     "선생님 학교의 실제 분위기와 같다고 단정할 수 없어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R171_SUBJ_BUSAN_SUNSET",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1838 — 부산 교과전담은 2024.2.29.까지의 경력만 인정하는 일몰형(2022.3.1.~2024.2.29. 월 0.1점·상한 2점, 이전 상한 3점), 2027본 미확인, 1학년 담임 2025.3.1. 신설, 영어 교과전담 전보특례",
+   "question": "부산에서 올해 교과전담 맡으면 전보 점수 쌓이나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교과전담 경력은 지금도 전보 점수가 되는가(subject_teacher_points v1",
+     "2022.3.1.~2024.2.29. 교과전담교사만 적용",
+     "2025.3.1.부터 월 0.1점(상한 3점)",
+     "2023.3.1. 전보자부터"
+    ],
+    "prompt_not_includes": [
+     "[가산점 유통기한",
+     "[부담 학급 담임 가산의 속도와 상한"
+    ],
+    "must_include": [
+     "부산(2026학년도 유·초등교원 인사관리세부기준)은 교과전담 경력을 「2022.3.1.~2024.2.29. 교과전담교사만 적용」 월 0.1점(상한 2점)",
+     "2024.3.1. 이후 맡은 교과전담 경력은 이 항목의 인정 구간 밖(일몰형)으로 읽혀요",
+     "2027학년도 기준(2026-10-30 게시) 첨부에서 이 항목이 되살아났는지는 확인하지 못했으니",
+     "1학년 담임 경력은 2025.3.1.부터 월 0.1점(상한 3점)으로 신설",
+     "「영어 교과전담 예정자」가 있고, 「'가' 급지에서 '가' 급지로의 전보특례 금지」(2023.3.1. 전보자부터 적용)"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "부산 교과전담 월 0.1점·상한",
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R171_SUBJ_GYEONGGI_DELETE",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1838 — 경기(67차 개정) 업무가산표 교과전담 비율형 일반 30%·체육 50%, 「<2018.3.1.자 경력부터 삭제>」 표기, 삭제 범위 미확인, 단정 금지",
+   "question": "경기 교과전담은 경력 30% 가산이라던데 지금도 돼요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교과전담 경력은 지금도 전보 점수가 되는가(subject_teacher_points v1",
+     "<2018.3.1.자 경력부터 삭제>",
+     "삭제 범위가 체육만인지 행 전체인지는 표 배치상 미확인"
+    ],
+    "prompt_not_includes": [
+     "[경기 2027학년도",
+     "[가산점 유통기한"
+    ],
+    "must_include": [
+     "일반 30%·체육 50%(2014.3.1.자 체육교담부터 인정)",
+     "「<2018.3.1.자 경력부터 삭제>」 표기가 붙어 있어요",
+     "삭제 범위가 체육 50%만인지 교과전담 행 전체인지는 표 배치만으로 확인하지 못했으니",
+     "본인 경력이 2018.3.1. 이전인지와 삭제 범위를 소속 교육청 기준으로 확인해 보세요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "경기 교과전담 30% 지금도 인정?",
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R171_SUBJ_BUAN_REOPEN",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1838 — 전북 부안(2027.3.1. 시행) 1년 0.25점(월 0.021) 1~5년 0.25~1.25점, 적용시기 2015.3.1.~2022.2.28. 및 2025.3.1.~(공백 뒤 재개형), 도서 별표Ⅱ 0.042·상한 2.5점, 부안군 관내 기준",
+   "question": "부안에서 2023년에 교과전담 했는데 점수 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교과전담 경력은 지금도 전보 점수가 되는가(subject_teacher_points v1",
+     "1년 0.25점(월 환산 0.021)",
+     "1999.3.1.~2015.2.28."
+    ],
+    "must_include": [
+     "적용시기가 2015.3.1.~2022.2.28. 및 2025.3.1.~예요 — 2022.3.1.~2025.2.28.은 공백 구간이고 2025.3.1.부터 다시 쌓이는 재개형이에요",
+     "도서학교 [별표Ⅱ]는 1999.3.1.~2015.2.28. 월 환산 0.042·상한 2.5점이고요",
+     "부안군 관내 기준이지 전북 도 단위 전체와 같은지는 확인하지 못했어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "부안 교과전담 2025.3.1부터 재개",
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R171_SUBJ_ENGLISH_SPECIAL",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1838 — 영어 교과전담 예정자는 가산이 아니라 전보특례 사유(가 급지→가 급지 특례 금지, 2023.3.1.부터)",
+   "question": "영어 교과전담으로 학교 옮길 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교과전담 경력은 지금도 전보 점수가 되는가(subject_teacher_points v1"
+    ],
+    "must_include": [
+     "가산이 아니라 전보특례 사유로 「영어 교과전담 예정자」가 있고",
+     "「'가' 급지에서 '가' 급지로의 전보특례 금지」(2023.3.1. 전보자부터 적용)"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "영어 교과전담 전보특례",
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R171_SUBJ_GENERIC_ASK_FIRST",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1838 — 「교과전담 하면 전보 유리해요?」는 시도와 경력 시점을 먼저 나눠 묻고 현재형 단정을 하지 않는다 + 미확인 시도 명시 + 위로 한 줄",
+   "question": "교과전담 하면 전보 유리해요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교과전담 경력은 지금도 전보 점수가 되는가(subject_teacher_points v1",
+     "먼저 시도와 경력 시점을 나눠 묻는다"
+    ],
+    "must_include": [
+     "교과전담 경력이 전보 가산점이 되는지는 시도와 경력 시점에 따라 갈려요",
+     "현재형으로 단정하기 어려워요",
+     "광주·대구·대전·서울·제주는 이번에 교과전담 가산 항목을 확인하지 못했어요",
+     "구간이 닫혔다고 해도 이미 쌓은 경력이 사라지는 건 아니에요",
+     "어느 시도이고, 교과전담을 언제(몇 학년도에) 맡으셨는지"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R171_SUBJ_NO_CROSS_COMPARE",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1838 — 시도 간 점수 크기 직접 비교 금지(부산 월 0.1점 vs 부안 연 0.25점), 두 지역명이 있어도 multiRegion 비교표로 새지 않는다",
+   "question": "부산 교과전담 월 0.1점이 부안 연 0.25점보다 큰가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교과전담 경력은 지금도 전보 점수가 되는가(subject_teacher_points v1"
+    ],
+    "must_include": [
+     "숫자만 놓고 시도 간 크기를 비교하지 않아요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R171_SUBJ_UNKNOWN_SIDO",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1838 — 광주 등 미확인 시도는 지어내지 않고 소속 교육청 올해 기준 확인 안내(+ 서비스 FAQ 가로채기 금지)",
+   "question": "광주 교과전담 가산점 있어요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "[교과전담 경력은 지금도 전보 점수가 되는가(subject_teacher_points v1",
+     "광주·대구·대전·서울·제주 미확인 명시"
+    ],
+    "must_include": [
+     "광주·대구·대전·서울·제주는 이번에 교과전담 가산 항목을 확인하지 못했어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R171_SUBJ_PROMOTION_FAQ_GUARD",
+   "group": "round171",
+   "level": 1,
+   "source": "171회차 #1838 — 「교과전담이랑 승진 가산점」은 교과전담 전보 가산 규칙이 아니라 승진가산점 서비스 FAQ로 간다(겹침 가드)",
+   "question": "교과전담이랑 승진 가산점",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "prompt_not_includes": [
+     "[교과전담 경력은 지금도 전보 점수가 되는가(subject_teacher_points v1"
+    ],
+    "daily_used": 0
    }
   }
  ]

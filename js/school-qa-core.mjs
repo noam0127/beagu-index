@@ -4789,7 +4789,9 @@ function matchFullCatalogQuestions(hay, catalog) {
       best = Math.max(best, 40 + normalizeText("조퇴 직접 찾아가 보고").length);
     }
     // ② 친목회 강제·강요·눈치·필수·가입·참여 분위기 질문은 존재 여부(social_club)가 아니라 강제 여부(social_club_coercion) 문항이다.
-    if (q.key === "social_club_coercion" && /친목회/.test(hay) && /(?:강제|강요|눈치|필수|의무|가입|빠지|안\s*가|억지|참여\s*(?:분위기|형태|방식|강제|필수)|참여가?\s*(?:강제|강요|필수|어때|어떤|어떻))/.test(hay)) {
+    // 171회차 #1836·#1837 — 어순·조사가 바뀐 「참여가 강제되는 편인가요?」「꼭 가입해야 하나요?」「강요되는 분위기인가요?」
+    //   「안 들면 눈치 주나요?」「회비만 내고 안 가도 되나요?」「자율이라는데 실제로는 어떤가요?」까지 비연속 공출현 규칙으로 잡는다.
+    if (q.key === "social_club_coercion" && /친목회/.test(hay) && /(?:강제|강요|눈치|꼭|필수|의무|불이익|가입해야|들어야|안\s*들|불참|숙박|안\s*가도|안\s*가|억지|빠지|실제로는|가입|참여\s*(?:분위기|형태|방식|강제|필수)|참여가?\s*(?:강제|강요|필수|어때|어떤|어떻))/.test(hay)) {
       best = Math.max(best, 40 + normalizeText("친목회 강제 참여").length);
     }
     if (best > 0) hits.push({ q, score: best });
