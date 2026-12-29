@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": 163,
- "updated_at": "2026-12-29",
+ "updated_at": "2026-12-30",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -4643,7 +4643,7 @@
      "| 지역 | 1위 | 2위 | 3위 | 4위 | 5위 | 유효 응답 | 집계 학교 |",
      "예산 품의 80.6% | 교과서 구입 78.4% | 학교 홈페이지 관리 76.1% | 정보공시 73.1% | 물품 구입 65.7%",
      "유효 응답을 분모로 한 선택 비율 상위 5개",
-     "Q31·Q50·Q51은 공개하지 않아요",
+     "비공개로 정한 일부 문항은 공개하지 않아요",
      "「유효 응답」은 그 분모인 유효 응답 수이고, 「집계 학교」는 공개 표에 집계 학교 수로 실린 값이에요.",
      "| 134건 | 99개교 |",
      "| 114건 | 96개교 |"
@@ -69492,7 +69492,7 @@
      "「① 안 한다」·「없다」 쪽 비율이에요",
      "단순 평균하거나 곱해서",
      "법정 근무 의무가 사라진다는 뜻이 아니에요",
-     "| 시도 | 방학 중 근무를 안 한다는 답 「① 안 한다」 비율 (2025 Q05) | 토요근무가 없다는 답 「없다」 비율 (2025 Q46) |"
+     "| 시도 | 방학 중 근무를 안 한다는 답 「① 안 한다」 비율 (2025년 「방학 중 근무」) | 토요근무가 없다는 답 「없다」 비율 (2025년 「토요일 방과후 근무」) |"
     ],
     "must_not_include": [
      "문항별 결과는 아직 공개 전",
@@ -70411,7 +70411,7 @@
     "intent": "region_stats",
     "daily_used": 0,
     "must_include": [
-     "Q46 「토요일 방과후 근무」",
+     "「토요일 방과후 근무」",
      "「없다」 비율: 50% (n=4개교)",
      "「① 안 한다」·「없다」 쪽 비율이에요"
     ],
@@ -75491,6 +75491,600 @@
      "급지 변경 — 옛 급지인가 새 급지인가"
     ],
     "follow_ups_first_label": "시도교류 최소 근속 시도별 차이"
+   }
+  },
+  {
+   "id": "R169_REGION_ITEM_MOOD1",
+   "group": "round169",
+   "level": 0,
+   "source": "169회차 #1811 — 지역명+조퇴+분위기 질문: 교직문화 프로필이 아니라 지역 문항 집계가 1순위(관행 보고임을 밝힘)",
+   "question": "경기도 조퇴는 어떤 분위기인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "daily_used": 0,
+    "must_include": [
+     "2025년 경기도 「조퇴 구두보고 강제 여부」 문항 기준입니다",
+     "이 문항 조사 결과를 확인할 수 있는 학교",
+     "실제 관행에 대한 응답 보고이지, 조퇴·연가·병가 같은 법적 권리의 유무를 묻는 값이 아니에요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "교사 담당 행정업무",
+     "Q02",
+     "Q03"
+    ],
+    "follow_ups_first_label": "2025년 경기 조퇴 구두보고 비율 알려줘"
+   }
+  },
+  {
+   "id": "R169_REGION_ITEM_RATIO",
+   "group": "round169",
+   "level": 0,
+   "source": "169회차 #1811 — 지역명+조퇴+비율 질문: 지역 문항 집계(기준연도·분모·확인 학교 비율 유지)",
+   "question": "경기 조퇴 비율 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "daily_used": 0,
+    "must_include": [
+     "2025년 경기도 「조퇴 구두보고 강제 여부」 문항 기준입니다",
+     "조사 결과를 확인할 수 있는 학교",
+     "실제 관행에 대한 응답 보고이지"
+    ],
+    "must_not_include": [
+     "응답률",
+     "Q02"
+    ],
+    "follow_ups_first_label": "2025년 경기 조퇴 구두보고 비율 알려줘"
+   }
+  },
+  {
+   "id": "R169_REGION_ITEM_MOOD2",
+   "group": "round169",
+   "level": 0,
+   "source": "169회차 #1811 — 「경기 조퇴 분위기 알려줘」 연속 문자열 별칭 경로",
+   "question": "경기 조퇴 분위기 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "daily_used": 0,
+    "must_include": [
+     "2025년 경기도 「조퇴 구두보고 강제 여부」 문항 기준입니다",
+     "실제 관행에 대한 응답 보고이지"
+    ],
+    "must_not_include": [
+     "응답률",
+     "교사 담당 행정업무"
+    ]
+   }
+  },
+  {
+   "id": "R169_REGION_ITEM_CONTROL",
+   "group": "round169",
+   "level": 0,
+   "source": "169회차 #1811 대조군 — 부산 조퇴 비율은 기존 지역 집계 경로 그대로",
+   "question": "부산 조퇴 비율 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "daily_used": 0,
+    "must_include": [
+     "2025년 부산광역시 「조퇴 구두보고 강제 여부」 문항 기준입니다",
+     "실제 관행에 대한 응답 보고이지"
+    ],
+    "must_not_include": [
+     "응답률",
+     "교사 담당 행정업무"
+    ]
+   }
+  },
+  {
+   "id": "R169_REGION_CULTURE_CONTROL",
+   "group": "round169",
+   "level": 0,
+   "source": "169회차 #1811 대조군 — 주제어 없는 「부산 교직문화 어때?」는 지역 교직문화 프로필 그대로",
+   "question": "부산 교직문화 어때?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "intent": "region_culture",
+    "daily_used": 0,
+    "must_include": [
+     "부산광역시의 조사결과예요"
+    ],
+    "must_not_include": [
+     "실제 관행에 대한 응답 보고"
+    ]
+   }
+  },
+  {
+   "id": "R169_REGION_2026_NO_QCODE",
+   "group": "round169",
+   "level": 0,
+   "source": "169회차 #1811 표 무결성 — 2026 표에 문항 코드(Q31·Q50·Q51)를 쓰지 않는다",
+   "question": "2026년 제주 조퇴 대면보고 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "daily_used": 0,
+    "must_include": [
+     "2026년 조사 기준으로 제주의 「연가·조퇴를 사용할 때 관리자에게 직접 찾아가 보고해야 한다.」 응답을 전국 행과 함께 놓았어요",
+     "비공개로 정한 일부 문항은 공개하지 않아요"
+    ],
+    "must_not_include": [
+     "Q02",
+     "Q03",
+     "Q31",
+     "Q50",
+     "Q51",
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R169_REGION_2026_COMPARE_NO_QCODE",
+   "group": "round169",
+   "level": 0,
+   "source": "169회차 #1811 — 2026 두 지역 비교 표에 문항 코드 없이 문항 이름만 남긴다",
+   "question": "2026년 제주, 경기 조퇴 구두보고 비교해줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "daily_used": 0,
+    "must_include": [
+     "제주 · 경기의",
+     "| 제주 |",
+     "| 경기 |"
+    ],
+    "must_not_include": [
+     "Q02",
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R169_WORKABS_NO_QCODE",
+   "group": "round169",
+   "level": 0,
+   "source": "169회차 #1811 표 무결성 — 방학 중 근무·토요근무 표에서 Q05·Q46 코드를 뺀다(쉬운 문항 이름으로)",
+   "question": "방학 중 근무 없는 지역 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "daily_used": 0,
+    "must_include": [
+     "(2025년 「방학 중 근무」)",
+     "(2025년 「토요일 방과후 근무」)",
+     "「완전히 없는 지역」이라고 단정할 수 있는 곳은 없어요"
+    ],
+    "must_not_include": [
+     "Q05",
+     "Q46",
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R169_REGION_MIXED_REC",
+   "group": "round169",
+   "level": 0,
+   "source": "169회차 #1811(c) — 지역 값+추천 혼합: 지역 값을 먼저 답하고 추천·비교는 후속 칩으로 연다",
+   "question": "2025년 경기 조퇴 비율이랑 조퇴 편하게 쓰는 학교 추천해줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "daily_used": 0,
+    "must_include": [
+     "2025년 경기도 「조퇴 구두보고 강제 여부」 문항 기준입니다",
+     "실제 관행에 대한 응답 보고이지"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_labels_include": [
+     "다른 지역과 비교해 볼까요?",
+     "조퇴 편하게 쓰는 지역도 찾아볼까요?"
+    ],
+    "follow_ups_unique_labels": true
+   }
+  },
+  {
+   "id": "R169_REGION_REC_INTENT",
+   "group": "round169",
+   "level": 0,
+   "source": "169회차 #1811(b) — 명시적 추천 질문은 지역 문항 집계로 단정하지 않고 추천 의도(AI 계획)로 넘긴다",
+   "question": "경기도 조퇴 편하게 쓰는 학교 추천해줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "clarify",
+    "must_not_include": [
+     "교사 담당 행정업무",
+     "2025년 경기도 「조퇴 구두보고 강제 여부」 문항 기준입니다"
+    ]
+   }
+  },
+  {
+   "id": "R169_INFRINGE_PRIORITY",
+   "group": "round169",
+   "level": 1,
+   "source": "169회차 #1812 — 「교권침해 당하면 전보 우대받아요」 단정 금지·세 갈래 나눠 묻기·교원지위법 제20조(전보 명시 없음)",
+   "question": "교권침해 당하면 전보 우대받아요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "교권침해 피해 교원의 전보·재배정 보호(시도 전보·교류 보완 87",
+     "교원지위법 제20조",
+     "전남(2026학년도 유·초등 인사관리기준",
+     "부산(2026학년도 유·초등교원 인사관리기준 제23조"
+    ],
+    "prompt_not_includes": [
+     "[시도교류·전보 규정 — 시도마다 다르다"
+    ],
+    "must_include": [
+     "먼저 세 가지를 나눠 봐야 해요 — ① 지금 옮기고 싶은지 ② 침해 학생과 다시 만날까 걱정인지 ③ 이동으로 점수·경력이 깎일까 걱정인지예요",
+     "교원의 지위 향상 및 교육활동 보호를 위한 특별법 제20조",
+     "보호조치 목록에 「전보」가 명시돼 있지는 않아요",
+     "「노력」하도록 정하고 있어요(절대 금지가 아니에요)",
+     "옮기는 것은 도망이 아니라 보호조치의 하나예요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "시도마다 다르지 않고 어디나 우대"
+    ],
+    "follow_ups_first_label": "이동하면 점수·경력 불이익 있나요?",
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R169_INFRINGE_TRANSFER",
+   "group": "round169",
+   "level": 1,
+   "source": "169회차 #1812 — 「교권침해 피해 교사는 전보되나요?」 전국 바닥·울산 미확인·위로 한 줄",
+   "question": "교권침해 피해 교사는 전보되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "교권침해 피해 교원의 전보·재배정 보호(시도 전보·교류 보완 87"
+    ],
+    "must_include": [
+     "먼저 세 가지를 나눠 봐야 해요",
+     "교원의 지위 향상 및 교육활동 보호를 위한 특별법 제20조",
+     "보호조치 목록에 「전보」가 명시돼 있지는 않아요",
+     "옮기는 것은 도망이 아니라 보호조치의 하나예요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "지금 옮기고 싶어요? 지금 전보 가능한가요",
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R169_INFRINGE_JEONNAM",
+   "group": "round169",
+   "level": 1,
+   "source": "169회차 #1812 — 전남: 전학 학생 동일학교 배정 금지 + 피해교원 희망 시 동일 시·군 배정 제외(2027 유지 미확인)",
+   "question": "전남은 교권침해 피해 교원을 같은 시군에 배정하지 않나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "교권침해 피해 교원의 전보·재배정 보호(시도 전보·교류 보완 87",
+     "전남(2026학년도 유·초등 인사관리기준"
+    ],
+    "must_include": [
+     "전남(2026학년도 유·초등 인사관리기준)은 전학 조치된 학생과 피해교원이 동일학교에 배정되지 않도록 하고",
+     "동일 시·군 근무를 원하지 않으면 해당 시·군으로 배정되지 않도록 정해 두었어요",
+     "2027학년도 기준 유지 여부는 확인하지 못했어요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "제45조"
+    ],
+    "follow_ups_first_label": "전남 동일 학교·시군 배정 제외",
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R169_INFRINGE_BUSAN",
+   "group": "round169",
+   "level": 1,
+   "source": "169회차 #1812 — 부산: 전보우대 목록에 피해교원 없음 — 우대 점수가 아니라 별도 보호조치 협의",
+   "question": "부산은 교권침해 피해 교원이 전보 우대 대상인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "교권침해 피해 교원의 전보·재배정 보호(시도 전보·교류 보완 87",
+     "부산(2026학년도 유·초등교원 인사관리기준 제23조"
+    ],
+    "must_include": [
+     "부산(2026학년도 유·초등교원 인사관리기준 제23조)의 전보우대 목록",
+     "에는 교육활동 침해 피해교원이 없어요",
+     "우대 점수가 아니라 별도 보호조치 협의로 풀어야 해요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "부산은 우대 점수가 아니라 보호조치 협의",
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R169_INFRINGE_ULSAN",
+   "group": "round169",
+   "level": 1,
+   "source": "169회차 #1812 — 울산: 복제본 문구 있으나 공식 원문 미확인 → 단정 금지·올해 기준 확인",
+   "question": "울산은 교권침해 피해 교원이 전보 우대되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "교권침해 피해 교원의 전보·재배정 보호(시도 전보·교류 보완 87"
+    ],
+    "must_include": [
+     "울산 초등 인사관리기준으로 유통되는 복제본에는",
+     "울산교육청 공식 원문(use.go.kr)에서 직접 확인하지 못했으니",
+     "올해 기준에서 피해교원 전보 조항을 확인해 보세요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "울산은 우선전보 대상이에요"
+    ],
+    "follow_ups_first_label": "울산·인천 등 시도별 기준 확인",
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R169_INFRINGE_IRREG_CONTROL",
+   "group": "round169",
+   "level": 1,
+   "source": "169회차 #1812 대조군 — 「교권침해를 겪어서 학기 중에 옮기고 싶어요」는 비정기전보 칩·지침 유지(겹침 가드)",
+   "question": "교권침해를 겪어서 학기 중에 옮기고 싶어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "비정기전보의 두 얼굴",
+     "교권침해 피해 교원의 전보·재배정 보호(시도 전보·교류 보완 87"
+    ],
+    "must_include": [
+     "학기 중 이동은 희망이 아니라 사유가 문을 열어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "비정기전보 기본형은 징계성인가"
+   }
+  },
+  {
+   "id": "R169_BUAN_ENTRY_YEAR",
+   "group": "round169",
+   "level": 1,
+   "source": "169회차 #1817 — 「부안 급지 가산점 2024학년도 이전 경력」이 급지 변경 규칙으로 닿아 부안 소급 확정 문장이 나온다",
+   "question": "부안 급지 가산점 2024학년도 이전 경력",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "급지 변경 — 옛 급지인가 새 급지인가"
+    ],
+    "must_include": [
+     "전북 부안 기준으로는",
+     "2024학년도 이전 경력에도 적용",
+     "2025.7.28. 삽입",
+     "부안교육지원청 단위 기준(2027.3.1. 시행본)",
+     "전북 도 전체에 같은 소급이 적용되는지는 확인하지 못했어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "전북 부안 급지 가산점 소급"
+   }
+  },
+  {
+   "id": "R169_GYEONGGI_AWARD_RULE",
+   "group": "round169",
+   "level": 1,
+   "source": "169회차 #1809·#1817 — 「경기 표창 가산점」이 경기 학교 목록·Lv.1 표로 이탈하지 않고 표창 가산년수 기준일 안내로 닿는다",
+   "question": "경기 표창 가산점",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "며칠 차이로 갈리는 기준일"
+    ],
+    "must_include": [
+     "경기도교육공무원인사관리세부기준(유치원·초등) 67차 개정(2026.7.28., 2027.3.1. 시행 예정본)",
+     "1년에 최상위 표창 1개당 인정(12.31자 기준)",
+     "현행·세부 적용 기준은 소속 교육청(경기도교육청)에서 확인해 주세요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "경기 초등학교 목록"
+    ],
+    "follow_ups_first_label": "경기 표창 12.31 동결"
+   }
+  },
+  {
+   "id": "R169_GYEONGGI_AWARD_COUNT",
+   "group": "round169",
+   "level": 1,
+   "source": "169회차 #1809·#1817 — 「경기도 표창 몇 개까지 인정되나요」가 가산점 인정 창 규칙이 아니라 표창 기준일 규칙으로 닿는다",
+   "question": "경기도 표창 몇 개까지 인정되나요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "며칠 차이로 갈리는 기준일"
+    ],
+    "must_include": [
+     "1년에 최상위 표창 1개당 인정(12.31자 기준)",
+     "현행·세부 적용 기준은 소속 교육청(경기도교육청)에서 확인해 주세요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "경기 표창 12.31 동결"
+   }
+  },
+  {
+   "id": "R169_B163_FACILITY",
+   "group": "round169",
+   "level": 1,
+   "source": "169회차 🧠 배치 163 — 교직원 화장실 없음·컬러 복사 불가·시설공사 잦음: mustSay 갈래·b163 칩",
+   "question": "경기의 한 학교는 교직원 화장실이 없고 컬러 복사가 되지 않으며 시설공사가 잦다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "배치 163(4050~4074) 신호"
+    ],
+    "must_include": [
+     "컬러 복사가 되지 않거나 시설공사가 잦다는 응답이 있어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "교직원 화장실 없음",
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R169_B163_RESIGN",
+   "group": "round169",
+   "level": 1,
+   "source": "169회차 🧠 배치 163 — 퇴직 권유·성과급 강요·배구 강요: mustSay 두 갈래와 칩",
+   "question": "경남의 한 학교는 교내 갈등이 있고 경영 철학과 맞지 않는 교사에게 퇴직을 권유하며 배구를 강요한다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "배치 163(4050~4074) 신호"
+    ],
+    "must_include": [
+     "「경영 철학과 맞지 않는 교사에게 퇴직을 권유」·「성과급 강요」·평교사와 부장교사 간 불화가 있다는 응답이 있어요",
+     "퇴직 권유는 교권 침해·위협적 언행이 될 수 있으니",
+     "배구를 강요하며 타학교와의 친선 경기 시 출장을 요구한다는 응답이 있어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "퇴직 권유 대응",
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R169_B163_JUNIOR",
+   "group": "round169",
+   "level": 1,
+   "source": "169회차 🧠 배치 163 — 저연차 교사 차별: mustSay 갈래·b163 칩",
+   "question": "부산의 한 학교는 저연차 교사에 대한 차별이 존재한다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "배치 163(4050~4074) 신호"
+    ],
+    "must_include": [
+     "저연차 교사에 대한 차별이 있고 업무가 저년차 교사에게 집중되며"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "저연차 교사 차별",
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R169_B163_META",
+   "group": "round169",
+   "level": 1,
+   "source": "169회차 🧠 배치 163 — 요약·익명화 메타 문장: 구체 내용 되묻기·무응답은 단정 금지",
+   "question": "경기의 한 학교는 특정 인물에 대한 긍정적인 언급이 포함됨이라고만 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "배치 163(4050~4074) 신호"
+    ],
+    "must_include": [
+     "「특정 인물에 대한 긍정적인 언급이 포함됨」「2024년 기준으로 변경 사항이 예정됨」은 요약·익명화된 메타 문장이니",
+     "「해당 내용 없음」만 있는 응답은 무응답으로 보고 학교를 단정하지 마세요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "특정 인물 긍정 언급 메타",
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R169_B163_ASBESTOS",
+   "group": "round169",
+   "level": 1,
+   "source": "169회차 🧠 배치 163 — 겨울방학 석면공사·옆 학교와 통합 시도: mustSay 갈래·b163 칩",
+   "question": "울산의 한 학교는 2024학년도 겨울방학에 석면공사를 실시하고 옆에 있는 다른 초등학교와 통합을 시도 중이라고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "배치 163(4050~4074) 신호"
+    ],
+    "must_include": [
+     "2024학년도 겨울방학에 석면공사를 실시하고 옆 학교와 통합을 시도 중이라는 응답이 있어요",
+     "공정표·분진·임시 교실·학사일정·학부모 안내를 확인하고"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "겨울방학 석면공사",
+    "follow_ups_min": 4
    }
   }
  ]
