@@ -526,7 +526,7 @@ const server=http.createServer((req,res)=>{
    await page.locator('#compareAddFirst').click();strictAssert.equal(await page.locator('#searchInput').evaluate(e=>e===document.activeElement),true);
    await page.locator('#searchInput').fill('비교검증가');await page.locator('#compareSuggestions button').first().click();
    await page.locator('#searchInput').fill('비교검증나');await page.locator('#compareSuggestions button').first().click();
-   strictAssert.equal(await page.locator('#compareSelections .compare-selection').count(),2);
+   strictAssert.equal(await page.locator('#compareSelections .compare-selection:not(.compare-selection-locked)').count(),2);
    const firstCard=page.locator('#compareSelections .compare-selection').first();
    const yearPicker=firstCard.locator('.beagu-rotary-track');
    if(await yearPicker.count())await chooseYearControl(yearPicker,yearPicker.locator('[data-rotary-value="2025"]'));
@@ -556,7 +556,7 @@ const server=http.createServer((req,res)=>{
    strictAssert.ok(await page.locator('#compareTable .compare-price-masked').count()===2,'Lv0 protected prices stay masked');
    strictAssert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'comparison viewport overflow');
    await page.locator('#compareSelections .compare-mini-button.remove').first().click();
-   strictAssert.equal(await page.locator('#compareSelections .compare-selection').count(),1);
+   strictAssert.equal(await page.locator('#compareSelections .compare-selection:not(.compare-selection-locked)').count(),1);
    await page.locator('#clearCompare').click();strictAssert.equal(await page.locator('#compareResults').isVisible(),false);
    console.log('PASS comparison search, selection, year, section jumps, masked prices and responsive layout '+width+'px');
    }catch(e){record(e);console.error(e?.stack||String(e));console.error('comparison diagnostics',JSON.stringify(await page.evaluate(()=>({rows:document.querySelectorAll('#compareTable tbody tr').length,snapshotReady:window.BeaguStatisticsDirectoryState?.snapshot?.snapshotReady??null,feedback:document.getElementById('compareFeedback')?.textContent,loading:document.querySelector('.beagu-loading-screen:not([hidden])')?.textContent??null})).catch(()=>null)))}
