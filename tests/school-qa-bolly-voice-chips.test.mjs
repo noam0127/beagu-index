@@ -500,17 +500,13 @@ test("65회차: 공유 노트 46(법률지원단)·43(전보 점수)·47(조건�
   assert.match(sysLaw, /기초학력 보장법 개정안/);
   assert.match(sysLaw, /법률 제21579호/);
 
-  // 43 뮤즈 — 전보 점수는 시도별 인사관리기준
+  // 43 뮤즈 — 전보 점수는 시도별 인사관리기준 (172회차 #1852: 과밀·과대 가산 v2가 빈 칸 직렬·시도부터 되묻는다)
   resetEdgeHarness();
   const tr = await askEdge("전보 점수에서 과밀학급 담임 경력은 몇 점인가요?", { level: 0, aiLevel: "basic" });
   assert.equal(tr.data.status, "service_answer");
   assert.equal(tr.data.support_kind, "career");
-  const sysTr = getAssistantSystems().join("\n");
-  assert.match(sysTr, /\[전보 평정·점수 — 시도별 인사관리기준\]/);
-  assert.match(sysTr, /과밀학급 담임 경력 월 0\.1점\(상한 3점\)/);
-  assert.match(sysTr, /전국 단일 규정이 아니라 시도교육청별 인사관리기준/);
-  const fuTr = (tr.data.follow_ups || []).map((f) => f.question);
-  assert.match(fuTr[0], /인사관리기준/);
+  assert.ok(String(tr.data.message ?? "").includes("학생 많은 교실의 부담이 점수로 돌아오는지는 직렬과 시도마다 갈려요. 선생님은 어떤 직렬이시고, 어느 시도에서 근무하세요?"));
+  assert.equal((tr.data.follow_ups || [])[0]?.label, "일반 초등 담임이에요");
 
   // 47 닷 — 조건이 바뀌면 판단도 갱신(2턴)
   resetEdgeHarness();
@@ -2166,7 +2162,7 @@ test("104회차: 교직원 화장실·탕비 공간·학습준비물실(640·643
     ["교직원 화장실에 비데가 설치되어 있어요. 이런 시설이 있으면 좋은 학교인가요?", "[교직원 화장실·탕비 공간·학습준비물실", "시설 설치·이용 가능·접근 세트"],
     ["교직원 화장실은 있는데 잠겨 있어요. 이용 시간이 정해져 있나요?", "[교직원 화장실·탕비 공간·학습준비물실", "시설 설치·이용 가능·접근 세트"],
     ["만기 되면 희망 학교로 바로 갈 수 있죠?", "[전보 서열 점수 설계 — 만기를 채워도 순위가 갈린다", "전보 서열 점수 설계 차이"],
-    ["1학년 담임 맡으면 전보에 도움이 되나요?", "[전보 서열 점수 설계", "1학년 담임·학폭 업무 전보 가산점"],
+    ["1학년 담임 맡으면 전보에 도움이 되나요?", "[1·6학년 담임 가산의 시도별 설계 차이(grade_teacher_points v1", "제주 1·6학년 월 0.2점·상한"],
     ["전보 서열 점수는 어떻게 매기나요?", "[전보 서열 점수 설계", "전보 서열 점수 설계 차이"],
     ["부산은 급지점이 어떻게 되나요?", "[전보 서열 점수 설계", "전보 서열 점수 설계 차이"],
     ["타시도에서 인천으로 전입하면 경력이 0부터인가요?", "[전보 서열 점수 설계", "전보 서열 점수 설계 차이"],
@@ -5045,13 +5041,12 @@ test("134회차: #1211 부담 학급 담임 가산 속도·상한 · #1212 연�
   const cb1 = await askEdge("부산은 과밀학급 담임 가산이 언제부터 적용되나요?", { level: 1, aiLevel: "basic" });
   assert.equal(cb1.data.status, "service_answer");
   assert.equal(cb1.data.support_kind, "career");
-  assert.ok(getAssistantSystems().join("\n").includes("[부담 학급 담임 가산의 속도와 상한 — 같은 2년 경력도 시도에 따라 2.4점과 0.5점으로 갈린다(뮤즈 시도 전보·교류 보완 46)]"));
-  assert.ok(String(cb1.data.message ?? "").includes("부산은 1학년 담임 월 0.1점·상한 3점(2025년 3월 1일부터 적용), 과밀학급 담임 월 0.1점·상한 3점(배치일 기준 2026년 3월 1일부터 적용·2025년 8월 7일 신설)이에요"));
-  assert.equal((cb1.data.follow_ups || [])[0]?.label, "부산 월 0.1점·상한 3점·소급");
+  assert.ok(String(cb1.data.message ?? "").includes("부산에서 근무하시는군요. 선생님은 어떤 직렬이세요 — 일반·특수·보건·사서·상담·영양 중 어디에 해당하세요?"));
+  assert.equal((cb1.data.follow_ups || [])[0]?.label, "일반 초등 담임이에요");
   resetEdgeHarness();
   const cb2 = await askEdge("경기 6학년 담임 가산은 1년에 몇 월인가요?", { level: 1, aiLevel: "basic" });
-  assert.ok(String(cb2.data.message ?? "").includes("경기(2027학년도본 2026.7.28. 개정)는 점수 비율형이에요"));
-  assert.equal((cb2.data.follow_ups || [])[0]?.label, "경기 비율형·6학년 3월·5년 천장");
+  assert.ok(String(cb2.data.message ?? "").includes("경기(2027학년도 경기도교육공무원인사관리세부기준 유치원·초등, 68차 개정 2026.10.28., goe.go.kr) 업무가산표의 6학년 담임교사 경력은 2011학년도 1년 1월·2012학년도 이후 1년 3월"));
+  assert.equal((cb2.data.follow_ups || [])[0]?.label, "경기 6학년 1년 3월·1학년 미확인");
   // ② #1212
   resetEdgeHarness();
   const wd1 = await askEdge("업무전담팀이 작년 54%에서 올해 49%로 줄었죠?", { level: 1, aiLevel: "basic" });

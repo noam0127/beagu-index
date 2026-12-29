@@ -19,6 +19,7 @@ import {
   getPrompt,
   getAssistantSystems,
   getAssistantPayloads,
+  getUsage,
   state,
 } from "./helpers/school-qa-edge-harness.mjs";
 
@@ -239,7 +240,7 @@ test("v301 안내(assistant) 프롬프트: history·context_school을 넣고, hi
 
 test("v301 소스 계약: 요청 필드 파싱·백업 프롬프트 history·버전 301", () => {
   for (const needle of [
-    "const BOLLY_EDGE_VERSION = 334;",
+    "const BOLLY_EDGE_VERSION = 335;",
     "const CONVERSATION_HISTORY_MAX_TURNS = 6;",
     "function sanitizeConversationHistory(",
     "function parseLastSchoolHint(",
@@ -412,4 +413,45 @@ test("v334 171회차 #1843: 볼리 질문권 보너스(qa_get_question_bonus_v1)
   assert.ok(src.includes("async function questionBonusFor(caller: Caller): Promise<number>"));
   assert.ok(src.includes('callRpc<number>("qa_get_question_bonus_v1", { p_token_sha256: token })'));
   assert.ok(src.includes("const dailyLimit = dailyLimitFor(caller) + questionBonus;"));
+});
+
+
+test("v335 172회차 #1858: 직전 부산 친목회 맥락(plan_context) 뒤 회비 금액 질문은 규칙 경로로 미집계 안내만 첫머리에 두고 강제 값을 반복하지 않는다", async () => {
+  resetEdgeHarness();
+  const res = await askEdge("회비는 한 달에 얼마인가요?", {
+    level: 1, aiLevel: "basic",
+    previousQuestion: "부산 초등학교는 친목회 가입을 강제하는 분위기인가요?",
+    context: { intent: "ratio", questionKey: "social_club_coercion", year: 2025, sido: "부산광역시" },
+  });
+  const d = res.data;
+  assert.equal(d.status, "answered");
+  assert.equal(d.plan_context?.questionKey, "social_club_coercion");
+  const text = [d.message, d.result?.message].filter(Boolean).join("\n");
+  assert.ok(text.startsWith("이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요."));
+  assert.ok(text.includes("부산광역시 「친목회 강제 여부」 문항은 회비 금액과 다른 문항이에요"));
+  assert.ok(!text.includes("가장 비율이 높은 보기") && !text.includes("59.4") && !text.includes("92.1"));
+  assert.ok((d.follow_ups ?? []).some((f) => f.label === "회비는 얼마인지 알 수 있나요?"));
+  assert.equal(getUsage().used, 0, "규칙 경로라 한도 미차감");
+});
+
+test("v335 172회차 #1858: history(맥락)만 있어도 회비 금액 후속은 규칙 경로·한도 미차감, 강제 의도가 섞이면 Q13 강제 갈래를 유지한다", async () => {
+  resetEdgeHarness();
+  const hist = await askEdge("회비는 한 달에 얼마인가요?", {
+    level: 1, aiLevel: "basic",
+    body: { history: [
+      { role: "user", text: "부산 초등학교는 친목회 가입을 강제하는 분위기인가요?" },
+      { role: "assistant", text: "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다." },
+    ] },
+  });
+  assert.equal(hist.data.status, "answered");
+  assert.ok(String(hist.data.result?.message ?? hist.data.message ?? "").includes("원 단위 금액"));
+  assert.ok(!String(hist.data.result?.message ?? "").includes("가장 비율이 높은 보기"));
+  assert.equal(getUsage().used, 0);
+
+  resetEdgeHarness();
+  const mixed = await askEdge("부산 친목회는 회비만 내면 되고 안 가도 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(mixed.data.status, "answered");
+  assert.ok(String(mixed.data.result?.message ?? mixed.data.message ?? "").includes("2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다"));
+  assert.ok(!String(mixed.data.result?.message ?? "").includes("원 단위 금액"));
+  assert.equal(getUsage().used, 0);
 });
