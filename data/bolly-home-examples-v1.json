@@ -171,14 +171,6 @@
       "sort_order": 340
     },
     {
-      "id": "tip-05",
-      "kind": "tip",
-      "label": "응답이 1~2명뿐인데 믿을 수 있나요?",
-      "question": "응답이 1~2명뿐인데 믿을 수 있나요?",
-      "pinned": false,
-      "sort_order": 350
-    },
-    {
       "id": "tip-06",
       "kind": "tip",
       "label": "모름 비율이 왜 이렇게 높아요?",

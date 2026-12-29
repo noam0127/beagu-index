@@ -86,7 +86,7 @@ for (const file of pages) {
 {
   check('data schema 1', dataDoc.schema === 1);
   check('data version v2.02.12', dataDoc.version === 'v2.02.12');
-  check('data has 46 items', dataItems.length === 46, dataItems.length);
+  check('data has 45 items', dataItems.length === 45, dataItems.length);
   const counts = {};
   for (const it of dataItems) counts[it.kind] = (counts[it.kind] || 0) + 1;
   check('data covers plan with room to rotate', Object.entries(PLAN).every(([k, n]) => (counts[k] || 0) > n), counts);
@@ -267,7 +267,7 @@ function samePlan(counts) {
     check('normalize rejects short list', context.normalizeHomeExamples(bad) === null);
     const withSynthetic = dataItems.concat([{ kind: 'school', label: SYNTHETIC_SCHOOL + '는 어떤 학교야?', question: SYNTHETIC_SCHOOL + '는 어떤 학교야?' }, { kind: 'tip', label: 'x'.repeat(99), question: '질문' }]);
     const filtered = context.normalizeHomeExamples(withSynthetic);
-    check('normalize keeps generic validation only: drops overlong label', filtered.length === 47 && filtered.every((it) => it.label.length <= 60 && it.question.length <= 120));
+    check('normalize keeps generic validation only: drops overlong label', filtered.length === 46 && filtered.every((it) => it.label.length <= 60 && it.question.length <= 120));
     check('applyHomeExamples refuses invalid data', context.applyHomeExamples([{ kind: 'school', label: 'a', question: 'b' }], 'fallback', true) === false);
     check('applyHomeExamples refuses non-approved source', context.applyHomeExamples(dataItems, 'cache', true) === false && context.applyHomeExamples(withSynthetic, 'injected', true) === false);
     check('applyHomeExamples keeps previous chips after refusal', host.children.length === 10);
