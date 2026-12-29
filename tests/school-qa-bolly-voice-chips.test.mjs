@@ -405,7 +405,7 @@ test("65회차: 다중 지역 비교는 되묻지 않고 첫 답에 마크다운
   assert.equal(r.data.intent, "region_multi_compare");
   assert.equal(r.data.year, 2025);
   const msg = String(r.data.message || "");
-  assert.match(msg, /\| 지역 \| 조퇴 구두보고 \(Q01\) \| 친목회 강제 여부 \(Q13\) \| 방학 중 근무 \(Q05\) \|/);
+  assert.match(msg, /\| 지역 \| 조퇴 구두보고 \| 친목회 강제 여부 \| 방학 중 근무 \|/);
   // 입력 순서 유지(강원 강릉시 → … → 제주 서귀포시)
   const order = ["강원 강릉시", "강원 태백시", "강원 속초시", "부산 연제구", "부산 해운대구", "서울 강남구", "제주 서귀포시"];
   const idx = order.map((name) => msg.indexOf(`| ${name} |`));
@@ -635,7 +635,7 @@ test("66회차: 공유 노트 59·60 — 2지역×1문항 비교도 구조화 �
   assert.equal(r.data.intent, "region_multi_compare");
   assert.equal(r.data.answer_text_source, "template");
   const msg = String(r.data.message || "");
-  assert.match(msg, /\| 지역 \| 조퇴 구두보고 \(Q01\) \|/);
+  assert.match(msg, /\| 지역 \| 조퇴 구두보고 \|/);
   assert.match(msg, /\| 부산광역시 \|/);
   assert.match(msg, /\| 강원특별자치도 \|/);
   assert.match(msg, /\(n=\d+개교\)/);

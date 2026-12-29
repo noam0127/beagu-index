@@ -542,11 +542,14 @@
     "intent": "region_multi_compare",
     "answer_text_source": "template",
     "must_match": [
-     "\\| 지역 \\| 조퇴 구두보고 \\(Q01\\) \\|",
+     "\\| 지역 \\| 조퇴 구두보고 \\|",
      "\\(n=\\d+개교\\)"
     ],
     "links_not_include": [
      "statistics.html"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
     ]
    }
   },
@@ -72193,6 +72196,997 @@
     ]
    },
    "assistant_reply": "그 상황이 충분히 이해돼요. 함께 차근차근 살펴볼게요."
+  },
+  {
+   "id": "R164_INST_CHILD_2REGION",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1747 — 제도+두 지역(상피제)은 지역 비교표가 아니라 제도 카드로 답한다(문항 코드 금지)",
+   "question": "자녀와 같은 학교에 근무할 수 있나요? 서울 초등과 부산 초등은 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "자녀와 같은 학교(상피제)"
+    ],
+    "must_include": [
+     "선택권",
+     "중증장애자녀",
+     "중등 한정"
+    ],
+    "must_not_include": [
+     "| 지역 |",
+     "조퇴 구두보고 (Q01)",
+     "친목회 강제 여부 (Q13)",
+     "방학 중 근무 (Q05)",
+     "민원대응팀 (Q48)"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "서울 초등 선택권"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_INST_CHILD_2REGION_VAR",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1747 — 제도 술어 「어떻게 다른가요」도 제도 카드 우선",
+   "question": "상피제는 서울 초등과 부산 초등이 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "자녀와 같은 학교(상피제)"
+    ],
+    "must_include": [
+     "선택권",
+     "전보유예"
+    ],
+    "must_not_include": [
+     "| 지역 |",
+     "조퇴 구두보고 (Q01)",
+     "친목회 강제 여부 (Q13)",
+     "방학 중 근무 (Q05)",
+     "민원대응팀 (Q48)"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "서울 초등 선택권"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_INST_DISEASE_2REGION",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1747 — 제도+두 지역(질병 전보)은 비교표로 새지 않는다",
+   "question": "질병 때문에 전보를 신청할 수 있나요? 서울과 경기는 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "질병·치료와 전보·교류"
+    ],
+    "must_include": [
+     "질병 치료만으로는 전보 우선 배치",
+     "병명·진단명"
+    ],
+    "must_not_include": [
+     "| 지역 |",
+     "조퇴 구두보고 (Q01)",
+     "친목회 강제 여부 (Q13)",
+     "방학 중 근무 (Q05)",
+     "민원대응팀 (Q48)"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "관내 전보인지 시도교류인지"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_INST_PARTTIME_2REGION",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1747 — 제도+두 지역(시간선택제)은 제도 카드 우선",
+   "question": "시간선택제 전환교사는 서울과 부산에서 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "시간선택제 전환교사"
+    ],
+    "must_include": [
+     "시간선택제 전환교사",
+     "차별"
+    ],
+    "must_not_include": [
+     "| 지역 |",
+     "조퇴 구두보고 (Q01)",
+     "친목회 강제 여부 (Q13)",
+     "방학 중 근무 (Q05)",
+     "민원대응팀 (Q48)"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "전보 차별 금지"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_INST_ELEMTOSEC_2REGION",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1747 — 제도+두 지역(초등→중등 전직)은 제도 카드 우선",
+   "question": "초등교사가 중등으로 전직할 수 있나요? 부산과 전남은 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "must_include": [
+     "전보가 아니라 전직",
+     "부산",
+     "전남"
+    ],
+    "must_not_include": [
+     "| 지역 |",
+     "조퇴 구두보고 (Q01)",
+     "친목회 강제 여부 (Q13)",
+     "방학 중 근무 (Q05)",
+     "민원대응팀 (Q48)"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "전남 전직 후 지역평정점"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_INST_FIELDTRIP_2REGION",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1747 — 제도+두 지역(체험학습 안전요원)은 제도 카드 우선",
+   "question": "체험학습 안전요원 지원은 부산과 대전이 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "체험학습 보조인력"
+    ],
+    "must_include": [
+     "안전요원",
+     "대전"
+    ],
+    "must_not_include": [
+     "| 지역 |",
+     "조퇴 구두보고 (Q01)",
+     "친목회 강제 여부 (Q13)",
+     "방학 중 근무 (Q05)",
+     "민원대응팀 (Q48)"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "부산 안전요원 신청 경로"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_INST_OVERSEAS_2REGION",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1747 — 제도+두 지역(해외 파견)은 제도 카드 우선",
+   "question": "해외 파견은 서울과 경기가 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "해외로 가는 세 길"
+    ],
+    "must_include": [
+     "해외로 가는 길은 세 가지",
+     "재외한국학교"
+    ],
+    "must_not_include": [
+     "| 지역 |",
+     "조퇴 구두보고 (Q01)",
+     "친목회 강제 여부 (Q13)",
+     "방학 중 근무 (Q05)",
+     "민원대응팀 (Q48)"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "해외 세 길 처우 비교"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_INST_PARENTAL_2REGION",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1747 — 일반 제도 술어(육아휴직)+두 지역도 비교표로 보내지 않는다",
+   "question": "육아휴직은 서울과 부산이 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "육아"
+    ],
+    "must_not_include": [
+     "| 지역 |",
+     "조퇴 구두보고 (Q01)",
+     "친목회 강제 여부 (Q13)",
+     "방학 중 근무 (Q05)",
+     "민원대응팀 (Q48)"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "현행 기준 해당 여부부터 보기"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_INST_JEONBOYUYE_2REGION",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1747 — 일반 제도 술어(전보유예)+두 지역도 비교표로 보내지 않는다",
+   "question": "전보유예는 서울과 부산이 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "전보"
+    ],
+    "must_include": [
+     "시도교류"
+    ],
+    "must_not_include": [
+     "| 지역 |",
+     "조퇴 구두보고 (Q01)",
+     "친목회 강제 여부 (Q13)",
+     "방학 중 근무 (Q05)",
+     "민원대응팀 (Q48)"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "시도별 전보유예·우선전보 사유 차이"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_STAT_2REGION_VACATION",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1747 대조군 — 순수 통계 비교는 비교표 유지·문항 코드 제거",
+   "question": "서울과 부산 방학 중 근무 없다는 비율 비교해 줘",
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "answer_text_source": "template",
+    "must_include": [
+     "서울특별시 · 부산광역시",
+     "| 지역 | 방학 중 근무 |"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ]
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_STAT_2REGION_SICK",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1747 대조군 — 2026 2지역 비율 비교 유지",
+   "question": "서울과 부산 조퇴 구두보고 비율 비교해줘",
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "answer_text_source": "template",
+    "must_include": [
+     "서울 · 부산의",
+     "나란히 놓았어요"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ]
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_STAT_2REGION_CLUB",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1747 대조군 — 비교표 머리글에 문항 코드 없음",
+   "question": "서울과 부산 친목회 강제 비율 나란히 보여줘",
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "answer_text_source": "template",
+    "must_include": [
+     "서울특별시 · 부산광역시",
+     "| 지역 | 친목회 강제 여부 |"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ]
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_STAT_2REGION_TOYO",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1747 대조군 — 토요근무 비율 비교표 유지",
+   "question": "서울이랑 부산 토요근무 없는 비율 비교해줘",
+   "expect": {
+    "status": "answered",
+    "intent": "region_multi_compare",
+    "answer_text_source": "template",
+    "must_include": [
+     "서울특별시 · 부산광역시",
+     "| 지역 | 토요근무 |"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ]
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_FEB_BASE",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1746 — 「2월에 새 학교 가야 해요」 단정 없이 3.1. 원칙·시도별 장치를 갈라 답한다",
+   "question": "전보 발령 났는데 2월에 새 학교 가야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "발령 뒤 2월 새 학교 미리 가는 날의 복무(뮤즈 시도 전보·교류 보완 82"
+    ],
+    "must_include": [
+     "3월 1일 원칙",
+     "자동으로 의무가 되는 건 아니",
+     "나이스 겸임처리",
+     "현임교 출장",
+     "본인 동의"
+    ],
+    "must_not_include": [
+     "2월에 새 학교에 반드시 가야 해요"
+    ],
+    "follow_ups_first_label": "서울 겸임처리 3~5일"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_FEB_MIRE",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1746 — 겸임(서울)·출장(경기)·동의(휴직·신규) 차이",
+   "question": "2월에 새 학교 미리 가는 날은 어떤 복무인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "발령 뒤 2월 새 학교 미리 가는 날의 복무(뮤즈 시도 전보·교류 보완 82"
+    ],
+    "must_include": [
+     "3월 1일 원칙",
+     "겸임",
+     "출장",
+     "동의",
+     "의사에 반한 의무 출근은 금지"
+    ],
+    "must_not_include": [
+     "의무 출근이에요"
+    ],
+    "follow_ups_first_label": "서울 겸임처리 3~5일"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_FEB_SEOUL",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1746 — 서울 겸임 3~5일·학교별 자율",
+   "question": "서울 신학년 집중준비기간은 2월에 며칠 가나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "발령 뒤 2월 새 학교 미리 가는 날의 복무(뮤즈 시도 전보·교류 보완 82"
+    ],
+    "must_include": [
+     "3~5일",
+     "겸임처리",
+     "학교별 자율",
+     "2021~2026"
+    ],
+    "must_not_include": [
+     "무조건 5일"
+    ],
+    "follow_ups_first_label": "서울 겸임처리 3~5일"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_FEB_GYEONGGI",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1746 — 경기 현임교 출장·여비는 기관장 판단",
+   "question": "경기 전입교원 2월 출장 처리 여비 받나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "발령 뒤 2월 새 학교 미리 가는 날의 복무(뮤즈 시도 전보·교류 보완 82"
+    ],
+    "must_include": [
+     "현임교 출장",
+     "기관장",
+     "공무원여비규정 제28조",
+     "여비"
+    ],
+    "must_not_include": [],
+    "follow_ups_first_label": "경기 출장 처리·여비"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_FEB_RETURN",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1746 — 복직·신규는 동의 전제·의무 출근 금지",
+   "question": "휴직 끝나고 3월 복직인데 2월에 새 학교 출근 안 하면 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "발령 뒤 2월 새 학교 미리 가는 날의 복무(뮤즈 시도 전보·교류 보완 82"
+    ],
+    "must_include": [
+     "3월 1일 원칙",
+     "동의",
+     "의사에 반한 의무 출근은 금지",
+     "5일 이내"
+    ],
+    "must_not_include": [
+     "무조건 출근해야"
+    ],
+    "follow_ups_first_label": "복직·신규 동의 없이 출근?"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_FEB_BUSAN",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1746 — 부산은 2026 중등·특수 기준 보도, 초등 적용 미확인",
+   "question": "부산 2월 신학년 함께 준비하는 달 5일 참여하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "발령 뒤 2월 새 학교 미리 가는 날의 복무(뮤즈 시도 전보·교류 보완 82"
+    ],
+    "must_include": [
+     "3월 1일 원칙",
+     "미확인",
+     "부산",
+     "신학년 함께 준비"
+    ],
+    "must_not_include": [
+     "부산 초등도 5일 출근 확정"
+    ],
+    "follow_ups_first_label": "인천·부산 준비기간"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_FEB_INCHEON",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1746 — 인천은 3월 학생살핌집중기간",
+   "question": "인천 학생살핌집중기간은 언제인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "발령 뒤 2월 새 학교 미리 가는 날의 복무(뮤즈 시도 전보·교류 보완 82"
+    ],
+    "must_include": [
+     "3.3~3.20",
+     "개학 뒤",
+     "부담 완화"
+    ],
+    "must_not_include": [
+     "2월에 준비해요"
+    ],
+    "follow_ups_first_label": "인천·부산 준비기간"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_FEB_SEOUL_VAR",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1746 — 서울 겸임 3~5일 변형 질문",
+   "question": "서울은 2월에 겸임처리 3~5일이라고 들었는데 맞나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "발령 뒤 2월 새 학교 미리 가는 날의 복무(뮤즈 시도 전보·교류 보완 82"
+    ],
+    "must_include": [
+     "3~5일",
+     "겸임처리",
+     "학교별 자율"
+    ],
+    "must_not_include": [
+     "틀려요"
+    ],
+    "follow_ups_first_label": "서울 겸임처리 3~5일"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_RETRO_2023_GANGWON",
+   "group": "round164",
+   "level": 0,
+   "source": "164회차 #1758 — 2023년 지역 지수는 공개 문항 기록만, 분야 점수는 확인 전 수치 금지",
+   "question": "2023년 강원 업무 부담 지수 알려줘",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "소급 지수 공개 상태 분리(닷 225"
+    ],
+    "must_include": [
+     "2025년 백분위와 2026년 분야별 지수 8종",
+     "2023·2024년은 문항별 공개 응답 기록은 있어도",
+     "확인되기 전에는 확정 수치를 말씀드리지 않아요"
+    ],
+    "must_not_include": [
+     "알려드릴 수 없습니다",
+     "공개되지 않은 새 점수는 72.5"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "2023년 문항 기록 보기",
+    "internal_provenance_check": true
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_RETRO_2025_2026",
+   "group": "round164",
+   "level": 0,
+   "source": "164회차 #1758 — 2025 백분위·2026 분야별 지수는 다른 지표라 증감 단정 금지",
+   "question": "2025년과 2026년 분야별 지수가 얼마나 달라졌어?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "소급 지수 공개 상태 분리(닷 225"
+    ],
+    "must_include": [
+     "2025년은 백분위, 2026년은 분야별 지수(0~100)",
+     "같은 척도의 증감으로 단정하지 않고"
+    ],
+    "must_not_include": [
+     "3.2점 올랐어요"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "연도별 공개 지표 차이",
+    "internal_provenance_check": true
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_RETRO_WHICH_REGION",
+   "group": "round164",
+   "level": 0,
+   "source": "164회차 #1758 — 지역 점수는 연도·영역·공개 자료 기준, 숨긴 칸 역산 금지",
+   "question": "어느 지역 점수가 높아?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "소급 지수 공개 상태 분리(닷 225"
+    ],
+    "must_include": [
+     "해당 연도·영역의 공개된 표 기준으로만",
+     "역산하지 않아요"
+    ],
+    "must_not_include": [
+     "1위는 강원"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "공개된 지표 범위",
+    "internal_provenance_check": true
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_RETRO_NEW_SCORE",
+   "group": "round164",
+   "level": 0,
+   "source": "164회차 #1758 — 새 점수는 서버 승인 판본 확인 후에만",
+   "question": "2023~2025 새 점수의 정확한 값은?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "소급 지수 공개 상태 분리(닷 225"
+    ],
+    "must_include": [
+     "서버 승인 판본과 공개 여부를 확인한 뒤에만",
+     "회원 레벨과 상관없이 답하지 않아요"
+    ],
+    "must_not_include": [
+     "정확한 값은 68.4"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "2023년 문항 기록 보기",
+    "internal_provenance_check": true
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_RETRO_PUBLISHED",
+   "group": "round164",
+   "level": 0,
+   "source": "164회차 #1758 — 소급 지수 공개 여부는 공개 승인 범위로 답한다",
+   "question": "소급 지수 공개됐어?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "소급 지수 공개 상태 분리(닷 225"
+    ],
+    "must_include": [
+     "2025년 백분위와 2026년 분야별 지수 8종",
+     "공개 승인된 적이 없어요"
+    ],
+    "must_not_include": [
+     "공개됐어요"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "공개된 지표 범위",
+    "internal_provenance_check": true
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_RETRO_2023_WORKLOAD",
+   "group": "round164",
+   "level": 0,
+   "source": "164회차 #1758 — 2023년 업무부하 지수 변형",
+   "question": "2023년 업무부하 지수 있어?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "소급 지수 공개 상태 분리(닷 225"
+    ],
+    "must_include": [
+     "2023·2024년은",
+     "공개 승인된 적이 없어요",
+     "공개된 해당 연도 문항 기록"
+    ],
+    "must_not_include": [
+     "네, 2023년 업무부하 지수는"
+    ],
+    "must_not_match": [
+     "\\(Q\\d\\d\\)"
+    ],
+    "follow_ups_first_label": "2023년 문항 기록 보기",
+    "internal_provenance_check": true
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_BUSAN_APPROVAL_TIME",
+   "group": "round164",
+   "level": 0,
+   "source": "164회차 #1740 잔여 — 「결재에 걸리는 시간」이 지역 명부(305개교)로 새던 것 교정(별칭·주제어)",
+   "question": "부산 초등학교에서 결재에 걸리는 시간은 어느 정도인가요?",
+   "expect": {
+    "status": "answered",
+    "plan_context_intent": "ratio",
+    "question_key": "approval_duration",
+    "result_must_include": [
+     "부산광역시",
+     "관리자 결재 소요시간"
+    ],
+    "follow_ups_first_label": "결재 4시간 이상 비율",
+    "result_must_not_include": [
+     "초등학교는 모두 305개교"
+    ]
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_ADMIN_REST_TEAM_NOVAR",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1740 잔여 — 관리자 휴식(clarify로 빠지던 표현)이 상담 규칙으로 닿고 수치·출처를 붙인다",
+   "question": "관리자라서 쉴 틈이 없어요. 휴게실부터 꾸며야 할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "관리자의 학교 개선 상담"
+    ],
+    "must_include": [
+     "수업을 마친 뒤에도 급한 업무에 쫓기는 일",
+     "교직원회의나 제출 기한이 겹치는지",
+     "68.2점",
+     "31.9점",
+     "2024년 「교내 휴식 공간」 문항"
+    ],
+    "follow_ups_first_label": "쉴 때 어려운 점 묻는 법"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_ADMIN_REST_BASE_CITE",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 #1740 잔여 — 관리자 휴식 상담 현장 핵심+공개 수치·문항 출처",
+   "question": "교사 휴게실이 있는데도 쉬기 어렵다는 선생님들이 많아요. 교장으로서 어떻게 바꿀까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "수업을 마친 뒤에도 급한 업무",
+     "교직원회의나 제출 기한",
+     "68.2점",
+     "31.9점"
+    ],
+    "follow_ups_first_label": "쉴 때 어려운 점 묻는 법"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_OVERSEAS_NO_STRAY",
+   "group": "round164",
+   "level": 0,
+   "source": "164회차 #1740 잔여 — 해외 파견 답 끝에 붙던 시도교류(교환) 도서·벽지 가산점 문장 제거",
+   "question": "해외 파견 교사는 어떻게 신청하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "해외로 가는 길은 세 가지"
+    ],
+    "must_not_include": [
+     "도서·벽지 가산점",
+     "전출 근속경력에서 제외",
+     "교환(파견)은 기간이 정해진"
+    ],
+    "follow_ups_first_label": "해외 세 길 처우 비교"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_B160_3986_GAPJIL",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 🧠 배치 160 — 3986 관리자 갑질·병휴직·석면",
+   "question": "대전의 한 학교는 관리자 갑질 및 학급 붕괴로 정신과 진료와 병휴직을 한 교사가 다수 있고, 학부모의 교권 침해와 수업 시수로 인한 교직원 갈등이 있으며, 석면 함유 비율이 매우 높은데 아직 공사 전이라고 적었어요. 이 학교에서 가장 먼저 무엇을 확인하고 교사는 어떻게 대응해야 할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "현장 표현 배치 141"
+    ],
+    "must_include": [
+     "관리자 갑질·학급 붕괴로 정신과 진료나 병휴직",
+     "병휴직은 복무 규정상 권리",
+     "수업 시수로 교직원 갈등",
+     "석면 공사 전"
+    ],
+    "must_not_include": [],
+    "follow_ups_first_label": "관리자 갑질로 정신과 진료·병휴직이 생겼을 때 어떻게 기록하나요?"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_B160_3981_GAJOOK",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 🧠 배치 160 — 3981 부장업무 과중·대여 복합기·완충",
+   "question": "경기의 한 학교는 가족 같은 분위기이고 관리자가 교사를 배려하며 부장업무가 과중해 부장이 될 경우 관리자와 갈등이 발생할 수 있고, 학급 수가 적어 업무 부담이 크며, 산 근처라 벌레가 많고 교실에 개별 프린터가 없어 각 층마다 대여 복합기를 쓴다고 해요. 이 학교를 어떻게 읽어야 할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "현장 표현 배치 141"
+    ],
+    "must_include": [
+     "부장업무가 과중",
+     "학급 수가 적어 업무 부담",
+     "대여 복합기",
+     "규정·교직원회·예산·회의록"
+    ],
+    "must_not_include": [],
+    "follow_ups_first_label": "부장업무 과중·부장 기피는 어떻게 풀어야 하나요?"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_B160_3990_SAEOP",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 🧠 배치 160 — 3990 사업 따오기·방학 도서관 근무·신축 아파트",
+   "question": "경기의 한 학교는 젊은 교사가 다수이고 사업 따오기와 연수 참여 등 적극적인 부장이 많으며, 방학 중 교사 도서관 근무가 있고 초과 근무 시 사전 보고가 필요하며, 신축 아파트 학부모 유입으로 민원 발생 가능성이 있고 다문화 학생이 다수이며 교실 시건 장치(자물쇠)가 설치돼 있다고 해요. 무엇부터 확인해야 할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "현장 표현 배치 141"
+    ],
+    "must_include": [
+     "사업 따오기",
+     "방학 중 도서관 근무",
+     "초과근무 사전 보고",
+     "신축 아파트"
+    ],
+    "must_not_include": [],
+    "follow_ups_first_label": "학부모 교권 침해는 어디에 신고하나요?"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_B160_3998_CHINGU",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 🧠 배치 160 — 3998 친목회 폐지·교무실 오전 근무·완충",
+   "question": "제주의 한 학교는 올해 친목회가 폐지됐고 관리자와의 의견 교환이 원활하고 방학 중 교사가 교무실에서 오전 근무를 하며 방과 후 교실을 제공함, 보결 강사가 잘 운영됨, 디지털 선도학교로 선정됨(5학년)이라고 적었어요. 이 학교의 완충과 부담을 어떻게 나눠 읽어야 할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "현장 표현 배치 141"
+    ],
+    "must_include": [
+     "교무실 오전 근무",
+     "친목회 폐지·강요 없음",
+     "규정·교직원회·예산·회의록"
+    ],
+    "must_not_include": [],
+    "follow_ups_first_label": "방학 중 도서관·교무실 근무는 근거가 있나요?"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_B160_3975_PAIR",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 🧠 배치 160 — 3975 자체적으로 만들어서 진행·허용적 관리자·중간 나이대",
+   "question": "강원의 한 학교는 자체적으로 만들어서 진행하는 분위기이고 동료교사 간 분위기가 양호하며 관리자들의 태도가 허용적이고, 2030 세대가 다수라 평균 연령이 낮으며 중간 나이대가 상대적으로 부족하다고 적었어요. 이 학교의 완충 요소와 확인할 점은 무엇일까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "현장 표현 배치 141"
+    ],
+    "must_include": [
+     "규정·교직원회·예산·회의록"
+    ],
+    "must_not_include": [],
+    "follow_ups_first_label": "친목회 폐지가 규정으로 남으려면 무엇을 확인하나요?"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
+  },
+  {
+   "id": "R164_B160_3980_FACTION",
+   "group": "round164",
+   "level": 1,
+   "source": "164회차 🧠 배치 160 — 3980 파벌·토요근무·종이 수합",
+   "question": "전남의 한 학교는 학교 내 파벌이 존재하고 토요근무 시행, 늘봄시범학교 운영, 운동회 교사 담당, 신청서 일일이 종이로 수합, 원어민 존재, 비교과 프로그램 모두라고 적었어요. 이 학교에서 가장 먼저 무엇을 확인해야 할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "prompt_includes": [
+     "현장 표현 배치 141"
+    ],
+    "must_include": [
+     "학교 내 파벌",
+     "토요근무 시행",
+     "종이로 수합"
+    ],
+    "must_not_include": [],
+    "follow_ups_first_label": "학교 내 파벌·토요근무는 어떻게 다뤄야 하나요?"
+   },
+   "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
   }
  ]
 }
