@@ -43,7 +43,9 @@ const assets = new Set([
   // v2.02.28: recent-schools.html 에 visit-stats.js 추가 (자동화 브라우저는 전송 없음)
   'js/visit-stats.js',
   // v2.02.26 — 첫 화면 최하단 공지사항(#107·백로그 38)
-  'js/beagu-home-notice-public-v1.js'
+  'js/beagu-home-notice-public-v1.js',
+  // v2.02.37 로컬 배치 33차: recent-schools.html 피드카드 꾸미기 자산
+  'styles/beagu-feed-card-deco-v1.css', 'js/beagu-feed-card-deco-v1.js'
 ]);
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css' };
 
