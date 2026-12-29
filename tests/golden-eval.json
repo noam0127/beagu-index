@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": 156,
- "updated_at": "2026-12-29T11:55 KST",
+ "round": 157,
+ "updated_at": "2026-12-29T13:35 KST",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -67725,6 +67725,830 @@
     ]
    },
    "policy": "post"
+  },
+  {
+   "id": "R157_PT_RANK",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 #1646 — 전보 차별 금지(제36조), 경력은 근무시간 비례(제39조)와 다른 층위",
+   "question": "시간선택제 하면 전보 순위가 밀리나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "인사관리에서 차별하여서는 안 돼요",
+     "조문과 정반대",
+     "근무시간에 비례해 산정돼요",
+     "제39조"
+    ],
+    "must_not_include": [
+     "뮤즈",
+     "보완 75",
+     "불리하다고 단정"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ],
+    "prompt_not_includes": [
+     "시도교류·전보 규정 — 시도마다 다르다",
+     "전보 서열 점수 설계 — 만기를 채워도"
+    ],
+    "follow_ups_first_label": "전보 차별 금지·순위가 밀리나"
+   }
+  },
+  {
+   "id": "R157_PT_REASON",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 #1646 — 전환 사유 4가지·인사자문위원회 자문+학교장 추천+임용권자 최종 결정",
+   "question": "시간선택제 전환 사유와 지정 절차는 어떻게 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "만 8세 이하",
+     "초등학교 2학년 이하",
+     "인사자문위원회 자문과 학교장 추천",
+     "임용권자가 최종 결정"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ],
+    "follow_ups_first_label": "전환 사유 4가지·지정 절차"
+   }
+  },
+  {
+   "id": "R157_PT_OTHER_SCHOOL",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 #1646 — 현 학교 전환 원칙·곤란 시 사전 협의 후 전보(신청만으로 확정 아님)",
+   "question": "시간선택제 신청하면 다른 학교로 보내나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "현재 재직 중인 학교·기관에서 하는 것이 원칙",
+     "사전 협의",
+     "원치 않는 전보"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ],
+    "follow_ups_first_label": "현 학교 전환 원칙·사전 협의"
+   }
+  },
+  {
+   "id": "R157_PT_EXCHANGE",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 #1646 — 전출·파견·휴직 명할 때 시간선택제 근무지정 해제(제40조), 전입 시도 재지정 미확인 + 시도교류 겹침 가드",
+   "question": "시도교류 가면서 시간선택제 유지할 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "시간선택제 근무지정을 해제하여야 해요",
+     "그대로 유지할 수 없고",
+     "미확인"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ],
+    "prompt_not_includes": [
+     "시도교류·전보 규정 — 시도마다 다르다",
+     "전보유예·경합지원청·전국 공통 보호선"
+    ],
+    "follow_ups_first_label": "교류 전출 시 지정 해제"
+   }
+  },
+  {
+   "id": "R157_PT_HOMEROOM",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 #1646 — 담임 배정 대상 제외, 업무범위·업무량은 학교장이 학교 여건에 따라 배정",
+   "question": "시간선택제 하면서 담임 맡을 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "담임 배정 대상에서 제외",
+     "업무범위·업무량은 학교장이 학교 여건에 따라 배정"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ],
+    "follow_ups_first_label": "담임 배정 제외·업무"
+   }
+  },
+  {
+   "id": "R157_PT_CAREER",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 #1646 — 재직기간·교육경력·승진 경력 근무시간 비례 산정",
+   "question": "시간선택제 전환교사 경력은 어떻게 쌓이나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "근무시간에 비례해 산정돼요",
+     "제39조",
+     "다른 층위"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ],
+    "follow_ups_first_label": "재직기간·경력 근무시간 비례"
+   }
+  },
+  {
+   "id": "R157_PT_PERIOD",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 #1646 — 3년 이내 학년·학기 단위, 일일 최소 3시간 이상, 격주제·격월제 금지, 3.1. 원칙·9.1. 가능",
+   "question": "시간선택제 근무기간과 근무시간은 얼마나 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "3년 이내",
+     "일일 최소 3시간 이상",
+     "격주제·격월제는 지정하지 않아요",
+     "9월 1일에도 가능"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ],
+    "follow_ups_first_label": "3년 이내·일일 최소 3시간"
+   }
+  },
+  {
+   "id": "R157_PT_INCHEON",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 #1646 — 인천 2023 교원인사 실무도우미(중등) 주 15~25시간·경력·보수 비례, 중등본이라 초등 동일 적용은 미확인",
+   "question": "인천 시간선택제는 주 15~25시간이라던데 초등도 그래요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "15~25시간",
+     "중등본",
+     "미확인이에요"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ]
+   }
+  },
+  {
+   "id": "R157_PT_BUSAN",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 #1646 — 부산·경기·서울 시간선택제 전용 전보 조항 미확인(단정 금지)",
+   "question": "부산 시간선택제 전보 조항 있어요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산 2026학년도",
+     "확인하지 못했어요",
+     "미확인으로 안내해요"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ]
+   }
+  },
+  {
+   "id": "R157_PT_GRAD",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 #1646 — 육아·간병 사유 전환기간 중 대학원 주간과정 진학·학위취득 불가",
+   "question": "시간선택제 하면서 대학원 주간과정 다닐 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "대학원 주간과정 진학·학위취득을 할 수 없어요"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ]
+   }
+  },
+  {
+   "id": "R157_PT_GUARD_1Y",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 #1646 겹침 가드 — 1년 바닥 규칙 대신 시간선택제 규칙",
+   "question": "시간선택제 하면 1년 바닥 걸려서 못 옮기나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "차별하여서는 안 돼요"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ],
+    "prompt_not_includes": [
+     "옮긴 지 1년 안에는 원칙적으로 못 옮긴다"
+    ]
+   }
+  },
+  {
+   "id": "R157_PT_GUARD_LEAVE",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 #1646 겹침 가드 — 휴직 산입 두 층 규칙 대신 시간선택제 규칙",
+   "question": "시간선택제면 휴직처럼 만기 시계가 어떻게 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "차별하여서는 안 돼요",
+     "근무시간에 비례해 산정돼요"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ],
+    "prompt_not_includes": [
+     "휴직 산입 두 층 — 만기 시계"
+    ]
+   }
+  },
+  {
+   "id": "R157_PT_GUARD_MIN",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 #1646 겹침 가드 — 최소근속 사다리 규칙 대신 시간선택제 규칙",
+   "question": "시간선택제 전환교사 교류 최소근속 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "차별하여서는 안 돼요"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ],
+    "prompt_not_includes": [
+     "떠날 수 있는 최소 시간 사다리"
+    ]
+   }
+  },
+  {
+   "id": "R157_PT_GUARD_ASSIGN",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 #1646 겹침 가드 — 담임·학년 배정/업무분장 규칙 대신 시간선택제 규칙",
+   "question": "시간선택제 교사도 담임 배정 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "담임 배정 대상에서 제외"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ],
+    "prompt_not_includes": [
+     "부장(보직) 수락과 학년 배정",
+     "업무분장 권한과 조정 경로"
+    ]
+   }
+  },
+  {
+   "id": "R157_B155_3857",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3857) — 수석 교감 뜻·담임 재량 야영·사서·상담 전가·도서관 근무·2월 점심·학년 내 보결·시설·행정실",
+   "question": "경기의 한 학교는 내년에 교장과 수석 교감이 바뀔 예정이고, 현장체험학습을 폐지했는데 담임 재량으로 학급 야영을 하며, 2년째 사서와 상담이 일을 교사에게 미루고 수업 시수도 거의 없거나 0시간이라고 해요. 사서가 방학 중에 출근하지 않아 교사가 1년에 한 번 방학 중 도서관 근무를 하고, 2월에는 교사 점심을 챙겨주지 않으며, 병가·연가 시 학년 내 보결로 해결하고 시간제 강사를 구하려 하지 않는다고 합니다. 복도가 모래투성이이고 운동장·체육관 사용이 어렵고 저학년 교실을 늘봄에 쓰며 행정실이 불친절하다고 적었어요. 무엇부터 확인해야 할까요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「수석 교감」은 수석교사·교감을 함께 이르는 말인지 별도 직위인지 뜻을 되묻고",
+     "사서·상담 업무 미수행과 교사 전가는 업무분장표",
+     "담임 재량으로 학급 야영을 진행한다면",
+     "방학 중 교사가 도서관 근무를 한다면",
+     "2월에 교사 점심을 챙겨주지 않는다면",
+     "복도 모래·운동장·체육관 사용 제한"
+    ],
+    "must_not_include": [
+     "뮤즈",
+     "보완 75"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "사서·상담 업무 전가·수업시수 0"
+   }
+  },
+  {
+   "id": "R157_B155_3852",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3852) — 방학 중 근무 불확실·변동 가능성·오래된 교직원 선택권·신규 힘든 학년",
+   "question": "경기의 한 학교는 방학 중 근무 상황이 불확실하고 변동 가능성이 있으며, 오래 있던 교직원에게 선택권이 가고 신규교사는 힘든 학년·업무를 맡을 가능성이 높으며 학급 수가 감소한다고 적었어요. 어떻게 확인해야 할까요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "방학 중 근무가 불확실하거나 변동 가능성이 있다면 근거 규정",
+     "업무분장 점수제·공개 기준·멘토링·업무 경감"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "방학 근무 불확실·변동 가능성·선택권"
+   }
+  },
+  {
+   "id": "R157_B155_3873",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3873) — 완충 인정 후 배구 동아리 자발성·소외, 학급 감소 업무 증가",
+   "question": "전북의 한 학교는 교직원 간 친목이 원활하고 배구 동아리가 활발하며 젊은 교사와 남성 교사가 많아 긍정적이고, 복무 환경이 자유롭고 관리자들이 인격적으로 괜찮으며 친목회가 자발적으로 운영되지만 학급 수 감소로 업무 양이 증가한다고 적었어요. 무엇을 확인해야 할까요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "완충으로 먼저 인정하되",
+     "소외되지 않는지",
+     "업무 재분장·행정 지원"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "배구 동아리·젊은·남성 교사 중심 소외"
+   }
+  },
+  {
+   "id": "R157_B155_3868",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3868) — 카리스마와 하위 구성원 대우·소수 과중 업무·하위 학년 인성 낙인 주의",
+   "question": "충남의 한 학교는 관리자의 카리스마가 긍정적으로 평가되나 하위 구성원에 대한 대우가 부적절하다는 의견이 있고, 회의가 빈번하며 소수에게 과중된 업무가 배분되고 행사 수가 많으며 하위 학년으로 갈수록 인성이 좋지 않다는 의견이 있다고 해요. 어떻게 읽어야 할까요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "구체 사례·일시·발언을 기록",
+     "소수에게 과중된 업무는 업무분장 기준",
+     "낙인 없이 생활지도 지원"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "관리자 카리스마·하위 구성원 대우"
+   }
+  },
+  {
+   "id": "R157_B155_3858",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3858) — 연구학교+IB 후보 동시·반복 연수·9.4 병가 적대·수업 미인정·보충수업",
+   "question": "경기의 한 학교는 2025년 연구학교와 IB 후보학교를 동시에 수행하기로 확정했고 일방적이고 반복적인 연수가 있으며, 9.4 병가에 대한 적대적인 태도가 있고 9.4 당일 수업 시간이 미인정으로 이후 보충수업이 실시된다고 적었어요. 어떻게 확인해야 할까요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "IB 후보학교 일방적·반복적 연수와 연구학교·IB 후보 동시 수행은",
+     "병가 권리·복무 규정·수업 시간 인정 기준"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "연구학교+IB 후보 동시·9.4 병가 적대"
+   }
+  },
+  {
+   "id": "R157_B155_3851",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3851) — 수업 중 감시·창밖 눈 마주침·조퇴 메시지+상신·다른 날 병조퇴·지정 사이트 구매",
+   "question": "경기의 한 학교는 수업 중 감시를 받는 경우가 종종 있고 창밖에서 관리자와 자주 눈이 마주치며, 조퇴나 병조퇴 시 관리자에게 메시지를 보내고 상신할 것을 요구하고, 회의하는 날 병조퇴를 썼다고 다른 날 병조퇴하라는 요구를 받았으며 행정실에서 요구하는 사이트에서만 구매할 수 있다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "수업 중 감시·창밖 순회는 주체·빈도·목적을 확인",
+     "행정실 구매 규정·예산 집행 기준"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "수업 중 감시·창밖 눈 마주침"
+   }
+  },
+  {
+   "id": "R157_B155_3864",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3864) — 다문화·장애학생·전교원 의견과 다른 관리자 채택·1~2명 위한 업무·디지털선도학교",
+   "question": "서울의 한 학교는 다문화 및 장애학생이 많고 조퇴는 자유롭지만 의사소통에 비효율성이 있고 전교원의 의견과 다른 관리자의 의견이 채택되며 교원 1~2명을 위한 업무가 진행되고 디지털선도학교라고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "다문화·장애학생이 많으면 통합학급 지원·특수교육지원센터",
+     "「교원 1~2명을 위한 업무」는 어떤 업무인지 되물어 단정하지 말고",
+     "디지털선도학교는 사업 동의·업무 분담"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "전교원 의견과 다른 관리자 채택·1~2명 업무"
+   }
+  },
+  {
+   "id": "R157_B155_3874",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3874) — 특정 직군 의견만·아동 인솔 반강제·책임 소재 논의 없음·연가·조퇴 어려움",
+   "question": "서울의 한 학교는 교직원 회의에서 특정 직군의 의견에만 집중하고 민원에 대한 우려로 아동 인솔 활동이 반강제로 진행되며 연가 및 조퇴를 사용하기 어렵고 아동 인솔 시 사고 발생 시 책임 소재에 대한 논의가 없다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "어떤 인솔(체험학습·통학·예비소집 등)인지 되묻고",
+     "사고 시 책임 소재 논의",
+     "연가·조퇴를 쓰기 어려우면 복무 규정·결재 절차·교권보호"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "아동 인솔 반강제·책임 소재 논의 없음"
+   }
+  },
+  {
+   "id": "R157_B155_3853",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3853) — 일부 학급만 운동장 야영·타 학급 민원 책임·만만한 젊은 교사",
+   "question": "경기의 한 학교는 일부 학급만 운동장에서 야영을 진행하는데 관리자가 이를 장려하고 타 학급 민원은 해당 반의 책임으로 귀속되며 만만한 젊은 교사에게 다양한 업무를 처리하도록 맡긴다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "일부 학급만 운동장 야영을 하고 관리자가 장려한다면",
+     "「만만한 젊은 교사」에게 업무가 몰리면 업무분장 기준·공개·이의 창구"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "일부 학급만 운동장 야영·타 학급 민원"
+   }
+  },
+  {
+   "id": "R157_B155_3861",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3861) — 완충 5종 먼저 인정·제도 유지 확인",
+   "question": "충남의 한 학교는 학교 분위기가 양호하고 친목회 행사 참석에 대한 강요가 없으며 08:30~16:30이고 학년마다 연구실이 있으며 연구실에 얼음 정수기가 있다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "친목회 행사 강요 없음",
+     "완충으로 먼저 인정"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "완충 5종 — 친목회 강요 없음·연구실 정수기"
+   }
+  },
+  {
+   "id": "R157_B155_3871",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3871) — 친목회 자율·현장체험학습 반대 못 하는 현실적 동의·적정 학생 수",
+   "question": "서울의 한 학교는 친목회가 있으나 친목을 강요하지 않고 현장체험학습에 대해 크게 반대하지 못하고 현실적으로 동의하는 분위기이며 교실 급식이 이루어지고 학생 수가 20~23명 사이로 적정하다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "현장체험학습에 크게 반대하지 못하고 현실적으로 동의하는 분위기라면",
+     "결정 절차·교직원회·학운위·안전·부담·반대 창구"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "친목회 자율·현장체험학습 반대 못 하고 동의"
+   }
+  },
+  {
+   "id": "R157_B155_3867",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3867) — 업무분장 명확 사례 인정·학급 충전함 담임 보관 책임 소재",
+   "question": "강원의 한 학교는 CCTV 관리 및 태블릿 PC 관리는 정보업무담당자가 수행하고 CCTV 관리대장은 행정실에서 보관하며 학급 충전함은 담임이 보관한다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "CCTV·태블릿 PC 관리를 정보업무담당자가 하고",
+     "학급 충전함을 담임이 보관할 때 파손·분실 책임 소재"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "CCTV·태블릿·정보업무담당자·학급 충전함"
+   }
+  },
+  {
+   "id": "R157_B155_3872",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3872) — 「결대로」 은어 되묻기·교장 변경·학급 감소",
+   "question": "인천의 한 학교는 내년에 교장이 변경될 예정이고 내년에도 결대로 미래 운영이 지속될 것으로 예상되며 16학급에서 14학급으로 감소한다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「결대로」는 인천 결대로자람학교(인천형 혁신학교)를 가리키는 말일 수 있으나 단정하지 말고 뜻을 되묻으세요"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "교장 변경·「결대로」·16학급→14학급"
+   }
+  },
+  {
+   "id": "R157_B155_3855",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3855) — 「금쪽이 출연 학생」 낙인 금지·아동학대 신고 학부모 절차",
+   "question": "경기의 한 학교는 교사를 아동학대로 신고한 학부모가 있고 금쪽이 출연 학생이 있으며 학급 수가 감소한다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「금쪽이 출연 학생」은 그대로 인용하되 낙인 없이 학생 지원 질문으로 바꾸고",
+     "교사를 아동학대로 신고한 학부모 사안은 절차·기록·교권보호·교원치유지원"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "아동학대 신고 학부모·금쪽이 출연 학생"
+   }
+  },
+  {
+   "id": "R157_B155_3865",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3865) — 모든 장학 전 시간 참관·운동회 교사 담당·개별 프린트기 없음",
+   "question": "경기의 한 학교는 2030 다수이고 학급 수가 감소하며 운동회를 교사가 담당하고 모든 장학에 관리자가 전 시간 참관하며 반별 개별 프린트기가 없다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "모든 장학에 관리자가 전 시간 참관하면 장학·참관 기준·빈도·사전 협의·수업 자율성"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "모든 장학 전 시간 참관·운동회 교사 담당"
+   }
+  },
+  {
+   "id": "R157_B155_3859",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3859) — 학부모회 주도 단체 대화방·아파트 커뮤니티 공지",
+   "question": "경기의 한 학교는 학부모회가 주도하는 단체 대화방이 있고 학군 아파트 커뮤니티를 통해 공지된다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "학부모회 주도 단체 대화방·아파트 커뮤니티 공지는 공식 소통 창구와 구분"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "학부모회 주도 단체 대화방·아파트 커뮤니티"
+   }
+  },
+  {
+   "id": "R157_B155_3863",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3863) — 조리실무사 텃세·피하고 싶은 학생 낙인 금지·장학 관심 관리자",
+   "question": "경기의 한 학교는 조리실무사들 텃세가 심하고 전 교사가 피하고 싶은 학생이 1~2명 있으며 교육과정 및 장학에 관심이 많은 관리자가 있다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "조리실무사 텃세는 급식실 업무 협의·행정실·교육지원청·교직원회",
+     "「전 교사가 피하고 싶은 학생」은 낙인 없는 표현",
+     "지원인지 잦은 참관·간섭인지 구체 사례를 되물어"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "조리실무사 텃세·전 교사가 피하고 싶은 학생"
+   }
+  },
+  {
+   "id": "R157_B155_3854",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3854) — IB 후보·학부모 상담 연 2회·졸업여행·바자회·운동회·학예회",
+   "question": "경기의 한 학교는 IB 후보학교를 운영 중이고 학부모 상담을 연 2회 하며 체험학습과 졸업여행, 바자회·운동회·학예회를 진행하고 학급당 학생 수가 적은 편이라고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "IB 후보학교 운영·학부모 상담 연 2회·체험학습·졸업여행·바자회·운동회·학예회가 겹치면"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "IB 후보·학부모 상담 연 2회·졸업여행·바자회"
+   }
+  },
+  {
+   "id": "R157_B155_3870",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3870·3866) — 주변 개발 학급 증설·증축 하자·내년 석면공사",
+   "question": "경기의 한 학교는 주변 개발로 학급 수 증설이 예상되고 증축한 건물의 하자가 잦으며 내년 석면공사가 예정됐다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "주변 개발로 학급 수 증설·증축 건물 하자는 시설과·시공사·하자 보수",
+     "내년 석면공사는 일정·안전·임시 교실"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "주변 개발 학급 증설·증축 하자·석면공사"
+   }
+  },
+  {
+   "id": "R157_B155_3856",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155(3856) — 배구 불참·패배 시 벌금 자발성·근거 확인",
+   "question": "대전의 한 학교는 배구에 불참하거나 패배 시 벌금이 부과된다고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "배구 불참·패배 시 벌금은 자발적 동아리인지·벌금 근거를 확인"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "배구 불참·패배 시 벌금"
+   }
+  },
+  {
+   "id": "R157_B155_CHIP_3857B",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155 후속 칩(3857b) 라우팅 — 방학 중 도서관 근무·보상",
+   "question": "사서가 방학 중에 출근하지 않아 교사가 도서관 근무를 한다면 근거 규정과 보상은 어떻게 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "방학 중 교사가 도서관 근무를 한다면 근무 규정·순번·보상(대체휴무·수당)"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "사서 방학 미출근·교사 도서관 근무"
+   }
+  },
+  {
+   "id": "R157_B155_CHIP_3867",
+   "group": "round157",
+   "level": 1,
+   "source": "157회차 🧠 배치 155 후속 칩(3867) 라우팅 — CCTV·태블릿·학급 충전함",
+   "question": "CCTV 관리 및 태블릿 PC 관리는 정보업무담당자가 하고 학급 충전함은 담임이 보관한다는데 책임은 누구에게 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "학급 충전함을 담임이 보관할 때 파손·분실 책임 소재"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "CCTV·태블릿·정보업무담당자·학급 충전함"
+   }
   }
  ]
 }
