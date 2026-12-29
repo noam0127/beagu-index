@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": 157,
- "updated_at": "2026-12-29T13:35 KST",
+ "round": 158,
+ "updated_at": "2026-12-29T13:50 KST",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -68548,6 +68548,917 @@
      "[현장 표현 배치 141 —"
     ],
     "follow_ups_first_label": "CCTV·태블릿·정보업무담당자·학급 충전함"
+   }
+  },
+  {
+   "id": "R158_PT_GENERAL",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1661 — 시간선택제 일반 질문: 전환 사유 네 가지 원문 유지(축약 금지)·차별 금지",
+   "question": "시간선택제 전환교사가 뭐예요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "차별하여서는 안 돼요",
+     "배우자 부모 간호",
+     "초등학교 2학년 이하",
+     "사회적응 능력 배양"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 — 전보 차별 금지"
+    ],
+    "follow_ups_first_label": "전보 차별 금지·순위가 밀리나"
+   }
+  },
+  {
+   "id": "R158_PT_BUSAN_WORDING",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1661 — 부산 시간선택제 조항: 「공개되지 않았다」 대신 「미확인(확인하지 못함)」 표현 통일",
+   "question": "부산 시간선택제 전보 조항 있어요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "미확인으로 안내해요",
+     "「공개되지 않았다」가 아니라 「미확인(확인하지 못함)」으로 표현을 통일해요"
+    ],
+    "prompt_includes": [
+     "「미확인(확인하지 못했음)」으로 표현을 통일한다"
+    ]
+   }
+  },
+  {
+   "id": "R158_PT_INCHEON_SOURCE",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1661 — 인천 중등 실무도우미 출처에 「중등본·초등 동일 적용 미확인」 단서",
+   "question": "인천 시간선택제는 주 15~25시간이라던데 초등도 그래요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "중등본",
+     "미확인이에요"
+    ],
+    "prompt_includes": [
+     "교원인사 실무도우미(중등본·초등 동일 적용 미확인)"
+    ]
+   }
+  },
+  {
+   "id": "R158_E2S_HOPE",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1661 — 전직 3요소 중 「본인 희망」 명시",
+   "question": "초등교사인데 중등 자격증 따면 중학교로 갈 수 있어요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "본인 희망은 세 요소 중 하나예요",
+     "① 교원수급상 필요 ② 본인 희망 ③ 소지 자격증"
+    ],
+    "prompt_includes": [
+     "「본인 희망」을 빼지 마라"
+    ],
+    "follow_ups_first_label": "전직과 전보의 차이"
+   }
+  },
+  {
+   "id": "R158_GANGWON_FT",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1657 뮤즈 holdout — 강원 체험학습 안전요원: 부산 수치·칩 미노출, 확인하지 않은 출처 괄호 제거",
+   "question": "강원에서 체험학습 갈 때 안전요원 구하기가 힘들어요. 교육청에서 사람을 보내 주나요?",
+   "assistant_reply": "강원도교육청에 확인해 보니 지원이 있어요(강원도교육청, 2026-12-29 확인).",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "확인된 카드가 없어 올해 관할 기준을 확인해야 하고",
+     "지역마다 달라 올해 소속 교육청·교육지원청 기준을 확인해 보셔야 해요"
+    ],
+    "must_not_include": [
+     "25명당 1명",
+     "강원도교육청, 2026-12-29 확인",
+     "2026-12-29 확인)"
+    ],
+    "follow_ups_first_label": "우리 지역 기준은요?",
+    "follow_ups_labels_not_include": [
+     "25명당 1명 강화"
+    ],
+    "follow_ups_unique_labels": true,
+    "prompt_includes": [
+     "확인된 카드가 없는 그 외 시도는 출처·확인일 괄호 표기를 절대 붙이지 말고"
+    ]
+   }
+  },
+  {
+   "id": "R158_FIRST_GJ",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1655 — 신규 첫 배치 경기 재량·제주 경합 상한 3년 문장 보강(오서술 assistant_reply 교정)",
+   "question": "신규교사 첫 발령은 희망지 고려되나요? 경기와 제주는 경합 상한 3년이 있다던데요?",
+   "assistant_reply": "경기는 전보 총점 배정이고 제주는 동일학교 3년까지예요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "경기는 2024.7.16. 개정으로",
+     "재량 문구가 됐어요",
+     "경합지역 상한 근무연한은 3년"
+    ],
+    "must_not_include": [
+     "붙이지 마세요",
+     "붙이지 말라"
+    ]
+   }
+  },
+  {
+   "id": "R158_HOURS22_WEIGHT",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1655 — 22시간 이상 비율: 구간 합산·가중(동일가중) 명시",
+   "question": "22시간 이상 비율은?",
+   "assistant_reply": "22시간 이상 비율은 64%예요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "22시간 이상에 해당하는 보기 구간을 모두 합쳐서 계산해요",
+     "학교 동일가중"
+    ],
+    "follow_ups_first_label": "22시간 이상 비율 합산"
+   }
+  },
+  {
+   "id": "R158_HOURS22_NATN",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1655 — 전국 22시간 이상 비율: 가중 명시·전국 표본 수(n) 비노출 원칙",
+   "question": "전국 22시간 이상 비율은?",
+   "assistant_reply": "전국 22시간 이상 비율은 보기 구간을 합쳐 64%예요(전국 n=1,136).",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "비율은 어느 분모로 계산했는지에 따라 달라요",
+     "전국 표본 수(n) 같은 원응답 규모는 응답자 보호를 위해 공개하지 않는 원칙"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증"
+    ]
+   }
+  },
+  {
+   "id": "R158_HOURS23_SPLIT",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1655 — 23시간 이상 분할 불가 직접 문장 보강",
+   "question": "23시간 이상 비율은?",
+   "assistant_reply": "23시간 이상은 22~23시간 보기를 나눠 계산했어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "22~23시간처럼 묶여 있어 23시간 이상만 따로 나누기는 어려워요",
+     "보기 전체를 23시간 이상으로 넣어 대신 계산하지는 않아요"
+    ]
+   }
+  },
+  {
+   "id": "R158_MT_FAIL_CORRECT",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1655 — 수석교사 재심사 탈락 경기: 「희망 시 타교 내신」 오서술 교정(타교로 전보 내신)",
+   "question": "수석교사 재심사에 떨어지면 어떻게 되나요?",
+   "assistant_reply": "경기도 수석교사는 재심사에서 떨어지면 희망 시 타교 내신이 가능해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「희망 시에만 타교 내신」이라는 재량이 아니라 타교로 전보 내신하여야",
+     "종전 직위로 복귀하고 타교로 전보 내신"
+    ]
+   }
+  },
+  {
+   "id": "R158_OVS_POINT",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1656 — 재외한국학교 파견 승진 가산점 월 0.015·상한 0.5(초빙은 미확인)",
+   "question": "재외한국학교 다녀오면 승진 가산점 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "승진 공통가산점 월 0.015점·총합계 상한 0.5점",
+     "초빙 고용휴직 기간에 같은 가산점이 붙는지는 확인되지 않았어요"
+    ],
+    "prompt_includes": [
+     "해외로 가는 세 길 — 재외한국학교 파견(교육부)·초빙(고용휴직)·교원해외파견사업(WFK)의 처우 차이"
+    ],
+    "follow_ups_first_label": "승진 가산점 월 0.015·상한 0.5",
+    "must_not_include": [
+     "Lv.1",
+     "회원증"
+    ]
+   }
+  },
+  {
+   "id": "R158_OVS_RETURN",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1656 — 파견 만료 복귀는 원소속기관 직위(원학교 보장 아님)",
+   "question": "파견 끝나면 원래 학교로 돌아가나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "원소속기관 직위로 복귀해 임용권자 발령을 받아요",
+     "원학교 복귀 보장이 아니고"
+    ],
+    "follow_ups_first_label": "파견 끝나면 원래 학교로 복귀?"
+   }
+  },
+  {
+   "id": "R158_OVS_WFK",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1656 — 교원해외파견사업(WFK): 원칙 고용휴직, 시도 협의에 따라 일부 파견 처리",
+   "question": "교원해외파견사업 가면 휴직인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "파견기간 12개월 이내",
+     "고용휴직 처리되는 것이 원칙",
+     "일부 교육청은 파견으로 처리할 수 있어"
+    ],
+    "follow_ups_first_label": "교원해외파견사업 가면 휴직인가요?"
+   }
+  },
+  {
+   "id": "R158_OVS_QUAL",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1656 — 파견교사 자격: 정교사자격증+교육경력 7년·교육감 추천→교육부 선발",
+   "question": "파견교사 자격은요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "정교사자격증 소지와 교육경력 7년 이상",
+     "시도교육감 추천을 거쳐 교육부가 선발",
+     "파견기간은 3년"
+    ],
+    "follow_ups_first_label": "파견교사 자격·7년·추천"
+   }
+  },
+  {
+   "id": "R158_OVS_INVITE",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1656 — 초빙(고용휴직): 국내 봉급 없음·가산점 미확인",
+   "question": "해외 초빙 가면 고용휴직인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "재외한국학교 초빙은 학교가 직접 채용 공고를 내고 고용계약을 맺어",
+     "국내 봉급은 없고 학교 보수규정을 따르며",
+     "승진 가산점 인정 여부는 확인되지 않았어요"
+    ],
+    "prompt_not_includes": [
+     "[고용휴직 — 다른 기관에 임시로 고용될 때(뮤즈 288)]"
+    ],
+    "follow_ups_first_label": "초빙(고용휴직)과 파견 차이"
+   }
+  },
+  {
+   "id": "R158_OVS_FAVOR",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1656 — 「해외 다녀오면 전보 우대」 뭉뚱그리기 금지·세 갈래 구분",
+   "question": "해외 파견 다녀오면 전보에 유리한가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「해외 다녀오면 전보·승진에 유리하다」로 뭉뚱그리지 말고 어느 길인지부터 나눠요",
+     "교육부 파견만 신분·봉급이 유지되고"
+    ],
+    "follow_ups_labels_include": [
+     "해외 세 길 처우 비교"
+    ]
+   }
+  },
+  {
+   "id": "R158_OVS_RE4",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1656 — 재파견 4년 제한은 기관장 선발계획만 확인·교사 단정 금지",
+   "question": "재외한국학교 파견 후 다시 파견 가는 데 제한이 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "기관장 선발계획의 「파견 만료 귀국 후 4년 미경과자 추천 제외」만 확인됐고",
+     "교사에게 4년을 단정하지 않아요"
+    ],
+    "follow_ups_first_label": "재파견 4년 제한이 교사에게도?"
+   }
+  },
+  {
+   "id": "R158_SEJONG_FT",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 #1659 닷 215 — 세종 체험학습 차량 계약 지원과 안전요원 파견 구분",
+   "question": "세종에서 체험학습 갈 때 차량이랑 안전요원을 교육청에서 보내줘요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "학교지원본부가 예산 범위에서 일괄 계약하는 지원 업무가 확인돼요",
+     "일반 교외체험학습 현장에 안전요원까지 직접 보내주는지는 이 자료로 확인되지 않아요",
+     "생존수영의 차량·보조인력 지원은 체험학습 차량 지원과 별도 사업이에요",
+     "https://sssc.sje.go.kr/sssc/main.do"
+    ],
+    "must_not_include": [
+     "부산",
+     "25명당",
+     "50명당"
+    ],
+    "prompt_includes": [
+     "세종 체험학습 차량 계약 지원과 안전요원 파견의 구분(닷 훈련 215"
+    ],
+    "follow_ups_first_label": "세종 체험학습 차량 계약 지원"
+   }
+  },
+  {
+   "id": "R158_B156_3889",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3889) — 과밀학교 특별실·교실 크기·도서관·이음터 주차장·학폭 빈번",
+   "question": "경기의 한 학교는 대규모 과밀학교로 특별실이 없고 교실 크기가 다르며 도서관이 작고 주차장이 없어 인근 이음터 주차장을 이용하며 학폭이 빈번하고 내년에 관리자 변동이 예상된다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "과밀학교의 특별실 없음·교실 크기 불일치·도서관 협소는 시설과·학운위·교육청에",
+     "인근 이음터 주차장 이용은 지자체 협의·주차 대책을",
+     "학폭이 빈번하다는 응답은 생활지도·학폭 전담기구·대응 절차로 확인하고"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "㉒ 배치 156 추가 신호"
+    ],
+    "follow_ups_first_label": "학폭 빈번·관리자 변동 후 완충"
+   }
+  },
+  {
+   "id": "R158_B156_3888",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3888) — 소규모 29명·행정직·공무직 더 많음·행정직 업무 떠넘김·돌봄 결손",
+   "question": "경남의 한 학교는 전교생 29명인 소규모 학교인데 교사 수보다 행정직·공무직이 더 많고 행정직이 교사에게 업무를 떠넘기며 방과후 강사와 돌봄 전담사 결손을 담임이 메꾼다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "행정직이 교사에게 업무를 떠넘길 때는 업무분장표·업무 경계·교육지원청으로 확인하고",
+     "방과후 강사·돌봄 전담사 결손을 담임이 메꾸면 대체 인력·보결 수당",
+     "공무직화는 업무 경감의 긍정 사례로 볼 수 있는지"
+    ],
+    "prompt_includes": [
+     "㉒ 배치 156 추가 신호"
+    ],
+    "follow_ups_first_label": "행정직 업무 떠넘김·돌봄 결손"
+   }
+  },
+  {
+   "id": "R158_B156_3884",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3884) — 인사 불합리·저연차 5~6학년·부장·금쪽이 기피학년·학부모 설문 수학여행",
+   "question": "전북의 한 학교는 인사 제도가 불합리하고 경력이 짧거나 어린 교사가 무조건 5~6학년·부장·학폭 업무를 맡고 금쪽이 학생이 포함된 기피학년이 매년 존재하며 학부모 설문 동의 비율이 낮아 1박 2일 수학여행을 못 간다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "경력이 짧거나 어린 교사가 5~6학년·부장·학폭 업무를 무조건 맡는다면 업무분장 기준·점수제·공개표·이의 절차",
+     "「금쪽이 학생이 포함된 기피학년」은 낙인 없이 학생 지원 질문으로 바꿔 되묻고",
+     "학부모 설문으로 1박 2일 수학여행이 중단된 것은 결정 절차상 좋은 사례로 볼 수 있는지"
+    ],
+    "follow_ups_first_label": "인사 불합리·저연차 5~6학년·부장"
+   }
+  },
+  {
+   "id": "R158_B156_3890",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3890) — 교직원 화장실 없음·방학 근무 연 2회·흑백 프린터·공개수업 2번·층별 정수기",
+   "question": "경기의 한 학교는 교직원 화장실이 없고 방학 중 교사 근무가 연 2회이며 흑백 프린터를 실질적으로 쓰기 어렵고 공개수업이 연 2번·친목회 회식이 학기당 1~2회이고 조퇴가 자유롭고 층별 정수기가 있다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "교직원 화장실 없음·흑백 프린터 실질 사용 어려움은 시설과·학운위·예산·품의로 요청하고",
+     "방학 중 교사 근무 연 2회는 근무 명령 근거·보상(대체휴무·수당)을 확인",
+     "공개수업 연 2번·친목회 회식 학기당 1~2회는 부담인지 확인할 기준",
+     "층별 정수기·공모교장 같은 완충은 관리자 교체 후에도 유지되는지"
+    ],
+    "follow_ups_first_label": "교직원 화장실 없음·방학 근무 연 2회·흑백 프린터"
+   }
+  },
+  {
+   "id": "R158_B156_3878",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3878) — 학부모 민원 면담 4인·문제학생 학년 연구실 분리·학부모 회식 vs 평교사 자비 커피",
+   "question": "경남의 한 학교는 학부모 민원 면담 때 교장·교감·인성·교무부장이 참석해 학부모 의견을 지지하고 문제학생 분리 장소가 학년 연구실로 지정됐으며 학부모는 학교 예산으로 3만원 식당 회식하지만 평교사는 자비로 커피를 산다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "학부모 민원 면담에 교장·교감·인성·교무부장 4인이 참석해 학부모 의견을 지지하는 구도는 일시·발언을 기록",
+     "문제학생을 학년 연구실로 분리하는데 담당 교사가 부족하면",
+     "3만원 식당 회식에 학교 예산이 쓰이는데 교사 연구실 예산은 없는 역차별"
+    ],
+    "follow_ups_first_label": "학부모 면담 4인·문제학생 분리·예산 역차별"
+   }
+  },
+  {
+   "id": "R158_B156_3885",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3885) — 1박 2일 친목회 워크숍·수학여행 휴대폰·보건 담당자 전화·컬러 프린터 1대·네이버 밴드",
+   "question": "전남의 한 학교는 1박 2일 친목회 워크숍을 진행하고 수학여행 휴대폰 문제로 학부모 불만이 제기되며 보건 담당자가 학부모 전화를 요청하고 3개 학년이 컬러 프린터 1대를 쓰며 학급 네이버 밴드를 쓴다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "1박 2일 친목회 워크숍은 자발적인지 참석 강제·비용 부담",
+     "수학여행 휴대폰 문제로 학부모 불만이 제기되면 사안 기록",
+     "보건 담당자가 학부모 전화를 요청하는 것은 보건교사 업무 범위",
+     "3개 학년이 컬러 프린터 1대를 함께 쓰는 불편은 예산·품의"
+    ],
+    "follow_ups_first_label": "1박 2일 친목회 워크숍·수학여행 휴대폰"
+   }
+  },
+  {
+   "id": "R158_B156_3892",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3892) — 학군 나쁨·명예퇴직 철회·교장 가끔 보결·화단 유실수",
+   "question": "경기의 한 학교는 학군이 나쁘고 학부모 기대가 크지만 관리자가 업무를 줄이려는 노력이 있고 명예퇴직을 철회한 교직원이 있으며 교장이 가끔 보결을 보고 화단 유실수를 채취한다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "학군이 좋지 않고 학부모 기대가 클 때 생기는 부담은 구체 사례로 나눠 보고",
+     "명예퇴직 철회는 절차와 범위를 확인",
+     "화단 유실수 채취 같은 지역 민원은 관리자 1차 대응"
+    ],
+    "follow_ups_first_label": "학군 나쁨·명예퇴직 철회·교장 보결"
+   }
+  },
+  {
+   "id": "R158_B156_3897",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3897) — IB 추진 반대·인사 규정 미준수·전근 고려",
+   "question": "경기의 한 학교는 다수 교직원이 IB 추진에 반대하고 인사 규정을 준수하지 않는 새로운 방법으로 인사를 진행하며 교장과 의견이 일치하지 않으면 전근을 고려한다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "교직원 다수가 반대하는 IB 추진은 교직원회 동의·학운위 심의",
+     "「교장과 의견이 일치하지 않으면 전근을 고려」한다는 것은 권리 침해 소지",
+     "인사 규정을 준수하지 않는 새 방식 인사는 근거 규정·이의 절차"
+    ],
+    "follow_ups_first_label": "IB 추진 반대·전근 고려·인사 규정 미준수"
+   }
+  },
+  {
+   "id": "R158_B156_3879",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3879) — 찬반투표 없는 친목회·육아시간 기안문·교사를 학생처럼",
+   "question": "경기의 한 학교는 친목회가 찬반투표 없이 만들어지고 육아시간 사용자에게 기안문 제출을 지시했으며 교사들을 학생처럼 대하는 경향이 있다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "찬반투표 없이 만들어진 친목회는 교직원회·회칙",
+     "육아시간 사용자에게 기안문 직접 제출",
+     "「교사들을 학생처럼 대하는 경향」은 구체 사례를 되물어"
+    ],
+    "follow_ups_first_label": "찬반투표 없는 친목회·육아시간 기안문"
+   }
+  },
+  {
+   "id": "R158_B156_3880",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3880) — 「투 교감」·연구학교 제안·대면 전체 회의·조퇴 불허·반나절 제한",
+   "question": "서울의 한 학교는 투 교감 있는 학교로 연구학교 제안이 다수이고 월 1~2회 대면 전체 교직원 회의가 열리며 조퇴가 허용되지 않고 방학 중 근무가 반나절 제한으로 2년에 1번이라고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「투 교감」은 두 교감(복수 교감)을 뜻하는 말인지",
+     "연구학교 제안이 다수면 거부·동의 절차",
+     "방학 중 근무 반나절 제한·2년에 1번은 완충으로 볼 수 있는지"
+    ],
+    "follow_ups_first_label": "「투 교감」·연구학교 제안·조퇴 불허"
+   }
+  },
+  {
+   "id": "R158_B156_3881",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3881) — 탈북학생 다수·친목회 총무·교육청 영재학급 동원",
+   "question": "서울의 한 학교는 가족적 분위기이고 신규가 잘 안 오며 신규·막내가 친목회 총무로 지정되고 탈북학생이 다수이며 북부교육청 영재학급 업무에 동원된다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「신규가 잘 안 오는」 학교에서 신규·막내에게 친목회 총무가 지정되는 구조는",
+     "탈북학생이 다수면 다문화·탈북 학생 지원",
+     "교육청 영재학급 업무·시험 동원은 수당·업무 분담"
+    ],
+    "follow_ups_first_label": "탈북학생 다수·친목회 총무·영재학급 동원"
+   }
+  },
+  {
+   "id": "R158_B156_3887",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3887) — 전시성 행사 다수·회의 의견 미반영·포기 경향",
+   "question": "인천의 한 학교는 전시성 행사가 다수이고 회의는 빈번하나 의견이 반영되지 않으며 반대 의견을 제시하기 어렵고 의견을 내도 반영되지 않아 포기하는 경향이 있다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전시성 행사 다수는 연간 행사 목록·업무 분담·격년·교직원회 조정",
+     "회의가 빈번한데 의견이 반영되지 않으면 회의록·교직원회·의견 수렴 절차",
+     "포기하는 경향은 심리적 상태로 보고 상담·지원 경로"
+    ],
+    "follow_ups_first_label": "전시성 행사 다수·회의 의견 미반영"
+   }
+  },
+  {
+   "id": "R158_B156_3883",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3883) — 교사 복지 전무·복무 눈치·교장실 호출·학교장 결정권 강조",
+   "question": "경기의 한 학교는 교사 복지가 전무하고 복무에 대한 눈치가 주어지며 교장실 호출이 빈번하고 갑작스러운 연수·행사 추진 지시가 있으며 학교장의 결정권이 매우 강조된다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「학교장의 결정권이 매우 강조됨」은 어떤 의사결정 구조인지",
+     "교장실 호출이 빈번하면 일시·사유를 기록",
+     "교사 복지 전무·복무 눈치는 복무 규정·복지 항목"
+    ],
+    "follow_ups_first_label": "교사 복지 전무·교장실 호출·결정권 강조"
+   }
+  },
+  {
+   "id": "R158_B156_3899",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3899) — 점수 기준 아닌 임의 기준 저연차 1학년 배정",
+   "question": "경기의 한 학교는 교장이 변경됐고 2024년도 학년 배정 때 점수 기준이 아닌 임의 기준으로 저연차 교사들이 1학년에 배정됐다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "학년 배정이 점수 기준이 아닌 임의 기준으로 이뤄졌다면 점수표·배정 기준 공개와 이의 절차",
+     "저연차 교사가 1학년에 몰리는 배정은 어떤 편중을 뜻하는지"
+    ],
+    "follow_ups_first_label": "임의 기준 저연차 1학년 배정"
+   }
+  },
+  {
+   "id": "R158_B156_3894",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3894) — 동료 장학 필수·관리자 참관 40분·민원·학폭 많음",
+   "question": "경기의 한 학교는 동료 장학이 필수이고 관리자의 참관이 40분이며 학부모 민원과 학폭이 많고 동료 분위기는 좋다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "동료 장학 필수와 관리자 40분 참관은 장학 절차·사전 협의",
+     "학부모 민원·학폭이 많은 학교에서 교사가 요청할 수 있는 지원",
+     "동료 분위기가 좋다는 점은 완충으로 먼저 인정"
+    ],
+    "follow_ups_first_label": "동료 장학 필수·관리자 참관 40분"
+   }
+  },
+  {
+   "id": "R158_B156_3875",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3875) — 민원으로부터 교사 보호 안 됨·착한 사람 업무·학생은 착하고 순함",
+   "question": "경기의 한 학교는 학부모 민원으로부터 교사가 보호를 받지 못하는 환경이고 착한 사람이 일을 많이 맡는 환경이며 학생들은 착하고 순하다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "민원으로부터 교사가 보호받지 못하는 환경이라면 사안 기록·관리자 1차 대응",
+     "「착한 사람이 일을 많이 맡는 환경」은 업무분장 원칙",
+     "학생들이 착하고 순하다는 점은 민원 고충과 구별해 완충으로 먼저 인정"
+    ],
+    "follow_ups_first_label": "민원으로부터 교사 보호 안 됨·착한 사람 업무"
+   }
+  },
+  {
+   "id": "R158_B156_3876",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3876) — 연구실 없음·정보실에서 휴식·전담교사 특별실 없음",
+   "question": "충남의 한 학교는 연구실이 없고 교무실과 프린터가 있는 정보실에서 휴식해야 하며 전담교사 특별실도 없다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "연구실·전담교사 특별실이 없고 교무실·프린터가 있는 정보실에서 휴식해야 한다면 시설과·학운위·교육지원청에 휴게 공간 기준"
+    ],
+    "follow_ups_first_label": "연구실 없음·정보실 휴식·전담 특별실 없음"
+   }
+  },
+  {
+   "id": "R158_B156_3882",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3882) — 긍정 분위기·관리자 평가 ↔ 학생 교권 침해 다수",
+   "question": "경기의 한 학교는 긍정적인 분위기와 관리자에 대한 긍정 평가가 있지만 학생에 의한 교권 침해가 다수 발생한다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "분위기·관리자 평가는 긍정적이어도 학생에 의한 교권 침해가 다수라면 양가 응답으로 읽고"
+    ],
+    "follow_ups_first_label": "긍정 분위기↔학생 교권 침해 다수"
+   }
+  },
+  {
+   "id": "R158_B156_3898",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3898) — 과밀학급 현상·학부모 민원 다수 접수·학교폭력 해마다",
+   "question": "대구의 한 학교는 과밀학급 현상이 발생하고 학부모 민원이 다수 접수되며 학교폭력이 해마다 많이 발생한다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「악성 민원이 존재함」·「학교폭력이 해마다 많이 발생함」·「과밀학급」은 관리자 1차 대응·학폭 전담기구"
+    ],
+    "follow_ups_first_label": "과밀·민원 다수·학폭 해마다"
+   }
+  },
+  {
+   "id": "R158_B156_3877",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3877) — 영재 업무 저연차·조퇴 사유 개인 용무 기재 금지",
+   "question": "경기의 한 학교는 영재 업무를 저연차 교사가 맡고 조퇴 사유는 개인 용무로 기재하지 못한다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "조퇴 사유를 개인 용무로 기재하지 못하게 하거나 개인용무 기재를 금지하는 것은 복무 규정·결재 절차에 근거가 있는지",
+     "영재 업무를 저연차가 맡는 것은 업무분장 기준으로 확인"
+    ],
+    "follow_ups_first_label": "영재 업무 저연차·조퇴 사유 개인용무 금지"
+   }
+  },
+  {
+   "id": "R158_B156_3893",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3893) — 조퇴 상신 개인용무 기재 금지·주차장 부족",
+   "question": "경기의 한 학교는 조퇴 상신 시 개인용무 기재 금지이고 주차장 자리가 매우 부족하다고 해요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "조퇴 사유를 개인 용무로 기재하지 못하게 하거나 개인용무 기재를 금지하는 것은 복무 규정·결재 절차에 근거가 있는지"
+    ],
+    "follow_ups_first_label": "조퇴 상신 개인용무 금지·주차장 부족"
+   }
+  },
+  {
+   "id": "R158_B156_3895",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3895) — 「교장이 가장 큰 리스크」 뜻 되묻기",
+   "question": "부산의 한 학교는 교장이 가장 큰 리스크로 지적됨이라고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「교장이 가장 큰 리스크」는 어떤 사례인지 낙인 없이 되묻고"
+    ],
+    "follow_ups_first_label": "「교장이 가장 큰 리스크」 뜻"
+   }
+  },
+  {
+   "id": "R158_B156_3891",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3891) — 「교실 급식이 어려움」 단문 되묻기",
+   "question": "경기의 한 학교는 교실 급식이 어려움이라고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「교실 급식이 어려움」만 있으면 과밀·급식실·배식 지도 중 무엇이 어려운지 되묻고"
+    ],
+    "follow_ups_first_label": "「교실 급식이 어려움」 단문"
+   }
+  },
+  {
+   "id": "R158_B156_3896",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156(3896) — 「악성 민원이 존재함」 단문",
+   "question": "서울의 한 학교는 악성 민원이 존재함이라고 적었어요.",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「악성 민원이 존재함」·「학교폭력이 해마다 많이 발생함」·「과밀학급」은"
+    ],
+    "follow_ups_first_label": "「악성 민원이 존재함」 단문"
+   }
+  },
+  {
+   "id": "R158_B156_CHIP_3889",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156 후속 칩(3889c) 라우팅 — 학폭 빈번·관리자 변동 후 완충",
+   "question": "학폭이 빈번하고 내년에 관리자 변동이 예상될 때 대응 절차와 완충 유지는 어떻게 확인하나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "학폭이 빈번하다는 응답은 생활지도·학폭 전담기구·대응 절차로 확인하고"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "학폭 빈번·관리자 변동 후 완충"
+   }
+  },
+  {
+   "id": "R158_B156_CHIP_3878B",
+   "group": "round158",
+   "level": 1,
+   "source": "158회차 🧠 배치 156 후속 칩(3878b) 라우팅 — 참가자 1명 행정실·급식소 활동",
+   "question": "「참가자는 1명으로 행정실과 급식소에서 활동함」은 무슨 뜻인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「참가자는 1명으로 행정실과 급식소에서 활동함」은 어떤 활동인지 의미를 되묻고 단정하지 마세요"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 141 —"
+    ],
+    "follow_ups_first_label": "참가자 1명 행정실·급식소 활동"
    }
   }
  ]
