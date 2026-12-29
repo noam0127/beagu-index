@@ -225,7 +225,7 @@ async function search(page,level){
   await page.locator('#searchInput').fill('검증초등학교');
   await page.locator('#compareSuggestions .compare-suggestion').first().waitFor({state:'visible',timeout:15000});
   await page.locator('#compareSuggestions .compare-suggestion').first().click();
-  await waitText(page,'#compareCounter','1 / 5');
+  await waitText(page,'#compareCounter','1 / 2');
   await page.locator('#compareResults').waitFor({state:'visible'});
   assert.ok((await page.locator('#compareSelections').innerText()).includes('검증초등학교'));
   await page.locator('#beaguLevelState').click();

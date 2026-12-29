@@ -207,7 +207,7 @@ const server=http.createServer((req,res)=>{
        await chooseYearControl(reader.locator('.tc-rs-years'),reader.locator('.tc-rs-years button[aria-label="'+year.year+'년 이야기"]'));
        strictAssert.deepEqual(await reader.locator('.tc-rs-card-title').allTextContents(),year.cards.map(c=>c.title),'actual '+year.year+' research titles');
        strictAssert.deepEqual(await reader.locator('.tc-rs-value').allTextContents(),year.cards.map(c=>c.stat.value+c.stat.unit),'actual '+year.year+' displayed research values');
-       strictAssert.equal(await reader.locator('.tc-rs-years button[aria-pressed="true"]').textContent(),String(year.year),'selected year announced');
+       strictAssert.equal(await reader.locator('.tc-rs-years button[aria-pressed="true"]').textContent(),String(year.year)+'년','selected year announced');
        const evidence=reader.locator('.tc-rs-evidence').first();await evidence.locator('summary').click();
        strictAssert.ok(await evidence.innerText().then(t=>t.includes(year.cards[0].evidence.sample)&&t.includes(year.cards[0].evidence.source)&&year.cards[0].evidence.limitations.every(n=>t.includes(n))),'actual '+year.year+' sample, source and limitations');
        await noOverflow();snapshots+=year.cards.length;
@@ -532,7 +532,7 @@ const server=http.createServer((req,res)=>{
    if(await yearPicker.count())await chooseYearControl(yearPicker,yearPicker.locator('[data-rotary-value="2025"]'));
    else await firstCard.locator('select').selectOption('2025');
    strictAssert.equal(await firstCard.locator('select').inputValue(),'2025');
-   strictAssert.match(await page.locator('#compareCounter').innerText(),/2 \/ 5/);
+   strictAssert.match(await page.locator('#compareCounter').innerText(),/2 \/ 2/);
    const nav=page.locator('#compareSectionJumps'),table=page.locator('#compareTable');
    await nav.getByRole('button',{name:'교직문화',exact:true}).waitFor({state:'visible'});
    // Assert the actual rendered catalog, not an incidental global loader flag.
