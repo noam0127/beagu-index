@@ -4250,7 +4250,7 @@ export function validateFactExpectationText(text) {
 export const INSTITUTION_REPORT_MIN_LEVEL = 1;
 // 짧은 잠금 문구 — 신분 안내를 이미 본 세션에서 보고서 질문이 반복될 때만 쓴다.
 export const INSTITUTION_REPORT_LOCKED_MESSAGE =
-  "학교별 분석보고서와 개선책은 개인회원 Lv.1부터 열려요. 회원증(회원번호)을 만들면 Lv.0으로 시작하고, 회원증 발급만으로는 Lv.1이 열리지 않아요. Lv.1이 되면 조사결과·해석·개선책까지 한 번에 볼 수 있어요. 적립코드로는 Lv.1이 열리지 않으니 나의 페이지 › 회원증에서 회원번호를 확인해 그 번호로 로그인해 주세요.";
+  "학교별 분석보고서와 개선책은 개인회원 Lv.1부터 열려요. 회원증(회원번호)을 만들면 Lv.0으로 시작하고, 회원증 발급만으로는 Lv.1이 열리지 않아요. Lv.1이 되면 조사결과·해석·개선책까지 한 번에 볼 수 있어요. 적립코드로는 Lv.1이 열리지 않아요 — 적립코드는 경험치 200까지 부족분만 적립돼요. Lv.1 설문 요건을 대신하지 않고 Lv.2로 가는 별도 경로예요. 나의 페이지 › 회원증에서 회원번호를 확인해 그 번호로 로그인해 주세요.";
 
 // 113회차 공유 노트 844·845(닷 점검) — report_locked가 반복돼 긴 소개가 생략된 뒤에도
 // 매번 별도 결정형 문장으로 붙이는 짧은 필수 문구. 개인회원 Lv.1 이상, 현재 승인된 달성 방법,
@@ -4733,6 +4733,7 @@ const COLLOQUIAL_CATALOG_ALIASES = Object.freeze({
   complaint_response_team: ["민원 방패", "민원방패", "악성민원 대응", "악성 민원 대응"],
   unfair_task_assignment: ["기피업무", "기피 업무", "업무 몰아주기"],
   snack_budget: ["다과비 각출", "간식비 각출", "간식 각출"],
+  approval_duration: ["결재가 긴", "결재 긴", "결재 시간이 긴", "결재 소요시간이 긴", "결재 오래 걸", "결재가 오래", "결재 느린", "결재가 느리", "결재가 늦"],
 });
 
 function matchFullCatalogQuestions(hay, catalog) {

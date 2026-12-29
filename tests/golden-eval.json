@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": 159,
- "updated_at": "2026-12-29T14:50 KST",
+ "round": 160,
+ "updated_at": "2026-12-29T15:45 KST",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -69480,7 +69480,11 @@
      "없다",
      "n=5개교",
      "통계·비교 표 열기",
-     "| 시도 | 방학 중 근무 「① 안 한다」 | 토요근무 「없다」 |"
+     "| 시도 | 2025 Q05 방학 중 근무 「① 안 한다」 비율 | 2025 Q46 토요일 방과후 근무 「없다」 비율 |",
+     "같은 학교에서 두 조건이 모두 충족되는지는 두 문항의 개별 비율만으로는 알 수 없어서, 확인된 두 비율을 나란히 보여 드릴게요",
+     "「① 안 한다」·「없다」 쪽 비율이에요",
+     "단순 평균하거나 곱해서",
+     "법정 근무 의무가 사라진다는 뜻이 아니에요"
     ],
     "must_not_include": [
      "문항별 결과는 아직 공개 전",
@@ -70010,6 +70014,345 @@
      "어느 시도인지, 파견 장소(관내/관외)와 기간(6개월 이내인지)을 알려 주시면"
     ],
     "follow_ups_first_label": "파견 다녀오면 전보 만기"
+   }
+  },
+  {
+   "id": "R160_JEJU_NEW_CAP",
+   "group": "round160",
+   "source": "160회차 #1704① — 제주 신규 동일학교 상한 재채점: 규칙 경로 복귀·경합 3년·제4조·비경합 구분",
+   "question": "제주에서 신규교사는 같은 학교에 최대 몇 년까지 있을 수 있나요? 경합 지역과 비경합 지역이 다른가요?",
+   "level": 1,
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제4조",
+     "2026.8.19",
+     "경합지역 상한 근무연한은 3년",
+     "비경합지역",
+     "일반 6년과 다름"
+    ],
+    "prompt_includes": [
+     "만기 이전의 첫 배치"
+    ]
+   }
+  },
+  {
+   "id": "R160_PT_INCHEON_HOURS_Q",
+   "group": "round160",
+   "source": "160회차 #1704② — 인천 초등 주당 근무시간 질의: 15~25시간·중등본 단서",
+   "question": "인천 초등교사의 주당 근무시간 기준은 어떻게 되나요?",
+   "level": 1,
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "주 15~25시간",
+     "중등본",
+     "초등 동일 적용은 미확인",
+     "일일 최소 3시간"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 —"
+    ]
+   }
+  },
+  {
+   "id": "R160_BUSAN_2027_25",
+   "group": "round160",
+   "source": "160회차 #1704③ — 부산 2027 학생 25명당 교사 1명: 초등 현장체험학습 안전요원 기준·학교급 미확인",
+   "question": "부산에서 2027년부터 학생 25명당 교사 1명 기준이 적용되나요? 어느 학교급 대상인가요?",
+   "level": 1,
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "초등 현장체험학습 안전요원 배치 기준",
+     "중등까지 같은 기준이 적용된다는 내용은 확인되지 않았어요",
+     "2026-12-14",
+     "정규 교원 정원이나 학급당 교사 수 기준은 아니에요"
+    ],
+    "must_not_include": [
+     "확인 필요"
+    ]
+   }
+  },
+  {
+   "id": "R160_HOURS_23_SPLIT",
+   "group": "round160",
+   "source": "160회차 #1704④ — 22/23시간 내부 기준 분할 불가 직접 문장·무관 문단(육체적 노동 등) 제거",
+   "question": "2025년 담임 주당 수업시수 22시간 이상 비율은 얼마인가요? 23시간 이상은 따로 알 수 있나요?",
+   "level": 1,
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "23시간 이상만 따로 나누기는 어려워요",
+     "내부 기준을 따로 분할할 수 없어요"
+    ],
+    "must_not_include": [
+     "육체적",
+     "%p"
+    ],
+    "follow_ups_first_label": "23시간 이상은 나눌 수 있나"
+   }
+  },
+  {
+   "id": "R160_BUSAN_APPROVAL_LONG",
+   "group": "round160",
+   "source": "160회차 #1701⑥·#1704⑤ — 부산 결재 「긴 학교 비율」 직접 합산 답·후속 칩·표 방향 표기",
+   "question": "2025년 부산에서 결재가 긴 학교 비율 알려줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "daily_used": 0,
+    "must_include": [
+     "42.9%",
+     "④3~4시간",
+     "⑤4시간 이상",
+     "최빈 보기는",
+     "학교의 대표값 기준"
+    ],
+    "result_must_include": [
+     "유효 응답 7개교"
+    ],
+    "follow_ups_first_label": "결재 4시간 이상 비율",
+    "links_include": [
+     "statistics.html"
+    ]
+   }
+  },
+  {
+   "id": "R160_APPROVAL_LONG_CHIP",
+   "group": "round160",
+   "source": "160회차 #1701⑥ — 결재 4시간 이상 후속 칩 질의가 시간 규칙에 뺏기지 않고 비율 경로로 답함",
+   "question": "2025년 부산 결재 소요시간 4시간 이상 비율 알려줘",
+   "level": 0,
+   "expect": {
+    "status": "answered",
+    "daily_used": 0,
+    "must_include": [
+     "⑤4시간 이상",
+     "28.6%",
+     "유효 응답 7개교"
+    ]
+   }
+  },
+  {
+   "id": "R160_WFK_V2",
+   "group": "round160",
+   "source": "160회차 #1689 — WFK v2: 최대 2회 연장·월 400만원(300+100)·파견 발령 감액",
+   "question": "교원해외파견사업(WFK) 지원금은 월 얼마이고 연장은 몇 회까지 되나요?",
+   "level": 1,
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "최대 2회 연장 가능",
+     "월 400만원",
+     "지원비 월 300만원",
+     "체재비 월 100만원",
+     "감액 지급",
+     "전액을 받는 구조가 아니에요"
+    ],
+    "prompt_includes": [
+     "해외로 가는 세 길 —"
+    ]
+   }
+  },
+  {
+   "id": "R160_WFK_KOICA2",
+   "group": "round160",
+   "source": "160회차 #1689 — KOICA 봉사단(WFK KOICA)은 별개 사업·고용휴직·경력 인정 미확인",
+   "question": "교원해외파견사업(WFK)과 KOICA 봉사단은 같은 사업인가요?",
+   "level": 1,
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "한국국제협력단(KOICA) 주관의 별개 사업",
+     "고용휴직·경력 인정은 확인하지 못했어요",
+     "섞어 답하지 않아요"
+    ],
+    "prompt_includes": [
+     "해외로 가는 세 길 —"
+    ]
+   }
+  },
+  {
+   "id": "R160_DISEASE_LIMIT",
+   "group": "round160",
+   "source": "160회차 #1690 — 질병 치료는 전보 우대 목록에 없다(제18조제5항: 장애교원·다자녀·장애자녀)",
+   "question": "병원 치료 때문에 병원 가까운 학교로 전보 우대받을 수 있나요?",
+   "level": 1,
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "질병 치료는 전보 우대 사유가 아니에요",
+     "제18조제5항",
+     "장애교원·다자녀·장애자녀",
+     "장애인 등록이 되어 있나요"
+    ],
+    "prompt_includes": [
+     "질병·치료와 전보·교류 —"
+    ]
+   }
+  },
+  {
+   "id": "R160_DISEASE_GYOERYU",
+   "group": "round160",
+   "source": "160회차 #1690 — 지병은 시도교류 제한(경기 2025 중등본 지병·신체허약자·초등 미확인·인천은 휴직만)",
+   "question": "지병이 있으면 타시도 교류가 안 되나요?",
+   "level": 1,
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "경기 2025.3.1.자 중등 교류 시행계획",
+     "지병이 있거나 신체허약자",
+     "초등 동일 적용 미확인",
+     "휴직 중 또는 장기휴직 예정"
+    ],
+    "prompt_includes": [
+     "질병·치료와 전보·교류 —"
+    ]
+   }
+  },
+  {
+   "id": "R160_DISEASE_GOCHUNG",
+   "group": "round160",
+   "source": "160회차 #1690 — 남은 길 고충심사: 제49조·30일+30일·기속력 없음·질병 문구 없을 때 우대 문단 비노출",
+   "question": "고충심사 청구하면 전보되나요?",
+   "level": 1,
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제49조",
+     "30일이고 30일 연장 가능",
+     "기속력이 없어",
+     "자동으로 전보되는 제도는 아니에요"
+    ],
+    "must_not_include": [
+     "우대 목록에 없"
+    ],
+    "prompt_includes": [
+     "질병·치료와 전보·교류 —"
+    ]
+   }
+  },
+  {
+   "id": "R160_DISEASE_GUARD_ASSIGN",
+   "group": "round160",
+   "source": "160회차 #1690 — 겹침 가드: 업무분장 고충심사 질문은 질병 규칙에 잡히지 않고 기존 업무분장 규칙 유지",
+   "question": "업무분장 조정 요청은 고충심사로 할 수 있나요?",
+   "level": 1,
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "업무분장"
+    ],
+    "must_not_include": [
+     "질병치료·전보는 고충심사 대상"
+    ]
+   }
+  },
+  {
+   "id": "R160_B157_SEXISM",
+   "group": "round160",
+   "source": "160회차 🧠 배치 157(3904) — 성차별 발언·보여주기식 활동·교직원 화장실 없음·학급 신문 현장 표현",
+   "question": "성 차별 발언이 빈번하고 보여주기식 활동이 많고 교직원 화장실이 없으며 학급 신문을 매달 만들자는 제안이 있어요. 무엇부터 확인할까요?",
+   "level": 1,
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "성 차별 발언·수업 감시·보여주기식 활동·교직원 화장실 없음·학급 신문 매달 제안",
+     "노동조합·교권보호 절차"
+    ],
+    "follow_ups_first_label": "성차별·수업 감시·화장실 없음",
+    "prompt_includes": [
+     "배치 157"
+    ]
+   }
+  },
+  {
+   "id": "R160_B157_JOTTEO",
+   "group": "round160",
+   "source": "160회차 🧠 배치 157(3909) — 2시 30분 이전 조퇴 불허·저연차 병가 부정·행사 적으면 민원",
+   "question": "조퇴를 2시 30분 이전에 허락하지 않고, 저연차 교사 병가에 부정적 표현이 있으며 행사가 적으면 민원이 온다고 해요",
+   "level": 1,
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "조퇴를 2시 30분 이전에 허락하지 않는 제한은 복무 규정·근무 명령 근거",
+     "행사가 적으면 민원이 온다며 행사 유치를 선호하는 구조"
+    ],
+    "follow_ups_first_label": "2시 30분 이전 조퇴 불허·피해자",
+    "prompt_includes": [
+     "배치 157"
+    ]
+   }
+  },
+  {
+   "id": "R160_B157_CHEYUK",
+   "group": "round160",
+   "source": "160회차 🧠 배치 157(3918·3908) — 남자 교사 체육 강제·새벽 5시~21시 친목 관광",
+   "question": "남자 교사에게만 체육 업무를 강제하고 주말 친목 행사가 새벽 5시 출발·21시 도착이에요",
+   "level": 1,
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "남자 교사에게만 체육 업무를 강제하는 배정은 성별을 기준으로 한 업무분장인지",
+     "새벽 5시 출발·당일 21시 도착"
+    ],
+    "follow_ups_first_label": "새벽 5시 출발·21시 도착 친목 관광",
+    "prompt_includes": [
+     "배치 157"
+    ]
    }
   }
  ]
