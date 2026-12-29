@@ -1510,7 +1510,7 @@ function clearSession(message) {
   clearConversation();
   limitReached = false;
   limitView.classList.add("hidden");
-  remainingBadge.textContent = "오늘 남은 질문 확인 중…";
+  remainingBadge.textContent = "오늘 남은 AI 질문 확인 중…";
   authKind = "";
   setUserLevel(0);
   closeLevelPanel();
@@ -1608,7 +1608,7 @@ let historyAllowed = false;         // 서버가 허용한 본인 대화 내역 
 // v2.02.04: 볼리 기록 UI(대화 내역 버튼·지난 대화 이어가기 카드·대화 내역 패널 진입점)를 화면에서 숨긴다.
 // 서버 응답(history_allowed)과 저장·조회 API, 아래 코드는 그대로 두어 true로 되돌리면 다시 붙는다.
 const HISTORY_UI_ENABLED = false;
-let limitReached = false;     // 오늘 질문 한도 소진 여부
+let limitReached = false;     // 오늘 AI 질문 한도 소진 안내 표시 여부(입력창 잠금 아님)
 let threadsCache = [];        // list_threads 결과
 let lastPlanContext = null;   // 직전 응답의 plan_context — 같은 대화의 후속 질문 context로만 돌려준다
 let lastAskedQuestion = "";   // v2.02.18: 직전에 Edge로 보낸 내 질문 — 같은 대화의 다음 질문에 previous_question으로 넘긴다
@@ -2057,18 +2057,23 @@ function addMessage(kind, text) {
 
 function renderRemaining(data) {
   if (!data) return;
+  // v2.02.37b 로컬 배치 39차(#1841·#1828) — 서버 계약: 일일 한도는 AI가 해석해 답하는 질문에만
+  // 차감되고, 규칙으로 바로 답하는 질문·배구지수 서비스 안내·되묻기는 차감하지 않는다.
+  // 화면은 서버가 내려준 remaining/limit을 그대로 표시만 한다(클라이언트가 1씩 빼지 않는다).
   if (typeof data.remaining !== "number") {
-    // 한도 카운터가 없는 호출자(서버 limit 0): 남은 횟수를 주장하지 않는다.
-    if (data.limit === 0) remainingBadge.textContent = "오늘 남은 질문 확인 중";
+    // remaining이 없는 응답(한도 조회 실패·카운터 없음): 이전 숫자·설명을 현재 값처럼 남기지 않는다.
+    remainingBadge.textContent = "오늘 남은 AI 질문 확인 중";
+    remainingBadge.title = "오늘 남은 AI 질문을 확인하고 있어요";
+    remainingBadge.setAttribute("aria-label", remainingBadge.title);
     return;
   }
   const limit = typeof data.limit === "number" ? data.limit : null;
   remainingBadge.textContent = limit !== null
-    ? `오늘 ${data.remaining}/${limit}`
-    : `오늘 남은 질문 ${data.remaining}회`;
+    ? `오늘 남은 AI 질문 ${data.remaining}/${limit}`
+    : `오늘 남은 AI 질문 ${data.remaining}회`;
   remainingBadge.title = limit !== null
-    ? `오늘 남은 질문 ${data.remaining}회 / ${limit}회 · 자정 KST 초기화`
-    : `오늘 남은 질문 ${data.remaining}회 · 자정 KST 초기화`;
+    ? `오늘 남은 AI 질문 ${data.remaining}회 / ${limit}회 · 자정 KST 초기화 · 규칙으로 바로 답하는 질문과 서비스 안내는 차감되지 않아요`
+    : `오늘 남은 AI 질문 ${data.remaining}회 · 자정 KST 초기화 · 규칙으로 바로 답하는 질문과 서비스 안내는 차감되지 않아요`;
   remainingBadge.setAttribute("aria-label", remainingBadge.title);
 }
 
@@ -2082,9 +2087,9 @@ function renderLimitCard() {
   if (limitView.dataset.built === "1") return;
   limitView.textContent = "";
   const heading = document.createElement("h2");
-  heading.textContent = "오늘 질문 한도를 모두 사용했습니다";
+  heading.textContent = "오늘 AI 질문 한도를 모두 사용했습니다";
   const note = document.createElement("p");
-  note.textContent = "볼리는 무료 웹 서비스의 한계 안에서 운영되어, 계정별 하루 질문 횟수에 제한이 있습니다. 한도는 한국 시간 자정에 초기화됩니다. 그전까지는 아래 지역검색과 학교 비교에서 공개 자료를 직접 확인해 주세요.";
+  note.textContent = "볼리는 무료 웹 서비스의 한계 안에서 운영되어, AI가 해석해서 답하는 질문의 하루 한도가 있습니다. 한도는 한국 시간 자정에 초기화됩니다. AI 해석이 필요 없는 질문과 배구지수 서비스 안내는 오늘도 계속 물어볼 수 있어요. 아래 지역검색과 학교 비교에서 공개 자료를 직접 확인할 수도 있습니다.";
   const actions = document.createElement("div");
   actions.className = "limit-actions";
   const searchLink = document.createElement("a");
@@ -2100,11 +2105,13 @@ function renderLimitCard() {
 }
 
 function showLimitExceeded(data) {
+  // v2.02.37b 로컬 배치 39차(#1841·#1828) — 한도 소진은 AI 해석 질문에만 해당한다.
+  // 규칙 질문·서비스 안내는 0회에서도 서버가 계속 답하므로 입력창을 잠그지 않고
+  // 안내 카드만 띄운다. AI 해석 질문의 차단 판정은 서버 429(limit_exceeded)가 맡는다.
   renderLimitCard();
   limitReached = true;
   renderRemaining(data);
   limitView.classList.remove("hidden");
-  setComposerEnabled(false);
 }
 
 /*
@@ -2150,7 +2157,20 @@ function appendDenominator(el, result) {
   }
 }
 
-function renderResult(result) {
+/* #1818 — 서버가 함께 내려준 공개 안내문(answer·result.message·message)을 최빈표 앞에 보여 준다.
+ * 비율 응답은 서버가 저장하는 답변 본문(answer_text)을 result.message로 담아 내려주지만
+ * 예전 renderResult는 템플릿 문장만 다시 조립해, "회비 금액은 조사하지 않았다" 같은
+ * 첫머리 안내가 화면에서 사라졌다. 우선순위는 최상위 answer → result.message → message이며,
+ * 안내문이 이미 최빈표 문장을 담고 있으면 중복으로 덧붙이지 않는다.
+ * 금액 안내를 붙일지(강제 참여 질문 제외)는 서버가 판단한다 — 화면은 문구를 만들지 않는다. */
+function resultAnswerMessage(data, result) {
+  const textOf = (value) => (typeof value === "string" ? value.trim() : "");
+  return (data ? textOf(data.answer) : "") ||
+    textOf(result && result.message) ||
+    (data ? textOf(data.message) : "");
+}
+
+function renderResult(result, data) {
   if (!result || result.status === "private" || result.status === "level_locked") {
     // 소표본 비공개·레벨 잠금은 서버 문구만 보여 준다(숫자를 만들지 않는다).
     const el = addMessage("bot",
@@ -2178,7 +2198,12 @@ function renderResult(result) {
     }
   }
 
-  const el = addMessage("bot", headline);
+  // #1818: 서버 공개 안내문이 있으면 최빈표(템플릿 문장) 앞에 먼저 보여 준다.
+  const notice = resultAnswerMessage(data, result);
+  const body = notice
+    ? (notice.includes(headline) ? notice : `${notice}\n\n${headline}`)
+    : headline;
+  const el = addMessage("bot", body);
   appendDenominator(el, result);
 }
 
@@ -3989,7 +4014,8 @@ function renderAssistantPayload(data, live = false, askedQuestion = "") {
   } else if (data.result && (data.status === "answered" || data.status === "tie_hold" ||
       data.status === "private" || data.status === "level_locked")) {
     // 기존 비율·목록 응답(result 있음)은 그대로 renderResult가 그린다.
-    renderResult(data.result);
+    // #1818: 최상위 answer·message도 함께 넘겨 서버 공개 안내문을 빠뜨리지 않는다.
+    renderResult(data.result, data);
   } else if (data.status === "service_answer") {
     renderServiceAnswer(data);
   } else if (data.status === "clarify") {
@@ -4135,7 +4161,7 @@ if (codeCardSkip) codeCardSkip.addEventListener("click", () => {
   pendingPersonalWelcome = false;
   markCodeCardSkipped(activeSession?.kind || "locked");
   updateCodeCard();
-  if (!limitReached) questionEl.focus();
+  questionEl.focus();
 });
 if (codeCardSubmit) codeCardSubmit.addEventListener("click", () => {
   if (!document.getElementById("beaguParticipationOverlay")) {
@@ -4276,7 +4302,7 @@ function clearConversation() {
   sending = false;
   questionEl.value = "";
   autoResizeQuestion();
-  setComposerEnabled(!!activeSession && !limitReached);
+  setComposerEnabled(!!activeSession);
   rotateWelcomeBubble();
 }
 
@@ -4375,7 +4401,7 @@ function closeHistory(restoreFocus = true) {
 function startNewConversation() {
   clearConversation();
   closeHistory(false);
-  if (!limitReached) questionEl.focus();
+  questionEl.focus();
 }
 
 historyToggle.addEventListener("click", () => {
@@ -4516,7 +4542,7 @@ function startPendingStages(pending, question) {
 async function submitQuestion(rawText) {
   const question = (rawText || "").trim();
   const session = activeSession;
-  if (!question || sending || limitReached || !session || chatView.classList.contains("hidden")) return;
+  if (!question || sending || !session || chatView.classList.contains("hidden")) return;
   const revision = conversationRevision;
   sending = true;
   setComposerEnabled(false);
@@ -4526,7 +4552,7 @@ async function submitQuestion(rawText) {
   if (tossGameIntentQuestion(question)) {
     openManualTossInChat();
     sending = false;
-    if (limitView.classList.contains("hidden")) setComposerEnabled(true);
+    setComposerEnabled(true);
     questionEl.value = "";
     autoResizeQuestion();
     questionEl.focus();
@@ -4537,7 +4563,7 @@ async function submitQuestion(rawText) {
   if (webFeedbackRequestQuestion(question)) {
     openWebFeedbackCard(question);
     sending = false;
-    if (limitView.classList.contains("hidden")) setComposerEnabled(true);
+    setComposerEnabled(true);
     questionEl.value = "";
     autoResizeQuestion();
     questionEl.focus();
@@ -4557,7 +4583,7 @@ async function submitQuestion(rawText) {
       appendMemberLostCard(pendingLegacy);
     }
     sending = false;
-    if (limitView.classList.contains("hidden")) setComposerEnabled(true);
+    setComposerEnabled(true);
     questionEl.value = "";
     autoResizeQuestion();
     questionEl.focus();
@@ -4671,7 +4697,7 @@ async function submitQuestion(rawText) {
     }
     if (status === 429 || (data && data.status === "limit_exceeded")) {
       showLimitExceeded(data);
-      addMessage("bot", "오늘 질문 한도를 모두 사용했습니다.");
+      addMessage("bot", data.message || "오늘 AI 질문 한도를 모두 사용했습니다.");
       return;
     }
     if (!data) {
@@ -4710,6 +4736,10 @@ async function submitQuestion(rawText) {
     }
     if (typeof data.remaining === "number" && data.remaining <= 0) {
       showLimitExceeded(data);
+    } else if (limitReached) {
+      // 자정이 지나 서버 remaining이 다시 양수로 돌아온 경우 등 — 안내 카드를 접는다.
+      limitReached = false;
+      limitView.classList.add("hidden");
     }
   } catch (_) {
     if (session !== activeSession || revision !== conversationRevision) return;
@@ -4722,7 +4752,7 @@ async function submitQuestion(rawText) {
     if (session !== activeSession || revision !== conversationRevision) return;
     sending = false;
     if (bollyTopbar && bollyTopbar.classList.contains("bolly-thinking")) setBollyFace("#face-hello", false);
-    if (limitView.classList.contains("hidden")) setComposerEnabled(true);
+    setComposerEnabled(true);
     questionEl.value = "";
     autoResizeQuestion();
     questionEl.focus();
@@ -5098,7 +5128,7 @@ if (todayAskButton) todayAskButton.addEventListener("click", () => {
  * ------------------------------------------------------------------ */
 async function init() {
   const revision = ++sessionRevision;
-  remainingBadge.textContent = "오늘 남은 질문 확인 중…";
+  remainingBadge.textContent = "오늘 남은 AI 질문 확인 중…";
   renderLevelSteps();
   renderUserChip();
   setHistoryAccess(false);
@@ -5155,11 +5185,11 @@ async function init() {
     syncChromeHeights();
     setHistoryAccess(session.history);
     if (typeof data.remaining === "number" && data.remaining <= 0) {
+      // 한도 소진 카드만 띄우고 입력창은 잠그지 않는다 — 규칙 질문·서비스 안내는 계속 가능.
       showLimitExceeded(data);
-    } else {
-      setComposerEnabled(true);
-      questionEl.focus();
     }
+    setComposerEnabled(true);
+    questionEl.focus();
     maybeAutoAsk();
     // v2.02.05 참여코드로 회원번호를 확인한 직후라면, 새 대화의 첫 볼리 말풍선으로 그 결과를 보여 준다.
     if (window.__memberCodeResultPending) {
