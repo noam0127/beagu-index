@@ -2115,11 +2115,11 @@ function showLimitExceeded(data) {
  *   denominator_schools   — 유효 응답 학교 수 (주 비율의 분모)
  *   excluded_tie_schools  — 동률로 판단 보류해 제외한 학교 수
  *   region_total_schools  — 지역 전체 초등학교 수
- *   response_rate_percent — 응답률(%) = denominator / region_total
+ *   response_rate_percent — 조사 결과를 확인할 수 있는 학교 비율(%) = denominator / region_total (교원 개인의 응답 비율 아님)
  * private이면 서버가 숫자를 아예 보내지 않으며, 화면도 숫자를 만들지 않는다.
  */
 function appendDenominator(el, result) {
-  // 분모 병기: 유효 응답 학교 수 + 지역 전체 학교 수 + 응답률 + 동률 제외 수
+  // 분모 병기: 유효 응답 학교 수 + 지역 전체 학교 수 + 조사 결과를 확인할 수 있는 학교 비율 + 동률 제외 수
   const parts = [];
   if (typeof result.denominator_schools === "number") {
     parts.push(`유효 응답 학교 ${result.denominator_schools}개교`);
@@ -2128,7 +2128,7 @@ function appendDenominator(el, result) {
     parts.push(`지역 전체 ${result.region_total_schools}개교`);
   }
   if (typeof result.response_rate_percent === "number") {
-    parts.push(`응답률 ${result.response_rate_percent}%`);
+    parts.push(`조사 결과를 확인할 수 있는 학교 비율 ${result.response_rate_percent}%`);
   }
   if (typeof result.excluded_tie_schools === "number" &&
       result.excluded_tie_schools > 0) {
