@@ -5489,3 +5489,44 @@ test("v317: 154회차 동작 — #1602 초등→중등 전직(전보 아님·전
   assert.ok(String(f2.message ?? "").includes("첫 학교 배치는 본인이 고르는 구조가 어느 시도에도 없어요"));
   assert.equal(f2.follow_ups?.[0]?.label, "신규 발령 집 근처 배정 시도 차이");
 });
+
+test("162회차 — 답변 위생 필터·질병 전보 부정 가드·관리자 휴식 조언 가드·과원 전보·경남 체험학습(하네스 동작)", async () => {
+  // 1) 위생 필터: AI 답변에 새어 나온 내부 노트 번호·호칭·에이전트명·회차를 걷어낸다
+  resetEdgeHarness();
+  setAssistantReply("그 말은 서로 다른 연도의 자료를 한 칸에 넣으면서 생긴 표현이에요.\n\n(석담 2026-12-28 공통 계산 #1526·1528 승인표, 닷 219, 162회차)");
+  const leak = await askEdge("백분위편집교가 무슨 말이에요? 우리 지역 공개 학교 수하고 다른 건가요?", { level: 1, aiLevel: "basic" });
+  const leakText = String(leak.data?.answer ?? "");
+  for (const bad of ["석담", "#1526", "닷 219", "162회차", "뮤즈"]) assert.equal(leakText.includes(bad), false, bad);
+  assert.ok(leakText.includes("서로 다른 연도의 자료를 한 칸에 넣으면서 생긴 표현"));
+
+  // 2) 질병 전보 부정 가드: 정반대 단정을 걷어내고 결론 문장을 채운다
+  resetEdgeHarness();
+  setAssistantReply("질병 치료를 위한 전보는 우선 배치 대상에 포함돼요.");
+  const dis = await askEdge("질병 치료 때문에 전보할 수 있나요?", { level: 1, aiLevel: "basic" });
+  const disText = String(dis.data?.answer ?? "");
+  assert.equal(disText.includes("우선 배치 대상에 포함"), false);
+  assert.ok(disText.includes("질병 치료는 전보 우대 사유가 아니에요"));
+
+  // 3) 관리자 휴식 부정 가드: 교실 대신 맡아 줄 사람을 찾아보라는 조언 문장을 걷어낸다
+  resetEdgeHarness();
+  setAssistantReply("쉬는 시간에 교실을 대신 맡아 줄 사람을 찾아보라고 안내하세요. 공간만으로는 충분하지 않아요.");
+  const rest = await askEdge("교장인데 휴게실 만들었으니 담임교사도 거기서 쉬라 하면 되죠?", { level: 1, aiLevel: "basic" });
+  const restText = String(rest.data?.answer ?? "");
+  assert.equal(restText.includes("교실을 대신 맡아 줄 사람을 찾아보라고"), false);
+  assert.ok(restText.includes("공간만으로는 충분하지 않아요"));
+
+  // 4) 과원 전보: 학급 줄면 막내가 나가요? → 희망자 우선·교육공무원법 제21조
+  resetEdgeHarness();
+  const sur = await askEdge("학급 줄면 막내가 나가요?", { level: 1, aiLevel: "basic" });
+  const surText = String(sur.data?.answer ?? "");
+  assert.ok(surText.includes("희망자를 먼저 내보내"));
+  assert.ok(surText.includes("교육공무원법 제21조"));
+
+  // 5) 경남 체험학습: 인력풀 명단 조회와 실제 배정 확정·계약은 별개
+  resetEdgeHarness();
+  const gn = await askEdge("경남에서 체험학습 안전요원을 구하기 힘든데 교육청에서 사람을 보내 주나요?", { level: 1, aiLevel: "basic" });
+  const gnText = String(gn.data?.answer ?? "");
+  assert.ok(gnText.includes("기타보조인력정보센터"));
+  assert.ok(gnText.includes("18개 교육지원청"));
+  assert.equal(gnText.includes("50명당 1명"), false);
+});

@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": 161,
- "updated_at": "2026-12-29T17:05 KST",
+ "round": 162,
+ "updated_at": "2026-12-29T17:55 KST",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -13118,8 +13118,8 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "[과원전보 — 누가 먼저 나가고",
-     "부산(2026학년도 세부기준 제8조·제12조)",
+     "[과원·폐교 전보 — 학급이 줄면 누가 나가나",
+     "부산(2026학년도 세부기준 제8조·제12조, 유·초등)",
      "장기근무자"
     ],
     "follow_ups_first_label": "부산 과원 전출 순서와 경력 합산",
@@ -13137,8 +13137,8 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "경기(2027학년도 세부기준 제13조·제17조·제18조)",
-     "현임교+전임교 근무년수 자동 합산",
+     "경기(2025학년도 기준·2026.3.1. 시행 표기)",
+     "현임교+전임교 근무년수 합산",
      "과원 선정 순서는 확인되지 않았다고 말하라"
     ],
     "follow_ups_min": 3
@@ -13155,7 +13155,7 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "전남 순천교육지원청(2024학년도 기준·현행 도 기준 대조 필요)",
+     "전남 순천교육지원청(2024학년도 기준·현행 도 기준 대조 필요, 지원청 사례)",
      "3희망까지 내신"
     ],
     "follow_ups_min": 3
@@ -27564,7 +27564,7 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "전남 순천교육지원청(2024학년도 기준·현행 도 기준 대조 필요)",
+     "전남 순천교육지원청(2024학년도 기준·현행 도 기준 대조 필요, 지원청 사례)",
      "3희망까지 내신"
     ],
     "prompt_not_includes": [
@@ -28216,7 +28216,7 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "[과원전보 — 누가 먼저 나가고"
+     "[과원·폐교 전보 — 학급이 줄면 누가 나가나"
     ],
     "prompt_not_includes": [
      "[과원·통폐합 보완 37 — 과원·통폐합은 내 잘못이 아니다: 밀려나는 순서와 경력 합산 보호의 시도 차이(뮤즈 시도 전보·교류 보완 37)]"
@@ -28236,7 +28236,7 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "전남 순천교육지원청(2024학년도 기준·현행 도 기준 대조 필요)"
+     "전남 순천교육지원청(2024학년도 기준·현행 도 기준 대조 필요, 지원청 사례)"
     ],
     "prompt_not_includes": [
      "[과원·통폐합 보완 37 — 과원·통폐합은 내 잘못이 아니다: 밀려나는 순서와 경력 합산 보호의 시도 차이(뮤즈 시도 전보·교류 보완 37)]"
@@ -56966,7 +56966,7 @@
     ],
     "prompt_not_includes": [
      "[현장 표현 배치 141 —",
-     "[관리자의 학교 개선 상담 — 휴게실 설치보다 '실제 쉴 수 있는 시간'이 더 중요할 수 있다"
+     "[관리자의 학교 개선 상담 — 휴게실 설치보다 실제 쉴 수 있는 시간과 업무 부담이 먼저다"
     ],
     "must_include": [
      "네, 2급 정교사가 한 명도 없는 학교는 2026 학교알리미 공시에서 2급 정교사 비율 0%로 잡히고, 그 0%는 결측이 아니라 '2급 정교사가 0명'이라는 실제 값이어서 평균에도 그대로 들어가요.",
@@ -57189,7 +57189,7 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "[관리자의 학교 개선 상담 — 휴게실 설치보다 '실제 쉴 수 있는 시간'이 더 중요할 수 있다"
+     "[관리자의 학교 개선 상담 — 휴게실 설치보다 실제 쉴 수 있는 시간과 업무 부담이 먼저다"
     ],
     "prompt_not_includes": [
      "[2급 정교사 비율 0%는 결측이 아니라 실제 값이고 평균에도 들어간다",
@@ -57198,7 +57198,7 @@
     "must_include": [
      "휴게실을 만든 것부터 좋은 출발이에요 — 다만 쉬고 싶을 때 교실을 비울 수 있는지, 실제로 쉴 수 있는 시간이 있는지가 더 중요할 수 있어요.",
      "우선 선생님들이 언제 쉬기 어려운지 익명으로 의견을 받아 보세요 — 익명 의견은 자발적으로 받고, 공개하거나 제출을 강제하거나 개별 교사를 식별하는 방식은 피해야 해요.",
-     "쉬는 시간에 민원 전화와 학생 돌봄이 한 사람에게 몰리는지, 업무를 나눌 방법이 있는지도 함께 살펴보면 좋겠습니다.",
+     "쉬는 시간에 민원 전화 응대와 행정 요청이 한 사람에게 몰리는지, 업무를 나눌 방법이 있는지도 함께 살펴보면 좋겠습니다.",
      "동료 교사에게 일이 더 몰리지 않도록 교직원과 협의해 작은 변화를 먼저 시도하고, 이후 같은 질문으로 실제 쉴 수 있는 시간이 늘었는지 확인해 보세요.",
      "휴게실을 만들었다는 사실만으로 휴식 문제가 해결됐다고 볼 수는 없어요 — 시설 유무만을 성공 조건으로 두지 마세요."
     ],
@@ -57217,7 +57217,7 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "[관리자의 학교 개선 상담 — 휴게실 설치보다 '실제 쉴 수 있는 시간'이 더 중요할 수 있다"
+     "[관리자의 학교 개선 상담 — 휴게실 설치보다 실제 쉴 수 있는 시간과 업무 부담이 먼저다"
     ],
     "must_include": [
      "휴게실을 만든 것부터 좋은 출발이에요 — 다만 쉬고 싶을 때 교실을 비울 수 있는지, 실제로 쉴 수 있는 시간이 있는지가 더 중요할 수 있어요.",
@@ -57238,7 +57238,7 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "[관리자의 학교 개선 상담 — 휴게실 설치보다 '실제 쉴 수 있는 시간'이 더 중요할 수 있다"
+     "[관리자의 학교 개선 상담 — 휴게실 설치보다 실제 쉴 수 있는 시간과 업무 부담이 먼저다"
     ],
     "must_include": [
      "휴게실을 만든 것부터 좋은 출발이에요 — 다만 쉬고 싶을 때 교실을 비울 수 있는지, 실제로 쉴 수 있는 시간이 있는지가 더 중요할 수 있어요.",
@@ -57259,7 +57259,7 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "[관리자의 학교 개선 상담 — 휴게실 설치보다 '실제 쉴 수 있는 시간'이 더 중요할 수 있다"
+     "[관리자의 학교 개선 상담 — 휴게실 설치보다 실제 쉴 수 있는 시간과 업무 부담이 먼저다"
     ],
     "must_include": [
      "동료 교사에게 일이 더 몰리지 않도록 교직원과 협의해 작은 변화를 먼저 시도하고, 이후 같은 질문으로 실제 쉴 수 있는 시간이 늘었는지 확인해 보세요.",
@@ -57281,11 +57281,11 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "[관리자의 학교 개선 상담 — 휴게실 설치보다 '실제 쉴 수 있는 시간'이 더 중요할 수 있다"
+     "[관리자의 학교 개선 상담 — 휴게실 설치보다 실제 쉴 수 있는 시간과 업무 부담이 먼저다"
     ],
     "must_include": [
      "우선 선생님들이 언제 쉬기 어려운지 익명으로 의견을 받아 보세요 — 익명 의견은 자발적으로 받고, 공개하거나 제출을 강제하거나 개별 교사를 식별하는 방식은 피해야 해요.",
-     "쉬는 시간에 민원 전화와 학생 돌봄이 한 사람에게 몰리는지, 업무를 나눌 방법이 있는지도 함께 살펴보면 좋겠습니다.",
+     "쉬는 시간에 민원 전화 응대와 행정 요청이 한 사람에게 몰리는지, 업무를 나눌 방법이 있는지도 함께 살펴보면 좋겠습니다.",
      "동료 교사에게 일이 더 몰리지 않도록 교직원과 협의해 작은 변화를 먼저 시도하고, 이후 같은 질문으로 실제 쉴 수 있는 시간이 늘었는지 확인해 보세요."
     ],
     "follow_ups_first_label": "쉬는 시간 업무 나누기",
@@ -57303,7 +57303,7 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_not_includes": [
-     "[관리자의 학교 개선 상담 — 휴게실 설치보다 '실제 쉴 수 있는 시간'이 더 중요할 수 있다"
+     "[관리자의 학교 개선 상담 — 휴게실 설치보다 실제 쉴 수 있는 시간과 업무 부담이 먼저다"
     ],
     "daily_used": 0
    }
@@ -57318,7 +57318,7 @@
     "status": "service_answer",
     "intent": "service_faq",
     "prompt_not_includes": [
-     "[관리자의 학교 개선 상담 — 휴게실 설치보다 '실제 쉴 수 있는 시간'이 더 중요할 수 있다"
+     "[관리자의 학교 개선 상담 — 휴게실 설치보다 실제 쉴 수 있는 시간과 업무 부담이 먼저다"
     ],
     "must_include": [
      "실제로 쓸 수 있는지"
@@ -57340,7 +57340,7 @@
      "[교장·교감 변경 예정 —"
     ],
     "prompt_not_includes": [
-     "[관리자의 학교 개선 상담 — 휴게실 설치보다 '실제 쉴 수 있는 시간'이 더 중요할 수 있다"
+     "[관리자의 학교 개선 상담 — 휴게실 설치보다 실제 쉴 수 있는 시간과 업무 부담이 먼저다"
     ],
     "follow_ups_first_label": "관리자 변경 예정 학교",
     "daily_used": 0
@@ -59173,8 +59173,8 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "[관리자의 학교 개선 상담 — 휴게실 설치보다 '실제 쉴 수 있는 시간'이 더 중요할 수 있다",
-     "⑪ 닷 훈련 200 보완"
+     "[관리자의 학교 개선 상담 — 휴게실 설치보다 실제 쉴 수 있는 시간과 업무 부담이 먼저다",
+     "쉬는 시간에 담임이 교실을 지켜야 하는 상황"
     ],
     "must_include": [
      "쉬는 시간에도 아이들을 살피고 다음 수업을 준비하다 보면 교실을 비우기 어려워요 — 휴게실이 있다고 해서 담임 선생님이 실제로 쉴 수 있는 건 아니에요.",
@@ -59199,11 +59199,11 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "[관리자의 학교 개선 상담 — 휴게실 설치보다 '실제 쉴 수 있는 시간'이 더 중요할 수 있다",
-     "⑪ 닷 훈련 200 보완"
+     "[관리자의 학교 개선 상담 — 휴게실 설치보다 실제 쉴 수 있는 시간과 업무 부담이 먼저다",
+     "쉬는 시간에 담임이 교실을 지켜야 하는 상황"
     ],
     "must_include": [
-     "공간만으로는 충분하지 않아요 — 담임은 쉬는 시간에도 아이들을 살펴야 하는 경우가 많고, 따로 교실을 맡는 인력이 있다고 전제할 수 없어요. 학생 안전을 지키면서 쉬는 시간에 중첩되는 업무를 줄일 수 있는지 교직원과 의논해 보세요 — 별도 돌봄이나 대체 인력은 실제 지원 가능 여부를 확인해야 해요.",
+     "공간만으로는 충분하지 않아요 — 담임은 쉬는 시간에도 아이들을 살펴야 하는 경우가 많고, 따로 교실을 맡는 인력이 있다고 전제할 수 없어요. 학생 안전을 지키면서 쉬는 시간에 중첩되는 업무를 줄일 수 있는지 교직원과 의논해 보세요.",
      "쉬는 시간에도 아이들을 살피고 다음 수업을 준비하다 보면 교실을 비우기 어려워요 — 휴게실이 있다고 해서 담임 선생님이 실제로 쉴 수 있는 건 아니에요."
     ],
     "follow_ups_first_label": "쉬는 시간 담임 부담 조정",
@@ -59222,7 +59222,7 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "[관리자의 학교 개선 상담 — 휴게실 설치보다 '실제 쉴 수 있는 시간'이 더 중요할 수 있다"
+     "[관리자의 학교 개선 상담 — 휴게실 설치보다 실제 쉴 수 있는 시간과 업무 부담이 먼저다"
     ],
     "must_include": [
      "쉬는 시간에도 아이들을 살피고 다음 수업을 준비하다 보면 교실을 비우기 어려워요 — 휴게실이 있다고 해서 담임 선생님이 실제로 쉴 수 있는 건 아니에요."
@@ -70711,6 +70711,415 @@
      "배치 158"
     ],
     "follow_ups_first_label": "교외 순찰·행정실 자유·급식 불만"
+   }
+  },
+  {
+   "id": "R162_PERCENT_TERM_V2",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1728 — 용어 설명: 내부 출처 노출·감정 추정 제거, 뜻부터 명료하게",
+   "question": "백분위편집교가 무슨 말이에요? 우리 지역 공개 학교 수하고 다른 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "「백분위·편집 교」 내부 용어 해설",
+     "감정 추정 문장(질문자의 감정을 짐작하는 말)이나 공감 문장 없이",
+     "내부 협업 노트 번호(#숫자)·내부 이름·회차를 괄호 출처로 절대 적지 않는다"
+    ],
+    "prompt_not_includes": [
+     "#1526",
+     "#1706",
+     "석담 2026-12-28",
+     "닷 219"
+    ],
+    "must_include": [
+     "서로 다른 연도의 자료를 한 칸에 넣으면서 생긴 표현",
+     "전국 비교 결과가 있는 학교 수",
+     "공개용 조사 결과가 확정된 학교 수",
+     "참여 학교 수와는 다른 집합",
+     "학교별 응답 수(건수)는 응답자 보호를 위해 공개하지 않아요"
+    ],
+    "must_not_include": [
+     "헷갈리실 만해요",
+     "답답하셨겠어요",
+     "석담",
+     "#1526",
+     "뮤즈",
+     "162회차"
+    ],
+    "follow_ups_first_label": "용어 세 가지 차이",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_TERM_LEAK_FILTER",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1728 — AI 답변에 내부 노트 번호·호칭·에이전트명이 괄호 출처로 새도 출력 위생 필터가 걷어낸다",
+   "question": "백분위편집교가 무슨 말이에요? 우리 지역 공개 학교 수하고 다른 건가요?",
+   "assistant_reply": "그 말은 서로 다른 연도의 자료를 한 칸에 넣으면서 생긴 표현이에요.\n\n(석담 2026-12-28 공통 계산 #1526·1528 승인표, 대구 최종 #1706 명칭 기준, 닷 219 — 2026-12-29 확인)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "must_include": [
+     "서로 다른 연도의 자료를 한 칸에 넣으면서 생긴 표현"
+    ],
+    "must_not_include": [
+     "석담",
+     "#1526",
+     "#1706",
+     "닷 219",
+     "공유 노트",
+     "편집 노트",
+     "162회차",
+     "뮤즈"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_DISEASE_CLAIM_GUARD",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1722 — 질병 전보 정반대 단정(「우선 배치 대상에 포함」·「병원 인근 배치 보장」)을 부정 가드가 걷어내고 결론을 채운다",
+   "question": "질병 치료 때문에 전보할 수 있나요?",
+   "assistant_reply": "질병 치료를 위한 전보는 우선 배치 대상에 포함돼요. 병원 인근 배치도 보장돼요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "질병·치료와 전보·교류 — 질병 치료만으로는 전보 우선 배치(우대) 대상이 아니다",
+     "네 가지를 구분해 답하라",
+     "해외 파견·유학 문단이나 해외 관련 후속 칩을 붙이지 않는다"
+    ],
+    "must_include": [
+     "질병 치료는 전보 우대 사유가 아니에요",
+     "제18조제5항",
+     "장애교원·다자녀·장애자녀 양육 교원",
+     "질병과 전보는 네 가지를 나눠 보면 좋아요"
+    ],
+    "must_not_include": [
+     "우선 배치 대상에 포함",
+     "병원 인근 배치도 보장"
+    ],
+    "follow_ups_first_label": "관내 전보인지 시도교류인지",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_DISEASE_VARIANTS",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1722 — 변형 확장: 「아픈데 병원 가까운 학교로 옮길 수 있나요?」도 질병 전보 규칙 경로로",
+   "question": "아픈데 병원 가까운 학교로 옮길 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "질병·치료와 전보·교류 — 질병 치료만으로는 전보 우선 배치(우대) 대상이 아니다"
+    ],
+    "must_include": [
+     "질병 치료는 전보 우대 사유가 아니에요",
+     "병명·진단명·병원명·장애 등록 여부는 여기서 말씀하지 않으셔도 돼요",
+     "관내 전보인지",
+     "시도교류인지"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_DISEASE_OVERSEAS_GUARD",
+   "group": "round162",
+   "level": 1,
+   "prev": "재외한국학교 다녀오면 승진 가산점 있나요?",
+   "source": "162회차 #1722 — 직전 질문이 해외 파견이어도 질병 전보 질문에는 해외 파견 문단·칩을 붙이지 않는다",
+   "question": "병원 치료 때문에 병원 가까운 학교로 전보를 우선 받을 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "해외로 가는 세 길"
+    ],
+    "prompt_includes": [
+     "질병·치료와 전보·교류 — 질병 치료만으로는"
+    ],
+    "must_not_include": [
+     "해외로 가는 길은 세 가지예요"
+    ],
+    "follow_ups_first_label": "관내 전보인지 시도교류인지",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_ADMIN_REST_V2",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1721 — 관리자 휴식 상담: 휴게실 꾸미기보다 수업 뒤 업무·제출 기한·교직원회의 겹침부터 검토",
+   "question": "교사 휴게실이 있는데도 쉬기 어렵다는 선생님들이 많아요. 교장으로서 어떻게 바꿀까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "관리자의 학교 개선 상담 — 휴게실 설치보다 실제 쉴 수 있는 시간과 업무 부담이 먼저다",
+     "담임교사에게 쉬는 시간에 교실을 대신 맡아 줄 사람을 찾아보라는 식의 비현실적·당연한 조언을 하지 않는다",
+     "불필요한 학생 돌봄 설명을 덧붙이지 않고"
+    ],
+    "must_include": [
+     "휴게실을 더 꾸미기보다, 선생님들이 수업을 마친 뒤에도 급한 업무에 쫓기는 일이 있는지 먼저 살펴보면 좋겠어요 — 교직원회의나 제출 기한이 겹치는지, 꼭 필요한 업무인지부터 함께 검토하고 줄이거나 옮길 수 있는 일을 정해 보세요."
+    ],
+    "must_not_include": [
+     "교실을 대신 맡아 줄 사람을 찾아보세요",
+     "별도 돌봄이나 대체 인력은 실제 지원 가능 여부를 확인해야 해요"
+    ],
+    "follow_ups_first_label": "쉴 때 어려운 점 묻는 법",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_ADMIN_REST_UNREALISTIC_GUARD",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1721 — 「쉬는 시간에 교실을 대신 맡아 줄 사람을 찾아보라」는 조언 문장을 부정 가드가 걷어낸다",
+   "question": "교장인데 휴게실 만들었으니 담임교사도 거기서 쉬라 하면 되죠?",
+   "assistant_reply": "쉬는 시간에 교실을 대신 맡아 줄 사람을 찾아보라고 안내하세요. 공간만으로는 충분하지 않아요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "must_not_include": [
+     "교실을 대신 맡아 줄 사람을 찾아보라고"
+    ],
+    "must_include": [
+     "공간만으로는 충분하지 않아요"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_SURPLUS_MAKNAE",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1723 — 「학급 줄면 막내가 나가요?」는 틀린 답: 희망자 우선 공통 + 교육공무원법 제21조·임용령 제13조의3 제9항",
+   "question": "학급 줄면 막내가 나가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "과원·폐교 전보 — 학급이 줄면 누가 나가나",
+     "평택교육지원청 세부원칙 제15조",
+     "교육공무원임용령 제13조의3 제9항"
+    ],
+    "must_include": [
+     "희망자를 먼저 내보내",
+     "교육공무원법 제21조",
+     "정원 변경",
+     "제13조의3 제9항"
+    ],
+    "must_not_include": [
+     "막내가 먼저 나간다"
+    ],
+    "follow_ups_first_label": "학급 줄면 누가 먼저 나가나",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_SURPLUS_BUSAN_V2",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1723 — 부산 과원: 희망자 우선·경합 시 장기근무자→다경력→생년월일 빠른 자, 동급지 이하·전임교 경력 합산 1회",
+   "question": "부산에서 학급이 줄면 누가 먼저 나가나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "부산(2026학년도 세부기준 제8조·제12조, 유·초등)"
+    ],
+    "must_include": [
+     "희망자 우선",
+     "장기근무자",
+     "동급지 이하",
+     "전임교 경력 합산"
+    ],
+    "follow_ups_first_label": "부산 과원 전출 순서와 경력 합산",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_SURPLUS_GYEONGGI_V2",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1723 — 경기·평택 평택교육지원청 제15조: 현임교+전임교 근무년수 합산, 경합에도 우선 전보 + 1·2·3희망",
+   "question": "경기 평택에서 폐교로 과원이 되면 어떻게 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "경기(2025학년도 기준·2026.3.1. 시행 표기)",
+     "평택교육지원청 세부원칙 제15조"
+    ],
+    "must_include": [
+     "현임교+전임교 근무년수",
+     "평택교육지원청",
+     "1·2·3희망"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_SURPLUS_SUNCHEON",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1723 — 전남 순천(2024학년도 기준): 희망자 우선→장기근속자→생년월일 늦은 자(연소자), 정년 1년 이내 예외, 월 0.6점·상한 14.4점",
+   "question": "순천에서 학급감축 과원이면 생년월일 늦은 사람이 먼저 나가나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "전남 순천교육지원청(2024학년도 기준·현행 도 기준 대조 필요, 지원청 사례)"
+    ],
+    "must_include": [
+     "생년월일이 늦은 자",
+     "0.6점",
+     "14.4점",
+     "정년 1년 이내"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_SURPLUS_IKSSAN",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1723 — 전북 익산(2021.3.1. 시행 구본): 동일교 최근 5년 가산점에 직전 근무교 합산, 학기 중 이동 가능",
+   "question": "익산에서 과원으로 옮기면 가산점 최근 5년이 어떻게 합산되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "전북 익산(2021.3.1. 시행 구본·현행 재확인 필요)"
+    ],
+    "must_include": [
+     "익산",
+     "최근 5년",
+     "합산"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_SURPLUS_UNKNOWN_REGION",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1723 — 제주·서울·광주 등 나머지 시도 과원 전용 순서는 미확인 유지(단정 금지)",
+   "question": "제주에서 학급이 줄어 과원이 되면 누가 먼저 나가나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "must_include": [
+     "과원 전용 순서를 확인하지 못했어요"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_SURPLUS_GWANGJU_GUARD",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1723 겹침 가드 — 광주 경력점 48점 질문은 과원 전보 규칙에 가로채이지 않는다",
+   "question": "광주 학급 감축 정원 조정 전보 경력점 48점이 뭔가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_not_includes": [
+     "과원·폐교 전보 — 학급이 줄면 누가 나가나"
+    ],
+    "prompt_includes": [
+     "광주 2027 정원 조정 전보 경력점 48점은"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_GYEONGNAM_AID",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1725 — 경남 체험학습 보조인력: 기타보조인력정보센터 18개 교육지원청 인력풀, 명단 조회와 실제 배정 확정·계약은 별개",
+   "question": "경남에서 체험학습 안전요원을 구하기 힘든데 교육청에서 사람을 보내 주나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "경남 체험학습 보조인력 — 인력풀 명단 조회와 실제 배정 확정·계약·비용 부담은 별개다"
+    ],
+    "prompt_not_includes": [
+     "체험학습 안전요원·보조인력 지역별 지원 — 부산·대전·그 외 시도"
+    ],
+    "must_include": [
+     "기타보조인력정보센터",
+     "18개 교육지원청",
+     "실제 배정 확정",
+     "계약 전"
+    ],
+    "must_not_include": [
+     "50명당 1명",
+     "대구학교지원센터"
+    ],
+    "follow_ups_first_label": "경남 보조인력 명단 조회",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_GYEONGNAM_NAMES",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1725 — 경남 체험학습 보조인력 명단 조회 질문도 경남 경로로(학교 기관 계정 조회)",
+   "question": "경남 체험학습 보조인력 명단은 어떻게 조회하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "prompt_includes": [
+     "경남 체험학습 보조인력 —"
+    ],
+    "must_include": [
+     "기타보조인력정보센터",
+     "학교 기관 계정"
+    ],
+    "follow_ups_first_label": "경남 보조인력 명단 조회",
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R162_GYEONGNAM_DATE",
+   "group": "round162",
+   "level": 1,
+   "source": "162회차 #1725 — 경남 인력풀 명단에 있다고 원하는 날짜 배정이 확정되는 것은 아니다(계약 전 확인)",
+   "question": "경남 체험학습 안전요원 명단에 있으면 날짜에 바로 배정되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "must_include": [
+     "실제 배정 확정",
+     "계약 전"
+    ],
+    "follow_ups_first_label": "날짜 배정 확정·계약은 별개",
+    "daily_used": 0
    }
   }
  ]
