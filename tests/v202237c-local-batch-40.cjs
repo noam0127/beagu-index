@@ -84,7 +84,7 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
   const args1 = { directory, basics, historyIndex, history: { schema: 1, paused: true, schools: [], regions: [] }, level: 1, seed: 'x', rows: ids.map((id) => ({ id, name: EXT.schools[id].name, region: EXT.schools[id].region, office: EXT.schools[id].office })), promotionExtended: EXT.schools };
   const t1 = schoolTopics(args1, core);
   const byId = (list, id) => list.find((t) => t.id === id);
-  check('model Lv.1: 연구 141 · 교육실습 38 · 전체 496', byId(t1, 'school-promotion-research')?.entries.length === 141 && byId(t1, 'school-promotion-practicum')?.entries.length === 38 && byId(t1, 'school-promotion-extended')?.entries.length === 496);
+  check('model Lv.1: 연구 182 · 교육실습 69 · 전체 576 (배치 42차 서울·대전 80교 병합 뒤)', byId(t1, 'school-promotion-research')?.entries.length === 182 && byId(t1, 'school-promotion-practicum')?.entries.length === 69 && byId(t1, 'school-promotion-extended')?.entries.length === 576);
   const t0 = schoolTopics({ ...args1, level: 0 }, core).map((t) => t.id);
   check('model Lv.0: 연구·교육실습·확장 행 없음', !t0.includes('school-promotion-research') && !t0.includes('school-promotion-practicum') && !t0.includes('school-promotion-extended'));
 }
