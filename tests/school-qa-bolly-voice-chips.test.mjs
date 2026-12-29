@@ -3204,7 +3204,7 @@ test("113회차 공유 노트 839·844·845: 규모 지식카드·순위부터 �
   const t2b = String(r2b.data.message ?? "");
   assert.ok(t2b.includes("개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"));
   assert.ok(t2b.includes("2026 조사에 참여해 배구공 100개를 모으면 되고"));
-  assert.ok(t2b.includes("적립코드로는 열리지 않아요"));
+  assert.ok(t2b.includes("적립코드로는 Lv.1이 열리지 않아요"));
   assert.ok(t2b.includes("지역·전국 통계"));
   assert.equal(t2b.includes("역대 백분위 평균"), false);
   assert.equal(t2b.includes("어떤 기준으로 보고 싶으세요?"), false);
@@ -3216,7 +3216,7 @@ test("113회차 공유 노트 839·844·845: 규모 지식카드·순위부터 �
   const t3 = String(r3.data.message ?? "");
   assert.ok(t3.includes("개인회원 Lv.1 이상이면 열려요"));
   assert.ok(t3.includes("2026 조사에 참여해 배구공 100개를 모으면 되고"));
-  assert.ok(t3.includes("적립코드로는 열리지 않아요"));
+  assert.ok(t3.includes("적립코드로는 Lv.1이 열리지 않아요"));
   assert.ok(t3.includes("개인회원 번호로 로그인한 뒤 Lv.1 이상이어야 열려요"));
   // ④ 114회차 — 소표본 공개 원칙 원복: 유효 응답 3개교여도 경고 고정 문장 없이 분모·응답률만 병기
   resetEdgeHarness();

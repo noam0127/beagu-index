@@ -3158,7 +3158,7 @@ test("103회차 소스 계약: 공유 노트 620·625(샤워·수유·체력단�
     "이미 누적 200개 이상이거나 적립코드를 이미 사용했다면 추가 적립은 없어요",
     "기준은 누적 획득 배구공 수라서",
     "등록 후 화면에 표시되는 결과를 확인해 주세요",
-    "(적립코드로는 열리지 않아요 — 적립코드는 Lv.1이 아니라 Lv.2 기준인 누적 200개까지 부족분만 적립하는 별도 경로예요)",
+    "(적립코드로는 Lv.1이 열리지 않아요 — 적립코드는 Lv.1 설문 요건을 대신하지 않고 Lv.2 기준인 누적 200개까지 부족분만 적립하는 별도 경로예요)",
   ]) assert.ok(core.includes(marker), marker);
   assert.equal(core.includes("확정 전이에요"), false);
 });
@@ -3887,7 +3887,7 @@ test("113회차 #845 정오 게이트 — 기관보고서 필수 문구는 정�
     globalThis.Deno = { env: { get: (k) => (k === "QA_POLICY_NOW" ? "2026-12-27T11:59:59+09:00" : null) } };
     const pre = institutionReportRequirementLine();
     assert.ok(pre.includes("2026 조사에 참여해 배구공 100개를 모으면 되고"));
-    assert.ok(pre.includes("적립코드로는 열리지 않아요"));
+    assert.ok(pre.includes("적립코드로는 Lv.1이 열리지 않아요"));
     assert.ok(pre.includes("개인회원 번호로 로그인한 뒤 Lv.1 이상이어야 열려요"));
     globalThis.Deno = { env: { get: (k) => (k === "QA_POLICY_NOW" ? "2026-12-27T12:00:00+09:00" : null) } };
     const post = institutionReportRequirementLine();
@@ -3987,7 +3987,7 @@ test("114회차 개별 학교 Lv.1 잠금 정오 게이트 — 잠금 안내의 
     assert.ok(pre.includes("개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"));
     assert.ok(pre.includes("2025 공개 배구지수 백분위, 연도별 조사 참여 여부는 레벨과 관계없이 공개 정보예요"));
     assert.ok(pre.includes("2026 조사에 참여해 배구공 100개를 모으면 되고"));
-    assert.ok(pre.includes("적립코드로는 열리지 않아요"));
+    assert.ok(pre.includes("적립코드로는 Lv.1이 열리지 않아요"));
     assert.equal(pre.includes("흔들릴 수 있어요"), false);
     globalThis.Deno = { env: { get: (k) => (k === "QA_POLICY_NOW" ? "2026-12-27T12:00:00+09:00" : null) } };
     const post = individualSchoolLockedMessage();
