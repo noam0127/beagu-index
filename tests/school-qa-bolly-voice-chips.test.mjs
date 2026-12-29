@@ -5530,3 +5530,105 @@ test("162회차 — 답변 위생 필터·질병 전보 부정 가드·관리자
   assert.ok(gnText.includes("18개 교육지원청"));
   assert.equal(gnText.includes("50명당 1명"), false);
 });
+
+test("163회차 — provenance 차단·전보 다투기 3길·평균 근접 보기 vs 최빈 보기·배치 159·경남 2025 Q04 가드(하네스 동작)", async () => {
+  // 1) provenance: 출처·검수 질문은 공개 자료 성격으로만 답하고, 최종 본문·후속 칩의 내부 출처는 걷어낸다
+  resetEdgeHarness();
+  setAssistantReply("볼리는 법령 원문과 교육청 공개 인사기준을 바탕으로 답해요. 기준연도와 분모(n)도 함께 밝혀요.\n\n(석담 2026-12-28 공유 노트 #1728, 뮤즈 219회차, 닷 223, CAREER_PROVENANCE_RE, b159_manager_mood_leave)");
+  const prov = await askEdge("출처가 뭐예요?", { level: 1, aiLevel: "basic" });
+  const provText = String(prov.data?.answer ?? "");
+  for (const bad of ["석담", "#1728", "뮤즈", "닷 223", "공유 노트", "CAREER_", "b159_manager_mood_leave"]) assert.equal(provText.includes(bad), false, bad);
+  assert.ok(provText.includes("법령 원문"));
+  assert.ok(getAssistantSystems().join("\n").includes("출처·학습 경로 질문 — 공개 자료 성격으로만 답한다"));
+  assert.ok(prov.data?.follow_ups?.every((f) => !/(?:석담|뮤즈|#\d|회차)/.test(`${f.label} ${f.question}`)));
+  assert.ok(prov.data?.follow_ups?.[0]?.label?.includes("법령·인사기준 확인 경로"));
+
+  resetEdgeHarness();
+  setAssistantReply("공개된 기준과 원문을 거쳐 확인 절차를 마쳤어요. 확인 범위 밖은 확인되지 않았다고 안내해요.");
+  const rev = await askEdge("누가 검수했어요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(rev.data?.answer ?? "").includes("개인·팀 이름 대신"));
+
+  // 1-2) 위생 필터: 후속 칩 라벨·질문과 이동 칩 라벨까지 정제, 공개 근거(조항·시행일·연도·n·표·문항)는 보존
+  const mod = await import("../supabase/functions/beagu-school-qa-v1/index.ts");
+  const publicEvidence = "교육공무원법 제49조(2022.3.1. 시행), 2025 Q05, 표 3, 문항 12, n=1,234";
+  assert.equal(mod.sanitizePublicAnswerText(publicEvidence), publicEvidence);
+  const payload = {
+    answer: "볼리는 공개 자료를 근거로 답해요(석담 2026-12-28 #1728, 162회차).",
+    title: "볼리 상담 (#1706)",
+    follow_ups: [
+      { id: "counsel_1", label: "법령·시행일 확인 (#1706)", question: "근거 조항은? (뮤즈 219회차)" },
+      { id: "counsel_2", label: "#1728", question: "#1526" },
+      { id: "counsel_3", label: "기준연도 확인", question: "기준연도는 언제인가요?" },
+    ],
+    answer_links: [{ label: "공개 기준 (#1706)", href: "/x" }],
+  };
+  assert.equal(mod.sanitizePublicAnswerPayload(payload), true);
+  const dumped = JSON.stringify(payload);
+  for (const bad of ["석담", "#1728", "#1706", "#1526", "뮤즈", "162회차"]) assert.equal(dumped.includes(bad), false, bad);
+  assert.ok(payload.follow_ups.some((f) => f.label === "법령·시행일 확인"));
+  assert.ok(payload.follow_ups.some((f) => f.label === "기준연도 확인"));
+  assert.equal(payload.follow_ups.some((f) => f.label === "" || f.question === ""), false);
+  assert.ok(payload.title === "볼리 상담");
+  assert.ok(payload.answer_links[0].label === "공개 기준");
+
+  // 2) 전보 결과가 부당할 때 다투는 세 길 — 고충심사(기속력 없음)·소청심사(안 날부터 30일, 기속)·인사 담당 확인
+  resetEdgeHarness();
+  setAssistantReply("많이 속상하셨겠어요. 기준 적용에 문제가 있다면 확인해 볼 길이 있어요. 차분히 짚어 드릴게요.");
+  const disp = await askEdge("전보 결과가 부당하면 어디에 다투나요?", { level: 1, aiLevel: "basic" });
+  const dispText = String(disp.data?.answer ?? "");
+  for (const need of ["인사 담당", "고충심사", "소청심사", "제49조", "안 날부터 30일", "기속력", "60일", "30일 연장", "구제조치 30일", "행정소송 30일", "발표일(안 날)"]) assert.ok(dispText.includes(need), need);
+  assert.equal(dispText.includes("90일"), false);
+  assert.ok(getAssistantSystems().join("\n").includes("전보 결과가 부당할 때 다투는 세 길"));
+  assert.ok(disp.data?.follow_ups?.[0]?.label?.includes("소청심사 30일은 언제부터?"));
+  // 겹침 가드: 질병 전보 문맥과 전보 결과 확인 경로는 다투기 규칙에 붙지 않는다
+  resetEdgeHarness();
+  setAssistantReply("질병 전보는 일반 전보와 기준이 달라요. 소속 시도 인사기준에서 조항을 확인해 보세요.");
+  await askEdge("질병 치료 때문에 전보할 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(getAssistantSystems().join("\n").includes("전보 결과가 부당할 때 다투는 세 길"), false);
+  assert.equal(getAssistantSystems().join("\n").includes("질병 치료 전보는 우선 배치 대상"), true);
+  resetEdgeHarness();
+  setAssistantReply("전보 결과는 직급과 전보 종류에 따라 확인 경로가 갈려요 — 평교사 청간전보는 교육청 홈페이지가 아니라 내부망에 올라요.");
+  const resCheck = await askEdge("전보 결과는 어디서 확인하나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(resCheck.data?.follow_ups?.[0]?.label?.includes("전보 결과 확인 경로"));
+  assert.equal(getAssistantSystems().join("\n").includes("전보 결과가 부당할 때 다투는 세 길"), false);
+
+  // 3) 평균점수에 가장 가까운 보기 ≠ 실제 가장 많이 선택한 보기(최빈 보기)
+  resetEdgeHarness();
+  setAssistantReply("꼭 그렇지는 않아요. 평균에 가장 가까운 보기는 표시일 뿐이에요.");
+  const near = await askEdge("평균에 가까운 보기가 2회면 선생님들이 2회를 제일 많이 답했다는 뜻이죠?", { level: 1, aiLevel: "basic" });
+  const nearText = String(near.data?.answer ?? "");
+  for (const need of ["꼭 그렇지는 않아요", "1,1,4,4,4", "평균은 2.8", "3점(2회)", "4점(3회 이상", "60%", "동점 최빈값", "원래 보기"]) assert.ok(nearText.includes(need), need);
+  assert.ok(getAssistantSystems().join("\n").includes("평균점수에 가장 가까운 보기 ≠ 실제 가장 많이 선택한 보기"));
+  assert.ok(near.data?.follow_ups?.[0]?.label?.includes("실제 최다 보기는 어떻게 보나요?"));
+  // 겹침 가드: #1348 순서척도 평균·#1357 두 최빈 보기 결합 규칙은 유지
+  resetEdgeHarness();
+  setAssistantReply("그 점수는 순서척도 변환값이에요. 3회 이상은 같은 보기에 뭉쳐 있어서 평균 점수에서 1을 빼서 실제 횟수로 확정할 수 없어요.");
+  await askEdge("교외활동 평균점수가 3점 넘으면 1년에 3번 넘게 나간다는 뜻인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(getAssistantSystems().join("\n").includes("평균점수에 가장 가까운 보기 ≠ 실제 가장 많이 선택한 보기"), false);
+  resetEdgeHarness();
+  setAssistantReply("각 문항에서 가장 많이 고른 보기가 그 두 가지라는 뜻일 뿐, 둘을 함께 고른 선생님이 몇 명인지는 개인별 응답을 연결해야 알 수 있어요.");
+  const mode = await askEdge("두 문항에서 가장 많이 고른 보기를 합치면 그 두 응답을 함께 한 교사 수인가요?", { level: 1, aiLevel: "basic" });
+  assert.ok(mode.data?.follow_ups?.[0]?.label?.includes("두 최빈 보기 결합과 교차표"));
+  assert.equal(getAssistantSystems().join("\n").includes("평균점수에 가장 가까운 보기 ≠ 실제 가장 많이 선택한 보기"), false);
+
+  // 4) 경남 체험학습 보조인력 질문에 섞인 무관한 2025 Q04 문장을 걷어낸다
+  resetEdgeHarness();
+  setAssistantReply("경남 기타보조인력정보센터에서 볼 수 있어요. 참고로 교외체험학습 횟수(2025 Q04)는 평균 2.1회예요. 날짜 배정 확정과 계약은 별개예요.");
+  const gn = await askEdge("경남에서 체험학습 안전요원 명단 조회는 어떻게 하나요?", { level: 1, aiLevel: "basic" });
+  const gnText = String(gn.data?.answer ?? "");
+  assert.equal(gnText.includes("2025 Q04"), false);
+  assert.equal(gnText.includes("교외체험학습 횟수"), false);
+  assert.ok(gnText.includes("기타보조인력정보센터"));
+  assert.ok(getAssistantSystems().join("\n").includes("체험학습 보조인력 질문에서 횟수 문항 언급 금지"));
+
+  // 5) 🧠 배치 159 — 현장 표현 mustSay·프롬프트·후속 칩 b159
+  resetEdgeHarness();
+  setAssistantReply("그 상황이 충분히 이해돼요. 함께 차근차근 살펴볼게요.");
+  const b159 = await askEdge("관리자가 독단으로 통보식 결정을 하고 병가·연가·출장이 그날 기분에 따라 거부돼요. 보결강사는 다른 학교 출장을 가요.", { level: 1, aiLevel: "basic" });
+  const bText = String(b159.data?.answer ?? "");
+  for (const need of ["병가·연가·출장은 복무 규정상 권리", "보결 배정 순번", "복무 담당"]) assert.ok(bText.includes(need), need);
+  assert.ok(getAssistantSystems().join("\n").includes("※ 배치 159(3950~3974) 신호: 관리자 독단·통보식 결정"));
+  assert.ok(b159.data?.follow_ups?.[0]?.label?.includes("병가·연가 거부 근거 규정"));
+  // 배치 159의 학교명 식별 정보는 어떤 응답에도 따라오지 않는다(학교명 마스킹 안내만)
+  assert.equal(/(?:석담|뮤즈|피클|162회차|163회차|CAREER_|b159_)/.test(`${bText}\n${b159.data?.follow_ups?.map((f) => f.label).join(" ")}`), false);
+});

@@ -102,6 +102,18 @@ export function checkCase(c, d, promptText, used, answerPromptText = "", assista
     const labels = asArray(d.follow_ups).map((f) => String(f.label ?? ""));
     if (new Set(labels).size !== labels.length) push("후속 칩 label 중복");
   }
+  // 163회차 #1733·#1734 — 후속 칩 라벨·질문과 링크 라벨에도 내부 출처가 섞이지 않는지 검사한다.
+  const followText = asArray(d.follow_ups).map((f) => `${f.label ?? ""}\n${f.question ?? ""}`).join("\n");
+  for (const s of asArray(e.follow_ups_must_not_include)) if (followText.includes(s)) push(`후속 칩 금지 문자열 노출: ${s}`);
+  for (const re of asArray(e.follow_ups_must_not_match)) if (toRegExp(re).test(followText)) push(`후속 칩 금지 패턴 일치: /${re}/`);
+  for (const re of asArray(e.follow_ups_must_match)) if (!toRegExp(re).test(followText)) push(`후속 칩 필수 패턴 불일치: /${re}/`);
+  if (e.internal_provenance_check === true) {
+    // 최종 응답 본문 · 후속 칩 · 이동 칩 라벨 · 제목에 내부 협업 경로(운영자 호칭·에이전트명·노트 번호·회차·내부 ID)가 남지 않았는지 전역 검사.
+    const internalRe = /(?:석담|뮤즈|피클|(?:^|[^가-힣])닷(?:[^가-힣]|$)|비공개\s*(?:공동\s*)?(?:원장|연구|검토판|편집\s*노트)|공유\s*노트|편집\s*노트|(?:^|[^0-9A-Za-z])[#＃]\s*\d{3,5}(?![0-9])|\d{1,3}\s*회차|(?<![A-Za-z0-9])H0\d\d(?![0-9])|CAREER_[A-Z0-9_]+|B141_[A-Z0-9_]+|b1\d\d_[a-z0-9_]+|R\d{3}_[A-Z0-9_]+)/u;
+    const surface = [text, String(d.title ?? ""), followText, asArray(d.answer_links).map((l) => String(l.label ?? "")).join("\n")].join("\n");
+    const m = surface.match(internalRe);
+    if (m) push(`내부 출처 노출: '${m[0]}'`);
+  }
   if (e.link_followup_no_duplicate === true) {
     const linkLabels = new Set(asArray(d.answer_links).map((l) => String(l.label ?? "")));
     for (const f of asArray(d.follow_ups)) if (linkLabels.has(String(f.label ?? ""))) push(`링크와 후속 칩 중복: ${f.label}`);
