@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": 154,
- "updated_at": "2026-12-29T08:55 KST",
+ "round": 155,
+ "updated_at": "2026-12-29T10:20 KST",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -62069,7 +62069,7 @@
     "intent": "school_rank",
     "must_include": [
      "순위 기준 선택지는 모두 12가지예요",
-     "지금 보고 계시는 Lv.0 화면에서는 그중 6가지를 안내해요",
+     "지금 Lv.0에서는 그중 6가지를 안내해 드려요",
      "① 전보 뒤 이동 자유",
      "② 한 곳에 오래 머물기",
      "③ 신규 교사 선택권",
@@ -63671,7 +63671,7 @@
      "⑤ 회식·친목 부담",
      "⑥ 주차·휴게 공간",
      "원하시는 기준을 번호나 이름으로 말씀해 주세요.",
-     "순위 기준 선택지는 모두 12가지이고, 지금 보고 계시는 Lv.0 화면에서는 그중 6가지를 안내해요"
+     "순위 기준 선택지는 모두 12가지이고, 지금 Lv.0에서는 그중 6가지를 안내해 드려요"
     ],
     "must_not_include": [
      "화면 칩 자리",
@@ -63694,7 +63694,7 @@
     "must_include": [
      "버튼에 없는 기준도 직접 입력하시면 돼요.",
      "⑥ 주차·휴게 공간",
-     "순위 기준 선택지는 모두 12가지이고, 지금 보고 계시는 Lv.0 화면에서는 그중 6가지를 안내해요"
+     "순위 기준 선택지는 모두 12가지이고, 지금 Lv.0에서는 그중 6가지를 안내해 드려요"
     ],
     "must_not_include": [
      "화면 칩 자리",
@@ -63718,7 +63718,7 @@
     "must_include": [
      "버튼에 없는 기준도 직접 입력하시면 돼요.",
      "② 한 곳에 오래 머물기",
-     "순위 기준 선택지는 모두 12가지이고, 지금 보고 계시는 Lv.0 화면에서는 그중 6가지를 안내해요"
+     "순위 기준 선택지는 모두 12가지이고, 지금 Lv.0에서는 그중 6가지를 안내해 드려요"
     ],
     "must_not_include": [
      "화면 칩 자리",
@@ -64828,7 +64828,7 @@
     "intent": "school_rank",
     "title": "배구지수 순위 기준 선택지",
     "must_include": [
-     "순위 기준 선택지는 모두 12가지예요. 지금 보고 계시는 Lv.0 화면에서는 그중 6가지를 안내해요"
+     "순위 기준 선택지는 모두 12가지예요. 지금 Lv.0에서는 그중 6가지를 안내해 드려요"
     ],
     "links_include": [
      "statistics.html"
@@ -64860,7 +64860,7 @@
     "must_include": [
      "「수업 부담」 기준은 지금 Lv.0 화면에서 안내하는 6가지 기준 밖에 있어요.",
      "전체 12가지 기준에 있는 ⑪ 수업·학급 운영 자율성도 Lv.1 이상에서 볼 수 있어요.",
-     "순위 기준 선택지는 모두 12가지이고, 지금 보고 계시는 Lv.0 화면에서는 그중 6가지를 안내해요",
+     "순위 기준 선택지는 모두 12가지이고, 지금 Lv.0에서는 그중 6가지를 안내해 드려요",
      "버튼에 없는 기준도 직접 입력하시면 돼요."
     ],
     "must_not_include": [
@@ -64892,7 +64892,7 @@
     "title": "배구지수 순위 기준 선택 방법",
     "must_include": [
      "버튼에 없는 기준도 직접 입력하시면 돼요.",
-     "순위 기준 선택지는 모두 12가지이고, 지금 보고 계시는 Lv.0 화면에서는 그중 6가지를 안내해요"
+     "순위 기준 선택지는 모두 12가지이고, 지금 Lv.0에서는 그중 6가지를 안내해 드려요"
     ],
     "must_not_include": [
      "「수업 부담」 기준은"
@@ -66271,6 +66271,611 @@
     "daily_used": 0,
     "prompt_not_includes": [
      "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ]
+   }
+  },
+  {
+   "id": "R155_E2S_LAWNAME",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1619 — 3요소 근거 법령명은 「교육공무원 인사관리규정」 제13조(교육공무원법 제13조 금지)",
+   "question": "중등 자격증이 있는데 중학교로 전보 신청하면 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「교육공무원 인사관리규정」 제13조(교원의 학교급별 전직)"
+    ],
+    "must_not_include": [
+     "「교육공무원법」 제13조(교원의 학교급별 전직)",
+     "Lv.1",
+     "회원증"
+    ],
+    "prompt_includes": [
+     "법령명은 반드시 「교육공무원 인사관리규정」 제13조로 적고 「교육공무원법」 제13조로 적지 마라",
+     "회원번호·Lv.1 안내나 업셀 문단을 덧붙이지 마라"
+    ],
+    "follow_ups_first_label": "전직과 전보의 차이"
+   }
+  },
+  {
+   "id": "R155_E2S_LAW_CORRECTION",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1619 — AI가 교육공무원법 제13조로 쓰면 정정 문장이 붙는다",
+   "question": "중등 자격증이 있는데 중학교로 전보 신청하면 되나요?",
+   "assistant_reply": "교육공무원법 제13조에 따라 교원수급상 필요·본인 희망·소지 자격증이 모두 맞아야 해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「교육공무원법」이 아니라 「교육공무원 인사관리규정」 제13조예요"
+    ]
+   }
+  },
+  {
+   "id": "R155_E2S_HOP_GUARD",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1619 — 호봉·근무기간 승계 일반 단정 금지",
+   "question": "전남에서 초등에서 중등으로 전직하면 경력이 사라지나요? 호봉도 이어져요?",
+   "assistant_reply": "호봉이나 근무 기간 같은 기본 경력은 그대로 이어져요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "호봉·근무기간 같은 기본 경력이 그대로 승계되는지는 일반적으로 단정할 수 없어요",
+     "지역평정점 간주 규정"
+    ]
+   }
+  },
+  {
+   "id": "R155_E2S_JEJU_CORRECTION",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1619 — 제주 비교과 전직 조항 미확인 정정",
+   "question": "제주는 보건·영양·사서·전문상담에 한해 전직이 가능한가요?",
+   "assistant_reply": "제주는 보건·영양·사서·전문상담에 한해 전직이 가능해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제주에서 보건·영양·사서·전문상담 교사의 초·중등 전직이 가능하다는 조항은 확인되지 않았어요",
+     "교류 배치 기준이에요"
+    ]
+   }
+  },
+  {
+   "id": "R155_E2S_BOGUN_GUARD",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1619 — 보건교사는 비교과 전직 기준으로 답하고 표시과목을 묻지 않는다",
+   "question": "보건교사인데 중학교로 전보 신청할 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "보건·영양·사서·전문상담 같은 비교과교사는 초·중등 전환에 일반 초등교사와 다른 별도 기준이 적용돼요",
+     "울산 2027 초등 기준 제5조",
+     "서울 2027학년도 초등 인사관리원칙 제22조⑧"
+    ],
+    "must_not_include": [
+     "표시과목",
+     "지금 소지하신 중등 자격증"
+    ],
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_labels_include": [
+     "보건교사 부산 라급지 만기"
+    ]
+   }
+  },
+  {
+   "id": "R155_E2S_GYEONGGI_JEJU_SPLIT",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1619 — 경합 상한 3년은 제주, 경기는 재량 문구로 귀속 분리",
+   "question": "신규교사 첫 발령은 희망지 고려되나요? 경기와 제주는 경합 상한 3년이 있다던데요.",
+   "assistant_reply": "신규교사 첫 발령은 경기와 제주는 경합 상한 3년 같은 기준이 확인돼요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "경합지역 상한 3년(신규임용·타시도 전입 교사)은 제주 기준이에요",
+     "경기는 2024.7.16. 개정으로"
+    ]
+   }
+  },
+  {
+   "id": "R155_ISLAND_DIRECT",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1612 — KC-NEW-ISLAND v1: 원칙 존재 직접 답변 + 가급적 + 두 예외",
+   "question": "신규교사는 도서벽지에 안 보낸다던데요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "네, 그런 원칙이 있어요. 다만 「가급적」이라 절대 금지는 아니에요",
+     "제3조제2항",
+     "학기 중 신규 임용",
+     "교원수급상 불가피",
+     "제3조제1항은 근무학교를 지정할 때 가급적 생활근거지 또는 근무 희망지를 고려하라는 별개 조항이에요"
+    ],
+    "must_not_include": [
+     "원칙은 확인되지 않아요",
+     "절대 안 가요"
+    ],
+    "prompt_includes": [
+     "KC-NEW-ISLAND v1"
+    ],
+    "follow_ups_labels_include": [
+     "신규 희망지·도서벽지 원칙(제3조)"
+    ]
+   }
+  },
+  {
+   "id": "R155_ISLAND_WRONG_FIRST_FIX",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1612 — AI가 「원칙은 확인되지 않아요」로 시작하면 원칙·두 예외 문장을 덧붙인다",
+   "question": "신규교사는 도서벽지에 안 보낸다던데요?",
+   "assistant_reply": "신규교사를 도서벽지에 보내지 않는다는 원칙은 확인되지 않아요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "네, 그런 원칙이 있어요. 다만 「가급적」이라 절대 금지는 아니에요",
+     "제3조제2항",
+     "학기 중 신규 임용"
+    ]
+   }
+  },
+  {
+   "id": "R155_ISLAND_MIXED_HOPE",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1612 — 희망지(제1항)와 도서벽지(제2항) 분리",
+   "question": "신규교사는 도서벽지에 안 보내나요? 희망지도 고려되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제3조제2항",
+     "제3조제1항은 근무학교를 지정할 때 가급적 생활근거지 또는 근무 희망지를 고려하라는 별개 조항이에요"
+    ],
+    "prompt_includes": [
+     "KC-NEW-ISLAND v1"
+    ]
+   }
+  },
+  {
+   "id": "R155_RANK_COUNT_PHRASE",
+   "group": "round155",
+   "level": 0,
+   "source": "155회차 #1608 — 기준 수 문장 316b 통일 표현(「지금 Lv.0에서는 그중 6가지를 안내해 드려요」)",
+   "question": "기준이 몇 가지예요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "school_rank",
+    "daily_used": 0,
+    "must_include": [
+     "지금 Lv.0에서는 그중 6가지를 안내해 드려요",
+     "① 전보 뒤 이동 자유 · ② 한 곳에 오래 머물기 · ③ 신규 교사 선택권 · ④ 자녀 돌봄·유예 · ⑤ 회식·친목 부담 · ⑥ 주차·휴게 공간",
+     "⑦ 조퇴·병가·연가 복무 눈치 · ⑧ 학부모 민원·교권 보호 · ⑨ 업무 분장 공정성 · ⑩ 방학 중 근무·출근 자율 · ⑪ 수업·학급 운영 자율성 · ⑫ 학교 규모·통학 여건"
+    ],
+    "must_not_include": [
+     "6가지까지 열려 있어요",
+     "수업 부담"
+    ]
+   }
+  },
+  {
+   "id": "R155_RANK_LOCK_SIX_FIRST",
+   "group": "round155",
+   "level": 0,
+   "source": "155회차 #1608 — Lv.0 잠금 본문에 여섯 기준 이름·번호를 먼저 제시",
+   "question": "부산 좋은 학교 순위 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "level_locked",
+    "intent": "school_rank",
+    "daily_used": 0,
+    "must_include": [
+     "전체 기준은 12가지이고, 지금 Lv.0에서는 그중 6가지를 안내해 드려요 — ① 전보 뒤 이동 자유 · ② 한 곳에 오래 머물기 · ③ 신규 교사 선택권 · ④ 자녀 돌봄·유예 · ⑤ 회식·친목 부담 · ⑥ 주차·휴게 공간",
+     "학교별 순위 표는 Lv.1부터 열려요"
+    ],
+    "must_not_include": [
+     "수업 부담 기준",
+     "학교 분위기 기준",
+     "Lv.2까지 올라갈 수 있어요"
+    ]
+   }
+  },
+  {
+   "id": "R155_CREDIT_UNIFY_RANK",
+   "group": "round155",
+   "level": 0,
+   "source": "155회차 #1621 — 적립코드 설명 한 문장 일원화(① 잠금 문구)",
+   "question": "부산 좋은 학교 순위 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "level_locked",
+    "intent": "school_rank",
+    "daily_used": 0,
+    "must_include": [
+     "적립코드로는 열리지 않아요 — 적립코드는",
+     "Lv.1이 아니라",
+     "부족분만 적립"
+    ],
+    "must_not_include": [
+     "Lv.2까지 올라갈 수 있어요"
+    ]
+   }
+  },
+  {
+   "id": "R155_CREDIT_UNIFY_REPORT",
+   "group": "round155",
+   "level": 0,
+   "source": "155회차 #1621 — 적립코드 설명 한 문장 일원화(② 기관보고서 잠금 문구)",
+   "question": "해강초등학교 기관보고서 내용 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "level_locked",
+    "daily_used": 0,
+    "must_include": [
+     "적립코드로는 열리지 않아요 — 적립코드는",
+     "Lv.1이 아니라",
+     "부족분만 적립"
+    ],
+    "must_not_include": [
+     "Lv.2까지 올라갈 수 있어요"
+    ]
+   }
+  },
+  {
+   "id": "R155_NATL_TRANSFER",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1611 — 국립학교는 시도 전보계획 포함·3배수 추천 관문",
+   "question": "국립 부설초로 전보 신청하면 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제18조제3항",
+     "3배수 범위에서 추천하면 국립학교장이 선정해요",
+     "국립→공립은 국립학교장이 선정하며"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증"
+    ],
+    "prompt_includes": [
+     "국립·사립 — 소속이 다른 학교에서 공립 초등 전보 체계로 들어오고 나가는 길"
+    ],
+    "prompt_not_includes": [
+     "초등에서 중등으로 옮기는 것은 전보가 아니라 전직"
+    ],
+    "follow_ups_first_label": "국립 부설초 전보 절차"
+   }
+  },
+  {
+   "id": "R155_NATL_BUSAN",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1611 — 부산 국립·사립 급지 '가' 환산·국립 근속 미산입",
+   "question": "부산에서 부설초 근무하면 전보 점수가 쌓이나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제14조제2항",
+     "'가'급지",
+     "산입하지 않아요",
+     "특별채용 시점부터 거주·근속기간을 기산"
+    ],
+    "prompt_includes": [
+     "국립·사립 — 소속이 다른 학교에서 공립 초등 전보 체계로 들어오고 나가는 길"
+    ],
+    "follow_ups_first_label": "부산 부설초 점수·급지"
+   }
+  },
+  {
+   "id": "R155_PRIVATE_TO_PUBLIC",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1611 — 사립→공립은 전보가 아니라 특별채용(제12조제1항제5호)",
+   "question": "사립학교 교사인데 공립으로 전보할 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전보가 아니라 특별채용 사유예요(교육공무원법 제12조제1항제5호)",
+     "희망 시도의 특채 실시 여부가 관문이에요"
+    ],
+    "prompt_includes": [
+     "국립·사립 — 소속이 다른 학교에서 공립 초등 전보 체계로 들어오고 나가는 길"
+    ],
+    "follow_ups_first_label": "사립→공립은 특별채용"
+   }
+  },
+  {
+   "id": "R155_PRIVATE_RECLOCK",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1611 — 경기 특채 후 3년 재잠금(중등본 확인·초등 미확인)",
+   "question": "사립에서 공립 특채되면 바로 타시도 갈 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "만 3년 미만인 자",
+     "확인 본문이 중등 요령이라 초등 동일 적용은 미확인이에요"
+    ],
+    "prompt_includes": [
+     "국립·사립 — 소속이 다른 학교에서 공립 초등 전보 체계로 들어오고 나가는 길"
+    ],
+    "follow_ups_first_label": "사립 특채 후 타시도 제한"
+   }
+  },
+  {
+   "id": "R155_NATL_JEJU",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1611 — 제주 국립 상한 4년(제11조의2·제35조)",
+   "question": "제주 부설초는 만기가 4년인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제11조의2·제35조",
+     "상한근무연한을 4년 이내로"
+    ],
+    "prompt_includes": [
+     "국립·사립 — 소속이 다른 학교에서 공립 초등 전보 체계로 들어오고 나가는 길"
+    ],
+    "follow_ups_first_label": "제주 국립 상한 4년"
+   }
+  },
+  {
+   "id": "R155_NATL_LV0_NO_UPSELL",
+   "group": "round155",
+   "level": 0,
+   "source": "155회차 #1619 — 규정 안내는 공개 정보라 Lv.0에도 업셀 문단을 덧붙이지 않는다(일관)",
+   "question": "국립 부설초로 전보 신청하면 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제18조제3항",
+     "3배수 범위에서 추천하면 국립학교장이 선정해요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증",
+     "회원번호"
+    ]
+   }
+  },
+  {
+   "id": "R155_NATL_GUARD_COMPARATIVE",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1611 가드 — 비교과 교사 질문은 국립·사립 규칙에 잡히지 않는다",
+   "question": "보건교사인데 국립 부설초로 전보될 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_not_includes": [
+     "국립·사립 — 소속이 다른 학교에서 공립 초등 전보 체계로 들어오고 나가는 길"
+    ]
+   }
+  },
+  {
+   "id": "R155_DAEGU_AID",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1617 — 대구 체험학습 보조인력 지원(2026년 대구학교지원센터)",
+   "question": "대구에서 체험학습 갈 때 안전요원 구하기가 너무 힘들어요. 교육청에서 사람을 보내 주나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "대구학교지원센터 사업",
+     "계약과 수당 지급은 신청한 학교가 맡아요",
+     "당일 활동과 1박 2일 숙박형",
+     "신청이 곧 배치 보장은 아니고"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     "회원증"
+    ],
+    "prompt_includes": [
+     "대구 체험학습 외부 보조인력 배치 지원(닷 훈련 212)"
+    ],
+    "prompt_not_includes": [
+     "국립·사립 — 소속이 다른 학교에서 공립 초등 전보 체계로 들어오고 나가는 길"
+    ],
+    "follow_ups_first_label": "대구 체험학습 보조인력 지원 신청"
+   }
+  },
+  {
+   "id": "R155_DAEGU_AID_APPLY",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1617 — 신청 조건·센터 인력 확보/학교 계약·지급 구별",
+   "question": "대구 체험학습 보조인력 지원은 어떻게 신청하나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "2026년 3월 시작·연중 희망학교, 유치원 제외",
+     "학교지원센터가 인력 확보·자격·조건을 살펴보고, 계약과 수당 지급은 신청한 학교가 맡아요"
+    ],
+    "prompt_includes": [
+     "대구 체험학습 외부 보조인력 배치 지원(닷 훈련 212)"
+    ]
+   }
+  },
+  {
+   "id": "R155_DAEGU_AID_RECORD",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1617 — 지원 완료는 게시판 처리 상태·실제 동행 효과 미측정",
+   "question": "대구 체험학습 보조인력 지원 완료는 실제 배치를 뜻하나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "당일 활동과 1박 2일 숙박형",
+     "실제 동행·업무 감소 효과는 아직 측정되지 않았어요"
+    ],
+    "prompt_includes": [
+     "대구 체험학습 외부 보조인력 배치 지원(닷 훈련 212)"
+    ]
+   }
+  },
+  {
+   "id": "R155_DAEGU_AID_2027_SPLIT",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1617 — 2027 안전책임관 계획과 분리",
+   "question": "대구 2027 안전책임관 계획과 체험학습 보조인력 지원은 다른 건가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "2027학년도 안전책임관 계획은 별도이고"
+    ],
+    "prompt_includes": [
+     "대구 체험학습 외부 보조인력 배치 지원(닷 훈련 212)"
+    ]
+   }
+  },
+  {
+   "id": "R155_DAEGU_AID_GUARD_OTHER_REGION",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 #1617 가드 — 대구 지역 한정 규칙",
+   "question": "서울에서 체험학습 갈 때 안전요원 구하기가 힘들어요. 교육청에서 사람을 보내 주나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "title": "볼리 한마디",
+    "must_not_include": [
+     "대구학교지원센터 사업"
+    ],
+    "prompt_not_includes": [
+     "대구 체험학습 외부 보조인력 배치 지원(닷 훈련 212)"
+    ]
+   }
+  },
+  {
+   "id": "R155_B153_IB",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 🧠 배치 153(3801) — IB 후보학교 교사 소진 표현",
+   "question": "IB 후보학교를 위해 교사 짜내기가 진행되고 있어요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "IB 후보학교 준비로 교사가 소진된다는 느낌이 들면 교직원회 동의·업무 분담·연수·예산을 확인하고 교육지원청에 운영 기준을 질의해 보세요."
+    ]
+   }
+  },
+  {
+   "id": "R155_B153_SCHEDULE",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 🧠 배치 153(3813) — 3월 초 개학·겨울 석면 공사",
+   "question": "3월 초 개학이 불분명하고 겨울 석면 공사가 진행 중이에요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "개학 시점이 불분명하거나 석면 공사·갑작스러운 행사·연가 사용 강요가 있으면 학사 일정·공사 일정·연간 교육과정을 교직원회·행정실·교육지원청과 확인해 보세요."
+    ]
+   }
+  },
+  {
+   "id": "R155_B153_COUNSELOR",
+   "group": "round155",
+   "level": 1,
+   "source": "155회차 🧠 배치 153(3824) — 상담교사 수업 미진행",
+   "question": "상담교사가 수업을 진행하지 않아요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "상담 교사 수업 미진행·유치원 방과후 전담사 갑질처럼 직종 간 경계 문제는 개인 탓으로 돌리지 말고"
     ]
    }
   }
