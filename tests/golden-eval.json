@@ -72473,23 +72473,41 @@
     "support_kind": "career",
     "title": "볼리 선생님 상담",
     "prompt_includes": [
-     "육아"
+     "육아",
+     "육아휴직 지역 차이 — 3층 분리",
+     "시도별 차이를 물으면",
+     "핵심 문장을 그대로 쓴다"
     ],
     "must_not_include": [
      "| 지역 |",
      "조퇴 구두보고 (Q01)",
      "친목회 강제 여부 (Q13)",
      "방학 중 근무 (Q05)",
-     "민원대응팀 (Q48)"
+     "민원대응팀 (Q48)",
+     "모든 시도 간 지역별 차이는 없어요",
+     "전국 어디나 똑같아요",
+     "응답률"
     ],
     "must_not_match": [
      "\\(Q\\d\\d\\)"
     ],
-    "follow_ups_first_label": "현행 기준 해당 여부부터 보기",
+    "follow_ups_first_label": "어느 시도·몇째 자녀인지",
     "must_include": [
-     "전국 공통 기준",
-     "시도별 육아휴직 차이 조항은 확인된 자료에서 찾지 못했어요",
-     "전보·교류에서 휴직 기간을 만기·경력에 산입하는 기준은 시도 인사관리기준마다 달라요"
+     "휴직 자격과 기간, 수당 산식의 뼈대는 전국 법령으로 정해져 있어 시도마다 다르다고 말할 근거는 확인되지 않았어요.",
+     "다만 신청 절차·복직 배치·전보와의 연계 같은 운영은 시도 지침으로 달라질 수 있어, 그 부분은 소속 교육청 기준으로 확인이 필요해요.",
+     "실제 수당액은 지역보다 호봉·자녀 순위·부모 모두 휴직 여부 같은 개인 조건이 먼저 갈라요.",
+     "교육공무원법 제44조제1항제7호",
+     "만 8세 이하 또는 초등학교 2학년 이하",
+     "제45조제1항제6호",
+     "2026.11.20. 시행, 법률 제21656호",
+     "공무원수당 등에 관한 규정 제11조의3",
+     "2026.10.2. 시행, 대통령령 제36728호",
+     "1~3개월 상한 250만 원",
+     "상한 160만 원·하한 70만 원",
+     "소속 교육청 기준으로 확인이 필요해요"
+    ],
+    "prompt_not_includes": [
+     "전국 공통 기준이에요 — 서울·부산 등 시도별 육아휴직 차이 조항은 확인된 자료에서 찾지 못했어요(미확인). 다만 전보·교류에서 휴직 기간을 만기·경력에"
     ]
    },
    "assistant_reply": "선생님, 질문을 한 줄로 정리해 드릴게요. 아래에서 차근차근 짚어 드릴게요."
@@ -73844,17 +73862,34 @@
     "support_kind": "career",
     "title": "볼리 선생님 상담",
     "prompt_includes": [
-     "시도별 차이를 물으면"
+     "시도별 차이를 물으면",
+     "육아휴직 지역 차이 — 3층 분리",
+     "핵심 문장을 그대로 쓴다"
     ],
     "must_include": [
-     "전국 공통 기준",
-     "시도별 육아휴직 차이 조항은 확인된 자료에서 찾지 못했어요",
-     "전보·교류에서 휴직 기간을 만기·경력에 산입하는 기준은 시도 인사관리기준마다 달라요"
+     "휴직 자격과 기간, 수당 산식의 뼈대는 전국 법령으로 정해져 있어 시도마다 다르다고 말할 근거는 확인되지 않았어요.",
+     "다만 신청 절차·복직 배치·전보와의 연계 같은 운영은 시도 지침으로 달라질 수 있어, 그 부분은 소속 교육청 기준으로 확인이 필요해요.",
+     "실제 수당액은 지역보다 호봉·자녀 순위·부모 모두 휴직 여부 같은 개인 조건이 먼저 갈라요.",
+     "교육공무원법 제44조제1항제7호",
+     "만 8세 이하 또는 초등학교 2학년 이하",
+     "제45조제1항제6호",
+     "2026.11.20. 시행, 법률 제21656호",
+     "공무원수당 등에 관한 규정 제11조의3",
+     "2026.10.2. 시행, 대통령령 제36728호",
+     "1~3개월 상한 250만 원",
+     "상한 160만 원·하한 70만 원",
+     "소속 교육청 기준으로 확인이 필요해요"
     ],
     "must_not_include": [
-     "| 지역 |"
+     "| 지역 |",
+     "모든 시도 간 지역별 차이는 없어요",
+     "전국 어디나 똑같아요",
+     "응답률"
     ],
-    "follow_ups_first_label": "현행 기준 해당 여부부터 보기"
+    "follow_ups_first_label": "어느 시도·몇째 자녀인지",
+    "prompt_not_includes": [
+     "전국 공통 기준이에요 — 서울·부산 등 시도별 육아휴직 차이 조항은 확인된 자료에서 찾지 못했어요(미확인). 다만 전보·교류에서 휴직 기간을 만기·경력에"
+    ]
    },
    "assistant_reply": "육아휴직 제도를 짚어 드릴게요."
   },
@@ -74350,6 +74385,649 @@
      "배치 161(4000~4024) 신호"
     ],
     "follow_ups_first_label": "민원 시 학교가 학부모 편일 때 대응"
+   }
+  },
+  {
+   "id": "R167_PARENTAL_REGION_SUIT_REGION",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1787 — 육아휴직 지역 차이 3층 분리(법령 공통·시도 운영·개인 조건), 수당 질문은 개인 조건 먼저",
+   "question": "서울이랑 부산 육아휴직 수당이 다른가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "육아휴직 지역 차이 — 3층 분리",
+     "핵심 문장을 그대로 쓴다",
+     "전국 법령으로 정해져 있어 시도마다 다르다고 말할 근거는 확인되지 않았어요"
+    ],
+    "must_include": [
+     "휴직 자격과 기간, 수당 산식의 뼈대는 전국 법령으로 정해져 있어 시도마다 다르다고 말할 근거는 확인되지 않았어요",
+     "공무원수당 등에 관한 규정 제11조의3",
+     "1~3개월 상한 250만 원",
+     "국가공무원법상의 휴직 사유를 인용하므로 교원 적용 연결 고리를 과장하지 말고"
+    ],
+    "must_not_include": [
+     "모든 시도 간 지역별 차이는 없어요",
+     "전국 어디나 똑같아요",
+     "응답률"
+    ],
+    "follow_ups_first_label": "수당은 개인 조건이 먼저",
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R167_PARENTAL_REGION_AREA",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1787 — 육아휴직 지역별 차이(시도 운영 층은 미확인=단정 금지)",
+   "question": "육아휴직 지역별로 다른가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "육아휴직 지역 차이 — 3층 분리",
+     "금지 문장: 「모든 시도 간 지역별 차이는 없어요」「전국 어디나 똑같아요」"
+    ],
+    "must_include": [
+     "휴직 자격과 기간, 수당 산식의 뼈대는 전국 법령으로 정해져 있어",
+     "신청 절차·복직 배치·전보와의 연계 같은 운영은 시도 지침으로 달라질 수 있어",
+     "개인 조건이 먼저 갈라요",
+     "제44조제1항제7호",
+     "제45조제1항제6호",
+     "제11조의3",
+     "직역 차이예요",
+     "공식 공포가 확인되기 전에는"
+    ],
+    "must_not_include": [
+     "모든 시도 간 지역별 차이는 없어요",
+     "전국 어디나 똑같아요"
+    ],
+    "follow_ups_first_label": "어느 시도·몇째 자녀인지",
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R167_PARENTAL_REGION_MISCLAIM_GUARD",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1787 — 운영 층까지 「차이 없음·전국 똑같아요」 단정 문장은 걷어내고 3층 분리로 다시 쓴다",
+   "question": "시도마다 육아휴직이 다르다고 하던데 전국 어디나 똑같은 거죠?",
+   "assistant_reply": "모든 시도 간 지역별 차이는 없어요. 전국 어디나 똑같아요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "육아휴직 지역 차이 — 3층 분리"
+    ],
+    "must_include": [
+     "휴직 자격과 기간, 수당 산식의 뼈대는 전국 법령으로 정해져 있어 시도마다 다르다고 말할 근거는 확인되지 않았어요",
+     "다만 신청 절차·복직 배치·전보와의 연계 같은 운영은 시도 지침으로 달라질 수 있어"
+    ],
+    "must_not_include": [
+     "모든 시도 간 지역별 차이는 없어요",
+     "전국 어디나 똑같아요"
+    ],
+    "follow_ups_first_label": "어느 시도·몇째 자녀인지"
+   }
+  },
+  {
+   "id": "R167_PARENTAL_REGION_HIGHER",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1787 — 「부산이 서울보다 높나요」도 지역 차이 3층 분리로 답한다",
+   "question": "부산 육아휴직 수당이 서울보다 높나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "육아휴직 지역 차이 — 3층 분리"
+    ],
+    "must_include": [
+     "휴직 자격과 기간, 수당 산식의 뼈대는 전국 법령으로 정해져 있어",
+     "실제 수당액은 지역보다 호봉·자녀 순위·부모 모두 휴직 여부 같은 개인 조건이 먼저 갈라요"
+    ],
+    "must_not_include": [
+     "모든 시도 간 지역별 차이는 없어요",
+     "전국 어디나 똑같아요"
+    ],
+    "follow_ups_first_label": "수당은 개인 조건이 먼저"
+   }
+  },
+  {
+   "id": "R167_PARENTAL_REGION_JOBTYPE",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1787 — 직역 혼동 가드: 일반 공무원 12세 확대와 교원 만 8세·초2는 지역 차이가 아니라 직역 차이",
+   "question": "육아휴직 지역별 차이랑 일반 공무원 12세 확대는 어떻게 다른가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "육아휴직 지역 차이 — 3층 분리",
+     "직역 혼동 가드"
+    ],
+    "must_include": [
+     "일반 공무원의 12세 이하·초등 6학년 이하 확대와 교원 기준(현행 시행본 만 8세 이하·초등 2학년 이하)이 다른 것은 지역 차이가 아니라 직역 차이예요",
+     "공식 공포가 확인되기 전에는 「확대됐다」고 말하지 않아요"
+    ],
+    "must_not_include": [
+     "모든 시도 간 지역별 차이는 없어요",
+     "전국 어디나 똑같아요"
+    ],
+    "follow_ups_first_label": "교원 기준과 일반 공무원 차이"
+   }
+  },
+  {
+   "id": "R167_PREF_BUSAN_SCORE",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1788 — 우대의 무게: 부산 점수형(중복 금지·3자녀 이상 3점 최고)·일반 전보 블록 겹침 가드",
+   "question": "부산 전보 우대 점수 몇 점이에요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "우대의 무게 — 점수형(부산)과 순위형(전남)은 설계가 다르다",
+     "점수형 우대 가산점·중복 적용 금지"
+    ],
+    "prompt_not_includes": [
+     "시도교류·전보 규정 — 시도마다 다르다",
+     "전보 서열 점수 설계 — 만기를 채워도 순위가 갈린다"
+    ],
+    "must_include": [
+     "부산(2026학년도 유·초등교원 인사관리세부기준)의 전보 우대 가산점은 점수형이고 중복 적용이 금지돼요",
+     "국가유공자 본인·부모·배우자·자녀·자녀의 배우자 2점",
+     "순직교원의 부모·배우자·자녀·자녀의 배우자 2점",
+     "교직수당 가산금(1) 지급 대상자 1점",
+     "1자녀 1점·2자녀 2점·3자녀 이상 3점(최고점)",
+     "임신 중이거나 만 2세 미만 자녀 부양자 2점",
+     "가장 무거운 우대는 국가유공·순직이 아니라 3자녀 이상(3점)"
+    ],
+    "must_not_include": [
+     "시도교류 최소 근속과 전보 만기는",
+     "「신규교사는 8년 동안 전보가 안 된다」",
+     "응답률"
+    ],
+    "follow_ups_first_label": "부산 점수형 우대표·중복 금지",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R167_PREF_JEONNAM_FIRST",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1788 — 전남 순위형 1순위 특례: 만료·근속 전제, 5·18·독립유공자, 전입교사 50% 상한",
+   "question": "전남 1순위 특례는 어떻게 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "우대의 무게 — 점수형(부산)과 순위형(전남)은 설계가 다르다"
+    ],
+    "must_include": [
+     "전남(유·초등 인사관리기준 제40조, 2025학년도본 기준 — 현행 개정 여부는 재확인 필요)은 순위형 특례",
+     "현임 인사권역 만료자 또는 시·군 근속 8년 이상",
+     "5·18민주유공자 본인·배우자·자녀",
+     "중증장애인 교사 및 중증장애인 미혼 자녀 부양 교사",
+     "독립유공자 자녀와 손자녀(2022.3.1. 신설)",
+     "전입교사의 50% 상한이 있어 자격과 성사를 구분해야 해요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "전남 순위형 1순위 전제·50% 상한",
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R167_PREF_BUSAN_3CHILD",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1788 — 부산 3자녀 이상 3점(최고점)·3자녀 이상·중증장애자녀는 학교장 제청 전보특례(개정 2025.8.12.)",
+   "question": "3자녀 이상이면 부산 전보 우대 몇 점이에요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "우대의 무게 — 점수형(부산)과 순위형(전남)은 설계가 다르다"
+    ],
+    "must_include": [
+     "1자녀 1점·2자녀 2점·3자녀 이상 3점(최고점)",
+     "가장 무거운 우대는 국가유공·순직이 아니라 3자녀 이상(3점)",
+     "정기전보 시 학교장 제청으로 관내 학교 전보특례가 가능한 별도 통로",
+     "개정 2025.8.12."
+    ],
+    "follow_ups_first_label": "부산 점수형 우대표·중복 금지"
+   }
+  },
+  {
+   "id": "R167_PREF_OVERLAP",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1788 — 중복 적용 금지: 사유가 겹쳐도 하나만 적용, 승진가산점 FAQ가 가로채지 않는다",
+   "question": "부산 우대 가산점 중복 적용되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "우대의 무게 — 점수형(부산)과 순위형(전남)은 설계가 다르다"
+    ],
+    "must_include": [
+     "부산(2026학년도 유·초등교원 인사관리세부기준)의 전보 우대 가산점은 점수형이고 중복 적용이 금지돼요",
+     "사유가 겹쳐도 하나만 적용돼요",
+     "① 점수형인지 순위형인지 ② 중복 적용되는지 ③ 만료·근속 같은 전제가 붙는지"
+    ],
+    "must_not_include": [
+     "연구학교로 지정된 사실",
+     "응답률"
+    ],
+    "follow_ups_first_label": "부산 점수형 우대표·중복 금지"
+   }
+  },
+  {
+   "id": "R167_PREF_BOGUN",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1788 — 보건교사 등 직종별 점수표가 다르다(보건교사 1자녀 0.5점·3자녀 이상 1.5점)",
+   "question": "보건교사 전보 우대 점수는 몇 점이에요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "우대의 무게 — 점수형(부산)과 순위형(전남)은 설계가 다르다"
+    ],
+    "must_include": [
+     "보건교사는 장애가족 1점, 1자녀 0.5점, 2자녀 1점, 3자녀 이상 1.5점, 고령자 1점, 노부모 봉양자 0.5점",
+     "직종을 먼저 확인해야 성립해요"
+    ],
+    "follow_ups_first_label": "보건교사 등 직종 별도 점수표"
+   }
+  },
+  {
+   "id": "R167_PREF_JEONNAM_MULTI",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1788 — 전남 다자녀부가점: 20세 미만 3명 이상 또는 만 6세 미만 2명 이상 → 가 권역 3점·나 권역 6점(중복 금지·기준일 12.31.)",
+   "question": "전남 다자녀 부가점은 몇 점이에요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "우대의 무게 — 점수형(부산)과 순위형(전남)은 설계가 다르다"
+    ],
+    "must_include": [
+     "전남의 다자녀는 순위 특례와 별개로 부가점 설계가 있어요 — 20세 미만 자녀 3명 이상 또는 만 6세 미만 자녀 2명 이상이면 가 권역 3점·나 권역 6점이고 중복 적용되지 않아요(기준일 해당연도 12.31.)"
+    ],
+    "follow_ups_first_label": "전남 순위형 1순위 전제·50% 상한"
+   }
+  },
+  {
+   "id": "R167_PREF_TWO_REGION_TYPE",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1788 — 두 지역 이름이 있어도 「점수형이에요 순위형이에요」는 지역 비교표로 새지 않고 우대 상담으로 간다",
+   "question": "부산 점수형이에요 전남 순위형이에요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "우대의 무게 — 점수형(부산)과 순위형(전남)은 설계가 다르다"
+    ],
+    "must_include": [
+     "같은 「우대」라도 설계가 달라요 — 부산은 서열 점수에 점수를 얹는 점수형이고, 전남은 점수와 별개로 희망지 우선 순위를 주는 순위형이에요",
+     "부산(2026학년도 유·초등교원 인사관리세부기준)의 전보 우대 가산점은 점수형이고 중복 적용이 금지돼요",
+     "전남(유·초등 인사관리기준 제40조, 2025학년도본 기준 — 현행 개정 여부는 재확인 필요)은 순위형 특례이고"
+    ],
+    "must_not_include": [
+     "| 지역 |",
+     "조퇴 구두보고 (Q01)"
+    ],
+    "follow_ups_first_label": "전남 순위형 1순위 전제·50% 상한"
+   }
+  },
+  {
+   "id": "R167_PREF_INDEPENDENCE",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1788 — 5·18민주유공자·독립유공자 손자녀 범위는 전남 명시 사항으로만 말하고 타 시도에 일반화 금지",
+   "question": "독립유공자 손자녀도 전남 전보 우대 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "우대의 무게 — 점수형(부산)과 순위형(전남)은 설계가 다르다"
+    ],
+    "must_include": [
+     "독립유공자 자녀와 손자녀(2022.3.1. 신설)",
+     "전남 인사관리기준에 명시된 사항이에요",
+     "다른 시도에 같은 범위가 있다고 일반화하지 않고"
+    ],
+    "follow_ups_first_label": "전남 순위형 1순위 전제·50% 상한"
+   }
+  },
+  {
+   "id": "R167_PREF_JEJU_UNKNOWN",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1788 — 제주는 비경합 경력 환산·실적형 확인, 유공자·다자녀 우대는 미확인(없다고 단정 금지)·타 시도 점수표 미확인",
+   "question": "제주 다자녀 우대 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "우대의 무게 — 점수형(부산)과 순위형(전남)은 설계가 다르다"
+    ],
+    "must_include": [
+     "제주(2026.8.19. 개정본)는 비경합 경력 환산과 실적형 가산이 확인되고 유공자·다자녀 우대 조항은 확인하지 못했어요(없다고 단정하지 않아요)",
+     "경기·서울·인천·광주·대구·대전의 우대 항목별 점수표는 이번에 확인하지 못해 미확인으로 두고 지어내지 않아요"
+    ],
+    "follow_ups_first_label": "제주·경기 등 미확인 기준"
+   }
+  },
+  {
+   "id": "R167_PREF_518",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 #1788 — 5·18민주유공자는 전남 1순위 특례 대상(본인·배우자·자녀)",
+   "question": "5·18민주유공자도 전보 우대 대상인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "우대의 무게 — 점수형(부산)과 순위형(전남)은 설계가 다르다"
+    ],
+    "must_include": [
+     "5·18민주유공자 본인·배우자·자녀",
+     "전남 인사관리기준에 명시된 사항이에요",
+     "다른 시도에 같은 범위가 있다고 일반화하지 않고"
+    ],
+    "follow_ups_first_label": "전남 순위형 1순위 전제·50% 상한"
+   }
+  },
+  {
+   "id": "R167_CHINMOK_FEE_BUSAN",
+   "group": "round167",
+   "level": 0,
+   "source": "167회차 #1791 — 친목회 회비 금액(원)을 물으면 조사에서 금액은 묻지 않았음을 첫머리에 밝힌다 · 응답률 문자열 없음",
+   "question": "부산 초등학교 친목회 회비는 얼마인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "result_must_include": [
+     "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요.",
+     "친목회 강제 여부",
+     "이 문항 조사 결과를 확인할 수 있는 학교"
+    ],
+    "must_include": [
+     "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요."
+    ],
+    "must_not_include": [
+     "응답률",
+     "1만 원",
+     "10,000원",
+     "평균"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R167_CHINMOK_FEE_MONTH",
+   "group": "round167",
+   "level": 0,
+   "source": "167회차 #1791 — 「월 회비 얼마씩 내나요」도 금액 미집계 안내를 먼저",
+   "question": "부산 초등학교 친목회 월 회비 얼마씩 내나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "result_must_include": [
+     "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요."
+    ],
+    "must_not_include": [
+     "응답률",
+     "1만 원",
+     "10,000원"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R167_CHINMOK_FORCED_NO_AMOUNT",
+   "group": "round167",
+   "level": 0,
+   "source": "167회차 #1791 — 강제 여부 질문에는 금액 안내를 붙이지 않고 기존처럼 자율·강요 분포 중심",
+   "question": "부산 초등학교 친목회는 강제인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "must_include": [
+     "친목회"
+    ],
+    "must_not_include": [
+     "원 단위 금액",
+     "응답률"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R167_EUNG_DAP_RYUL_ABSENT_GYEONGGI",
+   "group": "round167",
+   "level": 0,
+   "source": "167회차 #1794 — 지역+단일 문항 answered JSON에 「응답률」이 남지 않는다(경기 조퇴 구두보고)",
+   "question": "경기 조퇴 구두보고 비율 알려줘",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "must_include": [
+     "조퇴 구두보고 강제 여부",
+     "이 문항 조사 결과를 확인할 수 있는 학교"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R167_B162_VACATION_NOTICE",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 🧠 배치 162(4025) — 교무가 방학 근무를 결정해 회의 시간에 통보",
+   "question": "교무가 방학 근무를 결정하고 회의 시간에 통보해요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "교무가 방학 근무를 결정해 회의 시간에 통보하거나 저학년 교실 용도 변경이 예정됐다는 응답이 있어요",
+     "교직원회 심의·수요 조사·순번·보상(대체휴무·수당)을 확인하고",
+     "안건 상정·회의록·표결·이의 절차를 요구해 보세요"
+    ],
+    "prompt_includes": [
+     "배치 162(4025~4049) 신호"
+    ],
+    "follow_ups_first_label": "방학 근무 통보 절차"
+   }
+  },
+  {
+   "id": "R167_B162_GREENSMART",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 🧠 배치 162(4026) — 그스미 공사 중 모듈러 교실·주차 불편",
+   "question": "그스미 공사 중 모듈러 교실이라 주차가 불편해요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "그스미(그린스마트) 공사 중 모듈러 교실·주차 불편",
+     "공정표·임시 교실·안전·소음·분진·학사일정·학운위·학부모 안내를 확인하고 시설과에 요청해 기록해 두세요"
+    ],
+    "prompt_includes": [
+     "배치 162(4025~4049) 신호"
+    ],
+    "follow_ups_first_label": "그스미 공사 중"
+   }
+  },
+  {
+   "id": "R167_B162_SUBSTITUTE",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 🧠 배치 162(4031·4035) — 병가 시 담임 보결 많음·강사 구하기 어려움",
+   "question": "병가 시 담임 보결이 많고 강사 구하기가 어려워요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "병가 시 담임 보결이 많고 강사 구하기가 쉽지 않으며 만만한 교사에게 보결을 몰아준다는 응답이 있어요",
+     "교육지원청 보결강사 지원 제도·교내 보결 순번·수당·특정 교사 편중 방지 기준을 확인하고"
+    ],
+    "prompt_includes": [
+     "배치 162(4025~4049) 신호"
+    ],
+    "follow_ups_first_label": "병가 부정 인식"
+   }
+  },
+  {
+   "id": "R167_B162_GYOGAM",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 🧠 배치 162(4027) — 「교장감」은 원문 그대로 인용해 뜻을 되묻고 관리자 교체 준비",
+   "question": "교장감 변경 예정이래요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "교장감 변경 예정·관리자 모두 변경·9월 교감 승진·조율을 잘해 주던 관리자의 내년 전보 예정이라는 응답이 있어요",
+     "지금의 좋은 관행을 규정·회의록·교직원회 결정으로 남기고"
+    ],
+    "prompt_includes": [
+     "배치 162(4025~4049) 신호"
+    ],
+    "follow_ups_first_label": "교장감 변경 준비"
+   }
+  },
+  {
+   "id": "R167_B162_LEFTOVER",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 🧠 배치 162(4031) — 잔반을 없애라는 지시·국통·국자 간섭",
+   "question": "잔반을 없애라는 지시와 국통·국자 간섭이 많아요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "잔반을 없애라는 지시·국통·국자 간섭이 많다는 응답이 있어요",
+     "영양(교)사·행정실·교직원회에서 확인하고, 급식 질은 급식 소위원회·학운위에 건의해 보세요"
+    ],
+    "prompt_includes": [
+     "배치 162(4025~4049) 신호"
+    ],
+    "follow_ups_first_label": "잔반·국통 간섭"
+   }
+  },
+  {
+   "id": "R167_B162_FESTIVAL",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 🧠 배치 162(4049) — 예술제·운동회·어린이날 기념 체육대회 행사 겹침",
+   "question": "예술제·운동회·어린이날 기념 체육대회가 겹쳐요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "예술제와 어린이날 행사",
+     "역할 경계·가정통신·상담 기록·행사 절차·업무분장 기준을 확인하고"
+    ],
+    "prompt_includes": [
+     "배치 162(4025~4049) 신호"
+    ],
+    "follow_ups_first_label": "행사 겹침"
+   }
+  },
+  {
+   "id": "R167_B162_GYOGWON_COMMITTEE",
+   "group": "round167",
+   "level": 1,
+   "source": "167회차 🧠 배치 162(4032) — 「교보위가 열림」은 교권보호위원회 절차·의견 제출 안내",
+   "question": "교보위가 열렸다는데 무엇을 준비하나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "교보위가 열렸다는 응답이 있어요 — 교권보호위원회는 교권 침해 사안을 심의·보호 조치하는 기구로",
+     "대상·절차·교원 의견 제출·대리인 참석·결과 통지·불복 절차와 교원치유지원센터 상담을 확인해 보세요"
+    ],
+    "prompt_includes": [
+     "배치 162(4025~4049) 신호"
+    ],
+    "follow_ups_first_label": "교보위 준비"
    }
   }
  ]
