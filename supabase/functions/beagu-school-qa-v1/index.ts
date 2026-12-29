@@ -358,6 +358,8 @@ type QuestionLogEntry = {
 };
 
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v301(2026-12-28).
+// 173회차 스테이지 경량화 — 후속 칩 행(rows)을 {id,label,question}으로 자르는 같은 보일러플레이트 301곳을 한 함수로 모은다(동작 동일).
+const chipRow = (prefix: string) => ([label, q2]: [string, string], i: number) => ({ id: `${prefix}_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) });
 const BOLLY_EDGE_VERSION = 336;
 
 // v2.02.06 통계 왜곡 방지: 운영자 기기(beagu-owner-device-v1=1)·자동화 브라우저(navigator.webdriver)가
@@ -17659,7 +17661,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/두\s*개|여러|2\s*개|몇\s*개/.test(question)) rows = [two, yearend, promotion, busan];
     else if (/연말|12\s*\.?\s*31|12\s*월\s*31/.test(question)) rows = [yearend, two, promotion, busan];
     else if (/종별|배점|점수|얼마/.test(question)) rows = [grade, two, promotion, busan];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 170회차 #1824(뮤즈 보완 88) — 과밀학급·과대학교 보상 후속 칩.
   if (CAREER_OVERCROWDED_SCHOOL_RE.test(question)) {
@@ -17674,7 +17676,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/부산/.test(question)) rows = [busan_sped, busan_health, spl, gyeonggi];
     else if (/일반|담임/.test(question)) rows = [general, spl, busan_sped, gyeonggi];
     else if (/경기/.test(question)) rows = [gyeonggi, spl, general, busan_sped];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 172회차 #1851(뮤즈 보완 91) — 1·6학년 담임 가산(grade_teacher_points v1) 후속 칩.
   if (CAREER_GRADE_TEACHER_POINTS_RE.test(question)) {
@@ -17687,7 +17689,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/부산/.test(question)) rows = [busan, jeju, gyeonggi, buan];
     else if (/경기/.test(question)) rows = [gyeonggi, busan, jeju, buan];
     else if (/전북|부안/.test(question)) rows = [buan, busan, jeju, gyeonggi];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
 
   // 171회차 #1838(뮤즈 보완 90) — 교과전담 경력 전보 가산점(subject_teacher_points v1) 후속 칩.
@@ -17701,7 +17703,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/경기/.test(question)) rows = [gyeonggi, busan, buan, english];
     else if (/전북|부안/.test(question)) rows = [buan, busan, gyeonggi, english];
     else if (/영어|특례/.test(question)) rows = [english, busan, gyeonggi, buan];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 171회차 #1836·#1837(닷 234·뮤즈) — 친목회 강제/존재/금액 3갈래 분리 상담형 후속 칩.
   if (CAREER_SOCIAL_CLUB_COUNSEL_RE.test(question)) {
@@ -17711,7 +17713,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const exist: [string, string] = ["부산 친목회가 있는지 궁금해요", "2025년 부산 친목회 비율 알려줘"];
     let rows: Array<[string, string]> = [nunchi, fee, busan, exist];
     if (/서울/.test(question)) rows = [nunchi, fee, ["서울 친목회 강제 여부 비율", "2025년 서울 친목회 강제 여부 비율 알려줘"], exist];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
 
   // 169회차 #1812(뮤즈 시도 전보·교류 보완 87) — 교권침해 피해 교원 전보·재배정 보호 후속 칩.
@@ -17728,7 +17730,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/울산|인천|광주|대구|대전|세종|경기|강원|충북|충남|전북|경북|경남|제주|서울/.test(question)) rows = [others, now, again, score];
     else if (/다시\s*만나|같은\s*학교|동일\s*학교|전학|재배정/.test(question)) rows = [again, jeonnam, now, score];
     else if (/점수|경력|불이익|우대/.test(question)) rows = [score, now, again, busan];
-    return rows.slice(0, 6).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 6).map(chipRow("counsel"));
   }
   // 167회차 #1787(뮤즈) — 육아휴직 지역 차이(3층 분리) 후속 칩.
   if (CAREER_PARENTAL_LEAVE_REGION_RE.test(question) && !CAREER_INFERTILITY_LEAVE_RE.test(question)) {
@@ -17740,7 +17742,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/수당|얼마|금액|호봉/.test(question)) rows = [personal, where, operation, jobType];
     else if (/신청|절차|복직|배치|전보|교류|시간\s*선택제/.test(question)) rows = [operation, where, personal, jobType];
     else if (/12\s*세|초6|초등학교\s*6|일반\s*공무원|확대/.test(question)) rows = [jobType, where, personal, operation];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 167회차 #1788(뮤즈 시도 전보·교류 보완 85) — 우대의 무게(점수형 vs 순위형) 후속 칩.
   if (CAREER_PREFERENCE_WEIGHT_RE.test(question)) {
@@ -17757,7 +17759,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/보건|사서|영양|전문\s*상담|직종/.test(question)) rows = [jobType, busan, overlap, special];
     else if (/다자녀|3\s*자녀|세\s*자녀|2\s*명|부가점/.test(question) && /전남/.test(question)) rows = [multiChild, jeonnam, overlap, busan];
     else if (/제주|경기|서울|인천|광주|대구|대전/.test(question)) rows = [unknown, busan, jeonnam, overlap];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 168회차 #1801(뮤즈 시도 전보·교류 보완 86) — 급지 변경(옛 급지·새 급지) 후속 칩.
   if (CAREER_SCHOOL_GRADE_CHANGE_RE.test(question)) {
@@ -17774,7 +17776,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/부안|전북/.test(question)) rows = [buan, split, busanUp, unknown];
     else if (/전남|경기|광주|대구|대전|울산|세종|충북|충남|경북|경남|강원|제주|인천|서울/.test(question)) rows = [unknown, split, busanUp, buan];
     else if (/폐교|신설/.test(question)) rows = [special, split, busanUp, unknown];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 166회차 #1777(뮤즈 시도 전보·교류 보완 84) — 며칠 차이로 갈리는 기준일 후속 칩.
   if (CAREER_DEADLINE_CUTOFF_RE.test(question) && !CAREER_GYEONGGI_AWARD_RE.test(question)) {
@@ -17786,7 +17788,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/전남|잔여|자투리|합산|15\s*일/.test(question)) rows = [jeonnam, split, busan, gyeonggi];
     else if (/부산|노부모|임신|장애|자녀|부양/.test(question)) rows = [busan, split, jeonnam, gyeonggi];
     else if (/경기|표창|가산\s*년수|12\s*월\s*31|12\.31/.test(question)) rows = [gyeonggi, split, busan, jeonnam];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 166회차 🧠 배치 161(4000..4024) 현장 표현 후속 칩.
   if (/(?:교감\s*교체로\s*인해\s*인기\s*있는\s*학교|교감\s*교체|교사의?\s*의견이\s*반영되지\s*않|교육과정\s*반성회\s*내용\s*대부분이?\s*반영되지\s*않|교직원회의\s*월\s*1\s*회\s*의무|방학\s*중\s*근무\s*의무|배구가\s*강제|입주\s*물량|학폭\s*담당\s*교사가?\s*4\s*명|안전\s*업무는?\s*교사가\s*담당|운동회와\s*학예회는?\s*격년|상시\s*상담은\s*학부모가\s*신청서|얼음\s*정수기\s*(?:및|와)?\s*커피\s*머신|부장\s*중\s*성과급을?\s*받지\s*못하는|성과급을?\s*받을\s*수\s*있는\s*부장\s*수|학교의?\s*문제가\s*아니라\s*시스템\s*문제|2025년\s*5\s*월\s*공사\s*마무리|엘리베이터\s*없음으로\s*인해\s*짐\s*이동|모든\s*결정은\s*관리자의\s*권한|9\.4\s*병가에\s*긍정적|중국인\s*학생이?\s*각\s*반에\s*2\s*[-~]\s*3\s*명|그린\s*스마트\s*예정으로\s*인해\s*최근\s*몇\s*년간\s*유지보수|업무\s*간소화로\s*인해\s*업무\s*강도가\s*적|비선호\s*학교로\s*매년\s*인원이\s*많이\s*바뀌|운동부\(야구\)|2024년도에\s*교장\s*및\s*교감이\s*변경|교실\s*이사\s*업체에서\s*지원|주\s*4\s*회\s*청소|늘봄\s*외부\s*센터\s*이용|비상식적인?\s*민원이?\s*빈번|수직적인?\s*의사결정\s*구조가?\s*존재|늘봄\s*교실\s*운영이\s*담임반에서|공개\s*수업\s*시?\s*전\s*수업\s*40\s*분\s*내내\s*참관|40\s*분\s*내내\s*참관|가족행사로\s*연가를\s*쓰지\s*못하게|출근\s*후\s*n\s*시간\s*수업하고\s*조퇴|개인사유라고\s*기재하기\s*전\s*구두|각\s*방학\s*중\s*1\s*회씩?\s*근무를\s*강제|교실\s*환경구성\s*검사|교실\s*청소상태\s*검사|화장실\s*청소\s*상태가?\s*불량|분기별로?\s*기사\s*제출|현지연수|기간제\s*음악\s*전담|전담교사의?\s*시수\s*(?:및|와)?\s*과목\s*배정이?\s*엉망|3층\s*복도에\s*비가\s*샘|부장회식이\s*필수로\s*진행|교원\s*간\s*갈등이\s*많음|그린\s*스파트\s*스쿨|그린스파트스쿨|행적직|연구학교\s*업무가\s*매우\s*많|남교사의?\s*업무가?\s*과다|친목행사가\s*없음|정기적인?\s*전체교사\s*회의가?\s*(?:따로\s*)?없|심한\s*특수아|교사에게\s*폭력을\s*행사한\s*학생|대부분\s*학부모\s*편에서\s*교사에게|3개\s*학년씩\s*두\s*번의?\s*점심시간|비교과교사의?\s*수업이?\s*거의\s*없|조퇴에\s*대한\s*간섭이\s*없으며?\s*구두\s*보고를?\s*강요하지\s*않|연가에?\s*대한?\s*사유\s*발생\s*시?\s*최대한|학교가\s*너무\s*커서\s*학년\s*간\s*유대감|교감직도\s*곧\s*변경|학군에\s*대한\s*검토가\s*필요|발령\s*첫\s*학교이거나\s*관외에서\s*전입|임상장학\s*대상자가\s*대부분|업무\s*추진\s*과정에서\s*세심하게\s*살펴보는|바라는\s*점을?\s*이야기할\s*때\s*질문을\s*하는|학교\s*예산으로\s*학생들에게\s*선물이나?\s*간식을?\s*구매하는\s*것에\s*부정적|반려되는\s*경우가\s*있어\s*사기가\s*꺾|외부\s*강사가\s*학교에\s*오는\s*것에\s*부정적|1학년부터\s*6학년까지\s*모든\s*이동\s*수업에\s*교사가\s*인솔|0학년\s*0반|출퇴근\s*시간은?\s*08:30부터\s*16:30|과밀학급이?\s*존재|학급\s*수가?\s*감소\s*예정|쥐(?:가|이)?\s*출현|부장\s*중\s*성과급|성과급을?\s*받을\s*수\s*있는\s*부장\s*수|시간\s*강사를?\s*잘\s*구하지\s*않으려|기간제\s*음악\s*전담|전담교사의?\s*시수|그린\s*스마트\s*예정|학군에\s*대한\s*검토|발령\s*첫\s*학교|관외에서\s*전입|남교사의?\s*업무|안전\s*업무|교사가\s*피하는|심한\s*특수아|교사에게\s*폭력을\s*행사한|중국인\s*학생|폭력적인\s*학생|학교가\s*너무\s*커서|학교\s*예산으로\s*학생들에게\s*선물|반려되는\s*경우가\s*있어\s*사기가|모든\s*이동\s*수업에\s*교사가\s*인솔|1학년부터\s*6학년까지|0학년\s*0반|그린\s*스파트|행적직|9\.4\s*병가에\s*긍정적|시스템\s*문제|세심하게\s*살펴보는|바라는\s*점을?|외부\s*강사가\s*학교에\s*오는|어린이날\s*행사|교실\s*환경구성\s*검사|교실\s*청소상태\s*검사|화장실\s*청소\s*상태가?\s*불량|늘봄\s*외부\s*센터|늘봄\s*교실\s*운영이\s*담임반|비교과교사의?\s*수업이?\s*거의\s*없|수직적인?\s*의사결정|모든\s*결정은\s*관리자의\s*권한|비상식적인?\s*민원|학부모\s*편에서\s*교사|연구학교\s*업무가\s*매우\s*많|배구가\s*강제|부장회식이\s*필수|교원\s*간\s*갈등이\s*많음|교감\s*교체|2024년도에\s*교장\s*및\s*교감이\s*변경|방학\s*중\s*1\s*회|가족행사로\s*연가|출근\s*후\s*n\s*시간|개인사유라고\s*기재|방학\s*중\s*근무\s*의무|교직원회의\s*월\s*1\s*회|교육과정\s*반성회|교사의?\s*의견이\s*반영되지\s*않|3층\s*복도에\s*비가\s*샘|엘리베이터\s*없음|IB\s*관심학교|조퇴에\s*대한\s*간섭|연가에?\s*대한?\s*사유|전체교사\s*회의가?\s*(?:따로\s*)?없|운동회와\s*학예회는?\s*격년|주\s*4\s*회\s*청소|교실\s*이사\s*업체|3개\s*학년씩\s*두\s*번의?\s*점심시간)/.test(question)) {
@@ -17846,7 +17848,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/(?:9\.4\s*병가에\s*긍정적|복무가?\s*매우\s*자유|출퇴근\s*시간은?\s*08:30부터\s*16:30)/.test(question)) rows = [b161_94_sick_leave_positive, b161_sick_leave_no_interference, b161_commute_0830_1630];
     else if (/(?:2024년도에\s*교장\s*및\s*교감이\s*변경|교감직도\s*곧\s*변경|학군에\s*대한\s*검토)/.test(question)) rows = [b161_orientation_year_change, b161_principal_vice_change_both, b161_vice_principal_change];
     else if (/(?:수직적인?\s*의사결정|모든\s*결정은\s*관리자|늄봄|비교과교사의?\s*수업이?\s*거의\s*없)/.test(question)) rows = [b161_principal_authority_only, b161_parent_biased_school, b161_teacher_conflict];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `b161_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("b161"));
   }
   // 167회차 🧠 배치 162(4025..4049) 현장 표현 후속 칩.
   if (/(?:교무가\s*방학\s*근무를\s*결정하고\s*회의\s*시간에\s*통보|그스미|연구실(?:이)?\s*없는\s*학년|교장감|방송\s*프로그램|안전공제회|쇼핑몰|녹색\s*어머니회|화목하지\s*않|교감\s*승진|잔반|복사기|교보위|근무조건이?\s*(?:최상|좋|나쁘)|메신저\s*보고|여비\s*지급|부적합\s*교실|합창\s*연습실|청소년\s*단체|부장\s*기피|회장님|동료장학이\s*널널|급식실\s*(?:과|와)?\s*연결(?:된)?\s*통로|샷시|예술제|어린이날|잠복결색검사비|잠복결핵|출강|무난한\s*학교\s*분위기|1층\s*교사용\s*화장실만|강사\s*구하기가?\s*(?:어렵|쉽지\s*않)|병가\s*시\s*담임\s*보결|만만한\s*교사|전근\s*오면\s*어린\s*교사|조율을\s*잘\s*해\s*주는\s*관리자|중간에서\s*조율|생활지도에\s*어려움|내년에\s*전보가?\s*예정|관리자들이?\s*(?:모두|전부)\s*변경|2024년\s*3월에?\s*관리자|2024년\s*9월\s*교감\s*승진|특별한\s*애로사항\s*없음|관리자들이?\s*합리적으로\s*업무를?\s*처리|아파트\s*(?:2개\s*단지|\d+개\s*단지)\s*입주|증축\s*교사|저학년\s*교실[^.?!\n]{0,12}용도\s*변경|방과후에\s*늘봄|늘봄\s*[·,]?\s*돌봄|돌봄[·,]?\s*방과후\s*교실|교실\s*부족으로\s*연구실|여성\s*관리자\s*두\s*분|바뀔\s*예정\s*없|동료교사\s*간의?\s*분위기가?\s*양호하나?\s*일부\s*문제|교무실에\s*얼음이?\s*(?:바로\s*나오는\s*)?정수기(?:가)?\s*없|교실에\s*배식되는\s*급식\s*양이?\s*적|반찬의?\s*맛이?\s*좋지\s*않|컬러\s*프린터는?\s*학년당\s*1\s*개|복사기도?\s*학교에\s*1\s*개|각종\s*식단표와?\s*안내문을?\s*담임이?\s*인쇄|잔반을\s*없애라는\s*지시|국통에\s*넣고\s*국자는?\s*지정된\s*장소|초과\s*근무\s*(?:및)?\s*특근\s*매식비\s*사용\s*가능하나|출장\s*시?\s*여비\s*지급이?\s*이루어지지\s*않|시건\s*장치\s*\(?전자식|남북으로\s*긴\s*교실|쥐(?:가|이)?\s*(?:및|와)?\s*바퀴벌레|일부\s*학부모의?\s*마인드가?\s*매우\s*자유|지하\s*주차장이?\s*없고\s*지상\s*주차장|이중\s*주차가?\s*일상|신학기\s*학년\s*(?:및)?\s*업무\s*분장을?\s*붙이기|2025년\s*5월\s*중?\s*새\s*건물|방학\s*중\s*출근일\s*전후|해외\s*여행\s*연가|특근\s*매식비\s*사용이?\s*자유|교실\s*프린터|연구실\s*얼음\s*정수기|커피\s*머신|커피머신|학생\s*수\s*약\s*2,?000|운동부\(야구\)|교실\s*환경\s*구성\s*검사|교실\s*청소\s*상태\s*검사|친목회\s*주관\s*회식|분기별\s*기사|현지\s*연수|수업\s*참관\s*40분|학년당\s*학급\s*수\s*1[12]|개인\s*용무로?\s*복무|조퇴\s*사유를?\s*구체적으로?\s*적어야|연가\s*사용이?\s*까다|어린\s*교사에게\s*(?:어려운|기피)|교무를?\s*맡겠다는\s*사람이?\s*없|임상\s*동료\s*학부모가?\s*총\s*3\s*번|지하\s*주차장이?\s*없고|이중\s*주차가?\s*일상|기피\s*학년을?\s*몰)/.test(question)) {
@@ -17941,7 +17943,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/(?:방과후에\s*교실)/.test(question)) rows = [b162_after_school_classroom, b162_no_grade_room_classmeal, b162_work_trimmed_buffer, b162_new_school_warm];
     else if (/(?:학생\s*수\s*약\s*2,?000|학년당\s*학급\s*수\s*1[12])/.test(question)) rows = [b162_school_2000_students, b162_big_school_hiding, b162_teacher_avoiding_student_how, b162_field_hakjang_3];
     else if (/(?:특별한\s*애로사항\s*없음|관리자들이?\s*합리적으로|바뀔\s*예정\s*없|무난한\s*학교\s*분위기|생활지도에\s*어려움|여성\s*관리자|이중\s*주차가?\s*일상|지하\s*주차장이?\s*없고|신학기\s*학년|근무조건이?\s*(?:최상|좋|나쁘)|교실\s*프린터|커피\s*머신|커피머신|연구실\s*얼음\s*정수기|복사기|컬러\s*프린터는?\s*학년당|방학\s*중\s*출근일?|분기별\s*기사|친목회\s*주관\s*회식|출장|잠복결|특근\s*매식비\s*사용이?\s*자유)/.test(question)) rows = [b162_principal_school_2, b162_dongryo_relaxed, b162_work_trimmed_buffer, b162_new_school_warm];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `b162_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("b162"));
   }
   // 169회차 🧠 배치 163(4050..4074) 후속 칩.
   if (CAREER_B141_FIELD_RE.test(question) && /(?:운동회에?\s*학부모\s*초청|시설\s*공사가?\s*잦|컬러\s*복사|담임\s*업무가?\s*없|교학공|체육\s*대회\s*업체|학년별\s*연구실\s*운영|동문회|수학여행\s*계획|2030년도\s*교사|업무\s*배정에\s*불평등|행정실과의?\s*갈등|배정에\s*원칙을?\s*따르지\s*않|족구부|플로어볼부|회장직|핸드볼부|구도심|꿈끼자랑|학기별로?\s*시험|인증서(?:를)?\s*배포|업무분장\s*점수제|부장기피|22\s*[~∼-]\s*24\s*학급|배드민턴부|비정상적인\s*행동|분위기가\s*유해|외부\s*수업\s*공개|연구실이?\s*낙후|토요일\s*학생\s*인솔|리코더부|늘봄\s*교사|교장이?\s*2학기|평화롭고\s*조용한|동학년의\s*분위기(?:가|는)\s*양호|민원으로\s*(?:인해\s*)?병가|특정\s*인물에\s*대한\s*긍정|통합(?:을)?\s*시도|성과급\s*기준\s*개편|퇴직(?:을)?\s*권유|친선\s*경기|1달\s*반\s*전|조퇴\s*등이?\s*자유|조퇴\s*복무가?\s*자유|복무에?\s*자유로움|가족적인\s*분위기임|교직원\s*화장실이?\s*없음|저년차\s*교사에게[^.?!\n]{0,12}집중|학년\s*연구실(?:이)?\s*없음|분위기가\s*개선됨|특수아동이\s*많|비가?\s*새는\s*교실(?:이)?\s*(?:존재|있)|1층에는\s*벌레|외부강사\s*수업이?\s*많|IB\s*후보학교[^.?!\n]{0,8}그린스마트|그린스마트\s*사업\s*예정|학급\s*수가?\s*지속적으로\s*감소하는\s*상황|조퇴를\s*상신|특근\s*매식비[^.?!\n]{0,12}(?:교무|연구)[^.?!\n]{0,6}만|석면\s*공사를?\s*실시|평교사[^.?!\n]{0,10}불화|배구를\s*강요|학예회[^.?!\n]{0,12}(?:1달\s*반|시행\s*여부|계획을\s*담임)|연구실이?\s*1\s*개뿐|저연차\s*차별|저연차\s*교사에\s*대한\s*차별|저연차\s*교사가\s*학년\s*교육과정|신규\s*교사가\s*행사|관리자가\s*변경됨에\s*따라|교내\s*갈등|성과급\s*강요|교장이?\s*2학기\s*변경)/.test(question)) {
@@ -18047,7 +18049,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/(?:특정\s*인물에\s*대한\s*긍정|2024년\s*기준으로?\s*변경\s*사항)/.test(question)) rows = [b163_meta_positive_person, b163_no_content, b163_label_mixing, b163_admin_change_worse];
     else if (/(?:해당\s*내용\s*없)/.test(question)) rows = [b163_no_content, b163_meta_positive_person, b163_label_mixing, b163_peaceful_quiet];
     else if (/(?:라벨.*섞|●\s*분위기|라벨\s*혼입)/.test(question)) rows = [b163_label_mixing, b163_meta_positive_person, b163_no_content, b163_peaceful_quiet];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `b163_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("b163"));
   }
   // 170회차 🧠 배치 164(4075..4099) 후속 칩.
   if (CAREER_B141_FIELD_RE.test(question) && /(?:10분만\s*늦어도\s*지각으로\s*처리됨|부서\s*간\s*협력이\s*원활하지\s*않음|3년째\s*공사가\s*진행\s*중|숙소\s*생활로\s*인한\s*관리의\s*어려움|숙소\s*생활|수업\s*감시를\s*종종\s*받음|회식\s*후\s*노래방\s*이용이\s*이루어짐|극소수\s*진상\s*제외\s*시\s*학생\s*수준이\s*괜찮음|말이\s*많던\s*6학년이\s*졸업함|상호존중적이며\s*자율적인\s*문화|정당한\s*사유가\s*있는\s*연가,\s*병가,\s*공가에\s*대해\s*횟수\s*언급\s*및\s*시간\s*제한이\s*있음|횟수\s*언급|해당\s*내용이\s*있음|학교\s*이전\s*예정|운동장\s*한켠\s*주차장에\s*주차하지\s*못함|운동장\s*한켠|삼중\s*주차|상전\s*노릇|공개수업은\s*연간\s*3회\s*실시됨|놀이마당\s*업체|연\s*1회\s*업체에서\s*교실\s*청소를\s*실시함|중국인\s*학생\s*비율이\s*높음|2학급에서\s*1학급으로\s*감소할\s*가능성|1학급으로\s*감소|학부모\s*및\s*학운위의\s*요구로\s*인해\s*기존\s*학사일정이\s*변경됨|학사일정이\s*변경|학예회\s*시\s*전시회도\s*진행해야\s*함|전시회도|학부모의\s*요구가\s*과도함|요구가\s*과도|금쪽이\s*출연\s*학생\s*존재|학부모가\s*상주하는\s*학급\s*있음|교사를\s*때리는\s*학생\s*있음|임대\s*아파트로\s*인해\s*관리가\s*되지\s*않는\s*학생이\s*종종\s*존재함|졸업사진에\s*담임\s*교사의\s*얼굴\s*제외가\s*가능함|졸업사진에\s*담임|얼음정수기는\s*교무실에만\s*설치되어\s*있음|신규\s*교사에게\s*업무가\s*떠넘겨지는\s*경우가\s*있음|행사\s*시\s*사진\s*제출\s*요구가\s*많음|방학\s*중\s*근무가\s*필요함|품의는\s*실무자가\s*제출함|품의는\s*실무자|태블릿\s*PC는\s*교사가\s*관리함|방과후\s*수업으로\s*인해\s*저\-중학년\s*교실이\s*연구실로\s*사용됨|늘봄\s*수업\s*및\s*기초학력\s*관련\s*사항은\s*일부만\s*반영됨|회식이\s*잦음|시설이\s*오래되어\s*기사화된\s*바\s*있음|계원이\s*부장보다\s*업무량이\s*많음|신규\s*교직원은\s*같은\s*학년을\s*맡지\s*않고\s*갈라져야\s*한다는\s*의견|갈라져야|교육과정\s*업무는\s*원래\s*막내가\s*맡는다는\s*언급|방송장비\s*사용에\s*대한\s*교육|방송\s*담당\s*교사가\s*떠나면서|신규\s*교직원은\s*3년차에\s*해당함|관리자의\s*지시가\s*다소\s*경직된\s*느낌|학년\s*교육과정\s*업무를\s*3년\s*내내\s*맡고\s*있음|약\s*복용이\s*필요한\s*학생이\s*많음|약\s*복용이\s*필요한|몰상식한\s*학부모가\s*많음|선거관리\s*근무\s*후\s*휴식이\s*부여됨|보결강사\s*여부는\s*교육청\s*파견에\s*따라\s*결정됨|비학군\s*지역임|방학\s*중\s*국외\s*자율\s*연수\s*대신\s*연가\s*사용이\s*강요됨|연가\s*사용이\s*강요|학부모의\s*지시에\s*따라\s*녹음하는\s*사례가\s*있음|학폭\s*가해자들이\s*담임교사를\s*아동학대로\s*고소하고\s*피해\s*학생이\s*맞신고를\s*하는\s*상황|아동학대로\s*고소|아파트\s*단지에서\s*매일\s*아침\s*차로\s*통학|차로\s*통학|교장이\s*본인의\s*인사에\s*민감하게\s*반응함|본인의\s*인사|인사에\s*민감|일부\s*교사들은\s*탈출을\s*고려하는\s*경향이\s*있음|동학년\s*외에는\s*서로의\s*얼굴을\s*모름|교감이\s*민원\s*처리에\s*긍정적인\s*역할을\s*함|인근\s*학교와\s*비교하여\s*학폭\s*및\s*교권\s*침해\s*문제가\s*심각함|5층은\s*덥고\s*비가\s*새는\s*문제|연구실\s*정수기\s*설치로\s*개선이\s*있었음|행사에\s*대한\s*필요성을\s*전반적으로\s*재고하려는\s*태도|2024년\s*업무\s*분장에서\s*6학년\s*담임은\s*업무가\s*없을\s*예정임|6학년\s*담임은\s*업무|학년\s*협의실에\s*얼음정수기가\s*있음|학년\s*협의실|전교직원이\s*피하는\s*학생\s*존재|교직원\s*간의\s*관계|구글\s*스프레드|동료교사\s*간의\s*분위기가\s*좋음|신규\s*교사가\s*많음|다문화\s*학생이\s*많음|교실\s*청소|08:30부터\s*16:30|학부모의\s*요구에\s*따라|때리는\s*학생|임대\s*아파트|사진\s*제출|방과후\s*수업|비교과\s*인력|신규\s*교직원|다문화\s*학생이\s*많|인근\s*학교)/.test(question)) {
@@ -18165,7 +18167,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/(?:신규\s*교직원은?\s*3년차|관리자의?\s*지시가?\s*다소\s*경직|학년\s*교육과정\s*업무를?\s*3년)/.test(question)) rows = [b164_new_teacher_grade6_fixed, b164_split_grade_opinion, b164_maknae_curriculum, b164_broadcast_equipment_handover];
     else if (/(?:공무직|비교과\s*인력|수석교사|원어민\s*교사)/.test(question)) rows = [b164_research_room_water_purifier_upgrade, b164_election_work_rest, b164_poomui_staff, b164_class6_no_duty_2024];
     else if (/(?:상호존중적이며?\s*자율적|동료교사\s*간의?\s*분위기가?\s*좋|복무는?\s*매우\s*자유|조퇴가?\s*자유로운\s*분위기)/.test(question)) rows = [b164_research_room_water_purifier_upgrade, b164_election_work_rest, b164_poomui_staff, b164_class6_no_duty_2024];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `b164_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("b164"));
   }
   // 173회차 🧠 배치 166(4125..4149) 후속 칩 — 선별 반영.
   if (CAREER_B141_FIELD_RE.test(question) && /(?:폭언을\s*일삼|더\s*힘들게\s*하고\s*싶다|이직을\s*준비|IB\s*연수에\s*2주|찬성으로\s*간주|10년차\s*미만\s*(?:교직원에게\s*)?임상장학|사격\s*교육|출장비\s*지급\s*여부에\s*차별|교장의?\s*자아가\s*강|학폭\s*사건\s*발생\s*시\s*지원을\s*하지\s*않|문제\s*아동으로\s*인한\s*병가|2년에서\s*3년만|10명\s*내(?:의)?\s*부장|부장의?\s*업무\s*강도가\s*높|8명\s*부장|학기\s*중\s*연가를\s*하루\s*이상|학급\s*수(?:가)?\s*대거\s*감소|학급수가?\s*지속적으로\s*감소|총량적\s*개념|지원청\s*차원\s*또는\s*교육청\s*차원의\s*업무량\s*감소|교장\s*정년|교장직의?\s*변경|교감이\s*변경될\s*예정|1980년대\s*나무\s*바닥|개축공사로\s*인해\s*교실이\s*없|현장체험학습이\s*매주|정수기가\s*한\s*곳만|연구실\s*시설이\s*좋지\s*않|쥐가\s*있음|주차장\s*자리\s*부족\s*문제|신규학교급\s*설계|다소\s*수직적이고\s*폐쇄적인\s*교직문화|폐쇄적인\s*교직문화|조퇴\s*및\s*병가\s*사용에\s*대한\s*눈치|조퇴에\s*대한\s*눈치가?\s*없|비효율적인\s*요소를\s*견뎌내지\s*못하면|학교장과의?\s*소통이\s*원활하지|반대\s*의견을\s*말하기\s*어려움|의욕적으로\s*새로운\s*일을\s*추진|일주일\s*내내\s*외유성\s*출장|교직원을\s*보호하지\s*않는\s*관리자|학부모의\s*시선에\s*대한\s*신경|민원\s*강도가\s*약|기초수급,?\s*한부모|기피\s*학생\s*및\s*분리\s*조치가?\s*필요한\s*학생|분리\s*조치가\s*필요한\s*학생|작년까지\s*학폭이\s*다수|학교폭력이\s*잦음|배구를\s*좋아하는\s*편이나\s*강요하지\s*않|복무는\s*학년부장의?\s*전결|학년점수제에\s*따른\s*학급\s*배정|학년\s*점수제가?\s*시행|학년\s*배정\s*점수제가\s*시행|위클래스가\s*신설|동료\s*장학\s*참관|급식이\s*맛있는\s*편|유라\s*커피머신|2030세대가\s*다수임|전교직원이\s*피하는\s*학생과\s*학부모|특정\s*인물에\s*대한\s*부정적인\s*평가|관리자가\s*교사\s*의견을\s*경청|행사\s*진행에\s*(?:있어\s*)?교사들이\s*교체|관리자에게는\s*답답함|개인주의적인\s*분위기이나|학예회는\s*학년끼리|필수\s*보고\s*공문|비인기\s*학군에\s*위치|학부모에게는\s*유화적)/.test(question)) {
@@ -18215,7 +18217,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/(?:현장체험학습이\s*매주|행사\s*진행에\s*(?:있어\s*)?교사들이\s*교체|학예회는\s*학년끼리|필수\s*보고\s*공문)/.test(question)) rows = [b166_field_trip_weekly, b166_gaechuk_no_classroom, b166_principal_listens, b166_homeroom_no_duty_bujang_all];
     else if (/(?:위클래스가\s*신설|동료\s*장학\s*참관|학년점수제|학년\s*점수제가?\s*시행|학년\s*배정\s*점수제)/.test(question)) rows = [b166_rotation_and_score_system, b166_grade_head_approval, b166_principal_listens, b166_early_leave_no_nunchi];
     else if (/(?:배구를\s*좋아하는\s*편이나|급식이\s*맛있는\s*편|유라\s*커피머신|2030세대가\s*다수임)/.test(question)) rows = [b166_volleyball_no_force, b166_yura_coffee_machine, b166_early_leave_no_nunchi, b166_rotation_and_score_system];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `b166_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("b166"));
   }
   // 144회차 회차 중 도착 #1442(뮤즈) — 세종 41조 연수 관리 강화 안건.
   if (CAREER_SEJONG_ACT41_NOTICE_RE.test(question)) {
@@ -18224,7 +18226,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const lay: [string, string] = ["방학 복무 세 층", "방학 중 근무·41조 연수·연가는 어떻게 다른가요?"];
     let rows: Array<[string, string]> = [v, g, lay];
     if (/(?:공문|안내|확인)/.test(question)) rows = [v, lay, g];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 144회차 회차 중 도착 #1443(뮤즈 전보·교류 보완 61) — 전보·교류 후 평정·성과상여금.
   if (CAREER_TRANSFER_EVAL_CARRY_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question)) {
@@ -18236,7 +18238,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/(?:성과\s*(?:상여금|급)|지급\s*기준일|차등)/.test(question)) rows = [pay, carry, exch, mine];
     else if (/(?:평정점|제26조|볼\s*수|알려)/.test(question)) rows = [mine, carry, exch, pay];
     else if (/(?:교류|가산|타\s*시도)/.test(question)) rows = [exch, carry, pay, mine];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 144회차 회차 중 도착 #1449(닷 훈련 192) — 강릉 에듀버스 차량 지원과 인솔 책임 구분.
   if (CAREER_GANGNEUNG_EDUBUS_RE.test(question)) {
@@ -18245,7 +18247,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const other: [string, string] = ["강원 다른 시군 버스 기준", "강원 다른 시군의 체험학습 버스 기준도 같은가요?"];
     let rows: Array<[string, string]> = [role, when, other];
     if (/(?:신청|언제|배차|20일|25일|10\s*시|2\s*시)/.test(question)) rows = [when, role, other];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 143회차 회차 중 도착 #1434(닷 훈련 190) — 세종 2027 조직개편 교육활동 보호.
   if (CAREER_SEJONG_EDU_PROTECT_RE.test(question)) {
@@ -18254,7 +18256,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const district: [string, string] = ["세종은 교육지원청이 없나요", "세종은 교육지원청이 없나요?"];
     let rows: Array<[string, string]> = [center, org, district];
     if (/(?:조직\s*개편|교원\s*인사과|학교지원본부)/.test(question)) rows = [org, center, district];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 145회차 공유 노트 #1453(닷 훈련 193) — 관리자의 학교 개선 상담.
   if (CAREER_ADMIN_REST_IMPROVE_RE.test(question)) {
@@ -18268,7 +18270,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/(?:민원|돌봄|나누|조정)/.test(question)) rows = [duty, ask, check, rowsYear];
     else if (/(?:효과|확인|늘었|2024|2026|비교)/.test(question)) rows = [check, rowsYear, ask, duty];
     if (/(?:애들|아이들|학생|교실)[^.?!\n]{0,16}(?:봐|살피|지켜|비울)|쉬라\s*하면|쉬게\s*하면|쉬라\s*해/.test(question)) rows = [teacherRest, staffing, duty, check];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 145회차 실사용 #2557 — 2급 정교사 비율 0% 포함·평균.
   if (CAREER_JUNIOR_RATIO_ZERO_RE.test(question)) {
@@ -18282,7 +18284,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/(?:뜻|무슨|의미)/.test(question)) rows = [mean, nodata, incl, excl];
     else if (/(?:학교\s*상세|비교|고경력|목록)/.test(question)) rows = [comp, nodata, incl, excl];
     else if (/(?:자료\s*없|없는\s*학교|결측|누락)/.test(question)) rows = [nodata, incl, excl, comp];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 143회차 회차 중 도착 #1428(닷 훈련 189) — 2급 정교사 비율≠나이·연령.
   if (CAREER_JUNIOR_AGE_PROXY_RE.test(question) && !CAREER_JUNIOR_RATIO_ZERO_RE.test(question)) {
@@ -18290,7 +18292,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const age: [string, string] = ["비율로 20대 비중 알 수 있나", "2급 정교사 비율이 높으면 젊은 학교인가요?"];
     const read: [string, string] = ["동료와 업무 나누는 분위기 문항", "동료와 업무를 나누는 분위기는 어떤 문항으로 보나요?"];
     const rows: Array<[string, string]> = [age, mean, read];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 143회차 회차 중 도착 #1430(뮤즈 시도 전보·교류 보완 60) — 전보 결과 확인 경로.
   // 163회차 #1735 — 전보 결과 다투기 후속 칩.
@@ -18299,7 +18301,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const grievance: [string, string] = ["고충심사와 소청심사 차이", "고충심사와 소청심사는 어떻게 다른가요?"];
     const office: [string, string] = ["인사 담당에 어떻게 확인 요청?", "전보 점수 산정 오류를 인사 담당에 어떻게 확인 요청하나요?"];
     const rows: Array<[string, string]> = [clock, grievance, office];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   if (CAREER_TRANSFER_RESULT_CHECK_RE.test(question) && !CAREER_TRANSFER_DISPUTE_RE.test(question)) {
     const route: [string, string] = ["전보 결과 확인 경로", "전보 결과는 어디서 확인하나요?"];
@@ -18308,7 +18310,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [route, papers, leave];
     if (/(?:서류|점수|순위|정보공개|청구|명부|비공개)/.test(question)) rows = [papers, route, leave];
     else if (/(?:휴직|못\s*찾|안\s*보|접속)/.test(question)) rows = [leave, route, papers];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 142회차 회차 중 도착 #1420(닷 훈련 187) — 울산 초등 보결 부재 사유별 대상.
   if (CAREER_ULSAN_SUBSTITUTE_RE.test(question)) {
@@ -18318,7 +18320,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [gb, gn, ex];
     if (/2027|확대|119/.test(question)) rows = [ex, gb, gn];
     else if (/강남/.test(question)) rows = [gn, gb, ex];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 142회차 회차 중 도착 #1414(닷 훈련 186) — 상수 점수 문항과 만족도의 상관은 산출 불가.
   if (CAREER_CONSTANT_SCORE_CORRELATION_RE.test(question)) {
@@ -18328,7 +18330,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [why, same, sd];
     if (/(?:표준\s*편차|표준편차|분산|0\s*점|모두\s*0)/.test(question)) rows = [sd, same, why];
     else if (/(?:모두\s*같|다\s*같|같은\s*점수)/.test(question)) rows = [same, why, sd];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 142회차 회차 중 도착 #1415(뮤즈 훈련 19:31) — 국교위 시안 교권보호 방향.
   if (CAREER_NATL_EDU_RIGHTS_PROTECT_RE.test(question)) {
@@ -18338,7 +18340,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [mild, abuse, law];
     if (/아동\s*학대|생활\s*지도/.test(question)) rows = [abuse, mild, law];
     else if (/(?:사법화|법령|개정|신고\s*의무)/.test(question)) rows = [law, mild, abuse];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 142회차 회차 중 도착 #1416(뮤즈 시도 전보·교류 보완 59) — 내신서 자가입력.
   if (CAREER_TRANSFER_SELF_INPUT_RE.test(question)) {
@@ -18349,7 +18351,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/(?:제출|틀렸|틀린|고칠|수정|정정)/.test(question)) rows = [fix, who, auto];
     else if (/(?:자동|수동|항목|NEIS|나이스)/.test(question)) rows = [auto, who, fix];
     else if (/구미/.test(question)) rows = [who, fix, auto];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 142회차 #1402(닷 훈련 183) — 대전서부 학교지원센터 인력지원 37회·106명 실적.
   if (CAREER_SUPPORT_CENTER_STAFF_RE.test(question)) {
@@ -18359,7 +18361,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const effect: [string, string] = ["업무 보조가 담임 업무를 줄였나", "학교지원센터 인력 지원이 담임 업무를 줄였다고 볼 수 있나요?"];
     let rows: Array<[string, string]> = [meaning, basis, separate, effect];
     if (/(?:연인원|고유\s*(?:인원|교사|인력|사람)|중복|집계\s*(?:방식|기준)|1\s*회당|회당|나누|3\s*명꼴|세\s*명씩|2\.86|여러\s*(?:번|차례))/.test(question)) rows = [basis, meaning, separate, effect];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 142회차 #1403(뮤즈 훈련 18:31) — 국교위 업무경감 방향(사전검토·AI 자동화).
   if (CAREER_NATL_EDU_WORKLOAD_RE.test(question)) {
@@ -18369,7 +18371,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [when, privacy, basis];
     if (/(?:AI|에이아이|인공지능|명단|개인\s*정보)/.test(question)) rows = [privacy, when, basis];
     else if (/(?:내년|업무\s*분장|업무분장|지금|몰리)/.test(question)) rows = [basis, when, privacy];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 142회차 #1404(뮤즈 시도 전보·교류 보완 58) — 전보 신청 시계 세 개.
   if (CAREER_TRANSFER_APPLICATION_WINDOW_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -18379,7 +18381,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [clocks, invite, scoreEval];
     if (/(?:초빙|응모)/.test(question)) rows = [invite, clocks, scoreEval];
     else if (/(?:근무\s*평정|평어|전보\s*순위)/.test(question) && !/(?:신청|언제|기간)/.test(question)) rows = [scoreEval, clocks, invite];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 142회차 #1406(닷 훈련 184) — 반올림 입력 선택률 평균≠원응답 정밀비율.
   if (CAREER_ROUNDED_INPUT_RATE_RE.test(question)) {
@@ -18387,7 +18389,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const example: [string, string] = ["80% 평균이면 응답자 80%인가", "공개 선택률 평균이 80.0%면 응답자 80%가 그렇게 답한 건가요?"];
     const back: [string, string] = ["반올림값에서 정확한 비율 역산", "반올림된 선택률 평균에서 정확한 응답 비율을 알 수 있나요?"];
     const rows: Array<[string, string]> = [gap, example, back];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 142회차 #1410(닷 훈련 185) — 평균 차이의 95% 탐색구간≠학교별 점수 분포.
   if (CAREER_EXPLORATORY_CI_RE.test(question)) {
@@ -18396,7 +18398,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const use: [string, string] = ["탐색구간 수치를 어떻게 읽나", "조사에서 본 95% 탐색구간 수치를 어떻게 읽어야 하나요?"];
     let rows: Array<[string, string]> = [diff, zero, use];
     if (/(?:0|없|동등|반대)/.test(question)) rows = [zero, diff, use];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 141회차 #1298(닷 훈련 162) — 승인 편집 학교 수와 문항 기록 학교 수.
   if (CAREER_APPROVAL_COUNT_MISMATCH_RE.test(question)) {
@@ -18404,7 +18406,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const what: [string, string] = ["문항 기록 학교 수란", "문항 기록 학교 수는 무엇을 세는 건가요?"];
     const fake: [string, string] = ["학교 수가 다르면 가짜 응답인가", "학교 수가 다르다고 가짜 응답이 있다고 볼 수 있나요?"];
     const rows: Array<[string, string]> = [diff, what, fake];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 141회차 #1308(닷 훈련 164) — 경남 초등 순회보결.
   if (CAREER_GYEONGNAM_SUBSTITUTE_RE.test(question)) {
@@ -18414,7 +18416,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [changwon, tongyeong, actual];
     if (/통영/.test(question)) rows = [tongyeong, changwon, actual];
     else if (/보장|무조건|배정|오나|3\s*주/.test(question)) rows = [actual, changwon, tongyeong];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 141회차 #1335(닷 훈련 169) — 부산 기간제교사 채용 지원 vs 급식 대체인력 거점제도.
   if (CAREER_BUSAN_SUBSTITUTE_RE.test(question)) {
@@ -18424,7 +18426,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [jeep, geo, sick];
     if (/급식|거점/.test(question)) rows = [geo, jeep, sick];
     else if (/병가|담임\s*대신|와\s*줘/.test(question)) rows = [geo, jeep, sick];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 141회차 #1313(닷 훈련 165) — 같은 규모 타지역 비교와 지역 내부 규모 차이.
   if (CAREER_SIZE_COMPARE_LAYERS_RE.test(question)) {
@@ -18433,7 +18435,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const jeju: [string, string] = ["제주 규모별 비교", "제주에서 큰 학교와 작은 학교 비교는 어떻게 봐야 하나요?"];
     let rows: Array<[string, string]> = [layer, inter, jeju];
     if (/제주/.test(question)) rows = [jeju, layer, inter];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 141회차 #1320(닷 훈련 166) — 검색 색인과 최신 배포 판본.
   if (CAREER_SEARCH_INDEX_STALE_RE.test(question)) {
@@ -18443,7 +18445,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [now, rank, sub];
     if (/구독|Lv|레벨/.test(question)) rows = [sub, now, rank];
     else if (/순위|줄\s*세우/.test(question)) rows = [rank, now, sub];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 141회차 #1324(닷 훈련 167) — 교육청 공표 학교 수와 운영 명부.
   if (CAREER_SCHOOL_COUNT_SCOPE_RE.test(question)) {
@@ -18451,7 +18453,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const base: [string, string] = ["운영 명부 기준일", "배구지수의 운영 명부는 어느 기준일 자료인가요?"];
     const natl: [string, string] = ["국립학교 포함 여부", "교육청 학교 수에 국립학교가 포함되나요?"];
     const rows: Array<[string, string]> = [scope, base, natl];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 141회차 #1328(닷 훈련 168) — 양적·질적 결과 연결.
   if (CAREER_QUANT_QUAL_INTEGRATION_RE.test(question)) {
@@ -18459,7 +18461,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const diff: [string, string] = ["일치와 확장의 차이", "양적·질적 결과가 같을 때와 다른 면을 설명할 때는 어떻게 구분하나요?"];
     const hold: [string, string] = ["지역 근거 없을 때 판단", "전국 연구만 있고 지역 통계가 없으면 어떻게 판단하나요?"];
     const rows: Array<[string, string]> = [link, diff, hold];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 141회차 #1339(닷 훈련 170) — 같은 분야 점수라도 유효 문항 범위.
   if (CAREER_VALID_ITEM_RANGE_RE.test(question)) {
@@ -18468,7 +18470,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const form: [string, string] = ["분야별 지수 산식 확인", "2026 분야별 지수는 어떤 문항과 가중으로 계산하나요?"];
     let rows: Array<[string, string]> = [range, miss, form];
     if (/결측|중립|50/.test(question)) rows = [miss, range, form];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 141회차 #1372(닷 훈련 177) — 업무·보직 배정 기준 공개 ≠ 일관성·조정.
   if (CAREER_TASK_RULE_PUBLICITY_RE.test(question) && !CAREER_ADMIN_IDENTIFY_RE.test(question) && !CAREER_ADMIN_IDENTIFY_FOLLOW_RE.test(question)) {
@@ -18478,7 +18480,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [pub, crowd, obj];
     if (/몰려|몰리|한\s*사람/.test(question)) rows = [crowd, pub, obj];
     else if (/이의|조정|재검토/.test(question)) rows = [obj, pub, crowd];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 141회차 #1377(닷 훈련 178) — 사직자 중 저경력 구성비 ≠ 저경력 사직률.
   if (CAREER_EARLY_CAREER_ATTRITION_RE.test(question)) {
@@ -18486,7 +18488,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const oecd: [string, string] = ["OECD 교원 이탈 지표", "OECD가 말한 한국 교원 사직률과 이탈률은 얼마인가요?"];
     const stay: [string, string] = ["사직률과 근무 지속 의향 차이", "실제 사직과 근무를 계속하고 싶은 마음은 어떻게 다른가요?"];
     const rows: Array<[string, string]> = [denom, oecd, stay];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 141회차 #1386(닷 훈련 180) — 4개년 동등 해석 ≠ 학교·연도 기록 합산 평균.
   if (CAREER_MULTIYEAR_WEIGHTING_RE.test(question)) {
@@ -18494,7 +18496,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const layers: [string, string] = ["연도 동일가중과 기록 동일가중", "연도 동일가중 평균과 학교-연도 기록 동일가중은 어떻게 다른가요?"];
     const join: [string, string] = ["4개년 합산 가능한 지표", "어떤 지표는 4개년을 합쳐 비교할 수 있나요?"];
     const rows: Array<[string, string]> = [weight, layers, join];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 156회차 #1627 — 수석교사 두 시계.
   if (CAREER_MASTER_TEACHER_CLOCK_RE.test(question)) {
@@ -18510,7 +18512,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/제주/.test(question)) rows = [jeju, term, fail, busan, vice];
     else if (/교감|교장|자격/.test(question) && !/정년/.test(question)) rows = [vice, term, fail, busan, jeju];
     else if (/정년/.test(question)) rows = [retire, term, busan, jeju, vice];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 156회차 #1637 — 교육전문직 전직.
   if (CAREER_EDU_SPECIALIST_TRANSFER_RE.test(question)) {
@@ -18527,7 +18529,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/다시|재전직/.test(question)) rows = [again, entry, back5, gyeonggi, jeonnam];
     else if (/3\s*년|교감|교장|돌아/.test(question)) rows = [back5, gyeonggi, entry, jeonnam, again];
     else if (/전보|내신|시험/.test(question)) rows = [entry, back5, gyeonggi, jeonnam, again];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 158회차 #1656 — 해외 세 길(재외한국학교 파견·초빙 고용휴직·WFK).
   if ((CAREER_OVERSEAS_DISPATCH_RE.test(question) && !CAREER_DOMESTIC_DISPATCH_RE.test(question)) || (previousQuestion && CAREER_OVERSEAS_DISPATCH_RE.test(String(previousQuestion ?? "")) && /(?:파견|초빙|가산점|복귀|원래\s*학교|원\s*학교|원소속|자격|기간|연장|봉급|월급|처우|휴직|돌아|재파견|4\s*년|WFK|유리|혜택|어떻게|되나|있나|있어|갈\s*수|할\s*수)/.test(question) && !CAREER_FIRST_PLACEMENT_RE.test(question) && !CAREER_PART_TIME_TRANSFER_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question) && !CAREER_MASTER_TEACHER_CLOCK_RE.test(question) && !CAREER_EDU_SPECIALIST_TRANSFER_RE.test(question) && !CAREER_FIELD_TRIP_AID_RE.test(question) && !CAREER_SEJONG_FIELD_TRIP_AID_RE.test(question) && !CAREER_DISEASE_TRANSFER_RE.test(question))) {
@@ -18545,7 +18547,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/(?:WFK|교원\s*해외\s*파견\s*사업|교원해외파견)/.test(question)) rows = [wfk, invite, three];
     else if (/(?:초빙|고용\s*휴직|고용휴직)/.test(question)) rows = [invite, three, quals];
     else if (/(?:재파견|4\s*년|다시\s*파견|또\s*파견)/.test(question)) rows = [longStay, three, points];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 159회차 #1670 — 국내 파견 전보 시계.
   if (CAREER_DOMESTIC_DISPATCH_RE.test(question) || (previousQuestion && CAREER_DOMESTIC_DISPATCH_RE.test(String(previousQuestion ?? "")) && /(?:파견|복귀|복직|원적교|원래\s*학교|원\s*학교|근무\s*기간|만기|전보|시계|경력|합산|산입|제외|관내|관외|6\s*개월|가산점|서열|기간|상한|연장)/.test(question))) {
@@ -18564,7 +18566,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/전남/.test(question)) rows = [jeonnam, clock, returnHome, period];
     else if (/복귀|복직|원적교|원래\s*학교|원\s*학교/.test(question)) rows = [returnHome, clock, busan, incheon];
     else if (/기간|몇\s*년|상한|연장/.test(question)) rows = [period, clock, busan, incheon];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 158회차 #1659(닷 215) — 세종 체험학습 차량 계약 지원과 안전요원 파견 구분.
   if (CAREER_SEJONG_FIELD_TRIP_AID_RE.test(question) || (previousQuestion && CAREER_SEJONG_FIELD_TRIP_AID_RE.test(String(previousQuestion ?? "")) && /(?:차량|버스|안전\s*요원|보조\s*인력|인솔|지원|신청|보내|계약|세종|생존\s*수영|예산|학년도)/.test(question))) {
@@ -18577,7 +18579,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/(?:안전\s*요원|직접\s*파견|인솔)/.test(question)) rows = [staff, vehicle, pool, apply];
     else if (/(?:생존\s*수영|보조\s*인력)/.test(question)) rows = [pool, vehicle, staff, apply];
     else if (/(?:신청|절차|대상|예산|어디서|확인처)/.test(question)) rows = [apply, vehicle, staff, pool];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 157회차 #1646 — 시간선택제 전환교사.
   if (CAREER_PART_TIME_TRANSFER_RE.test(question)) {
@@ -18596,7 +18598,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/경력|재직|호봉|승진|평정|쌓/.test(question)) rows = [career, differ, exchange, homeroom];
     else if (/사유|자격|조건|누가|지정|절차|자문|추천/.test(question)) rows = [reason, period, differ, home];
     else if (/몇\s*시간|근무\s*시간|기간|몇\s*년|3\s*년|9\s*월|3\s*월|학기/.test(question)) rows = [period, reason, differ, home];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 141회차 #1387(뮤즈 훈련 17:31) — 수석교사제 내실화 방향.
   if (CAREER_MASTER_TEACHER_SYSTEM_RE.test(question) && !CAREER_MASTER_TEACHER_CLOCK_RE.test(question)) {
@@ -18606,7 +18608,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [select, vice, current];
     if (/교감|교장/.test(question)) rows = [vice, select, current];
     else if (/수업|수당|처우|절반/.test(question)) rows = [current, select, vice];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 141회차 #1393(닷 훈련 181) — 광주 2027 정원 조정 전보 경력점 48점.
   if (CAREER_GWANGJU_48_POINTS_RE.test(question)) {
@@ -18616,7 +18618,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [pts, diff, target];
     if (/승진|가산/.test(question)) rows = [diff, pts, target];
     else if (/자동|대상|학급/.test(question)) rows = [target, pts, diff];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 141회차 #1396(닷 훈련 182) — 정책 시행 연도와 설문 기준연도가 같아도 시행 후 효과는 아니다.
   if (CAREER_POLICY_YEAR_EFFECT_RE.test(question)) {
@@ -18625,7 +18627,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const team: [string, string] = ["민원 대응 제도와 공동대응 구분", "민원대응팀 제도와 실제 공동대응은 어떻게 다른가요?"];
     let rows: Array<[string, string]> = [ref, design, team];
     if (/민원|공동\s*대응|대응팀/.test(question)) rows = [team, ref, design];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 140회차 #1354(닷 훈련 173) — 순이동과 실제 교체율·학교 선호.
   if (CAREER_NET_FLOW_TURNOVER_RE.test(question)) {
@@ -18634,7 +18636,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const look: [string, string] = ["학교 선호를 보는 자료", "학교 선호는 어떤 자료로 확인할 수 있나요?"];
     let rows: Array<[string, string]> = [flow, prefer, look];
     if (/인기|선호|기피|좋은\s*학교|떠나/.test(question)) rows = [prefer, flow, look];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 140회차 #1357(닷 훈련 174) — 두 최빈 보기 결합≠교차표.
   // 163회차 #1738(닷 훈련 224) — 평균에 가까운 보기 vs 최빈 보기 후속 칩.
@@ -18643,14 +18645,14 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const calc: [string, string] = ["평균에 가까운 보기는 어떻게 정하나요?", "평균점수에 가장 가까운 보기는 어떻게 정하는 건가요?"];
     const tie: [string, string] = ["최빈 보기가 여럿이면?", "동점인 최빈 보기가 여럿이면 하나로 정하나요?"];
     const rows: Array<[string, string]> = [dist, calc, tie];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   if (CAREER_MODE_COMBINATION_RE.test(question) && !CAREER_NEAREST_MEAN_VS_MODE_RE.test(question)) {
     const combo: [string, string] = ["두 최빈 보기 결합과 교차표", "두 문항의 최빈 보기를 합치면 두 조건을 함께 고른 교사 수인가요?"];
     const personal: [string, string] = ["개인별 응답 연결이란", "두 문항을 함께 고른 비율은 어떻게 알 수 있나요?"];
     const tie: [string, string] = ["공동 최다 보기 처리", "최다 보기가 여럿이면 어떻게 처리하나요?"];
     const rows: Array<[string, string]> = [combo, personal, tie];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 140회차 #1367(닷 훈련 176) — 구성 효과·심프슨.
   if (CAREER_SIMPSON_COMPOSITION_RE.test(question)) {
@@ -18658,7 +18660,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const size: [string, string] = ["규모 구간별로 비교하려면", "대규모 학교만 따로 비교하려면 어떻게 봐야 하나요?"];
     const weight: [string, string] = ["표준화 가중이란", "규모 구성을 보정한 가중 비교는 무엇인가요?"];
     const rows: Array<[string, string]> = [comp, size, weight];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 140회차 #1348(닷 훈련 172) — 교외활동 1~4점 평균≠연간 횟수 평균.
   if (CAREER_ORDINAL_MEAN_RE.test(question) && !CAREER_NEAREST_MEAN_VS_MODE_RE.test(question)) {
@@ -18666,7 +18668,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const cap: [string, string] = ["3회 이상 상한 뭉침", "「3회 이상」이 뭉쳐 있으면 평균 횟수를 알 수 없나요?"];
     const idx: [string, string] = ["분야별 지수와 문항 점수 차이", "체험학습 관행 부담 지수와 교외활동 문항 점수는 어떻게 다른가요?"];
     const rows: Array<[string, string]> = [mean, cap, idx];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 140회차 #1364(닷 훈련 175) — 교직 지속과 의원면직 고민의 양면.
   if (CAREER_CAREER_STAY_LEAVE_RE.test(question)) {
@@ -18674,7 +18676,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const small: [string, string] = ["결정 미루고 바꿀 수 있는 것", "그만둘지 결정하지 않고 지금 바꿀 수 있는 것부터 볼 수 있나요?"];
     const options: [string, string] = ["휴식·병가·고충상담 선택지", "교직을 잠시 쉬는 병가·휴직·고충상담은 어떻게 확인하나요?"];
     const rows: Array<[string, string]> = [now, small, options];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 140회차 #1344(닷 훈련 171) — 좋은 동료와 과중한 업무를 함께 호소할 때.
   if (CAREER_RELATION_LOAD_BOTH_RE.test(question)) {
@@ -18682,7 +18684,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const split: [string, string] = ["동료 관계와 업무 부담 따로 보기", "동료는 좋은데 업무가 과중할 때 무엇부터 살펴봐야 하나요?"];
     const move: [string, string] = ["전근·이직 고민 정리", "동료 관계는 좋은데 업무 때문에 전근을 고민할 때 어떻게 정리하나요?"];
     const rows: Array<[string, string]> = [both, split, move];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 140회차 #1373(뮤즈 훈련 16:31) — 국교위 시안 한자 병기 제외.
   if (CAREER_HANJA_LITERACY_RE.test(question)) {
@@ -18690,7 +18692,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const when: [string, string] = ["어휘 해설 적용 시점", "어휘 해설은 내년부터 교과서에 들어가나요?"];
     const stage: [string, string] = ["시안과 최종안 차이", "한자 병기 제외는 최종안에서도 확정된 건가요?"];
     const rows: Array<[string, string]> = [keep, when, stage];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 140회차 #1374(뮤즈 시도 전보·교류 보완 56) — 옮긴 지 1년 법정 바닥.
   if (CAREER_ONE_YEAR_FLOOR_RE.test(question) && !CAREER_DOMESTIC_DISPATCH_RE.test(question) && !CAREER_OVERSEAS_DISPATCH_RE.test(question) && !CAREER_SPECIAL_ED_TRANSFER_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question)) {
@@ -18700,7 +18702,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [again, except, lokal];
     if (/예외|배우자|임신|출산|정원/.test(question)) rows = [except, again, lokal];
     else if (/제주|서귀포|부산|경기|인천/.test(question)) rows = [lokal, again, except];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 139회차 #1346(뮤즈 시도 전보·교류 보완 54) — 교류 후 승진 가산점.
   if (CAREER_PROMOTION_POINT_CARRY_RE.test(question)) {
@@ -18712,7 +18714,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/인천|기본점/.test(question)) rows = [incheon, dokseo, common];
     else if (/확인서|증빙|교육장/.test(question)) rows = [evidence, dokseo, common];
     else if (/도서|벽지|급지/.test(question)) rows = [dokseo, evidence, common];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 139회차 #1345·#1360(뮤즈 훈련) — 국교위 시안 세부 과제(초3 성취수준·서논술형·AI 평가·표시과목·산업체 연수).
   if (CAREER_NATL_EDU_DETAIL_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question) && !CAREER_HANJA_LITERACY_RE.test(question)) {
@@ -18724,7 +18726,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/표시\s*과목|산업체|연수|자격/.test(question)) rows = [subject, level, evaluation];
     else if (/중학교|학교급|초등교사/.test(question)) rows = [level, subject, evaluation];
     else if (/AI|인공지능|채점/.test(question)) rows = [aiEval, evaluation, subject];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 163회차 🧠 배치 159(3950..3974) 현장 표현 후속 칩.
   if (/(?:독단(?:적|으로)?\s*(?:결정|통보)|통보식(?:으로)?\s*(?:결정|진행|통보)|그날\s*기분(?:에\s*따라)?|병가[·,]\s*연가[·,]\s*출장[^.?!\n]{0,24}(?:그날\s*기분|눈치|거부)|보결\s*강사[^.?!\n]{0,16}(?:다른|타)\s*학교[^.?!\n]{0,8}출장|악성\s*민원\s*학부모[^.?!\n]{0,16}기피\s*학년|기피\s*학년[^.?!\n]{0,16}악성\s*민원|연구실(?:이)?[^.?!\n]{0,12}(?:다른\s*층|상당히\s*먼)|전담(?:들)?도?\s*운동장\s*수업|저학년(?:은|이)?\s*방과\s*후(?:에)?\s*교실(?:을)?\s*(?:내|내주|비워)|모니터(?:는)?\s*(?:두|2)\s*개(?:뿐|만)|프린터기(?:가)?\s*없|육상부[^.?!\n]{0,8}합주부|합주부[^.?!\n]{0,8}육상부|2025년\s*여름[^.?!\n]{0,8}석면|해외\s*여행(?:은|을)?\s*사전\s*허가|과밀\s*(?:28|29|30)\s*명|28\s*[~∼\-–]\s*30\s*명|학급\s*학예회[^.?!\n]{0,8}격년제|방치형|악성\s*학부모(?:는)?\s*25\s*명\s*중\s*2\s*명|학습\s*수준\s*차이|민원과\s*간섭|행정실(?:에서)?\s*물을?\s*구매할\s*수\s*없|행정실\s*업무\s*일부를?\s*교사가\s*(?:맡아|대행|수행)|다문화\s*학급|차로\s*10\s*분\s*이내|내년\s*5\s*학년(?:은)?\s*피하는\s*것이\s*좋|녹색\s*학부모회[^.?!\n]{0,12}학부모회\s*주도|학부모회가?\s*녹색\s*학부모회(?:를)?\s*주도|5\s*[~∼\-–]\s*6\s*학년\s*(?:교실을?\s*)?제외[^.?!\n]{0,8}전자\s*칠판|아이엠스쿨|공개\s*수업\s*(?:연\s*)?2\s*번|원어민(?:이)?\s*있|학부모\s*회(?:가)?\s*활발|학부모회(?:가)?\s*활발|종이\s*취합|90년대\s*수준|소방\s*점검표|안전\s*점검표|지리적으로\s*중심지가\s*아니|교통편이?\s*좋지\s*않아?\s*시간\s*강사|시간\s*강사(?:를|가)?\s*구하기\s*힘든|1\s*년에\s*한\s*번(?:\s*정도)?\s*전체\s*회식|회식(?:이)?\s*없(?:음|고)\s*\(?1\s*년에\s*한\s*번|학생들이?\s*환경적으로\s*힘든|행사가?\s*많은\s*편이나?\s*줄여|행정실\s*직원(?:들의)?\s*태도|행정실(?:의)?\s*업무\s*처리(?:\s*능력)?(?:이)?\s*미흡|하이러닝\s*선도\s*학교|IB\s*관심\s*학교|전임\s*교장[^.?!\n]{0,16}목적\s*사업|전임\s*교장(?:이)?\s*목적\s*사업을?\s*무분별|부장들?이?\s*사업\s*마무리|예산\s*사용\s*지침(?:이)?\s*무시|모든\s*예산\s*품의(?:가)?\s*교장|예비군[·,]\s*건강\s*검진[^.?!\n]{0,12}공가(?:도)?\s*반려|공가도\s*반려|비민주적(?:인)?\s*사례|남\s*\/\s*여\s*교사\s*휴게실[^.?!\n]{0,8}침대|휴게실에?\s*침대|스카우트|동료\s*공개(?:\s*\(?연\s*1\s*회\)?)?|좋은\s*수업\s*중\s*선택|개인주의\s*성향|복무\s*및\s*모든\s*사항이?\s*자유|러시아[·,]\s*우즈베키스탄|외국인\s*학생[^.?!\n]{0,16}(?:70|80)\s*%?|교무실에서\s*(?:많이\s*)?걸러|한국어(?:를)?\s*구사하지\s*못|한국어를?\s*못\s*해[^.?!\n]{0,8}(?:대화|소통)|순환\s*보직제가?\s*(?:실행|운영)|부장\s*업무(?:를)?\s*기피|학년회가?\s*자율적으로?\s*진행|반별\s*(?:개별\s*)?프린터(?:가)?\s*있|교장\s*퇴직(?:이)?\s*예정|오케스트라\s*운영|스포츠\s*데이[^.?!\n]{0,24}숲\s*체험|숲\s*체험(?:으로)?\s*대체|부장도\s*점수제|새로\s*지은\s*건물|목소리(?:가)?\s*큰\s*(?:인원|사람|교사)[^.?!\n]{0,16}업무(?:를)?\s*적게|외부\s*강의\s*(?:및|와|·)?\s*출장[^.?!\n]{0,16}(?:학년|피해)|교장\s*교체\s*이후[^.?!\n]{0,10}수직적|IB\s*후보\s*학교(?:와|및)?\s*연구\s*학교|늘봄\s*교실\s*시설(?:이)?\s*부족|일반\s*교실(?:과)?\s*겸용[^.?!\n]{0,12}분리|수업\s*공개(?:를)?\s*중요시|불필요한\s*업무(?:를)?\s*줄이려는\s*추세|교사\s*휴게실(?:이)?\s*1\s*개(?:뿐)?|석면\s*공사[^.?!\n]{0,8}2024\s*년?\s*완료|복무(?:에\s*대한)?\s*관리(?:가)?\s*엄격|복무\s*결재(?:가)?\s*지연|복무(?:에\s*대한)?\s*주의(?:가)?\s*요구|특정\s*교사에게만\s*긍정적|미래\s*학교[^.?!\n]{0,12}(?:관련|사항|언급)|불필요한\s*행사나?\s*절차(?:가)?\s*감소|상호\s*협조적|학생들이?\s*온순[^.?!\n]{0,12}권위|한\s*달\s*전(?:에)?\s*연가(?:를)?\s*예고|온작품\s*중심\s*교육\s*과정|온작품|혁신\s*학교[^.?!\n]{0,12}온작품|새로운\s*교장(?:이)?\s*부임(?:할\s*예정|-?을?\s*앞두)|벽지\s*분교|본교\s*업무에\s*집중|과밀\s*학급에\s*대한\s*민원|비협조적인\s*행정실|그린\s*스마트\s*공사\s*중)/.test(question)) {
@@ -18765,7 +18767,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/(?:늘봄\s*교실\s*시설|일반\s*교실.*겸용|수업\s*공개)/.test(question)) rows = [b159_ib_research_overlap, b159_facility_essentials, b159_after_school_room];
     else if (/(?:교사\s*휴게실|석면\s*공사|불필요한\s*업무|불필요한\s*행사|상호\s*협조|온순)/.test(question)) rows = [b159_teacher_facilities_rest, b159_chair_rotation, b159_manager_mood_leave];
     else if (/(?:학교\s*(?:이름|명)|벽지\s*분교|본교\s*업무|해당\s*내용\s*없음|미래\s*학교)/.test(question)) rows = [b159_school_identity_mask, b159_school_identity_mask, b159_malicious_complaint];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 164회차 🧠 배치 160(3975..3999) 현장 표현 후속 칩.
   if (/(?:관리자\s*갑질|학급\s*붕괴|병휴직\s*교사|정신과\s*진료|석면\s*함유\s*비율|부장\s*업무가?\s*과중|대여\s*복합기|위클래스|도움반|가족\s*같은\s*분위기|개별\s*프린터|학급\s*수가?\s*적어|벌레가\s*많|사업\s*따오기|적극적인\s*부장|초과\s*근무\s*시\s*사전\s*보고|신축\s*아파트|시건\s*장치\(자물쇠\)|교실에\s*시건\s*장치가?\s*설치|다수\s*교사\s*전출|화장실이?\s*미비|교사\s*도서관\s*근무|다문화\s*학생이?\s*다수|친목회가\s*폐지|교무실에서\s*오전\s*근무|방과\s*후\s*교실을\s*제공함|보결\s*강사가\s*잘\s*운영|디지털\s*선도\s*학교로\s*선정|비교과\s*직원|행정직\s*및\s*공무직|학교\s*내\s*파벌|토요\s*근무\s*시행|종이로\s*수합|원어민\s*(?:존재|강사)|비교과\s*프로그램\s*모두|자체적으로\s*만들어서\s*진행|허용적인\s*(?:태도|관리자)|중간\s*나이대|신청이\s*원활|수평적이며\s*강요가\s*없|강요가\s*없음|관리자\s*두\s*분|교장\s*교체\s*예정|공익\s*근무\s*요원|특수반\s*학생|석면\s*공사가?\s*완료|현장\s*체험\s*학습\s*폐지|학부모를?\s*초청하여?\s*발표회|개인주의\s*분위기|제도적\s*보완책|출퇴근길이?\s*매우\s*혼잡|화장실\s*청결이\s*좋지|자율적인\s*분위기로|다른\s*동아리|연구실에\s*쇼파|전담별\s*연구실|학부모회실|모든\s*현장\s*체험\s*학습|운동회가\s*실시|강사분들|교장실에\s*가서\s*인사|긍정적인\s*학교\s*환경|전체적으로\s*무난|무난한\s*학교임|학부모\s*민원이\s*많은\s*편|설문\s*내용이\s*소규모|성취감\s*달성)/.test(question)) {
@@ -18809,7 +18811,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/설문\s*내용|성취감/.test(question)) rows = [b160_survey_limit, b160_chinguhoe_abolish, b160_chief_heavy_duty];
     else if (/친목회가\s*폐지|강요가\s*없음|허용적인|가족\s*같은\s*분위기|자율적인\s*분위기로|수평적이며|관리자\s*두\s*분|무난한\s*학교임|전체적으로\s*무난|긍정적인\s*학교\s*환경|자체적으로\s*만들어서|중간\s*나이대|2030\s*세대|신청이\s*원활/.test(question)) rows = [b160_chinguhoe_abolish, b160_principal_change_anxiety, b160_survey_limit];
     else if (/화장실|벌레|프린터|복합기|시건\s*장치|쇼파|화장실\s*청결/.test(question)) rows = [b160_facility_basics, b160_vacation_duty, b160_chief_heavy_duty];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `b160_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("b160"));
   }
   // 139회차 🧠 배치 141 현장 표현.
   if (CAREER_B141_FIELD_RE.test(question) && !CAREER_HOURS_RATIO_RANGE_RE.test(question) && !CAREER_HOMEROOM_HOURS_BAND_RE.test(question)) {
@@ -19216,7 +19218,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/(?:체계(?:가)?\s*부족|민주적인?\s*것처럼\s*보이나)/.test(question)) rows = [b158_3936, b158_3946, b158_3930];
     else if (/(?:과밀\s*학급[^.?!\n]{0,16}(?:과다|많이\s*배정)|미래교육\s*연구\s*학교|연구학교[^.?!\n]{0,10}3\s*년차)/.test(question)) rows = [b158_3930, b158_3932, b158_3925];
     else if (/(?:즐거움으로\s*가득|교감의?\s*인사(?:가)?\s*예정|구글\s*스프레드시트[^.?!\n]{0,10}(?:수합|활용))/.test(question)) rows = [b158_3940, b158_3933, b158_3936];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 138회차 #1301(뮤즈 시도 전보·교류 보완 51) — 학교장이 막을 수 있는 문과 못 막는 문.
   if (CAREER_PRINCIPAL_GATE_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -19230,7 +19232,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/초빙|전입\s*요청|전입요청/.test(question)) rows = [invite, regular, defer];
     else if (/붙잡|동의|거절|거부/.test(question)) rows = [hold, regular, defer];
     else if (/유예|혼자\s*신청/.test(question)) rows = [defer, hold, regular];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 138회차 #1330(뮤즈 시도 전보·교류 보완 53) — 전보·교류 이사비(국내이전비).
   if (CAREER_MOVING_ALLOWANCE_RE.test(question)) {
@@ -19244,7 +19246,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/기한|서류|신청|언제/.test(question)) rows = [deadline, across, same];
     else if (/통합\s*특별시|광주|전남/.test(question)) rows = [merged, across, deadline];
     else if (/같은\s*시·?군|광역시|안에서/.test(question)) rows = [same, across, deadline];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 138회차 #1291(닷 훈련 161) — 공개된 보호 구간의 중간값은 실제 평균이 아니다.
   if (CAREER_PROTECTED_RANGE_RE.test(question)) {
@@ -19256,7 +19258,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/겹|중첩/.test(question)) rows = [overlap, mid, read];
     else if (/왜|범위로만|구간으로만/.test(question)) rows = [why, mid, overlap];
     else if (/읽|확정|방향/.test(question)) rows = [read, overlap, mid];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 138회차 #1329·#1299(뮤즈 훈련) — 국교위 「2028~2037 중장기 국가교육발전계획」 시안 의결.
   if (CAREER_NATL_EDU_PLAN_2026_RE.test(question) && !CAREER_NATL_EDU_DETAIL_RE.test(question) && !CAREER_HANJA_LITERACY_RE.test(question)) {
@@ -19270,7 +19272,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/한시|특례|교직\s*개방/.test(question)) rows = [special, final, three];
     else if (/영역|과제|들어갔|무엇|뭐가/.test(question)) rows = [areas, final, three];
     else if (/언제|일정|최종|확정/.test(question)) rows = [final, three, areas];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 138회차 🧠 배치 140 현장 표현.
   if (CAREER_B140_FIELD_RE.test(question) && !CAREER_B141_FIELD_RE.test(question)) {
@@ -19297,7 +19299,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/곰팡이|왕거미|그리마|정수기|휴게실|교직원\s*화장실이?\s*없|주차장|컬러\s*프린트|컬러\s*프린터/.test(question)) rows = [facility, comfort, power];
     else if (/점수제|재량|의견\s*수렴|수직적|교직원\s*회의|민감한\s*사안|관리자의?\s*조퇴/.test(question)) rows = [power, boss, leave];
     else if (/24\.5|수업\s*시수|행사|숙박형|현장\s*체험|동료\s*장학|교육\s*과정\s*재구성|사업\s*신청|축구부|보결\s*강사|방과후\s*교실|학예회|선도\s*학교|엘리베이터|학년당|상담\s*주간|학년\s*부장|과정\s*중심|20년\s*이상|시설물\s*공사|축소/.test(question)) rows = [load, leave, comfort];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 137회차 #1258(닷 훈련 157) — 학급 수·반올림된 학급당 학생 수로 전교생 확정 금지.
   if (CAREER_ROUNDED_ENROLL_RE.test(question)) {
@@ -19307,7 +19309,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [band, diff, year];
     if (/다른가요|차이|다른/.test(question)) rows = [diff, band, year];
     else if (/연도|공시|언제|어느\s*해/.test(question)) rows = [year, band, diff];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 137회차 #1260(뮤즈 시도 전보·교류 보완 49) — 시도교류 1:1 동수 원칙.
   if (CAREER_EXCHANGE_QUOTA_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -19319,7 +19321,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/일방|세종|통합/.test(question)) rows = [side, quota, ban];
     else if (/현황|희망자|게시판|어디서/.test(question)) rows = [list, ban, quota];
     else if (/자격|배제|인천|부산|경기/.test(question)) rows = [ban, quota, side];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 137회차 #1265(닷 훈련 158) — 전체 지역과 그 일부 학교를 독립 표본처럼 비교하지 않는다.
   if (CAREER_OVERLAP_SUBGROUP_RE.test(question)) {
@@ -19329,7 +19331,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [why, disjoint, set];
     if (/겹치지|따로|어떻게\s*비교/.test(question)) rows = [disjoint, why, set];
     else if (/바뀌|달라|민감/.test(question)) rows = [set, why, disjoint];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 137회차 #1281(뮤즈 시도 전보·교류 보완 50) — 전입 성사 뒤 첫 학교는 희망지 보장이 아니다.
   if (CAREER_PLACEMENT_AFTER_ENTRY_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question) && !CAREER_FIRST_PLACEMENT_RE.test(question)) {
@@ -19342,7 +19344,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/인천/.test(question)) rows = [incheon, home, appeal];
     else if (/이의|서약|경기/.test(question)) rows = [appeal, home, incheon];
     else if (/전남|진안|전북/.test(question)) rows = [home, appeal, incheon];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 137회차 🧠 배치 139 현장 표현.
   if (CAREER_B139_FIELD_RE.test(question)) {
@@ -19366,7 +19368,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/규정대로|기피\s*업무|전입\s*교사|사업\s*신청|학부모회|오케스트라|운동부|교생|공개수업|업추비|기안|졸업\s*앨범|사진/.test(question)) rows = [duty, force, space];
     else if (/조퇴|상반|동태|동호회|방학|근로장학생|대학생|도서관/.test(question)) rows = [leave, club, duty];
     else if (/비속어|비정상|가정에서/.test(question)) rows = [comfort, blame, leave];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 136회차 #1233(닷 훈련 152) — 같은 학교 포함 ≠ 같은 교사 응답.
   if (CAREER_SAME_SCHOOL_SAME_TEACHER_RE.test(question)) {
@@ -19376,7 +19378,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [who, lvl, unit];
     if (/개인|교사\s*수준|상관|교차|인과/.test(question)) rows = [lvl, who, unit];
     else if (/응답\s*수|분모|분석\s*단위/.test(question)) rows = [unit, who, lvl];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 136회차 #1236(닷 훈련 153) — 교내 업무전담팀 vs 지원청 학교업무지원센터.
   if (CAREER_TASK_TEAM_VS_SUPPORT_CENTER_RE.test(question)) {
@@ -19386,7 +19388,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [diff, center, relief];
     if (/센터|지원청|교육청|도와/.test(question)) rows = [center, diff, relief];
     else if (/줄어|경감|가볍|효과/.test(question)) rows = [relief, diff, center];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 136회차 #1242(닷 훈련 154) — 비교 대상으로 학교를 다시 고르면 차이의 방향이 달라질 수 있다.
   if (CAREER_COMPARISON_SET_SENSITIVE_RE.test(question) && !CAREER_OVERLAP_SUBGROUP_RE.test(question)) {
@@ -19396,7 +19398,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [pick, why, small];
     if (/작|작은\s*차|근소/.test(question)) rows = [small, why, pick];
     else if (/반대|뒤집|방향|바뀌/.test(question)) rows = [why, pick, small];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 136회차 #1245(뮤즈 훈련) — 백분위 간격 ≠ 실제 간격.
   if (CAREER_PERCENTILE_GAP_DENSITY_RE.test(question) && !CAREER_PERCENTILE_BACKCALC_RE.test(question)) {
@@ -19406,7 +19408,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [both, def, dir];
     if (/방향|좋은|나쁜|부담|높을수록/.test(question)) rows = [dir, both, def];
     else if (/원점수|간격|몰리|밀집/.test(question)) rows = [both, dir, def];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 136회차 #1246(뮤즈 시도 전보·교류 보완 48) — 같은 경력 이중 보상 금지.
   if (CAREER_DOUBLE_REWARD_TRANSFER_RE.test(question)) {
@@ -19418,7 +19420,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/보직/.test(question)) rows = [post, ceiling, delay];
     else if (/유예|만기|안\s*옮|근무하면/.test(question)) rows = [delay, research, ceiling];
     else if (/승진/.test(question)) rows = [ceiling, research, delay];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 136회차 #1249(닷 훈련 155) — 지수 산출 학교 0곳 ≠ 문항 기록 없음.
   if (CAREER_INDEX_ZERO_SCHOOL_RECORD_RE.test(question)) {
@@ -19427,7 +19429,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const miss: [string, string] = ["지수 표본에 없는 규모", "지수 표본에 없는 규모는 어떻게 판단하나요?"];
     let rows: Array<[string, string]> = [diff, size, miss];
     if (/30\s*명|작은\s*학교|소규모|규모/.test(question)) rows = [size, diff, miss];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 135회차 #1226(뮤즈 훈련) — 지역 평균 ≠ 전형적 학교 경험.
   if (CAREER_REGION_AVG_MEDIAN_RE.test(question) && !CAREER_DIFF_BACKCALC_RE.test(question) && !CAREER_PARTICIPATION_CONCENTRATION_RE.test(question)) {
@@ -19437,7 +19439,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [def, up, dist];
     if (/중앙값|분포|좁|넓|퍼|모여/.test(question)) rows = [dist, def, up];
     else if (/올랐|내렸|좋아|나빠|변/.test(question)) rows = [up, def, dist];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 135회차 #1229(뮤즈 시도 전보·교류 보완 47) — 늘봄지원실장(늘봄전담실장) 복귀 처우.
   if (CAREER_NEULBOM_RETURN_RE.test(question)) {
@@ -19448,7 +19450,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/울산/.test(question)) rows = [ulsan, jeonnam, gyeonggi];
     else if (/경기/.test(question)) rows = [gyeonggi, jeonnam, ulsan];
     else if (/전남|전라남도/.test(question)) rows = [jeonnam, gyeonggi, ulsan];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 135회차 🧠 배치 138 현장 표현.
   if (CAREER_B138_FIELD_RE.test(question)) {
@@ -19473,7 +19475,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/행정실|지쳐가|소진/.test(question)) rows = [admin, complaint, demo];
     else if (/부장과\s*소수|계원|저년차|사업\s*진행|관리자\s*변경|분위기가\s*변화/.test(question)) rows = [order, comfort, demo];
     else if (/교실\s*급식|돌봄\s*교실|방과후\s*교실/.test(question)) rows = [meta, comfort, admin];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 134회차 #1211(뮤즈 시도 전보·교류 보완 46) — 부담 학급 담임 가산의 속도·상한.
   if (CAREER_CLASS_BURDEN_ACCEL_RE.test(question)) {
@@ -19487,7 +19489,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/전북|부안/.test(question)) rows = [jeonbuk, speed, over];
     else if (/경기/.test(question)) rows = [gyeonggi, speed, over];
     else if (/과밀|다인수|통합\s*학급|복식/.test(question)) rows = [over, speed, busan];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 134회차 #1212(닷 훈련 148) — 연도별 집계 가중이 다르면 증감 계산 금지.
   if (CAREER_YEAR_WEIGHT_DIFF_RE.test(question)) {
@@ -19497,7 +19499,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [weight, recompute, effect];
     if (/경감|줄어|효과|행정업무/.test(question)) rows = [effect, weight, recompute];
     else if (/다시\s*계산|비교|줄인|증감|하락/.test(question)) rows = [recompute, weight, effect];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 134회차 #1217(닷 훈련 149) — 문항 집계표 행 개수.
   if (CAREER_TABLE_ROWS_RE.test(question)) {
@@ -19507,7 +19509,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [rowsQ, items, scale];
     if (/문항|항목/.test(question)) rows = [items, rowsQ, scale];
     else if (/참여|규모|명/.test(question)) rows = [scale, rowsQ, items];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 134회차 #1221(닷 훈련 150) — 두 시를 한 교육지원청이 관할할 때.
   if (CAREER_MERGED_DISTRICT_RE.test(question)) {
@@ -19517,7 +19519,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [district, avg, commute];
     if (/평균|문화|수치/.test(question)) rows = [avg, district, commute];
     else if (/전보|통근|인사/.test(question)) rows = [commute, district, avg];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 134회차 #1225(닷 훈련 151) — 지원청별 수치 미표시 ≠ 도 평균 기여 0곳.
   if (CAREER_UNDISPLAYED_DISTRICT_RE.test(question)) {
@@ -19527,7 +19529,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [zero, rule, range];
     if (/포함|기여|역산|빼/.test(question)) rows = [zero, rule, range];
     else if (/범위|어느\s*학교|확인/.test(question)) rows = [range, rule, zero];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 134회차 🧠 배치 137 현장 표현.
   if (CAREER_B137_FIELD_RE.test(question)) {
@@ -19549,7 +19551,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/행복\s*학교|배려|친목회|청취|복수\s*교감|사회\s*복지사|초근|매식비|예산|현장\s*체험\s*학습|6\s*학급/.test(question)) rows = [comfort, duty, leave];
     else if (/행정실|바인더|선택\s*사항|연\s*4회|연\s*3회|순환\s*보직|마이크|특수\s*아동|1인\s*결재|언쟁|다툼/.test(question)) rows = [duty, comfort, leave];
     else if (/권위|비민주|외국인|불필요한\s*행사/.test(question)) rows = [assign, duty, leave];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 133회차 #1197(뮤즈) — 기초학력 전문교원 의무배치(기존 기초학력 후속 칩과 겹치지 않는 빈틈 질문만).
   if (CAREER_BASIC_LITERACY_MANDATE_RE.test(question) && !CAREER_LEGAL_SUPPORT_RE.test(question) && !CAREER_BASIC_LITERACY_RE.test(question)) {
@@ -19561,7 +19563,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/경북|100\s*교/.test(question)) rows = [gb, stage, current];
     else if (/담임|부담|손\s*떼|이관|줄까|줄죠/.test(question)) rows = [task, current, stage];
     else if (/제\s*9\s*조|현행|지정|학습지원|지원\s*센터/.test(question)) rows = [current, stage, gb];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 133회차 #1198(뮤즈 시도 전보·교류 보완 45) — 징계 이력과 전보·시도교류.
   if (CAREER_DISCIPLINE_TRANSFER_RE.test(question)) {
@@ -19574,7 +19576,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/경기|사면|4대\s*비위|성\s*비위/.test(question)) rows = [gyeonggi, incheon, direction];
     else if (/전남|목적지|준용|타\s*시도/.test(question)) rows = [target, direction, incheon];
     else if (/관내|비정기|옮기|옮겨/.test(question)) rows = [direction, incheon, target];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 133회차 #1202(닷 훈련 146) — 과거 기록 많고 최신 없는 지역의 학교 선택.
   if (CAREER_OLD_RECORD_CHOICE_RE.test(question)) {
@@ -19586,7 +19588,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/누적|참여/.test(question)) rows = [cumulative, latest, past];
     else if (/과거|예전|무시|기록/.test(question)) rows = [past, latest, check];
     else if (/공시|통근|인사/.test(question)) rows = [check, latest, past];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 133회차 #1205(닷 훈련 147) — 흔한 학생수 규모가 최신 지수 표본에 없을 때.
   if (CAREER_MISSING_SIZE_SAMPLE_RE.test(question) && !CAREER_ROUNDED_ENROLL_RE.test(question) && !CAREER_INDEX_ZERO_SCHOOL_RECORD_RE.test(question) && !CAREER_FIELD_TRIP_AID_RE.test(question)) {
@@ -19596,7 +19598,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [check, next, past];
     if (/과거|2024|작년|당시/.test(question)) rows = [past, next, check];
     else if (/괜찮|편하|힘들|나쁘|좋다|좋은|뜻/.test(question)) rows = [next, check, past];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 133회차 #1210(뮤즈) — 경기 교장 관내전보 4년 원칙(소급 금지).
   if (CAREER_GYEONGGI_PRINCIPAL_4Y_RE.test(question)) {
@@ -19608,7 +19610,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/시행|언제|2027|2026|경과조치|68차/.test(question)) rows = [when, current, rule];
     else if (/교감|교사|시[·\s]*군간|다른\s*시도/.test(question)) rows = [scope, rule, current];
     else if (/현임|소급|3\s*년차|2\s*년차|임용|내년|무조건|바뀌|분위기/.test(question)) rows = [current, rule, when];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 133회차 🧠 배치 136 현장 표현.
   if (CAREER_B136_FIELD_RE.test(question)) {
@@ -19625,7 +19627,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/다면평가|생년|점수표|2\s*정|부장/.test(question)) rows = [assign, leave, office];
     else if (/교감|긍정|민주|합리|40대|리더십|상호\s*보완|경직|어린|평화|공무직|비교과|선배|업무\s*지원\s*팀|편에?\s*서서|존중|얼음|체육관|주차|출퇴근|업무\s*시간|연구실|민원|업무\s*분장|회의|통보|졸업|숙박/.test(question)) rows = [rest, assign, leave];
     else if (/관리자|감정|화내|무기력|농촌|유학|행사/.test(question)) rows = [admin, assign, rest];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 132회차 #1180(뮤즈) — 정부 추진안 네 단계 구분.
   if (CAREER_ABUSE_REFORM_PROPOSAL_RE.test(question)) {
@@ -19635,7 +19637,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [steps, current, lawyer];
     if (/변호사|500\s*만|1,?\s*000\s*만|교원\s*보호\s*공제|표준\s*약관/.test(question)) rows = [lawyer, steps, current];
     else if (/출입|6\s*개월|생활\s*지도|제외|신속|불입건|정서적/.test(question)) rows = [steps, current, lawyer];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 132회차 #1181(뮤즈 시도 전보·교류 보완 44) — 가산점 유통기한.
   if (CAREER_SCORE_WINDOW_RE.test(question)) {
@@ -19647,7 +19649,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/제주/.test(question)) rows = [jeju, window, busan];
     else if (/경기|부안|전북/.test(question)) rows = [gyeonggi, window, busan];
     else if (/부산|표창|교과\s*전담|근무\s*평정|현임교/.test(question)) rows = [busan, window, jeju];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 132회차 #1186(닷 훈련 143) — 전국 전체·지역 제외 전국·도내 타 지원청 비교.
   if (CAREER_NATIONAL_EXCLUDED_RE.test(question) && !CAREER_OVERLAP_SUBGROUP_RE.test(question)) {
@@ -19657,7 +19659,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [basis, district, check];
     if (/도내|청별|지원청/.test(question)) rows = [district, basis, check];
     else if (/연도|가중|판본|기준/.test(question)) rows = [check, basis, district];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 132회차 #1192(닷 훈련 144) — 참여 학교 생활권 집중과 대표성.
   if (CAREER_PARTICIPATION_CONCENTRATION_RE.test(question)) {
@@ -19667,7 +19669,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [concentration, ratio, check];
     if (/구성비|참여율|비율|몇\s*%/.test(question)) rows = [ratio, concentration, check];
     else if (/연도|학교\s*수|관심/.test(question)) rows = [check, concentration, ratio];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 132회차 #1196(닷 훈련 145) — 특정 과도 업무 응답과 전체 업무량 구분.
   if (CAREER_PARTIAL_TASK_LOAD_RE.test(question)) {
@@ -19677,7 +19679,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [one, other, read];
     if (/수업\s*준비|시간|수업\s*시수|생활\s*지도/.test(question)) rows = [other, one, read];
     else if (/어디|조회|문항|비율/.test(question)) rows = [read, one, other];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 132회차 🧠 배치 135 현장 표현.
   if (CAREER_B135_FIELD_RE.test(question)) {
@@ -19705,7 +19707,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/매식비|초과\s*근무/.test(question)) rows = [meal, duty, meeting];
     else if (/업무\s*전담|학급\s*수|개인\s*복무|관리자\s*변경|연구\s*학교/.test(question)) rows = [restTeam, meeting, facility];
     else if (/비방|복무\s*보고|구두\s*보고/.test(question)) rows = [duty, meeting, sick];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 131회차 #1161(닷 훈련 138) — 세종 본청 직할 구조.
   if (CAREER_SEJONG_NO_DISTRICT_RE.test(question)) {
@@ -19715,7 +19717,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [structure, notAbsence, route];
     if (/어디|문의|경로|전보|민원|지원\s*받/.test(question)) rows = [route, notAbsence, structure];
     else if (/왜|없|직할|본청|나뉘|나누/.test(question)) rows = [structure, notAbsence, route];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 131회차 #1165(뮤즈 시도 전보·교류 보완 43) — 동시전보 상한과 남는 사람 순서.
   if (CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -19725,7 +19727,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [cap, stay, special];
     if (/특수|비교과/.test(question)) rows = [special, cap, stay];
     else if (/남고\s*싶|남기|유보|누가\s*남|남나|남을\s*수/.test(question)) rows = [stay, cap, special];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 131회차 #1170(닷 훈련 140) — 850명 미만 전체와 8개 규모 구간 구분.
   if (CAREER_SIZE_850_BINARY_RE.test(question)) {
@@ -19735,7 +19737,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [binary, notAll, base];
     if (/힘들|모두|작은\s*학교|소규모/.test(question)) rows = [notAll, binary, base];
     else if (/구간|8\s*개|8\s*구간|나눈|나누|다른가|차이/.test(question)) rows = [binary, notAll, base];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 131회차 #1174(닷 훈련 141) — 반복·연속·4년 공통 참여.
   if (CAREER_PARTICIPATION_RUN_RE.test(question)) {
@@ -19745,7 +19747,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [def, include, person];
     if (/띄엄|건너|2023[^\n]{0,12}2025|두\s*해만|세\s*해만|두\s*해\)|2024[^\n]{0,8}2025/.test(question)) rows = [include, def, person];
     else if (/같은\s*선생|선생님|교사|응답|패널/.test(question)) rows = [person, def, include];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 131회차 #1179(닷 훈련 142) — 이상과 초과의 경계와 학교 참여 분모.
   if (CAREER_BOUNDARY_INCLUSIVE_RE.test(question)) {
@@ -19755,7 +19757,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [incl, round, denom];
     if (/반올림|표시|소수/.test(question)) rows = [round, incl, denom];
     else if (/분모|교원|응답자/.test(question)) rows = [denom, incl, round];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 130회차 #1150(뮤즈 상담·시의성) — 교육공동체협력과 신설.
   if (CAREER_COMMUNITY_COOP_DIVISION_RE.test(question)) {
@@ -19764,7 +19766,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const route: [string, string] = ["교육부와 교육청 기존 절차", "교육부에 넣지 못하면 어느 기관 절차로 가야 하나요?"];
     let rows: Array<[string, string]> = [stage, layer, route];
     if (/어디|어떻게|절차|경로|교육청|교권보호위원회|센터/.test(question)) rows = [route, layer, stage];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 130회차 #1151(뮤즈 시도 전보·교류 보완 42) — 도서·벽지 3년은 법정 탈출권.
   if (CAREER_ISLAND_BORDER_RE.test(question) && !CAREER_TRANSFER_PAY_RE.test(question) && !CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) && !CAREER_FIRST_PLACEMENT_RE.test(question) && !CAREER_DISEASE_TRANSFER_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -19774,7 +19776,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [years, stay, reentry];
     if (/오래|머물|계속|장기|있고\s*싶/.test(question)) rows = [stay, years, reentry];
     else if (/다시|재전입|또|돌아/.test(question)) rows = [reentry, years, stay];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 130회차 #1155(닷 훈련 137) — 같은 학교 수라도 같은 학교 집합이라고 볼 수 없다.
   if (CAREER_SAME_SCHOOL_SET_RE.test(question) && !CAREER_SAME_SCHOOL_SAME_TEACHER_RE.test(question)) {
@@ -19784,7 +19786,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [same, code, person];
     if (/코드|명부|확인|대조/.test(question)) rows = [code, same, person];
     else if (/같은\s*(?:교사|선생님|응답자)|패널/.test(question)) rows = [person, same, code];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 130회차 #1163(닷 훈련 139) — 공개된 종합 백분위에서 미공개 개별 보기 비율을 역산하지 않기.
   if (CAREER_PERCENTILE_BACKCALC_RE.test(question) && !CAREER_INDEX_ZERO_SCHOOL_RECORD_RE.test(question)) {
@@ -19794,7 +19796,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [scope, noBack, open];
     if (/역산|추정|복원|거꾸로|계산/.test(question)) rows = [noBack, scope, open];
     else if (/공개|확인|범위|보류/.test(question)) rows = [open, scope, noBack];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 130회차 #1164(뮤즈 훈련·닷 1163 보완) — 두 공개 집계의 차이로 특정 학교·응답자를 좁혀 묻는 차분 역산 금지.
   if (CAREER_DIFF_BACKCALC_RE.test(question) && !CAREER_DISTRICT_SUM_DIFF_RE.test(question) && !CAREER_OVERLAP_SUBGROUP_RE.test(question)) {
@@ -19804,7 +19806,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [diff, year, read];
     if (/작년|올해|지난해|연도|변화|좋아졌|나빠졌/.test(question)) rows = [year, diff, read];
     else if (/읽|해석|표본|어떻게\s*보|기준\s*연도/.test(question)) rows = [read, diff, year];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 130회차 🧠 배치 134 현장 표현.
   if (CAREER_B134_FIELD_RE.test(question)) {
@@ -19829,7 +19831,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/특수\s*학급|특수학생/.test(question)) rows = [special, grade, leave];
     else if (/뱀|쥐/.test(question)) rows = [pest, budget, leave];
     else if (/저학년|고학년|경력/.test(question)) rows = [grade, event, leave];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 129회차 #1131(닷 훈련 134) — 표에 반올림된 숫자와 원래 정밀값 차이 구분.
   if (CAREER_ROUNDED_DIFF_RE.test(question)) {
@@ -19839,7 +19841,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [concept, calc, basis];
     if (/오류|틀리|안\s*맞|계산|빼면|빼|뺄|뺄셈/.test(question)) rows = [calc, concept, basis];
     else if (/기준|가중|집계|연도|같은\s*자료/.test(question)) rows = [basis, concept, calc];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 129회차 #1132(뮤즈 상담·법제도) — 행동중재전문가.
   if (CAREER_BEHAVIOR_SPECIALIST_RE.test(question)) {
@@ -19850,7 +19852,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/언제|시행|1\s*월|6\s*월|날짜/.test(question)) rows = [when, place, route];
     else if (/지원|연결|통합\s*학급|일반\s*학교|자격|지원\s*팀/.test(question)) rows = [route, place, when];
     else if (/배치|어디|상주|학교에\s*오|우리\s*(?:학교|반)/.test(question)) rows = [place, when, route];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 129회차 #1133(뮤즈 시도 전보·교류 보완 41) — 생활근거지·별거는 주민등록 시계로 증명된다.
   if (CAREER_RESIDENCE_CLOCK_RE.test(question)) {
@@ -19860,7 +19862,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [clock, parents, sep];
     if (/별거|합가|합치|교류/.test(question)) rows = [sep, clock, parents];
     else if (/노부모|부모|70\s*세|58\s*세|김포|자녀|유예|가산/.test(question)) rows = [parents, clock, sep];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 129회차 #1136(닷 훈련 135) — 지역 보기와 전국 집계 보기 표기 어긋남.
   if (CAREER_VIEW_LABEL_MISMATCH_RE.test(question)) {
@@ -19870,7 +19872,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [mapping, compare, rank];
     if (/순위|가장\s*좋|비교표|등수|없는데|0인|전국\s*(?:비교|0|자료가?\s*없)/.test(question)) rows = [rank, compare, mapping];
     else if (/표기|다르|다른|달라|비교해도|비교가/.test(question)) rows = [compare, mapping, rank];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 129회차 #1149(닷 훈련 136) — 저경력 교사의 학년 교육과정 담당 유무와 강제성 구분.
   if (CAREER_LOW_EXP_CURRICULUM_RE.test(question)) {
@@ -19880,7 +19882,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [scope, duty, load];
     if (/의무|강제|무조건|꼭|맡아야|강요|해야\s*하나/.test(question)) rows = [duty, scope, load];
     else if (/업무량|자주|빈도|얼마나/.test(question)) rows = [load, scope, duty];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 129회차 🧠 배치 133 현장 표현.
   if (CAREER_B133_FIELD_RE.test(question)) {
@@ -19903,7 +19905,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/일직|당직|개인적\s*사유|학년\s*간|방학식|청소|정면\s*충돌/.test(question)) rows = [fairness, parents, exit];
     else if (/6\s*학급|업무량|수업에\s*지장|동원|학급\s*수/.test(question)) rows = [load, fairness, model];
     else if (/유니콘|분위기|복무가?\s*자유|없애|믿고\s*맡겨|복수\s*교감|학교\s*행사가?\s*(?:없|없음)/.test(question)) rows = [model, load, exit];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 128회차 #1116(닷 훈련 131) — 전교생 수 기준 학교규모와 학급당 학생 수는 서로 다른 특성.
   if (CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) && !CAREER_OVERLAP_SUBGROUP_RE.test(question) && !CAREER_ROUNDED_ENROLL_RE.test(question)) {
@@ -19914,7 +19916,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/20\s*명|기준|전국|8\s*(?:구간|단계)/.test(question)) rows = [classmany, diff, year];
     else if (/학급\s*많|편성|한\s*반|붐비/.test(question)) rows = [classmany, diff, year];
     else if (/연도|같은\s*해|2024|2025/.test(question)) rows = [year, diff, classmany];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 128회차 #1117(뮤즈 시도 전보·교류 보완 40) — 부부·가족 합가 축.
   if (!CAREER_CHILD_SAME_SCHOOL_RE.test(question) && CAREER_SPOUSE_REUNION_RE.test(question) && !CAREER_PLACEMENT_AFTER_ENTRY_RE.test(question) && !CAREER_EXCHANGE_QUOTA_RE.test(question) && !CAREER_RESIDENCE_CLOCK_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -19924,7 +19926,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [sameschool, benefit, separate];
     if (/별거|교류/.test(question)) rows = [separate, sameschool, benefit];
     else if (/우대|특례|가산|혜택/.test(question)) rows = [benefit, sameschool, separate];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 128회차 #1120(닷 훈련 132) — 기준이 분명하다와 실제로 지켜진다: 결합 보기 분리 추론 금지.
   if (CAREER_TASK_RULE_COMBINED_RE.test(question) && !CAREER_TASK_RULE_PUBLICITY_RE.test(question)) {
@@ -19934,7 +19936,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [combined, actual, compare];
     if (/공평|실제로도/.test(question)) rows = [actual, combined, compare];
     if (/2026|Q06|Q07|Q09|기준\s*공유|일관성|재검토/.test(question)) rows = [compare, combined, actual];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 128회차 #1127(닷 훈련 133) — 전국 비교와 학교규모 구성 기대값 비교 구분.
   if (CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) {
@@ -19944,7 +19946,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [concept, ci, percent];
     if (/신뢰\s*구간|CI|유의/.test(question)) rows = [ci, concept, percent];
     else if (/%p|퍼센트|백분위/.test(question)) rows = [percent, concept, ci];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 127회차 #1098(뮤즈 상담·시의성) — 생기부 '국회' 기재: 성취기준 용어≠기재 허가, 센터 답변, 입법기관 순화.
   if (CAREER_RECORD_AGENCY_NAMING_RE.test(question) && !/현장\s*체험|체험\s*학습/.test(question)) {
@@ -19954,7 +19956,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [rewrite, order, exception];
     if (/봉사|교육청|예외|견학|체험/.test(question)) rows = [exception, order, rewrite];
     else if (/순서|기준|질의|포털|협의/.test(question)) rows = [order, rewrite, exception];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 127회차 #1100(뮤즈 시도 전보·교류 보완 39) — 희망이 안 되면 어디로 가나.
   if (CAREER_TRANSFER_HOPE_FAILED_RE.test(question) && !CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -19964,7 +19966,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [manggi, one, asking];
     if (/청탁|부탁|아는\s*분/.test(question)) rows = [asking, manggi, one];
     else if (/한\s*(?:곳|개)\s*만|하나만|적어/.test(question)) rows = [one, manggi, asking];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 127회차 #1101(닷 훈련 128) — 과거 교직문화 자료를 현재 교육지원청으로 재분류한 통계.
   if (CAREER_REGION_RECLASSIFY_RE.test(question)) {
@@ -19974,7 +19976,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [read, career, incheon];
     if (/경력|인정|전보/.test(question)) rows = [career, read, incheon];
     else if (/계양|인천|서해|검단/.test(question)) rows = [incheon, read, career];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 127회차 #1106(닷 훈련 129) — 전보·복직 전 학교에 묻기 어려운 현실.
   if (CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question)) {
@@ -19984,7 +19986,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [joetoe, returnq, contact];
     if (/복직|복귀/.test(question)) rows = [returnq, joetoe, contact];
     else if (/연락|전화|문의|전입|관리자/.test(question)) rows = [contact, joetoe, returnq];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 127회차 #1111(닷 훈련 130) — 민원 지원의 필요성·대응팀 존재·실제 공동대응은 서로 다른 질문.
   if (CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) {
@@ -19994,7 +19996,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [three, team, need];
     if (/대응\s*팀|공동\s*대응/.test(question)) rows = [team, three, need];
     else if (/필요|예전|응답|비율/.test(question)) rows = [need, three, team];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 126회차 #1077(뮤즈 상담·시의성) — 전남광주 교권보호 종합대책: 12-21 발표≠지금 출동, 2027-03-01 시행·전남광주 한정.
   if (CAREER_RIGHTS_DISPATCH_PLAN_RE.test(question)) {
@@ -20004,7 +20006,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [now, content, other];
     if (/내용|뭐|무엇|담|언제|시행|발표|대책/.test(question)) rows = [content, now, other];
     else if (/다른|타\s*시도|전국|우리\s*(?:지역|시도)/.test(question)) rows = [other, content, now];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 126회차 #1079(뮤즈 시도 전보·교류 보완 38) — 전보 동점 기준: 생년월일이 첫 칸인 곳과 마지막 칸인 곳.
   if (CAREER_TRANSFER_TIEBREAK_RE.test(question)) {
@@ -20014,7 +20016,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [first, last, exchange];
     if (/마지막|전남|부안|보령|근속/.test(question)) rows = [last, first, exchange];
     else if (/교류|별거|부양/.test(question)) rows = [exchange, last, first];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 126회차 #1085(닷 훈련 126) — 2024 교직원 스포츠 '안 한다'의 나머지를 강제 참여로 계산하지 않기.
   if (CAREER_SPORT_OPT_OUT_SCOPE_RE.test(question)) {
@@ -20024,7 +20026,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [forced, voluntary, avg];
     if (/평균|보급률|수치/.test(question)) rows = [avg, forced, voluntary];
     else if (/자율|희망|의무|강제\s*참여율/.test(question)) rows = [voluntary, forced, avg];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 126회차 #1095(닷 훈련 127) — 2024 고학년 담임 수업시수 22~23시간 보기 비중.
   if (CAREER_HOMEROOM_HOURS_BAND_RE.test(question) && !CAREER_HOURS_RATIO_RANGE_RE.test(question)) {
@@ -20034,7 +20036,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [band, mean, same];
     if (/평균/.test(question)) rows = [mean, band, same];
     else if (/학교\s*수|같은\s*학교|집합|149|119/.test(question)) rows = [same, band, mean];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 156회차 #1624(닷 훈련 213) — 긴 근무·수업시수 비율 구간.
   if (CAREER_HOURS_RATIO_RANGE_RE.test(question)) {
@@ -20047,7 +20049,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/(?:최다|최빈)[^.!?\n]{0,16}학교/.test(question)) rows = [modeSchool, sum22, weights];
     else if (/교사\s*응답\s*중|원응답|응답자/.test(question)) rows = [missing, weights, sum22];
     else if (/23\s*시간|21\s*시간|25\s*시간|나누|분할/.test(question)) rows = [split, sum22, weights];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 125회차 #1056(닷 훈련 122·H150) — 2023 조사 중 추가문항, 전체 응답자와 다른 분모.
   if (CAREER_SURVEY_2023_ADDED_RE.test(question)) {
@@ -20057,7 +20059,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [denom, cmp, old];
     if (/빼야|무시|오래/.test(question)) rows = [old, denom, cmp];
     else if (/2024|비교/.test(question)) rows = [cmp, denom, old];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 125회차 #1057(뮤즈 시도 전보·교류 보완 37) — 과원·통폐합, 밀려나는 순서와 경력 합산 보호의 시도 차이.
   if (CAREER_SURPLUS_CONSOLIDATION_37_RE.test(question)) {
@@ -20067,7 +20069,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [order, career, retire];
     if (/합산|경력|전임교/.test(question)) rows = [career, order, retire];
     else if (/정년/.test(question)) rows = [retire, order, career];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 125회차 #1058(뮤즈 상담·시의성 훈련) — 교사가 AI로 수업도구를 만들 때.
   if (CAREER_TEACHER_AI_TOOL_RE.test(question)) {
@@ -20077,7 +20079,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [privacy, guide, check];
     if (/안내서|지침서|무엇|뭐예요|내용/.test(question)) rows = [guide, privacy, check];
     else if (/MCP|자가\s*점검|점검|안전|네\s*가지/.test(question)) rows = [check, privacy, guide];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 125회차 #1065(닷 훈련 123) — 2023 교직원 갈등·2024 학생 분리, 같은 번호 오매칭 방지.
   if (CAREER_SURVEY_ITEM_NUMBER_MISMATCH_RE.test(question) && !CAREER_NORMATIVE_ABSENCE_RE.test(question)) {
@@ -20087,7 +20089,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [fix, find, code];
     if (/보기|코드|3\s*번/.test(question)) rows = [code, fix, find];
     else if (/찾|검색|방법|어떻게|사본|원장/.test(question)) rows = [find, fix, code];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 125회차 #1070(닷 훈련 124) — 학교별 보기 평균과 학교별 최다 보기의 비율을 구별.
   if (CAREER_SCHOOL_SELECTION_AVG_RE.test(question) && !CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question) && !CAREER_JUNIOR_AGE_PROXY_RE.test(question) && !CAREER_JUNIOR_RATIO_ZERO_RE.test(question) && !CAREER_NEAREST_MEAN_VS_MODE_RE.test(question)) {
@@ -20097,7 +20099,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [diff, calc, spread];
     if (/계산|어떻게|산식/.test(question)) rows = [calc, diff, spread];
     else if (/보급률|운영하는\s*학교|개인|그\s*일을\s*하는\s*학교|하는\s*학교\s*비율/.test(question)) rows = [spread, diff, calc];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 124회차 #1033(닷 훈련 119·H149) — 학교 만족 변화와 업무 변화, 연결 가능과 비교 가능을 구별.
   if (CAREER_SATIS_WORKLOAD_COMPARE_RE.test(question)) {
@@ -20107,7 +20109,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [link, same, cause];
     if (/시수|업무\s*량|줄어|줄었|늘어|늘었/.test(question)) rows = [cause, link, same];
     else if (/척도|별점|문항|같은\s*교사|동일\s*교사|추세|4\s*개년/.test(question)) rows = [same, link, cause];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 124회차 #1036(뮤즈 시도 전보·교류 보완 36) — 희망을 적는 단위가 다르다.
   if (CAREER_HOPE_UNIT_TRANSFER_RE.test(question) && !CAREER_PLACEMENT_AFTER_ENTRY_RE.test(question) && !CAREER_TRANSFER_HOPE_FAILED_RE.test(question) && !CAREER_TRANSFER_SCHOOL_INQUIRY_RE.test(question) && !CAREER_RESIDENCE_CLOCK_RE.test(question) && !CAREER_FIRST_PLACEMENT_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -20118,7 +20120,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/동점|나이|생년월일|경합/.test(question)) rows = [tie, unit, seoul];
     else if (/서울/.test(question)) rows = [seoul, unit, tie];
     else if (/제주|서귀포|구역/.test(question)) rows = [unit, tie, seoul];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 124회차 #1043(닷 훈련 120·H148) — 성별·나이 비공식 업무 부재: 업무 배정과 인물 평가 분리.
   if (CAREER_GENDER_AGE_DUTY_RE.test(question) && !CAREER_LOW_EXP_CURRICULUM_RE.test(question)) {
@@ -20128,7 +20130,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [assign, survey, change];
     if (/조사|문항|어떻게\s*조사/.test(question)) rows = [survey, assign, change];
     else if (/개선|줄었|늘었|달라졌|비교/.test(question)) rows = [change, assign, survey];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 124회차 #1052(닷 훈련 121) — 2026 신산식 B안, 동일 시점 점수 변화와 실제 문화 변화 분리.
   if (CAREER_NEW_FORMULA_B_RE.test(question) && !CAREER_NORMATIVE_ABSENCE_RE.test(question)) {
@@ -20138,7 +20140,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [crit, rel, version];
     if (/8\s*분야|독립|합치|같은\s*문항/.test(question)) rows = [rel, crit, version];
     else if (/공개|언제|R4|판본|현행/.test(question)) rows = [version, crit, rel];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 120회차 #955(닷 훈련 107·H133) — 중요하게 여기는 요소 선택 ≠ 실제 학교 환경.
   if (CAREER_IMPORTANCE_CRITERIA_RE.test(question)) {
@@ -20148,7 +20150,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [what, cond, pick];
     if (/관리자/.test(question)) rows = [cond, what, pick];
     else if (/(?:학교|조건|기준|고르|비교)/.test(question)) rows = [pick, what, cond];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 120회차 #963(닷 훈련 108·H134) — 문항이 비슷하게 움직여도 독립 요인이라는 뜻은 아니다.
   if (CAREER_RESPONSE_DIMENSIONS_RE.test(question)) {
@@ -20157,7 +20159,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["상관 높은 문항 보는 법", "문항끼리 비슷하게 움직이면 하나만 봐도 되나요?"],
       ["관리자 인격으로 추정하지 않기", "민원 공동 대응이 좋으면 관리자도 괜찮은 사람인가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 120회차 #969(닷 훈련 109·H136) — 복잡한 예측모형이 언제나 더 정확하지는 않다.
   if (CAREER_PREDICTION_LIMIT_RE.test(question)) {
@@ -20166,7 +20168,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["중요 조건 먼저 짚기", "전보할 때 업무량과 동료 관계 중 무엇을 먼저 봐야 하나요?"],
       ["참고할 학교 정보 보기", "학교를 고를 때 참고할 수 있는 공개 정보는 무엇이 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 120회차 #960(뮤즈 시도 전보·교류 보완 32) — 신설학교 만기 전 이동 통로·다음 전보 자산.
   if (CAREER_NEW_SCHOOL_TRANSFER_RE.test(question) && !CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) && !CAREER_DOUBLE_REWARD_TRANSFER_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -20178,7 +20180,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/부산/.test(question)) rows = [busan, gyeonggi, sejong];
     else if (/세종/.test(question)) rows = [sejong, gyeonggi, busan];
     else if (/서울/.test(question)) rows = [seoul, gyeonggi, busan];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 119회차 #939(닷 훈련 104·H130) — 읍·면·동 주소와 공식 도서벽지 지정.
   if (CAREER_ISOLATED_ADDRESS_RE.test(question)) {
@@ -20187,7 +20189,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["주소와 도서벽지 지정 차이", "주소가 읍·면이면 도서벽지인가요?"],
       ["도서벽지 수당·가산점", "도서벽지로 지정되면 수당이나 가산점이 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 119회차 #942(뮤즈 상담·법제도 훈련) — 학년말 인수인계 세 층.
   if (CAREER_HANDOVER_RECORD_RE.test(question)) {
@@ -20197,7 +20199,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [layer, keep, privacy];
     if (/8\s*년|팔\s*년|졸업|보존|파기|삭제/.test(question)) rows = [keep, layer, privacy];
     else if (/제공|제3자|동의|외부/.test(question)) rows = [privacy, layer, keep];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 119회차 #943(뮤즈 시도 전보·교류 보완 31) — 내신 되돌리는 비용. 비정기전보 기본형 질문(시도·가족 문구 없음)은 기존 블록 칩 유지.
   if (CAREER_TRANSFER_REVERT_COST_RE.test(question) && !(CAREER_IRREGULAR_TRANSFER_RE.test(question) && !/(?:보령|인천|서울|가족|부부|형제|직계|동일\s*교|같은\s*학교|승진)/.test(question)) && !CAREER_DISEASE_TRANSFER_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -20209,7 +20211,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/보령|충남/.test(question)) rows = [boryeong, incheon, seoul];
     else if (/서울/.test(question)) rows = [seoul, incheon, family];
     else if (/(?:가족|부부|형제|직계|동일\s*교|같은\s*학교)/.test(question)) rows = [family, boryeong, incheon];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 119회차 #947(닷 훈련 105·H131) — 만족도와 현임교 근무지속의향: 비슷해도 같은 개념은 아니다.
   if (CAREER_SATIS_DURATION_CONCEPT_RE.test(question)) {
@@ -20218,7 +20220,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["두 문항의 공개 집계 보는 법", "만족도와 근무지속의향은 각각 몇 행·몇 학교 응답이 있나요?"],
       ["만족이 높으면 남고 싶을까", "학교에 만족하면 계속 근무하고 싶은 마음도 높나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 119회차 #950(닷 훈련 106·H132) — 만족·근무지속의향의 차이와 차이 방향은 별개.
   if (CAREER_SATIS_DURATION_GAP_RE.test(question)) {
@@ -20227,7 +20229,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["좋은 점과 걸리는 점 나눠 보기", "학교에서 좋은 점과 계속 근무할 때 걸리는 점은 어떻게 나눠 보나요?"],
       ["차이를 전보 예측으로 쓰지 않기", "만족도와 근무지속의향의 차이로 전출을 예측할 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 118회차 #937(닷 훈련 103·H129) — 분교 시설 비교군 미확보.
   if (CAREER_BRANCH_SCHOOL_FACILITY_RE.test(question)) {
@@ -20236,7 +20238,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["분교 시설 확인 방법", "분교 시설은 어떤 자료로 확인하나요?"],
       ["분교 여부 확인 방법", "분교인지 아닌지는 어디서 확인하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 118회차 #922(뮤즈 시도 전보·교류 보완 30) — 전보 기준·자료 공개 시점.
   if (CAREER_TRANSFER_DISCLOSURE_RE.test(question)) {
@@ -20248,7 +20250,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/인천/.test(question)) rows = [incheon, change, ulsan, office];
     else if (/울산/.test(question)) rows = [ulsan, change, incheon, office];
     else if (/지원청/.test(question)) rows = [office, change, incheon, ulsan];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 118회차 #921(뮤즈 상담 훈련) — 전보 내신 제출 후 대기 기간 불안.
   if (CAREER_TRANSFER_WAIT_ANXIETY_RE.test(question) && !CAREER_CHILD_SAME_SCHOOL_RE.test(question)) {
@@ -20257,7 +20259,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["동료에게 언제 말할까", "전보 결과가 나오기 전에 동료에게 말해야 할까요?"],
       ["배정 가능성 예측하지 않기", "전보 배정 가능성을 배구지수로 알 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 118회차 #920(닷 상담 훈련 102) — 좋은 교사가 되고 싶은 마음과 학교 요구 충돌.
   if (CAREER_VOCATION_CONFLICT_RE.test(question)) {
@@ -20266,7 +20268,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["옮기고 싶은 마음과 교직 이탈", "전보 가고 싶은 마음과 교직을 그만두고 싶은 마음은 어떻게 다른가요?"],
       ["교직 이탈 지원 경로", "교직을 그만두고 싶을 만큼 지칠 때 어디에 도움을 요청할 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 108회차 공유 노트 691(닷 H105)·696(뮤즈 보완) — 교장·교감 변경 예정: 인사 예정≠문화 개선 보장, 임기·공모·전보 구조.
   if (CAREER_ADMIN_CHANGE_RE.test(question) && !CAREER_ADMIN_REST_IMPROVE_RE.test(question)) {
@@ -20282,7 +20284,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/임기|전보|소문|언제/.test(question)) rows = [term, check, read];
     else if (/성향|어떤\s*사람|누가/.test(question)) rows = [three, check, read];
     else if (/교감/.test(question)) rows = [term, three, read];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 108회차 공유 노트 699(닷 H106)·702(뮤즈 보완) — 학교 이전·건물 공사·시설 개선 예정: 단계·안전성평가·개정안 구분.
   if (CAREER_FACILITY_WORK_RE.test(question)) {
@@ -20299,7 +20301,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/소음|폐기물|법|안전성\s*평가/.test(question)) rows = [law, outside, during];
     else if (/이전|통근|소문/.test(question)) rows = [stage, commute, compare];
     else if (/개선|좋아|만족/.test(question)) rows = [compare, stage, during];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 108회차 공유 노트 700(뮤즈) — 교류·전출 성사 후 첫 배치: 제주·인천·부산·순천·경기 규칙 차이.
   if (CAREER_EXCHANGE_PLACEMENT_RE.test(question) && !CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(question) && !CAREER_PLACEMENT_AFTER_ENTRY_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -20315,7 +20317,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/부산|집\s*근처|거주지/.test(question)) rows = [busan, general, jeju];
     else if (/순천|관내/.test(question)) rows = [suncheon, general, busan];
     else if (/경기|교환/.test(question)) rows = [gyeonggi, general, busan];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 108회차 공유 노트 703(닷 훈련 083·H107) — 업무분장·팀 개편 예정: 공지≠배정, 새 업무·폐지·이관·권한 확인.
   if (CAREER_REORG_RE.test(question)) {
@@ -20329,7 +20331,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/부장|맡으라|모르|안\s*알려/.test(question)) rows = [anxiety, criteria, check];
     else if (/기준|조정|이의|절차/.test(question)) rows = [criteria, check, team];
     else if (/전보|떠나|힘들|의향/.test(question)) rows = [leave, check, team];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 108회차 공유 노트 690(뮤즈) — 부산 IB인증학교·다행복학교 첫해 비정기 전출 출구.
   if (CAREER_IB_TRANSFER_RE.test(question)) {
@@ -20343,7 +20345,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/힘들|버틸|나올|떠나|만족|근무\s*지속/.test(question)) rows = [diff, exit, da];
     else if (/첫\s*해|전출\s*조건/.test(question)) rows = [exit, busan, da];
     else if (/부산|제17조/.test(question)) rows = [busan, exit, da];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 108회차 공유 노트 690(뮤즈) — 만족·근무지속·교직 이탈 세 질문 분리 대화법.
   if (CAREER_SATIS_LAYERS_RE.test(question)) {
@@ -20356,7 +20358,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/순위|합쳐|종합|합산/.test(question)) rows = [rank, layers, exit];
     else if (/교직|그만|이탈|교단/.test(question)) rows = [leavejob, layers, rank];
     else if (/전보|옮기|떠나|별로/.test(question)) rows = [layers, rank, exit];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 108회차 🧠 배치 116 — 연가(9호) 통제·신설학교 폭언·병휴직 종용·기안 커서·조퇴 하교시간·보결 전담·예비소집 전담 인솔·연구실 공동·통학버스 대기·특혜 등.
   if (CAREER_B116_FIELD_RE.test(question)) {
@@ -20395,7 +20397,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/학년별|방학\s*중|협의실|의견을\s*수렴/.test(question)) rows = [warm, big, sharedroom];
     else if (/학급\s*당|출퇴근|08:?40|근무\s*시간|급식\s*맛/.test(question)) rows = [items, warm, big];
     else if (/연구실|엘리베이터|제공되지/.test(question)) rows = [room, sharedroom, rural];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 106회차 공유 노트 664(닷 상담 078)·670(뮤즈 보완) — 회복경험(퇴근 후 떠나지 않는 일·쉬는 게 불안·재충전).
   // 107회차 공유 노트 682(뮤즈) — 늘봄지원실장 교단 복귀 인사 시도 차이: 원적교 복귀 원칙≠의무근무·시점·시도별 차이.
@@ -20406,7 +20408,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [duty, dispatch, good];
     if (/파견|초빙|교류|지원\s*가능/.test(question)) rows = [dispatch, duty, good];
     else if (/어느\s*시도|유리|선택권|시도별/.test(question)) rows = [good, duty, dispatch];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 107회차 공유 노트 685(닷 훈련 080·H102) — 지정사업과 만족·현임교 근무지속: 서로 다른 두 결과, 사업 유무로 전보 결정 금지.
   if (CAREER_PROJECT_SATISFACTION_RE.test(question)) {
@@ -20417,7 +20419,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/확인|무엇을|뭘|업무\s*부담|가산|담당/.test(question)) rows = [check, diff, pick];
     else if (/전보|옮길|고르|골라|조건/.test(question)) rows = [pick, diff, check];
     else if (/이탈|그만두|떠나려|떠날|불만/.test(question)) rows = [diff, pick, check];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 123회차 #1025(닷 훈련 117·H144) — 학생 행사와 교직원 행사·스포츠 운영 시간 범위 구분.
   if (CAREER_EVENT_STAFF_SCOPE_RE.test(question)) {
@@ -20427,7 +20429,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [scope, how, range];
     if (/근무\s*시간|희망자|배구|참여\s*방식|체육\s*활동|친목/.test(question)) rows = [how, scope, range];
     else if (/범위|바뀌|연도|전년도|비교|스포츠/.test(question)) rows = [range, scope, how];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 107회차 🧠 배치 115 — 분위기에 의한 체험학습·최연소 교사 졸업장 배달·특근 매식비·출장 여비 미지급·투명유리·꿀 보직 내정자·재량휴업일 없음·모듈러 교실 공사 등.
   if (CAREER_B115_FIELD_RE.test(question)) {
@@ -20456,7 +20458,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/조퇴|복무\s*규정|복무가?\s*엄격/.test(question)) rows = [leave, duty, schedule];
     else if (/공개\s*수업|임상|IB|오케스트라|바자회|탁구|운동회|학예회|엘리트/.test(question)) rows = [event, schedule, duty];
     else if (/의원면직|중도\s*퇴직|퇴직자/.test(question)) rows = [turnover, duty, meeting];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   if (CAREER_RECOVERY_RE.test(question)) {
     const close: [string, string] = ["내일 확인할 일만 적어둘까요?", "오늘은 내일 확인할 일만 한두 개 적어 두고 마음을 닫아 볼까요?"];
@@ -20465,7 +20467,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [close, share, contact];
     if (/쉬(?:면|어도|는\s*게)|방학|뒤처|죄책|불안/.test(question)) rows = [share, close, contact];
     else if (/연락|단톡|카톡|문자/.test(question)) rows = [contact, close, share];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 106회차 공유 노트 672(닷 훈련 079·H103) — 공모·지정사업과 업무 부담(행사 종류 수≠개인 업무량, 명칭≠가산점).
   if (CAREER_PROJECT_BURDEN_RE.test(question)) {
@@ -20480,7 +20482,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/가산|승진|수당|출장/.test(question)) rows = [bonus, work, check];
     else if (/종류|두\s*배|횟수|행사/.test(question)) rows = [kinds, work, bonus];
     else if (/거절|몰리|한\s*사람|개인|담당|분담/.test(question)) rows = [check, work, bonus];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 106회차 시의성 — 겨울방학 재충전 프로그램(뮤즈 663 YBM 쌤나 4기·670 태권도 교원 직무연수).
   if (CAREER_WINTER_PROGRAM_RE.test(question)) {
@@ -20490,7 +20492,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [rest, ybm, tkd];
     if (/YBM|쌤나|샘나/.test(question)) rows = [ybm, rest, tkd];
     else if (/태권도/.test(question)) rows = [tkd, rest, ybm];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 106회차 🧠 배치 114 — 병가 후 업무 처리·조퇴 시간 공개·친목회비·결재라인·냉장고 점검·다행복·농촌유학·신규장학·수업 감시 등.
   if (CAREER_B114_FIELD_RE.test(question)) {
@@ -20511,7 +20513,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/수업\s*감시|신규\s*장학|장학/.test(question)) rows = [watch, duty, project];
     else if (/체험\s*학습|숙박형|한\s*달/.test(question)) rows = [event, duty, watch];
     else if (/인상|결재|부장|2정|연구부장/.test(question)) rows = [duty, meeting, watch];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 105회차 회차 중 도착 노트 658(뮤즈) — 경기 2027학년도(68차 개정) 전보·교류(비율형 크기·자녀 가산·교류 순위).
   if (CAREER_GYEONGGI_2027_RE.test(question) && !CAREER_GYEONGGI_PRINCIPAL_4Y_RE.test(question) && !CAREER_TRANSFER_HOPE_FAILED_RE.test(question) && !CAREER_RESIDENCE_CLOCK_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question) && !CAREER_GYEONGGI_AWARD_RE.test(question) && !CAREER_OVERCROWDED_SCHOOL_RE.test(question)) {
@@ -20521,7 +20523,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [g68, three, exchange];
     if (/세\s*자녀|영유아|자녀/.test(question)) rows = [three, g68, exchange];
     else if (/교류|별거|육아\s*휴직|전출/.test(question)) rows = [exchange, g68, three];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 106회차 회차 중 도착 공유 노트 680(뮤즈) — 휴직 산입 두 층(만기 시계·경력점, 울산 6개월 미만·공무상 질병휴직 본인 의사).
   if (CAREER_LEAVE_TENURE_RE.test(question) && !CAREER_DOMESTIC_DISPATCH_RE.test(question)) {
@@ -20533,7 +20535,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/공무상|질병\s*휴직/.test(question)) rows = [sick, general, ulsan];
     else if (/울산|6개월\s*미만|한\s*학기\s*미만/.test(question)) rows = [ulsan, general, sick];
     else if (/육아\s*휴직|부산|경기|교류/.test(question)) rows = [compare, general, ulsan];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 105회차 회차 중 도착 노트 657(닷 077·H098)·663(뮤즈 보완) — 시설 개수 총량·정렬 이름표·결측 0 금지.
   if (CAREER_FACILITY_COUNT_RE.test(question)) {
@@ -20543,7 +20545,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [pick, sort, miss];
     if (/정렬|순으로|순|보여|목록/.test(question)) rows = [sort, pick, miss];
     else if (/없다|없는|자료|결측|0\s*개/.test(question)) rows = [miss, pick, sort];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 105회차 공유 노트 653(닷 076·H096)·655(뮤즈 보완) — 학부모 상담실·학생 상담실·Wee클래스(공간 존재≠인력 상주·지원).
   if (CAREER_COUNSEL_SPACE_RE.test(question)) {
@@ -20556,7 +20558,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/Wee|위\s*클래스|센터|스쿨/.test(question)) rows = [wee, stay, diff];
     else if (/학부모\s*상담실|민원상담실|차이/.test(question)) rows = [diff, meet, stay];
     else if (/전문\s*상담\s*교사|전문\s*상담사|상주|순회/.test(question)) rows = [stay, wee, diff];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 105회차 🧠 배치 113 — IB 동의율·공개수업 40분 참관·연구회 연수 출장비·특수교사 동원·석면 공사·음주 강요·정수기 차등·정서행동검사·업무분장 특혜·교장·교감 개입 없음·워크샵 미이행 등(주제별 첫 칩 정렬).
   if (CAREER_B113_FIELD_RE.test(question)) {
@@ -20577,7 +20579,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/공개\s*수업|참관|연구회|출장비|병조퇴|현장\s*학습/.test(question)) rows = [observe, duty, quiet];
     else if (/개입|워크\s*샵|합의|이행|피하는|문제\s*학생/.test(question)) rows = [quiet, duty, observe];
     else if (/아버지회|녹색|합창|오케스트라|야구|업무\s*분장|혜택|도서관|거점/.test(question)) rows = [duty, quiet, observe];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 102회차 공유 노트 598·603 — 직무 재설계(본인 재량·동료 협의·공식 업무분장의 경계).
   if (CAREER_JOB_CRAFTING_RE.test(question)) {
@@ -20586,7 +20588,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["일의 양·방식·관계·의미 구분", "직무 재설계에서 일의 양·방식·관계·의미는 어떻게 다른가요?"],
       ["의미 찾기 강요 없이 지킬 일", "좋게 생각하면 일이 덜 힘들어질까요? 지킬 교육활동은 어떻게 찾나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 161회차 #1715(닷 219) — 「백분위·편집 교」 내부 용어 칩.
   // 163회차 #1733·#1734 — 출처·학습 경로 질문 후속 칩.
@@ -20595,7 +20597,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const pubSurvey: [string, string] = ["배구지수 공개 자료 기준", "배구지수 공개 승인 자료의 기준연도와 분모는 어디서 보나요?"];
     const pubCheck: [string, string] = ["기준연도·시행일 확인 방법", "자료마다 기준연도와 시행일이 다른 이유는 무엇인가요?"];
     const rows: Array<[string, string]> = [pubLegal, pubSurvey, pubCheck];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   if (CAREER_PERCENTILE_EDIT_TERM_RE.test(question)) {
     const terms: [string, string] = ["용어 세 가지 차이", "「전국 비교 결과가 있는 학교 수」와 「공개용 조사 결과가 확정된 학교 수」는 어떻게 다른가요?"];
@@ -20606,7 +20608,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/참여/.test(question)) rows = [participation, terms, blank, count];
     else if (/빈칸|0\s*곳/.test(question)) rows = [blank, terms, participation, count];
     else if (/응답\s*(?:건수|수)|비공개/.test(question)) rows = [count, terms, participation, blank];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 165회차 #1765(뮤즈 시도 전보·교류 보완 83) — 동시 신청·중복 지원 제한 후속 칩.
   if (CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -20619,7 +20621,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/초빙/.test(question)) rows = [opening, limit, exchange, cancel, parallel];
     else if (/교류|전출|전입|시도/.test(question)) rows = [exchange, cancel, limit, opening, parallel];
     else if (/관내|내신/.test(question)) rows = [parallel, exchange, opening, cancel, limit];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 164회차 #1746 — 2월 새 학교 준비기간 후속 칩.
   if (CAREER_FEB_PREKICKOFF_RE.test(question)) {
@@ -20634,7 +20636,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/복직|휴직|신규/.test(question)) rows = [consent, check, seoul];
     else if (/인천|부산|학생\s*살핌|신학년\s*함께/.test(question)) rows = [other, check, seoul];
     else if (/계획|확인|어디/.test(question)) rows = [check, seoul, consent];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 164회차 #1758(닷 225) — 소급 지수 공개 상태 후속 칩.
   if (CAREER_RETRO_INDEX_RE.test(question)) {
@@ -20647,7 +20649,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/2025|2026|달라|변화|증감/.test(question)) rows = [years, published, record];
     else if (/새\s*(?:점수|지수)|소급|정확한/.test(question)) rows = [published, levels, years];
     else if (/어느\s*지역|높|순위/.test(question)) rows = [published, years, levels];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 161회차 #1710 — 자녀와 같은 학교(상피제) 칩.
   // 161회차 #1710 → 166회차 #1776(v2) — 자녀와 같은 학교(상피제) 칩: 중등 의무형을 초등 답의 곁가지로 밀지 않는다.
@@ -20662,7 +20664,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/부산|장애|어린이집|유치원/.test(question)) rows = [busan, admission, seoul, island];
     else if (/도서|벽지|섬/.test(question)) rows = [island, admission, seoul, busan];
     else if (/이미|재직|입학/.test(question)) rows = [admission, apply, seoul, busan];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 102회차 공유 노트 599 — 만기 이전의 첫 배치(신규 임지·생활근거지·부부 보호) + 153회차 #1591(보완 70) 신규 첫 배치 칩.
   // 160회차 #1690(뮤즈 시도 전보·교류 보완 78) — 질병·치료와 전보·교류 칩.
@@ -20676,7 +20678,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/교류|타\s*시도|시도\s*간/.test(question)) rows = [exchange, route, grievance, disability];
     else if (/도서|벽지|접적|중간에\s*나|나갈/.test(question)) rows = [island, route, exchange, grievance];
     else if (/고충|심사/.test(question)) rows = [grievance, route, disability, exchange];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   if (CAREER_FIRST_PLACEMENT_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question)) {
     const home: [string, string] = ["신규 발령 집 근처 배정 시도 차이", "신규 발령인데 집 근처로 갈 수 있나요? 시도마다 다른가요?"];
@@ -20688,7 +20690,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [home, region8, family, hope, gyeyeong, score];
     if (/(?:희망\s*지|도서|벽지|구분\s*모집|임용\s*시험|성적|상위|장애|경기|제주|경합|수급|상한)/.test(question)) rows = [hope, gyeyeong, score, home, region8, family];
     else if (/(?:전남|지역\s*단위|지역단위|8\s*년|묶)/.test(question)) rows = [region8, score, hope, home, family, gyeyeong];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 102회차 공유 노트 610 — 생기부 AI 세 층(윤문 보조 허용·그대로 입력 금지·나이스 외부연동 금지).
   if (CAREER_SAENGGIBU_AI_RE.test(question) && !CAREER_RECORD_AGENCY_NAMING_RE.test(question)) {
@@ -20697,7 +20699,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["AI 문장 그대로 입력 금지", "AI가 쓴 문장을 생활기록부에 그대로 넣으면 왜 안 되나요?"],
       ["나이스 AI 자동 입력·외부 연동", "나이스에 AI를 연동해 자동 입력하면 안 되나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 102회차 🧠 배치 108 — 비익명 거수 투표·교감 일방 늘봄 통보·행사 늘리기·레이저 발언 등(주제별로 첫 칩을 정렬).
   if (CAREER_B102_FIELD_RE.test(question)) {
@@ -20711,7 +20713,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/늘봄[^.?!\n]{0,12}통보|일방적[^.?!\n]{0,12}(?:늘봄|신청)|교감[^.?!\n]{0,10}일방적/.test(question)) rows = [neulbom, vote, meeting];
     else if (/비행|행사|앨범|당일\s*통보|마을|운동회|IB|연구\s*학교|토요일\s*배구|참여하면\s*긍정|에듀테크|교생|교장[^.?!\n]{0,8}업무\s*간섭/.test(question)) rows = [event, vote, meeting];
     else if (/업무\s*폭탄|전입|방학|41조|협의회|과학실|부장|정교사|800\s*대|점수제|행정|14시|조퇴|개인\s*용무|브리타|학부모\s*총회|오케스트라|예비소집|리모델링|개원들|잔소리|전자기기|초과\s*근무|정수기|화장실|피하는\s*학생|특수|다문화|민원|개인주의|해당\s*내용\s*없음|업무\s*전담|복수\s*교감|인사\s*자문/.test(question)) rows = [rest, vote, meeting];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 103회차 공유 노트 620·625 — 샤워·수유·체력단련 공간(평균≠개인 필요, 이용 가능·곤란·미설치).
   if (CAREER_FACILITY_NEED_RE.test(question)) {
@@ -20720,7 +20722,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["시설 유무와 근무지속의향", "체력단련실 있는 학교라면 근무지속의향이 높나요?"],
       ["이용 가능·곤란·미설치 차이", "시설은 있는데 이용이 곤란한 경우와 미설치가 어떻게 다른가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 103회차 공유 노트 625 — 소규모학교 통폐합 지원금(단위비용≠폐교 결정≠전보 보장).
   if (CAREER_SMALL_SCHOOL_RE.test(question)) {
@@ -20729,7 +20731,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["소규모학교 근무는 어떤가요?", "작은 학교 근무는 어떤가요? 편한가요?"],
       ["학교기본운영비가 뭔가요?", "학교기본운영비와 통폐합 단위비용은 뭐가 다른가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 103회차 공유 노트 626·631 — 학년·전담 연구실(자리·시간·배정 기준 세트).
   if (CAREER_STUDY_ROOM_RE.test(question) && !CAREER_B96_SIGNAL_RE.test(question)) {
@@ -20738,7 +20740,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["연구실 있는 학교 확인 항목", "연구실이 있는지 확인할 때 무엇을 물어봐야 하나요?"],
       ["연구실 없으면 협력이 어렵나요?", "연구실이 없으면 동학년 협력이 어렵나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 103회차 공유 노트 631 — 학생인권참여위원회·학생 참여 기구(의견 기구≠결정 기구).
   if (CAREER_STUDENT_RIGHTS_RE.test(question)) {
@@ -20747,7 +20749,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["생활지도와 학생인권이 부딪힐 때", "생활지도와 학생인권이 부딪힐 때는 어떻게 하나요?"],
       ["제주 학생인권참여위원회가 뭔가요?", "제주 학생인권참여위원회는 어떤 기구이고 무슨 권한이 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 103회차 공유 노트 621 — 재전입·재내신 제한(같은 학교·같은 경합지역·도서벽지 세 층).
   if (CAREER_REENTRY_TRANSFER_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -20756,7 +20758,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["제주 경합지역 재진입 조건", "제주시동으로 다시 들어가려면 얼마나 근무해야 하나요?"],
       ["벽지·도서 재전입 요건", "벽지나 도서학교를 다시 갈 때 필요한 실근무 기간은 얼마인가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 104회차 공유 노트 640·643 — 교직원 화장실·탕비 공간·학습준비물실(설치·이용 가능·접근 세트).
   if (CAREER_FACILITY_SPACE_RE.test(question)) {
@@ -20765,7 +20767,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["탕비실·준비물실 이용이 어려울 때", "탕비실이나 학습준비물실이 멀거나 잠겨 있을 때 어떻게 개선을 요청하나요?"],
       ["탕비실이 만족도와 관련 있나요?", "탕비실이 있으면 만족도가 높은 학교인가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 101회차 공유 노트 580·584 — 인터넷 접속 환경(설치≠실제 접속).
   if (CAREER_WIFI_RE.test(question)) {
@@ -20774,7 +20776,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["교실 인터넷 안정성 확인 항목", "교실 인터넷이 안정적인지 학교에 무엇을 확인해야 하나요?"],
       ["업무용 기기 제공과 교직문화", "업무용 기기(PC·노트북)를 제공하는 학교가 교직문화가 더 좋나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 101회차 공유 노트 584 — 보건지원강사 세 층(법 재량·예산·실제 배치).
   if (CAREER_BOGUN_SUPPORT_RE.test(question)) {
@@ -20783,7 +20785,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["경기 보건지원강사 2027 예산 삭감", "경기 보건지원강사 2027 예산 삭감은 확정된 건가요?"],
       ["아나필락시스·당뇨 응급처치는 누가 하나", "아나필락시스나 당뇨 학생 응급처치는 담임이 하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 101회차 공유 노트 581 — 비정기전보의 두 얼굴(징계성 기본형·보호·희망 통로).
   if (CAREER_IRREGULAR_TRANSFER_RE.test(question) && !CAREER_SURPLUS_TRANSFER_RE.test(question) && !CAREER_NEW_SCHOOL_TRANSFER_RE.test(question) && !CAREER_DISEASE_TRANSFER_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -20792,7 +20794,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["제주 임신·난임 전보와 유예 선택", "제주에서 임신·난임이면 전보와 유예 중 고를 수 있나요?"],
       ["부산 농어촌 3년·IB 1년 조기 전출", "부산 농어촌학교 3년·IB인증학교 1년이면 조기 전출할 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 101회차 공유 노트 595 — 녹음 전화 접근과 민원 공동 대응.
   if (CAREER_RECORD_PHONE_RE.test(question) && !CAREER_JOINT_RESPONSE_SIZE_RE.test(question) && !CAREER_RESPONSE_DIMENSIONS_RE.test(question) && !CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) {
@@ -20801,7 +20803,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["민원대응팀 실제 이관 확인", "민원대응팀에 실제로 이관·지원을 요청할 수 있나요?"],
       ["녹음의 법적 효력과 공개 범위", "민원 통화를 녹음해서 공개해도 되나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 101회차 공유 노트 597 — AI 출결 증빙 위·변조(2026-12-21 교육부 발표).
   if (CAREER_ATTEND_CERT_FORGE_RE.test(question)) {
@@ -20810,7 +20812,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["NEIS 위변조 확인 기능 시점", "NEIS 위조 서류 확인 기능은 언제 도입되나요?"],
       ["의심 서류 공식 확인 절차", "의심스러운 진단서는 어떻게 공식 확인을 요청하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 101회차 🧠 배치 107 — 조퇴 사유 통제·학운위 월권·관리자 입맛대로 등(민원 키워드 때문에 아래 표의 교권·민원 칩으로 새지 않게).
   if (CAREER_B101_FIELD_RE.test(question) && /조퇴[^.?!\n]{0,12}(?:권리가\s*아니|허가\s*사항|사유\s*(?:입력|적))|학운위[^.?!\n]{0,8}월권|입맛대로|분리\s*메[뉴]얼|책임\s*회피|폭력적인?\s*자폐|특수\s*학생\s*비율|교사를?\s*학대|교사\s*학대|난독증|다문화\s*축제|다문화\s*연구학교[^.?!\n]{0,12}(?:축제|준비|운영|어렵|행사)|컬러\s*프린|특근\s*매식비|3주체|학부모\s*영향력|교생|학예회|전담실|관리자가\s*이상|분기\s*회비|회비\s*9\s*만|노래방[^.?!\n]{0,6}배구|저녁\s*시간[^.?!\n]{0,8}회의/.test(question)) {
@@ -20820,7 +20822,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const first = /학운위[^.?!\n]{0,8}월권/.test(question) ? hakunwi
       : /조퇴[^.?!\n]{0,12}(?:권리가\s*아니|허가\s*사항|사유\s*(?:입력|적))/.test(question) ? quit : manual;
     const rows: Array<[string, string]> = [first, ...[quit, hakunwi, manual].filter((r) => r !== first).slice(0, 2)];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 2026-12-25 공유 노트 163(뮤즈) — 조건성 추천(회식 눈치)과 부장 수락 뒤 학년 배정은 질문·지역에 맞는 칩을 따로 낸다.
   if (CAREER_SOCIAL_OPT_OUT_RE.test(question)) {
@@ -20830,7 +20832,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["친목회 강요가 적은 학교 보는 법", "친목회·배구가 있는 학교는 피해야 할까요?"],
       ["내 통근 권역으로 좁혀 보기", `${region}에서 통근 가능한 구·권역을 좁혀서 친목회 강제 여부 비율을 다시 보여 주세요`],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   if (CAREER_BUJANG_GRADE_RE.test(question)) {
     const rows: Array<[string, string]> = [
@@ -20838,7 +20840,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["부장 업무량 조정 요청 방법", "부장을 맡은 뒤 업무량 조정을 어떻게 요청할 수 있나요?"],
       ["우리 시도 보직·학년 배정 지침 확인 경로", "우리 시도 교육청의 보직교사·학년 배정 지침은 어디서 확인할 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   if (CAREER_PARKING_CULTURE_RE.test(question) && !/(?:차량\s*5부제|시설\s*관리|허드렛일|스스로\s*출근\s*시간)/.test(q)) {
     const rows: Array<[string, string]> = [
@@ -20846,7 +20848,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["주차장 보유와 실제 이용의 차이", "공시에 주차장이 있다고 나오면 출근 때 항상 댈 수 있나요?"],
       ["통근 조건 안에서 문화지표 비교", "통근 조건에 맞는 학교들 안에서 교직문화 지표를 어떻게 비교하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   if (CAREER_ACTION_PLAN_RE.test(question) && !CAREER_ACTION_PLAN_REFUSE_RE.test(question)) {
     const rows: Array<[string, string]> = [
@@ -20854,7 +20856,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["거절·요청 문장 만들어 보기", "부탁을 받았을 때 바로 결정하지 않고 말하는 문장을 만들어 주세요"],
       ["미루는 이유 나눠 보기", "미루게 되는 이유가 무엇인지 함께 이야기해 볼까요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   if (CAREER_ACTION_PLAN_REFUSE_RE.test(question)) {
     const rows: Array<[string, string]> = [
@@ -20862,7 +20864,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["계획 없이 이야기 계속하기", "지금은 계획을 세우지 말고 듣고 싶은 얘기를 더 해 주세요"],
       ["쉬고 싶으면 먼저 쉬기", "지금 쉬고 싶으면 먼저 쉬어도 되는지 알려 주세요"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 92회차 뮤즈 346 — 유리한 교육청 순위 질문은 방향(빨리 이동·오래 잔류)을 먼저 고르게.
   if (/유리한\s*(?:교육청|시도|지역)|(?:교육청|시도)[^.?!\n]{0,8}유리\s*순위/.test(question)) {
@@ -20871,7 +20873,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["전남·울산 교류 최소 근속 차이", "시도교류 최소 근속 연수는 시도마다 어떻게 다른가요?"],
       ["서울 신규 전보 유예", "서울은 신규교사 첫 전보 시기를 어떻게 고를 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 92회차 🧠 배치 96 — 주제별 후속 칩(조퇴 사유 통제·병가 서류·시설·친목·학부모·업무).
   if (CAREER_B96_SIGNAL_RE.test(question)) {
@@ -20917,7 +20919,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["공개수업 횟수와 부담 조정", "공개수업이 1년에 두 번 필수인데 부담을 줄일 방법이 있나요?"],
       ["신규·저연차 배려 요청", "신규 교사에 대한 배려가 부족한 학교에서 요청할 수 있는 것은 무엇인가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 93회차 🧠 배치 97·98 — 주제별 후속 칩(저연차·보결·갈등·결재 지연·늘봄 대여·신규·전입·제비뽑기·생활지도).
   if (CAREER_B97_SIGNAL_RE.test(question)) {
@@ -20952,7 +20954,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["주차 감시·이동 권장 대응", "관리자가 특정 교사에게 전출을 권유할 때 어떻게 대응해야 하나요?"],
       ["전입교사 기피 학년 배정", "전입교사에게 어려운 학년을 몰아줄 때 거부할 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 98회차 이월(97회차 호봉 칩) — 호봉 가산 질문이 지역 통계 칩으로 새지 않게.
   if (CAREER_HOBONG_RE.test(question) && /가산|통합\s*학급|특수\s*학급/.test(question)) {
@@ -20961,7 +20963,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["특수학급 담당과 통합학급 가산 기준 차이", "특수학급 담당 교원 호봉 가산과 통합학급 담당 교원 가산 기준은 어떻게 다른가요?"],
       ["호봉 가산·경력기간 확인 경로", "호봉 가산 대상과 경력기간은 어디서 확인할 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 98회차 공유 노트 510·538 — 시도교류 배제 조건·전보유예·우선전보 질문의 후속 칩(지역 통계 칩으로 새지 않게).
   if (CAREER_INTERPROVINCIAL_RE.test(question) && !CAREER_DOMESTIC_DISPATCH_RE.test(question) && !CAREER_OVERSEAS_DISPATCH_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(q) && !CAREER_TRANSFER_PAY_RE.test(question) && !CAREER_EXCHANGE_QUOTA_RE.test(question) && !CAREER_TRANSFER_HOPE_FAILED_RE.test(question) && !CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) && /(?:우선\s*전보|전보\s*우선|전보\s*유예|유예\s*(?:되|사유|기간|신청|요청)|근무\s*연한\s*연장|연한\s*연장|교내\s*어린이집|위탁\s*보육|둘째[^.?!\n]{0,10}(?:낳|출산)[^.?!\n]{0,24}(?:우선\s*전보|전보|먼저\s*갈)|정년[^.?!\n]{0,8}(?:남았|남아|잔여)[^.?!\n]{0,24}(?:만기|옮겨|전보)|배제|취소|임용\s*시험|자격\s*연수|별거|세종)/.test(question) && !CAREER_DISEASE_TRANSFER_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -20976,7 +20978,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
         ["인천 교류 취소 3년 제한", "인천 교류 신청했다가 마음이 바뀌면 그냥 취소하면 되나요?"],
         ["세종 임용시험 응시 배제", "타시도 임용시험도 보면서 세종 교류도 신청할 수 있나요?"],
       ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 98회차 공유 노트 530 — 지방교육재정교부금 개편.
   if (CAREER_EDU_FUND_RE.test(question)) {
@@ -20985,7 +20987,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["목적사업비·학교기본운영비 인센티브 시점", "목적사업비를 줄이면 학교기본운영비 인센티브는 언제부터 적용되나요?"],
       ["교부금 개편이 급여·정원에 미치는 영향", "교부금 연동 폐지가 선생님 급여나 교원 정원에 바로 영향이 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 98회차 공유 노트 533 — 교원 수급 전망·모집공고(과원전보 질문은 558 칩으로).
   if (CAREER_TEACHER_SUPPLY_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question) && !CAREER_SURPLUS_TRANSFER_RE.test(question)) {
@@ -20994,7 +20996,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["학생 수 감소와 학급당 학생 수", "학생 수가 30% 줄면 학급당 학생 수도 그만큼 줄어드나요?"],
       ["현직 과원·전보와 채용 규모의 층위", "신규채용이 줄면 현직 교사가 과원이 되거나 전보가 불리해지나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 100회차 공유 노트 563(닷 상담 훈련 066) — 원칙 중심 협상(업무분장 갈등).
   if (CAREER_PRINCIPLED_NEGOTIATION_RE.test(question) && !/불평할\s*자격|공평했는데/.test(question)) {
@@ -21003,7 +21005,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["업무분장 공식 재논의 요청", "업무분장 기준을 교직원회에서 다시 논의해 달라고 요청할 수 있나요?"],
       ["반대했다는 이유로 불이익 대응", "회의에서 반대했다는 이유로 불이익을 주면 어디에 문제를 제기하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 100회차 공유 노트 573(뮤즈) — 학교 안전 강화 방안(2026-12-07 발표).
   if (CAREER_SCHOOL_SAFETY_RE.test(question)) {
@@ -21012,7 +21014,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["방문예약제·퇴거명령 법 개정 단계", "방문예약제와 퇴거명령은 법으로 이미 의무인가요?"],
       ["스토킹 가해자 접근금지 실제 조치", "스토킹 가해자의 학교 접근금지는 지금 어떻게 막을 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 100회차 공유 노트 578(뮤즈) — 2026 교권 실태 설문 + 민원대응팀 시행일(2026-10-29). 제주·지역 비교 질문은 기존 지역 칩 유지.
   if (CAREER_RIGHTS_STATS_RE.test(question) && !(CAREER_RIGHTS_SURVEY_REGION_RE.test(question) && /제주|지역|전국|시·?도|도별|안전|민원\s*대응\s*팀|민원대응팀/.test(question)) && !CAREER_COMPLAINT_SUPPORT_DISTINCT_RE.test(question)) {
@@ -21021,7 +21023,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["지역교보위 개최 7.7%의 분모", "피해 교사 중 지역교보위 개최가 7.7%라는 건 무슨 뜻인가요?"],
       ["아무것도 안 한 50.5%와 2차 피해 우려", "피해 교사 절반이 아무것도 안 했다는데 왜 그런 건가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 98회차 공유 노트 541 — 2026 진로교육 현황조사.
   if (CAREER_CAREER_EDU_RE.test(question)) {
@@ -21030,7 +21032,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["희망직업 없는 학생 20%와 진로교육", "희망직업이 없는 초등학생이 20%면 진로교육이 부족한 건가요?"],
       ["운동선수 1위와 학부모 진로 상담", "운동선수가 희망직업 1위라는 조사를 학부모 상담에 어떻게 써야 하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 99회차 공유 노트 561 — 업무대행수당·총보수 3.9% (호봉 가산 칩보다 먼저).
   if (CAREER_HOBONG_RE.test(question) && /업무\s*대행|대행\s*수당/.test(question)) {
@@ -21039,7 +21041,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["업무대행수당 지급 요건", "휴직 교사 업무를 대신 맡으면 업무대행수당을 받을 수 있나요?"],
       ["3.9% 인상과 수당 인상의 차이", "총보수 3.9% 인상에 담임수당도 포함되나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 99회차 공유 노트 547 — 2027 취학·예비소집 상담.
   if (CAREER_ENROLL_DEFER_RE.test(question) && !CAREER_ONLINE_NEULBOM_RE.test(question) && !/6\s*학년|중학교|담임[^.?!\n]{0,6}(?:인솔|업무)/.test(question)) {
@@ -21048,7 +21050,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["아동 동반 입학연기 방문", "입학연기 신청에 아이를 꼭 데려가야 하나요?"],
       ["예비소집 불참 시 학교 절차", "예비소집에 안 온 아이는 학교가 어디까지 확인해야 하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 99회차 공유 노트 554 — 온동네 초등돌봄·교육 vs 정부24 온동네 돌봄 시범. (128회차 지식카드 v2·후속 칩 정렬)
   if (CAREER_ONLINE_NEULBOM_RE.test(question)) {
@@ -21058,7 +21060,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [name, voucher, gov24];
     if (/이용권|초[34]|3\s*[·,]\s*4|학원비|50\s*만|방과후|자동|현금/.test(question)) rows = [voucher, name, gov24];
     else if (/정부24|돌봄\s*시설|돌봄이\s*없|시범|원스톱/.test(question)) rows = [gov24, name, voucher];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 99회차 공유 노트 544 — 업무용 기기 제공 상태와 교직문화 평가.
   if (CAREER_DEVICE_PROVISION_RE.test(question) && !CAREER_ODDS_STATS_RE.test(question)) {
@@ -21067,7 +21069,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["듀얼모니터·노트북 실제 구비 확인", "가려는 학교에 노트북이 실제로 있는지 어떻게 확인하나요?"],
       ["장비를 필수조건으로 볼 때 비교", "노트북이 꼭 있어야 한다면 학교를 어떻게 비교해야 하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 99회차 공유 노트 557·561 — 오즈비·다중검정.
   if (CAREER_ODDS_STATS_RE.test(question)) {
@@ -21076,7 +21078,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["다중검정 보정 결과 확인", "여러 분석 중 하나만 유의하면 결론을 내려도 되나요?"],
       ["기기 종류 수와 실제 사용 가능성", "기기 종류가 많은 학교가 수업에 더 좋은가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 162회차 #1723 — 과원·폐교 전보 칩.
   if (CAREER_SURPLUS_TRANSFER_RE.test(question)) {
@@ -21091,7 +21093,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/순천|전남/.test(question)) rows = [jeonnam, order, busan, gyeonggi, jeonbuk];
     else if (/익산|전북/.test(question)) rows = [jeonbuk, order, busan, gyeonggi, jeonnam];
     else if (/막내|누가|순서/.test(question)) rows = [order, busan, gyeonggi, jeonnam, jeonbuk];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 99회차 공유 노트 549 — 문제 나누기(혼자 바꿀 수 있는 일 / 함께 풀 일).
   if (CAREER_PROBLEM_CONTROL_RE.test(question)) {
@@ -21100,7 +21102,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["동학년·관리자와 협의할 일", "동학년이나 관리자와 협의해야 할 일은 무엇인가요?"],
       ["바꿀 수 없는 조건과 기록", "제가 바꿀 수 없는 학교 조건은 어떻게 기록해 둘 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 109회차 공유 노트 705(뮤즈) — 업무분장 권한 구조·조정 경로: 최종 결정권(학교장)≠절차, 고충처리(제49조), 전담팀, 보직수당.
   if (CAREER_ASSIGN_AUTHORITY_RE.test(question)) {
@@ -21115,7 +21117,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/교무행정|전담\s*팀|실무원/.test(question)) rows = [team, adjust, auth];
     else if (/수당|가산금/.test(question)) rows = [pay, auth, adjust];
     else if (/부장|맡으라|몰려|어디|조정|요청|이의/.test(question)) rows = [adjust, auth, grievance];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
     }
   }
   // 109회차 공유 노트 709(닷 H108)·712(뮤즈 보완) — 학급·학생·교원 수 증감 예정: 학생·학급·정원·수업시수·업무 분리, 예정/확정/발령 분리.
@@ -21132,7 +21134,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/많은\s*학교|힘들/.test(question)) rows = [size, sep, confirm];
     else if (/정원|총정원|2천|교사|교원/.test(question)) rows = [supply, sep, confirm];
     else if (/학급|전담/.test(question)) rows = [confirm, sep, surplus];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 109회차 공유 노트 726(닷 H114)·729(뮤즈 보완) — 교권보호 지원체계 지역차: 방문예약 유무≠실질 보호, 2026년 법제화, 운영 절차 층.
   if (CAREER_RIGHTS_SUPPORT_REGION_RE.test(question)) {
@@ -21146,7 +21148,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/경계|정당한|부당|한\s*번|세게|항의|침해인가/.test(question)) rows = [boundary, team, visit];
     else if (/지역|순위|평균|설명력|유효/.test(question)) rows = [region, visit, team];
     else if (/전보|희망\s*학교|확인\s*질문/.test(question)) rows = [check, visit, region];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 109회차 공유 노트 713(닷 H111)·719(뮤즈 보완) — 지역 평균은 개인 학교를 대신하지 않는다, 지역 선택 3층(문화·제도·학교).
   if (CAREER_REGION_LAYERS_RE.test(question) && !CAREER_TRANSFER_PAY_RE.test(question) && !CAREER_RIGHTS_SUPPORT_REGION_RE.test(question) && !CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question) && !CAREER_DIFF_BACKCALC_RE.test(question)) {
@@ -21163,7 +21165,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/서울|유예/.test(question)) rows = [seoul, system, layers];
     else if (/순위|어느\s*시도|어느\s*지역|제일|존중|좋아/.test(question)) rows = [rank, layers, compare];
     else if (/이유|옮기려|선택|지원/.test(question)) rows = [reason, layers, compare];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 109회차 공유 노트 716(뮤즈) — 전남·광주 통합은 시도교류가 아니다: 특별법 제78조(동의 보호·명부 분할), 교육부령 제393호, 2027 신규 8년.
   if (CAREER_JEONNAM_GWANGJU_RE.test(question)) {
@@ -21176,7 +21178,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/승진|명부|가산점/.test(question)) rows = [promo, gagap, consent];
     else if (/동의|서면|사유|기간|예외/.test(question)) rows = [consent, gagap, basic];
     else if (/2027|신규|합격|8\s*년|임용/.test(question)) rows = [new8, basic, consent];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 109회차 공유 노트 721(닷 H113)·723(뮤즈 보완) — 지역별 행정업무 선택률: 선택률≠지역 전용·개인 담당, 복수선택 분모·가중, 경기 행정업무 ZERO.
   // 123회차 #1028(닷 훈련 118·H145) — 행정업무 선택률·미응답 민감도, 실제 이관 구분(기존 선택률 칩보다 먼저).
@@ -21187,7 +21189,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [checklist, missing, actual];
     if (/모름|누락|공란|미응답|무응답/.test(question)) rows = [missing, checklist, actual];
     else if (/실제|이관|넘어|업무량|늘|증가/.test(question)) rows = [actual, checklist, missing];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   if (CAREER_ADMIN_TASK_RATE_RE.test(question)) {
     const reading: [string, string] = ["지역별 행정업무 선택률 읽는 법", "지역별 행정업무 선택률은 분모와 가중을 어떻게 봐야 하나요?"];
@@ -21203,7 +21205,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/법|제20조|행정실|품의|사무/.test(question)) rows = [law, check, reading];
     else if (/2025|2026|두\s*해|양년|공통|커졌/.test(question)) rows = [meaning, reading, diff];
     else if (/민방위|예산|검수|CCTV|순위|많이|비율|지역/.test(question)) rows = [diff, check, reading];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 146회차 #1459(뮤즈 시도 전보·교류 보완 62) — 전보·교류 뒤 월급.
   if (CAREER_TRANSFER_PAY_RE.test(question)) {
@@ -21215,7 +21217,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/(?:담임|보직|내려|안\s*맡|빼|빠지)/.test(question)) rows = [homeroom, pay, welfare, research];
     else if (/(?:복지|포인트|점수)/.test(question)) rows = [welfare, pay, homeroom, research];
     else if (/(?:연구비)/.test(question)) rows = [research, pay, homeroom, welfare];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 146회차 실사용 #2561(Lv.2, 22:22 KST) — 짧은 전보·이동 의향.
   if (CAREER_MOVE_INTENT_RE.test(question)) {
@@ -21227,7 +21229,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/(?:월급|봉급|수당|돈)/.test(question)) rows = [pay, when, school, leave];
     else if (/(?:언제|시기|기간|신청)/.test(question)) rows = [when, pay, school, leave];
     else if (/(?:학교|분위기|후보)/.test(question)) rows = [school, pay, when, leave];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 146회차 회차 중 도착 #1473(뮤즈) — 방학·밤 개인번호 학부모 상담.
   if (CAREER_PRIVATE_PHONE_COUNSEL_RE.test(question)) {
@@ -21237,7 +21239,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [refuse, art, phone];
     if (/(?:제10조|고시|조항|법)/.test(question)) rows = [art, refuse, phone];
     else if (/(?:보호|제20조의3|전화번호|개인정보)/.test(question)) rows = [phone, art, refuse];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 146회차 회차 중 도착 #1474(뮤즈 보완 63) — 전보 뒤 집.
   if (CAREER_TRANSFER_HOUSING_RE.test(question)) {
@@ -21247,7 +21249,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [waiting, fund, fresh];
     if (/(?:전세|보증금|기금|임차|대출|빌려)/.test(question)) rows = [fund, waiting, fresh];
     else if (/(?:신규|관외|발령)/.test(question)) rows = [fresh, waiting, fund];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 146회차 회차 중 도착 #1477(닷 198) — 충북 단기수업 지원.
   if (CAREER_CHUNGBUK_SHORT_SUPPORT_RE.test(question)) {
@@ -21257,14 +21259,14 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [system, timing, sick];
     if (/(?:청주|제천|기한|마감|언제|며칠|다음\s*주)/.test(question)) rows = [timing, system, sick];
     else if (/(?:병가|갑자기|당일|급)/.test(question)) rows = [sick, system, timing];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 146회차 회차 중 도착 #1479(닷 199) — 관측 순위와 지역 차이.
   if (CAREER_RANK_DIFF_UNCERTAIN_RE.test(question)) {
     const range: [string, string] = ["관측 순위와 추정 범위", "지역 순위가 나왔는데 실제 지역 차이인지 추정 범위를 어떻게 보나요?"];
     const zero: [string, string] = ["지역 차이 확정 vs 불확실", "지역간 관측 차이가 통계적으로 확정된 건가요?"];
     const check: [string, string] = ["순위로 무엇을 확인하나", "지역 순위를 보고 무엇을 확인하면 좋을까요?"];
-    return [range, zero, check].map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return [range, zero, check].map(chipRow("counsel"));
   }
   // 147회차 회차 중 도착 #1529(닷 훈련 204) — 분야별 최댓값 vs 합집합.
   if (CAREER_DOMAIN_UNION_MAX_RE.test(question)) {
@@ -21276,7 +21278,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/충남/.test(question)) rows = [chungnam, what, nat, sum];
     else if (/\d+\s*곳|더하|합산|합쳐|40\s*곳/.test(question)) rows = [sum, what, nat, chungnam];
     else if (/전국/.test(question)) rows = [nat, what, chungnam, sum];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 148회차 회차 중 도착 공유 노트 1548(닷 훈련 207) — 관리자의 응답자 식별 요청.
   if (CAREER_ADMIN_IDENTIFY_RE.test(question) || CAREER_ADMIN_IDENTIFY_FOLLOW_RE.test(question)) {
@@ -21287,7 +21289,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [standard, load, adjust, opinion];
     if (/(?:몇\s*명|인원|찾|특정|추정|대조)/.test(question)) rows = [opinion, standard, adjust, load];
     else if (/(?:기준|공개|배정)/.test(question)) rows = [standard, load, adjust, opinion];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 148회차 회차 중 도착 공유 노트 1544(닷 훈련 206) — 도 집계와 지원청 합계 차이.
   if (CAREER_DISTRICT_SUM_DIFF_RE.test(question)) {
@@ -21299,7 +21301,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/(?:조작|다른데|이상한|틀리)/.test(question)) rows = [jogak, why, denom, back];
     else if (/(?:빼서|빼면|역산|안\s*보이는|숨)/.test(question)) rows = [back, why, denom, jogak];
     else if (/(?:분모|맞으면|맞겠|모든\s*값)/.test(question)) rows = [denom, why, jogak, back];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 148회차 공유 노트 1539(닷 훈련 205) — 규범적 판단과 관행 없음·자율 참여 구분.
   if (CAREER_NORMATIVE_ABSENCE_RE.test(question)) {
@@ -21312,7 +21314,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/(?:자율|친목)/.test(question)) rows = [layers, norm, zero, trend];
     else if (/(?:4\s*년|사\s*년|추세|줄었|늘어|늘었|2023)/.test(question)) rows = [trend, layers, norm, zero];
     else if (/(?:점수\s*0|0\s*점|부담\s*점수)/.test(question)) rows = [zero, layers, norm, trend];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 147회차 회차 중 도착 #1516(뮤즈 보완 65) — 학습연구년.
   if (CAREER_STUDY_YEAR_RE.test(question)) {
@@ -21328,7 +21330,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/(?:교류|타시도)/.test(question)) rows = [exch, back, what, pay];
     else if (/(?:몇\s*년|년차|자격|신청)/.test(question)) rows = [qual, size, what, pay];
     else if (/(?:유리|어디|규모|인원|선발|경쟁률|비교)/.test(question)) rows = [size, qual, pay, back];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 152회차 #1581(뮤즈 시도 전보·교류 보완 69) — 특수교사 전보 시계.
   if (CAREER_SPECIAL_ED_TRANSFER_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question)) {
@@ -21343,7 +21345,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/제주|인천|자격증/.test(question)) rows = [jeongae, seoul, busan, flow];
     else if (/서울|단수|3\s*년|선택권/.test(question)) rows = [seoul, jeonnam, busan, flow];
     else if (/가고\s*싶|전환|옮기|특수학교로/.test(question)) rows = [jeongae, busan, seoul, flow];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 154회차 #1602(뮤즈 시도 전보·교류 보완 71) — 초등→중등 학교급 전직.
   if (CAREER_ELEM_TO_SEC_RE.test(question) || (previousQuestion && CAREER_ELEM_TO_SEC_RE.test(String(previousQuestion)) && /(?:타\s*시도|다른\s*시도|교류|한\s*번에|전직|중학교|중등|1\s*년|다음\s*해|바로|경력|평정|수급|부산|전남|서울|경기|제주|울산)/.test(question))) {
@@ -21360,7 +21362,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/1\s*년|바로|다음\s*해|또\s*옮/.test(question)) rows = [oneyr, diff, need, jeonnam, busan, exchange];
     else if (/서울|경기|제주|울산/.test(question)) rows = [need, diff, jeonnam, busan, exchange, oneyr];
     else if (/수급|3\s*요소|표시\s*과목|요건/.test(question)) rows = [need, diff, jeonnam, busan, exchange, oneyr];
-    return rows.slice(0, 5).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 5).map(chipRow("counsel"));
   }
   // 155회차 #1611(보완 72) — 국립·사립 학교 전보·특별채용.
   if (CAREER_NATL_PRIVATE_TRANSFER_RE.test(question)) {
@@ -21374,7 +21376,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/사립/.test(question)) rows = [privateToPublic, reclock, natl, busan, jeju];
     else if (/부산/.test(question)) rows = [busan, natl, privateToPublic, reclock, jeju];
     else if (/제주/.test(question)) rows = [jeju, natl, busan, privateToPublic, reclock];
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 155회차 #1617(닷 훈련 212) — 대구 체험학습 보조인력 지원.
   if (CAREER_DAEGU_FIELD_TRIP_AID_RE.test(question)) {
@@ -21382,7 +21384,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     const split: [string, string] = ["센터와 학교 역할 구분", "대구 체험학습 보조인력 지원에서 센터와 학교는 무엇을 하나요?"];
     const record: [string, string] = ["지원 완료 기록의 의미", "체험학습 보조인력 지원 완료는 실제 배치를 뜻하나요?"];
     const plan2027: [string, string] = ["2027 안전책임관 계획", "대구 2027 안전책임관 계획과 체험학습 보조인력 지원은 다른 건가요?"];
-    return [guide, split, record, plan2027].map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return [guide, split, record, plan2027].map(chipRow("counsel"));
   }
   // 156회차 #1638·#1640 — 체험학습 안전요원·보조인력(부산·대전·그 외 시도).
   if ((CAREER_FIELD_TRIP_AID_RE.test(question) || CAREER_GYEONGNAM_FIELD_TRIP_AID_RE.test(question)) && !CAREER_DAEGU_FIELD_TRIP_AID_RE.test(question) && !CAREER_SEJONG_FIELD_TRIP_AID_RE.test(question)) {
@@ -21407,7 +21409,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     } else if (/경남/.test(question)) {
       rows = /배정|날짜|계약/.test(question) ? [gyeongnamDate, gyeongnamOffice, gyeongnamPool] : [gyeongnamPool, gyeongnamDate, gyeongnamOffice];
     }
-    return rows.slice(0, 4).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 4).map(chipRow("counsel"));
   }
   // 147회차 회차 중 도착 #1515(닷 훈련 203) — 보결 경험 일반화 금지.
   if (CAREER_SUBSTITUTE_EXPERIENCE_RE.test(question)) {
@@ -21419,7 +21421,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/(?:한\s*달|전국|강사|보장)/.test(question)) rows = [support, exp, ask];
     else if (/(?:미안|못\s*쓰|아프|병가|참고|버텨)/.test(question)) rows = [ask, exp, support];
     else if (/충북/.test(question)) rows = [cb, support, exp];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 147회차 #1486(뮤즈 시도 전보·교류 보완 64) — 전보 없이 두 학교를 맡는 길: 순회·복식.
   if (CAREER_ROTATION_MULTIGRADE_RE.test(question) && !CAREER_SPECIAL_ED_TRANSFER_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question)) {
@@ -21433,7 +21435,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/(?:상담|특수|부산|점수|경력|전보|유리|불리|도움)/.test(question)) rows = [busan, kinds, pay, refuse];
     else if (/(?:거절|거부|동의|싫)/.test(question)) rows = [refuse, kinds, pay, busan];
     else if (/(?:두\s*학교|안\s*나|수업)/.test(question)) rows = [two, pay, kinds, busan];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   for (const [re, rows] of CAREER_COUNSEL_FOLLOWUPS) {
     if (!re.test(q)) continue;
@@ -21449,7 +21451,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["실수령액 확인 방법", "월급 실수령액은 어떻게 확인하나요?"],
     ];
     if (/실수령|명세/.test(question)) rows.reverse();
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 101회차 공유 노트 592 — 기초학력 전담교사·경북 시행계획(안) 질문의 후속 칩(지역 통계 칩으로 새지 않게).
   if (CAREER_BASIC_LITERACY_RE.test(question)) {
@@ -21458,7 +21460,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["경북 2027 기초학력 시행계획(안)", "경북 2027 기초학력 시행계획안에서 전담교사 100교 확대는 언제 시행되나요?"],
       ["현행 기초학력 재량 지정", "현행 기초학력 보장법에서 학교장이 지정할 수 있는 담당교원은 무엇인가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 95회차 — 454 복귀 후 지원 / 456·459 다과 거절권 / 464 공동 의사결정 / 🧠 배치 99·100.
   if (CAREER_RETURN_SUPPORT_RE.test(question)) {
@@ -21467,7 +21469,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["복귀 후 상담·심리치료 지원 범위", "교권침해로 병가를 쓰고 복귀했는데 상담·심리치료 비용 지원 범위가 어디까지인가요?"],
       ["복귀했는데 아직 힘들 때", "교권침해 이후 복귀했는데 아직 불안하고 힘들면 어디에 도움을 요청해야 하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   if (CAREER_SNACK_BUDGET_RE.test(question)) {
     const rows: Array<[string, string]> = [
@@ -21475,7 +21477,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["다과 준비는 누가 맡나요", "다과 준비는 누가 맡나요?"],
       ["예산 지원과 의무 분담 차이", "다과 예산 지원과 의무 분담은 어떻게 다른가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   if (CAREER_DECISION_CONFLICT_RE.test(question)) {
     const rows: Array<[string, string]> = [
@@ -21483,7 +21485,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["추천 이유 자세히", "왜 그 학교를 먼저 추천하는지 이유를 더 자세히 설명해 주세요"],
       ["올해는 머물기 비교", "올해는 신청하지 않고 현임교에 머무는 것과 비교해 주세요"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   if (CAREER_B99_SIGNAL_RE.test(question)) {
     let rows: Array<[string, string]> | null = null;
@@ -21512,7 +21514,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["전입교사 기피 학년 배정", "전입교사에게 기피 학년을 몰아줄 때 어떻게 조정을 요청하나요?"],
       ["육아시간 사용 제한 대응", "육아 시간 사용을 제한하면 어디에 문제를 제기할 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 96회차 공유 노트 476·480 — 졸업앨범 교사 사진(동의 범위·거절 후 처리)
   if (CAREER_YEARBOOK_RE.test(question)) {
@@ -21521,7 +21523,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["동의 범위 확인하기", "졸업앨범 사진 동의 범위는 어디까지인지 어떻게 확인하나요?"],
       ["앨범과 홈페이지 동의 차이", "졸업앨범 동의와 홈페이지·홍보 사진 동의는 어떻게 다른가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 96회차 공유 노트 482 — 업무 조정·거절을 구체적으로 말하는 DESC 대화. 97회차 뮤즈 484 — 칩을 조정·거절·기록으로 가른다.
   if (CAREER_DESC_RE.test(question)) {
@@ -21530,7 +21532,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["거절 문장 짧게", "친목회를 거절하는 짧은 문장을 만들어 주세요"],
       ["기록 정리부터 하기", "보복이 걱정될 때 기록을 어떻게 정리해 두어야 하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 97회차 공유 노트 490 — 초빙·전입요청 통로(제주·전남·울산)
   if (CAREER_INVITE_RE.test(question) && !CAREER_OVERSEAS_DISPATCH_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question) && !CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(question) && !CAREER_B134_FIELD_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -21539,7 +21541,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["전남 혁신학교 초빙 비율", "전남 혁신학교 초빙 비율이 일반학교와 같나요?"],
       ["울산 만기 전 초빙·우선전보", "울산에서 만기 전에 초빙으로 옮길 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 97회차 🧠 배치 101·102·103 — 현장 표현별 후속 칩(라우팅은 CAREER_B101_FIELD_RE).
   if (CAREER_B101_FIELD_RE.test(question)) {
@@ -21564,7 +21566,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["관외 전입 다수·관내 메리트 없음", "관외 전입이 많고 관내 메리트가 없는 학교는 전보 때 어떻게 보아야 하나요?"],
       ["육아시간 사용 불가 대응", "회의 있는 날 육아 시간을 못 쓰게 할 때 어디에 문제를 제기하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 103회차 🧠 배치 110·111 — 누적 점수제·교실 환경 검사·투표사무원 특별휴가·제왕적 문화·아리수 등(주제별 첫 칩 정렬).
   if (CAREER_B110_FIELD_RE.test(question)) {
@@ -21574,7 +21576,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [score, pressure, leave];
     if (/투표\s*사무원|특별\s*휴가|야간\s*근무|20:30|출퇴근\s*엄격/.test(question)) rows = [leave, pressure, score];
     else if (/환경\s*검사|임상\s*장학|컨설팅|사전\s*협의회|가르침|복장|참견|생수\s*주문|비하\s*발언|제왕|1:1|소통|의견\s*무시|독단|심각한\s*분위기|아리수|정수기/.test(question)) rows = [pressure, score, leave];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 104회차 공유 노트 641 — 전보 서열 점수 설계(부산 급지점+근무평정, 제주 경력환산+학교별 30% 가감산, 경기 가산년수 비율형).
   if (CAREER_TRANSFER_RANKING_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question) && !CAREER_RESIDENCE_CLOCK_RE.test(question) && !CAREER_SCORE_WINDOW_RE.test(question)) {
@@ -21589,7 +21591,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/경기[^.?!\n]{0,24}(?:세\s*자녀|영유아|병구역|을구역|교류|혁신\s*학교|육아\s*휴직|별거|유예|가산표|68차|2027)/.test(question)) rows = [g68, rank, gyeonggi];
     else if (/경기|부부|비율|가산\s*년수/.test(question)) rows = [gyeonggi, rank, grade];
     else if (/인천|전남|타\s*시도|전입|경력이?\s*0부터/.test(question)) rows = [rank, grade, gyeonggi];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 104회차 🧠 배치 112 — 현장체험학습 강요·저녁 학예회·교실급식·원리원칙 강조·혁신학교 둔갑 등(주제별 첫 칩 정렬).
   if (CAREER_B112_FIELD_RE.test(question)) {
@@ -21601,7 +21603,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/혁신\s*학교|신입생|관내\s*선호/.test(question)) rows = [hyeoksin, admin, trip];
     else if (/관리자|진상|학부모|부장|무관심|승진|공모\s*교장|원리\s*원칙/.test(question)) rows = [admin, trip, space];
     else if (/교실\s*급식|늘봄|방과\s*후\s*교실|과밀|교생|연구\s*학교/.test(question)) rows = [space, trip, admin];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 111회차 뮤즈 780·796 보완 + 754·747·732 — 전보·교류 특수 보호, 교환(파견), 자녀 우대, 타 시도 경험, 정보 공개 깊이.
   if (!CAREER_CHILD_SAME_SCHOOL_RE.test(question) && CAREER_TRANSFER_SPECIAL_RE.test(question) && !CAREER_DOMESTIC_DISPATCH_RE.test(question) && !CAREER_OVERSEAS_DISPATCH_RE.test(question) && !CAREER_EXCHANGE_QUOTA_RE.test(question) && !CAREER_DISEASE_TRANSFER_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -21617,7 +21619,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/타\s*시\s*도|다른\s*시도|전입|선택\s*가산점|경력/.test(question)) rows = [experience, exchange, status];
     else if (/현황|순위|취소|공개|공고/.test(question)) rows = [status, exchange, experience];
     else if (/복귀|돌아|원래\s*학교|만료/.test(question)) rows = [returnHome, exchange, experience];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 111회차 🧠 배치 120 — 갑질 신고 보복·복무 간섭·9.4 병가 후 훈계·교장 교체 후 방학 근무·업무추진비·연구실 3학년 공동·스키캠프 등.
   if (CAREER_B120_FIELD_RE.test(question)) {
@@ -21636,7 +21638,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/스키|수학\s*여행|대운동회|체육공원|교직원배|운동회|공개\s*수업|늘봄/.test(question)) rows = [camp, vacation2, room3];
     else if (/졸업\s*앨범|회식|친목회/.test(question)) rows = [yearbook2, sick94, gagjil];
     else if (/육아\s*시간|조퇴\s*구두|구두\s*보고|쪽지|젊은\s*교사/.test(question)) rows = [gagjil, sick94, vacation2];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 109회차 🧠 배치 117·118 — 물탱크 단수·계단 기울어짐·수석교사 보조교사·녹색학부모회·공개수업 영상 촬영·초과근무 불가·돌봄겸용 교실 등.
   if (CAREER_B117_FIELD_RE.test(question)) {
@@ -21678,7 +21680,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/운동회|운동부|현장\s*체험|현장체험|수련회|수학\s*여행|수학여행|집합\s*연수|연수|사물\s*놀이부|팔공산|예비\s*소집|학군\s*위반|IB/.test(question)) rows = [trip, etc, event];
     else if (/점수제|업무전담|공정|9\.4|화목|자유|상담\s*기간|상담\s*주간|복무\s*제한|급식\s*맛|연구\s*학교/.test(question)) rows = [warm, etc2, local];
     else if (/원로|집합\s*연수|배구|부산만의|북부\s*특유|애매한\s*학군/.test(question)) rows = [local, etc2, trip];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 112회차 — 행사·체육문화 지역차·법·전담·지도수당(닷 731·뮤즈 736, H115).
   if (CAREER_SPORT_EVENT_RE.test(question)) {
@@ -21694,7 +21696,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       rows[0] = ["체육활동 확대와 교사 부담", "체육활동 확대 정책이 교사 부담으로 이어지지 않게 무엇을 확인하나요?"];
       rows[1] = ["행사 참여 거절권", "행사·체육활동 참여를 거절할 권리는 어떻게 확인하나요?"];
     }
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 112회차 — 물적 여건 지역차·보급률·실사용·세 층(닷 737·뮤즈 740, H116).
   if (CAREER_FACILITY_STOCK_RE.test(question)) {
@@ -21714,7 +21716,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     } else if (/스마트\s*기기|충전|조례/.test(question)) {
       rows[0] = ["기기 충전·보관 안전", "스마트기기 충전·보관 안전 기준은 어떻게 확인하나요?"];
     }
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 112회차 — 지역 만족도 등가성·교육지원청 차이(닷 817·818·822, H119·H120).
   if (CAREER_REGION_EQUIV_RE.test(question) && !CAREER_DISTRICT_SUM_DIFF_RE.test(question) && !CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question)) {
@@ -21723,7 +21725,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["비슷한 지역 학교 고르는 법", "지역 평균이 비슷하다면 학교를 고를 때 무엇을 비교하나요?"],
       ["지원청 평균과 학교 차이", "같은 교육지원청 안에서도 학교마다 차이가 큰가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 112회차 — 설립구분과 학교 유형 분리(닷 828, H121).
   if (CAREER_SCHOOL_TYPE_RE.test(question)) {
@@ -21732,7 +21734,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["혁신학교와 일반학교 비교", "혁신학교와 일반학교의 교사 경험을 공개 자료로 비교할 수 있나요?"],
       ["학교 유형별 확인 항목", "학교 유형별로 무엇을 확인하면 좋나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 112회차 — 타 시도 근무 경험과 관행·평가(닷 744, H117).
   if (CAREER_EXPERIENCE_REGION_RE.test(question)) {
@@ -21741,7 +21743,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["학교에서 바뀌었으면 하는 점", "지금 학교에서 달라졌으면 하는 점을 어떻게 확인하나요?"],
       ["동일 관행의 공개 점수", "이전 학교와 지금 학교의 같은 관행 점수를 비교해 볼 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 112회차 — 전보·교류 발표 시기 네 층(뮤즈 819).
   if (CAREER_TRANSFER_ANNOUNCE_RE.test(question)) {
@@ -21752,7 +21754,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     ];
     if (/신규/.test(question)) rows.unshift(["신규교사 발령 발표 시기", "신규교사 발령 발표는 왜 따로 나오나요?"]);
     else if (/관리자/.test(question)) rows.unshift(["관리자 발표일과 교사 발표일", "관리자 인사 발표일과 교사 발표일이 다른가요?"]);
-    return rows.slice(0, 3).map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.slice(0, 3).map(chipRow("counsel"));
   }
   // 112회차 — 신규·저경력 업무분장 법·제도 3층과 지원 창구(뮤즈 759).
   if (CAREER_NEW_TEACHER_LAW_RE.test(question)) {
@@ -21761,7 +21763,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["저경력 지원 제도·멘토링 확인", "소속 시도에 저경력 교사 지원단·멘토링이 있는지 어떻게 확인하나요?"],
       ["업무가 몰렸을 때 조정 경로", "업무가 몰렸을 때 조정 요청은 어떤 순서로 하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 112회차 🧠 배치 121 — 점수제 예외·통보, 비 새는 교실·석면 천장, 조퇴 부장 결재, 남친회·남자 위주 문화 등.
   if (CAREER_B121_FIELD_RE.test(question)) {
@@ -21779,7 +21781,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/조퇴|초과\s*근무|복무|행정실|상신/.test(question)) rows = [office, duty, scoreExcept];
     else if (/기분|학생들이?\s*힘들|폭력|민원|학폭|다문화|학습\s*부진|학군지|비학군지|비희망/.test(question)) rows = [mood, culture, office];
     else if (/부장\s*(?:교사\s*)?희망자|희망자(?:가|도)?\s*부족/.test(question)) rows = [scoreExcept, mood, office];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 113회차 닷 839(H122) — 학교 규모와 만족·근무 지속.
   if (CAREER_SCHOOL_SIZE_RE.test(question) && !CAREER_OVERLAP_SUBGROUP_RE.test(question) && !CAREER_STUDENT_RATIO_SUPPORT_RE.test(question) && !CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question) && !CAREER_NATIONAL_SIZE_EXPECTED_RE.test(question) && !CAREER_B133_FIELD_RE.test(question) && !CAREER_SIZE_850_BINARY_RE.test(question)) {
@@ -21788,7 +21790,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["8단계 학교 규모 구간 뜻", "8단계 학교 규모 구간은 어떤 기준으로 나눈 건가요?"],
       ["학생 수 적은 학교는 만족도가 낮나요?", "학생 수가 적은 작은 학교는 만족도가 낮은가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 113회차 뮤즈 854(보완 26) — 비교과 교사 전보·교류.
   if (CAREER_COMPARATIVE_TRACK_RE.test(question) && !CAREER_ROTATION_MULTIGRADE_RE.test(question) && !CAREER_SPECIAL_ED_TRANSFER_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question)) {
@@ -21797,7 +21799,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["경기 영양교사 전보 기준", "경기 영양교사는 학교급이 달라도 같은 기준으로 전보되나요?"],
       ["서울 비교과 교사 전보 주기", "서울 보건·영양·사서·상담교사 정기 전보 주기는 몇 년인가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 115회차 닷 867(H123) — 학급당 학생 수·학급 수·퇴근 후 연락 부담.
   if (CAREER_CLASS_SIZE_LOAD_RE.test(question) && !CAREER_ROUNDED_ENROLL_RE.test(question) && !CAREER_ENROLLMENT_VS_CLASS_SIZE_RE.test(question)) {
@@ -21806,7 +21808,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["학급 수 많으면 업무가 적어지나?", "학교 학급 수가 많으면 퇴근 후 연락 부담이 적어지나요?"],
       ["우리 반 학생 수와 학교 학급 수 차이", "우리 반 학생 수와 학교 전체 학급 수는 어떻게 다른가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 115회차 닷 876(H124) — 학교 교원 수와 행정업무 종류·실제 시간 부담.
   if (CAREER_STAFF_ADMIN_TASK_RE.test(question)) {
@@ -21815,7 +21817,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["행정업무 종류와 실제 시간 확인", "맡는 행정업무 종류가 몇 개인지와 실제 소요시간은 어떻게 확인하나요?"],
       ["업무분장표에서 볼 것", "업무분장표와 업무 지원 인력은 전보 전에 어떻게 확인하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 115회차 뮤즈 869(보완 27) — 초빙교사제.
   if (CAREER_OPENING_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question) && !CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -21824,7 +21826,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["전남 초빙 근속·해지", "전남에서 초빙되면 근속은 어떻게 되고 중도 해지하면 어떻게 되나요?"],
       ["만기 전 초빙으로 옮길 수 있나?", "만기 전에 초빙으로 먼저 옮길 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 115회차 🧠 배치 122·123 현장 표현.
   if (CAREER_B122_FIELD_RE.test(question)) {
@@ -21833,7 +21835,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["민원이 담임에게 직접 전달될 때", "민원이 교무실을 거치지 않고 담임에게 직접 전달되면 어떻게 해야 하나요?"],
       ["신규·전입 학폭 업무 배정", "신규·전입 교사에게 학폭 업무나 6학년 부장이 몰릴 때 무엇을 확인하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 116회차 닷 886(H125) — 학생-교원 비율·수업시수·학생 분리 지원.
   if (CAREER_STUDENT_RATIO_SUPPORT_RE.test(question) && !CAREER_SUPPORT_CENTER_STAFF_RE.test(question)) {
@@ -21842,7 +21844,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["학생 분리 지원 확인", "학생 분리 지원은 무엇으로 확인하나요?"],
       ["교사 1인당 학생 수와 학급당 차이", "교사 1인당 학생 수와 학급당 학생 수는 어떻게 다른가요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 116회차 뮤즈 보완 28 — 전입요청·비전산 통로.
   if (CAREER_REQUEST_TRANSFER_CHANNEL_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -21851,7 +21853,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["부산 학교장 전입요청", "부산에서 학교장 전입요청으로 원하는 학교 갈 수 있나요?"],
       ["제주 전입내신과 초빙", "제주 전입내신은 초빙이랑 따로예요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 116회차 닷 891(상담 098) — 회의에서 의견을 내기 어려울 때.
   if (CAREER_MEETING_SILENCE_RE.test(question)) {
@@ -21860,7 +21862,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["의견을 내기 어려울 때", "회의에서 의견을 내기 어려우면 어떻게 해야 하나요?"],
       ["심리적 안전감이란?", "회의에서 말해도 괜찮은 분위기는 어떻게 알 수 있나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 116회차 닷 899(H126) — 학부모 민원·학생지도 공동 대응과 학교 규모.
   if (CAREER_JOINT_RESPONSE_SIZE_RE.test(question)) {
@@ -21869,7 +21871,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["학생지도 공동 대응과 규모", "학생지도 공동 대응은 학교 규모에 따라 다른가요?"],
       ["민원이 들어왔을 때 확인할 것", "민원이 들어왔을 때 관리자와 동료가 함께 대응하는지 어떻게 아나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 116회차 🧠 배치 124 현장 표현.
   if (CAREER_B124_FIELD_RE.test(question) && !CAREER_B139_FIELD_RE.test(question) && !CAREER_B133_FIELD_RE.test(question) && !CAREER_B140_FIELD_RE.test(question) && !CAREER_B141_FIELD_RE.test(question)) {
@@ -21878,7 +21880,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["대체교사 채용 압박", "병가·연가 때 대체교사 채용이 어렵다고 압박하면 어떻게 하나요?"],
       ["교직원회 의견 번복", "교직원회 다수 의견을 관리자가 번복하면 어떻게 해야 하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 117회차 뮤즈 905(보완 29) — 휴직·파견 복직 후 배치·경력 합산.
   if (CAREER_REINSTATEMENT_TRANSFER_RE.test(question) && !CAREER_DOMESTIC_DISPATCH_RE.test(question)) {
@@ -21888,7 +21890,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [busan, jinan, base];
     if (/진안|전북|원적교[^.?!\n]{0,12}(?:못|불가|아닌|아니)|서열/.test(question)) rows = [jinan, busan, base];
     else if (/부산|다른\s*학교|타교|합산|초기화/.test(question)) rows = [busan, jinan, base];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 117회차 닷 916(훈련 101·H128) — 학교행사 종류 수·준비 부담과 교직문화.
   if (CAREER_SCHOOL_EVENT_CULTURE_RE.test(question)) {
@@ -21897,7 +21899,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["행사 준비 부담 확인 질문", "행사 준비 부담이 큰데 무엇부터 확인해 보면 좋을까요?"],
       ["행사 강제성과 거절권 구분", "행사가 많은 것 자체가 부담인지, 빠지기 어려운 분위기가 부담인지 어떻게 나눠 보나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 119회차 🧠 배치 125·126 현장 표현 — 기존 구체 블록이 먼저 잡히면 그 칩을 유지한다.
   if ((CAREER_B125_FIELD_RE.test(question) || CAREER_B126_FIELD_RE.test(question)) && !CAREER_B133_FIELD_RE.test(question)) {
@@ -21911,7 +21913,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/공사|시설|천장|누수|정수기|임상\s*장학|41조|근무조/.test(question)) pick = [rows[0], ["임상장학·공사 중 시설·근무조 확인", "임상장학 강요나 공사 중 시설 전무는 어디에 요청하고 확인하나요?"], rows[1]];
     else if (/학부모회|아동\s*학대|신도시|학군지|학부모/.test(question)) pick = [rows[0], ["학부모회 영향력·아동학대 신고 대응", "학부모회 영향력이 강하거나 교사를 아동학대로 신고한 학부모가 있으면 어떻게 해야 하나요?"], rows[1]];
     else if (/축제|토요|주말|방학\s*중|야간/.test(question)) pick = [rows[0], ["야간 축제·주말 행사·토요 근무 확인", "축제가 밤 늦게 끝나거나 주말 행사·토요 근무가 있으면 무엇을 확인하나요?"], rows[2]];
-    return pick.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return pick.map(chipRow("counsel"));
   }
   // 121회차 #974(닷 훈련 110·H137) — 학교 연결 실패와 응답의 조작 여부는 별개.
   if (CAREER_SCHOOL_LINK_VALIDITY_RE.test(question) && !CAREER_DISTRICT_SUM_DIFF_RE.test(question)) {
@@ -21922,7 +21924,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [link, zero, check];
     if (/0\s*점|최저|누락|빠|비어/.test(question)) rows = [zero, link, check];
     else if (/철회|정정/.test(question)) rows = [undo, link, zero];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 121회차 #975(뮤즈 상담·법제도 훈련) — 방학 중 사고: 교육활동 해당 여부.
   if (CAREER_VACATION_ACCIDENT_RE.test(question)) {
@@ -21934,7 +21936,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/여행|학원|집에서/.test(question)) rows = [trip, care, fault];
     else if (/현장\s*체험|체험\s*학습|집합|왕복/.test(question)) rows = [outside, care, fault];
     else if (/과실|배상|책임/.test(question)) rows = [fault, care, trip];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 121회차 #979(뮤즈 시도 전보·교류 보완 33) — 떠날 수 있는 최소 시간 사다리.
   if (!CAREER_CHILD_SAME_SCHOOL_RE.test(question) && CAREER_MIN_SERVICE_TRANSFER_RE.test(question) && !CAREER_DOMESTIC_DISPATCH_RE.test(question) && !CAREER_OVERSEAS_DISPATCH_RE.test(question) && !CAREER_TRANSFER_PAY_RE.test(question) && !CAREER_RESIDENCE_CLOCK_RE.test(question) && !CAREER_ISLAND_BORDER_RE.test(question) && !CAREER_DOUBLE_REWARD_TRANSFER_RE.test(question) && !CAREER_ONE_YEAR_FLOOR_RE.test(question) && !CAREER_SPECIAL_ED_TRANSFER_RE.test(question) && !CAREER_ELEM_TO_SEC_RE.test(question) && !CAREER_DISEASE_TRANSFER_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -21949,7 +21951,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/지역\s*구분|지역구분|8\s*년/.test(question)) rows = [region8, incheon, gyeonggi];
     else if (/부산/.test(question)) rows = [busan, incheon, gyeonggi];
     else if (/특수\s*지역/.test(question)) rows = [special, incheon, gyeonggi];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 121회차 #986(닷 훈련 111·H138) — 응답이 많은 학교라고 원인이나 신뢰도를 단정하지 않는다.
   if (CAREER_RESPONSE_COUNT_CAUSE_RE.test(question) && !CAREER_DIFF_BACKCALC_RE.test(question)) {
@@ -21958,7 +21960,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["응답 행수와 교사 수의 차이", "응답 행수는 실제 참여 교사 수와 어떻게 다른가요?"],
       ["점수와 응답 수를 나눠 비교", "학교 점수와 응답 수를 어떻게 나눠서 비교하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 121회차 #992(닷 훈련 112·H139) — 학교 이름과 공식 학교코드의 일치.
   if (CAREER_SCHOOL_CODE_MATCH_RE.test(question)) {
@@ -21967,7 +21969,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
       ["이름이 비슷한 다른 학교", "이름이 비슷한 다른 학교를 합쳐서 계산하지는 않나요?"],
       ["연결이 불확실한 학교 점수", "학교 연결이 확실하지 않으면 점수를 어떻게 안내하나요?"],
     ];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 121회차 🧠 배치 127 현장 표현 — 기존 구체 블록이 먼저 잡히면 그 칩을 유지한다.
   if (CAREER_B127_FIELD_RE.test(question) && !CAREER_B133_FIELD_RE.test(question)) {
@@ -21984,7 +21986,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/교권을?\s*적극|건의\s*사항|연가.*병가\s*사용.*권장|복수\s*교감|업무\s*전담|에스프레소|커피\s*머신|비학군지|2030/.test(question)) rows = [model, facility, topdown];
     else if (/자유\s*학구제|부적응|특수\s*학급|ADHD|문제\s*학생|피하는\s*학생/.test(question)) rows = [topdown, facility, abuse];
     else if (/셔틀\s*버스|통학\s*버스|강사\s*수업/.test(question)) rows = [facility, topdown, abuse];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 122회차 #997(닷 훈련 113·H140) — 만족도 긍정·최고 만족·근무지속의향은 각각 다른 질문이다.
   if (CAREER_SATIS_EXACT_VS_HIGH_RE.test(question)) {
@@ -21996,7 +21998,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/관리자|민원|공동\s*대응|함께\s*대응/.test(question)) rows = [manager, concept, predict];
     else if (/예측|요인|확률/.test(question)) rows = [predict, concept, manager];
     else if (/지속|근무지속/.test(question)) rows = [duration, concept, predict];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 122회차 #998(뮤즈 상담·법제도 훈련) — 아플 때 세 층.
   if (CAREER_SICK_LEAVE_TIERS_RE.test(question) && !CAREER_PARTICIPATION_RUN_RE.test(question)) {
@@ -22010,7 +22012,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/공무상|180|다쳐|다치/.test(question)) rows = [duty, illness, tier];
     else if (/연가|공제|깎/.test(question)) rows = [annual, cert, tier];
     else if (/질병\s*휴직|휴직/.test(question)) rows = [illness, tier, cert];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 122회차 #999(뮤즈 시도 전보·교류 보완 34) — 9월 전보는 교사 정기전보가 아니다.
   if (CAREER_SEPT_TRANSFER_RE.test(question)) {
@@ -22022,7 +22024,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     if (/교권\s*침해|교권침해/.test(question)) rows = [rights, mid, sept];
     else if (/명단|초등\s*교사|섞/.test(question)) rows = [list, sept, mid];
     else if (/학기\s*(?:중|도중)/.test(question)) rows = [mid, sept, rights];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 122회차 #1007(닷 훈련 114·H141) — 친목활동이 없는 것과 자유롭게 불참하는 것은 다르다.
   if (CAREER_FRIENDSHIP_OPT_OUT_RE.test(question)) {
@@ -22032,7 +22034,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [gap, check, year];
     if (/연도|문항|보기/.test(question)) rows = [year, gap, check];
     else if (/부담|줄이|체크|뭘|무엇/.test(question)) rows = [check, gap, year];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 122회차 #1013(닷 훈련 115·H142) — 조퇴 구두보고 선택률의 연도차를 복무 개선으로 단정하지 않는다.
   if (CAREER_SICK_REPORT_TREND_RE.test(question)) {
@@ -22042,7 +22044,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [trend, kinds, yearq];
     if (/병가|연가|자제|관행/.test(question)) rows = [kinds, trend, yearq];
     else if (/문항|학년도.*확인|어디서/.test(question)) rows = [yearq, trend, kinds];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 122회차 🧠 배치 128 현장 표현 — 기존 구체 블록이 먼저 잡히면 그 칩을 유지한다.
   if (CAREER_B128_FIELD_RE.test(question) && !CAREER_EVENT_STAFF_SCOPE_RE.test(question) && !CAREER_B133_FIELD_RE.test(question)) {
@@ -22060,7 +22062,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/행정실|소통|협력|관악/.test(question)) rows = [admin, facility, duty];
     else if (/경력\s*(?:높은|많은)|조퇴\s*승인|온순|민원은?\s*거의|가족\s*같은|젊은|전자\s*칠판|14\s*[~∼-]\s*18|고른/.test(question)) rows = [model, duty, facility];
     else if (/외유성|출장|남교사|관심|학생\s*수\s*감소|축소/.test(question)) rows = [admin, duty, event];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 123회차 #1020(뮤즈 상담·법제도 훈련) — 남은 연가는 교원에게 저축도 보상도 없다.
   if (CAREER_ANNUAL_LEAVE_RE.test(question) && /(?:남은|남았|저축|보상|이월|권장|연속|연말|못\s*쓰|다\s*못|미리|당겨|수업일|휴업일)/.test(question)) {
@@ -22073,7 +22075,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/미리|당겨|모자|부족/.test(question)) rows = [pull, bank, day];
     else if (/연속|권장|10\s*일/.test(question)) rows = [bank, day, count];
     else if (/얼마|몇\s*일|확인/.test(question)) rows = [count, bank, day];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 123회차 #1021(뮤즈 시도 전보·교류 보완 35) — 만기인데 안 옮기는 법, 전보유예.
   if (CAREER_INTERPROVINCIAL_RE.test(question) && !CAREER_DOMESTIC_DISPATCH_RE.test(question) && !CAREER_OVERSEAS_DISPATCH_RE.test(question) && /(?:유예|만기[^.?!\n]{0,12}(?:안\s*옮|못\s*옮|더\s*있|계속\s*있|머물|남고\s*싶)|안\s*옮기고|못\s*옮기고)/.test(question) && !CAREER_TRANSFER_HOPE_FAILED_RE.test(question) && !CAREER_RESIDENCE_CLOCK_RE.test(question) && !CAREER_SIMULTANEOUS_TRANSFER_CAP_RE.test(question) && !CAREER_DISEASE_TRANSFER_RE.test(question) && !CAREER_MULTI_APPLY_LIMIT_RE.test(question)) {
@@ -22086,7 +22088,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/경기/.test(question)) rows = [gyeonggi, ask, busan];
     else if (/부산|어린이집|위탁|장애|운동부|정년|원도심|서부산/.test(question)) rows = [busan, ask, seoul];
     else if (/제주|인천/.test(question)) rows = [ask, busan, seoul];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   // 123회차 #1019(닷 훈련 116·H143) — 방학근무 없음과 자발적 당번.
   if (CAREER_VACATION_DUTY_NONE_RE.test(question)) {
@@ -22096,7 +22098,7 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     let rows: Array<[string, string]> = [gap, check, layer];
     if (/문항|머리글|조사/.test(question)) rows = [check, gap, layer];
     else if (/41조|연수|연가|휴가|세\s*층/.test(question)) rows = [layer, gap, check];
-    return rows.map(([label, q2], i) => ({ id: `counsel_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) }));
+    return rows.map(chipRow("counsel"));
   }
   return null;
 }
