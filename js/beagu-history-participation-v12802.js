@@ -108,7 +108,7 @@ function validCurrentParticipation(p){
  if(!p||p.schema!==1||p.year!==2026||p.scope!=='registered_2026_public_school_presence_operating_directory_v1'||typeof p.asOf!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(p.asOf)||!Number.isFinite(Date.parse(p.asOf))||!Array.isArray(p.regions)||p.regions.length!==17)return false;
  return Object.keys(p).sort().join(',')==='asOf,regions,schema,scope,year'&&p.regions.every((r,i)=>r&&Object.keys(r).sort().join(',')==='eligible,region,schools'&&r.region===regionNames[i]&&integer(r.schools)&&integer(r.eligible)&&r.eligible>0&&r.schools<=r.eligible);
 }
-// v2.02.28c — 웹 자체설문 5단계 완주(무결성 normal) 추가 집계(백로그 37).
+// v2.02.28c — 웹 자체설문 완주(무결성 normal) 추가 집계(백로그 37). v2.02.37c: 6단계 분할.
 // 서버 공개 뷰 public.beagu_survey_participation_additions_v1 (없거나 실패하면 기존 정적 기준 그대로).
 const PARTICIPATION_ADDITIONS_URL=(typeof SUPABASE_URL==='string'&&SUPABASE_URL?SUPABASE_URL:'https://snvzwrexuqavnfvzgxqj.supabase.co')+'/rest/v1/beagu_survey_participation_additions_v1?select=scope,sido,responses_added,schools_added,updated_at';
 let mapAdditions=null;
@@ -154,7 +154,7 @@ async function loadParticipationAdditions(){
 function participationAdditionsNote(){
  const n=mapAdditions?.national;
  if(!n||(n.responses<=0&&n.schools<=0))return '';
- return ' 웹 자체설문에서 5단계를 마친 응답 '+fmt(n.responses)+'건'+(n.schools>0?'(새 학교 '+fmt(n.schools)+'곳)':'')+'이 함께 더해졌어요.';
+ return ' 웹 자체설문을 완주한 응답 '+fmt(n.responses)+'건'+(n.schools>0?'(새 학교 '+fmt(n.schools)+'곳)':'')+'이 함께 더해졌어요.';
 }
 function renderCurrentParticipation(p){
  const host=document.getElementById('tc-region-map'),status=document.getElementById('tc-region-map-status');if(!host||!status)return;

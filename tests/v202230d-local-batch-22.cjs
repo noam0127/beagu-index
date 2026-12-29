@@ -40,7 +40,7 @@ check('challenge-invite-v1.js: details 열 때만 호출 + 클립보드 복사',
 // 4) 회원증
 const mc = read('member-card.html');
 const mcj = read('js/beagu-member-card-v1.js');
-check('회원증: 「경험치 모으는 방법」 블록 + 버튼 4개', mc.includes('id="memberCardExpEarn"') && mc.includes('설문 1~5스테이지') && mc.includes('최대 +320 EXP') && mc.includes('1명당 +100 EXP') && mc.includes('1명당 +10 EXP') && mc.includes('최대 +200 EXP'));
+check('회원증: 「경험치 모으는 방법」 블록 + 버튼 4개', mc.includes('id="memberCardExpEarn"') && mc.includes('설문 1~6스테이지') && mc.includes('최대 +320 EXP') && mc.includes('1명당 +100 EXP') && mc.includes('1명당 +10 EXP') && mc.includes('최대 +200 EXP'));
 const earnBlock = mc.slice(mc.indexOf('id="memberCardExpEarn"'), mc.indexOf('id="memberCardKeepNote"'));
 check('회원증: 버튼은 배구공 없이 경험치만', earnBlock.length > 500 && !earnBlock.includes('🏐'));
 check('회원증: 버튼 클릭 위임(data-mc-earn-open)', mcj.includes('data-mc-earn-open') && mc.includes('data-mc-earn-open="memberCardInvitePanel"') && mc.includes('data-mc-earn-open="couponPanel"'));

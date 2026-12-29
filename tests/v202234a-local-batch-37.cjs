@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 let pass = 0, fail = 0;
 const check = (name, ok, detail) => { if (ok) pass++; else { fail++; console.log('FAIL ' + name + (detail !== undefined ? ' :: ' + String(detail).slice(0, 300) : '')); } };
-const SKIN_KEY = '20261229-v202234a', ROWS_KEY = '20261229-v202234a';
+const SKIN_KEY = '20261229-v202234a', ROWS_KEY = '20261230-v202237c';
 
 const rows = read('js/beagu-home-topic-rows-v1.js');
 const home = read('home.html');

@@ -107,7 +107,8 @@
           '<div class="beagu-mf-pane" id="beaguMfPaneSchool" role="tabpanel" aria-labelledby="beaguMfTabSchool" hidden>' +
             '<p><b>③ 참여 학교·시기 — 새 Lv.2 회원번호 발급</b><br>적립코드를 잊었거나 <b>배구지수웹 설문</b>에 참여하셨다면, 참여한 학교와 시기를 적어 볼리에게 물어보세요. 확인해서 <b>새 Lv.2 회원번호를 발급</b>해 드려요. (기존 번호를 찾는 것이 아니라 새로 발급해요.)</p>' +
             '<label for="beaguMfSchool">참여 학교<input id="beaguMfSchool" type="text" autocomplete="off" maxlength="80" placeholder="예: 서울 OO초등학교"></label>' +
-            '<label for="beaguMfWhen">참여 시기<input id="beaguMfWhen" type="text" autocomplete="off" maxlength="60" placeholder="예: 2025년 3월 · 지난 학기"></label>' +
+            '<label for="beaguMfWhen">참여 시기<input id="beaguMfWhen" type="text" autocomplete="off" maxlength="60" placeholder="예: 2025년 3월 · 3월 둘째 주 · 지난 학기"></label>' +
+            '<p class="beagu-mf-fine" id="beaguMfWhenHint">대략적인 참여 주차(예: ○월 ○째 주)라도 함께 적어 주세요.</p>' +
             '<button type="button" class="beagu-mf-btn" id="beaguMfSchoolSubmit">볼리에게 물어보기</button>' +
             '<p class="beagu-mf-status" id="beaguMfSchoolStatus" role="status" aria-live="polite"></p>' +
           '</div>' +

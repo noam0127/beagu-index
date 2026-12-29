@@ -5,6 +5,8 @@
  *    Lv.1 이상 회원 전용으로 배구지수 웹(홈 추천피드·학교 카드·학교 상세)에 반영.
  *  - 기존 323교 법정 지정(도서·벽지·접적)의 전 레벨 공개는 그대로 유지.
  *  - 연구학교 연도는 🔬26(2026학년도까지) · 🔬27(2027학년도까지 계속) 이모지로만 표시.
+ *  - v2.02.37c(배치 40차): 표시 배지는 「🔬26 연구 · 🔬27 연구 · 🎓26 교육실습 · 🎓27 교육실습」 · 2026·2027 둘 다 있는 학교는 둘 다 ·
+ *    Lv.1 주제피드에 연구학교 전용 행(school-promotion-research)과 교육실습학교 전용 행(school-promotion-practicum) 추가.
  *  - 서버 게이트: beagu-level-api action promotion_extended (Lv.1 미만 403/401).
  *  - 공지사항 5번 항목 SQL은 work/promo_web_20261228/notice_update_v202231f.sql (정오 배포 뒤 실행).
  */
@@ -38,6 +40,9 @@ const PUB = JSON.parse(read('data/promotion-designation-2026-v1.json')).designat
   check('practice badge 🎓 exists', badges.has('🎓'));
   check('no text year badge (2026학년도 etc.) among badges', [...badges].every((b) => !/20\d\d/.test(b)), [...badges]);
   check('only allowed badge kinds', [...badges].every((b) => ['🔬26', '🔬27', '🎓', '농어촌', '준벽지', '인사특구', '한국어학급', '소규모', '농촌지역'].includes(b)), [...badges]);
+  const bothIds = ids.filter((id) => EXT.schools[id].researchMarks.join(',') === '26,27');
+  check('both-year research schools carry both 🔬26 and 🔬27 badges (연도별 이모지 모두)', bothIds.length === 3 && bothIds.every((id) => EXT.schools[id].badges.includes('🔬26') && EXT.schools[id].badges.includes('🔬27')), bothIds);
+  check('badgeLegend: 🔬26 연구 / 🔬27 연구 / 🎓26 교육실습 / 🎓27 교육실습', EXT.badgeLegend['🔬26 연구'] && EXT.badgeLegend['🔬27 연구'] && EXT.badgeLegend['🎓26 교육실습'] && EXT.badgeLegend['🎓27 교육실습']);
   // 연구학교 판정 요약
   const r26 = ids.filter((id) => EXT.schools[id].researchMarks.join(',') === '26').length;
   const r27 = ids.filter((id) => EXT.schools[id].researchMarks.join(',') === '27').length;
@@ -115,6 +120,9 @@ const PUB = JSON.parse(read('data/promotion-designation-2026-v1.json')).designat
   check('client: only decorates cards with accessLevel>=1', js.includes('if(level<1||!id)return false;'));
   check('client: exposes BeaguPromotionExtended', js.includes('root.BeaguPromotionExtended=Object.freeze('));
   check('client: titleFor joins entry titles per badge', js.includes('function titleFor(record,badge)'));
+  check('client: display badge labels — 🔬NN 연구 · 🎓NN 교육실습 (연도별 전부)', js.includes("push('🔬'+y+' 연구')") && js.includes("push('🎓'+y.slice(2)+' 교육실습')") && js.includes('function researchYears(rec)') && js.includes('function practiceYears(rec)') && js.includes('function displayBadges(rec)'));
+  check('client: badges()/decorateCard use displayBadges · badgeList exported', js.includes('function badges(id){const r=get(id);return displayBadges(r);}') && js.includes('const rec=get(id),list=displayBadges(rec);') && js.includes('badgeList:displayBadges'));
+  check('client: titleFor matches by displayed label (🔬NN 연구 · 🎓NN 교육실습)', js.includes("b.match(/^🔬(\\d{2})\\s*연구$/)") && js.includes("b.match(/^🎓(\\d{2})?\\s*교육실습$/)"));
   // v2.02.33 핫픽스: supabase-config.js의 SUPABASE_URL은 lexical const(window에 없음) — 전역 식별자 우선 + 정확한 fallback URL.
   check('v2.02.33 client: endpoint prefers global lexical SUPABASE_URL', js.includes("typeof SUPABASE_URL==='string'&&SUPABASE_URL"));
   check('v2.02.33 client: endpoint falls back to exact project URL', js.includes("'https://snvzwrexuqavnfvzgxqj.supabase.co'") && js.includes("u+'/functions/v1/beagu-level-api'"));
@@ -132,10 +140,33 @@ const PUB = JSON.parse(read('data/promotion-designation-2026-v1.json')).designat
 {
   const rows = read('js/beagu-home-topic-rows-v1.js');
   check('topic rows: Lv.1 only extended shelf school-promotion-extended (order 52)', rows.includes("if(level>=1&&args.promotionExtended&&typeof args.promotionExtended==='object')") && rows.includes("id:'school-promotion-extended',order:52,title:'연구학교·교육실습학교 승진가산점'"));
-  check('topic rows: shelf description mentions 🔬26/🔬27/🎓 and Lv.1', rows.includes('🔬26은 2026학년도까지, 🔬27은 2027학년도까지 계속되는 연구학교이고, 🎓는') && rows.includes('Lv.1 이상 회원부터 볼 수 있어요'));
+  check('topic rows: shelf description mentions 🔬26 연구/🔬27 연구/🎓26·🎓27 교육실습 and Lv.1', rows.includes('🔬26 연구는 2026학년도까지, 🔬27 연구는 2027학년도까지 계속되는 연구학교이고, 🎓26 교육실습·🎓27 교육실습은') && rows.includes('Lv.1 이상 회원부터 볼 수 있어요'));
+  check('topic rows: Lv.1 research shelf school-promotion-research (order 52.1)', rows.includes("id:'school-promotion-research',order:52.1,title:'연구학교 승진가산점 🔬 연구'") && rows.includes("hasKind(extMap[r.id],'research')"));
+  check('topic rows: Lv.1 practicum shelf school-promotion-practicum (order 52.2) — 🎓 교육실습', rows.includes("id:'school-promotion-practicum',order:52.2,title:'교육실습학교 승진가산점 🎓 교육실습'") && rows.includes("hasKind(extMap[r.id],'practice')") && rows.includes('🎓26 교육실습·🎓27 교육실습'));
   check('topic rows: mixPromotion takes level + promotionExtended', rows.includes('const level=Number(options?.level||0),extMap=level>=1') && rows.includes('promotionExtended:currentInput.promotionExtended') === false);
   check('topic rows: existing 323 shelf unchanged (order 51)', rows.includes("id:'school-promotion-points',order:51,title:'승진가산점이 있는 학교',") && rows.includes("description:'2026년 3월 1일 시행 법정 승진가산점 지정(도서·벽지·접적)이 확인된 초등학교 '"));
-  check('topic rows: mixPromotion skips extended shelf too', rows.includes("topicId==='school-promotion-points'||topicId==='school-promotion-extended'"));
+  check('topic rows: mixPromotion skips extended/research/practicum shelves too', rows.includes("topicId==='school-promotion-points'||topicId==='school-promotion-extended'||topicId==='school-promotion-research'||topicId==='school-promotion-practicum'") && rows.includes('school-promotion-research · school-promotion-practicum'));
+}
+
+// ── 6b. 주제 행 모델: 연구학교 141 · 교육실습 38 (Lv.1 전용, Lv.0 숨김) ──────────────
+{
+  const core = require('../js/personal-discovery-v1.js');
+  const { schoolTopics } = require('../js/beagu-home-topic-rows-v1.js');
+  const ids = Object.keys(EXT.schools);
+  const records = ids.map((id) => [id, EXT.schools[id].name, EXT.schools[id].region, EXT.schools[id].office, '공립']);
+  const directory = core.directoryIndex({ schema_version: 2, source: 'public.schools', generated_at: '2026-12-14T00:00:00Z', count: records.length, rows: records });
+  const basics = new Map(records.map((r) => [r[0], { student_count: 300, teacher_total: 20, male_teacher_ratio: 50, second_grade_teacher_ratio: 50 }]));
+  const historyIndex = new Map(records.map((r) => [r[0], { percentiles: [50, 50] }]));
+  const history = { schema: 1, paused: true, schools: [], regions: [] };
+  const args = { directory, basics, historyIndex, history, level: 1, seed: 'x', rows: ids.map((id) => ({ id, name: EXT.schools[id].name, region: EXT.schools[id].region, office: EXT.schools[id].office })), promotionExtended: EXT.schools };
+  const lv1 = schoolTopics(args, core);
+  const byId = (list, id) => list.find((t) => t.id === id);
+  check('model Lv.1: school-promotion-research 141개교', !!byId(lv1, 'school-promotion-research') && byId(lv1, 'school-promotion-research').entries.length === 141, byId(lv1, 'school-promotion-research')?.entries.length);
+  check('model Lv.1: school-promotion-practicum 38개교', !!byId(lv1, 'school-promotion-practicum') && byId(lv1, 'school-promotion-practicum').entries.length === 38, byId(lv1, 'school-promotion-practicum')?.entries.length);
+  check('model Lv.1: school-promotion-extended 496개교 유지 · 순서 52 → 52.1 → 52.2', byId(lv1, 'school-promotion-extended')?.entries.length === 496 && byId(lv1, 'school-promotion-extended').order < byId(lv1, 'school-promotion-research').order && byId(lv1, 'school-promotion-research').order < byId(lv1, 'school-promotion-practicum').order);
+  check('model Lv.1: 연구학교 행은 연구 entry 있는 학교만, 교육실습 행은 practice entry 있는 학교만', byId(lv1, 'school-promotion-research').entries.every((r) => EXT.schools[r.id].entries.some((e) => e.kind === 'research')) && byId(lv1, 'school-promotion-practicum').entries.every((r) => EXT.schools[r.id].entries.some((e) => e.kind === 'practice')));
+  const lv0 = schoolTopics({ ...args, level: 0 }, core).map((t) => t.id);
+  check('model Lv.0: research/practicum/extended 행 없음 (Lv.1 전용)', !lv0.includes('school-promotion-research') && !lv0.includes('school-promotion-practicum') && !lv0.includes('school-promotion-extended'));
 }
 
 // ── 7. 홈 추천피드 (js/personal-discovery-ui-v1.js) ────────────────────────────
@@ -166,16 +197,16 @@ const PUB = JSON.parse(read('data/promotion-designation-2026-v1.json')).designat
   check('report: keeps public-promotion key and promotionLabel2026 fallback string', report.includes("publicKey='public-promotion:'+schoolId+':'+state.tier+':'+extBadges.join(',')") && report.includes("promotionLabel2026(schoolId)||'해당 없음'"));
   check('report: Lv.2 branch appends ext badges to remoteLabel', report.includes('const extBadges2=(window.BeaguPromotionExtended?.get?.(schoolId)?.badges)||[];'));
   check('report: re-renders on beagu:promotion-extended', report.includes("window.addEventListener('beagu:promotion-extended',()=>{if(state.school&&state.tier>=1)renderReportReferenceFacts();});"));
-  check('report: loads promotion module script', report.includes('<script src="js/promotion-designation-extended-v1.js?v=20261228-v202233"></script>'));
+  check('report: loads promotion module script', report.includes('<script src="js/promotion-designation-extended-v1.js?v=20261230-v202237c"></script>'));
 }
 
 // ── 10. 페이지 캐시 키 · 스크립트 태그 ─────────────────────────────────────────
 {
   const home = read('home.html'), lv1 = read('search-lv1.html'), search = read('search.html'), stats = read('statistics.html');
-  check('home loads promotion extended script (defer, before personal-discovery-ui)', home.includes('<script defer src="js/promotion-designation-extended-v1.js?v=20261228-v202233"></script>\n<script defer src="js/personal-discovery-ui-v1.js?v=20261228-v202233d"></script>'));
-  check('home cache keys: topic rows + school-search-card bumped', home.includes('js/beagu-home-topic-rows-v1.js?v=20261229-v202234a') && home.includes('js/school-search-card-v1.js?v=20261228-v202231f'));
-  check('search-lv1: promotion script + card/level-search keys', lv1.includes('<script src="js/promotion-designation-extended-v1.js?v=20261228-v202233"></script>') && lv1.includes('js/level-search.js?v=20261228-v202233d') && lv1.includes('js/school-search-card-v1.js?v=20261228-v202231f'));
-  check('search/statistics: school-search-card key bumped', search.includes('js/school-search-card-v1.js?v=20261228-v202231f') && stats.includes('js/school-search-card-v1.js?v=20261228-v202231f'));
+  check('home loads promotion extended script (defer, before personal-discovery-ui)', home.includes('<script defer src="js/promotion-designation-extended-v1.js?v=20261230-v202237c"></script>\n<script defer src="js/vice-principals-2026-v1.js?v=20261228-v202233d"></script>\n<script defer src="js/personal-discovery-ui-v1.js?v=20261230-v202237c"></script>'));
+  check('home cache keys: topic rows + school-search-card bumped', home.includes('js/beagu-home-topic-rows-v1.js?v=20261230-v202237c') && home.includes('js/school-search-card-v1.js?v=20261230-v202237c'));
+  check('search-lv1: promotion script + card/level-search keys', lv1.includes('<script src="js/promotion-designation-extended-v1.js?v=20261230-v202237c"></script>') && lv1.includes('js/level-search.js?v=20261230-v202237c') && lv1.includes('js/school-search-card-v1.js?v=20261230-v202237c'));
+  check('search/statistics: school-search-card key bumped', search.includes('js/school-search-card-v1.js?v=20261230-v202237c') && stats.includes('js/school-search-card-v1.js?v=20261230-v202237c'));
   for (const p of ['home.html', 'search.html', 'search-lv1.html', 'school-report.html', 'statistics.html']) {
     check(p + ': old school-search-card key gone', !read(p).includes('school-search-card-v1.js?v=20261223-menu-unify-r2'));
   }

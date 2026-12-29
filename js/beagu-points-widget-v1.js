@@ -35,7 +35,8 @@
     SURVEY_STAGE2: '2스테이지 설문 완료',
     SURVEY_STAGE3: '3스테이지 설문 완료',
     SURVEY_STAGE4: '4스테이지 설문 완료',
-    SURVEY_STAGE5: '5스테이지 주관식 서술 보상',
+    SURVEY_STAGE5: '5스테이지 설문 완료',
+    SURVEY_STAGE6: '6스테이지 주관식 서술 보상',
     INVITE_VALID: '유효 초대 보상',
     LEGACY_LV1_GRANT: '기존 Lv.1 회원 소급',
     LEGACY_LV2_UPGRADE: '기존 Lv.1 → Lv.2 일괄 승급',
@@ -47,18 +48,18 @@
     SITE_INVITE: '사이트 입장 초대 (1명당 +10)',
     STAY_CATCH: '체류 배구공 잡기 (배구공만)',
     REISSUE_LV2: '회원번호 재발급',
-    SUBJECTIVE_COMMENT: '역대 주관식 정보 댓글 보상',
     survey_stage_1: '1스테이지 설문 완료',
     survey_stage_2: '2스테이지 설문 완료',
     survey_stage_3: '3스테이지 설문 완료',
     survey_stage_4: '4스테이지 설문 완료',
-    survey_stage_5: '5스테이지 주관식 서술 보상',
+    survey_stage_5: '5스테이지 설문 완료',
+    survey_stage_6: '6스테이지 주관식 서술 보상',
     referral_reward: '유효 초대 보상',
     legacy_lv1_grant: '기존 Lv.1 회원 소급',
     legacy_lv2_grant: '기존 Lv.2 회원 소급',
   };
 
-  // 5스테이지 주관식('현장의 목소리', Q51) 차등 고포인트 기준
+  // 6스테이지 주관식('현장의 목소리', Q51) 차등 고포인트 기준
   const SUBJECTIVE_TIERS = [
     { key: 'invalid', label: '무효·성의 없음', points: 0, desc: '20자 미만 · 같은 글자·단어 반복 · 의미 없는 나열' },
     { key: 'basic', label: '기본 참여', points: 30, desc: '공백 제외 30자 이상 + 의미 있는 문장' },
@@ -141,11 +142,11 @@
     if (loginBtn) loginBtn.hidden = Boolean(getToken());
     if (hintEl) {
       if (level === 2) {
-        hintEl.textContent = 'Lv.2 권한이 활성화되어 있어요. 경험치(EXP) 200 이상으로 확장 자료를 모두 열람할 수 있어요. 5스테이지 주관식 「현장의 목소리」에 참여하면 최대 +120 EXP를 더 받을 수 있어요.';
+        hintEl.textContent = 'Lv.2 권한이 활성화되어 있어요. 경험치(EXP) 200 이상으로 확장 자료를 모두 열람할 수 있어요. 6스테이지 주관식 「현장의 목소리」에 참여하면 최대 +120 EXP를 더 받을 수 있어요.';
       } else if (level === 1) {
-        hintEl.textContent = 'Lv.1(경험치 100 기준) 상태예요. 설문 2~5스테이지를 채우거나 유효 초대 1명(+100 EXP)으로 Lv.2에 도달할 수 있어요. 유효 초대는 횟수 제한 없이 1명당 +100 EXP·배구공 100개씩 누적됩니다. 5스테이지 주관식은 입력량·구체성에 따라 최대 +120 EXP!';
+        hintEl.textContent = 'Lv.1(경험치 100 기준) 상태예요. 설문 2~6스테이지를 채우거나 유효 초대 1명(+100 EXP)으로 Lv.2에 도달할 수 있어요. 유효 초대는 횟수 제한 없이 1명당 +100 EXP·배구공 100개씩 누적됩니다. 5스테이지 주관식은 입력량·구체성에 따라 최대 +120 EXP!';
       } else {
-        hintEl.textContent = '1스테이지 설문(13문항)만 마쳐도 경험치 +100 EXP와 배구공 +100개로 바로 Lv.1이 열려요. 설문 2~5스테이지에 이어 참여해 경험치 200을 모으거나 동료 1명을 초대하면 Lv.2로 올라갑니다. 적립코드는 회원당 1회, 경험치가 200 미만이면 Lv.2 기준 200까지 부족분만 적립돼요. 게임·체류 배구공은 경험치 없이 배구공만 늘어요. 5스테이지 주관식 「현장의 목소리」는 최대 +120 EXP!';
+        hintEl.textContent = '1스테이지 설문(13문항)만 마쳐도 경험치 +100 EXP와 배구공 +100개로 바로 Lv.1이 열려요. 설문 2~6스테이지에 이어 참여해 경험치 200을 모으거나 동료 1명을 초대하면 Lv.2로 올라갑니다. 적립코드는 회원당 1회, 경험치가 200 미만이면 Lv.2 기준 200까지 부족분만 적립돼요. 게임·체류 배구공은 경험치 없이 배구공만 늘어요. 5스테이지 주관식 「현장의 목소리」는 최대 +120 EXP!';
       }
     }
   }
@@ -187,7 +188,7 @@
           hintEl.textContent = `현재 Lv.${effLevel}(보유 배구공 ${totalPoints}개 · 경험치(EXP) ${earnedPoints})이에요. 공개 가능한 모든 확장 자료와 볼리 AI 상담을 이용할 수 있어요. 5스테이지 주관식 「현장의 목소리」로 최대 +120 EXP를 더 받을 수 있고, 유효 초대는 횟수 제한 없이 1명당 +100 EXP·배구공 100개씩 누적됩니다.`;
         } else if (effLevel === 1) {
           const remain = Math.max(0, 200 - earnedPoints);
-          hintEl.textContent = `현재 Lv.1(보유 배구공 ${totalPoints}개 · 경험치(EXP) ${earnedPoints})이에요. Lv.2까지 경험치 ${remain} EXP 남았어요(설문 2~5스테이지 추가 참여 또는 유효 초대 1명). 유효 초대는 횟수 제한 없이 +100 EXP씩 누적되고, 5스테이지 주관식은 최대 +120 EXP!`;
+          hintEl.textContent = `현재 Lv.1(보유 배구공 ${totalPoints}개 · 경험치(EXP) ${earnedPoints})이에요. Lv.2까지 경험치 ${remain} EXP 남았어요(설문 2~6스테이지 추가 참여 또는 유효 초대 1명). 유효 초대는 횟수 제한 없이 +100 EXP씩 누적되고, 5스테이지 주관식은 최대 +120 EXP!`;
         } else if (earnedPoints >= 100 && !levelGateOpen(data, effLevel)) {
           hintEl.textContent = `현재 Lv.0(보유 배구공 ${totalPoints}개 · 경험치(EXP) ${earnedPoints})이에요. 경험치는 100을 넘었지만, Lv.1이 되려면 설문 1스테이지를 마치거나 적립코드를 등록해야 해요(적립코드 등록은 예외).`;
         } else {

@@ -1646,7 +1646,7 @@ function resolvedSchoolFromPayload(data) {
 const MEMBER_LEVELS = [
   { level: 0, name: "Lv.0 둘러보기", scope: "학교 검색과 공개 배구지수, 공개 학교 기본정보를 볼 수 있어요. 볼리 질문은 하루 5회예요.", promotion: "회원증을 만들면 Lv.0 회원번호가 생겨요. 적립코드를 등록하면 부족분을 채워 배구공 200개(Lv.2)까지 받을 수 있어요." },
   { level: 1, name: "Lv.1 깊이 보기", scope: "2023~2026 연도별 기록과 공개 가능한 2026 상세 조사 결과, 학교 기본정보와 조사 결과 비교를 볼 수 있어요. 개인회원 Lv.1은 학교별 분석·개선책도 열려요. 볼리 질문은 하루 15회예요.", promotion: "2026 설문 1스테이지에 참여해 배구공 100개를 채우면 Lv.1이 열려요." },
-  { level: 2, name: "Lv.2 함께 넓히기", scope: "Lv.1 정보 모두와 공개 가능한 확장 상세자료(공시가격·학교 MBTI 등), 좋아요와 맞춤형 AI 상담을 이용할 수 있어요. 볼리 질문은 하루 40회예요.", promotion: "설문 2~5스테이지에 이어 참여해 배구공 200개를 모으면 Lv.2가 돼요. 동료 초대 1명(+100개)이나 적립코드로 채워도 돼요." },
+  { level: 2, name: "Lv.2 함께 넓히기", scope: "Lv.1 정보 모두와 공개 가능한 확장 상세자료(공시가격·학교 MBTI 등), 좋아요와 맞춤형 AI 상담을 이용할 수 있어요. 볼리 질문은 하루 40회예요.", promotion: "설문 2~6스테이지에 이어 참여해 배구공 200개를 모으면 Lv.2가 돼요. 동료 초대 1명(+100개)이나 적립코드로 채워도 돼요." },
 ];
 let userLevel = 0;
 let authKind = "";
@@ -2926,7 +2926,7 @@ function appendMemberCodeCard(el) {
  *   ① 적립코드(구글폼즈 설문 후 받은 2로 시작하는 번호) ② 옛 초대링크+같은 기기 ③ 참여 학교·시기 새 Lv.2 발급.
  * - 전용 창 스크립트(js/beagu-member-finder-v1.js)는 눌렀을 때만 불러온다(위젯·공지·home 팝업과 같은 창).
  * ------------------------------------------------------------------ */
-const MEMBER_FINDER_SRC = "js/beagu-member-finder-v1.js?v=20261228-v202233b";
+const MEMBER_FINDER_SRC = "js/beagu-member-finder-v1.js?v=20261230-v202237c";
 let memberFinderScriptPromise = null;
 function ensureMemberFinderScript() {
   if (window.BeaguMemberFinder && typeof window.BeaguMemberFinder.open === "function") return Promise.resolve(true);
@@ -3541,6 +3541,9 @@ function appendMemberLostCard(el) {
   dateInput.setAttribute("aria-label", "대략적인 설문 참여 시기");
   dateLabel.appendChild(dateTitle);
   dateLabel.appendChild(dateInput);
+  const dateHint = document.createElement("p");
+  dateHint.className = "member-lost-note member-lost-week-hint";
+  dateHint.textContent = "대략적인 참여 주차(예: ○월 ○째 주)라도 함께 적어 주세요.";
   const note = document.createElement("p");
   note.className = "member-lost-note";
   note.textContent = "회원번호와 설문 학교·응답은 서로 연결되지 않아요. 이번에 대조한 내용은 발급 확인 용도로만 쓰이고 따로 기록되지 않아요.";
@@ -3628,6 +3631,7 @@ function appendMemberLostCard(el) {
   card.appendChild(lead);
   card.appendChild(schoolLabel);
   card.appendChild(dateLabel);
+  card.appendChild(dateHint);
   card.appendChild(note);
   card.appendChild(row);
   card.appendChild(status);
@@ -5234,7 +5238,7 @@ init();
 </script>
 <script defer src="js/beagu-chat-example-space-v1.js?v=20261226-v202228c"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202233d"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=20261230-v202237c"></script>
 <script defer src="js/beagu-site-visit-v1.js?v=20261228-v202233c"></script>
 <style id="beagu-bolly-picker-style">
 /* v2.02.28n: 홈 볼리 아바타 더블 클릭·더블 터치 → 보유 볼리 디자인 선택 시트 */

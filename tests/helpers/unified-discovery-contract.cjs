@@ -25,6 +25,13 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.37c 로컬 배치 40차(2026-12-30): 승진 확정 추가·피드·주제 행·회원번호 찾기 팝업 키를 20261230-v202237c로 올렸다(뒤 단계 역순 적용).
+ for(const [from,to] of [
+  ['js/promotion-designation-extended-v1.js?v=20261230-v202237c"','js/promotion-designation-extended-v1.js?v=20261228-v202233d"'],
+  ['js/personal-discovery-ui-v1.js?v=20261230-v202237c"','js/personal-discovery-ui-v1.js?v=20261228-v202233d"'],
+  ['js/beagu-home-topic-rows-v1.js?v=20261230-v202237c"','js/beagu-home-topic-rows-v1.js?v=20261229-v202234a"'],
+  ['js/beagu-member-fix-popup-v1.js?v=20261230-v202237c"','js/beagu-member-fix-popup-v1.js?v=20261228-v202233b"']
+ ]) if(h.includes(from))h=h.split(from).join(to);
  // v2.02.37 통합 배포: 보호(v2.02.35)와 비교 칸 확장(v2.02.33b) 병합 뒤 region feed 키(파일 sha12)를 되돌린다.
  {const k='js/region-personal-feed-v1.js?v=11fd0fd016cf"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202237 region feed reference');h=h.replace(k,'js/region-personal-feed-v1.js?v=20261228-v202233d"');}}
  // v2.02.34a 로컬 배치 37차: 주제 행 캐시 키만 되돌린다(뒤따르는 v202233d 단계가 이전 키로 다시 돌린다).

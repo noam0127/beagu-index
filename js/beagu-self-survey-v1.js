@@ -1,23 +1,25 @@
-import { SURVEY_CATALOG } from "./beagu-survey-catalog-v1.js?v=20261227-v202228k";
+import { SURVEY_CATALOG } from "./beagu-survey-catalog-v1.js?v=20261230-v202237c";
 
 export const STAGE1_QUESTIONS = ["Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08", "Q09", "Q10", "Q11", "Q12", "Q13"];
 export const STAGE2_QUESTIONS = ["Q14", "Q15", "Q16", "Q17", "Q18", "Q19", "Q20", "Q21", "Q22", "Q23", "Q24", "Q25", "Q26", "Q27"];
 export const STAGE3_QUESTIONS = ["Q28", "Q29", "Q30", "Q31", "Q32", "Q33", "Q34", "Q35", "Q36", "Q37"];
-export const STAGE4_QUESTIONS = ["Q38", "Q39", "Q40", "Q41", "Q42", "Q43", "Q44", "Q45", "Q46", "Q47", "Q48", "Q49", "Q50"];
-export const STAGE5_QUESTIONS = ["Q51"];
-export const LAST_STAGE = 5;
+export const STAGE4_QUESTIONS = ["Q38", "Q39", "Q40", "Q41", "Q42", "Q43", "Q44"];
+export const STAGE5_QUESTIONS = ["Q45", "Q46", "Q47", "Q48", "Q49", "Q50"];
+export const STAGE6_QUESTIONS = ["Q51"];
+export const LAST_STAGE = 6;
 
 export const STAGE_DEFS = Object.freeze({
   1: Object.freeze({ stage: 1, title: "1단계 · 필수 핵심 문항", points: 100, pointsMode: "fixed", questions: STAGE1_QUESTIONS }),
   2: Object.freeze({ stage: 2, title: "2단계 · 근무시간 · 복무", points: 30, pointsMode: "fixed", questions: STAGE2_QUESTIONS }),
   3: Object.freeze({ stage: 3, title: "3단계 · 교직원 · 업무분장", points: 35, pointsMode: "fixed", questions: STAGE3_QUESTIONS }),
-  4: Object.freeze({ stage: 4, title: "4단계 · 학교문화 · 종합", points: 35, pointsMode: "fixed", questions: STAGE4_QUESTIONS }),
-  5: Object.freeze({
-    stage: 5,
-    title: "5단계 · 현장의 목소리 (주관식)",
+  4: Object.freeze({ stage: 4, title: "4단계 · 학교문화 (1)", points: 15, pointsMode: "fixed", questions: STAGE4_QUESTIONS }),
+  5: Object.freeze({ stage: 5, title: "5단계 · 학교문화 · 종합 (2)", points: 20, pointsMode: "fixed", questions: STAGE5_QUESTIONS }),
+  6: Object.freeze({
+    stage: 6,
+    title: "6단계 · 현장의 목소리 (주관식)",
     points: 120,
     pointsMode: "subjective",
-    questions: STAGE5_QUESTIONS,
+    questions: STAGE6_QUESTIONS,
   }),
 });
 
@@ -25,7 +27,7 @@ const Q51_SPEC = Object.freeze({
   kind: "textarea",
   question: "학교 교직문화에 관해 자유롭게 남기고 싶은 이야기가 있으신가요?",
   description:
-    "5단계 현장의 목소리 주관식입니다. 비공개로 보관돼요. 30자 이상이면 +30개, 100자 이상 구체적 맥락이면 +70개, 250자 이상 사례·원인·조언이 담기면 최대 +120개. 건너뛰어도 됩니다.",
+    "6단계 현장의 목소리 주관식입니다. 비공개로 보관돼요. 30자 이상이면 +30개, 100자 이상 구체적 맥락이면 +70개, 250자 이상 사례·원인·조언이 담기면 최대 +120개. 건너뛰어도 됩니다.",
   optional: true,
   private: true,
   maxLength: 2000,
@@ -113,7 +115,7 @@ function timingForSave(qKey) {
 }
 
 // ---------------------------------------------------------------------
-// 5스테이지 주관식 차등 배구공 (서버 core.mjs / points-system-v1.mjs와 동일 규칙)
+// 6스테이지 주관식 차등 배구공 (서버 core.mjs / points-system-v1.mjs와 동일 규칙)
 // ---------------------------------------------------------------------
 export const SUBJECTIVE_MAX_CHARS = 2000;
 export const SUBJECTIVE_MIN_CHARS = 20;
@@ -1037,7 +1039,7 @@ function mountSelfSurvey() {
   if (!state.awardedPoints || typeof state.awardedPoints !== "object") state.awardedPoints = {};
   if (!Array.isArray(state.completedStages)) state.completedStages = [];
   if (!state.answers || typeof state.answers !== "object") state.answers = {};
-  // v2.02.26 — 설문 진행 중에는 레벨업 축하를 띄우지 않고 여기에 모아 두었다가, 5단계까지 마친 뒤 차례로 연다.
+  // v2.02.26 — 설문 진행 중에는 레벨업 축하를 띄우지 않고 여기에 모아 두었다가, 6단계까지 마친 뒤 차례로 연다.
   if (!Array.isArray(state.levelUpQueue)) state.levelUpQueue = [];
   state.levelUpQueue = state.levelUpQueue.filter((item) => item && Number.isFinite(Number(item.to)));
   delete state.levelUp;
@@ -1051,7 +1053,7 @@ function mountSelfSurvey() {
   let freeTextTimer = null;
   let levelUpHeld = false;
 
-  // 모든 단계(1~5)를 마쳤는지 — 이때만 보류해 둔 레벨업 축하를 차례로 연다.
+  // 모든 단계(1~6)를 마쳤는지 — 이때만 보류해 둔 레벨업 축하를 차례로 연다.
   function surveyAllStagesDone() {
     const done = new Set(state.completedStages.map(Number).filter((n) => n >= 1 && n <= LAST_STAGE));
     return done.size >= LAST_STAGE;
@@ -1079,7 +1081,7 @@ function mountSelfSurvey() {
     });
   }
 
-  // 5단계 완료 화면에서 보류를 풀고, 쌓아 둔 레벨업 축하를 Lv.1 → Lv.2 순서로 차례로 연다.
+  // 6단계 완료 화면에서 보류를 풀고, 쌓아 둔 레벨업 축하를 Lv.1 → Lv.2 순서로 차례로 연다.
   function flushLevelUpQueue(personalCode) {
     const api = window.BeaguLevelUp;
     const queued = (Array.isArray(state.levelUpQueue) ? state.levelUpQueue : [])
@@ -1576,7 +1578,7 @@ function mountSelfSurvey() {
     const subjectiveScore = isSubjective ? scoreSubjectiveAnswer(currentVal || "", { prompt: spec.question }) : null;
     const submitLabel = atLastStep
       ? (isSubjective
-          ? (subjectiveScore.points > 0 ? `5단계 제출하기 (+${subjectiveScore.points}개 예상)` : "건너뛰기 · 0개로 제출")
+          ? (subjectiveScore.points > 0 ? `6단계 제출하기 (+${subjectiveScore.points}개 예상)` : "건너뛰기 · 0개로 제출")
           : `${state.stage}단계 제출하기 (+${stageDef.points}개)`)
       : "다음 문항";
 
@@ -1591,7 +1593,7 @@ function mountSelfSurvey() {
       ${noticeHtml()}
       ${attentionActive ? `<div class="bss-attention-banner" id="bssAttentionBanner" role="alert" tabindex="-1"><span class="bss-attention-icon" aria-hidden="true">⚠️</span><span class="bss-attention-text">${escapeHtmlText(attentionMessage)}</span>${attentionRowCount > 0 ? `<button type="button" class="bss-attention-jump" id="bssAttentionJump">첫 누락 행으로 이동</button>` : ""}</div>` : ""}
       <div class="bss-card${attentionActive && attention.rowIndex == null ? " is-attention" : ""}">
-        <span class="bss-q-kicker">${qKey} · ${isSubjective ? "5스테이지 주관식 · " : ""}${escapeHtmlText(state.school?.school_name || "")}</span>
+        <span class="bss-q-kicker">${qKey} · ${isSubjective ? "6스테이지 주관식 · " : ""}${escapeHtmlText(state.school?.school_name || "")}</span>
         <h2 class="bss-q-title">${escapeHtmlText(spec.question)}</h2>
         ${spec.description ? `<p class="bss-q-desc">${escapeHtmlText(spec.description)}</p>` : ""}
         ${inputHtml}
@@ -1732,7 +1734,7 @@ function mountSelfSurvey() {
       persist();
       const f = feedbackBox ? paintSubjectiveFeedback(feedbackBox, value, spec.question) : buildSubjectiveFeedback(value, spec.question);
       const nextBtn = body.querySelector("#bssNextBtn");
-      if (nextBtn) nextBtn.textContent = f.points > 0 ? `5단계 제출하기 (+${f.points}개 예상)` : "건너뛰기 · 0개로 제출";
+      if (nextBtn) nextBtn.textContent = f.points > 0 ? `6단계 제출하기 (+${f.points}개 예상)` : "건너뛰기 · 0개로 제출";
     });
     body.querySelector("#bssTextarea")?.addEventListener("blur", (e) => {
       const timing = timingForSave(qKey);
@@ -1854,7 +1856,7 @@ function mountSelfSurvey() {
       state.lv0Notice = "";
       clearAttention();
       if (res && res.level_up === true) {
-        // v2.02.26 — 설문 중에는 축하 창을 띄우지 않고 모아 둔다(5단계 완료 뒤 순서대로).
+        // v2.02.26 — 설문 중에는 축하 창을 띄우지 않고 모아 둔다(6단계 완료 뒤 순서대로).
         queueLevelUp({
           from: Math.max(0, (Number(res.level) || 1) - 1),
           to: Number(res.level) || 1,
@@ -2013,7 +2015,7 @@ function mountSelfSurvey() {
       }
     });
 
-    // v2.02.26 — 설문 진행 중에는 레벨업 축하 창을 띄우지 않는다. 5단계까지 모두 마쳤을 때만
+    // v2.02.26 — 설문 진행 중에는 레벨업 축하 창을 띄우지 않는다. 6단계까지 모두 마쳤을 때만
     // 보류해 둔 축하(예: Lv.1 → Lv.2)를 차례로 연다.
     if (completedCount >= LAST_STAGE) flushLevelUpQueue(personalCode);
     body.querySelector("#bssReviewBtn")?.addEventListener("click", () => {

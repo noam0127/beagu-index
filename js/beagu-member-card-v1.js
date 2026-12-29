@@ -74,7 +74,8 @@
     SURVEY_STAGE2: '2스테이지 설문 완료',
     SURVEY_STAGE3: '3스테이지 설문 완료',
     SURVEY_STAGE4: '4스테이지 설문 완료',
-    SURVEY_STAGE5: '5스테이지 주관식 서술 보상',
+    SURVEY_STAGE5: '5스테이지 설문 완료',
+    SURVEY_STAGE6: '6스테이지 주관식 서술 보상',
     INVITE_VALID: '유효 초대 보상',
     LEGACY_LV1_GRANT: '기존 Lv.1 회원 소급',
     LEGACY_LV2_UPGRADE: '기존 Lv.1 → Lv.2 일괄 승급',
@@ -86,7 +87,6 @@
     SITE_INVITE: '사이트 입장 초대',
     STAY_CATCH: '체류 배구공 잡기 (배구공만)',
     REISSUE_LV2: '회원번호 재발급',
-    SUBJECTIVE_COMMENT: '역대 주관식 정보 댓글 보상',
   };
   // v2.02.28o: Lv.1 이상으로 올라가려면 설문 1스테이지 완료 또는 적립코드 등록(예외)이 필요하다.
   // 서버(beagu_member_level_v1 등)가 먼저 거르고, 화면은 그 결과를 그대로 보여 준다.
@@ -318,7 +318,8 @@
     const ledger = Array.isArray(summary.ledger) ? summary.ledger : [];
     const reasons = new Set(ledger.map((item) => item.reason_code || item.reason || ''));
     if (reasons.has('SURVEY_STAGE1')) out.push('📝 2026 조사 1스테이지');
-    if (reasons.has('SURVEY_STAGE5')) out.push('🎙️ 현장의 목소리');
+    // v2.02.37c(설문 6단계 분할): 6스테이지(Q51)가 주관식 「현장의 목소리」. 예전 5단계(Q51) 주관식 기록(SURVEY_STAGE5, 30점 이상)은 그대로 인정한다.
+    if (reasons.has('SURVEY_STAGE6') || ledger.some((item) => (item.reason_code || item.reason) === 'SURVEY_STAGE5' && Number(item.points ?? 0) >= 30)) out.push('🎙️ 현장의 목소리');
     if (reasons.has('COUPON_LV1')) out.push('🎟️ 적립코드 등록');
     const invites = Number(summary.referrals?.valid_count || 0);
     if (invites > 0) out.push('🤝 유효 초대 ' + invites + '명');
@@ -357,7 +358,7 @@
       const lv = Math.max(0, Math.min(3, Number(level) || 0));
       const nextThreshold = lv === 0 ? 100 : lv === 1 ? 200 : 400;
       let nextNote;
-      if (lv >= 3) nextNote = '최고 레벨(Lv.3)이에요 · 네온 회원증 디자인과 역대 주관식 정보·댓글이 열려 있어요.';
+      if (lv >= 3) nextNote = '최고 레벨(Lv.3)이에요 · 네온 회원증 디자인과 역대 주관식 정보가 열려 있어요.';
       else if (lv === 0 && earned >= 100 && !levelGateOpen(summary, level)) nextNote = 'Lv.1까지 경험치는 모았지만, 설문 1스테이지를 마치거나 적립코드를 등록해야 Lv.1이 열려요.';
       else nextNote = 'Lv.' + (lv + 1) + '까지 ' + fmt(Math.max(0, nextThreshold - earned)) + ' EXP 남았어요.';
       hintEl.textContent = '지금 Lv.' + lv + ' · 경험치(EXP) ' + fmt(earned) + ' · ' + nextNote;

@@ -590,6 +590,20 @@
     return demo;
   }
 
+  // v2.02.37c(로컬 배치 40차 · #1860 후속): 서버가 실패 사유를 message로 내려주면(예: BONUS_LIMIT_REACHED)
+  // 일반 실패 문구 대신 그 message를 그대로 보여 준다. 없으면 빈 문자열.
+  function serverReason(res) {
+    const d = res && res.data;
+    const msg = d && typeof d.message === 'string' ? d.message.trim() : '';
+    return msg ? msg.slice(0, 300) : '';
+  }
+  function bonusLimitReason(res) {
+    if (res?.data?.error === 'BONUS_LIMIT_REACHED' || serverReason(res)) {
+      return serverReason(res) || '지금은 사용할 수 없어요. 잠시 후 다시 시도해 주세요.';
+    }
+    return '';
+  }
+
   async function purchaseExtra(itemId) {
     if (state.busy) return;
     if (!state.summary) { setFeedback('회원번호로 로그인한 뒤 구매할 수 있어요.', true); return; }
@@ -624,6 +638,8 @@
         await load();
       } else if (res.status === 401 || res.data?.error === 'AUTH_REQUIRED' || res.data?.error === 'MEMBER_REQUIRED') {
         setFeedback('로그인이 만료됐어요. 회원증에서 회원번호로 다시 로그인해 주세요.', true);
+      } else if (bonusLimitReason(res)) {
+        setFeedback(bonusLimitReason(res), true);
       } else {
         setFeedback('구매하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
       }
@@ -653,6 +669,9 @@
         await load();
       } else if (res.status === 401 || res.data?.error === 'AUTH_REQUIRED' || res.data?.error === 'MEMBER_REQUIRED') {
         setFeedback('로그인이 만료됐어요. 회원증에서 회원번호로 다시 로그인해 주세요.', true);
+      } else if (bonusLimitReason(res)) {
+        setFeedback(bonusLimitReason(res), true);
+        await load();
       } else {
         setFeedback('볼리 질문권을 사용하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
       }
@@ -744,6 +763,8 @@
         setFeedback('학교를 찾을 수 없어요. 다른 학교를 검색해 주세요.', true);
       } else if (res.status === 401 || res.data?.error === 'AUTH_REQUIRED' || res.data?.error === 'MEMBER_REQUIRED') {
         setFeedback('로그인이 만료됐어요. 회원증에서 회원번호로 다시 로그인해 주세요.', true);
+      } else if (bonusLimitReason(res)) {
+        setFeedback(bonusLimitReason(res), true);
       } else {
         setFeedback('꾸미기를 적용하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
       }

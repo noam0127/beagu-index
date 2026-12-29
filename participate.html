@@ -242,7 +242,7 @@
 .survey-panel .tc-actions .tc-entry-links details.tc-points-details[open]{flex:1 1 100%}
 .survey-panel .tc-actions .tc-entry-links details.tc-points-details summary{display:inline-block}
 .survey-panel .tc-actions .tc-entry-links a.tc-google-fallback{justify-self:auto;margin:0;text-align:right}
-/* v2.02.30a #1934: 설문 보상 +N 배지 — 1단계 완료 +100 · 5단계까지 최대 +320 */
+/* v2.02.30a #1934: 설문 보상 +N 배지 — 1단계 완료 +100 · 6단계까지 최대 +320 */
 .survey-panel .tc-actions .tc-reward-line{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0}
 .beagu-reward-badge{display:inline-flex;align-items:center;gap:2px;padding:1px 7px;border-radius:999px;background:#eaf2ff;border:1px solid #b9d0f4;color:#16418a;font-size:11px;font-weight:900;line-height:1.5;white-space:nowrap;letter-spacing:-.01em}
 </style>
@@ -263,7 +263,7 @@
 <div class="tc-actions">
 <button type="button" id="referralRetry" class="tc-subtle" hidden>추천링크 다시 확인</button>
 <button type="button" id="beaguSelfSurveyStart">설문 시작</button>
-<p id="beaguSelfSurveyReward" class="tc-reward-line"><span class="beagu-reward-badge">🏐 1단계 완료 +100</span><span class="beagu-reward-badge">🏐 5단계까지 최대 +320</span></p>
+<p id="beaguSelfSurveyReward" class="tc-reward-line"><span class="beagu-reward-badge">🏐 1단계 완료 +100</span><span class="beagu-reward-badge">🏐 6단계까지 최대 +320</span></p>
 <p id="beaguSelfSurveyLv0Note" class="tc-privacy-note">회원번호 없이 설문을 시작해도 Lv.0 회원번호가 자동으로 만들어져요. 설문에서 얻는 경험치와 배구공은 그 회원번호에 쌓여요.</p>
 <p id="beaguSelfSurveyAnonymityNote" class="tc-privacy-note">입력한 학교는 학교 단위 조사 통계에 쓰이고, 응답 내용은 개인 계정과 연결하지 않습니다. 그 밖의 개인정보는 일괄 받지 않습니다.</p>
 <div class="tc-entry-links">
@@ -291,12 +291,12 @@ const id=params.get('school');if(id&&/^[A-Z0-9]{7}$/.test(id)){const a=document.
 <script src="js/beagu-school-survey-prefill-v1.js?v=20261226-v202226"></script>
 <script src="js/beagu-referral-form-config-v1.js?v=20261120-stage2"></script>
 <script src="js/beagu-referral-form-v1.js?v=20261227-v202228n"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-home-notice-public-v1.js?v=20261228-v202233d"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-home-notice-public-v1.js?v=20261230-v202237c"></script>
 <script defer src="js/beagu-measurement-v1.js?v=11402"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
 <script defer src="js/beagu-communication-court-v11406.js?v=20261227-v202228m"></script>
 <script defer src="js/beagu-pocket-court-v2.js?v=20261227-v202228l"></script>
-<script type="module" src="js/beagu-self-survey-v1.js?v=20261228-v202233b"></script>
+<script type="module" src="js/beagu-self-survey-v1.js?v=20261230-v202237c"></script>
 <script defer src="js/beagu-levelup-celebration-v1.js?v=20261226-v202228i"></script>
 <script id="tc-survey-script">
 (() => {
@@ -337,5 +337,5 @@ sync();
 })();
 </script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261228-v202233e"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261230-v202237c"></script>
 </body></html>

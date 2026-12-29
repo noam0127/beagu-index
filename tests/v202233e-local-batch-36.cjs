@@ -23,7 +23,7 @@ const toss = read('js/beagu-bolly-toss-v1.js');
 // ── #134 회원증 안내 문구 삭제 ───────────────────────────────────────────────
 check('#134 member-card 에서 「🎮 게임 · 체류는 경험치가 없어요.」 삭제', !mc.includes('게임 · 체류는 경험치가 없어요') && !mc.includes('beagu-mc-earn-note'));
 check('#134 회원증 CSS 의 .beagu-mc-earn-note 규칙 삭제', !mcCss.includes('.beagu-mc-earn-note'));
-check('#134 경험치 모으는 방법 4버튼은 그대로', mc.includes('id="memberCardExpEarn"') && mc.includes('설문 1~5스테이지') && mc.includes('동료 설문 초대') && mc.includes('동료 사이트 초대') && mc.includes('적립코드') && mc.includes('최대 +320 EXP'));
+check('#134 경험치 모으는 방법 4버튼은 그대로', mc.includes('id="memberCardExpEarn"') && mc.includes('설문 1~6스테이지') && mc.includes('동료 설문 초대') && mc.includes('동료 사이트 초대') && mc.includes('적립코드') && mc.includes('최대 +320 EXP'));
 
 // ── #2608 ① 노트북(기기) 클릭 토스 유지 · 토스 중 노트북 그림 클릭 무시 ─────────
 check('#2608① 데스크탑(노트북) pointerdown 토스 유지(배치35 #131) — touch 분기 그대로',
@@ -105,7 +105,7 @@ check('위젯 LAPTOP_SVG 도 같은 구도(MASCOT·MASCOT_MINI 공용)',
 
 // ── 캐시 키 ────────────────────────────────────────────────────────────────
 const htmlFiles = fs.readdirSync(path.join(__dirname, '..')).filter((f) => f.endsWith('.html'));
-check('캐시 키: 위젯 JS ' + KEY + ' — 45쪽', htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + KEY)).length === 45);
+check('캐시 키: 위젯 JS 20261230-v202237c — 45쪽', htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261230-v202237c')).length === 45);
 check('캐시 키: 위젯 CSS ' + KEY + ' — 위젯 JS 안 2곳(절대·상대 경로)', widget.includes('/styles/beagu-bolly-widget-v1.css?v=' + KEY) && widget.includes("'styles/beagu-bolly-widget-v1.css?v=" + KEY + "'"));
 check('캐시 키: 회원증 CSS ' + KEY + ' — member-card.html·store.html', mc.includes('styles/beagu-member-card-v1.css?v=' + KEY) && read('store.html').includes('styles/beagu-member-card-v1.css?v=' + KEY));
 check('캐시 키: 스킨 JS ' + KEY + ' — index·school-qa·store·teacher-bolly-toss + 위젯 지연 로더',
