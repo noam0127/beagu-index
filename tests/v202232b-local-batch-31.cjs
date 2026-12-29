@@ -43,8 +43,8 @@ for (const page of ['school-qa.html', 'index.html']) {
 {
   const css = read('styles/beagu-bolly-widget-v1.css');
   const w = read('js/beagu-bolly-widget-v1.js');
-  check('위젯 JS: 스킨 모듈 키 20261228-v202232b 로더 + 회원번호 찾기 스크립트 지연 로더', w.includes("const FINDER_JS_SRC = SCRIPT_SRC") && w.includes("beagu-member-finder-v1.js?v=20261228-v202232b") && w.includes('function ensureMemberFinderScript()') && w.includes('function openMemberFinderWindow(tab)'));
-  check('위젯 CSS/JS 캐시 키 20261228-v202232b', w.includes("styles/beagu-bolly-widget-v1.css?v=20261228-v202232b") && w.includes("'/styles/beagu-bolly-widget-v1.css?v=20261228-v202232b'") && !w.includes('beagu-bolly-widget-v1.css?v=20261228-v202232\'') && !w.includes('beagu-bolly-widget-v1.css?v=20261228-v202232"'));
+  check('위젯 JS: 스킨 모듈 키 20261228-v202232b 로더 + 회원번호 찾기 스크립트 지연 로더', w.includes("const FINDER_JS_SRC = SCRIPT_SRC") && w.includes("beagu-member-finder-v1.js?v=20261228-v202233b") && w.includes('function ensureMemberFinderScript()') && w.includes('function openMemberFinderWindow(tab)'));
+  check('위젯 CSS/JS 캐시 키 20261228-v202232b', w.includes("styles/beagu-bolly-widget-v1.css?v=20261228-v202233e") && w.includes("'/styles/beagu-bolly-widget-v1.css?v=20261228-v202233e'") && !w.includes('beagu-bolly-widget-v1.css?v=20261228-v202232b\'') && !w.includes('beagu-bolly-widget-v1.css?v=20261228-v202232b"'));
 
   check('② 위젯: 패널 머리 바로 아래 .beagu-bw-status-line (role=status · 기본 숨김)', w.includes('<div class="beagu-bw-status-line" id="beaguBwStatusLine" role="status" aria-live="polite" hidden></div>\n      <div class="beagu-bw-body"') && css.includes('.beagu-bw-status-line{') && css.includes('.beagu-bw-status-line::before{content:"💭"') && css.includes('.beagu-bw-status-line[hidden]{display:none!important}'));
   check('② 위젯: THINK_STAGES 4단계 + startWidgetThinking/stopWidgetThinking', w.includes("const THINK_STAGES = [['생각 중이에요', 0], ['학교 기록을 찾고 있어요', 1500], ['사실과 예상을 구별하고 있어요', 4200], ['조금 더 걸리고 있어요', 9000]];") && w.includes('function startWidgetThinking(stages)') && w.includes('function stopWidgetThinking()') && w.includes("root.classList.add('is-thinking');") && w.includes("panel.classList.add('is-thinking');"));
@@ -70,7 +70,7 @@ for (const page of ['school-qa.html', 'index.html']) {
   check('⑤ 전용 창 ②: 기존 회원번호 찾기는 옛 초대링크+같은 기기일 때만', finder.includes('② 옛 초대링크 + 같은 기기 — 기존 회원번호 찾기') && finder.includes('설문에 응했던 이 기기·브라우저</b>에서, 그때 보냈던 옛 초대링크를 함께 입력할 때만 되찾을 수 있어요.') && finder.includes("DEVICE_MISMATCH = '설문에 응했던 기기와 브라우저로 접속해 주세요.'"));
   check('⑤ 전용 창 ③: 참여 학교·시기는 새 Lv.2 회원번호 발급임을 명확히', finder.includes('③ 참여 학교·시기 — 새 Lv.2 회원번호 발급') && finder.includes('확인해서 <b>새 Lv.2 회원번호를 발급</b>해 드려요. (기존 번호를 찾는 것이 아니라 새로 발급해요.)'));
   check('⑤ 전용 창 탭 순서 DOM: Code → Legacy → School', finder.indexOf('id="beaguMfTabCode"') < finder.indexOf('id="beaguMfTabLegacy"') && finder.indexOf('id="beaguMfTabLegacy"') < finder.indexOf('id="beaguMfTabSchool"'));
-  check('⑤ 로더 키: 공지 스크립트·home 팝업·위젯 모두 finder v=20261228-v202232b', read('js/beagu-home-notice-public-v1.js').includes('js/beagu-member-finder-v1.js?v=20261228-v202232b') && read('js/beagu-member-fix-popup-v1.js').includes("const FINDER_SRC = 'js/beagu-member-finder-v1.js?v=20261228-v202232b';"));
+  check('⑤ 로더 키: 공지 스크립트·home 팝업·위젯 모두 finder v=20261228-v202232b', read('js/beagu-home-notice-public-v1.js').includes('js/beagu-member-finder-v1.js?v=20261228-v202233b') && read('js/beagu-member-fix-popup-v1.js').includes("const FINDER_SRC = 'js/beagu-member-finder-v1.js?v=20261228-v202233b';"));
 }
 
 // ── 스킨 모듈(비기본 스킨도 깜빡임·노트북) ─────────────────────────────────
@@ -78,16 +78,16 @@ for (const page of ['school-qa.html', 'index.html']) {
   const skins = read('js/beagu-bolly-skins-v1.js');
   check('스킨: 눈 .bolly-eye 그룹 + 생각 중 노트북 LAPTOP_SVG', skins.includes("return '<g class=\"bolly-eye\"><circle cx=\"47\" cy=\"59\" r=\"3.8\"") && skins.includes('var LAPTOP_SVG =') && skins.includes('ornament(s) + LAPTOP_SVG'));
   for (const p of ['school-qa.html', 'index.html', 'store.html', 'teacher-bolly-toss.html']) {
-    check(p + ': 스킨 로더 키 20261228-v202232b', read(p).includes('js/beagu-bolly-skins-v1.js?v=20261228-v202232b') && !read(p).includes('beagu-bolly-skins-v1.js?v=20261226-v202228'));
+    check(p + ': 스킨 로더 키 20261228-v202232b', read(p).includes('js/beagu-bolly-skins-v1.js?v=20261229-v202234a') && !read(p).includes('beagu-bolly-skins-v1.js?v=20261226-v202228'));
   }
 }
 
 // ── 캐시 키 ───────────────────────────────────────────────────────────────
 {
-  const withWidget = htmlFiles.filter(f => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232b'));
-  const withNotice = htmlFiles.filter(f => read(f).includes('js/beagu-home-notice-public-v1.js?v=20261228-v202232b'));
-  check('캐시 키: 위젯 JS 로더 45쪽 · 공지 스크립트 40쪽 · home 팝업 1쪽(v202233 핫픽스)', withWidget.length === 45 && withNotice.length === 40 && read('home.html').includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202233'), { withWidget: withWidget.length, withNotice: withNotice.length });
-  check('캐시 키: 옛 키(위젯 JS·공지·팝업) 남지 않음', !htmlFiles.some(f => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232"') || read(f).includes('js/beagu-home-notice-public-v1.js?v=20261228-v202232"') || read(f).includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202232"') || read(f).includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202232b"')));
+  const withWidget = htmlFiles.filter(f => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233e'));
+  const withNotice = htmlFiles.filter(f => read(f).includes('js/beagu-home-notice-public-v1.js?v=20261228-v202233d'));
+  check('캐시 키: 위젯 JS 로더 45쪽 · 공지 스크립트 40쪽 · home 팝업 1쪽(v202233 핫픽스)', withWidget.length === 45 && withNotice.length === 40 && read('home.html').includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202233b'), { withWidget: withWidget.length, withNotice: withNotice.length });
+  check('캐시 키: 옛 키(위젯 JS·공지·팝업) 남지 않음', !htmlFiles.some(f => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232b"') || read(f).includes('js/beagu-home-notice-public-v1.js?v=20261228-v202232b"') || read(f).includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202233"') || read(f).includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202232b"')));
 }
 
 console.log('PASS v202232b local batch 31 — 볼리 깜빡임·노트북·상태 요약·모바일 만화 대화창·종이비행기·회원번호 찾기 3갈래 (' + pass + ' checks, fail ' + fail + ')');

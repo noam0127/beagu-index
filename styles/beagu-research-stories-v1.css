@@ -2,16 +2,18 @@
 .tc-research-stories{min-width:0;display:grid;gap:14px;color:#243a68}
 .survey-panel .tc-research-stories p{margin:0}
 .tc-research-stories .tc-rs-intro{font-size:14px;line-height:1.8;color:#52647d;word-break:keep-all;overflow-wrap:anywhere}
-.tc-rs-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tc-rs-choice{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;min-width:0;min-height:126px;border:1px solid #dce5f1;border-radius:16px;padding:16px;background:#f7f9fe;color:#243a68;font:inherit;text-align:left;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
-.tc-rs-choice-title{font-size:17px;font-weight:800;line-height:1.5;letter-spacing:-.035em}
-.tc-rs-choice-description{font-size:12px;line-height:1.7;color:#52647d}
-.tc-rs-choice[aria-pressed="true"]{border-color:#3458c8;background:#3458c8;color:#fff;box-shadow:0 4px 12px rgba(52,88,200,.13)}
-.tc-rs-choice[aria-pressed="true"] .tc-rs-choice-description{color:#edf2ff}
-.tc-rs-choice:hover{border-color:#3458c8}
-.tc-rs-years{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:5px;background:#edf2fa;border-radius:12px}
-.tc-rs-years button{min-height:44px;min-width:0;border:1px solid transparent;border-radius:8px;background:transparent;color:#52647d;font:inherit;font-size:14px;font-weight:750;cursor:pointer;font-variant-numeric:tabular-nums}
-.tc-rs-years button[aria-pressed="true"]{background:#fff;color:#294eb8;border-color:#dbe4f5;box-shadow:0 2px 6px rgba(30,58,101,.06)}
+/* v2.02.33d(#132): 선택 항목 UI를 과거 조사 탭·연도 버튼(.tc-ha-tabs·.tc-ha-years)과 같게 통일 */
+.tc-rs-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:4px;margin-inline:auto;background:#eef2f9;border-radius:12px}
+.tc-rs-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:44px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;border:0;border-radius:8px;padding:6px 8px;background:transparent;color:#52647d;font:inherit;font-size:13px;font-weight:700;text-align:center;cursor:pointer}
+.tc-rs-choice-title{font-size:13px;font-weight:700;line-height:1.45;letter-spacing:0}
+.tc-rs-choice-description{font-size:11px;font-weight:600;line-height:1.5;color:#6b7b95}
+.tc-rs-choice[aria-pressed="true"]{background:#3458c8;color:#fff}
+.tc-rs-choice[aria-pressed="true"] .tc-rs-choice-description{color:#dbe6ff}
+.tc-rs-choice:hover{background:#e2eaf8}
+.tc-rs-choice[aria-pressed="true"]:hover{background:#3458c8}
+.tc-rs-years{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.tc-rs-years button{min-width:76px;min-height:44px;padding:8px 14px;border:1px solid #dce5f1;border-radius:10px;background:#fff;color:#405779;font:inherit;font-size:14px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums}
+.tc-rs-years button[aria-pressed="true"]{color:#fff;background:#3458c8;border-color:#3458c8}
 .tc-research-stories .tc-rs-status{font-size:12px;line-height:1.7;color:#60718c}
 .tc-rs-body{display:grid;gap:12px;min-width:0}
 .tc-ha-body .tc-rs-heading{margin:0;font-size:18px;line-height:1.6;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}

@@ -275,11 +275,14 @@ function mountOverview(host,kind,directory){
   detail.replaceChildren(el('h3','',medals[pick].label+' · '+(all?'전체 목록':kind==='national'?'대한민국':'랜덤 대표 최대 10곳')));
   if(!selected.length){detail.append(el('p','honor-status','해당 훈장 보유 기관 없음 (0곳)'));return;}
   // Ten-place lists start folded like the school lists; expanding is in place.
+  // v2.02.33d(석담님 지시 #128): 「…명단 펼쳐보기」 문장 대신, 상자 모양 토글(펼치기 ▾ / 접기 ▴)로 명단을 연다.
   const body=el('details','region-honor-fold'),summary=el('summary','region-honor-fold-summary');
   const label=all?'전체 목록 명단':kind==='national'?'대한민국 명단':'랜덤 대표 최대 10곳 명단';
-  const paint=()=>{summary.textContent=label+(body.open?' 접기':' 펼쳐보기');};
+  const text=el('span','region-honor-fold-label',label),toggleBox=el('span','region-honor-fold-toggle'),toggleText=el('span','region-honor-fold-toggle-text','펼치기'),chev=el('span','region-honor-fold-chevron','▾');
+  toggleBox.setAttribute('aria-hidden','true');toggleBox.append(toggleText,chev);
+  const paint=()=>{body.dataset.open=body.open?'1':'0';toggleText.textContent=body.open?'접기':'펼치기';};
   body.open=open;body.addEventListener('toggle',()=>{open=body.open;paint();});
-  body.append(summary);paint();detail.append(body);
+  body.append(summary);summary.append(text,toggleBox);paint();detail.append(body);
   const buttons=el('div','region-honor-grades'),shuffle=el('button','','다시 뽑기'),toggle=el('button','',all?'랜덤 대표':'전체 보기');
   shuffle.type=toggle.type='button';shuffle.addEventListener('click',()=>{all=false;page=0;sampled=randomTen(selected);draw();});toggle.addEventListener('click',()=>{all=!all;page=0;draw();});
   if(selected.length>1)buttons.append(shuffle,toggle);body.append(buttons);

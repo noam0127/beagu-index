@@ -3,7 +3,7 @@
 if(window.self!==window.top)return;
 const by=id=>document.getElementById(id),common=by("beaguHomeNoticeBody"),tier=by("beaguTierNotice"),label=by("beaguTierNoticeLabel"),body=by("beaguTierNoticeBody"),error=by("beaguNoticeError"),section=common?.closest("[data-notice-state]");if(!section||!tier||!label||!body||!error)return;
 const endpoint=SUPABASE_URL+"/functions/v1/beagu-notice-audience-v1",key="beagu-level-session-v1",freshMs=30000;let generation=0,controller,pending=null,freshUntil=0,freshToken="",freshLevel=null;
-const token=()=>{try{return localStorage.getItem(key)||""}catch{return ""}};
+const token=()=>{try{return localStorage.getItem(key)||localStorage.getItem("beagu-member-login-session-v2")||""}catch{return ""}};
 function clear(){common.textContent="";body.textContent="";label.textContent="";common.hidden=tier.hidden=error.hidden=true;section.hidden=false;error.textContent="공지사항 확인 중";error.hidden=false;section.dataset.noticeState="loading";}
 function invalidate(){++generation;controller?.abort();pending=null;freshUntil=0;freshToken="";freshLevel=null;clear();}
 function refresh(force=false){
@@ -23,7 +23,7 @@ function refresh(force=false){
 // 나머지 글자는 그대로 텍스트 노드다(HTML 주입 없음 · 링크가 없으면 예전처럼 textContent).
 const NOTICE_LINK=/\[([^\[\]\n]{1,60})\]\((beagu:[a-z-]+)\)/g;
 let finderLoader=null;
-function openMemberFinder(){if(window.BeaguMemberFinder){try{window.BeaguMemberFinder.open();}catch(_){}return;}if(!finderLoader){finderLoader=document.createElement("script");finderLoader.src="js/beagu-member-finder-v1.js?v=20261228-v202232b";finderLoader.defer=true;finderLoader.setAttribute("data-beagu-member-finder","1");finderLoader.onload=function(){if(window.BeaguMemberFinder)window.BeaguMemberFinder.open();};document.head.appendChild(finderLoader);}else setTimeout(openMemberFinder,120);}
+function openMemberFinder(){if(window.BeaguMemberFinder){try{window.BeaguMemberFinder.open();}catch(_){}return;}if(!finderLoader){finderLoader=document.createElement("script");finderLoader.src="js/beagu-member-finder-v1.js?v=20261228-v202233b";finderLoader.defer=true;finderLoader.setAttribute("data-beagu-member-finder","1");finderLoader.onload=function(){if(window.BeaguMemberFinder)window.BeaguMemberFinder.open();};document.head.appendChild(finderLoader);}else setTimeout(openMemberFinder,120);}
 function ensureNoticeLinkStyle(){if(document.getElementById("beaguNoticeLinkStyle"))return;const st=document.createElement("style");st.id="beaguNoticeLinkStyle";st.textContent=".beagu-notice-link{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;font-weight:800;color:#1d4ed8!important;text-decoration:underline;text-underline-offset:2px;cursor:pointer;display:inline}.beagu-notice-link:focus-visible{outline:2px solid #2563eb;outline-offset:2px}";document.head.appendChild(st);}
 function paintNotice(node,text){if(!NOTICE_LINK.test(text)){node.textContent=text;return;}NOTICE_LINK.lastIndex=0;ensureNoticeLinkStyle();const frag=document.createDocumentFragment();let last=0,m;while((m=NOTICE_LINK.exec(text))){if(m.index>last)frag.appendChild(document.createTextNode(text.slice(last,m.index)));const b=document.createElement("button");b.type="button";b.className="beagu-notice-link";b.textContent=m[1];const act=m[2];b.addEventListener("click",()=>{if(act==="beagu:member-finder")openMemberFinder();});frag.appendChild(b);last=m.index+m[0].length;}if(last<text.length)frag.appendChild(document.createTextNode(text.slice(last)));node.replaceChildren(frag);}
 async function load(){

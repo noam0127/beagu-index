@@ -105,7 +105,7 @@ if(column){
 }
 
 let sourceContext,ctx=null,serial=0,key='',invalidated=false,pendingDirectory=null,input=null,rows=[],cursor=0,busy=false,controller=null,io=null,observeFrame=null,activeEdition=null,publicHistory=null,historyRead=null;
-const token=()=>{try{return localStorage.getItem('beagu-level-session-v1')||'';}catch{return '';}};
+const token=()=>{try{return localStorage.getItem('beagu-level-session-v1')||localStorage.getItem('beagu-member-login-session-v2')||'';}catch{return '';}};
 const contextNow=()=>typeof sourceContext==='function'?sourceContext():ctx;
 function verifiedLevel(c){return !invalidated&&!doc.hidden&&[1,2].includes(c?.level)&&/^[a-f0-9]{64}$/.test(c.token||'')&&token()===c.token?c.level:0;}
 function stopObserving(){io?.disconnect();io?.takeRecords?.();if(observeFrame!==null){root.cancelAnimationFrame(observeFrame);observeFrame=null;}}
@@ -380,7 +380,7 @@ root.BeaguSchoolDiscovery=Object.freeze({update(readContext){sourceContext=readC
 for(const event of ['beagu:participation-logged-out','beagu:level-state-change'])root.addEventListener(event,()=>{invalidate();void refresh();});
 root.addEventListener('pagehide',suspend);
 root.addEventListener('beagu:level-state-updated',e=>{const c=contextNow(),level=Number(e.detail?.level);if(e.detail?.status==='error'||level===0||([1,2].includes(level)&&level<(c?.level||0))){invalidate();void refresh();}});
-root.addEventListener('storage',e=>{if(e.key==='beagu-level-session-v1'||e.key===null){invalidate();void refresh();}});
+root.addEventListener('storage',e=>{if(e.key==='beagu-level-session-v1'||e.key==='beagu-member-login-session-v2'||e.key===null){invalidate();void refresh();}});
 doc.addEventListener('visibilitychange',()=>{if(doc.hidden)suspend();else if(sourceContext)void refresh();});
 root.addEventListener('pageshow',()=>{if(sourceContext)void refresh();});
 })();

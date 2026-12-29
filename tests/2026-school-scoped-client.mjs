@@ -145,7 +145,7 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   const part=search.slice(search.indexOf('  const pendingSignedReads='),search.indexOf("  $('loginForm').addEventListener"));
   const held=deferred();
   const ctx=vm.createContext({fetch:()=>held.promise,window:{},localStorage:{getItem:()=> 'fixture-session'},console,Promise,Map,Set,Error,JSON,Number,String,Math,setTimeout});
-  vm.runInContext("let serial=1,authGeneration=1,viewerTier=1,session='fixture-session',key='fixture',base='endpoint';"+part+";globalThis.changeTier=()=>{viewerTier=2;};",ctx);
+  vm.runInContext("let serial=1,authGeneration=1,viewerTier=1,session='fixture-session',key='fixture',memberKey='member',storedToken=()=>localStorage.getItem(key)||localStorage.getItem(memberKey)||'',base='endpoint';"+part+";globalThis.changeTier=()=>{viewerTier=2;};",ctx);
   const reading=ctx.api('school',{schoolId:id,scope:'latest'},1);ctx.changeTier();
   held.resolve({ok:true,status:200,json:async()=>latest()});
   await assert.rejects(reading,error=>error.stale===true,'view-level changes invalidate a response even without an auth event');
@@ -267,7 +267,7 @@ for(const change of [f=>{f.state.school={school_id:'7761039'};},f=>{f.state.tier
   const search=readFileSync(new URL('../js/level-search.js',import.meta.url),'utf8');
   const part=search.slice(search.indexOf('  function showDetails('),search.indexOf('  function render(list',search.indexOf('  function showDetails(')));
   const held=deferred();
-  const ctx=vm.createContext({make,serial:1,authGeneration:1,session:'fixture-session',key:'fixture',localStorage:{getItem:()=> 'fixture-session'},window:{},YEARS:[2023,2024,2025,2026],loaded:held.promise,
+  const ctx=vm.createContext({make,serial:1,authGeneration:1,session:'fixture-session',key:'fixture',memberKey:'member',storedToken:()=>'fixture-session',localStorage:{getItem:()=> 'fixture-session'},window:{},YEARS:[2023,2024,2025,2026],loaded:held.promise,
     URLSearchParams,location:{search:''},historicalPresenceByYear:{},historicalPresenceReady:held.promise,valid2026:v=>typeof v==='number'&&v>=0&&v<=100,
     asPublicPercentiles:()=>[1,2,3],yearlyPercentileHistory:()=>make('section','beagu-yearly-percentiles'),current2026:new Map([[id,{status:'published'}]]),approved2026Views:syncs,
     renderYear:(_host,year,rows,_pv,_id,modes,_school,_comparison,status,_selections,results)=>draws.push({year,rows,modes,status,results}),

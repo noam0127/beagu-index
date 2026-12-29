@@ -1,13 +1,13 @@
-/* v2.02.28n · 사이트 입장 초대(?site_ref=CODE) 첫 방문 기록
- * https://baeguindex.com/?site_ref=CODE 로 들어오면 beagu-level-api site_visit 을 1회 호출한다.
- * - localStorage 로 기기 중복 전송을 막는다(이 기기에서 이미 보낸 코드는 다시 보내지 않음 · 최근 20개).
+/* v2.02.28n · 사이트 입장 초대(?site_ref=CODE) 방문 기록
+ * https://baeguindex.com/?site_ref=CODE 로 들어오면 beagu-level-api site_visit 을 호출한다.
+ * v2.02.33c(로컬 배치 34차 · 석담님 지시 #120): 홍보 확산 방지 장치(기기 중복 전송 차단 · 방문자 1명 1회) 철회 —
+ * - localStorage 의 '이미 보낸 코드' 기억(기기 중복 차단)을 없애고 들어올 때마다 보낸다.
  * - 자동화/테스트 브라우저(navigator.webdriver)와 형식이 맞지 않는 코드는 조용히 무시한다.
- * - 실패해도 화면·대화를 막지 않는다. 적립·자기 초대·방문자 중복 차단의 권위는 서버다.
+ * - 실패해도 화면·대화를 막지 않는다.
  */
 (() => {
   'use strict';
   const API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
-  const SEEN_KEY = 'beagu-site-ref-sent-v1';
   const VISITOR_KEY = 'beagu-site-visit-token-v1';
   const CODE_RE = /^[A-HJ-NP-Z2-9]{10}$/;
   const HEX64 = /^[a-f0-9]{64}$/;
@@ -35,20 +35,6 @@
     try { localStorage.setItem(VISITOR_KEY, made); } catch (_) {}
     return made;
   }
-  function sentList() {
-    try {
-      const raw = localStorage.getItem(SEEN_KEY);
-      const list = raw ? JSON.parse(raw) : [];
-      return Array.isArray(list) ? list.filter((c) => typeof c === 'string' && CODE_RE.test(c)) : [];
-    } catch (_) { return []; }
-  }
-  function markSent(code) {
-    try {
-      const next = sentList().slice(-19);
-      next.push(code);
-      localStorage.setItem(SEEN_KEY, JSON.stringify(next));
-    } catch (_) {}
-  }
   function sessionToken() {
     try {
       const token = localStorage.getItem('beagu-level-session-v1') || localStorage.getItem('beagu-member-login-session-v2') || '';
@@ -58,8 +44,6 @@
 
   const code = siteRefCode();
   if (!code) return;
-  if (sentList().includes(code)) return;
-  markSent(code);
   const headers = { 'Content-Type': 'application/json' };
   const token = sessionToken();
   if (token) headers['X-Beagu-Session'] = token;

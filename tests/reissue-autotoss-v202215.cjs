@@ -44,7 +44,7 @@ check('toss css has end + restart button styles', tossCss.includes('.toss-end {'
 // ── 2. 기본대화 페이지 — 단일 토스 게임 관리자 · 직접 요청 · 재발급 대기 연동 ──────
 for (const file of pages) {
   const html = read(file);
-  check(file + ' loads toss v202219 css/js', html.includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && html.includes('js/beagu-bolly-toss-v1.js?v=20261228-v202232'));
+  check(file + ' loads toss v202219 css/js', html.includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && html.includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233d'));
   const m = html.match(/<script>\n"use strict";([\s\S]*?)<\/script>/);
   check(file + ' inline app found', !!m);
   const js = m[1];
@@ -63,7 +63,7 @@ for (const file of pages) {
     'function showMemberLostPendingResult(el, card, data, duplicate)',
     'function feedbackAutoNote(note)',
     'const MEMBER_LOST_POLL_MS = 2500;',
-    'tossGameOpen({ mode: "wait", label: "답이 도착할 때까지 볼리 토스! 「종료하기」로 닫을 수 있어요" })',
+    'tossGameOpen({ mode: "wait", label: "볼리가 생각하는 동안 볼리가 떨어지지 않게 토스해주세요" })',
     'tossGameOpen({ mode: "manual", label: "끝내려면 오른쪽 위 「종료하기」를 눌러요" })',
     'tossGameOpen({ mode: "lost", label: "설문 참여를 확인하고 있어요 — 끝내려면 「종료하기」" })',
     '「종료하기」',
@@ -84,7 +84,7 @@ for (const file of pages) {
   check(file + ' game intent escapes before Edge ask', iUser > 0 && iIntent > iUser && iAsk > iIntent);
   check(file + ' game intent opens manual toss and resets composer', js.includes('openManualTossInChat();\n    sending = false;'));
   check(file + ' lost card starts toss while submitting', js.includes('// v2.02.19: 접수·확인을 기다리는 동안 하나뿐인 배구 토스 게임 창을 쓴다. 결과가 와도 게임은 끊지 않는다.\n    startLostToss();'));
-  check(file + ' pending wait auto-opens toss inside startPendingStages', js.includes('tossGameOpen({ mode: "wait", label: "답이 도착할 때까지 볼리 토스! 「종료하기」로 닫을 수 있어요" });\n  const stop = () => { timers.forEach(clearTimeout); };'));
+  check(file + ' pending wait auto-opens toss inside startPendingStages', js.includes('tossGameOpen({ mode: "wait", label: "볼리가 생각하는 동안 볼리가 떨어지지 않게 토스해주세요" });\n  const stop = () => { timers.forEach(clearTimeout); };'));
   // 답이 도착해도 게임을 끝내지 않는다(exit 없음) — 대기 표시만 끝낸다.
   check(file + ' answer arrival keeps the toss game (no exit)', js.includes('tossGameWaitDone();\n    stopPendingStages();\n    pending.remove();') && !js.includes('stopPendingStages.exit'));
   // v2.02.28: 새 회원번호가 발급돼도 결과 카드가 보이도록 게임 오버레이를 닫는다(강제 exit 대신 finish → 볼리 귀환 애니메이션).
@@ -116,17 +116,17 @@ for (const token of [
 ]) check('widget has ' + token.slice(0, 46), widget.includes(token));
 check('widget game intent escapes before askBolly', widget.indexOf('if (tossGameIntentText(text)) {') > 0 && widget.indexOf('if (tossGameIntentText(text)) {') < widget.indexOf('await askBolly(text, botMsg, gen);'));
 check('widget no longer ends toss on answer or result', !widget.includes('finishWidgetToss') && !widget.includes('syncWidgetToss'));
-check('widget toss engine/css cache v202219', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202232') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202232'));
+check('widget toss engine/css cache v202219', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202233d') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233e'));
 check('widget css has issued result + toss host styles', widgetCss.includes('.beagu-bw-issued-head') && widgetCss.includes('.beagu-bw-toss-host{') && widgetCss.includes('.beagu-bw-toss-host .beagu-bw-toss-slot{'));
 {
   let c = 0;
-  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261228-v202232')) c += 1;
+  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261228-v202233e')) c += 1;
   check('45 pages carry v202219 widget key', c === 45); // v2.02.28f 41→43 · v2.02.28l participate 44 · v2.02.30d teacher-bolly-toss 45
   let old = 0;
   for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-widget-v1.js?v=20261225-v202215')) old += 1;
   check('no page keeps v202215 widget key', old === 0);
   let oldToss = 0;
-  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-toss-v1.js?v=20261225-v202215') || read(f).includes('beagu-bolly-toss-v1.js?v=20261228-v202232') === false && read(f).includes('beagu-bolly-toss-v1.js')) oldToss += 1;
+  for (const f of fs.readdirSync(root).filter((x) => x.endsWith('.html'))) if (read(f).includes('beagu-bolly-toss-v1.js?v=20261225-v202215') || read(f).includes('beagu-bolly-toss-v1.js?v=20261228-v202233d') === false && read(f).includes('beagu-bolly-toss-v1.js')) oldToss += 1;
   check('pages with toss engine all use v202219', oldToss === 0);
 }
 

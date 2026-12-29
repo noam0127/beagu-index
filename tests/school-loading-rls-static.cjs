@@ -124,6 +124,7 @@ const createProtectedSearch=new Function('state','searchCard','historyNode',`
   let current2026=new Map(),visiblePageSchools=[],historicalPresenceByYear={},publicIndex=new Map(),publicStaticAvailable=false,publicLoadError=false;
   let officialBasicsIndex=new Map(),honorBatchGeneration=0;
   const LIMIT=20,localStorage={getItem:()=>state.token},document={hidden:false},performance={now:()=>0};
+  const memberKey='member',storedToken=()=>localStorage.getItem(key)||localStorage.getItem(memberKey)||'';
   const host={querySelectorAll:()=>state.cards},nodes={searchPanel:{hidden:false},searchInput:{value:'테스트'},resultCount:{},pager:{},results:host};
   const $=id=>nodes[id],console={warn(){},error:err=>{throw err;}};
   const BeaguPublic={buildIndex:data=>new Map([[state.school.school_id,{percentiles:data.percentiles}]])};

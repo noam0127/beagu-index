@@ -562,14 +562,12 @@
         copyInviteBtn.hidden = false;
         copyInviteBtn.disabled = false;
         copyInviteBtn.textContent = '설문 초대 링크 복사';
-      } else if (level >= 1) {
+      } else {
+        // v2.02.33c(로컬 배치 34차 #117·#120): 초대 조건 철회 — 회원번호가 있으면 Lv.0부터 누구나 만들 수 있다.
         inviteLink.hidden = true;
         copyInviteBtn.hidden = false;
         copyInviteBtn.disabled = false;
         copyInviteBtn.textContent = '설문 초대 링크 만들기';
-      } else {
-        inviteLink.hidden = true;
-        copyInviteBtn.hidden = true;
       }
     }
     if (siteInviteLink && copySiteInviteBtn) {
@@ -579,14 +577,11 @@
         copySiteInviteBtn.hidden = false;
         copySiteInviteBtn.disabled = false;
         copySiteInviteBtn.textContent = '사이트 초대 링크 복사';
-      } else if (level >= 1) {
+      } else {
         siteInviteLink.hidden = true;
         copySiteInviteBtn.hidden = false;
         copySiteInviteBtn.disabled = false;
         copySiteInviteBtn.textContent = '사이트 초대 링크 만들기';
-      } else {
-        siteInviteLink.hidden = true;
-        copySiteInviteBtn.hidden = true;
       }
     }
   }
@@ -771,7 +766,7 @@
           state.referralCode = code;
           paintInvite(state.level);
         } else {
-          inviteFeedback.textContent = '설문 초대 링크는 Lv.1(배구공 100개)부터 만들 수 있어요.';
+          inviteFeedback.textContent = '설문 초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
           copyInviteBtn.disabled = false;
           return;
         }
@@ -800,9 +795,7 @@
           state.siteInviteCode = code;
           paintInvite(state.level);
         } else {
-          siteInviteFeedback.textContent = String(res.data?.error || '') === 'LV1_REQUIRED'
-            ? '사이트 초대 링크는 Lv.1(배구공 100개)부터 만들 수 있어요.'
-            : '사이트 초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
+          siteInviteFeedback.textContent = '사이트 초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
           copySiteInviteBtn.disabled = false;
           return;
         }

@@ -1,0 +1,185 @@
+/* v2.02.33b(로컬 배치 33차) · 피드카드 은은한 꾸미기 (리본 / 반짝임 / 샴페인 골드 · 모두의 피드 7일)
+ * - 2차 은은한 시안(attachments/2026-12-28/card-deco-preview-subtle.png) 기준:
+ *   ① 은은한 리본: 흰 카드 유지 + 왼쪽 위 모서리에 얇은 파스텔 새틴 띠 + 아주 연한 테두리 톤
+ *   ② 은은한 반짝임: 학교명 왼쪽 작은 4각 별 포인트 1개 + 얇은 빛 결 테두리(4초 간격 은은한 빛 스침)
+ *   ③ 은은한 샴페인 골드: ①+②를 낮춘 톤으로 함께
+ * - 카드 상자 자체(피드카드 · 기본카드 · 상세카드)에 data-card-deco 가 붙고, CSS 가 모양을 그린다.
+ *   텍스트 이모지가 아니라 배경·테두리·의사요소 그래픽만 쓴다.
+ */
+
+/* 1) 공통 상자 */
+html body [data-card-deco]{
+  position:relative!important;
+  overflow:hidden!important;
+  isolation:isolate;
+}
+html body [data-card-deco] > .beagu-card-deco{
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  z-index:2;
+  overflow:hidden;
+}
+
+/* 2) 은은한 리본 — 왼쪽 위 모서리에 얇은 파스텔 새틴 띠 */
+html body [data-card-deco="feed_deco_ribbon"],
+html body [data-card-deco="feed_deco_gold"]{
+  border-color:#ecdcdf!important;
+  box-shadow:0 0 0 1px rgba(214,178,186,.14), 0 2px 8px rgba(40,60,90,.05)!important;
+}
+html body [data-card-deco="feed_deco_ribbon"] > .beagu-card-deco::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  width:54px;
+  height:54px;
+  background:linear-gradient(135deg,
+    rgba(255,255,255,0) 0 9%,
+    #efd6db 9% 11%,
+    #e3c2c9 11% 18%,
+    #f3e1e5 18% 20.5%,
+    #e7cad0 20.5% 25%,
+    #efd6db 25% 26.5%,
+    rgba(255,255,255,0) 26.5% 100%);
+  opacity:.92;
+}
+
+/* 3) 은은한 반짝임 — 얇은 빛 결 테두리 + 학교명 왼쪽 작은 4각 별 포인트 1개 */
+html body [data-card-deco="feed_deco_sparkle"],
+html body [data-card-deco="feed_deco_gold"]{
+  border-color:#d6def2!important;
+  box-shadow:0 0 0 1px rgba(178,196,238,.30), 0 2px 10px rgba(150,175,235,.12)!important;
+}
+html body [data-card-deco="feed_deco_sparkle"] > .beagu-card-deco,
+html body [data-card-deco="feed_deco_gold"] > .beagu-card-deco{
+  box-shadow:inset 0 0 0 1px rgba(186,201,240,.55), inset 0 0 14px rgba(196,210,246,.28);
+}
+/* 4초 간격으로 은은한 빛이 스르르 지나간다 */
+html body [data-card-deco="feed_deco_sparkle"] > .beagu-card-deco::after,
+html body [data-card-deco="feed_deco_gold"] > .beagu-card-deco::after{
+  content:"";
+  position:absolute;
+  top:-20%;
+  bottom:-20%;
+  left:-45%;
+  width:38%;
+  background:linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.62) 50%, rgba(255,255,255,0) 100%);
+  transform:translateX(0) skewX(-12deg);
+  opacity:0;
+  animation:beaguCardDecoGlow 4s ease-in-out infinite;
+  animation-delay:1.2s;
+}
+
+/* 4) 학교명 왼쪽 작은 4각 별 포인트 (피드카드 · 기본카드 공통 .beagu-feed-name, 상세카드 #schoolName) */
+html body [data-card-deco="feed_deco_sparkle"] .beagu-feed-name::before,
+html body [data-card-deco="feed_deco_gold"] .beagu-feed-name::before,
+html body [data-card-deco="feed_deco_sparkle"] #schoolName::before,
+html body [data-card-deco="feed_deco_gold"] #schoolName::before,
+html body [data-card-deco="feed_deco_sparkle"] .beagu-card-deco-preview-name::before,
+html body [data-card-deco="feed_deco_gold"] .beagu-card-deco-preview-name::before{
+  content:"";
+  display:inline-block;
+  width:11px;
+  height:11px;
+  margin:0 6px 1px 0;
+  vertical-align:-1px;
+  background:linear-gradient(135deg,#bccdf3 0%,#e6edfc 60%,#c9d8f6 100%);
+  clip-path:polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+}
+html body [data-card-deco="feed_deco_gold"] .beagu-feed-name::before,
+html body [data-card-deco="feed_deco_gold"] #schoolName::before,
+html body [data-card-deco="feed_deco_gold"] .beagu-card-deco-preview-name::before{
+  background:linear-gradient(135deg,#d9c184 0%,#f6ecd0 60%,#e0cb93 100%);
+}
+
+/* 5) 은은한 샴페인 골드 조합 — 리본을 낮은 채도 골드로, 테두리도 따뜻한 톤으로 */
+html body [data-card-deco="feed_deco_gold"]{
+  border-color:#eadfc4!important;
+  box-shadow:0 0 0 1px rgba(214,190,130,.26), 0 2px 10px rgba(210,185,120,.12)!important;
+}
+html body [data-card-deco="feed_deco_gold"] > .beagu-card-deco{
+  box-shadow:inset 0 0 0 1px rgba(216,194,140,.55), inset 0 0 14px rgba(226,206,156,.26);
+}
+html body [data-card-deco="feed_deco_gold"] > .beagu-card-deco::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  width:54px;
+  height:54px;
+  background:linear-gradient(135deg,
+    rgba(255,255,255,0) 0 9%,
+    #f4ead0 9% 11%,
+    #e4d2a4 11% 18%,
+    #f8f0dc 18% 20.5%,
+    #e7d4a6 20.5% 25%,
+    #f4ead0 25% 26.5%,
+    rgba(255,255,255,0) 26.5% 100%);
+  opacity:.92;
+}
+
+@keyframes beaguCardDecoGlow{
+  0%{opacity:0;transform:translateX(0) skewX(-12deg)}
+  8%{opacity:.9}
+  32%{opacity:0;transform:translateX(430%) skewX(-12deg)}
+  100%{opacity:0;transform:translateX(430%) skewX(-12deg)}
+}
+@media (prefers-reduced-motion: reduce){
+  html body [data-card-deco] > .beagu-card-deco::after{animation:none!important;opacity:0!important}
+}
+
+/* 스토어 미리보기 카드 — 카드 상자 자체에 꾸미기가 입혀진 모습(2차 은은한 시안과 같은 결) */
+html body .beagu-card-deco-preview{
+  position:relative!important;
+  overflow:hidden!important;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  width:100%;
+  padding:15px 18px 14px;
+  border:1px solid #d9e2ef;
+  border-radius:14px;
+  background:#fff;
+  text-align:left;
+}
+html body .beagu-card-deco-preview .beagu-card-deco-preview-name{display:block;padding-left:2px;font-size:17px;font-weight:800;letter-spacing:-.03em;color:#183153;line-height:1.35}
+html body .beagu-card-deco-preview .beagu-card-deco-preview-sub{font-size:12px;font-weight:650;color:#61738c}
+
+/* 6) 기존 피드카드·상세카드의 !important 테두리/그림자 규칙을 이기도록 같은 계열 선택자로 덮어쓴다.
+ *    · 피드카드: 왼쪽 4px 학교 색 띠는 그대로 두고 나머지 세 변만 은은한 톤으로(리본 로즈 / 빛 결 블루 / 샴페인 골드).
+ *    · 상세카드(#reportSchoolBasics.school-hero[data-card-layout]): 네 변 모두 은은한 톤. */
+html body.beagu-ui-page:is(.beagu-minimal-home,.beagu-page-report,.beagu-page-search,.beagu-page-lv1,.recent-page) :is(#beaguUnifiedCards,#reportSimilarSchools,#reportNearbySchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .school-card.beagu-feed-card[data-card-deco="feed_deco_ribbon"],
+html body.beagu-ui-page:is(.beagu-minimal-home,.beagu-page-report,.beagu-page-search,.beagu-page-lv1,.recent-page) :is(#beaguUnifiedCards,#reportSimilarSchools,#reportNearbySchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .school-card.beagu-feed-card[data-card-deco="feed_deco_gold"]{
+  border-top-color:#ecdcdf!important;
+  border-right-color:#ecdcdf!important;
+  border-bottom-color:#ecdcdf!important;
+  box-shadow:0 0 0 1px rgba(214,178,186,.16), 0 2px 8px rgba(40,60,90,.05)!important;
+}
+html body.beagu-ui-page:is(.beagu-minimal-home,.beagu-page-report,.beagu-page-search,.beagu-page-lv1,.recent-page) :is(#beaguUnifiedCards,#reportSimilarSchools,#reportNearbySchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .school-card.beagu-feed-card[data-card-deco="feed_deco_sparkle"],
+html body.beagu-ui-page:is(.beagu-minimal-home,.beagu-page-report,.beagu-page-search,.beagu-page-lv1,.recent-page) :is(#beaguUnifiedCards,#reportSimilarSchools,#reportNearbySchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .school-card.beagu-feed-card[data-card-deco="feed_deco_gold"]{
+  border-top-color:#d6def2!important;
+  border-right-color:#d6def2!important;
+  border-bottom-color:#d6def2!important;
+  box-shadow:0 0 0 1px rgba(178,196,238,.32), 0 2px 10px rgba(150,175,235,.12)!important;
+}
+html body.beagu-ui-page:is(.beagu-minimal-home,.beagu-page-report,.beagu-page-search,.beagu-page-lv1,.recent-page) :is(#beaguUnifiedCards,#reportSimilarSchools,#reportNearbySchools,#beaguRegionPersonalFeed,#beaguRegionDetailTabContent,.my-records-grid) .school-card.beagu-feed-card[data-card-deco="feed_deco_gold"]{
+  border-top-color:#eadfc4!important;
+  border-right-color:#eadfc4!important;
+  border-bottom-color:#eadfc4!important;
+  box-shadow:0 0 0 1px rgba(214,190,130,.28), 0 2px 10px rgba(210,185,120,.12)!important;
+}
+html body.beagu-page-report #main-content #mainContent #reportSchoolBasics.school-hero[data-card-layout][data-card-deco="feed_deco_ribbon"]{
+  border-color:#ecdcdf!important;
+  box-shadow:0 0 0 1px rgba(214,178,186,.16), 0 2px 8px rgba(40,60,90,.05)!important;
+}
+html body.beagu-page-report #main-content #mainContent #reportSchoolBasics.school-hero[data-card-layout][data-card-deco="feed_deco_sparkle"]{
+  border-color:#d6def2!important;
+  box-shadow:0 0 0 1px rgba(178,196,238,.32), 0 2px 10px rgba(150,175,235,.12)!important;
+}
+html body.beagu-page-report #main-content #mainContent #reportSchoolBasics.school-hero[data-card-layout][data-card-deco="feed_deco_gold"]{
+  border-color:#eadfc4!important;
+  box-shadow:0 0 0 1px rgba(214,190,130,.28), 0 2px 10px rgba(210,185,120,.12)!important;
+}

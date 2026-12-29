@@ -247,7 +247,7 @@ const gateElements=Object.fromEntries([
 const gateEvents=[];
 let returnedLevel=0;
 const gateFetchCalls=[];
-let storedGateToken='';const gateStorage=new Map();
+let storedGateToken='';let storedGateMemberToken='';const gateStorage=new Map(); // v2.02.33c: 두 저장 키
 const gateWindow={
   addEventListener(){},
   dispatchEvent(event){gateEvents.push(event.type);}
@@ -258,9 +258,11 @@ runInNewContext(challengeGate,{
   window:gateWindow,
   Event:class{constructor(type){this.type=type;}},
   localStorage:{
-    getItem(key){assert.equal(key,'beagu-level-session-v1');return storedGateToken||null;},
+    getItem(key){assert.ok(key==='beagu-level-session-v1'||key==='beagu-member-login-session-v2','unexpected storage key '+key);
+      return (key==='beagu-level-session-v1'?storedGateToken:storedGateMemberToken)||null;},
     setItem(key,value){assert.equal(key,'beagu-level-session-v1');storedGateToken=value;},
-    removeItem(key){assert.equal(key,'beagu-level-session-v1');storedGateToken='';}
+    removeItem(key){assert.ok(key==='beagu-level-session-v1'||key==='beagu-member-login-session-v2','unexpected storage key '+key);
+      if(key==='beagu-level-session-v1')storedGateToken='';else storedGateMemberToken='';}
   },
   sessionStorage:{
     getItem(key){assert.notEqual(key,'beagu-level-session-v1');return gateStorage.get(key)||null;},

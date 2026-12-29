@@ -267,7 +267,8 @@ const check = (ok, label) => { assert.ok(ok, label); passed++; };
   });
   check(el.textContent.includes('2025년 부산광역시 토요일 방과후 근무: 가장 많이 나온 답은 「없다」입니다.'), 'ratio headline');
   check(el.textContent.includes('유효 응답 학교 100개교 중 82개교(82%)가 그렇게 답했습니다.'), 'ratio numerator line');
-  check(el.textContent.includes('유효 응답 학교 100개교 · 지역 전체 305개교 · 응답률 32.8%'), 'ratio denominator');
+  check(el.textContent.includes('유효 응답 학교 100개교 · 지역 전체 305개교 · 조사 결과를 확인할 수 있는 학교 비율 32.8%'), 'ratio denominator');
+  check(!el.textContent.includes('응답률'), 'ratio denominator no 응답률 wording');
 }
 {
   const el = render({ status: 'private', result: { status: 'private', message: '소표본 비공개입니다.' } });

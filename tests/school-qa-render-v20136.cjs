@@ -202,7 +202,8 @@ const check = (ok, label) => { assert.ok(ok, label); passed++; };
       },
     });
     check(el.textContent.includes('가장 많이 나온 답은 「없다」입니다.'), intent + ' result headline kept');
-    check(el.textContent.includes('유효 응답 학교 100개교 · 지역 전체 305개교 · 응답률 32.8%'), intent + ' denominator kept');
+    check(el.textContent.includes('유효 응답 학교 100개교 · 지역 전체 305개교 · 조사 결과를 확인할 수 있는 학교 비율 32.8%'), intent + ' denominator kept');
+    check(!el.textContent.includes('응답률'), intent + ' no 응답률 wording');
     assert.deepEqual(chipView(el), [
       { href: '/statistics.html', text: '통계 보기' },
       { href: '/search.html', text: '학교 검색' },

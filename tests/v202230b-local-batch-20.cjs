@@ -7,7 +7,7 @@ const sha12=p=>crypto.createHash('sha256').update(fs.readFileSync(path.join(__di
 let n=0;const check=(v,m)=>{assert.ok(v,m);n++;};
 const home=read('home.html'),search=read('search.html'),lv1=read('search-lv1.html');
 const school=read('js/personal-discovery-ui-v1.js'),region=read('js/region-personal-feed-v1.js');
-check(home.includes('js/personal-discovery-ui-v1.js?v=20261228-v202231f'),'home personal discovery key bumped');
+check(home.includes('js/personal-discovery-ui-v1.js?v=20261228-v202233d'),'home personal discovery key bumped');
 check(home.includes('js/region-personal-feed-v1.js?v='+sha12('js/region-personal-feed-v1.js')),'home region feed key = file sha12');
 check(search.includes('js/region-personal-feed-v1.js?v='+sha12('js/region-personal-feed-v1.js'))&&lv1.includes('js/region-personal-feed-v1.js?v='+sha12('js/region-personal-feed-v1.js')),'search pages region feed key = file sha12');
 // 1) 학교 추천: 좋아요 순위는 첫 카드를 막지 않는다 — 이미 받아 둔 값(5분 캐시)만 쓰고, 늦으면 저장 뒤 반영.

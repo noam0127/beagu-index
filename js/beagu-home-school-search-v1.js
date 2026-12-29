@@ -132,7 +132,7 @@ form.addEventListener('submit',event=>{event.preventDefault();void search(true,e
 input.addEventListener('input',clearSearch);
 window.addEventListener('beagu:unified-state',()=>{if(!allowed())clearSearch();});
 window.addEventListener('beagu:participation-logged-out',()=>{clearSearch();if(allowed()&&input.value.trim())void search(true,false,true,false);});
-window.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-level-session-v1'){clearSearch();if(allowed()&&input.value.trim())void search(true,false,true,false);}});
+window.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-level-session-v1'||e.key==='beagu-member-login-session-v2'){clearSearch();if(allowed()&&input.value.trim())void search(true,false,true,false);}});
 window.addEventListener('pagehide',()=>{returnState=keyword?{q:keyword,page,scrollY:window.scrollY}:null;if(keyword)honorReturn?.remember();clearSearch();});
 window.addEventListener('pageshow',e=>{if(!e.persisted||!allowed())return;if(returnState?.q){const back=returnState;returnState=null;input.value=keyword=back.q;page=back.page;void search(false).then(()=>honorReturn?.restoreScroll(back));}else if(input.value.trim())void search(true,false,false,false);});
 prev.addEventListener('click',()=>{if(page>0){page--;void search(false,false,false,true,true);}});next.addEventListener('click',()=>{if(!next.disabled){page++;void search(false,false,false,true,true);}});retry?.addEventListener('click',()=>{if(keyword||input.value.trim()){if(!keyword)keyword=input.value.trim().slice(0,80);void search(false);}});
