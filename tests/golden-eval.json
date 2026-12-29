@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": 158,
- "updated_at": "2026-12-29T13:50 KST",
+ "round": 159,
+ "updated_at": "2026-12-29T14:50 KST",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -69459,6 +69459,557 @@
      "[현장 표현 배치 141 —"
     ],
     "follow_ups_first_label": "참가자 1명 행정실·급식소 활동"
+   }
+  },
+  {
+   "id": "R159_WORKABS_2822",
+   "group": "round159",
+   "level": 0,
+   "source": "159회차 #2822 — 실사용 「어디 지역이 방학과 주말출근이 없니」: 지역별 Q05·Q46 공개 집계 표·0% 단정 금지·한도 미차감",
+   "question": "어디 지역이 방학과 주말출근이 없니",
+   "expect": {
+    "status": "answered",
+    "intent": "region_stats",
+    "title": "방학 중 근무·토요근무가 적은 지역",
+    "daily_used": 0,
+    "must_include": [
+     "2025년 공개 승인 조사",
+     "「완전히 없는 지역」이라고 단정할 수 있는 곳은 없어요",
+     "같은 지역 안에서도 학교별 답이 크게 갈려요",
+     "① 안 한다",
+     "없다",
+     "n=5개교",
+     "통계·비교 표 열기",
+     "| 시도 | 방학 중 근무 「① 안 한다」 | 토요근무 「없다」 |"
+    ],
+    "must_not_include": [
+     "문항별 결과는 아직 공개 전",
+     "Lv.1",
+     "회원증",
+     ".html"
+    ],
+    "links_include": [
+     "statistics.html"
+    ],
+    "follow_ups_min": 4,
+    "follow_ups_first_label": "부산 방학 중 근무 비율",
+    "follow_ups_unique_labels": true,
+    "link_followup_no_duplicate": true
+   }
+  },
+  {
+   "id": "R159_WORKABS_VAR_CHULGUN",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #2822 파생 변형 — 「어느 지역이 방학출근이랑 토요근무가 없나요?」",
+   "question": "어느 지역이 방학출근이랑 토요근무가 없나요?",
+   "expect": {
+    "status": "answered",
+    "intent": "region_stats",
+    "daily_used": 0,
+    "must_include": [
+     "「완전히 없는 지역」",
+     "방학 중 근무",
+     "토요근무"
+    ]
+   }
+  },
+  {
+   "id": "R159_WORKABS_VAR_SIDO",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #2822 파생 변형 — 「방학 근무 없는 시도 알려줘」",
+   "question": "방학 근무 없는 시도 알려줘",
+   "expect": {
+    "status": "answered",
+    "intent": "region_stats",
+    "daily_used": 0,
+    "must_include": [
+     "「완전히 없는 지역」",
+     "n=",
+     "같은 지역 안에서도"
+    ]
+   }
+  },
+  {
+   "id": "R159_WORKABS_VAR_NOLV",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #2822 파생 변형 — 「방학에 근무 안 하는 지역 어디 있어?」",
+   "question": "방학에 근무 안 하는 지역 어디 있어?",
+   "expect": {
+    "status": "answered",
+    "intent": "region_stats",
+    "daily_used": 0,
+    "must_include": [
+     "「완전히 없는 지역」"
+    ]
+   }
+  },
+  {
+   "id": "R159_OVS_WFK_KOICA",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1684① — 해외 세 길 WFK 오귀속 교정(KOICA·별도 지원금·통상 2년 → 국립국제교육원 주관·고용휴직 원칙·12개월 이내)",
+   "question": "교원해외파견사업(WFK)는 KOICA 사업으로 국내 급여와 별도 지원금을 주고 통상 2년이라던데 맞나요?",
+   "assistant_reply": "WFK는 KOICA 사업으로 국내 급여와 별도 지원금이 있고 통상 2년간 파견돼요. 국립국제교육원이 주관해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "KOICA 사업이 아니에요",
+     "12개월 이내",
+     "고용휴직 처리되는 것이 원칙",
+     "어느 시도인지 미확인",
+     "국립국제교육원"
+    ],
+    "prompt_includes": [
+     "해외로 가는 세 길 —"
+    ]
+   }
+  },
+  {
+   "id": "R159_OVS_THREE_FACTS",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1684① — 해외 세 길 처우: 3년+1년·가산점 월 0.015점·상한 0.5점·출처 본문",
+   "question": "재외한국학교 파견과 초빙 고용휴직, 교원해외파견사업(WFK)은 처우가 어떻게 다른가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "승진 공통가산점 월 0.015점·총합계 상한 0.5점",
+     "3년이고",
+     "1년을 초과하지 않는 범위",
+     "국립국제교육원",
+     "출처:"
+    ]
+   }
+  },
+  {
+   "id": "R159_FIRST_JUDO_CAP",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1684② — 제주 신규 동일학교 상한: 「경합 4년·비경합 2년」은 수석교사 기준, 신규는 경합 3년 상한",
+   "question": "제주 신규교사는 경합지역 상한이 몇 년인가요? 4년인가요, 2년인가요?",
+   "assistant_reply": "제주는 경합 4년·비경합 2년으로 정해져 있어요. 시도마다 기준이 달라요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「경합 4년·비경합 2년」은 수석교사의 현임교 근속 기준이지 신규 배치가 아니에요",
+     "경합지역 상한 근무연한은 3년"
+    ],
+    "prompt_includes": [
+     "만기 이전의 첫 배치"
+    ]
+   }
+  },
+  {
+   "id": "R159_FIRST_GJ_2024",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1684② — 경기 신규 첫 배치: 2024.7.16. 개정 재량 문구 본문 명시",
+   "question": "경기 신규교사 첫 배치는 2024년에 바뀌었나요?",
+   "assistant_reply": "경기도는 희망지와 지역 여건을 고려해 배치해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "2024.7.16. 개정",
+     "재량 문구"
+    ],
+    "prompt_includes": [
+     "만기 이전의 첫 배치"
+    ]
+   }
+  },
+  {
+   "id": "R159_CTX_OVS_OFF",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1684③ — 신규 배치(Q8) 답변 말미 해외 세 길 문단·칩 3종 문맥 오염 차단",
+   "question": "경기도 신규교사는 첫 학교 배치가 어떻게 정해지나요? 제주도는 신규교사가 같은 학교에 몇 년까지 있을 수 있나요?",
+   "prev": "재외한국학교 파견과 초빙 고용휴직, 교원해외파견사업(WFK)은 처우가 어떻게 다른가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_not_include": [
+     "해외로 가는 길은 세 가지",
+     "국립국제교육원 주관 교원해외파견사업"
+    ],
+    "prompt_not_includes": [
+     "해외로 가는 세 길 —"
+    ],
+    "follow_ups_labels_not_include": [
+     "해외 세 길 처우 비교"
+    ]
+   }
+  },
+  {
+   "id": "R159_HOURS_2820_WEIGHT",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1684④ — 22시간 문항: 전국 n(2,606명) 비노출·가중 층위 명시·23시간 분할 불가 직접 문장·관련 칩",
+   "question": "주 22시간 근무하는 교사의 수업시수 비율 64%는 어떤 가중으로 계산된 건가요? 주 23시간이면 어떻게 나누나요?",
+   "assistant_reply": "2025년 조사에서 전체 응답자 2,606명 중 주당 수업시수가 22시간 이상이라고 응답한 비율은 64.0%예요. 별도의 복잡한 가중치를 적용한 것이 아니라 단순 비율이에요. (n=2,606)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "응답 건수 기준(응답가중) 비율",
+     "23시간 이상만 따로 나누기는 어려워요",
+     "학교 동일가중",
+     "응답가중"
+    ],
+    "must_not_include": [
+     "2,606",
+     "단순 비율"
+    ],
+    "follow_ups_labels_include": [
+     "23시간 이상은 나눌 수 있나"
+    ],
+    "prompt_includes": [
+     "긴 근무·수업시수 비율 구간 해석"
+    ]
+   }
+  },
+  {
+   "id": "R159_HOURS_23_ODD",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1684④ — 「주 23시간 이상 비율」: 홀수 경계 분할 불가·가중 명시",
+   "question": "주 23시간 이상 비율은 얼마인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "23시간 이상만 따로 나누기는 어려워요",
+     "학교 동일가중",
+     "응답가중"
+    ],
+    "follow_ups_first_label": "23시간 이상은 나눌 수 있나"
+   }
+  },
+  {
+   "id": "R159_PT_INCHEON_HOURS",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1684⑤ — 시간선택제 주당 근무시간: 15~25시간(인천 중등본·초등 미확인)·최소 3시간·출처 중등본 단서",
+   "question": "시간선택제 전환교사는 주당 몇 시간 근무하나요?",
+   "assistant_reply": "일일 최소 3시간 이상이에요. (인천교육청 2023 교원인사 실무도우미 — 2026-12-29 확인)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "15~25시간",
+     "중등본",
+     "초등 동일 적용은 미확인",
+     "최소 3시간"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 —"
+    ]
+   }
+  },
+  {
+   "id": "R159_BUSAN_2027_ELEM",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1684⑥ — 부산 2027 25명당 1명은 초등 현장체험학습 기준 한정",
+   "question": "부산 체험학습 안전요원은 2027년에 학생 몇 명당 1명인가요?",
+   "assistant_reply": "2027년 기준 학생 25명당 1명이에요. 2026년에는 학생 50명당 1명이었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "2027년부터는 초등 현장체험학습 안전요원 기준이",
+     "초등 현장체험학습 안전요원 기준이에요"
+    ]
+   }
+  },
+  {
+   "id": "R159_DAEJEON_CHIP",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1684⑥ — 대전 체험학습 후속 칩 중복 1건 제거(라벨 유일)",
+   "question": "대전 서부교육지원청 인력풀은 체험학습 안전요원을 보내 주는 제도인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "follow_ups_unique_labels": true,
+    "follow_ups_min": 3,
+    "follow_ups_labels_include": [
+     "동부 차량·서부 행사 보조 구분"
+    ]
+   }
+  },
+  {
+   "id": "R159_DOM_GENERAL",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1670 — 국내 파견 전보 시계 일반형: 원소속 유지·복귀 원칙(임용령 제7조의3·제7조의4, 국가공무원법 제32조의4)·시도별 분기·과업 질문",
+   "question": "교육청 파견 다녀오면 전보 만기가 어떻게 돼요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "파견은 전보가 아니라 원래 소속을 둔 채",
+     "제7조의3",
+     "국가공무원법 제32조의4",
+     "시도별로는 부산은 관내 파견",
+     "미확인",
+     "어느 시도인지, 파견 장소(관내/관외)와 기간(6개월 이내인지)을 알려 주시면"
+    ],
+    "prompt_includes": [
+     "국내 파견 전보 시계 —"
+    ],
+    "follow_ups_first_label": "파견 다녀오면 전보 만기",
+    "follow_ups_unique_labels": true
+   }
+  },
+  {
+   "id": "R159_DOM_BUSAN",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1670 — 부산 2026 공식: 관내·6개월 이내 파견 합산, 관외 6개월 초과 제외, 월 0.1점·상한 3점·중복 금지, 원적교 복귀 불가 시 최초 정기전보 1회 전임교 경력 합산 선택권",
+   "question": "부산에서 관내 파견 가면 근무기간에 합산되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "관내 파견과 6개월 이내 파견은 근무기간에 합산",
+     "관외 6개월 초과는 제외",
+     "월 0.1점",
+     "상한 3점",
+     "중복 가산은 금지",
+     "최초 정기전보 때 1회 전임교 근무경력을 합산"
+    ],
+    "follow_ups_first_label": "부산 관내·6개월 이내 합산"
+   }
+  },
+  {
+   "id": "R159_DOM_INCHEON",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1670 — 인천(교육공무원인사관리기준(초등) 2017.3.1. 시행 구본): 파견기간 제외, 관내 예외 미확인·현행 미확인 명시",
+   "question": "인천은 파견 기간이 근무기간에서 빠진다던데요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "2017.3.1. 시행 구본",
+     "근무기간에서 제외",
+     "현행본",
+     "미확인"
+    ],
+    "follow_ups_first_label": "인천 파견기간 제외(2017 구본)"
+   }
+  },
+  {
+   "id": "R159_DOM_JINAN",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1670 — 전북 진안(2023.8.14. 개정·2024.3.1. 시행): 관내 파견 동일군 근무경력 포함, 원적교 불가 시 일반전보서열부, 도 본문·관외 미확인",
+   "question": "진안 관내 파견은 동일군 경력에 포함되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "동일군(학교) 근무경력에 포함",
+     "일반전보서열부",
+     "2024.3.1. 시행",
+     "도 본문과 관외 파견 산입 여부는 미확인"
+    ],
+    "follow_ups_first_label": "진안 관내 파견 동일군 포함"
+   }
+  },
+  {
+   "id": "R159_DOM_JEONNAM",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1670 — 전남(2022 구본·현행 미확인): 6개월 이상 파견 근속 제외·전후 합산, 영양교사 합산, 1년 이상 전보 제외",
+   "question": "전남에서 6개월 이상 파견되면 근속경력에서 제외되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "2022학년도 인사관리기준(구본·현행 미확인)",
+     "제외하되 전후 기간은 합산",
+     "영양교사",
+     "1년 이상의 파견·시도간 교환·초빙 확정자"
+    ],
+    "follow_ups_first_label": "전남 6개월 이상 파견 제외"
+   }
+  },
+  {
+   "id": "R159_DOM_PERIOD",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1670 — 파견 사유별 기간 상한: 2년+1년 / 1년+1년 / 1년 6개월+6개월 / 연구기관·민간단체 1년 / 재외한국학교 3년+1년",
+   "question": "파견 기간 상한은 사유별로 어떻게 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "1년 6개월 이내에 6개월 연장",
+     "연구기관·민간단체 파견은 1년 이내",
+     "3년 이내에 1년 연장",
+     "2년 이내에 1년 범위 연장"
+    ],
+    "follow_ups_first_label": "파견 사유별 기간 상한"
+   }
+  },
+  {
+   "id": "R159_DOM_RETURN",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1670 — 국내 파견 복귀는 해외 세 길과 분리: 원소속 유지·복귀, 해외 지침·칩 미부착",
+   "question": "파견 끝나면 원적교로 복귀되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "원래 소속을 둔 채",
+     "지체 없이 원래 소속기관으로 복귀"
+    ],
+    "prompt_not_includes": [
+     "해외로 가는 세 길 —"
+    ],
+    "follow_ups_labels_include": [
+     "파견 끝나면 원적교로 복귀?"
+    ],
+    "follow_ups_labels_not_include": [
+     "해외 세 길 처우 비교"
+    ]
+   }
+  },
+  {
+   "id": "R159_DOM_SIDO_CLOCK",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1670 — 「파견 가면 전보 시계가 멈추나요? 시도마다 다른가요?」: 시도별 정반대 안내",
+   "question": "파견 가면 전보 시계가 멈추나요? 시도마다 다른가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "시도별로는 부산은",
+     "정반대"
+    ]
+   }
+  },
+  {
+   "id": "R159_DOM_GUARD_OVERSEAS",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1670 겹침 가드 — 해외 세 길 질문은 국내 파견 규칙이 가로채지 않는다",
+   "question": "해외 파견 다녀오면 전보에 유리한가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "해외로 가는 세 길 —"
+    ],
+    "prompt_not_includes": [
+     "국내 파견 전보 시계 —"
+    ],
+    "must_not_include": [
+     "국내 파견 전보 시계"
+    ],
+    "follow_ups_labels_include": [
+     "해외 세 길 처우 비교"
+    ]
+   }
+  },
+  {
+   "id": "R159_DOM_GUARD_INTERPROV",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1670 겹침 가드 — 시도 간 교환(파견) 질문은 국내 파견 규칙이 가로채지 않는다",
+   "question": "시도 간 교환(파견)은 전출과 어떻게 다른가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "시도 간 교환(파견)은 기간이 정해진 복귀형 이동이에요"
+    ],
+    "prompt_not_includes": [
+     "국내 파견 전보 시계 —"
+    ]
+   }
+  },
+  {
+   "id": "R159_DOM_JOIN_ASK",
+   "group": "round159",
+   "level": 1,
+   "source": "159회차 #1670 — 「파견 다녀오면 전보 만기가 어떻게 되나요?」: 시도·관내/관외·6개월 이내 여부를 먼저 묻는 마무리 질문",
+   "question": "파견 다녀오면 전보 만기가 어떻게 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "시도별로는 부산은",
+     "어느 시도인지, 파견 장소(관내/관외)와 기간(6개월 이내인지)을 알려 주시면"
+    ],
+    "follow_ups_first_label": "파견 다녀오면 전보 만기"
    }
   }
  ]
