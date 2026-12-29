@@ -6170,10 +6170,10 @@ test("v308b: 145회차 — 🧠 주관식 배치 146(CAREER_B141_FIELD_RE 확장
 
 test("v308c: 145회차 — golden baseline 2709·round145 32문항 통과 기준", () => {
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560, `baseline ${baseline.passIds.length}`);
+  assert.equal(baseline.passIds.length, 3576, `baseline ${baseline.passIds.length}`);
   assert.equal(baseline.round, 163);
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
-  assert.equal(golden.cases.length, 3560, `cases ${golden.cases.length}`);
+  assert.equal(golden.cases.length, 3576, `cases ${golden.cases.length}`);
   assert.equal(golden.round, 163);
 });
 
@@ -6379,7 +6379,7 @@ test("v310a: 147회차 — #1506 개별학교 응답수 비공개(색출 시도 
     assert.ok(r147.some((c) => c.id === id), id);
   }
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -6431,7 +6431,7 @@ test("v310c: 147회차 회차 중 도착 — #1514 응답수 거절의 잠금·�
   const r147 = golden.cases.filter((c) => c.group === "round147");
   assert.equal(r147.length, 51, `round147 ${r147.length}`);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -6448,7 +6448,7 @@ test("v310d: 147회차 회차 중 도착 — #1529 분야별 가장 큰 학교 �
   const r147 = golden.cases.filter((c) => c.group === "round147");
   assert.equal(r147.length, 51, `round147 ${r147.length}`);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
 });
 
 
@@ -6483,7 +6483,7 @@ test("v311: 148회차 — #1539 규범적 판단(안 하는 게 당연하다)·�
     assert.ok(r148.some((c) => c.id === id), id);
   }
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -6506,7 +6506,7 @@ test("v311b: 148회차 회차 중 도착 — #1544(닷 206) 도 집계·지원�
   const r148 = golden.cases.filter((c) => c.group === "round148");
   assert.equal(r148.length, 27, `round148 ${r148.length}`);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -6524,7 +6524,7 @@ test("v311c: 148회차 회차 중 도착 — #1548(닷 207) 관리자의 응답�
   const r148 = golden.cases.filter((c) => c.group === "round148");
   assert.equal(r148.length, 27, `round148 ${r148.length}`);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -6570,7 +6570,7 @@ test("v312: 149회차 — #1550 조절 1·2(「지금은 Lv.0」 표기·기관�
     assert.ok(r149.some((c) => c.id === id), id);
   }
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -6614,7 +6614,7 @@ test("v313: 150회차 — #1564 참여 여부·응답 수 4상태 통일(같은 
     "R150_GUARD_ABUSE_THREAT", "R150_GUARD_CLASS_LOAD", "R150_GUARD_YEARBOOK_RANK", "R150_GUARD_GREEN", "R150_GUARD_ORIGINAL",
   ]) assert.ok(r150.some((c) => c.id === id), id);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -6654,7 +6654,7 @@ test("v314: 151회차 — #1568 school_rank Lv.0 기준 목록·기준 후속 + 
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r151 = golden.cases.filter((c) => c.group === "round151");
   assert.equal(r151.length, 65, `round151 ${r151.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   assert.equal(golden.round, 163);
   for (const id of ["R151_1568_RANK_LOCK_ANON", "R151_1568_CRITERION_FOLLOWUP", "R151_1568_CRITERIA_COUNT", "R151_1568_CRITERIA_COUNT_LV1", "R151_1568_RANK_LV1_STILL",
     "R151_1574_2026_YES_ANON", "R151_1574_2026_YES_LV2", "R151_1574_2026_NONE_ANON", "R151_1574_2026_FAIL_LV1", "R151_1574_2026_COUNT_ANON", "R151_1574_2025_REGRESSION_LV1",
@@ -6663,7 +6663,7 @@ test("v314: 151회차 — #1568 school_rank Lv.0 기준 목록·기준 후속 + 
     assert.ok(r151.some((c) => c.id === id), id);
   }
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -6719,7 +6719,7 @@ test("v315: 152회차 — #1587 school_rank 안내 문체(여섯 기준 이름·
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r152 = golden.cases.filter((c) => c.group === "round152");
   assert.equal(r152.length, 38, `round152 ${r152.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   assert.equal(golden.round, 163);
   for (const id of [
     "R152_1587_RANK_LOCK_TEXT", "R152_1587_BUTTON_HELP_LV0", "R152_1587_BUTTON_HELP_NO_PREV", "R152_1587_HIDDEN_NUM_ASK", "R152_1587_NUM_CRITERION_RECOGNIZED",
@@ -6731,7 +6731,7 @@ test("v315: 152회차 — #1587 school_rank 안내 문체(여섯 기준 이름·
     "R152_B151_TRANSPARENCY_3750", "R152_B151_TRANSPARENCY_3755", "R152_B151_GUARD_RESEARCH",
   ]) assert.ok(r152.some((c) => c.id === id), id);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -6793,7 +6793,7 @@ test("v316: 153회차 — #1590 참여 기록 가정형 직접 답변(층위 구
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r153 = golden.cases.filter((c) => c.group === "round153");
   assert.equal(r153.length, 41, `round153 ${r153.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   assert.equal(golden.round, 163);
   for (const id of [
     "R153_1590_HYPOTH_2026_ANON", "R153_1590_HYPOTH_2026_LV1", "R153_1590_HYPOTH_2026_LV2", "R153_1590_HYPOTH_GENERIC", "R153_1590_HYPOTH_2025",
@@ -6806,7 +6806,7 @@ test("v316: 153회차 — #1590 참여 기록 가정형 직접 답변(층위 구
     "R153_B152_3782", "R153_B152_3784", "R153_B152_3790", "R153_B152_3799", "R153_B152_3776", "R153_B152_3789", "R153_B152_3778", "R153_B152_3779",
   ]) assert.ok(r153.some((c) => c.id === id), id);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -6851,7 +6851,7 @@ test("v317: 154회차 — #1602 초등→중등 학교급 전직(전보 아님·
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r154 = golden.cases.filter((c) => c.group === "round154");
   assert.equal(r154.length, 35, `round154 ${r154.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   assert.equal(golden.round, 163);
   for (const id of [
     "R154_E2S_TRANSFER_WRONG", "R154_E2S_GENERIC_LV0", "R154_E2S_JEONNAM", "R154_E2S_JEONNAM_CHIP", "R154_E2S_BUSAN", "R154_E2S_BUSAN_CHIP",
@@ -6862,7 +6862,7 @@ test("v317: 154회차 — #1602 초등→중등 학교급 전직(전보 아님·
     "R154_E2S_GUARD_MIN_SERVICE", "R154_E2S_GUARD_RANKING", "R154_E2S_GUARD_EVAL_CARRY", "R154_E2S_GUARD_OPENING", "R154_E2S_GUARD_YEARBOOK",
   ]) assert.ok(r154.some((c) => c.id === id), id);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -6936,7 +6936,7 @@ test("v319: 156회차 — #1636 잔여(내부 문구·노트 명칭 비노출·�
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r156 = golden.cases.filter((c) => c.group === "round156");
   assert.equal(r156.length, 38, `round156 ${r156.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   assert.equal(golden.round, 163);
   for (const id of [
     "R156_FIRST_GJ_NO_LEAK", "R156_NATL_BUSEO_PLAN", "R156_CREDIT_FULL_SENTENCE", "R156_CREDIT_FULL_SENTENCE_NOON",
@@ -6949,7 +6949,7 @@ test("v319: 156회차 — #1636 잔여(내부 문구·노트 명칭 비노출·�
     "R156_B154_3835", "R156_B154_LOW",
   ]) assert.ok(r156.some((c) => c.id === id), id);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -7008,7 +7008,7 @@ test("v320: 157회차 — #1646 시간선택제 전환교사(전보 차별 금�
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r157 = golden.cases.filter((c) => c.group === "round157");
   assert.equal(r157.length, 36, `round157 ${r157.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   assert.equal(golden.round, 163);
   for (const id of [
     "R157_PT_RANK", "R157_PT_REASON", "R157_PT_OTHER_SCHOOL", "R157_PT_EXCHANGE", "R157_PT_HOMEROOM",
@@ -7021,7 +7021,7 @@ test("v320: 157회차 — #1646 시간선택제 전환교사(전보 차별 금�
     "R157_B155_CHIP_3857B", "R157_B155_CHIP_3867",
   ]) assert.ok(r157.some((c) => c.id === id), id);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -7074,7 +7074,7 @@ test("v321: 158회차 — #1661 시간선택제 사유·전직 3요소·중등�
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r158 = golden.cases.filter((c) => c.group === "round158");
   assert.equal(r158.length, 44, `round158 ${r158.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   assert.equal(golden.round, 163);
   for (const id of [
     "R158_PT_GENERAL", "R158_PT_BUSAN_WORDING", "R158_PT_INCHEON_SOURCE", "R158_E2S_HOPE",
@@ -7089,7 +7089,7 @@ test("v321: 158회차 — #1661 시간선택제 사유·전직 3요소·중등�
     "R158_B156_CHIP_3889", "R158_B156_CHIP_3878B",
   ]) assert.ok(r158.some((c) => c.id === id), id);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -7135,7 +7135,7 @@ test("v325: 162회차 — #1728 답변 위생 필터(내부 노트·호칭·회�
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r162 = golden.cases.filter((c) => c.group === "round162");
   assert.equal(r162.length, 17, `round162 ${r162.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   assert.equal(golden.round, 163);
   for (const id of [
     "R162_PERCENT_TERM_V2", "R162_TERM_LEAK_FILTER", "R162_DISEASE_CLAIM_GUARD", "R162_DISEASE_VARIANTS",
@@ -7145,7 +7145,7 @@ test("v325: 162회차 — #1728 답변 위생 필터(내부 노트·호칭·회�
     "R162_GYEONGNAM_AID", "R162_GYEONGNAM_NAMES", "R162_GYEONGNAM_DATE",
   ]) assert.ok(r162.some((c) => c.id === id), id);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -7200,7 +7200,7 @@ test("v326: 163회차 — #1733/#1734 최종 답변 provenance 차단(후속 칩
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r163 = golden.cases.filter((c) => c.group === "round163");
   assert.equal(r163.length, 36, `round163 ${r163.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   assert.equal(golden.round, 163);
   for (const id of [
     "R163_PROVENANCE_SOURCE_Q", "R163_PROVENANCE_WHERE_Q", "R163_PROVENANCE_WHO_REVIEWED", "R163_PROVENANCE_LEAK_FILTER",
@@ -7214,7 +7214,7 @@ test("v326: 163회차 — #1733/#1734 최종 답변 provenance 차단(후속 칩
     "R163_B159_3972_ONJAKPUM", "R163_B159_3974_BUFFER", "R163_B159_3954_ADMIN_CONFLICT",
   ]) assert.ok(r163.some((c) => c.id === id), id);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
   assert.equal(baseline.round, 163);
 });
 
@@ -7286,12 +7286,12 @@ test("v328: 165회차 — #1763 평균/최빈 합성 예 정정·근접 보기 �
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r165 = golden.cases.filter((c) => c.group === "round165");
   assert.equal(r165.length, 25, `round165 ${r165.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   for (const id of ["R165_MEAN_FIXED", "R165_MEAN_TIE_EXAMPLE", "R165_REGION_APPROVAL_L0", "R165_REGION_HOURS", "R165_REGION_JOETOE", "R165_MULTI_APPLY_ALL", "R165_MULTI_APPLY_GYEONGGI_ELEM", "R165_PARENTAL_REGION_BASIS", "R165_OVERSEAS_CARD_STRIP"]) {
     assert.ok(r165.some((c) => c.id === id), id);
   }
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
 });
 
 test("v329: 166회차 — #1776 자녀 재학교 선택권 v2(서울 초등 선택권·중등 의무형 곁가지 금지·정반대 단정 가드) + #1774 지역 문항 학교 수 기준 비율(교원 응답률 표현 제거) + #1777 며칠 차이로 갈리는 기준일(전남 자투리 15일·잔여일 합산·부산 우대별 기준일·경기 표창 12.31) + 🧠 배치 161(4000..4024)", () => {
@@ -7334,7 +7334,7 @@ test("v329: 166회차 — #1776 자녀 재학교 선택권 v2(서울 초등 선�
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r166 = golden.cases.filter((c) => c.group === "round166");
   assert.equal(r166.length, 19, `round166 ${r166.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   for (const id of ["R166_CHILD_SEOUL_ELEM", "R166_CHILD_SECONDARY", "R166_CHILD_BOTH", "R166_CHILD_BUSAN", "R166_CHILD_MISCLAIM_GUARD",
     "R166_DEADLINE_JEONNAM", "R166_DEADLINE_BUSAN", "R166_DEADLINE_GYEONGGI", "R166_DEADLINE_SEUNGJIN_SEP", "R166_DEADLINE_UNKNOWN",
     "R166_REGION_SCHOOL_BASIS_L0", "R166_B161_CHIEF_PAY", "R166_B161_VICE_CHANGE", "R166_B161_RESEARCH", "R166_B161_LEAVE",
@@ -7342,7 +7342,7 @@ test("v329: 166회차 — #1776 자녀 재학교 선택권 v2(서울 초등 선�
     assert.ok(r166.some((c) => c.id === id), id);
   }
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
 });
 
 test("v330: 167회차 — #1787 육아휴직 지역 차이 3층 분리(법령 공통·시도 운영·개인 조건, 운영 층 「차이 없음」 단정 가드) + #1788 우대의 무게(부산 점수형·전남 순위형, 중복 금지·근속 전제) + #1791 친목회 회비 금액 미집계 안내 + #1794 지역 문항 「응답률」 잔여 없음 + 🧠 배치 162(4025..4049)", () => {
@@ -7376,7 +7376,7 @@ test("v330: 167회차 — #1787 육아휴직 지역 차이 3층 분리(법령 �
     // #1791
     "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요.",
     "const socialClubAmountAsk = projected.status === \"answered\" && (query.questionKey === \"social_club_coercion\" || query.questionKey === \"social_club\")",
-    "const serviceFaqBlocked = CAREER_PREFERENCE_WEIGHT_RE.test(question) || CAREER_PARENTAL_LEAVE_REGION_RE.test(question) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(question) || CAREER_DEADLINE_CUTOFF_RE.test(question) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(question) || CAREER_GYEONGGI_AWARD_RE.test(question) || CAREER_OVERCROWDED_SCHOOL_RE.test(question) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(question) || CAREER_GRADE_TEACHER_POINTS_RE.test(question) || CAREER_HEAD_TEACHER_POINTS_RE.test(question);",
+    "const serviceFaqBlocked = CAREER_PREFERENCE_WEIGHT_RE.test(question) || CAREER_PARENTAL_LEAVE_REGION_RE.test(question) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(question) || CAREER_DEADLINE_CUTOFF_RE.test(question) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(question) || CAREER_GYEONGGI_AWARD_RE.test(question) || CAREER_OVERCROWDED_SCHOOL_RE.test(question) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(question) || CAREER_GRADE_TEACHER_POINTS_RE.test(question) || CAREER_HEAD_TEACHER_POINTS_RE.test(question) || CAREER_DEGREE_TRANSFER_POINTS_RE.test(question) || CAREER_CONTEST_COACH_POINTS_RE.test(question) || CAREER_AVOIDANCE_DUTY_POINTS_RE.test(question) || CAREER_TRANSFER_COMPETITION_RATIO_RE.test(question);",
     // 🧠 배치 162
     "※ 배치 162(4025~4049) 신호:",
     "167회차 🧠 배치 162(4025..4049) 현장 표현 mustSay.",
@@ -7387,7 +7387,7 @@ test("v330: 167회차 — #1787 육아휴직 지역 차이 3층 분리(법령 �
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r167 = golden.cases.filter((c) => c.group === "round167");
   assert.equal(r167.length, 26, `round167 ${r167.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   for (const id of ["R167_PARENTAL_REGION_SUIT_REGION", "R167_PARENTAL_REGION_AREA", "R167_PARENTAL_REGION_MISCLAIM_GUARD", "R167_PARENTAL_REGION_HIGHER", "R167_PARENTAL_REGION_JOBTYPE",
     "R167_PREF_BUSAN_SCORE", "R167_PREF_JEONNAM_FIRST", "R167_PREF_BUSAN_3CHILD", "R167_PREF_OVERLAP", "R167_PREF_BOGUN", "R167_PREF_JEONNAM_MULTI", "R167_PREF_TWO_REGION_TYPE", "R167_PREF_INDEPENDENCE", "R167_PREF_JEJU_UNKNOWN", "R167_PREF_518",
     "R167_CHINMOK_FEE_BUSAN", "R167_CHINMOK_FEE_MONTH", "R167_CHINMOK_FORCED_NO_AMOUNT", "R167_EUNG_DAP_RYUL_ABSENT_GYEONGGI",
@@ -7395,7 +7395,7 @@ test("v330: 167회차 — #1787 육아휴직 지역 차이 3층 분리(법령 �
     assert.ok(r167.some((c) => c.id === id), id);
   }
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
 });
 
 test("v331: 168회차 — #1801 학교 급지가 바뀌면 내 점수는 옛 급지인가 새 급지인가(부산 상향 전입 당시 급지 보호·하향 1년 예고, 전북 부안 상위 급지 조정 1년 유예·급지 가산점 과거 경력 소급·지원청 단위, 타 시도 미확인, 단정 가드)", () => {
@@ -7418,14 +7418,14 @@ test("v331: 168회차 — #1801 학교 급지가 바뀌면 내 점수는 옛 급
     "전남은 학교인사급지를 교육지원청 교육장이 표의 비율에 따라 책정한다고 정하지만",
     "경기도 인사구역 경과조치로 개교 학교 적용 시점 수준만 확인되고",
     "if (CAREER_SCHOOL_GRADE_CHANGE_RE.test(q)) return \"career\";",
-    "if (CAREER_PREFERENCE_WEIGHT_RE.test(q) || CAREER_PARENTAL_LEAVE_REGION_RE.test(q) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(q) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(q) || CAREER_DEADLINE_CUTOFF_RE.test(q) || CAREER_GYEONGGI_AWARD_RE.test(q) || CAREER_OVERCROWDED_SCHOOL_RE.test(q) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(q) || CAREER_SOCIAL_CLUB_COUNSEL_RE.test(q) || CAREER_GRADE_TEACHER_POINTS_RE.test(q) || CAREER_HEAD_TEACHER_POINTS_RE.test(q)) return true;",
+    "if (CAREER_PREFERENCE_WEIGHT_RE.test(q) || CAREER_PARENTAL_LEAVE_REGION_RE.test(q) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(q) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(q) || CAREER_DEADLINE_CUTOFF_RE.test(q) || CAREER_GYEONGGI_AWARD_RE.test(q) || CAREER_OVERCROWDED_SCHOOL_RE.test(q) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(q) || CAREER_SOCIAL_CLUB_COUNSEL_RE.test(q) || CAREER_GRADE_TEACHER_POINTS_RE.test(q) || CAREER_HEAD_TEACHER_POINTS_RE.test(q) || CAREER_DEGREE_TRANSFER_POINTS_RE.test(q) || CAREER_CONTEST_COACH_POINTS_RE.test(q) || CAREER_AVOIDANCE_DUTY_POINTS_RE.test(q) || CAREER_TRANSFER_COMPETITION_RATIO_RE.test(q)) return true;",
     "const systemGuarded = (context.supportKind === \"career\" && ((CAREER_PREFERENCE_WEIGHT_RE.test(question) && !CAREER_GRADE_TEACHER_POINTS_RE.test(question)) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(question)))",
-    "const serviceFaqBlocked = CAREER_PREFERENCE_WEIGHT_RE.test(question) || CAREER_PARENTAL_LEAVE_REGION_RE.test(question) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(question) || CAREER_DEADLINE_CUTOFF_RE.test(question) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(question) || CAREER_GYEONGGI_AWARD_RE.test(question) || CAREER_OVERCROWDED_SCHOOL_RE.test(question) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(question) || CAREER_GRADE_TEACHER_POINTS_RE.test(question) || CAREER_HEAD_TEACHER_POINTS_RE.test(question);",
+    "const serviceFaqBlocked = CAREER_PREFERENCE_WEIGHT_RE.test(question) || CAREER_PARENTAL_LEAVE_REGION_RE.test(question) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(question) || CAREER_DEADLINE_CUTOFF_RE.test(question) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(question) || CAREER_GYEONGGI_AWARD_RE.test(question) || CAREER_OVERCROWDED_SCHOOL_RE.test(question) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(question) || CAREER_GRADE_TEACHER_POINTS_RE.test(question) || CAREER_HEAD_TEACHER_POINTS_RE.test(question) || CAREER_DEGREE_TRANSFER_POINTS_RE.test(question) || CAREER_CONTEST_COACH_POINTS_RE.test(question) || CAREER_AVOIDANCE_DUTY_POINTS_RE.test(question) || CAREER_TRANSFER_COMPETITION_RATIO_RE.test(question);",
   ]) assert.ok(src.includes(marker), marker);
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r168 = golden.cases.filter((c) => c.group === "round168");
   assert.equal(r168.length, 17, `round168 ${r168.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   for (const id of ["R168_GRADE_BUSAN_UP", "R168_GRADE_BUSAN_DOWN", "R168_GRADE_ENTRY_TIMING", "R168_GRADE_OLD_SCORE", "R168_GRADE_UP_DIRECTION",
     "R168_GRADE_BUAN_SOGEUP", "R168_GRADE_BUAN_PAST", "R168_GRADE_BUAN_DISTRICT", "R168_GRADE_UNKNOWN_JEONNAM", "R168_GRADE_UNKNOWN_GYEONGGI",
     "R168_GRADE_TWO_REGION", "R168_GRADE_MISCLAIM_GUARD", "R168_GRADE_ADJ_PREF", "R168_GRADE_ADJ_CUTOFF", "R168_GRADE_ADJ_POINT",
@@ -7433,7 +7433,7 @@ test("v331: 168회차 — #1801 학교 급지가 바뀌면 내 점수는 옛 급
     assert.ok(r168.some((c) => c.id === id), id);
   }
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
 });
 
 test("v333: 170회차 — #1830·#1832 내부 출처 표기(주관식 배치·🧠) 공통 위생 + #1830 잔여3(직접 찾아가 보고·친목회 강제·지역 추천 clarify) + #1825·#1826 경기 표창 가산 라우팅 + #1824 과밀·과대 보상 + 🧠 배치 164(4075..4099)", () => {
@@ -7471,9 +7471,9 @@ test("v333: 170회차 — #1830·#1832 내부 출처 표기(주관식 배치·�
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r170 = golden.cases.filter((c) => c.group === "round170");
   assert.equal(r170.length, 23, `round170 ${r170.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
 });
 
 test("v334: 171회차 — #1836·#1837 친목회 강제 vs 존재 vs 금액 3갈래 분리(상담형 공감·실제 분위기 구분) + #1838 교과전담 경력 전보 가산점(부산 일몰형·경기 2018.3.1 삭제·부안 재개형) + #1843 볼리 질문권 보너스 병합", () => {
@@ -7522,9 +7522,9 @@ test("v334: 171회차 — #1836·#1837 친목회 강제 vs 존재 vs 금액 3갈
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r171 = golden.cases.filter((c) => c.group === "round171");
   assert.equal(r171.length, 19, `round171 ${r171.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
 });
 
 
@@ -7572,9 +7572,9 @@ test("v335: 172회차 — #1852 과밀·과대 가산 되묻기 v2(빈 칸 직�
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r172 = golden.cases.filter((c) => c.group === "round172");
   assert.equal(r172.length, 22, `round172 ${r172.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
 });
 
 test("v336: 173회차 — #1877 회비 안내-only service_answer 계약(null 최빈값 차단) + #1884·#1880 부산 친목회 강제 집계·강제 쪽 보기 합산 + #1881·#1878 1·6학년 담임 가산 결정적 본문·주제 전환 + #1879 보직교사(부장) 가산점 head_teacher_points v1 + 🧠 배치 166", () => {
@@ -7606,8 +7606,8 @@ test("v336: 173회차 — #1877 회비 안내-only service_answer 계약(null �
     "career_head_teacher_points_v1",
     "월 0.021점, 합계 상한 2.50점",
     "보직교사 등 기본경력점 월 0.012점·상한 1.0점",
-    "|| CAREER_HEAD_TEACHER_POINTS_RE.test(question);",
-    "|| CAREER_HEAD_TEACHER_POINTS_RE.test(q)) return true;",
+    "|| CAREER_HEAD_TEACHER_POINTS_RE.test(question) || CAREER_DEGREE_TRANSFER_POINTS_RE.test(question) || CAREER_CONTEST_COACH_POINTS_RE.test(question) || CAREER_AVOIDANCE_DUTY_POINTS_RE.test(question) || CAREER_TRANSFER_COMPETITION_RATIO_RE.test(question);",
+    "|| CAREER_HEAD_TEACHER_POINTS_RE.test(q) || CAREER_DEGREE_TRANSFER_POINTS_RE.test(q) || CAREER_CONTEST_COACH_POINTS_RE.test(q) || CAREER_AVOIDANCE_DUTY_POINTS_RE.test(q) || CAREER_TRANSFER_COMPETITION_RATIO_RE.test(q)) return true;",
     // 🧠 배치 166
     "173회차 🧠 배치 166(4125..4149) 현장 표현 mustSay",
     "173회차 🧠 배치 166(4125..4149) 후속 칩",
@@ -7617,7 +7617,7 @@ test("v336: 173회차 — #1877 회비 안내-only service_answer 계약(null �
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r173 = golden.cases.filter((c) => c.group === "round173");
   assert.equal(r173.length, 41, `round173 ${r173.length}`);
-  assert.equal(golden.cases.length, 3560);
+  assert.equal(golden.cases.length, 3576);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3560);
+  assert.equal(baseline.passIds.length, 3576);
 });

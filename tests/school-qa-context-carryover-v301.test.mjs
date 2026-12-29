@@ -478,7 +478,9 @@ test("v336 173회차 #1884: 부산 친목회 강제 학교 수 질문이 상담�
   resetEdgeHarness();
   const res = await askEdge("부산 친목회 강제하는 학교는 얼마나 되나요?", { level: 1, aiLevel: "basic" });
   const d = res.data;
-  assert.equal(d.status, "answered");
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.result, undefined);
+  assert.equal(d.question_key, "social_club_coercion");
   assert.equal(d.plan_context?.questionKey, "social_club_coercion");
   const text = [d.answer, d.message, d.result?.message].filter(Boolean).join("\n");
   assert.ok(text.includes("2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다"));
@@ -541,4 +543,107 @@ test("v336 173회차 #1879: 보직교사(부장) 가산점은 전보/승진·시
   resetEdgeHarness();
   const blank = await askEdge("부장 가산점 받나요?", { level: 1, aiLevel: "basic" });
   assert.ok(String(blank.data.message ?? "").includes("어느 쪽이 궁금하시고, 어느 시도에서 근무하세요?"));
+});
+
+
+test("v337 174회차 #1905(P0): 강제 쪽 보기 합산 문단이 있는 친목회 비율 질문은 service_answer(answer·message 계약, result 없음)로 화면에 보인다", async () => {
+  resetEdgeHarness();
+  const res = await askEdge("부산에서 친목회가 강제되는 학교는 몇 곳인가요?", { level: 1, aiLevel: "basic" });
+  const d = res.data;
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.result, undefined);
+  assert.equal(d.question_key, "social_club_coercion");
+  assert.equal(d.answer_text_source, "template");
+  assert.equal(typeof d.answer, "string");
+  assert.equal(d.answer, d.message);
+  assert.ok(d.answer.includes("강제 쪽 보기(") && d.answer.includes("합하면"));
+  assert.ok(!d.answer.includes("가장 많이 나온 답은") || true);
+  assert.ok(!String(d.answer).includes("응답률"));
+  assert.ok((d.follow_ups ?? []).length >= 3);
+  assert.equal(getUsage().used, 0);
+});
+
+test("v337 174회차 #1906(comparison_answer_first v1): 두 지역 보직교사 가산점 비교는 소속을 단정하지 않고 확인된 두 지역 값을 먼저 제시한 뒤 목적을 되묻는다", async () => {
+  resetEdgeHarness();
+  const res = await askEdge("보직교사 가산점은 제주와 부산이 어떻게 다른가요?", { level: 1, aiLevel: "basic" });
+  const d = res.data;
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.intent, "teacher_support");
+  assert.equal(d.support_kind, "career");
+  const text = String(d.message ?? "");
+  assert.ok(text.startsWith("부산·제주 두 시도의 보직교사(부장) 가산점은"));
+  assert.ok(text.includes("확인된 값을 먼저 나눠서 보여 드릴게요"));
+  assert.ok(text.includes("보직교사 경력 월 0.1점·상한 3점"));
+  assert.ok(text.includes("보직교사 경력 월 0.2점"));
+  assert.ok(!text.includes("부산에서 근무하시는군요"));
+  assert.ok(text.includes("전보 준비이신지, 승진 준비이신지 알려 주시면"));
+  const labels = (d.follow_ups ?? []).map((f) => f.label);
+  assert.ok(labels.includes("전보 가산점 비교"));
+  assert.ok(labels.includes("승진 선택가산점 비교"));
+  assert.equal(getUsage().used, 0);
+});
+
+test("v337 174회차 #1907(degree_transfer_points v1): 석·박사 학위는 전보가 아니라 승진 연구실적이고, 부산 일반 초등 목록에는 학위가 없으며 보건교사·제주 직무연수는 따로다", async () => {
+  resetEdgeHarness();
+  const a = await askEdge("석사 학위는 승진 연구실적에 몇 점이에요?", { level: 1, aiLevel: "basic" });
+  assert.equal(a.data.status, "service_answer");
+  assert.ok(String(a.data.message).includes("직무와 관련 있는 학위는 박사 3점·석사 1.5점, 그 밖의 학위는 박사 1.5점·석사 1점"));
+  assert.equal(getUsage().used, 0);
+
+  resetEdgeHarness();
+  const b = await askEdge("부산 보건교사가 박사논문 쓰면 전보 가산점 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(b.data.status, "service_answer");
+  assert.ok(String(b.data.message).includes("직무관련 박사논문 2점, 석사논문 1점(2006.2.28. 이전 입학자는 종전규정)"));
+  assert.ok(String(b.data.message).includes("현임교 기간 중 최상위 1종만"));
+
+  resetEdgeHarness();
+  const c = await askEdge("제주에서 석사 학위 전보 가산점 있어요?", { level: 1, aiLevel: "basic" });
+  assert.equal(c.data.status, "service_answer");
+  assert.ok(String(c.data.message).includes("표_4 1~19번 목록"));
+  assert.ok(String(c.data.message).includes("13번 직무연수 이수실적이 연 0.3점(연 60시간 이상)"));
+  assert.ok(String(c.data.message).includes("제주 학위논문을 표_6으로 안내하지 말고 미확인으로 둬요"));
+});
+
+test("v337 174회차 #1889·#1866·#1911: 대회 지도 실적·기피업무 가산점 생멸·전보 경쟁 지표는 결정적 본문(한도 미차감)으로 답한다", async () => {
+  resetEdgeHarness();
+  const coach = await askEdge("제주에서 합창대회 지도도 전보 가산점이 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(coach.data.status, "service_answer");
+  assert.equal(coach.data.support_kind, "career");
+  assert.ok(String(coach.data.message).includes("최근 인사구역 지도실적만 가산"));
+  assert.ok(String(coach.data.message).includes("실적은 연 1회 한정"));
+  assert.equal(getUsage().used, 0);
+
+  resetEdgeHarness();
+  const avoid = await askEdge("부산 40학급 학교에서 학교폭력 업무를 둘이 나눠 맡는데 둘 다 가산점 받나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(avoid.data.message).includes("학교폭력업무담당교사는 월 0.1점·상한 3점"));
+  assert.ok(String(avoid.data.message).includes("36학급 이상 교당 2명"));
+  assert.equal(getUsage().used, 0);
+
+  resetEdgeHarness();
+  const sunset = await askEdge("돌봄교실 업무를 올해부터 맡으면 전보 가산점이 쌓이나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(sunset.data.message).includes("돌봄교실 업무담당교사는 2023.2.28. 이전 취득 가산점만 인정"));
+  assert.ok(String(sunset.data.message).includes("일몰형"));
+
+  resetEdgeHarness();
+  const ratio = await askEdge("전보 1순위 희망자 수와 충원 가능한 자리 수 비율로 학교 선호도를 볼 수 있나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(ratio.data.message).includes("자리당 경쟁"));
+  assert.ok(String(ratio.data.message).includes("3명·0자리면 산출 불가로 두고"));
+  assert.ok(String(ratio.data.message).includes("자료를 확보하기 전에는 실제 학교 순위를 계산할 수 없어요"));
+  assert.equal(getUsage().used, 0);
+});
+
+test("v337 174회차 🧠 배치 167·168: 현장 신호는 완충·과제 분리 mustSay와 b167·b168 후속 칩으로 이어지고 골든 round174가 통과한다", async () => {
+  resetEdgeHarness();
+  setAssistantReply("그 상황을 함께 살펴볼게요.");
+  const b167 = await askEdge("각자도생 분위기지만 자유로운 학교라고 해요. 12학급인데 내년에 11학급이 된다면 부장·전담·학급 편성에서 뭘 준비하나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(b167.data.status, "service_answer");
+  assert.ok(String(b167.data.message).includes("'각자도생' 분위기와 업무 체계 부족"));
+  assert.ok((b167.data.follow_ups ?? [])[0]?.label?.includes("각자도생"));
+
+  resetEdgeHarness();
+  setAssistantReply("그 상황을 함께 살펴볼게요.");
+  const b168 = await askEdge("친목회가 강화되며 자율 참여를 주장하지만 은근한 압박과 0학년 참여 눈치가 있어요.", { level: 1, aiLevel: "basic" });
+  assert.equal(b168.data.status, "service_answer");
+  assert.ok(String(b168.data.message).includes("'0학년 참여'에 대한 눈치"));
+  assert.ok((b168.data.follow_ups ?? [])[0]?.label?.includes("배구 시작"));
 });

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": 163,
- "updated_at": "2026-12-30T05:55:00+09:00",
+ "updated_at": "2026-12-30T08:10:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -3190,10 +3190,10 @@
   {
    "id": "R77_A_GUARD_RATIO",
    "group": "round77",
-   "source": "77회차 · 회귀 가드(2025년 서울 친목회 강제 여부 비율은 기존 규칙 비율 응답 유지)",
+   "source": "77회차 · 회귀 가드(2025년 서울 친목회 강제 여부 비율은 기존 규칙 비율 응답 유지) · 174회차 #1905 — 강제 쪽 보기 합산 문단이 구 웹 renderResult(최빈표)에 가려지지 않도록 service_answer(answer·message) 계약으로 전환",
    "question": "2025년 서울 친목회 강제 여부 비율 알려줘",
    "expect": {
-    "status": "answered",
+    "status": "service_answer",
     "must_include": [
      "친목회 강제 여부",
      "조사 결과를 확인할 수 있는 학교"
@@ -77914,10 +77914,10 @@
    "group": "round173",
    "level": 1,
    "id": "R173_CLUB_COERCE_COUNT_INDEP",
-   "source": "173회차 #1884(닷) — 「부산 친목회 강제하는 학교는 얼마나 되나요?」가 상담 service_answer로 이탈하지 않고 2025 Q13 지역 집계로 답하며, 강제 쪽 보기(④·⑤) 합산만 승인 집계·분모와 함께 안내한다(최빈 자율 비율과 혼동 금지)",
+   "source": "173회차 #1884(닷) — 「부산 친목회 강제하는 학교는 얼마나 되나요?」가 상담 service_answer로 이탈하지 않고 2025 Q13 지역 집계로 답하며, 강제 쪽 보기(④·⑤) 합산만 승인 집계·분모와 함께 안내한다(최빈 자율 비율과 혼동 금지) · 174회차 #1905 — 구 웹 화면에도 강제 쪽 보기 합산 문장이 보이도록 service_answer(answer·message, result 없음) 계약으로 전환",
    "question": "부산 친목회 강제하는 학교는 얼마나 되나요?",
    "expect": {
-    "status": "answered",
+    "status": "service_answer",
     "question_key": "social_club_coercion",
     "daily_used": 0,
     "must_include": [
@@ -77938,7 +77938,7 @@
    "group": "round173",
    "level": 1,
    "id": "R173_CLUB_COERCE_COUNT_AFTER_GRADE",
-   "source": "173회차 #1884 2×2 — 학년 담임 3문항 뒤 같은 대화에서도 같은 질문이 동일한 2025 Q13 부산 집계로 답한다",
+   "source": "173회차 #1884 2×2 — 학년 담임 3문항 뒤 같은 대화에서도 같은 질문이 동일한 2025 Q13 부산 집계로 답한다 · 174회차 #1905 — 구 웹 화면에도 강제 쪽 보기 합산 문장이 보이도록 service_answer(answer·message, result 없음) 계약으로 전환",
    "question": "부산 친목회 강제하는 학교는 얼마나 되나요?",
    "body": {
     "history": [
@@ -77969,7 +77969,7 @@
     ]
    },
    "expect": {
-    "status": "answered",
+    "status": "service_answer",
     "question_key": "social_club_coercion",
     "daily_used": 0,
     "must_include": [
@@ -78847,6 +78847,369 @@
     ],
     "must_include": [
      "유라 커피머신, 연령대 다양·자유로운 분위기 같은 완충이 있어요. 관리자 개인 스타일이 아니라 규정·교직원회·예산·회의록으로 유지되는지 확인하세요."
+    ]
+   }
+  },
+  {
+   "id": "R174_CLUB_COERCE_COUNT_SCREEN",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 #1905·#1901(P0) — 「부산에서 친목회가 강제되는 학교는 몇 곳인가요?」가 service_answer(answer·message, result 없음)로 강제 쪽 보기 합산 문단을 구 웹 renderResult에서도 표시한다(최빈표 headline 없음)",
+   "question": "부산에서 친목회가 강제되는 학교는 몇 곳인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "question_key": "social_club_coercion",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다",
+     "강제 쪽 보기(「④ 가입 안 하면 눈치 준다(강요)」 2개교(28.6%))를 합하면 2개교(28.6%)예요(이 문항 조사 결과를 확인할 수 있는 학교 7개교 기준, 학교별 대표값 기준)."
+    ],
+    "must_not_include": [
+     "응답률",
+     "가장 많이 나온 답은",
+     "null",
+     "공개 자료 없음",
+     "Lv.1"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R174_HEAD_CMP_BUSAN_JEJU",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 #1906·#1901(comparison_answer_first v1) — 두 지역 보직교사 가산점 비교 질문에 소속 단정·되묻기만 하지 않고 확인된 두 지역 비교를 먼저 제시",
+   "question": "보직교사 가산점은 제주와 부산이 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산·제주 두 시도의 보직교사(부장) 가산점은 전보 가산점과 승진 선택가산점이 서로 다른 체계라, 전보인지 승진인지 정하기 전에 확인된 값을 먼저 나눠서 보여 드릴게요.",
+     "부산(2026학년도 유·초등교원 인사관리세부기준, pen.go.kr)은 보직교사 경력 월 0.1점·상한 3점이에요",
+     "제주(2026.8.19. 개정 제주특별자치도교육공무원 인사관리기준, jje.go.kr) 전보 가산점 표에서는 보직교사 경력 월 0.2점이에요",
+     "전보 준비이신지, 승진 준비이신지 알려 주시면 그쪽 기준으로 더 짚어 드릴게요."
+    ],
+    "must_not_include": [
+     "부산에서 근무하시는군요",
+     "응답률"
+    ],
+    "follow_ups_labels_include": [
+     "전보 가산점 비교",
+     "승진 선택가산점 비교",
+     "언제부터 인정되나요?"
+    ]
+   }
+  },
+  {
+   "id": "R174_DEGREE_MASTER_PROMO",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 #1907(보완 95, degree_transfer_points v1) — 석·박사 학위는 전보 가산이 아니라 승진 연구실적(직무관련 박사 3·석사 1.5, 그 밖 1.5·1, 3점 상한)",
+   "question": "석사 학위는 승진 연구실적에 몇 점이에요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "직무와 관련 있는 학위는 박사 3점·석사 1.5점, 그 밖의 학위는 박사 1.5점·석사 1점",
+     "교육부 인가 대학원 학위만 인정되고, 교원 임용 전에 취득한 학위논문은 인정되지 않아요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "Lv.1"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R174_DEGREE_BUSAN_GENERAL",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 #1907 — 부산 일반 초등 제9조 전보 가산 1)~20) 목록에 학위 항목 없음, 직렬 차이(보건교사) 구분",
+   "question": "부산에서 석사 학위가 전보 가산점이 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "일반 초등교사의 제9조 전보사정 가산점은",
+     "학위취득·연구대회 입상 항목이 없어요. 연구학교 「운영 유공」은 있지만 개인 연구실적 항목은 아니에요.",
+     "보건교사 절은 연구실적(현임교 근무기간 중 최상위 1종만)에",
+     "직무관련 박사논문 2점, 석사논문 1점"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R174_DEGREE_BUSAN_HEALTH",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 #1907 — 부산 보건교사 연구실적(현임교 최상위 1종만) 직무관련 박사논문 2점·석사논문 1점, 일반 초등과 구분",
+   "question": "부산 보건교사가 박사논문 쓰면 전보 가산점 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산(2026학년도 유·초등교원 인사관리세부기준, pen.go.kr)에서 보건교사 절은 달라요",
+     "직무관련 박사논문 2점, 석사논문 1점(2006.2.28. 이전 입학자는 종전규정)",
+     "현임교 기간 중 최상위 1종만 세므로 이전 학교에서 딴 학위는 이 항목으로 다시 세지 않아요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_labels_include": [
+     "부산 일반 초등 학위"
+    ]
+   }
+  },
+  {
+   "id": "R174_DEGREE_JEJU",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 #1907 — 제주 표_4에 학위 없음, 직무연수 연 0.3점(연 60시간 이상), 표_6 학위논문 포함 여부 미확인",
+   "question": "제주에서 석사 학위 전보 가산점 있어요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "표_4 1~19번 목록",
+     "에 학위 항목이 없어요. 대신 13번 직무연수 이수실적이 연 0.3점(연 60시간 이상)으로",
+     "학위논문이 이 표에 들어가는지는 원문에 명시되지 않았어요 — 제주 학위논문을 표_6으로 안내하지 말고 미확인으로 둬요."
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R174_CONTEST_JEJU",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 #1889(보완 94, contest_coach_points v1) — 제주 제23조 최근 인사구역만, 체육·문화예술·과학 연 1회, 단체종목 참가만도 가산",
+   "question": "제주에서 합창대회 지도도 전보 가산점이 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "최근 인사구역 지도실적만 가산하고 이전 인사구역 실적은 제외해요",
+     "실적은 연 1회 한정이에요. 문화·예술 행사와 수학·과학·정보 행사도 같은 표(연 1회)로 주무지도교사 1인에게 가산해요."
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R174_CONTEST_BUSAN",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 #1889 — 부산 소년체전 유공 현임교 최상위 1종, 전국 규모 금 3·은 2 수준, 동메달·시도 규모 배점 미확인, 운동부 지도교사 유예·특례",
+   "question": "부산 소년체전 동메달 지도했는데 전보 점수 몇 점이에요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제9조 2) 소년체전 유공으로 현임교 근무기간 중 최상위 1종만 적용해요",
+     "동메달·시도 규모 세부 배점은 미확인이에요",
+     "전보유예 1년·전보특례 대상이 될 수 있어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R174_CONTEST_JEONNAM",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 #1889 — 전남 도 단위 제40조(2022학년도본) 동메달 이상 지도 감독교사 2순위 특례·전보유예, 순천 관내 부가점",
+   "question": "전남에서 전국소년체전 동메달 지도하면 2순위 특례이나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제40조는 현임 인사권역 4년(법정도서 2년) 이상 근속자 중 전국소년체육대회·전국동계체육대회 동메달 이상 지도 감독교사에게 2순위 특례를 줘요",
+     "전남학생종합체육대회 2위 이상 입상 지도 감독교사는 전보유예 대상이에요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R174_AVOID_HAKPOK_BUSAN",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 #1866(보완 92, avoidance_duty_points v1) — 부산 학교폭력업무담당 월 0.1점·상한 3점, 2024.3.1. 이후 36학급 이상 2명, 승진 공통가산점과 별개",
+   "question": "부산 40학급 학교에서 학교폭력 업무를 둘이 나눠 맡는데 둘 다 가산점 받나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "승진 공통가산점(학교폭력 유공 1점, 종전 2점에서 축소)과 전보 가산점은 서로 다른 체계",
+     "학교폭력업무담당교사는 월 0.1점·상한 3점이에요 — 2024.3.1. 이후 담당부터 36학급 미만 교당 1명·36학급 이상 교당 2명으로 넓어졌고",
+     "연 2점 상한",
+     "학교가 지정한 담당자인지가 관문이에요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R174_AVOID_DOLBOM_SUNSET",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 #1866 — 부산 돌봄교실·무보수 방과후 유공 일몰(2023.2.28.·2022.2.28. 이전 취득분만), 남은 경로 방과후 업무 담당교사 교당 1명",
+   "question": "돌봄교실 업무를 올해부터 맡으면 전보 가산점이 쌓이나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "무보수 방과후학교 지도교사는 2022.2.28. 이전, 돌봄교실 업무담당교사는 2023.2.28. 이전 취득 가산점만 인정해요(개정 '22.8.16.)",
+     "지금 새로 맡아도 이 두 경로는 점수가 생기지 않는 일몰형이에요",
+     "남은 경로는 방과후학교 업무 담당교사(교당 1명)뿐이고 방과후·돌봄 중복도 금지예요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R174_AVOID_JEJU_AFTERSCHOOL",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 #1866 — 제주 방과후학교 업무담당 월 0.1점(주무교사만), 제주 학교폭력 항목 미확인 단정 금지",
+   "question": "제주에서 방과후 업무 담당하면 전보 가산점이 얼마예요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "방과후학교 업무담당 경력 월 0.1점(주무교사만 적용)이에요",
+     "학교폭력업무담당 항목은 확인한 표 범위에서 보이지 않아 미확인으로 두고 없다고 단정하지 않아요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R174_COMPETITION_RATIO",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 #1911(닷 훈련, transfer_competition_ratio v1) — 1순위 희망÷충원 가능 자리(자리당 경쟁), 0자리 산출 불가·순위 매기지 않음, 자료 확보 전 학교 순위 계산 금지",
+   "question": "전보 1순위 희망자 수와 충원 가능한 자리 수 비율로 학교 선호도를 볼 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "1순위로 희망한 인원을 실제로 관내전보로 채울 수 있는 자리 수로 나눠 보면 자리당 경쟁으로 읽을 수 있어요",
+     "3명·0자리면 산출 불가로 두고 가장 인기 없거나 경쟁 무한대로 순위 매기지 않아요",
+     "희망자 절대수가 많은 학교가 더 경쟁이 높다고 말하지 않아요",
+     "자료를 확보하기 전에는 실제 학교 순위를 계산할 수 없어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R174_COMPETITION_VOLUNTARY",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 #1911 — 만기 전 자발 전출은 별도 지표(전보 대상 20명 중 4명 20%·1명 5%), 만기·과원·의무 전보와 합치지 않음",
+   "question": "만기 전에 자발적으로 전출 신청한 비율은 따로 봐야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전보 대상 교원 20명 중 만기 전 자발 전출 신청이 4명이면 20%, 1명이면 5%예요. 만기·과원·의무 전보와 실제 발령은 합치지 않아요."
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R174_B167_BATCH",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 🧠 배치 167 선별 통합 — '각자도생'·12→11학급 감소 우려 신호에 완충·과제 분리 mustSay와 b167 후속 칩",
+   "question": "각자도생 분위기지만 자유로운 학교라고 해요. 12학급인데 내년에 11학급이 된다면 부장·전담·학급 편성에서 뭘 준비하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "자유롭지만 '각자도생' 분위기와 업무 체계 부족, 12학급→11학급 감소 우려"
+    ],
+    "prompt_includes": [
+     "⑩ 배치 167·168"
+    ],
+    "follow_ups_labels_include": [
+     "'각자도생'·12→11학급 감소"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R174_B168_BATCH",
+   "group": "round174",
+   "level": 1,
+   "source": "174회차 🧠 배치 168 선별 통합 — '배구 활동이 시작·은근한 압박·0학년 참여' 신호에 자발성·근무 명령 근거 mustSay와 b168 후속 칩",
+   "question": "친목회가 강화되며 자율 참여를 주장하지만 은근한 압박과 0학년 참여 눈치가 있어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "은근한 압박·'0학년 참여'에 대한 눈치가 있으며",
+     "자발성·근무 명령 근거·순번·보상"
+    ],
+    "prompt_includes": [
+     "⑩ 배치 167·168"
+    ],
+    "follow_ups_labels_include": [
+     "배구 시작·은근한 압박·0학년 참여"
+    ],
+    "must_not_include": [
+     "응답률"
     ]
    }
   }
