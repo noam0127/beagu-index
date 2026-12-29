@@ -7,6 +7,64 @@
     ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
   const labels = ["쉬움","보통","어려움","매우 어려움","극한"];
   const format = n => n.toLocaleString("ko-KR");
+
+  // The game clock owns the score and timing. Audio can fail, lag or be disabled.
+  function soundtrack(music, state) {
+    let track = null, ticket = 0, fallback = false, checkAt = 0;
+    function legacy(active) {
+      try { music(active, active ? state().phase.index : 0); } catch (_) {}
+    }
+    function stop(release = false) {
+      ticket++; // Ignore delayed rejections, including pause/play races.
+      if (track) {
+        track.onerror = track.onplaying = null;
+        try { track.pause(); } catch (_) {}
+        if (release) {
+          try { track.removeAttribute("src"); track.load(); } catch (_) {}
+          track = null;
+        }
+      }
+      legacy(false);
+    }
+    function align(tolerance) {
+      const t = state().time;
+      checkAt = t + 2;
+      try {
+        if (track.readyState >= 1 && Math.abs(track.currentTime - t) > tolerance)
+          track.currentTime = t;
+      } catch (_) {} // Metadata or a seekable range may still be unavailable.
+    }
+    function start() {
+      if (fallback) { legacy(true); return; }
+      const id = ++ticket;
+      function failed() {
+        if (id !== ticket) return;
+        stop(true);
+        fallback = true;
+        if (!document.hidden) legacy(true);
+      }
+      try {
+        if (!track) {
+          track = new root.Audio();
+          track.loop = false;
+          track.volume = .55;
+          track.src = "assets/audio/starlight-grieg-v1.mp3";
+        }
+        track.onerror = failed;
+        track.onplaying = () => { if (id === ticket) align(.35); };
+        if (track.error) { failed(); return; }
+        align(0);
+        track.play()?.catch(failed);
+      } catch (_) { failed(); }
+    }
+    function update() {
+      if (fallback) legacy(true);
+      else if (track && state().time >= checkAt && !track.seeking && !track.paused) align(.65);
+    }
+    legacy(false); // The host may already have unlocked its audio context.
+    return {start, stop, update};
+  }
+
   function open({stage, gate, school, full, leave, music}) {
     const area = document.createElement("section");
     area.id = "semester";
@@ -19,9 +77,10 @@
           <div class="term-track"><i data-id="progress"></i></div>
         </div>
         <div class="term-points"><span>점수</span><strong data-id="points">0</strong></div>
-        <div class="term-keys">
-          <button data-id="pause" type="button" aria-label="일시정지">Ⅱ</button>
-          <button data-id="full" type="button" aria-label="전체화면">⛶</button>
+        <div class="term-keys" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:clamp(116px,34vw,144px);max-width:100%;gap:4px">
+          <button data-id="pause" style="min-width:0" type="button" aria-label="일시정지">Ⅱ</button>
+          <button data-id="sound" style="min-width:0" type="button" aria-label="별빛교직 배경음악"></button>
+          <button data-id="full" style="min-width:0" type="button" aria-label="전체화면">⛶</button>
         </div>
       </header>
       <div class="term-field" data-id="field">
@@ -52,6 +111,7 @@
           <p data-id="desc"></p><div class="term-actions">
             <button data-id="go" type="button"></button>
             <button data-id="back" type="button">학교 선택</button>
+            <button data-id="panelSound" style="flex:0 0 44px" type="button" aria-label="별빛교직 배경음악"></button>
           </div>
         </div>
       </div>`;
@@ -64,13 +124,38 @@
       if (n.textContent !== text) n.textContent = text;
     };
     const tier = school.difficulty, bestKey = "beagu.teacher.semester.v2." + tier;
-    let game = engine.create(tier), status = "intro", last = null, accumulator = 0;
+    let formation = 0, practiceRange = null;
+    let game = engine.create(tier, {formation}), status = "intro", last = null, accumulator = 0;
     let pointer = null, scale = 1, dpr = 0, painted = false, closed = false;
     const keys = new Set(), detach = [];
     const listen = (node, name, fn, opts) => {
       node.addEventListener(name, fn, opts);
       detach.push(() => node.removeEventListener(name, fn, opts));
     };
+    const scoreMusic = soundtrack(music, () => game.s);
+    // Read the cabinet preference once. This mode's switches are session-only.
+    let sound = document.getElementById("sound")?.getAttribute("aria-pressed") !== "false";
+    try {
+      const saved = localStorage.getItem("teacherRunSoundV2");
+      if (saved !== null) sound = saved === "1";
+    } catch (_) {}
+    function paintSound() {
+      for (const button of [el("sound"), el("panelSound")]) {
+        button.setAttribute("aria-pressed", String(sound));
+        button.title = sound ? "배경음악 끄기" : "배경음악 켜기";
+        button.innerHTML = `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/><path d="${sound ? "M16 8q4 4 0 8M19 5q7 7 0 14" : "M16 9l6 6m0-6-6 6"}"/></svg>`;
+      }
+    }
+    function toggleSound() {
+      sound = !sound;
+      paintSound();
+      if (!sound) scoreMusic.stop();
+      else if (status === "play" && !closed && !gate.hidden && !document.hidden) scoreMusic.start();
+    }
+    paintSound();
+    listen(el("sound"), "click", toggleSound);
+    listen(el("panelSound"), "click", toggleSound);
     function reset() {
       const id = pointer?.id;
       pointer = null; keys.clear(); accumulator = 0; last = null;
@@ -79,6 +164,7 @@
     function close() {
       if (closed) return;
       closed = true;
+      scoreMusic.stop(true);
       reset();
       for (const remove of detach) remove();
       resizeObserver?.disconnect();
@@ -89,7 +175,6 @@
       stage.classList.remove("term-open");
       document.documentElement.classList.remove("term-locked");
       root.ArcadePlayLock?.sync(false);
-      music(false,0);
       leave();
     }
     function layout() {
@@ -142,6 +227,21 @@
       area.querySelector("h2").textContent = title;
       set("desc",desc);
       set("go",label);
+      for (const id of ["practice","alt"]) el(id)?.remove();
+      const result = status === "result";
+      const actions = el("go").parentElement, back = el("back");
+      if (result && !game.s.practice) {
+        if (practiceRange) {
+          const practice = document.createElement("button");
+          practice.type = "button"; practice.dataset.id = "practice"; practice.textContent = "이 고비 연습";
+          practice.onclick = startPractice;
+          actions.insertBefore(practice, back);
+        }
+        const alt = document.createElement("button");
+        alt.type = "button"; alt.dataset.id = "alt"; alt.textContent = "다른 편성";
+        alt.onclick = otherFormation;
+        actions.insertBefore(alt, back);
+      }
       veil.hidden = false;veil.scrollTop=0;
       el("pause").disabled = true;
       el("go").focus({preventScroll:true});
@@ -149,23 +249,49 @@
     function pause() {
       if (status !== "play" || closed) return;
       status = "pause";
-      reset(); music(false,0);
+      reset(); scoreMusic.stop();
       panel(hero.n+" · "+game.s.age+"세", "잠시 멈춤",
         "드래그 · 방향키 · WASD\n스침 12회 · 한 번 방어\n커피는 체력과 속도, 간식은 체력 회복\n보호막은 한 번 방어, 방학은 5초 무적", "계속");
     }
-    function start() {
-      if (closed || status === "play" || gate.hidden || document.hidden) return;
-      if (status === "result") game = engine.create(tier);
+    function beginRun(create) {
       reset(); status = "play"; painted = false;
       area.classList.remove("term-stopped");veil.hidden = true; el("pause").disabled = false;
       canvas.focus({preventScroll:true});
-      music(true,game.s.phase.index);
+      if (sound) scoreMusic.start();
+    }
+    function start() {
+      if (closed || status === "play" || gate.hidden || document.hidden) return;
+      if (status === "result") {
+        practiceRange = null;
+        game = engine.create(tier, {formation});
+      }
+      beginRun();
+    }
+    function startPractice() {
+      if (closed || status === "play" || gate.hidden || document.hidden || !practiceRange) return;
+      game = engine.create(tier, {formation, practice:practiceRange});
+      practiceRange = null;
+      beginRun();
+    }
+    function otherFormation() {
+      if (closed || status === "play" || gate.hidden || document.hidden) return;
+      formation = (formation + 1) % (engine.FORMATIONS || 3);
+      practiceRange = null;
+      game = engine.create(tier, {formation});
+      beginRun();
     }
     function finish() {
       if (status !== "play") return;
       status = "result";
-      reset(); music(false,0);
+      reset(); scoreMusic.stop();
       const s = game.s;
+      if (s.practice) {
+        practiceRange = null;
+        panel("별빛교직 연습 · "+labels[s.rank], "연습 종료",
+          "방금 막힌 구간만 다시 해 봤어요\n연습에는 기록·보상이 없어요\n본판은 0초부터 다시 시작합니다", "본판 시작");
+        return;
+      }
+      practiceRange = s.win ? null : (s.practiceRange || null);
       let record;
       try {
         const old = Number(localStorage.getItem(bestKey));
@@ -173,10 +299,21 @@
         if (s.score > best) localStorage.setItem(bestKey, String(s.score));
         record = (s.score > best ? "새 최고점 " : "기기 최고 ") + format(Math.max(best,s.score)) + "점";
       } catch (_) { record = "이 기기에 저장할 수 없어요"; }
+      const goal = [12000, 12500, 13000, 13500, 14000][s.rank];
+      const goalLine = s.win ? "\n✦ 숙련자 도전선 " + format(goal) + "점 · " + (s.score >= goal ? "달성" : "미달") : "";
+      const adviceLine = !s.win && s.advice ? "\n“" + s.advice + "”" : "";
       panel((s.win ? "정년 보너스 ×2" : s.age+"세 · "+Math.floor(s.time)+"초 생존")+"  /  "+labels[s.rank],
         s.win ? "62세 정년 달성!" : "오늘의 수업 끝",
-        (s.win?hero.n+"\n“"+hero.last+"”":cast.chapters[s.phase.index].retry)+"\n"+
-        format(s.score)+"점 · 획득 "+s.picked+"개 · 고비 "+s.cleared+"/5\n"+record+"\n공식 순위·보상 제외", "다시 하기");
+        (s.win?hero.n+"\n“"+hero.last+"”":cast.chapters[s.phase.index].retry)+adviceLine+"\n"+
+        format(s.score)+"점 · 획득 "+s.picked+"개 · 고비 "+s.cleared+"/5"+goalLine+"\n"+record+"\n공식 순위·보상 제외", "다시 하기");
+    }
+    let lastPattern = -1, lineText = "", lineUntil = 0;
+    function cueText(cue) {
+      if (cue.kind === "hand") return "손 표시 반대쪽으로";
+      if (cue.kind === "candidates") return "다음 손 표시를 봐요";
+      if (cue.kind === "return") return "원래 흐름으로 복귀";
+      if (cue.kind === "fork") return "열린 쪽으로 이동";
+      return "조준 고정 · 옆으로";
     }
     function hud() {
       const s = game.s, p = s.phase;
@@ -187,10 +324,17 @@
       set("chapter","0"+(p.index+1)+"   "+p.title);
       const b=cast.chapters[p.index];
       area.dataset.pickups=String(s.picked);
+      area.dataset.formation=String(formation);
+      area.dataset.pattern=String(s.patternId);
       set("phase",(p.warning?"⚠ ":p.boss?"◆ ":p.rest?"✦ ":"")+p.name);
       area.dataset.phase = p.warning || p.boss ? "crisis" : p.rest ? "rest" : "run";
       set("near",s.vacation>0?"방학 "+Math.ceil(s.vacation/60)+"초":s.shield?(s.guardItem?"교권 보호막":"동료 도움"):"스침 "+s.streak+"/12");
-      set("message",p.warning?b.hint:s.note || (p.rest?b.exit:s.coffee?"커피 · 속도 ↑ "+Math.ceil(s.coffee/60)+"초":s.cue?"조준 고정 · 옆으로":s.drop?s.drop.name+" · 닿으면 획득":p.boss?b.hint:s.time<6?"흰 점을 화살표 사이로":s.form));
+      if (s.patternId !== lastPattern) {
+        lastPattern = s.patternId;
+        if (hero.patternLine && hero.patternLine.id === s.patternId) { lineText = hero.patternLine.text; lineUntil = s.tick + 195; }
+      }
+      const heroLine = lineText && s.tick < lineUntil ? lineText : "";
+      set("message",p.warning?b.hint:heroLine || s.note || (p.rest?b.exit:s.coffee?"커피 · 속도 ↑ "+Math.ceil(s.coffee/60)+"초":s.vacation>0?"무적 · 새 스침 없음":s.cue?cueText(s.cue):s.drop?s.drop.name+(s.drop.far?" · 옆길":" · 가까운 길"):p.boss?b.hint:s.time<6?"흰 점을 화살표 사이로":s.form));
     }
     function move() {
       let dx=0,dy=0;
@@ -213,7 +357,7 @@
         last = time;
         while (accumulator >= 1000 && !game.s.done) {move();accumulator-=1000;}
         if (game.s.done) finish();
-        else music(true,game.s.phase.index);
+        else if (sound) scoreMusic.update();
       } else if (painted) return;
       view.draw(game,hero);
       hud(); painted=true;
@@ -249,7 +393,7 @@
     listen(root,"keydown",e=>{
       if(e.isComposing || e.altKey || e.ctrlKey || e.metaKey)return;
       if(e.code==="Tab"){
-        const focus = (status==="play" ? [canvas,el("pause"),el("full")] : [...(status==="intro"?choices:[]),el("go"),el("back")]);
+        const focus = (status==="play" ? [canvas,el("pause"),el("sound"),el("full")] : [...(status==="intro"?choices:[]),el("go"),el("practice"),el("alt"),el("back"),el("panelSound")].filter(Boolean));
         const n = focus.indexOf(document.activeElement);
         e.preventDefault();
         focus[(n+(e.shiftKey?-1:1)+focus.length)%focus.length].focus({preventScroll:true});
@@ -280,7 +424,7 @@
     for(const name of ["pointerup","pointercancel","lostpointercapture"])listen(root,name,release);
     listen(area,"contextmenu",e=>e.preventDefault());
     layout();
-    panel("별빛교직 · "+labels[game.s.rank]+" · 24세 → 62세 정년","초등교사 선택",
+    panel("별빛교직 · "+labels[game.s.rank]+" · 편성 "+["가","나","다"][formation]+" · 24세 → 62세 정년","초등교사 선택",
       "드래그 · 방향키 · WASD로 흰 점 이동\n＋ 표시는 다가가서 획득\n기기 최고점만 저장 · 공식 순위·보상 제외","혼자 하기");
     return {frame,close};
   }

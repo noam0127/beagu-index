@@ -186,3 +186,9 @@ html body #semester .faculty-grid canvas{display:block;width:68px!important;heig
  #semester .choosing h2{margin:0 0 4px}
 }
 #semester .faculty-bio span,#semester .term-card [data-id="desc"]{text-wrap:balance}
+
+/* Result actions (retry / practice / other formation) wrap on narrow phones. */
+#semester .term-actions{flex-wrap:wrap}
+#semester .term-actions button{flex:1 1 84px;min-width:0}
+#semester .term-actions button[data-id="practice"]{background:#26406e;border-color:#7fa4dd;color:#fff8db}
+#semester .term-actions button[data-id="alt"]{background:#2a2f63;border-color:#9c8fe0;color:#f1ecff}
