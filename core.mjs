@@ -9,8 +9,8 @@
 //   학교 단위로 묶은 선택값 배열만 넘긴다.
 // - 동일 학교·연도·문항의 복수 응답은 최빈값(다수결)을 대표값으로 삼고,
 //   동률이면 판단 보류로 분자·유효 응답 학교 수에서 제외하며 제외 건수를 표기한다.
-// - 비율의 주 분모는 유효 응답 학교 수이고, 지역 전체 초등학교 수와
-//   유효 응답률을 병기한다.
+// - 비율의 주 분모는 유효 응답(조사 결과를 확인할 수 있는) 학교 수이고, 공개 명부 기준
+//   지역 전체 초등학교 수와 그 학교 수 비율을 병기한다.
 // - 유효 응답 학교는 1개교부터 공개한다(0개교만 no_data). 적은 표본은
 //   '전체를 대표하지 않는다'는 해석 유의를 붙이고, 응답 수 자체는 공개하지 않는다.
 // - 일일 AI 질문 한도는 사용자 레벨별로 다르다(Lv.0 5 · Lv.1 15 · Lv.2 40 ·
@@ -1829,11 +1829,15 @@ export function aggregateSchools(input = {}) {
       : null;
   const denominator = { validSchoolCount, regionTotalSchools, responseRate };
 
+  // 166회차 #1774(닷 227) — 「응답률」은 교원 개인의 응답률로 읽히므로 학교 수 기준 비율임을 문장에 드러낸다.
   const denominatorText =
     regionTotalSchools !== null
-      ? `유효 응답 ${validSchoolCount}개교 / 지역 전체 ${regionTotalSchools}개교` +
-        (responseRate !== null ? ` (유효 응답률 ${round1(responseRate * 100)}%)` : "")
-      : `유효 응답 ${validSchoolCount}개교`;
+      ? `지역 전체 초등학교 ${regionTotalSchools}개교(공개 명부 기준) 가운데 이 문항 조사 결과를 확인할 수 있는 학교는 ${validSchoolCount}개교` +
+        (responseRate !== null ? `(${round1(responseRate * 100)}%)` : "")
+      : `이 문항 조사 결과를 확인할 수 있는 학교는 ${validSchoolCount}개교`;
+  const schoolBasisNote = regionTotalSchools !== null
+    ? " 여기서 %는 교원 개인의 응답 비율이 아니라 조사 결과를 확인할 수 있는 학교 수의 비율이에요."
+    : "";
   const tieText = tieExcludedCount === null
     ? "동률·상충으로 제외된 학교 수는 승인된 공개 소스에서 제공되지 않아 표시할 수 없습니다. " +
       "표시된 학교는 공개 승인된 대표값이 있는 학교만입니다."
@@ -1866,7 +1870,7 @@ export function aggregateSchools(input = {}) {
       tieExcludedCount,
       message:
         `${value === null ? "대표값이 정해진" : `“${value}”인`} 학교는 ${numerator}개교입니다. ` +
-        `(${denominatorText}) ${tieText}`,
+        `(${denominatorText}) ${tieText}${schoolBasisNote}`,
     };
   }
 
@@ -1914,8 +1918,8 @@ export function aggregateSchools(input = {}) {
         ? (breakdownTruncated
             ? `복수선택 문항이라 상위 5개만 표시해요. 보기를 선택한 학교 비율이 높은 순서입니다. (${denominatorText}) `
             : `대표값별 비율을 계산했습니다. (${denominatorText}) `)
-        : `“${value}”인 학교는 유효 응답 ${validSchoolCount}개교 중 ${numerator}개교` +
-          `(${round1(ratio * 100)}%)입니다. (${denominatorText}) `) + tieText,
+        : `“${value}”인 학교는 이 문항 조사 결과를 확인할 수 있는 학교 ${validSchoolCount}개교 중 ${numerator}개교` +
+          `(${round1(ratio * 100)}%)입니다. (${denominatorText}) `) + tieText + schoolBasisNote,
   };
 }
 

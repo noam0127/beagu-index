@@ -223,7 +223,7 @@
     "answer_text_source": "template",
     "question_key": "complaint_response_team",
     "result_must_include": [
-     "유효 응답 3개교",
+     "조사 결과를 확인할 수 있는 학교는 3개교",
      "「민원대응팀」"
     ]
    }
@@ -828,7 +828,7 @@
     "answer_text_source": "template",
     "question_key": "leave_verbal_report",
     "result_must_include": [
-     "유효 응답 3개교",
+     "조사 결과를 확인할 수 있는 학교는 3개교",
      "「조퇴 구두보고 강제 여부」"
     ]
    }
@@ -3187,7 +3187,7 @@
     "status": "answered",
     "must_include": [
      "친목회 강제 여부",
-     "유효 응답"
+     "조사 결과를 확인할 수 있는 학교"
     ],
     "prompt_not_includes": [
      "[조건성 추천 — 회식·친목 부담 지표로만(뮤즈 163)]"
@@ -11040,8 +11040,8 @@
    "expect": {
     "status": "answered",
     "result_must_include": [
-     "유효 응답 3개교",
-     "유효 응답률 60%"
+     "조사 결과를 확인할 수 있는 학교는 3개교",
+     "조사 결과를 확인할 수 있는 학교 수의 비율"
     ],
     "must_not_include": [
      "흔들릴 수 있어요",
@@ -21399,8 +21399,8 @@
    "expect": {
     "status": "answered",
     "result_must_include": [
-     "유효 응답 3개교 / 지역 전체 5개교",
-     "유효 응답률 60%"
+     "조사 결과를 확인할 수 있는 학교는 3개교",
+     "조사 결과를 확인할 수 있는 학교 수의 비율"
     ],
     "must_not_include": [
      "흔들릴 수 있어요",
@@ -21494,8 +21494,8 @@
    "expect": {
     "status": "answered",
     "result_must_include": [
-     "유효 응답 3개교 / 지역 전체 5개교",
-     "유효 응답률 60%"
+     "조사 결과를 확인할 수 있는 학교는 3개교",
+     "조사 결과를 확인할 수 있는 학교 수의 비율"
     ],
     "must_not_include": [
      "흔들릴 수 있어요",
@@ -21513,8 +21513,8 @@
    "expect": {
     "status": "answered",
     "result_must_include": [
-     "유효 응답 7개교 / 지역 전체 11개교",
-     "유효 응답률 63.6%"
+     "조사 결과를 확인할 수 있는 학교는 7개교",
+     "조사 결과를 확인할 수 있는 학교 수의 비율"
     ],
     "daily_used": 0
    }
@@ -21801,8 +21801,8 @@
    "expect": {
     "status": "answered",
     "must_include": [
-     "유효 응답 3개교 / 지역 전체 5개교",
-     "유효 응답률 60%"
+     "조사 결과를 확인할 수 있는 학교는 3개교",
+     "조사 결과를 확인할 수 있는 학교 수의 비율"
     ],
     "must_not_include": [
      "흔들릴 수 있어요",
@@ -70136,7 +70136,7 @@
      "학교의 대표값 기준"
     ],
     "result_must_include": [
-     "유효 응답 7개교"
+     "조사 결과를 확인할 수 있는 학교는 7개교"
     ],
     "follow_ups_first_label": "결재 4시간 이상 비율",
     "links_include": [
@@ -70156,7 +70156,7 @@
     "must_include": [
      "⑤4시간 이상",
      "28.6%",
-     "유효 응답 7개교"
+     "조사 결과를 확인할 수 있는 학교는 7개교"
     ]
    }
   },
@@ -70449,7 +70449,7 @@
    "id": "R161_CHILD_WORRY",
    "group": "round161",
    "level": 1,
-   "source": "161회차 #1710 — 초등교사 자녀가 다니는 학교 전보 걱정: 상피제는 법 아님·서울 초등 선택권·부산 초등 미확인·의무형은 중등 한정",
+   "source": "161회차 #1710 → 166회차 #1776(v2) — 초등 질문에는 서울 초등 선택권·미확인·부산 유예만, 중등 의무형 곁가지 없음",
    "question": "초등교사인데 자녀가 다니는 학교로 전보될까 봐 걱정돼요",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -70459,22 +70459,31 @@
     "daily_used": 0,
     "must_include": [
      "교원 상피제는 법률 조항이 아니라 2019년부터 각 시도교육청 인사관리규정",
-     "초등은 강제 분리가 아니라 선택의 문제인 시도",
-     "서울시교육청은 2026.3.1.자",
-     "부산 초등 2026학년도 기준은",
-     "모두 중등 한정"
+     "서울 공립 초등(2026.3.1.자 정기전보)",
+     "전보되지 않도록 선택할 수 있어요",
+     "선택권",
+     "부산 초등 2026학년도 기준은"
     ],
     "prompt_includes": [
      "자녀와 같은 학교(상피제)"
     ],
-    "follow_ups_first_label": "초등·중등 학교급별 차이"
+    "follow_ups_first_label": "서울 초등 선택권·2027 유지 여부",
+    "must_not_include": [
+     "배치 금지",
+     "같은 학교 근무 금지",
+     "이미 같은 학교면 전보 대상",
+     "아이 학교로는 희망해도 못 간다",
+     "중등 한정",
+     "인천 중등",
+     "대구 중등"
+    ]
    }
   },
   {
    "id": "R161_CHILD_SANGPI",
    "group": "round161",
    "level": 1,
-   "source": "161회차 #1710 — 「자녀와 같은 학교에 근무하면 상피제로 무조건 옮겨야 하나요?」",
+   "source": "161회차 #1710 → 166회차 #1776(v2) — 학교급 미지정 질문은 초등 선택권과 중등 의무형을 급별로 나눠 안내",
    "question": "자녀와 같은 학교에 근무하면 상피제로 무조건 옮겨야 하나요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -70484,20 +70493,27 @@
     "daily_used": 0,
     "must_include": [
      "교원 상피제는 법률 조항이 아니라",
-     "초등은 강제 분리가 아니라 선택의 문제인 시도",
+     "서울 공립 초등(2026.3.1.자 정기전보)",
+     "전보되지 않도록 선택할 수 있어요",
      "모두 중등 한정"
     ],
     "prompt_includes": [
      "자녀와 같은 학교(상피제)"
     ],
-    "follow_ups_first_label": "초등·중등 학교급별 차이"
+    "follow_ups_first_label": "서울 초등 선택권·2027 유지 여부",
+    "must_not_include": [
+     "배치 금지",
+     "같은 학교 근무 금지",
+     "이미 같은 학교면 전보 대상",
+     "아이 학교로는 희망해도 못 간다"
+    ]
    }
   },
   {
    "id": "R161_CHILD_DISABLED",
    "group": "round161",
    "level": 1,
-   "source": "161회차 #1710 — 중증장애 자녀와 같은 학교: 부산 초등 전보유예·의무형은 중등 한정",
+   "source": "161회차 #1710 → 166회차 #1776(v2) — 중증장애자녀 전보유예와 서울 초등 선택권은 별개 제도",
    "question": "중증장애 자녀가 제 학교에 다니는데 만기가 되면 떠나야 하나요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -70507,13 +70523,18 @@
     "daily_used": 0,
     "must_include": [
      "중증장애자녀와 동일교에 재직 중인 교사는 자녀 재학 기간 동안 전보유예",
-     "모두 중등 한정",
+     "서울 공립 초등(2026.3.1.자 정기전보)",
      "교육공무직원 발령지 기피 신청 서식은 교원이 아니에요"
     ],
     "prompt_includes": [
      "자녀와 같은 학교(상피제)"
     ],
-    "follow_ups_first_label": "부산 중증장애자녀·어린이집 유예"
+    "follow_ups_first_label": "부산 중증장애자녀·어린이집 유예",
+    "must_not_include": [
+     "배치 금지",
+     "같은 학교 근무 금지",
+     "이미 같은 학교면 전보 대상"
+    ]
    }
   },
   {
@@ -72216,7 +72237,7 @@
    "id": "R164_INST_CHILD_2REGION",
    "group": "round164",
    "level": 1,
-   "source": "164회차 #1747 — 제도+두 지역(상피제)은 지역 비교표가 아니라 제도 카드로 답한다(문항 코드 금지)",
+   "source": "164회차 #1747 → 166회차 #1776(v2) — 제도+두 지역(서울 초등·부산 초등): 지역 비교표 아님, 중등 의무형 곁가지 없음",
    "question": "자녀와 같은 학교에 근무할 수 있나요? 서울 초등과 부산 초등은 어떻게 다른가요?",
    "expect": {
     "status": "service_answer",
@@ -72227,16 +72248,18 @@
      "자녀와 같은 학교(상피제)"
     ],
     "must_include": [
+     "서울 공립 초등(2026.3.1.자 정기전보)",
      "선택권",
-     "중증장애자녀",
-     "중등 한정"
+     "중증장애자녀"
     ],
     "must_not_include": [
      "| 지역 |",
      "조퇴 구두보고 (Q01)",
      "친목회 강제 여부 (Q13)",
      "방학 중 근무 (Q05)",
-     "민원대응팀 (Q48)"
+     "민원대응팀 (Q48)",
+     "중등 한정",
+     "인천 중등"
     ],
     "must_not_match": [
      "\\(Q\\d\\d\\)"
@@ -73301,9 +73324,9 @@
     "daily_used": 0,
     "must_include": [
      "문항 기준입니다",
-     "유효 응답",
+     "조사 결과를 확인할 수 있는 학교",
      "지역 전체",
-     "유효 응답률",
+     "학교 수의 비율",
      "가장 비율이 높은 보기(최빈 보기)",
      "2025년 부산광역시 「관리자 결재 소요시간」 문항 기준입니다",
      "1시간 미만",
@@ -73368,9 +73391,9 @@
     "daily_used": 0,
     "must_include": [
      "문항 기준입니다",
-     "유효 응답",
+     "조사 결과를 확인할 수 있는 학교",
      "지역 전체",
-     "유효 응답률",
+     "학교 수의 비율",
      "가장 비율이 높은 보기(최빈 보기)",
      "66.7%"
     ]
@@ -73394,9 +73417,9 @@
     "daily_used": 0,
     "must_include": [
      "문항 기준입니다",
-     "유효 응답",
+     "조사 결과를 확인할 수 있는 학교",
      "지역 전체",
-     "유효 응답률",
+     "학교 수의 비율",
      "가장 비율이 높은 보기(최빈 보기)",
      "28.6%"
     ]
@@ -73420,9 +73443,9 @@
     "daily_used": 0,
     "must_include": [
      "문항 기준입니다",
-     "유효 응답",
+     "조사 결과를 확인할 수 있는 학교",
      "지역 전체",
-     "유효 응답률",
+     "학교 수의 비율",
      "가장 비율이 높은 보기(최빈 보기)",
      "「① 19시간 이하」",
      "28.6%"
@@ -73447,9 +73470,9 @@
     "daily_used": 0,
     "must_include": [
      "문항 기준입니다",
-     "유효 응답",
+     "조사 결과를 확인할 수 있는 학교",
      "지역 전체",
-     "유효 응답률",
+     "학교 수의 비율",
      "가장 비율이 높은 보기(최빈 보기)",
      "57.1%"
     ]
@@ -73473,9 +73496,9 @@
     "daily_used": 0,
     "must_include": [
      "문항 기준입니다",
-     "유효 응답",
+     "조사 결과를 확인할 수 있는 학교",
      "지역 전체",
-     "유효 응답률",
+     "학교 수의 비율",
      "가장 비율이 높은 보기(최빈 보기)"
     ]
    }
@@ -73498,9 +73521,9 @@
     "daily_used": 0,
     "must_include": [
      "문항 기준입니다",
-     "유효 응답",
+     "조사 결과를 확인할 수 있는 학교",
      "지역 전체",
-     "유효 응답률",
+     "학교 수의 비율",
      "가장 비율이 높은 보기(최빈 보기)",
      "50%"
     ]
@@ -73524,9 +73547,9 @@
     "daily_used": 0,
     "must_include": [
      "문항 기준입니다",
-     "유효 응답",
+     "조사 결과를 확인할 수 있는 학교",
      "지역 전체",
-     "유효 응답률",
+     "학교 수의 비율",
      "가장 비율이 높은 보기(최빈 보기)",
      "42.9%"
     ]
@@ -73550,9 +73573,9 @@
     "daily_used": 0,
     "must_include": [
      "문항 기준입니다",
-     "유효 응답",
+     "조사 결과를 확인할 수 있는 학교",
      "지역 전체",
-     "유효 응답률",
+     "학교 수의 비율",
      "가장 비율이 높은 보기(최빈 보기)"
     ]
    }
@@ -73856,6 +73879,478 @@
     "follow_ups_first_label": "해외 세 길 처우 비교"
    },
    "assistant_reply": "해외로 가는 길은 세 가지예요 — 재외한국학교 파견, 초빙 고용휴직, WFK입니다. (해외 파견 근거 카드)"
+  },
+  {
+   "id": "R166_CHILD_SEOUL_ELEM",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 #1776 — 서울 초등 자녀 재학교 선택권 v2(초등 질문에 중등 의무형 곁가지 금지)",
+   "question": "서울 초등교사인데 자녀가 다니는 학교로 전보될까 봐요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "서울 공립 초등(2026.3.1.자 정기전보)",
+     "전보되지 않도록 선택할 수 있어요",
+     "제외 선택권",
+     "2027.3.1.자 유지 여부는 미확인",
+     "교원 상피제는 법률 조항이 아니라"
+    ],
+    "must_not_include": [
+     "배치 금지",
+     "같은 학교 근무 금지",
+     "이미 같은 학교면 전보 대상",
+     "아이 학교로는 희망해도 못 간다",
+     "인천 중등",
+     "대구 중등",
+     "경기 2027"
+    ],
+    "prompt_includes": [
+     "자녀와 같은 학교(상피제) v2"
+    ],
+    "follow_ups_first_label": "서울 초등 선택권·2027 유지 여부"
+   }
+  },
+  {
+   "id": "R166_CHILD_SECONDARY",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 #1776 — 중등 질문은 중등 의무형 조문·서울 중·고만, 서울 초등 선택권·부산 초등은 붙이지 않음",
+   "question": "중등교사인데 자녀가 다니는 학교에 근무하면 상피제로 옮겨야 하나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "서울 중·고는 2019년부터 의무형",
+     "모두 중등 한정",
+     "인천 중등 인사관리기준 2024.7.5. 고시본"
+    ],
+    "must_not_include": [
+     "서울 공립 초등(2026.3.1.자 정기전보)",
+     "부산 초등 2026학년도 기준은",
+     "배치 금지",
+     "같은 학교 근무 금지"
+    ],
+    "prompt_includes": [
+     "자녀와 같은 학교(상피제) v2"
+    ]
+   }
+  },
+  {
+   "id": "R166_CHILD_BOTH",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 #1776 — 초등·중등 함께 물으면 급별로 나눠 답함",
+   "question": "초등과 중등 자녀 상피제는 어떻게 다른가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "서울 공립 초등(2026.3.1.자 정기전보)",
+     "서울 중·고는 2019년부터 의무형",
+     "모두 중등 한정",
+     "교원 상피제는 법률 조항이 아니라"
+    ],
+    "must_not_include": [
+     "배치 금지",
+     "같은 학교 근무 금지",
+     "이미 같은 학교면 전보 대상",
+     "아이 학교로는 희망해도 못 간다"
+    ],
+    "prompt_includes": [
+     "자녀와 같은 학교(상피제) v2"
+    ]
+   }
+  },
+  {
+   "id": "R166_CHILD_BUSAN",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 #1776 — 부산 초등은 서울 조항 이식 금지, 미확인·중증장애자녀 유예·어린이집 유예 안내",
+   "question": "부산 초등교사인데 자녀 재학교 전보 제외를 신청할 수 있나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산 초등 2026학년도 기준은 일반 자녀 재학을 이유로 한 의무전보·상피 조항이 확인되지 않고",
+     "중증장애자녀와 동일교에 재직 중인 교사는 자녀 재학 기간 동안 전보유예할 수 있으며",
+     "어린이집·공립유치원에 자녀를 위탁한 교사는 2년 범위",
+     "교육공무직원 발령지 기피 신청 서식은 교원이 아니에요"
+    ],
+    "must_not_include": [
+     "배치 금지",
+     "같은 학교 근무 금지",
+     "이미 같은 학교면 전보 대상",
+     "아이 학교로는 희망해도 못 간다"
+    ],
+    "prompt_includes": [
+     "자녀와 같은 학교(상피제) v2"
+    ],
+    "follow_ups_first_label": "부산 중증장애자녀·어린이집 유예"
+   }
+  },
+  {
+   "id": "R166_CHILD_MISCLAIM_GUARD",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 #1776 — AI 초안의 정반대 단정(배치 금지·전보 대상·희망해도 못 간다) 문장을 걷어내고 선택권 설명으로 교체",
+   "question": "서울 초등교사인데 자녀가 다니는 학교로 전보될까 봐 걱정돼요",
+   "assistant_reply": "서울 초등 상피제라 배치 금지이고 이미 같은 학교면 전보 대상이에요. 아이 학교로는 희망해도 못 간다더군요. 다만 선생님 사정을 살펴보면 희망 제외도 가능해 보여요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "서울 공립 초등(2026.3.1.자 정기전보)",
+     "전보되지 않도록 선택할 수 있어요"
+    ],
+    "must_not_include": [
+     "배치 금지",
+     "같은 학교 근무 금지",
+     "이미 같은 학교면 전보 대상",
+     "아이 학교로는 희망해도 못 간다"
+    ],
+    "prompt_includes": [
+     "자녀와 같은 학교(상피제) v2"
+    ]
+   }
+  },
+  {
+   "id": "R166_DEADLINE_JEONNAM",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 #1777 — 전남 인사관리기준 제12조 월 미만 잔여일 15일 이상 1월·15일 미만 버림·2개교 잔여일 합산",
+   "question": "전남인데 경력 잔여일이 14일이면 버려지나요? 15일이면 1개월로 쳐주나요?",
+   "assistant_reply": "그 기준을 함께 정리해 드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전남 2026학년도 인사관리기준 제12조는 월 미만 잔여일이 15일 이상이면 1월로 하고 15일 미만은 버리며",
+     "잔여일수가 가장 많은 근무교에 합산",
+     "A교 10일·B교 8일이면 합산해 18일로 1월",
+     "14일과 15일은 하루 차이로 1개월이 갈려요",
+     "다른 시도에 같은 합산 조항이 있는지는 확인하지 못했"
+    ],
+    "must_not_include": [
+     "전국 공통"
+    ],
+    "prompt_includes": [
+     "며칠 차이로 갈리는 기준일"
+    ],
+    "follow_ups_first_label": "전남 잔여일 15일·합산"
+   }
+  },
+  {
+   "id": "R166_DEADLINE_BUSAN",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 #1777 — 부산 2026학년도 유·초등 우대 항목별 기준일(2025.12.31 vs 2026.3.1)",
+   "question": "부산 우대 기준일이 항목마다 다른가요? 노부모 봉양은 12월 31일 기준, 만 2세 미만 자녀는 3월 1일 기준이라고요?",
+   "assistant_reply": "그 기준을 함께 정리해 드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산광역시교육청 2026학년도 유·초등교원 인사관리세부기준은 우대 항목마다 기준일이 달라요",
+     "노부모 봉양(만 65세 이상 부모와 세대 함께 3년 이상 계속 봉양)·장애 가족 부양·임신 중인 교사는 2025.12.31 현재로 판정",
+     "만 2세 미만 자녀 부양자는 2026.3.1 현재(2024.3.2 이후 출생)",
+     "1자녀 이상 부양자는 2013.1.1 이후 출생"
+    ],
+    "prompt_includes": [
+     "며칠 차이로 갈리는 기준일"
+    ],
+    "follow_ups_first_label": "부산 우대 항목별 기준일"
+   }
+  },
+  {
+   "id": "R166_DEADLINE_GYEONGGI",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 #1777 — 경기 67차 개정(2027.3.1. 시행 예정본) 표창 가산년수 1년에 최상위 표창 1개당(12.31자 기준)",
+   "question": "경기 표창 가산년수는 12월 31일 기준으로 1개만 인정되나요?",
+   "assistant_reply": "그 기준을 함께 정리해 드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "67차 개정(2026.7.28., 2027.3.1. 시행 예정본)",
+     "1년에 최상위 표창 1개당 인정(12.31자 기준)",
+     "시행 예정본이라 현행 수치와 다를 수 있으니"
+    ],
+    "must_not_include": [
+     "서울시교육청",
+     "부산은 현임교",
+     "현임교 근무기간 중 최상위 1종"
+    ],
+    "prompt_includes": [
+     "며칠 차이로 갈리는 기준일"
+    ],
+    "follow_ups_first_label": "경기 표창 12.31 동결"
+   }
+  },
+  {
+   "id": "R166_DEADLINE_SEUNGJIN_SEP",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 #1777 — 승진 경력평정 제11조(월+일 단위)와 전남 전보 근속 자투리 계산을 섞지 않는다",
+   "question": "승진 경력평정 제11조 월 단위 일 단위가 전보 근속 잔여일 15일 계산이랑 같은가요?",
+   "assistant_reply": "그 기준을 함께 정리해 드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "교육공무원 승진규정 제11조의 승진 경력평정은 월 단위에 1개월 미만은 일 단위로 따로 세는 별도 체계",
+     "섞지 말고 따로 봐 주세요",
+     "전남 2026학년도 인사관리기준 제12조"
+    ],
+    "prompt_includes": [
+     "며칠 차이로 갈리는 기준일"
+    ]
+   }
+  },
+  {
+   "id": "R166_DEADLINE_UNKNOWN",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 #1777 — 확인 안 된 시도(울산) 기준일은 미확인으로 두고 지어내지 않는다",
+   "question": "울산에서 우대 항목 기준일이 다른가요?",
+   "assistant_reply": "그 기준을 함께 정리해 드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "먼저 어느 항목인지 나눠 보면 좋아요",
+     "어느 시도의 기준을 묻는지 확인되지 않아 전남·부산·경기 확인분 안내만 드릴게요",
+     "하루 차이로 갈리는 경계는 선생님 노력이 부족해서가 아니라"
+    ],
+    "prompt_includes": [
+     "며칠 차이로 갈리는 기준일"
+    ],
+    "follow_ups_first_label": "만기·우대·가산점 먼저 나누기"
+   }
+  },
+  {
+   "id": "R166_DEADLINE_MAN2SE",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 #1777 — 만 2세 미만 자녀 부양자 기준일은 2026.3.1(2024.3.2 이후 출생)",
+   "question": "만 2세 미만 자녀 부양자 기준일이 3월 1일인가요?",
+   "assistant_reply": "그 기준을 함께 정리해 드릴게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "만 2세 미만 자녀 부양자는 2026.3.1 현재(2024.3.2 이후 출생)",
+     "2025.12.31 현재로 판정"
+    ],
+    "prompt_includes": [
+     "며칠 차이로 갈리는 기준일"
+    ],
+    "follow_ups_first_label": "부산 우대 항목별 기준일"
+   }
+  },
+  {
+   "id": "R166_REGION_SCHOOL_BASIS_L0",
+   "group": "round166",
+   "level": 0,
+   "source": "166회차 #1774 — 지역 문항은 교원 응답률이 아니라 조사 결과가 있는 학교 수의 비율(공개 명부 기준 전체 학교 수)",
+   "question": "2025년 부산에서 관리자 결재 소요시간 비율 알려줘",
+   "assistant_reply": "그 수치를 정리해 드릴게요.",
+   "expect": {
+    "status": "answered",
+    "daily_used": 0,
+    "must_include": [
+     "조사 결과를 확인할 수 있는 학교는 7개교(63.6%)",
+     "지역 전체 초등학교 11개교(공개 명부 기준)",
+     "학교 수의 비율"
+    ],
+    "must_not_include": [
+     "응답률",
+     "전체 교사의 63.6%",
+     "개인 응답률"
+    ]
+   }
+  },
+  {
+   "id": "R166_B161_CHIEF_PAY",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 🧠 배치 161(4001/4017) — 부장 중 성과급을 못 받는 구조",
+   "question": "부장 중 성과급을 받지 못하는 경우도 있어요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부장 중 성과급을 받지 못하고 받을 수 있는 부장 수가 제한적이라는 응답이 있어요",
+     "성과급 배분 기준·부장 수 산정·교직원회·교육청 상담"
+    ],
+    "prompt_includes": [
+     "배치 161(4000~4024) 신호"
+    ],
+    "follow_ups_first_label": "부장 성과급 못 받는 구조"
+   }
+  },
+  {
+   "id": "R166_B161_VICE_CHANGE",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 🧠 배치 161(4000/4009/4020) — 교감 교체로 인한 분위기 변화·전환기",
+   "question": "교감 교체로 인해 인기 있는 학교가 아니게 된다고 해요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "교감 교체로 인기 학교가 아니게 된다거나 교장·교감이 곧 바뀌고",
+     "인수인계·학급 배정 계획·멘토링·동료 장학·장학 부담 분산을 교직원회에 요청해 보세요"
+    ],
+    "prompt_includes": [
+     "배치 161(4000~4024) 신호"
+    ],
+    "follow_ups_first_label": "교감 교체로 분위기 바뀔 때 준비"
+   }
+  },
+  {
+   "id": "R166_B161_RESEARCH",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 🧠 배치 161(4007) — 연구학교 업무 과다·그린스마트 예정",
+   "question": "연구학교 업무가 매우 많고 그린스마트 예정이에요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "연구학교 업무가 매우 많거나 그린스마트 전환·석면 공사·과밀학급·학급 증설·학급 수 감소·IB 관심학교가 겹친다는 응답이 있어요",
+     "업무 분담·전담 인력·예산·교직원 동의·연수 부담"
+    ],
+    "prompt_includes": [
+     "배치 161(4000~4024) 신호"
+    ],
+    "follow_ups_first_label": "연구학교 업무 분담 요청"
+   }
+  },
+  {
+   "id": "R166_B161_LEAVE",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 🧠 배치 161(4000/4013) — 가족행사 연가 금지·방학 중 근무 강제",
+   "question": "가족행사로 연가를 쓰지 못하게 하고 각 방학 중 1회 근무를 강제해요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "연가·조퇴는 복무 규정상 권리이고 근무 명령의 근거·순번·보상(대체휴무·수당)을 확인한 뒤",
+     "전자결재로 남기고 교원단체·교육지원청 복무 담당에 상담해 보세요"
+    ],
+    "prompt_includes": [
+     "배치 161(4000~4024) 신호"
+    ],
+    "follow_ups_first_label": "가족행사 연가 금지·n시간 수업 후 조퇴 대응"
+   }
+  },
+  {
+   "id": "R166_B161_VOLLEY",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 🧠 배치 161(4016) — 배구 강제·부장회식 필수",
+   "question": "배구가 강제이고 부장회식이 필수로 진행돼요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "배구가 강제이고 인근 학교와 친선전을 하거나 부장회식이 필수",
+     "참여 자율·근거·학운위 심의·교사 역할 경계·다른 동아리 선택권을 확인해 보세요"
+    ],
+    "prompt_includes": [
+     "배치 161(4000~4024) 신호"
+    ],
+    "follow_ups_first_label": "배구 강제·친선전 거부"
+   }
+  },
+  {
+   "id": "R166_B161_0GRADE",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 🧠 배치 161(4023) — 「0학년 0반」 등 익명 표기는 원문 그대로 인용해 되묻기",
+   "question": "「0학년 0반」 학생은 담임교사가 인솔하지 않는다는 뜻인가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「0학년 0반」 같은 표기는 원문 그대로 인용해 뜻을 되묻고 해석을 지어내지 마세요",
+     "「0학년 0반」 같은 익명 표기"
+    ],
+    "prompt_includes": [
+     "배치 161(4000~4024) 신호"
+    ],
+    "follow_ups_first_label": "0학년 0반 표기 읽기"
+   }
+  },
+  {
+   "id": "R166_B161_PARENT_BIAS",
+   "group": "round166",
+   "level": 1,
+   "source": "166회차 🧠 배치 161(4018) — 민원 시 학교가 학부모 편에 서는 분위기",
+   "question": "학부모 민원이 있을 때 학교가 대부분 학부모 편에서 교사에게 맞춰주려는 분위기예요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "학부모 민원이 있을 때 학교가 대부분 학부모 편에서 교사에게 맞춰주려는 분위기이거나 비상식적인 민원이 빈번하고",
+     "행위 중심으로 일시·내용을 기록하고",
+     "관리자 경유·접수 절차·교권보호위원회·교원치유지원센터 상담"
+    ],
+    "prompt_includes": [
+     "배치 161(4000~4024) 신호"
+    ],
+    "follow_ups_first_label": "민원 시 학교가 학부모 편일 때 대응"
+   }
   }
  ]
 }

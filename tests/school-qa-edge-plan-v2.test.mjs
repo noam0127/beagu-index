@@ -113,8 +113,8 @@ test("② 지역 비교: Lv.0에서도 시도 단위 문항 분포를 비교한�
   const rv = await askEdge(q2, { level: 0 });
   assert.equal(rv.data.status, "answered");
   assert.equal(rv.data.intent, "region_compare");
-  assert.match(rv.data.message, /강원특별자치도: 「① 그런 일이 존재한다는 게 믿을 수 없다」 대표값 유효 응답 5개교 중 1개교\(20%\)/);
-  assert.match(rv.data.message, /부산광역시: 「① 그런 일이 존재한다는 게 믿을 수 없다」 대표값 유효 응답 7개교 중 4개교\(57\.1%\)/);
+  assert.match(rv.data.message, /강원특별자치도: 「① 그런 일이 존재한다는 게 믿을 수 없다」 대표값 이 문항 결과가 있는 학교 5개교 중 1개교\(20%\)/);
+  assert.match(rv.data.message, /부산광역시: 「① 그런 일이 존재한다는 게 믿을 수 없다」 대표값 이 문항 결과가 있는 학교 7개교 중 4개교\(57\.1%\)/);
 });
 
 test("③ 연도별 변화(문항): 학교 문항은 Lv.1, 2023~2025 공개 승인 연도만 시계열로 보여 준다", async () => {

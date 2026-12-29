@@ -3223,8 +3223,11 @@ test("113회차 공유 노트 839·844·845: 규모 지식카드·순위부터 �
   const r4 = await askEdge("2025년 제주 친목회 비율 알려줘", { level: 0, aiLevel: "basic" });
   assert.equal(r4.data.status, "answered");
   const t4 = String(r4.data.result?.message ?? r4.data.message ?? "");
-  assert.ok(t4.includes("유효 응답 3개교 / 지역 전체"));
-  assert.ok(t4.includes("유효 응답률 60%"));
+  assert.ok(t4.includes("이 문항 조사 결과를 확인할 수 있는 학교는 3개교"));
+  assert.ok(t4.includes("지역 전체 초등학교 5개교(공개 명부 기준)"));
+  assert.ok(t4.includes("(60%)"));
+  assert.ok(t4.includes("학교 수의 비율"));
+  assert.equal(t4.includes("응답률"), false);
   assert.equal(t4.includes("흔들릴 수 있어요"), false);
   assert.equal(t4.includes("소표본 한계"), false);
   // ④ AI 다듬기 경로에서도 소표본 문장·분모를 결정적으로 덧붙이지 않는다
@@ -3235,6 +3238,7 @@ test("113회차 공유 노트 839·844·845: 규모 지식카드·순위부터 �
   assert.equal(r5.data.answer_text_source ?? r5.data.result?.answer_text_source, "ai");
   assert.equal(t5.includes("응답 학교가 적어 비율이 흔들릴 수 있어요"), false);
   assert.equal(t5.includes("유효 응답률 60%"), false);
+  assert.equal(t5.includes("학교 수의 비율"), false);
 });
 
 test("113회차 회차 중 도착 852·854: 비교과 교사 전보 지식카드·전용 칩·순위 프롬프트 상충 해소", async () => {
