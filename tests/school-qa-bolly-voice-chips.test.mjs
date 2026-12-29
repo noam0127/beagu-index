@@ -5632,3 +5632,39 @@ test("163회차 — provenance 차단·전보 다투기 3길·평균 근접 보�
   // 배치 159의 학교명 식별 정보는 어떤 응답에도 따라오지 않는다(학교명 마스킹 안내만)
   assert.equal(/(?:석담|뮤즈|피클|162회차|163회차|CAREER_|b159_)/.test(`${bText}\n${b159.data?.follow_ups?.map((f) => f.label).join(" ")}`), false);
 });
+
+test("v336 173회차 🧠 배치 166(4125..4149) — 현장 표현 mustSay·프롬프트 ⑨·후속 칩 b166(관리자 폭언·부장 업무 편중·교권침해·시설·완충)과 내부 표기 비노출", async () => {
+  resetEdgeHarness();
+  setAssistantReply("그 상황을 충분히 이해돼요. 함께 차근차근 살펴볼게요.");
+  const q1 = await askEdge("특정 관리자가 폭언을 일삼고 교직원들이 힘들다고 하자 관리자는 더 힘들게 하고 싶다고 언급함. 대다수의 교직원들이 이직을 준비함", { level: 1, aiLevel: "basic" });
+  const t1 = String(q1.data?.answer ?? "");
+  assert.ok(t1.includes("회식 강요, 특정 관리자의 폭언, 교직원들이 힘들다고 하자 관리자가 '더 힘들게 하고 싶다'고 했다는 언급"));
+  assert.ok(t1.includes("일시·발언·목격자 기록, 교원단체·교육지원청 교권 담당·교원치유지원센터 상담"));
+  assert.ok(getAssistantSystems().join("\n").includes("⑨ 배치 166 —"));
+  assert.ok(q1.data?.follow_ups?.[0]?.label?.includes("'더 힘들게 하고 싶다'는 관리자 발언은"));
+  assert.equal(/(?:석담|뮤즈|피클|173회차|CAREER_|b166_|4128|4125)/.test(`${t1}\n${q1.data?.follow_ups?.map((f) => f.label).join(" ")}`), false);
+
+  resetEdgeHarness();
+  setAssistantReply("그 상황이 충분히 이해돼요. 함께 차근차근 살펴볼게요.");
+  const q2 = await askEdge("담임은 업무가 없으나 10명 내의 부장들이 모든 업무를 처리함. 성과급 문제로 내년에 8명 부장으로 축소될 가능성이 있음", { level: 1, aiLevel: "basic" });
+  const t2 = String(q2.data?.answer ?? "");
+  assert.ok(t2.includes("담임은 업무가 없으나 10명 내 부장이 모든 업무를 처리해 부장 업무 강도가 높고"));
+  assert.ok(q2.data?.follow_ups?.[0]?.label?.includes("'담임은 업무가 없으나 부장이 모든 업무 처리'는"));
+
+  resetEdgeHarness();
+  setAssistantReply("그 상황이 충분히 이해돼요. 함께 차근차근 살펴볼게요.");
+  const q3 = await askEdge("학년 연구실에 정수기가 한 곳만 있어 학생들이 식수대를 공유함. 기초수급, 한부모, 다문화, 탈북 가정이 있음", { level: 1, aiLevel: "basic" });
+  assert.ok(String(q3.data?.answer ?? "").includes("기초수급·한부모·다문화·탈북 가정이 있으며 교육복지사가 있다는 응답이 있어요"));
+
+  resetEdgeHarness();
+  setAssistantReply("그 상황이 충분히 이해돼요. 함께 차근차근 살펴볼게요.");
+  const q4 = await askEdge("조퇴에 대한 눈치가 없음. 유라 커피머신이 있음. 급식이 맛있는 편임", { level: 1, aiLevel: "basic" });
+  assert.ok(String(q4.data?.answer ?? "").includes("유라 커피머신, 연령대 다양·자유로운 분위기 같은 완충이 있어요. 관리자 개인 스타일이 아니라 규정·교직원회·예산·회의록으로 유지되는지 확인하세요."));
+
+  // 오탐 가드: 「학년 배정 점수제가 있는데 지켜지지 않음」·「신규교사 1년 임상장학」·「출장비 각출」은 배치 166 칩·mustSay로 넘어오지 않는다
+  resetEdgeHarness();
+  setAssistantReply("그 상황이 충분히 이해돼요. 함께 차근차근 살펴볼게요.");
+  const q5 = await askEdge("학년 배정 점수제가 있는데 실제로는 지켜지지 않고 친목회도 필수라고 하더라고요.", { level: 1, aiLevel: "basic" });
+  assert.equal(q5.data?.follow_ups?.[0]?.label?.includes("점수제가 지켜지는지 확인하는 법"), true);
+  assert.ok(!String(q5.data?.answer ?? "").includes("업무분장 기준·부장 순환"));
+});

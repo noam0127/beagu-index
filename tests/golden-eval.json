@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": 163,
- "updated_at": "2026-12-30T04:35:00+09:00",
+ "updated_at": "2026-12-30T05:55:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -40153,15 +40153,12 @@
    "id": "R134_CB_JEONBUK",
    "group": "round134",
    "level": 1,
-   "source": "134회차 1211(뮤즈 시도 전보·교류 보완 46) — 부담 학급 담임 가산의 속도·상한 — 전북은 1학년 담임 가산이 연 0.25점이 맞나요, 상한은요? · 172회차 #1851 — 1·6학년 담임 가산 grade_teacher_points v1(부안)로 이관",
+   "source": "134회차 1211(뮤즈 시도 전보·교류 보완 46) — 부담 학급 담임 가산의 속도·상한 — 전북은 1학년 담임 가산이 연 0.25점이 맞나요, 상한은요? · 172회차 #1851 — 1·6학년 담임 가산 grade_teacher_points v1(부안)로 이관 | 173회차 #1881: 시도 확정 grade 질문은 생성형 문단 대신 결정적 서버 템플릿 응답(프롬프트 없음)",
    "question": "전북은 1학년 담임 가산이 연 0.25점이 맞나요, 상한은요?",
    "expect": {
     "status": "service_answer",
     "intent": "teacher_support",
     "support_kind": "career",
-    "prompt_includes": [
-     "[1·6학년 담임 가산의 시도별 설계 차이(grade_teacher_points v1"
-    ],
     "prompt_not_includes": [
      "[부담 학급 담임 가산의 속도와 상한"
     ],
@@ -40181,15 +40178,12 @@
    "id": "R134_CB_GYEONGGI",
    "group": "round134",
    "level": 1,
-   "source": "134회차 1211(뮤즈 시도 전보·교류 보완 46) — 부담 학급 담임 가산의 속도·상한 — 경기 6학년 담임 가산은 1년에 몇 월인가요? · 172회차 #1851 — 1·6학년 담임 가산 grade_teacher_points v1(경기 6학년)로 이관",
+   "source": "134회차 1211(뮤즈 시도 전보·교류 보완 46) — 부담 학급 담임 가산의 속도·상한 — 경기 6학년 담임 가산은 1년에 몇 월인가요? · 172회차 #1851 — 1·6학년 담임 가산 grade_teacher_points v1(경기 6학년)로 이관 | 173회차 #1881: 시도 확정 grade 질문은 생성형 문단 대신 결정적 서버 템플릿 응답(프롬프트 없음)",
    "question": "경기 6학년 담임 가산은 1년에 몇 월인가요?",
    "expect": {
     "status": "service_answer",
     "intent": "teacher_support",
     "support_kind": "career",
-    "prompt_includes": [
-     "[1·6학년 담임 가산의 시도별 설계 차이(grade_teacher_points v1"
-    ],
     "prompt_not_includes": [
      "[부담 학급 담임 가산의 속도와 상한"
     ],
@@ -40239,15 +40233,12 @@
    "id": "R134_CB_TWO_YEAR",
    "group": "round134",
    "level": 1,
-   "source": "134회차 1211(뮤즈 시도 전보·교류 보완 46) — 부담 학급 담임 가산의 속도·상한 — 1학년 담임 2년 하면 부산과 전북 점수가 얼마나 차이 나나요? · 172회차 #1851 — 1·6학년 담임 가산 grade_teacher_points v1로 이관(시도 간 점수 비교 금지)",
+   "source": "134회차 1211(뮤즈 시도 전보·교류 보완 46) — 부담 학급 담임 가산의 속도·상한 — 1학년 담임 2년 하면 부산과 전북 점수가 얼마나 차이 나나요? · 172회차 #1851 — 1·6학년 담임 가산 grade_teacher_points v1로 이관(시도 간 점수 비교 금지) | 173회차 #1881: 시도 확정 grade 질문은 생성형 문단 대신 결정적 서버 템플릿 응답(프롬프트 없음)",
    "question": "1학년 담임 2년 하면 부산과 전북 점수가 얼마나 차이 나나요?",
    "expect": {
     "status": "service_answer",
     "intent": "teacher_support",
     "support_kind": "career",
-    "prompt_includes": [
-     "[1·6학년 담임 가산의 시도별 설계 차이(grade_teacher_points v1"
-    ],
     "prompt_not_includes": [
      "[부담 학급 담임 가산의 속도와 상한"
     ],
@@ -40339,15 +40330,12 @@
    "id": "R134_CB_BUSAN_RETRO",
    "group": "round134",
    "level": 1,
-   "source": "134회차 1211(뮤즈 시도 전보·교류 보완 46) — 부담 학급 담임 가산의 속도·상한 — 부산 1학년 담임 가산은 2025년 이전 경력도 소급되나요? · 172회차 #1851 — 1·6학년 담임 가산 grade_teacher_points v1(부산 1학년 2025.3.1 신설·소급)로 이관",
+   "source": "134회차 1211(뮤즈 시도 전보·교류 보완 46) — 부담 학급 담임 가산의 속도·상한 — 부산 1학년 담임 가산은 2025년 이전 경력도 소급되나요? · 172회차 #1851 — 1·6학년 담임 가산 grade_teacher_points v1(부산 1학년 2025.3.1 신설·소급)로 이관 | 173회차 #1881: 시도 확정 grade 질문은 생성형 문단 대신 결정적 서버 템플릿 응답(프롬프트 없음)",
    "question": "부산 1학년 담임 가산은 2025년 이전 경력도 소급되나요?",
    "expect": {
     "status": "service_answer",
     "intent": "teacher_support",
     "support_kind": "career",
-    "prompt_includes": [
-     "[1·6학년 담임 가산의 시도별 설계 차이(grade_teacher_points v1"
-    ],
     "prompt_not_includes": [
      "[부담 학급 담임 가산의 속도와 상한"
     ],
@@ -73575,21 +73563,19 @@
    "id": "R165_REGION_CHINMOK",
    "group": "round165",
    "level": 1,
-   "source": "165회차 #1764 — 친목회 회비 주제어가 시도 집계로 · 172회차 #1858 — 회비 금액 질문은 미집계 안내만 첫머리에 두고 강제·존재 분포(값)는 붙이지 않는다",
+   "source": "165회차 #1764 — 친목회 회비 주제어가 시도 집계로 · 172회차 #1858 — 회비 금액 질문은 미집계 안내만 첫머리에 두고 강제·존재 분포(값)는 붙이지 않는다 | 173회차 #1877: 안내-only 회비 답은 service_answer 계약(최빈표 result 없음)으로 전환 — 구 웹 null 최빈값 차단",
    "question": "부산 초등학교 친목회 회비는 얼마인가요?",
    "expect": {
-    "status": "answered",
+    "status": "service_answer",
     "plan_context_intent": "ratio",
     "question_key": "social_club_coercion",
-    "result_must_include": [
-     "부산광역시",
-     "친목회 강제 여부"
-    ],
     "follow_ups_first_label": "가입 안 하면 눈치 주는 학교는 얼마나 되나요?",
     "daily_used": 0,
     "must_include": [
      "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요.",
-     "부산광역시 「친목회 강제 여부」 문항은 회비 금액과 다른 문항이에요 — 그 문항 결과는 따로 물어보시면 안내해 드릴게요."
+     "부산광역시 「친목회 강제 여부」 문항은 회비 금액과 다른 문항이에요 — 그 문항 결과는 따로 물어보시면 안내해 드릴게요.",
+     "부산광역시",
+     "친목회 강제 여부"
     ],
     "must_not_include": [
      "가장 비율이 높은 보기",
@@ -74874,17 +74860,14 @@
    "id": "R167_CHINMOK_FEE_BUSAN",
    "group": "round167",
    "level": 0,
-   "source": "167회차 #1791 — 친목회 회비 금액(원)을 물으면 조사에서 금액은 묻지 않았음을 첫머리에 밝힌다 · 응답률 문자열 없음 · 172회차 #1858 — 금액 답변에서 강제 분포를 붙이지 않고 미집계 안내+다른 문항 안내로 닫는다",
+   "source": "167회차 #1791 — 친목회 회비 금액(원)을 물으면 조사에서 금액은 묻지 않았음을 첫머리에 밝힌다 · 응답률 문자열 없음 · 172회차 #1858 — 금액 답변에서 강제 분포를 붙이지 않고 미집계 안내+다른 문항 안내로 닫는다 | 173회차 #1877: 안내-only 회비 답은 service_answer 계약(최빈표 result 없음)으로 전환 — 구 웹 null 최빈값 차단",
    "question": "부산 초등학교 친목회 회비는 얼마인가요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
-    "status": "answered",
-    "result_must_include": [
+    "status": "service_answer",
+    "must_include": [
      "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요.",
      "친목회 강제 여부"
-    ],
-    "must_include": [
-     "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요."
     ],
     "must_not_include": [
      "응답률",
@@ -74901,20 +74884,20 @@
    "id": "R167_CHINMOK_FEE_MONTH",
    "group": "round167",
    "level": 0,
-   "source": "167회차 #1791 — 「월 회비 얼마씩 내나요」도 금액 미집계 안내를 먼저",
+   "source": "167회차 #1791 — 「월 회비 얼마씩 내나요」도 금액 미집계 안내를 먼저 | 173회차 #1877: 안내-only 회비 답은 service_answer 계약(최빈표 result 없음)으로 전환 — 구 웹 null 최빈값 차단",
    "question": "부산 초등학교 친목회 월 회비 얼마씩 내나요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
-    "status": "answered",
-    "result_must_include": [
-     "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요."
-    ],
+    "status": "service_answer",
     "must_not_include": [
      "응답률",
      "1만 원",
      "10,000원"
     ],
-    "daily_used": 0
+    "daily_used": 0,
+    "must_include": [
+     "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요."
+    ]
    }
   },
   {
@@ -76935,10 +76918,10 @@
    "id": "R171_CLUB_AMOUNT_LEAD",
    "group": "round171",
    "level": 1,
-   "source": "171회차 #1836·#1837 — 금액 갈래(#1800) 유지: 회비 금액 미집계를 첫머리에 밝히고 금액을 지어내지 않는다(강제 분포는 보조) · 172회차 #1858 — 금액 답변에서 강제·존재 분포를 붙이지 않고 회비 후속 칩을 유지한다",
+   "source": "171회차 #1836·#1837 — 금액 갈래(#1800) 유지: 회비 금액 미집계를 첫머리에 밝히고 금액을 지어내지 않는다(강제 분포는 보조) · 172회차 #1858 — 금액 답변에서 강제·존재 분포를 붙이지 않고 회비 후속 칩을 유지한다 | 173회차 #1877: 안내-only 회비 답은 service_answer 계약(최빈표 result 없음)으로 전환 — 구 웹 null 최빈값 차단",
    "question": "부산 친목회 회비는 얼마인가요?",
    "expect": {
-    "status": "answered",
+    "status": "service_answer",
     "question_key": "social_club_coercion",
     "must_include": [
      "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요.",
@@ -77239,7 +77222,7 @@
    "id": "R172_CLUB_FEE_CTX",
    "group": "round172",
    "level": 1,
-   "source": "172회차 #1858 — 직전 부산 맥락(plan_context) 뒤 「회비는 한 달에 얼마인가요?」는 규칙 경로로 잡혀 금액 미집계 안내를 첫머리에 두고 직전 강제 값(59%)을 반복하지 않는다",
+   "source": "172회차 #1858 — 직전 부산 맥락(plan_context) 뒤 「회비는 한 달에 얼마인가요?」는 규칙 경로로 잡혀 금액 미집계 안내를 첫머리에 두고 직전 강제 값(59%)을 반복하지 않는다 | 173회차 #1877: 안내-only 회비 답은 service_answer 계약(최빈표 result 없음)으로 전환 — 구 웹 null 최빈값 차단",
    "question": "회비는 한 달에 얼마인가요?",
    "prev": "부산 초등학교는 친목회 가입을 강제하는 분위기인가요?",
    "context": {
@@ -77249,7 +77232,7 @@
     "sido": "부산광역시"
    },
    "expect": {
-    "status": "answered",
+    "status": "service_answer",
     "question_key": "social_club_coercion",
     "plan_context_intent": "ratio",
     "daily_used": 0,
@@ -77276,7 +77259,7 @@
    "id": "R172_CLUB_FEE_HISTORY",
    "group": "round172",
    "level": 1,
-   "source": "172회차 #1858 — v301 context-carryover 경로: context 없이 history(직전 부산 친목회 강제 질문)만 있어도 회비 금액 후속을 규칙 경로로 잡는다",
+   "source": "172회차 #1858 — v301 context-carryover 경로: context 없이 history(직전 부산 친목회 강제 질문)만 있어도 회비 금액 후속을 규칙 경로로 잡는다 | 173회차 #1877: 안내-only 회비 답은 service_answer 계약(최빈표 result 없음)으로 전환 — 구 웹 null 최빈값 차단",
    "question": "회비는 한 달에 얼마인가요?",
    "body": {
     "history": [
@@ -77291,7 +77274,7 @@
     ]
    },
    "expect": {
-    "status": "answered",
+    "status": "service_answer",
     "question_key": "social_club_coercion",
     "daily_used": 0,
     "must_include": [
@@ -77545,7 +77528,7 @@
    "id": "R172_GRADE_JEJU",
    "group": "round172",
    "level": 1,
-   "source": "172회차 #1851 — 제주 1·6학년 담임 월 0.2점·담임연임 월 0.1점(2024.8.23 개정, 상한 표기·최신 개정 미확인), 시도·경력 시점 먼저 + 직전 과밀 질문 맥락이 1·6학년 가산 질문을 가로채지 않는다(실웹 추적 보완)",
+   "source": "172회차 #1851 — 제주 1·6학년 담임 월 0.2점·담임연임 월 0.1점(2024.8.23 개정, 상한 표기·최신 개정 미확인), 시도·경력 시점 먼저 + 직전 과밀 질문 맥락이 1·6학년 가산 질문을 가로채지 않는다(실웹 추적 보완) | 173회차 #1881: 시도 확정 grade 질문은 생성형 문단 대신 결정적 서버 템플릿 응답(프롬프트 없음)",
    "question": "제주에서 6학년 담임을 맡으면 가산점이 얼마인가요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -77553,11 +77536,6 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "daily_used": 0,
-    "prompt_includes": [
-     "[1·6학년 담임 가산의 시도별 설계 차이(grade_teacher_points v1",
-     "단정 한 문장 금지",
-     "2024.8.23 개정"
-    ],
     "prompt_not_includes": [
      "[가산점 유통기한",
      "[부담 학급 담임 가산의 속도와 상한",
@@ -77583,7 +77561,7 @@
    "id": "R172_GRADE_BUSAN_2025",
    "group": "round172",
    "level": 1,
-   "source": "172회차 #1851 — 부산 6학년 월 0.1점·1학년 2025.3.1.부터 적용 신설('24.8.14.), 합산 상한 3점, 특수학교 1학년은 2026.3.1.부터 신설, 2023년 1학년은 이 항목 밖",
+   "source": "172회차 #1851 — 부산 6학년 월 0.1점·1학년 2025.3.1.부터 적용 신설('24.8.14.), 합산 상한 3점, 특수학교 1학년은 2026.3.1.부터 신설, 2023년 1학년은 이 항목 밖 | 173회차 #1881: 시도 확정 grade 질문은 생성형 문단 대신 결정적 서버 템플릿 응답(프롬프트 없음)",
    "question": "부산에서 2023년에 1학년 담임 했는데 전보 점수 되나요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -77591,9 +77569,6 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "daily_used": 0,
-    "prompt_includes": [
-     "[1·6학년 담임 가산의 시도별 설계 차이(grade_teacher_points v1"
-    ],
     "must_include": [
      "부산(2026학년도 유·초등교원 인사관리세부기준, pen.go.kr)은 14) 6학년 담임 월 0.1점(3점 초과 불가)과 20) 1학년 담임 월 0.1점(3점 초과 불가, 2025.3.1.부터 적용, 신설 '24.8.14.)",
      "2025.3.1. 이후 14)+20) 가산점의 합이 3점을 초과할 수 없어서",
@@ -77610,7 +77585,7 @@
    "id": "R172_GRADE_BUSAN_CAP",
    "group": "round172",
    "level": 1,
-   "source": "172회차 #1851 — 부산 6학년으로 상한 근처면 1학년을 맡아도 합산 상한 3점 때문에 추가 적립이 없을 수 있음(언제 맡았는지·쌓인 점수 먼저)",
+   "source": "172회차 #1851 — 부산 6학년으로 상한 근처면 1학년을 맡아도 합산 상한 3점 때문에 추가 적립이 없을 수 있음(언제 맡았는지·쌓인 점수 먼저) | 173회차 #1881: 시도 확정 grade 질문은 생성형 문단 대신 결정적 서버 템플릿 응답(프롬프트 없음)",
    "question": "6학년 오래 해서 상한 찼는데 부산에서 1학년 맡으면 더 쌓이나요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -77618,9 +77593,6 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "daily_used": 0,
-    "prompt_includes": [
-     "[1·6학년 담임 가산의 시도별 설계 차이(grade_teacher_points v1"
-    ],
     "must_include": [
      "20) 1학년 담임 월 0.1점(3점 초과 불가, 2025.3.1.부터 적용, 신설 '24.8.14.)",
      "6학년으로 이미 상한 근처라면 1학년을 맡아도 추가 적립이 없을 수 있어요",
@@ -77636,7 +77608,7 @@
    "id": "R172_GRADE_GY_6",
    "group": "round172",
    "level": 1,
-   "source": "172회차 #1851 — 경기 68차 개정(2026.10.28.) 6학년 담임 2012학년도 이후 1년 3월·6월 이상 1년 미만 2월·11개월 15일 절상, 1학년은 업무가산표에서 미확인(없다고 단정 금지)",
+   "source": "172회차 #1851 — 경기 68차 개정(2026.10.28.) 6학년 담임 2012학년도 이후 1년 3월·6월 이상 1년 미만 2월·11개월 15일 절상, 1학년은 업무가산표에서 미확인(없다고 단정 금지) | 173회차 #1881: 시도 확정 grade 질문은 생성형 문단 대신 결정적 서버 템플릿 응답(프롬프트 없음)",
    "question": "경기 6학년 담임 가산은 1년에 몇 월인가요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -77644,9 +77616,6 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "daily_used": 0,
-    "prompt_includes": [
-     "[1·6학년 담임 가산의 시도별 설계 차이(grade_teacher_points v1"
-    ],
     "must_include": [
      "경기(2027학년도 경기도교육공무원인사관리세부기준 유치원·초등, 68차 개정 2026.10.28., goe.go.kr)",
      "2012학년도 이후 1년 3월",
@@ -77668,7 +77637,7 @@
    "id": "R172_GRADE_GY_1",
    "group": "round172",
    "level": 1,
-   "source": "172회차 #1851 — 경기 1학년 담임 가산 질문: 「경기에는 1학년 가산이 없다」 단정 금지, 2027학년도 업무가산표에서 6학년만 확인·1학년은 미확인",
+   "source": "172회차 #1851 — 경기 1학년 담임 가산 질문: 「경기에는 1학년 가산이 없다」 단정 금지, 2027학년도 업무가산표에서 6학년만 확인·1학년은 미확인 | 173회차 #1881: 시도 확정 grade 질문은 생성형 문단 대신 결정적 서버 템플릿 응답(프롬프트 없음)",
    "question": "경기에서 1학년 담임 하면 가산점 있나요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -77676,9 +77645,6 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "daily_used": 0,
-    "prompt_includes": [
-     "[1·6학년 담임 가산의 시도별 설계 차이(grade_teacher_points v1"
-    ],
     "must_include": [
      "1학년 항목은 업무가산표에서 확인하지 못했어요",
      "2027학년도 세부기준 업무가산표에서는 6학년 항목만 확인됐고 1학년은 미확인"
@@ -77696,7 +77662,7 @@
    "id": "R172_GRADE_BUAN",
    "group": "round172",
    "level": 1,
-   "source": "172회차 #1851 — 전북 부안(2027.3.1. 시행) 우대 「버」 1·6학년 담임 상한 1.5점·1년 0.25점(월 0.021), 6학년 2011.3.1.·1학년 2019.3.1. 근무자부터, 부안군 관내 기준",
+   "source": "172회차 #1851 — 전북 부안(2027.3.1. 시행) 우대 「버」 1·6학년 담임 상한 1.5점·1년 0.25점(월 0.021), 6학년 2011.3.1.·1학년 2019.3.1. 근무자부터, 부안군 관내 기준 | 173회차 #1881: 시도 확정 grade 질문은 생성형 문단 대신 결정적 서버 템플릿 응답(프롬프트 없음)",
    "question": "부안에서 1학년과 6학년 담임 가산 상한이 얼마예요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -77704,9 +77670,6 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "daily_used": 0,
-    "prompt_includes": [
-     "[1·6학년 담임 가산의 시도별 설계 차이(grade_teacher_points v1"
-    ],
     "must_include": [
      "전북 부안(2027.3.1. 시행 유초등교원 인사관리기준, office.jbedu.kr)은 우대 가산점 「버」 1·6학년 담임교사 가산점 상한 1.5점·1년에 0.25점(월 0.021점)",
      "6학년 담임 2011.3.1. 근무자부터, 1학년 담임 2019.3.1. 근무자부터예요",
@@ -77722,7 +77685,7 @@
    "id": "R172_GRADE_CROSS_COMPARE",
    "group": "round172",
    "level": 1,
-   "source": "172회차 #1851 — 시도 간 점수 직접 비교 금지(제주 월 0.2점 vs 부산 월 0.1점 「제주가 두 배 유리」 금지, 경기 가산년수는 단위가 다름), 담임 가산은 학년만이 아님 안내",
+   "source": "172회차 #1851 — 시도 간 점수 직접 비교 금지(제주 월 0.2점 vs 부산 월 0.1점 「제주가 두 배 유리」 금지, 경기 가산년수는 단위가 다름), 담임 가산은 학년만이 아님 안내 | 173회차 #1881: 시도 확정 grade 질문은 생성형 문단 대신 결정적 서버 템플릿 응답(프롬프트 없음)",
    "question": "제주 1학년 담임이 부산보다 두 배 유리한가요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -77730,9 +77693,6 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "daily_used": 0,
-    "prompt_includes": [
-     "[1·6학년 담임 가산의 시도별 설계 차이(grade_teacher_points v1"
-    ],
     "must_include": [
      "제주 월 0.2점과 부산 월 0.1점을 놓고 「제주가 두 배 유리」라고 비교하지 않고",
      "경기 가산년수(1년 3월)는 점수 방식과 단위 자체가 달라요",
@@ -77845,6 +77805,1048 @@
     ],
     "must_not_include": [
      "응답률"
+    ]
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_FEE_CONTRACT_CTX",
+   "source": "173회차 #1877(닷 P0) — 회비 안내-only 답은 service_answer 계약(answer·message·follow_ups·plan_context 유지, result 없음)이라 구 웹 최빈표 렌더의 「null」이 뜨지 않는다",
+   "question": "회비는 한 달에 얼마인가요?",
+   "prev": "부산 초등학교는 친목회 가입을 강제하는 분위기인가요?",
+   "context": {
+    "intent": "ratio",
+    "questionKey": "social_club_coercion",
+    "year": 2025,
+    "sido": "부산광역시"
+   },
+   "expect": {
+    "status": "service_answer",
+    "question_key": "social_club_coercion",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요.",
+     "부산광역시 「친목회 강제 여부」 문항은 회비 금액과 다른 문항이에요 — 그 문항 결과는 따로 물어보시면 안내해 드릴게요."
+    ],
+    "must_not_include": [
+     "null",
+     "가장 많이 나온 답은",
+     "가장 비율이 높은 보기",
+     "59.4",
+     "92.1",
+     "101개교",
+     "응답률"
+    ],
+    "follow_ups_labels_include": [
+     "회비는 얼마인지 알 수 있나요?"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_FEE_CONTRACT_HISTORY",
+   "source": "173회차 #1877 — history 문맥만 있어도 service_answer 계약·question_key 유지, 최빈표 result 없음",
+   "question": "회비는 한 달에 얼마인가요?",
+   "body": {
+    "history": [
+     {
+      "role": "user",
+      "text": "부산 초등학교는 친목회 가입을 강제하는 분위기인가요?"
+     },
+     {
+      "role": "assistant",
+      "text": "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다."
+     }
+    ]
+   },
+   "expect": {
+    "status": "service_answer",
+    "question_key": "social_club_coercion",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요."
+    ],
+    "must_not_include": [
+     "null",
+     "가장 비율이 높은 보기",
+     "응답률"
+    ],
+    "follow_ups_labels_include": [
+     "회비는 얼마인지 알 수 있나요?"
+    ]
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_FEE_CONTRACT_DIRECT",
+   "source": "173회차 #1877 — 지역을 직접 말한 회비 금액 질문도 service_answer 계약·구 웹 null 차단",
+   "question": "부산 친목회 회비는 한 달에 얼마인가요?",
+   "expect": {
+    "status": "service_answer",
+    "question_key": "social_club_coercion",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요.",
+     "부산광역시 「친목회 강제 여부」 문항은 회비 금액과 다른 문항이에요"
+    ],
+    "must_not_include": [
+     "null",
+     "가장 많이 나온 답은",
+     "강제 쪽 보기",
+     "59.4",
+     "응답률"
+    ],
+    "follow_ups_labels_include": [
+     "회비는 얼마인지 알 수 있나요?"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_CLUB_COERCE_COUNT_INDEP",
+   "source": "173회차 #1884(닷) — 「부산 친목회 강제하는 학교는 얼마나 되나요?」가 상담 service_answer로 이탈하지 않고 2025 Q13 지역 집계로 답하며, 강제 쪽 보기(④·⑤) 합산만 승인 집계·분모와 함께 안내한다(최빈 자율 비율과 혼동 금지)",
+   "question": "부산 친목회 강제하는 학교는 얼마나 되나요?",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "daily_used": 0,
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다",
+     "강제 쪽 보기(「④ 가입 안 하면 눈치 준다(강요)」 2개교(28.6%))를 합하면 2개교(28.6%)예요(이 문항 조사 결과를 확인할 수 있는 학교 7개교 기준, 학교별 대표값 기준). 가장 비율이 높은 보기 「① 안 한다」 28.6%는 강제 비율이 아니라 그 보기를 대표값으로 답한 학교의 비율이에요."
+    ],
+    "must_not_include": [
+     "응답률",
+     "공개 자료 없음",
+     "Lv.1",
+     "가장 많이 나온 답은",
+     "null"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_CLUB_COERCE_COUNT_AFTER_GRADE",
+   "source": "173회차 #1884 2×2 — 학년 담임 3문항 뒤 같은 대화에서도 같은 질문이 동일한 2025 Q13 부산 집계로 답한다",
+   "question": "부산 친목회 강제하는 학교는 얼마나 되나요?",
+   "body": {
+    "history": [
+     {
+      "role": "user",
+      "text": "제주에서 6학년 담임을 맡으면 가산점이 얼마인가요?"
+     },
+     {
+      "role": "assistant",
+      "text": "제주 6학년 담임은 월 0.2점이에요."
+     },
+     {
+      "role": "user",
+      "text": "부산에서 1학년 담임은요?"
+     },
+     {
+      "role": "assistant",
+      "text": "부산 1학년 담임은 월 0.1점이에요."
+     },
+     {
+      "role": "user",
+      "text": "경기 6학년 담임은 몇 월인가요?"
+     },
+     {
+      "role": "assistant",
+      "text": "경기 6학년 담임은 1년 3월이에요."
+     }
+    ]
+   },
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "daily_used": 0,
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다",
+     "강제 쪽 보기(「④ 가입 안 하면 눈치 준다(강요)」 2개교(28.6%))를 합하면 2개교(28.6%)예요(이 문항 조사 결과를 확인할 수 있는 학교 7개교 기준, 학교별 대표값 기준). 가장 비율이 높은 보기 「① 안 한다」 28.6%는 강제 비율이 아니라 그 보기를 대표값으로 답한 학교의 비율이에요."
+    ],
+    "must_not_include": [
+     "응답률",
+     "공개 자료 없음",
+     "Lv.1",
+     "가장 많이 나온 답은",
+     "null"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_CLUB_COERCE_MOOD_INDEP",
+   "source": "173회차 #1884 2×2 대조 — 강제 분위기 질문(독립)은 같은 Q13 부산 집계로 답하고, 강제 합산 문구는 붙지 않는다",
+   "question": "부산 초등학교 친목회 가입을 강제하는 분위기인가요?",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "daily_used": 0,
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다",
+     "가장 비율이 높은 보기(최빈 보기)"
+    ],
+    "must_not_include": [
+     "응답률",
+     "강제 쪽 보기",
+     "Lv.1"
+    ]
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_CLUB_COERCE_MOOD_AFTER_GRADE",
+   "source": "173회차 #1884 2×2 — 학년 담임 3문항 뒤에도 강제 분위기 질문은 같은 2025 Q13 부산 집계로 답한다",
+   "question": "부산 초등학교 친목회 가입을 강제하는 분위기인가요?",
+   "body": {
+    "history": [
+     {
+      "role": "user",
+      "text": "제주에서 6학년 담임을 맡으면 가산점이 얼마인가요?"
+     },
+     {
+      "role": "assistant",
+      "text": "제주 6학년 담임은 월 0.2점이에요."
+     },
+     {
+      "role": "user",
+      "text": "부산에서 1학년 담임은요?"
+     },
+     {
+      "role": "assistant",
+      "text": "부산 1학년 담임은 월 0.1점이에요."
+     },
+     {
+      "role": "user",
+      "text": "경기 6학년 담임은 몇 월인가요?"
+     },
+     {
+      "role": "assistant",
+      "text": "경기 6학년 담임은 1년 3월이에요."
+     }
+    ]
+   },
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "daily_used": 0,
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다",
+     "가장 비율이 높은 보기(최빈 보기)"
+    ],
+    "must_not_include": [
+     "응답률",
+     "강제 쪽 보기",
+     "Lv.1"
+    ]
+   }
+  },
+  {
+   "group": "round173",
+   "level": 0,
+   "id": "R173_CLUB_COERCE_SPECIFIC_SCHOOL_LOCK",
+   "source": "173회차 #1884 대조군 — 특정 학교의 친목회 강제 여부는 기존 Lv.1 잠금 유지(지역 집계 규칙이 열지 않는다)",
+   "question": "해강초 친목회 강제 여부 알려줘",
+   "expect": {
+    "status": "level_locked",
+    "daily_used": 0
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_CLUB_COERCE_AMOUNT_NO_SUM",
+   "source": "173회차 #1884 대조군 — 회비 금액 질문은 금액 미집계 안내 유지, 강제 합산 문구 없음",
+   "question": "부산 친목회 회비는 얼마인가요?",
+   "expect": {
+    "status": "service_answer",
+    "question_key": "social_club_coercion",
+    "must_include": [
+     "이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요."
+    ],
+    "must_not_include": [
+     "강제 쪽 보기",
+     "가장 비율이 높은 보기",
+     "응답률"
+    ]
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_GRADE_JEJU_RENEW_NEW_STUDENTS",
+   "source": "173회차 #1881(닷) — 제주 담임연임은 「이전 학년도 학생 전체 또는 일부를 연이어 담임(반편성 여부 무관)」: 같은 학년이라도 학생이 전부 새로 바뀌면 연임 아님을 결정적 템플릿으로 안내(생성 문단 재서술 없음)",
+   "question": "제주에서 작년에 6학년 맡고 올해 같은 학년 새 학생들 맡았어요. 연임인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "1·6학년 담임 가산은 시도와 경력 시점에 따라 설계가 달라요 — 「1·6학년 담임이면 전보 가산점이 된다」고 한 문장으로 단정할 수 없어요. 어느 시도이고 언제 맡으셨는지부터 나눠 봐야 해요.",
+     "제주(2024.8.23 개정 제주특별자치도교육공무원(유·초등) 인사관리기준, jje.go.kr)는 제23조 기타 가산점 <표_4> 5번 1·6학년 담임교사 경력 월 0.2점, 16번 담임연임교사 경력 월 0.1점(이전 학년도 학생 전체 또는 일부를 연이어 담임, 반편성 여부 무관)이에요 — 최근 인사구역이 적용 범위로 읽히고 이전 인사구역 실적은 제외돼요. 이 항목의 상한 표기는 확인하지 못했으니 없다고 단정하지 말고, 2024.8.23 개정본이 최신인지도 재확인하지 못했으니 개정일을 붙여 안내해요.",
+     "담임연임 월 0.1점의 조건은 「이전 학년도 학생 전체 또는 일부를 연이어 담임(반편성 여부 무관)」이에요 — 같은 학년을 맡았더라도 학생이 전부 새로 바뀌었다면 연임으로 보기 어렵고, 학년이 달라도 전년도 학생 일부를 연이어 담임했다면 조건에 해당해요."
+    ],
+    "must_not_include": [
+     "같은 학교에서 연이어",
+     "같은 학년을 연이어",
+     "2024.3.1.",
+     "합산 상한 3점",
+     "응답률"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_GRADE_JEJU_RENEW_OTHER_GRADE",
+   "source": "173회차 #1881 — 학년이 달라도 전년도 학생 일부를 연이어 담임하면 제주 연임 조건에 해당함을 결정적으로 안내",
+   "question": "제주에서 작년 6학년 맡고 올해 다른 학년인데 전년도 학생 일부가 그대로예요. 연임인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "담임연임 월 0.1점의 조건은 「이전 학년도 학생 전체 또는 일부를 연이어 담임(반편성 여부 무관)」이에요 — 같은 학년을 맡았더라도 학생이 전부 새로 바뀌었다면 연임으로 보기 어렵고, 학년이 달라도 전년도 학생 일부를 연이어 담임했다면 조건에 해당해요.",
+     "학년이 달라도 전년도 학생 일부를 연이어 담임했다면 조건에 해당해요"
+    ],
+    "must_not_include": [
+     "같은 학교에서 연이어",
+     "응답률"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_GRADE_JEJU_AFTER_OVER",
+   "source": "173회차 #1878·#1881 — 과밀 뒤 제주 6학년 담임 질문은 과밀 문맥에 붙잡히지 않고 제주 결정적 본문으로 답하며 부산 상한(3점)·과밀 수치를 복제하지 않는다",
+   "question": "제주에서 6학년 담임을 맡으면 가산점이 얼마인가요?",
+   "prev": "부산 보건교사가 과밀학교에서 근무하면 가산점이 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "1·6학년 담임 가산은 시도와 경력 시점에 따라 설계가 달라요 — 「1·6학년 담임이면 전보 가산점이 된다」고 한 문장으로 단정할 수 없어요. 어느 시도이고 언제 맡으셨는지부터 나눠 봐야 해요.",
+     "제주(2024.8.23 개정 제주특별자치도교육공무원(유·초등) 인사관리기준, jje.go.kr)는 제23조 기타 가산점 <표_4> 5번 1·6학년 담임교사 경력 월 0.2점, 16번 담임연임교사 경력 월 0.1점(이전 학년도 학생 전체 또는 일부를 연이어 담임, 반편성 여부 무관)이에요 — 최근 인사구역이 적용 범위로 읽히고 이전 인사구역 실적은 제외돼요. 이 항목의 상한 표기는 확인하지 못했으니 없다고 단정하지 말고, 2024.8.23 개정본이 최신인지도 재확인하지 못했으니 개정일을 붙여 안내해요."
+    ],
+    "must_not_include": [
+     "부산(2026학년도",
+     "3점을 초과할 수 없어요",
+     "합산 상한 3점",
+     "과밀",
+     "응답률"
+    ],
+    "follow_ups_first_label": "제주 1·6학년 월 0.2점·상한",
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_GRADE_JEJU_AFTER_BUSAN",
+   "source": "173회차 #1881 검증(5) — 부산 질문 직후 제주 질문에서 부산 상한 3점을 복제하지 않는다(제주 상한은 미확인 유지)",
+   "question": "제주 1학년 담임 가산 상한은 얼마예요?",
+   "prev": "부산 1학년 담임 가산 상한이 얼마예요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제주(2024.8.23 개정 제주특별자치도교육공무원(유·초등) 인사관리기준, jje.go.kr)는 제23조 기타 가산점 <표_4> 5번 1·6학년 담임교사 경력 월 0.2점, 16번 담임연임교사 경력 월 0.1점(이전 학년도 학생 전체 또는 일부를 연이어 담임, 반편성 여부 무관)이에요 — 최근 인사구역이 적용 범위로 읽히고 이전 인사구역 실적은 제외돼요. 이 항목의 상한 표기는 확인하지 못했으니 없다고 단정하지 말고, 2024.8.23 개정본이 최신인지도 재확인하지 못했으니 개정일을 붙여 안내해요."
+    ],
+    "must_not_include": [
+     "부산(2026학년도",
+     "3점을 초과할 수 없어요",
+     "합산 상한 3점",
+     "응답률"
+    ],
+    "follow_ups_first_label": "제주 1·6학년 월 0.2점·상한",
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_GRADE_BUSAN_CAP_29",
+   "source": "173회차 #1881 검증(4) — 부산 6학년 2.9점 뒤 1학년 3개월: 2025.3.1. 이후 1·6학년 합산 상한 3점 초과 불가를 결정적 본문으로 한 번만 적고 각각 3점처럼 쓰지 않는다",
+   "question": "부산에서 6학년 2.9점인데 내년에 1학년 3개월 맡으면 3점 넘게 받나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산(2026학년도 유·초등교원 인사관리세부기준, pen.go.kr)은 14) 6학년 담임 월 0.1점(3점 초과 불가)과 20) 1학년 담임 월 0.1점(3점 초과 불가, 2025.3.1.부터 적용, 신설 '24.8.14.)이에요 — 2025.3.1. 이후 14)+20) 가산점의 합이 3점을 초과할 수 없어서, 6학년으로 이미 상한 근처라면 1학년을 맡아도 추가 적립이 없을 수 있어요. 언제 맡으셨는지와 6학년으로 쌓인 점수를 먼저 확인해요. 특수학교는 1학년 2026.3.1.부터 신설('25.8.12.)이라 일반 초등과 1년 차이가 나요. 2027학년도 기준에서 유지되는지는 미확인.",
+     "부산은 2025.3.1. 이후 6학년·1학년 담임 가산의 합이 3점을 초과할 수 없어요 — 6학년으로 이미 상한에 가깝게 쌓였다면 1학년을 몇 달 더 맡아도 남은 상한까지만 인정되고 3점을 넘길 수 없어요.",
+     "3점을 초과할 수 없어서",
+     "3점을 넘길 수 없어요"
+    ],
+    "must_not_match": [
+     "(?:1·6학년|6학년과 1학년)[^.?!\\n]{0,12}각각[^.?!\\n]{0,8}3점",
+     "6학년도? 3점[^.?!\\n]{0,12}1학년도? 3점"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "부산 1학년 2025.3.1 신설·합산 상한",
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_GRADE_BUSAN_AFTER_OVER",
+   "source": "173회차 #1878 — 과밀 되묻기 뒤 부산 1학년 담임 질문은 과밀 문맥에 붙잡히지 않고 부산 결정적 본문(2025.3.1. 이전 1학년 제외)으로 답한다",
+   "question": "부산에서 1학년 담임은 2025년부터만 인정되나요?",
+   "prev": "학생 많은 반 맡으면 뭐라도 인정해 주나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산(2026학년도 유·초등교원 인사관리세부기준, pen.go.kr)은 14) 6학년 담임 월 0.1점(3점 초과 불가)과 20) 1학년 담임 월 0.1점(3점 초과 불가, 2025.3.1.부터 적용, 신설 '24.8.14.)이에요 — 2025.3.1. 이후 14)+20) 가산점의 합이 3점을 초과할 수 없어서, 6학년으로 이미 상한 근처라면 1학년을 맡아도 추가 적립이 없을 수 있어요. 언제 맡으셨는지와 6학년으로 쌓인 점수를 먼저 확인해요. 특수학교는 1학년 2026.3.1.부터 신설('25.8.12.)이라 일반 초등과 1년 차이가 나요. 2027학년도 기준에서 유지되는지는 미확인.",
+     "2025.3.1. 이전 1학년 담임 경력은 부산의 이 항목으로는 쌓이지 않아요 — 다만 6학년 담임 경력(14번)은 월 0.1점으로 별도 인정돼요."
+    ],
+    "must_not_include": [
+     "과밀",
+     "응답률"
+    ],
+    "follow_ups_first_label": "부산 1학년 2025.3.1 신설·합산 상한"
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_GRADE_INHERIT_SIDO",
+   "source": "173회차 #1878 — 현재 질문에 시도가 없으면 직전 시도만 이어받아 답변 첫머리에서 되짚는다(직전 주제는 이어받지 않음)",
+   "question": "거기서 6학년 담임 가산 상한은요?",
+   "prev": "제주에서 6학년 담임을 맡으면 가산점이 얼마인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제주 기준으로 이어서 짚어 드릴게요.",
+     "제주(2024.8.23 개정 제주특별자치도교육공무원(유·초등) 인사관리기준, jje.go.kr)는 제23조 기타 가산점 <표_4> 5번 1·6학년 담임교사 경력 월 0.2점, 16번 담임연임교사 경력 월 0.1점(이전 학년도 학생 전체 또는 일부를 연이어 담임, 반편성 여부 무관)이에요 — 최근 인사구역이 적용 범위로 읽히고 이전 인사구역 실적은 제외돼요. 이 항목의 상한 표기는 확인하지 못했으니 없다고 단정하지 말고, 2024.8.23 개정본이 최신인지도 재확인하지 못했으니 개정일을 붙여 안내해요."
+    ],
+    "must_not_include": [
+     "부산(2026학년도",
+     "응답률"
+    ]
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_GRADE_INHERIT_HIST",
+   "source": "173회차 #1878 — history(직전 사용자 질문 경기)에서 시도만 이어받아 경기 결정적 본문으로 답한다",
+   "question": "1학년 담임 가산은 얼마예요?",
+   "body": {
+    "history": [
+     {
+      "role": "user",
+      "text": "제주에서 6학년 담임을 맡으면 가산점이 얼마인가요?"
+     },
+     {
+      "role": "assistant",
+      "text": "제주 6학년 담임은 월 0.2점이에요."
+     },
+     {
+      "role": "user",
+      "text": "부산에서 1학년 담임은요?"
+     },
+     {
+      "role": "assistant",
+      "text": "부산 1학년 담임은 월 0.1점이에요."
+     },
+     {
+      "role": "user",
+      "text": "경기 6학년 담임은 몇 월인가요?"
+     },
+     {
+      "role": "assistant",
+      "text": "경기 6학년 담임은 1년 3월이에요."
+     }
+    ]
+   },
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "경기 기준으로 이어서 짚어 드릴게요.",
+     "경기(2027학년도 경기도교육공무원인사관리세부기준 유치원·초등, 68차 개정 2026.10.28., goe.go.kr) 업무가산표의 6학년 담임교사 경력은 2011학년도 1년 1월·2012학년도 이후 1년 3월·6월 이상 1년 미만 2월·6월 미만 미인정이고 현임교 경력만 1년 단위(11개월 15일 절상, 미만 미인정)로 인정해요. 1학년 항목은 업무가산표에서 확인하지 못했어요 — 「경기에는 1학년 가산이 없다」고 단정하지 말고, 「2027학년도 세부기준 업무가산표에서는 6학년 항목만 확인됐고 1학년은 미확인」이라고 안내해요."
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "경기 6학년 1년 3월·1학년 미확인"
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_GRADE_OVER_AFTER_GRADE",
+   "source": "173회차 #1878 — 반대 방향 전환: 학년 담임 답변 뒤 과밀 질문이 오면 과밀·과대 v2 규칙이 새 주제로 잡는다(맥락은 주제를 고정하지 않는다)",
+   "question": "부산에서 과밀학급 담임 하면 가산점이 있나요?",
+   "prev": "부산 1학년 담임 가산 상한이 얼마예요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산에서 근무하시는군요. 선생님은 어떤 직렬이세요 — 일반·특수·보건·사서·상담·영양 중 어디에 해당하세요?"
+    ],
+    "must_not_include": [
+     "1·6학년 담임 가산은 시도와 경력 시점"
+    ],
+    "follow_ups_first_label": "일반 초등 담임이에요"
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_GRADE_MIXED_SPLIT",
+   "source": "173회차 #1878 — 과밀한 6학년 반처럼 두 주제가 한 문장에 섞이면 학년 담임 가산과 과밀·과대 보상을 나눠 각각 안내한다",
+   "question": "부산에서 과밀한 6학년 반 담임이면 가산점 뭐가 있어요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산(2026학년도 유·초등교원 인사관리세부기준, pen.go.kr)은 14) 6학년 담임 월 0.1점(3점 초과 불가)과 20) 1학년 담임 월 0.1점(3점 초과 불가, 2025.3.1.부터 적용, 신설 '24.8.14.)이에요 — 2025.3.1. 이후 14)+20) 가산점의 합이 3점을 초과할 수 없어서, 6학년으로 이미 상한 근처라면 1학년을 맡아도 추가 적립이 없을 수 있어요. 언제 맡으셨는지와 6학년으로 쌓인 점수를 먼저 확인해요. 특수학교는 1학년 2026.3.1.부터 신설('25.8.12.)이라 일반 초등과 1년 차이가 나요. 2027학년도 기준에서 유지되는지는 미확인.",
+     "질문에 과밀·과대 보상과 1·6학년 담임 가산이 함께 있어서 두 항목으로 나눠서 짚어 드릴게요 — 과밀·과대 보상은 직렬과 시도마다 갈려요. 확인된 과밀·과대 보상은 부산 특수교사 과밀학급 담임 경력 월 0.1점(상한 3점, 유치원 2점, 2026.3.1.부터), 부산 보건교사 32학급 이상 또는 800명 이상 1년 0.5점, 경기 보건·사서·상담 43학급 이상 1년당 3월 가산이에요. 일반 초등 담임의 과밀 가산은 부산·경기 공식 가산 목록에서 확인하지 못했어요 — 선생님 직렬을 알려 주시면 과밀·과대 보상은 따로 짚어 드릴게요."
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "과밀·과대 보상만 따로 볼게요",
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_GRADE_SEOUL_UNKNOWN",
+   "source": "173회차 #1881 — 확인되지 않은 시도(서울)의 1·6학년 담임 가산은 미확인으로 답하고 다른 시도 수치를 이식하지 않는다",
+   "question": "서울에서 6학년 담임 가산점 있어요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "서울의 1·6학년 담임 가산 항목은 이번에 확인하지 못했어요 — 확인된 범위는 제주·부산·경기·전북 부안이고"
+    ],
+    "must_not_include": [
+     "제주(2024.8.23 개정",
+     "부산(2026학년도",
+     "응답률"
+    ]
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_HEAD_TRANSFER_PURPOSE_ONLY",
+   "source": "173회차 #1879(뮤즈 보완 93) — 보직교사(부장) 가산: 전보 가산점만 말하고 시도가 없으면 시도를 묻고 확인 범위(제주·부산)만 짚는다",
+   "question": "부장 2년 했는데 전보 가산점 몇 점이에요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "보직교사(부장) 전보 가산점은 시도마다 기준이 달라요 — 어느 시도에서 근무하세요?",
+     "확인된 시도는 제주(보직교사 월 0.2점, 2024.3.1. 이후 경력)와 부산(월 0.1점·상한 3점, 승진 관련 가산 미수령자·2018.3.1. 이후 임명자)이고, 나머지 시도는 미확인이에요."
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_labels_include": [
+     "부산이에요",
+     "제주예요"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_HEAD_SIDO_ONLY",
+   "source": "173회차 #1879 — 시도(부산)만 있고 전보/승진 구분이 없으면 둘 중 어느 쪽인지 먼저 묻는다",
+   "question": "부산에서 근무해요. 부장 보직교사 가산점이 궁금해요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산에서 근무하시는군요. 보직교사(부장) 가산은 전보 가산점인지 승진 선택가산점인지에 따라 기준이 달라요 — 어느 쪽이 궁금하세요?"
+    ],
+    "follow_ups_labels_include": [
+     "전보 가산점이 궁금해요",
+     "승진 선택가산점이 궁금해요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_HEAD_BOTH_BLANK",
+   "source": "173회차 #1879 — 전보/승진도 시도도 비면 두 갈래 모두 되묻고 바로 닫는다(자동 통과·미확인 단정 없음)",
+   "question": "부장 가산점 받나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "보직교사(부장) 경력 가산은 전보 가산점인지 승진 선택가산점인지, 어느 시도인지에 따라 설계가 달라요.",
+     "어느 쪽이 궁금하시고, 어느 시도에서 근무하세요?"
+    ],
+    "follow_ups_labels_include": [
+     "전보 가산점이 궁금해요",
+     "승진 선택가산점이 궁금해요",
+     "부산이에요"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_HEAD_BUSAN_TRANSFER",
+   "source": "173회차 #1879 — 부산 보직교사 전보: 월 0.1점·상한 3점, 보직교사 승진 관련 가산점 부여받지 않은 자만·2018.3.1. 이후 임명자부터, 택일 구조",
+   "question": "부산에서 부장 하면 전보 가산점 받나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산(2026학년도 유·초등교원 인사관리세부기준, pen.go.kr)은 보직교사 경력 월 0.1점·상한 3점이에요",
+     "보직교사 승진 관련 가산점을 부여받지 않은 자만, 2018.3.1. 이후 임명자부터",
+     "택일 구조",
+     "선생님 탓이 아니라 각 시도 인사기준의 차이예요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_HEAD_JEJU_TRANSFER",
+   "source": "173회차 #1879 — 제주 보직교사 전보: 월 0.2점(2024.3.1. 이후 경력부터, 2026.8.19. 개정 공식, 상한 표기 미확인)",
+   "question": "제주에서 보직교사 하면 전보 가산점 얼마예요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제주(2026.8.19. 개정 제주특별자치도교육공무원 인사관리기준, jje.go.kr) 전보 가산점 표에서는 보직교사 경력 월 0.2점이에요 — 2024.3.1. 이후 경력부터 적용되고",
+     "상한 표기는 확인하지 못했어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_HEAD_JEJU_PROMOTION",
+   "source": "173회차 #1879 — 제주 보직교사 승진 선택가산: 월 0.021점·합계 상한 2.50점, 장학사·연구사 월 0.021점·상한 1.25점",
+   "question": "제주 부장 승진 선택가산점 상한은?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "1급 정교사 등이 보직교사로 근무한 경력 월 0.021점, 합계 상한 2.50점이에요",
+     "장학사·교육연구사는 월 0.021점·상한 1.25점으로 보직보다 상한이 낮아요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_HEAD_JEONNAM_PROMOTION",
+   "source": "173회차 #1879 — 전남 보직교사 승진: 기본경력점 월 0.012점·상한 1.0점 + 2016.3.1. 이후 1.0 초과분 월 0.003점·상한 0.25점, 유치원 월 0.0143점·상한 1.2점",
+   "question": "전남에서 부장 경력은 승진 가산점이 얼마나 돼요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "보직교사 등 기본경력점 월 0.012점·상한 1.0점이고, 2016.3.1. 이후 경력부터 1.0점을 초과하는 부분은 추가경력점 월 0.003점·상한 0.25점이에요",
+     "유치원 보직은 월 0.0143점·상한 1.2점이에요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_HEAD_JEONNAM_TRANSFER",
+   "source": "173회차 #1879 — 전남 전보 가산 목록에서 보직교사 항목은 미확인(없다고 단정 금지)",
+   "question": "전남에서 부장 전보 가산점 있어요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전남(2025학년도 전라남도교육공무원 인사관리기준(유·초등), jne.go.kr)에서 확인한 전보 가산 항목은",
+     "보직교사 전보 가산 항목은 확인 범위에서 보이지 않아 미확인으로 둬요 — 없다고 단정하지 않고"
+    ],
+    "must_not_match": [
+     "전남[^.?!\\n]{0,30}(?:보직교사|부장)[^.?!\\n]{0,20}없(?:다|어요|습니다)"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_HEAD_GYEONGGI_PROMO_UNVERIFIED",
+   "source": "173회차 #1879 — 경기 보직 승진 월 0.027·상한 2.0은 2018년 비교연구 인용 수치라 현재값으로 단정하지 않는다",
+   "question": "경기에서 부장 승진 가산점은 월 0.027점인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "경기 보직 승진 가산 월 0.027점·상한 2.0점은 2018년 제주교육청 비교연구에서 인용된 수치라 현행 공식 원문을 확인하지 못했어요 — 현재 값으로 말하지 않아요."
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_HEAD_OTHER_SIDO_NO_INHERIT",
+   "source": "173회차 #1879 — 「다른 시도」를 묻는 질문은 직전 시도(부산)를 이어받지 않고 어느 시도인지 되묻는다",
+   "question": "다른 시도 보직교사 전보 가산은 얼마예요?",
+   "prev": "부산에서 부장 하면 전보 가산점 받나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "보직교사(부장) 전보 가산점은 시도마다 기준이 달라요 — 어느 시도에서 근무하세요?",
+     "확인된 시도는 제주(보직교사 월 0.2점, 2024.3.1. 이후 경력)와 부산(월 0.1점·상한 3점, 승진 관련 가산 미수령자·2018.3.1. 이후 임명자)이고"
+    ],
+    "must_not_include": [
+     "부산(2026학년도 유·초등교원 인사관리세부기준, pen.go.kr)은 보직교사 경력 월 0.1점·상한 3점이에요"
+    ]
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_HEAD_BUSAN_TAKIL_GUARD",
+   "source": "173회차 #1879 — 부산에서 승진 점수와 전보 점수를 같이 받나요? 는 기존 이중 보상 금지 규칙이 택일 구조로 답한다(겹침 가드)",
+   "question": "부산에서 부장 승진 점수 받으면서 전보 점수도 같이 받나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산은 승진과 관련된 가산점을 부여받지 않은 사람에게만 전보 가산을 줘요",
+     "같은 경력을 전보와 승진에 두 번 보상하지 않는 구조예요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_B166_4128_MANAGER_ABUSE",
+   "source": "173회차 🧠 배치 166(4125..4149) — 4128 관리자 폭언·가학 발언·이직 준비·IB 연수·찬반 왜곡·인사권 연계 mustSay·후속 칩",
+   "question": "특정 관리자가 폭언을 일삼고 교직원들이 힘들다고 하자 관리자는 더 힘들게 하고 싶다고 언급함. 대다수의 교직원들이 이직을 준비함",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "[현장 표현 배치 141 —",
+     "⑨ 배치 166 —"
+    ],
+    "must_include": [
+     "회식 강요, 특정 관리자의 폭언, 교직원들이 힘들다고 하자 관리자가 '더 힘들게 하고 싶다'고 했다는 언급, 대다수 교직원의 이직 준비, 방학 중 IB 연수 2주 이상, 육아시간 사용 제한·연수 중 불이익, 미참여를 찬성으로 간주한 찬반 조사, 10년차 미만 임상장학, IB 참여 태도에 따른 인사권, 사격 교육 제안, 출장비 차별이 있다는 응답이 있어요. 일시·발언·목격자 기록, 교원단체·교육지원청 교권 담당·교원치유지원센터 상담, 교직원회·교육과정위원회 정족수·반대 의견 기록, 인사는 규정 기준 확인, 육아시간 불이익 금지를 안내하세요."
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_labels_include": [
+     "'더 힘들게 하고 싶다'는 관리자 발언은",
+     "'대다수의 교직원이 이직을 준비함'은"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_B166_4130_HAKGWON",
+   "source": "173회차 🧠 배치 166 — 4130 교권 침해 심각·학폭 미지원·문제 아동 병가·2~3년 퇴직 mustSay·칩",
+   "question": "교장의 자아가 강하며 회의에서 발언을 선호함. 학폭 사건 발생 시 지원을 하지 않음. 문제 아동으로 인한 병가가 다수 발생함",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑨ 배치 166 —"
+    ],
+    "must_include": [
+     "교권 침해가 심각하고, 관리자가 교사에게 강압적이고 학부모에게 유화적이며 학폭 사건에 지원하지 않고, 학부모 폭언과 문제 아동으로 인한 병가가 다수이며, 행사가 많고 교사 의견이 고려되지 않고, 교직원이 2~3년만 근무하고 퇴직하는 경향이 있다는 응답이 있어요. 행위 중심 기록·관리자 경유·교권보호위원회·교원치유지원센터, 병가는 복무 규정상 권리·불이익 금지, 생활지도·상담·특수 지원 요청(낙인 금지), 구조 문제는 교원단체·교육청에 전달을 안내하세요."
+    ],
+    "follow_ups_labels_include": [
+     "'교장의 자아가 강하며 회의에서 발언을 선호'는",
+     "'학폭 사건에 지원을 하지 않음'일 때"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_B166_4134_BUJANG",
+   "source": "173회차 🧠 배치 166 — 4134 부장 업무 편중·성과급 연동 8명 부장 축소·학기 중 연가 의논 mustSay·칩",
+   "question": "담임은 업무가 없으나 10명 내의 부장들이 모든 업무를 처리함. 성과급 문제로 내년에 8명 부장으로 축소될 가능성이 있음",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑨ 배치 166 —"
+    ],
+    "must_include": [
+     "담임은 업무가 없으나 10명 내 부장이 모든 업무를 처리해 부장 업무 강도가 높고, 성과급 문제로 내년 8명 부장으로 축소될 수 있으며, 학기 중 연가를 하루 이상 쓰려면 의논이 필요하고, 학생 수가 감소하며 생활습관·공부습관이 잡혀 있지 않은 경우가 증가한다는 응답이 있어요. 업무분장 기준·부장 순환·수당·성과급 배분 기준·교직원회, 복무 규정상 권리·전자결재·사유 최소 수집, 생활지도·기초학력·상담·가정 연계를 안내하세요."
+    ],
+    "follow_ups_labels_include": [
+     "'담임은 업무가 없으나 부장이 모든 업무 처리'는",
+     "'성과급 문제로 8명 부장으로 축소 가능'은"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_B166_4134_LEAVE",
+   "source": "173회차 🧠 배치 166 — 4134 학기 중 연가 하루 이상 의논 필요 mustSay",
+   "question": "학기 중 연가를 하루 이상 사용할 경우 의논이 필요함",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑨ 배치 166 —"
+    ],
+    "must_include": [
+     "담임은 업무가 없으나 10명 내 부장이 모든 업무를 처리해 부장 업무 강도가 높고, 성과급 문제로 내년 8명 부장으로 축소될 수 있으며, 학기 중 연가를 하루 이상 쓰려면 의논이 필요하고, 학생 수가 감소하며 생활습관·공부습관이 잡혀 있지 않은 경우가 증가한다는 응답이 있어요. 업무분장 기준·부장 순환·수당·성과급 배분 기준·교직원회, 복무 규정상 권리·전자결재·사유 최소 수집, 생활지도·기초학력·상담·가정 연계를 안내하세요."
+    ],
+    "follow_ups_labels_include": [
+     "'학기 중 연가 하루 이상은 의논 필요'는"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_B166_4131_VULNERABLE",
+   "source": "173회차 🧠 배치 166 — 4131 취약 가정·교육복지사·분리 조치 필요 학생 mustSay·시설 칩",
+   "question": "학년 연구실에 정수기가 한 곳만 있어 학생들이 식수대를 공유함. 기초수급, 한부모, 다문화, 탈북 가정이 있음",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑨ 배치 166 —"
+    ],
+    "must_include": [
+     "임대 아파트 단지 및 빌라에 거주하는 학부모가 다수이고 기초수급·한부모·다문화·탈북 가정이 있으며 교육복지사가 있다는 응답이 있어요. 교육복지사·복지 연계·기초학력·다문화·탈북 지원·학부모 소통 창구를 확인하세요."
+    ],
+    "follow_ups_labels_include": [
+     "'1980년대 나무 바닥'은"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_B166_4139_SCORE",
+   "source": "173회차 🧠 배치 166 — 4139 학년배정 점수제가 시행됨·기피 학생·분리 조치 학생 mustSay·칩",
+   "question": "기피 학생 및 분리 조치가 필요한 학생이 있음. 학년배정 점수제가 시행됨",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑨ 배치 166 —"
+    ],
+    "must_include": [
+     "생활습관·공부습관이 잡혀 있지 않은 경우가 증가하고 기피 학생·분리 조치가 필요한 학생·전교직원이 피하는 학생·문제 아동이 있으며 학폭 사례가 다수였거나 학교폭력이 잦다는 응답이 있어요. 행위 중심·낙인 금지, 생활지도·상담·특수교육·학폭 업무 분담·학년 협력·기록, '올해는 없음'은 호전으로 읽되 낙관하지 않음을 안내하세요."
+    ],
+    "follow_ups_labels_include": [
+     "'학교폭력이 잦음'일 때"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_B166_4142_CULTURE",
+   "source": "173회차 🧠 배치 166 — 4142 수직적·폐쇄적 교직문화·조퇴·병가 눈치·개축공사 교실 없음·현장체험학습 매주 mustSay·칩",
+   "question": "다소 수직적이고 폐쇄적인 교직문화가 존재함. 조퇴 및 병가 사용에 대한 눈치가 주어짐. 개축공사로 인해 교실이 없음. 현장체험학습이 매주 진행됨",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑨ 배치 166 —"
+    ],
+    "must_include": [
+     "교실 바닥이 1980년대 나무 바닥이거나",
+     "조퇴·병가 사용에 눈치가 주어지거나 육아시간 사용이 제한되고",
+     "현장체험학습이 매주 진행되거나"
+    ],
+    "follow_ups_labels_include": [
+     "'1980년대 나무 바닥'은"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_B166_4148_WORKLOAD",
+   "source": "173회차 🧠 배치 166 — 4148 학급수 지속 감소로 업무량 증가·총량적 개념 폐지 제안 mustSay·칩",
+   "question": "학급수가 지속적으로 감소하고 있어 업무량이 자연적으로 증가함. 총량적 개념으로 업무가 늘면 덜 필요한 업무는 폐지해야 한다고 판단함",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑨ 배치 166 —"
+    ],
+    "must_include": [
+     "학급 수가 대거 감소하거나 지속적으로 감소해 업무량이 자연적으로 증가하고, 단위학교가 아니라 지원청·교육청 차원의 업무량 감소가 필요하며, 총량적 개념으로 업무가 늘면 덜 필요한 업무는 폐지해야 한다는 응답이 있어요. 학급 편성·교원 배치·전출·업무분장 재편·겸임·순회지원 확인, 교육청·지원청 업무 경감 지침·교원단체 전달, 교직원회·교육과정위원회 폐지·조정 의견서를 안내하세요."
+    ],
+    "follow_ups_labels_include": [
+     "'학급수 감소로 업무량 증가'는",
+     "'총량적 개념으로 덜 필요한 업무 폐지'는"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_B166_4135_TRIP",
+   "source": "173차회차 🧠 배치 166 — 4135 교직원을 보호하지 않는 관리자·외유성 출장 자리비움 mustSay(관리자 소통 분기)·칩",
+   "question": "교직원을 보호하지 않는 관리자가 일주일 내내 외유성 출장으로 자리비움",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑨ 배치 166 —"
+    ],
+    "must_include": [
+     "학교장과 소통이 원활하지 않거나 관리자와 반대 의견을 말하기 어렵고, 교직원을 보호하지 않는 관리자가 일주일 내내 외유성 출장으로 자리를 비우거나, 관리자 의욕적 추진과 교사 오해가 발생하고, 반대로 복무가 학년부장 전결이거나 관리자가 교사 의견을 경청·합리적으로 추진한다는 응답이 있어요. 구체 사례·회의록·교직원회·교감 경유·교육지원청·교원단체, 출장 일정·결재 대행·기록, 의견 수렴·설명 절차를 확인하세요."
+    ],
+    "follow_ups_labels_include": [
+     "'수직적이고 폐쇄적인 교직문화'는"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round173",
+   "level": 1,
+   "id": "R173_B166_4126_4147_BUFFER",
+   "source": "173차회차 🧠 배치 166 — 4126·4147 조퇴 눈치 없음·유라 커피머신 같은 완충은 먼저 인정하되 제도·예산으로 유지되는지 확인",
+   "question": "조퇴에 대한 눈치가 없음. 유라 커피머신이 있음. 급식이 맛있는 편임",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑨ 배치 166 —"
+    ],
+    "must_include": [
+     "유라 커피머신, 연령대 다양·자유로운 분위기 같은 완충이 있어요. 관리자 개인 스타일이 아니라 규정·교직원회·예산·회의록으로 유지되는지 확인하세요."
     ]
    }
   }

@@ -240,7 +240,7 @@ test("v301 안내(assistant) 프롬프트: history·context_school을 넣고, hi
 
 test("v301 소스 계약: 요청 필드 파싱·백업 프롬프트 history·버전 301", () => {
   for (const needle of [
-    "const BOLLY_EDGE_VERSION = 335;",
+    "const BOLLY_EDGE_VERSION = 336;",
     "const CONVERSATION_HISTORY_MAX_TURNS = 6;",
     "function sanitizeConversationHistory(",
     "function parseLastSchoolHint(",
@@ -424,9 +424,12 @@ test("v335 172회차 #1858: 직전 부산 친목회 맥락(plan_context) 뒤 회
     context: { intent: "ratio", questionKey: "social_club_coercion", year: 2025, sido: "부산광역시" },
   });
   const d = res.data;
-  assert.equal(d.status, "answered");
+  // 173회차 #1877 — 안내-only 회비 답은 최빈표 result(null value_label) 대신 service_answer 계약으로 내려간다.
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.result, undefined);
+  assert.equal(d.question_key, "social_club_coercion");
   assert.equal(d.plan_context?.questionKey, "social_club_coercion");
-  const text = [d.message, d.result?.message].filter(Boolean).join("\n");
+  const text = [d.answer, d.message, d.result?.message].filter(Boolean).join("\n");
   assert.ok(text.startsWith("이 조사에서는 친목회 월 회비가 얼마인지(원 단위 금액)는 묻지 않아 금액 자체는 알 수 없어요. 대신 회비 유무와 자율·강요 형태만 조사했어요."));
   assert.ok(text.includes("부산광역시 「친목회 강제 여부」 문항은 회비 금액과 다른 문항이에요"));
   assert.ok(!text.includes("가장 비율이 높은 보기") && !text.includes("59.4") && !text.includes("92.1"));
@@ -443,9 +446,10 @@ test("v335 172회차 #1858: history(맥락)만 있어도 회비 금액 후속은
       { role: "assistant", text: "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다." },
     ] },
   });
-  assert.equal(hist.data.status, "answered");
-  assert.ok(String(hist.data.result?.message ?? hist.data.message ?? "").includes("원 단위 금액"));
-  assert.ok(!String(hist.data.result?.message ?? "").includes("가장 비율이 높은 보기"));
+  assert.equal(hist.data.status, "service_answer");
+  assert.equal(hist.data.result, undefined);
+  assert.ok(String(hist.data.message ?? "").includes("원 단위 금액"));
+  assert.ok(!String(hist.data.message ?? "").includes("가장 비율이 높은 보기"));
   assert.equal(getUsage().used, 0);
 
   resetEdgeHarness();
@@ -454,4 +458,87 @@ test("v335 172회차 #1858: history(맥락)만 있어도 회비 금액 후속은
   assert.ok(String(mixed.data.result?.message ?? mixed.data.message ?? "").includes("2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다"));
   assert.ok(!String(mixed.data.result?.message ?? "").includes("원 단위 금액"));
   assert.equal(getUsage().used, 0);
+});
+
+test("v336 173회차 #1877: 회비 안내-only 후속은 service_answer 계약(result 없음)으로 내려가 구 웹의 「null」 최빈표 렌더가 뜨지 않는다", async () => {
+  resetEdgeHarness();
+  const res = await askEdge("부산 친목회 회비는 한 달에 얼마인가요?", { level: 1, aiLevel: "basic" });
+  const d = res.data;
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.result, undefined);
+  assert.equal(d.question_key, "social_club_coercion");
+  assert.equal(d.answer_text_source, "template");
+  assert.ok(String(d.answer ?? "").includes("원 단위 금액"));
+  assert.ok(String(d.message ?? "").includes("원 단위 금액"));
+  assert.ok(!JSON.stringify(d).includes("\"value_label\""));
+  assert.equal(getUsage().used, 0);
+});
+
+test("v336 173회차 #1884: 부산 친목회 강제 학교 수 질문이 상담으로 이탈하지 않고 Q13 집계로 답하며 강제 쪽 보기 합산을 안내한다(강제 비율과 최빈 자율 비율 혼동 금지)", async () => {
+  resetEdgeHarness();
+  const res = await askEdge("부산 친목회 강제하는 학교는 얼마나 되나요?", { level: 1, aiLevel: "basic" });
+  const d = res.data;
+  assert.equal(d.status, "answered");
+  assert.equal(d.plan_context?.questionKey, "social_club_coercion");
+  const text = [d.answer, d.message, d.result?.message].filter(Boolean).join("\n");
+  assert.ok(text.includes("2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다"));
+  assert.ok(text.includes("강제 쪽 보기("));
+  assert.ok(text.includes("합하면 2개교(28.6%)예요"));
+  assert.ok(text.includes("강제 비율이 아니라 그 보기를 대표값으로 답한 학교의 비율이에요"));
+  assert.ok(!text.includes("응답률"));
+  assert.equal(getUsage().used, 0);
+});
+
+test("v336 173회차 #1881·#1878: 학년 담임 가산은 시도가 확정되면 결정적 서버 본문으로 답하고, 과밀·친목회 문맥은 주제를 가로채지 못하며 시도만 이어받는다", async () => {
+  resetEdgeHarness();
+  const first = await askEdge("부산 보건교사가 과밀학교에서 근무하면 가산점이 있나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(first.data.status, "service_answer");
+  resetEdgeHarness();
+  const grade = await askEdge("제주에서 6학년 담임을 맡으면 가산점이 얼마인가요?", { level: 1, aiLevel: "basic", previousQuestion: "부산 보건교사가 과밀학교에서 근무하면 가산점이 있나요?" });
+  const g = grade.data;
+  assert.equal(g.status, "service_answer");
+  assert.equal(g.intent, "teacher_support");
+  assert.equal(g.support_kind, "career");
+  assert.ok(String(g.message ?? "").includes("제주(2024.8.23 개정 제주특별자치도교육공무원(유·초등) 인사관리기준"));
+  assert.ok(!String(g.message ?? "").includes("부산(2026학년도"));
+  assert.ok(!String(g.message ?? "").includes("3점을 초과할 수 없어요"));
+  assert.ok((g.follow_ups ?? [])[0]?.label?.includes("제주"));
+  assert.equal(getUsage().used, 0);
+
+  resetEdgeHarness();
+  const inherit = await askEdge("거기서 6학년 담임 가산 상한은요?", { level: 1, aiLevel: "basic", previousQuestion: "제주에서 6학년 담임을 맡으면 가산점이 얼마인가요?" });
+  assert.ok(String(inherit.data.message ?? "").startsWith("제주 기준으로 이어서 짚어 드릴게요."));
+
+  resetEdgeHarness();
+  const over = await askEdge("부산에서 과밀학급 담임 하면 가산점이 있나요?", { level: 1, aiLevel: "basic", previousQuestion: "부산 1학년 담임 가산 상한이 얼마예요?" });
+  assert.ok(String(over.data.message ?? "").includes("어떤 직렬이세요"));
+  assert.ok(!String(over.data.message ?? "").includes("1·6학년 담임 가산은 시도와 경력 시점"));
+});
+
+test("v336 173회차 #1879: 보직교사(부장) 가산점은 전보/승진·시도·임명 시점을 나눠 묻고, 시도가 정해지면 결정적 사실(제주·부산 전보, 제주·전남 승진)로 답한다", async () => {
+  resetEdgeHarness();
+  const ask1 = await askEdge("부장 2년 했는데 전보 가산점 몇 점이에요?", { level: 1, aiLevel: "basic" });
+  assert.equal(ask1.data.status, "service_answer");
+  assert.ok(String(ask1.data.message ?? "").includes("어느 시도에서 근무하세요?"));
+  assert.ok((ask1.data.follow_ups ?? []).some((f) => f.label === "부산이에요"));
+
+  resetEdgeHarness();
+  const busan = await askEdge("부산에서 부장 하면 전보 가산점 받나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(busan.data.message ?? "").includes("보직교사 경력 월 0.1점·상한 3점이에요"));
+  assert.ok(String(busan.data.message ?? "").includes("보직교사 승진 관련 가산점을 부여받지 않은 자만, 2018.3.1. 이후 임명자부터"));
+  assert.ok(String(busan.data.message ?? "").includes("택일 구조"));
+  assert.equal(getUsage().used, 0);
+
+  resetEdgeHarness();
+  const jeju = await askEdge("제주 부장 승진 선택가산점 상한은?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(jeju.data.message ?? "").includes("월 0.021점, 합계 상한 2.50점이에요"));
+  assert.ok(String(jeju.data.message ?? "").includes("장학사·교육연구사는 월 0.021점·상한 1.25점"));
+
+  resetEdgeHarness();
+  const jn = await askEdge("전남에서 부장 경력은 승진 가산점이 얼마나 돼요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(jn.data.message ?? "").includes("기본경력점 월 0.012점·상한 1.0점"));
+
+  resetEdgeHarness();
+  const blank = await askEdge("부장 가산점 받나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(blank.data.message ?? "").includes("어느 쪽이 궁금하시고, 어느 시도에서 근무하세요?"));
 });
