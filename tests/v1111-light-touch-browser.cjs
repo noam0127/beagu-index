@@ -144,6 +144,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  else if(a==='claim_level2_welcome'){assert.equal(tier,2);assert.equal(route.request().postDataJSON().welcomeVersion,1);data={firstLevelUp:false};}
  // v2.02.33 핫픽스: Lv.1 이상 홈 추천피드가 승진가산점 확정 추가 자료를 서버 게이트(promotion_extended)로 받는다.
  else if(a==='promotion_extended'){assert.ok(tier>=1&&token);data={schools:{},count:0};}
+ // v2.02.37 로컬 배치 33차: 모두의 피드 카드 꾸미기 공개 조회(공개 액션 · 빈 결과)
+ else if(a==='public_feed_card_decos')data={ok:true,decos:[]};
  else if(a==='logout')data={ok:true};
  else if(a==='survey_comparisons'){comparisonRequested=true;const b=route.request().postDataJSON();data={year:b.year,region:b.region,items:{}};}
  else throw Error('Unexpected level API fixture action: '+a);
