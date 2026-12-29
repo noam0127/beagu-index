@@ -8668,6 +8668,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 384,
+      "version": "v2.02.37",
+      "name": "별빛 관현악이 흐르는 코트",
+      "scope": "별빛 관현악이 흐르는 코트 · 별빛교직에 190초 관현악 반주와 다섯 난이도(쉬움·보통·어려움·매우 어려움·극한), 교직생활 패턴 20종을 더하고, 로컬 배치 32~38차(비교 칸 확장권 등 스토어 3종·볼리 대화 문맥·승급 세션 브리지·추천피드/설문 UI·교원 비율 분모·볼리 분모 문구 교정)를 함께 올립니다.",
+      "scope_type": "integrated-local-batch-starlight",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v2.02.37",
+      "baseline_sha": "01d4dd33690deeda56e659bdf07da52987cf80fa",
+      "dependencies": [
+        "v2.02.36"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
