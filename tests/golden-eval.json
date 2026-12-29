@@ -1,7 +1,7 @@
 {
  "version": 1,
- "round": 160,
- "updated_at": "2026-12-29T15:45 KST",
+ "round": 161,
+ "updated_at": "2026-12-29T17:05 KST",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -67906,7 +67906,7 @@
    "id": "R157_PT_INCHEON",
    "group": "round157",
    "level": 1,
-   "source": "157회차 #1646 — 인천 2023 교원인사 실무도우미(중등) 주 15~25시간·경력·보수 비례, 중등본이라 초등 동일 적용은 미확인",
+   "source": "157회차 #1646 → 161회차 #1709 교정 — 시간선택제 근무시간은 전국 공통 법령(교육공무원임용령 제19조의5 제2항)이 먼저, 인천 실무도우미(중등)는 보조 자료",
    "question": "인천 시간선택제는 주 15~25시간이라던데 초등도 그래요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -67915,12 +67915,17 @@
     "support_kind": "career",
     "daily_used": 0,
     "must_include": [
-     "15~25시간",
-     "중등본",
-     "미확인이에요"
+     "15시간 이상 25시간 이하",
+     "임용권자가 정해요",
+     "전국 공통",
+     "19조의5",
+     "보조 자료"
     ],
     "prompt_includes": [
      "시간선택제 전환교사 — 전보 차별 금지·재직기간·경력은 근무시간 비례·전출·파견·휴직 시 지정 해제·담임 제외·현 학교 전환 원칙(2026-12-29)"
+    ],
+    "must_not_include": [
+     "초등 동일 적용은 미확인"
     ]
    }
   },
@@ -68599,7 +68604,7 @@
    "id": "R158_PT_INCHEON_SOURCE",
    "group": "round158",
    "level": 1,
-   "source": "158회차 #1661 — 인천 중등 실무도우미 출처에 「중등본·초등 동일 적용 미확인」 단서",
+   "source": "158회차 #1661 → 161회차 #1709 교정 — 인천 실무도우미는 보조 자료(corroboration), 「초등 동일 적용 미확인」으로 닫지 않는다",
    "question": "인천 시간선택제는 주 15~25시간이라던데 초등도 그래요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -68608,11 +68613,11 @@
     "support_kind": "career",
     "daily_used": 0,
     "must_include": [
-     "중등본",
-     "미확인이에요"
+     "보조 자료",
+     "주당 15시간 이상 25시간 이하"
     ],
     "prompt_includes": [
-     "교원인사 실무도우미(중등본·초등 동일 적용 미확인)"
+     "보조 자료(corroboration)"
     ]
    }
   },
@@ -69465,7 +69470,7 @@
    "id": "R159_WORKABS_2822",
    "group": "round159",
    "level": 0,
-   "source": "159회차 #2822 — 실사용 「어디 지역이 방학과 주말출근이 없니」: 지역별 Q05·Q46 공개 집계 표·0% 단정 금지·한도 미차감",
+   "source": "159회차 #2822 → 161회차 #1708 표 헤더·첫 칩 방향 교정: 사람이 읽는 헤더 + 부재 방향 칩",
    "question": "어디 지역이 방학과 주말출근이 없니",
    "expect": {
     "status": "answered",
@@ -69480,11 +69485,11 @@
      "없다",
      "n=5개교",
      "통계·비교 표 열기",
-     "| 시도 | 2025 Q05 방학 중 근무 「① 안 한다」 비율 | 2025 Q46 토요일 방과후 근무 「없다」 비율 |",
      "같은 학교에서 두 조건이 모두 충족되는지는 두 문항의 개별 비율만으로는 알 수 없어서, 확인된 두 비율을 나란히 보여 드릴게요",
      "「① 안 한다」·「없다」 쪽 비율이에요",
      "단순 평균하거나 곱해서",
-     "법정 근무 의무가 사라진다는 뜻이 아니에요"
+     "법정 근무 의무가 사라진다는 뜻이 아니에요",
+     "| 시도 | 방학 중 근무를 안 한다는 답 「① 안 한다」 비율 (2025 Q05) | 토요근무가 없다는 답 「없다」 비율 (2025 Q46) |"
     ],
     "must_not_include": [
      "문항별 결과는 아직 공개 전",
@@ -69496,7 +69501,7 @@
      "statistics.html"
     ],
     "follow_ups_min": 4,
-    "follow_ups_first_label": "부산 방학 중 근무 비율",
+    "follow_ups_first_label": "부산 방학 중 근무 없다는 답 비율",
     "follow_ups_unique_labels": true,
     "link_followup_no_duplicate": true
    }
@@ -69716,7 +69721,7 @@
    "id": "R159_PT_INCHEON_HOURS",
    "group": "round159",
    "level": 1,
-   "source": "159회차 #1684⑤ — 시간선택제 주당 근무시간: 15~25시간(인천 중등본·초등 미확인)·최소 3시간·출처 중등본 단서",
+   "source": "159회차 #1684⑤ → 161회차 #1709 교정 — 주당 15~25시간은 전국 공통 법령·임용권자 결정·25시간은 상한",
    "question": "시간선택제 전환교사는 주당 몇 시간 근무하나요?",
    "assistant_reply": "일일 최소 3시간 이상이에요. (인천교육청 2023 교원인사 실무도우미 — 2026-12-29 확인)",
    "expect": {
@@ -69725,10 +69730,11 @@
     "support_kind": "career",
     "daily_used": 0,
     "must_include": [
-     "15~25시간",
-     "중등본",
-     "초등 동일 적용은 미확인",
-     "최소 3시간"
+     "15시간 이상 25시간 이하",
+     "임용권자가 정해요",
+     "25시간은 상한",
+     "최소 3시간",
+     "지방공무원"
     ],
     "prompt_includes": [
      "시간선택제 전환교사 —"
@@ -70043,7 +70049,7 @@
   {
    "id": "R160_PT_INCHEON_HOURS_Q",
    "group": "round160",
-   "source": "160회차 #1704② — 인천 초등 주당 근무시간 질의: 15~25시간·중등본 단서",
+   "source": "160회차 #1704② → 161회차 #1709 교정 — 인천 초등 주당 근무시간: 전국 법령(제19조의5 제2항, 2025.9.16 시행) 15~25시간이 먼저, 보조 자료는 인천 중등",
    "question": "인천 초등교사의 주당 근무시간 기준은 어떻게 되나요?",
    "level": 1,
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
@@ -70053,10 +70059,11 @@
     "support_kind": "career",
     "daily_used": 0,
     "must_include": [
-     "주 15~25시간",
-     "중등본",
-     "초등 동일 적용은 미확인",
-     "일일 최소 3시간"
+     "주당 15시간 이상 25시간 이하",
+     "임용권자가 정해요",
+     "19조의5",
+     "2025. 9. 16.",
+     "보조 자료"
     ],
     "prompt_includes": [
      "시간선택제 전환교사 —"
@@ -70200,7 +70207,7 @@
   {
    "id": "R160_DISEASE_LIMIT",
    "group": "round160",
-   "source": "160회차 #1690 — 질병 치료는 전보 우대 목록에 없다(제18조제5항: 장애교원·다자녀·장애자녀)",
+   "source": "160회차 #1690 → 161회차 #1713 경로 먼저·진단명/장애 등록 먼저 묻지 않기",
    "question": "병원 치료 때문에 병원 가까운 학교로 전보 우대받을 수 있나요?",
    "level": 1,
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
@@ -70213,10 +70220,15 @@
      "질병 치료는 전보 우대 사유가 아니에요",
      "제18조제5항",
      "장애교원·다자녀·장애자녀",
-     "장애인 등록이 되어 있나요"
+     "병명·진단명·병원명·장애 등록 여부는 여기서 말씀하지 않으셔도 돼요",
+     "관내 전보인지",
+     "시도교류인지"
     ],
     "prompt_includes": [
      "질병·치료와 전보·교류 —"
+    ],
+    "must_not_include": [
+     "장애인 등록이 되어 있나요"
     ]
    }
   },
@@ -70353,6 +70365,352 @@
     "prompt_includes": [
      "배치 157"
     ]
+   }
+  },
+  {
+   "id": "R161_WORKABS_CHIP",
+   "group": "round161",
+   "level": 0,
+   "source": "161회차 #1708 — 후속 칩 「부산에서 방학 중 근무가 없다는 답은 얼마나 돼요?」: 표와 같은 기준연도·보기·분모로 부재 방향 직접 답",
+   "question": "부산에서 방학 중 근무가 없다는 답은 얼마나 돼요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "intent": "region_stats",
+    "daily_used": 0,
+    "must_include": [
+     "2025년 공개 승인 조사",
+     "「① 안 한다」 비율: 14.3% (n=7개교)",
+     "「없다」 비율: 33.3% (n=6개교)",
+     "「① 안 한다」·「없다」 쪽 비율이에요",
+     "법정 근무 의무가 사라진다는 뜻이 아니에요"
+    ],
+    "must_not_include": [
+     "Lv.1",
+     ".html"
+    ],
+    "links_include": [
+     "statistics.html"
+    ],
+    "follow_ups_first_label": "부산 방학 중 근무 없다는 답 비율",
+    "follow_ups_unique_labels": true
+   }
+  },
+  {
+   "id": "R161_WORKABS_CHIP_SAT",
+   "group": "round161",
+   "level": 0,
+   "source": "161회차 #1708 — 토요근무 「없다」 방향 단일 지역 칩",
+   "question": "서울에서 토요근무가 없다는 답은 얼마나 돼요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "answered",
+    "intent": "region_stats",
+    "daily_used": 0,
+    "must_include": [
+     "Q46 「토요일 방과후 근무」",
+     "「없다」 비율: 50% (n=4개교)",
+     "「① 안 한다」·「없다」 쪽 비율이에요"
+    ],
+    "follow_ups_first_label": "서울 토요근무 없다는 답 비율"
+   }
+  },
+  {
+   "id": "R161_PT_INCHEON_HOURS_V2",
+   "group": "round161",
+   "level": 1,
+   "source": "161회차 #1709 — 인천 초등교사 주당 몇 시간: 전국 법령 15~25시간·임용권자·지방공무원 15~35시간 혼동 금지",
+   "question": "인천 초등교사는 주당 몇 시간 근무하나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "주당 15시간 이상 25시간 이하",
+     "임용권자가 정해요",
+     "지방공무원(시간선택제전환공무원)의 주 15~35시간",
+     "보조 자료"
+    ],
+    "must_not_include": [
+     "초등 동일 적용은 미확인"
+    ],
+    "prompt_includes": [
+     "시간선택제 전환교사 —"
+    ],
+    "follow_ups_first_label": "3년 이내·일일 최소 3시간"
+   }
+  },
+  {
+   "id": "R161_CHILD_WORRY",
+   "group": "round161",
+   "level": 1,
+   "source": "161회차 #1710 — 초등교사 자녀가 다니는 학교 전보 걱정: 상피제는 법 아님·서울 초등 선택권·부산 초등 미확인·의무형은 중등 한정",
+   "question": "초등교사인데 자녀가 다니는 학교로 전보될까 봐 걱정돼요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "교원 상피제는 법률 조항이 아니라 2019년부터 각 시도교육청 인사관리규정",
+     "초등은 강제 분리가 아니라 선택의 문제인 시도",
+     "서울시교육청은 2026.3.1.자",
+     "부산 초등 2026학년도 기준은",
+     "모두 중등 한정"
+    ],
+    "prompt_includes": [
+     "자녀와 같은 학교(상피제)"
+    ],
+    "follow_ups_first_label": "초등·중등 학교급별 차이"
+   }
+  },
+  {
+   "id": "R161_CHILD_SANGPI",
+   "group": "round161",
+   "level": 1,
+   "source": "161회차 #1710 — 「자녀와 같은 학교에 근무하면 상피제로 무조건 옮겨야 하나요?」",
+   "question": "자녀와 같은 학교에 근무하면 상피제로 무조건 옮겨야 하나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "교원 상피제는 법률 조항이 아니라",
+     "초등은 강제 분리가 아니라 선택의 문제인 시도",
+     "모두 중등 한정"
+    ],
+    "prompt_includes": [
+     "자녀와 같은 학교(상피제)"
+    ],
+    "follow_ups_first_label": "초등·중등 학교급별 차이"
+   }
+  },
+  {
+   "id": "R161_CHILD_DISABLED",
+   "group": "round161",
+   "level": 1,
+   "source": "161회차 #1710 — 중증장애 자녀와 같은 학교: 부산 초등 전보유예·의무형은 중등 한정",
+   "question": "중증장애 자녀가 제 학교에 다니는데 만기가 되면 떠나야 하나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "중증장애자녀와 동일교에 재직 중인 교사는 자녀 재학 기간 동안 전보유예",
+     "모두 중등 한정",
+     "교육공무직원 발령지 기피 신청 서식은 교원이 아니에요"
+    ],
+    "prompt_includes": [
+     "자녀와 같은 학교(상피제)"
+    ],
+    "follow_ups_first_label": "부산 중증장애자녀·어린이집 유예"
+   }
+  },
+  {
+   "id": "R161_CHILD_ISLAND",
+   "group": "round161",
+   "level": 1,
+   "source": "161회차 #1710 — 섬 학교에서 자녀가 같은 학교에 입학: 도서·벽지 예외 조항 확인",
+   "question": "섬 학교에 근무하는데 자녀가 같은 학교에 입학해요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "도서·벽지에서는 인천 중등처럼 상피제 적용이 불가피한 학교를 예외로 두는 조항"
+    ],
+    "prompt_includes": [
+     "자녀와 같은 학교(상피제)"
+    ],
+    "follow_ups_first_label": "도서·벽지 예외 확인"
+   }
+  },
+  {
+   "id": "R161_CHILD_GUARD_BENEFIT",
+   "group": "round161",
+   "level": 1,
+   "source": "161회차 #1710 겹침 가드 — 「자녀 전보 우대」는 상피제 규칙으로 새지 않는다",
+   "question": "자녀 전보 우대는 어떻게 되나요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_not_includes": [
+     "자녀와 같은 학교(상피제)"
+    ],
+    "follow_ups_first_label": "자녀 우대 문턱 시도별 차이"
+   }
+  },
+  {
+   "id": "R161_DISEASE_ROUTE",
+   "group": "round161",
+   "level": 1,
+   "source": "161회차 #1713 — 치료 가까운 학교: 진단명·장애 등록·병원명 먼저 묻지 않고 관내 전보/시도교류 경로부터",
+   "question": "치료받는 병원 근처 학교로 옮기고 싶은데 가능한가요? 병명을 알려야 해요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "병명·진단명·병원명·장애 등록 여부는 여기서 말씀하지 않으셔도 돼요",
+     "관내 전보인지",
+     "시도교류인지",
+     "질병 치료는 전보 우대 사유가 아니에요"
+    ],
+    "must_not_include": [
+     "장애인 등록이 되어 있나요"
+    ],
+    "prompt_includes": [
+     "질병·치료와 전보·교류"
+    ],
+    "follow_ups_first_label": "관내 전보인지 시도교류인지"
+   }
+  },
+  {
+   "id": "R161_PERCENT_EDIT_TERM",
+   "group": "round161",
+   "level": 1,
+   "source": "161회차 #1715 — 「백분위편집교」 내부 용어: 전국 비교 결과가 있는 학교 수 vs 공개용 조사 결과가 확정된 학교 수 vs 참여 학교 수",
+   "question": "백분위편집교가 무슨 말이에요? 우리 지역 공개 학교 수하고 다른 건가요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "서로 다른 연도의 자료를 한 칸에 넣으면서 생긴 표현",
+     "전국 비교 결과가 있는 학교 수",
+     "공개용 조사 결과가 확정된 학교 수",
+     "참여 학교 수와는 다른 집합",
+     "학교별 응답 수(건수)는 응답자 보호를 위해 공개하지 않아요"
+    ],
+    "prompt_includes": [
+     "「백분위·편집 교」 내부 용어"
+    ],
+    "follow_ups_first_label": "용어 세 가지 차이"
+   }
+  },
+  {
+   "id": "R161_B158_3926",
+   "group": "round161",
+   "level": 1,
+   "source": "161회차 🧠 배치 158(3926) — 신도시 학군 카오틱·지나치게 열심히 하려는 경향·세세한 요구·점수와 인적 구성 관리자 조율",
+   "question": "경기의 한 신도시 학교는 학군이 카오틱하고 지나치게 열심히 하려는 경향이 있으며 세세하고 불필요한 요구사항이 많고 점수와 인적 구성에 따라 관리자가 조율한다고 해요. 어떻게 읽어야 할까요?",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「카오틱」·「지나치게 열심히 하려는 경향」",
+     "점수표 공개·이의 절차"
+    ],
+    "prompt_includes": [
+     "배치 158"
+    ],
+    "follow_ups_first_label": "신도시 학군·점수 조율·세세한 요구"
+   }
+  },
+  {
+   "id": "R161_B158_3949",
+   "group": "round161",
+   "level": 1,
+   "source": "161회차 🧠 배치 158(3949) — 학예회·운동회 격년제·학군 급속 악화·교원안심콜·교직원 사진첩·학교종이 앱",
+   "question": "경남의 한 학교는 학예회와 운동회를 격년제로 진행하고 학군이 급속도로 악화되고 있으며 교원안심콜과 교직원 사진첩·학교종이 앱이 있다고 해요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "학예회·운동회 격년제는 업무 경감 사례로 볼 수 있지만",
+     "교원안심콜·학교종이 앱은 지원 제도·소통 도구"
+    ],
+    "prompt_includes": [
+     "배치 158"
+    ],
+    "follow_ups_first_label": "격년제 행사·교원안심콜·사진첩·학교종이"
+   }
+  },
+  {
+   "id": "R161_B158_3943",
+   "group": "round161",
+   "level": 1,
+   "source": "161회차 🧠 배치 158(3943) — 친목회 사전 협의 유지·보호자 녹음 정황·교실별 칠판·엘리베이터 카드키",
+   "question": "친목회 폐지 의견이 사전 협의 필요성으로 유지되고 보호자가 녹음하는 정황이 있으며 교실별로 칠판과 넓이가 다르고 엘리베이터 카드키가 필요하다고 해요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "친목회 폐지 의견이 「사전 협의 필요성」으로 유지됐다면",
+     "보호자가 녹음하는 정황은"
+    ],
+    "prompt_includes": [
+     "배치 158"
+    ],
+    "follow_ups_first_label": "친목회 사전 협의 유지·보호자 녹음·칠판"
+   }
+  },
+  {
+   "id": "R161_B158_3946",
+   "group": "round161",
+   "level": 1,
+   "source": "161회차 🧠 배치 158(3946) — 제국주의·일제식 접근·다양한 의견 묵살·민주적 소통 결여",
+   "question": "몇몇 목표를 가진 교사들이 중심이 되어 제국주의적이고 일제식으로 접근하며 다양한 의견이 묵살되고 민주적인 소통이 결여됐다고 해요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「제국주의적이고 일제식 접근」",
+     "민주적 소통 결여」는 모호한 비유일 수 있으니 구체 사례를 되묻고"
+    ],
+    "prompt_includes": [
+     "배치 158"
+    ],
+    "follow_ups_first_label": "제국주의·일제식 접근·의견 묵살"
+   }
+  },
+  {
+   "id": "R161_B158_3941",
+   "group": "round161",
+   "level": 1,
+   "source": "161회차 🧠 배치 158(3941) — 방학 중 교외 순찰·행정실 근무 자유·급식 품질 불만",
+   "question": "방학 중 근무 때 교외 순찰을 하고 행정실은 근무가 자유로운데 급식 품질 불만이 있다고 해요",
+   "assistant_reply": "그 상황을 함께 살펴볼게요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "방학 중 「교외」 순찰은 복무 규정·근무 명령 근거를 확인하고"
+    ],
+    "prompt_includes": [
+     "배치 158"
+    ],
+    "follow_ups_first_label": "교외 순찰·행정실 자유·급식 불만"
    }
   }
  ]
