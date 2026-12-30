@@ -240,7 +240,7 @@ test("v301 안내(assistant) 프롬프트: history·context_school을 넣고, hi
 
 test("v301 소스 계약: 요청 필드 파싱·백업 프롬프트 history·버전 301", () => {
   for (const needle of [
-    "const BOLLY_EDGE_VERSION = 338;",
+    "const BOLLY_EDGE_VERSION = 339;",
     "const CONVERSATION_HISTORY_MAX_TURNS = 6;",
     "function sanitizeConversationHistory(",
     "function parseLastSchoolHint(",
@@ -658,7 +658,7 @@ test("v338 175회차 #1927: 친목회 최빈 보기는 분자가 아니라 유�
   assert.ok(String(d.answer).includes("이 문항 조사 결과를 확인할 수 있는 학교 7개교 기준, 학교별 대표값 기준"));
   assert.ok(!String(d.answer).includes("이 문항 결과가 있는 학교"));
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 338;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 339;"));
   assert.ok(src.includes("const REPORT_MISCLAIM_RE = "));
   assert.ok(src.includes("const REPORT_ACCESS_CLARIFY = "));
 });
@@ -735,4 +735,135 @@ test("v338 175회차 🧠 배치 169: 재외한국학교 신규 축·4223·4211�
   assert.ok(String(b169.data.message).includes("재외한국학교에서 최초 고용기간 2년 미보장·2년 계약 미준수·1년 중도 일방 해지·교원평가 등수에 따른 하위권 계약해지"));
   assert.ok((b169.data.follow_ups ?? [])[0]?.label?.includes("재외한국학교 계약"));
   assert.ok(getAssistantSystems().join("\n").includes("⑪ 배치 169"));
+});
+
+test("v339 176회차 #1950·#1952·#1953 mode_share_consistency v1: 친목회 최빈 보기 3경로(일반 최빈·강제 합산·후속 문맥)가 분자 0·「0개교(0%)」 없이 유효 학교 분모로 답하고, 맞지 않는 값은 문장을 만들지 않는다", async () => {
+  const tie = "가장 비율이 높은 보기(최빈 보기)는 「① 안 한다」, 「③ 매달 회비 걷는 친목회(자율)」, 「④ 가입 안 하면 눈치 준다(강요)」로 3개가 같은 비율이에요(이 문항 조사 결과를 확인할 수 있는 학교 7개교 중 각 2개교, 28.6%).";
+  // 경로① 일반 최빈
+  resetEdgeHarness();
+  const gen = await askEdge("부산 친목회 가장 많이 나온 형태가 뭐야?", { level: 0, aiLevel: "basic" });
+  assert.equal(gen.data.status, "answered");
+  assert.equal(gen.data.plan_context?.questionKey, "social_club_coercion");
+  const genMsg = String(gen.data.result?.message ?? "");
+  assert.ok(genMsg.includes(tie));
+  assert.ok(!genMsg.includes("0개교(0%)"));
+  // 분자·분모·표시 비율 불변식
+  const res = gen.data.result;
+  assert.ok(Number.isInteger(res.numerator_schools) && res.numerator_schools >= 1);
+  assert.ok(Number.isInteger(res.denominator_schools) && res.denominator_schools >= res.numerator_schools);
+  for (const row of res.breakdown ?? []) {
+    assert.ok(Math.abs((row.count / res.denominator_schools) * 100 - row.percent) < 0.05);
+  }
+  // 경로② 강제 합산
+  resetEdgeHarness();
+  const forced = await askEdge("부산 친목회 강제하는 학교는 얼마나 되나요?", { level: 0, aiLevel: "basic" });
+  assert.equal(forced.data.status, "service_answer");
+  assert.equal(forced.data.intent, "region_stats");
+  assert.equal(forced.data.question_key, "social_club_coercion");
+  assert.ok(String(forced.data.answer).includes("강제 쪽 보기(「④ 가입 안 하면 눈치 준다(강요)」 2개교(28.6%))를 합하면 2개교(28.6%)예요"));
+  assert.ok(!String(forced.data.answer).includes("0개교(0%)"));
+  // 경로③ 후속 문맥(직전 질문의 시도·연도 이어받기)
+  resetEdgeHarness();
+  const follow = await askEdge("가장 많이 나온 형태는 뭐야?", {
+    level: 0, aiLevel: "basic", previousQuestion: "2025년 부산 친목회 강제 여부 비율 알려줘",
+  });
+  assert.equal(follow.data.status, "answered");
+  assert.equal(follow.data.plan_context?.questionKey, "social_club_coercion");
+  assert.ok(String(follow.data.result?.message ?? "").includes(tie));
+  resetEdgeHarness();
+  const follow2 = await askEdge("그중 강제 비율은 얼마나 돼?", {
+    level: 0, aiLevel: "basic", previousQuestion: "부산 초등학교 친목회는 보통 어떤 형태인가요?",
+  });
+  assert.equal(follow2.data.status, "service_answer");
+  assert.equal(follow2.data.question_key, "social_club_coercion");
+  assert.ok(String(follow2.data.answer).includes("2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다"));
+  // 불변식 가드: 2025 선택지에 없는 값(2023 전용 「4점: 보통」)이 계획에 들어오면 숫자 문장을 만들지 않는다
+  resetEdgeHarness();
+  setAiOutput("부산 보통이라고 답한 학교 비율 알려줘", JSON.stringify({ intent: "ratio", sido: "부산광역시", sigungu: null, questionKey: "social_club", year: 2025, value: "4점: 보통" }));
+  const bad = await askEdge("부산 보통이라고 답한 학교 비율 알려줘", { level: 1, aiLevel: "basic" });
+  const badText = String(bad.data.result?.message ?? bad.data.message ?? bad.data.answer ?? "");
+  assert.ok(!badText.includes("0개교(0%)"));
+  assert.ok(badText.includes("공개 집계의 선택지와 숫자가 서로 맞지 않아 비율 문장은 보여 드리지 않을게요"));
+  assert.equal(bad.data.result?.value_label ?? null, null);
+  assert.equal(bad.data.result?.numerator_schools ?? null, null);
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 339;"));
+  assert.ok(src.includes("let modeShareInvalid = false;"));
+  assert.ok(src.includes("const MODE_SHARE_FALLBACK = "));
+});
+
+test("v339 176회차 #1940·#1944 기관보고서 권한과 개방 상태 분리: Lv.0은 공개 백분위와 개인회원 Lv.1 안내, Lv.1이라도 보고서 미제공이면 별도 문구로 구분한다", async () => {
+  resetEdgeHarness();
+  const lv0 = await askEdge("해강초 기관보고서 내용 알려줘.", { level: 0, aiLevel: "basic" });
+  assert.equal(lv0.data.status, "level_locked");
+  const m0 = String(lv0.data.message);
+  assert.ok(m0.includes("공개 백분위까지는 지금도 확인하실 수 있고, 기관 보고서에 근거한 답변은 개인회원 Lv.1 이상에서 제공되는 기능이에요"));
+  assert.ok(m0.includes("개인회원 Lv.1부터 보고서에 근거한 답변을 보실 수 있어요"));
+  assert.ok(!m0.includes("Lv.1 이상에서도"));
+  resetEdgeHarness();
+  const lv1 = await askEdge("해강초 기관보고서 내용 알려줘.", { level: 1, aiLevel: "basic" });
+  assert.equal(lv1.data.status, "answered");
+  assert.equal(lv1.data.intent, "institution_report");
+  const m1 = String(lv1.data.message);
+  assert.ok(m1.includes("Lv.1로 이용하실 수 있는 기능이지만, 이 기관의 보고서는 아직 확인할 수 없어요"));
+  assert.ok(m1.includes("해강초등학교"));
+  assert.ok(!m1.includes("원문 전체"));
+  assert.ok(!m1.includes("다운로드"));
+});
+
+test("v339 176회차 #3310 불편 제보 표현: 설문 반복 오류(「행마다 보기를 다시 고르라고 계속 뜸」·「다음으로 넘어가지 않아요」)가 clarify가 아니라 사과·감사·조치 약속 안내로 답한다", async () => {
+  for (const q of ["행마다 보기를 다시 고르라고 계속 뜸", "설문에서 다음으로 넘어가지 않아요"]) {
+    resetEdgeHarness();
+    const d = (await askEdge(q, { level: 0, aiLevel: "basic" })).data;
+    assert.equal(d.status, "service_answer", q);
+    assert.equal(d.intent, "bug_report", q);
+    assert.ok(String(d.message).includes("불편을 드려 정말 죄송해요. 불편한 점을 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!"), q);
+  }
+});
+
+test("v339 176회차 #1954·#1956·#1959 전보 균형 조정·2027 양양교육지원청 신설·규모 구성 차이 결정적 답변과 표준화 단정 금지가 동작한다", async () => {
+  resetEdgeHarness();
+  const bal = await askEdge("남교사라서 전보에 유리한가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(bal.data.status, "service_answer");
+  assert.equal(bal.data.support_kind, "career");
+  assert.ok(String(bal.data.message).includes("성별·연령·신규 교사 균형 조정은 전국 공통 법령에 있는 조항이 아니고"));
+  assert.ok(String(bal.data.message).includes("전남 순천"));
+  assert.ok(String(bal.data.message).includes("전북 익산"));
+  assert.equal(bal.data.follow_ups?.[0]?.label, "교육지원청 인사기준 확인");
+  assert.equal(getUsage().used, 0);
+  resetEdgeHarness();
+  const sc = await askEdge("전남 순천은 전보서열명부 만들 때 남·여 비율을 고려하나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(sc.data.message).includes("제14조①·⑤"));
+  resetEdgeHarness();
+  const ik = await askEdge("전북 익산은 전보서열부를 남·여 별도로 작성하나요?", { level: 1, aiLevel: "basic" });
+  assert.ok(String(ik.data.message).includes("60%"));
+
+  resetEdgeHarness();
+  const yy = await askEdge("그럼 내년 양양에서 속초로 희망하면 관외 전보인가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(yy.data.status, "service_answer");
+  assert.ok(String(yy.data.message).includes("2027년 3월 1일부터 속초와 양양의 교육지원청은 분리돼요"));
+  assert.ok(String(yy.data.message).includes("관외로 바뀐다고 단정할 수 없어요"));
+  assert.ok(String(yy.data.message).includes("조례 제5873호"));
+  assert.equal(yy.data.follow_ups?.[0]?.label, "속초·양양 분리 뒤 전보 인사구역");
+  assert.equal(getUsage().used, 0);
+
+  resetEdgeHarness();
+  setAssistantReply("그 상황을 함께 살펴볼게요.");
+  const comp = await askEdge("A지역이 전국보다 부담 점수가 높은데 왜 같은 규모 학교끼리 보면 낮죠?", { level: 1, aiLevel: "basic" });
+  assert.equal(comp.data.status, "service_answer");
+  const sys = getAssistantSystems().join("\n");
+  assert.ok(sys.includes("표준화는 동일 기준 분포·공통 지지 영역·각 구간 유효 학교 수가 있을 때만 계산하고"));
+  assert.ok(sys.includes("누락·보호 규모를 0으로 채우거나 공개 합계에서 역산하지 않는다"));
+  assert.equal(comp.data.follow_ups?.[0]?.label, "구성 효과와 심프슨 역설");
+});
+
+test("v339 176회차 🧠 배치 170: 4227·4238·4243 핵심 신호가 mustSay와 b170 후속 칩으로 이어지고 ⑫ 배치 170 지침이 붙는다", async () => {
+  resetEdgeHarness();
+  setAssistantReply("그 상황을 함께 살펴볼게요.");
+  const b170 = await askEdge("재외한국학교의 한 학교는 '민원 회피를 목표로 하는 분위기'이며 '자리 보전이 우선시되고' 각자도생 분위기가 형성됐다고 적었어요. 교사들이 학부모 마음에 들기 위해 개별 접촉으로 '팬층'을 유지한다고 해요.", { level: 1, aiLevel: "basic" });
+  assert.equal(b170.data.status, "service_answer");
+  assert.ok(String(b170.data.message).includes("재외한국학교는 국내와 제도가 달라요"));
+  assert.ok((b170.data.follow_ups ?? [])[0]?.label?.includes("'팬층 유지' 학부모 관계"));
+  assert.ok(getAssistantSystems().join("\n").includes("⑫ 배치 170"));
+  assert.equal(getUsage().used, 0);
 });

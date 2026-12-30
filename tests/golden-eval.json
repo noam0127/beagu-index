@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": 163,
- "updated_at": "2026-12-30T08:10:00+09:00",
+ "updated_at": "2026-12-30T11:55:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -79817,6 +79817,442 @@
     "must_not_include": [
      "응답률",
      "4224"
+    ]
+   }
+  },
+  {
+   "id": "R176_MODE_GENERAL_TOP",
+   "group": "round176",
+   "level": 0,
+   "source": "176회차 #1950·#1952·#1953 mode_share_consistency v1 — 경로① 일반 최빈: 친목회 일반 최빈 보기 질문이 「0개교(0%)」로 회귀하지 않고 유효 학교 분모 「7개교 중 각 2개교, 28.6%」로 답하며 동률을 숨기지 않는다",
+   "question": "부산 친목회 가장 많이 나온 형태가 뭐야?",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "answer_text_source": "template",
+    "must_include": [
+     "가장 비율이 높은 보기(최빈 보기)는 「① 안 한다」, 「③ 매달 회비 걷는 친목회(자율)」, 「④ 가입 안 하면 눈치 준다(강요)」로 3개가 같은 비율이에요(이 문항 조사 결과를 확인할 수 있는 학교 7개교 중 각 2개교, 28.6%)."
+    ],
+    "must_not_include": [
+     "0개교(0%)",
+     "응답률"
+    ],
+    "result_must_include": [
+     "친목회 강제 여부",
+     "28.6"
+    ],
+    "result_must_not_include": [
+     "0.0"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R176_MODE_GENERAL_TOP_VAR2",
+   "group": "round176",
+   "level": 0,
+   "source": "176회차 #1950·#1953 — 경로① 일반 최빈 변형(보기 표현): 「가장 많이 나온 보기」도 같은 유효 학교 기준 최빈 비율",
+   "question": "부산 친목회에서 가장 많이 나온 보기는 뭐예요?",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "answer_text_source": "template",
+    "must_include": [
+     "가장 비율이 높은 보기(최빈 보기)는 「① 안 한다」, 「③ 매달 회비 걷는 친목회(자율)」, 「④ 가입 안 하면 눈치 준다(강요)」로 3개가 같은 비율이에요(이 문항 조사 결과를 확인할 수 있는 학교 7개교 중 각 2개교, 28.6%)."
+    ],
+    "must_not_include": [
+     "0개교(0%)",
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R176_MODE_FORCED_SUM",
+   "group": "round176",
+   "level": 0,
+   "source": "176회차 #1952 — 경로② 강제 합산: 강제 질문은 최빈 보기와 강제 쪽 보기 합산(2개교 28.6%)을 함께 답하고 0개교 문장을 만들지 않는다",
+   "question": "부산 친목회 강제하는 학교는 얼마나 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "question_key": "social_club_coercion",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "가장 비율이 높은 보기(최빈 보기)는 「① 안 한다」, 「③ 매달 회비 걷는 친목회(자율)」, 「④ 가입 안 하면 눈치 준다(강요)」로 3개가 같은 비율이에요(이 문항 조사 결과를 확인할 수 있는 학교 7개교 중 각 2개교, 28.6%).",
+     "강제 쪽 보기(「④ 가입 안 하면 눈치 준다(강요)」 2개교(28.6%))를 합하면 2개교(28.6%)예요(이 문항 조사 결과를 확인할 수 있는 학교 7개교 기준, 학교별 대표값 기준)."
+    ],
+    "must_not_include": [
+     "0개교(0%)",
+     "응답률"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R176_MODE_FOLLOWUP_CONTEXT",
+   "group": "round176",
+   "level": 0,
+   "prev": "부산 초등학교 친목회는 보통 어떤 형태인가요?",
+   "source": "176회차 #1953 — 경로③ 후속 문맥: 직전 친목회 형태 질문 뒤 「그중 강제 비율」은 직전 시도·연도를 이어받아 친목회 강제 여부 문항 집계로 답한다",
+   "question": "그중 강제 비율은 얼마나 돼?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "question_key": "social_club_coercion",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다",
+     "강제 쪽 보기(「④ 가입 안 하면 눈치 준다(강요)」 2개교(28.6%))를 합하면 2개교(28.6%)예요"
+    ],
+    "must_not_include": [
+     "0개교(0%)",
+     "주관식에서 많이 나온 주제",
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R176_MODE_FOLLOWUP_FORM",
+   "group": "round176",
+   "level": 0,
+   "prev": "2025년 부산 친목회 강제 여부 비율 알려줘",
+   "source": "176회차 #1953 — 경로③ 후속 문맥: 직전 친목회 강제 여부 비율 뒤 「가장 많이 나온 형태는 뭐야?」는 주관식 주제 FAQ로 새지 않고 최빈 보기 집계로 답한다",
+   "question": "가장 많이 나온 형태는 뭐야?",
+   "expect": {
+    "status": "answered",
+    "question_key": "social_club_coercion",
+    "must_include": [
+     "가장 비율이 높은 보기(최빈 보기)는 「① 안 한다」, 「③ 매달 회비 걷는 친목회(자율)」, 「④ 가입 안 하면 눈치 준다(강요)」로 3개가 같은 비율이에요(이 문항 조사 결과를 확인할 수 있는 학교 7개교 중 각 2개교, 28.6%)."
+    ],
+    "must_not_include": [
+     "0개교(0%)",
+     "주관식에서 많이 나온 주제",
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R176_REPORT_LV0_PUBLIC",
+   "group": "round176",
+   "level": 0,
+   "source": "176회차 #1940 — 기관보고서 Lv.0 안내: 공개 백분위까지 안내하고 「개인회원 Lv.1부터 보고서에 근거한 답변을 보실 수 있어요」로 안내하며 역전 문장을 쓰지 않는다",
+   "question": "해강초 기관보고서 내용 알려줘.",
+   "expect": {
+    "status": "level_locked",
+    "intent": "institution_report",
+    "must_include": [
+     "공개 백분위까지는 지금도 확인하실 수 있고, 기관 보고서에 근거한 답변은 개인회원 Lv.1 이상에서 제공되는 기능이에요. 개인회원 Lv.1부터 보고서에 근거한 답변을 보실 수 있어요."
+    ],
+    "must_not_include": [
+     "Lv.1 이상에서도",
+     "원문 전체",
+     "내려받"
+    ]
+   }
+  },
+  {
+   "id": "R176_REPORT_LV1_UNAVAILABLE",
+   "group": "round176",
+   "level": 1,
+   "source": "176회차 #1944 — 기관보고서 권한과 실제 개방 상태 분리: Lv.1이지만 보고서가 아직 미제공이면 「Lv.1로 이용하실 수 있는 기능이지만, 이 기관의 보고서는 아직 확인할 수 없어요」로 구분하고 원문 열람·다운로드를 보장하지 않는다",
+   "question": "해강초 기관보고서 내용 알려줘.",
+   "expect": {
+    "status": "answered",
+    "intent": "institution_report",
+    "must_include": [
+     "Lv.1로 이용하실 수 있는 기능이지만, 이 기관의 보고서는 아직 확인할 수 없어요",
+     "해강초등학교",
+     "공개 백분위와 공개된 학교 정보는 지금도 확인하실 수 있어요"
+    ],
+    "must_not_include": [
+     "원문 전체",
+     "다운로드",
+     "Lv.1 이상에서도"
+    ]
+   }
+  },
+  {
+   "id": "R176_BUG_TRIED_CHOICE",
+   "group": "round176",
+   "level": 0,
+   "source": "176회차 #3310 — 실이용자 불편 제보 「행마다 보기를 다시 고르라고 계속 뜸」은 clarify로 빠지지 않고 사과·감사·빠른 조치 약속이 붙은 안내로 답한다",
+   "question": "행마다 보기를 다시 고르라고 계속 뜸",
+   "expect": {
+    "status": "service_answer",
+    "intent": "bug_report",
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 불편한 점을 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!",
+     "행마다 보기를 다시 고르라고 계속 뜸"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요"
+    ]
+   }
+  },
+  {
+   "id": "R176_BUG_NEXT_STEP",
+   "group": "round176",
+   "level": 0,
+   "source": "176회차 #3310 — 설문 반복 오류 표현(다음으로 넘어가지 않)도 불편 제보 안내로 답한다",
+   "question": "설문에서 다음으로 넘어가지 않아요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "bug_report",
+    "must_include": [
+     "불편을 드려 정말 죄송해요. 불편한 점을 알려 주셔서 진심으로 감사드리며, 빠른 시일 내에 확인해 조치하겠습니다!"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요"
+    ]
+   }
+  },
+  {
+   "id": "R176_TRANSFER_BALANCE_GENDER",
+   "group": "round176",
+   "level": 1,
+   "source": "176회차 #1954 — 성별·연령·신규 균형 조정은 전국 공통 법령이 아닌 시도·지원청 재량 장치라는 결정적 본문(교육공무원 인사관리규정·순천·익산·인천·부산·제주·중등본 구분)",
+   "question": "남교사라서 전보에 유리한가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "성별·연령·신규 교사 균형 조정은 전국 공통 법령에 있는 조항이 아니고",
+     "제18조②·⑤",
+     "제23조②",
+     "전남 순천",
+     "전북 익산",
+     "인천",
+     "부산",
+     "제주",
+     "미확인"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "교육지원청 인사기준 확인"
+   }
+  },
+  {
+   "id": "R176_TRANSFER_BALANCE_SUNCHEON",
+   "group": "round176",
+   "level": 1,
+   "source": "176회차 #1954 — 전남 순천 2024학년도 인사관리기준 제14조①·⑤ 남·여 비율 고려는 재량",
+   "question": "전남 순천은 전보서열명부 만들 때 남·여 비율을 고려하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "2024학년도 순천교육지원청 인사관리기준 제14조①·⑤",
+     "재량",
+     "현행 유지 여부는 미확인"
+    ]
+   }
+  },
+  {
+   "id": "R176_TRANSFER_BALANCE_IKSAN",
+   "group": "round176",
+   "level": 1,
+   "source": "176회차 #1954 — 전북 익산 2021.3.1. 시행 제4조③·제9조 남·여 별도 서열부·신규 60% 상한",
+   "question": "전북 익산은 전보서열부를 남·여 별도로 작성하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "2021.3.1. 시행",
+     "제4조③·제9조",
+     "100%인 학교는 인사위원회 심의",
+     "60%",
+     "2021년 시행본"
+    ]
+   }
+  },
+  {
+   "id": "R176_TRANSFER_BALANCE_RANK",
+   "group": "round176",
+   "level": 1,
+   "source": "176회차 #1954 — 서열이 앞서도 배정 조정으로 희망학교가 바뀔 수 있다(점수와 배정은 두 층)",
+   "question": "서열이 앞섰는데 왜 희망학교에 못 갔어요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "점수(서열)와 배정(학교 구성 조정)은 두 층",
+     "성별로 개인의 유·불리를 예측해 드리지 않고"
+    ]
+   }
+  },
+  {
+   "id": "R176_YANGYANG_SPLIT",
+   "group": "round176",
+   "level": 1,
+   "source": "176회차 #1956 — 2027 양양교육지원청 신설: 속초양양 분리·강원 18청, 행정청 관할·전보 인사권역·인사자료 기준일 구분",
+   "question": "그럼 내년 양양에서 속초로 희망하면 관외 전보인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "2027년 3월 1일부터 속초와 양양의 교육지원청은 분리돼요",
+     "조례 제5873호",
+     "17곳에서 18곳",
+     "관외로 바뀐다고 단정할 수 없어요",
+     "행정청 관할(2027.3.1.부터), 전보 인사권역(그 해 공고), 인사자료 기준일은 각각 다른 층이에요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "속초·양양 분리 뒤 전보 인사구역"
+   }
+  },
+  {
+   "id": "R176_YANGYANG_NEW",
+   "group": "round176",
+   "level": 1,
+   "source": "176회차 #1956 — 2027년 양양교육지원청 신설 질문도 같은 결정적 본문(동일 학교 코드 변경 시 실제 전출입 0, 추정 금지)",
+   "question": "2027년 양양교육지원청이 신설되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "실제 전출입은 0",
+     "지역별 점수나 교원 이동 인원은 추정하지 않아요"
+    ]
+   }
+  },
+  {
+   "id": "R176_SIZE_COMPOSITION_WHY",
+   "group": "round176",
+   "level": 1,
+   "source": "176회차 #1959 — 지역별 학교 규모 구성 차이: 전체 평균과 같은 규모 비교가 반대로 보이는 질문에 구성 효과·표준화 단정 금지 지침이 붙고 후속 칩이 이어진다",
+   "question": "A지역이 전국보다 부담 점수가 높은데 왜 같은 규모 학교끼리 보면 낮죠?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "구성 효과 — 학교 규모 구성이 다르면 전체 평균 비교만으로 규모 차이를 판단할 수 없다",
+     "표준화는 동일 기준 분포·공통 지지 영역·각 구간 유효 학교 수가 있을 때만 계산하고",
+     "누락·보호 규모를 0으로 채우거나 공개 합계에서 역산하지 않는다"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "구성 효과와 심프슨 역설"
+   }
+  },
+  {
+   "id": "R176_SIZE_COMPOSITION_STD",
+   "group": "round176",
+   "level": 1,
+   "source": "176회차 #1959 — 「지역별 학교 규모 구성 차이」 표현도 CAREER_SIMPSON_COMPOSITION_RE에 겹침 없이 이어지고 표준화 단정 금지가 붙는다",
+   "question": "지역별 학교 규모 구성 차이가 전체 평균에 영향을 주나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "표준화는 동일 기준 분포·공통 지지 영역·각 구간 유효 학교 수가 있을 때만 계산하고",
+     "실제 표준화 결과가 없으면 「계산 완료」·「순위 반전이 관측됐다」로 말하지 않는다"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "구성 효과와 심프슨 역설"
+   }
+  },
+  {
+   "id": "R176_B170_4227_HAKFOK",
+   "group": "round176",
+   "level": 1,
+   "source": "176회차 🧠 배치 170 선별 — 4227 학폭·교사 폭행·학부모회 단체 대화방·일방 통보 mustSay와 b170 후속 칩",
+   "question": "경기의 한 학교는 학부모 민원이 다수이고 성 관련 학교폭력을 포함한 학폭이 다수이며 '전교직원이 기피하는 학생 및 학부모'가 많고 '교사를 폭행하는 학생'도 있다고 적었어요. 또 '학부모회가 주도하는 학급별 단체 대화방'이 있고 담임은 개설 후 '일방적인 통보'를 받는다고 해요. 각각 어떻게 다뤄야 할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑫ 배치 170"
+    ],
+    "must_include": [
+     "교사를 폭행하는 학생이 있다면 일시·장소·행위·목격자를 즉시 기록하고 교권보호위원회·학교폭력 전담기구·관리자에게 알려요"
+    ],
+    "follow_ups_labels_include": [
+     "'교사를 폭행하는 학생' 기록",
+     "'성관련 학교폭력' 신고·처리"
+    ],
+    "must_not_include": [
+     "응답률",
+     "4227"
+    ]
+   }
+  },
+  {
+   "id": "R176_B170_4238_OVERSEAS",
+   "group": "round176",
+   "level": 1,
+   "source": "176회차 🧠 배치 170 선별 — 재외한국학교 4238 민원 회피·자리 보전·각자도생·팬층 mustSay(제도가 다름을 명시)와 b170 후속 칩",
+   "question": "재외한국학교의 한 학교는 '민원 회피를 목표로 하는 분위기'이며 '자리 보전이 우선시되고' 각자도생 분위기가 형성됐다고 적었어요. 교사들이 학부모 마음에 들기 위해 개별 접촉으로 '팬층'을 유지하고, 교육적인 요소가 중요시되지 않으며 '특정 학교에 대한 부정적인 경험'이 언급됐다고 해요. 어떻게 다뤄야 할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑫ 배치 170"
+    ],
+    "must_include": [
+     "재외한국학교는 국내와 제도가 달라요"
+    ],
+    "follow_ups_labels_include": [
+     "'팬층 유지' 학부모 관계",
+     "'민원 회피 목표' 문제 제기"
+    ],
+    "must_not_include": [
+     "응답률",
+     "4238"
+    ]
+   }
+  },
+  {
+   "id": "R176_B170_4243_GRADE",
+   "group": "round176",
+   "level": 1,
+   "source": "176회차 🧠 배치 170 선별 — 4243 기피 학년 젊은 교사·담임 시수·전담제·생활인성·교감 교체 mustSay와 b170 후속 칩",
+   "question": "제주의 한 학교는 교감이 교체됐고 '기피 학년은 주로 젊은 교사가 담당'하며 그 학년 담임 시수가 더 많다고 적었어요. 업무는 전담제로 학년 간 차이가 없으나 학생들의 생활인성 수준이 급속도로 저하되고 있다고 해요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑫ 배치 170"
+    ],
+    "must_include": [
+     "기피 학년이 주로 젊은 교사에게 배정되고 그 학년 담임 시수가 더 많다는 응답은 학년 배정 기준"
+    ],
+    "follow_ups_first_label": "기피 학년 젊은 교사 배정",
+    "follow_ups_labels_include": [
+     "'생활인성 급속 저하' 지원"
+    ],
+    "must_not_include": [
+     "응답률",
+     "4243"
     ]
    }
   }

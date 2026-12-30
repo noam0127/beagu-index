@@ -1302,7 +1302,7 @@ export function matchRuleQuery(text, options = {}) {
     if (matchedQuestions.length === 1) {
       const question = matchedQuestions[0];
       let value = null;
-      const allowedValues = catalogValues(question);
+      const allowedValues = valueOptionsForYear(question, schoolYear ?? defaultYearForQuestion(question));
       if (allowedValues.length > 0) {
         const hits = allowedValues.filter((v) =>
           v.keywords.some((k) => haystack.includes(normalizeText(k))),
@@ -1398,7 +1398,7 @@ export function matchRuleQuery(text, options = {}) {
 
   // 값 필터: 카탈로그에 허용 선택지가 있을 때만, 정확히 하나 잡힐 때만.
   let value = null;
-  const allowedValues = catalogValues(question);
+  const allowedValues = valueOptionsForYear(question, year ?? defaultYearForQuestion(question));
   if (allowedValues.length > 0) {
     const hits = allowedValues.filter((v) =>
       v.keywords.some((k) => haystack.includes(normalizeText(k))),
@@ -4791,7 +4791,7 @@ function matchFullCatalogQuestions(hay, catalog) {
     // ② 친목회 강제·강요·눈치·필수·가입·참여 분위기 질문은 존재 여부(social_club)가 아니라 강제 여부(social_club_coercion) 문항이다.
     // 171회차 #1836·#1837 — 어순·조사가 바뀐 「참여가 강제되는 편인가요?」「꼭 가입해야 하나요?」「강요되는 분위기인가요?」
     //   「안 들면 눈치 주나요?」「회비만 내고 안 가도 되나요?」「자율이라는데 실제로는 어떤가요?」까지 비연속 공출현 규칙으로 잡는다.
-    if (q.key === "social_club_coercion" && /친목회/.test(hay) && /(?:강제|강요|눈치|꼭|필수|의무|불이익|가입해야|들어야|안\s*들|불참|숙박|안\s*가도|안\s*가|억지|빠지|실제로는|가입|참여\s*(?:분위기|형태|방식|강제|필수)|참여가?\s*(?:강제|강요|필수|어때|어떤|어떻))/.test(hay)) {
+    if (q.key === "social_club_coercion" && /친목회/.test(hay) && /(?:강제|강요|눈치|꼭|필수|의무|불이익|가입해야|들어야|안\s*들|불참|숙박|안\s*가도|안\s*가|억지|빠지|실제로는|가입|참여\s*(?:분위기|형태|방식|강제|필수)|참여가?\s*(?:강제|강요|필수|어때|어떤|어떻)|(?:어떤|무슨|어느|보통)\s*(?:형태|종류|방식|모양)|(?:형태|종류|방식|모양)\s*(?:는|은|가|이|야|예요|인가요|가?\s*(?:뭐|무엇|어떤|가장\s*(?:많|흔)|어떻게))|가장\s*(?:많이|흔한)\s*(?:나온|나타난|선택|고른|답한|있는|한)|가장\s*많은\s*(?:형태|보기|답)|최빈)/.test(hay)) {
       best = Math.max(best, 40 + normalizeText("친목회 강제 참여").length);
     }
     if (best > 0) hits.push({ q, score: best });
@@ -5032,7 +5032,7 @@ export function matchFullCatalogQuery(text, options = {}) {
     if (qMatch.items.length > 1) return { ok: false, reason: "question_ambiguous" };
     if (qMatch.items.length === 1) {
       const question = qMatch.items[0];
-      const valueMatch = matchValueForQuestion(question, hay, year);
+      const valueMatch = matchValueForQuestion(question, hay, year ?? defaultYearForQuestion(question));
       if (valueMatch.ambiguous) return { ok: false, reason: "value_ambiguous" };
       return {
         ok: true,
@@ -5125,7 +5125,7 @@ export function matchFullCatalogQuery(text, options = {}) {
     if (explicitRec) intent = "ratio";
     else return { ok: false, reason: "intent_ambiguous" };
   } else intent = "ratio"; // 비율 표현이 없으면 지역 분포(명부로 가로채지 않는다)
-  const valueMatch = matchValueForQuestion(question, hay, year);
+  const valueMatch = matchValueForQuestion(question, hay, year ?? defaultYearForQuestion(question));
   if (valueMatch.ambiguous) return { ok: false, reason: "value_ambiguous" };
   return {
     ok: true,
