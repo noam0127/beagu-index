@@ -24,7 +24,7 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
   check('notes js: 댓글 폼·제출·보상 안내 없음', !notesCode.includes('school-notes-form') && !notesCode.includes('schoolNotesText') && !notesCode.includes('schoolNotesYear') && !notesCode.includes('school-notes-submit') && !notesCode.includes('school-notes-notice') && !notesCode.includes('submitComment') && !notesCode.includes('댓글') && !notesCode.includes("post('comment'"));
   check('notes js: 열람(목록)은 유지 — list 요청·「연도 - 요약」', notesCode.includes("post('list', { schoolId: id }, tk)") && notesCode.includes("' - '") && notesCode.includes('역대 주관식 정보는 Lv.3부터 볼 수 있어요.'));
   check('notes css: 댓글 폼 스타일 없음', !notesCss.includes('.school-notes-form') && !notesCss.includes('.school-notes-notice') && !notesCss.includes('.school-notes-submit') && notesCss.includes('.school-notes-year {'));
-  check('school-report.html: 열람 전용 notes css/js 캐시 키 20261230-v202237c', read('school-report.html').includes('styles/school-subjective-notes-v1.css?v=20261230-v202237c') && read('school-report.html').includes('js/school-subjective-notes-v1.js?v=20261230-v202237c'));
+  check('school-report.html: 열람 전용 notes css/js 캐시 키 20261230-v202238p', read('school-report.html').includes('styles/school-subjective-notes-v1.css?v=20261230-v202238p') && read('school-report.html').includes('js/school-subjective-notes-v1.js?v=20261230-v202238p'));
   for (const p of ['levels.html', 'guide-levels.html', 'about.html', 'release-policy.html', 'member-card.html']) {
     check(p + ': 댓글 문구 0건', !read(p).includes('댓글'));
   }
@@ -55,7 +55,7 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
   const store = read('js/beagu-store-v1.js');
   check('store: 서버 사유(message) 우선 표시 헬퍼', store.includes('function serverReason(res)') && store.includes('function bonusLimitReason(res)') && store.includes("res?.data?.error === 'BONUS_LIMIT_REACHED'"));
   check('store: 질문권 사용·구매·꾸미기 적용 실패에서 서버 message 표시', (store.match(/bonusLimitReason\(res\)/g) || []).length >= 4);
-  check('store: HTML 스크립트 키 20261230-v202237c', read('store.html').includes('js/beagu-store-v1.js?v=20261230-v202237c'));
+  check('store: HTML 스크립트 키 20261230-v202238p', read('store.html').includes('js/beagu-store-v1.js?v=20261230-v202238p'));
 }
 
 // ── 4. 승진가산점 배지 표기 + 연도별 이모지 + 교육실습학교 주제피드 행 ─────────────────
@@ -95,9 +95,9 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
   check('self-survey: STAGE4 Q38~Q44 · STAGE5 Q45~Q50 · STAGE6 Q51 · LAST_STAGE 6', survey.includes('export const STAGE4_QUESTIONS = ["Q38", "Q39", "Q40", "Q41", "Q42", "Q43", "Q44"];') && survey.includes('export const STAGE5_QUESTIONS = ["Q45", "Q46", "Q47", "Q48", "Q49", "Q50"];') && survey.includes('export const STAGE6_QUESTIONS = ["Q51"];') && survey.includes('export const LAST_STAGE = 6;'));
   check('self-survey: 4단계 +15 · 5단계 +20 · 6단계 주관식 +120', survey.includes('title: "4단계 · 학교문화 (1)", points: 15') && survey.includes('title: "5단계 · 학교문화 · 종합 (2)", points: 20') && survey.includes('title: "6단계 · 현장의 목소리 (주관식)",'));
   check('self-survey: 6단계 라벨(제출 버튼·주관식 표시)', survey.includes('6단계 제출하기') && survey.includes('6스테이지 주관식 · ') && !survey.includes('5단계 제출하기') && !survey.includes('5스테이지 주관식 · '));
-  check('self-survey: 카탈로그 import 키 20261230-v202237c', survey.includes('./beagu-survey-catalog-v1.js?v=20261230-v202237c'));
+  check('self-survey: 카탈로그 import 키 20261230-v202238p', survey.includes('./beagu-survey-catalog-v1.js?v=20261230-v202238p'));
   check('catalog: Q51 설명 6단계', read('js/beagu-survey-catalog-v1.js').includes('"description": "6단계 현장의 목소리 주관식입니다.'));
-  check('participate.html: 자체설문 JS 키 20261230-v202237c · 보상 배지 6단계까지', read('participate.html').includes('js/beagu-self-survey-v1.js?v=20261230-v202237c') && read('participate.html').includes('🏐 6단계까지 최대 +320'));
+  check('participate.html: 자체설문 JS 키 20261230-v202238p · 보상 배지 6단계까지', read('participate.html').includes('js/beagu-self-survey-v1.js?v=20261230-v202238p') && read('participate.html').includes('🏐 6단계까지 최대 +320'));
   check('설문 6단계 문구: 1~6·2~6 스테이지(웹 전반 · 옛 1~5단계/2~5스테이지/5스테이지 주관식 없음)', ['levels.html', 'guide-levels.html', 'about.html', 'faq.html', 'member-card.html', 'challenge.html'].every((p) => { const t = read(p).replace('2~5스테이지 +30/+35/+15/+20', ''); return !/1~5단계|1~5스테이지|2~5스테이지|5스테이지 주관식/.test(t); }));
   check('REASON_LABELS: SURVEY_STAGE6 라벨 2곳', read('js/beagu-member-card-v1.js').includes("SURVEY_STAGE6: '6스테이지 주관식 서술 보상'") && read('js/beagu-points-widget-v1.js').includes("SURVEY_STAGE6: '6스테이지 주관식 서술 보상'"));
   check('회원증 현장의 목소리 honors: 6단계 + 기존 5단계(30점 이상) 호환', read('js/beagu-member-card-v1.js').includes("reasons.has('SURVEY_STAGE6') || ledger.some((item) => (item.reason_code || item.reason) === 'SURVEY_STAGE5' && Number(item.points ?? 0) >= 30)"));

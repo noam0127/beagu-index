@@ -13,6 +13,8 @@
   let imageUrl = null, imageBlob = null, participant = null, personalCode = null, busy = false, accessGranted = false, certificateRefreshPending = false;
   let epoch=0, certificateRevision=0, activeSession="", boundIdentity=false, referralVerified=false, earnedVerified=false;
   let personalVerified=false;
+  // v2.02.38p(로컬 배치 45차): 자체설문 1스테이지(Lv.1 이상) 신규 개인회원의 챌린지 참여 순번(949번~) — 회원 세션으로 소유가 확인된 순번.
+  let memberIdentity=false;
   const verifiedTier=()=>Number(byId("challengeAccessPanel")?.getAttribute("data-challenge-verified-level")||0);
   const requiresPersonal=()=>verifiedTier()===2;
   function loggedCode(){const p=byId('challengeAccessPanel');
@@ -34,7 +36,7 @@
     byId("certificate")?.classList.toggle("has-milestone",medals.some(m=>m.kind==="special"));
   }
   function invalidateImage(){certificateRevision++;capture.disabled=true;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=null;imageBlob=null;}
-  function resetIdentity(){participant=null;personalCode=null;personalVerified=false;boundIdentity=false;referralVerified=false;earnedVerified=false;paintLoginCode();if(participantNo)participantNo.textContent="순번 확인 중";setText(identityCode,"고유번호 확인 중");if(copyIdentityCode)copyIdentityCode.disabled=true;setText(identityCopyFeedback,"");renderMilestone(null);invalidateImage();syncMemberCard();}
+  function resetIdentity(){participant=null;personalCode=null;personalVerified=false;boundIdentity=false;memberIdentity=false;referralVerified=false;earnedVerified=false;paintLoginCode();if(participantNo)participantNo.textContent="순번 확인 중";setText(identityCode,"고유번호 확인 중");if(copyIdentityCode)copyIdentityCode.disabled=true;setText(identityCopyFeedback,"");renderMilestone(null);invalidateImage();syncMemberCard();}
   const deadline = (promise, ms, message) => {
     let timer;
     return Promise.race([Promise.resolve(promise), new Promise((_, reject) => {
@@ -84,18 +86,19 @@
         participant = n;
         personalCode = code;
         personalVerified=data.personalCode===true;
+        memberIdentity=data.memberBound===true;
         boundIdentity=data.lv2Access===true;paintLoginCode();
         participantNo.textContent = n.toLocaleString('ko-KR') + '번째';
         renderMilestone(n);
         syncMemberCard();
         // Referral display is separate from the certificate PNG and requires a validated session.
         window.dispatchEvent(new CustomEvent('beagu:identity-ready', {
-          detail: { visitor, code: personalCode, bound: boundIdentity }
+          detail: { visitor, code: personalCode, bound: boundIdentity, memberBound: memberIdentity }
         }));
         if (window.BeaguChallengeProgress) await window.BeaguChallengeProgress.refresh();
       }
       if (!valid()) return;
-      if(requiresPersonal()&&(!boundIdentity||!referralVerified)){
+      if(requiresPersonal()&&!memberIdentity&&(!boundIdentity||!referralVerified)){
         status.textContent='개인 추천 기록을 확인한 뒤 인증 이미지를 저장할 수 있습니다.';return;
       }
       status.textContent = '인증 이미지를 준비하고 있습니다.';
@@ -113,7 +116,7 @@
       }), 20000, '이미지 생성이 지연되고 있습니다. 다시 시도해주세요.');
       const blob = await deadline(new Promise(resolve => canvas.toBlob(resolve, 'image/png')), 10000, '이미지 변환에 실패했습니다. 다시 시도해주세요.');
       if (!blob) throw new Error('이미지를 생성하지 못했습니다. 다시 시도해주세요.');
-      if (!valid()||revision!==certificateRevision||(requiresPersonal()&&(!boundIdentity||!referralVerified))) return;
+      if (!valid()||revision!==certificateRevision||(requiresPersonal()&&!memberIdentity&&(!boundIdentity||!referralVerified))) return;
       if (imageUrl) URL.revokeObjectURL(imageUrl);
       imageBlob=blob;
       imageUrl = URL.createObjectURL(blob);
@@ -147,7 +150,7 @@
   }
 
   capture.addEventListener('click', () => {
-    if (!accessGranted || !imageUrl || currentSession()!==activeSession || (requiresPersonal()&&(!boundIdentity||!referralVerified))) return;
+    if (!accessGranted || !imageUrl || currentSession()!==activeSession || (requiresPersonal()&&!memberIdentity&&(!boundIdentity||!referralVerified))) return;
     try {
       // Single click: initiate clipboard PNG write and file download together,
       // without an in-page preview. Clipboard failure never blocks the download.
@@ -320,7 +323,7 @@
   });
   function refreshBoundIdentity(){
     if(!accessGranted||currentSession()!==activeSession)return;
-    if((requiresPersonal()&&!boundIdentity)||(!requiresPersonal()&&boundIdentity)||(requiresPersonal()&&byId('challengeAccessPanel')?.dataset.provisional==='true'&&boundIdentity)){
+    if((requiresPersonal()&&!boundIdentity&&!memberIdentity)||(!requiresPersonal()&&boundIdentity)||(requiresPersonal()&&byId('challengeAccessPanel')?.dataset.provisional==='true'&&boundIdentity)){
       epoch++;busy=false;certificateRefreshPending=false;resetIdentity();
       window.dispatchEvent(new Event('beagu:challenge-identity-reset'));
       void prepare();
@@ -340,7 +343,7 @@
     const token=currentSession();
     if(!token)return;
     if(token!==activeSession){epoch++;busy=false;certificateRefreshPending=false;activeSession=token;resetIdentity();}
-    else if(accessGranted&&participant!==null&&((requiresPersonal()&&!boundIdentity)||(!requiresPersonal()&&boundIdentity)||(requiresPersonal()&&byId('challengeAccessPanel')?.dataset.provisional==='true'))){refreshBoundIdentity();return;}
+    else if(accessGranted&&participant!==null&&((requiresPersonal()&&!boundIdentity&&!memberIdentity)||(!requiresPersonal()&&boundIdentity)||(requiresPersonal()&&byId('challengeAccessPanel')?.dataset.provisional==='true'))){refreshBoundIdentity();return;}
     accessGranted=true;paintLoginCode();
     if(busy){certificateRefreshPending=true;return;}
     const grantEpoch=epoch;

@@ -84,17 +84,17 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
- // v2.02.37c 로컬 배치 40차(2026-12-30): Lv.3 댓글 삭제·승진 배지/주제 행·주차 안내·스토어 사유 메시지 — 수정한 로더 키를 20261230-v202237c로 올렸다(뒤 단계 역순 적용).
+ // v2.02.37c 로컬 배치 40차(2026-12-30): Lv.3 댓글 삭제·승진 배지/주제 행·주차 안내·스토어 사유 메시지 — 수정한 로더 키를 20261230-v202238p로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   for(const [from,to] of [
-   ['js/beagu-bolly-widget-v1.js?v=20261230-v202237c"','js/beagu-bolly-widget-v1.js?v=20261228-v202233e"'],
-   ['js/beagu-member-card-v1.js?v=20261230-v202237c"','js/beagu-member-card-v1.js?v=20261228-v202233c"'],
-   ['js/beagu-points-widget-v1.js?v=20261230-v202237c"','js/beagu-points-widget-v1.js?v=20261228-v202233b"'],
-   ['js/beagu-store-v1.js?v=20261230-v202237c"','js/beagu-store-v1.js?v=20261228-v202233c"'],
-   ['js/beagu-home-notice-public-v1.js?v=20261230-v202237c"','js/beagu-home-notice-public-v1.js?v=20261228-v202233d"'],
-   ['js/beagu-member-fix-popup-v1.js?v=20261230-v202237c"','js/beagu-member-fix-popup-v1.js?v=20261228-v202233b"'],
-   ['js/school-search-card-v1.js?v=20261230-v202237c"','js/school-search-card-v1.js?v=20261228-v202231f"'],
-   ['js/beagu-self-survey-v1.js?v=20261230-v202237c"','js/beagu-self-survey-v1.js?v=20261228-v202233b"']
+   ['js/beagu-bolly-widget-v1.js?v=20261230-v202238p"','js/beagu-bolly-widget-v1.js?v=20261230-v202238p"'],
+   ['js/beagu-member-card-v1.js?v=20261230-v202238p"','js/beagu-member-card-v1.js?v=20261230-v202238p"'],
+   ['js/beagu-points-widget-v1.js?v=20261230-v202238p"','js/beagu-points-widget-v1.js?v=20261228-v202233b"'],
+   ['js/beagu-store-v1.js?v=20261230-v202238p"','js/beagu-store-v1.js?v=20261230-v202238p"'],
+   ['js/beagu-home-notice-public-v1.js?v=20261230-v202238p"','js/beagu-home-notice-public-v1.js?v=20261228-v202233d"'],
+   ['js/beagu-member-fix-popup-v1.js?v=20261230-v202238p"','js/beagu-member-fix-popup-v1.js?v=20261228-v202233b"'],
+   ['js/school-search-card-v1.js?v=20261230-v202238p"','js/school-search-card-v1.js?v=20261228-v202231f"'],
+   ['js/beagu-self-survey-v1.js?v=20261230-v202238p"','js/beagu-self-survey-v1.js?v=20261228-v202233b"']
   ]) html=html.split(from).join(to);
  }
  // v2.02.33d 로컬 배치 35차(2026-12-28): 위젯·토스 엔진·공지 스크립트 키를 20261228-v202233d로 올렸다(뒤 단계 역순 적용).
@@ -103,11 +103,11 @@ function beforeAuthCache(path,html){
   html=html.split('js/beagu-bolly-toss-v1.js?v=20261228-v202233d"').join('js/beagu-bolly-toss-v1.js?v=20261228-v202233b"');
   html=html.split('js/beagu-home-notice-public-v1.js?v=20261228-v202233d"').join('js/beagu-home-notice-public-v1.js?v=20261228-v202233b"');
  }
- // v2.02.33c 로컬 배치 34차(2026-12-28): 승급 세션 브리지·초대 철회·Lv.3 명칭·스토어 문구 — 회원증 JS·스토어 JS/CSS 키를 20261228-v202233c로 올렸다(뒤 단계 역순 적용).
+ // v2.02.33c 로컬 배치 34차(2026-12-28): 승급 세션 브리지·초대 철회·Lv.3 명칭·스토어 문구 — 회원증 JS·스토어 JS/CSS 키를 20261230-v202238p로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
-  html=html.split('js/beagu-store-v1.js?v=20261228-v202233c\"').join('js/beagu-store-v1.js?v=20261228-v202233b\"');
-  html=html.split('styles/beagu-store-v1.css?v=20261228-v202233c\"').join('styles/beagu-store-v1.css?v=20261228-v202233b\"');
-  html=html.split('js/beagu-member-card-v1.js?v=20261228-v202233c\"').join('js/beagu-member-card-v1.js?v=20261228-v202233b\"');
+  html=html.split('js/beagu-store-v1.js?v=20261230-v202238p\"').join('js/beagu-store-v1.js?v=20261228-v202233b\"');
+  html=html.split('styles/beagu-store-v1.css?v=20261230-v202238p\"').join('styles/beagu-store-v1.css?v=20261228-v202233b\"');
+  html=html.split('js/beagu-member-card-v1.js?v=20261230-v202238p\"').join('js/beagu-member-card-v1.js?v=20261228-v202233b\"');
  }
  // v2.02.33a 로컬 배치 32차(2026-12-28): 위젯·공지 스크립트·home 팝업·토스 엔진·자체설문 로더 키를 20261228-v202233b로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
@@ -132,18 +132,18 @@ function beforeAuthCache(path,html){
  // v2.02.32 로컬 배치 30차(2026-12-28): 모바일 위젯 HUD 숨김·볼리 토스 명예의 전당·카드 트로피 축소·회원번호 찾기 창 —
  // 위젯·토스 엔진·공지 스크립트·home 회원번호 찾기 팝업 로더 키를 20261228-v202232로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
-  html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202232"').join('js/beagu-bolly-widget-v1.js?v=20261228-v202231d"');
-  html=html.split('js/beagu-self-survey-v1.js?v=20261228-v202232"').join('js/beagu-self-survey-v1.js?v=20261228-v202231d"');
-  html=html.split('js/beagu-bolly-toss-v1.js?v=20261228-v202232"').join('js/beagu-bolly-toss-v1.js?v=20261228-v202231d"');
+  html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202232"').join('js/beagu-bolly-widget-v1.js?v=20261230-v202238p"');
+  html=html.split('js/beagu-self-survey-v1.js?v=20261228-v202232"').join('js/beagu-self-survey-v1.js?v=20261230-v202238p"');
+  html=html.split('js/beagu-bolly-toss-v1.js?v=20261228-v202232"').join('js/beagu-bolly-toss-v1.js?v=20261230-v202238p"');
   html=html.split('js/beagu-home-notice-public-v1.js?v=20261228-v202232"').join('js/beagu-home-notice-public-v1.js?v=2026-notice-recovery"');
   html=html.split('js/beagu-member-fix-popup-v1.js?v=20261228-v202232"').join('js/beagu-member-fix-popup-v1.js?v=20261225-v20205"');
  }
- // v2.02.31d 로컬 배치 27차(2026-12-28): 승급 인증 유지·옛 초대링크 잠금·볼리 토스 「종료하기」 통일 — 수정한 로더 키를 20261228-v202231d로 올렸다(뒤 단계 역순 적용).
+ // v2.02.31d 로컬 배치 27차(2026-12-28): 승급 인증 유지·옛 초대링크 잠금·볼리 토스 「종료하기」 통일 — 수정한 로더 키를 20261230-v202238p로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
-  html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202231d"').join('js/beagu-bolly-widget-v1.js?v=20261228-v202233b"');
-  html=html.split('js/beagu-participation-auth-v2.js?v=20261228-v202231d"').join('js/beagu-participation-auth-v2.js?v=20261227-v202228p"');
-  html=html.split('js/beagu-bolly-toss-v1.js?v=20261228-v202231d"').join('js/beagu-bolly-toss-v1.js?v=20261228-v202231c"');
-  html=html.split('js/beagu-self-survey-v1.js?v=20261228-v202231d"').join('js/beagu-self-survey-v1.js?v=20261227-v202230a"');
+  html=html.split('js/beagu-bolly-widget-v1.js?v=20261230-v202238p"').join('js/beagu-bolly-widget-v1.js?v=20261228-v202233b"');
+  html=html.split('js/beagu-participation-auth-v2.js?v=20261230-v202238p"').join('js/beagu-participation-auth-v2.js?v=20261227-v202228p"');
+  html=html.split('js/beagu-bolly-toss-v1.js?v=20261230-v202238p"').join('js/beagu-bolly-toss-v1.js?v=20261228-v202231c"');
+  html=html.split('js/beagu-self-survey-v1.js?v=20261230-v202238p"').join('js/beagu-self-survey-v1.js?v=20261227-v202230a"');
  }
  // v2.02.31c 로컬 배치 26차(볼리 토스 손맛·표정·최고 기록): 볼리 토스 엔진·CSS 로더 키를 20261228-v202231c로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
@@ -206,7 +206,7 @@ function beforeAuthCache(path,html){
   html=html.split('js/beagu-participation-auth-v2.js?v=20261227-v202228m"').join('js/beagu-participation-auth-v2.js?v=20261225-v20204"');
   html=html.split('js/beagu-member-card-v1.js?v=20261227-v202228m"').join('js/beagu-member-card-v1.js?v=20261227-v202228l"');
   html=html.split('js/beagu-member-stage1-v1.js?v=20261227-v202228m"').join('js/beagu-member-stage1-v1.js?v=20261227-v202228k"');
-  html=html.split('js/beagu-recent-views-ui-v1.js?v=20261227-v202228m"').join('js/beagu-recent-views-ui-v1.js?v=20261226-v202225"');
+  html=html.split('js/beagu-recent-views-ui-v1.js?v=20261227-v202228m"').join('js/beagu-recent-views-ui-v1.js?v=20261230-v202238p"');
   html=html.split('styles/beagu-member-card-v1.css?v=20261227-v202228m"').join('styles/beagu-member-card-v1.css?v=20261227-v202228k"');
  }
  // v2.02.28l 로컬 배치 11차: 메뉴 「설문참여」 추가로 communication-court·pocket-court 로더 키를 20261227-v202228l로 올렸다.
@@ -227,16 +227,16 @@ function beforeAuthCache(path,html){
  }
  // v2.02.28c 메뉴 이름 「참여통계」→「통계」(백로그 57): communication-court·pocket-court 로더 키를 20261226-v202228c로 올렸다.
  if(path.endsWith('.html')){
-  html=html.split('js/beagu-communication-court-v11406.js?v=20261226-v202228c"').join('js/beagu-communication-court-v11406.js?v=20261226-v202225"');
-  html=html.split('js/beagu-pocket-court-v2.js?v=20261226-v202228c"').join('js/beagu-pocket-court-v2.js?v=20261226-v202225"');
+  html=html.split('js/beagu-communication-court-v11406.js?v=20261226-v202228c"').join('js/beagu-communication-court-v11406.js?v=20261230-v202238p"');
+  html=html.split('js/beagu-pocket-court-v2.js?v=20261226-v202228c"').join('js/beagu-pocket-court-v2.js?v=20261230-v202238p"');
   html=html.split('js/beagu-chat-example-space-v1.js?v=20261226-v202228c"').join('');
  }
- // v2.02.25 「나의 기록」 회원 게이트: menu·level-state·challenge 로더 키를 20261226-v202225로 올렸다.
+ // v2.02.25 「나의 기록」 회원 게이트: menu·level-state·challenge 로더 키를 20261230-v202238p로 올렸다.
  if(path.endsWith('.html')){
-  html=html.split('js/beagu-communication-court-v11406.js?v=20261226-v202225"').join('js/beagu-communication-court-v11406.js?v=20261226-v202220"');
-  html=html.split('js/beagu-level-state-v1.js?v=20261226-v202225"').join('js/beagu-level-state-v1.js?v=20261224-v20159"');
-  html=html.split('js/beagu-pocket-court-v2.js?v=20261226-v202225"').join('js/beagu-pocket-court-v2.js?v=20261225-v20204"');
-  html=html.split('js/challenge-access-v1.js?v=20261226-v202225"').join('js/challenge-access-v1.js?v=20261224-v20159"');
+  html=html.split('js/beagu-communication-court-v11406.js?v=20261230-v202238p"').join('js/beagu-communication-court-v11406.js?v=20261226-v202220"');
+  html=html.split('js/beagu-level-state-v1.js?v=20261230-v202238p"').join('js/beagu-level-state-v1.js?v=20261224-v20159"');
+  html=html.split('js/beagu-pocket-court-v2.js?v=20261230-v202238p"').join('js/beagu-pocket-court-v2.js?v=20261225-v20204"');
+  html=html.split('js/challenge-access-v1.js?v=20261230-v202238p"').join('js/challenge-access-v1.js?v=20261224-v20159"');
  }
  // v2.02.20 menu-brand revision bumped the communication-court loader to 20261226-v202220.
  if(path.endsWith('.html')&&html.includes('js/beagu-communication-court-v11406.js?v=20261226-v202220"')){

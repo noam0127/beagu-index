@@ -160,14 +160,14 @@ function extractFunction(src, name) {
 
 // ── 5. 캐시 키 (v2.02.37c 배치 40차 현행) ──────────────────────────────────────
 {
-  const KEY = '20261230-v202237c'; // v2.02.37c(배치 40차): 위젯·회원증 JS·스토어 JS·포인트 위젯 키를 올림
-  const MCC = '20261228-v202233e'; // 회원증 CSS는 이번 배치에서 변경 없음
-  const SKEY = '20261228-v202233c'; // 스토어 CSS 유지
+  const KEY = '20261230-v202238p'; // v2.02.37c(배치 40차): 위젯·회원증 JS·스토어 JS·포인트 위젯 키를 올림
+  const MCC = '20261230-v202238p'; // 회원증 CSS는 이번 배치에서 변경 없음
+  const SKEY = '20261230-v202238p'; // 스토어 CSS 유지
   const CAT = '20261228-v202233b'; // 카탈로그 유지
   const widgetPages = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + KEY));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d'));
   check('위젯 스크립트 키 ' + KEY + ' 45쪽 · 옛 키 잔존 0', widgetPages.length === 45 && widgetOld.length === 0, { n: widgetPages.length, old: widgetOld.length });
-  check('위젯 내 CSS 키 20261230-v202237g(배치 44차)', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261230-v202237g'));
+  check('위젯 내 CSS 키 20261230-v202238p(배치 44차)', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261230-v202238p'));
   check('member-card.html: 회원증 CSS·JS·카탈로그·위젯 키',
     memberRaw.includes('styles/beagu-member-card-v1.css?v=' + MCC) && memberRaw.includes('js/beagu-member-card-v1.js?v=' + KEY) &&
     memberRaw.includes('js/beagu-store-catalog-v1.js?v=' + CAT) && memberRaw.includes('js/beagu-bolly-widget-v1.js?v=' + KEY));

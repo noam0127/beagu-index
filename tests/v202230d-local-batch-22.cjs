@@ -33,7 +33,7 @@ const cj = read('js/challenge-invite-v1.js');
 check('챌린지: 3.0 안내·비활성 자리표시 삭제', !ch.includes('3.0 업데이트 이후 활성화됩니다.') && !ch.includes('value="발급 전"'));
 check('챌린지: 초대 링크 블록 마크업', ch.includes('id="challengeSiteInvite"') && ch.includes('id="challengeSiteInviteLink"') && ch.includes('id="copyChallengeSiteInvite"') && ch.includes('id="challengeSiteInviteFeedback"'));
 // v2.02.33c(배치 34차 #117·#120): 초대 한도 표시(inviteLimit) 삭제 · 스크립트 키 v202233c · 초대 링크 Lv.1 제한 안내 삭제.
-check('챌린지: 스크립트 연결(v202233c) · inviteLimit 삭제', ch.includes('js/challenge-invite-v1.js?v=20261228-v202233c') && !ch.includes('id="inviteLimit"'));
+check('챌린지: 스크립트 연결(v202233c) · inviteLimit 삭제', ch.includes('js/challenge-invite-v1.js?v=20261230-v202238p') && !ch.includes('id="inviteLimit"'));
 check('challenge-invite-v1.js: site_invite 호출 · site_ref URL · 두 저장 키 · 상태 문구', cj.includes("action: 'site_invite'") && cj.includes("'https://baeguindex.com/?site_ref='") && cj.includes("const MEMBER_KEY = 'beagu-member-login-session-v2'") && cj.includes('회원증에서 회원번호를 만들거나 로그인하면 초대 링크가 만들어져요.'));
 check('challenge-invite-v1.js: details 열 때만 호출 + 클립보드 복사', cj.includes("block.addEventListener('toggle'") && cj.includes('navigator.clipboard.writeText'));
 
@@ -57,7 +57,7 @@ check('기수별 1회 표기(연도별 1회 없음)', store.includes('기수별 
 const cj2 = read('js/challenge.js');
 check('챌린지: 참여 기록 없음(403)은 「순번 없음」·안내·재시도 숨김', cj2.includes('noChallengeRecord = true') && cj2.includes("'순번 없음' : '순번 조회 실패'") && cj2.includes('2026 배구지수 조사 참여 기록이 확인되지 않았어요') && cj2.includes('retry.hidden = !!(error && error.noChallengeRecord)'));
 // v2.02.33c(배치 34차): challenge.js·referral·invite·access 키를 v202233c 로 올렸다.
-check('챌린지: challenge.js 캐시 키 갱신(v202233c)', ch.includes('js/challenge.js?v=20261228-v202233c'));
+check('챌린지: challenge.js 캐시 키 갱신(v202233c)', ch.includes('js/challenge.js?v=20261230-v202238p'));
 
 // 4-4) 볼리 첫 인삿말·스몰토크 100 (#53702·#53813)
 {

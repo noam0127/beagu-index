@@ -200,16 +200,16 @@ const PUB = JSON.parse(read('data/promotion-designation-2026-v1.json')).designat
   check('report: keeps public-promotion key and promotionLabel2026 fallback string', report.includes("publicKey='public-promotion:'+schoolId+':'+state.tier+':'+extBadges.join(',')") && report.includes("promotionLabel2026(schoolId)||'해당 없음'"));
   check('report: Lv.2 branch appends ext badges to remoteLabel', report.includes('const extBadges2=(window.BeaguPromotionExtended?.get?.(schoolId)?.badges)||[];'));
   check('report: re-renders on beagu:promotion-extended', report.includes("window.addEventListener('beagu:promotion-extended',()=>{if(state.school&&state.tier>=1)renderReportReferenceFacts();});"));
-  check('report: loads promotion module script', report.includes('<script src="js/promotion-designation-extended-v1.js?v=20261230-v202237c"></script>'));
+  check('report: loads promotion module script', report.includes('<script src="js/promotion-designation-extended-v1.js?v=20261230-v202238p"></script>'));
 }
 
 // ── 10. 페이지 캐시 키 · 스크립트 태그 ─────────────────────────────────────────
 {
   const home = read('home.html'), lv1 = read('search-lv1.html'), search = read('search.html'), stats = read('statistics.html');
-  check('home loads promotion extended script (defer, before personal-discovery-ui)', home.includes('<script defer src="js/promotion-designation-extended-v1.js?v=20261230-v202237c"></script>\n<script defer src="js/vice-principals-2026-v1.js?v=20261228-v202233d"></script>\n<script defer src="js/personal-discovery-ui-v1.js?v=20261230-v202237c"></script>'));
-  check('home cache keys: topic rows + school-search-card bumped', home.includes('js/beagu-home-topic-rows-v1.js?v=20261230-v202237c') && home.includes('js/school-search-card-v1.js?v=20261230-v202237c'));
-  check('search-lv1: promotion script + card/level-search keys', lv1.includes('<script src="js/promotion-designation-extended-v1.js?v=20261230-v202237c"></script>') && lv1.includes('js/level-search.js?v=20261230-v202237c') && lv1.includes('js/school-search-card-v1.js?v=20261230-v202237c'));
-  check('search/statistics: school-search-card key bumped', search.includes('js/school-search-card-v1.js?v=20261230-v202237c') && stats.includes('js/school-search-card-v1.js?v=20261230-v202237c'));
+  check('home loads promotion extended script (defer, before personal-discovery-ui)', home.includes('<script defer src="js/promotion-designation-extended-v1.js?v=20261230-v202238p"></script>\n<script defer src="js/vice-principals-2026-v1.js?v=20261228-v202233d"></script>\n<script defer src="js/personal-discovery-ui-v1.js?v=20261230-v202238p"></script>'));
+  check('home cache keys: topic rows + school-search-card bumped', home.includes('js/beagu-home-topic-rows-v1.js?v=20261230-v202238p') && home.includes('js/school-search-card-v1.js?v=20261230-v202238p'));
+  check('search-lv1: promotion script + card/level-search keys', lv1.includes('<script src="js/promotion-designation-extended-v1.js?v=20261230-v202238p"></script>') && lv1.includes('js/level-search.js?v=20261230-v202238p') && lv1.includes('js/school-search-card-v1.js?v=20261230-v202238p'));
+  check('search/statistics: school-search-card key bumped', search.includes('js/school-search-card-v1.js?v=20261230-v202238p') && stats.includes('js/school-search-card-v1.js?v=20261230-v202238p'));
   for (const p of ['home.html', 'search.html', 'search-lv1.html', 'school-report.html', 'statistics.html']) {
     check(p + ': old school-search-card key gone', !read(p).includes('school-search-card-v1.js?v=20261223-menu-unify-r2'));
   }

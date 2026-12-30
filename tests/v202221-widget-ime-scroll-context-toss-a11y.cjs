@@ -73,7 +73,7 @@ check('no personal school names in toss engine', !engineSrc.includes('명주초'
 
 // ── 5. 캐시 키 v202221 ────────────────────────────────────────────────────
 {
-  const widgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261230-v202237c'));
+  const widgetNew = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261230-v202238p'));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202220'));
   check('45 pages carry v202221 widget key', widgetNew.length === 45 && widgetOld.length === 0); // v2.02.28f 41→43 · v2.02.28l participate 44 · v2.02.30d teacher-bolly-toss 45
   for (const f of ['index.html', 'school-qa.html']) {

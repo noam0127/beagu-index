@@ -4,8 +4,9 @@
  *   이 파일은 미리보기 SVG와 브라우저 표시(적용된 스킨 id)만 다룬다. 로그인 전/서버 준비 전에는 기본 볼리.
  * - 적용한 스킨은 홈·기본대화(#bolly-avatar), AI대화, 미니볼리 위젯(#beaguBwFab .beagu-bw-anim),
  *   배구 토스 게임(BeaguBollyToss)이 같은 값을 읽어 그린다.
- * - v2.02.37g(석담님 2026-12-30): 비서 볼리 — 모든 스킨·표정에 둥근 안경, 노트북은 피클식 구도
- *   (노트북 뒤에 몸을 살짝 숨기고 눈만 빼꼼히 내밀고 노트북을 내려다본다 · 은색 뚜껑 뒷면 + 오른쪽 키보드 덱).
+ * - v2.02.38p(로컬 배치 45차 · 석담님 2026-12-30): 안경은 우측 하단 위젯 볼리 전용(스킨·본문·스토어 미리보기에는 없다).
+ *   노트북은 '생각 중(thinking)'일 때만 — 왼쪽 앞에 비스듬히(3/4 원근) 놓인 입체 노트북(은색 뚜껑 뒷면 + 배구공 로고
+ *   + 오른쪽 키보드 덱·옆면 두께·바닥 그림자). 위젯 FAB/머리 아바타는 widgetSvgString()(안경 + 노트북 요소 포함)으로 그린다.
  */
 (function (root) {
   'use strict';
@@ -17,7 +18,7 @@
     { id: 'bolly_rose', name: '리본 로즈 볼리', tagline: '소프트 핑크 · 미니 리본 · 발그레한 볼', price_points: 60, body: ['#fff5f8', '#ffdfe9', '#f7bfd2'], stroke: '#eeb3c7', stitch: '#e59ab4', blush: '#f28fab', accent: '#d8577f', ornament: 'ribbon', glasses: '#2f3a4a' },
     { id: 'bolly_lavender', name: '라벤더 티타임 볼리', tagline: '파스텔 라벤더 · 진주와 별 반짝임', price_points: 90, body: ['#faf6ff', '#e9dcff', '#d1bbf5'], stroke: '#c6aeea', stitch: '#b394de', blush: '#e6b7e8', accent: '#7a57c2', ornament: 'stars', glasses: '#2f3a4a' },
     { id: 'bolly_sage', name: '세이지 플로럴 볼리', tagline: '차분한 세이지 민트 · 작은 꽃잎과 잎사귀', price_points: 120, body: ['#f5fbf6', '#dcefe1', '#b9dcc6'], stroke: '#a9d1b8', stitch: '#8fbf9f', blush: '#eebfc4', accent: '#4f8c67', ornament: 'floral', glasses: '#2f3a4a' },
-    { id: 'bolly_gold', name: '골드 문라이트 볼리', tagline: '크림·샴페인 골드 · 초승달과 우아한 안경', price_points: 150, body: ['#fffdf5', '#fbefcf', '#efdca4'], stroke: '#e2c97f', stitch: '#d4b561', blush: '#f0c1a6', accent: '#a97f1f', ornament: 'moon', glasses: '#a97f1f' }
+    { id: 'bolly_gold', name: '골드 문라이트 볼리', tagline: '크림·샴페인 골드 · 초승달과 반짝임', price_points: 150, body: ['#fffdf5', '#fbefcf', '#efdca4'], stroke: '#e2c97f', stitch: '#d4b561', blush: '#f0c1a6', accent: '#a97f1f', ornament: 'moon', glasses: '#a97f1f' }
   ];
   function byId(id) { for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === id) return SKINS[i]; return SKINS[0]; }
   function setSkin(id) {
@@ -56,25 +57,24 @@
       '</g>' +
       '<g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" opacity=".85"><path d="M42.6 50.4l2.3-2.3"/><path d="M68.6 50.4l2.3-2.3"/></g>';
   }
-  // v2.02.37g(석담님 2026-12-30 IMG_7767): 피클식 노트북 — 은색 뚜껑 뒷면이 보이고 오른쪽으로 키보드 덱이 살짝 보인다.
-  //  노트북이 볼리 몸 앞을 가려, 뚜껑 윗선(68) 위로 눈·안경만 빼꼼히 내민다. 키보드 줄(.bolly-code-line)은 생각 중에 깜빡인다.
-  function laptopSvg(lidFill, wrap) {
-    var body = '<g class="beagu-bw-laptop-inner bolly-laptop-inner"><g transform="rotate(3 60 90)">' +
-        '<path d="M89 80.5 L104.4 88.7 Q106.3 89.7 105.7 91.7 L101.6 101.2 Q100.6 103.2 98.4 103.2 L89 103.2 Z" fill="#e9edf3" stroke="#4a5b74" stroke-width="2.2" stroke-linejoin="round"/>' +
-        '<g fill="none" stroke="#7d8ca2" stroke-width="1.5" stroke-linecap="round">' +
-          '<path class="beagu-bw-code-line bolly-code-line b1" d="M96 88.4 l7 3.1"/>' +
-          '<path class="beagu-bw-code-line bolly-code-line b2" d="M95.4 91.9 l7.6 3.4"/>' +
-          '<path class="beagu-bw-code-line bolly-code-line b3" d="M94.8 95.4 l7.8 3.5"/>' +
-        '</g>' +
-        '<path d="M33.5 68H86.5Q91.4 68 91.9 72.9L94.6 97.4Q95.1 102.4 90.1 102.4H29.9Q24.9 102.4 25.4 97.4L28.1 72.9Q28.6 68 33.5 68Z" fill="' + lidFill + '" stroke="#4a5b74" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<path d="M34.4 71.8H85.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>' +
-        '<ellipse cx="60" cy="84.6" rx="6.4" ry="3.6" fill="none" stroke="#8c9bb0" stroke-width="1.8"/>' +
-        '<path d="M24 102.4H101Q104.6 102.4 105.4 106.4L106.4 109.6Q107.2 113 103 113H17Q12.8 113 13.6 109.6L14.6 106.4Q15.4 102.4 19 102.4Z" fill="#f5f7fa" stroke="#4a5b74" stroke-width="2.2" stroke-linejoin="round"/>' +
-        '<path d="M52 102.4H68V104.2Q68 106.4 65.8 106.4H54.2Q52 106.4 52 104.2Z" fill="#8c9bb0"/>' +
+  // v2.02.38p(로컬 배치 45차 · 석담님 IMG_7767): 피클식 입체 노트북 — 왼쪽 앞에 비스듬히(3/4 원근) 놓인 은색 뚜껑 뒷면
+  //  (그라데이션 + 은은한 배구공 로고)과 오른쪽 아래로 뻗은 키보드 덱(옆면 두께·바닥 그림자) · 생각 중일 때만 보인다.
+  function laptopSvg(lidFill, onClass) {
+    return '<g class="bolly-laptop' + (onClass ? ' ' + onClass : '') + '" aria-hidden="true">' +
+      '<ellipse cx="54" cy="113.6" rx="42" ry="3.8" fill="#2f3a4a" opacity=".15"/>' +
+      '<g class="beagu-bw-laptop-inner bolly-laptop-inner">' +
+      '<path d="M75.2 98.6 L103.6 100.6 Q107.4 100.9 108.4 104 L109.4 106.8 Q110.1 109.4 107.4 109.6 L80.6 110.2 Q78 110.2 77 107.6 L72.2 100.6 Z" fill="#eef1f6" stroke="#46566e" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<g fill="none" stroke="#7d8ca2" stroke-width="1.4" stroke-linecap="round">' +
+      '<path class="beagu-bw-code-line bolly-code-line b1" d="M81.4 102.2 L98 103.3"/>' +
+      '<path class="beagu-bw-code-line bolly-code-line b2" d="M82.6 104.6 L100 105.2"/>' +
+      '<path class="beagu-bw-code-line bolly-code-line b3" d="M83.8 107 L101.6 107.2"/></g>' +
+      '<path d="M78.2 108.8 L109 108.2 L110.6 109.9 Q112 111.6 110 112 L84.6 114.2 Q81.8 114.4 80.6 112.2 Z" fill="#b8c2d1" stroke="#46566e" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M17 62.5 L70.5 69 L76.5 100.8 L12.5 101.8 Z" fill="' + lidFill + '" stroke="#46566e" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M18.8 65.2 L69.2 71.3" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>' +
+      '<path d="M70.5 69 L76.5 100.8" fill="none" stroke="#9aa8bc" stroke-width="2.2" opacity=".6"/>' +
+      '<g transform="translate(41 85.5) rotate(-7)" fill="none" stroke="#8c9bb0" opacity=".9">' +
+      '<circle r="5.4" stroke-width="1.5"/><path d="M-5 -1.4 Q0 -3.5 5 -1 M-4 -2.4 Q-1 0 -1.4 4.8 M4 2.2 Q1.4 0.2 1.4 -4.6" stroke-width="1.1" opacity=".85"/></g>' +
       '</g></g>';
-    if (wrap) body = '<g transform="' + wrap + '">' + body + '</g>';
-    return '<g class="bolly-laptop" aria-hidden="true">' +
-      '<ellipse cx="60" cy="115.6" rx="33" ry="3" fill="#2f3a4a" opacity=".12"/>' + body + '</g>';
   }
   function mouth(kind) {
     if (kind === 'big') return '<path d="M50 68 Q60 81 70 68 Q60 72 50 68Z" fill="#4a3f30"/>';
@@ -91,11 +91,20 @@
     if (skin.ornament === 'moon') return '<path d="M92 20 A12 12 0 1 0 104 36 A9.5 9.5 0 1 1 92 20Z" fill="' + a + '" opacity=".9"/><circle cx="21" cy="44" r="2.2" fill="' + a + '"/><circle cx="30" cy="24" r="1.4" fill="' + a + '"/>';
     return '';
   }
-  function svgString(skinId, expression) {
+  // opts: { glasses: true → 위젯 전용 안경, laptop: 'always' | 'thinking'(기본) | 'never' }
+  //  · 기본(스킨·본문·스토어 미리보기): 안경 없음, 노트북은 thinking 표정일 때만(bolly-laptop--on 으로 표시).
+  //  · 위젯 FAB(widgetSvgString): 안경 + 노트북 요소를 항상 넣되 CSS 로 is-thinking 일 때만 노트북을 보여 준다.
+  function svgString(skinId, expression, opts) {
     var s = byId(skinId), ex = EXPR[expression] || EXPR.idle;
+    var o = opts || {};
+    var expr = expression || 'idle';
+    var showGlasses = o.glasses === true;
+    var laptopMode = o.laptop || 'thinking';
+    var useLaptop = laptopMode === 'always' || (laptopMode === 'thinking' && expr === 'thinking');
+    var laptopOn = useLaptop && laptopMode === 'thinking' && expr === 'thinking' ? 'bolly-laptop--on' : '';
     return '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
       '<defs><radialGradient id="bs-' + s.id + '" cx="38%" cy="30%" r="80%"><stop offset="0%" stop-color="' + s.body[0] + '"/><stop offset="55%" stop-color="' + s.body[1] + '"/><stop offset="100%" stop-color="' + s.body[2] + '"/></radialGradient>' +
-      '<linearGradient id="bs-lid-' + s.id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f3f6fa"/><stop offset="55%" stop-color="#d8dee8"/><stop offset="100%" stop-color="#b2bccb"/></linearGradient></defs>' +
+      '<linearGradient id="bs-lid-' + s.id + '" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0%" stop-color="#f6f8fb"/><stop offset="45%" stop-color="#dbe1ea"/><stop offset="100%" stop-color="#aeb9c9"/></linearGradient></defs>' +
       '<circle cx="60" cy="60" r="52" fill="url(#bs-' + s.id + ')"/>' +
       '<path d="M12 42 Q46 58 42 114" fill="none" stroke="' + s.stitch + '" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>' +
       '<path d="M46 8 Q64 34 108 28" fill="none" stroke="' + s.stitch + '" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>' +
@@ -103,8 +112,11 @@
       '<circle cx="60" cy="60" r="52" fill="none" stroke="' + s.stroke + '" stroke-width="2"/>' +
       '<ellipse cx="32" cy="61" rx="5.4" ry="3.6" fill="' + s.blush + '" opacity=".8"/>' +
       '<ellipse cx="88" cy="61" rx="5.4" ry="3.6" fill="' + s.blush + '" opacity=".8"/>' +
-      eyes(ex.eye) + glasses(s) + ' ' + mouth(ex.mouth) +
-      ornament(s) + laptopSvg('url(#bs-lid-' + s.id + ')') + '</svg>';
+      eyes(ex.eye) + (showGlasses ? glasses(s) : '') + ' ' + mouth(ex.mouth) +
+      ornament(s) + (useLaptop ? laptopSvg('url(#bs-lid-' + s.id + ')', laptopOn) : '') + '</svg>';
+  }
+  function widgetSvgString(skinId, expression) {
+    return svgString(skinId, expression || 'idle', { glasses: true, laptop: 'always' });
   }
   function svg(skinId, expression) {
     var d = root.document; if (!d) return null;
@@ -183,13 +195,14 @@
       }
     }
     var fabAnim = d.querySelector('#beaguBwFab .beagu-bw-anim');
-    if (fabAnim) { fabAnim.innerHTML = svgString(skin === 'bolly_base' ? 'bolly_base' : skin, 'idle'); fabAnim.dataset.bollySkin = skin; }
+    // v2.02.38p(로컬 배치 45차): 위젯 FAB(우측 하단 위젯 볼리)만 안경을 쓰고, 노트북 요소는 is-thinking 일 때만 CSS 로 보인다.
+    if (fabAnim) { fabAnim.innerHTML = widgetSvgString(skin === 'bolly_base' ? 'bolly_base' : skin, 'idle'); fabAnim.dataset.bollySkin = skin; }
     d.documentElement.dataset.bollySkin = skin;
     try { root.dispatchEvent(new CustomEvent('beagu:bolly-skin-applied', { detail: { id: skin } })); } catch (_) {}
   }
   root.BeaguBollySkins = Object.freeze({
     EXPRESSIONS: EXPRESSIONS, SKINS: SKINS, byId: byId, current: current, setSkin: setSkin,
-    svgString: svgString, svg: svg, applyToDocument: applyToDocument, expressionFromFace: expressionFromFace
+    svgString: svgString, widgetSvgString: widgetSvgString, glasses: glasses, svg: svg, applyToDocument: applyToDocument, expressionFromFace: expressionFromFace
   });
   if (root.document) {
     if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', function () { applyToDocument(); });

@@ -98,6 +98,48 @@
  const gameForms=[...document.querySelectorAll('[data-game-lv1-form],#tierCodeForm')];
  const labelFor=n=>n>=2?'♛ Lv.2 · 챌린지 달성':n>=1?'✓ Lv.1 · 설문 참여 완료':'회원번호 입력';
  function stored(){try{return localStorage.getItem(KEY)||localStorage.getItem(MEMBER_KEY)||''}catch(_){return ''}}
+ // v2.02.38p(로컬 배치 45차): 1일 1회 출석 체크 — 배구공 +5개(EXP 0, KST 하루 1회).
+ //  · index.html·school-qa.html 처럼 beagu-level-state-v1.js 없이 이 스크립트만 있는 화면에서도
+ //    서버 verify 뒤 출석을 한 번 호출한다(같은 날 재방문은 localStorage 로 생략 · 서버도 멱등).
+ const ATTENDANCE_DAY_KEY='beagu-attendance-day-v1';
+ let attendanceBusy=false;
+ const attendanceKstDay=()=>new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
+ function showAttendanceToast(count){
+  try{
+   const old=document.getElementById('beaguAttendanceToast');if(old)old.remove();
+   if(!document.getElementById('beaguAttendanceToastStyle')){
+    const st=document.createElement('style');st.id='beaguAttendanceToastStyle';
+    st.textContent='@keyframes beaguAttendanceIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}@media(prefers-reduced-motion:reduce){#beaguAttendanceToast{animation:none!important}}';
+    document.head.appendChild(st);
+   }
+   const el=document.createElement('div');
+   el.id='beaguAttendanceToast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+   el.textContent='오늘 첫 출석! 🏐 배구공 +'+(Number(count)||5)+'개 받았어요';
+   el.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 32px);box-sizing:border-box;padding:12px 18px;border-radius:999px;background:#17325c;color:#fff;font:700 14px/1.4 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;box-shadow:0 10px 24px rgba(15,30,60,.28);text-align:center;word-break:keep-all;animation:beaguAttendanceIn .28s ease-out';
+   document.body.appendChild(el);
+   setTimeout(()=>{try{if(el.isConnected)el.remove();}catch(_){}},4200);
+  }catch(_){}
+ }
+ async function claimDailyAttendance(token){
+  if(attendanceBusy||!token)return;
+  const today=attendanceKstDay();
+  try{if(localStorage.getItem(ATTENDANCE_DAY_KEY)===today)return;}catch(_){}
+  attendanceBusy=true;
+  try{
+   const res=await fetch(ENDPOINT,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':token},body:JSON.stringify({action:'daily_attendance'})});
+   if(stored()!==token)return;
+   if(!res.ok)return;
+   const data=await res.json().catch(()=>({}));
+   if(data&&data.ok===true){
+    try{localStorage.setItem(ATTENDANCE_DAY_KEY,today);}catch(_){}
+    if(data.awarded===true){
+     showAttendanceToast(data.delta||data.points_per_day||5);
+     window.dispatchEvent(new CustomEvent('beagu:attendance-awarded',{detail:data}));
+    }
+   }
+  }catch(_){}
+  finally{attendanceBusy=false;}
+ }
  // v2.01.59: 비회원이 적립코드를 등록하면 서버가 이 설문/기기 토큰 해시로 회원(회원번호)을 자동 발급한다.
  const SURVEY_TOKEN_KEY='beagu_self_survey_token_v1';
  function ensureSurveyToken(){
@@ -274,6 +316,7 @@
    const level=result?.level;
    if(!Number.isInteger(level)||level<0||level>2||(level===0&&(result.authKind!=='personal'||!/^[-a-f0-9]{36}$/i.test(result.memberId||''))))throw Error('INVALID_LEVEL');
    verifiedKind=result.authKind||'legacy';verifiedToken=token;verifiedLevel=level;verifiedProvisional=typeof result.provisional==='boolean'?result.provisional:null;verifiedAccount=result.accountLevel===3?3:verifiedLevel;
+   if(verifiedKind==='personal'&&/^[-a-f0-9]{36}$/i.test(String(result.memberId||'')))void claimDailyAttendance(token);
    // The level-state module also rechecks on every route/focus.
    if(!modal.hidden){message.textContent='';paint(level);}
    return 'verified';
@@ -1012,4 +1055,8 @@
  const level=Number(badge.dataset.level);
  if(Number.isInteger(level)&&level>=0&&level<=2){verifiedKind=badge.dataset.authKind||'legacy';verifiedToken=stored();verifiedLevel=level;verifiedProvisional=badge.dataset.provisional==='true'?true:badge.dataset.provisional==='false'?false:null;verifiedAccount=level===2&&badge.dataset.accountLevel==='3'?3:level;paint(level);handleChallengeEntry(level);}
  else if(!stored()){verifiedLevel=0;paint(0);handleChallengeEntry(0);}
+ // v2.02.38p(로컬 배치 45차): 1일 1회 출석 체크 — 페이지를 열 때 로그인 토큰이 있으면 바로 한 번 시도한다.
+ //  (level-state 가 없는 index·school-qa 등에서도 로그인한 개인회원이 방문만으로 출석한다. 레거시·공유 토큰은
+ //   서버가 MEMBER_REQUIRED 로 거절하고, 같은 날 키·서버 멱등(source_id)이 중복 지급을 막는다.)
+ try{const bootToken=stored();if(bootToken)void claimDailyAttendance(bootToken);}catch(_){}
 })();

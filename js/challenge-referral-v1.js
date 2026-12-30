@@ -266,7 +266,39 @@
     if(before!==certificate?.dataset.level)window.dispatchEvent(new Event('beagu:referral-status-changed'));
   });
   window.addEventListener('beagu:challenge-identity-reset',()=>{lastIdentity=null;reset();});
-  window.addEventListener('beagu:identity-ready', e => {void load(e.detail);});
+  // v2.02.38p(로컬 배치 45차): 자체설문 1스테이지(Lv.1 이상) 신규 개인회원도 챌린지 참여 순번(949번~)을 받는다.
+  //  이 회원에게는 레거시 추천 프로필(challenge_referral_profiles)이 없으므로, 예전처럼 회원번호 기반 설문 초대 링크
+  //  (beagu-level-api referral_code → participate.html?ref=CODE)를 「나의 전용 조사 링크」로 보여 준다.
+  function showMemberIdentityInvite(token) {
+    ++generation;
+    currentLink='';lastSnapshot='';countKnown=false;lastReferrals=0;
+    if(linkField){linkField.value='';linkField.hidden=true;}
+    if(copyButton){copyButton.hidden=true;copyButton.disabled=true;}
+    if(share){share.hidden=true;share.disabled=true;}
+    if(progress){progress.hidden=true;progress.textContent='';}
+    if(retry)retry.hidden=true;
+    if(countHint)countHint.textContent='';
+    if(meter){meter.hidden=true;meter.removeAttribute('aria-valuenow');}
+    if(stateLabel){stateLabel.hidden=true;stateLabel.textContent='';}
+    referralCount.textContent='—';
+    panel.dataset.state='member_link';
+    const seq=generation;
+    if (token === activeToken && /^[a-f0-9]{64}$/.test(token)) {
+      status.textContent = '회원번호 설문 초대 링크를 준비하고 있어요.';
+      void loadMemberInvite(token).then((code) => {
+        if (!active || seq !== generation || tokenNow() !== token) return;
+        if (code) { showMemberInvite(code); return; }
+        status.textContent='전용 조사 링크를 만들지 못했어요. 회원증에서 내 초대 링크를 확인해 주세요.';
+      });
+      return;
+    }
+    status.textContent='전용 조사 링크를 만들지 못했어요. 회원증에서 내 초대 링크를 확인해 주세요.';
+  }
+  window.addEventListener('beagu:identity-ready', e => {
+    const d=e.detail||{};
+    if (d.memberBound===true) { if (!active) return; showMemberIdentityInvite(tokenNow()); return; }
+    void load(d);
+  });
   // v2.02.25: 2026 챌린지 참여 기록을 확인할 수 없는 회원번호면 참여 인증서 발급이 막힌다(403 등).
   // 그때 링크·추천 횟수가 '불러오고 있어요'/'확인 중'에서 멈추지 않도록 이유와 다음 길을 보여 준다.
   // v2.02.33c(배치 34차 #117·#120): 2026 챌린지 참여 기록(레거시 visitor·identity)이 없는 개인 회원도

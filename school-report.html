@@ -288,9 +288,9 @@
 <link rel="stylesheet" href="styles/beagu-clarity-v1.css?v=20261118-simplify1">
 <link rel="stylesheet" href="styles/school-view-counts-v1.css?v=20261120-mono2">
 <link rel="stylesheet" href="styles/beagu-level-state-v1.css?v=20261121-logo-grid2">
-<script defer src="js/beagu-level-state-v1.js?v=20261226-v202225"></script>
+<script defer src="js/beagu-level-state-v1.js?v=20261230-v202238p"></script>
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
-<script defer src="js/beagu-participation-auth-v2.js?v=20261228-v202231d"></script>
+<script defer src="js/beagu-participation-auth-v2.js?v=20261230-v202238p"></script>
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=1110-experience">
 <link rel="stylesheet" href="styles/beagu-fullset-school-v11111.css?v=11111-1">
 <style id="court-renewal-compact">
@@ -705,8 +705,8 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/beagu-first-participation-v1.js?v=20261215-season-r1"></script>
 <script src="js/beagu-region-honor-v1.js?v=20261228-v202233d"></script>
 <script src="js/beagu-school-subscription-v1.js?v=20261227-v202228m"></script>
-<script src="js/school-search-card-v1.js?v=20261230-v202237c"></script>
-<script src="js/promotion-designation-extended-v1.js?v=20261230-v202237c"></script>
+<script src="js/school-search-card-v1.js?v=20261230-v202238p"></script>
+<script src="js/promotion-designation-extended-v1.js?v=20261230-v202238p"></script>
 <script src="js/school-view-counts-v1.js?v=20261220-owner1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/beagu-card-report-analysis-v1.js?v=domain-rank-5-lv1"></script>
@@ -1642,8 +1642,8 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/beagu-home-feed-card-v1.js?v=20261226-v202228b"></script>
 <script src="js/beagu-feed-card-deco-v1.js?v=20261228-v202233b"></script>
 <script src="js/school-discovery-v1.js?v=20261228-v202233d"></script>
-<link rel="stylesheet" href="styles/school-subjective-notes-v1.css?v=20261230-v202237c">
-<script src="js/school-subjective-notes-v1.js?v=20261230-v202237c"></script>
+<link rel="stylesheet" href="styles/school-subjective-notes-v1.css?v=20261230-v202238p">
+<script src="js/school-subjective-notes-v1.js?v=20261230-v202238p"></script>
 <link rel="stylesheet" href="styles/mbti-detail-footer.css?v=13106">
 <script src="js/mbti-catalog.js?v=12307-r81"></script>
 <script src="js/mbti-chip.js?v=13104-r3"></script>
@@ -2899,17 +2899,20 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     if(state.demo||!/^[A-Z0-9]{7}$/.test(schoolId)){clearReportReferenceFacts();return;}
     const labels=['행정동 공시가격','승진 가산점 참고','0904 참여율'];
     if(state.selectingReportSchool&&state.tier===2){clearReportReferenceFacts();return;}
+    // v2.02.38p(로컬 배치 45차): Lv.2·Lv.3(valid) 경로에서도 승진가산점 확정 추가 자료를 먼저 불러온다.
+    //  (전에는 !valid(Lv.0/Lv.1) 분기에만 load 가 있어, Lv.2·Lv.3 이 school-report 를 직접 열면
+    //   isLoaded()=false → extBadges2=[] → 「승진 가산점 참고: 자료 미확인」으로 떴다.)
+    const extHelper=window.BeaguPromotionExtended;
+    if(state.tier>=1&&state.authToken&&extHelper&&!extHelper.isLoaded?.()){
+      void extHelper.load(state.authToken).then(ok=>{if(ok&&state.school&&String(state.school.school_id)===schoolId)renderReportReferenceFacts();}).catch(()=>{});
+    }
     const valid=state.tier===2&&state.authLevel>=2&&!document.hidden&&!!state.authToken&&state.authToken===remembered();
     if(!valid){
       // v2.02.28o: 승진 가산점 참고는 비회원 포함 전 레벨 공개 — 공개 지정 목록(323교)에서 바로 표시한다.
       // 행정동 공시가격·0904 참여율만 Lv.2 잠금 유지.
       // v2.02.31f: Lv.1 이상이면 승진가산점 확정 추가 자료(연구학교 🔬26/🔬27 · 교육실습 🎓 · 추가 지역가산점)를 함께 붙인다.
-      const extHelper=window.BeaguPromotionExtended;
-      if(state.tier>=1&&extHelper&&!extHelper.isLoaded?.()){
-        void extHelper.load(state.authToken).then(ok=>{if(ok&&state.school&&String(state.school.school_id)===schoolId)renderReportReferenceFacts();}).catch(()=>{});
-      }
-      const ext=state.tier>=1?extHelper?.get?.(schoolId):null;
-      const extBadges=ext&&Array.isArray(ext.badges)?ext.badges:[];
+      // v2.02.38p(배치 45차): 서버 원본 badges 대신 표시용 배지(displayBadges: 「🔬26 연구」 등)를 쓴다.
+      const extBadges=state.tier>=1?(extHelper?.badges?.(schoolId)||[]):[];
       const publicKey='public-promotion:'+schoolId+':'+state.tier+':'+extBadges.join(',');
       if(reportReferenceContext!==publicKey){
         clearReportReferenceFacts();
@@ -2925,7 +2928,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       }
       return;
     }
-    const context=JSON.stringify([schoolId,state.reportSerial,state.tier,state.authToken,(window.BeaguPromotionExtended?.get?.(schoolId)?.badges||[]).length]);
+    const context=JSON.stringify([schoolId,state.reportSerial,state.tier,state.authToken,(window.BeaguPromotionExtended?.badges?.(schoolId)||[]).join(',')]);
     if(reportReferenceContext===context)return; // No extra protected request on unrelated renders.
     const epoch=++reportReferenceEpoch,token=state.authToken,serial=state.reportSerial;
     reportReferenceContext=context;
@@ -2947,7 +2950,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
         const designation=hasRemote?remote[schoolId]:undefined;
         const types={도서:'도서지역',벽지:'벽지지역',접적:'접적지역'};
         const remoteBase=typeof designation==='string'&&own.call(types,designation)?types[designation]:'자료 미확인';
-        const extBadges2=(window.BeaguPromotionExtended?.get?.(schoolId)?.badges)||[];
+        const extBadges2=window.BeaguPromotionExtended?.badges?.(schoolId)||[];
         const remoteLabel=extBadges2.length?(remoteBase==='자료 미확인'?extBadges2.join(' · '):remoteBase+' · '+extBadges2.join(' · ')):remoteBase;
         const participation=result?.septemberParticipationRate2023;
         const hasParticipation=participation&&typeof participation==='object'&&!Array.isArray(participation)&&own.call(participation,schoolId);
@@ -3823,9 +3826,9 @@ function r8EditionLines(selection,receivedAt){
 </script>
 <link rel="stylesheet" href="styles/beagu-2026-civic-v1.css?v=20261216-together-r1">
 <script defer src="js/beagu-2026-civic-v1.js?v=20261216-together-r1"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=20261230-v202237c"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=20261230-v202238p"></script>
 <script defer src="js/beagu-survey-fold-v1.js?v=11405"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261230-v202237c"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261230-v202238p"></script>
 </body>
 </html>
