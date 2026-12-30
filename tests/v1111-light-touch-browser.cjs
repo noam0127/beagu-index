@@ -148,6 +148,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  else if(a==='vice_principals_2026')data={schools:{}};
  // v2.02.37 로컬 배치 33차: 모두의 피드 카드 꾸미기 공개 조회(공개 액션 · 빈 결과)
  else if(a==='public_feed_card_decos')data={ok:true,decos:[]};
+ // v2.02.38p(로컬 배치 45차): 1일 1회 출석 체크(배구공 +5 · EXP 0) — 이미 출석한 날로 응답해 토스트 없이 지나간다.
+ else if(a==='daily_attendance')data={ok:true,awarded:false,outcome:'already_attended',day:'2026-12-30',delta:0,points_per_day:5,exp:0};
  else if(a==='logout')data={ok:true};
  else if(a==='survey_comparisons'){comparisonRequested=true;const b=route.request().postDataJSON();data={year:b.year,region:b.region,items:{}};}
  else throw Error('Unexpected level API fixture action: '+a);
