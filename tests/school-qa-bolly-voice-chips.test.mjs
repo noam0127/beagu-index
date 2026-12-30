@@ -3200,7 +3200,7 @@ test("113회차 공유 노트 839·844·845: 규모 지식카드·순위부터 �
   const t2b = String(r2b.data.message ?? "");
   assert.ok(t2b.includes("개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"));
   assert.ok(t2b.includes("2026 조사에 참여해 배구공 100개를 모으면 되고"));
-  assert.ok(t2b.includes("적립코드로는 Lv.1이 열리지 않아요"));
+  assert.ok(t2b.includes("유효한 적립코드를 회원증에 등록해도 별도 경로로 레벨 게이트를 통과해 Lv.1(또는 Lv.2)까지 열려요 — 적립코드는 Lv.2 기준인 누적 200개까지 부족분만 적립하는 별도 경로예요."));
   assert.ok(t2b.includes("지역·전국 통계"));
   assert.equal(t2b.includes("역대 백분위 평균"), false);
   assert.equal(t2b.includes("어떤 기준으로 보고 싶으세요?"), false);
@@ -3212,7 +3212,7 @@ test("113회차 공유 노트 839·844·845: 규모 지식카드·순위부터 �
   const t3 = String(r3.data.message ?? "");
   assert.ok(t3.includes("개인회원 Lv.1 이상이면 열려요"));
   assert.ok(t3.includes("2026 조사에 참여해 배구공 100개를 모으면 되고"));
-  assert.ok(t3.includes("적립코드로는 Lv.1이 열리지 않아요"));
+  assert.ok(t3.includes("유효한 적립코드를 회원증에 등록해도 별도 경로로 레벨 게이트를 통과해 Lv.1(또는 Lv.2)까지 열려요 — 적립코드는 경험치 200까지 부족분을 채워요."));
   assert.ok(t3.includes("개인회원 번호로 로그인한 뒤 Lv.1 이상이어야 열려요"));
   // ④ 114회차 — 소표본 공개 원칙 원복: 유효 응답 3개교여도 경고 고정 문장 없이 분모·응답률만 병기
   resetEdgeHarness();
@@ -3476,7 +3476,7 @@ test("117회차: #904 EXP v2 · #905 복직 배치·경력 합산 · #909 H127 �
   const lvRes = await askEdge("적립코드로 Lv.1이 되나요?", { level: 0, aiLevel: "basic" });
   assert.equal(lvRes.data.status, "service_answer");
   assert.equal(lvRes.data.title, "레벨은 어떻게 올리나요?");
-  assert.ok(String(lvRes.data.message ?? "").includes("적립코드는 Lv.2 기준인 경험치 200까지 부족분을 채우는 별도의 Lv.2 경로예요"));
+  assert.ok(String(lvRes.data.message ?? "").includes("유효한 적립코드를 회원증에 등록해도 별도 경로로 레벨 게이트를 통과해 Lv.1(또는 Lv.2)까지 열려요"));
   // 혜택 문구 질문 — 「문구 정합이 요청된 상태」까지만, 구판 기본 고지 없음
   resetEdgeHarness();
   const ben = await askEdge("회원증 혜택에 적립코드가 Lv.1처럼 적혀 있는데 맞나요?", { level: 0, aiLevel: "basic" });
@@ -4572,13 +4572,10 @@ test("129회차: #1131 반올림 차이 · #1132 행동중재전문가 · #1133 
   const c1 = await askEdge("부모님 댁 근처로 전보 가고 싶어요. 노부모 부양 우대 조건이 뭐예요?", { level: 1, aiLevel: "basic" });
   assert.equal(c1.data.status, "service_answer");
   assert.equal(c1.data.support_kind, "career");
-  const sysC = getAssistantSystems().join("\n");
-  assert.ok(sysC.includes("[생활근거지·별거 우대는 주민등록 시계로 증명된다 — 노부모 3년 등재·전년도 3월 1일 거주·별거 재시작(뮤즈 시도 전보·교류 보완 41)]"));
-  assert.ok(!sysC.includes("[시도교류·전보 규정 —"));
   const msgC = String(c1.data.message ?? "");
-  assert.ok(msgC.includes("생활근거지·부양·별거 우대는 현재 주소 한 줄이 아니라 주민등록 등재 시작일, 실제 거주 여부, 세대주 여부로 판정돼요 — 그 세 가지를 먼저 확인해 보세요."));
-  assert.ok(msgC.includes("경기 초등 노부모 부양 우대는 전보일 기준 주민등록 등재 3년 이상, 정기전보일 현재 70세 이상, 전년도 3월 1일 현재 전보희망 시·군 거주·실제 거주가 조건이에요."));
-  assert.equal((c1.data.follow_ups || [])[0]?.label, "경기 노부모·세 자녀 등재 조건");
+  assert.ok(msgC.includes("만 65세 이상인 부모와 세대를 함께 하면서 3년 이상 계속 봉양하고 있으면 1점이에요"));
+  assert.ok(msgC.includes("정기전보일 현재 만 70세 이상이면, 현임교 근무 2년 이상 경과 후 전보를 희망할 때 경합에서 동일 순위명부 내 각 호당 1회 우선전보를 할 수 있어요"));
+  assert.equal((c1.data.follow_ups || [])[0]?.label, "부산 노부모 봉양 1점 조건");
   resetEdgeHarness();
   const c2 = await askEdge("시도교류 별거 기간은 어떻게 계산되나요?", { level: 1, aiLevel: "basic" });
   assert.equal((c2.data.follow_ups || [])[0]?.label, "시도교류 별거 기간 재시작");

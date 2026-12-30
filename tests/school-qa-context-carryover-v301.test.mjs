@@ -240,7 +240,7 @@ test("v301 안내(assistant) 프롬프트: history·context_school을 넣고, hi
 
 test("v301 소스 계약: 요청 필드 파싱·백업 프롬프트 history·버전 301", () => {
   for (const needle of [
-    "const BOLLY_EDGE_VERSION = 344;",
+    "const BOLLY_EDGE_VERSION = 345;",
     "const CONVERSATION_HISTORY_MAX_TURNS = 6;",
     "function sanitizeConversationHistory(",
     "function parseLastSchoolHint(",
@@ -659,7 +659,7 @@ test("v338 175회차 #1927: 친목회 최빈 보기는 분자가 아니라 유�
   assert.ok(String(d.answer).includes("이 문항 조사 결과를 확인할 수 있는 학교 7개교 기준, 학교별 대표값 기준"));
   assert.ok(!String(d.answer).includes("이 문항 결과가 있는 학교"));
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 344;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 345;"));
   assert.ok(src.includes("const REPORT_MISCLAIM_RE = "));
   assert.ok(src.includes("const REPORT_ACCESS_CLARIFY = "));
 });
@@ -789,7 +789,7 @@ test("v339 176회차 #1950·#1952·#1953 mode_share_consistency v1: 친목회 �
   assert.equal(bad.data.result?.value_label ?? null, null);
   assert.equal(bad.data.result?.numerator_schools ?? null, null);
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 344;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 345;"));
   assert.ok(src.includes("let modeShareInvalid = false;"));
   assert.ok(src.includes("const MODE_SHARE_FALLBACK = "));
 });
@@ -972,13 +972,13 @@ test("v341 178회차 🧠 배치 172 + edge_version 341 + round178 18문항", as
   assert.equal(b172.data.follow_ups?.[0]?.label, "'평일 야간 의무 행사'");
   assert.ok(getAssistantSystems().join("\n").includes("⑬ 배치 172"));
   assert.equal(getUsage().used, 0);
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 344;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 345;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r178 = golden.cases.filter((c) => c.group === "round178");
   assert.equal(r178.length, 18, `round178 ${r178.length}`);
-  assert.equal(golden.cases.length, 3719);
+  assert.equal(golden.cases.length, 3732);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3719);
+  assert.equal(baseline.passIds.length, 3732);
 });
 
 test("v342 179회차 #1986·#1987·#1989 결정적 안내: 같은 설문 상관≠같은 학교 합의(correlation_within_vs_across_surveys v1) · 국가유공자·순직교원 가족 전보 우대 시도 설계(veteran_bereaved_transfer v1) · 공동주택 공시가격 vs 학교 부지 공시지가(land_price_vs_apt_price v1)가 AI 한도를 쓰지 않는다", async () => {
@@ -1025,13 +1025,13 @@ test("v342 179회차 #1986·#1987·#1989 결정적 안내: 같은 설문 상관�
 
 test("v342 179회차 edge_version 342 + round179 16문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 344;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 345;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r179 = golden.cases.filter((c) => c.group === "round179");
   assert.equal(r179.length, 16, `round179 ${r179.length}`);
-  assert.equal(golden.cases.length, 3719);
+  assert.equal(golden.cases.length, 3732);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3719);
+  assert.equal(baseline.passIds.length, 3732);
 });
 
 test("v343 180회차 #1994·#1996·#1995·#2001: 친목회 강제 합산 첫머리·선택지 번호 제거·회비 오분류 제거, 육아휴직 전보 시계(부산 2022본 현행 단정 금지), 기관보고서 Lv.1 안내, 두 시도 병렬 우대, 소표본(n) 주의", async () => {
@@ -1086,13 +1086,13 @@ test("v343 180회차 #1994·#1996·#1995·#2001: 친목회 강제 합산 첫머�
 
 test("v343 180회차 edge_version 343 + round180 16문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 344;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 345;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r180 = golden.cases.filter((c) => c.group === "round180");
   assert.equal(r180.length, 16, `round180 ${r180.length}`);
-  assert.equal(golden.cases.length, 3719);
+  assert.equal(golden.cases.length, 3732);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3719);
+  assert.equal(baseline.passIds.length, 3732);
 });
 
 test("v344 181회차 #3405~#3407·#2004·#2005·#2006·#2008·#2010: 조사 참여·적립코드 뒤 Lv.0(공백 정규화), 구성 보정값 가드, 다자녀 자녀 수 문턱, 남교사 비율·체육활동, 2급 정교사·업무분장 + 🧠 배치 174", async () => {
@@ -1104,8 +1104,8 @@ test("v344 181회차 #3405~#3407·#2004·#2005·#2006·#2008·#2010: 조사 참�
   assert.equal(lv1.data.reply_source, "fixed");
   const lm = String(lv1.data.answer ?? "");
   assert.ok(lm.startsWith("선생님, 조사를 마치고 기다리셨는데 레벨이 그대로라 답답하셨겠어요."));
-  assert.ok(lm.includes("2026 조사 1스테이지(13문항) 완료와 경험치(EXP) 100 이상"));
-  assert.ok(lm.includes("경험치(EXP) 200까지 부족분을 채우는 별도 경로"));
+  assert.ok(lm.includes("1. 설문 경로 — 2026 조사 1스테이지(13문항)를 마치면 경험치(EXP) 100이 적립되고 Lv.1이 열려요."));
+  assert.ok(lm.includes("2. 적립코드 예외 경로 — 유효한 적립코드를 회원증에 등록해도 별도 경로로 레벨 게이트를 통과해 Lv.1(또는 Lv.2)이 열려요."));
   assert.ok(!lm.includes("Q&A는 2023~2025년 공개 승인된"));
   assert.equal(getUsage().used, 0);
   // ② #3406 공백 없는 표기와 #3405 코드+레벨0·축약형
@@ -1113,7 +1113,7 @@ test("v344 181회차 #3405~#3407·#2004·#2005·#2006·#2008·#2010: 조사 참�
     resetEdgeHarness();
     const r = await askEdge(q, { level: 0, aiLevel: "basic" });
     assert.equal(r.data.intent, "level_after_survey", q);
-    assert.ok(String(r.data.answer ?? "").includes("1. Lv.1 조건"), q);
+    assert.ok(String(r.data.answer ?? "").includes("1. 설문 경로"), q);
   }
   // ③ 구성 보정값 가드
   resetEdgeHarness();
@@ -1146,16 +1146,78 @@ test("v344 181회차 #3405~#3407·#2004·#2005·#2006·#2008·#2010: 조사 참�
   assert.ok(String(b174.data.answer ?? "").includes("「학폴」은 학폭의 오기일 수 있어 확인해요"));
   assert.equal(b174.data.follow_ups?.[0]?.label, "'학년배정 점수제' 운영");
   assert.equal(getUsage().used, 0);
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 344;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 345;"));
 });
 
 test("v344 181회차 edge_version 344 + round181 23문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 344;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 345;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r181 = golden.cases.filter((c) => c.group === "round181");
   assert.equal(r181.length, 23, `round181 ${r181.length}`);
-  assert.equal(golden.cases.length, 3719);
+  assert.equal(golden.cases.length, 3732);
   const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
-  assert.equal(baseline.passIds.length, 3719);
+  assert.equal(baseline.passIds.length, 3732);
+});
+
+test("v345 182회차 #2020·#2013·#2015·#2017: 레벨 게이트·적립코드 예외 정합, 친목회 강제 '학교는 얼마예요' 어순, 노부모 봉양 나이 문턱, 교원 100명당 설문 건수 vs 개인 참여율", async () => {
+  // ① #2020 — 조사 참여·적립코드 예외 경로 정합(두 조건 모두·대신하지 않아요 단정 제거)
+  resetEdgeHarness();
+  const lv = await askEdge("설문에 참여하고 코드 받았는데 왜 레벨 0이야?", { level: 0, aiLevel: "basic" });
+  assert.equal(lv.data.status, "service_answer");
+  assert.equal(lv.data.intent, "level_after_survey");
+  const lm = String(lv.data.answer ?? "");
+  assert.ok(lm.startsWith("선생님, 조사를 마치고 기다리셨는데 레벨이 그대로라 답답하셨겠어요."));
+  assert.ok(lm.includes("1. 설문 경로 — 2026 조사 1스테이지(13문항)를 마치면 경험치(EXP) 100이 적립되고 Lv.1이 열려요."));
+  assert.ok(lm.includes("2. 적립코드 예외 경로 — 유효한 적립코드를 회원증에 등록해도 별도 경로로 레벨 게이트를 통과해 Lv.1(또는 Lv.2)이 열려요."));
+  assert.ok(lm.includes("회원당 1회에 한해 경험치(EXP) 200까지 부족분을 채워요 — 경험치가 이미 200 이상이거나 이미 사용한 코드라면 추가 적립은 없어요."));
+  assert.ok(!lm.includes("두 조건을 모두") && !lm.includes("대신하지 않아요"));
+  assert.equal(getUsage().used, 0);
+  // ② #2013 — '학교는 얼마예요/얼마인가요/얼마죠' 강제 합산 진입(회비 금액 질문은 오분류 금지)
+  for (const q of ["부산에서 친목회가 강제로 느껴지는 학교는 얼마예요?", "부산 친목회 강제하는 학교는 얼마인가요?", "부산 친목회 강제하는 학교는 얼마죠?"]) {
+    resetEdgeHarness();
+    const cl = await askEdge(q, { level: 0, aiLevel: "basic" });
+    assert.equal(cl.data.status, "service_answer", q);
+    assert.equal(cl.data.intent, "region_stats", q);
+    const cm = String(cl.data.answer ?? "");
+    assert.ok(cm.startsWith("2025년 부산광역시 「친목회 강제 여부」 문항 기준입니다 — 강제 쪽 보기"), q);
+    assert.ok(cm.includes("2개교(28.6%)"), q);
+    assert.ok(!cm.includes("원 단위 금액"), q);
+  }
+  resetEdgeHarness();
+  const fee = await askEdge("부산 친목회 회비는 얼마예요?", { level: 0, aiLevel: "basic" });
+  assert.equal(fee.data.intent, "social_club_fee");
+  assert.ok(String(fee.data.answer ?? "").includes("원 단위 금액"));
+  assert.ok(!String(fee.data.answer ?? "").includes("강제 쪽 보기"));
+  // ③ #2015 — 노부모 봉양 전보 우대 나이 문턱(66세 경기 함정·부산 직렬 차이·전남 위임/교류 구분)
+  resetEdgeHarness();
+  const ep = await askEdge("경기에서 66세 부모님을 모시고 있는데 우선전보 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(ep.data.status, "service_answer");
+  assert.equal(ep.data.support_kind, "career");
+  const em = String(ep.data.answer ?? "");
+  assert.ok(em.includes("말씀하신 부모님 나이(만 66세)로 보면, 부산(만 65세 이상)에서는 우대가 열릴 수 있지만 경기(만 70세 이상)와 전남 교류(만 70세 이상) 기준에는 아직 닿지 않아요."));
+  assert.ok(em.includes("보건교사는 0.5점, 영양교사는 2025.3.1. 이후 1점에서 0.5점으로 인하됐어요"));
+  assert.ok(em.includes("제15조제4항은 교육장이 시·군내 부부교원, 노부모·특수교육대상자 부양 교원, 중증장애인 교원 등의 전보 특례를 정할 수 있다고 해요"));
+  assert.equal(ep.data.follow_ups?.[0]?.label, "부산 노부모 봉양 1점 조건");
+  assert.equal(getUsage().used, 0);
+  // ④ #2017 — 교원 100명당 설문 건수(응답 밀도) ≠ 교사 개인 참여율, 비공개 연구 수치 미노출
+  resetEdgeHarness();
+  const sd = await askEdge("교사 100명당 6건이면 교사 참여율 6%라는 거죠? 작은 학교 선생님은 설문에 관심이 적은가요?", { level: 1, aiLevel: "basic" });
+  const sm = String(sd.data.answer ?? "");
+  assert.ok(sm.includes("교사 수를 기준으로 설문 건수를 비교한 값이지, 교사 100명 가운데 실제 응답한 사람의 비율(개인 참여율)과는 달라요"));
+  assert.ok(sm.includes("100명의 선생님 중 정확히 6명이 참여했는지는 알 수 없어요 — 6%라는 뜻도 아니에요"));
+  for (const n of ["2.84", "4.00", "6.00", "5.47", "2,028", "6,291"]) assert.ok(!sm.includes(n), n);
+  assert.equal(getUsage().used, 0);
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 345;"));
+});
+
+test("v345 182회차 edge_version 345 + round182 13문항", async () => {
+  resetEdgeHarness();
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 345;"));
+  const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
+  const r182 = golden.cases.filter((c) => c.group === "round182");
+  assert.equal(r182.length, 13, `round182 ${r182.length}`);
+  assert.equal(golden.cases.length, 3732);
+  const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
+  assert.equal(baseline.passIds.length, 3732);
 });
