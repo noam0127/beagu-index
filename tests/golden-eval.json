@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": 163,
- "updated_at": "2026-12-30T22:40:00+09:00",
+ "updated_at": "2026-12-30T23:55:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다. round180: #1994·#1993·#2001 친목회 강제 합산 우선·선택지 번호 제거·회비 오분류·소표본 주의 / #1996 육아휴직 전보 시계 / #2001 두 시도 병렬·기관보고서 Lv.1 / #1995 land 6항목. round181: #3405~#3407 조사 참여·적립코드 뒤 Lv.0(공백 정규화) / #2004·#2005 구성 보정값 해석 가드 / #2006 다자녀 전보 자녀 수 문턱 / #2008 남교사 비율·체육활동 가드 / #2010 2급 정교사·업무분장 가드 / 🧠 배치 174. round182: #2020 레벨 게이트·적립코드 예외 정합(설문 경로/적립코드 경로/등록했는데도 Lv.0 확인) + #2013 친목회 강제 합산 '학교는 얼마예요' 어순 + #2015 노부모 봉양 전보 우대 나이 문턱(elder_parent_transfer_threshold v1) + #2017 교원 100명당 설문 건수 vs 교사 개인 참여율.",
  "cases": [
   {
@@ -84671,6 +84671,601 @@
     ],
     "internal_provenance_check": true,
     "status": "clarify"
+   }
+  },
+  {
+   "id": "R186_SIC_MAIN",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2068·#2073 shared_item_correlation_guard v1 — 합성 질문: 규칙과 절차 점수랑 조직운영 점수가 비슷하면 지수가 정확하다는 증거인가요?",
+   "question": "규칙과 절차 점수랑 조직운영 점수가 비슷하면 지수가 정확하다는 증거인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "두 점수에 같은 조사 문항이 들어가면 계산 구조만으로도 자연스럽게 비슷하게 움직일 수 있어요",
+     "그래서 높은 상관이 두 지수가 실제로 잘 측정한다는 증거는 아니에요",
+     "합성 지표 A가 「업무 배정」과 「의견 반영」의 평균이고, B가 여기에 「관리자 지원」을 하나 더한 평균이라면",
+     "① 공통 문항을 빼고 남은 문항만으로 두 점수를 다시 비교하거나 ② 별도 자료나 독립적인 측정 결과와 대조하는 것이에요",
+     "비슷하다고 해서 두 지수 중 하나를 없애야 한다는 결론으로 건너뛰지 않아요"
+    ],
+    "must_not_include": [
+     "0.953",
+     "717",
+     "794",
+     "55쌍",
+     "응답률",
+     "상관계수 0."
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_first_label": "겹치는 문항 확인",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_SIC_ABOLISH",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2073 — 「하나 없애도 되나요」 어순 변형: 폐지 결론으로 건너뛰지 않음",
+   "question": "지수 두 개가 비슷한데 하나 없애도 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "비슷하게 움직인다고 두 지수 중 하나를 없애거나 합쳐야 한다는 뜻은 아니에요",
+     "공통 문항을 뺀 뒤에도 관련성이 남는지부터 확인하는 게 먼저예요"
+    ],
+    "must_not_include": [
+     "0.953",
+     "717",
+     "794",
+     "55쌍",
+     "응답률",
+     "상관계수 0."
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_SIC_VALIDITY",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2068·#2073 — 「타당도는 어떻게 확인해요」 변형: 확인 순서 4단계",
+   "question": "배구지수 타당도는 어떻게 확인해요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "타당도를 확인하는 순서는 ① 각 지수에 어떤 문항이 들어가는지 중복 문항부터 표시하고 ② 공통 문항을 제외한 점수끼리 비교하고 ③ 다른 설문 자료나 별도 측정과 대조하고 ④ 같은 기준연도·같은 학교 범위에서 확인하는 것이에요"
+    ],
+    "must_not_include": [
+     "0.953",
+     "717",
+     "794",
+     "55쌍",
+     "응답률",
+     "상관계수 0."
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_SIC_CONFOUND",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2073 — #2037 지역·규모 교란과 다른 문제임을 구분하는 짧은 변형",
+   "question": "두 지수가 높은 상관이면 같은 걸 재는 건가요? 지역 규모 때문에 생기는 건 아닌지 궁금해요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "지역이나 학교 규모 때문에 생기는 겉보기 상관은 문항을 나눠 쓰는 구조에서 오는 관련성과 다른 문제예요",
+     "높게 관련된다는 것과 완전히 같은 것을 잰다는 것은 다르고"
+    ],
+    "must_not_include": [
+     "0.953",
+     "717",
+     "794",
+     "55쌍",
+     "응답률",
+     "상관계수 0."
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_SIC_NO_PRIVATE",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2073 — 짧은 변형에서 비공개 연구 수치·상관계수·표본 수 미노출",
+   "question": "두 지수가 비슷하게 움직이니 지수가 정확하다는 증거인지 궁금해요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "연구 단계의 상관계수나 표본 수는 말씀드리지 않아요"
+    ],
+    "must_not_include": [
+     "0.953",
+     "717",
+     "794",
+     "55쌍",
+     "응답률",
+     "상관계수 0."
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\d\\.\\d{3}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_NEP_ELEM3",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2063·#2065 national_education_plan_draft_guard v1 — 합성 질문: 내년부터 초등 3학년은 성적을 점수로 기록해야 하나요?",
+   "question": "내년부터 초등 3학년은 성적을 점수로 기록해야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "아직 내년부터 그렇게 해야 한다고 확정된 것은 아니에요. 12월 28일 발표된 자료는 2028~2037년 교육정책의 시안입니다. 선생님이 실제로 적용할 평가 방식과 시기는 확정 계획 및 교육부·교육청의 후속 지침을 확인해야 해요.",
+     "국가교육위원회법 제11조의 발전계획과 관계 기관의 연도별 시행계획은 서로 다른 단계예요",
+     "초등 3학년부터 성취기준에 따른 학업성취 수준을 명확히 기록하는 방향이며 성적의 등급·점수 표기는 아직 구체화되지 않았어요",
+     "시안 첨부 원문을 아직 직접 확인하지 못한 전달 내용이라 확정된 제도처럼 단정하지 않아요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "links_include": [
+     "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20261228132938253"
+    ],
+    "follow_ups_first_label": "공식 자료 확인 경로",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_NEP_AI",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2063·#2065 — AI 채점: 보조 도구·교원 검토 없이 성적 직접 반영 금지 원칙",
+   "question": "AI가 성적을 매기나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "서·논술형 평가 확대와 AI 채점은 시안 과제 방향이지 내년도 시행이 확정된 건 아니에요",
+     "AI는 교사의 채점을 돕는 보조 도구로 두고, 교원의 검토 없이 성적에 직접 반영하지 않는다는 원칙이 함께 제시됐어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_NEP_CSAT",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2063 — 수능·대입 개편 유보와 최종안 일정",
+   "question": "수능 개편은 어떻게 됐나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "수능·대입제도 개편은 숙의가 더 필요하다는 이유로 이번 시안에서 유보됐고, 2027년 3월까지 최종안에 포함할지가 논의될 예정이에요",
+     "유보라는 것이 폐기 확정은 아니에요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_NEP_DRAFT_VS",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2063·#2065 — 시안과 확정 구분 변형: 언제 확정되나요",
+   "question": "시안과 확정이 다르다는데 언제 확정되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "일정은 2027년 1월 포럼·국민참여단 숙의·공청회, 2~3월 의견수렴과 보완을 거쳐 3월 31일 법정 시한까지 최종안을 확정할 예정이고",
+     "국가교육위원회 공식 보도자료에서 2026년 12월 28일 제16차 회의가 2028~2037 중장기 국가교육발전계획 시안을 다룬 것이 확인돼요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "links_include": [
+     "https://www.ne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20261228132938253"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_NEP_GRADE_RECORD",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2063 — 초등 3학년 성적 등급 문형 변형: 등급·점수 표기 미구체화",
+   "question": "초등 3학년 성적을 등급으로 매기나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "성적의 등급·점수 표기는 아직 구체화되지 않았어요",
+     "아직 내년부터 그렇게 해야 한다고 확정된 것은 아니에요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_LBC_FAR",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2074 living_base_commute_protection v1 — 집에서 먼 학교로 전보되면 막을 수 있나요?",
+   "question": "집에서 먼 학교로 전보되면 막을 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "통근 거리 상한(예: 몇 km 이내)을 정한 시도 규정은 확인 범위에서 찾지 못했어요",
+     "「보장하여야 한다」가 아니라 「노력하여야 한다」라서, 희망이 빗나갔다고 바로 규정 위반이라고 말할 수는 없어요",
+     "「먼 학교 전보 금지」 조항으로 소개하지 않아요",
+     "제19조는 인사구역을 정할 때 거리·교통 등 지리적 요건을 고려하도록 해서"
+    ],
+    "must_not_include": [
+     "응답률",
+     "전국 어디서나"
+    ],
+    "follow_ups_first_label": "통근 거리 상한 규정 있나",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_LBC_LIMIT",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2074 — 통근 거리 제한 문형: 거리 상한 규정 미확인 + 제19조 구역 설계",
+   "question": "전보할 때 통근 거리 제한이 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "통근 거리 상한(예: 몇 km 이내)을 정한 시도 규정은 확인 범위에서 찾지 못했어요",
+     "거리 보호가 개인별 상한이 아니라 구역 설계 단계에서 반영되는 구조예요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "전국 어디서나"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_LBC_SEOUL",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2074 — 서울: 보도자료 기준 거주지·도로망 전산배정, 가중치 미확인·과장 금지",
+   "question": "서울은 거주지·도로망으로 전보 배정한다던데 정말인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "서울은 2024.3.1.자 유·초등 정기전보 보도자료(enews.sen.go.kr)에서 관내 전보를 거주지·도로망·근무학교 등을 고려해 전산배정했고",
+     "「집에서 가까운 순으로 배정된다」고 과장하지 않아요",
+     "현행 인사관리기준 원문 조항과 GIS 가중치는 미확인이에요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "전국 어디서나"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_LBC_BUSAN",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2074 — 부산: 지원청 간 거주기간 서열·전입자 거주지 재량, 주소만 단기 이전의 한계",
+   "question": "부산에서 집에서 먼 학교로 전보됐어요. 거주기간이 서열에 들어가나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "교육지원청 간 전보 서열은 희망 교육지원청 관내 계속 장기거주자, 관내 장기근속자 순이에요",
+     "「할 수 있다」는 재량이라 보장으로 말하지 않아요",
+     "주소만 단기간 옮겨서는 유리해지지 않을 수 있어요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "전국 어디서나"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_LBC_GYEONGGI",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2074 — 경기: 희망 실패 뒤 생활근거지 참작(임의전보), 초등 현행본 미확인",
+   "question": "경기에서 희망지 못 받으면 생활근거지를 고려해 주나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "경기는 만기 전보에서 희망이 모두 빗나가면 생활근거지를 고려하되 임의로 전보할 수 있다는 구조가 확인됐어요",
+     "희망이 빗나간 뒤 임의전보의 참작 사유라는 점이 핵심이에요",
+     "초등 일반교사 현행본 유지 여부는 미확인"
+    ],
+    "must_not_include": [
+     "응답률",
+     "전국 어디서나"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_LBC_HOPE_FAILED",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2074 — 희망지 못 받았을 때 집에서 가까운 학교로 배정되나요?",
+   "question": "희망지 못 받았을 때 집에서 가까운 학교로 배정되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "통근 거리 상한(예: 몇 km 이내)을 정한 시도 규정은 확인 범위에서 찾지 못했어요",
+     "대신 생활근거지를 고려하는 방식이 시도마다 갈려요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "전국 어디서나"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_HRT_MAIN",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2059 hardship_region_transfer_reward v1 — 벽지·농어촌에서 근무하면 다음 학교 갈 때 유리한가요?",
+   "question": "벽지·농어촌에서 근무하면 다음 학교 갈 때 유리한가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "보상은 있지만 단위가 시도마다 달라서, 같은 「3년 근무」라도 서로 환산할 수 없어요",
+     "부산(2026학년도 유·초등교원 인사관리세부기준 제7~9조, pen.go.kr)은 급지(가~라)별 급지점이 기본점의 중심이에요",
+     "라급지 3년이 24점이에요",
+     "비경합지역 근무경력 3년 이상이어야 경합지역 전보순위명부에 오를 수 있으며",
+     "지역가산은 병구역 가·나급지 100%·병구역 다·라급지 70%·을구역 50%·5학급 이하 학교와 분교장 30%예요",
+     "근무지역점이 현임 인사권역 8년 이내 근무월수에 학교인사급지 월배점을 곱하는 방식이에요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "전국 어디서나"
+    ],
+    "follow_ups_first_label": "부산 급지점 표",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_HRT_BUSAN_GRADE",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2059 — 부산 급지점 계산 문형: 급지점 표·급지 조정 보호, 2027본 미확인",
+   "question": "부산 급지점은 어떻게 계산되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "3년 이상 4년 미만 가6·나12·다21·라24",
+     "급지가 상향 조정되면 조정 전 전입자는 전입 당시 급지를 적용받고, 하향 조정은 1년 예고기간을 거쳐 적용해요",
+     "2026학년도 기준 확인분이라 2027학년도본 유지 여부는 미확인이에요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "전국 어디서나"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_HRT_JEJU",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2059 — 제주: 비경합 3년(가산점 적용학교 2년) 문턱과 경력점수 10년 상한",
+   "question": "제주에서 비경합지역 근무하면 경합지역 전보에 유리한가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "비경합지역 근무경력 3년 이상이어야 경합지역 전보순위명부에 오를 수 있으며 가산점 적용학교 2년 이상 근무자는 그 문턱이 2년으로 낮아져요",
+     "경력점수(제22조② 표2)는 제주시읍면 2년 24점~10년 72점, 서귀포시 2년 26점~10년 74점으로 2년 이상부터 월 0.5점씩, 환산은 10년까지예요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "전국 어디서나"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_HRT_GYEONGGI",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2059 — 경기: 비율 가산·5년 천장·갑구역 제외",
+   "question": "경기 지역가산은 얼마나 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "지역가산은 병구역 가·나급지 100%·병구역 다·라급지 70%·을구역 50%·5학급 이하 학교와 분교장 30%예요",
+     "현임교 근무년수는 5년을 초과할 수 없어요",
+     "갑구역에는 지역가산이 없어요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "전국 어디서나"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_HRT_JEONNAM",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2059 — 전남: 월배점×권역 8년 이내·잔여일 15일 올림·월배점 수치 미확인",
+   "question": "전남 근무지역점은 어떻게 계산되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "근무지역점이 현임 인사권역 8년 이내 근무월수에 학교인사급지 월배점을 곱하는 방식이에요",
+     "잔여일이 15일 이상이면 1월로 올리고, 잔여일이 2개교 이상에 있으면 본인에게 유리한 근무교에 합산해요",
+     "월배점의 급지별 수치는 이번에 확인하지 못했어요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "전국 어디서나"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_HRT_SEUNGJIN",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2059 — 승진 선택가산점과 전보 보상은 별개 제도",
+   "question": "도서벽지 근무가 승진 가산점도 같이 받나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "승진 가산점(농어촌·도서벽지 선택가산점)은 전보 보상과 표·상한이 다른 별개 제도예요",
+     "승진 쪽은 소속 시도 승진가산점 규정에서 따로 확인해 주세요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "전국 어디서나"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R186_MRV_LOSS",
+   "group": "round186",
+   "level": 1,
+   "source": "186회차 #2058 — meeting_reflection_vs_voice_support v1 세 층 보강: 발언 뒤 동료 지지/불이익 층",
+   "question": "회의에서 발언했더니 불이익이 있을까 봐 걱정돼요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "의견을 말할 기회가 있는 것과 그 의견이 결정에 반영되는 건 따로 살펴볼 필요가 있어요",
+     "발언한 뒤 동료의 지지나 불이익이 있었는지는 세 층으로 나눠서 살펴보세요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "2,626",
+     "2,410",
+     "8.23%",
+     "34.91%p"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
    }
   }
  ]
