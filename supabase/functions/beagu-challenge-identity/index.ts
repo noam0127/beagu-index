@@ -37,7 +37,7 @@ Deno.serve(async (req: Request) => {
     if (!/^[a-f0-9]{64}$/.test(sessionToken)) return respond({ error: 'AUTH_REQUIRED' }, 401, origin);
     const sessionDigest = await sha256(sessionToken);
     const { data: session, error: sessionError } = await admin.from('beagu_level_sessions')
-      .select('access_level,expires_at,identity_visitor_id,identity_campaign').eq('token_sha256', sessionDigest).maybeSingle();
+      .select('access_level,expires_at,identity_visitor_id,identity_campaign,member_id').eq('token_sha256', sessionDigest).maybeSingle();
     if (sessionError) return respond({ error: 'SESSION_UNAVAILABLE' }, 503, origin);
     if (!session || Number(session.access_level) < 1 ||
       !Number.isFinite(Date.parse(session.expires_at)) ||
@@ -66,18 +66,46 @@ Deno.serve(async (req: Request) => {
         return respond({ error: 'AUTH_REQUIRED' }, 401, origin);
     }
     const hasProof=input.visitor!==undefined||input.deviceSecret!==undefined;
-    if (hasProof && (typeof input.visitor !== 'string' || !uuid.test(input.visitor) ||
-      typeof input.deviceSecret !== 'string' || !/^[a-f0-9]{64}$/.test(input.deviceSecret)))
-      return respond({ error: 'INVALID_REQUEST' }, 400, origin);
-    const { data, error } = await admin.rpc('beagu_member_legacy_v1', {
-      p_digest:sessionDigest,p_visitor:hasProof?String(input.visitor).toLowerCase():null,
-      p_device_hash:hasProof?await sha256(String(input.deviceSecret)):null
-    });
-    if (error) {
-      console.error('challenge code issuance error', error.code || 'UNKNOWN');
-      return respond({ error: 'ISSUE_UNAVAILABLE' }, 503, origin);
+    // v2.02.38p(로컬 배치 45차): 자체설문 1스테이지(Lv.1 이상) 신규 개인회원은 세션의 member_id 로
+    //  챌린지 참여 순번(949번~)을 발급받는다. 레거시 개인 세션(identity_visitor_id)은 기존 경로 그대로.
+    const sessionMember = !boundVisitor && typeof session.member_id === 'string' && uuid.test(session.member_id)
+      ? session.member_id.toLowerCase() : null;
+    let data: Record<string, unknown> | null = null;
+    let memberBound = false;
+    if (sessionMember) {
+      const { data: issued, error: issueError } = await admin.rpc('beagu_issue_member_challenge_identity_v1', {
+        p_digest: sessionDigest,
+      });
+      if (issueError) {
+        console.error('member challenge seq issuance error', issueError.code || 'UNKNOWN');
+        return respond({ error: 'ISSUE_UNAVAILABLE' }, 503, origin);
+      }
+      const d = (issued && typeof issued === 'object' ? issued : {}) as Record<string, unknown>;
+      if (d.ok !== true) return respond({ error: 'PERSONAL_PROOF_REQUIRED' }, 403, origin);
+      memberBound = d.member_bound === true;
+      data = {
+        available: true,
+        identityCode: d.identity_code,
+        participantNo: d.participant_no,
+        visitorId: d.visitor_id ?? sessionMember,
+        level: 1,
+        memberBound,
+      };
+    } else {
+      if (hasProof && (typeof input.visitor !== 'string' || !uuid.test(input.visitor) ||
+        typeof input.deviceSecret !== 'string' || !/^[a-f0-9]{64}$/.test(input.deviceSecret)))
+        return respond({ error: 'INVALID_REQUEST' }, 400, origin);
+      const { data: legacyData, error } = await admin.rpc('beagu_member_legacy_v1', {
+        p_digest:sessionDigest,p_visitor:hasProof?String(input.visitor).toLowerCase():null,
+        p_device_hash:hasProof?await sha256(String(input.deviceSecret)):null
+      });
+      if (error) {
+        console.error('challenge code issuance error', error.code || 'UNKNOWN');
+        return respond({ error: 'ISSUE_UNAVAILABLE' }, 503, origin);
+      }
+      if(legacyData?.error || legacyData?.available!==true)return respond({error:'PERSONAL_PROOF_REQUIRED'},403,origin);
+      data = legacyData;
     }
-    if(data?.error || data?.available!==true)return respond({error:'PERSONAL_PROOF_REQUIRED'},403,origin);
     const visitor=data.visitorId;
     const number = Number(data?.participantNo);
     const code = data?.identityCode;
@@ -90,7 +118,7 @@ Deno.serve(async (req: Request) => {
       if (ownerError || owner !== boundVisitor) return respond({ error: 'OWNERSHIP_VERIFICATION_FAILED' }, 403, origin);
     }
     return respond({ participantNo: number, identityCode: code, visitorId: visitor, lv1Code: data.level===1,
-      personalCode:true, level:data.level, lv2Access: Boolean(boundVisitor) }, 200, origin);
+      personalCode:true, level:data.level, lv2Access: Boolean(boundVisitor), memberBound: memberBound === true }, 200, origin);
   } catch (error) {
     console.error('challenge identity unexpected error', error instanceof Error ? error.name : 'Error');
     return respond({ error: 'INTERNAL_ERROR' }, 500, origin);

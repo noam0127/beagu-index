@@ -57,6 +57,49 @@
   const getToken=()=>{
     try { return localStorage.getItem(KEY)||localStorage.getItem(MEMBER_KEY)||''; } catch (_) { return ''; }
   };
+  // v2.02.38p(로컬 배치 45차): 1일 1회 출석 체크 — 배구공 +5개(EXP 0, KST 하루 1회).
+  //  · 로그인한 개인회원(Lv.0 이상)이 사이트에 들어오면 서버 verify 뒤 한 번 호출한다.
+  //  · 서버가 (reason=ATTENDANCE, source_type=attendance, source_id=YYYY-MM-DD:<member_id>) 멱등을 보장한다.
+  //  · 오늘 처음 출석(awarded=true)일 때만 가벼운 토스트를 띄운다. 같은 날 재방문은 호출·토스트 모두 생략.
+  const ATTENDANCE_DAY_KEY='beagu-attendance-day-v1';
+  let attendanceBusy=false;
+  const attendanceKstDay=()=>new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
+  function showAttendanceToast(count){
+    try{
+      const old=document.getElementById('beaguAttendanceToast');if(old)old.remove();
+      if(!document.getElementById('beaguAttendanceToastStyle')){
+        const st=document.createElement('style');st.id='beaguAttendanceToastStyle';
+        st.textContent='@keyframes beaguAttendanceIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}@media(prefers-reduced-motion:reduce){#beaguAttendanceToast{animation:none!important}}';
+        document.head.appendChild(st);
+      }
+      const el=document.createElement('div');
+      el.id='beaguAttendanceToast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+      el.textContent='오늘 첫 출석! 🏐 배구공 +'+(Number(count)||5)+'개 받았어요';
+      el.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 32px);box-sizing:border-box;padding:12px 18px;border-radius:999px;background:#17325c;color:#fff;font:700 14px/1.4 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;box-shadow:0 10px 24px rgba(15,30,60,.28);text-align:center;word-break:keep-all;animation:beaguAttendanceIn .28s ease-out';
+      document.body.appendChild(el);
+      setTimeout(()=>{try{if(el.isConnected)el.remove();}catch(_){}},4200);
+    }catch(_){}
+  }
+  async function claimDailyAttendance(token){
+    if(attendanceBusy||!token)return;
+    const today=attendanceKstDay();
+    try{if(localStorage.getItem(ATTENDANCE_DAY_KEY)===today)return;}catch(_){}
+    attendanceBusy=true;
+    try{
+      const res=await fetch(VERIFY_URL,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':token},body:JSON.stringify({action:'daily_attendance'})});
+      if(getToken()!==token)return;
+      if(!res.ok)return;
+      const data=await res.json().catch(()=>({}));
+      if(data&&data.ok===true){
+        try{localStorage.setItem(ATTENDANCE_DAY_KEY,today);}catch(_){}
+        if(data.awarded===true){
+          showAttendanceToast(data.delta||data.points_per_day||5);
+          window.dispatchEvent(new CustomEvent('beagu:attendance-awarded',{detail:data}));
+        }
+      }
+    }catch(_){}
+    finally{attendanceBusy=false;}
+  }
   let observedToken=getToken();
   let reloading=false;
   const lockAndReload=()=>{
@@ -173,6 +216,8 @@
       const accountLevel=result.accountLevel===3?3:tier;
       const label='Lv.'+(expLevel>=3?3:accountLevel);
       setState(String(tier),label,'현재 '+label+' · 레벨 안내 보기',provisional,accountLevel,result.authKind||'legacy',result.memberId||null,expLevel);
+      // v2.02.38p(배치 45차): 개인회원(Lv.0 이상)이면 1일 1회 출석 체크(배구공 +5 · EXP 0).
+      if(result.authKind==='personal'&&/^[-a-f0-9]{36}$/i.test(String(result.memberId||'')))void claimDailyAttendance(token);
     }catch(_){
       if(seq!==generation||getToken()!==token)return;
       lastValidatedToken='';

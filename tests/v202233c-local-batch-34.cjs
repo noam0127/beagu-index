@@ -87,11 +87,11 @@ check('store.html: 「내 배구공」 제목 삭제 · aria-label 보유 배구
 check('store.js: 로그인 회원의 「Lv.X · 보유 배구공 N개」 줄 삭제(accountText 숨김)', !storeJs.includes("'Lv.' + level + ' · 보유 배구공 '") && storeJs.includes('accountText.hidden = true;') && storeJs.includes('accountText.hidden = false;'));
 check('store css: 제목 없는 상자 머리(🏐 오른쪽)', storeCss.includes('.beagu-store-wallet-head.is-titleless{justify-content:flex-end}'));
 
-// ── 8. 캐시 키 — 바뀐 파일은 20261228-v202233c ───────────────────────────────────────────────
-check('캐시 키: challenge.html — challenge.js·referral·invite·access 모두 v20261228-v202233c', ['js/challenge.js?v=20261228-v202233c', 'js/challenge-referral-v1.js?v=20261228-v202233c', 'js/challenge-invite-v1.js?v=20261228-v202233c', 'js/challenge-access-v1.js?v=20261228-v202233c'].every((s) => challengeHtml.includes(s)));
-check('캐시 키: store.html — beagu-store-v1.js·css v20261228-v202233c', storeHtml.includes('js/beagu-store-v1.js?v=20261230-v202237c') && storeHtml.includes('styles/beagu-store-v1.css?v=20261228-v202233c'));
-check('캐시 키: member-card.html — beagu-member-card-v1.js v20261228-v202233c (CSS v202233b 유지)', memberCardHtml.includes('js/beagu-member-card-v1.js?v=20261230-v202237c') && memberCardHtml.includes('styles/beagu-member-card-v1.css?v=20261228-v202233e'));
-check('캐시 키: index.html — beagu-site-visit-v1.js v20261228-v202233c', indexHtml.includes('js/beagu-site-visit-v1.js?v=20261228-v202233c'));
+// ── 8. 캐시 키 — 바뀐 파일은 20261230-v202238p ───────────────────────────────────────────────
+check('캐시 키: challenge.html — challenge.js·referral·invite·access 모두 v20261230-v202238p', ['js/challenge.js?v=20261230-v202238p', 'js/challenge-referral-v1.js?v=20261230-v202238p', 'js/challenge-invite-v1.js?v=20261230-v202238p', 'js/challenge-access-v1.js?v=20261230-v202238p'].every((s) => challengeHtml.includes(s)));
+check('캐시 키: store.html — beagu-store-v1.js·css v20261230-v202238p', storeHtml.includes('js/beagu-store-v1.js?v=20261230-v202238p') && storeHtml.includes('styles/beagu-store-v1.css?v=20261230-v202238p'));
+check('캐시 키: member-card.html — beagu-member-card-v1.js v20261230-v202238p (CSS v202233b 유지)', memberCardHtml.includes('js/beagu-member-card-v1.js?v=20261230-v202238p') && memberCardHtml.includes('styles/beagu-member-card-v1.css?v=20261230-v202238p'));
+check('캐시 키: index.html — beagu-site-visit-v1.js v20261230-v202238p', indexHtml.includes('js/beagu-site-visit-v1.js?v=20261230-v202238p'));
 
 // ── 9. JS 구문 ───────────────────────────────────────────────────────────────────────────────
 for (const f of ['js/challenge.js', 'js/challenge-access-v1.js', 'js/challenge-referral-v1.js', 'js/challenge-invite-v1.js', 'js/beagu-site-visit-v1.js', 'js/beagu-store-v1.js', 'js/beagu-member-card-v1.js']) {

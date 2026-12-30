@@ -11,7 +11,7 @@ const sources=new Map([
  ['supabase/migrations/20261223010000_member_lv1_issue_v1.sql','d791dda13fa396003cad7c43e677cd3978f8f21430c772b5d6df4d9c4482df87'],
  ['supabase/functions/_shared/member-stage1-handler.mjs','812fff7dd1438895313e45e22ef7db293c2968602fe2892e7a40231bc1771d07'],
  ['supabase/functions/beagu-member-v1/index.ts','9dbabc90d81014eb336db3d9771e2c0a66bb6de8ce9aacc6b75e9c149b091bbe'],
- ['supabase/functions/beagu-challenge-identity/index.ts','39b378eb68c8f0ceb7d1b9805706c8e6929a3e01e97e01cdd501f09e7f89bcf4']
+ ['supabase/functions/beagu-challenge-identity/index.ts','bc1e2ce9e8977b1c3d86611c3f2d93916f7ec692632c362ddfdb04fe759b3f17']
 ]);
 module.exports=function memberStage1Sources(read){
  for(const [path,hash] of sources){

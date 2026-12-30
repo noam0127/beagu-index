@@ -94,7 +94,7 @@ const ps = readServer('points-system-v1.mjs');
   // 옛 초대링크 복구(위젯)
   check('위젯 옛 초대링크: 칩·카드·URL 붙여넣기 즉시 복구·자동 로그인', widget.includes("{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }") && widget.includes('function openLegacyFlow(prefillRef)') && widget.includes("data-card=\"legacy\"") && widget.includes("data-legacy-ref=") && widget.includes('function legacyInviteIntent(text)') && widget.includes('function extractLegacyInvite(text)') && widget.includes("if (kind === 'legacy_invite') {") && widget.includes('async function recoverLegacyFrom(payload, botMsg, gen)') && widget.includes('function storeRecoveredSession(data)') && widget.includes("action: 'legacy_recover'") && widget.includes("localStorage.setItem('beagu-level-session-v1', token)") && widget.includes("new Event('beagu:level-state-change')") && widget.includes('function legacyVisitorId()') && !widget.includes('data-legacy-device=') && !widget.includes('recoverLegacyDevice') && widget.includes('visitor_id: visitor') && widget.includes('data-quick=\"lost\"'));
   check('위젯 옛 초대링크: 잠금(같은 기기 기록+옛 초대링크) 뒤에도 학교명·참여코드 입력란 없음 + classify 순서 유지', widget.includes('참여코드·학교 이름은 묻지 않아요') && widget.includes('같은 기기에 남아 있는 예전 참여 기록과 그때 동료에게 보냈던 옛 초대링크가 모두 일치할 때만') && !widget.includes('data-lost-school-skip') && widget.indexOf("if (legacyInviteIntent(t)) return 'legacy_invite';") > 0 && widget.indexOf("if (legacyInviteIntent(t)) return 'legacy_invite';") < widget.indexOf("if (memberLostText(t)) return 'member_lost';"));
-  check('위젯 캐시 키 q (45쪽) + 위젯 내 CSS 키 q', htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261230-v202237c')).length === 45 && widget.includes('beagu-bolly-widget-v1.css?v=20261230-v202237g'));
+  check('위젯 캐시 키 q (45쪽) + 위젯 내 CSS 키 q', htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261230-v202238p')).length === 45 && widget.includes('beagu-bolly-widget-v1.css?v=20261230-v202238p'));
 }
 
 // ── 4. 메인 볼리(index.html / school-qa.html) + 회원증 모달 ───────────────────
@@ -110,7 +110,7 @@ const ps = readServer('points-system-v1.mjs');
   check('index.html / school-qa.html 인라인 앱 동일(주석 한 줄 차이만)', noComment((idx.match(/<script>\n"use strict";([\s\S]*?)<\/script>/) || [])[1] || '') === noComment((qa.match(/<script>\n"use strict";([\s\S]*?)<\/script>/) || [])[1] || ''));
   const pa = read('js/beagu-participation-auth-v2.js');
   check('회원증 모달: 옛 초대링크 찾기 토글·입력·되찾기 + 기기 기록 필수 잠금(v2.02.31d)', pa.includes('id="beaguLegacyRecoverToggle"') && pa.includes('id="beaguLegacyRef"') && pa.includes('id="beaguLegacyRecoverSubmit"') && pa.includes('beaguLegacyRecoverDevice') === false && pa.includes('async function recoverLegacyInModal(payload)') && pa.includes("action:'legacy_recover'") && pa.includes("storeRecoveredSession") === false && pa.includes("localStorage.setItem(KEY,data.token);localStorage.removeItem(MEMBER_KEY);") && pa.includes('recoveredLegacy:true') && pa.includes('visitor_id:visitor') && pa.includes('같은 기기에 남아 있는 예전 참여 기록과 그때 동료에게 보냈던 옛 초대링크가 모두 일치할 때만'));
-  check('회원증 모달 캐시 키 p (23쪽)', htmlFiles.filter((f) => read(f).includes('js/beagu-participation-auth-v2.js?v=20261228-v202231d')).length === 23);
+  check('회원증 모달 캐시 키 p (23쪽)', htmlFiles.filter((f) => read(f).includes('js/beagu-participation-auth-v2.js?v=20261230-v202238p')).length === 23);
 }
 
 // ── 5. UI 전면 전환: 경험치(EXP) / 보유 배구공 ────────────────────────────────

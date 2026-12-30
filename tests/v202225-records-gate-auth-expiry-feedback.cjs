@@ -16,7 +16,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const htmlFiles = fs.readdirSync(root).filter((x) => x.endsWith('.html'));
 let passed = 0;
 const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
-const KEY = '20261226-v202225';
+const KEY = '20261230-v202238p';
 
 // ── 1. 삭제 문구 (#98·#99·#101) ─────────────────────────────────────────────
 {
@@ -125,7 +125,7 @@ const KEY = '20261226-v202225';
   }
   for (const asset of ['js/beagu-communication-court-v11406.js', 'js/beagu-pocket-court-v2.js']) {
     check('캐시 키 v202228c 43쪽: ' + asset, htmlFiles.filter((f) => read(f).includes(asset + '?v=' + KEY_NAV)).length === 43); // v2.02.28f: privacy·terms 신설
-    check('옛 캐시 키 없음(v202228c): ' + asset, htmlFiles.every((f) => !/(20261224-v20159|20261226-v202220|20261225-v20204|20261226-v202222|20261226-v202225)/.test((read(f).match(new RegExp(asset.replace(/[.]/g, '\\.') + '\\?v=[^"]+')) || [''])[0])));
+    check('옛 캐시 키 없음(v202228c): ' + asset, htmlFiles.every((f) => !/(20261224-v20159|20261226-v202220|20261225-v20204|20261226-v202222|20261230-v202238p)/.test((read(f).match(new RegExp(asset.replace(/[.]/g, '\\.') + '\\?v=[^"]+')) || [''])[0])));
   }
   const challenge = read('challenge.html');
   for (const asset of ['js/challenge.js', 'js/challenge-referral-v1.js', 'js/challenge-access-v1.js']) check('challenge.html 캐시 키 v202225: ' + asset, challenge.includes(asset + '?v=' + KEY));

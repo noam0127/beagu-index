@@ -31,7 +31,7 @@ assert.match(identity,/p_device_hash:hasProof\?await sha256/);
 assert.match(identity,/const visitor=data\.visitorId/);assert.match(identity,/visitorId: visitor/);
 assert.match(client,/const visitor = data\.visitorId/);
 assert.match(client,/boundIdentity=data\.lv2Access===true/);
-assert.match(client,/detail: \{ visitor, code: personalCode, bound: boundIdentity \}/);
+assert.match(client,/detail: \{ visitor, code: personalCode, bound: boundIdentity, memberBound: memberIdentity \}/);
 assert.match(client,/!personal&&window\.beaguVisitor/);
 assert.match(client,/\(personal\|\|requiresPersonal\(\)\)&&data\.lv2Access!==true/);
 assert.doesNotMatch(client,/detail: \{ visitor: window\.beaguVisitor/);

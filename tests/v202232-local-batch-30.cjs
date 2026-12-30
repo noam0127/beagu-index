@@ -20,7 +20,7 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
   check('JS: HUD_MOBILE_MEDIA 640 · hudHiddenOnMobile · show 에서 모바일 제외', w.includes("const HUD_MOBILE_MEDIA = '(max-width: 640px)';") && w.includes('function hudHiddenOnMobile()') && w.includes('const show = !!(points.loaded && points.token) && !hudHiddenOnMobile();'));
   check('JS: hudState().mobile 노출', w.includes('mobile: hudHiddenOnMobile(),'));
   check('CSS: 데스크탑 has-hud 패널 규칙 유지', css.includes('.beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc(86px + var(--beagu-bw-hud-h,0px))'));
-  check('위젯 CSS/JS 로더 키 20261228-v202232', w.includes('styles/beagu-bolly-widget-v1.css?v=20261230-v202237g') && read('home.html').includes('js/beagu-bolly-widget-v1.js?v=20261230-v202237c'));
+  check('위젯 CSS/JS 로더 키 20261228-v202232', w.includes('styles/beagu-bolly-widget-v1.css?v=20261230-v202238p') && read('home.html').includes('js/beagu-bolly-widget-v1.js?v=20261230-v202238p'));
 }
 
 // ── 2. 볼리 토스 명예의 전당 + 트로피 + 카드 트로피 축소 ─────────────────────
@@ -95,13 +95,13 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
 
   const notice = read('js/beagu-home-notice-public-v1.js');
   check('공지 스크립트: 안전한 링크 토큰 렌더(paintNotice · createElement button · textContent) + 링크 없으면 기존 textContent', notice.includes('function paintNotice(node,text)') && notice.includes('beagu-notice-link') && notice.includes('beagu:[a-z-]+') && notice.includes('node.textContent=text;return;'));
-  check('공지 스크립트: 클릭 → 회원번호 찾기 스크립트 지연 로드 후 open()', notice.includes('function openMemberFinder()') && notice.includes('js/beagu-member-finder-v1.js?v=20261230-v202237c') && notice.includes("if(act===\"beagu:member-finder\")openMemberFinder();"));
-  check('공지 스크립트 키 20261228-v202232(40쪽)', read('index.html').includes('js/beagu-home-notice-public-v1.js?v=20261230-v202237c') && read('school-report.html').includes('js/beagu-home-notice-public-v1.js?v=20261230-v202237c'));
+  check('공지 스크립트: 클릭 → 회원번호 찾기 스크립트 지연 로드 후 open()', notice.includes('function openMemberFinder()') && notice.includes('js/beagu-member-finder-v1.js?v=20261230-v202238p') && notice.includes("if(act===\"beagu:member-finder\")openMemberFinder();"));
+  check('공지 스크립트 키 20261228-v202232(40쪽)', read('index.html').includes('js/beagu-home-notice-public-v1.js?v=20261230-v202238p') && read('school-report.html').includes('js/beagu-home-notice-public-v1.js?v=20261230-v202238p'));
 
   const popup = read('js/beagu-member-fix-popup-v1.js');
   const home = read('home.html');
   check('home 팝업 스크립트: 기존 긴 목록 안내 제거 · 「회원번호 찾기 →」 버튼으로 전용 창 열기', !popup.includes('회원증이 안 보이던 문제') && popup.includes('회원번호를 잊으셨나요?') && popup.includes('id="beaguMemberFixPopupFind"') && popup.includes('openFinder()'));
-  check('home.html: 팝업 스크립트 키 20261228-v202233 (dialog 정적 마크업은 유지)', home.includes('js/beagu-member-fix-popup-v1.js?v=20261230-v202237c') && home.includes('<dialog id="beaguMemberFixPopup"'));
+  check('home.html: 팝업 스크립트 키 20261228-v202233 (dialog 정적 마크업은 유지)', home.includes('js/beagu-member-fix-popup-v1.js?v=20261230-v202238p') && home.includes('<dialog id="beaguMemberFixPopup"'));
   check('v2.02.33: 팝업 「회원번호 찾기 →」는 guide popup을 겹쳐 띄우지 않는다(openingFinder 플래그)', popup.includes('let finished = false, openingFinder = false;') && popup.includes('if (openingFinder) return;') && popup.includes('find?.addEventListener(\'click\', () => { openingFinder = true; shut(); openFinder(); });'));
 
   const widget = read('js/beagu-bolly-widget-v1.js');
@@ -132,7 +132,7 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
   check('설문: 카드 맨 위 안내 배너(role=alert · 첫 누락 행으로 이동 버튼)', sv.includes('class="bss-attention-banner" id="bssAttentionBanner" role="alert"') && sv.includes('id="bssAttentionJump"') && sv.includes('답하지 않은 행이 ${attention.rows.length}개 있어요. ${attention.rows[0] + 1}번째 행부터 답을 골라 주세요.'));
   check('설문: 강조 행 집합이 attention.rows·rowIndex·누락 행을 모두 포함(배타 열 충돌 행까지)', sv.includes('...(Array.isArray(attention.rows) ? attention.rows : []),') && sv.includes('...(attention.rowIndex != null ? [attention.rowIndex] : []),'));
   check('설문 CSS: .bss-attention-banner·.bss-attention-jump + 누락 행 번호 강조', svCss.includes('.bss-attention-banner {') && svCss.includes('.bss-attention-jump {') && svCss.includes('.bss-grid-row.is-missing .bss-row-num {'));
-  check('participate.html: 자체설문 JS·CSS 키 20261228-v202232', part.includes('js/beagu-self-survey-v1.js?v=20261230-v202237c') && part.includes('styles/beagu-self-survey-v1.css?v=20261228-v202232'));
+  check('participate.html: 자체설문 JS·CSS 키 20261228-v202232', part.includes('js/beagu-self-survey-v1.js?v=20261230-v202238p') && part.includes('styles/beagu-self-survey-v1.css?v=20261228-v202232'));
 }
 
 console.log('PASS v202232 local batch 30 — 모바일 위젯 HUD 숨김 · 볼리 토스 명예의 전당/트로피 · 카드 트로피 축소 · 플레이 안내 · 회원번호 찾기 (' + pass + ' checks, fail ' + fail + ')');

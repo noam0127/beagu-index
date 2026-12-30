@@ -52,7 +52,7 @@
     { id: 'bolly_rose', name: '리본 로즈 볼리', tagline: '소프트 핑크 · 미니 리본 · 발그레한 볼', price_points: 60 },
     { id: 'bolly_lavender', name: '라벤더 티타임 볼리', tagline: '파스텔 라벤더 · 진주와 별 반짝임', price_points: 90 },
     { id: 'bolly_sage', name: '세이지 플로럴 볼리', tagline: '차분한 세이지 민트 · 작은 꽃잎과 잎사귀', price_points: 120 },
-    { id: 'bolly_gold', name: '골드 문라이트 볼리', tagline: '크림·샴페인 골드 · 초승달과 우아한 안경', price_points: 150 }
+    { id: 'bolly_gold', name: '골드 문라이트 볼리', tagline: '크림·샴페인 골드 · 초승달과 반짝임', price_points: 150 }
   ]).filter(function (x) { return x && x.id; }).map(function (x) { return { id: x.id, name: x.name, tagline: x.tagline, price_points: x.price_points }; });
   // v2.02.33b(로컬 배치 33차) 신규 스토어 3종 — 가격·보유·적용의 권위는 서버(store_items_v1).
   //  ① 비교 칸 확장권(공용 · 2→5칸 · 1칸 80개 · 최대 3회)  ② 볼리 질문권(보관형 · +5회 · 30개)
@@ -83,7 +83,7 @@
     };
   }
   root.BeaguStoreCatalog = Object.freeze({
-    version: 'v2.02.37g',
+    version: 'v2.02.38p',
     designs: designs,
     sortedDesigns: sortedDesigns,
     design: design,

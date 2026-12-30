@@ -1,4 +1,4 @@
-import { SURVEY_CATALOG } from "./beagu-survey-catalog-v1.js?v=20261230-v202237c";
+import { SURVEY_CATALOG } from "./beagu-survey-catalog-v1.js?v=20261230-v202238p";
 
 export const STAGE1_QUESTIONS = ["Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08", "Q09", "Q10", "Q11", "Q12", "Q13"];
 export const STAGE2_QUESTIONS = ["Q14", "Q15", "Q16", "Q17", "Q18", "Q19", "Q20", "Q21", "Q22", "Q23", "Q24", "Q25", "Q26", "Q27"];

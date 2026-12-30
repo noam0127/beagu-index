@@ -47,7 +47,7 @@ function extractFunction(src, name) {
     check(`카드 ${game}: 레벨 배지 playground-level ${tag}`, new RegExp(`class="playground-level ${tag}">Lv\\.${req} 이상</span>`).test(card));
   }
   check('레벨 잠금 스크립트: beagu-level-state-v1.js 다음에 한 번 로드 · 새 캐시 키 20261228-v202231b',
-    html.includes('<script defer src="js/beagu-playground-level-lock-v1.js?v=20261230-v202237c"></script>') &&
+    html.includes('<script defer src="js/beagu-playground-level-lock-v1.js?v=20261230-v202238p"></script>') &&
     html.indexOf('js/beagu-level-state-v1.js') < html.indexOf('js/beagu-playground-level-lock-v1.js') &&
     (html.match(/beagu-playground-level-lock-v1\.js/g) || []).length === 1);
   check('playground CSS 캐시 키 20261228-v202232(이전 키 없음)', html.includes('styles/beagu-playground-v1.css?v=20261228-v202232') && !html.includes('beagu-playground-v1.css?v=20261227-v202230d'));

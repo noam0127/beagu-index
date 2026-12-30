@@ -978,6 +978,7 @@
     void load();
   });
   window.addEventListener('beagu:participation-authenticated', () => { void load(); });
+  window.addEventListener('beagu:attendance-awarded', () => { void load(); });
   window.addEventListener('beagu:participation-logged-out', () => { void load(); });
   window.addEventListener('pageshow', (event) => { if (event.persisted) void load(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && state.summary) void load(); });
