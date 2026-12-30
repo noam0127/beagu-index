@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": 163,
- "updated_at": "2026-12-30T23:55:00+09:00",
+ "updated_at": "2026-12-31T00:40:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다. round180: #1994·#1993·#2001 친목회 강제 합산 우선·선택지 번호 제거·회비 오분류·소표본 주의 / #1996 육아휴직 전보 시계 / #2001 두 시도 병렬·기관보고서 Lv.1 / #1995 land 6항목. round181: #3405~#3407 조사 참여·적립코드 뒤 Lv.0(공백 정규화) / #2004·#2005 구성 보정값 해석 가드 / #2006 다자녀 전보 자녀 수 문턱 / #2008 남교사 비율·체육활동 가드 / #2010 2급 정교사·업무분장 가드 / 🧠 배치 174. round182: #2020 레벨 게이트·적립코드 예외 정합(설문 경로/적립코드 경로/등록했는데도 Lv.0 확인) + #2013 친목회 강제 합산 '학교는 얼마예요' 어순 + #2015 노부모 봉양 전보 우대 나이 문턱(elder_parent_transfer_threshold v1) + #2017 교원 100명당 설문 건수 vs 교사 개인 참여율.",
  "cases": [
   {
@@ -85261,6 +85261,172 @@
      "2,410",
      "8.23%",
      "34.91%p"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R187_RRC_REENTRY_MAIN",
+   "group": "round187",
+   "level": 1,
+   "source": "187회차 #2086 retransfer_reinvite_consecutive_limit v1 — 합성 질문: 예전에 근무했던 학교로 다시 전보 갈 수 있나요?",
+   "question": "예전에 근무했던 학교로 다시 전보 갈 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "확인 범위(부산·제주·전남·경기·인천 구본·충남 보령·서울 보도자료)에서는 정기전보로 전임교에 다시 가는 것을 금지한 일반 조항은 확인되지 않았어요",
+     "다만 「없다」고 단정하지 않고, 연도별 기준서 대조가 필요한 항목은 미확인으로 둬요",
+     "실제로 막혀 있는 것은 ① 초빙 통로 ② 유형 연속 제한 ③ 구역 재진입 제한 세 갈래예요",
+     "돌아가고 싶은 학교가 있다면 길은 초빙이 아니라 정기전보 희망 순위 경쟁이고, 실제 관문은 희망 경합·구역·권역 근속상한·유형 연속 제한이에요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "못 돌아간다"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\d\\.\\d{3}"
+    ],
+    "follow_ups_first_label": "재전입 금지 조항 있나",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R187_RRC_HYUNIM_INVITE",
+   "group": "round187",
+   "level": 1,
+   "source": "187회차 #2086 — 현임교 초빙 눌러앉기: 지금 학교에 초빙으로 계속 있을 수 있나요?",
+   "question": "지금 학교에 초빙으로 계속 있을 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "제주(2024.8.23. 개정 인사관리기준 제16조의2)는 현임교 근무자가 현임교에 초빙될 수 없고(자율학교 제외)",
+     "초빙기간은 해당학교 근무연한 내 3년 또는 4년이며 끝나면 학교만기로 보고, 자율학교만 1회에 한해 2년 또는 3년 재초빙이 가능해요",
+     "경합지역 구역 만기자는 해당 구역 학교에 초빙 임용될 수 없어요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "못 돌아간다"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R187_RRC_RESAME_JEONNAM",
+   "group": "round187",
+   "level": 1,
+   "source": "187회차 #2086 — 동일교 재초빙 금지: 전남에서 초빙 만료 후 같은 학교에 다시 초빙될 수 있나요?",
+   "question": "전남에서 초빙 만료 후 같은 학교에 다시 초빙될 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "전남(2026학년도 초빙교사 임용업무 처리 기준, 전라남도교육청 공고 제2025-382호)은 초빙 근무기간이 4년이고 초빙 만료 교사는 동일학교 재초빙이 불가하며 1회에 한하여 다른 학교로의 초빙만 가능하고",
+     "원소속 학교(교육지원청)로 복귀하는 것이 원칙이며 중도 해지자는 해지일부터 향후 4년간 초빙교사에 지원할 수 없어요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "못 돌아간다"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R187_RRC_BORDER_CONSEC",
+   "group": "round187",
+   "level": 1,
+   "source": "187회차 #2086 — 벽지·도서 연속 전보와 재전입 시계: 벽지·도서를 연속으로 가면 가산점이 쌓이나요?",
+   "question": "벽지·도서를 연속으로 가면 가산점이 쌓이나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "부산은 2024학년도 유·초등교원 인사관리세부기준 제8조⑤에서 농어촌학교와 교육력 제고 학교는 학교 간 및 상호 간 전보가 원칙적으로 불가하나, 농어촌학교에서 농어촌학교로 연속 2회(2022.3.1.자부터), 농어촌학교와 교육력 제고 학교 간 및 교육력 제고 학교 간 연속 2회(2024.3.1.자부터) 전보가 허용돼요",
+     "벽지학교 재전입은 일반학교 실근무기간 2년 이상, 도서지역 재전입은 1년 이상이어야 하고",
+     "초등교사는 근속기간 통산 3년을 초과할 수 없으며",
+     "승진 가산점과 전보 보상은 서로 다른 제도예요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "못 돌아간다"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R187_RRC_COMP_REENTRY",
+   "group": "round187",
+   "level": 1,
+   "source": "187회차 #2086 — 구역 재진입 제한: 경합지역에서 나갔다가 다시 들어갈 수 있나요?",
+   "question": "경합지역에서 나갔다가 다시 들어갈 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "경합지역인 군 지역에서 교육지원청 간 전보로 전보된 자는 1개교 만기근무 전에는 군 지역으로 다시 내신할 수 없고",
+     "특수학교에서 특수학급으로 전보된 자는 1개교 만기근무 전에는 특수학교로 다시 내신할 수 없다고 해요(현행 유지 여부 미확인)",
+     "경합지역 구역 만기자는 해당 구역 학교에 초빙 임용될 수 없어요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "못 돌아간다"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R187_RRC_GYEONGGI_TRAP",
+   "group": "round187",
+   "level": 1,
+   "source": "187회차 #2086 — 광주/경기 비교과 혼동 함정: 경기 영양교사 신구대조표 갑구역 10년 수치를 초등에 적용 금지, 광주·대구·대전 미확인",
+   "question": "경기 영양교사 신구대조표에 갑구역 10년이 있던데 초등 교사도 재진입이 제한되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "경기는 영양교사 기준 신구대조표에서 동일 인사구역 근무기간(갑구역 10년 등)이 확인됐지만 비교과 기준 본이라 초등 일반교사 수치로는 쓰지 않으며, 초등 일반교사의 재진입 제한 조항은 미확인이에요",
+     "광주·대구·대전과 나머지 시도의 재전입·재초빙·유형 연속 제한 조항은 이번에 확인하지 못했어요",
+     "특정 학교가 농어촌·교육력·벽지·도서 학교인지는 별표 명단을 확인하기 전에 단정하지 않아요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "못 돌아간다"
     ],
     "must_not_match": [
      "Q\\d{2}"
