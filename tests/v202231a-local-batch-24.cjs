@@ -47,13 +47,13 @@ function extractFunction(src, name) {
 // ── 1. 회원증 Lv.3 옛 문구 현행화 ──────────────────────────────────────────────
 {
   check('회원증: 「Lv.3(400 EXP)은 준비 중」 문구 삭제', !member.includes('준비 중') && !mcJs.includes('준비 중'));
-  check('회원증: 레벨 축 Lv.0~Lv.3 4눈금 + Lv.3 혜택(네온 스매시·역대 주관식 정보·댓글)',
+  check('회원증: 레벨 축 Lv.0~Lv.3 4눈금 + Lv.3 혜택(네온 스매시·역대 주관식 정보) — 댓글 기능 삭제',
     member.includes('aria-label="레벨 축 (Lv.0에서 Lv.3까지)"') &&
     ['0', '1', '2', '3'].every((n) => member.includes('<li class="beagu-mc-axis-stop" data-level="' + n + '">')) &&
     member.includes('<span class="beagu-mc-axis-lv">Lv.3</span>') &&
     member.includes('네온 회원증 디자인(네온 스매시)') &&
-    member.includes('역대 주관식 정보·댓글'));
-  check('회원증: Lv.2 설명에서 「최고 단계」 제거', !member.includes('최고 단계, Lv.3') && member.includes('설문 2~5스테이지 또는 동료 초대 1명(+100 EXP) · 경험치 200 EXP (적립코드로도 200까지)'));
+    member.includes('역대 주관식 정보') && !member.includes('댓글'));
+  check('회원증: Lv.2 설명에서 「최고 단계」 제거', !member.includes('최고 단계, Lv.3') && member.includes('설문 2~6스테이지 또는 동료 초대 1명(+100 EXP) · 경험치 200 EXP (적립코드로도 200까지)'));
   check('회원증: 기본 힌트에 400 EXP면 Lv.3', member.includes('100 EXP면 Lv.1, 200 EXP면 Lv.2, 400 EXP면 Lv.3입니다.'));
   check('회원증: 진행 막대 400 EXP 기준 · 눈금 4개(0/100/200/400)', member.includes('aria-valuemax="400"') &&
     member.includes('<span>0 EXP · Lv.0</span><span>100 EXP · Lv.1</span><span>200 EXP · Lv.2</span><span>400 EXP · Lv.3</span>'));
@@ -64,7 +64,7 @@ function extractFunction(src, name) {
   check('회원증 JS: 레벨 0..3 클램프 · 다음 기준 100/200/400 · 최고 레벨 Lv.3 문구',
     mcJs.includes('Math.max(0, Math.min(3, Number(level) || 0))') &&
     mcJs.includes('lv === 0 ? 100 : lv === 1 ? 200 : 400') &&
-    mcJs.includes("'최고 레벨(Lv.3)이에요 · 네온 회원증 디자인과 역대 주관식 정보·댓글이 열려 있어요.'"));
+    mcJs.includes("'최고 레벨(Lv.3)이에요 · 네온 회원증 디자인과 역대 주관식 정보가 열려 있어요.'"));
   // v2.02.33c(배치 34차 #119): Lv.3 명칭을 「내게 맞는 배구지수」로 통일.
   check('회원증: 혜택 카드 Lv.3(data-tier=3) + 안내문 400이면 Lv.3', member.includes('<article class="beagu-mc-benefit" data-tier="3">') &&
     member.includes('<h3>Lv.3 · 내게 맞는 배구지수</h3>') && member.includes('400이면 Lv.3이 열립니다.'));
@@ -73,8 +73,8 @@ function extractFunction(src, name) {
     mcCss.includes('.beagu-mc-benefit[data-tier="3"] { background: #f5f1ff; border-color: #c9b8f0; }') &&
     mcCss.includes('.beagu-mc-track-labels span:nth-child(2) { left: 25%; }') &&
     mcCss.includes('.beagu-mc-track-labels span:nth-child(3) { left: 50%; }'));
-  check('회원증: 용어 안내 100=Lv.1, 200=Lv.2, 400=Lv.3 + 주관식 정보 댓글 경험치',
-    member.includes('경험치 100=Lv.1, 200=Lv.2, 400=Lv.3이고') && member.includes('주관식 정보 댓글에서만 쌓이고'));
+  check('회원증: 용어 안내 100=Lv.1, 200=Lv.2, 400=Lv.3 + 경험치 적립 경로(댓글 삭제)',
+    member.includes('경험치 100=Lv.1, 200=Lv.2, 400=Lv.3이고') && member.includes('설문 1~6단계·적립코드·동료 초대에서만 쌓이고') && !member.includes('댓글'));
 }
 
 // ── 2. 스토어 LEVEL3_REQUIRED + 카탈로그 프리뷰 Lv.3 ────────────────────────────
@@ -112,11 +112,11 @@ function extractFunction(src, name) {
   }
 }
 
-// ── 3. REASON_LABELS.SUBJECTIVE_COMMENT ────────────────────────────────────────
+// ── 3. REASON_LABELS.SUBJECTIVE_COMMENT 제거 (v2.02.37c 로컬 배치 40차 · Lv.3 댓글 삭제) ─────────
 {
-  check('회원증 REASON_LABELS: SUBJECTIVE_COMMENT 라벨', mcJs.includes("SUBJECTIVE_COMMENT: '역대 주관식 정보 댓글 보상',"));
-  check('포인트 위젯 REASON_LABELS: SUBJECTIVE_COMMENT 라벨', pointsJs.includes("SUBJECTIVE_COMMENT: '역대 주관식 정보 댓글 보상',"));
-  check('REASON_LABELS 정의 파일 두 곳 모두 반영(회원증·포인트 위젯)', (mcJs.match(/SUBJECTIVE_COMMENT/g) || []).length === 1 && (pointsJs.match(/SUBJECTIVE_COMMENT/g) || []).length === 1);
+  check('회원증 REASON_LABELS: SUBJECTIVE_COMMENT 라벨 삭제', !mcJs.includes('SUBJECTIVE_COMMENT') && !mcJs.includes('역대 주관식 정보 댓글 보상'));
+  check('포인트 위젯 REASON_LABELS: SUBJECTIVE_COMMENT 라벨 삭제', !pointsJs.includes('SUBJECTIVE_COMMENT') && !pointsJs.includes('역대 주관식 정보 댓글 보상'));
+  check('두 파일 모두 댓글 보상 라벨 0건', (mcJs.match(/SUBJECTIVE_COMMENT/g) || []).length === 0 && (pointsJs.match(/SUBJECTIVE_COMMENT/g) || []).length === 0);
 }
 
 // ── 4. 위젯 JS 번역투 8건 + 받침 이에요/예요 + HUD_LV3_OPEN ─────────────────────
@@ -158,28 +158,27 @@ function extractFunction(src, name) {
   }
 }
 
-// ── 5. 캐시 키 20261228-v202233b ──────────────────────────────────────────────
+// ── 5. 캐시 키 (v2.02.37c 배치 40차 현행) ──────────────────────────────────────
 {
-  const KEY = '20261228-v202233b';
-  const NEW = '20261228-v202233c'; // v2.02.33c(배치 34차): 회원증 JS·스토어 JS/CSS 키만 올림
-  // v2.02.31d(2026-12-28): 볼리 위젯 로더만 20261228-v202231d 로 올렸다(승급 인증 유지·옛 초대링크 잠금·토스 「종료하기」 통일). 나머지 6종은 v202231a 유지.
-  // v2.02.33a 로컬 배치 32차: 위젯 로더 키를 20261228-v202233b 로 올렸다.
-  const WKEY = '20261228-v202233b';
-  const widgetPages = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + WKEY));
+  const KEY = '20261230-v202237c'; // v2.02.37c(배치 40차): 위젯·회원증 JS·스토어 JS·포인트 위젯 키를 올림
+  const MCC = '20261228-v202233e'; // 회원증 CSS는 이번 배치에서 변경 없음
+  const SKEY = '20261228-v202233c'; // 스토어 CSS 유지
+  const CAT = '20261228-v202233b'; // 카탈로그 유지
+  const widgetPages = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + KEY));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d'));
-  check('위젯 스크립트 키 ' + WKEY + ' 45쪽 · 옛 키 잔존 0', widgetPages.length === 45 && widgetOld.length === 0, { n: widgetPages.length, old: widgetOld.length });
-  check('위젯 내 CSS 키는 유지(20261227-v202230d)', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233e'));
-  check('member-card.html: 회원증 CSS·JS(NEW)·카탈로그·위젯 키',
-    memberRaw.includes('styles/beagu-member-card-v1.css?v=' + KEY) && memberRaw.includes('js/beagu-member-card-v1.js?v=' + NEW) &&
-    memberRaw.includes('js/beagu-store-catalog-v1.js?v=' + KEY) && memberRaw.includes('js/beagu-bolly-widget-v1.js?v=' + WKEY));
-  check('store.html: 회원증 CSS·스토어 CSS(NEW)·JS(NEW)·카탈로그·위젯 키',
-    storeHtml.includes('styles/beagu-member-card-v1.css?v=' + KEY) && storeHtml.includes('styles/beagu-store-v1.css?v=' + NEW) &&
-    storeHtml.includes('js/beagu-store-v1.js?v=' + NEW) && storeHtml.includes('js/beagu-store-catalog-v1.js?v=' + KEY) &&
-    storeHtml.includes('js/beagu-bolly-widget-v1.js?v=' + WKEY));
+  check('위젯 스크립트 키 ' + KEY + ' 45쪽 · 옛 키 잔존 0', widgetPages.length === 45 && widgetOld.length === 0, { n: widgetPages.length, old: widgetOld.length });
+  check('위젯 내 CSS 키 20261230-v202237g(배치 44차)', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261230-v202237g'));
+  check('member-card.html: 회원증 CSS·JS·카탈로그·위젯 키',
+    memberRaw.includes('styles/beagu-member-card-v1.css?v=' + MCC) && memberRaw.includes('js/beagu-member-card-v1.js?v=' + KEY) &&
+    memberRaw.includes('js/beagu-store-catalog-v1.js?v=' + CAT) && memberRaw.includes('js/beagu-bolly-widget-v1.js?v=' + KEY));
+  check('store.html: 회원증 CSS·스토어 CSS·JS·카탈로그·위젯 키',
+    storeHtml.includes('styles/beagu-member-card-v1.css?v=' + MCC) && storeHtml.includes('styles/beagu-store-v1.css?v=' + SKEY) &&
+    storeHtml.includes('js/beagu-store-v1.js?v=' + KEY) && storeHtml.includes('js/beagu-store-catalog-v1.js?v=' + CAT) &&
+    storeHtml.includes('js/beagu-bolly-widget-v1.js?v=' + KEY));
   check('levels.html: 포인트 위젯 키 ' + KEY, levelsHtml.includes('js/beagu-points-widget-v1.js?v=' + KEY));
-  check('helper 복원 규칙: 새 키 7종(배치34 NEW 3종 포함)을 이전 키로 되돌린다',
-    ['js/beagu-bolly-widget-v1.js?v=' + WKEY, 'js/beagu-store-v1.js?v=' + NEW, 'js/beagu-store-catalog-v1.js?v=' + KEY,
-      'js/beagu-member-card-v1.js?v=' + NEW, 'styles/beagu-member-card-v1.css?v=' + KEY, 'styles/beagu-store-v1.css?v=' + NEW,
+  check('helper 복원 규칙: 새 키를 이전 키로 되돌린다',
+    ['js/beagu-bolly-widget-v1.js?v=' + KEY, 'js/beagu-store-v1.js?v=' + KEY, 'js/beagu-store-catalog-v1.js?v=' + CAT,
+      'js/beagu-member-card-v1.js?v=' + KEY, 'styles/beagu-store-v1.css?v=' + SKEY,
       'js/beagu-points-widget-v1.js?v=' + KEY].every((k) => helper.includes(k)));
 }
 

@@ -1,6 +1,6 @@
 // Auto-synced from supabase/functions/_shared/questionnaire-2026.mjs
 // v2.01.60: 자체설문 UI용 — 안내문 축약, Q14~Q17 스펙트럼 라벨, Q45 체크박스 그리드(DB 카탈로그와 동일), 보기 이모지.
-// Q51은 비공개 주관식(5스테이지 「현장의 목소리」) 문항으로 공개 카탈로그(questionnaire-2026.mjs)에 없다.
+// Q51은 비공개 주관식(6스테이지 「현장의 목소리」) 문항으로 공개 카탈로그(questionnaire-2026.mjs)에 없다.
 // v2.02.28k: Q45 ⑪⑫ 행 라벨을 DB 카탈로그(questionnaire-2026.mjs)와 같은 「와이파이(…)」 표현으로 맞췄다.
 export const SURVEY_CATALOG = {
   "Q01": {
@@ -1121,7 +1121,7 @@ export const SURVEY_CATALOG = {
     "options": [],
     "rows": [],
     "columns": [],
-    "description": "5단계 현장의 목소리 주관식입니다. 비공개로 보관돼요. 30자 이상이면 +30개, 100자 이상 구체적 맥락이면 +70개, 250자 이상 사례·원인·조언이 담기면 최대 +120개. 건너뛰어도 됩니다.",
+    "description": "6단계 현장의 목소리 주관식입니다. 비공개로 보관돼요. 30자 이상이면 +30개, 100자 이상 구체적 맥락이면 +70개, 250자 이상 사례·원인·조언이 담기면 최대 +120개. 건너뛰어도 됩니다.",
     "optional": true,
     "private": true,
     "max_length": 2000

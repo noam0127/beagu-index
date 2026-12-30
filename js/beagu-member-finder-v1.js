@@ -48,10 +48,14 @@
     '.beagu-mf-links{display:flex;flex-wrap:wrap;gap:8px}',
     '.beagu-mf-links a{font-size:12.5px;font-weight:800;color:#18499b;text-decoration:underline}',
     '.beagu-mf-fine{margin:0;font-size:11.5px;line-height:1.5;color:#5b6b84;word-break:keep-all}',
+    // v2.02.37f(로컬 배치 43차): '2학기'·'3월'처럼 넓게 적었을 때만 열리는 참여 주차 질문 상자
+    '.beagu-mf-week{display:grid;gap:6px;padding:10px;border-radius:11px;border:1.5px solid #b9cdee;background:#fff}',
+    '.beagu-mf-week[hidden]{display:none!important}',
+    '.beagu-mf-week .beagu-mf-btn{min-height:40px;padding:8px 12px;font-size:13px;background:#fff;color:#18499b;border-color:#b9cdee}',
     '@media (max-width:360px){.beagu-mf-tab{font-size:11px}}'
   ].join('\n');
 
-  var dialog = null, lastFocus = null, busy = false;
+  var dialog = null, lastFocus = null, busy = false, weekAsked = false;
   var els = {};
 
   function ensureStyle() {
@@ -107,7 +111,13 @@
           '<div class="beagu-mf-pane" id="beaguMfPaneSchool" role="tabpanel" aria-labelledby="beaguMfTabSchool" hidden>' +
             '<p><b>③ 참여 학교·시기 — 새 Lv.2 회원번호 발급</b><br>적립코드를 잊었거나 <b>배구지수웹 설문</b>에 참여하셨다면, 참여한 학교와 시기를 적어 볼리에게 물어보세요. 확인해서 <b>새 Lv.2 회원번호를 발급</b>해 드려요. (기존 번호를 찾는 것이 아니라 새로 발급해요.)</p>' +
             '<label for="beaguMfSchool">참여 학교<input id="beaguMfSchool" type="text" autocomplete="off" maxlength="80" placeholder="예: 서울 OO초등학교"></label>' +
-            '<label for="beaguMfWhen">참여 시기<input id="beaguMfWhen" type="text" autocomplete="off" maxlength="60" placeholder="예: 2025년 3월 · 지난 학기"></label>' +
+            '<label for="beaguMfWhen">참여 시기<input id="beaguMfWhen" type="text" autocomplete="off" maxlength="60" placeholder="예: 2025년 3월 · 3월 둘째 주 · 지난 학기"></label>' +
+            '<p class="beagu-mf-fine" id="beaguMfWhenHint">대략적인 참여 주차(예: ○월 ○째 주)라도 함께 적어 주세요.</p>' +
+            // v2.02.37f(로컬 배치 43차): '2학기'·'3월'처럼 넓게 적었을 때만 열리는 참여 주차 질문 상자
+            '<div class="beagu-mf-week" id="beaguMfWeekBox" hidden>' +
+              '<label for="beaguMfWeek">대략 몇 월 몇째 주쯤 참여하셨나요? (기억나지 않으시면 \'모름\'을 입력해 주세요)<input id="beaguMfWeek" type="text" autocomplete="off" maxlength="30" placeholder="예: 3월 둘째 주 · 모름"></label>' +
+              '<button type="button" class="beagu-mf-btn" id="beaguMfWeekUnknown" aria-label="기억나지 않아요 — 모름으로 답하기">모름</button>' +
+            '</div>' +
             '<button type="button" class="beagu-mf-btn" id="beaguMfSchoolSubmit">볼리에게 물어보기</button>' +
             '<p class="beagu-mf-status" id="beaguMfSchoolStatus" role="status" aria-live="polite"></p>' +
           '</div>' +
@@ -119,6 +129,7 @@
       panes: { code: dialog.querySelector('#beaguMfPaneCode'), school: dialog.querySelector('#beaguMfPaneSchool'), legacy: dialog.querySelector('#beaguMfPaneLegacy') },
       code: dialog.querySelector('#beaguMfCode'), codeSubmit: dialog.querySelector('#beaguMfCodeSubmit'), codeStatus: dialog.querySelector('#beaguMfCodeStatus'), codeResult: dialog.querySelector('#beaguMfCodeResult'), codeLinks: dialog.querySelector('#beaguMfCodeLinks'),
       school: dialog.querySelector('#beaguMfSchool'), when: dialog.querySelector('#beaguMfWhen'), schoolSubmit: dialog.querySelector('#beaguMfSchoolSubmit'), schoolStatus: dialog.querySelector('#beaguMfSchoolStatus'),
+      weekBox: dialog.querySelector('#beaguMfWeekBox'), week: dialog.querySelector('#beaguMfWeek'), weekUnknown: dialog.querySelector('#beaguMfWeekUnknown'),
       legacy: dialog.querySelector('#beaguMfLegacy'), legacySubmit: dialog.querySelector('#beaguMfLegacySubmit'), legacyStatus: dialog.querySelector('#beaguMfLegacyStatus'), legacyResult: dialog.querySelector('#beaguMfLegacyResult')
     };
     dialog.querySelector('[data-mf-close]').addEventListener('click', close);
@@ -128,6 +139,8 @@
     els.tabs.legacy.addEventListener('click', function () { selectTab('legacy'); });
     els.codeSubmit.addEventListener('click', function () { void submitCode(); });
     els.schoolSubmit.addEventListener('click', function () { askBolly(); });
+    els.weekUnknown.addEventListener('click', function () { els.week.value = '모름'; askBolly(); });
+    els.week.addEventListener('keydown', function (e) { if (e.key === 'Enter') { if (e.isComposing || e.keyCode === 229) return; e.preventDefault(); askBolly(); } });
     els.legacySubmit.addEventListener('click', function () { void recoverLegacy(); });
     els.code.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); void submitCode(); } });
     els.legacy.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); void recoverLegacy(); } });
@@ -151,6 +164,8 @@
     build();
     lastFocus = doc.activeElement;
     dialog.hidden = false;
+    weekAsked = false;
+    if (els.weekBox) els.weekBox.hidden = true;
     selectTab(tab === 'school' || tab === 'legacy' ? tab : 'code');
     try { (doc.body || doc.documentElement).style.overflow = 'hidden'; } catch (_) {}
   }
@@ -259,12 +274,53 @@
     }
   }
 
+  /* v2.02.37f 로컬 배치 43차(2026-12-30): 참여 시기가 '2학기'·'3월'처럼 넓을 때 참여 주차를 폼에서 한 번 더 묻는다.
+   *  · lostDateNeedsWeek — 구체적인 날짜·주차·초/중/말·모름 표현이 없으면 true(질문 필요).
+   *  · lostWeekCombine — 원래 시기와 답한 주차를 합쳐 date_text(60자 제한, beagu-web-feedback-v1)로 보낸다. */
+  function lostDateNeedsWeek(text) {
+    var t = String(text || '').normalize('NFKC').replace(/\s+/g, ' ').trim();
+    if (!t) return false;
+    if (/\d{1,2}\s*일/.test(t)) return false;
+    if (/\d{4}\s*[.\-\/년]\s*\d{1,2}\s*[.\-\/월]\s*\d{1,2}/.test(t)) return false;
+    if (/(^|[^\d])\d{1,2}\s*[\/.]\s*\d{1,2}($|[^\d])/.test(t)) return false;
+    if (/(첫째|둘째|셋째|넷째|다섯째|마지막|\d{1,2})\s*째?\s*주/.test(t)) return false;
+    if (/주\s*차/.test(t)) return false;
+    if (/(월|학기)\s*(초|초순|초반|중|중순|중반|하순|말|끝)/.test(t)) return false;
+    if (/어제|오늘|그제|그저께|방금|최근|요즘|지난\s*주|이번\s*주|저번\s*주|전\s*주|\d{1,2}\s*(일|주|개월|달)\s*전|한\s*달\s*전/.test(t)) return false;
+    if (/모름|모르|기억\s*(?:이\s*)?(?:안|나지)|생각\s*(?:이\s*)?(?:안|나지)|잘\s*모르|없음/.test(t)) return false;
+    return true;
+  }
+  function lostWeekCombine(date, week) {
+    var base = String(date || '').trim();
+    var w = String(week || '').trim().slice(0, 24);
+    if (!w) return base.slice(0, 60);
+    var suffix = ' ' + w;
+    var room = Math.max(0, 60 - suffix.length);
+    return ((base.length > room ? base.slice(0, room).trim() : base) + suffix).trim();
+  }
+
   /* ② 적립코드를 잊었거나 배구지수웹 설문 참여 → 참여 학교·시기로 볼리 재발급 흐름 연결 */
   function askBolly() {
     if (!els.school) return;
     var school = String(els.school.value || '').trim();
     var when = String(els.when.value || '').trim();
     if (school.length < 2) { setStatus(els.schoolStatus, '참여한 학교 이름을 두 글자 이상 적어 주세요.', true); return; }
+    // v2.02.37f(로컬 배치 43차): '2학기'·'3월'처럼 넓게 적었으면 제출을 한 번 멈추고 참여 주차를 묻는다(답은 date_text에 함께 저장).
+    var needWeek = lostDateNeedsWeek(when);
+    if (!needWeek) { weekAsked = false; els.weekBox.hidden = true; }
+    if (needWeek && !weekAsked) {
+      weekAsked = true;
+      els.weekBox.hidden = false;
+      setStatus(els.schoolStatus, '대략적인 참여 주차를 한 번만 더 여쭤볼게요.', false);
+      try { els.week.focus(); } catch (_) {}
+      try { els.weekBox.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+      return;
+    }
+    if (needWeek) {
+      var week = String(els.week.value || '').trim();
+      if (!week) { setStatus(els.schoolStatus, "대략적으로라도 참여한 주차를 적어 주시거나 '모름'을 눌러 주세요.", true); try { els.week.focus(); } catch (_) {} return; }
+      when = lostWeekCombine(when, week);
+    }
     setStatus(els.schoolStatus, '', false);
     var question = '회원번호를 잃어버렸어요. 참여 학교: ' + school + (when ? ', 참여 시기: ' + when : '');
     close();

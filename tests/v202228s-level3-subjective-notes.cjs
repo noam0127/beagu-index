@@ -1,6 +1,6 @@
 'use strict';
 /*
- * v2.02.28s — 레벨 3(경험치 400 EXP) · 학교 상세 하단 「역대 주관식 정보」와 댓글 계약 검증
+ * v2.02.28s — 레벨 3(경험치 400 EXP) · 학교 상세 하단 「역대 주관식 정보」 계약 검증 (v2.02.37c 배치 40차: 댓글 삭제 반영)
  * (브라우저·네트워크 없음, 정적 + 모듈 로드)
  *  1) SQL 초안: lv3_threshold 400 · point_level_from_total_v1 0/1/2/3 · SUBJECTIVE_COMMENT ·
  *     네온(카드 네온 스매시) Lv.3 해금 · 주관식 요약/댓글 테이블·RPC·보상 상한
@@ -36,7 +36,7 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
     check('신원 유추 필터(Edge): 연령·성별·가족·종교·출신·정치·건강·외모 패턴(#54271)', helper.includes("{ key: 'age', re:") && helper.includes("{ key: 'gender', re:") && helper.includes("{ key: 'family', re:") && helper.includes("{ key: 'religion', re:") && helper.includes("{ key: 'origin', re:") && helper.includes("{ key: 'politics', re:") && helper.includes("{ key: 'health', re:") && helper.includes("{ key: 'looks', re:") && helper.includes('어린(?!이집)'));
     check('신원 유추 필터(SQL): 같은 규칙이 school_note_sentence_ok_v1 에 있다', sql.includes('연령·성별·신원') && sql.includes('남교사|여교사') && sql.includes('출신|동문|모교') && sql.includes('병원|진단|질환') && sql.includes('어린(?!이집)'));
     check('신원 유추 필터: AI 요약 프롬프트에도 금지 항목 나열', helper.includes('연령·성별·신원을 유추할 수 있는 말은 남기지 않는다'));
-    check('댓글 안내문에 신원 표현 제외 한 줄', read('js/school-subjective-notes-v1.js').includes('나이·성별·신원을 짐작하게 하는 표현은 빼고 게시해요'));
+    check('댓글 안내문(신원 표현 제외 한 줄) 삭제 — 댓글 입력 UI·댓글 문구 0건', !read('js/school-subjective-notes-v1.js').includes('짐작하게 하는 표현') && !read('js/school-subjective-notes-v1.js').replace(/\/\*[\s\S]*?\*\//g,'').replace(/^\s*\/\/.*$/gm,'').includes('댓글'));
   }
   check('sql: 목록 RPC Lv.3 게이트 + 연도/문장만', sql.includes('public.beagu_school_subjective_notes_v1') && sql.includes("'LEVEL3_REQUIRED'") && sql.includes("jsonb_build_object('year', n.year, 'sentence', n.sentence)"));
   check('sql: 댓글 RPC 저장만·상한(하루 3·학교당 1)·최소 10자', sql.includes('public.beagu_school_subjective_comment_v1') && sql.includes("'subjective_comment_daily_limit', 3") && sql.includes("'subjective_comment_school_daily_limit', 1") && sql.includes("'subjective_comment_min_chars', 10") && sql.includes("'DUPLICATE_COMMENT'"));
@@ -62,18 +62,19 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
 // ── 3. 학교 상세 하단 웹 UI ─────────────────────────────────────────────────
 {
   const html = read('school-report.html');
-  check('school-report: 새 css/js 로드 + discovery 캐시 키 갱신', html.includes('styles/school-subjective-notes-v1.css?v=20261227-lv3a1') && html.includes('js/school-subjective-notes-v1.js?v=20261227-lv3a1') && html.includes('js/school-discovery-v1.js?v=nearby-lv3a1') && html.includes('styles/school-discovery-v1.css?v=nearby-lv3a1'));
-  check('search: discovery 캐시 키 갱신', read('search.html').includes('js/school-discovery-v1.js?v=nearby-lv3a1') && read('search-lv1.html').includes('js/school-discovery-v1.js?v=nearby-lv3a1'));
+  check('school-report: 열람 전용 css/js 로드(캐시 키 20261230-v202237c) + discovery 캐시 키 갱신', html.includes('styles/school-subjective-notes-v1.css?v=20261230-v202237c') && html.includes('js/school-subjective-notes-v1.js?v=20261230-v202237c') && html.includes('js/school-discovery-v1.js?v=20261228-v202233d') && html.includes('styles/school-discovery-v1.css?v=nearby-lv3a1'));
+  check('search: discovery 캐시 키 갱신', read('search.html').includes('js/school-discovery-v1.js?v=20261228-v202233d') && read('search-lv1.html').includes('js/school-discovery-v1.js?v=20261228-v202233d'));
   const js = read('js/school-subjective-notes-v1.js');
   const css = read('styles/school-subjective-notes-v1.css');
   check('notes js: 별도 파일 · 엔드포인트 beagu-school-subjective-v1', js.includes("functions/v1/beagu-school-subjective-v1") && js.includes("SECTION_ID = 'reportSchoolNotes'"));
   check('notes js: 한 줄 형식 「연도 - 요약」', js.includes("el('span', 'school-notes-year', String(item.year))") && js.includes("el('span', 'school-notes-dash', ' - ')") && js.includes("el('span', 'school-notes-sentence', item.sentence)") && js.includes("text: year + ' - ' + sentence"));
-  check('notes js: 안내 한 줄(자연스러운 한국어)', js.includes('남긴 내용은 먼저 저장한 뒤 AI가 요약하고 검토해서 게시해요.') && !js.includes('하게 됩니다') && !js.includes('바랍니다'));
-  check('notes js: Lv.3 잠금 안내 + 레벨업 안내 링크', js.includes('역대 주관식 정보와 댓글은 Lv.3부터 볼 수 있어요.') && js.includes('lockLink.href = \'levels.html\'') && js.includes("'LEVEL3_REQUIRED'"));
+  const jsCode = js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  check('notes js: 댓글 입력 폼·제출·댓글 보상 안내 전면 삭제', !jsCode.includes('school-notes-form') && !jsCode.includes('schoolNotesText') && !jsCode.includes('schoolNotesYear') && !jsCode.includes('school-notes-submit') && !jsCode.includes('school-notes-notice') && !jsCode.includes('submitComment') && !jsCode.includes('댓글') && !jsCode.includes("post('comment'"));
+  check('notes js: Lv.3 잠금 안내(댓글 없음) + 레벨업 안내 링크', js.includes('역대 주관식 정보는 Lv.3부터 볼 수 있어요.') && js.includes('lockLink.href = \'levels.html\'') && js.includes("'LEVEL3_REQUIRED'"));
   check('notes js: 서버 게이팅 응답 + 미배포/실패 폴백(안내만)', js.includes("parsed.error === 'LEVEL3_REQUIRED'") && js.includes('res.status === 404') && js.includes('지금은 역대 주관식 정보를 불러올 수 없어요. 잠시 뒤 다시 확인해 주세요.'));
   check('notes js: 전송은 textContent 만(innerHTML 없음)', !js.includes('innerHTML') && js.includes('textContent'));
-  check('notes js: 댓글 요청 {action:comment, schoolId, year, text} · X-Beagu-Session', js.includes("post('comment', { schoolId: id, year: Number(ui.yearSelect.value), text: text }, tk)") && js.includes("'X-Beagu-Session': tk"));
-  check('notes css: 연도 작은 회색 배지 · 한 줄 말줄임 · 안내 문구', css.includes('.school-notes-year {') && css.includes('text-overflow: ellipsis') && css.includes('white-space: nowrap') && css.includes('.school-notes-notice {') && !css.includes('list-style: disc'));
+  check('notes js: list 요청만 존재 · X-Beagu-Session', js.includes("post('list', { schoolId: id }, tk)") && js.includes("'X-Beagu-Session': tk") && (js.match(/post\('/g) || []).length === 1);
+  check('notes css: 연도 작은 회색 배지 · 한 줄 말줄임 · 댓글 폼 스타일 없음', css.includes('.school-notes-year {') && css.includes('text-overflow: ellipsis') && css.includes('white-space: nowrap') && !css.includes('.school-notes-form') && !css.includes('.school-notes-notice') && !css.includes('.school-notes-submit') && !css.includes('list-style: disc'));
   const mod = require('../js/school-subjective-notes-v1.js');
   const line = mod.formatLine({ year: 2026, sentence: '방학 중에도 출근하는 교사가 많다는 응답이 있었어요.' });
   check('notes: formatLine → 「연도 - 요약」', line && line.text === '2026 - 방학 중에도 출근하는 교사가 많다는 응답이 있었어요.');
@@ -83,7 +84,18 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
   const listPayload = mod.parseListPayload({ ok: true, items: [{ year: 2025, sentence: '업무 분장이 자주 바뀐다는 응답이 있었어요.' }, { year: 2026, sentence: '방학 중 출근이 많다는 응답이 있었어요.' }] });
   check('notes: parseListPayload 최신 연도 정렬', listPayload.ok === true && listPayload.items[0].year === 2026 && listPayload.items[1].year === 2025);
   const lock = mod.lockCopy(2, 400, 260);
-  check('notes: lockCopy 레벨업 안내', lock.title.includes('Lv.3부터') && lock.sub.includes('140') && lock.sub.includes('남았어요'));
+  check('notes: lockCopy 레벨업 안내(댓글 없음)', lock.title.includes('Lv.3부터') && lock.sub.includes('140') && lock.sub.includes('남았어요') && !lock.title.includes('댓글') && !lock.sub.includes('댓글'));
+}
+
+// ── 3b. Edge: 댓글 액션 410 Gone (v2.02.37c) ────────────────────────────────
+{
+  const edge = read('supabase/functions/beagu-school-subjective-v1/index.ts');
+  check('edge: comment 액션은 410 Gone COMMENT_DISABLED 로 즉시 종료', /if \(action === 'comment'\) return send\(\{ ok: false, error: 'COMMENT_DISABLED' \}, 410, origin\);/.test(edge));
+  check('edge: 댓글 저장·AI 요약·보상 RPC 호출 없음', !edge.includes('beagu_school_subjective_comment_v1') && !edge.includes('beagu_school_subjective_finalize_v1') && !edge.includes('summarize(') && !edge.includes('callAi(') && !edge.includes('GEMINI_API_KEY'));
+  check('edge: list 액션은 그대로 (Lv.3 열람)', edge.includes("if (action === 'list')") && edge.includes("admin.rpc('beagu_school_subjective_notes_v1'"));
+  check('edge: 댓글 기능 폐쇄 명시', edge.includes('COMMENT_DISABLED') && edge.includes('댓글 달기 기능 삭제'));
+  const sqlNoComment = read('supabase/migrations/20261227110000_level3_exp_400_school_subjective_v1.sql').replace(/^\s*--.*$/gm, '');
+  check('sql: school_subjective_comments_v1 테이블 정의는 유지(실행 DROP 없음)', sqlNoComment.includes('beagu_private.school_subjective_comments_v1') && !/drop table[^;]*school_subjective_comments_v1/i.test(sqlNoComment));
 }
 
 // ── 4. 레벨 표기 Lv.0/1/2/3 ────────────────────────────────────────────────
@@ -91,15 +103,16 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
   const levels = read('levels.html');
   check('levels: 400 EXP · Lv.3 마일스톤 + Lv.3 카드 + 개발 중 제거', levels.includes('<span>400 EXP · Lv.3</span>') && levels.includes('data-tier="3"') && levels.includes('경험치(EXP) 400') && !levels.includes('LEVEL 3 · 개발 중'));
   check('levels: 기존 Lv.0~2 안내 유지', levels.includes('data-tier="0"') && levels.includes('data-tier="1"') && levels.includes('data-tier="2"') && levels.includes('<span>100 EXP · Lv.1</span>') && levels.includes('<span>200 EXP · Lv.2</span>') && levels.includes('설문 1스테이지 없이 게임·체류 배구공만 모으면 Lv.1은 열리지 않아요'));
-  check('levels: Lv.3 혜택(네온·역대 주관식·댓글 보상)', levels.includes('네온 스매시') && levels.includes('역대 주관식 정보') && levels.includes('경험치(EXP) +20 · 배구공 +20'));
+  check('levels: Lv.3 혜택(네온·역대 주관식 정보) — 댓글 보상·댓글 작성 문구 0건', levels.includes('네온 스매시') && levels.includes('역대 주관식 정보') && !levels.includes('댓글') && !levels.includes('경험치(EXP) +20 · 배구공 +20'));
   const guide = read('guide-levels.html');
-  check('guide-levels: Lv.3 행 갱신(개발 예정 제거)', guide.includes('<td>네온과 현장의 기록</td>') && guide.includes('경험치(EXP) 400') && !guide.includes('<td>개발 예정</td>'));
+  check('guide-levels: Lv.3 행 갱신(개발 예정 제거 · 댓글 문구 없음)', guide.includes('<td>내게 맞는 배구지수</td>') && guide.includes('경험치(EXP) 400') && !guide.includes('<td>개발 예정</td>') && !guide.includes('댓글'));
   const state = read('js/beagu-level-state-v1.js');
   check('level-state: expLevel 로만 Lv.3 표시 · 기존 INVALID_LEVEL 검증 유지', state.includes('indicator.dataset.expLevel=String(') && state.includes("expLevel>=3?3:accountLevel") && state.includes("if(![0,1,2].includes(result?.level)||(result.level===0&&(result.authKind!=='personal'||!/^[-a-f0-9]{36}$/i.test(result.memberId||''))))throw Error('INVALID_LEVEL');"));
   const lg = read('js/beagu-level-guide-v1.js');
-  check('level-guide: tier 3 · expLevel 반영', lg.includes('/^[0-3]$/.test(raw)') && lg.includes('indicator.dataset.expLevel') && lg.includes('Lv.3 전용 역대 주관식 정보·댓글과 네온 회원증 디자인(네온 스매시)을 이용할 수 있습니다.'));
+  check('level-guide: tier 3 · expLevel 반영(댓글 없음)', lg.includes('/^[0-3]$/.test(raw)') && lg.includes('indicator.dataset.expLevel') && lg.includes('Lv.3 전용 역대 주관식 정보와 네온 회원증 디자인(네온 스매시)을 이용할 수 있습니다.') && !lg.includes('댓글'));
+  check('guide/about/release-policy/member-card: 댓글 문구 0건', ['guide-levels.html','about.html','release-policy.html','member-card.html'].every(p => !read(p).includes('댓글')));
   const agents = read('agents/levels.md');
-  check('agents/levels: 400 EXP · 역대 주관식 정보 반영', agents.includes('400') && agents.includes('역대 주관식 정보') && agents.includes('네온'));
+  check('agents/levels: 400 EXP · 역대 주관식 정보 반영(댓글 없음)', agents.includes('400') && agents.includes('역대 주관식 정보') && agents.includes('네온') && !agents.includes('댓글'));
 }
 
 console.log('PASS v202228s level3 + school subjective notes (' + passed + ' checks)');

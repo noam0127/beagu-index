@@ -1,4 +1,4 @@
-/* v2.02.05 · 상시 볼리 위젯 — 회원증·웹 불편 문의 접수 특화 미니 채팅창
+/* v2.02.37g · 상시 볼리 위젯 — 회원증·웹 불편 문의 접수 특화 미니 채팅창
  * z-index 880: 레벨 배지(900)·모달(5000~6000)·dialog top layer 아래. dialog가 열리면 스크립트가 inert 처리. */
 .beagu-bw-root{position:fixed;inset:0;z-index:880;pointer-events:none;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.5;color:#17325c;text-align:left}
 .beagu-bw-root *{box-sizing:border-box}
@@ -295,12 +295,20 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
 /* ① 눈 깜빡임 — 가만히 있어도 주기적으로 자연스럽게 깜빡인다 */
 .bw-eye,.bolly-eye{transform-box:fill-box;transform-origin:center;animation:beaguBwBlink 4.2s ease-in-out infinite}
 @keyframes beaguBwBlink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}96.5%{transform:scaleY(1)}}
-/* ① 생각 중 노트북 — 생각 중(root.is-thinking)일 때만 펼쳐 보인다 */
+/* ① 노트북(피클식 구도 · v2.02.37g): 비서 볼리(FAB)는 대기·생각 중 모두 노트북 뒤에서 눈·안경만 빼꼼히 내민다.
+   작은 대화 아바타(.beagu-bw-avatar)에는 노트북을 그리지 않고, 머리 아바타는 생각 중에만 보여 준다.
+   스토어·인벤토리·볼리 디자인·아바타 고르기의 스킨 미리보기에도 같은 구도를 보여 준다. */
 .bolly-laptop{display:none}
-.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-laptop,
-.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-laptop{display:block}
+.beagu-bw-fabbox .bolly-laptop,
+.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-laptop,
+.beagu-store-bolly-preview .bolly-laptop,
+.beagu-store-inventory-preview .bolly-laptop,
+.beagu-bolly-pick-art .bolly-laptop,
+.beagu-bw-design-face .bolly-laptop{display:block}
 .beagu-bw-avatar .bolly-laptop{display:none!important}
-.beagu-bw-laptop-inner{transform-box:fill-box;transform-origin:50% 100%;animation:beaguBwLaptopBob .9s ease-in-out infinite}
+.beagu-bw-laptop-inner{transform-box:fill-box;transform-origin:50% 100%}
+.beagu-bw-root.is-thinking .beagu-bw-fabbox .beagu-bw-laptop-inner,
+.beagu-bw-root.is-thinking .beagu-bw-head-avatar .beagu-bw-laptop-inner{animation:beaguBwLaptopBob .5s ease-in-out infinite}
 @keyframes beaguBwLaptopBob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-1.6px) rotate(1.5deg)}}
 .beagu-bw-code-line,.bolly-code-line{opacity:.35}
 /* v2.02.33e(석담님 지시 #2608): 위젯 말풍선 대기 점(…) · 토스 중 칩 잠금 */

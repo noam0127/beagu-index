@@ -19,16 +19,16 @@ const htmlFiles = fs.readdirSync(ROOT).filter(f => f.endsWith('.html'));
   const css = read('styles/beagu-bolly-widget-v1.css');
   const w = read('js/beagu-bolly-widget-v1.js');
   check('위젯 CSS: 눈 깜빡임 .bw-eye/.bolly-eye + @keyframes beaguBwBlink', css.includes('.bw-eye,.bolly-eye{transform-box:fill-box;transform-origin:center;animation:beaguBwBlink 4.2s ease-in-out infinite}') && css.includes('@keyframes beaguBwBlink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}96.5%{transform:scaleY(1)}}'));
-  check('위젯 CSS: .bolly-laptop 기본 숨김 · is-thinking 일 때 FAB/머리에서 펼침', css.includes('.bolly-laptop{display:none}') && css.includes('.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-laptop,') && css.includes('.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-laptop{display:block}') && css.includes('.beagu-bw-avatar .bolly-laptop{display:none!important}'));
-  check('위젯 CSS: 노트북 흔들림·타이핑 미세 애니메이션', css.includes('@keyframes beaguBwLaptopBob') && css.includes('.beagu-bw-laptop-inner{transform-box:fill-box;transform-origin:50% 100%;animation:beaguBwLaptopBob .9s ease-in-out infinite}') && css.includes('@keyframes beaguBwTyping') && css.includes('.beagu-bw-root.is-thinking .beagu-bw-code-line{animation:beaguBwTyping .6s steps(1) infinite}'));
-  check('위젯 JS: MASCOT·MASCOT_MINI 에 .bw-eye 눈 그룹', (w.match(/<g class="bw-eye">/g) || []).length >= 4);
-  check('위젯 JS: MASCOT·MASCOT_MINI 에 생각 중 노트북(LAPTOP_SVG: bolly-laptop + beagu-bw-laptop-inner + 코드 줄)', w.includes('const LAPTOP_SVG = `<g class="bolly-laptop"') && w.includes('class="beagu-bw-laptop-inner"') && w.includes('beagu-bw-code-line b1') && w.includes('${LAPTOP_SVG}'));
+  check('위젯 CSS: .bolly-laptop 기본 숨김 · FAB 는 늘 · 머리 아바타는 is-thinking 일 때 펼침(배치 44차: 피클식 노트북)', css.includes('.bolly-laptop{display:none}') && css.includes('.beagu-bw-fabbox .bolly-laptop,') && css.includes('.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-laptop,') && css.includes('.beagu-bw-avatar .bolly-laptop{display:none!important}'));
+  check('위젯 CSS: 노트북 흔들림·타이핑 미세 애니메이션', css.includes('@keyframes beaguBwLaptopBob') && css.includes('.beagu-bw-laptop-inner{transform-box:fill-box;transform-origin:50% 100%}') && css.includes('.beagu-bw-root.is-thinking .beagu-bw-fabbox .beagu-bw-laptop-inner,') && css.includes('{animation:beaguBwLaptopBob .5s ease-in-out infinite}') && css.includes('@keyframes beaguBwTyping') && css.includes('.beagu-bw-root.is-thinking .beagu-bw-code-line{animation:beaguBwTyping .6s steps(1) infinite}'));
+  check('위젯 JS: MASCOT·MASCOT_MINI 에 눈 그룹(.bw-eye/.bolly-eye) — 배치 44차 MASCOT 은 스킨과 같은 .bolly-eye', (w.match(/<g class="(bw-eye|bolly-eye)">/g) || []).length >= 2);
+  check('위젯 JS: MASCOT·MASCOT_MINI 에 피클식 노트북(LAPTOP_SVG: bolly-laptop + beagu-bw-laptop-inner bolly-laptop-inner + 키보드 줄 3개)', w.includes('const LAPTOP_SVG = `<g class="bolly-laptop"') && w.includes('class="beagu-bw-laptop-inner bolly-laptop-inner"') && w.includes('beagu-bw-code-line bolly-code-line b1') && w.includes('${LAPTOP_SVG}'));
 }
 
 // ── ①·② 기본 AI 대화창 school-qa.html · index.html ──────────────────────────
 for (const page of ['school-qa.html', 'index.html']) {
   const h = read(page);
-  check(page + ': face-hello·face-think 에 .bolly-eye 그룹', h.includes('<g id="face-hello">\n  <g class="bolly-eye">') && h.includes('<g id="face-think">\n  <g class="bolly-eye">'));
+  check(page + ': face-hello·face-think 에 .bolly-eye 그룹 + 안경(배치 44차)', h.includes('<g id="face-hello">') && h.includes('<g id="face-think">') && h.includes('class="bolly-eye"') && h.includes('class="bolly-glasses"'));
   check(page + ': @keyframes bolly-blink + .bolly-eye 애니메이션', h.includes('@keyframes bolly-blink') && h.includes('.bolly-eye { transform-box: fill-box; transform-origin: center; animation: bolly-blink 4.4s ease-in-out infinite; }'));
   check(page + ': 아바타 SVG 에 bolly-laptop 그룹 + is-thinking/bolly-thinking 표시 규칙', h.includes('<use id="bolly-face" href="#face-hello"/><g class="bolly-laptop" aria-hidden="true">') && h.includes('.topbar.bolly-thinking .bolly-laptop, .topbar.is-thinking .bolly-laptop { display: block; }') && h.includes('@keyframes bolly-laptop-bob') && h.includes('@keyframes bolly-typing'));
   check(page + ': 볼리 바로 아래 1줄 상태 요약 #bolly-status (role=status · 기본 숨김)', h.includes('<div class="bolly-role">배구지수 AI</div>\n        <div class="bolly-status" id="bolly-status" role="status" aria-live="polite" hidden></div>') && h.includes('.bolly-status::before { content: "💭"') && h.includes('.bolly-status[hidden] { display: none; }'));
@@ -43,8 +43,8 @@ for (const page of ['school-qa.html', 'index.html']) {
 {
   const css = read('styles/beagu-bolly-widget-v1.css');
   const w = read('js/beagu-bolly-widget-v1.js');
-  check('위젯 JS: 스킨 모듈 키 20261228-v202232b 로더 + 회원번호 찾기 스크립트 지연 로더', w.includes("const FINDER_JS_SRC = SCRIPT_SRC") && w.includes("beagu-member-finder-v1.js?v=20261228-v202233b") && w.includes('function ensureMemberFinderScript()') && w.includes('function openMemberFinderWindow(tab)'));
-  check('위젯 CSS/JS 캐시 키 20261228-v202232b', w.includes("styles/beagu-bolly-widget-v1.css?v=20261228-v202233e") && w.includes("'/styles/beagu-bolly-widget-v1.css?v=20261228-v202233e'") && !w.includes('beagu-bolly-widget-v1.css?v=20261228-v202232b\'') && !w.includes('beagu-bolly-widget-v1.css?v=20261228-v202232b"'));
+  check('위젯 JS: 스킨 모듈 키 20261228-v202232b 로더 + 회원번호 찾기 스크립트 지연 로더', w.includes("const FINDER_JS_SRC = SCRIPT_SRC") && w.includes("beagu-member-finder-v1.js?v=20261230-v202237c") && w.includes('function ensureMemberFinderScript()') && w.includes('function openMemberFinderWindow(tab)'));
+  check('위젯 CSS/JS 캐시 키 20261230-v202237g(배치 44차)', w.includes("styles/beagu-bolly-widget-v1.css?v=20261230-v202237g") && w.includes("'/styles/beagu-bolly-widget-v1.css?v=20261230-v202237g'") && !w.includes('beagu-bolly-widget-v1.css?v=20261228-v202232b\'') && !w.includes('beagu-bolly-widget-v1.css?v=20261228-v202232b"'));
 
   check('② 위젯: 패널 머리 바로 아래 .beagu-bw-status-line (role=status · 기본 숨김)', w.includes('<div class="beagu-bw-status-line" id="beaguBwStatusLine" role="status" aria-live="polite" hidden></div>\n      <div class="beagu-bw-body"') && css.includes('.beagu-bw-status-line{') && css.includes('.beagu-bw-status-line::before{content:"💭"') && css.includes('.beagu-bw-status-line[hidden]{display:none!important}'));
   check('② 위젯: THINK_STAGES 4단계 + startWidgetThinking/stopWidgetThinking', w.includes("const THINK_STAGES = [['생각 중이에요', 0], ['학교 기록을 찾고 있어요', 1500], ['사실과 예상을 구별하고 있어요', 4200], ['조금 더 걸리고 있어요', 9000]];") && w.includes('function startWidgetThinking(stages)') && w.includes('function stopWidgetThinking()') && w.includes("root.classList.add('is-thinking');") && w.includes("panel.classList.add('is-thinking');"));
@@ -70,23 +70,23 @@ for (const page of ['school-qa.html', 'index.html']) {
   check('⑤ 전용 창 ②: 기존 회원번호 찾기는 옛 초대링크+같은 기기일 때만', finder.includes('② 옛 초대링크 + 같은 기기 — 기존 회원번호 찾기') && finder.includes('설문에 응했던 이 기기·브라우저</b>에서, 그때 보냈던 옛 초대링크를 함께 입력할 때만 되찾을 수 있어요.') && finder.includes("DEVICE_MISMATCH = '설문에 응했던 기기와 브라우저로 접속해 주세요.'"));
   check('⑤ 전용 창 ③: 참여 학교·시기는 새 Lv.2 회원번호 발급임을 명확히', finder.includes('③ 참여 학교·시기 — 새 Lv.2 회원번호 발급') && finder.includes('확인해서 <b>새 Lv.2 회원번호를 발급</b>해 드려요. (기존 번호를 찾는 것이 아니라 새로 발급해요.)'));
   check('⑤ 전용 창 탭 순서 DOM: Code → Legacy → School', finder.indexOf('id="beaguMfTabCode"') < finder.indexOf('id="beaguMfTabLegacy"') && finder.indexOf('id="beaguMfTabLegacy"') < finder.indexOf('id="beaguMfTabSchool"'));
-  check('⑤ 로더 키: 공지 스크립트·home 팝업·위젯 모두 finder v=20261228-v202232b', read('js/beagu-home-notice-public-v1.js').includes('js/beagu-member-finder-v1.js?v=20261228-v202233b') && read('js/beagu-member-fix-popup-v1.js').includes("const FINDER_SRC = 'js/beagu-member-finder-v1.js?v=20261228-v202233b';"));
+  check('⑤ 로더 키: 공지 스크립트·home 팝업·위젯 모두 finder v=20261228-v202232b', read('js/beagu-home-notice-public-v1.js').includes('js/beagu-member-finder-v1.js?v=20261230-v202237c') && read('js/beagu-member-fix-popup-v1.js').includes("const FINDER_SRC = 'js/beagu-member-finder-v1.js?v=20261230-v202237c';"));
 }
 
 // ── 스킨 모듈(비기본 스킨도 깜빡임·노트북) ─────────────────────────────────
 {
   const skins = read('js/beagu-bolly-skins-v1.js');
-  check('스킨: 눈 .bolly-eye 그룹 + 생각 중 노트북 LAPTOP_SVG', skins.includes("return '<g class=\"bolly-eye\"><circle cx=\"47\" cy=\"59\" r=\"3.8\"") && skins.includes('var LAPTOP_SVG =') && skins.includes('ornament(s) + LAPTOP_SVG'));
+  check('스킨: 눈 .bolly-eye 그룹 + 안경 + 피클식 노트북(배치 44차)', skins.includes("return '<g class=\"bolly-eye\"><circle cx=\"47\" cy=\"54\" r=\"3.8\"") && skins.includes('function glasses(skin)') && skins.includes('function laptopSvg(lidFill, wrap)') && skins.includes("ornament(s) + laptopSvg('url(#bs-lid-' + s.id + ')')"));
   for (const p of ['school-qa.html', 'index.html', 'store.html', 'teacher-bolly-toss.html']) {
-    check(p + ': 스킨 로더 키 20261228-v202232b', read(p).includes('js/beagu-bolly-skins-v1.js?v=20261229-v202234a') && !read(p).includes('beagu-bolly-skins-v1.js?v=20261226-v202228'));
+    check(p + ': 스킨 로더 키 20261230-v202237g(배치 44차)', read(p).includes('js/beagu-bolly-skins-v1.js?v=20261230-v202237g') && !read(p).includes('beagu-bolly-skins-v1.js?v=20261226-v202228'));
   }
 }
 
 // ── 캐시 키 ───────────────────────────────────────────────────────────────
 {
-  const withWidget = htmlFiles.filter(f => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233e'));
-  const withNotice = htmlFiles.filter(f => read(f).includes('js/beagu-home-notice-public-v1.js?v=20261228-v202233d'));
-  check('캐시 키: 위젯 JS 로더 45쪽 · 공지 스크립트 40쪽 · home 팝업 1쪽(v202233 핫픽스)', withWidget.length === 45 && withNotice.length === 40 && read('home.html').includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202233b'), { withWidget: withWidget.length, withNotice: withNotice.length });
+  const withWidget = htmlFiles.filter(f => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261230-v202237c'));
+  const withNotice = htmlFiles.filter(f => read(f).includes('js/beagu-home-notice-public-v1.js?v=20261230-v202237c'));
+  check('캐시 키: 위젯 JS 로더 45쪽 · 공지 스크립트 40쪽 · home 팝업 1쪽(v202233 핫픽스)', withWidget.length === 45 && withNotice.length === 40 && read('home.html').includes('js/beagu-member-fix-popup-v1.js?v=20261230-v202237c'), { withWidget: withWidget.length, withNotice: withNotice.length });
   check('캐시 키: 옛 키(위젯 JS·공지·팝업) 남지 않음', !htmlFiles.some(f => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202232b"') || read(f).includes('js/beagu-home-notice-public-v1.js?v=20261228-v202232b"') || read(f).includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202233"') || read(f).includes('js/beagu-member-fix-popup-v1.js?v=20261228-v202232b"')));
 }
 

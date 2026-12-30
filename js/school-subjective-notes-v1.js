@@ -1,7 +1,8 @@
-/* v2.02.28s 레벨 3 · 학교 상세 하단 「역대 주관식 정보」와 댓글
+/* v2.02.37c 레벨 3 · 학교 상세 하단 「역대 주관식 정보」
  * - Lv.3(경험치 400 EXP) 전용. 서버(beagu-school-subjective-v1)가 권한을 판정하고, 웹은 안내만 담당한다.
  * - 목록 한 줄: 「연도 - (AI가 일반화한 한 문장)」. 원문·특정 어투·개인 유추 단서는 표시하지 않는다.
- * - 댓글은 먼저 저장된 뒤 AI가 요약·검토해 게시된다. API·데이터가 없으면 안내 문구만 보여 준다(안전한 폴백).
+ * - v2.02.37c(로컬 배치 40차 · 석담님 2026-12-30 지시 "레벨3 댓글 삭제"): 댓글 입력 폼·제출·보상 안내를 전면 삭제했다.
+ *   열람(목록)만 남긴다. API·데이터가 없으면 안내 문구만 보여 준다(안전한 폴백).
  * - 기존 school-discovery-v1.js · school-report.html 인라인 스크립트와 독립된 별도 파일. */
 (function () {
   'use strict';
@@ -40,17 +41,17 @@
   function lockCopy(level, threshold, expPoints) {
     var need = threshold > 0 ? threshold : DEFAULT_THRESHOLD;
     if (level === null || level === undefined) {
-      return { title: '역대 주관식 정보와 댓글은 Lv.3부터 볼 수 있어요.', sub: '경험치(EXP) ' + need + '을 모으면 Lv.3이 열려요.' };
+      return { title: '역대 주관식 정보는 Lv.3부터 볼 수 있어요.', sub: '경험치(EXP) ' + need + '을 모으면 Lv.3이 열려요.' };
     }
     if (level >= 1 && expPoints !== null && expPoints !== undefined) {
       var remain = Math.max(0, need - Number(expPoints));
       return {
-        title: '지금은 Lv.' + level + '이에요. 역대 주관식 정보와 댓글은 Lv.3부터 볼 수 있어요.',
+        title: '지금은 Lv.' + level + '이에요. 역대 주관식 정보는 Lv.3부터 볼 수 있어요.',
         sub: '지금 경험치(EXP) ' + Number(expPoints).toLocaleString('ko-KR') + ' · Lv.3까지 ' + remain.toLocaleString('ko-KR') + ' EXP 남았어요.'
       };
     }
     var lv = level >= 1 ? '지금은 Lv.' + level + '이에요. ' : '';
-    return { title: lv + '역대 주관식 정보와 댓글은 Lv.3부터 볼 수 있어요.', sub: '경험치(EXP) ' + need + '을 모으면 Lv.3이 열려요.' };
+    return { title: lv + '역대 주관식 정보는 Lv.3부터 볼 수 있어요.', sub: '경험치(EXP) ' + need + '을 모으면 Lv.3이 열려요.' };
   }
 
   // ── DOM ────────────────────────────────────────────────────────────────────
@@ -69,15 +70,8 @@
     var m = doc.getElementById('mainContent');
     return !!(m && !m.hidden);
   }
-  function badgeLevel() {
-    var b = doc.getElementById('beaguLevelState');
-    var exp = b ? Number(b.dataset.expLevel) : NaN;
-    if (Number.isInteger(exp) && exp >= 0) return exp;
-    var lv = b ? Number(b.dataset.level) : NaN;
-    return Number.isInteger(lv) && lv >= 0 ? lv : null;
-  }
 
-  var state = { schoolId: '', serial: 0, busy: false, section: null, dirty: 0 };
+  var state = { schoolId: '', serial: 0, section: null };
 
   function buildSection() {
     var section = el('section', 'school-notes');
@@ -105,45 +99,15 @@
     var list = el('ol', 'school-notes-list');
     list.id = 'schoolNotesList';
     list.setAttribute('aria-live', 'polite');
-    var empty = el('p', 'school-notes-empty', '아직 등록된 주관식 정보가 없어요. 이 학교의 첫 경험을 남겨 주세요.');
+    var empty = el('p', 'school-notes-empty', '아직 등록된 주관식 정보가 없어요.');
     empty.hidden = true;
     var status = el('p', 'school-notes-status');
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
 
-    var form = el('form', 'school-notes-form');
-    form.id = 'schoolNotesForm';
-    form.noValidate = true;
-    var label = el('label', 'school-notes-label', '이 학교에 다닌 경험 남기기');
-    label.setAttribute('for', 'schoolNotesText');
-    var textarea = el('textarea', 'school-notes-input');
-    textarea.id = 'schoolNotesText';
-    textarea.rows = 2;
-    textarea.maxLength = 400;
-    textarea.placeholder = '이 학교에 다닌 경험을 한두 문장으로 남겨 주세요.';
-    textarea.setAttribute('aria-describedby', 'schoolNotesNotice');
-    var row = el('div', 'school-notes-form-row');
-    var yearLabel = el('label', 'school-notes-year-label', '연도');
-    yearLabel.setAttribute('for', 'schoolNotesYear');
-    var yearSelect = el('select', 'school-notes-year');
-    yearSelect.id = 'schoolNotesYear';
-    var nowYear = new Date(Date.now() + 9 * 3600 * 1000).getUTCFullYear();
-    for (var y = nowYear; y >= 2023; y--) { var o = el('option', '', String(y)); o.value = String(y); yearSelect.append(o); }
-    var submit = el('button', 'school-notes-submit', '남기기');
-    submit.type = 'submit';
-    submit.id = 'schoolNotesSubmit';
-    row.append(yearLabel, yearSelect, submit);
-    var notice = el('p', 'school-notes-notice', '남긴 내용은 먼저 저장한 뒤 AI가 요약하고 검토해서 게시해요. 나이·성별·신원을 짐작하게 하는 표현은 빼고 게시해요.');
-    notice.id = 'schoolNotesNotice';
-    form.append(label, textarea, row, notice);
-
-    body.append(list, empty, status, form);
+    body.append(list, empty, status);
     section.append(head, locked, body);
-
-    section.addEventListener('submit', function (ev) {
-      if (ev.target === form) { ev.preventDefault(); void submitComment(); }
-    });
-    return { section: section, lockBadge: lockBadge, locked: locked, lockTitle: lockTitle, lockSub: lockSub, body: body, list: list, empty: empty, status: status, form: form, textarea: textarea, yearSelect: yearSelect, submit: submit };
+    return { section: section, lockBadge: lockBadge, locked: locked, lockTitle: lockTitle, lockSub: lockSub, body: body, list: list, empty: empty, status: status };
   }
 
   var ui = null;
@@ -249,37 +213,6 @@
       showLocked(null, DEFAULT_THRESHOLD, null);
       ui.lockSub.textContent = '지금은 역대 주관식 정보를 불러올 수 없어요. 잠시 뒤 다시 확인해 주세요.';
     });
-  }
-
-  function submitComment() {
-    if (!ui || state.busy) return Promise.resolve();
-    var id = schoolIdFromUrl(), tk = token();
-    var text = ui.textarea.value.trim();
-    if (!id || !tk) { return Promise.resolve(); }
-    if (text.length < 10) { setStatus('10자 이상 적어 주세요.'); ui.textarea.focus(); return Promise.resolve(); }
-    if (text.length > 400) { setStatus('400자 이내로 적어 주세요.'); return Promise.resolve(); }
-    state.busy = true; ui.submit.disabled = true; setStatus('남긴 내용을 저장하는 중…');
-    return post('comment', { schoolId: id, year: Number(ui.yearSelect.value), text: text }, tk).then(function (res) {
-      var d = res.data || {};
-      if (res.status === 401 || d.error === 'AUTH_REQUIRED') { showLocked(null, DEFAULT_THRESHOLD, null); setStatus(''); return; }
-      if (d.error === 'LEVEL3_REQUIRED') { showLocked(Number(d.level), Number(d.threshold) || DEFAULT_THRESHOLD, d.exp_points); setStatus(''); return; }
-      if (d.error === 'DAILY_LIMIT_REACHED') { setStatus('오늘은 이미 ' + (d.daily_limit || 3) + '건을 남겼어요. 내일 다시 남겨 주세요.'); return; }
-      if (d.error === 'SCHOOL_DAILY_LIMIT_REACHED') { setStatus('이 학교에는 하루에 한 번 남길 수 있어요. 내일 다시 남겨 주세요.'); return; }
-      if (d.error === 'DUPLICATE_COMMENT') { setStatus('같은 내용을 이미 남겼어요.'); return; }
-      if (d.error === 'INVALID_TEXT') { setStatus('10자 이상 400자 이내로 적어 주세요.'); return; }
-      if (res.status === 404 || !res.ok || d.ok !== true) { setStatus('지금은 댓글을 남길 수 없어요. 잠시 뒤 다시 시도해 주세요.'); return; }
-      ui.textarea.value = '';
-      if (d.status === 'published' && d.sentence) {
-        var line = formatLine({ year: d.year, sentence: d.sentence });
-        var awardText = '';
-        if (d.award && d.award.awarded) { awardText = ' 경험치(EXP) +' + (d.award.points || 0) + ' · 배구공 +' + (d.award.points || 0); }
-        setStatus('게시됐어요.' + awardText);
-        return refresh().then(function () { setStatus('게시됐어요.' + awardText); void line; });
-      }
-      setStatus('남긴 내용을 저장했어요. AI가 요약하고 검토한 뒤 게시해요.');
-    }).catch(function () {
-      setStatus('지금은 댓글을 남길 수 없어요. 잠시 뒤 다시 시도해 주세요.');
-    }).finally(function () { state.busy = false; if (ui) ui.submit.disabled = false; });
   }
 
   // 학교 변경(URL pushState 포함) · 레벨 변경 · 화면 표시에 맞춰 갱신.

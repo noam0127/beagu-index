@@ -37,12 +37,12 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261228-v202233e')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261228-v202233e';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261230-v202237g')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261230-v202237g';
   // v2.02.32b(석담님 steer 2026-12-28 IMG_7756): 「회원번호 찾기」 전용 창(#beaguMemberFinder)을 위젯에서도 필요할 때만 불러온다.
   const FINDER_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-member-finder-v1.js?v=20261228-v202233b')
-    : 'js/beagu-member-finder-v1.js?v=20261228-v202233b';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-member-finder-v1.js?v=20261230-v202237c')
+    : 'js/beagu-member-finder-v1.js?v=20261230-v202237c';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261228-v202233d')
@@ -95,49 +95,23 @@
     }
   }
 
-  // v2.02.32b(석담님 2026-12-28 IMG_7755): 생각 중(is-thinking)일 때만 펼쳐 보이는 작은 노트북 — 화면·타이핑 줄·받침대.
-  const LAPTOP_SVG = `<g class="bolly-laptop" aria-hidden="true"><g class="beagu-bw-laptop-inner"><path d="M38 70h40a5 5 0 0 1 4.9 4.3l4.6 22.4a4 4 0 0 1-3.9 4.9H32.4a4 4 0 0 1-3.9-4.9l4.6-22.4A5 5 0 0 1 38 70z" fill="#3b5578" stroke="#17325c" stroke-width="2" stroke-linejoin="round"/><g fill="none" stroke="#8fc4ff" stroke-width="1.8" stroke-linecap="round"><path class="beagu-bw-code-line b1" d="M44.5 75.8h10"/><path class="beagu-bw-code-line b2" d="M44.5 79.4h16"/><path class="beagu-bw-code-line b3" d="M44.5 83h7"/></g><circle cx="61" cy="92" r="4.8" fill="#eef3fa" stroke="#17325c" stroke-width="1.3"/><path d="M56.4 90.7c3 2.2 6.2 2.2 9.2 0M61 87.4c-1.4 2.8-1.4 5.6 0 8.4" fill="none" stroke="#3b5578" stroke-width="1.1" stroke-linecap="round"/><path d="M30.5 99.5h55l4.6 5.7a2.2 2.2 0 0 1-1.7 3.6H27.6a2.2 2.2 0 0 1-1.7-3.6z" fill="#eef3fa" stroke="#17325c" stroke-width="2" stroke-linejoin="round"/></g></g>`;
-  const MASCOT = `
-  <svg viewBox="0 0 120 124" aria-hidden="true" focusable="false">
-    <defs>
-      <radialGradient id="beaguBwBodyGrad" cx="38%" cy="30%" r="80%">
-        <stop offset="0%" stop-color="#fffaf0"/><stop offset="55%" stop-color="#f7ecd9"/><stop offset="100%" stop-color="#ecdcc0"/>
-      </radialGradient>
-    </defs>
-    <ellipse cx="58" cy="116" rx="26" ry="4" fill="#2f3a4a" opacity=".12"/>
-    <circle cx="58" cy="58" r="46" fill="url(#beaguBwBodyGrad)" stroke="#e3d3b4" stroke-width="2"/>
-    <g fill="none" stroke="#d9c8a6" stroke-width="2.2" stroke-linecap="round" opacity=".55">
-      <path d="M16 38 Q46 54 42 104"/><path d="M44 14 Q62 34 98 28"/>
-    </g>
-    <ellipse cx="40" cy="32" rx="13" ry="7.5" fill="#fff" opacity=".5" transform="rotate(-24 40 32)"/>
-    <g fill="none" stroke="#2f3a4a" stroke-width="3">
-      <g class="bw-eye"><circle cx="43" cy="58" r="11.5" fill="#ffffffd9"/><circle cx="72" cy="58" r="11.5" fill="#ffffffd9"/></g>
-      <path d="M54.5 58 h6"/><path d="M31.5 56 l-6.5 -2.6"/><path d="M83.5 56 l6.5 -2.6"/>
-    </g>
-    <g class="bw-eye"><circle cx="43" cy="58" r="3" fill="#2f3a4a"/><circle cx="72" cy="58" r="3" fill="#2f3a4a"/>
-    <circle cx="44.2" cy="56.8" r="1" fill="#fff"/><circle cx="73.2" cy="56.8" r="1" fill="#fff"/></g>
-    <path d="M52 75 Q58 80.5 64 75" fill="none" stroke="#2f3a4a" stroke-width="2.6" stroke-linecap="round"/>
-    <ellipse cx="31" cy="72" rx="5" ry="3.3" fill="#f4b8c4" opacity=".8"/>
-    <ellipse cx="84" cy="72" rx="5" ry="3.3" fill="#f4b8c4" opacity=".8"/>
-    <g transform="rotate(24 96 84)">
-      <rect x="90" y="50" width="11" height="44" rx="3" fill="#ffcf4d" stroke="#c99a1f" stroke-width="1.6"/>
-      <path d="M90 50 l5.5 -10 l5.5 10 z" fill="#f3d9b0" stroke="#c99a1f" stroke-width="1.6"/>
-      <path d="M93.5 43 l2 4 l2 -4 z" fill="#2f3a4a"/>
-      <rect x="90" y="88" width="11" height="7" rx="2" fill="#f08a8a" stroke="#c99a1f" stroke-width="1.4"/>
-    </g>
-    <circle cx="91" cy="86" r="7" fill="#fffaf0" stroke="#e3d3b4" stroke-width="2"/>
-    ${LAPTOP_SVG}
-  </svg>`;
+  // v2.02.37g(석담님 2026-12-30 IMG_7767): 피클식 노트북 — 은색 뚜껑 뒷면 + 오른쪽 키보드 덱 + 앞 받침 립.
+  //  노트북이 볼리 몸 앞을 가려, 뚜껑 윗선 위로 눈과 안경만 빼꼼히 내민다(대기·생각 중 모두).
+  const LAPTOP_SVG = `<g class="bolly-laptop" aria-hidden="true"><ellipse cx="60" cy="115.6" rx="33" ry="3" fill="#2f3a4a" opacity=".12"/><g class="beagu-bw-laptop-inner bolly-laptop-inner"><g transform="rotate(3 60 90)"><path d="M89 80.5 L104.4 88.7 Q106.3 89.7 105.7 91.7 L101.6 101.2 Q100.6 103.2 98.4 103.2 L89 103.2 Z" fill="#e9edf3" stroke="#4a5b74" stroke-width="2.2" stroke-linejoin="round"/><g fill="none" stroke="#7d8ca2" stroke-width="1.5" stroke-linecap="round"><path class="beagu-bw-code-line bolly-code-line b1" d="M96 88.4 l7 3.1"/><path class="beagu-bw-code-line bolly-code-line b2" d="M95.4 91.9 l7.6 3.4"/><path class="beagu-bw-code-line bolly-code-line b3" d="M94.8 95.4 l7.8 3.5"/></g><path d="M33.5 68H86.5Q91.4 68 91.9 72.9L94.6 97.4Q95.1 102.4 90.1 102.4H29.9Q24.9 102.4 25.4 97.4L28.1 72.9Q28.6 68 33.5 68Z" fill="#dde3ec" stroke="#4a5b74" stroke-width="2.4" stroke-linejoin="round"/><path d="M34.4 71.8H85.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/><ellipse cx="60" cy="84.6" rx="6.4" ry="3.6" fill="none" stroke="#8c9bb0" stroke-width="1.8"/><path d="M24 102.4H101Q104.6 102.4 105.4 106.4L106.4 109.6Q107.2 113 103 113H17Q12.8 113 13.6 109.6L14.6 106.4Q15.4 102.4 19 102.4Z" fill="#f5f7fa" stroke="#4a5b74" stroke-width="2.2" stroke-linejoin="round"/><path d="M52 102.4H68V104.2Q68 106.4 65.8 106.4H54.2Q52 106.4 52 104.2Z" fill="#8c9bb0"/></g></g></g>`;
+  const MASCOT = `<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><defs><radialGradient id="beaguBwBodyGrad" cx="38%" cy="30%" r="80%"><stop offset="0%" stop-color="#fffaf0"/><stop offset="55%" stop-color="#f7ecd9"/><stop offset="100%" stop-color="#ecdcc0"/></radialGradient></defs><circle cx="60" cy="60" r="52" fill="url(#beaguBwBodyGrad)"/><path d="M12 42 Q46 58 42 114" fill="none" stroke="#d9c8a6" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M46 8 Q64 34 108 28" fill="none" stroke="#d9c8a6" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><ellipse cx="40" cy="34" rx="17" ry="10" fill="#ffffff" opacity=".55" transform="rotate(-24 40 34)"/><circle cx="60" cy="60" r="52" fill="none" stroke="#e3d3b4" stroke-width="2"/><ellipse cx="32" cy="61" rx="5.4" ry="3.6" fill="#f4b8c4" opacity=".8"/><ellipse cx="88" cy="61" rx="5.4" ry="3.6" fill="#f4b8c4" opacity=".8"/><g class="bolly-eye"><circle cx="47" cy="54" r="3.8" fill="#4a3f30"/><circle cx="73" cy="54" r="3.8" fill="#4a3f30"/><circle cx="48.4" cy="52.5" r="1.3" fill="#fff"/><circle cx="74.4" cy="52.5" r="1.3" fill="#fff"/></g><g class="bolly-glasses" fill="none" stroke="#2f3a4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="47" cy="54" r="10.2" fill="#ffffff" fill-opacity=".30"/><circle cx="73" cy="54" r="10.2" fill="#ffffff" fill-opacity=".30"/><path d="M57.2 54h5.6"/><path d="M36.8 52.3l-4.6-1.7"/><path d="M83.2 52.3l4.6-1.7"/></g><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" opacity=".85"><path d="M42.6 50.4l2.3-2.3"/><path d="M68.6 50.4l2.3-2.3"/></g> <path d="M54 69 Q60 74.5 66 69" fill="none" stroke="#4a3f30" stroke-width="2.8" stroke-linecap="round"/>${LAPTOP_SVG}</svg>`;
   const MASCOT_MINI = `
   <svg viewBox="0 0 120 124" aria-hidden="true" focusable="false">
     <circle cx="58" cy="58" r="46" fill="#fff7e6" stroke="#e3d3b4" stroke-width="5"/>
-    <g fill="none" stroke="#2f3a4a" stroke-width="5">
-      <g class="bw-eye"><circle cx="43" cy="58" r="12" fill="#ffffffd9"/><circle cx="72" cy="58" r="12" fill="#ffffffd9"/></g>
-      <path d="M55 58 h5"/>
+    <g class="bolly-glasses" fill="none" stroke="#2f3a4a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="42" cy="52" r="12.6" fill="#ffffffd9"/>
+      <circle cx="73" cy="52" r="12.6" fill="#ffffffd9"/>
+      <path d="M54.6 52h5.8"/>
+      <path d="M29.4 50l-5.4-2.2"/><path d="M85.6 50l5.4-2.2"/>
     </g>
-    <g class="bw-eye"><circle cx="43" cy="58" r="3.6" fill="#2f3a4a"/><circle cx="72" cy="58" r="3.6" fill="#2f3a4a"/></g>
-    <path d="M51 76 Q58 82 65 76" fill="none" stroke="#2f3a4a" stroke-width="4" stroke-linecap="round"/>
-    ${LAPTOP_SVG}
+    <g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".85"><path d="M37 46.4l2.6-2.6"/><path d="M68 46.4l2.6-2.6"/></g>
+    <g class="bw-eye"><circle cx="42" cy="52.4" r="3.8" fill="#2f3a4a"/><circle cx="73" cy="52.4" r="3.8" fill="#2f3a4a"/><circle cx="43.4" cy="51" r="1.1" fill="#fff"/><circle cx="74.4" cy="51" r="1.1" fill="#fff"/></g>
+    <path d="M50 71 Q58 77 66 71" fill="none" stroke="#2f3a4a" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(58 90) scale(.9) translate(-58 -90)">${LAPTOP_SVG}</g>
   </svg>`;
 
   // v2.02.30d(#53799): 이모지(🔔·✕)가 원 밖으로 삐져나오던 문제 — 선으로 그린 SVG 아이콘으로 바꾼다(원 안에 꼭 맞게).
@@ -524,7 +498,7 @@
     ST(c => c.hasMember, '회원증 화면에서 내 회원번호와 받은 배구공을 볼 수 있어요.'),
     ST(c => c.hasMember, '동료에게 초대 링크를 보내면 1명당 배구공이 쌓여요.'),
     ST(c => c.hasMember && c.level === 2, '경험치가 400이 되면 Lv.3이 열려요.'),
-    ST(c => c.hasMember && c.balls === 0, '배구공은 설문 1~5스테이지에서 모을 수 있어요.'),
+    ST(c => c.hasMember && c.balls === 0, '배구공은 설문 1~6스테이지에서 모을 수 있어요.'),
     ST(c => c.hasMember, '학교를 구독해 두면 내 목록에서 한 번에 볼 수 있어요.'),
     ST(c => c.hasMember, '내 접수 상태는 볼리 창의 📋 칩에서 볼 수 있어요.'),
     ST(c => !c.hasMember, '회원증에서 회원번호를 만들면 구독과 저장이 열려요.'),
@@ -1231,6 +1205,8 @@
       return `<div class="beagu-bw-inline-card" data-card="lost">
         <label class="beagu-bw-field"><span>① 설문에 참여한 학교</span><input class="beagu-bw-input" data-lost-school="${i}" type="text" maxlength="80" autocomplete="off" placeholder="예: 서울 OO초등학교" value="${esc(c.school || '')}"></label>
         <label class="beagu-bw-field"><span>② 대략적인 시기</span><input class="beagu-bw-input" data-lost-date="${i}" type="text" maxlength="60" autocomplete="off" placeholder="예: 12월 3일 · 12월 · 12월 첫째 주" value="${esc(c.date || '')}"></label>
+        <p class="beagu-bw-note" data-lost-week-hint="1">대략적인 참여 주차(예: ○월 ○째 주)라도 함께 적어 주세요.</p>
+        ${c.weekAsk ? `<div class="beagu-bw-note" data-lost-week-box="${i}"><label class="beagu-bw-field"><span>대략 몇 월 몇째 주쯤 참여하셨나요? (기억나지 않으시면 '모름'을 입력해 주세요)</span><input class="beagu-bw-input" data-lost-week="${i}" type="text" maxlength="30" autocomplete="off" placeholder="예: 3월 둘째 주 · 모름" value="${esc(c.week || '')}"></label><button type="button" class="beagu-bw-btn small" data-lost-week-unknown="${i}">모름</button></div>` : ''}
         <p class="beagu-bw-note">회원번호와 설문 학교·응답은 서로 연결되지 않아요. 이번에 대조한 내용은 발급 확인 용도로만 쓰이고 따로 기록되지 않아요.</p>
         <button type="button" class="beagu-bw-btn primary" data-card-submit="${i}" ${c.busy ? 'disabled' : ''}>재발급 접수</button>
         ${status}
@@ -1561,12 +1537,37 @@
   }
 
   /* ---------- 대화 동작 ---------- */
+  /* v2.02.37f 로컬 배치 43차(2026-12-30): 참여 시기가 '2학기'·'3월'처럼 넓을 때 참여 주차를 폼에서 한 번 더 묻는다.
+   *  · lostDateNeedsWeek — 구체적인 날짜·주차·초/중/말·모름 표현이 없으면 true(질문 필요).
+   *  · lostWeekCombine — 원래 시기와 답한 주차를 합쳐 date_text(60자 제한, beagu-web-feedback-v1)로 보낸다. */
+  function lostDateNeedsWeek(text) {
+    const t = String(text || '').normalize('NFKC').replace(/\s+/g, ' ').trim();
+    if (!t) return false;
+    if (/\d{1,2}\s*일/.test(t)) return false;
+    if (/\d{4}\s*[.\-\/년]\s*\d{1,2}\s*[.\-\/월]\s*\d{1,2}/.test(t)) return false;
+    if (/(^|[^\d])\d{1,2}\s*[\/.]\s*\d{1,2}($|[^\d])/.test(t)) return false;
+    if (/(첫째|둘째|셋째|넷째|다섯째|마지막|\d{1,2})\s*째?\s*주/.test(t)) return false;
+    if (/주\s*차/.test(t)) return false;
+    if (/(월|학기)\s*(초|초순|초반|중|중순|중반|하순|말|끝)/.test(t)) return false;
+    if (/어제|오늘|그제|그저께|방금|최근|요즘|지난\s*주|이번\s*주|저번\s*주|전\s*주|\d{1,2}\s*(일|주|개월|달)\s*전|한\s*달\s*전/.test(t)) return false;
+    if (/모름|모르|기억\s*(?:이\s*)?(?:안|나지)|생각\s*(?:이\s*)?(?:안|나지)|잘\s*모르|없음/.test(t)) return false;
+    return true;
+  }
+  function lostWeekCombine(date, week) {
+    const base = String(date || '').trim();
+    const w = String(week || '').trim().slice(0, 24);
+    if (!w) return base.slice(0, 60);
+    const suffix = ' ' + w;
+    const room = Math.max(0, 60 - suffix.length);
+    return ((base.length > room ? base.slice(0, room).trim() : base) + suffix).trim();
+  }
+
   function openLostFlow(prefillSchool, prefillDate) {
     const m = pushBot({
       text: '회원번호가 기억나지 않으시군요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 확인해서 새 Lv.2 회원번호를 발급해 드려요. 같은 기기에서 예전에 동료에게 보냈던 초대링크가 기억난다면, 이 기기에 남은 예전 기록과 링크가 일치할 때만 그 링크로 기존 회원번호를 되찾을 수도 있어요.',
       chips: [{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }],
       // v2.02.32: 「회원번호 찾기」 창(③ 참여 학교·시기)에서 넘어오면 학교·시기를 미리 채운다.
-      card: { type: 'lost', school: prefillSchool || '', date: prefillDate || '', status: '', error: false, busy: false, done: false }
+      card: { type: 'lost', school: prefillSchool || '', date: prefillDate || '', weekAsk: false, week: '', status: '', error: false, busy: false, done: false }
     });
     return m;
   }
@@ -1785,13 +1786,29 @@
       const date = String(c.date || '').trim();
       if (school.length < 2) { c.status = '설문에 참여한 학교 이름을 두 글자 이상 적어 주세요.'; c.error = true; render(); return; }
       if (!date) { c.status = '대략적인 시기(예: 12월, 12월 첫째 주)를 적어 주세요.'; c.error = true; render(); return; }
+      // v2.02.37f(로컬 배치 43차): '2학기'·'3월'처럼 넓게 적었으면 제출을 한 번 멈추고 참여 주차를 묻는다(답은 date_text에 함께 저장).
+      const needWeek = lostDateNeedsWeek(date);
+      if (!needWeek) c.weekAsk = false;
+      if (needWeek && !c.weekAsk) {
+        c.weekAsk = true; c.error = false;
+        c.status = '대략적인 참여 주차를 한 번만 더 여쭤볼게요.';
+        render();
+        try { const w = body.querySelector('[data-lost-week="' + index + '"]'); if (w && typeof w.focus === 'function') w.focus(); } catch (_) {}
+        return;
+      }
+      let dateText = date;
+      if (needWeek) {
+        const week = String(c.week || '').trim();
+        if (!week) { c.status = "대략적으로라도 참여한 주차를 적어 주시거나 '모름'을 눌러 주세요."; c.error = true; render(); return; }
+        dateText = lostWeekCombine(date, week);
+      }
       c.busy = true; c.error = false; c.status = '접수하고 있어요…';
       c.pendingId = null;
       // v2.02.19: 접수·확인을 기다리는 동안 하나뿐인 토스 게임 창을 쓴다. 결과가 와도 게임은 끊지 않는다.
       render();
       widgetTossOpen({ mode: 'lost', label: '설문 참여를 확인하고 있어요 — 끝내려면 「종료하기」' });
       try {
-        const res = await api({ action: 'submit', device_id: deviceId(), kind: 'member_lost', page: pageLabel().slice(0, 200), school_text: school, date_text: date });
+        const res = await api({ action: 'submit', device_id: deviceId(), kind: 'member_lost', page: pageLabel().slice(0, 200), school_text: school, date_text: dateText });
         if (gen !== chatGen) return;
         c.busy = false;
         if (res.ok && res.data.ok !== false) {
@@ -2056,6 +2073,13 @@
       void submitCodeForMessage(idx, inp ? inp.value : (state.chat[idx] && state.chat[idx].codeDraft) || '');
       return;
     }
+    const weekUnknown = event.target.closest('[data-lost-week-unknown]');
+    if (weekUnknown) {
+      const wi = Number(weekUnknown.dataset.lostWeekUnknown);
+      const wm = state.chat[wi];
+      if (wm && wm.card) { wm.card.week = '모름'; void submitCard(wi); }
+      return;
+    }
     const cardSubmit = event.target.closest('[data-card-submit]');
     if (cardSubmit) { void submitCard(Number(cardSubmit.dataset.cardSubmit)); return; }
     const quick = event.target.closest('[data-quick]');
@@ -2075,6 +2099,7 @@
     if (!t || !t.dataset) return;
     if (t.dataset.lostSchool !== undefined) { const m = state.chat[Number(t.dataset.lostSchool)]; if (m && m.card) m.card.school = t.value; }
     else if (t.dataset.lostDate !== undefined) { const m = state.chat[Number(t.dataset.lostDate)]; if (m && m.card) m.card.date = t.value; }
+    else if (t.dataset.lostWeek !== undefined) { const m = state.chat[Number(t.dataset.lostWeek)]; if (m && m.card) m.card.week = t.value; }
     else if (t.dataset.legacyRef !== undefined) { const m = state.chat[Number(t.dataset.legacyRef)]; if (m && m.card) m.card.ref = t.value; }
     else if (t.dataset.codeInput !== undefined) { const m = state.chat[Number(t.dataset.codeInput)]; if (m) m.codeDraft = t.value; }
   });
@@ -2086,6 +2111,7 @@
     if (!t || !t.dataset) return;
     if (t.dataset.codeInput !== undefined) { event.preventDefault(); void submitCodeForMessage(Number(t.dataset.codeInput), t.value); }
     if (t.dataset.legacyRef !== undefined) { event.preventDefault(); void submitCard(Number(t.dataset.legacyRef)); }
+    if (t.dataset.lostWeek !== undefined) { event.preventDefault(); void submitCard(Number(t.dataset.lostWeek)); }
   });
   askInput.addEventListener('input', () => { state.askText = askInput.value; writeDraft(askInput.value); });
   // v2.02.21: 한글 IME 조합 중 Enter는 전송하지 않는다(메인 index.html·school-qa.html과 같은 기준).
@@ -2454,7 +2480,7 @@
       if (window.BeaguBollySkins) window.BeaguBollySkins.applyToDocument();
       else {
         const sk = document.createElement('script');
-        sk.src = 'js/beagu-bolly-skins-v1.js?v=20261228-v202233e'; sk.async = true;
+        sk.src = 'js/beagu-bolly-skins-v1.js?v=20261230-v202237g'; sk.async = true;
         sk.onload = () => { try { window.BeaguBollySkins && window.BeaguBollySkins.applyToDocument(); } catch (_) {} };
         document.head.appendChild(sk);
       }

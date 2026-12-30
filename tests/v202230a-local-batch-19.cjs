@@ -34,7 +34,7 @@ const check = (name, cond, extra) => {
     /--bw-tail-x:22px/.test(css) && /@media \(max-width:600px\)\{\.beagu-bw-bubble\{--bw-tail-x:19px\}\}/.test(css));
   check('#1933 말풍선은 옛 5px 6px 5px 12px 16px·8px 간격 규칙을 대체', !css.includes('bottom:calc(100% + 8px);max-width:min(280px,80vw);padding:5px 6px 5px 12px;border-radius:16px'));
   check('#1933 위젯 JS 가 내부 CSS 키 20261227-v202230a 를 쓴다(2곳)',
-    widget.includes("'/styles/beagu-bolly-widget-v1.css?v=20261228-v202233e'") && widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261228-v202233e'"));
+    widget.includes("'/styles/beagu-bolly-widget-v1.css?v=20261230-v202237g'") && widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261230-v202237g'"));
 }
 
 // ── 2. #1934 보상 +N 배지 ────────────────────────────────────────────────────
@@ -57,8 +57,8 @@ const check = (name, cond, extra) => {
     mcCss.includes('.beagu-reward-badge{display:inline-flex;') && mcCss.includes('.beagu-mc-invite-reward{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}'));
 
   const participate = read('participate.html');
-  check('#1934 설문참여 시작 버튼 아래 1단계 +100 · 5단계까지 최대 +320 배지(가운데)',
-    participate.includes('<p id="beaguSelfSurveyReward" class="tc-reward-line"><span class="beagu-reward-badge">🏐 1단계 완료 +100</span><span class="beagu-reward-badge">🏐 5단계까지 최대 +320</span></p>') &&
+  check('#1934 설문참여 시작 버튼 아래 1단계 +100 · 6단계까지 최대 +320 배지(가운데)',
+    participate.includes('<p id="beaguSelfSurveyReward" class="tc-reward-line"><span class="beagu-reward-badge">🏐 1단계 완료 +100</span><span class="beagu-reward-badge">🏐 6단계까지 최대 +320</span></p>') &&
     participate.includes('.survey-panel .tc-actions .tc-reward-line{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0}'));
 
   const survey = read('survey.html');
@@ -72,14 +72,14 @@ const check = (name, cond, extra) => {
   const home = read('home.html');
   check('#1934 둘러보기 설문참여 카드 🏐 최대 +320 배지', home.includes('설문으로 남겨 주세요. 마치면 배구공과 회원번호(Lv.1·Lv.2)가 함께 쌓이고, 모인 목소리는 통계에 반영돼요. <span class="beagu-reward-badge">🏐 최대 +320</span>'));
 
-  // 숫자 정합: 설문 단계 1~5 합계 최대 320 · 설문 초대 100 / 사이트 초대 10
+  // 숫자 정합: 설문 단계 1~6 합계 최대 320 (v2.02.37c: 4단계를 4·5단계로 분할) · 설문 초대 100 / 사이트 초대 10
   const surveyJs = read('js/beagu-self-survey-v1.js');
-  const stagePts = [1, 2, 3, 4, 5].map((n) => {
+  const stagePts = [1, 2, 3, 4, 5, 6].map((n) => {
     const i = surveyJs.indexOf('  ' + n + ': Object.freeze({');
-    const m = surveyJs.slice(i, i + 400).match(/points: (\d+)/);
-    return m ? Number(m[1]) : 0;
+    const m = surveyJs.slice(i, i + 500).match(/points: (\d+)/);
+    return m ? Number(m[1]) : (n === 6 && surveyJs.slice(i, i + 500).includes('points: SUBJECTIVE_MAX_POINTS') ? 120 : 0);
   });
-  check('#1934 숫자 정합: 설문 1~5단계 100+30+35+35+120=320', stagePts.join(',') === '100,30,35,35,120' && stagePts.reduce((a, b) => a + b, 0) === 320, stagePts);
+  check('#1934 숫자 정합: 설문 1~6단계 100+30+35+15+20+120=320', stagePts.join(',') === '100,30,35,15,20,120' && stagePts.reduce((a, b) => a + b, 0) === 320, stagePts);
   check('#1934 숫자 정합: 회원증 초대 안내(설문 초대 100 EXP·배구공 100 / 사이트 초대 10 EXP·배구공 10)',
     member.includes('유효 초대 1명당 경험치 100 EXP와 배구공 100개가 상한 없이 쌓여요') && member.includes('1명당 경험치 10 EXP와 배구공 10개가 적립돼요'));
 }
@@ -137,14 +137,14 @@ const check = (name, cond, extra) => {
 
 // ── 8. 캐시 키 20261227-v202230a ─────────────────────────────────────────────
 {
-  const widgetPages = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233e'));
+  const widgetPages = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261230-v202237c'));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228q'));
   check('캐시 키: 위젯 스크립트 20261227-v202230a 45쪽 · 옛 q 0쪽', widgetPages.length === 45 && widgetOld.length === 0, { n: widgetPages.length, old: widgetOld.length });
   check('캐시 키: 회원증 CSS 20261227-v202230a (member-card.html · store.html)', read('member-card.html').includes('styles/beagu-member-card-v1.css?v=20261228-v202233e') && read('store.html').includes('styles/beagu-member-card-v1.css?v=20261228-v202233e'));
-  check('캐시 키: 홈 주제 행 JS 20261227-v202230a → 배치 37차 v202234a', read('home.html').includes('js/beagu-home-topic-rows-v1.js?v=20261229-v202234a'));
-  check('캐시 키: participate 자체설문 JS 20261227-v202230a', read('participate.html').includes('js/beagu-self-survey-v1.js?v=20261228-v202233b'));
+  check('캐시 키: 홈 주제 행 JS 20261227-v202230a → 배치 37차 v202234a', read('home.html').includes('js/beagu-home-topic-rows-v1.js?v=20261230-v202237c'));
+  check('캐시 키: participate 자체설문 JS 20261227-v202230a', read('participate.html').includes('js/beagu-self-survey-v1.js?v=20261230-v202237c'));
   // v2.02.33c(배치 34차): 스토어 JS·CSS 키를 20261228-v202233c 로 올렸다.
-  check('캐시 키: 스토어 JS·CSS 20261228-v202233c', read('store.html').includes('js/beagu-store-v1.js?v=20261228-v202233c') && read('store.html').includes('styles/beagu-store-v1.css?v=20261228-v202233c'));
+  check('캐시 키: 스토어 JS·CSS 20261228-v202233c', read('store.html').includes('js/beagu-store-v1.js?v=20261230-v202237c') && read('store.html').includes('styles/beagu-store-v1.css?v=20261228-v202233c'));
 }
 
 if (process.exitCode) { console.error('FAIL v202230a local batch 19 — ' + passed + ' passed'); }

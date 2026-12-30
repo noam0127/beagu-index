@@ -8691,6 +8691,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 385,
+      "version": "v2.02.38",
+      "name": "여섯 걸음으로 묻는 코트",
+      "scope": "여섯 걸음으로 묻는 코트 · 2026 자체설문을 여섯 단계로 나눠 4단계(학교문화 1, +15)·5단계(학교문화 종합 2, +20)·6단계 주관식(+30/+70/+120)으로 묻습니다. 승진가산점 확장 자료에 서울·대전 80개교를 더해 576개교로 넓혔고, 비서 볼리는 안경을 쓰고 노트북 뒤에서 눈만 빼꼼히 내미는 모습으로 바뀌며 스토어 스킨 5종 미리보기도 맞췄습니다. 회원번호 찾기에서 참여 시기를 넓게 적으면 참여 주차를 되묻고, Lv.3 댓글 달기를 닫고 예시질문 「응답이 1~2명뿐인데 믿을 수 있나요?」를 내렸습니다.",
+      "scope_type": "integrated-local-batch-6stage-promotion-bolly",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v2.02.38",
+      "baseline_sha": "1ee63c603ec076f71fc9a156481e6f93b60308ea",
+      "dependencies": [
+        "v2.02.37"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

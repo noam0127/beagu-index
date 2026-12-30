@@ -41,9 +41,9 @@ check('lv badges', stops.map((s) => (s.body.match(/<span class="beagu-mc-axis-lv
 check('level keys: 기본 공개 · 설문·적립코드 100 EXP · 설문·초대 200 EXP · 네온·역대 주관식 400 EXP', stops.map((s) => (s.body.match(/<span class="beagu-mc-axis-key">([^<]+)<\/span>/) || [])[1]).join('|') === '기본 공개|설문·적립코드 100 EXP|설문·초대 200 EXP|네온·역대 주관식 400 EXP');
 check('level descriptions', stops[0].body.includes('회원번호가 든 회원증 보유 · 학교 검색·기본 정보 · 구독·내 대화 저장 등 개인화'));
 check('level 1 description', stops[1].body.includes('1스테이지 설문 완료 · 경험치 100 EXP'));
-check('level 2 description', stops[2].body.includes('설문 2~5스테이지 또는 동료 초대 1명(+100 EXP) · 경험치 200 EXP'));
+check('level 2 description', stops[2].body.includes('설문 2~6스테이지 또는 동료 초대 1명(+100 EXP) · 경험치 200 EXP'));
 check('level 2 description no longer says Lv.3 준비 중', !stops[2].body.includes('준비 중') && !stops[2].body.includes('최고 단계'));
-check('level 3 description: 네온 스매시 · 역대 주관식 정보·댓글', stops[3].body.includes('경험치 400 EXP') && stops[3].body.includes('네온 회원증 디자인(네온 스매시)') && stops[3].body.includes('역대 주관식 정보·댓글'));
+check('level 3 description: 네온 스매시 · 역대 주관식 정보 (댓글 기능 삭제)', stops[3].body.includes('경험치 400 EXP') && stops[3].body.includes('네온 회원증 디자인(네온 스매시)') && stops[3].body.includes('역대 주관식 정보') && !stops[3].body.includes('댓글'));
 check('here marker appears exactly 4 times (hidden unless current)', (panel.match(/beagu-mc-axis-here">지금 여기/g) || []).length === 4);
 
 check('hint is one-line axis-now', panel.includes('<p class="beagu-mc-axis-now" id="memberCardHint">'));
@@ -68,7 +68,7 @@ check('toggles unchanged count (6 member toggles)', (html.match(/class="beagu-mc
 
 // 캐시 키
 check('css cache key v202230a', html.includes('styles/beagu-member-card-v1.css?v=20261228-v202233e'));
-check('js cache key v202233c', html.includes('js/beagu-member-card-v1.js?v=20261228-v202233c'));
+check('js cache key v202233c', html.includes('js/beagu-member-card-v1.js?v=20261230-v202237c'));
 check('css key not on store.html contract', read('store.html').includes('styles/beagu-member-card-v1.css?v='));
 
 // ── 2. CSS ──────────────────────────────────────────────────────────────────
@@ -95,7 +95,7 @@ check('js clamps level 0..3', js.includes('Math.max(0, Math.min(3, Number(level)
 check('js writes data-current-level', js.includes('levelAxisEl.dataset.currentLevel = String(current);'));
 check('js hint short format', js.includes("hintEl.textContent = '지금 Lv.' + lv + ' · 경험치(EXP) ' + fmt(earned) + ' · ' + nextNote;"));
 check('js hint next-level thresholds 100/200/400', js.includes('nextThreshold - earned') && js.includes('lv === 0 ? 100 : lv === 1 ? 200 : 400') && js.includes("'Lv.' + (lv + 1) + '까지 '"));
-check('js hint top level text', js.includes("'최고 레벨(Lv.3)이에요 · 네온 회원증 디자인과 역대 주관식 정보·댓글이 열려 있어요.'"));
+check('js hint top level text', js.includes("'최고 레벨(Lv.3)이에요 · 네온 회원증 디자인과 역대 주관식 정보가 열려 있어요.'") && !js.includes('댓글'));
 check('js no longer says Lv.3 준비 중', !js.includes('준비 중이에요') && !js.includes('Lv.3(400 EXP)은 준비 중'));
 check('js old long hint copy removed', !js.includes('현재 Lv.2예요') && !js.includes('현재 Lv.1이에요') && !js.includes('현재 Lv.0이에요') && !js.includes('경제 원칙') && !js.includes('const economy ='));
 check('js null-safe when axis missing', /function paintLevelAxis\(level\) \{\s*\n\s*if \(!levelAxisEl\) return;/.test(js));

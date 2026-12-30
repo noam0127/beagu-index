@@ -1,4 +1,4 @@
-/* v2.02.28s 레벨 3 · 학교 상세 하단 「역대 주관식 정보」와 댓글 */
+/* v2.02.37c 레벨 3 · 학교 상세 하단 「역대 주관식 정보」 (열람 전용 · 댓글 기능 삭제) */
 #reportSchoolNotes { box-sizing: border-box; min-width: 0; margin: 22px 0 16px; padding: 18px 18px 16px; background: #fff; border: 1px solid #dce5ee; border-radius: 14px; color: #172b42; text-align: left; }
 #reportSchoolNotes[hidden], #reportSchoolNotes [hidden] { display: none !important; }
 .school-notes-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
@@ -9,7 +9,7 @@
 .school-notes-locked-sub { margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #61718a; word-break: keep-all; }
 .school-notes-lock-link { display: inline-block; font-size: 13px; font-weight: 700; color: #1d57b7; text-decoration: none; }
 .school-notes-lock-link:hover { text-decoration: underline; }
-.school-notes-lock-link:focus-visible, .school-notes-submit:focus-visible, .school-notes-input:focus-visible, .school-notes-year:focus-visible { outline: 2px solid #2d65d8; outline-offset: 2px; }
+.school-notes-lock-link:focus-visible { outline: 2px solid #2d65d8; outline-offset: 2px; }
 
 /* 목록: 한 줄 리스트. 연도는 작은 회색 배지, 요약은 본문 색. 불릿·카드 없음. */
 .school-notes-list { list-style: none; margin: 0; padding: 0; }
@@ -20,17 +20,6 @@
 .school-notes-sentence { flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 1.5; color: #1d2b45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; word-break: keep-all; }
 .school-notes-empty { margin: 6px 0 2px; font-size: 13px; line-height: 1.5; color: #61718a; }
 .school-notes-status { margin: 8px 0 0; min-height: 1.2em; font-size: 13px; line-height: 1.5; color: #1d57b7; font-weight: 650; word-break: keep-all; }
-
-/* 댓글 작성 폼 */
-.school-notes-form { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e6edf4; }
-.school-notes-label { display: block; margin: 0 0 5px; font-size: 13px; font-weight: 750; color: #2b3f5c; }
-.school-notes-input { display: block; width: 100%; box-sizing: border-box; min-height: 64px; padding: 9px 11px; border: 1px solid #cfdbe9; border-radius: 10px; background: #fbfdff; color: #172b42; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
-.school-notes-form-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-.school-notes-year-label { font-size: 13px; font-weight: 700; color: #40556f; }
-.school-notes-year { min-height: 38px; padding: 4px 8px; border: 1px solid #cfdbe9; border-radius: 8px; background: #fff; color: #172b42; font: inherit; font-size: 13px; }
-.school-notes-submit { margin-left: auto; min-height: 38px; padding: 6px 16px; border: 1px solid #2b62c9; border-radius: 9px; background: #2563eb; color: #fff; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
-.school-notes-submit:disabled { opacity: .65; cursor: wait; }
-.school-notes-notice { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: #6b7c94; word-break: keep-all; }
 
 @media (max-width: 700px) {
   #reportSchoolNotes { margin: 16px 0 12px; padding: 15px 14px 13px; }

@@ -46,7 +46,7 @@ const approved = new Set();
 for (const it of dataItems) if (it.kind === 'school') for (const tok of schoolTokens(it.label + ' ' + it.question)) approved.add(tok);
 check('approved example school pool has 6 public schools', approved.size === 6, [...approved]);
 check('approved pool carries no synthetic name', ![...approved].some((t) => t.includes(SYNTHETIC)));
-check('approved pool has 46 items with pinned member 2', dataItems.length === 46 && dataItems.filter((it) => it.pinned).length === 2);
+check('approved pool has 45 items with pinned member 2', dataItems.length === 45 && dataItems.filter((it) => it.pinned).length === 2);
 
 // ── 2. 정적 예시 JSON: 민감 문자열·이스케이프·관계 주석 없음 ─────────────────
 check('examples json has no unicode-escaped Hangul', escapedHangulCodes(dataText).length === 0);

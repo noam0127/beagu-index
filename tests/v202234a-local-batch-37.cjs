@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 let pass = 0, fail = 0;
 const check = (name, ok, detail) => { if (ok) pass++; else { fail++; console.log('FAIL ' + name + (detail !== undefined ? ' :: ' + String(detail).slice(0, 300) : '')); } };
-const SKIN_KEY = '20261229-v202234a', ROWS_KEY = '20261229-v202234a';
+const SKIN_KEY = '20261230-v202237g', ROWS_KEY = '20261230-v202237c';
 
 const rows = read('js/beagu-home-topic-rows-v1.js');
 const home = read('home.html');
@@ -47,12 +47,12 @@ check('스킨: 표정 변경(#bolly-face href)을 MutationObserver 로 지켜보
   skins.includes("if (n && n.nodeType === 1 && n.id === 'bolly-face') { st.use = n; break; }") &&
   skins.includes("st.observer.observe(st.use, { attributes: true, attributeFilter: ['href'] });") &&
   skins.includes('function restoreAvatar(svgEl, st) {') && skins.includes('for (var i = 0; i < st.base.length; i++) svgEl.appendChild(st.base[i]);'));
-check('스킨: 생각 중 노트북 클래스(bolly-laptop)는 스킨 마크업에도 그대로 있어 CSS 로 보인다',
-  skins.includes('<g class="bolly-laptop" aria-hidden="true"><g class="beagu-bw-laptop-inner bolly-laptop-inner">') && skins.includes('ornament(s) + LAPTOP_SVG'));
+check('스킨: 노트북 클래스(bolly-laptop · bolly-laptop-inner)는 스킨 마크업에도 그대로 있어 CSS 로 보인다(배치 44차 laptopSvg)',
+  skins.includes('return \'<g class="bolly-laptop" aria-hidden="true">\' +') && skins.includes('class="beagu-bw-laptop-inner bolly-laptop-inner"') && skins.includes("ornament(s) + laptopSvg('url(#bs-lid-' + s.id + ')') + '</svg>'"));
 check('스킨 JS 캐시 키 ' + SKIN_KEY + ' — index·school-qa·store·teacher-bolly-toss',
   ['index.html', 'school-qa.html', 'store.html', 'teacher-bolly-toss.html'].every((p) => read(p).includes('js/beagu-bolly-skins-v1.js?v=' + SKIN_KEY)) &&
   !['index.html', 'school-qa.html', 'store.html', 'teacher-bolly-toss.html'].some((p) => read(p).includes('js/beagu-bolly-skins-v1.js?v=20261228-v202233e')));
-check('스킨: 위젯 지연 로더는 기존 키 유지(위젯 아이콘은 <span> 안에 그려 중첩 svg 없음)', read('js/beagu-bolly-widget-v1.js').includes("sk.src = 'js/beagu-bolly-skins-v1.js?v=20261228-v202233e'"));
+check('스킨: 위젯 지연 로더 키 20261230-v202237g(배치 44차 · 위젯 아이콘은 <span> 안에 그려 중첩 svg 없음)', read('js/beagu-bolly-widget-v1.js').includes("sk.src = 'js/beagu-bolly-skins-v1.js?v=20261230-v202237g'"));
 check('스킨 JS 구문', (() => { new (require('vm').Script)(skins); return true; })());
 
 console.log(fail ? `FAIL ${fail} / ${pass + fail}` : `PASS: v2.02.34a local batch 37 contract (${pass} checks)`);

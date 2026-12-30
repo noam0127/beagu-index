@@ -33,7 +33,7 @@ function staticText(html) {
   for (const file of ['index.html', 'school-qa.html']) {
     const txt = staticText(read(file));
     check(file + ' static text has no limit-exhausted card copy', !txt.includes('오늘 질문 한도를 모두 사용했습니다') && !txt.includes('지역검색으로 가기') && !txt.includes('학교 비교로 가기'));
-    check(file + ' static text has no quota-checking badge copy', !txt.includes('오늘 남은 질문 확인 중'));
+    check(file + ' static text has no quota-checking badge copy', !txt.includes('오늘 남은 질문 확인 중') && !txt.includes('오늘 남은 AI 질문 확인 중'));
     check(file + ' static text keeps neutral public guidance', txt.includes('JavaScript를 켜야 나타나요') && txt.includes('둘러보기'));
   }
   {
@@ -56,9 +56,9 @@ for (const file of ['index.html', 'school-qa.html']) {
   check(file + ' limit-view is an empty hidden live-status container', html.includes('<div id="limit-view" class="limit-card hidden" role="status" aria-live="polite"></div>'));
   check(file + ' limit-view static markup has no h2/links', !/<div id="limit-view"[^>]*>[^<]/.test(html));
   check(file + ' remaining-badge starts empty', html.includes('<span id="remaining-badge" class="remaining-pill" role="status"></span>'));
-  check(file + ' init sets the checking text from script', html.includes('async function init() {\n  const revision = ++sessionRevision;\n  remainingBadge.textContent = "오늘 남은 질문 확인 중…";'));
-  check(file + ' clearSession still resets the checking text', html.includes('remainingBadge.textContent = "오늘 남은 질문 확인 중…";\n  authKind = "";'));
-  check(file + ' limit card is built by renderLimitCard inside showLimitExceeded', html.includes('function renderLimitCard() {') && html.includes('function showLimitExceeded(data) {\n  renderLimitCard();'));
+  check(file + ' init sets the checking text from script', html.includes('async function init() {\n  const revision = ++sessionRevision;\n  remainingBadge.textContent = "오늘 남은 AI 질문 확인 중…";'));
+  check(file + ' clearSession still resets the checking text', html.includes('remainingBadge.textContent = "오늘 남은 AI 질문 확인 중…";\n  authKind = "";'));
+  check(file + ' limit card is built by renderLimitCard inside showLimitExceeded', html.includes('function renderLimitCard() {') && html.includes('function showLimitExceeded(data) {') && html.includes('  renderLimitCard();\n  limitReached = true;\n  renderRemaining(data);\n  limitView.classList.remove("hidden");\n}'));
   check(file + ' limit card uses existing styles and accessible live region', html.includes('limitView.dataset.built = "1";') && html.includes('role="status" aria-live="polite"'));
 }
 {
@@ -107,10 +107,10 @@ for (const file of ['index.html', 'school-qa.html']) {
   api2.showLimitExceeded({ remaining: 0, limit: 5 });
   const [h2, p, actions] = fresh.children;
   check(file + ' showLimitExceeded builds h2 + p + limit-actions', fresh.children.length === 3 && h2.tagName === 'H2' && p.tagName === 'P' && actions.tagName === 'DIV' && actions.className === 'limit-actions');
-  check(file + ' limit card heading copy', h2.textContent === '오늘 질문 한도를 모두 사용했습니다');
-  check(file + ' limit card note copy', p.textContent.includes('볼리는 무료 웹 서비스의 한계 안에서 운영되어') && p.textContent.includes('한도는 한국 시간 자정에 초기화됩니다.') && p.textContent.includes('아래 지역검색과 학교 비교에서 공개 자료를 직접 확인해 주세요.'));
+  check(file + ' limit card heading copy', h2.textContent === '오늘 AI 질문 한도를 모두 사용했습니다');
+  check(file + ' limit card note copy', p.textContent.includes('볼리는 무료 웹 서비스의 한계 안에서 운영되어') && p.textContent.includes('AI가 해석해서 답하는 질문의 하루 한도가 있습니다.') && p.textContent.includes('한도는 한국 시간 자정에 초기화됩니다.') && p.textContent.includes('AI 해석이 필요 없는 질문과 배구지수 서비스 안내는 오늘도 계속 물어볼 수 있어요.') && p.textContent.includes('아래 지역검색과 학교 비교에서 공개 자료를 직접 확인할 수도 있습니다.'));
   check(file + ' limit card links use page names and paths', actions.children.length === 2 && actions.children[0].href === 'search.html' && actions.children[0].textContent === '지역검색으로 가기' && actions.children[0].className === '' && actions.children[1].href === 'statistics.html' && actions.children[1].textContent === '학교 비교로 가기' && actions.children[1].className === 'secondary');
-  check(file + ' limit card unhides and disables composer', !fresh.classList.contains('hidden') && composer === false);
+  check(file + ' limit card unhides and keeps composer enabled (0회에도 입력창을 잠그지 않는다)', !fresh.classList.contains('hidden') && composer === null);
   api2.showLimitExceeded({ remaining: 0, limit: 5 });
   check(file + ' limit card is not duplicated on repeated calls', fresh.children.length === 3 && fresh.dataset.built === '1');
 }

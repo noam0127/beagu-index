@@ -84,6 +84,19 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // v2.02.37c 로컬 배치 40차(2026-12-30): Lv.3 댓글 삭제·승진 배지/주제 행·주차 안내·스토어 사유 메시지 — 수정한 로더 키를 20261230-v202237c로 올렸다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  for(const [from,to] of [
+   ['js/beagu-bolly-widget-v1.js?v=20261230-v202237c"','js/beagu-bolly-widget-v1.js?v=20261228-v202233e"'],
+   ['js/beagu-member-card-v1.js?v=20261230-v202237c"','js/beagu-member-card-v1.js?v=20261228-v202233c"'],
+   ['js/beagu-points-widget-v1.js?v=20261230-v202237c"','js/beagu-points-widget-v1.js?v=20261228-v202233b"'],
+   ['js/beagu-store-v1.js?v=20261230-v202237c"','js/beagu-store-v1.js?v=20261228-v202233c"'],
+   ['js/beagu-home-notice-public-v1.js?v=20261230-v202237c"','js/beagu-home-notice-public-v1.js?v=20261228-v202233d"'],
+   ['js/beagu-member-fix-popup-v1.js?v=20261230-v202237c"','js/beagu-member-fix-popup-v1.js?v=20261228-v202233b"'],
+   ['js/school-search-card-v1.js?v=20261230-v202237c"','js/school-search-card-v1.js?v=20261228-v202231f"'],
+   ['js/beagu-self-survey-v1.js?v=20261230-v202237c"','js/beagu-self-survey-v1.js?v=20261228-v202233b"']
+  ]) html=html.split(from).join(to);
+ }
  // v2.02.33d 로컬 배치 35차(2026-12-28): 위젯·토스 엔진·공지 스크립트 키를 20261228-v202233d로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202233d"').join('js/beagu-bolly-widget-v1.js?v=20261228-v202233b"');
