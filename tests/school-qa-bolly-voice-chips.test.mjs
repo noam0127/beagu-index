@@ -2530,7 +2530,7 @@ test("106회차b: 674 보강(연구학교 동의·충남·정렬)·680 휴직 �
     ["울산에서 4개월 휴직했는데 만기가 밀리나요?", "울산 6개월 미만 휴직·만기"],
     ["공무상 질병휴직 중인데 복직 후 바로 옮기고 싶어요.", "공무상 질병휴직 산입 선택"],
     ["휴직 기간은 전보에 당연히 들어가죠?", "휴직 기간 전보 산입 확인법"],
-    ["육아휴직 1년 했는데 전보에 영향 있나요?", "시도별 육아휴직 전보 산입"],
+    ["육아휴직 1년 했는데 전보에 영향 있나요?", "경기 교류 근속에 육아휴직 포함?"],
     ["울산에서 3년 일했는데 이번에 4개월 휴직했어요. 내년에 다른 시도로 교류 신청할 때 만기랑 점수는 어떻게 되나요?", "울산 6개월 미만 휴직·만기"],
   ]) {
     resetEdgeHarness();
@@ -3254,14 +3254,15 @@ test("113회차 회차 중 도착 852·854: 비교과 교사 전보 지식카드
   assert.ok(sys.includes("근거 수치가 없을 때만 순위를 만들지 말고") || sys.includes("공개된 같은 기준·연도의 수치가 있으면"));
 });
 
-test("114회차 소표본 공개 원복: AI 답변이 분모·응답률을 빠뜨려도 고정 분모 문구·소표본 문장을 덧붙이지 않는다", async () => {
+test("114회차 소표본 공개 원복 + 180회차 #2001(다): AI 답변이 소표본(n) 주의를 빠뜨리면 결정적으로 한 줄만 덧붙이고, 고정 분모 문구·옛 문장은 붙이지 않는다", async () => {
   resetEdgeHarness();
   const aiText = "선생님, 2025년 제주 친목회는 유효 응답 3개교 중 60%가 있다고 응답했어요.";
   setAnswerText("2025년 제주 친목회 비율 알려줘", aiText);
   const r = await askEdge("2025년 제주 친목회 비율 알려줘", { level: 0, aiLevel: "basic" });
   const t = String(r.data.result?.message ?? r.data.message ?? "");
   assert.equal(r.data.answer_text_source ?? r.data.result?.answer_text_source, "ai");
-  assert.equal(t, aiText);
+  assert.ok(t.startsWith(aiText));
+  assert.ok(t.includes("참고로 이 문항 조사 결과를 확인할 수 있는 학교 수가 n=3개교로 적어, 한두 학교의 답에 따라 비율이 크게 달라질 수 있어요 — 지역 전체의 경향으로 단정하지 말고 봐 주세요."));
   assert.equal(t.includes("(유효 응답 3개교 / 지역 전체 5개교, 유효 응답률 60%)"), false);
   assert.equal(t.includes("응답 학교가 적어 비율이 흔들릴 수 있어요"), false);
 });
