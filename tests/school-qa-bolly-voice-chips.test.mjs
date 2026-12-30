@@ -4023,7 +4023,8 @@ test("123회차: #1019 방학근무 없음과 자발적 당번(H143) · #1020 �
   assert.equal((tm.data.follow_ups || [])[0]?.label, "전보유예 사유와 첫 만기 확인");
   resetEdgeHarness();
   const tj = await askEdge("제주인데 임신 중인데 전보 유예될까요?", { level: 1, aiLevel: "basic" });
-  assert.ok(String(tj.data.message ?? "").includes("제주는 임신·영아(1세 미만)·난임 사유가 「인사구역간 전보」 유예(1년 한도)로 적혀 있어요"));
+  assert.ok(String(tj.data.message ?? "").includes("2. 제주 — 선택형, 순위와 상관없이 전보 또는 1년 유예"));
+  assert.ok(String(tj.data.message ?? "").includes("영아(3월 1일 기준 1세 미만) 보육"));
   // ④ #1025 H144 — 학생 행사와 교직원 행사·스포츠 운영 시간 범위
   resetEdgeHarness();
   const es = await askEdge("학생 행사와 교직원 행사는 어떻게 다른가요?", { level: 1, aiLevel: "basic" });

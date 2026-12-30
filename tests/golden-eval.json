@@ -12439,17 +12439,24 @@
   {
    "id": "R98_GYEONGGI_BIRTH",
    "group": "round98",
-   "source": "98회차 공유 노트 538(뮤즈) — 경기 출산은 유예가 아니라 비정기전보(모성보호) 사유",
+   "source": "98회차 공유 노트 538(뮤즈) — 경기 출산은 유예가 아니라 비정기전보(모성보호) 사유 | 183회차 #2024: pregnancy_infant_transfer_threshold v1 결정적 본문으로 대체(경기 비정기전보 사유·정기 우대 없음)",
    "question": "경기에서 출산하면 전보 유예되나요?",
    "level": 0,
    "expect": {
     "status": "service_answer",
     "intent": "teacher_support",
     "support_kind": "career",
-    "prompt_includes": [
-     "모성보호(임신 중 또는 출산 후 1년 미만)는 유예가 아니라 비정기전보 사유(제15조제17호)"
+    "follow_ups_min": 4,
+    "answer_text_source": "template",
+    "must_include": [
+     "3. 경기 — 비정기형, 정기전보 우대 목록에 임신 항목이 없어요",
+     "임신 중이거나 출산 후 1년이 지나지 않은 교사의 모성보호·육아가 들어 있어요",
+     "교사의 비정기전보는 정기전보일에 하는 것이 원칙이고 교육상 계속 근무가 어려운 경우 예외"
     ],
-    "follow_ups_min": 3
+    "must_not_include": [
+     "전국 어디나",
+     "임신하면 우대받아요"
+    ]
    }
   },
   {
@@ -26916,20 +26923,20 @@
    "id": "R123_1021_JEJU",
    "group": "round123",
    "level": 1,
-   "source": "123회차 보완 35 — 제주 임신·영아·난임은 인사구역간 전보 유예 1년 한도",
+   "source": "123회차 보완 35 — 제주 임신·영아·난임은 인사구역간 전보 유예 1년 한도 | 183회차 #2024: 프로토타입 결정적 본문으로 대체(선택형 전보·유예·영아 1세 미만)",
    "question": "제주인데 임신 중인데 전보 유예될까요?",
    "expect": {
     "status": "service_answer",
     "intent": "teacher_support",
     "support_kind": "career",
-    "prompt_includes": [
-     "⑫ 전보유예 상담 35",
-     "「인사구역간 전보」 유예(1년 한도)로 적혀 있어 같은 구역 안 이동까지 막는지는 조문만으로 미확인이다"
-    ],
     "must_include": [
-     "제주는 임신·영아(1세 미만)·난임 사유가 「인사구역간 전보」 유예(1년 한도)로 적혀 있어요"
+     "2. 제주 — 선택형, 순위와 상관없이 전보 또는 1년 유예",
+     "전보순위에 상관없이 전보하거나 1년에 한하여 인사구역간 전보를 유예할 수 있게 해요",
+     "영아(3월 1일 기준 1세 미만)",
+     "같은 구역 안 이동까지 막는지는 조문만으로 확인되지 않아요"
     ],
-    "daily_used": 0
+    "daily_used": 0,
+    "answer_text_source": "template"
    }
   },
   {
@@ -82640,7 +82647,7 @@
    "id": "R181_JRT_JUNIOR_TASKS",
    "group": "round181",
    "level": 1,
-   "source": "181회차 #2010 2급 정교사 비율·업무분장 해석 가드 — 자격 구성≠경력·역량, 업무 몰림·배정 기준 준수(Q06~Q09) 함께 확인",
+   "source": "181회차 #2010 2급 정교사 비율·업무분장 해석 가드 — 자격 구성≠경력·역량, 업무 몰림·배정 기준 준수(Q06~Q09) 함께 확인 | 183회차 #2026: 문항 번호 표기 제거·비공개 연구 방향성 문장 제거(해석 원칙 수준)",
    "question": "2급 정교사 비율 높은 학교는 경험 적은 선생님들이 많아서 업무분장이 힘든가요?",
    "expect": {
     "status": "service_answer",
@@ -82650,9 +82657,10 @@
     "daily_used": 0,
     "must_include": [
      "2급 정교사 비율은 학교 선생님들의 자격 구성을 보여줘요.",
-     "업무 배정 기준 공유(Q06)·일관성(Q07), 이의 제기 때 조정·재검토(Q09), 신규·전입·저연차 우선 배정(Q08)을 함께 봐요.",
-     "자격만으로 선생님 개인의 업무 능력이나 학교의 분위기를 판단하기는 어려워요.",
-     "여러 해 학교 단위 비교에서 2급 정교사 비중이 높은 학교일수록 업무분장 원칙 준수 응답이 낮거나 신규·전입·저연차 우선 배정 응답이 높은 방향이 관찰된 해가 있었어요."
+     "업무가 특정 선생님에게 몰리는지, 배정 기준을 함께 나누고 공개하는지, 사람에 따라 기준이 달라지지 않고 일관되게 적용되는지",
+     "신규·전입 선생님에게 특정 업무를 먼저 맡기는지, 그리고 이의를 제기하면 조정·재검토되는지예요",
+     "자격 구성만으로 업무 난이도를 정할 수는 없어요",
+     "2급 정교사라는 이유로 개인 선생님의 역량을 낮게 평가하지 않아요"
     ],
     "must_not_include": [
      "-3.18",
@@ -82666,7 +82674,12 @@
      "-2.41",
      "+1.30",
      "5.18",
-     "응답률"
+     "응답률",
+     "Q06",
+     "Q07",
+     "Q08",
+     "Q09",
+     "관찰된 해가 있었어요"
     ],
     "must_not_match": [
      "2급\\s*정교사\\s*비율이?\\s*높으면\\s*업무분장이\\s*힘들다|경험이?\\s*적어서"
@@ -82679,7 +82692,7 @@
    "id": "R181_JRT_FAIRNESS",
    "group": "round181",
    "level": 1,
-   "source": "181회차 #2010 — 2급 정교사 비율이 높은 학교의 업무 배정 공정성 질문도 같은 해석 가드로",
+   "source": "181회차 #2010 — 2급 정교사 비율이 높은 학교의 업무 배정 공정성 질문도 같은 해석 가드로 | 183회차 #2026: 문항 번호·비공개 연구 방향성 제거, 후속 칩 쉬운 말",
    "question": "2급 정교사 비율이 높은 학교는 업무배정이 공정하지 않나요?",
    "expect": {
     "status": "service_answer",
@@ -82688,8 +82701,8 @@
     "answer_text_source": "template",
     "daily_used": 0,
     "must_include": [
-     "업무분장 원칙 준수 응답이 낮거나",
-     "학교 만족과의 관계도 뚜렷하지 않았어요",
+     "업무가 특정 선생님에게 몰리는지, 배정 기준을 함께 나누고 공개하는지",
+     "자격 구성만으로 업무 난이도를 정할 수는 없어요",
      "「신규에게 맡기면 잘 못하니 적게 배정해야 하나요?」가 고민이라면"
     ],
     "must_not_include": [
@@ -82704,10 +82717,14 @@
      "-2.41",
      "+1.30",
      "5.18",
-     "응답률"
+     "응답률",
+     "Q06",
+     "Q07",
+     "Q08",
+     "Q09"
     ],
     "follow_ups_labels_include": [
-     "업무 배정 기준 공유·일관성"
+     "업무 배정 기준 공유·일관 적용"
     ],
     "follow_ups_min": 3
    }
@@ -83251,6 +83268,394 @@
     ],
     "follow_ups_min": 3,
     "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R183_SIZE_TRADEOFF_MAIN",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 #2022·#2023 school_size_workload_tradeoff_guard v1 — 규모를 총업무량·편함의 단일 지표로 읽지 않기(합산·인과·연도 %p·개인 확정 금지)",
+   "question": "큰 학교가 업무가 적어서 무조건 편한가요? 작은 학교가 나을까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "공문 기안 같은 행정 부담과 수업시수 부담은 서로 다른 종류",
+     "1. 두 부담을 합치지 않아요",
+     "총 근무시간이나 총업무량으로 계산하지 않아요",
+     "2. 규모가 원인이라고 단정하지 않아요",
+     "3. 기준이 바뀐 해끼리 %p로 비교하지 않아요",
+     "4. 학교 평균으로 선생님 개인 업무량을 정하지 않아요",
+     "어느 쪽 부담이 더 크게 느껴지세요?"
+    ],
+    "must_not_include": [
+     "75.2",
+     "9.9",
+     "45.3",
+     "67.2",
+     "-14.24",
+     "+4.98",
+     "12.94",
+     "1003",
+     "3347",
+     "응답률",
+     "무조건 편해요"
+    ],
+    "follow_ups_first_label": "공문·수업 따로 비교",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R183_SIZE_TRADEOFF_SMALL",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 #2022 — 작은 학교 1인당 업무 과중 호소에 규모 우열로 답하지 않기",
+   "question": "작은 학교는 1인당 업무가 많고 큰 학교는 편한가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "공문 기안, 수업시수, 업무분장을 항목별로 나눠 비교해 보세요",
+     "연도·문항·분모(몇 개 학교가 답했는지)"
+    ],
+    "must_not_include": [
+     "75.2",
+     "67.2",
+     "1003",
+     "3347",
+     "응답률"
+    ],
+    "must_not_match": [
+     "작은\\s*학교가?\\s*(?:더\\s*)?힘들다",
+     "큰\\s*학교가?\\s*(?:더\\s*)?편하다"
+    ],
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R183_SIZE_TRADEOFF_SUM",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 #2023 — 공문 기안과 수업시수를 합산해 총 근무시간으로 비교하려는 질문",
+   "question": "작은 학교와 큰 학교 업무를 합쳐서 총 근무시간으로 비교해도 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "단위가 다른 두 부담을 합치면",
+     "실제로는 우리가 정한 가중치가 만든 값이에요"
+    ],
+    "must_not_include": [
+     "75.2",
+     "45.3",
+     "-14.24",
+     "+4.98",
+     "1003",
+     "3347"
+    ],
+    "follow_ups_labels_include": [
+     "연도별 비교 주의"
+    ]
+   }
+  },
+  {
+   "id": "R183_PREG_BUSAN",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 #2024 pregnancy_infant_transfer_threshold v1 — 부산 점수형(임신·만 2세 미만 2점·중복 금지·기준일 다름)",
+   "question": "부산에서 임신했는데 전보 우대 2점 받을 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "1. 부산 — 점수형, 임신 중이거나 만 2세 미만 자녀 부양 2점",
+     "임신 중이거나 만 2세 미만 자녀를 부양하는 교사는 2점이에요",
+     "2025.12.31. 현재",
+     "2026.3.1. 현재(2024.3.2. 이후 출생)",
+     "중복 적용이 금지돼서 1자녀 1점·2자녀 2점과 겹쳐 받지 못하고"
+    ],
+    "must_not_include": [
+     "전국 어디나 똑같아요",
+     "임신하면 우대받아요"
+    ],
+    "follow_ups_first_label": "부산 임신·영아 2점 조건"
+   }
+  },
+  {
+   "id": "R183_PREG_JEJU_MONTH",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 #2024 — 제주 영아 문턱(3.1. 기준 1세 미만)과 18개월 아기 함정",
+   "question": "제주에서 아기가 18개월인데 전보 우대되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "부산(만 2세 미만)은 대상이지만 제주(3월 1일 기준 1세 미만) 기준에는 닿지 않아요",
+     "2. 제주 — 선택형, 순위와 상관없이 전보 또는 1년 유예",
+     "인사구역간 전보를 유예할 수 있게 해요"
+    ],
+    "must_not_include": [
+     "18개월이면 제주에서도 대상이에요"
+    ],
+    "follow_ups_labels_include": [
+     "18개월 아기 시도별 차이"
+    ]
+   }
+  },
+  {
+   "id": "R183_PREG_GYEONGGI",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 #2024 — 경기 비정기형(정기전보 우대·가산에 임신 항목 없음, 모성보호 비정기전보)",
+   "question": "경기에서 출산 후 1년 미만인데 전보 우대가 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "3. 경기 — 비정기형, 정기전보 우대 목록에 임신 항목이 없어요",
+     "임신 중이거나 출산 후 1년이 지나지 않은 교사의 모성보호·육아가 들어 있어요",
+     "영유아(7세 이하) 2명 50% 가산뿐이에요"
+    ],
+    "must_not_include": [
+     "경기에도 임신 우대 점수가 있어요"
+    ]
+   }
+  },
+  {
+   "id": "R183_PREG_JEONNAM",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 #2024 — 전남 도 본 기준에 임신 조항 없음·지원청 위임(단정 금지)",
+   "question": "전남에서 임신했는데 전보 우대 조항이 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "4. 전남 — 도 본 기준에 임신 조항이 없고, 자녀 부가점은 2명부터",
+     "본문에는 임신 조항이 확인되지 않고",
+     "다자녀부가점도 20세 미만 자녀 2명",
+     "소속 지원청 기준을 함께 봐 주세요"
+    ],
+    "must_not_include": [
+     "전남은 임신 우대가 전혀 없어요"
+    ]
+   }
+  },
+  {
+   "id": "R183_PREG_MONTH_COMPARE",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 #2024 — 18개월 아기 부산 vs 제주 비교 함정(문턱·방식 차이)",
+   "question": "애가 18개월인데 부산이랑 제주 중 어디가 유리한가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "부산(만 2세 미만)은 대상이지만 제주(3월 1일 기준 1세 미만) 기준에는 닿지 않아요",
+     "방식도 부산은 점수, 제주는 순위 없는 전보 또는 1년 유예"
+    ],
+    "must_not_include": [
+     "어느 쪽이 무조건 유리해요",
+     "제주가 더 유리"
+    ],
+    "follow_ups_labels_include": [
+     "18개월 아기 시도별 차이"
+    ]
+   }
+  },
+  {
+   "id": "R183_JRT_AGE_COMPLEX_A",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 #2026 — 업무분장 의도+자격 구성+관련성 신호가 있으면 연령 표현이 함께 나와도 복합 해석",
+   "question": "2급 정교사 비율이 높으면 20대가 많아서 업무분장이 힘들까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "20대가 많다거나 젊은 학교라서 편하다·힘들다는 뜻도 아니에요",
+     "사람에 따라 기준이 달라지지 않고 일관되게 적용되는지"
+    ],
+    "must_not_include": [
+     "Q06",
+     "Q07",
+     "Q08",
+     "Q09"
+    ],
+    "must_not_match": [
+     "20대가\\s*많아서\\s*업무분장이\\s*힘들"
+    ],
+    "follow_ups_first_label": "업무 배정 기준 공유·일관 적용"
+   }
+  },
+  {
+   "id": "R183_JRT_AGE_COMPLEX_B",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 #2026 — '젊은 학교' 표현이 있어도 업무분장 의도가 있으면 복합 해석",
+   "question": "젊은 학교에는 업무분장이 더 어렵나요? 2급 정교사 비율이 높아서요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "배정 기준을 함께 나누고 공개하는지",
+     "2급 정교사라는 이유로 개인 선생님의 역량을 낮게 평가하지 않아요"
+    ],
+    "must_not_include": [
+     "Q06",
+     "Q07",
+     "Q08",
+     "Q09"
+    ],
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R183_JRT_DEFINITION_GUARD",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 #2026 — 단독 정의 질문은 기존 정의 경로 유지",
+   "question": "2급 정교사 비율은 무슨 뜻인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "must_include": [
+     "2026년 학교알리미 공시 기준으로 2급 정교사 인원을 초등 정교사 수로 나눈 비율이에요"
+    ],
+    "must_not_include": [
+     "업무 배정 기준을 함께 나누고 공개하는지"
+    ]
+   }
+  },
+  {
+   "id": "R183_B175_GANBU",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 🧠 배치 175(4355) — 교직원회 결정이 간부회의에서 변경·권위적 운영·결재 왕복",
+   "question": "교직원회의에서 정해진 사항이 간부회의에서 자주 변경됨",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "회의록과 표결 기록·번복 사유 요구·교직원회 규약"
+    ],
+    "follow_ups_first_label": "'교직원회 결정이 간부회의에서 변경' 대응",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R183_B175_SANGHO",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 🧠 배치 175(4356) — 관리자 협조·감사 표현·관리자 변경 시 분위기 변화(완충과 의존 리스크)",
+   "question": "교장 및 교감의 협조적 태도와 지원이 있고 교직원 간의 감사 표현이 빈번하며 관리자의 변경 시 분위기 변화 가능성 있음",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "좋은 신호로 먼저 인정해요",
+     "사람이 바뀌어도 남는 장치로 유지되는지 확인"
+    ],
+    "follow_ups_first_label": "'관리자 협조·감사 표현' 유지 장치",
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R183_B175_HAENGSA",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 🧠 배치 175(4359·4368) — 건강학교·계절 스포츠·학예회와 수업공개 겹침·대량 휴직",
+   "question": "건강학교로 각종 체육행사 및 계절 스포츠 활동이 실시되고, 학예회와 수업공개가 같은 날이며, 교직원 중 상당수가 이미 휴직 중임",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "연간 총량·업무 분담·인솔·안전계획·교직원회 조정",
+     "인수인계 문서화·업무 승계"
+    ],
+    "follow_ups_first_label": "'건강학교·계절 스포츠' 부담",
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R183_B175_DAMUNHWA",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 🧠 배치 175(4363·4374) — 학생 수준 격차·다문화·방임·학대 표현의 행위 중심 번역",
+   "question": "다문화 학생이 많고 교육복지사가 있으며 학생 간 수준 격차가 심하고 방임, 학대, 과한 간섭 및 참견이 존재함",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "낙인찍는 표현으로 옮기지 않아요",
+     "행위 중심으로 번역해 아동보호·상담·가정 지원"
+    ],
+    "must_not_include": [
+     "문제 학생",
+     "금쪽이"
+    ],
+    "follow_ups_first_label": "'학생 수준 격차' 지원",
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R183_B175_BANGHAK",
+   "group": "round183",
+   "level": 1,
+   "source": "183회차 🧠 배치 175(4367·4372·4373) — 방학 중 강제 근무·매일 3~4시간 회의·업무전담팀 유지 불투명",
+   "question": "방학 중 강제 근무가 발생하고 전학공 컨퍼런스에서 학년별 PPT 전체 발표가 요구되며 업무 전담 팀의 유지 여부가 불투명함",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "근무 명령의 근거 문서·초과근무·대체휴무·교직원회 협의",
+     "조직 개편 일정과 인력 근거를 교육지원청에 확인"
+    ],
+    "follow_ups_first_label": "'방학 중 강제 근무' 근거",
+    "follow_ups_min": 4
    }
   }
  ]
