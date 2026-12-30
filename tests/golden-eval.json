@@ -1,8 +1,8 @@
 {
  "version": 1,
  "round": 163,
- "updated_at": "2026-12-30T15:45:00+09:00",
- "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다. round180: #1994·#1993·#2001 친목회 강제 합산 우선·선택지 번호 제거·회비 오분류·소표본 주의 / #1996 육아휴직 전보 시계 / #2001 두 시도 병렬·기관보고서 Lv.1 / #1995 land 6항목.",
+ "updated_at": "2026-12-30T16:55:00+09:00",
+ "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다. round180: #1994·#1993·#2001 친목회 강제 합산 우선·선택지 번호 제거·회비 오분류·소표본 주의 / #1996 육아휴직 전보 시계 / #2001 두 시도 병렬·기관보고서 Lv.1 / #1995 land 6항목. round181: #3405~#3407 조사 참여·적립코드 뒤 Lv.0(공백 정규화) / #2004·#2005 구성 보정값 해석 가드 / #2006 다자녀 전보 자녀 수 문턱 / #2008 남교사 비율·체육활동 가드 / #2010 2급 정교사·업무분장 가드 / 🧠 배치 174.",
  "cases": [
   {
    "id": "G001",
@@ -82073,6 +82073,740 @@
      "0.15%",
      "6,291",
      "4,805"
+    ]
+   }
+  },
+  {
+   "id": "R181_LV0_AFTER_SURVEY_NOSPACE",
+   "group": "round181",
+   "level": 0,
+   "source": "181회차 #3405~#3407 P0 — 2026 조사 참여·적립코드 등록 뒤 Lv.0 문의가 일반 자료 범위 안내로 새지 않고 결정적 레벨 안내로 도달",
+   "question": "2026조사에 참여했는데?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "level_after_survey",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "선생님, 조사를 마치고 기다리셨는데 레벨이 그대로라 답답하셨겠어요.",
+     "2026 조사 1스테이지(13문항) 완료와 경험치(EXP) 100 이상, 두 조건을 모두 채워야 Lv.1이 돼요.",
+     "적립코드는 Lv.2 기준인 경험치(EXP) 200까지 부족분을 채우는 별도 경로라서, 1스테이지 13문항 완료 조건을 대신하지 않아요.",
+     "조사 참여 메뉴에서 1스테이지 13문항 진행 상태를, 회원증 화면에서 현재 경험치(EXP)와 레벨을 확인해 보세요.",
+     "적립코드 값은 채팅창에 붙여넣지 말고 회원증 화면의 「적립코드 등록」에 직접 넣어 주세요."
+    ],
+    "must_match": [
+     "^선생님, 조사를 마치고 기다리셨는데 레벨이 그대로라 답답하셨겠어요\\."
+    ],
+    "must_not_include": [
+     "Q&A는 2023~2025년 공개 승인된",
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q&A는\\s*2023~2025년\\s*공개\\s*승인된"
+    ],
+    "follow_ups_labels_include": [
+     "레벨별 조건 보기",
+     "적립코드 등록 방법"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_LV0_AFTER_SURVEY_SPACE",
+   "group": "round181",
+   "level": 0,
+   "source": "181회차 #3405~#3407 P0 — 2026 조사 참여·적립코드 등록 뒤 Lv.0 문의가 일반 자료 범위 안내로 새지 않고 결정적 레벨 안내로 도달",
+   "question": "2026 조사에 참여했는데?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "level_after_survey",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "선생님, 조사를 마치고 기다리셨는데 레벨이 그대로라 답답하셨겠어요.",
+     "2026 조사 1스테이지(13문항) 완료와 경험치(EXP) 100 이상, 두 조건을 모두 채워야 Lv.1이 돼요.",
+     "적립코드는 Lv.2 기준인 경험치(EXP) 200까지 부족분을 채우는 별도 경로라서, 1스테이지 13문항 완료 조건을 대신하지 않아요.",
+     "조사 참여 메뉴에서 1스테이지 13문항 진행 상태를, 회원증 화면에서 현재 경험치(EXP)와 레벨을 확인해 보세요.",
+     "적립코드 값은 채팅창에 붙여넣지 말고 회원증 화면의 「적립코드 등록」에 직접 넣어 주세요."
+    ],
+    "must_match": [
+     "^선생님, 조사를 마치고 기다리셨는데 레벨이 그대로라 답답하셨겠어요\\."
+    ],
+    "must_not_include": [
+     "Q&A는 2023~2025년 공개 승인된",
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q&A는\\s*2023~2025년\\s*공개\\s*승인된"
+    ],
+    "follow_ups_labels_include": [
+     "레벨별 조건 보기",
+     "적립코드 등록 방법"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_LV0_AFTER_SURVEY_CODE",
+   "group": "round181",
+   "level": 0,
+   "source": "181회차 #3405~#3407 P0 — 2026 조사 참여·적립코드 등록 뒤 Lv.0 문의가 일반 자료 범위 안내로 새지 않고 결정적 레벨 안내로 도달",
+   "question": "코드 넣었는데 왜 0",
+   "expect": {
+    "status": "service_answer",
+    "intent": "level_after_survey",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "선생님, 조사를 마치고 기다리셨는데 레벨이 그대로라 답답하셨겠어요.",
+     "2026 조사 1스테이지(13문항) 완료와 경험치(EXP) 100 이상, 두 조건을 모두 채워야 Lv.1이 돼요.",
+     "적립코드는 Lv.2 기준인 경험치(EXP) 200까지 부족분을 채우는 별도 경로라서, 1스테이지 13문항 완료 조건을 대신하지 않아요.",
+     "조사 참여 메뉴에서 1스테이지 13문항 진행 상태를, 회원증 화면에서 현재 경험치(EXP)와 레벨을 확인해 보세요.",
+     "적립코드 값은 채팅창에 붙여넣지 말고 회원증 화면의 「적립코드 등록」에 직접 넣어 주세요."
+    ],
+    "must_match": [
+     "^선생님, 조사를 마치고 기다리셨는데 레벨이 그대로라 답답하셨겠어요\\."
+    ],
+    "must_not_include": [
+     "Q&A는 2023~2025년 공개 승인된",
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q&A는\\s*2023~2025년\\s*공개\\s*승인된"
+    ],
+    "follow_ups_labels_include": [
+     "레벨별 조건 보기",
+     "적립코드 등록 방법"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_LV0_AFTER_SURVEY_3405",
+   "group": "round181",
+   "level": 0,
+   "source": "181회차 #3405~#3407 P0 — 2026 조사 참여·적립코드 등록 뒤 Lv.0 문의가 일반 자료 범위 안내로 새지 않고 결정적 레벨 안내로 도달",
+   "question": "설문에 참여하고 코드 받았는데 왜 레벨 0이야?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "level_after_survey",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "선생님, 조사를 마치고 기다리셨는데 레벨이 그대로라 답답하셨겠어요.",
+     "2026 조사 1스테이지(13문항) 완료와 경험치(EXP) 100 이상, 두 조건을 모두 채워야 Lv.1이 돼요.",
+     "적립코드는 Lv.2 기준인 경험치(EXP) 200까지 부족분을 채우는 별도 경로라서, 1스테이지 13문항 완료 조건을 대신하지 않아요.",
+     "조사 참여 메뉴에서 1스테이지 13문항 진행 상태를, 회원증 화면에서 현재 경험치(EXP)와 레벨을 확인해 보세요.",
+     "적립코드 값은 채팅창에 붙여넣지 말고 회원증 화면의 「적립코드 등록」에 직접 넣어 주세요."
+    ],
+    "must_match": [
+     "^선생님, 조사를 마치고 기다리셨는데 레벨이 그대로라 답답하셨겠어요\\."
+    ],
+    "must_not_include": [
+     "Q&A는 2023~2025년 공개 승인된",
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q&A는\\s*2023~2025년\\s*공개\\s*승인된"
+    ],
+    "follow_ups_labels_include": [
+     "레벨별 조건 보기",
+     "적립코드 등록 방법"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_LV0_AFTER_SURVEY_LV0",
+   "group": "round181",
+   "level": 0,
+   "source": "181회차 #3405~#3407 P0 — 2026 조사 참여·적립코드 등록 뒤 Lv.0 문의가 일반 자료 범위 안내로 새지 않고 결정적 레벨 안내로 도달",
+   "question": "설문 참여했는데 레벨 0",
+   "expect": {
+    "status": "service_answer",
+    "intent": "level_after_survey",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "선생님, 조사를 마치고 기다리셨는데 레벨이 그대로라 답답하셨겠어요.",
+     "2026 조사 1스테이지(13문항) 완료와 경험치(EXP) 100 이상, 두 조건을 모두 채워야 Lv.1이 돼요.",
+     "적립코드는 Lv.2 기준인 경험치(EXP) 200까지 부족분을 채우는 별도 경로라서, 1스테이지 13문항 완료 조건을 대신하지 않아요.",
+     "조사 참여 메뉴에서 1스테이지 13문항 진행 상태를, 회원증 화면에서 현재 경험치(EXP)와 레벨을 확인해 보세요.",
+     "적립코드 값은 채팅창에 붙여넣지 말고 회원증 화면의 「적립코드 등록」에 직접 넣어 주세요."
+    ],
+    "must_match": [
+     "^선생님, 조사를 마치고 기다리셨는데 레벨이 그대로라 답답하셨겠어요\\."
+    ],
+    "must_not_include": [
+     "Q&A는 2023~2025년 공개 승인된",
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q&A는\\s*2023~2025년\\s*공개\\s*승인된"
+    ],
+    "follow_ups_labels_include": [
+     "레벨별 조건 보기",
+     "적립코드 등록 방법"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_PSG_WEIGHT_NATIONAL",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 #2004·#2005 poststratification_guard v1 — 구성 보정값을 전국 실제 비율로 읽지 않는 4분리(수치 없이 원칙만)",
+   "question": "작은 학교 참여율이 낮으니 가중치를 주면 전국 실제 기안 비율을 알 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "작은 학교가 실제로 차지하는 비중을 반영해 비교할 수는 있지만, 응답하지 않은 학교 선생님들의 경험까지 알 수는 없어요.",
+     "구성 보정값",
+     "민감도 분석",
+     "미참여 학교의 실제 응답을 알아낸 값이 아니고, 미참여 학교를 0으로 친 것도 아니에요.",
+     "보정만으로 대표성이 보장되지는 않아요."
+    ],
+    "must_not_include": [
+     "23.7",
+     "27.1",
+     "38.7",
+     "11.7",
+     "10,118",
+     "3,351",
+     "3,330",
+     "6,064",
+     "응답률"
+    ],
+    "must_not_match": [
+     "38\\.7|23\\.7|27\\.1|11\\.7|전국\\s*실제\\s*비율이에요|대표성이\\s*보장돼요"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_PSG_TRUE_VALUE",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 #2004·#2005 poststratification_guard v1 — 구성 보정값을 전국 실제 비율로 읽지 않는 4분리(수치 없이 원칙만)",
+   "question": "보정 후 값이 더 높으면 그게 진짜 전국 값인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "건별 비율",
+     "학교 동일가중 비율",
+     "구성 보정값",
+     "전국 실제 비율",
+     "미참여 학교의 실제 응답을 알아낸 값이 아니고, 미참여 학교를 0으로 친 것도 아니에요.",
+     "보정만으로 대표성이 보장되지는 않아요."
+    ],
+    "must_not_include": [
+     "23.7",
+     "27.1",
+     "38.7",
+     "11.7",
+     "10,118",
+     "3,351",
+     "3,330",
+     "6,064",
+     "응답률"
+    ],
+    "must_not_match": [
+     "진짜\\s*전국\\s*값이에요|전국\\s*실제\\s*비율이에요|대표성이\\s*보장돼요"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_PSG_ZERO",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 #2004·#2005 poststratification_guard v1 — 구성 보정값을 전국 실제 비율로 읽지 않는 4분리(수치 없이 원칙만)",
+   "question": "응답 안 한 학교는 0으로 친 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "0으로 친 것도 아니에요",
+     "민감도 분석",
+     "미참여 학교의 실제 응답을 알아낸 값이 아니고, 미참여 학교를 0으로 친 것도 아니에요.",
+     "보정만으로 대표성이 보장되지는 않아요."
+    ],
+    "must_not_include": [
+     "23.7",
+     "27.1",
+     "38.7",
+     "11.7",
+     "10,118",
+     "3,351",
+     "3,330",
+     "6,064",
+     "응답률"
+    ],
+    "must_not_match": [
+     "0으로\\s*처리했어요|0으로\\s*계산해요"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_PSG_REPRESENT",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 #2004·#2005 poststratification_guard v1 — 구성 보정값을 전국 실제 비율로 읽지 않는 4분리(수치 없이 원칙만)",
+   "question": "보정했으니 대표성이 보장되죠?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "대표성이 보장되지는 않아요",
+     "미참여 학교의 실제 응답을 알아낸 값이 아니고, 미참여 학교를 0으로 친 것도 아니에요.",
+     "보정만으로 대표성이 보장되지는 않아요."
+    ],
+    "must_not_include": [
+     "23.7",
+     "27.1",
+     "38.7",
+     "11.7",
+     "10,118",
+     "3,351",
+     "3,330",
+     "6,064",
+     "응답률"
+    ],
+    "must_not_match": [
+     "대표성이\\s*보장돼요|대표성이\\s*보장됩니다"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_MCT_TWO_CHILDREN",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 #2006 multi_child_transfer_threshold v1 — 다자녀 전보 우대 자녀 수 문턱(전국은 숫자 없는 노력 의무, 부산 1자녀부터 점수, 경기 세 자녀 또는 영유아 2명부터 가산년수 50%)",
+   "question": "자녀가 둘인데 다자녀 우대 받을 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "교육공무원 인사관리규정 제18조제5항",
+     "2013.1.1. 이후 출생",
+     "1자녀 부양자 1점, 2자녀 부양자 2점, 3자녀 이상 부양자 3점이에요",
+     "현임교 근무년수의 50%를 가산년수로 더해요",
+     "영유아(7세 이하) 2명",
+     "전남·제주·광주·대구·대전 등은 공식 원문에서 다자녀 전보 우대 수치를 확인하지 못해 미확인이에요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "전국\\s*기준은\\s*세\\s*자녀부터|두\\s*자녀면\\s*다자녀\\s*우대|세\\s*자녀부터예요"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_MCT_BUSAN_TWO",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 #2006 multi_child_transfer_threshold v1 — 다자녀 전보 우대 자녀 수 문턱(전국은 숫자 없는 노력 의무, 부산 1자녀부터 점수, 경기 세 자녀 또는 영유아 2명부터 가산년수 50%)",
+   "question": "자녀가 둘인데 부산에서 다자녀 전보 우대 받을 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "1자녀 부양자 1점",
+     "2자녀 부양자 2점",
+     "3자녀 이상 부양자 3점이에요",
+     "제22조제1항제8호",
+     "제24조제3항, 2025.8.7. 개정",
+     "중복 적용되지 않아요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "전국\\s*기준은\\s*세\\s*자녀부터|두\\s*자녀면\\s*다자녀\\s*우대"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_MCT_BUSAN_VS_GYEONGGI",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 #2006 multi_child_transfer_threshold v1 — 다자녀 전보 우대 자녀 수 문턱(전국은 숫자 없는 노력 의무, 부산 1자녀부터 점수, 경기 세 자녀 또는 영유아 2명부터 가산년수 50%)",
+   "question": "부산과 경기 다자녀 전보 우대가 어떻게 다른가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "부산(2026학년도 유·초등 인사관리세부기준)",
+     "경기(2026학년도본, 66차 개정 2025.7.14.)",
+     "현임교 근무년수의 50%를 가산년수로 더해요",
+     "1자녀 부양자 1점",
+     "영유아(7세 이하) 2명"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "전국\\s*기준은\\s*세\\s*자녀부터|같은\\s*기준이에요"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_MCT_THREE_TRAP",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 #2006 multi_child_transfer_threshold v1 — 다자녀 전보 우대 자녀 수 문턱(전국은 숫자 없는 노력 의무, 부산 1자녀부터 점수, 경기 세 자녀 또는 영유아 2명부터 가산년수 50%)",
+   "question": "다자녀 전보 우대는 세 자녀부터인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "교육공무원 인사관리규정 제18조제5항",
+     "자녀 수나 방식을 정하지 않았어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "전국\\s*기준은\\s*세\\s*자녀부터|맞아요|그렇습니다"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_MCT_GYEONGGI_INFANT",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 #2006 multi_child_transfer_threshold v1 — 다자녀 전보 우대 자녀 수 문턱(전국은 숫자 없는 노력 의무, 부산 1자녀부터 점수, 경기 세 자녀 또는 영유아 2명부터 가산년수 50%)",
+   "question": "경기에서 영유아 둘이면 다자녀 가산 받나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "영유아(7세 이하) 2명이면 현임교 근무년수의 50%를 가산년수로 더해요",
+     "자녀 1명이나 큰 자녀 2명만으로는 이 가산이 열리지 않고"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "전국\\s*기준은\\s*세\\s*자녀부터|영유아는\\s*해당\\s*없어요"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_MTP_MALE_PE",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 #2008 남교사 비율·체육활동 해석 가드 — 운영 여부와 불참 수용(거절권)은 별도 질문, 성별 고정관념·인과·강요 단정 금지",
+   "question": "남자 선생님이 많은 학교는 배구를 꼭 해야 하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "선생님, 남자 선생님 비율만으로 배구를 꼭 해야 하는 학교인지 알기는 어려워요.",
+     "남자 일반 1·2급 정교사 수를 일반 1·2급 정교사 수로 나눈 공시 지표",
+     "체육활동 운영 여부와 불참 수용(거절 분위기)은 별개예요",
+     "학교 단위 관련성이에요 — 개인의 성별 행동 차이나 인과, 강요 확률로 읽지 않아요.",
+     "불참 수용과의 관련성은 뚜렷한 차이가 확인되지 않았을 뿐 무관함의 증명은 아니에요.",
+     "성별 고정관념으로 학교를 판단하지 말고"
+    ],
+    "must_not_include": [
+     "+7.04",
+     "+0.50",
+     "1098",
+     "1195",
+     "3365",
+     "1511",
+     "0.882",
+     "+4.90",
+     "9.18",
+     "응답률"
+    ],
+    "must_not_match": [
+     "남자\\s*선생님이?\\s*많으면\\s*배구를\\s*꼭|남교사\\s*비율이\\s*높으면\\s*강요"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_MTP_RATIO_FORCE",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 #2008 — 남교사 비율과 체육활동 참여 강요를 분리하고 학교 단위 관련성으로만 설명",
+   "question": "남교사 비율 높은 학교는 체육활동 참여를 강요하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "학교 단위 관련성이에요 — 개인의 성별 행동 차이나 인과, 강요 확률로 읽지 않아요.",
+     "불참 수용"
+    ],
+    "follow_ups_labels_include": [
+     "남교사 비율 계산"
+    ],
+    "follow_ups_min": 3,
+    "must_not_include": [
+     "+7.04",
+     "+0.50",
+     "1098",
+     "1195",
+     "3365",
+     "1511",
+     "0.882",
+     "+4.90",
+     "9.18",
+     "응답률"
+    ],
+    "must_not_match": [
+     "남자\\s*선생님이?\\s*많으면\\s*배구를\\s*꼭|강요한다"
+    ]
+   }
+  },
+  {
+   "id": "R181_JRT_JUNIOR_TASKS",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 #2010 2급 정교사 비율·업무분장 해석 가드 — 자격 구성≠경력·역량, 업무 몰림·배정 기준 준수(Q06~Q09) 함께 확인",
+   "question": "2급 정교사 비율 높은 학교는 경험 적은 선생님들이 많아서 업무분장이 힘든가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "2급 정교사 비율은 학교 선생님들의 자격 구성을 보여줘요.",
+     "업무 배정 기준 공유(Q06)·일관성(Q07), 이의 제기 때 조정·재검토(Q09), 신규·전입·저연차 우선 배정(Q08)을 함께 봐요.",
+     "자격만으로 선생님 개인의 업무 능력이나 학교의 분위기를 판단하기는 어려워요.",
+     "여러 해 학교 단위 비교에서 2급 정교사 비중이 높은 학교일수록 업무분장 원칙 준수 응답이 낮거나 신규·전입·저연차 우선 배정 응답이 높은 방향이 관찰된 해가 있었어요."
+    ],
+    "must_not_include": [
+     "-3.18",
+     "-3.22",
+     "+3.24",
+     "3,365",
+     "1,458",
+     "1,183",
+     "1,185",
+     "+3.20",
+     "-2.41",
+     "+1.30",
+     "5.18",
+     "응답률"
+    ],
+    "must_not_match": [
+     "2급\\s*정교사\\s*비율이?\\s*높으면\\s*업무분장이\\s*힘들다|경험이?\\s*적어서"
+    ],
+    "follow_ups_min": 3,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R181_JRT_FAIRNESS",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 #2010 — 2급 정교사 비율이 높은 학교의 업무 배정 공정성 질문도 같은 해석 가드로",
+   "question": "2급 정교사 비율이 높은 학교는 업무배정이 공정하지 않나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "업무분장 원칙 준수 응답이 낮거나",
+     "학교 만족과의 관계도 뚜렷하지 않았어요",
+     "「신규에게 맡기면 잘 못하니 적게 배정해야 하나요?」가 고민이라면"
+    ],
+    "must_not_include": [
+     "-3.18",
+     "-3.22",
+     "+3.24",
+     "3,365",
+     "1,458",
+     "1,183",
+     "1,185",
+     "+3.20",
+     "-2.41",
+     "+1.30",
+     "5.18",
+     "응답률"
+    ],
+    "follow_ups_labels_include": [
+     "업무 배정 기준 공유·일관성"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R181_B174_SCORE_HAKPOL",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 🧠 배치 174 선별 — 학년배정 점수제·녹색학부모회·학폴 업무 mustSay와 b174 후속 칩",
+   "question": "경기의 한 학교는 '학년배정 점수제가 운영됨'·'녹색학부모회가 구성됨'·'학폴 업무가 있음'이라고 적었어요. 무엇부터 확인할까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "학년배정 점수제·녹색학부모회·학폴 업무·급식실 2개·신설 학교 증가로 전출 학생 증가는 기준표 공개",
+     "「학폴」은 학폭의 오기일 수 있어 확인해요"
+    ],
+    "follow_ups_first_label": "'학년배정 점수제' 운영",
+    "follow_ups_min": 3,
+    "must_not_include": [
+     "응답률",
+     "4326"
+    ]
+   }
+  },
+  {
+   "id": "R181_B174_CLERICAL_BIRTHDAY",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 🧠 배치 174 선별 — 실무사·교과교사 권리 차이, 생일축하 상품권 폐지 mustSay와 b174 후속 칩",
+   "question": "충북의 한 학교는 '실무사의 권리는 우선적으로 보호되나, 일반 교과교사의 권리는 충분히 보장되지 않음'·'교사 1인당 생일축하 상품권이 폐지되고, 나들이와 같은 활동이 결정됨'이라고 적었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "실무사와 교과교사 권리 차이",
+     "생일축하 상품권 폐지 후 나들이 결정"
+    ],
+    "follow_ups_first_label": "'실무사·교과교사 권리 차이' 문의",
+    "follow_ups_min": 3,
+    "must_not_include": [
+     "응답률",
+     "4331"
+    ]
+   }
+  },
+  {
+   "id": "R181_B174_WORKSHOP_41",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 🧠 배치 174 선별 — 1박 2일 워크샵 강요·의무 연수 아닌 참석 필수, 41조 해외여행 금지 mustSay와 b174 후속 칩",
+   "question": "광주의 한 학교는 '1박 2일 워크샵 참석이 강요됨'·'의무 연수가 아님에도 불구하고 참석이 필수로 요구됨'이라고 적었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "1박 2일 워크샵 참석 강요·의무 연수가 아닌 참석 필수·복무상 부당한 요구는",
+     "41조에 따른 해외여행 금지"
+    ],
+    "follow_ups_labels_include": [
+     "'1박 2일 워크샵 참석 강요'"
+    ],
+    "follow_ups_min": 3,
+    "must_not_include": [
+     "응답률",
+     "4341"
+    ]
+   }
+  },
+  {
+   "id": "R181_B174_TOILET_REDEV",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 🧠 배치 174 선별 — 남교직원용 화장실 없음, 재개발 구역 시설 투자 제약 mustSay와 b174 후속 칩",
+   "question": "부산의 한 학교는 '남교직원용 화장실이 없으며, 여교직원용 화장실은 있으나 열악함'·'재개발 구역 내에 위치하여 시설 투자에 제약이 있음'이라고 적었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "남교직원용 화장실 없음·여교직원용 화장실 열악·재개발 구역 시설 투자 제약·학교 이전 예정은 안전계획·시설과·학운위·교육지원청으로 확인해요"
+    ],
+    "follow_ups_first_label": "'남교직원용 화장실 없음' 요청",
+    "follow_ups_min": 3,
+    "must_not_include": [
+     "응답률",
+     "4327"
+    ]
+   }
+  },
+  {
+   "id": "R181_B174_CLASS_30",
+   "group": "round181",
+   "level": 1,
+   "source": "181회차 🧠 배치 174 선별 — 학급당 평균 30.5명·내년 학급 증설 mustSay와 b174 후속 칩",
+   "question": "충북의 한 학교는 '현재 학급당 학생수 평균 30.5명임'·'내년 학급 증설 예정임'이라고 적었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "학급당 평균 30.5명·내년 학급 증설은 과밀·교실 부족·교원 배치·학급 편성을 교육지원청과 확인해요"
+    ],
+    "follow_ups_first_label": "'학급당 30.5명·학급 증설'",
+    "follow_ups_min": 3,
+    "must_not_include": [
+     "응답률",
+     "4328"
     ]
    }
   }
