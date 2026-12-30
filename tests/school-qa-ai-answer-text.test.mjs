@@ -136,7 +136,7 @@ test("② 서버 사실에 없는 숫자를 쓴 문장은 거절하고 템플릿
   const r2 = await askEdge(q2, { level: 0 });
   assert.equal(r2.data.status, "answered");
   assert.equal(r2.data.result.answer_text_source, "template");
-  assert.match(r2.data.result.message, /대표값별 비율을 계산했습니다/);
+  assert.match(r2.data.result.message, /학교별로 분류한 결과예요/);
   assert.equal(r2.data.result.message.includes("77.7"), false);
 });
 

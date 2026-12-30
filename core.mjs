@@ -1838,9 +1838,10 @@ export function aggregateSchools(input = {}) {
   const schoolBasisNote = regionTotalSchools !== null
     ? " 여기서 %는 교원 개인의 응답 비율이 아니라 조사 결과를 확인할 수 있는 학교 수의 비율이에요."
     : "";
+  // 193회차 #2170 — 내부 작업용 표현(승인된 공개 소스·대표값)을 자연어로 정리한다. 산식·수치는 그대로다.
   const tieText = tieExcludedCount === null
-    ? "동률·상충으로 제외된 학교 수는 승인된 공개 소스에서 제공되지 않아 표시할 수 없습니다. " +
-      "표시된 학교는 공개 승인된 대표값이 있는 학교만입니다."
+    ? "동률이거나 답이 갈려 어느 쪽으로도 정하지 못한 학교 수는 따로 공개된 값이 없어 보여 드릴 수 없어요. " +
+      "위 비율은 학교마다 가장 많이 나온 답이 정해진 학교만으로 낸 거예요."
     : `동률로 판단이 보류된 학교 ${tieExcludedCount}개교는 분자와 유효 응답 학교 수에서 제외했습니다.`;
 
   // 114회차(석담님 2026-12-27 11:02 지시) — 소표본 공개 원칙으로 원복: 임계값으로 소표본을 가리거나
@@ -1917,7 +1918,7 @@ export function aggregateSchools(input = {}) {
       (value === null
         ? (breakdownTruncated
             ? `복수선택 문항이라 상위 5개만 표시해요. 보기를 선택한 학교 비율이 높은 순서입니다. (${denominatorText}) `
-            : `대표값별 비율을 계산했습니다. (${denominatorText}) `)
+            : `학교별로 분류한 결과예요. (${denominatorText}) `)
         : `“${value}”인 학교는 이 문항 조사 결과를 확인할 수 있는 학교 ${validSchoolCount}개교 중 ${numerator}개교` +
           `(${round1(ratio * 100)}%)입니다. (${denominatorText}) `) + tieText + schoolBasisNote,
   };
