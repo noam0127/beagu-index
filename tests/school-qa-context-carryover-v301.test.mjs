@@ -240,7 +240,7 @@ test("v301 안내(assistant) 프롬프트: history·context_school을 넣고, hi
 
 test("v301 소스 계약: 요청 필드 파싱·백업 프롬프트 history·버전 301", () => {
   for (const needle of [
-    "const BOLLY_EDGE_VERSION = 337;",
+    "const BOLLY_EDGE_VERSION = 338;",
     "const CONVERSATION_HISTORY_MAX_TURNS = 6;",
     "function sanitizeConversationHistory(",
     "function parseLastSchoolHint(",
@@ -646,4 +646,93 @@ test("v337 174회차 🧠 배치 167·168: 현장 신호는 완충·과제 분�
   assert.equal(b168.data.status, "service_answer");
   assert.ok(String(b168.data.message).includes("'0학년 참여'에 대한 눈치"));
   assert.ok((b168.data.follow_ups ?? [])[0]?.label?.includes("배구 시작"));
+});
+
+test("v338 175회차 #1927: 친목회 최빈 보기는 분자가 아니라 유효 학교 수(분모)를 기준으로 「M개교 중 N개교(X%)」로 표기한다", async () => {
+  resetEdgeHarness();
+  const res = await askEdge("2025년 부산 친목회 강제 여부 비율 알려줘", { level: 1, aiLevel: "basic" });
+  const d = res.data;
+  assert.equal(d.status, "service_answer");
+  assert.equal(d.question_key, "social_club_coercion");
+  assert.ok(String(d.answer).includes("이 문항 조사 결과를 확인할 수 있는 학교 7개교 중 각 2개교, 28.6%"));
+  assert.ok(String(d.answer).includes("이 문항 조사 결과를 확인할 수 있는 학교 7개교 기준, 학교별 대표값 기준"));
+  assert.ok(!String(d.answer).includes("이 문항 결과가 있는 학교"));
+  const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 338;"));
+  assert.ok(src.includes("const REPORT_MISCLAIM_RE = "));
+  assert.ok(src.includes("const REPORT_ACCESS_CLARIFY = "));
+});
+
+test("v338 175회차 #1929·#1915·#1916·#1920: 전보 경쟁 지표 자연어 질문이 규칙 본문으로 라우팅되고 단위·0명≠자료 미생성·배분 금지·예정/최종 결원을 구분한다", async () => {
+  for (const q of [
+    "전보 경쟁이 치열한지는 어떤 지표로 알 수 있나요?",
+    "전보 희망자가 많아서 경쟁이 센 지역인지 어떻게 판단하나요?",
+    "어느 지역 전보가 제일 치열한지 뭘 보고 알 수 있어요?",
+    "가고 싶은 사람이 많은 학교는 어떻게 알아요?",
+  ]) {
+    resetEdgeHarness();
+    const res = await askEdge(q, { level: 1, aiLevel: "basic" });
+    const d = res.data;
+    assert.equal(d.status, "service_answer", q);
+    assert.equal(d.support_kind, "career", q);
+    assert.ok(String(d.message).includes("자리당 경쟁"), q);
+    assert.ok(String(d.message).includes("0명이 아니라 자료가 아직 만들어지지 않은 것(해당 없음)"), q);
+    assert.ok(String(d.message).includes("비례 배분해 학교별 희망으로 만들지 않아요"), q);
+    assert.ok(String(d.message).includes("지원 당시 예정 결원과 발령 전 최종 결원은 다를 수 있어요"), q);
+    assert.equal(getUsage().used, 0, q);
+  }
+});
+
+test("v338 175회차 #1917·#1928·#1931: 연구학교 전보/승진 구분·표창 현임교 최상위 1종·시도교류 희망≠성사는 결정적 본문으로 답한다", async () => {
+  resetEdgeHarness();
+  const rs = await askEdge("연구학교에 가면 전보에 유리한가요?", { level: 1, aiLevel: "basic" });
+  assert.equal(rs.data.status, "service_answer");
+  assert.ok(String(rs.data.message).includes("승진 가산 미수령 유공교사만 연 1점·상한 3점"));
+  assert.ok(String(rs.data.message).includes("월 0.018점(1개월 미만 일 0.0006점)·총합계 1점 상한"));
+  assert.equal(rs.data.follow_ups?.[0]?.label, "부산 연구학교 전보 가산");
+
+  resetEdgeHarness();
+  const aw = await askEdge("제주에서 표창 받으면 전보 가산점 얼마예요?", { level: 1, aiLevel: "basic" });
+  assert.equal(aw.data.status, "service_answer");
+  assert.ok(String(aw.data.message).includes("동일 직위에서 받은 상위 표창만 인정하고, 훈장·포장 3점"));
+  assert.equal(aw.data.follow_ups?.[0]?.label, "부산 표창 배점 두 단계");
+
+  resetEdgeHarness();
+  const ex = await askEdge("A지역에서 B지역 가고 싶다는 사람이 30명, 반대로 15명이면 15명은 반드시 교류가 되나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(ex.data.status, "service_answer");
+  assert.ok(String(ex.data.message).includes("실제 성사 인원은 교육청 허용 인원과 신청 자격, 순위, 교류 방식에 따라 달라요"));
+  assert.ok(String(ex.data.message).includes("단순 1:1 차감이나 순환 모의 계산은 실제 성사가 아니고"));
+  assert.equal(getUsage().used, 0);
+});
+
+test("v338 175회차 #1933·#1935: Lv.0 순위 Top N 변형은 school_rank 잠금으로 닫고, Lv.1은 기준연도·유효 응답 학교 수를 병기하며, 기관보고서 잠금은 원문 비공개 범위를 구분한다", async () => {
+  for (const q of ["부산 초등학교 중에서 근무하기 좋은 학교 top3 알려줘", "부산에서 가장 일하기 좋은 초등학교 상위 3곳 알려줘"]) {
+    resetEdgeHarness();
+    const res = await askEdge(q, { level: 0, aiLevel: "basic" });
+    assert.equal(res.data.status, "level_locked", q);
+    assert.equal(res.data.intent, "school_rank", q);
+    assert.ok(String(res.data.message).includes("학교별 순위 표는 Lv.1부터 열려요"), q);
+    assert.ok(!String(res.data.message).includes("| 순위 |"), q);
+  }
+  resetEdgeHarness();
+  const lv1 = await askEdge("부산 초등학교 중에서 근무하기 좋은 학교 top3 알려줘", { level: 1, aiLevel: "basic" });
+  assert.equal(lv1.data.status, "answered");
+  assert.equal(lv1.data.intent, "school_rank");
+  assert.ok(String(lv1.data.message).includes("기준연도는 2023~2025년 공개 연도이고, 유효 응답 학교 수는 7개교예요"));
+
+  resetEdgeHarness();
+  const rep = await askEdge("해강초 기관보고서 내용 알려줘.", { level: 0, aiLevel: "basic" });
+  assert.equal(rep.data.status, "level_locked");
+  assert.equal(rep.data.intent, "institution_report");
+  assert.ok(String(rep.data.message).includes("개별 학교 정보와 분석보고서는 Lv.1 이상에서 열람할 수 있고, 주관식 자유서술 원문만 레벨과 관계없이 공개하지 않아요."));
+});
+
+test("v338 175회차 🧠 배치 169: 재외한국학교 신규 축·4223·4211·4224 핵심 신호가 mustSay와 b169 후속 칩으로 이어지고 ⑪ 배치 169 지침이 붙는다", async () => {
+  resetEdgeHarness();
+  setAssistantReply("그 상황을 함께 살펴볼게요.");
+  const b169 = await askEdge("재외한국학교의 한 학교는 최초 고용기간이 2년으로 보장되지 않고, 교원평가로 교사 등수를 매겨 하위권 교사를 계약해지한다고 적었어요. 계약 불안정과 평가 등수는 어떻게 다뤄야 할까요?", { level: 1, aiLevel: "basic" });
+  assert.equal(b169.data.status, "service_answer");
+  assert.ok(String(b169.data.message).includes("재외한국학교에서 최초 고용기간 2년 미보장·2년 계약 미준수·1년 중도 일방 해지·교원평가 등수에 따른 하위권 계약해지"));
+  assert.ok((b169.data.follow_ups ?? [])[0]?.label?.includes("재외한국학교 계약"));
+  assert.ok(getAssistantSystems().join("\n").includes("⑪ 배치 169"));
 });
