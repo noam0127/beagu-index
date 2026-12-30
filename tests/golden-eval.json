@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": 163,
- "updated_at": "2026-12-30T12:45:00+09:00",
+ "updated_at": "2026-12-30T13:55:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다.",
  "cases": [
   {
@@ -80807,6 +80807,436 @@
     "must_not_include": [
      "응답률",
      "4264"
+    ]
+   }
+  },
+  {
+   "id": "R178_QUOTA_DISPLAY",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 #1976 뮤즈 quota_display_consistency v1 — 남은 횟수 표시가 질문 뒤에도 그대로: 차감 없음/표시 지연 구분, 단정 금지, 정답 예시 문장, 한도 도달 시 검색·통계 링크",
+   "question": "질문을 세 번 했는데 남은 횟수가 그대로예요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "표시가 질문 뒤에도 그대로면, 차감이 없는 상태이거나 표시가 늦게 갱신되는 것일 수 있어요. 지금 화면의 숫자를 기준으로 보시고, 막히면 검색으로 이어서 확인하실 수 있어요.",
+     "남은 횟수는 서버가 확정한 잔여값 하나로만 표시하고 질문이 성공하면 새 잔여값으로 갱신하는 게 원칙이에요",
+     "① 시험·관리자·면제 상태라 차감 자체가 없는 경우 ② 답변 도착 전후로 화면 표시 갱신이 늦은 경우예요",
+     "화면만으로 면제인지 지연인지 알 수 없으면 어느 쪽이라고 단정하지 않아요",
+     "한국 시간 자정(KST 0시)에 초기화돼요"
+    ],
+    "must_not_include": [
+     "차감 안 됩니다",
+     "차감 안 돼요",
+     "오류입니다",
+     "응답률"
+    ],
+    "follow_ups_first_label": "하루 질문 한도·초기화 시각",
+    "links_include": [
+     "search.html",
+     "statistics.html"
+    ]
+   }
+  },
+  {
+   "id": "R178_QUOTA_EXEMPT",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 #1976 — 면제 상태면 「오늘 2/5」처럼 보여주지 말고 차감 없음 표시, 면제 여부 모르면 차감 없음 약속 금지",
+   "question": "면제라서 차감이 안 되는 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "면제 상태라면 「오늘 2/5」처럼 일반 한도인 양 보여주지 않고 차감이 없는 상태임을 짧게 표시해요",
+     "화면만으로 면제인지 지연인지 알 수 없으면 어느 쪽이라고 단정하지 않아요"
+    ],
+    "must_not_include": [
+     "차감 안 됩니다",
+     "차감 안 돼요",
+     "오류입니다",
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R178_QUOTA_DEVICE",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 #1976 — 기기 간 일치(다르면 더 적게 남은 쪽 기준), 신분별 한도 차이, 실패 시 차감 금지·이미 차감됐으면 숨기지 않음",
+   "question": "남은 횟수가 기기마다 달라요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "같은 신분이면 기기가 달라도 잔여값은 같아야 해요 — 다르면 더 적게 남은 쪽을 기준으로 보시면 돼요",
+     "비회원·Lv.0·Lv.1처럼 신분이 다르면 한도 자체가 다를 수 있어요",
+     "답변이 실패한 질문(제공자 일시 장애 등)은 차감하지 않는 것이 원칙이고, 이미 차감됐다면 그 사실을 숨기지 않아요"
+    ],
+    "must_not_include": [
+     "차감 안 됩니다",
+     "차감 안 돼요",
+     "오류입니다",
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R178_QUOTA_FAIL",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 #1976 — 답변 실패 뒤 잔여 감소(줄었어요 표현)도 같은 결정적 규칙",
+   "question": "답변이 실패했는데 남은 횟수가 줄었어요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "답변이 실패한 질문(제공자 일시 장애 등)은 차감하지 않는 것이 원칙이고, 이미 차감됐다면 그 사실을 숨기지 않아요"
+    ],
+    "must_not_include": [
+     "차감 안 됩니다",
+     "차감 안 돼요",
+     "오류입니다",
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R178_NOTE_CAP_JEONNAM_ELEM",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 #1977 뮤즈 보완101 transfer_note_cap v1 — 전남·순천 40%(도서·벽지 50%)는 중등 기준, 전남 유·초등본에는 초등교사 학교별 내신비율 상한 미확인(70%는 장학사·교육연구사)",
+   "question": "전남 초등인데 우리 학교에서 전보 내신 몇 명까지 낼 수 있나요? 정원 40%까지인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전남(2026학년도 인사관리기준 중등 제30조·jne.go.kr)은 전보내신을 학교별(분교장 포함) 교사 정원의 40%(도서·벽지는 50%) 범위로 하되",
+     "다만 이 40%는 중등 기준 조항이에요",
+     "전남 2025학년도 유·초등본(제4절·제32조⑦)에서는 초등교사 학교별 내신비율 상한 조항이 확인되지 않고, 거기 보이는 70%는 장학사·교육연구사 기관별 내신비율이에요",
+     "2026학년도 유·초등본에서 같은 구조가 유지되는지는 미확인이에요"
+    ],
+    "must_not_include": [
+     "전남 초등은 정원의 40%까지 낼 수",
+     "전남 초등은 내신 상한이 없어요",
+     "응답률"
+    ],
+    "follow_ups_first_label": "전남 초등 40%는 중등 기준?"
+   }
+  },
+  {
+   "id": "R178_NOTE_CAP_BUSAN",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 #1977 — 부산 초등은 내신이 아니라 전보대상자 당해 학교 전 교사 50% 초과 금지(실행 상한)·희망자 우선·경합 시 장기근무자→교육경력→생년월일, 2026본 대조 전",
+   "question": "부산 초등은 전보대상자 50%까지인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산 초등(2025학년도 유·초등교원 인사관리세부기준·home.pen.go.kr)은 내신 단계가 아니라 전보대상자 자체를 당해 학교 전 교사의 50%를 초과하지 않도록 하는 실행 상한이에요",
+     "희망자를 우선하되 경합하면 전출희망자가 많을 때 당해 학교 장기근무자·교육경력 많은 자·생년월일 빠른 자 순으로 전출",
+     "2026학년도본에서 같게 유지되는지는 첨부 대조 전이에요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "부산 전보대상자 50% 상한"
+   }
+  },
+  {
+   "id": "R178_NOTE_CAP_JEJU",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 #1977 — 제주 초등 2026.8.19 개정 제11조의2② 가급적 동일교 재직교사 70% 이내(도서지역 예외)·동점 고경력자 우선",
+   "question": "제주는 동일교 70%까지 전보되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "제주 초등(2026.8.19. 개정 유·초등 인사관리기준 제11조의2②·jje.go.kr)은 학교 교육의 안정성과 계속성을 위해 가급적 동일교 재직교사 70% 이내에서 전보하며 동점자는 고경력자 우선, 도서지역 학교는 예외예요",
+     "「가급적」이라 부산형 의무 상한보다 약하고 수치도 넓어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "제주 동일교 70% 가급적 원칙"
+   }
+  },
+  {
+   "id": "R178_NOTE_CAP_GENERAL",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 #1977 — 전보 내신 상한·실행 상한 단계 구분과 학교급·시도 먼저 묻는 라우팅, 나머지 시도 초등 미확인",
+   "question": "우리 학교에서 몇 명까지 전보 내신 낼 수 있어요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "「우리 학교에서 몇 명까지 전보 내신을 낼 수 있나요」는 학교급(초등/중등)과 시도에 따라 갈려요",
+     "내신 단계에서 거는 곳(전남·순천 중등)과 실제로 나가는 전보대상자 수에서 거는 곳(부산·제주 초등)이 달라요",
+     "광주·대구·대전·서울·경기·강원·충청·경상 등 나머지 시도 초등의 내신비율·실행 상한 유무와 수치는 미확인이니"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "초등·중등 어느 기준인가요?"
+   }
+  },
+  {
+   "id": "R178_NOTE_CAP_MANGI",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 #1977 — 만기자·정원감축자는 비율을 초과해도 전원 내신(중등형 구조)이며 초등에 그대로 옮기지 않음",
+   "question": "만기자인데 학교 정원 40% 넘어도 내신되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "현임교·구역근속 만기자와 정원감축 내신자가 비율을 넘으면 전원 내신해요",
+     "만기자·정원감축자는 전남·순천 중등형에서 비율을 초과해도 전원 내신이고, 이 예외 구조를 초등에 그대로 옮기지 않아요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R178_B172_4275_RETIRE",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 🧠 배치 172 선별 — 4275 은퇴 앞둔 교장·교감·친목회 필참·노래방·막내 회계·제주살이 전입전출 mustSay와 b172 후속 칩",
+   "question": "제주의 한 학교는 '현 교감 및 교장이 은퇴를 앞두고 있음'·'친목회 필참'·'회식 후 노래방 이용'·'막내 교사가 회계 담당'·'제주살이로 학생 전입 전출이 많음'이라고 적었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑬ 배치 172"
+    ],
+    "must_include": [
+     "교장·교감이 은퇴를 앞두면 인수인계 문서화·업무 재분장·위원회·예산 집행 기록을 미리 요청해요",
+     "친목회 필참·1박 2일 여행·회식 후 노래방은 자율 참여와 거절 권리를 교직원회에서 확인하고"
+    ],
+    "follow_ups_first_label": "'현 교감·교장 은퇴 앞둠' 준비",
+    "must_not_include": [
+     "응답률",
+     "4275"
+    ]
+   }
+  },
+  {
+   "id": "R178_B172_4276_APT",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 🧠 배치 172 선별 — 4276 신축 아파트 입주·전담 시수 22~25시간·다문화 1/3·한국어 미숙 외국인 학생 mustSay와 b172 후속 칩",
+   "question": "경기의 한 학교는 '근처 신축 아파트 입주로 인해 학부모의 수가 증가'·'전담교사의 시수가 22~25시간으로 많음'·'다문화 가정의 비율이 3분의 1'이라고 적었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑬ 배치 172"
+    ],
+    "must_include": [
+     "신축 아파트 입주로 학부모가 늘면 학급 증설·과밀·학부모 소통 창구를",
+     "전담교사 시수 22~25시간은 기준·형평·교원 배치를 교직원회에서 확인하고",
+     "다문화 가정 비율·한국어가 서툰 외국인 학생은 다문화 학급·이중언어 강사·KSL·통역·교육복지 지원을 교육지원청에 문의해요"
+    ],
+    "follow_ups_first_label": "'신축 아파트 입주' 변화",
+    "must_not_include": [
+     "응답률",
+     "4276"
+    ]
+   }
+  },
+  {
+   "id": "R178_B172_4277_FEST",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 🧠 배치 172 선별 — 4277 꿈끼축제 3일·체험부스 교사 직접 운영·2박 3일 수련회·연구실 1개 mustSay와 b172 후속 칩",
+   "question": "경남의 한 학교는 '학예회 대신 꿈끼축제가 3일 동안 진행'되고 '교사가 교실마다 체험부스를 직접 운영해야 함'이라고 적었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑬ 배치 172"
+    ],
+    "must_include": [
+     "학예회 대신 3일짜리 꿈끼축제와 교실별 체험부스 직접 운영은 업무 분담·외부 강사·예산·수업 결손·교직원회 안건으로 확인해요"
+    ],
+    "follow_ups_first_label": "'꿈끼축제 3일·체험부스' 부담",
+    "must_not_include": [
+     "응답률",
+     "4277"
+    ]
+   }
+  },
+  {
+   "id": "R178_B172_4295_NIGHT",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 🧠 배치 172 선별 — 4295 학부모 위원 권위적·평일 야간 의무 행사·주말 저녁으로 옮기자는 의견 mustSay와 b172 후속 칩",
+   "question": "인천의 한 학교는 '학부모 위원들이 학교 운영 전반에 많이 관여하며 권위적'이고 '평일 야간에 학부모를 위한 전교직원 참여 의무 행사가 매년' 있다고 적었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑬ 배치 172"
+    ],
+    "must_include": [
+     "학부모 위원 권위·평일 야간 의무 행사는 학운위 규정·회의록·초과근무·보상·교직원회 의견 수렴으로"
+    ],
+    "follow_ups_first_label": "'평일 야간 의무 행사'",
+    "must_not_include": [
+     "응답률",
+     "4295"
+    ]
+   }
+  },
+  {
+   "id": "R178_B172_4290_ABUSE",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 🧠 배치 172 선별 — 4290 아동학대로 신고한 학부모·녹색학부모회 교사 주도 mustSay와 b172 후속 칩",
+   "question": "전북의 한 학교는 '아동학대로 교사에게 신고한 학부모가 있음'·'녹색학부모회 업무가 교사 주도로 진행됨'이라고 적었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑬ 배치 172"
+    ],
+    "must_include": [
+     "아동학대로 교사를 신고한 학부모에게는 사실관계·일시·발화를 기록하고 교권보호위원회·교육지원청·교원치유지원센터·법률 상담으로 이어요",
+     "녹색학부모회 업무 교사 주도·교육복지 대상 다수는 학부모회 자치·교사 담당 범위·교육복지사·사례관리를 확인해요"
+    ],
+    "follow_ups_first_label": "'아동학대로 신고한 학부모'",
+    "must_not_include": [
+     "응답률",
+     "4290"
+    ]
+   }
+  },
+  {
+   "id": "R178_B172_4299_MEETING",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 🧠 배치 172 선별 — 4299 회의 과도·도시학교 텃밭 업무·작년에 없던 행사 mustSay와 b172 후속 칩",
+   "question": "경기의 한 학교는 '회의가 과도하게 많음'·'도시학교임에도 불구하고 텃밭 업무가 존재함'·'작년까지 진행되지 않던 행사나 업무를 올해 진행할 것'이라고 적었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑬ 배치 172"
+    ],
+    "must_include": [
+     "회의가 과도하면 회의 운영 규칙·안건·시간을 정하고, 도시학교 텃밭 업무는 분장·강사·예산·행정실 소관을 확인해요"
+    ],
+    "follow_ups_first_label": "'회의 과도·텃밭 업무'",
+    "must_not_include": [
+     "응답률",
+     "4299"
+    ]
+   }
+  },
+  {
+   "id": "R178_B172_4293_YOUNG",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 🧠 배치 172 선별 — 4293 막내 교사 친목회 총무·저경력 부장 집중·교육과정 짜기 막내 mustSay와 b172 후속 칩",
+   "question": "부산의 한 학교는 '막내교사들 중 친목회 총무가 존재함'·'저경력 교사에게 부장 역할이 집중됨'·'교육과정 짜기를 막내 교사가 담당함'이라고 적었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑬ 배치 172"
+    ],
+    "must_include": [
+     "막내·저경력 교사에게 친목회 총무·부장 역할·교육과정 짜기가 몰리면 업무분장 점수제·공개·이의 절차·교직원회로 다투고"
+    ],
+    "follow_ups_first_label": "'아동학대로 신고한 학부모'",
+    "must_not_include": [
+     "응답률",
+     "4293"
+    ]
+   }
+  },
+  {
+   "id": "R178_B172_4280_FAMILY",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 🧠 배치 172 선별 — 4280 관리자·동료 협력·가족 같은 유대감(완충) mustSay와 b172 후속 칩",
+   "question": "부산의 한 학교는 '관리자와 동료 간의 협력적인 관계'·'가족과 같은 유대감'이 있다고 적었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑬ 배치 172"
+    ],
+    "must_include": [
+     "관리자·동료 협력과 가족 같은 유대감, 민주적 의사결정·가장 민주적인 환경, 다양한 연령·복무 자율·학생·교직원 분위기 무난함은 완충·모범으로 먼저 인정하고"
+    ],
+    "follow_ups_first_label": "'가족 같은 유대감' 완충",
+    "must_not_include": [
+     "응답률",
+     "4280"
+    ]
+   }
+  },
+  {
+   "id": "R178_B172_4298_SUPPORT",
+   "group": "round178",
+   "level": 1,
+   "source": "178회차 🧠 배치 172 선별 — 4298 수업지원실 소파 하나·행사로 휴식 불가 mustSay와 b172 후속 칩",
+   "question": "서울의 한 학교는 '휴게 공간으로 수업지원실이 있으나, 소파 하나 외에는 편의시설이 없음'·'다양한 행사로 인해 수업지원실에서 휴식이 불가함'이라고 적었어요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "prompt_includes": [
+     "⑬ 배치 172"
+    ],
+    "must_include": [
+     "수업지원실에 소파 하나뿐이거나 행사로 휴식이 불가하면 시설과·학운위·교직원회에 휴게 공간 기준을 요청하고"
+    ],
+    "follow_ups_first_label": "'수업지원실 소파 하나' 휴게",
+    "must_not_include": [
+     "응답률",
+     "4298"
     ]
    }
   }

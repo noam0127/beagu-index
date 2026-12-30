@@ -240,7 +240,7 @@ test("v301 안내(assistant) 프롬프트: history·context_school을 넣고, hi
 
 test("v301 소스 계약: 요청 필드 파싱·백업 프롬프트 history·버전 301", () => {
   for (const needle of [
-    "const BOLLY_EDGE_VERSION = 340;",
+    "const BOLLY_EDGE_VERSION = 341;",
     "const CONVERSATION_HISTORY_MAX_TURNS = 6;",
     "function sanitizeConversationHistory(",
     "function parseLastSchoolHint(",
@@ -658,7 +658,7 @@ test("v338 175회차 #1927: 친목회 최빈 보기는 분자가 아니라 유�
   assert.ok(String(d.answer).includes("이 문항 조사 결과를 확인할 수 있는 학교 7개교 기준, 학교별 대표값 기준"));
   assert.ok(!String(d.answer).includes("이 문항 결과가 있는 학교"));
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 340;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 341;"));
   assert.ok(src.includes("const REPORT_MISCLAIM_RE = "));
   assert.ok(src.includes("const REPORT_ACCESS_CLARIFY = "));
 });
@@ -787,7 +787,7 @@ test("v339 176회차 #1950·#1952·#1953 mode_share_consistency v1: 친목회 �
   assert.equal(bad.data.result?.value_label ?? null, null);
   assert.equal(bad.data.result?.numerator_schools ?? null, null);
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 340;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 341;"));
   assert.ok(src.includes("let modeShareInvalid = false;"));
   assert.ok(src.includes("const MODE_SHARE_FALLBACK = "));
 });
@@ -918,4 +918,63 @@ test("v340 177회차 #1962 edu_community_office v2 + 🧠 배치 171: 국무회�
   assert.equal(b171.data.follow_ups?.[0]?.label, "'퇴근 후 카카오톡' 경계");
   assert.ok(getAssistantSystems().join("\n").includes("⑫ 배치 171"));
   assert.equal(getUsage().used, 0);
+});
+
+test("v341 178회차 #1976·#1977 결정적 안내: 남은 횟수 표시 일치(quota_display_consistency v1)·전보 내신/실행 상한 단계 구분(transfer_note_cap v1)이 AI 한도를 쓰지 않는다", async () => {
+  const cases = [
+    ["질문을 세 번 했는데 남은 횟수가 그대로예요", ["표시가 질문 뒤에도 그대로면, 차감이 없는 상태이거나 표시가 늦게 갱신되는 것일 수 있어요. 지금 화면의 숫자를 기준으로 보시고, 막히면 검색으로 이어서 확인하실 수 있어요.", "서버가 확정한 잔여값 하나로만 표시", "한국 시간 자정(KST 0시)에 초기화돼요"], "하루 질문 한도·초기화 시각"],
+    ["남은 횟수가 기기마다 달라요", ["기기가 달라도 잔여값은 같아야 해요", "비회원·Lv.0·Lv.1처럼 신분이 다르면 한도 자체가 다를 수 있어요"], "하루 질문 한도·초기화 시각"],
+    ["전남 초등인데 우리 학교에서 전보 내신 몇 명까지 낼 수 있나요? 정원 40%까지인가요?", ["전남(2026학년도 인사관리기준 중등 제30조·jne.go.kr)", "다만 이 40%는 중등 기준 조항이에요", "장학사·교육연구사 기관별 내신비율이에요"], "전남 초등 40%는 중등 기준?"],
+    ["부산 초등은 전보대상자 50%까지인가요?", ["전보대상자 자체를 당해 학교 전 교사의 50%를 초과하지 않도록 하는 실행 상한이에요", "장기근무자·교육경력 많은 자·생년월일 빠른 자 순으로 전출"], "부산 전보대상자 50% 상한"],
+    ["제주는 동일교 70%까지 전보되나요?", ["가급적 동일교 재직교사 70% 이내에서 전보하며", "도서지역 학교는 예외예요"], "제주 동일교 70% 가급적 원칙"],
+    ["우리 학교에서 몇 명까지 전보 내신 낼 수 있어요?", ["학교급(초등/중등)과 시도에 따라 갈려요", "내신 단계에서 거는 곳(전남·순천 중등)과 실제로 나가는 전보대상자 수에서 거는 곳(부산·제주 초등)이 달라요"], "초등·중등 어느 기준인가요?"],
+  ];
+  for (const [q, needles, chip0] of cases) {
+    resetEdgeHarness();
+    const res = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(res.data.status, "service_answer", q);
+    assert.equal(res.data.intent, "teacher_support", q);
+    assert.equal(res.data.support_kind, "career", q);
+    assert.equal(res.data.reply_source, "fixed", q);
+    const msg = String(res.data.answer ?? res.data.message ?? "");
+    for (const n of needles) assert.ok(msg.includes(n), `${q} :: ${n}`);
+    assert.equal(res.data.follow_ups?.[0]?.label, chip0, q);
+    assert.equal(getUsage().used, 0, q);
+  }
+  // #1976 금지 단정(근거 없는 「차감 안 됩니다」·「오류입니다」)과 한도 도달 시 검색·통계 링크
+  resetEdgeHarness();
+  const qd = await askEdge("질문을 세 번 했는데 남은 횟수가 그대로예요", { level: 1, aiLevel: "basic" });
+  const qm = String(qd.data.answer ?? qd.data.message ?? "");
+  for (const bad of ["차감 안 됩니다", "차감 안 돼요", "오류입니다"]) assert.equal(qm.includes(bad), false, bad);
+  assert.ok((qd.data.answer_links ?? []).some((l) => l.href === "search.html"));
+  assert.ok((qd.data.answer_links ?? []).some((l) => l.href === "statistics.html"));
+  // 정적 FAQ 문구가 규칙과 모순되지 않는다
+  const coreSrc = readFileSync(new URL("../core.mjs", import.meta.url), "utf8");
+  assert.ok(coreSrc.includes("규칙으로 바로 답하는 질문과 서비스 안내는 차감되지 않지만, AI가 답하는 상담·해석 질문은 이 한도를 써요"));
+  assert.equal(coreSrc.includes("그리고 상담 답변은 이 한도와 따로 움직여요"), false);
+  // #1977 전남 초등 40% 오답 함정
+  resetEdgeHarness();
+  const jn = await askEdge("전남 초등인데 우리 학교에서 전보 내신 몇 명까지 낼 수 있나요? 정원 40%까지인가요?", { level: 1, aiLevel: "basic" });
+  const jm = String(jn.data.answer ?? jn.data.message ?? "");
+  assert.ok(jm.includes("2026학년도 유·초등본에서 같은 구조가 유지되는지는 미확인이에요"));
+  assert.ok(jm.includes("「전남 초등은 정원의 40%까지 내신」이라고 말하면 중등 조항을 초등에 옮긴 오류가 돼요"));
+});
+
+test("v341 178회차 🧠 배치 172 + edge_version 341 + round178 18문항", async () => {
+  resetEdgeHarness();
+  setAssistantReply("그 상황을 함께 살펴볼게요.");
+  const b172 = await askEdge("인천의 한 학교는 '학부모 위원들이 학교 운영 전반에 많이 관여하며 권위적'이고 '평일 야간에 학부모를 위한 전교직원 참여 의무 행사가 매년' 있다고 적었어요.", { level: 1, aiLevel: "basic" });
+  assert.equal(b172.data.status, "service_answer");
+  assert.equal(b172.data.support_kind, "career");
+  assert.ok(String(b172.data.message ?? b172.data.answer ?? "").includes("학부모 위원 권위·평일 야간 의무 행사는 학운위 규정·회의록·초과근무·보상·교직원회 의견 수렴으로"));
+  assert.equal(b172.data.follow_ups?.[0]?.label, "'평일 야간 의무 행사'");
+  assert.ok(getAssistantSystems().join("\n").includes("⑬ 배치 172"));
+  assert.equal(getUsage().used, 0);
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 341;"));
+  const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
+  const r178 = golden.cases.filter((c) => c.group === "round178");
+  assert.equal(r178.length, 18, `round178 ${r178.length}`);
+  assert.equal(golden.cases.length, 3664);
+  const baseline = JSON.parse(readFileSync(new URL("./golden-eval-baseline.json", import.meta.url), "utf8"));
+  assert.equal(baseline.passIds.length, 3664);
 });
