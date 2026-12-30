@@ -15679,7 +15679,7 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "prompt_includes": [
-     "육아휴직은 근속경력에는 포함하되 별거기간·실근무기간에는 미포함(초등 확정)",
+     "육아휴직은 근속경력에는 포함하되 별거기간·실근무기간에는 미포함(2025 중등본 확인·초등본 대조 필요)",
      "본도 공립 근속 3년 미만 내신 불가"
     ],
     "follow_ups_first_label": "경기 시도교류 최소 근속·별거 순위",
@@ -16455,7 +16455,7 @@
     "follow_ups_first_label": "경기 시도교류 최소 근속·별거 순위",
     "follow_ups_min": 3,
     "prompt_includes": [
-     "육아휴직은 근속경력에는 포함하되 별거기간·실근무기간에는 미포함(초등 확정)",
+     "육아휴직은 근속경력에는 포함하되 별거기간·실근무기간에는 미포함(2025 중등본 확인·초등본 대조 필요)",
      "[휴직 산입 두 층 — 만기 시계(근속)와 순위 점수(경력점)는 따로 센다(뮤즈 680, 울산 2027 수록본)]"
     ]
    }
@@ -86342,6 +86342,253 @@
      "Q\\d{2}"
     ],
     "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R190_IOVS_ORDER",
+   "group": "round190",
+   "level": 1,
+   "source": "190회차 #2123 — 관내 vs 청간(교육지원청간) 전보 중 뭐가 먼저인지: 단계 순서는 시도마다 설계가 다름(경기 시군간 일반전보자>타시도 전입자 조문화·부산 청간 명부 서열·서울 2단계는 과거 보도·현행 미확인)",
+   "question": "관내전보랑 교육지원청간(청간) 전보 중 뭐가 먼저예요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "단계 순서와 탈락 시 fallback은 시도마다 설계가 달라요",
+     "교사의 시·군 배정 순서가 시군간 일반전보자(갑구역 만기자 포함) → 타시도 전입자 순으로 조문화돼 있어요(제11조)",
+     "부산(2026학년도 유·초등교원 인사관리기준 제24조, pen.go.kr 공식)",
+     "희망하는 교육지원청 관내 계속 장기거주자 → ③ 관내 장기근속자 → ④ 생년월일 빠른 자",
+     "서울(2015·2016년 서울특별시교육청 전보 공식 보도자료, enews.sen.go.kr)",
+     "현행 절차로 확정해 말하지 않아요",
+     "광주·대구·대전, 전남 초등 단계 순서, 인천·울산·경남의 청간 탈락 fallback은 확인하지 못했어요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "초등 확정",
+     "전국 공통"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_first_label": "경기 시군 배정 순서",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R190_IOVS_FALLBACK",
+   "group": "round190",
+   "level": 1,
+   "source": "190회차 #2123 — 청간 내신 냈다가 못 가면 관내로: 진안 관내 전보 fallback 보장·제주 서귀포 읍면 한정 1년 학교장 전보유예·경기 갑구역 만기자 관내 내신 불가(전국 공통 아님)",
+   "question": "청간 내신 냈다가 못 가면 관내로라도 옮길 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "진안은 타시군 전보 서열부에서 떨어져도 관내 전보가 보장되고(제14조①)",
+     "제주는 서귀포시교육지원청 관내 읍면지역 학교에 한해 1년 학교장 전보유예(제11조의2③)",
+     "경기는 갑구역 만기자 관내 내신 불가·최후순위 경합 시 임의 전보 가능성으로 관내 fallback이 없어요",
+     "fallback이 전국 공통이라고 말하지 않아요",
+     "서귀포시교육지원청 관내 읍면지역 학교에 한해요(제주시동 불가)",
+     "진안 한 지원청 기준이라 전북 전체나 전국으로 넓혀 말하면 안 돼요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "초등 확정"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_first_label": "경기 시군 배정 순서",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R190_IOVS_BUSAN_NEWBIE",
+   "group": "round190",
+   "level": 1,
+   "source": "190회차 #2123 — 신규인데 바로 다른 청으로: 부산 2018.3.1. 이후 신규임용·비정기 청간전보자는 최초 정기전보(가·나급지 4년, 다·라급지 3년) 전 청간 희망 불가, 타 시도는 단정 금지",
+   "question": "신규인데 바로 다른 청으로 옮길 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "비정기 청간전보자와 2018.3.1. 이후 신규임용 교사는 최초 정기전보 시기 이전에 청간전보를 희망할 수 없어요(가·나급지 4년, 다·라급지 3년)",
+     "다른 시도의 신규 잠금 조항은 확인하기 전에 단정하지 않아요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "초등 확정"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_first_label": "경기 시군 배정 순서",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R190_IOVS_GYEONGGI_EXT",
+   "group": "round190",
+   "level": 1,
+   "source": "190회차 #2123 — 시군간 전보가 타시도 전입보다 먼저: 경기 시군 배정 순서(시군간 일반전보자>타시도 전입자)와 타시도 교류로 경기에 올 때 불리함",
+   "question": "시군간 전보가 타시도 전입보다 먼저인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "시군간 일반전보자(갑구역 만기자 포함) → 타시도 전입자",
+     "타시도 교류로 경기에 들어오면 시군 배정에서 도내 시군간 일반전보자가 먼저 배정되고 타시도 전입자가 뒤에 서요(제11조)"
+    ],
+    "must_not_include": [
+     "응답률",
+     "초등 확정"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_first_label": "경기 시군 배정 순서",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R190_IOVS_SEOUL_UNCONFIRMED",
+   "group": "round190",
+   "level": 1,
+   "source": "190회차 #2123 — 서울 2단계(교육지원청 배정→관내 학교 배정)는 2015·2016 공식 보도자료만 확인, 현행 문형 미확인으로 확정 금지",
+   "question": "서울 청간 전보 2단계 절차는 어떻게 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "1단계 교육지원청 배정(장애 우대·다자녀 우선, 희망 청 순",
+     "2단계 관내 근무학교 배정",
+     "10년 이상 지난 보도자료라 현행 초등 전보 원칙 본문에서 같은 2단계 문형이 유지되는지는 이번에 미확인이에요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "초등 확정"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_first_label": "경기 시군 배정 순서",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R190_IOVS_JEJU_CHIP",
+   "group": "round190",
+   "level": 1,
+   "source": "190회차 #2123 — 후속 칩 질문(제주 1년 전보유예): 서귀포시교육지원청 관내 읍면지역 한정·현임교 1년 유예(이동 보장 아님)",
+   "question": "제주는 청간 전보가 안 되면 1년 전보유예가 가능한가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "서귀포시교육지원청 관내 읍면지역 학교에 한해요(제주시동 불가)",
+     "이동을 보장하는 조항이 아니라 현임교 1년 유예예요",
+     "동일 인사구역 2년 이상 근무자로 하고(제20조)"
+    ],
+    "must_not_include": [
+     "응답률",
+     "초등 확정"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_first_label": "경기 시군 배정 순서",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R190_2128_PREF_SCOPE_CHIP",
+   "group": "round190",
+   "level": 0,
+   "source": "190회차 #2128 ① — 기준 선택(Lv.0) 추천 답변에 Lv.0 공개 범위 한 줄 칩(첫 칩·개수 계약 유지)",
+   "question": "⑤ 회식·친목 부담이 제일 중요해요",
+   "expect": {
+    "status": "answered",
+    "intent": "interpretation",
+    "daily_used": 0,
+    "follow_ups_first_label": "2025년 서울 친목회 비율 보기",
+    "follow_ups_labels_include": [
+     "Lv.0 공개 범위 한 줄"
+    ],
+    "follow_ups_min": 3
+   }
+  },
+  {
+   "id": "R190_2128_CLUB_FORM_CHIP",
+   "group": "round190",
+   "level": 1,
+   "source": "190회차 #2128 ⑤ — 친목회 강제 응답에 강제·자율 형태 비율 칩 추가(기존 첫 두 칩 유지)",
+   "question": "2025년 부산 친목회 강제 여부 비율 알려줘",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "question_key": "social_club_coercion",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "강제 쪽 보기(「가입 안 하면 눈치 준다(강요)」 2개교(28.6%))를 합하면 2개교(28.6%)예요"
+    ],
+    "must_not_include": [
+     "자율 쪽 보기",
+     "응답률"
+    ],
+    "follow_ups_first_label": "가입 안 하면 눈치 주는 학교는 얼마나 되나요?",
+    "follow_ups_labels_include": [
+     "강제·자율 형태 비율"
+    ],
+    "follow_ups_min": 4
+   }
+  },
+  {
+   "id": "R190_2128_CLUB_FORM",
+   "group": "round190",
+   "level": 1,
+   "source": "190회차 #2128 ⑤ — 강제·자율 형태 비율 질문: 자율 쪽 보기 합산을 같은 분모로 한 줄 추가(새 수치 창작 없음)",
+   "question": "2025년 부산 친목회 강제·자율 형태 비율 알려줘",
+   "expect": {
+    "status": "service_answer",
+    "question_key": "social_club_coercion",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "자율 쪽 보기(「매달 회비 걷는 친목회(자율)」 2개교(28.6%) · 「회비 없는 친목회(자율)」 1개교(14.3%))를 합하면 3개교(42.9%)예요(같은 분모)"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_labels_include": [
+     "강제·자율 형태 비율"
+    ],
+    "internal_provenance_check": true,
+    "intent": "region_stats"
    }
   }
  ]
