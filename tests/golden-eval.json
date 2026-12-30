@@ -81977,6 +81977,9 @@
    "source": "180회차 #1996 가드 — 육아휴직 호봉 승급 산입 질문은 전보 시계 규칙이 가로채지 않는다",
    "question": "육아휴직 기간의 호봉 승급 산입과 전보 근무년수는 어떻게 다른가요?",
    "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
     "must_not_include": [
      "육아휴직 기간은 하나의 시계로만 세지 않아요",
      "응답률"
