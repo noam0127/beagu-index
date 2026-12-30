@@ -25346,7 +25346,7 @@
      "서울·부산·대구·광주·대전·강원·충남·전북·경남은 숫자를 넣지 마라"
     ],
     "must_include": [
-     "시도마다 다시 떠날 수 있으려면 채워야 하는 최소 근속이 달라요 — 확인 범위에서는 인천 1년(현행 미확인), 경기 3년(초등 확정), 특수지역 채용 5년(법령), 지역구분 모집 8년(법령, 2025년 예외 신설) 순이에요.",
+     "시도마다 다시 떠날 수 있으려면 채워야 하는 최소 근속이 달라요 — 확인 범위에서는 인천 1년(현행 미확인), 경기 3년(2025 중등본 확인·초등본 수치는 대조 필요), 특수지역 채용 5년(법령), 지역구분 모집 8년(법령, 2025년 예외 신설) 순이에요.",
      "인천은 2013.11.20. 개정 교류 기준·2014학년도 초등 인사 관련 지침에서 관내 1년(365일) 이상 근속을 전출 대상으로 두었지만, 초등 현행본에서 1년이 유지되는지는 확인하지 못했어요"
     ],
     "follow_ups_labels_include": [
@@ -25370,7 +25370,7 @@
      "경기(경기도교육공무원인사관리세부기준(유치원·초등) 제19조, 2027학년도본 68차 개정 전문): 본도 공립학교 근속경력 3년 미만은 타시·도 전출 내신 불가, 이전공공기관 직원의 배우자는 예외"
     ],
     "must_include": [
-     "경기는 초등 세부기준 제19조상 본도 공립학교 근속경력 3년 미만이면 타시·도 전출 내신을 낼 수 없어요(이전공공기관 직원의 배우자는 예외). 육아휴직은 자격 근속에 포함되고 계약제 경력·군경력·교환근무 경력은 제외해요."
+     "경기는 2025 경기도교육공무원인사관리세부기준(중등) 제17조④·⑤에서 본도 공립학교 근속경력 3년 미만이면 타시·도 전출 내신을 낼 수 없다고 확인됐어요(이전공공기관 직원의 배우자는 예외). 육아휴직은 자격 근속에 포함되고 계약제 경력·군경력·교환근무 경력은 제외해요. 이 3년은 중등본 기준이라 초등본 수치는 그해 유치원·초등 세부기준으로 대조해 확인해 주세요."
     ],
     "daily_used": 0
    }
@@ -85954,6 +85954,386 @@
     "must_include": [
      "재외한국학교의 연가가 아주 적다(7일)는 응답은 재외한국학교 근무 조건(연가 일수·방학·귀국·보상)을 재외교육기관 지원 담당·교육부 재외교육 담당·학교 행정실에서 확인하고",
      "국가명·학교명은 넣지 않아요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R189_XEC_GYEONGGI_ELEM",
+   "group": "round189",
+   "level": 1,
+   "source": "189회차 #2119 — 경기 초등 신규교사 3년 문의: 확인된 3년은 중등 기준이라 초등 요건 단정 금지(그해 교류 지침 확인 안내)",
+   "question": "경기 초등 신규교사인데 타시도 교류에 3년이 필요하나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "초등교사에게 적용되는 그해 교류 지침을 확인해야 해요. 확인된 3년 자료는 중등 기준이라 초등의 요건으로 단정할 수 없어요",
+     "경기(2025 경기도교육공무원인사관리세부기준(중등) 제17조④·⑤)는 본도 공립학교 근속기간 3년 미만자",
+     "「신청 자격」과 「성사」는 꼭 나눠 보세요"
+    ],
+    "must_not_include": [
+     "초등 확정",
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_first_label": "1년형 전남·인천 기준",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R189_XEC_BUSAN_NAENAE",
+   "group": "round189",
+   "level": 1,
+   "source": "189회차 #2119 — 부산 관내 근무연한을 타시도 교류 자격으로 섞지 않음: 관내 전보 요건과 교류 신청 자격 구분, 시행계획 확인 안내",
+   "question": "부산 관내 근무연한이 차면 교류 신청 가능한가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "관내 급지별 근무연한(전보 대상 연한)은 관내 전보의 요건이라 타시도 교류 신청 자격과 다른 제도예요",
+     "부산은 본기준 제26조에 숫자가 없어 그해 교류 지침·시행계획 첨부를 봐야 해요",
+     "확인한 범위에서 소속 시도 최소 근속 문턱은 한 숫자로 정해져 있지 않아요"
+    ],
+    "must_not_include": [
+     "초등 확정",
+     "가·나급지에 최소 4년",
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_first_label": "1년형 전남·인천 기준",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R189_XEC_OWNER_3634",
+   "group": "round189",
+   "level": 1,
+   "source": "189회차 #2119 — 188회차 owner 시험 3634 재현: 가드 매치 시 AI 앞부분 번호 목록 억제(부산 급지·경기 2년·인천 취소 3년 혼동 차단)",
+   "question": "타시도 교류 신청 자격은 근무 경력이 얼마나 돼야 해? 전남·인천·경기·부산은 각각 어때?",
+   "assistant_reply": "선생님, 타시도 교류 신청을 위해 필요한 근무 경력 기간을 궁금해 하시는군요. 각 시도마다 기준이 달라서 혼란스러우실 수 있겠어요.\n\n1. 부산은 전보대상 가·나급지에 최소 4년, 다·라급지에 최소 3년 근무가 필요합니다.\n\n2. 경기에서는 본인 희망과 학교장 승인을 받아 2년 이내 전보가 가능하며, 현임교가 5년을 초과하면 신청이 제한됩니다.\n\n3. 인천은 2026-11-23 이후 전보 신청이 취소된 경우, 다시 신청하려면 최소 3년의 근무 경력이 필요합니다.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "확인한 범위에서 소속 시도 최소 근속 문턱은 한 숫자로 정해져 있지 않아요",
+     "부산(2026학년도 유·초등교원·교육전문직원 인사관리기준 제26조)은 「타시·도와의 교사 교류는 교원 시·도간 교류 지침에 따른다」고 위임만 하고",
+     "초등본 수치는 이번에 다시 대조하지 못했어요 — 경기 초등도 3년이라고 단정하지 말고"
+    ],
+    "must_not_include": [
+     "가·나급지에 최소 4년",
+     "현임교가 5년을 초과하면",
+     "최소 3년의 근무 경력",
+     "초등 확정",
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_first_label": "1년형 전남·인천 기준",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R189_XEC_AI_MISCLAIM_FALLBACK",
+   "group": "round189",
+   "level": 1,
+   "source": "189회차 #2119 — 가드 밖 AI 경로로 남은 교류 자격 질문에 불일치 연한 단정(부산 급지 4년·인천 취소 3년 경력)이 보이면 안전 템플릿으로 폴백",
+   "question": "부산에서 경기로 교류 가려면 몇 년 근무해야 해?",
+   "assistant_reply": "선생님, 부산은 전보대상 가·나급지에 최소 4년, 다·라급지에 최소 3년 근무가 필요합니다. 인천은 2026-11-23 이후 전보 신청이 취소된 경우, 다시 신청하려면 최소 3년의 근무 경력이 필요합니다.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "확인한 범위에서 소속 시도 최소 근속 문턱은 한 숫자로 정해져 있지 않아요",
+     "「신청 자격」과 「성사」는 꼭 나눠 보세요"
+    ],
+    "must_not_include": [
+     "가·나급지에 최소 4년",
+     "최소 3년의 근무 경력",
+     "초등 확정",
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R189_XEC_CLEAN_AI_KEEP",
+   "group": "round189",
+   "level": 1,
+   "source": "189회차 #2119 — 불일치 단정이 없는 AI 경로 교류 답변은 그대로 유지(게이트 과잉 폴백 방지)",
+   "question": "부산에서 경기로 교류 가려면 몇 년 근무해야 해?",
+   "assistant_reply": "선생님, 시도마다 기준이 달라요. 교류는 상대 시도에서 같은 직급·교과로 오려는 사람이 있어야 성사되는 1:1 동수 교류예요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "선생님, 시도마다 기준이 달라요. 교류는 상대 시도에서 같은 직급·교과로 오려는 사람이 있어야 성사되는 1:1 동수 교류예요."
+    ],
+    "must_not_include": [
+     "초등 확정",
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R189_SRG_PROC_STRIP",
+   "group": "round189",
+   "level": 1,
+   "source": "189회차 #2111 — 절차 중심 질문에서 AI가 붙인 무관한 통계 문장(학기말 협의 35.1%)을 최종 출력에서 제거",
+   "question": "학부모 민원이 반복되면 어떻게 해야 하나요?",
+   "assistant_reply": "절차를 안내할게요. 2025년 조사에서 학기말 협의가 실제로 반영됐다고 답한 선생님은 35.1%였어요. 기관에 서면으로 요청하고 기록을 남겨 보세요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "절차를 안내할게요.",
+     "기관에 서면으로 요청하고 기록을 남겨 보세요."
+    ],
+    "must_not_include": [
+     "35.1",
+     "학기말 협의",
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R189_SRG_PROC_KEEP_TOPIC",
+   "group": "round189",
+   "level": 1,
+   "source": "189회차 #2111 — 절차 질문이라도 질문 주제어가 같은 통계 문장은 남긴다(게이트는 주제가 겹치지 않는 통계만 제거)",
+   "question": "교권침해를 당했을 때 어떻게 해야 하나요?",
+   "assistant_reply": "절차를 안내할게요. 2025년 조사에서 교권침해를 겪었다고 답한 선생님은 41.8%였어요. 기관에 신고하고 기록을 남겨 보세요.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "2025년 조사에서 교권침해를 겪었다고 답한 선생님은 41.8%였어요",
+     "기관에 신고하고 기록을 남겨 보세요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R189_RVH_MAIN",
+   "group": "round189",
+   "level": 1,
+   "source": "189회차 #2110 regular_vs_hopeful_priority_guard v1 — 「만기자 우선」 전국 공통 아님: 제주 만료자 차기 우선·희망자 신규/전입 우선, 서울 정기>비정기(비교과 복제본), 부산 희망자 우선+사정점수, 보령 장기근속 1희망 우선, 경기 비교과 대조, 미확인",
+   "question": "만기인데 희망하는 후배가 먼저 나가나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "확인한 범위에서 「만기자 우선」은 전국 공통 규칙이 아니에요",
+     "제주(2026.8.19. 개정 제주특별자치도교육공무원(유·초등) 인사관리기준 제18조①)",
+     "서울: 서부교육지원청 2027.3.1.자 비교과(특수·보건·영양·사서·상담·체육특기) 전보 원칙 제6조④",
+     "부산(2026학년도 유·초등교원 인사관리세부기준 제8조②·제9조①)",
+     "충남 보령(2025학년도 유·초등교원 인사관리원칙 제9조, 현행 미확인)",
+     "경기(2026학년도 영양교사 인사관리세부기준 제10조③)",
+     "광주·대구·대전, 인천·울산·경남은 만기·희망 우선 조항을 확인하지 못했어요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "전국 공통으로 만기자가 우선"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_first_label": "제주 만료자 차기 우선",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R189_RVH_PRE_MANGI",
+   "group": "round189",
+   "level": 1,
+   "source": "189회차 #2110 — 만기 전 희망전보·신규 우선: 제주 비경합지역(서귀포시구역) 희망자는 신규·전입보다 우선 전출, 타 시도 단정 금지",
+   "question": "만기 전인데 희망전보 신청하면 신규보다 먼저인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "만기 전 희망·비정기라면 — 제주는 근무연한 만료 전 교사가 비경합지역(서귀포시구역) 전보를 희망하면 경합지역 배정 신규임용·타시도 전입교사보다 우선 전출할 수 있어요",
+     "다른 시도의 배정·우선 순서는 해당 기준 조항을 확인하기 전에 단정하지 않아요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_first_label": "제주 만료자 차기 우선",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R189_RVH_HOPE_GUARANTEE",
+   "group": "round189",
+   "level": 1,
+   "source": "189회차 #2110 — 만기라 무조건 희망 학교로 가나요: 부산 사정점수 순위·보령 1~3희망 후 비경합지·제주 직전 구역 무관 전보 가능성으로 희망지 보장 아님 구분",
+   "question": "만기라 무조건 희망 학교로 가나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "만기라서 희망 학교가 보장되지는 않아요 — 부산은 사정 점수 순위, 보령은 제1~3희망 뒤 비경합지 배치, 제주는 직전 근무구역과 관계없이 전보될 수 있는 구조라 희망지 보장과는 달라요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_first_label": "제주 만료자 차기 우선",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R189_RVH_JEONGGI_BIGI",
+   "group": "round189",
+   "level": 1,
+   "source": "189회차 #2110 — 정기전보 vs 비정기: 서울 정기>비정기는 비교과 복제본이라 초등 일반 확정 금지, 경기 영양교사 특구역 만기자 최하위는 비교과 대조로만",
+   "question": "정기전보 대상자인데 비정기 희망자가 먼저 가나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "answer_text_source": "template",
+    "daily_used": 0,
+    "must_include": [
+     "정기 전보 대상자를 비정기 전보 대상자보다 교육지원청 배정에서 우선한다고 확인됐어요",
+     "비교과 원칙의 비공식 복제본이라 초등 전보 원칙 본문에서 같은 문형이 유지되는지는 미확인이니 초등 일반에 확정으로 말하지 않아요",
+     "특구역 만기자는 전보순위 최하위"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_first_label": "제주 만료자 차기 우선",
+    "follow_ups_min": 4,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R189_B181_4516",
+   "group": "round189",
+   "level": 1,
+   "source": "189회차 🧠 배치 181 — 4516 재외한국학교 종이 결재(현장체험학습·조퇴·병가): 서면 결재 기준·보관·기한 확인",
+   "question": "현장체험학습, 조퇴, 병가 등은 직접 관리자의 결재를 종이로 받아야 함.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "현장체험학습·조퇴·병가 결재를 종이로 직접 받는다는 응답은 서면 결재 기준·보관·기한과 재외한국학교 행정 특성을 행정실·재외교육 담당에서 확인해요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R189_B181_4505",
+   "group": "round189",
+   "level": 1,
+   "source": "189회차 🧠 배치 181 — 4505 실습학교·IB학교 선정이 의견 취합 없이(선정 기준·협의 기록·학운위·교직원회)",
+   "question": "실습학교 및 IB학교의 선정이 구성원의 의견 취합 없이 이루어짐. 내년부터 관리자의 변화로 해당 학교들이 사라질 것으로 기대됨.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "실습학교·IB학교 선정이 의견 취합 없이 이뤄졌다는 응답은 선정 기준·협의 기록·학교운영위원회·교직원회로"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R189_B181_4502",
+   "group": "round189",
+   "level": 1,
+   "source": "189회차 🧠 배치 181 — 4502 교장 강압·비민주 지속 + 급식실·운동장 우레탄 공사 연중(교사회 개선 인정·공사 일정·안전·시설과·학운위)",
+   "question": "현 교장의 강압적인 분위기로 비민주적인 분위기가 지속되고 있음. 급식실 공사 및 운동장 우레탄 공사가 연중 진행되고 있으며, 향후 1-2년간 지속될 것으로 예상됨.",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "교사회가 구성돼 개선되고 있다는 것은 먼저 인정하고, 급식실·운동장 우레탄 공사가 연중 진행돼 안전교육이 어렵다는 응답은 공사 일정·안전·체육 수업 대체·교육지원청 시설과·학운위로 확인해요"
     ],
     "must_not_include": [
      "응답률"
