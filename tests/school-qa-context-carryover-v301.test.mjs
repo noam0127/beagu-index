@@ -240,7 +240,7 @@ test("v301 안내(assistant) 프롬프트: history·context_school을 넣고, hi
 
 test("v301 소스 계약: 요청 필드 파싱·백업 프롬프트 history·버전 301", () => {
   for (const needle of [
-    "const BOLLY_EDGE_VERSION = 339;",
+    "const BOLLY_EDGE_VERSION = 340;",
     "const CONVERSATION_HISTORY_MAX_TURNS = 6;",
     "function sanitizeConversationHistory(",
     "function parseLastSchoolHint(",
@@ -658,7 +658,7 @@ test("v338 175회차 #1927: 친목회 최빈 보기는 분자가 아니라 유�
   assert.ok(String(d.answer).includes("이 문항 조사 결과를 확인할 수 있는 학교 7개교 기준, 학교별 대표값 기준"));
   assert.ok(!String(d.answer).includes("이 문항 결과가 있는 학교"));
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 339;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 340;"));
   assert.ok(src.includes("const REPORT_MISCLAIM_RE = "));
   assert.ok(src.includes("const REPORT_ACCESS_CLARIFY = "));
 });
@@ -787,7 +787,7 @@ test("v339 176회차 #1950·#1952·#1953 mode_share_consistency v1: 친목회 �
   assert.equal(bad.data.result?.value_label ?? null, null);
   assert.equal(bad.data.result?.numerator_schools ?? null, null);
   const src = readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 339;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 340;"));
   assert.ok(src.includes("let modeShareInvalid = false;"));
   assert.ok(src.includes("const MODE_SHARE_FALLBACK = "));
 });
@@ -865,5 +865,57 @@ test("v339 176회차 🧠 배치 170: 4227·4238·4243 핵심 신호가 mustSay�
   assert.ok(String(b170.data.message).includes("재외한국학교는 국내와 제도가 달라요"));
   assert.ok((b170.data.follow_ups ?? [])[0]?.label?.includes("'팬층 유지' 학부모 관계"));
   assert.ok(getAssistantSystems().join("\n").includes("⑫ 배치 170"));
+  assert.equal(getUsage().used, 0);
+});
+
+test("v340 177회차 #1963·#1941·#1961·#1970·#1946·#1939 신규 결정적 안내: 전보·승진·임용·참여율·4년 비교·휴식 문항 구분이 시도·문항 단위로 답하고 AI 한도를 쓰지 않는다", async () => {
+  const cases = [
+    ["정년이 얼마 안 남았는데 만기라 꼭 옮겨야 하나요?", ["정년은 전국 공통이지만 정년이 얼마 안 남았을 때의 전보유예 잔여기간 문턱은 시도·교육지원청마다 달라요", "제10조②3호", "1년 6개월 이내 정년이 되는 교사", "유예는 자동 면제가 아닌 재량"], "부산 1년 6개월 문턱"],
+    ["근평 잘 받으면 전보에 유리한가요?", ["교육공무원 승진규정 제27조·제28조의9②(시행 2026.6.16.)", "20.7~23.7점 범위", "근평 항목이 확인되지 않아요"], "부산 근평 순위점 20.7~23.7점"],
+    ["강원 임용 경쟁률이 2026년에 떨어졌으니까 그만큼 강원 근무를 싫어하는 사람이 늘어난 건가요?", ["지원자가 늘어도 선발 예정 인원이 더 많이 늘면 경쟁률은 내려갈 수 있어요", "264명/119자리=2.22대1", "총모집 160명(장애 포함)과 일반전형 147자리는 섞지 않아요"], "강원 초등 임용 경쟁률 3년"],
+    ["9·4 참여율이 0이라고 나오는 학교는 선생님들이 아무도 참여 안 했나요?", ["0으로 표시돼도 실제 참여 인원이 확인되지 않은 자료일 수 있어요", "같은 시점의 교원 수(분모)를 확인해야 해요"], "0 표시인데 참여 인원 미확인"],
+    ["4년 연속 조사에 참여한 학교가 425곳이면 이 모든 학교를 비교해서 교직문화가 좋아졌다고 할 수 있나요?", ["4년 모두 참여한 학교 수와, 같은 문항을 같은 뜻으로 비교할 수 있는 학교 수는 달라요", "2023년에는 뜻이 모호한 보기가 있어"], "4년 참여 학교 수와 비교 가능 학교"],
+    ["경남은 학년연구실이 많으니까 선생님들이 쉬기 좋은 학교가 많다는 뜻인가요?", ["학년 연구실이 있다는 응답과 근무 중 실제로 쉴 수 있는지는 다른 조사 문항이에요", "58.20%로 경남을 뺀 전국(43.20%)보다 높았어요"], "2024 연구실 문항과 2026 휴식 문항"],
+  ];
+  for (const [q, needles, chip0] of cases) {
+    resetEdgeHarness();
+    const res = await askEdge(q, { level: 1, aiLevel: "basic" });
+    assert.equal(res.data.status, "service_answer", q);
+    assert.equal(res.data.intent, "teacher_support", q);
+    assert.equal(res.data.support_kind, "career", q);
+    assert.equal(res.data.reply_source, "fixed", q);
+    const msg = String(res.data.message ?? res.data.answer ?? "");
+    for (const n of needles) assert.ok(msg.includes(n), `${q} :: ${n}`);
+    assert.equal(res.data.follow_ups?.[0]?.label, chip0, q);
+    assert.equal(getUsage().used, 0, q);
+  }
+  // #1888 단일 출처·자기모순 금지 지침이 백업 경량 프롬프트에 붙고, 제주 연임 조건은 한 곳에서만 말한다
+  assert.ok(src.includes("- [단일 출처·자기모순 금지] 근거 카드가 있으면 조건·숫자·시행일을 카드 문구 그대로 한 곳에서만 말하고"));
+  resetEdgeHarness();
+  const jeju = await askEdge("제주 1·6학년 담임 가산점 연임 조건이 어떻게 되나요?", { level: 1, aiLevel: "basic" });
+  const jm = String(jeju.data.message ?? jeju.data.answer ?? "");
+  assert.ok(jm.includes("이전 학년도 학생 전체 또는 일부를 연이어 담임(반편성 여부 무관)"));
+  assert.ok(!jm.includes("같은 학년 연이어"));
+});
+
+test("v340 177회차 #1962 edu_community_office v2 + 🧠 배치 171: 국무회의 의결 단계 갱신과 b171 현장 표현 mustSay·후속 칩·지침", async () => {
+  resetEdgeHarness();
+  setAssistantReply("교육공동체협력과는 정책을 맡는 부서예요.");
+  const comm = await askEdge("교육공동체협력과 신설이 국무회의를 통과했나요?", { level: 1, aiLevel: "basic" });
+  assert.equal(comm.data.status, "service_answer");
+  const csys = getAssistantSystems().join("\n");
+  assert.ok(csys.includes("[교육공동체협력과 신설 — 2026-12-29 국무회의 의결·2027-01-01 시행 예정: 중앙 전담과는 정책 부서이지 개별 사건 접수 창구가 아니다(뮤즈 edu_community_office v2·상담·시의성)]"));
+  assert.ok(String(comm.data.message ?? "").includes("2026년 12월 29일 국무회의에서 의결됐고 2027년 1월 1일부터 시행 예정이에요"));
+  assert.equal(comm.data.follow_ups?.[0]?.label, "신설 단계와 시행일(국무회의 의결·2027-01-01 시행 예정)");
+
+  resetEdgeHarness();
+  setAssistantReply("그 상황을 함께 살펴볼게요.");
+  const b171 = await askEdge("경기의 한 학교는 '퇴근 후 카카오톡을 통한 업무 지시'가 있고 '병가 중에도 업무 수행 요구'가 있으며 '교사용 휴게실에 정수기와 냉장고, 사물함만 비치'되어 휴식용으로 사용할 수 없다고 적었어요.", { level: 1, aiLevel: "basic" });
+  assert.equal(b171.data.status, "service_answer");
+  assert.equal(b171.data.intent, "teacher_support");
+  assert.equal(b171.data.support_kind, "career");
+  assert.ok(String(b171.data.message ?? "").includes("병가 부정 인식·조퇴 제한·병가 중 업무 요구·퇴근 후 카카오톡 지시는 복무 규정 원문과 불이익 금지 원칙으로 확인해 일시·내용을 기록해요"));
+  assert.equal(b171.data.follow_ups?.[0]?.label, "'퇴근 후 카카오톡' 경계");
+  assert.ok(getAssistantSystems().join("\n").includes("⑫ 배치 171"));
   assert.equal(getUsage().used, 0);
 });

@@ -4641,12 +4641,12 @@ test("130회차: #1150 교육공동체협력과 · #1151 도서·벽지 3년 탈
   const c1 = await askEdge("교육부에 교권보호 전담과가 생긴다던데, 1월부터 거기에 직접 넣으면 되나요?", { level: 1, aiLevel: "basic" });
   assert.equal(c1.data.status, "service_answer");
   assert.equal(c1.data.support_kind, "career");
-  assert.ok(getAssistantSystems().join("\n").includes("[교육공동체협력과 신설 — 중앙 전담과는 정책 부서이지 개별 사건 접수 창구가 아니다"));
+  assert.ok(getAssistantSystems().join("\n").includes("[교육공동체협력과 신설 — 2026-12-29 국무회의 의결·2027-01-01 시행 예정: 중앙 전담과는 정책 부서이지 개별 사건 접수 창구가 아니다"));
   const msgC = String(c1.data.message ?? "");
-  assert.ok(msgC.includes("최종 공포 전에는 생겼다고 단정하지 않아요."));
+  assert.ok(msgC.includes("2026년 12월 30일 현재는 의결을 마치고 시행을 앞둔 단계예요."));
   assert.ok(msgC.includes("선생님 개별 사건을 직접 접수·심의하는 창구가 아니에요."));
   assert.ok(msgC.includes("교권보호위원회·교육활동보호센터 같은 소속 시도·지원청 절차로 이어가시는 게 실제 경로예요."));
-  assert.equal((c1.data.follow_ups || [])[0]?.label, "신설 단계와 시행일(입법예고·2027-01-01)");
+  assert.equal((c1.data.follow_ups || [])[0]?.label, "신설 단계와 시행일(국무회의 의결·2027-01-01 시행 예정)");
   resetEdgeHarness();
   const cg = await askEdge("교육감 직속 교육활동보호담당관이 신설된다는데 언제부터인가요?", { level: 1, aiLevel: "basic" });
   assert.ok(!getAssistantSystems().join("\n").includes("[교육공동체협력과 신설 —"));
