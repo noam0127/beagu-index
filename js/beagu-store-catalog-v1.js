@@ -1,4 +1,4 @@
-/* v2.02.01 · 배구지수 스토어 카탈로그(회원증 디자인 4종 미리보기·PNG 색상 · 전자책 자리)
+/* v2.02.37g · 배구지수 스토어 카탈로그(회원증 디자인 4종 미리보기·PNG 색상 · 전자책 자리 · 볼리 스킨 4종)
  * - 가격·보유·적용 여부의 권위는 서버(DB beagu_private.store_items_v1 · beagu-level-api)다.
  * - 이 파일은 미리보기 그림과 PNG 저장 색상, 화면 진열 순서(가격 내림차순)만 담는다.
  * - 골든 마스터는 출시하지 않는다(석담님 지시): 회원증 디자인 4종만 진열한다.
@@ -83,7 +83,7 @@
     };
   }
   root.BeaguStoreCatalog = Object.freeze({
-    version: 'v2.02.33b',
+    version: 'v2.02.37g',
     designs: designs,
     sortedDesigns: sortedDesigns,
     design: design,

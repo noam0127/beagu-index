@@ -206,8 +206,8 @@ function extractFunction(src, name) {
   const widgetP = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202228p')).length;
   check('위젯 스크립트 키 202230a (45쪽) · p 잔존 0', widgetQ === 45 && widgetP === 0, { widgetQ, widgetP });
   check('위젯 내 CSS 키 202230a (2곳) · p 잔존 0',
-    widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233e') &&
-    widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261228-v202233e'") &&
+    widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261230-v202237g') &&
+    widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261230-v202237g'") &&
     !widget.includes('beagu-bolly-widget-v1.css?v=20261227-v202228p'));
   // v2.02.33c(배치 34차): 스토어 JS·CSS 키만 20261228-v202233c 로 올렸다(위젯은 v202233b 유지).
   check('store.html: 스토어 JS·CSS 키 v202233c · 위젯 키 v202233b',

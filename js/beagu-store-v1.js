@@ -459,7 +459,8 @@
   /* ---------- v2.02.28 볼리 캐릭터 스킨 4종 (표정은 상품 아님 · 기본 세팅) ---------- */
   const bollyGrid = document.getElementById('storeBollyGrid');
   const bollyExpr = { current: 'idle' };
-  const exprNames = { idle: '다정한 미소', thinking: '고민·집중', happy: '반짝·윙크', toss: '놀람·화이팅', comfort: '따뜻한 위로' };
+  // v2.02.37g: 스킨 미리보기는 안경 쓴 비서 볼리가 노트북 뒤에서 눈만 빼꼼히 내미는 구도 — 입이 노트북에 가려지므로 idle 라벨을 「다정한 눈빛」으로.
+  const exprNames = { idle: '다정한 눈빛', thinking: '고민·집중', happy: '반짝·윙크', toss: '놀람·화이팅', comfort: '따뜻한 위로' };
   function bollyEquippedId() {
     const eq = state.summary && typeof state.summary.equipped_bolly_skin === 'string' ? state.summary.equipped_bolly_skin : '';
     if (eq) return eq;

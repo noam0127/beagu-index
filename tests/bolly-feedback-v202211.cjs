@@ -82,7 +82,7 @@ check('widget tracks chip before sending', widget.indexOf('trackWidgetFollowup(N
 check('widget answerMeta only for answer statuses', widget.includes("const FB_STATUSES = ['answered', 'service_answer', 'clarify', 'tie_hold', 'private'];") && widget.includes('if (FB_STATUSES.includes(data.status) && botMsg.text)'));
 check('widget feedback row rendered after chips', widget.includes('</div>${chips}${feedbackHtml(m, i)}</div></div>'));
 check('widget css feedback styles', widgetCss.includes('.beagu-bw-feedback{') && widgetCss.includes('.beagu-bw-fb-btn{') && widgetCss.includes('.beagu-bw-fb-btn[data-fb-vote="up"].is-chosen') && widgetCss.includes('.beagu-bw-fb-btn:focus-visible'));
-check('widget css cache bumped', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233e') && widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261228-v202233e'"));
+check('widget css cache bumped', widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261230-v202237g') && widget.includes("'styles/beagu-bolly-widget-v1.css?v=20261230-v202237g'"));
 for (const f of ['home.html', 'about.html', 'member-card.html', 'faq.html', 'guide.html']) check('widget cache key v20211 in ' + f, read(f).includes('beagu-bolly-widget-v1.js?v=20261230-v202237c'));
 {
   let oldKey = 0;

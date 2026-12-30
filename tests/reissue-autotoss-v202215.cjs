@@ -116,7 +116,7 @@ for (const token of [
 ]) check('widget has ' + token.slice(0, 46), widget.includes(token));
 check('widget game intent escapes before askBolly', widget.indexOf('if (tossGameIntentText(text)) {') > 0 && widget.indexOf('if (tossGameIntentText(text)) {') < widget.indexOf('await askBolly(text, botMsg, gen);'));
 check('widget no longer ends toss on answer or result', !widget.includes('finishWidgetToss') && !widget.includes('syncWidgetToss'));
-check('widget toss engine/css cache v202219', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202233d') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261228-v202233e'));
+check('widget toss engine/css cache v202219', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202233d') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261230-v202237g'));
 check('widget css has issued result + toss host styles', widgetCss.includes('.beagu-bw-issued-head') && widgetCss.includes('.beagu-bw-toss-host{') && widgetCss.includes('.beagu-bw-toss-host .beagu-bw-toss-slot{'));
 {
   let c = 0;

@@ -37,8 +37,8 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261228-v202233e')
-    : 'styles/beagu-bolly-widget-v1.css?v=20261228-v202233e';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20261230-v202237g')
+    : 'styles/beagu-bolly-widget-v1.css?v=20261230-v202237g';
   // v2.02.32b(석담님 steer 2026-12-28 IMG_7756): 「회원번호 찾기」 전용 창(#beaguMemberFinder)을 위젯에서도 필요할 때만 불러온다.
   const FINDER_JS_SRC = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-member-finder-v1.js?v=20261230-v202237c')
@@ -95,49 +95,23 @@
     }
   }
 
-  // v2.02.32b(석담님 2026-12-28 IMG_7755): 생각 중(is-thinking)일 때만 펼쳐 보이는 작은 노트북 — 화면·타이핑 줄·받침대.
-  const LAPTOP_SVG = `<g class="bolly-laptop" aria-hidden="true"><g class="beagu-bw-laptop-inner"><path d="M38 70h40a5 5 0 0 1 4.9 4.3l4.6 22.4a4 4 0 0 1-3.9 4.9H32.4a4 4 0 0 1-3.9-4.9l4.6-22.4A5 5 0 0 1 38 70z" fill="#3b5578" stroke="#17325c" stroke-width="2" stroke-linejoin="round"/><g fill="none" stroke="#8fc4ff" stroke-width="1.8" stroke-linecap="round"><path class="beagu-bw-code-line b1" d="M44.5 75.8h10"/><path class="beagu-bw-code-line b2" d="M44.5 79.4h16"/><path class="beagu-bw-code-line b3" d="M44.5 83h7"/></g><circle cx="61" cy="92" r="4.8" fill="#eef3fa" stroke="#17325c" stroke-width="1.3"/><path d="M56.4 90.7c3 2.2 6.2 2.2 9.2 0M61 87.4c-1.4 2.8-1.4 5.6 0 8.4" fill="none" stroke="#3b5578" stroke-width="1.1" stroke-linecap="round"/><path d="M30.5 99.5h55l4.6 5.7a2.2 2.2 0 0 1-1.7 3.6H27.6a2.2 2.2 0 0 1-1.7-3.6z" fill="#eef3fa" stroke="#17325c" stroke-width="2" stroke-linejoin="round"/></g></g>`;
-  const MASCOT = `
-  <svg viewBox="0 0 120 124" aria-hidden="true" focusable="false">
-    <defs>
-      <radialGradient id="beaguBwBodyGrad" cx="38%" cy="30%" r="80%">
-        <stop offset="0%" stop-color="#fffaf0"/><stop offset="55%" stop-color="#f7ecd9"/><stop offset="100%" stop-color="#ecdcc0"/>
-      </radialGradient>
-    </defs>
-    <ellipse cx="58" cy="116" rx="26" ry="4" fill="#2f3a4a" opacity=".12"/>
-    <circle cx="58" cy="58" r="46" fill="url(#beaguBwBodyGrad)" stroke="#e3d3b4" stroke-width="2"/>
-    <g fill="none" stroke="#d9c8a6" stroke-width="2.2" stroke-linecap="round" opacity=".55">
-      <path d="M16 38 Q46 54 42 104"/><path d="M44 14 Q62 34 98 28"/>
-    </g>
-    <ellipse cx="40" cy="32" rx="13" ry="7.5" fill="#fff" opacity=".5" transform="rotate(-24 40 32)"/>
-    <g fill="none" stroke="#2f3a4a" stroke-width="3">
-      <g class="bw-eye"><circle cx="43" cy="58" r="11.5" fill="#ffffffd9"/><circle cx="72" cy="58" r="11.5" fill="#ffffffd9"/></g>
-      <path d="M54.5 58 h6"/><path d="M31.5 56 l-6.5 -2.6"/><path d="M83.5 56 l6.5 -2.6"/>
-    </g>
-    <g class="bw-eye"><circle cx="43" cy="58" r="3" fill="#2f3a4a"/><circle cx="72" cy="58" r="3" fill="#2f3a4a"/>
-    <circle cx="44.2" cy="56.8" r="1" fill="#fff"/><circle cx="73.2" cy="56.8" r="1" fill="#fff"/></g>
-    <path d="M52 75 Q58 80.5 64 75" fill="none" stroke="#2f3a4a" stroke-width="2.6" stroke-linecap="round"/>
-    <ellipse cx="31" cy="72" rx="5" ry="3.3" fill="#f4b8c4" opacity=".8"/>
-    <ellipse cx="84" cy="72" rx="5" ry="3.3" fill="#f4b8c4" opacity=".8"/>
-    <g transform="rotate(24 96 84)">
-      <rect x="90" y="50" width="11" height="44" rx="3" fill="#ffcf4d" stroke="#c99a1f" stroke-width="1.6"/>
-      <path d="M90 50 l5.5 -10 l5.5 10 z" fill="#f3d9b0" stroke="#c99a1f" stroke-width="1.6"/>
-      <path d="M93.5 43 l2 4 l2 -4 z" fill="#2f3a4a"/>
-      <rect x="90" y="88" width="11" height="7" rx="2" fill="#f08a8a" stroke="#c99a1f" stroke-width="1.4"/>
-    </g>
-    <circle cx="91" cy="86" r="7" fill="#fffaf0" stroke="#e3d3b4" stroke-width="2"/>
-    ${LAPTOP_SVG}
-  </svg>`;
+  // v2.02.37g(석담님 2026-12-30 IMG_7767): 피클식 노트북 — 은색 뚜껑 뒷면 + 오른쪽 키보드 덱 + 앞 받침 립.
+  //  노트북이 볼리 몸 앞을 가려, 뚜껑 윗선 위로 눈과 안경만 빼꼼히 내민다(대기·생각 중 모두).
+  const LAPTOP_SVG = `<g class="bolly-laptop" aria-hidden="true"><ellipse cx="60" cy="115.6" rx="33" ry="3" fill="#2f3a4a" opacity=".12"/><g class="beagu-bw-laptop-inner bolly-laptop-inner"><g transform="rotate(3 60 90)"><path d="M89 80.5 L104.4 88.7 Q106.3 89.7 105.7 91.7 L101.6 101.2 Q100.6 103.2 98.4 103.2 L89 103.2 Z" fill="#e9edf3" stroke="#4a5b74" stroke-width="2.2" stroke-linejoin="round"/><g fill="none" stroke="#7d8ca2" stroke-width="1.5" stroke-linecap="round"><path class="beagu-bw-code-line bolly-code-line b1" d="M96 88.4 l7 3.1"/><path class="beagu-bw-code-line bolly-code-line b2" d="M95.4 91.9 l7.6 3.4"/><path class="beagu-bw-code-line bolly-code-line b3" d="M94.8 95.4 l7.8 3.5"/></g><path d="M33.5 68H86.5Q91.4 68 91.9 72.9L94.6 97.4Q95.1 102.4 90.1 102.4H29.9Q24.9 102.4 25.4 97.4L28.1 72.9Q28.6 68 33.5 68Z" fill="#dde3ec" stroke="#4a5b74" stroke-width="2.4" stroke-linejoin="round"/><path d="M34.4 71.8H85.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/><ellipse cx="60" cy="84.6" rx="6.4" ry="3.6" fill="none" stroke="#8c9bb0" stroke-width="1.8"/><path d="M24 102.4H101Q104.6 102.4 105.4 106.4L106.4 109.6Q107.2 113 103 113H17Q12.8 113 13.6 109.6L14.6 106.4Q15.4 102.4 19 102.4Z" fill="#f5f7fa" stroke="#4a5b74" stroke-width="2.2" stroke-linejoin="round"/><path d="M52 102.4H68V104.2Q68 106.4 65.8 106.4H54.2Q52 106.4 52 104.2Z" fill="#8c9bb0"/></g></g></g>`;
+  const MASCOT = `<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><defs><radialGradient id="beaguBwBodyGrad" cx="38%" cy="30%" r="80%"><stop offset="0%" stop-color="#fffaf0"/><stop offset="55%" stop-color="#f7ecd9"/><stop offset="100%" stop-color="#ecdcc0"/></radialGradient></defs><circle cx="60" cy="60" r="52" fill="url(#beaguBwBodyGrad)"/><path d="M12 42 Q46 58 42 114" fill="none" stroke="#d9c8a6" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M46 8 Q64 34 108 28" fill="none" stroke="#d9c8a6" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><ellipse cx="40" cy="34" rx="17" ry="10" fill="#ffffff" opacity=".55" transform="rotate(-24 40 34)"/><circle cx="60" cy="60" r="52" fill="none" stroke="#e3d3b4" stroke-width="2"/><ellipse cx="32" cy="61" rx="5.4" ry="3.6" fill="#f4b8c4" opacity=".8"/><ellipse cx="88" cy="61" rx="5.4" ry="3.6" fill="#f4b8c4" opacity=".8"/><g class="bolly-eye"><circle cx="47" cy="54" r="3.8" fill="#4a3f30"/><circle cx="73" cy="54" r="3.8" fill="#4a3f30"/><circle cx="48.4" cy="52.5" r="1.3" fill="#fff"/><circle cx="74.4" cy="52.5" r="1.3" fill="#fff"/></g><g class="bolly-glasses" fill="none" stroke="#2f3a4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="47" cy="54" r="10.2" fill="#ffffff" fill-opacity=".30"/><circle cx="73" cy="54" r="10.2" fill="#ffffff" fill-opacity=".30"/><path d="M57.2 54h5.6"/><path d="M36.8 52.3l-4.6-1.7"/><path d="M83.2 52.3l4.6-1.7"/></g><g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" opacity=".85"><path d="M42.6 50.4l2.3-2.3"/><path d="M68.6 50.4l2.3-2.3"/></g> <path d="M54 69 Q60 74.5 66 69" fill="none" stroke="#4a3f30" stroke-width="2.8" stroke-linecap="round"/>${LAPTOP_SVG}</svg>`;
   const MASCOT_MINI = `
   <svg viewBox="0 0 120 124" aria-hidden="true" focusable="false">
     <circle cx="58" cy="58" r="46" fill="#fff7e6" stroke="#e3d3b4" stroke-width="5"/>
-    <g fill="none" stroke="#2f3a4a" stroke-width="5">
-      <g class="bw-eye"><circle cx="43" cy="58" r="12" fill="#ffffffd9"/><circle cx="72" cy="58" r="12" fill="#ffffffd9"/></g>
-      <path d="M55 58 h5"/>
+    <g class="bolly-glasses" fill="none" stroke="#2f3a4a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="42" cy="52" r="12.6" fill="#ffffffd9"/>
+      <circle cx="73" cy="52" r="12.6" fill="#ffffffd9"/>
+      <path d="M54.6 52h5.8"/>
+      <path d="M29.4 50l-5.4-2.2"/><path d="M85.6 50l5.4-2.2"/>
     </g>
-    <g class="bw-eye"><circle cx="43" cy="58" r="3.6" fill="#2f3a4a"/><circle cx="72" cy="58" r="3.6" fill="#2f3a4a"/></g>
-    <path d="M51 76 Q58 82 65 76" fill="none" stroke="#2f3a4a" stroke-width="4" stroke-linecap="round"/>
-    ${LAPTOP_SVG}
+    <g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".85"><path d="M37 46.4l2.6-2.6"/><path d="M68 46.4l2.6-2.6"/></g>
+    <g class="bw-eye"><circle cx="42" cy="52.4" r="3.8" fill="#2f3a4a"/><circle cx="73" cy="52.4" r="3.8" fill="#2f3a4a"/><circle cx="43.4" cy="51" r="1.1" fill="#fff"/><circle cx="74.4" cy="51" r="1.1" fill="#fff"/></g>
+    <path d="M50 71 Q58 77 66 71" fill="none" stroke="#2f3a4a" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(58 90) scale(.9) translate(-58 -90)">${LAPTOP_SVG}</g>
   </svg>`;
 
   // v2.02.30d(#53799): 이모지(🔔·✕)가 원 밖으로 삐져나오던 문제 — 선으로 그린 SVG 아이콘으로 바꾼다(원 안에 꼭 맞게).
@@ -2506,7 +2480,7 @@
       if (window.BeaguBollySkins) window.BeaguBollySkins.applyToDocument();
       else {
         const sk = document.createElement('script');
-        sk.src = 'js/beagu-bolly-skins-v1.js?v=20261228-v202233e'; sk.async = true;
+        sk.src = 'js/beagu-bolly-skins-v1.js?v=20261230-v202237g'; sk.async = true;
         sk.onload = () => { try { window.BeaguBollySkins && window.BeaguBollySkins.applyToDocument(); } catch (_) {} };
         document.head.appendChild(sk);
       }
