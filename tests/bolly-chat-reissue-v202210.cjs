@@ -277,7 +277,8 @@ check('status: not lost/other', S('설문 후 참여코드를 잊어버렸어') 
   context.appendMemberLostCard(bubble3);
   const c3 = bubble3.querySelector('.member-lost-card');
   const i3 = c3.querySelectorAll('input');
-  i3[0].value = '배구지수 테스트초'; i3[1].value = '11월';
+  // v2.02.37f(로컬 배치 43차): '11월'처럼 넓은 시기는 주차 질문 단계가 먼저 열리므로, 바로 접수되는 구체적 시기로 429 오류 경로를 확인한다.
+  i3[0].value = '배구지수 테스트초'; i3[1].value = '11월 셋째 주';
   const b3 = c3.querySelector('.member-lost-submit');
   feedbackReply = { status: 429, body: { ok: false, error: 'RATE_LIMITED' } };
   for (const fn of b3.listeners.click || []) await fn();

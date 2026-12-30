@@ -1232,6 +1232,7 @@
         <label class="beagu-bw-field"><span>① 설문에 참여한 학교</span><input class="beagu-bw-input" data-lost-school="${i}" type="text" maxlength="80" autocomplete="off" placeholder="예: 서울 OO초등학교" value="${esc(c.school || '')}"></label>
         <label class="beagu-bw-field"><span>② 대략적인 시기</span><input class="beagu-bw-input" data-lost-date="${i}" type="text" maxlength="60" autocomplete="off" placeholder="예: 12월 3일 · 12월 · 12월 첫째 주" value="${esc(c.date || '')}"></label>
         <p class="beagu-bw-note" data-lost-week-hint="1">대략적인 참여 주차(예: ○월 ○째 주)라도 함께 적어 주세요.</p>
+        ${c.weekAsk ? `<div class="beagu-bw-note" data-lost-week-box="${i}"><label class="beagu-bw-field"><span>대략 몇 월 몇째 주쯤 참여하셨나요? (기억나지 않으시면 '모름'을 입력해 주세요)</span><input class="beagu-bw-input" data-lost-week="${i}" type="text" maxlength="30" autocomplete="off" placeholder="예: 3월 둘째 주 · 모름" value="${esc(c.week || '')}"></label><button type="button" class="beagu-bw-btn small" data-lost-week-unknown="${i}">모름</button></div>` : ''}
         <p class="beagu-bw-note">회원번호와 설문 학교·응답은 서로 연결되지 않아요. 이번에 대조한 내용은 발급 확인 용도로만 쓰이고 따로 기록되지 않아요.</p>
         <button type="button" class="beagu-bw-btn primary" data-card-submit="${i}" ${c.busy ? 'disabled' : ''}>재발급 접수</button>
         ${status}
@@ -1562,12 +1563,37 @@
   }
 
   /* ---------- 대화 동작 ---------- */
+  /* v2.02.37f 로컬 배치 43차(2026-12-30): 참여 시기가 '2학기'·'3월'처럼 넓을 때 참여 주차를 폼에서 한 번 더 묻는다.
+   *  · lostDateNeedsWeek — 구체적인 날짜·주차·초/중/말·모름 표현이 없으면 true(질문 필요).
+   *  · lostWeekCombine — 원래 시기와 답한 주차를 합쳐 date_text(60자 제한, beagu-web-feedback-v1)로 보낸다. */
+  function lostDateNeedsWeek(text) {
+    const t = String(text || '').normalize('NFKC').replace(/\s+/g, ' ').trim();
+    if (!t) return false;
+    if (/\d{1,2}\s*일/.test(t)) return false;
+    if (/\d{4}\s*[.\-\/년]\s*\d{1,2}\s*[.\-\/월]\s*\d{1,2}/.test(t)) return false;
+    if (/(^|[^\d])\d{1,2}\s*[\/.]\s*\d{1,2}($|[^\d])/.test(t)) return false;
+    if (/(첫째|둘째|셋째|넷째|다섯째|마지막|\d{1,2})\s*째?\s*주/.test(t)) return false;
+    if (/주\s*차/.test(t)) return false;
+    if (/(월|학기)\s*(초|초순|초반|중|중순|중반|하순|말|끝)/.test(t)) return false;
+    if (/어제|오늘|그제|그저께|방금|최근|요즘|지난\s*주|이번\s*주|저번\s*주|전\s*주|\d{1,2}\s*(일|주|개월|달)\s*전|한\s*달\s*전/.test(t)) return false;
+    if (/모름|모르|기억\s*(?:이\s*)?(?:안|나지)|생각\s*(?:이\s*)?(?:안|나지)|잘\s*모르|없음/.test(t)) return false;
+    return true;
+  }
+  function lostWeekCombine(date, week) {
+    const base = String(date || '').trim();
+    const w = String(week || '').trim().slice(0, 24);
+    if (!w) return base.slice(0, 60);
+    const suffix = ' ' + w;
+    const room = Math.max(0, 60 - suffix.length);
+    return ((base.length > room ? base.slice(0, room).trim() : base) + suffix).trim();
+  }
+
   function openLostFlow(prefillSchool, prefillDate) {
     const m = pushBot({
       text: '회원번호가 기억나지 않으시군요. 설문에 참여한 학교와 대략적인 시기를 알려 주시면 확인해서 새 Lv.2 회원번호를 발급해 드려요. 같은 기기에서 예전에 동료에게 보냈던 초대링크가 기억난다면, 이 기기에 남은 예전 기록과 링크가 일치할 때만 그 링크로 기존 회원번호를 되찾을 수도 있어요.',
       chips: [{ label: '🔗 옛 초대링크로 찾기', act: 'legacy' }],
       // v2.02.32: 「회원번호 찾기」 창(③ 참여 학교·시기)에서 넘어오면 학교·시기를 미리 채운다.
-      card: { type: 'lost', school: prefillSchool || '', date: prefillDate || '', status: '', error: false, busy: false, done: false }
+      card: { type: 'lost', school: prefillSchool || '', date: prefillDate || '', weekAsk: false, week: '', status: '', error: false, busy: false, done: false }
     });
     return m;
   }
@@ -1786,13 +1812,29 @@
       const date = String(c.date || '').trim();
       if (school.length < 2) { c.status = '설문에 참여한 학교 이름을 두 글자 이상 적어 주세요.'; c.error = true; render(); return; }
       if (!date) { c.status = '대략적인 시기(예: 12월, 12월 첫째 주)를 적어 주세요.'; c.error = true; render(); return; }
+      // v2.02.37f(로컬 배치 43차): '2학기'·'3월'처럼 넓게 적었으면 제출을 한 번 멈추고 참여 주차를 묻는다(답은 date_text에 함께 저장).
+      const needWeek = lostDateNeedsWeek(date);
+      if (!needWeek) c.weekAsk = false;
+      if (needWeek && !c.weekAsk) {
+        c.weekAsk = true; c.error = false;
+        c.status = '대략적인 참여 주차를 한 번만 더 여쭤볼게요.';
+        render();
+        try { const w = body.querySelector('[data-lost-week="' + index + '"]'); if (w && typeof w.focus === 'function') w.focus(); } catch (_) {}
+        return;
+      }
+      let dateText = date;
+      if (needWeek) {
+        const week = String(c.week || '').trim();
+        if (!week) { c.status = "대략적으로라도 참여한 주차를 적어 주시거나 '모름'을 눌러 주세요."; c.error = true; render(); return; }
+        dateText = lostWeekCombine(date, week);
+      }
       c.busy = true; c.error = false; c.status = '접수하고 있어요…';
       c.pendingId = null;
       // v2.02.19: 접수·확인을 기다리는 동안 하나뿐인 토스 게임 창을 쓴다. 결과가 와도 게임은 끊지 않는다.
       render();
       widgetTossOpen({ mode: 'lost', label: '설문 참여를 확인하고 있어요 — 끝내려면 「종료하기」' });
       try {
-        const res = await api({ action: 'submit', device_id: deviceId(), kind: 'member_lost', page: pageLabel().slice(0, 200), school_text: school, date_text: date });
+        const res = await api({ action: 'submit', device_id: deviceId(), kind: 'member_lost', page: pageLabel().slice(0, 200), school_text: school, date_text: dateText });
         if (gen !== chatGen) return;
         c.busy = false;
         if (res.ok && res.data.ok !== false) {
@@ -2057,6 +2099,13 @@
       void submitCodeForMessage(idx, inp ? inp.value : (state.chat[idx] && state.chat[idx].codeDraft) || '');
       return;
     }
+    const weekUnknown = event.target.closest('[data-lost-week-unknown]');
+    if (weekUnknown) {
+      const wi = Number(weekUnknown.dataset.lostWeekUnknown);
+      const wm = state.chat[wi];
+      if (wm && wm.card) { wm.card.week = '모름'; void submitCard(wi); }
+      return;
+    }
     const cardSubmit = event.target.closest('[data-card-submit]');
     if (cardSubmit) { void submitCard(Number(cardSubmit.dataset.cardSubmit)); return; }
     const quick = event.target.closest('[data-quick]');
@@ -2076,6 +2125,7 @@
     if (!t || !t.dataset) return;
     if (t.dataset.lostSchool !== undefined) { const m = state.chat[Number(t.dataset.lostSchool)]; if (m && m.card) m.card.school = t.value; }
     else if (t.dataset.lostDate !== undefined) { const m = state.chat[Number(t.dataset.lostDate)]; if (m && m.card) m.card.date = t.value; }
+    else if (t.dataset.lostWeek !== undefined) { const m = state.chat[Number(t.dataset.lostWeek)]; if (m && m.card) m.card.week = t.value; }
     else if (t.dataset.legacyRef !== undefined) { const m = state.chat[Number(t.dataset.legacyRef)]; if (m && m.card) m.card.ref = t.value; }
     else if (t.dataset.codeInput !== undefined) { const m = state.chat[Number(t.dataset.codeInput)]; if (m) m.codeDraft = t.value; }
   });
@@ -2087,6 +2137,7 @@
     if (!t || !t.dataset) return;
     if (t.dataset.codeInput !== undefined) { event.preventDefault(); void submitCodeForMessage(Number(t.dataset.codeInput), t.value); }
     if (t.dataset.legacyRef !== undefined) { event.preventDefault(); void submitCard(Number(t.dataset.legacyRef)); }
+    if (t.dataset.lostWeek !== undefined) { event.preventDefault(); void submitCard(Number(t.dataset.lostWeek)); }
   });
   askInput.addEventListener('input', () => { state.askText = askInput.value; writeDraft(askInput.value); });
   // v2.02.21: 한글 IME 조합 중 Enter는 전송하지 않는다(메인 index.html·school-qa.html과 같은 기준).
