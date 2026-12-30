@@ -62,9 +62,16 @@ function dietSrc(text) {
     }
     return new TextDecoder().decode(out.subarray(0, o));
   };
-  return String(text)
+  let out = String(text)
     .replace(/new RegExp\(_uz\("([A-Za-z0-9+/=]+)"\), "([a-z]*)"\)/g, (_m, b, f) => "/" + dec(b) + "/" + f)
     .replace(/_uz\("([A-Za-z0-9+/=]+)"\)/g, (_m, b) => JSON.stringify(dec(b)));
+  // 194회차(v357) 다이어트 — 800B 이상 문자열 314개는 _uz 블록 하나(_ZS)로 접혀 있다. 본문 검사용으로 펼친다.
+  const zm = out.match(/const _ZS(?::\s*string\[\])?\s*=\s*("(?:[^"\\]|\\.)*")\.split\("\\u0001"\)/);
+  if (zm) {
+    const arr = JSON.parse(zm[1]).split("\u0001");
+    out = out.replace(/_ZS\[(\d+)\]/g, (_m, n) => JSON.stringify(arr[Number(n)]));
+  }
+  return out;
 }
 
 
