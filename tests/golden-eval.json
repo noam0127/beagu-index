@@ -74792,7 +74792,7 @@
    "id": "R167_PREF_INDEPENDENCE",
    "group": "round167",
    "level": 1,
-   "source": "167회차 #1788 — 5·18민주유공자·독립유공자 손자녀 범위는 전남 명시 사항으로만 말하고 타 시도에 일반화 금지",
+   "source": "167회차 #1788 — 5·18민주유공자·독립유공자 손자녀 범위는 전남 명시 사항으로만 말하고 타 시도에 일반화 금지 (179회차 보완102: 결정적 규칙 veteran_bereaved_transfer v1로 대체)",
    "question": "독립유공자 손자녀도 전남 전보 우대 되나요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -74800,15 +74800,16 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "daily_used": 0,
-    "prompt_includes": [
-     "우대의 무게 — 점수형(부산)과 순위형(전남)은 설계가 다르다"
-    ],
     "must_include": [
-     "독립유공자 자녀와 손자녀(2022.3.1. 신설)",
-     "전남 인사관리기준에 명시된 사항이에요",
-     "다른 시도에 같은 범위가 있다고 일반화하지 않고"
+     "전남 인사관리기준 제40조에 명시된 범위예요(2022.3.1. 신설) — 다른 시도에 같은 범위가 있다고 일반화하지 않아요",
+     "독립유공자 자녀·손자녀(2022.3.1. 신설)예요",
+     "현임 인사권역 만료자이거나 그 시·군 근속 8년 이상",
+     "전입교사의 50% 상한이 있어요"
     ],
-    "follow_ups_first_label": "전남 순위형 1순위 전제·50% 상한"
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "전남 근속 8년 문턱은 어떻게 세나요?"
    }
   },
   {
@@ -74837,7 +74838,7 @@
    "id": "R167_PREF_518",
    "group": "round167",
    "level": 1,
-   "source": "167회차 #1788 — 5·18민주유공자는 전남 1순위 특례 대상(본인·배우자·자녀)",
+   "source": "167회차 #1788 — 5·18민주유공자는 전남 1순위 특례 대상(본인·배우자·자녀) (179회차 보완102: 결정적 규칙 veteran_bereaved_transfer v1로 대체)",
    "question": "5·18민주유공자도 전보 우대 대상인가요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -74845,15 +74846,15 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "daily_used": 0,
-    "prompt_includes": [
-     "우대의 무게 — 점수형(부산)과 순위형(전남)은 설계가 다르다"
-    ],
     "must_include": [
-     "5·18민주유공자 본인·배우자·자녀",
-     "전남 인사관리기준에 명시된 사항이에요",
-     "다른 시도에 같은 범위가 있다고 일반화하지 않고"
+     "국가유공자·순직교원 가족 전보 우대는 전국 공통 제도가 아니에요",
+     "5·18민주유공자법 제4·5조 적용대상자에게 현임교 근무 2년 이상 경과 후 각 호당 1회 우선전보",
+     "어느 시도에서 전보를 준비하시나요?"
     ],
-    "follow_ups_first_label": "전남 순위형 1순위 전제·50% 상한"
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "경기 기준이 궁금해요"
    }
   },
   {
@@ -75455,7 +75456,7 @@
    "id": "R168_GRADE_ADJ_PREF",
    "group": "round168",
    "level": 1,
-   "source": "168회차 #1801 인접 규칙 대조군 — 우대의 무게(preference_weight)는 그대로",
+   "source": "168회차 #1801 인접 규칙 대조군 — 우대의 무게(preference_weight)는 그대로 (179회차 보완102: 결정적 규칙 veteran_bereaved_transfer v1로 대체)",
    "question": "국가유공자면 전보 우대 얼마나 돼요?",
    "assistant_reply": "그 상황을 함께 살펴볼게요.",
    "expect": {
@@ -75463,13 +75464,17 @@
     "intent": "teacher_support",
     "support_kind": "career",
     "daily_used": 0,
-    "prompt_includes": [
-     "우대의 무게 — 점수형(부산)과 순위형(전남)은 설계가 다르다"
-    ],
     "prompt_not_includes": [
      "급지 변경 — 옛 급지인가 새 급지인가"
     ],
-    "follow_ups_first_label": "부산 점수형 우대표·중복 금지"
+    "must_include": [
+     "국가유공자 본인·부모·배우자·자녀·자녀의 배우자와 순직교원의 부모·조부모(친·외가 포함)·배우자·자녀·자녀의 배우자에게 2점을 더하되 전보 우대 가산점 중복 적용은 금지예요",
+     "순직교원 가족 전용 조항은 확인되지 않았어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "경기 기준이 궁금해요"
    }
   },
   {
@@ -81237,6 +81242,400 @@
     "must_not_include": [
      "응답률",
      "4298"
+    ]
+   }
+  },
+  {
+   "id": "R179_CORR_CONSENSUS",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1986 correlation_within_vs_across_surveys v1 — 만족 응답이 계속 근무 희망으로 이어져도 다른 선생님도 다 같은 의견은 아님(같은 설문 상관≠같은 학교 합의)",
+   "question": "학교에 만족한다고 답한 선생님들이 계속 근무하기를 원하면 그 학교 다른 선생님도 다 그렇다는 뜻인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "학교에 만족한다는 응답과 계속 근무하고 싶다는 응답에는 관련성이 있어요. 다만 같은 설문 안에서 답이 비슷하게 나온 것과, 같은 학교 선생님들의 경험이 얼마나 비슷한지는 다른 문제예요. 여러 응답에서도 관련성이 남는지 따로 살펴봐야 하고, 실제 전보 희망·신청과도 구별해야 해요.",
+     "그 학교 선생님 모두가 같은 의견이라는 뜻은 아니에요",
+     "① 같은 설문 안 상관은 한 응답에서 두 문항이 함께 움직이는 정도예요",
+     "다른 설문의 응답을 다른 선생님이라고 단정하지 않고",
+     "⑤ 학교 단위 집계의 상관은 학교 간 경향일 뿐, 교사 한 사람의 확률이 아니에요"
+    ],
+    "must_not_include": [
+     "0.849",
+     "0.463",
+     "0.846",
+     "0.371",
+     "303교",
+     "285교",
+     "응답률",
+     "다들 그렇다"
+    ],
+    "follow_ups_first_label": "같은 설문 상관과 다른 설문 상관 차이"
+   }
+  },
+  {
+   "id": "R179_CORR_CAUSE",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1986 — 상관이 높아도 인과(만족이 희망을 만든다) 단정 금지, 계속 근무 희망은 의향 문항",
+   "question": "만족도와 계속 근무 희망 상관이 높으면 만족이 희망을 만든 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "상관이 높다는 것은 두 응답이 함께 움직인다는 뜻까지예요. 만족이 계속 근무 희망을 만들었다는 인과로는 말하지 않아요",
+     "④ 계속 근무 희망은 의향을 묻는 문항이에요. 실제 전보 신청·이동과는 다른 것이고, 상관이 높다고 만족이 희망을 만든다는 인과로 말하지 않아요"
+    ],
+    "must_not_include": [
+     "0.849",
+     "0.463",
+     "0.846",
+     "0.371",
+     "303교",
+     "285교",
+     "응답률",
+     "다들 그렇다"
+    ]
+   }
+  },
+  {
+   "id": "R179_CORR_SPLIT",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1986 — 다른 응답끼리 상관이 낮아도 분위기가 갈린 학교로 단정 금지(개인 식별·중복 불가·측정 오차)",
+   "question": "같은 학교 다른 응답끼리 상관이 낮으면 분위기가 갈린 학교인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "같은 학교 다른 응답끼리의 상관이 낮다고 해서 곧바로 분위기가 갈린 학교라고 단정하지 않아요",
+     "측정 오차도 섞일 수 있어요",
+     "선택 편향도 남아요",
+     "③ 두 상관이 다르다고 해서 전적으로 응답자 성향의 효과라고 단정하지는 않아요"
+    ],
+    "must_not_include": [
+     "0.849",
+     "0.463",
+     "0.846",
+     "0.371",
+     "303교",
+     "285교",
+     "응답률",
+     "다들 그렇다"
+    ]
+   }
+  },
+  {
+   "id": "R179_CORR_TRANSFER",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1986 — 계속 근무 희망(의향)과 실제 전보 신청·이동 구별, 수치 지어내지 않기",
+   "question": "계속 근무 희망이 높은 학교는 전보 신청이 적겠네요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "계속 근무 희망이 높은 학교가 실제 전보 신청도 적을지는 예상일 뿐이에요. 계속 근무 희망은 의향 문항이고 실제 전보 신청·이동과는 다른 자료예요."
+    ],
+    "must_not_include": [
+     "0.849",
+     "0.463",
+     "0.846",
+     "0.371",
+     "303교",
+     "285교",
+     "응답률",
+     "다들 그렇다"
+    ]
+   }
+  },
+  {
+   "id": "R179_CORR_OPINION",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1986 — 상관이 높아도 「의견이 맞는 학교」로 일반화 금지",
+   "question": "상관이 높으면 의견이 맞는 학교인가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "상관이 높거나 만족·계속 근무 응답이 함께 움직인다고 해서 그 학교 선생님 모두가 같은 의견이라는 뜻은 아니에요",
+     "② 같은 학교의 다른 설문 응답끼리 짝지어 본 상관은 학교 안 경험의 유사성에 더 가깝지만"
+    ],
+    "must_not_include": [
+     "0.849",
+     "0.463",
+     "0.846",
+     "0.371",
+     "303교",
+     "285교",
+     "응답률",
+     "다들 그렇다"
+    ]
+   }
+  },
+  {
+   "id": "R179_VET_NATIONAL_TRAP",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1987 보완102 veteran_bereaved_transfer v1 — 전국 공통 오답 함정: 인사관리규정 전국 바닥에 보훈·순직 우대 없음(제18조제5항·제23조제3항)",
+   "question": "국가유공자 가족이면 전국 어디서나 전보 우대받을 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "국가유공자·순직교원 가족 전보 우대는 전국 공통 제도가 아니에요. 교육공무원 인사관리규정(교육부훈령)의 전국 바닥에는 보훈·순직 우대가 없어요",
+     "제18조제5항 노력 의무는 장애교원·다자녀·장애자녀 양육 교원까지, 제23조제3항 특례 예시도 부부교원·노부모·특수교육대상자 부양까지예요",
+     "어느 시도에서 전보를 준비하시나요?"
+    ],
+    "must_not_include": [
+     "전국 어디서나 전보 우대",
+     "응답률"
+    ],
+    "follow_ups_first_label": "경기 기준이 궁금해요"
+   }
+  },
+  {
+   "id": "R179_VET_GYEONGGI",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1987 — 경기 2027학년도본 제16조제1항제2호·제19조제2항: 현임교 2년 이상 경과·각 호당 1회·순직 전용 조항 미확인·교류 1·2순위",
+   "question": "경기에서 국가유공자 자녀인데 현임교 3년째예요. 우선전보 되나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "경기(2027학년도 유치원·초등 인사관리세부기준 제16조제1항제2호·제19조제2항, goe.go.kr)",
+     "현임교 근무 2년 이상 경과 후 전보를 희망할 때 경합에서도 우선전보할 수 있어요",
+     "단 각 호당 1회만 쓸 수 있고",
+     "경기 초등본 제16조 우대 목록에서 순직교원 가족 전용 조항은 확인되지 않아요",
+     "교류(제19조②)는 결이 달라요",
+     "관내 우선권(1회)과 교류 순위는 별개 제도예요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "경기 우선전보는 몇 번 쓸 수 있나요?"
+   }
+  },
+  {
+   "id": "R179_VET_GYEONGGI_USED",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1987 — 경기 우선전보 각 호당 1회: 이미 그 호로 쓴 적이 있으면 같은 호 재사용 불가",
+   "question": "경기에서 국가유공자로 이미 우선전보를 한 번 썼어요. 다시 쓸 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "단 각 호당 1회만 쓸 수 있고",
+     "이미 그 호로 우선전보를 쓰셨다면 같은 호로는 다시 쓸 수 없어요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R179_VET_BUSAN",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1987 — 부산 2026학년도본 전보 우대 표: 순직교원 조부모(친·외가 포함)까지 2점·중복 적용 금지·배정 보장 아님·2027본 미확인",
+   "question": "부산에서 순직교원 조부모인데 전보 우대 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "부산(2026학년도 유·초등교원 인사관리세부기준의 전보 우대 표·본 기준 제23조, pen.go.kr)은 우선권이 아니라 우대 가산점 2점이에요",
+     "순직교원의 부모·조부모(친·외가 포함)·배우자·자녀·자녀의 배우자에게도 2점이에요",
+     "전보 우대 가산점은 중복 적용이 금지돼요",
+     "희망지 배정을 보장하는 우선권이 아니에요",
+     "이 기준은 2026학년도본이고, 2027학년도본 세부기준은 아직 확인하지 못했어요",
+     "질문하신 순직교원 조부모는 세부기준 표에 친·외가 포함으로 명시된 범위예요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "부산 2점은 다른 우대와 겹치면?"
+   }
+  },
+  {
+   "id": "R179_VET_JEONNAM",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1987 — 전남 2026학년도본 제40조: 1순위 특례이나 근속 8년(나-C 6년·법정도서 3년) 문턱·전입 50% 상한·우리 도 순직 한정",
+   "question": "전남에서 국가유공자 자녀인데 근속 3년이에요. 1순위 특례 받을 수 있나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "전남(2026학년도 유·초등 인사관리기준 제40조제1항·제6조제4항·제47조, jne.go.kr)은 인사권역 간 정기 인사의 1순위 특례예요",
+     "근속 8년 이상('나-C'구역 6년·법정도서 3년 이상, '나-D'구역 읍·면 포함)이라는 근속 문턱이 있고, 전입교사의 50% 상한이 있어요",
+     "'우리 도' 순직 교육공무원(산하 공무원 포함)의 배우자·자녀",
+     "타 시도에서 순직한 교원의 가족은 이 조항으로는 해당되지 않아요",
+     "근속이 짧으면 아직 이 문이 열리지 않아요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ],
+    "follow_ups_first_label": "전남 근속 8년 문턱은 어떻게 세나요?"
+   }
+  },
+  {
+   "id": "R179_VET_JEONNAM_CROSS",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1987 — 전남 순직 범위는 「우리 도」 한정: 타 시도 순직 가족은 해당 안 됨(부산과 대조)",
+   "question": "전남으로 옮기려는데 타 시도에서 순직한 교사의 배우자예요",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "'우리 도' 순직으로 한정되고 배우자·자녀까지만 해당해서, 타 시도에서 순직한 교원의 가족은 이 조항으로는 해당되지 않아요",
+     "부산의 넓은 범위와 반대예요",
+     "타 시도에서 순직한 교원의 가족은 '우리 도' 순직 한정 조항에 해당되지 않아요"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R179_VET_FAMILY",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1987 — 한부모·조손가정 전용 우대는 확인된 부산·경기·전남 목록에 미확인(없다고 단정 금지, 자녀 수·부양 사유 안내)",
+   "question": "한부모 가정도 전보 우대가 있나요? 조손가정은요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "한부모·조손가정 전용 전보 우대는 이번에 확인한 부산·경기·전남의 우대 목록에서는 확인되지 않았어요",
+     "「없다」고 단정할 수는 없으니, 자녀 수·부양 사유 같은 항목으로 판단될 수 있는지"
+    ],
+    "must_not_include": [
+     "응답률"
+    ]
+   }
+  },
+  {
+   "id": "R179_LAND_APT_CULTURE",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1989 land_price_vs_apt_price v1 — 공시지가가 높으면 교직문화·선호가 좋다는 단정 방지, 4가지 개념 분리",
+   "question": "공시지가가 높은 곳이면 교직문화도 좋고 선생님들이 가고 싶어 하는 학교일까요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "학교 주변 집값은 생활 여건을 살필 때 참고할 수 있어요. 다만 집값이 높다고 학교의 업무나 인간관계가 좋다고 할 수는 없어요. 학교 규모와 지역 특성을 함께 살피고, 실제 학교를 얼마나 희망하는지는 전보 신청 자료를 확인해야 해요.",
+     "① 학교 부지의 ㎡당 개별공시지가는 그 땅의 값이에요",
+     "② 학교가 있는 법정동의 공동주택 평균 공시가격은 주변 아파트의 공시가격 평균이지, 교사가 사는 집이나 가구소득이 아니에요",
+     "③ 교사 거주지의 정주여건(출퇴근·생활 여건)은 또 다른 참고 정보예요",
+     "④ 실제 전입 경쟁률은 전보 신청 자료로 따로 확인해야 해요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "10.15",
+     "0.15%",
+     "6,291",
+     "4,805"
+    ],
+    "follow_ups_first_label": "공시지가와 아파트 공시가격 차이"
+   }
+  },
+  {
+   "id": "R179_LAND_APT_SAME",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1989 — 학교 부지 개별공시지가와 소재 법정동 공동주택 평균 공시가격은 같은 지표가 아님",
+   "question": "공시지가랑 아파트 공시가격이 같은 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "공시지가와 아파트 공시가격은 같은 지표가 아니에요 — 하나는 학교 부지 땅값, 다른 하나는 학교가 있는 법정동 공동주택의 평균 공시가격이에요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "10.15",
+     "6,291",
+     "4,805"
+    ]
+   }
+  },
+  {
+   "id": "R179_LAND_APT_COMPETITION",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1989 — 집값만으로 실제 선호·전입 경쟁률을 단정하지 않고 전보 신청 자료로 확인하도록 안내",
+   "question": "집값 높은 동네 학교는 전보 경쟁률도 높나요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "집값만으로 실제 선호를 단정하지 말고, 실제 전입 경쟁률은 전보 신청 자료로 따로 확인해야 해요",
+     "④ 실제 전입 경쟁률은 전보 신청 자료로 따로 확인해야 해요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "10.15",
+     "6,291",
+     "4,805"
+    ]
+   }
+  },
+  {
+   "id": "R179_LAND_APT_CULTURE_CAUSE",
+   "group": "round179",
+   "level": 1,
+   "source": "179회차 #1989 — 한 해 가격을 다른 해 행동의 선행원인으로 인과 단정 금지",
+   "question": "학교 주변 집값이 높으면 교직문화도 좋나요? 집값이 교직문화를 만드는 건가요?",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "daily_used": 0,
+    "must_include": [
+     "집값이 높다고 학교의 업무 분위기나 인간관계가 좋다고 할 수는 없어요",
+     "한 해의 가격을 다른 해의 행동 원인으로 인과 단정하지 않아요"
+    ],
+    "must_not_include": [
+     "응답률",
+     "10.15",
+     "6,291",
+     "4,805"
     ]
    }
   }

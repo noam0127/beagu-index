@@ -360,7 +360,7 @@ type QuestionLogEntry = {
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v301(2026-12-28).
 // 173회차 스테이지 경량화 — 후속 칩 행(rows)을 {id,label,question}으로 자르는 같은 보일러플레이트 301곳을 한 함수로 모은다(동작 동일).
 const chipRow = (prefix: string) => ([label, q2]: [string, string], i: number) => ({ id: `${prefix}_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) });
-const BOLLY_EDGE_VERSION = 341;
+const BOLLY_EDGE_VERSION = 342;
 
 // v2.02.06 통계 왜곡 방지: 운영자 기기(beagu-owner-device-v1=1)·자동화 브라우저(navigator.webdriver)가
 // 보낸 시험 질문을 실제 이용자 질문과 분리해 public.qa_questions(is_test, source_kind)에 남긴다.
@@ -2572,7 +2572,7 @@ function isInstitutionalRegionAsk(question: string): boolean {
   const q = String(question ?? "");
   // 167회차 #1788·#1787 — 우대의 무게·육아휴직 지역 차이 질문은 제도 상담이므로 두 지역 비교표로 보내지 않는다.
   // 168회차 #1801 — 급지 변경 질문은 제도 상담이므로 두 지역 비교표로 보내지 않는다.
-  if (CAREER_TRANSFER_BALANCE_RE.test(q) || CAREER_YANGYANG_OFFICE_2027_RE.test(q) || CAREER_RETIREMENT_THRESHOLD_RE.test(q) || CAREER_TRANSFER_EVAL_RANK_RE.test(q) || CAREER_APPOINTMENT_COMPETITION_RE.test(q) || CAREER_PARTICIPATION_ZERO_BLANK_RE.test(q) || CAREER_MULTIYEAR_COMMON_COMPARE_RE.test(q) || CAREER_STUDY_ROOM_REST_DISTINCT_RE.test(q) || CAREER_SIMPSON_COMPOSITION_RE.test(q) || CAREER_PREFERENCE_WEIGHT_RE.test(q) || CAREER_PARENTAL_LEAVE_REGION_RE.test(q) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(q) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(q) || CAREER_DEADLINE_CUTOFF_RE.test(q) || CAREER_GYEONGGI_AWARD_RE.test(q) || CAREER_OVERCROWDED_SCHOOL_RE.test(q) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(q) || CAREER_SOCIAL_CLUB_COUNSEL_RE.test(q) || CAREER_GRADE_TEACHER_POINTS_RE.test(q) || CAREER_HEAD_TEACHER_POINTS_RE.test(q) || CAREER_DEGREE_TRANSFER_POINTS_RE.test(q) || CAREER_CONTEST_COACH_POINTS_RE.test(q) || CAREER_AVOIDANCE_DUTY_POINTS_RE.test(q) || CAREER_TRANSFER_COMPETITION_RATIO_RE.test(q) || CAREER_RESEARCH_SCHOOL_POINTS_RE.test(q) || CAREER_AWARD_POINTS_RE.test(q) || CAREER_EXCHANGE_SUCCESS_RE.test(q) || CAREER_QUOTA_DISPLAY_RE.test(q) || CAREER_TRANSFER_NOTE_CAP_RE.test(q)) return true;
+  if (CAREER_TRANSFER_BALANCE_RE.test(q) || CAREER_YANGYANG_OFFICE_2027_RE.test(q) || CAREER_RETIREMENT_THRESHOLD_RE.test(q) || CAREER_TRANSFER_EVAL_RANK_RE.test(q) || CAREER_APPOINTMENT_COMPETITION_RE.test(q) || CAREER_PARTICIPATION_ZERO_BLANK_RE.test(q) || CAREER_MULTIYEAR_COMMON_COMPARE_RE.test(q) || CAREER_STUDY_ROOM_REST_DISTINCT_RE.test(q) || CAREER_SIMPSON_COMPOSITION_RE.test(q) || CAREER_PREFERENCE_WEIGHT_RE.test(q) || CAREER_PARENTAL_LEAVE_REGION_RE.test(q) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(q) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(q) || CAREER_DEADLINE_CUTOFF_RE.test(q) || CAREER_GYEONGGI_AWARD_RE.test(q) || CAREER_OVERCROWDED_SCHOOL_RE.test(q) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(q) || CAREER_SOCIAL_CLUB_COUNSEL_RE.test(q) || CAREER_GRADE_TEACHER_POINTS_RE.test(q) || CAREER_HEAD_TEACHER_POINTS_RE.test(q) || CAREER_DEGREE_TRANSFER_POINTS_RE.test(q) || CAREER_CONTEST_COACH_POINTS_RE.test(q) || CAREER_AVOIDANCE_DUTY_POINTS_RE.test(q) || CAREER_TRANSFER_COMPETITION_RATIO_RE.test(q) || CAREER_RESEARCH_SCHOOL_POINTS_RE.test(q) || CAREER_AWARD_POINTS_RE.test(q) || CAREER_EXCHANGE_SUCCESS_RE.test(q) || CAREER_QUOTA_DISPLAY_RE.test(q) || CAREER_TRANSFER_NOTE_CAP_RE.test(q) || CAREER_CORRELATION_SURVEY_RE.test(q) || CAREER_VETERAN_BEREAVED_TRANSFER_RE.test(q) || CAREER_LAND_PRICE_APT_RE.test(q)) return true;
   return CAREER_INSTITUTION_ASK_RE.test(q) && CAREER_INSTITUTION_TOPIC_RE.test(q) && !CAREER_REGION_STAT_COMPARE_RE.test(q);
 }
 // 164회차 #1746(뮤즈 시도 전보·교류 보완 82) — 발령 뒤 2월, 새 학교에 미리 가는 날의 복무: 3.1. 발령 원칙, 서울 겸임(3~5일), 경기 현임교 출장(기관장 판단), 휴직·신규는 본인 동의(의무 출근 금지), 인천은 3월 학생살핌집중기간.
@@ -3091,6 +3091,12 @@ const CAREER_STUDY_ROOM_REST_DISTINCT_RE = /^(?![^\n]*(?:한\s*학교|적었|작
 const CAREER_QUOTA_DISPLAY_RE = /^(?![\s\S]*(?:비율\s*알려|몇\s*%|퍼센트|백분위|통계표|정렬|순위\s*알려|명단|목록|조사\s*결과|지수\s*알려))(?![\s\S]*(?:조퇴\s*횟수|행사\s*횟수|체험\s*학습\s*횟수|수업\s*시수|공개\s*수업\s*횟수|출근\s*횟수))(?=[\s\S]*(?:남은\s*(?:질문\s*)?(?:횟수|개수|한도)|남은\s*질문(?:이|가|을|은|는)|질문\s*횟수|질문\s*한도|AI\s*질문\s*한도|하루\s*(?:질문\s*)?(?:한도|횟수|\d+\s*회)|(?:오늘|하루)\s*(?:남은\s*)?(?:질문\s*)?\d+\s*\/\s*\d+|\d+\s*\/\s*\d+\s*(?:인데|에서|예요|이에요)|한도\s*(?:표시|가\s*남|가\s*줄|차감|초기화)|횟수\s*(?:표시|가\s*그대로|가\s*안\s*줄|가\s*줄지)|면제[^.!?\n]{0,10}차감|차감[^.!?\n]{0,10}면제))(?=[\s\S]*(?:그대로|안\s*줄|줄었|줄지\s*않|줄어들지|변하지\s*않|변함\s*없|차감|면제|갱신|초기화|안\s*바뀌|표시가\s*안|달라|왜\s*(?:그대로|안|이)))/u;
 // 178회차 #1977(뮤즈 시도 전보·교류 보완101) — 학교별 전보 내신 상한(전남·순천 40%는 중등 기준)과 실행 상한(부산 50%·제주 70%)의 단계 구분(transfer_note_cap v1).
 const CAREER_TRANSFER_NOTE_CAP_RE = /^(?![\s\S]*(?:비율\s*알려|퍼센트\s*알려|백분위\s*알려|통계표|정렬|순위\s*알려|명단|목록|조사\s*결과|지수\s*알려|시도\s*교류|교류\s*신청|경쟁률|동시\s*전보|정보\s*공개|내신서|명부|취소|철회|정정|고칠\s*수|공개되|도서\s*학교[^.?!\n]{0,10}(?:그런가|예외|도\s)))(?:(?=[\s\S]*(?:전보\s*내신|내신(?:을|를|은|이)?[^.?!\n]{0,12}(?:몇|상한|비율|제한|최대|정원|초과|얼마|낼\s*수|내도)|내신(?:이|가)?\s*(?:되나요|되나|될\s*수)))(?=[\s\S]*(?:몇\s*(?:명|%|프로|퍼센트)|상한|비율|제한|최대|정원|초과|[0-9]+\s*(?:%|％|프로)|한도|절반|까지\s*(?:낼|내도|전보|되|맞|인가|있)))|(?=[\s\S]*(?:전보\s*대상자|전보대상자|동일교|재직\s*교사))(?=[\s\S]*(?:상한|비율|제한|최대|[0-9]+\s*(?:%|％|프로)|절반|초과|까지))(?=[\s\S]*(?:전보|전출|내신)))/u;
+// 179회차 #1986(뮤즈·닷 #1985) — 같은 설문 안 상관과 같은 학교 다른 설문 상관(같은 학교 합의)의 구분(correlation_within_vs_across_surveys v1). 공개 승인 전 연구 수치는 말하지 않고 해석 원칙만 답한다.
+const CAREER_CORRELATION_SURVEY_RE = /^(?![\s\S]*(?:비율\s*알려|몇\s*%|퍼센트|백분위|통계표|정렬|순위\s*알려|명단|목록|조사\s*결과|지수\s*알려|학교\s*목록|지역별|학교별\s*(?:비율|수치|값|상관)|상관\s*계수\s*알려|계수\s*알려|상관\s*없|상관없|상관\s*계수|미산출|산출\s*불가|관계가\s*없다|관련이\s*없다))(?=[\s\S]*(?:상관|관련성|관련이\s*있|함께\s*움직|같이\s*움직|그렇다는\s*뜻|같은\s*의견|의견이\s*맞|합의|분위기가\s*갈|갈린\s*학교|전보\s*신청이\s*적|적겠네요|전보를?\s*안\s*내|전보\s*안\s*냄))(?=[\s\S]*(?:만족|계속\s*근무|근무\s*희망|근무하기를\s*원|근무하고\s*싶|전보|설문|응답|의견|합의|분위기))(?=[\s\S]*(?:만족|근무|희망|전보|설문|응답|선생님|교사|학교|문항))/u;
+// 179회차 #1987(뮤즈 시도 전보·교류 보완102) — 국가유공자·순직교원 가족 전보 우대는 전국 공통이 아니라 시도 설계(경기·부산·전남)다(veteran_bereaved_transfer v1).
+const CAREER_VETERAN_BEREAVED_TRANSFER_RE = /^(?![\s\S]*(?:비율\s*알려|몇\s*%|퍼센트|백분위|통계표|정렬|순위\s*알려|명단|목록|조사\s*결과|지수\s*알려|학교\s*목록|전보\s*경쟁률|경쟁률|교류\s*신청\s*방법|신청\s*서류|제출\s*서류))(?=[\s\S]*(?:국가유공자|보훈|순직|독립유공자|독립\s*유공|5\s*[·ㆍ.]\s*18|민주유공자|참전\s*유공|호국\s*유공|한부모|조손))(?=[\s\S]*(?:전보|전출|전입|옮기|이동|우대|특례|우선\s*전보|교류|가산|점수|혜택))/u;
+// 179회차 #1989(닷 훈련) — 공동주택 공시가격과 학교 부지 공시지가, 정주여건의 차이(land_price_vs_apt_price v1). 공개 승인 전 연구 수치·개별 학교 자료는 말하지 않는다.
+const CAREER_LAND_PRICE_APT_RE = /^(?![\s\S]*(?:비율\s*알려|몇\s*%|퍼센트|백분위|통계표|정렬|순위\s*알려|명단|목록|조사\s*결과|지수\s*알려|학교\s*목록|공시지가\s*(?:조회|검색|알려\s*줘)|공시가격\s*(?:조회|검색|알려\s*줘)))(?![\s\S]*[가-힣]{2,10}초등학교[^.?!\n]{0,12}(?:공시지가|공시가격|집값|아파트))(?=[\s\S]*(?:공시지가|공시\s*지가|공시가격|공시\s*가격|집값|아파트\s*값|아파트\s*가격|부동산\s*가격|땅값))(?=[\s\S]*(?:교직문화|교직\s*문화|좋은\s*학교|선호|가고\s*싶|가고싶|전보\s*경쟁|경쟁률|정주|생활\s*여건|살기|같은\s*건가|다르|차이|뭐가|무슨\s*뜻|의미|관련|높으면|비싸면|높은\s*(?:곳|동네|학교)|비싼\s*동네|영향|인과|원인))/u;
 
 
 // 174회차 #1907(뮤즈 시도 전보·교류 보완 95) — 석·박사 학위는 전보 점수가 아니라 승진 점수다(degree_transfer_points v1).
@@ -3452,6 +3458,136 @@ function buildTransferNoteCapReply(question: string): { message: string; followU
   return { message: lines.join("\n\n"), followUps: chips };
 }
 
+// 179회차 #1986(뮤즈·닷 #1985) — 같은 설문 상관과 같은 학교 다른 설문 상관 구분(correlation_within_vs_across_surveys v1) 결정적 본문(한도 미차감, 수치 없이 해석 원칙만).
+function buildCorrelationSurveyReply(question: string): { message: string; followUps: Array<{ id: string; label: string; question: string }> } {
+  const q = String(question ?? "");
+  const lines: string[] = [];
+  lines.push("학교에 만족한다는 응답과 계속 근무하고 싶다는 응답에는 관련성이 있어요. 다만 같은 설문 안에서 답이 비슷하게 나온 것과, 같은 학교 선생님들의 경험이 얼마나 비슷한지는 다른 문제예요. 여러 응답에서도 관련성이 남는지 따로 살펴봐야 하고, 실제 전보 희망·신청과도 구별해야 해요.");
+  if (/인과|만든|원인|때문|영향|이끌/.test(q)) lines.push("상관이 높다는 것은 두 응답이 함께 움직인다는 뜻까지예요. 만족이 계속 근무 희망을 만들었다는 인과로는 말하지 않아요 — 다른 요인이 함께 작용할 수 있어요.");
+  else if (/갈린|갈리|낮으면|분위기/.test(q)) lines.push("같은 학교 다른 응답끼리의 상관이 낮다고 해서 곧바로 분위기가 갈린 학교라고 단정하지 않아요. 응답하신 분의 구성과 같은 분이 여러 설문에 응답했는지 여부를 알 수 없고, 측정 오차도 섞일 수 있어요.");
+  else if (/전보\s*신청|적겠네요|전보를?\s*안\s*내|전보\s*안\s*냄/.test(q)) lines.push("계속 근무 희망이 높은 학교가 실제 전보 신청도 적을지는 예상일 뿐이에요. 계속 근무 희망은 의향 문항이고 실제 전보 신청·이동과는 다른 자료예요.");
+  else if (/의견이\s*맞|합의|같은\s*의견|그렇다는\s*뜻/.test(q)) lines.push("상관이 높거나 만족·계속 근무 응답이 함께 움직인다고 해서 그 학교 선생님 모두가 같은 의견이라는 뜻은 아니에요.");
+  lines.push("① 같은 설문 안 상관은 한 응답에서 두 문항이 함께 움직이는 정도예요. 응답하신 분의 전반적 경험·답하는 성향·문항 표현이 함께 섞일 수 있어서, 동료들도 같은 의견이라는 뜻이 아니에요.");
+  lines.push("② 같은 학교의 다른 설문 응답끼리 짝지어 본 상관은 학교 안 경험의 유사성에 더 가깝지만, 응답하신 분이 누구인지·같은 분이 두 설문에 겹쳐 응답했는지 알 수 없어요. 그래서 다른 설문의 응답을 다른 선생님이라고 단정하지 않고, 누가 응답했는지에 따른 선택 편향도 남아요.");
+  lines.push("③ 두 상관이 다르다고 해서 전적으로 응답자 성향의 효과라고 단정하지는 않아요 — 짝짓는 방식, 표본 구성, 측정 오차도 함께 작용할 수 있어요.");
+  lines.push("④ 계속 근무 희망은 의향을 묻는 문항이에요. 실제 전보 신청·이동과는 다른 것이고, 상관이 높다고 만족이 희망을 만든다는 인과로 말하지 않아요.");
+  lines.push("⑤ 학교 단위 집계의 상관은 학교 간 경향일 뿐, 교사 한 사람의 확률이 아니에요. 「그 학교 선생님은 모두 같은 의견」처럼 일반화하지 않아요.");
+  lines.push("특정 학교를 보실 때는 한 문항 평균만 보지 마시고, 응답이 모인 정도와 다른 연도·다른 문항을 함께 보시는 게 안전해요.");
+  const chips: Array<{ id: string; label: string; question: string }> = [];
+  const add = (id: string, label: string, q2: string) => { if (chips.length < 4 && !chips.some((c) => c.label === label)) chips.push({ id, label: label.slice(0, 40), question: q2.slice(0, 120) }); };
+  add("corr_within_across", "같은 설문 상관과 다른 설문 상관 차이", "같은 설문 상관과 같은 학교 다른 설문 상관은 뭐가 다른가요?");
+  add("corr_cause", "상관이 높으면 인과인가요?", "만족도와 계속 근무 희망 상관이 높으면 만족이 희망을 만든 건가요?");
+  add("corr_transfer", "계속 근무 희망과 실제 전보 신청", "계속 근무 희망이 높은 학교는 전보 신청이 적겠네요?");
+  add("corr_split", "상관이 낮으면 분위기가 갈린 학교?", "같은 학교 다른 응답끼리 상관이 낮으면 분위기가 갈린 학교인가요?");
+  return { message: lines.join("\n\n"), followUps: chips };
+}
+
+// 179회차 #1987(뮤즈 시도 전보·교류 보완102) — 국가유공자·순직교원 가족 전보 우대의 시도별 설계(veteran_bereaved_transfer v1) 결정적 본문(한도 미차감).
+function buildVeteranBereavedTransferReply(question: string): { message: string; followUps: Array<{ id: string; label: string; question: string }> } {
+  const q = String(question ?? "");
+  const lines: string[] = [];
+  const chips: Array<{ id: string; label: string; question: string }> = [];
+  const add = (id: string, label: string, q2: string) => { if (chips.length < 4 && !chips.some((c) => c.label === label)) chips.push({ id, label: label.slice(0, 40), question: q2.slice(0, 120) }); };
+  const suncheon = /순천/.test(q);
+  let sido: "경기" | "부산" | "전남" | null = null;
+  if (/경기도|경기(?:에서|에\s*(?:서|있|근무)|는|가|예요|입니다|출신|인데|이고|지역|기준|본청)/.test(q)) sido = "경기";
+  else if (/부산/.test(q)) sido = "부산";
+  else if (/전남|전라남도|순천/.test(q)) sido = "전남";
+  const otherSido = sido ? null : (q.match(/(서울|인천|대구|광주|대전|울산|세종|강원|충북|충청북도|충남|충청남도|전북|전라북도|경북|경상북도|경남|경상남도|제주)/) ?? [null])[0];
+  const isBereaved = /순직/.test(q);
+  const isIndep = /독립\s*유공|독립유공/.test(q);
+  const is518 = /5\s*[·ㆍ.\-]?\s*18|민주유공/.test(q);
+  const isNatl = /국가유공|보훈|참전\s*유공|호국\s*유공/.test(q);
+  const isFamilyWelfare = /한부모|조손/.test(q);
+  const rel = /조부모|조부|조모|할아버지|할머니/.test(q) ? "조부모" : /손자녀|손자|손녀/.test(q) ? "손자녀" : /자녀의\s*배우자|사위|며느리/.test(q) ? "자녀배우자" : /배우자|남편|아내|와이프|부인/.test(q) ? "배우자" : /자녀|아들|딸/.test(q) ? "자녀" : /부모|어머니|아버지|엄마|아빠/.test(q) ? "부모" : /본인|당사자/.test(q) ? "본인" : null;
+  const yMatch = q.match(/(?:근속|현임교|근무)[^.?!\n]{0,10}?(\d+)\s*년|(\d+)\s*년\s*(?:째|차|이상|넘|경과|동안|됐|지냈|근무|이에요|이에|입니다|정도|밖에|도)/);
+  const years: number | null = yMatch ? Number(yMatch[1] ?? yMatch[2]) : null;
+  const usedYes = /(?:이미|예전에|전에|한\s*번|과거에|다시|또)\s*[^.?!\n]{0,12}(?:썼|사용|받았|쓴)|우대[^.?!\n]{0,10}(?:쓴|사용한|받은)\s*적/.test(q) && !/(?:없|처음|안\s*썼|못\s*썼)/.test(q);
+
+  lines.push("국가유공자·순직교원 가족 전보 우대는 전국 공통 제도가 아니에요. 교육공무원 인사관리규정(교육부훈령)의 전국 바닥에는 보훈·순직 우대가 없어요 — 제18조제5항 노력 의무는 장애교원·다자녀·장애자녀 양육 교원까지, 제23조제3항 특례 예시도 부부교원·노부모·특수교육대상자 부양까지예요. 그래서 시도마다 있고 없고, 있어도 작동 방식이 완전히 달라요(2026-12-30 확인 기준, 확인된 곳은 경기·부산·전남).");
+
+  if (isFamilyWelfare) {
+    lines.push("한부모·조손가정 전용 전보 우대는 이번에 확인한 부산·경기·전남의 우대 목록에서는 확인되지 않았어요. 「없다」고 단정할 수는 없으니, 자녀 수·부양 사유 같은 항목으로 판단될 수 있는지 소속 교육청의 올해 기준에서 확인해 보세요.");
+  }
+
+  if (!sido && !otherSido) {
+    lines.push("어느 시도에서 전보를 준비하시나요? 시도와 자격(본인·배우자·자녀·부모·조부모 등), 현임교 근속 연수, 전에 이 우대로 옮긴 적이 있는지를 알려 주시면 그 시도 기준만 골라 설명해 드릴게요.");
+    lines.push("확인된 세 곳은 설계가 이렇게 갈려요 — 경기(2027학년도본)는 국가유공자법·독립유공자법·5·18민주유공자법 제4·5조 적용대상자에게 현임교 근무 2년 이상 경과 후 각 호당 1회 우선전보를 주고, 순직교원 가족 전용 조항은 확인되지 않았어요. 부산(2026학년도본)은 국가유공자 본인·부모·배우자·자녀·자녀의 배우자와 순직교원의 부모·조부모(친·외가 포함)·배우자·자녀·자녀의 배우자에게 2점을 더하되 전보 우대 가산점 중복 적용은 금지예요. 전남(2026학년도본)은 인사권역 간 정기 인사 1순위 특례지만 현임 인사권역 만료자 또는 그 시·군 근속 8년 이상('나-C'구역 6년·법정도서 3년 이상) 문턱과 전입교사의 50% 상한이 있고, 순직은 '우리 도' 순직 교육공무원 가족만 해당해요.");
+    add("vbt_gyeonggi", "경기 기준이 궁금해요", "경기에서 국가유공자 자녀인데 현임교 3년째예요. 우선전보 되나요?");
+    add("vbt_busan", "부산 기준이 궁금해요", "부산에서 순직교원 조부모인데 전보 우대 있나요?");
+    add("vbt_jeonnam", "전남 기준이 궁금해요", "전남에서 국가유공자 자녀인데 근속 3년이에요. 1순위 특례 받을 수 있나요?");
+    add("vbt_family", "한부모·조손 가정도 우대가 있나요?", "한부모 가정도 전보 우대가 있나요? 조손가정은요?");
+  } else if (otherSido && !sido) {
+    lines.push(`말씀하신 ${otherSido}은(는) 이번에 공식 원문에서 확인하지 못했어요 — 확인된 곳은 경기·부산·전남 세 곳이고, 나머지 시도는 없다고 단정하지 않아요. 소속 교육청의 올해 인사관리기준에서 보훈·순직 우대 조항을 확인해 주세요.`);
+    add("vbt_gyeonggi", "경기 기준이 궁금해요", "경기에서 국가유공자 자녀인데 현임교 3년째예요. 우선전보 되나요?");
+    add("vbt_busan", "부산 기준이 궁금해요", "부산에서 순직교원 조부모인데 전보 우대 있나요?");
+    add("vbt_jeonnam", "전남 기준이 궁금해요", "전남에서 국가유공자 자녀인데 근속 3년이에요. 1순위 특례 받을 수 있나요?");
+    add("vbt_family", "한부모·조손 가정도 우대가 있나요?", "한부모 가정도 전보 우대가 있나요? 조손가정은요?");
+  } else if (sido === "경기") {
+    lines.push("경기(2027학년도 유치원·초등 인사관리세부기준 제16조제1항제2호·제19조제2항, goe.go.kr)에서는 국가유공자법 제4·5조, 독립유공자법 제4·5조, 5·18민주유공자법 제4·5조 적용대상자라면 현임교 근무 2년 이상 경과 후 전보를 희망할 때 경합에서도 우선전보할 수 있어요. 단 각 호당 1회만 쓸 수 있고, 이미 그 호로 우선전보를 쓴 적이 있으면 같은 호로는 다시 못 써요(제5호 장애 부양은 횟수 제외).");
+    lines.push("다만 경기 초등본 제16조 우대 목록에서 순직교원 가족 전용 조항은 확인되지 않아요. 순직 가족이라는 이유만으로 경기 우선전보를 약속할 수는 없고, 보훈법 적용대상자에 해당하면 그 자격으로 판단해요.");
+    lines.push("교류(제19조②)는 결이 달라요 — 1순위는 전출 희망 시도에 거주하는 중증장애인 및 상이 1~3급 국가유공자(배우자·직계 존비속)를 실질 부양하는 교사이고, 2순위는 독립·국가유공자법 제4·5조 해당자로서 배우자가 전출 희망 시도에 거주·재직하는 부부별거자예요. 관내 우선권(1회)과 교류 순위는 별개 제도예요.");
+    if (isBereaved) lines.push("순직교원 가족이라면 경기 전용 조항이 확인되지 않으니, 국가유공자법 등 보훈법 적용대상자에 해당하는지부터 확인해 주세요.");
+    else if (isNatl || isIndep || is518) lines.push("국가유공자법·독립유공자법·5·18민주유공자법 제4·5조에 해당하는지가 기준이에요 — 본인·배우자·자녀 등 어느 관계인지에 따라 해당 여부가 갈리니 자격 확인이 먼저예요.");
+    if (years !== null && years < 2) lines.push("현임교 근속이 2년이 안 됐다면 아직 우선전보 조건을 채우지 못한 상태예요 — 현임교 근무 2년 이상 경과 후에 쓸 수 있어요.");
+    if (usedYes) lines.push("이미 그 호로 우선전보를 쓰셨다면 같은 호로는 다시 쓸 수 없어요.");
+    if (!isNatl && !isIndep && !is518 && !isBereaved) lines.push("국가유공자·독립유공자·5·18민주유공자 중 어느 자격인지, 본인인지 배우자·자녀인지에 따라 해당 여부가 갈려요 — 자격과 관계를 알려 주시면 그 호를 짚어 드릴게요.");
+    add("vbt_gyeonggi_count", "경기 우선전보는 몇 번 쓸 수 있나요?", "경기에서 국가유공자 우선전보는 몇 번까지 쓸 수 있나요?");
+    add("vbt_gyeonggi_exchange", "경기 교류 순위는 어떻게 되나요?", "경기 교류에서 국가유공자는 몇 순위인가요?");
+    add("vbt_busan", "부산은 어떻게 다른가요?", "부산에서 순직교원 조부모인데 전보 우대 있나요?");
+    add("vbt_jeonnam", "전남은 어떻게 다른가요?", "전남에서 국가유공자 자녀인데 근속 3년이에요. 1순위 특례 받을 수 있나요?");
+  } else if (sido === "부산") {
+    lines.push("부산(2026학년도 유·초등교원 인사관리세부기준의 전보 우대 표·본 기준 제23조, pen.go.kr)은 우선권이 아니라 우대 가산점 2점이에요. 국가유공자 본인·부모·배우자·자녀·자녀의 배우자에게 2점, 순직교원의 부모·조부모(친·외가 포함)·배우자·자녀·자녀의 배우자에게도 2점이에요 — 확인된 시도 중 순직 가족 범위가 가장 넓어요.");
+    lines.push("다만 전보 우대 가산점은 중복 적용이 금지돼요. 자녀 우대 등 다른 우대와 겹치면 가장 큰 하나만 받게 돼요. 그리고 2점은 급지점·근무평정과 합산되는 사정점수의 일부라 희망지 배정을 보장하는 우선권이 아니에요.");
+    lines.push("본 기준 제23조 문구와 세부기준 표의 가족 범위가 완전히 같지는 않아요 — 조부모 같은 경계 사례는 세부기준 표 기준으로 안내하되 최종 확인은 부산광역시교육청 몫이에요. 이 기준은 2026학년도본이고, 2027학년도본 세부기준은 아직 확인하지 못했어요.");
+    if (isBereaved && rel === "조부모") lines.push("질문하신 순직교원 조부모는 세부기준 표에 친·외가 포함으로 명시된 범위예요 — 다만 최종 확인은 교육청에서 해 주세요.");
+    if (isBereaved && rel === "손자녀") lines.push("순직교원의 손자녀는 부산 세부기준 표의 가족 범위(부모·조부모·배우자·자녀·자녀의 배우자)에 없어요 — 해당하지 않는다고 단정하지 말고 교육청에서 확인해 주세요.");
+    add("vbt_busan_overlap", "부산 2점은 다른 우대와 겹치면?", "부산에서 국가유공자 2점과 자녀 우대가 겹치면 어떻게 되나요?");
+    add("vbt_busan_scope", "부산 순직교원 가족 범위는?", "부산에서 순직교원 가족 전보 우대는 어디까지인가요?");
+    add("vbt_gyeonggi", "경기는 어떻게 다른가요?", "경기에서 국가유공자 자녀인데 현임교 3년째예요. 우선전보 되나요?");
+    add("vbt_jeonnam", "전남은 어떻게 다른가요?", "전남에서 국가유공자 자녀인데 근속 3년이에요. 1순위 특례 받을 수 있나요?");
+  } else if (sido === "전남") {
+    lines.push("전남(2026학년도 유·초등 인사관리기준 제40조제1항·제6조제4항·제47조, jne.go.kr)은 인사권역 간 정기 인사의 1순위 특례예요. 다만 자격만으로 열리지 않고, 현임 인사권역 만료자이거나 그 시·군 근속 8년 이상('나-C'구역 6년·법정도서 3년 이상, '나-D'구역 읍·면 포함)이라는 근속 문턱이 있고, 전입교사의 50% 상한이 있어요.");
+    lines.push("대상은 국가유공자(5·18민주유공자 포함) 본인·배우자·자녀, '우리 도' 순직 교육공무원(산하 공무원 포함)의 배우자·자녀, 중증장애인·부양 교사, 독립유공자 자녀·손자녀(2022.3.1. 신설)예요. 순직은 '우리 도' 순직으로 한정되고 배우자·자녀까지만 해당해서, 타 시도에서 순직한 교원의 가족은 이 조항으로는 해당되지 않아요 — 부산의 넓은 범위와 반대예요.");
+    lines.push("신규 임용(제6조④)에서는 우리 도 순직 교육공무원의 배우자·자녀를 희망지·인근지역에 배정할 수 있게 했고(2024.3.1. 신설), 교류(제47조)에서는 국가·5·18민주유공자법 제4조 본인이 1순위, 제5조 해당 배우자·자녀·부모와 독립유공자법 제5조 자녀·손자녀가 2순위예요.");
+    if (suncheon) lines.push("순천교육지원청 관내 기준(2024학년도본 제16조)도 국가유공자 본인·배우자·자녀와 우리 도 순직 배우자·자녀를 우선 전보 대상으로 두되, 현임교 만료자에 한하고 본시 근속 중 1회만 적용해요(2024학년도본이라 현행 여부는 미확인).");
+    if (isIndep && rel === "손자녀") lines.push("독립유공자 자녀와 손자녀는 전남 인사관리기준 제40조에 명시된 범위예요(2022.3.1. 신설) — 다른 시도에 같은 범위가 있다고 일반화하지 않아요.");
+    if (is518) lines.push("5·18민주유공자는 국가유공자와 같은 1순위 대상(본인·배우자·자녀)으로 명시돼 있어요.");
+    if (isBereaved && /타\s*시도|다른\s*시도/.test(q)) lines.push("타 시도에서 순직한 교원의 가족은 '우리 도' 순직 한정 조항에 해당되지 않아요.");
+    if (years !== null && years < 8) lines.push("현임 인사권역 만료자가 아니라면 그 시·군 근속 8년 이상('나-C'구역 6년·법정도서 3년 이상) 문턱을 채워야 1순위 특례를 쓸 수 있어요 — 근속이 짧으면 아직 이 문이 열리지 않아요.");
+    add("vbt_jeonnam_tenure", "전남 근속 8년 문턱은 어떻게 세나요?", "전남 1순위 특례 근속 8년은 어떻게 세나요?");
+    add("vbt_jeonnam_cap", "전남 1순위 특례도 50% 상한이 있나요?", "전남 1순위 특례도 전입교사 50% 상한이 있나요?");
+    add("vbt_jeonnam_scope", "전남 순직 가족 범위는 어디까지?", "전남에서 순직교원 가족 우대 범위는 어디까지인가요?");
+    add("vbt_gyeonggi", "경기·부산은 어떻게 다른가요?", "경기에서 국가유공자 자녀인데 현임교 3년째예요. 우선전보 되나요?");
+  }
+
+  if (sido) lines.push("부모님이나 가족의 헌신이 근무지 선택에서도 존중받아야 한다는 마음은 충분히 이해해요 — 시도마다 이 우대가 다르니, 올해 소속 교육청 인사관리기준을 함께 확인해 보시길 권해요.");
+  return { message: lines.join("\n\n"), followUps: chips };
+}
+
+// 179회차 #1989(닷 훈련) — 공동주택 공시가격과 학교 부지 공시지가, 정주여건의 차이(land_price_vs_apt_price v1) 결정적 본문(한도 미차감).
+function buildLandPriceAptReply(question: string): { message: string; followUps: Array<{ id: string; label: string; question: string }> } {
+  const q = String(question ?? "");
+  const lines: string[] = [];
+  lines.push("학교 주변 집값은 생활 여건을 살필 때 참고할 수 있어요. 다만 집값이 높다고 학교의 업무나 인간관계가 좋다고 할 수는 없어요. 학교 규모와 지역 특성을 함께 살피고, 실제 학교를 얼마나 희망하는지는 전보 신청 자료를 확인해야 해요.");
+  if (/같은\s*건가|다른|차이|뭐가|무슨\s*뜻|의미/.test(q)) lines.push("공시지가와 아파트 공시가격은 같은 지표가 아니에요 — 하나는 학교 부지 땅값, 다른 하나는 학교가 있는 법정동 공동주택의 평균 공시가격이에요.");
+  if (/교직문화|교직\s*문화|좋은\s*학교|좋나요|좋은가요/.test(q)) lines.push("집값이 높다고 학교의 업무 분위기나 인간관계가 좋다고 할 수는 없어요.");
+  if (/전보\s*경쟁|경쟁률|선호|가고\s*싶|가고싶|적겠|높겠/.test(q)) lines.push("집값만으로 실제 선호를 단정하지 말고, 실제 전입 경쟁률은 전보 신청 자료로 따로 확인해야 해요.");
+  if (/인과|원인|만드|만들|때문|영향|이끌/.test(q)) lines.push("한 해의 가격을 다른 해의 행동 원인으로 인과 단정하지 않아요.");
+  lines.push("① 학교 부지의 ㎡당 개별공시지가는 그 땅의 값이에요.");
+  lines.push("② 학교가 있는 법정동의 공동주택 평균 공시가격은 주변 아파트의 공시가격 평균이지, 교사가 사는 집이나 가구소득이 아니에요.");
+  lines.push("③ 교사 거주지의 정주여건(출퇴근·생활 여건)은 또 다른 참고 정보예요.");
+  lines.push("④ 실제 전입 경쟁률은 전보 신청 자료로 따로 확인해야 해요.");
+  lines.push("가격 자료는 지역에 따라 연결되지 않은 곳도 있어 모든 학교에 같은 기준으로 볼 수 있는 값은 아니에요 — 확인되지 않은 값은 다른 수치로 대신하지 않아요.");
+  const chips: Array<{ id: string; label: string; question: string }> = [];
+  const add = (id: string, label: string, q2: string) => { if (chips.length < 4 && !chips.some((c) => c.label === label)) chips.push({ id, label: label.slice(0, 40), question: q2.slice(0, 120) }); };
+  add("lpa_diff", "공시지가와 아파트 공시가격 차이", "공시지가랑 아파트 공시가격은 뭐가 다른가요?");
+  add("lpa_culture", "집값 높으면 교직문화도 좋은가요?", "학교 주변 집값이 높으면 교직문화도 좋나요?");
+  add("lpa_competition", "집값 높은 동네가 전보 경쟁률도 높나요?", "집값 높은 동네 학교는 전보 경쟁률도 높나요?");
+  add("lpa_living", "교사 거주지 정주여건은 어떻게 보나요?", "교사 거주지 정주여건은 어떤 자료로 보나요?");
+  return { message: lines.join("\n\n"), followUps: chips };
+}
+
 const BACKUP_EVIDENCE_CARDS: BackupEvidenceCard[] = [
   { id: "head_teacher_points", label: "보직교사(부장) 가산점 — 전보: 제주 월 0.2점 vs 부산 월 0.1점·상한 3점·승진 미수령자 한정, 승진 선택가산: 제주 월 0.021·상한 2.50 vs 전남 월 0.012·상한 1.0+0.25 — 보완 93", re: CAREER_HEAD_TEACHER_POINTS_RE, exclude: CAREER_DOUBLE_REWARD_TRANSFER_RE,
     card: "- [근거 카드 | 보직교사(부장) 가산점 시도별 비교(head_teacher_points v1) | 관할: 제주특별자치도교육공무원 인사관리기준·제주특별자치도교육감 소속 교육공무원 승진가산점 평정규정(각 2026.8.19. 개정), 부산광역시교육청 2026학년도 유·초등교원 인사관리세부기준, 전라남도교육공무원 승진후보자 명부작성에 따른 가산점 산정규정(자치법규)·2025학년도 전라남도교육공무원 인사관리기준(유·초등) | 단계: 제주·전남 2026.8.19. 개정 공식, 부산 2026학년도 확인분(2027 유지 미확인) | 기준일: 2026-12-30 확인 | 출처: jje.go.kr, pen.go.kr, law.go.kr, jne.go.kr] ① 먼저 전보 가산점인지 승진 선택가산점인지, 소속 시도, 경력 시점을 나눠 묻는다. ② 전보 — 제주: 보직교사 경력 월 0.2점(2024.3.1. 이후 경력부터 적용, 2026.8.19. 개정 인사관리기준 확인, 상한 표기 미확인), 복식학급 지도도 월 0.2점으로 같은 무게. 부산: 월 0.1점·상한 3점, 보직교사 승진 관련 가산점을 부여받지 않은 자만, 2018.3.1. 이후 임명자부터(신설 '17.8.25., 2026학년도 공식, 유치원·특수 절에도 같은 구조). 전남: 전보 가산 항목에서 보직 항목은 미확인(교감 미배치 학교 월 0.2점·거주부가점 월 0.05점·수업담당경력부가점 월 0.2점 등은 확인, 2025학년도본 — 없다고 단정 금지). ③ 승진 — 제주: 1급 정교사 등 보직교사 경력 월 0.021점·합계 상한 2.50점, 장학사·교육연구사는 월 0.021점·상한 1.25점(2026.8.19. 개정). 전남: 기본경력점 월 0.012점·상한 1.0점 + 2016.3.1. 이후 경력부터 1.0점 초과분 추가경력점 월 0.003점·상한 0.25점, 유치원 보직 월 0.0143점·상한 1.2점. 경기 월 0.027점·상한 2.0점은 2018년 비교연구 인용 수치라 현재값으로 말하지 않는다(현행 공식 원문 미확인). ④ 부산 택일: 승진 관련 가산점을 받으면 같은 보직 경력으로 전보 가산을 또 받을 수 없다. ⑤ 광주·대구·대전은 미확인 유지. ⑥ 시도 간 전보 총점 체계가 달라 절대 비교 금지(속도 관점). ⑦ 위로 한 줄 포함. ⑧ 금지: 시도 간 점수 크기 비교, 미확인 시도 수치 창작, 경기 2018년 수치를 현재값으로 단정, 전남 전보에 보직 항목이 없다고 단정." },
@@ -3730,6 +3866,9 @@ const BACKUP_EVIDENCE_CARDS: BackupEvidenceCard[] = [
   { id: "school_grade_change", label: "학교 급지가 바뀌면 내 점수는 옛 급지인가 새 급지인가 — 부산 상향은 전입 당시 급지 보호·하향은 1년 예고, 전북 부안은 상위 급지 조정 1년 유예·급지 가산점 과거 경력 소급(지원청 단위), 타 시도 미확인", re: CAREER_SCHOOL_GRADE_CHANGE_RE, card: "- [근거 카드 | 학교 급지 변경 — 옛 급지인가 새 급지인가(school_grade_change v1) | 관할: 부산광역시교육청 2026학년도 유·초등교원 인사관리세부기준 제7조, 전북특별자치도부안교육지원청 유초등교원 인사관리기준(2027.3.1. 시행본) | 단계: 부산 2026학년도 기준 확인(2027학년도 유지 여부 미확인), 부안은 교육지원청 단위 기준 | 기준일: 2026-12-29 확인 | 출처: pen.go.kr 부산광역시교육청 2026학년도 유·초등교원 인사관리세부기준 제7조, office.jbedu.kr 부안교육지원청 유초등교원 인사관리기준] ① 핵심 결론: 급지 변경은 교사가 선택한 것이 아니므로, 교사에게 유리한 설계는 변경의 불이익을 기존 전입자에게 소급하지 않는 것이다. 답은 먼저 ① 전입 시점(조정 전/후) ② 조정 방향(상향/하향)을 나눠 묻는다. ② 부산(제7조): 인사급지는 가·나·다·라, 전보 대상은 가·나 4년 이상·다·라 3년 이상 근무자, 급지점은 라 쪽이 높다 → 가 쪽으로의 상향 조정이 점수·조기 전보 자격에서 불리해지는 변경. 상향 조정: 조정 이전에 전입한 교사는 전입 당시의 급지를 적용한다(학교 급지 자체는 당해연도부터 새 급지이므로 같은 학교에서도 전입 시점에 따라 적용 급지가 갈릴 수 있다). 하향 조정: 당해연도 전보자부터 조정된 급지를 적용하고, 학교 급지는 1년의 예고기간을 거쳐 적용하며 급지 조정 예고를 별표에 표시한다. 폐교와 연계해 신설 학교로 전보특례 근무하는 경우 이전 학교 급지를 적용할 수 있다. 2026학년도 세부기준 확인분이며 2027학년도 유지 여부는 미확인이다. ③ 전북 부안(2027.3.1. 시행본 — 지원청 단위 기준): 2021.3.1. 이후 급지 적용에서 하위급지→상위급지 조정 학교는 2022.3.1. 이후부터 적용(불리한 변경 1년 유예). 전보 서열 평정의 학교별 급지 가산점(2급지 연 0.5점~도서·벽지 연 1.10점)에 「2024학년도 이전 경력에도 적용」(2025.7.28. 삽입)이라 과거 경력에도 소급된다. 「전북은 소급돼요」가 아니라 「부안 기준에서는」으로만 말하고, 도 단위 전체 적용은 미확인으로 둔다. ④ 전남·경기: 전남은 학교인사급지를 교육지원청 교육장이 책정하나 변경 경과조치(옛 급지 보호)는 공식 원문에서 미확인, 경기는 인사구역 경과조치로 개교 학교 적용 시점 수준만 확인·구역 변경 시 기존 근무자 경력 환산 보호 조항 미확인, 광주·대구·대전 등 나머지 시도 미확인 → 「전입 시점과 올해 기준의 경과조치를 교육청에 확인하세요」로 안내하고 부산 조항을 다른 시도에 이식하지 않는다. ⑤ 금지: 「우리 학교 급지가 올랐으니 점수가 줄겠네요」 같은 단정 — 전입 시점이 조정 전인지 먼저 묻는다. ⑥ 위로 한 줄: 급지는 선생님이 고른 것이 아니니, 바뀐 급지의 불이익을 혼자 떠안는 구조인지부터 함께 확인하자." },
   { id: "teacher_infringement_transfer", label: "교권침해 피해 교원의 전보·재배정 보호 — 전국 법은 전보를 명시하지 않고 「그 밖에 치유 조치」로 열어 두며, 전남은 동일학교·동일 시·군 배정 제외까지 조문화, 부산 우대 목록에는 피해교원이 없다 — 보완 87", re: CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE,
 card: "- [근거 카드 | 교권침해 피해 교원의 전보·재배정 보호(teacher_infringement_transfer v1) | 관할: 국가 법령(교원지위법 제20조·시행령) + 전남·부산 2026학년도 유·초등 인사관리기준 + 인천 초등 기준(옛 판본)·경기 예방교육 자료·울산 복제본(공식 원문 미확인) | 단계: 전국 법 현행, 전남·부산은 2026학년도 기준 확인(2027학년도 유지 미확인) | 기준일: 2026-12-29 확인 | 출처: law.go.kr 교원의 지위 향상 및 교육활동 보호를 위한 특별법 제20조·시행령, jne.go.kr 전남 2026학년도 유·초등 인사관리기준, pen.go.kr 부산 2026학년도 유·초등교원 인사관리기준 제23조, goe.go.kr 경기 교육활동 침해 예방교육 자료, ice.go.kr 인천 교육공무원인사관리기준(초등, 옛 판본) ] ① 결론: 「교권침해 당하면 전보 우대받아요」는 시도에 따라 틀린 말이다 — 전국 법의 보호조치 목록에 전보는 없고, 시도 인사기준에 조문화한 곳과 그렇지 않은 곳이 갈린다. 교사에게 가장 유리한 설계는 ① 본인이 원할 때 서열 없이 옮길 수 있고 ② 옮긴 뒤에도 침해 학생과 다시 같은 학교·지역에 배치되지 않으며 ③ 그 이동으로 경력·점수가 깎이지 않는 세 가지가 함께 있는 경우다. ② 먼저 세 가지를 나눠 묻는다: 지금 옮기고 싶은지, 침해 학생과 다시 만날까 걱정인지, 이동으로 점수·경력이 깎일까 걱정인지. ③ 전국 바닥(교원지위법 제20조, law.go.kr): 관할청과 학교장은 침해 사실을 알면 즉시 심리상담·치료·요양·그 밖에 치유와 교권 회복에 필요한 조치를 해야 하고, 교원의 반대의사 등 특별한 사유가 없으면 즉시 가해자와 피해교원을 분리해야 한다. 보호조치 열거에 「전보」는 없다 — 경기도교육청 예방교육 자료(goe.go.kr)가 「그 밖에」 조치의 예로 비정기 전보 요청 등을 들었으나 이는 시도 운영 예시이지 전국 법이 보장하는 전보 권리가 아니다. 시행령은 전학 조치된 침해학생의 학교 배정에서 피해교원 보호에 충분한 거리를 고려하고 추후 학생의 전학·상급학교 입학 및 교원의 전보로 같은 학교에 배정되지 않도록 「노력」하도록 정한다(절대 금지 아님). ④ 전남(2026학년도 전라남도교육공무원 인사관리기준 유·초등, jne.go.kr 공식): 전학 조치된 학생과 피해교원이 동일학교에 배정되지 않도록 하고, 피해교원이 그 학생과 동일 시·군 근무를 원하지 않으면 해당 시·군으로 배정되지 않도록 한다 — 같은 학교 금지를 넘어 본인이 원하면 같은 시·군까지 피할 수 있는 거부 범위를 교사에게 준 설계다. 문서가 시행령 조번호를 옛 번호로 인용하고 있어 조번호가 아니라 내용으로 안내한다. 2027학년도 기준 유지 여부는 미확인. ⑤ 부산(2026학년도 유·초등교원 인사관리기준 제23조, pen.go.kr 공식): 전보우대 목록(국가유공자·순직교원 가족·교직수당 가산금 대상·장애·임신·자녀 부양 등)에 교육활동 침해 피해교원은 없다 — 부산에서 피해교원 전보는 우대 점수가 아니라 별도 보호조치 협의로 풀어야 한다. ⑥ 인천(초등 기준, ice.go.kr — 옛 판본·현행 미확인): 「교권침해 등으로 현 근무지 계속 근무가 교육상 부적당하다고 인정되어 전보가 불가피한 자」를 비정기전보 사유로 둔다. 판단형 문구라 본인 요청권이라기보다 「인정되어 불가피한」 구조다. ⑦ 울산: 복제본에는 「교육활동 침해 피해 교원으로 판정되어 요청하는 경우」 비정기전보·전보서열 무관 우선전보·최근 4년 경력 보호 문구가 보이나 공식 use.go.kr 원문에서 직접 확인하지 못했다 — 「울산은 우선전보돼요」라고 단정하지 말고 올해 기준에서 피해교원 전보 조항을 확인하라고 안내한다. 광주·대구·대전 등 나머지 시도도 미확인. ⑧ 위로 한 줄: 옮기는 것이 도망이 아니라 보호조치의 하나이며, 다시 만나지 않을 권리까지 함께 챙기자. ⑨ 금지: 「교권침해 당하면 전보 우대받아요」 단정, 전국 법이 전보를 보장한다는 표현, 전남 조문을 다른 시도에 이식, 울산 복제본 문구를 확정 사실로 말하기." },
+  { id: "correlation_within_vs_across", label: "같은 설문 상관 ≠ 같은 학교 합의 — 같은 설문 안 상관·같은 학교 다른 설문 상관·만족≠근무희망≠전보신청·학교 단위 일반화 금지(수치 없이 원칙만) — #1985·#1986", re: CAREER_CORRELATION_SURVEY_RE, card: "- [근거 카드 | 같은 설문 상관과 같은 학교 다른 설문 상관 구분(correlation_within_vs_across_surveys v1) | 관할: 배구지수 공개 문항·연구 해석 원칙 | 단계: 공개 승인 전 연구 수치 없이 해석 원칙만(수치 인용 금지) | 기준일: 2026-12-30 확인] ① 같은 설문 안 상관은 한 응답에서 두 문항이 함께 움직이는 정도 — 응답자 전반 경험·응답 성향·문항 표현이 섞일 수 있어 동료들도 같은 의견이라는 뜻이 아니다. ② 같은 학교 다른 설문 상관은 같은 학교의 서로 다른 응답을 짝지은 것으로 학교 안 경험 유사성에 더 가깝지만, 교사 개인 식별·중복 여부를 알 수 없으므로 「다른 설문=다른 선생님」이라고 단정하지 않는다(선택 편향도 남는다). ③ 두 상관의 차이를 전적으로 응답자 성향 효과라고 단정하지 않는다(짝짓기 방식·표본 구성·측정 오차도 함께 작용). ④ 만족≠계속 근무 희망≠실제 전보 신청 — 계속 근무 희망은 의향 문항이며 상관이 높아도 인과(만족이 희망을 만든다)로 말하지 않는다. ⑤ 학교 단위 집계 상관은 학교 간 경향이지 교사 한 사람의 확률이 아니며 「그 학교 모두가 같은 의견」으로 일반화하지 않는다. 권장 틀: 「학교에 만족한다는 응답과 계속 근무하고 싶다는 응답에는 관련성이 있어요. 다만 같은 설문 안에서 답이 비슷하게 나온 것과, 같은 학교 선생님들의 경험이 얼마나 비슷한지는 다른 문제예요. 여러 응답에서도 관련성이 남는지 따로 살펴봐야 하고, 실제 전보 희망·신청과도 구별해야 해요.」 금지: 공개 승인 전 연구 수치(소수 상관·학교 수)·개별 학교 응답 수·개별 기록, 「다들 그렇다」 일반화, 인과 단정, 다른 설문=다른 교사 확정, 근무 희망을 전보 행동으로 바꿔 말하기, 학교 단위 상관을 개인 확률로 환산." },
+  { id: "veteran_bereaved_transfer", label: "국가유공자·순직교원 가족 전보 우대는 전국 공통이 아니라 시도 설계 — 경기 각 호당 1회(2년 경과·순직 전용 조항 미확인), 부산 2점(중복 금지·2026본·순직 조부모까지), 전남 1순위 특례(근속 8년·나-C 6년 문턱·전입 50% 상한·우리 도 순직 한정) — 보완102", re: CAREER_VETERAN_BEREAVED_TRANSFER_RE, card: "- [근거 카드 | 국가유공자·순직교원 가족 전보 우대의 시도별 설계(veteran_bereaved_transfer v1) | 관할: 교육공무원 인사관리규정(교육부훈령) + 경기 2027학년도 유·초등 세부기준 제16조제1항제2호·제19조제2항(goe.go.kr) + 부산 2026학년도 유·초등 세부기준 전보 우대 표·본 기준 제23조(pen.go.kr) + 전남 2026학년도 유·초등 인사관리기준 제40조제1항·제6조제4항·제47조(jne.go.kr) + 순천 2024학년도 기준 제16조 | 단계: 경기 2027학년도본·부산 2026학년도본(2027본 미확인)·전남 2026학년도본·순천 2024학년도본(현행 여부 미확인) | 기준일: 2026-12-30 확인] ① 전국 바닥: 교육공무원 인사관리규정의 제18조제5항 노력 의무는 장애교원·다자녀·장애자녀 양육 교원까지, 제23조제3항 특례 예시도 부부교원·노부모·특수교육대상자 부양까지다 — 보훈·순직 우대는 전국 공통이 아니므로 「전국 어디서나 전보 우대」라고 말하지 않는다. ② 먼저 시도·자격(본인/배우자/자녀/부모/조부모 등)·현임교 근속·이전에 그 우대로 옮긴 적을 확인한다. ③ 경기: 국가유공자법·독립유공자법·5·18민주유공자법 제4·5조 적용대상자는 현임교 근무 2년 이상 경과 후 전보 희망 시 경합에서도 우선전보 가능, 단 각 호당 1회만(제5호 장애 부양은 횟수 제외). 경기 초등본 제16조 우대 목록에 순직교원 가족 전용 조항은 확인되지 않음(보훈법 적용대상자에 해당하면 그 자격으로 판단). 교류 제19조②: 1순위는 전출 희망 시도 거주 중증장애인 및 상이 1~3급 국가유공자(배우자·직계 존비속) 실질 부양자, 2순위는 독립·국가유공자법 제4·5조 해당자로서 배우자가 전출 희망 시도에 거주·재직하는 부부별거자 — 관내 우선권(1회)과 교류 순위는 별개. ④ 부산(2026학년도본): 우선권이 아니라 2점 가산, 전보 우대 가산점 중복 적용 금지(가장 큰 하나만). 국가유공자 본인·부모·배우자·자녀·자녀의 배우자 2점 / 순직교원의 부모·조부모(친·외가 포함)·배우자·자녀·자녀의 배우자 2점(확인된 시도 중 가장 넓음). 본 기준 제23조 문구와 세부기준 표 가족 범위가 완전히 같지 않으므로 경계 사례(조부모 등)는 세부기준 표 기준으로 안내하되 최종 확인은 교육청 몫. 점수라 희망지 배정 보장 아님. ⑤ 전남(2026학년도본): 인사권역 간 정기 인사 1순위 특례이지만 현임 인사권역 만료자 또는 그 시·군 근속 8년 이상('나-C'구역 6년·법정도서 3년 이상, '나-D'구역 읍·면 포함) 문턱과 전입교사 50% 상한이 있음. 대상: 국가유공자(5·18 포함) 본인·배우자·자녀, '우리 도' 순직 교육공무원(산하 공무원 포함)의 배우자·자녀(타 시도 순직 가족은 해당 안 됨 — 부산과 대조), 중증장애인·부양 교사, 독립유공자 자녀·손자녀. 신규 임용(제6조④) 우리 도 순직 배우자·자녀 희망지·인근지역 배정 가능(2024.3.1. 신설). 교류(제47조): 국가·5·18유공자법 제4조 본인이 1순위, 제5조 해당 배우자·자녀·부모와 독립유공자법 제5조 자녀·손자녀가 2순위. 순천(2024본 제16조): 관내 특례도 현임교 만료자 한·본시 근속 중 1회(현행 미확인). ⑥ 한부모·조손가정 전용 우대는 확인된 부산·경기·전남 목록에 없음 — 없다고 단정하지 말고 자녀 수·부양 사유로 판단 가능성 안내. 광주·대구·대전 등 나머지 시도 공식 원문 미확인. ⑦ 금지: 전국 공통 우대 단정, 경기 순직 전용 조항이 있다고 말하기, 부산 2점 중복 가산, 전남 근속 문턱·50% 상한·우리 도 한정 빼고 1순위 약속, 미확인 시도 수치 창작." },
+  { id: "land_price_vs_apt_price", label: "공동주택 공시가격 vs 학교 부지 공시지가 — 학교 부지 ㎡당 개별공시지가·소재 법정동 공동주택 평균 공시가격(교사 거주지·가구소득 아님)·교사 거주지 정주여건·실제 전입 경쟁률 4가지 분리 — #1989", re: CAREER_LAND_PRICE_APT_RE, card: "- [근거 카드 | 공동주택 공시가격과 학교 부지 공시지가, 정주여건의 차이(land_price_vs_apt_price v1) | 관할: 배구지수 공개 자료·연구 해석 원칙 | 단계: 공개 승인 전 연구 수치 없이 해석 원칙만(수치·개별 학교 자료 인용 금지) | 기준일: 2026-12-30 확인] ① 학교 부지 ㎡당 개별공시지가는 학교가 있는 땅의 값. ② 학교 소재 법정동 공동주택 평균 공시가격은 주변 아파트 공시가격 평균이지 교사 거주지나 가구소득이 아니다. ③ 교사 거주지 정주여건(출퇴근·생활 여건)은 별도의 참고 정보. ④ 실제 전입 경쟁률은 전보 신청 자료로 따로 확인해야 하며 집값만으로 실제 선호를 단정하지 않는다. 기대 틀: 「학교 주변 집값은 생활 여건을 살필 때 참고할 수 있어요. 다만 집값이 높다고 학교의 업무나 인간관계가 좋다고 할 수는 없어요. 학교 규모와 지역 특성을 함께 살피고, 실제 학교를 얼마나 희망하는지는 전보 신청 자료를 확인해야 합니다.」 금지: 미확인 값을 대체하거나 가설을 실제 선호·교직문화 우위로 단정, 한 해 가격을 다른 해 행동의 선행원인으로 인과 단정, 공개 승인 전 연구 수치·개별 학교 자료·개별 응답 수 노출." },
 ];
 
 function buildBackupAssistantPrompt(question: string, context: AssistantReplyContext = {}): { system: string; user: string } {
@@ -23182,6 +23321,9 @@ function matchTeacherSupport(question: string, previousQuestion?: string | null)
   if (CAREER_YANGYANG_OFFICE_2027_RE.test(q)) return "career";
   if (CAREER_QUOTA_DISPLAY_RE.test(q)) return "career";
   if (CAREER_TRANSFER_NOTE_CAP_RE.test(q)) return "career";
+  if (CAREER_CORRELATION_SURVEY_RE.test(q)) return "career";
+  if (CAREER_VETERAN_BEREAVED_TRANSFER_RE.test(q)) return "career";
+  if (CAREER_LAND_PRICE_APT_RE.test(q)) return "career";
   if (CAREER_RETIREMENT_THRESHOLD_RE.test(q)) return "career";
   if (CAREER_TRANSFER_EVAL_RANK_RE.test(q)) return "career";
   if (CAREER_APPOINTMENT_COMPETITION_RE.test(q)) return "career";
@@ -27072,7 +27214,7 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     if (CAREER_CONTEST_COACH_POINTS_RE.test(question)) r174LightMsg = buildContestCoachPointsReply(question);
     else if (CAREER_AVOIDANCE_DUTY_POINTS_RE.test(question)) r174LightMsg = buildAvoidanceDutyPointsReply(question);
     else if (CAREER_APPOINTMENT_COMPETITION_RE.test(question)) { const r = buildAppointmentCompetitionReply(question); r174LightMsg = r.message; r175Chips = r.followUps; }
-    else if (CAREER_TRANSFER_COMPETITION_RATIO_RE.test(question) && !CAREER_APPOINTMENT_COMPETITION_RE.test(question)) r174LightMsg = buildTransferCompetitionRatioReply(question);
+    else if (CAREER_TRANSFER_COMPETITION_RATIO_RE.test(question) && !CAREER_APPOINTMENT_COMPETITION_RE.test(question) && !CAREER_LAND_PRICE_APT_RE.test(question)) r174LightMsg = buildTransferCompetitionRatioReply(question);
     else if (CAREER_RESEARCH_SCHOOL_POINTS_RE.test(question)) { const r = buildResearchSchoolPointsReply(question); r174LightMsg = r.message; r175Chips = r.followUps; }
     else if (CAREER_EXCHANGE_SUCCESS_RE.test(question)) { const r = buildExchangeSuccessReply(question); r174LightMsg = r.message; r175Chips = r.followUps; }
     else if (CAREER_AWARD_POINTS_RE.test(question) && !CAREER_SCORE_WINDOW_RE.test(question) && !CAREER_DOUBLE_REWARD_TRANSFER_RE.test(question) && (!CAREER_GYEONGGI_AWARD_RE.test(question) || /제주|김포|적극\s*행정|부산/.test(question))) { const r = buildAwardPointsReply(question); r174LightMsg = r.message; r175Chips = r.followUps; }
@@ -27086,6 +27228,9 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     else if (CAREER_STUDY_ROOM_REST_DISTINCT_RE.test(question)) { const r = buildStudyRoomRestDistinctReply(); r174LightMsg = r.message; r175Chips = r.followUps; }
     else if (CAREER_QUOTA_DISPLAY_RE.test(question)) { const r = buildQuotaDisplayReply(); r174LightMsg = r.message; r175Chips = r.followUps; r175Links = [{ label: "학교·지역 검색", href: "search.html" }, { label: "통계·비교 표", href: "statistics.html" }]; }
     else if (CAREER_TRANSFER_NOTE_CAP_RE.test(question)) { const r = buildTransferNoteCapReply(question); r174LightMsg = r.message; r175Chips = r.followUps; }
+    else if (CAREER_CORRELATION_SURVEY_RE.test(question)) { const r = buildCorrelationSurveyReply(question); r174LightMsg = r.message; r175Chips = r.followUps; }
+    else if (CAREER_VETERAN_BEREAVED_TRANSFER_RE.test(question)) { const r = buildVeteranBereavedTransferReply(question); r174LightMsg = r.message; r175Chips = r.followUps; }
+    else if (CAREER_LAND_PRICE_APT_RE.test(question)) { const r = buildLandPriceAptReply(question); r174LightMsg = r.message; r175Chips = r.followUps; }
     if (r174LightMsg) {
       const r174Usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
       logEvent("career_r174_points_v1");
@@ -27650,7 +27795,7 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     const serviceFaq = matchServiceFaq(question);
     // 167회차 #1788·#1787 — 우대의 무게·육아휴직 지역 차이 질문은 승진가산점 FAQ 등이 가로채지 않는다.
     // 168회차 #1801 — 급지 변경 질문은 가산점 FAQ가 가로채지 않는다.
-    const serviceFaqBlocked = CAREER_TRANSFER_BALANCE_RE.test(question) || CAREER_YANGYANG_OFFICE_2027_RE.test(question) || CAREER_RETIREMENT_THRESHOLD_RE.test(question) || CAREER_TRANSFER_EVAL_RANK_RE.test(question) || CAREER_APPOINTMENT_COMPETITION_RE.test(question) || CAREER_PARTICIPATION_ZERO_BLANK_RE.test(question) || CAREER_MULTIYEAR_COMMON_COMPARE_RE.test(question) || CAREER_STUDY_ROOM_REST_DISTINCT_RE.test(question) || CAREER_PREFERENCE_WEIGHT_RE.test(question) || CAREER_PARENTAL_LEAVE_REGION_RE.test(question) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(question) || CAREER_DEADLINE_CUTOFF_RE.test(question) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(question) || CAREER_GYEONGGI_AWARD_RE.test(question) || CAREER_OVERCROWDED_SCHOOL_RE.test(question) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(question) || CAREER_GRADE_TEACHER_POINTS_RE.test(question) || CAREER_HEAD_TEACHER_POINTS_RE.test(question) || CAREER_DEGREE_TRANSFER_POINTS_RE.test(question) || CAREER_CONTEST_COACH_POINTS_RE.test(question) || CAREER_AVOIDANCE_DUTY_POINTS_RE.test(question) || CAREER_TRANSFER_COMPETITION_RATIO_RE.test(question) || CAREER_RESEARCH_SCHOOL_POINTS_RE.test(question) || CAREER_AWARD_POINTS_RE.test(question) || CAREER_EXCHANGE_SUCCESS_RE.test(question) || CAREER_QUOTA_DISPLAY_RE.test(question) || CAREER_TRANSFER_NOTE_CAP_RE.test(question);
+    const serviceFaqBlocked = CAREER_TRANSFER_BALANCE_RE.test(question) || CAREER_YANGYANG_OFFICE_2027_RE.test(question) || CAREER_RETIREMENT_THRESHOLD_RE.test(question) || CAREER_TRANSFER_EVAL_RANK_RE.test(question) || CAREER_APPOINTMENT_COMPETITION_RE.test(question) || CAREER_PARTICIPATION_ZERO_BLANK_RE.test(question) || CAREER_MULTIYEAR_COMMON_COMPARE_RE.test(question) || CAREER_STUDY_ROOM_REST_DISTINCT_RE.test(question) || CAREER_PREFERENCE_WEIGHT_RE.test(question) || CAREER_PARENTAL_LEAVE_REGION_RE.test(question) || CAREER_SCHOOL_GRADE_CHANGE_RE.test(question) || CAREER_DEADLINE_CUTOFF_RE.test(question) || CAREER_TEACHER_INFRINGEMENT_TRANSFER_RE.test(question) || CAREER_GYEONGGI_AWARD_RE.test(question) || CAREER_OVERCROWDED_SCHOOL_RE.test(question) || CAREER_SUBJECT_TEACHER_POINTS_RE.test(question) || CAREER_GRADE_TEACHER_POINTS_RE.test(question) || CAREER_HEAD_TEACHER_POINTS_RE.test(question) || CAREER_DEGREE_TRANSFER_POINTS_RE.test(question) || CAREER_CONTEST_COACH_POINTS_RE.test(question) || CAREER_AVOIDANCE_DUTY_POINTS_RE.test(question) || CAREER_TRANSFER_COMPETITION_RATIO_RE.test(question) || CAREER_RESEARCH_SCHOOL_POINTS_RE.test(question) || CAREER_AWARD_POINTS_RE.test(question) || CAREER_EXCHANGE_SUCCESS_RE.test(question) || CAREER_QUOTA_DISPLAY_RE.test(question) || CAREER_TRANSFER_NOTE_CAP_RE.test(question) || CAREER_CORRELATION_SURVEY_RE.test(question) || CAREER_VETERAN_BEREAVED_TRANSFER_RE.test(question) || CAREER_LAND_PRICE_APT_RE.test(question);
     if (serviceFaq.ok && !serviceFaqBlocked) {
       const usage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
       // FAQ마다 ① 내용이 예상되는 제목의 이동 칩(추천 글) 여러 개와 ② 누르면 바로 질문이
