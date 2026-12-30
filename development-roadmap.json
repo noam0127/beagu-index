@@ -8714,6 +8714,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 386,
+      "version": "v2.02.39",
+      "name": "출석하고 순번을 잇는 코트",
+      "scope": "출석하고 순번을 잇는 코트 · 매일 처음 열면 1일 1회 출석 체크로 배구공 5개를 받고(경험치·레벨은 그대로), 자체설문 1단계를 마친 Lv.1 개인회원은 챌린지 참여 순번을 949번부터 이어받습니다. 피드카드 꾸미기 적용이 503으로 막히던 회원 기준을 고쳤고, 승진가산점 연구·교육실습 배지를 Lv.2·Lv.3에도 보여 주며, 회원증 경험치 카드가 겹치던 자리와 스토어 「모두의 피드」 설명을 다듬었습니다. 비서 볼리는 우측 아래 위젯에서만 안경을 쓰고, 생각 중에는 왼쪽 앞에 입체 노트북을 폅니다.",
+      "scope_type": "integrated-local-batch-45-attendance-challenge-seq",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v2.02.39",
+      "baseline_sha": "0572da9197c64605cfd5a0e735db02a5b13692b7",
+      "dependencies": [
+        "v2.02.38"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
