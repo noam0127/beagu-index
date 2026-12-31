@@ -1,0 +1,203 @@
+/* v2.02.42 local candidate: region-finder 「지도로 찾기」 (텍스트 선택과 병행하는 2단계 지도)
+   Boundary data: KOSTAT 2013 시군구 경계(southkorea/southkorea-maps) → 교육지원청 관할로 묶음.
+   White card, blue #2563eb highlight, #e2e8f0 border — matches the existing region-finder tone. */
+
+.beagu-region-map {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+.beagu-region-map > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 12px;
+  list-style: none;
+  cursor: pointer;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 850;
+  line-height: 1.35;
+  word-break: keep-all;
+  -webkit-tap-highlight-color: transparent;
+}
+.beagu-region-map > summary::-webkit-details-marker { display: none; }
+.beagu-region-map > summary::marker { content: ''; }
+.beagu-region-map > summary::after {
+  content: '접기';
+  margin-left: auto;
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.beagu-region-map:not([open]) > summary::after { content: '펼치기'; border-color: #e2e8f0; background: #f1f5f9; color: #475569; }
+.beagu-region-map > summary:focus-visible { outline: 2px solid #93c5fd; outline-offset: -3px; border-radius: 12px; }
+.beagu-region-map-title { display: inline-flex; align-items: center; gap: 6px; }
+.beagu-region-map-title::before { content: '🗺️'; font-size: 15px; line-height: 1; }
+.beagu-region-map-sub { margin-left: 2px; color: #64748b; font-size: 11.5px; font-weight: 650; }
+
+.beagu-region-map-body { display: grid; gap: 8px; min-width: 0; padding: 0 12px 12px; }
+
+.beagu-region-map-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+.beagu-region-map-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-width: 0; margin: 0; padding: 0; font-size: 12.5px; line-height: 1.4; color: #475569; }
+.beagu-region-map-crumb-btn {
+  min-height: 28px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #2563eb;
+  font: inherit;
+  font-weight: 750;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  word-break: keep-all;
+}
+.beagu-region-map-crumb-btn:hover { color: #1d4ed8; background: #eff6ff; }
+.beagu-region-map-crumb-btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 1px; }
+.beagu-region-map-crumb-current { color: #0f172a; font-weight: 850; overflow-wrap: anywhere; }
+.beagu-region-map-sep { color: #94a3b8; padding: 0 1px; }
+.beagu-region-map-back {
+  margin-left: auto;
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.beagu-region-map-back:hover { background: #eff6ff; border-color: #93c5fd; }
+.beagu-region-map-back:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+.beagu-region-map-back[hidden] { display: none !important; }
+
+.beagu-region-map-stage {
+  position: relative;
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+.beagu-region-map-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1000 / 1060;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  outline: none;
+}
+.beagu-region-map-svg:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; border-radius: 8px; }
+
+.beagu-region-map-region {
+  fill: #dbe7f6;
+  stroke: #ffffff;
+  stroke-width: 1.2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill .14s ease, stroke .14s ease;
+  outline: none;
+}
+.beagu-region-map-region:hover { fill: #bfdbfe; }
+.beagu-region-map-region:focus-visible { fill: #bfdbfe; stroke: #1d4ed8; stroke-width: 2.4px; }
+.beagu-region-map-region.is-selected { fill: #93c5fd; stroke: #2563eb; stroke-width: 2px; }
+.beagu-region-map-office.is-selected { fill: #2563eb; stroke: #1d4ed8; }
+.beagu-region-map-office.is-selected:hover { fill: #2563eb; }
+
+.beagu-region-map-outline { fill: none !important; stroke: #2563eb; stroke-width: 1.9px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.beagu-region-map-outline.is-muted { stroke: #93c5fd; stroke-width: 1.2px; }
+
+.beagu-region-map-label {
+  fill: #1e3a5f;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: #f8fafc;
+  stroke-linejoin: round;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+.beagu-region-map-label.is-selected { fill: #ffffff; stroke: #1d4ed8; }
+
+.beagu-region-map-tooltip {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  max-width: 210px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -112%);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, .22);
+  overflow-wrap: normal;
+}
+.beagu-region-map-tooltip small { display: block; margin-top: 1px; color: #cbd5e1; font-size: 10px; font-weight: 600; }
+.beagu-region-map-tooltip[hidden] { display: none !important; }
+
+.beagu-region-map-status { margin: 0; color: #475569; font-size: 12px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+
+.beagu-region-map-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.beagu-region-map-chip {
+  min-height: 30px;
+  padding: 5px 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #334155;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.beagu-region-map-chip:hover { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+.beagu-region-map-chip[aria-pressed="true"] { border-color: #2563eb; background: #2563eb; color: #fff; }
+.beagu-region-map-chip:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+
+.beagu-region-map-credit { margin: 0; color: #64748b; font-size: 10.5px; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+
+.beagu-region-map-error { margin: 0; color: #b91c1c; font-size: 12px; line-height: 1.5; }
+
+@media (pointer: coarse) {
+  .beagu-region-map-chip { min-height: 36px; padding: 7px 11px; font-size: 12.5px; }
+  .beagu-region-map-back { min-height: 36px; }
+  .beagu-region-map-crumb-btn { min-height: 34px; }
+}
+
+@media (min-width: 1100px) {
+  body:is(.beagu-page-search, .beagu-page-lv1) #regionPanel > .beagu-region-map { flex: 0 0 auto; width: 100%; min-width: 0; margin: 0; }
+}
+
+/* The region feed owns the panel in detail/aggregate/browse views (same rule as the discovery block). */
+html[data-region-feed-view]:not([data-region-feed-view="legacy"]) #beaguRegionMapSection { display: none !important; }
