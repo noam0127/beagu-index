@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
-  const DATA_URL = 'data/region-map-v1.json?v=20261231-v202242map2';
+  const DATA_URL = 'data/region-map-v1.json?v=20261231-v202242map3';
   const ZOOM_MS = 340;
   const state = {
     data: null, ready: false, mode: 'national', sido: '', office: '', external: false,
@@ -443,7 +443,7 @@
   }
 
   window.BeaguRegionMap = Object.freeze({
-    version: '20261231-v202242map2',
+    version: '20261231-v202242map3',
     state: () => ({ ready: state.ready, mode: state.mode, sido: state.sido, office: state.office, external: state.external })
   });
 

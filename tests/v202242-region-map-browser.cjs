@@ -290,6 +290,14 @@ async function waitCount(page, text) {
         await page.waitForTimeout(400);
         ok(tag + '경북 인셋 보임 + 라벨 울릉도·독도', await page.locator('#beaguRegionMapSvg [data-map-inset="ulleung"]').isVisible() && (await page.locator('#beaguRegionMapSvg [data-map-inset="ulleung"] .beagu-region-map-inset-label').textContent()) === '울릉도·독도');
         ok(tag + '경북 인셋 섬 3개(울릉도·독도 동도·서도)', await page.evaluate(() => [...document.querySelectorAll('#beaguRegionMapSvg [data-map-inset="ulleung"] [data-map-inset-island]')].map(p => p.dataset.mapInsetIsland).join(',') === '울릉도,독도 동도,독도 서도'));
+        const dokRects = await page.evaluate(() => {
+          const r = n => { const b = document.querySelector('#beaguRegionMapSvg [data-map-inset="ulleung"] [data-map-inset-island="' + n + '"]').getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; };
+          return { 울릉도: r('울릉도'), 서도: r('독도 서도'), 동도: r('독도 동도') };
+        });
+        const minDokPx = width >= 390 ? 8 : 6;
+        ok(tag + '독도 확대: 서도·동도가 화면에서 충분히 큼(폭 ' + minDokPx + 'px 이상)', dokRects.서도.w >= minDokPx && dokRects.동도.w >= minDokPx, dokRects);
+        ok(tag + '독도 확대: 두 섬이 뭉치지 않고 떨어져 구분됨', dokRects.동도.l - dokRects.서도.r >= 1.5, dokRects);
+        ok(tag + '독도 확대: 울릉도와 화면에서 겹치지 않음', dokRects.서도.l > dokRects.울릉도.r, dokRects);
         ok(tag + '경북 인셋 hit role·tabindex·aria-label', await page.evaluate(() => { const h = document.querySelector('#beaguRegionMapSvg [data-map-inset-hit="ulleung"]'); return !!h && h.getAttribute('role') === 'button' && h.getAttribute('tabindex') === '0' && h.getAttribute('aria-label').includes('울릉도·독도') && h.getAttribute('aria-label').includes('울릉교육지원청') && h.getAttribute('aria-pressed') === 'false'; }));
         ok(tag + '경북 울릉 실제 위치 경로는 오프스크린(탭 순서 밖)', await page.evaluate(() => { const g = [...document.querySelectorAll('#beaguRegionMapSvg [data-map-layer="office"]')].find(x => getComputedStyle(x).display !== 'none'); const p = [...g.querySelectorAll('.beagu-region-map-office')].find(x => x.dataset.mapOffice === '경상북도울릉교육지원청'); return !!p && p.classList.contains('is-offscreen') && getComputedStyle(p).display === 'none' && p.getAttribute('tabindex') === '-1'; }));
         if (!mobile) {

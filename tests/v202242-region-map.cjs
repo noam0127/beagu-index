@@ -24,7 +24,7 @@ const check = (name, cond, extra) => {
   passed += 1;
 };
 
-const KEY = '20261231-v202242map2';
+const KEY = '20261231-v202242map3';
 const html = read('region-finder.html');
 const js = read('js/beagu-region-map-v1.js');
 const css = read('styles/beagu-region-map-v1.css');
@@ -179,6 +179,18 @@ for (const [sido, ins] of [['경북', gbInset], ['인천', icInset]]) {
 }
 check('인셋: 경북 = 울릉도(원천 KOSTAT) + 독도 동도·서도(실제 좌표 보조)', gbInset.shapes.length === 3 && gbInset.shapes[0].name === '울릉도' && gbInset.shapes[0].source === 'kostat2013' && gbInset.shapes.slice(1).map(s => s.name).join(',') === '독도 동도,독도 서도' && gbInset.shapes.slice(1).every(s => s.source === 'coord-dokdo'));
 check('인셋: 독도는 울릉도 오른쪽 아래', (() => { const u = shapeBBox(gbInset.shapes[0].d); return gbInset.shapes.slice(1).every(s => { const b = shapeBBox(s.d); const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return cx > u[2] && cy > (u[1] + u[3]) / 2; }); })());
+// ── 3c. 독도 확대 표기 (2026-12-31, [#66498] 「독도를 실제보다 크게 표시해줘」) ─────────────────
+const dokEast = gbInset.shapes.find(s => s.name === '독도 동도');
+const dokWest = gbInset.shapes.find(s => s.name === '독도 서도');
+const ulleungB = shapeBBox(gbInset.shapes[0].d), eastB = shapeBBox(dokEast.d), westB = shapeBBox(dokWest.d);
+const wOf = b => b[2] - b[0];
+check('독도 확대: 두 섬 폭이 울릉도 폭의 22~30%(실제보다 크게)', wOf(eastB) >= wOf(ulleungB) * 0.22 && wOf(eastB) <= wOf(ulleungB) * 0.30 && wOf(westB) >= wOf(ulleungB) * 0.22 && wOf(westB) <= wOf(ulleungB) * 0.30, { ulleung: wOf(ulleungB), east: wOf(eastB), west: wOf(westB) });
+check('독도 확대: 동도가 서도보다 크고(실제 비) 오른쪽에 있음', wOf(eastB) > wOf(westB) && eastB[0] > westB[2]);
+check('독도 확대: 두 섬 사이 간격이 구분될 만큼 띄워짐(3 이상)', eastB[0] - westB[2] >= 3, eastB[0] - westB[2]);
+check('독도 확대: 울릉도와 겹치지 않음(bbox 분리)', westB[0] > ulleungB[2], { ulleungRight: ulleungB[2], westLeft: westB[0] });
+check('독도 확대: 섬이 라벨 글자 영역 위에 머묾', Math.max(eastB[3], westB[3]) < gbInset.labelAt[1] - gbInset.labelSize, Math.max(eastB[3], westB[3]));
+check('독도 확대: 자료에 확대 비율 기록(4.5배)과 인셋 보충 설명', /4\.5배/.test(data.source.dokdo) && /4\.5배/.test(data.source.insets['경북']) && /4\.5배/.test(gbInset.supplement) && /울릉도 폴리곤은 .*이동/.test(gbInset.supplement));
+check('문구: 보기 쉽게 확대 안내', html.includes('독도는 실제 좌표 기준 보조 표기, 보기 쉽게 확대'));
 check('인셋: 인천 = 서해5도 원천 섬 3개(백령·대청·연평)', icInset.shapes.map(s => s.name).join(',') === '백령도,대청도,연평도' && icInset.shapes.every(s => s.source === 'kostat2013'));
 check('자료: 인셋 출처 기록 — 독도 부재·보조 표기, 소청도·소연평도 부재', /원천 GeoJSON에 없어/.test(data.source.dokdo || '') && /실제 좌표/.test(data.source.dokdo || '') && /보조 표기/.test(data.source.dokdo || '') && /독도.*포함되지 않음/.test(data.source.insets['경북']) && /백령도.*대청도.*연평도/.test(data.source.insets['인천']) && /소청도·소연평도.*포함되지 않음/.test(data.source.insets['인천']));
 check('문구: 울릉도·독도(경북)·서해5도(인천) 별도 칸 안내', html.includes('울릉도·독도(경북)·서해5도(인천)는 지도 안 별도 칸으로 표시해요') && html.includes('독도는 실제 좌표 기준 보조 표기') && !html.includes('확대 보기에서 빠지는'));
