@@ -1,4 +1,7 @@
 /* v2.02.15 · 상시 볼리 위젯 — 우측 하단 안경 쓴 연필 볼리(둥둥) + 「어떤 것이든 물어보세요」
+ * v2.02.45(2027-01-01 · 석담님 지시 #68455·#68493): HUD 의 「EXP %」·「🏐 보유 배구공」을 누르면 그 항목이 무엇이고 어디에 쓰이는지
+ *   대화창에 자세히 답한다. 메뉴·화면을 설명하는 답(결정적 안내·HUD 설명·FAQ/AI 답)에는 답 말풍선 아래 그 메뉴로 가는 링크 칩을
+ *   함께 붙인다(menuLinksForText — 최대 2개 · 이미 링크가 있으면 중복 금지).
  * v2.02.21: ① 입력칸 Enter는 한글 IME 조합 중(isComposing·keyCode 229)에는 보내지 않는다(조합이 끝난 뒤 Enter만 전송).
  *   ② 닫기·새 대화마다 대화 세대(chatGen)를 올려, 늦게 도착한 이전 요청 응답은 이전 질문(lastQuestion)·대화·busy를 건드리지 못한다.
  *   ③ 이전 답변의 👍/👎 투표처럼 기존 내용만 바뀔 때는 읽던 스크롤 위치와 투표 영역 포커스를 지키고, 새 질문·답변이 붙을 때만 맨 아래로 내린다.
@@ -37,8 +40,8 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20270101-v202244a')
-    : 'styles/beagu-bolly-widget-v1.css?v=20270101-v202244a';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20270101-v202244b')
+    : 'styles/beagu-bolly-widget-v1.css?v=20270101-v202244b';
   // v2.02.32b(석담님 steer 2026-12-28 IMG_7756): 「회원번호 찾기」 전용 창(#beaguMemberFinder)을 위젯에서도 필요할 때만 불러온다.
   const FINDER_JS_SRC = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-member-finder-v1.js?v=20261230-v202238p')
@@ -171,8 +174,8 @@
           </button>
         </div>
         <div class="beagu-bw-hud-exp">
-          <span class="beagu-bw-hud-exp-text" id="beaguBwHudExpText">EXP 0%</span>
-          <span class="beagu-bw-hud-balls" id="beaguBwHudBalls" title="보유 배구공" aria-label="보유 배구공">🏐 <strong id="beaguBwHudBallsValue">0</strong></span>
+          <button type="button" class="beagu-bw-hud-exp-text beagu-bw-hud-help" id="beaguBwHudExpText" data-hud-explain="exp" title="경험치 — 누르면 설명" aria-label="경험치 설명 보기">EXP 0%</button>
+          <button type="button" class="beagu-bw-hud-balls beagu-bw-hud-help" id="beaguBwHudBalls" data-hud-explain="balls" title="보유 배구공 — 누르면 설명" aria-label="보유 배구공 설명 보기">🏐 <strong id="beaguBwHudBallsValue">0</strong></button>
           <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory" aria-label="스토어에서 산 아이템을 보는 인벤토리로 이동">🎒 인벤토리</a>
         </div>
         <div class="beagu-bw-hud-exp-track" id="beaguBwHudExpBar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -201,6 +204,7 @@
   const hudMemberLabel = root.querySelector('#beaguBwHudMemberLabel');
   const hudMemberValue = root.querySelector('#beaguBwHudMemberValue');
   const hudExpText = root.querySelector('#beaguBwHudExpText');
+  const hudBalls = root.querySelector('#beaguBwHudBalls');
   const hudExpTrack = root.querySelector('#beaguBwHudExpBar');
   const hudExpFill = root.querySelector('#beaguBwHudExpFill');
   const hudCopyStatus = root.querySelector('#beaguBwHudCopyStatus');
@@ -292,7 +296,7 @@
       return;
     }
     const bar = hudExpBar(points.exp, points.level);
-    if (hudLevel) hudLevel.textContent = 'Lv.' + bar.level;
+    if (hudLevel) { hudLevel.textContent = 'Lv.' + bar.level; hudLevel.title = '레벨 — 경험치(EXP)로 정해져요. 경험치를 누르면 설명을 볼 수 있어요'; }
     if (hudBallsValue) hudBallsValue.textContent = fmtNum(points.balls);
     if (hudMemberLabel) hudMemberLabel.textContent = HUD_IDENTITY_LABEL;
     const memberId = String(points.memberNumber || '').trim();
@@ -302,7 +306,15 @@
       hudMember.title = memberId ? HUD_IDENTITY_LABEL + ' 복사' : HUD_IDENTITY_LABEL + ' 없음';
       hudMember.setAttribute('aria-label', HUD_IDENTITY_LABEL + ' ' + (memberId || '없음') + ' 복사');
     }
-    if (hudExpText) { hudExpText.textContent = bar.short; hudExpText.title = bar.text; }
+    if (hudExpText) {
+      hudExpText.textContent = bar.short;
+      hudExpText.title = bar.text + ' — 누르면 경험치 설명을 더 자세히 보여 드려요';
+      hudExpText.setAttribute('aria-label', '경험치 ' + bar.short + ' — 누르면 설명 보기');
+    }
+    if (hudBalls) {
+      hudBalls.title = '보유 배구공 ' + fmtNum(points.balls) + '개 — 누르면 설명';
+      hudBalls.setAttribute('aria-label', '보유 배구공 ' + fmtNum(points.balls) + '개 — 누르면 설명 보기');
+    }
     if (hudExpFill) hudExpFill.style.width = bar.pct + '%';
     if (hudExpTrack) {
       hudExpTrack.setAttribute('aria-valuemin', '0');
@@ -331,6 +343,107 @@
       } else done(false);
     } catch (_) { done(false); }
   });
+
+  /* ---------- v2.02.45(석담님 지시 #68455 · #68493, 2027-01-01) HUD 클릭 설명 + 메뉴 바로가기 칩 ----------
+   *  ① HUD 의 「EXP NN%」·「🏐 보유 배구공」을 버튼으로 바꿔 누르면(클릭·탭·Enter·Space)
+   *     위젯 볼리 대화창에 그 항목이 무엇이고 어디에 쓰이는지 실제 정책 숫자로 자세히 답한다(대화 로그에 남는다).
+   *  ② 위젯 볼리가 어떤 메뉴·화면을 설명하는 답(결정적 안내 · HUD 설명 · FAQ/AI 답 · pushBot 계열)에는
+   *     그 메뉴로 바로 가는 링크 칩을 답 말풍선 아래에 함께 붙인다(menuLinksForText — 최대 2개).
+   *     이미 링크가 붙은 답(QA answer_links·실패 대안 링크·HUD 설명)에는 중복으로 붙이지 않고,
+   *     잡담·인사·오류 문구에는 붙이지 않는다. 없는 메뉴로는 칩을 만들지 않는다(모든 href 는 실제 페이지). */
+  const MENU_LINK_RULES = [
+    { label: '🏪 스토어', href: 'store.html', re: /스토어|인벤토리|볼리\s*스킨|회원증\s*디자인|질문권|비교\s*칸|피드\s*카드/ },
+    { label: '📊 레벨·경험치', href: 'levels.html', re: /경험치|\bEXP\b|레벨/ },
+    { label: '📝 설문참여', href: 'participate.html', re: /설문/ },
+    { label: '🪪 회원증', href: 'member-card.html', re: /회원증|회원\s*번호/ },
+    { label: '🗺️ 지역찾기', href: 'region-finder.html', re: /지역\s*찾기/ },
+    { label: '🔍 지역검색', href: 'search.html', re: /지역\s*검색|학교\s*(?:찾기|검색)|학교를\s*찾/ },
+    { label: '📊 지역·학교비교', href: 'statistics.html', re: /지역\s*[·ㆍ,]?\s*학교\s*비교|학교\s*비교|지역\s*비교/ },
+    { label: '📰 교직문화 리포트', href: 'culture-reports.html', re: /교직\s*문화\s*리포트|리포트/ },
+    { label: '🎮 플레이', href: 'games.html', re: /명예의\s*전당|플레이|게임/ },
+    { label: '🏆 챌린지', href: 'challenge.html', re: /챌린지|초대\s*링크/ },
+    { label: '💬 기본대화', href: 'index.html', re: /기본\s*대화/ },
+  ];
+  // 문장 하나에서 메뉴 바로가기 칩을 고른다 — 최대 2개. 인사·잡담·오류 문구에는 붙이지 않는다.
+  function menuLinksForText(text) {
+    const t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!t) return [];
+    if (/^(?:안녕|반가|하이|고마워|고맙|감사|잘\s*지내|뭐\s*해|누구)/.test(t)) return [];
+    if (/(?:받지\s*못했|연결이\s*잠시\s*끊겼|잠시\s*후\s*다시\s*(?:시도|물어)|요청이\s*많아요|실패했어요|오류가\s*(?:났|발생)|처리하지\s*못했|접수하지\s*못했|확인하지\s*못했|찾지\s*못했|담지\s*못했|답을\s*찾지\s*못했)/.test(t)) return [];
+    const out = [];
+    for (const rule of MENU_LINK_RULES) {
+      if (rule.re.test(t)) {
+        out.push({ label: rule.label, href: rule.href });
+        if (out.length >= 2) break;
+      }
+    }
+    return out;
+  }
+  // 답 메시지에 메뉴 바로가기 칩을 붙인다 — 이미 링크가 있으면 중복으로 붙이지 않는다.
+  function attachMenuLinks(m) {
+    if (!m || m.role !== 'bot') return m;
+    if (Array.isArray(m.links) && m.links.length) return m;
+    const found = menuLinksForText(m.text);
+    if (found.length) m.links = found;
+    return m;
+  }
+  // HUD 항목 설명 — 코드에서 확인한 실제 정책 숫자만 쓴다(levels.html · store.html · beagu-points-widget-v1.js 기준).
+  function hudExplainMessage(kind) {
+    const logged = !!(points.loaded && points.token);
+    const exp = Number(points.exp) || 0;
+    const lv = Math.max(0, Math.min(3, Number(points.level) || 0));
+    const balls = Number(points.balls) || 0;
+    if (kind === 'balls') {
+      const status = logged
+        ? '지금 보유 배구공은 ' + fmtNum(balls) + '개예요. 「🎒 인벤토리」에서 산 아이템을 확인하고 바로 적용할 수 있어요.'
+        : '회원번호로 로그인하면 모은 배구공을 스토어에서 쓸 수 있어요. 회원증에서 회원번호를 만들거나 로그인해 주세요.';
+      return {
+        userText: '배구공은 뭐예요? 어디에 쓰여요?',
+        text: '🏐 배구공은 배구지수 스토어에서 쓰는 재화예요.\n' +
+          '· 쓰는 곳: 볼리 캐릭터 스킨(60·90·120·150개), 회원증 디자인(60·90·120·150개), 볼리 질문권(30개 · 오늘 볼리 질문 +5회), 비교 칸 확장권(80개 · 학교·지역 비교 칸 +1칸, 최대 5칸), 피드카드 꾸미기(50·50·80개 · 7일)\n' +
+          '· 스토어에서 배구공을 써도 경험치(EXP)와 레벨은 줄지 않아요. 산 아이템은 「🎒 인벤토리」나 스토어의 인벤토리에서 확인하고 바로 적용할 수 있어요.\n' +
+          '· 모으는 곳: 설문 참여(1스테이지 완료 +100개, 6스테이지 주관식 「현장의 목소리」 최대 +120개), 동료 초대(1명당 +100개), 게임(1,000점당 +1개 · 경험치 없음), 체류 배구공(잡으면 +1개 · 하루 12개까지 · 경험치 없음)\n' +
+          status,
+        links: [{ label: '🏪 스토어로 가기', href: 'store.html' }],
+      };
+    }
+    let status;
+    if (!logged) {
+      status = '회원번호로 로그인하면 내 경험치와 다음 레벨까지 남은 EXP를 보여 드려요. 회원증에서 회원번호를 만들거나 로그인해 주세요.';
+    } else if (lv === 0) {
+      status = '지금은 Lv.0 · 경험치 ' + fmtNum(exp) + ' EXP예요. Lv.1이 되려면 설문 1스테이지(13문항)를 마치거나 적립코드를 등록해야 해요(1스테이지 완료 시 +100 EXP·배구공 +100개).';
+    } else if (lv === 3) {
+      status = '지금은 Lv.3(최고 레벨) · 경험치 ' + fmtNum(exp) + ' EXP예요.';
+    } else {
+      const end = hudExpBar(exp, lv).end;
+      const remain = Math.max(0, end - exp);
+      status = '지금은 Lv.' + lv + ' · 경험치 ' + fmtNum(exp) + ' EXP예요. Lv.' + (lv + 1) + '까지 ' + fmtNum(remain) + ' EXP 남았어요.';
+    }
+    return {
+      userText: '경험치는 뭐예요? 어디에 쓰여요?',
+      text: '✨ 경험치(EXP)는 레벨을 정하는 기준이에요. 스토어에서 배구공을 써도 경험치는 줄지 않아 레벨도 그대로예요.\n' +
+        '· 레벨 기준: Lv.1 100 EXP · Lv.2 200 EXP · Lv.3 400 EXP\n' +
+        '· 쌓이는 곳: 설문 6스테이지(1스테이지 완료 +100 EXP·배구공 +100개, 2~5스테이지 +30/+35/+15/+20, 6스테이지 주관식 「현장의 목소리」 최대 +120 EXP), 적립코드(회원당 1회 · Lv.2 기준 200까지 부족분), 동료 초대(1명당 +100 EXP·배구공 +100개)\n' +
+        '· 게임(1,000점당 배구공 +1개)과 체류 배구공(+1개)은 경험치 없이 배구공만 늘어요\n' +
+        status,
+      links: [{ label: '📊 레벨·경험치 안내로 가기', href: 'levels.html' }],
+    };
+  }
+  // HUD 항목을 누르면 위젯 볼리 대화창을 열고(닫혀 있으면) 그 항목 설명을 대화 로그에 남긴다.
+  function explainHudItem(kind) {
+    if (widgetTossActive()) return; // 게임 중에는 방해하지 않는다
+    const which = kind === 'balls' ? 'balls' : 'exp';
+    if (!state.open) open();
+    if (!state.open) return;
+    if (!state.chat.length) startChat();
+    const info = hudExplainMessage(which);
+    pushUser(info.userText);
+    pushBot({ text: info.text, links: info.links, hudExplain: which });
+    render();
+  }
+  if (hudExpText) hudExpText.addEventListener('click', () => explainHudItem('exp'));
+  if (hudBalls) hudBalls.addEventListener('click', () => explainHudItem('balls'));
+  if (hudExpTrack) hudExpTrack.addEventListener('click', () => explainHudItem('exp'));
 
   /* ---------- v2.02.28p 비서 볼리 — 살아있는 단문 말풍선 · 보상 획득 알림 ----------
    * 단문 풀은 여기 한 곳에서 고친다(전자책 홍보 한 줄 등 추가하기 쉽게).
@@ -1355,7 +1468,12 @@
   }
 
   function pushBot(fields) {
-    const m = Object.assign({ role: 'bot', text: '' }, fields || {});
+    const f = fields || {};
+    const m = Object.assign({ role: 'bot', text: '' }, f);
+    const skipMenu = f.noMenuLinks === true;
+    delete m.noMenuLinks;
+    // v2.02.45: 메뉴·화면을 설명하는 답이면 말풍선 아래에 메뉴 바로가기 칩을 함께 붙인다(이미 링크가 있으면 그대로 둔다).
+    if (skipMenu !== true) attachMenuLinks(m);
     state.chat.push(m);
     return m;
   }
@@ -1477,13 +1595,15 @@
       state.issue = { step: 'detail', body: body0.slice(0, 900), detail: '', busy: false };
       return pushBot({
         text: '말풍선으로 받았어요. 「' + body0.slice(0, 160) + '」\n더 알려 주실 내용이 있으면 입력창에 적어 주세요. 바로 접수해도 돼요.',
-        chips: [{ label: '이대로 접수하기', act: 'issue-submit' }, { label: '취소', act: 'issue-cancel' }]
+        chips: [{ label: '이대로 접수하기', act: 'issue-submit' }, { label: '취소', act: 'issue-cancel' }],
+        noMenuLinks: true
       });
     }
     state.issue = { step: 'describe', body: '', detail: '', busy: false };
     return pushBot({
       text: '불편했던 점을 말풍선으로 알려 주세요. 아래 말풍선을 고르거나, 입력창에 직접 적어도 돼요.',
-      chips: ISSUE_TYPE_CHIPS.map((t) => ({ label: t, act: 'issue-pick', text: t })).concat([{ label: '✖ 취소', act: 'issue-cancel' }])
+      chips: ISSUE_TYPE_CHIPS.map((t) => ({ label: t, act: 'issue-pick', text: t })).concat([{ label: '✖ 취소', act: 'issue-cancel' }]),
+      noMenuLinks: true
     });
   }
   function issueSetBody(text) {
@@ -1492,7 +1612,8 @@
     state.issue = { step: 'detail', body: body0, detail: '', busy: false };
     pushBot({
       text: '고마워요. 더 알려 주실 내용이 있으면 입력창에 적어 주세요. (예: 어느 화면에서 · 어떤 버튼을 눌렀을 때)\n지금 화면: ' + pageLabel(),
-      chips: [{ label: '이대로 접수하기', act: 'issue-submit' }, { label: '취소', act: 'issue-cancel' }]
+      chips: [{ label: '이대로 접수하기', act: 'issue-submit' }, { label: '취소', act: 'issue-cancel' }],
+      noMenuLinks: true
     });
   }
   function issueAddDetail(text) {
@@ -1501,7 +1622,8 @@
     state.issue.detail = String(text || '').trim().slice(0, 400);
     pushBot({
       text: '이렇게 접수할게요.\n· ' + state.issue.body.slice(0, 300) + (state.issue.detail ? '\n· ' + state.issue.detail : '') + '\n· 화면: ' + pageLabel(),
-      chips: [{ label: '접수하기', act: 'issue-submit' }, { label: '취소', act: 'issue-cancel' }]
+      chips: [{ label: '접수하기', act: 'issue-submit' }, { label: '취소', act: 'issue-cancel' }],
+      noMenuLinks: true
     });
   }
   async function submitIssueFlow() {
@@ -1755,13 +1877,15 @@
       botMsg.pending = false;
       if (!data) { botMsg.text = '답을 받지 못했어요. 잠시 후 다시 물어보거나 아래에서 직접 찾아보세요.'; botMsg.links = QA_FAILURE_LINKS; }
       else if (res.status === 429 || data.status === 'limit_exceeded' || data.status === 'burst_limited') { botMsg.text = data.message || '질문이 너무 빠르거나 오늘 한도를 모두 사용했어요. 잠시 뒤에 다시 물어봐 주세요.'; botMsg.links = QA_FAILURE_LINKS; }
-      else if (res.status === 403 && data.error === 'level_required') botMsg.text = data.message || '이 정보는 더 높은 레벨에서 열려요.';
+      else if (res.status === 403 && data.error === 'level_required') { botMsg.text = data.message || '이 정보는 더 높은 레벨에서 열려요.'; attachMenuLinks(botMsg); }
       else {
         botMsg.text = String(data.message || data.answer || data.assistant_reply || '').trim() || '지금은 답을 찾지 못했어요. 질문을 조금 바꿔 다시 물어보거나 아래에서 직접 찾아보세요.';
         botMsg.chips = Array.isArray(data.follow_ups) ? data.follow_ups.filter((f) => f && typeof f.question === 'string' && f.question && (f.label || f.question)).map((f) => ({ label: String(f.label || f.question), question: String(f.question) })).slice(0, 4) : [];
         botMsg.links = Array.isArray(data.answer_links) ? data.answer_links.filter((l) => l && typeof l.href === 'string' && typeof l.label === 'string').slice(0, 3) : [];
         // v2.02.22: 서버가 답을 만들지 못한 실패(provider_unavailable·빈 답)에는 공개 자료 대안 링크를 함께 붙인다.
         if (!botMsg.links.length && (data.status === 'provider_unavailable' || data.status === 'error' || !String(data.message || data.answer || data.assistant_reply || '').trim())) botMsg.links = QA_FAILURE_LINKS;
+        // v2.02.45: 서버가 링크를 주지 않은 안내 답이면 본문이 설명하는 메뉴의 바로가기 칩을 붙인다(이미 링크가 있으면 그대로).
+        attachMenuLinks(botMsg);
         // v2.02.11 답변 실전 반응 — 답변인 응답에만 투표 버튼 문맥을 남긴다(한도·오류·잠금 안내 제외).
         if (FB_STATUSES.includes(data.status) && botMsg.text) {
           botMsg.answerMeta = {
@@ -2311,15 +2435,20 @@
       state.historyMember = d.member === true;
       state.threadId = typeof d.thread_id === 'string' ? d.thread_id : '';
       const items = Array.isArray(d.items) ? d.items.slice(-12) : [];
-      const restored = items.map((it) => (it && it.role === 'user'
-        ? { role: 'user', text: String(it.text || ''), restored: true, at: it.at }
-        : { role: 'bot', text: String((it && it.text) || ''), restored: true, at: it && it.at, links: Array.isArray(it && it.links) ? it.links : [], chips: Array.isArray(it && it.chips) ? it.chips.map((c) => ({ label: String(c.label || c.question), question: String(c.question || c.label) })) : [] })).filter((m) => m.text);
+      const restored = items.map((it) => {
+        if (!(it && it.role === 'user')) {
+          const bm = { role: 'bot', text: String((it && it.text) || ''), restored: true, at: it && it.at, links: Array.isArray(it && it.links) ? it.links : [], chips: Array.isArray(it && it.chips) ? it.chips.map((c) => ({ label: String(c.label || c.question), question: String(c.question || c.label) })) : [] };
+          attachMenuLinks(bm);
+          return bm;
+        }
+        return { role: 'user', text: String(it.text || ''), restored: true, at: it.at };
+      }).filter((m) => m.text);
       if (!restored.length) return;
-      state.chat = [
-        { role: 'bot', text: '이전에 나눈 대화를 불러왔어요. 이어서 물어보셔도 돼요.' },
-        ...restored,
-        { role: 'bot', text: '이어서 궁금한 점을 물어보세요!', chips: QUICK_CHIPS.slice() },
-      ];
+      const restoredIntro = { role: 'bot', text: '이전에 나눈 대화를 불러왔어요. 이어서 물어보셔도 돼요.' };
+      const restoredOutro = { role: 'bot', text: '이어서 궁금한 점을 물어보세요!', chips: QUICK_CHIPS.slice() };
+      // v2.02.45: 창을 연 직후(HUD 클릭 설명 등) 이미 새 말풍선이 붙었으면 그것을 지우지 않고 이전 대화 뒤에 이어 붙인다(방금 설명이 맨 아래에 남는다).
+      if (state.chat.length > 1) state.chat = [restoredIntro, ...restored, restoredOutro, ...state.chat.slice(1)];
+      else state.chat = [restoredIntro, ...restored, restoredOutro];
       if (state.open) render();
     } catch (_) {}
   }
@@ -2464,6 +2593,10 @@
     lines: () => PROACTIVE_LINES.map((f) => { try { return String(typeof f === 'function' ? f() : f || '').trim(); } catch (_) { return ''; } }).filter(Boolean),
     // v2.02.28q 위젯 HUD: 구간별 EXP 바 계산(1안)과 현재 HUD 상태(시험·미리보기용).
     hudExpBar: (exp, level) => hudExpBar(exp, level),
+    // v2.02.45 시험·미리보기용: HUD 항목 클릭 설명과 메뉴 바로가기 칩 계산.
+    explainHud: (kind) => explainHudItem(kind),
+    menuLinksForText: (text) => menuLinksForText(text),
+    hudExplainText: (kind) => hudExplainMessage(kind === 'balls' ? 'balls' : 'exp'),
     hudState: () => ({
       visible: !!(hud && !hud.hidden), level: hudExpBar(points.exp, points.level).level,
       bar: hudExpBar(points.exp, points.level), balls: points.balls, exp: points.exp,

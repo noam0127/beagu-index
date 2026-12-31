@@ -50,8 +50,12 @@
 .beagu-bw-table{border-collapse:collapse;font-size:12px;background:#fff}
 .beagu-bw-table th,.beagu-bw-table td{border:1px solid #c9d9f5;padding:4px 7px;text-align:left;white-space:nowrap}
 .beagu-bw-table th{background:#e6efff}
-.beagu-bw-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.beagu-bw-link{font-size:12px;font-weight:700;color:#18499b;text-decoration:underline}
+.beagu-bw-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+/* v2.02.45(석담님 지시 #68493): 답 말풍선 아래 메뉴 바로가기 칩 — 버튼처럼 보이는 링크 칩(기존 target=_blank 유지) */
+.beagu-bw-link{display:inline-flex;align-items:center;min-height:34px;padding:6px 12px;border-radius:999px;border:1.5px solid #17325c;background:#fff;color:#17325c;font-size:12.5px;font-weight:800;line-height:1.3;text-decoration:none;word-break:keep-all;box-shadow:2px 2px 0 rgba(23,50,92,.14)}
+.beagu-bw-link:hover{background:#fff1d6}
+.beagu-bw-link:active{transform:scale(.98)}
+.beagu-bw-link:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 
 /* 빠른 선택·후속 질문 칩 */
 .beagu-bw-followups{display:flex;flex-wrap:wrap;gap:6px}
@@ -204,6 +208,14 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
 .beagu-bw-hud-member-value{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:.01em;color:#17325c}
 .beagu-bw-hud-exp{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:5px;margin-top:1px}
 .beagu-bw-hud-exp-text{flex:none;font-size:10px;font-weight:900;color:#2b4a1e;letter-spacing:.01em;white-space:nowrap;text-shadow:0 1px 0 #fff}
+/* v2.02.45(석담님 지시 #68455): HUD 경험치·보유 배구공은 버튼(무엇이고 어디에 쓰이는지 설명). 작은 HUD 모양은 그대로 두고
+   ::after 투명 히트 영역으로 터치 목표 44px 높이를 확보한다. */
+.beagu-bw-hud-help{position:relative;appearance:none;-webkit-appearance:none;border:0;background:transparent;padding:1px 2px;margin:0;font-family:inherit;line-height:1.25;cursor:pointer;border-radius:6px}
+.beagu-bw-hud-help::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
+.beagu-bw-hud-help:hover{background:#eef5ff}
+.beagu-bw-hud-help:active{transform:scale(.96)}
+.beagu-bw-hud-help:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
+.beagu-bw-hud-exp-track{cursor:pointer}
 .beagu-bw-hud-exp-track{display:block;width:100%;height:6px;margin-top:2px;border-radius:4px;background:#2c3a2a;border:1px solid #16211a;box-shadow:inset 0 1px 2px rgba(0,0,0,.45);overflow:hidden;padding:1px}
 .beagu-bw-hud-exp-fill{display:block;height:100%;width:0%;border-radius:2px;background:linear-gradient(180deg,#fff36b 0%,#ffe000 48%,#8bd93c 100%);box-shadow:0 0 4px rgba(255,224,0,.7);transition:width .3s ease}
 .beagu-bw-hud-inv{flex:none;display:block;font-size:9.5px;font-weight:700;line-height:1.25;color:#18499b;text-decoration:none;word-break:keep-all;white-space:nowrap}
@@ -215,6 +227,15 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
 }
 @media (prefers-reduced-motion:reduce){
   .beagu-bw-hud-exp-fill{transition:none}
+}
+
+/* v2.02.45(석담님 지시 #68455 · #68493): HUD EXP·배구공 버튼 클릭 설명 · 메뉴 바로가기 칩(위 .beagu-bw-link) */
+.beagu-bw-hud-balls{font-size:10px}
+@media (max-width:640px){
+  .beagu-bw-link{min-height:38px;padding:7px 13px;border:2px solid #17325c;border-radius:16px;font-size:13px;box-shadow:2px 3px 0 rgba(23,50,92,.16)}
+}
+@media (prefers-reduced-motion:reduce){
+  .beagu-bw-hud-help:active,.beagu-bw-link:active{transform:none}
 }
 
 /* v2.02.32(석담님 2026-12-28 11:46 IMG_7754): 모바일에서는 우측 하단 동그란 볼리 위젯 이미지만 띄우고
