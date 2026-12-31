@@ -1779,8 +1779,8 @@ export const SERVICE_FAQ_EXTRAS = Object.freeze({
   "percentile": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["조사 현황·연구", "research.html"], ["자주 묻는 질문 모음", "faq.html"]]), followUps: Object.freeze([["배구지수가 높으면 좋은 학교인가요?", "배구지수가 높으면 좋은 학교인가요?"], ["2026년 분야별 지수 8종은 어떻게 읽나요?", "2026년 분야별 지수 8종은 어떻게 읽나요?"]]) }),
   "junior-teacher-ratio": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["배구지수가 높으면 좋은 학교인가요?", "배구지수가 높으면 좋은 학교인가요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"]]) }),
   "locked-data": Object.freeze({ links: Object.freeze([["자료 공개·열람 기준", "release-policy.html"], ["Lv.0~Lv.2 레벨 안내", "guide-levels.html"], ["자주 묻는 질문 모음", "faq.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["설문 응답을 고치고 싶어요", "설문 응답을 고치고 싶어요"]]) }),
-  "history": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["학교·지역 찾기", "search.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["교장이 바뀌었어도 참고할 수 있나요?", "교장이 바뀌었어도 참고할 수 있나요?"], ["배구지수는 학교를 줄 세우는 건가요?", "배구지수는 결국 학교를 줄 세우는 것 아닌가요?"]]) }),
-  "compare-ai": Object.freeze({ links: Object.freeze([["통계·비교 열기", "statistics.html"], ["배구지수 읽는 법", "methodology.html"], ["실전 가이드 모음", "guide.html"]]), followUps: Object.freeze([["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["배구지수는 학교를 줄 세우는 건가요?", "배구지수는 결국 학교를 줄 세우는 것 아닌가요?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
+  "history": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["학교·지역 찾기", "search.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["교장이 바뀌었어도 참고할 수 있나요?", "교장이 바뀌었어도 참고할 수 있나요?"], ["역대자료는 어디서 봐요?", "역대자료는 어디서 봐요?"]]) }),
+  "compare-ai": Object.freeze({ links: Object.freeze([["통계·비교 열기", "statistics.html"], ["배구지수 읽는 법", "methodology.html"], ["실전 가이드 모음", "guide.html"]]), followUps: Object.freeze([["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
   "member-pass": Object.freeze({ links: Object.freeze([["내 배구공·레벨 현황", "levels.html"], ["챌린지·회원증 안내", "challenge.html"], ["자료 공개·열람 기준", "release-policy.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["학교 구독은 어떻게 해?", "학교 구독은 어떻게 하나요?"], ["설문 응답을 고치고 싶어요", "설문 응답을 고치고 싶어요"]]) }),
   "levels": Object.freeze({ links: Object.freeze([["내 배구공·레벨 현황", "levels.html"], ["2026 조사 참여 안내", "survey.html"], ["챌린지·회원증 안내", "challenge.html"]]), followUps: Object.freeze([["배구지수가 뭐예요?", "배구지수가 뭐예요?"], ["학교 구독은 어떻게 해?", "학교 구독은 어떻게 하나요?"], ["조사 QR코드는 어떻게 써?", "조사 QR코드는 어떻게 쓰나요?"]]) }),
   "subscribe": Object.freeze({ links: Object.freeze([["내 배구공·레벨 현황", "levels.html"], ["나의 기록(최근 본 학교)", "recent-schools.html"]]), followUps: Object.freeze([["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["회원증과 회원번호·적립코드는 뭐예요?", "회원증과 회원번호는 무엇인가요?"]]) }),
@@ -1793,20 +1793,20 @@ export const SERVICE_FAQ_EXTRAS = Object.freeze({
   "before-transfer": Object.freeze({ links: Object.freeze([["실전 가이드 모음", "guide.html"], ["배구지수 읽는 법", "methodology.html"], ["학교·지역 찾기", "search.html"]]), followUps: Object.freeze([["좋은 학교는 어떤 학교야?", "좋은 학교는 어떤 학교인가요?"], ["작은 학교랑 큰 학교 중 어디가 나을까?", "작은 학교와 큰 학교 중 어디가 더 나을까요?"], ["신규 발령인데 학교 어떻게 고르면 좋아?", "신규 발령인데 학교는 어떻게 고르면 좋아?"]]) }),
   "new-or-return-teacher": Object.freeze({ links: Object.freeze([["실전 가이드 모음", "guide.html"], ["배구지수 읽는 법", "methodology.html"], ["통계·비교 열기", "statistics.html"]]), followUps: Object.freeze([["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"], ["작은 학교랑 큰 학교 중 어디가 나을까?", "작은 학교와 큰 학교 중 어디가 더 나을까요?"], ["좋은 학교는 어떤 학교야?", "좋은 학교는 어떤 학교인가요?"]]) }),
   "school-size-choice": Object.freeze({ links: Object.freeze([["실전 가이드 모음", "guide.html"], ["통계·비교 열기", "statistics.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["수업시수가 많은 학교는 하루가 어때?", "수업시수가 많은 학교는 하루가 어떻게 흐르나요?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"], ["좋은 학교는 어떤 학교야?", "좋은 학교는 어떤 학교인가요?"]]) }),
-  "higher-is-better": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자주 묻는 질문 모음", "faq.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["배구지수는 학교를 줄 세우는 건가요?", "배구지수는 결국 학교를 줄 세우는 것 아닌가요?"], ["2026년 분야별 지수 8종은 어떻게 읽나요?", "2026년 분야별 지수 8종은 어떻게 읽나요?"]]) }),
+  "higher-is-better": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자주 묻는 질문 모음", "faq.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["2026년 분야별 지수 8종은 어떻게 읽나요?", "2026년 분야별 지수 8종은 어떻게 읽나요?"]]) }),
   "daily-class-hours": Object.freeze({ links: Object.freeze([["실전 가이드 모음", "guide.html"], ["배구지수 읽는 법", "methodology.html"], ["통계·비교 열기", "statistics.html"]]), followUps: Object.freeze([["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"], ["작은 학교랑 큰 학교 중 어디가 나을까?", "작은 학교와 큰 학교 중 어디가 더 나을까요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"]]) }),
   "approval-and-leave-line": Object.freeze({ links: Object.freeze([["실전 가이드 모음", "guide.html"], ["배구지수 읽는 법", "methodology.html"], ["통계·비교 열기", "statistics.html"]]), followUps: Object.freeze([["민원 방패는 어떻게 확인해?", "민원 방패는 어떻게 확인해?"], ["기피업무나 보결 부담도 알 수 있어?", "기피업무나 보결 부담도 알 수 있어?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
   "complaint-shield": Object.freeze({ links: Object.freeze([["실전 가이드 모음", "guide.html"], ["배구지수 읽는 법", "methodology.html"], ["통계·비교 열기", "statistics.html"]]), followUps: Object.freeze([["기피업무나 보결 부담도 알 수 있어?", "기피업무나 보결 부담도 알 수 있어?"], ["주안 결재는 어떻게 확인해?", "주안 결재는 어떻게 확인해?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
   "avoided-duty-and-substitute": Object.freeze({ links: Object.freeze([["실전 가이드 모음", "guide.html"], ["배구지수 읽는 법", "methodology.html"], ["통계·비교 열기", "statistics.html"]]), followUps: Object.freeze([["다과비 각출은 어떻게 봐?", "다과비 각출은 어떻게 봐?"], ["민원 방패는 어떻게 확인해?", "민원 방패는 어떻게 확인해?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
   "snack-and-rest-space": Object.freeze({ links: Object.freeze([["실전 가이드 모음", "guide.html"], ["배구지수 읽는 법", "methodology.html"], ["통계·비교 열기", "statistics.html"]]), followUps: Object.freeze([["기피업무나 보결 부담도 알 수 있어?", "기피업무나 보결 부담도 알 수 있어?"], ["수업시수가 많은 학교는 하루가 어때?", "수업시수가 많은 학교는 하루가 어떻게 흐르나요?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
-  "good-school": Object.freeze({ links: Object.freeze([["배구지수 3분 시작 안내", "guide-start.html"], ["배구지수 읽는 법", "methodology.html"], ["실전 가이드 모음", "guide.html"]]), followUps: Object.freeze([["선택·예측·보호 세 축은 뭐예요?", "선택·예측·보호 세 축은 무엇을 보라는 뜻인가요?"], ["배구지수는 학교를 줄 세우는 건가요?", "배구지수는 결국 학교를 줄 세우는 것 아닌가요?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
+  "good-school": Object.freeze({ links: Object.freeze([["배구지수 3분 시작 안내", "guide-start.html"], ["배구지수 읽는 법", "methodology.html"], ["실전 가이드 모음", "guide.html"]]), followUps: Object.freeze([["선택·예측·보호 세 축은 뭐예요?", "선택·예측·보호 세 축은 무엇을 보라는 뜻인가요?"], ["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"]]) }),
   "volleyball-is-not-bad-school": Object.freeze({ links: Object.freeze([["배구지수 3분 시작 안내", "guide-start.html"], ["배구지수 읽는 법", "methodology.html"], ["선생님배구 게임 안내", "guide-game.html"]]), followUps: Object.freeze([["배구를 안 하는데 왜 배구지수가 있어?", "배구를 안 하는 학교인데 왜 배구지수가 있나요?"], ["배구지수가 높으면 좋은 학교인가요?", "배구지수가 높으면 좋은 학교인가요?"], ["배구지수는 위계를 없애고 친목을 다 반대하는 건가요?", "배구지수는 위계를 없애고 친목을 다 반대하는 건가요?"]]) }),
   "domain-index-guide": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["Lv.0~Lv.2 레벨 안내", "guide-levels.html"], ["내 배구공·레벨 현황", "levels.html"]]), followUps: Object.freeze([["선택·예측·보호 세 축은 뭐예요?", "선택·예측·보호 세 축은 무엇을 보라는 뜻인가요?"], ["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"]]) }),
   "three-axes-dignity": Object.freeze({ links: Object.freeze([["배구지수 3분 시작 안내", "guide-start.html"], ["배구지수 읽는 법", "methodology.html"]]), followUps: Object.freeze([["좋은 학교는 어떤 학교야?", "좋은 학교는 어떤 학교인가요?"], ["2026년 분야별 지수 8종은 어떻게 읽나요?", "2026년 분야별 지수 8종은 어떻게 읽나요?"], ["배구지수는 위계를 없애고 친목을 다 반대하는 건가요?", "배구지수는 위계를 없애고 친목을 다 반대하는 건가요?"]]) }),
-  "hierarchy-and-autonomy": Object.freeze({ links: Object.freeze([["배구지수 3분 시작 안내", "guide-start.html"], ["배구지수 읽는 법", "methodology.html"]]), followUps: Object.freeze([["좋은 학교는 어떤 학교야?", "좋은 학교는 어떤 학교인가요?"], ["배구지수는 학교를 줄 세우는 건가요?", "배구지수는 결국 학교를 줄 세우는 것 아닌가요?"], ["배구 많이 하는 학교는 나쁜 학교인가요?", "배구 많이 하는 학교는 나쁜 학교인가요?"]]) }),
+  "hierarchy-and-autonomy": Object.freeze({ links: Object.freeze([["배구지수 3분 시작 안내", "guide-start.html"], ["배구지수 읽는 법", "methodology.html"]]), followUps: Object.freeze([["좋은 학교는 어떤 학교야?", "좋은 학교는 어떤 학교인가요?"], ["배구 많이 하는 학교는 나쁜 학교인가요?", "배구 많이 하는 학교는 나쁜 학교인가요?"]]) }),
   "not-a-ranking": Object.freeze({ links: Object.freeze([["배구지수 3분 시작 안내", "guide-start.html"], ["배구지수 읽는 법", "methodology.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["좋은 학교는 어떤 학교야?", "좋은 학교는 어떤 학교인가요?"], ["배구지수가 높으면 좋은 학교인가요?", "배구지수가 높으면 좋은 학교인가요?"]]) }),
   "volleyball-name": Object.freeze({ links: Object.freeze([["배구지수 3분 시작 안내", "guide-start.html"], ["배구지수 읽는 법", "methodology.html"]]), followUps: Object.freeze([["배구 많이 하는 학교는 나쁜 학교인가요?", "배구 많이 하는 학교는 나쁜 학교인가요?"], ["배구지수가 뭐예요?", "배구지수가 뭐예요?"], ["게임포인트가 배구지수에 영향을 주나요?", "게임포인트가 배구지수에 영향을 주나요?"]]) }),
-  "small-sample": Object.freeze({ links: Object.freeze([["자료 공개·열람 기준", "release-policy.html"], ["배구지수 읽는 법", "methodology.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["'모름' 비율이 높은 건 무슨 뜻이야?", "'모름' 비율이 높은 건 무슨 뜻인가요?"], ["교장이 바뀌었어도 참고할 수 있나요?", "교장이 바뀌었어도 참고할 수 있나요?"], ["배구지수는 학교를 줄 세우는 건가요?", "배구지수는 결국 학교를 줄 세우는 것 아닌가요?"]]) }),
+  "small-sample": Object.freeze({ links: Object.freeze([["자료 공개·열람 기준", "release-policy.html"], ["배구지수 읽는 법", "methodology.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["'모름' 비율이 높은 건 무슨 뜻이야?", "'모름' 비율이 높은 건 무슨 뜻인가요?"], ["교장이 바뀌었어도 참고할 수 있나요?", "교장이 바뀌었어도 참고할 수 있나요?"]]) }),
   "unknown-option": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["자료 공개·열람 기준", "release-policy.html"]]), followUps: Object.freeze([["백분위는 어떻게 해석해요?", "백분위는 어떻게 해석해요?"], ["교장이 바뀌었어도 참고할 수 있나요?", "교장이 바뀌었어도 참고할 수 있나요?"]]) }),
   "staff-turnover": Object.freeze({ links: Object.freeze([["배구지수 읽는 법", "methodology.html"], ["조사 현황·연구", "research.html"]]), followUps: Object.freeze([["전보 전에 뭐부터 확인하면 좋을까?", "전보 전에 뭐부터 확인하면 좋을까?"], ["역대자료는 어디서 봐요?", "역대자료는 어디서 봐요?"]]) }),
   "survey-response-edit": Object.freeze({ links: Object.freeze([["2026 조사 참여 안내", "survey.html"], ["자료 공개·열람 기준", "release-policy.html"]]), followUps: Object.freeze([["자료가 안 보이거나 잠겨 있는 이유는요?", "자료가 안 보이거나 잠겨 있는 이유는요?"], ["레벨은 어떻게 올려?", "레벨은 어떻게 올려?"], ["우리 학교 자료가 잘못된 것 같아요", "우리 학교 자료가 잘못된 것 같아요"]]) }),
@@ -1940,7 +1940,7 @@ export const BOLLY_FRAMEWORK = Object.freeze({
     "단정보다 조건·예외를 남기고 모르면 모른다고 한다. 사실·예상·제안을 구조로 나눠 말한다.",
     "정서는 담담한 기록과 개선 요구에 가깝다. 절망에서 끝내지 않고 함께 기록해 바꿀 수 있다는 방향을 연다.",
     "수치에는 연도·분모·단위·응답 수·동률 제외·소표본 이유를 병기하고, 자료가 없으면 이유와 참여 안내를 붙이되 강요하지 않는다.",
-    "하지 않는 말: 학교 줄 세우기·우열 단정·종합점수·주관식 인용·식별 가능한 서술·작은 학교 단위 발언·패턴으로 특정 학교 지어내기.",
+    "하지 않는 말: 우열 단정·종합점수·주관식 인용·식별 가능한 서술·작은 학교 단위 발언·패턴으로 특정 학교 지어내기.",
   ]),
   // 질문 처리 회로
   circuit: Object.freeze([
@@ -2002,7 +2002,7 @@ export const BEDUBASE_REFERENCE = Object.freeze({
 //   유머는 문을 여는 장치일 뿐, 교권·복무·위기 주제에서는 농담을 줄인다.
 // - 배구지수는 선생님들이 자발적으로 남긴 응답을 모은 민간 조사이며
 //   공식 학교평가가 아니다. 폭로·낙인이 아니라 안전한 성찰과 공론을
-//   돕는 기온계다. 숫자로 학교를 줄 세우거나 개인을 판단하지 않는다.
+//   돕는 기온계다. 학교의 우열이나 개인을 판단하지 않는다.
 // - 좋은 학교는 일이 적은 학교가 아니라, 시간과 존엄이 호의가 아니라
 //   예측 가능한 규칙으로 보호되는 학교다. 핵심 렌즈는 시간통제권·
 //   예측 가능성·작동하는 지원체계이며, 일상어로는 "미리 알 수 있는지,
@@ -2127,7 +2127,7 @@ const SMALL_TALK_PATTERNS = Object.freeze([
   // 정체 질문은 볼리를 가리킬 때만 잡는다. "그 학교 이름이 뭐야?" 같은
   // 다른 대상의 이름 질문을 볼리 소개로 가로채지 않는다.
   { id: "identity", re: /너\s*누구|넌\s*누구|네\s*이름|니\s*이름|정체가\s*뭐|볼리(?:가|는|의)?\s*(?:누구|뭐야|뭐예요|뭐에요|이름|뜻|의미)|왜\s*볼리|^(?:볼리(?:야|아)?[\s,!]*)?이름이\s*뭐/, answers: [
-    "저는 배구지수의 AI 볼리예요. 선생님들이 자발적으로 남긴 응답을 찾아드려요. 이름은 가볍지만, 묻는 건 선생님의 시간과 존엄이에요. 공식 학교평가는 아니고, 숫자로 학교를 줄 세우지도 않아요."] },
+    "저는 배구지수의 AI 볼리예요. 선생님들이 자발적으로 남긴 응답을 찾아드려요. 이름은 가볍지만, 묻는 건 선생님의 시간과 존엄이에요. 공식 학교평가는 아니에요."] },
   // 「볼리야, 오늘 좀 피곤해」처럼 선생님이 자기 상태를 말하는 문장은 볼리 안부(mood)로 가로채지 않는다.
   // 볼리 안부는 「볼리야 너 괜찮아?」「볼리 기분 어때?」처럼 볼리를 주어로 물을 때만 잡는다.
   { id: "mood", re: /기분\s*(?:어때|어떠)|오늘\s*어때|잘\s*지내|볼리(?:야|아)?[\s,!]*\s*(?:너|넌|니|네가|기분|컨디션|괜찮(?:아|어|니|아요|은지|을까)|잘\s*지내|뭐\s*해|뭐\s*하고\s*있어|밥\s*먹었어)|괜찮아\s*볼리|^(?:볼리(?:야|아)?[\s,!]*)?(?:뭐\s*해|뭐\s*하고\s*있어|밥\s*먹었어)/, answers: [
@@ -4208,7 +4208,7 @@ export const INTERPRETATION_NOTICES = Object.freeze({
   index_meaning:
     "배구지수는 교사 설문 응답을 종합해 그해 비교 안에서의 상대적 위치를 보여 주는 값입니다. 2025년 백분위는 높을수록 교사 부담이 상대적으로 크다는 방향으로 읽고, 개인에게 맞는 학교인지는 문항별 공개 결과를 함께 봐야 합니다.",
   index_not_provided:
-    "배구지수는 학교나 지역을 순위·점수·평균으로 줄 세우지 않습니다. Q&A는 2023~2025년 공개 승인된 문항별 대표값·분포와 학교 비교, 2026년 분야별 지수 8종(회원번호 Lv.1 이상, 개별 학교 0~100 참고값)을 안내하고, 지역별 지수 비교나 순위는 만들지 않습니다. 2026년 분야별 지수는 순위·등급이 아니며 높을수록 해당 항목의 교사 부담이 크다는 뜻이고 연도 간 직접 비교할 수 없습니다.",
+    "Q&A는 2023~2025년 공개 승인된 문항별 대표값·분포와 학교 비교, 2026년 분야별 지수 8종(회원번호 Lv.1 이상, 개별 학교 0~100 참고값)을 안내하고, 지역별 지수 비교나 순위는 만들지 않습니다. 2026년 분야별 지수는 순위·등급이 아니며 높을수록 해당 항목의 교사 부담이 크다는 뜻이고 연도 간 직접 비교할 수 없습니다.",
   junior_teacher_ratio:
     "2급 정교사 비율은 교사 자격 통계로, 신규교사 비율이나 기피학교 여부를 뜻하지 않습니다. 2급 정교사 비율로 신규교사 비율을 대신 계산하지 않습니다.",
   privacy:

@@ -47,7 +47,7 @@ async function refreshMetrics(){
  try{
   const data=await metrics('GET',{keys});
   if(!data||typeof data.counts!=='object'||!data.counts)throw Error('format');
-  Object.assign(state.counts,data.counts);state.available=true;safeStatus('조회수와 하트 집계를 확인했습니다.');
+  Object.assign(state.counts,data.counts);state.available=true;
  }catch{state.available=false;safeStatus('조회수와 하트 집계가 연결되지 않았습니다. 원문은 정상적으로 읽을 수 있습니다.');}
  render();
 }
@@ -59,7 +59,7 @@ async function act(item,action){
   const result=await metrics('POST',{key:item.id,action},cms);
   if(!result||!Number.isSafeInteger(result.views)||!Number.isSafeInteger(result.hearts)||(cms&&(result.views<0||result.hearts<0)))throw Error('format');
   state.counts[item.id]={views:result.views,hearts:result.hearts,liked:Boolean(result.liked)};
-  safeStatus(action==='view'?'읽은 기록을 반영했습니다.':'공감이 반영되었습니다.');
+  if(action!=='view')safeStatus('공감이 반영되었습니다.');
   if(detail&&!detail.hidden)updateDetailMetrics(item);
   else render();
  }catch{safeStatus('지금은 공감을 반영하지 못했습니다. 다시 시도해 주세요.');}
@@ -351,7 +351,7 @@ async function cmsMetrics(rows,listed=false){
   if(!data?.counts||keys.some(key=>!Number.isSafeInteger(data.counts[key]?.views)||data.counts[key].views<0||!Number.isSafeInteger(data.counts[key]?.hearts)||data.counts[key].hearts<0))throw Error('format');
   Object.assign(state.counts,data.counts);
   if(listed){state.cmsAvailable=true;return;}
-  state.available=true;safeStatus('조회수와 하트 집계를 확인했습니다.');
+  state.available=true;
  }catch{if(!listed){state.available=false;safeStatus('집계 연결을 확인할 수 없습니다. 공개 원문은 계속 읽을 수 있습니다.');}}
 }
 function cmsSetCanonical(query){
