@@ -59,7 +59,7 @@ const historyData={scope:'history',level:2,school_id:id,historyStatus:'OK',schoo
    assert.equal(await panel.locator('[aria-valuenow="0"],[aria-valuenow="100"]').count(),2);
    assert.equal(await page.locator('[data-domain26]').count(),1);
    assert.match(await panel.innerText(),/높을수록 교사 부담/);
-   const fields=['교직관행','교직원 문화','복무관행','업무부하','조직운영','체험학습 관행','학교환경','학생·학부모 문화'];
+   const fields=['교직 자율성과 역할','교직원 관계와 문화','근무와 휴가','수업과 업무 부담','업무분장과 학교 운영','교외 체험학습','교사 근무환경','학생·학부모 관계와 대응'];
    const prior=page.locator('#approvedSummary-2025');
    for(const card of [panel,prior]){
     assert.deepEqual(await card.locator('.db-name').allTextContents(),fields);

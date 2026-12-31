@@ -5,7 +5,44 @@
 const valid=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
 const states=new Set(['미참여','조사 기록 있음 · 지수 없음','자료 없음','미공개','조회 실패','확인 중','참여 미확인']);
 const DOMAIN_GROUP='2025년 조사 영역별 점수 · 응답 표본 참고';
-const DOMAIN_LABELS=Object.freeze(['교직관행','교직원 문화','복무관행','업무부하','조직운영','체험학습 관행','학교환경','학생·학부모 문화']);
+// 2027-01-01 3기준·8분야 표시 명칭 통일(#2415·#2416). DB 키(D01~D08·D26R4_01~08)와
+// 산식·방향은 그대로이고, 구명칭은 데이터 매칭·검색 동의어로만 남긴다.
+const DOMAIN_KEYS=Object.freeze(['D01','D02','D03','D04','D05','D06','D07','D08']);
+const DOMAIN_OLD_LABELS=Object.freeze(['교직관행','교직원 문화','복무관행','업무부하','조직운영','체험학습 관행','학교환경','학생·학부모 문화']);
+const DOMAIN_LABELS=Object.freeze(['교직 자율성과 역할','교직원 관계와 문화','근무와 휴가','수업과 업무 부담','업무분장과 학교 운영','교외 체험학습','교사 근무환경','학생·학부모 관계와 대응']);
+const DOMAIN_SYNONYMS=Object.freeze([
+ Object.freeze(['교직 관행']),Object.freeze(['교직원문화']),Object.freeze(['복무 관행']),Object.freeze(['업무 부하']),
+ Object.freeze(['조직 운영']),Object.freeze(['체험학습관행','체험 학습 관행','현장체험학습 관행','현장 체험학습 관행','현장체험학습관행']),Object.freeze(['학교 환경']),
+ Object.freeze(['학생·학부모문화','학생 학부모 문화','학생학부모 문화'])
+]);
+const CRITERIA_KEYS=Object.freeze(['T','J','P']);
+const CRITERIA_OLD_LABELS=Object.freeze(['시간','존엄','설명 가능한 규칙과 절차']);
+const CRITERIA_LABELS=Object.freeze(['시간의 보장','존엄과 자율성','공정하고 투명한 운영']);
+const CRITERIA_SYNONYMS=Object.freeze([Object.freeze(['시간 보장']),Object.freeze(['존엄성']),Object.freeze(['설명가능한 규칙과 절차','설명 가능한 규칙','설명가능한 규칙'])]);
+const compactLabel=v=>String(v??'').normalize('NFKC').replace(/[·ㆍ•]/g,'·').replace(/\s+/g,'').toLowerCase();
+const DOMAIN_LOOKUP=(()=>{
+ const map=new Map();
+ DOMAIN_LABELS.forEach((label,i)=>{
+  map.set(compactLabel(label),i);map.set(compactLabel(DOMAIN_OLD_LABELS[i]),i);
+  map.set(compactLabel(DOMAIN_KEYS[i]),i);map.set('d26r4_0'+(i+1),i);
+  for(const alias of DOMAIN_SYNONYMS[i])map.set(compactLabel(alias),i);
+ });
+ return map;
+})();
+const CRITERIA_LOOKUP=(()=>{
+ const map=new Map();
+ CRITERIA_LABELS.forEach((label,i)=>{
+  map.set(compactLabel(label),i);map.set(compactLabel(CRITERIA_OLD_LABELS[i]),i);
+  map.set(CRITERIA_KEYS[i].toLowerCase(),i);
+  for(const alias of CRITERIA_SYNONYMS[i])map.set(compactLabel(alias),i);
+ });
+ return map;
+})();
+function domainIndex(label){const i=DOMAIN_LOOKUP.get(compactLabel(label));return i===undefined?-1:i;}
+function criteriaIndex(label){const i=CRITERIA_LOOKUP.get(compactLabel(label));return i===undefined?-1:i;}
+function domainDisplayLabel(label){const i=domainIndex(label);return i<0?String(label??''):DOMAIN_LABELS[i];}
+function criteriaLabel(label){const i=criteriaIndex(label);return i<0?'':CRITERIA_LABELS[i];}
+function domainAliases(label){const i=domainIndex(label);return i<0?[]:[DOMAIN_OLD_LABELS[i],...DOMAIN_SYNONYMS[i],DOMAIN_LABELS[i],DOMAIN_KEYS[i]];}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function allowed(context,minimum){
  return (context?.tier===1||context?.tier===2)&&context.tier>=minimum&&
@@ -75,20 +112,24 @@ function domainRows(metrics,year,school){
  if(year!==2025||!Array.isArray(metrics))return [];
  const rows=new Map(),conflict=new Set();
  for(const m of metrics){
+  const index=domainIndex(m?.label);
   if(m?.domainCertified!==true||m.group!=='승인된 설문 영역 요약'||m.referenceYear!==2025||
-   m.comparisonKind!=='average'||!DOMAIN_LABELS.includes(m.label))continue;
+   m.comparisonKind!=='average'||index<0)continue;
   const value=domainNumber(m.value);if(value===null)continue;
-  if(rows.has(m.label)&&rows.get(m.label)!==value)conflict.add(m.label);
-  rows.set(m.label,value);
+  const label=DOMAIN_LABELS[index];
+  if(rows.has(label)&&rows.get(label)!==value)conflict.add(label);
+  rows.set(label,value);
  }
  return DOMAIN_LABELS.filter(label=>rows.has(label)&&!conflict.has(label)).map(label=>{
-  const candidates=metrics.filter(m=>m?.domainCertified===true&&m.label===label&&m.referenceYear===year&&m.comparisonKind==='average');
+  const index=domainIndex(label);
+  const candidates=metrics.filter(m=>m?.domainCertified===true&&domainIndex(m.label)===index&&m.referenceYear===year&&m.comparisonKind==='average');
   return {label,value:rows.get(label),school,comparison:candidates.length===1?candidates[0].comparison:null};
  });
 }
 function matchesDomain(row,domains){
  if(row?.group!=='승인된 설문 영역 요약')return false;
- return domains.some(d=>d.label===row.label&&domainNumber(row.value)===d.value);
+ const index=domainIndex(row.label),value=domainNumber(row.value);
+ return index>=0&&domains.some(d=>domainIndex(d.label)===index&&value===d.value);
 }
 const regions=new Set('서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' '));
 const bands=new Set(['60명 이하','61~299명','300~599명','600명 이상']);
@@ -104,14 +145,15 @@ const icons=[
  'M3 4h18v13H10l-6 4v-4H3zM7 9h10M7 13h6'
 ];
 function domainTitle(label){
- const i=DOMAIN_LABELS.indexOf(label);
- return i<0?'':'<b class="db-name"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i]+'"/></svg>'+esc(label)+'</b>';
+ const i=domainIndex(label);
+ if(i<0)return '';
+ return '<b class="db-name"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i]+'"/></svg>'+esc(DOMAIN_LABELS[i])+'</b>';
 }
 const grades=['매우 낮음','낮음','중간','높음','매우 높음'];
 const gradeFor=p=>valid(p)?grades[Math.min(4,Math.floor(p/20))]:null;
 function rankData(r,year){
  const c=r.comparison;
- if(!(c?.status==='APPROVED'&&c.schema==='BURDEN-RANK-2'&&c.year===year&&c.label===r.label&&
+ if(!(c?.status==='APPROVED'&&c.schema==='BURDEN-RANK-2'&&c.year===year&&domainIndex(c.label)>=0&&domainIndex(c.label)===domainIndex(r.label)&&
   // 2-1(2026-12-24 결정): 2026 분야별 지수 등급 비교는 Lv.1부터 공개한다(c.level===1).
   typeof r.school==='string'&&c.school===r.school&&c.value===r.value&&c.level===1&&
   c.edition===(year===2025?'2025-CURATED':'2026-DOMAIN-Q50-BURDEN-R4')))return {};
@@ -122,7 +164,7 @@ function rankData(r,year){
  };
 }
 function comparisonColumns(rows,year){
- const refs=rows.filter(r=>DOMAIN_LABELS.includes(r?.label)&&valid(r.value)).map(r=>rankData(r,year));
+ const refs=rows.filter(r=>domainIndex(r?.label)>=0&&valid(r.value)).map(r=>rankData(r,year));
  const common=k=>{const values=new Set(refs.map(c=>c[k]).filter(Boolean));return values.size===1?[...values][0]:null};
  const region=common('region'),size=common('size');
  const sizeNote=size?'<p class="db-size-note">학교규모 기준 · '+(year===2025?2024:2026)+'년 학생 '+esc(size)+'</p>':'';
@@ -132,14 +174,14 @@ function comparisonColumns(rows,year){
  return {heading,sizeNote,region,size};
 }
 function scoreLine(r,year,columns){
- if(![2025,2026].includes(year)||!DOMAIN_LABELS.includes(r.label))return '';
+ if(![2025,2026].includes(year)||domainIndex(r.label)<0)return '';
  const c=valid(r.value)?rankData(r,year):{};
  const chip=(title,grade)=>'<span class="db-ref" role="img" aria-label="'+esc(title+' 대비 '+(grade||'비교 불가'))+'"><b data-rank="'+grades.indexOf(grade)+'">'+esc(grade||'—')+'</b></span>';
  if(!valid(r.value))return '<span class="db-score"><span class="db-number" aria-label="점수 없음">—</span><span class="db-refs">'+
   chip('전국',null)+chip(columns.region||'지역',null)+chip('학교규모',null)+'</span></span>';
  return '<span class="db-score"><span class="db-number"><b>'+r.value.toFixed(1)+'<small>점</small></b>'+
   '<span class="db-percentile" role="img" aria-label="'+(c.national?'전국 비교 집단 내 '+c.national.p.toFixed(1)+'백분위':'전국 백분위 비교 불가')+'">'+(c.national?c.national.p.toFixed(1)+'%':'—')+'</span>'+
-  '<span class="beagu-domain-track" role="meter" aria-label="'+esc(r.label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+r.value+'"><span style="width:'+r.value+'%"></span></span></span>'+
+  '<span class="beagu-domain-track" role="meter" aria-label="'+esc(domainDisplayLabel(r.label))+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+r.value+'"><span style="width:'+r.value+'%"></span></span></span>'+
   '<span class="db-refs">'+chip('전국',c.national?.label)+chip(columns.region||'지역',columns.region&&columns.region===c.region?c.regional:null)+
   chip('학교규모',columns.size&&columns.size===c.size?c.similar:null)+'</span></span>';
 }
@@ -150,7 +192,7 @@ function rankNote(){
 }
 function domainMarkup(rows){
  if(!Array.isArray(rows)||!rows.length)return '';
- const byLabel=new Map(rows.filter(r=>DOMAIN_LABELS.includes(r?.label)&&valid(r.value)).map(r=>[r.label,r]));
+ const byLabel=new Map(rows.filter(r=>domainIndex(r?.label)>=0&&valid(r.value)).map(r=>[DOMAIN_LABELS[domainIndex(r.label)],r]));
  if(!byLabel.size)return '';
  const cols=comparisonColumns([...byLabel.values()],2025);
  return '<section class="beagu-report-domain-chart db-layout" aria-label="2025년 교직문화 영역별 진단"><h5>2025년 분야별 지수</h5><p class="beagu-analysis-note">100점 기준 · 점수가 높을수록 교사 부담이 큽니다.</p>'+
@@ -184,7 +226,7 @@ function outcomesMarkup(rows){
  const starNote=rated?'<p class="beagu-analysis-note beagu-star-note">별점은 응답 경향(공개 승인 대표 보기)을 5점 척도로 옮긴 값이에요. 점수가 높을수록 만족도가 높으며, 2026 분야별 지수 8종(높을수록 부담)과는 방향이 반대입니다.</p>':'';
  return '<h4>2026년 학교에 대한 종합평가</h4><div class="beagu-report-outcomes-grid">'+cells+'</div><p class="beagu-analysis-note">Q49 독립 문항 · 공개 승인 대표 보기 · 응답 수·응답 비율·평균은 제공되지 않습니다. 두 문항을 합산하지 않습니다.</p>'+starNote;
 }
-const api=Object.freeze({allowed,historyModel,historyMarkup,domainRows,domainMarkup,domainTitle,comparisonColumns,scoreLine,rankNote,matchesDomain,outcomes,outcomesMarkup,DOMAIN_GROUP});
+const api=Object.freeze({allowed,historyModel,historyMarkup,domainRows,domainMarkup,domainTitle,comparisonColumns,scoreLine,rankNote,matchesDomain,outcomes,outcomesMarkup,DOMAIN_GROUP,DOMAIN_KEYS,DOMAIN_LABELS,DOMAIN_OLD_LABELS,DOMAIN_SYNONYMS,CRITERIA_KEYS,CRITERIA_LABELS,CRITERIA_OLD_LABELS,domainIndex,criteriaIndex,domainDisplayLabel,criteriaLabel,domainAliases});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.BeaguCardReportAnalysis=api;
 // 학교규모 설명: 데스크탑은 제목(title)과 커서, 모바일은 누르면 열리고 바깥을 누르거나 Esc로 닫는다.
 if(typeof document!=='undefined'){
