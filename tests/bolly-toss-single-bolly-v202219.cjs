@@ -57,7 +57,7 @@ for (const file of pages) {
   check(file + ' new conversation closes the game', js.includes('messagesEl.textContent = "";\n  tossGameClose();'));
   // v2.02.28: 호스트는 #chat-view(채팅 화면 전체)를 덮는 투명 오버레이 — #messages 바깥.
   check(file + ' host overlays the chat view outside #messages', js.includes('const hostParent = chatView || (messagesEl && messagesEl.parentNode) || messagesEl;\n  hostParent.appendChild(tossHost);') && html.includes('.toss-host { position: absolute; inset: 0; z-index: 30; pointer-events: none; }'));
-  check(file + ' loads v202219 toss assets', html.includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && html.includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233d'));
+  check(file + ' loads v202219 toss assets', html.includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && html.includes('js/beagu-bolly-toss-v1.js?v=20261231-btfull1'));
   check(file + ' no html sinks', !/innerHTML|outerHTML|insertAdjacentHTML/.test(js));
 }
 {
@@ -70,7 +70,7 @@ for (const file of pages) {
 check('widget unified toss manager', widget.includes('function widgetTossOpen(opts)') && widget.includes('function widgetTossActive()') && widget.includes('function widgetTossWaitDone()') && widget.includes('function widgetTossEnded()') && widget.includes('function widgetTossRemove()'));
 check('widget reuses active game and never auto-exits on answer', widget.includes('if (widgetTossActive()) {') && !widget.includes('finishWidgetToss') && widget.includes("if (gen !== chatGen) return;\n        // v2.02.19: 답이 도착해도 토스 게임은 끊지 않는다 — 같은 게임을 그대로 이어 간다.\n        widgetTossWaitDone();"));
 check('widget render re-attaches one toss host at the end', widget.includes("if (widgetTossHost) panel.appendChild(widgetTossHost);") && widget.includes("host.className = 'beagu-bw-toss-host'"));
-check('widget v202219 cache keys', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202233d') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261230-v202238p'));
+check('widget v202219 cache keys', widget.includes('/js/beagu-bolly-toss-v1.js?v=20261231-btfull1') && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') && widget.includes('/styles/beagu-bolly-widget-v1.css?v=20261230-v202238p'));
 check('widget css styles toss host, old bubble slot css gone', widgetCss.includes('.beagu-bw-toss-host{') && !widgetCss.includes('.beagu-bw-msg.bot.has-toss'));
 {
   let c = 0;

@@ -52,6 +52,14 @@
 .history-privacy{margin-top:19px;font-size:12px;color:#748697}
 button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #e2a23f;outline-offset:3px}
 @media(max-width:570px){.history-shell{padding:16px 12px 56px}.history-record{padding:13px}.history-score{font-size:17px}.history-school{font-size:14px}.history-details{grid-template-columns:repeat(2,minmax(0,1fr))}.history-toolbar{align-items:flex-start}.history-note{width:100%}}
+/* v2.02.43: 볼리 토스 기록 탭 — 학교별 순위표 + 이 기기 최고 기록 */
+.toss-board-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.toss-board-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#f4f8fc;font-size:13px}
+.toss-board-row .hall-rank{font-weight:900;color:#194d80;text-align:center;font-variant-numeric:tabular-nums}
+.toss-board-row .history-school-link{font-weight:850;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toss-board-row .hall-hits{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;color:#164f87}
+.toss-board-row .hall-when{font-size:11px;color:#647a8e;white-space:nowrap}
+.toss-board + .toss-hall{margin-top:10px}
 .history-school-rank{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 16px;padding:8px 0;border-bottom:1px solid #dbe5ee}.history-school-rank small{width:100%;color:#647a8e}.history-toolbar #schoolRankList{width:100%}
 </style>
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
@@ -120,6 +128,7 @@ body.beagu-ui-page #schoolRankPanel .beagu-rank-row:last-child{border-bottom:0}
 <script src="js/beagu-honor-ui-v12311.js?v=20261215-season-r1"></script>
 <script src="js/beagu-game-rank-panel-v12304.js?v=12509"></script>
 <script src="js/arcade-history-v1.js?v=12304"></script>
+<script src="js/arcade-bolly-toss-history-v1.js?v=20261231-btfull1"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-measurement-v1.js?v=11402"></script><script defer src="js/beagu-home-notice-public-v1.js?v=20261231-v202242n"></script><script defer src="js/visit-stats.js?v=20261220-owner1"></script><script defer src="js/beagu-communication-court-v11406.js?v=20261227-v202228m"></script>
 <script defer src="js/beagu-pocket-court-v2.js?v=20261227-v202228l"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>

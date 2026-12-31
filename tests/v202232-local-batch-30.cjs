@@ -49,9 +49,10 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
   check('VM: 1회 미만은 저장하지 않음', api.recordTossRound(0) === null);
 
   const teacher = read('teacher-bolly-toss.html');
-  check('teacher-bolly-toss: 명예의 전당 섹션·트로피 상자·목록', teacher.includes('id="bollyTossHall"') && teacher.includes('id="bollyTossTrophyBox"') && teacher.includes('id="bollyTossHallList"') && teacher.includes('볼리 토스 명예의 전당'));
-  check('teacher-bolly-toss: 트로피 20·40·70·100 · beagu:bolly-toss-record 재렌더', teacher.includes("at:20,icon:'🥉'") && teacher.includes("at:100,icon:'🏆'") && teacher.includes("addEventListener('beagu:bolly-toss-record',render)"));
-  check('teacher-bolly-toss: 토스 엔진 키 20261228-v202232', teacher.includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233d') && read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233d') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233d'));
+  const fullToss = read('js/beagu-bolly-toss-full-v1.js');
+  check('teacher-bolly-toss: 보관함 시트(트로피·학교 순위표) · 트로피 목록', teacher.includes('id="btfHallDlg"') && teacher.includes('id="btfTrophyGrid"') && teacher.includes('data-btf-tab="rank"'));
+  check('teacher-bolly-toss: 트로피 20·40·70·100 · beagu:bolly-toss-record 재렌더', fullToss.includes('{ id: "bronze", icon: "🥉", name: "동메달", how: "20토스"') && fullToss.includes('{ id: "legend", icon: "🏆", name: "전설", how: "100토스"') && fullToss.includes('addEventListener("beagu:bolly-toss-record"'));
+  check('teacher-bolly-toss: 토스 엔진 키 20261228-v202232', teacher.includes('js/beagu-bolly-toss-v1.js?v=20261231-btfull1') && read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261231-btfull1') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20261231-btfull1'));
 
   const hist = read('arcade-history.html'), histJs = read('js/arcade-history-v1.js');
   check('arcade-history.html: 볼리 토스 탭(tabToss) + 3열 탭', hist.includes('<a id="tabToss" class="history-tab" href="arcade-history.html?game=bolly_toss">🐱 볼리 토스 기록</a>') && hist.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));

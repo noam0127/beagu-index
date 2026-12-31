@@ -45,6 +45,20 @@
   const TOSS_SAVE_RATIO = 0.28; // 바닥 경계까지 남은 틈이 볼 지름의 28% 이내면 아슬아슬 세이브
   const TOSS_GLOW_HITS = 20; // 20타 이상(또는 10초 생존)이면 빛 테두리
   const TOSS_BEST_KEY = "beagu-bolly-toss-best-v1"; // 기기별 내 최고 기록(토스 횟수)
+  // v2.02.43(2026-12-31): 볼리 토스 풀세트 — 난이도별 물리 프리셋.
+  //   gravity(중력) · speed(좌우 속도) · wind(가로 바람 흔들림 진폭) · saveRatio(아슬아슬 세이브 판정 폭) ·
+  //   tempoStep/tempoMaxSteps(랠리 가속) · ceiling(천장 반발) · riseMin/riseMax(위로 솟는 비율).
+  //   classic 은 지금까지 위젯·오버레이가 쓰던 물리 그대로다(opts.difficulty 를 주지 않으면 classic).
+  const TOSS_DIFFICULTY = {
+    classic: { key: "classic", label: "", gravity: 430, speed: 1, wind: 0, windFreq: 0.55, saveRatio: TOSS_SAVE_RATIO, tempoStep: TOSS_TEMPO_STEP, tempoMaxSteps: TOSS_TEMPO_MAX_STEPS, ceiling: 0.45, riseScale: 1 },
+    easy: { key: "easy", label: "쉬움", gravity: 340, speed: 0.8, wind: 0, windFreq: 0.5, saveRatio: 0.36, tempoStep: 0.03, tempoMaxSteps: 4, ceiling: 0.52, riseScale: 1.06 },
+    normal: { key: "normal", label: "보통", gravity: 430, speed: 1, wind: 60, windFreq: 0.55, saveRatio: 0.28, tempoStep: 0.04, tempoMaxSteps: 5, ceiling: 0.45, riseScale: 1 },
+    hard: { key: "hard", label: "어려움", gravity: 530, speed: 1.18, wind: 140, windFreq: 0.75, saveRatio: 0.22, tempoStep: 0.05, tempoMaxSteps: 5, ceiling: 0.4, riseScale: 0.95 }
+  };
+  function resolveTossDifficulty(value) {
+    if (value && typeof value === "object" && TOSS_DIFFICULTY[value.key]) return TOSS_DIFFICULTY[value.key];
+    return TOSS_DIFFICULTY[String(value || "classic")] || TOSS_DIFFICULTY.classic;
+  }
   // v2.02.32(석담님 2026-12-28 11:49): 볼리 토스 명예의 전당 + 트로피 — 이 기기의 최고 토스 기록 TOP 10 을 저장하고
   // 기록에 따라 트로피(20·40·70·100회)를 준다. 같은 화면(teacher-bolly-toss.html)과 기록 페이지(arcade-history.html?game=bolly_toss)가 이 키를 읽는다.
   const TOSS_HALL_KEY = "beagu-bolly-toss-hall-v1";
@@ -207,6 +221,9 @@
     const overlay = opts.overlay === true;
     // v2.02.30d: 채팅창이 없는 독립 게임 페이지는 opts.floorLabel로 바닥 이름을 바꾼다(기본은 "하단 채팅창").
     const floorWord = typeof opts.floorLabel === "string" && opts.floorLabel ? opts.floorLabel : "하단 채팅창";
+    // v2.02.43: 난이도 프리셋(기본 classic = 기존 위젯 물리 그대로) · autoRestart:false 면 한 판이 끝나고 멈춘다.
+    const diff = resolveTossDifficulty(opts.difficulty);
+    const allowAutoRestart = opts.autoRestart !== false;
 
     /* --- 게임 창 --- */
     const arena = document.createElement("div");
@@ -366,13 +383,16 @@
     let saveTimer = 0;
     let recordTimer = 0;
     let currentMood = "idle";
+    // v2.02.43: 가로 바람 — 난이도 normal·hard 에서만 좌우로 완만하게 흔든다(classic·easy 는 0).
+    let windPhase = 0;
+    let windNow = 0;
 
     function tempoScale() {
-      const steps = Math.min(TOSS_TEMPO_MAX_STEPS, Math.floor(hits / TOSS_TEMPO_STEP_HITS));
-      return 1 + steps * TOSS_TEMPO_STEP;
+      const steps = Math.min(diff.tempoMaxSteps, Math.floor(hits / TOSS_TEMPO_STEP_HITS));
+      return 1 + steps * diff.tempoStep;
     }
     function saveZone() {
-      return Math.max(18, Math.round(ballSize * TOSS_SAVE_RATIO));
+      return Math.max(18, Math.round(ballSize * diff.saveRatio));
     }
     function setGlow(on) {
       glowLit = on === true;
@@ -460,6 +480,8 @@
       if (saveEl) saveEl.classList.remove("is-show");
       doll.vx = 0;
       doll.vy = 0;
+      windPhase = Math.random() * Math.PI * 2;
+      windNow = 0;
       doll.x = Math.round(maxX() * (0.3 + Math.random() * 0.4));
       doll.y = 0;
       last = 0;
@@ -527,6 +549,11 @@
       const headroom = Math.max(24, doll.y - 1);
       const rise = Math.max(24, headroom * (0.82 + Math.random() * 0.4));
       doll.vy = -Math.sqrt(2 * TOSS_GRAVITY * Math.max(24, rise));
+      // v2.02.43: 난이도 보정 — classic(모두 1)이면 위 세 줄이 곧 기존 물리 그대로다.
+      //   easy/hard 만 좌우 속도(diff.speed) · 중력(diff.gravity) · 솟는 높이(diff.riseScale)가 달라진다.
+      if (diff.speed !== 1) doll.vx *= diff.speed;
+      if (diff.gravity !== TOSS_GRAVITY) doll.vy *= Math.sqrt(diff.gravity / TOSS_GRAVITY);
+      if (diff.riseScale !== 1) doll.vy *= Math.sqrt(diff.riseScale);
       // v2.02.31c: 랠리 타수가 오를수록 완만하게 빨라진다(+4%/10타 · 최대 +20%). 포물선 높이는 유지하도록 상승 속도만 √배.
       const tempo = tempoScale();
       if (tempo > 1) {
@@ -572,14 +599,19 @@
       if (opts.floorLabel) status.textContent = status.textContent.replace("하단 채팅창", floorWord);
       restartBtn.style.display = "";
       restartBtn.disabled = false;
-      if (typeof opts.onLose === "function") { try { opts.onLose(); } catch (_) {} }
       // v2.02.32: 그 판의 토스 횟수를 이 기기의 볼리 토스 명예의 전당(TOP 10)에 남기고 화면에 알린다.
+      let recordedResult = null;
       try {
         const result = recordTossRound(hits);
+        recordedResult = result;
         if (result) {
           try { window.dispatchEvent(new CustomEvent("beagu:bolly-toss-record", { detail: result })); } catch (_) {}
         }
       } catch (_) {}
+      // v2.02.43: 한 판 결과(명예의 전당 결과 포함)를 부르는 쪽에 넘긴다 — 독립 게임 페이지의 종료 화면이 이걸 받는다.
+      if (typeof opts.onLose === "function") { try { opts.onLose(recordedResult); } catch (_) {} }
+      // v2.02.43: autoRestart:false(독립 게임 페이지)면 자동으로 다시 시작하지 않고 종료 화면을 기다린다.
+      if (!allowAutoRestart) return;
       // v2.02.28: 실패해도 버튼을 기다리지 않고 0.85초 뒤 자동으로 다시 시작한다.
       clearTimeout(autoRestartTimer);
       autoRestartTimer = setTimeout(() => {
@@ -669,13 +701,23 @@
       last = now;
       if (state === "live") {
         doll.vy += TOSS_GRAVITY * tempoScale() * dt;
+        // v2.02.43: 난이도별 중력 — classic 이면 위 한 줄과 합쳐 기존 물리 그대로다.
+        if (diff.gravity !== TOSS_GRAVITY) doll.vy += (diff.gravity - TOSS_GRAVITY) * tempoScale() * dt;
+        // v2.02.43: 난이도별 가로 바람 — normal·hard 에서만 볼리가 좌우로 완만하게 흔들린다.
+        if (diff.wind > 0) {
+          windPhase += dt * diff.windFreq * Math.PI;
+          windNow = Math.sin(windPhase) * diff.wind;
+          doll.vx += windNow * dt;
+          const capVx = 520 * diff.speed;
+          if (doll.vx > capVx) doll.vx = capVx; else if (doll.vx < -capVx) doll.vx = -capVx;
+        } else { windNow = 0; }
         doll.x += doll.vx * dt;
         doll.y += doll.vy * dt;
         // 좌·우 벽: 튕겨 돌아온다
         if (doll.x <= 0) { doll.x = 0; if (doll.vx < 0) doll.vx = -doll.vx * 0.82; }
         if (doll.x >= maxX()) { doll.x = maxX(); if (doll.vx > 0) doll.vx = -doll.vx * 0.82; }
-        // 위쪽 천장: 부딪히면 튕겨 내려온다
-        if (doll.y <= 0) { doll.y = 0; if (doll.vy < 0) doll.vy = -doll.vy * 0.45; }
+        // 위쪽 천장: 부딪히면 튕겨 내려온다 (난이도별 천장 반발 diff.ceiling — classic 0.45)
+        if (doll.y <= 0) { doll.y = 0; if (doll.vy < 0) { doll.vy = -doll.vy * 0.45; if (diff.ceiling !== 0.45) doll.vy *= diff.ceiling / 0.45; } }
         // 하단 채팅창 경계: 닿으면 패배
         if (doll.y >= floorY) { doll.y = floorY; place(); lose(); return; }
         place();
@@ -900,6 +942,8 @@
         awards: awardCount, awardedThisStretch, dailyExhausted,
         // v2.02.31c: 손맛 업그레이드 상태(추가 필드 — 기존 필드는 그대로)
         best, recordShown, saves, glow: glowLit, tempo: Math.round(tempoScale() * 100) / 100, saveZone: saveZone(), mood: currentMood,
+        // v2.02.43: 현재 난이도와 가로 바람(px/s²)
+        difficulty: diff.key, gravity: diff.gravity, speed: diff.speed, wind: Math.round(windNow),
         label: labelEl ? labelEl.textContent : "",
         connected: typeof arena.isConnected === "boolean" ? arena.isConnected : true,
       };
@@ -910,5 +954,5 @@
     return controller;
   }
 
-  window.BeaguBollyToss = { version: "v2.02.28", mount, tossTrophy, readTossHall, recordTossRound, TOSS_HALL_KEY, TOSS_HALL_LIMIT, TOSS_TROPHIES };
+  window.BeaguBollyToss = { version: "v2.02.28", mount, tossTrophy, readTossHall, recordTossRound, TOSS_HALL_KEY, TOSS_HALL_LIMIT, TOSS_TROPHIES, TOSS_DIFFICULTY, resolveTossDifficulty };
 })();
