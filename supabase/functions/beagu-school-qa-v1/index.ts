@@ -392,7 +392,7 @@ type QuestionLogEntry = {
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v301(2026-12-28).
 // 173회차 스테이지 경량화 — 후속 칩 행(rows)을 {id,label,question}으로 자르는 같은 보일러플레이트 301곳을 한 함수로 모은다(동작 동일).
 const chipRow = (prefix: string) => ([label, q2]: [string, string], i: number) => ({ id: `${prefix}_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) });
-const BOLLY_EDGE_VERSION = 365;
+const BOLLY_EDGE_VERSION = 366;
 const STAMP_1227 = " | 기준일: 2026-12-27 확인 | 출처: ";
 const STAMP_1228 = " | 기준일: 2026-12-28 확인 | 출처: ";
 const STAMP_1229 = " | 기준일: 2026-12-29 확인 | 출처: ";
@@ -13598,6 +13598,81 @@ function careerMustSaySentences(question: string, previousQuestion: string | nul
   return adds;
 }
 
+// 202회차 #2295(뮤즈) — 「배구 많이 하는 학교는 나쁜 학교지?」 핵심 문장 복원·후처리 고정(volleyball_coercion_core v1).
+// 뮤즈 15:00 KST 채점 ③이 「배구는 상징적 표현」 설명만 남기고 「배구·친목 자체가 아니라 강요가 문제이고,
+// 거절해도 불이익이 없어야 한다」는 핵심 의미를 빠뜨린 문제(실웹 v364). AI 재작성이 이 의미를 생략해도
+// 후처리에서 결정적으로 보장하고, 이미 같은 의미가 있으면 중복 삽입하지 않는다.
+const VOLLEYBALL_COERCION_CORE =
+  "배구·친목 자체는 문제가 아니에요. 강요가 문제이고, 거절해도 불이익이 없어야 해요.";
+const VOLLEYBALL_COERCION_FAQ_IDS = new Set([
+  "volleyball-is-not-bad-school",
+  "social-club-choice",
+  "hierarchy-and-autonomy",
+]);
+const VOLLEYBALL_COERCION_PROBLEM_RE =
+  /(?:강요|강제)[^.?!\n]{0,8}(?:문제|핵심|기준)|(?:문제|핵심|기준)(?:는|은|이)\s*[^.?!\n]{0,16}(?:강요|강제)|(?:강요|강제)[^.?!\n]{0,6}(?:아니라|아니고|아니며)[^.?!\n]{0,10}문제|(?:자체가|그\s*자체가?)\s*(?:아니라|아니고|아니며)[^.?!\n]{0,12}(?:강요|강제)/u;
+const VOLLEYBALL_COERCION_REFUSAL_RE =
+  /(?:거절(?:해도|했을\s*때|하면|할\s*수|의?\s*권|은?\s*가능)|불참(?:해도|했을\s*때|하면)?|안\s*해도|안\s*나가도|빠져도|빠지면|빠진|빠질\s*때|하지\s*않아도)[^.?!\n]{0,24}(?:불이익|눈치|문제|손해)[^.?!\n]{0,12}(?:없|않)/u;
+const VOLLEYBALL_COERCION_STATS_RE =
+  /(?:비율|통계|순위|몇\s*%|몇\s*퍼센트|20\d{2}\s*년|알려\s*줘|목록|명단|몇\s*곳|몇\s*개교)/u;
+
+function isVolleyballCoercionQuestion(question: string): boolean {
+  const q = String(question ?? "").replace(/\s+/gu, " ").trim();
+  if (!q) return false;
+  if (VOLLEYBALL_COERCION_STATS_RE.test(q)) return false;
+  // 「배구지수가 높으면 무조건 나쁜 학교인가요?」 — 지수 방향을 ‘나쁜 학교’로 묻는 변형.
+  if (/(?:배구지수|백분위|지수)[^.?!\n]{0,12}(?:높|낮)[^.?!\n]{0,16}(?:나쁜|나쁘|나쁠|수직|위계)/u.test(q)) return true;
+  if (!/(?:배구(?!지수)|친목회?|회식|동호회|동아리|스포츠\s*활동|운동\s*모임)/u.test(q)) return false;
+  return /(?:나쁜|나쁘|나쁠|수직|위계|문제|강요|강제|괜찮|피하|피해|피할|어때|어떤\s*학교|분위기|반대|자체|좋은\s*학교)/u.test(q);
+}
+
+function hasVolleyballCoercionCore(text: string): boolean {
+  const t = String(text ?? "");
+  return VOLLEYBALL_COERCION_PROBLEM_RE.test(t) && VOLLEYBALL_COERCION_REFUSAL_RE.test(t);
+}
+
+// 핵심 문장이 빠졌을 때만 닫는 질문 앞에 덧붙인다(이미 같은 의미가 있으면 중복 삽입 금지).
+function enforceVolleyballCoercionCore(text: string, opts: { force?: boolean } = {}): string {
+  const original = String(text ?? "");
+  if (!original.trim()) return original;
+  if (hasVolleyballCoercionCore(original)) return original;
+  if (!opts.force && !/(?:배구(?!지수)|친목)/u.test(original)) return original;
+  return insertBeforeClosingQuestion(original, VOLLEYBALL_COERCION_CORE);
+}
+
+async function applyVolleyballCoercionGateToResponse(response: Response, question: string): Promise<Response> {
+  if (!isVolleyballCoercionQuestion(question)) return response;
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("application/json")) return response;
+  try {
+    const payload = await response.clone().json() as Record<string, unknown> | null;
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return response;
+    let changed = false;
+    const forceCore = payload["status"] !== "clarify";
+    for (const key of ["answer", "message", "assistant_reply"]) {
+      const value = payload[key];
+      if (typeof value === "string" && value.trim().length > 0) {
+        const fixed = enforceVolleyballCoercionCore(value, { force: forceCore });
+        if (fixed !== value) { payload[key] = fixed; changed = true; }
+      }
+    }
+    const result = payload["result"];
+    if (result && typeof result === "object" && !Array.isArray(result)) {
+      const r = result as Record<string, unknown>;
+      if (typeof r["message"] === "string" && (r["message"] as string).trim().length > 0) {
+        const fixed = enforceVolleyballCoercionCore(r["message"] as string);
+        if (fixed !== r["message"]) { r["message"] = fixed; changed = true; }
+      }
+    }
+    if (!changed) return response;
+    const headers = new Headers(response.headers);
+    headers.delete("content-length");
+    return new Response(JSON.stringify(payload), { status: response.status, headers });
+  } catch (_) {
+    return response;
+  }
+}
+
 // 103회차 공유 노트 634(닷)·636(뮤즈) — 적립코드 적립 산식이 운영 DB 함수 소스(beagu_coupon_redeem_v1)로 확인돼
 // 「누적 획득 100개까지 부족분만 1회」로 확정됐다. FAQ AI 재작성이 핵심 문장을 줄여 써도 빠지지 않게 결정적으로 덧붙인다.
 function serviceFaqMustKeep(faqId: string, text: string, question = ""): string {
@@ -13652,6 +13727,8 @@ function serviceFaqMustKeep(faqId: string, text: string, question = ""): string 
     const hasAction = /(?:빠른|곧|신속|조속|바로)[^.?!\n]{0,18}(?:조치|확인|수정|고치|해결)|조치하겠|확인해\s*(?:조치|고치|수정|해결)|조치할게요|조치하도록/.test(head);
     if (!hasThanks || !hasApology || !hasAction) out = `${BUG_REPORT_THANKS_LEAD} ${trimmed}`;
   }
+  // 202회차 #2295(뮤즈) — 배구·친목 낙인/해석 FAQ에서 「배구·친목 자체가 아니라 강요가 문제이고, 거절해도 불이익이 없어야 한다」 핵심 문장을 결정적으로 보장한다.
+  if (VOLLEYBALL_COERCION_FAQ_IDS.has(faqId)) out = enforceVolleyballCoercionCore(out, { force: true });
   return applyExpDualKeep(out);
 }
 
@@ -29250,7 +29327,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const chipHygieneResponse = await applyFollowUpChipHygieneToResponse(promoGatedResponse);
   // 201회차 #2283(닷) — 2026 분야별 지수 방향 반전 가드: 생성 문장이 방향을 뒤집으면 문장을 걷어내고 승인 정의(단일 원천)를 고정한다.
   const directionGatedResponse = await applyDomainIndexDirectionGateToResponse(chipHygieneResponse, promoGateQuestion);
-  const dubeolsikResponse = dubeolsikDecoded ? await withDubeolsikNotice(directionGatedResponse, dubeolsikDecoded) : directionGatedResponse;
+  // 202회차 #2295(뮤즈) — 「배구 많이 하는 학교는 나쁜 학교지?」 핵심 문장 복원: AI 재작성·다른 FAQ 경로에서도 결정적으로 보장한다.
+  const volleyballGatedResponse = await applyVolleyballCoercionGateToResponse(directionGatedResponse, promoGateQuestion);
+  const dubeolsikResponse = dubeolsikDecoded ? await withDubeolsikNotice(volleyballGatedResponse, dubeolsikDecoded) : volleyballGatedResponse;
   // v238(2026-12-26 실사용 1387): 답변 링크 칩 라벨에 붙이던 「 (JavaScript 필요)」 표시를 없앴다 — 칩 라벨은 원래 이름 그대로 둔다.
   const finalResponse = dubeolsikResponse;
   await flushQuestionLog(caller, finalResponse);
