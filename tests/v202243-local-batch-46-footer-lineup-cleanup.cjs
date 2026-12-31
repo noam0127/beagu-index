@@ -14,6 +14,8 @@
  *     (개인정보처리방침·이용약관 유지)
  *  ④ 교직문화 리포트 하단: 「조회수와 하트 집계를 확인했습니다.」 등 자동 성공 상태 문구 제거,
  *     안내 문장·링크 정리 + culture-reading-footer 한 블록
+ *  ⑤ (석담님 [#67839] 추가) 조회수·하트 집계 원문 안내 문구 · 자동 진단 문구 완전 삭제 — 연결 실패 시 .culture-status 빈칸,
+ *     JS 캐시 키 footer2 · 실전 가이드 지역 정렬 카드 제목 「비교해 볼까요?」
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -115,10 +117,18 @@ const LINEUP = /줄 ?세우/;
   check('culture-reports: 필수 링크 유지', cr.includes('href="/privacy.html"') && cr.includes('href="/terms.html"') && cr.includes('href="methodology.html"') && cr.includes('href="ai-guide.html"'));
   check('culture-reports: 안내 문장은 main 안에 유지', /<p class="culture-footer-note">배구지수는 공식 학교평가가 아닙니다\. 자발적 인식조사이므로 표본, 학교급, 조사 시기와 비교 방법에 따라 해석이 달라질 수 있습니다\.<\/p>\n<\/main>/.test(cr));
   check('culture-reports: 상태 영역은 푸터 안에', cr.includes('<p class="culture-status" id="culture-live-status" role="status" aria-live="polite"></p></footer>'));
-  check('culture-reports: 자체발행 CSS·JS 캐시 키 갱신', cr.includes('styles/beagu-culture-magazine-v1.css?v=20261231-v202243-footer1') && cr.includes('js/beagu-culture-magazine-v1.js?v=20261231-v202243-footer1'));
+  check('culture-reports: 자체발행 CSS·JS 캐시 키 갱신', cr.includes('styles/beagu-culture-magazine-v1.css?v=20261231-v202243-footer1') && cr.includes('js/beagu-culture-magazine-v1.js?v=20261231-v202243-footer2'));
   const js = read('js/beagu-culture-magazine-v1.js');
   check('culture JS: 자동 성공 상태 문구 제거', !js.includes('조회수와 하트 집계를 확인했습니다.') && !js.includes('읽은 기록을 반영했습니다.'));
-  check('culture JS: 오류 안내는 유지', js.includes('조회수와 하트 집계가 연결되지 않았습니다. 원문은 정상적으로 읽을 수 있습니다.') && js.includes('공감이 반영되었습니다.'));
+  check('culture JS: 조회수·하트 집계 연결/원문 안내 문구 완전 삭제', !/조회수와 하트 집계|원문은 정상적으로|공개 원문은 계속|집계 연결|하트 집계 연결/.test(js));
+  check('culture JS: 집계 실패 catch는 상태만 바꾸고 문구 없음', js.includes('}catch{state.available=false;}') && js.includes('}catch{if(!listed)state.available=false;}'));
+  check('culture JS: 자동 목록 실패 진단 문구 삭제', !/최근 발행 목록을 불러오지 못했습니다|기존 글은 계속|함께 읽는 연구는 계속|교직문화 리포트는 계속/.test(js));
+  const statusCalls = [...js.matchAll(/safeStatus\('([^']*)'\)/g)].map((m) => m[1]);
+  check('culture JS: 상태 문구는 사용자 액션 피드백 4개뿐(자동 진단 0)', statusCalls.length === 4 && statusCalls.includes('공감이 반영되었습니다.') && statusCalls.includes('공유할 글 주소를 복사했습니다.') && statusCalls.includes('하트 기록을 이용할 수 없습니다.') && statusCalls.includes('지금은 공감을 반영하지 못했습니다. 다시 시도해 주세요.'), statusCalls);
+  const guideHtml = read('guide.html');
+  const regionItem = JSON.parse(read('data/guide-index-v1.json')).items.find((i) => i.slug === 'guide-region-sort');
+  check('guide.html: 지역 정렬 카드 제목 「비교해 볼까요?」', guideHtml.includes('href="guide-region-sort.html">우리 지역 학교를 기준별로 비교해 볼까요?</a>') && !guideHtml.includes('줄 세워 볼까요?'));
+  check('guide-index JSON: 지역 정렬 제목 「비교해 볼까요?」', regionItem && regionItem.title === '우리 지역 학교를 기준별로 비교해 볼까요?', regionItem && regionItem.title);
   const css = read('styles/beagu-culture-magazine-v1.css');
   check('culture CSS: culture-reading-footer·빈 상태 숨김 정의', css.includes('.culture-reading-footer{') && css.includes('.culture-reading-footer .culture-status:empty{display:none}') && css.includes('.beagu-reading-footer-links{'));
 }

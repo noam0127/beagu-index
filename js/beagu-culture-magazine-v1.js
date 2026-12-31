@@ -48,7 +48,7 @@ async function refreshMetrics(){
   const data=await metrics('GET',{keys});
   if(!data||typeof data.counts!=='object'||!data.counts)throw Error('format');
   Object.assign(state.counts,data.counts);state.available=true;
- }catch{state.available=false;safeStatus('조회수와 하트 집계가 연결되지 않았습니다. 원문은 정상적으로 읽을 수 있습니다.');}
+ }catch{state.available=false;}
  render();
 }
 async function act(item,action){
@@ -80,7 +80,7 @@ function likeButton(item){
  b.disabled=!ready||!state.visitor||(item.kind==='cms'&&state.cmsBusy);
  b.setAttribute('aria-pressed',c.liked?'true':'false');
  b.setAttribute('aria-label',item.title+' 하트 '+(c.liked?'취소':'누르기'));
- b.title=ready?'이 브라우저에서 한 번씩 공감할 수 있어요':'하트 집계 연결 후 사용할 수 있어요';
+ if(ready)b.title='이 브라우저에서 한 번씩 공감할 수 있어요';
  return b;
 }
 function shareButton(item){return button('공유','culture-action',()=>shareItem(item));}
@@ -352,7 +352,7 @@ async function cmsMetrics(rows,listed=false){
   Object.assign(state.counts,data.counts);
   if(listed){state.cmsAvailable=true;return;}
   state.available=true;
- }catch{if(!listed){state.available=false;safeStatus('집계 연결을 확인할 수 없습니다. 공개 원문은 계속 읽을 수 있습니다.');}}
+ }catch{if(!listed)state.available=false;}
 }
 function cmsSetCanonical(query){
  const tag=document.querySelector('link[rel="canonical"]');if(tag)tag.href=canonical+query;
@@ -447,7 +447,7 @@ async function addCmsHeadlines(){
   }
   render();
   await cmsMetrics(rows,true);render();
- }catch{safeStatus('최근 발행 목록을 불러오지 못했습니다. 기존 글은 계속 읽을 수 있습니다.');}
+ }catch{/* 자동 진단 문구는 표시하지 않는다. */}
 }
 
 async function loadGuideItems(){
@@ -470,8 +470,6 @@ async function init(){
   state.teasers=catalog?.teasers||{};state.featured=catalog?.featured||[];
   state.report=(index?.items||[]).filter(i=>i.audience==='human'&&i.category==='report'&&/^r\d{3}$/.test(i.slug)).map(i=>({id:i.slug,kind:'report',title:i.title,teaser:state.teasers[i.slug]||'선생님들의 하루에 남은 기록을 함께 읽어 봅니다.',posted_at:i.published_at}));
   state.study=(catalog?.studies||[]).filter(i=>safeId(i.id)&&/^https:\/\//.test(i.source_url)).map(i=>({...i,kind:'study'}));
-  if(!index)safeStatus('교직문화 리포트 목록을 불러오지 못했습니다. 함께 읽는 연구는 계속 볼 수 있습니다.');
-  if(!catalog)safeStatus('함께 읽는 연구 목록을 불러오지 못했습니다. 교직문화 리포트는 계속 볼 수 있습니다.');
   render();
   const article=params.get('article'),source=params.get('source');
   if(article===null&&source===null){
