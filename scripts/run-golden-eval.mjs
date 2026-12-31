@@ -93,6 +93,10 @@ export function checkCase(c, d, promptText, used, answerPromptText = "", assista
   for (const s of asArray(e.assistant_payload_not_includes)) if (assistantPayloadText.includes(s)) push(`AI 안내 요청에 남음: ${s}`);
 
   if (e.follow_ups_min !== undefined && asArray(d.follow_ups).length < e.follow_ups_min) push(`follow_ups ${asArray(d.follow_ups).length}개 < ${e.follow_ups_min}`);
+  // 199회차 #2267 — 최종 화면에 그려지는 칩 총수 상한(후속 질문 칩 + 이동 링크). 실제 렌더링 칩 수를 계약으로 고정한다.
+  if (e.follow_ups_max !== undefined && asArray(d.follow_ups).length > e.follow_ups_max) push(`follow_ups ${asArray(d.follow_ups).length}개 > ${e.follow_ups_max}`);
+  if (e.answer_links_max !== undefined && asArray(d.answer_links).length > e.answer_links_max) push(`answer_links ${asArray(d.answer_links).length}개 > ${e.answer_links_max}`);
+  if (e.total_chips_max !== undefined && asArray(d.follow_ups).length + asArray(d.answer_links).length > e.total_chips_max) push(`화면 칩 합계 ${asArray(d.follow_ups).length + asArray(d.answer_links).length}개 > ${e.total_chips_max}`);
   if (e.follow_ups_first_includes && !String(d.follow_ups?.[0]?.question ?? "").includes(e.follow_ups_first_includes)) push(`첫 후속 질문에 '${e.follow_ups_first_includes}' 없음`);
   if (e.follow_ups_first_label && !String(d.follow_ups?.[0]?.label ?? "").includes(e.follow_ups_first_label)) push(`첫 후속 칩 label에 '${e.follow_ups_first_label}' 없음`);
   for (const s of asArray(e.follow_ups_labels_include)) if (!asArray(d.follow_ups).some((f) => String(f.label ?? "").includes(s))) push(`후속 칩 label에 '${s}' 없음`);
