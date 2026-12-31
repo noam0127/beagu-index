@@ -285,6 +285,69 @@ async function waitCount(page, text) {
         ok(tag + 'focus moved to map container after zone change', await page.evaluate(() => document.activeElement && document.activeElement.id === 'beaguRegionMapSvg' && document.getElementById('beaguRegionMapSvg').getAttribute('aria-label').includes('제주특별자치도 교육지원청 지도')));
         ok(tag + 'no horizontal overflow (end)', await overflow(page) <= 0);
 
+        // ── J2. 인셋: 경북 울릉도·독도 / 인천 서해5도 ─────────────────────────────────
+        await page.selectOption('#regionSelect', '경북');
+        await page.waitForTimeout(400);
+        ok(tag + '경북 인셋 보임 + 라벨 울릉도·독도', await page.locator('#beaguRegionMapSvg [data-map-inset="ulleung"]').isVisible() && (await page.locator('#beaguRegionMapSvg [data-map-inset="ulleung"] .beagu-region-map-inset-label').textContent()) === '울릉도·독도');
+        ok(tag + '경북 인셋 섬 3개(울릉도·독도 동도·서도)', await page.evaluate(() => [...document.querySelectorAll('#beaguRegionMapSvg [data-map-inset="ulleung"] [data-map-inset-island]')].map(p => p.dataset.mapInsetIsland).join(',') === '울릉도,독도 동도,독도 서도'));
+        ok(tag + '경북 인셋 hit role·tabindex·aria-label', await page.evaluate(() => { const h = document.querySelector('#beaguRegionMapSvg [data-map-inset-hit="ulleung"]'); return !!h && h.getAttribute('role') === 'button' && h.getAttribute('tabindex') === '0' && h.getAttribute('aria-label').includes('울릉도·독도') && h.getAttribute('aria-label').includes('울릉교육지원청') && h.getAttribute('aria-pressed') === 'false'; }));
+        ok(tag + '경북 울릉 실제 위치 경로는 오프스크린(탭 순서 밖)', await page.evaluate(() => { const g = [...document.querySelectorAll('#beaguRegionMapSvg [data-map-layer="office"]')].find(x => getComputedStyle(x).display !== 'none'); const p = [...g.querySelectorAll('.beagu-region-map-office')].find(x => x.dataset.mapOffice === '경상북도울릉교육지원청'); return !!p && p.classList.contains('is-offscreen') && getComputedStyle(p).display === 'none' && p.getAttribute('tabindex') === '-1'; }));
+        if (!mobile) {
+          await page.locator('#beaguRegionMapSvg [data-map-inset-hit="ulleung"]').hover();
+          await page.waitForTimeout(60);
+          const tip = await page.evaluate(() => { const t = document.getElementById('beaguRegionMapTip'); return { hidden: t.hidden, text: t.textContent }; });
+          ok(tag + '경북 인셋 호버 툴팁', !tip.hidden && tip.text.includes('울릉도·독도') && tip.text.includes('경상북도'), tip);
+          await page.mouse.move(5, 5);
+        }
+        await page.locator('#beaguRegionMapSvg [data-map-inset-hit="ulleung"]').click();
+        await page.waitForTimeout(400);
+        ok(tag + '울릉도·독도 인셋 클릭 → officeSelect 울릉', await page.evaluate(() => document.getElementById('officeSelect').value) === '경상북도울릉교육지원청', await page.evaluate(() => document.getElementById('officeSelect').value));
+        ok(tag + '경북 인셋 is-selected · aria-pressed=true', await page.evaluate(() => { const g = document.querySelector('#beaguRegionMapSvg [data-map-inset="ulleung"]'); return g.classList.contains('is-selected') && g.querySelector('[data-map-inset-hit]').getAttribute('aria-pressed') === 'true'; }));
+        ok(tag + '브레드크럼 › 울릉교육지원청', (await crumb()).replace(/\s+/g, '') === '전국›경상북도›울릉교육지원청', await crumb());
+        ok(tag + '칩 울릉 pressed', await page.locator('#beaguRegionMapChips button[aria-pressed="true"]').innerText() === '울릉');
+        await waitCount(page, '검색 결과 1개');
+        ok(tag + '결과 목록 울릉 1개', (await results(page)).count.includes('검색 결과 1개') && (await results(page)).cards === 1, await results(page));
+        ok(tag + 'no horizontal overflow (경북 인셋)', await overflow(page) <= 0, await overflow(page));
+        await page.selectOption('#officeSelect', '경상북도포항교육지원청');
+        await page.waitForTimeout(300);
+        ok(tag + '다른 지원청 선택 시 인셋 해제', await page.evaluate(() => !document.querySelector('#beaguRegionMapSvg [data-map-inset="ulleung"]').classList.contains('is-selected') && document.querySelector('#beaguRegionMapSvg [data-map-inset-hit="ulleung"]').getAttribute('aria-pressed') === 'false'));
+        await page.selectOption('#officeSelect', '경상북도울릉교육지원청');
+        await page.waitForTimeout(300);
+        ok(tag + '드롭다운 울릉 → 인셋 강조', await page.evaluate(() => document.querySelector('#beaguRegionMapSvg [data-map-inset="ulleung"]').classList.contains('is-selected')));
+        await page.selectOption('#officeSelect', '');
+        await page.waitForTimeout(250);
+        await page.locator('#beaguRegionMapSvg [data-map-inset-hit="ulleung"]').focus();
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(400);
+        ok(tag + '인셋 키보드 Enter → 울릉 선택', await page.evaluate(() => document.getElementById('officeSelect').value) === '경상북도울릉교육지원청' && await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-map-inset-hit') === 'ulleung'));
+        await page.locator('#beaguRegionMapBack').click();
+        await page.waitForTimeout(350);
+        await page.selectOption('#regionSelect', '경북');
+        await page.waitForTimeout(400);
+        ok(tag + '전국 갔다 재진입 시 이전 선택(인셋·지원청) 초기화', await page.evaluate(() => document.getElementById('officeSelect').value === '' && !document.querySelector('#beaguRegionMapSvg [data-map-inset="ulleung"]').classList.contains('is-selected') && document.querySelectorAll('#beaguRegionMapSvg [data-map-sido="경북"] .beagu-region-map-office.is-selected').length === 0));
+
+        await page.selectOption('#regionSelect', '인천');
+        await page.waitForTimeout(400);
+        ok(tag + '인천 인셋 보임 + 라벨 서해5도', await page.locator('#beaguRegionMapSvg [data-map-inset="seohae5"]').isVisible() && (await page.locator('#beaguRegionMapSvg [data-map-inset="seohae5"] .beagu-region-map-inset-label').textContent()) === '서해5도');
+        ok(tag + '인천 인셋 섬 3개(백령도·대청도·연평도)', await page.evaluate(() => [...document.querySelectorAll('#beaguRegionMapSvg [data-map-inset="seohae5"] [data-map-inset-island]')].map(p => p.dataset.mapInsetIsland).join(',') === '백령도,대청도,연평도'));
+        await page.locator('#beaguRegionMapSvg [data-map-inset-hit="seohae5"]').click();
+        await page.waitForTimeout(400);
+        ok(tag + '서해5도 인셋 클릭 → officeSelect 남부', await page.evaluate(() => document.getElementById('officeSelect').value) === '인천광역시남부교육지원청');
+        ok(tag + '서해5도 인셋 + 본토 남부 동시 강조', await page.evaluate(() => { const g = [...document.querySelectorAll('#beaguRegionMapSvg [data-map-layer="office"]')].find(x => getComputedStyle(x).display !== 'none'); const ins = g.querySelector('[data-map-inset="seohae5"]'); const p = [...g.querySelectorAll('.beagu-region-map-office')].find(x => x.dataset.mapOffice === '인천광역시남부교육지원청'); return !!p && getComputedStyle(p).display !== 'none' && p.classList.contains('is-selected') && p.getAttribute('aria-pressed') === 'true' && ins.classList.contains('is-selected') && ins.querySelector('[data-map-inset-hit]').getAttribute('aria-pressed') === 'true'; }));
+        ok(tag + '브레드크럼 › 남부교육지원청', (await crumb()).replace(/\s+/g, '') === '전국›인천광역시›남부교육지원청', await crumb());
+        ok(tag + '칩 남부 pressed', await page.locator('#beaguRegionMapChips button[aria-pressed="true"]').innerText() === '남부');
+        await waitCount(page, '검색 결과 1개');
+        ok(tag + '결과 목록 남부 1개', (await results(page)).count.includes('검색 결과 1개') && (await results(page)).cards === 1);
+        ok(tag + 'no horizontal overflow (인천 인셋)', await overflow(page) <= 0, await overflow(page));
+        await page.selectOption('#officeSelect', '인천광역시강화교육지원청');
+        await page.waitForTimeout(250);
+        ok(tag + '강화 선택 시 서해5도 인셋 해제', await page.evaluate(() => !document.querySelector('#beaguRegionMapSvg [data-map-inset="seohae5"]').classList.contains('is-selected')));
+        await page.locator('#beaguRegionMapSvg .beagu-region-map-office[data-map-office="인천광역시남부교육지원청"]').focus();
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(350);
+        ok(tag + '본토 남부 경로로 선택해도 인셋 함께 강조', await page.evaluate(() => document.getElementById('officeSelect').value === '인천광역시남부교육지원청' && document.querySelector('#beaguRegionMapSvg [data-map-inset="seohae5"]').classList.contains('is-selected')));
+        ok(tag + 'no horizontal overflow (인셋 후)', await overflow(page) <= 0, await overflow(page));
+
         // 터치 높이 (모바일)
         if (mobile) {
           const chipH = await page.evaluate(() => Math.min(...[...document.querySelectorAll('#beaguRegionMapChips button')].map(b => b.getBoundingClientRect().height)));

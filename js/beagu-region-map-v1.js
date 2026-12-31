@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
-  const DATA_URL = 'data/region-map-v1.json?v=20261231-v202242map1';
+  const DATA_URL = 'data/region-map-v1.json?v=20261231-v202242map2';
   const ZOOM_MS = 340;
   const state = {
     data: null, ready: false, mode: 'national', sido: '', office: '', external: false,
@@ -94,7 +94,7 @@
     setLayerVisible(el.natLayer, false);
     setLayerVisible(layer.el, true);
     layoutOfficeLabels(layer, sido);
-    updateUI();
+    applyOfficeSelection(state.office);
     animateTo(boxOf(sido.zoomBox));
     if (opts.focusMap) focusMap(sido.name + ' 교육지원청 지도');
   }
@@ -168,9 +168,13 @@
   function buildOfficeLayer(sido) {
     const g = svgEl('g', { class: 'beagu-region-map-layer beagu-region-map-office-layer', 'data-map-layer': 'office', 'data-map-sido': sido.key });
     const paths = new Map(), labels = new Map();
+    const zb = boxOf(sido.zoomBox);
+    // A far island outside the zoom frame (e.g. 울릉도) is drawn in its inset instead, so its true-position path stays out of the tab order.
+    const offscreen = o => Array.isArray(o.bbox) && (o.bbox[2] < zb.x || o.bbox[0] > zb.x + zb.w || o.bbox[3] < zb.y || o.bbox[1] > zb.y + zb.h);
     for (const office of sido.offices) {
+      const off = offscreen(office);
       const p = svgEl('path', {
-        d: office.path, class: 'beagu-region-map-region beagu-region-map-office', role: 'button', tabindex: '0',
+        d: office.path, class: 'beagu-region-map-region beagu-region-map-office' + (off ? ' is-offscreen' : ''), role: 'button', tabindex: off ? '-1' : '0',
         'aria-label': office.name, 'aria-pressed': 'false', 'data-map-office': office.value
       });
       bindTip(p, office.name, sido.name + ' · 눌러서 학교 보기');
@@ -187,8 +191,42 @@
       lg.append(t); labels.set(office.value, t);
     }
     g.append(lg);
+    const insets = buildInsets(sido, g);
     el.svg.append(g);
-    return { el: g, sido, paths, labels, outline };
+    return { el: g, sido, paths, labels, outline, insets };
+  }
+
+  /* ---------- inset boxes (울릉도·독도 / 서해5도): far islands drawn inside a rounded card in the zoom view ---------- */
+  function buildInsets(sido, parent) {
+    const list = [];
+    for (const inset of (Array.isArray(sido.insets) ? sido.insets : [])) {
+      const [bx, by, bw, bh] = inset.box;
+      const clipId = 'beaguRegionMapInsetClip-' + inset.id;
+      const g = svgEl('g', { class: 'beagu-region-map-inset', 'data-map-inset': inset.id, 'data-map-inset-office': inset.office });
+      const defs = svgEl('defs');
+      const clip = svgEl('clipPath', { id: clipId });
+      clip.append(svgEl('rect', { x: bx, y: by, width: bw, height: bh, rx: 10 }));
+      defs.append(clip); g.append(defs);
+      const bg = svgEl('rect', { class: 'beagu-region-map-inset-bg', x: bx, y: by, width: bw, height: bh, rx: 10 });
+      const shapes = svgEl('g', { class: 'beagu-region-map-inset-shapes', 'clip-path': 'url(#' + clipId + ')', 'aria-hidden': 'true' });
+      for (const sh of (inset.shapes || [])) {
+        shapes.append(svgEl('path', { class: 'beagu-region-map-inset-island', d: sh.d, 'data-map-inset-island': sh.name || '' }));
+      }
+      const label = svgEl('text', { class: 'beagu-region-map-inset-label', x: inset.labelAt[0], y: inset.labelAt[1], 'font-size': Number(inset.labelSize).toFixed(2), 'data-map-inset-label': inset.id });
+      label.textContent = inset.label;
+      const office = officeOf(sido, inset.office);
+      const hit = svgEl('rect', {
+        class: 'beagu-region-map-inset-hit', x: bx, y: by, width: bw, height: bh, rx: 10, role: 'button', tabindex: '0',
+        'aria-label': inset.label + ' — ' + (office ? office.name : inset.office) + ' 선택', 'aria-pressed': 'false', 'data-map-inset-hit': inset.id
+      });
+      bindTip(hit, inset.label, sido.name + ' · 눌러서 학교 보기');
+      onActivate(hit, () => requestOffice(inset.office));
+      hit.addEventListener('click', hideTip);
+      g.append(bg, shapes, label, hit);
+      parent.append(g);
+      list.push({ data: inset, el: g, hit });
+    }
+    return list;
   }
 
   function onActivate(node, fn) {
@@ -202,6 +240,7 @@
   function clearLayerSelection(layer) {
     for (const [, p] of layer.paths) { p.classList.remove('is-selected'); p.setAttribute('aria-pressed', 'false'); }
     for (const [, t] of layer.labels) t.classList.remove('is-selected');
+    for (const ins of (layer.insets || [])) { ins.el.classList.remove('is-selected'); ins.hit.setAttribute('aria-pressed', 'false'); }
     if (layer.outline) layer.outline.classList.remove('is-muted');
   }
   function applyOfficeSelection(value) {
@@ -214,6 +253,11 @@
         p.setAttribute('aria-pressed', sel ? 'true' : 'false');
       }
       for (const [val, t] of layer.labels) t.classList.toggle('is-selected', val === state.office);
+      for (const ins of (layer.insets || [])) {
+        const sel = ins.data.office === state.office;
+        ins.el.classList.toggle('is-selected', sel);
+        ins.hit.setAttribute('aria-pressed', sel ? 'true' : 'false');
+      }
       if (layer.outline) layer.outline.classList.toggle('is-muted', !!state.office);
     }
     updateUI();
@@ -399,7 +443,7 @@
   }
 
   window.BeaguRegionMap = Object.freeze({
-    version: '20261231-v202242map1',
+    version: '20261231-v202242map2',
     state: () => ({ ready: state.ready, mode: state.mode, sido: state.sido, office: state.office, external: state.external })
   });
 

@@ -124,6 +124,40 @@
 .beagu-region-map-region.is-selected { fill: #93c5fd; stroke: #2563eb; stroke-width: 2px; }
 .beagu-region-map-office.is-selected { fill: #2563eb; stroke: #1d4ed8; }
 .beagu-region-map-office.is-selected:hover { fill: #2563eb; }
+.beagu-region-map-office.is-offscreen { display: none; }
+
+/* Inset boxes (울릉도·독도 / 서해5도): far islands shown in a rounded card inside the zoom view. */
+.beagu-region-map-inset-bg {
+  fill: #fff;
+  stroke: #cbd5e1;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  transition: fill .14s ease, stroke .14s ease;
+}
+.beagu-region-map-inset-island {
+  fill: #bfdbfe;
+  stroke: #fff;
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transition: fill .14s ease, stroke .14s ease;
+}
+.beagu-region-map-inset-label {
+  fill: #1e3a5f;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+.beagu-region-map-inset-hit { fill: transparent; pointer-events: all; cursor: pointer; outline: none; }
+.beagu-region-map-inset:hover .beagu-region-map-inset-bg { fill: #eff6ff; stroke: #93c5fd; }
+.beagu-region-map-inset:hover .beagu-region-map-inset-island { fill: #93c5fd; }
+.beagu-region-map-inset-hit:focus-visible { stroke: #1d4ed8; stroke-width: 2.4px; vector-effect: non-scaling-stroke; }
+.beagu-region-map-inset.is-selected .beagu-region-map-inset-bg { fill: #eff6ff; stroke: #2563eb; stroke-width: 2px; }
+.beagu-region-map-inset.is-selected .beagu-region-map-inset-island { fill: #2563eb; stroke: #1d4ed8; }
+.beagu-region-map-inset.is-selected .beagu-region-map-inset-label { fill: #1d4ed8; }
 
 .beagu-region-map-outline { fill: none !important; stroke: #2563eb; stroke-width: 1.9px; vector-effect: non-scaling-stroke; pointer-events: none; }
 .beagu-region-map-outline.is-muted { stroke: #93c5fd; stroke-width: 1.2px; }

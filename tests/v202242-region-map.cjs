@@ -24,7 +24,7 @@ const check = (name, cond, extra) => {
   passed += 1;
 };
 
-const KEY = '20261231-v202242map1';
+const KEY = '20261231-v202242map2';
 const html = read('region-finder.html');
 const js = read('js/beagu-region-map-v1.js');
 const css = read('styles/beagu-region-map-v1.css');
@@ -157,6 +157,33 @@ check('매핑: 경기 25개 지원청 · 화성오산=오산시+화성시', data
 check('매핑: 경북 22개 지원청', data.offices['경북'].length === 22 && data.offices['전남'].length === 22 && data.offices['충남'].length === 14 && data.offices['충북'].length === 10);
 check('zoomBox: 경북 확대은 울릉도(먼 섬)를 제외해 본토를 크게', data.sidos.find(s => s.key === '경북').zoomBox[0] + data.sidos.find(s => s.key === '경북').zoomBox[2] < 900);
 check('zoomBox: 인천 확대은 백령도 등 먼 서쪽 섬을 제외', data.sidos.find(s => s.key === '인천').zoomBox[0] > 200);
+
+// ── 3b. 인셋 (울릉도·독도 / 서해5도) ─────────────────────────────────────────────
+const gbSido = data.sidos.find(s => s.key === '경북');
+const icSido = data.sidos.find(s => s.key === '인천');
+const gbInset = (gbSido.insets || [])[0], icInset = (icSido.insets || [])[0];
+check('인셋: 경북 울릉도·독도 1개 · 인천 서해5도 1개', !!gbInset && !!icInset && gbSido.insets.length === 1 && icSido.insets.length === 1);
+check('인셋: 라벨·대상 지원청', gbInset.id === 'ulleung' && gbInset.label === '울릉도·독도' && gbInset.office === '경상북도울릉교육지원청' && icInset.id === 'seohae5' && icInset.label === '서해5도' && icInset.office === '인천광역시남부교육지원청');
+check('인셋: 대상 지원청은 해당 시·도 officeSelect 값과 같은 항목', data.offices['경북'].some(o => o.value === gbInset.office) && data.offices['인천'].some(o => o.value === icInset.office));
+check('인셋: zoomBox 확장 뒤에도 울릉(966~)·연평(179~184) 실제 위치는 확대 박스 밖', gbSido.zoomBox[0] + gbSido.zoomBox[2] < 966 && icSido.zoomBox[0] > 184);
+const shapeBBox = d => { const n = d.match(/-?\d+(?:\.\d+)?/g).map(Number); const xs = [], ys = []; for (let i = 0; i < n.length; i += 2) { xs.push(n[i]); ys.push(n[i + 1]); } return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+for (const [sido, ins] of [['경북', gbInset], ['인천', icInset]]) {
+  const z = data.sidos.find(s => s.key === sido).zoomBox;
+  check('인셋: ' + sido + ' 박스·라벨 좌표가 zoomBox 안', Array.isArray(ins.box) && ins.box.length === 4 && ins.box[0] >= z[0] && ins.box[1] >= z[1] && ins.box[0] + ins.box[2] <= z[0] + z[2] && ins.box[1] + ins.box[3] <= z[1] + z[3] && ins.labelAt[0] >= ins.box[0] && ins.labelAt[0] <= ins.box[0] + ins.box[2] && ins.labelAt[1] >= ins.box[1] && ins.labelAt[1] <= ins.box[1] + ins.box[3] && ins.labelSize > 0);
+  check('인셋: ' + sido + ' 모든 섬 경로가 박스 안', ins.shapes.length > 0 && ins.shapes.every(sh => {
+    if (!/^M-?\d+(\.\d+)? -?\d+(\.\d+)?(L-?\d+(\.\d+)? -?\d+(\.\d+)?)+z$/.test(sh.d)) return false;
+    const n = sh.d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+    for (let i = 0; i < n.length; i += 2) if (n[i] < ins.box[0] || n[i] > ins.box[0] + ins.box[2] || n[i + 1] < ins.box[1] || n[i + 1] > ins.box[1] + ins.box[3]) return false;
+    return true;
+  }), ins.shapes.map(sh => sh.name));
+}
+check('인셋: 경북 = 울릉도(원천 KOSTAT) + 독도 동도·서도(실제 좌표 보조)', gbInset.shapes.length === 3 && gbInset.shapes[0].name === '울릉도' && gbInset.shapes[0].source === 'kostat2013' && gbInset.shapes.slice(1).map(s => s.name).join(',') === '독도 동도,독도 서도' && gbInset.shapes.slice(1).every(s => s.source === 'coord-dokdo'));
+check('인셋: 독도는 울릉도 오른쪽 아래', (() => { const u = shapeBBox(gbInset.shapes[0].d); return gbInset.shapes.slice(1).every(s => { const b = shapeBBox(s.d); const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return cx > u[2] && cy > (u[1] + u[3]) / 2; }); })());
+check('인셋: 인천 = 서해5도 원천 섬 3개(백령·대청·연평)', icInset.shapes.map(s => s.name).join(',') === '백령도,대청도,연평도' && icInset.shapes.every(s => s.source === 'kostat2013'));
+check('자료: 인셋 출처 기록 — 독도 부재·보조 표기, 소청도·소연평도 부재', /원천 GeoJSON에 없어/.test(data.source.dokdo || '') && /실제 좌표/.test(data.source.dokdo || '') && /보조 표기/.test(data.source.dokdo || '') && /독도.*포함되지 않음/.test(data.source.insets['경북']) && /백령도.*대청도.*연평도/.test(data.source.insets['인천']) && /소청도·소연평도.*포함되지 않음/.test(data.source.insets['인천']));
+check('문구: 울릉도·독도(경북)·서해5도(인천) 별도 칸 안내', html.includes('울릉도·독도(경북)·서해5도(인천)는 지도 안 별도 칸으로 표시해요') && html.includes('독도는 실제 좌표 기준 보조 표기') && !html.includes('확대 보기에서 빠지는'));
+check('js: 인셋 렌더·선택 동기화·오프스크린 경로 정리', ['function buildInsets', "'data-map-inset'", "'data-map-inset-hit'", "'data-map-inset-office'", 'clipPath', 'is-offscreen', "ins.el.classList.toggle('is-selected'", "ins.hit.setAttribute('aria-pressed'", "inset.label + ' — ' + (office ? office.name : inset.office) + ' 선택'"].every(s => js.includes(s)));
+check('css: 인셋 카드·섬·라벨·호버·선택·포커스·오프스크린 숨김', ['.beagu-region-map-inset-bg', '.beagu-region-map-inset-island', '.beagu-region-map-inset-label', '.beagu-region-map-inset-hit', '.beagu-region-map-inset:hover', '.beagu-region-map-inset.is-selected', '.beagu-region-map-inset-hit:focus-visible', '.beagu-region-map-office.is-offscreen { display: none; }'].every(s => css.includes(s)));
 check('zoomBox: 일반 시도는 bbox를 포함', (() => { const s = data.sidos.find(x => x.key === '강원'); return s.zoomBox[0] <= s.bbox[0] && s.zoomBox[1] <= s.bbox[1] && s.zoomBox[0] + s.zoomBox[2] >= s.bbox[2] && s.zoomBox[1] + s.zoomBox[3] >= s.bbox[3]; })());
 
 // ── 4. CSS·JS 크기·마무리 ────────────────────────────────────────────────────────
