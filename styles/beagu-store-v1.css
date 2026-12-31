@@ -185,3 +185,55 @@ body.beagu-page-store main#main-content { max-width: 880px; margin-inline: auto;
 .beagu-store-deco-active-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 10px;border:1px solid #dce6f3;border-radius:10px;background:#fff}
 .beagu-store-deco-active-school{font-size:13px;font-weight:750;color:#183153}
 .beagu-store-deco-active-meta{font-size:11.5px;color:#52657a}
+
+/* v2.02.41 · 스토어 아이템 종류별 가로 레일 (2026-12-31 · 추천피드 주제 행과 같은 횡스크롤)
+ * 종류마다 머리글(종류 이름 · 개수 배지 · 좌우 화살표) + 가로 트랙(.beagu-store-rail-track).
+ * 기존 세로 그리드 클래스(.beagu-store-design-grid · .beagu-store-bolly-grid)는 그대로 두고 레일 트랙만 덮어쓴다. */
+.beagu-store-rail-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; min-width: 0; margin: 0 0 8px; }
+.beagu-store-section-head.beagu-store-rail-head { align-items: center; margin: 0 0 10px; }
+.beagu-store-rail-copy { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.beagu-store-rail-copy .beagu-store-inventory-group-title { margin: 0; }
+.beagu-store-rail-count { display: inline-flex; align-items: center; padding: 2px 9px; border: 1px solid #d5e2fb; border-radius: 999px; background: #eef4ff; color: #1d4ed8; font-size: 11.5px; font-weight: 800; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.beagu-store-rail-count[hidden] { display: none; }
+.beagu-store-rail-tools { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+.beagu-store-rail-head > .beagu-store-bolly-hint { flex: 1 1 100%; margin: 2px 0 0; }
+.beagu-store-rail-nav { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.beagu-store-rail-arrow { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid #cbd5e1; border-radius: 50%; background: #fff; color: #24354b; font: 700 26px/1 system-ui, -apple-system, sans-serif; cursor: pointer; transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease, transform .16s ease; }
+@media (hover: hover) and (pointer: fine) { .beagu-store-rail-arrow:not(:disabled):hover { border-color: #6798df; background: #eff6ff; color: #1d4ed8; box-shadow: 0 4px 12px rgba(37, 99, 235, .14); transform: translateY(-1px); } }
+.beagu-store-rail-arrow:not(:disabled):active { transform: translateY(0) scale(.96); box-shadow: none; }
+.beagu-store-rail-arrow:disabled { border-color: #e2e8f0; background: #f7f8fa; color: #a8b6c6; cursor: default; }
+.beagu-store-rail-arrow:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+/* 가로로 스크롤할 내용이 있을 때만 화살표를 보인다. 좁은 화면(모바일)은 손가락 스와이프만. */
+.beagu-store-rail[data-store-rail-scrollable="0"] .beagu-store-rail-nav { display: none; }
+@media (max-width: 639px) { .beagu-store-rail-nav { display: none; } }
+
+.beagu-store-design-grid.beagu-store-rail-track,
+.beagu-store-bolly-grid.beagu-store-rail-track { box-sizing: border-box; display: grid; grid-auto-flow: column; grid-template-columns: none; grid-template-rows: auto; grid-auto-columns: calc(87% - 10px); gap: 12px; align-items: stretch; width: 100%; max-width: 100%; min-width: 0; margin: 0; padding: 6px 2px 16px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 2px; scrollbar-width: thin; scrollbar-color: #b9c9dc transparent; -webkit-overflow-scrolling: touch; }
+@media (min-width: 640px) { .beagu-store-design-grid.beagu-store-rail-track, .beagu-store-bolly-grid.beagu-store-rail-track { grid-auto-columns: calc((100% - 14px) / 2); gap: 14px; } }
+@media (min-width: 1024px) { .beagu-store-design-grid.beagu-store-rail-track, .beagu-store-bolly-grid.beagu-store-rail-track { grid-auto-columns: calc((100% - 28px) / 3); } }
+.beagu-store-rail-track > * { min-width: 0; scroll-snap-align: start; }
+.beagu-store-rail-track::-webkit-scrollbar { height: 6px; }
+.beagu-store-rail-track::-webkit-scrollbar-track { background: transparent; }
+.beagu-store-rail-track::-webkit-scrollbar-thumb { background: #b9c9dc; border-radius: 999px; }
+.beagu-store-rail-track::-webkit-scrollbar-thumb:hover { background: #7ea6d8; }
+.beagu-store-rail-track::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+/* 가장자리 페이드 — 더 넘길 쪽(data-can-scroll-left/right)에만. 포커스가 안에 있으면 지운다. */
+.beagu-store-rail-track[data-can-scroll-left="1"][data-can-scroll-right="1"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+.beagu-store-rail-track[data-can-scroll-left="0"][data-can-scroll-right="1"] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.beagu-store-rail-track[data-can-scroll-left="1"][data-can-scroll-right="0"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px); mask-image: linear-gradient(90deg, transparent, #000 28px); }
+.beagu-store-rail-track:is([data-can-scroll-left="1"], [data-can-scroll-right="1"]):focus-within { -webkit-mask-image: none; mask-image: none; }
+.beagu-store-rail-track:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; border-radius: 14px; }
+/* 확장 아이템 3종은 한 섹션 안에서 종류별 레일을 구분선과 여백으로 나눠 쌓는다(카드가 적은 종류도 빈 상자처럼 보이지 않게). */
+.beagu-store-extras-grid > .beagu-store-extras-group { box-sizing: border-box; gap: 0; padding: 0; }
+.beagu-store-extras-grid > .beagu-store-extras-group + .beagu-store-extras-group { padding-top: 16px; border-top: 1px solid #e3ebf6; }
+.beagu-store-extras-group .beagu-store-rail-copy .beagu-store-inventory-group-title { font-size: 16.5px; letter-spacing: -.03em; }
+/* 좁은 화면에서 넘길 카드가 없는 한 종류(비교 칸 확장권 · 볼리 질문권)는 카드가 트랙 폭을 채운다. */
+@media (max-width: 639px) {
+  .beagu-store-rail[data-store-rail-scrollable="0"] .beagu-store-design-grid.beagu-store-rail-track,
+  .beagu-store-rail[data-store-rail-scrollable="0"] .beagu-store-bolly-grid.beagu-store-rail-track { grid-auto-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beagu-store-design-grid.beagu-store-rail-track,
+  .beagu-store-bolly-grid.beagu-store-rail-track { scroll-snap-type: none; scroll-behavior: auto; }
+  .beagu-store-rail-arrow { transition: none; }
+}

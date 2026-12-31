@@ -162,7 +162,7 @@ function extractFunction(src, name) {
 {
   const KEY = '20261230-v202238p'; // v2.02.37c(배치 40차): 위젯·회원증 JS·스토어 JS·포인트 위젯 키를 올림
   const MCC = '20261230-v202238p'; // 회원증 CSS는 이번 배치에서 변경 없음
-  const SKEY = '20261230-v202238p'; // 스토어 CSS 유지
+  const SKEY = '20261231-store-rail1'; // v2.02.41 스토어 가로 레일 CSS
   const CAT = '20261228-v202233b'; // 카탈로그 유지
   const widgetPages = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + KEY));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d'));
