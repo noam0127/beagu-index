@@ -163,14 +163,6 @@
       "sort_order": 330
     },
     {
-      "id": "tip-04",
-      "kind": "tip",
-      "label": "배구지수는 결국 학교를 줄 세우는 건가요?",
-      "question": "배구지수는 결국 학교를 평가하고 줄 세우는 거 아닌가요?",
-      "pinned": false,
-      "sort_order": 340
-    },
-    {
       "id": "tip-06",
       "kind": "tip",
       "label": "모름 비율이 왜 이렇게 높아요?",
