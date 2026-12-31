@@ -125,9 +125,9 @@ check('캐시 키: 스킨 JS 20261230-v202238p(배치 44차) — index·school-q
   widget.includes("sk.src = 'js/beagu-bolly-skins-v1.js?v=20261230-v202238p'") &&
   !widget.includes('beagu-bolly-skins-v1.js?v=20261226-v202228'));
 check('캐시 키: 토스 엔진·CSS 는 변경 없음(20261228-v202233d / 20261228-v202231c)',
-  read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233d') &&
+  read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261231-btfull1') &&
   read('index.html').includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c') &&
-  widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202233d'));
+  widget.includes('/js/beagu-bolly-toss-v1.js?v=20261231-btfull1'));
 check('옛 키(33d 위젯·33b 위젯 CSS·33b 회원증 CSS·32b 스킨) 남지 않음',
   !htmlFiles.some((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261228-v202233d') || read(f).includes('js/beagu-bolly-skins-v1.js?v=20261228-v202232b')) &&
   !widget.includes('beagu-bolly-widget-v1.css?v=20261228-v202233b') &&

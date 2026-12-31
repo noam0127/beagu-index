@@ -1,0 +1,368 @@
+/* v2.02.43(2026-12-31) · 볼리 토스 풀세트 — 독립 게임 페이지(teacher-bolly-toss.html) 전용 레이아웃
+ * 석담님 지시: 「설명을 반복하지마 / 최대한 텍스트를 없애 / 직관적으로 / 화면을 많이 확보해」
+ * - 페이지를 뷰포트에 꽉 채우는 한 화면(사이트 머리글 아래 ~ 바닥)으로 두고, 상단 한 줄(≈46px)만 HUD·칩이다.
+ * - 엔진(.toss-arena)은 그대로 재사용하되, 이 페이지에서는 제목줄·말풍선·하단 HUD·다시 도전 버튼·바닥 글자를 숨긴다.
+ * - 학교 선택 · 난이도 · 트로피 · 학교 순위표는 모두 시트(dialog)로 열어 플레이 화면을 가리지 않는다.
+ * - 위젯 오버레이(compact·overlay)와 다른 화면의 .toss-arena 스타일은 건드리지 않는다(모든 규칙이 .btf 아래). */
+
+body.btf-open { overflow: hidden; }
+
+.btf {
+  position: fixed;
+  left: var(--btf-left, 0px); right: var(--btf-right, 0px); bottom: 0;
+  top: var(--btf-top, 0px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  margin: 0 !important;
+  max-width: none !important;
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
+  background: #10223d;
+  color: #e7f5ff;
+}
+.btf[hidden] { display: none !important; }
+
+/* ── 상단 한 줄 HUD + 칩 ─────────────────────────────────────────── */
+.btf-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  padding: 5px 6px;
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+}
+.btf-ico {
+  flex: none;
+  width: 34px; height: 34px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0;
+  border: 0; border-radius: 10px;
+  background: rgba(255, 255, 255, .1);
+  color: #e7f5ff;
+  font: inherit; font-size: 17px; font-weight: 800; line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.btf-ico:hover { background: rgba(255, 255, 255, .18); }
+.btf-ico:focus-visible, .btf-chip:focus-visible { outline: 3px solid #7be3ca; outline-offset: 2px; }
+.btf-hud {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 0 2px;
+  font-size: 13px; font-weight: 850;
+  white-space: nowrap;
+}
+.btf-time { color: #9fd7ff; }
+.btf-time i { font-style: normal; font-size: 10.5px; font-weight: 700; margin-left: 1px; color: #7fb0d8; }
+.btf-hits { color: #ffffff; }
+.btf-hits span { font-size: 11px; margin-right: 1px; }
+.btf-chip {
+  flex: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  height: 34px; min-width: 34px;
+  padding: 0 8px;
+  border: 0; border-radius: 10px;
+  background: rgba(255, 255, 255, .1);
+  color: #e7f5ff;
+  font: inherit; font-size: 12.5px; font-weight: 850; line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.btf-chip:hover { background: rgba(255, 255, 255, .18); }
+.btf-best { color: #ffe28a; }
+.btf-best span, .btf-school span[aria-hidden] { font-size: 12px; }
+.btf-diff[data-diff="easy"] { background: #1f7a5a; color: #f2fff9; }
+.btf-diff[data-diff="normal"] { background: #2b5ba3; color: #f3f8ff; }
+.btf-diff[data-diff="hard"] { background: #a13f3f; color: #fff4f2; }
+.btf-spacer { flex: 0 1 auto; min-width: 0; width: 0; }
+.btf-school {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: min(240px, 42vw);
+  justify-content: flex-start;
+  padding: 0 8px;
+}
+.btf-bar { justify-content: center; }
+.btf-hud { margin-right: 2px; }
+.btf-school #btfSchoolName {
+  min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-weight: 800;
+}
+.btf-school.has-school { background: rgba(123, 227, 202, .2); color: #c9fff1; }
+
+/* ── 무대: 남은 화면 전부 ────────────────────────────────────────── */
+.btf-mount {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  padding: 0 6px 6px;
+  box-sizing: border-box;
+}
+.btf-mount .toss-arena {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  border-radius: 18px;
+}
+/* 이 페이지에서는 글로 쓴 껍데기를 모두 숨긴다(위젯·오버레이 화면은 그대로). */
+.btf .toss-titlebar,
+.btf .toss-top,
+.btf .toss-bottom,
+.btf .toss-floor-label { display: none !important; }
+.btf .toss-stage { flex: 1 1 auto; }
+.btf .toss-floor {
+  left: 14px; right: 14px; bottom: 8px;
+  height: 8px;
+  border: 0; border-radius: 8px;
+  background: linear-gradient(180deg, rgba(37, 99, 235, .22), rgba(37, 99, 235, .06));
+  box-shadow: none;
+}
+.btf .toss-record { top: 12px; font-size: 13px; padding: 3px 12px; }
+.btf .toss-save { font-size: 12.5px; }
+
+/* 첫 한 번만 보이는 탭 힌트 — 볼리 옆 반투명 손가락 */
+.btf-hint {
+  position: absolute;
+  z-index: 3;
+  width: 46px; height: 46px;
+  margin: -23px 0 0 -23px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: rgba(29, 78, 216, .14);
+  border: 2px solid rgba(29, 78, 216, .42);
+  color: #1d4ed8;
+  font-size: 22px; line-height: 1;
+  pointer-events: none;
+  animation: btfHintPulse 1.1s ease-in-out infinite;
+}
+.btf-hint[hidden] { display: none; }
+@keyframes btfHintPulse {
+  0%, 100% { transform: scale(.86); opacity: .55; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+/* ── 시트(dialog) 공통 ──────────────────────────────────────────── */
+.btf-dlg {
+  width: min(560px, calc(100vw - 20px));
+  max-height: min(84dvh, 680px);
+  margin: auto;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid #456385;
+  border-radius: 20px;
+  background: #15314f;
+  color: #eef8ff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.btf-dlg::backdrop { background: rgba(5, 12, 24, .66); }
+.btf-dlg[open] { animation: btfSheetIn .18s ease-out both; }
+@keyframes btfSheetIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.btf-sheet-head {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 10px;
+}
+.btf-sheet-head h2 { margin: 0; font-size: 15px; letter-spacing: -.02em; color: #fff; }
+.btf-sheet-head button {
+  margin-left: auto;
+  width: 34px; height: 34px;
+  border: 0; border-radius: 10px;
+  background: rgba(255, 255, 255, .1); color: #e7f5ff;
+  font: inherit; font-size: 15px; font-weight: 800;
+  cursor: pointer;
+}
+.btf-sheet-head button:focus-visible { outline: 3px solid #7be3ca; outline-offset: 2px; }
+
+/* 학교 선택 시트 안의 공용 선택기(다른 게임과 같은 부품) */
+.btf-dlg .arcade-school-picker { margin: 0; }
+.btf-dlg .arcade-school-picker .beagu-survey-limit { font-size: 10.5px; }
+
+/* ── 난이도 세그먼트 ────────────────────────────────────────────── */
+.btf-seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+.btf-seg button {
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 1px solid #3f6084;
+  border-radius: 12px;
+  background: #10223d;
+  color: #cfe4f7;
+  font: inherit; font-size: 13.5px; font-weight: 850;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.btf-seg button[aria-pressed="true"], .btf-seg button[aria-selected="true"] { border-color: #7be3ca; background: #1f6f66; color: #ffffff; }
+.btf-seg button:focus-visible { outline: 3px solid #7be3ca; outline-offset: 2px; }
+.btf-seg small { display: block; margin-top: 2px; font-size: 9.5px; font-weight: 650; opacity: .8; }
+.btf-diff-note { margin: 8px 2px 0; font-size: 11px; color: #9db6d6; text-align: center; }
+
+/* ── 트로피 보관함 ──────────────────────────────────────────────── */
+.btf-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 0 0 10px; }
+.btf-tabs button {
+  min-height: 38px; border: 1px solid #3f6084; border-radius: 11px;
+  background: #10223d; color: #b9d1ea;
+  font: inherit; font-size: 12.5px; font-weight: 850; cursor: pointer;
+}
+.btf-tabs button[aria-selected="true"] { border-color: #7be3ca; background: #1f6f66; color: #fff; }
+.btf-trophy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0; padding: 0; list-style: none;
+}
+.btf-trophy-grid li {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 9px 4px;
+  border-radius: 12px;
+  background: #10223d;
+  border: 1px solid #2f4c6b;
+  text-align: center;
+  min-width: 0;
+}
+.btf-trophy-grid li b { font-size: 22px; line-height: 1.15; filter: grayscale(1); opacity: .42; }
+.btf-trophy-grid li span { font-size: 11px; font-weight: 800; color: #dbeaf9; }
+.btf-trophy-grid li small { font-size: 9.5px; color: #8fa9c6; line-height: 1.25; }
+.btf-trophy-grid li.is-on { border-color: #e3c15a; background: linear-gradient(180deg, #234468, #1a3558); }
+.btf-trophy-grid li.is-on b { filter: none; opacity: 1; }
+.btf-trophy-grid li.is-on span { color: #ffe28a; }
+.btf-trophy-count { margin: 0 0 8px; font-size: 11.5px; color: #9db6d6; text-align: center; }
+
+/* ── 학교 순위표 ────────────────────────────────────────────────── */
+.btf-rank { margin-top: 4px; }
+.btf-rank-head, .btf-rank-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  column-gap: 6px;
+}
+.btf-rank-head { padding: 0 8px 4px; font-size: 10px; font-weight: 800; color: #85a2c2; }
+.btf-rank-head span:nth-child(3), .btf-rank-head span:nth-child(4) { text-align: right; }
+.btf-rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.btf-rank-row {
+  padding: 8px;
+  border-radius: 11px;
+  background: #10223d;
+  border: 1px solid #274563;
+  font-size: 12.5px;
+}
+.btf-rank-row .r-no { font-weight: 900; color: #7be3ca; text-align: center; font-variant-numeric: tabular-nums; }
+.btf-rank-row .r-school { min-width: 0; display: flex; align-items: center; gap: 5px; }
+.btf-rank-row .r-school a, .btf-rank-row .r-school span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #eef8ff; font-weight: 800; text-decoration: none; }
+.btf-rank-row .r-school a:hover { text-decoration: underline; }
+.btf-rank-row .r-diff { font-size: 9.5px; font-weight: 850; padding: 2px 5px; border-radius: 6px; background: #24435f; color: #cfe4f7; flex: none; }
+.btf-rank-row .r-diff.easy { background: #1f7a5a; color: #f2fff9; }
+.btf-rank-row .r-diff.normal { background: #2b5ba3; color: #f3f8ff; }
+.btf-rank-row .r-diff.hard { background: #a13f3f; color: #fff4f2; }
+.btf-rank-row .r-best { font-weight: 900; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; color: #ffe28a; }
+.btf-rank-row .r-plays { font-size: 11px; color: #9db6d6; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.btf-rank-row.is-mine { border-color: #7be3ca; background: #173c5c; }
+.btf-rank-row.is-mine .r-school a, .btf-rank-row.is-mine .r-school span { color: #c9fff1; }
+.btf-rank-empty { margin: 6px 0; padding: 18px 10px; text-align: center; font-size: 12px; color: #9db6d6; border: 1px dashed #3f6084; border-radius: 12px; line-height: 1.5; }
+.btf-rank-note { margin: 9px 2px 0; font-size: 10.5px; color: #7f9ab8; text-align: center; }
+
+/* ── 종료 화면 ──────────────────────────────────────────────────── */
+.btf-end {
+  width: min(420px, calc(100vw - 24px));
+  text-align: center;
+  padding: 22px 16px 16px;
+  border-radius: 24px;
+  overflow: visible;
+}
+.btf-end-label { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .12em; color: #8fb4d8; }
+.btf-end-score { display: block; margin: 2px 0 4px; font-size: clamp(56px, 18vw, 76px); line-height: 1.05; font-weight: 900; letter-spacing: -.04em; color: #ffffff; font-variant-numeric: tabular-nums; }
+.btf-end-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 24px;
+  padding: 2px 11px;
+  border-radius: 999px;
+  font-size: 12px; font-weight: 900;
+}
+.btf-end-badge[hidden] { display: none; }
+.btf-end-badge.is-record { background: linear-gradient(180deg, #fff3c4, #ffdc7d); color: #6f4700; }
+.btf-end-badge.is-first { background: #24435f; color: #cfe4f7; }
+.btf-end-new { margin: 10px 0 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.btf-end-new:empty { display: none; }
+.btf-end-new span {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #10223d; border: 1px solid #e3c15a;
+  font-size: 12px; font-weight: 850; color: #ffe28a;
+}
+.btf-end-meta { margin: 8px 0 0; font-size: 11.5px; color: #9db6d6; }
+.btf-end-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.btf-end-actions button, .btf-end-actions a {
+  min-height: 46px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 8px 10px;
+  border: 1px solid #4c7195; border-radius: 13px;
+  background: #24435f; color: #e7f5ff;
+  font: inherit; font-size: 13.5px; font-weight: 850;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.btf-end-actions .primary { grid-column: 1 / -1; background: #7be3ca; border-color: #7be3ca; color: #12334b; font-size: 15px; }
+.btf-end-actions button:focus-visible, .btf-end-actions a:focus-visible { outline: 3px solid #7be3ca; outline-offset: 2px; }
+
+/* ── 새 트로피 토스트 ───────────────────────────────────────────── */
+.btf-toast {
+  position: fixed;
+  left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  transform: translate(-50%, 12px);
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid #e3c15a;
+  background: #14334f;
+  color: #ffe28a;
+  font-size: 12.5px; font-weight: 850;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.btf-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── 좌우 화면 ────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .btf-school { flex: 1 1 60px; max-width: none; }
+  .btf-bar { justify-content: flex-start; }
+}
+@media (min-width: 601px) {
+  .btf-bar { gap: 8px; padding: 6px 12px; }
+  .btf-ico, .btf-chip { height: 36px; }
+  .btf-ico { width: 36px; }
+  .btf-mount { padding: 0 12px 12px; }
+}
+@media (max-width: 370px) {
+  .btf-bar { gap: 3px; padding: 4px; }
+  .btf-ico { width: 30px; height: 30px; font-size: 15px; }
+  .btf-chip { height: 30px; min-width: 30px; padding: 0 6px; font-size: 11.5px; }
+  .btf-hud { font-size: 12px; gap: 4px; }
+  .btf-time i { display: none; }
+}
+@media (max-width: 600px) {
+  .btf-dlg { margin: auto 8px calc(8px + env(safe-area-inset-bottom, 0px)); max-height: 82dvh; }
+  .btf-end { margin: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btf-dlg[open] { animation: none; }
+  .btf-hint { animation: none; }
+  .btf-toast { transition: none; }
+}

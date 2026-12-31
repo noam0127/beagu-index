@@ -116,9 +116,9 @@ const llms = read('llms.txt');
   check('캐시 키 20261230-v202238p: 위젯 45 · 참여 인증 23 · 토스 3 · 자체설문 1',
     htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261230-v202238p')).length === 45 &&
     htmlFiles.filter((f) => read(f).includes('js/beagu-participation-auth-v2.js?v=20261230-v202238p')).length === 23 &&
-    htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233d')).length === 3 &&
+    htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-toss-v1.js?v=20261231-btfull1')).length === 3 &&
     read('participate.html').includes('js/beagu-self-survey-v1.js?v=20261230-v202238p') &&
-    widget.includes('/js/beagu-bolly-toss-v1.js?v=20261228-v202233d'));
+    widget.includes('/js/beagu-bolly-toss-v1.js?v=20261231-btfull1'));
 }
 
 // ── 6. 봇 방어 모듈·후보 통합 (동적 import) ───────────────────────────────────
