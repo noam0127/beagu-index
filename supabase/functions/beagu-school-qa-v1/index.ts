@@ -393,7 +393,7 @@ type QuestionLogEntry = {
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v301(2026-12-28).
 // 173회차 스테이지 경량화 — 후속 칩 행(rows)을 {id,label,question}으로 자르는 같은 보일러플레이트 301곳을 한 함수로 모은다(동작 동일).
 const chipRow = (prefix: string) => ([label, q2]: [string, string], i: number) => ({ id: `${prefix}_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) });
-const BOLLY_EDGE_VERSION = 371;
+const BOLLY_EDGE_VERSION = 372;
 const STAMP_1227 = " | 기준일: 2026-12-27 확인 | 출처: ";
 const STAMP_1228 = " | 기준일: 2026-12-28 확인 | 출처: ";
 const STAMP_1229 = " | 기준일: 2026-12-29 확인 | 출처: ";
@@ -2752,6 +2752,8 @@ function overcrowdedV2State(question: string, previousQuestion?: string | null, 
   if (CAREER_B191_FIELD_RE.test(q)) return null;
   // 205회차 🧠 배치 192 — 단위학교 현장 응답을 과밀 가산 질문으로 가로채지 않는다.
   if (CAREER_B192_FIELD_RE.test(q)) return null;
+  // 208회차 🧠 배치 193 — 단위학교 현장 응답을 과밀 가산 질문으로 가로채지 않는다.
+  if (CAREER_B193_FIELD_RE.test(q)) return null;
   const direct = CAREER_OVERCROWDED_SCHOOL_RE.test(q);
   const recentUser: string[] = [];
   if (previousQuestion && previousQuestion.trim() && previousQuestion.trim() !== q.trim()) recentUser.push(previousQuestion);
@@ -3257,6 +3259,9 @@ const CAREER_B191_FIELD_RE = /(?:학폭\s*사례\s*다수|교사를?\s*폭행하
 // 205회차 🧠 배치 192(4775..4799) 현장 표현 — 충돌 0 고유 신호만 선별(낙인·개인 평가·재식별 금지, 행동·절차 중심).
 // 4787·4784·4790·4794·4795·4783·4797·4798 상위 8건 중심. 「특수아」「문제 교사」 등 원문 표현·학생/학부모 낙인·학교 식별 표현 없음.
 const CAREER_B192_FIELD_RE = /(?:학부모의?\s*비상식적인\s*민원|학부모가?\s*주도하는\s*카톡|학부모\s*간의?\s*파벌|외국인\s*학생\s*비율|다문화\s*가정이?\s*많으나|교실\s*급식[^\n]{0,14}바퀴벌레|바퀴벌레와?\s*쥐가?\s*자주|급식실\s*지붕|초파리|이중주차를?\s*해야|주차장이\s*좁아|학부모회\s*업무를?\s*교사가?\s*거의|공개수업이\s*연\s*2회\s*실시|출산\s*및\s*고령|완전히\s*협조적|20-40대|20~40대|사회복지사가?\s*있|비교과\s*수업은?\s*연\s*1-2시간|업체\s*운영\s*운동회|학예회가?\s*생길|그린스마트가\s*예정|25학년도\s*교감\s*변경|방학\s*중\s*출근이?\s*없|시간강사를?\s*구하려고|자발적으로\s*참여하는\s*회식|갈등\s*및\s*파벌이?\s*없|운동부가?\s*2개\s*존재|연구실은?\s*한\s*개로|무선\s*청소기|1층에만\s*있으나\s*시설이?\s*좋지|종이\s*및\s*구두|늘봄\s*실무사|교육복지의\s*대부분|교육복지사는\s*교육복지|회화\s*강사|전담\s*교사는?\s*4명|특수\s*실무사|수영부|식사자리만|2학기\s*동료\s*장학|동료\s*장학\s*운영|전자칠판\s*3학급|형편이?\s*어려운\s*학생|학부모의?\s*관심이?\s*없|교사\s*화장실이?\s*없|계원\s*수|부장\s*배정\s*순환|일을\s*크게\s*만드는|학습\s*수가?\s*감소|강제적\s*분위기\s*없|복무\s*자유로움|과밀학급으로\s*인해\s*학부모\s*민원|비교과\s*수업은?\s*전혀|교실\s*청소는\s*업체|담임교사\s*업무가?\s*적|학교행사가?\s*적|초과근무에?\s*대한\s*눈치|주차난|화장실의?\s*청결과?\s*노후|정수기가\s*교무실에\s*1개|4050대부분|익명의?\s*학부모|전담교사의?\s*수업\s*시수가?\s*많이\s*줄|담임들의?\s*업무는?\s*줄어들지|TF\s*제도|6학급으로\s*규모|강한\s*영향력|특수학생\s*비율|5년\s*내\s*폐교|폐교될\s*가능성|봉투를?\s*통해\s*뽑지|특수아를?\s*배정|학급원을?\s*지정)/;
+// 208회차 🧠 배치 193(4800..4824) 현장 표현 — 충돌 0 고유 신호만 선별(낙인·개인 평가·재식별 금지, 행동·절차 중심).
+// 4805·4824·4811·4814·4804·4818·4823·4806 상위 8건 중심. 「장님」 등 은어·학생/학부모 낙인·학교 식별 표현 없음.
+const CAREER_B193_FIELD_RE = /(?:지나친\s*감시와\s*통제|반강제적\s*친목\s*활동|예산\s*품의가\s*모두\s*교사의?\s*업무로\s*전가|문제\s*학생\s*지도는\s*오로지\s*교사의?\s*책임|학부모의\s*비위를\s*맞추는\s*데\s*집중|비교과\s*및\s*공무직에\s*대한\s*우대|관리자가\s*전부\s*지정하여\s*통보|인맥을\s*다수\s*보유한\s*관리자|전입보다\s*전출이나\s*파견을\s*희망|교사들\s*간\s*수평적\s*분위기|서로\s*존중하는\s*문화|회식이나\s*배구\s*및\s*동아리는\s*완전\s*자율|다문화\s*가정이\s*매우\s*많|생활\s*지도가\s*어려움|시설\s*전반이\s*노후화|건물\s*1개\s*리모델링\s*공사|수도\s*문제로\s*화장실\s*물이\s*잘\s*안|관악부\s*있|2027년\s*그린스마트\s*사업|교사들\s*간의\s*눈치싸움|2월\s*초에\s*부장을\s*교사들이\s*직접\s*선출|2월\s*초에\s*해외여행을\s*가지\s*말라고|비행기\s*티켓을\s*이미\s*구매한\s*상황|아침\s*자습\s*시간\s*동안\s*담임에\s*대한\s*학부모의?\s*폭언\s*전화|학부모의?\s*폭언\s*전화|1회성\s*사건으로\s*녹음\s*기록|녹음\s*기록이\s*없으므로\s*혐의\s*없음|그린스마트학교로\s*인한\s*공사가\s*진행|방학\s*중\s*근무가\s*강요됨|특정\s*관리자의\s*민원에\s*대한\s*민감성|개축\s*공사가\s*진행\s*중|교과\s*자리가\s*거의\s*없|의견을\s*반영하기\s*위한\s*노력|맡겨진\s*업무를\s*수행한\s*후\s*개인\s*시간|조퇴\s*및\s*육아시간\s*등\s*복무에\s*있어\s*자유|교장\s*및\s*교감의\s*변경으로|상명하달을\s*중시|선도학교\s*및\s*체험학습을\s*적극\s*권장|장님의\s*말씀을\s*따르며|동료\s*장학을\s*시간표를\s*변경하여\s*실시|모든\s*교사가\s*참관해야|사전\s*및\s*사후\s*협의회를\s*매주)/;
 // 194회차 #2174(뮤즈 시도 전보·교류 보완119)·#2178(닷 경기 초등 전보 경력 원전 보완) — 호봉 경력과 전보 경력은 다른 시계다(hobong_vs_transfer_career_clock_guard v1).
 // 좁은 라우팅: 기간제·사립·군(복무·전역) 경력 + 호봉/전보·순위·서열·점수/경력 인정·환산·산입, 또는 폐교·정원감축 등 비정기전보 + 경력 사라짐·합산. 기존 호봉·전직·사립→공립 특채·과원 경로와 충돌 0(골든 스캔).
 const HOBONG_VS_TRANSFER_CAREER_CLOCK_RE = /^(?:(?![\s\S]*(?:공립(?:으로|에)?\s*전보\s*(?:할|가능|되)|공립으로\s*(?:갈|올|옮)\s*수|전직|중학교로|초등에서\s*중등|특채되면\s*바로|채용\s*지원|구인난|교직문화|공립이\s*사립보다|기피\s*현상|보결))(?=[\s\S]*(?:기간제|사립|(?<![가-힣])군\s*(?:경력|복무|대|필|제대|생활|출신)))(?=[\s\S]*(?:호봉|봉급|승급|전보|순위|서열|점수|경력|근속|근무\s*기간|근무\s*년수|전보년수))(?=[\s\S]*(?:인정|반영|산입|환산|합산|포함|들어|쳐|치나|쳐\s*주|계산|기산|오르|올라|쌓|시작|사라|리셋|다르|차이|같은\s*(?:건|거|가)|별개|구분|우대|가산|산정|합쳐|더해|이어|얼마나|어디|있나요|있어요|있을까|되나요|될까|인가요|않나요|아닌가요|나요|까요|죠|어때요|어떻게))|(?![\s\S]*(?:과원|누가\s*먼저|순서|희망지|정년|통폐합|지원금|IB|다행복))(?=[\s\S]*(?:폐교|정원\s*감축|비정기\s*전보|비자발적[^\n]{0,8}(?:전보|이동)))(?=[\s\S]*(?:경력|근무\s*기간|근무\s*년수|전임교))(?=[\s\S]*(?:사라|초기화|합산|합쳐|더해|전임교|이어|인정|반영|재시작|리셋))|(?![^\n]*(?:비율\s*알려|몇\s*%|퍼센트|통계표|정렬|표로\s*(?:보여|만들|정리)|순위\s*알려|명단|목록|승진|교감|교장))(?=[\s\S]*(?:호봉|봉급))(?=[\s\S]*(?:환산\s*(?:율|비율|표)|비율|%|퍼센트))(?=[\s\S]*(?:전보|순위|서열|점수|명부))(?=[\s\S]*(?:그대로|똑같|같이|전이|적용|옮겨|반영|들어가|오르|쌓|되나|인가|나요|까요|있나|있어))|(?![^\n]*(?:비율\s*알려|몇\s*%|퍼센트|통계표|정렬|표로\s*(?:보여|만들|정리)|순위\s*알려|명단|목록|승진|가산점))(?=[\s\S]*(?:주\s*(?:당\s*)?\d{1,2}\s*시간|15\s*시간\s*미만|15\s*시간\s*이상|시간\s*강사|위클래스))(?=[\s\S]*(?:호봉|봉급|승급|경력\s*(?:인정|환산|산입|반영)|환산|인정)))/u;
@@ -5328,6 +5333,9 @@ card: kc(_ZS[593]) + STAMP_1229 + _uz("AGxhdy5nby5rAHIg6rWQ7JuQAOydmCDsp4DsAJyEI
   { id: "b192_field", label: "배치 192 현장 표현(학부모 비상식적 민원·학부모 주도 카톡방·학부모 간 파벌·외국인 학생 25%·교실 급식 바퀴벌레·쥐·급식실 지붕·초파리·이중주차·학부모회 업무·공개수업 연 2회·사회복지사·연구실 1개·무선 청소기·1층에만 화장실·종이·구두 신청·늘봄 실무사·교육복지사·회화 강사·전담 4명·특수 실무사·수영부·격년 행사·형편 어려운 학생·부장 수·계원 수·특정 관리자·학습 수·병가 눈치·과밀학급 민원·업무전담팀·교실 청소 업체·초과근무 눈치·주차난·익명 민원·전담 시수 감소·TF제도·6학급·특수학생 비율·폐교·학급 배정 봉투·학급원 지정 등)",
     re: CAREER_B192_FIELD_RE,
     card: kc("배치 192 현장 표현 | 관할: 단위학교 현장 응답(주관식) — 행동·절차 중심, 개인·학생 낙인 금지 | 단계: 공감·구조적 확인 경로(2026-12-31)") },
+  { id: "b193_field", label: "배치 193 현장 표현(감시·통제·반강제 친목·예산 품의 전가·문제 학생 지도 책임·비위·비교과 우대·학년 배정 일괄 통보·인맥·전출 희망·수평적·존중·다문화·노후·리모델링·화장실 물·관악부·2027 그린스마트·눈치싸움·부장 직접 선출·해외여행 제한·비행기 티켓·폭언 전화·녹음 기록·방학 근무 강요·민감성·개축·교과 자리·의견 반영·개인 시간·육아시간 자유·교장·교감 변경·상명하달·장님·동료장학 시간표·참관·사후 협의회 등)",
+    re: CAREER_B193_FIELD_RE,
+    card: kc("배치 193 현장 표현 | 관할: 단위학교 현장 응답(주관식) — 행동·절차 중심, 개인·학생 낙인 금지 | 단계: 공감·구조적 확인 경로(2026-12-31)") },
 ];
 
 function buildBackupAssistantPrompt(question: string, context: AssistantReplyContext = {}): { system: string; user: string } {
@@ -6835,6 +6843,11 @@ function buildAssistantPrompt(
     ...(isCareerCtx && CAREER_B192_FIELD_RE.test(question) && !CAREER_HOURS_RATIO_RANGE_RE.test(question) && !CAREER_HOMEROOM_HOURS_BAND_RE.test(question)
       ? [
         "- [현장 표현 배치 192 — 4787·4784·4790·4794·4795·4783·4797·4798 상위 8건(행동·절차 중심, 개인·학생·학부모 낙인 금지)] ① 4787: 동료 분위기 양호·갈등·파벌 없음·자발 회식·방학 중 출근 없음·교감 시간강사 노력·비교과 교사·사회복지사·업무 배정 점수제(출산·고령 고려)·행정실 협조·비교과 수업 연 1-2시간·업체 운영 운동회·체험학습·수리 완료는 완충. 학부모 비상식적 민원 다수는 학부모 일반화 금지·대응 분담·관리자 1차 대응·기록·악성 민원 보호. 학부모 주도 카톡방·학부모 간 파벌은 소통 창구·수업 중 연락 기준·집단 갈등 중재. 외국인 학생 25%·다문화 가정은 가정 유형 비교 금지·통역·이중언어·한국어·학부모 소통. 교실 급식 바퀴벌레·쥐·초파리·급식실 지붕 붕괴는 위생·안전·시설과·학운위·교육지원청. 이중주차는 주차 대책. 학부모회 업무를 교사가 거의 다 함은 역할 범위·학운위·규정. 공개수업 연 2회·학예회 신설·운동부 2개는 부담 분담·횟수 조정. 그린스마트 예정·25학년도 교감 변경 예정은 임시 교실·안전·승계. ② 4784: 연구실 1개 얼음·온수 정수기·무선 청소기·전자칠판 3학급·늘봄 실무사·교육복지사·영어 회화 강사 18시간·전담 4명·특수 실무사·격년 행사·친목회 식사·동료 장학은 완충. 화장실 1층 한정·시설 나쁨·종이·구두 신청·수영부 주말 출장·공개수업·동료 장학·특수학급 2반은 절차·시설·수당·형식·지원으로(특수학급 학생 평가 금지·학군 식별 금지). ③ 4790: 강제적 분위기 없음·복무 자유·학년 배정 점수제·부장 배정 순환제는 완충. 연구실·교사 화장실 결핍·부장 수가 계원 수보다 많음·형편 어려운 학생·학부모 관심 없음·특정 관리자가 일을 크게 만드는 경향·학급 수 감소 예정은 가정·학부모 낙인 금지·관리자 인격 평가 금지·절차 기록·업무 분장 구조로. ④ 4794: 업무전담팀·비교과 수업 없음·교실 청소 업체는 완충, 병가 눈치·과밀학급 학부모 민원은 병가 권리·민원 절차·학급 편성·기록·라벨 중복 정리. ⑤ 4795: 담임 업무 적음·학교행사 적음·정수기 1개·40~50대 중심은 완충, 초과근무 눈치·주차난·화장실 청결·노후·익명 학부모 민원은 근거·보상·시설·대응 창구. ⑥ 4783: 조퇴 자유는 완충, TF제도로 전담 시수 감소·담임 업무 그대로라는 불만은 집단 비교 금지·TF 근거·업무 재배분·형평 기준·교직원회. ⑦ 4797: 복무 자유는 완충, 6학급 소규모·일부 학생·학부모 강한 영향력·특수학생 비율·5년 내 폐교 가능성은 낙인 금지·장면 중심·통합 지원·정원·교원 배치. ⑧ 4798: 복무 매우 자유는 완충, 봉투 추첨 대신 부장에게 특수교육 대상 학생 배정·학급원 지정은 학급 편성 원칙·공개·이의 절차·교직원회·중립 표현(학생 낙인 금지)."
+      ]
+      : []),
+    ...(isCareerCtx && CAREER_B193_FIELD_RE.test(question) && !CAREER_HOURS_RATIO_RANGE_RE.test(question) && !CAREER_HOMEROOM_HOURS_BAND_RE.test(question)
+      ? [
+        "- [현장 표현 배치 193 — 4805·4824·4811·4814·4804·4818·4823·4806 상위 8건(행동·절차 중심, 개인·학생·학부모 낙인 금지)] ① 4805: 지나친 감시·통제, 반강제 친목, 행사·예산 품의 전가, 문제 학생 지도 책임 전가, 관리자의 학부모 비위, 비교과·공무직 우대, 업무분장·학년 배정 일괄 통보, 교육청 인맥·해당 교사만 지적, 전출·파견 희망 다수 — 구체 사례·일시·기록·교원단체·교육지원청, 참석 자율·비용·일정, 행사 총량·예산 편성·행정 지원·교직원회, 낙인 금지·책임 분담·생활지도위원회·상담, 관리자·교사 개인 평가 금지·절차 기록, 형평·업무 분장 구조, 배정 원칙·공개·이의 절차, 전출 이유·교원 수급·저경력 배려로 나눠 안내. ② 4824: 수평적·존중·회식·배구·동아리 완전 자율은 완충, 다문화 가정 많음·생활 지도 어려움은 가정 유형·학생 일반화 금지·통역·이중언어·한국어·학부모 소통·상담 지원, 시설 노후·리모델링·화장실 물 안 나옴은 시설과·학운위·교육지원청·위생, 관악부는 지도·수당·보조 인력, 2027 그린스마트 예정은 안전·임시 교실·일정. ③ 4811: 눈치싸움, 전교직원이 피하는 학생(낙인 금지·행동·안전 경계·상담·분리지도), 2월 초 부장 직접 선출 지시(인사 절차·의견 수렴·교직원회), 2월 초 해외여행 제한(연가·41조·제한 근거·사전 공지), 이미 구매한 비행기 티켓 갈등 주의(개인 일정 비식별). ④ 4814: 학부모 폭언 전화·교권 침해 위원회(행위 중심·기록·교육활동침해 신고·교원단체), 녹음 기록 없어 혐의 없음(증거·기록·사후 절차), 과밀학급 민원(학급 편성·분담·관리자 1차 대응), 그린스마트 공사(안전·임시 교실). ⑤ 4804: 방학 중 근무 강요(근거·순번·수당·대체휴무), 민원·관리자 민감(분담·기록·보호), 시설 결핍(시설과·학운위·교육지원청), 개축 공사(안전·임시 교실), 「교과 자리」 뜻 되묻기, 과밀 학급(학급 편성). ⑥ 4818: 의견 반영 노력·업무 후 개인 시간·조퇴·육아시간 자유는 완충, 유지 여부·구체 사례·다른 축 되묻기·학교 전체 일반화 금지. ⑦ 4823: 교장·교감 변경으로 분위기 변화 예상(관리자 교체·승계), 상명하달·선도학교·체험학습 권장(의사결정 구조·사업 식별 주의), 「장님」은 교장(님) 줄임 현장 은어로 읽고 관리자 평가 절제. ⑧ 4806: 동료장학 시간표 변경·모든 교사 참관·매주 사전·사후 협의회(수업 결손·참관 강제·협의 시간 부담·형식 조정)."
       ]
       : []),
     ...(isCareerCtx && CAREER_B191_FIELD_RE.test(question) && !CAREER_HOURS_RATIO_RANGE_RE.test(question) && !CAREER_HOMEROOM_HOURS_BAND_RE.test(question)
@@ -10860,7 +10873,7 @@ function careerMustSaySentences(question: string, previousQuestion: string | nul
     }
   }
   // 139회차 🧠 배치 141 현장 표현.
-  if ((CAREER_B141_FIELD_RE.test(q) || CAREER_B182_FIELD_RE.test(q) || CAREER_B183_FIELD_RE.test(q) || CAREER_B184_FIELD_RE.test(q) || CAREER_B185_FIELD_RE.test(q) || CAREER_B186_FIELD_RE.test(q) || CAREER_B187_FIELD_RE.test(q) || CAREER_B188_FIELD_RE.test(q) || CAREER_B189_FIELD_RE.test(q) || CAREER_B190_FIELD_RE.test(q) || CAREER_B191_FIELD_RE.test(q) || CAREER_B192_FIELD_RE.test(q)) && !CAREER_HOURS_RATIO_RANGE_RE.test(q) && !CAREER_HOMEROOM_HOURS_BAND_RE.test(q)) {
+  if ((CAREER_B141_FIELD_RE.test(q) || CAREER_B182_FIELD_RE.test(q) || CAREER_B183_FIELD_RE.test(q) || CAREER_B184_FIELD_RE.test(q) || CAREER_B185_FIELD_RE.test(q) || CAREER_B186_FIELD_RE.test(q) || CAREER_B187_FIELD_RE.test(q) || CAREER_B188_FIELD_RE.test(q) || CAREER_B189_FIELD_RE.test(q) || CAREER_B190_FIELD_RE.test(q) || CAREER_B191_FIELD_RE.test(q) || CAREER_B192_FIELD_RE.test(q) || CAREER_B193_FIELD_RE.test(q)) && !CAREER_HOURS_RATIO_RANGE_RE.test(q) && !CAREER_HOMEROOM_HOURS_BAND_RE.test(q)) {
     if (/(?:월권|특정\s*학부모|학부모[^.?!\n]{0,12}(?:영향력|영향을?\s*미치)|퇴임한?\s*교장|학부모\s*기자단)/.test(q) && !/(?:학운위|학교운영위원회|학부모회|회의록|의사결정\s*구조|관리자\s*대응)/.test(text)) {
       adds.push("학부모 영향력·월권은 의사결정 구조·학교운영위원회·학부모회 규정·회의록·관리자 대응을 확인하고 교원단체·교육지원청 상담으로 이어 가 보세요 — 학부모 기자단은 활동 범위·출입·촬영 동의를 확인해 보세요.");
     }
@@ -11705,6 +11718,22 @@ function careerMustSaySentences(question: string, previousQuestion: string | nul
       }
       if (/(?:봉투를?\s*통해\s*뽑지|특수아를?\s*배정|학급원을?\s*지정)/.test(q)) {
         adds.push("복무가 매우 자유롭다는 점은 완충 신호로 인정해 주세요. 학급 배정 때 학급을 봉투로 뽑지 않고 부장들에게 특수교육 대상 학생을 배정하려 학급원을 지정했다는 응답은 학급 편성 원칙·추첨·공개·이의 절차·교직원회·교장 결재 근거로 확인해 보세요. 「특수아」라는 표현은 특수교육 대상 학생으로 중립적으로 읽고 학생 낙인은 하지 말아 주세요 — 통합학급 지원·인력도 함께 확인해 보세요.");
+      }
+    }
+    // 208회차 🧠 배치 193(4800..4824) 현장 표현 mustSay — 상위 8건(4805·4824·4811·4814·4804·4818·4823·4806) 선별 반영.
+    // 낙인·개인 평가·재식별 금지, 행동·절차 중심. 원문·교사 실명·학교 식별 표현 없음.
+    if (CAREER_B193_FIELD_RE.test(q)) {
+      if (/(?:지나친\s*감시와\s*통제|반강제적\s*친목\s*활동|예산\s*품의가\s*모두|문제\s*학생\s*지도는\s*오로지|비위를\s*맞추는\s*데\s*집중|비교과\s*및\s*공무직에\s*대한\s*우대|관리자가\s*전부\s*지정하여\s*통보|인맥을\s*다수\s*보유한\s*관리자|전입보다\s*전출이나\s*파견을\s*희망)/.test(q)) {
+        adds.push("교사에 대한 지나친 감시와 통제 욕구가 있다는 응답은 의도를 단정하지 말고 구체 사례·일시·기록·교원단체·교육지원청 상담으로, 반강제적 친목 활동은 참석 자율·비용·일정으로, 행사·예산 품의 전가는 행사 총량·예산 편성·행정 지원·교직원회로, 문제 학생 지도 책임 전가는 학생을 낙인찍지 말고 책임 분담·생활지도위원회·상담 지원으로 다뤄 보세요. 관리자의 학부모 비위·교육청 인맥·해당 교사만 지적은 관리자·교사 개인을 평가하지 말고 구체 장면·발언·절차 기록으로, 비교과·공무직 우대는 집단 비교 대신 형평·업무 분장 구조로, 업무분장·학년 배정 일괄 통보는 배정 원칙·공개·이의 절차·교직원회로, 전출·파견 희망이 많아 저경력이 많다는 응답은 연차 집단을 일반화하지 말고 전출 이유·교원 수급·저경력 배려로 살펴보세요.");
+      }
+      if (/(?:수평적\s*분위기|서로\s*존중하는\s*문화|완전\s*자율|다문화\s*가정이\s*매우|생활\s*지도가\s*어려움|시설\s*전반이\s*노후화|리모델링\s*공사|화장실\s*물이\s*잘|관악부|2027년\s*그린스마트)/.test(q)) {
+        adds.push("교사들 간 수평적 분위기·서로 존중하는 문화·회식이나 배구 및 동아리의 완전 자율은 완충 신호로 인정해 주세요. 다문화 가정이 매우 많고 생활 지도가 어렵다는 응답은 가정 유형·학생을 일반화하지 말고 통역·이중언어·한국어 교육·학부모 소통·기초학력·상담 지원으로, 시설 전반 노후·리모델링 공사·수도 문제로 화장실 물이 잘 안 나오는 것은 시설과·학운위·교육지원청·위생 문제로, 관악부는 지도·출장·수당·보조 인력으로, 2027년 그린스마트사업 예정은 안전·임시 교실·일정으로 확인해 보세요.");
+      }
+      if (/(?:눈치싸움|직접\s*선출|해외여행을\s*가지\s*말라고|비행기\s*티켓|폭언\s*전화|녹음\s*기록|혐의\s*없음|그린스마트학교로\s*인한\s*공사가\s*진행)/.test(q)) {
+        adds.push("교사들 간 눈치싸움은 구체 사례·관계·업무 배분으로, 「전교직원이 피하는 학생」은 학생을 낙인찍지 말고 행동·안전 경계·상담·분리지도로, 2월 초 부장을 교사들이 직접 선출하도록 한 지시는 인사 절차·의견 수렴·교직원회로, 2월 초 해외여행 제한은 방학 중 연가·41조·제한 근거·사전 공지로, 이미 구매한 비행기 티켓 갈등은 개인 일정·비용을 특정하지 말고 안내해 주세요. 아침 자습 시간 학부모의 폭언 전화·교권 침해로 연 위원회는 학부모 집단을 일반화하지 말고 행위 중심·기록·교육활동침해 신고·교원단체로, 1회성 사건이라 녹음 기록이 없어 혐의 없음으로 결론 난 절차는 증거·기록의 중요성과 사후 대응 절차로, 과밀학급으로 인한 학부모 민원은 학급 편성·대응 분담·관리자 1차 대응으로, 그린스마트학교 공사 진행은 안전·임시 교실·일정으로 나눠 보세요.");
+      }
+      if (/(?:방학\s*중\s*근무가\s*강요됨|민원에\s*대한\s*민감성|개축\s*공사가\s*진행|교과\s*자리가\s*거의|의견을\s*반영하기\s*위한\s*노력|개인\s*시간|육아시간\s*등\s*복무에\s*있어\s*자유|교장\s*및\s*교감의\s*변경|상명하달을\s*중시|장님의\s*말씀|동료\s*장학을\s*시간표를\s*변경|모든\s*교사가\s*참관|사전\s*및\s*사후\s*협의회를\s*매주)/.test(q)) {
+        adds.push("방학 중 근무가 강요된다면 근무 명령의 근거·순번·수당·대체휴무·교직원회를 확인하고, 특정 관리자의 민원에 대한 민감성이 높다는 응답은 관리자 개인을 평가하지 말고 민원 분담·1차 대응·기록·보호 절차로, 주차장·엘리베이터·강당·학년 연구실이 없는 시설 결핍과 개축 공사 중은 시설과·학운위·교육지원청·안전·임시 교실로, 「교과 자리」는 뜻이 모호하니 어떤 자리인지 되물어 확인해 주세요. 교직원 의견을 반영하려는 노력·맡겨진 업무를 수행한 후 개인 시간·조퇴 및 육아시간 등 복무 자유는 완충 신호로 인정하되 제도로 유지되는지·다른 축을 되묻고 학교 전체를 일반화하지 말아 주세요. 교장·교감 변경으로 분위기 변화가 예상되고 상명하달·선도학교·체험학습 권장이 있다는 응답은 관리자 교체·승계·의사결정 구조·사업 식별 주의로, 「장님」은 교장(님)의 줄임 현장 은어로 읽고 관리자 평가는 절제해 주세요. 동료장학을 시간표를 변경해 실시하고 모든 교사가 참관하며 사전·사후 협의회를 매주 30분에서 1시간 한다면 수업 결손·참관 강제·협의 시간 부담을 형식 조정·분담으로 다뤄 보세요.");
       }
     }
     // 204회차 🧠 배치 191(4750..4774) 현장 표현 mustSay — 상위 8건(4756·4771·4763·4774·4769·4752·4772·4768) 선별 반영.
@@ -21098,6 +21127,43 @@ function careerCounselFollowUps(question: string, previousQuestion?: string | nu
     else if (/봉투를?\s*통해\s*뽑지|특수아를?\s*배정|학급원을?\s*지정/.test(question)) rows = [b192_class_assignment_envelope, b192_special_child_assign_word, b192_class_assignment_objection, b192_six_class_small_school];
     return rows.slice(0, 4).map(chipRow("b192"));
   }
+  // 208회차 🧠 배치 193(4800..4824) 후속 칩 — 상위 8건(4805·4824·4811·4814·4804·4818·4823·4806) 선별(고유 문구로만 한정, 기존 배치 칩을 덮지 않음).
+  if (CAREER_B193_FIELD_RE.test(question)) {
+    const b193_monitor_control: [string, string] = ["'지나친 감시와 통제' 구체 사례·기록", "'교사에 대한 지나친 감시와 통제 욕구'는 어떻게 기록하고 어디에 알리나요?"];
+    const b193_forced_club: [string, string] = ["'반강제적 친목 활동' 참석 자율", "'반강제적 친목 활동이 다수'일 때 참석 자율을 어떻게 지키나요?"];
+    const b193_budget_chores: [string, string] = ["'행사·예산 품의 전가' 행사 총량·교직원회", "'행사 및 예산 품의가 모두 교사 업무로 전가'될 때 무엇부터 조정하나요?"];
+    const b193_grade_assign_diktat: [string, string] = ["'업무분장·학년 배정 일괄 통보' 이의 절차", "'업무 분장 및 학년 배정을 관리자가 전부 지정해 통보'할 때 이의는 어떻게 제기하나요?"];
+    const b193_horizontal_culture: [string, string] = ["'수평적·서로 존중' 완충 확인", "'교사들 간 수평적 분위기·서로 존중하는 문화'는 완충으로 봐도 되나요?"];
+    const b193_multicultural_ratio: [string, string] = ["'다문화 가정 매우 많음' 일반화 금지", "'다문화 가정이 매우 많고 생활 지도가 어려움'은 어떻게 다뤄야 하나요?"];
+    const b193_old_building_water: [string, string] = ["'시설 노후·화장실 물 안 나옴' 요청", "'시설 전반이 노후하고 화장실 물이 잘 안 나옴'은 어디에 요청하나요?"];
+    const b193_greensmart_2027: [string, string] = ["'2027 그린스마트 예정' 준비", "'2027년 그린스마트사업 예정'일 때 무엇을 준비하나요?"];
+    const b193_eye_war: [string, string] = ["'교사들 간 눈치싸움' 다루기", "'교사들 간의 눈치싸움'은 어떻게 다뤄야 하나요?"];
+    const b193_bujang_election: [string, string] = ["'2월 초 부장 직접 선출' 인사 절차", "'2월 초에 부장을 교사들이 직접 선출하도록 지시'한 것은 어떤 절차로 다뤄야 하나요?"];
+    const b193_overseas_travel_ban: [string, string] = ["'2월 초 해외여행 제한' 근거", "'2월 초 해외여행을 가지 말라고 제한'할 때 근거는 무엇을 확인하나요?"];
+    const b193_ticket: [string, string] = ["'이미 구매한 비행기 티켓' 갈등 주의", "'이미 구매한 비행기 티켓' 갈등 주의 지시는 어떻게 읽나요?"];
+    const b193_parent_phone_abuse: [string, string] = ["'학부모 폭언 전화' 교권 절차", "'아침 자습 시간 담임에 대한 학부모의 폭언 전화'는 어떻게 기록하고 신고하나요?"];
+    const b193_no_recording: [string, string] = ["'녹음 기록 없어 혐의 없음' 증거·기록", "'녹음 기록이 없어 혐의 없음으로 결론'났다면 무엇을 준비하나요?"];
+    const b193_overcrowded_complaint: [string, string] = ["'과밀학급 학부모 민원' 대응 절차", "'과밀학급으로 인한 학부모 민원'은 어떻게 다뤄야 하나요?"];
+    const b193_greensmart_now: [string, string] = ["'그린스마트 공사 진행' 안전·임시 교실", "'그린스마트학교 공사가 진행 중'일 때 무엇을 확인하나요?"];
+    const b193_vacation_work: [string, string] = ["'방학 중 근무 강요' 근거·보상", "'방학 중 근무가 강요'될 때 근거와 보상은 어떻게 확인하나요?"];
+    const b193_no_facility: [string, string] = ["'주차장·엘리베이터·강당·연구실 없음' 요청", "'주차장·엘리베이터·강당·학년 연구실이 없음'은 어디에 요청하나요?"];
+    const b193_principal_sensitive: [string, string] = ["'특정 관리자 민원 민감성' 기록", "'특정 관리자의 민원에 대한 민감성이 높음'은 어떻게 기록하나요?"];
+    const b193_gyogwa_jari: [string, string] = ["'교과 자리' 뜻 확인", "'교과 자리가 거의 없음'은 무슨 뜻인가요?"];
+    const b193_buffer_4818: [string, string] = ["'의견 반영 노력·복무 자유' 완충 확인", "'의견을 반영하기 위한 노력·업무 후 개인 시간·육아시간 자유'는 완충인가요?"];
+    const b193_principal_change: [string, string] = ["'교장·교감 변경 예상' 승계 준비", "'교장 및 교감의 변경'으로 분위기가 크게 변할 때 무엇을 준비하나요?"];
+    const b193_sangmyeong: [string, string] = ["'상명하달·선도학교·체험학습 권장' 구조", "'상명하달을 중시하며 선도학교·체험학습을 적극 권장'은 어떻게 읽나요?"];
+    const b193_dongnyo_janghak: [string, string] = ["'동료장학 시간표 변경·전원 참관' 부담", "'동료장학 시간표 변경·모든 교사 참관·매주 협의회' 부담은 어떻게 조정하나요?"];
+    let rows: Array<[string, string]> = [b193_monitor_control, b193_forced_club, b193_budget_chores, b193_grade_assign_diktat];
+    if (/지나친\s*감시|반강제적\s*친목|예산\s*품의|문제\s*학생\s*지도|비위|비교과\s*및\s*공무직|전부\s*지정|인맥|전입보다\s*전출/.test(question)) rows = [b193_monitor_control, b193_forced_club, b193_budget_chores, b193_grade_assign_diktat];
+    else if (/수평적\s*분위기|서로\s*존중하는\s*문화|완전\s*자율|다문화\s*가정이\s*매우|생활\s*지도가\s*어려움|시설\s*전반이\s*노후화|리모델링|화장실\s*물이\s*잘|관악부|2027년\s*그린스마트/.test(question)) rows = [b193_horizontal_culture, b193_multicultural_ratio, b193_old_building_water, b193_greensmart_2027];
+    else if (/눈치싸움|직접\s*선출|해외여행을\s*가지\s*말라고|비행기\s*티켓|폭언\s*전화|녹음\s*기록|혐의\s*없음|그린스마트학교로\s*인한\s*공사가\s*진행/.test(question)) rows = [b193_eye_war, b193_bujang_election, b193_overseas_travel_ban, b193_ticket];
+    else if (/방학\s*중\s*근무가\s*강요됨|민원에\s*대한\s*민감성|개축\s*공사가\s*진행|교과\s*자리가\s*거의|의견을\s*반영하기\s*위한\s*노력|개인\s*시간|육아시간\s*등\s*복무에\s*있어\s*자유|교장\s*및\s*교감의\s*변경|상명하달을\s*중시|장님의\s*말씀|동료\s*장학을\s*시간표를\s*변경|모든\s*교사가\s*참관|사전\s*및\s*사후\s*협의회를\s*매주/.test(question)) rows = [b193_vacation_work, b193_no_facility, b193_gyogwa_jari, b193_principal_sensitive];
+    if (/폭언\s*전화|녹음\s*기록|혐의\s*없음|그린스마트학교로\s*인한\s*공사가\s*진행|과밀학급으로\s*인한\s*학부모\s*민원/.test(question)) rows = [b193_parent_phone_abuse, b193_no_recording, b193_overcrowded_complaint, b193_greensmart_now];
+    else if (/의견을\s*반영하기\s*위한\s*노력|개인\s*시간|육아시간\s*등\s*복무에\s*있어\s*자유/.test(question)) rows = [b193_buffer_4818, b193_horizontal_culture, b193_vacation_work, b193_eye_war];
+    else if (/교장\s*및\s*교감의\s*변경|상명하달을\s*중시|장님의\s*말씀/.test(question)) rows = [b193_principal_change, b193_sangmyeong, b193_eye_war, b193_vacation_work];
+    else if (/동료\s*장학을\s*시간표를\s*변경|모든\s*교사가\s*참관|사전\s*및\s*사후\s*협의회를\s*매주/.test(question)) rows = [b193_dongnyo_janghak, b193_eye_war, b193_sangmyeong, b193_vacation_work];
+    return rows.slice(0, 4).map(chipRow("b193"));
+  }
   // 204회차 🧠 배치 191(4750..4774) 후속 칩 — 상위 8건(4756·4771·4763·4774·4769·4752·4772·4768) 선별(고유 문구로만 한정, 기존 배치 칩을 덮지 않음).
   if (CAREER_B191_FIELD_RE.test(question)) {
     const b191_child_protection_report_police_assault: [string, string] = ["'아동학대 신고·교사 폭행' 교권 절차", "'교사를 아동학대로 신고한 학부모'와 '교사를 폭행하는 학생'은 어떤 절차로 대응하나요?"];
@@ -26884,6 +26950,7 @@ function matchTeacherSupport(question: string, previousQuestion?: string | null)
   if (CAREER_B190_FIELD_RE.test(q)) return "career";
   if (CAREER_B191_FIELD_RE.test(q)) return "career";
   if (CAREER_B192_FIELD_RE.test(q)) return "career";
+  if (CAREER_B193_FIELD_RE.test(q)) return "career";
   if (MIXED_QUESTION_DUAL_INTENT_RE.test(q) || TRANSFER_TIMING_ONLY_RE.test(q) || isSpousePublicRelocationTransferQuestion(q)) return "career";
   if (CAREER_PROVENANCE_RE.test(q)) return "career";
   if (CAREER_FEB_PREKICKOFF_RE.test(q)) return "career";
@@ -28663,13 +28730,23 @@ const SIDO_DOMAIN_2026_SI_SHORT_FULL: Record<string, string> = {
   서울: "서울특별시", 부산: "부산광역시", 대구: "대구광역시", 인천: "인천광역시",
   대전: "대전광역시", 울산: "울산광역시", 세종: "세종특별자치시",
 };
+// 208회차 — 「서울시교육청」처럼 시·도명+교육청 표기도 해당 시·도의 지역(시·도) 단위 지수로 읽는다
+//   (교육지원청·시군구 질문은 detectSidoDomain2026Intent에서 계속 제외 — 시·도교육청은 시·도 관할 지역 단위로만 읽는다).
+const SIDO_DOMAIN_2026_OFFICE_RE = /(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주|전라북도|전라남도|경상북도|경상남도|충청북도|충청남도)(?:특별시|광역시|특별자치시|특별자치도|도|시)?\s*교육청/gu;
+const SIDO_DOMAIN_2026_OFFICE_FULL: Record<string, string> = {
+  서울: "서울특별시", 부산: "부산광역시", 대구: "대구광역시", 인천: "인천광역시", 광주: "광주광역시", 대전: "대전광역시", 울산: "울산광역시",
+  세종: "세종특별자치시", 경기: "경기도", 강원: "강원특별자치도", 충북: "충청북도", 충남: "충청남도", 전북: "전라북도", 전남: "전라남도",
+  경북: "경상북도", 경남: "경상남도", 제주: "제주특별자치도",
+  전라북도: "전라북도", 전라남도: "전라남도", 경상북도: "경상북도", 경상남도: "경상남도", 충청북도: "충청북도", 충청남도: "충청남도",
+};
 function sidoDomain2026SidoMentions(q: string): Array<{ sidoStandard?: string; sidoName?: string; sigungu?: string | null }> {
   const read = (text: string) => (parseRegionMentions(text) as Array<{ sidoStandard?: string; sidoName?: string; sigungu?: string | null }>)
     .filter((r) => !r.sigungu);
   const direct = read(q);
   if (direct.length > 0) return direct;
   const normalized = q.replace(SIDO_DOMAIN_2026_SI_SHORT_RE, (m, g1: string) => SIDO_DOMAIN_2026_SI_SHORT_FULL[g1] ?? m);
-  return normalized === q ? direct : read(normalized);
+  const withOffice = normalized.replace(SIDO_DOMAIN_2026_OFFICE_RE, (m, g1: string) => SIDO_DOMAIN_2026_OFFICE_FULL[g1] ?? m);
+  return withOffice === q ? direct : read(withOffice);
 }
 
 function detectSidoDomain2026Intent(question: string): SidoDomain2026Intent | null {
@@ -28980,6 +29057,69 @@ function buildNoResultNonParticipationReply(
   lines.push("");
   lines.push("아직 참여하지 않았다면 「2026 조사 참여 안내」에서 참여 방법을 확인할 수 있어요.");
   return lines.join("\n");
+}
+
+// 208회차 #2392(닷) — 같은 해(동시점) 관계와 다음 해 예측은 서로 다른 대상·시점·분모의 분석이고,
+//   조사 응답은 「알고 있다」는 인지 응답이지 실제 교권침해 발생·연가·병가·퇴직 행정 기록이 아니다.
+//   참고구간이 0을 포함한 결과를 「관계 없음 확정」으로 설명하지 않는다(한도 미차감, 결정적 문장).
+const SAME_NEXT_YEAR_PAIR_RE = /(?:(?:같은\s*해|동일\s*해|동시점|당해)[^.?!\n]{0,40}(?:다음\s*해|내년|이듬해)|(?:다음\s*해|내년|이듬해)[^.?!\n]{0,40}(?:같은\s*해|동시점|당해))/u;
+const SAME_NEXT_TOPIC_RE = /(?:교권\s*침해|교육활동\s*침해|간식비|회비\s*(?:강제|의무)|의무적으로\s*걷|강제로\s*걷|사례(?:를)?\s*알고|인지\s*응답)/u;
+const SAME_NEXT_PRED_RE = /(?:관계|상관|예측|영향|늘어|늘어나|많아|많아지|줄어|병가를?\s*내|병가가?\s*(?:더|늘|많)|퇴직(?:이|을|률|하|할)|확실|모순|이상하|말이\s*(?:안|되지))/u;
+const SICK_RETIRE_RE = /(?:병가|퇴직|연가)/u;
+const AWARENESS_RECORD_RE = /(?=[\s\S]*(?:교권\s*침해|교육활동\s*침해))(?=[\s\S]*(?:병가|퇴직|사례|연가))(?=[\s\S]*(?:실제|행정\s*기록|사실\s*확인|병가율|퇴직률|기록))/u;
+const CI_ZERO_RE = /(?=[\s\S]*(?:참고\s*구간|신뢰\s*구간))(?=[\s\S]*(?:0\s*(?:을|이)\s*포함|영\s*(?:을|이)?\s*포함))(?=[\s\S]*(?:관계|병가|퇴직|교권|간식비|예측))/u;
+function isSameYearNextYearPredictionQuestion(question: string): boolean {
+  const q = String(question ?? "").replace(/\s+/g, " ").trim();
+  if (!q || q.length > 300) return false;
+  if (/규모\s*보정|차이의\s*신뢰\s*구간|탐색\s*구간/.test(q)) return false;
+  if (CI_ZERO_RE.test(q)) return true;
+  if (AWARENESS_RECORD_RE.test(q) && /(?:인가요|맞나요|건가요|인지|뜻|의미|같|볼\s*수|아닌|여부|\?|？)/.test(q)) return true;
+  if (SAME_NEXT_YEAR_PAIR_RE.test(q) && (SAME_NEXT_TOPIC_RE.test(q) || SAME_NEXT_PRED_RE.test(q) || /(?:관련|확실)/.test(q))) return true;
+  if (SAME_NEXT_TOPIC_RE.test(q) && SICK_RETIRE_RE.test(q) && SAME_NEXT_PRED_RE.test(q)) return true;
+  return false;
+}
+function buildSameYearNextYearPredictionReply(): { text: string; chips: Array<{ id: string; label: string; question: string }> } {
+  const text = [
+    "그 관계는 조사할 수 있지만, 같은 해에 본 관계와 다음 해를 예측한 분석은 서로 다른 대상·시점·분모를 쓰는 별개의 분석이에요 — 한쪽 결과가 있다고 다른 쪽이 없어서 모순인 것은 아니에요.",
+    "· 같은 해(동시점) 분석 — 그 해 학교들 사이에서 「간식비를 의무적으로 걷는 학교」와 「교권침해 관련 병가·퇴직 사례를 알고 있다는 응답」이 함께 나타나는지 본 거예요. 같은 해 같은 학교 집단을 비교한 관계라서, 다음 해에 실제로 병가가 더 늘어난다는 예측치가 아니에요.\n· 다음 해 예측 분석 — 앞선 해 학교의 특성이 그다음 해 「알고 있다」는 응답과 이어지는지 해마다 같은 학교를 따라가며 본 거예요. 대상 학교도 시점도 달라서 같은 해 결과를 다음 해 예측으로 바꿔 읽을 수 없어요.\n· 조사 응답은 「그런 사례를 알고 있다」는 인지 응답이에요 — 실제 교권침해가 몇 건이었는지, 연가·병가·퇴직을 실제로 얼마나 썼는지 적힌 행정 기록이 아니에요. 「안다」는 답을 실제 병가율·퇴직률이나 개별 위험·학교별 결과로 바꿔 말하지 않아요.\n· 참고구간이 0을 포함한다고 해서 「관계가 없다」고 확정한 것은 아니에요 — 확인된 범위가 넓어 방향을 단정하기 어렵다는 뜻이지, 관계가 없다고 결론 낸 것이 아니에요.\n· 원인도 아니에요 — 간식비를 걷는다는 점이 병가·퇴직을 만들었다고 말할 수 없어요. 함께 나타났다는 관계 이상으로 읽지 않아요.",
+    "다음 해에 실제 병가·퇴직이 더 늘어나는지 확인하려면 해마다 같은 학교를 비교하고 실제 병가·퇴직 기록까지 함께 봐야 해요. 아직 공개되지 않은 연구 결과의 수치와 표본 수는 안내하지 않아요.",
+  ].join("\n\n");
+  const chips = [
+    { id: "syny_diff", label: "같은 해 관계와 다음 해 예측 차이", question: "같은 해 관계와 다음 해 예측은 어떻게 다른가요?" },
+    { id: "syny_aware", label: "사례 인지 응답은 실제 병가율인가요?", question: "교권침해로 병가·퇴직한 사례를 알고 있다는 응답이 실제 병가율인가요?" },
+    { id: "syny_ci", label: "참고구간 0 포함은 관계없음 확정?", question: "참고구간이 0을 포함하면 관계없다는 뜻인가요?" },
+    { id: "syny_record", label: "교권침해 병가·퇴직은 실제 기록인가요?", question: "교권침해 병가·퇴직 수치가 실제 행정 기록인가요?" },
+  ];
+  return { text, chips };
+}
+
+// 208회차 #2395(닷) — 재외한국학교 전체 기관 수·초등 과정 학교 수·조사 참여 학교 수는 서로 다른 분모다.
+//   응답자가 초등 과정 교사인지 확인되지 않은 기록을 초등 교직문화 참여율로 단정하지 않고,
+//   국내 17개 시·도 전국 평균과 재외학교 별도 권역은 구분한다(파견·초빙 제도 질문은 기존 안내 유지, 한도 미차감).
+const OVERSEAS_KOREAN_SCHOOL_RE = /(?:재외\s*한국\s*학교|재외한국학교|재외\s*국민\s*교육|재외국민교육)/u;
+const OVERSEAS_KOREAN_SCHOOL_STAT_RE = /(?:참여|참여율|참여했|조사|설문|통계|기관|학교\s*수|몇\s*(?:곳|개|교)|초등\s*과정|초등부|비교|평균|권역|분모|응답|배구지수|명부|목록|수치|숫자)/u;
+const OVERSEAS_KOREAN_SCHOOL_DISPATCH_RE = /(?:파견|초빙|고용\s*휴직|고용휴직|가산점|복귀|원소속|자격|선발|추천|기간|연장|봉급|월급|처우|유학|WFK|국립국제교육원)/u;
+function isOverseasKoreanSchoolStatQuestion(question: string): boolean {
+  const q = String(question ?? "").replace(/\s+/g, " ").trim();
+  if (!q || q.length > 300) return false;
+  if (!OVERSEAS_KOREAN_SCHOOL_RE.test(q)) return false;
+  if (!OVERSEAS_KOREAN_SCHOOL_STAT_RE.test(q)) return false;
+  if (OVERSEAS_KOREAN_SCHOOL_DISPATCH_RE.test(q)) return false;
+  return true;
+}
+function buildOverseasKoreanSchoolStatReply(): { text: string; chips: Array<{ id: string; label: string; question: string }> } {
+  const text = [
+    "재외한국학교는 초·중·고 과정이 함께 운영되는 곳도 있어요. 조사에 참여한 기관이 확인되더라도 응답하신 선생님이 초등 과정 소속인지, 해당 연도에 초등 과정이 있었는지 먼저 확인해야 합니다. 국내 초등학교와 비교할 때는 재외한국학교를 따로 살펴보는 편이 정확해요.",
+    "· 분모가 서로 달라요 — 재외한국학교 전체 기관 수, 그중 초등 과정이 있는 학교 수, 실제 조사 기록이 확인된 기관 수는 각각 다른 분모예요. 이 셋을 섞어 참여율을 계산하지 않아요.\n· 초·중·고가 함께 운영되는 기관이 있어서 전체 기관 수와 초등 과정이 있는 학교 수는 같지 않아요. 초등 과정이 없던 해도 있어서 연도마다 초등 과정 유무를 확인해야 해요.\n· 기록이 확인된 기관 수는 그 해 공개 목록에서 조사 흔적이 확인된 수예요. 응답자가 초등 과정 교사인지 확인되지 않은 기록을 초등 교직문화 참여율로 단정하지 않고, 어느 해 목록에서 확인되지 않는다고 해서 그 해에 참여하지 않았다고 단정하지도 않아요.\n· 연도별 학교 명부가 달라서 어느 해 명부를 다른 해의 분모로 그대로 쓰지 않아요.\n· 국내 17개 시·도 전국 평균과 재외한국학교는 별도 권역이에요 — 국내 평균에 재외한국학교 수치를 합산하거나 국내 학교와 1:1로 비교하지 않아요.",
+    "공개 승인이 확인된 연도·기관 수만 분모와 함께 안내하고, 공개 전 조사 숫자는 답변에 쓰지 않아요.",
+  ].join("\n\n");
+  const chips = [
+    { id: "ovs_count", label: "재외한국학교 초등 과정 학교 수", question: "재외한국학교 초등 과정이 있는 학교는 몇 곳인가요?" },
+    { id: "ovs_rate", label: "재외한국학교 조사 참여율", question: "재외한국학교 조사 참여율이 얼마인가요?" },
+    { id: "ovs_compare", label: "국내 17개 시도와 비교할 수 있나요?", question: "재외한국학교 통계는 국내 17개 시도 평균이랑 비교할 수 있나요?" },
+    { id: "ovs_dispatch", label: "재외한국학교 파견 교사 자격", question: "재외한국학교 파견 교사 자격은 어떻게 되나요?" },
+  ];
+  return { text, chips };
 }
 
 function isSurvey2026PeriodQuestion(question: string): boolean {
@@ -31764,6 +31904,54 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       remaining: surveyItemsUsage?.remaining ?? null,
       limit: dailyLimit,
       resets_at: surveyItemsUsage?.resets_at ?? null,
+    });
+  }
+  // 208회차 #2392(닷) — 같은 해 관계와 다음 해 예측 구분·인지 응답 vs 실제 행정 기록·참고구간 0 포함(한도 미차감).
+  if (isSameYearNextYearPredictionQuestion(question)) {
+    const synyUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+    const synyReply = buildSameYearNextYearPredictionReply();
+    logEvent("same_year_next_year_guide");
+    await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+    return jsonResponse(200, {
+      status: "service_answer",
+      intent: "service_faq",
+      title: "같은 해 관계와 다음 해 예측 · 인지 응답 구분",
+      answer: synyReply.text,
+      message: synyReply.text,
+      assistant_reply: synyReply.text,
+      reply_source: "fixed",
+      answer_text_source: "template",
+      answer_links: buildSiteAnswerLinks({ intent: "service_faq", question }),
+      follow_ups: synyReply.chips,
+      ...basePayload,
+      ai_level: aiLevel,
+      remaining: synyUsage?.remaining ?? null,
+      limit: dailyLimit,
+      resets_at: synyUsage?.resets_at ?? null,
+    });
+  }
+  // 208회차 #2395(닷) — 재외한국학교 기관 수·초등 과정 학교 수·조사 참여 기관 수 구분(한도 미차감).
+  if (isOverseasKoreanSchoolStatQuestion(question)) {
+    const ovsUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+    const ovsReply = buildOverseasKoreanSchoolStatReply();
+    logEvent("overseas_korean_school_stat_guide");
+    await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+    return jsonResponse(200, {
+      status: "service_answer",
+      intent: "service_faq",
+      title: "재외한국학교 — 기관 수·초등 과정·조사 참여 구분",
+      answer: ovsReply.text,
+      message: ovsReply.text,
+      assistant_reply: ovsReply.text,
+      reply_source: "fixed",
+      answer_text_source: "template",
+      answer_links: buildSiteAnswerLinks({ intent: "service_faq", question }),
+      follow_ups: ovsReply.chips,
+      ...basePayload,
+      ai_level: aiLevel,
+      remaining: ovsUsage?.remaining ?? null,
+      limit: dailyLimit,
+      resets_at: ovsUsage?.resets_at ?? null,
     });
   }
   // 207회차 #2376(닷) — 공개된 조사 결과 없음과 설문 미참여 구분(한도 미차감).

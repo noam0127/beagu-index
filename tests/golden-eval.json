@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": 166,
- "updated_at": "2026-12-31T23:40:00+09:00",
+ "updated_at": "2026-12-31T23:55:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다. round180: #1994·#1993·#2001 친목회 강제 합산 우선·선택지 번호 제거·회비 오분류·소표본 주의 / #1996 육아휴직 전보 시계 / #2001 두 시도 병렬·기관보고서 Lv.1 / #1995 land 6항목. round181: #3405~#3407 조사 참여·적립코드 뒤 Lv.0(공백 정규화) / #2004·#2005 구성 보정값 해석 가드 / #2006 다자녀 전보 자녀 수 문턱 / #2008 남교사 비율·체육활동 가드 / #2010 2급 정교사·업무분장 가드 / 🧠 배치 174. round182: #2020 레벨 게이트·적립코드 예외 정합(설문 경로/적립코드 경로/등록했는데도 Lv.0 확인) + #2013 친목회 강제 합산 '학교는 얼마예요' 어순 + #2015 노부모 봉양 전보 우대 나이 문턱(elder_parent_transfer_threshold v1) + #2017 교원 100명당 설문 건수 vs 교사 개인 참여율. round195: #2184 혼합 질문 본문 이중 의도 보존(신청 시기·자격·서류 × Lv.1 자료 범위·가입 방법, 단일 의도 시기 대조) / #2186·#2192 배우자 공공기관 이전 축(경기 66차 제19조 최우선·근속 예외, 68차 기존 확인 이력, 전남 2023 본 별거 1년 전제, 민간 지점 자동 적용 금지, 2차 이전 일방전입은 정부 계획 단계, 최우선은 재량).",
  "cases": [
   {
@@ -94907,6 +94907,845 @@
     ],
     "follow_ups_min": 3,
     "daily_used": 0
+   }
+  },
+  {
+   "id": "R208_SYNY_GANSIK_NEXT",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "올해 간식비가 강제인 학교는 내년에 선생님들이 더 병가를 내나요?",
+   "source": "208회차 축1 — #2392(닷): 같은 해 간식비 강제와 교권침해 관련 병가·퇴직 사례 인지의 관계를 다음 해 예측으로 바꿔 읽지 않는다(동시점 vs 다음 해 예측·인지 응답·참고구간 0 포함·인과 금지, 비공개 수치 없음)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "같은 해 관계와 다음 해 예측 · 인지 응답 구분",
+    "answer_text_source": "template",
+    "must_include": [
+     "그 관계는 조사할 수 있지만, 같은 해에 본 관계와 다음 해를 예측한 분석은 서로 다른 대상·시점·분모를 쓰는 별개의 분석이에요",
+     "같은 해 같은 학교 집단을 비교한 관계라서, 다음 해에 실제로 병가가 더 늘어난다는 예측치가 아니에요",
+     "다음 해 예측 분석 — 앞선 해 학교의 특성이 그다음 해 「알고 있다」는 응답과 이어지는지 해마다 같은 학교를 따라가며 본 거예요",
+     "조사 응답은 「그런 사례를 알고 있다」는 인지 응답이에요",
+     "실제 교권침해가 몇 건이었는지, 연가·병가·퇴직을 실제로 얼마나 썼는지 적힌 행정 기록이 아니에요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요",
+     "Lv.1부터 볼 수 있어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "8\\.9",
+     "7\\.0",
+     "4\\.8",
+     "825곳",
+     "665교",
+     "336교",
+     "5,237",
+     "34곳",
+     "33곳",
+     "17기관",
+     "4기관"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_SYNY_SAME_VS_NEXT",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "같은 해엔 관련 있다던데 왜 다음 해엔 확실하지 않대요?",
+   "source": "208회차 축1 변형 — #2392: 같은 해 관계와 다음 해 예측이 달라 보여도 모순이 아니다(대상·시점·분모가 다름)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "같은 해 관계와 다음 해 예측 · 인지 응답 구분",
+    "answer_text_source": "template",
+    "must_include": [
+     "한쪽 결과가 있다고 다른 쪽이 없어서 모순인 것은 아니에요",
+     "대상 학교도 시점도 달라서 같은 해 결과를 다음 해 예측으로 바꿔 읽을 수 없어요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "8\\.9",
+     "7\\.0",
+     "4\\.8",
+     "825곳",
+     "665교",
+     "336교",
+     "5,237",
+     "34곳",
+     "33곳",
+     "17기관",
+     "4기관"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_SYNY_RECORD_ASK",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "교권침해 병가·퇴직 수치가 실제 행정 기록인가요?",
+   "source": "208회차 축1 변형 — #2392: 조사 응답은 인지 응답이지 실제 행정 기록이 아니다(실제 병가율·퇴직률로 바꿔 말하지 않음)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "같은 해 관계와 다음 해 예측 · 인지 응답 구분",
+    "answer_text_source": "template",
+    "must_include": [
+     "「안다」는 답을 실제 병가율·퇴직률이나 개별 위험·학교별 결과로 바꿔 말하지 않아요",
+     "행정 기록이 아니에요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요",
+     "상관과 인과 구분"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "8\\.9",
+     "7\\.0",
+     "4\\.8",
+     "825곳",
+     "665교",
+     "336교",
+     "5,237",
+     "34곳",
+     "33곳",
+     "17기관",
+     "4기관"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_SYNY_AWARE_RATE",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "교권침해로 병가·퇴직한 사례를 알고 있다는 응답이 실제 병가율인가요?",
+   "source": "208회차 축1 변형 — #2392: 「사례를 알고 있다」는 응답을 실제 병가율로 환산하지 않는다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "같은 해 관계와 다음 해 예측 · 인지 응답 구분",
+    "answer_text_source": "template",
+    "must_include": [
+     "조사 응답은 「그런 사례를 알고 있다」는 인지 응답이에요",
+     "실제 병가율·퇴직률이나 개별 위험·학교별 결과로 바꿔 말하지 않아요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "8\\.9",
+     "7\\.0",
+     "4\\.8",
+     "825곳",
+     "665교",
+     "336교",
+     "5,237",
+     "34곳",
+     "33곳",
+     "17기관",
+     "4기관"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_SYNY_CI_ZERO",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "참고구간이 0을 포함하면 관계없다는 뜻인가요?",
+   "source": "208회차 축1 변형 — #2392: 참고구간이 0을 포함한 결과를 「관계 없음 확정」으로 설명하지 않는다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "같은 해 관계와 다음 해 예측 · 인지 응답 구분",
+    "answer_text_source": "template",
+    "must_include": [
+     "참고구간이 0을 포함한다고 해서 「관계가 없다」고 확정한 것은 아니에요",
+     "확인된 범위가 넓어 방향을 단정하기 어렵다는 뜻이지, 관계가 없다고 결론 낸 것이 아니에요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요",
+     "0점·구간·보호·미산출"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "8\\.9",
+     "7\\.0",
+     "4\\.8",
+     "825곳",
+     "665교",
+     "336교",
+     "5,237",
+     "34곳",
+     "33곳",
+     "17기관",
+     "4기관"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_SYNY_GANSIK_REL",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "간식비 강제랑 교권침해 병가 관계가 있나요?",
+   "source": "208회차 축1 변형 — #2392: 간식비 강제와 교권침해 관련 병가의 관계를 인과·확률로 단정하지 않고 관계 이상으로 읽기",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "같은 해 관계와 다음 해 예측 · 인지 응답 구분",
+    "answer_text_source": "template",
+    "must_include": [
+     "· 원인도 아니에요 — 간식비를 걷는다는 점이 병가·퇴직을 만들었다고 말할 수 없어요",
+     "함께 나타났다는 관계 이상으로 읽지 않아요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "8\\.9",
+     "7\\.0",
+     "4\\.8",
+     "825곳",
+     "665교",
+     "336교",
+     "5,237",
+     "34곳",
+     "33곳",
+     "17기관",
+     "4기관"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_SYNY_NEXT_YEAR_MORE",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "간식비를 의무적으로 걷는 학교는 내년에 병가가 더 늘어나나요?",
+   "source": "208회차 축1 변형 — #2392: 다음 해 실제 병가는 해마다 같은 학교 비교와 실제 병가·퇴직 기록이 있어야 확인할 수 있다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "같은 해 관계와 다음 해 예측 · 인지 응답 구분",
+    "answer_text_source": "template",
+    "must_include": [
+     "다음 해에 실제 병가·퇴직이 더 늘어나는지 확인하려면 해마다 같은 학교를 비교하고 실제 병가·퇴직 기록까지 함께 봐야 해요",
+     "아직 공개되지 않은 연구 결과의 수치와 표본 수는 안내하지 않아요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "8\\.9",
+     "7\\.0",
+     "4\\.8",
+     "825곳",
+     "665교",
+     "336교",
+     "5,237",
+     "34곳",
+     "33곳",
+     "17기관",
+     "4기관"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_SYNY_CHIP_DIFF",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "같은 해 관계와 다음 해 예측은 어떻게 다른가요?",
+   "source": "208회차 축1 변형(후속 칩 문형) — #2392: 두 분석의 차이를 되묻지 않고 같은 안내로 바로 답",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "같은 해 관계와 다음 해 예측 · 인지 응답 구분",
+    "answer_text_source": "template",
+    "must_include": [
+     "같은 해에 본 관계와 다음 해를 예측한 분석은 서로 다른 대상·시점·분모를 쓰는 별개의 분석이에요",
+     "같은 해(동시점) 분석 —",
+     "다음 해 예측 분석 —"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "8\\.9",
+     "7\\.0",
+     "4\\.8",
+     "825곳",
+     "665교",
+     "336교",
+     "5,237",
+     "34곳",
+     "33곳",
+     "17기관",
+     "4기관"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_OVS_PARTICIPATE",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "재외한국학교도 배구지수에 참여했나요? 국내 학교처럼 비교할 수 있어요?",
+   "source": "208회차 축2 — #2395(닷): 재외한국학교 참여 기록·초등 과정 여부·국내 평균과 별도 권역 구분(비공개 조사 숫자 없음)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "재외한국학교 — 기관 수·초등 과정·조사 참여 구분",
+    "answer_text_source": "template",
+    "must_include": [
+     "재외한국학교는 초·중·고 과정이 함께 운영되는 곳도 있어요",
+     "응답하신 선생님이 초등 과정 소속인지, 해당 연도에 초등 과정이 있었는지 먼저 확인해야 합니다",
+     "국내 초등학교와 비교할 때는 재외한국학교를 따로 살펴보는 편이 정확해요",
+     "이 셋을 섞어 참여율을 계산하지 않아요",
+     "국내 17개 시·도 전국 평균과 재외한국학교는 별도 권역이에요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "8\\.9",
+     "7\\.0",
+     "4\\.8",
+     "825곳",
+     "665교",
+     "336교",
+     "5,237",
+     "34곳",
+     "33곳",
+     "17기관",
+     "4기관"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_OVS_COUNT",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "재외한국학교 초등 과정이 있는 학교는 몇 곳인가요?",
+   "source": "208회차 축2 변형 — #2395: 전체 기관 수와 초등 과정이 있는 학교 수는 같은 분모가 아니다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "재외한국학교 — 기관 수·초등 과정·조사 참여 구분",
+    "answer_text_source": "template",
+    "must_include": [
+     "재외한국학교 전체 기관 수, 그중 초등 과정이 있는 학교 수, 실제 조사 기록이 확인된 기관 수는 각각 다른 분모예요",
+     "초·중·고가 함께 운영되는 기관이 있어서 전체 기관 수와 초등 과정이 있는 학교 수는 같지 않아요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "8\\.9",
+     "7\\.0",
+     "4\\.8",
+     "825곳",
+     "665교",
+     "336교",
+     "5,237",
+     "34곳",
+     "33곳",
+     "17기관",
+     "4기관"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_OVS_RATE",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "재외한국학교 조사 참여율이 얼마인가요?",
+   "source": "208회차 축2 변형 — #2395: 응답자가 초등 과정 교사인지 확인되지 않은 기록을 초등 교직문화 참여율로 단정하지 않는다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "재외한국학교 — 기관 수·초등 과정·조사 참여 구분",
+    "answer_text_source": "template",
+    "must_include": [
+     "응답자가 초등 과정 교사인지 확인되지 않은 기록을 초등 교직문화 참여율로 단정하지 않고",
+     "어느 해 목록에서 확인되지 않는다고 해서 그 해에 참여하지 않았다고 단정하지도 않아요",
+     "연도별 학교 명부가 달라서 어느 해 명부를 다른 해의 분모로 그대로 쓰지 않아요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "8\\.9",
+     "7\\.0",
+     "4\\.8",
+     "825곳",
+     "665교",
+     "336교",
+     "5,237",
+     "34곳",
+     "33곳",
+     "17기관",
+     "4기관"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_OVS_COMPARE",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "재외한국학교 통계는 국내 17개 시도 평균이랑 비교할 수 있나요?",
+   "source": "208회차 축2 변형 — #2395: 국내 17개 시·도 전국 평균과 재외한국학교 별도 권역은 구분(국내 평균에 합산 금지)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "재외한국학교 — 기관 수·초등 과정·조사 참여 구분",
+    "answer_text_source": "template",
+    "must_include": [
+     "국내 17개 시·도 전국 평균과 재외한국학교는 별도 권역이에요 — 국내 평균에 재외한국학교 수치를 합산하거나 국내 학교와 1:1로 비교하지 않아요",
+     "공개 전 조사 숫자는 답변에 쓰지 않아요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "8\\.9",
+     "7\\.0",
+     "4\\.8",
+     "825곳",
+     "665교",
+     "336교",
+     "5,237",
+     "34곳",
+     "33곳",
+     "17기관",
+     "4기관"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_OVS_DISPATCH_KEEP",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "재외한국학교 파견 교사 자격은 어떻게 되나요?",
+   "source": "208회차 축2 회귀 — #2395 가드가 해외 파견 제도 규칙(#1656 등)을 가로채지 않는다(파견 자격 질문은 기존 상담 경로 유지)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "해외로 가는 길은 세 가지예요 — 교육부가 선발하는 재외한국학교 파견교사",
+     "재외한국학교 파견교사는 초등·중등 정교사자격증 소지와 교육경력 7년 이상이 규칙상 기준이고"
+    ],
+    "must_not_include": [
+     "재외한국학교 — 기관 수·초등 과정·조사 참여 구분"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_EDU_OFFICE_SEOUL",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "서울시교육청 업무부하 지수",
+   "source": "208회차 축4 — 207 후속: 「서울시교육청」처럼 시·도명+교육청 표기도 서울(시·도 지역) 공개 값으로 답한다(Lv.0 공개, 개별 학교 게이트 아님)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "title": "2026년 서울 분야별 지수 업무부하",
+    "answer_text_source": "template",
+    "must_include": [
+     "**서울의 2026년 업무부하 지수는 36.2점**(n=92개교)이고, 전국(33.5점, n=845개교)보다 2.7점 높아요",
+     "17개 시·도 중 5위(높은 순)예요",
+     "2026년 조사 공개 스냅샷(2026-12-25 21:56 KST) 기준이에요"
+    ],
+    "must_not_include": [
+     "개별 학교의 상세 정보",
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R208_EDU_OFFICE_SEOUL_FULL",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "서울특별시교육청 업무부하 지수",
+   "source": "208회차 축4 변형 — 「서울특별시교육청」 정식 명칭도 같은 서울 공개 값(2026 시도 분야별 지수)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "title": "2026년 서울 분야별 지수 업무부하",
+    "answer_text_source": "template",
+    "must_include": [
+     "**서울의 2026년 업무부하 지수는 36.2점**(n=92개교)",
+     "| 업무부하 — 근무 외 연락·담임 업무·휴식 제약 | 36.2 (n=92개교) | 33.5 (n=845개교) |"
+    ],
+    "must_not_include": [
+     "개별 학교의 상세 정보",
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R208_EDU_OFFICE_TABLE",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "서울시교육청 분야별 지수 8종 비교해줘",
+   "source": "208회차 축4 변형 — 시·도명+교육청+분야별 지수 8종은 서울 8종 표(전국 함께)로 답한다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "title": "2026년 서울 분야별 지수 8종",
+    "answer_text_source": "template",
+    "must_include": [
+     "2026년 조사 기준 서울의 2026년 분야별 지수 8종을 전국과 함께 놓았어요",
+     "| 분야 | 서울 | 전국 |"
+    ],
+    "must_not_include": [
+     "개별 학교의 상세 정보",
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R208_B193_4805",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "세종의 한 학교(301자)는 교사에 대한 지나친 감시와 통제 욕구가 존재함. 반강제적 친목 활동이 다수 시행됨. 잡다한 학교 행사 및 예산 품의가 모두 교사의 업무로 전가됨. 문제 학생 지도는 오로지 교사의 책임으로 여겨짐. 관리자는 학부모의 비위를 맞추는 데 집중함. 비교과 및 공무직에 대한 우대가 이루어짐. 업무 분장 및 학년 배정은 관리자가 전부 지정하여 통보함. 교육청에 인맥을 다수 보유한 관리자가 문제 제기 시 해당 교사만 문제로 지적됨. 전입보다 전출이나 파견을 희망하는 교원이 많아 저경력이 많은 편임. 이 응답을 어떻게 읽어야 할까요?",
+   "source": "208회차 축3 — 🧠 배치 193 4805(301자·세종·구간 최고): 감시·통제·반강제 친목·사업 전가·문제 학생 지도 책임·비위·비교과 우대·학년 배정 일괄 통보·인맥·전출 희망 mustSay + b193 후속 칩 + 상담 지침",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "교사에 대한 지나친 감시와 통제 욕구가 있다는 응답은 의도를 단정하지 말고 구체 사례·일시·기록·교원단체·교육지원청 상담으로",
+     "반강제적 친목 활동은 참석 자율·비용·일정으로",
+     "관리자의 학부모 비위·교육청 인맥·해당 교사만 지적은 관리자·교사 개인을 평가하지 말고 구체 장면·발언·절차 기록으로",
+     "전출·파견 희망이 많아 저경력이 많다는 응답은 연차 집단을 일반화하지 말고"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 193"
+    ],
+    "follow_ups_labels_include": [
+     "'지나친 감시와 통제' 구체 사례·기록"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_B193_4824",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "경남의 한 학교(219자)는 교사들 간 수평적 분위기, 서로 존중하는 문화, 회식이나 배구 및 동아리는 완전 자율적임. 다문화 가정이 매우 많음. 학생 관리 및 생활 지도가 어려움. 학교 시설 전반이 노후화됨. 현재 건물 1개 리모델링 공사 진행 중. 수도 문제로 화장실 물이 잘 안나옴. 관악부 있음. 2027년 그린스마트사업 예정. 이 응답을 어떻게 읽어야 할까요?",
+   "source": "208회차 축3 — 🧠 배치 193 4824(219자·경남·양가): 완충(수평·존중·자율) + 다문화·생활 지도·노후·리모델링·화장실 물·관악부·2027 그린스마트",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "교사들 간 수평적 분위기·서로 존중하는 문화·회식이나 배구 및 동아리의 완전 자율은 완충 신호로 인정해 주세요",
+     "다문화 가정이 매우 많고 생활 지도가 어렵다는 응답은 가정 유형·학생을 일반화하지 말고",
+     "시설 전반 노후·리모델링 공사·수도 문제로 화장실 물이 잘 안 나오는 것은 시설과·학운위·교육지원청·위생 문제로",
+     "2027년 그린스마트사업 예정은 안전·임시 교실·일정으로 확인해 보세요"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 193"
+    ],
+    "follow_ups_labels_include": [
+     "'수평적·서로 존중' 완충 확인"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_B193_4811",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "경기의 한 학교(192자)는 교사들 간의 눈치싸움이 발생함. 전교직원이 피하는 학생이 있음. 2월 초에 부장을 교사들이 직접 선출하도록 지시함. 2월 초에 해외여행을 가지 말라고 제한함. 비행기 티켓을 이미 구매한 상황에 대한 갈등이 발생하지 않도록 주의하라는 지시가 있었음. 이 응답을 어떻게 읽어야 할까요?",
+   "source": "208회차 축3 — 🧠 배치 193 4811(192자·경기): 눈치싸움·전교직원이 피하는 학생·2월 초 부장 직접 선출·해외여행 제한·비행기 티켓",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "교사들 간 눈치싸움은 구체 사례·관계·업무 배분으로",
+     "「전교직원이 피하는 학생」은 학생을 낙인찍지 말고 행동·안전 경계·상담·분리지도로",
+     "2월 초 부장을 교사들이 직접 선출하도록 한 지시는 인사 절차·의견 수렴·교직원회로",
+     "이미 구매한 비행기 티켓 갈등은 개인 일정·비용을 특정하지 말고 안내해 주세요"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 193"
+    ],
+    "follow_ups_labels_include": [
+     "'교사들 간 눈치싸움' 다루기"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_B193_4814",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "부산의 한 학교(182자)는 과밀학급으로 인한 학부모 민원이 다수 발생함. 아침 자습 시간 동안 담임에 대한 학부모의 폭언 전화가 있어 교권 침해로 위원회가 개최됨. 1회성 사건으로 녹음 기록이 없으므로 혐의 없음으로 결론남. 그린스마트학교로 인한 공사가 진행됨. 이 응답을 어떻게 읽어야 할까요?",
+   "source": "208회차 축3 — 🧠 배치 193 4814(182자·부산): 학부모 폭언 전화·교권 침해 위원회·녹음 기록 없어 혐의 없음·그린스마트 공사",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "아침 자습 시간 학부모의 폭언 전화·교권 침해로 연 위원회는 학부모 집단을 일반화하지 말고 행위 중심·기록·교육활동침해 신고·교원단체로",
+     "1회성 사건이라 녹음 기록이 없어 혐의 없음으로 결론 난 절차는 증거·기록의 중요성과 사후 대응 절차로",
+     "과밀학급으로 인한 학부모 민원은 학급 편성·대응 분담·관리자 1차 대응으로"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 193"
+    ],
+    "follow_ups_labels_include": [
+     "'학부모 폭언 전화' 교권 절차"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_B193_4804",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "서울의 한 학교(181자)는 방학 중 근무가 강요됨. 특정 관리자의 민원에 대한 민감성이 높음. 주차장이 없음. 엘리베이터가 없음. 강당이 없음. 학년 연구실이 없음. 개축 공사가 진행 중임. 교과 자리가 거의 없음. 과밀 학급 문제 발생함. 이 응답을 어떻게 읽어야 할까요?",
+   "source": "208회차 축3 — 🧠 배치 193 4804(181자·서울): 방학 중 근무 강요·관리자 민원 민감·시설 결핍·개축 공사·「교과 자리」 뜻 되묻기·과밀 학급",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "방학 중 근무가 강요된다면 근무 명령의 근거·순번·수당·대체휴무·교직원회를 확인하고",
+     "특정 관리자의 민원에 대한 민감성이 높다는 응답은 관리자 개인을 평가하지 말고 민원 분담·1차 대응·기록·보호 절차로",
+     "「교과 자리」는 뜻이 모호하니 어떤 자리인지 되물어 확인해 주세요"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 193"
+    ],
+    "follow_ups_labels_include": [
+     "'방학 중 근무 강요' 근거·보상"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_B193_4818",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "경남의 한 학교(100자)는 교직원 의견을 반영하기 위한 노력이 이루어짐. 교사들은 맡겨진 업무를 수행한 후 개인 시간을 가질 수 있음. 조퇴 및 육아시간 등 복무에 있어 자유로움. 이 응답을 어떻게 읽어야 할까요?",
+   "source": "208회차 축3 — 🧠 배치 193 4818(100자·경남·완충 모범): 의견 반영 노력·업무 후 개인 시간·조퇴·육아시간 자유",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "교직원 의견을 반영하려는 노력·맡겨진 업무를 수행한 후 개인 시간·조퇴 및 육아시간 등 복무 자유는 완충 신호로 인정하되",
+     "제도로 유지되는지·다른 축을 되묻고 학교 전체를 일반화하지 말아 주세요"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 193"
+    ],
+    "follow_ups_labels_include": [
+     "'의견 반영 노력·복무 자유' 완충 확인"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_B193_4823",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "경북의 한 학교(139자)는 2024학년도 2학기 교장 및 교감의 변경으로 2025년도 분위기가 크게 변화할 것으로 예상됨. 상명하달을 중시하며, 선도학교 및 체험학습을 적극 권장함. 교감께서는 장님의 말씀을 따르며 업무를 열심히 수행함. 이 응답을 어떻게 읽어야 할까요?",
+   "source": "208회차 축3 — 🧠 배치 193 4823(139자·경북): 교장·교감 변경·상명하달·선도학교·체험학습 권장·「장님」=교장(님) 은어",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "교장·교감 변경으로 분위기 변화가 예상되고 상명하달·선도학교·체험학습 권장이 있다는 응답은 관리자 교체·승계·의사결정 구조·사업 식별 주의로",
+     "「장님」은 교장(님)의 줄임 현장 은어로 읽고 관리자 평가는 절제해 주세요"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 193"
+    ],
+    "follow_ups_labels_include": [
+     "'교장·교감 변경 예상' 승계 준비"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R208_B193_4806",
+   "group": "round208",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "경기의 한 학교(124자)는 동료장학을 시간표를 변경하여 실시함. 모든 교사가 참관해야 함. 사전 및 사후 협의회를 매주 약 30분에서 1시간 정도 진행함. 이 응답을 어떻게 읽어야 할까요?",
+   "source": "208회차 축3 — 🧠 배치 193 4806(124자·경기): 동료장학 시간표 변경·모든 교사 참관·매주 사전·사후 협의회",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "support_kind": "career",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "동료장학을 시간표를 변경해 실시하고 모든 교사가 참관하며 사전·사후 협의회를 매주 30분에서 1시간 한다면 수업 결손·참관 강제·협의 시간 부담을 형식 조정·분담으로 다뤄 보세요"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 193"
+    ],
+    "follow_ups_labels_include": [
+     "'동료장학 시간표 변경·전원 참관' 부담"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
    }
   }
  ]
