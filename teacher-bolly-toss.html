@@ -3,9 +3,9 @@
 <head><meta name="color-scheme" content="only light">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#142841">
+<meta name="theme-color" content="#10223d">
 <title>볼리 토스 — 떨어지는 볼리 띄우기 | 배구지수</title>
-<meta name="description" content="떨어지는 볼리를 쳐서 계속 띄우는 Lv.2 전용 미니게임 볼리 토스. 10초를 넘기면 배구공을 받아요.">
+<meta name="description" content="떨어지는 볼리를 쳐서 계속 띄우는 Lv.2 전용 미니게임 볼리 토스. 학교를 고르고 난이도를 정해 도전하고, 우리 학교 순위표와 트로피를 모아 보세요.">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
 <link rel="stylesheet" href="styles/beagu-loading-v1.css?v=20261118-rolling1">
@@ -20,6 +20,8 @@
 <link rel="stylesheet" href="styles/beagu-clean-v1.css?v=130">
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=1110-court">
 <link rel="stylesheet" href="styles/beagu-bolly-toss-v1.css?v=20261228-v202231c">
+<link rel="stylesheet" href="styles/beagu-bolly-toss-full-v1.css?v=20261231-btfull1">
+<link rel="stylesheet" href="styles/arcade-school-picker-v1.css?v=20261218-entry1">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
 <script defer src="js/beagu-pocket-court-v2.js?v=20261227-v202228l"></script>
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261226-v202220">
@@ -27,50 +29,20 @@
 <script defer src="js/beagu-communication-court-v11406.js?v=20261227-v202228m"></script>
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;min-height:100%}
-body{margin:0;background:#10223d;color:#f6fbff;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-.bolly-toss-shell{max-width:820px;margin:0 auto;padding:12px 12px 28px}
-.bolly-toss-head{text-align:center;margin:8px 0 12px}
-.bolly-toss-head h1{margin:0 0 6px;font-size:clamp(22px,5vw,30px);letter-spacing:-.04em}
-.bolly-toss-head p{margin:0;font-size:13px;line-height:1.6;color:#c6d8ee}
-.bolly-toss-play{padding:10px 12px 14px;border:1px solid #456385;border-radius:18px;background:#15314f;box-shadow:0 12px 32px rgba(0,0,0,.22)}
-.bolly-toss-mount .toss-arena{max-width:720px;height:clamp(430px,64dvh,600px);margin:0 auto}
-.bolly-toss-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px}
-.bolly-toss-actions a,.bolly-toss-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid #557996;background:#24435f;color:#e7f8fb;text-decoration:none;font:inherit;font-size:14px;font-weight:850;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.bolly-toss-actions button.primary{background:#7be3ca;border-color:#7be3ca;color:#12334b}
-.bolly-toss-actions a:hover,.bolly-toss-actions button:hover{filter:brightness(1.08)}
-.bolly-toss-actions a:focus-visible,.bolly-toss-actions button:focus-visible{outline:3px solid #7eb7ff;outline-offset:2px}
-.bolly-toss-note{margin:12px 0 0;text-align:center;font-size:12px;line-height:1.6;color:#9db6d6}
-.bolly-toss-lv2-gate{max-width:820px;margin:36px auto;padding:28px 22px;text-align:center;border:1px solid #4e708e;border-radius:18px;background:#1d3d5b;color:#f6fbff}
-.bolly-toss-lv2-gate h1{font-size:22px;margin:0 0 12px}
-.bolly-toss-lv2-gate p{font-size:14px;line-height:1.6;color:#d6e7f8;margin:0 0 16px}
-.bolly-toss-lv2-gate .bolly-toss-levels{display:inline-block;padding:11px 18px;border-radius:10px;background:#7be3ca;color:#12334b;font-weight:800;text-decoration:none}
-.bolly-toss-inline-auth{display:grid;gap:8px;max-width:340px;margin:16px auto 0;text-align:left}
+html,body{margin:0;width:100%;min-height:100%;background:#10223d}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#f6fbff}
+#teacher-bolly-toss-lv2-gate[hidden],#teacher-bolly-toss-protected[hidden]{display:none!important}
+.bolly-toss-lv2-gate{max-width:420px;margin:36px auto;padding:24px 18px;text-align:center;border:1px solid #4e708e;border-radius:18px;background:#1d3d5b;color:#f6fbff}
+.bolly-toss-lv2-gate h1{font-size:20px;margin:0 0 10px}
+.bolly-toss-lv2-gate p{font-size:13.5px;line-height:1.55;color:#d6e7f8;margin:0 0 14px}
+.bolly-toss-lv2-gate .bolly-toss-levels{display:inline-block;padding:11px 18px;border-radius:10px;background:#7be3ca;color:#12334b;font-weight:800;font-size:13.5px;text-decoration:none}
+.bolly-toss-inline-auth{display:grid;gap:8px;max-width:320px;margin:16px auto 0;text-align:left}
 .bolly-toss-inline-auth label{font-size:12px;font-weight:800;color:#e1f4ff}
-.bolly-toss-inline-auth input{min-width:0;width:100%;padding:11px 12px;border:1px solid #7a9ec1;border-radius:10px;background:#10223d;color:#f6fbff;font:inherit;font-size:16px}
+.bolly-toss-inline-auth input{min-width:0;width:100%;padding:11px 12px;border:1px solid #7a9ec1;border-radius:10px;background:#10223d;color:#f6fbff;font:inherit;font-size:16px;box-sizing:border-box}
 .bolly-toss-inline-auth input:focus-visible{outline:3px solid #85e9dc;outline-offset:2px}
 .bolly-toss-inline-auth button{min-height:44px;padding:10px 14px;border:0;border-radius:10px;background:#7be3ca;color:#12334b;font:inherit;font-size:14px;font-weight:850;cursor:pointer}
 .bolly-toss-inline-auth button:disabled{opacity:.55;cursor:default}
 .bolly-toss-inline-auth [data-game-lv2-message]{margin:0;min-height:18px;font-size:12px;line-height:1.5;color:#cfe4f7}
-#teacher-bolly-toss-protected[hidden],#teacher-bolly-toss-lv2-gate[hidden]{display:none!important}
-@media(max-width:480px){.bolly-toss-shell{padding:8px 8px 24px}.bolly-toss-play{padding:8px 8px 12px;border-radius:16px}.bolly-toss-mount .toss-arena{height:clamp(400px,62dvh,560px)}.bolly-toss-lv2-gate{padding:20px 14px;margin:20px auto}.bolly-toss-head h1{font-size:21px}}
-@media(prefers-reduced-motion:reduce){.bolly-toss-actions a:hover,.bolly-toss-actions button:hover{filter:none}}
-/* v2.02.32(2026-12-28 11:49): 볼리 토스 명예의 전당(이 기기 최고 기록 TOP 10) + 트로피 */
-.bolly-toss-hall{margin:16px 0 0;padding:14px;border:1px solid #456385;border-radius:18px;background:#15314f;box-shadow:0 12px 32px rgba(0,0,0,.18)}
-.bolly-toss-hall h2{margin:0 0 4px;font-size:18px;letter-spacing:-.03em;color:#f6fbff}
-.bolly-toss-hall-lead{margin:0 0 10px;font-size:12.5px;line-height:1.55;color:#b8cde6}
-.bolly-toss-trophy{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:9px 11px;border-radius:12px;border:1px solid #3d5f80;background:#10223d;font-size:13px;color:#dbeaf9}
-.bolly-toss-trophy strong{font-size:14px;color:#fff}
-.bolly-toss-trophy .toss-trophy-icon{font-size:20px;line-height:1}
-.bolly-toss-trophy .toss-trophy-next{font-size:11.5px;color:#9db6d6}
-.bolly-toss-hall-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.bolly-toss-hall-list li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:#1b3a5a;font-size:13px;color:#e7f5ff}
-.bolly-toss-hall-list li:first-child{background:#22496e;border:1px solid #7be3ca}
-.bolly-toss-hall-list .hall-rank{font-weight:900;color:#7be3ca;text-align:center}
-.bolly-toss-hall-list .hall-when{font-size:11px;color:#9db6d6}
-.bolly-toss-hall-list .hall-hits{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bolly-toss-hall-empty{margin:0;font-size:12.5px;line-height:1.6;color:#9db6d6}
 </style>
 <link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20261231-tour1"></head>
 <body class="arcade-body beagu-ui-page beagu-page-game beagu-toss-page">
@@ -87,92 +59,76 @@ body{margin:0;background:#10223d;color:#f6fbff;font-family:-apple-system,BlinkMa
     <p data-game-lv2-message role="status" aria-live="polite"></p>
   </form>
 </section>
-<main id="teacher-bolly-toss-protected" class="bolly-toss-shell" hidden>
-  <div class="bolly-toss-head">
-    <h1>🏐 볼리 토스</h1>
-    <p>볼리가 생각하는 동안 볼리가 떨어지지 않게 토스해주세요. 화면을 눌러/터치해 볼리를 칠 때마다 토스 횟수가 쌓여요.</p>
-  </div>
-  <section class="bolly-toss-play" aria-label="볼리 토스 게임">
-    <div id="teacher-bolly-toss-mount" class="bolly-toss-mount"></div>
-    <div class="bolly-toss-actions">
-      <button id="bollyTossRestart" class="primary" type="button">🔄 다시 하기</button>
-      <a href="games.html">↩️ 플레이로 돌아가기</a>
-    </div>
-    <p class="bolly-toss-note">볼리가 바닥에 닿으면 한 판이 끝나요. 10초를 넘기면 배구공 +1 (하루 5개까지, 서버 확인) · Lv.2 전용</p>
-  </section>
-  <section class="bolly-toss-hall" id="bollyTossHall" aria-labelledby="bollyTossHallTitle">
-    <h2 id="bollyTossHallTitle">🏆 볼리 토스 명예의 전당</h2>
-    <p class="bolly-toss-hall-lead">이 기기에서 세운 최고 토스 기록 TOP 10이에요. 기록은 이 기기에만 저장돼요.</p>
-    <div class="bolly-toss-trophy" id="bollyTossTrophyBox" aria-live="polite"></div>
-    <ol class="bolly-toss-hall-list" id="bollyTossHallList"></ol>
-  </section>
+<main id="teacher-bolly-toss-protected" class="bolly-toss-shell btf" hidden>
+  <header class="btf-bar">
+    <a class="btf-ico" href="games.html" aria-label="플레이로 돌아가기">←</a>
+    <span class="btf-hud" aria-live="off"><span class="btf-time"><b id="btfTime">0.0</b><i>초</i></span><span class="btf-hits"><span aria-hidden="true">🏐</span><b id="btfHits">0</b></span></span>
+    <button type="button" class="btf-chip btf-best" id="btfTrophyBtn" aria-label="트로피 보관함 · 학교 순위표" aria-haspopup="dialog"><span aria-hidden="true">🏆</span><b id="btfBest">0</b></button>
+    <button type="button" class="btf-chip btf-diff" id="btfDiffBtn" data-diff="normal" aria-label="난이도 보통" aria-haspopup="dialog">보통</button>
+    <button type="button" class="btf-chip btf-school" id="btfSchoolBtn" aria-label="학교 선택" aria-haspopup="dialog"><span aria-hidden="true">🏫</span><span id="btfSchoolName">학교</span></button>
+    <button type="button" class="btf-ico" id="btfRestart" aria-label="다시 하기">↻</button>
+  </header>
+  <div id="teacher-bolly-toss-mount" class="bolly-toss-mount btf-mount"></div>
 </main>
+<dialog id="btfSchoolDlg" class="btf-dlg" aria-label="학교 선택">
+  <div class="btf-sheet-head"><h2>🏫 학교 선택</h2><button type="button" aria-label="닫기" onclick="this.closest('dialog').close()">✕</button></div>
+  <section id="btfSchoolPicker" aria-label="학교 선택"></section>
+</dialog>
+<dialog id="btfDiffDlg" class="btf-dlg" aria-label="난이도">
+  <div class="btf-sheet-head"><h2>난이도</h2><button type="button" aria-label="닫기" onclick="this.closest('dialog').close()">✕</button></div>
+  <div class="btf-seg" role="group" aria-label="난이도 선택">
+    <button type="button" data-btf-diff="easy" aria-pressed="false">쉬움</button>
+    <button type="button" data-btf-diff="normal" aria-pressed="true">보통</button>
+    <button type="button" data-btf-diff="hard" aria-pressed="false">어려움</button>
+  </div>
+  <p class="btf-diff-note" id="btfDiffNote"></p>
+</dialog>
+<dialog id="btfHallDlg" class="btf-dlg" aria-label="트로피 보관함 · 학교 순위표">
+  <div class="btf-sheet-head"><h2>🏆 보관함</h2><button type="button" aria-label="닫기" onclick="this.closest('dialog').close()">✕</button></div>
+  <div class="btf-tabs" role="tablist" aria-label="보관함 구분">
+    <button type="button" role="tab" data-btf-tab="trophy" aria-selected="true">트로피</button>
+    <button type="button" role="tab" data-btf-tab="rank" aria-selected="false">학교 순위표</button>
+  </div>
+  <div id="btfTrophyPanel" role="tabpanel">
+    <p class="btf-trophy-count" id="btfTrophyCount"></p>
+    <ul class="btf-trophy-grid" id="btfTrophyGrid"></ul>
+  </div>
+  <div id="btfRankPanel" role="tabpanel" hidden>
+    <div class="btf-seg btf-rank-filter" role="group" aria-label="순위표 난이도">
+      <button type="button" data-btf-rank-filter="" aria-pressed="true">전체</button>
+      <button type="button" data-btf-rank-filter="easy" aria-pressed="false">쉬움</button>
+      <button type="button" data-btf-rank-filter="normal" aria-pressed="false">보통</button>
+      <button type="button" data-btf-rank-filter="hard" aria-pressed="false">어려움</button>
+    </div>
+    <div id="btfRankList" class="btf-rank" aria-live="polite"></div>
+    <p class="btf-rank-note" id="btfRankNote"></p>
+  </div>
+</dialog>
+<dialog id="btfEndDlg" class="btf-dlg btf-end" aria-label="한 판 결과">
+  <p class="btf-end-label">토스</p>
+  <strong class="btf-end-score" id="btfEndScore">0</strong>
+  <span class="btf-end-badge" id="btfEndBadge" hidden></span>
+  <div class="btf-end-new" id="btfEndNew"></div>
+  <p class="btf-end-meta" id="btfEndMeta"></p>
+  <div class="btf-end-actions">
+    <button type="button" class="primary" id="btfAgain">↻ 다시 하기</button>
+    <button type="button" id="btfEndRank">📊 순위표</button>
+    <a href="games.html">← 플레이</a>
+  </div>
+</dialog>
+<div class="btf-toast" id="btfToast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
-<script src="js/beagu-bolly-skins-v1.js?v=20261230-v202238p"></script>
-<script src="js/beagu-bolly-toss-v1.js?v=20261228-v202233d"></script>
-<script>
-(function(){
-  'use strict';
-  const host = document.getElementById('teacher-bolly-toss-mount');
-  const restartBtn = document.getElementById('bollyTossRestart');
-  if (!host) return;
-  let ctrl = null;
-  function stop(){ if (!ctrl) return; try { ctrl.stop(); } catch (_) {} ctrl = null; }
-  function start(){
-    if (ctrl) return;
-    const engine = window.BeaguBollyToss;
-    if (!engine || typeof engine.mount !== 'function') return;
-    try {
-      ctrl = engine.mount(host, {
-        floorLabel: '바닥',
-        stageLabel: '볼리를 쳐서 띄워 보세요',
-        waiting: false,
-        onEnd: () => { stop(); window.location.href = 'games.html'; }
-      });
-    } catch (_) { ctrl = null; }
-  }
-  window.addEventListener('beagu:bolly-toss-gate', (event) => {
-    if (event && event.detail && event.detail.unlocked) start(); else stop();
-  });
-  if (restartBtn) restartBtn.addEventListener('click', () => { stop(); start(); });
-  window.addEventListener('pagehide', stop);
-
-  // v2.02.32: 볼리 토스 명예의 전당 — 이 기기의 최고 토스 기록 TOP 10 + 트로피(20·40·70·100회).
-  (function(){
-    const list=document.getElementById('bollyTossHallList'),box=document.getElementById('bollyTossTrophyBox');
-    if(!list||!box)return;
-    const TROPHIES=[{at:20,icon:'🥉',name:'동메달 트로피'},{at:40,icon:'🥈',name:'은메달 트로피'},{at:70,icon:'🥇',name:'금메달 트로피'},{at:100,icon:'🏆',name:'전설의 트로피'}];
-    const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    function when(iso){const d=new Date(iso);if(isNaN(d.getTime()))return '';return new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);}
-    function render(){
-      const api=window.BeaguBollyToss;
-      const hall=api&&typeof api.readTossHall==='function'?api.readTossHall():[];
-      const best=hall.length?hall[0].hits:0;
-      let earned=null,next=null;
-      for(const t of TROPHIES){if(best>=t.at)earned=t;else if(!next)next=t;}
-      box.replaceChildren();
-      const icon=document.createElement('span');icon.className='toss-trophy-icon';icon.setAttribute('aria-hidden','true');icon.textContent=earned?earned.icon:'🏐';
-      const text=document.createElement('span');
-      text.appendChild(document.createTextNode(earned?'최고 기록 트로피 · ':'아직 트로피가 없어요 · '));
-      const strong=document.createElement('strong');strong.textContent=earned?earned.name:'최고 '+best+'회';text.appendChild(strong);
-      if(!earned){const s=document.createElement('span');s.className='toss-trophy-next';s.textContent=' 첫 트로피 '+TROPHIES[0].at+'회까지 '+(TROPHIES[0].at-best)+'회 남았어요';text.appendChild(s);}
-      else if(next){const s=document.createElement('span');s.className='toss-trophy-next';s.textContent=' 다음 트로피 '+next.at+'회까지 '+Math.max(0,next.at-best)+'회';text.appendChild(s);}
-      box.append(icon,text);
-      list.replaceChildren();
-      if(!hall.length){const p=document.createElement('p');p.className='bolly-toss-hall-empty';p.textContent='아직 기록이 없어요. 볼리를 한 번이라도 쳐서 한 판을 끝내면 여기에 남아요.';list.appendChild(p);return;}
-      hall.forEach((r,i)=>{const li=document.createElement('li');li.innerHTML='<span class="hall-rank">'+(i+1)+'</span><span class="hall-when">'+esc(when(r.at))+'</span><span class="hall-hits">'+Number(r.hits).toLocaleString('ko-KR')+'회</span>';li.querySelector('.hall-when').insertAdjacentText('afterbegin','토스 ');list.appendChild(li);});
-    }
-    render();
-    window.addEventListener('beagu:bolly-toss-record',render);
-  })();
-})();
-</script>
+<script src="js/beagu-bolly-skins-v1.js?v=20261231-v202243"></script>
+<script src="js/beagu-bolly-toss-v1.js?v=20261231-btfull1"></script>
+<script src="js/beagu-bolly-toss-full-v1.js?v=20261231-btfull1"></script>
+<script defer src="js/arcade-school-picker-v1.js?v=20261218-entry1"></script>
 <script defer src="js/beagu-game-lv2-gate-v1.js?v=20261227-v202230d"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261230-v202238p"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261231-v202243"></script>
 <script defer src="js/beagu-first-visit-tour-v1.js?v=20261231-tour1"></script>
+<script defer src="js/beagu-dwell-ball-v1.js?v=20261231-v202242d"></script>
 </body>
 </html>

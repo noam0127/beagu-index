@@ -1,0 +1,593 @@
+/* v2.02.42d · 체류 배구공 — 배구지수 전체 화면(공개 48쪽) 공통
+ *  · 배구지수 어느 화면에든 머문 시간을 sessionStorage 에 누적한다(탭이 숨김이면 멈춤, 페이지를 옮겨도 이어짐).
+ *  · 누적 90초(dwell_first로 조정 가능)가 되면 화면 위에서 배구공이 중력으로 떨어져
+ *    보이는 상자(카드) 윗면에 착지·바운스한 뒤 테두리를 따라 굴러가다가, 모서리를 지나
+ *    아래로 톡 떨어지거나 다시 통통 튄다. 44×44px 버튼(aria-label)을 클릭·터치하면 잡힌다.
+ *  · 잡으면 beagu-level-api stay_ball_award(round_id) → 배구공 +1(EXP 0, STAY_CATCH).
+ *    서버가 최소 4분 30초 간격·하루 12개를 확인한다(정책 변경 없음).
+ *  · 비회원에게도 떨어져 굴러가는 연출은 보여 주고, 잡을 때는 회원증 로그인 안내만 한다.
+ *  · prefers-reduced-motion 이면 떨어지지 않고 카드 윗면 고정 위치에 부드럽게 나타난다.
+ *  · 어뷰징 방지: 한 번에 공 1개 · 같은 탭 세션에서 중복 탭은 소유권 1개 탭만 · 새로고침하면
+ *    이미 지나간 등장 횟수(spawns)를 이어받아 곧바로 다시 띄우지 않는다 · round_id 멱등.
+ *  · 기존 위젯(beagu-bolly-widget-v1.js) 안의 옛 체류 배구공(.beagu-sb-ball)은 이 모듈로 대체하며
+ *    숨기고 즉시 걷어 낸다(위젯 스크립트·캐시 키는 그대로 둔다).
+ *  · 시험 훅: window.__beaguDwellBall = { spawn(), catchBall(), remove(), addDwell(ms), tick(), reset(), state() }
+ *    주소 파라미터: ?dwell_first=5(초) ?dwell_every=20(초) ?dwell_now=1(즉시 등장) ?dwell_off=1(끔)
+ */
+(() => {
+  'use strict';
+  if (window.__beaguDwellBallV1) return;
+  window.__beaguDwellBallV1 = true;
+  if (window.self !== window.top) return;
+
+  const LEVEL_API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
+  const SESSION_KEY = 'beagu-dwell-ball-v1';
+  const TAB_KEY = 'beagu-dwell-ball-tab-v1';
+  const FIRST_MS_DEFAULT = 90 * 1000;   // 누적 90초 체류 뒤 첫 배구공
+  const EVERY_MS_DEFAULT = 300 * 1000;  // 그 뒤 5분(300초)마다 (서버 최소 간격 270초보다 김)
+  const TAB_STALE_MS = 12000;
+  const RIDE_MS = 26000;                // 떨어져 굴러다니는 시간(지나면 사라짐)
+  const STILL_MS = 30000;               // 감소 모션 고정 등장 유지 시간
+  const BALL = 44;                      // 터치 판정 44×44px 이상
+  const ROLL_R = 20;                    // 굴러가는 회전 반지름(px)
+  const GRAVITY = 2400;                 // px/s^2
+  const ROLL_SPEED = 165;               // px/s
+  const DEFAULT_DAILY_LIMIT = 12;
+
+  let params;
+  try { params = new URLSearchParams(String(location.search || '')); } catch (_) { params = new URLSearchParams(''); }
+  if (params.get('dwell_off') === '1') return;
+  const secParam = (k, fallback) => {
+    const raw = params.get(k);
+    if (raw === null || raw === '') return fallback;
+    const v = Number(raw);
+    return Number.isFinite(v) && v >= 0 ? Math.round(v * 1000) : fallback;
+  };
+  const FIRST_MS = secParam('dwell_first', FIRST_MS_DEFAULT);
+  const EVERY_MS = secParam('dwell_every', EVERY_MS_DEFAULT);
+  const SPAWN_NOW = params.get('dwell_now') === '1';
+  const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ---------- 스타일(한 번만 주입) ---------- */
+  const CSS_TEXT = [
+    '.beagu-sb-ball{display:none!important}',
+    '.beagu-db-ball{position:fixed;left:0;top:0;width:44px;height:44px;padding:2px;margin:0;border:0;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffff 0%,#fff6d5 58%,#f1c232 100%);box-shadow:0 6px 16px rgba(18,45,83,.36),inset 0 0 0 2px rgba(23,50,92,.9);cursor:pointer;z-index:870;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;will-change:transform;display:flex;align-items:center;justify-content:center;box-sizing:border-box}',
+    '.beagu-db-ball svg{display:block;width:38px;height:38px;pointer-events:none}',
+    '.beagu-db-ball:hover{box-shadow:0 8px 20px rgba(18,45,83,.42),inset 0 0 0 2px rgba(23,50,92,.95)}',
+    '.beagu-db-ball:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}',
+    '.beagu-db-ball.is-still{animation:beaguDbStillIn .55s ease both}',
+    '.beagu-db-ball.is-still svg{animation:beaguDbWiggle 2.4s ease-in-out infinite}',
+    '.beagu-db-ball.is-caught{animation:beaguDbPop .26s ease forwards;pointer-events:none}',
+    '.beagu-db-ball.is-leaving{animation:beaguDbLeave .34s ease forwards;pointer-events:none}',
+    '@keyframes beaguDbStillIn{from{opacity:0;scale:.78}to{opacity:1;scale:1}}',
+    '@keyframes beaguDbWiggle{0%,100%{rotate:-6deg}50%{rotate:10deg}}',
+    '@keyframes beaguDbPop{0%{opacity:1;scale:1}60%{opacity:1;scale:1.35}100%{opacity:0;scale:1.6}}',
+    '@keyframes beaguDbLeave{to{opacity:0;scale:.8}}',
+    '.beagu-db-toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));z-index:870;max-width:min(430px,calc(100vw - 24px));padding:10px 16px;border-radius:999px;background:#17325c;color:#fff;font:800 14px/1.4 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;text-align:center;box-shadow:0 10px 26px rgba(18,45,83,.32);opacity:0;transform:translate(-50%,10px);transition:opacity .2s ease,transform .2s ease;pointer-events:none;box-sizing:border-box}',
+    '.beagu-db-toast.is-show{opacity:1;transform:translate(-50%,0)}',
+    '.beagu-db-toast.is-note{background:#fff;color:#17325c;border:1px solid #cfdcf2;border-radius:16px;font-size:13px;box-shadow:0 8px 22px rgba(18,45,83,.22)}',
+    '.beagu-db-toast a{color:#1d4ed8;font-weight:900;text-decoration:underline;margin-left:6px;pointer-events:auto}',
+    '.beagu-db-pop{position:fixed;z-index:870;pointer-events:none;font:900 22px/1 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#1d4ed8;text-shadow:0 2px 0 #fff,0 0 12px rgba(255,255,255,.95);animation:beaguDbRise .95s ease-out forwards;white-space:nowrap}',
+    '@keyframes beaguDbRise{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}18%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-230%) scale(1)}}',
+    '.beagu-db-spark{position:fixed;z-index:869;width:8px;height:8px;border-radius:50%;background:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,.8);pointer-events:none;animation:beaguDbSpark .6s ease-out forwards}',
+    '@keyframes beaguDbSpark{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2)}}',
+    '@media (prefers-reduced-motion:reduce){.beagu-db-ball.is-still svg{animation:none}.beagu-db-pop{animation-duration:.01s}.beagu-db-spark{display:none}}'
+  ].join('\n');
+  function ensureStyle() {
+    try {
+      if (document.querySelector('style[data-beagu-dwell-ball-css]')) return;
+      const st = document.createElement('style');
+      st.setAttribute('data-beagu-dwell-ball-css', '1');
+      st.textContent = CSS_TEXT;
+      (document.head || document.documentElement).appendChild(st);
+    } catch (_) {}
+  }
+
+  const BALL_SVG = '<svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true" focusable="false">'
+    + '<defs><radialGradient id="beaguDbBallFill" cx="34%" cy="26%" r="82%">'
+    + '<stop offset="0" stop-color="#ffffff"/><stop offset="0.62" stop-color="#fff8e1"/><stop offset="1" stop-color="#efc03c"/>'
+    + '</radialGradient></defs>'
+    + '<circle cx="24" cy="24" r="21" fill="url(#beaguDbBallFill)" stroke="#17325c" stroke-width="2.6"/>'
+    + '<path d="M24 3.2c5.6 5 8.6 11.6 8.6 20.8S28.1 39.4 21.2 44.8" fill="none" stroke="#1d4ed8" stroke-width="2.3" stroke-linecap="round"/>'
+    + '<path d="M4.8 18.4c6.7 1.2 12.6 4.7 17.2 10.6 2.5 3.2 4.4 7 5.6 11.4" fill="none" stroke="#1d4ed8" stroke-width="2.3" stroke-linecap="round"/>'
+    + '<path d="M43.2 17.6c-6.9 1.6-12.9 5.3-17.5 11.4-2.3 3-4 6.5-5 10.4" fill="none" stroke="#1d4ed8" stroke-width="2.3" stroke-linecap="round"/>'
+    + '<path d="M6.2 30.8c4.8-2.2 10-2.6 15.6-1.2 4.2 1.1 8 3.2 11.4 6.2" fill="none" stroke="#e8a300" stroke-width="2" stroke-linecap="round" opacity=".9"/>'
+    + '</svg>';
+
+  /* ---------- 저장소(없으면 메모리 폴백) ---------- */
+  const mem = { accum: 0, spawns: 0, dailyDone: '' };
+  function kstDay() {
+    try { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, ''); } catch (_) { return ''; }
+  }
+  function loadState() {
+    try {
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return;
+      mem.accum = Math.max(0, Math.round(Number(d.accum) || 0));
+      mem.spawns = Math.max(0, Math.floor(Number(d.spawns) || 0));
+      mem.dailyDone = typeof d.dailyDone === 'string' ? d.dailyDone : '';
+    } catch (_) {}
+  }
+  function persist() {
+    try {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ accum: Math.round(dwellMs()), spawns: mem.spawns, dailyDone: mem.dailyDone }));
+    } catch (_) {}
+  }
+
+  /* ---------- 탭 소유권(같은 브라우저의 여러 탭이 한꺼번에 띄우지 않는다) ----------
+   *  tabId 는 sessionStorage 에 남아 페이지를 옮겨도 같은 탭으로 이어진다.
+   *  docId 는 페이지마다 새로 만들고, pagehide 때 잠금을 '놓음(released)'으로 적어
+   *  다음 페이지가 곧바로 이어받는다. 복제된 탭은 같은 tabId·다른 docId 이며
+   *  살아 있는 원래 탭의 잠금(released=false)이 보여 소유자가 되지 못한다. */
+  function randomId() {
+    try {
+      if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+        const a = new Uint8Array(8); window.crypto.getRandomValues(a);
+        return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (_) {}
+    return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+  const TAB_ID_KEY = 'beagu-dwell-ball-tabid-v1';
+  const tabId = (() => {
+    try { const t = sessionStorage.getItem(TAB_ID_KEY); if (t && /^[a-z0-9-]{6,40}$/.test(t)) return t; } catch (_) {}
+    const t = randomId();
+    try { sessionStorage.setItem(TAB_ID_KEY, t); } catch (_) {}
+    return t;
+  })();
+  const docId = randomId();
+  let owner = false, lastBeat = 0;
+  function lockRead() {
+    try { const d = JSON.parse(localStorage.getItem(TAB_KEY) || 'null'); return d && typeof d.id === 'string' ? d : null; } catch (_) { return null; }
+  }
+  function lockWrite(now, released) {
+    lastBeat = now;
+    try { localStorage.setItem(TAB_KEY, JSON.stringify({ id: tabId, doc: released ? '' : docId, ts: now, released: !!released })); } catch (_) {}
+  }
+  function canTake(cur, now) {
+    if (!cur || !cur.ts || now - Number(cur.ts) > TAB_STALE_MS) return true;
+    if (cur.released) return true;
+    if (cur.id !== tabId) return false;
+    return cur.doc === docId || !cur.doc;
+  }
+  function refreshOwner() {
+    const now = Date.now();
+    if (canTake(lockRead(), now)) {
+      owner = true;
+      if (now - lastBeat > 4000) lockWrite(now, false);
+    } else if (owner) {
+      owner = false;
+    }
+    return owner;
+  }
+
+  /* ---------- 체류 시간 누적 ---------- */
+  let accum = 0;
+  let since = 0;
+  function dwellMs() { return accum + (since ? Math.max(0, Date.now() - since) : 0); }
+  function pause() {
+    if (since) { accum += Math.max(0, Date.now() - since); since = 0; }
+  }
+  function resume() {
+    if (!since && !document.hidden && owner) since = Date.now();
+  }
+
+  /* ---------- 화면 상자(카드) 찾기 ---------- */
+  const CARD_SEL = [
+    'main section', 'main article', 'main table', 'main form',
+    'main .card', 'main .home-card', 'main .beagu-card', 'main [class*="card"]', 'main > div', 'main',
+    'section', 'article', 'table', '.card', '.home-card', '.beagu-card', '[class*="card"]'
+  ].join(',');
+  const SKIP_ANCESTOR = '.beagu-bw-root, .beagu-db-ball, .beagu-db-toast, .beagu-db-pop, .beagu-db-spark, #bollySideMenu, .bolly-side, nav, header, footer, dialog, [role="dialog"], script, style, noscript, template';
+  // 화면 전체를 감싸는 껍데기(컨테이너·레이아웃)는 '상자'로 치지 않는다 — 실제 내용 카드 위를 굴려야 한다.
+  const WRAPPER_RE = /(^|[\s_-])(container|layout|workspace|wrapper|main-content|page-shell|pagewrap)([\s_-]|$)/i;
+  function viewport() {
+    const de = document.documentElement || {};
+    return { vw: Math.max(280, window.innerWidth || de.clientWidth || 0), vh: Math.max(320, window.innerHeight || de.clientHeight || 0) };
+  }
+  function fixedHeaderBottom(vw) {
+    let bottom = 0;
+    try {
+      for (const el of document.querySelectorAll('header, .topbar, .beagu-topbar, .site-header, [class*="topbar"], [class*="header"]')) {
+        const cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
+        if (!cs || !(cs.position === 'fixed' || cs.position === 'sticky')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top <= 2 && r.height > 20 && r.height < 120 && r.width > vw * 0.6) bottom = Math.max(bottom, r.bottom);
+      }
+    } catch (_) {}
+    return Math.min(110, Math.round(bottom));
+  }
+  function hasWidgetFab() { try { return !!document.querySelector('.beagu-bw-fabwrap, .beagu-bw-fab'); } catch (_) { return false; } }
+  function isCardLike(el) {
+    try { return el.matches('section, article, table, form, .card, .home-card, .beagu-card, [class*="card"]'); } catch (_) { return false; }
+  }
+  function collectSurfaces() {
+    const { vw, vh } = viewport();
+    const headerBottom = fixedHeaderBottom(vw);
+    const minTop = Math.max(vw < 600 ? 72 : 56, headerBottom + 6);
+    const raw = [];
+    const seen = new Set();
+    let nodes = [];
+    try { nodes = Array.from(document.querySelectorAll(CARD_SEL)); } catch (_) { nodes = []; }
+    for (const el of nodes) {
+      if (seen.has(el)) continue; seen.add(el);
+      try { if (el.closest(SKIP_ANCESTOR)) continue; } catch (_) {}
+      try { if (el.tagName === 'MAIN') continue; } catch (_) {}
+      const cls = typeof el.className === 'string' ? el.className : '';
+      if (WRAPPER_RE.test(cls)) continue;
+      const cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0)) continue;
+      const r = el.getBoundingClientRect();
+      if (!r || r.width < 200 || r.height < 72) continue;
+      if (r.bottom < 48 || r.top > vh - 64) continue;
+      const left = Math.max(0, r.left);
+      const right = Math.min(vw, r.right);
+      if (right - left < 200) continue;
+      const top = r.top;
+      if (top < minTop || top > vh * 0.72) continue; // 윗면이 화면 안(상단 고정 바 아래)에 있어야 그 위에 떨어져 굴러간다
+      raw.push({ left, right, top, bottom: Math.min(vh, r.bottom), card: isCardLike(el), el });
+    }
+    raw.sort((a, b) => a.top - b.top || Number(b.card) - Number(a.card) || (b.right - b.left) - (a.right - a.left));
+    const list = [];
+    for (const s of raw) {
+      let dup = -1;
+      for (let i = 0; i < list.length; i += 1) {
+        const k = list[i];
+        if (Math.abs(k.top - s.top) <= 4 && Math.min(k.right, s.right) - Math.max(k.left, s.left) > 0.7 * Math.min(k.right - k.left, s.right - s.left)) { dup = i; break; }
+      }
+      if (dup < 0) { list.push(s); continue; }
+      if (s.card && !list[dup].card) list[dup] = s; // 같은 윗면이면 카드 쪽을 남긴다
+    }
+    let primary = null, best = -1;
+    for (const s of list) {
+      if (s.top < minTop || s.top > vh * 0.62) continue;
+      if (!s.card && list.some((c) => c.card && c.top >= minTop && c.top <= vh * 0.62)) continue; // 카드가 있으면 껍데기 대신 카드
+      const w = s.right - s.left;
+      const hVis = Math.max(0, s.bottom - s.top);
+      const score = w * Math.min(hVis, 720) * (s.card ? 1.2 : 1) * (s.top > vh * 0.45 ? 0.85 : 1);
+      if (score > best) { best = score; primary = s; }
+    }
+    if (!primary) {
+      const pad = Math.max(16, Math.round(vw * 0.05));
+      primary = { left: pad, right: vw - pad, top: Math.max(minTop + 40, Math.round(vh * 0.2)), bottom: vh - 80, card: false, el: null, fallback: true };
+      list.push(primary);
+    }
+    return { list, primary };
+  }
+
+  /* ---------- 토스트·효과 ---------- */
+  let toastEl = null, toastTimer = 0;
+  function ensureToast() {
+    if (toastEl && toastEl.isConnected) return toastEl;
+    toastEl = document.createElement('div');
+    toastEl.className = 'beagu-db-toast';
+    toastEl.setAttribute('role', 'status');
+    toastEl.setAttribute('aria-live', 'polite');
+    toastEl.dataset.dwellBallToast = '1';
+    document.body.appendChild(toastEl);
+    return toastEl;
+  }
+  function showToast(text, opts) {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const el = ensureToast();
+    while (el.firstChild) el.removeChild(el.firstChild);
+    el.className = 'beagu-db-toast' + (o.note ? ' is-note' : '');
+    el.appendChild(document.createTextNode(String(text || '')));
+    if (o.link && o.link.href) {
+      const a = document.createElement('a');
+      a.href = String(o.link.href);
+      a.textContent = String(o.link.label || '열기');
+      el.appendChild(a);
+    }
+    // 다시 표시 애니메이션
+    void el.offsetWidth;
+    el.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { try { el.classList.remove('is-show'); } catch (_) {} }, Math.max(1200, Number(o.holdMs) || 3200));
+  }
+  function burst(cx, cy) {
+    if (REDUCED) return;
+    try {
+      for (let i = 0; i < 8; i += 1) {
+        const sp = document.createElement('span');
+        sp.className = 'beagu-db-spark';
+        const ang = (Math.PI * 2 * i) / 8 + 0.4;
+        const dist = 34 + (i % 3) * 12;
+        sp.style.left = Math.round(cx) + 'px';
+        sp.style.top = Math.round(cy) + 'px';
+        sp.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
+        sp.style.setProperty('--dy', Math.round(Math.sin(ang) * dist) + 'px');
+        sp.style.background = i % 2 ? '#fbbf24' : '#60a5fa';
+        document.body.appendChild(sp);
+        setTimeout(() => { try { sp.remove(); } catch (_) {} }, 700);
+      }
+    } catch (_) {}
+  }
+  function popGain(cx, cy) {
+    try {
+      const p = document.createElement('span');
+      p.className = 'beagu-db-pop';
+      p.textContent = '+1 🏐';
+      p.style.left = Math.round(cx) + 'px';
+      p.style.top = Math.round(cy - 18) + 'px';
+      document.body.appendChild(p);
+      setTimeout(() => { try { p.remove(); } catch (_) {} }, 1100);
+    } catch (_) {}
+  }
+
+  /* ---------- 서버 적립 ---------- */
+  function sessionToken() {
+    try {
+      const t = localStorage.getItem('beagu-level-session-v1') || localStorage.getItem('beagu-member-login-session-v2') || '';
+      return /^[a-f0-9]{64}$/.test(t) ? t : '';
+    } catch (_) { return ''; }
+  }
+  function newRoundId() {
+    try {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID().toLowerCase();
+    } catch (_) {}
+    return 'dwell-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  }
+  async function award(roundId, cx, cy) {
+    const token = sessionToken();
+    if (!token) {
+      showToast('회원번호로 로그인하면 체류 배구공을 모을 수 있어요 🏐', { note: true, holdMs: 4600, link: { href: 'member-card.html', label: '회원증에서 로그인' } });
+      return;
+    }
+    try {
+      const res = await fetch(LEVEL_API, {
+        method: 'POST', cache: 'no-store', credentials: 'omit',
+        headers: { 'Content-Type': 'application/json', 'X-Beagu-Session': token },
+        body: JSON.stringify({ action: 'stay_ball_award', round_id: roundId }),
+      });
+      const d = await res.json().catch(() => null);
+      if (res.ok && d && d.ok !== false && d.awarded === true) {
+        popGain(cx, cy);
+        showToast('체류 배구공 +1 🏐 (경험치 없음)', { holdMs: 2800 });
+        try { if (window.BeaguBollyWidget && typeof window.BeaguBollyWidget.syncPoints === 'function') window.BeaguBollyWidget.syncPoints(false); } catch (_) {}
+      } else if (res.ok && d && d.ok !== false && d.awarded === false) {
+        if (d.outcome === 'daily_limit_reached') {
+          mem.dailyDone = kstDay();
+          persist();
+          showToast('오늘은 체류 배구공을 다 모았어요 (하루 ' + (Number(d.daily_limit) || DEFAULT_DAILY_LIMIT) + '개)', { note: true, holdMs: 4200 });
+        } else if (d.outcome === 'too_soon') {
+          showToast('배구공이 아직 준비 중이에요. 잠시 뒤에 다시 만나요!', { note: true });
+        } else {
+          showToast('이미 받은 배구공이에요 🏐', { note: true });
+        }
+      } else {
+        showToast(res.status === 401 ? '로그인이 만료됐어요. 회원증에서 다시 로그인해 주세요.' : '배구공을 담지 못했어요. 잠시 후 다시 시도해 주세요.', { note: true });
+      }
+    } catch (_) {
+      showToast('연결이 잠시 끊겼어요. 잠시 후 다시 시도해 주세요.', { note: true });
+    }
+  }
+
+  /* ---------- 배구공: 떨어지고 → 튕기고 → 상자 테두리를 굴러가고 → 모서리에서 떨어진다 ---------- */
+  let activeBall = null; // { el, roundId, caught, raf, timers: [] }
+
+  function removeBall(state) {
+    const s = state || activeBall;
+    if (!s) return;
+    if (s.raf) { try { cancelAnimationFrame(s.raf); } catch (_) {} s.raf = 0; }
+    for (const t of s.timers || []) { try { clearTimeout(t); } catch (_) {} }
+    s.timers = [];
+    try { if (s.el && s.el.parentNode) s.el.parentNode.removeChild(s.el); } catch (_) {}
+    if (activeBall === s) activeBall = null;
+  }
+  function leaveBall(state) {
+    if (activeBall !== state || state.caught) return;
+    try { state.el.classList.add('is-leaving'); } catch (_) {}
+    state.timers.push(setTimeout(() => { if (activeBall === state) removeBall(state); }, 380));
+  }
+
+  function spawnBall(opts) {
+    if (activeBall) return activeBall.el;
+    if (!document.body) return null;
+    ensureStyle();
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const { vw, vh } = viewport();
+    const surfaces = collectSurfaces();
+    const primary = surfaces.primary;
+    const floor = { left: 4, right: vw - (hasWidgetFab() ? 96 : 8), top: vh - 10, bottom: vh, floor: true };
+    if (floor.right - floor.left < 240) floor.right = vw - 8;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'beagu-db-ball';
+    btn.dataset.dwellBall = '1';
+    btn.setAttribute('aria-label', '체류 배구공 잡기 — 누르면 배구공 +1 (경험치 없음)');
+    btn.setAttribute('title', '체류 배구공 잡기 🏐');
+    btn.innerHTML = BALL_SVG;
+    document.body.appendChild(btn);
+
+    const state = { el: btn, roundId: o.roundId || newRoundId(), caught: false, raf: 0, timers: [] };
+    activeBall = state;
+    const r = BALL / 2;
+    let x = 0, y = 0, rot = 0;
+    const place = () => {
+      btn.style.transform = 'translate3d(' + (x - r).toFixed(1) + 'px,' + (y - r).toFixed(1) + 'px,0) rotate(' + rot.toFixed(1) + 'deg)';
+    };
+    const clampX = (v) => Math.min(Math.max(v, r + 4), vw - r - 4);
+    const onCatch = (ev) => {
+      try { if (ev) { ev.preventDefault(); ev.stopPropagation(); } } catch (_) {}
+      if (state.caught || activeBall !== state) return;
+      state.caught = true;
+      const cx = x, cy = y;
+      try { btn.classList.add('is-caught'); } catch (_) {}
+      burst(cx, cy);
+      state.timers.push(setTimeout(() => { if (activeBall === state) removeBall(state); }, 260));
+      void award(state.roundId, cx, cy);
+    };
+    btn.addEventListener('click', onCatch);
+
+    if (REDUCED) {
+      // 감소 모션: 떨어지지 않고 카드 윗면 가운데에 부드럽게 나타나 잠시 머문다.
+      const mid = primary.left + (primary.right - primary.left) / 2;
+      x = clampX(mid);
+      y = Math.min(Math.max(primary.top - r, r + 8), vh - r - 16);
+      rot = 0;
+      place();
+      btn.classList.add('is-still');
+      state.timers.push(setTimeout(() => { if (activeBall === state && !state.caught) removeBall(state); }, STILL_MS));
+      return btn;
+    }
+
+    // 화면 위쪽에서 낙하 시작 — 카드 윗면의 왼쪽 1/3 지점 위
+    const span = Math.max(1, primary.right - primary.left);
+    x = clampX(primary.left + span * 0.3);
+    y = -r - 10;
+    rot = 0;
+    place();
+
+    let phase = 'drop';
+    let cur = null;
+    let skip = null;
+    let bounces = 0;
+    let dir = 1;
+    let vx = 0, vy = 0;
+    let elapsed = 0;
+    let last = (window.performance && performance.now) ? performance.now() : Date.now();
+    const frame = (now) => {
+      if (activeBall !== state) return;
+      let dt = (now - last) / 1000;
+      last = now;
+      if (!(dt > 0)) dt = 0.016;
+      if (dt > 0.05) dt = 0.05;
+      elapsed += dt * 1000;
+      if (elapsed >= RIDE_MS) { leaveBall(state); return; }
+
+      if (phase === 'roll' && cur) {
+        const dx = dir * ROLL_SPEED * dt;
+        x += dx;
+        rot += (dx / ROLL_R) * (180 / Math.PI);
+        const rightLimit = cur.floor ? cur.right - r : Math.min(cur.right - 2, vw - r - 2);
+        const leftLimit = cur.floor ? cur.left + r : Math.max(cur.left + 2, r + 2);
+        if (cur.floor) {
+          if (x >= rightLimit) { x = rightLimit; dir = -1; }
+          else if (x <= leftLimit) { x = leftLimit; dir = 1; }
+        } else if (dir > 0 && x >= rightLimit) {
+          // 오른쪽 모서리를 지나 아래로 톡 떨어진다
+          x = rightLimit; phase = 'drop'; skip = cur; vx = dir * 150; vy = 40; bounces = 0;
+        } else if (dir < 0 && x <= leftLimit) {
+          x = leftLimit; phase = 'drop'; skip = cur; vx = dir * 150; vy = 40; bounces = 0;
+        }
+      } else {
+        vy += GRAVITY * dt;
+        const prevBottom = y + r;
+        x += vx * dt;
+        y += vy * dt;
+        rot += (vx * dt / ROLL_R) * (180 / Math.PI) * 0.6;
+        if (x < r + 2) { x = r + 2; vx = Math.abs(vx) * 0.4; }
+        if (x > vw - r - 2) { x = vw - r - 2; vx = -Math.abs(vx) * 0.4; }
+        if (vy > 0) {
+          const nb = y + r;
+          let land = null;
+          for (const s of surfaces.list) {
+            if (s === skip) continue;
+            if (s.top >= prevBottom - 1.5 && s.top <= nb && x >= s.left + r * 0.2 && x <= s.right - r * 0.2) {
+              if (!land || s.top < land.top) land = s;
+            }
+          }
+          if (!land && nb >= floor.top && x >= floor.left && x <= floor.right) land = floor;
+          if (land) {
+            y = land.top - r;
+            if (vy > 430 && bounces < 3) {
+              // 통통 바운스
+              vy = -vy * 0.42; bounces += 1; vx *= 0.9;
+            } else {
+              phase = 'roll'; cur = land; bounces = 0;
+              if (land.floor) dir = x < (land.left + land.right) / 2 ? 1 : -1;
+              else dir = vx < -8 ? -1 : vx > 8 ? 1 : (x < (land.left + land.right) / 2 ? 1 : -1);
+              if (dir > 0 && land.right - x < r) dir = -1;
+              if (dir < 0 && x - land.left < r) dir = 1;
+            }
+          }
+        }
+      }
+      place();
+      state.raf = requestAnimationFrame(frame);
+    };
+    state.raf = requestAnimationFrame(frame);
+    return btn;
+  }
+
+  /* ---------- 주기 확인 ---------- */
+  function tick() {
+    if (document.hidden) return;
+    refreshOwner();
+    if (!owner) { pause(); return; }
+    resume();
+    if (!activeBall) {
+      const due = FIRST_MS + EVERY_MS * mem.spawns;
+      const doneToday = mem.dailyDone && mem.dailyDone === kstDay();
+      if (!doneToday && dwellMs() >= due) {
+        mem.spawns += 1;
+        spawnBall({});
+      }
+    }
+    persist();
+  }
+
+  function bind() {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { pause(); persist(); }
+      else { refreshOwner(); resume(); tick(); }
+    });
+    window.addEventListener('pagehide', () => { pause(); persist(); if (owner) lockWrite(Date.now(), true); });
+    window.addEventListener('beforeunload', () => { pause(); persist(); if (owner) lockWrite(Date.now(), true); });
+    window.addEventListener('pageshow', () => { refreshOwner(); resume(); tick(); });
+    // 모달(dialog)이 열려 있으면 배구공을 접는다 — 모달을 가리지 않는다.
+    try {
+      let hadDialog = !!document.querySelector('dialog[open]');
+      new MutationObserver(() => {
+        const has = !!document.querySelector('dialog[open]');
+        if (has && !hadDialog && activeBall && !activeBall.caught) removeBall(activeBall);
+        hadDialog = has;
+      }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
+    } catch (_) {}
+    // 옛 위젯 체류 배구공(.beagu-sb-ball)은 이 모듈이 대신하므로 즉시 걷어 낸다.
+    try {
+      new MutationObserver((muts) => {
+        for (const m of muts) for (const n of m.addedNodes) {
+          if (n && n.nodeType === 1 && n.classList && n.classList.contains('beagu-sb-ball')) { try { n.remove(); } catch (_) {} }
+        }
+      }).observe(document.documentElement, { childList: true });
+    } catch (_) {}
+    setInterval(tick, 1000);
+  }
+
+  /* ---------- 시험·미리보기 훅 ---------- */
+  const api = {
+    spawn: (opts) => spawnBall(opts || {}),
+    trigger: (opts) => spawnBall(opts || {}),
+    catchBall: () => { if (activeBall) { try { activeBall.el.click(); } catch (_) {} return true; } return false; },
+    remove: () => { if (activeBall) removeBall(activeBall); },
+    addDwell: (ms) => { accum += Math.max(0, Number(ms) || 0); persist(); return dwellMs(); },
+    tick: () => { tick(); return api.state(); },
+    reset: () => { accum = 0; since = (document.hidden || !owner) ? 0 : Date.now(); mem.accum = 0; mem.spawns = 0; mem.dailyDone = ''; try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {} removeBall(activeBall); return api.state(); },
+    state: () => ({
+      active: !!activeBall, dwellMs: dwellMs(), spawns: mem.spawns, firstMs: FIRST_MS, everyMs: EVERY_MS,
+      owner, hidden: !!document.hidden, reduced: REDUCED, dailyDone: mem.dailyDone,
+      ball: activeBall ? { x: activeBall.el.style.transform, roundId: activeBall.roundId } : null,
+    }),
+  };
+  window.__beaguDwellBall = api;
+  // 옛 시험 훅 이름도 같은 모듈을 가리키게 한다.
+  try { window.__beaguStayBallTest = api; } catch (_) {}
+
+  function boot() {
+    ensureStyle();
+    loadState();
+    accum = mem.accum;
+    refreshOwner();
+    resume();
+    bind();
+    tick();
+    if (SPAWN_NOW) setTimeout(() => { if (!activeBall) spawnBall({}); }, 350);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();

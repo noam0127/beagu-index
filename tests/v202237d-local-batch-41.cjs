@@ -32,15 +32,15 @@ const TARGET_Q = '응답이 1~2명뿐인데 믿을 수 있나요?';
   const doc = JSON.parse(read('data/bolly-home-examples-v1.json'));
   const items = doc.items;
   check('data: schema 1 · version 유지', doc.schema === 1 && doc.version === 'v2.02.12');
-  check('data: 45 items (46 → 45, tip-05 삭제)', items.length === 45, items.length);
-  check('data: 대상 질문 항목 없음', !items.some((it) => String(it.label).includes(TARGET) || String(it.question).includes(TARGET) || it.id === 'tip-05'));
+  check('data: 44 items (46 → 45 → 44, tip-05·tip-04 삭제)', items.length === 44, items.length);
+  check('data: 대상 질문 항목 없음', !items.some((it) => String(it.label).includes(TARGET) || String(it.question).includes(TARGET) || it.id === 'tip-05' || it.id === 'tip-04'));
   check('data: 전체 텍스트에 대상 질문 없음', !JSON.stringify(doc).includes(TARGET));
   const counts = {};
   for (const it of items) counts[it.kind] = (counts[it.kind] || 0) + 1;
-  check('data: 종류별 개수 (school 6 · transfer 8 · tip 8 · guide 5 · region 16 · member 2)', counts.school === 6 && counts.transfer === 8 && counts.tip === 8 && counts.guide === 5 && counts.region === 16 && counts.member === 2, counts);
+  check('data: 종류별 개수 (school 6 · transfer 8 · tip 8 · guide 5 · region 16 · member 2)', counts.school === 6 && counts.transfer === 8 && counts.tip === 7 && counts.guide === 5 && counts.region === 16 && counts.member === 2, counts);
   check('data: 회전 비율 plan 충족 (school1 transfer1 tip2 guide1 region3)', (counts.school >= 1 && counts.transfer >= 1 && counts.tip >= 2 && counts.guide >= 1 && counts.region >= 3));
-  check('data: id 고유 · sort_order 고유 · pinned 회원증 2', new Set(items.map((it) => it.id)).size === 45 && new Set(items.map((it) => it.sort_order)).size === 45 && items.filter((it) => it.pinned).length === 2);
-  check('data: 남은 tip 항목 id (tip-01~04, 06~09)', ['tip-04', 'tip-06', 'tip-08', 'tip-09'].every((id) => items.some((it) => it.id === id)));
+  check('data: id 고유 · sort_order 고유 · pinned 회원증 2', new Set(items.map((it) => it.id)).size === 44 && new Set(items.map((it) => it.sort_order)).size === 44 && items.filter((it) => it.pinned).length === 2);
+  check('data: 남은 tip 항목 id (tip-01~03, 06~09)', ['tip-01', 'tip-02', 'tip-03', 'tip-06', 'tip-08', 'tip-09'].every((id) => items.some((it) => it.id === id)) && !items.some((it) => it.id === 'tip-04'));
 }
 
 // ── 2. 두 페이지 인라인 폴백 + 동기 ─────────────────────────────────────────────
@@ -57,8 +57,8 @@ const TARGET_Q = '응답이 1~2명뿐인데 믿을 수 있나요?';
     const block = html.slice(start, end);
     const fbItems = [...block.matchAll(/\{ kind: "([a-z]+)", label: "((?:[^"\\]|\\.)*)", question: "((?:[^"\\]|\\.)*)"([^}]*)\}/g)]
       .map((m) => ({ kind: m[1], label: JSON.parse('"' + m[2] + '"'), question: JSON.parse('"' + m[3] + '"'), pinned: /pinned: true/.test(m[4]) }));
-    check(file + ': 폴백 45개 = 정적 JSON 과 같은 집합', fbItems.length === 45 && fbItems.length === dataItems.length && fbItems.every((it) => dataKeys.has(key(it))) && [...dataKeys].every((k) => new Set(fbItems.map(key)).has(k)), fbItems.length);
-    check(file + ': 폴백 tip 8개', fbItems.filter((it) => it.kind === 'tip').length === 8);
+    check(file + ': 폴백 44개 = 정적 JSON 과 같은 집합', fbItems.length === 44 && fbItems.length === dataItems.length && fbItems.every((it) => dataKeys.has(key(it))) && [...dataKeys].every((k) => new Set(fbItems.map(key)).has(k)), fbItems.length);
+    check(file + ': 폴백 tip 7개', fbItems.filter((it) => it.kind === 'tip').length === 7);
     check(file + ': 폴백에도 tip-05 질문 없음', !fbItems.some((it) => it.label.includes(TARGET) || it.question.includes(TARGET)));
   }
   const a = read('index.html').match(/<script>\n"use strict";([\s\S]*?)<\/script>/)[1].replace(' (school-qa.html과 같은 계약)', '');
@@ -88,7 +88,7 @@ const TARGET_Q = '응답이 1~2명뿐인데 믿을 수 있나요?';
     for (const fu of (built.followUps || [])) if (String(fu.label).includes(TARGET) || String(fu.question).includes(TARGET)) fuTarget += 1;
   }
   check('core: buildServiceFaqExtras 후속 칩에 대상 질문 0건 · 형식 이상 0', fuTarget === 0 && bad === 0, { fuTarget, bad });
-  check('core: small-sample 자체 후속 칩 3개는 유지(다른 질문)', extras['small-sample'].followUps.length === 3);
+  check('core: small-sample 자체 후속 칩 2개는 유지(다른 질문)', extras['small-sample'].followUps.length === 2);
   check('core: 칩이 줄어든 항목(percentile 등)은 2개 이상', ['percentile', 'junior-teacher-ratio', 'locked-data', 'history', 'domain-index-guide', 'not-a-ranking', 'unknown-option', 'staff-turnover', 'wrong-data'].every((k) => extras[k].followUps.length === 2));
 
   // 직접 타이핑한 질문은 여전히 small-sample FAQ 로 답한다 (본문·키워드 유지).

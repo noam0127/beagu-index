@@ -8,6 +8,7 @@
  const api=SUPABASE_URL+"/functions/v1/beagu-release-manager-v1";
  const gate=SUPABASE_URL+"/functions/v1/beagu-admin-access";
  let busy=false,model=null,timer=null,cachedHead=null,cachedProposal=null,readyKey=null,lastKey=null,refreshSeq=0,liveSeq=0,liveSHA=null,liveVersion=null,liveCheckedAt=0,lastDispatch=null,lastDispatchJobId=null,wakeAt=0,refreshInFlight=false,refreshRequested=false;
+ let rollbackOpen=false,rollbackBusy=false,rollbackSnapshot=null,rollbackReturnFocus=null;
  const SHA=/^[0-9a-f]{40}$/;
  function parseQuickSha(value){
   const input=String(value||"").trim();
@@ -148,21 +149,48 @@
  const date=value=>{if(!value)return "—";const d=new Date(value);
    return Number.isFinite(d.getTime())?d.toLocaleString("ko-KR"):"—";};
  const short=value=>value?String(value).slice(0,8):"—";
+ function rollbackInfo(data){
+  const s=data?.state||{};
+  const rows=(data?.production_history||[]).filter(h=>h&&typeof h==="object"&&h.action!=="data_refresh");
+  const last=rows[0]||null;
+  const currentSha=s.production_sha||"";
+  const targetSha=last?.from_sha||"";
+  const currentRow=currentSha?rows.find(h=>h.to_sha===currentSha)||null:null;
+  const targetRow=targetSha?rows.find(h=>h.to_sha===targetSha)||null:null;
+  return {
+   available:!!(last&&targetSha&&targetSha!==currentSha),
+   currentSha,targetSha,
+   currentVersion:s.production_version||currentRow?.version||"",
+   currentDeployedAt:currentRow?.deployed_at||(last&&last.to_sha===currentSha?last.deployed_at:null),
+   currentSummary:currentRow?.summary||"",
+   targetVersion:targetRow?.version||"",
+   targetDeployedAt:targetRow?.deployed_at||null,
+   targetSummary:targetRow?.summary||"",
+   lastAction:last?.action||""
+  };
+ }
  function message(text,isError=false){
   const p=el("releaseStatus");p.textContent=text;
   p.classList.toggle("release-status-error",isError);
  }
  function denied(text){
   ++refreshSeq;++liveSeq;model=null;readyKey=null;liveSHA=null;draftEditing=false;for(const id of draftFields)el(id).value="";el("releaseLogin").hidden=false;el("releaseDashboard").hidden=true;
-  quickCandidate=null;++quickGeneration;quickPaint();message(text,true);
+  quickCandidate=null;++quickGeneration;quickPaint();forceCloseRollbackModal();message(text,true);
  }
  async function request(action,payload={},endpoint=api){
   const {data,error}=await auth.getSession();
-  if(error||!data?.session?.access_token)throw Error("관리자 세션이 만료되었습니다.");
-  const response=await fetch(endpoint,{method:"POST",cache:"no-store",
-   headers:{"Authorization":"Bearer "+data.session.access_token,
-    "apikey":SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json"},
-   body:JSON.stringify({action,...payload}),signal:AbortSignal.timeout(45000)});
+  if(error||!data?.session?.access_token){const err=Error("관리자 세션이 만료되었습니다. 관리자 로그인과 2단계 인증을 다시 완료하세요.");err.status=401;err.code="session_expired";throw err;}
+  let response;
+  try{
+   response=await fetch(endpoint,{method:"POST",cache:"no-store",
+    headers:{"Authorization":"Bearer "+data.session.access_token,
+     "apikey":SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({action,...payload}),signal:AbortSignal.timeout(45000)});
+  }catch(fetchError){
+   const timeout=fetchError?.name==="TimeoutError"||fetchError?.name==="AbortError";
+   const err=Error(timeout?"요청 시간이 초과되었습니다. 네트워크 상태를 확인한 뒤 다시 시도하세요.":"네트워크에 연결할 수 없습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.");
+   err.status=0;err.code=timeout?"timeout":"network_error";throw err;
+  }
   const result=await response.json().catch(()=>({}));
   if(!response.ok){
    const messages={
@@ -185,23 +213,31 @@
     no_staging_rollback:"되돌릴 수 있는 이전 시험 버전이 없습니다.",
     no_production_rollback:"되돌릴 수 있는 이전 운영 버전이 없습니다.",
     admin_mfa_required:"관리자 2단계 인증이 필요합니다. 다시 로그인하세요.",
+    authentication_required:"관리자 로그인과 2단계 인증이 필요합니다. 다시 로그인하세요.",
+    origin_not_allowed:"허용되지 않은 주소에서 요청했습니다.",
+    invalid_json:"요청 형식을 확인할 수 없습니다. 새로고침 후 다시 시도하세요.",
     github_unavailable:"GitHub 버전을 확인할 수 없습니다. 잠시 후 다시 시도하세요.",
     release_service_unavailable:"배포 서버가 응답하지 않습니다. 잠시 후 다시 확인하세요."
    };
-   const error=Error(messages[result.error]||"요청 실패 ("+(result.error||response.status)+")");error.status=response.status;throw error;
+   const error=Error(messages[result.error]||"요청 실패 ("+(result.error||response.status)+")");error.status=response.status;error.code=result.error||"";throw error;
   }
   return result;
  }
  function write(id,value){el(id).textContent=value;}
- function renderHistory(id,rows){
+ function renderHistory(id,rows,options={}){
   const root=el(id);root.replaceChildren();
   if(!rows?.length){const p=document.createElement("p");p.className="subtle";
    p.textContent="아직 배포 기록이 없습니다.";root.append(p);return;}
+  let targetMarked=false,currentMarked=false;
   for(const entry of rows){
    const item=document.createElement("article");item.className="release-history-item";
    const title=document.createElement("strong");title.textContent=entry.version+" · "+
     (entry.action.includes("rollback")?"이전 버전으로 복원":
       entry.action==="bootstrap"?"최초 설치":"업데이트 적용");
+   const isTarget=!targetMarked&&options.targetSha&&entry.to_sha===options.targetSha&&entry.action!=="data_refresh";
+   if(isTarget){targetMarked=true;item.dataset.rollbackTarget="true";const badge=document.createElement("span");badge.className="release-badge release-badge-target";badge.textContent="되돌릴 대상";title.append(badge);}
+   const isCurrent=!isTarget&&!currentMarked&&options.currentSha&&entry.to_sha===options.currentSha&&entry.action!=="data_refresh";
+   if(isCurrent){currentMarked=true;const badge=document.createElement("span");badge.className="release-badge release-badge-current";badge.textContent="현재 실제 웹";title.append(badge);}
    const when=document.createElement("div");when.className="subtle";when.textContent=date(entry.deployed_at);
    const desc=document.createElement("p");desc.textContent=entry.summary||"변경 내용 없음";
    const sha=document.createElement("code");sha.textContent=short(entry.from_sha)+" → "+short(entry.to_sha);
@@ -241,7 +277,7 @@
   el("releaseManualDispatch").hidden=!eligible;
   const reason=job?.error_code||"";
   write("releaseJobWarning",failed?"최근 작업 실패: "+reason+" · 다시 적용하기 전에 운영 코드 확인":waiting&&seconds(job.created_at)>=60?"승인 완료 · GitHub 실행 대기 중":running&&seconds(job.started_at)>=840?"실행 지연 · 중복 배포를 시작하지 마세요.":liveSHA&&liveSHA!==s.production_sha&&!current?"서버 기록과 실제 웹 코드가 다릅니다. 캐시 전파 또는 기록 오류 확인 필요":"");
-  const list=el("releaseRecentJobs");list.replaceChildren();for(const j of recent){const item=document.createElement("article");item.className="release-history-item";const strong=document.createElement("strong");strong.textContent=j.version+" · "+({queued:"대기",running:"실행",deployed:"게시 완료",failed:"실패"}[j.status]||j.status);const p=document.createElement("p");p.textContent=short(j.from_sha)+" → "+short(j.to_sha)+" · "+date(j.created_at)+(j.error_code?" · "+j.error_code:"");item.append(strong,p);list.append(item);}
+  const list=el("releaseRecentJobs");list.replaceChildren();for(const j of recent){const item=document.createElement("article");item.className="release-history-item";const strong=document.createElement("strong");strong.textContent=j.version+" · "+({queued:"대기",running:"실행",deployed:"게시 완료",failed:"실패"}[j.status]||j.status)+(j.action==="prod_rollback"?" · 되돌리기":"");const p=document.createElement("p");p.textContent=short(j.from_sha)+" → "+short(j.to_sha)+" · "+date(j.created_at)+(j.error_code?" · "+j.error_code:"");item.append(strong,p);list.append(item);}
  }
  async function verifyLive(){
   const seq=++liveSeq;try{const res=await fetch("/release-info.json?check="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(7000)});if(!res.ok)throw Error();const meta=await res.json();if(seq!==liveSeq||!model)return;if(meta.environment!=="production"||!SHA.test(meta.commit))throw Error();liveSHA=meta.commit;liveVersion=meta.version;liveCheckedAt=Date.now();}catch{if(seq!==liveSeq)return;liveSHA=null;liveVersion=null;}if(model)render(model);
@@ -270,20 +306,22 @@
   const active=!!job;
   const mismatch=!liveIsCurrent(s.production_sha);
   write("releaseQueueText",active?
-    ((job.status==="running"?"배포 중":"배포 대기")+" · "+job.version+
+    ((job.action==="prod_rollback"?"되돌리기 ":"")+(job.status==="running"?"배포 중":"배포 대기")+" · "+job.version+
      " · "+(job.target==="staging"?"시험 웹":"실제 웹")+
      " · 요청 시각 "+date(job.created_at)):
     "현재 진행 중인 배포가 없습니다.");
 
 
   el("releaseProdApply").disabled=busy||draftEditing||active||mismatch||data.direct_release_v1!==true||!ready||!s.draft_sha||s.draft_sha===s.production_sha;
-  const lastCodeRelease=prodHist.find(h=>h.action!=="data_refresh");
-  el("releaseProdRollback").disabled=busy||draftEditing||active||mismatch||!lastCodeRelease||!lastCodeRelease.from_sha||lastCodeRelease.from_sha===s.production_sha;
+  const rb=rollbackInfo(data);
+  const rollbackBlocked=busy||draftEditing||active||mismatch||!rb.available;
+  el("releaseProdRollback").disabled=rollbackBlocked;
+  renderRollbackPanel(rb,{active,draftEditing,mismatch});
   el("releaseRegister").disabled=busy||active||data.direct_release_v1!==true||!s.production_sha;
   el("releaseRefresh").disabled=busy;
 
-  renderHistory("releaseProdHistory",prodHist);
-  renderJob(data);quickPaint();
+  renderHistory("releaseProdHistory",prodHist,{targetSha:rb.available?rb.targetSha:null,currentSha:s.production_sha});
+  renderJob(data);quickPaint();syncRollbackModal();
  }
  async function refresh(quiet=false){
   if(busy)return;
@@ -305,24 +343,146 @@
    if(!quiet)message("배포 상태 조회 실패: "+(err.message||String(err)),true);
   }finally{refreshInFlight=false;if(refreshRequested&&!busy){refreshRequested=false;void refresh(false);}}
  }
+ function renderRollbackPanel(info,ctx){
+  const panel=el("releaseRollbackPanel");
+  panel.hidden=!info.available;
+  if(info.available){
+   write("releaseRollbackTargetVersion",info.targetVersion||"버전 기록 없음");
+   write("releaseRollbackTargetSha",info.targetSha);
+   const current=(info.currentVersion||"버전 미기록")+" ("+short(info.currentSha)+")";
+   write("releaseRollbackTargetDate",(info.targetDeployedAt?date(info.targetDeployedAt)+" 배포한 버전":"배포 시각 기록 없음")+" · 현재 "+current+(info.currentDeployedAt?" · "+date(info.currentDeployedAt)+" 배포":""));
+  }
+  let hint="";
+  if(!info.available)hint="되돌릴 수 있는 직전 운영 버전이 없습니다.";
+  else if(ctx.active)hint="진행 중인 배포가 끝난 뒤에 되돌릴 수 있습니다.";
+  else if(ctx.draftEditing)hint="등록값을 입력하는 중에는 되돌리기를 시작할 수 없습니다. 등록을 마치거나 등록값 불러오기로 되돌린 뒤 다시 시도하세요.";
+  else if(ctx.mismatch)hint="실제 웹 코드가 서버 기록과 일치하는지 확인되면 되돌릴 수 있습니다.";
+  else if(busy)hint="다른 요청을 처리하는 중입니다.";
+  else hint="되돌리기를 누르면 현재 버전과 되돌릴 대상을 비교하는 확인 창이 열립니다. 사유를 적고 최종 확인해야 실행됩니다.";
+  write("releaseRollbackHint",hint);
+ }
+ function paintRollbackModal(info){
+  write("rollbackCurrentVersion",info.currentVersion||"버전 미기록");
+  write("rollbackCurrentSha",info.currentSha||"—");
+  write("rollbackCurrentAt",info.currentDeployedAt?"배포 시각 "+date(info.currentDeployedAt):"배포 시각 기록 없음");
+  write("rollbackTargetVersion",info.targetVersion||"버전 기록 없음");
+  write("rollbackTargetSha",info.targetSha||"—");
+  write("rollbackTargetAt",info.targetDeployedAt?"배포 시각 "+date(info.targetDeployedAt):"배포 시각 기록 없음");
+  const sum=el("rollbackTargetSummary");sum.textContent=info.targetSummary||"";sum.hidden=!info.targetSummary;
+  if(!rollbackBusy)el("rollbackConfirm").textContent=info.targetVersion?info.targetVersion+"로 되돌리기":"직전 버전으로 되돌리기";
+ }
+ function resetRollbackButtons(){
+  const info=rollbackInfo(model);
+  el("rollbackConfirm").textContent=info.targetVersion?info.targetVersion+"로 되돌리기":"직전 버전으로 되돌리기";
+  el("rollbackConfirm").disabled=rollbackBusy||busy||!info.available;
+  el("rollbackCancel").disabled=rollbackBusy;
+  el("rollbackClose").disabled=rollbackBusy;
+  el("rollbackReason").disabled=rollbackBusy;
+ }
+ function showRollbackError(text){const p=el("rollbackModalError");p.textContent=text||"";p.hidden=!text;}
+ function hideRollbackError(){showRollbackError("");}
+ function hideRollbackModal(){
+  rollbackOpen=false;rollbackBusy=false;rollbackSnapshot=null;
+  el("rollbackModal").hidden=true;document.body.classList.remove("release-modal-open");
+  el("rollbackModal").removeAttribute("aria-busy");
+ }
+ function closeRollbackModal(){
+  if(!rollbackOpen||rollbackBusy)return;
+  hideRollbackModal();hideRollbackError();resetRollbackButtons();
+  const target=rollbackReturnFocus;rollbackReturnFocus=null;
+  if(target&&target.isConnected&&typeof target.focus==="function")target.focus();
+ }
+ function forceCloseRollbackModal(){if(!rollbackOpen&&el("rollbackModal").hidden)return;hideRollbackModal();hideRollbackError();resetRollbackButtons();}
+ function openRollbackModal(){
+  if(rollbackOpen||rollbackBusy||busy||!model)return;
+  const info=rollbackInfo(model);
+  if(!info.available||!liveIsCurrent(info.currentSha)){if(model)render(model);return;}
+  rollbackSnapshot={production_sha:info.currentSha,target_sha:info.targetSha};
+  rollbackReturnFocus=document.activeElement;
+  hideRollbackError();el("rollbackReason").value="";
+  paintRollbackModal(info);resetRollbackButtons();
+  el("rollbackModal").hidden=false;rollbackOpen=true;
+  document.body.classList.add("release-modal-open");
+  el("rollbackCancel").focus();
+ }
+ function syncRollbackModal(){
+  if(!rollbackOpen||rollbackBusy||!model)return;
+  const info=rollbackInfo(model);
+  if(!info.available||!info.currentSha){
+   showRollbackError("되돌릴 수 있는 직전 버전 정보가 바뀌었습니다. 창을 닫고 상태를 새로고침한 뒤 다시 확인하세요.");
+   el("rollbackConfirm").disabled=true;return;
+  }
+  if(!rollbackSnapshot||rollbackSnapshot.production_sha!==info.currentSha||rollbackSnapshot.target_sha!==info.targetSha){
+   rollbackSnapshot={production_sha:info.currentSha,target_sha:info.targetSha};
+   paintRollbackModal(info);
+   showRollbackError("배포 상태가 바뀌어 대상을 다시 불러왔습니다. 내용을 확인한 뒤 다시 눌러 주세요.");
+  }
+ }
+ function rollbackKeydown(event){
+  if(!rollbackOpen)return;
+  if(event.key==="Escape"){event.preventDefault();if(!rollbackBusy)closeRollbackModal();return;}
+  if(event.key!=="Tab")return;
+  const root=el("rollbackModal");
+  const focusable=[...root.querySelectorAll('button:not([disabled]),textarea:not([disabled]),[href],input:not([disabled]),select:not([disabled])')].filter(node=>node.offsetParent!==null);
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1],active=document.activeElement;
+  if(!root.contains(active)){event.preventDefault();first.focus();return;}
+  if(event.shiftKey&&active===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&active===last){event.preventDefault();first.focus();}
+ }
+ async function confirmRollback(){
+  if(!rollbackOpen||rollbackBusy||busy||!model)return;
+  const snap=rollbackSnapshot,info=rollbackInfo(model);
+  if(!snap||!info.available||model.state?.production_sha!==snap.production_sha||info.targetSha!==snap.target_sha){
+   showRollbackError("배포 대상 정보가 바뀌었습니다. 창을 닫고 상태를 새로고침한 뒤 다시 확인하세요.");return;
+  }
+  if(!liveIsCurrent(snap.production_sha)){
+   showRollbackError("실제 웹 코드를 확인하지 못했습니다. 잠시 후 상태를 새로고침한 뒤 다시 시도하세요.");return;
+  }
+  const reason=el("rollbackReason").value.replace(/\s+/g," ").trim().slice(0,200);
+  rollbackBusy=true;busy=true;++refreshSeq;
+  el("rollbackModal").setAttribute("aria-busy","true");
+  el("rollbackConfirm").textContent="되돌리는 중…";
+  el("rollbackConfirm").disabled=true;el("rollbackCancel").disabled=true;el("rollbackClose").disabled=true;el("rollbackReason").disabled=true;
+  hideRollbackError();
+  let done=false,err=null,result=null;
+  try{
+   const rollback=snap.target_sha;
+   result=await request("prod_rollback",{expected_production_sha:snap.production_sha,expected_rollback_sha:rollback,confirmed_direct:true,...(reason?{reason}:{})});
+   done=true;
+  }catch(e){err=e;}
+  rollbackBusy=false;busy=false;
+  el("rollbackModal").removeAttribute("aria-busy");
+  if(done){
+   lastDispatch=result.dispatch||null;lastDispatchJobId=result.job_id||null;
+   hideRollbackModal();hideRollbackError();resetRollbackButtons();
+   const target=rollbackReturnFocus;rollbackReturnFocus=null;
+   if(target&&target.isConnected&&typeof target.focus==="function")target.focus();
+   const jobId=String(result.job_id||"").slice(0,8);
+   message("되돌리기 승인 등록 완료"+(jobId?" ("+jobId+")":"")+". "+(result.dispatch?dispatchMessage(result.dispatch):"")+" 실제 웹 반영 상태는 아래 진행 상태에서 확인하세요.");
+   await refresh(true);
+   return;
+  }
+  if(err&&(err.status===401||err.status===403)){forceCloseRollbackModal();denied("관리자 인증 필요: "+(err.message||"다시 로그인하세요."));return;}
+  resetRollbackButtons();
+  el("rollbackConfirm").textContent=info.targetVersion?info.targetVersion+"로 되돌리기":"직전 버전으로 되돌리기";
+  showRollbackError(err?.message||"되돌리기 요청에 실패했습니다.");
+  if(err&&["release_in_progress","direct_confirmation_required","no_production_rollback","stale_production_base"].includes(err.code))void refresh(true);
+ }
  async function command(action){
+  if(action==="prod_rollback"){if(busy||rollbackBusy||el("releaseProdRollback").disabled)return;openRollbackModal();return;}
   if(busy)return;
   if(action==="stage_apply"||action==="stage_rollback")return;
   if(action==="prod_apply"&&(el("releaseProdApply").disabled||!model?.state?.draft_sha))return;
-  if(action==="prod_rollback"&&el("releaseProdRollback").disabled)return;
-  const snapshot=model?.state?{...model.state}:null,rollback=model?.production_history?.find(h=>h.action!=="data_refresh")?.from_sha;
+  const snapshot=model?.state?{...model.state}:null;
   if(!snapshot||!liveIsCurrent(snapshot.production_sha)){if(model)render(model);return;}
-  const wording={
-   stage_apply:"등록된 버전을 시험 웹에 적용하시겠습니까?",
-   stage_rollback:"시험 웹을 바로 이전 버전으로 되돌리시겠습니까?",
-   prod_apply:"등록된 독립 버전 "+String(model?.state?.draft_version||"")+" ("+short(model?.state?.draft_sha)+")을 실제 웹에 적용하시겠습니까?",
-   prod_rollback:"실제 웹 "+short(snapshot.production_sha)+" → "+short(rollback)+" 복원하시겠습니까? 모든 방문자에게 적용됩니다."
-  };
-  if(!window.confirm(wording[action]))return;
+  if(action!=="prod_apply")return;
+  const wording="등록된 독립 버전 "+String(model?.state?.draft_version||"")+" ("+short(model?.state?.draft_sha)+")을 실제 웹에 적용하시겠습니까?";
+  if(!window.confirm(wording))return;
   busy=true;++refreshSeq;if(model)render(model);
   try{
-   if(action==="prod_apply"&&model?.direct_release_v1!==true)throw Error("직접 적용 서버가 아직 활성화되지 않았습니다.");
-   const result=action==="prod_apply"?await request("prod_direct_apply",{candidate_sha:snapshot.draft_sha,expected_production_sha:snapshot.production_sha,confirmed_direct:true}):await request(action,{expected_production_sha:snapshot.production_sha,expected_rollback_sha:rollback,confirmed_direct:true});
+   if(model?.direct_release_v1!==true)throw Error("직접 적용 서버가 아직 활성화되지 않았습니다.");
+   const result=await request("prod_direct_apply",{candidate_sha:snapshot.draft_sha,expected_production_sha:snapshot.production_sha,confirmed_direct:true});
    lastDispatch=result.dispatch||null;lastDispatchJobId=result.job_id||null;
    message("배포 승인 등록 완료 ("+result.job_id.slice(0,8)+"). "+dispatchMessage(lastDispatch));
   }catch(err){message(err.message,true)}
@@ -366,6 +526,12 @@
   ["releaseProdApply","prod_apply"],["releaseProdRollback","prod_rollback"]])
     el(id).addEventListener("click",()=>void command(action));
  el("releaseRefresh").addEventListener("click",()=>void refresh(false));
+ el("rollbackClose").addEventListener("click",()=>closeRollbackModal());
+ el("rollbackCancel").addEventListener("click",()=>closeRollbackModal());
+ el("rollbackConfirm").addEventListener("click",()=>void confirmRollback());
+ el("rollbackModal").addEventListener("click",event=>{if(event.target===el("rollbackModal"))closeRollbackModal();});
+ el("rollbackReason").addEventListener("keydown",event=>{if(event.key==="Enter"&&(event.ctrlKey||event.metaKey)){event.preventDefault();void confirmRollback();}});
+ document.addEventListener("keydown",rollbackKeydown);
  el("releaseWake").addEventListener("click",async()=>{const j=model?.job;if(busy||el("releaseWake").disabled||!j||j.status!=="queued")return;busy=true;++refreshSeq;wakeAt=Date.now();render(model);try{const r=await request("wake_approved_job",{job_id:j.id,candidate_sha:j.to_sha});lastDispatch=r.dispatch;lastDispatchJobId=r.job_id||j.id;message(dispatchMessage(r.dispatch),r.dispatch!=="dispatched");}catch(e){message(e.message,true)}finally{busy=false;await refresh(true)}});
  (async()=>{
   try{

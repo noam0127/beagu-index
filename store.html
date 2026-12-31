@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
 <link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261230-v202238p">
-<link rel="stylesheet" href="styles/beagu-store-v1.css?v=20261230-v202238p">
+<link rel="stylesheet" href="styles/beagu-store-v1.css?v=20261231-store-rail1">
 <link rel="stylesheet" href="styles/beagu-feed-card-deco-v1.css?v=20261228-v202233b">
 
 <link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20261231-tour1"></head>
@@ -70,31 +70,52 @@
    <button type="button" class="beagu-store-earn-btn" id="storeSiteInviteBtn" data-store-site-invite><strong>🔗 동료 사이트 초대</strong><span><b class="beagu-reward-badge">1명당 +10 🏐</b></span></button>
    <a class="beagu-store-earn-btn" href="participate.html"><strong>📝 설문</strong><span><b class="beagu-reward-badge">🏐 최대 +320</b> · 기수별 1회</span></a>
    <a class="beagu-store-earn-btn" href="games.html"><strong>🎮 게임</strong><span>1,000점당 +1 🏐</span></a>
-   <button type="button" class="beagu-store-earn-btn" disabled aria-disabled="true"><strong>🏐 체류 배구공</strong><span>페이지 10분 뒤 5분마다 +1개</span></button>
+   <button type="button" class="beagu-store-earn-btn" disabled aria-disabled="true"><strong>🏐 체류 배구공</strong><span>체류 90초 누적 뒤 5분마다 +1개</span></button>
    <button type="button" class="beagu-store-earn-btn" disabled aria-disabled="true"><strong>⚡ 기습 설문</strong><span>개발 중 · 준비 중</span></button>
   </div>
  </section>
  <p class="beagu-store-feedback" id="storeFeedback" role="status" aria-live="polite"></p>
 
- <section class="beagu-store-section" id="storeBolly" aria-labelledby="storeBollyTitle">
-  <div class="beagu-store-section-head">
-   <h2 id="storeBollyTitle">볼리 캐릭터</h2>
-   <a class="beagu-store-section-jump" href="#inventory">🎒 보유 아이템 보기 →</a>
+ <!-- v2.02.41(2026-12-31): 스토어 아이템을 종류별 가로 레일(추천피드 주제 행과 같은 횡스크롤)로 진열한다.
+      각 레일 = [data-store-rail] 머리글(종류 이름 · 개수 · 좌우 화살표) + [data-store-rail-track] 가로 트랙. 조작은 js/beagu-store-rail-v1.js. -->
+ <section class="beagu-store-section beagu-store-rail" id="storeBolly" aria-labelledby="storeBollyTitle" data-store-rail data-store-rail-kind="bolly_skin">
+  <div class="beagu-store-section-head beagu-store-rail-head">
+   <div class="beagu-store-rail-copy">
+    <h2 id="storeBollyTitle">볼리 캐릭터 스킨</h2>
+    <span class="beagu-store-rail-count" data-store-rail-count hidden></span>
+   </div>
+   <div class="beagu-store-rail-tools">
+    <a class="beagu-store-section-jump" href="#inventory">🎒 보유 아이템 보기 →</a>
+    <div class="beagu-store-rail-nav" data-store-rail-nav>
+     <button type="button" class="beagu-store-rail-arrow" data-store-rail-prev aria-label="볼리 캐릭터 스킨 이전 아이템" aria-controls="storeBollyGrid" disabled>‹</button>
+     <button type="button" class="beagu-store-rail-arrow" data-store-rail-next aria-label="볼리 캐릭터 스킨 다음 아이템" aria-controls="storeBollyGrid" disabled>›</button>
+    </div>
+   </div>
    <p class="beagu-store-bolly-hint" id="storeBollyHint">볼리 캐릭터 스킨이에요. 표정을 누르면 그 표정으로 미리 볼 수 있고, 생각 중(고민·집중)일 때는 왼쪽 앞에 비스듬히 놓인 노트북 뒤로 눈이 빼꼼히 내다봐요. 안경은 화면 우측 하단의 비서 볼리 위젯이 쓰고 있어요. 홈 화면에서 볼리를 두 번 누르면(더블 클릭·더블 터치) 보유한 디자인을 골라 바꿀 수 있어요.</p>
   </div>
-  <div class="beagu-store-bolly-grid" id="storeBollyGrid"></div>
+  <div class="beagu-store-bolly-grid beagu-store-rail-track" id="storeBollyGrid" data-store-rail-track role="group" aria-labelledby="storeBollyTitle" tabindex="0"></div>
  </section>
 
- <section class="beagu-store-section" id="storeDesigns" aria-labelledby="storeDesignsTitle">
-  <div class="beagu-store-section-head">
-   <h2 id="storeDesignsTitle">회원증 디자인</h2>
-   <a class="beagu-store-section-jump" href="#inventory">🎒 보유 아이템 보기 →</a>
+ <section class="beagu-store-section beagu-store-rail" id="storeDesigns" aria-labelledby="storeDesignsTitle" data-store-rail data-store-rail-kind="member_card_design">
+  <div class="beagu-store-section-head beagu-store-rail-head">
+   <div class="beagu-store-rail-copy">
+    <h2 id="storeDesignsTitle">회원증 디자인</h2>
+    <span class="beagu-store-rail-count" data-store-rail-count hidden></span>
+   </div>
+   <div class="beagu-store-rail-tools">
+    <a class="beagu-store-section-jump" href="#inventory">🎒 보유 아이템 보기 →</a>
+    <div class="beagu-store-rail-nav" data-store-rail-nav>
+     <button type="button" class="beagu-store-rail-arrow" data-store-rail-prev aria-label="회원증 디자인 이전 아이템" aria-controls="storeDesignGrid" disabled>‹</button>
+     <button type="button" class="beagu-store-rail-arrow" data-store-rail-next aria-label="회원증 디자인 다음 아이템" aria-controls="storeDesignGrid" disabled>›</button>
+    </div>
+   </div>
    <p class="beagu-store-bolly-hint" id="storeDesignHint">「네온 스매시」는 Lv.3(경험치 400 EXP)부터 구매하고 적용할 수 있어요. <a href="levels.html">레벨 안내 →</a></p>
   </div>
-  <div class="beagu-store-design-grid" id="storeDesignGrid"></div>
+  <div class="beagu-store-design-grid beagu-store-rail-track" id="storeDesignGrid" data-store-rail-track role="group" aria-labelledby="storeDesignsTitle" tabindex="0"></div>
  </section>
 
  <!-- v2.02.33b(로컬 배치 33차) 신규 스토어 3종: 비교 칸 확장권 · 볼리 질문권 · 피드카드 은은한 꾸미기 -->
+ <!-- v2.02.41: 한 섹션 안에 종류별 가로 레일 3개를 쌓는다(종류마다 머리글·개수·좌우 화살표를 따로 가진다). -->
  <span class="beagu-store-anchor" id="storeSlots" aria-hidden="true"></span>
  <section class="beagu-store-section" id="storeExtras" aria-labelledby="storeExtrasTitle">
   <div class="beagu-store-section-head">
@@ -103,17 +124,44 @@
    <p class="beagu-store-bolly-hint" id="storeExtrasHint">비교 칸 확장권은 학교 비교와 지역 비교에 함께(공용) 적용돼요. 피드카드 꾸미기는 「모두의 피드」 — 홈 피드·지역 목록·학교 검색에서 나뿐 아니라 배구지수를 방문하는 모든 선생님에게 함께 보이는 공개 학교 카드 — 에서 고른 학교 카드를 7일간 은은하게 꾸며요.</p>
   </div>
   <div class="beagu-store-extras-grid">
-   <div class="beagu-store-extras-group" id="storeCompareSlotGroup">
-    <h3 class="beagu-store-inventory-group-title">비교 칸 확장권</h3>
-    <div class="beagu-store-design-grid" id="storeCompareSlotGrid"></div>
+   <div class="beagu-store-extras-group beagu-store-rail" id="storeCompareSlotGroup" data-store-rail data-store-rail-kind="compare_slot">
+    <div class="beagu-store-rail-head">
+     <div class="beagu-store-rail-copy">
+      <h3 class="beagu-store-inventory-group-title" id="storeCompareSlotTitle">비교 칸 확장권</h3>
+      <span class="beagu-store-rail-count" data-store-rail-count hidden></span>
+     </div>
+     <div class="beagu-store-rail-nav" data-store-rail-nav>
+      <button type="button" class="beagu-store-rail-arrow" data-store-rail-prev aria-label="비교 칸 확장권 이전 아이템" aria-controls="storeCompareSlotGrid" disabled>‹</button>
+      <button type="button" class="beagu-store-rail-arrow" data-store-rail-next aria-label="비교 칸 확장권 다음 아이템" aria-controls="storeCompareSlotGrid" disabled>›</button>
+     </div>
+    </div>
+    <div class="beagu-store-design-grid beagu-store-rail-track" id="storeCompareSlotGrid" data-store-rail-track role="group" aria-labelledby="storeCompareSlotTitle" tabindex="0"></div>
    </div>
-   <div class="beagu-store-extras-group" id="storeTicketGroup">
-    <h3 class="beagu-store-inventory-group-title">볼리 질문권</h3>
-    <div class="beagu-store-design-grid" id="storeTicketGrid"></div>
+   <div class="beagu-store-extras-group beagu-store-rail" id="storeTicketGroup" data-store-rail data-store-rail-kind="question_ticket">
+    <div class="beagu-store-rail-head">
+     <div class="beagu-store-rail-copy">
+      <h3 class="beagu-store-inventory-group-title" id="storeTicketTitle">볼리 질문권</h3>
+      <span class="beagu-store-rail-count" data-store-rail-count hidden></span>
+     </div>
+     <div class="beagu-store-rail-nav" data-store-rail-nav>
+      <button type="button" class="beagu-store-rail-arrow" data-store-rail-prev aria-label="볼리 질문권 이전 아이템" aria-controls="storeTicketGrid" disabled>‹</button>
+      <button type="button" class="beagu-store-rail-arrow" data-store-rail-next aria-label="볼리 질문권 다음 아이템" aria-controls="storeTicketGrid" disabled>›</button>
+     </div>
+    </div>
+    <div class="beagu-store-design-grid beagu-store-rail-track" id="storeTicketGrid" data-store-rail-track role="group" aria-labelledby="storeTicketTitle" tabindex="0"></div>
    </div>
-   <div class="beagu-store-extras-group" id="storeDecoGroup">
-    <h3 class="beagu-store-inventory-group-title">피드카드 꾸미기 (모두의 피드 7일)</h3>
-    <div class="beagu-store-design-grid" id="storeDecoGrid"></div>
+   <div class="beagu-store-extras-group beagu-store-rail" id="storeDecoGroup" data-store-rail data-store-rail-kind="feed_card_deco">
+    <div class="beagu-store-rail-head">
+     <div class="beagu-store-rail-copy">
+      <h3 class="beagu-store-inventory-group-title" id="storeDecoTitle">피드카드 꾸미기 (모두의 피드 7일)</h3>
+      <span class="beagu-store-rail-count" data-store-rail-count hidden></span>
+     </div>
+     <div class="beagu-store-rail-nav" data-store-rail-nav>
+      <button type="button" class="beagu-store-rail-arrow" data-store-rail-prev aria-label="피드카드 꾸미기 이전 아이템" aria-controls="storeDecoGrid" disabled>‹</button>
+      <button type="button" class="beagu-store-rail-arrow" data-store-rail-next aria-label="피드카드 꾸미기 다음 아이템" aria-controls="storeDecoGrid" disabled>›</button>
+     </div>
+    </div>
+    <div class="beagu-store-design-grid beagu-store-rail-track" id="storeDecoGrid" data-store-rail-track role="group" aria-labelledby="storeDecoTitle" tabindex="0"></div>
    </div>
   </div>
  </section>
@@ -177,11 +225,13 @@
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
 <script defer src="js/beagu-communication-court-v11406.js?v=20261227-v202228m"></script>
 <script defer src="js/beagu-pocket-court-v2.js?v=20261227-v202228l"></script>
-<script defer src="js/beagu-bolly-skins-v1.js?v=20261230-v202238p"></script>
+<script defer src="js/beagu-bolly-skins-v1.js?v=20261231-v202243"></script>
 <script defer src="js/beagu-store-catalog-v1.js?v=20261228-v202233b"></script>
 <script defer src="js/beagu-store-v1.js?v=20261230-v202238p"></script>
+<script defer src="js/beagu-store-rail-v1.js?v=20261231-store-rail1"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261230-v202238p"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20261231-v202243"></script>
 <script defer src="js/beagu-first-visit-tour-v1.js?v=20261231-tour1"></script>
+<script defer src="js/beagu-dwell-ball-v1.js?v=20261231-v202242d"></script>
 </body>
 </html>

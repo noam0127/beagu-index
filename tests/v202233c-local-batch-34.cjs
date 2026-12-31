@@ -89,7 +89,7 @@ check('store css: 제목 없는 상자 머리(🏐 오른쪽)', storeCss.include
 
 // ── 8. 캐시 키 — 바뀐 파일은 20261230-v202238p ───────────────────────────────────────────────
 check('캐시 키: challenge.html — challenge.js·referral·invite·access 모두 v20261230-v202238p', ['js/challenge.js?v=20261230-v202238p', 'js/challenge-referral-v1.js?v=20261230-v202238p', 'js/challenge-invite-v1.js?v=20261230-v202238p', 'js/challenge-access-v1.js?v=20261230-v202238p'].every((s) => challengeHtml.includes(s)));
-check('캐시 키: store.html — beagu-store-v1.js·css v20261230-v202238p', storeHtml.includes('js/beagu-store-v1.js?v=20261230-v202238p') && storeHtml.includes('styles/beagu-store-v1.css?v=20261230-v202238p'));
+check('캐시 키: store.html — beagu-store-v1.js·css v20261230-v202238p', storeHtml.includes('js/beagu-store-v1.js?v=20261230-v202238p') && storeHtml.includes('styles/beagu-store-v1.css?v=20261231-store-rail1'));
 check('캐시 키: member-card.html — beagu-member-card-v1.js v20261230-v202238p (CSS v202233b 유지)', memberCardHtml.includes('js/beagu-member-card-v1.js?v=20261230-v202238p') && memberCardHtml.includes('styles/beagu-member-card-v1.css?v=20261230-v202238p'));
 check('캐시 키: index.html — beagu-site-visit-v1.js v20261230-v202238p', indexHtml.includes('js/beagu-site-visit-v1.js?v=20261230-v202238p'));
 

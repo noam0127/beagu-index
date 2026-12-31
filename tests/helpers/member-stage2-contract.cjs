@@ -91,6 +91,7 @@ function beforeAuthCache(path,html){
    ['js/beagu-bolly-widget-v1.js?v=20261230-v202238p"','js/beagu-bolly-widget-v1.js?v=20261230-v202238p"'],
    ['js/beagu-member-card-v1.js?v=20261230-v202238p"','js/beagu-member-card-v1.js?v=20261230-v202238p"'],
    ['js/beagu-points-widget-v1.js?v=20261230-v202238p"','js/beagu-points-widget-v1.js?v=20261228-v202233b"'],
+   ['styles/beagu-store-v1.css?v=20261231-store-rail1"','styles/beagu-store-v1.css?v=20261230-v202238p"'],
    ['js/beagu-store-v1.js?v=20261230-v202238p"','js/beagu-store-v1.js?v=20261230-v202238p"'],
    ['js/beagu-home-notice-public-v1.js?v=20261230-v202238p"','js/beagu-home-notice-public-v1.js?v=20261228-v202233d"'],
    ['js/beagu-member-fix-popup-v1.js?v=20261230-v202238p"','js/beagu-member-fix-popup-v1.js?v=20261228-v202233b"'],
@@ -101,7 +102,7 @@ function beforeAuthCache(path,html){
  // v2.02.33d 로컬 배치 35차(2026-12-28): 위젯·토스 엔진·공지 스크립트 키를 20261228-v202233d로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202233d"').join('js/beagu-bolly-widget-v1.js?v=20261228-v202233b"');
-  html=html.split('js/beagu-bolly-toss-v1.js?v=20261228-v202233d"').join('js/beagu-bolly-toss-v1.js?v=20261228-v202233b"');
+  html=html.split('js/beagu-bolly-toss-v1.js?v=20261231-btfull1"').join('js/beagu-bolly-toss-v1.js?v=20261228-v202233b"');
   html=html.split('js/beagu-home-notice-public-v1.js?v=20261228-v202233d"').join('js/beagu-home-notice-public-v1.js?v=20261228-v202233b"');
  }
  // v2.02.33c 로컬 배치 34차(2026-12-28): 승급 세션 브리지·초대 철회·Lv.3 명칭·스토어 문구 — 회원증 JS·스토어 JS/CSS 키를 20261230-v202238p로 올렸다(뒤 단계 역순 적용).

@@ -130,3 +130,16 @@ body.culture-magazine{background:#f5f8fc;color:#19344f;font-family:system-ui,-ap
 .culture-magazine :is(.culture-item,.culture-archive-item):focus-within{
  outline:3px solid #0a6db3;outline-offset:2px;
 }
+
+/* 하단 정리 (2026-12-31 · v202243-footer1) — 안내 문장과 관련 링크를 한 푸터 블록으로 모으고 공지사항 위 여백을 줄인다. */
+.culture-magazine .culture-main{padding-bottom:4px}
+.culture-reading-footer{box-sizing:border-box;width:100%;max-width:1160px;margin:0 auto;padding:0 24px}
+.culture-magazine .culture-footer-note{margin:14px 2px 2px;font-size:.85rem;line-height:1.7;color:#64788a}
+.culture-reading-footer .beagu-reading-footer-links{justify-content:flex-start;text-align:left;max-width:none;width:auto;margin:0;padding:12px 0 0;border-top:1px solid #dce6f1}
+.culture-reading-footer .culture-status{margin:6px 0 0}
+.culture-reading-footer .culture-status:empty{display:none}
+@media(max-width:460px){.culture-reading-footer{padding:0 14px}}
+.beagu-reading-footer-links{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;width:100%;margin:0 auto;padding:12px 0 0;border-top:1px solid #dce6f1;font-size:12px;line-height:1.7;color:#5b6b82;text-align:left}
+.beagu-reading-footer-links a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.beagu-reading-footer-links a:hover,.beagu-reading-footer-links a:focus-visible{color:#1d4ed8}
+.beagu-reading-footer-links .beagu-reading-footer-sep{opacity:.55}

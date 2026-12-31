@@ -46,7 +46,7 @@ for (const file of fs.readdirSync(dir).filter(f => /^r\d{3}\.json$/.test(f))) {
   }
 }
 assert.ok(reportTables >= 13, 'all 13 published tables with data are present, saw ' + reportTables);
-assert.match(read('culture-reports.html'), /styles\/beagu-culture-magazine-v1\.css\?v=20261227-tables-r1/, 'report page busts the stylesheet cache');
+assert.match(read('culture-reports.html'), /styles\/beagu-culture-magazine-v1\.css\?v=20261231-v202243-footer1/, 'report page busts the stylesheet cache');
 
 // 2. Reading-page articles (guides and the other published articles).
 const TABLE = '[data-court-layout="reading"] main > article table';
