@@ -162,6 +162,9 @@ const server=http.createServer((req,res)=>{
    await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
    if(file==='survey.html'&&!robot&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.28.02')>=0){
     const archive=page.locator('#tc-history-archive'),researchSection=page.locator('#tc-research-section');
+    // v2.02.44 survey 4-tier: the same public archive now opens from the 1단 「지난 3년 기록 자세히 보기」 card.
+    const historyToggle=page.locator('#tc-history > summary');
+    if(await historyToggle.count())await historyToggle.click();
     await archive.waitFor({state:'visible'});
     await researchSection.waitFor({state:'visible'});
     const controls=archive.locator('.tc-ha-tabs button');
