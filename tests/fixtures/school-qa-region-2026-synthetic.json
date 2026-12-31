@@ -3355,6 +3355,27 @@
    "scale": 5,
    "low_sample": true,
    "computed_at": "2026-12-25T14:58:14Z"
+  },
+  {
+   "region_key": "national",
+   "scope": "national",
+   "sido": "",
+   "office": "",
+   "region_name": "대한민국",
+   "question_id": "Q27",
+   "row_idx": 3,
+   "stage": 4,
+   "question_title": "다음 업무·복무 관행이 있습니까?",
+   "row_label": "학교가 정한 토요일 근무가 있다",
+   "measure_kind": "choice",
+   "n_responses": 1575,
+   "n_answered": 1575,
+   "n_schools": 1134,
+   "mean_value": null,
+   "mean_label": null,
+   "scale": null,
+   "low_sample": false,
+   "computed_at": "2026-12-25T14:58:14Z"
   }
  ],
  "option": [
@@ -4033,6 +4054,32 @@
    "option_label": "필요할 때 잠시 쉴 수 있다",
    "count": 5,
    "share_pct": "44.0"
+  },
+  {
+   "region_key": "national",
+   "scope": "national",
+   "sido": "",
+   "office": "",
+   "question_id": "Q27",
+   "row_idx": 3,
+   "option_rank": 1,
+   "option_index": 1,
+   "option_label": "없다",
+   "count": 1527,
+   "share_pct": "97.0"
+  },
+  {
+   "region_key": "national",
+   "scope": "national",
+   "sido": "",
+   "office": "",
+   "question_id": "Q27",
+   "row_idx": 3,
+   "option_rank": 2,
+   "option_index": 0,
+   "option_label": "있다",
+   "count": 30,
+   "share_pct": "1.9"
   }
  ]
 }
