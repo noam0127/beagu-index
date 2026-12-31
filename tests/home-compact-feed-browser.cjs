@@ -27,6 +27,7 @@ async function fixture(browser,{tier=1,width=1440,height=1100,meanFailure=false}
  const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',isMobile:width<769,hasTouch:width<769});
  const errors=[],unexpected=[],requests=[];const likedSchools=new Set(),likedRegions=new Set();
  await context.addInitScript(({rows,tier})=>{
+  try{localStorage.setItem('beagu_first_visit_tour_v1',JSON.stringify({done:true,reason:'fixture'}));}catch(e){}
   const visitor='11111111-1111-4111-8111-111111111111';localStorage.setItem('beagu-visitor-v1',visitor);
   if(tier)localStorage.setItem('beagu-level-session-v1','a'.repeat(64));
   localStorage.setItem('beagu-personal-feed-v1:'+visitor,JSON.stringify({schema:1,paused:false,schools:[{id:rows[0][0],at:Date.now()}],regions:[{id:rows[0][2]+'\u001f'+rows[0][3],at:Date.now()}]}));

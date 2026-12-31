@@ -22,7 +22,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
     // tier 3은 서버 verify의 expLevel 3(경험치 400 EXP → Lv.3) 응답으로 연출한다.
     const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1});
     try{
-     await context.addInitScript(({origin,tier})=>{if(location.origin===origin&&tier)localStorage.setItem('beagu-level-session-v1','a'.repeat(64))},{origin,tier});
+     await context.addInitScript(({origin,tier})=>{if(location.origin===origin&&tier)localStorage.setItem('beagu-level-session-v1','a'.repeat(64));try{localStorage.setItem('beagu_first_visit_tour_v1',JSON.stringify({done:true,reason:'fixture'}));}catch(e){}},{origin,tier});
      await context.route('**/*',async route=>{
       const url=new URL(route.request().url());
       if(url.pathname.endsWith('/functions/v1/beagu-level-api')&&url.hostname.endsWith('.supabase.co')){

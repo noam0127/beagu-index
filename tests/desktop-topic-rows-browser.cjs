@@ -109,6 +109,7 @@ async function fixture(browser,{tier=1,seed=true,holdPercentiles=false,denyPerce
  const held=new Promise(resolve=>{releaseProtected=resolve;});
  let didHold=false;
  await context.addInitScript(({rows,tier,seed})=>{
+  try{localStorage.setItem('beagu_first_visit_tour_v1',JSON.stringify({done:true,reason:'fixture'}));}catch(e){}
   const visitor='11111111-1111-4111-8111-111111111111';
   localStorage.setItem('beagu-visitor-v1',visitor);
   if(tier)localStorage.setItem('beagu-level-session-v1','a'.repeat(64));
