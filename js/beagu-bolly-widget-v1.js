@@ -1,4 +1,9 @@
 /* v2.02.15 · 상시 볼리 위젯 — 우측 하단 안경 쓴 연필 볼리(둥둥) + 「어떤 것이든 물어보세요」
+ * v2.02.45b(2027-01-01 · 석담님 승인 #69122·#69147 · 접기 토글 3단계 시안): 펼침 상태 FAB 우상단 22px 「−」 버튼으로 접으면
+ *   말풍선·자동 안내·캐릭터 버튼·HUD·채팅 패널이 우측 밖으로 쏙 숨고 화면 오른쪽 끝에 얇은 탭(28×64 · ‹ + 볼리 색 점)만 남는다.
+ *   접힘 상태는 localStorage 'beagu_bolly_folded_v1' = '1' 로 다음 페이지에서도 유지된다. 탭을 누르면 즉시 펼쳐지고 저장을 지운다.
+ *   접힌 채로 체류 배구공 announceGain({balls:1, exp:0}) 또는 공개 훅 peekForBall(ms = 1500) 이 오면 볼리가 1.5초 동안 쏙 튀어나와
+ *   바구니·+1 🏐 연출만 보여 주고(말풍선·자동 안내는 여전히 0건) 사용자가 수동으로 펼치지 않았으면 다시 접힌다(prefers-reduced-motion 존중).
  * v2.02.45(2027-01-01 · 석담님 지시 #68455·#68493): HUD 의 「EXP %」·「🏐 보유 배구공」을 누르면 그 항목이 무엇이고 어디에 쓰이는지
  *   대화창에 자세히 답한다. 메뉴·화면을 설명하는 답(결정적 안내·HUD 설명·FAQ/AI 답)에는 답 말풍선 아래 그 메뉴로 가는 링크 칩을
  *   함께 붙인다(menuLinksForText — 최대 2개 · 이미 링크가 있으면 중복 금지).
@@ -40,8 +45,8 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20270101-v202244b')
-    : 'styles/beagu-bolly-widget-v1.css?v=20270101-v202244b';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20270101-bollyfold1')
+    : 'styles/beagu-bolly-widget-v1.css?v=20270101-bollyfold1';
   // v2.02.32b(석담님 steer 2026-12-28 IMG_7756): 「회원번호 찾기」 전용 창(#beaguMemberFinder)을 위젯에서도 필요할 때만 불러온다.
   const FINDER_JS_SRC = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-member-finder-v1.js?v=20261230-v202238p')
@@ -164,6 +169,7 @@
         <div class="beagu-bw-catch" id="beaguBwCatch" aria-hidden="true" hidden>
           <span class="beagu-bw-catch-basket">🧺</span>
         </div>
+        <button type="button" class="beagu-bw-fold-btn" id="beaguBwFoldBtn" aria-label="볼리 접기" title="볼리 접기">−</button>
       </div>
       <div class="beagu-bw-hud" id="beaguBwHud" hidden aria-label="회원 HUD">
         <div class="beagu-bw-hud-top">
@@ -183,7 +189,8 @@
         </div>
         <span class="beagu-bw-hud-copy-status" id="beaguBwHudCopyStatus" role="status" aria-live="polite"></span>
       </div>
-    </div>`;
+    </div>
+    <button type="button" class="beagu-bw-edge-tab" id="beaguBwEdgeTab" aria-label="볼리 펼치기" title="볼리 펼치기" hidden><span class="beagu-bw-edge-chevron" aria-hidden="true">‹</span><span class="beagu-bw-edge-dot" aria-hidden="true"></span></button>`;
   const panel = root.querySelector('#beaguBwPanel');
   const statusLineEl = root.querySelector('#beaguBwStatusLine');
   const body = root.querySelector('#beaguBwBody');
@@ -197,6 +204,8 @@
   const gainEl = root.querySelector('#beaguBwGain');
   const catchEl = root.querySelector('#beaguBwCatch');
   const fabBox = root.querySelector('.beagu-bw-fabbox');
+  const foldBtn = root.querySelector('#beaguBwFoldBtn');
+  const edgeTab = root.querySelector('#beaguBwEdgeTab');
   const hud = root.querySelector('#beaguBwHud');
   const hudLevel = root.querySelector('#beaguBwHudLevel');
   const hudBallsValue = root.querySelector('#beaguBwHudBallsValue');
@@ -740,7 +749,7 @@
     } else scheduleProactive(2400);
   }
   function showProactiveBubble() {
-    if (quiet || state.open || !bubble || !bubbleText) return;
+    if (quiet || state.open || folded || !bubble || !bubbleText) return;
     const pool = PROACTIVE_LINES.map((f) => { try { return String(typeof f === 'function' ? f() : f || '').trim(); } catch (_) { return ''; } }).filter(Boolean);
     if (!pool.length) return;
     const text = pool[proactiveIndex % pool.length];
@@ -753,12 +762,68 @@
   }
   function scheduleProactive(delay) {
     clearTimeout(bubbleTimer);
-    if (quiet || state.open) return;
+    if (quiet || state.open || folded) return;
     bubbleTimer = setTimeout(() => {
       showProactiveBubble();
       scheduleProactive(12000 + Math.floor(Math.random() * 4000));
     }, Math.max(0, delay));
   }
+
+  /* ---------- v2.02.45b(석담님 승인 #69122 · #69147, 2027-01-01 06:57) 위젯 볼리 접기 토글 ----------
+   *  · 펼침(기본): FAB 우상단 22px 「−」 버튼(.beagu-bw-fold-btn) → 접기(클릭이 FAB 열기로 버블링되지 않게 stopPropagation).
+   *  · 접힘(localStorage 'beagu_bolly_folded_v1' = '1'): 말풍선·자동 안내·FAB·HUD·채팅 패널은 우측 밖으로 쏙 숨고,
+   *    화면 오른쪽 끝에 얇은 탭(.beagu-bw-edge-tab · 28×64 · ‹ + 볼리 색 점)만 남는다. 페이지를 옮겨도 유지.
+   *  · 접힌 채 announceGain(...) 이 오면(체류 배구공 +1 등) peek() 로 볼리가 쏙 튀어나와 바구니·+N 🏐 만 보여 주고,
+   *    1500ms 뒤 사용자가 수동으로 펼치지 않았으면 다시 접힌다(접힘 상태·localStorage 유지). 말풍선·자동 안내는 0건.
+   *  · 공개 훅 BeaguBollyWidget.peekForBall(ms = 1500) — 다른 모듈(체류 배구공)이 직접 부를 수 있다. */
+  const FOLD_KEY = 'beagu_bolly_folded_v1';
+  const FOLD_PEEK_MS = 1500;
+  let folded = false;
+  try { folded = localStorage.getItem(FOLD_KEY) === '1'; } catch (_) {}
+  let peekTimer = 0;
+  function syncFoldUi() {
+    root.classList.toggle('is-folded', folded);
+    if (!folded) root.classList.remove('is-peeking');
+    if (edgeTab) edgeTab.hidden = !folded;
+  }
+  function foldWidget() {
+    // 대화창이 열려 있으면 먼저 닫는다(close 가 scheduleProactive 를 불러도 아래 folded=true 뒤에는 예약하지 않는다).
+    if (state.open) close();
+    clearTimeout(peekTimer); peekTimer = 0;
+    clearTimeout(bubbleTimer); clearTimeout(bubbleHideTimer);
+    if (bubble) { bubble.classList.remove('is-show'); bubble.hidden = true; }
+    folded = true;
+    try { localStorage.setItem(FOLD_KEY, '1'); } catch (_) {}
+    syncFoldUi();
+    // 키보드 포커스가 숨는 버튼 안에 남지 않게 접힘 탭으로 옮긴다.
+    try { if (edgeTab && document.activeElement && root.contains(document.activeElement)) edgeTab.focus({ preventScroll: true }); } catch (_) {}
+    return true;
+  }
+  function unfoldWidget(opts) {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    clearTimeout(peekTimer); peekTimer = 0;
+    const was = folded;
+    folded = false;
+    try { localStorage.removeItem(FOLD_KEY); } catch (_) {}
+    syncFoldUi();
+    if (was && !quiet && !state.open && o.schedule !== false) scheduleProactive(2600);
+    return true;
+  }
+  function peek(ms) {
+    if (!folded) return false;
+    const n = Number(ms);
+    const dur = Number.isFinite(n) && n >= 200 ? Math.min(6000, n) : FOLD_PEEK_MS;
+    root.classList.add('is-peeking');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => {
+      peekTimer = 0;
+      root.classList.remove('is-peeking');
+      // 말풍선·자동 안내는 접힌 동안 조용히 — 혹시 떠 있었으면 닫는다.
+      if (bubble) { bubble.classList.remove('is-show'); bubble.hidden = true; }
+    }, dur);
+    return true;
+  }
+  function peekForBall(ms = FOLD_PEEK_MS) { return peek(ms); }
 
   /* ---------- v2.02.28p 메이플식 보상 획득 말풍선 알림 (+N 🏐 / +N EXP) ----------
    *  · window.BeaguBollyWidget.announceGain({ balls, exp })
@@ -826,6 +891,8 @@
     const balls = Math.max(0, Math.floor(Number(d.balls) || 0));
     const exp = Math.max(0, Math.floor(Number(d.exp) || 0));
     if (!balls && !exp) return false;
+    // v2.02.45b: 접힌 상태에서도 볼리가 우측에서 쏙 튀어나와 바구니·+N 🏐 를 보여 준다(잠시 뒤 다시 접힘).
+    if (folded) peek(FOLD_PEEK_MS);
     const parts = [];
     if (exp) parts.push('+ ' + exp.toLocaleString('ko-KR') + ' EXP');
     if (balls) parts.push('+ ' + balls.toLocaleString('ko-KR') + ' 🏐');
@@ -2255,6 +2322,8 @@
   root.querySelector('#beaguBwSend').addEventListener('click', askFromComposer);
 
   function open() {
+    // v2.02.45b: 접혀 있어도 열기 요청이 오면 펼친 뒤 연다(사용자가 수동으로 펼친 것으로 본다).
+    if (folded) unfoldWidget({ schedule: false });
     if (state.open) return;
     state.open = true;
     // v2.02.33d(#127): 닫아 두었던 입력 초안을 다시 열 때 그대로 복원한다.
@@ -2402,6 +2471,17 @@
   });
   closeBtn.addEventListener('click', close);
   if (bubbleText) bubbleText.addEventListener('click', () => { if (!state.open) open(); });
+  if (foldBtn) foldBtn.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    foldWidget();
+  });
+  if (edgeTab) edgeTab.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    unfoldWidget();
+    try { if (fab) fab.focus({ preventScroll: true }); } catch (_) {}
+  });
   if (quietToggle) quietToggle.addEventListener('click', () => setQuiet(!quiet));
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !state.open) return;
@@ -2588,6 +2668,12 @@
     close: () => close(),
     setQuiet,
     isQuiet: () => quiet,
+    // v2.02.45b 접기 토글 — 접힘 상태·수동 접기/펼치기·배구공 잡았을 때 잠깐 쏙 나오기(ms 기본 1500).
+    isFolded: () => folded,
+    isPeeking: () => root.classList.contains('is-peeking'),
+    fold: () => foldWidget(),
+    unfold: () => unfoldWidget(),
+    peekForBall,
     syncPoints: (announce) => queuePointsSync(announce === true),
     // v2.02.28p 시험·미리보기용: 지금 상태로 계산한 단문 말풍선 목록을 돌려준다.
     lines: () => PROACTIVE_LINES.map((f) => { try { return String(typeof f === 'function' ? f() : f || '').trim(); } catch (_) { return ''; } }).filter(Boolean),
@@ -2608,6 +2694,7 @@
   ensureCss();
   const mount = () => {
     if (!document.body) return;
+    syncFoldUi();
     document.body.appendChild(root);
     setQuiet(quiet);
     renderHud();

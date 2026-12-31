@@ -16,7 +16,7 @@ const check = (name, cond, extra) => {
   passed += 1;
 };
 
-const WIDGET_KEY = '20270101-v202244b';
+const WIDGET_KEY = '20270101-bollyfold1';
 const DWELL_KEY = '20270101-v202244a';
 const SKINS_KEY = '20261231-v202243';
 

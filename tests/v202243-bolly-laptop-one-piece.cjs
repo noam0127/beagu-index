@@ -26,7 +26,7 @@ const check = (name, cond, extra) => {
 };
 
 const KEY = '20261231-v202243';
-const WIDGET_KEY = '20270101-v202244b';
+const WIDGET_KEY = '20270101-bollyfold1';
 const widget = read('js/beagu-bolly-widget-v1.js');
 const skins = read('js/beagu-bolly-skins-v1.js');
 const widgetCss = read('styles/beagu-bolly-widget-v1.css');
@@ -76,7 +76,7 @@ const THINK_EYES = '<g class="bolly-eye"><circle cx="44.4" cy="57.0" r="3.5" fil
     (widget.match(/<linearGradient id="beaguBwLidGrad" x1="0" y1="0" x2="0\.3" y2="1">/g) || []).length === 2 && (widget.match(new RegExp(LID_STOPS.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length === 2);
   check('위젯 JS: 생각 중 시선용 눈동자·하이라이트 클래스(bolly-pupil · bolly-glint)와 안경 반짝임 클래스(bolly-glasses-glint)',
     (widget.match(/class="bolly-pupil"/g) || []).length === 4 && (widget.match(/class="bolly-glint"/g) || []).length === 4 && (widget.match(/class="bolly-glasses-glint"/g) || []).length === 2);
-  check('위젯 JS: 위젯 CSS 캐시 키도 ' + WIDGET_KEY, widget.includes('styles/beagu-bolly-widget-v1.css?v=' + WIDGET_KEY) && !/styles\/beagu-bolly-widget-v1\.css\?v=(?!20270101-v202244b)/.test(widget));
+  check('위젯 JS: 위젯 CSS 캐시 키도 ' + WIDGET_KEY, widget.includes('styles/beagu-bolly-widget-v1.css?v=' + WIDGET_KEY) && !/styles\/beagu-bolly-widget-v1\.css\?v=(?!20270101-bollyfold1)/.test(widget));
 }
 
 // ── ② 스킨 JS: VM 실행 — laptopSvg() · eyes('think') · glasses() ────────────
@@ -211,7 +211,7 @@ check('위젯 CSS: 응시 규칙은 is-thinking 한정 · idle 규칙 없음', !
 const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
 const widgetRefs = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + WIDGET_KEY));
 const skinsRefs = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-skins-v1.js?v=' + KEY));
-const stale = htmlFiles.filter((f) => /js\/beagu-bolly-widget-v1\.js\?v=(?!20270101-v202244b)/.test(read(f)) || /js\/beagu-bolly-skins-v1\.js\?v=(?!20261231-v202243)/.test(read(f)));
+const stale = htmlFiles.filter((f) => /js\/beagu-bolly-widget-v1\.js\?v=(?!20270101-bollyfold1)/.test(read(f)) || /js\/beagu-bolly-skins-v1\.js\?v=(?!20261231-v202243)/.test(read(f)));
 check('캐시 키 ' + KEY + ': 위젯 JS ' + widgetRefs.length + '쪽 · 스킨 JS ' + skinsRefs.length + '쪽 · 옛 키 남은 쪽 0', widgetRefs.length >= 45 && skinsRefs.length >= 3 && stale.length === 0, { widgetRefs: widgetRefs.length, skinsRefs: skinsRefs.length, stale });
 check('위젯 JS 내부 로더(스킨 스크립트)도 새 키', widget.includes("sk.src = 'js/beagu-bolly-skins-v1.js?v=" + KEY + "';"));
 
