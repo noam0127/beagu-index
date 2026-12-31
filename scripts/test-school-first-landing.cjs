@@ -11,7 +11,7 @@ const selected=landingPlan(changed(require('node:path').resolve(__dirname,'..'))
 const artifactDir=useWebKit?'artifacts/landing-webkit':'artifacts/landing';
 const origin='http://127.0.0.1:8128';
 // v2.02.40 안내 허브 개편: about.html 「왜 이름이 배구지수인가요?」 짧은 문장으로 정리된 이름 유래.
-const originText='초등학교에는 근무 중에 배구를 즐기고 지역별 대회도 열리는 문화가 있어요. 그 문화를 상징하는 이름으로 지었어요. 이름의 ‘지수’는 학교를 한 줄로 세우는 점수라는 뜻으로 읽지 마세요.';
+const originText='초등학교에는 근무 중에 배구를 즐기고 지역별 대회도 열리는 문화가 있어요. 그 문화를 상징하는 이름으로 지었어요.';
 async function checkSingleMenuDrawer(page,width){
  const toggle=page.locator('#beagu-pocket-toggle'),drawer=page.locator('#beaguPocketDrawer');
  const before=await page.evaluate(()=>({mainWidth:document.querySelector('main').getBoundingClientRect().width,x:document.querySelector('main').getBoundingClientRect().x,y:scrollY}));
