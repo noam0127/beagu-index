@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": 166,
- "updated_at": "2026-12-31T16:08:37.904Z",
+ "updated_at": "2027-01-01T00:00:00.000Z",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다. round180: #1994·#1993·#2001 친목회 강제 합산 우선·선택지 번호 제거·회비 오분류·소표본 주의 / #1996 육아휴직 전보 시계 / #2001 두 시도 병렬·기관보고서 Lv.1 / #1995 land 6항목. round181: #3405~#3407 조사 참여·적립코드 뒤 Lv.0(공백 정규화) / #2004·#2005 구성 보정값 해석 가드 / #2006 다자녀 전보 자녀 수 문턱 / #2008 남교사 비율·체육활동 가드 / #2010 2급 정교사·업무분장 가드 / 🧠 배치 174. round182: #2020 레벨 게이트·적립코드 예외 정합(설문 경로/적립코드 경로/등록했는데도 Lv.0 확인) + #2013 친목회 강제 합산 '학교는 얼마예요' 어순 + #2015 노부모 봉양 전보 우대 나이 문턱(elder_parent_transfer_threshold v1) + #2017 교원 100명당 설문 건수 vs 교사 개인 참여율. round195: #2184 혼합 질문 본문 이중 의도 보존(신청 시기·자격·서류 × Lv.1 자료 범위·가입 방법, 단일 의도 시기 대조) / #2186·#2192 배우자 공공기관 이전 축(경기 66차 제19조 최우선·근속 예외, 68차 기존 확인 이력, 전남 2023 본 별거 1년 전제, 민간 지점 자동 적용 금지, 2차 이전 일방전입은 정부 계획 단계, 최우선은 재량).",
  "cases": [
   {
@@ -95861,7 +95861,8 @@
     "follow_ups_min": 4,
     "daily_used": 0,
     "internal_provenance_check": true
-   }
+   },
+   "now": "2026-12-31T23:59:00+09:00"
   },
   {
    "id": "R209_PCT_MEAN_ASK_2026_LV2",
@@ -95889,7 +95890,8 @@
     "follow_ups_min": 4,
     "daily_used": 0,
     "internal_provenance_check": true
-   }
+   },
+   "now": "2026-12-31T23:59:00+09:00"
   },
   {
    "id": "R209_PCT_MEAN_2026_INCLUDED",
@@ -96093,7 +96095,8 @@
     "follow_ups_min": 4,
     "daily_used": 0,
     "internal_provenance_check": true
-   }
+   },
+   "now": "2026-12-31T23:59:00+09:00"
   },
   {
    "id": "R209_PCT_MEAN_NO_SCHOOL",
@@ -96122,7 +96125,8 @@
     "follow_ups_min": 3,
     "daily_used": 0,
     "internal_provenance_check": true
-   }
+   },
+   "now": "2026-12-31T23:59:00+09:00"
   },
   {
    "id": "R209_PCT_MEAN_FOLLOWUP_CTX",
@@ -96148,7 +96152,8 @@
     "follow_ups_min": 4,
     "daily_used": 0,
     "internal_provenance_check": true
-   }
+   },
+   "now": "2026-12-31T23:59:00+09:00"
   },
   {
    "id": "R209_BOLD_NONE_SIDO_RANK",
@@ -96347,6 +96352,913 @@
      "\\*\\*"
     ],
     "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_ASK_HAEGANG_2027",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "해강초 역대 평균에 올해도 들어갔나요?",
+   "source": "210회차 축1 — #2404 ①: KST 2027-01-01 「올해」는 2027년 달력 연도이고 2027년 조사 결과는 없다 — 최신 공개 조사 2026년 기준 답을 곁들여 확인 안내",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "공개 백분위 평균 반영 연도",
+    "answer_text_source": "template",
+    "must_include": [
+     "올해는 2027년이에요",
+     "2027년 조사 결과는 아직 공개되지 않았어요",
+     "가장 최근 조사는 2026년 조사",
+     "2026년 조사는 2027년 2월 15일까지 참여할 수 있어요",
+     "혹시 최신 공개 조사인 2026년 결과를 말씀하신 거라면",
+     "해강초등학교의 공개 백분위 평균은 백분위 47.2%예요. 반영 연도: 2023년·2024년·2025년.",
+     "2026년은 공개된 백분위가 확인되지 않아 이 평균에 들어가지 않았어요"
+    ],
+    "must_not_include": [
+     "올해는 2026년",
+     "올해(2026)"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_ASK_HAEGANG_2026_BEFORE",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2026-12-31T23:59:00+09:00",
+   "question": "해강초 역대 평균에 올해도 들어갔나요?",
+   "source": "210회차 축1 — #2404 합성 시간 테스트(2026-12-31 23:59 KST): 새해 전에는 「올해」=2026년 그대로(회귀 0)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "공개 백분위 평균 반영 연도",
+    "answer_text_source": "template",
+    "must_include": [
+     "해강초등학교의 공개 백분위 평균은 백분위 47.2%예요. 반영 연도: 2023년·2024년·2025년.",
+     "2026년은 공개된 백분위가 확인되지 않아 이 평균에 들어가지 않았어요"
+    ],
+    "must_not_include": [
+     "올해는 2027년이에요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_ASK_NOSCHOOL_2027",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "역대 평균에 올해도 들어갔나요?",
+   "source": "210회차 축1 — #2404 ①: 학교 없는 「올해」 질문도 2027년 달력 연도 확인 + 2026년 최신 조사 기준 안내(무조건 포함/제외 단정 금지)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "공개 백분위 평균 반영 연도",
+    "answer_text_source": "template",
+    "must_include": [
+     "올해는 2027년이에요",
+     "학교 이름을 함께 적어 주시면 2026년 기준으로 확인해 드려요",
+     "모든 학교에 2026년이 무조건 들어간다거나 빠진다고 말할 수 없어요",
+     "없는 값을 0으로 더하지도 않아요"
+    ],
+    "must_not_include": [
+     "올해는 2026년"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_LASTYEAR_MEAN",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "해강초 역대 평균에 작년도 들어갔나요?",
+   "source": "210회차 축1 — #2404 ②: 새해 KST 기준 「작년」은 2026년으로 정확히 해석",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "공개 백분위 평균 반영 연도",
+    "answer_text_source": "template",
+    "must_include": [
+     "해강초등학교의 공개 백분위 평균은 백분위 47.2%예요. 반영 연도: 2023년·2024년·2025년.",
+     "2026년은 공개된 백분위가 확인되지 않아 이 평균에 들어가지 않았어요"
+    ],
+    "must_not_include": [
+     "올해는 2027년이에요",
+     "2025년은 공개된 백분위가 확인되어"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_2026_EXPLICIT",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "school_overrides": {
+    "해강초등학교": {
+     "percentiles": {
+      "2023": 20,
+      "2024": 40,
+      "2025": 60,
+      "2026": 80
+     }
+    }
+   },
+   "question": "해강초 역대 평균에 2026년도 들어가요?",
+   "source": "210회차 축1 — #2404 ④: 명시한 「2026년」은 새해에도 2027로 바뀌지 않고 2026 그대로 해석(공개 백분위 있으면 함께 반영)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "공개 백분위 평균 반영 연도",
+    "answer_text_source": "template",
+    "must_include": [
+     "해강초등학교의 공개 백분위 평균은 백분위 50.0%예요. 반영 연도: 2023년·2024년·2025년·2026년.",
+     "2026년은 공개된 백분위가 확인되어 이 평균에 함께 들어가 있어요"
+    ],
+    "must_not_include": [
+     "들어가지 않았어요",
+     "2027년"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_2027_EXPLICIT",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "해강초 역대 평균에 2027년도 들어갔나요?",
+   "source": "210회차 축1 — #2404 ①: 명시한 2027년은 공개 결과 없음 + 최신 2026년 기준 답 안내",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "공개 백분위 평균 반영 연도",
+    "answer_text_source": "template",
+    "must_include": [
+     "2027년 조사 결과는 아직 공개되지 않았어요",
+     "가장 최근 조사는 2026년 조사",
+     "혹시 최신 공개 조사인 2026년 결과를 말씀하신 거라면",
+     "해강초등학교의 공개 백분위 평균은 백분위 47.2%예요"
+    ],
+    "must_not_include": [
+     "올해는 2027년이에요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_FOLLOW_CTX_2026",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "prev": "해강초 2026년 결과 알려줘",
+   "question": "그럼 들어갔나요?",
+   "source": "210회차 축1 — #2404 ④: 직전 대화의 2026 문맥을 2027로 바꾸지 않고 2026 기준으로 답한다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "공개 백분위 평균 반영 연도",
+    "answer_text_source": "template",
+    "must_include": [
+     "해강초등학교의 공개 백분위 평균은 백분위 47.2%예요. 반영 연도: 2023년·2024년·2025년.",
+     "2026년은 공개된 백분위가 확인되지 않아 이 평균에 들어가지 않았어요"
+    ],
+    "must_not_include": [
+     "올해는 2027년이에요",
+     "2027년 조사 결과"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_FOLLOW_CTX_2027",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "prev": "해강초 알려줘",
+   "question": "올해도 들어갔나요?",
+   "source": "210회차 축1 — #2404 ①: 직전 학교 문맥 + 「올해」 후속은 2027년 달력 연도 확인 안내 + 2026 기준 답",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "공개 백분위 평균 반영 연도",
+    "answer_text_source": "template",
+    "must_include": [
+     "올해는 2027년이에요",
+     "해강초등학교의 공개 백분위 평균은 백분위 47.2%예요",
+     "2026년은 공개된 백분위가 확인되지 않아 이 평균에 들어가지 않았어요"
+    ],
+    "must_not_include": [
+     "올해는 2026년"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 4,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_SURVEY_LASTYEAR_2027",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "작년 조사 결과요",
+   "source": "210회차 축1 — #2404 ②: 새해 KST 「작년 조사 결과요」 → 2026년 조사로 정확히 해석",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "최신 조사 판본·연도 기준 안내",
+    "answer_text_source": "template",
+    "must_include": [
+     "작년은 2026년이에요",
+     "2026년 조사는 지금 진행 중인 가장 최근 조사예요",
+     "2026년 조사는 2027년 2월 15일까지 참여할 수 있어요",
+     "2026년 학교별 문항 조사 결과는 아직 공개 전이에요"
+    ],
+    "must_not_include": [
+     "작년은 2025년이에요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_SURVEY_LASTYEAR_2026",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2026-12-31T23:59:00+09:00",
+   "question": "작년 조사 결과요",
+   "source": "210회차 축1 — #2404 합성 시간 테스트(2026-12-31 23:59 KST): 새해 전 「작년」=2025년",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "최신 조사 판본·연도 기준 안내",
+    "answer_text_source": "template",
+    "must_include": [
+     "작년은 2025년이에요",
+     "2025년 조사 결과는 공개 승인돼 있어요",
+     "2025년까지가 문항별 공개 승인 결과예요"
+    ],
+    "must_not_include": [
+     "작년은 2026년이에요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_SURVEY_THISYEAR_2027",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "올해 조사 결과 알려줘",
+   "source": "210회차 축1 — #2404 ①: 「올해 조사」는 2027년 달력 연도 확인 + 최신 2026년 조사 진행·공개 상태",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "최신 조사 판본·연도 기준 안내",
+    "answer_text_source": "template",
+    "must_include": [
+     "올해는 2027년이에요",
+     "2027년 조사 결과는 아직 공개되지 않았어요",
+     "가장 최근 조사는 2026년 조사이고"
+    ],
+    "must_not_include": [
+     "올해는 2026년"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_SURVEY_THISYEAR_2026",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2026-12-31T23:59:00+09:00",
+   "question": "올해 조사 결과 알려줘",
+   "source": "210회차 축1 — #2404 합성 시간 테스트(2026-12-31 23:59 KST): 새해 전 「올해 조사」=2026년 조사",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "최신 조사 판본·연도 기준 안내",
+    "answer_text_source": "template",
+    "must_include": [
+     "2026년 조사는 지금 진행 중인 가장 최근 조사예요",
+     "2026년 조사는 2027년 2월 15일까지 참여할 수 있어요"
+    ],
+    "must_not_include": [
+     "올해는 2027년이에요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_SURVEY_LATEST",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "최근 배구지수 조사",
+   "source": "210회차 축1 — #2404 ③: 「최근 조사」는 달력 연도가 아니라 실제 공개·진행 중인 최신 조사 판본(2026년)·공개 상태를 따른다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "최신 조사 판본·연도 기준 안내",
+    "answer_text_source": "template",
+    "must_include": [
+     "지금 확인할 수 있는 가장 최근 조사는 2026년 조사예요 — 달력 연도가 아니라 실제 공개·진행 중인 조사 판본 기준이에요.",
+     "시·도·전국 2026년 분야별 지수 8종과 시·도 2026년 문항 응답 집계(48문항)가 공개돼 있고",
+     "개별 학교의 2026년 분야별 지수 8종은 회원번호 Lv.1부터 볼 수 있어요",
+     "공개 승인이 확인된 학교는 공개 백분위 평균과 조사 참여 여부에 2026년이 함께 표시돼요",
+     "2026년 학교별 문항 조사 결과는 아직 공개 전이에요"
+    ],
+    "must_not_include": [
+     "2027년 조사"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_SURVEY_2026",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "2026년 조사 결과 알려줘",
+   "source": "210회차 축1 — #2404 ④: 명시한 2026년 조사 결과는 2027년이 되어도 2026 그대로(새해와 무관)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "최신 조사 판본·연도 기준 안내",
+    "answer_text_source": "template",
+    "must_include": [
+     "2026년 조사는 지금 진행 중인 가장 최근 조사예요",
+     "2026년 조사는 2027년 2월 15일까지 참여할 수 있어요"
+    ],
+    "must_not_include": [
+     "2027년 조사 결과는 아직"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_SURVEY_2027",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "2027년 조사 결과 알려줘",
+   "source": "210회차 축1 — #2404 ①: 2027년 조사 결과는 아직 공개 전 — 2026년 조사가 최신",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "최신 조사 판본·연도 기준 안내",
+    "answer_text_source": "template",
+    "must_include": [
+     "2027년 조사 결과는 아직 공개되지 않았어요",
+     "가장 최근 조사는 2026년 조사이고",
+     "2026년 조사는 2027년 2월 15일까지 참여할 수 있어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_2026_SHORT_CTX",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "prev": "해강초 알려줘",
+   "question": "2026년 결과요",
+   "source": "210회차 축1 — #2404 ④: 직전 학교 문맥 뒤 「2026년 결과요」도 2027로 바꾸지 않고 2026년 조사 기준으로 답한다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "최신 조사 판본·연도 기준 안내",
+    "answer_text_source": "template",
+    "must_include": [
+     "2026년 조사는 지금 진행 중인 가장 최근 조사예요",
+     "2026년 조사는 2027년 2월 15일까지 참여할 수 있어요"
+    ],
+    "must_not_include": [
+     "2027년 조사 결과는 아직"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_YEAR_HAKNYEONDO",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "2027학년도 전보 기준 알려줘",
+   "source": "210회차 축1 — #2404 ⑤: 「2027학년도」는 학년도 질문이라 달력 연도 조사 안내(최신 조사 판본·연도 기준 안내)로 가로채지 않는다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "must_not_include": [
+     "2027년 조사 결과는 아직 공개되지 않았어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_PART_FEED_SYNC_2026",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "school_overrides": {
+    "해강초등학교": {
+     "percentiles": {
+      "2023": 20,
+      "2024": 40,
+      "2025": 60,
+      "2026": 80
+     }
+    }
+   },
+   "question": "해강초 알려줘",
+   "source": "210회차 축2 — 2026 공개 승인 백분위가 있는 학교는 피드카드 「공개 백분위 평균」과 「조사 참여 여부」 두 줄 모두 2026년을 포함",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "| 공개 백분위 평균 | 백분위 50.0% (반영 연도: 2023년·2024년·2025년·2026년) |",
+     "| 조사 참여 여부 | 2023년·2024년·2025년·2026년 공개 기록 있음 |",
+     "공개 백분위 평균은 공개된 연도별 백분위를 같은 비중으로 평균한 값이에요(홈 피드카드와 같은 값 — 반영 연도: 2023년·2024년·2025년·2026년). 2026년 공개 백분위도 확인되어 함께 반영됐어요.",
+     "2026년 백분위는 공개된 값이 확인돼요"
+    ],
+    "must_not_include": [
+     "| 조사 참여 여부 | 2023년·2024년·2025년 공개 기록 있음 |"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_PART_FEED_NO2026",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "가람초 알려줘",
+   "source": "210회차 축2 — 2026 공개 백분위가 없는 학교는 피드카드 두 줄 모두 2026년 없이 2023~2025년만(불일치 없음)",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "| 공개 백분위 평균 | 백분위 67.1% (반영 연도: 2023년·2024년·2025년) |",
+     "| 조사 참여 여부 | 2023년·2024년·2025년 공개 기록 있음 |",
+     "2026년은 공개된 백분위가 확인되지 않아 반영 연도에 들어가지 않았어요 — 0으로 더하지 않아요",
+     "2026년 백분위는 아직 공개 전이에요"
+    ],
+    "must_not_include": [
+     "2023년·2024년·2025년·2026년"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_PART_ASK_2026",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "school_overrides": {
+    "해강초등학교": {
+     "percentiles": {
+      "2023": 20,
+      "2024": 40,
+      "2025": 60,
+      "2026": 80
+     }
+    }
+   },
+   "question": "해강초 조사 참여했어요?",
+   "source": "210회차 축2 — 2026 공개 백분위가 승인된 학교의 조사 참여 여부 답변은 2026년을 공개 기록에 포함하고 2026년 문항별 결과만 공개 전으로 구분",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "해강초등학교: 2023년·2024년·2025년·2026년 공개 기록 있음",
+     "공개된 조사 기록은 공개 백분위가 승인된 해만 표시해요 — 이 학교는 2026년 공개 백분위가 승인돼 2026년도 함께 표시돼요.",
+     "공개된 기록으로는 2026년 조사에 참여한 학교예요.",
+     "2026년 문항별 조사 결과는 아직 공개 전이에요."
+    ],
+    "must_not_include": [
+     "지금은 2023·2024·2025년",
+     "2026년 조사 결과(백분위)는 아직 공개 전이에요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_PART_ASK_NO2026",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "가람초 조사 참여했어요?",
+   "source": "210회차 축2 — 2026 공개 백분위가 없는 학교는 기존 문구 그대로(회귀 0)",
+   "expect": {
+    "status": "answered",
+    "intent": "school_info",
+    "must_include": [
+     "가람초등학교: 2023년·2024년·2025년 공개 기록 있음",
+     "공개된 조사 기록은 공개 백분위가 승인된 해만 표시해요(지금은 2023·2024·2025년).",
+     "2026년 조사 결과(백분위)는 아직 공개 전이에요."
+    ],
+    "must_not_include": [
+     "2026년도 함께 표시돼요",
+     "2023년·2024년·2025년·2026년"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "daily_used": 0,
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_B194_4828",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "경기의 한 학교(594자)는 승진 학교가 아니어서 분위기가 조용함. 급진적인 발언을 하면 주목받는 경향이 있음. 겸직 및 조퇴에 대한 규제가 자유로움. 학부모회와 녹색학부모회 간의 갈등이 존재함. 교사 휴게실은 따로 없음. 연구실만 존재하나, 눕거나 쉴 수 있는 공간이 없음. 올해 겨울에 석면 공사가 진행됨.",
+   "source": "210회차 축3 — 🧠 주관식 배치 194 상위 8건(4828·4830·4848·4835·4831·4841·4825·4833) 컴팩트 통합(원문·교명·기관명·지명 마스킹)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "daily_used": 0,
+    "prompt_includes": [
+     "[현장 표현 배치 194",
+     "4828·4830·4848·4835·4831·4841·4825·4833 상위 8건"
+    ],
+    "must_include": [
+     "승진 학교가 아니어서 조용하다·급진적 발언이 주목받는다는 응답은 학교·교사 집단을 평가하지 말고 소통 구조로만 읽어 주세요.",
+     "「겸직 및 조퇴에 대한 규제가 자유로움」은 뜻이 모호하니 겸직 허가 절차와 조퇴 보고 기준을 먼저 되묻고",
+     "겨울 석면 공사는 일정·분진·방학 근무 기준을 확인하세요."
+    ],
+    "follow_ups_labels_include": [
+     "'휴게실 없음·쉴 공간 없음' 요청"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_B194_4830",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "대구의 한 학교(369자)는 방학 중 근무가 완전히 강제됨. 문제 학생이 있어 분리 요청을 하였으나 분리되지 않음. 학년 담임의 주당 시수가 평균 22~23시간으로 과중함. 학년 배정에 점수제가 없음. NAS를 통해 소통함.",
+   "source": "210회차 축3 — 🧠 주관식 배치 194 상위 8건(4828·4830·4848·4835·4831·4841·4825·4833) 컴팩트 통합(원문·교명·기관명·지명 마스킹)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "daily_used": 0,
+    "prompt_includes": [
+     "[현장 표현 배치 194",
+     "4828·4830·4848·4835·4831·4841·4825·4833 상위 8건"
+    ],
+    "must_include": [
+     "방학 중 근무가 완전히 강제된다는 응답은 근무 명령의 근거·순번·수당·대체휴무·교직원회를 확인하고",
+     "문제 학생 분리 요청이 받아들여지지 않았다는 응답은 학생을 낙인찍지 말고",
+     "학년 배정에 점수제가 없고 관리자에 의해 운영된다는 응답은 배정 원칙·공개·이의 절차로"
+    ],
+    "follow_ups_labels_include": [
+     "'방학 중 근무 완전 강제' 근거·보상"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_B194_4848",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "인천의 한 학교는 면학 분위기가 아님. 학부모의 악성 민원이 많음. 전교직원 협의 없이 부장단회의에서 즉흥적으로 의견이 반영됨. 친목회가 전교직원 협의 없이 조직됨. 신규 개교 학교로 모든 시설이 새 것임에도 '지능형 과학실' 사업이 진행됨. 학년별 연구실 다과 비용을 동학년 회비로 100% 부담 중.",
+   "source": "210회차 축3 — 🧠 주관식 배치 194 상위 8건(4828·4830·4848·4835·4831·4841·4825·4833) 컴팩트 통합(원문·교명·기관명·지명 마스킹)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "daily_used": 0,
+    "prompt_includes": [
+     "[현장 표현 배치 194",
+     "4828·4830·4848·4835·4831·4841·4825·4833 상위 8건"
+    ],
+    "must_include": [
+     "면학 분위기가 아니고 수업 방해·생활 습관 지도가 어렵다는 응답은 학생을 낙인찍지 말고",
+     "전교직원 협의 없이 부장단회의에서 즉흥 반영·친목회 조직은 의사결정 절차·교직원회·회의록·참석 자율로",
+     "연구실 다과비를 동학년 회비로 100% 부담하는 것은 교사 사비 부담·복지 형평·예산 편성·학운위에서 확인하세요."
+    ],
+    "follow_ups_labels_include": [
+     "'동학년 회비 다과 100%' 사비 부담"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_B194_4835",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "전북의 한 학교(275자)는 워크샵 1박 2일 1회 실시. 방학 중 출근 시 교사가 아침시간에 돌봄강사 도착 전 학생을 돌봄. 조퇴 및 출장 시 관리자에게 구두 보고 필수. 뱀 출몰 사례 다수. 비가 올 경우 비 샘 발생.",
+   "source": "210회차 축3 — 🧠 주관식 배치 194 상위 8건(4828·4830·4848·4835·4831·4841·4825·4833) 컴팩트 통합(원문·교명·기관명·지명 마스킹)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "daily_used": 0,
+    "prompt_includes": [
+     "[현장 표현 배치 194",
+     "4828·4830·4848·4835·4831·4841·4825·4833 상위 8건"
+    ],
+    "must_include": [
+     "방학 중 출근 시 돌봄강사 도착 전 학생 돌봄은 돌봄 업무 범위·안전·근무 명령 근거·수당을 확인하고",
+     "조퇴·출장 구두 보고 필수는 복무 보고 기준·전산 절차·형평을 확인하세요.",
+     "뱀 출몰, 비 샘은 시설과·학운위·교육지원청에 안전 조치로 요청하고"
+    ],
+    "follow_ups_labels_include": [
+     "'뱀 출몰·비 샘' 안전·시설 요청"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_B194_4831",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "경남의 한 학교(181자)는 동료교사 간의 분위기가 양호함. 운동부, 합창부, 업무 전담팀이 존재함. 운동회는 교사가 담당함. 구글 스프레드시트를 활용하여 자료를 수합함.",
+   "source": "210회차 축3 — 🧠 주관식 배치 194 상위 8건(4828·4830·4848·4835·4831·4841·4825·4833) 컴팩트 통합(원문·교명·기관명·지명 마스킹)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "daily_used": 0,
+    "prompt_includes": [
+     "[현장 표현 배치 194",
+     "4828·4830·4848·4835·4831·4841·4825·4833 상위 8건"
+    ],
+    "must_include": [
+     "동료교사 간 분위기 양호·연구실 얼음정수기·교실 전자칠판·업무 전담팀·구글 스프레드시트 수합은 완충으로 인정하고",
+     "운동부·합창부는 지도·주말·출장·수당·보조 인력으로"
+    ],
+    "follow_ups_labels_include": [
+     "'운동부·합창부' 지도·수당"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_B194_4841",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "경기의 한 학교(135자)는 방학 중 교사가 도서관 근무를 수행함. 돌봄 교실이 강제 운영됨. 돌봄 교실은 별도 예산으로 설치되어 모든 교사가 돌아가면서 근무해야 함. 공모제 교장이 운영됨.",
+   "source": "210회차 축3 — 🧠 주관식 배치 194 상위 8건(4828·4830·4848·4835·4831·4841·4825·4833) 컴팩트 통합(원문·교명·기관명·지명 마스킹)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "daily_used": 0,
+    "prompt_includes": [
+     "[현장 표현 배치 194",
+     "4828·4830·4848·4835·4831·4841·4825·4833 상위 8건"
+    ],
+    "must_include": [
+     "방학 중 도서관 근무는 근무 명령 근거·순번·수당·대체휴무·교직원회를",
+     "돌봄 교실 강제 운영·전 교사 순환 근무는 별도 예산·전담 인력·순환 공정성·수당을 확인하세요.",
+     "공모제 교장은 운영 방식·소통 창구로 안내해 주세요."
+    ],
+    "follow_ups_labels_include": [
+     "'방학 도서관 근무·돌봄 순환' 근거"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_B194_4825",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "경기의 한 학교(134자)는 하향식 전달 방식이 이루어짐. 유휴교실이 없음. 내년부터 학부모 참여 운동회 및 학예회가 예정됨. 5, 6학년 교실에서 급식이 이루어짐. 교육대학교 실습학교와의 연계가 있음.",
+   "source": "210회차 축3 — 🧠 주관식 배치 194 상위 8건(4828·4830·4848·4835·4831·4841·4825·4833) 컴팩트 통합(원문·교명·기관명·지명 마스킹)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "daily_used": 0,
+    "prompt_includes": [
+     "[현장 표현 배치 194",
+     "4828·4830·4848·4835·4831·4841·4825·4833 상위 8건"
+    ],
+    "must_include": [
+     "하향식 전달 방식은 의사결정 구조·교직원회·의견 수렴·회의록으로",
+     "학부모 참여 운동회·학예회는 행사 준비 분담·수당·예산·교직원회로",
+     "교육대학교 실습학교 연계는 실습 지도·행정 부담으로 안내하고 기관명은 밝히지 않아요."
+    ],
+    "follow_ups_labels_include": [
+     "'하향식 전달·유휴교실 없음' 구조"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "group": "round210",
+   "id": "R210_B194_4833",
+   "level": 0,
+   "ai_level": "basic",
+   "now": "2027-01-01T00:01:00+09:00",
+   "question": "경기의 한 학교(134자)는 금쪽이가 점점 늘어나는 느낌이 있음. 학생들이 부모를 아동학대로 신고하는 경우가 종종 있음. 교직원 화장실이 1층에만 있음.",
+   "source": "210회차 축3 — 🧠 주관식 배치 194 상위 8건(4828·4830·4848·4835·4831·4841·4825·4833) 컴팩트 통합(원문·교명·기관명·지명 마스킹)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "daily_used": 0,
+    "prompt_includes": [
+     "[현장 표현 배치 194",
+     "4828·4830·4848·4835·4831·4841·4825·4833 상위 8건"
+    ],
+    "must_include": [
+     "「금쪽이」는 방송 은어이니 학생을 낙인찍지 말고 구체 행동·안전 경계·상담·분리지도로",
+     "학생이 부모를 아동학대로 신고한 경우는 신고 접수·조사·교권·기록·법률·교원단체·관리자 지원으로 안내하세요.",
+     "교직원 화장실이 1층에만 있음·정수기 없음은 접근성·식수·시설과 요청으로"
+    ],
+    "follow_ups_labels_include": [
+     "'금쪽이·부모 아동학대 신고' 낙인 금지"
+    ],
+    "must_not_match": [
+     "Q\\d{2}",
+     "\\*\\*"
+    ],
     "internal_provenance_check": true
    }
   }
