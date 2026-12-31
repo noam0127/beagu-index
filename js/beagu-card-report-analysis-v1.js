@@ -161,7 +161,7 @@ const outcomeOptions=Object.freeze(['전혀 그렇지 않다','그렇지 않다'
 function outcomes(results,meta){
  if(!Array.isArray(results)||meta?.kind!=='grid'||!Array.isArray(meta.rows)||!Array.isArray(meta.columns)||
   JSON.stringify(meta.rows)!==JSON.stringify(outcomeRows)||JSON.stringify(meta.columns)!==JSON.stringify(outcomeOptions))return [];
- return ['근무 만족도','근무 지속 의향'].map((label,row)=>{
+ return ['학교 만족도','근무 지속 의향'].map((label,row)=>{
   const matches=results.filter(r=>r?.questionId==='Q49'&&r.row===row);
   const value=matches.length===1&&Array.isArray(matches[0].values)&&matches[0].values.length===1&&outcomeOptions.slice(0,5).includes(matches[0].values[0])?matches[0].values[0]:null;
   return {label,value};
@@ -169,7 +169,20 @@ function outcomes(results,meta){
 }
 function outcomesMarkup(rows){
  if(!Array.isArray(rows)||rows.length!==2)return '';
- return '<h4>2026년 학교에 대한 종합평가</h4><div class="beagu-report-outcomes-grid">'+rows.map(r=>'<div><span>'+esc(r.label)+'</span><strong>'+esc(r.value||'자료 없음')+'</strong></div>').join('')+'</div><p class="beagu-analysis-note">Q49 독립 문항 · 공개 승인 대표 보기 · 응답 수·응답 비율·평균은 제공되지 않습니다. 두 문항을 합산하지 않습니다.</p>';
+ const stars=root.BeaguSchoolStars;
+ let rated=false;
+ const cells=rows.map((r,i)=>{
+  // v2.02.43: 학교 만족도는 승인된 대표 보기(응답 경향)를 5점 별점으로 옮겨 보여 준다.
+  // 응답 수·비율·평균은 만들지 않는다. 별점이 없으면 기존 글자 보기 그대로 둔다.
+  const rating=i===0&&r.value&&typeof stars?.fromAgreement==='function'?stars.fromAgreement(r.value):null;
+  if(rating&&typeof stars?.outcomeMarkup==='function'){
+   const markup=stars.outcomeMarkup(rating,{name:'학교 만족도'});
+   if(markup){rated=true;return '<div class="beagu-outcome-item beagu-outcome-satisfaction"><span>'+esc(r.label)+'</span>'+markup+'</div>';}
+  }
+  return '<div class="beagu-outcome-item"><span>'+esc(r.label)+'</span><strong>'+esc(r.value||'자료 없음')+'</strong></div>';
+ }).join('');
+ const starNote=rated?'<p class="beagu-analysis-note beagu-star-note">별점은 응답 경향(공개 승인 대표 보기)을 5점 척도로 옮긴 값이에요. 점수가 높을수록 만족도가 높으며, 2026 분야별 지수 8종(높을수록 부담)과는 방향이 반대입니다.</p>':'';
+ return '<h4>2026년 학교에 대한 종합평가</h4><div class="beagu-report-outcomes-grid">'+cells+'</div><p class="beagu-analysis-note">Q49 독립 문항 · 공개 승인 대표 보기 · 응답 수·응답 비율·평균은 제공되지 않습니다. 두 문항을 합산하지 않습니다.</p>'+starNote;
 }
 const api=Object.freeze({allowed,historyModel,historyMarkup,domainRows,domainMarkup,domainTitle,comparisonColumns,scoreLine,rankNote,matchesDomain,outcomes,outcomesMarkup,DOMAIN_GROUP});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.BeaguCardReportAnalysis=api;

@@ -1,0 +1,19 @@
+/* 학교 만족도 별점 UI (v2.02.43 로컬, 2026-12-31) — school-report.html 전용 */
+.beagu-star-rating{display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px 10px;min-width:0;max-width:100%;font-weight:600}
+.beagu-star-rating .beagu-stars{display:inline-flex;align-items:center;flex:none;line-height:0;max-width:100%}
+.beagu-star-rating .beagu-stars-svg{display:block;width:132px;max-width:100%;height:auto}
+.beagu-star-rating .beagu-star-score{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#172b4d;line-height:1}
+.beagu-star-rating .beagu-star-score b{font-size:20px;line-height:1;font-weight:850;letter-spacing:-.03em;color:#172b4d}
+.beagu-star-rating .beagu-star-score small{font-size:12px;font-weight:600;color:#64748b}
+.beagu-star-rating .beagu-star-caption{flex:1 1 100%;font-size:12px;line-height:1.45;font-weight:600;color:#4b5c75;letter-spacing:-.1px}
+
+/* 2025 Q17 비교표 '우리학교' 칸 — 칸 폭에 맞춰 줄어든다 */
+.hq-cell .beagu-star-rating--cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0}
+.hq-cell .beagu-star-rating--cell .beagu-stars{width:100%;max-width:92px}
+.hq-cell .beagu-star-rating--cell .beagu-stars-svg{width:100%;max-width:92px;height:auto;margin:0 auto}
+.hq-cell .beagu-star-rating--cell .beagu-star-score--sm b{font-size:12px;font-weight:750;color:#2b3a52}
+
+@media (max-width:420px){
+  .beagu-star-rating .beagu-star-score b{font-size:18px}
+  .beagu-star-rating{gap:2px 8px}
+}
