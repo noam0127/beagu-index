@@ -1676,7 +1676,7 @@ test("89회차: 단일 지역 2026 문항 답변·지역 없는 2026 안내·새
   resetEdgeHarness();
   const r2 = await askEdge("2026년 토요근무 비율 알려줘", { level: 0, aiLevel: "basic" });
   assert.equal(r2.data.status, "clarify");
-  assert.ok(String(r2.data.message).includes("2026년 조사 문항에 들어 있지 않아요"));
+  assert.ok(String(r2.data.message).includes("「학교가 정한 토요일 근무가 있다」 항목으로 물었어요"));
   assert.ok(!String(r2.data.message).includes("공개 승인 전"));
   // 3) 시도교류는 두 시도 이름이 있어도 상담으로
   resetEdgeHarness();
