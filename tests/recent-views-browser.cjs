@@ -47,7 +47,9 @@ const assets = new Set([
   // v2.02.37 로컬 배치 33차: recent-schools.html 피드카드 꾸미기 자산
   'styles/beagu-feed-card-deco-v1.css', 'js/beagu-feed-card-deco-v1.js',
   // v2.02.40 첫 방문 둘러보기: recent-schools.html에서 읽는 둘러보기 자산
-  'styles/beagu-first-visit-tour-v1.css', 'js/beagu-first-visit-tour-v1.js'
+  'styles/beagu-first-visit-tour-v1.css', 'js/beagu-first-visit-tour-v1.js',
+  // v2.02.42d 체류 배구공(공개 48쪽 공통)
+  'js/beagu-dwell-ball-v1.js'
 ]);
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css' };
 
