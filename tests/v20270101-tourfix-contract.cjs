@@ -18,7 +18,7 @@ const check = (name, cond, extra) => {
 };
 
 const TOUR_KEY = '20270101-tour2';
-const DWELL_KEY = '20270101-v202244a';
+const DWELL_KEY = '20270101-dwell2';
 const WIDGET_KEY = '20270101-v202244a';
 const SKINS_KEY = '20261231-v202243';
 

@@ -19,7 +19,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 let passed = 0;
 const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
 
-const KEY = '20270101-v202244a';
+const KEY = '20270101-dwell2';
 const TOUR_KEY = '20270101-tour2';
 const WIDGET_KEY = '20270101-v202244a';
 const SCRIPT = 'js/beagu-dwell-ball-v1.js';
