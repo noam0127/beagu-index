@@ -72,6 +72,8 @@ function restoreUnifiedHome(h){
  // v2.02.28i 로컬 배치 8차: 구독 로더 키를 20261226-v202228i로 올렸다 — 이전 검토 판으로 되돌린다.
  {const k='js/beagu-school-subscription-v1.js?v=20261226-v202228i"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228i subscription reference');h=h.replace(k,'js/beagu-school-subscription-v1.js?v=20261224-v20159"');}}
  // v2.02.28d 로컬 배치 4차(백로그 58 「학교 찾기」 중복 카드·검색 동선): 올린 캐시 키만 되돌린다.
+ // 2027-01-01 새벽 마무리: 지역 탐색 카드 제목을 「비교해 볼까요?」로 바꾸며 JS 키를 20270101-polish1로 올렸다.
+ {const k='js/beagu-home-discovery-plus-v1.js?v=20270101-polish1"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single 20270101-polish1 discovery-plus reference');h=h.replace(k,'js/beagu-home-discovery-plus-v1.js?v=20261226-v202228d"');}}
  {const k='js/beagu-home-discovery-plus-v1.js?v=20261226-v202228d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228d discovery-plus reference');h=h.replace(k,'js/beagu-home-discovery-plus-v1.js?v=20261220-menu-copy-r1"');}}
  {const k='styles/beagu-home-discovery-plus-v1.css?v=20261226-v202228d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228d discovery-plus stylesheet');h=h.replace(k,'styles/beagu-home-discovery-plus-v1.css?v=20261217-response-feed-r1"');}}
  // v2.02.28 후속(지역 카드 학교당 평균 라벨): 피드 카드 스크립트·스타일 캐시 키만 되돌린다.

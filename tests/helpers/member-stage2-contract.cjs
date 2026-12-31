@@ -86,6 +86,8 @@ function beforeUnified(read){
 function beforeAuthCache(path,html){
  // v2.02.37c 로컬 배치 40차(2026-12-30): Lv.3 댓글 삭제·승진 배지/주제 행·주차 안내·스토어 사유 메시지 — 수정한 로더 키를 20261230-v202238p로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
+  // 2027-01-01 새벽 마무리: 포인트 위젯 Lv.3(400 EXP) 현행화로 levels.html 위젯 키를 20270101-polish1로 올렸다(뒤 단계에서 계속 역순 적용).
+  html=html.split('js/beagu-points-widget-v1.js?v=20270101-polish1"').join('js/beagu-points-widget-v1.js?v=20261230-v202238p"');
   for(const [from,to] of [
    ['js/beagu-home-notice-public-v1.js?v=20261231-v202242n"','js/beagu-home-notice-public-v1.js?v=20261230-v202238p"'], // v2.02.42: 공지 스크립트 beagu:participate 링크
    ['js/beagu-bolly-widget-v1.js?v=20261230-v202238p"','js/beagu-bolly-widget-v1.js?v=20261230-v202238p"'],

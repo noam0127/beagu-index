@@ -74,14 +74,15 @@ check('58 home search field stays the real public search input (name=q, action s
 check('58 no 실명 학교 예시(명주초·유천초) in changed sources',
   ![js, css, home, helper].some(t => /명주초|유천초/.test(t)));
 
-// ── 3) 캐시 키 v202228d + 계약 헬퍼 되돌리기 ──────────────────────────────
-for (const [asset, prior] of [
-  ['js/beagu-home-discovery-plus-v1.js', '20261220-menu-copy-r1'],
-  ['styles/beagu-home-discovery-plus-v1.css', '20261217-response-feed-r1']
+// ── 3) 캐시 키(2027-01-01 새벽 마무리: JS 키만 20270101-polish1) + 계약 헬퍼 되돌리기 ──────────
+for (const [asset, prior, rev] of [
+  ['js/beagu-home-discovery-plus-v1.js', '20261220-menu-copy-r1', '20270101-polish1'],
+  ['styles/beagu-home-discovery-plus-v1.css', '20261217-response-feed-r1', '20261226-v202228d']
 ]) {
-  const key = asset + '?v=20261226-v202228d';
+  const key = asset + '?v=' + rev;
   check('58 cache key bumped on home: ' + asset, home.includes(key) && home.split(key).length === 2);
   check('58 old key removed on home: ' + asset, !home.includes(asset + '?v=' + prior));
-  check('58 contract helper reverses v202228d: ' + asset, helper.includes("const k='" + asset + '?v=20261226-v202228d"') && helper.includes(asset + '?v=' + prior + '"'));
+  check('58 contract helper reverses current key: ' + asset, helper.includes("const k='" + asset + '?v=' + rev + '"') && helper.includes(asset + '?v=' + prior + '"'));
 }
+check('58 지역 탐색 카드 제목 「비교해 볼까요?」', js.includes("'search.html':['지역 탐색','우리 지역 학교를 기준별로 비교해 볼까요?','지역 살펴보기']") && !js.includes('줄 세워 볼까요?'));
 console.log('PASS v2.02.28d local batch 4 contract: ' + passed + ' checks');

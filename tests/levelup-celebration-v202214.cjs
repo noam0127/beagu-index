@@ -5,7 +5,8 @@
  *  · JS: 축하 모드(v2.02.28i #109 — 버튼은 하단 「회원증 확인」 하나만, 닫기는 ✕·Esc·배경) / 안내 모드(회원증 확인 + 닫기) 유지
  *  · 마운트 마크업: 배지·축하 헤더(hero)·혜택 목록·다음 단계·배구공/회원번호·버튼·닫기 X·컨페티
  *  · CSS: 레벨 테마(blue/gold)·모바일(≤480px) 압축·넘침 대비 오버레이 스크롤·prefers-reduced-motion
- *  · 캐시 키: 축하 CSS/JS ?v=20261226-v202228i (survey·member-card·levels·challenge·참여 인증 로더)
+ *  · 캐시 키: 축하 CSS/JS ?v=20270101-polish1 (survey·member-card·levels·challenge·참여 인증 로더)
+ *  · 2027-01-01 Lv.3 현행화: LEVEL_UNLOCKS 3(내게 맞는 배구지수 · neon) · Lv.2 다음 단계 Lv.3 · 댓글 없음
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -25,8 +26,8 @@ assert.doesNotThrow(() => new Script(js, { filename: 'beagu-levelup-celebration-
 check('js parses', true);
 
 // ── 1. 캐시 키 ──────────────────────────────────────────────────────────────
-// v2.02.28i #109 — 레벨업 축하 버튼 정리와 함께 캐시 키를 20261226-v202228i로 올렸다.
-const REV = '20261226-v202228i';
+// 2027-01-01 새벽 마무리 — Lv.3 현행화와 함께 캐시 키를 20270101-polish1로 올렸다.
+const REV = '20270101-polish1';
 check('STYLE_HREF cache key', js.includes(`styles/beagu-levelup-celebration-v1.css?v=${REV}`));
 check('js no old celebration key', !js.includes('20261224-v20159'));
 for (const page of ['participate.html', 'member-card.html', 'levels.html']) {
@@ -61,10 +62,23 @@ for (const [icon, title] of [...lv1Perks, ...lv2Perks]) {
   check('perk present: ' + title, js.includes(`icon: '${icon}', title: '${title}'`));
 }
 const block1 = js.slice(js.indexOf('1: Object.freeze({'), js.indexOf('2: Object.freeze({'));
-const block2 = js.slice(js.indexOf('2: Object.freeze({'), js.indexOf('function ensureStyle'));
+const block2 = js.slice(js.indexOf('2: Object.freeze({'), js.indexOf('3: Object.freeze({'));
+const block3 = js.slice(js.indexOf('3: Object.freeze({'), js.indexOf('function ensureStyle'));
 const perkTitles = (block) => [...block.matchAll(/title: '([^']+)'/g)].map((m) => m[1]);
 check('Lv.1 perk order = 4 titles', perkTitles(block1).join('|') === lv1Perks.map((p) => p[1]).join('|'));
 check('Lv.2 perk order = 5 titles', perkTitles(block2).join('|') === lv2Perks.map((p) => p[1]).join('|'));
+check('Lv.3 내게 맞는 배구지수 · neon 테마', js.includes("name: '내게 맞는 배구지수'") && block3.includes("theme: 'neon'"));
+const lv3Perks = [
+  ['✨', '네온 회원증 디자인 ‘네온 스매시’'],
+  ['📜', '역대 주관식 정보'],
+  ['🏅', 'Lv.2 혜택 모두'],
+];
+for (const [icon, title] of lv3Perks) {
+  check('Lv.3 perk present: ' + title, js.includes(`icon: '${icon}', title: '${title}'`));
+}
+check('Lv.3 perk order = 3 titles', perkTitles(block3).join('|') === lv3Perks.map((p) => p[1]).join('|'));
+check('Lv.3 next = 최고 레벨 · 댓글 문구 0건', block3.includes("nextLabel: '최고 레벨'") && block3.includes("nextText: 'Lv.3이 지금 열 수 있는 가장 높은 단계예요. 함께해 주셔서 고마워요.'") && !js.includes('댓글'));
+check('Lv.2 next step = Lv.3 (400 EXP)', block2.includes("nextLabel: '다음 단계 · Lv.3'") && block2.includes('경험치 400을 모으면') && !js.includes('Lv.2가 지금 열 수 있는 가장 높은 단계'));
 check('Lv.1 next step mentions invite / 200 balls', block1.includes('동료 1명을 초대하거나 설문을 완주해 배구공 200개를 모으면'));
 check('Lv.1 theme blue', block1.includes("theme: 'blue'"));
 check('Lv.2 theme gold', block2.includes("theme: 'gold'"));
@@ -109,6 +123,7 @@ check('no innerHTML of raw title/message', !js.includes('${title}') && !js.inclu
 // ── 4. CSS ──────────────────────────────────────────────────────────────────
 check('css card variables', css.includes('--blv-hero-1: #1e3a8a') && css.includes('--blv-hero-2: #1d4ed8') && css.includes('--blv-hero-3: #3b82f6'));
 check('css gold theme vars', /\.blv-card\[data-theme="gold"\] \{[^}]*--blv-hero-1: #92400e/s.test(css));
+check('css neon theme vars (Lv.3)', /\.blv-card\[data-theme="neon"\] \{[^}]*--blv-hero-1: #0b0b26/s.test(css) && /\.blv-card\[data-theme="neon"\] \.blv-next \{[^}]*border-color: #c4b5fd/s.test(css));
 check('css hero gradient', css.includes('linear-gradient(155deg, var(--blv-hero-1) 0%, var(--blv-hero-2) 55%, var(--blv-hero-3) 100%)'));
 check('css notice hero light', css.includes('.blv-card[data-mode="notice"] .blv-hero {'));
 check('css badge styles', css.includes('.blv-badge {') && css.includes('.blv-badge-lv {'));

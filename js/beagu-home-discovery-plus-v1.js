@@ -147,7 +147,7 @@ function searchMatches(query,menus,reports){
 // (small category, question title, description, underlined CTA), never the
 // school/office/province/national feed-card form.
 const MENU_GUIDES={
- 'search.html':['지역 탐색','우리 지역 학교를 기준별로 줄 세워 볼까요?','지역 살펴보기'],
+ 'search.html':['지역 탐색','우리 지역 학교를 기준별로 비교해 볼까요?','지역 살펴보기'],
  'statistics.html':['학교 탐색','두 학교를 나란히 놓고 볼까요?','학교 비교하기'],
  'culture-reports.html':['교직문화','숫자 뒤의 이야기를 읽어 볼까요?','리포트 읽어보기'],
  'faq.html':['안내','레벨·회원증·훈장이 궁금하신가요?','Q&A 보기'],
