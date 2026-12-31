@@ -3468,7 +3468,7 @@ test("116회차 스티어링(13:34): Lv.0 역대 평균(2023~2026 공개 배구�
   const meanRes = await askEdge("해강초 알려줘", { level: 0, aiLevel: "basic" });
   assert.equal(meanRes.data.status, "answered");
   const meanMsg = String(meanRes.data.message ?? "");
-  assert.ok(meanMsg.includes("| 역대 평균(2023~2026 공개 배구지수 백분위 평균) | 백분위 47.2% (2023·2024·2025년 평균) |"));
+  assert.ok(meanMsg.includes("| 공개 백분위 평균 | 백분위 47.2% (반영 연도: 2023년·2024년·2025년) |"));
   assert.ok(meanMsg.includes("연도별 추세·변화는 Lv.1에서 확인할 수 있어요"));
   // ② 역대 평균 질문 — Lv.0에도 잠금 없이 답한다
   resetEdgeHarness();
@@ -3476,7 +3476,7 @@ test("116회차 스티어링(13:34): Lv.0 역대 평균(2023~2026 공개 배구�
   const meanTrend = await askEdge("해강초 역대 평균 배구지수 알려줘", { level: 0, aiLevel: "basic" });
   assert.equal(meanTrend.data.status, "answered");
   assert.equal(meanTrend.data.intent, "trend");
-  assert.ok(String(meanTrend.data.message ?? "").includes("역대 평균(2023~2026 공개 배구지수 백분위 평균)은 백분위 47.2%"));
+  assert.ok(String(meanTrend.data.message ?? "").includes("공개 백분위 평균은 백분위 47.2%예요(반영 연도: 2023년·2024년·2025년)"));
   assert.equal(getUsage().used, 0); // AI를 부르지 않는 규칙 경로 — 한도 미차감
   // ③ 연도별 추세·변화 질문은 기존대로 Lv.1 잠금 + 잠금 안내에 역대 평균 공개 정보 문장
   resetEdgeHarness();
@@ -3485,14 +3485,14 @@ test("116회차 스티어링(13:34): Lv.0 역대 평균(2023~2026 공개 배구�
   assert.equal(changeLock.data.status, "level_locked");
   assert.equal(changeLock.data.intent, "trend");
   const lockMsg = String(changeLock.data.message ?? "");
-  assert.ok(lockMsg.includes("역대 평균(2023~2026 공개 배구지수 백분위 평균)도 공개 정보로 볼 수 있어요"));
+  assert.ok(lockMsg.includes("공개 백분위 평균(실제 반영된 연도만 표시)도 공개 정보로 볼 수 있어요"));
   assert.equal(lockMsg.includes("47.2"), false);
   // ④ 공개 백분위 없는 학교 — 역대 평균도 확인된 공개 값 없음(0점 아님)
   resetEdgeHarness();
   const missing = await askEdge("춘천 남산초 알려줘", { level: 0, aiLevel: "basic" });
   const mm = String(missing.data.message ?? "");
-  assert.ok(mm.includes("| 역대 평균(2023~2026 공개 배구지수 백분위 평균) | 확인된 공개 값 없음 |"));
-  assert.ok(mm.includes("역대 평균은 공개된 연도별 백분위가 없어 확인된 값이 없어요"));
+  assert.ok(mm.includes("| 공개 백분위 평균 | 확인된 공개 값 없음 |"));
+  assert.ok(mm.includes("공개 백분위 평균은 공개된 연도별 백분위가 없어 확인된 값이 없어요"));
 });
 
 
