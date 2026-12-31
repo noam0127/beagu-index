@@ -8760,6 +8760,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 388,
+      "version": "v2.02.41",
+      "name": "응원이 오가는 코트",
+      "scope": "응원이 오가는 코트 · 안내(about.html) 맨 아래에 「제작자 응원하기」 부록을 더했습니다. 배구지수를 만드는 데 쓰이는 피클(Pickle) AI와 뮤즈(Muse) AI의 무료 초대 링크를 카드 두 장으로 소개하고, 뮤즈 초대 코드 OCEXLB는 「코드 복사」 버튼으로 복사할 수 있습니다. 현금 후원이 아니며 가입이 완료되면 운영자에게도 서비스 내 무료 사용량 혜택이 함께 지급된다는 점, 조건과 남은 횟수는 각 서비스 안내 기준을 따른다는 점을 밝혔습니다. 서버·SQL·Edge 변경은 없습니다.",
+      "scope_type": "about-creator-support-invite-links",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v2.02.41",
+      "baseline_sha": "f3ed34c2817519e79ea2aa4257b051ed35cf4ed6",
+      "dependencies": [
+        "v2.02.40"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
