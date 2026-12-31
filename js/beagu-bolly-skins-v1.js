@@ -5,8 +5,8 @@
  * - 적용한 스킨은 홈·기본대화(#bolly-avatar), AI대화, 미니볼리 위젯(#beaguBwFab .beagu-bw-anim),
  *   배구 토스 게임(BeaguBollyToss)이 같은 값을 읽어 그린다.
  * - v2.02.38p(로컬 배치 45차 · 석담님 2026-12-30): 안경은 우측 하단 위젯 볼리 전용(스킨·본문·스토어 미리보기에는 없다).
- *   노트북은 '생각 중(thinking)'일 때만 — 왼쪽 앞에 비스듬히(3/4 원근) 놓인 입체 노트북(은색 뚜껑 뒷면 + 배구공 로고
- *   + 오른쪽 키보드 덱·옆면 두께·바닥 그림자). 위젯 FAB/머리 아바타는 widgetSvgString()(안경 + 노트북 요소 포함)으로 그린다.
+ *   노트북은 '생각 중(thinking)'일 때만 — 뚜껑(화면 뒷판)과 받침(키보드 덱)이 경첩에서 한 덩어리로 이어진 은색 노트북
+ *   (배구공 로고 + 키 줄 3개 + 앞·옆 두께 + 바닥 그림자). 위젯 FAB/머리 아바타는 widgetSvgString()(안경 + 노트북 요소 포함)으로 그린다.
  */
 (function (root) {
   'use strict';
@@ -42,10 +42,10 @@
   // v2.02.37g: 눈높이를 54 로 올려(노트북 뚜껑 윗선 68 살짝 위) 안경까지 온전히 빼꼼히 보이게 했다.
   function eyes(kind) {
     if (kind === 'closed') return '<path d="M38.5 54.5 Q47 60.5 55.5 54.5" fill="none" stroke="#4a3f30" stroke-width="3.4" stroke-linecap="round"/><path d="M64.5 54.5 Q73 60.5 81.5 54.5" fill="none" stroke="#4a3f30" stroke-width="3.4" stroke-linecap="round"/>';
-    if (kind === 'wink') return '<g class="bolly-eye"><circle cx="47" cy="54" r="4" fill="#4a3f30"/><circle cx="48.6" cy="52.4" r="1.4" fill="#fff"/><path d="M65 55 Q73 47 81 55" fill="none" stroke="#4a3f30" stroke-width="3.4" stroke-linecap="round"/></g>';
-    if (kind === 'wide') return '<g class="bolly-eye"><circle cx="46" cy="53" r="5.2" fill="#4a3f30"/><circle cx="74" cy="53" r="5.2" fill="#4a3f30"/><circle cx="48" cy="51" r="1.6" fill="#fff"/><circle cx="76" cy="51" r="1.6" fill="#fff"/></g>';
-    if (kind === 'think') return '<g class="bolly-eye"><circle cx="49" cy="55.4" r="3.8" fill="#4a3f30"/><circle cx="73" cy="55.4" r="3.8" fill="#4a3f30"/></g><path d="M39.5 40 Q46.5 36 53.5 39" fill="none" stroke="#4a3f30" stroke-width="2.6" stroke-linecap="round"/><path d="M66.5 39 Q73.5 36 80.5 40" fill="none" stroke="#4a3f30" stroke-width="2.6" stroke-linecap="round"/>';
-    return '<g class="bolly-eye"><circle cx="47" cy="54" r="3.8" fill="#4a3f30"/><circle cx="73" cy="54" r="3.8" fill="#4a3f30"/><circle cx="48.4" cy="52.5" r="1.3" fill="#fff"/><circle cx="74.4" cy="52.5" r="1.3" fill="#fff"/></g>';
+    if (kind === 'wink') return '<g class="bolly-eye"><circle class="bolly-pupil" cx="47" cy="54" r="4" fill="#4a3f30"/><circle class="bolly-glint" cx="48.6" cy="52.4" r="1.4" fill="#fff"/><path d="M65 55 Q73 47 81 55" fill="none" stroke="#4a3f30" stroke-width="3.4" stroke-linecap="round"/></g>';
+    if (kind === 'wide') return '<g class="bolly-eye"><circle class="bolly-pupil" cx="46" cy="53" r="5.2" fill="#4a3f30"/><circle class="bolly-pupil" cx="74" cy="53" r="5.2" fill="#4a3f30"/><circle class="bolly-glint" cx="48" cy="51" r="1.6" fill="#fff"/><circle class="bolly-glint" cx="76" cy="51" r="1.6" fill="#fff"/></g>';
+    if (kind === 'think') return '<g class="bolly-eye"><circle cx="44.4" cy="57.0" r="3.5" fill="#4a3f30"/><circle cx="70.4" cy="57.3" r="3.5" fill="#4a3f30"/><circle cx="43.0" cy="55.7" r="1.15" fill="#fff"/><circle cx="69.0" cy="56.0" r="1.15" fill="#fff"/></g><path d="M38.6 40.8 Q45.6 37.0 52.6 39.6" fill="none" stroke="#4a3f30" stroke-width="2.6" stroke-linecap="round"/><path d="M65.8 39.8 Q72.8 36.6 79.8 40.4" fill="none" stroke="#4a3f30" stroke-width="2.6" stroke-linecap="round"/>';
+    return '<g class="bolly-eye"><circle class="bolly-pupil" cx="47" cy="54" r="3.8" fill="#4a3f30"/><circle class="bolly-pupil" cx="73" cy="54" r="3.8" fill="#4a3f30"/><circle class="bolly-glint" cx="48.4" cy="52.5" r="1.3" fill="#fff"/><circle class="bolly-glint" cx="74.4" cy="52.5" r="1.3" fill="#fff"/></g>';
   }
   // v2.02.37g: 비서 볼리 안경 — 모든 스킨 공통. 금테 스킨(bolly_gold)만 금색 테.
   function glasses(skin) {
@@ -55,26 +55,15 @@
       '<circle cx="73" cy="54" r="10.2" fill="#ffffff" fill-opacity=".30"/>' +
       '<path d="M57.2 54h5.6"/><path d="M36.8 52.3l-4.6-1.7"/><path d="M83.2 52.3l4.6-1.7"/>' +
       '</g>' +
-      '<g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" opacity=".85"><path d="M42.6 50.4l2.3-2.3"/><path d="M68.6 50.4l2.3-2.3"/></g>';
+      '<g class="bolly-glasses-glint" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" opacity=".85"><path d="M42.6 50.4l2.3-2.3"/><path d="M68.6 50.4l2.3-2.3"/></g>';
   }
-  // v2.02.38p(로컬 배치 45차 · 석담님 IMG_7767): 피클식 입체 노트북 — 왼쪽 앞에 비스듬히(3/4 원근) 놓인 은색 뚜껑 뒷면
-  //  (그라데이션 + 은은한 배구공 로고)과 오른쪽 아래로 뻗은 키보드 덱(옆면 두께·바닥 그림자) · 생각 중일 때만 보인다.
+  // v2.02.43(로컬 배치 47차 · 2026-12-31 석담님 IMG_7767): 피클 노트북과 같은 3/4 은색 알루미늄 노트북 — 밝은 매트 은색 뚜껑(사다리꼴 원근)
+  //  · 뚜껑 가운데 동그라미 로고 하나 · 짙은 경첩 · 오른쪽 아래로 비스듬히 뻗은 얇은 받침(어두운 키보드 웨지 + 은색 테두리) · 접지 그림자·뚜껑 그늘·화면 반사광.
+  //  · 생각 중(thinking)일 때만 보이고, 그때 eyes('think')·안경은 좌측 하단 노트북을 향한다.
   function laptopSvg(lidFill, onClass) {
     return '<g class="bolly-laptop' + (onClass ? ' ' + onClass : '') + '" aria-hidden="true">' +
-      '<ellipse cx="54" cy="113.6" rx="42" ry="3.8" fill="#2f3a4a" opacity=".15"/>' +
-      '<g class="beagu-bw-laptop-inner bolly-laptop-inner">' +
-      '<path d="M75.2 98.6 L103.6 100.6 Q107.4 100.9 108.4 104 L109.4 106.8 Q110.1 109.4 107.4 109.6 L80.6 110.2 Q78 110.2 77 107.6 L72.2 100.6 Z" fill="#eef1f6" stroke="#46566e" stroke-width="2.2" stroke-linejoin="round"/>' +
-      '<g fill="none" stroke="#7d8ca2" stroke-width="1.4" stroke-linecap="round">' +
-      '<path class="beagu-bw-code-line bolly-code-line b1" d="M81.4 102.2 L98 103.3"/>' +
-      '<path class="beagu-bw-code-line bolly-code-line b2" d="M82.6 104.6 L100 105.2"/>' +
-      '<path class="beagu-bw-code-line bolly-code-line b3" d="M83.8 107 L101.6 107.2"/></g>' +
-      '<path d="M78.2 108.8 L109 108.2 L110.6 109.9 Q112 111.6 110 112 L84.6 114.2 Q81.8 114.4 80.6 112.2 Z" fill="#b8c2d1" stroke="#46566e" stroke-width="2" stroke-linejoin="round"/>' +
-      '<path d="M17 62.5 L70.5 69 L76.5 100.8 L12.5 101.8 Z" fill="' + lidFill + '" stroke="#46566e" stroke-width="2.4" stroke-linejoin="round"/>' +
-      '<path d="M18.8 65.2 L69.2 71.3" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>' +
-      '<path d="M70.5 69 L76.5 100.8" fill="none" stroke="#9aa8bc" stroke-width="2.2" opacity=".6"/>' +
-      '<g transform="translate(41 85.5) rotate(-7)" fill="none" stroke="#8c9bb0" opacity=".9">' +
-      '<circle r="5.4" stroke-width="1.5"/><path d="M-5 -1.4 Q0 -3.5 5 -1 M-4 -2.4 Q-1 0 -1.4 4.8 M4 2.2 Q1.4 0.2 1.4 -4.6" stroke-width="1.1" opacity=".85"/></g>' +
-      '</g></g>';
+      '<ellipse cx="44" cy="62.4" rx="26" ry="5.6" fill="#ffffff" opacity="0.26"/><ellipse cx="46" cy="63.4" rx="17" ry="3.4" fill="#ffffff" opacity="0.24"/><polygon points="71.0,68.6 74.5,103.3 76.7,102.7 73.8,68.4" fill="#3a2c1c" opacity="0.1"/><polygon points="74.5,103.3 98.3,91.7 99.0,93.7 75.0,105.3" fill="#3a2c1c" opacity="0.1"/><polygon points="74.5,103.3 98.3,91.7 99.8,95.9 75.5,107.5" fill="#3a2c1c" opacity="0.07"/><g class="bolly-laptop-inner"><path d="M15.8 95.4 Q14.4 95.2 15.7 94.7 L36.9 86.2 Q38.2 85.7 39.6 85.9 L96.9 93.6 Q98.3 93.7 97.0 94.3 L75.8 102.8 Q74.5 103.3 73.1 103.1 Z" fill="#bcc1c9" stroke="#7c8390" stroke-width="1.2" stroke-linejoin="round"/><path d="M16.4 94.3 Q14.4 95.2 16.6 95.5 L72.3 103.0 Q74.5 103.3 76.5 102.3 L96.3 92.7 Q98.3 91.7 96.1 91.5 L40.4 84.0 Q38.2 83.7 36.2 84.6 Z" fill="#e8eaee" stroke="#7c8390" stroke-width="1.5" stroke-linejoin="round"/><polygon points="21.9,94.2 67.0,100.2 83.7,92.1 38.6,86.1" fill="#40444b" stroke="#2f3238" stroke-width="0.7" stroke-linejoin="round"/><g fill="none" stroke="#c6cbd4" stroke-width="1.35" stroke-linecap="round"><path class="bolly-code-line b1" d="M74.6 93.7 L78.7 91.8"/><path class="bolly-code-line b2" d="M74.7 94.8 L80.5 92.0"/><path class="bolly-code-line b3" d="M74.9 95.8 L82.3 92.3"/></g><path d="M9.5 66.4 Q9.0 63.6 11.8 63.8 L68.2 68.3 Q71.0 68.6 71.3 71.3 L74.2 100.5 Q74.5 103.3 71.7 102.9 L17.2 95.6 Q14.4 95.2 13.9 92.5 Z" fill="LIDFILL" stroke="#7c8390" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.3 66.0 L69.1 70.5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/><path d="M57.6 101.0 L74.5 103.3" fill="none" stroke="#54565b" stroke-width="2.2" stroke-linecap="round"/><g transform="translate(42.2 82.7) rotate(-3)" fill="none"><circle r="6.0" stroke="#858b95" stroke-width="1.6"/><path d="M-3.8 -3.6 A5.2 5.2 0 0 1 3.4 -4.1" stroke="#ffffff" stroke-width="1.05" stroke-linecap="round" opacity=".65"/></g></g>'.replace('LIDFILL', lidFill) +
+      '</g>';
   }
   function mouth(kind) {
     if (kind === 'big') return '<path d="M50 68 Q60 81 70 68 Q60 72 50 68Z" fill="#4a3f30"/>';
@@ -102,9 +91,12 @@
     var laptopMode = o.laptop || 'thinking';
     var useLaptop = laptopMode === 'always' || (laptopMode === 'thinking' && expr === 'thinking');
     var laptopOn = useLaptop && laptopMode === 'thinking' && expr === 'thinking' ? 'bolly-laptop--on' : '';
-    return '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
+    return '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"' + (laptopOn ? ' class="bolly-thinking-on"' : '') + '>' +
       '<defs><radialGradient id="bs-' + s.id + '" cx="38%" cy="30%" r="80%"><stop offset="0%" stop-color="' + s.body[0] + '"/><stop offset="55%" stop-color="' + s.body[1] + '"/><stop offset="100%" stop-color="' + s.body[2] + '"/></radialGradient>' +
-      '<linearGradient id="bs-lid-' + s.id + '" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0%" stop-color="#f6f8fb"/><stop offset="45%" stop-color="#dbe1ea"/><stop offset="100%" stop-color="#aeb9c9"/></linearGradient></defs>' +
+      '<linearGradient id="bs-lid-' + s.id + '" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="#f1f2f4"/><stop offset="48%" stop-color="#cfd2d7"/><stop offset="100%" stop-color="#9aa0aa"/></linearGradient></defs>' +
+      // v2.02.43b(로컬 배치 48차 · 석담님 「작업중에는 볼리크기를 조금 줄여」): 몸통·얼굴·장식은 .bolly-body 한 덩어리 — 생각 중(is-thinking·bolly-thinking-on)일 때만
+      //   이 묶음을 86% 로 줄여 오른쪽 위로 살짝 후퇴시키고, 노트북(.bolly-laptop)은 묶음 밖에 두어 크기 그대로 앞에 남긴다(노트북=앞, 볼리=뒤).
+      '<g class="bolly-body">' +
       '<circle cx="60" cy="60" r="52" fill="url(#bs-' + s.id + ')"/>' +
       '<path d="M12 42 Q46 58 42 114" fill="none" stroke="' + s.stitch + '" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>' +
       '<path d="M46 8 Q64 34 108 28" fill="none" stroke="' + s.stitch + '" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>' +
@@ -113,7 +105,7 @@
       '<ellipse cx="32" cy="61" rx="5.4" ry="3.6" fill="' + s.blush + '" opacity=".8"/>' +
       '<ellipse cx="88" cy="61" rx="5.4" ry="3.6" fill="' + s.blush + '" opacity=".8"/>' +
       eyes(ex.eye) + (showGlasses ? glasses(s) : '') + ' ' + mouth(ex.mouth) +
-      ornament(s) + (useLaptop ? laptopSvg('url(#bs-lid-' + s.id + ')', laptopOn) : '') + '</svg>';
+      ornament(s) + '</g>' + (useLaptop ? laptopSvg('url(#bs-lid-' + s.id + ')', laptopOn) : '') + '</svg>';
   }
   function widgetSvgString(skinId, expression) {
     return svgString(skinId, expression || 'idle', { glasses: true, laptop: 'always' });
@@ -150,7 +142,9 @@
     var st = avatarStates.get(svgEl);
     if (st) return st;
     st = { base: Array.prototype.slice.call(svgEl.childNodes), use: null, observer: null, rendered: null };
-    for (var i = 0; i < st.base.length; i++) {
+    // v2.02.43b: 기본 인라인 아바타는 #bolly-face 가 직접 자식이지만, 스킨 조각처럼 몸통이 <g class="bolly-body"> 로 감싸져도 찾도록 querySelector 를 먼저 쓴다.
+    if (typeof svgEl.querySelector === 'function') st.use = svgEl.querySelector('#bolly-face');
+    for (var i = 0; !st.use && i < st.base.length; i++) {
       var n = st.base[i];
       if (n && n.nodeType === 1 && n.id === 'bolly-face') { st.use = n; break; }
     }
