@@ -476,6 +476,7 @@ body.beagu-page-report #yearGrid .year-card .metric-text{margin-top:0;line-heigh
 </style>
 <link rel="stylesheet" href="styles/beagu-rotary-picker-v1.css?v=20261210-rotary2">
 <link rel="stylesheet" href="styles/beagu-report-year-plot-v1.css?v=20261222-r4lock">
+<link rel="stylesheet" href="styles/beagu-school-stars-v1.css?v=20261231-v202243stars1">
 <script defer src="js/beagu-rotary-picker-v1.js?v=20261210-rotary3"></script>
 <link rel="stylesheet" href="styles/beagu-detail-rails-v1.css?v=20261214-detail-bottom-r1">
 <script defer src="js/beagu-detail-rails-v1.js?v=20261215-uniform-r1"></script>
@@ -709,7 +710,8 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/promotion-designation-extended-v1.js?v=20261230-v202238p"></script>
 <script src="js/school-view-counts-v1.js?v=20261220-owner1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
-<script src="js/beagu-card-report-analysis-v1.js?v=domain-rank-5-lv1"></script>
+<script src="js/beagu-school-stars-v1.js?v=20261231-v202243stars1"></script>
+<script src="js/beagu-card-report-analysis-v1.js?v=20261231-school-stars1"></script>
 <script src="js/beagu-report-action-dock-v1.js?v=20261216-together-r2"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
 <script type="application/json" id="embeddedCatalog">{
@@ -3548,6 +3550,15 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
         }
       }else{
         const text=hqOptionText(value,options);
+        // v2.02.43: 2025 Q17 학교 만족도 보기(①~⑤ 별 보기)는 SVG 별점으로도 보여 준다.
+        const star=text&&typeof window.BeaguSchoolStars?.fromHistorical==='function'?window.BeaguSchoolStars.fromHistorical(text):null;
+        if(star&&typeof window.BeaguSchoolStars.cellMarkup==='function'){
+          cell.innerHTML=window.BeaguSchoolStars.cellMarkup(star,{name:'학교 만족도'});
+          cell.classList.add('hq-star-cell');
+          cell.setAttribute('aria-label',label+' 학교 만족도 별점 5점 만점에 '+window.BeaguSchoolStars.format(star.value)+'점'+(star.label?' '+star.label:''));
+          values.append(cell);
+          continue;
+        }
         if(text)cell.textContent=text;
         else{
           cell.classList.add('hq-empty');cell.textContent='자료 없음';
