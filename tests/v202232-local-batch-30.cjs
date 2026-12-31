@@ -97,8 +97,12 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
   const notice = read('js/beagu-home-notice-public-v1.js');
   check('공지 스크립트: 안전한 링크 토큰 렌더(paintNotice · createElement button · textContent) + 링크 없으면 기존 textContent', notice.includes('function paintNotice(node,text)') && notice.includes('beagu-notice-link') && notice.includes('beagu:[a-z-]+') && notice.includes('node.textContent=text;return;'));
   check('공지 스크립트: 클릭 → 회원번호 찾기 스크립트 지연 로드 후 open()', notice.includes('function openMemberFinder()') && notice.includes('js/beagu-member-finder-v1.js?v=20261230-v202238p') && notice.includes("if(act===\"beagu:member-finder\")openMemberFinder();"));
-  check('공지 스크립트 키 20261231-v202242n(41쪽)', read('index.html').includes('js/beagu-home-notice-public-v1.js?v=20261231-v202242n') && read('school-report.html').includes('js/beagu-home-notice-public-v1.js?v=20261231-v202242n'));
+  check('공지 스크립트 키 20270101-v202244n(41쪽)', read('index.html').includes('js/beagu-home-notice-public-v1.js?v=20270101-v202244n') && read('school-report.html').includes('js/beagu-home-notice-public-v1.js?v=20270101-v202244n'));
   check('공지 스크립트: beagu:participate → participate.html 이동(v2.02.42)', notice.includes('else if(act==="beagu:participate")location.href="participate.html";'));
+  check('공지 스크립트: beagu:search → search.html 이동', notice.includes('else if(act==="beagu:search")location.href="search.html";'));
+  check('공지 스크립트: beagu:compare → statistics.html 이동', notice.includes('else if(act==="beagu:compare")location.href="statistics.html";'));
+  check('공지 스크립트: beagu:schools → home.html 이동', notice.includes('else if(act==="beagu:schools")location.href="home.html";'));
+  check('공지 스크립트: 41쪽 모두 새 키 20270101-v202244n · 옛 키 20261231-v202242n 없음', require('node:fs').readdirSync('.').filter(f => f.endsWith('.html') && read(f).includes('js/beagu-home-notice-public-v1.js?v=20270101-v202244n')).length === 41 && !require('node:fs').readdirSync('.').filter(f => f.endsWith('.html')).some(f => read(f).includes('js/beagu-home-notice-public-v1.js?v=20261231-v202242n"')));
 
   const popup = read('js/beagu-member-fix-popup-v1.js');
   const home = read('home.html');
