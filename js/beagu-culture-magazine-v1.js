@@ -1,17 +1,16 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const sections={report:$('culture-list-original'),study:$('culture-list-reading')};
-if(!sections.report||!sections.study)return;
-const more={report:$('culture-more-original'),study:$('culture-more-reading')};
+const board=$('culture-board'),boardCount=$('culture-board-count');
+if(!board||!boardCount)return;
 const search=$('culture-search'),kindButtons=[...document.querySelectorAll('[data-culture-kind]')];
 let selectedKind='all';
 const normalizeQuery=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('ko-KR').trim();
-const matchesQuery=(item,q)=>normalizeQuery([item.title,item.teaser,item.publisher,item.type,item.posted_at].filter(Boolean).join(' ')).includes(normalizeQuery(q));
-const detail=$('culture-detail'),grid=$('culture-grid'),toolbar=$('culture-toolbar'),hero=document.querySelector('.culture-hero'),sort=$('culture-sort'),status=$('culture-live-status');
+const matchesQuery=(item,q)=>normalizeQuery([item.title,item.teaser,item.publisher,item.type,item.posted_at,item.description].filter(Boolean).join(' ')).includes(normalizeQuery(q));
+const detail=$('culture-detail'),toolbar=$('culture-toolbar'),hero=document.querySelector('.culture-hero'),sort=$('culture-sort'),status=$('culture-live-status');
 const canonical='https://baeguindex.com/culture-reports.html';
 const lounge='https://indischool.com/';
-const state={report:[],study:[],teasers:{},featured:[],counts:{},available:false,cmsBusy:false,visitor:'',shown:{report:5,study:5}};
+const state={report:[],study:[],guide:[],teasers:{},featured:[],counts:{},available:false,cmsBusy:false,visitor:''};
 const el=(tag,txt,klass)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=String(txt);if(klass)n.className=klass;return n;};
 const append=(parent,...children)=>{parent.append(...children);return parent;};
 const link=(label,url,klass)=>{const n=el('a',label,klass);n.href=url;return n;};
@@ -86,49 +85,65 @@ function likeButton(item){
 }
 function shareButton(item){return button('공유','culture-action',()=>shareItem(item));}
 function loungeButton(){const a=link('인디라운지',lounge,'culture-action');a.target='_blank';a.rel='noopener noreferrer';a.title='인디스쿨로 이동한 뒤 라운지를 선택하세요';a.setAttribute('aria-label','인디스쿨 라운지로 이동 (인디스쿨 첫 화면, 새 탭)');return a;}
-function renderItem(item){
- const node=el('article',undefined,'culture-item'),meta=el('div',undefined,'culture-meta');
- const type=el('span',item.kind==='report'?'배구지수 발행':item.type,'culture-type');
- append(meta,type,el('span',(item.kind==='report'||item.category==='report')?'발행 '+publicDate(item.posted_at):'소개 '+publicDate(item.posted_at)));
- if(item.publisher)meta.append(el('span',item.publisher));
- const head=link(item.title,localPostUrl(item),'culture-item-title');
- const summary=item.teaser?el('p',item.teaser,'culture-summary'):document.createDocumentFragment();
- const foot=el('div',undefined,'culture-item-foot'),views=el('div',undefined,'culture-engagement');
- append(views,el('span','조회 '+countText(item,'views')));
- const actions=el('div',undefined,'culture-actions');
- append(actions,likeButton(item),shareButton(item),loungeButton());
- append(foot,views,actions);
- return append(node,meta,head,summary,foot);
+function rowKind(item){
+ if(item.kind==='guide')return 'guide';
+ if(item.kind==='study'||item.category==='study')return 'study';
+ return 'report';
+}
+const kindLabel=kind=>kind==='guide'?'실전 가이드':kind==='study'?'국내외 연구':'자체발행';
+function rowHref(item){
+ if(item.kind==='guide')return item.href;
+ return localPostUrl(item);
+}
+function metaText(item){
+ if(item.boardKind==='guide')return '가이드';
+ if(item.boardKind==='report')return item.kind==='cms'?('제 '+item.issue+'편 · '+publicDate(item.posted_at)):publicDate(item.posted_at);
+ if(item.kind==='study')return (item.publisher?item.publisher+' · ':'')+publicDate(item.posted_at||'');
+ return '';
+}
+function renderRow(item){
+ const kind=item.boardKind;
+ const row=el('article',undefined,'culture-row');
+ row.dataset.cultureKind=kind;
+ const head=el('div',undefined,'culture-row-head');
+ head.append(el('span',kindLabel(kind),'culture-row-badge culture-row-badge-'+kind),link(item.title,rowHref(item),'culture-row-title'));
+ const teaser=item.teaser||item.description||'';
+ const summary=el('p',teaser,'culture-row-teaser');
+ const meta=el('span',metaText(item),'culture-row-meta');
+ row.append(head,summary,meta);
+ return row;
 }
 const featuredRank=id=>{const n=state.featured.indexOf(id);return n<0?999:n;};
-function sorted(items,kind){
+function allItems(){
+ const list=[];
+ for(const kind of ['report','study','guide'])for(const item of state[kind])list.push({...item,boardKind:rowKind(item)});
+ return list;
+}
+function sorted(items){
  const order=sort?.value||'published';
  return items.slice().sort((a,b)=>{
   if(order==='views'||order==='hearts'){
    const diff=(state.counts[b.id]?.[order]||0)-(state.counts[a.id]?.[order]||0);
    if(diff)return diff;
   }
+  if(a.boardKind==='guide'&&b.boardKind==='guide')return (a.order||0)-(b.order||0);
   const d=(b.posted_at||'').localeCompare(a.posted_at||'');if(d)return d;
-  if(kind==='report'){const f=featuredRank(a.id)-featuredRank(b.id);if(f)return f;}
-  else {const o=(b.source_date||'').localeCompare(a.source_date||'');if(o)return o;}
-  return b.id.localeCompare(a.id,'en');
+  if(a.boardKind==='report'&&b.boardKind==='report'){const f=featuredRank(a.id)-featuredRank(b.id);if(f)return f;}
+  else if(a.boardKind==='study'&&b.boardKind==='study'){const o=(b.source_date||'').localeCompare(a.source_date||'');if(o)return o;}
+  return String(b.id||'').localeCompare(String(a.id||''),'en');
  });
 }
 function render(){
- for(const kind of ['report','study']){
-  const list=sections[kind],items=sorted(state[kind].filter(item=>matchesQuery(item,search?.value)),kind),num=state.shown[kind];
-  const column=list.closest('.culture-column');if(column)column.hidden=selectedKind!=='all'&&selectedKind!==kind;
-  list.replaceChildren(...items.slice(0,num).map(renderItem));
-  if(!items.length)list.append(el('p',search?.value.trim()?'검색 결과가 없습니다. 다른 검색어로 찾아보세요.':'소개할 글을 불러오지 못했습니다.','culture-state'));
-  const head=list.previousElementSibling;if(head){let total=head.querySelector('.culture-result-count');if(!total){total=el('p',undefined,'culture-result-count');head.append(total);}total.textContent='리포트 '+items.length+'편';}
-  more[kind].hidden=items.length<=num;
-  more[kind].textContent=kind==='report'?'자체발행 글 더 읽기':'국내외 연구 더 읽기';
- }
+ if(!board)return;
+ const q=search?.value||'';
+ const items=sorted(allItems().filter(item=>selectedKind==='all'||item.boardKind===selectedKind).filter(item=>matchesQuery(item,q)));
+ board.replaceChildren(...items.map(renderRow));
+ if(!items.length)board.append(el('p',q.trim()?'검색 결과가 없습니다. 다른 검색어로 찾아보세요.':'소개할 글을 불러오지 못했습니다.','culture-state'));
+ boardCount.textContent='글 '+items.length.toLocaleString('ko-KR')+'편';
 }
-for(const kind of ['report','study'])more[kind].addEventListener('click',()=>{state.shown[kind]+=5;render();});
-sort?.addEventListener('change',()=>{state.shown.report=5;state.shown.study=5;render();});
-search?.addEventListener('input',()=>{state.shown.report=5;state.shown.study=5;render();});
-for(const b of kindButtons)b.addEventListener('click',()=>{selectedKind=b.dataset.cultureKind;for(const x of kindButtons)x.setAttribute('aria-pressed',String(x===b));grid.classList.toggle('culture-one-column',selectedKind!=='all');render();});
+sort?.addEventListener('change',()=>render());
+search?.addEventListener('input',()=>render());
+for(const b of kindButtons)b.addEventListener('click',()=>{selectedKind=b.dataset.cultureKind;for(const x of kindButtons)x.setAttribute('aria-pressed',String(x===b));render();});
 const sameOrigin=raw=>{try{const u=new URL(raw);return u.origin===new URL(canonical).origin;}catch{return false;}};
 function inline(parent,text){
  // A deliberately small, text-only markdown parser. Published text is never passed to innerHTML.
@@ -242,7 +257,7 @@ function updateDetailMetrics(item){
  if(actions)actions.replaceChildren(likeButton(item),shareButton(item),loungeButton());
 }
 function openDetailBase(item){
- grid.hidden=true;toolbar.hidden=true;hero.hidden=true;detail.hidden=false;detail.replaceChildren();
+ board.hidden=true;boardCount.hidden=true;toolbar.hidden=true;hero.hidden=true;detail.hidden=false;detail.replaceChildren();
  const article=el('article',undefined,'culture-article');
  const back=link('← 교직문화 리포트 목록','culture-reports.html','culture-back');
  const meta=el('div',undefined,'culture-meta');
@@ -352,7 +367,7 @@ async function cmsRead(action,params){
  return r.json();
 }
 function cmsShell(title){
- grid.hidden=true;toolbar.hidden=true;hero.hidden=true;detail.hidden=false;detail.replaceChildren();
+ board.hidden=true;boardCount.hidden=true;toolbar.hidden=true;hero.hidden=true;detail.hidden=false;detail.replaceChildren();
  const a=el('article',undefined,'culture-article');a.append(el('h1',title));detail.append(a);document.title=title+' | 배구지수';return a;
 }
 async function cmsRender(route){
@@ -435,36 +450,20 @@ async function addCmsHeadlines(){
  }catch{safeStatus('최근 발행 목록을 불러오지 못했습니다. 기존 글은 계속 읽을 수 있습니다.');}
 }
 
-async function renderGuideBoard(){
- const host=$('culture-list-guide');if(!host)return;
+async function loadGuideItems(){
  try{
   const data=await fetchJson('data/guide-index-v1.json');
   const items=(Array.isArray(data?.items)?data.items:[]).filter(i=>i&&/^guide-[a-z-]+\.html$/.test(i.url||'')).sort((a,b)=>(a.order||0)-(b.order||0));
-  if(!items.length)throw Error('empty');
-  host.replaceChildren(...items.map((i,idx)=>{
-   const card=el('article',undefined,'culture-card');
-   const head=link(i.title,i.url,'culture-card-title');
-   card.append(el('p',String(idx+1).padStart(2,'0')+' · '+(i.kind||'배구지수 · 가이드'),'culture-card-kind'),head,el('p',i.description||'','culture-card-teaser'),link(i.cta||'읽어보기',i.url,'culture-card-link'));
-   return card;
-  }));
- }catch{host.replaceChildren(el('p','가이드 목록을 불러오지 못했습니다. 다시 방문해 주세요.','culture-state'));}
+  state.guide=items.map(i=>({id:'guide-'+(i.slug||i.url),kind:'guide',title:i.title,description:i.description||'',teaser:i.description||'',href:i.url,order:i.order||0,posted_at:''}));
+ }catch{state.guide=[];}
 }
 
 async function init(){
- // Only the polished guide articles are exposed on this board; the
- // unpolished report/study lists and CMS headlines stay hidden.
- if(toolbar)toolbar.hidden=true;
- if(grid)grid.hidden=true;
- void renderGuideBoard();
- const params0=new URLSearchParams(location.search);
- if(params0.get('article')===null&&params0.get('source')===null&&
-  params0.get('issue')===null&&params0.get('archive')===null)return;
- const route=cmsRoute(new URLSearchParams(location.search));
+ const params=new URLSearchParams(location.search);
+ const route=cmsRoute(params);
  if(route){try{await cmsRender(route);}catch(error){cmsError(error);}return;}
  try{
-  // Load each public source independently: one missing file must not blank
-  // the other list (publications/human was once excluded from the archive).
-  const [indexResult,catalogResult]=await Promise.allSettled([fetchJson('publications/human/index.json'),fetchJson('data/culture-magazine-v1.json')]);
+  const [indexResult,catalogResult]=await Promise.allSettled([fetchJson('publications/human/index.json'),fetchJson('data/culture-magazine-v1.json'),loadGuideItems()]);
   const index=indexResult.status==='fulfilled'&&indexResult.value?.audience==='human'&&Array.isArray(indexResult.value.items)?indexResult.value:null;
   const catalog=catalogResult.status==='fulfilled'&&catalogResult.value?.visibility==='human-public-only'&&Array.isArray(catalogResult.value.studies)?catalogResult.value:null;
   if(!index&&!catalog)throw Error('invalid');
@@ -474,16 +473,18 @@ async function init(){
   if(!index)safeStatus('교직문화 리포트 목록을 불러오지 못했습니다. 함께 읽는 연구는 계속 볼 수 있습니다.');
   if(!catalog)safeStatus('함께 읽는 연구 목록을 불러오지 못했습니다. 교직문화 리포트는 계속 볼 수 있습니다.');
   render();
-  const params=new URLSearchParams(location.search),article=params.get('article'),source=params.get('source');
-  if(article===null&&source===null)void addCmsHeadlines();
-  await refreshMetrics();
-  if(article!==null||source!==null){
-   try{if(article!==null&&/^r\d{3}$/.test(article))await ownDetail(article);
-       else if(source!==null&&safeId(source))await studyDetail(source);
-       else throw Error('invalid');}
-   catch{grid.hidden=true;toolbar.hidden=true;hero.hidden=true;detail.hidden=false;detail.replaceChildren();const a=el('article',undefined,'culture-article');a.append(link('← 목록으로 돌아가기','culture-reports.html','culture-back'),el('h1','공개된 글을 찾을 수 없습니다.'),el('p','목록에서 다른 이야기를 골라 읽어 주세요.'));detail.append(a);}
+  const article=params.get('article'),source=params.get('source');
+  if(article===null&&source===null){
+   void addCmsHeadlines();
+   await refreshMetrics();
+   return;
   }
- }catch{sections.report.replaceChildren(el('p','발행 목록을 불러오지 못했습니다. 다시 방문해 주세요.','culture-state'));sections.study.replaceChildren(el('p','연구 소개를 불러오지 못했습니다.','culture-state'));}
+  await refreshMetrics();
+  try{if(article!==null&&/^r\d{3}$/.test(article))await ownDetail(article);
+      else if(source!==null&&safeId(source))await studyDetail(source);
+      else throw Error('invalid');}
+  catch{board.hidden=true;boardCount.hidden=true;toolbar.hidden=true;hero.hidden=true;detail.hidden=false;detail.replaceChildren();const a=el('article',undefined,'culture-article');a.append(link('← 목록으로 돌아가기','culture-reports.html','culture-back'),el('h1','공개된 글을 찾을 수 없습니다.'),el('p','목록에서 다른 이야기를 골라 읽어 주세요.'));detail.append(a);}
+ }catch{board.replaceChildren(el('p','발행 목록을 불러오지 못했습니다. 다시 방문해 주세요.','culture-state'));boardCount.textContent='';}
 }
 void init();
 })();

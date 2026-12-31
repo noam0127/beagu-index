@@ -18,6 +18,7 @@ for(const engine of [chromium,webkit]){
    await page.addInitScript(({sample})=>{
     localStorage.setItem('beagu-ui-theme-v1','dark');
     localStorage.setItem('beagu-level-session-v1','a'.repeat(64));
+    try{localStorage.setItem('beagu_first_visit_tour_v1',JSON.stringify({done:true,reason:'fixture'}));}catch(e){}
     window.fixtureCalls=0;window.fixtureLevel=2;
     window.BeaguVerifyLevelSession=async()=>Response.json({level:window.fixtureLevel,provisional:false});
     window.fetch=async(url,opts)=>{
@@ -56,8 +57,8 @@ for(const engine of [chromium,webkit]){
    if(width>768)await desktopMenu.checkDesktopMenu(page);
    else{
    await page.locator('#beagu-nav-toggle').click();assert.equal(await page.locator('#beagu-nav-toggle').getAttribute('aria-expanded'),'true');
-   assert.deepEqual(await page.locator('#beagu-primary-nav a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['index.html','home.html','participate.html','recent-schools.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','member-card.html','store.html','survey.html','culture-reports.html','guide.html','https://www.youtube.com/@CaribeManatee/community']);
-   assert.deepEqual(await page.locator('#beagu-primary-nav a[data-v120-menu=card]').allTextContents(),[...(mergedDiscovery?['기본대화','둘러보기','설문참여','나의 기록']:['기본대화','둘러보기','설문참여','학교검색','나의 기록','지역검색']),'비교','플레이','챌린지','회원증','스토어','통계','리포트','안내']);
+   assert.deepEqual(await page.locator('#beagu-primary-nav a:visible').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['index.html','home.html','participate.html','recent-schools.html',...(mergedDiscovery?[]:['search.html']),'region-finder.html','statistics.html','games.html','challenge.html','member-card.html','store.html','survey.html','culture-reports.html','guide.html','https://www.youtube.com/@CaribeManatee/community']);
+   assert.deepEqual(await page.locator('#beagu-primary-nav a[data-v120-menu=card]').allTextContents(),[...(mergedDiscovery?['기본대화','둘러보기','설문참여','나의 기록']:['기본대화','둘러보기','설문참여','학교검색','나의 기록','지역검색']),'지역찾기','지역·학교비교','플레이','챌린지','회원증','스토어','통계','리포트','안내']);
    await page.locator('#beagu-nav-toggle').click();
    }
    assert.equal(await page.locator('.mbti-match-tags span').count(),48);

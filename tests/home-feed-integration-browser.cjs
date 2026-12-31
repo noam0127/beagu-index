@@ -41,6 +41,7 @@ async function run(){
    // matchMedia handler reparents the search form. The old container must stay
    // rendered until that move completes, or native focus repair can blur input.
    await ctx.addInitScript(()=>{
+    try{localStorage.setItem('beagu_first_visit_tour_v1',JSON.stringify({done:true,reason:'fixture'}));}catch(e){}
     window.homeSearchTransitionChecks=[];
     const inspect=()=>{
      const input=document.getElementById('homeSchoolSearch'),form=input?.closest('form'),hero=form?.parentElement;

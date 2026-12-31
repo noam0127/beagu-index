@@ -40,7 +40,9 @@ module.exports = async function checkNonSchoolLayout(browser, origin) {
           if (reading.includes(file)) {
             const box = await page.locator('main').boundingBox();
             const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
-            assert.ok(box.width <= 48 * rem + 1, label + ' article measure');
+            // v2.02.40 리포트 게시판: 게시판형 목록은 최대 1160px 보드 폭을 쓴다(본문 글은 48rem 이내).
+            const measureCap = file === 'culture-reports.html' ? 1160 : 48 * rem;
+            assert.ok(box.width <= measureCap + 1, label + ' article measure');
           }
           if (games.includes(file)) {
             const dialog = page.locator('dialog:modal');

@@ -54,9 +54,9 @@ const personalSchoolFeed=require('./helpers/release-contract.cjs').hasFeature('p
 const trusting=require('./helpers/release-contract.cjs').hasFeature('trustAndPrivateVisitCache',JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version);
 const pages=['home.html','search.html','statistics.html','games.html','challenge.html','school-report.html','faq.html','culture-reports.html','search-lv1.html','levels.html','survey.html','release-policy.html','about.html','ai-guide.html','research.html','methodology.html','school-culture.html','teacher-transfer.html','work-environment.html','democratic-culture.html','arcade-history.html'];
 const links=['index.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community'];
-const labels=['둘러보기','지역검색','학교비교','교직문화 리포트','Q&A','챌린지','플레이','안내','AI 활용','커뮤니티'];
-const staticMenuLabels=['💬 기본대화','🧭 둘러보기','📝 설문참여',...labels.slice(1,6),'회원증','스토어',...labels.slice(6)];
-const staticLinks=['index.html','home.html','participate.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','member-card.html','store.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community']; // v2.02.28s: 설문참여 메뉴(배치 11차) 정적 내비 현행화
+const labels=['둘러보기','지역검색','지역찾기','지역·학교비교','교직문화 리포트','Q&A','챌린지','플레이','안내','AI 활용','커뮤니티'];
+const staticMenuLabels=['💬 기본대화','🧭 둘러보기','📝 설문참여',...labels.slice(1,7),'회원증','스토어',...labels.slice(7)];
+const staticLinks=['index.html','home.html','participate.html','search.html','region-finder.html','statistics.html','culture-reports.html','faq.html','challenge.html','member-card.html','store.html','games.html','about.html','ai-guide.html','https://www.youtube.com/@CaribeManatee/community']; // v2.02.28s: 설문참여 메뉴(배치 11차) 정적 내비 현행화
 // v1.18.00 approved human navigation; robots retain the original static routes and labels.
 const uiHotfix=require('./helpers/release-contract.cjs').compare(JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version,'v1.18.00')>=0;
 const mobileIntegrated=require('./helpers/release-contract.cjs').compare(JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).version,'v1.20.10')>=0;
@@ -64,12 +64,12 @@ const unifiedMenu=require('./helpers/release-contract.cjs').compare(require('../
 const unifiedLauncher=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.31.01')>=0;
 const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
 const surveyMenuLabel=require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'통계':'조사 참여';
-const mobileVisible=['index.html','home.html','participate.html','recent-schools.html',...(mergedDiscovery?[]:[links[1]]),links[2],links[6],links[5],'member-card.html','store.html','survey.html',links[3],'guide.html',links[9]];
+const mobileVisible=['index.html','home.html','participate.html','recent-schools.html',...(mergedDiscovery?[]:[links[1]]),'region-finder.html',links[2],links[6],links[5],'member-card.html','store.html','survey.html',links[3],'guide.html',links[9]];
 // v2.02.25: 「나의 기록」은 회원번호로 로그인한 회원에게만 보이므로 비회원 메뉴의 보이는 목록에서는 빠진다.
 const mobileGuestVisible=mobileVisible.filter(x=>x!=='recent-schools.html');
-const mobileLabels=[...(mergedDiscovery?['기본대화','둘러보기','설문참여','나의 기록']:['기본대화','둘러보기','설문참여','학교검색','나의 기록','지역검색']),'비교','플레이','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내','커뮤니티카리브해매너티 · YouTube'];
+const mobileLabels=[...(mergedDiscovery?['기본대화','둘러보기','설문참여','나의 기록']:['기본대화','둘러보기','설문참여','학교검색','나의 기록','지역검색']),'지역찾기','지역·학교비교','플레이','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내','커뮤니티카리브해매너티 · YouTube'];
 const mobileHidden=minimal=>[...(mergedDiscovery?[links[1]]:[]),links[4],links[7],links[8],...(minimal?['methodology.html','release-policy.html']:[])];
-const mobileHiddenLabels=minimal=>[...(mergedDiscovery?[labels[1]]:[]),labels[4],labels[7],labels[8],...(minimal?['자료 해석','공개 정책']:[])];
+const mobileHiddenLabels=minimal=>[...(mergedDiscovery?[labels[1]]:[]),labels[5],labels[8],labels[9],...(minimal?['자료 해석','공개 정책']:[])];
 const staticLabels=file=>staticMenuLabels;
 const humanLinks=[links[0],links[2],links[6],links[5],links[9],links[1],links[3],links[4],links[7],links[8]];
 const humanLabels=compact=>['검색','비교','플레이','챌린지','커뮤니티카리브해매너티 · YouTube','지역검색','교직문화 리포트','Q&A','안내','AI 활용'];
@@ -153,7 +153,7 @@ const server=http.createServer((req,res)=>{
   let researchRequests=0;
   page.on('request',request=>{if(request.url().startsWith(origin+'/data/research-stories-v1.json'))researchRequests++;});
   if(unifiedLauncher)page.setDefaultTimeout(10000);
-  if(trusting&&!robot)await page.addInitScript(()=>{if(['/home.html','/release-policy.html'].includes(location.pathname)){for(const storage of [localStorage,sessionStorage]){storage.setItem('beagu-public-visit-aggregate-v11405',JSON.stringify({today:7,month:91,total:1000}));}localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');}});
+  if(trusting&&!robot)await page.addInitScript(()=>{try{localStorage.setItem('beagu_first_visit_tour_v1',JSON.stringify({done:true,reason:'fixture'}));}catch(e){}if(['/home.html','/release-policy.html'].includes(location.pathname)){for(const storage of [localStorage,sessionStorage]){storage.setItem('beagu-public-visit-aggregate-v11405',JSON.stringify({today:7,month:91,total:1000}));}localStorage.setItem('beagu-visitor-v1','11111111-1111-4111-8111-111111111111');}});
   for(const file of casePages){
    current=(robot?'robot':'human')+' '+width+'px '+file;visited++;
    if(unifiedLauncher)console.log('CHECK '+current);
@@ -741,7 +741,7 @@ const server=http.createServer((req,res)=>{
     const fixture=await browser.newContext({viewport:{width,height:900}});
     let referenceRequests=0,holdReference=false,releaseReference=null;
     try{
-     await fixture.addInitScript(({origin})=>{if(location.origin===origin)localStorage.setItem('beagu-level-session-v1','a'.repeat(64));},{origin});
+     await fixture.addInitScript(({origin})=>{if(location.origin===origin){localStorage.setItem('beagu-level-session-v1','a'.repeat(64));try{localStorage.setItem('beagu_first_visit_tour_v1',JSON.stringify({done:true,reason:'fixture'}));}catch(e){}}},{origin});
      await fixture.route('**/*',async route=>{
       const u=new URL(route.request().url());
       if(u.origin===origin&&u.pathname==='/data/public-compare-school-directory-v1.json')return route.fulfill({json:detailDirectory});

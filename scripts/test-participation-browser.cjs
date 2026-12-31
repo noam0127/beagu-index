@@ -234,6 +234,8 @@ async function referralRecovery(page){
       getUser:async()=>({data:{user:null},error:null}),
       onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})
     }})};
+    // v2.02.40 첫 방문 둘러보기: 자동 노출을 닫힌 상태로 두고 참여 인증 화면만 검증한다.
+    try{localStorage.setItem('beagu_first_visit_tour_v1',JSON.stringify({done:true,reason:'fixture'}));}catch(e){}
    });
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    const tracker={level:0,token:''};

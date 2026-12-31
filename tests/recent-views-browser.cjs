@@ -45,7 +45,9 @@ const assets = new Set([
   // v2.02.26 — 첫 화면 최하단 공지사항(#107·백로그 38)
   'js/beagu-home-notice-public-v1.js',
   // v2.02.37 로컬 배치 33차: recent-schools.html 피드카드 꾸미기 자산
-  'styles/beagu-feed-card-deco-v1.css', 'js/beagu-feed-card-deco-v1.js'
+  'styles/beagu-feed-card-deco-v1.css', 'js/beagu-feed-card-deco-v1.js',
+  // v2.02.40 첫 방문 둘러보기: recent-schools.html에서 읽는 둘러보기 자산
+  'styles/beagu-first-visit-tour-v1.css', 'js/beagu-first-visit-tour-v1.js'
 ]);
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css' };
 
@@ -123,6 +125,8 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
               sessionStorage.setItem('beagu-recent-test-seeded', '1');
               localStorage.setItem('beagu-level-session-v1', 'b'.repeat(64));
             }
+            // v2.02.40 첫 방문 둘러보기: 자동 노출을 닫힌 상태로 두고 기록 화면만 검증한다.
+            localStorage.setItem('beagu_first_visit_tour_v1', JSON.stringify({ done: true, reason: 'fixture' }));
           } catch (_) {}
         });
         await page.goto(origin + '/recent-schools.html');

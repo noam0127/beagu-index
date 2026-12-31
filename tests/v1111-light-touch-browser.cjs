@@ -10,11 +10,11 @@ const desktopCommunity=require('./helpers/release-contract.cjs').compare(require
 const surveyMenuLabel=releaseContract.hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'통계':'조사 참여';
 const mergedDiscovery=require('node:fs').readFileSync('home.html','utf8').includes('id="beaguUnifiedDiscovery"');
 // v2.02.28l 배치 11차: 「설문참여」 메뉴가 「둘러보기」 바로 아래에 추가됐다.
-const mobileVisible=['index.html','home.html','participate.html','recent-schools.html',...(mergedDiscovery?[]:['search.html']),'statistics.html','games.html','challenge.html','member-card.html','store.html','survey.html','culture-reports.html','guide.html','https://www.youtube.com/@CaribeManatee/community'];
+const mobileVisible=['index.html','home.html','participate.html','recent-schools.html',...(mergedDiscovery?[]:['search.html']),'region-finder.html','statistics.html','games.html','challenge.html','member-card.html','store.html','survey.html','culture-reports.html','guide.html','https://www.youtube.com/@CaribeManatee/community'];
 // v2.02.25: 「나의 기록」은 회원번호로 로그인한 회원에게만 보이므로 비회원 메뉴의 보이는 목록에서는 빠진다.
 const mobileGuestVisible=mobileVisible.filter(x=>x!=='recent-schools.html');
 const mobileHidden=[...(mergedDiscovery?['search.html']:[]),'faq.html','about.html','ai-guide.html'];
-const menuNames=[...(mergedDiscovery?['기본대화','둘러보기','설문참여','나의 기록']:['기본대화','둘러보기','설문참여','학교검색','나의 기록','지역검색']),'비교','플레이','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내'];
+const menuNames=[...(mergedDiscovery?['기본대화','둘러보기','설문참여','나의 기록']:['기본대화','둘러보기','설문참여','학교검색','나의 기록','지역검색']),'지역찾기','지역·학교비교','플레이','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내'];
 async function checkMenu(menu,toggle,width,home=false){
  // Only the home page uses the extended mobile drawer.
  const page=menu.page();
@@ -29,10 +29,10 @@ async function checkMenu(menu,toggle,width,home=false){
    assert.equal((await drawer.locator('nav .beagu-subscription-section a.beagu-sub-lock').innerText()).trim(),'🔒 Lv.0');assert.equal(await drawer.locator('nav .beagu-subscription-section p').count(),0);
    assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['나의 페이지','구독']);
    // v2.02.28l 배치 11차: 「설문참여」 메뉴가 「둘러보기」 바로 아래(나의 페이지 위)에 추가됐다.
-   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.getAttribute('href'))),['index.html','home.html','participate.html','recent-schools.html','challenge.html','member-card.html','store.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html']);
-   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.textContent)),['기본대화','둘러보기','설문참여','나의 기록','챌린지','회원증','스토어','비교','통계','명예의 전당','학교 MBTI','플레이','리포트','안내']);
+   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.getAttribute('href'))),['index.html','home.html','participate.html','recent-schools.html','challenge.html','member-card.html','store.html','region-finder.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html']);
+   assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.textContent)),['기본대화','둘러보기','설문참여','나의 기록','챌린지','회원증','스토어','지역찾기','지역·학교비교','통계','명예의 전당','학교 MBTI','플레이','리포트','안내']);
    assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
-   assert.equal(await drawer.locator('nav a svg').count(),14);
+   assert.equal(await drawer.locator('nav a svg').count(),15);
    await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});assert.equal(await launcher.getAttribute('aria-expanded'),'false');assert.ok(await launcher.evaluate(e=>e===document.activeElement));
    await launcher.click();await drawer.waitFor({state:'visible'});await drawer.locator('.beagu-pocket-dismiss').click();await drawer.waitFor({state:'hidden'});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'closed home drawer has no horizontal overflow');
@@ -75,7 +75,7 @@ const fixtureHome=origin+'/home.html'+(minimal?'?legacy_home_fixture=1':'');
 const directReport=releaseContract.compare(JSON.parse(await fs.readFile('release-info.json','utf8')).version,'v1.18.00')>=0;
 for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  const context=await browser.newContext({viewport:{width,height:900},...(tier===0?{hasTouch:true,isMobile:true}:{})});
- try{await context.addInitScript(({origin,tier})=>{if(location.origin===origin&&!sessionStorage.getItem('light-touch-fixture-initialized')){sessionStorage.setItem('light-touch-fixture-initialized','1');if(tier)localStorage.setItem('beagu-level-session-v1','a'.repeat(64));}},{origin,tier});
+ try{await context.addInitScript(({origin,tier})=>{if(location.origin===origin&&!sessionStorage.getItem('light-touch-fixture-initialized')){sessionStorage.setItem('light-touch-fixture-initialized','1');if(tier)localStorage.setItem('beagu-level-session-v1','a'.repeat(64));try{localStorage.setItem('beagu_first_visit_tour_v1',JSON.stringify({done:true,reason:'fixture'}));}catch(e){}}},{origin,tier});
  let sorted=false, detailRequested=false,comparisonRequested=false,detailRequests=[];let selectedSchool=null,startedSchool=null,officialFixture=false;const officialCalls=[];
  await context.route('**/*',async route=>{const u=new URL(route.request().url());const cors={'access-control-allow-origin':origin,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS','content-type':'application/json'};
  if(u.hostname==='cdn.jsdelivr.net'&&u.pathname.includes('supabase-js'))return route.fulfill({contentType:'application/javascript',body:`window.supabase={createClient:()=>({from:(table)=>{let id='';const p={then:(a,b)=>Promise.resolve({data:[],count:0,error:null}).then(a,b)};for(const m of ['select','in','limit','range','order','ilike','or','gte','lte','not'])p[m]=()=>p;p.eq=(k,v)=>{if(k==='school_id')id=String(v);return p};p.maybeSingle=()=>Promise.resolve({data:table==='schools'?(${JSON.stringify(fixture)}.find(x=>x.school_id===id)||null):null,error:null});p.single=p.maybeSingle;return p},rpc:async()=>({data:[],error:null})})};`});

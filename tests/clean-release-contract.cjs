@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'..'),read=p=>require('./helpers/member-stage2-contract.cjs').beforeAuthCache(p,fs.readFileSync(path.join(root,p),'utf8'));
 for(const p of ['home.html','search.html','search-lv1.html','statistics.html','challenge.html']){
  const html=read(p);assert.equal((html.match(/js\/beagu-release-info-v1\.js/g)||[]).length,1);
- assert.match(html,/<a href="games.html">플레이<\/a>/);assert.match(html,/<a href="statistics.html"[^>]*>(?:학교비교|비교)<\/a>/);
+ assert.match(html,/<a href="games.html">플레이<\/a>/);assert.match(html,/<a href="statistics.html"[^>]*>(?:학교비교|비교|지역·학교비교)<\/a>/);
 }
 assert.doesNotMatch(read('home.html'),/id="teacher-game-title"/);assert.doesNotMatch(read('home.html'),/학교별 근무난이도 게임으로 확인하기/);
 for(const p of ['search.html','search-lv1.html']){const html=read(p);assert.match(html,/data-region-compact-heading aria-labelledby="searchTitle"/);assert.match(html,/<h1 id="searchTitle" aria-label="지역검색">/);assert.match(html,/data-region-removed-survey hidden>/);assert.doesNotMatch(html,/beagu-search-hero-magnifier|우리 지역의 학교를 살펴보고/);}

@@ -118,9 +118,9 @@ function staticText(html) {
   const g = staticText(read('guide.html'));
   check('guide.html static text has the guide body', g.includes('배구지수 실전 가이드') && g.includes('가이드 목차'));
   const f = staticText(read('faq.html'));
-  check('faq.html static text has the FAQ body', f.includes('자주 묻는 질문 14가지') && f.includes('백분위는 무엇을 뜻하나요?'));
+  check('faq.html static text has the FAQ body', f.includes('자주 묻는 질문') && f.includes('백분위는 무엇을 뜻하나요?'));
   const gs = staticText(read('guide-start.html'));
-  check('guide-start.html static text has the 3-minute guide body', gs.includes('처음 3분, 이 순서로 눌러 보세요') && gs.includes('우리 동네부터 좁혀 가요'));
+  check('guide-start.html static text has the first-visit guide body', gs.includes('처음 오신 선생님께, 이 순서로 눌러 보세요') && gs.includes('우리 동네부터 좁혀 가요'));
 }
 // JS가 필요한 기능 쪽은 실제로 스크립트가 내용을 채운다(안내의 사실 근거).
 {

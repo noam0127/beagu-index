@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 const pages=["home.html","search.html","statistics.html","games.html","challenge.html","school-report.html","faq.html","culture-reports.html","search-lv1.html","levels.html","survey.html","release-policy.html","about.html","ai-guide.html","research.html","methodology.html","school-culture.html","teacher-transfer.html","work-environment.html","democratic-culture.html","arcade-history.html"];
-const expected=["index.html","home.html","participate.html","search.html","statistics.html","culture-reports.html","faq.html","challenge.html","member-card.html","store.html","games.html","about.html","ai-guide.html","https://www.youtube.com/@CaribeManatee/community"];
-const expectedHome=["index.html","home.html","participate.html","search.html","statistics.html","culture-reports.html","faq.html","challenge.html","member-card.html","store.html","games.html","about.html","ai-guide.html","https://www.youtube.com/@CaribeManatee/community","survey.html","methodology.html","release-policy.html","guide.html"];
+const expected=["index.html","home.html","participate.html","search.html","region-finder.html","statistics.html","culture-reports.html","faq.html","challenge.html","member-card.html","store.html","games.html","about.html","ai-guide.html","https://www.youtube.com/@CaribeManatee/community"];
+const expectedHome=["index.html","home.html","participate.html","search.html","region-finder.html","statistics.html","culture-reports.html","faq.html","challenge.html","member-card.html","store.html","games.html","about.html","ai-guide.html","https://www.youtube.com/@CaribeManatee/community","survey.html","methodology.html","release-policy.html","guide.html"];
 const read=p=>memberStage2Contract.beforeAuthCache(p,readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const memberStage2Files=memberStage2Contract.approved(read);
 const memberStage1Files=memberStage1Sources(read);
@@ -123,8 +123,9 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
  assert.doesNotMatch(faq,/data-editorial-paused="true"/);
  assert.doesNotMatch(faq,/beagu-culture-board-public-v1\.js/);
  assert.doesNotMatch(culture,/data-editorial-paused="true"/);
- assert.match(culture,/id="culture-list-original"/);
- assert.match(culture,/id="culture-list-reading"/);
+ // 2026-12-31 리포트 게시판 개편: 분류 탭 + 게시판 목록 구조로 정비.
+ assert.match(culture,/id="culture-board"/);
+ assert.match(culture,/data-culture-kind="all"/);
  assert.match(culture,/js\/beagu-culture-magazine-v1\.js/);
  assert.doesNotMatch(culture,/beagu-culture-board-public-v1\.js/);
  const cultureFeed=read('js/beagu-culture-magazine-v1.js');
