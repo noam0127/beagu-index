@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>역대 게임 기록 | 배구지수</title>
-<meta name="description" content="배구지수 선생님배구·험난한 교직생활의 역대 경기 결과를 날짜순으로 확인하세요. 개인 닉네임은 표시하지 않습니다.">
+<meta name="description" content="배구지수 선생님배구·험난한 교직생활·볼리 토스의 학교별 TOP 10과 공개 경기 기록을 확인하세요. 개인 닉네임은 표시하지 않습니다.">
 <link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-b1">
 <link rel="stylesheet" href="styles/beagu-site-header-v1.css?v=nav-53c73ce46ea7">
 <link rel="stylesheet" href="styles/beagu-ui-refresh-v2.css?v=20261118-compare5">
@@ -15,19 +15,11 @@
 :root{font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#192d43;background:#f6f8fb}
 *{box-sizing:border-box}body{margin:0;background:#f6f8fb;color:#192d43;line-height:1.55}
 .history-shell{max-width:1000px;margin:0 auto;padding:28px 16px 88px}
-.history-back{display:inline-flex;margin:0 0 24px;color:#285982;text-decoration:none;font-weight:750;font-size:13px}
+.history-back{display:inline-flex;margin:0 0 16px;color:#285982;text-decoration:none;font-weight:750;font-size:13px}
 .history-back:hover{text-decoration:underline}
-.history-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:21px}
-.history-kicker{font-size:12px;font-weight:900;letter-spacing:.15em;color:#4a6d93}
-.history-title{margin:5px 0;font-size:clamp(24px,5vw,34px);line-height:1.25;letter-spacing:-.035em}
-.history-intro{margin:5px 0 0;color:#63778c;font-size:14px}
-.history-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:19px}
-.history-tab{border-radius:11px;padding:11px 17px;font-size:13px;font-weight:850;background:#fff;border:1px solid #cfdae6;color:#344b68;text-decoration:none}
-.history-tab[aria-current=page]{color:#fff;background:#194d80;border-color:#194d80}
-.history-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;background:#fff;border:1px solid #dbe5ee;border-radius:13px;padding:12px 15px;margin-bottom:16px}
-.history-toolbar label{font-size:12px;font-weight:850;color:#4f6984}
-.history-toolbar select{min-width:150px;padding:9px 32px 9px 11px;border:1px solid #bccfdf;background:#f9fbff;color:#243f58;font-size:13px;border-radius:9px}
-.history-note{font-size:11px;color:#647a8e}
+.history-note{margin:0;font-size:11.5px;color:#647a8e}
+.history-toolbar{background:#fff;border:1px solid #dbe5ee;border-radius:14px;padding:14px 15px;margin-bottom:16px;box-shadow:0 3px 12px rgba(32,64,93,.03)}
+.history-panel-title{margin:0;font-size:15px;font-weight:900;line-height:1.35;letter-spacing:-.02em;color:#1b3048}
 .history-list{display:grid;gap:10px}
 .history-record{background:#fff;border:1px solid #dce5ef;border-radius:14px;padding:16px 17px;box-shadow:0 3px 12px rgba(32,64,93,.03)}
 .history-record-head{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
@@ -44,23 +36,9 @@
 .history-stat{padding:9px 11px;background:#f6f9fc;border-radius:9px;min-width:0}
 .history-stat span{font-size:11px;color:#718297;display:block;margin-bottom:4px}
 .history-stat strong{font-size:13px;display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.history-empty{text-align:center;background:#fff;border:1px dashed #c4d6e4;border-radius:15px;padding:35px 15px;color:#617b92;font-size:13px}
-.history-pages{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:21px}
-.history-pages button{border:1px solid #bad0e0;background:#fff;border-radius:9px;min-width:88px;padding:10px 16px;color:#254a71;font-weight:800;cursor:pointer}
-.history-pages button:disabled{opacity:.38;cursor:not-allowed}
-.history-pages span{font-size:13px;font-weight:900;color:#365774;font-variant-numeric:tabular-nums}
-.history-privacy{margin-top:19px;font-size:12px;color:#748697}
-button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #e2a23f;outline-offset:3px}
-@media(max-width:570px){.history-shell{padding:16px 12px 56px}.history-record{padding:13px}.history-score{font-size:17px}.history-school{font-size:14px}.history-details{grid-template-columns:repeat(2,minmax(0,1fr))}.history-toolbar{align-items:flex-start}.history-note{width:100%}}
-/* v2.02.43: 볼리 토스 기록 탭 — 학교별 순위표 + 이 기기 최고 기록 */
-.toss-board-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
-.toss-board-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#f4f8fc;font-size:13px}
-.toss-board-row .hall-rank{font-weight:900;color:#194d80;text-align:center;font-variant-numeric:tabular-nums}
-.toss-board-row .history-school-link{font-weight:850;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.toss-board-row .hall-hits{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;color:#164f87}
-.toss-board-row .hall-when{font-size:11px;color:#647a8e;white-space:nowrap}
-.toss-board + .toss-hall{margin-top:10px}
-.history-school-rank{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 16px;padding:8px 0;border-bottom:1px solid #dbe5ee}.history-school-rank small{width:100%;color:#647a8e}.history-toolbar #schoolRankList{width:100%}
+.history-empty{text-align:center;background:#fff;border:1px dashed #c4d6e4;border-radius:15px;padding:35px 15px;color:#617b92;font-size:13px;margin:0}
+button:focus-visible,a:focus-visible{outline:3px solid #e2a23f;outline-offset:3px}
+@media(max-width:570px){.history-shell{padding:16px 12px 56px}.history-record{padding:13px}.history-score{font-size:17px}.history-school{font-size:14px}.history-details{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <link rel="stylesheet" href="styles/beagu-participation-auth-v2.css?v=auth20261208recovery">
 <script defer src="js/beagu-participation-auth-v2.js?v=20261230-v202238p"></script>
@@ -68,7 +46,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=1110-court">
 <script>if(window.parent!==window&&new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('arcade-history-embedded');</script>
 <style>
-html.arcade-history-embedded :is(.beagu-unified-header,.beagu-level-state-container,.history-back,.history-head,.history-tabs){display:none!important}
+html.arcade-history-embedded :is(.beagu-unified-header,.beagu-level-state-container,.history-back){display:none!important}
 html.arcade-history-embedded .history-shell{padding:10px;max-width:none}
 html.arcade-history-embedded .history-toolbar{margin-bottom:10px}
 </style>
@@ -76,30 +54,23 @@ html.arcade-history-embedded .history-toolbar{margin-bottom:10px}
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261226-v202220">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
-<link rel="stylesheet" href="styles/beagu-game-rank-panel-v12304.css?v=12304">
+<link rel="stylesheet" href="styles/beagu-game-rank-panel-v12304.css?v=20270101-bt1">
 <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312-r7">
 <link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=20261215-season-r1">
 <style>
-/* v1.25.09: history only. Full-width panel, predictable columns. */
-body.beagu-ui-page .history-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
-body.beagu-ui-page .history-tabs .history-tab{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;min-height:44px;padding:9px 6px;white-space:normal;word-break:keep-all}
-body.beagu-ui-page .history-toolbar:not(#schoolRankPanel)>div{display:flex;align-items:center;gap:8px;min-width:0;width:100%}
-body.beagu-ui-page .history-toolbar #difficulty{flex:1;min-width:0;max-width:100%;min-height:44px}
-body.beagu-ui-page #schoolRankPanel{display:block;box-sizing:border-box;min-width:0;width:100%;max-width:none}
-body.beagu-ui-page #schoolRankPanel>summary{cursor:pointer}
-body.beagu-ui-page #schoolRankPanel #schoolRankScope{width:100%;margin:10px 0 6px}
+/* v2.02.43(2027-01-01) 명예의 전당 — 학교별 TOP 10 패널만. 탭·난이도 카드·페이저·장문 안내 없음. */
+body.beagu-ui-page #schoolRankPanel{display:block;box-sizing:border-box;min-width:0;width:100%;max-width:none;margin-bottom:16px}
+body.beagu-ui-page #schoolRankPanel #schoolRankScope{width:100%;margin:6px 0 8px}
 body.beagu-ui-page #schoolRankPanel #schoolRankList,
 body.beagu-ui-page #schoolRankPanel :is(.beagu-rank-tabs,.beagu-rank-board){width:100%;max-width:none;min-width:0;box-sizing:border-box}
 body.beagu-ui-page #schoolRankPanel .beagu-rank-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 body.beagu-ui-page #schoolRankPanel .beagu-rank-tab{width:100%;min-height:44px;white-space:normal;word-break:keep-all;overflow-wrap:normal}
-body.beagu-ui-page #schoolRankPanel .beagu-rank-row{width:100%;grid-template-columns:24px minmax(0,1fr) auto;column-gap:8px;row-gap:5px;padding:10px 0}
-body.beagu-ui-page #schoolRankPanel .beagu-rank-value{justify-self:end;text-align:right}
-body.beagu-ui-page #schoolRankPanel .beagu-rank-meter{grid-column:2/-1;width:100%}
-body.beagu-ui-page #schoolRankPanel .beagu-rank-awards{grid-column:2/-1;display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
-body.beagu-ui-page #schoolRankPanel .beagu-rank-awards:empty,
-body.beagu-ui-page #schoolRankPanel .beagu-rank-awards:not(:has(.beagu-honor-list-slot:not([hidden]):not(:empty))){display:none}
-body.beagu-ui-page #schoolRankPanel .beagu-rank-awards .beagu-honor-list-slot{margin:0;gap:5px}
+body.beagu-ui-page #schoolRankPanel .beagu-rank-row{width:100%;grid-template-columns:24px minmax(0,1fr) auto;column-gap:8px;padding:11px 0}
 body.beagu-ui-page #schoolRankPanel .beagu-rank-row:last-child{border-bottom:0}
+body.beagu-ui-page #schoolRankPanel .beagu-rank-value{justify-self:end;text-align:right}
+/* ?game=·?rank= 로 들어오면 그 게임의 TOP 10 이 선택된 채로 보이고 잠깐 강조된다. */
+body.beagu-ui-page #schoolRankPanel.is-auto-focus{border-color:#9fc0e4;box-shadow:0 0 0 3px rgba(40,71,124,.14),0 3px 12px rgba(32,64,93,.05);transition:box-shadow .3s ease,border-color .3s ease}
+@media(min-width:700px){body.beagu-ui-page #schoolRankPanel .beagu-rank-tabs{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
 </style>
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20261231-tour1"></head>
@@ -108,17 +79,12 @@ body.beagu-ui-page #schoolRankPanel .beagu-rank-row:last-child{border-bottom:0}
 <div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div>
 <main class="history-shell">
 <a href="games.html" class="history-back">‹ 게임 목록으로</a>
-<div class="history-head"><div><h1 class="history-title" id="historyTitle">역대 게임 기록</h1><p class="history-intro">검증된 경기 기록을 높은 점수순으로 보여줍니다.</p></div></div>
-<nav class="history-tabs" aria-label="게임 선택">
-<a id="tabVolley" class="history-tab" href="arcade-history.html?game=volleyball_25">🏐 선생님배구</a>
-<a id="tabRun" class="history-tab" href="arcade-history.html?game=teacher_run_retirement">🎒 험난한 교직생활 기록</a>
-<a id="tabToss" class="history-tab" href="arcade-history.html?game=bolly_toss">🐱 볼리 토스 기록</a>
-</nav>
-<div class="history-toolbar"><div><label for="difficulty">난이도</label> <select id="difficulty"><option value="">전체 난이도</option><option value="easy">EASY</option><option value="normal">NORMAL</option><option value="hard">HARD</option><option value="very_hard">VERY HARD</option><option value="extreme">EXTREME</option></select></div><span class="history-note" id="historyScope">기존 상위 100위 · 30개씩</span></div>
-<details id="schoolRankPanel" class="history-toolbar" open><summary>🏫 학교별 TOP 10</summary><p id="schoolRankScope" class="history-note" aria-live="polite">공식 학교 순위 확인 중</p><div id="schoolRankList" aria-live="polite"></div></details>
+<section id="schoolRankPanel" class="history-toolbar" aria-labelledby="schoolRankTitle">
+<h1 id="schoolRankTitle" class="history-panel-title">🏫 학교별 TOP 10</h1>
+<p id="schoolRankScope" class="history-note" aria-live="polite">공식 학교 순위 확인 중</p>
+<div id="schoolRankList" aria-live="polite"></div>
+</section>
 <section id="recordList" class="history-list" aria-live="polite" aria-label="역대 경기 결과"></section>
-<nav class="history-pages" aria-label="기록 페이지 이동"><button type="button" id="older" disabled>이전</button><span id="pageInfo">1 페이지</span><button type="button" id="newer" disabled>다음</button></nav>
-<p class="history-privacy">기록 보존 기능 활성화 이후 검증된 경기는 별도 보존됩니다. 이전에 삭제된 기록은 복구하지 않습니다. 배구의 승리 최단시간 TOP 10은 별도 보존합니다. 닉네임·방문자 및 세션 식별정보는 공개하지 않습니다. 이전 버전의 세부 정보는 제공되지 않을 수 있습니다.</p>
 </main><footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
 <script src="js/beagu-game-rank-reader-v12304.js?v=12304"></script>
 <script src="js/beagu-game-rank-snapshot-v12304.js?v=12304"></script>
@@ -126,9 +92,9 @@ body.beagu-ui-page #schoolRankPanel .beagu-rank-row:last-child{border-bottom:0}
 <script src="js/beagu-honor-core-v12310.js?v=20261215-season-r1"></script>
 <script src="js/beagu-honor-return-v12311.js?v=12311-nav2"></script>
 <script src="js/beagu-honor-ui-v12311.js?v=20261215-season-r1"></script>
-<script src="js/beagu-game-rank-panel-v12304.js?v=12509"></script>
-<script src="js/arcade-history-v1.js?v=12304"></script>
-<script src="js/arcade-bolly-toss-history-v1.js?v=20261231-btfull1"></script>
+<script src="js/beagu-game-rank-panel-v12304.js?v=20270101-bt1"></script>
+<script src="js/arcade-bolly-toss-history-v1.js?v=20270101-bt1"></script>
+<script src="js/arcade-history-v1.js?v=20270101-bt1"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script><script defer src="js/beagu-measurement-v1.js?v=11402"></script><script defer src="js/beagu-home-notice-public-v1.js?v=20261231-v202242n"></script><script defer src="js/visit-stats.js?v=20261220-owner1"></script><script defer src="js/beagu-communication-court-v11406.js?v=20261227-v202228m"></script>
 <script defer src="js/beagu-pocket-court-v2.js?v=20261227-v202228l"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
