@@ -2,8 +2,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../..',p),'utf8');
 const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261225-v20204"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">';
-const ROUTES=['index.html','home.html','participate.html','recent-schools.html','challenge.html','member-card.html','store.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html'];
-const LABELS=['기본대화','둘러보기','설문참여','나의 기록','챌린지','회원증','스토어','비교','통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
+const ROUTES=['index.html','home.html','participate.html','recent-schools.html','challenge.html','member-card.html','store.html','statistics.html','region-finder.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html'];
+const LABELS=['기본대화','둘러보기','설문참여','나의 기록','챌린지','회원증','스토어','지역·학교비교','지역찾기','통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
 // Undo only the reviewed navigation cache revision before historical HTML checks.
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
@@ -43,8 +43,8 @@ function stripPocketAssets(html){
  assert.doesNotMatch(js,/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|localStorage|sessionStorage|sendBeacon|innerHTML|outerHTML|postMessage|supabase|eval)\b|document\.cookie|\bimport\s*\(/i,'presentation-only script has no data transport, storage or HTML injection');
  assert.match(js,/window\.self!==window\.top/);
  assert.match(js,/matchMedia\('\(max-width: 768px\)'\)/);
- assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|ask|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES);
-assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|ask|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[2]),LABELS);
+ assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|region|ask|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES);
+assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|region|ask|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[2]),LABELS);
  return html.replace('\n'+pocketScript,'').replace(STYLE+'\n','');
 }
 async function checkPocketMenu(page,width,{resize=false,active}={}){

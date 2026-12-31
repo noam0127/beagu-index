@@ -1,0 +1,45 @@
+/* 첫 방문 선생님을 위한 메뉴 둘러보기 — 스포트라이트 안내.
+   데스크탑: 실제 메뉴 항목을 스포트라이트로 감싸고 옆에 설명 카드.
+   모바일: 서랍 밖에서도 잘리지 않는 하단 카드. prefers-reduced-motion 존중. */
+.beagu-tour-layer{position:fixed;inset:0;z-index:120000;pointer-events:none;font-family:system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
+.beagu-tour-backdrop{position:fixed;inset:0;background:transparent;pointer-events:auto;cursor:default}
+.beagu-tour-spot{position:fixed;box-sizing:border-box;border:2px solid #fff;border-radius:14px;background:transparent;box-shadow:0 0 0 9999px rgba(15,23,42,.55),0 0 22px 4px rgba(96,165,250,.55);pointer-events:none;transition:left .26s ease,top .26s ease,width .26s ease,height .26s ease;z-index:1}
+.beagu-tour-spot[hidden]{display:none}
+.beagu-tour-card{position:fixed;z-index:2;box-sizing:border-box;width:min(360px,calc(100vw - 24px));padding:20px 18px 14px;border:1px solid #dbe5f2;border-radius:18px;background:#fff;color:#16263f;box-shadow:0 24px 60px rgba(15,23,42,.30);pointer-events:auto;transition:left .26s ease,top .26s ease}
+.beagu-tour-card.is-enter{animation:beaguTourCardIn .26s ease-out both}
+.beagu-tour-card:not(.has-spot):not(.is-mobile){left:50%!important;top:50%!important;transform:translate(-50%,-50%)}
+.beagu-tour-card.is-mobile{left:50%!important;top:auto!important;bottom:max(20px,env(safe-area-inset-bottom))!important;transform:translateX(-50%);width:min(360px,calc(100vw - 24px))}
+@keyframes beaguTourCardIn{from{opacity:0}to{opacity:1}}
+.beagu-tour-close{position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:999px;background:transparent;color:#51637c;font-size:26px;line-height:1;cursor:pointer}
+.beagu-tour-close:hover{background:#eef3fa;color:#1c2f4c}
+.beagu-tour-close:focus-visible,.beagu-tour-btn:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.beagu-tour-head{display:flex;align-items:center;gap:8px;min-height:28px;padding-right:44px}
+.beagu-tour-icon{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:#eaf1ff;color:#1d4ed8}
+.beagu-tour-icon svg{width:19px;height:19px}
+.beagu-tour-step{font-size:12.5px;font-weight:750;color:#47638d;letter-spacing:.01em}
+.beagu-tour-title{margin:10px 0 6px;font-size:19px;font-weight:850;line-height:1.35;letter-spacing:-.02em;color:#13233c;word-break:keep-all}
+.beagu-tour-body{margin:0;font-size:14.5px;line-height:1.65;color:#33465f;word-break:keep-all}
+.beagu-tour-foot{display:flex;align-items:center;gap:8px;margin-top:16px}
+.beagu-tour-dots{display:flex;align-items:center;gap:5px;margin:0 auto 0 2px}
+.beagu-tour-dot{width:6px;height:6px;border-radius:50%;background:#cbd6e6}
+.beagu-tour-dot.is-done{background:#93b0e6}
+.beagu-tour-dot.is-current{width:16px;border-radius:999px;background:#2563eb}
+.beagu-tour-nav{display:flex;align-items:center;gap:6px}
+.beagu-tour-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:999px;background:#eef3fa;color:#1c3355;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+.beagu-tour-btn:hover{background:#e2ebf8}
+.beagu-tour-skip{background:transparent;color:#5b6e88;padding:0 10px}
+.beagu-tour-skip:hover{background:#f1f5fb}
+.beagu-tour-next{background:#1d4ed8;color:#fff}
+.beagu-tour-next:hover{background:#1a45bd}
+.beagu-tour-prev[hidden]{display:none}
+@media(max-width:768px){
+ .beagu-tour-card{padding:18px 16px 12px}
+ .beagu-tour-title{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .beagu-tour-card,.beagu-tour-spot{transition:none}
+ .beagu-tour-card.is-enter{animation:none}
+}
+@media(prefers-contrast:more){
+ .beagu-tour-card{border-color:#111;box-shadow:0 0 0 2px #111}
+}

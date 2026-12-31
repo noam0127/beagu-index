@@ -9,9 +9,9 @@ for(const p of ['home.html','search.html','search-lv1.html','statistics.html','c
  const c=read(p),nav=c.match(/<nav\b[^>]*class="[^"]*beagu-unified-nav[^"]*"[^>]*>[\s\S]*?<\/nav>/)[0];
  if(nav.includes('id="beagu-primary-nav"')){
   const links=[...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
-  const navBase=['index.html','home.html','participate.html','search.html','statistics.html','culture-reports.html','faq.html','challenge.html','member-card.html','store.html','games.html','about.html','ai-guide.html'];
+  const navBase=['index.html','home.html','participate.html','search.html','statistics.html','region-finder.html','culture-reports.html','faq.html','challenge.html','member-card.html','store.html','games.html','about.html','ai-guide.html'];
   assert.deepEqual(links.map(m=>m[1]),polished&&p==='home.html'?[...navBase,'https://www.youtube.com/@CaribeManatee/community','survey.html','methodology.html','release-policy.html','guide.html']:[...navBase,'https://www.youtube.com/@CaribeManatee/community'],p);
-  assert.deepEqual(links.map(m=>m[2]),polished&&p==='home.html'?['💬 기본대화','🧭 둘러보기','📝 설문참여','지역검색','학교비교','교직문화 리포트','Q&amp;A','챌린지','회원증','스토어','플레이','안내','AI 활용','커뮤니티','통계','자료 해석','공개 정책','가이드']:['💬 기본대화','🧭 둘러보기','📝 설문참여','지역검색','학교비교','교직문화 리포트','Q&amp;A','챌린지','회원증','스토어','플레이','안내','AI 활용','커뮤니티'],p);
+  assert.deepEqual(links.map(m=>m[2]),polished&&p==='home.html'?['💬 기본대화','🧭 둘러보기','📝 설문참여','지역검색','지역·학교비교','지역찾기','교직문화 리포트','Q&amp;A','챌린지','회원증','스토어','플레이','안내','AI 활용','커뮤니티','통계','자료 해석','공개 정책','가이드']:['💬 기본대화','🧭 둘러보기','📝 설문참여','지역검색','지역·학교비교','지역찾기','교직문화 리포트','Q&amp;A','챌린지','회원증','스토어','플레이','안내','AI 활용','커뮤니티'],p);
  }else{
   const a=[...nav.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];const added=c.includes('beagu-communication-court-v11406.js');assert.deepEqual(a.map(m=>m[1]),added?[...urls,'culture-reports.html','faq.html']:urls,p);assert.deepEqual(a.map(m=>aliases[m[2]]||m[2]),added?[...expected,'교직문화 리포트','Q&amp;A']:expected,p);
  }

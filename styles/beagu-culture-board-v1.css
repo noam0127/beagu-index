@@ -1,0 +1,36 @@
+/* 교직문화 리포트 — 한눈에 스캔하는 게시판형 목록 (2026-12-31)
+   기존 매거진형 두 칼럼·긴 서문을 걷어내고, 분류 탭 + 검색/정렬 + 게시판 행으로 정리합니다. */
+.culture-magazine .culture-hero{padding:22px 0 18px;border-bottom:1px solid #dce5f0}
+.culture-magazine .culture-hero h1{margin:0 0 8px}
+.culture-magazine .culture-tagline{margin:0;font-size:1rem;line-height:1.6;color:#4b647b;word-break:keep-all}
+.culture-magazine .culture-toolrow{padding:14px 0 8px;gap:10px}
+.culture-magazine .culture-filter{display:flex;flex-wrap:wrap;gap:6px}
+.culture-magazine .culture-filter button{min-height:40px;padding:0 14px;border:1px solid #cbd9e8;border-radius:999px;background:#fff;color:#33506c;font:inherit;font-size:.9rem;font-weight:750;cursor:pointer}
+.culture-magazine .culture-filter button[aria-pressed="true"]{border-color:#17509b;background:#17509b;color:#fff}
+.culture-magazine .culture-search-label{flex:1 1 220px;min-width:0;max-width:360px}
+.culture-magazine .culture-search-label input{width:100%;min-height:44px;box-sizing:border-box;padding:9px 13px;border:1px solid #afc1d6;border-radius:12px;background:#fff;color:#193955;font:inherit;font-size:.95rem}
+.culture-magazine .culture-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.culture-magazine .culture-board-count{margin:4px 2px 8px;color:#5c7082;font-size:.85rem;font-weight:700}
+.culture-magazine .culture-board{display:flex;flex-direction:column;border:1px solid #dce6f1;border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 4px 18px rgba(22,65,99,.045)}
+.culture-magazine .culture-board .culture-state{padding:26px 18px;margin:0;color:#5c7082;font-size:.92rem}
+.culture-magazine .culture-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head meta" "summary summary";gap:4px 14px;padding:14px 18px;border-bottom:1px solid #e6edf4;min-width:0}
+.culture-magazine .culture-row:last-child{border-bottom:0}
+.culture-magazine .culture-row-head{grid-area:head;display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px 9px;min-width:0}
+.culture-magazine .culture-row-badge{flex:0 0 auto;display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:999px;font-size:.72rem;font-weight:800;line-height:1;white-space:nowrap}
+.culture-magazine .culture-row-badge-report{background:#e8f1ff;color:#1c4b96}
+.culture-magazine .culture-row-badge-study{background:#eaf7ef;color:#1d6a45}
+.culture-magazine .culture-row-badge-guide{background:#fff3df;color:#8a5a12}
+.culture-magazine .culture-row-title{font-size:1.02rem;line-height:1.45;font-weight:780;letter-spacing:-.02em;color:#1d415f!important;text-decoration:none!important;word-break:keep-all;overflow-wrap:anywhere}
+.culture-magazine .culture-row-title:hover{text-decoration:underline!important;text-decoration-thickness:1px!important}
+.culture-magazine .culture-row-meta{grid-area:meta;align-self:start;color:#6b7d8d;font-size:.78rem;font-weight:650;white-space:nowrap;padding-top:3px}
+.culture-magazine .culture-row-teaser{grid-area:summary;margin:0;color:#50677d;font-size:.88rem;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.culture-magazine .culture-row-teaser:empty{display:none}
+@media(max-width:560px){
+ .culture-magazine .culture-row{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "summary" "meta";padding:12px 14px}
+ .culture-magazine .culture-row-meta{white-space:normal;padding-top:0}
+ .culture-magazine .culture-search-label{max-width:none;flex-basis:100%}
+}
+
+@media(min-width:921px){
+ [data-court-layout="reading"] body.culture-magazine > main.culture-main{max-width:1160px}
+}

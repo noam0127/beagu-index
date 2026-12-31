@@ -101,8 +101,8 @@ check('self-survey module (type=module) updated to participate.html wording', re
 
 // ── 2. 메뉴 「📝 설문참여」 — 둘러보기 바로 아래(나의 페이지 위) ──────────────
 {
-  const ROUTES = ['index.html','home.html','participate.html','recent-schools.html','challenge.html','member-card.html','store.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html'];
-  const LABELS = ['기본대화','둘러보기','설문참여','나의 기록','챌린지','회원증','스토어','비교','통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
+  const ROUTES = ['index.html','home.html','participate.html','recent-schools.html','challenge.html','member-card.html','store.html','statistics.html','region-finder.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html'];
+  const LABELS = ['기본대화','둘러보기','설문참여','나의 기록','챌린지','회원증','스토어','지역·학교비교','지역찾기','통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
   const comm = read('js/beagu-communication-court-v11406.js');
   const routesLine = comm.split('\n').find((l) => l.startsWith('const routes='));
   check('desktop sidebar routes: 설문참여 right after 둘러보기', JSON.stringify([...routesLine.matchAll(/\["([^"]+)", "([^"]+)",/g)].map((x) => x[1])) === JSON.stringify(ROUTES));
@@ -112,11 +112,11 @@ check('self-survey module (type=module) updated to participate.html wording', re
     comm.includes('group(...services.slice(0,3)),group(heading,...services.slice(3,7)),subscriptionSection(),group(...services.slice(7))'));
   const mobileLine = comm.split('\n').find((l) => l.startsWith('var mobileRoutes='));
   check('communication-court mobile fallback: 설문참여 after 둘러보기',
-    JSON.stringify([...mobileLine.matchAll(/\['([^']+)','([^']+)'\]/g)].map((x) => x[1])) === JSON.stringify(['index.html','home.html','participate.html','recent-schools.html','statistics.html','games.html','challenge.html','member-card.html','store.html','survey.html','culture-reports.html','guide.html']));
+    JSON.stringify([...mobileLine.matchAll(/\['([^']+)','([^']+)'\]/g)].map((x) => x[1])) === JSON.stringify(['index.html','home.html','participate.html','recent-schools.html','statistics.html','region-finder.html','games.html','challenge.html','member-card.html','store.html','survey.html','culture-reports.html','guide.html']));
   const pocket = read('js/beagu-pocket-court-v2.js');
   check('mobile drawer: 설문참여 is the third item in the top group (after 둘러보기)',
     /const groups=\[\['',\[\['chat','기본대화','index\.html','[^']+'\],\['home','둘러보기','home\.html','[^']+'\],\['ask','설문참여','participate\.html','[^']+'\]\]\],\['나의 페이지'/.test(pocket));
-  check('mobile drawer labels list matches', JSON.stringify([...pocket.matchAll(/\['(chat|home|ask|recent|compare|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)','([^']+)'/g)].map((x) => x[2])) === JSON.stringify(LABELS));
+  check('mobile drawer labels list matches', JSON.stringify([...pocket.matchAll(/\['(chat|home|ask|recent|compare|region|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)','([^']+)'/g)].map((x) => x[2])) === JSON.stringify(LABELS));
   for (const page of ['index.html', 'school-qa.html']) {
     const html = read(page);
     const nav = html.match(/<nav class="bolly-side"[\s\S]*?<\/nav>/)[0];
