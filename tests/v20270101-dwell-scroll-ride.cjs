@@ -1,12 +1,16 @@
 'use strict';
 /*
- * v2.02.44(로컬 후보 · 2027-01-01 dwell2) 체류 배구공 정적 계약 —
+ * v2.02.44(로컬 후보 · 2027-01-01 dwell3) 체류 배구공 정적 계약 —
  *  A. 스크롤 상자 걸림 물리(석담님 #68889) : 화면 아래에서 올라오는 상자 윗면에 공이 걸려 위로 밀려 올라가고,
  *     윗면이 화면 위쪽 안전선을 넘으면 중력으로 떨어져 다음 상자·바닥 레인에 내려앉는다. 스크롤 업이면 따라 내려온다.
  *     scroll(passive) + rAF 안에서만 측정, 상자 후보는 로드·리사이즈·DOM 변동 때만 다시 고른다. 기존 잡기·적립 규칙 불변.
  *  B. 위젯 볼리가 공을 채 가는 연출(석담님 #68911) : 잡는 순간 위젯 FAB(#beaguBwFab) 좌표로 복제 공이 포물선 비행
  *     (z-index 2050 · pointer-events none · 0.44s) → 도착 무렵 FAB 「채 가기」 튕김. 적립 요청은 애니를 기다리지 않고 즉시.
  *     위젯이 없거나 reduced-motion 이면 제자리 팝 폴백. 위젯 파일(beagu-bolly-widget-v1.js)은 건드리지 않는다.
+ *  C. 바구니 도착 시점 +1 연출(석담님 #69044 · dwell3) : 적립 요청(requestAward)은 잡는 즉시 발사하되,
+ *     화면의 +1 🏐 팝·위젯 🧺 바구니 연출(announceGain)·토스트는 비행 도착(FLY_MS 0.44s)과 서버 응답이
+ *     모두 끝난 뒤 Promise.all([flightDone, awardPromise]) 로 한꺼번에 터뜨린다(presentAward).
+ *     비행이 없는 페이지(위젯 없음·reduced-motion)는 응답 즉시 제자리 표시.
  * 브라우저 실측은 tests/v20270101-dwell-scroll-ride-browser.cjs.
  */
 const assert = require('node:assert/strict');
@@ -20,7 +24,7 @@ const check = (name, cond, extra) => {
   passed += 1;
 };
 
-const KEY = '20270101-dwell2';
+const KEY = '20270101-dwell3';
 const TOUR_KEY = '20270101-tour2';
 const WIDGET_KEY = '20270101-v202244a';
 const SCRIPT = 'js/beagu-dwell-ball-v1.js';
@@ -64,10 +68,12 @@ const withTour = htmlFiles.filter((f) => read(f).includes('js/beagu-first-visit-
 {
   check('위젯 FAB DOM(#beaguBwFab /.beagu-bw-fab) 좌표만 읽는다 — 위젯 파일 수정 없음', js.includes("const fab = document.querySelector('#beaguBwFab') || document.querySelector('.beagu-bw-fab');") && !js.includes('beaguBwFab.style') && !js.includes('BeaguBollyWidget.fly'));
   check('FAB 이 보이는지(display·visibility·opacity·화면 안) 확인 후 중심 좌표 반환', js.includes('function widgetFabTarget() {') && js.includes("if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0)) return null;") && js.includes("if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return null;") && js.includes('return { el: fab, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };'));
-  check('복제 공(.beagu-db-fly) 포물선 비행: 위로 뜬 2차 베지어 · 14키프레임 · 0.44s · scale 1→0.44 · rotate', js.includes("el.className = 'beagu-db-fly';") && js.includes('const x1 = dx * 0.34, y1 = Math.min(-lift, dy * 0.5);') && js.includes('const N = 14, frames = [];') && js.includes("const u = Math.pow(p, 1.45);") && js.includes('const scale = 1 - 0.56 * u;') && js.includes("{ duration: 440, easing: 'linear', fill: 'forwards' }") && js.includes('setTimeout(clean, 900);'));
+  check('복제 공(.beagu-db-fly) 포물선 비행: 위로 뜬 2차 베지어 · 14키프레임 · 0.44s(FLY_MS) · scale 1→0.44 · rotate', js.includes("el.className = 'beagu-db-fly';") && js.includes('const x1 = dx * 0.34, y1 = Math.min(-lift, dy * 0.5);') && js.includes('const N = 14, frames = [];') && js.includes("const u = Math.pow(p, 1.45);") && js.includes('const scale = 1 - 0.56 * u;') && js.includes('const FLY_MS = 440;') && js.includes("{ duration: FLY_MS, easing: 'linear', fill: 'forwards' }") && js.includes('setTimeout(clean, 900);'));
   check('비행 요소 CSS: fixed · z-index 2050(위젯 2000 위 · 모달 2100 아래) · pointer-events none · will-change', js.includes("'.beagu-db-fly{position:fixed;left:0;top:0;width:44px;height:44px;") && js.includes('z-index:2050;pointer-events:none;') && js.includes('will-change:transform,opacity}'));
   check('도착 무렵 위젯 버튼 「채 가기」 튕김(.beagu-db-fab-grab): scale 1→1.18→0.95→1 (0.42s) — 400ms 뒤 부착·620ms 뒤 제거', js.includes('setTimeout(() => bounceWidgetFab(target.el), 400);') && js.includes("fabEl.classList.add('beagu-db-fab-grab');") && js.includes("'.beagu-db-fab-grab{animation:beaguDbFabGrab .42s cubic-bezier(.3,1.5,.5,1) both}'") && js.includes('@keyframes beaguDbFabGrab{0%{transform:scale(1)}38%{transform:scale(1.18)}66%{transform:scale(.95)}100%{transform:scale(1)}}'));
-  check('잡는 순간 즉시 발사: 적립 요청(void award(...))은 비행을 기다리지 않는다 · 비행 중 원래 공은 .is-flown(투명·pointer-events none)', js.includes('const flying = !!(target && flyBallToWidget(cx, cy, rot, target));') && js.includes("try { btn.classList.add('is-flown'); } catch (_) {}") && js.includes("void award(state.roundId, flying ? target.cx : cx, flying ? target.cy - 26 : cy);") && js.includes("'.beagu-db-ball.is-flown{opacity:0;pointer-events:none}'"));
+  check('잡는 순간 즉시 발사: 적립 요청(requestAward)은 비행을 기다리지 않는다 · 비행 중 원래 공은 .is-flown(투명·pointer-events none)', js.includes('const flying = !!(target && flyBallToWidget(cx, cy, rot, target));') && js.includes("try { btn.classList.add('is-flown'); } catch (_) {}") && js.includes('const awardPromise = requestAward(state.roundId);') && !js.includes('void award(') && js.includes("'.beagu-db-ball.is-flown{opacity:0;pointer-events:none}'"));
+  check('바구니 도착 시점 +1(석담님 #69044): 비행 도착(0.44s)과 서버 응답을 Promise.all 로 기다린 뒤 +1 팝·🧺 바구니 연출·토스트를 한꺼번에(presentAward) · 비행 없으면 응답 즉시', js.includes('const flightDone = flying ? new Promise((resolve) => { setTimeout(resolve, FLY_MS); }) : Promise.resolve();') && js.includes('Promise.all([flightDone, awardPromise]).then((pair) => {') && js.includes('presentAward(pair[1], flying ? target.cx : cx, flying ? target.cy - 26 : cy);') && js.includes('async function requestAward(roundId) {') && js.includes('function presentAward(r, cx, cy) {') && js.indexOf('popGain(cx, cy);') > js.indexOf('function presentAward(r, cx, cy) {') && js.indexOf("announceGain({ balls: 1, exp: 0 })") > js.indexOf('function presentAward(r, cx, cy) {') && js.indexOf("showToast('체류 배구공 +1 🏐 (경험치 없음)'") > js.indexOf('function presentAward(r, cx, cy) {'));
+  check('실패·한도·로그인 안내도 presentAward 안에서만 표시(비행 중 미리 뜨지 않는다) · requestAward 는 fetch·파싱만', js.indexOf('async function requestAward(roundId) {') < js.indexOf('function presentAward(r, cx, cy) {') && !js.slice(js.indexOf('async function requestAward(roundId) {'), js.indexOf('function presentAward(r, cx, cy) {')).includes('showToast(') && js.includes("if (r.kind === 'noauth')") && js.includes("if (r.kind === 'neterr')") && js.includes("action: 'stay_ball_award', round_id: roundId"));
   check('폴백: 위젯이 없거나 REDUCED 면 제자리 팡·+1 🏐 팝(burst·is-caught) + 기존 announceGain 연결 유지', js.includes('const target = REDUCED ? null : widgetFabTarget();') && js.includes("try { btn.classList.add('is-caught'); } catch (_) {}") && js.includes('burst(cx, cy);') && js.includes("window.BeaguBollyWidget.announceGain({ balls: 1, exp: 0 })") && js.includes('function popGain(cx, cy)'));
   check('reduced-motion CSS: 비행·FAB 튕김 애니 없음', js.includes('@media (prefers-reduced-motion:reduce){.beagu-db-fly{display:none}.beagu-db-fab-grab{animation:none}') && js.includes('if (!fabEl || REDUCED) return;') && js.includes('if (!target || REDUCED) return false;'));
   check('적립 결과 처리·토스트·남은 공·EXP 0 표기 그대로(서버 정책 변경 없음)', js.includes("'체류 배구공 +1 🏐 (경험치 없음)'") && js.includes("' · 오늘 남은 공 ' + leftToday + '개'") && !fs.readdirSync(path.join(root, 'supabase/migrations')).some((f) => /dwell|scroll_ride|fly/.test(f)));

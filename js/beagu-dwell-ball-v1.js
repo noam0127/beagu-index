@@ -31,6 +31,12 @@
  *    위젯 볼리에게 빨려 들어가고(0.44s · z-index 2050 · pointer-events none), 도착 무렵 위젯 버튼이
  *    「채 가기」 튕김(scale 1→1.18→0.95→1)을 한다. 적립 요청(stay_ball_award)은 애니를 기다리지 않고 즉시.
  *    위젯이 없거나 prefers-reduced-motion 이면 제자리 +1 🏐 팝·토스트로 폴백한다.
+ *  · v2.02.44(로컬 후보 · 2027-01-01 dwell3) 바구니 도착 시점 +1 연출(석담님 #69044):
+ *    공을 잡는 즉시 서버 적립 요청(requestAward)을 발사하되, 화면의 +1 🏐 팝·위젯 🧺 바구니 연출
+ *    (announceGain)·토스트는 비행 도착(FLY_MS = 0.44s)과 서버 응답이 모두 끝난 뒤
+ *    Promise.all([flightDone, awardPromise]) 로 한꺼번에 터뜨린다(비행 도중 +1 이 미리 떠 있지 않다).
+ *    서버 실패·한도·로그인 안내도 비행이 있으면 도착 뒤에 표시하고, 비행이 없는 페이지
+ *    (위젯 없음·prefers-reduced-motion)는 응답 즉시 제자리 표시한다.
  *  · 시험 훅: window.__beaguDwellBall = { spawn(), catchBall(), remove(), addDwell(ms), tick(), reset(), state() }
  *    주소 파라미터: ?dwell_first=5(초) ?dwell_every=20(초) ?dwell_now=1(즉시 등장) ?dwell_off=1(끔)
  */
@@ -47,6 +53,7 @@
   const EVERY_MS_DEFAULT = 300 * 1000;  // 그 뒤 5분(300초)마다 (서버 최소 간격 270초보다 김)
   const TAB_STALE_MS = 12000;
   const RIDE_MS = 26000;                // 떨어져 굴러다니는 시간(지나면 사라짐)
+  const FLY_MS = 440;                   // 위젯 볼리에게 채 가는 비행 길이 — +1 팝·바구니 연출·토스트는 이 도착 뒤에
   const STILL_MS = 30000;               // 감소 모션 고정 등장 유지 시간
   const BALL = 44;                      // 터치 판정 44×44px 이상
   const ROLL_R = 20;                    // 굴러가는 회전 반지름(px)
@@ -467,7 +474,7 @@
       let done = false;
       const clean = () => { if (done) return; done = true; try { el.remove(); } catch (_) {} };
       if (typeof el.animate === 'function') {
-        const anim = el.animate(frames, { duration: 440, easing: 'linear', fill: 'forwards' });
+        const anim = el.animate(frames, { duration: FLY_MS, easing: 'linear', fill: 'forwards' });
         try { anim.onfinish = clean; } catch (_) {}
       } else {
         el.style.transition = 'transform .44s cubic-bezier(.45,.05,.7,1),opacity .44s linear';
@@ -493,12 +500,13 @@
     } catch (_) {}
     return 'dwell-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
   }
-  async function award(roundId, cx, cy) {
+  /* v2.02.44 dwell3 (석담님 #69044): 적립 요청(requestAward)과 화면 피드백(presentAward)을 나눈다.
+   *  · 요청은 공을 잡는 즉시 발사하고, 화면의 +1 🏐 팝·위젯 🧺 바구니 연출·토스트는
+   *    비행 도착(FLY_MS 0.44s)과 응답이 모두 끝난 뒤 한꺼번에 터뜨린다(onCatch 의 Promise.all).
+   *  · 비행이 없는 페이지(위젯 없음·prefers-reduced-motion)는 응답 즉시 제자리 표시. */
+  async function requestAward(roundId) {
     const token = sessionToken();
-    if (!token) {
-      showToast('회원번호로 로그인하면 체류 배구공을 모을 수 있어요 🏐', { note: true, holdMs: 4600, link: { href: 'member-card.html', label: '회원증에서 로그인' } });
-      return;
-    }
+    if (!token) return { kind: 'noauth' };
     try {
       const res = await fetch(LEVEL_API, {
         method: 'POST', cache: 'no-store', credentials: 'omit',
@@ -506,29 +514,42 @@
         body: JSON.stringify({ action: 'stay_ball_award', round_id: roundId }),
       });
       const d = await res.json().catch(() => null);
-      if (res.ok && d && d.ok !== false && d.awarded === true) {
-        popGain(cx, cy);
-        /* v2.02.44: 잡힘 피드백 — 위젯 볼리가 🧺 바구니로 공을 받는 연출(+1 🏐 말풍선)을 함께 보여 준다. */
-        try { if (window.BeaguBollyWidget && typeof window.BeaguBollyWidget.announceGain === 'function') window.BeaguBollyWidget.announceGain({ balls: 1, exp: 0 }); } catch (_) {}
-        const limit = Number(d.daily_limit) || DEFAULT_DAILY_LIMIT;
-        const leftToday = (typeof d.daily_used === 'number' && isFinite(d.daily_used)) ? Math.max(0, limit - Number(d.daily_used)) : null;
-        showToast('체류 배구공 +1 🏐 (경험치 없음)' + (leftToday === null ? '' : ' · 오늘 남은 공 ' + leftToday + '개'), { holdMs: 3000 });
-        try { if (window.BeaguBollyWidget && typeof window.BeaguBollyWidget.syncPoints === 'function') window.BeaguBollyWidget.syncPoints(false); } catch (_) {}
-      } else if (res.ok && d && d.ok !== false && d.awarded === false) {
-        if (d.outcome === 'daily_limit_reached') {
-          mem.dailyDone = kstDay();
-          persist();
-          showToast('오늘은 체류 배구공을 다 모았어요 (하루 ' + (Number(d.daily_limit) || DEFAULT_DAILY_LIMIT) + '개)', { note: true, holdMs: 4200 });
-        } else if (d.outcome === 'too_soon') {
-          showToast('배구공이 아직 준비 중이에요. 잠시 뒤에 다시 만나요!', { note: true });
-        } else {
-          showToast('이미 받은 배구공이에요 🏐', { note: true });
-        }
-      } else {
-        showToast(res.status === 401 ? '로그인이 만료됐어요. 회원증에서 다시 로그인해 주세요.' : '배구공을 담지 못했어요. 잠시 후 다시 시도해 주세요.', { note: true });
-      }
+      return { kind: 'response', res, d };
     } catch (_) {
+      return { kind: 'neterr' };
+    }
+  }
+  function presentAward(r, cx, cy) {
+    if (!r) return;
+    if (r.kind === 'noauth') {
+      showToast('회원번호로 로그인하면 체류 배구공을 모을 수 있어요 🏐', { note: true, holdMs: 4600, link: { href: 'member-card.html', label: '회원증에서 로그인' } });
+      return;
+    }
+    if (r.kind === 'neterr') {
       showToast('연결이 잠시 끊겼어요. 잠시 후 다시 시도해 주세요.', { note: true });
+      return;
+    }
+    const res = r.res, d = r.d;
+    if (res.ok && d && d.ok !== false && d.awarded === true) {
+      popGain(cx, cy);
+      /* v2.02.44: 잡힘 피드백 — 위젯 볼리가 🧺 바구니로 공을 받는 연출(+1 🏐 말풍선)을 함께 보여 준다. */
+      try { if (window.BeaguBollyWidget && typeof window.BeaguBollyWidget.announceGain === 'function') window.BeaguBollyWidget.announceGain({ balls: 1, exp: 0 }); } catch (_) {}
+      const limit = Number(d.daily_limit) || DEFAULT_DAILY_LIMIT;
+      const leftToday = (typeof d.daily_used === 'number' && isFinite(d.daily_used)) ? Math.max(0, limit - Number(d.daily_used)) : null;
+      showToast('체류 배구공 +1 🏐 (경험치 없음)' + (leftToday === null ? '' : ' · 오늘 남은 공 ' + leftToday + '개'), { holdMs: 3000 });
+      try { if (window.BeaguBollyWidget && typeof window.BeaguBollyWidget.syncPoints === 'function') window.BeaguBollyWidget.syncPoints(false); } catch (_) {}
+    } else if (res.ok && d && d.ok !== false && d.awarded === false) {
+      if (d.outcome === 'daily_limit_reached') {
+        mem.dailyDone = kstDay();
+        persist();
+        showToast('오늘은 체류 배구공을 다 모았어요 (하루 ' + (Number(d.daily_limit) || DEFAULT_DAILY_LIMIT) + '개)', { note: true, holdMs: 4200 });
+      } else if (d.outcome === 'too_soon') {
+        showToast('배구공이 아직 준비 중이에요. 잠시 뒤에 다시 만나요!', { note: true });
+      } else {
+        showToast('이미 받은 배구공이에요 🏐', { note: true });
+      }
+    } else {
+      showToast(res.status === 401 ? '로그인이 만료됐어요. 회원증에서 다시 로그인해 주세요.' : '배구공을 담지 못했어요. 잠시 후 다시 시도해 주세요.', { note: true });
     }
   }
 
@@ -616,7 +637,14 @@
         burst(cx, cy);
       }
       state.timers.push(setTimeout(() => { if (activeBall === state) removeBall(state); }, 260));
-      void award(state.roundId, flying ? target.cx : cx, flying ? target.cy - 26 : cy);
+      /* v2.02.44 dwell3 (석담님 #69044): 서버 적립 요청은 잡는 즉시 발사(비행을 기다리지 않는다).
+       * 화면의 +1 🏐 팝·위젯 🧺 바구니 연출·토스트는 비행 도착(FLY_MS 0.44s)과 서버 응답이
+       * 모두 끝난 뒤 Promise.all 로 한꺼번에 터뜨린다. 비행이 없으면 응답 즉시 제자리 표시. */
+      const awardPromise = requestAward(state.roundId);
+      const flightDone = flying ? new Promise((resolve) => { setTimeout(resolve, FLY_MS); }) : Promise.resolve();
+      Promise.all([flightDone, awardPromise]).then((pair) => {
+        presentAward(pair[1], flying ? target.cx : cx, flying ? target.cy - 26 : cy);
+      });
     };
     /* v2.02.44: 공이 움직이는 동안 손가락으로 누르면 떼는 순간 공이 이미 지나가 click 이 아래 페이지로
        가 버린다(모바일에서 안 잡히던 실제 원인). 그래서 누르는 순간(pointerdown·터치 touchstart)에 잡고,

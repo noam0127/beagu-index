@@ -10,7 +10,10 @@
  *  B. 위젯 볼리가 공을 채 가는 연출(석담님 #68911): 올라탄 상태의 공을 실제 터치/마우스로 잡아
  *     복제 공(.beagu-db-fly, z 2050, pointer-events none)이 위젯 FAB(#beaguBwFab) 중심으로 수렴한 뒤 제거되는지,
  *     FAB 「채 가기」 튕김(.beagu-db-fab-grab)이 붙는지, 적립 요청이 비행(440ms)을 기다리지 않고 즉시 나가는지 확인.
- *  C. 폴백: prefers-reduced-motion 에서는 비행 없이 제자리 팝 · 위젯이 없는 index.html 에서도 제자리 팝·+1 🐐.
+ *  C. 바구니 도착 시점 +1 연출(석담님 #69044): 비행 중간(t≈0.2s)에는 +1 🏐 팝·🧺 바구니 연출·토스트가 0건이고,
+ *     비행 도착 직후(t≥0.48s)에 한꺼번에 표시되는지 rAF 프레임 시각으로 수치 검증.
+ *     스크린샷 08-midflight-no-plus1.png(비행 중간, +1 없음) · 09-landed-plus1-basket.png(도착 순간, +1 + 🧺 바구니).
+ *  D. 폴백: prefers-reduced-motion 에서는 비행 없이 제자리 팝 · 위젯이 없는 index.html 에서도 제자리 팝·+1 🐐.
  * 자체 정적 서버 + 모의 Supabase(외부 네트워크 없음).
  * usage: node tests/v20270101-dwell-scroll-ride-browser.cjs
  *   BEAGU_SHOTS=/경로 (기본 /workspace/attachments/2027-01-01/dwellscroll) · BEAGU_CHROMIUM_PATH
@@ -268,6 +271,65 @@ function analyzeFlight(r) {
   return out;
 }
 
+// +1 🏐 팝·🧺 바구니 연출·토스트가 언제 터지는지 rAF 프레임마다 기록 (석담님 #69044)
+async function armCueSampler(page) {
+  await page.evaluate(() => {
+    window.__cue = { on: true, frames: [], catchAt: 0 };
+    document.addEventListener('pointerdown', (e) => {
+      try { if (e.target && e.target.closest && e.target.closest('.beagu-db-ball')) window.__cue.catchAt = Math.round(performance.now()); } catch (_) {}
+    }, true);
+    const tick = () => {
+      if (!window.__cue.on) return;
+      const catchEl = document.querySelector('#beaguBwCatch');
+      const gain = document.querySelector('#beaguBwGain');
+      const toast = document.querySelector('.beagu-db-toast');
+      window.__cue.frames.push({
+        t: Math.round(performance.now()),
+        fly: !!document.querySelector('.beagu-db-fly'),
+        pop: !!document.querySelector('.beagu-db-pop'),
+        basket: !!(catchEl && !catchEl.hidden && catchEl.querySelector('.beagu-bw-catch-basket')),
+        catchBalls: document.querySelectorAll('.beagu-bw-catch-ball').length,
+        catching: !!document.querySelector('.beagu-bw-fabbox.is-catching'),
+        gainShow: !!(gain && gain.classList.contains('is-show')),
+        gainText: gain ? gain.textContent : '',
+        toastShow: !!(toast && toast.classList.contains('is-show')),
+        toastText: toast ? toast.textContent : ''
+      });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+const readCue = (page) => page.evaluate(() => { window.__cue.on = false; return { frames: window.__cue.frames || [], catchAt: window.__cue.catchAt || 0 }; });
+function analyzeCue(res) {
+  const frames = res.frames || [];
+  const out = { n: frames.length, catchAt: res.catchAt || 0 };
+  const flyFrame = frames.find((f) => f.fly);
+  if (!flyFrame) return out;
+  const catchT = flyFrame.t; // 비행 요소가 처음 보인 프레임 ≈ 잡는 순간(pointerdown 직후)
+  out.catchT = catchT;
+  const rel = frames.map((f) => Object.assign({}, f, { dt: f.t - catchT }));
+  // 비행 중간(t≈0.2s: 120~320ms) — +1·바구니 연출·토스트가 아직 0건이어야 한다
+  out.mid = rel.filter((f) => f.dt >= 120 && f.dt <= 320);
+  out.midLeak = out.mid.filter((f) => f.pop || f.basket || f.catchBalls > 0 || f.catching || f.gainShow || f.toastShow);
+  out.midFly = out.mid.filter((f) => f.fly).length;
+  const pop = rel.find((f) => f.pop);
+  const gain = rel.find((f) => f.gainShow);
+  const basket = rel.find((f) => f.basket);
+  const toast = rel.find((f) => f.toastShow);
+  out.firstPop = pop ? pop.dt : null;
+  out.firstGain = gain ? gain.dt : null;
+  out.firstBasket = basket ? basket.dt : null;
+  out.firstToast = toast ? toast.dt : null;
+  out.popFromCatch = pop && out.catchAt ? pop.t - out.catchAt : null;
+  out.gainFromCatch = gain && out.catchAt ? gain.t - out.catchAt : null;
+  out.basketFromCatch = basket && out.catchAt ? basket.t - out.catchAt : null;
+  out.toastFromCatch = toast && out.catchAt ? toast.t - out.catchAt : null;
+  out.popFrame = pop ? { dt: pop.dt, basket: pop.basket, catchBalls: pop.catchBalls, catching: pop.catching, gainShow: pop.gainShow, gainText: pop.gainText, toastShow: pop.toastShow, toastText: pop.toastText } : null;
+  out.flyLast = Math.max(...rel.filter((f) => f.fly).map((f) => f.dt));
+  return out;
+}
+
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const origin = 'http://127.0.0.1:' + server.address().port;
@@ -350,23 +412,27 @@ function analyzeFlight(r) {
       }
       ok('A2 region-finder 데스크탑: 스크롤로 상자에 올라탄 상태의 공을 확보', !!riding, riding && riding.bi.dbg);
       await armFlightSampler(page);
+      await armCueSampler(page);
       resetAwardTime();
       const t0 = Date.now();
       await page.mouse.move(riding.bi.cx, riding.bi.cy);
       await page.mouse.down();
       await page.mouse.up();
       await page.waitForTimeout(70);
-      const midState = await page.evaluate(() => ({ flown: !!document.querySelector('.beagu-db-ball.is-flown'), fly: !!document.querySelector('.beagu-db-fly'), active: window.__beaguDwellBall.state().active }));
+      const midState = await page.evaluate(() => ({ flown: !!document.querySelector('.beagu-db-ball.is-flown'), fly: !!document.querySelector('.beagu-db-fly'), pop: !!document.querySelector('.beagu-db-pop'), basket: !!document.querySelector('#beaguBwCatch:not([hidden]) .beagu-bw-catch-ball'), gainShow: !!document.querySelector('#beaguBwGain.is-show'), toastShow: !!document.querySelector('.beagu-db-toast.is-show'), active: window.__beaguDwellBall.state().active }));
       const fl = await readFlight(page);
       const af = analyzeFlight(fl);
+      const cue = analyzeCue(await readCue(page));
       const latency = awardTime() ? awardTime() - t0 : 99999;
-      console.log('A2 flight', JSON.stringify({ af: { frames: af.frames, d0: af.d0, dLast: af.dLast, minD: af.minD, z: af.z, pe: af.pe, grabSeen: af.grabSeen, goneWhen: af.goneWhen }, latency, awards: awards.length, toast: fl.toast, gain: fl.gain, flyLeft: fl.flyLeft, ball: fl.ball, midState }));
+      console.log('A2 flight', JSON.stringify({ af: { frames: af.frames, d0: af.d0, dLast: af.dLast, minD: af.minD, z: af.z, pe: af.pe, grabSeen: af.grabSeen, goneWhen: af.goneWhen }, latency, awards: awards.length, toast: fl.toast, gain: fl.gain, flyLeft: fl.flyLeft, ball: fl.ball, midState, cue: { n: cue.n, mid: cue.mid ? cue.mid.length : 0, midLeak: cue.midLeak ? cue.midLeak.length : null, firstPop: cue.firstPop, popFromCatch: cue.popFromCatch, gainFromCatch: cue.gainFromCatch, basketFromCatch: cue.basketFromCatch, toastFromCatch: cue.toastFromCatch, flyLast: cue.flyLast } }));
       ok('A2 올라탄 공을 마우스로 잡았다(공을 누르는 순간 잡음 · 페이지 click 0)', midState.active === false || midState.flown, midState);
       ok('A2 잡는 순간 복제 공(.beagu-db-fly)이 위젯 위 z-index 2050 · pointer-events none 으로 생성', af.frames >= 3 && af.z.length === 1 && af.z[0] === '2050' && af.pe.length === 1 && af.pe[0] === 'none', af);
       ok('A2 비행 공이 우측 하단 위젯 FAB 중심으로 수렴한다(d0→minD 100px 이상 감소 · minD ≤ 48px)', af.d0 > 120 && af.converged && af.decreasing, { d0: af.d0, minD: af.minD, dLast: af.dLast });
       ok('A2 비행이 끝나면 요소가 DOM 에서 깔끔히 제거된다(1.2s 뒤 .beagu-db-fly 없음)', fl.flyLeft === false && af.goneWhen !== null, { flyLeft: fl.flyLeft, goneWhen: af.goneWhen });
       ok('A2 도착 무렵 위젯 FAB 에 「채 가기」 튕김(.beagu-db-fab-grab)이 붙었다', af.grabSeen === true, af);
       ok('A2 적립 요청 stay_ball_award 는 비행(440ms)을 기다리지 않고 즉시 나갔다(' + latency + 'ms < 300ms) · 1회', awards.length === 1 && latency < 300, { latency, awards: awards.length });
+      ok('A2 비행 도중(t≈0.2s)에는 +1 팝·🧺 바구니 연출·토스트 0건(응답은 이미 왔어도 미리 띄우지 않는다)', midState.fly === true && midState.pop === false && midState.basket === false && midState.gainShow === false && midState.toastShow === false && cue.mid.length >= 3 && cue.midLeak.length === 0 && cue.midFly >= 1, { midState, mid: cue.mid && cue.mid.length, midLeak: cue.midLeak && cue.midLeak.slice(0, 2) });
+      ok('A2 도착 직후(t≥0.48s)에 +1 팝·🧺 바구니·토스트가 한꺼번에 표시(잡은 뒤 ' + cue.popFromCatch + 'ms 팝 · ' + cue.gainFromCatch + 'ms 위젯 🧺 · ' + cue.basketFromCatch + 'ms 바구니 · ' + cue.toastFromCatch + 'ms 토스트)', cue.popFromCatch >= 420 && cue.popFromCatch <= 700 && cue.gainFromCatch >= 420 && cue.gainFromCatch <= 700 && cue.basketFromCatch >= 420 && cue.basketFromCatch <= 700 && cue.toastFromCatch >= 420 && cue.toastFromCatch <= 700 && cue.firstPop >= cue.flyLast - 30 && cue.popFrame && cue.popFrame.basket && cue.popFrame.catchBalls >= 1 && cue.popFrame.catching && cue.popFrame.gainShow && cue.popFrame.toastShow && cue.popFrame.toastText.includes('체류 배구공 +1'), cue);
       ok('A2 잡힘 피드백: 토스트 +1·남은 공 · 위젯 🧺 알림(+ 1)', fl.toast.includes('체류 배구공 +1') && fl.toast.includes('오늘 남은 공') && fl.gain.includes('+ 1') && fl.gainShow, { toast: fl.toast, gain: fl.gain, gainShow: fl.gainShow });
       const leak = await page.evaluate(() => window.__pgClicks);
       ok('A2 아래 페이지로 click 이 새지 않음 · console error·pageerror 0', leak === 0 && errors.length === 0, { leak, errors });
@@ -439,6 +505,7 @@ function analyzeFlight(r) {
       await page.evaluate(() => { window.__pgClicks = 0; document.addEventListener('click', (e) => { if (!(e.target.closest && e.target.closest('.beagu-db-ball'))) window.__pgClicks += 1; }, true); });
       const cdp = await context.newCDPSession(page);
       await armFlightSampler(page);
+      await armCueSampler(page);
       resetAwardTime();
       const t0 = Date.now();
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: riding.cx, y: riding.cy, id: 1 }] });
@@ -446,17 +513,32 @@ function analyzeFlight(r) {
       await page.waitForTimeout(60);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await page.waitForTimeout(30);
-      // 비행 중간 프레임 스크린샷(요소가 떠 있는 순간)
-      const flyingNow = await page.evaluate(() => !!document.querySelector('.beagu-db-fly'));
-      await page.screenshot({ path: (fs.mkdirSync(SHOTS, { recursive: true }), path.join(SHOTS, '07-home-mobile-fly-to-widget-midflight.png')) });
+      // 비행 중간(t≈0.2s) — 비행 공은 떠 있고 +1 팝·🧺 바구니 연출·토스트는 아직 0건이어야 한다
+      await waitFor(page, () => {
+        const f = (window.__cue && window.__cue.frames) || [];
+        const c = f.find((x) => x.fly);
+        return !!(c && performance.now() - c.t >= 185);
+      }, null, 1500);
+      const midCue = await page.evaluate(() => {
+        const f = (window.__cue && window.__cue.frames) || [];
+        const c = f.find((x) => x.fly);
+        const cur = f[f.length - 1] || {};
+        return { dt: c ? Math.round(cur.t - c.t) : null, fly: !!document.querySelector('.beagu-db-fly'), pop: !!document.querySelector('.beagu-db-pop'), basket: !!document.querySelector('#beaguBwCatch:not([hidden]) .beagu-bw-catch-ball'), gainShow: !!document.querySelector('#beaguBwGain.is-show'), toastShow: !!document.querySelector('.beagu-db-toast.is-show') };
+      });
+      await page.screenshot({ path: (fs.mkdirSync(SHOTS, { recursive: true }), path.join(SHOTS, '08-midflight-no-plus1.png')) });
+      // 도착 직후(t≥0.48s) — +1 팝·🧺 바구니·토스트가 한꺼번에 터진다
+      await waitFor(page, () => !!document.querySelector('.beagu-db-pop') && !!document.querySelector('#beaguBwGain.is-show') && document.querySelectorAll('.beagu-bw-catch-ball').length >= 1 && !!document.querySelector('.beagu-bw-fabbox.is-catching'), null, 1500);
+      await shot(page, '09-landed-plus1-basket.png');
       const fl = await readFlight(page);
       const af = analyzeFlight(fl);
+      const cue = analyzeCue(await readCue(page));
       const latency = awardTime() ? awardTime() - t0 : 99999;
       const leak = await page.evaluate(() => window.__pgClicks);
-      console.log('B flight', JSON.stringify({ af: { frames: af.frames, d0: af.d0, minD: af.minD, dLast: af.dLast, z: af.z, pe: af.pe, grabSeen: af.grabSeen, goneWhen: af.goneWhen }, pressed, flyingNow, latency, awards: awards.length, leak, toast: fl.toast, gain: fl.gain, flyLeft: fl.flyLeft }));
+      console.log('B flight', JSON.stringify({ af: { frames: af.frames, d0: af.d0, minD: af.minD, dLast: af.dLast, z: af.z, pe: af.pe, grabSeen: af.grabSeen, goneWhen: af.goneWhen }, pressed, midCue, latency, awards: awards.length, leak, toast: fl.toast, gain: fl.gain, flyLeft: fl.flyLeft, cue: { n: cue.n, mid: cue.mid ? cue.mid.length : 0, midLeak: cue.midLeak ? cue.midLeak.length : null, firstPop: cue.firstPop, popFromCatch: cue.popFromCatch, gainFromCatch: cue.gainFromCatch, basketFromCatch: cue.basketFromCatch, toastFromCatch: cue.toastFromCatch, flyLast: cue.flyLast } }));
       ok('B 올라탄 공을 누르는 순간(pointerdown) 잡았다 — 즉시 .is-flown', pressed === true, pressed);
-      ok('B 잡기 직후 DOM 에 .beagu-db-fly 가 있고 스크린샷을 찍었다(flyingNow)', flyingNow === true, flyingNow);
+      ok('B 비행 중간(t≈0.2s) 스크린샷 08: 비행 공은 떠 있고(flyingNow ' + midCue.fly + ' · ' + midCue.dt + 'ms) +1 팝·🧺 바구니·토스트 0건', midCue.fly === true && midCue.pop === false && midCue.basket === false && midCue.gainShow === false && midCue.toastShow === false && midCue.dt >= 150 && midCue.dt <= 360, midCue);
       ok('B 비행 공 z-index 2050 · pointer-events none · 위젯 FAB 중심으로 수렴(d0→minD 100px 이상 감소)', af.frames >= 3 && af.z[0] === '2050' && af.pe[0] === 'none' && af.d0 > 120 && af.converged, { frames: af.frames, d0: af.d0, minD: af.minD, z: af.z, pe: af.pe });
+      ok('B 도착 직후(t≥0.48s) 스크린샷 09: +1 팝·🧺 바구니 연출·토스트가 한꺼번에(잡은 뒤 ' + cue.popFromCatch + 'ms 팝 · ' + cue.gainFromCatch + 'ms 위젯 🧺 · ' + cue.basketFromCatch + 'ms 바구니 · ' + cue.toastFromCatch + 'ms 토스트)', cue.mid.length >= 3 && cue.midLeak.length === 0 && cue.popFromCatch >= 420 && cue.popFromCatch <= 700 && cue.gainFromCatch >= 420 && cue.gainFromCatch <= 700 && cue.basketFromCatch >= 420 && cue.basketFromCatch <= 700 && cue.toastFromCatch >= 420 && cue.toastFromCatch <= 700 && cue.firstPop >= cue.flyLast - 30 && cue.popFrame && cue.popFrame.basket && cue.popFrame.catchBalls >= 1 && cue.popFrame.catching && cue.popFrame.gainShow && cue.popFrame.gainText.includes('+ 1') && cue.popFrame.toastShow && cue.popFrame.toastText.includes('체류 배구공 +1'), cue);
       ok('B 비행 끝나면 제거 · FAB 채 가기 튕김 · 적립 즉시(비행 440ms 전송, ' + latency + 'ms) 1회', fl.flyLeft === false && af.goneWhen !== null && af.grabSeen === true && awards.length === 1 && latency < 300, { flyLeft: fl.flyLeft, goneWhen: af.goneWhen, grab: af.grabSeen, awards: awards.length, latency });
       ok('B 손을 떼며 생긴 click 이 아래 페이지로 새지 않음(0) · 토스트 +1 · console error 0', leak === 0 && fl.toast.includes('체류 배구공 +1') && errors.length === 0, { leak, toast: fl.toast, errors });
       await context.close();

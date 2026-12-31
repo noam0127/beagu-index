@@ -19,7 +19,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 let passed = 0;
 const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
 
-const KEY = '20270101-dwell2';
+const KEY = '20270101-dwell3';
 const TOUR_KEY = '20270101-tour2';
 const WIDGET_KEY = '20270101-v202244a';
 const SCRIPT = 'js/beagu-dwell-ball-v1.js';
@@ -55,7 +55,7 @@ const withWidget = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widg
   check('회원 세션 열쇠 두 가지(beagu-level-session-v1 · beagu-member-login-session-v2, 64hex)', js.includes("localStorage.getItem('beagu-level-session-v1') || localStorage.getItem('beagu-member-login-session-v2')") && js.includes('/^[a-f0-9]{64}$/'));
   check('결과 처리: awarded · daily_limit_reached(하루 12) · too_soon · 401 · 연결 끊김', js.includes('d.awarded === true') && js.includes("d.outcome === 'daily_limit_reached'") && js.includes("d.outcome === 'too_soon'") && js.includes('res.status === 401') && js.includes('연결이 잠시 끊겼어요'));
   check('EXP 0 표기: +1 🏐 (경험치 없음) 토스트 · 위젯 HUD 조용히 갱신', js.includes("'체류 배구공 +1 🏐 (경험치 없음)'") && js.includes('window.BeaguBollyWidget.syncPoints(false)'));
-  check('비회원: 연출은 그대로, 잡으면 회원증 로그인 안내(적립 없음)', js.includes("if (!token) {") && js.includes("회원번호로 로그인하면 체류 배구공을 모을 수 있어요 🏐") && js.includes("link: { href: 'member-card.html', label: '회원증에서 로그인' }"));
+  check('비회원: 연출은 그대로, 잡으면 회원증 로그인 안내(적립 없음)', js.includes("if (!token) return { kind: 'noauth' };") && js.includes("if (r.kind === 'noauth')") && js.includes("회원번호로 로그인하면 체류 배구공을 모을 수 있어요 🏐") && js.includes("link: { href: 'member-card.html', label: '회원증에서 로그인' }"));
 
   // 물리·시각
   check('SVG 배구공(원 + 패널 곡선) 버튼 44×44 · aria-label', js.includes('const BALL = 44;') && js.includes('<svg viewBox="0 0 48 48"') && js.includes("btn.setAttribute('aria-label', '체류 배구공 잡기 — 누르면 배구공 +1 (경험치 없음)')") && js.includes('.beagu-db-ball{position:fixed;left:0;top:0;width:44px;height:44px;'));
