@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <title>업데이트 관리 · 배구지수 관리자</title>
   <link rel="stylesheet" href="styles/beagu-admin-v1.css?v=20261120-review2">
-  <link rel="stylesheet" href="styles/beagu-admin-updates-v1.css?v=170">
+  <link rel="stylesheet" href="styles/beagu-admin-updates-v1.css?v=20261231-admin-rollback">
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
 </head>
@@ -41,8 +41,14 @@
         <a href="https://baeguindex.com/" target="_blank" rel="noopener noreferrer" class="release-site-link">실제 웹 열기 <span aria-hidden="true">↗</span></a>
         <div class="release-buttons">
           <button type="button" id="releaseProdApply" class="primary" disabled>실제 웹 적용</button>
-          <button type="button" id="releaseProdRollback" class="secondary" disabled>전 버전으로 되돌리기</button>
+          <button type="button" id="releaseProdRollback" class="secondary" disabled aria-describedby="releaseRollbackHint">전 버전으로 되돌리기</button>
         </div>
+        <div id="releaseRollbackPanel" class="release-rollback-panel" hidden>
+          <p class="eyebrow">되돌리기 대상 · 직전 운영 버전</p>
+          <p class="release-rollback-line"><strong id="releaseRollbackTargetVersion">—</strong><code id="releaseRollbackTargetSha">—</code></p>
+          <p id="releaseRollbackTargetDate" class="subtle">—</p>
+        </div>
+        <p id="releaseRollbackHint" class="subtle release-rollback-hint" aria-live="polite"></p>
       </article>
     </section>
     <section class="release-draft" aria-labelledby="releaseDraftHeading">
@@ -99,8 +105,44 @@
     <p class="release-caution">검증된 독립 커밋만 직접 적용할 수 있습니다. 배포 요청과 실제 완료는 구분하여 기록합니다.</p>
   </div>
 </main>
+<div id="rollbackModal" class="release-modal-backdrop" hidden>
+  <div class="release-modal" role="dialog" aria-modal="true" aria-labelledby="rollbackModalTitle" aria-describedby="rollbackModalDesc" tabindex="-1">
+    <div class="release-modal-head">
+      <div>
+        <p class="eyebrow">2단계 중 2단계 · 최종 확인</p>
+        <h2 id="rollbackModalTitle">실제 웹을 직전 버전으로 되돌리기</h2>
+      </div>
+      <button type="button" id="rollbackClose" class="release-modal-close" aria-label="되돌리기 확인 창 닫기">×</button>
+    </div>
+    <p id="rollbackModalDesc" class="release-modal-desc">아래 현재 버전과 되돌릴 대상을 확인한 뒤 최종 버튼을 눌러 주세요. 되돌리면 모든 방문자에게 적용됩니다.</p>
+    <div class="release-compare" aria-label="현재 실제 웹과 되돌릴 대상 비교">
+      <article class="release-compare-card">
+        <p class="eyebrow">현재 실제 웹</p>
+        <strong id="rollbackCurrentVersion">—</strong>
+        <code id="rollbackCurrentSha">—</code>
+        <p id="rollbackCurrentAt" class="subtle">—</p>
+      </article>
+      <span class="release-compare-arrow" aria-hidden="true">→</span>
+      <article class="release-compare-card release-compare-target">
+        <p class="eyebrow">되돌릴 대상 · 직전 버전</p>
+        <strong id="rollbackTargetVersion">—</strong>
+        <code id="rollbackTargetSha">—</code>
+        <p id="rollbackTargetAt" class="subtle">—</p>
+      </article>
+    </div>
+    <p id="rollbackTargetSummary" class="release-modal-summary" hidden></p>
+    <label for="rollbackReason">되돌리는 사유 (선택)</label>
+    <textarea id="rollbackReason" rows="3" maxlength="200" placeholder="예: 설문 링크 오류가 확인되어 직전 버전으로 되돌립니다."></textarea>
+    <p class="release-modal-note">되돌리기는 실제 웹에 바로 반영되며 되돌린 뒤에도 기록이 남습니다. 진행 중에는 창을 닫지 마세요.</p>
+    <p id="rollbackModalError" class="release-modal-error" role="alert" hidden></p>
+    <div class="release-modal-actions">
+      <button type="button" id="rollbackCancel" class="secondary">취소</button>
+      <button type="button" id="rollbackConfirm" class="release-danger">되돌리기</button>
+    </div>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
-<script defer src="js/beagu-admin-updates-v1.js?v=dispatch-auth-20261211"></script>
+<script defer src="js/beagu-admin-updates-v1.js?v=20261231-admin-rollback"></script>
 </body>
 </html>

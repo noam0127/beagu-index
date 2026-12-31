@@ -193,6 +193,7 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
   return respond({draft_sha:sha,version:candidate.version,summary:candidate.summary,changed_count:candidate.files.length,changed_files:candidate.files.slice(0,25)},200,origin);
  }
  let job:null|{action:string;target:string;to_sha:string|null;from_sha:string|null;version:string;summary:string;created_by:string}=null;
+ let rollbackReason="";
  if(action==="prod_quick_apply"){
   const sha=String(input.candidate_sha||"");
   // A single explicit owner approval; still use the same locked register/enqueue transitions.
@@ -223,8 +224,9 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
   const prev=recentRollbackTarget;
   if(!prev||!prev.from_sha||prev.from_sha===s.production_sha)
    return error("no_production_rollback",409,origin);
+  rollbackReason=(typeof input.reason==="string"?input.reason.replace(/[\u0000-\u001f\u007f]+/g," ").replace(/\s+/g," ").trim():"").slice(0,200);
   job={action,target:"production",from_sha:s.production_sha,to_sha:prev.from_sha,
-   version:"이전 운영 버전",summary:"관리자 요청에 따라 직전 운영 배포 복원",created_by:userId};
+   version:"이전 운영 버전",summary:rollbackReason?"관리자 요청에 따라 직전 운영 배포 복원 · 사유: "+rollbackReason:"관리자 요청에 따라 직전 운영 배포 복원",created_by:userId};
   if(input.expected_production_sha!==undefined&&(input.expected_production_sha!==s.production_sha||input.expected_rollback_sha!==prev.from_sha||input.confirmed_direct!==true))return error("direct_confirmation_required",409,origin);
   // Recover the exact restored version from the pinned historical manifest, not a generic label.
   try{const doc=await github("/contents/release-info.json?ref="+prev.from_sha);const meta=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(doc.content.replace(/\s/g,"")),ch=>ch.charCodeAt(0))));if(allowedVersion.test(meta.version))job.version=meta.version;}catch{/* Older pre-version history can lack metadata. */}
@@ -233,7 +235,7 @@ async function adminAction(input:Record<string,unknown>,userId:string,origin:str
  if(queued.error)return error(queued.error,409,origin);
  await db.from("beagu_admin_audit_events").insert({
   actor_user_id:userId,event_type:"site_release_"+(action==="prod_quick_apply"?"prod_direct_apply":action),outcome:"success",
-  details:{job_id:queued.id,target:job.target,from_sha:job.from_sha,to_sha:job.to_sha,version:job.version}
+  details:{job_id:queued.id,target:job.target,from_sha:job.from_sha,to_sha:job.to_sha,version:job.version,...(rollbackReason?{reason:rollbackReason}:{})}
  });
  const dispatch=await wakeDispatcher(queued.id,job.to_sha||'').catch(()=>"dispatch_unavailable");
  return respond({queued:true,job_id:queued.id,action,dispatch,service:"GitHub Actions"},202,origin);
