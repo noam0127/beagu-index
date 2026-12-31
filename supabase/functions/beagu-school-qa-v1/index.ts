@@ -15523,6 +15523,11 @@ async function finalizeAnswerText(input: AnswerTextInput): Promise<AnswerTextDon
       // 분모를 결정적으로 덧붙이던 #844-3·#857 부착을 제거한다(분모·유효 응답 학교 수는 템플릿에 그대로 병기).
       // 188회차 #2097 — 협의 반영·발언 지원 세 층은 윤문 결과에서도 누락을 허용하지 않는다(덧붙이거나 템플릿 폴백).
       let finalText = generated.text;
+      // 212회차 #2406 — 새해 연도 확인 문구(2027년 안내)와 2026년 대응 문항 안내는 윤문에서 빠지면 안 된다.
+      //   템플릿에 2027년 안내가 있는데 윤문 결과에 2027년이 없으면 템플릿을 그대로 내보낸다.
+      if (String(input.templateMessage ?? "").includes("2027년 조사 결과는 아직 공개되지 않았어요") && !finalText.includes("2027년")) {
+        return { message: input.templateMessage, answer_text_source: "template", answer_links: mergeAnswerLinks(baseLinks) };
+      }
       if (MEETING_VOICE_TOPIC_RE.test(String(input.question ?? ""))) {
         const ensured = ensureMeetingVoiceLayers(finalText, String(input.question ?? ""));
         const ep = meetingVoiceLayerPresence(ensured);

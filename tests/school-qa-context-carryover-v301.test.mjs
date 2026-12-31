@@ -3784,6 +3784,8 @@ test("v376 212회차 #2406 조사 참여 표식·공개 백분위 평균 반영 
   assert.ok(src.includes("function isSaturdayRankWithSidoQuestion(question: string): string | null {"));
   assert.ok(src.includes("async function buildSaturdayRankSidoAnswer2026(sidoShort: string)"));
   assert.ok(src.includes("vacation_work_2026_q12_guide"));
+  // 2027 연도 확인 문구는 윤문에서 빠지면 템플릿 폴백.
+  assert.ok(src.includes('String(input.templateMessage ?? "").includes("2027년 조사 결과는 아직 공개되지 않았어요") && !finalText.includes("2027년")'));
   assert.ok(src.includes("방학 중 교사 근무조·당번을 어떻게 운영합니까?"));
 
   const T1 = "2027-01-01T04:00:00+09:00";
