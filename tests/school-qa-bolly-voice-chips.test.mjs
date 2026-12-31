@@ -3334,7 +3334,7 @@ test("114회차 개별 학교 Lv.1 잠금: Lv.0 학교 문항·교직문화·분
   assert.ok(dm.includes("공개 정보(피드카드)"));
   assert.ok(dm.includes("| 학생 수 | 612명 (2024년 공시) |"));
   assert.ok(dm.includes("| 2025년 공개 배구지수 백분위 | 백분위 52.6% |"));
-  assert.ok(dm.includes("| 조사 참여 여부 | 2023년·2024년·2025년 공개 기록 있음 |"));
+  assert.ok(dm.includes("| 조사 참여 여부 | 2023년·2024년·2025년·2026년 공개 기록 있음 |"));
   assert.ok(dm.includes("개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"));
   assert.equal(dm.includes("역대 평균 배구지수"), false);
   assert.equal(dm.includes("교직관행 지수"), false);

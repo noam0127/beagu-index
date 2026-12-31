@@ -393,7 +393,7 @@ type QuestionLogEntry = {
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v301(2026-12-28).
 // 173회차 스테이지 경량화 — 후속 칩 행(rows)을 {id,label,question}으로 자르는 같은 보일러플레이트 301곳을 한 함수로 모은다(동작 동일).
 const chipRow = (prefix: string) => ([label, q2]: [string, string], i: number) => ({ id: `${prefix}_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) });
-const BOLLY_EDGE_VERSION = 375;
+const BOLLY_EDGE_VERSION = 376;
 const STAMP_1227 = " | 기준일: 2026-12-27 확인 | 출처: ";
 const STAMP_1228 = " | 기준일: 2026-12-28 확인 | 출처: ";
 const STAMP_1229 = " | 기준일: 2026-12-29 확인 | 출처: ";
@@ -14252,6 +14252,23 @@ function isSaturdayRankQuestion(question: string): boolean {
   return true;
 }
 
+// 212회차 #2406(P1) — 「부산 올해 토요근무 있는 학교 많은 지역은?」처럼 시도 이름과 「많은 지역·순위」가 섞인 문형은
+//   2025년 「토요일 방과후 근무」 폴백으로 보내지 않고 2026 Q27 시도 응답 비율 표로 보낸다(시도 이름이 있으면 그 시도의 2026 값·순위도 함께 짚는다).
+function isSaturdayRankWithSidoQuestion(question: string): string | null {
+  const q = String(question ?? "");
+  if (!SATURDAY_Q27_CONTEXT_RE.test(q)) return null;
+  if (/(?:방학|주말\s*출근)/.test(q)) return null;
+  if (!/(?:많은|많게|높은|높게|적은|적게|낮은|낮게|순위|상위|하위|1위|어디|어느\s*(?:지역|시도))/.test(q)) return null;
+  if (!/(?:지역|시도|시·도|곳)/.test(q)) return null;
+  const sidos = detectSaturdayQ27Sidos(q);
+  if (sidos.length !== 1) return null;
+  const yearInfo = detectQueryYear(q);
+  const year = yearInfo && typeof yearInfo.year === "number" ? yearInfo.year : null;
+  // 2025년(「토요일 방과후 근무」)은 기존 2025 경로, 2026년·2027년 이상(새해 「올해」 포함)만 이 경로.
+  if (year !== null && year !== 2026 && year < 2027) return null;
+  return sidos[0];
+}
+
 type SaturdaySidoCell = { short: string; noPct: number | null; noCount: number | null; yesPct: number | null; yesCount: number | null; nResp: number; nSchool: number };
 
 async function fetchSaturdayQ27SidoCells(): Promise<SaturdaySidoCell[] | null> {
@@ -14444,6 +14461,33 @@ async function buildSaturdayRankAnswer2026(): Promise<{ text: string; chips: Arr
       { id: "satrank_read", label: "배구지수는 어떻게 읽나요?", question: "배구지수는 어떻게 읽나요?" },
     ],
   };
+}
+
+// 212회차 #2406(P1) — 시도 이름이 섞인 「토요근무 많은 지역」 질문: 2026 Q27 시도 순위 표 + 그 시도의 2026 값·순위를 먼저 짚는다.
+async function buildSaturdayRankSidoAnswer2026(sidoShort: string): Promise<{ text: string; chips: Array<{ id: string; label: string; question: string }> } | null> {
+  const [rank, cells] = await Promise.all([buildSaturdayRankAnswer2026(), fetchSaturdayQ27SidoCells()]);
+  if (!rank || !cells || cells.length === 0) return null;
+  const ok = cells.filter((c) => c.yesPct !== null)
+    .sort((a, b) => ((b.yesPct ?? 0) - (a.yesPct ?? 0)) || (b.nResp - a.nResp) || a.short.localeCompare(b.short, "ko"));
+  const ranks: number[] = [];
+  for (let i = 0; i < ok.length; i += 1) {
+    if (i > 0 && Math.abs((ok[i].yesPct as number) - (ok[i - 1].yesPct as number)) < 0.05) ranks.push(ranks[i - 1]);
+    else ranks.push(i + 1);
+  }
+  const cell = cells.find((c) => c.short === sidoShort) ?? null;
+  const idx = ok.findIndex((c) => c.short === sidoShort);
+  const scopeWord = `${ok.length}개 시도`;
+  let lead: string;
+  if (idx >= 0 && cell && cell.yesPct !== null) {
+    const ties = ok.filter((c) => Math.abs((c.yesPct as number) - (cell.yesPct as number)) < 0.05).map((c) => c.short);
+    const tiePart = ties.length > 1 ? `(${ties.join("·")} 공동 ${ranks[idx]}위)` : "";
+    lead = `2026년 조사에서 ${sidoShort}의 「학교가 정한 토요일 근무가 있다」 응답은 ${cell.yesPct.toFixed(1)}%(${cell.yesCount ?? 0}명, 유효 응답 ${cell.nResp.toLocaleString("ko-KR")}명·집계 학교 ${cell.nSchool.toLocaleString("ko-KR")}개교)로 「있다」 응답 비율을 공개한 ${scopeWord} 가운데 ${ranks[idx]}위${tiePart}예요. 「많은 지역」을 물으셔서 시도별 2026년 조사 결과를 2025년과 섞지 않고 함께 정리해 드려요.`;
+  } else if (cell) {
+    lead = `2026년 조사에서 ${sidoShort}의 「학교가 정한 토요일 근무가 있다」 응답 비율은 공개된 값으로 확인되지 않아 순위에 넣지 않았어요 — 0%로 채우지 않고, 「없다」 비율에서 100%를 뺀 나머지로 「있다」를 바꿔 읽지도 않아요. 「많은 지역」을 물으셔서 확인된 시도의 2026년 조사 결과를 함께 정리해 드려요.`;
+  } else {
+    lead = `2026년 조사 지역 문항 표에서 ${sidoShort}의 토요일 근무 응답 값은 공개된 자료에서 확인되지 않았어요 — 없는 값을 추정하지 않아요. 확인된 시도의 2026년 조사 결과를 함께 정리해 드려요.`;
+  }
+  return { text: `${lead}\n\n${rank.text}`, chips: rank.chips };
 }
 
 // 206회차 #2352·#2354·#2356 — 토요근무 Q27 후속: 잔여 비율(100%−없다) 환산 금지 가드 + 2026 수치·2시도 비교 경로.
@@ -18580,12 +18624,30 @@ function detectParticipationOnlyQuestion(question: string): boolean {
   return true;
 }
 
-// 210회차 #2404(부수 관찰) — 공개된 조사 참여 기록 연도. 피드카드 「조사 참여 여부」와 「공개 백분위 평균」의 반영 연도가
-//   같은 공개 데이터 기준을 쓰도록 공개 백분위 평균과 같은 소스(beagu_home_feed_means_v1 → beagu_school_report_yearly PUBLISHED 폴백)의
-//   연도를 그대로 쓴다. 2026년 공개 승인 백분위가 있는 학교는 두 줄 모두 2026년을 포함한다.
+// 212회차 #2406(닷) — 「조사 참여 여부」와 「공개 백분위 평균」의 반영 연도는 원천이 다르다.
+//   · 조사 참여 기록(2023~2025년) — 공개 승인된 연도별 공개 기록(beagu_school_report_yearly PUBLISHED)에서 읽는다.
+//   · 조사 참여 기록(2026년) — 공개 참여 표식(public_valid_school_participation_v1)에서 따로 확인한다(participationYearsWith2026).
+//   · 공개 백분위 평균의 반영 연도 — 평균 원천(fetchLv0PublishedPercentileMean)만 쓴다.
+//   2026년 공개 참여 표식이 있어도 2026년 백분위가 평균에 없을 수 있고 그 반대일 수도 있다 — 한쪽에서 다른 쪽을 유추하지 않고,
+//   어느 쪽이 없는지 그 이유도 추정하지 않는다(210회차 #2404의 동일화를 되돌리고 원천을 다시 분리).
 async function fetchPublishedParticipationYears(schoolId: string): Promise<number[]> {
-  const meanPct = await fetchLv0PublishedPercentileMean(schoolId);
-  return meanPct ? meanPct.years : [];
+  try {
+    const params = new URLSearchParams();
+    params.set("select", "school_id,survey_year,percentile");
+    params.set("school_id", `eq.${schoolId}`);
+    params.set("publication_status", "eq.PUBLISHED");
+    params.set("percentile", "not.is.null");
+    const found = await serviceGetChecked<Array<{ survey_year: number; percentile: number | string | null }>>(`beagu_school_report_yearly?${params.toString()}`);
+    if (found.ok && Array.isArray(found.data)) {
+      const validYear = (r: { survey_year: number; percentile: number | string | null }) => {
+        const p = typeof r.percentile === "number" ? r.percentile
+          : (typeof r.percentile === "string" && r.percentile.trim() !== "" ? Number(r.percentile) : NaN);
+        return Number.isFinite(p) && p >= 0 && p <= 100;
+      };
+      return [...new Set(found.data.filter(validYear).map((r) => Number(r.survey_year)).filter((y) => [2023, 2024, 2025].includes(y)))].sort();
+    }
+  } catch (_) { /* 공개 기록 없음으로 둔다 */ }
+  return [];
 }
 
 // 151회차 #1574(닷 훈련 210) — 2026년 조사 참여 여부는 공개용 승인 참여 기록(beagu_home_cumulative_stats.survey_detail_v1.participation2026)에
@@ -18593,6 +18655,37 @@ async function fetchPublishedParticipationYears(schoolId: string): Promise<numbe
 //   미공개 원자료만으로 참여를 추정하지 않는다(응답 수·최소 인원·분모·역산 금지, 레벨 잠금·업셀 없음).
 const PARTICIPATION_2026_YES = "공개된 기록으로는 2026년 조사에 참여한 학교예요.";
 const PARTICIPATION_2026_UNKNOWN = "현재 공개된 기록에서 2026년 참여 여부를 확인할 수 없어요.";
+// 212회차 #2406(닷) — 2026년 공개 참여 표식 조회 실패는 「명단에 없음」과 다른 사실이라 문장을 나눈다.
+const PARTICIPATION_2026_ERROR = "2026년 조사 참여 기록을 불러오지 못해 지금은 참여 여부를 확인할 수 없어요 — 잠시 후 다시 확인해 주세요.";
+type Participation2026State = "yes" | "none" | "error";
+function participation2026StatusLine(state: Participation2026State): string {
+  return state === "yes" ? PARTICIPATION_2026_YES : state === "error" ? PARTICIPATION_2026_ERROR : PARTICIPATION_2026_UNKNOWN;
+}
+// 212회차 #2406 — 조사 참여 기록 목록 = 2023~2025년 공개 기록 + (공개 참여 표식이 있으면) 2026년.
+//   공개 백분위 평균의 반영 연도와는 원천이 달라, 2026년 참여 표식이 있어도 2026년 백분위가 평균에 없을 수 있다.
+function participationYearsWith2026(reportYears: number[], state: Participation2026State): number[] {
+  return state === "yes" ? [...new Set([...reportYears, 2026])].sort((a, b) => a - b) : reportYears.slice();
+}
+// 212회차 #2406 — 참여 기록과 평균 반영 연도의 원천 안내(이유 추정 금지).
+const PARTICIPATION_SOURCE_RULE = "2023·2024·2025년 조사 참여 기록은 공개 백분위가 승인된 해 기준이고, 2026년 조사 참여 기록은 공개 참여 기록으로 따로 확인해요.";
+const PARTICIPATION_MEAN_SOURCE_NOTE = "조사 참여 기록과 공개 백분위 평균은 서로 다른 공개 자료에서 와요 — 한쪽이 없다고 다른 쪽이 없다고 보지 않고, 왜 없는지는 추정하지 않아요.";
+// 212회차 #2406 — 2026년 두 사실(공개 참여 기록 / 공개 백분위 평균 반영)을 각각 설명한다.
+function participation2026FactsLine(state: Participation2026State, meanPct: Lv0PercentileMean): string {
+  const mean2026 = Boolean(meanPct && meanPct.years.includes(2026));
+  if (state === "yes") {
+    return mean2026
+      ? "2026년 공개 참여 기록이 있어요. 2026년 공개 백분위도 확인되어 공개 백분위 평균에 함께 반영됐어요."
+      : "2026년 공개 참여 기록이 있어요. 다만 2026년 백분위는 평균에 포함되지 않았어요.";
+  }
+  if (state === "error") {
+    return mean2026
+      ? "2026년 공개 백분위는 확인되어 평균에 함께 반영됐어요. 다만 2026년 공개 참여 기록을 불러오지 못해 참여 여부는 확인할 수 없어요."
+      : "2026년 공개 참여 기록을 불러오지 못해 참여 여부는 확인할 수 없어요. 2026년 백분위는 평균에 포함되지 않았어요.";
+  }
+  return mean2026
+    ? "2026년 공개 백분위는 확인되어 평균에 함께 반영됐어요. 다만 2026년 공개 참여 기록은 확인되지 않아요."
+    : "2026년 공개 참여 기록은 확인되지 않아요. 2026년 백분위도 평균에 포함되지 않았어요.";
+}
 // 151회차 #1575(뮤즈) — 「참여 기록이 없는 해는 참여하지 않았다는 뜻인가요?」 답변 규칙(세 경우 구분·그해 학교 사정 추정 금지).
 const PARTICIPATION_NO_RECORD_RULE = _ZS[1291];
 async function fetchPublicParticipation2026Ids(): Promise<Set<string> | null> {
@@ -18612,10 +18705,14 @@ async function fetchPublicParticipation2026Ids(): Promise<Set<string> | null> {
     return new Set(p.schoolIds.filter((v: unknown): v is string => typeof v === "string"));
   } catch (_) { return null; }
 }
-// 공개 승인 참여 명단에 있으면 true, 없거나 조회 실패면 false — 둘 다 같은 안내 문장으로 답한다.
-async function hasPublicParticipation2026(schoolId: string): Promise<boolean> {
+// 212회차 #2406 — 2026년 공개 참여 표식은 yes(명단에 있음) / none(명단에 없음) / error(조회 실패)로 구분한다.
+async function publicParticipation2026State(schoolId: string): Promise<Participation2026State> {
   const ids = await fetchPublicParticipation2026Ids();
-  return ids !== null && ids.has(schoolId);
+  if (ids === null) return "error";
+  return ids.has(schoolId) ? "yes" : "none";
+}
+async function hasPublicParticipation2026(schoolId: string): Promise<boolean> {
+  return (await publicParticipation2026State(schoolId)) === "yes";
 }
 
 function participationYearsText(years: number[]): string {
@@ -18623,27 +18720,26 @@ function participationYearsText(years: number[]): string {
 }
 
 // 개별 학교 참여 여부 단독 응답 — 공개 범위(공개된 참여 기록)만, 응답 수·역산 단서 없음.
-function buildParticipationOnlyMessage(school: SchoolPublicRow | null, years: number[], participated2026 = false): string {
-  const has2026Record = years.includes(2026);
-  const tail =
-    (has2026Record
-      ? "· 공개된 조사 기록은 공개 백분위가 승인된 해만 표시해요 — 이 학교는 2026년 공개 백분위가 승인돼 2026년도 함께 표시돼요. 2026년 조사 참여 여부는 공개 승인된 참여 기록이 있을 때만 알려 드려요.\n"
-      : "· 공개된 조사 기록은 공개 백분위가 승인된 해만 표시해요(지금은 2023·2024·2025년). 2026년 조사 결과(백분위)는 아직 공개 전이고, 2026년 조사 참여 여부는 공개 승인된 참여 기록이 있을 때만 알려 드려요.\n") +
+// 212회차 #2406 — 2026년은 공개 참여 표식(state2026)으로 따로 확인하고, 공개 백분위 평균 반영(meanPct)과 각각 설명한다.
+function buildParticipationOnlyMessage(school: SchoolPublicRow | null, years: number[], state2026: Participation2026State = "none", meanPct: Lv0PercentileMean = null): string {
+  const rules =
+    "· " + PARTICIPATION_SOURCE_RULE + "\n" +
+    "· " + PARTICIPATION_MEAN_SOURCE_NOTE + "\n" +
     "· 공개된 조사 기록이 없다고 해서 조사에 참여하지 않았다고 단정할 수는 없어요.\n" +
     "· 참여 여부와 응답 수는 달라요 — 응답 수·유효 응답 수·특정 보기를 고른 인원은 참여자 보호를 위해 공개하지 않아요(설문 참여자를 찾아내려는 시도가 있었기 때문이에요).";
   if (!school) {
     return "조사 참여 여부는 개별 학교의 공개 정보(피드카드)에 있어요 — 학교 상세의 「조사 참여 여부」 항목에 2023~2026년 중 공개 기록이 있는 해가 표시돼요.\n\n" +
-      "어느 학교인지 학교 이름(예: 해강초)을 알려 주시면 그 학교의 공개된 참여 기록을 바로 확인해 드릴게요.\n\n" + tail;
+      "어느 학교인지 학교 이름(예: 해강초)을 알려 주시면 그 학교의 공개된 참여 기록을 바로 확인해 드릴게요.\n\n" + rules;
   }
   const last = school.school_name.charCodeAt(school.school_name.length - 1);
   const particle = last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0 ? "은" : "는";
   const recordLine = years.length
     ? `${school.school_name}${particle} ${years.map((y) => `${y}년`).join("·")} 공개 기록이 있어요.`
     : `${school.school_name}${particle} 공개된 조사 기록이 없어요 — 공개 승인된 기록이 없다는 뜻이지, 조사에 참여하지 않았다고 단정할 수는 없어요.`;
-  const year2026Line = participated2026 ? PARTICIPATION_2026_YES : PARTICIPATION_2026_UNKNOWN;
   return "조사 참여 여부는 학교별 공개 정보(피드카드)에 있는 항목이에요.\n\n" +
     "| 학교 | 공개된 조사 참여 기록 |\n| --- | --- |\n| " + school.school_name + " | " + participationYearsText(years) + " |\n\n" +
-    recordLine + " 2026년 조사 참여 여부 — " + year2026Line + "\n\n" + tail;
+    recordLine + " 2026년 조사 참여 여부 — " + participation2026StatusLine(state2026) + "\n\n" +
+    participation2026FactsLine(state2026, meanPct) + "\n\n" + rules;
 }
 
 // 150회차 #1564(닷 훈련 209) — 조사 참여 여부·응답 수 질문 공통 문장.
@@ -18653,22 +18749,19 @@ function buildParticipationStatusAnswer(
   school: SchoolPublicRow,
   years: number[],
   question: string,
-  opts: { responseCountAsk?: boolean; participated2026?: boolean } = {},
+  opts: { responseCountAsk?: boolean; state2026?: Participation2026State; meanPct?: Lv0PercentileMean } = {},
 ): string {
   const yearMatch = question.match(/(20(?:23|24|25|26))\s*년/u);
   const askedYear = yearMatch ? Number(yearMatch[1]) : null;
-  // 151회차 #1574(닷 훈련 210) — 2026년 참여 여부는 공개 승인 참여 기록이 있을 때만「공개된 기록으로는 2026년 조사에 참여한 학교예요.」,
-  //   없거나 조회 실패면「현재 공개된 기록에서 2026년 참여 여부를 확인할 수 없어요.」로 구분한다(4상태 동일 문장).
-  const p2026 = opts.participated2026 === true;
-  const line2026 = p2026 ? PARTICIPATION_2026_YES : PARTICIPATION_2026_UNKNOWN;
-  const has2026Record = years.includes(2026);
+  // 212회차 #2406 — 2026년 참여 여부는 공개 참여 표식(state2026: yes/none/error)으로 따로 확인하고,
+  //   2026년 백분위가 공개 백분위 평균에 반영됐는지는 평균 원천(meanPct)만으로 각각 설명한다.
+  const state2026: Participation2026State = opts.state2026 ?? "none";
+  const meanPct = opts.meanPct ?? null;
+  const line2026 = participation2026StatusLine(state2026);
   const statusLine =
-    "조사 참여 여부(공개 정보) — " + school.school_name + ": " + participationYearsText(years) +
-    (has2026Record
-      ? ". 공개된 조사 기록은 공개 백분위가 승인된 해만 표시해요 — 이 학교는 2026년 공개 백분위가 승인돼 2026년도 함께 표시돼요."
-      : ". 공개된 조사 기록은 공개 백분위가 승인된 해만 표시해요(지금은 2023·2024·2025년).") +
-    (askedYear === 2026 ? "" : " " + line2026) +
-    (has2026Record ? " 2026년 문항별 조사 결과는 아직 공개 전이에요." : " 2026년 조사 결과(백분위)는 아직 공개 전이에요.") +
+    "조사 참여 여부(공개 정보) — " + school.school_name + ": " + participationYearsText(years) + ". " +
+    PARTICIPATION_SOURCE_RULE + " " + participation2026FactsLine(state2026, meanPct) + " " + PARTICIPATION_MEAN_SOURCE_NOTE +
+    " 2026년 문항별 조사 결과는 아직 공개 전이에요." +
     (years.length ? "" : " 공개된 조사 기록이 없다고 조사에 참여하지 않았다고 단정할 수는 없어요.") +
     " 응답 수·유효 응답 수·특정 보기를 고른 인원은 참여자 보호를 위해 공개하지 않아요.";
   let direct = "";
@@ -18724,8 +18817,11 @@ async function buildLv0FeedCardPublicBlock(school: SchoolPublicRow): Promise<str
     const raw = found.ok && Array.isArray(found.data) ? found.data[0]?.beagu_percentile_2025 : null;
     percentile2025 = typeof raw === "number" && Number.isFinite(raw) && raw >= 0 && raw <= 100 ? raw : null;
   } catch (_) { percentile2025 = null; }
-  // 연도별 조사 참여 여부 — 공개된 조사 기록(공개 백분위가 있는 해, PUBLISHED)만 밝힌다(148회차 헬퍼로 일원화).
-  const recordYears: number[] = await fetchPublishedParticipationYears(school.school_id);
+  // 212회차 #2406 — 조사 참여 기록은 독립 원천(2023~2025년 공개 기록 + 2026년 공개 참여 표식)에서 읽고,
+  //   공개 백분위 평균의 반영 연도는 평균 원천만 쓴다. 두 줄을 서로 맞추려고 한쪽에서 다른 쪽을 유추하지 않는다.
+  const recordYearsBase: number[] = await fetchPublishedParticipationYears(school.school_id);
+  const state2026 = await publicParticipation2026State(school.school_id);
+  const recordYears: number[] = participationYearsWith2026(recordYearsBase, state2026);
 
   const lines: string[] = [];
   lines.push("공개 정보(피드카드)");
@@ -18742,15 +18838,17 @@ async function buildLv0FeedCardPublicBlock(school: SchoolPublicRow): Promise<str
   lines.push("");
   const pct2026Public = Boolean(meanPct && meanPct.years.includes(2026));
   if (percentile2025 === null) {
-    lines.push(`2025년 공개 배구지수 백분위는 공개된 값이 없어요 — 0점이나 낮은 점수가 아니에요. 2026년 백분위는 ${pct2026Public ? "공개된 값이 확인돼요" : "아직 공개 전이에요"}.`);
+    lines.push(`2025년 공개 배구지수 백분위는 공개된 값이 없어요 — 0점이나 낮은 점수가 아니에요. 2026년 백분위는 ${pct2026Public ? "공개된 값이 확인돼요" : "공개된 값이 확인되지 않아요"}.`);
   } else {
-    lines.push(`2025년 공개 배구지수 백분위는 2025년 조사 비교집단 안에서의 상대 위치예요 — 높을수록 교사 부담이 상대적으로 크다는 방향으로 읽고, 점수·순위가 아니에요. 2026년 백분위는 ${pct2026Public ? "공개된 값이 확인돼요" : "아직 공개 전이에요"}.`);
+    lines.push(`2025년 공개 배구지수 백분위는 2025년 조사 비교집단 안에서의 상대 위치예요 — 높을수록 교사 부담이 상대적으로 크다는 방향으로 읽고, 점수·순위가 아니에요. 2026년 백분위는 ${pct2026Public ? "공개된 값이 확인돼요" : "공개된 값이 확인되지 않아요"}.`);
   }
   if (meanPct) {
     lines.push(`공개 백분위 평균은 공개된 연도별 백분위를 같은 비중으로 평균한 값이에요(홈 피드카드와 같은 값 — 반영 연도: ${publicPercentileYearsLabel(meanPct.years)}). ${pct2026Public ? "2026년 공개 백분위도 확인되어 함께 반영됐어요." : "2026년은 공개된 백분위가 확인되지 않아 반영 연도에 들어가지 않았어요 — 0으로 더하지 않아요."} 연도별 추세·변화는 Lv.1에서 확인할 수 있어요.`);
   } else {
     lines.push("공개 백분위 평균은 공개된 연도별 백분위가 없어 확인된 값이 없어요 — 0점이나 낮은 점수가 아니에요.");
   }
+  // 212회차 #2406 — 2026년 공개 참여 기록과 2026년 백분위 평균 반영은 서로 다른 사실이라 각각 설명한다.
+  lines.push(`${participation2026FactsLine(state2026, meanPct)} ${PARTICIPATION_MEAN_SOURCE_NOTE}`);
   if (!anyFact && percentile2025 === null && recordYears.length === 0) {
     lines.push("이 학교는 공개된 피드카드 정보가 아직 확인되지 않았어요.");
   }
@@ -18883,11 +18981,14 @@ async function answerSchoolQuery(input: SchoolAnswerInput): Promise<Response> {
       || (PARTICIPATION_STATUS_ASK_RE.test(question) && /(?:몇\s*(?:명|사람|건)|인원)/u.test(question));
     const participationAsk = detectParticipationOnlyQuestion(question) || (responseCountAsk && PARTICIPATION_STATUS_ASK_RE.test(question));
     if (participationAsk || responseCountAsk) {
-      const partYears = participationAsk ? await fetchPublishedParticipationYears(school.school_id) : [];
-      const part2026 = participationAsk ? await hasPublicParticipation2026(school.school_id) : false;
+      const partState2026: Participation2026State = participationAsk ? await publicParticipation2026State(school.school_id) : "none";
+      const partYears = participationAsk
+        ? participationYearsWith2026(await fetchPublishedParticipationYears(school.school_id), partState2026)
+        : [];
+      const partMeanPct = participationAsk ? await fetchLv0PublishedPercentileMean(school.school_id) : null;
       const shortName = school.school_name.replace(/초등학교$/, "초");
       const partMsg = participationAsk
-        ? buildParticipationStatusAnswer(school, partYears, question, { responseCountAsk, participated2026: part2026 })
+        ? buildParticipationStatusAnswer(school, partYears, question, { responseCountAsk, state2026: partState2026, meanPct: partMeanPct })
         : RESPONSE_COUNT_PRIVACY_RULE + "\n\n" +
           `조사 참여 여부는 공개 정보(피드카드)의 「조사 참여 여부」 항목에서 확인할 수 있어요. 「${shortName} 2025년 조사 참여했어요?」처럼 물어 주시면 공개된 참여 기록을 바로 안내해 드려요.`;
       logEvent("answered_school_participation");
@@ -29396,8 +29497,8 @@ function isNoResultNonParticipationQuestion(question: string): boolean {
 function buildNoResultNonParticipationReply(
   school: SchoolPublicRow | null,
   years: number[],
-  participated2026: boolean,
-  opts: { yearAsked?: number | null } = {},
+  state2026: Participation2026State = "none",
+  opts: { yearAsked?: number | null; meanPct?: Lv0PercentileMean } = {},
 ): string {
   const lines: string[] = [NO_RESULT_NONPARTICIPATION_LEAD, ""];
   if (school) {
@@ -29406,12 +29507,13 @@ function buildNoResultNonParticipationReply(
     const recordLine = years.length > 0
       ? `${school.school_name}${particle} ${years.map((y) => `${y}년`).join("·")} 공개 기록이 있어요.`
       : `${school.school_name}${particle} 공개된 조사 기록이 없어요 — 공개 승인된 기록이 없다는 뜻이지, 조사에 참여하지 않았다고 단정할 수는 없어요.`;
-    const year2026Line = participated2026 ? PARTICIPATION_2026_YES : PARTICIPATION_2026_UNKNOWN;
     lines.push("| 학교 | 공개된 조사 참여 기록 |");
     lines.push("| --- | --- |");
     lines.push(`| ${school.school_name} | ${participationYearsText(years)} |`);
     lines.push("");
-    lines.push(recordLine + " 2026년 조사 참여 여부 — " + year2026Line);
+    lines.push(recordLine + " 2026년 조사 참여 여부 — " + participation2026StatusLine(state2026));
+    // 212회차 #2406 — 2026년 공개 참여 기록과 2026년 백분위 평균 반영은 서로 다른 사실이라 각각 설명한다.
+    lines.push("\n· " + participation2026FactsLine(state2026, opts.meanPct ?? null) + " " + PARTICIPATION_MEAN_SOURCE_NOTE);
   } else {
     lines.push("공개된 조사 참여 기록은 학교 리포트·피드카드의 「조사 참여 여부」 항목에서 연도별로 확인할 수 있어요. 학교 이름(예: 해강초)을 알려 주시면 그 학교의 공개된 기록을 바로 확인해 드릴게요.");
   }
@@ -29421,7 +29523,7 @@ function buildNoResultNonParticipationReply(
   if (opts.yearAsked === 2026) {
     lines.push("· 2026년 결과는 아직 공개 전이라 학교 검색에 보이지 않아요 — 참여 여부와 관계없이 아직 볼 수 없는 해예요.");
   }
-  lines.push("· 2026년 조사 결과는 아직 공개 전이에요. 지금 공개된 2026년 자료는 시·도·전국 2026년 분야별 지수 8종과 시·도 2026년 문항 응답 집계(48문항)예요. 2026년 조사 참여 여부는 공개 승인된 참여 기록이 있을 때만 알려 드려요.");
+  lines.push("· 2026년 학교별 문항 조사 결과는 아직 공개 전이에요. 지금 공개된 2026년 자료는 시·도·전국 2026년 분야별 지수 8종, 시·도 2026년 문항 응답 집계(48문항), 공개 승인이 확인된 학교의 2026년 공개 백분위예요. 2026년 조사 참여 여부는 공개 승인된 참여 기록이 있을 때만 알려 드려요.");
   lines.push("· 응답 수(몇 명이 참여했는지)는 응답자 보호를 위해 공개하지 않아요.");
   lines.push("");
   lines.push("아직 참여하지 않았다면 「2026 조사 참여 안내」에서 참여 방법을 확인할 수 있어요.");
@@ -32460,11 +32562,14 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       const noResLookup = await findSchoolsWithHintForRequest(caller, noResAsk.schoolQuery, detectSidoName(question), null, question);
       if (noResLookup.kind === "found") noResSchool = noResLookup.school;
     }
-    const noResYears = noResSchool ? await fetchPublishedParticipationYears(noResSchool.school_id) : [];
-    const noRes2026 = noResSchool ? await hasPublicParticipation2026(noResSchool.school_id) : false;
+    const noResState2026: Participation2026State = noResSchool ? await publicParticipation2026State(noResSchool.school_id) : "none";
+    const noResYears = noResSchool
+      ? participationYearsWith2026(await fetchPublishedParticipationYears(noResSchool.school_id), noResState2026)
+      : [];
+    const noResMeanPct = noResSchool ? await fetchLv0PublishedPercentileMean(noResSchool.school_id) : null;
     const noResYearInfo = detectQueryYear(question) as { year?: number | null } | null;
     const noResYearAsked = noResYearInfo && typeof noResYearInfo.year === "number" ? noResYearInfo.year : null;
-    const noResText = buildNoResultNonParticipationReply(noResSchool, noResYears, noRes2026, { yearAsked: noResYearAsked });
+    const noResText = buildNoResultNonParticipationReply(noResSchool, noResYears, noResState2026, { yearAsked: noResYearAsked, meanPct: noResMeanPct });
     const noResChips: Array<{ id: string; label: string; question: string }> = [];
     if (noResSchool) {
       noResChips.push({ id: "nores_1", label: `${noResSchool.school_name} 참여 여부 보기`, question: `${noResSchool.school_name} 조사 참여했어?` });
@@ -32699,6 +32804,36 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       limit: dailyLimit,
       resets_at: satYearUsage?.resets_at ?? null,
     });
+  }
+  // 212회차 #2406(P1) — 시도 이름 + 「많은 지역·순위」가 섞인 토요근무 질문(「부산 올해 토요근무 있는 학교 많은 지역은?」)은
+  //   2025년 「토요일 방과후 근무」 폴백 대신 2026 Q27 시도 응답 비율 표(+지정 시도 순위)로 답한다.
+  const satRankSido = isSaturdayRankWithSidoQuestion(question);
+  if (satRankSido) {
+    const satRankSidoRes = await buildSaturdayRankSidoAnswer2026(satRankSido);
+    if (satRankSidoRes) {
+      const satRankSidoUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+      logEvent("saturday_rank_with_sido_2026");
+      await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+      const satRankSidoYearInfo = detectQueryYear(question) as { year?: number | null; relative?: string | null } | null;
+      const satRankSidoText = withFutureSurveyYearLead(satRankSidoYearInfo?.year ?? null, satRankSidoYearInfo?.relative ?? null, satRankSidoRes.text);
+      return jsonResponse(200, {
+        status: "service_answer",
+        intent: "region_stats",
+        title: "토요근무 있는 학교가 많은 시도(2026년 조사)",
+        answer: satRankSidoText,
+        message: satRankSidoText,
+        assistant_reply: satRankSidoText,
+        reply_source: "fixed",
+        answer_text_source: "template",
+        answer_links: buildSiteAnswerLinks({ intent: "region_stats", question }),
+        follow_ups: satRankSidoRes.chips,
+        ...basePayload,
+        ai_level: aiLevel,
+        remaining: satRankSidoUsage?.remaining ?? null,
+        limit: dailyLimit,
+        resets_at: satRankSidoUsage?.resets_at ?? null,
+      });
+    }
   }
   // 204회차 — 2026 Q27 「학교가 정한 토요일 근무가 있다」가 많은 시도 순위(전국 순위 경로 #2244와 주제가 겹치지 않는다).
   if (isSaturdayRankQuestion(question)) {
@@ -33345,13 +33480,16 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
   //   가정형 참여 질문을 Q&A 안내 범위 고지로 떨어뜨리지 않고, 공개 기록에 없다는 것만으로 미참여가 아니며
   //   참여 기록(표시 있음/없음)과 문항별 결과(공개/잠금/공개 전)가 서로 다른 층위라는 원칙으로 직접 답한다.
   //   사유 갈래(공개 승인·반영 시점·표시 기준 등)는 단정하지 않는다 — 전 레벨 같은 문장, 업셀 없음, 응답 수 단서 없음.
+  // 212회차 #2406 — 참여 기록 원천 규칙을 새 원칙(참여 기록과 백분위 평균 반영 연도 분리)으로 갱신.
+  const PARTICIPATION_RECORD_LAYERS_V2 =
+    PARTICIPATION_SOURCE_RULE + " 2026년 공개 백분위가 공개 백분위 평균에 들어갔는지는 그 평균의 반영 연도로 따로 확인해요 — 2026년 공개 참여 기록이 있다고 2026년 백분위가 평균에 있다고 보지 않고, 그 반대도 보지 않아요. 공개 승인·반영 시점이나 표시 기준처럼 기록에 보이지 않는 이유는 여러 갈래일 수 있어서, 공개 기록만으로는 확인할 수 없어요.\n\n";
   const PARTICIPATION_HYPOTHETICAL_RE = /(?:참여|응답|설문|조사)[^.?!\n]{0,10}(?:했는데|했지만|했어요|했고|했거나|했을|하셨|[를을]\s*했|한\s*(?:데|건데|학교인데|학교인\s*데))[^.?!\n]{0,28}(?:공개\s*기록|참여\s*기록|조사\s*기록|기록|명단|목록)[^.?!\n]{0,16}(?:에\s*)?(?:없|안\s*보|안\s*나|빠져|빠지|누락)/u;
   const PARTICIPATION_HYPOTHETICAL_EXCLUDE_RE = /(?:비율|참여율|몇\s*%|퍼센트|백분위\s*알려|명단\s*(?:알려|보여|전체)|목록\s*(?:알려|보여)|순위|통계\s*표|응답\s*(?:수|자\s*수|인원|건수)|유효\s*응답|몇\s*명|몇\s*건|역산|참여\s*(?:방법|하는\s*법|하려면|하고\s*싶|해야))/u;
   if (!rule.ok && PARTICIPATION_HYPOTHETICAL_RE.test(question) && !PARTICIPATION_HYPOTHETICAL_EXCLUDE_RE.test(question)) {
     const hypUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
     const hypText =
       "공개 기록에 없다는 것만으로 참여하지 않았다는 뜻은 아니에요.\n\n" +
-      _ZS[1310] +
+      PARTICIPATION_RECORD_LAYERS_V2 +
       _ZS[1311] +
       "기록이 없다는 이유만으로 그해 조사에 참여하지 않았다고 단정하지 않고, 그해 학교 사정도 추정하지 않아요.";
     logEvent("participation_hypothetical");
@@ -33418,9 +33556,12 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     } else if (contextSchoolRow && SCHOOL_FOLLOWUP_PRONOUN_RE.test(question)) {
       partFound = contextSchoolRow;
     }
-    const partYears = partFound ? await fetchPublishedParticipationYears(partFound.school_id) : [];
-    const part2026 = partFound ? await hasPublicParticipation2026(partFound.school_id) : false;
-    let partText = buildParticipationOnlyMessage(partFound, partYears, part2026);
+    const partOnlyState2026: Participation2026State = partFound ? await publicParticipation2026State(partFound.school_id) : "none";
+    const partYears = partFound
+      ? participationYearsWith2026(await fetchPublishedParticipationYears(partFound.school_id), partOnlyState2026)
+      : [];
+    const partOnlyMeanPct = partFound ? await fetchLv0PublishedPercentileMean(partFound.school_id) : null;
+    let partText = buildParticipationOnlyMessage(partFound, partYears, partOnlyState2026, partOnlyMeanPct);
     if (partAsk.ok && !partFound) {
       partText = "그 이름으로는 초등학교를 찾지 못했어요 — 정식 학교명을 알려 주시면 공개된 조사 참여 기록을 바로 확인해 드릴게요.\n\n" + partText;
     }
@@ -33482,9 +33623,10 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     const followUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
     let followMsg = RESPONSE_COUNT_PRIVACY_RULE;
     if (contextSchoolRow) {
-      const followYears = await fetchPublishedParticipationYears(contextSchoolRow.school_id);
-      const follow2026 = await hasPublicParticipation2026(contextSchoolRow.school_id);
-      followMsg += "\n\n" + buildParticipationStatusAnswer(contextSchoolRow, followYears, previousForPrompt, { participated2026: follow2026 });
+      const followState2026 = await publicParticipation2026State(contextSchoolRow.school_id);
+      const followYears = participationYearsWith2026(await fetchPublishedParticipationYears(contextSchoolRow.school_id), followState2026);
+      const followMeanPct = await fetchLv0PublishedPercentileMean(contextSchoolRow.school_id);
+      followMsg += "\n\n" + buildParticipationStatusAnswer(contextSchoolRow, followYears, previousForPrompt, { state2026: followState2026, meanPct: followMeanPct });
     }
     logEvent("response_count_followup");
     await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
@@ -34117,6 +34259,58 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       // 48문항(시군구·교육지원청은 Lv.1 이상) 공개 집계가 있다. 지역이 빠진 질문은 「공개 전」으로 닫지 않고
       // 어느 시·도(또는 시·군·구)인지 되묻거나 2026 공개 범위 안내로 잇는다.
       const isSatWorkPending = item.key === "saturday_work";
+      const isVacationWorkPending = item.key === "vacation_work";
+      if (isVacationWorkPending) {
+        // 212회차 #2406(P1) — 「방학 중 근무」는 2026년 조사에서 「방학 중 교사 근무조·당번을 어떻게 운영합니까?」(Q12)로 물었다.
+        //   실제 문항·공개 표가 확인되어(시·도·전국, 순서형 평균·가장 가까운 보기) 2026 Q12로 잇는다. 2025년 문항과는 잇지 않는다.
+        const vacUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+        let natLine = "";
+        try {
+          const vacRes = await serviceGetChecked<Region2026QuestionRow[]>(
+            "beagu_region_2026_question_v1?select=region_key,question_id,question_title,row_idx,measure_kind,n_responses,n_schools,mean_value,mean_label,scale&region_key=eq.national&question_id=eq.Q12&row_idx=eq.-1&limit=1",
+          );
+          const vr = vacRes.ok && Array.isArray(vacRes.data) ? vacRes.data[0] : null;
+          if (vr && typeof vr.mean_label === "string" && vr.mean_label.trim()) {
+            const mv = region2026Num(vr.mean_value);
+            const sc = region2026Num(vr.scale);
+            natLine = `2026년 전국 응답 경향은 「${vr.mean_label}」이에요` +
+              (mv !== null && sc !== null ? `(보기 번호 평균 ${mv.toFixed(2)} / ${sc})` : "") +
+              (region2026Num(vr.n_responses) !== null ? `, 유효 응답 ${(region2026Num(vr.n_responses) as number).toLocaleString("ko-KR")}건` : "") +
+              (region2026Num(vr.n_schools) !== null ? `·집계 학교 ${(region2026Num(vr.n_schools) as number).toLocaleString("ko-KR")}개교` : "") +
+              ` 기준이에요. 「가장 가까운 보기」는 평균에 가장 가까운 보기이고, 보기 번호의 차이를 실제 시간·근무 일수의 차이로 환산하지 않아요.`;
+          }
+        } catch (_) { /* 전국 행을 못 읽으면 문항 안내만 한다 */ }
+        const vacText = [
+          "「방학 중 근무」는 2026년 조사에서 「방학 중 교사 근무조·당번을 어떻게 운영합니까?」 문항으로 물었어요(2026년 조사는 48개 문항이고, 문항 이름이 2025년과 달라진 경우가 있어요).",
+          ...(natLine ? [natLine] : []),
+          "어느 시·도의 2026년 값이 궁금하신가요? 「2026년 서울 방학 중 교사 근무조·당번 운영 알려줘」처럼 지역을 함께 적어 주시면 그 시도의 2026년 공개 값(보기 번호 평균·가장 가까운 보기·유효 응답·집계 학교, 전국 행 포함)으로 안내해 드려요. 시·도 단위는 누구나, 시·군·구(교육지원청) 단위는 Lv.1부터 볼 수 있어요.",
+          "2025년 「방학 중 근무」와 2026년 「방학 중 교사 근무조·당번을 어떻게 운영합니까?」는 문항 이름과 선택지가 달라 2025년 결과와 2026년 결과를 같은 비율로 잇거나 증감으로 읽지 않아요. 2025년 결과는 「2025년 서울 방학 중 근무 비율 알려줘」처럼 지역을 함께 물어 주시면 안내해 드려요.",
+        ].join("\n\n");
+        logEvent("vacation_work_2026_q12_guide");
+        await recordQuestion(caller, { question, outcome: "service_answer", matchedBy, aiLevel });
+        return jsonResponse(200, {
+          status: "service_answer",
+          intent: "service_faq",
+          title: "방학 중 근무 2026년 문항 — 근무조·당번 운영",
+          answer: vacText,
+          message: vacText,
+          assistant_reply: vacText,
+          reply_source: "fixed",
+          answer_text_source: "template",
+          answer_links: buildSiteAnswerLinks({ intent: "service_faq", question }),
+          follow_ups: [
+            { id: "vac_q12_seoul", label: "2026년 서울 근무조·당번 운영", question: "2026년 서울 방학 중 교사 근무조·당번 운영 알려줘" },
+            { id: "vac_q12_busan", label: "2026년 부산 근무조·당번 운영", question: "2026년 부산 방학 중 교사 근무조·당번 운영 알려줘" },
+            { id: "vac_2025_seoul", label: "2025년 서울 방학 중 근무 비율", question: "2025년 서울 방학 중 근무 비율 알려줘" },
+          ],
+          question_key: item.key,
+          ...basePayload,
+          ai_level: aiLevel,
+          remaining: vacUsage?.remaining ?? null,
+          limit: dailyLimit,
+          resets_at: vacUsage?.resets_at ?? null,
+        });
+      }
       const msg = isSatWorkPending
         ? `「토요근무」는 2026년 조사에서 「다음 업무·복무 관행이 있습니까?」 문항의 「학교가 정한 토요일 근무가 있다」 항목으로 물었어요. 2026년 지역 문항 표가 시·도 지역 단위로 공개되어 있고, 개별 학교 문항 결과는 아직 공개 전이에요.\n\n` +
           `어느 시·도의 2026년 값이 궁금하신가요? 「2026년 서울 토요근무 비율 알려줘」처럼 지역을 함께 적어 주시면 그 시도의 2026년 공개 값(없다·있다 비율, 유효 응답, 집계 학교)으로 바로 안내해 드릴게요. 시·도 단위는 누구나, 시·군·구(교육지원청) 단위는 Lv.1부터 볼 수 있어요.\n\n` +
@@ -34256,11 +34450,15 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
     if (latestApprovedYear && year > latestApprovedYear) {
       // 211회차 #2406(P0) — 2027년 이상(새해 「올해」 포함)은 2027년 조사 결과가 없다는 확인 문구를 먼저 붙이고,
       //   2026년 조사 문항에 없는 항목이면 최근 공개 승인 연도 결과로 잇는다(조용한 2025년 폴백 금지).
+      // 212회차 #2406(P1) — 「방학 중 근무」는 2026년 조사에서 「방학 중 교사 근무조·당번을 어떻게 운영합니까?」 문항으로 물었다(2026 Q12 확인).
+      const vacQ12Hint = item.key === "vacation_work"
+        ? " 2026년 조사에서는 「방학 중 교사 근무조·당번을 어떻게 운영합니까?」 문항으로 물었어요 — 「2026년 서울 방학 중 교사 근무조·당번 운영 알려줘」처럼 2026년 문항 이름으로 물어 주시면 2026년 지역 문항 표로 안내해 드려요."
+        : "";
       if (year >= 2027) {
         const fbYearInfo = detectQueryYear(question) as { relative?: string | null } | null;
-        yearFallbackNote = `${futureSurveyYearLead(year, fbYearInfo?.relative ?? null)}\n\n2026년 조사 문항은 2025년과 문항 체계가 달라 「${item.label}」 문항은 2025년 조사 기준이에요. 확인할 수 있는 가장 최근 공개 승인된 ${latestApprovedYear}년 결과로 안내할게요.`;
+        yearFallbackNote = `${futureSurveyYearLead(year, fbYearInfo?.relative ?? null)}\n\n2026년 조사 문항은 2025년과 문항 체계가 달라 「${item.label}」 문항은 2025년 조사 기준이에요. 확인할 수 있는 가장 최근 공개 승인된 ${latestApprovedYear}년 결과로 안내할게요.${vacQ12Hint}`;
       } else {
-        yearFallbackNote = `요청하신 ${year}년 조사 문항에는 「${item.label}」 항목이 들어 있지 않아, 가장 최근 공개 승인된 ${latestApprovedYear}년 결과로 안내할게요.`;
+        yearFallbackNote = `요청하신 ${year}년 조사 문항에는 「${item.label}」 항목이 들어 있지 않아, 가장 최근 공개 승인된 ${latestApprovedYear}년 결과로 안내할게요.${vacQ12Hint}`;
       }
       year = latestApprovedYear;
       yearItem = item.yearIds[year] ?? null;
