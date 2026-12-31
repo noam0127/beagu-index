@@ -81,7 +81,14 @@ check('research title kept', survey.includes('<h2 id="tc-research-title">선생�
 check('methodology link is now a small secondary link', survey.includes('<a class="tc-research-method-link" href="methodology.html">자료 해석 기준 살펴보기</a>') &&
   /\.tc-research-method-link\s*{[^}]*background:transparent/.test(researchCss) && /\.tc-research-method-link\s*{[^}]*text-decoration:underline/.test(researchCss));
 check('2025 legacy reader restyled as a card', /details\.tc-rs-legacy\s*{[^}]*border:1px solid[^}]*border-radius:16px/.test(researchCss) && /\.tc-rs-legacy-description\s*{[^}]*border-radius:999px/.test(researchCss));
-check('research JS/CSS contracts untouched in survey.html', survey.includes('js/beagu-research-stories-v1.js?v=20261228-v202233d') && survey.includes('js/beagu-history-participation-v12802.js?v=') && survey.includes('styles/beagu-research-stories-v1.css?v=20261228-v202233d'));
+check('research JS/CSS cache keys bumped for evidence removal (2027-01-01 survey5)', survey.includes('js/beagu-research-stories-v1.js?v=20270101-survey5') && survey.includes('js/beagu-history-participation-v12802.js?v=') && survey.includes('styles/beagu-research-stories-v1.css?v=20270101-survey5'));
+// #69032 1안: 카드별 「어떻게 읽었나요?」 접힘 제거 · 상단 methodology.html 링크 하나로 갈음
+const researchJs = read('js/beagu-research-stories-v1.js');
+const storiesCss = read('styles/beagu-research-stories-v1.css');
+check('research cards no longer build tc-rs-evidence details', !researchJs.includes('tc-rs-evidence') && !researchJs.includes('어떻게 읽었나요?') && !researchJs.includes('evidenceRow') && researchJs.includes("make('div','tc-rs-question')"));
+check('dead tc-rs-evidence / tc-rs-limitations CSS rules removed', !storiesCss.includes('tc-rs-evidence') && !storiesCss.includes('tc-rs-limitations'));
+check('single interpretation link stays in research heading', survey.includes('<a class="tc-research-method-link" href="methodology.html">자료 해석 기준 살펴보기</a>'));
+check('research stories JS keeps public aggregate validation/rendering', researchJs.includes('validEvidence') && researchJs.includes("window.BeaguResearchStories=Object.freeze({mount})"));
 
 // ── 6. 4단 하단 정비 ────────────────────────────────────────────────────────
 check('three old footer accordions replaced by one disclosure', survey.includes('<section class="tc-section tc-guide-section" aria-label="조사 및 자료 보호">') &&
