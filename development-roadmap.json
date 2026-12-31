@@ -8806,6 +8806,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 390,
+      "version": "v2.02.43",
+      "name": "지도 위에 별을 띄우는 코트",
+      "scope": "지도 위에 별을 띄우는 코트 · 스토어 아이템을 종류별 가로 레일로 골라 보게 했고, 관리자 화면에 직전 버전 비교·2단계 확인·사유 입력을 갖춘 되돌리기 버튼을 완성했습니다. 학교 상세 리포트에 2026·2025 만족도 별점을 띄우고, 공개 48쪽 위로 배구공이 떨어져 상자 테두리를 굴러가는 체류 배구공을 더했습니다. 지역찾기는 시·도에서 교육지원청으로 이어지는 2단계 지도와 울릉도·독도·서해5도 인셋으로 넓혔고, 볼리 위젯 노트북을 피클형 은색 3/4 노트북 v3로 다듬었으며, 볼리 토스는 학교 선택·난이도 3단계·학교 순위표·트로피 9종·최소 텍스트 HUD의 풀세트가 됐습니다. 안내·리포트 하단을 정리하고 「줄 세우지 마세요」 문구와 리포트 조회수·하트 진단 문구를 지우며 guide.html 카드 제목을 바꿨습니다. 서버 SQL 변경은 없고, beagu-release-manager-v1 Edge는 관리자 롤백 사유 기록을 켜도록 미리 재배포했습니다.",
+      "scope_type": "store-rail-admin-rollback-school-stars-dwell-ball-region-map-bolly-laptop-toss-full-footer-cleanup",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v2.02.43",
+      "baseline_sha": "d8844e3b191bd3a2e735249eb474e5f087d7c708",
+      "dependencies": [
+        "v2.02.42"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
