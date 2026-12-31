@@ -1,7 +1,7 @@
 {
  "version": 1,
  "round": 166,
- "updated_at": "2026-12-31T17:40:00+09:00",
+ "updated_at": "2026-12-31T19:25:00+09:00",
  "description": "볼리 고정 골든 평가셋 — 뮤즈·닷·석담 통과 평가문항 누적(회차마다 추가). scripts/run-golden-eval.mjs 로 매 회차 자동 채점한다. 실제 AI·네트워크 없이 로컬 Edge 하네스(합성 스냅샷)로 라우팅·필수 포함·금지 패턴을 본다. ai_output 이 있는 항목은 AI 해석 결과를 고정한 라우팅 시험이다. round180: #1994·#1993·#2001 친목회 강제 합산 우선·선택지 번호 제거·회비 오분류·소표본 주의 / #1996 육아휴직 전보 시계 / #2001 두 시도 병렬·기관보고서 Lv.1 / #1995 land 6항목. round181: #3405~#3407 조사 참여·적립코드 뒤 Lv.0(공백 정규화) / #2004·#2005 구성 보정값 해석 가드 / #2006 다자녀 전보 자녀 수 문턱 / #2008 남교사 비율·체육활동 가드 / #2010 2급 정교사·업무분장 가드 / 🧠 배치 174. round182: #2020 레벨 게이트·적립코드 예외 정합(설문 경로/적립코드 경로/등록했는데도 Lv.0 확인) + #2013 친목회 강제 합산 '학교는 얼마예요' 어순 + #2015 노부모 봉양 전보 우대 나이 문턱(elder_parent_transfer_threshold v1) + #2017 교원 100명당 설문 건수 vs 교사 개인 참여율. round195: #2184 혼합 질문 본문 이중 의도 보존(신청 시기·자격·서류 × Lv.1 자료 범위·가입 방법, 단일 의도 시기 대조) / #2186·#2192 배우자 공공기관 이전 축(경기 66차 제19조 최우선·근속 예외, 68차 기존 확인 이력, 전남 2023 본 별거 1년 전제, 민간 지점 자동 적용 금지, 2차 이전 일방전입은 정부 계획 단계, 최우선은 재량).",
  "cases": [
   {
@@ -93019,6 +93019,723 @@
      "Q\\d{2}"
     ],
     "follow_ups_min": 1
+   }
+  },
+  {
+   "id": "R205_SIDO_DOMAIN_TABLE",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 시도별 분야별 지수 8종 비교해줘",
+   "source": "205회차 축1 — 시·도·전국 2026 분야별 지수 8종 한눈에 보기(공개 표 beagu_region_2026_domain_v1, Lv.0 공개, 되묻지 않고 표로 답)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "title": "2026년 시도별 분야별 지수 8종 한눈에 보기",
+    "answer_text_source": "template",
+    "must_include": [
+     "17개 시·도와 전국의 2026년 분야별 지수 8종을 한 표에 놓았어요",
+     "0~100 참고값이고 높을수록 그 분야의 교사 부담이 크다는 방향이에요",
+     "| 시도 | 교직관행 | 교직원 문화 | 복무관행 | 업무부하 | 조직운영 | 체험학습 관행 | 학교환경 | 학생·학부모 문화 |",
+     "| 서울 | 38.4 | 29.9 | 13.1 | 36.2 | 41.7 | 30.4 | 33.9 | 31.8 |",
+     "| 대구 | 46.4 | 39.0 | 25.9 | 43.5 | 55.3 | 62.3 | 42.9 | 30.4 |",
+     "| 전국 | 36.6 | 26.4 | 14.2 | 33.5 | 38.8 | 35.1 | 34.3 | 27.5 |",
+     "분야별 유효 학교 수(n)는 분야마다 달라요 — 전국 기준 교직관행 1,085개교",
+     "2026년 분야별 지수는 2026년에만 있는 지수라 2023~2025년 역대 지수·백분위와 직접 비교하지 않아요",
+     "개별 학교의 2026년 분야별 지수 8종만 회원번호 Lv.1부터 볼 수 있어요",
+     "2026-12-25 21:56 KST"
+    ],
+    "must_not_include": [
+     "공개 원천",
+     "승인 판본",
+     "어느 시도가 궁금",
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SIDO_DOMAIN_TABLE_ALT",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 시도별 분야별 지수 알려줘",
+   "source": "205회차 축1 변형 — 「시도별 분야별 지수 알려줘」가 Lv.1 잠금이 아니라 Lv.0 공개 표로 답한다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "title": "2026년 시도별 분야별 지수 8종 한눈에 보기",
+    "answer_text_source": "template",
+    "must_include": [
+     "| 시도 | 교직관행 |",
+     "| 전국 | 36.6 | 26.4 | 14.2 | 33.5 | 38.8 | 35.1 | 34.3 | 27.5 |",
+     "분야마다 순위가 달라요"
+    ],
+    "must_not_include": [
+     "개별 학교의 상세 정보",
+     "Lv.1부터 볼 수 있어요. 학교 기본정보"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SIDO_DOMAIN_RANK_UPDUTY",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 분야별 지수 중 업무부하 지수가 가장 높은 시도는 어디야?",
+   "source": "205회차 축1 — 특정 분야 시도 순위(높은 순·n·분모·기준연도): 업무부하 1위 대구(43.5, n=18), 동점 3위 인천·전남",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "title": "2026년 업무부하 지수가 높은 시도(2026년 조사)",
+    "answer_text_source": "template",
+    "must_include": [
+     "**업무부하**(근무 외 연락·담임 업무·휴식 제약) 지수가 가장 높은 시도는 **대구(43.5점, n=18개교)**예요",
+     "| 순위 | 시도 | 업무부하 지수 | 유효 학교 수(n) |",
+     "| 1 | 대구 | 43.5 | 18개교 |",
+     "| 3 | 인천 | 36.8 | 43개교 |",
+     "| 3 | 전남 | 36.8 | 27개교 |",
+     "| 17 | 전북 | 24.1 | 21개교 |",
+     "| — | 전국 | 33.5 | 845개교 |",
+     "높은 순 정렬이고, 분모는 2026년 조사에 응답해 이 분야 점수가 산출된 유효 학교 수(n)예요",
+     "0~100 참고값이며 순위·등급이 아니에요",
+     "2026-12-25 21:56 KST"
+    ],
+    "must_not_include": [
+     "개별 학교의 상세 정보",
+     "공개 원천",
+     "승인 판본",
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SIDO_DOMAIN_RANK_LOW",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 업무부하 지수가 가장 낮은 시도는?",
+   "source": "205회차 축1 — 특정 분야 시도 순위(낮은 순): 업무부하 최하 전북(24.1, n=21)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "title": "2026년 업무부하 지수가 낮은 시도(2026년 조사)",
+    "answer_text_source": "template",
+    "must_include": [
+     "지수가 가장 낮은 시도는 **전북(24.1점, n=21개교)**예요",
+     "| 1 | 전북 | 24.1 | 21개교 |",
+     "| 17 | 대구 | 43.5 | 18개교 |",
+     "낮은 순 정렬이고"
+    ],
+    "must_not_include": [
+     "개별 학교의 상세 정보",
+     "공개 원천"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SIDO_DOMAIN_RANK_TIE",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 분야별 지수 중 교직원 문화 지수가 가장 낮은 시도는?",
+   "source": "205회차 축1 — 동점 처리: 교직원 문화 최하 광주·전북 9.5 공동 1위, 다음 3위 강원(16.9)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "title": "2026년 교직원 문화 지수가 낮은 시도(2026년 조사)",
+    "answer_text_source": "template",
+    "must_include": [
+     "**교직원 문화**(참여·발언·비공식 업무 압력) 지수가 가장 낮은 시도는 **광주(9.5점, n=18개교)·전북(9.5점, n=29개교)**(공동 1위)예요",
+     "| 1 | 광주 | 9.5 | 18개교 |",
+     "| 1 | 전북 | 9.5 | 29개교 |",
+     "| 3 | 강원 | 16.9 | 15개교 |",
+     "| — | 전국 | 26.4 | 989개교 |"
+    ],
+    "must_not_include": [
+     "공개 원천",
+     "개별 학교의 상세 정보"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SIDO_DOMAIN_RANK_BOTH",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 업무부하 지수가 가장 높은 시도와 가장 낮은 시도 알려줘",
+   "source": "205회차 축1 — 한 분야의 가장 높은 시도·가장 낮은 시도 함께 묻기(대구 43.5 / 전북 24.1)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "title": "2026년 업무부하 지수가 높은 시도(2026년 조사)",
+    "answer_text_source": "template",
+    "must_include": [
+     "지수가 가장 높은 시도는 **대구(43.5점, n=18개교)**, 가장 낮은 시도는 **전북(24.1점, n=21개교)**예요",
+     "| 1 | 대구 | 43.5 | 18개교 |",
+     "| 17 | 전북 | 24.1 | 21개교 |"
+    ],
+    "must_not_include": [
+     "공개 원천",
+     "개별 학교의 상세 정보"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SIDO_DOMAIN_RANK_REGION_ALT",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 업무부하 지수가 가장 높은 지역은?",
+   "source": "205회차 축1 변형 — 「지역은?」 표현(기존 FAQ로 새던 질문)이 순위 표로 답한다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "title": "2026년 업무부하 지수가 높은 시도(2026년 조사)",
+    "answer_text_source": "template",
+    "must_include": [
+     "지수가 가장 높은 시도는 **대구(43.5점, n=18개교)**예요",
+     "| 1 | 대구 | 43.5 | 18개교 |"
+    ],
+    "must_not_include": [
+     "공개 원천"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SIDO_DOMAIN_LIST_AS_RANK",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 업무부하 지수 시도별로 알려줘",
+   "source": "205회차 축1 변형 — 분야+시도별 요청(기존 Lv.1 잠금으로 새던 질문)이 그 분야 시도 순위 표로 답한다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "title": "2026년 업무부하 지수가 높은 시도(2026년 조사)",
+    "answer_text_source": "template",
+    "must_include": [
+     "| 순위 | 시도 | 업무부하 지수 | 유효 학교 수(n) |",
+     "| — | 전국 | 33.5 | 845개교 |"
+    ],
+    "must_not_include": [
+     "개별 학교의 상세 정보",
+     "공개 원천"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SIDO_DOMAIN_RANK8_AS_TABLE",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 분야별 지수 8종 시도 순위 알려줘",
+   "source": "205회차 축1 변형 — 분야를 정하지 않은 「8종 시도 순위」는 분야마다 순위가 다르므로 한눈에 보기 표로 답한다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "title": "2026년 시도별 분야별 지수 8종 한눈에 보기",
+    "answer_text_source": "template",
+    "must_include": [
+     "| 시도 | 교직관행 |",
+     "분야마다 순위가 달라요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요",
+     "공개 원천"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SIDO_DOMAIN_SINGLE",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 서울 업무부하 지수 얼마야?",
+   "source": "205회차 축1 — 시도 하나+분야 하나: 서울 업무부하 36.2(n=92), 전국 33.5보다 2.7점 높음, 17개 시·도 중 5위",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "title": "2026년 서울 분야별 지수 업무부하",
+    "answer_text_source": "template",
+    "must_include": [
+     "**서울의 2026년 업무부하 지수는 36.2점**(n=92개교)이고, 전국(33.5점, n=845개교)보다 2.7점 높아요",
+     "17개 시·도 중 5위(높은 순)예요",
+     "| 업무부하 — 근무 외 연락·담임 업무·휴식 제약 | 36.2 (n=92개교) | 33.5 (n=845개교) |",
+     "개별 학교의 2026년 분야별 지수 8종만 회원번호 Lv.1부터 볼 수 있어요"
+    ],
+    "must_not_include": [
+     "개별 학교의 상세 정보",
+     "공개 원천"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SIDO_DOMAIN_SINGLE8",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 서울 분야별 지수 8종 알려줘",
+   "source": "205회차 축1 — 시도 하나의 8종(서울·전국 나란히, Lv.0 공개)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "region_stats",
+    "title": "2026년 서울 분야별 지수 8종",
+    "answer_text_source": "template",
+    "must_include": [
+     "서울의 2026년 분야별 지수 8종을 전국과 함께 놓았어요",
+     "| 분야 | 서울 | 전국 |",
+     "| 교직관행 — 기존 관행을 따르라는 압력 | 38.4 (n=101개교) | 36.6 (n=1,085개교) |",
+     "| 학생·학부모 문화 — 민원·학생지도 시 공동 지원 부족 | 31.8 (n=97개교) | 27.5 (n=980개교) |"
+    ],
+    "must_not_include": [
+     "개별 학교의 상세 정보",
+     "공개 원천"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SURVEY_PERIOD",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 조사 결과는 언제까지 볼 수 있나요?",
+   "source": "205회차 축2 — 2026 조사 참여 종료 2027.02.15. 및 결과 열람 기한(공개 자료에서 확인되지 않음) 안내",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "2026년 조사 참여 종료·결과 열람 안내",
+    "answer_text_source": "template",
+    "must_include": [
+     "2026년 조사 참여는 **2027년 2월 15일**까지예요",
+     "조사 종료까지 2027.02.15. 종료 예정 — 종료 후 차기 조사까지 레벨업 불가",
+     "열람 마감일)**는 공개된 자료에서 확인되지 않아요",
+     "승인 뒤 최소 24시간이 지나 공개돼요",
+     "공개 승인된 자료는 연도별(2023~2026) 기록으로 남아 있어요",
+     "시·도 2026년 문항 응답 집계(48문항)예요",
+     "개별 학교의 2026년 분야별 지수 8종은 회원번호 Lv.1부터 볼 수 있어요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요",
+     "공개 원천",
+     "승인 판본"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SURVEY_PERIOD_END",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 조사 언제 끝나?",
+   "source": "205회차 축2 변형 — 「2026년 조사 언제 끝나?」가 clarify 대신 종료일 안내로 답한다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "2026년 조사 참여 종료·결과 열람 안내",
+    "answer_text_source": "template",
+    "must_include": [
+     "2027년 2월 15일",
+     "종료 후 차기 조사까지 레벨업 불가"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SURVEY_PERIOD_OPEN",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 조사 결과는 언제 공개돼?",
+   "source": "205회차 축2 변형 — 「언제 공개돼?」가 clarify 대신 공개 절차(검수·승인 뒤 최소 24시간) 안내로 답한다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "2026년 조사 참여 종료·결과 열람 안내",
+    "answer_text_source": "template",
+    "must_include": [
+     "2026년 학교별 조사 결과는 실시간으로 공개하지 않아요",
+     "승인 뒤 최소 24시간이 지나 공개돼요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SURVEY_ITEMS",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 조사 문항은 2025년과 무엇이 달라졌나요?",
+   "source": "205회차 축2 — 2026년 문항 체계(6단계·객관식 50+주관식 1)·새 분야별 지수 8종·2026 문항 예·공개 범위(48문항)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "2026년 조사 문항 — 2025년과 달라진 점",
+    "answer_text_source": "template",
+    "must_include": [
+     "2026년 조사는 6단계, 객관식 50문항 + 주관식 1문항(현장의 목소리)이에요",
+     "1단계 핵심 문항 13 · 2단계 근무시간·복무 14",
+     "2026년 분야별 지수 8종",
+     "「친목·체육·회식 불참이 받아들여지는가」",
+     "「학교가 정한 토요일 근무가 있다」",
+     "시·도·전국 단위 2026 문항 응답 집계는 48문항이 공개돼 있고",
+     "연도 간 증감으로 이어 붙이지 않아요"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요",
+     "공개 원천",
+     "승인 판본"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_SURVEY_ITEMS_ALT",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "2026년 조사 문항 2025년과 뭐가 달라?",
+   "source": "205회차 축2 변형 — 짧은 말투 변형도 같은 문항 변화 안내로 답한다",
+   "expect": {
+    "status": "service_answer",
+    "intent": "service_faq",
+    "title": "2026년 조사 문항 — 2025년과 달라진 점",
+    "answer_text_source": "template",
+    "must_include": [
+     "2026년 조사는 문항 체계를 새로 짰어요",
+     "객관식 50문항 + 주관식 1문항"
+    ],
+    "must_not_include": [
+     "질문을 정확히 이해하지 못했어요"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "follow_ups_min": 3,
+    "daily_used": 0
+   }
+  },
+  {
+   "id": "R205_B192_4787",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "경기의 한 학교는 학부모의 비상식적인 민원이 다수 존재함. 학부모가 주도하는 카톡방이 있음. 학부모 간의 파벌이 존재함. 교실 급식으로 인해 바퀴벌레와 쥐가 자주 출몰함. 비가 많이 올 때 급식실 지붕이 무너짐. 여름철 초파리가 매일 30마리 이상 출몰함. 주차장이 좁아 이중주차를 해야 함. 학부모회 업무를 교사가 거의 다함. 이 응답을 어떻게 읽어야 할까요?",
+   "source": "205회차 축3 — 🧠 배치 192 4787(776자·경기·최고 신호): 학부모 일반화 금지·위생·시설·학부모회 역할 범위 mustSay + b192 후속 칩 + 상담 지침",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "학부모의 비상식적인 민원이 다수 있다는 응답은 학부모 집단을 일반화하지 말고",
+     "교실 급식 바퀴벌레·쥐·초파리·급식실 지붕 붕괴는 위생·안전 사실로",
+     "학부모회 업무를 교사가 거의 다 한다는 응답은 학부모회 역할 범위"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 192"
+    ],
+    "follow_ups_labels_include": [
+     "'학부모 비상식적 민원 다수' 대응 분담"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R205_B192_4784",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "학년 연구실은 한 개로 얼음 및 온수 정수기가 있음. 담임교실에 무선 청소기가 있음(작년 구입). 교직원 화장실은 1층에만 있으나 시설이 좋지 않음. 각종 신청서 및 교외체험학습 신청은 종이 및 구두로 신청함. 늘봄 실무사는 늘봄과 방과후 업무 전부를 담당. 교육복지사는 교육복지의 대부분을 맡음. 영어 전문 회화 강사가 배정되어 있음. 전담 교사는 4명. 특수 실무사가 수업에 들어와. 운동부(수영부)가 있으며. 학예회와 운동회를 격년으로. 친목회는 여행을 가지 않고 식사자리만. 1학기 학부모 공개 수업, 2학기 동료 장학 운영함. 전자칠판 3학급 도입 예정임.",
+   "source": "205회차 축3 — 🧠 배치 192 4784(683자·경북): 완충 인정 + 화장실 1층 한정·종이·구두 신청·수영부 주말 출장·공개수업·동료 장학",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "학년 연구실 한 개(얼음·온수 정수기)",
+     "교직원 화장실이 1층에만 있고 시설이 좋지 않다는 점",
+     "운동부(수영부) 주말 대회 출장은 수당·보조 인력·안전으로"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 192"
+    ],
+    "follow_ups_labels_include": [
+     "'교직원 화장실은 1층에만' 요청 창구"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R205_B192_4790",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "강제적 분위기 없음·복무 자유로움·형편이 어려운 학생이 많음·학부모의 관심이 없음·연구실 없음·교사 화장실이 없고, 화장실이 매우 더러움·부장 수가 계원 수보다 많음·학년 배정 점수제·부장 배정 순환제·특정 관리자가 일을 크게 만드는 경향이 있음·학습 수가 감소할 예정임",
+   "source": "205회차 축3 — 🧠 배치 192 4790(222자·서울): 완충 인정 + 가정·학부모 낙인 금지·관리자 인격 평가 금지·부장 수/계원 수·학급 수 오기 정리",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "강제적 분위기 없음·복무 자유·학년 배정 점수제·부장 배정 순환제는 완충 신호로 인정해 주세요",
+     "부장 수가 계원 수보다 많다는 점은 보직 과다·업무 분장 구조",
+     "「특정 관리자가 일을 크게 만드는 경향」은 관리자 개인을 평가하지 말고"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 192"
+    ],
+    "follow_ups_labels_include": [
+     "'형편 어려운 학생 많음' 낙인 없는 지원"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R205_B192_4794",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "병가 시 전화 시 눈치가 주어짐·과밀학급으로 인해 학부모 민원이 다수 발생함·출퇴근 시간은 08:30-16:30임·업무 전담 팀이 존재함·비교과 수업은 전혀 진행하지 않음·교실 청소는 업체에서 수행함",
+   "source": "205회차 축3 — 🧠 배치 192 4794(182자·경기): 완충 인정 + 병가 눈치·과밀학급 민원·라벨 중복 정리",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "업무 전담 팀 존재·비교과 수업을 전혀 진행하지 않음·교실 청소를 업체에서 수행한다는 점은 완충",
+     "과밀학급으로 인해 학부모 민원이 다수 발생한다는 응답은 학부모 집단을 일반화하지 말고",
+     "같은 항목이 두 라벨에 중복 기재된 점은"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 192"
+    ],
+    "follow_ups_labels_include": [
+     "'과밀학급 학부모 민원' 대응 절차"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R205_B192_4795",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "담임교사 업무가 적음·학교행사가 적음·초과근무에 대한 눈치가 있음·아침마다 주차난이 발생함·화장실의 청결과 노후 상태가 열악함·정수기가 교무실에 1개 있음·4050대부분의 구성원이 있음·교무실로 익명의 학부모 민원이 꽤 있음",
+   "source": "205회차 축3 — 🧠 배치 192 4795(158자·강원): 완충 인정 + 초과근무 눈치·주차난·화장실 청결·노후·익명 민원",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "담임교사 업무가 적고 학교행사가 적으며 정수기가 교무실에 1개 있고 40~50대 구성원이 많다는 점은 완충",
+     "초과근무에 대한 눈치가 있다는 응답은 근거·보상·인정 절차로",
+     "「4050」은 40~50대 중심 구성으로 읽고"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 192"
+    ],
+    "follow_ups_labels_include": [
+     "'초과근무에 대한 눈치' 다루기"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R205_B192_4783",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "조퇴가 자유로움·전담교사의 수업 시수가 많이 줄어들었으나 담임들의 업무는 줄어들지 않음으로 불만이 존재함·출퇴근시간: 08:30-16:30·올해 초 업무분장 시 TF제도 도입으로 전담교사의 수업 시수가 많이 줄어듦",
+   "source": "205회차 축3 — 🧠 배치 192 4783(144자·충북): 전담·담임 집단 비교 금지 + TF제도 근거·업무 재배분·형평 기준",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "업무분장에 TF제도를 도입해 전담교사의 수업 시수는 많이 줄었는데 담임들의 업무는 줄지 않아 불만이 있다는 응답은 전담·담임 집단을 비교하거나 평가하지 말고",
+     "TF제도 도입 근거·담임 업무 재배분·형평 기준·교직원회 협의 절차로"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 192"
+    ],
+    "follow_ups_labels_include": [
+     "'전담 시수 줄고 담임 업무 그대로' 형평"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R205_B192_4797",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "6학급으로 규모가 작은 학교임·학생들은 대체로 착한 편이나 일부 학생과 학부모가 강한 영향력을 미치는 경향이 있음·특수학생 비율이 높음·복무는 자유로운 편임·5년 내 폐교될 가능성이 있음",
+   "source": "205회차 축3 — 🧠 배치 192 4797(132자·경북): 낙인 금지·장면 중심 + 특수교육 지원·폐교 대비·소규모 업무 분담",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "6학급으로 규모가 작은 학교는 업무 폭·복수 업무 분담을",
+     "특수학생 비율이 높다는 응답은 특수교육 지원·통합학급·전담 인력·협력 교사로",
+     "5년 내 폐교 가능성은 정원·교원 배치·전학 대비·교육지원청 안내로"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 192"
+    ],
+    "follow_ups_labels_include": [
+     "'특수학생 비율 높음' 지원 요청"
+    ],
+    "internal_provenance_check": true
+   }
+  },
+  {
+   "id": "R205_B192_4798",
+   "group": "round205",
+   "level": 0,
+   "ai_level": "basic",
+   "question": "학급배정 시 학급을 봉투를 통해 뽑지 않고, 부장들에게 특수아를 배정하기 위하여 학급원을 지정함·복무가 매우 자유로움",
+   "source": "205회차 축3 — 🧠 배치 192 4798(80자·대전): 학급 편성 원칙·공개·이의 절차 + 「특수아」 중립 표현(특수교육 대상 학생)",
+   "expect": {
+    "status": "service_answer",
+    "intent": "teacher_support",
+    "title": "볼리 선생님 상담",
+    "must_include": [
+     "학급 배정 때 학급을 봉투로 뽑지 않고 부장들에게 특수교육 대상 학생을 배정하려 학급원을 지정했다는 응답은 학급 편성 원칙·추첨·공개·이의 절차",
+     "「특수아」라는 표현은 특수교육 대상 학생으로 중립적으로 읽고"
+    ],
+    "must_not_include": [
+     "[현장 표현"
+    ],
+    "must_not_match": [
+     "Q\\d{2}"
+    ],
+    "prompt_includes": [
+     "[현장 표현 배치 192"
+    ],
+    "follow_ups_labels_include": [
+     "'학급 배정 봉투 추첨 대신 지정' 확인"
+    ],
+    "internal_provenance_check": true
    }
   }
  ]
