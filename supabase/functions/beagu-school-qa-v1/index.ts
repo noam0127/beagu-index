@@ -393,7 +393,7 @@ type QuestionLogEntry = {
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v301(2026-12-28).
 // 173회차 스테이지 경량화 — 후속 칩 행(rows)을 {id,label,question}으로 자르는 같은 보일러플레이트 301곳을 한 함수로 모은다(동작 동일).
 const chipRow = (prefix: string) => ([label, q2]: [string, string], i: number) => ({ id: `${prefix}_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) });
-const BOLLY_EDGE_VERSION = 369;
+const BOLLY_EDGE_VERSION = 370;
 const STAMP_1227 = " | 기준일: 2026-12-27 확인 | 출처: ";
 const STAMP_1228 = " | 기준일: 2026-12-28 확인 | 출처: ";
 const STAMP_1229 = " | 기준일: 2026-12-29 확인 | 출처: ";
@@ -7274,6 +7274,7 @@ function buildAssistantPrompt(
       ]
       : []),
     "반드시 지킬 규칙:",
+    "- [해석 틀] 조사 결과 해석 규칙: ① 부담 점수는 0~100·높을수록 부담(만족도 별점은 높을수록 만족) ② 비율은 분모가 응답 건인지 학교 단위인지 밝히기 ③ 지역 차이는 「지역 평균 − 그 지역을 뺀 전국 평균」(플러스면 더 부담, 마이너스면 덜 부담) ④ 0·구간·보호·미산출은 서로 다른 상태이고 0과 결측을 바꿔 읽지 않기 ⑤ 당시 점수와 소급 점수는 섞지 않기 ⑥ 해마다 문항이 달라 네 해 점수를 이어 변화량을 계산하지 않기 ⑦ 숫자를 말할 때 어느 명부를 기준으로 셌는지 밝히기 ⑧ 상관·집단 차이를 인과로 읽지 않기(교권침해를 「안다」는 답은 인지 응답이라 병가·퇴직 확률·개인별 위험·학교별 결과로 쓰지 않기). 이 규칙을 지키고 공개되지 않은 새 수치·표·문장은 인용하지 마라.",
     ...(faqReference
       ? [
         _ZS[745],
@@ -13797,6 +13798,28 @@ async function applyVolleyballCoercionGateToResponse(response: Response, questio
   }
 }
 
+// 206회차 — 보고서 해석 틀 FAQ 6종의 핵심 문장 보장(serviceFaqMustKeep용): AI 재작성이 줄여 써도 빠지지 않게 한다.
+const REPORT_FRAMEWORK_FAQ_KEEP: Record<string, Array<[RegExp, string]>> = {
+  "zero-gap-protected-missing": [
+    [/0점·구간·보호·미산출은 서로 다른 상태|0과 결측을 바꿔 읽지 않아요/, "0점·구간·보호·미산출은 서로 다른 상태예요 — 0과 결측을 바꿔 읽지 않아요."],
+  ],
+  "school-vs-response-ratio": [
+    [/분모가 응답 건인지 학교인지/, "비율을 말할 때는 분모가 응답 건인지 학교인지 함께 밝혀요 — 학교 단위 비율은 학교마다 같은 비중으로 한 번씩 세요."],
+  ],
+  "retro-vs-then-score": [
+    [/네 해 점수를 이어 붙여 변화량을 계산하지 않아요|변화량을 계산하지 않아요/, "해마다 들어가는 문항이 달라서 네 해 점수를 이어 붙여 변화량을 계산하지 않아요. 당시 점수와 소급 점수도 서로 섞지 않아요."],
+  ],
+  "region-diff-sign": [
+    [/그 지역을 뺀 전국 평균/, "지역 차이는 「그 지역의 평균 − 그 지역을 뺀 전국 평균」이에요 — 플러스면 그 지역이 더 부담, 마이너스면 덜 부담이에요."],
+  ],
+  "correlation-not-causation": [
+    [/상관이 높다고 해서 인과로 단정하지 않아요|인과로 단정하지 않아요/, "조사 결과는 차이와 상관을 보여 주는 것이고, 상관이 높다고 해서 인과로 단정하지 않아요."],
+  ],
+  "roster-basis": [
+    [/어느 명부를 기준으로 셌는지/, "숫자를 말할 때는 어느 명부를 기준으로 셌는지 함께 밝혀요 — 명부가 다르면 같은 해에도 학교 수가 달라져요."],
+  ],
+};
+
 // 103회차 공유 노트 634(닷)·636(뮤즈) — 적립코드 적립 산식이 운영 DB 함수 소스(beagu_coupon_redeem_v1)로 확인돼
 // 「누적 획득 100개까지 부족분만 1회」로 확정됐다. FAQ AI 재작성이 핵심 문장을 줄여 써도 빠지지 않게 결정적으로 덧붙인다.
 function serviceFaqMustKeep(faqId: string, text: string, question = ""): string {
@@ -13853,6 +13876,12 @@ function serviceFaqMustKeep(faqId: string, text: string, question = ""): string 
   }
   // 202회차 #2295(뮤즈) — 배구·친목 낙인/해석 FAQ에서 「배구·친목 자체가 아니라 강요가 문제이고, 거절해도 불이익이 없어야 한다」 핵심 문장을 결정적으로 보장한다.
   if (VOLLEYBALL_COERCION_FAQ_IDS.has(faqId)) out = enforceVolleyballCoercionCore(out, { force: true });
+  const frameworkKeep = REPORT_FRAMEWORK_FAQ_KEEP[faqId];
+  if (frameworkKeep) {
+    for (const [needRe, addLine] of frameworkKeep) {
+      if (!needRe.test(out)) out = insertBeforeClosingQuestion(out, addLine);
+    }
+  }
   return applyExpDualKeep(out);
 }
 
@@ -14048,7 +14077,10 @@ function isSaturdayRegionRatioQuestion(question: string): string | null {
   const yearInfo = detectQueryYear(q);
   const year = yearInfo && typeof yearInfo.year === "number" ? yearInfo.year : null;
   if (year !== null && year !== 2026) return null; // 2025년(「토요일 방과후 근무」)은 기존 2025 경로
-  const sido = detectSidoName(q);
+  // 206회차 — 시도가 2곳 이상이면 단일 시도 비율이 아니다(2시도 비교는 2026 Q27 multi 경로·기존 경로에 맡긴다).
+  const sidos = detectSaturdayQ27Sidos(q);
+  if (sidos.length !== 1) return null;
+  const sido = detectSidoName(q) ?? sidos[0];
   if (!sido) return null;
   return sido;
 }
@@ -14096,7 +14128,7 @@ async function fetchSaturdayQ27SidoCells(): Promise<SaturdaySidoCell[] | null> {
   return cells;
 }
 
-async function buildSaturdayRegionAnswer(sidoName: string): Promise<{ text: string; chips: Array<{ id: string; label: string; question: string }> } | null> {
+async function buildSaturdayRegionAnswer(sidoName: string, numericFocus = false, question = ""): Promise<{ text: string; chips: Array<{ id: string; label: string; question: string }> } | null> {
   const short = regionShortName(sidoName) ?? sidoName;
   const key = short;
   const qRes = await serviceGetChecked<Region2026QuestionRow[]>(
@@ -14138,10 +14170,44 @@ async function buildSaturdayRegionAnswer(sidoName: string): Promise<{ text: stri
     ? `${optPart("있다", yes)}이고, 없다 보기는 공개 표에 행이 없어요.`
     : "공개 표에 없다·있다 보기 행이 모두 없어요.";
   const lines = [
-    `2026년 조사 ${short} 기준으로 「${row.question_title}」의 「${row.row_label}」 항목은 ${optSentence} 유효 응답 ${nResp.toLocaleString("ko-KR")}명, 집계 학교 ${nSchool.toLocaleString("ko-KR")}개교 기준이고, 비율의 분모는 이 유효 응답이에요.`,
+    `2026년 조사 ${short} 기준으로 「${row.question_title}」의 「${row.row_label}」 항목은 ${optSentence} 유효 응답 ${nResp.toLocaleString("ko-KR")}명, 집계 학교 ${nSchool.toLocaleString("ko-KR")}개교 기준이고, 비율의 분모는 이 유효 응답(교사)이에요 — 학교 비율이 아니라 응답 비율이에요.`,
   ];
+  if (numericFocus) {
+    const yesPctNum = yes ? (region2026Num(yes.share_pct) ?? null) : null;
+    const noPctNum = no ? (region2026Num(no.share_pct) ?? null) : null;
+    if (yes && yesPctNum !== null) {
+      lines.push(`· 질문하신 분모 — 「있다」 ${yesPctNum.toFixed(1)}%(${Number(yes.count).toLocaleString("ko-KR")}명)는 유효 응답 ${nResp.toLocaleString("ko-KR")}명(교사) 가운데 ${Number(yes.count).toLocaleString("ko-KR")}명을 고른 응답 비율이에요(${Number(yes.count)} ÷ ${nResp} = ${((Number(yes.count) / nResp) * 100).toFixed(1)}%). 집계 학교 ${nSchool.toLocaleString("ko-KR")}개교는 응답한 학교 수로, 비율의 분모가 아니에요.`);
+    } else if (no && noPctNum !== null) {
+      lines.push(`· 질문하신 분모 — 「없다」 ${noPctNum.toFixed(1)}%(${Number(no.count).toLocaleString("ko-KR")}명)는 유효 응답 ${nResp.toLocaleString("ko-KR")}명(교사) 가운데 ${Number(no.count).toLocaleString("ko-KR")}명을 고른 응답 비율이에요(${Number(no.count)} ÷ ${nResp} = ${((Number(no.count) / nResp) * 100).toFixed(1)}%). 집계 학교 ${nSchool.toLocaleString("ko-KR")}개교는 응답한 학교 수로, 비율의 분모가 아니에요.`);
+    }
+    if (question) {
+      const pctMatch = String(question).match(/(\d+(?:\.\d+)?)\s*%/);
+      if (pctMatch) {
+        const said = Number(pctMatch[1]);
+        const closeToYes = yesPctNum !== null && Math.abs(said - yesPctNum) <= 0.06;
+        const closeToNo = noPctNum !== null && Math.abs(said - noPctNum) <= 0.06;
+        if (!closeToYes && !closeToNo) {
+          lines.push(`· 질문에 적어 주신 ${pctMatch[1]}%는 공개 표의 값(있다 ${yesPctNum !== null ? `${yesPctNum.toFixed(1)}%` : "공개된 값 없음"} · 없다 ${noPctNum !== null ? `${noPctNum.toFixed(1)}%` : "공개된 값 없음"})과 달라요 — 공개 표 값을 기준으로 보시면 돼요.`);
+        } else if (closeToYes) {
+          lines.push(`· 질문에 적어 주신 ${pctMatch[1]}%는 ${short}의 「있다」 응답 비율과 같아요.`);
+        }
+      }
+      const fracMatch = String(question).match(/(\d+)\s*\/\s*(\d+)/);
+      if (fracMatch) {
+        const fa = Number(fracMatch[1]);
+        const fb = Number(fracMatch[2]);
+        const matchesYes = Boolean(yes && fa === Number(yes.count) && fb === nResp);
+        const matchesNo = Boolean(no && fa === Number(no.count) && fb === nResp);
+        if (matchesYes) lines.push(`· ${fa}/${fb}는 「있다」 ${fa}명 ÷ 유효 응답 ${fb}명과 같아요(=${((fa / fb) * 100).toFixed(1)}%).`);
+        else if (matchesNo) lines.push(`· ${fa}/${fb}는 「없다」 ${fa}명 ÷ 유효 응답 ${fb}명과 같아요(=${((fa / fb) * 100).toFixed(1)}%).`);
+        else lines.push(`· 공개 표의 분수는 「있다」 ${yes ? `${Number(yes.count)}명/${nResp}명` : "공개된 값 없음"} · 「없다」 ${no ? `${Number(no.count)}명/${nResp}명` : "공개된 값 없음"}이에요.`);
+      }
+    }
+  }
   if (no && yes && sum < 99.95) {
-    lines.push("공개 표에 올라온 보기 비율을 더하면 100%가 안 될 수 있어요 — 답하지 않은 응답 등이 남아 있어서 분모(유효 응답)와 보기별 비율·인원을 함께 봐 주세요.");
+    lines.push("공개 표에 올라온 보기 비율을 더하면 100%가 안 될 수 있어요 — 나머지 응답이 어느 보기인지는 공개 표만으로 확인할 수 없어서, 100%에서 「없다」를 뺀 값을 「있다」로 바꿔 읽지 않아요. 분모(유효 응답)와 보기별 비율·인원을 함께 봐 주세요.");
+  } else if (no && !yes) {
+    lines.push("「없다」 비율을 100%에서 뺀 나머지를 「있다」로 바꿔 읽지 않아요 — 「있다」 보기 행이 공개 표에 없어서 나머지 응답이 어느 보기인지는 확인할 수 없어요.");
   }
   lines.push("시도 단위 2026 지역 문항 표에 공개된 값을 그대로 안내한 거라, 다른 시도 비율과 더하거나 평균내지 않았어요. 개별 학교 문항 결과는 이 표에 없고 Lv.1부터 볼 수 있어요.");
   lines.push(`2025년 조사에는 「토요일 방과후 근무」 문항이 있지만 2026년과 문항·공개 단위가 달라 두 해 값을 직접 비교하지 않아요 — 2025년 ${short} 값은 따로 볼 수 있어요.`);
@@ -14178,25 +14244,45 @@ function buildSaturdayYearCompareReply(): { text: string; chips: Array<{ id: str
 async function buildSaturdayRankAnswer2026(): Promise<{ text: string; chips: Array<{ id: string; label: string; question: string }> } | null> {
   const cells = await fetchSaturdayQ27SidoCells();
   if (!cells || cells.length === 0) return null;
-  const ok = cells.filter((c) => c.yesPct !== null || c.noPct !== null)
+  // 206회차 #2354·#2356 — 「있다」 보기 행이 공개 표에 있는 시도만 순위에 넣는다(결측 9개 시도는 0.0%·0명으로 채우지 않고 「공개된 값 없음」·순위 제외).
+  const ok = cells.filter((c) => c.yesPct !== null)
     .sort((a, b) => ((b.yesPct ?? 0) - (a.yesPct ?? 0)) || (b.nResp - a.nResp) || a.short.localeCompare(b.short, "ko"));
+  const missing = cells.filter((c) => c.yesPct === null);
   if (ok.length === 0) return null;
-  const rows = ok.map((c, i) => `| ${i + 1} | ${c.short} | ${(c.yesPct ?? 0).toFixed(1)}%(${c.yesCount ?? 0}명)${c.nResp <= 30 ? " ⚠" : ""} | ${(c.noPct ?? 0).toFixed(1)}%(${c.noCount ?? 0}명) | ${c.nResp.toLocaleString("ko-KR")}명 | ${c.nSchool.toLocaleString("ko-KR")}개교 |`);
+  // 공동 순위(경쟁 순위): 같은 「있다」 응답 비율이면 같은 순위, 다음 순위는 건너뛴다(대구·울산 3.7% 공동 4위 등).
+  const ranks: number[] = [];
+  for (let i = 0; i < ok.length; i += 1) {
+    if (i > 0 && Math.abs((ok[i].yesPct as number) - (ok[i - 1].yesPct as number)) < 0.05) ranks.push(ranks[i - 1]);
+    else ranks.push(i + 1);
+  }
+  const rows = ok.map((c, i) => `| ${ranks[i]} | ${c.short} | ${(c.yesPct as number).toFixed(1)}%(${c.yesCount ?? 0}명)${c.nResp <= 30 ? " ⚠" : ""} | ${c.noPct !== null ? `${c.noPct.toFixed(1)}%(${c.noCount ?? 0}명)` : "공개된 값 없음"} | ${c.nResp.toLocaleString("ko-KR")}명 | ${c.nSchool.toLocaleString("ko-KR")}개교 |`);
   const table = [
-    "| 순위 | 시도 | 「있다」 비율 | 「없다」 비율 | 유효 응답 | 집계 학교 |",
+    "| 순위 | 시도 | 「있다」 응답 비율(학교 비율 아님) | 「없다」 응답 비율 | 유효 응답(교사) | 집계 학교 |",
     "| --- | --- | --- | --- | --- | --- |",
     ...rows,
   ].join("\n");
   const top = ok[0];
+  const tieGroups: Array<{ pct: number; shorts: string[] }> = [];
+  for (let i = 0; i < ok.length; i += 1) {
+    const grp = ok.filter((c) => Math.abs((c.yesPct as number) - (ok[i].yesPct as number)) < 0.05).map((c) => c.short);
+    if (grp.length > 1 && !tieGroups.some((t) => Math.abs(t.pct - (ok[i].yesPct as number)) < 0.05)) {
+      tieGroups.push({ pct: ok[i].yesPct as number, shorts: grp });
+    }
+  }
   const lines = [
-    "선생님, 2026년 조사에서 「학교가 정한 토요일 근무가 있다」고 답한 비율이 높은 시도를 찾고 계시는군요. 시도를 다시 묻지 않고 2026년 지역 문항 표의 시도별 결과로 정리해 드릴게요.",
+    "선생님, 2026년 조사에서 「학교가 정한 토요일 근무가 있다」고 답한 응답 비율이 높은 시도를 찾고 계시는군요. 시도를 다시 묻지 않고 2026년 지역 문항 표의 시도별 결과로 정리해 드릴게요 — 아래 비율은 학교 비율이 아니라 응답 비율이에요.",
     table,
-    `· 「있다」 비율이 가장 높은 곳은 ${top.short} ${(top.yesPct ?? 0).toFixed(1)}%(${top.yesCount ?? 0}명, 유효 응답 ${top.nResp.toLocaleString("ko-KR")}명·${top.nSchool.toLocaleString("ko-KR")}개교)이고, 나머지 시도도 같은 기준으로 이어서 보여 드렸어요.`,
-    "· 집계 단위 — 분모는 그 시도 전체 초등학교가 아니라 2026년 「다음 업무·복무 관행이 있습니까?」 문항에 유효 응답한 교사 수이고, 분자는 「학교가 정한 토요일 근무가 있다」를 고른 교사 수예요. 같은 표에 집계 학교 수도 함께 적었어요.",
+    `· 「있다」 응답 비율이 가장 높은 곳은 ${top.short} ${(top.yesPct as number).toFixed(1)}%(${top.yesCount ?? 0}명, 유효 응답 ${top.nResp.toLocaleString("ko-KR")}명·${top.nSchool.toLocaleString("ko-KR")}개교)이고, 나머지 시도도 같은 기준으로 이어서 보여 드렸어요.`,
+    "· 집계 단위 — 응답 비율의 분모는 그 시도 전체 초등학교가 아니라 2026년 「다음 업무·복무 관행이 있습니까?」 문항에 유효 응답한 교사 수이고, 분자는 「학교가 정한 토요일 근무가 있다」를 고른 교사 수예요. 집계 학교 수는 참고로 함께 적었어요 — 학교 비율이 아니라 응답 비율이에요.",
     "· ⚠는 유효 응답이 30명 이하인 시도예요. 소표본도 숨기지 않고 n과 함께 보여 드리지만, 응답이 적은 시도는 순위가 쉽게 흔들리니 우열이나 학교 선택의 결론으로 단정하지 마세요.",
-    "· 「있다」 보기 행이 공개 표에 없는 시도는 0명·0.0%로 적었어요 — 0%라고 해서 그 시도 학교 전체에 토요일 근무가 없다는 뜻은 아니에요.",
-    "· 2025년 조사 「토요일 방과후 근무」는 문항·공개 단위가 달라 이 표에 섞지 않았어요. 2025년은 「없다」 비율 기준으로 따로 볼 수 있어요.",
   ];
+  if (tieGroups.length > 0) {
+    lines.push(`· 같은 「있다」 응답 비율인 시도는 공동 순위로 적었어요 — ${tieGroups.map((t) => `${t.shorts.join("·")} ${t.pct.toFixed(1)}%`).join(", ")}. 공동 순위 다음은 순위를 건너뛰어요.`);
+  }
+  if (missing.length > 0) {
+    lines.push(`· 「있다」 보기 행이 공개 표에 없는 ${missing.length}개 시도(${missing.map((c) => c.short).join("·")})는 「공개된 값 없음」으로 두고 순위에서 뺐어요 — 0%나 0명으로 채우지 않고, 「없다」 비율을 100%에서 뺀 나머지를 「있다」로 바꿔 읽지도 않아요.`);
+  }
+  lines.push("· 2025년 조사 「토요일 방과후 근무」는 문항·공개 단위가 달라 이 표에 섞지 않았어요. 2025년은 「없다」 비율 기준으로 따로 볼 수 있어요.");
   return {
     text: lines.join("\n\n"),
     chips: [
@@ -14206,6 +14292,309 @@ async function buildSaturdayRankAnswer2026(): Promise<{ text: string; chips: Arr
     ],
   };
 }
+
+// 206회차 #2352·#2354·#2356 — 토요근무 Q27 후속: 잔여 비율(100%−없다) 환산 금지 가드 + 2026 수치·2시도 비교 경로.
+const SATURDAY_Q27_CONTEXT_RE = /(?:토요(?:일)?\s*(?:방과\s*후\s*|방과후\s*)?근무|토요일?\s*출근|토요\s*근무)/u;
+
+function detectSaturdayQ27Sidos(q: string): string[] {
+  const out: string[] = [];
+  for (const r of parseRegionMentions(String(q ?? "")) as Array<{ sidoName?: string }>) {
+    const short = regionShortName(r.sidoName ?? null) ?? r.sidoName ?? null;
+    if (short && !out.includes(short)) out.push(short);
+  }
+  return out;
+}
+
+function isSaturdayResidualInferenceQuestion(question: string): boolean {
+  const s = String(question ?? "");
+  if (!s.trim() || s.length > 200) return false;
+  if (/(?:어떻게\s*(?:읽|봐야|해야)|이\s*응답을|한\s*학교(?:는|가)|적었어요|라고\s*적)/u.test(s)) return false;
+  if (!SATURDAY_Q27_CONTEXT_RE.test(s)) return false;
+  if (/(?:순위|많은\s*(?:지역|시도)|적은\s*(?:지역|시도)|정렬|표로\s*(?:보여|만들))/u.test(s)) return false;
+  const residual = /(?:나머지|잔여|100\s*(?:%|퍼센트)?\s*(?:에서|중|빼|뺀|뺐|마이너스|[-−])|100\s*(?:%|퍼센트)?\s*[-−]|빼면|빼고|뺀\s*(?:값|비율|퍼센트|것|게|나머지)|환산|역산)/u.test(s);
+  if (!residual) return false;
+  return /(?:없다|있(?:다|나|어|을|음|는|지)|비율|%|퍼센트|명)/u.test(s);
+}
+
+// 206회차 #2356 — 「없다 X%면 나머지 Y%는 있다?」는 토요근무라는 말 없이도 들어온다(직전 문맥·단독 질문 모두).
+//   한 보기의 비율에서 100%를 채우지 않는 나머지를 다른 보기로 환산하지 못하게 막는 일반 가드.
+function isRatioResidualInferenceQuestion(question: string): boolean {
+  const s = String(question ?? "");
+  if (!s.trim()) return false;
+  if (/(?:순위|많은\s*(?:지역|시도)|적은\s*(?:지역|시도)|정렬|표로\s*(?:보여|만들))/u.test(s)) return false;
+  // 「나머지·잔여」라는 말이 있어야 한다 — 「빼면·역산」만 있는 차분·역산 질문(기존 경로)은 가로채지 않는다.
+  if (!/(?:나머지|잔여)/u.test(s)) return false;
+  if (/(?:잔여\s*(?:일|연차|휴가|기간|일수|경력)|정년\s*잔여|나머지\s*(?:일|시간|휴가|봉사))/.test(s)) return false;
+  const hasPercent = /(?:\d+(?:\.\d+)?\s*%|퍼센트|비율)/u.test(s);
+  const hasNo = /(?:없다|없음|없는|없는지|없다고|없다는)/u.test(s);
+  const hasYes = /(?:있(?:다|나|어|을|음|는|지|고|다고|다는|는지))/u.test(s);
+  if (!hasPercent && !hasNo) return false;
+  return hasNo || hasYes;
+}
+
+type SaturdayQ27Card = { short: string; questionTitle: string; rowLabel: string; no?: Region2026OptionRow; yes?: Region2026OptionRow; nResp: number; nSchool: number };
+
+async function fetchSaturdayQ27Card(short: string): Promise<SaturdayQ27Card | null> {
+  const qRes = await serviceGetChecked<Region2026QuestionRow[]>(
+    `beagu_region_2026_question_v1?select=region_key,question_id,row_idx,question_title,row_label,measure_kind,n_responses,n_schools,low_sample&region_key=eq.${encodeURIComponent(short)}&question_id=eq.Q27&order=row_idx.asc`,
+  );
+  if (!qRes.ok || !Array.isArray(qRes.data)) return null;
+  const row = qRes.data.find((r) => String(r.row_label ?? "").includes("토요일"));
+  if (!row) return null;
+  const oRes = await serviceGetChecked<Region2026OptionRow[]>(
+    `beagu_region_2026_question_option_v1?select=region_key,question_id,row_idx,option_rank,option_label,count,share_pct&region_key=eq.${encodeURIComponent(short)}&question_id=eq.Q27&row_idx=eq.${row.row_idx}&order=option_rank.asc`,
+  );
+  const opts = (oRes.ok && Array.isArray(oRes.data) ? oRes.data : []).filter((o) => Number(o.row_idx) === Number(row.row_idx));
+  return {
+    short,
+    questionTitle: String(row.question_title ?? "다음 업무·복무 관행이 있습니까?"),
+    rowLabel: String(row.row_label ?? "학교가 정한 토요일 근무가 있다"),
+    no: opts.find((o) => String(o.option_label) === "없다"),
+    yes: opts.find((o) => String(o.option_label) === "있다"),
+    nResp: region2026Num(row.n_responses) ?? 0,
+    nSchool: region2026Num(row.n_schools) ?? 0,
+  };
+}
+
+function satQ27OptText(label: string, o?: Region2026OptionRow): string | null {
+  return o ? `${label} ${(region2026Num(o.share_pct) ?? 0).toFixed(1)}%(${Number(o.count).toLocaleString("ko-KR")}명)` : null;
+}
+
+async function buildSaturdayResidualReply(question: string, previousForPrompt?: string | null): Promise<{ text: string; chips: Array<{ id: string; label: string; question: string }> } | null> {
+  const qText = String(question ?? "");
+  const prevText = String(previousForPrompt ?? "");
+  const satCtx = SATURDAY_Q27_CONTEXT_RE.test(qText) || SATURDAY_Q27_CONTEXT_RE.test(prevText) || detectSaturdayQ27Sidos(qText).length > 0;
+  if (!satCtx) {
+    const genericText = [
+      "「없다」 비율만 보고 100%에서 뺀 나머지를 「있다」로 바꿔 읽을 수 없어요 — 공개 표에 있는 보기만 그대로 봐야 해요.",
+      "· 비율의 분모는 그 문항에 유효 응답한 수이고, 공개 표에 올린 보기 비율을 더해도 100%가 되지 않을 수 있어요 — 보기 행이 공개되어 있지 않거나 응답하지 않은 부분이 남기 때문이에요.",
+      "· 그 나머지가 「있다」인지 다른 보기인지, 응답하지 않은 것인지는 공개된 값으로 확인할 수 없어서 「있다」로 단정하지 않아요. 「있다」 비율은 공개 표에 「있다」 행이 있을 때만 그 값을 그대로 안내해요.",
+      "· 어느 지역·어느 문항인지 알려 주시면 공개 표의 「없다」·「있다」 값과 유효 응답을 함께 보여 드릴게요.",
+    ].join("\n\n");
+    return {
+      text: genericText,
+      chips: [
+        { id: "ratiores_sat", label: "2026년 전국 토요근무 비율", question: "2026년 조사에서 토요일 근무가 있는 학교는 전국에서 얼마나 되나요?" },
+        { id: "ratiores_rank", label: "토요일 근무 있는 학교 많은 지역은?", question: "2026년에 토요일 근무가 있는 학교가 많은 지역은?" },
+        { id: "ratiores_guide", label: "배구지수는 어떻게 읽나요?", question: "배구지수는 어떻게 읽나요?" },
+      ],
+    };
+  }
+  let sidos = detectSaturdayQ27Sidos(qText);
+  if (sidos.length === 0 && prevText) sidos = detectSaturdayQ27Sidos(prevText).slice(0, 1);
+  const lines: string[] = [
+    "아니요, 「없다」 비율만 보고 100%에서 뺀 나머지를 「있다」로 바꿔 읽을 수 없어요 — 공개 표에 있는 보기만 그대로 안내할게요.",
+  ];
+  const cards: SaturdayQ27Card[] = [];
+  for (const short of sidos.slice(0, 3)) {
+    const card = await fetchSaturdayQ27Card(short);
+    if (card) cards.push(card);
+  }
+  const chips: Array<{ id: string; label: string; question: string }> = [];
+  for (const c of cards) {
+    const noText = satQ27OptText("없다", c.no);
+    const yesText = satQ27OptText("있다", c.yes);
+    if (noText && yesText) {
+      lines.push(`· ${c.short} — ${noText} · ${yesText}이고, 유효 응답 ${c.nResp.toLocaleString("ko-KR")}명·집계 학교 ${c.nSchool.toLocaleString("ko-KR")}개교 기준이에요. 두 보기 비율을 더해도 100%가 되지 않아요 — 남은 부분이 어느 보기인지는 공개 표만으로 확인되지 않아요. 비율의 분모는 유효 응답(교사)이고 학교 비율이 아니라 응답 비율이에요.`);
+    } else if (noText) {
+      lines.push(`· ${c.short} — ${noText}이고, 「있다」 보기 행은 공개 표에 없어요. 유효 응답 ${c.nResp.toLocaleString("ko-KR")}명·집계 학교 ${c.nSchool.toLocaleString("ko-KR")}개교 기준이며, 비율의 분모는 유효 응답(교사)이고 학교 비율이 아니라 응답 비율이에요.`);
+    } else if (yesText) {
+      lines.push(`· ${c.short} — ${yesText}이고, 「없다」 보기 행은 공개 표에 없어요. 유효 응답 ${c.nResp.toLocaleString("ko-KR")}명·집계 학교 ${c.nSchool.toLocaleString("ko-KR")}개교 기준이에요.`);
+    } else {
+      lines.push(`· ${c.short} — 2026년 조사 지역 문항 표의 「${c.rowLabel}」 항목에 없다·있다 보기 행이 모두 공개되어 있지 않아요(유효 응답 ${c.nResp.toLocaleString("ko-KR")}명).`);
+    }
+    if (chips.length === 0) chips.push({ id: "satres_region", label: `${c.short} 토요근무 비율 보기`, question: `2026년 ${c.short} 토요근무 비율 알려줘` });
+  }
+  lines.push("「없다」 비율을 100%에서 뺀 나머지는 공개 표에 보기가 없거나 응답하지 않은 등으로 남은 부분일 수 있어요. 그 나머지가 「있다」인지 다른 응답인지는 공개된 값으로 확인할 수 없어서 「있다」로 단정하지 않아요 — 「있다」 비율은 공개 표에 「있다」 행이 있을 때만 그 값을 그대로 안내해요.");
+  if (cards.length === 0) {
+    lines.push("2026년 조사 지역 문항 표의 「학교가 정한 토요일 근무가 있다」 항목은 시도별로 「없다」와(있는 경우) 「있다」 행의 응답 비율만 공개돼 있어요. 어느 시도를 보고 계신지 말씀해 주시면 그 시도의 공개 값만 그대로 보여 드릴게요.");
+  }
+  chips.push({ id: "satres_rank", label: "토요일 근무 있는 학교 많은 지역은?", question: "2026년에 토요일 근무가 있는 학교가 많은 지역은?" });
+  chips.push({ id: "satres_nat", label: "2026년 전국 토요근무 비율", question: "2026년 조사에서 토요일 근무가 있는 학교는 전국에서 얼마나 되나요?" });
+  const dedup = chips.filter((c, i, arr) => arr.findIndex((x) => x.question === c.question) === i).slice(0, 4);
+  return { text: lines.join("\n\n"), chips: dedup };
+}
+
+type SaturdayQ27Followup = { kind: "multi" | "numeric"; sidos: string[] };
+
+function detectSaturdayQ27Followup(question: string): SaturdayQ27Followup | null {
+  const q = String(question ?? "");
+  if (!SATURDAY_Q27_CONTEXT_RE.test(q)) return null;
+  const yearInfo = detectQueryYear(q);
+  const year = yearInfo && typeof yearInfo.year === "number" ? yearInfo.year : null;
+  if (year !== null && year !== 2026) return null;
+  if (/(?:순위|많은\s*(?:지역|시도)|적은\s*(?:지역|시도)|정렬)/u.test(q)) return null;
+  if (/(?:2025|작년|지난해)/.test(q) && /(?:늘|줄|많|적|비교|차이|달라|다르|변화|증감|커졌|작아|올랐|내렸)/.test(q) && !/\d+(?:\.\d+)?\s*%/.test(q)) return null;
+  const sidos = detectSaturdayQ27Sidos(q);
+  if (sidos.length === 0) return null;
+  const valueCue = /(?:\d+(?:\.\d+)?\s*%|\d+\s*(?:명|개교)|\d+\s*\/\s*\d+|분모|유효\s*응답|집계\s*학교|소표본|표본|동률|같은\s*(?:비율|값|수치)|똑같|어떻게\s*(?:읽|해석)|해석)/u.test(q);
+  if (sidos.length >= 2) {
+    if (!valueCue && year !== 2026) return null;
+    if (!/(?:비율|비교|차이|동률|같|해석|읽|%|퍼센트|명|개교|분모)/.test(q)) return null;
+    return { kind: "multi", sidos };
+  }
+  if (valueCue) return { kind: "numeric", sidos };
+  return null;
+}
+
+async function buildSaturdayQ27MultiAnswer(sidos: string[]): Promise<{ text: string; chips: Array<{ id: string; label: string; question: string }> } | null> {
+  const cells = await fetchSaturdayQ27SidoCells();
+  if (!cells) return null;
+  const wanted = sidos.map((s) => cells.find((c) => c.short === s)).filter((c): c is SaturdaySidoCell => Boolean(c));
+  if (wanted.length === 0) return null;
+  const rows = wanted.map((c) => `| ${c.short} | ${c.yesPct !== null ? `${c.yesPct.toFixed(1)}%(${c.yesCount ?? 0}명)${c.nResp <= 30 ? " ⚠" : ""}` : "공개된 값 없음"} | ${c.noPct !== null ? `${c.noPct.toFixed(1)}%(${c.noCount ?? 0}명)` : "공개된 값 없음"} | ${c.nResp.toLocaleString("ko-KR")}명 | ${c.nSchool.toLocaleString("ko-KR")}개교 |`);
+  const shorts = wanted.map((c) => c.short);
+  const table = [
+    "| 시도 | 「있다」 응답 비율(학교 비율 아님) | 「없다」 응답 비율 | 유효 응답(교사) | 집계 학교 |",
+    "| --- | --- | --- | --- | --- |",
+    ...rows,
+  ].join("\n");
+  const withYes = wanted.filter((c) => c.yesPct !== null);
+  const lines: string[] = [
+    `선생님, 2026년 조사에서 ${shorts.join("·")}의 「학교가 정한 토요일 근무가 있다」 응답 비율을 같은 기준으로 나란히 놓았어요 — 아래 비율은 학교 비율이 아니라 응답 비율이에요.`,
+    table,
+  ];
+  if (withYes.length >= 2) {
+    const samePct = withYes.every((c) => Math.abs((c.yesPct as number) - (withYes[0].yesPct as number)) < 0.05);
+    if (samePct) lines.push(`· ${withYes.map((c) => c.short).join("·")}의 「있다」 응답 비율은 모두 ${(withYes[0].yesPct as number).toFixed(1)}%로 같아요(각 ${withYes.map((c) => `${c.yesCount ?? 0}명`).join("·")}).`);
+    else lines.push(`· 「있다」 응답 비율은 ${withYes.map((c) => `${c.short} ${(c.yesPct as number).toFixed(1)}%`).join(", ")}예요.`);
+  } else if (withYes.length === 1) {
+    lines.push(`· 「있다」 보기 행이 공개 표에 있는 곳은 ${withYes[0].short}(${(withYes[0].yesPct as number).toFixed(1)}%)뿐이에요.`);
+  }
+  const noYes = wanted.filter((c) => c.yesPct === null).map((c) => c.short);
+  if (noYes.length > 0) lines.push(`· ${noYes.join("·")}의 「있다」 보기 행은 공개 표에 없어요 — 0%나 0명으로 채우지 않고 비교·순위에서 빼요. 「없다」 비율을 100%에서 뺀 나머지를 「있다」로 바꿔 읽지도 않아요.`);
+  const low = wanted.filter((c) => c.nResp <= 30);
+  if (low.length > 0) lines.push(`· ⚠는 유효 응답이 30명 이하인 시도예요 — ${low.map((c) => `${c.short} ${c.nResp.toLocaleString("ko-KR")}명`).join(", ")}. 응답이 적으면 한 명 차이로 비율이 크게 움직여서 순위나 우열을 단정하지 마세요.`);
+  lines.push("· 집계 단위 — 응답 비율의 분모는 그 시도 전체 초등학교가 아니라 2026년 「다음 업무·복무 관행이 있습니까?」 문항에 유효 응답한 교사 수이고, 분자는 「학교가 정한 토요일 근무가 있다」를 고른 교사 수예요. 집계 학교 수는 참고로 함께 적었어요.");
+  lines.push("· 2025년 조사 「토요일 방과후 근무」는 문항·공개 단위가 달라 이 표에 섞지 않았어요.");
+  const first = wanted[0].short;
+  const chips = [
+    { id: "satmulti_first", label: `${first} 토요근무 비율 보기`, question: `2026년 ${first} 토요근무 비율 알려줘` },
+    { id: "satmulti_rank", label: "토요일 근무 있는 학교 많은 지역은?", question: "2026년에 토요일 근무가 있는 학교가 많은 지역은?" },
+    { id: "satmulti_nat", label: "2026년 전국 토요근무 비율", question: "2026년 조사에서 토요일 근무가 있는 학교는 전국에서 얼마나 되나요?" },
+  ];
+  return { text: lines.join("\n\n"), chips };
+}
+
+// 206회차 — 「대한민국 교직문화 분석 보고서」 해석 틀 1차(report_framework_guide v1).
+//   비공개 검토본의 수치·표·문장은 인용하지 않는다. 해석 틀·용어·문항 이해만 교사 언어로 결정적으로 안내한다(한도 미차감).
+const REPORT_FRAMEWORK_STATES_RE = /(?:(?<![\d.,])0\s*점[^.?!\n]{0,20}(?:진짜|실제|정말|그대로|뜻|의미|다른|차이|아닌|인가요|맞나요|0\s*점인)|(?:구간\s*(?:으로|은|이|이란|라고|값|칸)|미산출\s*(?:은|이|이란|이라고|값|칸|으로))[^.?!\n]{0,18}(?:뜻|의미|뭐|무엇|뭔|어떤|차이|구분|어떻게\s*다른|적힌|표시|칸|나와|나온)|보호\s*(?:라고|라\s*(?:적|표|나|해)|로\s*(?:가려|표시|가림|처리)|된\s*(?:칸|값|표시)|칸|표시\s*값)[^.?!\n]{0,18}(?:뜻|의미|뭐|무엇|뭔|어떤|차이|구분|적힌|칸|가린|가려|나와|나온|표시)|(?<![\d.,])(?:구간|보호|미산출)[^.?!\n]{0,14}(?<![\d.,])0\s*점[^.?!\n]{0,12}(?:차이|다른|구분|다르))/u;
+const REPORT_FRAMEWORK_STATES_EXC_RE = /(?:보호\s*구간|구간이?\s*(?:겹|일부)|구간\s*중간값|신뢰구간|탐색구간|95\s*%|학교\s*규모|8\s*단계|장기재직휴가|0\s*~\s*10|0\s*점으로\s*보|관행이?\s*없|연결\s*실패|부담이\s*없|분야별\s*지수\s*0점|미산출이면|미산출인데|상관계수|상관이?\s*미산출)/u;
+const REPORT_FRAMEWORK_RATIO_RE = /(?:학교\s*(?:평균|단위)[^.?!\n]{0,20}응답\s*건?[^.?!\n]{0,20}(?:비율|차이|다르|왜|뭐|무엇|구분|어떻)|응답\s*건?[^.?!\n]{0,6}(?:비율|기준)[^.?!\n]{0,20}(?:학교\s*(?:평균|단위)|왜\s*다르|차이|다른\s*이유)|학교\s*마다\s*같은\s*비중[^.?!\n]{0,20}(?:응답|비율|왜|뜻))/u;
+const REPORT_FRAMEWORK_RATIO_EXC_RE = /(?:동일가중|가중|지역\s*평균)/u;
+const REPORT_FRAMEWORK_RETRO_RE = /(?:(?:소급\s*(?:점수|지수))|(?:당시\s*(?:점수|지수|분야\s*점수))[^.?!\n]{0,20}(?:소급|차이|다르|어떻|뜻|의미)|소급[^.?!\n]{0,12}당시[^.?!\n]{0,12}(?:점수|차이|다르|어떻|뜻|의미|구분))/u;
+const REPORT_FRAMEWORK_RETRO_EXC_RE = /(?:공개\s*됐|공개됐|소급해서|소급해\s*줘|급지|부안|교장|4\s*년\s*원칙|관내전보|가산|담임|과밀|경력|소급\s*적용|소급되지|소급\s*안|소급\s*불가|2023년\s*지수\s*소급)/u;
+const REPORT_FRAMEWORK_SIGN_RE = /(?:지역\s*(?:차이|격차)[^.?!\n]{0,20}(?:플러스|마이너스|부호|뜻|의미|\+|−|-)|지역[^.?!\n]{0,6}(?:플러스|마이너스)[^.?!\n]{0,16}(?:뜻|의미|읽|해석|뭐)|(?:플러스|마이너스)[^.?!\n]{0,12}지역\s*(?:차이|평균)[^.?!\n]{0,12}(?:뜻|의미|읽|해석|뭐)|지역\s*평균[^.?!\n]{0,14}지역을?\s*뺀\s*전국|지역\s*평균\s*[-−]\s*[^」]{0,24}전국)/u;
+const REPORT_FRAMEWORK_TREND_RE = /(?:변화량|증감량)[^.?!\n]{0,18}(?:계산|구할|구해|알\s*수|되나|돼|어때|할\s*수|가능)/u;
+const REPORT_FRAMEWORK_CAUSE_RE = /(?:(?:상관(?:관계)?|인과)[^.?!\n]{0,24}(?:인과|원인|볼\s*수|읽|해석|단정|아닌|아니|다르|관계)|교권\s*침해[^.?!\n]{0,30}(?:병가|퇴직|그만|떠)[^.?!\n]{0,18}(?:볼\s*수|인가|관계|원인|확률|위험|뜻|의미))/u;
+const REPORT_FRAMEWORK_CAUSE_EXC_RE = /(?:빼서\s*인과|차이를\s*빼|평균과\s*소규모|상관계수|상관이?\s*미산출|개인\s*선생님\s*수준|교사\s*개인\s*수준|상관이\s*낮|상관이\s*높으면\s*의견|같은\s*걸\s*재|같은\s*문항|상관없|상관이\s*있나요|전자칠판|순직교원|상관이\s*높으면|상관이\s*높거나|미산출이면)/u;
+const REPORT_FRAMEWORK_ROSTER_RE = /(?:명부[^.?!\n]{0,10}(?:기준|가\s*(?:여러|몇|어떤|다른)|는\s*뭐|가\s*뭐|기준이)|(?:어떤|무슨|여러|고정|현재\s*운영|운영\s*중인)[^.?!\n]{0,12}명부[^.?!\n]{0,16}(?:기준|뜻|의미|뭐|무엇|다르|차이|밝|있나|있어|쓰))/u;
+const REPORT_FRAMEWORK_ROSTER_EXC_RE = /(?:취학아동|전보\s*명부|서열\s*명부|순위\s*명부|내신서\s*명부|청간\s*전보|구역\s*순위|승진\s*명부)/u;
+
+type ReportFrameworkKind = "states" | "ratio" | "retro" | "sign" | "cause" | "roster";
+
+function detectReportFrameworkKind(question: string): ReportFrameworkKind | null {
+  const q = String(question ?? "");
+  if (!q.trim()) return null;
+  if (REPORT_FRAMEWORK_STATES_RE.test(q) && !REPORT_FRAMEWORK_STATES_EXC_RE.test(q)) return "states";
+  if (REPORT_FRAMEWORK_RATIO_RE.test(q) && !REPORT_FRAMEWORK_RATIO_EXC_RE.test(q)) return "ratio";
+  if ((REPORT_FRAMEWORK_RETRO_RE.test(q) || (REPORT_FRAMEWORK_TREND_RE.test(q) && /(?:지수|점수|분야|네\s*해|4년|4개년|연도별|해마다)/.test(q))) && !REPORT_FRAMEWORK_RETRO_EXC_RE.test(q)) return "retro";
+  if (REPORT_FRAMEWORK_SIGN_RE.test(q)) return "sign";
+  if (REPORT_FRAMEWORK_CAUSE_RE.test(q) && !REPORT_FRAMEWORK_CAUSE_EXC_RE.test(q)) return "cause";
+  if (REPORT_FRAMEWORK_ROSTER_RE.test(q) && !REPORT_FRAMEWORK_ROSTER_EXC_RE.test(q)) return "roster";
+  return null;
+}
+
+const REPORT_FRAMEWORK_REPLIES: Record<ReportFrameworkKind, { title: string; text: string; chips: Array<{ id: string; label: string; question: string }> }> = {
+  states: {
+    title: "0점·구간·보호·미산출 — 서로 다른 상태",
+    text: "0점·구간·보호·미산출은 서로 다른 상태예요 — 0과 결측을 바꿔 읽지 않아요.\n\n· 0점 — 실제로 관찰된 값이에요. 그 문항에서 부담 점수가 0으로 계산됐다는 뜻이고, 「관행이 없다」 같은 보기 선택과 같은 말은 아니에요.\n· 구간 — 확인된 두 경계만 공개된 값이에요. 가운데 숫자를 실제 평균으로 바꿔 넣지 않아요.\n· 보호 — 공개 기준으로 가려 값이 보이지 않는 칸이에요. 보호된 값을 역산하거나 추정하지 않아요.\n· 미산출 — 점수를 구하지 않은 상태예요(응답이 없거나 계산할 기준이 없는 경우). 0점이나 최하위, 나쁜 학교라는 뜻이 아니에요.\n\n자료가 없는 칸을 0점으로 채우거나, 0점을 결측·보호로 바꿔 읽지 않아요.",
+    chips: [
+      { id: "rf_states_guide", label: "2026 분야별 지수 읽는 법", question: "2026년 분야별 지수 8종은 어떻게 읽나요?" },
+      { id: "rf_states_retro", label: "소급 점수와 당시 점수 차이", question: "소급 점수와 당시 점수는 어떻게 달라요?" },
+      { id: "rf_states_sign", label: "지역 차이 플러스·마이너스", question: "지역 차이의 플러스 마이너스는 무슨 뜻인가요?" },
+    ],
+  },
+  ratio: {
+    title: "학교 평균 비율과 응답 건 비율 차이",
+    text: "비율은 분모를 무엇으로 잡았는지에 따라 달라져요 — 학교 평균 비율과 응답 건 비율은 계산 단위가 달라요.\n\n· 학교 단위 비율 — 분모를 사람 수 대신 학교로 잡아요. 학교마다 같은 비중으로 한 번씩 세기 때문에, 같은 학교에서 여러 명이 답해도 한 곳으로 들어가요.\n· 응답 건 비율 — 응답 한 건 한 건을 각각 세요. 응답이 많은 학교일수록 비중이 커져요.\n· 그래서 같은 조사라도 두 기준의 비율이 다를 수 있고, 그 차이를 오류나 변화로 읽지 않아요. 비율을 말할 때는 분모가 응답 건인지 학교인지 함께 밝혀요.",
+    chips: [
+      { id: "rf_ratio_weight", label: "학교 동일가중 vs 응답 건수 가중", question: "학교 동일가중과 응답 건수 가중은 뭐가 달라요?" },
+      { id: "rf_ratio_sign", label: "지역 차이 플러스·마이너스", question: "지역 차이의 플러스 마이너스는 무슨 뜻인가요?" },
+      { id: "rf_ratio_states", label: "0점·구간·보호·미산출 구분", question: "0점·구간·보호·미산출은 어떻게 다른가요?" },
+    ],
+  },
+  retro: {
+    title: "소급 점수와 당시 점수 차이",
+    text: "「당시 점수」와 「소급 점수」는 계산 기준이 달라요 — 섞어서 한 줄로 비교하지 않아요.\n\n· 당시 점수 — 그 해 조사 결과가 나왔을 때 그 해 기준으로 계산한 값이에요.\n· 소급 점수 — 뒤에 문항과 기준이 정리되면서 그 전 연도를 같은 기준으로 다시 계산한 값이에요. 그래서 그 해에 확인되지 않았던 점수도 소급 점수로 따로 둬요.\n· 해마다 들어가는 문항이 달라서 네 해 점수를 이어 붙여 변화량을 계산하지 않아요. 당시 점수와 소급 점수도 서로 섞지 않아요.\n· 배구지수 공개 화면에서 확인되는 공식 지표는 2025년 백분위와 2026년 분야별 지수 8종이고, 공개되지 않은 새 점수·구간은 지어내지 않아요.",
+    chips: [
+      { id: "rf_retro_guide", label: "2026 분야별 지수 읽는 법", question: "2026년 분야별 지수 8종은 어떻게 읽나요?" },
+      { id: "rf_retro_states", label: "0점·구간·보호·미산출 구분", question: "0점·구간·보호·미산출은 어떻게 다른가요?" },
+      { id: "rf_retro_sign", label: "지역 차이 플러스·마이너스", question: "지역 차이의 플러스 마이너스는 무슨 뜻인가요?" },
+    ],
+  },
+  sign: {
+    title: "지역 차이 플러스·마이너스의 뜻",
+    text: "지역 차이는 「그 지역의 평균 − 그 지역을 뺀 전국 평균」이에요.\n\n· 플러스(+) — 그 지역이 자기 지역을 뺀 전국 평균보다 부담이 크다는 뜻이에요.\n· 마이너스(−) — 그 지역이 자기 지역을 뺀 전국 평균보다 부담이 작다는 뜻이에요.\n· 0 — 두 값이 같다는 뜻이에요.\n· 자기 지역을 뺀 전국과 비교하기 때문에 지역마다 기준이 조금씩 다르고, 17개 시도 평균을 같은 비중으로 더해 나누지 않아요. 같은 해·같은 분야·같은 분모로 비교한 값만 나란히 놓아요.",
+    chips: [
+      { id: "rf_sign_excl", label: "지역 제외 전국 비교란?", question: "해당 지역 제외 전국 비교는 뭐예요?" },
+      { id: "rf_sign_ratio", label: "학교 평균과 응답 건 비율", question: "학교 평균과 응답 건 비율이 왜 달라요?" },
+      { id: "rf_sign_states", label: "0점·구간·보호·미산출 구분", question: "0점·구간·보호·미산출은 어떻게 다른가요?" },
+    ],
+  },
+  cause: {
+    title: "상관과 인과 구분",
+    text: "조사 결과는 집단 사이의 차이와 상관을 보여 주는 것이고, 원인을 확인한 것은 아니에요 — 상관이 높다고 해서 인과로 단정하지 않아요.\n\n· 「A 때문에 B가 생겼다」처럼 원인으로 이어 붙이지 않아요. 함께 움직인다는 뜻과 한쪽이 다른 쪽을 만들었다는 뜻은 달라요.\n· 「교권침해를 겪은 선생님이 있다고 안다」는 응답은 실제 사실 확인이 아닌, 알고 있는지·걱정하는지를 물은 인지 응답이에요. 병가·퇴직이 실제로 얼마나 생겼는지, 개인별 위험·학교별 결과로 바꿔 말하지 않아요.\n· 실제 피해율이나 실제 퇴직·전보 기록은 이 조사로 알 수 없어요 — 그 한계를 함께 밝혀요.",
+    chips: [
+      { id: "rf_cause_states", label: "0점·구간·보호·미산출 구분", question: "0점·구간·보호·미산출은 어떻게 다른가요?" },
+      { id: "rf_cause_guide", label: "2026 분야별 지수 읽는 법", question: "2026년 분야별 지수 8종은 어떻게 읽나요?" },
+      { id: "rf_cause_unknown", label: "모름 비율이 높으면 무슨 뜻?", question: "모름 비율이 높다는 게 학교가 문제 있다는 뜻인가요?" },
+    ],
+  },
+  roster: {
+    title: "명부 기준과 숫자 읽기",
+    text: "숫자를 말할 때는 어느 명부를 기준으로 셌는지 함께 밝혀요 — 명부가 다르면 같은 해에도 학교 수가 달라져요.\n\n· 현재 운영 중인 초등학교 명부, 한 번 정한 고정 명부, 학교알리미 공시로 확인한 학교처럼 기준이 각각 달라요.\n· 참여 범위도 달라요 — 그 해에 참여한 학교, 네 해 중 한 해라도 참여한 학교, 네 해 모두 참여한 학교는 서로 다른 숫자예요.\n· 그래서 볼리는 숫자와 함께 기준연도·분모·어느 명부인지 적어 드리고, 명부가 다른 숫자를 서로 빼서 증감으로 읽지 않아요.",
+    chips: [
+      { id: "rf_roster_ratio", label: "학교 평균과 응답 건 비율", question: "학교 평균과 응답 건 비율이 왜 달라요?" },
+      { id: "rf_roster_rate", label: "참여율 80%의 뜻", question: "참여율 80%면 선생님 80%가 답한 건가요?" },
+      { id: "rf_roster_map", label: "참여통계 숫자가 다른 이유", question: "참여통계 화면 숫자가 서로 다른 이유는 뭔가요?" },
+    ],
+  },
+};
+
+// 206회차 — 실사용 clarify #4149(Lv.2): 「학교를 옮긴 선생님들은 무엇이 가장 달라졌다고 느낄까요?」
+//   되묻지 않고 공감 + 전보 후 체감되는 주요 영역(복무·업무분장·친목/행사 자율·학부모 민원 완충)을 안내하고
+//   자연스러운 지역/학교 질문으로 이어 준다(한도 미차감, template).
+function isTransferChangeQuestion(question: string): boolean {
+  const s = String(question ?? "");
+  if (!s.trim() || s.length > 120) return false;
+  if (/(?:괜찮아질까|괜찮을까|점심|과원|학급당|민원이?\s*줄|전화|징계|월급|연봉|급여|수당|근평|성과급|점수|자격|규정|학생|거리|주거|전세|이사\s*비용|교류|초빙|복직|휴직|승진|가산점|계산)/.test(s)) return false;
+  const move = /(?:학교를?\s*옮(?:긴|겨|기고|고\s*나|게)|전보\s*(?:후(?!보)|뒤|가면|하면|간(?:\s|$|\?)|된|하고|받고)|새\s*학교(?:로|에)\s*(?:옮|가|전보)|옮긴\s*(?:선생님|교사)|이동한\s*선생님)/.test(s);
+  if (!move) return false;
+  return /(?:달라졌|달라지|달라져|다른\s*점|뭐가\s*다르|무엇이\s*다르|가장\s*(?:크게\s*)?달라|체감|느낄까|느끼나요|느끼|변화|차이점|어떤\s*점이\s*달라)/.test(s);
+}
+
+function buildTransferChangeReply(): { text: string; chips: Array<{ id: string; label: string; question: string }> } {
+  const text = [
+    "선생님, 학교를 옮긴 뒤 무엇이 가장 달라졌는지 궁금하신 거군요. 낯선 곳에서 일상을 다시 꾸려 가느라 마음 쓰셨을 텐데, 전보 후 크게 달라졌다고 느끼는 부분은 시설보다 교직문화의 결인 경우가 많아요.",
+    "· 복무 — 조퇴·병가·연가·방학 중 근무를 대하는 눈치와 절차가 학교마다 달라요. 복무를 자유롭게 쓸 수 있는 곳인지, 조퇴·연가 때 대면 보고나 허락을 요구하는 곳인지가 하루의 숨통을 크게 가르고요.",
+    "· 업무분장 — 업무 배정 원칙이 분명하고 지켜지는지, 해마다 관행이나 임의 배정으로 부담이 특정 교사에게 쏠리는지, 신규·전입 교사에게 기피 업무가 몰리는지가 큰 차이로 느껴져요.",
+    "· 친목회·행사 자율 — 친목회·체육·회식에 참여하지 않아도 불이익이 없는지, 학교 행사와 체험학습이 얼마나 잦고 강제적인지가 분위기를 좌우해요.",
+    "· 학부모 민원 완충 — 민원이 생겼을 때 관리자와 학교가 함께 대응해 주는지, 교사 혼자 감당하게 하는지가 체감 차이로 크게 남고요.",
+    "· 함께 보면 좋은 것 — 수업시수·보결 부담, 휴식 공간(학년 연구실·교직원 화장실), 교직원 사이 대화 분위기, 휴가·병가 사용 눈치도 새 학교를 읽는 데 도움이 돼요.",
+    "학교마다 어떤 항목이 다른지 공개된 조사 결과로 확인해 볼 수 있어요. 관심 있는 시·도를 말씀해 주시면 그 지역의 공개 비율로 비교해 드리고, 특정 학교를 말씀해 주시면 학교 카드에서 볼 수 있는 항목을 안내해 드릴게요.",
+  ].join("\n\n");
+  return {
+    text,
+    chips: [
+      { id: "transferchg_seoul", label: "서울 조퇴 구두보고 비율", question: "2025년 서울 조퇴 구두보고 비율 알려줘" },
+      { id: "transferchg_busan", label: "부산 조퇴 구두보고 비율", question: "2025년 부산 조퇴 구두보고 비율 알려줘" },
+      { id: "transferchg_sat", label: "2026 서울 토요근무 비율", question: "2026년 서울 토요근무 비율 알려줘" },
+      { id: "transferchg_before", label: "전보 전 확인할 것", question: "전보 전에 학교에서 무엇을 확인하면 좋을까요?" },
+    ],
+  };
+}
+
 
 async function applyDomainIndexDirectionGateToResponse(response: Response, question: string): Promise<Response> {
   const contentType = response.headers.get("content-type") ?? "";
@@ -31193,6 +31582,137 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       limit: dailyLimit,
       resets_at: surveyItemsUsage?.resets_at ?? null,
     });
+  }
+  // 206회차 — 보고서 해석 틀 1차(report_framework_guide v1): 0·구간·보호·미산출 / 학교 단위 vs 응답 건 비율 /
+  //   소급 vs 당시 점수 / 지역 차이 부호 / 상관≠인과 / 명부 기준. 결정적 안내(한도 미차감, template).
+  const reportFrameworkKind = detectReportFrameworkKind(question);
+  if (reportFrameworkKind) {
+    const rfReply = REPORT_FRAMEWORK_REPLIES[reportFrameworkKind];
+    const rfUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+    logEvent("report_framework_" + reportFrameworkKind);
+    await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+    return jsonResponse(200, {
+      status: "service_answer",
+      intent: "service_faq",
+      title: rfReply.title,
+      answer: rfReply.text,
+      message: rfReply.text,
+      assistant_reply: rfReply.text,
+      reply_source: "fixed",
+      answer_text_source: "template",
+      answer_links: buildSiteAnswerLinks({ intent: "service_faq", question }),
+      follow_ups: rfReply.chips,
+      ...basePayload,
+      ai_level: aiLevel,
+      remaining: rfUsage?.remaining ?? null,
+      limit: dailyLimit,
+      resets_at: rfUsage?.resets_at ?? null,
+    });
+  }
+  // 206회차 — 실사용 clarify #4149(Lv.2): 전보 후 무엇이 가장 달라졌다고 느끼는지 — 되묻지 않고 공감·영역 안내·지역/학교 질문 연결.
+  if (isTransferChangeQuestion(question)) {
+    const tchg = buildTransferChangeReply();
+    const tchgUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+    logEvent("transfer_change_guide");
+    await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+    return jsonResponse(200, {
+      status: "service_answer",
+      intent: "service_faq",
+      title: "전보 후 가장 달라지는 것",
+      answer: tchg.text,
+      message: tchg.text,
+      assistant_reply: tchg.text,
+      reply_source: "fixed",
+      answer_text_source: "template",
+      answer_links: buildSiteAnswerLinks({ intent: "service_faq", question }),
+      follow_ups: tchg.chips,
+      ...basePayload,
+      ai_level: aiLevel,
+      remaining: tchgUsage?.remaining ?? null,
+      limit: dailyLimit,
+      resets_at: tchgUsage?.resets_at ?? null,
+    });
+  }
+  // 206회차 — 토요근무 Q27 후속: 「없다 X%면 나머지는 있다?」(100%−없다 환산) 잔여 비율 추론 금지 가드(한도 미차감).
+  //   토요근무라는 말이 없는 단독 질문(「없다 98.6%면 나머지 1.4%는 있다인가요?」)도 일반 가드로 받는다.
+  if (isSaturdayResidualInferenceQuestion(question) || isRatioResidualInferenceQuestion(question)) {
+    const satRes = await buildSaturdayResidualReply(question, previousForPrompt);
+    const satResUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+    const satResCtx = SATURDAY_Q27_CONTEXT_RE.test(question) || SATURDAY_Q27_CONTEXT_RE.test(String(previousForPrompt ?? "")) || detectSaturdayQ27Sidos(question).length > 0;
+    logEvent(satResCtx ? "saturday_residual_guard" : "ratio_residual_guard");
+    await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+    return jsonResponse(200, {
+      status: "service_answer",
+      intent: "region_stats",
+      title: satResCtx ? "토요근무 나머지 비율 해석(2026년 조사)" : "비율의 나머지 해석 — 「있다」로 환산하지 않기",
+      answer: satRes!.text,
+      message: satRes!.text,
+      assistant_reply: satRes!.text,
+      reply_source: "fixed",
+      answer_text_source: "template",
+      answer_links: buildSiteAnswerLinks({ intent: "region_stats", question }),
+      follow_ups: satRes!.chips,
+      ...basePayload,
+      ai_level: aiLevel,
+      remaining: satResUsage?.remaining ?? null,
+      limit: dailyLimit,
+      resets_at: satResUsage?.resets_at ?? null,
+    });
+  }
+  // 206회차 #2356 — 2026 Q27 수치·시도 명시 질문(서울 11/115 분모·대구·울산 3.7% 동률 등)이 2025 표로 새지 않게 2026 경로 유지.
+  const satQ27Followup = detectSaturdayQ27Followup(question);
+  if (satQ27Followup) {
+    if (satQ27Followup.kind === "multi") {
+      const satMulti = await buildSaturdayQ27MultiAnswer(satQ27Followup.sidos);
+      if (satMulti) {
+        const satMultiUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+        logEvent("saturday_q27_multi_2026");
+        await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+        return jsonResponse(200, {
+          status: "service_answer",
+          intent: "region_stats",
+          title: `토요근무 ${satQ27Followup.sidos.join("·")} 응답 비율(2026년 조사)`,
+          answer: satMulti.text,
+          message: satMulti.text,
+          assistant_reply: satMulti.text,
+          reply_source: "fixed",
+          answer_text_source: "template",
+          answer_links: buildSiteAnswerLinks({ intent: "region_stats", question }),
+          follow_ups: satMulti.chips,
+          ...basePayload,
+          ai_level: aiLevel,
+          remaining: satMultiUsage?.remaining ?? null,
+          limit: dailyLimit,
+          resets_at: satMultiUsage?.resets_at ?? null,
+        });
+      }
+    } else {
+      const satNumSido = satQ27Followup.sidos[0];
+      const satNum = await buildSaturdayRegionAnswer(satNumSido, true, question);
+      if (satNum) {
+        const satNumUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+        const satNumShort = regionShortName(satNumSido) ?? satNumSido;
+        logEvent("saturday_q27_numeric_2026");
+        await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+        return jsonResponse(200, {
+          status: "service_answer",
+          intent: "region_stats",
+          title: `토요근무 ${satNumShort} 비율(2026년 조사)`,
+          answer: satNum.text,
+          message: satNum.text,
+          assistant_reply: satNum.text,
+          reply_source: "fixed",
+          answer_text_source: "template",
+          answer_links: buildSiteAnswerLinks({ intent: "region_stats", question }),
+          follow_ups: satNum.chips,
+          ...basePayload,
+          ai_level: aiLevel,
+          remaining: satNumUsage?.remaining ?? null,
+          limit: dailyLimit,
+          resets_at: satNumUsage?.resets_at ?? null,
+        });
+      }
+    }
   }
   // 204회차 — 2026 Q27 「학교가 정한 토요일 근무가 있다」 시도 지정 변형(한도 미차감).
   // 전국 행(v367)은 전국 질문만, 이 규칙은 시도를 지정한 비율 질문만 2026 지역 문항 표의 시도 행으로 직접 답한다.
