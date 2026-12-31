@@ -96,7 +96,8 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
   const notice = read('js/beagu-home-notice-public-v1.js');
   check('공지 스크립트: 안전한 링크 토큰 렌더(paintNotice · createElement button · textContent) + 링크 없으면 기존 textContent', notice.includes('function paintNotice(node,text)') && notice.includes('beagu-notice-link') && notice.includes('beagu:[a-z-]+') && notice.includes('node.textContent=text;return;'));
   check('공지 스크립트: 클릭 → 회원번호 찾기 스크립트 지연 로드 후 open()', notice.includes('function openMemberFinder()') && notice.includes('js/beagu-member-finder-v1.js?v=20261230-v202238p') && notice.includes("if(act===\"beagu:member-finder\")openMemberFinder();"));
-  check('공지 스크립트 키 20261228-v202232(40쪽)', read('index.html').includes('js/beagu-home-notice-public-v1.js?v=20261230-v202238p') && read('school-report.html').includes('js/beagu-home-notice-public-v1.js?v=20261230-v202238p'));
+  check('공지 스크립트 키 20261231-v202242n(41쪽)', read('index.html').includes('js/beagu-home-notice-public-v1.js?v=20261231-v202242n') && read('school-report.html').includes('js/beagu-home-notice-public-v1.js?v=20261231-v202242n'));
+  check('공지 스크립트: beagu:participate → participate.html 이동(v2.02.42)', notice.includes('else if(act==="beagu:participate")location.href="participate.html";'));
 
   const popup = read('js/beagu-member-fix-popup-v1.js');
   const home = read('home.html');
