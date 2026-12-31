@@ -20,11 +20,12 @@
 .guide-hub-title{font-size:1.02rem;line-height:1.45;font-weight:780;letter-spacing:-.02em;color:#1d415f!important;text-decoration:none!important;word-break:keep-all;overflow-wrap:anywhere}
 .guide-hub-title:hover{text-decoration:underline!important;text-decoration-thickness:1px!important}
 .guide-hub-desc{grid-column:2;margin:0;color:#50677d;font-size:.88rem;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
-.guide-facts{display:grid;gap:12px;margin:22px 0 0}
-.guide-fact{padding:16px 18px;border:1px solid #dce6f1;border-radius:14px;background:#fff}
+.guide-facts{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:22px 0 0}
+.guide-fact{min-width:0;padding:16px 18px;border:1px solid #dce6f1;border-radius:14px;background:#fff}
 .guide-fact h2{margin:0 0 6px;font-size:1.08rem;line-height:1.45;letter-spacing:-.02em;color:#183c59;word-break:keep-all}
 .guide-fact p{margin:0;font-size:.93rem;line-height:1.7;color:#3d556d;word-break:keep-all}
-.guide-fact details{margin-top:6px}
+.guide-fact details{margin-top:6px;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.guide-fact table{display:block;max-width:100%;overflow-x:auto}
 .guide-fact summary{cursor:pointer;font-weight:750;color:#17509b}
 .guide-fact table{width:100%;margin-top:8px}
 .guide-fact a{color:#17509b}

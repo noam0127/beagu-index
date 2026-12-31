@@ -13,7 +13,7 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
     page.on('pageerror',e=>errors.push(e.message));
     page.on('request',r=>assert.ok(!/M0-|[a-f0-9]{64}/.test(r.url()),'no credentials in URL'));
     page.on('response',async r=>{if(r.url().endsWith('/beagu-level-api')){const j=await r.json().catch(()=>({}));if(j.token)identities.push({memberId:j.memberId,level:j.level,kind:j.authKind});}});
-    await page.route('**/*',r=>r.request().url().startsWith(fixture.origin)?r.continue():r.abort());await page.goto(fixture.origin+'/member-card.html');
+    await page.addInitScript(()=>{try{localStorage.setItem('beagu_first_visit_tour_v1',JSON.stringify({done:true,reason:'fixture'}));}catch(e){}});await page.route('**/*',r=>r.request().url().startsWith(fixture.origin)?r.continue():r.abort());await page.goto(fixture.origin+'/member-card.html');
    }
    const login=async(page,code,level)=>{
     await page.locator('#beaguLevelState').click();await page.locator('#beaguParticipationCode').fill(code);await page.locator('#beaguParticipationSubmit').click();

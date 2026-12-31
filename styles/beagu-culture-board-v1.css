@@ -34,3 +34,6 @@
 @media(min-width:921px){
  [data-court-layout="reading"] body.culture-magazine > main.culture-main{max-width:1160px}
 }
+
+/* v2.02.40: 게시판은 넓게 두되, 상세 글 본문의 읽기 폭은 48rem을 넘지 않게 한다. */
+.culture-magazine .culture-article{max-width:48rem}

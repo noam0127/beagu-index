@@ -21,6 +21,8 @@ const {startPreview}=require('./helpers/member-stage2-preview.cjs');
    await page.route('**/*',route=>route.request().url().startsWith(fixture.origin)?route.continue():route.abort());
    await page.addInitScript(()=>{
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.fixtureCopied=value;}}});
+    // v2.02.40 첫 방문 둘러보기: 자동 노출을 닫힌 상태로 두고 회원증 화면만 검증한다.
+    try{localStorage.setItem('beagu_first_visit_tour_v1',JSON.stringify({done:true,reason:'fixture'}));}catch(e){}
    });
    const count=async()=>Number((await fixture.pool.query('select count(*) n from beagu_private.members_v1')).rows[0].n);
    const issueCalls=()=>fixture.requests.filter(r=>r.action==='issue_lv0').length;
