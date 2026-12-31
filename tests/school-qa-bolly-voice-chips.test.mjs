@@ -482,7 +482,7 @@ test("65회차: 다중 지역 비교의 공개 범위 — Lv.0은 시도 단위�
   const msg0 = String(r0.data.message || "");
   assert.match(msg0, /\| 강원특별자치도 \|/);
   assert.match(msg0, /\| 부산광역시 \|/);
-  assert.match(msg0, /시군구 단위 결과는 Lv\.1\(개인참여코드 인증\)부터 볼 수 있어서 지금은 시도 전체 기준으로 안내했어요/);
+  assert.match(msg0, /시군구 단위 결과는 Lv\.1\(회원번호 인증\)부터 볼 수 있어서 지금은 시도 전체 기준으로 안내했어요/);
   assert.equal(msg0.includes("| 강원 강릉시 |"), false);
   assert.equal(msg0.includes("| 부산 연제구 |"), false);
 
@@ -514,7 +514,7 @@ test("65회차: 다중 학교 비교(3개교)는 표로, Lv.0은 공시 3종 표
   assert.equal(r0.data.intent, "compare");
   const msg0 = String(r0.data.message || "");
   assert.match(msg0, /\| 학교 \| 학생 수 \(2024년 공시\) \| 2급 정교사 비율 \(2024년 공시\) \| 남교사 비율 \(2024년 공시\) \|/);
-  assert.match(msg0, /문항별 조사 결과와 2026 분야별 지수·교직문화 요약·순위·예상은 Lv\.1\(개인참여코드 인증\)부터 열려요/);
+  assert.match(msg0, /문항별 조사 결과와 2026 분야별 지수·교직문화 요약·순위·예상은 Lv\.1\(회원번호 인증\)부터 열려요/);
   assert.equal(msg0.includes("강요"), false);
 });
 
@@ -738,7 +738,7 @@ test("66회차: 레벨별 열람 범위 안내 — Lv.0은 조사 참여, Lv.1�
   resetEdgeHarness();
   const c1 = await askEdge("교사가 된 걸 후회할 때가 많아요. 요즘 초등교사들이 다 그런가요?", { level: 1, aiLevel: "basic" });
   const sys1 = getAssistantSystems().join("\n");
-  assert.match(sys1, /\[현재 레벨: Lv\.1\(개인참여코드 인증\)\]/);
+  assert.match(sys1, /\[현재 레벨: Lv\.1\(회원번호 인증\)\]/);
   assert.match(sys1, /회원증의 초대 링크\(전용 조사 링크\)를 동료 선생님께 공유해/);
   assert.match(sys1, /Lv\.2가 되어 정보 범위가 더 넓어지고/);
   assert.equal(sys1.includes("[현재 레벨: Lv.0"), false);
@@ -1638,7 +1638,7 @@ test("v239: 3개교 미만 비공개 철회 + 응답 수 비공개 원칙 + SERV
   payloads = getAssistantPayloads();
   assert.equal(payloads[0].previous_question, "2026년 부산 조퇴 구두보고 비율 알려줘");
   assert.equal(payloads[0].faq_reference.id, "about");
-  assert.equal(payloads[0].personalization.level_label, "Lv.1(개인참여코드 인증)");
+  assert.equal(payloads[0].personalization.level_label, "Lv.1(회원번호 인증)");
   sys = getAssistantSystems().join("\n");
   assert.match(sys, /\[앞선 질문에 이은 답변\]/);
 
@@ -3230,7 +3230,7 @@ test("113회차 공유 노트 839·844·845: 규모 지식카드·순위부터 �
   const t2b = String(r2b.data.message ?? "");
   assert.ok(t2b.includes("개별 학교의 상세 정보(2026 분야별 지수 8종·문항별 조사 결과·교직문화 요약·순위·예상)는 Lv.1부터 볼 수 있어요"));
   assert.ok(t2b.includes("2026 조사에 참여해 배구공 100개를 모으면 되고"));
-  assert.ok(t2b.includes("유효한 적립코드를 회원증에 등록해도 별도 경로로 레벨 게이트를 통과해 Lv.1(또는 Lv.2)까지 열려요 — 적립코드는 Lv.2 기준인 누적 200개까지 부족분만 적립하는 별도 경로예요."));
+  assert.ok(t2b.includes("유효한 적립코드를 회원증에 등록해도 Lv.1(또는 Lv.2)까지 열려요 — 적립코드는 Lv.2 기준인 누적 200개까지 부족분만 적립하는 별도 경로예요."));
   assert.ok(t2b.includes("지역·전국 통계"));
   assert.equal(t2b.includes("역대 백분위 평균"), false);
   assert.equal(t2b.includes("어떤 기준으로 보고 싶으세요?"), false);
@@ -3242,7 +3242,7 @@ test("113회차 공유 노트 839·844·845: 규모 지식카드·순위부터 �
   const t3 = String(r3.data.message ?? "");
   assert.ok(t3.includes("개인회원 Lv.1 이상이면 열려요"));
   assert.ok(t3.includes("2026 조사에 참여해 배구공 100개를 모으면 되고"));
-  assert.ok(t3.includes("유효한 적립코드를 회원증에 등록해도 별도 경로로 레벨 게이트를 통과해 Lv.1(또는 Lv.2)까지 열려요 — 적립코드는 경험치 200까지 부족분을 채워요."));
+  assert.ok(t3.includes("유효한 적립코드를 회원증에 등록해도 Lv.1(또는 Lv.2)까지 열려요 — 적립코드는 경험치 200까지 부족분을 채워요."));
   assert.ok(t3.includes("개인회원 번호로 로그인한 뒤 Lv.1 이상이어야 열려요"));
   // ④ 114회차 — 소표본 공개 원칙 원복: 유효 응답 3개교여도 경고 고정 문장 없이 분모·응답률만 병기
   resetEdgeHarness();
@@ -3506,7 +3506,7 @@ test("117회차: #904 EXP v2 · #905 복직 배치·경력 합산 · #909 H127 �
   const lvRes = await askEdge("적립코드로 Lv.1이 되나요?", { level: 0, aiLevel: "basic" });
   assert.equal(lvRes.data.status, "service_answer");
   assert.equal(lvRes.data.title, "레벨은 어떻게 올리나요?");
-  assert.ok(String(lvRes.data.message ?? "").includes("유효한 적립코드를 회원증에 등록해도 별도 경로로 레벨 게이트를 통과해 Lv.1(또는 Lv.2)까지 열려요"));
+  assert.ok(String(lvRes.data.message ?? "").includes("유효한 적립코드를 회원증에 등록해도 Lv.1(또는 Lv.2)까지 열려요"));
   // 혜택 문구 질문 — 「문구 정합이 요청된 상태」까지만, 구판 기본 고지 없음
   resetEdgeHarness();
   const ben = await askEdge("회원증 혜택에 적립코드가 Lv.1처럼 적혀 있는데 맞나요?", { level: 0, aiLevel: "basic" });
