@@ -295,7 +295,8 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
 /* ① 눈 깜빡임 — 가만히 있어도 주기적으로 자연스럽게 깜빡인다 */
 .bw-eye,.bolly-eye{transform-box:fill-box;transform-origin:center;animation:beaguBwBlink 4.2s ease-in-out infinite}
 @keyframes beaguBwBlink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}96.5%{transform:scaleY(1)}}
-/* ① 노트북(피클식 입체 구도 · v2.02.38p): 생각 중(is-thinking)일 때만 왼쪽 앞에 비스듬히 놓인 은색 노트북 뒤로 눈·안경이 빼꼼히 보인다.
+/* ① 노트북(피클식 3/4 은색 알루미늄 · v2.02.43 로컬 배치 47차 · 석담님 IMG_7767): 생각 중(is-thinking)일 때만 왼쪽 앞에 비스듬히 놓인 은색 노트북 뒤로 눈·안경이 빼꼼히 보인다.
+   그때 볼리는 정면이 아니라 좌측 하단 노트북 화면을 향해 눈동자·하이라이트가 옮겨 가고 안경이 살짝 기울어 향한다(아래 규칙).
    평소(idle)에는 FAB·머리 아바타 모두 노트북 없이 볼리만 보인다. 작은 대화 아바타(.beagu-bw-avatar)에는 노트북을 그리지 않는다. */
 .bolly-laptop{display:none}
 /* v2.02.38p(로컬 배치 45차 · 석담님): 노트북은 생각 중(thinking/loading)일 때만 —
@@ -309,6 +310,20 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
 .beagu-bw-root.is-thinking .beagu-bw-fabbox .beagu-bw-laptop-inner,
 .beagu-bw-root.is-thinking .beagu-bw-head-avatar .beagu-bw-laptop-inner{animation:beaguBwLaptopBob .5s ease-in-out infinite}
 @keyframes beaguBwLaptopBob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-1.6px) rotate(1.5deg)}}
+/* v2.02.43(로컬 배치 47차 · 석담님 IMG_7767): 생각 중 좌측 하단 노트북 응시 —
+   눈동자·하이라이트는 좌측 하단으로 옮겨 가고, 안경(위젯 볼리 전용)은 왼쪽 아래로 살짝 기울어 향한다. 평상시(idle)는 정면 그대로. */
+.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-pupil,
+.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-glint,
+.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-pupil,
+.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-glint,
+.beagu-bw-root.is-thinking .beagu-bw-avatar .bolly-pupil,
+.beagu-bw-root.is-thinking .beagu-bw-avatar .bolly-glint{transform:translate(-2.6px,2.6px)}
+.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-glasses,
+.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-glasses-glint,
+.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-glasses,
+.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-glasses-glint,
+.beagu-bw-root.is-thinking .beagu-bw-avatar .bolly-glasses,
+.beagu-bw-root.is-thinking .beagu-bw-avatar .bolly-glasses-glint{transform:translate(-.8px,1.4px) rotate(-4deg);transform-origin:60px 54px}
 .beagu-bw-code-line,.bolly-code-line{opacity:.35}
 /* v2.02.33e(석담님 지시 #2608): 위젯 말풍선 대기 점(…) · 토스 중 칩 잠금 */
 .beagu-bw-typing{display:inline-flex;align-items:center;gap:4px;padding:2px 0}

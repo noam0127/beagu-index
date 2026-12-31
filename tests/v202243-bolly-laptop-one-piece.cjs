@@ -1,12 +1,14 @@
 'use strict';
 /*
- * v2.02.43 로컬 볼리 노트북 재디자인 계약 검증 (2026-12-31 · 석담님 IMG_7836 · 로컬 커밋만, 자정 통합 배포 대기)
+ * v2.02.43 로컬 배치 47차 볼리 노트북 v2 계약 검증 (2026-12-31 · 석담님 IMG_7767 · 로컬 커밋만, 자정 통합 배포 대기)
  *
- *  「너무 다르잖아. 볼리의 키보드와 모니터가 분리됐어. 피클에게 아예 노트북을 가져와서 디자인해」
- *   → 뚜껑(화면 뒷판) 아랫변(경첩)에서 받침(키보드 덱)이 한 덩어리로 이어지는 피클식 3/4 노트북.
+ *  「볼리 노트북을 치클노트북과 동일하게 만들되 피클표시를 동그라미로만 바꿔줘
+ *    볼이가 정면이 아닌 좌측하단 노트북을 보고있게 공간감있게 재구성」
  *
- *  · 위젯 JS LAPTOP_SVG · 스킨 JS laptopSvg() · school-qa.html · index.html 인라인 아바타의 4곳이 같은 그림이어야 한다.
- *  · 위치·트리거(생각 중일 때만 · 위젯 FAB·머리 아바타·본문 thinking 표정)와 안경·코드 클래스는 그대로.
+ *  · 뚜껑·받침(키보드 웨지)·경첩·동그라미 로고·접지 그림자·화면 반사광이 피클 노트북(IMG_7767)처럼 한 덩어리 3/4 은색 알루미늄.
+ *  · 뚜껑 로고는 동그라미 하나뿐(배구공·피클 무늬 없음).
+ *  · 생각 중(thinking)일 때만 노트북 노출(평상시 idle 규칙 그대로) + 그때 시선(눈동자·하이라이트)과 안경(위젯 볼리 전용)이 좌측 하단 노트북을 향한다.
+ *  · 위젯 JS LAPTOP_SVG · 스킨 JS laptopSvg() · school-qa.html · index.html 인라인 아바타 4곳이 같은 그림이어야 한다.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -28,78 +30,119 @@ const widgetCss = read('styles/beagu-bolly-widget-v1.css');
 const indexHtml = read('index.html');
 const schoolQaHtml = read('school-qa.html');
 
-// 한 덩어리 노트북의 식별 좌표 — 뚜껑(TL·TR·BR·BL) · 받침 경첩(BL→BR) · 받침 앞변(FL→FR)
-const LID = 'M17.2 66.1 Q17.5 63.5 20.1 63.7 L60.4 66.8 Q63.0 67.0 63.3 69.6 L66.2 94.9 Q66.5 97.5 63.9 97.6 L16.1 99.9 Q13.5 100.0 13.8 97.4 Z';
-const DECK = 'M15.6 101.2 Q13.5 100.0 15.9 99.9 L64.1 97.6 Q66.5 97.5 68.6 98.7 L79.9 105.3 Q82.0 106.5 79.6 106.6 L31.4 108.9 Q29.0 109.0 26.9 107.8 Z';
-const BASE = 'M14.8 99.9 Q13.5 100.0 14.6 100.7 L27.9 108.3 Q29.0 109.0 29.0 110.3 L29.0 110.9 Q29.0 112.2 30.3 112.1 L80.7 109.8 Q82.0 109.7 82.0 108.4 L82.0 107.8 Q82.0 106.5 80.9 105.8 L67.6 98.2 Q66.5 97.5 65.2 97.6 Z';
-const LOGO = 'translate(40.1 82.0) rotate(-4)';
-const SHADOW = '<ellipse cx="50" cy="112.8" rx="35" ry="3.2" fill="#2f3a4a" opacity=".13"/>';
-// 옛 그림(떨어진 두 조각: 기울어진 뚜껑 + 오른쪽으로 삐져나온 얇은 판)의 좌표 — 실웹 화면·자산 어디에도 남지 않는다
-const OLD_PARTS = ['M17 62.5 L70.5 69 L76.5 100.8 L12.5 101.8 Z', 'M75.2 98.6 L103.6 100.6', 'M78.2 108.8 L109 108.2', 'cx="54" cy="113.6" rx="42" ry="3.8"'];
+// 새 노트북(피클식 3/4 은색)의 식별 좌표 — viewBox 0 0 120 120
+const LID = 'M9.5 66.4 Q9.0 63.6 11.8 63.8 L68.2 68.3 Q71.0 68.6 71.3 71.3 L74.2 100.5 Q74.5 103.3 71.7 102.9 L17.2 95.6 Q14.4 95.2 13.9 92.5 Z';
+const DECK = 'M16.4 94.3 Q14.4 95.2 16.6 95.5 L72.3 103.0 Q74.5 103.3 76.5 102.3 L96.3 92.7 Q98.3 91.7 96.1 91.5 L40.4 84.0 Q38.2 83.7 36.2 84.6 Z';
+const BASE = 'M15.8 95.4 Q14.4 95.2 15.7 94.7 L36.9 86.2 Q38.2 85.7 39.6 85.9 L96.9 93.6 Q98.3 93.7 97.0 94.3 L75.8 102.8 Q74.5 103.3 73.1 103.1 Z';
+const KBD = '<polygon points="21.9,94.2 67.0,100.2 83.7,92.1 38.6,86.1" fill="#40444b" stroke="#2f3238" stroke-width="0.7" stroke-linejoin="round"/>';
+const HINGE = '<path d="M57.6 101.0 L74.5 103.3" fill="none" stroke="#54565b" stroke-width="2.2" stroke-linecap="round"/>';
+const HILITE = '<path d="M13.3 66.0 L69.1 70.5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>';
+const LOGO_G = '<g transform="translate(42.2 82.7) rotate(-3)" fill="none"><circle r="6.0" stroke="#858b95" stroke-width="1.6"/><path d="M-3.8 -3.6 A5.2 5.2 0 0 1 3.4 -4.1" stroke="#ffffff" stroke-width="1.05" stroke-linecap="round" opacity=".65"/></g>';
+const GLOW = '<ellipse cx="44" cy="62.4" rx="26" ry="5.6" fill="#ffffff" opacity="0.26"/><ellipse cx="46" cy="63.4" rx="17" ry="3.4" fill="#ffffff" opacity="0.24"/>';
+const SHADE = '<polygon points="71.0,68.6 74.5,103.3 76.7,102.7 73.8,68.4" fill="#3a2c1c" opacity="0.1"/>';
+const GROUND = '<polygon points="74.5,103.3 98.3,91.7 99.0,93.7 75.0,105.3" fill="#3a2c1c" opacity="0.1"/><polygon points="74.5,103.3 98.3,91.7 99.8,95.9 75.5,107.5" fill="#3a2c1c" opacity="0.07"/>';
+const LID_STOPS = '<stop offset="0%" stop-color="#f1f2f4"/><stop offset="48%" stop-color="#cfd2d7"/><stop offset="100%" stop-color="#9aa0aa"/>';
+// 옛 그림들(배치 45차 분리형 · 배치 46차 한 덩어리 배구공 로고) — 서빙 자산에 남지 않는다
+const OLD_PARTS = [
+  'M17 62.5 L70.5 69 L76.5 100.8 L12.5 101.8 Z',
+  'M17.2 66.1 Q17.5 63.5 20.1 63.7',
+  'M15.6 101.2 Q13.5 100.0 15.9 99.9',
+  'cx="50" cy="112.8" rx="35" ry="3.2"',
+  'translate(40.1 82.0) rotate(-4)',
+  'M-5 -1.4 Q0 -3.5 5 -1',
+];
+// 생각 중 좌측 하단 응시 — 눈동자·하이라이트·안경 변위
+const PUPIL_OFFSET = 'transform:translate(-2.6px,2.6px)';
+const GLASSES_TILT = 'rotate(-4deg);transform-origin:60px 54px';
+const THINK_EYES = '<g class="bolly-eye"><circle cx="44.4" cy="57.0" r="3.5" fill="#4a3f30"/><circle cx="70.4" cy="57.3" r="3.5" fill="#4a3f30"/>';
 
 // ── ① 위젯 JS: LAPTOP_SVG (MASCOT · MASCOT_MINI 공용) ──────────────────────
 {
-  const m = widget.match(/const LAPTOP_SVG = `([\s\S]*?)`;/);
+  const m = widget.match(/const LAPTOP_SVG = `<g class="bolly-laptop" aria-hidden="true">([\s\S]*?)<\/g>`;/);
   check('위젯 JS: LAPTOP_SVG 존재', !!m);
   const s = m ? m[1] : '';
-  check('위젯 JS: 뚜껑·받침(실루엣+윗면)·로고·그림자 = 한 덩어리 노트북', s.includes(LID) && s.includes(DECK) && s.includes(BASE) && s.includes(LOGO) && s.includes(SHADOW));
-  check('위젯 JS: 뚜껑 fill #dde3ec · 클래스(beagu-bw-laptop-inner bolly-laptop-inner) · 코드 줄 3개(b1/b2/b3) 유지',
-    s.includes(`<path d="${LID}" fill="#dde3ec" stroke="#46566e" stroke-width="2.4"` ) &&
-    s.includes('class="beagu-bw-laptop-inner bolly-laptop-inner"') &&
+  check('위젯 JS: 뚜껑·받침 실루엣·받침 윗면·키보드 웨지·경첩·하이라이트·로고·화면 반사광·그림자 = 새 3/4 은색 노트북',
+    s.includes(`<path d="${LID}" fill="url(#beaguBwLidGrad)" stroke="#7c8390" stroke-width="1.7" stroke-linejoin="round"/>`) &&
+    s.includes(`<path d="${DECK}"`) && s.includes(`<path d="${BASE}"`) && s.includes(KBD) && s.includes(HINGE) && s.includes(HILITE) && s.includes(LOGO_G) && s.includes(GLOW) && s.includes(SHADE) && s.includes(GROUND));
+  check('위젯 JS: 뚜껑 클래스(beagu-bw-laptop-inner bolly-laptop-inner) · 타이핑 키 줄 3개(b1/b2/b3) 유지',
+    s.includes('<g class="beagu-bw-laptop-inner bolly-laptop-inner">') &&
     s.includes('class="beagu-bw-code-line bolly-code-line b1"') && s.includes('class="beagu-bw-code-line bolly-code-line b2"') && s.includes('class="beagu-bw-code-line bolly-code-line b3"'));
-  check('위젯 JS: 옛 분리형 노트북 좌표 0', OLD_PARTS.every((p) => !s.includes(p)));
+  check('위젯 JS: 로고는 동그라미 하나뿐(배구공·피클 무늬 없음) · 옛 노트북 좌표 0', !s.includes('M-5 -1.4') && !s.includes('M-4 -2.4') && OLD_PARTS.every((p) => !s.includes(p)));
   check('위젯 JS: MASCOT · MASCOT_MINI 두 곳 공용 ${LAPTOP_SVG} · 안경 유지', (widget.match(/\$\{LAPTOP_SVG\}/g) || []).length === 2 && widget.includes('class="bolly-glasses"'));
-  // 경첩 공유: 뚜껑 아랫변(BL 13.5,100 → BR 66.5,97.5)과 받침 윗면의 뒤변(13.5,100 → 66.5,97.5)이 같은 두 점
-  check('위젯 JS: 경첩 두 점(BL 13.5 100 · BR 66.5 97.5)을 뚜껑과 받침이 함께 쓴다 → 이어진 한 덩어리',
-    s.includes('Q13.5 100.0 13.8 97.4 Z') && s.includes('Q66.5 97.5 63.9 97.6') && s.includes('M15.6 101.2 Q13.5 100.0') && s.includes('Q66.5 97.5 68.6 98.7'));
+  check('위젯 JS: 은색 뚜껑 그라디언트(beaguBwLidGrad) 정의 2곳(MASCOT defs · MASCOT_MINI defs)',
+    (widget.match(/<linearGradient id="beaguBwLidGrad" x1="0" y1="0" x2="0\.3" y2="1">/g) || []).length === 2 && (widget.match(new RegExp(LID_STOPS.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length === 2);
+  check('위젯 JS: 생각 중 시선용 눈동자·하이라이트 클래스(bolly-pupil · bolly-glint)와 안경 반짝임 클래스(bolly-glasses-glint)',
+    (widget.match(/class="bolly-pupil"/g) || []).length === 4 && (widget.match(/class="bolly-glint"/g) || []).length === 4 && (widget.match(/class="bolly-glasses-glint"/g) || []).length === 2);
+  check('위젯 JS: 위젯 CSS 캐시 키도 ' + KEY, widget.includes('styles/beagu-bolly-widget-v1.css?v=' + KEY) && !/styles\/beagu-bolly-widget-v1\.css\?v=(?!20261231-v202243)/.test(widget));
 }
 
-// ── ② 스킨 JS: VM 실행 — laptopSvg() 가 같은 한 덩어리 노트북을 그린다 ─────────
+// ── ② 스킨 JS: VM 실행 — laptopSvg() · eyes('think') · glasses() ────────────
 {
   const sandbox = { console };
   sandbox.globalThis = sandbox; sandbox.window = undefined;
   vm.createContext(sandbox);
   vm.runInContext(skins, sandbox, { filename: 'beagu-bolly-skins-v1.js' });
   const B = sandbox.BeaguBollySkins;
-  let plainLaptop = 0, thinkLaptop = 0, thinkOn = 0, widgetLaptop = 0, widgetOn = 0, newLid = 0, oldLid = 0;
+  let plainLaptop = 0, thinkLaptop = 0, thinkOn = 0, widgetLaptop = 0, widgetOn = 0, newLid = 0, oldLid = 0, thinkEyes = 0, idlePupil = 0, winkPupil = 0, widePupil = 0;
   for (const s of B.SKINS) for (const e of B.EXPRESSIONS) {
     const h = B.svgString(s.id, e);
     if (h.includes('class="bolly-laptop')) plainLaptop += 1;
     if (e === 'thinking' && h.includes('class="bolly-laptop bolly-laptop--on"')) thinkOn += 1;
-    if (e === 'thinking' && h.includes(LID.replace('M17.2 66.1', 'M17.2 66.1')) && h.includes(`fill="url(#bs-lid-${s.id})"`)) thinkLaptop += 1;
-    if (h.includes(OLD_PARTS[0])) oldLid += 1;
+    if (e === 'thinking' && h.includes(LID) && h.includes(`fill="url(#bs-lid-${s.id})"`) && h.includes(KBD) && h.includes(HINGE) && h.includes(LOGO_G)) thinkLaptop += 1;
+    if (e === 'thinking' && h.includes(THINK_EYES)) thinkEyes += 1;
+    if (e === 'idle' && h.includes('class="bolly-pupil" cx="47" cy="54" r="3.8"') && h.includes('class="bolly-glint" cx="48.4" cy="52.5" r="1.3"')) idlePupil += 1;
+    if (e === 'happy' && h.includes('class="bolly-pupil" cx="47" cy="54" r="4"')) winkPupil += 1;
+    if (e === 'toss' && h.includes('class="bolly-pupil" cx="46" cy="53" r="5.2"')) widePupil += 1;
+    if (OLD_PARTS.some((p) => h.includes(p))) oldLid += 1;
     const w = B.widgetSvgString(s.id, e);
-    if (w.includes('class="bolly-laptop" aria-hidden="true"') && w.includes(LID) && w.includes(DECK)) widgetLaptop += 1;
+    if (w.includes('class="bolly-laptop" aria-hidden="true"') && w.includes(LID) && w.includes(DECK) && w.includes(KBD)) widgetLaptop += 1;
     if (w.includes('bolly-laptop--on')) widgetOn += 1;
     if (h.includes(LID)) newLid += 1;
   }
-  check('VM: 스킨 5종×표현 5종 — 일반 그림 노트북은 thinking 만 · --on 클래스 유지', plainLaptop === 5 && thinkOn === 5 && thinkLaptop === 5 && newLid === 5, { plainLaptop, thinkOn, thinkLaptop, newLid });
-  check('VM: 위젯 그림은 25개 모두 laptop 요소 + 뚜껑·받침(한 덩어리) · --on 없음', widgetLaptop === 25 && widgetOn === 0, { widgetLaptop, widgetOn });
-  check('VM: 옛 분리형 노트북 좌표 0 · idle 에는 노트북 없음', oldLid === 0 && !B.svgString('bolly_base', 'idle').includes('bolly-laptop') && !B.svgString('bolly_rose', 'idle').includes('bolly-laptop'));
-  check('스킨 JS: laptopSvg(lidFill, onClass) · 스킨 뚜껑 그라디언트(bs-lid-*) 유지', skins.includes('function laptopSvg(lidFill, onClass) {') && skins.includes("ornament(s) + (useLaptop ? laptopSvg('url(#bs-lid-' + s.id + ')', laptopOn) : '') + '</svg>'"));
-  check('스킨 JS: 옛 분리형 노트북 좌표 0', OLD_PARTS.every((p) => !skins.includes(p)) && !skins.includes('translate(41 85.5) rotate(-7)'));
-  check('스킨 JS: 그림자·로고·키 줄(b1/b2/b3) 클래스 유지', skins.includes(SHADOW) && skins.includes(LOGO) && skins.includes('class="beagu-bw-code-line bolly-code-line b1"'));
+  check('VM: 스킨 5종×표현 5종 — 일반 그림은 thinking 만 노트북(뚜껑 그라디언트 bs-lid-<스킨> · 키보드 · 경첩 · 동그라미 로고) · --on 5개',
+    plainLaptop === 5 && thinkOn === 5 && thinkLaptop === 5 && newLid === 5, { plainLaptop, thinkOn, thinkLaptop, newLid });
+  check('VM: 위젯 그림 25개 모두 노트북 요소 · --on 없음', widgetLaptop === 25 && widgetOn === 0, { widgetLaptop, widgetOn });
+  check('VM: 생각 중(thinking)은 좌측 하단 응시 눈동자 · 그 밖(idle·wink·wide)은 정면 눈동자에 bolly-pupil/bolly-glint 클래스(생각 중 CSS 이동용)',
+    thinkEyes === 5 && idlePupil === 5 && winkPupil === 5 && widePupil === 5, { thinkEyes, idlePupil, winkPupil, widePupil });
+  check('VM: 옛 노트북 좌표 0 · idle 에는 노트북 없음', oldLid === 0 && !B.svgString('bolly_base', 'idle').includes('bolly-laptop') && !B.svgString('bolly_rose', 'idle').includes('bolly-laptop'));
+  check('스킨 JS: laptopSvg(lidFill, onClass) 가 LIDFILL 치환으로 4곳 같은 그림을 그린다', skins.includes('function laptopSvg(lidFill, onClass) {') && skins.includes(".replace('LIDFILL', lidFill)"));
+  check('스킨 JS: 은색 뚜껑 그라디언트(bs-lid-*) 스톱 · 옛 좌표 0', skins.includes(LID_STOPS) && OLD_PARTS.every((p) => !skins.includes(p)));
+  check('스킨 JS: 생각 중 눈동자·하이라이트·안경 반짝임 클래스', skins.includes('cx="44.4" cy="57.0" r="3.5"') && skins.includes('cx="43.0" cy="55.7" r="1.15"') && skins.includes('class="bolly-glasses-glint"') && skins.includes('class="bolly-pupil"') && skins.includes('class="bolly-glint"'));
 }
 
 // ── ③ 페이지 인라인 아바타(school-qa.html · index.html) ─────────────────────
 for (const [p, h] of [['index.html', indexHtml], ['school-qa.html', schoolQaHtml]]) {
-  check(p + ': 인라인 노트북 = 한 덩어리 노트북(뚜껑 url(#bolly-lid) + 받침 + 로고 + 그림자)', h.includes(`<path d="${LID}" fill="url(#bolly-lid)"`) && h.includes(DECK) && h.includes(BASE) && h.includes(LOGO) && h.includes(SHADOW));
-  check(p + ': 옛 분리형 노트북 좌표 0', OLD_PARTS.every((x) => !h.includes(x)) && !h.includes('translate(41 85.5) rotate(-7)'));
+  check(p + ': 인라인 노트북 = 새 3/4 은색 노트북(뚜껑 url(#bolly-lid) + 받침 + 키보드 웨지 + 경첩 + 동그라미 로고 + 그림자 + 화면 반사광)',
+    h.includes(`<path d="${LID}" fill="url(#bolly-lid)"`) && h.includes(DECK) && h.includes(BASE) && h.includes(KBD) && h.includes(HINGE) && h.includes(LOGO_G) && h.includes(GLOW) && h.includes(SHADE) && h.includes(GROUND));
+  check(p + ': 옛 노트북 좌표 0 · 타이핑 키 줄 b1/b2/b3 유지', OLD_PARTS.every((x) => !h.includes(x)) && h.includes('class="bolly-code-line b1"') && h.includes('class="bolly-code-line b2"') && h.includes('class="bolly-code-line b3"'));
+  check(p + ': 뚜껑 그라디언트 #bolly-lid 은색 스톱 · 대각선 방향',
+    h.includes(`<linearGradient id="bolly-lid" x1="0" y1="0" x2="0.3" y2="1">${LID_STOPS}</linearGradient>`));
+  check(p + ': 생각 중 얼굴(#face-think) 눈동자·하이라이트가 좌측 하단으로 옮겨졌다(안경 없는 상단 아바타)',
+    h.includes('<g class="bolly-eye"><circle cx="44.4" cy="57.0" r="3.5" fill="#4a3f30"/><circle cx="70.4" cy="57.3" r="3.5" fill="#4a3f30"/>') &&
+    h.includes('<circle cx="43.0" cy="55.7" r="1.15" fill="#fff"/><circle cx="69.0" cy="56.0" r="1.15" fill="#fff"/></g>') &&
+    h.includes('<path d="M38.6 40.8 Q45.6 37.0 52.6 39.6"'));
+  check(p + ': 평상시 얼굴(#face-hello)은 정면 그대로 — 건드리지 않음', h.includes('<circle cx="47" cy="54" r="3.4" fill="#4a3f30"/><circle cx="73" cy="54" r="3.4" fill="#4a3f30"/>'));
   check(p + ': 노트북은 생각 중(bolly-thinking/is-thinking)에만 표시 규칙 그대로', h.includes('.bolly-laptop { display: none; }') && h.includes('.topbar.bolly-thinking .bolly-laptop, .topbar.is-thinking .bolly-laptop { display: block; }'));
   check(p + ': 스킨 JS 캐시 키 ' + KEY, h.includes('js/beagu-bolly-skins-v1.js?v=' + KEY));
-  // 그룹 열림·닫힘 짝이 맞는다
+  // 그룹 열림·닫힘 짝이 맞는다 (바깥 g + 안쪽 g + 키 줄 g + 로고 g = 4)
   const g = h.match(/<g class="bolly-laptop" aria-hidden="true">[\s\S]*?<\/g><\/g><\/svg><\/button>/);
   check(p + ': 인라인 노트북 그룹 4열림/4닫힘', !!g && (g[0].match(/<g/g) || []).length === 4 && (g[0].match(/<\/g>/g) || []).length === 4);
 }
 
-// ── ④ 위젯 CSS 표시 규칙(그대로) · 캐시 키 갱신 ──────────────────────────────
+// ── ④ 위젯 CSS: 표시 규칙 유지 + 생각 중 좌측 하단 응시 규칙 ───────────────
 check('위젯 CSS: 노트북은 .bolly-laptop--on · is-thinking FAB/머리 아바타에만 · FAB 대기엔 숨김 (변경 없음)',
   widgetCss.includes('.bolly-laptop{display:none}') &&
   widgetCss.includes('.bolly-laptop--on,\n.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-laptop,\n.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-laptop{display:block}') &&
   widgetCss.includes('.beagu-bw-avatar .bolly-laptop{display:none!important}') &&
   widgetCss.includes('.beagu-bw-root.is-thinking .beagu-bw-fabbox .beagu-bw-laptop-inner,') &&
   widgetCss.includes('@keyframes beaguBwLaptopBob'));
+check('위젯 CSS: 생각 중 눈동자·하이라이트 좌측 하단 이동(FAB · 머리 아바타 · 대화 아바타)',
+  widgetCss.includes('.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-pupil,\n.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-glint,\n.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-pupil,\n.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-glint,\n.beagu-bw-root.is-thinking .beagu-bw-avatar .bolly-pupil,\n.beagu-bw-root.is-thinking .beagu-bw-avatar .bolly-glint{' + PUPIL_OFFSET + '}'));
+check('위젯 CSS: 생각 중 안경(위젯 볼리 전용)이 왼쪽 아래로 살짝 기울어 향한다(반짝임 함께)',
+  widgetCss.includes('.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-glasses,\n.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-glasses-glint,\n.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-glasses,\n.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-glasses-glint,\n.beagu-bw-root.is-thinking .beagu-bw-avatar .bolly-glasses,\n.beagu-bw-root.is-thinking .beagu-bw-avatar .bolly-glasses-glint{transform:translate(-.8px,1.4px) ' + GLASSES_TILT + '}'));
+check('위젯 CSS: 응시 규칙은 is-thinking 한정 · idle 규칙 없음', !/\.bolly-pupil\{/.test(widgetCss) && !/\.bolly-glasses\{transform/.test(widgetCss));
 
+// ── ⑤ 스크립트 캐시 키 ──────────────────────────────────────────────────────
 const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
 const widgetRefs = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + KEY));
 const skinsRefs = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-skins-v1.js?v=' + KEY));
@@ -107,4 +150,4 @@ const stale = htmlFiles.filter((f) => /js\/beagu-bolly-(widget|skins)-v1\.js\?v=
 check('캐시 키 ' + KEY + ': 위젯 JS ' + widgetRefs.length + '쪽 · 스킨 JS ' + skinsRefs.length + '쪽 · 옛 키 남은 쪽 0', widgetRefs.length >= 45 && skinsRefs.length >= 3 && stale.length === 0, { widgetRefs: widgetRefs.length, skinsRefs: skinsRefs.length, stale });
 check('위젯 JS 내부 로더(스킨 스크립트)도 새 키', widget.includes("sk.src = 'js/beagu-bolly-skins-v1.js?v=" + KEY + "';"));
 
-console.log('PASS v202243 bolly laptop one-piece (' + passed + ' checks)');
+console.log('PASS v202243 bolly laptop v2 (' + passed + ' checks)');
