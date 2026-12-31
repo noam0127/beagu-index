@@ -91,9 +91,12 @@
     var laptopMode = o.laptop || 'thinking';
     var useLaptop = laptopMode === 'always' || (laptopMode === 'thinking' && expr === 'thinking');
     var laptopOn = useLaptop && laptopMode === 'thinking' && expr === 'thinking' ? 'bolly-laptop--on' : '';
-    return '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
+    return '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"' + (laptopOn ? ' class="bolly-thinking-on"' : '') + '>' +
       '<defs><radialGradient id="bs-' + s.id + '" cx="38%" cy="30%" r="80%"><stop offset="0%" stop-color="' + s.body[0] + '"/><stop offset="55%" stop-color="' + s.body[1] + '"/><stop offset="100%" stop-color="' + s.body[2] + '"/></radialGradient>' +
       '<linearGradient id="bs-lid-' + s.id + '" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="#f1f2f4"/><stop offset="48%" stop-color="#cfd2d7"/><stop offset="100%" stop-color="#9aa0aa"/></linearGradient></defs>' +
+      // v2.02.43b(로컬 배치 48차 · 석담님 「작업중에는 볼리크기를 조금 줄여」): 몸통·얼굴·장식은 .bolly-body 한 덩어리 — 생각 중(is-thinking·bolly-thinking-on)일 때만
+      //   이 묶음을 86% 로 줄여 오른쪽 위로 살짝 후퇴시키고, 노트북(.bolly-laptop)은 묶음 밖에 두어 크기 그대로 앞에 남긴다(노트북=앞, 볼리=뒤).
+      '<g class="bolly-body">' +
       '<circle cx="60" cy="60" r="52" fill="url(#bs-' + s.id + ')"/>' +
       '<path d="M12 42 Q46 58 42 114" fill="none" stroke="' + s.stitch + '" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>' +
       '<path d="M46 8 Q64 34 108 28" fill="none" stroke="' + s.stitch + '" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>' +
@@ -102,7 +105,7 @@
       '<ellipse cx="32" cy="61" rx="5.4" ry="3.6" fill="' + s.blush + '" opacity=".8"/>' +
       '<ellipse cx="88" cy="61" rx="5.4" ry="3.6" fill="' + s.blush + '" opacity=".8"/>' +
       eyes(ex.eye) + (showGlasses ? glasses(s) : '') + ' ' + mouth(ex.mouth) +
-      ornament(s) + (useLaptop ? laptopSvg('url(#bs-lid-' + s.id + ')', laptopOn) : '') + '</svg>';
+      ornament(s) + '</g>' + (useLaptop ? laptopSvg('url(#bs-lid-' + s.id + ')', laptopOn) : '') + '</svg>';
   }
   function widgetSvgString(skinId, expression) {
     return svgString(skinId, expression || 'idle', { glasses: true, laptop: 'always' });
@@ -139,7 +142,9 @@
     var st = avatarStates.get(svgEl);
     if (st) return st;
     st = { base: Array.prototype.slice.call(svgEl.childNodes), use: null, observer: null, rendered: null };
-    for (var i = 0; i < st.base.length; i++) {
+    // v2.02.43b: 기본 인라인 아바타는 #bolly-face 가 직접 자식이지만, 스킨 조각처럼 몸통이 <g class="bolly-body"> 로 감싸져도 찾도록 querySelector 를 먼저 쓴다.
+    if (typeof svgEl.querySelector === 'function') st.use = svgEl.querySelector('#bolly-face');
+    for (var i = 0; !st.use && i < st.base.length; i++) {
       var n = st.base[i];
       if (n && n.nodeType === 1 && n.id === 'bolly-face') { st.use = n; break; }
     }

@@ -1019,6 +1019,11 @@
   @keyframes bolly-blink { 0%, 91%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.12); } 96.5% { transform: scaleY(1); } }
   .bolly-laptop { display: none; }
   .topbar.bolly-thinking .bolly-laptop, .topbar.is-thinking .bolly-laptop { display: block; }
+  /* v2.02.43b(로컬 배치 48차): 생각 중일 때만 볼리 몸통을 86% 로 줄여 오른쪽 위로 살짝 후퇴시킨다(노트북=앞·크기 그대로, 볼리=뒤). 평상시(idle)는 그대로.
+     기본 아바타는 인라인 <use> 두 개(#bolly-ball · #bolly-face)를 함께, 스킨 아바타는 다시 그린 <g class="bolly-body"> 를 같은 원점으로 줄인다. */
+  .bolly-body, .bolly-avatar > svg > use { transform-box: view-box; transform-origin: 80px 44px; }
+  .topbar.bolly-thinking .bolly-body, .topbar.is-thinking .bolly-body,
+  .topbar.bolly-thinking .bolly-avatar > svg > use, .topbar.is-thinking .bolly-avatar > svg > use { transform: scale(.86); }
   .topbar.bolly-thinking .bolly-laptop-inner, .topbar.is-thinking .bolly-laptop-inner { transform-box: fill-box; transform-origin: 50% 100%; animation: bolly-laptop-bob .9s ease-in-out infinite; }
   @keyframes bolly-laptop-bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-1.6px) rotate(1.5deg); } }
   .bolly-code-line { opacity: .35; }

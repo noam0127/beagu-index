@@ -306,6 +306,16 @@ body.beagu-report-dock-active .beagu-bw-root.has-hud .beagu-bw-panel{bottom:calc
 .beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-laptop,
 .beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-laptop{display:block}
 .beagu-bw-avatar .bolly-laptop{display:none!important}
+/* v2.02.43b(로컬 배치 48차 · 석담님 2026-12-31 「작업중에는 볼리크기를 조금 줄여」): 생각 중(thinking)일 때만
+   볼리 몸통·얼굴(.bolly-body)을 86% 로 줄여 오른쪽 위로 살짝 후퇴시킨다. 노트북(.bolly-laptop)은 묶음 밖에 두어 크기·자리 그대로
+   앞에 남긴다 — 노트북=앞, 볼리=뒤 공간감(참고 사진 IMG_7767). 평상시(idle)에는 변형 없음.
+   · FAB·머리 아바타는 is-thinking, 매장 스킨 미리보기 「고민·집중」은 루트 svg 의 .bolly-thinking-on 으로 켜진다.
+   · 대화 말풍선 아바타(.beagu-bw-avatar)에는 노트북이 없으므로 축소 규칙을 걸지 않는다. */
+.bolly-body{transform-box:view-box;transform-origin:80px 44px}
+.beagu-bw-root .beagu-bw-head-avatar .bolly-body{transform-origin:76px 42px}
+.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-body,
+.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-body,
+.bolly-thinking-on .bolly-body{transform:scale(.86)}
 .beagu-bw-laptop-inner{transform-box:fill-box;transform-origin:50% 100%}
 .beagu-bw-root.is-thinking .beagu-bw-fabbox .beagu-bw-laptop-inner,
 .beagu-bw-root.is-thinking .beagu-bw-head-avatar .beagu-bw-laptop-inner{animation:beaguBwLaptopBob .5s ease-in-out infinite}

@@ -9,6 +9,8 @@
  *  · 뚜껑 로고는 동그라미 하나뿐(배구공·피클 무늬 없음).
  *  · 생각 중(thinking)일 때만 노트북 노출(평상시 idle 규칙 그대로) + 그때 시선(눈동자·하이라이트)과 안경(위젯 볼리 전용)이 좌측 하단 노트북을 향한다.
  *  · 위젯 JS LAPTOP_SVG · 스킨 JS laptopSvg() · school-qa.html · index.html 인라인 아바타 4곳이 같은 그림이어야 한다.
+ *  · v2.02.43b(로컬 배치 48차 · 석담님 「작업중에는 볼리크기를 조금 줄여」): 생각 중일 때만 몸통·얼굴(.bolly-body 묶음)을 86% 로 줄여
+ *    오른쪽 위로 살짝 후퇴시키고, 노트북(.bolly-laptop)은 묶음 밖에 두어 크기·자리 그대로 앞에 남긴다(노트북=앞, 볼리=뒤). 평상시(idle) 크기·위치 불변.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -142,6 +144,68 @@ check('위젯 CSS: 생각 중 안경(위젯 볼리 전용)이 왼쪽 아래로 �
   widgetCss.includes('.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-glasses,\n.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-glasses-glint,\n.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-glasses,\n.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-glasses-glint,\n.beagu-bw-root.is-thinking .beagu-bw-avatar .bolly-glasses,\n.beagu-bw-root.is-thinking .beagu-bw-avatar .bolly-glasses-glint{transform:translate(-.8px,1.4px) ' + GLASSES_TILT + '}'));
 check('위젯 CSS: 응시 규칙은 is-thinking 한정 · idle 규칙 없음', !/\.bolly-pupil\{/.test(widgetCss) && !/\.bolly-glasses\{transform/.test(widgetCss));
 
+// ── ④-b(b) 생각 중 볼리 본체 축소(v2.02.43b · 로컬 배치 48차) ───────────────
+{
+  // 위젯 JS MASCOT(FAB) · MASCOT_MINI(머리·대화 아바타): 몸통을 <g class="bolly-body"> 로 감싸고 노트북은 묶음 밖
+  const mMascot = widget.match(/const MASCOT = `([\s\S]*?)`;/);
+  const mMini = widget.match(/const MASCOT_MINI = `([\s\S]*?)`;/);
+  const mascotS = mMascot ? mMascot[1] : '';
+  const miniS = mMini ? mMini[1] : '';
+  check('위젯 JS: MASCOT(FAB) 몸통 = <g class="bolly-body"> … </g> 묶음, 노트북(${LAPTOP_SVG})은 묶음 밖',
+    mascotS.includes('</defs><g class="bolly-body"><circle cx="60" cy="60" r="52" fill="url(#beaguBwBodyGrad)"/>') &&
+    mascotS.includes('stroke-linecap="round"/></g>${LAPTOP_SVG}</svg>') &&
+    (mascotS.match(/bolly-body/g) || []).length === 1);
+  check('위젯 JS: MASCOT_MINI(머리·대화 아바타) 몸통 = <g class="bolly-body"> … </g> 묶음, 노트북은 묶음 밖',
+    miniS.includes('<g class="bolly-body">\n    <circle cx="58" cy="58" r="46"') &&
+    miniS.includes('</g>\n    <g transform="translate(58 90) scale(.9) translate(-58 -90)">${LAPTOP_SVG}</g>') &&
+    (miniS.match(/bolly-body/g) || []).length === 1);
+  // 스킨 JS VM: thinking 그림만 .bolly-body 묶음 + 루트 svg 에 bolly-thinking-on · 노트북은 묶음 밖
+  const sb2 = { console };
+  sb2.globalThis = sb2; sb2.window = undefined;
+  vm.createContext(sb2);
+  vm.runInContext(skins, sb2, { filename: 'beagu-bolly-skins-v1.js' });
+  const B2 = sb2.BeaguBollySkins;
+  let bodyThink = 0, onThink = 0, laptopOutside = 0, bodyIdle = 0, onIdle = 0, bodyWidget = 0;
+  for (const s of B2.SKINS) for (const e of B2.EXPRESSIONS) {
+    const h = B2.svgString(s.id, e);
+    if (h.includes('<g class="bolly-body">') && (h.match(/bolly-body/g) || []).length === 1) bodyIdle += 1;
+    if (e === 'thinking') {
+      if (h.includes('class="bolly-body"') && h.includes('</g><g class="bolly-laptop bolly-laptop--on"')) laptopOutside += 1;
+      if (h.startsWith('<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false" class="bolly-thinking-on">')) onThink += 1;
+      bodyThink += 1;
+    } else if (h.includes('bolly-thinking-on')) onIdle += 1;
+    if (B2.widgetSvgString(s.id, e).includes('<g class="bolly-body">') && !B2.widgetSvgString(s.id, e).includes('bolly-thinking-on')) bodyWidget += 1;
+  }
+  check('VM: 스킨 5종×표현 5종 — 모든 그림에 .bolly-body 묶음 1개 · thinking 만 루트 svg 에 bolly-thinking-on · 노트북은 묶음 밖',
+    bodyThink === 5 && laptopOutside === 5 && onThink === 5 && bodyIdle === 25 && onIdle === 0, { bodyThink, laptopOutside, onThink, bodyIdle, onIdle });
+  check('VM: 위젯 그림 25개 모두 .bolly-body 묶음 · bolly-thinking-on 클래스 없음(A.class is-thinking 으로만 켜진다)', bodyWidget === 25);
+  check('스킨 JS: bindAvatar 가 <g class="bolly-body"> 안쪽 #bolly-face 까지 찾는다(querySelector)', skins.includes("st.use = svgEl.querySelector('#bolly-face')"));
+  // 페이지 인라인 아바타: <use href="#bolly-ball"/>·#bolly-face 를 <g class="bolly-body"> 로 감쌈
+  for (const [p, h] of [['index.html', indexHtml], ['school-qa.html', schoolQaHtml]]) {
+    check(p + ': 인라인 아바타 <use>(#bolly-ball·#bolly-face) 구조·노트북 그룹 그대로(평상시 모양 불변)',
+      h.includes('<use href="#bolly-ball"/><use id="bolly-face" href="#face-hello"/><g class="bolly-laptop" aria-hidden="true">'));
+    check(p + ': 생각 중 상단 아바타 축소 CSS — 몸통·인라인 use 두 원점 80px 44px(오른쪽 위로 살짝 후퇴) · 86% · topbar 생각 중에만',
+      h.includes('.bolly-body, .bolly-avatar > svg > use { transform-box: view-box; transform-origin: 80px 44px; }') &&
+      h.includes('.topbar.bolly-thinking .bolly-body, .topbar.is-thinking .bolly-body,\n  .topbar.bolly-thinking .bolly-avatar > svg > use, .topbar.is-thinking .bolly-avatar > svg > use { transform: scale(.86); }') &&
+      !/(^|[\n}])\s*\.bolly-avatar > svg > use\s*\{[^}]*transform:\s*scale/.test(h) &&
+      !/(^|[\n}])\s*\.bolly-body\s*\{[^}]*transform:\s*scale/.test(h));
+  }
+  // 위젯 CSS: 생각 중에만 축소 — FAB · 머리 아바타 · 매장 미리보기(.bolly-thinking-on), 86% · 원점 오른쪽 위
+  const shrink = widgetCss.match(/\.bolly-thinking-on \.bolly-body\{transform:scale\((\.\d+)\)\}/);
+  const scaleRaw = shrink ? shrink[1] : '';
+  const scale = scaleRaw ? Number(scaleRaw) : 0;
+  check('위젯 CSS: 축소 배율은 84~88% 범위(scale ' + scale + ')', scale >= 0.84 && scale <= 0.88, { scale });
+  check('위젯 CSS: .bolly-body 원점 · 몸통이 오른쪽 위로 후퇴하도록 view-box 기준 80px 44px · 머리 아바타 76px 42px',
+    widgetCss.includes('.bolly-body{transform-box:view-box;transform-origin:80px 44px}') &&
+    widgetCss.includes('.beagu-bw-root .beagu-bw-head-avatar .bolly-body{transform-origin:76px 42px}'));
+  check('위젯 CSS: 생각 중 축소 = FAB(is-thinking) · 머리 아바타(is-thinking) · 매장 미리보기(bolly-thinking-on) 세 곳뿐',
+    widgetCss.includes('.beagu-bw-root.is-thinking .beagu-bw-fabbox .bolly-body,\n.beagu-bw-root.is-thinking .beagu-bw-head-avatar .bolly-body,\n.bolly-thinking-on .bolly-body{transform:scale(' + scaleRaw + ')}'));
+  check('위젯 CSS: 대화 말풍선 아바타(.beagu-bw-avatar)에는 축소 규칙 없음 · 평상시(idle) .bolly-body transform 규칙 없음',
+    !/\.beagu-bw-avatar[^{}]*\.bolly-body\{[^}]*transform:scale/.test(widgetCss) &&
+    !/^\.bolly-body\{[^}]*transform:scale/m.test(widgetCss) &&
+    (widgetCss.match(/^\.bolly-body\{[^}]*transform:scale/gm) || []).length === 0);
+}
+
 // ── ⑤ 스크립트 캐시 키 ──────────────────────────────────────────────────────
 const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
 const widgetRefs = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + KEY));
@@ -150,4 +214,4 @@ const stale = htmlFiles.filter((f) => /js\/beagu-bolly-(widget|skins)-v1\.js\?v=
 check('캐시 키 ' + KEY + ': 위젯 JS ' + widgetRefs.length + '쪽 · 스킨 JS ' + skinsRefs.length + '쪽 · 옛 키 남은 쪽 0', widgetRefs.length >= 45 && skinsRefs.length >= 3 && stale.length === 0, { widgetRefs: widgetRefs.length, skinsRefs: skinsRefs.length, stale });
 check('위젯 JS 내부 로더(스킨 스크립트)도 새 키', widget.includes("sk.src = 'js/beagu-bolly-skins-v1.js?v=" + KEY + "';"));
 
-console.log('PASS v202243 bolly laptop v2 (' + passed + ' checks)');
+console.log('PASS v202243 bolly laptop v2 + thinking shrink v2.02.43b (' + passed + ' checks)');
