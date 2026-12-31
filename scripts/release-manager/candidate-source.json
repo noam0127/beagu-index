@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "version": "v2.02.41",
-  "name": "응원이 오가는 코트",
-  "summary": "응원이 오가는 코트 · 안내(about.html) 맨 아래에 「제작자 응원하기」 부록을 더했습니다. 배구지수를 만드는 데 쓰이는 피클(Pickle) AI와 뮤즈(Muse) AI의 무료 초대 링크를 카드 두 장으로 소개하고, 뮤즈 초대 코드 OCEXLB는 「코드 복사」 버튼으로 복사할 수 있습니다. 현금 후원이 아니며 가입이 완료되면 운영자에게도 서비스 내 무료 사용량 혜택이 함께 지급된다는 점, 조건과 남은 횟수는 각 서비스 안내 기준을 따른다는 점을 밝혔습니다. 서버·SQL·Edge 변경은 없습니다.",
-  "branch": "release/v2.02.41",
+  "version": "v2.02.42",
+  "name": "설문으로 이어 주는 코트",
+  "summary": "설문으로 이어 주는 코트 · 공지사항의 첫 번째 안내를 「2026 배구지수 교직문화 조사」 참여 안내로 바꾸고, 공지 본문의 링크 토큰에 설문 참여(beagu:participate) 동작을 더해 누르면 participate.html로 이동합니다. 공지사항 스크립트 캐시 키를 새로 올렸고, 서버·SQL·Edge 변경은 없습니다.",
+  "branch": "release/v2.02.42",
   "baseline": {
-    "version": "v2.02.40",
-    "sha": "f3ed34c2817519e79ea2aa4257b051ed35cf4ed6"
+    "version": "v2.02.41",
+    "sha": "e9458ad524dfa863ceb6a64fe64cb756680ba678"
   },
-  "scope_type": "about-creator-support-invite-links",
+  "scope_type": "notice-participate-link-and-first-item",
   "tests": [
     "clean-release-validation.yml",
     "v121-authorization-privacy.yml",
