@@ -24,7 +24,8 @@ const check = (name, cond, extra) => {
   passed += 1;
 };
 
-const KEY = '20261231-v202242map3';
+// 2027-01-01 v2.02.43 지역찾기 정리(지도 머리 보기 표시)와 함께 캐시 키를 갱신했다.
+const KEY = '20270101-v202243regionfix';
 const html = read('region-finder.html');
 const js = read('js/beagu-region-map-v1.js');
 const css = read('styles/beagu-region-map-v1.css');
@@ -59,7 +60,8 @@ check('html: 지도 SVG·툴팁·상태·칩·돌아가기 버튼 요소', ['bea
 check('html: 상태 영역 role=status aria-live=polite', /id="beaguRegionMapStatus"[^>]*role="status"[^>]*aria-live="polite"/.test(html));
 check('html: 전국으로 돌아가기 버튼', html.includes('id="beaguRegionMapBack"') && html.includes('← 전국으로 돌아가기'));
 check('html: SVG 는 group · aria-label · 초기 viewBox(1000 1060)', html.includes('id="beaguRegionMapSvg" class="beagu-region-map-svg" viewBox="0 0 1000 1060" role="group" aria-label="대한민국 시·도 지도"'));
-check('html: 경계 출처 안내 문구(KOSTAT 2013)', html.includes('KOSTAT 2013 시군구 경계'));
+// 2027-01-01 석담님 지시(04:32): 지도 카드 아래 KOSTAT 경계 안내(beagu-region-map-credit)를 삭제했다.
+check('html: 지도 아래 KOSTAT 경계 안내 문구 삭제', !html.includes('beagu-region-map-credit') && !html.includes('KOSTAT 2013 시군구 경계'));
 
 // ── 2. JS·CSS 정적 조건 ──────────────────────────────────────────────────────────
 check('js: 자료는 로컬 정적 파일(캐시 키 포함)', js.includes("const DATA_URL = 'data/region-map-v1.json?v=" + KEY + "';"));
@@ -190,10 +192,11 @@ check('독도 확대: 두 섬 사이 간격이 구분될 만큼 띄워짐(3 이�
 check('독도 확대: 울릉도와 겹치지 않음(bbox 분리)', westB[0] > ulleungB[2], { ulleungRight: ulleungB[2], westLeft: westB[0] });
 check('독도 확대: 섬이 라벨 글자 영역 위에 머묾', Math.max(eastB[3], westB[3]) < gbInset.labelAt[1] - gbInset.labelSize, Math.max(eastB[3], westB[3]));
 check('독도 확대: 자료에 확대 비율 기록(4.5배)과 인셋 보충 설명', /4\.5배/.test(data.source.dokdo) && /4\.5배/.test(data.source.insets['경북']) && /4\.5배/.test(gbInset.supplement) && /울릉도 폴리곤은 .*이동/.test(gbInset.supplement));
-check('문구: 보기 쉽게 확대 안내', html.includes('독도는 실제 좌표 기준 보조 표기, 보기 쉽게 확대'));
+// 삭제된 지도 안내 문구 안에 있던 독도 확대 표기 설명(독도 자체 표기는 자료·인셋에 남는다).
+check('문구: 지도 아래 독도 확대 안내 문구 삭제', !html.includes('보기 쉽게 확대'));
 check('인셋: 인천 = 서해5도 원천 섬 3개(백령·대청·연평)', icInset.shapes.map(s => s.name).join(',') === '백령도,대청도,연평도' && icInset.shapes.every(s => s.source === 'kostat2013'));
 check('자료: 인셋 출처 기록 — 독도 부재·보조 표기, 소청도·소연평도 부재', /원천 GeoJSON에 없어/.test(data.source.dokdo || '') && /실제 좌표/.test(data.source.dokdo || '') && /보조 표기/.test(data.source.dokdo || '') && /독도.*포함되지 않음/.test(data.source.insets['경북']) && /백령도.*대청도.*연평도/.test(data.source.insets['인천']) && /소청도·소연평도.*포함되지 않음/.test(data.source.insets['인천']));
-check('문구: 울릉도·독도(경북)·서해5도(인천) 별도 칸 안내', html.includes('울릉도·독도(경북)·서해5도(인천)는 지도 안 별도 칸으로 표시해요') && html.includes('독도는 실제 좌표 기준 보조 표기') && !html.includes('확대 보기에서 빠지는'));
+check('문구: 지도 안내 문단 삭제 · 옛 빠짐 안내도 없음', !html.includes('별도 칸으로 표시해요') && !html.includes('확대 보기에서 빠지는'));
 check('js: 인셋 렌더·선택 동기화·오프스크린 경로 정리', ['function buildInsets', "'data-map-inset'", "'data-map-inset-hit'", "'data-map-inset-office'", 'clipPath', 'is-offscreen', "ins.el.classList.toggle('is-selected'", "ins.hit.setAttribute('aria-pressed'", "inset.label + ' — ' + (office ? office.name : inset.office) + ' 선택'"].every(s => js.includes(s)));
 check('css: 인셋 카드·섬·라벨·호버·선택·포커스·오프스크린 숨김', ['.beagu-region-map-inset-bg', '.beagu-region-map-inset-island', '.beagu-region-map-inset-label', '.beagu-region-map-inset-hit', '.beagu-region-map-inset:hover', '.beagu-region-map-inset.is-selected', '.beagu-region-map-inset-hit:focus-visible', '.beagu-region-map-office.is-offscreen { display: none; }'].every(s => css.includes(s)));
 check('zoomBox: 일반 시도는 bbox를 포함', (() => { const s = data.sidos.find(x => x.key === '강원'); return s.zoomBox[0] <= s.bbox[0] && s.zoomBox[1] <= s.bbox[1] && s.zoomBox[0] + s.zoomBox[2] >= s.bbox[2] && s.zoomBox[1] + s.zoomBox[3] >= s.bbox[3]; })());
