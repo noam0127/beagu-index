@@ -5,8 +5,8 @@
  * - 적용한 스킨은 홈·기본대화(#bolly-avatar), AI대화, 미니볼리 위젯(#beaguBwFab .beagu-bw-anim),
  *   배구 토스 게임(BeaguBollyToss)이 같은 값을 읽어 그린다.
  * - v2.02.38p(로컬 배치 45차 · 석담님 2026-12-30): 안경은 우측 하단 위젯 볼리 전용(스킨·본문·스토어 미리보기에는 없다).
- *   노트북은 '생각 중(thinking)'일 때만 — 왼쪽 앞에 비스듬히(3/4 원근) 놓인 입체 노트북(은색 뚜껑 뒷면 + 배구공 로고
- *   + 오른쪽 키보드 덱·옆면 두께·바닥 그림자). 위젯 FAB/머리 아바타는 widgetSvgString()(안경 + 노트북 요소 포함)으로 그린다.
+ *   노트북은 '생각 중(thinking)'일 때만 — 뚜껑(화면 뒷판)과 받침(키보드 덱)이 경첩에서 한 덩어리로 이어진 은색 노트북
+ *   (배구공 로고 + 키 줄 3개 + 앞·옆 두께 + 바닥 그림자). 위젯 FAB/머리 아바타는 widgetSvgString()(안경 + 노트북 요소 포함)으로 그린다.
  */
 (function (root) {
   'use strict';
@@ -57,22 +57,23 @@
       '</g>' +
       '<g fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" opacity=".85"><path d="M42.6 50.4l2.3-2.3"/><path d="M68.6 50.4l2.3-2.3"/></g>';
   }
-  // v2.02.38p(로컬 배치 45차 · 석담님 IMG_7767): 피클식 입체 노트북 — 왼쪽 앞에 비스듬히(3/4 원근) 놓인 은색 뚜껑 뒷면
-  //  (그라데이션 + 은은한 배구공 로고)과 오른쪽 아래로 뻗은 키보드 덱(옆면 두께·바닥 그림자) · 생각 중일 때만 보인다.
+  // v2.02.43(2026-12-31 석담님 IMG_7836): 한 덩어리 노트북 — 뚜껑(화면 뒷판) 아랫변(경첩)에서 받침(키보드 덱)이 앞으로
+  //  이어지고, 뚜껑 뒤에 얼굴이 반쯤 가려진 피클식 3/4 구도(은색 뚜껑 그라데이션 + 배구공 로고 + 키 줄 3개 · 바닥 그림자) · 생각 중일 때만 보인다.
   function laptopSvg(lidFill, onClass) {
     return '<g class="bolly-laptop' + (onClass ? ' ' + onClass : '') + '" aria-hidden="true">' +
-      '<ellipse cx="54" cy="113.6" rx="42" ry="3.8" fill="#2f3a4a" opacity=".15"/>' +
+      '<ellipse cx="50" cy="112.8" rx="35" ry="3.2" fill="#2f3a4a" opacity=".13"/>' +
       '<g class="beagu-bw-laptop-inner bolly-laptop-inner">' +
-      '<path d="M75.2 98.6 L103.6 100.6 Q107.4 100.9 108.4 104 L109.4 106.8 Q110.1 109.4 107.4 109.6 L80.6 110.2 Q78 110.2 77 107.6 L72.2 100.6 Z" fill="#eef1f6" stroke="#46566e" stroke-width="2.2" stroke-linejoin="round"/>' +
-      '<g fill="none" stroke="#7d8ca2" stroke-width="1.4" stroke-linecap="round">' +
-      '<path class="beagu-bw-code-line bolly-code-line b1" d="M81.4 102.2 L98 103.3"/>' +
-      '<path class="beagu-bw-code-line bolly-code-line b2" d="M82.6 104.6 L100 105.2"/>' +
-      '<path class="beagu-bw-code-line bolly-code-line b3" d="M83.8 107 L101.6 107.2"/></g>' +
-      '<path d="M78.2 108.8 L109 108.2 L110.6 109.9 Q112 111.6 110 112 L84.6 114.2 Q81.8 114.4 80.6 112.2 Z" fill="#b8c2d1" stroke="#46566e" stroke-width="2" stroke-linejoin="round"/>' +
-      '<path d="M17 62.5 L70.5 69 L76.5 100.8 L12.5 101.8 Z" fill="' + lidFill + '" stroke="#46566e" stroke-width="2.4" stroke-linejoin="round"/>' +
-      '<path d="M18.8 65.2 L69.2 71.3" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>' +
-      '<path d="M70.5 69 L76.5 100.8" fill="none" stroke="#9aa8bc" stroke-width="2.2" opacity=".6"/>' +
-      '<g transform="translate(41 85.5) rotate(-7)" fill="none" stroke="#8c9bb0" opacity=".9">' +
+      '<path d="M14.8 99.9 Q13.5 100.0 14.6 100.7 L27.9 108.3 Q29.0 109.0 29.0 110.3 L29.0 110.9 Q29.0 112.2 30.3 112.1 L80.7 109.8 Q82.0 109.7 82.0 108.4 L82.0 107.8 Q82.0 106.5 80.9 105.8 L67.6 98.2 Q66.5 97.5 65.2 97.6 Z" fill="#b4bfcd" stroke="#46566e" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M15.6 101.2 Q13.5 100.0 15.9 99.9 L64.1 97.6 Q66.5 97.5 68.6 98.7 L79.9 105.3 Q82.0 106.5 79.6 106.6 L31.4 108.9 Q29.0 109.0 26.9 107.8 Z" fill="#eef1f6" stroke="#46566e" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<g fill="none" stroke="#7d8ca2" stroke-width="1.5" stroke-linecap="round">' +
+      '<path class="beagu-bw-code-line bolly-code-line b1" d="M25.6 102.4 L64.8 100.5"/>' +
+      '<path class="beagu-bw-code-line bolly-code-line b2" d="M29.4 104.6 L61.2 103.1"/>' +
+      '<path class="beagu-bw-code-line bolly-code-line b3" d="M33.3 106.9 L58.8 105.7"/>' +
+      '</g>' +
+      '<path d="M17.2 66.1 Q17.5 63.5 20.1 63.7 L60.4 66.8 Q63.0 67.0 63.3 69.6 L66.2 94.9 Q66.5 97.5 63.9 97.6 L16.1 99.9 Q13.5 100.0 13.8 97.4 Z" fill="' + lidFill + '" stroke="#46566e" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M20.5 66.9 L59.5 69.8" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>' +
+      '<path d="M62.6 70.2 L65.7 95.8" fill="none" stroke="#9aa8bc" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>' +
+      '<g transform="translate(40.1 82.0) rotate(-4)" fill="none" stroke="#8c9bb0" opacity=".9">' +
       '<circle r="5.4" stroke-width="1.5"/><path d="M-5 -1.4 Q0 -3.5 5 -1 M-4 -2.4 Q-1 0 -1.4 4.8 M4 2.2 Q1.4 0.2 1.4 -4.6" stroke-width="1.1" opacity=".85"/></g>' +
       '</g></g>';
   }
