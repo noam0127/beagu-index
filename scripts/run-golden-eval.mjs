@@ -122,6 +122,9 @@ export function checkCase(c, d, promptText, used, answerPromptText = "", assista
     const linkLabels = new Set(asArray(d.answer_links).map((l) => String(l.label ?? "")));
     for (const f of asArray(d.follow_ups)) if (linkLabels.has(String(f.label ?? ""))) push(`링크와 후속 칩 중복: ${f.label}`);
   }
+  // 199회차 #2267 — 실웹은 FAQ 응답의 url·url_label도 이동 칩으로 그린다. 문제 해결형 질문은 url까지 내보내지 않는 계약.
+  if (e.url_absent === true && (d.url !== undefined && d.url !== null && d.url !== "")) push(`url 노출: ${d.url}`);
+  if (e.url !== undefined && String(d.url ?? "") !== String(e.url)) push(`url=${d.url} (기대 ${e.url})`);
   for (const href of asArray(e.links_include)) if (!asArray(d.answer_links).some((l) => String(l.href ?? "") === href || String(l.href ?? "").startsWith(href))) push(`이동 칩 누락: ${href}`);
   for (const href of asArray(e.links_not_include)) if (asArray(d.answer_links).some((l) => String(l.href ?? "").includes(href))) push(`이동 칩 금지: ${href}`);
   if (e.daily_used !== undefined && used !== e.daily_used) push(`일일 한도 사용 ${used} (기대 ${e.daily_used})`);

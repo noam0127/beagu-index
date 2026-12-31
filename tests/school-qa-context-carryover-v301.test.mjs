@@ -270,7 +270,7 @@ test("v301 안내(assistant) 프롬프트: history·context_school을 넣고, hi
 
 test("v301 소스 계약: 요청 필드 파싱·백업 프롬프트 history·버전 301", () => {
   for (const needle of [
-    "const BOLLY_EDGE_VERSION = 362;",
+    "const BOLLY_EDGE_VERSION = 363;",
     "const CONVERSATION_HISTORY_MAX_TURNS = 6;",
     "function sanitizeConversationHistory(",
     "function parseLastSchoolHint(",
@@ -689,7 +689,7 @@ test("v338 175회차 #1927: 친목회 최빈 보기는 분자가 아니라 유�
   assert.ok(String(d.answer).includes("이 문항 조사 결과를 확인할 수 있는 학교 7개교 기준, 학교마다 가장 많이 나온 답을 기준으로"));
   assert.ok(!String(d.answer).includes("이 문항 결과가 있는 학교"));
   const src = dietSrc(readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8"));
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   assert.ok(src.includes("const REPORT_MISCLAIM_RE = "));
   assert.ok(src.includes("const REPORT_ACCESS_CLARIFY = "));
 });
@@ -819,7 +819,7 @@ test("v339 176회차 #1950·#1952·#1953 mode_share_consistency v1: 친목회 �
   assert.equal(bad.data.result?.value_label ?? null, null);
   assert.equal(bad.data.result?.numerator_schools ?? null, null);
   const src = dietSrc(readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8"));
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   assert.ok(src.includes("let modeShareInvalid = false;"));
   assert.ok(src.includes("const MODE_SHARE_FALLBACK = "));
 });
@@ -1002,7 +1002,7 @@ test("v341 178회차 🧠 배치 172 + edge_version 341 + round178 18문항", as
   assert.equal(b172.data.follow_ups?.[0]?.label, "'평일 야간 의무 행사'");
   assert.ok(getAssistantSystems().join("\n").includes("⑬ 배치 172"));
   assert.equal(getUsage().used, 0);
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r178 = golden.cases.filter((c) => c.group === "round178");
   assert.equal(r178.length, 18, `round178 ${r178.length}`);
@@ -1055,7 +1055,7 @@ test("v342 179회차 #1986·#1987·#1989 결정적 안내: 같은 설문 상관�
 
 test("v342 179회차 edge_version 342 + round179 16문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r179 = golden.cases.filter((c) => c.group === "round179");
   assert.equal(r179.length, 16, `round179 ${r179.length}`);
@@ -1116,7 +1116,7 @@ test("v343 180회차 #1994·#1996·#1995·#2001: 친목회 강제 합산 첫머�
 
 test("v343 180회차 edge_version 343 + round180 16문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r180 = golden.cases.filter((c) => c.group === "round180");
   assert.equal(r180.length, 16, `round180 ${r180.length}`);
@@ -1176,12 +1176,12 @@ test("v344 181회차 #3405~#3407·#2004·#2005·#2006·#2008·#2010: 조사 참�
   assert.ok(String(b174.data.answer ?? "").includes("「학폴」은 학폭의 오기일 수 있어 확인해요"));
   assert.equal(b174.data.follow_ups?.[0]?.label, "'학년배정 점수제' 운영");
   assert.equal(getUsage().used, 0);
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
 });
 
 test("v344 181회차 edge_version 344 + round181 23문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r181 = golden.cases.filter((c) => c.group === "round181");
   assert.equal(r181.length, 23, `round181 ${r181.length}`);
@@ -1238,12 +1238,12 @@ test("v345 182회차 #2020·#2013·#2015·#2017: 레벨 게이트·적립코드 
   assert.ok(sm.includes("100명의 선생님 중 정확히 6명이 참여했는지는 알 수 없어요 — 6%라는 뜻도 아니에요"));
   for (const n of ["2.84", "4.00", "6.00", "5.47", "2,028", "6,291"]) assert.ok(!sm.includes(n), n);
   assert.equal(getUsage().used, 0);
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
 });
 
 test("v345 182회차 edge_version 345 + round182 13문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r182 = golden.cases.filter((c) => c.group === "round182");
   assert.equal(r182.length, 13, `round182 ${r182.length}`);
@@ -1294,12 +1294,12 @@ test("v346 183회차 #2022·#2023·#2024·#2026: 규모·업무 종류 tradeoff 
   assert.equal(b175.data.follow_ups?.[0]?.label, "'교직원회 결정이 간부회의에서 변경' 대응");
   assert.equal(b175.data.follow_ups?.length, 4);
   assert.equal(getUsage().used, 0);
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
 });
 
 test("v346 183회차 edge_version 346 + round183 16문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r183 = golden.cases.filter((c) => c.group === "round183");
   assert.equal(r183.length, 16, `round183 ${r183.length}`);
@@ -1369,7 +1369,7 @@ test("v347 184회차 #2031·#2032·#2035·#2037 + 🧠 배치 176: 9·4 참여 �
 
 test("v347 184회차 edge_version 347 + round184 17문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r184 = golden.cases.filter((c) => c.group === "round184");
   assert.equal(r184.length, 17, `round184 ${r184.length}`);
@@ -1440,7 +1440,7 @@ test("v348 185회차 #2046·#2051·#2053·#2042 + #2049·#2050 문항번호 비�
 
 test("v348 185회차 edge_version 348 + round185 20문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r185 = golden.cases.filter((c) => c.group === "round185");
   assert.equal(r185.length, 20, `round185 ${r185.length}`);
@@ -1498,7 +1498,7 @@ test("v349 186회차 #2068·#2073·#2063·#2065·#2074·#2059·#2058·#2084: 공
 
 test("v349 186회차 edge_version 349 + round186 23문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r186 = golden.cases.filter((c) => c.group === "round186");
   assert.equal(r186.length, 23, `round186 ${r186.length}`);
@@ -1570,7 +1570,7 @@ test("v350 187회차 #2086·#2085·3556변형·🧠배치179: 재전입·재초�
 
 test("v350 187회차 edge_version 350 + round187 6문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r187 = golden.cases.filter((c) => c.group === "round187");
   assert.equal(r187.length, 6, `round187 ${r187.length}`);
@@ -1668,7 +1668,7 @@ test("v351 188회차 #2108·#2097·#2098·🧠배치180: 업무추진비·지출
 
 test("v351 188회차 edge_version 351 + round188 19문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r188 = golden.cases.filter((c) => c.group === "round188");
   assert.equal(r188.length, 19, `round188 ${r188.length}`);
@@ -1756,7 +1756,7 @@ test("v352 189회차 #2119·#2111·#2110: 교류 자격 앞부분 충돌 차단(
 
 test("v352 189회차 edge_version 352 + round189 11문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r189 = golden.cases.filter((c) => c.group === "round189");
   assert.equal(r189.length, 14, `round189 ${r189.length}`);
@@ -1823,7 +1823,7 @@ test("v353 190회차 #2123·#2128: 관내 vs 청간·시군간 단계 순서와 
 
 test("v353 190회차 edge_version 353 + round190 9문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   const golden = JSON.parse(readFileSync(new URL("./golden-eval.json", import.meta.url), "utf8"));
   const r190 = golden.cases.filter((c) => c.group === "round190");
   assert.equal(r190.length, 9, `round190 ${r190.length}`);
@@ -1838,7 +1838,7 @@ test("v353 190회차 edge_version 353 + round190 9문항", async () => {
 
 test("v354 191회차 #2134·#2135 promo_relevance_gate v1 + #2136 transfer_rank_precheck_guard v1 + 🧠 배치 182(4525..4549) + round191 14문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   assert.ok(src.includes("PROMO_MEMBER_TOPIC_RE"));
   assert.ok(src.includes("applyPromoRelevanceGateToResponse"));
   assert.ok(src.includes("stripPromoAddonsForNonMemberTopic"));
@@ -1953,7 +1953,7 @@ test("v354 191회차 #2134·#2135 promo_relevance_gate v1 + #2136 transfer_rank_
 
 test("v355 192회차 #2146·#2147 제주 서귀포 읍면 청간 전보 미성사 1년 유예 도달(jeju_seogwipo_eupmyeon_deferral_guard v1) + #2148 희망지 정보 사전 공개 깊이(transfer_vacancy_predisclosure_guard v1) + #2123 fallback 용어 정돈 + R143 1줄 보정 + round192 10문항", async () => {
   resetEdgeHarness();
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   assert.ok(src.includes("JEJU_SEOGWIPO_EUPMYEON_DEFERRAL_RE"));
   assert.ok(src.includes("buildJejuSeogwipoEupmyeonDeferralReply"));
   assert.ok(src.includes("TRANSFER_VACANCY_PREDISCLOSURE_RE"));
@@ -2079,7 +2079,7 @@ test("v355 192회차 #2146·#2147 제주 서귀포 읍면 청간 전보 미성�
 
 
 test("v357 194회차 #2174·#2178 호봉 경력과 전보 경력은 다른 시계(hobong_vs_transfer_career_clock_guard v1) + 🧠 배치 184(4575..4599) mustSay·후속 칩", async () => {
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   assert.ok(src.includes("HOBONG_VS_TRANSFER_CAREER_CLOCK_RE"));
   assert.ok(src.includes("buildHobongVsTransferCareerReply"));
   assert.ok(src.includes("hobong_vs_transfer_career_clock_guard v1"));
@@ -2285,7 +2285,7 @@ test("v358 195회차 #2184·#2186·#2192 혼합 질문 본문 이중 의도 보�
 test("v359 196회차 #2198·#2199 호봉 환산 단일 원천 구분표 + #2214 배우자 민간 회사 음성 대조 + #2205 제주 제22조 직접 질문 + #2200 승진 문턱 앞당기기 + 🧠 배치 185", async () => {
   const fs = await import("node:fs");
   const src = dietSrc(fs.readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8"));
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   assert.ok(src.includes("const HOBONG_CONVERSION_TABLE"));
   assert.ok(src.includes("const JEJU_TIEBREAK_SCORE_RE"));
   assert.ok(src.includes("const PROMOTION_THRESHOLD_ADVANCE_RE"));
@@ -2386,7 +2386,7 @@ test("v359 196회차 #2198·#2199 호봉 환산 단일 원천 구분표 + #2214 
 test("v360 197회차 #2216·#2217 내부 작업 표현 교사 어휘 정리 + #2218 관리자 전보 시계 + 🧠 배치 186", async () => {
   const fs = await import("node:fs");
   const src = dietSrc(fs.readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8"));
-  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(src.includes("const BOLLY_EDGE_VERSION = 363;"));
   assert.ok(src.includes("const ADMIN_TRANSFER_CLOCK_RE"));
   assert.ok(src.includes("const CAREER_B186_FIELD_RE"));
   assert.ok(src.includes("function buildAdminTransferClockReply"));
@@ -2441,7 +2441,7 @@ test("v360 197회차 #2216·#2217 내부 작업 표현 교사 어휘 정리 + #2
 test("v361 198회차 #2244 전국 시도 순위 + #2249 레벨 후속 칩 + 🧠 배치 187", async () => {
   const fs = await import("node:fs");
   const srcNow = dietSrc(fs.readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8"));
-  assert.ok(srcNow.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(srcNow.includes("const BOLLY_EDGE_VERSION = 363;"));
   assert.ok(srcNow.includes("const NATIONWIDE_SIGNAL_RANK_RE"));
   assert.ok(srcNow.includes("const CAREER_B187_FIELD_RE"));
   assert.ok(srcNow.includes("function buildNationwideSignalRankMessage"));
@@ -2504,7 +2504,7 @@ test("v361 198회차 #2244 전국 시도 순위 + #2249 레벨 후속 칩 + 🧠
 test("v362 199회차 #2267 레벨 안내 최종 렌더링 칩 + #2244 N곳만 + 🧠 배치 188", async () => {
   const fs = await import("node:fs");
   const srcNow = dietSrc(fs.readFileSync(new URL("../supabase/functions/beagu-school-qa-v1/index.ts", import.meta.url), "utf8"));
-  assert.ok(srcNow.includes("const BOLLY_EDGE_VERSION = 362;"));
+  assert.ok(srcNow.includes("const BOLLY_EDGE_VERSION = 363;"));
   assert.ok(srcNow.includes("const CAREER_B188_FIELD_RE"));
   assert.ok(srcNow.includes("const LEVEL_TROUBLE_Q_RE"));
   assert.ok(srcNow.includes("function isLevelTroubleQuestion"));
@@ -2523,6 +2523,7 @@ test("v362 199회차 #2267 레벨 안내 최종 렌더링 칩 + #2244 N곳만 + 
     assert.ok(labels.includes("설문 참여가 반영됐는지 어디서 확인하나요?"));
     assert.ok(!labels.includes("배구지수가 뭐예요?"));
     assert.equal((r.answer_links ?? []).length, 0);
+    assert.equal(r.url, undefined);
   }
   // 음성 대조 — 일반 탐색 질문은 기존 기본 칩·기본 이동 링크 유지.
   resetEdgeHarness();

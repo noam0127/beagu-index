@@ -392,7 +392,7 @@ type QuestionLogEntry = {
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v301(2026-12-28).
 // 173회차 스테이지 경량화 — 후속 칩 행(rows)을 {id,label,question}으로 자르는 같은 보일러플레이트 301곳을 한 함수로 모은다(동작 동일).
 const chipRow = (prefix: string) => ([label, q2]: [string, string], i: number) => ({ id: `${prefix}_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) });
-const BOLLY_EDGE_VERSION = 362;
+const BOLLY_EDGE_VERSION = 363;
 const STAMP_1227 = " | 기준일: 2026-12-27 확인 | 출처: ";
 const STAMP_1228 = " | 기준일: 2026-12-28 확인 | 출처: ";
 const STAMP_1229 = " | 기준일: 2026-12-29 확인 | 출처: ";
@@ -30681,8 +30681,9 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
         message: faqAnswer,
         assistant_reply: faqAnswer,
         reply_source: generated.ok ? "ai" : "faq_fallback",
-        url: serviceFaq.item.url,
-        url_label: serviceFaq.item.urlLabel,
+        // 199회차 #2267 — 문제 해결형 레벨 안내 질문은 화면 칩을 3개까지만 그린다. FAQ URL 링크(url·url_label)도
+        // 실웹이 이동 칩으로 그리므로 이 경우에는 내보내지 않는다(상단 목록 링크로 대체). 일반 안내 질문은 그대로.
+        ...(levelTroubleFaq ? {} : { url: serviceFaq.item.url, url_label: serviceFaq.item.urlLabel }),
         answer_links: faqFinalLinks,
         follow_ups: serviceFaqFollowUpsFor(serviceFaq.item, question, faqChips.followUps),
         ...basePayload,
