@@ -3,6 +3,15 @@
  *  · 누적 90초(dwell_first로 조정 가능)가 되면 화면 위에서 배구공이 중력으로 떨어져
  *    보이는 상자(카드) 윗면에 착지·바운스한 뒤 테두리를 따라 굴러가다가, 모서리를 지나
  *    아래로 톡 떨어지거나 다시 통통 튄다. 44×44px 버튼(aria-label)을 클릭·터치하면 잡힌다.
+ *  · v2.02.44(로컬 후보 · 2027-01-01) 모바일에서 공이 안 잡히던 원인과 수정:
+ *    ① 공이 rAF로 계속 움직이는데(굴러가기 165px/s) 잡기가 click 뿐이었다. 손가락을 누르고 떼는
+ *       사이(80~200ms) 공이 13~33px 옮겨 가 touchend 순간의 hit-test가 아래 페이지 요소에 닿아
+ *       click 이 공이 아닌 페이지 버튼·링크로 갔다(밑에 있던 요소가 눌리기까지 했다).
+ *       → 누르는 순간(pointerdown · 구형 터치는 touchstart)에 바로 잡는다. click 은 키보드 활성화용으로 남긴다.
+ *    ② z-index 870 이 페이지 요소(회원증 버튼 881 · 레벨 배지 900 · 참여 바 1000 · 툴팁 1100)보다
+ *       낮아 그 위를 지날 때 공이 뒤에 깔려 눌리지 않았다. → 1900(페이지 콘텐츠 위 · 위젯 2000 아래 · 모달 2100+ 아래).
+ *    ③ 모바일 바닥 굴러가기는 화면 맨 아래 10px 에 붙어 손가락이 닿기 어려웠다. → 휴대폰에서는 30px 띄운다.
+ *    ④ 잡히면 🧺 바구니 받기 연출(위젯 announceGain)과 「오늘 남은 공 N개」를 함께 알린다.
  *  · 잡으면 beagu-level-api stay_ball_award(round_id) → 배구공 +1(EXP 0, STAY_CATCH).
  *    서버가 최소 4분 30초 간격·하루 12개를 확인한다(정책 변경 없음).
  *  · 비회원에게도 떨어져 굴러가는 연출은 보여 주고, 잡을 때는 회원증 로그인 안내만 한다.
@@ -51,7 +60,7 @@
   /* ---------- 스타일(한 번만 주입) ---------- */
   const CSS_TEXT = [
     '.beagu-sb-ball{display:none!important}',
-    '.beagu-db-ball{position:fixed;left:0;top:0;width:44px;height:44px;padding:2px;margin:0;border:0;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffff 0%,#fff6d5 58%,#f1c232 100%);box-shadow:0 6px 16px rgba(18,45,83,.36),inset 0 0 0 2px rgba(23,50,92,.9);cursor:pointer;z-index:870;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;will-change:transform;display:flex;align-items:center;justify-content:center;box-sizing:border-box}',
+    '.beagu-db-ball{position:fixed;left:0;top:0;width:44px;height:44px;padding:2px;margin:0;border:0;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffff 0%,#fff6d5 58%,#f1c232 100%);box-shadow:0 6px 16px rgba(18,45,83,.36),inset 0 0 0 2px rgba(23,50,92,.9);cursor:pointer;z-index:1900;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;will-change:transform;display:flex;align-items:center;justify-content:center;box-sizing:border-box}',
     '.beagu-db-ball svg{display:block;width:38px;height:38px;pointer-events:none}',
     '.beagu-db-ball:hover{box-shadow:0 8px 20px rgba(18,45,83,.42),inset 0 0 0 2px rgba(23,50,92,.95)}',
     '.beagu-db-ball:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}',
@@ -63,13 +72,13 @@
     '@keyframes beaguDbWiggle{0%,100%{rotate:-6deg}50%{rotate:10deg}}',
     '@keyframes beaguDbPop{0%{opacity:1;scale:1}60%{opacity:1;scale:1.35}100%{opacity:0;scale:1.6}}',
     '@keyframes beaguDbLeave{to{opacity:0;scale:.8}}',
-    '.beagu-db-toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));z-index:870;max-width:min(430px,calc(100vw - 24px));padding:10px 16px;border-radius:999px;background:#17325c;color:#fff;font:800 14px/1.4 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;text-align:center;box-shadow:0 10px 26px rgba(18,45,83,.32);opacity:0;transform:translate(-50%,10px);transition:opacity .2s ease,transform .2s ease;pointer-events:none;box-sizing:border-box}',
+    '.beagu-db-toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));z-index:1900;max-width:min(430px,calc(100vw - 24px));padding:10px 16px;border-radius:999px;background:#17325c;color:#fff;font:800 14px/1.4 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;text-align:center;box-shadow:0 10px 26px rgba(18,45,83,.32);opacity:0;transform:translate(-50%,10px);transition:opacity .2s ease,transform .2s ease;pointer-events:none;box-sizing:border-box}',
     '.beagu-db-toast.is-show{opacity:1;transform:translate(-50%,0)}',
     '.beagu-db-toast.is-note{background:#fff;color:#17325c;border:1px solid #cfdcf2;border-radius:16px;font-size:13px;box-shadow:0 8px 22px rgba(18,45,83,.22)}',
     '.beagu-db-toast a{color:#1d4ed8;font-weight:900;text-decoration:underline;margin-left:6px;pointer-events:auto}',
-    '.beagu-db-pop{position:fixed;z-index:870;pointer-events:none;font:900 22px/1 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#1d4ed8;text-shadow:0 2px 0 #fff,0 0 12px rgba(255,255,255,.95);animation:beaguDbRise .95s ease-out forwards;white-space:nowrap}',
+    '.beagu-db-pop{position:fixed;z-index:1900;pointer-events:none;font:900 22px/1 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#1d4ed8;text-shadow:0 2px 0 #fff,0 0 12px rgba(255,255,255,.95);animation:beaguDbRise .95s ease-out forwards;white-space:nowrap}',
     '@keyframes beaguDbRise{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}18%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-230%) scale(1)}}',
-    '.beagu-db-spark{position:fixed;z-index:869;width:8px;height:8px;border-radius:50%;background:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,.8);pointer-events:none;animation:beaguDbSpark .6s ease-out forwards}',
+    '.beagu-db-spark{position:fixed;z-index:1899;width:8px;height:8px;border-radius:50%;background:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,.8);pointer-events:none;animation:beaguDbSpark .6s ease-out forwards}',
     '@keyframes beaguDbSpark{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2)}}',
     '@media (prefers-reduced-motion:reduce){.beagu-db-ball.is-still svg{animation:none}.beagu-db-pop{animation-duration:.01s}.beagu-db-spark{display:none}}'
   ].join('\n');
@@ -345,7 +354,11 @@
       const d = await res.json().catch(() => null);
       if (res.ok && d && d.ok !== false && d.awarded === true) {
         popGain(cx, cy);
-        showToast('체류 배구공 +1 🏐 (경험치 없음)', { holdMs: 2800 });
+        /* v2.02.44: 잡힘 피드백 — 위젯 볼리가 🧺 바구니로 공을 받는 연출(+1 🏐 말풍선)을 함께 보여 준다. */
+        try { if (window.BeaguBollyWidget && typeof window.BeaguBollyWidget.announceGain === 'function') window.BeaguBollyWidget.announceGain({ balls: 1, exp: 0 }); } catch (_) {}
+        const limit = Number(d.daily_limit) || DEFAULT_DAILY_LIMIT;
+        const leftToday = (typeof d.daily_used === 'number' && isFinite(d.daily_used)) ? Math.max(0, limit - Number(d.daily_used)) : null;
+        showToast('체류 배구공 +1 🏐 (경험치 없음)' + (leftToday === null ? '' : ' · 오늘 남은 공 ' + leftToday + '개'), { holdMs: 3000 });
         try { if (window.BeaguBollyWidget && typeof window.BeaguBollyWidget.syncPoints === 'function') window.BeaguBollyWidget.syncPoints(false); } catch (_) {}
       } else if (res.ok && d && d.ok !== false && d.awarded === false) {
         if (d.outcome === 'daily_limit_reached') {
@@ -367,6 +380,23 @@
 
   /* ---------- 배구공: 떨어지고 → 튕기고 → 상자 테두리를 굴러가고 → 모서리에서 떨어진다 ---------- */
   let activeBall = null; // { el, roundId, caught, raf, timers: [] }
+  /* v2.02.44: 누르는 순간 잡았을 때, 손을 떼며 브라우저가 만드는 click 이 그 순간 공 아래(공이 지나간 자리)의
+     페이지 버튼·링크로 가 버리지 않도록 그 tap 의 click 하나만 삼킨다. */
+  let clickGuardUntil = 0;
+  function armClickGuard() {
+    const now = () => Date.now();
+    const extend = () => { clickGuardUntil = now() + 350; };
+    extend();
+    window.addEventListener('pointerup', extend, { once: true, capture: true });
+    window.addEventListener('touchend', extend, { once: true, capture: true });
+    window.addEventListener('touchcancel', extend, { once: true, capture: true });
+  }
+  function onDocClickCapture(ev) {
+    if (!clickGuardUntil) return;
+    if (Date.now() > clickGuardUntil) { clickGuardUntil = 0; return; }
+    clickGuardUntil = 0;
+    try { ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (_) {}
+  }
 
   function removeBall(state) {
     const s = state || activeBall;
@@ -391,7 +421,8 @@
     const { vw, vh } = viewport();
     const surfaces = collectSurfaces();
     const primary = surfaces.primary;
-    const floor = { left: 4, right: vw - (hasWidgetFab() ? 96 : 8), top: vh - 10, bottom: vh, floor: true };
+    // 휴대폰은 화면 맨 아래에 손가락이 닿기 어려워(브라우저·제스처 바) 바닥을 30px 띄운다.
+    const floor = { left: 4, right: vw - (hasWidgetFab() ? 96 : 8), top: vh - (vw < 600 ? 30 : 10), bottom: vh, floor: true };
     if (floor.right - floor.left < 240) floor.right = vw - 8;
 
     const btn = document.createElement('button');
@@ -414,6 +445,7 @@
     const onCatch = (ev) => {
       try { if (ev) { ev.preventDefault(); ev.stopPropagation(); } } catch (_) {}
       if (state.caught || activeBall !== state) return;
+      if (ev && ev.type && ev.type !== 'click') armClickGuard();
       state.caught = true;
       const cx = x, cy = y;
       try { btn.classList.add('is-caught'); } catch (_) {}
@@ -421,7 +453,17 @@
       state.timers.push(setTimeout(() => { if (activeBall === state) removeBall(state); }, 260));
       void award(state.roundId, cx, cy);
     };
+    /* v2.02.44: 공이 움직이는 동안 손가락으로 누르면 떼는 순간 공이 이미 지나가 click 이 아래 페이지로
+       가 버린다(모바일에서 안 잡히던 실제 원인). 그래서 누르는 순간(pointerdown·터치 touchstart)에 잡고,
+       click 은 키보드 활성화(Enter·Space, detail 0)와 구형 브라우저용으로 남겨 둔다. */
+    const onPress = (ev) => {
+      if (ev && ev.type === 'mousedown' && ev.button !== 0) return;
+      if (ev && typeof ev.button === 'number' && ev.pointerType !== 'touch' && ev.button !== 0) return;
+      onCatch(ev);
+    };
     btn.addEventListener('click', onCatch);
+    if (typeof window.PointerEvent !== 'undefined') btn.addEventListener('pointerdown', onPress);
+    else { btn.addEventListener('touchstart', onPress, { passive: false }); btn.addEventListener('mousedown', onPress); }
 
     if (REDUCED) {
       // 감소 모션: 떨어지지 않고 카드 윗면 가운데에 부드럽게 나타나 잠시 머문다.
@@ -539,6 +581,7 @@
     window.addEventListener('pagehide', () => { pause(); persist(); if (owner) lockWrite(Date.now(), true); });
     window.addEventListener('beforeunload', () => { pause(); persist(); if (owner) lockWrite(Date.now(), true); });
     window.addEventListener('pageshow', () => { refreshOwner(); resume(); tick(); });
+    document.addEventListener('click', onDocClickCapture, true);
     // 모달(dialog)이 열려 있으면 배구공을 접는다 — 모달을 가리지 않는다.
     try {
       let hadDialog = !!document.querySelector('dialog[open]');

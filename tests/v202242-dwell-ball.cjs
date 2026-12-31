@@ -19,7 +19,9 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 let passed = 0;
 const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
 
-const KEY = '20261231-v202242d';
+const KEY = '20270101-v202244a';
+const TOUR_KEY = '20270101-tour2';
+const WIDGET_KEY = '20270101-v202244a';
 const SCRIPT = 'js/beagu-dwell-ball-v1.js';
 const TAG = '<script defer src="js/beagu-dwell-ball-v1.js?v=' + KEY + '"></script>';
 const js = read(SCRIPT);
@@ -68,7 +70,7 @@ const withWidget = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widg
   check('잡기: 클릭·터치(click) → 팡/반짝임(burst·popGain) + 토스트', js.includes("btn.addEventListener('click', onCatch);") && js.includes('function burst(cx, cy)') && js.includes('function popGain(cx, cy)') && js.includes("p.textContent = '+1 🏐';") && js.includes('showToast('));
   check('굴러다니는 시간 제한(26초) 뒤 사라짐', js.includes('const RIDE_MS = 26000;') && js.includes('if (elapsed >= RIDE_MS) { leaveBall(state); return; }'));
   check('prefers-reduced-motion: 떨어뜨리지 않고 카드 윗면 고정 등장(.is-still)', js.includes("matchMedia('(prefers-reduced-motion: reduce)')") && js.includes('if (REDUCED) {') && js.includes("btn.classList.add('is-still');") && js.includes("@media (prefers-reduced-motion:reduce)"));
-  check('pointer-events: 배구공 버튼만 auto · 토스트/효과 none · z-index 870(위젯 880 아래)', js.includes('pointer-events:auto') && js.includes('pointer-events:none') && js.includes('z-index:870') && !js.includes('z-index:2147483000'));
+  check('pointer-events: 배구공 버튼만 auto · 토스트/효과 none · z-index 1900(페이지 콘텐츠 위 · 위젯 2000 아래 · 모달 2100+ 아래)', js.includes('pointer-events:auto') && js.includes('pointer-events:none') && js.includes('z-index:1900') && !js.includes('z-index:2147483000'));
   check('모달(dialog[open])이 열리면 배구공을 접는다', js.includes("document.querySelector('dialog[open]')") && js.includes('removeBall(activeBall)'));
   check('옛 위젯 체류 배구공(.beagu-sb-ball) 대체: CSS 숨김 + 추가 즉시 제거(위젯 파일·캐시 키 변경 없음)', js.includes('.beagu-sb-ball{display:none!important}') && js.includes("n.classList.contains('beagu-sb-ball')") && js.includes('n.remove()'));
   check('스타일은 스크립트가 한 번만 주입(style[data-beagu-dwell-ball-css]) · 동적 값은 textContent/createElement', js.includes("st.setAttribute('data-beagu-dwell-ball-css', '1')") && js.includes('st.textContent = CSS_TEXT') && js.includes("document.createTextNode(String(text || ''))"));
@@ -80,8 +82,8 @@ const withWidget = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widg
   check('공개 48쪽(첫 방문 둘러보기와 같은 쪽)에만 정확히 1번 실린다', withTag.length === withTour.length && withTag.length === 48 && withTour.every((f) => withTag.includes(f)));
   check('첫 화면(index.html)과 기본대화(school-qa.html)에 실린다 — 옛 위젯이 없던 쪽', withTag.includes('index.html') && withTag.includes('school-qa.html') && !withWidget.includes('index.html') && !withWidget.includes('school-qa.html'));
   check('관리자·게시·결과·학급일지 쪽은 제외', ['admin.html', 'admin-updates.html', 'admin-enroll.html', 'postit.html', 'result.html', 'school-link.html', 'teacher-class-diary.html'].every((f) => !withTag.includes(f)));
-  check('모든 쪽에 캐시 키 ' + KEY + ' 태그가 정확히 1번 · 첫 방문 둘러보기 태그 바로 뒤', withTag.every((f) => { const s = read(f); return s.split(TAG).length === 2 && s.includes('<script defer src="js/beagu-first-visit-tour-v1.js?v=20261231-tour1"></script>\n' + TAG); }));
-  check('볼리 위젯 스크립트·캐시 키는 그대로(재키잉 없음)', withWidget.length === 46 && withWidget.every((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261231-v202243')));
+  check('모든 쪽에 캐시 키 ' + KEY + ' 태그가 정확히 1번 · 첫 방문 둘러보기 태그 바로 뒤', withTag.every((f) => { const s = read(f); return s.split(TAG).length === 2 && s.includes('<script defer src="js/beagu-first-visit-tour-v1.js?v=' + TOUR_KEY + '"></script>\n' + TAG); }));
+  check('볼리 위젯 스크립트·캐시 키 ' + WIDGET_KEY + ' (v2.02.44 위젯 z-index 수정으로 재키잉)', withWidget.length === 46 && withWidget.every((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + WIDGET_KEY)));
   check('옛 위젯 체류 배구공 코드는 위젯 파일에 남아 있되 새 모듈이 숨기고 걷어 낸다', read('js/beagu-bolly-widget-v1.js').includes("ball.className = 'beagu-sb-ball';") && js.includes('.beagu-sb-ball{display:none!important}'));
 }
 

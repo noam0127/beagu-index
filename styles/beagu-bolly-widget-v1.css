@@ -1,6 +1,8 @@
-/* v2.02.37g · 상시 볼리 위젯 — 회원증·웹 불편 문의 접수 특화 미니 채팅창
- * z-index 880: 레벨 배지(900)·모달(5000~6000)·dialog top layer 아래. dialog가 열리면 스크립트가 inert 처리. */
-.beagu-bw-root{position:fixed;inset:0;z-index:880;pointer-events:none;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.5;color:#17325c;text-align:left}
+/* v2.02.44(로컬 후보 · 2027-01-01) · 상시 볼리 위젯 — 회원증·웹 불편 문의 접수 특화 미니 채팅창
+ * z-index 2000: 페이지 콘텐츠(회원증 버튼 881 · 레벨 배지 900 · 상단 참여 바 1000 · 피드 툴팁 1100 등)보다 위,
+ * 모달·모달형 오버레이(challenge-member-auth 2100 · 레벨업 5000 · 참여 인증 6000 · dialog top layer · 로딩 2147483000) 아래.
+ * v2.02.44: 880이던 값을 2000으로 올려 말풍선·대화 패널·HUD·버튼이 어떤 페이지 버튼에도 가리지 않게 했다. dialog가 열리면 스크립트가 inert 처리. */
+.beagu-bw-root{position:fixed;inset:0;z-index:2000;pointer-events:none;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.5;color:#17325c;text-align:left}
 .beagu-bw-root *{box-sizing:border-box}
 .beagu-bw-root [hidden]{display:none!important}
 .beagu-bw-root button{font-family:inherit}
