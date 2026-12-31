@@ -2989,12 +2989,12 @@ test("109회차: 백업(Groq) 경량 프롬프트 — 새 근거 카드 6종 + �
     // 개괄식 번호 응답은 ** 평문 정리 뒤에도 번호·빈 줄 문단이 그대로 남는다
     resetEdgeHarness();
     setAssistantStatus(503);
-    setGroqReply("좋은 학교란 세 가지를 뜻해요.\n1. 교사의 시간을 지키는지\n조퇴·병가·방학이 공식 규칙으로 조정되는지 봐요.\n\n2. 교사의 존엄을 지키는지\n거절해도 불이익이 없는지 봐요.\n\n3. 규칙과 절차가 설명 가능한지\n미리 알 수 있는 절차가 있는지 봐요.");
+    setGroqReply("좋은 학교란 세 가지를 뜻해요.\n1. 시간의 보장 — 교사의 시간을 지키는지\n조퇴·병가·방학이 공식 규칙으로 조정되는지 봐요.\n\n2. 존엄과 자율성 — 교사의 존엄과 자율성을 지키는지\n거절해도 불이익이 없는지 봐요.\n\n3. 공정하고 투명한 운영 — 규칙과 절차가 설명 가능한지\n미리 알 수 있는 절차가 있는지 봐요.");
     const r2 = await askEdge("좋은 학교란 뭐예요?", { level: 1, aiLevel: "basic" });
     const ans2 = String(r2.data.answer ?? r2.data.message ?? r2.data.assistant_reply ?? "");
-    assert.ok(ans2.includes("1. 교사의 시간을 지키는지"), ans2.slice(0, 200));
-    assert.ok(ans2.includes("\n\n2. 교사의 존엄을 지키는지"), ans2.slice(0, 200));
-    assert.ok(ans2.includes("\n\n3. 규칙과 절차가 설명 가능한지"), ans2.slice(0, 200));
+    assert.ok(ans2.includes("1. 시간의 보장 — 교사의 시간을 지키는지"), ans2.slice(0, 200));
+    assert.ok(ans2.includes("\n\n2. 존엄과 자율성 — 교사의 존엄과 자율성을 지키는지"), ans2.slice(0, 200));
+    assert.ok(ans2.includes("\n\n3. 공정하고 투명한 운영 — 규칙과 절차가 설명 가능한지"), ans2.slice(0, 200));
   } finally {
     if (prevOrder === undefined) delete process.env.QA_AI_PROVIDER_ORDER; else process.env.QA_AI_PROVIDER_ORDER = prevOrder;
     delete process.env.GROQ_API_KEY;
@@ -3011,11 +3011,11 @@ test("109회차: 2026-12-27 04:53 석담님 직접 지시 — 개괄식 번호(1
   assert.equal(r.data.title, "좋은 학교는 어떤 학교인가요?");
   const ans = String(r.data.answer ?? r.data.message ?? r.data.assistant_reply ?? "");
   for (const m of [
-    "시간과 존엄이 설명 가능한 규칙",
+    "시간의 보장·존엄과 자율성·공정하고 투명한 운영이",
     "좋은 학교란 세 가지를 뜻해요.",
-    "1. 교사의 시간을 지키는지",
-    "\n\n2. 교사의 존엄을 지키는지",
-    "\n\n3. 규칙과 절차가 설명 가능한지",
+    "1. 시간의 보장 — 교사의 시간을 지키는지",
+    "\n\n2. 존엄과 자율성 — 교사의 존엄과 자율성을 지키는지",
+    "\n\n3. 공정하고 투명한 운영 — 규칙과 절차가 설명 가능한지",
   ]) assert.ok(ans.includes(m), m + " :: " + ans.slice(0, 200));
   const sysFaq = getAssistantSystems().join("\n");
   for (const m of [
@@ -4059,8 +4059,8 @@ test("123회차: #1019 방학근무 없음과 자발적 당번(H143) · #1020 �
   resetEdgeHarness();
   const es = await askEdge("학생 행사와 교직원 행사는 어떻게 다른가요?", { level: 1, aiLevel: "basic" });
   assert.equal(es.data.support_kind, "career");
-  assert.ok(getAssistantSystems().join("\n").includes("[학생 행사와 교직원 행사·스포츠 운영 시간 범위 구분 — 학생·학부모 행사는 업무부하, 교직원 체육·친목행사는 참여 방식을 따로 본다(닷 훈련 117·H144)]"));
-  assert.ok(String(es.data.message ?? "").includes("학생회 행사나 학부모 바자회 같은 행사는 업무부하를 살펴볼 때 도움이 되고, 교직원 체육활동이나 친목행사는 참여 방식이 따로 중요해요."));
+  assert.ok(getAssistantSystems().join("\n").includes("[학생 행사와 교직원 행사·스포츠 운영 시간 범위 구분 — 학생·학부모 행사는 수업과 업무 부담, 교직원 체육·친목행사는 참여 방식을 따로 본다(닷 훈련 117·H144)]"));
+  assert.ok(String(es.data.message ?? "").includes("학생회 행사나 학부모 바자회 같은 행사는 수업과 업무 부담을 살펴볼 때 도움이 되고, 교직원 체육활동이나 친목행사는 참여 방식이 따로 중요해요."));
   assert.ok(String(es.data.message ?? "").includes("배구를 하는지, 근무시간에 하는지, 희망자만 하는지를 각각 봐야 합니다."));
   assert.equal((es.data.follow_ups || [])[0]?.label, "학생 행사와 교직원 행사 차이");
   resetEdgeHarness();
@@ -4167,9 +4167,9 @@ test("124회차: #1033 학교 만족 변화와 업무 변화(H149) · #1036 희�
   assert.equal(bn.data.status, "service_answer");
   assert.equal(bn.data.support_kind, "career");
   assert.ok(getAssistantSystems().join("\n").includes("[2026 신산식 B안 — 같은 시점의 점수 변화를 실제 문화 변화로 단정하지 않고 판본·기준을 구분한다(닷 훈련 121)]"));
-  assert.ok(String(bn.data.message ?? "").includes("2026 신산식 B안의 3기준은 시간·존엄·설명 가능한 규칙과 절차예요"));
+  assert.ok(String(bn.data.message ?? "").includes("2026 신산식 B안의 3기준은 시간의 보장·존엄과 자율성·공정하고 투명한 운영이에요"));
   assert.ok(String(bn.data.message ?? "").includes("현행 운영은 이전 R4예요 — B안이 공개되고 응답에 반영되기 전에는 B안 수치로 답하지 않아요."));
-  assert.equal((bn.data.follow_ups || [])[0]?.label, "B안 3기준(시간·존엄·규칙과 절차)");
+  assert.equal((bn.data.follow_ups || [])[0]?.label, "B안 3기준(시간의 보장·존엄과 자율성·공정하고 투명한 운영)");
   resetEdgeHarness();
   const bs = await askEdge("같은 해 점수가 바뀌었는데 문화가 좋아진 건가요?", { level: 1, aiLevel: "basic" });
   assert.ok(String(bs.data.message ?? "").includes("같은 시점에 산식만 바뀐 점수 변화를 실제 문화 변화로 단정하지 않아요"));
