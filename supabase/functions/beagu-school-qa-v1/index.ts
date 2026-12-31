@@ -393,7 +393,7 @@ type QuestionLogEntry = {
 // Supabase 함수 배포 버전(main version)과 맞춘다 — v301(2026-12-28).
 // 173회차 스테이지 경량화 — 후속 칩 행(rows)을 {id,label,question}으로 자르는 같은 보일러플레이트 301곳을 한 함수로 모은다(동작 동일).
 const chipRow = (prefix: string) => ([label, q2]: [string, string], i: number) => ({ id: `${prefix}_${i + 1}`, label: label.slice(0, 40), question: q2.slice(0, 120) });
-const BOLLY_EDGE_VERSION = 370;
+const BOLLY_EDGE_VERSION = 371;
 const STAMP_1227 = " | 기준일: 2026-12-27 확인 | 출처: ";
 const STAMP_1228 = " | 기준일: 2026-12-28 확인 | 출처: ";
 const STAMP_1229 = " | 기준일: 2026-12-29 확인 | 출처: ";
@@ -17937,6 +17937,33 @@ function resolvedSchoolMeta(school: { school_id?: string | null; school_name?: s
   return out;
 }
 
+// 207회차(#4160~#4163, 실사용 Lv.1) — 본교와 분교장이 같은 이름 뿌리를 공유하면(예: 화성장안초등학교 ↔
+//   화성장안초등학교석포분교장) 본교를 기본으로 확정한다. 예전에는 「같은 이름의 학교가 여러 곳」 되묻기가 나와
+//   사용자가 「경기 화성시 화성장안초등학교」를 반복 입력해도 같은 clarify에 갇혔다.
+//   분교장 이름을 직접 적은 질문(「화성장안초등학교석포분교장」)은 그대로 분교장으로 찾는다(행 1개).
+const BRANCH_SCHOOL_NAME_RE = /(?:분교장|분교)$/u;
+const BRANCH_SIBLINGS_OF = new Map<string, string[]>();
+function splitMainBranchSchools(rows: SchoolPublicRow[]): { main: SchoolPublicRow; branches: SchoolPublicRow[] } | null {
+  if (!Array.isArray(rows) || rows.length < 2) return null;
+  const norm = (v: unknown) => String(v ?? "").replace(/\s+/g, "");
+  const mains = rows.filter((r) => !BRANCH_SCHOOL_NAME_RE.test(norm(r.school_name)));
+  const branches = rows.filter((r) => BRANCH_SCHOOL_NAME_RE.test(norm(r.school_name)));
+  if (mains.length !== 1 || branches.length < 1) return null;
+  const main = mains[0];
+  const mainName = norm(main.school_name);
+  if (!mainName) return null;
+  const sameLineage = branches.every((b) =>
+    norm(b.school_name).startsWith(mainName) && norm(b.sido_standard) === norm(main.sido_standard));
+  if (!sameLineage) return null;
+  return { main, branches };
+}
+function rememberBranchSiblings(main: SchoolPublicRow, branches: SchoolPublicRow[]): void {
+  const key = String(main.school_id ?? "").trim();
+  if (!key) return;
+  const names = branches.map((b) => String(b.school_name ?? "").trim()).filter(Boolean);
+  if (names.length > 0) BRANCH_SIBLINGS_OF.set(key, names);
+}
+
 async function findSchools(
   schoolQuery: string,
   sidoName: string | null,
@@ -17961,6 +17988,12 @@ async function findSchools(
   );
   if (rows.length === 0) return { kind: "none" };
   if (rows.length === 1) return { kind: "found", school: rows[0] };
+  // 207회차 — 같은 이름 뿌리의 본교+분교장이면 되묻지 않고 본교로 확정한다(분교장 이름은 응답에 한 번 곁들인다).
+  const branchPair = splitMainBranchSchools(rows);
+  if (branchPair) {
+    rememberBranchSiblings(branchPair.main, branchPair.branches);
+    return { kind: "found", school: branchPair.main };
+  }
   // 같은 이름이 여러 곳이면 정렬한 뒤 최대 10곳만 지역명과 함께 되묻는다.
   const sorted = sortSchoolsForClarify(rows);
   return { kind: "multiple", schools: sorted.slice(0, MAX_CLARIFY_SCHOOLS) };
@@ -18043,6 +18076,11 @@ async function findSchoolsFuzzy(schoolQuery: string, sidoName: string | null): P
   });
   if (matched.length === 0) return { kind: "none" };
   if (matched.length === 1) { FUZZY_MATCHED_SCHOOLS.add(matched[0]); return { kind: "found", school: matched[0] }; }
+  const fuzzyPair = splitMainBranchSchools(matched);
+  if (fuzzyPair) {
+    rememberBranchSiblings(fuzzyPair.main, fuzzyPair.branches);
+    return { kind: "found", school: fuzzyPair.main };
+  }
   return { kind: "multiple", schools: sortSchoolsForClarify(matched).slice(0, MAX_CLARIFY_SCHOOLS) };
 }
 
@@ -28614,7 +28652,25 @@ function sidoDomain2026Hits(question: string): string[] {
 type SidoDomain2026Intent =
   | { kind: "rank"; domainKey: string; dir: "desc" | "asc"; both: boolean }
   | { kind: "table" }
+  | { kind: "national"; domainKey: string }
   | { kind: "single"; sidoStandard: string; sidoName: string; domainKey: string | null };
+
+// 207회차 — 「서울시」「부산시」처럼 광역시 약칭 뒤에 「시」를 붙인 표기는 지역 경계 검사에서 「시」가 남아
+//   지역으로 읽히지 않는다. 2026 시도 분야별 지수 라우팅에서만 정식 명칭으로 바꿔 읽는다(광주시는 경기 광주시와
+//   겹쳐 넣지 않는다).
+const SIDO_DOMAIN_2026_SI_SHORT_RE = /(서울|부산|대구|인천|대전|울산|세종)시(?=$|[\s,.?!·/()\[\]{}~'"-]|은|는|이|가|을|를|의|에|에서|으로|로|와|과|도|만|랑|하고)/gu;
+const SIDO_DOMAIN_2026_SI_SHORT_FULL: Record<string, string> = {
+  서울: "서울특별시", 부산: "부산광역시", 대구: "대구광역시", 인천: "인천광역시",
+  대전: "대전광역시", 울산: "울산광역시", 세종: "세종특별자치시",
+};
+function sidoDomain2026SidoMentions(q: string): Array<{ sidoStandard?: string; sidoName?: string; sigungu?: string | null }> {
+  const read = (text: string) => (parseRegionMentions(text) as Array<{ sidoStandard?: string; sidoName?: string; sigungu?: string | null }>)
+    .filter((r) => !r.sigungu);
+  const direct = read(q);
+  if (direct.length > 0) return direct;
+  const normalized = q.replace(SIDO_DOMAIN_2026_SI_SHORT_RE, (m, g1: string) => SIDO_DOMAIN_2026_SI_SHORT_FULL[g1] ?? m);
+  return normalized === q ? direct : read(normalized);
+}
 
 function detectSidoDomain2026Intent(question: string): SidoDomain2026Intent | null {
   const q = String(question ?? "");
@@ -28627,13 +28683,18 @@ function detectSidoDomain2026Intent(question: string): SidoDomain2026Intent | nu
   const word = SIDO_DOMAIN_2026_WORD_RE.test(q);
   const hits = sidoDomain2026Hits(q);
   if (hits.length === 0 && !cue) return null;
-  if (hits.length > 0 && !cue && !word && !has2026) return null;
-  if (!has2026 && !cue) return null;
+  if (hits.length > 0 && !cue && !word && !has2026) {
+    // 207회차 — 「업무부하 제일 낮은 지역은?」처럼 「지수」라는 말 없이 분야 이름+순위+지역 문맥만 있어도
+    //   시도 단위 순위로 답한다(분야 이름만 있고 순위·지역이 없으면 기존 FAQ·상담 경로 그대로).
+    if (!(SIDO_DOMAIN_2026_RANK_RE.test(q) && SIDO_DOMAIN_2026_CONTEXT_RE.test(q))) return null;
+  }
+  // 207회차(#2378·#2390) — 「업무부하 지수가 가장 높은 시도는?」「서울 업무부하 지수 얼마야?」처럼
+  //   2026·「분야별」 표시 없는 짧은 질문도 시도 단위 공개 표로 먼저 보낸다. 2026년에만 있는 분야별 지수라
+  //   다른 연도를 명시한 질문(위 year !== 2026 차단)만 기존 경로에 맡긴다.
   const school = extractSchoolQuery(q) as { ok?: boolean } | null;
   if (school && school.ok) return null;
   if (/교육지원청|지원청|시군구|시·군·구/.test(q)) return null;
-  const regions = (parseRegionMentions(q) as Array<{ sidoStandard?: string; sidoName?: string; sigungu?: string | null }>)
-    .filter((r) => !r.sigungu);
+  const regions = sidoDomain2026SidoMentions(q);
   if (regions.length >= 2) return null;
   if (/몇\s*학교|학교\s*수|개교|응답\s*수/.test(q)) return null;
   const rank = SIDO_DOMAIN_2026_RANK_RE.test(q);
@@ -28652,6 +28713,9 @@ function detectSidoDomain2026Intent(question: string): SidoDomain2026Intent | nu
     return { kind: "rank", domainKey, dir: asc && !desc ? "asc" : "desc", both: asc && desc };
   }
   if (rank || list) return { kind: "table" };
+  const national = /전국|대한민국/.test(q);
+  if (national && domainKey) return { kind: "national", domainKey };
+  if (national && cue) return { kind: "table" };
   return null;
 }
 
@@ -28841,12 +28905,83 @@ function buildSidoDomain2026SingleText(sidoStandard: string, domainKey: string |
   return { found: true, label, text: [...lead, "", ...lines, "", ...notes].join("\n") };
 }
 
+// 207회차 — 「전국 업무부하 지수 얼마야?」: 전국 값·n과 17개 시·도 순위 표를 함께 답한다(0~100·높을수록 부담).
+function buildSidoDomain2026NationalText(domainKey: string, data: SidoDomain2026Data): { text: string; found: boolean; label: string } {
+  const def = (DOMAIN_INDEX_2026 as Array<{ key: string; label: string; meaning: string }>).find((d) => d.key === domainKey);
+  const label = def ? def.label : "8종";
+  const nat = data.national.get(domainKey);
+  const nv = nat ? region2026Num(nat.avg_value) : null;
+  const rankOut = buildSidoDomain2026RankText(domainKey, "desc", false, data);
+  if (!def || !nat || nv === null || !rankOut) {
+    return { found: false, label, text: `공개 표에서 전국의 2026년 ${label} 지수 값이 확인되지 않았어요 — 0이나 다른 시도 값으로 채우지 않았어요.` };
+  }
+  const lead = `2026년 조사 기준 **전국의 2026년 ${label} 지수는 ${nv.toFixed(1)}점**(n=${sidoDomain2026N(nat)})이에요. 0~100 참고값이고 높을수록 그 분야의 교사 부담이 크다는 방향이에요. 전국 값은 17개 시·도 값을 단순 평균한 것이 아니라, 2026년 조사에 응답해 이 분야 점수가 산출된 학교를 학교마다 같은 비중으로 평균한 값이에요.`;
+  // 순위 표(첫 문장 제외)에 시·도별 값과 전국 행이 함께 들어 있다.
+  const rest = rankOut.text.includes("\n\n") ? rankOut.text.slice(rankOut.text.indexOf("\n\n") + 2) : rankOut.text;
+  return { found: true, label, text: [lead, "", rest].join("\n") };
+}
+
 /* ------------------------------------------------------------------ *
  * 205회차 — 2026년 조사 이용 안내 2종(한도 미차감)
  *   ① 2026년 조사 참여 종료(조사 참여 화면 「조사 종료까지 2027.02.15. 종료 예정 — 종료 후 차기 조사까지 레벨업 불가」)와
  *      결과 열람 기한(공개 자료에서 확인되지 않음 — 지어내지 않는다)
  *   ② 2026년 조사 문항 체계(6단계·객관식 50 + 주관식 1)와 2025년과의 차이
  * ------------------------------------------------------------------ */
+// 207회차 #2376(닷) — 공개된 조사 결과가 없는 것과 설문에 참여하지 않은 것은 서로 다른 이야기다.
+//   「검색했는데 결과가 없어요. 아무도 설문에 참여 안 한 건가요?」에 자료 없음=0·미참여 판정 금지,
+//   미공개 원인·참여자 추정 금지, 비공개 연구 수치 인용 금지로 구분해 안내한다(한도 미차감, 결정적 문장).
+const NO_RESULT_NONPARTICIPATION_LEAD =
+  "학교 검색에서 조사 결과가 보이지 않는다고 해서 아무도 설문에 참여하지 않았다는 뜻은 아니에요. 공개할 수 있는 조사 결과가 아직 확인되지 않았을 수도 있어요.";
+const NO_RESULT_MISSING_RE = /(?:결과|자료|통계|점수|숫자|표시)[^.?!\n]{0,12}(?:가|는|이|도|를)?\s*(?:없|안\s*보|안\s*나|안\s*떠|비어|찾을\s*수\s*없)/u;
+const NO_RESULT_PARTICIPATION_INFER_RE = /(?:참여\s*(?:를\s*)?안\s*(?:한|했|하|하나|한가|했나|하는)|참여하지\s*않|아무도[^.?!\n]{0,12}참여|미참여|참여\s*못|참여를?\s*안)/u;
+const NO_RESULT_NONPARTICIPATION_EXCLUDE_RE = /(?:비율|백분위|몇\s*%|퍼센트|순위|명단|목록|응답\s*수|응답수|유효\s*응답|역산|참여율|평균|집계|소표본|개교|학교\s*수|지원청|교육청|시도|시·도|권역|전국|도\s*평균|지역\s*평균|이하\s*학교|소규모|작은\s*학교|규모|학급|학생\s*수|30\s*명)/u;
+// 「우리 학교가 조사에 참여하지 않은 건가요?」처럼 결과 없음이라는 말 없이 미참여만 걱정하는 질문도 같은 안내로 받는다.
+const NO_RESULT_PARTICIPATION_DOUBT_RE = /(?:조사|설문)[^.?!\n]{0,10}참여\s*(?:를\s*)?(?:안\s*(?:한|했|하)|하지\s*않|못\s*(?:한|했|하))[^.?!\n]{0,10}(?:건가요|건가|인가요|나요|거죠|거예요|건지)/u;
+function isNoResultNonParticipationQuestion(question: string): boolean {
+  const q = String(question ?? "").replace(/\s+/g, " ").trim();
+  if (!q || q.length > 220) return false;
+  if (!/(?:조사|설문|결과|자료)/.test(q)) return false;
+  const missingAndInfer = NO_RESULT_MISSING_RE.test(q) && NO_RESULT_PARTICIPATION_INFER_RE.test(q);
+  const participationDoubt = NO_RESULT_PARTICIPATION_DOUBT_RE.test(q);
+  if (!missingAndInfer && !participationDoubt) return false;
+  if (NO_RESULT_NONPARTICIPATION_EXCLUDE_RE.test(q)) return false;
+  return true;
+}
+function buildNoResultNonParticipationReply(
+  school: SchoolPublicRow | null,
+  years: number[],
+  participated2026: boolean,
+  opts: { yearAsked?: number | null } = {},
+): string {
+  const lines: string[] = [NO_RESULT_NONPARTICIPATION_LEAD, ""];
+  if (school) {
+    const last = school.school_name.charCodeAt(school.school_name.length - 1);
+    const particle = last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0 ? "은" : "는";
+    const recordLine = years.length > 0
+      ? `${school.school_name}${particle} ${years.map((y) => `${y}년`).join("·")} 공개 기록이 있어요.`
+      : `${school.school_name}${particle} 공개된 조사 기록이 없어요 — 공개 승인된 기록이 없다는 뜻이지, 조사에 참여하지 않았다고 단정할 수는 없어요.`;
+    const year2026Line = participated2026 ? PARTICIPATION_2026_YES : PARTICIPATION_2026_UNKNOWN;
+    lines.push("| 학교 | 공개된 조사 참여 기록 |");
+    lines.push("| --- | --- |");
+    lines.push(`| ${school.school_name} | ${participationYearsText(years)} |`);
+    lines.push("");
+    lines.push(recordLine + " 2026년 조사 참여 여부 — " + year2026Line);
+  } else {
+    lines.push("공개된 조사 참여 기록은 학교 리포트·피드카드의 「조사 참여 여부」 항목에서 연도별로 확인할 수 있어요. 학교 이름(예: 해강초)을 알려 주시면 그 학교의 공개된 기록을 바로 확인해 드릴게요.");
+  }
+  lines.push("");
+  lines.push("· 결과가 안 보이는 상태는 한 가지가 아니에요 — 아직 공개 승인 전인 해, 공개된 조사 기록이 없는 해, 레벨에 따라 잠긴 항목이 섞여 있어요. 화면만 보고 어느 쪽인지 단정하지 않아요.");
+  lines.push("· 자료가 없다는 게 0점이나 나쁜 학교를 뜻하지 않고, 조사에 참여하지 않았다고 단정할 수도 없어요.");
+  if (opts.yearAsked === 2026) {
+    lines.push("· 2026년 결과는 아직 공개 전이라 학교 검색에 보이지 않아요 — 참여 여부와 관계없이 아직 볼 수 없는 해예요.");
+  }
+  lines.push("· 2026년 조사 결과는 아직 공개 전이에요. 지금 공개된 2026년 자료는 시·도·전국 2026년 분야별 지수 8종과 시·도 2026년 문항 응답 집계(48문항)예요. 2026년 조사 참여 여부는 공개 승인된 참여 기록이 있을 때만 알려 드려요.");
+  lines.push("· 응답 수(몇 명이 참여했는지)는 응답자 보호를 위해 공개하지 않아요.");
+  lines.push("");
+  lines.push("아직 참여하지 않았다면 「2026 조사 참여 안내」에서 참여 방법을 확인할 수 있어요.");
+  return lines.join("\n");
+}
+
 function isSurvey2026PeriodQuestion(question: string): boolean {
   const q = String(question ?? "");
   if (!q.trim() || q.length > 200) return false;
@@ -30500,6 +30635,42 @@ async function answerExtendedPlan(input: ExtendedPlanInput): Promise<Response> {
   return await finishClarify("질문을 정확히 이해하지 못했습니다. 지역과 궁금한 항목을 나눠서 다시 적어 주세요.");
 }
 
+// 207회차 — 본교+분교장 이름 뿌리 충돌로 본교를 기본 확정한 응답에는 같은 뿌리의 분교장이 있다는 사실을
+//   본문 끝에 한 번만 곁들인다(반복 clarify 없음). 이미 안내한 응답에는 다시 붙이지 않는다.
+function branchSiblingNoteText(branches: string[]): string {
+  const names = branches.filter(Boolean);
+  if (names.length === 0) return "";
+  const mainNote = "같은 이름 뿌리의 분교장도 있어요";
+  return `\n\n※ ${mainNote} — ${names.join(", ")}. 같은 이름의 학교가 본교와 분교장으로 나뉘어 있어 본교 기준으로 답했어요. 분교장을 보시려면 분교장 이름을 그대로 적어 주세요(예: 「${names[0]}」).`;
+}
+async function applyBranchSiblingNoteToResponse(response: Response): Promise<Response> {
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("application/json")) return response;
+  try {
+    const payload = await response.clone().json() as Record<string, unknown> | null;
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return response;
+    const id = typeof payload.school_id === "string" ? payload.school_id
+      : (typeof payload.resolved_school_id === "string" ? payload.resolved_school_id : "");
+    const branches = id ? BRANCH_SIBLINGS_OF.get(id) : undefined;
+    if (!branches || branches.length === 0) return response;
+    const note = branchSiblingNoteText(branches);
+    let changed = false;
+    for (const key of ["answer", "message", "assistant_reply"]) {
+      const v = payload[key];
+      if (typeof v !== "string" || !v.trim()) continue;
+      if (v.includes("같은 이름 뿌리의 분교장도 있어요")) continue;
+      payload[key] = v + note;
+      changed = true;
+    }
+    if (!changed) return response;
+    const headers = new Headers(response.headers);
+    headers.delete("content-length");
+    return new Response(JSON.stringify(payload), { status: response.status, headers });
+  } catch (_) {
+    return response;
+  }
+}
+
 /* ------------------------------------------------------------------ *
  * 메인 핸들러
  * ------------------------------------------------------------------ */
@@ -30579,7 +30750,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const volleyballGatedResponse = await applyVolleyballCoercionGateToResponse(directionGatedResponse, promoGateQuestion);
   // 203회차 #2311·#2322(닷) — 내부 파이프라인 용어 제거 + 친목회 기준 먼저·문항 코드 제거(teacher_language_gate v1).
   const teacherLanguageResponse = await applyTeacherLanguageGateToResponse(volleyballGatedResponse, promoGateQuestion);
-  const dubeolsikResponse = dubeolsikDecoded ? await withDubeolsikNotice(teacherLanguageResponse, dubeolsikDecoded) : teacherLanguageResponse;
+  // 207회차(#4160~#4163) — 본교+분교장 이름 뿌리 충돌에서 본교로 확정한 응답에 분교장이 있다는 사실을 한 번만 곁들인다.
+  const branchNotedResponse = await applyBranchSiblingNoteToResponse(teacherLanguageResponse);
+  const dubeolsikResponse = dubeolsikDecoded ? await withDubeolsikNotice(branchNotedResponse, dubeolsikDecoded) : branchNotedResponse;
   // v238(2026-12-26 실사용 1387): 답변 링크 칩 라벨에 붙이던 「 (JavaScript 필요)」 표시를 없앴다 — 칩 라벨은 원래 이름 그대로 둔다.
   const finalResponse = dubeolsikResponse;
   await flushQuestionLog(caller, finalResponse);
@@ -31491,6 +31664,16 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
           { id: "sido_domain_read", label: "2026 분야별 지수 읽는 법", question: "2026년 분야별 지수 8종은 어떻게 읽나요?" },
           { id: "sido_domain_single", label: "서울 8종 보기", question: "2026년 서울 분야별 지수 8종 알려줘" },
         );
+      } else if (sidoDomain2026Intent.kind === "national") {
+        const natOut = buildSidoDomain2026NationalText(sidoDomain2026Intent.domainKey, sidoDomainData);
+        replyText = natOut.text;
+        replyTitle = `2026년 전국 분야별 지수 ${natOut.label}`;
+        replyChips.push(
+          { id: "sido_domain_rank_upduty", label: `${natOut.label} 지수 높은 시도 순위`, question: `업무부하 지수가 가장 높은 시도는?` },
+          { id: "sido_domain_table", label: "시도별 8종 한눈에 보기", question: "2026년 시도별 분야별 지수 8종 비교해줘" },
+          { id: "sido_domain_single", label: "서울 업무부하 지수 보기", question: "서울 업무부하 지수 얼마야?" },
+          { id: "sido_domain_read", label: "2026 분야별 지수 읽는 법", question: "2026년 분야별 지수 8종은 어떻게 읽나요?" },
+        );
       } else {
         const singleOut = buildSidoDomain2026SingleText(sidoDomain2026Intent.sidoStandard, sidoDomain2026Intent.domainKey, sidoDomainData);
         replyText = singleOut.text;
@@ -31581,6 +31764,65 @@ async function runQaAction(body: Record<string, unknown>, caller: Caller): Promi
       remaining: surveyItemsUsage?.remaining ?? null,
       limit: dailyLimit,
       resets_at: surveyItemsUsage?.resets_at ?? null,
+    });
+  }
+  // 207회차 #2376(닷) — 공개된 조사 결과 없음과 설문 미참여 구분(한도 미차감).
+  //   학교·연도를 이미 적었으면 다시 묻지 않고 그 학교의 공개 참여 기록을 확인해 답한다.
+  if (isNoResultNonParticipationQuestion(question)) {
+    const noResUsage = dailyLimit > 0 ? await getDailyUsage(caller, dailyLimit) : null;
+    const noResAsk = extractSchoolQuery(question) as { ok?: boolean; schoolQuery?: string } | null;
+    let noResSchool: SchoolPublicRow | null = null;
+    if (noResAsk && noResAsk.ok && noResAsk.schoolQuery) {
+      const noResLookup = await findSchoolsWithHintForRequest(caller, noResAsk.schoolQuery, detectSidoName(question), null, question);
+      if (noResLookup.kind === "found") noResSchool = noResLookup.school;
+    }
+    const noResYears = noResSchool ? await fetchPublishedParticipationYears(noResSchool.school_id) : [];
+    const noRes2026 = noResSchool ? await hasPublicParticipation2026(noResSchool.school_id) : false;
+    const noResYearInfo = detectQueryYear(question) as { year?: number | null } | null;
+    const noResYearAsked = noResYearInfo && typeof noResYearInfo.year === "number" ? noResYearInfo.year : null;
+    const noResText = buildNoResultNonParticipationReply(noResSchool, noResYears, noRes2026, { yearAsked: noResYearAsked });
+    const noResChips: Array<{ id: string; label: string; question: string }> = [];
+    if (noResSchool) {
+      noResChips.push({ id: "nores_1", label: `${noResSchool.school_name} 참여 여부 보기`, question: `${noResSchool.school_name} 조사 참여했어?` });
+    }
+    noResChips.push(
+      { id: "nores_join", label: "2026 조사 참여 방법", question: "2026 조사 참여 방법 알려줘" },
+      { id: "nores_2", label: "참여 기록이 없는 해는?", question: "참여 기록이 없는 해는 참여하지 않았다는 뜻인가요?" },
+      { id: "nores_3", label: "응답 수는 왜 비공개인가요?", question: "학교별 응답 수는 왜 공개하지 않아요?" },
+    );
+    if (!noResSchool) noResChips.push({ id: "nores_4", label: "2026년 시도별 분야별 지수 8종", question: "2026년 시도별 분야별 지수 8종 비교해줘" });
+    logEvent("no_result_vs_nonparticipation_guide");
+    await recordQuestion(caller, { question, outcome: "service_answer", matchedBy: "rule", aiLevel });
+    return jsonResponse(200, {
+      status: "service_answer",
+      intent: "service_faq",
+      title: "조사 결과가 없어요 · 설문 미참여 구분",
+      answer: noResText,
+      message: noResText,
+      assistant_reply: noResText,
+      reply_source: "fixed",
+      answer_text_source: "template",
+      ...(noResSchool
+        ? {
+          school_id: noResSchool.school_id,
+          school_name: noResSchool.school_name,
+          region: noResSchool.sido_standard,
+          ...resolvedSchoolMeta(noResSchool),
+          plan_context: planContextFromQuery({ intent: "school_info", schoolQuery: noResSchool.school_name, sido: noResSchool.sido_standard }),
+        }
+        : {}),
+      answer_links: noResSchool
+        ? mergeAnswerLinks(
+          schoolAnswerLinks([noResSchool], { intent: "school_info", question, region: noResSchool.sido_standard, office: noResSchool.support_office ?? "" }),
+          [{ label: "2026 조사 참여 안내", href: "survey.html" }],
+        )
+        : buildSiteAnswerLinks({ intent: "service_faq", question }),
+      follow_ups: noResChips,
+      ...basePayload,
+      ai_level: aiLevel,
+      remaining: noResUsage?.remaining ?? null,
+      limit: dailyLimit,
+      resets_at: noResUsage?.resets_at ?? null,
     });
   }
   // 206회차 — 보고서 해석 틀 1차(report_framework_guide v1): 0·구간·보호·미산출 / 학교 단위 vs 응답 건 비율 /

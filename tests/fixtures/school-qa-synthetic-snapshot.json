@@ -776,6 +776,62 @@
         "2025": null,
         "2026": null
       }
+    },
+    {
+      "school_id": "SYN-GG-04",
+      "school_name": "다온초등학교",
+      "sido_standard": "경기",
+      "sido_name": "경기도",
+      "sigungu": "분당구",
+      "support_office": "성남교육지원청",
+      "education_office": "경기도교육청",
+      "address": "경기도 성남시 분당구 다온로 15",
+      "establishment": "공립",
+      "status": "운영",
+      "school_kind": "초등학교",
+      "official_facts": {
+        "reference_year": 2024,
+        "students": 480,
+        "teachers": 24,
+        "classes": 18,
+        "junior_teacher_ratio": 12.5,
+        "male_teacher_ratio": 10.0
+      },
+      "percentiles": {
+        "2023": null,
+        "2024": null,
+        "2025": null,
+        "2026": null
+      },
+      "_synthetic_note": "207회차 — 본교+분교장 같은 이름 뿌리 충돌 시험용 합성 학교"
+    },
+    {
+      "school_id": "SYN-GG-05",
+      "school_name": "다온초등학교별빛분교장",
+      "sido_standard": "경기",
+      "sido_name": "경기도",
+      "sigungu": "분당구",
+      "support_office": "성남교육지원청",
+      "education_office": "경기도교육청",
+      "address": "경기도 성남시 분당구 별빛로 16",
+      "establishment": "공립",
+      "status": "운영",
+      "school_kind": "초등학교",
+      "official_facts": {
+        "reference_year": 2024,
+        "students": 86,
+        "teachers": 7,
+        "classes": 6,
+        "junior_teacher_ratio": 12.5,
+        "male_teacher_ratio": 10.0
+      },
+      "percentiles": {
+        "2023": null,
+        "2024": null,
+        "2025": null,
+        "2026": null
+      },
+      "_synthetic_note": "207회차 — 본교+분교장 같은 이름 뿌리 충돌 시험용 합성 학교"
     }
   ],
   "aggregates": {
