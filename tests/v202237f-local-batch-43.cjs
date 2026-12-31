@@ -1,4 +1,5 @@
 'use strict';
+const { inlineAppsInSync } = require('./helpers/inline-app-sync.cjs');
 /*
  * v2.02.37f 로컬 배치 43차 계약 검증 (2026-12-30 · 로컬 커밋만, 정오 통합 배포 대기)
  *
@@ -47,9 +48,8 @@ const pageHtml = { 'index.html': read('index.html'), 'school-qa.html': read('sch
     check(p + ': 주차 입력 Enter 제출(IME 조합 가드)', html.includes('if (event.isComposing || event.keyCode === 229) return; event.preventDefault(); void submit(); } });'));
   }
   {
-    const a = pageHtml['index.html'].match(/<script>\n"use strict";([\s\S]*?)<\/script>/)[1].replace(' (school-qa.html과 같은 계약)', '');
-    const b = pageHtml['school-qa.html'].match(/<script>\n"use strict";([\s\S]*?)<\/script>/)[1];
-    check('index.html and school-qa.html inline apps stay in sync', a === b);
+    // v2.02.45(지시 #69158): index.html 만 「오늘의 한 줄」 상자를 지워 school-qa.html 과 그 조각만큼 다르다 — 그 조각을 걷어 내고 나머지가 같은지 본다.
+    check('index.html and school-qa.html inline apps stay in sync', inlineAppsInSync(pageHtml['index.html'], pageHtml['school-qa.html']));
   }
 
   const finderUnescaped = finder.replace(/\\'/g, "'");
