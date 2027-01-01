@@ -1,7 +1,12 @@
 /* beagu-report-a1-layout-v1.js — school-report.html A안 1단계 (2027-01-01 #69961·#69998)
+ *   + A안 후속 reporta2 (#70128·#70143·#70154·#70185)
  *
  * - HTML/CSS 레이아웃 레이어다. 데스크탑(≥1100px)은 3열(기본카드 | 3기준·8분야 | 역대 설문결과),
  *   모바일(<1100px)은 3탭(기본카드 / 3기준·8분야 / 역대 설문)으로 나눈다.
+ * - 3기준·8분야 막대(2026 kr3x8 · 2025 분야별 지수)에 전국 평균 세로선(|)을 얹고,
+ *   전국 평균보다 부담이 크면 주황(#e5692d/#b74714), 같거나 낮으면 초록(#00786c)으로 칠한다.
+ *   비교 평균이 없는 항목은 거짓 비교를 하지 않고 기존 파랑 막대를 그대로 둔다.
+ * - 하단 빠른 메뉴(#reportActionDock)와 #reportDetailJumps에 ‘3기준·8분야’를 추가한다.
  * - 가운데 3기준·8분야의 항목(2026 kr3x8 · 2025 분야별 지수)을 누르면 오른쪽 ‘역대 설문결과’에서
  *   그 연도·그 기준/분야에 연결된 문항만 남기고 스크롤한다. ‘전체 문항 보기’로 해제한다.
  * - 오른쪽 패널에 연도 탭(2026·2025·2024·2023·전체)과 문항 검색을 붙인다.
@@ -15,7 +20,7 @@
   if (!W || !D) return;
   if (W.BeaguReportA1 && W.BeaguReportA1.version) return;
 
-  var VERSION = '20270101-reporta1';
+  var VERSION = '20270101-reporta2';
   var YEARS = [2026, 2025, 2024, 2023];
 
   // 공식 명칭 통일(#2415·#2416): 3기준 · 8분야. 키(T·J·P·D01~D08)와 방향(높을수록 부담)은 기존 그대로다.
@@ -28,6 +33,21 @@
   var KIND = {};
   CRITERIA.forEach(function (c) { LABEL[c[0]] = c[1]; KIND[c[0]] = 'criteria'; });
   FIELDS.forEach(function (f) { LABEL[f[0]] = f[1]; KIND[f[0]] = 'field'; });
+
+  // 전국 평균 (학교를 식별할 수 있는 값은 담지 않는 집계값만 쓴다).
+  //  - 2026: beagu_private.kr3x8_stage_20261227 · method='B-2026-EDIT-20261227-v1' 전국 학교 평균 (2027-01-01 기준)
+  //  - 2025: public.beagu_2025_domain_comparisons_v1 (scope='national')
+  //  - 기존 R4(D26R4_*) 산식 평균은 kr3x8 B안 점수에 섞지 않는다.
+  //  - 모두 ‘높을수록 부담이 큼’ 방향이다.
+  var NATIONAL_AVG_2026 = {
+    T: 38.58, J: 34.42, P: 41.39,
+    D01: 37.50, D02: 36.77, D03: 20.88, D04: 52.22, D05: 41.23, D06: 42.23, D07: 40.43, D08: 27.56
+  };
+  var NATIONAL_AVG_2025 = {
+    D01: 36.97, D02: 28.50, D03: 24.40, D04: 53.94, D05: 40.93, D06: 36.46, D07: 33.63, D08: 23.16
+  };
+  var NATIONAL_AVG = { '2026': NATIONAL_AVG_2026, '2025': NATIONAL_AVG_2025 };
+  var NATIONAL_AVG_SOURCE = { '2026': '2026 B안 전국 학교 평균', '2025': '2025 전국 평균' };
 
   // 문항 ↔ 3기준·8분야 연결표 (연구용 분류 태그).
   // 출처: 2027-01-01 석담님이 승인한 시안 baegu-v3.html의 Q 배열 태그(문항 번호만 옮김).
@@ -63,7 +83,8 @@
     built: false, inSync: false, dirty: false, scheduled: false,
     tier: 0, schoolId: '', demo: false, latestLoading: false,
     tab: 'basic', yearTab: null, filter: null, search: '', searchRaw: '',
-    expectToggle: new Map(), lastPanel: undefined, pendingScroll: false, refreshKey: ''
+    expectToggle: new Map(), lastPanel: undefined, pendingScroll: false, refreshKey: '',
+    avgDynamic: {}, flashTimer: null
   };
 
   function $(id) { return D.getElementById(id); }
@@ -267,11 +288,108 @@
       });
     }
     updateMiniBar();
+    syncDockMeasures();
     if (fromUser && isMobile()) {
       var bar = $('reportA1MiniBar');
       var top = (bar && bar.dataset.a1Show === 'true') ? bar : $('reportA1Tabs');
       if (top) top.scrollIntoView({ block: 'start', behavior: 'auto' });
     }
+  }
+
+  /* ──────────────── 하단 빠른 메뉴 · #reportDetailJumps ‘3기준·8분야’ ──────────────── */
+  // #70185: 기본정보 다음·역대자료 앞에 ‘3기준·8분야’를 붙인다.
+  //  - 모바일(<1100px): A안 measures 탭으로 전환하고 상단으로 스크롤
+  //  - 데스크탑(≥1100px): 가운데 3기준·8분야 열로 이동(상단 정렬) + 잠시 강조
+  //  - Lv.0: measures 잠금 카드를 보여 준다(역대자료의 🔒 표식과 같은 방식).
+  function ensureMeasuresEntry() {
+    var jumps = $('reportDetailJumps');
+    if (jumps && !jumps.querySelector('[data-a1-jump="measures"]')) {
+      var link = D.createElement('a');
+      link.href = '#reportA1ColCenter';
+      link.setAttribute('data-a1-jump', 'measures');
+      link.setAttribute('aria-label', '3기준·8분야');
+      link.textContent = '3기준·8분야';
+      var hist = jumps.querySelector('a[href="#reportHistory"]');
+      var basic = jumps.querySelector('a[href="#reportSchoolBasics"]');
+      if (hist) jumps.insertBefore(link, hist);
+      else if (basic) jumps.insertBefore(link, basic.nextSibling);
+      else jumps.appendChild(link);
+      // 기존 바로가기 클릭 처리보다 먼저 받아(POST 아님·해시 이동 방지) A1 탭/스크롤로 잇는다.
+      jumps.addEventListener('click', onMeasuresJumpClick, true);
+    }
+    var dock = $('reportActionDock');
+    if (dock && !$('reportDockMeasures')) {
+      var inner = dock.querySelector('.report-dock-inner');
+      var basicBtn = $('reportDockBasic');
+      var btn = D.createElement('button');
+      btn.type = 'button';
+      btn.id = 'reportDockMeasures';
+      btn.className = 'report-dock-action';
+      btn.setAttribute('aria-controls', 'reportA1ColCenter');
+      btn.setAttribute('aria-label', '3기준·8분야');
+      btn.innerHTML = '<span class="report-dock-glyph" aria-hidden="true">📊</span>' +
+        '<span class="report-dock-label">3기준·8분야</span>';
+      btn.addEventListener('click', function () { activateMeasures(); });
+      if (inner && basicBtn && basicBtn.parentNode === inner) inner.insertBefore(btn, basicBtn.nextSibling);
+      else if (inner) inner.insertBefore(btn, inner.firstChild);
+    }
+  }
+
+  function onMeasuresJumpClick(e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-a1-jump="measures"]') : null;
+    if (!a) return;
+    if (e.preventDefault) e.preventDefault();
+    if (e.stopPropagation) e.stopPropagation();
+    activateMeasures();
+  }
+
+  function activateMeasures() {
+    if (!isReport() || !st.built) return;
+    if (isMobile()) {
+      setTab('measures', true);
+      syncDockMeasures();
+      return;
+    }
+    var center = $('reportA1ColCenter');
+    if (!center) return;
+    if (st.tab !== 'measures') setTab('measures');
+    var reduce = false;
+    try { reduce = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (err) { /* noop */ }
+    try { center.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); }
+    catch (err) { try { center.scrollIntoView(); } catch (err2) { /* noop */ } }
+    if (center.classList.contains('a1-jump-flash')) center.classList.remove('a1-jump-flash');
+    // 같은 프레임에 다시 붙이면 강조가 다시 시작된다.
+    void center.offsetWidth;
+    center.classList.add('a1-jump-flash');
+    if (st.flashTimer) clearTimeout(st.flashTimer);
+    st.flashTimer = setTimeout(function () { center.classList.remove('a1-jump-flash'); st.flashTimer = null; }, 1500);
+    syncDockMeasures();
+  }
+
+  function syncDockMeasures() {
+    var btn = $('reportDockMeasures');
+    if (!btn) return;
+    var locked = String(st.tier < 1);
+    if (btn.dataset.locked !== locked) btn.dataset.locked = locked;
+    var label = st.tier < 1 ? '3기준·8분야 · Lv.1 잠금' : '3기준·8분야';
+    if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
+    var pressedNow = isMobile() && st.tab === 'measures';
+    var pressed = String(pressedNow);
+    if (btn.getAttribute('aria-pressed') !== pressed) btn.setAttribute('aria-pressed', pressed);
+    // 하단 메뉴의 눌림 표시는 한 줄에 하나만 보이게: 3기준·8분야가 눌린 동안 기본정보·역대자료의 눌림을 잠시 끈다.
+    ['reportDockBasic', 'reportDockHistory'].forEach(function (id) {
+      var other = $(id);
+      if (!other) return;
+      if (pressedNow) {
+        if (other.dataset.a1PressedBefore == null) other.dataset.a1PressedBefore = other.getAttribute('aria-pressed') || 'false';
+        if (other.getAttribute('aria-pressed') !== 'false') other.setAttribute('aria-pressed', 'false');
+      } else if (other.dataset.a1PressedBefore != null) {
+        var prev = other.dataset.a1PressedBefore;
+        delete other.dataset.a1PressedBefore;
+        // 그사이 기본정보·역대자료가 직접 선택됐으면 되돌리지 않는다.
+        if (prev === 'true' && other.getAttribute('aria-pressed') === 'false') other.setAttribute('aria-pressed', 'true');
+      }
+    });
   }
 
   function setYearTab(value, opts) {
@@ -505,7 +623,7 @@
           if (year === 2025) {
             var legend = D.createElement('p');
             legend.className = 'a1-badge-legend';
-            legend.textContent = '숫자와 파란 막대는 우리 학교 점수(높을수록 부담)입니다. ‘중간’ 같은 회색 배지는 전국·지역·비슷한 규모 학교와 견준 참고 위치로, 우리 학교 점수가 아닙니다.';
+            legend.textContent = '숫자와 주황·초록 막대는 우리 학교 점수(높을수록 부담)입니다. 전국 평균보다 부담이 크면 주황, 같거나 낮으면 초록입니다. ‘중간’ 같은 회색 배지는 전국·지역·비슷한 규모 학교와 견준 참고 위치로, 우리 학교 점수가 아닙니다.';
             wrap.appendChild(legend);
           }
           decorateChart(wrap, year);
@@ -530,6 +648,85 @@
     }
   }
 
+  /* ────────────────────────── 전국 평균 비교 (주황/초록 · 세로선) ────────────────────────── */
+  function avgValue(v) {
+    if (v === null || v === undefined || v === '') return null;
+    v = Number(v);
+    return (isFinite(v) && v >= 0 && v <= 100) ? v : null;
+  }
+  function dynamicAverage(year, key) {
+    var ov = st.avgDynamic && st.avgDynamic[String(year)];
+    if (!ov || !Object.prototype.hasOwnProperty.call(ov, key)) return null;
+    return avgValue(ov[key]);
+  }
+  // 비교 평균: ① 행에 붙은 동적 값(data-national-average) ② 등록된 동적 평균 ③ 전국 평균 상수
+  function nationalAverage(year, key, el) {
+    if (el && el.getAttribute) {
+      var own = avgValue(el.getAttribute('data-national-average'));
+      if (own !== null) return { value: own, dynamic: true };
+    }
+    var dyn = dynamicAverage(year, key);
+    if (dyn !== null) return { value: dyn, dynamic: true };
+    var table = NATIONAL_AVG[String(year)];
+    var base = table ? avgValue(table[key]) : null;
+    return base === null ? null : { value: base, dynamic: false };
+  }
+  function clearAvgDecoration(el) {
+    if (!el) return;
+    Array.prototype.forEach.call(el.querySelectorAll('.a1-avg-line, .a1-avg-label'), function (n) { n.remove(); });
+    el.classList.remove('a1-bar-above', 'a1-bar-below');
+    el.removeAttribute('data-a1-compare');
+  }
+  function applyNationalAverage(el, year, key) {
+    if (!el) return false;
+    clearAvgDecoration(el);
+    var track = el.querySelector('.beagu-domain-track');
+    var avg = nationalAverage(year, key, el);
+    // 점수나 비교할 평균이 없으면 거짓 비교를 하지 않고 기존 파랑 막대를 그대로 둔다.
+    if (!track || !avg) return false;
+    var raw = track.getAttribute('aria-valuenow');
+    var value = (raw === null || raw === '') ? NaN : Number(raw);
+    if (!isFinite(value) || value < 0 || value > 100) return false;
+    // 모든 점수는 높을수록 부담이 크다: 전국 평균보다 크면 주황, 같거나 낮으면 초록.
+    var above = value > avg.value;
+    el.classList.add(above ? 'a1-bar-above' : 'a1-bar-below');
+    el.setAttribute('data-a1-compare', above ? 'above' : 'below');
+    var avgText = avg.value.toFixed(1);
+    var verdict = above ? '평균보다 부담 큼' : '평균 이하';
+    var line = D.createElement('span');
+    line.className = 'a1-avg-line';
+    line.setAttribute('aria-hidden', 'true');
+    line.style.left = avg.value.toFixed(2) + '%';
+    line.setAttribute('data-a1-avg', avg.value.toFixed(2));
+    track.appendChild(line);
+    var label = D.createElement('span');
+    label.className = 'a1-avg-label';
+    label.textContent = '전국 평균 ' + avgText + '점';
+    if (track.parentNode) track.parentNode.insertBefore(label, track.nextSibling);
+    var sentence = LABEL[key] + ' ' + value.toFixed(1) + '점, 전국 평균 ' + avgText + '점, ' + verdict;
+    if (el.tagName === 'BUTTON') el.setAttribute('aria-label', sentence + ' · 연결된 설문 문항 보기');
+    track.setAttribute('aria-label', sentence);
+    return true;
+  }
+  function ensureAvgLegend(wrap, year) {
+    var old = wrap.querySelector('[data-a1-avg-legend]');
+    if (old) old.remove();
+    var p = D.createElement('p');
+    p.className = 'a1-avg-legend';
+    p.setAttribute('data-a1-avg-legend', '');
+    p.innerHTML =
+      '<span class="a1-avg-legend-head"><span class="a1-avg-legend-title">우리 학교 점수 vs 전국 평균</span>' +
+      '<span class="a1-avg-source">' + (NATIONAL_AVG_SOURCE[String(year)] || '전국 평균') + '</span></span>' +
+      '<span class="a1-avg-legend-keys">' +
+      '<span class="a1-lg"><i class="a1-sw a1-sw-above" aria-hidden="true"></i>평균보다 부담 큼</span>' +
+      '<span class="a1-lg"><i class="a1-sw a1-sw-below" aria-hidden="true"></i>평균 이하</span>' +
+      '<span class="a1-lg"><i class="a1-sw a1-sw-line" aria-hidden="true"></i>전국 평균</span>' +
+      '</span>';
+    var chart = wrap.querySelector('.beagu-report-domain-chart');
+    if (chart && chart.parentNode === wrap) wrap.insertBefore(p, chart);
+    else wrap.appendChild(p);
+  }
+
   function decorateChart(wrap, year) {
     if (year === 2026) {
       var charts = wrap.querySelectorAll('[data-kr3x8]');
@@ -542,7 +739,7 @@
           for (var b = 0; b < bars.length; b++) {
             var key = keys[b]; if (!key) continue;
             var bar = bars[b];
-            if (bar.dataset.a1Key === key && bar.tagName === 'BUTTON') continue;
+            if (bar.dataset.a1Key === key && bar.tagName === 'BUTTON') { applyNationalAverage(bar, year, key); continue; }
             var btn = D.createElement('button');
             btn.type = 'button';
             btn.className = bar.className + ' a1-measure';
@@ -551,9 +748,11 @@
             var score = btn.querySelector('strong');
             btn.setAttribute('aria-label', LABEL[key] + (score ? ' ' + score.textContent : '') + ' · 연결된 설문 문항 보기');
             if (bar.parentNode) bar.parentNode.replaceChild(btn, bar);
+            applyNationalAverage(btn, year, key);
           }
         }
       }
+      ensureAvgLegend(wrap, year);
     } else if (year === 2025) {
       var sections = wrap.querySelectorAll('.beagu-report-domain-chart.db-layout');
       for (var s = 0; s < sections.length; s++) {
@@ -574,8 +773,10 @@
             if (topic.tagName === 'DETAILS') { topic.appendChild(jump); }
             else topic.appendChild(jump);
           }
+          applyNationalAverage(topic, year, fkey);
         }
       }
+      ensureAvgLegend(wrap, year);
     }
     if (wrap.dataset.a1Decorated !== 'true') wrap.dataset.a1Decorated = 'true';
   }
@@ -703,6 +904,7 @@
       var anchor = $('reportA1MiniBar');
       if (!anchor || anchor.dataset.a1Show !== 'true') anchor = $('reportA1Tabs');
       if (anchor) requestAnimationFrame(function () { anchor.scrollIntoView({ block: 'start', behavior: 'auto' }); });
+      syncDockMeasures();
     } else if (panel === 'basics' && st.tab !== 'basic') {
       setTab('basic', true);
     }
@@ -736,7 +938,7 @@
       if (!st.built) return;
       var b = bridge();
       var s = b && typeof b.state === 'function' ? b.state() : null;
-      if (!s || !s.schoolId || main.hidden) { updateMiniBar(); return; }
+      if (!s || !s.schoolId || main.hidden) { updateMiniBar(); syncDockMeasures(); return; }
       if (!D.documentElement.dataset.reportA1) D.documentElement.dataset.reportA1 = 'on';
       if (st.schoolId && st.schoolId !== s.schoolId) {
         // 다른 학교로 바뀌었다: 탭·검색·필터 초기화.
@@ -751,6 +953,7 @@
         showLock();
         syncPanelFromDock();
         updateMiniBar();
+        syncDockMeasures();
         return;
       }
       showUnlocked();
@@ -777,6 +980,7 @@
       }
       syncPanelFromDock();
       updateMiniBar();
+      syncDockMeasures();
     } catch (e) {
       if (W.console && console.warn) console.warn('report A1 sync', e);
     } finally {
@@ -796,6 +1000,7 @@
   function boot() {
     if (!isReport()) return;
     ensureShell();
+    ensureMeasuresEntry();
     if (st.built) D.documentElement.dataset.reportA1 = 'on';
     // unlock 버튼(동적 생성) → 기존 Lv.1 인증 흐름 재사용
     D.addEventListener('click', function (e) {
@@ -825,6 +1030,23 @@
     sync: schedule,
     openYearTab: function (y) { setYearTab(y === 'all' ? 'all' : Number(y), { user: true, url: true }); schedule(); },
     setTab: function (t) { setTab(t, true); schedule(); },
+    // 응답이 분야별 전국 평균을 내려줄 때 상수 대신 그 값을 쓰게 한다(0~100 밖·비수치는 무시).
+    setNationalAverages: function (year, map) {
+      var y = String(year);
+      if (y !== '2026' && y !== '2025') return false;
+      if (!map || typeof map !== 'object') { delete st.avgDynamic[y]; schedule(); return true; }
+      var clean = {}, n = 0;
+      Object.keys(map).forEach(function (k) {
+        if (!LABEL[k]) return;
+        var v = avgValue(map[k]);
+        if (v === null) return;
+        clean[k] = v; n++;
+      });
+      if (n) st.avgDynamic[y] = clean; else delete st.avgDynamic[y];
+      schedule();
+      return true;
+    },
+    nationalAverages: NATIONAL_AVG,
     linkMap: LINK
   };
 
