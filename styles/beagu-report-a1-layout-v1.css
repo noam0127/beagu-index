@@ -890,3 +890,121 @@ html[data-report-a1="on"] #reportA1CenterLock[hidden],
 html[data-report-a1="on"] #reportA1CenterEmpty[hidden] {
   display: none !important;
 }
+
+/* ── 3기준 공개 report3c1 (2027-01-01 저녁 승인): 전국 평균 기준·분야별 n · 2026 3기준 전국·시도 공개 표 ──
+   · 막대 라벨 「전국 평균 38.6점 (n 791)」과 범례 n 안내(2026)
+   · 상세조회 안 접힘 표(#reportCriteria2026Public): 전국 + n>=15인 시도. Lv.0에서도 보인다. */
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-legend-note {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #516782;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit {
+  margin: 12px 0 0;
+  border: 1px solid #d9e2ef;
+  border-radius: 12px;
+  background: #fff;
+  min-width: 0;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #1c3f77;
+  word-break: keep-all;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit > summary::-webkit-details-marker { display: none; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit > summary::after {
+  content: "펼치기 ▾";
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2f63d1;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit[open] > summary::after { content: "접기 ▴"; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-count { font-size: 11px; font-weight: 700; color: #516782; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-body { padding: 0 10px 11px; border-top: 1px solid #e2e9f3; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table {
+  width: 100%;
+  margin: 9px 0 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #1c375f;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table caption {
+  margin: 0 0 6px;
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #516782;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table th,
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table td {
+  padding: 5px 2px;
+  border-bottom: 1px solid #e8eef6;
+  text-align: center;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table thead th {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #334e6f;
+  background: #f5f8fd;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table thead th small { display: block; font-size: 9.5px; font-weight: 700; color: #6b7f99; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table thead th:first-child,
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table th[scope="row"] {
+  width: 20%;
+  text-align: left;
+  padding-left: 4px;
+  font-weight: 800;
+  color: #183153;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table td b { display: block; font-size: 12.5px; font-weight: 800; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table td small { display: block; font-size: 9.5px; font-weight: 600; color: #5b6f8a; white-space: nowrap; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table tr.a1-pub-nat th,
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table tr.a1-pub-nat td { background: #eef4ff; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table tr.a1-pub-nat td b { color: #1d4694; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-protected {
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #f7faff;
+  border: 1px dashed #c7d5ea;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #3d5574;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-notes {
+  margin: 7px 0 0;
+  padding: 0 0 0 15px;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: #516782;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-notes li { margin: 2px 0; }

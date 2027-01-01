@@ -1,5 +1,7 @@
 /* beagu-report-a1-layout-v1.js — school-report.html A안 1단계 (2027-01-01 #69961·#69998)
  *   + A안 후속 reporta2 (#70128·#70143·#70154·#70185)
+ *   + 3기준 공개 report3c1 (2027-01-01 저녁 승인 · 「상세조회에서도」): 전국 평균선·범례에 기준·분야별
+ *     유효 학교 수 n 병기 · 2026 3기준 전국·시도 공개 표(접힘, Lv.0에서도 표시)
  *
  * - HTML/CSS 레이아웃 레이어다. 데스크탑(≥1100px)은 3열(기본카드 | 3기준·8분야 | 역대 설문결과),
  *   모바일(<1100px)은 3탭(기본카드 / 3기준·8분야 / 역대 설문)으로 나눈다.
@@ -20,7 +22,7 @@
   if (!W || !D) return;
   if (W.BeaguReportA1 && W.BeaguReportA1.version) return;
 
-  var VERSION = '20270101-reporta2';
+  var VERSION = '20270101-report3c1';
   var YEARS = [2026, 2025, 2024, 2023];
 
   // 공식 명칭 통일(#2415·#2416): 3기준 · 8분야. 키(T·J·P·D01~D08)와 방향(높을수록 부담)은 기존 그대로다.
@@ -48,6 +50,45 @@
   };
   var NATIONAL_AVG = { '2026': NATIONAL_AVG_2026, '2025': NATIONAL_AVG_2025 };
   var NATIONAL_AVG_SOURCE = { '2026': '2026 B안 전국 학교 평균', '2025': '2025 전국 평균' };
+  // 전국 평균 하나하나에 실제로 쓰인 유효 학교 수 n (2026 B안 · 판본 2026:3847:1188 ·
+  // method B-2026-EDIT-20261227-v1 · beagu_private.kr3x8_stage_20261227, 2027-01-01 계산).
+  // 기준·분야마다 n이 다르다(794가 아님). 개인 응답 수가 아니라 점수가 있는 학교 수다.
+  // 2025 분야별 전국 평균에는 같은 기준의 n 자료가 없어 n을 지어내지 않는다.
+  var NATIONAL_N_2026 = {
+    T: 791, J: 763, P: 791,
+    D01: 794, D02: 791, D03: 794, D04: 784, D05: 793, D06: 777, D07: 754, D08: 767
+  };
+  var NATIONAL_N = { '2026': NATIONAL_N_2026 };
+
+  // 2026 3기준 전국·시도 공개 표 (석담님 2027-01-01 「공개해」·「상세조회에서도」 승인).
+  //  - 출처: beagu_private.kr3x8_stage_20261227 + public.schools.sido_standard
+  //  - 판본 2026:3847:1188 · method B-2026-EDIT-20261227-v1 · 학교별 점수의 학교 동일가중 평균
+  //  - 시도는 소수 첫째 자리, 전국은 둘째 자리. 0.0은 결측이 아니라 실제 0점.
+  //  - 표시 규칙: 시도는 유효 학교 수 n>=15만. 강원·세종·제주는 n<15라 값 숫자를 쓰지 않는다(이름만 보호 안내).
+  //  - 전국은 항상 표시. 값은 [평균, 유효 학교 수 n] 순. 지원청 단위는 이 표에 넣지 않는다.
+  var PUBLIC_CRITERIA_2026 = {
+    edition: '2026:3847:1188',
+    method: 'B-2026-EDIT-20261227-v1',
+    minN: 15,
+    national: { T: [38.58, 791], J: [34.42, 763], P: [41.39, 791] },
+    protectedSido: ['강원', '세종', '제주'],
+    sido: [
+      ['서울', [33.5, 86], [35.2, 78], [40.4, 87]],
+      ['부산', [48.9, 65], [39.4, 65], [44.3, 66]],
+      ['대구', [59.4, 21], [40.3, 20], [52.7, 21]],
+      ['인천', [37.0, 41], [34.6, 41], [43.0, 41]],
+      ['광주', [36.8, 18], [27.4, 18], [32.6, 18]],
+      ['대전', [26.3, 18], [31.6, 17], [37.8, 18]],
+      ['울산', [35.6, 16], [37.8, 15], [44.3, 16]],
+      ['경기', [34.7, 279], [34.3, 271], [40.7, 279]],
+      ['충북', [44.2, 25], [39.0, 23], [44.4, 25]],
+      ['충남', [34.7, 34], [27.9, 33], [37.2, 34]],
+      ['전북', [32.1, 23], [25.4, 23], [37.9, 23]],
+      ['전남', [53.0, 26], [38.1, 25], [44.8, 26]],
+      ['경북', [38.9, 46], [36.3, 42], [45.2, 44]],
+      ['경남', [44.4, 56], [33.3, 56], [42.5, 56]]
+    ]
+  };
 
   // 문항 ↔ 3기준·8분야 연결표 (연구용 분류 태그).
   // 출처: 2027-01-01 석담님이 승인한 시안 baegu-v3.html의 Q 배열 태그(문항 번호만 옮김).
@@ -145,7 +186,8 @@
       '</div>' +
       '<div id="reportA1CenterCharts" hidden></div>' +
       '<div id="reportA1CenterLock" hidden></div>' +
-      '<div id="reportA1CenterEmpty" hidden></div>';
+      '<div id="reportA1CenterEmpty" hidden></div>' +
+      publicCriteriaMarkup();
 
     var colRight = D.createElement('section');
     colRight.id = 'reportA1ColRight';
@@ -273,6 +315,42 @@
       if (isMobile()) updateMiniBar();
       schedule();
     });
+  }
+
+  /* ────────────────────────── 2026 3기준 전국·시도 공개 표 ────────────────────────── */
+  // Lv.0에서도 보이는 공개 집계(전국·시도)다. 개별 학교 점수가 아니므로 레벨 잠금을 걸지 않는다.
+  // 접힘(<details>)으로 두고, 시도는 n>=15만 값 숫자를 보여 준다.
+  function publicCriteriaMarkup() {
+    var d = PUBLIC_CRITERIA_2026;
+    var head = CRITERIA.map(function (c) {
+      return '<th scope="col"><span>' + c[1] + '</span> <small>' + c[0] + '</small></th>';
+    }).join('');
+    var nat = CRITERIA.map(function (c) {
+      var v = d.national[c[0]];
+      return '<td><b>' + v[0].toFixed(2) + '</b><small>n ' + v[1] + '</small></td>';
+    }).join('');
+    var rows = d.sido.map(function (r) {
+      return '<tr><th scope="row">' + r[0] + '</th>' + r.slice(1).map(function (v) {
+        return '<td><b>' + v[0].toFixed(1) + '</b><small>n ' + v[1] + '</small></td>';
+      }).join('') + '</tr>';
+    }).join('');
+    return '<details id="reportCriteria2026Public" class="a1-pub-crit">' +
+      '<summary>2026 3기준 전국·시도 평균 표 보기 <span class="a1-pub-crit-count">전국 + ' + d.sido.length + '개 시도</span></summary>' +
+      '<div class="a1-pub-crit-body">' +
+      '<table class="a1-pub-crit-table">' +
+      '<caption>점수가 높을수록 부담이 큽니다. 값 옆 n은 그 값에 쓰인 유효 학교 수입니다.</caption>' +
+      '<thead><tr><th scope="col">시도</th>' + head + '</tr></thead>' +
+      '<tbody>' + '<tr class="a1-pub-nat"><th scope="row">전국</th>' + nat + '</tr>' + rows + '</tbody>' +
+      '</table>' +
+      '<p class="a1-pub-crit-protected">' + d.protectedSido.join('·') + '는 유효 학교 수가 ' + d.minN + '곳 미만이라 표본 보호를 위해 값을 표시하지 않습니다.</p>' +
+      '<ul class="a1-pub-crit-notes">' +
+      '<li>산식: 분야별 설계 가중치 합을 100%로 환산한 뒤 기준별 유효 가중치를 결합해 0~100점으로 계산합니다(높을수록 부담).</li>' +
+      '<li>판본 ' + d.edition + ' · 산출 방식 ' + d.method + '</li>' +
+      '<li>평균: 학교별 점수를 학교마다 같은 무게로 평균했습니다(학교 동일가중). 시도는 소수 첫째 자리, 전국은 둘째 자리에서 반올림했고, 전국 평균은 시도 평균이 아니라 학교별 점수에서 바로 계산했습니다.</li>' +
+      '<li>기준마다 유효 학교 수(n)가 다릅니다. n은 개인 응답 수가 아니라 그 기준 점수가 있는 학교 수입니다.</li>' +
+      '<li>표본 보호: 시도는 유효 학교 수가 ' + d.minN + '곳 이상일 때만 표시합니다. 전국은 항상 표시합니다.</li>' +
+      '<li>0.0은 결측이 아니라 실제 0점입니다. 교육지원청 단위 평균은 이 표에 포함하지 않았습니다.</li>' +
+      '</ul></div></details>';
   }
 
   /* ────────────────────────── 탭 · 연도 탭 ────────────────────────── */
@@ -660,16 +738,20 @@
     return avgValue(ov[key]);
   }
   // 비교 평균: ① 행에 붙은 동적 값(data-national-average) ② 등록된 동적 평균 ③ 전국 평균 상수
+  //  n(유효 학교 수)은 상수 평균에 붙은 값만 쓴다. 동적 평균에는 같은 판본의 n이 없으니 지어내지 않고 비운다.
   function nationalAverage(year, key, el) {
     if (el && el.getAttribute) {
       var own = avgValue(el.getAttribute('data-national-average'));
-      if (own !== null) return { value: own, dynamic: true };
+      if (own !== null) return { value: own, dynamic: true, n: null };
     }
     var dyn = dynamicAverage(year, key);
-    if (dyn !== null) return { value: dyn, dynamic: true };
+    if (dyn !== null) return { value: dyn, dynamic: true, n: null };
     var table = NATIONAL_AVG[String(year)];
     var base = table ? avgValue(table[key]) : null;
-    return base === null ? null : { value: base, dynamic: false };
+    if (base === null) return null;
+    var nTable = NATIONAL_N[String(year)];
+    var n = nTable && isFinite(nTable[key]) && nTable[key] > 0 ? nTable[key] : null;
+    return { value: base, dynamic: false, n: n };
   }
   function clearAvgDecoration(el) {
     if (!el) return;
@@ -692,18 +774,26 @@
     el.classList.add(above ? 'a1-bar-above' : 'a1-bar-below');
     el.setAttribute('data-a1-compare', above ? 'above' : 'below');
     var avgText = avg.value.toFixed(1);
+    var n = avg.n;
+    var nText = n ? ' (n ' + n + ')' : '';
+    var nAria = n ? ' (유효 학교 ' + n + '곳)' : '';
     var verdict = above ? '평균보다 부담 큼' : '평균 이하';
     var line = D.createElement('span');
     line.className = 'a1-avg-line';
     line.setAttribute('aria-hidden', 'true');
     line.style.left = avg.value.toFixed(2) + '%';
     line.setAttribute('data-a1-avg', avg.value.toFixed(2));
+    if (n) line.setAttribute('data-a1-avg-n', String(n));
     track.appendChild(line);
     var label = D.createElement('span');
     label.className = 'a1-avg-label';
-    label.textContent = '전국 평균 ' + avgText + '점';
+    label.textContent = '전국 평균 ' + avgText + '점' + nText;
+    if (n) {
+      label.setAttribute('data-a1-avg-n', String(n));
+      label.title = '전국 평균 ' + avgText + '점 · 유효 학교 수 n ' + n + ' (' + (NATIONAL_AVG_SOURCE[String(year)] || '전국 평균') + ')';
+    }
     if (track.parentNode) track.parentNode.insertBefore(label, track.nextSibling);
-    var sentence = LABEL[key] + ' ' + value.toFixed(1) + '점, 전국 평균 ' + avgText + '점, ' + verdict;
+    var sentence = LABEL[key] + ' ' + value.toFixed(1) + '점, 전국 평균 ' + avgText + '점' + nAria + ', ' + verdict;
     if (el.tagName === 'BUTTON') el.setAttribute('aria-label', sentence + ' · 연결된 설문 문항 보기');
     track.setAttribute('aria-label', sentence);
     return true;
@@ -721,7 +811,10 @@
       '<span class="a1-lg"><i class="a1-sw a1-sw-above" aria-hidden="true"></i>평균보다 부담 큼</span>' +
       '<span class="a1-lg"><i class="a1-sw a1-sw-below" aria-hidden="true"></i>평균 이하</span>' +
       '<span class="a1-lg"><i class="a1-sw a1-sw-line" aria-hidden="true"></i>전국 평균</span>' +
-      '</span>';
+      '</span>' +
+      (String(year) === '2026'
+        ? '<span class="a1-avg-legend-note">괄호 안 n은 그 기준·분야의 전국 평균에 쓰인 유효 학교 수입니다. 기준·분야마다 n이 다릅니다(예: 시간의 보장 n 791 · 존엄과 자율성 n 763 · 공정하고 투명한 운영 n 791).</span>'
+        : '');
     var chart = wrap.querySelector('.beagu-report-domain-chart');
     if (chart && chart.parentNode === wrap) wrap.insertBefore(p, chart);
     else wrap.appendChild(p);
@@ -1047,6 +1140,8 @@
       return true;
     },
     nationalAverages: NATIONAL_AVG,
+    nationalNs: NATIONAL_N,
+    publicCriteria2026: PUBLIC_CRITERIA_2026,
     linkMap: LINK
   };
 

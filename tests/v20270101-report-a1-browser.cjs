@@ -3,6 +3,8 @@
  * school-report.html A안 1단계 (2027-01-01 #69961·#69998) + 후속 reporta2 (#70128·#70143·#70154·#70185) Playwright 실측 — 로컬 전용, 외부 네트워크 없음
  *  0) 전국 평균 세로선(|)·주황/초록 막대·범례(2026 B안 11개 · 2025 8분야) · 하단 ‘3기준·8분야’(1440/390·Lv.1/Lv.0) ·
  *     #reportFacilities ‘한눈에 보는 학교’ 채워진 예시(2025 공개 선택값 모의) · 시안 색감·스크린샷
+ *  0b) report3c1: 전국 평균선 기준·분야별 유효 학교 수 n 병기(라벨·툴팁·aria·범례) · 2026 3기준 전국·시도
+ *      공개 표(#reportCriteria2026Public, 접힘·Lv.0에서도 표시·n>=15 시도 14개·보호 3개) · 값 없는 항목은 세로선 없음
  *  1) 1440px Lv.1 (모의 kr3x8 + 2025 분야별 지수): 데스크탑 3열 · 3기준·8분야 클릭 → 연결 문항 필터/해제 ·
  *     연도 탭(2026·2025·2024·2023·전체) · 문항 검색 · 만족도 별점/계속 근무 의향 · 지표 해석 가이드
  *  2) 1440px Lv.0: 3열 + 가운데/오른쪽 Lv.1 잠금 카드 · 보호 문항 0 · 인증 버튼은 기존 인증 흐름 재사용
@@ -33,14 +35,14 @@ const DOMAINS_NEW = ['교직 자율성과 역할', '교직원 관계와 문화',
 const DOMAINS_OLD = ['교직관행', '교직원 문화', '복무관행', '업무부하', '조직운영', '체험학습 관행', '학교환경', '학생·학부모 문화'];
 const CRITERIA = ['시간의 보장', '존엄과 자율성', '공정하고 투명한 운영'];
 
-async function open(browser, width, tier) {
+async function open(browser, width, tier, opts = {}) {
   const school_id = 'X123456';
   const school = { school_id, school_name: '가상봄초등학교', address: '강원특별자치도 가상시 봄길 12', support_office: '가상솔교육지원청', sido: '강원', establishment: '공립', status: '운영' };
   const axis = [54, 62, 74];
   const q49 = [{ questionId: 'Q49', row: 0, values: ['그렇다'] }, { questionId: 'Q49', row: 1, values: ['그렇다'] }];
   const kr3x8 = { year: 2026, school_id, status: 'APPROVED', access_level: 1, formula: 'KR-3x8-C1-20261227-1643', variant: 'B',
     edition: '2026:3847:1188', computed_on: '2026-12-27', method: 'B-2026-EDIT-20261227-v1', batch: 'af8b'.repeat(16),
-    items: [['T', 48], ['J', 55], ['P', 62], ['D01', 22], ['D02', 37], ['D03', 44], ['D04', 61], ['D05', 28], ['D06', 72], ['D07', 33], ['D08', 58]]
+    items: (opts.items || [['T', 48], ['J', 55], ['P', 62], ['D01', 22], ['D02', 37], ['D03', 44], ['D04', 61], ['D05', 28], ['D06', 72], ['D07', 33], ['D08', 58]])
       .map(([key, value]) => ({ key, value, status: 'APPROVED' })) };
   const metrics2025 = DOMAINS_NEW.map((_, i) => ({ group: '2025년 조사 영역별 점수 · 응답 표본 참고', label: DOMAINS_OLD[i], value: (20 + i * 6).toFixed(1) + '점',
     referenceYear: 2025, comparisonKind: 'average',
@@ -140,6 +142,17 @@ const overflowOf = page => page.evaluate(() => ({ sw: document.documentElement.s
 // 전국 평균 상수(계약 테스트와 같은 값) — 2026 B안 · 2025 분야별
 const AVG_2026 = { T: 38.58, J: 34.42, P: 41.39, D01: 37.50, D02: 36.77, D03: 20.88, D04: 52.22, D05: 41.23, D06: 42.23, D07: 40.43, D08: 27.56 };
 const AVG_2025 = { D01: 36.97, D02: 28.50, D03: 24.40, D04: 53.94, D05: 40.93, D06: 36.46, D07: 33.63, D08: 23.16 };
+// 2026 B안 전국 평균 유효 학교 수 n (판본 2026:3847:1188 · B-2026-EDIT-20261227-v1) — 기준·분야마다 다르다.
+const N_2026 = { T: 791, J: 763, P: 791, D01: 794, D02: 791, D03: 794, D04: 784, D05: 793, D06: 777, D07: 754, D08: 767 };
+// 2026 3기준 전국·시도 공개 표(권위 파일 work/three-criteria-2026-public.json · 닷 #2570 일치). 시도는 [평균, n] — n<15인 강원·세종·제주는 보호.
+const SIDO_PUBLIC_2026 = [
+  ['서울', 33.5, 86, 35.2, 78, 40.4, 87], ['부산', 48.9, 65, 39.4, 65, 44.3, 66], ['대구', 59.4, 21, 40.3, 20, 52.7, 21],
+  ['인천', 37.0, 41, 34.6, 41, 43.0, 41], ['광주', 36.8, 18, 27.4, 18, 32.6, 18], ['대전', 26.3, 18, 31.6, 17, 37.8, 18],
+  ['울산', 35.6, 16, 37.8, 15, 44.3, 16], ['경기', 34.7, 279, 34.3, 271, 40.7, 279], ['충북', 44.2, 25, 39.0, 23, 44.4, 25],
+  ['충남', 34.7, 34, 27.9, 33, 37.2, 34], ['전북', 32.1, 23, 25.4, 23, 37.9, 23], ['전남', 53.0, 26, 38.1, 25, 44.8, 26],
+  ['경북', 38.9, 46, 36.3, 42, 45.2, 44], ['경남', 44.4, 56, 33.3, 56, 42.5, 56]
+];
+const PROTECTED_VALUES = ['30.7', '34.4', '41.9', '31.9', '59.3', '34.1', '38.6'];
 const ABOVE_2026 = ['T', 'J', 'P', 'D02', 'D03', 'D04', 'D06', 'D08'];
 const BELOW_2026 = ['D01', 'D05', 'D07'];
 const ABOVE_2025 = ['D03', 'D05', 'D06', 'D07', 'D08'];
@@ -161,6 +174,9 @@ const compareState = page => page.evaluate(() => {
       fill: fill ? getComputedStyle(fill).backgroundColor : null,
       scoreColor: score ? getComputedStyle(score).color : null,
       label: (el.querySelector('.a1-avg-label')?.textContent || '').trim(),
+      n: (el.querySelector('.a1-avg-label')?.getAttribute('data-a1-avg-n') || null),
+      lineN: (line?.getAttribute('data-a1-avg-n') || null),
+      title: (el.querySelector('.a1-avg-label')?.title || ''),
       aria: el.tagName === 'BUTTON' ? (el.getAttribute('aria-label') || '') : (track ? (track.getAttribute('aria-label') || '') : '') };
   };
   const card = y => document.querySelector('#reportA1CenterCharts .a1-chart-card[data-a1-year="' + y + '"]');
@@ -200,21 +216,83 @@ const checkComparison = (label, cmp) => {
     JSON.stringify(cmp.bars.filter(b => b.above).map(b => b.key)) === JSON.stringify(ABOVE_2026) &&
     JSON.stringify(cmp.bars.filter(b => b.below).map(b => b.key)) === JSON.stringify(BELOW_2026) &&
     cmp.bars.every(b => b.cmp === (b.above ? 'above' : 'below') && (b.above ? (b.fill === ORANGE && b.scoreColor === WARM) : (b.below && b.fill === TEAL && b.scoreColor === TEAL))), cmpSummary(cmp));
-  ok(label + ' 2026 행 라벨 “전국 평균 XX.X점” · aria-label(점수·전국 평균·판정)',
-    cmp.bars.find(b => b.key === 'T')?.label === '전국 평균 38.6점' && cmp.bars.find(b => b.key === 'D04')?.label === '전국 평균 52.2점' &&
-    cmp.bars.find(b => b.key === 'T')?.aria === '시간의 보장 48.0점, 전국 평균 38.6점, 평균보다 부담 큼 · 연결된 설문 문항 보기' &&
-    (cmp.bars.find(b => b.key === 'D01')?.aria || '').startsWith('교직 자율성과 역할 22.0점, 전국 평균 37.5점, 평균 이하'), cmp.bars.map(b => [b.key, b.label, b.aria]));
+  ok(label + ' 2026 행 라벨 “전국 평균 XX.X점 (n N)” · aria-label(점수·전국 평균·유효 학교·판정)',
+    cmp.bars.find(b => b.key === 'T')?.label === '전국 평균 38.6점 (n 791)' && cmp.bars.find(b => b.key === 'D04')?.label === '전국 평균 52.2점 (n 784)' &&
+    cmp.bars.find(b => b.key === 'T')?.aria === '시간의 보장 48.0점, 전국 평균 38.6점 (유효 학교 791곳), 평균보다 부담 큼 · 연결된 설문 문항 보기' &&
+    (cmp.bars.find(b => b.key === 'D01')?.aria || '').startsWith('교직 자율성과 역할 22.0점, 전국 평균 37.5점 (유효 학교 794곳), 평균 이하'), cmp.bars.map(b => [b.key, b.label, b.aria]));
+  ok(label + ' 2026 11개 막대 모두 자기 전국 평균의 유효 학교 수 n을 라벨·세로선·툴팁에 병기(기준마다 다름: T 791·J 763·P 791)',
+    cmp.bars.every(b => b.n === String(N_2026[b.key]) && b.lineN === String(N_2026[b.key]) && b.label === '전국 평균 ' + AVG_2026[b.key].toFixed(1) + '점 (n ' + N_2026[b.key] + ')' &&
+      b.title.includes('유효 학교 수 n ' + N_2026[b.key]) && b.aria.includes('전국 평균 ' + AVG_2026[b.key].toFixed(1) + '점 (유효 학교 ' + N_2026[b.key] + '곳)')) &&
+    cmp.bars.find(b => b.key === 'J')?.n === '763' && cmp.bars.find(b => b.key === 'P')?.n === '791', cmp.bars.map(b => [b.key, b.label, b.title, b.n, b.lineN]));
   ok(label + ' 2025 분야별 8개 행에도 전국 평균 세로선·주황/초록·라벨·meter aria',
     cmp.topics.length === 8 && cmp.topics.every(t => t.key && nearAvg(t.left, AVG_2025[t.key]) && t.lineBg === LINE && t.lineW === 2 && t.lineOver) &&
     JSON.stringify(cmp.topics.filter(t => t.above).map(t => t.key)) === JSON.stringify(ABOVE_2025) &&
     JSON.stringify(cmp.topics.filter(t => t.below).map(t => t.key)) === JSON.stringify(BELOW_2025) &&
     cmp.topics.every(t => t.cmp === (t.above ? 'above' : 'below') && t.fill === (t.above ? ORANGE : TEAL) && t.scoreColor === (t.above ? WARM : TEAL) &&
-      t.label === '전국 평균 ' + AVG_2025[t.key].toFixed(1) + '점' && t.aria.includes('전국 평균 ' + AVG_2025[t.key].toFixed(1) + '점')), cmpSummary(cmp));
-  ok(label + ' 차트 상단 범례 — 우리 학교 점수 vs 전국 평균 · ■ 평균보다 부담 큼 · ■ 평균 이하 · | 전국 평균 · 출처',
+      t.label === '전국 평균 ' + AVG_2025[t.key].toFixed(1) + '점' && t.aria.includes('전국 평균 ' + AVG_2025[t.key].toFixed(1) + '점') &&
+      t.n === null && t.lineN === null && !t.aria.includes('유효 학교')), cmp.topics.map(t => [t.key, t.label, t.n, t.lineN]));
+  ok(label + ' 차트 상단 범례 — 우리 학교 점수 vs 전국 평균 · ■ 평균보다 부담 큼 · ■ 평균 이하 · | 전국 평균 · 출처 · n 안내(2026)',
     cmp.legends.length === 2 &&
     cmp.legends[0].text.includes('우리 학교 점수 vs 전국 평균') && cmp.legends[0].text.includes('평균보다 부담 큼') && cmp.legends[0].text.includes('평균 이하') &&
     cmp.legends[0].text.includes('전국 평균') && cmp.legends[0].text.includes('2026 B안 전국 학교 평균') &&
-    cmp.legends[1].text.includes('2025 전국 평균') && cmp.legends.every(l => l.keysCount === 3 && l.keysH !== null && l.keysH <= 24), cmp.legends);
+    cmp.legends[0].text.includes('괄호 안 n은') && cmp.legends[0].text.includes('기준·분야마다 n이 다릅니다') &&
+    cmp.legends[0].text.includes('시간의 보장 n 791 · 존엄과 자율성 n 763 · 공정하고 투명한 운영 n 791') &&
+    cmp.legends[1].text.includes('2025 전국 평균') && !cmp.legends[1].text.includes('괄호 안 n은') &&
+    cmp.legends.every(l => l.keysCount === 3 && l.keysH !== null && l.keysH <= 24), cmp.legends);
+};
+
+// 2026 3기준 전국·시도 공개 표(#reportCriteria2026Public) — 접힘·Lv.0에서도 표시·n>=15 시도 14개·보호 3개
+const publicTableState = page => page.evaluate(() => {
+  const d = document.getElementById('reportCriteria2026Public');
+  if (!d) return null;
+  const table = d.querySelector('table.a1-pub-crit-table');
+  const cell = td => ({ v: (td.querySelector('b')?.textContent || '').trim(), n: (td.querySelector('small')?.textContent || '').trim() });
+  const rows = [...(table?.querySelectorAll('tbody tr') || [])].map(tr => ({ name: (tr.querySelector('th')?.textContent || '').trim(), cells: [...tr.querySelectorAll('td')].map(cell) }));
+  const box = d.querySelector('.a1-pub-crit-body');
+  return {
+    tag: d.tagName, open: d.open, visible: !!(d.getClientRects().length && getComputedStyle(d).display !== 'none'),
+    warpHidden: document.getElementById('reportA1ColCenter') ? getComputedStyle(document.getElementById('reportA1ColCenter')).display === 'none' : null,
+    summary: (d.querySelector('summary')?.textContent || '').replace(/\s+/g, ' ').trim(),
+    head: [...(table?.querySelectorAll('thead th') || [])].map(th => th.textContent.replace(/\s+/g, ' ').trim()),
+    rows, text: (table?.textContent || '').replace(/\s+/g, ' '),
+    allText: (d.textContent || '').replace(/\s+/g, ' '),
+    protectedNote: (d.querySelector('.a1-pub-crit-protected')?.textContent || '').trim(),
+    notes: [...d.querySelectorAll('.a1-pub-crit-notes li')].map(li => li.textContent.trim()),
+    inCenter: !!d.closest('#reportA1ColCenter'),
+    tableW: table ? Math.round(table.getBoundingClientRect().width) : null,
+    boxW: box ? Math.round(box.getBoundingClientRect().width) : null,
+    bodyOverflow: table ? table.scrollWidth - table.clientWidth : null
+  };
+});
+const checkPublicTable = async (label, page) => {
+  const closed = await publicTableState(page);
+  ok(label + ' 공개 표 #reportCriteria2026Public: 가운데 열 안 접힘 <details>로 존재(기본 닫힘)', !!closed && closed.tag === 'DETAILS' && closed.inCenter && closed.open === false &&
+    closed.summary.includes('2026 3기준 전국·시도 평균 표 보기') && closed.summary.includes('전국 + 14개 시도'), closed && { summary: closed.summary, open: closed.open });
+  await page.locator('#reportCriteria2026Public > summary').click();
+  await page.waitForFunction(() => document.getElementById('reportCriteria2026Public').open);
+  const t = await publicTableState(page);
+  ok(label + ' 공개 표 머리글 — 시도 · 시간의 보장 T · 존엄과 자율성 J · 공정하고 투명한 운영 P', JSON.stringify(t.head) === JSON.stringify(['시도', '시간의 보장 T', '존엄과 자율성 J', '공정하고 투명한 운영 P']), t.head);
+  ok(label + ' 공개 표 행 = 전국 + 시도 14개(n>=15)', t.rows.length === 15 && t.rows[0].name === '전국' && JSON.stringify(t.rows.slice(1).map(r => r.name)) === JSON.stringify(SIDO_PUBLIC_2026.map(r => r[0])), t.rows.map(r => r.name));
+  ok(label + ' 공개 표 전국(둘째 자리): 38.58 (n 791) · 34.42 (n 763) · 41.39 (n 791)', JSON.stringify(t.rows[0].cells) === JSON.stringify([
+    { v: '38.58', n: 'n 791' }, { v: '34.42', n: 'n 763' }, { v: '41.39', n: 'n 791' }]), t.rows[0].cells);
+  ok(label + ' 공개 표 시도 14개 값·n이 권위 파일(three-criteria-2026-public.json)과 전부 일치',
+    SIDO_PUBLIC_2026.every((row, i) => JSON.stringify(t.rows[i + 1].cells) === JSON.stringify([
+      { v: row[1].toFixed(1), n: 'n ' + row[2] }, { v: row[3].toFixed(1), n: 'n ' + row[4] }, { v: row[5].toFixed(1), n: 'n ' + row[6] }])),
+    t.rows.slice(1).map(r => [r.name, r.cells.map(c => c.v + ' ' + c.n).join(' / ')]));
+  ok(label + ' 공개 표 시도 칸은 모두 n>=15 (서울 33.5 n 86 · 경기 34.7 n 279 · 울산 J 37.8 n 15)', t.rows.slice(1).every(r => r.cells.every(c => Number(c.n.replace('n ', '')) >= 15)) &&
+    t.rows.find(r => r.name === '서울')?.cells[0].v === '33.5' && t.rows.find(r => r.name === '서울')?.cells[0].n === 'n 86' &&
+    t.rows.find(r => r.name === '경기')?.cells[0].n === 'n 279' && t.rows.find(r => r.name === '울산')?.cells[1].n === 'n 15');
+  ok(label + ' 공개 표: 강원·세종·제주는 보호/미표시 — 이름만 안내하고 값 숫자를 노출하지 않는다',
+    t.protectedNote.includes('강원·세종·제주') && t.protectedNote.includes('15곳 미만') && t.protectedNote.includes('표시하지 않습니다') &&
+    !t.rows.some(r => ['강원', '세종', '제주'].includes(r.name)) && !new RegExp('(?:' + PROTECTED_VALUES.map(v => v.replace('.', '\\.')).join('|') + ')(?!\\d)').test(t.text), { note: t.protectedNote, text: t.text.slice(0, 260) });
+  ok(label + ' 공개 표 각주 — 산식·판본(2026:3847:1188 · B-2026-EDIT-20261227-v1)·반올림·학교 동일가중·n 정의·n>=15 보호·0.0은 결측이 아님·지원청 미포함',
+    t.notes.length === 6 && t.notes[0].includes('산식') && t.notes[1].includes('2026:3847:1188') && t.notes[1].includes('B-2026-EDIT-20261227-v1') &&
+    t.notes[2].includes('학교 동일가중') && t.notes[2].includes('소수 첫째 자리') && t.notes[2].includes('전국은 둘째 자리') && t.notes[2].includes('시도 평균이 아니라 학교별 점수에서 바로 계산') &&
+    t.notes[3].includes('기준마다 유효 학교 수(n)가 다릅니다') && t.notes[4].includes('15곳 이상일 때만') && t.notes[5].includes('0.0은 결측이 아니라 실제 0점') && t.notes[5].includes('교육지원청'), t.notes);
+  ok(label + ' 공개 표 가로 넘침 없음(표 너비 <= 본문 상자)', t.bodyOverflow !== null && t.bodyOverflow <= 1 && t.tableW <= t.boxW + 1, { tableW: t.tableW, boxW: t.boxW, bodyOverflow: t.bodyOverflow });
+  await page.locator('#reportCriteria2026Public > summary').click();
+  await page.waitForFunction(() => !document.getElementById('reportCriteria2026Public').open);
+  return t;
 };
 
 (async () => {
@@ -253,6 +331,7 @@ const checkComparison = (label, cmp) => {
 
       // #70128·#70143: 전국 평균 세로선(|) · 주황/초록 · 범례(2026 B안·2025)
       checkComparison('1440/Lv1', await compareState(page));
+      await checkPublicTable('1440/Lv1', page);
       ok('1440/Lv1 2025 참고 배지 안내도 주황·초록 막대 기준으로 갱신', (await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"] .a1-badge-legend').innerText()).includes('주황·초록 막대'));
 
       // #70185: #reportDetailJumps · 하단 빠른 메뉴 ‘3기준·8분야’ (데스크탑)
@@ -363,6 +442,17 @@ const checkComparison = (label, cmp) => {
       await page.evaluate(() => { const g = document.getElementById('reportA1Grid'); window.scrollTo(0, g.getBoundingClientRect().top + scrollY - 8); });
       await page.waitForTimeout(250);
       await shot(page, 'desktop-3columns-1440.png');
+      if (SHOTS) {
+        await page.locator('#reportCriteria2026Public > summary').click();
+        await page.waitForFunction(() => document.getElementById('reportCriteria2026Public').open);
+        await page.evaluate(() => { for (const id of ['reportActionDock', 'beaguBwRoot']) { const el = document.getElementById(id); if (el) el.style.visibility = 'hidden'; } });
+        await page.locator('#reportCriteria2026Public').scrollIntoViewIfNeeded();
+        await page.waitForTimeout(200);
+        await page.locator('#reportCriteria2026Public').screenshot({ path: path.join(SHOTS, 'desktop-criteria-table-1440.png') });
+        await page.evaluate(() => { for (const id of ['reportActionDock', 'beaguBwRoot']) { const el = document.getElementById(id); if (el) el.style.visibility = ''; } });
+        await page.locator('#reportCriteria2026Public > summary').click();
+        await page.waitForFunction(() => !document.getElementById('reportCriteria2026Public').open);
+      }
 
       // Lv.0으로 내리면 보호 차트·연도 본문이 화면과 DOM에서 즉시 사라지고 잠금으로 돌아간다.
       await page.locator('#tier0').click();
@@ -387,6 +477,11 @@ const checkComparison = (label, cmp) => {
       ok('1440/Lv0 오른쪽 잠금 카드 + Lv.1 인증 버튼', await page.locator('#reportA1RightLock').isVisible() && await page.locator('#reportA1RightLock [data-a1-unlock]').isVisible());
       ok('1440/Lv0 연도 탭·검색 감춤', !(await page.locator('#reportA1YearTabs').isVisible()) && !(await page.locator('#reportA1Search').isVisible()));
       ok('1440/Lv0 보호 연도 본문 0', await page.locator('#historyYears .report-body').count() === 0);
+      const pub0 = await publicTableState(page);
+      ok('1440/Lv0 3기준 공개 표는 Lv.0에서도 가운데 열에 보인다(잠금 카드 아래)', !!pub0 && pub0.visible && pub0.warpHidden === false && pub0.open === false && pub0.inCenter, pub0 && { visible: pub0.visible, warpHidden: pub0.warpHidden, open: pub0.open });
+      await checkPublicTable('1440/Lv0', page);
+      const afterPub0 = await page.evaluate(() => ({ lock: !document.getElementById('reportA1CenterLock').hidden, charts: document.getElementById('reportA1CenterCharts').childElementCount, bodies: document.querySelectorAll('#historyYears .report-body').length }));
+      ok('1440/Lv0 공개 표를 열어도 개별 학교 상세 잠금은 그대로(차트 0·연도 본문 0·잠금 카드 유지)', afterPub0.lock && afterPub0.charts === 0 && afterPub0.bodies === 0, afterPub0);
       const dock0 = await dockState(page);
       const dm0 = dock0.items.find(i => i.id === 'reportDockMeasures');
       ok('1440/Lv0 하단 3기준·8분야 잠금 표시(🔒·aria “Lv.1 잠금”) + 9개 한 줄',
@@ -458,9 +553,27 @@ const checkComparison = (label, cmp) => {
       ok('390/Lv1 3기준·8분야 탭: 가운데만 표시 + 상단 학교 요약 유지', JSON.stringify(m.cols) === JSON.stringify(['measures']) && m.mini === 'true' && m.miniText.includes('가상봄초등학교'), m);
       ok('390/Lv1 볼리 위젯(z 2000)보다 낮은 z-index로 탭 동작', (m.widgetZ === null || Number(m.widgetZ) >= 2000) && (m.tabsZ === 'auto' || Number(m.tabsZ) <= 10), m);
       checkComparison('390/Lv1', await compareState(page));
+      await checkPublicTable('390/Lv1', page);
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForTimeout(200);
       await shot(page, 'mobile-measures-390.png');
+      if (SHOTS) {
+        await page.locator('#reportCriteria2026Public > summary').click();
+        await page.waitForFunction(() => document.getElementById('reportCriteria2026Public').open);
+        await page.locator('#reportCriteria2026Public').scrollIntoViewIfNeeded();
+        await page.waitForTimeout(200);
+        const ovT = await overflowOf(page);
+        ok('390/Lv1 공개 표를 펼쳐도 가로 넘침 0', ovT.sw <= ovT.vw + 1, ovT);
+        // 확대 캡처에는 고정 하단 메뉴·볼리 위젯이 겹치지 않게 잠시 숨긴다(화면·동작에는 영향 없음).
+        await page.evaluate(() => { for (const id of ['reportActionDock', 'beaguBwRoot']) { const el = document.getElementById(id); if (el) el.style.visibility = 'hidden'; } });
+        await page.waitForTimeout(80);
+        await page.locator('#reportCriteria2026Public').screenshot({ path: path.join(SHOTS, 'mobile-criteria-table-390.png') });
+        await page.evaluate(() => { for (const id of ['reportActionDock', 'beaguBwRoot']) { const el = document.getElementById(id); if (el) el.style.visibility = ''; } });
+        await page.locator('#reportCriteria2026Public > summary').click();
+        await page.waitForFunction(() => !document.getElementById('reportCriteria2026Public').open);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(120);
+      }
 
       // 항목 클릭 → 역대 설문 탭 자동 전환 + 필터
       await page.locator('#reportA1CenterCharts button.beagu-domain-bar[data-a1-key="D06"]').click();
@@ -530,6 +643,25 @@ const checkComparison = (label, cmp) => {
       await page.close();
     }
 
-    console.log('PASS school-report A1 reporta2 browser — ' + total + ' assertions');
+    /* ── 5. 1440px Lv.1 — 값이 없는 기준·0점 기준의 세로선 처리 ─────── */
+    {
+      // T 0점(실제 0점) · J 없음(유효 값 없음 → 값 없음) · 나머지는 기본값
+      const items = [['T', 0], ['P', 62], ['D01', 22], ['D02', 37], ['D03', 44], ['D04', 61], ['D05', 28], ['D06', 72], ['D07', 33], ['D08', 58]];
+      const { page, errors } = await open(browser, 1440, 1, { items });
+      await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts button.beagu-domain-bar').length === 11, null, { timeout: 20000 });
+      const partial = await compareState(page);
+      const barJ = partial.bars.find(b => b.key === 'J'), barT = partial.bars.find(b => b.key === 'T');
+      ok('값 없는 항목(존엄과 자율성 누락): 세로선·라벨·색 비교 없음(거짓 비교 금지)', !!barJ && barJ.left === null && barJ.label === '' && barJ.cmp === null && !barJ.above && !barJ.below && barJ.n === null && barJ.lineN === null &&
+        (barJ.aria || '').includes('존엄과 자율성'), barJ);
+      ok('값 없는 항목은 —로 표시하고 막대 트랙을 만들지 않는다', await page.locator('#reportA1CenterCharts button.beagu-domain-bar[data-a1-key="J"]').evaluate(el => !el.querySelector('.beagu-domain-track') && (el.querySelector('strong')?.textContent || '').trim() === '—'));
+      ok('0점은 결측이 아니라 실제 0점: 세로선(38.58%)·라벨 (n 791)·평균 이하 초록 유지', !!barT && nearAvg(barT.left, AVG_2026.T) && barT.below && !barT.above && barT.fill === TEAL && barT.scoreColor === TEAL &&
+        barT.label === '전국 평균 38.6점 (n 791)' && barT.n === '791' && barT.title.includes('유효 학교 수 n 791'), barT);
+      ok('값 있는 나머지 10개 막대는 그대로 전국 평균 세로선·n 병기', partial.bars.filter(b => b.key !== 'J').length === 10 && partial.bars.filter(b => b.key !== 'J').every(b => nearAvg(b.left, AVG_2026[b.key]) && b.n === String(N_2026[b.key])), partial.bars.map(b => [b.key, b.left, b.n]));
+      ok('값 없는 항목이 있어도 공개 표는 그대로(전국+14개 시도)', (await publicTableState(page)).rows.length === 15);
+      ok('값 누락 시나리오 console/page error 0', errors.length === 0, errors);
+      await page.close();
+    }
+
+    console.log('PASS school-report A1 report3c1 browser — ' + total + ' assertions');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e && e.stack || e); process.exitCode = 1; });

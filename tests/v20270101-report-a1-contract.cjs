@@ -1,12 +1,14 @@
 'use strict';
 /*
- * school-report.html A안 1단계 (2027-01-01 #69961·#69998) + 후속 reporta2 (#70128·#70143·#70154·#70185) 계약 테스트 — 정적(네트워크·브라우저 없음)
- *  - 전국 평균 세로선(|)·주황/초록 막대·범례 · 2026 B안/2025 전국 평균 상수 · 하단 ‘3기준·8분야’ · 캐시 키 reporta2
+ * school-report.html A안 1단계 (2027-01-01 #69961·#69998) + 후속 reporta2 (#70128·#70143·#70154·#70185)
+ *  + 3기준 공개 report3c1 (2027-01-01 저녁 승인 · 「상세조회에서도」) 계약 테스트 — 정적(네트워크·브라우저 없음)
+ *  - 전국 평균 세로선(|)·주황/초록 막대·범례 · 2026 B안/2025 전국 평균 상수 · 하단 ‘3기준·8분야’ · 캐시 키 report3c1
+ *  - 전국 평균 기준·분야별 유효 학교 수 n(NATIONAL_N_2026) 병기 · 2026 3기준 전국·시도 공개 표(n>=15 시도 14개 · 보호 3개)
  *  - 데스크탑 3열 · 모바일 3탭 HTML/CSS 레이어: js/beagu-report-a1-layout-v1.js + styles/beagu-report-a1-layout-v1.css
  *  - 3기준·8분야 공식 명칭 통일(#2415·#2416) · 항목 → 연결 설문 문항 점프 · 연도 탭(2023~2026·전체) · 문항 검색
  *  - 기존 레벨 잠금·실DB·만족도 별점·승진가산점·공시·유사학교·주변학교·위젯·투어 연동은 그대로 둔다.
  *  - 시안(baegu-v3.html)의 <svg> 통그림·가상 학교(해솔마루초)·미승인 정적 수치(R)는 운영 화면에 넣지 않는다.
- *  - 기존 스크립트·DOM·캐시 키는 바꾸지 않고, A1 캐시 키만 20270101-reporta2로 붙인다.
+ *  - 기존 스크립트·DOM·캐시 키는 바꾸지 않고, A1 캐시 키만 20270101-report3c1로 붙인다.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -32,13 +34,13 @@ const KEYS = ['T', 'J', 'P', 'D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D
 const OLD_DESIGN_TITLES = ['시간의 제약', '존엄과 자율성의 제약', '공정성과 투명성의 부족', '교직 관행과 역할'];
 
 // ── 1. school-report.html 연결·캐시 키 ─────────────────────────────────────────
-check('html: A1 CSS 링크 + 캐시 키 20270101-reporta2',
-  html.includes('<link rel="stylesheet" href="styles/beagu-report-a1-layout-v1.css?v=20270101-reporta2">'));
-check('html: A1 JS 스크립트(defer) + 캐시 키 20270101-reporta2',
-  html.includes('<script defer src="js/beagu-report-a1-layout-v1.js?v=20270101-reporta2"></script>'));
+check('html: A1 CSS 링크 + 캐시 키 20270101-report3c1',
+  html.includes('<link rel="stylesheet" href="styles/beagu-report-a1-layout-v1.css?v=20270101-report3c1">'));
+check('html: A1 JS 스크립트(defer) + 캐시 키 20270101-report3c1',
+  html.includes('<script defer src="js/beagu-report-a1-layout-v1.js?v=20270101-report3c1"></script>'));
 check('html: A1 링크는 tour CSS 앞, 스크립트는 dwell-ball 뒤(기존 순서 보존)',
-  html.indexOf('beagu-report-a1-layout-v1.css?v=20270101-reporta2') < html.indexOf('beagu-first-visit-tour-v1.css?v=20270101-tour2') &&
-  html.indexOf('beagu-report-a1-layout-v1.js?v=20270101-reporta2') > html.indexOf('beagu-dwell-ball-v1.js?v=20270101-dwell4'));
+  html.indexOf('beagu-report-a1-layout-v1.css?v=20270101-report3c1') < html.indexOf('beagu-first-visit-tour-v1.css?v=20270101-tour2') &&
+  html.indexOf('beagu-report-a1-layout-v1.js?v=20270101-report3c1') > html.indexOf('beagu-dwell-ball-v1.js?v=20270101-dwell4'));
 check('html: 기존 스크립트 캐시 키 유지(분석·체류배구공·볼리·투어)',
   html.includes('js/beagu-card-report-analysis-v1.js?v=20270101-rename38') &&
   html.includes('js/beagu-dwell-ball-v1.js?v=20270101-dwell4') &&
@@ -172,7 +174,7 @@ check('css: 기존 연도 접힘 summary·연도별 본문은 숨기지 않고 �
 check('css: 레거시 per-body 검색창(.controls-bar)은 숨기고 A1 통합 검색을 쓴다', css.includes('#reportA1ColRight #historyYears .controls-bar'));
 
 // ── 5. reporta2: 전국 평균 세로선·주황/초록·범례 (#70128·#70143) ─────────────────
-check('js: 버전 문자열 20270101-reporta2', js.includes("var VERSION = '20270101-reporta2';"));
+check('js: 버전 문자열 20270101-report3c1', js.includes("var VERSION = '20270101-report3c1';"));
 const AVG_2026 = { T: 38.58, J: 34.42, P: 41.39, D01: 37.50, D02: 36.77, D03: 20.88, D04: 52.22, D05: 41.23, D06: 42.23, D07: 40.43, D08: 27.56 };
 const AVG_2025 = { D01: 36.97, D02: 28.50, D03: 24.40, D04: 53.94, D05: 40.93, D06: 36.46, D07: 33.63, D08: 23.16 };
 const numObj = name => {
@@ -194,8 +196,8 @@ check('js: 높을수록 부담 — 학교 점수 > 전국 평균이면 주황(ab
   js.includes("above ? 'a1-bar-above' : 'a1-bar-below'") && js.includes("above ? '평균보다 부담 큼' : '평균 이하'"));
 check('js: 막대 트랙에 전국 평균 세로선(|) left:${avg}% · 0~100 클램프', js.includes("line.className = 'a1-avg-line'") &&
   js.includes("line.style.left = avg.value.toFixed(2) + '%'") && js.includes('v >= 0 && v <= 100'));
-check('js: 각 행에 “전국 평균 XX.X점” 라벨 + aria-label(점수·전국 평균·판정)', js.includes("label.className = 'a1-avg-label'") &&
-  js.includes("label.textContent = '전국 평균 ' + avgText + '점'") && js.includes("점, 전국 평균 ' + avgText + '점, ' + verdict") &&
+check('js: 각 행에 “전국 평균 XX.X점 (n N)” 라벨 + aria-label(점수·전국 평균·유효 학교·판정)', js.includes("label.className = 'a1-avg-label'") &&
+  js.includes("label.textContent = '전국 평균 ' + avgText + '점' + nText") && js.includes("점, 전국 평균 ' + avgText + '점' + nAria + ', ' + verdict") &&
   js.includes("sentence + ' · 연결된 설문 문항 보기'") && js.includes("track.setAttribute('aria-label', sentence)"));
 check('js: 차트 상단 범례 — 우리 학교 점수 vs 전국 평균 · 평균보다 부담 큼 · 평균 이하 · 전국 평균 · 출처', js.includes("p.className = 'a1-avg-legend'") &&
   js.includes('>우리 학교 점수 vs 전국 평균<') && js.includes('>평균보다 부담 큼<') && js.includes('>평균 이하<') && js.includes('>전국 평균<') &&
@@ -222,5 +224,58 @@ check('js: Lv.0 잠금 표식(data-locked·aria “Lv.1 잠금”) + 데스크�
 check('css: 하단 메뉴 9칸(데스크탑)·5칸(모바일) 한 줄 + 잠금 🔒 표식 + 데스크탑 열 강조', css.includes('grid-template-columns: repeat(9, minmax(0, 1fr));') &&
   css.includes('grid-template-columns: repeat(5, minmax(0, 1fr));') && css.includes('#reportDockMeasures[data-locked="true"]::after') &&
   css.includes('content: "🔒";') && css.includes('#reportA1ColCenter.a1-jump-flash'));
+
+
+// ── 7. report3c1: 기준·분야별 유효 학교 수 n · 2026 3기준 전국·시도 공개 표 ────────────
+const N_2026 = { T: 791, J: 763, P: 791, D01: 794, D02: 791, D03: 794, D04: 784, D05: 793, D06: 777, D07: 754, D08: 767 };
+const jN26 = numObj('NATIONAL_N_2026');
+check('js: 2026 전국 평균 유효 학교 수 n 11개(NATIONAL_N_2026) — staging 기준(J 763·P 791 포함)', !!jN26 &&
+  Object.keys(N_2026).length === 11 && Object.keys(N_2026).every(k => jN26[k] === N_2026[k]), jN26);
+check('js: n 병기 — 라벨 “전국 평균 XX.X점 (n N)” · 툴팁(title) · aria “(유효 학교 N곳)” · 세로선 data-a1-avg-n', js.includes("label.textContent = '전국 평균 ' + avgText + '점' + nText") &&
+  js.includes("var nText = n ? ' (n ' + n + ')' : '';") && js.includes("label.title = '전국 평균 ' + avgText + '점 · 유효 학교 수 n ' + n") &&
+  js.includes("var nAria = n ? ' (유효 학교 ' + n + '곳)' : '';") && js.includes("line.setAttribute('data-a1-avg-n', String(n))") &&
+  js.includes("label.setAttribute('data-a1-avg-n', String(n))"));
+check('js: n은 상수 평균에만 붙이고 동적 평균에는 지어내지 않는다(n: null)', (js.match(/dynamic: true, n: null/g) || []).length === 2 &&
+  js.includes("var n = nTable && isFinite(nTable[key]) && nTable[key] > 0 ? nTable[key] : null;"));
+check('js: 2025 평균 상수에는 n을 지어내지 않는다(NATIONAL_N에 2025 없음)', !js.includes("'2025': NATIONAL_N_2025") && js.includes("var NATIONAL_N = { '2026': NATIONAL_N_2026 };"));
+check('js: 값 없는(유효 n 0) 항목은 트랙이 없어 세로선·라벨을 붙이지 않는다', js.includes("if (!track || !avg) return false;") &&
+  js.includes("if (!isFinite(value) || value < 0 || value > 100) return false;") && js.includes("if (!track || !avg) return false;"));
+check('js: 2026 범례에 n 안내(기준·분야마다 n이 다름 · T 791·J 763·P 791)', js.includes('a1-avg-legend-note') && js.includes('기준·분야마다 n이 다릅니다') &&
+  js.includes('시간의 보장 n 791 · 존엄과 자율성 n 763 · 공정하고 투명한 운영 n 791'));
+check('js: n 안내는 2026 카드에만 붙는다(2025 카드 범례는 그대로)', js.includes("(String(year) === '2026'"));
+
+const pubMatch = js.match(/var PUBLIC_CRITERIA_2026 = (\{[\s\S]*?\n  \});/);
+const PUB = pubMatch ? vm.runInNewContext('(' + pubMatch[1] + ')') : null;
+check('js: 공개 표 데이터 파싱', !!PUB && Array.isArray(PUB.sido));
+check('js: 공개 표 판본 2026:3847:1188 · B-2026-EDIT-20261227-v1 · 최소 표본 n>=15', PUB.edition === '2026:3847:1188' &&
+  PUB.method === 'B-2026-EDIT-20261227-v1' && PUB.minN === 15);
+check('js: 공개 표 전국 T 38.58 (791) · J 34.42 (763) · P 41.39 (791)', JSON.stringify(PUB.national) === JSON.stringify({ T: [38.58, 791], J: [34.42, 763], P: [41.39, 791] }), PUB.national);
+const PUB_EXPECT = {
+  '서울': [[33.5, 86], [35.2, 78], [40.4, 87]], '부산': [[48.9, 65], [39.4, 65], [44.3, 66]], '대구': [[59.4, 21], [40.3, 20], [52.7, 21]],
+  '인천': [[37.0, 41], [34.6, 41], [43.0, 41]], '광주': [[36.8, 18], [27.4, 18], [32.6, 18]], '대전': [[26.3, 18], [31.6, 17], [37.8, 18]],
+  '울산': [[35.6, 16], [37.8, 15], [44.3, 16]], '경기': [[34.7, 279], [34.3, 271], [40.7, 279]], '충북': [[44.2, 25], [39.0, 23], [44.4, 25]],
+  '충남': [[34.7, 34], [27.9, 33], [37.2, 34]], '전북': [[32.1, 23], [25.4, 23], [37.9, 23]], '전남': [[53.0, 26], [38.1, 25], [44.8, 26]],
+  '경북': [[38.9, 46], [36.3, 42], [45.2, 44]], '경남': [[44.4, 56], [33.3, 56], [42.5, 56]]
+};
+const pubMap = Object.fromEntries(PUB.sido.map(r => [r[0], r.slice(1)]));
+check('js: 공개 표 시도 14개(n>=15) — 15개 시도가 아니라 n>=15인 14개(JSON 권위 파일 기준)와 정확히 일치', PUB.sido.length === 14 &&
+  Object.keys(PUB_EXPECT).length === 14 && Object.keys(PUB_EXPECT).every(k => JSON.stringify(pubMap[k]) === JSON.stringify(PUB_EXPECT[k])), pubMap);
+check('js: 공개 표 모든 시도 칸이 유효 학교 수 n>=15', PUB.sido.every(r => r.slice(1).length === 3 && r.slice(1).every(v => v[1] >= 15)));
+const pubBlock = pubMatch ? js.slice(pubMatch.index, pubMatch.index + pubMatch[0].length) : '';
+const pubNoProt = pubBlock.replace(/protectedSido: \['강원', '세종', '제주'\],?/, '');
+check('js: 보호 시도(강원·세종·제주)는 이름만 두고 값 숫자를 공개 코드에 싣지 않는다', JSON.stringify(PUB.protectedSido) === JSON.stringify(['강원', '세종', '제주']) &&
+  !PUB.sido.some(r => PUB.protectedSido.includes(r[0])) && !/강원|세종|제주/.test(pubNoProt) && !/(?:30\.7|41\.9|31\.9|59\.3|34\.1|34\.4|38\.6)(?!\d)/.test(pubBlock));
+check('js: 공개 표 마크업 — 접힘 <details id="reportCriteria2026Public"> · 전국+14개 시도 · caption', js.includes('function publicCriteriaMarkup()') &&
+  js.includes('<details id="reportCriteria2026Public" class="a1-pub-crit">') && js.includes('전국 + \' + d.sido.length + \'개 시도') &&
+  js.includes('<caption>점수가 높을수록 부담이 큽니다. 값 옆 n은 그 값에 쓰인 유효 학교 수입니다.</caption>'));
+check('js: 공개 표 각주 — 산식·판본(edition/method)·반올림·학교 동일가중·n 정의·n>=15 보호·0.0은 결측이 아님·지원청 미포함', js.includes('산식: 분야별 설계 가중치 합을 100%로 환산한 뒤') &&
+  js.includes("'<li>판본 ' + d.edition + ' · 산출 방식 ' + d.method + '</li>'") && js.includes('시도는 소수 첫째 자리, 전국은 둘째 자리에서 반올림') &&
+  js.includes('학교 동일가중') && js.includes('개인 응답 수가 아니라 그 기준 점수가 있는 학교 수') && js.includes('0.0은 결측이 아니라 실제 0점') &&
+  js.includes('교육지원청 단위 평균은 이 표에 포함하지 않았습니다') && js.includes('표본 보호를 위해 값을 표시하지 않습니다'));
+check('js: 공개 표는 셸을 만들 때(ensureShell) 가운데 열에 한 번만 들어가고 레벨(tier)에 따라 숨기지 않는다', js.includes('publicCriteriaMarkup();') &&
+  !/reportCriteria2026Public/.test(js.split('function showLock')[1] || '') && !/reportCriteria2026Public/.test(js.split('function syncCenterCharts')[1].split('function publicCriteriaMarkup')[0]));
+check('css: 공개 표·n 안내 스타일(접힘 요약 44px · 표 고정 레이아웃 · 보호 안내 · 각주)', css.includes('.a1-avg-legend-note {') &&
+  css.includes('.a1-pub-crit > summary {') && css.includes('.a1-pub-crit-table {') && css.includes('table-layout: fixed;') &&
+  css.includes('.a1-pub-crit-protected {') && css.includes('.a1-pub-crit-notes {') && css.includes('.a1-pub-nat td'));
 
 console.log('PASS v20270101 report A1 stage-1 contract: ' + passed + ' checks');
