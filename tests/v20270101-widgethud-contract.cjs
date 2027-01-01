@@ -17,7 +17,7 @@ const check = (name, cond, extra) => {
 };
 
 const WIDGET_KEY = '20270101-bollyfold1';
-const DWELL_KEY = '20270101-v202244a';
+const DWELL_KEY = '20270101-dwell4';
 const SKINS_KEY = '20261231-v202243';
 
 const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html')).sort();
