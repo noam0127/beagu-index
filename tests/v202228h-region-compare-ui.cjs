@@ -83,11 +83,10 @@ check('SQL 공개 뷰: all/sido/office만 · 공개 SELECT · 쓰기 회수', sq
 check('SQL은 all/sido/office 행만(필터 2곳) · school/size_band 행 없음', (sql.match(/group_type in \('all', 'sido', 'office'\)/g) || []).length === 2);
 
 // ── 4. statistics.html — 모드 탭 · 지역 작업영역 ─────────────────────────
-check('캐시 키: statistics-compare.js = v20270101-regionai1 (2027-01-01 지역 AI 상담사 공유)', html.includes('<script src="js/statistics-compare.js?v=20270101-regionai1"></script>'));
+check('캐시 키: statistics-compare.js = v20270101-rename38', html.includes('<script src="js/statistics-compare.js?v=20270101-rename38"></script>'));
 const compareSrc = 'js/beagu-region-compare-v1.js?v=' + sha(js).slice(0, 12);
-check('캐시 키: 지역 비교 스크립트의 파일 지문과 순서', html.includes('<script src="' + compareSrc + '"></script>') && html.indexOf('js/statistics-compare.js?v=20270101-regionai1') < html.indexOf(compareSrc));
-check('캐시 키: 비교 칸 확장 스크립트가 비교 스크립트 앞', html.includes('<script src="js/beagu-compare-slots-v1.js?v=20261228-v202233b"></script>') && html.indexOf('js/beagu-compare-slots-v1.js?v=20261228-v202233b') < html.indexOf('js/statistics-compare.js?v=20270101-regionai1'));
-check('구 캐시 키 v20261226-v202228g 없음', !html.includes('v20261226-v202228g'));
+check('캐시 키: 지역 비교 스크립트의 파일 지문과 순서', html.includes('<script src="' + compareSrc + '"></script>') && html.indexOf('js/statistics-compare.js?v=20270101-rename38') < html.indexOf(compareSrc));
+check('캐시 키: 비교 칸 확장 스크립트가 비교 스크립트 앞', html.includes('<script src="js/beagu-compare-slots-v1.js?v=20261228-v202233b"></script>') && html.indexOf('js/beagu-compare-slots-v1.js?v=20261228-v202233b') < html.indexOf('js/statistics-compare.js?v=20270101-rename38'));check('구 캐시 키 v20261226-v202228g 없음', !html.includes('v20261226-v202228g'));
 check('지역 비교 CSS 연결 v20261228-v202233b', html.includes('<link rel="stylesheet" href="styles/beagu-region-compare-v1.css?v=20261228-v202233b">'));
 check('모드 전환 탭: 학교 비교 | 지역 · 교육지원청 비교 (기본 학교 비교)', html.includes('id="compareModeSwitch"') && html.includes('id="compareModeSchool" aria-pressed="true">학교 비교</button>') && html.includes('id="compareModeRegion" aria-pressed="false">지역 · 교육지원청 비교</button>'));
 check('모드 탭 위치: 히어로 뒤 · 회원번호 카드 앞', html.indexOf('id="compareModeSwitch"') > html.indexOf('id="headingTitle"') && html.indexOf('id="compareModeSwitch"') < html.indexOf('id="compareLv1AuthPanel"'));

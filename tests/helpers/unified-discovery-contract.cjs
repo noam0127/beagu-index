@@ -36,6 +36,8 @@ function restoreUnifiedHome(h){
   ['js/beagu-home-topic-rows-v1.js?v=20261230-v202238p"','js/beagu-home-topic-rows-v1.js?v=20261229-v202234a"'],
   ['js/beagu-member-fix-popup-v1.js?v=20261230-v202238p"','js/beagu-member-fix-popup-v1.js?v=20261228-v202233b"']
  ]) if(h.includes(from))h=h.split(from).join(to);
+ // 2027-01-01 3기준·8분야 표시 명칭 통일: region feed 파일 sha12 키를 되돌린다.
+ {const k='js/region-personal-feed-v1.js?v=0f740b320c84"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single rename38 region feed reference');h=h.replace(k,'js/region-personal-feed-v1.js?v=11fd0fd016cf"');}}
  // v2.02.37 통합 배포: 보호(v2.02.35)와 비교 칸 확장(v2.02.33b) 병합 뒤 region feed 키(파일 sha12)를 되돌린다.
  {const k='js/region-personal-feed-v1.js?v=11fd0fd016cf"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202237 region feed reference');h=h.replace(k,'js/region-personal-feed-v1.js?v=20261228-v202233d"');}}
  // v2.02.34a 로컬 배치 37차: 주제 행 캐시 키만 되돌린다(뒤따르는 v202233d 단계가 이전 키로 다시 돌린다).

@@ -5,6 +5,17 @@
  */
 (() => {
   'use strict';
+  // 2027-01-01 3기준·8분야 표시 명칭 통일(#2415·#2416): 승인 API가 구명칭(label)로 내려도 화면에는 새 표시명을 쓴다.
+  // DB 라벨·산식·방향은 그대로이고, 구명칭은 입력 매칭 동의어로 유지한다.
+  const DOMAIN_2025_LABELS=Object.freeze(['교직 자율성과 역할','교직원 관계와 문화','근무와 휴가','수업과 업무 부담','업무분장과 학교 운영','교외 체험학습','교사 근무환경','학생·학부모 관계와 대응']);
+  const DOMAIN_2025_ALIASES=Object.freeze([
+    ['교직관행','교직 관행'],['교직원 문화','교직원문화'],['복무관행','복무 관행'],['업무부하','업무 부하'],
+    ['조직운영','조직 운영'],['체험학습 관행','체험학습관행','체험 학습 관행','현장체험학습 관행','현장 체험학습 관행','현장체험학습관행'],['학교환경','학교 환경'],
+    ['학생·학부모 문화','학생·학부모문화','학생 학부모 문화']
+  ].map(list=>Object.freeze(list)));
+  const compactDomain2025=v=>String(v??'').normalize('NFKC').replace(/[·ㆍ•]/g,'·').replace(/\s+/g,'').toLowerCase();
+  const DOMAIN_2025_LOOKUP=(()=>{const map=new Map();DOMAIN_2025_LABELS.forEach((label,i)=>{map.set(compactDomain2025(label),i);for(const alias of DOMAIN_2025_ALIASES[i])map.set(compactDomain2025(alias),i);});return map;})();
+  function domain2025DisplayLabel(label){const i=DOMAIN_2025_LOOKUP.get(compactDomain2025(label));return i===undefined?label:DOMAIN_2025_LABELS[i];}
   const level = Number(document.documentElement.dataset.beaguLevel);
   const base = `${SUPABASE_URL}/functions/v1/beagu-level-api`;
   const $ = id => document.getElementById(id);
@@ -960,7 +971,7 @@
         if(metric.label.includes(String(year))&&metric.label.includes('백분위')&&publicValue!==null)
           hadMismatch=true;
         releasedMetrics.push({
-          label:metric.label,value:metric.factKey==='district_housing_price_mean'?BeaguSchoolSearchCard.formatHousingPrice(metric.value):metric.value,group:metric.group,
+          label:metric.group==='2025년 조사 영역별 점수 · 응답 표본 참고'?domain2025DisplayLabel(metric.label):metric.label,value:metric.factKey==='district_housing_price_mean'?BeaguSchoolSearchCard.formatHousingPrice(metric.value):metric.value,group:metric.group,
           nationalAverage:metric.factKey==='district_housing_price_mean'&&metric.nationalAverage!=null?BeaguSchoolSearchCard.formatHousingPrice(metric.nationalAverage):metric.nationalAverage,regionalAverage:metric.factKey==='district_housing_price_mean'&&metric.regionalAverage!=null?BeaguSchoolSearchCard.formatHousingPrice(metric.regionalAverage):metric.regionalAverage,
           comparisonKind:metric.comparisonKind,referenceYear:metric.referenceYear,
           nationalError:Boolean(historyErrors[metric.group==='편집본 공식 학교정보'?(metric.comparisonKind==='mode'?'officialCategories':'officialNumbers'):'domains']),
