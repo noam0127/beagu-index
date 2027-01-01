@@ -1,5 +1,4 @@
 'use strict';
-const { inlineAppsInSync } = require('./helpers/inline-app-sync.cjs');
 /*
  * v2.02.10 기본대화 볼리 — 회원번호 재발급 접수·내 접수 상태 직접 처리 계약 검증 (브라우저·네트워크 없음)
  *  · index.html·school-qa.html 인라인 앱: 회원번호 분실 문형 → 대화 안 재발급 카드(학교·대략 시기)
@@ -48,8 +47,10 @@ for (const file of pages) {
 }
 // 두 페이지 인라인 앱은 같은 계약(주석 한 줄 차이만 허용)
 {
-  // v2.02.45(지시 #69158): index.html 만 「오늘의 한 줄」 상자를 지워 school-qa.html 과 그 조각만큼 다르다 — 그 조각을 걷어 내고 나머지가 같은지 본다.
-  check('index.html and school-qa.html inline apps stay in sync', inlineAppsInSync(read('index.html'), read('school-qa.html')));
+  const a = read('index.html').match(/<script>\n"use strict";([\s\S]*?)<\/script>/)[1]
+    .replace(' (school-qa.html과 같은 계약)', '');
+  const b = read('school-qa.html').match(/<script>\n"use strict";([\s\S]*?)<\/script>/)[1];
+  check('index.html and school-qa.html inline apps stay in sync', a === b);
 }
 
 // ── 2. 상시 위젯: classify 순서·캐시 키 ────────────────────────────────

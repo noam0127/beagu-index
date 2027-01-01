@@ -1,5 +1,4 @@
 'use strict';
-const { inlineAppsInSync } = require('./helpers/inline-app-sync.cjs');
 /*
  * v2.02.19 「볼리를 띄우는 코트」 — 배구 토스 게임 리뉴얼·일원화 계약 검증 (브라우저·네트워크 없음)
  *  · 엔진 v2.02.19: 한 공(상단의 볼리 이미지) · 학생 두 명(장갑 양손) 캐릭터 삭제 ·
@@ -62,8 +61,9 @@ for (const file of pages) {
   check(file + ' no html sinks', !/innerHTML|outerHTML|insertAdjacentHTML/.test(js));
 }
 {
-  // v2.02.45(지시 #69158): index.html 만 「오늘의 한 줄」 상자를 지워 school-qa.html 과 그 조각만큼 다르다 — 그 조각을 걷어 내고 나머지가 같은지 본다.
-  check('index.html and school-qa.html inline apps stay in sync', inlineAppsInSync(read('index.html'), read('school-qa.html')));
+  const a = read('index.html').match(/<script>\n"use strict";([\s\S]*?)<\/script>/)[1].replace(' (school-qa.html과 같은 계약)', '');
+  const b = read('school-qa.html').match(/<script>\n"use strict";([\s\S]*?)<\/script>/)[1];
+  check('index.html and school-qa.html inline apps stay in sync', a === b);
 }
 
 // ── 3. 정적 계약: 상시 위젯 단일 게임 ──────────────────────────────────────────

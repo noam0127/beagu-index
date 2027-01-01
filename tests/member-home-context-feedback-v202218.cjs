@@ -1,5 +1,4 @@
 'use strict';
-const { inlineAppsInSync } = require('./helpers/inline-app-sync.cjs');
 /*
  * v2.02.18 회원증·홈 가독성·문맥·불편접수 개선 계약 검증 (브라우저·네트워크 없음, 정적 + VM)
  *  · 회원증(member-card.html) 상단 안내: 「① 회원번호 받기」·「② 받은 회원번호로 회원증 열기」 두 단계로 정리
@@ -170,8 +169,10 @@ for (const file of pages) {
 
 // 두 페이지 인라인 앱은 같은 계약(주석 한 줄 차이만 허용)
 {
-  // v2.02.45(지시 #69158): index.html 만 「오늘의 한 줄」 상자를 지워 school-qa.html 과 그 조각만큼 다르다 — 그 조각을 걷어 내고 나머지가 같은지 본다.
-  check('index.html and school-qa.html inline apps stay in sync', inlineAppsInSync(read('index.html'), read('school-qa.html')));
+  const a = read('index.html').match(/<script>\n"use strict";([\s\S]*?)<\/script>/)[1]
+    .replace(' (school-qa.html과 같은 계약)', '');
+  const b = read('school-qa.html').match(/<script>\n"use strict";([\s\S]*?)<\/script>/)[1];
+  check('index.html and school-qa.html inline apps stay in sync', a === b);
 }
 
 // ── 8. VM — webFeedbackRequestQuestion 판별·prefill·이전 발화 수집 ──────────
