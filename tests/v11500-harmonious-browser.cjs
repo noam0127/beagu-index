@@ -626,7 +626,8 @@ const server=http.createServer((req,res)=>{
     if(width<=768)strictAssert.equal(geometry.position,expanded?'static':'sticky');
    }
    const flowing=await jumps.getAttribute('data-detail-rail')==='navigation';
-   const expectedJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];
+   // v2.02.45 A안: 상세 점프 목록에 ‘3기준·8분야’(#reportA1ColCenter)가 기본정보 다음·역대자료 앞에 추가된다(잠금·권한 단언은 그대로).
+   const expectedJumps=['#reportSchoolBasics','#reportA1ColCenter','#reportHistory','#schoolAiTools'];
    strictAssert.deepEqual(await jumps.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedJumps);
    const lockedHistory=jumps.locator('a[href="#reportHistory"]');
    strictAssert.equal(await lockedHistory.getAttribute('data-locked'),'true');
@@ -657,7 +658,7 @@ const server=http.createServer((req,res)=>{
     strictAssert.equal(await recommendations.locator('.school-card [data-year="2026"] [role="progressbar"]').count(),0,'Lv0 recommendations contain no protected current-year values');
     const dock=page.locator('#reportActionDock');
     strictAssert.equal(await jumps.isVisible(),false);
-    strictAssert.equal(await dock.locator('button:visible,a:visible').count(),width>768?8:4);
+    strictAssert.equal(await dock.locator('button:visible,a:visible').count(),width>768?9:5);
     await page.locator('#reportDockAI').click();
     strictAssert.equal(await recommendations.isVisible(),true);
     await page.locator('#reportDockBasic').click();
@@ -679,7 +680,8 @@ const server=http.createServer((req,res)=>{
     const mobileOrder=getComputedStyle(united).display==='block'&&u.width>0&&u.height>0&&u.top<=f.top+1&&u.bottom>=r.bottom-1&&f.width>0&&f.height>0&&r.width>0&&r.height>0&&a.bottom<=f.top+1&&f.bottom<=r.top+1&&f.left>=-1&&f.right<=innerWidth+1&&r.left>=-1&&r.right<=innerWidth+1;
     if(hero.dataset.cardLayout==='expanded'){
      const inside=hero.contains(basic)&&hero.contains(united)&&a.width>0&&u.width>0&&a.left>=h.left-1&&a.right<=h.right+1&&u.left>=h.left-1&&u.right<=h.right+1;
-     const order=innerWidth>=900?a.right<=u.left+2:a.bottom<=u.top+2;
+     // v2.02.45 A안: 데스크탑 3열의 왼쪽 열에서는 배구지수 요약과 공시·참고 사실 카드가 세로로 쌓인다(위→아래·겹침 없음). 가로 나열은 그대로 허용.
+     const order=a.bottom<=u.top+2||(innerWidth>=900&&a.right<=u.left+2);
      return shared&&addressAtBottom&&inside&&order&&f.bottom<=r.top+1;
     }
     return shared&&addressAtBottom&&(innerWidth>=1100
@@ -787,13 +789,14 @@ const server=http.createServer((req,res)=>{
      // Compact detail hides the duplicate badge; verify the visible selected access control and the original approved state.
      await p.locator('#tier'+tier+'[aria-pressed="true"][data-locked="false"]').waitFor({state:'visible',timeout:15000});
      await p.locator('#accessTag').filter({hasText:'Lv.'+tier+' 인증된 승인 통계'}).waitFor({state:'attached',timeout:15000});
-     strictAssert.equal(await p.locator('#historyYears .report-body').count(),0);
+     // v2.02.45 A안: Lv.1 이상에서는 기본 선택 연도(2026, 열림)와 2025 본문이 미리 만들어지고, 2024·2023은 아직 만들지 않는다.
+     strictAssert.deepEqual(await p.locator('#historyYears .report-body').evaluateAll(bs=>bs.map(b=>b.closest('details').dataset.year)),['2026','2025']);
      strictAssert.equal(await p.locator('#schoolAddress').isVisible(),true,'authenticated school address is visible');
      strictAssert.equal(await p.locator('#schoolAddress').innerText(),'부산');
      // Await the approved-data transaction rather than testing while rendering is in flight.
      await p.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden'});
      const authJumps=p.locator('#reportDetailJumps'),authFlow=await authJumps.getAttribute('data-detail-rail')==='navigation';
-     const expectedAuthJumps=['#reportSchoolBasics','#reportHistory','#schoolAiTools'];
+     const expectedAuthJumps=['#reportSchoolBasics','#reportA1ColCenter','#reportHistory','#schoolAiTools'];
      strictAssert.deepEqual(await authJumps.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),expectedAuthJumps);
      if(authFlow){strictAssert.equal(await authJumps.isVisible(),false);strictAssert.equal(await p.locator('#reportParticipationCta').getAttribute('href'),'challenge.html');strictAssert.equal(await p.locator('#tierSelector button').count(),3);strictAssert.equal(await p.locator('#reportSimilarSchools').isVisible(),true,'authenticated basics retain bottom recommendations');strictAssert.equal(await p.locator('#tierSelector [aria-pressed="true"]').getAttribute('id'),'tier'+tier,'saved server-verified level selected without a click');}
      // 20, 60, 40 and the signed 42.5 are all included.
@@ -812,7 +815,8 @@ const server=http.createServer((req,res)=>{
        const r=tile.getBoundingClientRect(),icon=tile.querySelector('.beagu-facility-icon').getBoundingClientRect(),label=tile.querySelector('.beagu-facility-label').getBoundingClientRect(),state=tile.querySelector('.beagu-facility-state')?.getBoundingClientRect();
        return r.width>0&&icon.left>=r.left-1&&icon.right<=r.right+1&&icon.bottom<=label.top+1&&(!state||label.bottom<=state.top+1)&&tile.scrollWidth<=tile.clientWidth+2;
      })),'facility illustrations and labels do not overlap or overflow');
-     strictAssert.equal(await p.locator('#beaguYearGraph').isVisible(),false,'redundant trend illustration is not displayed');
+     // v2.02.45 A안: 데스크탑 3열은 역대 설문 열을 처음부터 보여 주므로 Lv.2 추세 그림이 바로 보인다. Lv.2 전용 게이트는 그대로고, 모바일 기본 탭과 Lv.1에는 보이지 않는다.
+     strictAssert.equal(await p.locator('#beaguYearGraph').isVisible(),width>=1100&&tier===2,'trend illustration stays Lv.2-only and appears where the history column is shown');
      strictAssert.equal(await p.locator('#schoolSurveySnapshot .school-survey-snapshot__track').count(),0,'selected year should not repeat the overview bar');
      strictAssert.equal(await p.locator('#reportReferenceFacts').isVisible(),true,'additional basic facts stay in one fixed section');
      strictAssert.equal(await p.locator('#reportSchoolFacts h3').count(),1,'only the official basics heading remains in the merged card');
@@ -829,7 +833,7 @@ const server=http.createServer((req,res)=>{
       beforeFacts:(()=>{const hero=document.getElementById('reportSchoolBasics'),facts=document.getElementById('reportPublicBasics2026'),reference=document.getElementById('reportReferenceFacts'),group=facts.parentElement,a=el.getBoundingClientRect(),h=hero.getBoundingClientRect(),b=group.getBoundingClientRect();
        const f=facts.getBoundingClientRect(),r=reference.getBoundingClientRect();
        const mobileOrder=getComputedStyle(group).display==='block'&&b.width>0&&b.height>0&&b.top<=f.top+1&&b.bottom>=r.bottom-1&&f.width>0&&f.height>0&&r.width>0&&r.height>0&&a.bottom<=f.top+1&&f.bottom<=r.top+1&&f.left>=-1&&f.right<=innerWidth+1&&r.left>=-1&&r.right<=innerWidth+1;
-       if(hero.dataset.cardLayout==='expanded')return group.classList.contains('beagu-report-facts-card')&&reference.parentElement===group&&hero.contains(el)&&hero.contains(group)&&a.width>0&&b.width>0&&a.left>=h.left-1&&a.right<=h.right+1&&b.left>=h.left-1&&b.right<=h.right+1&&(innerWidth>=900?a.right<=b.left+2:a.bottom<=b.top+2)&&f.bottom<=r.top+1;
+       if(hero.dataset.cardLayout==='expanded')return group.classList.contains('beagu-report-facts-card')&&reference.parentElement===group&&hero.contains(el)&&hero.contains(group)&&a.width>0&&b.width>0&&a.left>=h.left-1&&a.right<=h.right+1&&b.left>=h.left-1&&b.right<=h.right+1&&(a.bottom<=b.top+2||(innerWidth>=900&&a.right<=b.left+2))&&f.bottom<=r.top+1;
        return group.classList.contains('beagu-report-facts-card')&&reference.parentElement===group&&(innerWidth>=1100
         ?Math.abs(a.width-h.width)<=2&&h.right<=a.left+2&&Math.abs(a.top-h.top)<=2&&b.width>0&&b.top>=Math.max(a.bottom,h.bottom)-2
         :mobileOrder);})(),
@@ -867,12 +871,14 @@ const server=http.createServer((req,res)=>{
      strictAssert.equal(await p.locator('.beagu-section-rail').count(),0,'yearly detail has no right contents guide');
      if(await p.locator('#reportSchoolBasics').getAttribute('data-card-layout')==='expanded'){
       strictAssert.equal(await p.locator('#beaguYearGraph').isVisible(),tier===2,'new graph retains the Lv2 gate');
-      strictAssert.equal(await p.locator('#reportBasicCard').isVisible(),true,'overview remains visible');
+      // v2.02.45 A안: 데스크탑 3열은 기본카드를 함께 보여 주고, 모바일은 ‘역대 설문’ 탭 하나만 보여 준다.
+      strictAssert.equal(await p.locator('#reportBasicCard').isVisible(),width>=1100,'overview stays visible in the desktop 3 columns; A1 mobile shows the history tab only');
       const dock=p.locator('#reportActionDock');
-      strictAssert.equal(await dock.locator('a:visible,button:visible').count(),width>768?8:4);
+      strictAssert.equal(await dock.locator('a:visible,button:visible').count(),width>768?9:5);
       strictAssert.ok(await dock.locator('a:visible,button:visible').evaluateAll(es=>es.every(e=>e.offsetWidth>=44&&e.offsetHeight>=44)));
      }
-     strictAssert.equal(await facilities.isVisible(),true);
+     // v2.02.45 A안 모바일은 ‘역대 설문’ 탭만 보이므로 한눈에 보는 학교(기본카드 열)는 데스크탑 3열에서만 함께 보인다.
+     strictAssert.equal(await facilities.isVisible(),width>=1100);
      strictAssert.equal(await p.locator('#reportYearLock').isVisible(),false);
      strictAssert.match(await p.locator('#accessTag').textContent(),new RegExp('Lv\\.'+tier+' 인증된 승인 통계'),'Lv'+tier+' no auth reset');
      strictAssert.equal(await p.locator('#tier'+tier+'[aria-pressed="true"][data-locked="false"]').isVisible(),true,'Lv'+tier+' visible verified level after navigation');
@@ -882,16 +888,24 @@ const server=http.createServer((req,res)=>{
      }
      const years=p.locator('#historyYears > details');
      strictAssert.deepEqual(await years.evaluateAll(nodes=>nodes.map(n=>n.dataset.year)),['2026','2025','2024','2023']);
+     // v2.02.45 A안 연도 탭: 닫힌 연도는 화면에서 숨겨지므로(탭 모델) 연도 탭 버튼으로 그 연도를 연다.
      for(const y of [2025,2026]){
        const row=p.locator('#historyYears > details[data-year="'+y+'"]');
-       if(!await row.evaluate(el=>el.open))await row.locator('summary').first().click();
+       if(!await row.evaluate(el=>el.open)){
+         const yearTab=p.locator('#reportA1YearTabs button[data-a1-year="'+y+'"]');
+         if(await yearTab.count())await yearTab.click();else await row.locator('summary').first().click();
+       }
        await row.locator('.report-body').waitFor({state:'visible'});
        strictAssert.match(await row.locator('.eyebrow').first().innerText(),new RegExp(String(y)));
      }
-     strictAssert.equal(await p.locator('#historyYears > details[open] > .report-body').count(),2);
+     // A안 연도 탭은 한 번에 한 연도만 연다(마지막 선택 2026).
+     strictAssert.equal(await p.locator('#historyYears > details[open] > .report-body').count(),1);
      strictAssert.ok(!(await p.locator('#approvedSummary-2025').textContent()).includes('교감 수'));
      for(let i=0;i<2;i++)await years.first().locator('summary').first().click();
-     strictAssert.equal(await p.locator('#historyYears > details[open] > .report-body').count(),2);
+     // A안 토글 가드(toggle 이벤트)가 활성 연도 탭을 다시 펼치므로, 이벤트 처리 뒤 상태를 확인한다.
+     await p.waitForFunction(()=>{const d=document.querySelector('#historyYears > details[data-year="2026"]');return !!d&&d.open;},null,{timeout:5000}).catch(()=>{});
+     strictAssert.equal(await p.locator('#historyYears > details[open] > .report-body').count(),1);
+     strictAssert.equal(await p.locator('#historyYears > details[open]').getAttribute('data-year'),'2026','A1 active year tab body survives summary clicks');
      strictAssert.equal(navigationRequests,0,'section jumps do not request school data again');
      strictAssert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'authenticated detail viewport overflow');
      if(tier===1)strictAssert.equal(referenceRequests,0,'Lv1 must never request protected reference values');

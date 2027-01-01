@@ -258,14 +258,17 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   const reads=detailRequests.slice(before);
   assert.ok(reads.some(x=>x.body.scope==='latest'),'initial result uses latest scope');
   assert.equal(reads.some(x=>!x.body.scope||x.body.scope==='full'),false,'initial result does not duplicate a full-school read');
-  assert.equal(comparisonRequested,false,'historical comparisons wait until the history panel is used');
-  // Arm the observer before opening: an already selected historical year may
-  // load immediately when the panel becomes visible.
-  const historyResponse=page.waitForResponse(response=>response.url().endsWith('/beagu-level-api')&&response.request().postDataJSON()?.action==='survey_comparisons'&&response.request().postDataJSON()?.year===2025);
+  // v2.02.45 A안: Lv.1 이상 첫 렌더에서 가운데 ‘3기준·8분야’ 열의 2025년 분야별 지수 그림을 만들며 2025 비교자료(survey_comparisons)를 권한 있는 세션에서 미리 한 번 읽는다(요청 자체가 Lv.1 이상에서만 일어난다).
+  assert.equal(comparisonRequested,true,'authorized first render loads the 2025 comparisons used by the measures column');
+  // A안: 닫힌 연도는 화면에서 숨겨지므로(연도 탭) 2025년을 연도 탭으로 연다. 탭이 없으면 기존 summary 클릭.
+  // A안 탭 전환은 rAF 뒤에 반영되므로, 둘 중 보이는 쪽이 나타날 때까지 기다렸다가 누른다.
   await page.locator('#reportDockHistory').click();
-  await page.locator('#historyYears [data-year="2025"] > summary').click();
-  await historyResponse;
-  assert.equal(comparisonRequested,true,'choosing a historical year still loads its comparisons');
+  await page.waitForFunction(()=>{const visible=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none';return visible(document.querySelector('#reportA1YearTabs button[data-a1-year="2025"]'))||visible(document.querySelector('#historyYears [data-year="2025"] > summary'));},null,{timeout:5000});
+  const historicalYearTab=page.locator('#reportA1YearTabs button[data-a1-year="2025"]');
+  if(await historicalYearTab.isVisible())await historicalYearTab.click();
+  else await page.locator('#historyYears [data-year="2025"] > summary').click();
+  await page.waitForFunction(()=>document.querySelector('#historyYears [data-year="2025"]')?.open===true);
+  assert.equal(comparisonRequested,true,'choosing a historical year keeps its comparisons loaded');
   assert.equal(await page.locator('#mainContent').isVisible(),true);
   assert.equal(await page.locator('.school-detail[data-loaded="1"]').count(),0);
  }

@@ -516,6 +516,7 @@ body.beagu-page-report .approved-summary .d50 .beagu-domain-track{display:block;
 body.beagu-page-report .approved-summary .d50-row p{font-size:13px;line-height:1.55;color:#364d6b;padding:9px 11px;background:#f5f8fd;margin:0 0 9px;border-radius:6px;word-break:keep-all}
 body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-top:1px solid #e0e7f1;font-size:12px}
 </style>
+<link rel="stylesheet" href="styles/beagu-report-a1-layout-v1.css?v=20270101-report3c1">
 <link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2"></head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -3193,8 +3194,8 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     if(!panel?.body)return;
     withinYear(panel,renderYearBody);
   }
-  function openYear(panel){
-    if(!panel.box.open||panel.body||state.tier<1||yearPanels.get(panel.year)!==panel)return;
+  function buildYearBody(panel){
+    if(panel.body||state.tier<1||yearPanels.get(panel.year)!==panel)return;
     const year=panel.year,body=$('reportSurvey').cloneNode(true);
     panel.body=body;body.removeAttribute("inert");body.hidden=false;body.style.display='';
     for(const node of [body,...body.querySelectorAll('[id]')]){
@@ -3206,11 +3207,15 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       state.q=e.target.value.trim().toLocaleLowerCase('ko-KR');renderSections();
     }));
     panel.box.append(body);
-    if(!state.demo){
-      const url=new URL(location.href);url.searchParams.set('year',String(year));history.replaceState(history.state,'',url);
-    }
     void fetchHistoricalGeography(year);
     refreshYear(year);
+  }
+  function openYear(panel){
+    if(!panel.box.open||panel.body||state.tier<1||yearPanels.get(panel.year)!==panel)return;
+    buildYearBody(panel);
+    if(!state.demo){
+      const url=new URL(location.href);url.searchParams.set('year',String(panel.year));history.replaceState(history.state,'',url);
+    }
   }
   function renderYearGrid(){
     const host=$('historyYears');
@@ -3833,6 +3838,37 @@ function r8EditionLines(selection,receivedAt){
     }catch(_){status.textContent='복사하지 못했습니다. 현재 인증 상태와 자료 조회, 클립보드 권한을 확인한 뒤 다시 시도해 주세요.';}
     finally{delete button.dataset.copyBusy;button.disabled=!counselorAllowed();}
   });
+  // v20270101-report-a1: A안 1단계 레이아웃 모듈(js/beagu-report-a1-layout-v1.js)이 쓰는 창구.
+  // 화면 배치만 돕는다. 권한·레벨 잠금·수치·실DB 조회는 기존 함수와 서버 검증을 그대로 따른다.
+  window.BeaguReportA1Bridge=Object.freeze({
+    state:()=>({tier:state.tier,demo:state.demo,selected:state.selected,
+      schoolId:String(state.school?.school_id||''),latestLoading:state.latestLoading,
+      yearLookupError:state.yearLookupError,historyStatus:state.historyStatus,
+      kr3x8:!!state.kr3x8,domains26:!!state.domains26}),
+    prepare(){
+      if(!state.school||state.tier<1)return false;
+      $('mainContent').dataset.historyOpen='true';
+      renderYearGrid();
+      return true;
+    },
+    refresh(){
+      if(!state.school||state.tier<1)return false;
+      $('mainContent').dataset.historyOpen='true';
+      renderYearGrid();
+      return true;
+    },
+    ensureYear(year,opts){
+      const panel=yearPanels.get(year);
+      if(!panel||state.tier<1)return null;
+      const open=!!(opts&&opts.open),url=!!(opts&&opts.url),created=!panel.body;
+      if(open&&!panel.box.open)panel.box.open=true;
+      if(created)buildYearBody(panel);
+      if(created&&url&&!state.demo){
+        const u=new URL(location.href);u.searchParams.set('year',String(year));history.replaceState(history.state,'',u);
+      }
+      return panel.body||null;
+    }
+  });
   initialize().catch(e=>{console.error(e);$('searchHelp').textContent='화면 초기화 중 오류가 발생했습니다.'});
 })();
 
@@ -3845,5 +3881,6 @@ function r8EditionLines(selection,receivedAt){
 <script defer src="js/beagu-bolly-widget-v1.js?v=20270101-bollyfold1"></script>
 <script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>
 <script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>
+<script defer src="js/beagu-report-a1-layout-v1.js?v=20270101-report3c1"></script>
 </body>
 </html>
