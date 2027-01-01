@@ -74,10 +74,11 @@ async function bolly(browser, width) {
   const shot = async (name) => { if (!SHOTS) return; await fs.mkdir(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
 
   await page.goto(origin + '/teacher-bolly-toss.html');
+  // 2027-01-01 입장 통일: 게임 전 화면에서 학교 없이 연습하기로 바로 시작한다(자동 팝업 없음).
+  await page.waitForSelector('#teacher-bolly-toss-protected:not([hidden]) #btfStart:not([hidden])', { timeout: 15000 });
+  await page.waitForSelector('#btfStart #btfSchoolPicker.arcade-school-picker .arcade-school-input', { timeout: 8000 });
+  await page.locator('#btfStartPractice').click();
   await page.waitForSelector('#teacher-bolly-toss-protected:not([hidden]) .toss-arena', { timeout: 15000 });
-  await page.waitForSelector('#btfSchoolDlg[open]', { timeout: 6000 });
-  await page.locator('#btfSchoolDlg .btf-sheet-head button').click();
-  await page.waitForSelector('#btfSchoolDlg', { state: 'hidden' });
   await sleep(300);
 
   const layout = await page.evaluate(() => {

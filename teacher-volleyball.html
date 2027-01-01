@@ -146,6 +146,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
 <link rel="stylesheet" href="styles/arcade-fullscreen-v1.css?v=11116-contain">
 <link rel="stylesheet" href="styles/arcade-scroll-rail-v1.css?v=20261120-rightscroll1">
 <link rel="stylesheet" href="styles/arcade-school-picker-v1.css?v=20261218-entry1">
+<link rel="stylesheet" href="styles/arcade-game-entry-v1.css?v=20270101-gameentry1">
 <link rel="stylesheet" href="styles/beagu-ui-refresh-v2.css?v=20261118-compare5">
 <script>if(window.self!==window.top)document.documentElement.classList.add("beagu-embedded");</script>
 <link rel="stylesheet" href="styles/beagu-site-header-v1.css?v=nav-53c73ce46ea7">
@@ -248,6 +249,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
 <script src="js/arcade-leaderboard-v1.js?v=20261227-v202228o"></script>
 <script src="js/volley-match-bonus-v1.js?v=11115-deuce"></script>
 <script src="js/arcade-school-picker-v1.js?v=20261218-entry1"></script>
+<script src="js/arcade-game-entry-v1.js?v=20270101-gameentry1"></script>
 <script src="js/arcade-fullscreen-v1.js?v=11112-wide"></script>
 <script src="js/arcade-scroll-rail-v1.js?v=140"></script>
 <script src="js/arcade-play-lock-v1.js?v=140"></script>
@@ -736,18 +738,23 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     resultView.setVisible(state.phase==="finished");
     schoolChooseButton.hidden=!isReady;
     readyTitle.textContent=chosen?.eligible?chosen.school_name:chosen?"조사 참여 필요":"선생님배구 1.0";
-    readyDetail.textContent=chosen?.eligible?(diffName[chosen.difficulty]||"")+" · 준비 완료":
-      chosen?"2026 배구지수 조사 참여 후 시작할 수 있습니다.":"";
+    const entry=window.ArcadeGameEntry;
+    readyDetail.textContent=entry?entry.detail(chosen):
+      (chosen?.eligible?(diffName[chosen.difficulty]||"")+" · 준비 완료":
+      chosen?"2026년 조사 참여 후 시작 가능":"게임 난이도는 고른 학교가 정합니다.");
     readyDetail.hidden=!readyDetail.textContent;
-    schoolChooseButton.textContent=chosen?.eligible?"▶ 이 학교로 시작하기":chosen?"🏫 다른 학교 검색":"🏫 학교 선택하기";
-    schoolChooseButton.setAttribute("aria-label",chosen?.eligible?"선택한 학교로 게임 시작하기":"학교 선택하기");
+    if(entry)entry.applyButton(schoolChooseButton,chosen);
+    else{
+      schoolChooseButton.textContent=chosen?.eligible?"▶ 이 학교로 시작":chosen?"🏫 다른 학교 검색":"🏫 학교 선택하기";
+      schoolChooseButton.setAttribute("aria-label",chosen?.eligible?"선택한 학교로 게임 시작":"학교 선택하기");
+    }
     scoreP.textContent = state.leftScore+" / "+matchTarget(state.leftScore,state.rightScore);
     scoreC.textContent = state.rightScore+" / "+matchTarget(state.leftScore,state.rightScore);
     document.getElementById("volley-fullscreen-my-score").textContent=String(state.leftScore);
     document.getElementById("volley-fullscreen-cpu-score").textContent=String(state.rightScore);
 
     updateScoreProgress();
-    startButton.textContent = state.phase === "starting" ? "⏳ 학교 확인 중" : state.phase === "finished" ? "↻ 다시 하기" : state.phase === "ready" ? "▶ 시작" : "⏹ 여기까지 기록";
+    startButton.textContent = state.phase === "starting" ? "⏳ 학교 확인 중" : state.phase === "finished" ? "↻ 다시 하기" : state.phase === "ready" ? (entry?entry.primaryLabel(chosen):"▶ 이 학교로 시작") : "⏹ 여기까지 기록";
     startButton.disabled = state.phase === "starting" ||
       ((state.phase === "ready" || state.phase === "finished") && schoolPicker.get()?.eligible !== true);
     pauseButton.hidden = !["playing","point","paused"].includes(state.phase);

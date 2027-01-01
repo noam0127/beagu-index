@@ -20,8 +20,9 @@
 <link rel="stylesheet" href="styles/beagu-clean-v1.css?v=130">
 <link rel="stylesheet" href="styles/beagu-light-touch-v1111.css?v=1110-court">
 <link rel="stylesheet" href="styles/beagu-bolly-toss-v1.css?v=20261228-v202231c">
-<link rel="stylesheet" href="styles/beagu-bolly-toss-full-v1.css?v=20270101-gamefun1">
+<link rel="stylesheet" href="styles/beagu-bolly-toss-full-v1.css?v=20270101-gameentry1">
 <link rel="stylesheet" href="styles/arcade-school-picker-v1.css?v=20261218-entry1">
+<link rel="stylesheet" href="styles/arcade-game-entry-v1.css?v=20270101-gameentry1">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
 <script defer src="js/beagu-pocket-court-v2.js?v=20261227-v202228l"></script>
 <link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=20261226-v202220">
@@ -60,6 +61,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
   </form>
 </section>
 <main id="teacher-bolly-toss-protected" class="bolly-toss-shell btf" hidden>
+  <section id="btfStart" class="btf-start" aria-labelledby="btfStartTitle">
+    <div class="btf-start-card">
+      <h1 id="btfStartTitle">🏐 볼리 토스</h1>
+      <p class="btf-start-lead">떨어지는 볼리를 쳐서 계속 띄워요.</p>
+      <div id="btfStartPickerHome"><section id="btfSchoolPicker" aria-label="학교 선택"></section></div>
+      <p id="btfStartDetail" class="arcade-entry-detail" role="status">게임 난이도는 고른 학교가 정합니다.</p>
+      <button type="button" id="btfStartBtn" class="btf-start-btn">🏫 학교 선택하기</button>
+      <button type="button" id="btfStartPractice" class="btf-start-practice">🏫 학교 없이 연습하기</button>
+    </div>
+  </section>
+  <div id="btfGame" class="btf-game" hidden>
   <header class="btf-bar">
     <a class="btf-ico" href="games.html" aria-label="플레이로 돌아가기">←</a>
     <span class="btf-hud" aria-live="off"><span class="btf-time"><b id="btfTime">0.0</b><i>초</i></span><span class="btf-hits"><span aria-hidden="true">🏐</span><b id="btfHits">0</b></span></span>
@@ -70,10 +82,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
     <button type="button" class="btf-ico" id="btfRestart" aria-label="다시 하기">↻</button>
   </header>
   <div id="teacher-bolly-toss-mount" class="bolly-toss-mount btf-mount"></div>
+  </div>
 </main>
 <dialog id="btfSchoolDlg" class="btf-dlg" aria-label="학교 선택">
   <div class="btf-sheet-head"><h2>🏫 학교 선택</h2><button type="button" aria-label="닫기" onclick="this.closest('dialog').close()">✕</button></div>
-  <section id="btfSchoolPicker" aria-label="학교 선택"></section>
+  <div id="btfSchoolMount" class="btf-school-mount"></div>
   <p class="btf-school-note" id="btfSchoolNote">학교를 고르면 기록이 순위표에 쌓여요</p>
 </dialog>
 <dialog id="btfDiffDlg" class="btf-dlg" aria-label="난이도">
@@ -126,8 +139,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
 <script src="js/beagu-bolly-skins-v1.js?v=20261231-v202243"></script>
 <script src="js/beagu-bolly-skin-v1.js?v=20270101-gamefun1"></script>
 <script src="js/beagu-bolly-toss-v1.js?v=20270101-gamefun1"></script>
-<script src="js/beagu-bolly-toss-full-v1.js?v=20270101-gamefun1"></script>
+<script src="js/beagu-bolly-toss-full-v1.js?v=20270101-gameentry1"></script>
 <script defer src="js/arcade-school-picker-v1.js?v=20261218-entry1"></script>
+<script defer src="js/arcade-game-entry-v1.js?v=20270101-gameentry1"></script>
 <script defer src="js/beagu-game-lv2-gate-v1.js?v=20261227-v202230d"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>

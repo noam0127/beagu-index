@@ -34,8 +34,8 @@ const bridge = read('js/beagu-bolly-skin-v1.js');
 
 // ── A1. 학교명 선택 첫 팝업 ─────────────────────────────────────────────────────
 check('A1 페이지: 학교 선택 시트에 안내 한 줄 · 공용 학교 선택기', page.includes('<dialog id="btfSchoolDlg"') && page.includes('<p class="btf-school-note" id="btfSchoolNote">학교를 고르면 기록이 순위표에 쌓여요</p>'));
-check('A1 모듈: 게이트 해제(unlocked) 때 시작 뒤 학교 첫 팝업 예약', /if \(unlocked\) \{[\s\S]*?start\(\);\s*window\.setTimeout\(\(\) => openSchoolFirst\(0\), 260\);/.test(full));
-check('A1 모듈: ?school_id=·탭 세션에 저장된 학교가 있으면 팝업을 띄우지 않는다', full.includes('function hasSavedSchool() {') && full.includes('beagu-arcade-school-id') && full.includes('if (saved) {') && full.includes('openDialog(schoolDlg);'));
+check('A1 모듈: 게이트 해제(unlocked) 때 자동 시작·자동 팝업 대신 게임 전 화면(showStart)을 보여 준다', /if \(unlocked\) \{[\s\S]*?showStart\(\);/.test(full) && !full.includes('openSchoolFirst'));
+check('A1 모듈: 저장된 학교(?school_id=·탭 세션)는 공용 선택기가 복원해 시작 버튼·안내를 바로 켠다', full.includes('picker.onChange = (next) => {') && full.includes('onSchoolChange(next);') && full.includes('paintStart();') && full.includes('function paintStart() {') && full.includes('window.ArcadeGameEntry'));
 check('A1 모듈: 고르지 않고 닫으면 한 번만 「학교를 고르면 기록이 순위표에 쌓여요」 안내', full.includes('schoolDlg.addEventListener("close", () => {') && full.includes('if (schoolDismissToastShown) return;') && full.includes('notify("학교를 고르면 기록이 순위표에 쌓여요");'));
 check('A1 CSS: 첫 팝업 안내 한 줄 스타일', fullCss.includes('.btf-school-note {') && fullCss.includes('text-align: center;'));
 

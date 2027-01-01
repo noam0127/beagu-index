@@ -2,7 +2,8 @@
 <html lang="ko" data-beagu-theme="light" data-beagu-theme-preference="light" data-court-layout="arcade"><head><meta name="color-scheme" content="only light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>선생님 배구 · 1:1 대결</title>
 <link rel="stylesheet" href="styles/arcade-school-picker-v1.css?v=20261218-entry1">
-<link rel="stylesheet" href="styles/volleyball-duel-v1.css?v=13209-queue">
+<link rel="stylesheet" href="styles/arcade-game-entry-v1.css?v=20270101-gameentry1">
+<link rel="stylesheet" href="styles/volleyball-duel-v1.css?v=20270101-gameentry1">
 <link rel="stylesheet" href="styles/beagu-site-header-v1.css?v=nav-53c73ce46ea7">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
 <script defer src="js/beagu-pocket-court-v2.js?v=20261227-v202228l"></script>
@@ -19,7 +20,7 @@
 <h1>🏐 선생님 배구</h1>
 <section id="duel-unavailable" class="duel-card" role="status">대결 대기실을 연결하고 있습니다. 기다리는 동안 컴퓨터와 경기할 수 있습니다. <a href="teacher-volleyball.html">💻 컴퓨터와 대결</a></section>
 <div id="duel-surface" hidden>
-<div id="school-picker-home"><section id="arcade-school-picker" aria-label="학교 선택"></section></div>
+<div id="school-picker-home"><section id="arcade-school-picker" aria-label="학교 선택"></section><div id="duel-start-panel" class="duel-start-panel"><p id="duel-start-detail" class="arcade-entry-detail" role="status">게임 난이도는 고른 학교가 정합니다.</p><button type="button" id="duel-start-btn" class="duel-start-btn">🏫 학교 선택하기</button></div></div>
 <section id="lobby" class="duel-card" aria-label="대결 상대 선택"></section>
 <div class="scoreboard"><div class="team"><span id="name-a">내 학교</span><strong id="score-a">0 / 25</strong></div><div class="center-label">VS</div><div class="team right"><span id="name-b">상대 학교</span><strong id="score-b">0 / 25</strong></div></div>
 <div id="court" class="court"><canvas id="game" width="900" height="500" tabindex="0" role="img" aria-label="선생님 배구 경기장"></canvas>
@@ -32,8 +33,9 @@
 <script src="js/supabase-config.js"></script>
 <script src="js/arcade-leaderboard-v1.js?v=20261227-v202228o"></script>
 <script src="js/arcade-school-picker-v1.js?v=20261218-entry1"></script>
+<script src="js/arcade-game-entry-v1.js?v=20270101-gameentry1"></script>
 <script src="js/volley-touch-v1.js?v=11111"></script>
-<script type="module" src="js/volleyball-pvp/boot.mjs?v=indischool-lounge1"></script>
+<script type="module" src="js/volleyball-pvp/boot.mjs?v=20270101-gameentry1"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
 <script defer src="js/beagu-bolly-widget-v1.js?v=20270101-bollyfold1"></script>

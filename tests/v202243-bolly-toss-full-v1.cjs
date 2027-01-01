@@ -20,6 +20,7 @@ const check = (name, cond, detail) => { assert.ok(cond, name + (detail !== undef
 
 const KEY = '20270101-gamefun1';
 const UI_KEY = '20270101-gamefun1';
+const ENTRY_KEY = '20270101-gameentry1';
 const page = read('teacher-bolly-toss.html');
 const engine = read('js/beagu-bolly-toss-v1.js');
 const full = read('js/beagu-bolly-toss-full-v1.js');
@@ -32,7 +33,7 @@ const hist = read('arcade-history.html');
 const histJs = read('js/arcade-history-v1.js');
 
 // ── 1. 페이지 계약 ────────────────────────────────────────────────────────────
-check('페이지: 풀세트 CSS·모듈 새 키 ' + UI_KEY + ' · 엔진 키 ' + KEY + ' · 스킨 연결 스크립트', page.includes('styles/beagu-bolly-toss-full-v1.css?v=' + UI_KEY) && page.includes('js/beagu-bolly-toss-full-v1.js?v=' + UI_KEY) && page.includes('js/beagu-bolly-toss-v1.js?v=' + KEY) && page.includes('js/beagu-bolly-skin-v1.js?v=' + UI_KEY) && page.includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c'));
+check('페이지: 풀세트 CSS·모듈 새 키 ' + ENTRY_KEY + ' · 엔진 키 ' + KEY + ' · 스킨 연결 스크립트', page.includes('styles/beagu-bolly-toss-full-v1.css?v=' + ENTRY_KEY) && page.includes('js/beagu-bolly-toss-full-v1.js?v=' + ENTRY_KEY) && page.includes('js/beagu-bolly-toss-v1.js?v=' + KEY) && page.includes('js/beagu-bolly-skin-v1.js?v=' + UI_KEY) && page.includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c'));
 check('페이지: 학교 선택 첫 팝업 안내 한 줄', page.includes('<p class="btf-school-note" id="btfSchoolNote">학교를 고르면 기록이 순위표에 쌓여요</p>'));
 check('페이지: 다른 게임과 같은 공용 학교 선택기·Lv.2 게이트', page.includes('styles/arcade-school-picker-v1.css?v=20261218-entry1') && page.includes('js/arcade-school-picker-v1.js?v=20261218-entry1') && page.includes('js/beagu-game-lv2-gate-v1.js?v=20261227-v202230d') && page.includes('<section id="btfSchoolPicker" aria-label="학교 선택"></section>'));
 check('페이지: 한 줄 HUD — 시간·토스·🏆·난이도·🏫·↻', ['id="btfTime"', 'id="btfHits"', 'id="btfBest"', 'id="btfDiffBtn"', 'id="btfSchoolBtn"', 'id="btfSchoolName"', 'id="btfRestart"'].every((s) => page.includes(s)));
@@ -215,7 +216,8 @@ check('모듈: 공용 학교 선택기 ArcadeSchoolPicker 를 시트 안에 쓴�
 check('모듈: 서버는 초안 — school_rank_snapshot 의 categories.bollyToss 로 지원 여부만 확인(모르는 서버엔 400 요청 없음)', full.includes('async function serverSupportsBollyToss() {') && full.includes('data.categories.bollyToss') && full.includes('if (remoteReady)') === false && full.includes('if (!remoteReady || !school || !/^[A-Z0-9]{7}$/.test(String(school.school_id || ""))) return false;'));
 check('모듈: 한 판 종료 → 점수 저장 · 트로피 토스트 · 종료 화면 · 서버 제출은 지원할 때만', full.includes('function handleLose() {') && full.includes('recordScore({ school_id: school.school_id, school_name: school.school_name, difficulty, hits, seconds, saves, at });') && full.includes('const fresh = awardTrophies({ hits, seconds, saves, difficulty, schoolRank });') && full.includes('void submitRemote(school, difficulty, { hits, seconds, saves });') && full.includes('showEnd({ hits, isRecord, isFirst, fresh, bestCombo, perfects, prevHits });'));
 check('모듈: 게이트 이벤트 — unlocked 일 때만 시작, 아니면 정지', full.includes('window.addEventListener("beagu:bolly-toss-gate", (event) => {') && full.includes('const unlocked = !!(event && event.detail && event.detail.unlocked);') && full.includes('if (unlocked) {') && full.includes('} else {') && full.includes('stop();'));
-check('모듈: 첫 팝업 — 게이트 해제 뒤 학교 선택 시트를 먼저 띄우고, 저장된 학교가 있으면 띄우지 않는다', full.includes('function openSchoolFirst(attempt) {') && full.includes('window.setTimeout(() => openSchoolFirst(0), 260);') && full.includes('function hasSavedSchool() {') && full.includes('beagu-arcade-school-id') && full.includes('openDialog(schoolDlg);'));
+check('모듈: 게임 전 화면 — 인라인 학교 선택기 → 「▶ 이 학교로 시작」·「🏫 학교 없이 연습하기」, 자동 첫 팝업 없음', full.includes('function showStart() {') && full.includes('function beginFromStart(withSchool) {') && full.includes('function paintStart() {') && full.includes('window.ArcadeGameEntry') && full.includes('function movePickerTo(target) {') && !full.includes('openSchoolFirst') && page.includes('id="btfStart"') && page.includes('<section id="btfSchoolPicker" aria-label="학교 선택"></section>') && page.includes('id="btfStartBtn"') && page.includes('id="btfStartPractice"') && page.includes('id="btfStartDetail"'));
+check('페이지: 게임 전 화면과 게임 화면 분리(#btfGame) · 시작 안내 한 줄', page.includes('<div id="btfGame" class="btf-game" hidden>') && page.includes('떨어지는 볼리를 쳐서 계속 띄워요.') && page.includes('게임 난이도는 고른 학교가 정합니다.'));
 check('모듈: 학교를 고르지 않고 닫으면 「학교를 고르면 기록이 순위표에 쌓여요」 한 번 안내 · 고르면 바로 시작 흐름', full.includes('schoolDlg.addEventListener("close", () => {') && full.includes('notify("학교를 고르면 기록이 순위표에 쌓여요");') && full.includes('schoolDismissToastShown = true;'));
 check('모듈: 스킨이 바뀌면 첫 타격 전인 판은 새 스킨 볼리로 다시 그린다', full.includes('window.addEventListener("beagu:bolly-skin-change", () => {') && full.includes('st.state === "ready" && (st.hits | 0) === 0) restartGame();'));
 

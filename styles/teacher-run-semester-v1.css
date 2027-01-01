@@ -8,13 +8,25 @@
   box-shadow:0 3px 0 #070d2a;
   font-weight:900;
 }
-#choices.arcade-school-action-row > #classic-entry {gap:2px}
-#choices.arcade-school-action-row > #classic-entry small {
-  order:-1;
-  color:#fff;
-  font-size:13px;
-  font-weight:850;
+/* 시작 화면의 작은 보조 링크 — 기존 티쳐런은 주 시작 버튼 아래에 둔다. */
+
+#choices.arcade-school-action-row > .term-entry small { color:#fff3c4; }
+#choices.arcade-school-action-row > #classic-entry {
+  grid-column:1 / -1;
+  grid-row:auto;
+  gap:0;
+  min-height:44px;
+  padding:8px 10px;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+  color:#d6e6ff;
+  font-size:12px;
+  font-weight:750;
+  text-decoration:underline;
+  text-underline-offset:2px;
 }
+#choices.arcade-school-action-row > #classic-entry:hover { color:#fff; background:rgba(255,255,255,.06); }
 #choices.arcade-school-action-row > .term-teaser {
   grid-column:1 / -1;
   text-align:center;

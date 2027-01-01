@@ -16,6 +16,7 @@ let passed = 0;
 const check = (name, cond, detail) => { assert.ok(cond, name + (detail !== undefined ? ' — ' + JSON.stringify(detail).slice(0, 400) : '')); passed += 1; };
 
 const KEY = '20270101-gamefun1';
+const ENTRY_KEY = '20270101-gameentry1';
 const htmlTeacher = read('teacher-run.html');
 const htmlPreview = read('teacher-run-4-preview.html');
 const engineStars = read('js/teacher-run-semester-v1.js');
@@ -30,10 +31,13 @@ const cssTossFull = read('styles/beagu-bolly-toss-full-v1.css');
 
 // ── 1. 캐시 키 ────────────────────────────────────────────────────────────────
 check('별빛교직: teacher-run.html·preview 새 키(스크립트 4 + CSS) · 옛 키 10-grieg 없음',
-  [htmlTeacher, htmlPreview].every((h) => ['teacher-run-cast-v2.js', 'teacher-run-semester-v1.js', 'teacher-run-stars-v1.js', 'teacher-run-semester-ui-v1.js'].every((f) => h.includes(f + '?v=' + KEY)) && h.includes('styles/teacher-run-semester-v1.css?v=' + KEY) && !h.includes('10-grieg')));
+  [htmlTeacher, htmlPreview].every((h) => ['teacher-run-cast-v2.js', 'teacher-run-semester-v1.js', 'teacher-run-stars-v1.js', 'teacher-run-semester-ui-v1.js'].every((f) => h.includes(f + '?v=' + KEY)) && h.includes('styles/teacher-run-semester-v1.css?v=' + ENTRY_KEY) && !h.includes('10-grieg')));
+check('입장 통일: 세 게임 공용 시작 문구 자산·학교 선택기(그대로)',
+  [htmlTeacher, htmlPreview, htmlToss, read('teacher-volleyball.html'), read('teacher-volleyball-duel.html')].every((h) => h.includes('js/arcade-game-entry-v1.js?v=' + ENTRY_KEY) && h.includes('styles/arcade-game-entry-v1.css?v=' + ENTRY_KEY) && h.includes('js/arcade-school-picker-v1.js?v=20261218-entry1')) &&
+  read('js/arcade-game-entry-v1.js').includes('start:"▶ 이 학교로 시작"') && read('js/arcade-game-entry-v1.js').includes('needSurvey:"2026년 조사 참여 후 시작 가능"'));
 check('볼리 토스: 페이지 엔진·풀세트·스킨 새 키 · 옛 키 없음',
-  htmlToss.includes('js/beagu-bolly-toss-v1.js?v=' + KEY) && htmlToss.includes('js/beagu-bolly-toss-full-v1.js?v=' + KEY) &&
-  htmlToss.includes('styles/beagu-bolly-toss-full-v1.css?v=' + KEY) && htmlToss.includes('js/beagu-bolly-skin-v1.js?v=' + KEY) &&
+  htmlToss.includes('js/beagu-bolly-toss-v1.js?v=' + KEY) && htmlToss.includes('js/beagu-bolly-toss-full-v1.js?v=' + ENTRY_KEY) &&
+  htmlToss.includes('styles/beagu-bolly-toss-full-v1.css?v=' + ENTRY_KEY) && htmlToss.includes('js/beagu-bolly-skin-v1.js?v=' + KEY) &&
   !htmlToss.includes('20261231-btfull1') && !htmlToss.includes('20270101-bt1'));
 check('볼리 토스 엔진 키: index·school-qa·위젯 로더 동일', ['index.html', 'school-qa.html'].every((p) => read(p).includes('js/beagu-bolly-toss-v1.js?v=' + KEY)) && read('js/beagu-bolly-widget-v1.js').includes('/js/beagu-bolly-toss-v1.js?v=' + KEY));
 
