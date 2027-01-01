@@ -24,7 +24,8 @@ const KEY = '20261230-v202238p';
   check('#98 store: 누적 배구공 안내 문단 삭제', !store.includes('레벨은 누적 획득 배구공') && !store.includes('구매한 디자인은 이 회원번호에 저장되고') && !store.includes('beagu-store-economy'));
   const honor = read('honor-hall.html');
   check('#99 honor-hall: 대한민국 집단 배지 상자 삭제', !honor.includes('honor-collective-national') && !honor.includes('대한민국 명단 펼쳐보기'));
-  check('#99 honor-hall: 지역·교육지원청 상자는 유지', honor.includes('id="honor-collective-province"') && honor.includes('id="honor-collective-office"'));
+  // v20270101 명예의 전당 정리: 지역·교육지원청은 region-honor-hall.html 탭으로 옮겼다.
+  check('#99 honor-hall: 지역·교육지원청 상자는 지역 명예의 전당 탭으로 이동', !honor.includes('id="honor-collective-province"') && !honor.includes('id="honor-collective-office"') && read('region-honor-hall.html').includes('data-region-honor-tab="office"'));
   const survey = read('survey.html');
   check('#101 survey: 포인트·단계 안내 details 삭제', !survey.includes('beaguSelfSurveyPointsDetails') && !survey.includes('포인트·단계 안내 보기') && !survey.includes('beaguEconomyNotice'));
   check('#101 participate: 설문 시작 버튼은 유지', read('participate.html').includes('id="beaguSelfSurveyStart"'));

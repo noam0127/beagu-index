@@ -138,7 +138,7 @@ check('changed scripts parse', true);
   check('#114 honor explorer no scope summary', !honorJs.includes('scopeBadge') && !honorJs.includes('hex-scope-summary') && !honorJs.includes('mountScopeSummary'));
   check('#114 host order: nav → heading', honorJs.includes('host.append(nav,heading,status,el("h3","","역대참여율훈장"),mg,md,el("h3","","게임기록훈장")'));
   check('#114 honor hall page has no scope summary markup', !read('honor-hall.html').includes('hex-scope-summary'));
-  check('#114 explorer cache key i', read('honor-hall.html').includes(`js/beagu-honor-explorer-v1.js?v=${REV}`));
+  check('#114 explorer cache key i', read('honor-hall.html').includes('js/beagu-honor-explorer-v1.js?v=20270101-honor1'));
 }
 
 // ── 6. #1717 구독 잠금 표시 ─────────────────────────────────────────────────

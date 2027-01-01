@@ -11,34 +11,33 @@
 <script defer src="js/beagu-participation-auth-v2.js?v=20261230-v202238p"></script>
 <link rel="stylesheet" href="styles/beagu-game-medals-v12304.css?v=12312-r7"><link rel="stylesheet" href="styles/beagu-honor-v12311.css?v=20261215-season-r1"><link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
-<link rel="stylesheet" href="styles/beagu-region-honor-v1.css?v=20261228-v202233d">
-<link rel="stylesheet" href="styles/beagu-honor-explorer-v1.css?v=20261228-v202233d">
+<link rel="stylesheet" href="styles/beagu-region-honor-v1.css?v=20270101-honor1">
+<link rel="stylesheet" href="styles/beagu-honor-explorer-v1.css?v=20270101-honor1">
 <link rel="stylesheet" href="styles/beagu-first-participation-v1.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2"></head>
 <body class="beagu-ui-page beagu-page-honor"><header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">💬 기본대화</a><a href="home.html">🧭 둘러보기</a><a href="participate.html">📝 설문참여</a><a href="search.html">지역검색</a><a href="region-finder.html">지역찾기</a><a href="statistics.html">지역·학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="member-card.html">회원증</a><a href="store.html">스토어</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav><div class="beagu-level-state-container" aria-live="polite"><a id="beaguLevelState" class="beagu-level-state" data-level="checking" href="levels.html" aria-label="인증 상태 확인 중">확인 중</a></div></div></header><main class="honor-page" id="main-content">
 <section class="honor-hero"><strong>BAEGU INDEX · HALL OF HONOR</strong><h1>명예의 전당</h1><p>함께한 시간, 함께한 도전</p></section>
+<p class="honor-summary" id="honor-summary" role="status" aria-live="polite">공개 기록 확인 중…</p>
 <nav class="region-honor-tabs" aria-label="명예의 전당 범위"><a href="honor-hall.html" aria-current="page">학교</a><a data-region-honor-tab="province" href="region-honor-hall.html?scope=province">지역</a><a data-region-honor-tab="office" href="region-honor-hall.html?scope=office">교육지원청</a><a data-region-honor-tab="national" href="region-honor-hall.html?scope=national">대한민국</a></nav>
-<section class="honor-panel" id="honor-search-panel"><h2>학교·지역 명예의 전당 검색</h2></section>
+<section class="honor-panel" id="honor-search-panel"><h2>명예의 전당 검색</h2></section>
 <div id="honor-live" aria-live="polite"></div>
 <section class="honor-panel" id="honor-explorer"><h2>학교</h2></section>
-<section class="honor-panel" id="honor-collective-province"><h2>지역</h2><p class="honor-status" data-collective-placeholder>공개 참여 기록 확인 중…</p></section>
-<section class="honor-panel" id="honor-collective-office"><h2>교육지원청</h2><p class="honor-status" data-collective-placeholder>공개 참여 기록 확인 중…</p></section>
-<section class="honor-panel" id="honor-guide"><h2>훈장 도감</h2><p>학교 훈장과 개인 챌린지 훈장을 구분하여 안내합니다. 도감은 획득 조건 안내이며 실제 획득 여부를 뜻하지 않습니다.</p><div id="honor-item-guide"></div><noscript>도감 이미지를 보려면 JavaScript를 허용해 주세요.</noscript><a class="honor-action" href="challenge.html">개인 챌린지 확인하기</a><a class="honor-action" href="arcade-history.html">학교별 게임 기록</a></section>
+<section class="honor-panel" id="honor-guide"><details class="honor-guide-details"><summary class="honor-guide-summary"><span class="honor-guide-title">훈장 도감</span><span class="honor-guide-hint">학교 훈장 · 개인 챌린지 훈장 획득 조건</span><span class="honor-guide-chevron" aria-hidden="true">▾</span></summary><p class="honor-status">획득 조건 안내이며 실제 획득 여부를 뜻하지 않습니다.</p><div id="honor-item-guide"></div><noscript>도감 이미지를 보려면 JavaScript를 허용해 주세요.</noscript><a class="honor-action" href="challenge.html">개인 챌린지 확인하기</a><a class="honor-action" href="arcade-history.html">학교별 게임 기록</a></details></section>
 <footer>명예포인트는 참여 기록에 대한 감사 표시이며 배구지수, 학교의 우열, 교육의 질을 평가하지 않습니다. 비공개 조사 기록은 열람 권한 밖에서 표시하지 않습니다.</footer>
 <footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer>
 </main>
 <script src="js/beagu-first-participation-v1.js?v=20261215-season-r1"></script>
-<script src="js/beagu-game-medals-v12304.js?v=20261215-season-r1"></script><script src="js/beagu-honor-core-v12310.js?v=20261215-season-r1"></script>
+<script src="js/beagu-game-medals-v12304.js?v=20270101-honor1"></script><script src="js/beagu-honor-core-v12310.js?v=20270101-honor1"></script>
 <script src="js/beagu-honor-data-v12311.js?v=12311-approved1"></script>
 <script src="js/beagu-honor-return-v12311.js?v=12311"></script><script src="js/supabase-config.js?v=12312-r9"></script><script src="js/beagu-game-rank-reader-v12304.js?v=12304"></script>
 <script src="js/beagu-game-rank-snapshot-v12304.js?v=12304"></script>
 <script src="js/school-game-points-v1.js?v=12603-r6"></script>
 <script src="js/beagu-honor-ui-v12311.js?v=20261215-season-r1"></script><script defer src="js/beagu-honor-photo-v1290601.js?v=20261216-together-r1"></script>
 <script src="js/beagu-honor-compact-v12311.js?v=12603-r5"></script><script src="js/beagu-honor-hall-auth-v12311.js?v=hp20261207public"></script>
-<script src="js/challenge-clean-court-v12303.js?v=12603-r7"></script><script src="js/beagu-honor-item-guide-v12603.js?v=20261215-season-r1"></script>
+<script src="js/challenge-clean-court-v12303.js?v=12603-r7"></script><script src="js/beagu-honor-item-guide-v12603.js?v=20270101-honor1"></script>
 <script src="js/personal-discovery-v1.js?v=20261210-feed3"></script>
-<script src="js/beagu-region-honor-v1.js?v=20261228-v202233d"></script>
-<script src="js/beagu-honor-explorer-v1.js?v=20261228-v202233d"></script>
+<script src="js/beagu-region-honor-v1.js?v=20270101-honor1"></script>
+<script src="js/beagu-honor-explorer-v1.js?v=20270101-honor1"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
 <script defer src="js/beagu-bolly-widget-v1.js?v=20270101-bollyfold1"></script>

@@ -72,25 +72,32 @@ function boot(root,doc,m){
  const el=(tag,cls,label)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(label!==undefined)n.textContent=String(label);return n;};
  const button=(label,fn)=>{const b=el("button","hex-button",label);b.type="button";b.addEventListener("click",fn);return b;};
  const link=(label,s,kind)=>{const a=el("a","hex-button",label);a.href=m.href(s,kind);return a;};
- const fmt=n=>n.toLocaleString("ko-KR")+"개교",params=new URLSearchParams(root.location.search);
+ const fmt=n=>n.toLocaleString("ko-KR")+"개교",params=()=>new URLSearchParams(root.location.search);
  const mi=["🌱","📜","🥉","🥈","🥇"],ti=["👑","⏱️","🏐","🎮"];
+ const searchPanel=doc.getElementById("honor-search-panel")||host;
  const form=el("form","hex-search"),input=el("input");input.type="search";input.placeholder="학교·지역·교육지원청 검색";input.maxLength=100;input.autocomplete="off";input.setAttribute("aria-label","학교·지역·교육지원청 검색");input.setAttribute("aria-controls","hex-results");
  const results=el("div","hex-results");results.id="hex-results";results.setAttribute("aria-live","polite");
+ const hint=el("p","hex-search-hint","학교를 고르면 그 학교 훈장으로 바로 이동합니다.");
+ const mineHost=el("div","hex-mine");mineHost.hidden=true;
  const nav=el("nav","hex-nav");nav.setAttribute("aria-label","학교 명예의 전당 범위");
- // v2.02.28i #114: 가장 상단의 「대한민국 역대참여율훈장」 집단 요약 상자를 삭제했다.
  const heading=el("h3","","공개 학교 명부 확인 중"),status=el("p","honor-status","학교 명부 불러오는 중…");status.setAttribute("role","status");
  const mg=el("div","hex-grid"),md=el("div","hex-detail"),tg=el("div","hex-grid"),td=el("div","hex-detail");
  md.setAttribute("aria-live","polite");td.setAttribute("aria-live","polite");
  form.append(input,results);form.addEventListener("submit",e=>{e.preventDefault();results.querySelector("a")?.click();});
- (doc.getElementById("honor-search-panel")||host).append(form);
- host.append(nav,heading,status,el("h3","","역대참여율훈장"),mg,md,el("h3","","게임기록훈장"),el("p","honor-status","전국 공식 TOP10 획득 학교 중 선택 지역의 학교만 표시합니다. 지역 순위는 별도로 계산하지 않습니다."),tg,td);
- let d,s,rows=[],groups=null,trophies=null,mp=/^medal-[0-4]$/.test(params.get("kind")||"")?Number(params.get("kind").slice(-1)):0,tp=m.keys.includes(params.get("kind"))?params.get("kind"):"total",busy=false,loader,picked=[],all=false,page=0,medalOpen=false,trophyOpen=false;
+ searchPanel.append(form,hint,mineHost);
+ const trophyIntro=el("p","honor-status","전국 공식 TOP10 획득 학교 중 선택 지역의 학교만 표시합니다. 지역 순위는 별도로 계산하지 않습니다."),TROPHY_INTRO=trophyIntro.textContent;
+ host.append(nav,heading,status,el("h3","","역대참여율훈장"),mg,md,el("h3","","게임기록훈장"),trophyIntro,tg,td);
+ const initialKind=(()=>{const k=params().get("kind")||"";return /^medal-[0-4]$/.test(k)?Number(k.slice(-1)):null;})();
+ // v20270101 명예의 전당 정리: 기본 선택은 금메달. 새싹·아직 참여 전 학교는 카드를 눌렀을 때만 본다.
+ let d=null,dirDate=null,s=null,rows=[],groups=null,trophies=null,snapshot=null,busy=false,ready=false,scrolled=false,loader,picked=[],all=false,page=0,medalOpen=false,trophyOpen=false;
+ let mp=initialKind??4,mpChosen=initialKind!==null,tp=m.keys.includes(params().get("kind"))?params().get("kind"):"total";
  const mb=[],tb=[];
  function list(panel,arr,rank){
   const ul=el("ul","hex-list");for(const r of arr){
    const li=el("li"),a=el("a","hex-school");a.href=m.href({schoolId:r.id},rank?tp:null);
    a.append(el("strong","",rank?r.rank+"위 · "+r.name:r.name),el("small","",([r.region,r.office].filter(Boolean).join(" · ")||"소속 지역 미확인")+(rank?" · "+rankAPI.format(tp,r.value):"")));
    root.BeaguRegionHonor?.mountPreview(a,{schoolId:r.id},d.byId);
+   if(!rank&&s?.school?.id===r.id)li.className="hex-school-mine";
    li.append(a);ul.append(li);
   }panel.append(ul);
  }
@@ -105,10 +112,28 @@ function boot(root,doc,m){
   details.open=open;details.addEventListener("toggle",()=>{onToggle(details.open);paint();});
   details.append(summary);summary.append(text,toggleBox);paint();return details;
  }
+ function selectedMine(){
+  if(!s?.school||!groups)return null;
+  const p=ui.publicParticipation(s.school.id);
+  return p&&p.complete===true&&Number.isInteger(p.count)&&p.count>=0&&p.count<=4?{id:s.school.id,count:p.count}:null;
+ }
+ function mineRow(){
+  const mine=selectedMine();if(!mine)return null;
+  const school=d.byId.get(mine.id);if(!school)return null;
+  const a=el("a","hex-school hex-school-mine");a.href=m.href({schoolId:school.id});
+  a.append(el("strong","",school.name+" · "+m.names[mine.count]),el("small","","선택한 학교 · "+mine.count+"개년 참여"));
+  return a;
+ }
  function medalRender(){
-  mb.forEach((b,i)=>{b.setAttribute("aria-pressed",String(i===mp));b.querySelector("strong").textContent=groups?fmt(groups[i].length):"미확인";});
-  md.replaceChildren(el("h4","",mi[mp]+" "+m.names[mp]+" · "+(all?"전체 학교":"랜덤 대표학교 10개교")));
+  const mine=selectedMine();
+  mb.forEach((b,i)=>{
+   b.setAttribute("aria-pressed",String(i===mp));b.querySelector("strong").textContent=groups?fmt(groups[i].length):"미확인";
+   b.hidden=!!groups&&groups[i].length===0&&i!==mp;
+   if(mine&&mine.count===i)b.dataset.mine="1";else b.removeAttribute("data-mine");
+  });
+  md.replaceChildren(el("h4","",mi[mp]+" "+m.names[mp]+" · "+(all?"전체 학교":"랜덤 대표학교 "+picked.length+"개교")));
   if(!groups){md.append(el("p","honor-status","2023~2026년 전체 공개 기록 미확인. 미확인을 0개년으로 계산하지 않습니다."),button("다시 확인",refresh));return;}
+  if(mine&&mine.count===mp){const row=mineRow();if(row)md.append(row);}
   const g=groups[mp];if(!g.length){md.append(el("p","honor-status","해당 훈장의 학교가 없습니다 (0개교)."));return;}
   const body=fold(all?"전체 학교 명단":"랜덤 대표학교 "+picked.length+"개교 명단",medalOpen,v=>{medalOpen=v;});md.append(body);
   const controls=el("div","hex-nav");controls.append(button("다시 뽑기",()=>{all=false;page=0;picked=m.sample(g);medalRender();}),button(all?"랜덤 대표학교":"전체 학교 보기",()=>{all=!all;page=0;medalRender();}));body.append(controls);
@@ -120,7 +145,12 @@ function boot(root,doc,m){
   }else list(body,picked,false);
  }
  function trophyRender(){
-  tb.forEach((b,i)=>{const k=m.keys[i];b.setAttribute("aria-pressed",String(k===tp));b.querySelector("strong").textContent=trophies?fmt(trophies[k].rows.length):"미확인";});
+  const trophyTotal=trophies?m.keys.reduce((sum,k)=>sum+trophies[k].rows.length,0):null;
+  // v20270101: 이 범위에 게임기록훈장 획득 학교가 하나도 없으면 빈 카드 상자 대신 한 줄로 알린다.
+  tg.hidden=!!trophies&&trophyTotal===0;td.hidden=!!trophies&&trophyTotal===0;
+  if(trophies&&trophyTotal===0){tb.forEach(b=>{b.setAttribute("aria-pressed","false");b.querySelector("strong").textContent=fmt(0);b.hidden=true;});td.replaceChildren();trophyIntro.textContent="이 범위에는 게임기록훈장 획득 학교가 없습니다 (0개교).";return;}
+  trophyIntro.textContent=TROPHY_INTRO;
+  tb.forEach((b,i)=>{const k=m.keys[i];b.setAttribute("aria-pressed",String(k===tp));b.querySelector("strong").textContent=trophies?fmt(trophies[k].rows.length):"미확인";b.hidden=!!trophies&&trophies[k].rows.length===0&&k!==tp;});
   td.replaceChildren(el("h4","",core.labels[tp]));
   if(!trophies){td.append(el("p","honor-status","공식 게임기록훈장 자료 미확인"),button("다시 확인",refresh));return;}
   const g=trophies[tp];if(g.unmatched)td.append(el("p","honor-status","일부 전국 순위 학교의 소속 미확인 ("+fmt(g.unmatched)+"). 지역 집계에서 제외했습니다."));
@@ -130,14 +160,32 @@ function boot(root,doc,m){
  function card(grid,icon,label,sub,fn){
   const b=button("",fn);b.classList.add("hex-card");const art=el("span","hex-icon");art.setAttribute("aria-hidden","true");if(typeof icon==="string")art.textContent=icon;else if(icon)art.append(icon);b.append(art,el("span","",label),el("strong","","확인 중"),el("small","",sub));grid.append(b);return b;
  }
- core.ordered(core.levels).forEach(({grade:i,art:n})=>{mb[i]=card(mg,(i===0?ui.previewSprout?.():ui.previewMedal?.(i))||mi[i],n,i+"개년 참여",()=>{mp=i;all=false;page=0;medalOpen=false;picked=m.sample(groups?.[i]||[]);medalRender();});});
+ core.ordered(core.levels).forEach(({grade:i,art:n})=>{mb[i]=card(mg,(i===0?ui.previewSprout?.():ui.previewMedal?.(i))||mi[i],n,i+"개년 참여",()=>{mp=i;mpChosen=true;all=false;page=0;medalOpen=false;picked=m.sample(groups?.[i]||[]);medalRender();});});
  const trophyArt=root.BeaguGameMedals?.guideItems?.()||[];
  m.keys.forEach((k,i)=>tb.push(card(tg,trophyArt.find(g=>g.key===k)?.icon||ti[i],core.labels[k],"전국 TOP10",()=>{tp=k;trophyOpen=false;trophyRender();})));
+ // v20270101 명예의 전당 정리: 맨 위 한 줄 요약 — 숫자는 모두 실제 데이터에서 계산한다.
+ function directoryDate(data){try{const t=Date.parse(data?.generated_at);return Number.isFinite(t)?new Date(t+9*3600000).toISOString().slice(0,10):null;}catch{return null;}}
+ function renderSummary(){
+  const box=doc.getElementById("honor-summary");if(!box||!d)return;
+  const parts=[];
+  const natGroups=m.medals(d.schools.filter(r=>m.inScope(r,{type:"national"})),ui.publicParticipation);
+  if(natGroups){parts.push("4개년 금메달 "+fmt(natGroups[4].length),"3개년 은메달 "+fmt(natGroups[3].length));}
+  const natTrophies=snapshot?m.trophies(d,{type:"national"},snapshot):null;
+  if(natTrophies){const ids=new Set();for(const k of m.keys)for(const r of natTrophies[k].rows)ids.add(r.id);parts.push("게임 TOP10 "+fmt(ids.size));}
+  if(dirDate)parts.push("명부 기준 "+dirDate);
+  box.textContent=parts.length?parts.join(" · "):"공개 기록 확인 중…";
+ }
+ function suggestionHref(r){
+  if(r.schoolId)return m.href(r);
+  const R=root.BeaguRegionHonor;
+  if(R?.hallHref){const id=r.type==="national"?"national":R.key(r.region,r.type==="office"?r.office:"");const h=R.hallHref(r.type,id);if(h)return h;}
+  return m.href(r);
+ }
  function renderSearch(){
   results.replaceChildren();if(!d||!input.value.trim())return;
   const found=m.search(d,input.value);if(!found.length){results.append(el("p","honor-status","검색 결과가 없습니다."));return;}
   for(const r of found){
-   const a=el("a","hex-suggestion");a.href=m.href(r);a.dataset.scope=r.schoolId?"school":r.type;
+   const a=el("a","hex-suggestion");a.href=suggestionHref(r);a.dataset.scope=r.schoolId?"school":r.type;if(r.schoolId)a.dataset.schoolId=r.schoolId;
    const label=el("span","unified-suggestion-name",r.label),kind=el("span","unified-suggestion-type",r.schoolId?"학교":r.type==="national"?"대한민국":r.type==="province"?"교육청":"교육지원청");
    if(r.schoolId)label.append(el("small","",r.detail));
    a.append(label);root.BeaguRegionHonor?.mountPreview(a,r,d.byId);a.append(kind);results.append(a);
@@ -148,32 +196,110 @@ function boot(root,doc,m){
  results.addEventListener("keydown",e=>{const links=[...results.querySelectorAll("a")],i=links.indexOf(doc.activeElement);if(!["ArrowDown","ArrowUp","Escape"].includes(e.key))return;e.preventDefault();if(e.key==="Escape"||e.key==="ArrowUp"&&i===0){input.focus();if(e.key==="Escape")results.replaceChildren();}else links[Math.max(0,Math.min(links.length-1,i+(e.key==="ArrowDown"?1:-1)))]?.focus();});
  doc.addEventListener("pointerdown",e=>{if(!form.contains(e.target))results.replaceChildren();});
  form.addEventListener("focusout",e=>{if(e.relatedTarget&&!form.contains(e.relatedTarget))results.replaceChildren();});
+ // v20270101: 학교 검색 결과 클릭 → 페이지를 다시 싣지 않고 그 학교 훈장 패널로 바로 이동·강조.
+ results.addEventListener("click",e=>{
+  const a=e.target.closest?.("a.hex-suggestion");if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  if(a.dataset.scope!=="school"||!ready)return;
+  e.preventDefault();jumpToSchool(a.getAttribute("href"));
+ });
+ function focusSchool(scroll){
+  if(!params().get("school_id"))return;let tries=0;
+  const run=()=>{
+   const panel=doc.querySelector("#honor-live .honor-school-panel");
+   if(!panel){if(tries++<40)root.setTimeout(run,100);return;}
+   panel.classList.add("honor-focus");root.setTimeout(()=>panel.classList.remove("honor-focus"),2600);
+   if(scroll){try{panel.scrollIntoView({block:"start",behavior:root.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth"});}catch{panel.scrollIntoView();}}
+  };
+  root.requestAnimationFrame(run);
+ }
+ function buildNav(){
+  nav.replaceChildren(link("대한민국",{type:"national"}));
+  if(s.school){
+   nav.append(link(s.school.region+" 전체",{type:"province",region:s.school.region,schoolId:s.school.id}));
+   if(d.offices.has(m.pair(s.school.region,s.school.office)))nav.append(link(s.school.office,{type:"office",region:s.school.region,office:s.school.office,schoolId:s.school.id}));
+  }else if(s.type==="office")nav.append(link(s.region+" 전체",{type:"province",region:s.region}));
+ }
+ function scopeName(){return s.type==="national"?"대한민국":s.type==="province"?s.region:s.office;}
+ function pickTrophy(){if(!trophies)return;if(trophies[tp]&&trophies[tp].rows.length)return;const next=m.keys.find(k=>trophies[k].rows.length);if(next)tp=next;}
+ function pickDefault(){
+  if(mpChosen)return;
+  const mine=selectedMine();
+  if(mine){mp=mine.count;return;}
+  if(groups){for(let i=4;i>=0;i--)if(groups[i].length){mp=i;return;}}
+  mp=initialKind??4;
+ }
+ function applyScopeData(){
+  s=m.scope(d,params());
+  if(s.type==="invalid"){heading.textContent="검색 범위를 다시 선택해 주세요.";status.textContent="선택한 지역을 공개 명부에서 확인할 수 없습니다.";groups=null;trophies=null;return false;}
+  rows=d.schools.filter(r=>m.inScope(r,s));
+  // v2.02.33d(#128): 「N개교 (공개 명부 기준)」 긴 안내 문구 삭제 — 범위 이름만 적는다.
+  heading.textContent=scopeName();buildNav();
+  groups=m.medals(rows,ui.publicParticipation);
+  trophies=snapshot?m.trophies(d,s,snapshot):null;
+  pickTrophy();pickDefault();picked=m.sample(groups?.[mp]||[]);page=0;
+  return true;
+ }
+ function renderAll(){renderSummary();medalRender();trophyRender();renderMine();}
+ function jumpToSchool(href){
+  try{root.history.pushState({hexSchool:1},"",href);}catch{root.location.href=href;return;}
+  results.replaceChildren();input.blur();
+  root.BeaguHonorUI?.setHallStatus?.("checking");
+  mpChosen=false;all=false;medalOpen=false;page=0;
+  if(d&&applyScopeData())renderAll();
+  focusSchool(true);
+ }
+ root.addEventListener("popstate",()=>{
+  root.BeaguHonorUI?.setHallStatus?.("checking");
+  mpChosen=false;if(ready&&d&&applyScopeData())renderAll();
+  focusSchool(true);
+ });
+ // 「내 학교」: 로그인한 회원이면 상단에 먼저 띄운다. 기기에 저장된 학교(게임에서 고른 학교·최근 본 학교·좋아요)만 읽는다.
+ function memberSignedIn(){try{const gate=root.BeaguMemberGate;if(typeof gate?.isMember==="function")return gate.isMember()===true;return /^[a-f0-9]{64}$/.test(root.localStorage.getItem("beagu-level-session-v1")||"")||/^[a-f0-9]{64}$/.test(root.localStorage.getItem("beagu-member-login-session-v2")||"");}catch{return false;}}
+ function storedSchoolId(){
+  try{
+   const g=root.sessionStorage.getItem("beagu-arcade-school-id");if(/^[A-Z0-9]{7}$/.test(g||""))return g;
+   const rv=JSON.parse(root.localStorage.getItem("beagu-recent-views-v1")||"null");
+   if(rv&&Array.isArray(rv.rows)){const row=rv.rows.find(x=>x&&x.kind==="school"&&/^[A-Z0-9]{7}$/.test(x.id||""));if(row)return row.id;}
+   const liked=JSON.parse(root.localStorage.getItem("beagu-liked-schools-v1")||"[]");
+   if(Array.isArray(liked)){const ids=liked.filter(x=>typeof x==="string"&&/^[A-Z0-9]{7}$/.test(x));if(ids.length)return ids[ids.length-1];}
+  }catch{}
+  return null;
+ }
+ function renderMine(){
+  if(!d||!groups||!memberSignedIn()){mineHost.hidden=true;mineHost.replaceChildren();return;}
+  const id=storedSchoolId(),school=id?d.byId.get(id):null;
+  if(!school){mineHost.hidden=false;mineHost.replaceChildren(el("span","hex-mine-label","내 학교"),el("span","hex-mine-empty","검색에서 내 학교를 찾아 훈장을 확인해 보세요."));return;}
+  const p=ui.publicParticipation(id),medal=p&&p.complete===true&&Number.isInteger(p.count)?m.names[p.count]+" · "+p.count+"개년 참여":"훈장 확인 중";
+  const a=el("a","hex-mine-link");a.href=m.href({schoolId:id});a.title="이 기기에 저장된 학교(게임에서 고른 학교·최근 본 학교) 기준";
+  a.append(el("span","hex-mine-label","내 학교"),el("strong","",school.name),el("span","hex-mine-medal",medal));
+  a.addEventListener("click",e=>{if(!ready||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();jumpToSchool(a.getAttribute("href"));});
+  mineHost.replaceChildren(a);mineHost.hidden=false;
+ }
+ root.addEventListener("beagu:level-state-updated",renderMine);
+ root.addEventListener("beagu:participation-logged-out",renderMine);
  async function refresh(){
   if(busy)return;busy=true;status.textContent="공개 기록 확인 중…";
   try{
    if(!d){
-    const r=await fetch("data/public-compare-school-directory-v1.json",{cache:"default"});if(!r.ok)throw Error("DIRECTORY");d=m.directory(await r.json());s=m.scope(d,params);
-    nav.replaceChildren(link("대한민국",{type:"national"}));
-    if(s.school){
-     nav.append(link(s.school.region+" 전체",{type:"province",region:s.school.region,schoolId:s.school.id}));
-     if(d.offices.has(m.pair(s.school.region,s.school.office)))nav.append(link(s.school.office,{type:"office",region:s.school.region,office:s.school.office,schoolId:s.school.id}));
-    }else if(s.type==="office")nav.append(link(s.region+" 전체",{type:"province",region:s.region}));
-    renderSearch();
-    for(const kind of ["province","office","national"])root.BeaguRegionHonor?.mountOverview(doc.getElementById("honor-collective-"+kind),kind,d.byId);
+    const r=await fetch("data/public-compare-school-directory-v1.json",{cache:"default"});if(!r.ok)throw Error("DIRECTORY");
+    const data=await r.json();d=m.directory(data);dirDate=directoryDate(data);renderSearch();
    }
+   s=m.scope(d,params());
    if(s.type==="invalid"){heading.textContent="검색 범위를 다시 선택해 주세요.";status.textContent="선택한 지역을 공개 명부에서 확인할 수 없습니다.";return;}
    rows=d.schools.filter(r=>m.inScope(r,s));
    // v2.02.33d(#128): 「N개교 (공개 명부 기준)」 긴 안내 문구 삭제 — 범위 이름만 적는다.
-   heading.textContent=s.type==="national"?"대한민국":s.type==="province"?s.region:s.office;
-   const [a,b]=await Promise.allSettled([Promise.resolve().then(()=>ui.readPublicHistory(true)).then(()=>m.medals(rows,ui.publicParticipation)),Promise.resolve().then(()=>{if(root.BeaguRegionHonor?.loadTrophies)return root.BeaguRegionHonor.loadTrophies();loader??=rankAPI.createLoader(root.BeaguOfficialSchoolRankReader);return loader.load();}).then(v=>m.trophies(d,s,v))]);
-   groups=a.status==="fulfilled"?a.value:null;trophies=b.status==="fulfilled"?b.value:null;picked=m.sample(groups?.[mp]||[]);page=0;
+   heading.textContent=scopeName();buildNav();
+   const [a,b]=await Promise.allSettled([Promise.resolve().then(()=>ui.readPublicHistory(true)).then(()=>m.medals(rows,ui.publicParticipation)),Promise.resolve().then(()=>{if(root.BeaguRegionHonor?.loadTrophies)return root.BeaguRegionHonor.loadTrophies();loader??=rankAPI.createLoader(root.BeaguOfficialSchoolRankReader);return loader.load();}).then(v=>{snapshot=v;return m.trophies(d,s,v);})]);
+   groups=a.status==="fulfilled"?a.value:null;trophies=b.status==="fulfilled"?b.value:null;
+   pickTrophy();pickDefault();picked=m.sample(groups?.[mp]||[]);page=0;
    // v2.02.33d(#128): 「2023~2026년 공개 조사 참여 및 공식 게임 기록 확인 완료.」 문구 삭제 — 성공이면 상태 줄을 비운다.
-   status.textContent=groups&&trophies?"":"일부 공개 기록 미확인. 확인된 항목만 표시합니다.";medalRender();trophyRender();
-  }catch{status.textContent="공개 학교 명부를 불러오지 못했습니다.";status.append(" ",button("다시 확인",refresh));for(const placeholder of doc.querySelectorAll("[data-collective-placeholder]"))placeholder.textContent="공개 학교 명부 미확인 · 다시 확인 후 표시됩니다.";}
+   status.textContent=groups&&trophies?"":"일부 공개 기록 미확인. 확인된 항목만 표시합니다.";ready=true;renderAll();
+   if(!scrolled&&(initialKind!==null||m.keys.includes(params().get("kind")))){scrolled=true;root.requestAnimationFrame(()=>(initialKind!==null?mg:tg).scrollIntoView({block:"nearest"}));}
+   if(params().get("school_id"))focusSchool(true);
+  }catch{status.textContent="공개 학교 명부를 불러오지 못했습니다.";status.append(" ",button("다시 확인",refresh));}
   finally{busy=false;}
  }
  void refresh();
- if(m.keys.includes(params.get("kind")))root.requestAnimationFrame(()=>tg.scrollIntoView({block:"nearest"}));
 }
 const model=modelFactory();root.BeaguHonorExplorerModel=model;if(doc)boot(root,doc,model);
 })(typeof window!=="undefined"?window:globalThis,typeof document!=="undefined"?document:null);

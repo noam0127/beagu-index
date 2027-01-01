@@ -151,6 +151,8 @@ const FREE_COURT_REVERSE=Object.freeze([
   ]
 ]);
 function stripFreeCourt(h,p,v){
+ // v2.02.45(2027-01-01) 명예의 전당 정리: 공유 훈장 자산 캐시 키(20270101-honor1)를 이전 키로 되돌린 뒤 비교한다.
+ for(const [asset,prior] of [['js/beagu-honor-core-v12310.js','20261215-season-r1'],['js/beagu-game-medals-v12304.js','20261215-season-r1'],['js/beagu-region-honor-v1.js','20261228-v202233d'],['styles/beagu-region-honor-v1.css','20261228-v202233d']]){const key=asset+'?v=20270101-honor1"';if(h.includes(key)){assert.equal(h.split(key).length,2,'single honor1 hall asset '+asset);h=h.replace(key,asset+'?v='+prior+'"');}}
  if(h.includes('js/beagu-honor-ui-v12311.js?v=20261215-season-r1"'))h=reverseExact(h,[
   ['js/beagu-honor-ui-v12311.js','20261215-uniform-r1'],['styles/beagu-honor-v12311.css','20261210-sprout'],
   ['js/beagu-game-medals-v12304.js','12311'],['js/beagu-honor-core-v12310.js','12311-core-r5'],
