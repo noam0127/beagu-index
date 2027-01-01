@@ -45,3 +45,36 @@
 .hex-fold-chevron{display:inline-block;transition:transform .15s ease}
 .hex-fold[open] .hex-fold-summary{border-color:#b9cff0;background:#eef5ff}
 .hex-fold[open] .hex-fold-chevron{transform:rotate(180deg)}
+
+/* v20270101 명예의 전당 정리: 맨 위 한 줄 요약 · 내 학교 · 검색 도움말 · 강조 */
+.honor-summary{margin:0 0 12px;padding:10px 14px;border:1px solid #cfdcf3;border-radius:12px;background:#f3f7ff;color:#1d3557;font:700 13.5px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;text-align:center;overflow-wrap:anywhere;word-break:keep-all;font-variant-numeric:tabular-nums}
+.hex-search-hint{margin:0;color:#586b82;font-size:12.5px;line-height:1.5;word-break:keep-all}
+.hex-mine{margin-top:8px;padding:10px 12px;border:1px solid #b9cff0;border-radius:12px;background:#eef5ff;min-width:0}
+.hex-mine[hidden]{display:none}
+.hex-mine-link,.hex-mine-empty{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:44px;color:inherit;text-decoration:none;min-width:0}
+.hex-mine-link:focus-visible{outline:2px solid #2563eb;outline-offset:2px;border-radius:8px}
+.hex-mine-label{flex:none;display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;background:#2456b8;color:#fff;font-size:12px;font-weight:800;line-height:1.3}
+.hex-mine-link strong{min-width:0;font-size:15px;overflow-wrap:anywhere}
+.hex-mine-medal{flex:none;color:#2456b8;font-size:13px;font-weight:700}
+.hex-mine-empty{color:#3b4d66;font-size:13px}
+.hex-card[hidden]{display:none}
+.hex-school-mine{background:#eef5ff;border-radius:8px;box-shadow:inset 0 0 0 1.5px #9db9e8}
+.hex-school-mine strong::before{content:"내 학교 ";color:#2456b8;font-weight:800}
+.hex-detail>.hex-school-mine{margin-bottom:6px}
+#honor-live .honor-school-panel{scroll-margin-top:84px}
+#honor-live .honor-school-panel.honor-focus{outline:3px solid #2563eb;outline-offset:2px;box-shadow:0 0 0 6px #2563eb22;transition:box-shadow .25s ease,outline-color .25s ease}
+
+/* 훈장 도감: 기본 닫힘 details */
+.honor-guide-details{display:block}
+.honor-guide-summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 2px;cursor:pointer;list-style:none;font-weight:750;font-size:clamp(18px,4.8vw,22px);color:#243653;letter-spacing:-.035em}
+.honor-guide-summary::-webkit-details-marker{display:none}
+.honor-guide-summary:focus-visible{outline:2px solid #2563eb;outline-offset:3px;border-radius:8px}
+.honor-guide-title{flex:none}
+.honor-guide-hint{flex:1;min-width:0;color:#586b82;font-size:12.5px;font-weight:600;letter-spacing:0;text-align:right}
+.honor-guide-chevron{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid #c7d8f2;border-radius:999px;background:#fff;color:#2456b8;font-size:14px;transition:transform .15s ease}
+.honor-guide-details[open] .honor-guide-chevron{transform:rotate(180deg)}
+.honor-guide-details[open] .honor-guide-summary{border-bottom:1px solid #dce5f0;margin-bottom:8px}
+.honor-catalog-family{margin:16px 0 2px!important;font-size:14px!important;font-weight:800;color:#2456b8;letter-spacing:0}
+.honor-catalog-family:first-child{margin-top:6px!important}
+@media(prefers-reduced-motion:reduce){#honor-live .honor-school-panel.honor-focus{transition:none}.honor-guide-chevron{transition:none}}
+.hex-grid[hidden],.hex-detail[hidden]{display:none}

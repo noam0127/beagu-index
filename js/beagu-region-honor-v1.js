@@ -81,6 +81,7 @@ function mountHall(){
  const params=new URLSearchParams(root.location.search),kind=params.get('scope')||'province',id=params.get('id')||(kind==='national'?'national':null);
  if(!['province','office','national'].includes(kind)){host.replaceChildren(el('p','honor-status','올바르지 않은 명예의 전당 주소입니다.'));return;}
  doc.querySelector('[data-region-honor-tab="'+kind+'"]')?.setAttribute('aria-current','page');
+ if(id===null){mountOverview(host,kind);return;}
  function selected(r){
   const panel=el('section','honor-panel region-honor-selected');
   const heading=el('h2','region-honor-heading',r.name);heading.append(art(r.medal,r.kind));
@@ -93,25 +94,11 @@ function mountHall(){
   const p=new URLSearchParams();p.set('hall_scope',r.kind);if(r.kind!=='national')p.set('hall_region',r.region);if(r.office)p.set('hall_office',r.office);
  panel.append(link('honor-action','상세 및 소속학교 보기',detailHref(r.id)),link('honor-action','소속 학교 명예의 전당','honor-hall.html?'+p.toString()),link('honor-action','전체 명예의 전당','honor-hall.html'));return panel;
  }
- function overview(rows){
-  const panel=el('section','honor-panel');panel.append(el('h2','','참여 훈장 도감'),el('p','honor-status','훈장을 선택하면 해당 등급의 실제 지역을 볼 수 있습니다.'));
-  const buttons=el('div','region-honor-grades'),list=el('div','region-honor-list');let active=null;
-  function filter(m){
-   active=m;for(const b of buttons.children)b.setAttribute('aria-pressed',String(b.dataset.grade===(m||'all')));
-   const found=rows.filter(r=>!m||r.medal.key===m).sort((a,b)=>b.rate-a.rate||a.name.localeCompare(b.name,'ko'));
-   list.replaceChildren(el('p','honor-status',count(found.length)+'곳'));
-   if(!found.length)list.append(el('p','honor-status','해당 훈장을 보유한 곳이 아직 없습니다.'));
-   for(const r of found){const a=link('region-honor-row','',hallHref(kind,r.id));a.append(art(r.medal,r.kind),el('strong','',r.name),el('span','region-honor-rate',pct(r)));a.setAttribute('aria-label',r.name+' '+r.medal.label+' '+pct(r)+' 명예의 전당');list.append(a);}
-  }
-  const all=el('button','','전체');all.type='button';all.dataset.grade='all';all.addEventListener('click',()=>filter(null));buttons.append(all);
-  for(const m of registry.ordered(medals)){const b=el('button','');b.append(art(m,kind),el('span','',m.label+' '+m.min+'%~'));b.type='button';b.dataset.grade=m.key;b.addEventListener('click',()=>filter(active===m.key?null:m.key));buttons.append(b);}
-  panel.append(buttons,list);filter(null);return panel;
- }
+
  host.replaceChildren(el('p','honor-status','공개 참여자료 확인 중…'));
  void load().then(model=>{
   if(!host.isConnected)return;
   if(id!==null){const r=model.get(id);if(!r||r.kind!==kind){host.replaceChildren(el('p','honor-status','관할 명부에서 요청한 지역을 확인할 수 없습니다.'),link('honor-action','목록 보기',hallHref(kind)));return;}host.replaceChildren(selected(r));}
-  else host.replaceChildren(overview([...model.values()].filter(r=>r.kind===kind)));
  }).catch(()=>{
   if(!host.isConnected)return;const retry=el('button','honor-action','다시 확인');retry.type='button';retry.addEventListener('click',mountHall);
   host.replaceChildren(el('p','honor-status','전체 연도 공개 참여자료를 확인하지 못했습니다. 미확인 자료로 훈장을 수여하지 않습니다.'),retry);
@@ -257,45 +244,58 @@ function mountScopeSummary(host,kind,id,directory){
   host.replaceChildren(a);
  }).catch(()=>{if(note.isConnected&&note.parentNode===host)note.textContent='선택 범위의 집단 훈장 미확인';});
 }
-function randomTen(rows){
- const a=rows.slice();for(let i=0;i<Math.min(a.length,10);i++){const j=i+Math.floor(Math.random()*(a.length-i));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,10);
-}
+const shortMedalName=m=>{const g=registry.levels.find(l=>l.key===m.key);return g?g.art:m.label;};
 function mountOverview(host,kind,directory){
  if(!host||!['province','office','national'].includes(kind))return;
  const title=kind==='province'?'지역':kind==='office'?'교육지원청':'대한민국';
- host.replaceChildren(el('h2','',title),el('p','honor-status','역대 한 번 이상 조사에 참여한 고유 학교의 비율 · 0/20/40/60/80% 기준'));
- const status=el('p','honor-status','공개 참여 기록 확인 중…'),grid=el('div','region-honor-overview-grid'),detail=el('div','region-honor-overview-detail');detail.setAttribute('aria-live','polite');host.append(status,grid,detail);
- let rows=[],pick=0,all=false,sampled=[],page=0,open=false;const controls=[];
+ host.replaceChildren();
+ const panel=el('section','honor-panel region-honor-overview');
+ panel.append(el('h2','',title),el('p','honor-status','역대 한 번 이상 조사에 참여한 고유 학교의 비율 · 0/20/40/60/80% 기준'));
+ const status=el('p','honor-status','공개 참여 기록 확인 중…'),grid=el('div','region-honor-overview-grid'),note=el('p','honor-status region-honor-absent'),detail=el('div','region-honor-overview-detail');detail.setAttribute('aria-live','polite');
+ panel.append(status,grid,note,detail);host.append(panel);
+ let rows=[],pick='',allList=null;const controls=[];
  function item(r){
-  const a=link('region-honor-row','',hallHref(kind,r.id));a.append(art(r.medal,kind),el('strong','',r.name),el('span','region-honor-rate',pct(r)));a.title=r.name+' · '+r.medal.label+' · '+count(r.participating)+'/'+count(r.total)+'개교';return a;
+  const a=link('region-honor-row','',hallHref(kind,r.id));a.append(art(r.medal,kind),el('strong','',r.name),el('span','region-honor-rate',pct(r)));
+  a.title=r.name+' · '+r.medal.label+' · '+count(r.participating)+'/'+count(r.total)+'개교';a.setAttribute('aria-label',r.name+' '+r.medal.label+' '+pct(r)+' 명예의 전당');return a;
  }
- function draw(){
-  const selected=rows.filter(r=>r.medal.key===medals[pick].key);
-  controls.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===pick));b.querySelector('strong').textContent=count(rows.filter(r=>r.medal.key===medals[i].key).length)+'곳';});
-  detail.replaceChildren(el('h3','',medals[pick].label+' · '+(all?'전체 목록':kind==='national'?'대한민국':'랜덤 대표 최대 10곳')));
-  if(!selected.length){detail.append(el('p','honor-status','해당 훈장 보유 기관 없음 (0곳)'));return;}
-  // Ten-place lists start folded like the school lists; expanding is in place.
-  // v2.02.33d(석담님 지시 #128): 「…명단 펼쳐보기」 문장 대신, 상자 모양 토글(펼치기 ▾ / 접기 ▴)로 명단을 연다.
+ // v20270101 명예의 전당 정리: 명단은 상자형 접기/펼치기(펼치기 ▾ / 접기 ▴)를 쓴다.
+ function foldList(label,listRows,open){
   const body=el('details','region-honor-fold'),summary=el('summary','region-honor-fold-summary');
-  const label=all?'전체 목록 명단':kind==='national'?'대한민국 명단':'랜덤 대표 최대 10곳 명단';
   const text=el('span','region-honor-fold-label',label),toggleBox=el('span','region-honor-fold-toggle'),toggleText=el('span','region-honor-fold-toggle-text','펼치기'),chev=el('span','region-honor-fold-chevron','▾');
   toggleBox.setAttribute('aria-hidden','true');toggleBox.append(toggleText,chev);
   const paint=()=>{body.dataset.open=body.open?'1':'0';toggleText.textContent=body.open?'접기':'펼치기';};
-  body.open=open;body.addEventListener('toggle',()=>{open=body.open;paint();});
-  body.append(summary);summary.append(text,toggleBox);paint();detail.append(body);
-  const buttons=el('div','region-honor-grades'),shuffle=el('button','','다시 뽑기'),toggle=el('button','',all?'랜덤 대표':'전체 보기');
-  shuffle.type=toggle.type='button';shuffle.addEventListener('click',()=>{all=false;page=0;sampled=randomTen(selected);draw();});toggle.addEventListener('click',()=>{all=!all;page=0;draw();});
-  if(selected.length>1)buttons.append(shuffle,toggle);body.append(buttons);
-  const list=el('div','region-honor-list'),sorted=selected.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-  for(const r of all?sorted.slice(page*30,(page+1)*30):sampled)list.append(item(r));body.append(list);
-  if(all&&sorted.length>30){const p=el('div','region-honor-grades'),prev=el('button','','이전'),next=el('button','','다음');prev.type=next.type='button';prev.disabled=page===0;next.disabled=(page+1)*30>=sorted.length;prev.addEventListener('click',()=>{page--;draw();});next.addEventListener('click',()=>{page++;draw();});p.append(prev,el('span','',(page+1)+' / '+Math.ceil(sorted.length/30)),next);body.append(p);}
+  body.open=open;body.addEventListener('toggle',paint);body.append(summary);summary.append(text,toggleBox);paint();
+  const list=el('div','region-honor-list');for(const r of listRows)list.append(item(r));body.append(list);return body;
+ }
+ function draw(){
+  for(const b of controls)b.setAttribute('aria-pressed',String(b.dataset.grade===pick));
+  const m=medals.find(x=>x.key===pick)||medals[0],selected=rows.filter(r=>r.medal.key===m.key).sort((a,b)=>b.rate-a.rate||a.name.localeCompare(b.name,'ko'));
+  const range=m.min?(m.min+'% 이상'):'20% 미만';
+  detail.replaceChildren(el('h3','',m.icon+' '+m.label+' · '+count(selected.length)+'곳 ('+range+')'));
+  if(!selected.length){detail.append(el('p','honor-status','해당 훈장을 보유한 곳이 아직 없습니다.'));return;}
+  detail.append(foldList(shortMedalName(m)+' '+count(selected.length)+'곳 명단',selected,true));
+  if(allList&&allList.length>selected.length)detail.append(foldList('전체 '+count(allList.length)+'곳 명단',allList,false));
  }
  void load(directory).then(model=>{
-  if(!host.isConnected)return;rows=[...model.values()].filter(r=>r.kind===kind);if(!rows.length)throw Error('EMPTY_SCOPE');
-  status.textContent=kind==='national'?count(rows[0].participating)+' / '+count(rows[0].total)+'개교 참여 · '+pct(rows[0]):count(rows.length)+'곳 · 공개 관할 명부 기준';
-  pick=kind==='national'?medals.findIndex(m=>m.key===rows[0].medal.key):0;
-  for(const m of registry.ordered(medals)){const i=m.grade,b=el('button','region-honor-overview-card');b.type='button';b.append(art(m,kind),el('span','',m.label),el('strong','','확인 중'));b.addEventListener('click',()=>{pick=i;all=false;page=0;open=false;sampled=randomTen(rows.filter(r=>r.medal.key===m.key));draw();});controls[i]=b;grid.append(b);}
-  sampled=randomTen(rows.filter(r=>r.medal.key===medals[pick].key));draw();
+  if(!host.isConnected)return;
+  rows=[...model.values()].filter(r=>r.kind===kind);if(!rows.length)throw Error('EMPTY_SCOPE');
+  const total=rows.reduce((sum,r)=>sum+r.total,0),part=rows.reduce((sum,r)=>sum+r.participating,0),rate=(Math.floor(part*1000/Math.max(total,1))/10).toFixed(1)+'%';
+  status.textContent=kind==='national'?count(part)+' / '+count(total)+'개교 참여 ('+rate+')':count(rows.length)+(kind==='province'?'개 시·도':'개 교육지원청')+' · '+count(part)+' / '+count(total)+'개교 참여 ('+rate+')';
+  allList=rows.slice().sort((a,b)=>b.rate-a.rate||a.name.localeCompare(b.name,'ko'));
+  pick='';const counts=new Map(medals.map(m=>[m.key,0]));
+  for(const r of rows)counts.set(r.medal.key,counts.get(r.medal.key)+1);
+  const empty=[];
+  // v20270101: 보유 기관이 없는 등급(0곳)은 카드로 두지 않고 한 줄로만 알린다. 기본 선택은 보유 기관이 있는 최상위 훈장.
+  for(const m of registry.ordered(medals)){
+   const n=counts.get(m.key)||0;
+   if(!n){empty.push(shortMedalName(m));continue;}
+   if(!pick)pick=m.key;
+   const b=el('button','region-honor-overview-card');b.type='button';b.dataset.grade=m.key;b.setAttribute('aria-label',shortMedalName(m)+' '+(m.min?m.min+'% 이상':'20% 미만')+' '+count(n)+'곳');b.append(art(m,kind),el('span','',shortMedalName(m)),el('small','region-honor-cut',m.min?m.min+'% 이상':'20% 미만'),el('strong','',count(n)+'곳'));
+   b.addEventListener('click',()=>{pick=m.key;draw();});
+   controls.push(b);grid.append(b);
+  }
+  note.textContent=empty.length?('보유 기관 없음: '+empty.join(' · ')):'';note.hidden=!empty.length;
+  draw();
  }).catch(()=>{if(host.isConnected){status.textContent='완전한 공개 참여 기록 미확인 · 미확인을 새싹이나 0곳으로 표시하지 않습니다.';const b=el('button','honor-action','다시 확인');b.type='button';b.addEventListener('click',()=>mountOverview(host,kind,directory));detail.append(b);}});
 }
 root.BeaguRegionHonor=Object.freeze({...api,load,mountBadge,mountPreview,mountOverview,mountScopeSummary,loadTrophies});

@@ -27,16 +27,24 @@ module.exports=async function regionHonorBrowser(browser){
     await page.addScriptTag({content:read('js/beagu-region-honor-v1.js')});
    }
    await boot('?scope=office');await page.locator('.region-honor-row').first().waitFor();
-   check(await page.locator('.region-honor-row').count()===5,'all five offices');
+   // v20270101 명예의 전당 정리: 보유 기관이 있는 최상위 훈장(금메달)을 기본 선택, 명단은 접기 상자.
+   check(await page.locator('.region-honor-overview-card').count()===5,'one card per medal grade');
+   check(await page.locator('[data-grade=gold]').getAttribute('aria-pressed')==='true','highest medal (gold) selected by default');
+   check(await page.locator('.region-honor-row:visible').count()===1,'default gold list shows the gold office');
+   check((await page.locator('#region-honor-live .honor-panel p').first().innerText()).includes('역대 한 번 이상 조사에 참여한 고유 학교의 비율'),'overview criterion line');
+   check((await page.locator('#region-honor-live .honor-panel p').nth(1).innerText()).includes('5개 교육지원청'),'scope count summary line');
+   check(await page.locator('#region-honor-live details.region-honor-fold').first().evaluate(n=>n.open)===true,'selected grade list starts open');
+   check(await page.locator('#region-honor-live details.region-honor-fold').nth(1).evaluate(n=>n.open)===false,'all-institution list starts folded');
    check(await page.locator('[data-region-honor-tab=office]').getAttribute('aria-current')==='page','scope tab');
    for(const g of ['sprout','certificate','bronze','silver','gold']){
     await page.locator('[data-grade='+g+']').click();
-    check(await page.locator('.region-honor-row').count()===1,'one actual region '+g);
+    check(await page.locator('.region-honor-row:visible').count()===1,'one actual region '+g);
     check(await page.locator('[data-grade='+g+']').getAttribute('aria-pressed')==='true','filter state '+g);
    }
-   await page.locator('[data-grade=gold]').click();check(await page.locator('.region-honor-row').count()===5,'toggle grade off');
+   await page.locator('[data-grade=gold]').click();check(await page.locator('.region-honor-row:visible').count()===1,'reselect keeps the grade list');
+   await page.locator('[data-grade=bronze]').click();check(await page.locator('.region-honor-row:visible').count()===1,'bronze office list');
    check(await page.evaluate(()=>honorReads)===1,'filter reuses one public read');
-   await page.locator('[data-grade=bronze]').click();const href=await page.locator('.region-honor-row').getAttribute('href');await boot('?'+href.split('?')[1]);
+   const href=await page.locator('.region-honor-row:visible').first().getAttribute('href');await boot('?'+href.split('?')[1]);
    await page.locator('.region-honor-selected').waitFor();
    check(await page.locator('.region-honor-big').innerText()==='40.0%','selected exact grade');
    check((await page.locator('.region-honor-selected').innerText()).includes('1개교 더 참여'),'next goal');
@@ -47,7 +55,7 @@ module.exports=async function regionHonorBrowser(browser){
    await page.getByText('관할 명부에서 요청한 지역을 확인할 수 없습니다.').waitFor();check(await page.locator('.region-honor-selected').count()===0,'scope mismatch');
    await boot('?scope=office',true);await page.getByRole('button',{name:'다시 확인'}).waitFor();check(await page.locator('.region-honor-row').count()===0,'no false medal');
    await page.evaluate(()=>{window.honorFail=false;});await page.getByRole('button',{name:'다시 확인'}).click();await page.locator('.region-honor-row').first().waitFor();
-   check(await page.locator('.region-honor-row').count()===5,'retry success');check(await page.evaluate(()=>honorReads)===2,'one retry');
+   check(await page.locator('.region-honor-row:visible').count()===1,'retry success shows default gold list');check(await page.evaluate(()=>honorReads)===2,'one retry');
    await boot('',false,true);
    await page.evaluate(()=>{const H=BeaguRegionHonor,p={id:H.key('부산','북부교육지원청'),kind:'office',name:'부산 북부',count:5},one=document.getElementById('card1');H.mountBadge(one,p,honorDirectory);H.mountBadge(one,p,honorDirectory);H.mountBadge(document.getElementById('card2'),{...p,count:4},honorDirectory);H.mountBadge(document.getElementById('card3'),{id:'national',kind:'national',name:'대한민국',count:25},honorDirectory);});
    await page.locator('#card1 [data-state=ready]').waitFor();await page.locator('#card2 [data-state=unavailable]').waitFor();
@@ -58,9 +66,10 @@ module.exports=async function regionHonorBrowser(browser){
    check(await page.locator('#card1 .region-honor-stack [title]').count()===0,'old school year labels removed');
    await page.evaluate(()=>{const H=BeaguRegionHonor,main=document.querySelector('main');const overview=document.createElement('section');overview.id='overview';main.append(overview);H.mountOverview(overview,'office',honorDirectory);const preview=document.createElement('button');preview.id='preview';main.append(preview);H.mountPreview(preview,{scope:'national'},honorDirectory);const summary=document.createElement('div');summary.id='summary';main.append(summary);H.mountScopeSummary(summary,'national','national',honorDirectory);});
    await page.locator('#overview .region-honor-overview-card').first().waitFor();
-   check(await page.locator('#overview .region-honor-overview-card').count()===5,'all medal tiers');
+   check(await page.locator('#overview .region-honor-overview-card').count()===5,'all medal tiers with institutions');
+   check(await page.locator('#overview [data-grade=gold]').getAttribute('aria-pressed')==='true','overview defaults to gold');
    await page.locator('#overview .region-honor-overview-card').nth(2).click();
-   check(await page.locator('#overview .region-honor-row').count()===1,'overview matching grade');
+   check(await page.locator('#overview .region-honor-row:visible').count()===1,'overview matching grade');
    await page.locator('#preview .region-honor-stack').waitFor();
    check(await page.locator('#preview .region-honor-stack > *').count()===3,'national suggestion uses same art');
    await page.locator('#summary .region-honor-row').waitFor();

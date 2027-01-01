@@ -25,7 +25,9 @@ const duplicateDirectory=new Map([["A000001",{id:"A000001",name:"가초등학교
 const duplicateRows=U.candidatesFromDirectory(duplicateDirectory,"가초").filter(x=>x.type==="school");
 assert.equal(duplicateRows.length,2);assert.equal(new Set(duplicateRows.map(x=>x.schoolId)).size,2);assert.ok(duplicateRows.every(x=>x.ambiguous));
 assert.equal(m.inScope({region:"재외한국학교"},{type:"national"}),false);assert.equal(m.inScope({region:"부산"},{type:"national"}),true);
-const html=fs.readFileSync("honor-hall.html","utf8");const ids=["honor-search-panel","honor-explorer","honor-collective-province","honor-collective-office","honor-guide"].map(s=>html.indexOf('id="'+s+'"'));assert.ok(ids.every((n,i)=>n>=0&&(!i||n>ids[i-1])));
+const html=fs.readFileSync("honor-hall.html","utf8");const ids=["honor-search-panel","honor-live","honor-explorer","honor-guide"].map(s=>html.indexOf('id="'+s+'"'));assert.ok(ids.every((n,i)=>n>=0&&(!i||n>ids[i-1])));
+// v20270101 명예의 전당 정리: 지역·교육지원청 섹션은 region-honor-hall.html 탭으로 옮겼다.
+assert.doesNotMatch(html,/id="honor-collective-(province|office)"/);
 assert.doesNotMatch(html,/honor-first-participation/);
 assert.ok(html.indexOf("js/beagu-first-participation-v1.js")>=0&&html.indexOf("js/beagu-first-participation-v1.js")<html.indexOf("js/beagu-honor-item-guide-v12603.js"));
 assert.match(html,/data-region-honor-tab="national"/);
@@ -39,5 +41,5 @@ for(const [region,official] of Object.entries({서울:"서울특별시",부산:"
 }
 assert.equal(m.search(d,"대한민국평균")[0].type,"national");
 assert.ok(m.search(d,"부산 · 동래").some(r=>r.type==="office"));
-assert.equal((html.match(/data-collective-placeholder/g)||[]).length,2);
+assert.equal((html.match(/data-collective-placeholder/g)||[]).length,0);
 console.log("DEV-0799 province aliases and visible loading states PASS");
