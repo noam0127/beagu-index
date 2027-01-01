@@ -1,6 +1,16 @@
 /* Public Lv.0 school-year comparison. Only uses the verified directory and public percentile snapshot. */
 (() => {
   'use strict';
+  // 2027-01-01 3기준·8분야 표시 명칭 통일(#2415·#2416): 승인 API의 2025 영역 구명칭을 새 표시명으로 옮긴다(키·산식·방향 불변).
+  const DOMAIN_SUMMARY_LABELS=Object.freeze(['교직 자율성과 역할','교직원 관계와 문화','근무와 휴가','수업과 업무 부담','업무분장과 학교 운영','교외 체험학습','교사 근무환경','학생·학부모 관계와 대응']);
+  const DOMAIN_SUMMARY_ALIASES=Object.freeze([
+    ['교직관행','교직 관행'],['교직원 문화','교직원문화'],['복무관행','복무 관행'],['업무부하','업무 부하'],
+    ['조직운영','조직 운영'],['체험학습 관행','체험학습관행','체험 학습 관행','현장체험학습 관행','현장 체험학습 관행','현장체험학습관행'],['학교환경','학교 환경'],
+    ['학생·학부모 문화','학생·학부모문화','학생 학부모 문화']
+  ].map(list=>Object.freeze(list)));
+  const compactDomainSummary=v=>String(v??'').normalize('NFKC').replace(/[·ㆍ•]/g,'·').replace(/\s+/g,'').toLowerCase();
+  const DOMAIN_SUMMARY_LOOKUP=(()=>{const map=new Map();DOMAIN_SUMMARY_LABELS.forEach((label,i)=>{map.set(compactDomainSummary(label),i);for(const alias of DOMAIN_SUMMARY_ALIASES[i])map.set(compactDomainSummary(alias),i);});return map;})();
+  function domainSummaryDisplayLabel(label){const i=DOMAIN_SUMMARY_LOOKUP.get(compactDomainSummary(label));return i===undefined?label:DOMAIN_SUMMARY_LABELS[i];}
   const $ = id => document.getElementById(id);
   // v2.02.33b(로컬 배치 33차): 비교 칸은 기본 2칸 · 스토어 「비교 칸 확장권」(1칸 80개 · 최대 3회)으로 최대 5칸(학교/지역 공용).
   const BASE_LIMIT = 2;
@@ -568,6 +578,8 @@
     fallback.value='';fallback.hidden=true;
   }
   let compareAiUiKey='';
+  // 2027-01-01: 지역 비교 하단 AI 상담사(#regionCompareAiPanel)도 같은 Lv.2 판정을 쓰도록 공유한다.
+  let compareAiAccessKey='';
   function updateCompareAi(showSurveyStatus=false){
     const allowed=compareAiAllowed(), copy=$('compareAiCopy');
     const n=new Set(state.selected.map(e=>e.id)).size, pairs=state.selected.length;
@@ -586,6 +598,11 @@
     // Do not retain a manual-copy payload across a refresh of protected records.
     if(!allowed||state.selected.some(e=>state.approvedLoading.has(e.id)||state.public2026Loading.has(e.id))){
       const fallback=$('compareAiFallback');fallback.value='';fallback.hidden=true;
+    }
+    const accessKey=JSON.stringify([allowed,state.authLevel,state.authEpoch]);
+    if(accessKey!==compareAiAccessKey){
+      compareAiAccessKey=accessKey;
+      try{window.dispatchEvent(new CustomEvent('beagu:compare-ai-access',{detail:{allowed,level:state.authLevel,epoch:state.authEpoch}}));}catch(_){}
     }
   }
   function collectCompareAiData(){
@@ -802,7 +819,7 @@
               if(state.authLevel<2 && factKey==='district_housing_price_mean')continue;
               approved.summaries[year].push({
                 group:official?'편집본 공식 학교정보':'승인된 설문 영역 요약',
-                label:String(metric.label),value:String(metric.value)
+                label:official?String(metric.label):domainSummaryDisplayLabel(String(metric.label)),value:String(metric.value)
               });
             }
           }
@@ -871,7 +888,8 @@
   }
   document.addEventListener('visibilitychange',refreshVisible2026);
   window.setInterval(refreshVisible2026,60000);
-  window.BeaguStatisticsCompare={ add:addSchool, slotLimit, maxSlots:MAX_LIMIT };
+  window.BeaguStatisticsCompare={ add:addSchool, slotLimit, maxSlots:MAX_LIMIT,
+    compareAiAccess:()=>({allowed:compareAiAllowed(),level:state.authLevel,epoch:state.authEpoch}) };
   // 스토어 확장권 구매·로그인 변화로 칸 수가 바뀌면 잠긴 칸 카드와 URL 대기 토큰을 다시 그린다.
   window.addEventListener('beagu:compare-slots',()=>{
     if(!state.ready)return;

@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="styles/beagu-survey-disclosure-v1.css?v=11122">
 <link rel="stylesheet" href="styles/beagu-public-typography-v11208.css?v=20261218-desktop-type1">
 <link rel="stylesheet" href="styles/beagu-ai-guide-v1.css?v=1290800">
+<link rel="stylesheet" href="styles/beagu-region-compare-ai-v1.css?v=20270101-regionai1">
 <script defer src="js/beagu-ai-questions-v1.js?v=20261215-season-r1"></script>
 <link rel="stylesheet" href="styles/beagu-transfer-court-v11405.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-communication-court-v11406.css?v=20261215-season-r1">
@@ -48,7 +49,7 @@
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
 <link rel="stylesheet" href="styles/beagu-quiet-home-v1.css?v=20261215-season-r1">
 <style>.beagu-auth-badge:empty{display:none!important}</style>
-<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20261231-tour1"></head>
+<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2"></head>
 <body class="beagu-ui-page beagu-page-compare">
   <a class="skip-link" href="#compareHeading">학교 비교하기로 건너뛰기</a>
 <header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">💬 기본대화</a><a href="home.html">🧭 둘러보기</a><a href="participate.html">📝 설문참여</a><a href="search.html">지역검색</a><a href="region-finder.html">지역찾기</a><a href="statistics.html" aria-current="page">지역·학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="member-card.html">회원증</a><a href="store.html">스토어</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
@@ -244,6 +245,26 @@
         </section>
       </section>
 
+      <section id="regionCompareAiPanel" class="beagu-ai-panel compare-personal-ai region-personal-ai" aria-labelledby="regionCompareAiTitle">
+        <h3 id="regionCompareAiTitle">✨ 맞춤형 AI 상담사 <small id="regionCompareAiLevel">🔒 Lv.2부터</small></h3>
+        <p>선택한 지역의 공식 학교정보와 조사 지표를 AI와 함께 살펴보세요.</p>
+        <button id="regionCompareAiCopy" type="button" class="compare-ai-primary" data-locked="true" aria-disabled="true" aria-describedby="regionCompareAiCopyHint">🔒 AI 지역 비교하기</button>
+        <p id="regionCompareAiCopyHint">Lv.2 인증 후 이용할 수 있습니다. 챌린지에서 Lv.2에 도전하세요.</p>
+        <p id="regionCompareAiStatus" role="status" aria-live="polite"></p>
+        <textarea id="regionCompareAiFallback" readonly hidden aria-label="직접 복사할 지역 정보와 비교 프롬프트"></textarea>
+        <div id="regionCompareAiHandoff" hidden>
+          <p class="compare-ai-handoff">사용할 AI를 열고 복사한 내용을 붙여넣으세요.</p>
+          <nav class="compare-ai-shortcuts" aria-label="외부 AI 바로가기">
+            <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>
+            <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude ↗</a>
+            <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini ↗</a>
+            <a href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer">Copilot ↗</a>
+          </nav>
+          <p class="compare-ai-privacy">외부 AI에는 직접 붙여넣을 때만 자료가 전달됩니다. 해당 서비스의 저장·학습 정책을 확인하세요.</p>
+        </div>
+        <p><a href="ai-guide.html">AI 활용 및 자료 해석 안내</a></p>
+      </section>
+
       <details id="regionCompareNotes" class="beagu-inline-disclosure region-compare-notes" open>
         <summary>비교 기준 · 주의사항</summary>
         <ul class="region-note-list">
@@ -268,7 +289,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=20261231-v202242n"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=20270101-v202244n"></script>
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
 <script src="js/beagu-page-performance-v1.js?v=12300-load2"></script>
   <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
@@ -278,13 +299,13 @@
 <script src="js/2026-approved-question-results.js?v=correct-response-v1"></script>
   <script src="js/school-search-card-v1.js?v=20261230-v202238p"></script>
   <script src="js/beagu-compare-slots-v1.js?v=20261228-v202233b"></script>
-  <script src="js/statistics-compare.js?v=20261228-v202233d"></script>
-  <script src="js/beagu-region-compare-v1.js?v=77609cb4db6c"></script>
-  <script src="js/visit-stats.js?v=20261220-owner1"></script>
+  <script src="js/statistics-compare.js?v=20270101-rename38"></script>
+  <script src="js/beagu-region-compare-v1.js?v=2213715e1a66"></script>
+  <script src="js/beagu-region-compare-ai-v1.js?v=20270101-regionai1"></script>  <script src="js/visit-stats.js?v=20261220-owner1"></script>
 <script defer src="js/beagu-survey-fold-v1.js?v=11405"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261231-v202243"></script>
-<script defer src="js/beagu-first-visit-tour-v1.js?v=20261231-tour1"></script>
-<script defer src="js/beagu-dwell-ball-v1.js?v=20261231-v202242d"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20270101-bollyfold1"></script>
+<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>
+<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>
 </body>
 </html>

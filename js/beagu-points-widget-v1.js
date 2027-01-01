@@ -46,7 +46,7 @@
     STORE_SPEND: '스토어 배구공 사용',
     ARCADE_PLAY: '플레이 게임 적립 (배구공만)',
     SITE_INVITE: '사이트 입장 초대 (1명당 +10)',
-    STAY_CATCH: '체류 배구공 잡기 (배구공만)',
+    STAY_CATCH: '배구공 잡기 (배구공만)',
     REISSUE_LV2: '회원번호 재발급',
     survey_stage_1: '1스테이지 설문 완료',
     survey_stage_2: '2스테이지 설문 완료',
@@ -80,7 +80,8 @@
   }
 
   // v2.02.28p 이원화: 진행 막대와 레벨업 잔여는 경험치(EXP=exp_points, 호환 earned_points) 기준, 큰 숫자는 보유 배구공(total).
-  function setPoints(totalPoints, earnedPoints, maxPoints = 200) {
+  // 2027-01-01: Lv.3(경험치 400 EXP)까지 열려 진행 막대 기준을 400 EXP로 올렸다(회원증 진행 막대와 같은 기준).
+  function setPoints(totalPoints, earnedPoints, maxPoints = 400) {
     const total = Math.max(0, Number(totalPoints) || 0);
     const earned = Math.max(0, Number(earnedPoints) || 0);
     const pct = Math.min(100, Math.round((earned / maxPoints) * 100));
@@ -89,7 +90,7 @@
     if (fillEl) fillEl.style.width = `${pct}%`;
     if (barEl) {
       barEl.setAttribute('aria-valuenow', String(earned));
-      barEl.setAttribute('aria-valuetext', `경험치(EXP) ${earned} (Lv.2 기준 200 EXP 중 ${pct}%)`);
+      barEl.setAttribute('aria-valuetext', `경험치(EXP) ${earned} (Lv.3 기준 400 EXP 중 ${pct}%)`);
     }
   }
 
@@ -134,19 +135,21 @@
 
   function renderGuest(level) {
     currentLevel = Number(level) || 0;
-    const fallback = level === 2 ? 200 : level === 1 ? 100 : 0;
+    const fallback = level === 3 ? 400 : level === 2 ? 200 : level === 1 ? 100 : 0;
     setPoints(fallback, fallback);
     renderLedger([]);
     currentReferralCode = '';
     if (copyBtn) copyBtn.hidden = currentLevel < 1;
     if (loginBtn) loginBtn.hidden = Boolean(getToken());
     if (hintEl) {
-      if (level === 2) {
-        hintEl.textContent = 'Lv.2 권한이 활성화되어 있어요. 경험치(EXP) 200 이상으로 확장 자료를 모두 열람할 수 있어요. 6스테이지 주관식 「현장의 목소리」에 참여하면 최대 +120 EXP를 더 받을 수 있어요.';
+      if (level === 3) {
+        hintEl.textContent = 'Lv.3(경험치 400 기준) 상태예요. 네온 회원증 디자인(네온 스매시)과 학교 상세 하단의 역대 주관식 정보까지 모든 자료를 이용할 수 있어요.';
+      } else if (level === 2) {
+        hintEl.textContent = 'Lv.2(경험치 200 기준) 권한이 활성화되어 있어요. 경험치(EXP) 400을 모으면 Lv.3이 열려 네온 회원증 디자인(네온 스매시)과 학교 상세 하단의 역대 주관식 정보를 쓸 수 있어요. 6스테이지 주관식 「현장의 목소리」에 참여하면 최대 +120 EXP를 더 받을 수 있어요.';
       } else if (level === 1) {
-        hintEl.textContent = 'Lv.1(경험치 100 기준) 상태예요. 설문 2~6스테이지를 채우거나 유효 초대 1명(+100 EXP)으로 Lv.2에 도달할 수 있어요. 유효 초대는 횟수 제한 없이 1명당 +100 EXP·배구공 100개씩 누적됩니다. 5스테이지 주관식은 입력량·구체성에 따라 최대 +120 EXP!';
+        hintEl.textContent = 'Lv.1(경험치 100 기준) 상태예요. 설문 2~6스테이지를 채우거나 유효 초대 1명(+100 EXP)으로 Lv.2에 도달할 수 있어요. 유효 초대는 횟수 제한 없이 1명당 +100 EXP·배구공 100개씩 누적됩니다. 6스테이지 주관식은 입력량·구체성에 따라 최대 +120 EXP! 경험치 400을 모으면 Lv.3이 열려요.';
       } else {
-        hintEl.textContent = '1스테이지 설문(13문항)만 마쳐도 경험치 +100 EXP와 배구공 +100개로 바로 Lv.1이 열려요. 설문 2~6스테이지에 이어 참여해 경험치 200을 모으거나 동료 1명을 초대하면 Lv.2로 올라갑니다. 적립코드는 회원당 1회, 경험치가 200 미만이면 Lv.2 기준 200까지 부족분만 적립돼요. 게임·체류 배구공은 경험치 없이 배구공만 늘어요. 5스테이지 주관식 「현장의 목소리」는 최대 +120 EXP!';
+        hintEl.textContent = '1스테이지 설문(13문항)만 마쳐도 경험치 +100 EXP와 배구공 +100개로 바로 Lv.1이 열려요. 설문 2~6스테이지에 이어 참여해 경험치 200을 모으거나 동료 1명을 초대하면 Lv.2로 올라갑니다. 경험치 400을 모으면 Lv.3(네온 회원증·역대 주관식 정보)이 열려요. 적립코드는 회원당 1회, 경험치가 200 미만이면 Lv.2 기준 200까지 부족분만 적립돼요. 게임·화면 배구공은 경험치 없이 배구공만 늘어요. 6스테이지 주관식 「현장의 목소리」는 최대 +120 EXP!';
       }
     }
   }
@@ -178,22 +181,25 @@
         renderGuest(level ?? 0);
         return;
       }
-      const totalPoints = Number(data.total_points ?? data.points ?? (level === 2 ? 200 : level === 1 ? 100 : 0));
+      const totalPoints = Number(data.total_points ?? data.points ?? (level === 3 ? 400 : level === 2 ? 200 : level === 1 ? 100 : 0));
       const earnedPoints = Number.isFinite(Number(data.exp_points)) ? Number(data.exp_points)
         : (Number.isFinite(Number(data.earned_points)) ? Number(data.earned_points) : totalPoints);
       setPoints(totalPoints, earnedPoints);
       const effLevel = Number(data.effective_level ?? data.level ?? level ?? 0);
       if (hintEl) {
-        if (effLevel >= 2) {
-          hintEl.textContent = `현재 Lv.${effLevel}(보유 배구공 ${totalPoints}개 · 경험치(EXP) ${earnedPoints})이에요. 공개 가능한 모든 확장 자료와 볼리 AI 상담을 이용할 수 있어요. 5스테이지 주관식 「현장의 목소리」로 최대 +120 EXP를 더 받을 수 있고, 유효 초대는 횟수 제한 없이 1명당 +100 EXP·배구공 100개씩 누적됩니다.`;
+        if (effLevel >= 3) {
+          hintEl.textContent = `현재 Lv.${effLevel}(보유 배구공 ${totalPoints}개 · 경험치(EXP) ${earnedPoints})이에요. 네온 회원증 디자인(네온 스매시)과 학교 상세 하단의 역대 주관식 정보까지 모든 자료를 이용할 수 있어요. 유효 초대는 횟수 제한 없이 1명당 +100 EXP·배구공 100개씩 누적됩니다.`;
+        } else if (effLevel === 2) {
+          const remain = Math.max(0, 400 - earnedPoints);
+          hintEl.textContent = `현재 Lv.2(보유 배구공 ${totalPoints}개 · 경험치(EXP) ${earnedPoints})이에요. Lv.3까지 경험치 ${remain} EXP 남았어요. 6스테이지 주관식 「현장의 목소리」로 최대 +120 EXP를 더 받을 수 있고, 유효 초대는 횟수 제한 없이 1명당 +100 EXP·배구공 100개씩 누적됩니다.`;
         } else if (effLevel === 1) {
           const remain = Math.max(0, 200 - earnedPoints);
-          hintEl.textContent = `현재 Lv.1(보유 배구공 ${totalPoints}개 · 경험치(EXP) ${earnedPoints})이에요. Lv.2까지 경험치 ${remain} EXP 남았어요(설문 2~6스테이지 추가 참여 또는 유효 초대 1명). 유효 초대는 횟수 제한 없이 +100 EXP씩 누적되고, 5스테이지 주관식은 최대 +120 EXP!`;
+          hintEl.textContent = `현재 Lv.1(보유 배구공 ${totalPoints}개 · 경험치(EXP) ${earnedPoints})이에요. Lv.2까지 경험치 ${remain} EXP 남았어요(설문 2~6스테이지 추가 참여 또는 유효 초대 1명). 유효 초대는 횟수 제한 없이 +100 EXP씩 누적되고, 6스테이지 주관식은 최대 +120 EXP!`;
         } else if (earnedPoints >= 100 && !levelGateOpen(data, effLevel)) {
           hintEl.textContent = `현재 Lv.0(보유 배구공 ${totalPoints}개 · 경험치(EXP) ${earnedPoints})이에요. 경험치는 100을 넘었지만, Lv.1이 되려면 설문 1스테이지를 마치거나 적립코드를 등록해야 해요(적립코드 등록은 예외).`;
         } else {
           const remain = Math.max(0, 100 - earnedPoints);
-          hintEl.textContent = `현재 Lv.0(보유 배구공 ${totalPoints}개 · 경험치(EXP) ${earnedPoints})이에요. 1스테이지 완료 시 ${remain} EXP를 채워 Lv.1이 바로 열립니다. 적립코드는 회원당 1회, 경험치가 200 미만이면 Lv.2 기준 200까지 부족분만 적립돼요. 게임·체류 배구공은 경험치 없이 배구공만 늘어요. 5스테이지 주관식은 최대 +120 EXP!`;
+          hintEl.textContent = `현재 Lv.0(보유 배구공 ${totalPoints}개 · 경험치(EXP) ${earnedPoints})이에요. 1스테이지 완료 시 ${remain} EXP를 채워 Lv.1이 바로 열립니다. 적립코드는 회원당 1회, 경험치가 200 미만이면 Lv.2 기준 200까지 부족분만 적립돼요. 게임·화면 배구공은 경험치 없이 배구공만 늘어요. 6스테이지 주관식은 최대 +120 EXP!`;
         }
       }
       currentLevel = effLevel;

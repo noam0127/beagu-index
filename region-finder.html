@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#f7f8fa">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>지역찾기 | 배구지수</title>
-<meta name="description" content="시·도를 고르고 교육지원청을 선택해 지역의 학교를 찾아보는 화면">
+<meta name="description" content="시·도 또는 소속 교육지원청을 골라 지역 학교를 찾아보는 화면">
 <link rel="canonical" href="https://baeguindex.com/region-finder.html">
 <style>
 *{box-sizing:border-box}
@@ -79,32 +79,13 @@ h1{font-size:32px;margin:0 0 10px;letter-spacing:-1.5px}.description{margin:0 0 
  .lv1-quick-open{width:100%}
 }
 
-/* Lv.0 previews all Lv.1-only sorting options without unlocking restricted data. */
+/* Locked sort previews stay dimmed until the verified level unlocks them. */
 body.beagu-page-search .beagu-public-sort option:disabled{color:#8795a9;}
-body.beagu-page-search .beagu-public-sort-help{
-  margin:9px 0 0;
-  color:#718096;
-  font-size:12px;
-  line-height:1.55;
-  word-break:keep-all;
-}
-body.beagu-page-search .beagu-public-sort-help a{
-  color:#285fc1;
-  font-weight:750;
-  text-decoration:underline;
-  text-underline-offset:2px;
-}
-body.beagu-page-search .beagu-public-sort-help a:focus-visible{
-  outline:2px solid #80aaf5;
-  outline-offset:3px;
-  border-radius:3px;
-}
 body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-align:center;font-size:15px;line-height:1.55;color:#52657a;word-break:keep-all}
 @media(min-width:1100px){
  body.beagu-page-search #regionPanel>.beagu-search-sort{flex-wrap:wrap;row-gap:8px}
  body.beagu-page-search #regionPanel>.beagu-search-sort>label{flex:0 0 auto;white-space:nowrap}
  body.beagu-page-search #regionPanel>.beagu-search-sort .beagu-sort-controls{flex:1 1 150px;width:auto}
- body.beagu-page-search #regionPanel>.beagu-search-sort .beagu-public-sort-help{flex:1 1 100%;margin:0}
 }
 </style>
   <link rel="stylesheet" href="styles/school-search-card-v1.css?v=13401-readable">
@@ -147,7 +128,7 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
 <link rel="stylesheet" href="styles/beagu-aligned-heroes-v1290900.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-wide-workspaces-v1.css?v=20261214-detail-bottom-r1">
-<link rel="stylesheet" href="styles/beagu-region-navigator-v1.css?v=20261210-dev0655">
+<link rel="stylesheet" href="styles/beagu-region-navigator-v1.css?v=20270101-v202243regionfix">
 <link rel="stylesheet" href="styles/beagu-school-card-unified-v1.css?v=20261210-unified1">
 <link rel="stylesheet" href="styles/beagu-report-year-plot-v1.css?v=detail-v20028">
 <link rel="stylesheet" href="styles/region-personal-feed-v1.css?v=ed433667f107">
@@ -156,8 +137,8 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
 <link rel="stylesheet" href="styles/beagu-quiet-home-v1.css?v=20261215-season-r1">
 <link rel="stylesheet" href="styles/beagu-region-honor-v1.css?v=20261228-v202233d">
 <link rel="stylesheet" href="styles/beagu-first-participation-v1.css?v=20261215-season-r1">
-<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20261231-tour1">
-<link rel="stylesheet" href="styles/beagu-region-map-v1.css?v=20261231-v202242map3"></head>
+<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2">
+<link rel="stylesheet" href="styles/beagu-region-map-v1.css?v=20270101-v202243regionfix"></head>
 <body class="beagu-ui-page beagu-page-search">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
 <header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">💬 기본대화</a><a href="home.html">🧭 둘러보기</a><a href="participate.html">📝 설문참여</a><a href="search.html">지역검색</a><a href="region-finder.html" aria-current="page">지역찾기</a><a href="statistics.html">지역·학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="member-card.html">회원증</a><a href="store.html">스토어</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
@@ -167,7 +148,7 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
 <section class="light-touch-survey" aria-label="2026 배구지수 설문조사" data-region-removed-survey hidden><a id="lightTouchSurveyLink" class="participation-link survey-access-link" href="/go/survey/">2026 배구지수 설문조사 참여하기</a></section>
 
 
-<section class="beagu-search-hero" aria-labelledby="searchTitle"><div class="beagu-hero-copy"><h1 id="searchTitle" aria-label="지역찾기">지역 <span>찾기</span></h1><p class="beagu-hero-lead">시·도를 고르고 교육지원청을 선택하면 그 지역 학교를 한눈에 볼 수 있어요.</p></div></section>
+<section class="beagu-search-hero" aria-labelledby="searchTitle"><div class="beagu-hero-copy"><h1 id="searchTitle" aria-label="지역찾기">지역 <span>찾기</span></h1><p class="beagu-hero-lead">시·도 또는 소속 교육지원청을 고르면 그 지역 학교를 한눈에 볼 수 있어요.</p></div></section>
 
 <div class="search-tabs" role="tablist" aria-label="찾기 방법" hidden style="display:none!important">
   <button type="button" class="search-tab" id="schoolTab" role="tab" aria-selected="false" aria-controls="schoolPanel">학교별 찾기</button>
@@ -194,7 +175,7 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
   </div>
 <details id="beaguRegionMapSection" class="beagu-region-map" open aria-labelledby="beaguRegionMapTitle">
   <summary>
-    <span class="beagu-region-map-title" id="beaguRegionMapTitle">지도로 찾기</span><span class="beagu-region-map-sub">지도를 눌러 고르기</span>
+    <span class="beagu-region-map-title" id="beaguRegionMapTitle">지도로 찾기</span><span class="beagu-region-map-view" id="beaguRegionMapView">전국</span>
   </summary>
   <div id="beaguRegionMapBody" class="beagu-region-map-body">
     <div class="beagu-region-map-toolbar">
@@ -207,7 +188,6 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
     </div>
     <p id="beaguRegionMapStatus" class="beagu-region-map-status" role="status" aria-live="polite">지도를 불러오는 중…</p>
     <ul id="beaguRegionMapChips" class="beagu-region-map-chips" aria-label="빠른 지역 선택"></ul>
-    <p class="beagu-region-map-credit">경계: KOSTAT 2013 시군구 경계(단순화)를 교육지원청 관할로 묶은 참고용 지도 · 울릉도·독도(경북)·서해5도(인천)는 지도 안 별도 칸으로 표시해요(독도는 실제 좌표 기준 보조 표기, 보기 쉽게 확대)</p>
   </div>
 </details>
   
@@ -215,10 +195,9 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
   <div class="beagu-search-sort beagu-public-sort">
      <label for="publicSort">정렬</label>
      <div class="beagu-sort-controls">
-       <select id="publicSort" aria-describedby="publicSortLevelHelp"><optgroup label="학교 기본정보"><option value="address">주소</option><option value="school_name">학교명</option><option value="promotion_designation">승진 가산점</option></optgroup><optgroup label="이용자 반응"><option value="like_count">좋아요 수</option></optgroup><optgroup label="🔒 LV.1 정렬"><option value="beagu_percentile_2026" disabled>🔒 2026 배구지수</option><option value="beagu_percentile_mean" disabled>🔒 2023~2025 평균 배구지수</option><option value="student_count" disabled>🔒 학생수</option><option value="junior_teacher_ratio" disabled>🔒 2정교사비</option><option value="male_teacher_ratio" disabled>🔒 남교사비</option><option value="september_participation_rate" disabled>🔒 0904 참여율 (Lv.2)</option><option value="game_points" disabled>🔒 게임포인트</option><option value="view_count" disabled>🔒 조회수</option></optgroup><optgroup label="🔒 LV.2 정렬"><option value="housing_price_won" disabled>🔒 공동주택 평균 공시가격</option></optgroup></select>
+       <select id="publicSort"><optgroup label="학교 기본정보"><option value="address">주소</option><option value="school_name">학교명</option><option value="promotion_designation">승진 가산점</option></optgroup><optgroup label="이용자 반응"><option value="like_count">좋아요 수</option></optgroup><optgroup label="🔒 LV.1 정렬"><option value="beagu_percentile_2026" disabled>🔒 2026 배구지수</option><option value="beagu_percentile_mean" disabled>🔒 2023~2025 평균 배구지수</option><option value="student_count" disabled>🔒 학생수</option><option value="junior_teacher_ratio" disabled>🔒 2정교사비</option><option value="male_teacher_ratio" disabled>🔒 남교사비</option><option value="september_participation_rate" disabled>🔒 0904 참여율 (Lv.2)</option><option value="game_points" disabled>🔒 게임포인트</option><option value="view_count" disabled>🔒 조회수</option></optgroup><optgroup label="🔒 LV.2 정렬"><option value="housing_price_won" disabled>🔒 공동주택 평균 공시가격</option></optgroup></select>
        <button id="publicSortDirection" class="beagu-sort-direction" type="button" aria-label="현재 오름차순, 내림차순으로 전환" title="현재 오름차순 · 클릭하면 내림차순">↑</button>
      </div>
-     <p id="publicSortLevelHelp" class="beagu-public-sort-help beagu-sort-level-prompt"><span aria-hidden="true">🔒</span> Lv.1 정렬 7종 · Lv.2 정렬 2종 추가 · 승진 가산점은 비회원부터 공개 <a href="search-lv1.html" id="beaguSortUpgrade">레벨업 →</a></p>
    </div>
 </section>
 <div id="resultCount" class="result-count" aria-live="polite"></div>
@@ -239,9 +218,8 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
 <script src="js/supabase-config.js"></script>
 <script src="js/beagu-regional-stories-v2.js?v=regional-strengths-20261210-r4"></script>
 <script src="js/beagu-region-explore-v11510.js?v=20261210-dev0694-merged1"></script>
-<link rel="stylesheet" href="styles/beagu-region-discovery-v1.css?v=0626-dev1">
-<script defer src="js/beagu-region-discovery-v1.js?v=0626-dev1"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=20261231-v202242n"></script>
+<script defer src="js/beagu-region-discovery-v1.js?v=20270101-v202243regionfix"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=20270101-v202244n"></script>
 <script src="js/beagu-measurement-v1.js?v=11402"></script>
 <script src="js/beagu-page-performance-v1.js?v=12300-load2"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
@@ -291,6 +269,42 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
     publicSortDirection.textContent = ascending ? '↑' : '↓';
     publicSortDirection.setAttribute('aria-label', ascending ? '현재 오름차순, 내림차순으로 전환' : '현재 내림차순, 오름차순으로 전환');
     publicSortDirection.title = ascending ? '현재 오름차순 · 클릭하면 내림차순' : '현재 내림차순 · 클릭하면 오름차순';
+  }
+  let sortSummaryText='';
+  // v2.02.43(2027-01-01): 지역찾기 정렬은 서버가 확인한 회원 레벨을 따른다.
+  // 레벨 판정은 js/beagu-level-state-v1.js 의 verify 응답(beagu:level-state-updated)만 쓰고,
+  // 레벨 전용 정렬은 search-lv1 과 같은 beagu-level-api(ranked_schools) 또는 공개 기본정보로 계산한다.
+  const LEVEL_SESSION_KEYS=['beagu-level-session-v1','beagu-member-login-session-v2'];
+  const LEVEL_API_URL='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
+  const SORT_MIN_LEVEL={address:0,school_name:0,promotion_designation:0,like_count:0,beagu_percentile_2026:1,beagu_percentile_mean:1,student_count:1,junior_teacher_ratio:1,male_teacher_ratio:1,game_points:1,view_count:1,september_participation_rate:2,housing_price_won:2};
+  const LOCAL_LEVEL_SORTS=new Set(['student_count','junior_teacher_ratio','male_teacher_ratio','game_points']);
+  const SORT_LABELS={school_name:'학교명',promotion_designation:'승진 가산점',like_count:'좋아요 수',beagu_percentile_2026:'2026 배구지수',beagu_percentile_mean:'2023~2025 평균 배구지수',student_count:'학생수',junior_teacher_ratio:'2정교사비',male_teacher_ratio:'남교사비',september_participation_rate:'0904 참여율',game_points:'게임포인트',view_count:'조회수',housing_price_won:'공동주택 평균 공시가격'};
+  let viewerTier=0;
+  const readLevelSession=()=>{try{for(const k of LEVEL_SESSION_KEYS){const v=localStorage.getItem(k);if(v)return v;}}catch(_){}return '';};
+  const sortMinLevel=value=>Object.prototype.hasOwnProperty.call(SORT_MIN_LEVEL,value)?SORT_MIN_LEVEL[value]:0;
+  const sortAllowedForViewer=value=>Object.prototype.hasOwnProperty.call(SORT_MIN_LEVEL,value)&&SORT_MIN_LEVEL[value]<=viewerTier;
+  function syncLevelSortOptions(){
+    for(const group of publicSort.querySelectorAll('optgroup')){
+      if(group.dataset.baseLabel===undefined)group.dataset.baseLabel=group.label.replace(/^🔒\s*/,'');
+      const base=group.dataset.baseLabel;
+      const lockLevel=/^LV\.(\d) 정렬$/.exec(base);
+      const locked=lockLevel?Number(lockLevel[1])>viewerTier:false;
+      group.label=(locked?'🔒 ':'')+base;
+      for(const option of group.querySelectorAll('option')){
+        if(option.dataset.baseLabel===undefined)option.dataset.baseLabel=option.textContent.replace(/^🔒\s*/,'');
+        const denied=!sortAllowedForViewer(option.value);
+        option.disabled=denied;
+        option.textContent=(denied?'🔒 ':'')+option.dataset.baseLabel;
+      }
+    }
+  }
+  function levelSortSummary(){
+    if(mode!=='region')return '';
+    const value=publicSort.value;
+    if(value==='address')return '';
+    if(value==='school_name')return '학교명순';
+    if(value==='promotion_designation')return '승진 가산점 우선';
+    return (SORT_LABELS[value]||value)+(sortDirection==='desc'?' 높은 순':' 낮은 순');
   }
   let mode = homeSearchQuery ? 'school' : 'region';
   schoolPanel.hidden=mode!=='school';regionPanel.hidden=mode!=='region';results.dataset.searchMode=mode;schoolTab.setAttribute('aria-selected',String(mode==='school'));regionTab.setAttribute('aria-selected',String(mode==='region'));
@@ -468,9 +482,10 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
     results.replaceChildren();
     const start=total ? page*PAGE_SIZE+1 : 0;
     const end=total ? start+schools.length-1 : 0;
-    resultCount.textContent=total>PAGE_SIZE
+    const countText=total>PAGE_SIZE
       ? `검색 결과 ${total.toLocaleString()}개 · ${start}~${end}번째 표시`
       : `검색 결과 ${total.toLocaleString()}개`;
+    resultCount.textContent=sortSummaryText?countText+' · '+sortSummaryText:countText;
     const pages=Math.ceil(total/PAGE_SIZE);
     pager.hidden=pages<=1;
     pageInfo.textContent=`${page+1} / ${pages} 페이지`;
@@ -536,14 +551,51 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
     try {
       // 학교명 검색은 기본 가나다순, 지역 검색은 선택한 정렬을 서버에 적용합니다.
       // v2.02.28o: 승진 가산점(도서·벽지·접적 지정)은 비회원 포함 전 레벨 공개 정렬.
-      if(mode==='region'&&!['address','school_name','like_count','promotion_designation'].includes(publicSort.value)){publicSort.value='address';sortDirection='asc';syncSortDirection();}
+      if(mode==='region'&&!sortAllowedForViewer(publicSort.value)){publicSort.value='address';sortDirection='asc';syncSortDirection();}
       const sortKey=mode==='region'?`${publicSort.value}_${sortDirection}`:'school_name_asc';
       const sortColumn=sortKey.startsWith('address')?'address':'school_name';
       const ascending=sortKey.endsWith('_asc');
       const byLikes=mode==='region'&&publicSort.value==='like_count';
       const promotionSort=mode==='region'&&publicSort.value==='promotion_designation';
+      const levelSort=mode==='region'&&sortMinLevel(publicSort.value)>0;
+      const serverLevelSort=levelSort&&!LOCAL_LEVEL_SORTS.has(publicSort.value);
+      const localLevelSort=levelSort&&LOCAL_LEVEL_SORTS.has(publicSort.value);
+      sortSummaryText=levelSortSummary();
       let promotionRank=null;
       const readPage=async requestedPage=>{
+        if(serverLevelSort){
+          const session=readLevelSession();
+          if(!session||!sortAllowedForViewer(publicSort.value)){const denied=Error('LEVEL_SORT_DENIED');denied.levelDenied=true;throw denied;}
+          const response=await fetch(LEVEL_API_URL,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':session},body:JSON.stringify({action:'ranked_schools',searchText:'',region,office:office||'',sort:publicSort.value,direction:ascending?'asc':'desc',page:requestedPage})});
+          const payload=await response.json().catch(()=>({}));
+          if(response.status===401||response.status===403||payload.error==='ACCESS_DENIED'||payload.error==='LEVEL2_REQUIRED'){const denied=Error('LEVEL_SORT_DENIED');denied.levelDenied=true;throw denied;}
+          if(!response.ok||!Array.isArray(payload.schools)||!Number.isSafeInteger(payload.total))throw Error('RANKED_SEARCH_UNAVAILABLE');
+          return {data:payload.schools,count:payload.total,error:null};
+        }
+        if(localLevelSort){
+          const rows=[];let totalCount=null;
+          for(let from=0;;from+=500){
+            let query=supabaseClient.from('schools').select('school_id,school_name,sido,sido_standard,support_office,address,establishment,status',{count:'exact'}).eq('status','운영').eq('sido_standard',region);
+            if(office)query=query.eq('support_office',office);
+            const r=await query.order('school_id',{ascending:true}).range(from,from+499);
+            if(r.error)throw r.error;
+            if(!Number.isSafeInteger(r.count)||r.count<0||r.count>10000||!Array.isArray(r.data))throw Error('INVALID_RANK_PAGE');
+            if(totalCount===null)totalCount=r.count;
+            if(r.count!==totalCount)throw Error('DIRECTORY_CHANGED');
+            rows.push(...r.data);
+            if(rows.length>=totalCount||!r.data.length)break;
+          }
+          if(rows.length!==totalCount)throw Error('INCOMPLETE_DIRECTORY');
+          let ordered;
+          if(publicSort.value==='game_points'){
+            const totals=await window.BeaguSchoolGamePoints.readTotals(rows.map(s=>s.school_id));
+            ordered=window.BeaguSchoolGamePoints.rank(rows,totals,ascending?'asc':'desc');
+          }else{
+            const basics=await window.BeaguPublicSchoolBasics2026.index();
+            ordered=window.BeaguPublicSchoolBasics2026.rank(rows,publicSort.value,ascending?'asc':'desc',basics,percentileIndex);
+          }
+          return {data:ordered.slice(requestedPage*PAGE_SIZE,(requestedPage+1)*PAGE_SIZE),count:totalCount,error:null};
+        }
         if(promotionSort){
           if(!promotionRank){
             const rows=[];let totalCount=null;
@@ -613,6 +665,14 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
     } catch (error) {
       pagerScrollPending=false;
       if (token!==searchSerial) return;
+      if(error&&error.levelDenied){
+        viewerTier=0;syncLevelSortOptions();
+        publicSort.value='address';sortDirection='asc';syncSortDirection();
+        resultCount.textContent='';pager.hidden=true;
+        window.dispatchEvent(new Event('beagu:level-state-change'));
+        void loadSchools(true);
+        return;
+      }
       console.error('학교 검색 오류:',error);
       resultCount.textContent='';pager.hidden=true;
       window.BeaguRegionExplore.error(results,()=>void loadSchools(false));
@@ -639,7 +699,29 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
     if(typeof target==='string'&&!event.detail?.regionFeedDetail)results.scrollIntoView({block:'start',behavior:'auto'});
   });
   officeSelect.addEventListener('change',()=>loadSchools(true));
-  publicSort.addEventListener('change',()=>{if(!['address','school_name','like_count','promotion_designation'].includes(publicSort.value))publicSort.value='address';sortDirection=['like_count','promotion_designation'].includes(publicSort.value)?'desc':'asc';syncSortDirection();loadSchools(true);});
+  publicSort.addEventListener('change',()=>{
+    if(!sortAllowedForViewer(publicSort.value)){
+      publicSort.value='address';sortDirection='asc';syncSortDirection();syncLevelSortOptions();return;
+    }
+    sortDirection=['address','school_name'].includes(publicSort.value)?'asc':'desc';
+    syncSortDirection();loadSchools(true);
+  });
+  window.addEventListener('beagu:level-state-updated',event=>{
+    const level=event.detail&&event.detail.level;
+    if(level!==0&&level!==1&&level!==2)return;
+    if(level===viewerTier)return;
+    viewerTier=level;syncLevelSortOptions();
+    if(mode==='region'&&!sortAllowedForViewer(publicSort.value)){publicSort.value='address';sortDirection='asc';syncSortDirection();}
+    if(mode==='region'&&regionSelect.value)void loadSchools(true);
+  });
+  window.addEventListener('beagu:participation-logged-out',()=>{
+    if(viewerTier===0)return;
+    viewerTier=0;syncLevelSortOptions();
+    if(mode==='region'&&!sortAllowedForViewer(publicSort.value)){
+      publicSort.value='address';sortDirection='asc';syncSortDirection();
+      if(regionSelect.value)void loadSchools(true);
+    }
+  });
   publicSortDirection.addEventListener('click',()=>{
     if(publicSort.value==='promotion_designation')return;
     sortDirection=sortDirection==='asc'?'desc':'asc';
@@ -647,6 +729,7 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
     void loadSchools(true);
   });
   syncSortDirection();
+  syncLevelSortOptions();
   document.getElementById('beaguRegionReset').addEventListener('click',()=>{clearTimeout(searchTimer);regionSelect.value='';populateOffices('');publicSort.value='address';sortDirection='asc';syncSortDirection();void loadSchools(true);regionSelect.focus();});
   window.BeaguRegionExplore.sync();
   searchInput.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>loadSchools(true),250);});
@@ -675,12 +758,12 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
 <script src="js/search-telemetry-v1.js?v=20261220-owner1"></script>
 <script>(()=>{const ref=new URLSearchParams(location.search).get('ref');if(/^(?:[a-f0-9]{64}|[A-Za-z0-9_-]{8})$/.test(ref||''))document.getElementById('lightTouchSurveyLink').href='participate.html?ref='+encodeURIComponent(ref);})();</script>
 
-<script defer src="js/beagu-region-map-v1.js?v=20261231-v202242map3"></script>
+<script defer src="js/beagu-region-map-v1.js?v=20270101-v202243regionfix"></script>
 <script defer src="js/beagu-ranking-snapshot-v12302.js?v=20261209-kst-daily"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261231-v202243"></script>
-<script defer src="js/beagu-first-visit-tour-v1.js?v=20261231-tour1"></script>
-<script defer src="js/beagu-dwell-ball-v1.js?v=20261231-v202242d"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20270101-bollyfold1"></script>
+<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>
+<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>
 </body>
 </html>
 

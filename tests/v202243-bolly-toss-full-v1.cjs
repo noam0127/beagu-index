@@ -19,6 +19,7 @@ let passed = 0;
 const check = (name, cond, detail) => { assert.ok(cond, name + (detail !== undefined ? ' — ' + JSON.stringify(detail).slice(0, 400) : '')); passed += 1; };
 
 const KEY = '20261231-btfull1';
+const UI_KEY = '20270101-bt1';
 const page = read('teacher-bolly-toss.html');
 const engine = read('js/beagu-bolly-toss-v1.js');
 const full = read('js/beagu-bolly-toss-full-v1.js');
@@ -31,7 +32,8 @@ const hist = read('arcade-history.html');
 const histJs = read('js/arcade-history-v1.js');
 
 // ── 1. 페이지 계약 ────────────────────────────────────────────────────────────
-check('페이지: 풀세트 CSS·모듈·엔진 키 ' + KEY, page.includes('styles/beagu-bolly-toss-full-v1.css?v=' + KEY) && page.includes('js/beagu-bolly-toss-full-v1.js?v=' + KEY) && page.includes('js/beagu-bolly-toss-v1.js?v=' + KEY) && page.includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c'));
+check('페이지: 풀세트 CSS·모듈 새 키 ' + UI_KEY + ' · 엔진 키 ' + KEY + ' · 스킨 연결 스크립트', page.includes('styles/beagu-bolly-toss-full-v1.css?v=' + UI_KEY) && page.includes('js/beagu-bolly-toss-full-v1.js?v=' + UI_KEY) && page.includes('js/beagu-bolly-toss-v1.js?v=' + KEY) && page.includes('js/beagu-bolly-skin-v1.js?v=' + UI_KEY) && page.includes('styles/beagu-bolly-toss-v1.css?v=20261228-v202231c'));
+check('페이지: 학교 선택 첫 팝업 안내 한 줄', page.includes('<p class="btf-school-note" id="btfSchoolNote">학교를 고르면 기록이 순위표에 쌓여요</p>'));
 check('페이지: 다른 게임과 같은 공용 학교 선택기·Lv.2 게이트', page.includes('styles/arcade-school-picker-v1.css?v=20261218-entry1') && page.includes('js/arcade-school-picker-v1.js?v=20261218-entry1') && page.includes('js/beagu-game-lv2-gate-v1.js?v=20261227-v202230d') && page.includes('<section id="btfSchoolPicker" aria-label="학교 선택"></section>'));
 check('페이지: 한 줄 HUD — 시간·토스·🏆·난이도·🏫·↻', ['id="btfTime"', 'id="btfHits"', 'id="btfBest"', 'id="btfDiffBtn"', 'id="btfSchoolBtn"', 'id="btfSchoolName"', 'id="btfRestart"'].every((s) => page.includes(s)));
 check('페이지: 시트 4종(학교·난이도·보관함·종료)', ['id="btfSchoolDlg"', 'id="btfDiffDlg"', 'id="btfHallDlg"', 'id="btfEndDlg"', 'id="btfTrophyGrid"', 'id="btfRankList"', 'id="btfEndScore"', 'id="btfAgain"', 'id="btfEndRank"'].every((s) => page.includes(s)));
@@ -42,7 +44,7 @@ check('페이지: 마크업 짝 — section/main/form/script/dialog/div 수 일�
   return n(/<section\b/g) === n(/<\/section>/g) && n(/<main\b/g) === n(/<\/main>/g) && n(/<form\b/g) === n(/<\/form>/g) && n(/<script\b/g) === n(/<\/script>/g) && n(/<dialog\b/g) === n(/<\/dialog>/g) && n(/<div\b/g) === n(/<\/div>/g);
 })());
 check('페이지: 게이트 잠금 블록 유지(Lv.2 · 인라인 회원번호 폼)', page.includes('id="teacher-bolly-toss-lv2-gate"') && page.includes('Lv.2 인증이 필요합니다') && page.includes('data-game-lv2-form') && page.includes('data-game-lv2-code') && page.includes('data-game-lv2-submit') && page.includes('data-game-lv2-message') && page.includes('<main id="teacher-bolly-toss-protected" class="bolly-toss-shell btf" hidden>'));
-check('페이지: 사이트 머리글·내비·레벨 배지·공통 위젯 스크립트 유지', page.includes('<header class="beagu-unified-header">') && page.includes('<a href="games.html" aria-current="page">플레이</a>') && page.includes('id="beaguLevelState"') && page.includes('js/beagu-bolly-widget-v1.js?v=20261231-v202243') && page.includes('js/visit-stats.js?v=20261220-owner1'));
+check('페이지: 사이트 머리글·내비·레벨 배지·공통 위젯 스크립트 유지', page.includes('<header class="beagu-unified-header">') && page.includes('<a href="games.html" aria-current="page">플레이</a>') && page.includes('id="beaguLevelState"') && page.includes('js/beagu-bolly-widget-v1.js?v=20270101-bollyfold1') && page.includes('js/visit-stats.js?v=20261220-owner1'));
 
 // ── 2. CSS 계약 — 화면 확보·최소 텍스트 ─────────────────────────────────────────
 check('CSS: 무대가 화면 전체(.btf 고정 · .btf-mount flex 1 · .toss-arena height 100%)', fullCss.includes('.btf {\n  position: fixed;') && fullCss.includes('.btf-mount {\n  flex: 1 1 auto;') && fullCss.includes('.btf-mount .toss-arena {\n  flex: 1 1 auto;\n  width: 100%;\n  max-width: none;\n  height: 100%;'));
@@ -213,18 +215,50 @@ check('모듈: 공용 학교 선택기 ArcadeSchoolPicker 를 시트 안에 쓴�
 check('모듈: 서버는 초안 — school_rank_snapshot 의 categories.bollyToss 로 지원 여부만 확인(모르는 서버엔 400 요청 없음)', full.includes('async function serverSupportsBollyToss() {') && full.includes('data.categories.bollyToss') && full.includes('if (remoteReady)') === false && full.includes('if (!remoteReady || !school || !/^[A-Z0-9]{7}$/.test(String(school.school_id || ""))) return false;'));
 check('모듈: 한 판 종료 → 점수 저장 · 트로피 토스트 · 종료 화면 · 서버 제출은 지원할 때만', full.includes('function handleLose() {') && full.includes('recordScore({ school_id: school.school_id, school_name: school.school_name, difficulty, hits, seconds, saves, at });') && full.includes('const fresh = awardTrophies({ hits, seconds, saves, difficulty, schoolRank });') && full.includes('void submitRemote(school, difficulty, { hits, seconds, saves });') && full.includes('showEnd({ hits, isRecord, isFirst, fresh });'));
 check('모듈: 게이트 이벤트 — unlocked 일 때만 시작, 아니면 정지', full.includes('window.addEventListener("beagu:bolly-toss-gate", (event) => {') && full.includes('const unlocked = !!(event && event.detail && event.detail.unlocked);') && full.includes('if (unlocked) {') && full.includes('} else {') && full.includes('stop();'));
+check('모듈: 첫 팝업 — 게이트 해제 뒤 학교 선택 시트를 먼저 띄우고, 저장된 학교가 있으면 띄우지 않는다', full.includes('function openSchoolFirst(attempt) {') && full.includes('window.setTimeout(() => openSchoolFirst(0), 260);') && full.includes('function hasSavedSchool() {') && full.includes('beagu-arcade-school-id') && full.includes('openDialog(schoolDlg);'));
+check('모듈: 학교를 고르지 않고 닫으면 「학교를 고르면 기록이 순위표에 쌓여요」 한 번 안내 · 고르면 바로 시작 흐름', full.includes('schoolDlg.addEventListener("close", () => {') && full.includes('notify("학교를 고르면 기록이 순위표에 쌓여요");') && full.includes('schoolDismissToastShown = true;'));
+check('모듈: 스킨이 바뀌면 첫 타격 전인 판은 새 스킨 볼리로 다시 그린다', full.includes('window.addEventListener("beagu:bolly-skin-change", () => {') && full.includes('st.state === "ready" && (st.hits | 0) === 0) restartGame();'));
 
-// ── 6. 명예의 전당(arcade-history) — 볼리 토스 탭에 학교별 순위표 ────────────────
-check('arcade-history: 볼리 토스 탭 유지 · 고정 기록 스크립트는 그대로(12304) + 얹는 학교 순위표 스크립트 키 ' + KEY, hist.includes('<a id="tabToss" class="history-tab" href="arcade-history.html?game=bolly_toss">🐱 볼리 토스 기록</a>') && hist.includes('js/arcade-history-v1.js?v=12304') && hist.includes('js/arcade-bolly-toss-history-v1.js?v=' + KEY));
-check('arcade-history: 학교 순위표 CSS', hist.includes('.toss-board-list{') && hist.includes('.toss-board-row{'));
-check('arcade-history-v1(고정): 이 기기 최고 기록 그대로', histJs.includes('beagu-bolly-toss-hall-v1') && histJs.includes('function loadTossHall()') && histJs.includes('bolly_toss:"🐱 볼리 토스 최고 기록"') && histJs.includes('이 기기의 기록'));
+// ── 6. 명예의 전당(arcade-history) — 학교별 TOP 10 상시 펼침·?game= 자동 선택·볼리 토스 축 ────────────────
+check('arcade-history: 군더더기 삭제 — 제목/부제·게임 탭·난이도 카드·페이저·장문 안내 없음', !hist.includes('history-head') && !hist.includes('history-tabs') && !hist.includes('id="difficulty"') && !hist.includes('history-pages') && !hist.includes('history-privacy'));
+check('arcade-history: 학교별 TOP 10 은 details 접기 없이 항상 펼침(section) · 스크립트 새 키 ' + UI_KEY, hist.includes('<section id="schoolRankPanel" class="history-toolbar" aria-labelledby="schoolRankTitle">') && hist.includes('🏫 학교별 TOP 10') && !hist.includes('<details id="schoolRankPanel"') && hist.includes('js/beagu-game-rank-panel-v12304.js?v=' + UI_KEY) && hist.includes('js/arcade-history-v1.js?v=' + UI_KEY) && hist.includes('js/arcade-bolly-toss-history-v1.js?v=' + UI_KEY));
+check('arcade-history: 볼리 토스 축 스크립트가 기록 스크립트보다 먼저 온다', hist.indexOf('js/arcade-bolly-toss-history-v1.js') < hist.indexOf('js/arcade-history-v1.js'));
+check('arcade-history-v1: ?game= 으로 그 게임 TOP 10 분야 자동 선택(배구→volleyScore · 교직→runScore · 볼리 토스→bollyToss)', histJs.includes('const GAME_RANK={volleyball_25:"volleyScore",teacher_run_retirement:"runScore",bolly_toss:"bollyToss"};') && histJs.includes('const initial=requested&&validKeys.includes(requested)?requested:(preferred&&validKeys.includes(preferred)?preferred:"total");') && histJs.includes('panel.classList.add("is-auto-focus")'));
+check('arcade-history-v1: 볼리 토스는 기기 기록 카드·페이저를 그리지 않고 목록을 숨긴다', histJs.includes('if(game==="bolly_toss"){list.hidden=true;list.replaceChildren();return;}') && !histJs.includes('loadTossHall') && !histJs.includes('tossHall'));
+check('arcade-history: TOP10 행 정리 CSS — 밑줄·막대·트로피/메달 줄 없음', !hist.includes('.toss-board-list{') && !hist.includes('.toss-board-row{') && read('styles/beagu-game-rank-panel-v12304.css').includes('.beagu-rank-body>a{overflow-wrap:anywhere;font-weight:700;font-size:13px;color:#1b3048;text-decoration:none}') && !read('styles/beagu-game-rank-panel-v12304.css').includes('.beagu-rank-meter{'));
+check('공용 순위 패널: 행은 순위 번호·학교명·점수만 · extra 분야(볼리 토스) 지원 · 메달/막대 미생성', read('js/beagu-game-rank-panel-v12304.js').includes('extraCat?api.categories.concat([extraCat]):api.categories') && read('js/beagu-game-rank-panel-v12304.js').includes('function rowFor(row,color,valueText){') && !read('js/beagu-game-rank-panel-v12304.js').includes('beagu-rank-meter') && !read('js/beagu-game-rank-panel-v12304.js').includes('beagu-rank-awards') && !read('js/beagu-game-rank-panel-v12304.js').includes('BeaguGameMedals'));
 const histToss = read('js/arcade-bolly-toss-history-v1.js');
-check('arcade-bolly-toss-history-v1: 볼리 토스 탭에서만 · 학교별 순위표(저장소·난이도 필터·학교 링크)', histToss.includes('if (params.get("game") !== "bolly_toss") return;') && histToss.includes('beagu-bolly-toss-scores-v1') && histToss.includes('function board(tier)') && histToss.includes('🏫 학교 순위표') && histToss.includes('school-link.html?school_id=') && histToss.includes('selector.addEventListener("change", paint);'));
+check('arcade-bolly-toss-history-v1: 볼리 토스 최고기록 축 — 공식 스냅샷 categories.bollyToss 우선, 없으면 이 기기 학교별 최고 토스 TOP 10', histToss.includes('key: "bollyToss"') && histToss.includes('label: "볼리 토스 최고기록"') && histToss.includes('raw.categories.bollyToss') && histToss.includes('beagu-bolly-toss-scores-v1') && histToss.includes('볼리 토스 최고기록 · 이 기기 기록') && histToss.includes('볼리 토스 최고기록 · 공식 기록 · 익명') && histToss.includes('extraCategory: extraCategory'));
+check('arcade-bolly-toss-history-v1: 이 기기 기록은 학교별 최고 토스·판 수 우선 정렬 · 상위 10교', (() => {
+  const vm2 = require('node:vm');
+  const store = new Map([['beagu-bolly-toss-scores-v1', JSON.stringify([
+    { school_id: '7003915', school_name: '무궁화초등학교', difficulty: 'hard', hits: 42, seconds: 30, saves: 2, at: 'a' },
+    { school_id: '7003915', school_name: '무궁화초등학교', difficulty: 'normal', hits: 31, seconds: 20, saves: 1, at: 'b' },
+    { school_id: '7003916', school_name: '샘모루초등학교', difficulty: 'normal', hits: 38, seconds: 25, saves: 0, at: 'c' },
+    { school_id: 'BAD', school_name: '이상한 학교', difficulty: 'normal', hits: 99, seconds: 1, saves: 0, at: 'd' },
+    { school_id: '7003917', school_name: '난이도없음', difficulty: 'ultra', hits: 5, seconds: 1, saves: 0, at: 'e' }
+  ])]]);
+  const win = { localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null) } };
+  vm2.runInNewContext(histToss, { window: win, localStorage: win.localStorage });
+  const mod = win.BeaguBollyTossHistory;
+  const local = mod.localRows();
+  const off = mod.board({ scope: 'verified_complete', categories: { bollyToss: [{ schoolId: '7003915', schoolName: '무궁화초등학교', rank: 1, value: 77 }] } });
+  return local.length === 2 && local[0].schoolId === '7003915' && local[0].value === 42 && local[1].value === 38 && off.rows.length === 1 && off.rows[0].value === 77 && off.scope.includes('공식 기록');
+})());
 
 // ── 7. 위젯 호환 · 캐시 키 ──────────────────────────────────────────────────────
 check('위젯: 지연 로더가 새 엔진 키를 쓴다 · 마운트 옵션은 그대로(overlay·autoStart)', widget.includes('/js/beagu-bolly-toss-v1.js?v=' + KEY) && widget.includes("'js/beagu-bolly-toss-v1.js?v=" + KEY + "'") && widget.includes("variant: 'overlay',\n          overlay: true,\n          autoStart: true,") && widget.includes('/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c'));
 check('캐시 키: index·school-qa·teacher-bolly-toss 모두 새 엔진 키 · 옛 키 없음', [indexHtml, schoolQa, page].every((h) => h.includes('js/beagu-bolly-toss-v1.js?v=' + KEY) && !h.includes('js/beagu-bolly-toss-v1.js?v=20261228-v202233d')));
 check('게임 카드: 볼리 토스 카드 명예의 전당 링크 유지(다른 게임과 같은 구색)', /data-game="bollytoss"[\s\S]*?<a class="playground-secondary" aria-label="볼리 토스 명예의 전당" href="arcade-history\.html\?game=bolly_toss">🏆 명예의 전당<\/a>/.test(read('games.html')));
+// ── 7b. 볼리 캐릭터 스킨 연결(2027-01-01 지시 B) ───────────────────────────────
+const gamesHtml = read('games.html');
+check('게임 카드 그림: 볼리 토스 카드의 배구 이모지 🏐 를 data-bolly-art(기본 볼리 캐릭터)로 교체', /data-game="bollytoss"[\s\S]*?<div class="playground-art" aria-hidden="true" data-bolly-art="idle"><\/div>/.test(gamesHtml) && !/data-game="bollytoss"[\s\S]*?<div class="playground-art" aria-hidden="true">🏐<\/div>/.test(gamesHtml));
+check('게임 카드 그림: 스킨 모듈·공용 스킨 연결 스크립트를 games.html 에 싣는다', gamesHtml.includes('js/beagu-bolly-skins-v1.js?v=20261231-v202243') && gamesHtml.includes('js/beagu-bolly-skin-v1.js?v=' + UI_KEY));
+const bridge = read('js/beagu-bolly-skin-v1.js');
+check('스킨 연결: 스킨 그림은 BeaguBollySkins.svgString · 상태 단일 원천은 서버 equipped_bolly_skin(store_summary) → setSkin', bridge.includes("action: 'store_summary'") && bridge.includes('equipped_bolly_skin') && bridge.includes('s.setSkin(eq)') && bridge.includes('beagu:bolly-skin-change') && bridge.includes('s.svgString(validId(id) ? id : current(), expression'));
+check('스킨 연결: 비로그인·실패는 기본 볼리 유지, 스킨 모듈이 없을 때만 이모지 폴백', bridge.includes('!s || typeof s.setSkin !== \'function\' || !token || typeof root.fetch !== \'function\') return Promise.resolve(false);') && bridge.includes("eq = validId(raw) ? raw : 'bolly_base'") && bridge.includes("el.textContent = '🏐'"));
+check('스킨 연결: 대화방(index·school-qa)·게임 페이지(teacher-bolly-toss)·스토어에 공용 스킨 연결을 싣는다', [indexHtml, schoolQa, page, read('store.html')].every((h) => h.includes('js/beagu-bolly-skin-v1.js?v=' + UI_KEY)));
+check('토스 공: 엔진이 적용 스킨을 svgString(id, 표정)으로 그리고 기본은 볼리 얼굴(배구 이모지 아님)', page.includes('js/beagu-bolly-skins-v1.js?v=20261231-v202243') && read('js/beagu-bolly-toss-v1.js').includes('wrap.innerHTML = skins.svgString(id, expr);'));
 
 // ── 8. 서버 초안(실DB·실Edge 미적용) ───────────────────────────────────────────
 check('초안: SQL 후보(bolly_toss game_key · 학교 순위 RPC · 스냅샷 카테고리) 와 Edge 패치 문서가 저장소에 있다', fs.existsSync(path.join(root, 'sql/drafts/20261231_bolly_toss_arcade_v1.sql')) && fs.existsSync(path.join(root, 'docs/bolly-toss-arcade-edge-draft.md')) && read('sql/drafts/20261231_bolly_toss_arcade_v1.sql').includes("'bolly_toss'") && read('docs/bolly-toss-arcade-edge-draft.md').includes('scoreFromBollyToss'));

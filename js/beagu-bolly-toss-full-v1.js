@@ -501,6 +501,14 @@
       if (!dlg) continue;
       dlg.addEventListener("click", (event) => { if (event.target === dlg) closeDialog(dlg); });
     }
+    // 학교를 고르지 않고 첫 팝업을 닫으면 — 학교 없이 바로 플레이할 수 있고, 한 번만 안내한다.
+    if (schoolDlg) schoolDlg.addEventListener("close", () => {
+      const chosen = picker && typeof picker.get === "function" ? picker.get() : school;
+      if (chosen && chosen.school_id) return;
+      if (schoolDismissToastShown) return;
+      schoolDismissToastShown = true;
+      notify("학교를 고르면 기록이 순위표에 쌓여요");
+    });
     const againBtn = $("btfAgain"), endRankBtn = $("btfEndRank");
     if (againBtn) againBtn.addEventListener("click", () => { closeDialog(endDlg); restartGame(); });
     if (endRankBtn) endRankBtn.addEventListener("click", () => { closeDialog(endDlg); showHall("rank"); });
@@ -519,6 +527,7 @@
         window.setTimeout(syncTop, 400);
         window.setTimeout(syncTop, 1400);
         start();
+        window.setTimeout(() => openSchoolFirst(0), 260);
       } else {
         stop();
         if (endDlg && endDlg.open) closeDialog(endDlg);
@@ -528,10 +537,19 @@
     });
     window.addEventListener("resize", syncTop);
     window.addEventListener("pagehide", stop);
+    // 스킨이 바뀌면(스토어 적용·서버 스킨 동기화) 아직 첫 타격 전인 판은 새 스킨 볼리로 다시 그린다.
+    window.addEventListener("beagu:bolly-skin-change", () => {
+      try {
+        const st = ctrl ? ctrl.getState() : null;
+        if (st && st.state === "ready" && (st.hits | 0) === 0) restartGame();
+      } catch (_) {}
+    });
 
     /* ── 공용 학교 선택기(다른 게임과 같은 부품) ────────────────── */
     // 이 모듈은 곧바로 돌고 arcade-school-picker 는 defer 로 늦게 오므로, 처음 필요한 때(또는 load 뒤) 만든다.
     let picker = null;
+    let schoolFirstShown = false;
+    let schoolDismissToastShown = false;
     function ensurePicker() {
       if (picker) return picker;
       if (typeof window.ArcadeSchoolPicker !== "function" || !$("btfSchoolPicker")) return null;
@@ -544,6 +562,42 @@
         if (picker.get && picker.get()) onSchoolChange(picker.get());
       } catch (_) { picker = null; }
       return picker;
+    }
+
+    /* ── 첫 팝업: 학교명 선택 ─────────────────────────────────────── */
+    // 페이지에 들어오면(로딩·Lv.2 게이트 통과 뒤) 학교 선택 시트를 먼저 띄운다.
+    // ?school_id= 나 이 탭 세션에 이미 고른 학교가 있으면 그 학교를 그대로 쓰고 팝업은 띄우지 않는다.
+    // 고르지 않고 닫아도 바로 플레이할 수 있고, 「학교를 고르면 기록이 순위표에 쌓여요」를 한 번 알려 준다.
+    function hasSavedSchool() {
+      try {
+        const fromUrl = new URLSearchParams(window.location.search).get("school_id");
+        if (fromUrl && /^[A-Z0-9]{7}$/.test(fromUrl)) return true;
+        const stored = window.sessionStorage && window.sessionStorage.getItem("beagu-arcade-school-id");
+        return /^[A-Z0-9]{7}$/.test(stored || "");
+      } catch (_) { return false; }
+    }
+    function notify(text) {
+      if (!toastEl || !text) return;
+      toastEl.textContent = text;
+      toastEl.classList.add("is-show");
+      window.setTimeout(() => toastEl.classList.remove("is-show"), 2200);
+    }
+    function openSchoolFirst(attempt) {
+      if (schoolFirstShown) return;
+      if (main.hidden) return;
+      const p = ensurePicker();
+      if (!p) {
+        if ((attempt || 0) < 10) window.setTimeout(() => openSchoolFirst((attempt || 0) + 1), 200);
+        return;
+      }
+      schoolFirstShown = true;
+      const saved = hasSavedSchool();
+      if (saved) {
+        // 저장된 학교 복원은 선택기가 스스로 한다(복원되면 onChange → onSchoolChange).
+        if (p.get && p.get() && p.get().school_id) onSchoolChange(p.get());
+        return;
+      }
+      openDialog(schoolDlg);
     }
 
     // 첫 한 번만 보이는 탭 힌트 — 볼리 옆에 반투명 손가락
@@ -559,7 +613,7 @@
     paintSchool();
     paintRankFilter();
     // 게이트가 이미 열어 둔 뒤에 이 스크립트가 돌았을 때(재방문·뒤로가기)도 그대로 시작한다.
-    if (!main.hidden) { document.body.classList.add("btf-open"); syncTop(); start(); }
+    if (!main.hidden) { document.body.classList.add("btf-open"); syncTop(); start(); window.setTimeout(() => openSchoolFirst(0), 260); }
   }
 
   if (document.getElementById("teacher-bolly-toss-mount")) init();

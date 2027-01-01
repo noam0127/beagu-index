@@ -2,7 +2,9 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const {summarize}=require('../js/region-basics-distribution-v1.js');
-const {bin,labels}=require('../js/beagu-region-discovery-v1.js');
+// v2.02.43(2027-01-01): 「지역 알아보기」 카드 삭제로 bin/labels 는 이 계약 테스트 안에서만 쓴다.
+const labels=['60명 이하','61~299명','300~599명','600명 이상'];
+const bin=n=>n<=60?0:n<=299?1:n<=599?2:3;
 const {directoryIndex,regionKey}=require('../js/personal-discovery-v1.js');
 const {model,scopedSchools,annualRegionEntries}=require('../js/region-personal-feed-v1.js');
 const sizes=[0,60,61,299,300,599,600];

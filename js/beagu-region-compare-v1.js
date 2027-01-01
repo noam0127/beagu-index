@@ -4,6 +4,23 @@
    - 네트워크 쓰기·인증 호출 없음. */
 (() => {
   'use strict';
+  // 2027-01-01 3기준·8분야 표시 명칭 통일(#2415·#2416): 보호된 디렉터리 스냅샷(DB 원문, sha 고정)은 그대로 두고
+  // 화면의 분야 행 제목만 domain_key(D26R4_01~08) 기준 새 표시명으로 옮긴다. 구명칭은 라벨 동의어로 받는다.
+  const DOMAIN_DISPLAY_LABELS = Object.freeze(['교직 자율성과 역할','교직원 관계와 문화','근무와 휴가','수업과 업무 부담','업무분장과 학교 운영','교외 체험학습','교사 근무환경','학생·학부모 관계와 대응']);
+  const DOMAIN_DISPLAY_ALIASES = Object.freeze([
+    ['교직관행','교직 관행'],['교직원 문화','교직원문화'],['복무관행','복무 관행'],['업무부하','업무 부하'],
+    ['조직운영','조직 운영'],['체험학습 관행','체험학습관행','체험 학습 관행','현장체험학습 관행','현장 체험학습 관행','현장체험학습관행'],['학교환경','학교 환경'],
+    ['학생·학부모 문화','학생·학부모문화','학생 학부모 문화']
+  ].map(list => Object.freeze(list)));
+  const compactDomainDisplay = v => String(v ?? '').normalize('NFKC').replace(/[·ㆍ•]/g, '·').replace(/\s+/g, '').toLowerCase();
+  const DOMAIN_DISPLAY_BY_KEY = new Map(DOMAIN_DISPLAY_LABELS.map((label, i) => ['D26R4_0' + (i + 1), label]));
+  const DOMAIN_DISPLAY_LOOKUP = (() => { const map = new Map(); DOMAIN_DISPLAY_LABELS.forEach((label, i) => { map.set(compactDomainDisplay(label), i); for (const alias of DOMAIN_DISPLAY_ALIASES[i]) map.set(compactDomainDisplay(alias), i); }); return map; })();
+  function domainDisplayLabel(domain) {
+    const key = String(domain?.domain_key || '');
+    if (DOMAIN_DISPLAY_BY_KEY.has(key)) return DOMAIN_DISPLAY_BY_KEY.get(key);
+    const i = DOMAIN_DISPLAY_LOOKUP.get(compactDomainDisplay(domain?.domain_label));
+    return i === undefined ? String(domain?.domain_label || '') : DOMAIN_DISPLAY_LABELS[i];
+  }
   const DIRECTORY_URL = 'data/public-compare-region-directory-v1.json?v=protected-v1';
   const QUESTIONS_URL = 'data/public-compare-region-questions-v1.json?v=protected-v1';
   const protectedAsset = data => data?.school_response_counts === 'protected-v1';
@@ -56,6 +73,10 @@
   }
   function setFeedback(message) {
     if (elements.feedback) elements.feedback.textContent = message;
+  }
+  // 2027-01-01: 하단 AI 상담사(js/beagu-region-compare-ai-v1.js)가 선택·연도·불러오기 상태 변화를 다시 그리도록 알린다.
+  function notifyRegionChange() {
+    try { window.dispatchEvent(new CustomEvent('beagu:region-compare-change')); } catch (_) { /* 구형 브라우저: 선택 변화 알림은 선택 사항 */ }
   }
   function shortLabel(region) {
     if (region.scope === 'national') return '전국';
@@ -119,6 +140,7 @@
       else renderAll();
     }
     if (!options || options.url !== false) updateUrl();
+    notifyRegionChange();
   }
 
   /* ── 디렉터리 로드 ─────────────────────────────────────────── */
@@ -128,6 +150,7 @@
     state.directoryError = '';
     if (elements.pickerStatus) elements.pickerStatus.textContent = '지역 목록을 불러오는 중…';
     if (elements.directoryRetry) elements.directoryRetry.hidden = true;
+    notifyRegionChange();
     try {
       const response = await fetch(DIRECTORY_URL, { cache: 'no-store' });
       if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -150,6 +173,7 @@
       if (elements.directoryRetry) elements.directoryRetry.hidden = false;
       if (elements.picked) elements.picked.replaceChildren();
       if (elements.results) elements.results.hidden = true;
+      notifyRegionChange();
     }
   }
 
@@ -482,7 +506,7 @@
     metricRow(tbody, regions, '분야지수 유효 학교 수(최대)', '2026 분야지수 8종 중 최대', (td, r) => domainCountCell(td, r, 'n_schools'));
     metricRow(tbody, regions, '2026 문항 응답자 수(최대)', '문항별 n_answered 최대', (td, r) => domainCountCell(td, r, 'n_respondents'));
     for (const domain of (state.directory.domain_catalog || [])) {
-      metricRow(tbody, regions, domain.domain_label, domain.meaning || '', (td, r) => domainCell(td, r, domain.domain_key));
+      metricRow(tbody, regions, domainDisplayLabel(domain), domain.meaning || '', (td, r) => domainCell(td, r, domain.domain_key));
     }
 
     groupRow(tbody, '③ 2023~2025 대표 지표 (연도별 분리 · 연도 간 직접 비교 금지)', spans);
@@ -681,6 +705,7 @@
       }
     }
     renderQuestions();
+    notifyRegionChange();
   }
 
   function renderAll() {
@@ -691,6 +716,7 @@
     else if (elements.compareTable) elements.compareTable.replaceChildren();
     if (elements.results) elements.results.hidden = !state.selected.length;
     renderQuestions();
+    notifyRegionChange();
   }
 
   /* ── 초기화 ───────────────────────────────────────────────── */

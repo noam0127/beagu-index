@@ -276,31 +276,6 @@
   }
   .resume-button:hover { background: #1f2937; }
   .resume-button:active { transform: scale(.96); }
-  /* 오늘의 한 줄 — 날짜 기반 결정적 질문 카드 (서버 데이터 아님, 아래 JS 주석 참조) */
-  .today-card {
-    width: min(520px, 100%); margin: 10px 0 0; padding: 13px 16px 11px;
-    text-align: left; background: rgba(255, 255, 255, .92);
-    border: 1px solid rgba(15, 23, 42, .08); border-radius: 18px;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, .06);
-    animation: rise .3s .06s ease-out both;
-  }
-  .today-head { display: flex; align-items: center; gap: 8px; }
-  .today-badge {
-    font-size: 11px; font-weight: 800; letter-spacing: .02em; color: #92400e;
-    background: #fef3c7; border-radius: 999px; padding: 2px 9px;
-  }
-  .today-date { font-size: 11.5px; color: var(--soft); font-weight: 600; }
-  .today-line { margin: 8px 0 0; font-size: 16px; font-weight: 750; line-height: 1.5; letter-spacing: -.01em; word-break: keep-all; }
-  .today-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-  .today-ask {
-    border: 1px solid rgba(37, 99, 235, .35); border-radius: 999px; padding: 7px 13px;
-    background: rgba(37, 99, 235, .07); color: var(--blue);
-    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
-    transition: transform .12s ease, background .12s ease;
-  }
-  .today-ask:hover { background: rgba(37, 99, 235, .14); }
-  .today-ask:active { transform: scale(.97); }
-  .today-note { font-size: 11px; color: var(--soft); line-height: 1.45; }
   .examples-label { margin: 20px 0 0; font-size: 12px; font-weight: 700; color: var(--soft); letter-spacing: .02em; }
   .examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0 4px; max-width: 560px; }
   .examples button {
@@ -324,8 +299,7 @@
   .examples button:active { transform: scale(.97); }
   /* v2.02.33e(관리자 지시 #2608): 토스 게임이 도는 동안 채팅방의 추천·후속 질문 칩은 잠근다 — 실수로 눌리지 않게 */
   .chat.toss-active .examples button,
-  .chat.toss-active .follow-up-chip,
-  .chat.toss-active #today-ask { pointer-events: none; opacity: .45; filter: grayscale(.35); }
+  .chat.toss-active .follow-up-chip { pointer-events: none; opacity: .45; filter: grayscale(.35); }
   .chip-kind {
     flex: none; font-size: 10.5px; font-weight: 800; line-height: 1.5;
     border-radius: 999px; padding: 1px 7px; color: #374151; background: rgba(107, 114, 128, .13);
@@ -623,7 +597,7 @@
     max-width: 760px; margin: 0 auto;
     display: flex; flex-direction: column; align-items: stretch; gap: 6px;
   }
-  /* 오늘 남은 질문 배지 — 입력창 안 왼쪽 아래에 조용히 붙어 오늘의 한 줄 카드와 겹치지 않는다 */
+  /* 오늘 남은 질문 배지 — 입력창 안 왼쪽 아래에 조용히 붙는다 */
   .remaining-pill {
     flex: 0 1 auto; min-width: 0; max-width: 100%;
     display: inline-flex; align-items: center; gap: 5px;
@@ -1064,11 +1038,11 @@
     .topbar.bolly-laughing .bolly-avatar,
     .think-bubble,
     .bolly-eye, .bolly-laptop-inner, .bolly-code-line, .bolly-status,
-    .msg, .resume-card, .today-card, .examples button, .code-card, .personal-welcome, .welcome-bubble,
+    .msg, .resume-card, .examples button, .code-card, .personal-welcome, .welcome-bubble,
     .pending-dots i, .level-menu, .privacy-sheet { animation: none !important; }
     .examples button:hover { transform: none; }
     .pending-stage, .gauge-needle, .examples button,
-    .resume-button, .today-ask { transition: none; }
+    .resume-button { transition: none; }
   }
   @media (min-width: 721px) {
     .topbar { padding-left: 24px; padding-right: 24px; }
@@ -1131,10 +1105,7 @@
     .welcome{padding-top:0}
     .welcome-title{line-height:1.3}
     .welcome-sub{margin-top:2px}
-    .today-card{margin-top:6px;padding-top:9px;padding-bottom:7px}
-    .today-line{margin-top:4px}
-    .today-foot{margin-top:7px}
-    .examples-label{margin-top:8px}
+    .examples-label{margin-top:14px}
     .examples{max-width:640px;margin-top:4px;gap:6px}
     .examples button{padding:6px 11px 6px 8px}
     .code-card{margin-top:8px;padding-top:10px;padding-bottom:9px}
@@ -1148,7 +1119,6 @@
     /* 높이가 짧은 데스크탑(1280×800 등)에서도 첫 화면 카드가 입력창에 걸리지 않도록 조금 더 줄인다 */
     .welcome-title{font-size:21px}
     .welcome-sub{font-size:13.5px;line-height:1.5}
-    .today-line{font-size:15px}
     .examples{max-width:none;gap:5px}
     .examples button{font-size:12.5px;padding:5px 9px 5px 7px;gap:5px}
     .code-card-copy{font-size:13px;line-height:1.45}
@@ -1166,7 +1136,7 @@
   @media (max-width:360px){.bolly-menu-toggle{padding:0 11px;font-size:13px}}
   @media (prefers-reduced-motion:reduce){.bolly-side{transition:none}}
 </style>
-<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20261231-tour1"></head>
+<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2"></head>
 <body>
 <noscript><div style="max-width:760px;margin:0 auto;padding:120px 18px 16px;font-family:system-ui,sans-serif;line-height:1.6;color:#173552"><h1 style="font-size:20px">배구지수 — 전보 전에 학교를 미리 아는 곳</h1><p>볼리에게 묻는 대화와 질문 입력창은 JavaScript를 켜야 나타나요.</p><p><strong>스크립트 없이도 읽을 수 있는 정적 문서</strong>: <a href="guide.html">안내 — 실전 가이드</a> · <a href="faq.html">자주 묻는 질문</a></p><p><strong>JavaScript가 필요한 기능</strong> — JavaScript를 켜고 이용해 주세요: <a href="home.html">둘러보기 — 학교·지역 검색</a> · <a href="search.html">지역검색</a> · <a href="statistics.html">학교 비교</a> · <a href="participate.html">설문참여</a> · <a href="survey.html">통계</a> · <a href="member-card.html">회원증</a></p><p>볼리에게 묻는 예: “OO초는 어떤 학교야?”, “전보 전에 꼭 봐야 할 지표가 뭐야?”, “2025년 서울 조퇴 구두보고 비율 알려줘”</p></div></noscript>
 <button type="button" class="bolly-menu-toggle" id="bollyMenuToggle" aria-expanded="false" aria-controls="bollySideMenu">☰ 메뉴</button>
@@ -1284,20 +1254,6 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
               <span id="resume-sub">저장된 대화를 열어 이어서 물어볼 수 있어요.</span>
             </div>
             <button type="button" class="resume-button" id="resume-button">열기 →</button>
-          </div>
-
-          <!-- 오늘의 한 줄: 날짜로 정해지는 질문 카드. 학교·지역 수치나 특정 학교를
-               클라이언트가 만들지 않는다(서버 필요분은 아래 JS 주석 참조). -->
-          <div class="today-card" id="today-card">
-            <div class="today-head">
-              <span class="today-badge">오늘의 한 줄</span>
-              <span class="today-date" id="today-date"></span>
-            </div>
-            <p class="today-line" id="today-line"></p>
-            <div class="today-foot">
-              <button type="button" class="today-ask" id="today-ask">이 질문으로 시작하기 →</button>
-              <span class="today-note">날짜마다 바뀌는 질문이에요 · 누르면 질문 1회가 사용돼요</span>
-            </div>
           </div>
 
           <p class="examples-label">이렇게 물어봐도 좋아요</p>
@@ -1427,6 +1383,7 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
 <script src="js/supabase-config.js"></script>
 <script defer src="js/visit-stats.js?v=20261220-owner1"></script>
 <script src="js/beagu-bolly-skins-v1.js?v=20261231-v202243"></script>
+<script src="js/beagu-bolly-skin-v1.js?v=20270101-bt1"></script>
 <script src="js/beagu-bolly-toss-v1.js?v=20261231-btfull1"></script>
 <script>
 "use strict";
@@ -1595,9 +1552,6 @@ const resumeCard = document.getElementById("resume-card");
 const resumeTitle = document.getElementById("resume-title");
 const resumeSub = document.getElementById("resume-sub");
 const resumeButton = document.getElementById("resume-button");
-const todayDateEl = document.getElementById("today-date");
-const todayLineEl = document.getElementById("today-line");
-const todayAskButton = document.getElementById("today-ask");
 const historyGate = document.getElementById("history-gate");
 const gateCopy = document.getElementById("history-gate-copy");
 const historyAuth = document.getElementById("history-auth");
@@ -3327,7 +3281,7 @@ function setChatChipsTossLocked(locked) {
   chatChipsTossLocked = on;
   if (chatView) chatView.classList.toggle("toss-active", on);
   try {
-    const chips = document.querySelectorAll("#chat-view .examples button, #chat-view .follow-up-chip, #chat-view #today-ask");
+    const chips = document.querySelectorAll("#chat-view .examples button, #chat-view .follow-up-chip");
     for (let i = 0; i < chips.length; i += 1) {
       if (on) { chips[i].disabled = true; chips[i].setAttribute("aria-disabled", "true"); }
       else { chips[i].disabled = false; chips[i].removeAttribute("aria-disabled"); }
@@ -5165,55 +5119,6 @@ if (resumeButton) resumeButton.addEventListener("click", () => {
   if (historyPanel.classList.contains("hidden")) openHistory(); else closeHistory();
 });
 
-/* 오늘의 한 줄 — 서버 없이 가능한 범위만 구현한다.
- * 한국 날짜(YYYYMMDD)를 씨앗으로 아래 질문 목록에서 결정적으로 하나를 고르므로
- * 같은 날에는 누구에게나 같은 한 줄이 보이고, 날짜가 바뀌면 다음 한 줄로 넘어간다.
- * 특정 학교·지역의 수치·순위·소개는 클라이언트가 만들지 않는다.
- *
- * [서버 필요 — 아직 구현하지 않음]
- * - 실제 「오늘의 학교·지역」 소개(공개 승인된 학교/지역 데이터에서 하루 하나 선정,
- *   노출 이력·중복 방지, 소표본·미공개 학교 제외, Lv.별 공개 범위)는 서버가
- *   선정·검증해 내려줘야 한다.
- * - 지난 대화 주제 기반 개인화 한 줄(예: 어제 보던 지역 이어 묻기)도 저장된
- *   대화 조회 권한이 필요하므로 서버 응답으로 받아야 한다. */
-const TODAY_LINES = [
-  "부산 초등학교에서는 조퇴할 때 누구에게 말하는 편일까요?",
-  "친목회 회비는 지역마다 어떻게 다를까요?",
-  "토요근무가 있는 학교는 어떤 분위기일까요?",
-  "수업시수가 많은 학교에서는 하루가 어떻게 흘러갈까요?",
-  "좋은 학교란 선생님에게 어떤 학교일까요?",
-  "전보 가기 전에 꼭 확인하면 좋은 건 무엇일까요?",
-  "학교를 고를 때 점수 말고 무엇을 봐야 할까요?",
-  "우리 지역 학교들은 휴식 시간을 어떻게 쓰는 편일까요?",
-  "배구지수가 높다는 건 어떤 성향으로 읽을 수 있을까요?",
-  "교무실 분위기는 무엇으로 알 수 있을까요?",
-  "지역이 바뀌면 교직문화도 많이 달라질까요?",
-  "학교를 옮긴 선생님들은 무엇이 가장 달라졌다고 느낄까요?",
-];
-function renderTodayLine() {
-  if (!todayLineEl || !todayAskButton) return;
-  let year, month, day;
-  try {
-    const parts = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
-    }).formatToParts(new Date());
-    const byType = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-    year = Number(byType.year); month = Number(byType.month); day = Number(byType.day);
-  } catch (_) {
-    const now = new Date();
-    year = now.getFullYear(); month = now.getMonth() + 1; day = now.getDate();
-  }
-  const seed = year * 10000 + month * 100 + day;
-  const line = TODAY_LINES[seed % TODAY_LINES.length];
-  todayLineEl.textContent = line;
-  if (todayDateEl) todayDateEl.textContent = month + "월 " + day + "일";
-  todayAskButton.dataset.question = line;
-}
-renderTodayLine();
-if (todayAskButton) todayAskButton.addEventListener("click", () => {
-  submitQuestion(todayAskButton.dataset.question || "");
-});
-
 /* ------------------------------------------------------------------ *
  * 입장 확인 — 로그인 상태를 확인한 뒤 채팅을 연다.
  * 이 확인은 한도를 차감하지 않는다 (action: "session").
@@ -5326,7 +5231,7 @@ init();
 </script>
 <script defer src="js/beagu-chat-example-space-v1.js?v=20261226-v202228c"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=20261231-v202242n"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=20270101-v202244n"></script>
 <script defer src="js/beagu-site-visit-v1.js?v=20261230-v202238p"></script>
 <style id="beagu-bolly-picker-style">
 /* v2.02.28n: 홈 볼리 아바타 더블 클릭·더블 터치 → 보유 볼리 디자인 선택 시트 */
@@ -5354,7 +5259,7 @@ init();
 .beagu-bolly-picker-store:hover{background:#f4f8ff}
 </style>
 <script defer src="js/beagu-bolly-avatar-picker-v1.js?v=20261227-v202228n"></script>
-<script defer src="js/beagu-first-visit-tour-v1.js?v=20261231-tour1"></script>
-<script defer src="js/beagu-dwell-ball-v1.js?v=20261231-v202242d"></script>
+<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>
+<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>
 </body>
 </html>

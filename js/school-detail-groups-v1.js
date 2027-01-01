@@ -42,8 +42,9 @@
     if(/교원현황/.test(section))return 'teachers';
     if(/학생현황|학교규모/.test(section))return 'scale';
     if(/학급현황/.test(section))return 'classes';
-    if(/시설|학교환경|근무환경|공간/.test(section))return 'facilities';
-    if(/업무부하|행정|복무관행|업무분장|조직운영/.test(section))return 'admin';
+    // 2027-01-01 3기준·8분야 표시 명칭 통일: 새 이름과 구명칭을 모두 같은 묶음으로 분류한다.
+    if(/시설|학교환경|근무환경|교사근무환경|공간/.test(section))return 'facilities';
+    if(/업무부하|수업과업무부담|행정|복무관행|근무와휴가|업무분장|조직운영/.test(section))return 'admin';
     return 'other';
   }
   function panel(topic,count){

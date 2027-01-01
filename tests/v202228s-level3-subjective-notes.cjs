@@ -102,7 +102,7 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
 {
   const levels = read('levels.html');
   check('levels: 400 EXP · Lv.3 마일스톤 + Lv.3 카드 + 개발 중 제거', levels.includes('<span>400 EXP · Lv.3</span>') && levels.includes('data-tier="3"') && levels.includes('경험치(EXP) 400') && !levels.includes('LEVEL 3 · 개발 중'));
-  check('levels: 기존 Lv.0~2 안내 유지', levels.includes('data-tier="0"') && levels.includes('data-tier="1"') && levels.includes('data-tier="2"') && levels.includes('<span>100 EXP · Lv.1</span>') && levels.includes('<span>200 EXP · Lv.2</span>') && levels.includes('설문 1스테이지 없이 게임·체류 배구공만 모으면 Lv.1은 열리지 않아요'));
+  check('levels: 기존 Lv.0~2 안내 유지', levels.includes('data-tier="0"') && levels.includes('data-tier="1"') && levels.includes('data-tier="2"') && levels.includes('<span>100 EXP · Lv.1</span>') && levels.includes('<span>200 EXP · Lv.2</span>') && levels.includes('설문 1스테이지 없이 게임·화면 배구공만 모으면 Lv.1은 열리지 않아요'));
   check('levels: Lv.3 혜택(네온·역대 주관식 정보) — 댓글 보상·댓글 작성 문구 0건', levels.includes('네온 스매시') && levels.includes('역대 주관식 정보') && !levels.includes('댓글') && !levels.includes('경험치(EXP) +20 · 배구공 +20'));
   const guide = read('guide-levels.html');
   check('guide-levels: Lv.3 행 갱신(개발 예정 제거 · 댓글 문구 없음)', guide.includes('<td>내게 맞는 배구지수</td>') && guide.includes('경험치(EXP) 400') && !guide.includes('<td>개발 예정</td>') && !guide.includes('댓글'));

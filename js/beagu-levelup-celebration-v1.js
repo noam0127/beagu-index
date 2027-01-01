@@ -1,8 +1,10 @@
 /* v2.02.14 · 공통 레벨업 축하(레벨별 「지금부터 할 수 있는 것」 안내) + 회원증 안내
  * 설문 완료, 적립코드 등록, 앞으로의 배구공 적립(게임 등) 어디서든
- * 레벨업(Lv.0→1, Lv.1→2)이 생기면 같은 축하 화면을 띄우고
+ * 레벨업(Lv.0→1, Lv.1→2, Lv.2→3)이 생기면 같은 축하 화면을 띄우고
  * 그 레벨에서 새로 할 수 있는 것을 목록으로 보여 주며
- * 「바로 쓰러 가기」·「내 회원증 확인하기」 버튼을 함께 제공한다.
+ * 「회원증 확인」 버튼을 함께 제공한다.
+ * 2027-01-01: Lv.3(경험치 400 EXP · 내게 맞는 배구지수) 현행화 — 회원증 혜택과 같은
+ *   「네온 회원증 디자인(네온 스매시)」「역대 주관식 정보」만 안내한다.
  * 사용법: window.BeaguLevelUp.celebrate({from, to, total, personalCode}) 또는
  *         window.dispatchEvent(new CustomEvent('beagu:level-up',{detail:{...}}))
  */
@@ -11,15 +13,16 @@
   if (typeof window === 'undefined' || window.BeaguLevelUp) return;
 
   const MEMBER_CARD_URL = 'member-card.html';
-  const STYLE_HREF = 'styles/beagu-levelup-celebration-v1.css?v=20261226-v202228i';
+  const STYLE_HREF = 'styles/beagu-levelup-celebration-v1.css?v=20270101-polish1';
 
   /* v2.02.26 — 설문 진행 중에는 축하 창을 띄우지 않고 모아 두었다가, 설문을 끝까지 마친 뒤
-   * 차례대로(Lv.1 → Lv.2) 연다. hold() 동안의 celebrate()와 닫힌 뒤 다음 차례는 pending에 쌓인다. */
+   * 차례대로(Lv.1 → Lv.2 → Lv.3) 연다. hold() 동안의 celebrate()와 닫힌 뒤 다음 차례는 pending에 쌓인다. */
   let holdDepth = 0;
   const pending = [];
 
   /* 레벨별 「지금부터 할 수 있는 것」 — 레벨업 축하 창 전용 문구.
-   * 레벨 이름은 index.html MEMBER_LEVELS(Lv.1 깊이 보기 · Lv.2 함께 넓히기)와 맞춘다. */
+   * 레벨 이름은 회원증·레벨 안내(Lv.1 깊이 보기 · Lv.2 함께 넓히기 · Lv.3 내게 맞는 배구지수)와
+   * 맞춘다. 경험치 100=Lv.1, 200=Lv.2, 400=Lv.3. */
   const LEVEL_UNLOCKS = Object.freeze({
     1: Object.freeze({
       name: '깊이 보기',
@@ -45,8 +48,20 @@
         Object.freeze({ icon: '🤖', title: 'AI 상담', desc: '나에게 맞춘 AI 상담을 받을 수 있어요.' }),
         Object.freeze({ icon: '💬', title: '볼리 AI 하루 40회', desc: '하루 질문 한도가 15회에서 40회로 늘어요.' }),
       ]),
+      nextLabel: '다음 단계 · Lv.3',
+      nextText: '설문 1~6스테이지·동료 초대·적립코드로 경험치 400을 모으면 ‘내게 맞는 배구지수’가 열려요.',
+    }),
+    3: Object.freeze({
+      name: '내게 맞는 배구지수',
+      theme: 'neon',
+      unlockTitle: '지금부터 할 수 있는 것',
+      perks: Object.freeze([
+        Object.freeze({ icon: '✨', title: '네온 회원증 디자인 ‘네온 스매시’', desc: '스토어에서 네온 회원증 디자인을 구매해 적용할 수 있어요.' }),
+        Object.freeze({ icon: '📜', title: '역대 주관식 정보', desc: '학교 상세 하단에서 연도와 AI가 일반화한 한 문장으로 역대 주관식 정보를 읽을 수 있어요.' }),
+        Object.freeze({ icon: '🏅', title: 'Lv.2 혜택 모두', desc: '확장 상세자료·학교 MBTI·좋아요·맞춤형 AI 상담을 그대로 이용할 수 있어요.' }),
+      ]),
       nextLabel: '최고 레벨',
-      nextText: 'Lv.2가 지금 열 수 있는 가장 높은 단계예요. 함께해 주셔서 고마워요.',
+      nextText: 'Lv.3이 지금 열 수 있는 가장 높은 단계예요. 함께해 주셔서 고마워요.',
     }),
   });
 
@@ -94,7 +109,7 @@
   /* 대기열에서 다음 하나를 연다. 오버레이가 열려 있거나 보류(hold) 중이면 아무것도 하지 않는다. */
   function flushQueue() {
     if (holdDepth > 0 || isOverlayOpen() || !pending.length) return null;
-    // 레벨 순서대로(Lv.1 → Lv.2). 같은 내용은 한 번만 보여 준다.
+    // 레벨 순서대로(Lv.1 → Lv.2 → Lv.3). 같은 내용은 한 번만 보여 준다.
     const seq = pending.map((item, index) => ({ item, index })).sort((a, b) => {
       const level = (Number(a.item.detail.to ?? a.item.detail.level) || 0) - (Number(b.item.detail.to ?? b.item.detail.level) || 0);
       return level !== 0 ? level : a.index - b.index;

@@ -1,19 +1,24 @@
-/* Public, anonymized, highest-score TOP100 archive; 30 rows per page. */
+/* v20270101 · 명예의 전당 정리 — 학교별 TOP 10 상시 펼침 + ?game= 으로 들어오면 그 게임 분야 자동 선택.
+ *  - 게임 탭·난이도 필터 카드·하단 기기 기록 카드·페이지 넘김·장문 안내는 없앴다. 게임은 ?game= 으로 정한다.
+ *  - ?game= 으로 들어오면 그 게임의 TOP 10 분야를 자동 선택한다.
+ *      선생님배구 → 배구 최고포인트 · 험난한 교직생활 → 교직생활 최고포인트 · 볼리 토스 → 볼리 토스 최고기록
+ *    (?rank= 가 있으면 그 분야를 먼저 따른다 — 명예의 전당 훈장 링크.)
+ *  - 선생님배구·험난한 교직생활은 검증된 경기 기록 목록(첫 30건)을 그대로 보여 준다. 볼리 토스는 목록 없이 TOP 10 만.
+ *  - 공식 학교 순위는 승인된 서버 스냅샷만 읽는다(옛 점수 추정 없음).
+ */
 (function(){
  "use strict";
  const API="https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/arcade-leaderboard";
  const GAMES={volleyball_25:"🏐 선생님배구 역대 기록",teacher_run_retirement:"🎒 험난한 교직생활 기록",bolly_toss:"🐱 볼리 토스 최고 기록"};
  const DIFFICULTIES={easy:"EASY",normal:"NORMAL",hard:"HARD",very_hard:"VERY HARD",extreme:"EXTREME"};
+ const GAME_RANK={volleyball_25:"volleyScore",teacher_run_retirement:"runScore",bolly_toss:"bollyToss"};
+ const OFFICIAL_RANKS=["total","volleyFastest","volleyScore","runScore"];
  const params=new URLSearchParams(window.location.search);
  const game=Object.prototype.hasOwnProperty.call(GAMES,params.get("game"))?params.get("game"):"volleyball_25";
- let difficulty=Object.prototype.hasOwnProperty.call(DIFFICULTIES,params.get("difficulty"))?params.get("difficulty"):"";
- let page=1,hasMore=false,requestId=0,archive=false;
+ const difficulty=Object.prototype.hasOwnProperty.call(DIFFICULTIES,params.get("difficulty"))?params.get("difficulty"):"";
  const $=id=>document.getElementById(id);
- const list=$("recordList"),selector=$("difficulty"),prev=$("older"),next=$("newer");
- $("historyTitle").textContent=GAMES[game];
+ const list=$("recordList");
  document.title=GAMES[game]+" | 배구지수";
- (game==="volleyball_25"?$("tabVolley"):game==="teacher_run_retirement"?$("tabRun"):$("tabToss")).setAttribute("aria-current","page");
- selector.value=difficulty;
  const number=n=>Number.isFinite(Number(n))?Math.max(0,Math.floor(Number(n))).toLocaleString("ko-KR"):"—";
  const time=t=>{
   const v=Math.max(0,Math.floor(Number(t)||0));
@@ -97,78 +102,57 @@
   card.append(details);
   return card;
  }
- function syncUrl(){
-  const nextUrl=new URL(window.location.href);
-  nextUrl.searchParams.set("game",game);
-  if(difficulty)nextUrl.searchParams.set("difficulty",difficulty);
-  else nextUrl.searchParams.delete("difficulty");
-  if(page>1)nextUrl.searchParams.set("page",String(page));
-  else nextUrl.searchParams.delete("page");
-  window.history.replaceState(null,"",nextUrl);
- }
- // v2.02.32: 볼리 토스는 서버 순위가 아니라 이 기기에 저장된 최고 토스 기록(TOP 10)을 명예의 전당으로 보여 준다.
- function tossHall(){try{const a=JSON.parse(localStorage.getItem("beagu-bolly-toss-hall-v1")||"[]");if(!Array.isArray(a))return[];return a.filter(x=>x&&Number.isSafeInteger(x.hits)&&x.hits>=1).map(x=>({hits:x.hits,at:typeof x.at==="string"?x.at:""})).sort((p,q)=>q.hits-p.hits||String(p.at).localeCompare(String(q.at))).slice(0,10);}catch(_){return[];}}
- function loadTossHall(){
-  const toolbar=selector?selector.closest(".history-toolbar"):null;if(toolbar)toolbar.hidden=true;
-  $("historyScope").textContent="이 기기의 기록 · 높은 토스 순";$("pageInfo").textContent="이 기기 기록";prev.disabled=true;next.disabled=true;
-  list.replaceChildren();const rows=tossHall();
-  if(!rows.length){list.append(el("div","history-empty","아직 이 기기에 저장된 볼리 토스 기록이 없어요. 「플레이 → 볼리 토스」에서 한 판을 끝내면 여기에 쌓여요."));return;}
-  for(const [i,r] of rows.entries()){
-   const card=el("article","history-record"),head=el("div","history-record-head"),about=el("div"),score=el("div","history-score",number(r.hits)+"회");
-   about.append(el("span","history-status","이 기기 기록 "+(i+1)+"위"),el("h2","history-school","볼리 토스"),el("div","history-meta",date(r.at)));
-   head.append(about,score);card.append(head);
-   const details=el("details"),summary=el("summary","","기록 상세 보기"),stats=el("div","history-details");
-   statistic(stats,"토스 횟수",number(r.hits)+"회");statistic(stats,"기록 시각",date(r.at));
-   details.append(summary);if(stats.childElementCount)details.append(stats);card.append(details);list.append(card);
-  }
- }
  async function load(){
-  if(game==="bolly_toss"){syncUrl();loadTossHall();return;}
-  const token=++requestId;
-  syncUrl();
-  $("pageInfo").textContent=page+" 페이지";
-  prev.disabled=true;next.disabled=true;
-  list.replaceChildren(el("div","history-empty","상위 100개 기록을 불러오는 중…"));
+  if(!list)return;
+  if(game==="bolly_toss"){list.hidden=true;list.replaceChildren();return;}
+  list.hidden=false;
+  list.replaceChildren(el("div","history-empty","상위 기록을 불러오는 중…"));
   try{
-   const query=new URLSearchParams({game,history:"1",page:String(page)});
+   const query=new URLSearchParams({game,history:"1",page:"1"});
    if(difficulty)query.set("difficulty",difficulty);
    const response=await fetch(API+"?"+query.toString(),{cache:"no-store",headers:{"Accept":"application/json"}});
    if(!response.ok)throw new Error("HTTP "+response.status);
    const data=await response.json();
-   if(token!==requestId)return;
-   if(!Array.isArray(data.records)||typeof data.hasMore!=="boolean")throw new Error("invalid_history");
-   hasMore=data.hasMore;archive=data.archive===true;
-   $("historyScope").textContent=archive?"보존 경기 · 점수순 · 30개씩":"기존 상위 100위 · 30개씩";
+   if(!Array.isArray(data.records))throw new Error("invalid_history");
+   const archive=data.archive===true;
    list.replaceChildren();
    if(!data.records.length)list.append(el("div","history-empty",
-    page===1?(archive?"아직 보존된 경기 기록이 없습니다.":"아직 상위 100위 기록이 없습니다."):"이 페이지에는 기록이 없습니다."));
-   else for(const [i,row] of data.records.entries())list.append(renderRecord(row,(page-1)*30+i+1));
-   prev.disabled=page<=1;next.disabled=!hasMore||page>=(archive?10000:4);
+    archive?"아직 보존된 경기 기록이 없습니다.":"아직 상위 100위 기록이 없습니다."));
+   else for(const [i,row] of data.records.entries())list.append(renderRecord(row,i+1));
   }catch(err){
-   if(token!==requestId)return;
    list.replaceChildren(el("div","history-empty","기록을 불러오지 못했습니다. 네트워크를 확인하고 새로고침해 주세요."));
-   prev.disabled=page<=1;next.disabled=true;
   }
  }
- selector.addEventListener("change",()=>{difficulty=selector.value;page=1;load();});
- prev.addEventListener("click",()=>{if(page<=1)return;page--;load();window.scrollTo({top:0,behavior:"smooth"});});
- next.addEventListener("click",()=>{if(!hasMore||page>=(archive?10000:4))return;page++;load();window.scrollTo({top:0,behavior:"smooth"});});
- const requestedPage=Number(params.get("page"));
- if(Number.isSafeInteger(requestedPage)&&requestedPage>=1&&requestedPage<=10000)page=requestedPage;
- let schoolPanel=null;
- function schoolRank(){
-  if(schoolPanel)return;
-  schoolPanel=window.BeaguGameRankPanel.mount({
-   host:$("schoolRankList"),scope:$("schoolRankScope"),initial:params.get("rank")||"total",
-   read:async()=>{
-    // Contract must be enabled by the approved server; no legacy score estimation.
-    if(typeof window.BeaguOfficialSchoolRankReader!=="function")throw Error("OFFICIAL_RANK_NOT_ENABLED");
-    return window.BeaguOfficialSchoolRankReader();
-   },
+ // 공식 학교 순위 스냅샷은 한 번만 읽어(패널 공식 분야 + 볼리 토스 분야가 함께 쓴다).
+ let rawSnapshot=null,snapshotPromise=null;
+ function readSnapshot(){
+  if(!snapshotPromise){
+   if(typeof window.BeaguOfficialSchoolRankReader!=="function")return Promise.reject(new Error("OFFICIAL_RANK_NOT_ENABLED"));
+   snapshotPromise=Promise.resolve().then(()=>window.BeaguOfficialSchoolRankReader())
+    .then(data=>{rawSnapshot=data;return data;})
+    .catch(err=>{snapshotPromise=null;throw err;});
+  }
+  return snapshotPromise;
+ }
+ function mountRankPanel(){
+  const host=$("schoolRankList"),scope=$("schoolRankScope"),panel=$("schoolRankPanel");
+  if(!host||!scope||!panel||!window.BeaguGameRankPanel)return;
+  const extra=game==="bolly_toss"&&window.BeaguBollyTossHistory&&typeof window.BeaguBollyTossHistory.extraCategory==="function"
+   ?window.BeaguBollyTossHistory.extraCategory(readSnapshot):null;
+  const validKeys=OFFICIAL_RANKS.concat(extra?[extra.key]:[]);
+  const requested=params.get("rank");
+  const preferred=GAME_RANK[game];
+  const initial=requested&&validKeys.includes(requested)?requested:(preferred&&validKeys.includes(preferred)?preferred:"total");
+  window.BeaguGameRankPanel.mount({
+   host,scope,initial,extra,
+   read:readSnapshot,
    onChange:key=>{const u=new URL(location.href);u.searchParams.set("rank",key);history.replaceState(null,"",u);}
   });
+  // ?game=·?rank= 로 들어오면 그 게임의 TOP 10 이 선택된 채로 보이고, 잠깐 강조한다.
+  panel.classList.add("is-auto-focus");
+  try{ if(typeof panel.scrollIntoView==="function")panel.scrollIntoView({block:"start"}); }catch(_){}
+  window.setTimeout(()=>panel.classList.remove("is-auto-focus"),2400);
  }
- $("schoolRankPanel").addEventListener("toggle",()=>{if($("schoolRankPanel").open)schoolRank();});
- if($("schoolRankPanel").open)schoolRank();
+ mountRankPanel();
  load();
 })();

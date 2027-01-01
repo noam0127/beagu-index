@@ -1,0 +1,23 @@
+/* 2027-01-01 · 지역·교육지원청 비교 하단 「✨ 맞춤형 AI 상담사」 (#regionCompareAiPanel, Lv.2 제한).
+   학교 비교 #compareAiPanel 과 같은 모양(beagu-ai-guide-v1.css 의 .beagu-ai-panel · .compare-personal-ai)을
+   지역 비교에서도 쓴다. 학교 비교 전용 ID 규칙(#compareAiCopyHint 등)만 지역 ID로 다시 잇는다. */
+.region-personal-ai{margin:16px 0 0;padding:14px;min-width:0;border-color:#dcd9f5;background:linear-gradient(110deg,#f7f4ff,#f1f7ff)}
+.region-personal-ai #regionCompareAiCopyHint,
+.region-personal-ai .compare-ai-handoff{text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.region-personal-ai #regionCompareAiStatus:empty{display:none}
+.region-personal-ai #regionCompareAiStatus{color:#2457a2;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+.region-personal-ai textarea{width:100%;min-height:140px;box-sizing:border-box}
+.region-personal-ai .compare-ai-primary[aria-disabled="true"]{cursor:pointer}
+@media(max-width:390px){
+  .region-personal-ai{padding:12px}
+  .region-personal-ai .compare-ai-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:650px){.region-personal-ai .compare-ai-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1100px){
+  body.beagu-page-compare main.shell #regionCompareAiPanel.compare-personal-ai{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,188px);align-items:center;gap:5px 15px;padding:19px 20px}
+  body.beagu-page-compare main.shell #regionCompareAiPanel.compare-personal-ai > *{min-width:0;grid-column:1 / -1}
+  body.beagu-page-compare main.shell #regionCompareAiPanel.compare-personal-ai > h3{grid-column:1;grid-row:1;margin:0}
+  body.beagu-page-compare main.shell #regionCompareAiPanel.compare-personal-ai > p:first-of-type{grid-column:1;grid-row:2;margin:0}
+  body.beagu-page-compare main.shell #regionCompareAiPanel.compare-personal-ai > #regionCompareAiCopy{grid-column:2;grid-row:1 / span 2;width:100%;min-height:46px;margin:0;align-self:center}
+  body.beagu-page-compare main.shell #regionCompareAiPanel #regionCompareAiCopyHint{margin-top:6px;text-align:left;font-size:12px;line-height:1.6}
+}

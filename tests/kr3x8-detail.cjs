@@ -97,7 +97,8 @@ const enrollment=`
     assert.equal(await chart.locator('[role=meter]').count(),4);
     assert.match(await chart.locator('h5').innerText(),/2026년 교사 부담 지수 · B안/);
     assert.match(await chart.innerText(),/일부 지표만 표시/);
-    assert.match(await chart.innerText(),/설명 가능한 규칙과 절차/);
+    assert.match(await chart.innerText(),/공정하고 투명한 운영/);
+    assert.doesNotMatch(await chart.innerText(),/설명 가능한 규칙과 절차/);
     assert.equal(await chart.locator('time').innerText(),scores.computed_on);
     const meta=chart.locator('details');
     assert.equal(await meta.locator('p').isVisible(),false);

@@ -19,7 +19,9 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 let passed = 0;
 const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
 
-const KEY = '20261231-v202242d';
+const KEY = '20270101-dwell4';
+const TOUR_KEY = '20270101-tour2';
+const WIDGET_KEY = '20270101-bollyfold1';
 const SCRIPT = 'js/beagu-dwell-ball-v1.js';
 const TAG = '<script defer src="js/beagu-dwell-ball-v1.js?v=' + KEY + '"></script>';
 const js = read(SCRIPT);
@@ -52,11 +54,11 @@ const withWidget = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widg
   // 서버 정책 정합(변경 없음)
   check('회원 세션 열쇠 두 가지(beagu-level-session-v1 · beagu-member-login-session-v2, 64hex)', js.includes("localStorage.getItem('beagu-level-session-v1') || localStorage.getItem('beagu-member-login-session-v2')") && js.includes('/^[a-f0-9]{64}$/'));
   check('결과 처리: awarded · daily_limit_reached(하루 12) · too_soon · 401 · 연결 끊김', js.includes('d.awarded === true') && js.includes("d.outcome === 'daily_limit_reached'") && js.includes("d.outcome === 'too_soon'") && js.includes('res.status === 401') && js.includes('연결이 잠시 끊겼어요'));
-  check('EXP 0 표기: +1 🏐 (경험치 없음) 토스트 · 위젯 HUD 조용히 갱신', js.includes("'체류 배구공 +1 🏐 (경험치 없음)'") && js.includes('window.BeaguBollyWidget.syncPoints(false)'));
-  check('비회원: 연출은 그대로, 잡으면 회원증 로그인 안내(적립 없음)', js.includes("if (!token) {") && js.includes("회원번호로 로그인하면 체류 배구공을 모을 수 있어요 🏐") && js.includes("link: { href: 'member-card.html', label: '회원증에서 로그인' }"));
+  check('획득 토스트 한 줄(#69323): 「배구공 획득!」만(경험치·체류·+1·남은 공 없음) · 위젯 HUD 조용히 갱신', js.includes("showToast('배구공 획득!', { holdMs: 3000 })") && !js.includes('경험치 없음') && !js.includes('오늘 남은 공') && !js.includes('체류 배구공 +1') && js.includes('window.BeaguBollyWidget.syncPoints(false)'));
+  check('비회원: 연출은 그대로, 잡으면 회원증 로그인 안내(적립 없음)', js.includes("if (!token) return { kind: 'noauth' };") && js.includes("if (r.kind === 'noauth')") && js.includes("회원번호로 로그인하면 배구공을 모을 수 있어요 🏐") && js.includes("link: { href: 'member-card.html', label: '회원증에서 로그인' }"));
 
   // 물리·시각
-  check('SVG 배구공(원 + 패널 곡선) 버튼 44×44 · aria-label', js.includes('const BALL = 44;') && js.includes('<svg viewBox="0 0 48 48"') && js.includes("btn.setAttribute('aria-label', '체류 배구공 잡기 — 누르면 배구공 +1 (경험치 없음)')") && js.includes('.beagu-db-ball{position:fixed;left:0;top:0;width:44px;height:44px;'));
+  check('SVG 배구공(원 + 패널 곡선) 버튼 44×44 · aria-label', js.includes('const BALL = 44;') && js.includes('<svg viewBox="0 0 48 48"') && js.includes("btn.setAttribute('aria-label', '배구공 잡기')") && js.includes('.beagu-db-ball{position:fixed;left:0;top:0;width:44px;height:44px;'));
   check('중력 낙하: 화면 위(y = -r - 10)에서 GRAVITY 가속', js.includes('const GRAVITY = 2400;') && js.includes('y = -r - 10;') && js.includes('vy += GRAVITY * dt;'));
   check('통통 바운스: 충돌 속도 430 이상이면 반발 0.42 (최대 3회)', js.includes('if (vy > 430 && bounces < 3)') && js.includes('vy = -vy * 0.42;'));
   check('상자(카드) 윗면 착지 → 테두리 굴러가기: 윗면 y = land.top - r · ROLL_SPEED · 회전(rot) ', js.includes('y = land.top - r;') && js.includes('const ROLL_SPEED = 165;') && js.includes('rot += (dx / ROLL_R) * (180 / Math.PI);') && js.includes("phase = 'roll'"));
@@ -68,7 +70,7 @@ const withWidget = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widg
   check('잡기: 클릭·터치(click) → 팡/반짝임(burst·popGain) + 토스트', js.includes("btn.addEventListener('click', onCatch);") && js.includes('function burst(cx, cy)') && js.includes('function popGain(cx, cy)') && js.includes("p.textContent = '+1 🏐';") && js.includes('showToast('));
   check('굴러다니는 시간 제한(26초) 뒤 사라짐', js.includes('const RIDE_MS = 26000;') && js.includes('if (elapsed >= RIDE_MS) { leaveBall(state); return; }'));
   check('prefers-reduced-motion: 떨어뜨리지 않고 카드 윗면 고정 등장(.is-still)', js.includes("matchMedia('(prefers-reduced-motion: reduce)')") && js.includes('if (REDUCED) {') && js.includes("btn.classList.add('is-still');") && js.includes("@media (prefers-reduced-motion:reduce)"));
-  check('pointer-events: 배구공 버튼만 auto · 토스트/효과 none · z-index 870(위젯 880 아래)', js.includes('pointer-events:auto') && js.includes('pointer-events:none') && js.includes('z-index:870') && !js.includes('z-index:2147483000'));
+  check('pointer-events: 배구공 버튼만 auto · 토스트/효과 none · z-index 1900(페이지 콘텐츠 위 · 위젯 2000 아래 · 모달 2100+ 아래)', js.includes('pointer-events:auto') && js.includes('pointer-events:none') && js.includes('z-index:1900') && !js.includes('z-index:2147483000'));
   check('모달(dialog[open])이 열리면 배구공을 접는다', js.includes("document.querySelector('dialog[open]')") && js.includes('removeBall(activeBall)'));
   check('옛 위젯 체류 배구공(.beagu-sb-ball) 대체: CSS 숨김 + 추가 즉시 제거(위젯 파일·캐시 키 변경 없음)', js.includes('.beagu-sb-ball{display:none!important}') && js.includes("n.classList.contains('beagu-sb-ball')") && js.includes('n.remove()'));
   check('스타일은 스크립트가 한 번만 주입(style[data-beagu-dwell-ball-css]) · 동적 값은 textContent/createElement', js.includes("st.setAttribute('data-beagu-dwell-ball-css', '1')") && js.includes('st.textContent = CSS_TEXT') && js.includes("document.createTextNode(String(text || ''))"));
@@ -80,8 +82,8 @@ const withWidget = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widg
   check('공개 48쪽(첫 방문 둘러보기와 같은 쪽)에만 정확히 1번 실린다', withTag.length === withTour.length && withTag.length === 48 && withTour.every((f) => withTag.includes(f)));
   check('첫 화면(index.html)과 기본대화(school-qa.html)에 실린다 — 옛 위젯이 없던 쪽', withTag.includes('index.html') && withTag.includes('school-qa.html') && !withWidget.includes('index.html') && !withWidget.includes('school-qa.html'));
   check('관리자·게시·결과·학급일지 쪽은 제외', ['admin.html', 'admin-updates.html', 'admin-enroll.html', 'postit.html', 'result.html', 'school-link.html', 'teacher-class-diary.html'].every((f) => !withTag.includes(f)));
-  check('모든 쪽에 캐시 키 ' + KEY + ' 태그가 정확히 1번 · 첫 방문 둘러보기 태그 바로 뒤', withTag.every((f) => { const s = read(f); return s.split(TAG).length === 2 && s.includes('<script defer src="js/beagu-first-visit-tour-v1.js?v=20261231-tour1"></script>\n' + TAG); }));
-  check('볼리 위젯 스크립트·캐시 키는 그대로(재키잉 없음)', withWidget.length === 46 && withWidget.every((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261231-v202243')));
+  check('모든 쪽에 캐시 키 ' + KEY + ' 태그가 정확히 1번 · 첫 방문 둘러보기 태그 바로 뒤', withTag.every((f) => { const s = read(f); return s.split(TAG).length === 2 && s.includes('<script defer src="js/beagu-first-visit-tour-v1.js?v=' + TOUR_KEY + '"></script>\n' + TAG); }));
+  check('볼리 위젯 스크립트·캐시 키 ' + WIDGET_KEY + ' (v2.02.44 위젯 z-index 수정으로 재키잉)', withWidget.length === 46 && withWidget.every((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + WIDGET_KEY)));
   check('옛 위젯 체류 배구공 코드는 위젯 파일에 남아 있되 새 모듈이 숨기고 걷어 낸다', read('js/beagu-bolly-widget-v1.js').includes("ball.className = 'beagu-sb-ball';") && js.includes('.beagu-sb-ball{display:none!important}'));
 }
 
@@ -100,7 +102,7 @@ const withWidget = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widg
 
 // ── 4. 안내 문구(90초 누적) ────────────────────────────────────────────────────
 {
-  check('store.html 체류 배구공 안내: 체류 90초 누적 뒤 5분마다 +1개', read('store.html').includes('<strong>🏐 체류 배구공</strong><span>체류 90초 누적 뒤 5분마다 +1개</span>'));
+  check('store.html 배구공 안내(2027-01-01 라벨 통일): 🏐 배구공 · 체류 90초 누적 뒤 5분마다 +1개', read('store.html').includes('<strong>🏐 배구공</strong><span>체류 90초 누적 뒤 5분마다 +1개</span>'));
   check('levels.html 규칙: 누적 90초 · 화면 위에서 떨어져 상자 테두리를 따라 · 하루 12개', read('levels.html').includes('배구지수 어느 화면에든 머문 시간이 누적 90초가 되면 배구공이 화면 위에서 떨어져 상자 테두리를 따라 굴러가요') && read('levels.html').includes('최소 4분 30초 간격 · 하루 12개'));
   check('옛 "페이지 10분" 문구 제거 · agents 안내 동기화', !read('store.html').includes('페이지 10분') && !read('levels.html').includes('페이지에 10분 이상') && read('agents/levels.md').includes('누적 90초') && JSON.parse(read('agents/levels.json')).content.includes('누적 90초'));
 }

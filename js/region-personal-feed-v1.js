@@ -328,7 +328,18 @@ function breadcrumbParts(r){
 // 공개 표(public.beagu_region_2026_domain_v1 · question_v1 · question_option_v1)는
 // 지역명·문항·평균·응답 수만 담는다(개별 학교 정보 없음). Lv.2 지역분석 안에서만 읽는다.
 const ANALYSIS_2026_TABLES=Object.freeze({domain:'beagu_region_2026_domain_v1',question:'beagu_region_2026_question_v1',option:'beagu_region_2026_question_option_v1'});
-const ANALYSIS_2026_DOMAIN_LABELS=Object.freeze(['교직관행','교직원 문화','복무관행','업무부하','조직운영','체험학습 관행','학교환경','학생·학부모 문화']);
+// 2027-01-01 3기준·8분야 표시 명칭 통일(#2415·#2416). 공개 표의 domain_key(D26R4_01~08)는 그대로이고,
+// DB에 저장된 구명칭(domain_label)은 새 표시 명칭으로 옮겨 보여 주며 구명칭도 찾을 수 있게 남긴다.
+const ANALYSIS_2026_DOMAIN_LABELS=Object.freeze(['교직 자율성과 역할','교직원 관계와 문화','근무와 휴가','수업과 업무 부담','업무분장과 학교 운영','교외 체험학습','교사 근무환경','학생·학부모 관계와 대응']);
+const ANALYSIS_2026_DOMAIN_ALIASES=Object.freeze([
+ ['교직관행','교직 관행','D01'],['교직원 문화','교직원문화','D02'],['복무관행','복무 관행','D03'],['업무부하','업무 부하','D04'],
+ ['조직운영','조직 운영','D05'],['체험학습 관행','체험학습관행','체험 학습 관행','현장체험학습 관행','현장 체험학습 관행','현장체험학습관행','D06'],['학교환경','학교 환경','D07'],
+ ['학생·학부모 문화','학생·학부모문화','학생 학부모 문화','D08']
+].map(list=>Object.freeze(list)));
+const analysis2026Compact=v=>String(v??'').normalize('NFKC').replace(/[·ㆍ•]/g,'·').replace(/\s+/g,'').toLowerCase();
+const ANALYSIS_2026_DOMAIN_LOOKUP=(()=>{const map=new Map();ANALYSIS_2026_DOMAIN_LABELS.forEach((label,i)=>{map.set(analysis2026Compact(label),i);map.set('d26r4_0'+(i+1),i);for(const alias of ANALYSIS_2026_DOMAIN_ALIASES[i])map.set(analysis2026Compact(alias),i);});return map;})();
+function analysis2026DomainLabel(value){const i=ANALYSIS_2026_DOMAIN_LOOKUP.get(analysis2026Compact(value));return i===undefined?'':ANALYSIS_2026_DOMAIN_LABELS[i];}
+function analysis2026DomainAliases(value){const i=ANALYSIS_2026_DOMAIN_LOOKUP.get(analysis2026Compact(value));return i===undefined?[]:[...ANALYSIS_2026_DOMAIN_ALIASES[i],ANALYSIS_2026_DOMAIN_LABELS[i]];}
 const ANALYSIS_2026_STAGE_TITLES=Object.freeze({1:'1단계 · 필수 핵심 문항',2:'2단계 · 근무시간 · 복무',3:'3단계 · 교직원 · 업무분장',4:'4단계 · 학교문화 · 종합'});
 const analysis2026RegionKey=r=>!r?null:r.id===NATIONAL?'national':(r.office?r.region+'/'+r.office:r.region);
 function analysis2026Refs(r){
@@ -349,7 +360,7 @@ function analysis2026DomainModel(rows,keys){
   if(typeof row.avg_value!=='number'||!Number.isFinite(row.avg_value)||row.avg_value<0||row.avg_value>100)continue;
   if(typeof row.low_sample!=='boolean')continue;
   const map=out.get(row.region_key)||new Map();
-  if(!map.has(row.domain_key))map.set(row.domain_key,{key:row.domain_key,label:row.domain_label,meaning:row.meaning,n:row.n_schools,value:row.avg_value,lowSample:row.low_sample});
+  if(!map.has(row.domain_key))map.set(row.domain_key,{key:row.domain_key,label:analysis2026DomainLabel(row.domain_key)||analysis2026DomainLabel(row.domain_label)||row.domain_label,storedLabel:row.domain_label,aliases:analysis2026DomainAliases(row.domain_key),meaning:row.meaning,n:row.n_schools,value:row.avg_value,lowSample:row.low_sample});
   out.set(row.region_key,map);
  }
  return out;
@@ -409,7 +420,7 @@ function analysis2026QuestionModel(questions,options){
  return stages.filter(s=>s.questions.length);
 }
 
-const api={scopedSchools,officesOf,regionPointsTotal,detailTabsFor,breadcrumbParts,aggregateSortRows,AGGREGATE_SORTS,NATIONAL_REMOTE_SORTS,SCOPED_REMOTE_SORTS,validateNationalRank,model,cumulativeCoverage,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,annualRegionEntries,analysisRows,suggestions,provinceMatch,homeMatches,cardContent,engagementId,engagementBatches,engagementRows,analysis2026RegionKey,analysis2026Refs,analysis2026DomainModel,analysis2026QuestionModel,ANALYSIS_2026_TABLES,ANALYSIS_2026_DOMAIN_LABELS,ANALYSIS_2026_STAGE_TITLES};
+const api={scopedSchools,officesOf,regionPointsTotal,detailTabsFor,breadcrumbParts,aggregateSortRows,AGGREGATE_SORTS,NATIONAL_REMOTE_SORTS,SCOPED_REMOTE_SORTS,validateNationalRank,model,cumulativeCoverage,filtered,group,navigable,name,queryScope,similar,ranks,canonicalOffice,NATIONAL,annualRegionEntries,analysisRows,suggestions,provinceMatch,homeMatches,cardContent,engagementId,engagementBatches,engagementRows,analysis2026RegionKey,analysis2026Refs,analysis2026DomainModel,analysis2026QuestionModel,ANALYSIS_2026_TABLES,ANALYSIS_2026_DOMAIN_LABELS,ANALYSIS_2026_DOMAIN_ALIASES,ANALYSIS_2026_STAGE_TITLES,analysis2026DomainLabel,analysis2026DomainAliases};
 if(typeof module==='object'&&module.exports)module.exports={...api,nationalRows};
 if(!root?.document)return;
 const doc=root.document,host=doc.getElementById('beaguRegionPersonalFeed'),h=root.BeaguPersonalFeedHistory,panel=doc.getElementById('regionPanel'),region=doc.getElementById('regionSelect'),office=doc.getElementById('officeSelect'),searchPanel=doc.getElementById('searchPanel');

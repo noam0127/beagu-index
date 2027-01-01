@@ -30,6 +30,13 @@ html.blv-open { overflow: hidden; }
   --blv-soft: #fffaf0; --blv-line: #f2dfb8; --blv-ink: #4a3200;
   --blv-chip: #fff3c4; --blv-chip-ink: #7c3d06;
 }
+/* Lv.3(내게 맞는 배구지수) — 회원증 «네온 스매시»와 같은 네온 팔레트 */
+.blv-card[data-theme="neon"] {
+  --blv-accent: #6d28d9; --blv-accent-2: #0e7490;
+  --blv-hero-1: #0b0b26; --blv-hero-2: #1b1150; --blv-hero-3: #0e5e6e;
+  --blv-soft: #f5f3ff; --blv-line: #ddd6fe; --blv-ink: #2e1065;
+  --blv-chip: #7df9ff; --blv-chip-ink: #062a33;
+}
 .blv-hero {
   position: relative; padding: 22px 20px 20px;
   background:
@@ -83,6 +90,7 @@ html.blv-open { overflow: hidden; }
 .blv-next { margin: 10px 0 0; padding: 10px 12px; border-radius: 13px; border: 1px dashed #b9cdf0; background: #f7faff; color: #3a4d68; font-size: 12.5px; line-height: 1.5; text-align: left; word-break: keep-all; }
 .blv-next strong { display: inline-block; margin-right: 4px; color: var(--blv-accent); font-weight: 800; }
 .blv-card[data-theme="gold"] .blv-next { border-color: #e7c78c; background: #fffdf6; }
+.blv-card[data-theme="neon"] .blv-next { border-color: #c4b5fd; background: #faf8ff; }
 .blv-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 0; }
 .blv-balls, .blv-code { margin: 0; padding: 6px 12px; border-radius: 999px; background: #f1f6ff; border: 1px solid #d9e5f8; color: #1d3f6e; font-size: 13px; font-weight: 700; line-height: 1.4; }
 .blv-balls strong { font-size: 15px; color: var(--blv-accent); font-variant-numeric: tabular-nums; }
@@ -97,6 +105,7 @@ html.blv-open { overflow: hidden; }
   box-shadow: 0 12px 24px rgba(29, 78, 216, .26);
 }
 .blv-card[data-theme="gold"] .blv-primary { box-shadow: 0 12px 24px rgba(180, 83, 9, .26); }
+.blv-card[data-theme="neon"] .blv-primary { box-shadow: 0 12px 24px rgba(109, 40, 217, .28); }
 .blv-primary:hover { filter: brightness(.95); }
 .blv-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .blv-secondary {

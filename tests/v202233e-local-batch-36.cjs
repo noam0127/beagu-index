@@ -39,11 +39,13 @@ for (const page of pages) {
 // ── #2608 ② 토스 중 채팅방 칩 잠금 ───────────────────────────────────────────
 for (const page of pages) {
   const h = read(page);
-  check(page + ': CSS — .chat.toss-active 칩 비활성(pointer-events none · 흐림)',
-    h.includes('.chat.toss-active .examples button,\n  .chat.toss-active .follow-up-chip,\n  .chat.toss-active #today-ask { pointer-events: none; opacity: .45; filter: grayscale(.35); }'));
+  // v2.02.45(지시 #69158·#69343): 두 페이지 모두 「오늘의 한 줄」 상자를 지워 #today-ask 칩 잠금 대상에서 빠진다.
+  const tossCss = '.chat.toss-active .examples button,\n  .chat.toss-active .follow-up-chip { pointer-events: none; opacity: .45; filter: grayscale(.35); }';
+  const chipSelector = 'const chips = document.querySelectorAll("#chat-view .examples button, #chat-view .follow-up-chip");';
+  check(page + ': CSS — .chat.toss-active 칩 비활성(pointer-events none · 흐림)', h.includes(tossCss));
   check(page + ': setChatChipsTossLocked — 칩 disabled + aria-disabled + chat.toss-active 토글',
     h.includes('function setChatChipsTossLocked(locked) {\n  const on = locked === true;\n  chatChipsTossLocked = on;\n  if (chatView) chatView.classList.toggle("toss-active", on);') &&
-    h.includes('const chips = document.querySelectorAll("#chat-view .examples button, #chat-view .follow-up-chip, #chat-view #today-ask");') &&
+    h.includes(chipSelector) &&
     h.includes('if (on) { chips[i].disabled = true; chips[i].setAttribute("aria-disabled", "true"); }\n      else { chips[i].disabled = false; chips[i].removeAttribute("aria-disabled"); }'));
   check(page + ': 게임을 열 때 잠그고(tossGameOpen), 닫을 때(remove·ended) 푼다',
     h.includes('  setChatChipsTossLocked(true);\n  if (tossGameActive()) {') &&

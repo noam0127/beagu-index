@@ -516,7 +516,7 @@ body.beagu-page-report .approved-summary .d50 .beagu-domain-track{display:block;
 body.beagu-page-report .approved-summary .d50-row p{font-size:13px;line-height:1.55;color:#364d6b;padding:9px 11px;background:#f5f8fd;margin:0 0 9px;border-radius:6px;word-break:keep-all}
 body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-top:1px solid #e0e7f1;font-size:12px}
 </style>
-<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20261231-tour1"></head>
+<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2"></head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
 <header class="beagu-unified-header"><div class="beagu-unified-inner"><a class="beagu-unified-brand beagu-wordmark" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="beagu-unified-name">BAEGU<span class="beagu-unified-name-accent">INDEX</span></span></a><nav id="beagu-primary-nav" class="beagu-unified-nav beagu-core-nav" aria-label="주요 메뉴"><a href="index.html">💬 기본대화</a><a href="home.html">🧭 둘러보기</a><a href="participate.html">📝 설문참여</a><a href="search.html" aria-current="page">지역검색</a><a href="region-finder.html">지역찾기</a><a href="statistics.html">지역·학교비교</a><a href="culture-reports.html">교직문화 리포트</a><a href="faq.html">Q&amp;A</a><a href="challenge.html">챌린지</a><a href="member-card.html">회원증</a><a href="store.html">스토어</a><a href="games.html">플레이</a><a href="about.html">안내</a><a href="ai-guide.html">AI 활용</a><a class="beagu-community-link" href="https://www.youtube.com/@CaribeManatee/community" target="_blank" rel="noopener noreferrer" aria-label="커뮤니티 · 카리브해매너티 · YouTube (새 탭)">커뮤니티</a></nav></div></header>
@@ -711,7 +711,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/school-view-counts-v1.js?v=20261220-owner1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/beagu-school-stars-v1.js?v=20261231-v202243stars1"></script>
-<script src="js/beagu-card-report-analysis-v1.js?v=20261231-school-stars1"></script>
+<script src="js/beagu-card-report-analysis-v1.js?v=20270101-rename38"></script>
 <script src="js/beagu-report-action-dock-v1.js?v=20261216-together-r2"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
 <script type="application/json" id="embeddedCatalog">{
@@ -1903,15 +1903,16 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
        row?.year!==2026||row.school_id!==state.school?.school_id||row.access_level!==1||
        row.formula!=='2026-DOMAIN-Q50-BURDEN-R4'||row.status!=='APPROVED'||!Array.isArray(row.items))return '';
     // Never substitute the older grouping, a representative answer or a missing score.
+    // 2027-01-01 3기준·8분야 표시 명칭 통일(#2415·#2416) — 구명칭은 matchesDomain 매칭 동의어로 유지.
     const topics=[
-      ['교직관행','Q05 · 한 문항 참고값','전문적 판단보다 기존 관행을 요구받을수록 높습니다.'],
-      ['교직원 문화','참여·발언·비공식 업무','불참이나 거절이 어렵고 다른 의견을 내기 힘들수록 높습니다.'],
-      ['복무관행','휴가와 근무 배정','대면 보고와 추가 허락을 요구하고 휴가 신청·승인이 어려울수록 높습니다.'],
-      ['업무부하','연락·수업·공문·휴식','근무 외 연락, 담임 수업 시수와 공문 건수, 업무로 인한 휴식 제약을 반영합니다.'],
-      ['조직운영','업무 배정과 이의 제기','배정이 불공정하거나 교사 의견을 반영한 재검토가 어려울수록 높습니다.'],
-      ['체험학습 관행','수학여행·숙박체험·수련활동','횟수와 활동 유형을 나눠 봅니다. 당일 현장체험, 수학여행·기타 숙박체험, 당일 및 숙박 수련활동, 교외 생존수영을 포함합니다. 수학여행 단독 여부나 교사 동의 여부는 알 수 없습니다.'],
-      ['학교환경','시설·장비와 급식 부담','시설 이용과 주차가 어렵고 장비가 부족할수록 높습니다. 우유급식과 교실급식은 각각 부담을 높이는 요인입니다.'],
-      ['학생·학부모 문화','민원·학생지도 공동 지원','학교 차원의 공동 지원이 적을수록 높습니다. 학생·학부모의 태도를 평가하지 않습니다.']
+      ['교직 자율성과 역할','Q05 · 한 문항 참고값','전문적 판단보다 기존 관행을 요구받을수록 높습니다.'],
+      ['교직원 관계와 문화','참여·발언·비공식 업무','불참이나 거절이 어렵고 다른 의견을 내기 힘들수록 높습니다.'],
+      ['근무와 휴가','휴가와 근무 배정','대면 보고와 추가 허락을 요구하고 휴가 신청·승인이 어려울수록 높습니다.'],
+      ['수업과 업무 부담','연락·수업·공문·휴식','근무 외 연락, 담임 수업 시수와 공문 건수, 업무로 인한 휴식 제약을 반영합니다.'],
+      ['업무분장과 학교 운영','업무 배정과 이의 제기','배정이 불공정하거나 교사 의견을 반영한 재검토가 어려울수록 높습니다.'],
+      ['교외 체험학습','수학여행·숙박체험·수련활동','횟수와 활동 유형을 나눠 봅니다. 당일 현장체험, 수학여행·기타 숙박체험, 당일 및 숙박 수련활동, 교외 생존수영을 포함합니다. 수학여행 단독 여부나 교사 동의 여부는 알 수 없습니다.'],
+      ['교사 근무환경','시설·장비와 급식 부담','시설 이용과 주차가 어렵고 장비가 부족할수록 높습니다. 우유급식과 교실급식은 각각 부담을 높이는 요인입니다.'],
+      ['학생·학부모 관계와 대응','민원·학생지도 공동 지원','학교 차원의 공동 지원이 적을수록 높습니다. 학생·학부모의 태도를 평가하지 않습니다.']
     ];
     const ui=window.BeaguCardReportAnalysis;
     if(typeof ui.domainTitle!=='function'||typeof ui.scoreLine!=='function'||typeof ui.comparisonColumns!=='function')return '';
@@ -1934,9 +1935,10 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
   // Only the signed school read chooses a scoring variant. Never fill an
   // empty row from R4, the questionnaire or a different edition.
   const burdenFormula26='KR-3x8-C1-20261227-1643';
-  const criteria26=[['T','시간'],['J','존엄'],['P','설명 가능한 규칙과 절차']];
-  const fields26=[['D01','교직관행'],['D02','교직원 문화'],['D03','복무관행'],['D04','업무부하'],
-    ['D05','조직운영'],['D06','체험학습 관행'],['D07','학교환경'],['D08','학생·학부모 문화']];
+  // 표시 명칭만 새 3기준·8분야 이름으로 바꾼다. 키(T·J·P·D01~D08)와 산식·방향은 그대로다.
+  const criteria26=[['T','시간의 보장'],['J','존엄과 자율성'],['P','공정하고 투명한 운영']];
+  const fields26=[['D01','교직 자율성과 역할'],['D02','교직원 관계와 문화'],['D03','근무와 휴가'],['D04','수업과 업무 부담'],
+    ['D05','업무분장과 학교 운영'],['D06','교외 체험학습'],['D07','교사 근무환경'],['D08','학생·학부모 관계와 대응']];
   function validBurden26(row){
     if(row?.year!==2026||row.school_id!==state.school?.school_id||row.access_level!==1||
        row.status!=='APPROVED'||row.formula!==burdenFormula26||row.variant!=='B'||
@@ -2044,7 +2046,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
             const kind=x.comparisonKind==='mode'?'최다 선택 보기':'평균';
             const safe=(v,scope)=>typeof v==='string'&&v.length<90?escapeHTML(formatOfficialFact(x,v)):
               (state.historyErrors?.[official?(x.comparisonKind==='mode'?'officialCategories':'officialNumbers'):'domains']||(scope==='regional'&&state.historyErrors?.region)?'조회 실패':'비교 자료 없음');
-            return '<div class="summary-metric'+(benchmark?' compare-metric':(onlySchool?' school-only-metric':''))+'"><span class="'+(benchmark?'compare-label':'')+'">'+escapeHTML(x.label)+'</span>'+
+            return '<div class="summary-metric'+(benchmark?' compare-metric':(onlySchool?' school-only-metric':''))+'"><span class="'+(benchmark?'compare-label':'')+'">'+escapeHTML(analysis?.domainDisplayLabel?analysis.domainDisplayLabel(x.label):x.label)+'</span>'+
               (benchmark|| (compared?
                 '<div class="school-compare-grid">'+
                 '<div class="school-compare-cell"><span class="compare-caption">우리 학교</span><strong>'+escapeHTML(formatOfficialFact(x,x.value))+'</strong></div>'+
@@ -2343,9 +2345,9 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
                 K:'학생식당 수',L:'교원지원공간 수',M:'교원지원공간 비율',
                 N:'급식 장소',O:'우유급식',P:'학생 수',R:'교감 수',S:'수석교사 수',
                 T:'교원 수',U:'2급 정교사 비율',V:'남교사 비율',
-                AC:'학교 만족도',AE:'학생·학부모 문화',AI:'교직원 문화',
-                AM:'조직운영',AQ:'업무부하',AU:'교직관행',
-                AY:'현장체험학습 관행',BC:'복무관행',BG:'학교환경'
+                AC:'학교 만족도',AE:'학생·학부모 관계와 대응',AI:'교직원 관계와 문화',
+                AM:'업무분장과 학교 운영',AQ:'수업과 업무 부담',AU:'교직 자율성과 역할',
+                AY:'교외 체험학습',BC:'근무와 휴가',BG:'교사 근무환경'
               }
             };
             for(const record of Array.isArray(edited.rows)?edited.rows:[]){
@@ -3837,11 +3839,11 @@ function r8EditionLines(selection,receivedAt){
 </script>
 <link rel="stylesheet" href="styles/beagu-2026-civic-v1.css?v=20261216-together-r1">
 <script defer src="js/beagu-2026-civic-v1.js?v=20261216-together-r1"></script>
-<script defer src="js/beagu-home-notice-public-v1.js?v=20261231-v202242n"></script>
+<script defer src="js/beagu-home-notice-public-v1.js?v=20270101-v202244n"></script>
 <script defer src="js/beagu-survey-fold-v1.js?v=11405"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
-<script defer src="js/beagu-bolly-widget-v1.js?v=20261231-v202243"></script>
-<script defer src="js/beagu-first-visit-tour-v1.js?v=20261231-tour1"></script>
-<script defer src="js/beagu-dwell-ball-v1.js?v=20261231-v202242d"></script>
+<script defer src="js/beagu-bolly-widget-v1.js?v=20270101-bollyfold1"></script>
+<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>
+<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>
 </body>
 </html>

@@ -28,7 +28,7 @@ function restoreUnifiedHome(h){
  // 2026-12-31 메뉴 개편: 「지역·학교비교」 라벨과 「지역찾기」 링크를 이전 메뉴 형태로 되돌린다.
  h=h.replace('<a href="region-finder.html">지역찾기</a><a href="statistics.html">지역·학교비교</a>','<a href="statistics.html">학교비교</a>');
  // 2026-12-31 첫 방문 둘러보기: reviewed tour asset tags are stripped before historical deltas.
- h=h.replace('<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20261231-tour1">','').replace('<script defer src="js/beagu-first-visit-tour-v1.js?v=20261231-tour1"></script>\n','').replace('<script defer src="js/beagu-dwell-ball-v1.js?v=20261231-v202242d"></script>\n','').replace('<script defer src="js/beagu-first-visit-tour-v1.js?v=20261231-tour1"></script>','').replace('<script defer src="js/beagu-dwell-ball-v1.js?v=20261231-v202242d"></script>','');
+ h=h.replace('<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2">','').replace('<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>\n','').replace('<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>\n','').replace('<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>','').replace('<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>','');
  // v2.02.37c 로컬 배치 40차(2026-12-30): 승진 확정 추가·피드·주제 행·회원번호 찾기 팝업 키를 20261230-v202238p로 올렸다(뒤 단계 역순 적용).
  for(const [from,to] of [
   ['js/promotion-designation-extended-v1.js?v=20261230-v202238p"','js/promotion-designation-extended-v1.js?v=20261228-v202233d"'],
@@ -36,6 +36,8 @@ function restoreUnifiedHome(h){
   ['js/beagu-home-topic-rows-v1.js?v=20261230-v202238p"','js/beagu-home-topic-rows-v1.js?v=20261229-v202234a"'],
   ['js/beagu-member-fix-popup-v1.js?v=20261230-v202238p"','js/beagu-member-fix-popup-v1.js?v=20261228-v202233b"']
  ]) if(h.includes(from))h=h.split(from).join(to);
+ // 2027-01-01 3기준·8분야 표시 명칭 통일: region feed 파일 sha12 키를 되돌린다.
+ {const k='js/region-personal-feed-v1.js?v=0f740b320c84"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single rename38 region feed reference');h=h.replace(k,'js/region-personal-feed-v1.js?v=11fd0fd016cf"');}}
  // v2.02.37 통합 배포: 보호(v2.02.35)와 비교 칸 확장(v2.02.33b) 병합 뒤 region feed 키(파일 sha12)를 되돌린다.
  {const k='js/region-personal-feed-v1.js?v=11fd0fd016cf"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202237 region feed reference');h=h.replace(k,'js/region-personal-feed-v1.js?v=20261228-v202233d"');}}
  // v2.02.34a 로컬 배치 37차: 주제 행 캐시 키만 되돌린다(뒤따르는 v202233d 단계가 이전 키로 다시 돌린다).
@@ -72,6 +74,8 @@ function restoreUnifiedHome(h){
  // v2.02.28i 로컬 배치 8차: 구독 로더 키를 20261226-v202228i로 올렸다 — 이전 검토 판으로 되돌린다.
  {const k='js/beagu-school-subscription-v1.js?v=20261226-v202228i"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228i subscription reference');h=h.replace(k,'js/beagu-school-subscription-v1.js?v=20261224-v20159"');}}
  // v2.02.28d 로컬 배치 4차(백로그 58 「학교 찾기」 중복 카드·검색 동선): 올린 캐시 키만 되돌린다.
+ // 2027-01-01 새벽 마무리: 지역 탐색 카드 제목을 「비교해 볼까요?」로 바꾸며 JS 키를 20270101-polish1로 올렸다.
+ {const k='js/beagu-home-discovery-plus-v1.js?v=20270101-polish1"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single 20270101-polish1 discovery-plus reference');h=h.replace(k,'js/beagu-home-discovery-plus-v1.js?v=20261226-v202228d"');}}
  {const k='js/beagu-home-discovery-plus-v1.js?v=20261226-v202228d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228d discovery-plus reference');h=h.replace(k,'js/beagu-home-discovery-plus-v1.js?v=20261220-menu-copy-r1"');}}
  {const k='styles/beagu-home-discovery-plus-v1.css?v=20261226-v202228d"';if(h.includes(k)){assert.equal(h.split(k).length,2,'single v202228d discovery-plus stylesheet');h=h.replace(k,'styles/beagu-home-discovery-plus-v1.css?v=20261217-response-feed-r1"');}}
  // v2.02.28 후속(지역 카드 학교당 평균 라벨): 피드 카드 스크립트·스타일 캐시 키만 되돌린다.

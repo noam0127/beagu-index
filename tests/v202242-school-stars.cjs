@@ -29,7 +29,7 @@ const report = read('school-report.html');
 // ── 1. 연결 · 캐시 키 ────────────────────────────────────────────────────────
 check('report: 별점 CSS 연결 + 캐시 키', report.includes('<link rel="stylesheet" href="styles/beagu-school-stars-v1.css?v=' + KEY + '">'));
 check('report: 별점 JS 연결 + 캐시 키', report.includes('<script src="js/beagu-school-stars-v1.js?v=' + KEY + '"></script>'));
-check('report: 분석 JS 캐시 키 갱신', report.includes('js/beagu-card-report-analysis-v1.js?v=20261231-school-stars1') && !report.includes('beagu-card-report-analysis-v1.js?v=domain-rank-5-lv1'));
+check('report: 분석 JS 캐시 키 갱신', report.includes('js/beagu-card-report-analysis-v1.js?v=20270101-rename38') && !report.includes('beagu-card-report-analysis-v1.js?v=domain-rank-5-lv1'));
 check('report: 별점 JS가 분석 JS보다 먼저 로드', report.indexOf('js/beagu-school-stars-v1.js') < report.indexOf('js/beagu-card-report-analysis-v1.js'));
 check('report: 2025 Q17 비교표 칸 SVG 별점 연결', report.includes("window.BeaguSchoolStars.fromHistorical(text)") && report.includes('window.BeaguSchoolStars.cellMarkup(star'));
 check('CSS: 별점 클래스와 반별 채움(그라디언트) · 모바일 축소', starsCss.includes('.beagu-star-rating') && starsCss.includes('.beagu-stars-svg') && starsCss.includes('width:132px') && starsCss.includes('@media (max-width:420px)'));
