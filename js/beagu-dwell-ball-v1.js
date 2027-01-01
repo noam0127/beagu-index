@@ -11,7 +11,7 @@
  *    ② z-index 870 이 페이지 요소(회원증 버튼 881 · 레벨 배지 900 · 참여 바 1000 · 툴팁 1100)보다
  *       낮아 그 위를 지날 때 공이 뒤에 깔려 눌리지 않았다. → 1900(페이지 콘텐츠 위 · 위젯 2000 아래 · 모달 2100+ 아래).
  *    ③ 모바일 바닥 굴러가기는 화면 맨 아래 10px 에 붙어 손가락이 닿기 어려웠다. → 휴대폰에서는 30px 띄운다.
- *    ④ 잡히면 🧺 바구니 받기 연출(위젯 announceGain)과 「오늘 남은 공 N개」를 함께 알린다.
+ *    ④ 잡히면 🧺 바구니 받기 연출(위젯 announceGain)과 「배구공 획득!」 토스트를 함께 알린다.
  *  · 잡으면 beagu-level-api stay_ball_award(round_id) → 배구공 +1(EXP 0, STAY_CATCH).
  *    서버가 최소 4분 30초 간격·하루 12개를 확인한다(정책 변경 없음).
  *  · 비회원에게도 떨어져 굴러가는 연출은 보여 주고, 잡을 때는 회원증 로그인 안내만 한다.
@@ -37,6 +37,9 @@
  *    Promise.all([flightDone, awardPromise]) 로 한꺼번에 터뜨린다(비행 도중 +1 이 미리 떠 있지 않다).
  *    서버 실패·한도·로그인 안내도 비행이 있으면 도착 뒤에 표시하고, 비행이 없는 페이지
  *    (위젯 없음·prefers-reduced-motion)는 응답 즉시 제자리 표시한다.
+ *  · v2.02.44(로컬 후보 · 2027-01-01 dwell4) 획득 토스트 한 줄(석담님 #69323):
+ *    잡아서 적립되면 하단 토스트는 「배구공 획득!」 한 줄만 띄운다(경험치·체류·+1·남은 공 문구 없음).
+ *    버튼 이름표(aria-label·title)·로그인 안내·일일 한도 안내도 '체류 배구공' 대신 '배구공'으로만 표현한다.
  *  · 시험 훅: window.__beaguDwellBall = { spawn(), catchBall(), remove(), addDwell(ms), tick(), reset(), state() }
  *    주소 파라미터: ?dwell_first=5(초) ?dwell_every=20(초) ?dwell_now=1(즉시 등장) ?dwell_off=1(끔)
  */
@@ -522,7 +525,7 @@
   function presentAward(r, cx, cy) {
     if (!r) return;
     if (r.kind === 'noauth') {
-      showToast('회원번호로 로그인하면 체류 배구공을 모을 수 있어요 🏐', { note: true, holdMs: 4600, link: { href: 'member-card.html', label: '회원증에서 로그인' } });
+      showToast('회원번호로 로그인하면 배구공을 모을 수 있어요 🏐', { note: true, holdMs: 4600, link: { href: 'member-card.html', label: '회원증에서 로그인' } });
       return;
     }
     if (r.kind === 'neterr') {
@@ -534,15 +537,14 @@
       popGain(cx, cy);
       /* v2.02.44: 잡힘 피드백 — 위젯 볼리가 🧺 바구니로 공을 받는 연출(+1 🏐 말풍선)을 함께 보여 준다. */
       try { if (window.BeaguBollyWidget && typeof window.BeaguBollyWidget.announceGain === 'function') window.BeaguBollyWidget.announceGain({ balls: 1, exp: 0 }); } catch (_) {}
-      const limit = Number(d.daily_limit) || DEFAULT_DAILY_LIMIT;
-      const leftToday = (typeof d.daily_used === 'number' && isFinite(d.daily_used)) ? Math.max(0, limit - Number(d.daily_used)) : null;
-      showToast('체류 배구공 +1 🏐 (경험치 없음)' + (leftToday === null ? '' : ' · 오늘 남은 공 ' + leftToday + '개'), { holdMs: 3000 });
+      /* v2.02.44 dwell4 (석담님 #69323): 획득 토스트는 「배구공 획득!」 한 줄만 — 경험치·체류·+1·남은 공 문구 없음. */
+      showToast('배구공 획득!', { holdMs: 3000 });
       try { if (window.BeaguBollyWidget && typeof window.BeaguBollyWidget.syncPoints === 'function') window.BeaguBollyWidget.syncPoints(false); } catch (_) {}
     } else if (res.ok && d && d.ok !== false && d.awarded === false) {
       if (d.outcome === 'daily_limit_reached') {
         mem.dailyDone = kstDay();
         persist();
-        showToast('오늘은 체류 배구공을 다 모았어요 (하루 ' + (Number(d.daily_limit) || DEFAULT_DAILY_LIMIT) + '개)', { note: true, holdMs: 4200 });
+        showToast('오늘은 배구공을 다 모았어요 (하루 ' + (Number(d.daily_limit) || DEFAULT_DAILY_LIMIT) + '개)', { note: true, holdMs: 4200 });
       } else if (d.outcome === 'too_soon') {
         showToast('배구공이 아직 준비 중이에요. 잠시 뒤에 다시 만나요!', { note: true });
       } else {
@@ -605,8 +607,8 @@
     btn.type = 'button';
     btn.className = 'beagu-db-ball';
     btn.dataset.dwellBall = '1';
-    btn.setAttribute('aria-label', '체류 배구공 잡기 — 누르면 배구공 +1 (경험치 없음)');
-    btn.setAttribute('title', '체류 배구공 잡기 🏐');
+    btn.setAttribute('aria-label', '배구공 잡기');
+    btn.setAttribute('title', '배구공 잡기 🏐');
     btn.innerHTML = BALL_SVG;
     document.body.appendChild(btn);
 

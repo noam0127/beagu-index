@@ -345,7 +345,7 @@ function assertFooterRow(st, label) {
       ok('A1 움직이는 배구공을 모바일 손가락 터치(누르고 60~200ms 뒤 뗌)로 잡는다', caught && caughtInfo, caughtInfo);
       ok('A1 잡힘: 손을 떼며 생긴 click 이 아래 페이지로 새지 않는다(click 0)', leaked === 0, leaked);
       ok('A1 잡힘: 점수 반영 stay_ball_award 1회', awards.length === 1 && /stay_ball_award/.test(JSON.stringify(awards[0])), awards.length);
-      ok('A1 잡힘 피드백: 토스트에 +1·오늘 남은 공', caughtInfo && caughtInfo.toast.includes('체류 배구공 +1') && caughtInfo.toast.includes('오늘 남은 공 9개'), caughtInfo && caughtInfo.toast);
+      ok('A1 잡힘 피드백: 토스트 「배구공 획득!」 한 줄(#69323)', caughtInfo && caughtInfo.toast === '배구공 획득!', caughtInfo && caughtInfo.toast);
       ok('A1 잡힘 피드백: 🧺 바구니 연출(위젯 gain 말풍선 + catching)', caughtInfo && caughtInfo.gain.includes('+ 1') && caughtInfo.gainShow && caughtInfo.catching, caughtInfo);
       await shot(page, 'after-ball-mobile.png');
       ok('A1 console error·pageerror 0', errors.length === 0, errors);
@@ -372,7 +372,7 @@ function assertFooterRow(st, label) {
       await page.touchscreen.tap(info.cx, info.cy);
       await page.waitForTimeout(500);
       const res = await page.evaluate(() => ({ active: window.__beaguDwellBall.state().active, toast: (document.querySelector('.beagu-db-toast') || {}).textContent || '' }));
-      ok('A3 고정된 공도 터치로 잡힘 + 남은 공 안내', !res.active && res.toast.includes('오늘 남은 공'), res);
+      ok('A3 고정된 공도 터치로 잡힘 + 토스트 「배구공 획득!」', !res.active && res.toast === '배구공 획득!', res);
       ok('A3 적립 1회 · error 0', awards.length === 1 && errors.length === 0, { awards: awards.length, errors });
       await context.close();
     }

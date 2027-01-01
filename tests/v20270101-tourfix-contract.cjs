@@ -18,7 +18,7 @@ const check = (name, cond, extra) => {
 };
 
 const TOUR_KEY = '20270101-tour2';
-const DWELL_KEY = '20270101-dwell3';
+const DWELL_KEY = '20270101-dwell4';
 const WIDGET_KEY = '20270101-v202244a';
 const SKINS_KEY = '20261231-v202243';
 
@@ -70,9 +70,9 @@ const memberCss = read('styles/beagu-member-card-v1.css');
   check('click 가드: 문서 캡처에서 preventDefault·stopPropagation·stopImmediatePropagation + pointerup/touchend 뒤 350ms', dwellJs.includes("document.addEventListener('click', onDocClickCapture, true);") && dwellJs.includes("window.addEventListener('pointerup', extend, { once: true, capture: true });") && dwellJs.includes("window.addEventListener('touchend', extend, { once: true, capture: true });") && dwellJs.includes('clickGuardUntil = now() + 350;') && dwellJs.includes('ev.stopImmediatePropagation()'));
   check('마우스 오른쪽·기타 버튼은 무시(왼쪽 버튼·터치만)', dwellJs.includes("if (ev && ev.type === 'mousedown' && ev.button !== 0) return;") && dwellJs.includes("if (ev && typeof ev.button === 'number' && ev.pointerType !== 'touch' && ev.button !== 0) return;"));
   check('z-index 1900: 페이지 콘텐츠(881~1100) 위 · 위젯 2000 아래 · 모달 2100+ 아래', dwellJs.includes('z-index:1900;pointer-events:auto;touch-action:none;') && dwellJs.includes('z-index:1900;max-width:min(430px') && dwellJs.includes('.beagu-db-pop{position:fixed;z-index:1900;') && dwellJs.includes('.beagu-db-spark{position:fixed;z-index:1899;') && !dwellJs.includes('z-index:870') && !dwellJs.includes('z-index:2147483000'));
-  check('44×44 배구공 버튼·aria-label 유지', dwellJs.includes('const BALL = 44;') && dwellJs.includes("btn.setAttribute('aria-label', '체류 배구공 잡기 — 누르면 배구공 +1 (경험치 없음)')"));
+  check('44×44 배구공 버튼·aria-label 유지', dwellJs.includes('const BALL = 44;') && dwellJs.includes("btn.setAttribute('aria-label', '배구공 잡기')"));
   check('휴대폰 바닥은 30px 여백(브라우저·제스처 바), 데스크탑은 10px', dwellJs.includes('top: vh - (vw < 600 ? 30 : 10), bottom: vh, floor: true') && dwellJs.includes("hasWidgetFab() ? 96 : 8"));
-  check('잡힘 피드백: 위젯 🧺 바구니 연출 announceGain({balls:1, exp:0}) + 토스트에 남은 공', dwellJs.includes("window.BeaguBollyWidget.announceGain({ balls: 1, exp: 0 })") && dwellJs.includes("' · 오늘 남은 공 ' + leftToday + '개'") && dwellJs.includes('d.daily_used') && dwellJs.includes('d.daily_limit'));
+  check('잡힘 피드백: 위젯 🧺 바구니 연출 announceGain({balls:1, exp:0}) + 토스트 「배구공 획득!」 한 줄(#69323)', dwellJs.includes("window.BeaguBollyWidget.announceGain({ balls: 1, exp: 0 })") && dwellJs.includes("showToast('배구공 획득!', { holdMs: 3000 })") && !dwellJs.includes('오늘 남은 공') && dwellJs.includes('d.daily_limit'));
   check('기존 적립 규칙·주기 변경 없음(클라이언트)', dwellJs.includes('const FIRST_MS_DEFAULT = 90 * 1000;') && dwellJs.includes('const EVERY_MS_DEFAULT = 300 * 1000;') && dwellJs.includes('const RIDE_MS = 26000;') && dwellJs.includes('const ROLL_SPEED = 165;') && dwellJs.includes("action: 'stay_ball_award', round_id: roundId"));
   const sql = read('supabase/migrations/20261227104000_exp_split_stay_ball_legacy_recover_v1.sql');
   check('서버 정책 그대로: 하루 12 · 최소 270초 · STAY_CATCH · EXP 0', sql.includes("('stay_ball_daily_limit', 12,") && sql.includes("('stay_ball_min_interval_seconds', 270,") && sql.includes("'STAY_CATCH', 1, 'stay'") && sql.includes("'exp', 0,"));
