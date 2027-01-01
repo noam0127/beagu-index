@@ -144,6 +144,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  else if(a==='claim_level2_welcome'){assert.equal(tier,2);assert.equal(route.request().postDataJSON().welcomeVersion,1);data={firstLevelUp:false};}
  // v2.02.33 핫픽스: Lv.1 이상 홈 추천피드가 승진가산점 확정 추가 자료를 서버 게이트(promotion_extended)로 받는다.
  else if(a==='promotion_extended'){assert.ok(tier>=1&&token);data={schools:{},count:0};}
+ // v2.02.45(2027-01-01): Lv.1 이상 전보 급지(transfer_tiers) — 빈 결과로 응답한다.
+ else if(a==='transfer_tiers'){assert.ok(tier>=1&&token);data={schools:{},count:0,regulations:{},scope_legend:{},years:[]};}
  // v2.02.37 로컬 배치 35차: Lv.1 추천피드 교감 2명 이상 학교 지도(빈 결과)
  else if(a==='vice_principals_2026')data={schools:{}};
  // v2.02.37 로컬 배치 33차: 모두의 피드 카드 꾸미기 공개 조회(공개 액션 · 빈 결과)
@@ -613,8 +615,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   assert.equal(await searchCard.locator('.glory-actions > .glory-mbti-slot').isVisible(),true);
   assert.equal(await searchCard.locator('[data-fact-key="housing_price_won"]').count(),0);
   for(const selector of ['.glory-price-locked .glory-fact-value','[data-beagu-september-participation] .glory-context-value'])assert.match(await searchCard.locator(selector).textContent(),/LV\.2/,'protected search fields remain locked at Lv.1');
-  // v2.02.28o 배치 14차: 승진 가산점 지정은 비회원 포함 전 레벨 공개 — 잠금이 아니라 공개 값(해당 없음)을 보여 준다.
-  assert.equal(await searchCard.locator('.beagu-promotion-meta .glory-context-value').textContent(),'해당 없음','promotion designation is public at every level');
+  // v2.02.45(석담님 2027-01-01 22:50 지시): 승진 가산점 지정은 Lv.2부터 — Lv.0·Lv.1 에는 잠금만 보여 준다.
+  assert.match(await searchCard.locator('.beagu-promotion-meta .glory-context-value').textContent(),/LV\.2/,'promotion designation is locked below Lv.2 (v2.02.45)');
  }
  if(directReport){const link=embedded.locator('#results .school-card a.school-name-link').first();assert.equal(await link.getAttribute('target'),'_top');await checkDirectReport(link);}else{await embedded.locator('.glory-detail-trigger').first().click();await embedded.locator('.school-detail[data-loaded="1"]').first().waitFor({state:'visible'});}assert.equal(await page.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),'b'.repeat(64));}
  if(tier===2){
