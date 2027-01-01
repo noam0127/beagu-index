@@ -22,7 +22,9 @@ if(require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDeta
  if(lightHistory){
   assert.ok(survey.includes("supabaseClient.from('beagu_home_cumulative_stats').select('total_responses,total_schools').eq('id',1)"));
   assert.doesNotMatch(survey,/survey_detail_v1|detailEnabled|detailSnapshot|BeaguSurveyParticipation|beagu-survey-participation-v12308\.js/,'Light history must never fetch or render deferred detail');
-  assert.match(survey,/id="tc-historical"[^>]*>2023~2025 누적 18,797건 · 4,177개교/);
+  assert.match(survey,/id="tc-school-rate" class="tc-kpi-value"[^>]*>—</);
+  assert.doesNotMatch(survey,/id="tc-historical"/,'old 지난 기록 tile removed');
+  assert.match(survey,/이전 공개 누계 2023~2025 누적 18,797건 · 4,177개교 \(이전 공개 기준\)/);
   assert.match(survey,/OUR HISTORY · 2023–2025/);
  }else{
  assert.ok(survey.includes("supabaseClient.from('beagu_home_cumulative_stats').select(detailEnabled?'total_responses,total_schools,survey_detail_v1':'total_responses,total_schools').eq('id',1)"));
