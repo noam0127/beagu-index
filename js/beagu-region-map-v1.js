@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
-  const DATA_URL = 'data/region-map-v1.json?v=20261231-v202242map3';
+  const DATA_URL = 'data/region-map-v1.json?v=20270101-v202243regionfix';
   const ZOOM_MS = 340;
   const state = {
     data: null, ready: false, mode: 'national', sido: '', office: '', external: false,
@@ -29,7 +29,7 @@
     el = {
       section, svg: $('beaguRegionMapSvg'), stage: $('beaguRegionMapStage'), tip: $('beaguRegionMapTip'),
       crumb: $('beaguRegionMapBreadcrumb'), back: $('beaguRegionMapBack'), status: $('beaguRegionMapStatus'),
-      chips: $('beaguRegionMapChips')
+      chips: $('beaguRegionMapChips'), view: $('beaguRegionMapView')
     };
     if (!el.svg || !el.stage || !el.crumb || !el.status || !el.chips) return;
     el.svg.setAttribute('tabindex', '-1');
@@ -275,6 +275,7 @@
     renderBreadcrumb(sido);
     renderStatus(sido, office);
     renderChips(sido);
+    if (el.view) el.view.textContent = !sido ? '전국' : (office ? sido.short + ' · ' + office.label : sido.short);
     if (state.mode === 'national') {
       for (const [, p] of state.natPaths) { p.classList.remove('is-selected'); p.setAttribute('aria-pressed', 'false'); }
     }
@@ -443,7 +444,7 @@
   }
 
   window.BeaguRegionMap = Object.freeze({
-    version: '20261231-v202242map3',
+    version: '20270101-v202243regionfix',
     state: () => ({ ready: state.ready, mode: state.mode, sido: state.sido, office: state.office, external: state.external })
   });
 
