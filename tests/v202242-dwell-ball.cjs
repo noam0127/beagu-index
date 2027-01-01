@@ -102,7 +102,7 @@ const withWidget = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widg
 
 // ── 4. 안내 문구(90초 누적) ────────────────────────────────────────────────────
 {
-  check('store.html 체류 배구공 안내: 체류 90초 누적 뒤 5분마다 +1개', read('store.html').includes('<strong>🏐 체류 배구공</strong><span>체류 90초 누적 뒤 5분마다 +1개</span>'));
+  check('store.html 배구공 안내(2027-01-01 라벨 통일): 🏐 배구공 · 체류 90초 누적 뒤 5분마다 +1개', read('store.html').includes('<strong>🏐 배구공</strong><span>체류 90초 누적 뒤 5분마다 +1개</span>'));
   check('levels.html 규칙: 누적 90초 · 화면 위에서 떨어져 상자 테두리를 따라 · 하루 12개', read('levels.html').includes('배구지수 어느 화면에든 머문 시간이 누적 90초가 되면 배구공이 화면 위에서 떨어져 상자 테두리를 따라 굴러가요') && read('levels.html').includes('최소 4분 30초 간격 · 하루 12개'));
   check('옛 "페이지 10분" 문구 제거 · agents 안내 동기화', !read('store.html').includes('페이지 10분') && !read('levels.html').includes('페이지에 10분 이상') && read('agents/levels.md').includes('누적 90초') && JSON.parse(read('agents/levels.json')).content.includes('누적 90초'));
 }
