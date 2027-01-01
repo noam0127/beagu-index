@@ -747,9 +747,9 @@ const server=http.createServer((req,res)=>{
     strictAssert.equal(await page.locator('#reportDockBasic').getAttribute('aria-pressed'),'true');
    }
    strictAssert.equal(await page.locator('#reportBasicCard').isVisible(),true,'public percentile stays visible in basics');
-   strictAssert.equal(await page.locator('#reportReferenceFacts .report-reference-value').count(),3,'Lv0 has three fixed locked rows');
+   strictAssert.equal(await page.locator('#reportReferenceFacts .report-reference-value').count(),4,'Lv0 has four fixed locked rows');
    // v2.02.28o 배치 14차: 승진 가산점 참고는 전 레벨 공개(공개 지정 목록 기준) — 행정동 공시가격·0904 참여율만 Lv.2 잠금.
-   strictAssert.deepEqual(await page.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 LV.2','🔒 LV.2','해당 없음']);
+   strictAssert.deepEqual(await page.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 LV.2','🔒 LV.2','🔒 LV.1','🔒 LV.2']);
    strictAssert.ok(await page.evaluate(()=>{
     const hero=document.getElementById('reportSchoolBasics'),basic=document.getElementById('reportBasicCard'),
      facts=document.getElementById('reportPublicBasics2026'),reference=document.getElementById('reportReferenceFacts'),
@@ -906,7 +906,7 @@ const server=http.createServer((req,res)=>{
        await p.locator('#reportReferenceFacts .report-reference-value').filter({hasText:'도서지역'}).waitFor({state:'visible'});
        strictAssert.ok((await p.locator('#reportReferenceFacts').innerText()).includes('0%'),'verified 0% September participation remains visible');
      }else{
-       strictAssert.equal(await p.locator('#reportReferenceFacts .report-reference-value').count(),3);
+       strictAssert.equal(await p.locator('#reportReferenceFacts .report-reference-value').count(),4);
        strictAssert.ok((await p.locator('#reportReferenceFacts').innerText()).includes('🔒 LV.2'),'Lv1 never receives the signed reference facts');
      }
      const summary=await p.locator('#reportBasicCard').evaluate(el=>({
@@ -995,7 +995,7 @@ const server=http.createServer((req,res)=>{
        await p.locator('#reportDockBasic').click();
        await p.locator('#tier0').click();
        strictAssert.equal(await facilities.locator('[data-facility-year], [data-facility-key="vice"]').count(),0,'downgrade removes protected icon and vice data');
-       strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 LV.2','🔒 LV.2','해당 없음'],'downgrade clears protected values');
+       strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 LV.2','🔒 LV.2','🔒 LV.1','🔒 LV.2'],'downgrade clears protected values');
        strictAssert.equal(await p.locator('#historyYears .report-body').count(),0,'downgrade clears protected 2026 year plot data from DOM');
        holdReference=true;
        const requested=p.waitForRequest(request=>request.url().endsWith('/beagu-level-api')&&request.method()==='POST'&&request.postDataJSON()?.includeSeptemberParticipation2023===true);
@@ -1003,8 +1003,8 @@ const server=http.createServer((req,res)=>{
        // Release a response after the viewer has switched back to Lv0.
        await p.locator('#tier0').click();
        holdReference=false;if(releaseReference)releaseReference();
-       await p.waitForFunction(()=>[...document.querySelectorAll('#reportReferenceFacts .report-reference-value')].map(el=>el.textContent).join('|')==='🔒 LV.2|🔒 LV.2|해당 없음');
-       strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 LV.2','🔒 LV.2','해당 없음'],'late signed response cannot restore downgraded facts');
+       await p.waitForFunction(()=>[...document.querySelectorAll('#reportReferenceFacts .report-reference-value')].map(el=>el.textContent).join('|')==='🔒 LV.2|🔒 LV.2|🔒 LV.1|🔒 LV.2');
+       strictAssert.deepEqual(await p.locator('#reportReferenceFacts .report-reference-value').allTextContents(),['🔒 LV.2','🔒 LV.2','🔒 LV.1','🔒 LV.2'],'late signed response cannot restore downgraded facts');
      }
      console.log('PASS detail navigation, multi-year disclosure and authenticated scope Lv.'+tier+' '+width+'px');
     }finally{if(releaseReference)releaseReference();await fixture.close()}
@@ -1031,10 +1031,10 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#schoolTab').getAttribute('aria-selected'),'false');
    assert.equal(await region.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
    assert.equal(await region.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(36, 88, 211)');
-   const prompt=page.locator('#publicSortLevelHelp');assert.equal(await prompt.isVisible(),true);assert.ok((await prompt.innerText()).includes('Lv.1 정렬 7종 · Lv.2 정렬 2종 추가 · 승진 가산점은 비회원부터 공개'));assert.equal(await prompt.locator('a').getAttribute('href'),'search-lv1.html');assert.equal(await page.locator('#publicSort option:disabled').count(),9);
-   const publicSortOptions=await page.locator('#publicSort option').evaluateAll(options=>options.map(o=>({key:o.value,disabled:o.disabled,group:o.parentElement.label})));strictAssert.equal(publicSortOptions.length,13);
+   const prompt=page.locator('#publicSortLevelHelp');assert.equal(await prompt.isVisible(),true);assert.ok((await prompt.innerText()).includes('Lv.1 정렬 7종 · Lv.2 정렬 3종 추가 · 승진 가산점은 Lv.2부터 공개'));assert.equal(await prompt.locator('a').getAttribute('href'),'search-lv1.html');assert.equal(await page.locator('#publicSort option:disabled').count(),9);
+   const publicSortOptions=await page.locator('#publicSort option').evaluateAll(options=>options.map(o=>({key:o.value,disabled:o.disabled,group:o.parentElement.label})));strictAssert.equal(publicSortOptions.length,12);
    // v2.02.28o 배치 14차: 승진 가산점 정렬은 비회원(0단계)부터 사용 가능.
-   strictAssert.deepEqual(publicSortOptions.filter(o=>!o.disabled).map(o=>o.key),['address','school_name','promotion_designation','like_count']);strictAssert.deepEqual(publicSortOptions.filter(o=>o.disabled&&o.group.includes('LV.1')&&!['september_participation_rate','promotion_designation'].includes(o.key)).map(o=>o.key),['beagu_percentile_2026','beagu_percentile_mean','student_count','junior_teacher_ratio','male_teacher_ratio','game_points','view_count']);strictAssert.deepEqual(publicSortOptions.filter(o=>o.disabled&&(o.group.includes('LV.2')||['september_participation_rate','promotion_designation'].includes(o.key))).map(o=>o.key),['september_participation_rate','housing_price_won']);strictAssert.deepEqual(publicSortOptions.slice(publicSortOptions.findIndex(o=>o.key==='male_teacher_ratio'),publicSortOptions.findIndex(o=>o.key==='male_teacher_ratio')+3).map(o=>o.key),['male_teacher_ratio','september_participation_rate','game_points']);
+   strictAssert.deepEqual(publicSortOptions.filter(o=>!o.disabled).map(o=>o.key),['address','school_name','like_count']);strictAssert.equal(publicSortOptions.some(o=>o.key==='promotion_designation'),false);strictAssert.deepEqual(publicSortOptions.filter(o=>o.disabled&&o.group.includes('LV.1')&&!['september_participation_rate','promotion_designation'].includes(o.key)).map(o=>o.key),['beagu_percentile_2026','beagu_percentile_mean','student_count','junior_teacher_ratio','male_teacher_ratio','game_points','view_count']);strictAssert.deepEqual(publicSortOptions.filter(o=>o.disabled&&(o.group.includes('LV.2')||['september_participation_rate','promotion_designation'].includes(o.key))).map(o=>o.key),['september_participation_rate','housing_price_won']);strictAssert.deepEqual(publicSortOptions.slice(publicSortOptions.findIndex(o=>o.key==='male_teacher_ratio'),publicSortOptions.findIndex(o=>o.key==='male_teacher_ratio')+3).map(o=>o.key),['male_teacher_ratio','september_participation_rate','game_points']);
    const compact=await prompt.evaluate(el=>({height:el.getBoundingClientRect().height,padding:getComputedStyle(el).paddingTop,border:getComputedStyle(el).borderTopWidth,font:parseFloat(getComputedStyle(el).fontSize)}));assert.ok(compact.height<=64&&compact.padding==='0px'&&compact.border==='0px'&&compact.font>=12,'compact upgrade '+JSON.stringify(compact));
    const layout=await page.locator('#regionPanel').evaluate(el=>({display:getComputedStyle(el).display,cols:getComputedStyle(el).gridTemplateColumns.trim().split(' ').length,width:el.clientWidth,scroll:el.scrollWidth,selectWidths:[...el.querySelectorAll(':scope > .field-group select')].map(x=>x.getBoundingClientRect().width),sticky:getComputedStyle(el).position}));
    if(width>=1100){assert.equal(layout.display,'flex','desktop region navigator is a single-column flex panel');assert.equal(layout.sticky,'sticky','desktop region navigator follows scroll');assert.ok(layout.selectWidths.every(w=>w>=Math.min(170,layout.width-60)),'search selects retain readable width');}
