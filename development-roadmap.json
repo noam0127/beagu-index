@@ -8829,6 +8829,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 391,
+      "version": "v2.02.44",
+      "name": "한 줄로 맑게 흐르는 코트",
+      "scope": "한 줄로 맑게 흐르는 코트 · 새해 첫 정오 통합 배포로 11묶음을 한 번에 올렸습니다. 첫 방문 둘러보기는 모바일에서 메뉴를 실제로 열어 짚어 주고, 지역찾기는 상단 문구·지도 보기 표시·레벨별 정렬을 갖추었으며, 통계 화면 아래에 지역·교육지원청 맞춤형 AI 상담사(Lv.2)와 핵심 숫자 밴드·지도·게이지 4단 구성을 더했습니다. 볼리 위젯은 HUD 클릭 설명·메뉴 바로가기 칩·접기 토글 3단계와 볼리 캐릭터 스킨을 얻었고, 배구공은 스크롤하는 상자를 타고 흐르다 도착하면 「배구공 획득!」 토스트로 알립니다. 설문 화면은 4단으로 재구성하고 「어떻게 읽었나요?」 접힘을 덜었으며, 「오늘의 한 줄」 상자를 지우고 3기준·8분야 표시 명칭을 통일했습니다. 공지 렌더러는 검색·비교·대상 학교 링크를 처리하고, 배포 직후 공지 revision 44로 4·5·6번 링크를 켭니다. Edge 변경은 없습니다.",
+      "scope_type": "dawn-polish-tourfix-regionfix-bollyfold-regionai-bollytoss-survey-dwellscroll-notice-links-no-daily-line-rename38",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v2.02.44",
+      "baseline_sha": "da42650e8464a1197214b43fe9fb25444e2ff6e9",
+      "dependencies": [
+        "v2.02.43"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
